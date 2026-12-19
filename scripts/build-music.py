@@ -23,7 +23,7 @@ MUSIC = {
     # The city (Stormwind's calm strings): Wolfgang_'s At Home and Holizna's Quiet Village.
     'town': ('r-music-57/at-home-orchestral/cinematic-calm.wav', 0),
     'town_2': ('r-music-22/quiet-village-collection/quiet_village/Quiet Village/02 HoliznaCC0 - Quiet Village 3.ogg', 0),
-    # The Goldmeadows (Elwynn's open fields).
+    # Alderwood (Elwynn's open fields).
     'plains': ('r-music-8/sunset-plains/sunset_plains.wav', 0),  # Yoiyami
     'plains_2': ('r-music-46/among-mountains/relaxing_not_looped.wav', 0),  # 1khaled_khalil1
     'plains_3': ('r-music-60/springs-pastorales/spring_-_pastorale_ii_0.ogg', 0),  # Spring Spring

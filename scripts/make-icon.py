@@ -1,5 +1,5 @@
 # Renders public/icons/* and the home screen's logo (public/logo.webp) from the painted app icon: a sword planted in
-# Goldmeadows grass at sunset, in a gold-trimmed frame (Steve's pick, 2026-12-17). art/icon-meadow.png (framed) and
+# Alderwood grass at sunset, in a gold-trimmed frame (Steve's pick, 2026-12-17). art/icon-meadow.png (framed) and
 # art/icon-meadow_bare.png (no frame, for the icons the phone crops itself) are painted by
 # scripts/blender/app_icon_concepts.py, so the app icon and home match.
 # Run from the repo root: python3 scripts/make-icon.py

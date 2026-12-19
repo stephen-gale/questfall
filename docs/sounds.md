@@ -101,7 +101,7 @@ are kept calmer still (`CALM`: ambience at 60% of that with the highs rolled off
 above 2.2 kHz, a fire's crackle kept faint, the city's footsteps a soft scuff; Steve, 2026-12-17); thunder (`a_thunder`) rolls over the haunted woods' rain every half minute or so. Camps of fire-keeping folk
 (`FIRE_KIN`, `campFire` in world.ts: orcs, trolls, bandits, gnolls, goblins, ogres...) have a fire pit in the middle
 (`lm_firepit`, no collision) that the view lights with a flickering flame. Beds: the Highbough Wilds
-deciduous forest (JSE, borrowed by the city and the Goldmeadows: their countryside insects buzzed like bees, Steve
+deciduous forest (JSE, borrowed by the city and Alderwood: their countryside insects buzzed like bees, Steve
 2026-12-17), Moonwood owls and crickets, haunted woods a rainstorm with an evil drone under it, cave trickle,
 swamp insects and water, jungle night, desert wind, snow blizzard, peaks volcanic rumble and wind, cove waves, canyons howling wind. The table below lists more to fetch.
 

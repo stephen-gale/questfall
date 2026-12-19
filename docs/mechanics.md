@@ -141,10 +141,10 @@ zones). Greens drop from two below the quest level up to five above that.
   another character swaps them in first (a reload, then straight in). Enter world carries on just where you were when you quit; a brand-new character starts in their
   town. A reload on the character select stays there (for that session). **Opening the game goes straight into the
   world** as the character last played, where they were; only a first-time player starts on the character select.
-- A new character starts in **your town**, by its flight master just inside the south wall (its old gate walled up, as are the east and west ones: no banners, guards or street), the way on to the Goldmeadows through the grand north gate (his gryphon beside him, perched in a bed of hay, as in every settlement, both facing the street), at full health, with your level, talents
+- A new character starts in **your town**, by its flight master just inside the south wall (its old gate walled up, as are the east and west ones: no banners, guards or street), the way on to Alderwood through the grand north gate (his gryphon beside him, perched in a bed of hay, as in every settlement, both facing the street), at full health, with your level, talents
   and gear; its name comes up. The town is kept; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
-  flies you there (your quests carry on), kept from then on. Its south, east and west gates are walled up; the grand north gate is open onto the road to the Goldmeadows (or the flight master flies you out to the zones).
+  flies you there (your quests carry on), kept from then on. Its south, east and west gates are walled up; the grand north gate is open onto the road to Alderwood (or the flight master flies you out to the zones).
 - **The quest loop** (Steve, 2026-12-15; every zone, 2026-12-17): **every zone out in the wild has quests**: land
   anywhere and **three quest givers** about its **settlement's** square each offer a quest of that zone (judged on the
   layout you landed in), a gold **!** over their head (and on the maps). One zone at a time is the **bonus zone**
@@ -198,7 +198,7 @@ zones). Greens drop from two below the quest level up to five above that.
   enough of the right mobs for (at least need ÷ chance of them in **one mob area**, so it's done in the one place: Steve
   2026-12-18; cleared camps come back) or whose boss it is (bosses set aside, `off`, aren't offered); then its three quests, all
   different, at most one boss, and none in a run's first three. **Zones open by level** (`ZONE_LEVEL` in `tuning.ts`,
-  Steve 2026-12-16), in the order of the WoW zones they stand for, at WoW's own levels (Steve 2026-12-17, the cap 60): the Goldmeadows (Elwynn) 1,
+  Steve 2026-12-16), in the order of the WoW zones they stand for, at WoW's own levels (Steve 2026-12-17, the cap 60): Alderwood (Elwynn) 1,
   Duskpine Forest (Silverpine, Duskwood) 10, the Sunparched Reach (Barrens) 14, Mistvale (Ashenvale) 18, the Skyspire
   Canyons (Stonetalon, Thousand Needles) 22 (Mistvale first, as in WoW, breaking up the rocky zones), the Weeping Fen
   (Wetlands, Dustwallow, Swamp of Sorrows) 26 (before Stranglethorn, as the Wetlands), Thornmaw Jungle (Stranglethorn) 30, the Sorrowtide Coast (Booty Bay's cape, west of Thornmaw: Steve 2026-12-17) 35,
@@ -219,7 +219,7 @@ zones). Greens drop from two below the quest level up to five above that.
   each draw is weighted, never a round: a zone or quest not among them weighs 1, one `rank` places back
   1 − (1 − floor) × 0.6^rank (floor 0.15 for zones, 0.1 for quests), so the last zone flown to is about a seventh as
   likely, the one before about half, and so on. A new character, never flown anywhere, gets its first three in
-  the starting zone, the Goldmeadows (code name `plains`; Steve, 2026-12-15). The woods of every wooded zone are walked through (Steve, 2026-12-18: the Goldmeadows, the Highbough Wilds, Moonwood, Duskpine Forest, Thornmaw Jungle and the Jadeblight Weald; `WOODED` in world.ts): their trees, and the lone trees out in the open, don't block you; boulders, columns, Highbough's ancient giants, the highland crags and the rock round each zone's edge still do (`Cave.woods`). A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Sunparched Reach"):
+  the starting zone, Alderwood (code name `plains`; Steve, 2026-12-15). The woods of every wooded zone are walked through (Steve, 2026-12-18: Alderwood, the Highbough Wilds, Moonwood, Duskpine Forest, Thornmaw Jungle and the Jadeblight Weald; `WOODED` in world.ts): their trees, and the lone trees out in the open, don't block you; boulders, columns, Highbough's ancient giants, the highland crags and the rock round each zone's edge still do (`Cave.woods`). A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Sunparched Reach"):
   **only kills in that zone count** for it, and it's handed in to its giver there. In the city, or with nothing left to do in the zone you're in, the maps and the arrow lead to the flight master (or, while the quests' zone's flight master isn't found, to the pass on the way there). A
   boss quest is a quest like any other (every zone has its boss's lair):
 
@@ -284,7 +284,7 @@ zones). Greens drop from two below the quest level up to five above that.
   | Quillback Quills | collect | 10 barbed quills | the Barrens' quillbacks (tuskers and earthcallers) | 60% | 260 |
   | Living Stone | collect | 6 living stones | the red canyons' Cragfist Elementals | 60% | 260 |
   | Trogg Stones | collect | 10 stone shards | the red canyons' Gravelback troggs (skullbashers and geomancers) | 55% | 260 |
-  | Candle Stubs | collect | 10 candle stubs | the Goldmeadows' kobolds (diggers and rockcallers) | 60% | 260 |
+  | Candle Stubs | collect | 10 candle stubs | Alderwood's kobolds (diggers and rockcallers) | 60% | 260 |
   | Gloamfeather Plumes | collect | 8 Gloamfeather plumes | Moonwood's owls | 60% | 260 |
   | Glimmering Wingscales | collect | 8 glimmering wingscales | Highbough's faerie dragons (darters) | 60% | 260 |
   | Essence of the Void | collect | 8 void essences | The Jadeblight Weald's Bound Voidwalkers | 60% | 260 |
@@ -306,7 +306,7 @@ zones). Greens drop from two below the quest level up to five above that.
   | Oathbreaker | collect | 10 crimson insignia | the Crimson Oath (crusaders, inquisitors) | 55% | 260 |
   | Troll Tusks | collect | 10 troll tusks | trolls (the jungle's Vinefang, the Verdant Fells' Mossjaw, the desert's Dustmane, Dun Khaldar's Icetusk) | 55% | 260 |
   | Murloc Fins | collect | 8 murloc fins | the swamp's murlocs (shorerunners and tideseers) | 55% | 260 |
-  | Rusted Cogs | collect | 8 rusted cogs | the Goldmeadows' harvest golems (threshers and scarewatches) | 60% | 260 |
+  | Rusted Cogs | collect | 8 rusted cogs | Alderwood's harvest golems (threshers and scarewatches) | 60% | 260 |
   | Centaur Tail Tufts | collect | 8 tail tufts | the Barrens' centaurs (warhoofs, windseers and ironhoofs) | 60% | 260 |
   | Mirefin Scales | collect | 10 mirefin scales | the swamp's mirefins | 55% | 260 |
   | Ectoplasm | collect | 8 ectoplasm | the haunted woods' ghosts and wraiths | 60% | 260 |
@@ -320,7 +320,7 @@ zones). Greens drop from two below the quest level up to five above that.
   | Bull Horns | collect | 4 bull horns | the Barrens' bulls | 70% | 260 |
   | Bristly Manes | collect | 8 Bristly manes | the Barrens' Sniggerjaw Hyenas | 60% | 240 |
   | Sunhide Pelts | collect | 8 Sunhide pelts | the Barrens' Sunhide lions and huntresses | 60% | 260 |
-  | Ridgeback Tusks | collect | 8 boar tusks | the Goldmeadows' ridgeback boars | 55% | 260 |
+  | Ridgeback Tusks | collect | 8 boar tusks | Alderwood's ridgeback boars | 55% | 260 |
   | Strider Beaks | collect | 8 strider beaks | the Barrens' tallgrass striders | 55% | 260 |
   | Tribal Masks | collect | 8 tribal masks | the jungle's tribesmen | 55% | 260 |
   | Bright Feathers | collect | 10 bright feathers | the jungle's shrikebills | 60% | 260 |
@@ -362,7 +362,7 @@ zones). Greens drop from two below the quest level up to five above that.
   | Restless Spirits | slay | lay 10 spirits to rest | the haunted woods' ghosts and wraiths | every kill | 200 |
   | Snuff the Brood | slay | slay 10 whelps | the dragon peaks' whelps | every kill | 200 |
   | Thin the Flock | slay | slay 10 striders | the Barrens' tallgrass striders | every kill | 200 |
-  | Root Them Out | slay | slay 10 boars | the Goldmeadows' ridgeback boars | every kill | 200 |
+  | Root Them Out | slay | slay 10 boars | Alderwood's ridgeback boars | every kill | 200 |
   | Thin the Herd | slay | slay 4 bulls | the Barrens' bulls | every kill | 200 |
   | Drums in the Jungle | slay | slay 10 tribesmen | the jungle's tribesmen | every kill | 200 |
   | Beware the Skies | slay | slay 12 pterrordaxes | Emberfern Crater's Amberwing Pterrordaxes | every kill | 200 |
@@ -438,10 +438,10 @@ zones). Greens drop from two below the quest level up to five above that.
   | Feed the Pyre | slay | burn 12 corpses | the crypt's ghouls and the Plaguelands' zombies | every kill | 200 |
   | Muddy Waters | slay | slay 12 murlocs | the swamp's murlocs | every kill | 200 |
   | The Deathless Watch | slay | slay 10 Deathless | the haunted woods' deathless | every kill | 200 |
-  | Scrap the Scarecrows | slay | scrap 8 golems | the Goldmeadows' harvest golems | every kill | 200 |
+  | Scrap the Scarecrows | slay | scrap 8 golems | Alderwood's harvest golems | every kill | 200 |
   | Hooves of War | slay | slay 8 centaurs | the Barrens' centaurs | every kill | 200 |
   | Breaking the Stone | slay | slay 8 Cragfist Elementals | the red canyons' Cragfist Elementals | every kill | 200 |
-  | Snuff the Candles | slay | slay 12 kobolds | the Goldmeadows' kobolds | every kill | 200 |
+  | Snuff the Candles | slay | slay 12 kobolds | Alderwood's kobolds | every kill | 200 |
   | Gnolls in the Wood | slay | slay 12 gnolls | The Highbough Wilds' gnolls | every kill | 200 |
   | Silence the Bonecallers | slay | slay 8 mages | the crypt's skeleton mages | every kill | 200 |
   | Gnawing Hunger | slay | slay 12 ghouls | the crypt's ghouls | every kill | 200 |
@@ -464,7 +464,7 @@ zones). Greens drop from two below the quest level up to five above that.
   | The Witch Doctor | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the jungle's far chunk | — | 320 |
   | Recovered Goods | gather | 6 stolen crates | by raiders' camps (bandits, gnolls, goblins, raiders, pirates, murlocs) | — | 260 |
   | Ore Gone Missing | gather | 6 crates of stolen ore | by diggers' camps (kobolds, troggs, gnomes, dark iron dwarves) | — | 260 |
-  | Meadowbloom | gather | 8 meadowblooms | the open country: Highbough, the Verdant Fells (not the Goldmeadows: its first quests are fights, Steve 2026-12-19) | — | 240 |
+  | Meadowbloom | gather | 8 meadowblooms | the open country: Highbough, the Verdant Fells (not Alderwood: its first quests are fights, Steve 2026-12-19) | — | 240 |
   | Mirecaps | gather | 8 mirecaps | the open country: the Weeping Fen, the crater, the jungle | — | 240 |
   | Gravemoss | gather | 8 tufts of gravemoss | the open country: Duskpine, the Blighted Marches, the Jadeblight Weald | — | 240 |
   | Sunthistle | gather | 8 sunthistles | the open country: the Sunscorch Expanse, the Sunparched Reach, the canyons | — | 240 |
@@ -481,7 +481,7 @@ zones). Greens drop from two below the quest level up to five above that.
 
   **Quest story, objects in the world and errands** (Steve, 2026-12-17: "Do 1 … Do 3", WoW's quest text and its other
   kinds of objective). **Every settlement's three givers are people with names**, the same every visit and drawn as
-  themselves (`GIVERS` in `src/engine/story.ts`, their figures passed to `layTown`: the Goldmeadows' Marshal Edric Hale,
+  themselves (`GIVERS` in `src/engine/story.ts`, their figures passed to `layTown`: Alderwood's Marshal Edric Hale,
   Goodwife Maren Tilly and Brother Aldous, and so on for every zone). **Every quest has its giver's words** (`STORY`):
   a few lines of what's wrong and what they ask, shown on its card above **Quest Objectives** (WoW's layout, the
   speaker's name under the title), a line while it isn't done ("Have you got them yet?"), and a **reply on handing it
@@ -554,7 +554,7 @@ zones). Greens drop from two below the quest level up to five above that.
   turns auto attack off. A cast bar shows over his head, the inn's town under it.
 - **Your home inn** (Steve 2026-12-18): the city and **every settlement has a tavern**; tap it within `HEARTH.inn` (9 m) of
   its middle and its **innkeeper** asks "Make this inn your home" (Welcome back, if it already is), and the Hearthstone
-  brings you there from then on ("<Town> is now your home"). Until you pick one it's **Lionsford's**, in the Goldmeadows
+  brings you there from then on ("<Town> is now your home"). Until you pick one it's **Lionsford's**, in Alderwood
   (`HOME`, `homeOf` in `sim.ts`). Kept with the character for good (`Recent.home`). Taverns are only for this (no selling
   or training there), and a tavern **glows** like the other buildings you can use while it isn't your home.
 - **Auto-run** (a round button beside the Hearthstone, its icon a painted boot in the colours of the boots he wears, `src/ui/gearIcons.ts`; Num Lock on a keyboard): tap it and he runs on
@@ -603,7 +603,7 @@ either; zones kept near the same number of kinds. Moved: the orcs out of the Hig
 (the Wetlands' Dragonmaw) and the dragon peaks (the Burning Steppes' Blackrock); the Mossjaw trolls out of Highbough (the
 Hinterlands' alone); Crystalback Basilisks from the red canyons to the jungle (Stranglethorn's crystal basilisks); Cliffwing
 Chimaeras from the red canyons to Dun Khaldar (Winterspring's chimaeras); the red canyons' kodos left to the Barrens. Added
-to a second zone: yetis to Highbough (Feralas's Feral Scar), murlocs and tideseers to the Goldmeadows (Elwynn's and
+to a second zone: yetis to Highbough (Feralas's Feral Scar), murlocs and tideseers to Alderwood (Elwynn's and
 Westfall's coasts; they keep to the water, below), Dune Raptors to the jungle (Stranglethorn's), furbolgs to Dun Khaldar (Winterspring's Winterfall),
 ogres to the Verdant Fells (Arathi's Boulderfist). Put back in camps after the cave went (they had dropped out): Shadeweb
 Widows and their Widows' Hollow to the haunted woods (Duskwood's), Gloomfang Bats and Pallid Nightwings to the haunted
@@ -616,9 +616,9 @@ loggers).
 **Murlocs only by the water** (Steve, 2026-12-17): murlocs and tideseers (`BY_WATER` in `world.ts`) are only given the
 camps, and mob areas, with water within 3 cells (12 m: `shoreOf`, the shallows, pools or the cove's sea; never the crater's
 tar), and their lone wanderers are spread only within that reach of it. The first area by the water in a zone that has
-murlocs goes to them. The Goldmeadows got water for them: a lake beside the Lakeside Keep and a link chunk, the Crystal
+murlocs goes to them. Alderwood got water for them: a lake beside the Lakeside Keep and a link chunk, the Crystal
 Mere (a mere in open grass, as Elwynn's Crystal Lake), which every layout deals at least once; the farmland keeps off it.
-`src/engine/chunks.test.ts` checks every murloc stands by water and that the swamp and the Goldmeadows always have some.
+`src/engine/chunks.test.ts` checks every murloc stands by water and that the swamp and Alderwood always have some.
 
 Then the census (every Classic zone's creature list against ours, the Claude Doc "Zone mob census against Classic WoW";
 Steve took the musts): Highbough gained gorillas (Feralas's Ironfur gorillas); the Weeping Fen got Sludgeroot Creepers (fen creepers), red
@@ -632,7 +632,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
 
 | Zone (WoW) | Kinds | Mobs |
 |---|---|---|
-| The Goldmeadows (Elwynn, Westfall) | 13 | boars, timber wolves, Redmask outlaws, gnolls, kobolds, murlocs, harvest golems (no spiders: too menacing for the starting zone, Steve 2026-12-17) |
+| Alderwood (Elwynn, Westfall) | 13 | boars, timber wolves, Redmask outlaws, gnolls, kobolds, murlocs, harvest golems (no spiders: too menacing for the starting zone, Steve 2026-12-17) |
 | The Highbough Wilds (Feralas) | 13 | treants, ogres, timber wolves, gnolls, hippogryphs, faerie dragons, yetis, gorillas |
 | The Weeping Fen (Wetlands, Swamp of Sorrows, Dustwallow) | 12 | murlocs, crocolisks, bog oozes, adders and serpents, orcs, fen creepers, red whelps and drakes, raptors |
 | The Sunscorch Expanse (Tanaris, Silithus) | 13 | bandits, scorpids, vultures and rocs, Dustmane trolls, silithids, air elementals, ogres, hyenas |
@@ -654,7 +654,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   `zoneSeed` in `src/engine/world.ts`): **the town**, kept from run to run (its seed is the character's, `townSeed`,
   changed only by New town), and the zones out in the wild, **each one fixed, hand-designed map, the same every visit
   and for every character** (Steve 2026-12-17; its plan in `src/engine/plans.ts`, below; the seed only names it):
-  **The Highbough Wilds** (the forest) and a zone for each biome: the Goldmeadows (the starting zone), cave, swamp, crypt, desert, haunted woods,
+  **The Highbough Wilds** (the forest) and a zone for each biome: Alderwood (the starting zone), cave, swamp, crypt, desert, haunted woods,
   jungle, snowfields, dragon peaks, pirate cove, red canyons, Moonwood, Emberfern Crater, the Barrens and the Jadeblight Weald (a new zone goes on the end of `ZONES`). Each is the same size:
   **7 × 6 chunks** of 64 m (448 × 384 m). **Only the zone you're in is laid out in the view and drawn**; which zones
   have enough of a quest's mobs is judged from a layout of each from the town's seed (camps only, no scenery).
@@ -663,7 +663,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   banner "[settlement] flight path discovered"; till then his wing overhead and his mark on the maps are green, as WoW's,
   gold once found), kept with the character for good
   (`Recent.paths`; a character from before keeps the zones it had handed quests in). The city's is known from the start;
-  a new character walks out of its grand north gate to the Goldmeadows. The Hearthstone still takes you to your home inn. While the
+  a new character walks out of its grand north gate to Alderwood. The Hearthstone still takes you to your home inn. While the
   quests' zone isn't found yet, the flight master's list shows it at the foot, dashed, "Flight path not found: walk
   there, by way of <the next zone>" (`nextZone`: the fewest passes), and with nothing else to do the maps and the arrow
   lead to the pass on the way there instead of to him (`onward`).
@@ -686,7 +686,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   | snow | Dun Khaldar | Brewhold |
   | peaks | The Ashen Steppes | Cinderwatch |
   | haunted | Duskpine Forest | The Ossuary |
-  | plains | The Goldmeadows (the starting zone: Elwynn and Westfall) | Lionsford |
+  | plains | Alderwood (the starting zone: Elwynn and Westfall) | Lionsford |
   | barrens | The Sunparched Reach (the Barrens) | Southwind Crossing |
   | jungle | Thornmaw Jungle | Smuggler's Hook |
   | cove | The Sorrowtide Coast | Moonspray Point |
@@ -750,7 +750,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
 - **Zone plans** (`src/engine/plans.ts`, `docs/zone-plans.md`; Steve 2026-12-17: "the zones and mobs still feel so
   randomly placed", then "build all the zones", keeping each zone's essence and feel): every wild zone is **one fixed
   map**, laid out from `PLAN_SEED` whatever the seed. The plan names the chunk in each of the 20 slots (north row
-  first; the settlement where the WoW zone's best-known town is: the Reach, Mistvale and the Goldmeadows in the middle, Duskpine and the
+  first; the settlement where the WoW zone's best-known town is: the Reach, Mistvale and Alderwood in the middle, Duskpine and the
   Marches east, the Expanse and Crater north, the Highbough Wilds and Verdant Fells west, Dun Khaldar east of the middle, the
   Ashen Steppes south-west by its pass, the rest in the south row; main roads from the settlement's gates to the passes,
   two cells wide, the landmarks and lair on one-cell tracks off them; danger rising with distance from it) and what lives there, as `chunk[:mob][@tier][~lone][=Name]`: a
@@ -786,7 +786,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   over: nothing on screen changes. Every shader is the same in every zone (the hills' phases uniforms), so no zone change
   rebuilds them. The zone's name comes up, "Entering". Passes pair up on opposite sides (tested), each can be walked out of from its
   landing (tested); camps keep clear of them. The minimap shows each mouth as a pale blue arrow, and near
-  one the label under it reads "Road to <zone>". The links follow WoW's (Steve 2026-12-17): the Goldmeadows north to Duskpine Forest, west to the
+  one the label under it reads "Road to <zone>". The links follow WoW's (Steve 2026-12-17): Alderwood north to Duskpine Forest, west to the
   Weeping Fen and east to the Ashen Steppes; Duskpine west to the Sunparched Reach and east to the Verdant Fells; the Fen
   north to the Reach and south to Thornmaw Jungle (Duskpine and the Fen swapped places, Steve 2026-12-17, so the road
   runs on zone to zone in level order); the Fells
@@ -799,7 +799,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   section and its neighbours) in the middle of the north wall at the head of the main avenue (Steve 2026-12-17: "centre
   top, not top left"; the Wizard's Sanctum moved to the north-east corner to clear the avenue), and three pairs of stone heroes
   (`lm_hero_statue`) lining the road out (`GRAND` in `town.ts`); the road runs on to the city's pass (`townZone` in
-  `world.ts`, `CITY_OUT` 26 m past the gate, the woods kept off it) and on to the Goldmeadows' south pass (the plan's
+  `world.ts`, `CITY_OUT` 26 m past the gate, the woods kept off it) and on to Alderwood's south pass (the plan's
   `s 16 town`), arriving by the orchard south of Lionsford; walking back in lands you just inside the north gate. The
   whole world drawn as one map: project files `world-map/questfall-world-map.png`, grid in `docs/zone-plans.md`.
 - **Settlements:** every wild zone has a small one where you land (`layTown` in `src/engine/town.ts`, kind
@@ -948,7 +948,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   - **The WoW zone census's** (2026-12-16, Steve: "ensure all WoW landmarks outside of dungeons are considered"; the
     census doc lists every Classic zone's named places and what became of each): 45 more, each a set piece chunk of its
     zone's deck and a model of its own (`scripts/blender/lm_census.py`, `lm_census2.py`, `lm_census3.py`), camp mobs in
-    brackets. **The Goldmeadows** (Elwynn and Westfall, Redridge and Loch Modan folded in): the Old Windmill (harvest
+    brackets. **Alderwood** (Elwynn and Westfall, Redridge and Loch Modan folded in): the Old Windmill (harvest
     golems), the Burnt Village (Redmask outlaws), the Gnoll Camp, the Lakeside Keep with its bridge (gnolls) and its lake beside it, the Old
     Orchard (boars among the windfalls; `lm_orchard.py`, in the Old Dam's place, 2026-12-17), the Abbey (wolves, boars), the Mage's Tower (outlaws). **Highbough Wilds:** the Fallen Citadel and the Ogre
     Camp (ogres), the Twin Colossi (hippogryphs, treants), the Dream Gate (faerie dragons, treants). **Blighted Marches:**
@@ -967,7 +967,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     basilisks), the Salt Flats Track (basilisks, kodos).
   - **The landmark fit review** (2026-12-17, Steve: "a review of other landmarks that need repositioning or swapping";
     every landmark's own mobs checked against the camps of its zone): the Highbough's Farmstead went (its orcs left Feralas,
-    and the Goldmeadows has one); the Logging Camp moved from the red canyons to **Thornmaw Jungle** with the goblin crews and
+    and Alderwood has one); the Logging Camp moved from the red canyons to **Thornmaw Jungle** with the goblin crews and
     their shredders (Stranglethorn's Venture Co.), in the Jungle Huts' place (their tribesmen camp nowhere); the canyons' Oil
     Derrick went with the goblins. The **Weeping Fen**'s Wasp Hive gave way to **the Orc War Camp** (the Wetlands'
     Dragonmaw: three hide tents and a war banner with a black claw inside a crescent of sharpened stakes, a fire ring, red
@@ -998,7 +998,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   **pace about their spot**, as in WoW: a slow walk (1.1 m/s) to a point 2.5–7 m from home (so a walk crosses the camp), a pause of 2.5–7.5 s,
   and again (a boss waits still in his lair). They notice you
   within **7.5 m** (`CAMP.aggro`), and once one notices you (or is hit) the whole camp comes. **Gentle wild animals** (foxes, stags,
-  tallgrass striders, the Goldmeadows' boars (Steve 2026-12-18), Highbough's faerie dragons, the Sorrowtide Coast's Rimrock Giants, the jungle's plant-eating dinosaurs and the pirate cove's crabs: `PASSIVE` in `src/engine/tuning.ts`) never notice you (their name shows yellow on the target frame, as WoW's neutral mobs; a hostile one's name takes its level's colour, as the level does: white within 2 levels of you, green below, red above, grey far below): they leave you be until you hit one of their camp,
+  tallgrass striders, Alderwood's boars (Steve 2026-12-18), Highbough's faerie dragons, the Sorrowtide Coast's Rimrock Giants, the jungle's plant-eating dinosaurs and the pirate cove's crabs: `PASSIVE` in `src/engine/tuning.ts`) never notice you (their name shows yellow on the target frame, as WoW's neutral mobs; a hostile one's name takes its level's colour, as the level does: white within 2 levels of you, green below, red above, grey far below): they leave you be until you hit one of their camp,
   then the whole camp comes; wolves, bulls and the rest come for you unprovoked (and bring any stags in with them). Run more than **22 m** from where you last
   hurt one of the camp (from its camp, if you never did) and they give up, walk home and heal: kite them as far as you
   like so long as you keep hitting them (Steve, 2026-12-17; `Enemy.fought`); so does anything still after you (a boss too, and whatever is on your pet)
@@ -1099,7 +1099,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   witch's hut, and since the crypt was folded in, **the graveyard** (the mausoleum inside an iron railing, its gate
   toward its camp with a green lamp either side, rows of headstones over their mounds, dark yews at its corners), the
   bone pit and the ritual circle.
-- **The Goldmeadows** (code name `plains`, the starting zone, Elwynn Forest and Westfall; Steve, 2026-12-15: the wild
+- **Alderwood** (code name `plains`, the starting zone, Elwynn Forest and Westfall; Steve, 2026-12-15: the wild
   plains split in two): bright grass under a high sun, copses of oaks and birches, boulders, flowers and grass. Sounders
   of ridgeback boars and timber wolf packs in the meadows; Redmask outlaw gangs (cutthroats, firebrands among the later
   ones) at their **lumber mill** (both moved here from the Highbough Wilds); gnoll packs (scavengers, then spirithowlers and maulers;
@@ -2054,7 +2054,7 @@ Warrior): camp drops, rare elites' blues, quest rewards, epics and starting gear
 ## Wanted outlaws
 Steve, 2026-12-18, from a WoW clip's "Bounty on Garrick Padfoot": a **Wanted** quest (`QuestDef.outlaw`) is to kill a
 named outlaw who is always to be found at one of the zone's landmarks, one guard by him, no summoning: **Edric Vane**
-(Redmask Cutthroat) at the Goldmeadows' old windmill, and **Silas Dunmore** (Dune Bandit) at the Sunscorch Expanse's
+(Redmask Cutthroat) at Alderwood's old windmill, and **Silas Dunmore** (Dune Bandit) at the Sunscorch Expanse's
 ruins. He stands there as you come within sight (`CAMP.wake`) and goes once you're well away and he's unhurt; he's
 **1 level** over the quests' level with **2.4×** the health and **1.25×** the blows, drawn **1.1×** bigger, a lit torch in his
 off hand (`WANTED`); his guard is one of the zone's own at its level. His body holds his head (or signet), looted to
@@ -2349,13 +2349,13 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Blightsworn Necromancer | 120 | 15 | 1.05 s | 4 | A living cultist of the plague (after Classic's Cult of the Damned), among the Plaguelands' skeletons and zombies: a black robe to the ground, a tall pointed hat, spiked pauldrons, a staff with a glowing green crystal. He stands among the dead he raised (they lie in the ground, he doesn't), keeps about 9 m back and throws shadow bolts. Hitting it interrupts it |
 | Deathless Plaguebrewer | 115 | 15 | 1 s | 3 | The deathless's casters, in the later bands: a long dark-green hooded robe, glowing vials at the belt; keep about 9 m away and throw flasks of green plague. Hitting it interrupts it |
 | Deathless Nightblade | 125 | 11 | 0.75 s | 3 | The deathless's rogues, from the first bands on: a peaked dark-plum hood, studded leathers, a dagger in each hand; quick, a quick stab. Hitting it interrupts it |
-| Wild Bull | 380 | 22 | 1.2 s | 5 | the Goldmeadows' heavy: fast, a heavy charge. Can't be interrupted |
+| Wild Bull | 380 | 22 | 1.2 s | 5 | Alderwood's heavy: fast, a heavy charge. Can't be interrupted |
 | Centaur Warhoof | 240 | 16 | 1 s | 5 | The Barrens': a man's torso on a horse's body, in war bands; rears up as the axe goes back and stamps down as it lands (2.1 m, a wide arc). Quick. Can't be interrupted |
 | Centaur Windseer | 150 | 15 | 1 s | 4 | The centaurs' casters, in the later war bands: pale, blonde, a tall blue plume and a golden staff with a storm orb; keep about 9 m away and hurl bolts of lightning. Hitting it interrupts it |
 | Centaur Ironhoof | 340 | 24 | 1.2 s | 7 | The centaurs' brutes, in the later war bands: a red leather cap with a spike, red plate on the torso, the horse's chest and every leg, and a great two-handed warhammer; rears as it goes up and slams it down (2.3 m, a wide arc). Slow. Can't be interrupted |
-| Haybound Thresher | 220 | 15 | 0.95 s | 4 | the Goldmeadows' rogue harvest golems, in twos and threes: a stout iron farm machine dressed as a scarecrow (patched olive burlap shirt, green trousers, a stiff mustard yoke, a floppy hat, glowing red eyes) with three long scythe claws on each hand; a slow, wide two-claw slash |
+| Haybound Thresher | 220 | 15 | 0.95 s | 4 | Alderwood's rogue harvest golems, in twos and threes: a stout iron farm machine dressed as a scarecrow (patched olive burlap shirt, green trousers, a stiff mustard yoke, a floppy hat, glowing red eyes) with three long scythe claws on each hand; a slow, wide two-claw slash |
 | Haybound Scarewatch | 320 | 20 | 1.05 s | 6 | The bigger, tougher harvest golem, among the later threshers: the same machine in a brick-red shirt and plum trousers; a heavier slash, and it doesn't flinch |
-| Ridgeback Boar | 125 | 10 | 0.85 s | 2 | the Goldmeadows': low, heavy-fronted boars with a tall black crest and a great pair of tusks, in sounders of three to five; a dip of the head and a hooking toss of the tusks. Hitting it interrupts it |
+| Ridgeback Boar | 125 | 10 | 0.85 s | 2 | Alderwood's: low, heavy-fronted boars with a tall black crest and a great pair of tusks, in sounders of three to five; a dip of the head and a hooking toss of the tusks. Hitting it interrupts it |
 | Charnel Grub | 150 | 11 | 0.95 s | 3 | The Plaguelands' carrion grubs, in broods of three and four: a fat golden maggot about 1.4 m long and knee-high, eleven ridged segments, a blunt eyeless head with a round pink sucker of a mouth ringed with teeth and two hooked mandibles; slow, rears up and lunges with a bite. The Plaguelands' grubs, here till that zone ships. Hitting it interrupts it |
 | Charnel Devourer | 260 | 17 | 1 s | 5 | The bigger, tougher grub among the later broods: the same maggot half as big again, in amber and blood-brown. Hitting it interrupts it |
 | Blightback Swine | 140 | 10 | 0.85 s | 2 | The Plaguelands' plagued boars, in sounders of three to five: the boar corpse-grey, dark hollows round its eyes, its ribs bare through rotted hide, a few sores; a dip of the head and a hooking toss of the tusks. Hitting it interrupts it |

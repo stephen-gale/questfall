@@ -18,7 +18,7 @@ describe('hand-built chunks', () => {
   }, 60000);
 
   // (Steve, 2026-12-17: murlocs only by a body of water.) Every murloc stands within a few cells of water, and the zones
-  // that have them (the swamp, the Goldmeadows) always have some.
+  // that have them (the swamp, Alderwood) always have some.
   it('murlocs only spawn by the water', () => {
     for (const kind of ZONES) for (let seed = 1; seed <= 4; seed++) {
       const z = zone(zoneSeed(seed * 67, kind)), cave = z.dungeons[0];

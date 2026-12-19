@@ -1,4 +1,4 @@
-# The Goldmeadows' orchard (2026-12-17, Steve: the Old Dam "doesn't suit" the grasslands, "remove and replace with a
+# Alderwood's orchard (2026-12-17, Steve: the Old Dam "doesn't suit" the grasslands, "remove and replace with a
 # different landmark"): Elwynn's vineyards and Westfall's orchards in our own design, the boars in among the windfalls.
 #
 #   lm_orchard     the cider press under a thatched shed on a stone footing, the screw press and its vat, barrels,

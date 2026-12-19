@@ -34,8 +34,8 @@ A new zone needs a plan, and its neighbours an exit to it on the opposite side.
 ## The world grid
 
 How the zones sit beside each other, as WoW's do (Steve 2026-12-17): the Kalimdor-like zones west, the Eastern
-Kingdoms-like east, Duskpine and the Weeping Fen (Wetlands and Dustwallow in one) the crossings between them (Steve 2026-12-17 swapped the two: Duskpine north of the Goldmeadows, the Fen west). Columns west to east,
-rows north to south; each pair joined by a pass on the facing sides; the city south of the Goldmeadows, its grand north
+Kingdoms-like east, Duskpine and the Weeping Fen (Wetlands and Dustwallow in one) the crossings between them (Steve 2026-12-17 swapped the two: Duskpine north of Alderwood, the Fen west). Columns west to east,
+rows north to south; each pair joined by a pass on the facing sides; the city south of Alderwood, its grand north
 gate's road on to the meadows' south pass. The world map picture is drawn from this grid by a throwaway dump of every
 zone and PIL (project files `world-map/`).
 
@@ -45,13 +45,13 @@ zone and PIL (project files `world-map/`).
 | -3 | | | Jadeblight Weald | | |
 | -2 | | | Mistvale | | Blighted Marches |
 | -1 | Highbough Wilds | Skyspire Canyons | Sunparched Reach | Duskpine Forest | Verdant Fells |
-| 0 | Emberfern Crater | Sunscorch Expanse | Weeping Fen | **Goldmeadows** | Ashen Steppes |
+| 0 | Emberfern Crater | Sunscorch Expanse | Weeping Fen | **Alderwood** | Ashen Steppes |
 | 1 | | Sorrowtide Coast | Thornmaw Jungle | Kingsreach (city) | |
 
-The links: the Goldmeadows north to Duskpine, west to the Fen, east to the Ashen Steppes (Redridge to the Burning
+The links: Alderwood north to Duskpine, west to the Fen, east to the Ashen Steppes (Redridge to the Burning
 Steppes), south to the city; Duskpine west to the Reach and east to the Verdant Fells (Silverpine to Hillsbrad and the
 Hinterlands); the Fen north to the Reach (Dustwallow to the Barrens) and south to Thornmaw (the Wetlands before
-Stranglethorn), so the road goes Goldmeadows, Duskpine, the Reach, Mistvale, the Canyons, then down through the Fen to
+Stranglethorn), so the road goes Alderwood, Duskpine, the Reach, Mistvale, the Canyons, then down through the Fen to
 the jungle; the Fells north
 to the Marches; the Reach north to Mistvale (Ashenvale) and west to the Canyons (Stonetalon); the Canyons west to the
 Highbough Wilds (Feralas) and south to the Expanse (Tanaris); the Expanse west to the Crater (Un'Goro); Mistvale north

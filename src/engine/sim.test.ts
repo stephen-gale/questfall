@@ -478,7 +478,7 @@ describe('the world', () => {
       for (const h of t.pieces.filter(p => p.r > 0.6 && p !== bar && !p.kind.startsWith('_'))) expect(Math.hypot(h.x - door.x, h.z - door.z), `${seed} ${h.kind}`).toBeGreaterThan(h.r + 1);
       expect(t.lanes).toHaveLength(houses.length);
       for (const [door, to] of t.lanes) expect(t.streets.some(([a, b]) => Math.abs(Math.hypot(b.x - a.x, b.z - a.z) - Math.hypot(to.x - a.x, to.z - a.z) - Math.hypot(b.x - to.x, b.z - to.z)) < 1e-6)).toBe(true), expect(Math.hypot(door.x - to.x, door.z - to.z)).toBeLessThan(40);
-      expect(t.gates.map(g => g.side)).toEqual(['n']); // (the grand north gate open on to the Goldmeadows)
+      expect(t.gates.map(g => g.side)).toEqual(['n']); // (the grand north gate open on to Alderwood)
       // (The old south, east and west gates walled up, Steve 2026-12-18: no gates, banners, guards or streets by those walls.)
       const byWall = (p: { x: number; z: number }, d: number) => t.z + t.deep / 2 - p.z < d || Math.abs(p.x - t.x) > t.wide / 2 - d;
       expect(t.pieces.filter(p => (p.kind.startsWith('t_flag_') && byWall(p, 4)) || p.kind.startsWith('t_gate')), `${seed}`).toHaveLength(0);
@@ -1730,7 +1730,7 @@ describe('zones', () => {
       }
     }
     expect(checked).toBeGreaterThan(100);
-    // (The Goldmeadows' first quests: no flowers to pick (Steve 2026-12-19), and kobolds by Lionsford as well as boars.)
+    // (Alderwood's first quests: no flowers to pick (Steve 2026-12-19), and kobolds by Lionsford as well as boars.)
     const plains = zoneQuests(s0, 'plains'), sd = zoneSeed(s0.townSeed, 'plains');
     expect(plains.map(q => q.id)).not.toContain('meadowbloom');
     expect(plains.filter(q => q.kind === 'slay' && questTier(q, sd) === 0).map(q => q.id).sort()).toEqual(['chiefBoars', 'chiefKobolds']);
@@ -2469,7 +2469,7 @@ describe('fresh quests', () => {
     const city = zone(s.worldSeed), gate = city.exits!.find(e => e.to === 'plains')!;
     expect(objectives(s)).toEqual([gate.at]); // (the guide leads out of the north gate)
     s.player.pos = { ...city.flight.at }; expect(zoneKind(land(s, 'plains').s.worldSeed)).toBe('town'); // (he won't fly you there yet)
-    // Walked to the Goldmeadows and up to its flight master: found, and it stays found.
+    // Walked to Alderwood and up to its flight master: found, and it stays found.
     s = freshGame(5, zoneSeed(5, 'plains'), { level: 1, xp: 0 }); s.enemies = [];
     const z = zone(s.worldSeed); s.player.pos = { x: z.flight.at.x + 2, z: z.flight.at.z };
     const r = run(s, 12);
@@ -2678,10 +2678,10 @@ describe('the quests\' story (Steve, 2026-12-17)', () => {
     for (const q of QUESTS.filter(q => !q.off)) { expect(STORY[q.id], q.id).toBeDefined(); expect(STORY[q.id]![0].length).toBeGreaterThan(30); }
     for (const k of ZONES) { expect(GIVERS[k], k).toHaveLength(3); expect(new Set(GIVERS[k]!.map(p => p.name)).size).toBe(3); }
     expect(contactOf('plains', 'mill')).toEqual(contactOf('plains', 'mill')); // (always the same one there)
-    const t = questStory(QUESTS.find(q => q.id === 'dispatch')!, { name: 'Brynja', cls: 'Warrior', zone: 'The Goldmeadows', settlement: 'Lionsford', to: 'Scout Edda Rook', mark: 'the lumber mill' });
+    const t = questStory(QUESTS.find(q => q.id === 'dispatch')!, { name: 'Brynja', cls: 'Warrior', zone: 'Alderwood', settlement: 'Lionsford', to: 'Scout Edda Rook', mark: 'the lumber mill' });
     expect(t.tell).toContain('Scout Edda Rook'); expect(t.tell).toContain('the lumber mill'); expect(t.tell).not.toContain('{');
     // (Every placeholder filled, {class} too, in every quest's words.)
-    const c = { name: 'Brynja', cls: 'Warrior', zone: 'The Goldmeadows', settlement: 'Lionsford', to: 'Scout Edda Rook', mark: 'the lumber mill' };
+    const c = { name: 'Brynja', cls: 'Warrior', zone: 'Alderwood', settlement: 'Lionsford', to: 'Scout Edda Rook', mark: 'the lumber mill' };
     for (const q of QUESTS) { const w = questStory(q, c, 2); expect(w.tell + w.wait + w.done, q.id).not.toContain('{'); }
   });
 
