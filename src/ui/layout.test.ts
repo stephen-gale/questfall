@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARC_IDS, ARCHER_ARC, ARCHER_POPUPS, CLUSTER, FAN, POPUPS, REACH, SLOTS, SLOT_SIZE, STRIKE, STYLE_BTN, fan, PAD, padArc, isTablet } from './layout';
+import { ARC_IDS, ARCHER_ARC, ARCHER_POPUPS, CLUSTER, FAN, POPUPS, REACH, SLOTS, SLOT_SIZE, STRIKE, STYLE_BTN, fan, PAD, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './layout';
 import { ABILITY_IDS, ARCHER_IDS } from '../engine/tuning';
 
 describe('tablet joystick', () => {
@@ -15,6 +15,19 @@ describe('tablet joystick', () => {
   it('only on a tablet-sized screen', () => {
     expect(isTablet(393, 744)).toBe(false); expect(isTablet(744, 393)).toBe(false);
     expect(isTablet(800, 1280)).toBe(true); expect(isTablet(1280, 800)).toBe(true);
+  });
+});
+
+describe('arrow keys', () => {
+  it('sit clear of each other, of the style button and of the fullest fan (the cluster in the corner of Steve’s 393 px wide phone)', () => {
+    for (const a of [ARROW_KEYS, ARROW_KEYS_TABLET]) {
+      const s = arrowSpots(a), all = Object.entries(s), half = (k: string) => (k === 'autorun' ? 26 : k === 'hearth' || k === 'bagbtn' ? 27 : a.key / 2);
+      for (const [i, [k, p]] of all.entries()) for (const [k2, q] of all.slice(i + 1)) expect(Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y)) - half(k) - half(k2), `${k} ${k2}`).toBeGreaterThanOrEqual(2);
+    }
+    const s = arrowSpots(), right = Math.max(...Object.values(s).map(p => p.x)) + ARROW_KEYS.key / 2, top = Math.max(...Object.values(s).map(p => p.y)) + 27;
+    const left = 393 - 300; // (the cluster's left edge, its positions measured from there)
+    for (const p of Object.values(fan(ARC_IDS))) if (p.y - SLOT_SIZE / 2 < top) expect(left + p.x - REACH(SLOT_SIZE)).toBeGreaterThan(right + 8);
+    expect(Math.hypot(left + STYLE_BTN.x - s.autorun.x, STYLE_BTN.y - s.autorun.y)).toBeGreaterThan(STYLE_BTN.size / 2 + 26);
   });
 });
 

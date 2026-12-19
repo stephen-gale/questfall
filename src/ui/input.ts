@@ -153,10 +153,11 @@ export class Controls {
   }
   /** The arrow keys: an inverted T (↑ over ← ↓ →, its top corners the Hearthstone's and Auto-run's). A touch on a key
    *  holds it, and slides from key to key; slid into a top corner (from ↑) it holds ↑ and that side's turn. */
-  attachArrows(el: HTMLElement, keys: Record<Arrow, HTMLElement>) {
+  attachArrows(keys: Record<Arrow, HTMLElement>) {
     this.arrowKeys = keys;
     const which = (e: PointerEvent): Arrow[] => {
-      const r = el.getBoundingClientRect(), col = Math.floor(Math.max(0, Math.min(2.999, (e.clientX - r.left) / r.width * 3))), top = e.clientY < r.top + r.height / 2;
+      const l = keys.left.getBoundingClientRect(), rt = keys.right.getBoundingClientRect(), t = keys.up.getBoundingClientRect(), d = keys.down.getBoundingClientRect();
+      const r = { left: l.left, top: t.top, width: rt.right - l.left, height: d.bottom - t.top }, col = Math.floor(Math.max(0, Math.min(2.999, (e.clientX - r.left) / r.width * 3))), top = e.clientY < r.top + r.height / 2;
       return top ? (col === 0 ? ['up', 'left'] : col === 2 ? ['up', 'right'] : ['up']) : [(['left', 'down', 'right'] as const)[col]];
     };
     const down = (e: PointerEvent) => {

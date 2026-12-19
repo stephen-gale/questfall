@@ -537,7 +537,7 @@ async function start() {
   // layout.ts); back to the phone's places if the screen turns out not to be one.
   const padEl = $('pad'), padKnob = $('padknob');
   const arrowBtn = { up: $('a-up'), down: $('a-down'), left: $('a-left'), right: $('a-right') };
-  controls.attachArrows($('arrows'), arrowBtn);
+  controls.attachArrows(arrowBtn);
   const padNow = () => (isTablet(innerWidth, innerHeight) ? PAD : PAD_PHONE); // (a phone's, if switched on in Settings)
   controls.attachPad(padEl, padKnob, () => padNow().travel);
   const fitPad = () => {

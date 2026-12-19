@@ -1293,8 +1293,16 @@ block button, no parry window.
   character as `hints`): the big button pressed 3 times in 6 s while cooling in a fight shows "Auto attack swings for
   you. Use abilities as they light up." on a parchment line; and till he's run 4 s, a **ghost stick** sits at the
   bottom middle ("Drag to move", a thumb sliding in it) with the big button ringed the same (`HINT` in `tuning.ts`).
-- **The joystick on a phone** (Settings → Gameplay → Joystick, `questfall-joystick`): the tablet's fixed joystick,
-  smaller (`PAD_PHONE` in `layout.ts`), the bag, Hearthstone and Auto-run in its arc. Off by default.
+- **Movement** (Settings → Gameplay → Movement, `questfall-joystick`): **Drag** (a phone's default), **Joystick** (the
+  tablet's fixed joystick, a tablet's default; smaller on a phone, `PAD_PHONE` in `layout.ts`, the bag, Hearthstone and
+  Auto-run in its arc) or **Arrows** (Steve 2026-12-19, WoW's WASD): four arrow keys in an inverted T bottom left
+  (`ARROW_KEYS` in `layout.ts`), the Hearthstone and Auto-run in its top corners, the bag over the Hearthstone. ↑ runs
+  the way he faces, ↓ backs off at 65% of his run (his run played backwards), ← and → turn him at 180°/s, standing or
+  running, mid-swing too (`ARROWS` in `tuning.ts`; a thumb slid from ↑ into a top corner holds ↑ and that turn). The
+  camera stays squarely behind him while they're held. A drag anywhere else turns the camera round him (left and right,
+  and up and down) without turning him, as holding WoW's left mouse button, and it stays where it's left till an arrow is
+  pressed; a tap still targets or talks. Dragging the big button still runs the stick's way; ← → steer auto-run. The
+  keyboard's WASD and arrow keys work the same way then.
 - **Moving** (Steve 2026-12-19, snappier): he runs at 6.2 m/s, full speed in about 0.07 s, stops in about 0.06 s and
   turns about in 0.1 s. Swings, instant abilities and Thunder Clap **never root him**, as WoW: pushing the stick, he
   runs on (facing the way he goes) while they play out on his upper body, his legs running; stood still, he turns to
