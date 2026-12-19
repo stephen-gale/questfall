@@ -81,8 +81,8 @@ export function nextZone(from: ZoneKind, to: ZoneKind): ZoneKind | null {
 }
 /** Where to head when there's nothing more to do here: the flight master if he'll fly you to the quests' zone, else
  *  the pass on the way there on foot (its flight master not found yet). */
-function onward(s: State, z: Zone): Vec {
-  const to = s.questZone, here = hereKind(s);
+function onward(s: State, z: Zone, to: ZoneKind = s.questZone): Vec {
+  const here = hereKind(s);
   if (to === here || knowsPath(s, to)) return { ...z.flight.at };
   const hop = nextZone(here, to), e = hop ? z.exits?.find(x => x.to === hop) : undefined;
   return e ? { ...e.at } : { ...z.flight.at };
@@ -174,6 +174,7 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   keep(() => { if (Array.isArray(old.zoneQuests)) s.zoneQuests = old.zoneQuests.filter(isQuest); });
   keep(() => { if (Array.isArray(old.hereQuests)) s.hereQuests = old.hereQuests.filter(isQuest); });
   keep(() => { if (old.crumb === null || isZone(old.crumb)) s.crumb = old.crumb; });
+  keep(() => { const t = old.track; if (t && Number.isInteger(t.k) && isQuest(t.quest)) s.track = { k: t.k, quest: t.quest }; });
   keep(() => { s.quests = num(old.quests, s.quests); s.kills = num(old.kills, s.kills); s.xpRun = num(old.xpRun, s.xpRun); if (old.killsBy && typeof old.killsBy === 'object') s.killsBy = { ...old.killsBy }; });
   keep(() => { if (Array.isArray(old.found)) s.found = [...old.found]; });
   keep(() => { if (old.chests && typeof old.chests === 'object') s.chests = Object.fromEntries(Object.entries(old.chests).filter(([k]) => isZone(k))); });
@@ -977,6 +978,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (s.cls && BASE_OF[s.cls] !== s.cls) for (let k = n0; k < ev.length; k++) { const e = ev[k]; if (e.type === 'ability' || e.type === 'noRage') e.id = ownMove(s.cls, e.id); }
   if (input.tame) tame(s, input.tame, ev);
   updatePet(s, ev);
+  if (input.track !== undefined) { const g = input.track === null ? undefined : s.givers[input.track]; s.track = g ? { k: input.track!, quest: g.quest } : null; }
   if (input.abandon !== undefined && input.abandon !== null) abandon(s, input.abandon, ev);
   if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev, input.pick ?? 0, input.bagFull);
   if (input.fly) fly(s, input.fly, ev);
@@ -1552,15 +1554,7 @@ export function objectives(s: State, mobs = true): Vec[] {
   if (here === 'town' && s.givers.some(g => g.quest === 'trainer' && g.status === 'done')) { const t = trainerOf(s); if (t) out.push(doorOf(t)); }
   // (In the city, all there is to do is fly out: the flight master.)
   if (!out.length && !atQuests(s)) return [onward(s, z)];
-  for (const g of s.givers) {
-    if (g.status !== 'taken' || g.where !== here) continue;
-    const q = questDef(s, g.quest);
-    if (q.kind === 'boss') { out.push(z.lairs[q.ground!]!); continue; }
-    if (q.kind === 'wanted') { const o = s.enemies.find(e => e.named === q.outlaw!.name && (alive(e) || lootable(e))), at = o ? o.pos : outlawSpot(s, q); if (at && g.have < 1) out.push({ ...at }); continue; }
-    if (q.kind === 'gather' || q.kind === 'use' || q.kind === 'explore') { if (s.nodes?.seed === s.worldSeed) out.push(...s.nodes.list.filter(n => n.quest === q.id && !n.done).map(n => ({ ...n.pos }))); continue; }
-    if (mobs) out.push(...s.enemies.filter(e => alive(e) && e.state !== 'home' && q.from.includes(e.type)).map(e => e.pos));
-    out.push(...s.camps.filter(c => c.status !== 'cleared').map(c => z.camps.find(x => x.id === c.id)!).filter(d => d.enemies.some(e => q.from.includes(e))).map(d => ({ x: d.x, z: d.z })));
-  }
+  for (const g of s.givers) if (g.status === 'taken' && g.where === here) out.push(...takenGoals(s, z, g, mobs));
   // A quest done: back to its giver. Nothing taken (or nothing left to find): the givers with quests on offer.
   s.givers.forEach((g, k) => { if (g.status === 'done' && g.quest !== 'trainer' && giverHere(s, k)) out.push(giverAt(s, k)); });
   if (!out.length && questsOn(s) < QUEST.log) s.givers.forEach((g, k) => { if (g.status === 'offer' && giverHere(s, k)) out.push(giverAt(s, k)); });
@@ -1568,13 +1562,54 @@ export function objectives(s: State, mobs = true): Vec[] {
   return out;
 }
 
-export function objective(s: State): { at: Vec; target: Vec } | null {
+/** Where a taken quest's objectives are in the zone you're in (it's this zone's): its boss or outlaw, its things to
+ *  find or use, or its mobs (with `mobs`, each one out; and the camps they keep to). */
+function takenGoals(s: State, z: Zone, g: Giver, mobs: boolean): Vec[] {
+  const q = questDef(s, g.quest);
+  if (q.kind === 'boss') return [z.lairs[q.ground!]!];
+  if (q.kind === 'wanted') { const o = s.enemies.find(e => e.named === q.outlaw!.name && (alive(e) || lootable(e))), at = o ? o.pos : outlawSpot(s, q); return at && g.have < 1 ? [{ ...at }] : []; }
+  if (q.kind === 'gather' || q.kind === 'use' || q.kind === 'explore') return s.nodes?.seed === s.worldSeed ? s.nodes.list.filter(n => n.quest === q.id && !n.done).map(n => ({ ...n.pos })) : [];
+  return [
+    ...(mobs ? s.enemies.filter(e => alive(e) && e.state !== 'home' && q.from.includes(e.type)).map(e => e.pos) : []),
+    ...s.camps.filter(c => c.status !== 'cleared').map(c => z.camps.find(x => x.id === c.id)!).filter(d => d.enemies.some(e => q.from.includes(e))).map(d => ({ x: d.x, z: d.z })),
+  ];
+}
+
+/** The active quest (State.track) if it's still in the log: its giver's index. */
+export const tracked = (s: State): number | null => {
+  const t = s.track, g = t ? s.givers[t.k] : undefined;
+  return t && g && g.quest === t.quest && (g.status === 'taken' || g.status === 'done') ? t.k : null;
+};
+
+/** Where the active quest leads (Steve 2026-12-19: a golden arrow head to the nearest mob or objective): its mobs,
+ *  boss or things in its own zone; done, back to whoever takes it in; in another zone, the way there (the flight
+ *  master, or the pass towards it). */
+export function questGoals(s: State, k: number): Vec[] {
+  const g = s.givers[k];
+  if (!g || (g.status !== 'taken' && g.status !== 'done')) return [];
+  const z = zone(s.worldSeed), here = hereKind(s);
+  if (g.quest === 'trainer') { const t = here === 'town' ? trainerOf(s) : null; return [t ? doorOf(t) : onward(s, z, 'town')]; }
+  if (g.where !== here) return [onward(s, z, g.where)];
+  if (g.status === 'done') return [giverAt(s, k)];
+  const q = questDef(s, g.quest), boss = q.kind === 'boss' && s.boss !== null ? s.enemies.find(e => e.id === s.boss && alive(e)) : undefined;
+  if (boss) return [{ ...boss.pos }];
+  const out = takenGoals(s, z, g, true);
+  return out.length ? out : [giverAt(s, k)];
+}
+
+/** The way to the nearest of `targets`, along the paths: a point a little way along it (to point at) and the target. */
+function wayTo(s: State, targets: Vec[]): { at: Vec; target: Vec } | null {
   const z = zone(s.worldSeed), p = s.player.pos;
-  const targets = objectives(s);
   if (!targets.length) return null;
   const r = route(z, p, targets);
   if (!r) return { at: { ...targets[0] }, target: { ...targets[0] } };
   return { at: along(p, r.way, 12), target: { ...r.target } };
+}
+export const objective = (s: State) => wayTo(s, objectives(s));
+/** The way to the active quest's nearest objective (none while fallen: the way back to your body is the guide's). */
+export function questWay(s: State): { at: Vec; target: Vec } | null {
+  const k = tracked(s);
+  return k === null || s.phase !== 'fight' ? null : wayTo(s, questGoals(s, k));
 }
 
 /** The nearest enemy that can be hit. */
