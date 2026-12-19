@@ -1030,7 +1030,8 @@ function fallen(s: State, input: Input, ev: GameEvent[]) {
     const want = { x: mv.x * PLAYER.speed * GHOST.speed, z: mv.z * PLAYER.speed * GHOST.speed };
     const dv = sub(want, p.vel), dl = len(dv), rate = (moving ? PLAYER.accel : PLAYER.decel) * TICK;
     p.vel = dl <= rate ? want : { x: p.vel.x + dv.x / dl * rate, z: p.vel.z + dv.z / dl * rate };
-    if (moving) p.facing = turnTo(p.facing, angleOf(mv), PLAYER.turn * TICK);
+    if (input.face !== undefined) p.facing = turnTo(p.facing, input.face, PLAYER.turn * TICK);
+    else if (moving) p.facing = turnTo(p.facing, angleOf(mv), PLAYER.turn * TICK);
     p.pos = { x: p.pos.x + p.vel.x * TICK, z: p.pos.z + p.vel.z * TICK };
     collide(s.worldSeed, p.pos, PLAYER.radius);
     if (input.revive && canRevive(s)) {
@@ -1334,9 +1335,11 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
     const rate = (going ? PLAYER.accel : PLAYER.decel) * TICK;
     if (dl <= rate) p.vel = want; else p.vel = { x: p.vel.x + dv.x / dl * rate, z: p.vel.z + dv.z / dl * rate };
     // Standing with a target in reach he faces it (to swing); moving, he faces the way he goes.
-    if (going) p.facing = turnTo(p.facing, angleOf(go), PLAYER.turn * TICK);
+    if (input.face !== undefined) { /* (the arrow keys turn him: below) */ } else if (going) p.facing = turnTo(p.facing, angleOf(go), PLAYER.turn * TICK);
     else if (p.auto && tgt && (inReach(tgt, 1) || (archer && inRange(tgt)))) p.facing = turnTo(p.facing, angleOf(sub(tgt.pos, p.pos)), PLAYER.turn * TICK);
   }
+  // The arrow keys: he faces where they turn him, mid-swing too (as WoW's keyboard turning), not mid-Charge.
+  if (input.face !== undefined && (p.action.kind === 'none' || onRun)) p.facing = turnTo(p.facing, input.face, PLAYER.turn * TICK);
   p.pos = { x: p.pos.x + p.vel.x * TICK, z: p.pos.z + p.vel.z * TICK };
   collide(s.worldSeed, p.pos, PLAYER.radius);
 }

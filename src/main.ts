@@ -21,7 +21,7 @@ import { MARK_NAMES } from './engine/landmarks';
 import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
-import { BAG, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, spellOf, GCD, HEARTH, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { BAG, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, spellOf, GCD, HEARTH, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { bagSize, nextBag, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
@@ -34,7 +34,7 @@ import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type Cat
 import type { Input, State } from './engine/types';
 import { buzz, groundOf, hushAudio, type Ground, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
 import { Controls, HOLD_MS } from './ui/input';
-import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, PROCS, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, VITALS_BELOW, fan, PAD, PAD_PHONE, padArc, isTablet } from './ui/layout';
+import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, PROCS, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, VITALS_BELOW, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
 import { figureOf, loadModels, type ModelKey } from './ui/models';
 import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
@@ -66,9 +66,12 @@ const MAP_KEY = 'warrior-mapnorth';
 const GUIDE_KEY = 'warrior-guide';
 /** Below this level with no quest taken, the waypoint arrow shows whatever Settings say, to a giver (Steve's kids missed the givers, 2026-12-19). */
 const GUIDE_UNTIL = 3;
-/** The tablet's fixed joystick on a phone too (Settings → Gameplay; a tablet always has it). */
+/** How he's moved (Settings → Gameplay → Movement): dragging anywhere (a phone's own), the tablet's fixed joystick ('1';
+ *  a tablet's own), or the arrow keys ('arrows', Steve 2026-12-19: WoW's WASD, the camera turned by dragging). */
 const PAD_KEY = 'questfall-joystick';
-const padOn = () => localStorage.getItem(PAD_KEY) === '1';
+type MoveMode = 'drag' | 'pad' | 'arrows';
+const moveMode = (): MoveMode => { const v = localStorage.getItem(PAD_KEY); return v === 'arrows' ? 'arrows' : v === '1' || isTablet(innerWidth, innerHeight) ? 'pad' : 'drag'; };
+const MOVE_NAME: Record<MoveMode, string> = { drag: 'Drag', pad: 'Joystick', arrows: 'Arrows' };
 const guideOn = () => localStorage.getItem(GUIDE_KEY) === '1';
 const mapNorth = () => localStorage.getItem(MAP_KEY) !== '0';
 const ZOOM_KEY = 'warrior-zoom', ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
@@ -469,7 +472,7 @@ async function start() {
     const res = RES[barOf(CLS, state.style)], big = NAMES[BIG];
     const tip = (ic: string, h: string, p: string) => `<div class="wtip"><div class="tic">${ic}</div><div><b>${h}</b><p>${p}</p></div></div>`;
     return { icon: '', name: 'Welcome to Questfall', kind: '', seen: () => { profile.welcomed = true; }, ok: "Let's go", line: '',
-      body: tip('<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" class="ring"/><circle cx="31" cy="17" r="8.5" class="knob"/></svg>', 'Moving', isTablet(innerWidth, innerHeight) || padOn() ? 'Use the joystick, or drag anywhere on the screen.' : `Drag anywhere on the screen, or drag the ${big} button.`)
+      body: tip('<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" class="ring"/><circle cx="31" cy="17" r="8.5" class="knob"/></svg>', 'Moving', moveMode() === 'arrows' ? 'Use the arrows. Drag anywhere else to look around.' : moveMode() === 'pad' ? 'Use the joystick, or drag anywhere on the screen.' : `Drag anywhere on the screen, or drag the ${big} button.`)
         + tip(`<span class="bigic">${iconFor(BIG, mods(state).weapon)}</span>`, 'Attacking', `You attack by yourself once an enemy is in reach. ${big} builds ${res}, then needs a moment before it's ready again.`)
         + tip('<span class="bang">!</span>', 'Quests', 'Tap people with a <b class="gold">!</b> over their head to take their quests.')
         + '<p class="bye">Have fun and enjoy adventuring!</p>' };
@@ -508,6 +511,15 @@ async function start() {
    *  him running straight, never chasing the camera round in circles. */
   let frameYaw: number | null = null;
   const toWorld = (i: Input): Input => {
+    // The arrows (Settings → Movement: Arrows): ↑ the way he faces, ↓ backing off, ← → turning him; held through
+    // auto-run, ← → steer it. (Dragging the big button still runs the stick's way.)
+    const st = controls.steer();
+    if (controls.arrowMode && (st.fwd || st.turn) && (!(i.move.x || i.move.z) || controls.autoMoving)) {
+      if (st.fwd) controls.setAutoRun(false);
+      const fwd = st.fwd || (controls.autoRun ? 1 : 0), face = state.player.facing - st.turn * ARROWS.turn * TICK, k = fwd > 0 ? 1 : -ARROWS.back;
+      frameYaw = null;
+      return { ...i, face, move: fwd ? { x: Math.sin(face) * k, z: Math.cos(face) * k } : { x: 0, z: 0 } };
+    }
     // (Auto-run goes the way the camera looks now, so a swipe above him steers it, as turning the camera does in WoW.)
     const pushing = (i.move.x !== 0 || i.move.z !== 0) && !controls.autoMoving;
     if (!pushing) frameYaw = null; else frameYaw ??= view.camYaw;
@@ -521,19 +533,24 @@ async function start() {
   // A tablet: the joystick in the bottom-left corner, the bag, Hearthstone and Auto-run in an arc round it (PAD in
   // layout.ts); back to the phone's places if the screen turns out not to be one.
   const padEl = $('pad'), padKnob = $('padknob');
+  const arrowBtn = { up: $('a-up'), down: $('a-down'), left: $('a-left'), right: $('a-right') };
+  controls.attachArrows($('arrows'), arrowBtn);
   const padNow = () => (isTablet(innerWidth, innerHeight) ? PAD : PAD_PHONE); // (a phone's, if switched on in Settings)
   controls.attachPad(padEl, padKnob, () => padNow().travel);
   const fitPad = () => {
-    const on = isTablet(innerWidth, innerHeight) || padOn(), bottom = (y: number) => `calc(env(safe-area-inset-bottom) + ${y}px)`, P = padNow();
-    document.body.classList.toggle('tablet', on);
+    const mode = moveMode(), on = mode === 'pad', bottom = (y: number) => `calc(env(safe-area-inset-bottom) + ${y}px)`, P = padNow();
+    document.body.classList.toggle('tablet', on); document.body.classList.toggle('arrows', mode === 'arrows'); controls.arrowMode = mode === 'arrows';
     Object.assign(padEl.style, { width: `${P.size}px`, height: `${P.size}px`, left: `${P.x - P.size / 2}px`, bottom: bottom(P.y - P.size / 2) });
     Object.assign(padKnob.style, { width: `${P.knob}px`, height: `${P.knob}px`, marginLeft: `${-P.knob / 2}px`, marginTop: `${-P.knob / 2}px` });
-    const arc = padArc(P), feed = $('lootfeed');
+    // The arrows: the keys' places, the Hearthstone and Auto-run in the T's top corners, the bag over the Hearthstone.
+    const A = isTablet(innerWidth, innerHeight) ? ARROW_KEYS_TABLET : ARROW_KEYS, keys = arrowSpots(A);
+    for (const k of ['up', 'down', 'left', 'right'] as const) Object.assign(arrowBtn[k].style, { width: `${A.key}px`, height: `${A.key}px`, left: `${keys[k].x - A.key / 2}px`, bottom: bottom(keys[k].y - A.key / 2) });
+    const arc = mode === 'arrows' ? { hearth: keys.hearth, autorun: keys.autorun, bagbtn: keys.bagbtn } : padArc(P), feed = $('lootfeed'), placed = on || mode === 'arrows';
     for (const [k, c] of Object.entries(arc)) {
       const el = $(k), w = k === 'autorun' ? 52 : 54;
-      el.style.left = on ? `${c.x - w / 2}px` : ''; el.style.bottom = on ? bottom(c.y - w / 2) : '';
+      el.style.left = placed ? `${c.x - w / 2}px` : ''; el.style.bottom = placed ? bottom(c.y - w / 2) : '';
     }
-    feed.style.bottom = on ? bottom(Math.max(...Object.values(arc).map(c => c.y)) + 27 + 18) : '';
+    feed.style.bottom = placed ? bottom(Math.max(...Object.values(arc).map(c => c.y)) + 27 + 18) : '';
   };
   addEventListener('resize', fitPad); fitPad();
   controls.onFirstTouch = unlockAudio;
@@ -595,6 +612,7 @@ async function start() {
   controls.lookAbove = () => (view.cameraMode === 'behind' ? view.overHead().y : -1); // (the top-down view doesn't turn)
   controls.lookAboveAuto = () => Infinity; // (auto-running: a drag anywhere steers, Steve 2026-12-19)
   controls.onLook = d => view.look(d);
+  controls.onPitch = d => view.tilt(d);
   const resize = () => view.resize(innerWidth, innerHeight);
   addEventListener('resize', resize); resize();
 
@@ -1590,7 +1608,7 @@ async function start() {
     const bandLine = zl !== undefined ? `<small class="mobband con ${con(questLevel(band, lvl), lvl)}">Mobs here level ${band}–${band + MOB.band}</small>` : `<small class="mobband">${off === 0 ? 'Mobs at their zone\'s levels' : `Mobs ${Math.abs(off)} levels ${off < 0 ? 'below' : 'above'} their zone's`}</small>`;
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
     const body: Record<SettingsPage, string> = {
-      game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button>${isTablet(innerWidth, innerHeight) ? '' : `<button id="spad" class="alt">Joystick: ${padOn() ? 'On' : 'Off'}</button>`}`,
+      game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="spad" class="alt">Movement: ${MOVE_NAME[moveMode()]}</button>`,
       camera: `<button id="scam" class="alt">Camera: ${cameraMode() === 'behind' ? 'Behind' : 'Top-down'}</button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="ssight" class="alt">View distance: ${SIGHTS[sightIndex()].name}</button>`,
       ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
@@ -1605,7 +1623,10 @@ async function start() {
     on('sfps', () => { localStorage.setItem(FPS_KEY, fpsOn() ? '0' : '1'); fpsEl.hidden = !fpsOn(); });
     on('splates', () => localStorage.setItem(PLATES_KEY, platesAll() ? 'target' : 'all'));
     on('sguide', () => localStorage.setItem(GUIDE_KEY, guideOn() ? '0' : '1'));
-    on('spad', () => { localStorage.setItem(PAD_KEY, padOn() ? '0' : '1'); fitPad(); });
+    on('spad', () => { // (Drag → Joystick → Arrows; a tablet has no Drag)
+      const m = moveMode(), next: MoveMode = m === 'drag' ? 'pad' : m === 'pad' ? 'arrows' : isTablet(innerWidth, innerHeight) ? 'pad' : 'drag';
+      localStorage.setItem(PAD_KEY, next === 'arrows' ? 'arrows' : next === 'pad' ? '1' : '0'); fitPad();
+    });
     on('smap', () => localStorage.setItem(MAP_KEY, mapNorth() ? '0' : '1'));
     on('scam', () => { localStorage.setItem(CAMERA_KEY, cameraMode() === 'behind' ? 'top' : 'behind'); view.cameraMode = cameraMode(); });
     // Difficulty: Easy, Normal, Hard, round again; the run in progress takes it at once (the next camp to wake).
@@ -2075,6 +2096,7 @@ async function start() {
     }
     keepMap(now);
     // Nothing to draw behind the menu screens (they're opaque).
+    { const st = controls.steer(), on = controls.arrowMode; view.hold = on && controls.lookingNow; view.follow = on && !view.hold && !!(st.fwd || st.turn); } // (the arrows: the camera behind him, or held by the thumb)
     if (!(paused && document.body.classList.contains('menu'))) view.render(prev, state, Math.min(1, acc / TICK), animDt, realDt);
     // The music of the zone you're in, its settlement included (a cave or crypt inside it has its own; none on the home
     // screen; quieter while paused or fallen).

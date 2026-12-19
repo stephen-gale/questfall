@@ -8,6 +8,10 @@
 // Shift+Tab the next and previous target, Num Lock auto-run). Auto-run (its own button, as WoW's Num Lock): on, he runs
 // on the way the camera looks till it's tapped off (or the big button's double-tapped), you drag the big button, or the
 // Hearthstone is cast; a swipe anywhere steers it: swipe right and he heads right.
+// Arrows (Settings → Movement, Steve 2026-12-19: WoW's WASD on a phone): four arrow keys bottom left, ↑ runs the way he
+// faces, ↓ backs off, ← and → turn him (a thumb slid from ↑ into a top corner does both); a drag anywhere else turns the
+// camera round him (left and right, up and down) without turning him, as holding WoW's left mouse button. The keyboard's
+// WASD and arrow keys do the same then.
 import type { Input, Vec } from '../engine/types';
 import { ABILITY_IDS, DOUBLE_TAP, type AbilityId } from '../engine/tuning';
 
@@ -18,6 +22,8 @@ const STICK_DEAD = 8;
 const STICK_R = 56; // px the knob can travel
 /** How long a button is held before its tooltip shows (ms); lifting sooner is a tap. */
 export const HOLD_MS = 420;
+
+export type Arrow = 'up' | 'down' | 'left' | 'right';
 
 export class Controls {
   private move: Vec = { x: 0, z: 0 };
@@ -39,6 +45,16 @@ export class Controls {
   lookAboveAuto: () => number = () => -1;
   /** Called with how far to turn the camera (radians) as a swipe above him goes. */
   onLook: (dYaw: number) => void = () => {};
+  /** Arrows: called with how far to tilt the camera (radians, up the screen: looking up) as a drag goes. */
+  onPitch: (dPitch: number) => void = () => {};
+  /** Movement by the arrow keys (Settings → Movement: Arrows): every drag off the buttons turns the camera. */
+  arrowMode = false;
+  /** The on-screen arrow keys held (by each touch on them). */
+  private arrowTouch = new Map<number, Arrow[]>();
+  private arrowKeys: Partial<Record<Arrow, HTMLElement>> = {};
+  private lookY = 0;
+  /** Whether a drag is turning the camera now. */
+  get lookingNow() { return this.looking; }
   private looking = false; private lookX = 0;
   // Strike's wheel: 'pending' until the thumb either lifts (a tap), stays put (a held combo) or drags (walking).
   private wheel: { id: number; x: number; y: number; t: number; mode: 'pending' | 'tip' | 'move' } | null = null;
@@ -135,6 +151,42 @@ export class Controls {
     el.addEventListener('lostpointercapture', up);
     this.releasePad = () => { if (id !== null) { id = null; this.padMove = null; el.classList.remove('on'); knob.style.transform = ''; } };
   }
+  /** The arrow keys: an inverted T (↑ over ← ↓ →, its top corners the Hearthstone's and Auto-run's). A touch on a key
+   *  holds it, and slides from key to key; slid into a top corner (from ↑) it holds ↑ and that side's turn. */
+  attachArrows(el: HTMLElement, keys: Record<Arrow, HTMLElement>) {
+    this.arrowKeys = keys;
+    const which = (e: PointerEvent): Arrow[] => {
+      const r = el.getBoundingClientRect(), col = Math.floor(Math.max(0, Math.min(2.999, (e.clientX - r.left) / r.width * 3))), top = e.clientY < r.top + r.height / 2;
+      return top ? (col === 0 ? ['up', 'left'] : col === 2 ? ['up', 'right'] : ['up']) : [(['left', 'down', 'right'] as const)[col]];
+    };
+    const down = (e: PointerEvent) => {
+      e.preventDefault(); this.onFirstTouch();
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); this.arrowTouch.set(e.pointerId, which(e)); this.lightArrows();
+    };
+    const up = (e: PointerEvent) => { if (this.arrowTouch.delete(e.pointerId)) this.lightArrows(); };
+    for (const k of Object.values(keys)) {
+      k.addEventListener('pointerdown', down);
+      k.addEventListener('pointermove', e => { if (this.arrowTouch.has(e.pointerId)) { this.arrowTouch.set(e.pointerId, which(e)); this.lightArrows(); } });
+      k.addEventListener('pointerup', up);
+      k.addEventListener('pointercancel', up);
+      k.addEventListener('lostpointercapture', up);
+    }
+  }
+  private lightArrows() {
+    const on = new Set([...this.arrowTouch.values()].flat());
+    for (const [k, b] of Object.entries(this.arrowKeys) as [Arrow, HTMLElement][]) b.classList.toggle('on', on.has(k));
+  }
+  /** The arrows held, on screen or (in arrow mode) on the keyboard: `fwd` 1 forward, -1 back; `turn` 1 right, -1 left. */
+  steer(): { fwd: number; turn: number } {
+    const on = new Set([...this.arrowTouch.values()].flat()), k = this.keys;
+    if (this.arrowMode) {
+      if (k.has('KeyW') || k.has('ArrowUp')) on.add('up');
+      if (k.has('KeyS') || k.has('ArrowDown')) on.add('down');
+      if (k.has('KeyA') || k.has('ArrowLeft')) on.add('left');
+      if (k.has('KeyD') || k.has('ArrowRight')) on.add('right');
+    }
+    return { fwd: (on.has('up') ? 1 : 0) - (on.has('down') ? 1 : 0), turn: (on.has('right') ? 1 : 0) - (on.has('left') ? 1 : 0) };
+  }
   private padMove: Vec | null = null;
   private releasePad = () => {};
 
@@ -203,8 +255,8 @@ export class Controls {
     this.tapAt = { x: e.clientX, y: e.clientY, t: performance.now() };
     // (Above him: a swipe turns the camera, no stick.)
     // (Auto-running, a swipe anywhere steers: Steve 2026-12-19, it was too fiddly to hit above his head, then over him.)
-    const top = this.autoRun ? Math.max(this.lookAbove(), this.lookAboveAuto()) : this.lookAbove();
-    if (e.clientY < top) { this.looking = true; this.lookX = e.clientX; return; }
+    const top = this.arrowMode ? Infinity : this.autoRun ? Math.max(this.lookAbove(), this.lookAboveAuto()) : this.lookAbove();
+    if (e.clientY < top) { this.looking = true; this.lookX = e.clientX; this.lookY = e.clientY; return; }
     this.base.style.left = `${e.clientX}px`; this.base.style.top = `${e.clientY}px`;
     this.base.classList.add('on');
     this.setKnob(0, 0);
@@ -212,7 +264,11 @@ export class Controls {
 
   private stickMove(e: PointerEvent) {
     if (e.pointerId !== this.stickId) return;
-    if (this.looking) { this.onLook(-(e.clientX - this.lookX) / innerWidth * LOOK_SWIPE); this.lookX = e.clientX; return; }
+    if (this.looking) {
+      this.onLook(-(e.clientX - this.lookX) / innerWidth * LOOK_SWIPE); this.lookX = e.clientX;
+      if (this.arrowMode) { this.onPitch(-(e.clientY - this.lookY) / innerHeight * LOOK_SWIPE * 0.6); this.lookY = e.clientY; }
+      return;
+    }
     let dx = e.clientX - this.origin.x, dy = e.clientY - this.origin.y;
     const d = Math.hypot(dx, dy);
     // Dragging past the edge pulls the stick along, so you never run out of room.
@@ -252,7 +308,7 @@ export class Controls {
    *  to the background, so no lift or key-up will come). */
   private releaseAll() {
     this.keys.clear(); this.held.strike = false; this.release(); this.setAutoRun(false);
-    this.wheel = null; this.wheelMove = { x: 0, z: 0 }; this.endHold(); this.releasePad();
+    this.wheel = null; this.wheelMove = { x: 0, z: 0 }; this.endHold(); this.releasePad(); this.arrowTouch.clear(); this.lightArrows();
     document.querySelectorAll('#buttons .down, #buttons .steer').forEach(el => el.classList.remove('down', 'steer'));
   }
 
@@ -264,7 +320,7 @@ export class Controls {
   read(): Input {
     let { x, z } = this.wheel?.mode === 'move' ? this.wheelMove : this.padMove ?? this.move;
     const k = this.keys;
-    if (k.size) {
+    if (k.size && !this.arrowMode) {
       const kx = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
       const kz = (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0);
       if (kx || kz) { const l = Math.hypot(kx, kz); x = kx / l; z = kz / l; this.setAutoRun(false); }

@@ -66,6 +66,8 @@
   <div id="ghost" aria-hidden="true"><div class="ring"><i></i></div><span>Drag to move</span></div>
   <!-- A tablet's joystick, fixed in the bottom-left corner (shown only on a tablet: body.tablet). -->
   <div id="pad"><div id="padknob"></div></div>
+  <!-- The arrow keys (Settings → Movement: Arrows), placed by main.ts (ARROW_KEYS in layout.ts). -->
+  <div id="arrows"><button id="a-up" class="arrow" aria-label="Up"><svg viewBox="0 0 48 48"><path d="M24 11 37 27H29V37H19V27H11Z" transform="rotate(0 24 24)"/></svg></button><button id="a-left" class="arrow" aria-label="Left"><svg viewBox="0 0 48 48"><path d="M24 11 37 27H29V37H19V27H11Z" transform="rotate(-90 24 24)"/></svg></button><button id="a-down" class="arrow" aria-label="Down"><svg viewBox="0 0 48 48"><path d="M24 11 37 27H29V37H19V27H11Z" transform="rotate(180 24 24)"/></svg></button><button id="a-right" class="arrow" aria-label="Right"><svg viewBox="0 0 48 48"><path d="M24 11 37 27H29V37H19V27H11Z" transform="rotate(90 24 24)"/></svg></button></div>
   <!-- Diablo Immortal-style cluster in the bottom-right corner: Charge big in the corner, ability slots round it (src/ui/layout.ts). -->
   <div id="buttons">
     <button id="b-charge" class="btn strike charge hidden" aria-label="Charge"><b class="tilt"></b><b class="cd"></b></button>

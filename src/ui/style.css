@@ -228,12 +228,12 @@ body.menu #castbar { display: none; }
 /* A new player's ghost stick: where to drag, a thumb sliding up in it and back, till they've run a little. */
 #ghost { position: fixed; left: calc(50% - 60px); bottom: calc(env(safe-area-inset-bottom) + 20px); width: 120px; display: none; flex-direction: column-reverse; align-items: center; gap: 6px; pointer-events: none; z-index: 2; }
 body.firstmove #ghost { display: flex; }
-body.menu #ghost, body.tablet #ghost, body.ghost #ghost, body.fallen #ghost { display: none; }
+body.menu #ghost, body.tablet #ghost, body.arrows #ghost, body.ghost #ghost, body.fallen #ghost { display: none; }
 #ghost .ring { position: relative; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(#ffffff14, #ffffff06); border: 2px dashed #e8dcc080; }
 #ghost .ring i { position: absolute; left: 26px; top: 26px; width: 44px; height: 44px; border-radius: 50%; background: #e8dcc060; border: 2px solid #f4ead0b0; animation: ghostknob 2.2s ease-in-out infinite; }
 @keyframes ghostknob { 0%, 15% { transform: none; } 45%, 60% { transform: translate(14px, -24px); } 90%, 100% { transform: none; } }
 /* (and the big button, which you can drag to move too, ringed the same) */
-body.firstmove:not(.menu):not(.tablet) .btn.strike::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; border: 2px dashed #e8dcc0a0; pointer-events: none; animation: ghostring 2.2s ease-in-out infinite; }
+body.firstmove:not(.menu):not(.tablet):not(.arrows) .btn.strike::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; border: 2px dashed #e8dcc0a0; pointer-events: none; animation: ghostring 2.2s ease-in-out infinite; }
 @keyframes ghostring { 50% { transform: scale(1.06); border-color: #fff4d8e0; } }
 #ghost span { font: 14px var(--body); color: #f4ead0; text-shadow: var(--outline); }
 @keyframes errfade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
@@ -444,6 +444,17 @@ body.tablet #pad { display: block; }
 body.menu #pad, body.fallen #pad { display: none; }
 #padknob { position: absolute; left: 50%; top: 50%; border-radius: 50%; pointer-events: none; transition: transform .08s;
   background: radial-gradient(circle at 45% 32%, #5a5660, #26222a 60%, #121014); box-shadow: 0 0 0 3px #8a8270, 0 5px 12px #000c; }
+/* The arrow keys (Settings → Movement: Arrows, Steve 2026-12-19): keycaps in the ability buttons' steel, lit gold while
+   held; placed by main.ts. */
+#arrows { display: none; }
+body.arrows #arrows { display: block; }
+body.menu #arrows, body.fallen #arrows { display: none; }
+.arrow { position: fixed; z-index: 3; padding: 0; border: 0; border-radius: 12px; touch-action: none; user-select: none; -webkit-user-select: none;
+  background: radial-gradient(circle at 50% 30%, #3a3640, #1a161c 70%, #0e0c10); box-shadow: 0 0 0 3px #8a8270, inset 0 2px 6px #ffffff14, 0 5px 12px #000c; }
+.arrow svg { width: 62%; height: 62%; display: block; margin: auto; pointer-events: none; }
+.arrow path { fill: #e8dcc0; stroke: #120e0a; stroke-width: 2; stroke-linejoin: round; }
+.arrow.on { box-shadow: 0 0 0 3px #e8c872, 0 0 14px #ffd86077, inset 0 2px 6px #ffffff22, 0 5px 12px #000c; transform: scale(0.95); }
+.arrow.on path { fill: #ffe8a0; }
 #pad.on #padknob { transition: none; box-shadow: 0 0 0 3px #e8c872, 0 0 14px #ffd86066, 0 5px 12px #000c; }
 
 /* Buttons: Diablo Immortal's bottom-right cluster (positions in src/ui/layout.ts). Each is a dark enamel disc set in

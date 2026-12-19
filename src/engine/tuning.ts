@@ -1240,3 +1240,6 @@ export const JUNK: { match: RegExp; items: [string, string][] }[] = [
 export const HINT = { mashes: 3, mashWithin: 6000, moved: 4 };
 /** Two taps of the big button within this many ms: auto-run on or off, out of a fight (Steve 2026-12-19). */
 export const DOUBLE_TAP = 320;
+/** The arrow keys (Settings → Movement: Arrows, Steve 2026-12-19: WoW's WASD on a phone): left and right turn him this
+ *  fast (rad/s, WoW's 180°/s), and backing off goes at this share of his run (WoW: 4.5 of 7 yd/s). */
+export const ARROWS = { turn: Math.PI, back: 0.65 };

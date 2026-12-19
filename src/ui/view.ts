@@ -390,7 +390,7 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
  *  - a critically damped spring (`spring`, 1/s) with a top speed (`most`, rad/s): it eases into a turn and out of it;
  *  - once he's stood still `settle` s it eases round behind the way he faces (so after stopping, or in a fight, you
  *    look the way he does without swiping), unless you've turned it by hand since he stopped. */
-const CAM_BEHIND = { back: 15, up: 8.5, ahead: 4, lookY: 1.4, fov: 56, start: 0.12, stop: 0.03, wait: 0.06, spring: 3.2, most: 3.2, heading: 6, settle: 0.5 };
+const CAM_BEHIND = { back: 15, up: 8.5, ahead: 4, lookY: 1.4, fov: 56, start: 0.12, stop: 0.03, wait: 0.06, spring: 3.2, most: 3.2, heading: 6, settle: 0.5, follow: 10, pitchMin: 0.12, pitchMax: 1.3 };
 /** The top-down view's lens (vertical degrees). */
 const TOP_FOV = 44;
 
@@ -1324,8 +1324,9 @@ export class View {
     }
     // Swings and instant abilities: stood still, the whole body; on the run (they never root him), the upper body
     // only, his legs running on under it.
-    const run = Math.hypot(p.vel.x, p.vel.z), play = (clip: string, time: number, fade: number) =>
-      run > 0.6 ? runAndScrub(f, 'Running_A', Math.max(0.7, run / 5.6 * 1.15), clip, time, fade) : scrub(f, clip, time, fade);
+    // (Backing off on the arrows: the run played backwards.)
+    const run = Math.hypot(p.vel.x, p.vel.z), back = p.vel.x * Math.sin(p.facing) + p.vel.z * Math.cos(p.facing) < -0.3 ? -1 : 1, play = (clip: string, time: number, fade: number) =>
+      run > 0.6 ? runAndScrub(f, 'Running_A', back * Math.max(0.7, run / 5.6 * 1.15), clip, time, fade) : scrub(f, clip, time, fade);
     if (a.kind === 'swing') {
       // Auto attack's swings take turns through the style's (the off hand its own); Heroic Strike and Cleave theirs.
       const c = SWING_CLIPS[s.style], k = a.hand === 'off' ? c.off ?? c.main[0] : a.with === 'heroic' ? c.heroic : a.with === 'cleave' ? c.cleave : c.main[a.n % c.main.length];
@@ -1348,7 +1349,7 @@ export class View {
     if (this.cheer && Math.hypot(p.vel.x, p.vel.z) < 0.2 && p.action.kind === 'none') { this.cheer = false; once(f, 'Cheer', 0.2); return; }
     if (f.current === f.actions.Cheer && f.actions.Cheer.isRunning() && Math.hypot(p.vel.x, p.vel.z) < 0.2) return;
     const speed = Math.hypot(p.vel.x, p.vel.z);
-    if (speed > 0.6) loop(f, 'Running_A', 0.12, Math.max(0.7, speed / 5.6 * 1.15));
+    if (speed > 0.6) loop(f, 'Running_A', 0.12, back * Math.max(0.7, speed / 5.6 * 1.15));
     else if (f.current && /^(Hit_A|UAL_Hit_)/.test(f.current.getClip().name) && f.current.isRunning()) return;
     else loop(f, s.style === 'two' ? '2H_Melee_Idle' : 'Idle', 0.18); // (two-handed: the weapon held ready)
   }
@@ -1519,6 +1520,15 @@ export class View {
   private lastCam = new THREE.Vector3();
   private camH = 0;
   private heading = Math.PI; private yawVel = 0; private offT = 0; private turning = false; private stillT = 0; private looked = false;
+  /** The arrow keys are held (and no drag is turning the camera): it stays squarely behind the way he faces, as WoW's
+   *  does when the keyboard turns him (easing round at `follow`), whichever way he's going (backing off too). */
+  follow = false;
+  /** A drag is turning the camera (the arrows' look): it stays where the thumb puts it, as WoW's under the mouse. */
+  hold = false;
+  /** How far the camera looks down (radians; the arrows' drag tilts it, CAM_BEHIND's own angle till then). */
+  private pitch = Math.atan2(CAM_BEHIND.up, CAM_BEHIND.back);
+  /** Tilt the camera by hand (the arrows' drag up or down: up the screen looks up, so the camera sinks). */
+  tilt(d: number) { if (this.cameraMode === 'behind') this.pitch = Math.max(CAM_BEHIND.pitchMin, Math.min(CAM_BEHIND.pitchMax, this.pitch - d)); }
   /** Turn the camera round him by hand (a swipe above him): it stays there till he runs off another way (it doesn't
    *  settle back behind him while he stands). */
   look(dYaw: number) {
@@ -1539,10 +1549,14 @@ export class View {
       const C = CAM_BEHIND, mx = px - this.lastCam.x, mz = pz - this.lastCam.z, moving = dt > 0 && Math.hypot(mx, mz) > dt * 1.5;
       this.lastCam.set(px, 0, pz);
       const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
-      if (moving) { const h = Math.atan2(mx, mz); this.heading += wrapA(h - this.heading) * (1 - Math.exp(-dt * C.heading)); this.stillT = 0; this.looked = false; }
+      if (this.hold) { this.heading = this.camYaw; this.yawVel = 0; this.turning = false; this.offT = 0; this.stillT = 0; }
+      else if (this.follow) {
+        this.camYaw = wrapA(this.camYaw + wrapA(facing - this.camYaw) * (1 - Math.exp(-dt * C.follow)));
+        this.heading = this.camYaw; this.yawVel = 0; this.turning = false; this.offT = 0; this.looked = false; this.stillT = 0;
+      } else if (moving) { const h = Math.atan2(mx, mz); this.heading += wrapA(h - this.heading) * (1 - Math.exp(-dt * C.heading)); this.stillT = 0; this.looked = false; }
       else { this.heading = this.camYaw; this.stillT += dt; } // (so setting off again starts from where it looks)
       let goal = 0;
-      if (moving) {
+      if (this.follow || this.hold) { /* (squarely behind him, or where the thumb holds it: above) */ } else if (moving) {
         const off = wrapA(this.heading - this.camYaw);
         if (Math.abs(off) > C.start) this.offT += dt; else if (!this.turning) this.offT = 0;
         if (this.offT >= C.wait) this.turning = true;
@@ -1553,13 +1567,16 @@ export class View {
         const off = wrapA(facing - this.camYaw);
         if (!this.looked && this.stillT >= C.settle && Math.abs(off) > C.stop) goal = off;
       }
-      this.yawVel += (C.spring * C.spring * goal - 2 * C.spring * this.yawVel) * dt;
-      this.yawVel = Math.max(-C.most, Math.min(C.most, this.yawVel));
-      this.camYaw = wrapA(this.camYaw + this.yawVel * dt);
+      if (!this.follow && !this.hold) {
+        this.yawVel += (C.spring * C.spring * goal - 2 * C.spring * this.yawVel) * dt;
+        this.yawVel = Math.max(-C.most, Math.min(C.most, this.yawVel));
+        this.camYaw = wrapA(this.camYaw + this.yawVel * dt);
+      }
       if (this.camera.fov !== C.fov) { this.camera.fov = C.fov; this.camera.updateProjectionMatrix(); }
       const fx = Math.sin(this.camYaw), fz = Math.cos(this.camYaw);
       const z = this.zoom * (1 + 0.5 * this.alt / FLIGHT.alt), gh = this.camH = this.camH + (heightAt(this.camPos.x, this.camPos.z) + this.alt - this.camH) * k; // (rising and falling with the ground, eased; up with the gryphon, and further back)
-      this.camera.position.set(this.camPos.x - fx * CAM_BEHIND.back * z + s.x, gh + CAM_BEHIND.up * z + s.y, this.camPos.z - fz * CAM_BEHIND.back * z + s.z);
+      const far = Math.hypot(CAM_BEHIND.back, CAM_BEHIND.up), back = far * Math.cos(this.pitch), up = far * Math.sin(this.pitch);
+      this.camera.position.set(this.camPos.x - fx * back * z + s.x, gh + up * z + s.y, this.camPos.z - fz * back * z + s.z);
       this.camera.lookAt(this.camPos.x + fx * CAM_BEHIND.ahead, gh + CAM_BEHIND.lookY, this.camPos.z + fz * CAM_BEHIND.ahead);
       // Fade what stands between the camera and him.
       SEE.on.value = 1; SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz);

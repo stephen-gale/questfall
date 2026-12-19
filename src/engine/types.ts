@@ -143,6 +143,7 @@ export interface State {
 
 export interface Input {
   move: Vec; // drag to move, length 0..1, screen up = -z
+  face?: number; // the arrow keys (Settings → Movement: Arrows): he faces this way whatever way he moves (backing off, turning on the spot)
   strike: boolean; // the big button pressed this tick: auto attack on the nearest enemy (or the one you're pushing at)
   ability?: AbilityId | null; // an ability's button pressed this tick
   swap?: boolean; // the style button pressed this tick: on to the next fighting style you have the weapons for

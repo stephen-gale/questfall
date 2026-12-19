@@ -127,3 +127,16 @@ export const PAD_PHONE = { x: 78, y: 78, size: 118, knob: 50, travel: 32, ring: 
 export type Pad = typeof PAD;
 export const padArc = (pad: Pad = PAD) => Object.fromEntries(Object.entries(PAD_ARC).map(([k, deg]) => [k, { x: Math.round(pad.x + Math.cos(deg * Math.PI / 180) * pad.ring), y: Math.round(pad.y + Math.sin(deg * Math.PI / 180) * pad.ring) }])) as Record<keyof typeof PAD_ARC, { x: number; y: number }>;
 export const isTablet = (w: number, h: number) => Math.min(w, h) >= PAD.minSide;
+/** The arrow keys (Settings → Movement: Arrows, Steve 2026-12-19): an inverted T in the bottom-left corner, `x`, `y` its
+ *  bottom-left corner (px, above the safe area), `key` each key's side and `gap` between them; the Hearthstone and
+ *  Auto-run sit in its top corners (either side of ↑), the bag over the Hearthstone. Phones' clear the style button and
+ *  the cluster's fan to the right. */
+export const ARROW_KEYS = { x: 8, y: 10, key: 50, gap: 6 };
+export const ARROW_KEYS_TABLET = { x: 18, y: 18, key: 64, gap: 8 };
+export type ArrowPad = typeof ARROW_KEYS;
+/** Each key's centre and the arc buttons' (px from the screen's bottom-left corner). */
+export const arrowSpots = (a: ArrowPad = ARROW_KEYS) => {
+  const c = (i: number) => a.x + a.key / 2 + i * (a.key + a.gap), r = (j: number) => a.y + a.key / 2 + j * (a.key + a.gap);
+  return { left: { x: c(0), y: r(0) }, down: { x: c(1), y: r(0) }, right: { x: c(2), y: r(0) }, up: { x: c(1), y: r(1) },
+    hearth: { x: c(0), y: r(1) }, autorun: { x: c(2), y: r(1) }, bagbtn: { x: c(0), y: r(2) } };
+};
