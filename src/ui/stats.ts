@@ -1,4 +1,4 @@
-// Lifetime stats, kept in the browser: the character's (`warrior-stats`) and the account's (`warrior-account`, every
+// Lifetime stats, kept in the browser: the character's (`laststand-stats`) and the account's (`laststand-account`, every
 // character rolled up, kept after one is deleted). They feed the character's achievements (src/ui/achievements.ts),
 // which replaced the Stats screen; which achievements are earned, and when, is kept here too (`earned`).
 import type { GameEvent, State } from '../engine/types';
@@ -35,7 +35,7 @@ export interface Stats {
   earned: Record<string, number>; // achievements earned: when (ms since 1970); the character's only
 }
 
-const KEY = 'warrior-stats';
+const KEY = 'laststand-stats';
 export const emptyStats = (): Stats => ({ timePlayed: 0, enemiesDefeated: 0, runs: 0, runsCompleted: 0, fastestRun: 0, deaths: 0, bossesSlain: 0, bestLevel: 1, mostKillsInRun: 0,
   longestRun: 0, parries: 0, overpowers: 0, charges: 0, crits: 0, damageDealt: 0, damageTaken: 0, kills: {}, itemsFound: 0,
   dodges: 0, campsCleared: 0, quests: 0, questZones: {}, zones: {}, blues: 0, earned: {} });
@@ -57,9 +57,9 @@ export function loadStats(): Stats {
   try { return migrateStats({ ...emptyStats(), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }); } catch { return emptyStats(); }
 }
 
-/** Account-wide stats (`warrior-account`): every character's, rolled up and kept for good, even after a character is
+/** Account-wide stats (`laststand-account`): every character's, rolled up and kept for good, even after a character is
  *  deleted. The first time, it's made from every character there is (the one in play and the roster's). */
-export const ACCOUNT_KEY = 'warrior-account';
+export const ACCOUNT_KEY = 'laststand-account';
 /** One set of stats added into another: counts summed, bests kept. */
 export function rollUp(into: Stats, s: Partial<Stats>) {
   const sums = ['timePlayed', 'enemiesDefeated', 'runs', 'runsCompleted', 'deaths', 'bossesSlain', 'parries', 'overpowers', 'charges', 'crits', 'damageDealt', 'damageTaken', 'itemsFound', 'dodges', 'campsCleared', 'quests', 'blues'] as const;
@@ -76,7 +76,7 @@ function loadAccount(): Stats {
     const kept = localStorage.getItem(ACCOUNT_KEY);
     if (kept) return migrateStats({ ...emptyStats(), ...JSON.parse(kept) });
     const a = rollUp(emptyStats(), loadStats());
-    const roster = JSON.parse(localStorage.getItem('warrior-roster') ?? 'null') as { chars?: Record<string, { stats: string | null }> } | null;
+    const roster = JSON.parse(localStorage.getItem('laststand-roster') ?? 'null') as { chars?: Record<string, { stats: string | null }> } | null;
     for (const c of Object.values(roster?.chars ?? {})) if (c.stats) rollUp(a, migrateStats(JSON.parse(c.stats) as Partial<Stats>));
     localStorage.setItem(ACCOUNT_KEY, JSON.stringify(a));
     return a;

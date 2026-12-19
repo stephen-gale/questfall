@@ -12,11 +12,11 @@ import { asset } from './asset';
 const VOLUME = 0.6;
 
 /** Mute: all the game's sound off (remembered between visits). */
-let muted = (() => { try { return localStorage.getItem('warrior-muted') === '1'; } catch { return false; } })();
+let muted = (() => { try { return localStorage.getItem('laststand-muted') === '1'; } catch { return false; } })();
 export const isMuted = () => muted;
 export function setMuted(on: boolean) {
   muted = on;
-  try { localStorage.setItem('warrior-muted', on ? '1' : '0'); } catch { /* storage unavailable */ }
+  try { localStorage.setItem('laststand-muted', on ? '1' : '0'); } catch { /* storage unavailable */ }
   if (ctx) master.gain.setTargetAtTime(on ? 0 : VOLUME, ctx.currentTime, 0.02);
 }
 
@@ -398,7 +398,7 @@ const MUSIC_VOLUME = 0.45; // (0.2 at first: lost under the ambience; Steve, 202
 const MUSIC_FIRST: [number, number] = [3, 8], MUSIC_GAP: [number, number] = [45, 110];
 /** Settings → Music: how loud, or off. */
 export const MUSIC_LEVELS = [{ name: 'Off', k: 0 }, { name: 'Quiet', k: 0.5 }, { name: 'Normal', k: 1 }, { name: 'Louder', k: 1.7 }];
-const MUSIC_KEY = 'questfall-music';
+const MUSIC_KEY = 'laststand-music';
 let musicLevel = (() => { try { const i = Number(localStorage.getItem(MUSIC_KEY) ?? 2); return i >= 0 && i < MUSIC_LEVELS.length ? i : 2; } catch { return 2; } })();
 export const musicSetting = () => musicLevel;
 export function setMusicSetting(i: number) {

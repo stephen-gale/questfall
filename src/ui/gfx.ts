@@ -21,7 +21,7 @@ import type { DungeonKind } from '../engine/world';
 export type ShadowQ = 'off' | 'low' | 'high';
 export type ResQ = 'auto' | 'high' | 'medium' | 'low';
 export interface Gfx { shadows: ShadowQ; shadowDist: 'near' | 'normal' | 'far'; res: ResQ; fps: 30 | 60; cover: 'off' | 'low' | 'medium' | 'full'; particles: boolean; outline: boolean; aa: boolean }
-const KEY = 'questfall-gfx';
+const KEY = 'laststand-gfx';
 // Shadows are off unless picked (Steve 2026-12-19, after tablet lag). Settings saved before then (no `v`) had High
 // stored with the rest, so their shadows setting is dropped once, back to the default. Anti-aliasing likewise off
 // (Steve 2026-12-19: no difference he could see, and it costs frame rate): saved before `v` 3, it's dropped once.

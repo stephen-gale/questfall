@@ -7,8 +7,8 @@ import { AuthError, getFile, getToken, putFile } from './github';
 
 export const FILE = 'progress.json';
 /** The browser keys that make up a save. */
-const KEYS = { character: 'warrior-character', stats: 'warrior-stats', run: 'warrior-run', roster: 'warrior-roster', account: 'warrior-account' } as const;
-const REV = 'warrior-save-rev', SAVED_AT = 'warrior-saved-at', PUSHED_AT = 'warrior-pushed-at';
+const KEYS = { character: 'laststand-character', stats: 'laststand-stats', run: 'laststand-run', roster: 'laststand-roster', account: 'laststand-account' } as const;
+const REV = 'laststand-save-rev', SAVED_AT = 'laststand-saved-at', PUSHED_AT = 'laststand-pushed-at';
 
 export interface Bundle { v: 1; rev: number; savedAt: string; character: string | null; stats: string | null; run: string | null; /** The other characters. */ roster?: string | null; /** Account-wide stats. */ account?: string | null }
 

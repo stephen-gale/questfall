@@ -1,13 +1,13 @@
-// Characters. The one being played lives in the usual browser keys (`warrior-character`, `warrior-stats`,
-// `warrior-run`); the others wait in `warrior-roster` as `{ active, chars: { id: { character, stats, run, created } } }`.
+// Characters. The one being played lives in the usual browser keys (`laststand-character`, `laststand-stats`,
+// `laststand-run`); the others wait in `laststand-roster` as `{ active, chars: { id: { character, stats, run, created } } }`.
 // New, select and delete swap saves between them; the caller reloads the game afterwards so everything starts from the
 // character now in play.
 import { markSaved } from './cloud';
 import { raceOf, type RaceId } from './races';
 import { CLASSES, type ClassId } from '../engine/loot';
 
-export const ROSTER_KEY = 'warrior-roster';
-const LIVE = { character: 'warrior-character', stats: 'warrior-stats', run: 'warrior-run' } as const;
+export const ROSTER_KEY = 'laststand-roster';
+const LIVE = { character: 'laststand-character', stats: 'laststand-stats', run: 'laststand-run' } as const;
 
 interface Stored { character: string | null; stats: string | null; run: string | null; created: string; left?: string } // left: when they were last put away (last played)
 interface Roster { active: string; created: string; chars: Record<string, Stored> }

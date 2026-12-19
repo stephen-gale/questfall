@@ -57,35 +57,35 @@ const questsEl = $('quests'), hearthBtn = $('hearth'), bagBtn = $('bagbtn'), aut
 const bStyle = $('b-style'), bStrike = $('b-charge'), bPrev = $('b-tprev'), bNext = $('b-tnext'), tcycle = $('tcycle'); // (the big button: Charge)
 const procs = $('procs'), swingBar = document.querySelector('#vitals .swing') as HTMLElement, swingFill = $('swingfill');
 /** Camera: behind him (WoW's third person) or the original top-down view; kept in the browser (Settings → Camera). */
-const CAMERA_KEY = 'warrior-camera';
+const CAMERA_KEY = 'laststand-camera';
 const cameraMode = (): 'behind' | 'top' => (localStorage.getItem(CAMERA_KEY) === 'top' ? 'top' : 'behind');
 /** Camera zoom, 70–160% (more is closer: the camera's distance is divided by it), in steps of 10; kept in the browser. */
 /** The mini map keeps north up, unless set to turn with the view (Settings → Mini map). */
-const MAP_KEY = 'warrior-mapnorth';
+const MAP_KEY = 'laststand-mapnorth';
 /** The waypoint arrow at the screen's edge pointing to the quest: off unless switched on (Settings → Waypoint arrow). */
-const GUIDE_KEY = 'warrior-guide';
+const GUIDE_KEY = 'laststand-guide';
 /** Below this level with no quest taken, the waypoint arrow shows whatever Settings say, to a giver (Steve's kids missed the givers, 2026-12-19). */
 const GUIDE_UNTIL = 3;
 /** How he's moved (Settings → Gameplay → Movement): dragging anywhere (a phone's own), the tablet's fixed joystick ('1';
  *  a tablet's own), or the arrow keys ('arrows', Steve 2026-12-19: WoW's WASD, the camera turned by dragging). */
-const PAD_KEY = 'questfall-joystick';
+const PAD_KEY = 'laststand-joystick';
 type MoveMode = 'drag' | 'pad' | 'arrows';
 const moveMode = (): MoveMode => { const v = localStorage.getItem(PAD_KEY); return v === 'arrows' ? 'arrows' : v === '1' || isTablet(innerWidth, innerHeight) ? 'pad' : 'drag'; };
 const MOVE_NAME: Record<MoveMode, string> = { drag: 'Drag', pad: 'Joystick', arrows: 'Arrows' };
 const guideOn = () => localStorage.getItem(GUIDE_KEY) === '1';
 /** The active quest's arrow head round him (Settings, on unless switched off: Steve 2026-12-19). */
-const QARROW_KEY = 'questfall-quest-arrow';
+const QARROW_KEY = 'laststand-quest-arrow';
 const qArrowOn = () => localStorage.getItem(QARROW_KEY) !== '0';
 const mapNorth = () => localStorage.getItem(MAP_KEY) !== '0';
-const ZOOM_KEY = 'warrior-zoom', ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
+const ZOOM_KEY = 'laststand-zoom', ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
 const zoomLevel = () => { const z = Number(localStorage.getItem(ZOOM_KEY)); return z >= ZOOM.min && z <= ZOOM.max ? z : 1; };
 /** How far you can see (Settings → View distance): Normal (the original 100 m haze), Far (1.5×, the default) or
  *  Farthest (2×); and the frame-rate counter (Settings → Frame rate), to see what the distance costs on a phone. */
-const SIGHT_KEY = 'warrior-sight', SIGHTS = [{ name: 'Normal', k: 1.5 }, { name: 'Far', k: 2 }, { name: 'Farthest', k: 2.5 }] // (Steve 2026-12-17: see further; was 1, 1.5, 2);
+const SIGHT_KEY = 'laststand-sight', SIGHTS = [{ name: 'Normal', k: 1.5 }, { name: 'Far', k: 2 }, { name: 'Farthest', k: 2.5 }] // (Steve 2026-12-17: see further; was 1, 1.5, 2);
 const sightIndex = () => { const i = SIGHTS.findIndex(o => String(o.k) === localStorage.getItem(SIGHT_KEY)); return i < 0 ? 1 : i; };
-const FPS_KEY = 'warrior-fps', fpsEl = $('fps');
+const FPS_KEY = 'laststand-fps', fpsEl = $('fps');
 /** Nameplates on every enemy nearby (the default) or only your target's (Settings → Interface → Nameplates). */
-const PLATES_KEY = 'warrior-plates', PLATES = { range: 24, most: 10, broken: 1, wide: 112, above: 17, below: 7, cast: 22, debuffs: 18 }; // (px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below, and its row of debuffs under that)
+const PLATES_KEY = 'laststand-plates', PLATES = { range: 24, most: 10, broken: 1, wide: 112, above: 17, below: 7, cast: 22, debuffs: 18 }; // (px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below, and its row of debuffs under that)
 const platesAll = () => localStorage.getItem(PLATES_KEY) !== 'target';
 const fpsOn = () => localStorage.getItem(FPS_KEY) === '1';
 /** The class being played (fixed for the page: switching characters reloads). */
@@ -474,7 +474,7 @@ async function start() {
   const welcomeCard = (): Learned => {
     const res = RES[barOf(CLS, state.style)], big = NAMES[BIG];
     const tip = (ic: string, h: string, p: string) => `<div class="wtip"><div class="tic">${ic}</div><div><b>${h}</b><p>${p}</p></div></div>`;
-    return { icon: '', name: 'Welcome to Questfall', kind: '', seen: () => { profile.welcomed = true; }, ok: "Let's go", line: '',
+    return { icon: '', name: 'Welcome to Last Stand', kind: '', seen: () => { profile.welcomed = true; }, ok: "Let's go", line: '',
       body: tip('<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" class="ring"/><circle cx="31" cy="17" r="8.5" class="knob"/></svg>', 'Moving', moveMode() === 'arrows' ? 'Use the arrows. Drag anywhere else to look around.' : moveMode() === 'pad' ? 'Use the joystick, or drag anywhere on the screen.' : `Drag anywhere on the screen, or drag the ${big} button.`)
         + tip(`<span class="bigic">${iconFor(BIG, mods(state).weapon)}</span>`, 'Attacking', `You attack by yourself once an enemy is in reach. ${big} builds ${res}, then needs a moment before it's ready again.`)
         + tip('<span class="bang">!</span>', 'Quests', 'Tap people with a <b class="gold">!</b> over their head to take their quests.')
@@ -858,13 +858,13 @@ async function start() {
   // Each zone's name hides its quests (−) to see more of the world, and brings them back (+); kept on this device. Too
   // many to fit: the list scrolls, its cut edges fading out.
   const qHead = $('qhead'), qList = $('qlist');
-  const qFolds = new Set<ZoneKind>((() => { try { const v = JSON.parse(localStorage.getItem('warrior-quests-folded') ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })());
+  const qFolds = new Set<ZoneKind>((() => { try { const v = JSON.parse(localStorage.getItem('laststand-quests-folded') ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })());
   qList.addEventListener('click', e => {
     const h = (e.target as HTMLElement).closest<HTMLElement>('[data-fold]');
     if (!h) return;
     const z = h.dataset.fold as ZoneKind, on = !qFolds.has(z);
     if (on) qFolds.add(z); else qFolds.delete(z);
-    localStorage.setItem('warrior-quests-folded', JSON.stringify([...qFolds]));
+    localStorage.setItem('laststand-quests-folded', JSON.stringify([...qFolds]));
     h.parentElement!.classList.toggle('folded', on); h.querySelector('i')!.textContent = on ? '+' : '−';
     qFade();
   });
@@ -968,7 +968,7 @@ async function start() {
   // this browser's saves) that changed character: this one is stale, so it reloads rather than writing its old run or
   // level over the other character's (an Archer once came back level 17 with the Knight's run that way).
   const stale = () => { if (isStale()) { location.reload(); return true; } return false; };
-  window.addEventListener('storage', e => { if (e.key === 'warrior-roster') stale(); });
+  window.addEventListener('storage', e => { if (e.key === 'laststand-roster') stale(); });
   const keepRun = () => { if (live && !stale()) saveRun({ state, runTime, runLost, where: placeNow() }); };
   /** Where he is, for the character select: his city by name (learnt for the profile, for when there's no run to go back
    *  to), or the zone out in the wild. */
@@ -1054,7 +1054,7 @@ async function start() {
   /** The style a character stands in (the one they last fought in, if their weapons still make it). */
   const restStyle = (p: typeof profile): Style => { const k = kitOf(p.worn, p.cls, p.level); return stylesOf(k, p.level).includes(p.style ?? 'shield') ? p.style ?? 'shield' : 'shield'; };
   /** The character picked on the character select (kept for the session; the one in play till another's tapped). */
-  const PICK_KEY = 'questfall-pick', ENTER_KEY = 'questfall-enter';
+  const PICK_KEY = 'laststand-pick', ENTER_KEY = 'laststand-enter';
   /** How long Enter world as another character waits for its sound before the page reloads (the roar's peak past). */
   const ENTER_SOUND_MS = 2200;
   const session = (k: string, v?: string | null) => { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch { /* storage unavailable */ } return null; };
@@ -1074,7 +1074,7 @@ async function start() {
     show(`<div class="charsel">
       <button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button>
       <button id="hset" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button>
-      <div class="selstage"><canvas id="selcv"></canvas><h1 class="seltitle">Questfall</h1>
+      <div class="selstage"><canvas id="selcv"></canvas><h1 class="seltitle">Last Stand</h1>
         <div class="selwho"><div class="selname"><b class="cname" id="selname"></b><i id="seledit" class="edit" role="button" aria-label="Edit character">${SETTINGS_ICON}</i></div><span id="selline"></span><small id="selwhere"></small></div></div>
       <div class="selroster" id="selroster">${rows.map(r => `<button class="selcard alt" data-id="${r.id}" style="--cc:${CLASS_COLOUR[r.cls]}">${gameIcon(`cls_${r.cls}`, 'clsicon')}<b>${esc(nameOf(r))}</b><small>Level ${r.level}</small></button>`).join('')}
         <button class="selcard selnew alt" id="cnew" aria-label="New character"><i>+</i><small>New</small></button></div>
@@ -1129,7 +1129,7 @@ async function start() {
   };
   /** On the character select (shown, or left for with Change character): kept for this session, so a reload (a new
    *  version, a character made or swapped) comes back to it rather than straight into the world. */
-  const atHome = (on: boolean) => { try { if (on) sessionStorage.setItem('questfall-home', '1'); else sessionStorage.removeItem('questfall-home'); } catch { /* storage unavailable */ } };
+  const atHome = (on: boolean) => { try { if (on) sessionStorage.setItem('laststand-home', '1'); else sessionStorage.removeItem('laststand-home'); } catch { /* storage unavailable */ } };
 
   // Character (home screen and pause menu): a paper doll with the six slots round the warrior, stats under it. The
   // inventory has a screen of its own (bagScreen, Steve 2026-12-18).
@@ -1585,7 +1585,7 @@ async function start() {
     keepRun(); void pushNow();
     try {
       for (const r of await navigator.serviceWorker?.getRegistrations() ?? []) await r.unregister();
-      for (const k of await caches.keys()) if (k !== 'questfall-assets') await caches.delete(k);
+      for (const k of await caches.keys()) if (k.startsWith('laststand-') && k !== 'laststand-assets') await caches.delete(k);
     } catch { /* (nothing to clear) */ }
     location.replace(`${location.pathname}?fresh=${Date.now()}${location.hash}`); // (a new address: no cached copy of the page can answer it)
   };
@@ -1764,7 +1764,7 @@ async function start() {
   onSync(() => {});
   checkAchievements(profile.level, profile.worn, profile.bags); // (those already reached by what was counted before: earned quietly)
   const saved = fitRun(loadRun());
-  let home = false; try { home = sessionStorage.getItem('questfall-home') === '1'; } catch { /* storage unavailable */ }
+  let home = false; try { home = sessionStorage.getItem('laststand-home') === '1'; } catch { /* storage unavailable */ }
   // (Enter world as another character: swapped in, the page reloaded, and in they go.)
   const enter = session(ENTER_KEY) === '1'; session(ENTER_KEY, null);
   // Opening the game takes you straight into the world as the character last played (Steve 2026-12-17): back into

@@ -7,7 +7,7 @@ import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
 import type { RaceId } from './races';
 
-const KEY = 'warrior-character';
+const KEY = 'laststand-character';
 /** How many items the inventory holds: BAG.base and every bag bought from a merchant (BAG.bags, in order). */
 export const bagSize = (p: Profile) => BAG.base + BAG.bags.slice(0, p.bags ?? 0).reduce((t, b) => t + b.slots, 0);
 /** The next bag a merchant has for you, if any. */
