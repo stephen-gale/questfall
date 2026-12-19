@@ -1,7 +1,7 @@
 // The walled towns, built from KayKit's Medieval Hexagon pack. Your city, the one you set out from (four times the first
 // town's size), is a zone of its own, kept from run to run (its name, its roof colour, which buildings it has and where
 // come from its seed, which only "New town" changes), so you get to know it: barracks and an archery range by its north
-// wall, watchtowers along its walls, its south, east and west gates walled up, the north one open onto the road to the Goldmeadows.
+// wall, watchtowers along its walls, its south, east and west gates walled up, the north one open onto the road to Alderwood.
 // Every zone out in the wild has a small settlement where you land: a few houses and buildings inside a wall with a gate
 // open, and the flight master.
 import type { Vec } from './types';
@@ -194,7 +194,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       const gate = shown.find(g => g.side === side && Math.hypot(g.at.x - at.x, g.at.z - at.z) < 0.5);
       // (The south wall faces the camera: kept low, as the areas' south walls are, so it never hides the town; a gate in
       // it is a plain gap, so the way out shows from above.)
-      // (The city's north gate stands open: the road on to the Goldmeadows, forwards, Steve 2026-12-17.)
+      // (The city's north gate stands open: the road on to Alderwood, forwards, Steve 2026-12-17.)
       const open = gate && (!shut || side === 'n');
       if (gate && side === 's' && !shut) continue;
       pieces.push({ kind: gate && !(shut && side === 's') ? (open ? 't_gate' : 't_gate_shut') : 't_wall', ...at, rot: ns ? 0 : Math.PI / 2, scale: S, r: 0, ...(side === 's' ? { sy: 0.4 } : {}) });

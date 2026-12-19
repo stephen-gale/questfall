@@ -2020,7 +2020,7 @@ export class View {
     if (c.kind !== 'haunted') for (const t of c.torches) torch(t.x, t.z);
     else for (const t of c.torches) { const p = this.pool(3.6, 0xa890ff, 0.35); p.position.set(t.x, 0.05, t.z); this.caveBits.add(p); }
     if (c.kind === 'cove') { this.buildSea(c); return; }
-    // The Goldmeadows' meres (its `water`, where the murlocs keep): clear blue over pale sand, a band of wet bank round them.
+    // Alderwood's meres (its `water`, where the murlocs keep): clear blue over pale sand, a band of wet bank round them.
     if (c.kind === 'plains' && c.water.size) {
       const sh = shoreMask(c.water), g = sheet(sh.w, sh.h); g.rotateX(-Math.PI / 2);
       const bank = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x5a5a32, roughness: 0.7, alphaMap: sh.mud, transparent: true, depthWrite: false }));

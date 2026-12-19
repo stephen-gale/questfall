@@ -94,7 +94,7 @@ export const LEVELLING = { from: 6, times: 2 };
  *  quests go there; once open, the quests go to a zone they've never been in before any other (lowest first). */
 export const ZONE_LEVEL = {
   plains: 1,       // Elwynn Forest, Westfall, Redridge (1-25)
-  haunted: 10,     // Silverpine and Duskwood (10-30): next door to the Goldmeadows, first (Steve 2026-12-17)
+  haunted: 10,     // Silverpine and Duskwood (10-30): next door to Alderwood, first (Steve 2026-12-17)
   barrens: 14,     // the Barrens (10-25)
   moonwood: 18,    // Ashenvale (18-30): before the canyons, breaking up the rocky, less green zones (Steve 2026-12-17)
   canyons: 22,     // Stonetalon and Thousand Needles (15-35)
@@ -506,7 +506,7 @@ export type EnemyType = 'sailback' | 'deadfurbolg' | 'frostsaber' | 'blackflamec
   | 'cryptfiend'
   | 'voidwalker' | 'harvestgolem' | 'harvestwatcher' | 'troll' | 'trollaxe' | 'trollhexer' | 'foresttroll' | 'foresttrollaxe' | 'sandtroll' | 'sandtrollhexer' | 'matriarch' | 'nightwarden' | 'tyrantking' | 'foresttrollhexer' | 'warlord' | 'jadelord' | 'owlbeast' | 'tarbeast' | 'bogbeast' | 'hyena' | 'tauren' | 'taurencaster' | 'furbolg' | 'furbolgshaman' | 'bear' | 'lion' | 'lioness' | 'gryphon' | 'tiger' | 'hippogryph' | 'worg' | 'worgen' | 'worgencaster' | 'felhound' | 'scorpid' | 'serpent' | 'silithid' | 'silithidreaver' | 'silithidwasp' | 'crab' | 'turtle' | 'makrura' | 'makrurabrute' | 'crocolisk' | 'basilisk' | 'kodo' | 'thunderlizard' | 'airelemental' | 'waterelemental' | 'rockelemental' | 'giant' | 'satyr' | 'satyrcaster' | 'satyrrogue' | 'banshee' | 'apparition' | 'dryad' | 'dryadthorn' | 'moonkin' | 'moonkincaster' | 'panther' | 'gargoyle' | 'gorilla' | 'silverback' | 'succubus' | 'felguard' | 'mossflayer' | 'mosscannibal' | 'icetroll' | 'icetrollhexer' | 'crusader' | 'inquisitor' | 'buccaneer' | 'magus';
 
-/** Wild animals that leave you be until you attack them (or one of their camp): the Goldmeadows' boars, foxes, stags and tallgrass striders, and the
+/** Wild animals that leave you be until you attack them (or one of their camp): Alderwood's boars, foxes, stags and tallgrass striders, and the
  *  jungle's plant-eating dinosaurs. The others (wolves, bulls, raptors, the devilsaur and the rest) come for you as
  *  soon as they notice you. */
 export const PASSIVE: EnemyType[] = ['boar', 'giant', 'faerie', 'crab', 'kodo', 'fox', 'stag', 'strider', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'];

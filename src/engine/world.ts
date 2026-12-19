@@ -160,8 +160,8 @@ export interface Cave {
    *  pinnacles rather than the pines of the zone's other crags. */
   peak?: { x: number; z: number; r: number };
 }
-/** The zones whose woods you run through (Steve, 2026-12-18: the Goldmeadows first, then every forested zone): the
- *  Goldmeadows, the Highbough Wilds, Moonwood (Mistvale), the haunted woods (Duskpine), the jungle and the Jadeblight Weald. */
+/** The zones whose woods you run through (Steve, 2026-12-18: Alderwood first, then every forested zone): the
+ *  Alderwood, the Highbough Wilds, Moonwood (Mistvale), the haunted woods (Duskpine), the jungle and the Jadeblight Weald. */
 export const WOODED: DungeonKind[] = ['plains', 'forest', 'moonwood', 'haunted', 'jungle', 'felwood'];
 /** Trees (not rocks, columns or ruins): in a wooded zone, they never block you. */
 const TREE_KIND = /^(un_(oak|birch|pine|dead|willow)|mw_(oak|pine|willow)|hw_(dead|pine)|fw_dead|lm_feltree|sw_(palm|bamboo)|f_tree|tree_)/;
@@ -1060,7 +1060,7 @@ function cellsOf(town: Town): Map<string, Prop[]> {
 /** How much forest the city's zone shows round its walls on the maps (m); the scenery goes on CITY_SCENERY m further,
  *  as far as the camera sees from inside the walls, and stops there. */
 export const CITY_MARGIN = 16, CITY_SCENERY = 40;
-/** How far out of the city's north gate the road on to the Goldmeadows begins. */
+/** How far out of the city's north gate the road on to Alderwood begins. */
 export const CITY_OUT = 26;
 
 /** Your city: a zone of its own, the big walled town in the middle of the grid with the forest thick all round it (its
@@ -1072,10 +1072,10 @@ function townZone(_seed: number): Zone {
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const c = { x: CELL / 2, z: CELL * 4 };
   // (The grand north gate in the middle of the north wall, at the head of the main avenue (Steve 2026-12-17: "centre
-  // top, not top left"): the road on to the Goldmeadows.)
+  // top, not top left"): the road on to Alderwood.)
   const town = layTown(r, c, [...(['s', 'e', 'w'] as Side[]).map(side => ({ side, toward: c })), { side: 'n' as Side, toward: { x: c.x + 4, z: c.z } }], TOWN.wide, TOWN.deep, 'city');
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill('forest'));
-  // (Its north gate is the road on to the Goldmeadows, on foot: Steve 2026-12-17, "Have the city lead to the first zone",
+  // (Its north gate is the road on to Alderwood, on foot: Steve 2026-12-17, "Have the city lead to the first zone",
   // "Have the gate open north for the city, so you're progressing forwards".)
   const g0 = town.gates.find(g => g.side === 'n')!, out = SIDE_OUT[g0.side];
   const exits: ChunkExit[] = [{ to: 'plains', side: g0.side, at: { x: g0.at.x + out.x * CITY_OUT, z: g0.at.z + out.z * CITY_OUT },

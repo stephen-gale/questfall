@@ -23,7 +23,7 @@ import { CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, z
 export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
 export const townOf = (s: State) => zone(zoneSeed(s.townSeed, 'town')).town!;
 /** Where the Hearthstone brings you (Steve 2026-12-18): the inn you last made your home at a tavern, in the city or any
- *  settlement; Lionsford's, the Goldmeadows' settlement, until you do. */
+ *  settlement; Lionsford's, Alderwood's settlement, until you do. */
 export const HOME: ZoneKind = 'plains';
 export const homeOf = (s: State): ZoneKind => s.recent.home ?? HOME;
 /** The town your Hearthstone's set to (its `hearth`: outside the tavern's door). */

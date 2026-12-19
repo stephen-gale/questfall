@@ -160,7 +160,7 @@ describe('zone plans', () => {
     expect(zoneKind(st.worldSeed)).toBe('swamp');
   });
 
-  it('walks you out of the city by its north gate onto the Goldmeadows, and back in', () => {
+  it('walks you out of the city by its north gate onto Alderwood, and back in', () => {
     let st = newGame(5, zoneSeed(5, 'town'), { level: 1, xp: 0 });
     const out = zone(st.worldSeed).exits!.find(e => e.to === 'plains')!;
     expect(zoneKind(st.worldSeed)).toBe('town');

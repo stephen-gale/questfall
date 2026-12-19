@@ -46,7 +46,7 @@ function plan(rows: string[], exits: string[], sea?: Side[]): ZonePlan {
  *  rising with distance from it. Exits pair up: a zone's way west is its neighbour's way east, and so on, the zones
  *  joined as their WoW zones are (docs/zone-plans.md). */
 export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
-  // The Goldmeadows (Elwynn, Westfall): sunny farmland, its settlement at the crossroads in the middle (as Goldshire on
+  // Alderwood (Elwynn, Westfall): sunny farmland, its settlement at the crossroads in the middle (as Goldshire on
   // the road out of Stormwind), roads out of it to all four passes. Boars in the orchard by the King's Road from the city
   // and wolves in the wood, golems in the farm's fields beside the east road, outlaws at the mill up the north road beside their hideout, murlocs round
   // the lake, kobolds in their camp just north of the settlement and the north-east mine, the gnolls' hollow and the village they burnt across the north-west.
@@ -68,7 +68,7 @@ export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
     'brambleden:quilboar@3 | beastbones:thunderlizard@2 | lair@3 | barrow:centaur@3 | centaurcamp:centaur@3',
   ], ['e 9 haunted', 'n 2 moonwood', 'w 5 canyons', 's 18 swamp']),
   // Duskpine Forest (Silverpine, Duskwood): dark pines under fog, its settlement on the east side, the road in from the
-  // Goldmeadows to its south, on west to the Reach and east to the Verdant Fells. Worgs and spiders near it, the Deathless at their chapel, the dead walking at the farm, banshees
+  // Alderwood to its south, on west to the Reach and east to the Verdant Fells. Worgs and spiders near it, the Deathless at their chapel, the dead walking at the farm, banshees
   // and the witch's hut deeper in, and out west the worgen keep, the dark spire, the graveyard and the boss.
   haunted: plan([
     'darkkeep:worgen@3 | wraithstones:banshee@2 | deadwood~worg | misty~bat | deadwood:worg@0',
@@ -173,7 +173,7 @@ export const ZONE_PLANS: Partial<Record<DungeonKind, ZonePlan>> = {
     'twin:imp@0 | stands | settle | aisles:felhound@0 | rotwood~imp',
   ], ['s 16 moonwood', 'n 4 snow']),
   // The Ashen Steppes (the Burning Steppes): black ash and lava, its settlement in the south-west by the pass from the
-  // Goldmeadows (as Morgan's Vigil by the road from Redridge). Cinder golems on the plain round it, black whelps at the
+  // Alderwood (as Morgan's Vigil by the road from Redridge). Cinder golems on the plain round it, black whelps at the
   // ember altar and the slag pit, the Embervein dwarves' forge and gate, orcs and ogres across the middle, and the black
   // dragonflight on its peak, its eggs and its crag at the far north-east end, as Blackrock Mountain across the steppes.
   peaks: plan([

@@ -29,7 +29,7 @@ read like them at our camera, without changing the flat KayKit look.
 
 | Zone | WoW | What its WoW zone looks like | Trees ×  | Edge rock | Roadside |
 |---|---|---|---|---|---|
-| The Goldmeadows | Elwynn, Westfall | Elwynn: huge broad oaks on long trunks, lush grass, stumps and logs, fenced roads, farms; Westfall: open golden fields, lone autumn trees | 2.4 | warm grey | rail fence |
+| Alderwood | Elwynn, Westfall | Elwynn: huge broad oaks on long trunks, lush grass, stumps and logs, fenced roads, farms; Westfall: open golden fields, lone autumn trees | 2.4 | warm grey | rail fence |
 | Duskpine Forest | Duskwood, Silverpine | Towering dark oaks with massive trunks, cobbled road with lantern posts and fences, blue-teal gloom; Silverpine's very tall thin pines | 2.6 | blue-grey | grey fence, lanterns |
 | The Sunparched Reach | the Barrens | Flat tan savanna, big flat-topped acacias well apart, red-brown bluffs, oases of palms | 2.2 | own bluffs | — |
 | Mistvale | Ashenvale | Enormous trees with violet and teal crowns, thick undergrowth, rivers, night-elf ruins | 2.8 | violet grey | — |
@@ -54,5 +54,5 @@ read like them at our camera, without changing the flat KayKit look.
   1.65 m, short in the leg; grass had reached his chest. Ground cover now drawn at 0.55 of its old size (grass to the
   knee or shin, flowers about the ankle, as in WoW's Northshire shots), and the zones' grass, flower and low fern props
   likewise (`LOW_FIT`). A ring of far grass out to 76 m was tried and taken out (Steve wants a high frame rate: the
-  ground's painted grass carries the distance); draw calls 389 → 369 at a Goldmeadows camp.
+  ground's painted grass carries the distance); draw calls 389 → 369 at an Alderwood camp.
 - **The Sunparched Reach:** khaki grass ground (no sand ripples) with broad patches of rust-red dirt, paler tan roads.
