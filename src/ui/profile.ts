@@ -168,7 +168,7 @@ export const hasNews = (p: Profile) => !!p.upgrade || !!p.fresh?.length;
 export const worn = (p: Profile) => GEAR_SLOTS.map(s => p.worn[s]).filter((x): x is Item => !!x);
 
 /** What the character takes into a run. */
-export const buildOf = (p: Profile): Build => ({ cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: !!p.rides, have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight') }); // (newGame keeps it to the abilities you can use)
+export const buildOf = (p: Profile): Build => ({ bounty: true, cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: !!p.rides, have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight') }); // (newGame keeps it to the abilities you can use)
 
 /** An item picked up (straight away, mid-run): armour, a shield, a two-handed or a ranged weapon goes on if its slot is
  *  empty and the class can use it; a one-handed weapon never does (main hand or off hand is yours to choose), so it,

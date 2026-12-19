@@ -122,6 +122,7 @@ export interface State {
   pet?: Pet | null;
   killsBy: Partial<Record<EnemyType, number>>; // this run's kills by type
   givers: Giver[]; // the quest givers whose quests matter: the quest zone's three, the zone you're in's three, and any whose quest you've taken (how many of its items or kills you have)
+  bounty?: boolean; // Last Stand's bounties (BOUNTY): a wild zone's three quests are taken as you arrive, each paid as it's done, and a cache once all three are
   questZone: ZoneKind; // the bonus zone (the flight master says): its quests pay QUEST.bonus × XP. Its three givers all done, it moves to another zone
   quests: number; // quests handed in this run
   zoneQuests?: QuestId[]; // the quests the quest zone's givers have given (since the quests moved there): their follow-ups are fresh ones
@@ -166,6 +167,7 @@ export interface Input {
 
 export type GameEvent =
   | { type: 'swing'; step: number; hand: 'main' | 'off'; with: 'auto' | 'heroic' | 'cleave' }
+  | { type: 'bountiesDone'; zone: ZoneKind } // (Last Stand: a zone's three bounties all done: the cache)
   | { type: 'bagFull' } // walked onto an item with no room for it in the bag (it stays on the ground)
   | { type: 'shoot' } // the Archer looses an arrow (Auto Shot)
   | { type: 'petBite'; target: number } // the Hunter's pet bites

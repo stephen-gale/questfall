@@ -2,7 +2,7 @@
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
 import { rand } from './rng';
 import {
-  ABILITIES, AIM_RANGE, ARMED, ARPG, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  ABILITIES, AIM_RANGE, ARMED, ARPG, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
   RAMP,
 } from './tuning';
@@ -132,7 +132,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
     camps: freshCamps(worldSeed, z),
     level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
     kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as Ground[]).filter(k => (ZONES as string[]).includes(k)), explored: Object.fromEntries(Object.entries(build.recent?.explored ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])), ...(build.recent?.home === 'town' || (ZONES as string[]).includes(build.recent?.home ?? '') ? { home: build.recent!.home } : {}) }, // (home: where the Hearthstone's set, kept with the character) // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
-    place: z.kind === 'town' ? 'town' : null };
+    place: z.kind === 'town' ? 'town' : null, ...(build.bounty ? { bounty: true } : {}) };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
   updatePet(s, []); // (her pet at her side from the start)
   // (The first quests from numbers of their own, so the run's own come out as they would.)
@@ -308,7 +308,36 @@ function arrive(s: State) {
   if (here === 'town') return;
   if (here !== s.questZone) s.hereQuests = [];
   stock(s, here, here === s.questZone ? undefined : s.worldSeed);
+  if (s.bounty) takeBounties(s, here);
   layOut(s);
+}
+
+/** Last Stand's bounties: the zone's givers' offers taken at once, each a fighting one (BOUNTY.kinds; another drawn
+ *  in place of an errand or a gathering). */
+function takeBounties(s: State, k: ZoneKind) {
+  const seed = k === s.questZone ? undefined : s.worldSeed;
+  for (const g of s.givers) {
+    if (g.where !== k || g.status !== 'offer') continue;
+    for (let n = 0; n < BOUNTY.tries && !BOUNTY.kinds.includes(questDef(s, g.quest).kind); n++) {
+      const q = freshQuest(s, k, seed); if (!q) break;
+      usedIn(s, k).push(q); g.quest = q;
+    }
+    if (!BOUNTY.kinds.includes(questDef(s, g.quest).kind)) { g.status = 'turned'; continue; } // (none to be had: that one's off)
+    g.status = 'taken'; g.have = 0; delete g.dest; remember(s.recent.quests, g.quest, FRESH.quests);
+  }
+}
+
+/** A bounty done: paid at once wherever you are (no going back to its giver); the zone's last one brings the cache. */
+function payBounties(s: State, ev: GameEvent[], bagFull = false) {
+  for (const [k, g] of s.givers.entries()) {
+    if (g.status !== 'done' || g.where !== hereKind(s)) continue;
+    handIn(s, ev, k, 0, bagFull);
+    if (s.givers.filter(x => x.where === g.where).every(x => x.status === 'turned')) {
+      for (let n = 0; n < BOUNTY.cache; n++) dropItem(s, s.player.pos, ev, BOUNTY.blue, false, false, undefined, true);
+      gainXp(s, questXpOf(s, QUEST.xp * BOUNTY.xp), s.player.pos, ev, true);
+      ev.push({ type: 'bountiesDone', zone: g.where });
+    }
+  }
 }
 
 /** A quest for one of a zone's givers: one it holds the mobs for that the givers haven't given since the quests came
@@ -573,6 +602,7 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
 
 /** A giver's next quest, straight after one's handed in (up to CHAIN.steps from them), or nothing more ('turned'). */
 function followUp(s: State, g: Giver, was?: MarkKind) {
+  if (s.bounty) { g.status = 'turned'; return; } // (a bounty: one each)
   const step = g.step ?? 1, prev = questDef(s, g.quest);
   // (After an errand out to a landmark: likelier on the mobs round it. A giver's second step: maybe an errand.)
   const at = was && hereKind(s) === g.where ? contactAt(s.worldSeed, was) : null;
@@ -995,6 +1025,10 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   updateCamps(s, ev);
   updateLair(s, ev);
   updateOutlaw(s, ev);
+  // (Last Stand: bodies by you give up what's in them by themselves, a moment after they fall: no Loot button to press.)
+  const room = input.bagRoom ?? (input.bagFull ? 0 : Infinity);
+  if (s.bounty && s.phase === 'fight' && !input.loot && s.enemies.some(e => lootable(e) && e.t > ARPG.loot && (room > 0 || !!e.loot?.length || !!e.coin) && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) <= CORPSE.reach)) loot(s, ev, room); // (a full bag: only its quest items and coin)
+  if (s.bounty && s.phase === 'fight') payBounties(s, ev, input.bagFull);
   if (s.phase === 'fight') { updateLoot(s, ev, false, input.bagFull); updateCave(s, ev); updateCrumb(s, ev); updateDiscover(s, ev); }
   if (p.hp <= 0) die(s, ev);
   return { state: s, events: ev };

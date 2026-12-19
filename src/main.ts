@@ -70,7 +70,7 @@ const GUIDE_UNTIL = 3;
  *  a tablet's own), or the arrow keys ('arrows', Steve 2026-12-19: WoW's WASD, the camera turned by dragging). */
 const PAD_KEY = 'laststand-joystick';
 type MoveMode = 'drag' | 'pad' | 'arrows';
-const moveMode = (): MoveMode => 'pad'; // (Last Stand: Diablo Immortal's joystick, always)
+const moveMode = (): MoveMode => (isTablet(innerWidth, innerHeight) ? 'pad' : 'drag'); // (Last Stand, Steve 2026-12-19: one-handed as Questfall: drag anywhere, or drag the big button, to move)
 const guideOn = () => localStorage.getItem(GUIDE_KEY) === '1';
 /** The active quest's arrow head round him (Settings, on unless switched off: Steve 2026-12-19). */
 const QARROW_KEY = 'laststand-quest-arrow';
@@ -999,6 +999,7 @@ async function start() {
     statsBtn.classList.add('hidden');
     live = true; runLost = r.runLost; runTime = r.runTime;
     state = r.state; seed = state.seed; knownBefore = null; // (what he knows on coming back isn't new)
+    state.bounty = true; // (Last Stand: bounties, whatever the save)
     state.talents = { ...profile.talents }; state.rageAbility = profile.rageAbility ?? state.rageAbility;
     state.cls = profile.cls; state.trained = [...(profile.trained ?? [])]; state.ranks = { ...profile.ranks }; state.rides = !!profile.rides; state.player.shotT ??= 0; state.difficulty = profile.difficulty ?? state.difficulty; // (changed in Settings on the home screen, after Change character)
     state.kit = kitOf(profile.worn, profile.cls, profile.level); if (!stylesOf(state.kit, state.level).includes(state.style)) state.style = 'shield';
@@ -1036,7 +1037,7 @@ async function start() {
     statsBtn.classList.add('hidden');
     // Every run sets out from the character's own town (the zones out in the wild are laid out afresh as you fly to them).
     runLost = 0;
-    state = newGame(seed, zoneSeed(townSeedOf(), 'town'), { ...buildOf(profile), intro: true }); prev = state; knownBefore = null; view.reset(state); view.dress(shownWorn(profile), state.style); runTime = 0; // (a new character: in Lionsford, at its Marshal's: `intro`)
+    state = newGame(seed, zoneSeed(townSeedOf(), 'town'), buildOf(profile)); prev = state; knownBefore = null; view.reset(state); view.dress(shownWorn(profile), state.style); runTime = 0; // (a new character: in Lionsford, at its Marshal's: `intro`)
     paused = true;
     await view.prepare(state); // (the town's scenery and folk, so nothing pops in)
     trackRunStart();
@@ -1394,17 +1395,21 @@ async function start() {
   const tavern = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_tavern_')) ?? null;
   /** The innkeeper (Steve 2026-12-18): make this inn your home, so the Hearthstone brings you here. (Taverns are only for
    *  that: no selling or training there.) */
+  /** Quit: logging out, as WoW's, to the character select (the pause menu's, and the tavern's Change character). */
+  const logOut = () => { inRun = false; charFrom = 'home'; keepRun(); absorb(profile, state); void pushNow(); live = false; atHome(true); title(); };
   const openInn = () => {
     const here = hereKind(state), name = zone(state.worldSeed).town!.name, home = homeOf(state) === here;
     paused = true;
     questCard.innerHTML = `<div class="card quest inn"><button class="x" aria-label="Close">×</button><p class="kind">Innkeeper</p><h2>${esc(name)}</h2>`
       + `<p class="story">${home ? 'Welcome back! This is your home. Your Hearthstone will bring you back here, wherever you roam.' : `Welcome, traveller! Shall I make this inn your home? Your Hearthstone will bring you back here instead of to ${esc(homeTown(state).name)}.`}</p>`
       + (home ? '' : '<button class="ok home">Make this inn your home</button>')
+      + '<button class="ok alt chars">Change character</button>' // (Last Stand, Steve 2026-12-19: the tavern opens the character select)
       + (home ? '<button class="ok bye">Farewell</button>' : '') + '</div>';
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     questCard.querySelector('.home')?.addEventListener('click', () => { pendingHome = true; closeQuest(); });
     questCard.querySelector('.bye')?.addEventListener('click', closeQuest);
+    questCard.querySelector('.chars')?.addEventListener('click', () => { closeQuest(); logOut(); });
     sfx.talk();
   };
   /** The city's blacksmith (transmog), if you're in the city. */
@@ -1917,7 +1922,7 @@ async function start() {
     $('resume').addEventListener('click', resumeGame);
     // Quit: logging out, as WoW's. Nothing ends: the world's kept just as it is (where he is, his quests) and it's to
     // the character select; Enter world carries on from there (Steve 2026-12-17: no runs).
-    $('quit').addEventListener('click', () => { inRun = false; charFrom = 'home'; keepRun(); absorb(profile, state); void pushNow(); live = false; atHome(true); title(); });
+    $('quit').addEventListener('click', logOut);
   }
   // Pause by itself when the app goes to the background.
   // Leaving the app: everything's saved here and sent to GitHub.
@@ -2034,13 +2039,14 @@ async function start() {
               profile.recent = structuredClone(state.recent); saveProfile(profile); // (the quests handed in per zone, kept with the character)
               setTimeout(() => { keepRun(); void pushNow(); }, 0); // (once this tick's state is in)
               if (e.coin) { profile.gold = (profile.gold ?? 0) + e.coin; saveProfile(profile); } // (its coins: MONEY.quest)
-              showBanner('Quest complete', `+${e.xp} XP${e.coin ? ` · ${money(e.coin)}` : ''}`);
+              showBanner('Bounty complete', `+${e.xp} XP${e.coin ? ` · ${money(e.coin)}` : ''}`);
               // (A follow-up from them straight away: their ! is back.)
               const g = state.givers[e.giver];
               if (g?.status === 'offer') setTimeout(() => showBanner('More work', `${questDef(state, g.quest).name} · from the same giver`), 2200);
             }
             // (All three handed in: the quests have moved on; the flight master knows where.)
-            if (e.type === 'questsMoved') setTimeout(() => showBanner(`A letter for ${SETTLEMENT_NAME[e.to as WildKind] ?? BIOME_LABEL[e.to]}`, `${BIOME_LABEL[e.to]} · take it there for +${e.xp} XP`), 2200);
+            if (e.type === 'bountiesDone') setTimeout(() => { showBanner(`${BIOME_LABEL[e.zone]} cleared`, 'Every bounty done · the cache is yours'); document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }, 1800);
+            if (e.type === 'questsMoved' && !state.bounty) setTimeout(() => showBanner(`A letter for ${SETTLEMENT_NAME[e.to as WildKind] ?? BIOME_LABEL[e.to]}`, `${BIOME_LABEL[e.to]} · take it there for +${e.xp} XP`), 2200);
             if (e.type === 'crumb') { setTimeout(() => showBanner(`Letter delivered: ${e.name}`, `+${e.xp} XP · ${QUEST.bonus}× quest XP in ${BIOME_LABEL[e.to]}`), 2600); setTimeout(keepRun, 0); }
             if ((e.type === 'drop' || e.type === 'bodyDrop') && e.item.rarity === 'epic') { showBanner(`<span class="epic">${esc(e.item.name)}</span>`, 'Epic!'); document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }
             if (e.type === 'flightPath') { showBanner(`${e.name} flight path discovered`); sfx.learn(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }

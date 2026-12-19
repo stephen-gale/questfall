@@ -12,7 +12,7 @@ import { CITY_NAME, SETTLEMENT, SIDE_OUT, WALLED, doorOf, inTown } from './town'
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
 import { landingPlace, placesOf } from './explore';
-import { ARPG, ATTACKERS, CAST, OVERLOOK, spellOf, TWIN, LEVELLING, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
+import { ARPG, ATTACKERS, BOUNTY, CAST, OVERLOOK, spellOf, TWIN, LEVELLING, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Giver, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -1468,6 +1468,27 @@ describe('gear', () => {
 /** Fly from the town's flight master to a zone. */
 const flyTo = (s: State, k: ZoneKind) => { s.player.pos = { ...zone(s.worldSeed).flight.at }; if (k !== 'town' && !zoneOpen(s, k)) { s.level = Math.max(s.level, ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]); (s.recent.been ??= []).push(k as never); } // (up to the zone's level, and counted as been in: zoneLock)
   return land(s, k); };
+
+describe('bounties (Last Stand, as Diablo 3\'s)', () => {
+  it('landing in a wild zone takes its three quests at once, fighting ones only; each is paid when done, and all three bring the cache', () => {
+    const s = newGame(7, zoneSeed(7, 'town'), { level: 12, xp: 0, bounty: true });
+    const k = ZONES.find(z => z !== 'plains' && ZONE_LEVEL[z as keyof typeof ZONE_LEVEL] <= 12)!;
+    let r = flyTo(s, k);
+    const mine = r.s.givers.filter(g => g.where === k);
+    expect(mine.length).toBeGreaterThan(0);
+    expect(mine.every(g => g.status === 'taken' || g.status === 'turned')).toBe(true);
+    expect(mine.filter(g => g.status === 'taken').every(g => BOUNTY.kinds.includes(questDef(r.s, g.quest).kind))).toBe(true);
+    // Done where you stand: paid, no giver to go back to; the last one brings the cache.
+    const xp0 = r.s.xp + r.s.level * 1e6;
+    for (const g of r.s.givers) if (g.where === k && g.status === 'taken') { g.have = questDef(r.s, g.quest).need; g.status = 'done'; }
+    r = run(r.s, 1);
+    expect(r.s.givers.filter(g => g.where === k).every(g => g.status === 'turned')).toBe(true);
+    expect(r.events.filter(e => e.type === 'questDone').length).toBe(mine.filter(g => g.status !== 'turned').length);
+    expect(r.events.some(e => e.type === 'bountiesDone')).toBe(true);
+    expect(r.events.filter(e => e.type === 'drop').length).toBeGreaterThanOrEqual(BOUNTY.cache);
+    expect(r.s.xp + r.s.level * 1e6).toBeGreaterThan(xp0);
+  });
+});
 
 describe('quests in every zone (Steve 2026-12-17)', () => {
   it('landing anywhere, its settlement\'s three givers each offer a quest of that zone; the quest zone\'s stay on offer', () => {

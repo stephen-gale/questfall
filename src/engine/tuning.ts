@@ -1047,8 +1047,14 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
 /** Last Stand's action pace (Steve 2026-12-19: Diablo 3's loop, all about slaying): each camp's slot is a pack of
  *  `pack`; mobs have `hp` of their health and deal `damage` of their damage, and each gives `xp` of its XP (there are
  *  `pack` times as many); swings come `swing` times as often and every one cuts through up to `splash` others in reach
- *  (`reach` further) for `share` of it; each kill gives back `heal` of your health; `gcd` is the global cooldown. */
-export const ARPG = { pack: 3, hp: 0.45, damage: 0.55, xp: 0.4, swing: 0.6, splash: 6, share: 0.7, reach: 0.6, heal: 0.03, gcd: 0.5 };
+ *  (`reach` further) for `share` of it; each kill gives back `heal` of your health; `gcd` is the global cooldown; a body by you gives up what's in it `loot` s
+ *  after it falls (no Loot button). */
+export const ARPG = { pack: 3, hp: 0.45, damage: 0.55, xp: 0.4, swing: 0.6, splash: 6, share: 0.7, reach: 0.6, heal: 0.03, gcd: 0.5, loot: 0.5 };
+
+/** Bounties (Last Stand, as Diablo 3's): each wild zone's three quests are yours as you arrive, only fighting ones
+ *  (`kinds`); each is paid as it's done, wherever you are, and once all three are, the bounty cache: `cache` pieces,
+ *  each a blue by `blue` (Steve 2026-12-19: as a WoW boss, about two pieces), and `xp` × a quest's XP. */
+export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[], cache: 2, blue: 0.5, xp: 1, tries: 8 };
 
 /** At most this many enemies swing at you at once; the rest circle, waiting their turn. */
 export const ATTACKERS = 7;
