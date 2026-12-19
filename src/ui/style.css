@@ -219,6 +219,23 @@ body.menu #castbar { display: none; }
 #err.show { animation: errfade 1.6s ease-out forwards; }
 #fps { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 10px); font: 700 12px var(--body); color: #fff; background: #0008; padding: 2px 7px; border-radius: 9px; pointer-events: none; z-index: 4; }
 #fps[hidden] { display: none; }
+/* A new player's one-off hint: a parchment line over the buttons, held a while, then gone. */
+#hint { position: fixed; left: 16px; right: 16px; top: 27%; margin: 0 auto; max-width: 300px; padding: 9px 14px;
+  text-align: center; font: 15px/1.3 var(--body); color: #2a1a0a; background: linear-gradient(#f4e6c4, #dcc69a); border: 2px solid #8a6a32; border-radius: 8px;
+  box-shadow: 0 4px 14px #000a; opacity: 0; pointer-events: none; z-index: 4; }
+#hint.show { animation: hintfade 7s ease-out forwards; }
+@keyframes hintfade { 0% { opacity: 0; transform: translateY(8px); } 6%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+/* A new player's ghost stick: where to drag, a thumb sliding up in it and back, till they've run a little. */
+#ghost { position: fixed; left: calc(50% - 60px); bottom: calc(env(safe-area-inset-bottom) + 20px); width: 120px; display: none; flex-direction: column-reverse; align-items: center; gap: 6px; pointer-events: none; z-index: 2; }
+body.firstmove #ghost { display: flex; }
+body.menu #ghost, body.tablet #ghost, body.ghost #ghost, body.fallen #ghost { display: none; }
+#ghost .ring { position: relative; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(#ffffff14, #ffffff06); border: 2px dashed #e8dcc080; }
+#ghost .ring i { position: absolute; left: 26px; top: 26px; width: 44px; height: 44px; border-radius: 50%; background: #e8dcc060; border: 2px solid #f4ead0b0; animation: ghostknob 2.2s ease-in-out infinite; }
+@keyframes ghostknob { 0%, 15% { transform: none; } 45%, 60% { transform: translate(14px, -24px); } 90%, 100% { transform: none; } }
+/* (and the big button, which you can drag to move too, ringed the same) */
+body.firstmove:not(.menu):not(.tablet) .btn.strike::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; border: 2px dashed #e8dcc0a0; pointer-events: none; animation: ghostring 2.2s ease-in-out infinite; }
+@keyframes ghostring { 50% { transform: scale(1.06); border-color: #fff4d8e0; } }
+#ghost span { font: 14px var(--body); color: #f4ead0; text-shadow: var(--outline); }
 @keyframes errfade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
 /* A quest's card (the learned card's look): what it asks, how far along, and its reward. */
 #questcard .prog { margin: -6px 0 12px; font-weight: 700; color: #f2ead8; }
@@ -311,6 +328,12 @@ body.menu #frames { display: none; }
 #face b { position: absolute; left: -6px; bottom: -6px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--title); color: var(--gold);
   background: radial-gradient(circle at 45% 35%, #2e2622, #0e0b0c); border: 1px solid #d8b450; box-shadow: none; text-shadow: var(--outline); }
 #face:active { transform: scale(.96); }
+/* Auto attack on (as WoW's Attack button flashing): the weapon in a small disc on the portrait's lower right, pulsing. */
+#atk { position: absolute; right: -7px; bottom: -6px; width: 24px; height: 24px; border-radius: 50%; display: none; place-items: center;
+  background: radial-gradient(#5a1a12, #200806); box-shadow: 0 0 0 2px #c9a062, 0 2px 4px #000a; }
+#atk svg { width: 16px; height: 16px; fill: #ffd86a; }
+body.fighting #atk { display: grid; animation: atk 1s ease-in-out infinite; }
+@keyframes atk { 50% { box-shadow: 0 0 0 2px #ffe08a, 0 0 12px 3px #ff4a2acc; } }
 body.menu #face { display: none; }
 .hp { position: relative; height: 13px; border-radius: 2px; background: var(--trough); border: 0; overflow: hidden; box-shadow: var(--bezel); }
 .hp i { position: absolute; inset: 0; width: 100%; background: var(--bar-hp); transition: width .15s; }

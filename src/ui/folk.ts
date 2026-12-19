@@ -28,7 +28,9 @@ interface One { giver?: number; flight?: boolean; fig: Figure; at: Vec; face: nu
 /** What floats over a quest giver, as in WoW: a gold ! (a quest to take), a gold ? (one to hand in), a grey ? (yours,
  *  not done yet), or nothing. */
 export type GiverMark = '!' | '?' | 'grey?' | null;
-const MARK = { y: 2.6, size: 1.05, bob: 0.1 };
+const MARK = { y: 2.9, size: 1.05, bob: 0.1, big: 1.35 };
+/** A mark's sprite scale for its texture (the ! and ? drawn with room round them; gold ones `MARK.big` bigger still). */
+const markScale = (sp: THREE.Sprite, m: Exclude<GiverMark, null>) => { const k = MARK.size * 1.5 * (m === 'grey?' ? 1 : MARK.big); sp.scale.set(k, k * 1.5, 1); };
 /** The green of a flight master with a flight path to teach you (light, mid, dark). */
 export const FLIGHT_NEW = ['#b8ff8a', '#3fdc3a', '#1d8a1a'] as const;
 const markTex = new Map<string, THREE.Texture>();
@@ -50,10 +52,15 @@ function markTexture(m: Exclude<GiverMark, null> | 'wing' | 'newwing') {
     markTex.set(m, t);
     return t;
   }
+  // (The ! and ?: drawn in a canvas half as big again as the wing's, room round them for the gold ones' glow, so a new
+  // player can't miss them: Steve's kids, 2026-12-19.)
+  c.width = 96; c.height = 144;
   g.font = '900 88px "Arial Black", Impact, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const grad = g.createLinearGradient(0, 12, 0, 90);
+  const grad = g.createLinearGradient(0, 36, 0, 114);
   if (m === 'grey?') { grad.addColorStop(0, '#d8d8d8'); grad.addColorStop(1, '#8a8a8a'); } else { grad.addColorStop(0, '#fff27a'); grad.addColorStop(0.55, '#ffd200'); grad.addColorStop(1, '#c88a00'); }
-  g.shadowColor = '#000000d8'; g.shadowBlur = 8; g.shadowOffsetY = 2; g.fillStyle = grad; g.fillText(m[m.length - 1], 32, 52); g.fillText(m[m.length - 1], 32, 52);
+  g.fillStyle = grad;
+  if (m !== 'grey?') { g.shadowColor = '#ffd200'; g.shadowBlur = 22; g.fillText(m[m.length - 1], 48, 76); g.fillText(m[m.length - 1], 48, 76); } // (a gold glow)
+  g.shadowColor = '#000000d8'; g.shadowBlur = 8; g.shadowOffsetY = 2; g.fillText(m[m.length - 1], 48, 76); g.fillText(m[m.length - 1], 48, 76);
   t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   markTex.set(m, t);
   return t;
@@ -83,7 +90,7 @@ export class Folk {
   setContacts(list: Contact[]) {
     for (const o of [...this.out]) {
       const c = list.find(c => c.giver === o.giver && `${c.look}@${c.at.x.toFixed(1)},${c.at.z.toFixed(1)}` === o.key);
-      if (c) { const m = c.mark; o.mark.visible = !!m; if (m && o.mark.material.map !== markTexture(m)) { o.mark.material.map = markTexture(m); o.mark.material.needsUpdate = true; } continue; }
+      if (c) { const m = c.mark; o.mark.visible = !!m; if (m && o.mark.material.map !== markTexture(m)) { o.mark.material.map = markTexture(m); o.mark.material.needsUpdate = true; markScale(o.mark, m); } continue; }
       if (o.fig) this.away.remove(o.fig.root);
       this.away.remove(o.mark); this.out.splice(this.out.indexOf(o), 1);
     }
@@ -93,7 +100,7 @@ export class Folk {
       const y = heightAt(c.at.x, c.at.z);
       const mark = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, depthTest: false }));
       mark.scale.set(MARK.size, MARK.size * 1.5, 1); mark.renderOrder = 5; mark.position.set(c.at.x, y + MARK.y, c.at.z);
-      mark.visible = !!c.mark; if (c.mark) mark.material.map = markTexture(c.mark);
+      mark.visible = !!c.mark; if (c.mark) { mark.material.map = markTexture(c.mark); markScale(mark, c.mark); }
       this.away.add(mark);
       const o = { giver: c.giver, key, fig: null as Figure | null, mark, at: { ...c.at }, yaw: 0 };
       this.out.push(o);
@@ -189,7 +196,7 @@ export class Folk {
     this.marks.forEach((sp, k) => {
       const m = marks[k] ?? null;
       sp.visible = !!m;
-      if (m && sp.material.map !== markTexture(m)) { sp.material.map = markTexture(m); sp.material.needsUpdate = true; }
+      if (m && sp.material.map !== markTexture(m)) { sp.material.map = markTexture(m); sp.material.needsUpdate = true; markScale(sp, m); }
     });
   }
 

@@ -1234,3 +1234,9 @@ export const JUNK: { match: RegExp; items: [string, string][] }[] = [
   { match: /wolf|worg|hyena|lion|tiger|panther|saber|bear|boar|fox|gorilla|silverback|yeti|kodo|bull|stag|thunderhoof|monkroose|furbolg|rat$|owlbeast|matriarch|tyrantking|hound/, items: [['Broken Fang', 'j_fang'], ['Ragged Pelt', 'j_hide'], ['Cracked Claw', 'j_claw'], ['Torn Hide', 'j_hide']] },
   { match: /./, items: [['Torn Cloth Scrap', 'j_cloth'], ['Tarnished Earring', 'j_trinket'], ['Cracked Vial', 'j_vial'], ['Frayed Rag', 'j_cloth']] },
 ];
+
+/** New players' one-off hints (Steve's kids, 2026-12-19): the big button pressed `mashes` times within `mashWithin` ms
+ *  while it's cooling in a fight says auto attack does the hitting; the ghost stick shows till you've run `moved` s. */
+export const HINT = { mashes: 3, mashWithin: 6000, moved: 4 };
+/** Two taps of the big button within this many ms: auto-run on or off, out of a fight (Steve 2026-12-19). */
+export const DOUBLE_TAP = 320;

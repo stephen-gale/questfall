@@ -6,10 +6,10 @@
 // as the thumb lifts, with nothing used. The next and previous target buttons act as they're touched. Keyboard for
 // testing on a computer (WASD move, J attack, 1–7 the abilities in ABILITY_IDS order, O the style button, Tab and
 // Shift+Tab the next and previous target, Num Lock auto-run). Auto-run (its own button, as WoW's Num Lock): on, he runs
-// on the way the camera looks till it's tapped off, you push to move, or the Hearthstone is cast; swiping above him,
-// or over him (down to his feet), steers it: swipe right and he heads right.
+// on the way the camera looks till it's tapped off (or the big button's double-tapped), you drag the big button, or the
+// Hearthstone is cast; a swipe anywhere steers it: swipe right and he heads right.
 import type { Input, Vec } from '../engine/types';
-import { ABILITY_IDS, type AbilityId } from '../engine/tuning';
+import { ABILITY_IDS, DOUBLE_TAP, type AbilityId } from '../engine/tuning';
 
 /** How far the camera turns for a swipe across the whole screen (radians). */
 export const LOOK_SWIPE = Math.PI * 1.1;
@@ -35,7 +35,7 @@ export class Controls {
   npcAt: (x: number, y: number) => boolean = () => false;
   /** The screen height above which a drag turns the camera (the top of his head; main.ts finds it on screen). */
   lookAbove: () => number = () => innerHeight * 0.45;
-  /** While auto-running, touches that start above this screen y (just below his feet) steer too, not the stick. */
+  /** While auto-running, touches that start above this screen y steer too, not the stick (main.ts: anywhere). */
   lookAboveAuto: () => number = () => -1;
   /** Called with how far to turn the camera (radians) as a swipe above him goes. */
   onLook: (dYaw: number) => void = () => {};
@@ -51,6 +51,9 @@ export class Controls {
   private keys = new Set<string>();
   /** Auto-run: on, he runs the way the camera looks with no thumb on the screen (main.ts steers it by the camera). */
   autoRun = false;
+  /** The big button tapped twice: true if it was taken (auto-run toggled), so the second tap isn't also a Charge. */
+  onDoubleBig: () => boolean = () => false;
+  private lastBigTap = 0;
   /** Called as auto-run turns on or off (main.ts lights its button). */
   onAutoRun: (on: boolean) => void = () => {};
   /** Turn auto-run on or off. */
@@ -106,12 +109,12 @@ export class Controls {
   }
 
   /** A tablet's fixed joystick: press anywhere on it and drag; he runs the way the knob is pushed from its centre (the
-   *  same dead zone as the floating stick, then full speed). It never moves; the knob stops at `travel` px. */
-  attachPad(el: HTMLElement, knob: HTMLElement, travel: number) {
+   *  same dead zone as the floating stick, then full speed). It never moves; the knob stops at `travel()` px. */
+  attachPad(el: HTMLElement, knob: HTMLElement, travel: () => number) {
     let id: number | null = null;
     const push = (e: PointerEvent) => {
       const r = el.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1;
-      const k = Math.min(d, travel) / d;
+      const k = Math.min(d, travel()) / d;
       knob.style.transform = `translate(${(dx * k).toFixed(1)}px, ${(dy * k).toFixed(1)}px)`;
       const mag = d < STICK_DEAD ? 0 : 1;
       if (mag) this.setAutoRun(false);
@@ -161,7 +164,12 @@ export class Controls {
       const w = this.wheel;
       if (!w || e.pointerId !== w.id) return;
       this.endHold();
-      if (w.mode === 'pending') this.ability = this.big; // a tap (not a drag, nor held for its tooltip): Charge (the Archer: Concussive Shot)
+      if (w.mode === 'pending') {
+        this.ability = this.big; // a tap (not a drag, nor held for its tooltip): Charge (the Archer: Concussive Shot)
+        // A second tap soon after (Steve 2026-12-19): auto-run on or off, if main.ts allows it (not mid-fight).
+        const t = performance.now();
+        if (t - this.lastBigTap < DOUBLE_TAP) { this.lastBigTap = 0; if (this.onDoubleBig()) this.ability = null; } else this.lastBigTap = t;
+      }
       this.wheel = null; this.held.strike = false; this.wheelMove = { x: 0, z: 0 };
       el.classList.remove('down', 'steer'); for (const v of ['--tx', '--ty', '--wa', '--wm']) el.style.removeProperty(v);
     };
@@ -194,7 +202,7 @@ export class Controls {
     this.origin = { x: e.clientX, y: e.clientY };
     this.tapAt = { x: e.clientX, y: e.clientY, t: performance.now() };
     // (Above him: a swipe turns the camera, no stick.)
-    // (Auto-running, a swipe over him steers as well: Steve 2026-12-18, it was too fiddly to hit above his head.)
+    // (Auto-running, a swipe anywhere steers: Steve 2026-12-19, it was too fiddly to hit above his head, then over him.)
     const top = this.autoRun ? Math.max(this.lookAbove(), this.lookAboveAuto()) : this.lookAbove();
     if (e.clientY < top) { this.looking = true; this.lookX = e.clientX; return; }
     this.base.style.left = `${e.clientX}px`; this.base.style.top = `${e.clientY}px`;

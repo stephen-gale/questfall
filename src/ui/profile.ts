@@ -40,6 +40,7 @@ export interface Profile {
   rageAbility?: RageAbility; // which rage ability sits in the fourth slot (Whirlwind, the only one for now)
   trainerCard?: boolean; // the card saying abilities are learnt at the class's trainer has been shown (level 2)
   talentCard?: boolean; // the card explaining talents has been shown (with the first talent point, at level 10)
+  hints?: string[]; // one-off new-player hints already shown ('mash': auto attack; 'move': the ghost stick, once you've moved)
   welcomed?: boolean; // the welcome card (moving, attacking) has been shown: a new character's first moment in the world
   questNudged?: boolean; // the reminder to take a quest has been shown (walking out of a settlement with none taken)
   mogCard?: boolean; // the card explaining transmog has been shown (coming into the city after a talent point's been spent)

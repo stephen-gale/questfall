@@ -147,7 +147,7 @@ zones). Greens drop from two below the quest level up to five above that.
   flies you there (your quests carry on), kept from then on. Its south, east and west gates are walled up; the grand north gate is open onto the road to Alderwood (or the flight master flies you out to the zones).
 - **The quest loop** (Steve, 2026-12-15; every zone, 2026-12-17): **every zone out in the wild has quests**: land
   anywhere and **three quest givers** about its **settlement's** square each offer a quest of that zone (judged on the
-  layout you landed in), a gold **!** over their head (and on the maps). One zone at a time is the **bonus zone**
+  layout you landed in), a gold **!** over their head (and on the maps), drawn big with a gold glow (the ? to hand in too; a grey ? plain). One zone at a time is the **bonus zone**
   (`State.questZone`), and **the flight master tells you which**: on his list it comes first, edged and lit gold,
   "Bonus: 1.5× quest XP" under it (zones with quests of yours on are edged too, "N of your quests"). **Its quests pay
   the XP in the table below; anywhere else two thirds of it** (`QUEST.bonus` 1.5 in `tuning.ts`; Steve: what quests
@@ -556,9 +556,10 @@ zones). Greens drop from two below the quest level up to five above that.
   (`HOME`, `homeOf` in `sim.ts`). Kept with the character for good (`Recent.home`). Taverns are only for this (no selling
   or training there), and a tavern **glows** like the other buildings you can use while it isn't your home.
 - **Auto-run** (a round button beside the Hearthstone, its icon a painted boot in the colours of the boots he wears, `src/ui/gearIcons.ts`; Num Lock on a keyboard): tap it and he runs on
-  the way the camera looks with no thumb on the screen, the button lit gold; swiping above him turns the camera and so
-  steers him, as WoW's mouse-turning. Tap it again, push to move (stick, Charge's wheel or the keys), cast the
-  Hearthstone, fall, fly or log out and it stops. Ghosts can auto-run back to their corpse.
+  the way the camera looks with no thumb on the screen, the button lit gold; **double-tapping the big button** (Charge)
+  turns it on or off too, out of a fight (in one, two taps are two Charges; `DOUBLE_TAP` ms apart at most). While it's
+  on, **a swipe anywhere** turns the camera and so steers him, as WoW's mouse-turning (Steve 2026-12-19). Tap it again,
+  drag the big button or the joystick, cast the Hearthstone, fall, fly or log out and it stops. Ghosts can auto-run back to their corpse.
 - **Play goes on** until you quit (pause → **Quit**, straight to the character select with no summary; Change character
   only steps out).
 - **Falling** (2026-12-16, Steve: "run back to their corpse like in WoW") doesn't end it. You lie where you fell and
@@ -576,7 +577,7 @@ zones). Greens drop from two below the quest level up to five above that.
   With the bag full, what doesn't fit stays in the body ("Bag full"), and a body holding anything of yours never sinks
   away, and its mob doesn't come back while it does (nothing earned runs out with time). Only a quest's reward with a
   full bag still lands at your feet under a beam; walk within **2.6 m** to pick it up.
-- **The arrow** (off unless switched on: Settings → Waypoint arrow, `warrior-guide`) is a guide, as in Diablo III, sitting at the edge of the screen on the side the target is (clear of the
+- **The arrow** (off unless switched on: Settings → Waypoint arrow, `warrior-guide`; always on for a character below level 3, `GUIDE_UNTIL`, so a new player finds the first givers) is a guide, as in Diablo III, sitting at the edge of the screen on the side the target is (clear of the
   bars at the top and the buttons at the bottom). It **always** points to the nearest of the taken quests' mobs (one already
   up, or the nearest camp of them), or a giver with a quest done (or, with nothing taken, one with a quest on offer), **down the way you'd walk**: it finds the shortest way along the paths and trails
   and through the areas' passages and open cells (The Highbough Wilds' glades and the woods' edges too; never across an area's wall) and points at a spot 12 m
@@ -1274,7 +1275,16 @@ block button, no parry window.
   the target is in reach**; you never walk to it yourself. When it dies, auto attack turns to the nearest enemy
   fighting you (within 4.5 m), or stops. A red arrow bobs slowly over your target. A thin white line under the rage bar fills up
   to your next swing. **Tap an enemy** to make it your target (auto attack turns on at it). A red
-  glow breathes round the screen's edge while it's on.
+  glow breathes round the screen's edge while it's on, and a small disc with his weapon pulses on his portrait's lower
+  right (as WoW's Attack button flashing).
+- **Pressed too soon** (as WoW's red errors at the top): "Ability is not ready yet." (cooling), "Not enough rage"
+  (energy, mana, focus), "Target too close." (Charge), "Out of range." or "You have no target." (not for the big
+  button, whose double tap is auto-run's). **New players' hints** (Steve's kids, 2026-12-19; once each, kept on the
+  character as `hints`): the big button pressed 3 times in 6 s while cooling in a fight shows "Auto attack swings for
+  you. Use abilities as they light up." on a parchment line; and till he's run 4 s, a **ghost stick** sits at the
+  bottom middle ("Drag to move", a thumb sliding in it) with the big button ringed the same (`HINT` in `tuning.ts`).
+- **The joystick on a phone** (Settings → Gameplay → Joystick, `questfall-joystick`): the tablet's fixed joystick,
+  smaller (`PAD_PHONE` in `layout.ts`), the bag, Hearthstone and Auto-run in its arc. Off by default.
 - **Moving** (Steve 2026-12-19, snappier): he runs at 6.2 m/s, full speed in about 0.07 s, stops in about 0.06 s and
   turns about in 0.1 s. Swings, instant abilities and Thunder Clap **never root him**, as WoW: pushing the stick, he
   runs on (facing the way he goes) while they play out on his upper body, his legs running; stood still, he turns to

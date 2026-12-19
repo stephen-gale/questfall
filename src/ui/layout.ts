@@ -121,5 +121,9 @@ export const TARGET_BTNS = { apart: 100, above: 40, size: 44 };
 export const PAD = { x: 112, y: 112, size: 156, knob: 66, travel: 44, ring: 124, minSide: 600 };
 export const PAD_ARC = { bagbtn: 92, hearth: 46, autorun: 0 } as const;
 /** Where each of the arc's buttons sits (its centre). */
-export const padArc = () => Object.fromEntries(Object.entries(PAD_ARC).map(([k, deg]) => [k, { x: Math.round(PAD.x + Math.cos(deg * Math.PI / 180) * PAD.ring), y: Math.round(PAD.y + Math.sin(deg * Math.PI / 180) * PAD.ring) }])) as Record<keyof typeof PAD_ARC, { x: number; y: number }>;
+/** The same joystick on a phone, if switched on in Settings (Steve's kids, 2026-12-19): smaller, its arc kept clear of
+ *  his frame above it and the big button to the right. */
+export const PAD_PHONE = { x: 78, y: 78, size: 118, knob: 50, travel: 32, ring: 92, minSide: 0 };
+export type Pad = typeof PAD;
+export const padArc = (pad: Pad = PAD) => Object.fromEntries(Object.entries(PAD_ARC).map(([k, deg]) => [k, { x: Math.round(pad.x + Math.cos(deg * Math.PI / 180) * pad.ring), y: Math.round(pad.y + Math.sin(deg * Math.PI / 180) * pad.ring) }])) as Record<keyof typeof PAD_ARC, { x: number; y: number }>;
 export const isTablet = (w: number, h: number) => Math.min(w, h) >= PAD.minSide;

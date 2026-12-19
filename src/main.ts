@@ -21,7 +21,7 @@ import { MARK_NAMES } from './engine/landmarks';
 import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
-import { BAG, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, spellOf, GCD, HEARTH, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { BAG, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, spellOf, GCD, HEARTH, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { bagSize, nextBag, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
@@ -34,7 +34,7 @@ import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type Cat
 import type { Input, State } from './engine/types';
 import { buzz, groundOf, hushAudio, type Ground, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
 import { Controls, HOLD_MS } from './ui/input';
-import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, PROCS, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, VITALS_BELOW, fan, PAD, padArc, isTablet } from './ui/layout';
+import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, PROCS, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, VITALS_BELOW, fan, PAD, PAD_PHONE, padArc, isTablet } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
 import { figureOf, loadModels, type ModelKey } from './ui/models';
 import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
@@ -64,6 +64,11 @@ const cameraMode = (): 'behind' | 'top' => (localStorage.getItem(CAMERA_KEY) ===
 const MAP_KEY = 'warrior-mapnorth';
 /** The waypoint arrow at the screen's edge pointing to the quest: off unless switched on (Settings → Waypoint arrow). */
 const GUIDE_KEY = 'warrior-guide';
+/** A new character's waypoint arrow shows whatever Settings say below this level (Steve's kids missed the givers, 2026-12-19). */
+const GUIDE_UNTIL = 3;
+/** The tablet's fixed joystick on a phone too (Settings → Gameplay; a tablet always has it). */
+const PAD_KEY = 'questfall-joystick';
+const padOn = () => localStorage.getItem(PAD_KEY) === '1';
 const guideOn = () => localStorage.getItem(GUIDE_KEY) === '1';
 const mapNorth = () => localStorage.getItem(MAP_KEY) !== '0';
 const ZOOM_KEY = 'warrior-zoom', ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
@@ -464,8 +469,8 @@ async function start() {
     const res = RES[barOf(CLS, state.style)], big = NAMES[BIG];
     const tip = (ic: string, h: string, p: string) => `<div class="wtip"><div class="tic">${ic}</div><div><b>${h}</b><p>${p}</p></div></div>`;
     return { icon: '', name: 'Welcome to Questfall', kind: '', seen: () => { profile.welcomed = true; }, ok: "Let's go", line: '',
-      body: tip('<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" class="ring"/><circle cx="31" cy="17" r="8.5" class="knob"/></svg>', 'Moving', isTablet(innerWidth, innerHeight) ? 'Use the joystick, or drag anywhere on the screen.' : `Drag anywhere on the screen, or drag the ${big} button.`)
-        + tip(`<span class="bigic">${iconFor(BIG, mods(state).weapon)}</span>`, 'Attacking', `${big}, your main attack, builds ${res} but has a cooldown. You auto attack even when not using an ability.`)
+      body: tip('<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" class="ring"/><circle cx="31" cy="17" r="8.5" class="knob"/></svg>', 'Moving', isTablet(innerWidth, innerHeight) || padOn() ? 'Use the joystick, or drag anywhere on the screen.' : `Drag anywhere on the screen, or drag the ${big} button.`)
+        + tip(`<span class="bigic">${iconFor(BIG, mods(state).weapon)}</span>`, 'Attacking', `You attack by yourself once an enemy is in reach. ${big} builds ${res}, then needs a moment before it's ready again.`)
         + tip('<span class="bang">!</span>', 'Quests', 'Tap people with a <b class="gold">!</b> over their head to take their quests.')
         + '<p class="bye">Have fun and enjoy adventuring!</p>' };
   };
@@ -516,13 +521,14 @@ async function start() {
   // A tablet: the joystick in the bottom-left corner, the bag, Hearthstone and Auto-run in an arc round it (PAD in
   // layout.ts); back to the phone's places if the screen turns out not to be one.
   const padEl = $('pad'), padKnob = $('padknob');
-  controls.attachPad(padEl, padKnob, PAD.travel);
+  const padNow = () => (isTablet(innerWidth, innerHeight) ? PAD : PAD_PHONE); // (a phone's, if switched on in Settings)
+  controls.attachPad(padEl, padKnob, () => padNow().travel);
   const fitPad = () => {
-    const on = isTablet(innerWidth, innerHeight), bottom = (y: number) => `calc(env(safe-area-inset-bottom) + ${y}px)`;
+    const on = isTablet(innerWidth, innerHeight) || padOn(), bottom = (y: number) => `calc(env(safe-area-inset-bottom) + ${y}px)`, P = padNow();
     document.body.classList.toggle('tablet', on);
-    Object.assign(padEl.style, { width: `${PAD.size}px`, height: `${PAD.size}px`, left: `${PAD.x - PAD.size / 2}px`, bottom: bottom(PAD.y - PAD.size / 2) });
-    Object.assign(padKnob.style, { width: `${PAD.knob}px`, height: `${PAD.knob}px`, marginLeft: `${-PAD.knob / 2}px`, marginTop: `${-PAD.knob / 2}px` });
-    const arc = padArc(), feed = $('lootfeed');
+    Object.assign(padEl.style, { width: `${P.size}px`, height: `${P.size}px`, left: `${P.x - P.size / 2}px`, bottom: bottom(P.y - P.size / 2) });
+    Object.assign(padKnob.style, { width: `${P.knob}px`, height: `${P.knob}px`, marginLeft: `${-P.knob / 2}px`, marginTop: `${-P.knob / 2}px` });
+    const arc = padArc(P), feed = $('lootfeed');
     for (const [k, c] of Object.entries(arc)) {
       const el = $(k), w = k === 'autorun' ? 52 : 54;
       el.style.left = on ? `${c.x - w / 2}px` : ''; el.style.bottom = on ? bottom(c.y - w / 2) : '';
@@ -587,7 +593,7 @@ async function start() {
     return true;
   };
   controls.lookAbove = () => (view.cameraMode === 'behind' ? view.overHead().y : -1); // (the top-down view doesn't turn)
-  controls.lookAboveAuto = () => (view.cameraMode === 'behind' ? view.underFoot().y + 30 : -1); // (auto-running: over him steers too)
+  controls.lookAboveAuto = () => Infinity; // (auto-running: a drag anywhere steers, Steve 2026-12-19)
   controls.onLook = d => view.look(d);
   const resize = () => view.resize(innerWidth, innerHeight);
   addEventListener('resize', resize); resize();
@@ -639,6 +645,39 @@ async function start() {
 
   /** A red line at the top, as WoW's errors ("You are too far away!"), fading after a moment. */
   const showErr = (text: string) => { errEl.textContent = text; errEl.classList.remove('show'); void errEl.offsetWidth; errEl.classList.add('show'); };
+  /** Why a pressed ability didn't go, in WoW's words (red at the top, as `showErr`); nothing for a move that simply
+   *  isn't up (Overpower without a dodge). */
+  const whyNot = (id: AbilityId): string => {
+    const p = state.player, m = mods(state), base = TWIN[id] ?? id, tgt = state.enemies.find(e => e.id === p.target && e.state !== 'dead');
+    const cd = base === 'charge' || base === 'concussive' ? p.chargeCd : base === 'thunderclap' ? p.clapCd : base === 'trap' ? p.trapCd : 0;
+    if (cd > 0 || p.gcd > 0) return 'Ability is not ready yet.';
+    if (p.rage < m.cost(id)) return `Not enough ${RES[barOf(CLS, state.style)].toLowerCase()}`;
+    if (base === 'charge' && CLS !== 'paladin' && tgt && Math.hypot(tgt.pos.x - p.pos.x, tgt.pos.z - p.pos.z) < CHARGE.min) return 'Target too close.';
+    if (!inRangeFor(state, id)) return tgt ? 'Out of range.' : 'You have no target.';
+    return '';
+  };
+  /** Pressed too soon: the reason, and (once ever, Steve's kids 2026-12-19) after a few presses of the big button
+   *  while it's cooling in a fight, a word that auto attack does the hitting. */
+  let mashes: number[] = [];
+  const notReady = (id: AbilityId) => {
+    const why = whyNot(id);
+    if (why && !(id === BIG && (why === 'Out of range.' || why === 'You have no target.'))) showErr(why); // (the big button's a double tap for auto-run too: no red line for that)
+    if (id !== BIG || why !== 'Ability is not ready yet.' || profile.hints?.includes('mash')) return;
+    const t = performance.now(); mashes = [...mashes.filter(x => t - x < HINT.mashWithin), t];
+    if (mashes.length >= HINT.mashes && state.player.auto) { showHint('mash', 'Auto attack swings for you. Use abilities as they light up.'); mashes = []; }
+  };
+  /** A new player's ghost stick (and the big button ringed), till they've run `HINT.moved` s. */
+  const ghosting = () => !profile.hints?.includes('move');
+  let movedFor = 0;
+  // Auto attack on: the weapon's disc on the portrait, pulsing (as WoW's Attack button).
+  $('atk').innerHTML = gameIcon(!isRanged(CLS) ? 'strike' : CLS === 'archer' ? 'ranged_bow' : 'ranged_wand');
+  /** A one-off hint over the buttons, kept on the character once seen; gone after a while. */
+  const hintEl = $('hint');
+  const showHint = (key: string, text: string) => {
+    profile.hints = [...profile.hints ?? [], key]; saveProfile(profile);
+    hintEl.textContent = text; hintEl.classList.remove('show'); void hintEl.offsetWidth; hintEl.classList.add('show');
+  };
+  hintEl.addEventListener('animationend', () => hintEl.classList.remove('show'));
 
   // Quests: three givers in town, each with a quest on offer (!); taken ones are listed on the right (a grey ? over the
   // giver till done, then a gold ? to hand it in). Tap a giver to see theirs: Accept, or Complete Quest.
@@ -833,6 +872,12 @@ async function start() {
   autoRunBtn.append(autoRunCv);
   if (location.hash.includes('autotest')) (window as unknown as { __gearCv: unknown }).__gearCv = { feet: autoRunCv, hands: useCv }; // (for checks)
   let autoRunSeed = state.worldSeed;
+  // Double-tap the big button: auto-run on or off (Steve 2026-12-19), unless you're fighting (then it's Charge, twice).
+  controls.onDoubleBig = () => {
+    const p = state.player, fighting = p.auto && state.enemies.some(e => e.id === p.target && e.state !== 'dead');
+    if (fighting || state.phase !== 'fight' || paused) return false;
+    controls.setAutoRun(!controls.autoRun); return true;
+  };
   controls.onAutoRun = on => { autoRunBtn.classList.toggle('on', on); autoRunBtn.setAttribute('aria-pressed', String(on)); };
   autoRunBtn.addEventListener('pointerdown', e => e.preventDefault());
   holdTip(autoRunBtn, () => `<div class="head"><div class="ic bagic"><img src="${autoRunCv.toDataURL()}" alt=""></div><div><h3>Auto-run</h3><small>${controls.autoRun ? 'On' : 'Off'}</small></div></div>`
@@ -1542,7 +1587,7 @@ async function start() {
     const bandLine = zl !== undefined ? `<small class="mobband con ${con(questLevel(band, lvl), lvl)}">Mobs here level ${band}–${band + MOB.band}</small>` : `<small class="mobband">${off === 0 ? 'Mobs at their zone\'s levels' : `Mobs ${Math.abs(off)} levels ${off < 0 ? 'below' : 'above'} their zone's`}</small>`;
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
     const body: Record<SettingsPage, string> = {
-      game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button>`,
+      game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button>${isTablet(innerWidth, innerHeight) ? '' : `<button id="spad" class="alt">Joystick: ${padOn() ? 'On' : 'Off'}</button>`}`,
       camera: `<button id="scam" class="alt">Camera: ${cameraMode() === 'behind' ? 'Behind' : 'Top-down'}</button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="ssight" class="alt">View distance: ${SIGHTS[sightIndex()].name}</button>`,
       ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
@@ -1557,6 +1602,7 @@ async function start() {
     on('sfps', () => { localStorage.setItem(FPS_KEY, fpsOn() ? '0' : '1'); fpsEl.hidden = !fpsOn(); });
     on('splates', () => localStorage.setItem(PLATES_KEY, platesAll() ? 'target' : 'all'));
     on('sguide', () => localStorage.setItem(GUIDE_KEY, guideOn() ? '0' : '1'));
+    on('spad', () => { localStorage.setItem(PAD_KEY, padOn() ? '0' : '1'); fitPad(); });
     on('smap', () => localStorage.setItem(MAP_KEY, mapNorth() ? '0' : '1'));
     on('scam', () => { localStorage.setItem(CAMERA_KEY, cameraMode() === 'behind' ? 'top' : 'behind'); view.cameraMode = cameraMode(); });
     // Difficulty: Easy, Normal, Hard, round again; the run in progress takes it at once (the next camp to wake).
@@ -1912,6 +1958,7 @@ async function start() {
         while (acc >= TICK) {
           prev = state;
           const inp = toWorld(controls.read());
+          if (ghosting() && (inp.move.x || inp.move.z) && (movedFor += TICK) >= HINT.moved) { profile.hints = [...profile.hints ?? [], 'move']; saveProfile(profile); } // (the ghost stick, till you've run a little)
           inp.bagFull = profile.bag.length >= bagSize(profile); inp.bagRoom = Math.max(0, bagSize(profile) - profile.bag.length); // (gear looted past it stays in the body) // (a quest's reward then lands at your feet, and loot stays on the ground)
           if (pendingAbandon !== null) { inp.abandon = pendingAbandon; pendingAbandon = null; }
           if (pendingTalk !== null) { inp.talk = pendingTalk; inp.pick = pendingPick; pendingTalk = null; pendingPick = 0; }
@@ -2005,7 +2052,7 @@ async function start() {
               if (e.left && !profile.questNudged && k !== 'town' && !questsOn(state) && state.givers.some(g => g.status === 'offer' && g.where === k)) learnQueue.push(questNudge());
             }
             if (learnQueue.length && !learnOpen && !learnSoon) { learnSoon = true; setTimeout(() => { learnSoon = false; showLearned(); }, 700); } // (after the ding's moment)
-            if (e.type === 'noRage') { const b = abilityBtn[e.id]; b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); setTimeout(() => b.classList.remove('nope'), 300); } // (taken off after its shake: left on, it overrode the glow's pulse for good)
+            if (e.type === 'noRage') { notReady(e.id); const b = abilityBtn[e.id]; b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); setTimeout(() => b.classList.remove('nope'), 300); } // (taken off after its shake: left on, it overrode the glow's pulse for good)
             if (e.type === 'bagFull') showBanner('Bag full');
             if (e.type === 'pickup') {
               setTimeout(keepRun, 0); // (so a closed app can't hand the same item over twice)
@@ -2124,6 +2171,7 @@ async function start() {
       b.classList.toggle('pressed', (pressedUntil[id] ?? 0) > performance.now());
       b.style.setProperty('--q', RING[id] ?? '#f0c86a');
     }
+    document.body.classList.toggle('firstmove', ghosting() && state.phase === 'fight' && !paused && !learnOpen);
     document.body.classList.toggle('fighting', p.auto && !!tgt && state.phase === 'fight'); // (and a glow round the screen's edge)
     rageFill.style.width = `${p.rage / m0.rageMax * 100}%`;
     rageFill.parentElement!.classList.toggle('hidden', !m0.knows(MY_IDS[0])); // (no rage shown until he has something to spend it on)
@@ -2157,7 +2205,7 @@ async function start() {
     // The way to the quest's mobs, worked out four times a second (routing over the paths is too much for every frame).
     const gk = `${state.givers.map(g => `${g.quest}:${g.status}`).join(',')}:${state.boss}:${state.phase}`;
     if (now - goalAt > 250 || goalQuest !== gk) { goal = objective(state); goalAt = now; goalQuest = gk; }
-    view.pointTo(guideOn() || state.phase === 'ghost' ? goal : null, state.phase === 'dead'); // (the waypoint arrow, if switched on in Settings; a ghost's always, to its corpse)
+    view.pointTo(guideOn() || state.phase === 'ghost' || state.level < GUIDE_UNTIL ? goal : null, state.phase === 'dead'); // (the waypoint arrow, if switched on in Settings; a ghost's always, to its corpse; a new character's till level 3, to the first givers and boars)
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
