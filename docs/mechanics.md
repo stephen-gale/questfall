@@ -588,7 +588,8 @@ zones). Greens drop from two below the quest level up to five above that.
   active one, Clear Active Quest). A golden arrow head round your character (`#qarrow`, `view.questArrow`) then points
   the way to its nearest objective (`questWay` in `sim.ts`): the nearest of its mobs out (or a camp of them), its boss,
   outlaw or things to find or use; done, whoever takes it in; in another zone, the flight master (or the pass towards
-  it, its flight path not found). Same routing as the arrow above; hidden within 5 m, while flying and while fallen.
+  it, its flight path not found). Same routing as the arrow above; hidden within 5 m, while flying and while fallen,
+  and switched off by Settings → Quest arrow (`questfall-quest-arrow`, on by default).
   Kept per character (`State.track`, the giver and the quest, so a follow-up from the same giver isn't tracked by
   mistake); the log marks it with a small gold arrow head.
 - **Exploring** (Steve, 2026-12-16, as WoW; it took over the 2026-12-15 landmark discovery XP): each of a wild zone's
