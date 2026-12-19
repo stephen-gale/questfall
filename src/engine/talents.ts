@@ -2,7 +2,7 @@
 // every level past the first gives a talent point, and talents are what change the abilities. Gear (green items, see
 // loot.ts) adds stats. Each run also has a quest (its items summon the Chieftain, whose death completes the run).
 // All numbers here; their effects are read through mods() below.
-import { pace, ABILITIES, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, PASSIVES, TWIN, ownMove, rankLevels, RANK, LEVELLING, ZONE_LEVEL, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
+import { pace, ARPG, ABILITIES, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, PASSIVES, TWIN, ownMove, rankLevels, RANK, LEVELLING, ZONE_LEVEL, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
 import type { Recent, State } from './types';
 import type { DungeonKind } from './world';
 import { CLASS_BASE_STATS, CLASS_STAT_FX, OWN_RATING, PRIMARY, isRanged, levelFx, levelScale, ratingFor, type ClassId, type ItemKind, type Kit, type Style } from './loot';
@@ -329,7 +329,7 @@ export const glancing = (gap: number) => {
 export const crushing = (gap: number) => gap >= LEVEL_GAP.far ? Math.min(1, LEVEL_GAP.crush + LEVEL_GAP.crushPer * (gap - LEVEL_GAP.far)) : 0;
 /** Mobs of levels 1–5 are gentler, to learn on: `EASY` of the health and damage (and a new character's quests ask half). */
 export const EASY = { below: 10, hp: 0.7, damage: 0.7 };
-export const mobScale = (level: number) => { const easy = level < EASY.below, p = pace(Math.max(1, level)); return { hp: MOB.hp * Math.pow(RUN.hp, (p - 1) / 6) * (easy ? EASY.hp : 1), damage: Math.pow(RUN.damage, (p - 1) / 6) * (easy ? EASY.damage : 1), xp: Math.pow(RUN.xp, (p - 1) / 6) }; };
+export const mobScale = (level: number) => { const easy = level < EASY.below, p = pace(Math.max(1, level)); return { hp: ARPG.hp * MOB.hp * Math.pow(RUN.hp, (p - 1) / 6) * (easy ? EASY.hp : 1), damage: ARPG.damage * Math.pow(RUN.damage, (p - 1) / 6) * (easy ? EASY.damage : 1), xp: ARPG.xp * Math.pow(RUN.xp, (p - 1) / 6) }; };
 /** XP for a kill (or quest) of `mob` level: falling away fast below you (−12% a level, to a tenth) so lower runs
  *  aren't worth farming, a little more above (+5% a level, to ×1.3), none for grey (a grey quest a twentieth). */
 export const xpFor = (mob: number, me: number, quest = false) => {
@@ -708,9 +708,9 @@ export const mods = (s: State) => {
     taken: STYLE_RISK[style].taken,
     speed,
     /** Auto attack: seconds between main-hand (and off-hand) swings, their damage, reach, and the weapon's extras. */
-    swingTime: auto.speed * wt.speed / speed, swingDamage: auto.damage * wt.speed,
-    offTime: auto.off ? auto.speed * WEAPON_TYPES[kit?.off ?? 'sword'].speed / speed : 0, offDamage: (auto.off ?? 0) * WEAPON_TYPES[kit?.off ?? 'sword'].speed,
-    reach: SWING.reach + wt.reach, splash: SWING.splash[style] + wt.splash, swingCrit: wt.crit, swingStagger: wt.stagger,
+    swingTime: ARPG.swing * auto.speed * wt.speed / speed, swingDamage: auto.damage * wt.speed,
+    offTime: auto.off ? ARPG.swing * auto.speed * WEAPON_TYPES[kit?.off ?? 'sword'].speed / speed : 0, offDamage: (auto.off ?? 0) * WEAPON_TYPES[kit?.off ?? 'sword'].speed,
+    reach: SWING.reach + wt.reach + ARPG.reach, splash: Math.max(ARPG.splash, SWING.splash[style] + wt.splash), swingCrit: wt.crit, swingStagger: wt.stagger,
     /** An ability's damage unit: a normal swing, by style (two-handed abilities hit harder, dual wield's less). */
     unit: NORMAL_SWING * ABILITY_SCALE[style],
     cost: (id: AbilityId) => Math.max(0, ABILITIES[id].rage - (ABILITIES[id].rage > 0 ? f(s, 'rageCost') : 0)),

@@ -392,7 +392,9 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
  *    look the way he does without swiping), unless you've turned it by hand since he stopped. */
 const CAM_BEHIND = { back: 15, up: 8.5, ahead: 4, lookY: 1.4, fov: 56, start: 0.12, stop: 0.03, wait: 0.06, spring: 3.2, most: 3.2, heading: 6, settle: 0.5, follow: 10, pitchMin: 0.12, pitchMax: 1.3 };
 /** The top-down view's lens (vertical degrees). */
-const TOP_FOV = 44;
+/** Last Stand's camera, as Diablo 3's (Steve 2026-12-19: further out than Immortal's): high, far back, looking north. */
+const TOP = { fov: 40, up: 33, back: 21, look: 1.5 };
+const TOP_FOV = TOP.fov;
 
 /** The swamp's water as masks over the box round its wet cells: the cells' squares, lobed and jittered, blurred, then
  *  cut off with a little noise so the shore wanders instead of running along the grid; the mud's mask the same, wider
@@ -1584,11 +1586,11 @@ export class View {
     }
     this.camYaw = Math.PI; // (looking north)
     if (this.camera.fov !== TOP_FOV) { this.camera.fov = TOP_FOV; this.camera.updateProjectionMatrix(); }
-    SEE.on.value = 0;
     // About 50° down and far back, so characters are small on screen as in Diablo Immortal.
     const gh = this.camH = this.camH + (heightAt(this.camPos.x, this.camPos.z) + this.alt - this.camH) * k;
-    this.camera.position.set(this.camPos.x + s.x, gh + 22.5 * this.zoom + s.y, this.camPos.z + 19 * this.zoom + s.z);
-    this.camera.lookAt(this.camPos.x + s.x * 0.5, gh, this.camPos.z - 0.8);
+    this.camera.position.set(this.camPos.x + s.x, gh + TOP.up * this.zoom + s.y, this.camPos.z + TOP.back * this.zoom + s.z);
+    this.camera.lookAt(this.camPos.x + s.x * 0.5, gh, this.camPos.z + TOP.look);
+    SEE.on.value = 1; SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz); // (canopies and roofs between the camera and him fade, as in the behind view)
   }
 
   /** Turn events into feel: sound, buzz, sparks, flashes, shake, numbers. Returns hit-stop seconds wanted. */

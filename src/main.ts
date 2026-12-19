@@ -58,7 +58,7 @@ const bStyle = $('b-style'), bStrike = $('b-charge'), bPrev = $('b-tprev'), bNex
 const procs = $('procs'), swingBar = document.querySelector('#vitals .swing') as HTMLElement, swingFill = $('swingfill');
 /** Camera: behind him (WoW's third person) or the original top-down view; kept in the browser (Settings → Camera). */
 const CAMERA_KEY = 'laststand-camera';
-const cameraMode = (): 'behind' | 'top' => (localStorage.getItem(CAMERA_KEY) === 'top' ? 'top' : 'behind');
+const cameraMode = (): 'behind' | 'top' => 'top'; // (Last Stand: Diablo 3's camera, high and far back, always; CAMERA_KEY kept for the old setting's sake)
 /** Camera zoom, 70–160% (more is closer: the camera's distance is divided by it), in steps of 10; kept in the browser. */
 /** The mini map keeps north up, unless set to turn with the view (Settings → Mini map). */
 const MAP_KEY = 'laststand-mapnorth';
@@ -70,8 +70,7 @@ const GUIDE_UNTIL = 3;
  *  a tablet's own), or the arrow keys ('arrows', Steve 2026-12-19: WoW's WASD, the camera turned by dragging). */
 const PAD_KEY = 'laststand-joystick';
 type MoveMode = 'drag' | 'pad' | 'arrows';
-const moveMode = (): MoveMode => { const v = localStorage.getItem(PAD_KEY); return v === 'arrows' ? 'arrows' : v === '1' || isTablet(innerWidth, innerHeight) ? 'pad' : 'drag'; };
-const MOVE_NAME: Record<MoveMode, string> = { drag: 'Drag', pad: 'Joystick', arrows: 'Arrows' };
+const moveMode = (): MoveMode => 'pad'; // (Last Stand: Diablo Immortal's joystick, always)
 const guideOn = () => localStorage.getItem(GUIDE_KEY) === '1';
 /** The active quest's arrow head round him (Settings, on unless switched off: Steve 2026-12-19). */
 const QARROW_KEY = 'laststand-quest-arrow';
@@ -81,8 +80,8 @@ const ZOOM_KEY = 'laststand-zoom', ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
 const zoomLevel = () => { const z = Number(localStorage.getItem(ZOOM_KEY)); return z >= ZOOM.min && z <= ZOOM.max ? z : 1; };
 /** How far you can see (Settings → View distance): Normal (the original 100 m haze), Far (1.5×, the default) or
  *  Farthest (2×); and the frame-rate counter (Settings → Frame rate), to see what the distance costs on a phone. */
-const SIGHT_KEY = 'laststand-sight', SIGHTS = [{ name: 'Normal', k: 1.5 }, { name: 'Far', k: 2 }, { name: 'Farthest', k: 2.5 }] // (Steve 2026-12-17: see further; was 1, 1.5, 2);
-const sightIndex = () => { const i = SIGHTS.findIndex(o => String(o.k) === localStorage.getItem(SIGHT_KEY)); return i < 0 ? 1 : i; };
+/** Last Stand: the high camera sees only a patch round you, so the world is built and drawn only that far (no view-distance setting). */
+const TOP_SIGHT = 0.9;
 const FPS_KEY = 'laststand-fps', fpsEl = $('fps');
 /** Nameplates on every enemy nearby (the default) or only your target's (Settings → Interface → Nameplates). */
 const PLATES_KEY = 'laststand-plates', PLATES = { range: 24, most: 10, broken: 1, wide: 112, above: 17, below: 7, cast: 22, debuffs: 18 }; // (px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below, and its row of debuffs under that)
@@ -508,7 +507,7 @@ async function start() {
     const close = () => { learnEl.hidden = true; learnArt?.dispose(); learnArt = null; if (learnQueue.length) { learnOpen = false; paused = false; showLearned(); return; } learnOpen = false; paused = false; last = performance.now(); };
     learnEl.querySelector('.x')!.addEventListener('click', close); learnEl.querySelector('.ok')!.addEventListener('click', close);
   }
-  view.cameraMode = cameraMode(); view.zoom = 1 / zoomLevel(); view.setSight(SIGHTS[sightIndex()].k); fpsEl.hidden = !fpsOn();
+  view.cameraMode = cameraMode(); view.zoom = 1 / zoomLevel(); view.setSight(TOP_SIGHT); fpsEl.hidden = !fpsOn();
   /** The stick pushes relative to the camera: up the screen is the way it looks (north, top-down). The camera's way is
    *  taken when the push starts and kept till you let go, so as the camera swings round behind him a held push keeps
    *  him running straight, never chasing the camera round in circles. */
@@ -1611,8 +1610,8 @@ async function start() {
     const bandLine = zl !== undefined ? `<small class="mobband con ${con(questLevel(band, lvl), lvl)}">Mobs here level ${band}–${band + MOB.band}</small>` : `<small class="mobband">${off === 0 ? 'Mobs at their zone\'s levels' : `Mobs ${Math.abs(off)} levels ${off < 0 ? 'below' : 'above'} their zone's`}</small>`;
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
     const body: Record<SettingsPage, string> = {
-      game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="spad" class="alt">Movement: ${MOVE_NAME[moveMode()]}</button>`,
-      camera: `<button id="scam" class="alt">Camera: ${cameraMode() === 'behind' ? 'Behind' : 'Top-down'}</button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="ssight" class="alt">View distance: ${SIGHTS[sightIndex()].name}</button>`,
+      game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button>`,
+      camera: `<div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div>`,
       ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
     };
@@ -1620,7 +1619,6 @@ async function start() {
     const on = (id: string, f: () => void) => document.getElementById(id)?.addEventListener('click', () => { f(); again_(); });
     const zoomBy = (d: number) => { const z = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, zoomLevel() + d)) * 10) / 10; localStorage.setItem(ZOOM_KEY, String(z)); view.zoom = 1 / z; };
     on('zin', () => zoomBy(ZOOM.step)); on('zout', () => zoomBy(-ZOOM.step));
-    on('ssight', () => { const o = SIGHTS[(sightIndex() + 1) % SIGHTS.length]; localStorage.setItem(SIGHT_KEY, String(o.k)); view.setSight(o.k); });
     on('smusic', () => setMusicSetting((musicSetting() + 1) % MUSIC_LEVELS.length));
     on('ssound', toggleMute);
     on('sfps', () => { localStorage.setItem(FPS_KEY, fpsOn() ? '0' : '1'); fpsEl.hidden = !fpsOn(); });

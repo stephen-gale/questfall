@@ -2,7 +2,7 @@
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
 import { rand } from './rng';
 import {
-  ABILITIES, AIM_RANGE, ARMED, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  ABILITIES, AIM_RANGE, ARMED, ARPG, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
   RAMP,
 } from './tuning';
@@ -1688,7 +1688,7 @@ function autoHit(s: State, p: Player, e: Enemy, hand: 'main' | 'off', w: 'auto' 
   if (hand === 'main' && m.splash > 0) {
     const others = s.enemies.filter(o => targetable(o) && o !== e && len(sub(o.pos, p.pos)) <= m.reach + PLAYER.radius + ENEMIES[o.type].radius)
       .sort((a, b) => len(sub(a.pos, p.pos)) - len(sub(b.pos, p.pos))).slice(0, m.splash);
-    for (const o of others) damageEnemy(s, o, base * 0.5, norm(sub(o.pos, p.pos)), SWING.knock, false, 'strike', 0, ev);
+    for (const o of others) damageEnemy(s, o, base * ARPG.share, norm(sub(o.pos, p.pos)), SWING.knock, false, 'strike', 0, ev);
   }
 }
 const rnd = (s: State) => { let r: number; [r, s.seed] = rand(s.seed); return r; };
@@ -1763,9 +1763,10 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     e.hp = 0; e.state = 'dead'; e.t = 0; e.token = false;
     e.knock = { x: e.knock.x * 1.6, z: e.knock.z * 1.6 };
     ev.push({ type: 'kill', id: e.id, pos: { ...e.pos } });
+    if (s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + s.player.maxHp * ARPG.heal); // (Last Stand: life back on every kill)
     // It comes back on its own spot a while later, wherever you are (CAMP.respawn).
     const camp = e.camp && e.slot !== undefined ? s.camps.find(o => o.id === e.camp) : undefined;
-    if (camp) { let j: number; [j, s.seed] = rand(s.seed); (camp.down ??= {})[e.slot!] = CAMP.respawn * (1 + (j * 2 - 1) * CAMP.jitter); }
+    if (camp && !s.enemies.some(o => o !== e && o.camp === e.camp && o.slot === e.slot && alive(o))) { let j: number; [j, s.seed] = rand(s.seed); (camp.down ??= {})[e.slot!] = CAMP.respawn * (1 + (j * 2 - 1) * CAMP.jitter); } // (a pack's slot once the last of it falls)
     if (e.rare) { // (a rare elite: always a blue; and gone from the maps)
       intoBody(e, rollDrop(s, 1), ev);
       const c = s.camps.find(o => o.id === e.camp); if (c) delete c.rare;
@@ -1812,7 +1813,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   // by a hit, only pushed back (CAST).
   if (e.state === 'stunned' || e.state === 'staggered') return;
   if (e.state === 'windup' && e.castT) { e.t = Math.min(e.castT, e.t + CAST.pushback); return; }
-  if (d.poise && (e.state === 'windup' || e.state === 'strike')) return;
+  if (e.state === 'windup' || e.state === 'strike') return; // (Last Stand: a blow never breaks a wind-up off, or quick swings would hold every mob still)
   e.state = 'hurt'; e.t = d.hurt * (heavy ? 1.6 : 1);
   if (d.poise) e.t = d.hurt;
 }
@@ -2200,16 +2201,24 @@ function freshCamps(worldSeed: number, z: Zone): CampState[] {
 /** One of a camp's enemies (its `k`th) on its spot: as the camp wakes out of sight (simply standing there, or lying in
  *  the ground), or `rising` back up in sight once its time is up (CAMP.respawn). */
 function spawnSlot(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent[], lying: boolean, rising = false) {
-  const type = def.enemies[k], a = (k / def.enemies.length) * Math.PI * 2 + 0.4;
+  // (Last Stand: each slot is a pack of ARPG.pack, the rest about the first; never a boss, a beast that leaves you be, or a rare.)
+  // (Only those of the pack not standing already: one of it killed comes back alone.)
+  const n = c.rare?.slot === k ? 1 : packSize(def.enemies[k]), have = s.enemies.filter(e => e.camp === c.id && e.slot === k && alive(e)).length;
+  for (let i = have; i < n; i++) spawnOne(s, c, def, k, ev, lying, rising, i);
+}
+/** How many stand in a camp's slot of this kind (ARPG.pack; a boss, or a beast that leaves you be, alone). */
+export const packSize = (t: EnemyType) => (isBoss(t) || PASSIVE.includes(t) ? 1 : ARPG.pack);
+function spawnOne(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent[], lying: boolean, rising: boolean, i: number) {
+  const type = def.enemies[k], a = (k / def.enemies.length) * Math.PI * 2 + 0.4 + i * 2.1;
   let r: number; [r, s.seed] = rand(s.seed);
-  const ring = isBoss(type) || def.area !== undefined ? 0 : 2.4 + r * 1.2; // (a lone wanderer stands on its own spot)
+  const ring = isBoss(type) || def.area !== undefined ? (i ? 1.6 + r : 0) : 2.4 + r * 1.2 + i * 1.3; // (a lone wanderer stands on its own spot, its pack about it)
   const home = { x: def.x + Math.sin(a) * ring, z: def.z + Math.cos(a) * ring };
   const d = ENEMIES[type], level = campLevel(baseOf(s), def.tier, !!d.poise), hp = Math.round(d.hp * mobScale(level).hp);
   const e: Enemy = { id: s.nextId++, type, level, camp: c.id, slot: k, home: { ...home }, pos: { ...home }, knock: { x: 0, z: 0 }, facing: r * 6.28,
     hp, maxHp: hp, state: rising ? 'spawn' : lying && RISEN.includes(type) ? 'lying' : 'idle', t: rising ? CAMP.rise : 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 };
   s.enemies.push(e);
   // Now and then one of them is a rare elite (RARE), decided already (rareFor) so the maps show it.
-  if (c.rare?.slot === k) {
+  if (c.rare?.slot === k && !i) {
     e.rare = c.rare.name; e.level += RARE.levels;
     e.hp = e.maxHp = Math.round(d.hp * mobScale(e.level).hp * RARE.hp);
     ev.push({ type: 'rare', id: e.id, name: e.rare });

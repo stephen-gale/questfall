@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { questWay, awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, homeOf, innNear, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { packSize, questWay, awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, homeOf, innNear, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 /** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
 /** A level from when the cap was 30, on today's scale for what unlocks at it (2L − 2: Rend 6 → 10). */
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
@@ -12,7 +12,7 @@ import { CITY_NAME, SETTLEMENT, SIDE_OUT, WALLED, doorOf, inTown } from './town'
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MARK_NAMES } from './landmarks';
 import { landingPlace, placesOf } from './explore';
-import { CAST, OVERLOOK, spellOf, TWIN, LEVELLING, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
+import { ARPG, ATTACKERS, CAST, OVERLOOK, spellOf, TWIN, LEVELLING, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
 import type { Enemy, GameEvent, Giver, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -25,6 +25,7 @@ const clearAround = (c: { x: number; z: number }) => { for (let a = 0; a < 16; a
 // (Nor near a landmark: finding one gives XP, and a level-up heals.)
 const farFromMarks = (c: { x: number; z: number }) => (zone(7).marks ?? []).every(m => Math.hypot(m.x - c.x, m.z - c.z) > m.r + 30);
 const C3 = [...zone(7).camps].filter(c => !c.boss && farFromMarks(c)).sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z)).find(clearAround)!, CI = C3.id - 1, O = { x: C3.x, z: C3.z };
+const packed = (list: EnemyType[]) => list.flatMap(t => Array<EnemyType>(packSize(t)).fill(t)); // (Last Stand: each camp slot a pack)
 function arena(...placed: [EnemyType, number, number][]): State {
   const s = newGame(1);
   s.recent.explored = { [zone(s.worldSeed).kind]: placesOf(zone(s.worldSeed)).map((_, k) => k) }; // (the zone explored: no discovery XP unless a test wants it)
@@ -103,9 +104,9 @@ describe('combat', () => {
 
   it('Attack starts auto attack on the nearest enemy: a swing on its timer while it is in reach, and none out of reach', () => {
     const s = sure(arena(['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.enemies[0].cd = 99;
-    const r = run(s, secs(AUTO.shield.speed * 3 - 0.1), k => ({ strike: k === 0 }));
+    const r = run(s, secs(AUTO.shield.speed * ARPG.swing * 3 - 0.1), k => ({ strike: k === 0 }));
     expect(r.s.player.auto).toBe(true); expect(r.s.player.target).toBe(1);
-    expect(r.events.filter(e => e.type === 'swing')).toHaveLength(3); // at 0, 1.8 and 3.6 s
+    expect(r.events.filter(e => e.type === 'swing')).toHaveLength(3); // (three swings on its timer)
     expect(r.events.filter(e => e.type === 'hit').map(e => (e as { damage: number }).damage)[0]).toBe(Math.round(AUTO.shield.damage * dealtBy(s.level - 3, s.level)));
     // Out of reach: no swings, though auto attack stays on.
     const e = r.s.enemies[0]; e.pos = { x: O.x, z: O.z - 6 }; e.state = 'stunned'; e.t = 99;
@@ -149,18 +150,18 @@ describe('combat', () => {
     expect(run(lone, secs(1), k => ({ strike: k === 0 })).s.player.auto).toBe(false);
   });
 
-  it('a hit interrupts a goblin\'s wind-up, but not a brute\'s', () => {
+  it('a hit never breaks off a wind-up (Last Stand: quick swings would hold every mob still), a goblin\'s or a brute\'s', () => {
     let s = sure(arena(['goblin', 0, -1.4])); s.enemies[0].state = 'windup'; s.enemies[0].t = 0.6; s.enemies[0].hp = 999;
     s = run(s, secs(SWING.windup + 0.02), k => ({ strike: k === 0 })).s;
-    expect(s.enemies[0].state).toBe('hurt');
+    expect(s.enemies[0].state).toBe('windup');
     s = sure(arena(['brute', 0, -1.6])); s.enemies[0].state = 'windup'; s.enemies[0].t = 0.6; s.enemies[0].hp = 999;
     s = run(s, secs(SWING.windup + 0.02), k => ({ strike: k === 0 })).s;
     expect(s.enemies[0].state).toBe('windup');
   });
 
-  it('only three enemies attack at once; the rest wait their turn', () => {
-    const s = arena(['goblin', 0, -3], ['goblin', 1, -3], ['goblin', -1, -3], ['goblin', 2, -3], ['goblin', -2, -3]);
-    expect(run(s, 30).s.enemies.filter(e => e.token)).toHaveLength(3);
+  it('only so many enemies attack at once (ATTACKERS); the rest wait their turn', () => {
+    const s = arena(...[0, 1, -1, 2, -2, 3, -3, 4, -4].map(x => ['goblin', x, -3] as [EnemyType, number, number]));
+    expect(run(s, 30).s.enemies.filter(e => e.token)).toHaveLength(ATTACKERS);
   });
 });
 
@@ -287,7 +288,7 @@ describe('abilities', () => {
     expect(f.s.player.rage).toBe(50); expect(f.events.some(e => e.type === 'noRage')).toBe(true);
     // A plain swing gives rage.
     const p = sure(at(4, ['brute', 0, -1.6])); p.enemies[0].hp = 9999; p.enemies[0].cd = 99;
-    expect(run(p, secs(0.5), k => ({ strike: k === 0 })).s.player.rage).toBeCloseTo(RAGE.swing * AUTO.shield.speed);
+    expect(run(p, secs(0.5), k => ({ strike: k === 0 })).s.player.rage).toBeCloseTo(RAGE.swing * AUTO.shield.speed * ARPG.swing);
   });
 
   it('Cleave: the next main-hand swing hits two (more with Improved Cleave)', () => {
@@ -546,7 +547,7 @@ describe('the world', () => {
     const c = near(s, id, 20);
     let r = run(s, 1);
     expect(r.events.some(e => e.type === 'campWoke')).toBe(true);
-    expect(r.s.enemies.map(e => e.type)).toEqual(c.enemies);
+    expect(r.s.enemies.map(e => e.type)).toEqual(packed(c.enemies));
     r = run(r.s, secs(2.5));
     expect(r.s.enemies.every(e => e.state === 'idle')).toBe(true);
     s = r.s; s.player.pos = { x: c.x, z: c.z + CAMP.aggro - 2.5 };
@@ -599,8 +600,8 @@ describe('the world', () => {
     for (const k of Object.keys(c.down!)) c.down![+k] = 0.01;
     const back = run(cleared.s, 3); // (still in sight: they rise where they stood)
     expect(back.s.camps[CI].status).toBe('awake');
-    expect(back.s.enemies.filter(e => e.camp === C3.id && e.state !== 'dead').map(e => e.type).sort()).toEqual([...C3.enemies].sort());
-    expect(back.events.filter(e => e.type === 'spawn').length).toBe(C3.enemies.length);
+    expect(back.s.enemies.filter(e => e.camp === C3.id && e.state !== 'dead').map(e => e.type).sort()).toEqual(packed(C3.enemies).sort());
+    expect(back.events.filter(e => e.type === 'spawn').length).toBe(packed(C3.enemies).length);
     // Out of sight, the camp simply has them again for when you come.
     const far = structuredClone(cleared.s); far.player.pos = { x: O.x + (O.x < 0 ? 1 : -1) * (CAMP.wake + 20), z: O.z };
     expect(run(far, 3).s.camps[CI].status).toBe('dormant');
@@ -613,24 +614,24 @@ describe('the world', () => {
     const c = near(s, id, 20);
     let r = run(s, 1);
     const mine = (st: State) => st.enemies.filter(e => e.camp === id && e.state !== 'dead');
-    expect(mine(r.s)).toHaveLength(c.enemies.length);
-    const one = mine(r.s)[0];
-    one.hp = 0; one.state = 'dead'; one.t = 0; r.s.camps[id - 1].down = { [one.slot!]: CAMP.respawn };
+    expect(mine(r.s)).toHaveLength(packed(c.enemies).length);
+    const one = mine(r.s)[0], pack = mine(r.s).filter(e => e.slot === one.slot); // (Last Stand: its whole pack)
+    for (const e of pack) { e.hp = 0; e.state = 'dead'; e.t = 0; } r.s.camps[id - 1].down = { [one.slot!]: CAMP.respawn };
     one.items = [{ id: 999, kind: 'head', name: 'Cap', level: 1, stats: {} } as unknown as Item]; // (its body holds something)
     // Walk off and come back: it's still gone.
     r.s.player.pos = { x: c.x + CAMP.sleep + 10, z: c.z };
     r = run(r.s, secs(3));
     r.s.player.pos = { x: c.x, z: c.z + 20 };
     r = run(r.s, secs(3));
-    expect(mine(r.s)).toHaveLength(c.enemies.length - 1);
+    expect(mine(r.s)).toHaveLength(packed(c.enemies).length - pack.length);
     // Its body still holding something of yours, it waits (nothing earned runs out with time)...
     r = run(r.s, secs(CAMP.respawn));
-    expect(mine(r.s)).toHaveLength(c.enemies.length - 1);
+    expect(mine(r.s)).toHaveLength(packed(c.enemies).length - pack.length);
     expect(r.s.enemies.find(e => e.id === one.id)?.items).toHaveLength(1);
     // ...and once it's empty, it rises again on its spot, in sight.
-    r.s.enemies.find(e => e.id === one.id)!.items = [];
+    r.s.enemies.find(e => e.id === one.id)!.items = []; for (const e of pack) e.t = 99;
     r = run(r.s, secs(1));
-    expect(mine(r.s)).toHaveLength(c.enemies.length);
+    expect(mine(r.s)).toHaveLength(packed(c.enemies).length);
   });
 
   it('you can\'t leave the zone', () => {
@@ -712,7 +713,7 @@ describe('a run', () => {
     const s = arena(['goblin', 0, -1.2]);
     expect(s.level).toBe(1);
     const r = kill(s);
-    expect(r.s.xp).toBe(XP.goblin);
+    expect(r.s.xp).toBe(Math.round(XP.goblin * mobScale(1).xp));
     expect(r.s.kills).toBe(1);
   });
 
@@ -1048,7 +1049,7 @@ describe('a run', () => {
     expect(m.s.player.hearthT).toBe(0); expect(m.events.some(e => e.type === 'hearth' && !e.on)).toBe(true);
     expect(run(m.s, 1, { hearth: true }).s.player.hearthT).toBeGreaterThan(0);
     // A hit sets it back.
-    const g = sure(arena(['goblin', 0, -1.2])); g.enemies[0].cd = 0; g.fx = { ...g.fx, dodge: -1, parry: -1, block: -1 };
+    const g = sure(arena(['goblin', 0, -1.2])); g.enemies[0].cd = 0; g.enemies[0].hp = 9999; g.fx = { ...g.fx, dodge: -1, parry: -1, block: -1 };
     let c = run(g, 1, { hearth: true });
     c = run(c.s, secs(3));
     expect(c.events.some(e => e.type === 'hurt')).toBe(true);
@@ -1129,7 +1130,7 @@ describe('a run', () => {
 describe('rage', () => {
   it('your swings give rage, and so does being hit; it never drains', () => {
     const s = sure(at(4, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.enemies[0].cd = 99;
-    expect(run(s, secs(0.4), k => ({ strike: k === 0 })).s.player.rage).toBeCloseTo(RAGE.swing * AUTO.shield.speed);
+    expect(run(s, secs(0.4), k => ({ strike: k === 0 })).s.player.rage).toBeCloseTo(RAGE.swing * AUTO.shield.speed * ARPG.swing);
     const h = at(4, ['goblin', 0, -1.2]); h.fx = { dodge: -1, parry: -1, block: -1 }; h.enemies[0].cd = 0; h.enemies[0].token = true;
     const hr = run(h, secs(1.5));
     expect(hr.s.player.hp).toBeLessThan(100);
@@ -1342,14 +1343,14 @@ describe('gear', () => {
     const axe: Item = { id: 2, kind: 'two', name: 'Iron Greataxe of the Bull', level: 8, weapon: 'axe', damage: ratingFor(8), suffixes: ['of Strength'], stats: { str: 5 } };
     const kit = kitOf({ head: helm, two: axe });
     expect(Object.keys(kit.styles).sort()).toEqual(['shield', 'two']);
-    const s = arena(['goblin', 0, -1.3]); s.kit = kit;
+    const s = arena(['brute', 0, -1.3]); s.kit = kit;
     setStyle(s, 'two'); expect(s.fx.damage).toBeCloseTo(0.07);
     setStyle(s, 'shield'); expect(s.fx.damage).toBeCloseTo(0.02); expect(s.fx.armour).toBe(60);
     // Armour (60, a lot for level 1) against a same-level hit: about a third off.
     s.fx = { ...s.fx, dodge: -1, parry: -1, block: -1 };
     const e = s.enemies[0]; e.state = 'windup'; e.t = 0.05;
     const before = s.player.hp, hurt = before - run(s, 10).s.player.hp;
-    const gd = ENEMIES.goblin.damage * mobScale(1).damage;
+    const gd = ENEMIES.brute.damage * mobScale(1).damage;
     expect(hurt).toBeLessThan(gd * 0.8); expect(hurt).toBeGreaterThan(gd * 0.5);
   });
 
@@ -1564,14 +1565,14 @@ describe('zones', () => {
     s.enemies = [];
     let r = run(s, 2);
     const mine = r.s.enemies.filter(e => e.camp === camp.id);
-    expect(mine.length).toBe(camp.enemies.length);
+    expect(mine.length).toBe(packed(camp.enemies).length);
     expect(mine.every(e => e.state === 'lying')).toBe(true);
     expect(r.events.some(e => e.type === 'awaken')).toBe(false);
     // Walk up: they all start to get up, and stand ready once the awakening is done.
     r.s.player.pos = { x: camp.x, z: camp.z + AWAKEN.range - 1 };
     r = run(r.s, 2);
     const ids = new Set(mine.map(e => e.id)); // (a neighbouring wanderer may get up too)
-    expect(r.events.filter(e => e.type === 'awaken' && ids.has(e.id))).toHaveLength(camp.enemies.length);
+    expect(r.events.filter(e => e.type === 'awaken' && ids.has(e.id))).toHaveLength(packed(camp.enemies).length);
     expect(r.s.enemies.filter(e => e.camp === camp.id).every(e => e.state === 'spawn')).toBe(true);
     r = run(r.s, secs(AWAKEN.time + AWAKEN.stagger + 0.2));
     expect(r.s.enemies.filter(e => e.camp === camp.id).every(e => e.state !== 'lying' && e.state !== 'spawn')).toBe(true);
@@ -2726,7 +2727,7 @@ describe('enemy spells and interrupts (Steve 2026-12-18, the WoW way)', () => {
     expect(spellOf('banditmage')).toBe('Fireball'); expect(spellOf('archer')).toBeUndefined(); expect(spellOf('whelp')).toBeUndefined();
   });
   it('a hit only pushes a spell back; Pummel breaks it off and locks the caster out', () => {
-    const s = sure(casting(-1.4)), t0 = s.enemies[0].t;
+    const s = sure(casting(-1.4)), t0 = s.enemies[0].t; s.enemies[0].hp = s.enemies[0].maxHp = 99999;
     const hit = run(s, secs(0.5), { strike: true });
     expect(hit.events.some(e => e.type === 'hit' && e.id === 1)).toBe(true);
     expect(hit.s.enemies[0].state).toBe('windup');

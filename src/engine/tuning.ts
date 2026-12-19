@@ -128,7 +128,7 @@ export const WANDER = { radius: 7, near: 0.35, speed: 1.1, wait: 2.5, waitMore: 
  *  An area a quest is done in has at least `quest` × the kills it needs on average (its need over its drop chance), so
  *  clearing the one area once nearly always does it (Steve, 2026-12-18): more than `count` where a quest asks for it. */
 export const SPREAD = { quest: 1.25, count: 10, gap: 18, reach: 30, lair: 18, link: 5, wander: 4, loot: 0.3, rare: 0.3 };
-export const CAMP = { wake: 90, sleep: 110, aggro: 7.5, leash: 22, respawn: 60, jitter: 0.25, rise: 1.2 }; // (wake: far off, out in the haze, so camps are already standing there when they come into view; Steve 2026-12-17 wanted mobs seen from further: 48 → 90 m) // respawn: s after it was killed that each enemy comes back on its own spot, wherever you are (Steve, 2026-12-17: by time, not distance), give or take `jitter` of it; one coming back in sight rises out of the ground over `rise` s
+export const CAMP = { wake: 50, sleep: 65, /* (Last Stand: the high camera sees ~35 m round you; was 90, 110) */ aggro: 7.5, leash: 22, respawn: 60, jitter: 0.25, rise: 1.2 }; // (wake: far off, out in the haze, so camps are already standing there when they come into view; Steve 2026-12-17 wanted mobs seen from further: 48 → 90 m) // respawn: s after it was killed that each enemy comes back on its own spot, wherever you are (Steve, 2026-12-17: by time, not distance), give or take `jitter` of it; one coming back in sight rises out of the ground over `rise` s
 /** Bodies (Steve, 2026-12-17, as WoW): one with quest items in it lies till you loot it; Loot within `reach` of one takes
  *  every such body within `aoe` (AoE loot). A body with nothing in it (or looted) sinks away after `fade` s. */
 export const CORPSE = { reach: 4.5, aoe: 14, fade: 4 };
@@ -429,7 +429,7 @@ export const STEALTH = 0.5;
 export const NORMAL_SWING = 43;
 export const ABILITY_SCALE: Record<Style, number> = { shield: 1, two: 1.3, dual: 0.85 };
 /** The global cooldown: seconds after an instant ability before another. */
-export const GCD = 1.2;
+export const GCD = 0.5; // (Last Stand: ARPG.gcd; was WoW's 1.2)
 /** An instant ability's animation (Rend, Overpower, Execute): the hit after `windup`. */
 export const STRIKE = { windup: 0.12, recover: 0.3, knock: 4, hitstop: 0.1 };
 export const ABILITY_CLIPS: Record<'rend' | 'sunder' | 'overpower' | 'execute', Record<Style, Clip>> = {
@@ -1044,8 +1044,14 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   brute: { hp: 390, radius: 0.6, speed: 2.1, windup: 1.3, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.0, damage: 24, arc: 1.4, poise: true, knockScale: 0.3, spawn: 1.6, hurt: 0.25, clipAttack: '1H_Melee_Attack_Jump_Chop', clipFrom: 0.15, clipImpact: 0.8, clipTo: 1.33 },
 };
 
+/** Last Stand's action pace (Steve 2026-12-19: Diablo 3's loop, all about slaying): each camp's slot is a pack of
+ *  `pack`; mobs have `hp` of their health and deal `damage` of their damage, and each gives `xp` of its XP (there are
+ *  `pack` times as many); swings come `swing` times as often and every one cuts through up to `splash` others in reach
+ *  (`reach` further) for `share` of it; each kill gives back `heal` of your health; `gcd` is the global cooldown. */
+export const ARPG = { pack: 3, hp: 0.45, damage: 0.55, xp: 0.4, swing: 0.6, splash: 6, share: 0.7, reach: 0.6, heal: 0.03, gcd: 0.5 };
+
 /** At most this many enemies swing at you at once; the rest circle, waiting their turn. */
-export const ATTACKERS = 3;
+export const ATTACKERS = 7;
 export const CIRCLE_DIST = 2.8;
 
 /** What each enemy is called on screen and in docs/mechanics.md. */
