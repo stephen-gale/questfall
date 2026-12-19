@@ -12,7 +12,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, abilityFigure, withRank, rankGain, MOB, con, zoneBand, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
-import { casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questDef, questXpOf, step, townOf } from './engine/sim';
+import { casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, questXpOf, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { drawWorldMap, worldMapAt } from './ui/worldMap';
 import { WORLD_SEED, ZONES, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
@@ -64,7 +64,7 @@ const cameraMode = (): 'behind' | 'top' => (localStorage.getItem(CAMERA_KEY) ===
 const MAP_KEY = 'warrior-mapnorth';
 /** The waypoint arrow at the screen's edge pointing to the quest: off unless switched on (Settings → Waypoint arrow). */
 const GUIDE_KEY = 'warrior-guide';
-/** A new character's waypoint arrow shows whatever Settings say below this level (Steve's kids missed the givers, 2026-12-19). */
+/** Below this level with no quest taken, the waypoint arrow shows whatever Settings say, to a giver (Steve's kids missed the givers, 2026-12-19). */
 const GUIDE_UNTIL = 3;
 /** The tablet's fixed joystick on a phone too (Settings → Gameplay; a tablet always has it). */
 const PAD_KEY = 'questfall-joystick';
@@ -706,7 +706,7 @@ async function start() {
   // (The count is its own span, so the quest log can make it pop as it ticks up.)
   const goalLine = (q: QuestDef, have: number, g?: Giver) => q.id === 'trainer' ? `Tap the ${CLASS_UI[profile.cls].trainer.name} in ${CITY_NAME}` : q.kind === 'deliver' ? `Deliver to ${g?.dest ? contactOf(g.where, g.dest).name : 'them'}` : q.kind === 'boss' ? `${q.item} slain: <i class="n">${have}</i>/1` : `${q.items}: <i class="n">${Math.min(have, q.need)}</i>/${q.need}`;
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
-  let pendingTalk: number | null = null, pendingAbandon: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingTame: PetFamily | null = null, pendingRelease = false, pendingRevive = false, pendingLoot = false, pendingHome = false;
+  let pendingTrack: number | null | undefined, pendingTalk: number | null = null, pendingAbandon: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingTame: PetFamily | null = null, pendingRelease = false, pendingRevive = false, pendingLoot = false, pendingHome = false;
   const whereLine = (k: ZoneKind) => k === 'town' ? CITY_NAME : BIOME_LABEL[k];
   /** Who gave you a quest you have on (in the log: the one you took it from, though an errand's out with someone else now). */
   const giverName = (g: Giver, k: number) => g.status === 'done' && g.dest ? giverOf(g.where as WildKind, g.at ?? k).name : personOf(g, k).name;
@@ -765,6 +765,7 @@ async function start() {
       + `<h3>Rewards</h3>`
       + (rewards.length ? `<p class="rwlabel">${label}</p><div class="rewards">${tiles}</div><div class="rwinfo">${choose ? '<p class="hint">Tap the reward you want</p>' : ''}</div>` : '')
       + `<p class="reward">${rewards.length ? 'You will also receive' : 'You will receive'}: <b>${giverXp(state, g)} XP</b>${rewards.length || g.quest === 'letter' ? '' : ' and an item'}${g.where === state.questZone ? ` <span class="bonus">(${QUEST.bonus}× bonus zone)</span>` : ''}</p>`
+      + (!byGiver && (g.status === 'taken' || g.status === 'done') ? `<button class="track${tracked(state) === k ? ' on' : ''}">${tracked(state) === k ? 'Clear Active Quest' : 'Make Active Quest'}</button>` : '') // (at the top of the options: Steve 2026-12-19)
       + (act === 'Accept' ? `<div class="acts"><button class="ok">Accept</button><button class="decline">Decline</button></div>` : `<button class="ok"${choose ? ' disabled' : ''}>${act || 'OK'}</button>`)
       + (!byGiver && (g.status === 'taken' || g.status === 'done') ? '<button class="abandon">Abandon Quest</button>' : '') + '</div>';
     questCard.hidden = false; cardAt = performance.now();
@@ -779,6 +780,8 @@ async function start() {
     for (const b of questCard.querySelectorAll<HTMLElement>('[data-rw]')) b.addEventListener('click', () => { const j = Number(b.dataset.rw); sfx.pick(); if (choose) { show(j); picked = j; ok.disabled = false; questCard.querySelector('.card')?.classList.add('picked'); } else show(open === j ? -1 : j); });
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     ok.addEventListener('click', () => { if (act) { pendingTalk = k; pendingPick = Math.max(0, picked); } else sfx.pick(); closeQuest(); });
+    // Make Active Quest: the golden arrow head at his feet leads to it (again: no active quest).
+    questCard.querySelector('.track')?.addEventListener('click', () => { pendingTrack = tracked(state) === k ? null : k; sfx.pick(); closeQuest(); });
     // Abandon Quest (from the log, WoW's): asked once more, then given up; its giver offers it again.
     const ab = questCard.querySelector<HTMLButtonElement>('.abandon');
     ab?.addEventListener('click', () => {
@@ -798,7 +801,7 @@ async function start() {
     const list = state.givers.map((g, k) => ({ g, k })).filter(x => x.g.status === 'taken' || x.g.status === 'done');
     const now = performance.now();
     const counting = (id: string) => (countUntil.get(id) ?? 0) > now;
-    const key = list.map(x => `${x.k}:${x.g.quest}:${x.g.have}:${x.g.status}:${counting(`${x.k}:${x.g.quest}`)}`).join('|') + `|${state.crumb ?? ''}`;
+    const key = list.map(x => `${x.k}:${x.g.quest}:${x.g.have}:${x.g.status}:${counting(`${x.k}:${x.g.quest}`)}`).join('|') + `|${state.crumb ?? ''}|${tracked(state)}`;
     if (key === questsKey) return;
     questsKey = key;
     const ticks: [HTMLElement, number][] = [];
@@ -816,7 +819,7 @@ async function start() {
       const q = questDef(state, g.quest), id = `${k}:${g.quest}`, had = questHad.get(id);
       const up = had !== undefined && g.have > had && q.kind !== 'boss';
       if (up && g.status === 'done') countUntil.set(id, now + QUEST_TICK_MS + 500);
-      put(g.where, `<button class="q${g.status === 'done' ? ' done' : ''}" data-giver="${k}"${up ? ` data-tick="${Math.min(had, q.need)}"` : ''}><b>${q.name}${lvl(g.where)}</b><span>${q.kind === 'deliver' && g.status === 'done' ? goalLine(q, g.have, g) : g.status === 'done' && !counting(id) ? 'Complete' : goalLine(q, g.have, g)}</span></button>`);
+      put(g.where, `<button class="q${g.status === 'done' ? ' done' : ''}${tracked(state) === k ? ' active' : ''}" data-giver="${k}"${up ? ` data-tick="${Math.min(had, q.need)}"` : ''}><b>${q.name}${lvl(g.where)}</b><span>${q.kind === 'deliver' && g.status === 'done' ? goalLine(q, g.have, g) : g.status === 'done' && !counting(id) ? 'Complete' : goalLine(q, g.have, g)}</span></button>`);
     }
     const zl = (k: ZoneKind) => ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] ?? 0;
     qList.innerHTML = [...lines].sort(([a], [b]) => zl(a) - zl(b)).map(([z, l]) => `<div class="qzone${qFolds.has(z) ? ' folded' : ''}" data-zone="${z}"><button class="zhead" data-fold="${z}"><b>${whereLine(z)}</b><i>${qFolds.has(z) ? '+' : '−'}</i></button><div class="zq">${l.sort((a, b) => a[0] - b[0]).map(x => x[1]).join('')}</div></div>`).join('');
@@ -1935,6 +1938,7 @@ async function start() {
   let last = performance.now();
   let skipFlight = false;
   let goal: ReturnType<typeof objective> = null, goalAt = 0, goalQuest = '';
+  let trackWay: ReturnType<typeof questWay> = null, trackAt = 0, trackKey = '';
   // The frame-rate counter (Settings → Frame rate): frames a second over each half second, and the resolution the
   // adaptive scaling has settled on (a slow phone drops resolution before it drops frames).
   let fpsN = 0, fpsT = performance.now();
@@ -1960,6 +1964,7 @@ async function start() {
           const inp = toWorld(controls.read());
           if (ghosting() && (inp.move.x || inp.move.z) && (movedFor += TICK) >= HINT.moved) { profile.hints = [...profile.hints ?? [], 'move']; saveProfile(profile); } // (the ghost stick, till you've run a little)
           inp.bagFull = profile.bag.length >= bagSize(profile); inp.bagRoom = Math.max(0, bagSize(profile) - profile.bag.length); // (gear looted past it stays in the body) // (a quest's reward then lands at your feet, and loot stays on the ground)
+          if (pendingTrack !== undefined) { inp.track = pendingTrack; pendingTrack = undefined; }
           if (pendingAbandon !== null) { inp.abandon = pendingAbandon; pendingAbandon = null; }
           if (pendingTalk !== null) { inp.talk = pendingTalk; inp.pick = pendingPick; pendingTalk = null; pendingPick = 0; }
           if (pendingHearth) { inp.hearth = true; pendingHearth = false; }
@@ -2205,7 +2210,11 @@ async function start() {
     // The way to the quest's mobs, worked out four times a second (routing over the paths is too much for every frame).
     const gk = `${state.givers.map(g => `${g.quest}:${g.status}`).join(',')}:${state.boss}:${state.phase}`;
     if (now - goalAt > 250 || goalQuest !== gk) { goal = objective(state); goalAt = now; goalQuest = gk; }
-    view.pointTo(guideOn() || state.phase === 'ghost' || state.level < GUIDE_UNTIL ? goal : null, state.phase === 'dead'); // (the waypoint arrow, if switched on in Settings; a ghost's always, to its corpse; a new character's till level 3, to the first givers and boars)
+    view.pointTo(guideOn() || state.phase === 'ghost' || (state.level < GUIDE_UNTIL && !questsOn(state)) ? goal : null, state.phase === 'dead'); // (the waypoint arrow, if switched on in Settings; a ghost's always, to its corpse; a new character's below level 3 with no quest, to a giver)
+    // The active quest's golden arrow head at his feet, worked out as often (and at once when it changes).
+    const tk = `${tracked(state)}:${gk}`;
+    if (now - trackAt > 250 || trackKey !== tk) { trackWay = questWay(state); trackAt = now; trackKey = tk; }
+    view.questArrow(trackWay); // (the waypoint arrow, if switched on in Settings; a ghost's always, to its corpse)
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

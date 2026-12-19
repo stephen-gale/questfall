@@ -81,8 +81,8 @@ export function nextZone(from: ZoneKind, to: ZoneKind): ZoneKind | null {
 }
 /** Where to head when there's nothing more to do here: the flight master if he'll fly you to the quests' zone, else
  *  the pass on the way there on foot (its flight master not found yet). */
-function onward(s: State, z: Zone): Vec {
-  const to = s.questZone, here = hereKind(s);
+function onward(s: State, z: Zone, to: ZoneKind = s.questZone): Vec {
+  const here = hereKind(s);
   if (to === here || knowsPath(s, to)) return { ...z.flight.at };
   const hop = nextZone(here, to), e = hop ? z.exits?.find(x => x.to === hop) : undefined;
   return e ? { ...e.at } : { ...z.flight.at };
@@ -174,6 +174,7 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   keep(() => { if (Array.isArray(old.zoneQuests)) s.zoneQuests = old.zoneQuests.filter(isQuest); });
   keep(() => { if (Array.isArray(old.hereQuests)) s.hereQuests = old.hereQuests.filter(isQuest); });
   keep(() => { if (old.crumb === null || isZone(old.crumb)) s.crumb = old.crumb; });
+  keep(() => { const t = old.track; if (t && Number.isInteger(t.k) && isQuest(t.quest)) s.track = { k: t.k, quest: t.quest }; });
   keep(() => { s.quests = num(old.quests, s.quests); s.kills = num(old.kills, s.kills); s.xpRun = num(old.xpRun, s.xpRun); if (old.killsBy && typeof old.killsBy === 'object') s.killsBy = { ...old.killsBy }; });
   keep(() => { if (Array.isArray(old.found)) s.found = [...old.found]; });
   keep(() => { if (old.chests && typeof old.chests === 'object') s.chests = Object.fromEntries(Object.entries(old.chests).filter(([k]) => isZone(k))); });
@@ -293,7 +294,7 @@ function stock(s: State, k: ZoneKind, seed?: number) {
 
 /** A new character's Lionsford: only the Marshal till his boars and the visit to your trainer are done (his part 3 on)
  *  and you're back (Steve 2026-12-19); the other two givers offer theirs on your return. */
-const held = (s: State, k: ZoneKind) => s.givers.some(g => g.intro && g.where === k && (g.step ?? 1) < 3);
+const held = (s: State, k: ZoneKind) => s.givers.some(g => (g.intro && g.where === k && (g.step ?? 1) < 3) || (g.quest === 'trainer' && g.status !== 'turned')); // (and nowhere else while the visit to your trainer is out: the one quest then (Steve 2026-12-19))
 
 /** The quests a zone's givers have given: the quest zone's since the quests came there, any other's this visit. */
 const usedIn = (s: State, k: ZoneKind) => k === s.questZone ? (s.zoneQuests ??= []) : (s.hereQuests ??= []);
@@ -313,7 +314,7 @@ function arrive(s: State) {
 /** A quest for one of a zone's givers: one it holds the mobs for that the givers haven't given since the quests came
  *  here (so none twice), at random leaning away from those taken lately; one boss at most, and none in a run's first
  *  three (a run starts on ordinary quests). Null: the zone has no fresh ones left. */
-export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?: QuestDef; near?: EnemyType[]; deliver?: boolean } = {}): QuestId | null {
+export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?: QuestDef; before?: QuestDef; near?: EnemyType[]; deliver?: boolean } = {}): QuestId | null {
   const used = [...usedIn(s, k), ...s.givers.filter(g => g.status !== 'turned').map(g => g.quest)], isBoss = (id: QuestId) => QUESTS.find(q => q.id === id)!.kind === 'boss';
   const bossOk = s.quests >= GIVER_SPOTS && !used.some(isBoss);
   const all = zoneQuests(s, k, seed).filter(q => !used.includes(q.id) && (q.kind !== 'boss' || bossOk));
@@ -330,19 +331,27 @@ export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?:
   // them" follow-ups, never one a giver has on now.)
   if (!left.length) left = zoneQuests(s, k, seed).filter(q => q.kind !== 'deliver' && q.kind !== 'boss' && !(gathering && q.kind === 'gather') && !s.givers.some(g => g.status !== 'turned' && g.quest === q.id));
   if (!left.length) return null;
-  // Most quests are to slay mobs or loot their bodies (Steve, 2026-12-17: 3 in 4): objects in the world now and then.
-  const fights = left.filter(q => killQuest(q) || q.kind === 'boss' || q.kind === 'wanted'), things = left.filter(q => !killQuest(q) && q.kind !== 'boss' && q.kind !== 'wanted');
   // At your level (RAMP, Steve 2026-12-18: "based on my current level"): the hardest tier whose mobs are no higher than
   // you, those at or below it, if any (else the easiest left); the other sort (fights or things) if only it has any.
   const tierOf = new Map(left.map(q => [q.id, questTier(q, seed ?? zoneSeed(s.townSeed, k))]));
   const base = mobBase(levelOf(k), s.difficulty), aim = Array.from({ length: RAMP.tiers }, (_, t) => t).filter(t => campLevel(base, t) <= s.level).pop() ?? 0;
   const easy = (l: QuestDef[]) => l.some(q => tierOf.get(q.id)! <= aim);
+  // Never two quests on the same mobs in a row (Steve 2026-12-19: "slay kobolds then next loot candle sticks from them
+  // ... feels like you're re doing the same quest"): not on the mobs of the giver's quest before (or, after an errand,
+  // the one before that), while anything else is left; and, where there's still a choice, not on the mobs another
+  // giver has on offer or under way, so the board doesn't hand out the same mobs twice at once.
+  const mobsOf = (l: (QuestDef | undefined)[]) => new Set(l.flatMap(q => q?.from ?? []));
+  const prior = mobsOf([chain.prev, chain.prev?.kind === 'deliver' ? chain.before : undefined]);
+  const busy = mobsOf(s.givers.filter(g => g.status !== 'turned' && g.where === k).map(g => QUESTS.find(q => q.id === g.quest)));
+  for (const fl of [prior, busy]) { const other = left.filter(q => !q.from.some(e => fl.has(e))); if (other.length && (easy(other) || !easy(left))) left = other; } // (never at the cost of quests at your level)
+  // Most quests are to slay mobs or loot their bodies (Steve, 2026-12-17: 3 in 4): objects in the world now and then.
+  const fights = left.filter(q => killQuest(q) || q.kind === 'boss' || q.kind === 'wanted'), things = left.filter(q => !killQuest(q) && q.kind !== 'boss' && q.kind !== 'wanted');
   if (fights.length && things.length) { [r, s.seed] = rand(s.seed); left = r < CHAIN.fight ? fights : things; if (!easy(left)) left = left === fights ? (easy(things) ? things : fights) : (easy(fights) ? fights : things); }
   const cap = Math.max(aim, Math.min(...left.map(q => tierOf.get(q.id)!)));
   left = left.filter(q => tierOf.get(q.id)! <= cap);
   if (left.some(q => tierOf.get(q.id)! >= aim)) left = left.filter(q => tierOf.get(q.id)! >= aim); // (none of the camps you've outgrown while there's work at yours)
   const ramp = (q: QuestDef) => RAMP.below ** (cap - tierOf.get(q.id)!);
-  const kin = (q: QuestDef) => (chain.prev && q.from.some(e => chain.prev!.from.includes(e)) ? CHAIN.kin : 1) * (chain.near && q.from.some(e => chain.near!.includes(e)) ? CHAIN.local : 1);
+  const kin = (q: QuestDef) => chain.near && q.from.some(e => chain.near!.includes(e)) ? CHAIN.local : 1;
   [r, s.seed] = rand(s.seed);
   return left[pickWeighted(left.map(q => freshness(s.recent.quests.indexOf(q.id), FRESH.questFloor) * kin(q) * ramp(q)), r)].id;
 }
@@ -570,7 +579,7 @@ function followUp(s: State, g: Giver, was?: MarkKind) {
   const near = was ? [...markMobs(was), ...(at ? zone(s.worldSeed).camps.filter(c => Math.hypot(c.x - at.x, c.z - at.z) < CHAIN.localR).flatMap(c => c.enemies) : [])] : undefined;
   // (A new character's first giver: after the boars, off to their class trainer in the city.)
   if (g.intro && step === 1) { Object.assign(g, { quest: 'trainer', have: 0, status: 'offer', step: 2, rewards: rollRewards(s), prev: prev.id }); return; }
-  const next = step < CHAIN.steps ? freshQuest(s, g.where, g.where === s.questZone ? undefined : s.worldSeed, { prev, near, deliver: step === 1 && prev.kind !== 'deliver' }) : null;
+  const next = step < CHAIN.steps ? freshQuest(s, g.where, g.where === s.questZone ? undefined : s.worldSeed, { prev, before: g.prev ? questDef(s, g.prev) : undefined, near, deliver: step === 1 && prev.kind !== 'deliver' }) : null;
   if (!next) { g.status = 'turned'; return; }
   usedIn(s, g.where).push(next);
   Object.assign(g, { quest: next, have: 0, status: 'offer', step: step + 1, rewards: rollRewards(s), prev: prev.id });
@@ -969,6 +978,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (s.cls && BASE_OF[s.cls] !== s.cls) for (let k = n0; k < ev.length; k++) { const e = ev[k]; if (e.type === 'ability' || e.type === 'noRage') e.id = ownMove(s.cls, e.id); }
   if (input.tame) tame(s, input.tame, ev);
   updatePet(s, ev);
+  if (input.track !== undefined) { const g = input.track === null ? undefined : s.givers[input.track]; s.track = g ? { k: input.track!, quest: g.quest } : null; }
   if (input.abandon !== undefined && input.abandon !== null) abandon(s, input.abandon, ev);
   if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev, input.pick ?? 0, input.bagFull);
   if (input.fly) fly(s, input.fly, ev);
@@ -1544,15 +1554,7 @@ export function objectives(s: State, mobs = true): Vec[] {
   if (here === 'town' && s.givers.some(g => g.quest === 'trainer' && g.status === 'done')) { const t = trainerOf(s); if (t) out.push(doorOf(t)); }
   // (In the city, all there is to do is fly out: the flight master.)
   if (!out.length && !atQuests(s)) return [onward(s, z)];
-  for (const g of s.givers) {
-    if (g.status !== 'taken' || g.where !== here) continue;
-    const q = questDef(s, g.quest);
-    if (q.kind === 'boss') { out.push(z.lairs[q.ground!]!); continue; }
-    if (q.kind === 'wanted') { const o = s.enemies.find(e => e.named === q.outlaw!.name && (alive(e) || lootable(e))), at = o ? o.pos : outlawSpot(s, q); if (at && g.have < 1) out.push({ ...at }); continue; }
-    if (q.kind === 'gather' || q.kind === 'use' || q.kind === 'explore') { if (s.nodes?.seed === s.worldSeed) out.push(...s.nodes.list.filter(n => n.quest === q.id && !n.done).map(n => ({ ...n.pos }))); continue; }
-    if (mobs) out.push(...s.enemies.filter(e => alive(e) && e.state !== 'home' && q.from.includes(e.type)).map(e => e.pos));
-    out.push(...s.camps.filter(c => c.status !== 'cleared').map(c => z.camps.find(x => x.id === c.id)!).filter(d => d.enemies.some(e => q.from.includes(e))).map(d => ({ x: d.x, z: d.z })));
-  }
+  for (const g of s.givers) if (g.status === 'taken' && g.where === here) out.push(...takenGoals(s, z, g, mobs));
   // A quest done: back to its giver. Nothing taken (or nothing left to find): the givers with quests on offer.
   s.givers.forEach((g, k) => { if (g.status === 'done' && g.quest !== 'trainer' && giverHere(s, k)) out.push(giverAt(s, k)); });
   if (!out.length && questsOn(s) < QUEST.log) s.givers.forEach((g, k) => { if (g.status === 'offer' && giverHere(s, k)) out.push(giverAt(s, k)); });
@@ -1560,13 +1562,54 @@ export function objectives(s: State, mobs = true): Vec[] {
   return out;
 }
 
-export function objective(s: State): { at: Vec; target: Vec } | null {
+/** Where a taken quest's objectives are in the zone you're in (it's this zone's): its boss or outlaw, its things to
+ *  find or use, or its mobs (with `mobs`, each one out; and the camps they keep to). */
+function takenGoals(s: State, z: Zone, g: Giver, mobs: boolean): Vec[] {
+  const q = questDef(s, g.quest);
+  if (q.kind === 'boss') return [z.lairs[q.ground!]!];
+  if (q.kind === 'wanted') { const o = s.enemies.find(e => e.named === q.outlaw!.name && (alive(e) || lootable(e))), at = o ? o.pos : outlawSpot(s, q); return at && g.have < 1 ? [{ ...at }] : []; }
+  if (q.kind === 'gather' || q.kind === 'use' || q.kind === 'explore') return s.nodes?.seed === s.worldSeed ? s.nodes.list.filter(n => n.quest === q.id && !n.done).map(n => ({ ...n.pos })) : [];
+  return [
+    ...(mobs ? s.enemies.filter(e => alive(e) && e.state !== 'home' && q.from.includes(e.type)).map(e => e.pos) : []),
+    ...s.camps.filter(c => c.status !== 'cleared').map(c => z.camps.find(x => x.id === c.id)!).filter(d => d.enemies.some(e => q.from.includes(e))).map(d => ({ x: d.x, z: d.z })),
+  ];
+}
+
+/** The active quest (State.track) if it's still in the log: its giver's index. */
+export const tracked = (s: State): number | null => {
+  const t = s.track, g = t ? s.givers[t.k] : undefined;
+  return t && g && g.quest === t.quest && (g.status === 'taken' || g.status === 'done') ? t.k : null;
+};
+
+/** Where the active quest leads (Steve 2026-12-19: a golden arrow head to the nearest mob or objective): its mobs,
+ *  boss or things in its own zone; done, back to whoever takes it in; in another zone, the way there (the flight
+ *  master, or the pass towards it). */
+export function questGoals(s: State, k: number): Vec[] {
+  const g = s.givers[k];
+  if (!g || (g.status !== 'taken' && g.status !== 'done')) return [];
+  const z = zone(s.worldSeed), here = hereKind(s);
+  if (g.quest === 'trainer') { const t = here === 'town' ? trainerOf(s) : null; return [t ? doorOf(t) : onward(s, z, 'town')]; }
+  if (g.where !== here) return [onward(s, z, g.where)];
+  if (g.status === 'done') return [giverAt(s, k)];
+  const q = questDef(s, g.quest), boss = q.kind === 'boss' && s.boss !== null ? s.enemies.find(e => e.id === s.boss && alive(e)) : undefined;
+  if (boss) return [{ ...boss.pos }];
+  const out = takenGoals(s, z, g, true);
+  return out.length ? out : [giverAt(s, k)];
+}
+
+/** The way to the nearest of `targets`, along the paths: a point a little way along it (to point at) and the target. */
+function wayTo(s: State, targets: Vec[]): { at: Vec; target: Vec } | null {
   const z = zone(s.worldSeed), p = s.player.pos;
-  const targets = objectives(s);
   if (!targets.length) return null;
   const r = route(z, p, targets);
   if (!r) return { at: { ...targets[0] }, target: { ...targets[0] } };
   return { at: along(p, r.way, 12), target: { ...r.target } };
+}
+export const objective = (s: State) => wayTo(s, objectives(s));
+/** The way to the active quest's nearest objective (none while fallen: the way back to your body is the guide's). */
+export function questWay(s: State): { at: Vec; target: Vec } | null {
+  const k = tracked(s);
+  return k === null || s.phase !== 'fight' ? null : wayTo(s, questGoals(s, k));
 }
 
 /** The nearest enemy that can be hit. */

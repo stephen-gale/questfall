@@ -126,6 +126,7 @@ export interface State {
   quests: number; // quests handed in this run
   zoneQuests?: QuestId[]; // the quests the quest zone's givers have given (since the quests moved there): their follow-ups are fresh ones
   hereQuests?: QuestId[]; // the same for the zone you're in this visit, if it isn't the quest zone (every zone's givers have quests)
+  track?: { k: number; quest: QuestId } | null; // the active quest (its giver's index and the quest, so a follow-up isn't tracked by mistake): the golden arrow head leads to it
   crumb?: ZoneKind | null; // the quests have moved: a breadcrumb, paid on reaching that zone (CHAIN.crumb)
   nodes?: { seed: number; list: QuestNode[] }; // the things for gather and use quests taken in the zone you're in (laid out afresh each visit: `seed` the layout's)
   recent: Recent; // the zones flown to and quests taken lately (kept with the character): offers lean away from them
@@ -149,6 +150,7 @@ export interface Input {
   cycle?: 1 | -1; // the next (1, clockwise: to the right on screen) or previous (-1) target button pressed this tick: as a tap on that enemy
   talk?: number | null; // a quest giver spoken to (their index): take their quest, or hand it in
   pick?: number; // handing in: which of the quest's rewards you chose (its index)
+  track?: number | null; // "Make Active Quest" on a quest in the log (its giver's index; null: none)
   abandon?: number | null; // a taken quest given up (its giver's index), from the quest log
   bagFull?: boolean; // no room in your bag: a quest's reward is dropped at your feet, and items on the ground stay there
   hearth?: boolean; // the Hearthstone used this tick: back to the inn it's set to, after its cast

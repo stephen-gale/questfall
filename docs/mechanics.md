@@ -464,7 +464,7 @@ zones). Greens drop from two below the quest level up to five above that.
   | The Witch Doctor | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the jungle's far chunk | — | 320 |
   | Recovered Goods | gather | 6 stolen crates | by raiders' camps (bandits, gnolls, goblins, raiders, pirates, murlocs) | — | 260 |
   | Ore Gone Missing | gather | 6 crates of stolen ore | by diggers' camps (kobolds, troggs, gnomes, dark iron dwarves) | — | 260 |
-  | Meadowbloom | gather | 8 meadowblooms | the open country: Alderwood, Highbough, the Verdant Fells | — | 240 |
+  | Meadowbloom | gather | 8 meadowblooms | the open country: Highbough, the Verdant Fells (not Alderwood: its first quests are fights, Steve 2026-12-19) | — | 240 |
   | Mirecaps | gather | 8 mirecaps | the open country: the Weeping Fen, the crater, the jungle | — | 240 |
   | Gravemoss | gather | 8 tufts of gravemoss | the open country: Duskpine, the Blighted Marches, the Jadeblight Weald | — | 240 |
   | Sunthistle | gather | 8 sunthistles | the open country: the Sunscorch Expanse, the Sunparched Reach, the canyons | — | 240 |
@@ -485,9 +485,11 @@ zones). Greens drop from two below the quest level up to five above that.
   Goodwife Maren Tilly and Brother Aldous, and so on for every zone). **Every quest has its giver's words** (`STORY`):
   a few lines of what's wrong and what they ask, shown on its card above **Quest Objectives** (WoW's layout, the
   speaker's name under the title), a line while it isn't done ("Have you got them yet?"), and a **reply on handing it
-  in**; a later step of a giver's chain opens with a word on what came before. **Chains hang together**: a giver's
-  follow-up is **4× likelier on the same mobs** as the quest before it (`CHAIN.kin`), so a zone's story goes on (pelts,
-  then their den, then the pack).
+  in**; a later step of a giver's chain opens with a word on what came before. **Never the same mobs twice in a row**
+  (Steve 2026-12-19: "slay kobolds then next loot candle sticks from them … feels like you're re doing the same quest"):
+  a giver's follow-up is on other mobs than the quest before it (after an errand, than the one before that too), unless
+  nothing else is left at your level, and where there's a choice it isn't on the mobs another giver has on offer or
+  under way (`freshQuest`).
   **Only WoW's own kinds of objective** (Steve, 2026-12-17: "Review real wow quest types and objectives and use those
   rather than making up your own. Don't use timed quests"): kill (`slay`), kill and loot (`collect`), gather objects
   (`gather`: Milly's Harvest, Cactus Apple Surprise, Fungal Spores), use a quest item on something (`use`: Scarlet
@@ -577,11 +579,18 @@ zones). Greens drop from two below the quest level up to five above that.
   With the bag full, what doesn't fit stays in the body ("Bag full"), and a body holding anything of yours never sinks
   away, and its mob doesn't come back while it does (nothing earned runs out with time). Only a quest's reward with a
   full bag still lands at your feet under a beam; walk within **2.6 m** to pick it up.
-- **The arrow** (off unless switched on: Settings → Waypoint arrow, `warrior-guide`; always on for a character below level 3, `GUIDE_UNTIL`, so a new player finds the first givers) is a guide, as in Diablo III, sitting at the edge of the screen on the side the target is (clear of the
+- **The arrow** (off unless switched on: Settings → Waypoint arrow, `warrior-guide`; always on, to a giver, for a character below level 3 with no quest taken, `GUIDE_UNTIL`, so a new player finds the first givers) is a guide, as in Diablo III, sitting at the edge of the screen on the side the target is (clear of the
   bars at the top and the buttons at the bottom). It **always** points to the nearest of the taken quests' mobs (one already
   up, or the nearest camp of them), or a giver with a quest done (or, with nothing taken, one with a quest on offer), **down the way you'd walk**: it finds the shortest way along the paths and trails
   and through the areas' passages and open cells (The Highbough Wilds' glades and the woods' edges too; never across an area's wall) and points at a spot 12 m
   along it, worked out four times a second. While a boss is up it points to him. Hidden once the target's on screen, or within 12 m.
+- **The active quest** (Steve, 2026-12-19): tap a quest in the log, then **Make Active Quest** (first of its options; on the
+  active one, Clear Active Quest). A golden arrow head round your character (`#qarrow`, `view.questArrow`) then points
+  the way to its nearest objective (`questWay` in `sim.ts`): the nearest of its mobs out (or a camp of them), its boss,
+  outlaw or things to find or use; done, whoever takes it in; in another zone, the flight master (or the pass towards
+  it, its flight path not found). Same routing as the arrow above; hidden within 5 m, while flying and while fallen.
+  Kept per character (`State.track`, the giver and the quest, so a follow-up from the same giver isn't tracked by
+  mistake); the log marks it with a small gold arrow head.
 - **Exploring** (Steve, 2026-12-16, as WoW; it took over the 2026-12-15 landmark discovery XP): each of a wild zone's
   chunks is a **place** (`src/engine/explore.ts`), named after its landmark if it holds one (`MARK_NAMES` in
   `landmarks.ts`) or else after its design ("The Long Grass"; a design laid twice in a zone gets the way it lies from the
