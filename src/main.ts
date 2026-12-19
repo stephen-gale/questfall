@@ -73,6 +73,9 @@ type MoveMode = 'drag' | 'pad' | 'arrows';
 const moveMode = (): MoveMode => { const v = localStorage.getItem(PAD_KEY); return v === 'arrows' ? 'arrows' : v === '1' || isTablet(innerWidth, innerHeight) ? 'pad' : 'drag'; };
 const MOVE_NAME: Record<MoveMode, string> = { drag: 'Drag', pad: 'Joystick', arrows: 'Arrows' };
 const guideOn = () => localStorage.getItem(GUIDE_KEY) === '1';
+/** The active quest's arrow head round him (Settings, on unless switched off: Steve 2026-12-19). */
+const QARROW_KEY = 'questfall-quest-arrow';
+const qArrowOn = () => localStorage.getItem(QARROW_KEY) !== '0';
 const mapNorth = () => localStorage.getItem(MAP_KEY) !== '0';
 const ZOOM_KEY = 'warrior-zoom', ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
 const zoomLevel = () => { const z = Number(localStorage.getItem(ZOOM_KEY)); return z >= ZOOM.min && z <= ZOOM.max ? z : 1; };
@@ -1608,7 +1611,7 @@ async function start() {
     const bandLine = zl !== undefined ? `<small class="mobband con ${con(questLevel(band, lvl), lvl)}">Mobs here level ${band}–${band + MOB.band}</small>` : `<small class="mobband">${off === 0 ? 'Mobs at their zone\'s levels' : `Mobs ${Math.abs(off)} levels ${off < 0 ? 'below' : 'above'} their zone's`}</small>`;
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
     const body: Record<SettingsPage, string> = {
-      game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="spad" class="alt">Movement: ${MOVE_NAME[moveMode()]}</button>`,
+      game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="spad" class="alt">Movement: ${MOVE_NAME[moveMode()]}</button>`,
       camera: `<button id="scam" class="alt">Camera: ${cameraMode() === 'behind' ? 'Behind' : 'Top-down'}</button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="ssight" class="alt">View distance: ${SIGHTS[sightIndex()].name}</button>`,
       ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
@@ -1623,6 +1626,7 @@ async function start() {
     on('sfps', () => { localStorage.setItem(FPS_KEY, fpsOn() ? '0' : '1'); fpsEl.hidden = !fpsOn(); });
     on('splates', () => localStorage.setItem(PLATES_KEY, platesAll() ? 'target' : 'all'));
     on('sguide', () => localStorage.setItem(GUIDE_KEY, guideOn() ? '0' : '1'));
+    on('sqarrow', () => localStorage.setItem(QARROW_KEY, qArrowOn() ? '0' : '1'));
     on('spad', () => { // (Drag → Joystick → Arrows; a tablet has no Drag)
       const m = moveMode(), next: MoveMode = m === 'drag' ? 'pad' : m === 'pad' ? 'arrows' : isTablet(innerWidth, innerHeight) ? 'pad' : 'drag';
       localStorage.setItem(PAD_KEY, next === 'arrows' ? 'arrows' : next === 'pad' ? '1' : '0'); fitPad();
@@ -2236,7 +2240,7 @@ async function start() {
     // The active quest's golden arrow head at his feet, worked out as often (and at once when it changes).
     const tk = `${tracked(state)}:${gk}`;
     if (now - trackAt > 250 || trackKey !== tk) { trackWay = questWay(state); trackAt = now; trackKey = tk; }
-    view.questArrow(trackWay); // (the waypoint arrow, if switched on in Settings; a ghost's always, to its corpse)
+    view.questArrow(qArrowOn() ? trackWay : null); // (unless switched off in Settings)
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
