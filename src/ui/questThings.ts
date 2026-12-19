@@ -1,6 +1,6 @@
 // The things in the world for gather and use quests (Steve, 2026-12-17): crates, herbs, cargo, a command tent,
-// each where the engine laid it (State.nodes), glittering gold so it reads as something to click, as a lootable body
-// does; tapped (or Loot pressed beside it), it's picked up or used and goes.
+// each where the engine laid it (State.nodes), glittering gold just as a lootable body does (Steve 2026-12-19: "twinkle
+// like a corpse": the same halo, dozen glints and pulsing glow on the thing itself), so it reads as something to click; tapped (or Loot pressed beside it), it's picked up or used and goes.
 import * as THREE from 'three';
 import { heightAt } from './terrain';
 import { propGroup } from './world';
@@ -13,7 +13,10 @@ const SIZE: Record<string, number> = {
   sw_vine: 0.9, pk_barrel: 1.0, tent: 2.6, hw_dirt_grave: 1.9, mk_cauldron: 1.1, rb_stone_l: 1.5, flag: 2.2, mk_chain: 0.9,
 };
 
-interface One { root: THREE.Group; glow: THREE.Sprite; glints: THREE.Sprite[]; quest: string; done: boolean }
+/** Quest items' gold, as on a body with quest loot in it (view.lootColour). */
+const GOLD = 0xffd040;
+
+interface One { root: THREE.Group; glow: THREE.Sprite; glints: THREE.Sprite[]; quest: string; done: boolean; mats: THREE.MeshStandardMaterial[] }
 
 const planted = (quest: string) => QUESTS.find(o => o.id === quest)?.fx === 'plant';
 
@@ -32,14 +35,17 @@ export class QuestThings {
     if (this.seed !== s.worldSeed) { for (const id of [...this.list.keys()]) this.drop(id); this.seed = s.worldSeed; }
     for (const id of [...this.list.keys()]) { const n = want.find(o => o.id === id); if (!n || !!n.done !== this.list.get(id)!.done) this.drop(id); }
     for (const n of want) if (!this.list.has(n.id)) this.make(n.id, n.quest, n.pos.x, n.pos.z, !!n.done);
-    // A soft halo pulsing over each, and a few glints rising off it (as a body with loot in it).
+    // A soft halo pulsing over each, a dozen glints twinkling and drifting up off it, and the thing itself glowing gold
+    // in time with the halo: as a body with loot in it (view.drawSparkle and its shine), so the two read alike.
     for (const [id, o] of this.list) {
       if (o.done) continue;
-      const m = o.glow.material, pulse = Math.sin(time * 3.2 + id);
-      m.opacity = 0.5 + pulse * 0.15; o.glow.scale.setScalar(2.3 + pulse * 0.3);
-      o.glints.forEach((g, k) => {
-        const rise = (time * 0.4 + k * 0.33 + id * 0.17) % 1;
-        g.position.y = 0.2 + rise * 1.6; g.scale.setScalar(0.22 * (1 - rise * 0.5) * (0.5 + Math.max(0, Math.sin(time * 4 + k * 2.1))));
+      const m = o.glow.material, pulse = Math.sin(time * 3.5 + id);
+      m.opacity = 0.4 + pulse * 0.18; o.glow.scale.setScalar(2.2 + pulse * 0.3);
+      for (const mat of o.mats) mat.emissiveIntensity = 0.1 + pulse * 0.06; // (fainter than a body's: a flat-coloured prop washes out to a yellow block at its strength)
+      o.glints.forEach((g, n) => {
+        const k = n + 1, tw = Math.max(0, Math.sin(time * (3.1 + k * 0.37) + k * 1.7 + id)), rise = (time * 0.45 + k * 0.23 + id * 0.17) % 1;
+        g.scale.setScalar((0.18 + tw * 0.6) * (1 - rise * 0.5));
+        g.position.y = 0.15 + rise * 1.5;
         g.material.opacity = Math.min(1, (1 - rise) * 1.6);
       });
     }
@@ -51,7 +57,7 @@ export class QuestThings {
     root.position.set(x, heightAt(x, z), z); root.rotation.y = ((x * 12.9898 + z * 78.233) % 6.28);
     if (done || planted(quest)) {
       if (!done) { root.add(spot()); return this.glitter(id, root, quest, done); } // (the bare spot, to plant it in)
-      this.group.add(root); this.list.set(id, { root, glow: new THREE.Sprite(), glints: [], quest, done });
+      this.group.add(root); this.list.set(id, { root, glow: new THREE.Sprite(), glints: [], quest, done, mats: [] });
       return this.model(id, root, kind);
     }
     this.glitter(id, root, quest, done);
@@ -60,15 +66,16 @@ export class QuestThings {
   }
 
   private glitter(id: number, root: THREE.Group, quest: string, done: boolean) {
-    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: 0xffd040, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
-    glow.position.y = 0.5; glow.renderOrder = 5; root.add(glow);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: GOLD, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+    glow.position.y = 0.45; glow.scale.setScalar(2.4); glow.renderOrder = 5; root.add(glow);
     const glints: THREE.Sprite[] = [];
-    for (let k = 0; k < 3; k++) {
-      const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: k ? 0xffd040 : 0xfffbe0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
-      g.position.set(Math.cos(k * 2.1) * 0.35, 0, Math.sin(k * 2.1) * 0.35); g.renderOrder = 6; root.add(g); glints.push(g);
+    for (let n = 0; n < 12; n++) {
+      const k = n + 1, a = k * 2.4, r = 0.2 + (k % 4) * 0.2;
+      const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: (k - 1) % 3 ? GOLD : 0xfffbe0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
+      g.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); g.renderOrder = 6; root.add(g); glints.push(g);
     }
     this.group.add(root);
-    this.list.set(id, { root, glow, glints, quest, done });
+    this.list.set(id, { root, glow, glints, quest, done, mats: [] });
   }
 
   private model(id: number, root: THREE.Group, kind: string) {
@@ -77,6 +84,18 @@ export class QuestThings {
       const box = new THREE.Box3().setFromObject(g), size = box.getSize(new THREE.Vector3());
       const k = (SIZE[kind] ?? 1) / Math.max(0.01, size.x, size.y, size.z);
       g.scale.setScalar(k); g.position.y = -box.min.y * k;
+      const o = this.list.get(id)!;
+      if (!o.done) g.traverse(c => { // (its own copies of the materials, to glow without lighting up every crate in the world)
+        const mesh = c as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        const own = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).map(mt => {
+          const cp = mt.clone() as THREE.MeshStandardMaterial;
+          cp.onBeforeCompile = mt.onBeforeCompile; cp.customProgramCacheKey = mt.customProgramCacheKey; // (the hills, paint and wind)
+          if (cp.emissive) { cp.emissive.setHex(GOLD); o.mats.push(cp); }
+          return cp;
+        });
+        mesh.material = Array.isArray(mesh.material) ? own : own[0];
+      });
       root.add(g);
     }).catch(() => { if (this.list.get(id)?.root === root) root.add(poster()); });
   }
