@@ -1291,8 +1291,8 @@ block button, no parry window.
   (energy, mana, focus), "Target too close." (Charge), "Out of range." or "You have no target." (not for the big
   button, whose double tap is auto-run's). **New players' hints** (Steve's kids, 2026-12-19; once each, kept on the
   character as `hints`): the big button pressed 3 times in 6 s while cooling in a fight shows "Auto attack swings for
-  you. Use abilities as they light up." on a parchment line; and till he's run 4 s, a **ghost stick** sits at the
-  bottom middle ("Drag to move", a thumb sliding in it) with the big button ringed the same (`HINT` in `tuning.ts`).
+  you. Use abilities as they light up." on a parchment line; and till he's run 4 s, a **ghost stick** sits just
+  under his feet ("Drag to move", a thumb sliding in it) with the big button ringed the same (`HINT` in `tuning.ts`).
 - **Movement** (Settings → Gameplay → Movement, `questfall-joystick`): **Drag** (a phone's default), **Joystick** (the
   tablet's fixed joystick, a tablet's default; smaller on a phone, `PAD_PHONE` in `layout.ts`, the bag, Hearthstone and
   Auto-run in its arc) or **Arrows** (Steve 2026-12-19, WoW's WASD): four arrow keys in an inverted T bottom left

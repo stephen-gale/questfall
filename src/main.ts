@@ -688,7 +688,7 @@ async function start() {
     if (mashes.length >= HINT.mashes && state.player.auto) { showHint('mash', 'Auto attack swings for you. Use abilities as they light up.'); mashes = []; }
   };
   /** A new player's ghost stick (and the big button ringed), till they've run `HINT.moved` s. */
-  const ghosting = () => !profile.hints?.includes('move');
+  const ghosting = () => !profile.hints?.includes('move'), ghostEl = $('ghost');
   let movedFor = 0;
   // Auto attack on: the weapon's disc on the portrait, pulsing (as WoW's Attack button).
   $('atk').innerHTML = gameIcon(!isRanged(CLS) ? 'strike' : CLS === 'archer' ? 'ranged_bow' : 'ranged_wand');
@@ -2202,7 +2202,9 @@ async function start() {
       b.classList.toggle('pressed', (pressedUntil[id] ?? 0) > performance.now());
       b.style.setProperty('--q', RING[id] ?? '#f0c86a');
     }
-    document.body.classList.toggle('firstmove', ghosting() && state.phase === 'fight' && !paused && !learnOpen);
+    const firstMove = ghosting() && state.phase === 'fight' && !paused && !learnOpen;
+    document.body.classList.toggle('firstmove', firstMove);
+    if (firstMove) { const f = view.underFoot(); ghostEl.style.left = `${f.x - 60}px`; ghostEl.style.top = `${f.y + 8}px`; } // (just under him, Steve 2026-12-19)
     document.body.classList.toggle('fighting', p.auto && !!tgt && state.phase === 'fight'); // (and a glow round the screen's edge)
     rageFill.style.width = `${p.rage / m0.rageMax * 100}%`;
     rageFill.parentElement!.classList.toggle('hidden', !m0.knows(MY_IDS[0])); // (no rage shown until he has something to spend it on)

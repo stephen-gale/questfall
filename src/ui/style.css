@@ -225,8 +225,8 @@ body.menu #castbar { display: none; }
   box-shadow: 0 4px 14px #000a; opacity: 0; pointer-events: none; z-index: 4; }
 #hint.show { animation: hintfade 7s ease-out forwards; }
 @keyframes hintfade { 0% { opacity: 0; transform: translateY(8px); } 6%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-/* A new player's ghost stick: where to drag, a thumb sliding up in it and back, till they've run a little. */
-#ghost { position: fixed; left: calc(50% - 60px); bottom: calc(env(safe-area-inset-bottom) + 20px); width: 120px; display: none; flex-direction: column-reverse; align-items: center; gap: 6px; pointer-events: none; z-index: 2; }
+/* A new player's ghost stick, just under his feet (main.ts places it): where to drag, a thumb sliding up in it and back, till they've run a little. */
+#ghost { position: fixed; width: 120px; display: none; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; z-index: 2; }
 body.firstmove #ghost { display: flex; }
 body.menu #ghost, body.tablet #ghost, body.arrows #ghost, body.ghost #ghost, body.fallen #ghost { display: none; }
 #ghost .ring { position: relative; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(#ffffff14, #ffffff06); border: 2px dashed #e8dcc080; }
