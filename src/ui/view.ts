@@ -67,6 +67,9 @@ type LootColours = { beam: number; gem: number; head: number; trail: number };
  *  above which it may rise, and how many good checks in a row before it rises. */
 /** Where the guide arrow may sit: px in from the sides, below the top of the screen (the bars) and above its bottom
  *  (the buttons). */
+/** The active quest's arrow head round him on the screen: from his middle (m up from his feet), how far out (px), how
+ *  far it nudges on (px), and how close to the objective it shows (m: there, no need). */
+const QUEST_ARROW = { mid: 0.9, out: 72, nudge: 5, near: 5 };
 /** The size of a mob's level by its health bar (m). */
 const LEVEL_TAG = 0.75;
 /** The Mage's bolts, by the Archer move each spell works as (Shoot: none): glow, core and size. */
@@ -516,6 +519,8 @@ export class View {
   private lastStep: { x: number; z: number; walked: number } | null = null; // footsteps: where he last was and how far he's walked since
   private shots = new Map<number, THREE.Object3D>();
   private bang: THREE.Sprite;
+  /** The active quest's golden arrow head, round him on the side the way there leaves (questArrow). */
+  private qArrow = document.getElementById('qarrow')!;
   private trail: SwordTrail;
   private time = 0;
   /** Frames drawn (far mobs' animations step on some of them). */
@@ -787,6 +792,24 @@ export class View {
     const k = Math.min(tx, ty), bob = Math.sin(this.time * 5) * 4;
     el.hidden = false;
     el.style.transform = `translate(${ox + dx * (k + bob)}px, ${oy + dy * (k + bob)}px) rotate(${Math.atan2(dy, dx)}rad)`;
+  }
+
+  /** The active quest's golden arrow head (Steve 2026-12-19): on the screen, round him on the side the way to its
+   *  nearest objective leaves (`way`: from questWay), pointing along it and nudging that way; gone when there's none,
+   *  he's there, or he's flying. (Drawn in the world it showed only its edge, or hid behind him, as the camera swung.) */
+  questArrow(way: { at: { x: number; z: number }; target: { x: number; z: number } } | null) {
+    const p = this.player.root.position, el = this.qArrow;
+    const on = !!way && Math.hypot(way.target.x - p.x, way.target.z - p.z) > QUEST_ARROW.near && this.alt < 0.05;
+    if (el.hidden === on) el.hidden = !on;
+    if (!on) return;
+    const dx = way!.at.x - p.x, dz = way!.at.z - p.z, l = Math.hypot(dx, dz) || 1;
+    const w = this.renderer.domElement.clientWidth, h = this.renderer.domElement.clientHeight;
+    const screen = (x: number, z: number) => { const v = new THREE.Vector3(x, heightAt(x, z) + QUEST_ARROW.mid, z).project(this.camera); return { x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h }; };
+    const me = screen(p.x, p.z), toward = screen(p.x + dx / l * 3, p.z + dz / l * 3);
+    let sx = toward.x - me.x, sy = toward.y - me.y;
+    const sl = Math.hypot(sx, sy) || 1; sx /= sl; sy /= sl;
+    const r = QUEST_ARROW.out + Math.sin(this.time * 4) * QUEST_ARROW.nudge;
+    el.style.transform = `translate(${me.x + sx * r}px, ${me.y + sy * r}px) rotate(${Math.atan2(sy, sx)}rad)`;
   }
 
   /** The enemies whose nameplates are up (your target's, and every one nearby unless Settings → Nameplates says

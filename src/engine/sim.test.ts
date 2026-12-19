@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, homeOf, innNear, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { questWay, awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, homeOf, innNear, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 /** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
 /** A level from when the cap was 30, on today's scale for what unlocks at it (2L − 2: Rend 6 → 10). */
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
@@ -1791,6 +1791,23 @@ describe('levelling pace', () => {
     s.enemies[0].hp = 999; s.enemies[0].maxHp = 999; s.enemies[0].cd = 99;
     let r = run(s, secs(0.3), { strike: true });
     expect(objective(r.s)!.target).toEqual(r.s.enemies[0].pos); // fighting one: it still points to it (the screen hides it when it's in view)
+  });
+
+  it('the active quest (Make Active Quest in the log): the golden arrow head leads to its nearest mob, then back to its giver, and from another zone the way there', () => {
+    const s = take(arena(['goblin', 0, -6], ['goblin', 0, 30]), 'ears');
+    expect(questWay(s)).toBeNull(); // (none made active)
+    let r = step(s, { move: { x: 0, z: 0 }, strike: false, track: 0 });
+    expect(r.state.track).toEqual({ k: 0, quest: 'ears' });
+    for (const e of r.state.enemies) e.state = 'idle'; // (not walking home: out where they can be fought)
+    expect(questWay(r.state)!.target).toEqual(r.state.enemies[0].pos); // the nearest of its mobs
+    r.state.givers[0].status = 'done';
+    expect(questWay(r.state)!.target).toEqual(giverAt(r.state, 0)); // done: back to whoever gave it
+    r.state.givers[0].where = 'snow';
+    expect(questWay(r.state)!.target).not.toEqual(giverAt(r.state, 0)); // (another zone's: the way out towards it)
+    r.state.givers[0] = { ...r.state.givers[0], quest: 'chiefBoars', status: 'taken' };
+    expect(questWay(r.state)).toBeNull(); // a different quest from that giver isn't the one made active
+    r = step(r.state, { move: { x: 0, z: 0 }, strike: false, track: null });
+    expect(r.state.track).toBeNull();
   });
 
   it('mob levels, as in WoW: the gap to yours colours its level and changes the fight both ways (and the XP)', () => {
