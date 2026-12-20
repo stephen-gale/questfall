@@ -28,7 +28,7 @@ interface One { giver?: number; flight?: boolean; fig: Figure; at: Vec; face: nu
 /** What floats over a quest giver, as in WoW: a gold ! (a quest to take), a gold ? (one to hand in), a grey ? (yours,
  *  not done yet), or nothing. */
 export type GiverMark = '!' | '?' | 'grey?' | null;
-export const MARK = { y: 2.9, size: 1.05, bob: 0.1, big: 1.35 };
+export const MARK = { y: 2.9, size: 1.05, bob: 0.1, big: 1.35, bold: 4.5 }; // (bold: the stroke thickening the font's ! and ?, px of 96)
 /** A mark's sprite scale for its texture (the ! and ? drawn with room round them; gold ones `MARK.big` bigger still). */
 export const markScale = (sp: THREE.Sprite, m: Exclude<GiverMark, null>) => { const k = MARK.size * 1.5 * (m === 'grey?' ? 1 : MARK.big); sp.scale.set(k, k * 1.5, 1); };
 /** The green of a flight master with a flight path to teach you (light, mid, dark). */
@@ -53,50 +53,22 @@ export function markTexture(m: Exclude<GiverMark, null> | 'wing' | 'newwing') {
     return t;
   }
   // (The ! and ?: drawn in a canvas half as big again as the wing's, room round them for the gold ones' glow, so a new
-  // player can't miss them: Steve's kids, 2026-12-19. Drawn as shapes, not a font (Steve 2026-12-20: the ? "looks like
-  // a default font"): a tapering bar or a swelling hook with a ball end, a round dot, bevelled light above, dark below.)
+  // player can't miss them: Steve's kids, 2026-12-19. The font's heaviest weight, thickened further by a stroke in the
+  // same gold: Steve 2026-12-20 wanted it bolder; a hand-drawn ? looked droopy.)
   c.width = 96; c.height = 144;
-  const shape = glyphPath(m === '!' ? '!' : '?'), grey = m === 'grey?';
-  const [hi, mid, lo, rimHi, rimLo] = grey ? ['#e4e4e4', '#b8b8b8', '#7c7c7c', '#ffffff', '#4a4a4a'] : ['#fff27a', '#ffd200', '#c88a00', '#fffbd0', '#7a4c00'];
-  if (!grey) { g.save(); g.shadowColor = '#ffd200'; g.shadowBlur = 18; g.fillStyle = mid; g.fill(shape); g.fill(shape); g.restore(); } // (a gold glow)
-  g.save(); g.shadowColor = '#000000d8'; g.shadowBlur = 8; g.shadowOffsetY = 2; g.fillStyle = lo; g.fill(shape); g.fill(shape); g.restore();
-  g.save(); g.clip(shape);
-  g.fillStyle = rimLo; g.fillRect(0, 0, 96, 144); // (the bevel: dark under and right,
-  g.translate(-2, -2); g.fillStyle = rimHi; g.fill(shape); g.translate(2, 2); // light over and left,
-  g.translate(-1.5, -1.5); g.clip(shape); g.translate(3, 3); g.clip(shape); g.translate(-1.5, -1.5); // the face between)
-  const grad = g.createLinearGradient(0, 18, 0, 126); grad.addColorStop(0, hi); grad.addColorStop(0.5, mid); grad.addColorStop(1, lo);
-  g.fillStyle = grad; g.fillRect(0, 0, 96, 144); g.restore();
+  const ch = m[m.length - 1];
+  g.font = '900 92px "Arial Black", Impact, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineJoin = 'round'; g.lineWidth = MARK.bold;
+  const grad = g.createLinearGradient(0, 30, 0, 118);
+  if (m === 'grey?') { grad.addColorStop(0, '#d8d8d8'); grad.addColorStop(1, '#8a8a8a'); } else { grad.addColorStop(0, '#fff27a'); grad.addColorStop(0.55, '#ffd200'); grad.addColorStop(1, '#c88a00'); }
+  g.fillStyle = grad; g.strokeStyle = grad;
+  const draw = () => { g.strokeText(ch, 48, 70); g.fillText(ch, 48, 70); };
+  if (m !== 'grey?') { g.shadowColor = '#ffd200'; g.shadowBlur = 18; draw(); draw(); } // (a gold glow)
+  g.shadowColor = '#000000d8'; g.shadowBlur = 8; g.shadowOffsetY = 2; draw(); draw();
+  g.shadowColor = 'transparent'; draw(); // (once more without the shadow, so the stroke and the fill read as one)
   t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   markTex.set(m, t);
   return t;
-}
-
-/** The ! or ? as one filled shape in a 96 × 144 canvas: a pen of changing width run along its line (circles swept
- *  along it), and the dot under it. */
-export function glyphPath(m: '!' | '?') {
-  const p = new Path2D(), dab = (x: number, y: number, r: number) => { p.moveTo(x + r, y); p.arc(x, y, r, 0, Math.PI * 2); };
-  const sweep = (pts: number[][], width: (t: number) => number) => {
-    // (a chain of cubic Béziers, each [x0, y0, x1, y1, x2, y2, x3, y3], the pen's radius by t along the whole run)
-    const n = 60;
-    pts.forEach((b, j) => { for (let i = 0; i <= n; i++) {
-      const u = i / n, v = 1 - u, k = [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u];
-      dab(k[0] * b[0] + k[1] * b[2] + k[2] * b[4] + k[3] * b[6], k[0] * b[1] + k[1] * b[3] + k[2] * b[5] + k[3] * b[7], width((j + u) / pts.length));
-    } });
-  };
-  if (m === '!') {
-    sweep([[48, 30, 48, 52, 48, 72, 48, 92]], t => 16.5 - 7 * t); // (wide at the top, tapering down)
-    dab(48, 116, 11.5);
-  } else {
-    sweep([
-      [26, 50, 25, 30, 40, 24, 50, 24], // (from the ball end up over the top,
-      [64, 24, 73, 33, 71, 47],         //  round the right,
-      [69, 59, 52, 62, 49, 75],         //  in to the stem,
-      [48, 80, 48, 86, 48, 92],         //  and down)
-    ].map((b, j, a) => j ? [a[j - 1][a[j - 1].length - 2], a[j - 1][a[j - 1].length - 1], ...b] : b),
-    t => t < 0.12 ? 14 - 38 * t : t < 0.5 ? 9.4 + 8 * (t - 0.12) : 12.5 - 8 * (t - 0.5)); // (ball end, thin over the top, swelling round the right, narrowing to the stem)
-    dab(48, 116, 11.5);
-  }
-  return p;
 }
 
 export class Folk {
