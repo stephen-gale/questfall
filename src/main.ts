@@ -669,7 +669,7 @@ async function start() {
     // A green dropping 6 m ahead of the warrior, to see its flight.
     window.__doll = (k: string) => { dollKey = k as ModelKey; characterScreen(); };
     (window as unknown as { __char: unknown }).__char = () => characterScreen(); // (the home screen has no Character button now)
-    (window as unknown as { __bags: unknown }).__bags = () => bagScreen();
+    (window as unknown as { __bags: unknown }).__bags = () => bagScreen(); (window as unknown as { __ach: unknown }).__ach = (i = 0) => achieved(ACHIEVEMENTS[i]); // (an achievement banner, for checking it)
     (window as unknown as { __profile: unknown }).__profile = () => profile; // (to fill the bag, buy bags, for checks)
     (window as unknown as { __inn: unknown }).__inn = () => openInn(); // (the innkeeper's card, without walking to the tavern)
     (window as unknown as { __shop: unknown }).__shop = () => shopScreen(); // (the merchant's screen, without walking to the market)
@@ -683,9 +683,9 @@ async function start() {
     el.addEventListener('animationend', () => el.remove());
     while (box.children.length > 4) box.firstElementChild!.remove();
   };
-  const showBanner = (text: string, sub = '') => {
-    banner.innerHTML = `<span class="t">${text}</span>${sub ? `<small>${sub}</small>` : ''}`;
-    banner.classList.toggle('levelup', !!sub);
+  const showBanner = (text: string, sub = '', ach = false) => {
+    banner.innerHTML = `${ach ? `<i class="emb">${gameIcon('trophy')}</i>` : ''}<span class="t">${text}</span>${sub ? `<small>${sub}</small>` : ''}`;
+    banner.classList.toggle('levelup', !!sub); banner.classList.toggle('ach', ach);
     banner.classList.remove('show'); void banner.offsetWidth; banner.classList.add('show');
   };
 
@@ -1316,8 +1316,8 @@ async function start() {
   const nextAchieved = () => {
     const a = achQueue.shift();
     if (!a) { achBusy = false; return; }
-    achBusy = true; showBanner(a.name, 'Achievement earned'); sfx.clear();
-    setTimeout(nextAchieved, 2800);
+    achBusy = true; showBanner(a.name, 'Achievement earned', true); sfx.achievement();
+    setTimeout(nextAchieved, 5200); // (Steve, 2026-12-20: held long enough to read, the trophy over it)
   };
   /** A tooltip over the Character screen, by the item tapped (above it if there's room, else below): tap outside to
    *  close it. The page itself stays put. */
@@ -1754,7 +1754,7 @@ async function start() {
     show(`<h1>Credits</h1>
       ${who('Models', ['KayKit by Kay Lousberg: Adventurers, Skeletons, Dungeon, Medieval Hexagon, Forest Nature, Resource Bits, Halloween Bits, Fantasy Weapons Bits (CC0)', 'Quaternius: goblin, Ultimate Animated Animals, Ultimate Animated Character Pack, Ultimate Monsters, Fantasy Props MegaKit, Ultimate Nature Pack, Easy Animated Enemy Pack, Nature Crops Pack, Animated Dinosaurs (CC0)'])}
       ${who('Sound', ['Kenney: Impact Sounds, RPG Audio', 'MedicineStorm: Medieval Weapon Sounds', 'StarNinjas, Almitory, EZduzziteh, qubodup, TinyWorlds, IgnasD, HaelDB, untamedpixels (OpenGameArt, CC0)'])}
-      ${who('Music', ['Tsorthan Grove: Shades of a Forest, Moonlit Lullaby for the Lost, Moonlit Clouds, The Forest of No Memory, Lanterns in the Hollowed Forest, Pale Season, Mevalian Winter, Kingdom of Icereach, Sleep & Snow, Shores of Imagination, The Winged Forest', 'Umplix: Ambience of a Fallen Age, Haunted Memories', 'congusbongus: Cathedral in the Forest, Ancient Caverns, A Lurking Evil', 'Tozan: Caught in the Desert Plains, Jungle Sway 1, Kothari Forest Glade Area', 'Yoiyami: Sunset Plains, First Light Particles', 'SpringySpringo: Ambient/Loading Screen Music Pack', 'Spring Spring: Spring\'s Pastorales', 'The Oracle: Mists in the Elven Lands', 'Wolfgang_: At Home (Orchestral)', 'Holizna: Quiet Village', 'Sen: A Dreamy Forest', '1khaled_khalil1: Among Mountains', 'Paul Wortmann: Dark Cavern Ambient', 'Eldritch Grim: Lost in the Desert', 'NBJDLukasAbsolute: Merchants and Sea Salt', 'TAD: Unexplored (Orchestra)', 'DST: GrassLands Theme (OpenGameArt, CC0)'])}
+      ${who('Music', ['Tsorthan Grove: Shades of a Forest, Moonlit Lullaby for the Lost, Moonlit Clouds, The Forest of No Memory, Lanterns in the Hollowed Forest, Pale Season, Mevalian Winter, Kingdom of Icereach, Sleep & Snow, Shores of Imagination, The Winged Forest', 'Umplix: Ambience of a Fallen Age, Haunted Memories', 'congusbongus: Cathedral in the Forest, Ancient Caverns, A Lurking Evil', 'Tozan: Caught in the Desert Plains, Jungle Sway 1, Kothari Forest Glade Area', 'Yoiyami: Sunset Plains', 'SpringySpringo: Ambient/Loading Screen Music Pack', 'Spring Spring: Spring\'s Pastorales', 'The Oracle: Mists in the Elven Lands', 'Wolfgang_: At Home (Orchestral)', 'Holizna: Quiet Village', 'Sen: A Dreamy Forest', '1khaled_khalil1: Among Mountains', 'Paul Wortmann: Dark Cavern Ambient', 'Eldritch Grim: Lost in the Desert', 'NBJDLukasAbsolute: Merchants and Sea Salt', 'TAD: Unexplored (Orchestra) (OpenGameArt, CC0)'])}
       ${who('Icons', [`game-icons.net by ${ICON_AUTHORS.map(a => a[0].toUpperCase() + a.slice(1)).join(', ')} (CC BY 3.0)`])}
       ${who('Fonts', ['Marcellus by Astigmatic, Metamorphous by Sorkin Type, Spectral by Production Type, Alegreya Sans by Huerta Tipográfica (SIL Open Font License)'])}
       <button id="back">Back</button>`, true);

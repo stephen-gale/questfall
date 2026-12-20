@@ -374,8 +374,19 @@ export const sfx = {
   bossRises() {
     if (has('u_bossRises')) { play('u_bossRises', 0.9, { vary: 0, wet: 0.3 }); return; }
     burst('lowpass', 300, 60, 1.6, 0.9); tone('sawtooth', 82, 98, 1.4, 0.18); tone('sawtooth', 123, 147, 1.4, 0.1); },
-  /** A camp cleared, an achievement earned: an old horn blown (recorded). */
+  /** A camp cleared: an old horn blown (recorded). */
   clear() { if (has('u_clear')) { play('u_clear', 0.45, { vary: 0, wet: 0.3 }); return; } [523, 659, 784, 1047].forEach((f, k) => tone('triangle', f, f, 0.35, 0.18, k * 0.09)); },
+  /** An achievement earned (Steve, 2026-12-20: the horn it had sounded like a debuff): a harp's glissando rising into a
+   *  bright enchanted shimmer, a hand bell ringing a major arpeggio up over it (all recorded; tones until they load). */
+  achievement() {
+    if (has('u_questReady') && has('u_questItem')) {
+      play('u_questReady', 0.55, { vary: 0, wet: 0.3 });
+      if (has('u_shrine')) play('u_shrine', 0.45, { vary: 0, wet: 0.35, delay: 0.12 });
+      [1, 1.26, 1.5, 2].forEach((r, k) => play('u_questItem', 0.32 - k * 0.03, { rate: 1.12 * r, vary: 0, wet: 0.3, delay: 0.2 + k * 0.11 }));
+      return;
+    }
+    [523, 659, 784, 1047, 1319].forEach((f, k) => { tone('triangle', f, f, 0.6, 0.1, k * 0.09); tone('sine', f * 2, f * 2, 0.5, 0.025, k * 0.09); });
+  },
   die() {
     if (has('u_die')) { play('u_die', 0.8, { vary: 0, wet: 0.3 }); play('plateHeavy', 0.8, { rate: 0.8, delay: 0.35 }); return; }
     play('body', 1.3, { rate: 0.7, wet: 0.3 }); play('plateHeavy', 0.9, { rate: 0.8, delay: 0.25 }); },
