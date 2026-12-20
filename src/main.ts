@@ -727,9 +727,7 @@ async function start() {
     const w = 230, x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
     say.style.left = `${x}px`; say.style.top = `${Math.max(60, r.top - GHOST_ABOVE)}px`;
     ghostEl.querySelector('span')!.textContent = 'Hold the big button and drag to move';
-    const lb = $('ghostlefty'); lb.textContent = lefty() ? 'Right-handed' : 'Left-handed';
   };
-  $('ghostlefty').addEventListener('click', () => { localStorage.setItem(LEFTY_KEY, lefty() ? '0' : '1'); placeButtons(); });
   let movedFor = 0;
   // Auto attack on: the weapon's disc on the portrait, pulsing (as WoW's Attack button).
   $('atk').innerHTML = gameIcon(!isRanged(CLS) ? 'strike' : CLS === 'archer' ? 'ranged_bow' : 'ranged_wand');
