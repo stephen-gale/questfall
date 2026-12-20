@@ -1053,6 +1053,25 @@ describe('a run', () => {
     expect(picked).toContain('blue');
   });
 
+  it('Questfall: with the bag full, a grey comes as copper; a body from before gives up what it holds, wherever you are', () => {
+    const s = sure(arena(['goblin', 0, -1.2]));
+    s.bounty = true; s.enemies[0].rare = 'Gorefang'; // (a rare: always a grey)
+    s.enemies[0].hp = 1; s.fx = { ...s.fx, expertise: 1 };
+    const r = run(s, secs(5), { strike: true, bagRoom: 0, bagFull: true });
+    expect(r.events.some(e => e.type === 'pickup' && e.item.rarity === 'poor')).toBe(false);
+    expect(r.events.some(e => e.type === 'coin')).toBe(true);
+    expect(r.s.enemies.some(e => e.items?.length)).toBe(false);
+    // A body left from an older build, far off, with an ear and a grey in it.
+    const o = structuredClone(s); take(o, 'ears'); o.givers[0].have = 0;
+    const old = structuredClone(o.enemies[0]);
+    Object.assign(old, { id: 998, state: 'dead', hp: 0, t: 50, rare: undefined, pos: { x: O.x + 60, z: O.z + 60 }, loot: ['ears'], items: [{ id: 5000, kind: 'junk', name: 'Rag', level: 1, rarity: 'poor', value: 3, suffixes: [], stats: {} }] });
+    o.enemies.push(old);
+    const g = run(o, 1);
+    expect(g.s.givers[0].have).toBe(1);
+    expect(g.events.some(e => e.type === 'pickup' && e.item.name === 'Rag')).toBe(true);
+    expect(g.s.enemies.find(e => e.id === 998)?.items ?? []).toHaveLength(0);
+  });
+
   it('a kill counts for every quest taken that wants it (not those only on offer)', () => {
     const s = sure(arena(['goblin', 0, -1.2]));
     s.givers = [{ quest: 'chiefGoblins', have: 0, status: 'taken', where: 'forest' }, { quest: 'chiefWolves', have: 0, status: 'taken', where: 'forest' }, { quest: 'ears', have: 0, status: 'offer', where: 'forest' }];

@@ -10,7 +10,7 @@ import type { CampState, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, P
 import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, ZONE_MARKS, type MarkKind } from './landmarks';
 import { pointsAt, TALENT_LEVEL, DIFFICULTY, EASY, NORMAL, crushing, glancing, hitTable, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
-import { BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
+import { BASE_OF, LOOT, EPIC, sellPrice, isCaster, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, route } from './nav';
 import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
 import { BIOME_LABEL } from './names';
@@ -518,7 +518,9 @@ let bagRoom = Infinity;
 function intoBody(s: State, body: Enemy, item: Item, ev: GameEvent[]) {
   if (s.bounty) {
     if (item.rarity !== 'poor') { dropItem(s, body.pos, ev, 0, false, false, item); s.loot[s.loot.length - 1].lie = ARPG.lie; return; }
-    if (bagRoom > 0) { bagRoom--; take(s, item, ev); return; }
+    if (bagRoom > 0) { bagRoom--; take(s, item, ev); }
+    else ev.push({ type: 'coin', amount: sellPrice(item), pos: { ...body.pos } }); // (the bag full: what a merchant would give for it)
+    return;
   }
   (body.items ??= []).push(item);
   ev.push({ type: 'bodyDrop', id: body.id, pos: { ...body.pos }, item });
@@ -1121,9 +1123,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   updateCamps(s, ev);
   updateLair(s, ev);
   updateOutlaw(s, ev);
-  // (Last Stand: bodies by you give up what's in them by themselves, a moment after they fall: no Loot button to press.)
-  const room = input.bagRoom ?? (input.bagFull ? 0 : Infinity);
-  if (s.bounty && s.phase === 'fight' && !input.loot && s.enemies.some(e => lootable(e) && e.t > ARPG.loot && (room > 0 || !!e.loot?.length || !!e.coin) && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) <= CORPSE.reach)) loot(s, ev, room); // (a full bag: only its quest items and coin)
+  if (s.bounty) for (const e of s.enemies) if (lootable(e)) emptyBody(s, e, ev); // (Questfall: nothing waits in a body, Steve 2026-12-20; bodies from older builds or a full bag included)
   if (s.globes?.length && s.phase === 'fight') s.globes = s.globes.filter(g => {
     if (Math.hypot(g.pos.x - p.pos.x, g.pos.z - p.pos.z) > ARPG.globeReach || p.hp <= 0) return true;
     const heal = Math.round(p.maxHp * ARPG.globeHeal); p.hp = Math.min(p.maxHp, p.hp + heal);
@@ -2473,6 +2473,23 @@ function loot(s: State, ev: GameEvent[], room = Infinity) {
   if (full) ev.push({ type: 'bagFull' });
   if (coin) ev.push({ type: 'coin', amount: coin, pos: { ...p } });
   ev.push({ type: 'looted', ids: bodies.map(e => e.id), pos: { ...p } });
+}
+
+/** Questfall: what's in a body (from an older build, or a grey with the bag full) given up wherever you are, as at the
+ *  kill: quest items counted, copper and greys in (a grey with no room as copper), greens and better onto the ground. */
+function emptyBody(s: State, e: Enemy, ev: GameEvent[]) {
+  if (e.coin) { ev.push({ type: 'coin', amount: e.coin, pos: { ...e.pos } }); e.coin = 0; }
+  for (const id of e.loot ?? []) {
+    const g = s.givers.find(g => g.quest === id && g.status === 'taken'), q = g && questDef(s, id);
+    if (!g || !q || g.have >= q.need) continue;
+    g.have++;
+    ev.push({ type: 'questItem', id, pos: { ...e.pos }, have: g.have, need: q.need });
+    if (g.have >= q.need) questReady(s, g, ev);
+  }
+  e.loot = [];
+  const items = e.items ?? []; e.items = [];
+  for (const item of items) intoBody(s, e, item, ev);
+  e.t = 0; // (it lies a moment longer, then sinks away)
 }
 
 /** Whether Loot would do anything where you stand (the button shows then). */
