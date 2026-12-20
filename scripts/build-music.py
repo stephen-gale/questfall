@@ -60,9 +60,9 @@ MUSIC = {
     'cove_2': ('r-music-20/merchants-and-sea-salt/merchants_and_sea_salt.wav', 0),  # NBJDLukasAbsolute
     'canyons': ('r-music-29/ambientloading-screen-game-music-pack/monoliths.mp3', 0),  # SpringySpringo
     'canyons_2': ('r-music-67/unexplored-short-ver-orchestra-music/Unexplored short ver.mp3', 0),  # TAD
-    # The Verdant Fells (the Hinterlands).
-    'hinterlands': ('r-music-4/first-light-particles-%E2%80%93-cc0-atmospheric-pianoambient-track/first_light_particles_0.wav', 0),  # Yoiyami
-    'hinterlands_2': ('r-music-80/grasslands-theme/DST-GrassLands.mp3', 0),  # DST
+    # The Verdant Fells (the Hinterlands): tranquil woodwinds and strings (Steve 2026-12-20: the old pair sounded synthy).
+    'hinterlands': ('r-music-60/springs-pastorales/spring_-_pastorale_iv_0.ogg', 0),  # Spring Spring
+    'hinterlands_2': ('r-music-60/springs-pastorales/spring_-_pastorale_i_0.ogg', 0),  # Spring Spring
     # The Jadeblight Weald (Felwood).
     'felwood': ('r-music-44/the-winged-forest/the_winged_forest.mp3', 0),  # Tsorthan Grove
     'felwood_2': ('r-music-29/ambientloading-screen-game-music-pack/caller_0.mp3', 0),  # SpringySpringo
