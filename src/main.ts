@@ -490,7 +490,7 @@ async function start() {
     return { icon: '', name: 'Welcome to Questfall', kind: '', seen: () => { profile.welcomed = true; }, ok: "Let's go", line: '',
       body: tip('<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" class="ring"/><circle cx="31" cy="17" r="8.5" class="knob"/></svg>', 'Moving', moveMode() === 'arrows' ? 'Use the arrows. Drag anywhere else to look around.' : moveMode() === 'pad' ? 'Use the joystick, or drag anywhere on the screen.' : `Drag the ${big} button.`)
         + tip(`<span class="bigic">${iconFor(BIG, mods(state).weapon)}</span>`, 'Attacking', `You attack by yourself once an enemy is in reach. ${big} builds ${res}, then needs a moment before it's ready again.`)
-        + tip('<span class="bang">!</span>', 'Quests', 'Tap people with a <b class="gold">!</b> over their head to take their quests.')
+        + tip('<span class="bang">!</span>', 'Quests', `Take them from the board by the flight master in ${esc(CITY_NAME)}, and hand them in there.`)
         + '<p class="bye">Have fun and enjoy adventuring!</p>' };
   };
   /** Walking out of a wild zone's settlement with no quest taken while its folk have some to give (Steve, 2026-12-19):

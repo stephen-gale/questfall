@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boardAt, boardZones, bountyZones, tracked, packSize, questWay, awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { boardAt, boardZones, bountyZones, tracked, packSize, questWay, awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverHere, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 /** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
 /** A level from when the cap was 30, on today's scale for what unlocks at it (2L − 2: Rend 6 → 10). */
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
@@ -434,7 +434,7 @@ describe('the world', () => {
     for (const k of ZONES) for (const seed of [11, 12]) {
       const z = zone(zoneSeed(seed, k)), t = z.town!;
       expect(t, k).toBeTruthy(); expect([t.wide, t.deep]).toEqual([48, 32]);
-      expect(t.givers).toHaveLength(3); expect(t.folk.filter(f => f.giver !== undefined)).toHaveLength(3);
+      expect(t.givers).toHaveLength(3); expect(t.folk.filter(f => f.giver !== undefined)).toHaveLength(0); // (spots only: every quest is the board's in the city (Steve 2026-12-20))
       for (const g of t.givers) expect(inTown(t, g, -1), `${k} ${seed}`).toBe(true);
       expect(inTown(t, z.flight.at, -1)).toBe(true); expect(inTown(t, z.start, -1)).toBe(true);
       expect(t.flight.roost && t.pieces.some(p => p.kind === 'lm_hay_roost')).toBe(true); // (the flight master's gryphon)
@@ -488,7 +488,7 @@ describe('the world', () => {
       // (One quest giver, the gate warden just inside the grand north gate; the rest are out in the settlements.)
       const north = t.gates.find(g => g.side === 'n')!;
       expect(t.givers).toHaveLength(1); expect(t.givers[0].z - north.at.z).toBeGreaterThan(3); expect(Math.hypot(t.givers[0].x - north.at.x, t.givers[0].z - north.at.z)).toBeLessThan(10);
-      expect(t.folk.filter(f => f.giver !== undefined).map(f => f.kind)).toEqual(['folk_guard_human']);
+      expect(t.folk.filter(f => f.giver !== undefined || f.kind === 'folk_guard_human')).toHaveLength(0); // (the warden's gone: the board gives every quest)
       // Its zone is just the walls and the forest round them (on the maps; no scenery past what you'd see).
       const z = zone(zoneSeed(seed, 'town'));
       expect(z.bounds!.x1 - z.bounds!.x0).toBeLessThan(140); expect(inTown(t, { x: (z.bounds!.x0 + z.bounds!.x1) / 2, z: (z.bounds!.z0 + z.bounds!.z1) / 2 })).toBe(true);
@@ -1487,6 +1487,8 @@ describe('bounties (Last Stand, as Diablo 3\'s)', () => {
     const [k] = bountyZones(s);
     r = flyTo(s, k);
     expect(r.s.givers).toHaveLength(BOUNTY.board);
+    expect(r.s.givers.some((_, j) => giverHere(r.s, j))).toBe(false); // (no one in the settlement takes them or hands them in (Steve 2026-12-20))
+    expect(objectives(r.s).some(o => r.s.givers.some((_, j) => { const p = giverAt(r.s, j); return p.x === o.x && p.z === o.z; }))).toBe(false); // (the arrow's on the quest, not a settlement giver)
     const xp0 = r.s.xp + r.s.level * 1e6;
     const g = r.s.givers.find(x => x.where === k)!;
     g.have = questDef(r.s, g.quest).need; g.status = 'done';
@@ -2752,12 +2754,8 @@ describe('the quests\' story (Steve, 2026-12-17)', () => {
     for (const q of QUESTS) { const w = questStory(q, c, 2); expect(w.tell + w.wait + w.done, q.id).not.toContain('{'); }
   });
 
-  it('a settlement\'s givers are drawn as themselves, the same figures every visit', async () => {
-    const { giverOf } = await import('./story');
-    for (const seed of [3, 4]) {
-      const z = zone(zoneSeed(seed, 'plains'));
-      for (let k = 0; k < 3; k++) expect(z.town!.folk.find(f => f.giver === k)!.kind).toBe(giverOf('plains', k).look);
-    }
+  it('no one in a settlement gives or takes quests: the board in the city does (Steve 2026-12-20)', () => {
+    for (const seed of [3, 4]) for (const k of ['plains', 'forest', 'swamp'] as const) expect(zone(zoneSeed(seed, k)).town!.folk.filter(f => f.giver !== undefined)).toHaveLength(0);
   });
 });
 

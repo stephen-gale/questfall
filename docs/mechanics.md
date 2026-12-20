@@ -818,8 +818,9 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   the vibe of the zone"). Laid out with the zone: **48 × 32 m** (was the first town's 32 × 24; grown 2026-12-17 so its buildings, drawn bigger, have room; a tower at each corner, the
   south wall low) with its gates **open**, a well, two homes by the gate, a market (the only place to sell) and a tavern (its inn, where you can set your Hearthstone), a church, lumber mill,
   windmill or blacksmith, and two more homes (as many as fit); two guards inside the first gate, folk at doors and by the
-  well, one or two walking; the **flight master** inside, near the first gate; **three quest givers** about its middle,
-  at least 4 m apart (the quests, when the quests are in this zone; otherwise just townsfolk). The city has none.
+  well, one or two walking; the **flight master** inside, near the first gate. **No quest givers** (Steve 2026-12-20): every
+  quest is taken and handed in at the board in the city (`giverHere` is false with `State.bounty`; `givers` keeps only the
+  three spots, for where you first stand).
   One of its north corner towers is a watchtower. A name of its own (one of 22, never a city's), and its own roof colour. No camp within 26 m of its middle or 14 m of
   its walls; the peaks' lava, the cove's sea and the swamp's water keep clear of it too.
   - **In the Highbough Wilds**, in the first chunk, against the north side of the forest's south edge: a gate toward each of its

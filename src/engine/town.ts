@@ -439,15 +439,16 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   }
   for (let k = givers.length; !city && k < GIVER_SPOTS; k++) givers.push({ x: c.x + (k - 1) * 2.5, z: c.z + 2.5 }); // (never short of room, but just in case)
   const giverKinds = ['folk_elder_human', 'folk_lady_human', 'folk_cook_human', 'folk_man_dwarf', 'folk_lass_gnome', 'folk_man_human', 'folk_elder_nightelf', 'folk_elder_human', 'folk_knight_dwarf'];
-  // (Each settlement's givers are the same people every visit, drawn as themselves: story.ts, `looks`.)
-  givers.forEach((g, k) => { const any = giverKinds.splice(Math.floor(gr() * giverKinds.length), 1)[0]; folk.push({ kind: looks?.[k] ?? any, at: g, face: Math.atan2(c.x - g.x, c.z - g.z), giver: k }); });
+  // (No one stands there now: every quest comes from and goes back to the board in the city (Steve 2026-12-20). The spots
+  // are kept, and the draw from `gr`, so the rest of the settlement is laid out as it was.)
+  givers.forEach(() => { void looks; giverKinds.splice(Math.floor(gr() * giverKinds.length), 1); });
   // The city's one quest giver, the gate warden (HERALD): just inside the grand north gate, a guard who sends a new
   // character, back from their trainer, on to Lionsford (by the road through the gate, or by gryphon). (No random
   // numbers: the rest of the city as it was.)
   if (grand) {
     const at = { x: grand.at.x + HERALD.side, z: grand.at.z + HERALD.in };
     givers.push(at);
-    folk.push({ kind: 'folk_guard_human', at, face: Math.atan2(-HERALD.side, 4), giver: 0 });
+    // (Not drawn: no quests but the board's (Steve 2026-12-20). The spot kept for anything that still points there.)
   }
   return { name, wide, deep, colour, x: mid.x, z: mid.z, gates: shown, streets, lanes, start, pieces, folk, givers, hearth, flight };
 }

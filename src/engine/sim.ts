@@ -542,7 +542,7 @@ export const trainerOf = (s: State) => townOf(s).pieces.find(q => q.kind.startsW
 /** Where a quest giver stands: in their zone's settlement (only there, so only while you're in that zone). */
 export const giverAt = (s: State, k: number): Vec => { const g = s.givers[k], m = g && awayAt(g); return m ? contactAt(s.worldSeed, m) : zone(s.worldSeed).town?.givers[g?.at ?? k] ?? zone(s.worldSeed).flight.at; };
 /** Whether a giver stands in the zone you're in. */
-export const giverHere = (s: State, k: number) => !!s.givers[k] && s.givers[k].where === hereKind(s) && !!zone(s.worldSeed).town;
+export const giverHere = (s: State, k: number) => !s.bounty && !!s.givers[k] && s.givers[k].where === hereKind(s) && !!zone(s.worldSeed).town; // (the board's quests have no one out in the zones (Steve 2026-12-20))
 /** Whether you're in a zone with quest givers (any wild zone's settlement). */
 export const atQuests = (s: State) => s.givers.some((_, k) => giverHere(s, k));
 
@@ -1672,7 +1672,7 @@ export function objectives(s: State, mobs = true): Vec[] {
   // (Off to your class trainer: in the city, their building's door.)
   if (here === 'town' && s.givers.some(g => g.quest === 'trainer' && g.status === 'done')) { const t = trainerOf(s); if (t) out.push(doorOf(t)); }
   // (In the city, all there is to do is fly out: the flight master.)
-  if (!out.length && !atQuests(s)) return [onward(s, z)];
+  if (!out.length && (s.bounty ? here === 'town' : !atQuests(s))) return [onward(s, z)];
   for (const g of s.givers) if (g.status === 'taken' && g.where === here) out.push(...takenGoals(s, z, g, mobs));
   // A quest done: back to its giver. Nothing taken (or nothing left to find): the givers with quests on offer.
   s.givers.forEach((g, k) => { if (g.status === 'done' && g.quest !== 'trainer' && giverHere(s, k)) out.push(giverAt(s, k)); });
