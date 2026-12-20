@@ -159,7 +159,7 @@ addEventListener('pointerdown', () => unlockAudio(), { once: true, capture: true
 /** Left-handed (Settings → Gameplay, Last Stand): the cluster on the left, mirrored (its box is BUTTONS_W wide), the bag and Hearthstone on the right. */
 /** The bounty board: how far from the city's flight master (west, south), which way it faces, and how near a tap (px) opens it. */
 /** The bounty board (where: boardAt in the engine): which way it faces, how near a tap counts (px), its ! `mark` high. */
-const BOARD_AT = { face: 0, tap: 46, mark: 3.4 };
+const BOARD_AT = { face: 0, tap: 46, mark: 3.8 };
 /** How far above the big button a new character's move hint sits (px), clear of the ability buttons round it. */
 const GHOST_ABOVE = 180;
 /** No world map: the minimap opens only the zone's own map (Steve 2026-12-20). */
@@ -1457,7 +1457,7 @@ async function start() {
     const at = boardSpot(); boardMesh.visible = !!at;
     if (!at) return;
     boardMesh.position.set(at.x, heightAt(at.x, at.z), at.z); boardMesh.rotation.y = BOARD_AT.face;
-    const mark = boardMesh.getObjectByName('mark') as THREE.Sprite, hand = bountiesReady(state); mark.visible = hand || state.givers.some(g => g.status === 'offer'); const tex = markTexture(hand ? '?' : '!'); if (mark.material.map !== tex) { mark.material.map = tex; markScale(mark, hand ? '?' : '!'); } mark.position.y = BOARD_AT.mark + Math.sin(performance.now() / 1000 * 2.2) * MARK.bob;
+    const mark = boardMesh.getObjectByName('mark') as THREE.Sprite, hand = bountiesReady(state); mark.visible = hand || state.givers.some(g => g.status === 'offer'); const tex = markTexture(hand ? '?' : '!'); if (mark.material.map !== tex) { mark.material.map = tex; markScale(mark, hand ? '?' : '!'); } mark.position.y = BOARD_AT.mark + Math.sin(performance.now() / 1000 * MARK.speed) * MARK.bob;
   };
   /** The board's card: each zone on it with its three bounties, and Take; those you hold, to fly to. */
   const openBoard = () => {

@@ -28,7 +28,7 @@ interface One { giver?: number; flight?: boolean; fig: Figure; at: Vec; face: nu
 /** What floats over a quest giver, as in WoW: a gold ! (a quest to take), a gold ? (one to hand in), a grey ? (yours,
  *  not done yet), or nothing. */
 export type GiverMark = '!' | '?' | 'grey?' | null;
-export const MARK = { y: 2.9, size: 1.05, bob: 0.1, big: 1.35, bold: 4.5 }; // (bold: the stroke thickening the font's ! and ?, px of 96)
+export const MARK = { y: 2.9, size: 1.05, bob: 0.25, speed: 1.8, big: 1.35, bold: 4.5 }; // (bold: the stroke thickening the font's ! and ?, px of 96)
 /** A mark's sprite scale for its texture (the ! and ? drawn with room round them; gold ones `MARK.big` bigger still). */
 export const markScale = (sp: THREE.Sprite, m: Exclude<GiverMark, null>) => { const k = MARK.size * 1.5 * (m === 'grey?' ? 1 : MARK.big); sp.scale.set(k, k * 1.5, 1); };
 /** The green of a flight master with a flight path to teach you (light, mid, dark). */
@@ -248,7 +248,7 @@ export class Folk {
     // (Only near the town: out of sight, they wait.)
     // (Those out in the zone: they turn to you as you come near, their marks bobbing.)
     for (const o of this.out) {
-      o.mark.position.y = heightAt(o.at.x, o.at.z) + MARK.y + Math.sin(now * 2.2 + o.giver) * MARK.bob;
+      o.mark.position.y = heightAt(o.at.x, o.at.z) + MARK.y + Math.sin(now * MARK.speed + o.giver) * MARK.bob;
       if (!o.fig) continue;
       const dx = me.x - o.at.x, dz = me.z - o.at.z, d = Math.hypot(dx, dz);
       if (d > 70) continue;
@@ -257,7 +257,7 @@ export class Folk {
     }
     this.group.visible = !!this.town && Math.hypot(me.x - this.town.x, me.z - this.town.z) < 60 * SIGHT.k + this.reach;
     if (!this.group.visible) return;
-    this.marks.forEach((sp, k) => { if (sp) sp.position.y = MARK.y + Math.sin(now * 2.2 + k) * MARK.bob; });
+    this.marks.forEach((sp, k) => { if (sp) sp.position.y = MARK.y + Math.sin(now * MARK.speed + k) * MARK.bob; });
     this.frameN++;
     for (const [k, o] of this.list.entries()) {
       const dx = me.x - o.at.x, dz = me.z - o.at.z, d = Math.hypot(dx, dz);
