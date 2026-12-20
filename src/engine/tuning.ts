@@ -1056,7 +1056,7 @@ export const ARPG = { pack: 3, hp: 0.45, damage: 0.55, xp: 0.4, swing: 0.6, spla
 /** Bounties (Last Stand, as Diablo 3's): each wild zone's three quests are yours as you arrive, only fighting ones
  *  (`kinds`); each is paid as it's done, wherever you are, and once all three are, the bounty cache: `cache` pieces,
  *  each a blue by `blue` (Steve 2026-12-19: as a WoW boss, about two pieces), and `xp` × a quest's XP. */
-export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[], cache: 2, blue: 0.5, xp: 1, tries: 8 };
+export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[], cache: 2, blue: 0.5, xp: 1, tries: 8, board: 3, scale: 2 }; // (board: zones on the bounty board at once; scale: the mobs' base over your level, so Normal's are your level: mobBase)
 
 /** At most this many enemies swing at you at once; the rest circle, waiting their turn. */
 export const ATTACKERS = 7;

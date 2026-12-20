@@ -49,6 +49,7 @@ export const questsIn = (s: State, k: ZoneKind) => s.recent.done?.[k as Ground] 
  *  and the old "3 quests in the zone before" chain is gone). The city is always open, and so is the quests' zone and any
  *  you hold quests from. */
 export const zoneLock = (s: State, k: ZoneKind): { level: number } | null => {
+  if (s.bounty) return null; // (Last Stand: every zone open, its mobs at your level)
   if (k === 'town' || s.givers.some(g => g.where === k && (k === s.questZone || g.status === 'taken' || g.status === 'done'))) return null;
   const at = guideLevel(s, k);
   return s.level < at ? { level: at } : null;
@@ -60,7 +61,7 @@ export const guideLevel = (s: State, k: ZoneKind) => mobBase(levelOf(k), s.diffi
 export const zoneOpen = (s: State, k: ZoneKind) => !zoneLock(s, k);
 /** Where the flight master will fly you: the city and every zone whose flight master you've found, whatever your level
  *  (Steve 2026-12-17: "players need to talk to flight masters first to unlock them"), but not where you are. */
-export const flights = (s: State): ZoneKind[] => (['town', ...ZONES] as ZoneKind[]).filter(k => k !== hereKind(s) && (k === 'town' || knowsPath(s, k)));
+export const flights = (s: State): ZoneKind[] => (['town', ...ZONES] as ZoneKind[]).filter(k => k !== hereKind(s) && (k === 'town' || !!s.bounty || knowsPath(s, k))); // (Last Stand: every zone from the start)
 /** Whether you've found a zone's flight master (the city's you know from the start). */
 export const knowsPath = (s: State, k: ZoneKind) => k === 'town' || !!s.recent.paths?.includes(k as Ground);
 /** The zones joined on foot (plans.ts' passes, the city's north gate road): who's next door to whom. */
@@ -140,6 +141,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   newQuests(s, true);
   [, s.seed] = rand(keep); // (as the one quest drawn at the start used to)
   if (build.intro && level === 1 && !build.xp && !knowsPath(s, s.questZone)) intro(s);
+  if (s.bounty) { s.givers = []; stockBoard(s); }
   return s;
 }
 
@@ -220,11 +222,11 @@ function intro(s: State) {
 export const questDef = (s: State, id: QuestId) => { const q = QUESTS.find(q => q.id === id)!; return s.level < EASY.below ? { ...q, need: Math.ceil(q.need * QUEST.easy) } : q; };
 /** The bottom of the mobs' band just now: your level and the difficulty's. */
 /** The bottom of the mobs' band where you are: the zone's own levels (ZONE_LEVEL), whatever yours. */
-export const baseOf = (s: State) => mobBase(levelOf(hereKind(s)), s.difficulty);
+export const baseOf = (s: State) => mobBase(s.bounty ? s.level + BOUNTY.scale : levelOf(hereKind(s)), s.difficulty); // (Last Stand: the mobs your level wherever you go, Steve 2026-12-20)
 /** The level of a quest handed in here: yours, within the zone's band. */
 export const questLevelOf = (s: State) => questLevel(baseOf(s), s.level);
 /** The level of a quest from zone `k` (the tracker's, by each quest's name). */
-export const questLevelIn = (s: State, k: ZoneKind) => questLevel(mobBase(levelOf(k), s.difficulty), s.level);
+export const questLevelIn = (s: State, k: ZoneKind) => questLevel(mobBase(s.bounty ? s.level + BOUNTY.scale : levelOf(k), s.difficulty), s.level);
 /** The level gear is rolled from (quest rewards, drops): two below the quest level, as when the mobs kept up with you. */
 const gearBase = (s: State) => Math.max(1, questLevelOf(s) - 2);
 
@@ -307,8 +309,7 @@ function arrive(s: State) {
   s.givers = s.givers.filter(g => g.status === 'taken' || g.status === 'done' || g.where === s.questZone);
   if (here === 'town') return;
   if (here !== s.questZone) s.hereQuests = [];
-  stock(s, here, here === s.questZone ? undefined : s.worldSeed);
-  if (s.bounty) takeBounties(s, here);
+  if (!s.bounty) stock(s, here, here === s.questZone ? undefined : s.worldSeed); // (Last Stand: bounties come from the board in the city)
   layOut(s);
 }
 
@@ -327,6 +328,27 @@ function takeBounties(s: State, k: ZoneKind) {
   }
 }
 
+/** The bounty board in the city (Last Stand, Steve 2026-12-19): BOUNTY.board zones on offer at a time, each with its
+ *  three bounties (their givers' offers), none of a zone whose bounties you hold. */
+export function stockBoard(s: State) {
+  const busy = (k: ZoneKind) => s.givers.some(g => g.where === k);
+  let tries = 0;
+  while (s.givers.filter(g => g.status === 'offer').map(g => g.where).filter((k, i, a) => a.indexOf(k) === i).length < BOUNTY.board && tries++ < 40) {
+    const free = ZONES.filter(k => !busy(k) && zoneQuests(s, k).length >= GIVER_SPOTS);
+    if (!free.length) break;
+    let r: number; [r, s.seed] = rand(s.seed);
+    const k = free[Math.floor(r * free.length)];
+    stock(s, k, zoneSeed(s.townSeed, k));
+    // (Only fighting ones on the board: another drawn in place of an errand or a gathering.)
+    for (const g of s.givers) if (g.where === k && g.status === 'offer') for (let n = 0; n < BOUNTY.tries && !BOUNTY.kinds.includes(questDef(s, g.quest).kind); n++) { const q = freshQuest(s, k, zoneSeed(s.townSeed, k)); if (!q) break; usedIn(s, k).push(q); g.quest = q; }
+    s.givers = s.givers.filter(g => g.where !== k || BOUNTY.kinds.includes(questDef(s, g.quest).kind));
+  }
+}
+/** The zones on the board, in the order they went up. */
+export const boardZones = (s: State): ZoneKind[] => s.givers.filter(g => g.status === 'offer').map(g => g.where).filter((k, i, a) => a.indexOf(k) === i);
+/** The zones whose bounties you hold (the flight master lists them first). */
+export const bountyZones = (s: State): ZoneKind[] => s.givers.filter(g => g.status === 'taken' || g.status === 'done').map(g => g.where).filter((k, i, a) => a.indexOf(k) === i);
+
 /** A bounty done: paid at once wherever you are (no going back to its giver); the zone's last one brings the cache. */
 function payBounties(s: State, ev: GameEvent[], bagFull = false) {
   for (const [k, g] of s.givers.entries()) {
@@ -336,6 +358,7 @@ function payBounties(s: State, ev: GameEvent[], bagFull = false) {
       for (let n = 0; n < BOUNTY.cache; n++) dropItem(s, s.player.pos, ev, BOUNTY.blue, false, false, undefined, true);
       gainXp(s, questXpOf(s, QUEST.xp * BOUNTY.xp), s.player.pos, ev, true);
       ev.push({ type: 'bountiesDone', zone: g.where });
+      s.givers = s.givers.filter(x => x.where !== g.where); stockBoard(s); // (that zone back on the board in time)
     }
   }
 }
@@ -594,7 +617,7 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
   const was = g.dest; delete g.dest; // (a delivery handed in out at a landmark: the giver's next quest is still offered back in the settlement (Steve 2026-12-18: every quest starts in the zone's hub), likelier on the mobs round where it went)
   followUp(s, g, was);
   layOut(s);
-  if (bonus && g.where === s.questZone && s.givers.filter(x => x.where === g.where).every(x => x.status === 'turned')) { // (not if a level gained with it has already sent them on: moveOn)
+  if (!s.bounty && bonus && g.where === s.questZone && s.givers.filter(x => x.where === g.where).every(x => x.status === 'turned')) { // (not if a level gained with it has already sent them on: moveOn)
     newQuests(s); s.crumb = s.questZone;
     ev.push({ type: 'questsMoved', to: s.questZone, xp: questXpOf(s, QUEST.xp * CHAIN.crumb, false) });
   }
@@ -1014,6 +1037,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev, input.pick ?? 0, input.bagFull);
   if (input.fly) fly(s, input.fly, ev);
   if (input.setHome) setHome(s, ev);
+  if (input.board && s.bounty && hereKind(s) === 'town' && boardZones(s).includes(input.board)) { takeBounties(s, input.board); stockBoard(s); ev.push({ type: 'bountiesTaken', zone: input.board }); }
   if (s.phase === 'fight') scout(s, ev);
   if (input.loot && s.phase === 'fight') loot(s, ev, input.bagRoom ?? (input.bagFull ? 0 : Infinity));
   for (const e of s.enemies) updateEnemy(s, e, ev);
@@ -2254,7 +2278,7 @@ function spawnOne(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent
   let r: number; [r, s.seed] = rand(s.seed);
   const ring = isBoss(type) || def.area !== undefined ? (i ? 1.6 + r : 0) : 2.4 + r * 1.2 + i * 1.3; // (a lone wanderer stands on its own spot, its pack about it)
   const home = { x: def.x + Math.sin(a) * ring, z: def.z + Math.cos(a) * ring };
-  const d = ENEMIES[type], level = campLevel(baseOf(s), def.tier, !!d.poise), hp = Math.round(d.hp * mobScale(level).hp);
+  const d = ENEMIES[type], level = campLevel(baseOf(s), s.bounty ? 0 : def.tier, !!d.poise), hp = Math.round(d.hp * mobScale(level).hp);
   const e: Enemy = { id: s.nextId++, type, level, camp: c.id, slot: k, home: { ...home }, pos: { ...home }, knock: { x: 0, z: 0 }, facing: r * 6.28,
     hp, maxHp: hp, state: rising ? 'spawn' : lying && RISEN.includes(type) ? 'lying' : 'idle', t: rising ? CAMP.rise : 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 };
   s.enemies.push(e);

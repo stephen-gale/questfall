@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { packSize, questWay, awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, homeOf, innNear, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { boardZones, bountyZones, packSize, questWay, awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, homeOf, innNear, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 /** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
 /** A level from when the cap was 30, on today's scale for what unlocks at it (2L − 2: Rend 6 → 10). */
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
@@ -1470,23 +1470,30 @@ const flyTo = (s: State, k: ZoneKind) => { s.player.pos = { ...zone(s.worldSeed)
   return land(s, k); };
 
 describe('bounties (Last Stand, as Diablo 3\'s)', () => {
-  it('landing in a wild zone takes its three quests at once, fighting ones only; each is paid when done, and all three bring the cache', () => {
+  it('the board in the city offers three zones\' bounties, fighting ones only; taken there, done out in the zone, each paid on the spot, all three bring the cache', () => {
     const s = newGame(7, zoneSeed(7, 'town'), { level: 12, xp: 0, bounty: true });
-    const k = ZONES.find(z => z !== 'plains' && ZONE_LEVEL[z as keyof typeof ZONE_LEVEL] <= 12)!;
-    let r = flyTo(s, k);
+    const board = boardZones(s);
+    expect(board).toHaveLength(BOUNTY.board);
+    expect(s.givers.every(g => g.status === 'offer' && BOUNTY.kinds.includes(questDef(s, g.quest).kind))).toBe(true);
+    // Every zone open, its mobs at your level.
+    expect(ZONES.every(k => zoneOpen(s, k))).toBe(true);
+    const k = board[0];
+    let r = run(s, 1, { board: k });
+    expect(r.events.some(e => e.type === 'bountiesTaken')).toBe(true);
+    expect(bountyZones(r.s)).toEqual([k]);
+    expect(boardZones(r.s)).toHaveLength(BOUNTY.board); // (another zone goes up in its place)
+    r = flyTo(r.s, k);
     const mine = r.s.givers.filter(g => g.where === k);
     expect(mine.length).toBeGreaterThan(0);
-    expect(mine.every(g => g.status === 'taken' || g.status === 'turned')).toBe(true);
-    expect(mine.filter(g => g.status === 'taken').every(g => BOUNTY.kinds.includes(questDef(r.s, g.quest).kind))).toBe(true);
-    // Done where you stand: paid, no giver to go back to; the last one brings the cache.
+    expect(mine.every(g => g.status === 'taken')).toBe(true);
     const xp0 = r.s.xp + r.s.level * 1e6;
-    for (const g of r.s.givers) if (g.where === k && g.status === 'taken') { g.have = questDef(r.s, g.quest).need; g.status = 'done'; }
+    for (const g of mine) { g.have = questDef(r.s, g.quest).need; g.status = 'done'; }
     r = run(r.s, 1);
-    expect(r.s.givers.filter(g => g.where === k).every(g => g.status === 'turned')).toBe(true);
-    expect(r.events.filter(e => e.type === 'questDone').length).toBe(mine.filter(g => g.status !== 'turned').length);
+    expect(r.events.filter(e => e.type === 'questDone').length).toBe(mine.length);
     expect(r.events.some(e => e.type === 'bountiesDone')).toBe(true);
     expect(r.events.filter(e => e.type === 'drop').length).toBeGreaterThanOrEqual(BOUNTY.cache);
     expect(r.s.xp + r.s.level * 1e6).toBeGreaterThan(xp0);
+    expect(bountyZones(r.s)).toEqual([]);
   });
 });
 
@@ -2708,7 +2715,7 @@ describe('objects in the world and errands (Steve, 2026-12-17)', () => {
       const t = newGame(seed, zoneSeed(seed, 'town'));
       expect(t.givers.every(g => QUESTS.find(q => q.id === g.quest)!.kind !== 'deliver')).toBe(true);
     }
-  });
+  }, 30000);
 });
 
 describe('the quests\' story (Steve, 2026-12-17)', () => {

@@ -1278,3 +1278,11 @@ body.bigonly #ghost { display: none; }
 .pop.crit { font-size: 34px; }
 .pop.dmg.crit { color: #ffa21c; text-shadow: 0 2px 0 #000, 0 0 6px #000, 0 0 14px #ff6a0099; }
 .pop.heal { font-size: 22px; font-weight: 700; color: #5cff6a; animation: dmgrise 1.4s cubic-bezier(.2, .6, .4, 1) forwards; }
+
+/* Last Stand's bounty board: a zone to a block, its bounties listed, Take under them. */
+.card.board .bounty { border-top: 1px solid #ffffff22; padding: 8px 0 4px; text-align: left; }
+.card.board .bounty h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; color: var(--gold); font-size: 17px; font-weight: 400; }
+.card.board .bounty h3 svg, .card.board .bounty h3 img { width: 28px; height: 28px; }
+.card.board .bounty ul { margin: 0 0 6px 18px; padding: 0; }
+.card.board .bounty .held { color: #9fd08a; margin: 2px 0 0; font-size: 14px; }
+.card.board { max-height: 80vh; overflow-y: auto; }

@@ -156,6 +156,7 @@ export interface Input {
   track?: number | null; // "Make Active Quest" on a quest in the log (its giver's index; null: none)
   abandon?: number | null; // a taken quest given up (its giver's index), from the quest log
   bagFull?: boolean; // no room in your bag: a quest's reward is dropped at your feet, and items on the ground stay there
+  board?: ZoneKind | null; // Last Stand: a zone's bounties taken from the bounty board in the city
   hearth?: boolean; // the Hearthstone used this tick: back to the inn it's set to, after its cast
   setHome?: boolean; // a tavern's innkeeper asked (standing by the tavern): the Hearthstone set to this town's inn
   fly?: ZoneKind | null; // a zone picked from the flight master's list (standing by him): off you fly
@@ -169,7 +170,7 @@ export interface Input {
 export type GameEvent =
   | { type: 'swing'; step: number; hand: 'main' | 'off'; with: 'auto' | 'heroic' | 'cleave' }
   | { type: 'globe'; id: number; pos: Vec } | { type: 'globeTaken'; id: number; heal: number; pos: Vec } // (Last Stand: a health globe dropped, and picked up)
-  | { type: 'bountiesDone'; zone: ZoneKind } // (Last Stand: a zone's three bounties all done: the cache)
+  | { type: 'bountiesDone'; zone: ZoneKind } | { type: 'bountiesTaken'; zone: ZoneKind } // (Last Stand: a zone's three bounties all done: the cache)
   | { type: 'bagFull' } // walked onto an item with no room for it in the bag (it stays on the ground)
   | { type: 'shoot' } // the Archer looses an arrow (Auto Shot)
   | { type: 'petBite'; target: number } // the Hunter's pet bites
