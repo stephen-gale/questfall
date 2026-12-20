@@ -132,13 +132,18 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
 /** Seeing him through scenery (the behind camera): anything standing between the camera and him is dithered away in a
  *  soft-edged tube along the line from the camera to his chest, widening towards him, so walls, trees and rocks that
  *  would hide him fade out (they still cast their shadows). The view sets these every frame. */
-export const SEE = { player: { value: new THREE.Vector3() }, cam: { value: new THREE.Vector3() }, on: { value: 0 } };
-function seeThrough(mat: THREE.Material) {
+export const SEE = { player: { value: new THREE.Vector3() }, cam: { value: new THREE.Vector3() }, on: { value: 0 }, ring: { value: 0 } };
+/** The fight round him kept in view (Last Stand, as Diablo 3: trees and walls never hide the fight): from the top camera,
+ *  anything higher than his head whose line of sight lands on the ground within `ring` m of him is dithered away, fading
+ *  out from `soft` of the way (trees, rocks and the like, not buildings); and anywhere, what rises within `near` m of the
+ *  camera (the tallest crowns, which would fill the screen; the camera is about 39 m from him). `head`: how far above his chest a thing must stand (bushes, rocks and fences stay). */
+export const SEE_RING = { ring: 9, soft: 0.65, head: 0.9, near: [22, 28] };
+function seeThrough(mat: THREE.Material, ring: boolean) {
   if (mat.userData.see) return;
   mat.userData.see = true;
   const before = mat.onBeforeCompile.bind(mat);
   mat.onBeforeCompile = (sh, r) => {
-    sh.uniforms.uSeePlayer = SEE.player; sh.uniforms.uSeeCam = SEE.cam; sh.uniforms.uSeeOn = SEE.on;
+    sh.uniforms.uSeePlayer = SEE.player; sh.uniforms.uSeeCam = SEE.cam; sh.uniforms.uSeeOn = SEE.on; sh.uniforms.uSeeRing = SEE.ring;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeeWorld;')
       .replace('#include <project_vertex>', `#include <project_vertex>
   vec4 seeW = vec4(transformed, 1.0);
@@ -149,7 +154,7 @@ function seeThrough(mat: THREE.Material) {
   #ifdef TERRAIN
     vSeeWorld.y += terrainH(vSeeWorld.xz);
   #endif`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeeWorld;\nuniform vec3 uSeePlayer;\nuniform vec3 uSeeCam;\nuniform float uSeeOn;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeeWorld;\nuniform vec3 uSeePlayer;\nuniform vec3 uSeeCam;\nuniform float uSeeOn;\nuniform float uSeeRing;')
       .replace('void main() {', `void main() {
   if (uSeeOn > 0.5 && vSeeWorld.y > uSeePlayer.y - 0.65) { // (not the ground: above his feet's level)
     vec3 seeD = uSeePlayer - uSeeCam; float seeL = length(seeD); vec3 seeN = seeD / seeL;
@@ -160,10 +165,18 @@ function seeThrough(mat: THREE.Material) {
       float seeB = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
       if (seeB < seeA) discard;
     }
+    vec3 seeV = vSeeWorld - uSeeCam;
+    if (${ring ? 1 : 0} == 1 && uSeeRing > 0.0 && vSeeWorld.y > uSeePlayer.y + ${SEE_RING.head.toFixed(2)} && seeV.y < -0.001) { // (where his sight of it lands)
+      vec2 seeG = uSeeCam.xz + seeV.xz * ((uSeePlayer.y - 1.0 - uSeeCam.y) / seeV.y) - uSeePlayer.xz;
+      float seeA = max(1.0 - smoothstep(uSeeRing * ${SEE_RING.soft.toFixed(2)}, uSeeRing, length(seeG)), // (over the fight)
+        1.0 - smoothstep(${SEE_RING.near[0].toFixed(1)}, ${SEE_RING.near[1].toFixed(1)}, length(seeV))) * 0.92; // (crowns up near the camera)
+      float seeB = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+      if (seeB < seeA) discard;
+    }
   }`);
     before(sh, r); // (then the hills: terrain.ts)
   };
-  mat.customProgramCacheKey = () => 'see';
+  mat.customProgramCacheKey = () => `see${ring ? '-ring' : ''}`;
   mat.needsUpdate = true;
 }
 
@@ -234,7 +247,7 @@ function parts(kind: string, g: GLTF) {
     // (Painted detail over the flat colours: paint.ts. Its own material per kind, as built and grown things differ.)
     const role = paintRole(bare(kind), al?.file ?? kind), painted = !isGear(bare(kind));
     if (painted) { material = material.clone(); paintDetail(material, role); }
-    seeThrough(material);
+    seeThrough(material, role !== 'built'); // (the ring cuts trees and rocks, not roofs and walls: a building half cut away looks broken)
     if (painted) material.customProgramCacheKey = () => `see-paint-${role}`;
     const wind = windOf(al?.file ?? kind); // (trees, bushes and grass sway: gfx.ts)
     if (wind) windy(material, wind);

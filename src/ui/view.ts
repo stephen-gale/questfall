@@ -28,7 +28,7 @@ import { Folk, type Contact, type GiverMark } from './folk';
 import { QuestThings } from './questThings';
 import { Chests } from './chests';
 import { Usable, type UsablePiece } from './usable';
-import { SEE, SIGHT, WorldView, loadProp, propGroup } from './world';
+import { SEE, SEE_RING, SIGHT, WorldView, loadProp, propGroup } from './world';
 import { Sky } from './sky';
 import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, U, applyLook, blobMesh, gradeColour, markMob, outline, outlineFor, showOutlines } from './gfx';
 
@@ -1582,7 +1582,7 @@ export class View {
       this.camera.position.set(this.camPos.x - fx * back * z + s.x, gh + up * z + s.y, this.camPos.z - fz * back * z + s.z);
       this.camera.lookAt(this.camPos.x + fx * CAM_BEHIND.ahead, gh + CAM_BEHIND.lookY, this.camPos.z + fz * CAM_BEHIND.ahead);
       // Fade what stands between the camera and him.
-      SEE.on.value = 1; SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz);
+      SEE.on.value = 1; SEE.ring.value = 0; SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz);
       return;
     }
     this.camYaw = Math.PI; // (looking north)
@@ -1591,7 +1591,7 @@ export class View {
     const gh = this.camH = this.camH + (heightAt(this.camPos.x, this.camPos.z) + this.alt - this.camH) * k;
     this.camera.position.set(this.camPos.x + s.x, gh + TOP.up * this.zoom + s.y, this.camPos.z + TOP.back * this.zoom + s.z);
     this.camera.lookAt(this.camPos.x + s.x * 0.5, gh, this.camPos.z + TOP.look);
-    SEE.on.value = 1; SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz); // (canopies and roofs between the camera and him fade, as in the behind view)
+    SEE.on.value = 1; SEE.ring.value = this.alt > 1 || zoneKind(this.worldSeed) === 'town' ? 0 : SEE_RING.ring; /* (not up on the gryphon, nor in Kingsreach: no fights there, its roofs kept) */ SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz); // (canopies and roofs between the camera and him fade, as in the behind view)
   }
 
   /** Turn events into feel: sound, buzz, sparks, flashes, shake, numbers. Returns hit-stop seconds wanted. */
