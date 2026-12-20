@@ -387,7 +387,7 @@ body.menu #face { display: none; }
 #learned .welcome p.bye { margin: 4px 0 16px; text-align: center; color: #c9b48a; }
 #learned .welcome .ok { display: block; margin: 0 auto; }
 /* The mini map: top right, under the pause button; north up. */
-#minimap { position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: 8px; width: 104px; height: 104px; border-radius: 50%; z-index: 3; cursor: pointer;
+#minimap { position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: 8px; width: 104px; height: 104px; border-radius: 50%; z-index: 3; pointer-events: none;
   box-shadow: 0 0 0 4px #4e4838, 0 0 0 6px #b8ab88, 0 0 0 7px #5e5644, 0 4px 12px #000c; }
 body.menu #minimap { display: none; }
 /* The time of day under the minimap, as WoW's (Steve 2026-12-20). */

@@ -162,6 +162,8 @@ addEventListener('pointerdown', () => unlockAudio(), { once: true, capture: true
 const BOARD_AT = { face: 0, tap: 46, mark: 3.4 };
 /** How far above the big button a new character's move hint sits (px), clear of the ability buttons round it. */
 const GHOST_ABOVE = 180;
+/** No world or zone map to open from the minimap (Steve 2026-12-20: "just a local mini map"). */
+const NO_MAPS = true;
 /** How long a trainer's row is held for its tooltip (ms). */
 const TRAIN_HOLD = 420;
 const LEFTY_KEY = 'laststand-lefty', BUTTONS_W = 300, lefty = () => localStorage.getItem(LEFTY_KEY) === '1';
@@ -308,6 +310,7 @@ async function start() {
   const placeCounts = new Map<ZoneKind, number>();
   const placeCount = (k: ZoneKind) => { if (!placeCounts.has(k)) placeCounts.set(k, placesOf(zone(zoneSeed(state.townSeed, k))).length); return placeCounts.get(k)!; };
   $('minimap').addEventListener('click', () => {
+    if (NO_MAPS) return; // (Steve 2026-12-20: no world or zone map, only the minimap)
     if (paused || state.phase !== 'fight' || !worldmap.hidden) return;
     worldmap.hidden = false; mapZone = hereKind(state);
     showZoneMap(mapZone);
