@@ -258,10 +258,13 @@ export function sell(p: Profile, id: number): number {
   saveProfile(p);
   return c;
 }
-/** Sell all: empty the inventory (everything in it, blues too; what's worn stays). Returns what it all fetched. */
-export function sellAll(p: Profile): number {
-  const c = p.bag.reduce((t, it) => t + sellPrice(it), 0);
-  p.bag = []; p.gold = (p.gold ?? 0) + c;
+/** Trash (Steve, 2026-12-20): everything in the bag that isn't an upgrade (greys, what you can't use, no better than what's worn). */
+export const trashOf = (p: Profile) => p.bag.filter(it => compare(p, it) !== 'up');
+/** Sell trash: sell everything in the bag but the upgrades. Returns what it all fetched. */
+export function sellTrash(p: Profile): number {
+  const junk = trashOf(p), c = junk.reduce((t, it) => t + sellPrice(it), 0);
+  if (!junk.length) return 0;
+  p.bag = p.bag.filter(it => !junk.includes(it)); p.gold = (p.gold ?? 0) + c;
   saveProfile(p);
   return c;
 }

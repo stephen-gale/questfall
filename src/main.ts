@@ -23,7 +23,7 @@ import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { BAG, BOUNTY, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, spellOf, GCD, HEARTH, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
-import { bagSize, nextBag, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellAll, against, looksFor, shownWorn, type Profile } from './ui/profile';
+import { bagSize, nextBag, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -1505,19 +1505,19 @@ async function start() {
   /** Whether the merchant has anything for you: something in your bag to sell, or the next bag, affordable at your level. */
   const shopWorthIt = () => { const nb = nextBag(profile); return profile.bag.length > 0 || (!!nb && profile.level >= nb.level && (profile.gold ?? 0) >= nb.price); };
   /** The merchant (Steve, 2026-12-18): your money, then two tabs, Sell (opened first: by far the more used) and Buy.
-   *  Sell: your bag, tap an item to see it and what it fetches, then Sell; Sell all (full width, no "Are you sure?",
-   *  it shows what it all fetches). Buy: the next bag for sale (BAG), once your level's up to it. */
+   *  Sell: your bag, tap an item to see it and what it fetches, then Sell; Sell trash (full width, no "Are you sure?",
+   *  it shows what it all fetches: everything that isn't an upgrade). Buy: the next bag for sale (BAG), once your level's up to it. */
   let shopTab: 'sell' | 'buy' = 'sell';
   const shopScreen = (refresh = false) => {
     statsBtn.classList.add('hidden');
     if (!refresh) shopTab = 'sell';
-    const nb = nextBag(profile), all = profile.bag.reduce((t, it) => t + sellPrice(it), 0);
+    const nb = nextBag(profile), trash = trashOf(profile), all = trash.reduce((t, it) => t + sellPrice(it), 0);
     const tab = (k: typeof shopTab, n: string) => `<button class="${shopTab === k ? 'on' : 'alt'}" data-tab="${k}">${n}</button>`;
     const sellTab = `<h2>Inventory <small>${profile.bag.length} / ${bagSize(profile)}</small></h2><small class="hint">Tap an item to sell it. What you wear isn't for sale.</small>
       ${profile.bag.length ? `<div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
         return `<button class="cell" data-sell="${it.id}" aria-label="${esc(it.name)}">${itemIcon(it, 52)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
         : '<small class="hint">Your bag is empty.</small>'}
-      <button id="sellall" class="alt wide" ${profile.bag.length ? '' : 'disabled'}>Sell all${profile.bag.length ? ` <small>${money(all)}</small>` : ''}</button>`;
+      <button id="sellall" class="alt wide" ${trash.length ? '' : 'disabled'}>Sell trash${trash.length ? ` <small>${money(all)}</small>` : ''}</button>`;
     const buyTab = `<h2>Bags</h2>
       ${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${bagImg((profile.bags ?? 0) + 1)}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price, profile.gold ?? 0)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag there is.</small>'}`;
     show(`<button id="shclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Merchant</h1>
@@ -1540,8 +1540,8 @@ async function start() {
       if (got.length) { got.forEach(achieved); saveStats(); } else showBanner(nb.name, `+${nb.slots} inventory slots`);
       shopScreen(true);
     });
-    // Sell all: everything in the bag goes (blues too), straight away (Steve, 2026-12-18: no "Are you sure?").
-    $('sellall')?.addEventListener('click', () => { if (sellAll(profile)) sfx.sell(); shopScreen(true); });
+    // Sell trash (Steve, 2026-12-20): everything but the upgrades goes, straight away (Steve, 2026-12-18: no "Are you sure?").
+    $('sellall')?.addEventListener('click', () => { if (sellTrash(profile)) sfx.sell(); shopScreen(true); });
     $('shclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => { overlay.classList.remove('on', 'page'); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
   };
