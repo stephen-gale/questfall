@@ -7,11 +7,11 @@
 # bony crest across the back of the skull, a heavy brow over small eyes, a big curving horn on the nose with a lesser
 # one behind it, two horns sweeping forward from the sides of the skull, and the wide mouth hanging open on a thick
 # lower lip and a pink tongue. Skinned with bone-heat weights, smooth-shaded, and painted on baked masks: plated hide
-# (scales drawn as cells with dark seams), a dark mottled saddle down the back, a paler belly; earth brown, with
-# Desolace's slate grey (variant a) and a dusk violet (variant b) on the same layout.
+# (scales drawn as cells with dark seams), a dark mottled saddle down the back, a paler belly; earth brown, with the
+# herd's other coats (ochre, slate, seafoam, violet, umber) on the same layout, swapped in by the game (TINTS).
 #
 #   python scripts/blender/kodo.py <Bull.gltf> <out dir>
-# writes <out>/kodo.glb, kodo.blend, kodo_texture.png and kodo-variant-a/b_texture.png.
+# writes <out>/kodo.glb, kodo.blend, kodo_texture.png and kodo-<coat>_texture.png.
 import bpy, bmesh, math, random, sys, os
 import numpy as np
 from mathutils import Vector, Matrix
@@ -467,10 +467,14 @@ PALETTES = {
     # The brown kodo (Steve, 2026-12-15): a warm earth brown, darker than the Barrens' orange so it stands off the red
     # rock, a dark umber saddle, a sandy belly.
     'kodo': dict(hide=rgb(146, 94, 54), band=rgb(78, 52, 32), belly=rgb(206, 170, 122), seam=rgb(64, 40, 22), leg=rgb(108, 70, 40)),
-    # Variant a, Desolace's grey (shipped first): slate grey with a green cast, a dark mottled saddle, a pale belly.
-    'kodo-variant-a': dict(hide=rgb(128, 136, 126), band=rgb(62, 70, 66), belly=rgb(190, 188, 168), seam=rgb(50, 56, 54), leg=rgb(96, 104, 98)),
-    # Variant b, the dusk kodo: violet-grey, plum mottling, a lilac belly.
-    'kodo-variant-b': dict(hide=rgb(124, 100, 140), band=rgb(70, 52, 86), belly=rgb(184, 164, 190), seam=rgb(56, 40, 66), leg=rgb(96, 76, 110)),
+    # The herd's other coats (Steve 2026-12-20: a herd is always a mix of colours, as WoW's are), each after a WoW kodo:
+    # sandy ochre (the Barrens and Ancient Kodos' tawny, muted so it stands off the red rock), slate teal (the
+    # Aged Kodo), pale seafoam (the Dying Kodo), violet-grey (the Kodo Bull) and near-black umber (Arra'chea).
+    'kodo-ochre': dict(hide=rgb(168, 144, 92), band=rgb(104, 82, 50), belly=rgb(210, 194, 152), seam=rgb(80, 62, 36), leg=rgb(132, 110, 70)),
+    'kodo-slate': dict(hide=rgb(84, 108, 102), band=rgb(42, 60, 58), belly=rgb(156, 166, 150), seam=rgb(34, 46, 46), leg=rgb(66, 86, 82)),
+    'kodo-seafoam': dict(hide=rgb(128, 164, 154), band=rgb(80, 114, 108), belly=rgb(188, 206, 196), seam=rgb(56, 84, 80), leg=rgb(104, 136, 128)),
+    'kodo-violet': dict(hide=rgb(112, 98, 124), band=rgb(62, 52, 74), belly=rgb(164, 152, 168), seam=rgb(48, 40, 58), leg=rgb(88, 76, 98)),
+    'kodo-umber': dict(hide=rgb(74, 64, 58), band=rgb(40, 34, 32), belly=rgb(104, 92, 80), seam=rgb(30, 26, 24), leg=rgb(58, 50, 44)),
 }
 COMMON = dict(horn=rgb(238, 226, 196), horn_d=rgb(110, 86, 62), mouth=rgb(150, 64, 72), tongue=rgb(222, 132, 140), eye=rgb(92, 56, 28), pupil=rgb(14, 10, 8), shine=rgb(250, 250, 240))
 def paint(P):
