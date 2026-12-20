@@ -1019,6 +1019,25 @@ describe('a run', () => {
     expect(run(far, 1, { loot: true }).s.givers[0].have).toBe(0);
   });
 
+  it("a body left unlooted far off doesn't stop a collect quest's items going into new bodies; done, spares leave the bodies", () => {
+    const s = sure(arena(['goblin', 0, -1.2]));
+    take(s, 'ears');
+    const q = questDef(s, 'ears'); s.givers[0].have = q.need - 1;
+    const left = structuredClone(s.enemies[0]); // (one from earlier, its ear still in it, out of the way)
+    Object.assign(left, { id: 999, state: 'dead', hp: 0, t: 100, pos: { x: O.x + 60, z: O.z + 60 }, loot: ['ears'] });
+    s.enemies.push(left);
+    let done = false;
+    for (let seed = 1; seed < 80 && !done; seed++) {
+      const t = structuredClone(s); t.seed = seed;
+      const r = killLoot(t);
+      if (r.s.givers[0].have < q.need) continue;
+      done = true;
+      expect(r.s.givers[0].status).toBe('done');
+      expect(r.s.enemies.find(e => e.id === 999)?.loot ?? []).toHaveLength(0); // (the spare's gone: the body sinks away)
+    }
+    expect(done).toBe(true);
+  });
+
   it('a kill counts for every quest taken that wants it (not those only on offer)', () => {
     const s = sure(arena(['goblin', 0, -1.2]));
     s.givers = [{ quest: 'chiefGoblins', have: 0, status: 'taken', where: 'forest' }, { quest: 'chiefWolves', have: 0, status: 'taken', where: 'forest' }, { quest: 'ears', have: 0, status: 'offer', where: 'forest' }];

@@ -515,8 +515,8 @@ zones). Greens drop from two below the quest level up to five above that.
   Errands are never a giver's first quest.
 
   **Looting** (Steve, 2026-12-17, as WoW): a collect quest's item goes into the body of the mob that drops it (by the
-  quest's chance, and only while you still need more than the bodies lying about already hold), and a body with quest
-  items in it glitters gold and lies there till you loot it. Within **4.5 m** of one, a pouch button (**Loot**) shows in the
+  quest's chance, on every kill while you need more, even with bodies still holding some lying about; once the quest
+  is done or given up, its spares leave every body), and a body with quest items in it glitters gold and lies there till you loot it. Within **4.5 m** of one, a pouch button (**Loot**) shows in the
   pop-ups' row with Overpower and Execute (after them, all in a row when they're up); tapping it, or tapping a glittering body, loots **every** such body within **14 m** at once (AoE
   loot), each item floating up from its body. Looted bodies, and bodies with nothing in them, sink away **4 s** later
   (`CORPSE` in `src/engine/tuning.ts`). Slay quests count their kills as they fall, with no looting.

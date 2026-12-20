@@ -637,7 +637,7 @@ function useNode(s: State, n: QuestNode, ev: GameEvent[]) {
     const near = new Set(s.enemies.filter(e => alive(e) && e.camp && Math.hypot(e.pos.x - n.pos.x, e.pos.z - n.pos.z) < NODE.alarm).map(e => e.camp));
     for (const c of near) aggroCamp(s, c);
   }
-  if (g.have >= q.need) { questReady(g, ev); layOut(s); }
+  if (g.have >= q.need) { questReady(s, g, ev); layOut(s); }
 }
 
 /** A quest handed in: its XP, and the reward you picked, straight into your bag (or, the bag full, dropped at your
@@ -686,6 +686,7 @@ function abandon(s: State, k: number, ev: GameEvent[]) {
   const g = s.givers[k];
   if (!g || (g.status !== 'taken' && g.status !== 'done')) return;
   if (questDef(s, g.quest).kind === 'boss' && s.boss !== null && g.where === hereKind(s)) { s.enemies = s.enemies.filter(e => e.camp !== 0 || lootable(e)); s.boss = null; } // (his lair empties)
+  unclaimed(s, g.quest);
   g.status = 'offer'; g.have = 0; // (an errand's someone stays the same: offered again, it goes to them)
   ev.push({ type: 'questAbandon', id: g.quest, giver: k });
   layOut(s);
@@ -727,9 +728,15 @@ function updateDiscover(s: State, ev: GameEvent[]) {
 }
 
 /** A taken quest's done: back to its giver to hand it in. */
-function questReady(g: State['givers'][number], ev: GameEvent[]) {
+function questReady(s: State, g: State['givers'][number], ev: GameEvent[]) {
   g.status = 'done';
+  unclaimed(s, g.quest);
   ev.push({ type: 'questReady', id: g.quest });
+}
+
+/** A quest done or given up: its items left in bodies go, so those bodies sink away and free their camp slots. */
+function unclaimed(s: State, id: QuestId) {
+  for (const e of s.enemies) if (e.loot?.includes(id)) { e.loot = e.loot.filter(q => q !== id); if (!lootable(e)) e.t = 0; }
 }
 
 /** XP goes to the character; each level (the ding) makes it a little stronger and heals it fully. */
@@ -1900,19 +1907,19 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     // The quest: a collect quest's mobs each have a chance of giving one of its items; a slay quest counts its kills; a
     // boss quest ends with him. With them all (or him dead), it's done.
     // (Every quest taken counts: two on the same mobs both go up.)
-    // A collect quest's item goes into the body, to be looted (Steve, 2026-12-17): only while you still need more than
-    // the bodies lying about already hold.
+    // A collect quest's item goes into the body, to be looted (Steve, 2026-12-17). Every kill rolls, even with bodies
+    // still holding some lying about: one left out of reach (killed from afar, or by splash) once stopped the quest for
+    // good (Steve's Imp Horns stuck at 7/8, 2026-12-20). Spares are cleared from bodies once the quest is done.
     for (const g of s.givers) {
       const q = questDef(s, g.quest);
       if (g.status !== 'taken' || !killQuest(q) || g.have >= q.need || !q.from.includes(e.type) || g.where !== hereKind(s)) continue; // (only its own zone's)
-      if (q.kind === 'collect' && g.have + s.enemies.filter(o => o.loot?.includes(q.id)).length >= q.need) continue;
       let r = 0;
       if (q.chance < 1) [r, s.seed] = rand(s.seed);
       if (r >= q.chance) continue;
       if (q.kind === 'collect') { (e.loot ??= []).push(q.id); continue; }
       g.have++;
       ev.push({ type: 'questItem', id: q.id, pos: { ...e.pos }, have: g.have, need: q.need }); // (a slay quest's kill pops up like an item: "Bat slain 2/12")
-      if (g.have >= q.need) questReady(g, ev);
+      if (g.have >= q.need) questReady(s, g, ev);
     }
     // A Wanted outlaw: his head (or the like) into his body, to be looted.
     if (e.named) { const g = wantedHere(s); if (g && g.have < 1 && questDef(s, g.quest).outlaw?.name === e.named) (e.loot ??= []).push(g.quest); }
@@ -1921,7 +1928,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
       s.boss = null;
       ev.push({ type: 'bossDown', pos: { ...e.pos }, boss: e.type });
       const g = s.givers.find(g => g.status === 'taken' && g.where === hereKind(s) && questDef(s, g.quest).kind === 'boss');
-      if (g) { g.have = 1; questReady(g, ev); }
+      if (g) { g.have = 1; questReady(s, g, ev); }
     }
     return;
   }
@@ -2418,7 +2425,7 @@ function loot(s: State, ev: GameEvent[], room = Infinity) {
       if (g.have >= q.need) continue;
       g.have++;
       ev.push({ type: 'questItem', id, pos: { ...e.pos }, have: g.have, need: q.need });
-      if (g.have >= q.need) questReady(g, ev);
+      if (g.have >= q.need) questReady(s, g, ev);
     }
     e.loot = [];
     // Its gear, as far as your bag has room (what's left stays in it: "Bag full").
