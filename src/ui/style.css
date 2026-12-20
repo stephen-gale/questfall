@@ -785,6 +785,16 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 body.ding::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 1;
   background: radial-gradient(ellipse at 50% 45%, #ffd87055 0%, #ffb84022 40%, transparent 70%); animation: dingFlash 1.4s ease-out forwards; }
 @keyframes dingFlash { 0% { opacity: 0; } 8% { opacity: 1; } 100% { opacity: 0; } }
+/* An achievement earned (Steve, 2026-12-20): a gold trophy in a dark medallion over its name, held about five seconds. */
+#banner.ach { top: 12%; }
+#banner.ach.show { animation: achBanner 5s cubic-bezier(.2, .7, .3, 1) forwards; }
+#banner .emb { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 8px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, #4a3418, #1c1309 72%); border: 2px solid #e2bd68;
+  box-shadow: 0 0 0 3px #00000099, 0 0 18px #ffcf6a99, inset 0 0 12px #000c; animation: achEmb .7s cubic-bezier(.2, 1.6, .4, 1) both; }
+#banner .emb svg { width: 40px; height: 40px; fill: #f6d98c; filter: drop-shadow(0 1px 1px #000c) drop-shadow(0 0 6px #ffd27a88); }
+@keyframes achBanner { 0% { opacity: 0; transform: scale(1.4); filter: brightness(2.6); } 7% { opacity: 1; transform: scale(1); filter: brightness(1.5); }
+  16% { filter: brightness(1); } 90% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
+@keyframes achEmb { 0% { transform: scale(.2) rotate(-25deg); } 100% { transform: none; } }
 
 /* Mute / unmute: a speaker button in the top-left corner of the home screen and the pause menu (Stats or Pause sit
    top right). */

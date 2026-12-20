@@ -88,6 +88,8 @@ ICONS = {
   'settings': 'lorc/cog', 'stats': 'delapouite/histogram', 'sound': 'delapouite/speaker', 'muted': 'delapouite/speaker-off', 'start': 'lorc/crossed-swords', 'cloud': 'delapouite/cloud-upload', 'credits': 'delapouite/scroll-quill', 'camera': 'delapouite/video-camera', 'waypoint': 'delapouite/position-marker', 'map': 'lorc/treasure-map', 'trash': 'delapouite/trash-can',
   # Money and the merchant: coins, bags; grey junk from mobs, by what it is (`JUNK` in src/engine/tuning.ts)
   'coins': 'delapouite/two-coins', 'bag': 'lorc/knapsack',
+  # An achievement earned: the banner's emblem
+  'trophy': 'delapouite/laurels-trophy',
   'j_fang': 'lorc/tooth', 'j_hide': 'delapouite/animal-hide', 'j_claw': 'delapouite/claws', 'j_bone': 'lorc/broken-bone', 'j_feather': 'lorc/feather',
   'j_shell': 'faithtoken/nautilus-shell', 'j_chitin': 'lorc/beetle-shell', 'j_cloth': 'delapouite/rolled-cloth', 'j_trinket': 'delapouite/earrings',
   'j_shard': 'lorc/crystal-growth', 'j_slime': 'delapouite/slime', 'j_leaf': 'delapouite/chestnut-leaf', 'j_gear': 'lorc/gears', 'j_horn': 'lorc/bull-horns',

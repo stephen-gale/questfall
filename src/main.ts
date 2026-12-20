@@ -657,7 +657,7 @@ async function start() {
     // A green dropping 6 m ahead of the warrior, to see its flight.
     window.__doll = (k: string) => { dollKey = k as ModelKey; characterScreen(); };
     (window as unknown as { __char: unknown }).__char = () => characterScreen(); // (the home screen has no Character button now)
-    (window as unknown as { __bags: unknown }).__bags = () => bagScreen();
+    (window as unknown as { __bags: unknown }).__bags = () => bagScreen(); (window as unknown as { __ach: unknown }).__ach = (i = 0) => achieved(ACHIEVEMENTS[i]); // (an achievement banner, for checking it)
     (window as unknown as { __profile: unknown }).__profile = () => profile; // (to fill the bag, buy bags, for checks)
     (window as unknown as { __inn: unknown }).__inn = () => openInn(); // (the innkeeper's card, without walking to the tavern)
     (window as unknown as { __shop: unknown }).__shop = () => shopScreen(); // (the merchant's screen, without walking to the market)
@@ -671,9 +671,9 @@ async function start() {
     el.addEventListener('animationend', () => el.remove());
     while (box.children.length > 4) box.firstElementChild!.remove();
   };
-  const showBanner = (text: string, sub = '') => {
-    banner.innerHTML = `<span class="t">${text}</span>${sub ? `<small>${sub}</small>` : ''}`;
-    banner.classList.toggle('levelup', !!sub);
+  const showBanner = (text: string, sub = '', ach = false) => {
+    banner.innerHTML = `${ach ? `<i class="emb">${gameIcon('trophy')}</i>` : ''}<span class="t">${text}</span>${sub ? `<small>${sub}</small>` : ''}`;
+    banner.classList.toggle('levelup', !!sub); banner.classList.toggle('ach', ach);
     banner.classList.remove('show'); void banner.offsetWidth; banner.classList.add('show');
   };
 
@@ -1303,8 +1303,8 @@ async function start() {
   const nextAchieved = () => {
     const a = achQueue.shift();
     if (!a) { achBusy = false; return; }
-    achBusy = true; showBanner(a.name, 'Achievement earned'); sfx.clear();
-    setTimeout(nextAchieved, 2800);
+    achBusy = true; showBanner(a.name, 'Achievement earned', true); sfx.achievement();
+    setTimeout(nextAchieved, 5200); // (Steve, 2026-12-20: held long enough to read, the trophy over it)
   };
   /** A tooltip over the Character screen, by the item tapped (above it if there's room, else below): tap outside to
    *  close it. The page itself stays put. */
