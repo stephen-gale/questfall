@@ -25,7 +25,7 @@ export const townOf = (s: State) => zone(zoneSeed(s.townSeed, 'town')).town!;
 /** Where the Hearthstone brings you (Steve 2026-12-18): the inn you last made your home at a tavern, in the city or any
  *  settlement; Lionsford's, Alderwood's settlement, until you do. */
 export const HOME: ZoneKind = 'plains';
-export const homeOf = (s: State): ZoneKind => s.recent.home ?? HOME;
+export const homeOf = (s: State): ZoneKind => s.recent.home ?? (s.bounty ? 'town' : HOME); // (Last Stand: Kingsreach till you set another inn)
 /** The town your Hearthstone's set to (its `hearth`: outside the tavern's door). */
 export const homeTown = (s: State) => zone(zoneSeed(s.townSeed, homeOf(s))).town!;
 /** The tavern here (the city's or a settlement's) if you're within reach of it, to make it your home. */
@@ -878,6 +878,7 @@ function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
  *  the way you were going, so you walk on without a break). Every zone is one fixed map (plans.ts). */
 function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind, out = 0, across = 0) {
   updateLoot(s, ev, true);
+  if (s.globes) s.globes = []; // (a zone's globes stay in it)
   const was = { ...s.player.pos };
   // (Every wild zone is one fixed map, its plan's (plans.ts; Steve 2026-12-17): the seed only names it.)
   s.worldSeed = zoneSeed(s.townSeed, to);
@@ -1029,6 +1030,11 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   const room = input.bagRoom ?? (input.bagFull ? 0 : Infinity);
   if (s.bounty && s.phase === 'fight' && !input.loot && s.enemies.some(e => lootable(e) && e.t > ARPG.loot && (room > 0 || !!e.loot?.length || !!e.coin) && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) <= CORPSE.reach)) loot(s, ev, room); // (a full bag: only its quest items and coin)
   if (s.bounty && s.phase === 'fight') payBounties(s, ev, input.bagFull);
+  if (s.globes?.length && s.phase === 'fight') s.globes = s.globes.filter(g => {
+    if (Math.hypot(g.pos.x - p.pos.x, g.pos.z - p.pos.z) > ARPG.globeReach || p.hp <= 0) return true;
+    const heal = Math.round(p.maxHp * ARPG.globeHeal); p.hp = Math.min(p.maxHp, p.hp + heal);
+    ev.push({ type: 'globeTaken', id: g.id, heal, pos: { ...g.pos } }); return false;
+  });
   if (s.phase === 'fight') { updateLoot(s, ev, false, input.bagFull); updateCave(s, ev); updateCrumb(s, ev); updateDiscover(s, ev); }
   if (p.hp <= 0) die(s, ev);
   return { state: s, events: ev };
@@ -1798,6 +1804,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     e.knock = { x: e.knock.x * 1.6, z: e.knock.z * 1.6 };
     ev.push({ type: 'kill', id: e.id, pos: { ...e.pos } });
     if (s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + s.player.maxHp * ARPG.heal); // (Last Stand: life back on every kill)
+    if (s.bounty && !PASSIVE.includes(e.type)) { let g: number; [g, s.seed] = rand(s.seed); const gl = (s.globes ??= []); if (g < ARPG.globe && gl.length < ARPG.globeMax) { const id = s.nextId++; gl.push({ id, pos: { ...e.pos } }); ev.push({ type: 'globe', id, pos: { ...e.pos } }); } } // (a health globe)
     // It comes back on its own spot a while later, wherever you are (CAMP.respawn).
     const camp = e.camp && e.slot !== undefined ? s.camps.find(o => o.id === e.camp) : undefined;
     if (camp && !s.enemies.some(o => o !== e && o.camp === e.camp && o.slot === e.slot && alive(o))) { let j: number; [j, s.seed] = rand(s.seed); (camp.down ??= {})[e.slot!] = CAMP.respawn * (1 + (j * 2 - 1) * CAMP.jitter); } // (a pack's slot once the last of it falls)

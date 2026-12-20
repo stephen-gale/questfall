@@ -1262,3 +1262,19 @@ body.menu #deathbox { display: none; }
 #questcard .card .acts button { width: 110px; }
 #questcard .card .acts .decline { height: 48px; font: 17px var(--title); color: var(--btn-text); text-shadow: var(--outline); border: 1px solid #0000; border-radius: 5px; background: var(--btn-alt); }
 #questcard .card.turnin .x { color: #fff3c8; text-shadow: var(--outline); top: -2px; }
+
+/* Last Stand: left-handed (Settings → Gameplay): the cluster bottom left (main.ts mirrors its buttons), the bag and Hearthstone bottom right. */
+body.lefty #buttons { right: auto; left: 6px; }
+body.lefty #hearth, body.lefty #bagbtn { left: auto; right: 14px; }
+body.lefty #autorun { left: auto; right: 78px; }
+/* Only the big button moves you (Last Stand): no stick anywhere else, so no ghost stick to learn it from. */
+body.bigonly #ghost { display: none; }
+
+/* Last Stand: Diablo-sized numbers (Steve: "bigger numbers" are the dopamine): hits bigger and bolder with a quick
+   pop, crits large and orange, healing green. */
+.pop.dmg { font-size: 22px; font-weight: 700; letter-spacing: .5px; }
+.pop.dmg.yel { color: #ffe41c; }
+.pop.dmg.dot { font-size: 17px; }
+.pop.crit { font-size: 34px; }
+.pop.dmg.crit { color: #ffa21c; text-shadow: 0 2px 0 #000, 0 0 6px #000, 0 0 14px #ff6a0099; }
+.pop.heal { font-size: 22px; font-weight: 700; color: #5cff6a; animation: dmgrise 1.4s cubic-bezier(.2, .6, .4, 1) forwards; }

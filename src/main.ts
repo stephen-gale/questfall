@@ -154,7 +154,9 @@ function dressButtons(weapon: Weapon = 'sword') {
 dressButtons();
 // Sound starts on the first touch anywhere (browsers need one), so the menus have sound too.
 addEventListener('pointerdown', () => unlockAudio(), { once: true, capture: true });
-const at = (el: HTMLElement, x: number, y: number) => { el.style.left = `${x}px`; el.style.bottom = `${y}px`; };
+/** Left-handed (Settings → Gameplay, Last Stand): the cluster on the left, mirrored (its box is BUTTONS_W wide), the bag and Hearthstone on the right. */
+const LEFTY_KEY = 'laststand-lefty', BUTTONS_W = 300, lefty = () => localStorage.getItem(LEFTY_KEY) === '1';
+const at = (el: HTMLElement, x: number, y: number) => { el.style.left = `${lefty() ? BUTTONS_W - x : x}px`; el.style.bottom = `${y}px`; };
 /** The abilities you have, fanned out evenly round the Charge button (redone when you learn one). Until Charge is
  *  learned, Heroic Strike takes the big button's place and size; when Charge comes, it glides out to its place in the
  *  fan (the buttons ease between places: `#buttons.anim`). */
@@ -176,6 +178,7 @@ function placeArc(known: AbilityId[], heroicBig = false) {
 document.addEventListener('animationend', e => { if (e.animationName === 'newfade') (e.target as HTMLElement).classList.remove('fresh', 'rankup'); });
 setTimeout(() => $('buttons').classList.add('anim'), 2500); // (no gliding as the game first lays them out)
 function placeButtons() {
+  document.body.classList.toggle('lefty', lefty()); arcKey = '';
   at(bStrike, STRIKE.x, STRIKE.y);
   placeArc([...MY_ARC]);
   procs.style.gap = `${PROCS.gap}px`;
@@ -474,7 +477,7 @@ async function start() {
     const res = RES[barOf(CLS, state.style)], big = NAMES[BIG];
     const tip = (ic: string, h: string, p: string) => `<div class="wtip"><div class="tic">${ic}</div><div><b>${h}</b><p>${p}</p></div></div>`;
     return { icon: '', name: 'Welcome to Last Stand', kind: '', seen: () => { profile.welcomed = true; }, ok: "Let's go", line: '',
-      body: tip('<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" class="ring"/><circle cx="31" cy="17" r="8.5" class="knob"/></svg>', 'Moving', moveMode() === 'arrows' ? 'Use the arrows. Drag anywhere else to look around.' : moveMode() === 'pad' ? 'Use the joystick, or drag anywhere on the screen.' : `Drag anywhere on the screen, or drag the ${big} button.`)
+      body: tip('<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" class="ring"/><circle cx="31" cy="17" r="8.5" class="knob"/></svg>', 'Moving', moveMode() === 'arrows' ? 'Use the arrows. Drag anywhere else to look around.' : moveMode() === 'pad' ? 'Use the joystick, or drag anywhere on the screen.' : `Drag the ${big} button.`)
         + tip(`<span class="bigic">${iconFor(BIG, mods(state).weapon)}</span>`, 'Attacking', `You attack by yourself once an enemy is in reach. ${big} builds ${res}, then needs a moment before it's ready again.`)
         + tip('<span class="bang">!</span>', 'Quests', 'Tap people with a <b class="gold">!</b> over their head to take their quests.')
         + '<p class="bye">Have fun and enjoy adventuring!</p>' };
@@ -612,6 +615,7 @@ async function start() {
     return true;
   };
   controls.lookAbove = () => (view.cameraMode === 'behind' ? view.overHead().y : -1); // (the top-down view doesn't turn)
+  controls.bigOnly = moveMode() === 'drag'; document.body.classList.toggle('bigonly', controls.bigOnly); // (Last Stand: the big button is the only stick)
   controls.lookAboveAuto = () => Infinity; // (auto-running: a drag anywhere steers, Steve 2026-12-19)
   controls.onLook = d => view.look(d);
   controls.onPitch = d => view.tilt(d);
@@ -1615,7 +1619,7 @@ async function start() {
     const bandLine = zl !== undefined ? `<small class="mobband con ${con(questLevel(band, lvl), lvl)}">Mobs here level ${band}–${band + MOB.band}</small>` : `<small class="mobband">${off === 0 ? 'Mobs at their zone\'s levels' : `Mobs ${Math.abs(off)} levels ${off < 0 ? 'below' : 'above'} their zone's`}</small>`;
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
     const body: Record<SettingsPage, string> = {
-      game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button>`,
+      game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="slefty" class="alt">Buttons: ${lefty() ? 'Left-handed' : 'Right-handed'}</button>`,
       camera: `<div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div>`,
       ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
@@ -1630,6 +1634,7 @@ async function start() {
     on('splates', () => localStorage.setItem(PLATES_KEY, platesAll() ? 'target' : 'all'));
     on('sguide', () => localStorage.setItem(GUIDE_KEY, guideOn() ? '0' : '1'));
     on('sqarrow', () => localStorage.setItem(QARROW_KEY, qArrowOn() ? '0' : '1'));
+    on('slefty', () => { localStorage.setItem(LEFTY_KEY, lefty() ? '0' : '1'); placeButtons(); });
     on('spad', () => { // (Drag → Joystick → Arrows; a tablet has no Drag)
       const m = moveMode(), next: MoveMode = m === 'drag' ? 'pad' : m === 'pad' ? 'arrows' : isTablet(innerWidth, innerHeight) ? 'pad' : 'drag';
       localStorage.setItem(PAD_KEY, next === 'arrows' ? 'arrows' : next === 'pad' ? '1' : '0'); fitPad();
@@ -2045,7 +2050,7 @@ async function start() {
               if (g?.status === 'offer') setTimeout(() => showBanner('More work', `${questDef(state, g.quest).name} · from the same giver`), 2200);
             }
             // (All three handed in: the quests have moved on; the flight master knows where.)
-            if (e.type === 'bountiesDone') setTimeout(() => { showBanner(`${BIOME_LABEL[e.zone]} cleared`, 'Every bounty done · the cache is yours'); document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }, 1800);
+            if (e.type === 'bountiesDone') { setTimeout(() => { showBanner(`${BIOME_LABEL[e.zone]} cleared`, 'Every bounty done · the cache is yours'); document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }, 1800); }
             if (e.type === 'questsMoved' && !state.bounty) setTimeout(() => showBanner(`A letter for ${SETTLEMENT_NAME[e.to as WildKind] ?? BIOME_LABEL[e.to]}`, `${BIOME_LABEL[e.to]} · take it there for +${e.xp} XP`), 2200);
             if (e.type === 'crumb') { setTimeout(() => showBanner(`Letter delivered: ${e.name}`, `+${e.xp} XP · ${QUEST.bonus}× quest XP in ${BIOME_LABEL[e.to]}`), 2600); setTimeout(keepRun, 0); }
             if ((e.type === 'drop' || e.type === 'bodyDrop') && e.item.rarity === 'epic') { showBanner(`<span class="epic">${esc(e.item.name)}</span>`, 'Epic!'); document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }

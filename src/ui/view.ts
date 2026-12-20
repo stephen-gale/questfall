@@ -501,6 +501,7 @@ export class View {
   private ghosted: Map<THREE.Mesh, THREE.Material | THREE.Material[]> | null = null; // (a ghost: its own materials, kept to put back)
   private sun!: THREE.DirectionalLight;
   private beams = new Map<number, THREE.Group>(); // items on the ground
+  private globeMeshes = new Map<number, THREE.Group>(); // Last Stand's health globes lying about
   // Greens on their way down: a glowing comet arcing through the sky from where it dropped, trailing green light.
   private comets: { id: number; from: THREE.Vector3; to: THREE.Vector3; t: number; head: THREE.Sprite; c: LootColours }[] = [];
   private glows: { s: THREE.Sprite; life: number; max: number; size: number }[] = [];
@@ -579,7 +580,7 @@ export class View {
     this.gryphon.root.visible = false;
     this.player.root.add(this.gryphon.root);
     loop(this.gryphon, 'Idle');
-    this.playerShadow = this.blob(0.55);
+    this.playerShadow = this.blob(0.6);
     // The Priest's Power Word: Shield: a faint golden bubble round her while it holds.
     this.bubble = new THREE.Mesh(new THREE.SphereGeometry(1.05, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffe890, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
     this.bubble.position.y = 0.95; this.bubble.visible = false; this.scene.add(this.bubble);
@@ -1139,7 +1140,7 @@ export class View {
     this.player.root.position.set(px, this.alt, pz);
     this.bubble.visible = (p1.shield ?? 0) > 0; if (this.bubble.visible) { this.bubble.position.set(px, 0.95, pz); (this.bubble.material as THREE.MeshBasicMaterial).opacity = 0.12 + 0.05 * Math.sin(this.time * 3); }
     this.player.root.rotation.y = lerpAngle(p0.facing, p1.facing, alpha);
-    this.playerShadow.position.set(px, 0.015, pz);
+    this.playerShadow.position.set(px, 0.06, pz);
     // Footsteps: one every 1.4 m walked (not while charging).
     if (this.lastStep) {
       const d = Math.hypot(px - this.lastStep.x, pz - this.lastStep.z);
@@ -1183,7 +1184,7 @@ export class View {
       const x = lerp(e0.pos.x, e.pos.x, alpha), z = lerp(e0.pos.z, e.pos.z, alpha);
       v.fig.root.position.set(x, 0, z);
       v.fig.root.rotation.y = lerpAngle(e0.facing, e.facing, alpha);
-      v.shadow.position.set(x, 0.015, z);
+      v.shadow.position.set(x, 0.06, z);
       this.animateEnemy(v, e, x, z, dt);
       // (Far off, a mob's animation is stepped every second or fourth frame, with the time saved up, so the many more in
       // sight since the view went further cost little: at that size nobody sees the difference.)
@@ -1483,7 +1484,7 @@ export class View {
       const fig: Figure = { root, body, mixer: new THREE.AnimationMixer(body), actions: {}, current: null, materials: [] };
       this.pet = { fig, family: pt.family, shadow: this.blob(fam.radius * 1.4), lastPos: new THREE.Vector2(pt.pos.x, pt.pos.z), biteT: 9, down: false, flashT: 0 };
     }
-    if (this.pet && fam.totem) { const r = this.pet.fig.root; r.position.set(pt.pos.x, 0, pt.pos.z); r.rotation.y = pt.facing; this.pet.shadow.position.set(pt.pos.x, 0.015, pt.pos.z); return; }
+    if (this.pet && fam.totem) { const r = this.pet.fig.root; r.position.set(pt.pos.x, 0, pt.pos.z); r.rotation.y = pt.facing; this.pet.shadow.position.set(pt.pos.x, 0.06, pt.pos.z); return; }
     if (!this.pet && !enemyReady(fam.model)) return; // (its model still on its way)
     if (!this.pet) {
       const fig = makeFigure(fam.model as ModelKey, fam.height);
@@ -1494,7 +1495,7 @@ export class View {
     const v = this.pet, f = v.fig, p0 = prev.pet ?? pt, jump = Math.hypot(pt.pos.x - p0.pos.x, pt.pos.z - p0.pos.z) > 8;
     const x = jump ? pt.pos.x : lerp(p0.pos.x, pt.pos.x, alpha), z = jump ? pt.pos.z : lerp(p0.pos.z, pt.pos.z, alpha);
     f.root.position.set(x, 0, z); f.root.rotation.y = lerpAngle(p0.facing, pt.facing, alpha);
-    v.shadow.position.set(x, 0.015, z);
+    v.shadow.position.set(x, 0.06, z);
     const moved = Math.hypot(x - v.lastPos.x, z - v.lastPos.y) / Math.max(dt, 1e-4);
     v.lastPos.set(x, z);
     const c = CLIPS[fam.model], d = ENEMIES[fam.model];
@@ -1663,6 +1664,7 @@ export class View {
         case 'petBite': if (this.pet) this.pet.biteT = 0; break;
         case 'petHurt': if (this.pet) this.pet.flashT = 0.08; break;
         case 'petDown': this.fx.text(at(s.pet?.pos.x ?? p.pos.x, s.pet?.pos.z ?? p.pos.z, 1.4), 'Your pet has fallen', ''); break;
+        case 'globeTaken': { const w = new THREE.Vector3(e.pos.x, heightAt(e.pos.x, e.pos.z) + 0.5, e.pos.z); this.fx.ring(w.clone().setY(w.y - 0.4), 1.2, 0xff4050, 0.4, 0.25); this.fx.sparksAt(w, new THREE.Vector3(0, 1, 0), 12, 0xff8090); sfx.pickup(); buzz(15); this.fx.text(new THREE.Vector3(this.player.root.position.x, 0, this.player.root.position.z), `+${e.heal}`, 'heal'); break; }
         case 'kill': { sfx.kill(); const k = s.enemies.find(x => x.id === e.id); if (k) sfx.voice(k.type, 'd'); break; }
         case 'charge': sfx.charge(); this.fx.ring(at(p.pos.x, p.pos.z), 0.9, 0xffffff, 0.25, 0.1, 0.5); break;
         case 'shot': if (e.mine && e.kind !== 'arrow' && e.kind !== 'spell' && e.kind !== 'hammer') break; sfx.cast(missileOf(e.kind, e.ability, this.cls)); break; // (a reflected shot makes no new sound)
@@ -2313,7 +2315,27 @@ export class View {
     this.glows = this.glows.filter(g => g.life > 0);
   }
 
+  /** Last Stand's health globes: a glowing red orb bobbing on the ground, gone once picked up. */
+  private drawGlobes(s: State) {
+    const live = new Set((s.globes ?? []).map(g => g.id));
+    for (const g of s.globes ?? []) if (!this.globeMeshes.has(g.id)) {
+      const grp = new THREE.Group();
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 12), new THREE.MeshStandardMaterial({ color: 0xd8202a, emissive: 0xff2030, emissiveIntensity: 0.9, roughness: 0.3 }));
+      orb.name = 'orb'; grp.add(orb);
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: 0xff3040, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.8 }));
+      halo.scale.setScalar(1.5); grp.add(halo);
+      grp.position.set(g.pos.x, heightAt(g.pos.x, g.pos.z), g.pos.z);
+      this.scene.add(grp); this.globeMeshes.set(g.id, grp);
+    }
+    for (const [id, grp] of this.globeMeshes) {
+      if (!live.has(id)) { this.scene.remove(grp); this.globeMeshes.delete(id); continue; }
+      const y = 0.45 + Math.sin(this.time * 3 + id) * 0.08;
+      for (const c of grp.children) c.position.y = y;
+    }
+  }
+
   private drawLoot(s: State, dt: number) {
+    this.drawGlobes(s);
     this.flyComets(s, dt);
     for (const l of s.loot) if (!this.beams.has(l.id) && !this.comets.some(c => c.id === l.id)) this.addBeam(l.id, l.pos.x, l.pos.z, l.item.rarity);
     for (const [id, g] of this.beams) {

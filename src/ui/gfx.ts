@@ -56,17 +56,17 @@ export const SHADOW_REACH: Record<Gfx['shadowDist'], number> = { near: 0.65, nor
 export const RES_RATIO: Record<Exclude<ResQ, 'auto'>, number> = { high: 1.75, medium: 1.25, low: 1 };
 
 /** The soft shadow under every figure: how dark with the sun's shadows on (a contact shadow) and off (standing in). */
-export const BLOB = { on: 0.46, off: 0.66 };
+export const BLOB = { on: 0.5, off: 0.85 }; // (Last Stand: darker, for the high camera; was 0.46, 0.66)
 export const BLOB_MAT = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d')!, r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  r.addColorStop(0, '#fff'); r.addColorStop(0.45, '#ccc'); r.addColorStop(1, '#000'); // (an alpha map: its grey is the opacity)
+  r.addColorStop(0, '#fff'); r.addColorStop(0.55, '#d8d8d8'); r.addColorStop(1, '#000'); // (an alpha map: its grey is the opacity)
   g.fillStyle = '#000'; g.fillRect(0, 0, 64, 64); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
-  return new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: new THREE.CanvasTexture(c), transparent: true, opacity: BLOB.on, depthWrite: false });
+  return new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: new THREE.CanvasTexture(c), transparent: true, opacity: BLOB.on, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); // (pulled forward: from the high camera, 1.5 cm over the ground was lost in it)
 })();
 /** A blob shadow of radius about `r` (m), lying flat; place it at the figure's feet. */
 export function blobMesh(r: number) {
-  const m = new THREE.Mesh(new THREE.CircleGeometry(r * 1.25, 24), BLOB_MAT);
+  const m = new THREE.Mesh(new THREE.CircleGeometry(r * 2, 24), BLOB_MAT);
   m.rotation.x = -Math.PI / 2; m.position.y = 0.015;
   return m;
 }

@@ -47,6 +47,10 @@ export class Controls {
   onLook: (dYaw: number) => void = () => {};
   /** Arrows: called with how far to tilt the camera (radians, up the screen: looking up) as a drag goes. */
   onPitch: (dPitch: number) => void = () => {};
+  /** Last Stand (Steve 2026-12-19): only the big button moves you, so you learn it as the joystick; a touch anywhere
+   *  else is only ever a tap (an enemy or someone tapped). */
+  bigOnly = false;
+  private tapOnly = false;
   /** Movement by the arrow keys (Settings → Movement: Arrows): every drag off the buttons turns the camera. */
   arrowMode = false;
   /** The on-screen arrow keys held (by each touch on them). */
@@ -254,6 +258,7 @@ export class Controls {
     this.stickId = e.pointerId;
     this.origin = { x: e.clientX, y: e.clientY };
     this.tapAt = { x: e.clientX, y: e.clientY, t: performance.now() };
+    if (this.bigOnly) { this.tapOnly = true; return; }
     // (Above him: a swipe turns the camera, no stick.)
     // (Auto-running, a swipe anywhere steers: Steve 2026-12-19, it was too fiddly to hit above his head, then over him.)
     const top = this.arrowMode ? Infinity : this.autoRun ? Math.max(this.lookAbove(), this.lookAboveAuto()) : this.lookAbove();
@@ -264,7 +269,7 @@ export class Controls {
   }
 
   private stickMove(e: PointerEvent) {
-    if (e.pointerId !== this.stickId) return;
+    if (e.pointerId !== this.stickId || this.tapOnly) return;
     if (this.looking) {
       this.onLook(-(e.clientX - this.lookX) / innerWidth * LOOK_SWIPE); this.lookX = e.clientX;
       if (this.arrowMode) { this.onPitch(-(e.clientY - this.lookY) / innerHeight * LOOK_SWIPE * 0.6); this.lookY = e.clientY; }
@@ -301,7 +306,7 @@ export class Controls {
   }
 
   private release() {
-    this.stickId = null; this.move = { x: 0, z: 0 }; this.looking = false;
+    this.stickId = null; this.move = { x: 0, z: 0 }; this.looking = false; this.tapOnly = false;
     this.base.classList.remove('on');
   }
 

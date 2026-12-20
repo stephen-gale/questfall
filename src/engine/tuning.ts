@@ -1048,8 +1048,10 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
  *  `pack`; mobs have `hp` of their health and deal `damage` of their damage, and each gives `xp` of its XP (there are
  *  `pack` times as many); swings come `swing` times as often and every one cuts through up to `splash` others in reach
  *  (`reach` further) for `share` of it; each kill gives back `heal` of your health; `gcd` is the global cooldown; a body by you gives up what's in it `loot` s
- *  after it falls (no Loot button). */
-export const ARPG = { pack: 3, hp: 0.45, damage: 0.55, xp: 0.4, swing: 0.6, splash: 6, share: 0.7, reach: 0.6, heal: 0.03, gcd: 0.5, loot: 0.5 };
+ *  after it falls (no Loot button). A kill drops a health globe by `globe` (at most `globeMax` lying about); walked within
+ *  `globeReach` it heals `globeHeal` of your health. */
+export const ARPG = { pack: 3, hp: 0.45, damage: 0.55, xp: 0.4, swing: 0.6, splash: 6, share: 0.7, reach: 0.6, heal: 0.03, gcd: 0.5, loot: 0.5,
+  globe: 0.12, globeHeal: 0.2, globeReach: 1.8, globeMax: 12 };
 
 /** Bounties (Last Stand, as Diablo 3's): each wild zone's three quests are yours as you arrive, only fighting ones
  *  (`kinds`); each is paid as it's done, wherever you are, and once all three are, the bounty cache: `cache` pieces,
