@@ -77,6 +77,9 @@ const guideOn = () => localStorage.getItem(GUIDE_KEY) === '1';
 /** The active quest's arrow head round him (Settings, on unless switched off: Steve 2026-12-19). */
 const QARROW_KEY = 'laststand-quest-arrow';
 const qArrowOn = () => localStorage.getItem(QARROW_KEY) !== '0';
+/** Helper tips (Steve 2026-12-20, Settings): the bag-full reminder and the red lines for an ability not ready or short of its resource. */
+const TIPS_KEY = 'laststand-tips';
+const tipsOn = () => localStorage.getItem(TIPS_KEY) !== '0';
 const mapNorth = () => localStorage.getItem(MAP_KEY) !== '0';
 const ZOOM_KEY = 'laststand-zoom', ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
 const zoomLevel = () => { const z = Number(localStorage.getItem(ZOOM_KEY)); return z >= ZOOM.min && z <= ZOOM.max ? z : 1; };
@@ -696,6 +699,9 @@ async function start() {
     banner.classList.remove('show'); void banner.offsetWidth; banner.classList.add('show');
   };
 
+  /** The bag full (a helper tip, Steve 2026-12-20): a reminder to sell at the market, not more than once a minute. */
+  let bagTipAt = -Infinity;
+  const bagFullTip = () => { const n = performance.now(); if (!tipsOn() || n - bagTipAt < 60000) return; bagTipAt = n; showBanner('Bag full', 'Sell at the market'); };
   /** A red line at the top, as WoW's errors ("You are too far away!"), fading after a moment. */
   const showErr = (text: string) => { errEl.textContent = text; errEl.classList.remove('show'); void errEl.offsetWidth; errEl.classList.add('show'); };
   /** Why a pressed ability didn't go, in WoW's words (red at the top, as `showErr`); nothing for a move that simply
@@ -714,8 +720,9 @@ async function start() {
   let mashes: number[] = [];
   const notReady = (id: AbilityId) => {
     const why = whyNot(id);
-    if (why && !(id === BIG && (why === 'Out of range.' || why === 'You have no target.'))) showErr(why); // (the big button's a double tap for auto-run too: no red line for that)
-    if (id !== BIG || why !== 'Ability is not ready yet.' || profile.hints?.includes('mash')) return;
+    const tip = why === 'Ability is not ready yet.' || why.startsWith('Not enough'); // (helper tips: off in Settings)
+    if (why && !(tip && !tipsOn()) && !(id === BIG && (why === 'Out of range.' || why === 'You have no target.'))) showErr(why); // (the big button's a double tap for auto-run too: no red line for that)
+    if (id !== BIG || why !== 'Ability is not ready yet.' || profile.hints?.includes('mash') || !tipsOn()) return;
     const t = performance.now(); mashes = [...mashes.filter(x => t - x < HINT.mashWithin), t];
     if (mashes.length >= HINT.mashes && state.player.auto) { showHint('mash', 'Auto attack swings for you. Use abilities as they light up.'); mashes = []; }
   };
@@ -1710,7 +1717,7 @@ async function start() {
     const bandLine = zl !== undefined ? `<small class="mobband con ${con(questLevel(band, lvl), lvl)}">Mobs here level ${band}–${band + MOB.band}</small>` : `<small class="mobband">${off === 0 ? 'Mobs at their zone\'s levels' : `Mobs ${Math.abs(off)} levels ${off < 0 ? 'below' : 'above'} their zone's`}</small>`;
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
     const body: Record<SettingsPage, string> = {
-      game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="slefty" class="alt">Buttons: ${lefty() ? 'Left-handed' : 'Right-handed'}</button>`,
+      game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="slefty" class="alt">Buttons: ${lefty() ? 'Left-handed' : 'Right-handed'}</button>`,
       camera: `<div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div>`,
       ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
@@ -1725,6 +1732,7 @@ async function start() {
     on('splates', () => localStorage.setItem(PLATES_KEY, platesAll() ? 'target' : 'all'));
     on('sguide', () => localStorage.setItem(GUIDE_KEY, guideOn() ? '0' : '1'));
     on('sqarrow', () => localStorage.setItem(QARROW_KEY, qArrowOn() ? '0' : '1'));
+    on('stips', () => localStorage.setItem(TIPS_KEY, tipsOn() ? '0' : '1'));
     on('slefty', () => { localStorage.setItem(LEFTY_KEY, lefty() ? '0' : '1'); placeButtons(); });
     on('spad', () => { // (Drag → Joystick → Arrows; a tablet has no Drag)
       const m = moveMode(), next: MoveMode = m === 'drag' ? 'pad' : m === 'pad' ? 'arrows' : isTablet(innerWidth, innerHeight) ? 'pad' : 'drag';
@@ -2187,11 +2195,12 @@ async function start() {
             }
             if (learnQueue.length && !learnOpen && !learnSoon) { learnSoon = true; setTimeout(() => { learnSoon = false; showLearned(); }, 700); } // (after the ding's moment)
             if (e.type === 'noRage') { notReady(e.id); const b = abilityBtn[e.id]; b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); setTimeout(() => b.classList.remove('nope'), 300); } // (taken off after its shake: left on, it overrode the glow's pulse for good)
-            if (e.type === 'bagFull') showBanner('Bag full');
+            if (e.type === 'bagFull') bagFullTip();
             if (e.type === 'pickup') {
               setTimeout(keepRun, 0); // (so a closed app can't hand the same item over twice)
               const where = addItem(profile, e.item);
-              if (where === 'lost') { runLost++; showBanner('Bag full'); }
+              if (where === 'lost') { runLost++; bagFullTip(); }
+              else if (profile.bag.length >= bagSize(profile)) bagFullTip(); // (just filled)
               if (where === 'worn') applyGear(true); // an empty slot: on it goes, working at once
             }
             if (e.type === 'swapStyle') { profile.style = e.style; saveProfile(profile); view.dress(shownWorn(profile), e.style); }
