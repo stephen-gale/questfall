@@ -479,7 +479,7 @@ function rollEpic(s: State, body: Enemy, ev: GameEvent[], chance: number) {
   let r: number; [r, s.seed] = rand(s.seed);
   if (!left.length || r >= chance) return;
   [r, s.seed] = rand(s.seed);
-  intoBody(body, epicItem(s.cls ?? 'knight', left[Math.floor(r * left.length)], s.nextId++), ev);
+  intoBody(s, body, epicItem(s.cls ?? 'knight', left[Math.floor(r * left.length)], s.nextId++), ev);
 }
 
 /** Grey junk (Steve, 2026-12-17: "have some mobs drop greys. These will sell for money and clog up bags"): a kill's
@@ -493,23 +493,33 @@ function rollJunk(s: State, e: Enemy, ev: GameEvent[]) {
   const rule = JUNK.find(j => j.match.test(e.type)) ?? JUNK[JUNK.length - 1];
   [r, seed] = rand(seed); const [name, icon] = rule.items[Math.floor(r * rule.items.length)];
   [r, seed] = rand(seed); const value = Math.max(1, Math.round(MONEY.junk(e.level) * (1 + (r * 2 - 1) * MONEY.spread) * (big ? MONEY.junkBoss : 1)));
-  intoBody(e, { id: s.nextId++, kind: 'junk', name, level: e.level, rarity: 'poor', value, icon, suffixes: [], stats: {} }, ev);
+  intoBody(s, e, { id: s.nextId++, kind: 'junk', name, level: e.level, rarity: 'poor', value, icon, suffixes: [], stats: {} }, ev);
 }
 
 /** Loose copper (MONEY.coin) into the body of one of the folk who carry it (COIN_FOLK), from a number of the kill's
  *  own (as rollJunk's). */
-function rollCoin(s: State, e: Enemy) {
+function rollCoin(s: State, e: Enemy, ev: GameEvent[]) {
   if (!COIN_FOLK.has(e.type)) return;
   const big = isBoss(e.type) || !!e.rare;
   let r: number, seed = (s.seed ^ Math.imul(e.id + 7, 0x85ebca6b) ^ 0x5bd1e995) | 0;
   [r, seed] = rand(seed);
   if (!big && r >= MONEY.coinChance) return;
   [r, seed] = rand(seed);
-  e.coin = Math.max(1, Math.round(MONEY.coin(e.level) * (1 + (r * 2 - 1) * MONEY.coinSpread) * (big ? MONEY.junkBoss : 1)));
+  const coin = Math.max(1, Math.round(MONEY.coin(e.level) * (1 + (r * 2 - 1) * MONEY.coinSpread) * (big ? MONEY.junkBoss : 1)));
+  if (s.bounty) ev.push({ type: 'coin', amount: coin, pos: { ...e.pos } }); else e.coin = coin; // (Questfall: straight into your purse)
 }
 
-/** Gear a mob drops goes into its body, to be looted with the rest (Steve, 2026-12-17: looted, not dropped on the ground). */
-function intoBody(body: Enemy, item: Item, ev: GameEvent[]) {
+/** Room left in your bag this tick (from Input.bagRoom; set by step, used up by what goes straight in). */
+let bagRoom = Infinity;
+
+/** Gear a mob drops goes into its body, to be looted with the rest (Steve, 2026-12-17: looted, not dropped on the ground).
+ *  Questfall (Steve, 2026-12-20): grey junk goes straight into your bag (into the body only with the bag full); a green or
+ *  better lands on the ground in its light, to be walked over. */
+function intoBody(s: State, body: Enemy, item: Item, ev: GameEvent[]) {
+  if (s.bounty) {
+    if (item.rarity !== 'poor') { dropItem(s, body.pos, ev, 0, false, false, item); s.loot[s.loot.length - 1].lie = ARPG.lie; return; }
+    if (bagRoom > 0) { bagRoom--; take(s, item, ev); return; }
+  }
   (body.items ??= []).push(item);
   ev.push({ type: 'bodyDrop', id: body.id, pos: { ...body.pos }, item });
 }
@@ -1068,6 +1078,7 @@ export function inRangeFor(s: State, want: AbilityId): boolean {
 export function step(prev: State, input: Input): { state: State; events: GameEvent[] } {
   const s: State = structuredClone(prev);
   const ev: GameEvent[] = [];
+  bagRoom = input.bagRoom ?? (input.bagFull ? 0 : Infinity);
   s.tick++;
   updateChests(s);
   if (s.phase !== 'fight') { fallen(s, input, ev); return { state: s, events: ev }; }
@@ -1918,12 +1929,12 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     const camp = e.camp && e.slot !== undefined ? s.camps.find(o => o.id === e.camp) : undefined;
     if (camp && !s.enemies.some(o => o !== e && o.camp === e.camp && o.slot === e.slot && alive(o))) { let j: number; [j, s.seed] = rand(s.seed); (camp.down ??= {})[e.slot!] = CAMP.respawn * (1 + (j * 2 - 1) * CAMP.jitter); } // (a pack's slot once the last of it falls)
     if (e.rare) { // (a rare elite: always a blue; and gone from the maps)
-      intoBody(e, rollDrop(s, 1), ev);
+      intoBody(s, e, rollDrop(s, 1), ev);
       const c = s.camps.find(o => o.id === e.camp); if (c) delete c.rare;
     }
     rollEpic(s, e, ev, e.rare ? EPIC.rare : EPIC.kill);
     rollJunk(s, e, ev);
-    rollCoin(s, e);
+    rollCoin(s, e, ev);
     s.kills++;
     s.killsBy[e.type] = (s.killsBy[e.type] ?? 0) + 1;
     const xp = Math.round(XP[e.type] * mobScale(e.level).xp * xpFor(e.level, s.level) * outgrownCut(s)); // (a zone outgrown: a fifth)
@@ -1940,13 +1951,13 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
       let r = 0;
       if (q.chance < 1) [r, s.seed] = rand(s.seed);
       if (r >= q.chance) continue;
-      if (q.kind === 'collect') { (e.loot ??= []).push(q.id); continue; }
+      if (q.kind === 'collect' && !s.bounty) { (e.loot ??= []).push(q.id); continue; } // (Questfall: straight into your bag, as a slay quest's kill)
       g.have++;
       ev.push({ type: 'questItem', id: q.id, pos: { ...e.pos }, have: g.have, need: q.need }); // (a slay quest's kill pops up like an item: "Bat slain 2/12")
       if (g.have >= q.need) questReady(s, g, ev);
     }
     // A Wanted outlaw: his head (or the like) into his body, to be looted.
-    if (e.named) { const g = wantedHere(s); if (g && g.have < 1 && questDef(s, g.quest).outlaw?.name === e.named) (e.loot ??= []).push(g.quest); }
+    if (e.named) { const g = wantedHere(s); if (g && g.have < 1 && questDef(s, g.quest).outlaw?.name === e.named) { if (s.bounty) { g.have = 1; ev.push({ type: 'questItem', id: g.quest, pos: { ...e.pos }, have: 1, need: 1 }); questReady(s, g, ev); } else (e.loot ??= []).push(g.quest); } }
     // A boss: a strong mob like any other (his quest, handed in, gives the reward).
     if (isBoss(e.type) && e.id === s.boss) {
       s.boss = null;
@@ -2415,7 +2426,7 @@ function updateCamps(s: State, ev: GameEvent[]) {
         if (r < LOOT.campChance(s.level) * (area !== undefined ? SPREAD.loot : 1)) {
           // (In the body of the last of them to fall; on the ground only if no body's left.)
           const last = s.enemies.filter(e => e.camp === c.id && e.state === 'dead').sort((a, b) => a.t - b.t)[0];
-          if (last) intoBody(last, rollDrop(s, LOOT.blueChance), ev); else dropItem(s, def, ev, LOOT.blueChance);
+          if (last) intoBody(s, last, rollDrop(s, LOOT.blueChance), ev); else dropItem(s, def, ev, LOOT.blueChance);
         }
       }
       else if (dist > CAMP.sleep && mine.every(e => e.state === 'idle' || e.state === 'spawn' || e.state === 'home' || e.state === 'lying')) {

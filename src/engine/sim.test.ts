@@ -1038,6 +1038,21 @@ describe('a run', () => {
     expect(done).toBe(true);
   });
 
+  it("Questfall: a mob's grey goes straight into the bag, a green or better lies on the ground in its light, quest items count at the kill", () => {
+    const s = sure(arena(['goblin', 0, -1.2]));
+    s.bounty = true; s.enemies[0].rare = 'Gorefang'; // (a rare: always a blue and a grey)
+    take(s, 'ears'); s.givers[0].have = 0;
+    const r = kill(s);
+    const picked = r.events.filter(e => e.type === 'pickup').map(e => e.type === 'pickup' ? e.item.rarity : '');
+    expect(picked).toContain('poor');
+    expect(r.events.some(e => e.type === 'drop' && e.item.rarity === 'blue')).toBe(true); // (on the ground, its light seen; walked over, it's picked up)
+    expect(r.events.some(e => e.type === 'bodyDrop')).toBe(false);
+    expect(r.s.enemies.flatMap(e => e.items ?? [])).toHaveLength(0);
+    expect(r.s.enemies.some(e => e.loot?.length || e.coin)).toBe(false);
+    if (r.events.some(e => e.type === 'questItem')) expect(r.s.givers[0].have).toBe(1); // (no looting to do)
+    expect(picked).toContain('blue');
+  });
+
   it('a kill counts for every quest taken that wants it (not those only on offer)', () => {
     const s = sure(arena(['goblin', 0, -1.2]));
     s.givers = [{ quest: 'chiefGoblins', have: 0, status: 'taken', where: 'forest' }, { quest: 'chiefWolves', have: 0, status: 'taken', where: 'forest' }, { quest: 'ears', have: 0, status: 'offer', where: 'forest' }];

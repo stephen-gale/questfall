@@ -1050,7 +1050,8 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
  *  (`reach` further) for `share` of it; each kill gives back `heal` of your health; `gcd` is the global cooldown; a body by you gives up what's in it `loot` s
  *  after it falls (no Loot button). A kill drops a health globe by `globe` (at most `globeMax` lying about); walked within
  *  `globeReach` it heals `globeHeal` of your health. */
-export const ARPG = { pack: 3, hp: 0.45, damage: 0.55, xp: 0.4, swing: 0.6, splash: 6, share: 0.7, reach: 0.6, heal: 0.03, gcd: 0, loot: 0.5,
+export const ARPG = { pack: 3, hp: 0.45, damage: 0.55, xp: 0.4, swing: 0.6, splash: 6, share: 0.7, reach: 0.6, heal: 0.03, gcd: 0, loot: 0.5, lie: 1.2, // (lie: s a green or better from a mob lies on the ground, its light seen, before it can be picked up (Steve 2026-12-20))
+ 
   globe: 0.12, globeHeal: 0.2, globeReach: 1.8, globeMax: 12,
   /** Moves for packs (Steve 2026-12-20, "do all, as long as classes stay balanced and consistent"). `dot`: every class's
    *  level-4 DoT (Rend and its twins) also takes hold on the `spread` nearest others within `radius` m of the target, one

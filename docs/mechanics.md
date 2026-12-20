@@ -520,6 +520,10 @@ zones). Greens drop from two below the quest level up to five above that.
   pop-ups' row with Overpower and Execute (after them, all in a row when they're up); tapping it, or tapping a glittering body, loots **every** such body within **14 m** at once (AoE
   loot), each item floating up from its body. Looted bodies, and bodies with nothing in them, sink away **4 s** later
   (`CORPSE` in `src/engine/tuning.ts`). Slay quests count their kills as they fall, with no looting.
+  **Questfall** (Steve, 2026-12-20): nothing waits in a body. Grey junk and copper go straight into your bag and purse
+  at the kill (junk into the body only with the bag full), a collect quest's item counts at the kill like a slay
+  quest's, and a green, blue or epic lands on the ground in its coloured beam, lying **1.2 s** (`ARPG.lie`) before
+  walking over it picks it up.
   A collect quest's items float up in quest yellow from the body as you loot it with a chime; the bar at the top counts them
   (Skeleton bones 3 / 10), or a slay quest's kills (Goblins slain 4 / 15); a slay quest ends on its last kill, with no
   boss. A **boss quest** sends you to **his lair** on his own ground (the guide arrow leads there): the forest's boss in
