@@ -6,6 +6,7 @@ import { inTown } from '../engine/town';
 import type { Vec } from '../engine/types';
 import type { Place } from '../engine/explore';
 import { GAME_ICONS } from './gameIcons';
+import { glyphPath } from './folk';
 
 /** Something else worth going to: loot lying about (its rarity's colour), a quest giver or a flight master. */
 export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'flight'; colour: string; glyph?: string }
@@ -220,8 +221,9 @@ function questMark(g: CanvasRenderingContext2D, x: number, y: number, size: numb
 
 /** A quest giver's ! or ? (gold; grey for a quest of theirs not yet done). */
 function glyphMark(g: CanvasRenderingContext2D, x: number, y: number, size: number, glyph: string, colour = '#ffd200') {
-  g.save(); g.font = `900 ${size}px "Arial Black", Impact, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  soft(g, size * 0.25); g.fillStyle = colour; g.fillText(glyph, x, y); g.fillText(glyph, x, y);
+  const shape = glyphPath(glyph === '?' ? '?' : '!'), k = size * 0.75 / 120; // (the same shape as over their heads)
+  g.save(); g.translate(x, y); g.scale(k, k); g.translate(-48, -70);
+  soft(g, size * 0.25); g.fillStyle = colour; g.fill(shape); g.fill(shape);
   g.restore();
 }
 
