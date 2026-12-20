@@ -1141,6 +1141,8 @@ body.menu #deathbox { display: none; }
 #questcard .zone { background: #fff4d630; border: 1px solid #9a7a4a; color: #2e1c0a; }
 #questcard .zone.need { border: 2px solid #b8860b; background: linear-gradient(#fff1b8, #ecd48a); box-shadow: 0 0 8px #b8860b66; }
 #questcard .zone.need .zt > span { color: #8a5a00; }
+#questcard .zone.cleared { border: 2px solid #3f9a2a; background: linear-gradient(#dff5c8, #b8dc98); box-shadow: 0 0 8px #3f9a2a66; }
+#questcard .zone.cleared .zt > span { color: #2a6a18; font-weight: 700; font-size: 11px; }
 #questcard .zone .zi { border-color: #5a4426; }
 #questcard .zone .zi.city .gi { fill: #2050a0; }
 #questcard .rwinfo .itemcard { background: linear-gradient(#0e0f22f4, #06070ff4); }
@@ -1272,6 +1274,7 @@ body.lefty #autorun { left: auto; right: 78px; }
    Left-handed button (Steve 2026-12-20)) */
 #ghost .say { display: contents; }
 #ghost #ghostlefty { display: none; }
+body.bigonly #autorun { display: none !important; } /* (auto-run by double-tapping the big button only, Steve 2026-12-20) */
 body.bigonly #ghost { inset: 0; width: auto; display: none; }
 body.bigonly.firstmove #ghost { display: block; }
 body.bigonly #ghost .ring { position: absolute; }

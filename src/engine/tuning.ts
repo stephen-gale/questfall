@@ -10,7 +10,7 @@ export const AWAKEN = { range: 9.5, time: 1.5, stagger: 0.45 };
  *  m from home (where there's ground to stand on), then a pause of `wait` to `wait + waitMore` s, and again. */
 /** The Hearthstone: its cast (seconds; no cooldown), and how far a hit sets the cast back. Quest givers are spoken to
  *  from within `talk` m; a tavern's innkeeper (to set the Hearthstone there) from within `inn` m of the tavern's middle. */
-export const HEARTH = { cast: 5, pushback: 1, talk: 5, inn: 9 };
+export const HEARTH = { cast: 2.5, pushback: 1, talk: 5, inn: 9 };
 /** Where a new character first stands in a settlement (`overlook` in town.ts): `pad` m in from the walls, `room` m clear
  *  of the buildings, every quest giver `near` to `far` m off, within `ahead` radians of the way you face and within `cone` either side of the way you face, as
  *  seen by the camera `back` m behind you (view.ts's CAM_BEHIND.back), which no building's `over` × its radius hides them from. */
@@ -1254,6 +1254,9 @@ export const JUNK: { match: RegExp; items: [string, string][] }[] = [
 export const HINT = { mashes: 3, mashWithin: 6000, moved: 4 };
 /** Two taps of the big button within this many ms: auto-run on or off, out of a fight (Steve 2026-12-19). */
 export const DOUBLE_TAP = 320;
+/** Auto-running with the big button the only stick (Steve 2026-12-20): a drag anywhere steers it and it keeps on; a quick
+ *  flick (lifted within `flickMs` ms, `flickPx` px or more) stops it. */
+export const AUTORUN = { flickMs: 220, flickPx: 70 };
 /** The arrow keys (Settings → Movement: Arrows, Steve 2026-12-19: WoW's WASD on a phone): left and right turn him this
  *  fast (rad/s, WoW's 180°/s), and backing off goes at this share of his run (WoW: 4.5 of 7 yd/s). */
 export const ARROWS = { turn: Math.PI, back: 0.65 };

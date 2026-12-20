@@ -160,6 +160,8 @@ addEventListener('pointerdown', () => unlockAudio(), { once: true, capture: true
 const BOARD_AT = { face: 0, tap: 46, mark: 3.4 };
 /** How far above the big button a new character's move hint sits (px), clear of the ability buttons round it. */
 const GHOST_ABOVE = 180;
+/** How long a trainer's row is held for its tooltip (ms). */
+const TRAIN_HOLD = 420;
 const LEFTY_KEY = 'laststand-lefty', BUTTONS_W = 300, lefty = () => localStorage.getItem(LEFTY_KEY) === '1';
 const at = (el: HTMLElement, x: number, y: number) => { el.style.left = `${lefty() ? BUTTONS_W - x : x}px`; el.style.bottom = `${y}px`; };
 /** The abilities you have, fanned out evenly round the Charge button (redone when you learn one). Until Charge is
@@ -438,7 +440,7 @@ async function start() {
     const where = homeTown(state).name;
     return `<div class="head"><div class="ic hs">${HEARTH_ICON}</div><div><h3>Hearthstone</h3><small>Item</small></div></div>`
       + `<div class="row"><span>${HEARTH.cast} sec cast</span><span>No cooldown</span></div>`
-      + `<p class="what">Returns you to the inn at ${esc(where)}. Speak to the innkeeper at any tavern to change it.</p><p class="num">Being hit sets the cast back ${HEARTH.pushback} sec.</p>`;
+      + (state.bounty ? `<p class="what">Returns you to ${esc(CITY_NAME)}.</p>` : `<p class="what">Returns you to the inn at ${esc(where)}. Speak to the innkeeper at any tavern to change it.</p>`) + `<p class="num">Being hit sets the cast back ${HEARTH.pushback} sec.</p>`;
   };
   const tipEl = $('tip');
   /** Show a tooltip above the button held (clear of the thumb), kept on screen. */
@@ -530,6 +532,8 @@ async function start() {
       frameYaw = null;
       return { ...i, face, move: fwd ? { x: Math.sin(face) * k, z: Math.cos(face) * k } : { x: 0, z: 0 } };
     }
+    // (The big button the only stick: auto-run goes the way he faces, a drag turning him (Steve 2026-12-20).)
+    if (controls.autoMoving && controls.bigOnly) { frameYaw = null; return { ...i, move: { x: Math.sin(state.player.facing), z: Math.cos(state.player.facing) } }; }
     // (Auto-run goes the way the camera looks now, so a swipe above him steers it, as turning the camera does in WoW.)
     const pushing = (i.move.x !== 0 || i.move.z !== 0) && !controls.autoMoving;
     if (!pushing) frameYaw = null; else frameYaw ??= view.camYaw;
@@ -567,7 +571,15 @@ async function start() {
   controls.onHold = (name, el) => { if (state.phase === 'fight' && !paused) showTip(abilityTip(name === 'big' ? BIG : name as AbilityId), el); };
   controls.onHoldEnd = hideTip;
   controls.enemyAt = (x, y) => view.enemyAt(x, y);
-  controls.npcAt = (x, y) => {
+  /** The tap that opened a building's screen (the trainer, the market) also fires a click once it's lifted, on whatever
+   *  the screen put under the finger: that click dropped, so nothing on it opens by itself (Steve 2026-12-20). */
+  const dropTapClick = () => {
+    const eat = (e: Event) => { e.stopPropagation(); e.preventDefault(); };
+    document.addEventListener('click', eat, { capture: true, once: true });
+    setTimeout(() => document.removeEventListener('click', eat, { capture: true }), 400);
+  };
+  controls.npcAt = (x, y) => { const hit = npcHit(x, y); if (hit) dropTapClick(); return hit; };
+  const npcHit = (x: number, y: number): boolean => {
     if (paused || state.phase !== 'fight') return false;
     // Last Stand's bounty board (in the city): its card, if you're by it.
     const bd = boardSpot();
@@ -767,11 +779,12 @@ async function start() {
     const qz = (k: ZoneKind) => !state.bounty && k === state.questZone;
     if (freePoints() > 0) need.add('town');
     const yours = (k: ZoneKind) => state.givers.filter(g => g.where === k && (g.status === 'taken' || g.status === 'done')).length;
-    const rank = (k: ZoneKind) => (qz(k) ? 2 : need.has(k) ? 1 : 0); // (the quests' zone on top, a row to itself)
+    const cleared = (k: ZoneKind) => state.bounty && state.givers.some(g => g.where === k && g.status === 'done' && !isErrand(g.quest)); // (its bounty done: edged green, below those still to do (Steve 2026-12-20))
+    const rank = (k: ZoneKind) => (qz(k) ? 3 : cleared(k) ? 1 : need.has(k) ? 2 : 0); // (the quests' zone on top, a row to itself)
     paused = true;
     questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
       // (One to a row, full width; those a taken quest needs, or the city with one to hand in, first and edged gold.)
-      + '<div class="zones">' + [...flights(state)].sort((a, b) => rank(b) - rank(a) || (ZONE_LEVEL[a as keyof typeof ZONE_LEVEL] ?? 0) - (ZONE_LEVEL[b as keyof typeof ZONE_LEVEL] ?? 0)).map(k => `<button class="zone${need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : need.has(k) ? `<span>${k === 'town' ? 'Talents' : [qz(k) ? `Bonus: ${QUEST.bonus}× quest XP` : '', yours(k) ? `${yours(k)} ${state.bounty ? "bounties" : "of your quests"}` : ''].filter(Boolean).join(' · ')}</span>` : k === 'town' ? `<span>${townOf(state).name}</span>` : ''}</span></button>`).join('')
+      + '<div class="zones">' + [...flights(state)].sort((a, b) => rank(b) - rank(a) || (ZONE_LEVEL[a as keyof typeof ZONE_LEVEL] ?? 0) - (ZONE_LEVEL[b as keyof typeof ZONE_LEVEL] ?? 0)).map(k => `<button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : cleared(k) ? '<span>Bounty complete</span>' : need.has(k) ? `<span>${k === 'town' ? 'Talents' : [qz(k) ? `Bonus: ${QUEST.bonus}× quest XP` : '', yours(k) ? (state.bounty ? esc(questDef(state, state.givers.find(g => g.where === k && g.status === 'taken')?.quest ?? state.givers.find(g => g.where === k)!.quest).name) : `${yours(k)} of your quests`) : ''].filter(Boolean).join(' · ')}</span>` : k === 'town' ? `<span>${townOf(state).name}</span>` : ''}</span></button>`).join('')
       // (The quests' zone, its flight master not found yet: walk there, Steve 2026-12-17.)
       + (!state.bounty && state.questZone !== hereKind(state) && !flights(state).includes(state.questZone) ? (() => { const hop = nextZone(hereKind(state), state.questZone); return `<div class="zone quest unfound">${zoneIcon(state.questZone)}<span class="zt"><b>${BIOME_LABEL[state.questZone]}</b><span>Flight path not found: walk there${hop && hop !== state.questZone ? `, by way of ${hop === 'town' ? townOf(state).name : BIOME_LABEL[hop]}` : ''}</span></span></div>`; })() : '')
       + '</div></div>'; // (no "New town": the city is one, hand-built, Steve 2026-12-16)
@@ -1459,6 +1472,13 @@ async function start() {
   const openInn = () => {
     const here = hereKind(state), name = zone(state.worldSeed).town!.name, home = homeOf(state) === here;
     paused = true;
+    if (state.bounty) { // (Steve 2026-12-20: taverns only change character; the Hearthstone always brings you to the city's flight master)
+      questCard.innerHTML = `<div class="card quest inn"><button class="x" aria-label="Close">×</button><p class="kind">Innkeeper</p><h2>${esc(name)}</h2><button class="ok chars">Change character</button></div>`;
+      questCard.hidden = false; cardAt = performance.now();
+      questCard.querySelector('.x')!.addEventListener('click', closeQuest);
+      questCard.querySelector('.chars')!.addEventListener('click', () => { closeQuest(); logOut(); });
+      sfx.talk(); return;
+    }
     questCard.innerHTML = `<div class="card quest inn"><button class="x" aria-label="Close">×</button><p class="kind">Innkeeper</p><h2>${esc(name)}</h2>`
       + `<p class="story">${home ? 'Welcome back! This is your home. Your Hearthstone will bring you back here, wherever you roam.' : `Welcome, traveller! Shall I make this inn your home? Your Hearthstone will bring you back here instead of to ${esc(homeTown(state).name)}.`}</p>`
       + (home ? '' : '<button class="ok home">Make this inn your home</button>')
@@ -1533,6 +1553,15 @@ async function start() {
     if (!profile.rides && profile.level >= MOUNT_LEVEL && gold >= MONEY.riding) return true;
     return trainable(profile).some(r => gold >= trainPrice(r.id, r.rank));
   };
+  /** Press and hold `el` (TRAIN_HOLD ms, hardly moving): `fn`. */
+  const holdRow = (el: HTMLElement, fn: (e: PointerEvent) => void) => {
+    let timer = 0, x = 0, y = 0;
+    const stop = () => { clearTimeout(timer); timer = 0; };
+    el.addEventListener('pointerdown', e => { stop(); x = e.clientX; y = e.clientY; timer = window.setTimeout(() => { timer = 0; try { navigator.vibrate?.(8); } catch { /* none */ } fn(e); }, TRAIN_HOLD); });
+    el.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) stop(); });
+    for (const k of ['pointerup', 'pointercancel', 'pointerleave'] as const) el.addEventListener(k, stop);
+    el.addEventListener('contextmenu', e => e.preventDefault());
+  };
   const trainerScreen = (refresh = false) => {
     statsBtn.classList.add('hidden');
     const gold = profile.gold ?? 0, f = trainFilter;
@@ -1574,8 +1603,9 @@ async function start() {
     $('tfilt').addEventListener('click', () => { trainFilterOpen = !trainFilterOpen; trainerScreen(true); });
     overlay.querySelectorAll<HTMLInputElement>('[data-filt]').forEach(c => c.addEventListener('change', () => { trainFilter[c.dataset.filt as keyof typeof trainFilter] = c.checked; trainerScreen(true); }));
     const learnt = (id: AbilityId) => { const r = rankOf(profile, id); return rankLevels(id).length > 1 && r > 1 ? `Rank ${r}` : 'Learned'; };
-    // Tap a row: its tooltip, as a held button's, for the rank on the row (a new rank's against the one before), with Train.
-    overlay.querySelectorAll<HTMLElement>('[data-row]').forEach(el => el.addEventListener('click', e => {
+    // Press and hold a row (Steve 2026-12-20: not a tap, so the tap that opened the trainer can't open one): its tooltip,
+    // as a held button's, for the rank on the row (a new rank's against the one before), with Train.
+    overlay.querySelectorAll<HTMLElement>('[data-row]').forEach(el => holdRow(el, e => {
       if ((e.target as HTMLElement).closest('button')) return;
       const [id, n, st] = el.dataset.row!.split(':'), r = rows.find(x => x.id === id && x.n === +n && x.st === st)!;
       const body = id === 'riding'
@@ -2207,7 +2237,7 @@ async function start() {
     hearthBtn.classList.toggle('hidden', !!p.flight); // (shown everywhere, its home town too; not on the gryphon)
     if (state.phase !== 'fight') hearthBtn.classList.add('hidden'); // (not as a ghost)
     bagBtn.classList.toggle('hidden', !!p.flight || state.phase !== 'fight'); // (the bags, above it: likewise)
-    lootBtn.classList.toggle('hidden', !canLoot(state)); // (by a body with quest items in it, or a quest's thing)
+    lootBtn.classList.toggle('hidden', !!state.bounty || !canLoot(state)); // (by a body with quest items in it, or a quest's thing; never with bounties: bodies loot themselves, Steve 2026-12-20)
     { const n = nodeNear(state), use = !!n && questDef(state, n.quest).kind === 'use' && !state.enemies.some(e => e.state === 'dead' && (e.loot?.length || e.items?.length) && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) <= CORPSE.reach);
       if (lootBtn.dataset.use !== String(use)) { lootBtn.dataset.use = String(use); if (use) lootBtn.replaceChildren(useCv); else lootBtn.innerHTML = bagImg(profile.bags ?? 0); lootBtn.classList.toggle('use', use); lootBtn.setAttribute('aria-label', use ? 'Use' : 'Loot'); } }
     hearthBtn.classList.toggle('casting', p.hearthT > 0);

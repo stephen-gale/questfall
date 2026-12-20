@@ -13,7 +13,7 @@
 // camera round him (left and right, up and down) without turning him, as holding WoW's left mouse button. The keyboard's
 // WASD and arrow keys do the same then.
 import type { Input, Vec } from '../engine/types';
-import { ABILITY_IDS, DOUBLE_TAP, type AbilityId } from '../engine/tuning';
+import { ABILITY_IDS, AUTORUN, DOUBLE_TAP, type AbilityId } from '../engine/tuning';
 
 /** How far the camera turns for a swipe across the whole screen (radians). */
 export const LOOK_SWIPE = Math.PI * 1.1;
@@ -208,7 +208,7 @@ export class Controls {
       const w = this.wheel;
       if (!w || e.pointerId !== w.id) return;
       const dx = e.clientX - w.x, dy = e.clientY - w.y, d = Math.hypot(dx, dy);
-      if (w.mode !== 'move' && d > 14) { w.mode = 'move'; this.endHold(); this.held.strike = false; el.classList.add('steer'); this.setAutoRun(false); }
+      if (w.mode !== 'move' && d > 14) { w.mode = 'move'; this.endHold(); this.held.strike = false; el.classList.add('steer'); if (!this.bigOnly) this.setAutoRun(false); }
       if (w.mode !== 'move') return;
       const m = 1; // (once it's steering, full speed: a nudge is a run)
       this.wheelMove = { x: dx / (d || 1) * m, z: dy / (d || 1) * m };
@@ -221,6 +221,7 @@ export class Controls {
       const w = this.wheel;
       if (!w || e.pointerId !== w.id) return;
       this.endHold();
+      if (w.mode === 'move' && this.bigOnly && this.autoRun) this.flick(e.clientX - w.x, e.clientY - w.y, w.t);
       if (w.mode === 'pending') {
         this.ability = this.big; // a tap (not a drag, nor held for its tooltip): Charge (the Archer: Concussive Shot)
         // A second tap soon after (Steve 2026-12-19): auto-run on or off, if main.ts allows it (not mid-fight).
@@ -235,6 +236,9 @@ export class Controls {
   }
 
   /** Start a button's hold: after HOLD_MS still down (and `still()` agreeing), its tooltip shows, with a tiny buzz. */
+  /** A quick flick while auto-running (the big button the only stick): auto-run off. */
+  private flick(dx: number, dy: number, t0: number) { if (performance.now() - t0 < AUTORUN.flickMs && Math.hypot(dx, dy) >= AUTORUN.flickPx) this.setAutoRun(false); }
+
   private startHold(name: string, el: HTMLElement, still: () => boolean = () => el.classList.contains('down')) {
     this.endHold();
     this.holdTimer = window.setTimeout(() => {
@@ -258,7 +262,8 @@ export class Controls {
     this.stickId = e.pointerId;
     this.origin = { x: e.clientX, y: e.clientY };
     this.tapAt = { x: e.clientX, y: e.clientY, t: performance.now() };
-    if (this.bigOnly) { this.tapOnly = true; return; }
+    if (this.bigOnly && !this.autoRun) { this.tapOnly = true; return; }
+    if (this.bigOnly) { this.base.style.left = `${e.clientX}px`; this.base.style.top = `${e.clientY}px`; this.setKnob(0, 0); return; } // (auto-running: a drag anywhere steers, Steve 2026-12-20)
     // (Above him: a swipe turns the camera, no stick.)
     // (Auto-running, a swipe anywhere steers: Steve 2026-12-19, it was too fiddly to hit above his head, then over him.)
     const top = this.arrowMode ? Infinity : this.autoRun ? Math.max(this.lookAbove(), this.lookAboveAuto()) : this.lookAbove();
@@ -288,13 +293,14 @@ export class Controls {
     // A small dead zone (a few pixels, so a resting thumb doesn't wander), then full speed: however far you push it,
     // a nudge is a run.
     const mag = Math.hypot(dx, dy) < STICK_DEAD ? 0 : 1;
-    if (mag) this.setAutoRun(false); // (pushing takes over, as moving does in WoW)
+    if (mag && !this.bigOnly) this.setAutoRun(false); // (pushing takes over, as moving does in WoW; with the big button the only stick, it steers auto-run instead)
     const l = Math.hypot(dx, dy) || 1;
     this.move = { x: dx / l * mag, z: dy / l * mag };
   }
 
   private stickUp(e: PointerEvent) {
     if (e.pointerId !== this.stickId) return;
+    if (this.bigOnly && this.autoRun) this.flick(e.clientX - this.tapAt.x, e.clientY - this.tapAt.y, this.tapAt.t);
     // A tap (hardly moved, quickly lifted) on an enemy: target it.
     if (Math.hypot(e.clientX - this.tapAt.x, e.clientY - this.tapAt.y) < 14 && performance.now() - this.tapAt.t < 350) {
       if (!this.npcAt(e.clientX, e.clientY)) {

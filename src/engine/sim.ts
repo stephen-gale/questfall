@@ -63,7 +63,7 @@ export const zoneOpen = (s: State, k: ZoneKind) => !zoneLock(s, k);
  *  (Steve 2026-12-17: "players need to talk to flight masters first to unlock them"), but not where you are. */
 export const flights = (s: State): ZoneKind[] => (['town', ...ZONES] as ZoneKind[]).filter(k => k !== hereKind(s) && (k === 'town' || !!s.bounty || knowsPath(s, k))); // (Last Stand: every zone from the start)
 /** Whether you've found a zone's flight master (the city's you know from the start). */
-export const knowsPath = (s: State, k: ZoneKind) => k === 'town' || !!s.recent.paths?.includes(k as Ground);
+export const knowsPath = (s: State, k: ZoneKind) => k === 'town' || !!s.bounty || !!s.recent.paths?.includes(k as Ground); // (Questfall's bounties: every flight path open from the start, Steve 2026-12-20)
 /** The zones joined on foot (plans.ts' passes, the city's north gate road): who's next door to whom. */
 const LINKS: Map<ZoneKind, ZoneKind[]> = (() => {
   const m = new Map<ZoneKind, ZoneKind[]>(), add = (a: ZoneKind, b: ZoneKind) => { if (!(m.get(a) ?? []).includes(b)) m.set(a, [...(m.get(a) ?? []), b]); };
@@ -934,7 +934,7 @@ function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
   const from = { ...p.pos };
   const home = homeOf(s);
   if (hereKind(s) !== home) travel(s, home, ev);
-  const to = { ...homeTown(s).hearth };
+  const to = s.bounty ? { ...zone(s.worldSeed).flight.land } : { ...homeTown(s).hearth }; // (Questfall's bounties: by the city's flight master, Steve 2026-12-20)
   collide(s.worldSeed, to, 0.4);
   ev.push({ type: 'hearthed', from, to: { ...to } });
   p.pos = to; p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null;
@@ -1083,7 +1083,8 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (input.fly) fly(s, input.fly, ev);
   if (input.setHome) setHome(s, ev);
   // (Last Stand: with none active, the top unfinished one of the quest log, lowest zone first as it lists them (Steve 2026-12-20).)
-  if (s.bounty) { const t = tracked(s), open = s.givers.map((g, k) => ({ g, k })).filter(x => x.g.status === 'taken').sort((a, b) => levelOf(a.g.where) - levelOf(b.g.where)); if (t === null ? true : s.givers[t].status === 'done' && open.length) { const top = open[0] ?? s.givers.map((g, k) => ({ g, k })).find(x => x.g.status === 'done'); s.track = top ? { k: top.k, quest: top.g.quest } : null; } } // (one done: the next unfinished)
+  if (s.bounty) { const t = tracked(s), here = hereKind(s), open = s.givers.map((g, k) => ({ g, k })).filter(x => x.g.status === 'taken').sort((a, b) => (a.g.where === here ? -1 : 0) - (b.g.where === here ? -1 : 0) || levelOf(a.g.where) - levelOf(b.g.where)); if (open[0] && open[0].g.where === here && t !== open[0].k) s.track = { k: open[0].k, quest: open[0].g.quest }; // (the zone you're in: its bounty active, Steve 2026-12-20)
+   else if (t === null ? true : s.givers[t].status === 'done' && open.length) { const top = open[0] ?? s.givers.map((g, k) => ({ g, k })).find(x => x.g.status === 'done'); s.track = top ? { k: top.k, quest: top.g.quest } : null; } } // (one done: the next unfinished)
   if (input.board && s.bounty && hereKind(s) === 'town') {
     const at = boardAt(s), near = at && Math.hypot(at.x - s.player.pos.x, at.z - s.player.pos.z) <= BOUNTY.reach;
     if (near) handInBounties(s, ev, input.bagFull);
