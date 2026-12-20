@@ -1937,7 +1937,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     rollCoin(s, e, ev);
     s.kills++;
     s.killsBy[e.type] = (s.killsBy[e.type] ?? 0) + 1;
-    const xp = Math.round(XP[e.type] * mobScale(e.level).xp * xpFor(e.level, s.level) * outgrownCut(s)); // (a zone outgrown: a fifth)
+    const xp = Math.round(XP[e.type] * ARPG.kill * mobScale(e.level).xp * xpFor(e.level, s.level) * outgrownCut(s)); // (a zone outgrown: a fifth)
     if (xp > 0) gainXp(s, Math.max(1, xp), e.pos, ev); // (grey mobs give none)
     // The quest: a collect quest's mobs each have a chance of giving one of its items; a slay quest counts its kills; a
     // boss quest ends with him. With them all (or him dead), it's done.

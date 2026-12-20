@@ -1,4 +1,4 @@
-import { ABILITIES, BAG, CLASS_ABILITIES, MOUNT_LEVEL, MONEY, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
+import { ABILITIES, BAG, CLASS_ABILITIES, MOUNT_LEVEL, MONEY, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up), and the difficulty picked.
 import { ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, bracketOf, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, type ClassId, type GearSlot, type Item, type Stat, type Style } from '../engine/loot';
@@ -56,6 +56,7 @@ export interface Profile {
   city?: string; // their city's name (learnt on setting out from it): where the character select says they are with no run to go back to
   gold?: number; // money, in copper (MONEY): from selling at merchants and from quests
   bags?: number; // how many of BAG.bags have been bought (each adds its slots)
+  xpScale?: number; // the XP_SCALE its XP was saved at (none: 1, before XP was shown ten times bigger, 2026-12-20)
   cap60?: boolean; // levels on the 60 scale (2026-12-17: a character from before had its level and its gear's moved, `to60`)
   ranks?: Partial<Record<AbilityId, number>>; // the rank of each trained ability (none listed: rank 1; characters from before ranks: every rank their level allowed)
   trained?: AbilityId[]; // abilities trained at the class's trainer (characters from before: every one their level allowed)
@@ -116,7 +117,7 @@ export const nameOf = (p: { name?: string | null; cls: ClassId }) => p.name?.tri
 
 /** A level on the old 30 scale on the new 60 one (as strong: `pace` in tuning.ts). */
 export const to60 = (level: number) => Math.min(60, Math.ceil(1 + (level - 1) * 59 / 29));
-const fresh = (cls: ClassId = 'knight'): Profile => ({ cls, cap60: true, level: 1, xp: 0, talents: {}, ranks: {}, worn: starterGear(cls), bag: [], nextItem: 3, difficulty: NORMAL }); // (a poor sword and shield, or dagger and bow)
+const fresh = (cls: ClassId = 'knight'): Profile => ({ cls, cap60: true, xpScale: XP_SCALE, level: 1, xp: 0, talents: {}, ranks: {}, worn: starterGear(cls), bag: [], nextItem: 3, difficulty: NORMAL }); // (a poor sword and shield, or dagger and bow)
 
 export function loadProfile(): Profile {
   let json: string | null = null;
@@ -135,6 +136,7 @@ export function parseProfile(json: string | null): Profile {
       for (const it of [...Object.values((p.worn ?? {}) as Record<string, { level?: number }>), ...((p.bag ?? []) as { level?: number }[])]) if (it && typeof it.level === 'number') it.level = to60(it.level);
       p.cap60 = true;
     }
+    if ((stored.xpScale ?? 1) !== XP_SCALE) { p.xp = Math.round((p.xp ?? 0) * XP_SCALE / (stored.xpScale ?? 1)); p.xpScale = XP_SCALE; } // (as far into its level as before)
     p.level = Math.max(1, Math.min(MAX_LEVEL, p.level));
     p.talents = validTalents(p.talents, p.level, p.cls);
     if (!DIFFICULTY[p.difficulty ?? -1]) p.difficulty = NORMAL;

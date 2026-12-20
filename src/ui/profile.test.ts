@@ -92,4 +92,8 @@ describe('off hand', () => {
     expect(parseProfile(JSON.stringify(p)).level).toBe(20); // (only once)
     expect(parseProfile(JSON.stringify({ cls: 'mage' })).level).toBe(1); // (a new one)
   });
+  it('XP saved before it was shown ten times bigger is multiplied up, once (Steve 2026-12-20)', () => {
+    const p = parseProfile(JSON.stringify({ cls: 'knight', cap60: true, level: 9, xp: 140 }));
+    expect(p.xp).toBe(1400); expect(parseProfile(JSON.stringify(p)).xp).toBe(1400);
+  });
 });

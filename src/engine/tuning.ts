@@ -87,7 +87,10 @@ export const pace = (level: number) => 1 + (level - 1) * 29 / 59;
 /** How long a level takes (Steve 2026-12-20: XP from mobs felt too low at level 7, "have it feel the same as before 7"):
  *  from level `from`, `quests` quests' XP at your level (Normal's mobs are your level), so every level after takes
  *  as many quests and kills as level 5 did (about two quests and the 30-odd kills they take, or ~175 kills alone). Before it, EARLY_XP. */
-export const LEVELLING = { from: 5, quests: 2 };
+export const LEVELLING = { from: 5, quests: 2.8 }; // (2.8, Steve 2026-12-20: kills worth ARPG.kill × as much, the level a little longer so the pace holds)
+/** XP shown ten times what it was (Steve 2026-12-20: "1 XP a kill doesn't seem right"): ARPG.xp and EARLY_XP carry it; a
+ *  character or run saved before has its XP multiplied up on loading (profile.ts, runSave.ts). */
+export const XP_SCALE = 10;
 
 /** The level each wild zone opens at (Steve, 2026-12-16): in the order of the WoW zone it stands for, WoW's 1–60 roughly
  *  halved to our 30 (the level a WoW zone's quests start at). Until then the flight master won't fly you there and no
@@ -1050,7 +1053,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
  *  (`reach` further) for `share` of it; each kill gives back `heal` of your health; `gcd` is the global cooldown; a body by you gives up what's in it `loot` s
  *  after it falls (no Loot button). A kill drops a health globe by `globe` (at most `globeMax` lying about); walked within
  *  `globeReach` it heals `globeHeal` of your health. */
-export const ARPG = { pack: 3, hp: 0.45, damage: 0.55, xp: 0.4, swing: 0.6, splash: 6, share: 0.7, reach: 0.6, heal: 0.03, gcd: 0, loot: 0.5, lie: 1.2, // (lie: s a green or better from a mob lies on the ground, its light seen, before it can be picked up (Steve 2026-12-20))
+export const ARPG = { pack: 3, hp: 0.45, damage: 0.55, xp: 4, kill: 2.5, swing: 0.6, splash: 6, share: 0.7, reach: 0.6, heal: 0.03, gcd: 0, loot: 0.5, lie: 1.2, // (lie: s a green or better from a mob lies on the ground, its light seen, before it can be picked up (Steve 2026-12-20))
  
   globe: 0.12, globeHeal: 0.2, globeReach: 1.8, globeMax: 12,
   /** Moves for packs (Steve 2026-12-20, "do all, as long as classes stay balanced and consistent"). `dot`: every class's
@@ -1065,7 +1068,7 @@ export const ARPG = { pack: 3, hp: 0.45, damage: 0.55, xp: 0.4, swing: 0.6, spla
 /** Bounties (Last Stand, as Diablo 3's): each wild zone's three quests are yours as you arrive, only fighting ones
  *  (`kinds`); each is paid as it's done, wherever you are, and once all three are, the bounty cache: `cache` pieces,
  *  each a blue by `blue` (Steve 2026-12-19: as a WoW boss, about two pieces), and `xp` × a quest's XP. */
-export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[], cache: 1, blue: 0.25, xp: 1, tries: 8, board: 3, scale: 2, back: 3.2, reach: 4, drop: 3.2, lie: 1.5, more: { slay: 3, collect: 2 } as Record<string, number> }; // (more: a bounty's count times this, by kind, Steve 2026-12-20: Diablo's are kill 30-odd) // (cache: items out of the board per bounty handed in, green or (blue) blue (Steve 2026-12-20); board: bounties held or on the board at once; back: the board north of the street above the flight master; reach: how near to hand in; drop: how far east of it (and a metre in front) the item lands; lie: s it lies there, its light seen, before it can be picked up; scale: the mobs' base over your level, so Normal's are your level: mobBase)
+export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[], cache: 1, blue: 0.25, xp: 1, tries: 8, board: 3, scale: 0, back: 3.2, reach: 4, drop: 3.2, lie: 1.5, more: { slay: 3, collect: 2 } as Record<string, number> }; // (more: a bounty's count times this, by kind, Steve 2026-12-20: Diablo's are kill 30-odd) // (cache: items out of the board per bounty handed in, green or (blue) blue (Steve 2026-12-20); board: bounties held or on the board at once; back: the board north of the street above the flight master; reach: how near to hand in; drop: how far east of it (and a metre in front) the item lands; lie: s it lies there, its light seen, before it can be picked up; scale: the mobs' base over your level, so Normal's are your level, heavies a level up (was 2: level 9 met red 12s, Steve 2026-12-20): mobBase)
 
 /** At most this many enemies swing at you at once; the rest circle, waiting their turn. */
 export const ATTACKERS = 7;

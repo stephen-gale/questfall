@@ -713,7 +713,7 @@ describe('a run', () => {
     const s = arena(['goblin', 0, -1.2]);
     expect(s.level).toBe(1);
     const r = kill(s);
-    expect(r.s.xp).toBe(Math.round(XP.goblin * mobScale(1).xp));
+    expect(r.s.xp).toBe(Math.round(XP.goblin * ARPG.kill * mobScale(1).xp));
     expect(r.s.kills).toBe(1);
   });
 
@@ -857,7 +857,7 @@ describe('a run', () => {
     // Taken and done (as if the boars were slain), handed in: level 2 by then, and the visit to the trainer offered.
     s.player.pos = { x: at.x + 1, z: at.z }; // (walked up to him)
     let r = run(s, 1, { talk: k }); expect(r.s.givers[k].status).toBe('taken');
-    r.s.givers[k].have = questDef(r.s, 'chiefBoars').need; r.s.givers[k].status = 'done'; r.s.level = 2; r.s.xp = 8; // (ten boars' XP: level 2, as Steve's playtester)
+    r.s.givers[k].have = questDef(r.s, 'chiefBoars').need; r.s.givers[k].status = 'done'; r.s.level = 2; r.s.xp = xpToNext(2) / 3; // (ten boars' XP: level 2, as Steve's playtester)
     r = run(r.s, 1, { talk: k, pick: 0 });
     // (One level for it, not three: Steve 2026-12-19, a playtester went from 2 to 5. The coins for a first ability, though:
     // Steve 2026-12-18.)
@@ -1868,9 +1868,9 @@ describe('zones', () => {
 
 describe('levelling pace', () => {
   it('the first levels come quickly; then every level the same pace for good (Steve 2026-12-20: no slowing at 7)', () => {
-    expect(xpToNext(1)).toBeLessThanOrEqual(8 * 4 * XP.goblin); // (a few camps of goblins to level 2)
+    expect(xpToNext(1)).toBeLessThanOrEqual(8 * 4 * XP.goblin * ARPG.kill * mobScale(1).xp); // (a few camps of goblins to level 2)
     const quests = (level: number) => xpToNext(level) / (QUEST.xp * mobScale(level).xp); // (quests' XP at your level)
-    const kills = (level: number) => xpToNext(level) / (XP.goblin * mobScale(level).xp); // (kills of your own level)
+    const kills = (level: number) => xpToNext(level) / (XP.goblin * ARPG.kill * mobScale(level).xp); // (kills of your own level)
     for (let l = LEVELLING.from; l < 60; l++) {
       expect(quests(l), `level ${l}`).toBeCloseTo(LEVELLING.quests, 1);
       expect(kills(l) / kills(LEVELLING.from), `level ${l}`).toBeGreaterThan(0.95);
@@ -1934,9 +1934,9 @@ describe('levelling pace', () => {
       const p = s.player.pos; s.enemies = [{ id: 900, type: 'brute', level: mob, camp: 0, home: { ...p }, pos: { x: p.x, z: p.z - 1.6 }, knock: { x: 0, z: 0 }, facing: 0, hp: 1, maxHp: 130, state: 'chase', t: 0, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 }];
       return run(s, secs(6), { strike: true }).s.xpRun;
     };
-    expect(at(5, 5)).toBe(Math.round(XP.brute * mobScale(5).xp));
+    expect(at(5, 5)).toBe(Math.round(XP.brute * ARPG.kill * mobScale(5).xp));
     expect(at(5, 8)).toBeGreaterThan(at(5, 5)); // higher: more
-    expect(at(10, 5)).toBeLessThan(Math.round(XP.brute * mobScale(5).xp)); // lower: less
+    expect(at(10, 5)).toBeLessThan(Math.round(XP.brute * ARPG.kill * mobScale(5).xp)); // lower: less
     expect(at(15, 5)).toBe(0); // grey: none
     // Farming a lower run's quests isn't worth it: a quest two run levels down (grey) gives a twentieth, one run level
     // down (green) well under half.
