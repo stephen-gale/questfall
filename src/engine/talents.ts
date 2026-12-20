@@ -158,7 +158,7 @@ const twinTree = (base: Talent[], names: [string, string, string][]): Talent[] =
 export const PRIEST_TALENTS: Talent[] = twinTree(ARCHER_TALENTS, [
   ['holySpec', 'Holy Specialization', '+2% chance to crit'], ['toughness', 'Toughness', '+8 max health'], ['fleet', 'Fleet Foot', '+3% move speed'],
   ['divineFury', 'Divine Fury', '+4% attack speed'], ['martyrdom', 'Martyrdom', '+2% chance to dodge'], ['mentalAgility', 'Mental Agility', 'Spells cost 1 less Mana'],
-  ['impHolyNova', 'Improved Holy Nova', 'Holy Nova hits one more enemy'], ['bloodCraze', 'Blood Craze', 'Heal 1 per hit'], ['silentResolve', 'Silent Resolve', 'Smite cooldown 8% shorter'],
+  ['impHolyNova', 'Improved Holy Nova', 'Holy Nova reaches 1 m further'], ['bloodCraze', 'Blood Craze', 'Heal 1 per hit'], ['silentResolve', 'Silent Resolve', 'Smite cooldown 8% shorter'],
   ['shadowPower', 'Shadow Power', 'Crits deal +20% more'], ['impScream', 'Improved Psychic Scream', 'Psychic Scream stuns what it catches for 0.5 s'], ['searingLight', 'Improved Mind Flay', 'Mind Flay deals +15% more'],
   ['forceOfWill', 'Force of Will', '+5% damage while at half Mana or more'], ['inspiration', 'Inspiration', 'Psychic Scream heals 5% of max health'], ['impMindFlay', 'Searing Light', 'Smite deals +12% more'],
   ['darkness', 'Darkness', '+4% damage'], ['impFortitude', 'Improved Fortitude', '+10 max health, +1% chance to dodge'], ['holyReach', 'Shadow Reach', 'Mind Flay bursts on everything near the target, +10% damage'],
@@ -167,7 +167,7 @@ export const PRIEST_TALENTS: Talent[] = twinTree(ARCHER_TALENTS, [
 export const WARLOCK_TALENTS: Talent[] = twinTree(ARCHER_TALENTS, [
   ['devastation', 'Devastation', '+2% chance to crit'], ['toughness', 'Toughness', '+8 max health'], ['fleet', 'Fleet Foot', '+3% move speed'],
   ['bane', 'Bane', '+4% attack speed'], ['demonicEmbrace', 'Demonic Embrace', '+2% chance to dodge'], ['cataclysm', 'Cataclysm', 'Spells cost 1 less Mana'],
-  ['impRainOfFire', 'Improved Rain of Fire', 'Rain of Fire hits one more enemy'], ['bloodCraze', 'Blood Craze', 'Heal 1 per hit'], ['grimReach', 'Grim Reach', 'Death Coil cooldown 8% shorter'],
+  ['impRainOfFire', 'Improved Rain of Fire', 'Rain of Fire reaches 1 m further'], ['bloodCraze', 'Blood Craze', 'Heal 1 per hit'], ['grimReach', 'Grim Reach', 'Death Coil cooldown 8% shorter'],
   ['ruin', 'Ruin', 'Crits deal +20% more'], ['impHowl', 'Improved Howl of Terror', 'Howl of Terror stuns what it catches for 0.5 s'], ['nightfall', 'Nightfall', 'Shadowburn deals +15% more'],
   ['emberstorm', 'Emberstorm', '+5% damage while at half Mana or more'], ['siphonLife', 'Siphon Life', 'Howl of Terror heals 5% of max health'], ['impDeathCoil', 'Improved Death Coil', 'Death Coil deals +12% more'],
   ['shadowMastery', 'Shadow Mastery', '+4% damage'], ['felStamina', 'Fel Stamina', '+10 max health, +1% chance to dodge'], ['conflagrate', 'Conflagrate', 'Shadowburn bursts on everything near the target, +10% damage'],
@@ -741,7 +741,7 @@ export const mods = (s: State) => {
     /** The Archer's Auto Shot (the Mage's Shoot): seconds between shots, each arrow's damage (before `out`; × the ranged
      *  weapon's rating against the melee weapon's, as `out` carries the melee one's), and range. */
     archer: isRanged(s.cls),
-    shotTime: RANGED.speed * WEAPON_TYPES[s.kit?.ranged?.weapon ?? 'bow'].speed / speed,
+    shotTime: ARPG.swing * RANGED.speed * WEAPON_TYPES[s.kit?.ranged?.weapon ?? 'bow'].speed / speed, // (ARPG.swing: as quick as the swings, Steve 2026-12-20: classes balanced)
     shotDamage: RANGED.damage * WEAPON_TYPES[s.kit?.ranged?.weapon ?? 'bow'].speed * weaponFactor(s.kit?.ranged?.rating ?? OWN_RATING, s.level) / weaponFactor(kit?.rating ?? OWN_RATING, s.level),
     shotCrit: WEAPON_TYPES[s.kit?.ranged?.weapon ?? 'bow'].crit,
     /** An Archer's shot ability's damage unit: a normal swing, by her ranged weapon (against the melee one in `out`). */

@@ -330,36 +330,36 @@ async function start() {
   /** What a level brings that you didn't have: an ability, a fighting style or the horse. */
   const LEARN_LINE: Record<string, string> = {
     heroic: 'Your next swing hits harder', charge: 'Rush an enemy and stun it', cleave: 'Your next swing hits two',
-    rend: 'Your target bleeds', thunderclap: 'Hit and slow all around you', overpower: 'After a dodge or parry: a heavy blow',
-    arcane: 'An instant, heavy shot', concussive: 'Slow your target and gain Focus', multishot: 'Shoot your target and two near it', sting: 'Your target is poisoned',
+    rend: 'Your target and two near it bleed', thunderclap: 'Hit and slow all around you', overpower: 'After a dodge or parry: a heavy blow',
+    arcane: 'An instant, heavy shot', concussive: 'Slow your target and gain Focus', multishot: 'Shoot your target and four near it', sting: 'Your target and two near it are poisoned',
     mark: 'Arcane Shot makes its target take more damage', rapidfire: 'After a crit: another quick shot', pierce: 'Auto Shot carries on into the next enemy', pet: 'A beast at your side: tame one at the archery range', sunder: 'Heroic Strike makes its target take more damage', killshot: 'Finish a target under 20% health', trap: 'A trap that slows enemies\' attacks', quiver: 'Wear a quiver',
     ...Object.fromEntries((['pummel', 'scatter', 'kick', 'rebuke', 'bash', 'counterspell', 'silence', 'spelllock', 'windshear'] as const).map(id => [id, 'Break off your target\'s spell'])),
     execute: 'Finish a target under 20% health', two: 'Two-handed weapons', dual: 'A weapon in each hand', riding: 'Run a moment to mount up',
     // The Mage's
-    fireblast: 'An instant blast of fire', frostbolt: 'Chill your target and gain Mana', missiles: 'Arcane bolts at your target and those beside it', ignite: 'Your target burns',
+    fireblast: 'An instant blast of fire', frostbolt: 'Chill your target and gain Mana', missiles: 'Arcane bolts at your target and four near it', ignite: 'Your target and two near it burn',
     weakness: 'Fire Blast makes its target take more from everything', wandspec: 'Shoot carries on into the next enemy', nova: 'Chill everything around you', icelance: 'After a crit: a lance of ice',
     pyroblast: 'A great ball of fire to finish a target under 20% health', orb: 'Hold an orb in your off hand',
     // The Rogue's
     cheapshot: 'Rush an enemy and stun it', sinister: 'A heavy blow at once', bladeflurry: 'Your next swing hits two',
-    garrote: 'Your target bleeds', expose: 'Sinister Strike makes its target take more damage', riposte: 'After a dodge or parry: a heavy blow',
+    garrote: 'Your target and two near it bleed', expose: 'Sinister Strike makes its target take more damage', riposte: 'After a dodge or parry: a heavy blow',
     fanofknives: 'Hit and slow all around you', eviscerate: 'Finish a target under 20% health', duals: 'A blade in each hand',
     // The Priest's
-    smite: 'Holy light that slows your target and gives Mana', mindblast: 'An instant blast of shadow', holynova: 'Holy light on your target and those beside it', swpain: 'Your target suffers',
+    smite: 'Holy light that slows your target and gives Mana', mindblast: 'An instant blast of shadow', holynova: 'Holy light on everything round your target', swpain: 'Your target and two near it suffer',
     weaving: 'Mind Blast makes its target take more from everything', pwshield: 'A shield that takes blows for you, whole again between fights', psychicscream: 'Slow everything around you',
     mindflay: 'After a crit: a Mind Flay', holyfire: 'Holy fire to finish a target under 20% health',
     // The Warlock's
-    deathcoil: 'Make your target cower and gain Mana', shadowbolt: 'An instant bolt of shadow', rainoffire: 'Fire on your target and those beside it', corruption: 'Your target is corrupted',
+    deathcoil: 'Make your target cower and gain Mana', shadowbolt: 'An instant bolt of shadow', rainoffire: 'Fire on everything round your target', corruption: 'Your target and two near it are corrupted',
     shadowvuln: 'Shadow Bolt makes its target take more from everything', demon: 'A demon at your side: the Imp first, then the Voidwalker (10), Succubus (20) and Felhunter (30); pick one at the Shadowed Hall', howl: 'Make everything around you cower',
     shadowburn: 'After a crit: a burst of shadow', drainsoul: 'Drain the soul of a target under 20% health',
     // The Paladin's
-    hammerjustice: 'Throw a hammer that stuns, and gain Mana', judgement: 'A holy blow at once', sealcommand: 'A holy sweep at two enemies', consecration: 'Holy ground burns your target',
+    hammerjustice: 'Throw a hammer that stuns, and gain Mana', judgement: 'A holy blow at once', sealcommand: 'A holy sweep at two enemies', consecration: 'Holy ground burns everything round your target',
     crusader: 'Judgement makes its target take more damage', reckoning: 'After a dodge or parry: a heavy blow', holywrath: 'Hit and slow all around you', hammerwrath: 'Finish a target under 20% health',
     // The Shaman's
-    frostshock: 'Freeze your target and gain Mana', lightningbolt: 'An instant bolt of lightning', chainlightning: 'Lightning leaps between enemies', flameshock: 'Your target burns',
+    frostshock: 'Freeze your target and gain Mana', lightningbolt: 'An instant bolt of lightning', chainlightning: 'Lightning leaps between enemies', flameshock: 'Your target and two near it burn',
     stormstrike: 'Lightning Bolt makes its target take more from everything', searing: 'A totem that throws fire at your foes', earthbind: 'A totem that slows enemies near it',
     earthshock: 'After a crit: a quick shock', elemastery: 'A sure crit to finish a target under 20% health',
     // The Druid's
-    pounce: 'Leap at an enemy and stun it', claw: 'A heavy blow at once', swipe: 'Swipe at two enemies', rake: 'Your target bleeds',
+    pounce: 'Leap at an enemy and stun it', claw: 'A heavy blow at once', swipe: 'Swipe at two enemies', rake: 'Your target and two near it bleed',
     faeriefire: 'Claw makes its target take more damage', shred: 'After a dodge or parry: a heavy blow', roar: 'Hit and slow all around you', bite: 'Finish a target under 20% health',
     cat: 'Fight as a great cat: harder blows, Energy',
   };

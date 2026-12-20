@@ -329,7 +329,7 @@ export const ABILITIES = {
   // anywhere in Auto Shot's range; each `damage` is in normal shots (an ability's unit).
   arcane: { name: 'Arcane Shot', level: 2, rank2: 8, rage: 15, bonus: 0.9 }, // on her next Auto Shot (as Heroic Strike): + this many units
   concussive: { name: 'Concussive Shot', level: 1, rage: -15, damage: 0.3, daze: 4, cooldown: 5 }, // as Charge: gives Focus, a light shot slowing everything the target does for `daze` s
-  multishot: { name: 'Multi-Shot', level: 6, rage: 20, share: 0.8, targets: 3, radius: 7 }, // on her next Auto Shot (as Cleave): an arrow each at her target and the nearest others round it, each `share` of the shot
+  multishot: { name: 'Multi-Shot', level: 6, rage: 20, share: 0.8, targets: 5, radius: 7 }, // on her next Auto Shot (as Cleave): an arrow each at her target and the nearest others round it, each `share` of the shot
   sting: { name: 'Poison Sting', level: 4, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // poison: each tick (as Rend)
   mark: { name: "Hunter's Mark", level: 14, rage: 0, bonus: 0.15, time: 20 }, // a passive, as Sunder Armour: Arcane Shot's target takes +bonus for `time` s
   pet: { name: 'Tame Beast', level: 10, rage: 0 }, // a passive: her pet (PET), tamed at the stable master in the city
@@ -1051,7 +1051,15 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
  *  after it falls (no Loot button). A kill drops a health globe by `globe` (at most `globeMax` lying about); walked within
  *  `globeReach` it heals `globeHeal` of your health. */
 export const ARPG = { pack: 3, hp: 0.45, damage: 0.55, xp: 0.4, swing: 0.6, splash: 6, share: 0.7, reach: 0.6, heal: 0.03, gcd: 0, loot: 0.5,
-  globe: 0.12, globeHeal: 0.2, globeReach: 1.8, globeMax: 12 };
+  globe: 0.12, globeHeal: 0.2, globeReach: 1.8, globeMax: 12,
+  /** Moves for packs (Steve 2026-12-20, "do all, as long as classes stay balanced and consistent"). `dot`: every class's
+   *  level-4 DoT (Rend and its twins) also takes hold on the `spread` nearest others within `radius` m of the target, one
+   *  more with each rank past the first; Consecration instead burns everything within `ground` m of where it's laid.
+   *  `area`: Rain of Fire and Holy Nova hit everything within this many m of the target, `areaTalent` m more a rank of
+   *  their Improved talents (the other Multi-Shot twins: ABILITIES.multishot.targets). `burst`: an Auto Shot or wand bolt also hits the `targets` nearest others within
+   *  `radius` m of where it lands for `share` (ranged's answer to the swings' `splash`). `control`: Frost Trap, Frost
+   *  Nova, Psychic Scream, Howl of Terror and Earthbind Totem deal this many shots' damage to all they catch. */
+  dot: { spread: 2, radius: 6, ground: 4 }, area: 5, areaTalent: 1, burst: { targets: 6, radius: 3, share: 0.7 }, control: 0.5 };
 
 /** Bounties (Last Stand, as Diablo 3's): each wild zone's three quests are yours as you arrive, only fighting ones
  *  (`kinds`); each is paid as it's done, wherever you are, and once all three are, the bounty cache: `cache` pieces,

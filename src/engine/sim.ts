@@ -1509,8 +1509,11 @@ function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefine
     const loose = (e: Enemy, damage: number) => fire(s, { kind: boltOf(s), mine: true, owner: 0, from: p.pos, dir: norm(sub(e.pos, p.pos)), speed: RANGED.arrow * 1.2, damage, ability: id, target: e.id }, ev);
     if (id === 'arcane') loose(t, mm.shotDamage + mm.shotUnit * ABILITIES.arcane.bonus * mm.rank('arcane'));
     else {
-      const d = ABILITIES.multishot, near = s.enemies.filter(o => targetable(o) && o !== t && len(sub(o.pos, t.pos)) <= d.radius && inRange(o))
-        .sort((a, b) => len(sub(a.pos, t.pos)) - len(sub(b.pos, t.pos))).slice(0, mm.multiTargets - 1);
+      // (Rain of Fire and Holy Nova: everything within ARPG.area of her target, for packs.)
+      const d = ABILITIES.multishot, area = s.cls === 'warlock' || s.cls === 'priest';
+      const reach = ARPG.area + (mm.multiTargets - d.targets) * ARPG.areaTalent; // (Improved Rain of Fire, Improved Holy Nova: further)
+      const near = s.enemies.filter(o => targetable(o) && o !== t && len(sub(o.pos, t.pos)) <= (area ? reach + ENEMIES[o.type].radius : d.radius) && inRange(o))
+        .sort((a, b) => len(sub(a.pos, t.pos)) - len(sub(b.pos, t.pos))).slice(0, area ? undefined : mm.multiTargets - 1);
       for (const o of [t, ...near]) loose(o, mm.shotDamage * d.share * mm.rank('multishot'));
     }
     ev.push({ type: 'ability', id }, { type: 'shoot' });
@@ -1541,6 +1544,8 @@ function spring(s: State, t: Vec, radius: number, ev: GameEvent[]) {
   const d = ABILITIES.trap, m = mods(s);
   for (const e of s.enemies) if (targetable(e) && len(sub(e.pos, t)) <= radius + ENEMIES[e.type].radius) {
     e.slow = d.slow; aggroCamp(s, e.camp);
+    damageEnemy(s, e, m.shotDamage * ARPG.control, norm(sub(e.pos, t)), 1, false, 'strike', 0, ev); // (ARPG.control: a little damage, for packs)
+    if (!alive(e)) continue;
     if (m.trapStun && !isBoss(e.type)) { e.state = 'stunned'; e.t = m.trapStun; e.token = false; } // (Entrapment)
   }
   if (m.trapHeal) s.player.hp = Math.min(s.player.maxHp, s.player.hp + s.player.maxHp * m.trapHeal); // (Frost Ward)
@@ -1554,7 +1559,7 @@ function abilityArrow(s: State, sh: Shot, e: Enemy, ev: GameEvent[]) {
   if (avoided(s, e, ev)) return;
   if (id === 'sting') {
     const d = ABILITIES.sting;
-    e.bleed = d.ticks; e.bleedT = 0; e.poison = true; e.bleedDmg = Math.max(1, Math.round(m.shotUnit * d.damage * m.rank('sting') * m.out * dealtBy(e.level, s.level)));
+    spreadDot(s, e, 'sting', true, o => Math.max(1, Math.round(m.shotUnit * d.damage * m.rank('sting') * m.out * dealtBy(o.level, s.level))), ev);
     return;
   }
   if (id === 'concussive') { e.slow = Math.max(e.slow, m.concDaze); ev.push({ type: 'daze', id: e.id, pos: { ...e.pos } }); }
@@ -1627,6 +1632,11 @@ function updateShots(s: State, ev: GameEvent[]) {
           if (avoided(s, e, ev)) continue;
           addRage(s, RAGE.swing * m.shotTime * m.speed);
           damageEnemy(s, e, sh.damage, norm(sh.vel), RANGED.knock, false, 'strike', RANGED.hitstop, ev, { crit: m.shotCrit });
+          // For packs (ARPG.burst): it bursts on the nearest few round where it lands, as a swing splashes.
+          const b = ARPG.burst;
+          for (const o of s.enemies.filter(o => targetable(o) && o !== e && len(sub(o.pos, e.pos)) <= b.radius + ENEMIES[o.type].radius)
+            .sort((x, y) => len(sub(x.pos, e.pos)) - len(sub(y.pos, e.pos))).slice(0, b.targets))
+            damageEnemy(s, o, sh.damage * b.share, norm(sub(o.pos, e.pos)), 0, false, 'strike', 0, ev); // (no knock: the pack stays together)
           continue;
         }
         if (sh.owner === PET_SHOT) { // (the Imp's firebolt: its own target, a pet's blow, no taunt)
@@ -1834,8 +1844,22 @@ function abilityHit(s: State, p: Player, e: Enemy, id: 'rend' | 'sunder' | 'over
   if (id === 'sunder') { e.sunderT = ABILITIES.sunder.time; aggroCamp(s, e.camp); ev.push({ type: 'sunder', id: e.id, pos: { ...e.pos } }); return; }
   // Rend: a bleed, ticking every few seconds (a fresh one replaces it).
   const d = ABILITIES.rend;
-  e.bleed = d.ticks; e.bleedT = 0; e.poison = false; e.bleedDmg = Math.max(1, Math.round(m.unit * d.damage * m.rank('rend') * m.out * dealtBy(e.level, s.level))); // (the first tick at once)
+  spreadDot(s, e, 'rend', false, o => Math.max(1, Math.round(m.unit * d.damage * m.rank('rend') * m.out * dealtBy(o.level, s.level))), ev); // (the first tick at once)
   aggroCamp(s, e.camp);
+}
+
+/** A DoT (Rend and its twins, Poison Sting and its twins) on `e` and, for packs (ARPG.dot), on the nearest others round
+ *  it, one more with each rank; the Paladin's Consecration on everything within its ground of `e`. A fresh one replaces
+ *  the last. */
+function spreadDot(s: State, e: Enemy, id: 'rend' | 'sting', poison: boolean, dmg: (o: Enemy) => number, ev: GameEvent[]) {
+  const d = ABILITIES[id], a = ARPG.dot, ground = s.cls === 'paladin';
+  const others = s.enemies.filter(o => targetable(o) && o !== e && len(sub(o.pos, e.pos)) <= (ground ? a.ground : a.radius) + ENEMIES[o.type].radius)
+    .sort((x, y) => len(sub(x.pos, e.pos)) - len(sub(y.pos, e.pos)));
+  for (const o of [e, ...(ground ? others : others.slice(0, a.spread + mods(s).rankN(id) - 1))]) {
+    o.bleed = d.ticks; o.bleedT = 0; o.poison = poison; o.bleedDmg = dmg(o);
+    if (o !== e) aggroCamp(s, o.camp);
+  }
+  if (ground) ev.push({ type: 'shock', pos: { ...e.pos }, radius: a.ground });
 }
 
 function chargeImpact(s: State, p: Player, ev: GameEvent[], at: Vec = p.pos) {

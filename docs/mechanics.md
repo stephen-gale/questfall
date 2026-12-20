@@ -1362,6 +1362,23 @@ block button, no parry window.
 - **Crits** (from Cruelty and Agility) double a hit's damage (more with Impale).
 - Hits have hit-stop: 50 ms (a swing), 80 ms (Charge), 100–160 ms (abilities), 70 ms on a crit.
 
+## Packs (every class)
+Steve 2026-12-20 ("do all, as long as classes stay balanced and consistent"), for packs of three per camp slot and
+quests of 24 to 36 kills (`ARPG` in `tuning.ts`):
+- **Swings splash:** every melee swing also hits the 6 nearest others in reach for 70%.
+- **Shots burst:** every Auto Shot and wand bolt also hits the 6 nearest others within 3 m of where it lands for 70%
+  (no knock-back, so the pack stays together), and shots come as quickly as swings (0.6× their WoW timer). The
+  Hunter's pet still deals a third of what her Auto Shot did before that.
+- **DoTs spread:** the level 4 DoT (Rend, Garrote, Rake, Poison Sting, Ignite, Shadow Word: Pain, Corruption, Flame
+  Shock) also takes hold on the 2 nearest others within 6 m of the target, one more with each rank past the first.
+  **Consecration** burns everything within 4 m of its target instead.
+- **Areas:** Rain of Fire and Holy Nova hit everything within 5 m of the target (Improved Rain of Fire and Improved
+  Holy Nova: 1 m further a rank); Multi-Shot, Arcane Missiles and Chain Lightning hit 5.
+- **Control spells hurt:** Frost Trap, Frost Nova, Psychic Scream, Howl of Terror and Earthbind Totem deal half a shot
+  to everything they catch.
+- Checked by timing every class against nine mobs at levels 6, 12 and 24: every class clears the pack in 15 to 31 s
+  (two-handed Paladins and Druids quickest); before, the ranged classes took 60 to 140 s against melee's 18 to 37 s.
+
 ## Warrior
 Abilities open by level and are then **trained** at the class's trainer for coins (see Money; the button appears once trained): **Charge is the big button** in the corner (dragging it
 walks, as dragging anywhere does), the rest in an arc round it; **Overpower** and **Execute** pop up, gold, **over the warrior's head** (side by side when both are ready)
@@ -1412,7 +1429,7 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 |---|---|---|---|
 | Arcane Shot | 2 | 15 | As Heroic Strike: an arrow of its own at once, the shot +0.9 units more; it gives no Focus. On the GCD |
 | Concussive Shot | 1 | +15 | As Charge: costs none, gives 15 Focus (from level 2). 0.3 units, and the target does everything at 55% speed for 4 s ("Dazed"). 5 s cooldown |
-| Multi-Shot | 6 | 20 | As Cleave: at once, an arrow each at her target and the 2 nearest others within 7 m of it, each 80% of the shot (about what Cleave gives); no Focus. On the GCD |
+| Multi-Shot | 6 | 20 | As Cleave: at once, an arrow each at her target and the 4 nearest others within 7 m of it, each 80% of the shot; no Focus. On the GCD |
 | Poison Sting | 4 | 10 | Poison on her target (its icon as a debuff): 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Hunter's Mark | 14 | 0 | A passive (no button), as Sunder Armour: every Arcane Shot marks its target: it takes 15% more from everything for 20 s (its icon a debuff) |
 | Tame Beast | 10 | 0 | A passive (no button; in Piercing Shots' old place): her pet, tamed at the stable master in the city (below, The Hunter's pet) |
@@ -1446,7 +1463,7 @@ time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 |---|---|---|---|
 | Fire Blast | 2 | 15 | As Arcane Shot: an instant blast of fire, the shot +0.9 units; it gives no Mana. On the GCD |
 | Frostbolt | 1 | +15 | As Concussive Shot: costs none, gives 15 Mana (from level 2). 0.3 units, and the target is **chilled**: everything it does at 55% speed for 4 s. 5 s cooldown |
-| Arcane Missiles | 6 | 20 | As Multi-Shot: violet missiles at her target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
+| Arcane Missiles | 6 | 20 | As Multi-Shot: violet missiles at her target and the nearest others round it (5 in all), each 80% of a shot. On the GCD |
 | Ignite | 4 | 10 | As Poison Sting: her target burns (its icon as a debuff), 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Magic Weakness | 14 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 15% more from everything (her spells and bolts alike) for 20 s |
 | Wand Specialization | 26 | 0 | A passive, as Piercing Shots was: each Shoot bolt carries on through its target into the next enemy it meets, for half |
@@ -1521,7 +1538,7 @@ Troll once there is one). She learns her talents at the **church** in the city (
 |---|---|---|---|
 | Smite | 1 | +15 | Her big button and first spell, holy (Steve 2026-12-19: a holy caster, not a Warlock's twin), as Concussive Shot: gives Mana, 0.3 units, and its target **slowed** to 55% for 4 s. 5 s cooldown |
 | Mind Blast | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
-| Holy Nova | 6 | 20 | As Multi-Shot: light at her target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
+| Holy Nova | 6 | 20 | As Multi-Shot: light on her target and everything within 5 m of it, each 80% of a shot. On the GCD |
 | Shadow Word: Pain | 4 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Shadow Weaving | 14 | 0 | A passive, as Hunter's Mark: every Mind Blast leaves its target taking 15% more from everything for 20 s |
 | Power Word: Shield | 6 | 0 | A passive, in Tame Beast's place: a golden shield worth **10% of her max health**, full again whenever nothing is fighting her, kept till blows break it (it takes them before her health). No timer |
@@ -1541,7 +1558,7 @@ the walls, `src/engine/town.ts`).
 |---|---|---|---|
 | Death Coil | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **cowers** (slowed to 55% for 4 s). 5 s cooldown |
 | Shadow Bolt | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
-| Rain of Fire | 6 | 20 | As Multi-Shot: fire on his target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
+| Rain of Fire | 6 | 20 | As Multi-Shot: fire on his target and everything within 5 m of it, each 80% of a shot. On the GCD |
 | Corruption | 4 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Shadow Vulnerability | 14 | 0 | A passive, as Hunter's Mark: every Shadow Bolt leaves its target taking 15% more from everything for 20 s |
 | Summon Demon | 1 | 0 | A passive, as Tame Beast: his demon at his side, the Imp from the start and the others as he levels (below) |
@@ -1620,7 +1637,7 @@ cut in steel grey. Races: Orc or Troll (and the cattle-folk once there are some)
 |---|---|---|---|
 | Frost Shock | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **frozen** (slowed to 55% for 4 s). 5 s cooldown |
 | Lightning Bolt | 2 | 15 | As Arcane Shot: the shot +0.9 units. On the GCD |
-| Chain Lightning | 6 | 20 | As Multi-Shot: his target and the nearest others round it (3 in all), each 80% of a shot. On the GCD |
+| Chain Lightning | 6 | 20 | As Multi-Shot: his target and the nearest others round it (5 in all), each 80% of a shot. On the GCD |
 | Flame Shock | 4 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Stormstrike | 14 | 0 | A passive, as Hunter's Mark: every Lightning Bolt leaves its target taking 15% more from everything for 20 s |
 | Searing Totem | 10 | 0 | A passive, in Tame Beast's place: a totem planted where he fights (below) |
@@ -1774,7 +1791,7 @@ Frost Trap).
 | Divine Fury | 2 | +4% attack speed | 5 | Swift Shots |
 | Martyrdom | 2 | +2% chance to dodge | 5 | Evasion |
 | Mental Agility | 2 | Spells cost 1 less Mana | 3 | Focused Aim |
-| Improved Holy Nova | 3 | Holy Nova hits one more enemy | 3 | Improved Multi-Shot |
+| Improved Holy Nova | 3 | Holy Nova reaches 1 m further | 3 | Improved Multi-Shot |
 | Silent Resolve | 3 | Smite cooldown 8% shorter | 5 | Improved Concussive Shot |
 | Shadow Power | 4 | Crits deal +20% more | 5 | Mortal Shots |
 | Improved Psychic Scream | 4 | Psychic Scream stuns what it catches for 0.5 s | 3 | Entrapment |
@@ -1798,7 +1815,7 @@ Frost Trap).
 | Bane | 2 | +4% attack speed | 5 | Swift Shots |
 | Demonic Embrace | 2 | +2% chance to dodge | 5 | Evasion |
 | Cataclysm | 2 | Spells cost 1 less Mana | 3 | Focused Aim |
-| Improved Rain of Fire | 3 | Rain of Fire hits one more enemy | 3 | Improved Multi-Shot |
+| Improved Rain of Fire | 3 | Rain of Fire reaches 1 m further | 3 | Improved Multi-Shot |
 | Grim Reach | 3 | Death Coil cooldown 8% shorter | 5 | Improved Concussive Shot |
 | Ruin | 4 | Crits deal +20% more | 5 | Mortal Shots |
 | Improved Howl of Terror | 4 | Howl of Terror stuns what it catches for 0.5 s | 3 | Entrapment |

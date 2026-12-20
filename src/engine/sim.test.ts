@@ -2203,11 +2203,11 @@ describe('the Archer', () => {
   it('her own talent tree, the Knight\'s slot for slot; its talents work on her moves', () => {
     expect(ARCHER_TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}`)).toEqual(TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}`));
     expect(validTalents({ cruelty: 5, lethalShots: 3 }, 28, 'archer')).toEqual({ lethalShots: 3 }); // (the Knight's don't carry over)
-    const s = archer(4, ['brute', 0, -8], ['goblin', 1, -9], ['goblin', -1, -9], ['goblin', 0, -10]); s.player.rage = 100;
+    const s = archer(4, ['brute', 0, -8], ['goblin', 1, -9], ['goblin', -1, -9], ['goblin', 0, -10], ['goblin', 2, -8], ['goblin', -2, -8], ['goblin', 1, -11], ['goblin', -1, -11]); s.player.rage = 100;
     for (const e of s.enemies) { e.hp = 99999; e.state = 'stunned'; e.t = 99; }
     s.talents = { impMultishot: 1 }; s.fx = addFx(talentFx(s.talents, 'archer'), s.gear);
-    const r = run(s, secs(3), press('multishot')); // (at once)
-    expect(new Set(r.events.filter(e => e.type === 'hit').map(e => (e as { id: number }).id)).size).toBe(ABILITIES.multishot.targets + 1);
+    const r = run(s, 1, press('multishot')); // (at once: an arrow each)
+    expect(r.events.filter(e => e.type === 'shot' && e.mine).length - run(s, 1).events.filter(e => e.type === 'shot' && e.mine).length).toBe(ABILITIES.multishot.targets + 1);
   });
   it('drops: all her own class\'s', () => {
     let seed = 3, own = 0;
@@ -2249,7 +2249,7 @@ describe('the Mage', () => {
     for (const [m, a] of [['fireblast', 'arcane'], ['frostbolt', 'concussive'], ['missiles', 'multishot']] as const) expect(dealt('mage', m), m).toBe(dealt('archer', a));
   });
   it('Arcane Missiles hit her target and those beside it, as Multi-Shot; Frost Nova chills everything near her at once', () => {
-    const s = mage(14, ['brute', 0, -3], ['goblin', 1, -4], ['goblin', -1, -4], ['goblin', 0, -5], ['goblin', 0, -14]); s.player.rage = 100;
+    const s = mage(14, ['brute', 0, -3], ['goblin', 1, -4], ['goblin', -1, -4], ['goblin', 0, -5], ['goblin', 0, -14], ['goblin', 1.5, -3]); s.player.rage = 100;
     for (const e of s.enemies) { e.hp = 99999; e.maxHp = 99999; e.state = 'stunned'; e.t = 99; }
     const r = run(s, secs(0.5), press('missiles'));
     expect(r.events.filter(e => e.type === 'shot' && e.mine && e.kind === 'spell').length).toBeGreaterThanOrEqual(ABILITIES.multishot.targets);
@@ -2833,5 +2833,52 @@ describe('enemy spells and interrupts (Steve 2026-12-18, the WoW way)', () => {
       expect(['pummel', 'scatter'], cls).toContain(TWIN[last] ?? last);
       expect(ABILITIES[last].level % 2, cls).toBe(0);
     }
+  });
+});
+
+describe('moves for packs (ARPG: Steve 2026-12-20, "do all, as long as classes stay balanced and consistent")', () => {
+  type Cls = 'archer' | 'mage' | 'priest' | 'warlock' | 'shaman';
+  const ranged = (cls: Cls, level: number, ...placed: [EnemyType, number, number][]) => {
+    const s = at(level, ...placed); s.cls = cls;
+    s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'w', level, weapon: cls === 'archer' ? 'bow' : 'wand', damage: ratingFor(level), suffixes: [], stats: {} } }, cls);
+    setStyle(s, 'shield'); s.fx = { ...s.fx, expertise: 1, crit: -1 };
+    for (const e of s.enemies) { e.hp = 99999; e.maxHp = 99999; e.state = 'stunned'; e.t = 99; }
+    s.player.rage = 100; return s;
+  };
+  const pack: [EnemyType, number, number][] = [['brute', 0, -8], ['goblin', 1, -8.5], ['goblin', -1, -8.5], ['goblin', 0, -9.5], ['goblin', 1.5, -9.5], ['goblin', 0, -20]];
+  const bleeding = (s: State) => s.enemies.filter(e => e.bleed > 0).map(e => e.id);
+
+  it('the level-4 DoTs take hold on the nearest two round the target too, one more a rank', () => {
+    const r = run(ranged('warlock', 8, ...pack), secs(0.8), press('corruption'));
+    expect(bleeding(r.s)).toHaveLength(1 + ARPG.dot.spread);
+    const k = sure(at(8, ['brute', 0, -1.6], ['goblin', 1, -2], ['goblin', -1, -2], ['goblin', 0, -3], ['goblin', 1.5, -3]));
+    k.enemies.forEach(e => { e.hp = 9999; e.maxHp = 9999; e.cd = 99; }); k.player.rage = 50; k.ranks = { rend: 2 };
+    expect(bleeding(run(k, secs(1), press('rend')).s)).toHaveLength(1 + ARPG.dot.spread + 1);
+  });
+  it('Consecration burns everything within its ground', () => {
+    const k = sure(at(8, ['brute', 0, -1.6], ['goblin', 1, -2], ['goblin', -1, -2], ['goblin', 0, -3], ['goblin', 1.5, -3], ['goblin', 0, -12]));
+    k.cls = 'paladin'; k.enemies.forEach(e => { e.hp = 9999; e.maxHp = 9999; e.cd = 99; }); k.player.rage = 50;
+    expect(bleeding(run(k, secs(1), press('consecration')).s)).toHaveLength(5);
+  });
+  it('Rain of Fire hits everything near the target; Multi-Shot and its other twins five', () => {
+    const big: [EnemyType, number, number][] = [...pack, ['goblin', -1.5, -9.5], ['goblin', 2, -8]];
+    const shots = (cls: Cls, id: AbilityId) => run(ranged(cls, 12, ...big), 1, press(id)).events.filter(e => e.type === 'shot' && e.mine).length - run(ranged(cls, 12, ...big), 1).events.filter(e => e.type === 'shot' && e.mine).length;
+    expect(shots('warlock', 'rainoffire')).toBe(7);
+    expect(shots('priest', 'holynova')).toBe(7);
+    for (const [c, id] of [['archer', 'multishot'], ['mage', 'missiles'], ['shaman', 'chainlightning']] as const) expect(shots(c, id), id).toBe(ABILITIES.multishot.targets);
+  });
+  it('an Auto Shot or wand bolt bursts on the nearest few round where it lands', () => {
+    for (const cls of ['archer', 'mage'] as const) {
+      const s = at(6, ...pack.slice(0, 5), ['goblin', -1.5, -9.5], ['goblin', 2, -8], ['goblin', -2, -8], ['goblin', 0, -7]); s.cls = cls; s.fx = { ...s.fx, expertise: 1, crit: -1 }; for (const e of s.enemies) { e.hp = 99999; e.maxHp = 99999; e.cd = 99; }
+      const r = run(s, secs(3)), first = r.events.findIndex(e => e.type === 'shotHit');
+      const next = r.events.findIndex((e, k) => k > first && (e.type === 'shotHit' || e.type === 'petBite'));
+      const hit = new Set(r.events.slice(first, next < 0 ? undefined : next).filter(e => e.type === 'hit' && e.kind === 'strike').map(e => (e as { id: number }).id));
+      expect(hit.size, cls).toBe(1 + ARPG.burst.targets);
+    }
+  });
+  it('Frost Nova and its twins deal a little damage', () => {
+    const s = ranged('mage', 14, ['brute', 0, -3], ['goblin', 1, -4]);
+    const r = run(s, 1, press('nova'));
+    expect(r.events.filter(e => e.type === 'hit')).toHaveLength(2);
   });
 });
