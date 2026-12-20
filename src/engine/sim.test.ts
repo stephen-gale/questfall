@@ -221,7 +221,7 @@ describe('abilities', () => {
     expect(run(at(ABILITIES.heroic.level, ['goblin', 0, -1.4]), 1, k => ({ ability: k === 0 ? 'heroic' : null })).events.some(e => e.type === 'noRage')).toBe(true); // (no rage)
     const h = at(ABILITIES.heroic.level, ['goblin', 0, -1.4]); h.player.rage = 100;
     const r = run(h, 1, press('heroic'));
-    expect(r.events.some(e => e.type === 'ability' && e.id === 'heroic')).toBe(true); expect(r.s.player.gcd).toBeGreaterThan(0); // (straight away, on the global cooldown)
+    expect(r.events.some(e => e.type === 'ability' && e.id === 'heroic')).toBe(true); // (straight away)
     expect(mods(at(19)).riding).toBe(false); expect(mods(at(MOUNT_LEVEL)).riding).toBe(true);
     // Training (Steve, 2026-12-17): an ability past level 1 only once trained; riding only once bought.
     const u = at(ABILITIES.thunderclap.level); u.trained = [];
@@ -297,14 +297,14 @@ describe('abilities', () => {
     expect(hits(make())).toBe(2); expect(hits(make(1))).toBe(3);
   });
 
-  it('the global cooldown: an instant ability starts it, and no other goes until it is over', () => {
+  it('no global cooldown, as Diablo\'s (Steve 2026-12-20): an ability straight after another', () => {
+    expect(GCD).toBe(0);
     const s = sure(at(lv(18), ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.enemies[0].cd = 99; s.player.rage = 100; s.player.overpowerT = 1;
-    let r = run(s, 2, press('rend'));
-    expect(r.s.player.gcd).toBeGreaterThan(GCD - 0.1);
-    r = run(r.s, 2, press('overpower'));
-    expect(r.events.some(e => e.type === 'overpower')).toBe(false);
-    r = run(r.s, secs(GCD));
-    expect(run(r.s, 2, press('overpower')).events.some(e => e.type === 'overpower')).toBe(true);
+    const r = run(s, 2, press('rend'));
+    expect(r.s.player.gcd).toBe(0);
+    let n = 0, q = r; // (only its own blow to finish first)
+    while (q.s.player.action.kind !== 'none' && n++ < 120) q = run(q.s, 1);
+    expect(run(q.s, 2, press('overpower')).events.some(e => e.type === 'overpower')).toBe(true);
   });
 
   it('Rend: a bleed, three ticks three seconds apart', () => {
@@ -1471,14 +1471,21 @@ const flyTo = (s: State, k: ZoneKind) => { s.player.pos = { ...zone(s.worldSeed)
 
 describe('bounties (Last Stand, as Diablo 3\'s)', () => {
   it('three bounties at a time, one objective each in three zones; handed in at the board only once all three are done, for one green or blue falling out of it; then three more', () => {
-    const s = newGame(7, zoneSeed(7, 'town'), { level: 12, xp: 0, bounty: true });
-    expect(s.givers).toHaveLength(BOUNTY.board);
+    const s0 = newGame(7, zoneSeed(7, 'town'), { level: 12, xp: 0, bounty: true });
+    expect(s0.givers).toHaveLength(BOUNTY.board);
+    expect(new Set(boardZones(s0)).size).toBe(BOUNTY.board); // (up on the board, to take there yourself)
+    expect(bountyZones(s0)).toEqual([]);
+    expect(s0.givers.every(g => g.status === 'offer' && BOUNTY.kinds.includes(questDef(s0, g.quest).kind))).toBe(true);
+    expect(ZONES.every(k => zoneOpen(s0, k))).toBe(true); // (every zone open, its mobs at your level)
+    const at0 = boardAt(s0)!;
+    s0.player.pos = { x: at0.x, z: at0.z + 2 };
+    let r = run(s0, 1, { board: 'town' });
+    expect(r.events.some(e => e.type === 'bountiesTaken')).toBe(true);
+    const s = r.s;
+    expect(s.givers.every(g => g.status === 'taken')).toBe(true);
     expect(new Set(bountyZones(s)).size).toBe(BOUNTY.board);
-    expect(boardZones(s)).toEqual([]);
-    expect(s.givers.every(g => g.status === 'taken' && BOUNTY.kinds.includes(questDef(s, g.quest).kind))).toBe(true);
-    expect(ZONES.every(k => zoneOpen(s, k))).toBe(true); // (every zone open, its mobs at your level)
     const [k] = bountyZones(s);
-    let r = flyTo(s, k);
+    r = flyTo(s, k);
     expect(r.s.givers).toHaveLength(BOUNTY.board);
     const xp0 = r.s.xp + r.s.level * 1e6;
     const g = r.s.givers.find(x => x.where === k)!;
@@ -1506,11 +1513,13 @@ describe('bounties (Last Stand, as Diablo 3\'s)', () => {
     expect(r.s.givers.map(x => x.quest)).toEqual(['trainer']);
     const lvl = r.s.level, xp1 = r.s.xp;
     r = run(r.s, 1, { visit: 'trainer' });
-    expect(r.events.some(e => e.type === 'bountiesTaken')).toBe(true);
+    expect(r.events.some(e => e.type === 'bountiesUp')).toBe(true);
     expect(r.s.level === lvl && r.s.xp === xp1).toBe(true);
     expect(r.s.givers).toHaveLength(BOUNTY.board);
-    expect(r.s.givers.every(x => x.status === 'taken')).toBe(true);
+    expect(r.s.givers.every(x => x.status === 'offer')).toBe(true);
     expect(r.s.givers.map(x => x.quest)).not.toEqual(before);
+    r = run(r.s, 1, { board: 'town' });
+    expect(r.s.givers.every(x => x.status === 'taken')).toBe(true);
     // Later: from level 10 with a talent point to spend, to the trainer again; the bag full, to the market too.
     for (const x of r.s.givers) { x.have = questDef(r.s, x.quest).need; x.status = 'done'; }
     r.s.level = Math.max(r.s.level, 12); r.s.talents = {};

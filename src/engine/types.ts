@@ -172,7 +172,7 @@ export interface Input {
 export type GameEvent =
   | { type: 'swing'; step: number; hand: 'main' | 'off'; with: 'auto' | 'heroic' | 'cleave' }
   | { type: 'globe'; id: number; pos: Vec } | { type: 'globeTaken'; id: number; heal: number; pos: Vec } // (Last Stand: a health globe dropped, and picked up)
-  | { type: 'bountiesDone'; zone: ZoneKind } | { type: 'bountiesTaken'; zone: ZoneKind } // (Last Stand: a zone's three bounties all done: the cache)
+  | { type: 'bountiesDone'; zone: ZoneKind } | { type: 'bountiesTaken'; zone: ZoneKind } | { type: 'bountiesUp' } // (Last Stand: a zone's three bounties all done: the cache)
   | { type: 'bagFull' } // walked onto an item with no room for it in the bag (it stays on the ground)
   | { type: 'shoot' } // the Archer looses an arrow (Auto Shot)
   | { type: 'petBite'; target: number } // the Hunter's pet bites

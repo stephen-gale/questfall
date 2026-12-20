@@ -219,7 +219,7 @@ function intro(s: State) {
 }
 
 /** A quest, with how many it needs: half for a new character (below level 6, rounded up), to learn on. */
-export const questDef = (s: State, id: QuestId) => { const q = QUESTS.find(q => q.id === id)!; return s.level < EASY.below ? { ...q, need: Math.ceil(q.need * QUEST.easy) } : q; };
+export const questDef = (s: State, id: QuestId) => { const q = QUESTS.find(q => q.id === id)!, more = s.bounty ? (BOUNTY.more as Record<string, number>)[q.kind] ?? 1 : 1, need = Math.ceil(q.need * more * (s.level < EASY.below ? QUEST.easy : 1)); return need === q.need ? q : { ...q, need }; }; // (Questfall's bounties: more to slay, as Diablo's (Steve 2026-12-20))
 /** The bottom of the mobs' band just now: your level and the difficulty's. */
 /** The bottom of the mobs' band where you are: the zone's own levels (ZONE_LEVEL), whatever yours. */
 export const baseOf = (s: State) => mobBase(s.bounty ? s.level + BOUNTY.scale : levelOf(hereKind(s)), s.difficulty); // (Last Stand: the mobs your level wherever you go, Steve 2026-12-20)
@@ -354,15 +354,13 @@ export function tidyBounties(s: State) {
     if (g.status === 'turned' || g.where === 'town' || seen.has(g.where) || !QUESTS.some(q => q.id === g.quest && BOUNTY.kinds.includes(q.kind))) return false;
     seen.add(g.where); return true;
   });
-  s.givers = s.givers.filter(g => g.status !== 'offer'); // (nothing left on the board to take: bounties come three at a time)
+  if (s.givers.some(g => g.status !== 'offer')) s.givers = s.givers.filter(g => g.status !== 'offer'); // (a set half taken: the rest of it off the board)
   if (!s.givers.length) newBounties(s);
 }
-/** Three new bounties, one objective each in three zones, given you at once (Steve 2026-12-20: "3 quests then 1 turn in
- *  for 1 reward"). */
+/** Three new bounties up on the board, one objective each in three zones, for you to take there (Steve 2026-12-20:
+ *  "3 quests then 1 turn in for 1 reward"; "the player should pick them up from the board themselves"). */
 function newBounties(s: State) {
   s.givers = []; stockBoard(s);
-  for (const g of [...s.givers]) takeBounty(s, g.where);
-  s.givers = s.givers.filter(g => g.status === 'taken');
 }
 /** Whether the three are all done, to hand in at the board. */
 export const bountiesReady = (s: State) => s.givers.some(g => g.status === 'done' && !isErrand(g.quest)) && s.givers.every(g => (g.status === 'done' && !isErrand(g.quest)) || g.status === 'turned');
@@ -403,7 +401,7 @@ function visited(s: State, ev: GameEvent[], where: 'trainer' | 'market') {
   const had = s.givers.length;
   s.givers = s.givers.filter(g => !(where === 'trainer' ? g.quest === 'trainer' || g.quest === 'talents' : g.quest === 'market'));
   if (s.givers.length === had) return;
-  if (!s.givers.length) { newBounties(s); ev.push({ type: 'bountiesTaken', zone: 'town' }); }
+  if (!s.givers.length) { newBounties(s); ev.push({ type: 'bountiesUp' }); }
 }
 
 /** A quest for one of a zone's givers: one it holds the mobs for that the givers haven't given since the quests came
@@ -1087,7 +1085,8 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
    else if (t === null ? true : s.givers[t].status === 'done' && open.length) { const top = open[0] ?? s.givers.map((g, k) => ({ g, k })).find(x => x.g.status === 'done'); s.track = top ? { k: top.k, quest: top.g.quest } : null; } } // (one done: the next unfinished)
   if (input.board && s.bounty && hereKind(s) === 'town') {
     const at = boardAt(s), near = at && Math.hypot(at.x - s.player.pos.x, at.z - s.player.pos.z) <= BOUNTY.reach;
-    if (near) handInBounties(s, ev, input.bagFull);
+    if (near && s.givers.some(g => g.status === 'offer')) { for (const g of [...s.givers]) if (g.status === 'offer') takeBounty(s, g.where); s.givers = s.givers.filter(g => g.status !== 'turned'); ev.push({ type: 'bountiesTaken', zone: 'town' }); }
+    else if (near) handInBounties(s, ev, input.bagFull);
   }
   if (input.visit && s.bounty && hereKind(s) === 'town') {
     visited(s, ev, input.visit);
