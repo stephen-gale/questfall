@@ -21,7 +21,7 @@ import type { Enemy, GameEvent, Shot, State, Vec } from '../engine/types';
 import { buzz, groundOf, missileOf, sfx } from './audio';
 import { Fx } from './fx';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { attach, figureOf, flash, loop, makeFigure, makeProp, once, ready, request, runAndScrub, scrub, type Figure, type ModelKey } from './models';
+import { KODO_COATS, attach, figureOf, flash, loop, makeFigure, makeProp, once, ready, request, runAndScrub, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
 import type { RaceId } from './races';
 import { Folk, type Contact, type GiverMark } from './folk';
@@ -129,21 +129,26 @@ const TORCHBEARERS = new Set<EnemyType>(['woodbandit', 'bandit', 'footpad']);
 /** An enemy's figure, armed. The Chieftain is a brute twice as tall; his guards are brutes a little taller than usual,
  *  with their falchions. The Lich is a skeleton mage grown as tall; the other bosses their own (big) models, at that height
  *  too. The skeletons hold weapons built into their models; the archer is given his crossbow. */
-export function enemyFigure(type: EnemyType): Figure {
-  const [key, height] = enemyModel(type);
+export function enemyFigure(type: EnemyType, coat = 0): Figure {
+  const [key, height] = enemyModel(type, coat);
   const fig = makeFigure(key, height);
   if (type === 'raider') attach(fig, 'Fist.R', makeProp('axe'));
   if (type === 'archer') attach(fig, 'handslot.r', makeProp('crossbow'));
   return fig;
 }
+/** Which coat an enemy wears, where its kind comes in several (the kodo herds: KODO_COATS): by its camp and its place
+ *  in it. A herd's kodos stand in camps side by side, numbered in turn, so stepping 5 of the 6 coats a camp gives each of
+ *  them a different one. */
+export const coatOf = (e: Enemy) => e.type === 'kodo' ? (e.camp * 5 + (e.slot ?? e.id)) % KODO_COATS.length : 0;
 /** The model an enemy is drawn with, and how tall if not its own height. */
-export function enemyModel(type: EnemyType): [ModelKey, number?] {
+export function enemyModel(type: EnemyType, coat = 0): [ModelKey, number?] {
+  if (type === 'kodo') return [KODO_COATS[coat % KODO_COATS.length]];
   return type === 'chieftain' ? ['brute', 3.6] : type === 'guard' ? ['brute', 2.8]
     : type === 'lich' ? ['skelmage', 4.2] : type === 'wyrm' ? ['blackwyrm', 8.0] : type === 'hag' ? ['witch', 3.6] : type === 'thunderhoof' ? ['bull', 3.4] : type === 'witchdoctor' ? ['tribal', 3.6] : type === 'matriarch' ? ['harpycaster', 3.9] : type === 'tyrantking' ? ['trex', 6.2] : type === 'nightwarden' ? ['nightelf', 3.8] : type === 'warlord' ? ['foresttroll', 3.8] : type === 'jadelord' ? ['satyr', 3.8] : isBoss(type) ? [type as ModelKey, 3.6] : [type as ModelKey];
 }
 /** Is an enemy's model in, to draw it? If not, it's asked for (models.ts `request`), and it's drawn once it's in. */
-export function enemyReady(type: EnemyType): boolean {
-  const k = enemyModel(type)[0];
+export function enemyReady(type: EnemyType, coat = 0): boolean {
+  const k = enemyModel(type, coat)[0];
   if (ready(k)) return true;
   void request([k]);
   return false;
@@ -1046,7 +1051,7 @@ export class View {
   }
 
   private addEnemy(e: Enemy): EnemyView {
-    const fig = enemyFigure(e.type);
+    const fig = enemyFigure(e.type, coatOf(e));
     if (e.rare) fig.body.scale.multiplyScalar(RARE.size); // (a rare elite: drawn bigger)
     if (e.named) fig.body.scale.multiplyScalar(WANTED.size); // (a Wanted outlaw: a little bigger)
     if (e.torch || (TORCHBEARERS.has(e.type) && e.id % 3 === 0)) this.torchIn(fig); // (the outlaws: one in three carries a torch)
@@ -1179,7 +1184,7 @@ export class View {
     const seen = new Set<number>(), wanted = questWanted(cur);
     for (const e of cur.enemies) {
       seen.add(e.id);
-      const v = this.enemies.get(e.id) ?? (enemyReady(e.type) ? this.addEnemy(e) : null);
+      const v = this.enemies.get(e.id) ?? (enemyReady(e.type, coatOf(e)) ? this.addEnemy(e) : null);
       if (!v) continue; // (its model still on its way: drawn once it's in)
       const e0 = prev.enemies.find(x => x.id === e.id) ?? e;
       const x = lerp(e0.pos.x, e.pos.x, alpha), z = lerp(e0.pos.z, e.pos.z, alpha);

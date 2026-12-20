@@ -248,7 +248,8 @@ const MODELS = {
   // The thunder lizard: a new smooth body on Quaternius's bull rig, its clips kept (scripts/blender/thunderlizard.py).
   thunderlizard: { src: mob('thunderlizard'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   // The kodo: a new smooth body on Quaternius's bull rig, its clips kept (scripts/blender/kodo.py).
-  kodo: { src: mob('kodo'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
+  // (The herd's other coats, kodo-ochre/slate/seafoam/violet/umber, swapped in (TINTS: Steve 2026-12-20, mixed herds).)
+  kodo: { src: mob('kodo'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'], tints: ['kodo-ochre', 'kodo-slate', 'kodo-seafoam', 'kodo-violet', 'kodo-umber'] },
   // The basilisk: a new six-legged body, neck, jaw and tail on the spider rig (scripts/blender/basilisk.py).
   basilisk: { src: mob('basilisk'), clips: ['Basilisk_Idle', 'Basilisk_Walk', 'Basilisk_Attack', 'Basilisk_Hit', 'Basilisk_Death'] },
   // The pirate cove's makrura (a new smooth lobster-man on KayKit's Barbarian rig, both roles from scripts/blender/makrura.py).

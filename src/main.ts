@@ -36,9 +36,9 @@ import { buzz, groundOf, hushAudio, type Ground, isMuted, MUSIC_LEVELS, musicSet
 import { Controls, HOLD_MS } from './ui/input';
 import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, PROCS, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
-import { figureOf, loadModels, type ModelKey } from './ui/models';
+import { KODO_COATS, figureOf, loadModels, type ModelKey } from './ui/models';
 import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
-import { View, LOOT_COLOURS, enemyFigure, enemyModel, enemyReady, idleClip, questMob } from './ui/view';
+import { View, LOOT_COLOURS, coatOf, enemyFigure, enemyModel, enemyReady, idleClip, questMob } from './ui/view';
 import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStandout, saveGfx, type Gfx } from './ui/gfx';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
 import { FLIGHT_NEW, MARK, markScale, markTexture, type GiverMark } from './ui/folk';
@@ -227,6 +227,7 @@ async function start() {
   // beasts, the pet); the rest come in the background (models.ts loadModels).
   const run = loadRun(), here = run ? [...run.state.enemies.map(e => e.type), ...zone(run.state.worldSeed).camps.flatMap(c => c.enemies)] : [];
   const need = [...new Set(here)].map(t => enemyModel(t)[0]);
+  if (here.includes('kodo')) need.push(...KODO_COATS);
   if (me.cls === 'druid') need.push('bear', 'tiger');
   if (run?.state.pet) need.push(PET_FAMILIES[run.state.pet.family].model as ModelKey);
   await loadModels(import.meta.env.BASE_URL, (d, t) => { $('load').style.width = `${d / t * 100}%`; }, [...new Set(heroes)], need); // (the heroes' races' models, if not Human's)
@@ -1897,9 +1898,9 @@ async function start() {
     targetEl.hidden = !e || state.phase !== 'fight';
     if (!e) return;
     const k = `${e.id}|${e.type}`;
-    if (k !== tgtKey && enemyReady(e.type)) { // (its portrait once its model's in)
+    if (k !== tgtKey && enemyReady(e.type, coatOf(e))) { // (its portrait once its model's in)
       tgtKey = k;
-      tface.show(e.type, () => enemyFigure(e.type), idleClip(e.type));
+      tface.show(`${e.type}|${coatOf(e)}`, () => enemyFigure(e.type, coatOf(e)), idleClip(e.type));
       tgtName.textContent = e.rare ?? e.named ?? ENEMY_NAMES[e.type];
       targetEl.classList.toggle('elite', e.camp === 0 || isBoss(e.type) || !!e.rare);
       targetEl.classList.toggle('rare', !!e.rare); // (a rare elite: the dragon in silver)
