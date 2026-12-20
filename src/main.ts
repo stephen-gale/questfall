@@ -887,7 +887,8 @@ async function start() {
       put(g.where, `<button class="q${g.status === 'done' ? ' done' : ''}${tracked(state) === k ? ' active' : ''}" data-giver="${k}"${up ? ` data-tick="${Math.min(had, q.need)}"` : ''}><b>${q.name}${isErrand(g.quest) ? '' : lvl(g.where)}</b><span>${q.kind === 'deliver' && g.status === 'done' ? goalLine(q, g.have, g) : g.status === 'done' && !counting(id) ? (state.bounty && bountiesReady(state) ? 'Hand in at the board' : 'Complete') : goalLine(q, g.have, g)}</span></button>`);
     }
     const zl = (k: ZoneKind) => ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] ?? 0;
-    qList.innerHTML = [...lines].sort(([a], [b]) => zl(a) - zl(b)).map(([z, l]) => `<div class="qzone${qFolds.has(z) ? ' folded' : ''}" data-zone="${z}"><button class="zhead" data-fold="${z}"><b>${whereLine(z)}</b><i>${qFolds.has(z) ? '+' : '−'}</i></button><div class="zq">${l.sort((a, b) => a[0] - b[0]).map(x => x[1]).join('')}</div></div>`).join('');
+    const doneIn = (k: ZoneKind) => list.filter(x => x.g.where === k).every(x => x.g.status === 'done') ? 1 : 0; // (Steve 2026-12-20: completed ones at the bottom)
+    qList.innerHTML = [...lines].sort(([a], [b]) => doneIn(a) - doneIn(b) || zl(a) - zl(b)).map(([z, l]) => `<div class="qzone${qFolds.has(z) ? ' folded' : ''}" data-zone="${z}"><button class="zhead" data-fold="${z}"><b>${whereLine(z)}</b><i>${qFolds.has(z) ? '+' : '−'}</i></button><div class="zq">${l.sort((a, b) => a[0] - b[0]).map(x => x[1]).join('')}</div></div>`).join('');
     questHad.clear();
     for (const { g, k } of list) questHad.set(`${k}:${g.quest}`, g.have);
     qFade();
