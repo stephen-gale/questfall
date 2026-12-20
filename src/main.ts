@@ -12,7 +12,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, abilityFigure, withRank, rankGain, MOB, con, zoneBand, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
-import { boardAt, boardZones, bountyZones, tidyBounties, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, questXpOf, step, townOf } from './engine/sim';
+import { boardAt, bountiesReady, bountyZones, tidyBounties, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, questXpOf, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { drawWorldMap, worldMapAt } from './ui/worldMap';
 import { WORLD_SEED, ZONES, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
@@ -851,7 +851,7 @@ async function start() {
       const q = questDef(state, g.quest), id = `${k}:${g.quest}`, had = questHad.get(id);
       const up = had !== undefined && g.have > had && q.kind !== 'boss';
       if (up && g.status === 'done') countUntil.set(id, now + QUEST_TICK_MS + 500);
-      put(g.where, `<button class="q${g.status === 'done' ? ' done' : ''}${tracked(state) === k ? ' active' : ''}" data-giver="${k}"${up ? ` data-tick="${Math.min(had, q.need)}"` : ''}><b>${q.name}${lvl(g.where)}</b><span>${q.kind === 'deliver' && g.status === 'done' ? goalLine(q, g.have, g) : g.status === 'done' && !counting(id) ? (state.bounty ? 'Hand in at the board' : 'Complete') : goalLine(q, g.have, g)}</span></button>`);
+      put(g.where, `<button class="q${g.status === 'done' ? ' done' : ''}${tracked(state) === k ? ' active' : ''}" data-giver="${k}"${up ? ` data-tick="${Math.min(had, q.need)}"` : ''}><b>${q.name}${lvl(g.where)}</b><span>${q.kind === 'deliver' && g.status === 'done' ? goalLine(q, g.have, g) : g.status === 'done' && !counting(id) ? (state.bounty && bountiesReady(state) ? 'Hand in at the board' : 'Complete') : goalLine(q, g.have, g)}</span></button>`);
     }
     const zl = (k: ZoneKind) => ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] ?? 0;
     qList.innerHTML = [...lines].sort(([a], [b]) => zl(a) - zl(b)).map(([z, l]) => `<div class="qzone${qFolds.has(z) ? ' folded' : ''}" data-zone="${z}"><button class="zhead" data-fold="${z}"><b>${whereLine(z)}</b><i>${qFolds.has(z) ? '+' : '−'}</i></button><div class="zq">${l.sort((a, b) => a[0] - b[0]).map(x => x[1]).join('')}</div></div>`).join('');
@@ -1423,17 +1423,18 @@ async function start() {
     const at = boardSpot(); boardMesh.visible = !!at;
     if (!at) return;
     boardMesh.position.set(at.x, heightAt(at.x, at.z), at.z); boardMesh.rotation.y = BOARD_AT.face;
-    const mark = boardMesh.getObjectByName('mark') as THREE.Sprite, hand = state.givers.some(g => g.status === 'done'); mark.visible = hand || boardZones(state).length > 0; const tex = markTexture(hand ? '?' : '!'); if (mark.material.map !== tex) { mark.material.map = tex; markScale(mark, hand ? '?' : '!'); } mark.position.y = BOARD_AT.mark + Math.sin(performance.now() / 1000 * 2.2) * MARK.bob;
+    const mark = boardMesh.getObjectByName('mark') as THREE.Sprite, hand = bountiesReady(state); mark.visible = hand; const tex = markTexture(hand ? '?' : '!'); if (mark.material.map !== tex) { mark.material.map = tex; markScale(mark, hand ? '?' : '!'); } mark.position.y = BOARD_AT.mark + Math.sin(performance.now() / 1000 * 2.2) * MARK.bob;
   };
   /** The board's card: each zone on it with its three bounties, and Take; those you hold, to fly to. */
   const openBoard = () => {
     paused = true;
-    const row = (k: ZoneKind, take: boolean) => { const g = state.givers.find(x => x.where === k)!; return `<div class="bounty"><h3>${zoneIcon(k)} ${esc(questDef(state, g.quest).name)}</h3><p class="where">${esc(BIOME_LABEL[k])}</p>${take ? `<button class="ok take" data-zone="${k}">Take</button>` : g.status === 'done' ? `<button class="ok take" data-zone="${k}">Hand in</button>` : '<p class="held">Taken</p>'}</div>`; };
+    const ready = bountiesReady(state);
+    const row = (g: Giver) => { const q = questDef(state, g.quest); return `<div class="bounty"><h3>${zoneIcon(g.where)} ${esc(q.name)}</h3><p class="where">${esc(BIOME_LABEL[g.where])}</p><p class="held${g.status === 'done' ? '' : ' open'}">${g.status === 'done' ? 'Complete' : goalLine(q, g.have, g)}</p></div>`; };
     questCard.innerHTML = `<div class="card quest board"><button class="x" aria-label="Close">×</button><h2>Bounties</h2>`
-      + boardZones(state).map(k => row(k, true)).join('') + bountyZones(state).map(k => row(k, false)).join('') + '</div>';
+      + state.givers.filter(g => g.status === 'taken' || g.status === 'done').map(row).join('') + (ready ? '<button class="ok take">Hand in</button>' : '') + '</div>';
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
-    questCard.querySelectorAll<HTMLElement>('.take').forEach(b => b.addEventListener('click', () => { pendingBoard = b.dataset.zone as ZoneKind; closeQuest(); }));
+    questCard.querySelector('.take')?.addEventListener('click', () => { pendingBoard = 'town'; closeQuest(); });
     sfx.talk();
   };
   /** The innkeeper (Steve 2026-12-18): make this inn your home, so the Hearthstone brings you here. (Taverns are only for
@@ -2084,14 +2085,14 @@ async function start() {
               profile.recent = structuredClone(state.recent); saveProfile(profile); // (the quests handed in per zone, kept with the character)
               setTimeout(() => { keepRun(); void pushNow(); }, 0); // (once this tick's state is in)
               if (e.coin) { profile.gold = (profile.gold ?? 0) + e.coin; saveProfile(profile); } // (its coins: MONEY.quest)
-              showBanner('Bounty complete', `+${e.xp} XP${e.coin ? ` · ${money(e.coin)}` : ''}`);
+              if (!state.bounty) showBanner('Quest complete', `+${e.xp} XP${e.coin ? ` · ${money(e.coin)}` : ''}`);
               // (A follow-up from them straight away: their ! is back.)
               const g = state.givers[e.giver];
               if (g?.status === 'offer' && !state.bounty) setTimeout(() => showBanner('More work', `${questDef(state, g.quest).name} · from the same giver`), 2200);
             }
             // (All three handed in: the quests have moved on; the flight master knows where.)
             if (e.type === 'bountiesTaken') showBanner('Bounty taken', BIOME_LABEL[e.zone]);
-            if (e.type === 'bountiesDone') { setTimeout(() => { if (boardZones(state).length) showBanner('New bounty', `On the board in ${CITY_NAME}`); document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }, 1800); }
+            if (e.type === 'bountiesDone') { setTimeout(() => { showBanner('Bounties complete', 'Three new ones taken'); document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }, 1800); }
             if (e.type === 'questsMoved' && !state.bounty) setTimeout(() => showBanner(`A letter for ${SETTLEMENT_NAME[e.to as WildKind] ?? BIOME_LABEL[e.to]}`, `${BIOME_LABEL[e.to]} · take it there for +${e.xp} XP`), 2200);
             if (e.type === 'crumb') { setTimeout(() => showBanner(`Letter delivered: ${e.name}`, `+${e.xp} XP · ${QUEST.bonus}× quest XP in ${BIOME_LABEL[e.to]}`), 2600); setTimeout(keepRun, 0); }
             if ((e.type === 'drop' || e.type === 'bodyDrop') && e.item.rarity === 'epic') { showBanner(`<span class="epic">${esc(e.item.name)}</span>`, 'Epic!'); document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }

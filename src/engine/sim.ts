@@ -353,9 +353,18 @@ export function tidyBounties(s: State) {
     if (g.status === 'turned' || g.where === 'town' || seen.has(g.where) || !QUESTS.some(q => q.id === g.quest && BOUNTY.kinds.includes(q.kind))) return false;
     seen.add(g.where); return true;
   });
-  if (s.givers.every(g => g.status === 'offer')) { s.givers = []; stockBoard(s); for (const g of s.givers) takeBounty(s, g.where); }
-  else stockBoard(s);
+  s.givers = s.givers.filter(g => g.status !== 'offer'); // (nothing left on the board to take: bounties come three at a time)
+  if (!s.givers.length) newBounties(s);
 }
+/** Three new bounties, one objective each in three zones, given you at once (Steve 2026-12-20: "3 quests then 1 turn in
+ *  for 1 reward"). */
+function newBounties(s: State) {
+  s.givers = []; stockBoard(s);
+  for (const g of [...s.givers]) takeBounty(s, g.where);
+  s.givers = s.givers.filter(g => g.status === 'taken');
+}
+/** Whether the three are all done, to hand in at the board. */
+export const bountiesReady = (s: State) => s.givers.some(g => g.status === 'done') && s.givers.every(g => g.status === 'done' || g.status === 'turned');
 /** The zones with a bounty on the board, in the order they went up. */
 export const boardZones = (s: State): ZoneKind[] => s.givers.filter(g => g.status === 'offer').map(g => g.where);
 /** The zones whose bounties you hold (the flight master lists them first). */
@@ -367,17 +376,17 @@ export function boardAt(s: State): Vec | null {
   const f = z.flight.at, st = z.town.streets.filter(([a, b]) => Math.abs(a.z - b.z) < 0.5 && a.z < f.z && Math.min(a.x, b.x) <= f.x && Math.max(a.x, b.x) >= f.x).sort((p, q) => q[0].z - p[0].z)[0];
   return { x: f.x, z: (st ? st[0].z : f.z - 8) - BOUNTY.back };
 }
-/** A bounty done, handed in at the board (Steve 2026-12-20): its XP and coin, and its item falling out of the board onto
- *  the ground in front of it, a green or (rarer) a blue, its light the colour of it. No rewards to pick. */
-function handInBounty(s: State, ev: GameEvent[], k: ZoneKind) {
-  const i = s.givers.findIndex(g => g.where === k && g.status === 'done'), at = boardAt(s);
-  if (i < 0 || !at) return;
-  const g = s.givers[i];
-  handIn(s, ev, i, 0);
+/** The three bounties done, handed in together at the board (Steve 2026-12-20): their XP and coin, and ONE item falling
+ *  out of the board onto the ground beside it, a green or (rarer) a blue, its light the colour of it; no rewards to pick.
+ *  Then the next three. */
+function handInBounties(s: State, ev: GameEvent[]) {
+  const at = boardAt(s);
+  if (!at || !bountiesReady(s)) return;
+  s.givers.forEach((g, i) => { if (g.status === 'done') handIn(s, ev, i, 0); });
   for (let n = 0; n < BOUNTY.cache; n++) { dropItem(s, { x: at.x + BOUNTY.drop, z: at.z + 1 }, ev, BOUNTY.blue, false, false, undefined, true); s.loot[s.loot.length - 1].lie = BOUNTY.lie; }
   gainXp(s, questXpOf(s, QUEST.xp * BOUNTY.xp), s.player.pos, ev, true);
-  ev.push({ type: 'bountiesDone', zone: k });
-  s.givers = s.givers.filter(x => x !== g); stockBoard(s); // (another goes up on the board)
+  ev.push({ type: 'bountiesDone', zone: 'town' });
+  newBounties(s);
 }
 
 /** A quest for one of a zone's givers: one it holds the mobs for that the givers haven't given since the quests came
@@ -1056,12 +1065,11 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev, input.pick ?? 0, input.bagFull);
   if (input.fly) fly(s, input.fly, ev);
   if (input.setHome) setHome(s, ev);
-  // (Last Stand: with none active, the top one of the quest log, lowest zone first as it lists them (Steve 2026-12-20).)
-  if (s.bounty && tracked(s) === null) { const top = s.givers.map((g, k) => ({ g, k })).filter(x => x.g.status === 'taken' || x.g.status === 'done').sort((a, b) => levelOf(a.g.where) - levelOf(b.g.where))[0]; s.track = top ? { k: top.k, quest: top.g.quest } : null; }
+  // (Last Stand: with none active, the top unfinished one of the quest log, lowest zone first as it lists them (Steve 2026-12-20).)
+  if (s.bounty) { const t = tracked(s), open = s.givers.map((g, k) => ({ g, k })).filter(x => x.g.status === 'taken').sort((a, b) => levelOf(a.g.where) - levelOf(b.g.where)); if (t === null ? true : s.givers[t].status === 'done' && open.length) { const top = open[0] ?? s.givers.map((g, k) => ({ g, k })).find(x => x.g.status === 'done'); s.track = top ? { k: top.k, quest: top.g.quest } : null; } } // (one done: the next unfinished)
   if (input.board && s.bounty && hereKind(s) === 'town') {
     const at = boardAt(s), near = at && Math.hypot(at.x - s.player.pos.x, at.z - s.player.pos.z) <= BOUNTY.reach;
-    if (near && boardZones(s).includes(input.board)) { takeBounty(s, input.board); ev.push({ type: 'bountiesTaken', zone: input.board }); }
-    else if (near) handInBounty(s, ev, input.board);
+    if (near) handInBounties(s, ev);
   }
   if (s.phase === 'fight') scout(s, ev);
   if (input.loot && s.phase === 'fight') loot(s, ev, input.bagRoom ?? (input.bagFull ? 0 : Infinity));
@@ -1680,7 +1688,7 @@ export function questGoals(s: State, k: number): Vec[] {
   if (!g || (g.status !== 'taken' && g.status !== 'done')) return [];
   const z = zone(s.worldSeed), here = hereKind(s);
   if (g.quest === 'trainer') { const t = here === 'town' ? trainerOf(s) : null; return [t ? doorOf(t) : onward(s, z, 'town')]; }
-  if (s.bounty && g.status === 'done') { const b = boardAt(s); return [b ?? onward(s, z, 'town')]; } // (Last Stand: handed in at the board)
+  if (s.bounty && g.status === 'done') { if (!bountiesReady(s)) return []; const b = boardAt(s); return [b ?? onward(s, z, 'town')]; } // (Last Stand: handed in at the board, all three at once)
   if (g.where !== here) return [onward(s, z, g.where)];
   if (g.status === 'done') return [giverAt(s, k)];
   const q = questDef(s, g.quest), boss = q.kind === 'boss' && s.boss !== null ? s.enemies.find(e => e.id === s.boss && alive(e)) : undefined;

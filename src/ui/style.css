@@ -1285,5 +1285,7 @@ body.bigonly #ghost { display: none; }
 .card.board .bounty h3 svg, .card.board .bounty h3 img { width: 28px; height: 28px; }
 .card.board .bounty ul { margin: 0 0 6px 18px; padding: 0; }
 .card.board .bounty .held { color: #9fd08a; margin: 2px 0 0; font-size: 14px; }
+.card.board .bounty .held.open { color: inherit; }
+.card.board > .take { display: block; margin: 12px auto 0; }
 .card.board .bounty .where { margin: 0 0 6px 36px; font-size: 14px; opacity: 0.75; }
 .card.board { max-height: 80vh; overflow-y: auto; }
