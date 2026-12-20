@@ -1499,9 +1499,27 @@ describe('bounties (Last Stand, as Diablo 3\'s)', () => {
     expect(drops).toHaveLength(BOUNTY.cache);
     for (const d of drops) if (d.type === 'drop') { expect(['green', 'blue']).toContain(d.item.rarity ?? 'green'); expect(Math.hypot(d.pos.x - at.x, d.pos.z - at.z)).toBeLessThan(BOUNTY.drop + 2.5); }
     expect(r.s.xp + r.s.level * 1e6).toBeGreaterThan(xp0);
+    // The first time, a visit to your trainer first (no reward), the next three once you've opened the building.
+    expect(r.s.givers.map(x => x.quest)).toEqual(['trainer']);
+    expect(bountyZones(r.s)).toEqual([]);
+    r = run(r.s, 1, { visit: 'market' });
+    expect(r.s.givers.map(x => x.quest)).toEqual(['trainer']);
+    const lvl = r.s.level, xp1 = r.s.xp;
+    r = run(r.s, 1, { visit: 'trainer' });
+    expect(r.events.some(e => e.type === 'bountiesTaken')).toBe(true);
+    expect(r.s.level === lvl && r.s.xp === xp1).toBe(true);
     expect(r.s.givers).toHaveLength(BOUNTY.board);
     expect(r.s.givers.every(x => x.status === 'taken')).toBe(true);
     expect(r.s.givers.map(x => x.quest)).not.toEqual(before);
+    // Later: from level 10 with a talent point to spend, to the trainer again; the bag full, to the market too.
+    for (const x of r.s.givers) { x.have = questDef(r.s, x.quest).need; x.status = 'done'; }
+    r.s.level = Math.max(r.s.level, 12); r.s.talents = {};
+    r = run(r.s, 1, { board: 'town', bagFull: true });
+    expect(r.s.givers.map(x => x.quest).sort()).toEqual(['market', 'talents']);
+    r = run(r.s, 1, { visit: 'trainer' });
+    expect(r.s.givers.map(x => x.quest)).toEqual(['market']);
+    r = run(r.s, 1, { visit: 'market' });
+    expect(r.s.givers).toHaveLength(BOUNTY.board);
   });
 });
 

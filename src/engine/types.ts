@@ -123,6 +123,7 @@ export interface State {
   killsBy: Partial<Record<EnemyType, number>>; // this run's kills by type
   givers: Giver[]; // the quest givers whose quests matter: the quest zone's three, the zone you're in's three, and any whose quest you've taken (how many of its items or kills you have)
   globes?: { id: number; pos: Vec }[]; // Last Stand's health globes lying about (ARPG.globe)
+  sets?: number; // Last Stand: sets of three bounties handed in
   bounty?: boolean; // Last Stand's bounties (BOUNTY): a wild zone's three quests are taken as you arrive, each paid as it's done, and a cache once all three are
   questZone: ZoneKind; // the bonus zone (the flight master says): its quests pay QUEST.bonus × XP. Its three givers all done, it moves to another zone
   quests: number; // quests handed in this run
@@ -156,7 +157,8 @@ export interface Input {
   track?: number | null; // "Make Active Quest" on a quest in the log (its giver's index; null: none)
   abandon?: number | null; // a taken quest given up (its giver's index), from the quest log
   bagFull?: boolean; // no room in your bag: a quest's reward is dropped at your feet, and items on the ground stay there
-  board?: ZoneKind | null; // Last Stand: a zone's bounties taken from the bounty board in the city
+  board?: ZoneKind | null; // Last Stand: the three bounties handed in at the board in the city
+  visit?: 'trainer' | 'market' | null; // Last Stand: you opened your trainer's building or the market (an errand there done)
   hearth?: boolean; // the Hearthstone used this tick: back to the inn it's set to, after its cast
   setHome?: boolean; // a tavern's innkeeper asked (standing by the tavern): the Hearthstone set to this town's inn
   fly?: ZoneKind | null; // a zone picked from the flight master's list (standing by him): off you fly
