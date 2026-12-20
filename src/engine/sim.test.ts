@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boardAt, boardZones, bountyZones, tracked, packSize, questWay, awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, homeOf, innNear, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { boardAt, boardZones, bountyZones, tracked, packSize, questWay, awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 /** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
 /** A level from when the cap was 30, on today's scale for what unlocks at it (2L − 2: Rend 6 → 10). */
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
@@ -1723,21 +1723,12 @@ describe('zones', () => {
       expect(r.s.worldSeed).toBe(town);
       expect(Math.hypot(r.s.player.pos.x - townOf(r.s).hearth.x, r.s.player.pos.z - townOf(r.s).hearth.z)).toBeLessThan(1.5);
     }
-    { // (Every settlement has an inn; by its tavern, the innkeeper sets your Hearthstone there, and it brings you back
-      // there from anywhere after (Steve 2026-12-18). Away from it, nothing.)
-      for (const k of ZONES) for (const b of ['t_tavern_', 't_market_']) expect(zone(zoneSeed(town, k)).town!.pieces.filter(q => q.kind.startsWith(b)), `${k} ${b}`).toHaveLength(1); // (an inn, and a market: the only place to sell)
-      let c = flyTo(newGame(5, town), 'snow').s; c.enemies = [];
-      expect(homeOf(c)).toBe('plains');
-      expect(step(c, { move: { x: 0, z: 0 }, strike: false, setHome: true }).state.recent.home).toBeUndefined(); // (by the flight master: no inn near)
-      const tav = zone(c.worldSeed).town!.pieces.find(q => q.kind.startsWith('t_tavern_'))!;
-      c.player.pos = { ...zone(c.worldSeed).town!.hearth }; expect(innNear(c)).toBe(tav);
-      const set = step(c, { move: { x: 0, z: 0 }, strike: false, setHome: true });
-      expect(set.state.recent.home).toBe('snow'); expect(set.events.some(e => e.type === 'homeSet' && e.at === 'snow' && e.name === SETTLEMENT_NAME.snow)).toBe(true);
-      c = flyTo(set.state, 'desert').s; c.enemies = [];
-      const r = run(c, secs(HEARTH.cast + 0.5), (n: number) => ({ hearth: n === 0 }));
-      expect(zone(r.s.worldSeed).kind).toBe('snow');
-      expect(inTown(homeTown(r.s), r.s.player.pos)).toBe(true);
-      expect(newGame(5, town, { recent: r.s.recent } as never).recent.home).toBe('snow'); // (kept with the character)
+    { // (Every settlement has a market, the only place to sell, and no tavern: the city's is the only one (Steve 2026-12-20).)
+      for (const k of ZONES) {
+        expect(zone(zoneSeed(town, k)).town!.pieces.filter(q => q.kind.startsWith('t_market_')), k).toHaveLength(1);
+        expect(zone(zoneSeed(town, k)).town!.pieces.filter(q => q.kind.startsWith('t_tavern_')), k).toHaveLength(0);
+      }
+      expect(zone(town).town!.pieces.filter(q => q.kind.startsWith('t_tavern_'))).toHaveLength(1);
     }
     // The same zone twice: the same map each time (its plan: Steve 2026-12-17); and the flight master flies you home too.
     const a = flyTo(newGame(5, town), 'plains').s, b = flyTo(flyTo(a, 'town').s, 'plains').s;
