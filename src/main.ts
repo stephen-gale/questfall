@@ -162,8 +162,8 @@ addEventListener('pointerdown', () => unlockAudio(), { once: true, capture: true
 const BOARD_AT = { face: 0, tap: 46, mark: 3.4 };
 /** How far above the big button a new character's move hint sits (px), clear of the ability buttons round it. */
 const GHOST_ABOVE = 180;
-/** No world or zone map to open from the minimap (Steve 2026-12-20: "just a local mini map"). */
-const NO_MAPS = true;
+/** No world map: the minimap opens only the zone's own map (Steve 2026-12-20). */
+const NO_WORLD = true;
 /** How long a trainer's row is held for its tooltip (ms). */
 const TRAIN_HOLD = 420;
 const LEFTY_KEY = 'laststand-lefty', BUTTONS_W = 300, lefty = () => localStorage.getItem(LEFTY_KEY) === '1';
@@ -291,7 +291,7 @@ async function start() {
     if (mapShows === k && now - mapDrawn >= 100) { mapDrawn = now; showZoneMap(k); }
   };
   const showZoneMap = (k: ZoneKind) => {
-    mapShows = k; lastZoneMap = k; wmBack.hidden = false; wmReturn.hidden = true; worldmap.classList.remove('wide');
+    mapShows = k; lastZoneMap = k; wmBack.hidden = NO_WORLD; wmReturn.hidden = true; worldmap.classList.remove('wide');
     wmTitle.textContent = k === 'town' ? townOf(state).name : `${BIOME_LABEL[k]}${k in ZONE_LEVEL ? ` (${ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]})` : ''}`;
     if (k === hereKind(state)) { minimap.drawAll(wmCanvas, state.player.pos, state.player.facing, mapGoals(), mapMarks(), fogOf()); return; }
     const z = zone(zoneSeed(state.townSeed, k));
@@ -310,7 +310,6 @@ async function start() {
   const placeCounts = new Map<ZoneKind, number>();
   const placeCount = (k: ZoneKind) => { if (!placeCounts.has(k)) placeCounts.set(k, placesOf(zone(zoneSeed(state.townSeed, k))).length); return placeCounts.get(k)!; };
   $('minimap').addEventListener('click', () => {
-    if (NO_MAPS) return; // (Steve 2026-12-20: no world or zone map, only the minimap)
     if (paused || state.phase !== 'fight' || !worldmap.hidden) return;
     worldmap.hidden = false; mapZone = hereKind(state);
     showZoneMap(mapZone);
