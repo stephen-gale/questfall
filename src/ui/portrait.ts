@@ -92,11 +92,15 @@ export class Face {
   private seek = 0; // frames left before looking for his eyes (once his textures have loaded)
   private t = 0; private nextBlink = 2.5; private blinkT = -1; private nextRoll = 6; private rollT = -1;
   private last = performance.now(); private acc = 0;
+  private drawn = false; // (a blink left on the overlay)
   private g: CanvasRenderingContext2D;
 
-  constructor(private out: HTMLCanvasElement) {
+  constructor(out: HTMLCanvasElement) {
     this.g = out.getContext('2d')!;
-    const S = 128; this.gl.width = this.gl.height = S;
+    const S = 128; this.gl.width = this.gl.height = S; out.width = out.height = S;
+    // (His view is shown as it is, under `out`, which only carries the blinks: copying a WebGL canvas into a 2D one
+    // read it back from the GPU every redraw, stalling the game's own frame; it made a weaker tablet stutter.)
+    out.before(this.gl); Object.assign(out.style, { position: 'absolute', inset: '0' });
     try { this.renderer = new THREE.WebGLRenderer({ canvas: this.gl, antialias: true, alpha: true }); } catch { return; }
     this.renderer.outputColorSpace = THREE.SRGBColorSpace; this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.25;
     this.scene.add(new THREE.HemisphereLight(0xc8d4e8, 0x2a2016, 1.3));
@@ -137,10 +141,10 @@ export class Face {
     }
     this.fig.root.updateMatrixWorld(true);
     this.renderer.render(this.scene, this.camera);
-    const S = this.out.width = this.out.height = 128, g = this.g;
-    g.clearRect(0, 0, S, S); g.drawImage(this.gl, 0, 0);
-    // His eyes: looked for once the armour's and his own textures have loaded.
-    if (!this.eyes && this.seek > 0 && this.ready()) { if (++this.seek > 3) { this.findEyes(); this.seek = 0; } }
+    const S = 128, g = this.g;
+    if (this.blinkT >= 0 || this.drawn) { g.clearRect(0, 0, S, S); this.drawn = false; }
+    // His eyes: looked for once the armour's and his own textures have loaded (his view copied over once for it).
+    if (!this.eyes && this.seek > 0 && this.ready()) { if (++this.seek > 3) { g.drawImage(this.gl, 0, 0); this.findEyes(); g.clearRect(0, 0, S, S); this.seek = 0; } }
     // A blink every 2–6 s (sometimes two), 0.14 s.
     if (this.blinkT < 0 && this.t > this.nextBlink) { this.blinkT = 0; this.nextBlink = this.t + 2 + Math.random() * 4; if (Math.random() < 0.2) this.nextBlink = this.t + 0.35; }
     if (this.blinkT >= 0) {
@@ -148,7 +152,7 @@ export class Face {
       if (this.blinkT > 0.14) this.blinkT = -1;
       else if (this.eyes && this.head) for (const e of this.eyes) {
         const w = this.head.localToWorld(e.p.clone()).project(this.camera), x = (w.x + 1) / 2 * S, y = (1 - w.y) / 2 * S;
-        g.fillStyle = e.skin; g.beginPath(); g.ellipse(x, y - e.r * (1 - shut), e.r * 1.3, e.r * shut + 0.5, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = e.skin; g.beginPath(); g.ellipse(x, y - e.r * (1 - shut), e.r * 1.3, e.r * shut + 0.5, 0, 0, Math.PI * 2); g.fill(); this.drawn = true;
       }
     }
   }
@@ -203,11 +207,10 @@ export class TargetFace {
   private fig: ReturnType<typeof makeFigure> | null = null;
   private key = '';
   private last = performance.now(); private acc = 0;
-  private g: CanvasRenderingContext2D;
 
-  constructor(private out: HTMLCanvasElement) {
-    this.g = out.getContext('2d')!;
+  constructor(out: HTMLCanvasElement) {
     this.gl.width = this.gl.height = 112;
+    out.replaceWith(this.gl); this.gl.id = out.id; // (shown as it is: copying it into a 2D canvas read it back from the GPU, stalling the game's frame)
     try { this.renderer = new THREE.WebGLRenderer({ canvas: this.gl, antialias: true, alpha: true }); } catch { return; }
     this.renderer.outputColorSpace = THREE.SRGBColorSpace; this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.2;
     this.scene.add(new THREE.HemisphereLight(0xc8d4e8, 0x2a2016, 1.4));
@@ -246,8 +249,6 @@ export class TargetFace {
     this.acc += dt; if (this.acc < 0.08) return;
     this.fig.mixer.update(this.acc); this.acc = 0;
     this.renderer.render(this.scene, this.camera);
-    const S = this.out.width = this.out.height = 112;
-    this.g.clearRect(0, 0, S, S); this.g.drawImage(this.gl, 0, 0);
   }
 }
 

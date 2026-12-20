@@ -178,6 +178,8 @@ let knownBefore: Set<AbilityId> | null = null, rankBefore = new Map<AbilityId, n
 const freshQueue = new Map<AbilityId, 'fresh' | 'rankup'>(); // (a new move pops in; a new rank of one swells where it is)
 /** How high the cluster's buttons reach (px over its bottom, their rims included): the frames keep above it. */
 let fanTop = STRIKE.y + STRIKE.size / 2 + 5;
+/** The top of the joystick's (or arrow keys') arc of buttons, px over the screen's bottom; 0 with neither. */
+let arcTop = 0;
 function placeArc(known: AbilityId[], heroicBig = false) {
   const k = `${known.join()}|${heroicBig}`; if (k === arcKey) return; arcKey = k;
   const inFan = heroicBig ? known.filter(id => id !== 'heroic') : known, pos = fan(inFan);
@@ -568,7 +570,8 @@ async function start() {
       const el = $(k), w = k === 'autorun' ? 52 : 54;
       el.style.left = placed ? `${c.x - w / 2}px` : ''; el.style.bottom = placed ? bottom(c.y - w / 2) : '';
     }
-    feed.style.bottom = placed ? bottom(Math.max(...Object.values(arc).map(c => c.y)) + 27 + 18) : '';
+    arcTop = placed ? Math.max(...Object.values(arc).map(c => c.y)) + 27 : 0;
+    feed.style.bottom = placed ? bottom(arcTop + 18) : '';
   };
   addEventListener('resize', fitPad); fitPad();
   controls.onFirstTouch = unlockAudio;
@@ -2315,7 +2318,7 @@ async function start() {
     for (const k of ['focus', 'mana', 'energy'] as const) rageFill.parentElement!.classList.toggle(k, bar === k);
     // Health and rage over his head.
     // (his frame and his target's: just above the ability fan's top button, Steve 2026-12-20)
-    const oh = view.overHead(), clear = buttonsEl.getBoundingClientRect().bottom - fanTop - FRAMES_CLEAR - frames.offsetHeight;
+    const oh = view.overHead(), clear = buttonsEl.getBoundingClientRect().bottom - Math.max(fanTop, arcTop) - FRAMES_CLEAR - frames.offsetHeight; // (and over the joystick's arc on a tablet)
     frames.style.transform = `translateY(${Math.round(clear)}px)`;
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
     drawTarget(tgt); drawPlates(tgt);

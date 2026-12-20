@@ -23,7 +23,7 @@ const IDLES = ['UAL_Idle', 'UAL_Idle_Talk'];
 /** Skin tones (linear colour), pale to dark. */
 const SKIN: [number, number, number][] = [[0.88, 0.6, 0.42], [0.8, 0.5, 0.32], [0.7, 0.42, 0.25], [0.52, 0.28, 0.15], [0.34, 0.17, 0.08], [0.2, 0.09, 0.04]];
 
-interface One { giver?: number; flight?: boolean; fig: Figure; at: Vec; face: number; walk?: Vec[]; leg: number; dir: 1 | -1; wait: number; yaw: number; stride: string; idle: string }
+interface One { giver?: number; flight?: boolean; fig: Figure; at: Vec; face: number; walk?: Vec[]; leg: number; dir: 1 | -1; wait: number; yaw: number; stride: string; idle: string; animDt?: number }
 
 /** What floats over a quest giver, as in WoW: a gold ! (a quest to take), a gold ? (one to hand in), a grey ? (yours,
  *  not done yet), or nothing. */
@@ -102,6 +102,7 @@ export function glyphPath(m: '!' | '?') {
 export class Folk {
   readonly group = new THREE.Group();
   private list: One[] = [];
+  private frameN = 0;
   private town: { x: number; z: number; folk: Town['folk'] } | null = null;
   private reach = 0; // (half the town's width: they show from anywhere in it)
   /** The givers' marks, one sprite each (made with the town; shown as their quests stand). */
@@ -263,7 +264,8 @@ export class Folk {
     this.group.visible = !!this.town && Math.hypot(me.x - this.town.x, me.z - this.town.z) < 60 * SIGHT.k + this.reach;
     if (!this.group.visible) return;
     this.marks.forEach((sp, k) => { if (sp) sp.position.y = MARK.y + Math.sin(now * 2.2 + k) * MARK.bob; });
-    for (const o of this.list) {
+    this.frameN++;
+    for (const [k, o] of this.list.entries()) {
       const dx = me.x - o.at.x, dz = me.z - o.at.z, d = Math.hypot(dx, dz);
       let want = o.face;
       if (o.walk && o.wait <= 0) {
@@ -289,7 +291,10 @@ export class Folk {
       let diff = want - o.yaw; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
       o.yaw += diff * Math.min(1, dt * 6);
       o.fig.root.position.set(o.at.x, 0, o.at.z); o.fig.root.rotation.y = o.yaw;
-      o.fig.mixer.update(dt);
+      // (Far from you, their animation is stepped every second or fourth frame with the time saved up, as the mobs':
+      // a city full of them cost a slower tablet much of its frame.)
+      const every = d > 60 ? 4 : d > 35 ? 2 : 1; o.animDt = (o.animDt ?? 0) + dt;
+      if ((this.frameN + k) % every === 0) { o.fig.mixer.update(o.animDt); o.animDt = 0; }
     }
     this.mount?.mixer.update(dt);
   }

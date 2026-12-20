@@ -296,8 +296,12 @@ void main() {
  *  can fade in over ours: a transparent material would be drawn after the whole scene, over it. */
 const FADED = { transparent: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
 
+/** How far below the horizon (radians) the top of the view must be for the sky and skyline to go undrawn. */
+const SKY_HIDE = -0.2;
+
 export class Sky {
   readonly group = new THREE.Group();
+  private dir = new THREE.Vector3();
   private dome: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
   private rings: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[] = [];
   private key = '';
@@ -381,6 +385,10 @@ export class Sky {
   /** Follow the camera (the sky never gets nearer), sized inside its far plane; the clouds drift with `time`. */
   update(camera: THREE.PerspectiveCamera, time: number, sun: THREE.Vector3) {
     this.group.position.copy(camera.position);
+    // (Looking down too steeply for any sky or skyline to show, as the top camera always does: not drawn at all. The
+    // dome's clouds were worked out for every pixel of the screen under the ground, each frame.)
+    const top = Math.asin(Math.max(-1, Math.min(1, camera.getWorldDirection(this.dir).y))) + THREE.MathUtils.degToRad(camera.fov / 2);
+    this.dome.visible = this.rings[0].visible = this.rings[1].visible = this.rings[2].visible = top > SKY_HIDE;
     const far = camera.far;
     this.dome.scale.setScalar(far * 0.97);
     this.rings.forEach((m, i) => m.scale.setScalar(far * (0.92 - i * 0.06)));

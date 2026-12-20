@@ -112,9 +112,9 @@ export const STYLE_BTN = { x: 30, y: 192, size: 52 };
 export const TARGET_BTNS = { apart: 100, above: 40, size: 44 };
 /** Tablets (Steve, 2026-12-19): a joystick fixed in the bottom-left corner, the bag, Hearthstone and Auto-run in an arc
  *  round its upper right (the bag on top). A screen is a tablet's when its short side is at least `minSide` CSS px
- *  (a phone's is under 450). Centres in px from the screen's bottom-left corner (above the safe area); `ring` is how far
+ *  before its zoom (index.html; a phone's is under 450). Centres in px from the screen's bottom-left corner (above the safe area); `ring` is how far
  *  the buttons' centres sit from the joystick's; `travel` how far its knob goes. */
-export const PAD = { x: 112, y: 112, size: 156, knob: 66, travel: 44, ring: 124, minSide: 600 };
+export const PAD = { x: 84, y: 84, size: 124, knob: 52, travel: 34, ring: 102, minSide: 600 }; // (in the tablet's zoomed px: index.html)
 export const PAD_ARC = { bagbtn: 92, hearth: 46, autorun: 0 } as const;
 /** Where each of the arc's buttons sits (its centre). */
 /** The same joystick on a phone, if switched on in Settings (Steve's kids, 2026-12-19): smaller, its arc kept clear of
@@ -122,13 +122,15 @@ export const PAD_ARC = { bagbtn: 92, hearth: 46, autorun: 0 } as const;
 export const PAD_PHONE = { x: 78, y: 78, size: 118, knob: 50, travel: 32, ring: 92, minSide: 0 };
 export type Pad = typeof PAD;
 export const padArc = (pad: Pad = PAD) => Object.fromEntries(Object.entries(PAD_ARC).map(([k, deg]) => [k, { x: Math.round(pad.x + Math.cos(deg * Math.PI / 180) * pad.ring), y: Math.round(pad.y + Math.sin(deg * Math.PI / 180) * pad.ring) }])) as Record<keyof typeof PAD_ARC, { x: number; y: number }>;
-export const isTablet = (w: number, h: number) => Math.min(w, h) >= PAD.minSide;
+/** How much a tablet's page is zoomed (index.html: the screen laid out ÷ this, so everything is bigger). */
+export const uiZoom = () => (typeof document === 'undefined' ? 1 : Number(document.documentElement.dataset.ui) || 1);
+export const isTablet = (w: number, h: number, zoom = uiZoom()) => Math.min(w, h) * zoom >= PAD.minSide;
 /** The arrow keys (Settings → Movement: Arrows, Steve 2026-12-19): an inverted T in the bottom-left corner, `x`, `y` its
  *  bottom-left corner (px, above the safe area), `key` each key's side and `gap` between them; the Hearthstone and
  *  Auto-run sit in its top corners (either side of ↑), the bag over the Hearthstone. Phones' clear the style button and
  *  the cluster's fan to the right. */
 export const ARROW_KEYS = { x: 8, y: 10, key: 50, gap: 6 };
-export const ARROW_KEYS_TABLET = { x: 18, y: 18, key: 64, gap: 8 };
+export const ARROW_KEYS_TABLET = { x: 14, y: 14, key: 54, gap: 7 };
 export type ArrowPad = typeof ARROW_KEYS;
 /** Each key's centre and the arc buttons' (px from the screen's bottom-left corner). */
 export const arrowSpots = (a: ArrowPad = ARROW_KEYS) => {

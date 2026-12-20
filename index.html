@@ -2,7 +2,15 @@
 <html lang="en-GB">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <script>
+    // A tablet (short side 600 CSS px or more: Steve's Galaxy Tab A8) shows the whole game zoomed 1.4×, so buttons, text
+    // and the map aren't phone-sized dots on a big screen (Steve 2026-12-20). The page lays itself out at the screen's
+    // size ÷ 1.4; isTablet (src/ui/layout.ts) reads the zoom back from data-ui.
+    (function () { var k = 1.4, s = Math.min(screen.width, screen.height); if (s < 600) return;
+      document.documentElement.dataset.ui = String(k);
+      document.getElementById('vp').content = 'initial-scale=' + k + ', minimum-scale=' + k + ', maximum-scale=' + k + ', user-scalable=no, viewport-fit=cover'; })();
+  </script>
   <meta name="theme-color" content="#0c0b0e">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
