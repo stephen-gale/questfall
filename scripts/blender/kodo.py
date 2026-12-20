@@ -6,7 +6,8 @@
 # elephant feet with three blunt pale toenails, the head carried low on a thick neck: a huge, broad, blunt head with a
 # bony crest across the back of the skull, a heavy brow over small eyes, a big curving horn on the nose with a lesser
 # one behind it, two horns sweeping forward from the sides of the skull, and the wide mouth hanging open on a thick
-# lower lip and a pink tongue. Skinned with bone-heat weights, smooth-shaded, and painted on baked masks: plated hide
+# lower lip and a pink tongue. Reshaped (Steve 2026-12-20, after WoW's): the hump higher, the head carried almost on
+# the ground, the lower jaw deep and jutting forward to meet the upper lip. Skinned with bone-heat weights, smooth-shaded, and painted on baked masks: plated hide
 # (scales drawn as cells with dark seams), a dark mottled saddle down the back, a paler belly; earth brown, with the
 # herd's other coats (ochre, slate, seafoam, violet, umber) on the same layout, swapped in by the game (TINTS).
 #
@@ -47,7 +48,7 @@ rig.pose.bones['Body'].location = rig.pose.bones['Body'].bone.matrix_local.inver
 bpy.context.view_layer.update()
 rig.pose.bones['Tail1'].location = rig.pose.bones['Tail1'].bone.matrix_local.inverted().to_3x3() @ V(0, 0.15, -0.95)
 bpy.context.view_layer.update()
-for n, d in (('Neck1', 40), ('Neck2', 20), ('Neck3', 8), ('Tail2', 12), ('Tail3', 17), ('Tail4', 8)): turn(n, d)
+for n, d in (('Neck1', 35), ('Neck2', 18), ('Neck3', 0), ('Tail2', 12), ('Tail3', 17), ('Tail4', 8)): turn(n, d)
 # The legs bent back onto the ground (each foot where it stood): turned about X, bone by bone, until the foot is home.
 CHAINS = {'FrontLowerLeg.L': ('FrontUpperLeg.L', 'FrontLowerLeg.L'), 'FrontLowerLeg.R': ('FrontUpperLeg.R', 'FrontLowerLeg.R'),
           'BackLowerLeg.L': ('BackLeg.L', 'BackUpperLeg.L', 'BackLowerLeg.L'), 'BackLowerLeg.R': ('BackLeg.R', 'BackUpperLeg.R', 'BackLowerLeg.R')}
@@ -96,7 +97,7 @@ def tube(mb, a, b, ra, rb, n=5, sx=1.0, sz=1.0):
 def along(d): return V(0, 1, 0).rotation_difference(d)
 
 H = B['Head'][0].copy()  # where the skull sits on the neck
-F = V(0, -1, -0.12).normalized()  # the head's forward (a little down)
+F = V(0, -1, -0.24).normalized()  # the head's forward (down, the muzzle near the ground: Steve 2026-12-20)
 X = V(1, 0, 0); U = F.cross(X).normalized()
 if U.z < 0: U = -U
 HQ = along(F)
@@ -105,9 +106,10 @@ def hp(f, x, u): return H + (F * f * 1.2 + X * x + U * u * 0.92) * HS  # (long a
 mb, mbo = family('KodoBody')
 # Trunk: the hump high over the shoulders, a deep barrel of a chest and belly, the back falling to a low rump.
 blob(mb, V(0, -1.6, 2.3), 1.1, 1.0, 1.08, 1.0)  # chest
-blob(mb, V(0, -1.3, 3.3), 0.9, 1.05, 1.2, 1.0)  # the hump's base
-blob(mb, V(0, -1.05, 3.85), 0.7, 0.98, 1.4, 1.25)  # the hump's peak: a high tent over the shoulders, as the old world's
-blob(mb, V(0, -2.3, 3.25), 0.7, 1.0, 1.0, 1.0)  # its front, falling steeply to the neck
+blob(mb, V(0, -1.3, 3.45), 0.95, 1.05, 1.2, 1.05)  # the hump's base
+blob(mb, V(0, -1.05, 4.2), 0.78, 0.98, 1.35, 1.4)  # the hump's peak: a high tent over the shoulders, as the old world's (raised, Steve 2026-12-20)
+blob(mb, V(0, -1.25, 4.6), 0.42, 0.9, 1.2, 1.2)  # its crown
+blob(mb, V(0, -2.2, 3.35), 0.72, 1.0, 1.0, 1.05)  # its front, falling steeply to the neck
 blob(mb, V(0, -0.15, 3.5), 0.72, 1.04, 1.35, 0.95)  # the back falling away in a straight slope
 blob(mb, V(0, 0.8, 3.0), 0.72, 1.04, 1.3, 0.95)
 blob(mb, V(0, 0.05, 2.25), 1.0, 1.06, 1.2, 0.98)  # belly
@@ -153,23 +155,25 @@ for s in (1, -1):
     blob(mb, hp(0.95, 0.33 * s, -0.3), 0.2 * HS, 0.9, 2.2, 0.7, rot=HQ)  # the upper lip's sides, hanging
 blob(mb, hp(0.8, 0, 0.0), 0.48 * HS, 1.08, 1.6, 0.64, rot=HQ)  # the long square muzzle
 blob(mb, hp(1.26, 0, 0.0), 0.38 * HS, 1.18, 0.85, 0.7, rot=HQ)
-blob(mb, hp(1.4, 0, -0.24), 0.3 * HS, 1.35, 0.7, 0.75, rot=HQ)  # the overhanging upper lip, beak-like
+blob(mb, hp(1.36, 0, -0.18), 0.28 * HS, 1.3, 0.7, 0.7, rot=HQ)  # the upper lip, blunt (the lower jaw juts to meet it)
 blob(mb, hp(1.05, 0, 0.24), 0.22 * HS, 1.1, 1.7, 0.6, rot=HQ)  # the bridge under the horns
 for s in (1, -1):
     blob(mb, hp(1.5, 0.16 * s, 0.02), 0.06 * HS, 1, 1, 1, neg=True)  # nostrils
 # Jaw: thick and square, shorter than the muzzle, hanging a little open; the mouth's pink inside; the tongue lying in it.
-JAW_OPEN = math.radians(26)
+JAW_OPEN = math.radians(24)
 hinge = hp(0.05, 0, -0.4)
 jd = (Matrix.Rotation(-JAW_OPEN, 3, X) @ F) if (Matrix.Rotation(-JAW_OPEN, 3, X) @ F).z < F.z else (Matrix.Rotation(JAW_OPEN, 3, X) @ F)
 jb, jbo = family('KodoJaw')
-blob(jb, hinge + jd * 0.62 * HS, 0.34 * HS, 1.25, 1.9, 0.55, rot=along(jd))
-blob(jb, hinge + (jd * 1.02 + U * 0.03) * HS, 0.26 * HS, 1.3, 0.9, 0.75, rot=along(jd))  # the chin and thick lower lip
-for s in (1, -1): blob(jb, hinge + (jd * 0.1 + X * 0.38 * s) * HS, 0.3 * HS, 1.0, 1.0, 1.0)
+# (Strong and jutting, Steve 2026-12-20: a deep heavy jaw whose chin thrusts forward and up to meet the upper lip.)
+blob(jb, hinge + jd * 0.7 * HS, 0.42 * HS, 1.45, 2.1, 0.75, rot=along(jd))
+blob(jb, hinge + (jd * 0.7 - U * 0.18) * HS, 0.32 * HS, 1.35, 1.9, 0.72, rot=along(jd))  # the jowl, deep under it
+blob(jb, hinge + (jd * 1.32 + U * 0.16) * HS, 0.34 * HS, 1.5, 1.0, 0.95, rot=along(jd))  # the chin and thick lower lip, jutting forward and up
+for s in (1, -1): blob(jb, hinge + (jd * 0.12 + X * 0.4 * s) * HS, 0.34 * HS, 1.0, 1.0, 1.0)  # the hinge's corners
 mi, mio = family('KodoMouth')
 md = F.lerp(jd, 0.5).normalized()
-blob(mi, hinge + (md * 0.65 + U * 0.08) * HS, 0.3 * HS, 1.15, 2.0, 0.5, rot=along(md))
+blob(mi, hinge + (md * 0.8 + U * 0.1) * HS, 0.3 * HS, 1.2, 2.4, 0.55, rot=along(md))
 tg, tgo = family('KodoTongue')
-blob(tg, hinge + (jd * 0.5 + U * 0.1) * HS, 0.16 * HS, 1.3, 1.6, 0.4, rot=along(jd))
+blob(tg, hinge + (jd * 0.85 + U * 0.22) * HS, 0.17 * HS, 1.4, 1.8, 0.45, rot=along(jd))
 bpy.context.view_layer.update()
 
 def to_mesh(o, name):
@@ -194,6 +198,7 @@ tidy(jaw, 0.04, 0.12)
 tidy(mouth, 0.05, 0.12)
 tidy(tongue, 0.04, 0.12)
 print('BODY tris', tris(body), 'jaw', tris(jaw), 'mouth', tris(mouth), 'tongue', tris(tongue))
+print('LOWEST', {o.name: round(min(v.co.z for v in o.data.vertices), 2) for o in (body, jaw)}, 'TOP', round(max(v.co.z for v in body.data.vertices), 2))
 
 # ---- 3. Skin: bone-heat weights on the body (the IK and pole targets kept out); jaw, mouth and tongue ride the head --
 NODEF = [b for b in rig.data.bones if b.name.startswith(('PoleTarget', 'IK', 'FF'))]
