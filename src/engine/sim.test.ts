@@ -1053,14 +1053,22 @@ describe('a run', () => {
     expect(picked).toContain('blue');
   });
 
-  it('Questfall: with the bag full, a grey comes as copper; a body from before gives up what it holds, wherever you are', () => {
+  it('Questfall: with the bag full, a grey lies on the ground till you leave the zone (a trip to town keeps it); a body from before gives up what it holds, wherever you are', () => {
     const s = sure(arena(['goblin', 0, -1.2]));
     s.bounty = true; s.enemies[0].rare = 'Gorefang'; // (a rare: always a grey)
     s.enemies[0].hp = 1; s.fx = { ...s.fx, expertise: 1 };
     const r = run(s, secs(5), { strike: true, bagRoom: 0, bagFull: true });
     expect(r.events.some(e => e.type === 'pickup' && e.item.rarity === 'poor')).toBe(false);
-    expect(r.events.some(e => e.type === 'coin')).toBe(true);
+    expect(r.s.loot.some(l => l.item.rarity === 'poor')).toBe(true); // (on the ground, there till you leave)
     expect(r.s.enemies.some(e => e.items?.length)).toBe(false);
+    // Off to town (to sell), it waits; back in the zone, it's there again.
+    let h = run(r.s, 1, { hearth: true, bagRoom: 0, bagFull: true }); h = run(h.s, secs(HEARTH.cast + 0.5), { bagRoom: 0, bagFull: true });
+    expect(zone(h.s.worldSeed).kind).not.toBe('forest');
+    expect(h.s.loot).toHaveLength(0); expect(h.s.lying?.at).toBe('forest');
+    h.s.player.pos = { ...zone(h.s.worldSeed).flight.at }; h.s.recent.paths = [...new Set([...(h.s.recent.paths ?? []), 'forest' as const])];
+    const f = run(h.s, secs(60), k => ({ fly: k === 0 ? 'forest' : undefined, bagRoom: 0, bagFull: true }));
+    expect(zone(f.s.worldSeed).kind).toBe('forest');
+    expect(f.s.loot.some(l => l.item.rarity === 'poor')).toBe(true); expect(f.s.lying).toBeUndefined();
     // A body left from an older build, far off, with an ear and a grey in it.
     const o = structuredClone(s); take(o, 'ears'); o.givers[0].have = 0;
     const old = structuredClone(o.enemies[0]);

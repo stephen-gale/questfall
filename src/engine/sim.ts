@@ -10,7 +10,7 @@ import type { CampState, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, P
 import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, ZONE_MARKS, type MarkKind } from './landmarks';
 import { pointsAt, TALENT_LEVEL, DIFFICULTY, EASY, NORMAL, crushing, glancing, hitTable, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
-import { BASE_OF, LOOT, EPIC, sellPrice, isCaster, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
+import { BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, route } from './nav';
 import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
 import { BIOME_LABEL } from './names';
@@ -519,7 +519,7 @@ function intoBody(s: State, body: Enemy, item: Item, ev: GameEvent[]) {
   if (s.bounty) {
     if (item.rarity !== 'poor') { dropItem(s, body.pos, ev, 0, false, false, item); s.loot[s.loot.length - 1].lie = ARPG.lie; return; }
     if (bagRoom > 0) { bagRoom--; take(s, item, ev); }
-    else ev.push({ type: 'coin', amount: sellPrice(item), pos: { ...body.pos } }); // (the bag full: what a merchant would give for it)
+    else { dropItem(s, body.pos, ev, 0, false, false, item); s.loot[s.loot.length - 1].lie = ARPG.lie; } // (the bag full: on the ground, there till you leave the zone (Steve 2026-12-20))
     return;
   }
   (body.items ??= []).push(item);
@@ -962,7 +962,15 @@ function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
  *  (or, walked over through a pass, just inside the mouth of the way back, as far across it as you were and facing on
  *  the way you were going, so you walk on without a break). Every zone is one fixed map (plans.ts). */
 function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind, out = 0, across = 0) {
-  updateLoot(s, ev, true);
+  // Questfall (Steve 2026-12-20): what's on the ground waits there while you go to town (to sell and come back); off to
+  // another wild zone, it comes with you as far as your bag has room.
+  const here = hereKind(s);
+  if (s.bounty && to === 'town' && here !== 'town') { if (s.loot.length) s.lying = { at: here, loot: s.loot }; else delete s.lying; s.loot = []; }
+  else if (s.bounty) {
+    if (here === 'town' && s.lying && s.lying.at !== to) { s.loot = [...s.lying.loot, ...s.loot]; delete s.lying; } // (not going back for it)
+    s.loot = s.loot.filter(l => { if (bagRoom <= 0) return false; bagRoom--; take(s, l.item, ev, l.id); return false; });
+  }
+  else updateLoot(s, ev, true);
   if (s.globes) s.globes = []; // (a zone's globes stay in it)
   const was = { ...s.player.pos };
   // (Every wild zone is one fixed map, its plan's (plans.ts; Steve 2026-12-17): the seed only names it.)
@@ -971,6 +979,7 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind, out = 
   const z = zone(s.worldSeed), p = s.player;
   s.camps = freshCamps(s.worldSeed, z);
   s.enemies = []; s.shots = []; s.boss = null; s.trap = null; s.place = null;
+  if (s.bounty && s.lying?.at === to) { s.loot = s.lying.loot; delete s.lying; } // (back for what you left)
   // (Walked in through a pass from the zone next door: you arrive on the road just inside its way back.)
   const back = from ? z.exits?.find(e => e.to === from) : undefined;
   if (back) {
