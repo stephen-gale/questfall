@@ -28,13 +28,13 @@ interface One { giver?: number; flight?: boolean; fig: Figure; at: Vec; face: nu
 /** What floats over a quest giver, as in WoW: a gold ! (a quest to take), a gold ? (one to hand in), a grey ? (yours,
  *  not done yet), or nothing. */
 export type GiverMark = '!' | '?' | 'grey?' | null;
-const MARK = { y: 2.9, size: 1.05, bob: 0.1, big: 1.35 };
+export const MARK = { y: 2.9, size: 1.05, bob: 0.1, big: 1.35 };
 /** A mark's sprite scale for its texture (the ! and ? drawn with room round them; gold ones `MARK.big` bigger still). */
-const markScale = (sp: THREE.Sprite, m: Exclude<GiverMark, null>) => { const k = MARK.size * 1.5 * (m === 'grey?' ? 1 : MARK.big); sp.scale.set(k, k * 1.5, 1); };
+export const markScale = (sp: THREE.Sprite, m: Exclude<GiverMark, null>) => { const k = MARK.size * 1.5 * (m === 'grey?' ? 1 : MARK.big); sp.scale.set(k, k * 1.5, 1); };
 /** The green of a flight master with a flight path to teach you (light, mid, dark). */
 export const FLIGHT_NEW = ['#b8ff8a', '#3fdc3a', '#1d8a1a'] as const;
 const markTex = new Map<string, THREE.Texture>();
-function markTexture(m: Exclude<GiverMark, null> | 'wing' | 'newwing') {
+export function markTexture(m: Exclude<GiverMark, null> | 'wing' | 'newwing') {
   let t = markTex.get(m);
   if (t) return t;
   const c = document.createElement('canvas'); c.width = 64; c.height = 96;

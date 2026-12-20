@@ -393,7 +393,8 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
 const CAM_BEHIND = { back: 15, up: 8.5, ahead: 4, lookY: 1.4, fov: 56, start: 0.12, stop: 0.03, wait: 0.06, spring: 3.2, most: 3.2, heading: 6, settle: 0.5, follow: 10, pitchMin: 0.12, pitchMax: 1.3 };
 /** The top-down view's lens (vertical degrees). */
 /** Last Stand's camera, as Diablo 3's (Steve 2026-12-19: further out than Immortal's): high, far back, looking north. */
-const TOP = { fov: 40, up: 33, back: 21, look: 1.5 };
+// (Steve 2026-12-20: "a little isometric", seeing the sides and fronts of things: 45 degrees down, was 57.)
+const TOP = { fov: 40, up: 27, back: 27, look: 1.5 };
 const TOP_FOV = TOP.fov;
 
 /** The swamp's water as masks over the box round its wet cells: the cells' squares, lobed and jittered, blurred, then

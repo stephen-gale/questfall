@@ -141,7 +141,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   newQuests(s, true);
   [, s.seed] = rand(keep); // (as the one quest drawn at the start used to)
   if (build.intro && level === 1 && !build.xp && !knowsPath(s, s.questZone)) intro(s);
-  if (s.bounty) { s.givers = []; stockBoard(s); }
+  if (s.bounty) { s.givers = []; tidyBounties(s); }
   return s;
 }
 
@@ -306,16 +306,15 @@ const usedIn = (s: State, k: ZoneKind) => k === s.questZone ? (s.zoneQuests ??= 
  *  keep where they were. */
 function arrive(s: State) {
   const here = hereKind(s);
-  s.givers = s.givers.filter(g => g.status === 'taken' || g.status === 'done' || g.where === s.questZone);
+  if (!s.bounty) s.givers = s.givers.filter(g => g.status === 'taken' || g.status === 'done' || g.where === s.questZone); // (Last Stand: the board's kept)
   if (here === 'town') return;
   if (here !== s.questZone) s.hereQuests = [];
   if (!s.bounty) stock(s, here, here === s.questZone ? undefined : s.worldSeed); // (Last Stand: bounties come from the board in the city)
   layOut(s);
 }
 
-/** Last Stand's bounties: the zone's givers' offers taken at once, each a fighting one (BOUNTY.kinds; another drawn
- *  in place of an errand or a gathering). */
-function takeBounties(s: State, k: ZoneKind) {
+/** Last Stand: the zone's bounty taken (a fighting one, BOUNTY.kinds; another drawn in place of an errand or a gathering). */
+function takeBounty(s: State, k: ZoneKind) {
   const seed = k === s.questZone ? undefined : s.worldSeed;
   for (const g of s.givers) {
     if (g.where !== k || g.status !== 'offer') continue;
@@ -328,39 +327,57 @@ function takeBounties(s: State, k: ZoneKind) {
   }
 }
 
-/** The bounty board in the city (Last Stand, Steve 2026-12-19): BOUNTY.board zones on offer at a time, each with its
- *  three bounties (their givers' offers), none of a zone whose bounties you hold. */
+/** The bounty board in the city (Last Stand, Steve 2026-12-19/20): BOUNTY.board bounties in all, held or on the board,
+ *  each ONE objective in a zone of its own (a fighting one: BOUNTY.kinds). */
 export function stockBoard(s: State) {
-  const busy = (k: ZoneKind) => s.givers.some(g => g.where === k);
   let tries = 0;
-  while (s.givers.filter(g => g.status === 'offer').map(g => g.where).filter((k, i, a) => a.indexOf(k) === i).length < BOUNTY.board && tries++ < 40) {
-    const free = ZONES.filter(k => !busy(k) && zoneQuests(s, k).length >= GIVER_SPOTS);
+  while (s.givers.length < BOUNTY.board && tries++ < 40) {
+    const free = ZONES.filter(k => !s.givers.some(g => g.where === k) && zoneQuests(s, k).length >= GIVER_SPOTS);
     if (!free.length) break;
     let r: number; [r, s.seed] = rand(s.seed);
-    const k = free[Math.floor(r * free.length)];
-    stock(s, k, zoneSeed(s.townSeed, k));
-    // (Only fighting ones on the board: another drawn in place of an errand or a gathering.)
-    for (const g of s.givers) if (g.where === k && g.status === 'offer') for (let n = 0; n < BOUNTY.tries && !BOUNTY.kinds.includes(questDef(s, g.quest).kind); n++) { const q = freshQuest(s, k, zoneSeed(s.townSeed, k)); if (!q) break; usedIn(s, k).push(q); g.quest = q; }
-    s.givers = s.givers.filter(g => g.where !== k || BOUNTY.kinds.includes(questDef(s, g.quest).kind));
+    const k = free[Math.floor(r * free.length)], seed = zoneSeed(s.townSeed, k);
+    stock(s, k, seed);
+    // (Only fighting ones: another drawn in place of an errand or a gathering; then the zone's first kept, alone.)
+    for (const g of s.givers) if (g.where === k && g.status === 'offer') for (let n = 0; n < BOUNTY.tries && !BOUNTY.kinds.includes(questDef(s, g.quest).kind); n++) { const q = freshQuest(s, k, seed); if (!q) break; usedIn(s, k).push(q); g.quest = q; }
+    const one = s.givers.find(g => g.where === k && BOUNTY.kinds.includes(questDef(s, g.quest).kind));
+    s.givers = s.givers.filter(g => g.where !== k || g === one);
+    if (one) delete one.rewards; // (no rewards to pick: an item falls out of the board)
   }
 }
-/** The zones on the board, in the order they went up. */
-export const boardZones = (s: State): ZoneKind[] => s.givers.filter(g => g.status === 'offer').map(g => g.where).filter((k, i, a) => a.indexOf(k) === i);
+/** Last Stand's bounties as they should be: only one each zone, fighting ones, nothing left of Questfall's quests (the
+ *  trainer, the letter, a settlement's offers); the board topped up; a character with none held starts with all three
+ *  (Steve 2026-12-20: "just start with 3 bounties"). */
+export function tidyBounties(s: State) {
+  const seen = new Set<ZoneKind>();
+  s.givers = s.givers.filter(g => {
+    if (g.status === 'turned' || g.where === 'town' || seen.has(g.where) || !QUESTS.some(q => q.id === g.quest && BOUNTY.kinds.includes(q.kind))) return false;
+    seen.add(g.where); return true;
+  });
+  if (s.givers.every(g => g.status === 'offer')) { s.givers = []; stockBoard(s); for (const g of s.givers) takeBounty(s, g.where); }
+  else stockBoard(s);
+}
+/** The zones with a bounty on the board, in the order they went up. */
+export const boardZones = (s: State): ZoneKind[] => s.givers.filter(g => g.status === 'offer').map(g => g.where);
 /** The zones whose bounties you hold (the flight master lists them first). */
-export const bountyZones = (s: State): ZoneKind[] => s.givers.filter(g => g.status === 'taken' || g.status === 'done').map(g => g.where).filter((k, i, a) => a.indexOf(k) === i);
+export const bountyZones = (s: State): ZoneKind[] => s.givers.filter(g => g.status === 'taken' || g.status === 'done').map(g => g.where);
 
-/** A bounty done: paid at once wherever you are (no going back to its giver); the zone's last one brings the cache. */
-function payBounties(s: State, ev: GameEvent[], bagFull = false) {
-  for (const [k, g] of s.givers.entries()) {
-    if (g.status !== 'done' || g.where !== hereKind(s)) continue;
-    handIn(s, ev, k, 0, bagFull);
-    if (s.givers.filter(x => x.where === g.where).every(x => x.status === 'turned')) {
-      for (let n = 0; n < BOUNTY.cache; n++) dropItem(s, s.player.pos, ev, BOUNTY.blue, false, false, undefined, true);
-      gainXp(s, questXpOf(s, QUEST.xp * BOUNTY.xp), s.player.pos, ev, true);
-      ev.push({ type: 'bountiesDone', zone: g.where });
-      s.givers = s.givers.filter(x => x.where !== g.where); stockBoard(s); // (that zone back on the board in time)
-    }
-  }
+/** Where the bounty board stands in the city (Steve 2026-12-20): just north of the street above the flight master. */
+export function boardAt(s: State): Vec | null {
+  const z = zone(s.worldSeed); if (z.kind !== 'town' || !z.town) return null;
+  const f = z.flight.at, st = z.town.streets.filter(([a, b]) => Math.abs(a.z - b.z) < 0.5 && a.z < f.z && Math.min(a.x, b.x) <= f.x && Math.max(a.x, b.x) >= f.x).sort((p, q) => q[0].z - p[0].z)[0];
+  return { x: f.x, z: (st ? st[0].z : f.z - 8) - BOUNTY.back };
+}
+/** A bounty done, handed in at the board (Steve 2026-12-20): its XP and coin, and its item falling out of the board onto
+ *  the ground in front of it, a green or (rarer) a blue, its light the colour of it. No rewards to pick. */
+function handInBounty(s: State, ev: GameEvent[], k: ZoneKind) {
+  const i = s.givers.findIndex(g => g.where === k && g.status === 'done'), at = boardAt(s);
+  if (i < 0 || !at) return;
+  const g = s.givers[i];
+  handIn(s, ev, i, 0);
+  for (let n = 0; n < BOUNTY.cache; n++) { dropItem(s, { x: at.x + BOUNTY.drop, z: at.z + 1 }, ev, BOUNTY.blue, false, false, undefined, true); s.loot[s.loot.length - 1].lie = BOUNTY.lie; }
+  gainXp(s, questXpOf(s, QUEST.xp * BOUNTY.xp), s.player.pos, ev, true);
+  ev.push({ type: 'bountiesDone', zone: k });
+  s.givers = s.givers.filter(x => x !== g); stockBoard(s); // (another goes up on the board)
 }
 
 /** A quest for one of a zone's givers: one it holds the mobs for that the givers haven't given since the quests came
@@ -612,7 +629,7 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
   gainXp(s, xp, s.player.pos, ev, true);
   const reward = g.rewards?.[pick] ?? g.rewards?.[0];
   const give = (item?: Item) => bagFull ? dropItem(s, s.player.pos, ev, 0, false, s.level < LOOT.starterBelow, item, true) : take(s, item ?? rollDrop(s, 0, s.level < LOOT.starterBelow), ev);
-  if (reward) give(reward);
+  if (s.bounty) { /* (Last Stand: the item out of the board is its reward: handInBounty) */ } else if (reward) give(reward);
   else for (let n = 0; n < LOOT.quest; n++) give();
   const was = g.dest; delete g.dest; // (a delivery handed in out at a landmark: the giver's next quest is still offered back in the settlement (Steve 2026-12-18: every quest starts in the zone's hub), likelier on the mobs round where it went)
   followUp(s, g, was);
@@ -710,6 +727,7 @@ function gainXp(s: State, amount: number, at: Vec, ev: GameEvent[], quest = fals
  *  in the guide"): reaching the level a zone the quests have never been in opens at (`guideLevel`), the quests move
  *  there with a letter for its settlement, whatever's left where they were (still offered there, without the bonus). */
 function moveOn(s: State, ev: GameEvent[]) {
+  if (s.bounty) return; // (Last Stand: no letters, no quest zone)
   const been = s.recent.been ?? [];
   if (!ZONES.some(k => k !== s.questZone && !been.includes(k as Ground) && zoneOpen(s, k) && zoneQuests(s, k).length)) return;
   const was = s.questZone;
@@ -778,6 +796,7 @@ function take(s: State, item: Item, ev: GameEvent[], id = item.id) {
 function updateLoot(s: State, ev: GameEvent[], all = false, bagFull = false) {
   s.loot = s.loot.filter(l => {
     if (l.reward !== undefined) l.reward -= TICK;
+    if (l.lie !== undefined && (l.lie -= TICK) > 0) return true;
     if (!all && len(sub(l.pos, s.player.pos)) > LOOT.reach && !(l.reward !== undefined && l.reward <= 0)) { l.full = false; return true; }
     // The bag full: it stays where it lies (told once, as you reach it).
     if (!all && bagFull) { if (!l.full) ev.push({ type: 'bagFull' }); l.full = true; return true; }
@@ -1037,7 +1056,13 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev, input.pick ?? 0, input.bagFull);
   if (input.fly) fly(s, input.fly, ev);
   if (input.setHome) setHome(s, ev);
-  if (input.board && s.bounty && hereKind(s) === 'town' && boardZones(s).includes(input.board)) { takeBounties(s, input.board); stockBoard(s); ev.push({ type: 'bountiesTaken', zone: input.board }); }
+  // (Last Stand: with none active, the top one of the quest log, lowest zone first as it lists them (Steve 2026-12-20).)
+  if (s.bounty && tracked(s) === null) { const top = s.givers.map((g, k) => ({ g, k })).filter(x => x.g.status === 'taken' || x.g.status === 'done').sort((a, b) => levelOf(a.g.where) - levelOf(b.g.where))[0]; s.track = top ? { k: top.k, quest: top.g.quest } : null; }
+  if (input.board && s.bounty && hereKind(s) === 'town') {
+    const at = boardAt(s), near = at && Math.hypot(at.x - s.player.pos.x, at.z - s.player.pos.z) <= BOUNTY.reach;
+    if (near && boardZones(s).includes(input.board)) { takeBounty(s, input.board); ev.push({ type: 'bountiesTaken', zone: input.board }); }
+    else if (near) handInBounty(s, ev, input.board);
+  }
   if (s.phase === 'fight') scout(s, ev);
   if (input.loot && s.phase === 'fight') loot(s, ev, input.bagRoom ?? (input.bagFull ? 0 : Infinity));
   for (const e of s.enemies) updateEnemy(s, e, ev);
@@ -1053,7 +1078,6 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   // (Last Stand: bodies by you give up what's in them by themselves, a moment after they fall: no Loot button to press.)
   const room = input.bagRoom ?? (input.bagFull ? 0 : Infinity);
   if (s.bounty && s.phase === 'fight' && !input.loot && s.enemies.some(e => lootable(e) && e.t > ARPG.loot && (room > 0 || !!e.loot?.length || !!e.coin) && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) <= CORPSE.reach)) loot(s, ev, room); // (a full bag: only its quest items and coin)
-  if (s.bounty && s.phase === 'fight') payBounties(s, ev, input.bagFull);
   if (s.globes?.length && s.phase === 'fight') s.globes = s.globes.filter(g => {
     if (Math.hypot(g.pos.x - p.pos.x, g.pos.z - p.pos.z) > ARPG.globeReach || p.hp <= 0) return true;
     const heal = Math.round(p.maxHp * ARPG.globeHeal); p.hp = Math.min(p.maxHp, p.hp + heal);
@@ -1656,6 +1680,7 @@ export function questGoals(s: State, k: number): Vec[] {
   if (!g || (g.status !== 'taken' && g.status !== 'done')) return [];
   const z = zone(s.worldSeed), here = hereKind(s);
   if (g.quest === 'trainer') { const t = here === 'town' ? trainerOf(s) : null; return [t ? doorOf(t) : onward(s, z, 'town')]; }
+  if (s.bounty && g.status === 'done') { const b = boardAt(s); return [b ?? onward(s, z, 'town')]; } // (Last Stand: handed in at the board)
   if (g.where !== here) return [onward(s, z, g.where)];
   if (g.status === 'done') return [giverAt(s, k)];
   const q = questDef(s, g.quest), boss = q.kind === 'boss' && s.boss !== null ? s.enemies.find(e => e.id === s.boss && alive(e)) : undefined;
