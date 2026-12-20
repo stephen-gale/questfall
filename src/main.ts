@@ -34,7 +34,7 @@ import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type Cat
 import type { Input, State } from './engine/types';
 import { buzz, groundOf, hushAudio, type Ground, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
 import { Controls, HOLD_MS } from './ui/input';
-import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, PROCS, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, VITALS_BELOW, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
+import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, PROCS, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
 import { figureOf, loadModels, type ModelKey } from './ui/models';
 import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
@@ -2314,9 +2314,9 @@ async function start() {
     const bar = barOf(CLS, state.style); // (the Hunter's Focus, the casters' and Paladin's Mana blue, the Rogue's Energy yellow, as WoW's)
     for (const k of ['focus', 'mana', 'energy'] as const) rageFill.parentElement!.classList.toggle(k, bar === k);
     // Health and rage over his head.
-    // (under him: his frame and his target's, but never down over the ability fan: the target's would cover its top button)
-    const uf = view.underFeet(), oh = view.overHead(), clear = buttonsEl.getBoundingClientRect().bottom - fanTop - FRAMES_CLEAR - frames.offsetHeight;
-    frames.style.transform = `translateY(${Math.round(Math.min(uf.y + VITALS_BELOW, clear))}px)`;
+    // (his frame and his target's: just above the ability fan's top button, Steve 2026-12-20)
+    const oh = view.overHead(), clear = buttonsEl.getBoundingClientRect().bottom - fanTop - FRAMES_CLEAR - frames.offsetHeight;
+    frames.style.transform = `translateY(${Math.round(clear)}px)`;
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
     drawTarget(tgt); drawPlates(tgt);
     // Overpower and Execute over his head.
