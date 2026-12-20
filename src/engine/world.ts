@@ -1581,7 +1581,7 @@ function swampProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[]
     for (let k = 0; k < 3; k++) {
       const kind = camSide ? pick(rnd(), ['sw_bush_3', 'sw_bush_4', 'sw_reed_4', 'sw_reed_3'])
         : beside ? pick(rnd(), ['sw_bush_4', 'sw_bamboo_3', 'sw_bush_4', 'sw_palm_3'])
-        : dg.chunks ? pick(rnd(), ['sw_reed_4', 'sw_bush_3', 'sw_palm_3', 'sw_bamboo_3', 'sw_reed_3', 'un_willow_dead']) // (the camera swings round in a laid-out zone, so a thicket's rim stays low and its willows stand back in its heart, as the Wetlands' open marsh: rim willows hung their crowns over the camera)
+        : dg.chunks ? pick(rnd(), ['sw_bush_4', 'sw_palm_3', 'sw_bamboo_4', 'sw_bush_4', 'sw_palm_4', 'un_willow_dead']) // (a thicket's rim stands tall enough to read as a wall from the high camera (Steve 2026-12-20: low reeds there were an invisible wall); crowns near him fade: SEE_RING)
         : pick(rnd(), ['sw_palm_4', 'sw_bamboo_4', 'un_willow_1', 'un_willow_2', 'un_willow_4', 'sw_bush_4', 'un_willow_dead']);
       out.push({ kind, ...at(), rot: rnd() * 6.28, scale: (SWAMP_SCALE[kind] ?? 2.1) * (camSide ? 0.75 : 0.9 + rnd() * 0.3), r: 0 }); // (willows: 2.1)
     }
