@@ -61,14 +61,36 @@ export function markTexture(m: Exclude<GiverMark, null> | 'wing' | 'newwing') {
   g.lineJoin = 'round'; g.lineWidth = MARK.bold;
   const grad = g.createLinearGradient(0, 30, 0, 118);
   if (m === 'grey?') { grad.addColorStop(0, '#d8d8d8'); grad.addColorStop(1, '#8a8a8a'); } else { grad.addColorStop(0, '#fff27a'); grad.addColorStop(0.55, '#ffd200'); grad.addColorStop(1, '#c88a00'); }
-  g.fillStyle = grad; g.strokeStyle = grad;
-  const draw = () => { g.strokeText(ch, 48, 70); g.fillText(ch, 48, 70); };
+  // (The dot drawn apart from the rest: the stroke would join them, so the glyph is cut at the gap above its dot, found
+  // in whatever font the device has, and the dot nudged down clear of it: Steve 2026-12-20.)
+  const cut = dotGap(ch, g.font), drop = MARK.bold + 6, canvas = () => { const k = document.createElement('canvas'); k.width = 96; k.height = 144; return k; };
+  const shape = canvas(), sg = shape.getContext('2d')!;
+  for (const top of [true, false]) {
+    const part = canvas(), pg = part.getContext('2d')!; // (the part, filled; then thickened by stamping it round a ring, as a stroke would be)
+    pg.font = g.font; pg.textAlign = 'center'; pg.textBaseline = 'middle'; pg.fillStyle = '#fff';
+    pg.beginPath(); if (top) pg.rect(0, 0, 96, cut); else pg.rect(0, cut, 96, 144); pg.clip(); pg.fillText(ch, 48, 66);
+    const r = MARK.bold / 2, dy = top ? 0 : drop;
+    sg.drawImage(part, 0, dy); for (let i = 0; i < 16; i++) sg.drawImage(part, Math.cos(i * Math.PI / 8) * r, dy + Math.sin(i * Math.PI / 8) * r);
+  }
+  sg.globalCompositeOperation = 'source-in'; sg.fillStyle = grad; sg.fillRect(0, 0, 96, 144);
+  const draw = () => g.drawImage(shape, 0, 0);
   if (m !== 'grey?') { g.shadowColor = '#ffd200'; g.shadowBlur = 18; draw(); draw(); } // (a gold glow)
   g.shadowColor = '#000000d8'; g.shadowBlur = 8; g.shadowOffsetY = 2; draw(); draw();
   g.shadowColor = 'transparent'; draw(); // (once more without the shadow, so the stroke and the fill read as one)
   t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   markTex.set(m, t);
   return t;
+}
+
+/** The middle of the gap between a ! or ? and its dot, in the mark's 96 × 144 canvas (the glyph drawn at 48, 66). */
+function dotGap(ch: string, font: string) {
+  const c = document.createElement('canvas'); c.width = 96; c.height = 144;
+  const g = c.getContext('2d', { willReadFrequently: true })!; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(ch, 48, 66);
+  const px = g.getImageData(0, 0, 96, 144).data, inked = (y: number) => { for (let x = 0; x < 96; x++) if (px[(y * 96 + x) * 4 + 3] > 40) return true; return false; };
+  let y = 143; while (y > 0 && !inked(y)) y--; // (the dot's foot,
+  while (y > 0 && inked(y)) y--;              //  up through the dot,
+  const below = y; while (y > 0 && !inked(y)) y--; // up through the gap)
+  return y > 0 ? Math.round((y + below) / 2) : 104;
 }
 
 export class Folk {

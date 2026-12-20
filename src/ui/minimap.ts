@@ -6,6 +6,7 @@ import { inTown } from '../engine/town';
 import type { Vec } from '../engine/types';
 import type { Place } from '../engine/explore';
 import { GAME_ICONS } from './gameIcons';
+import { markTexture } from './folk';
 
 /** Something else worth going to: loot lying about (its rarity's colour), a quest giver or a flight master. */
 export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'flight'; colour: string; glyph?: string }
@@ -220,10 +221,9 @@ function questMark(g: CanvasRenderingContext2D, x: number, y: number, size: numb
 
 /** A quest giver's ! or ? (gold; grey for a quest of theirs not yet done). */
 function glyphMark(g: CanvasRenderingContext2D, x: number, y: number, size: number, glyph: string, colour = '#ffd200') {
-  g.save(); g.font = `900 ${size}px "Arial Black", Impact, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.lineJoin = 'round'; g.lineWidth = size * 0.1; g.strokeStyle = colour; // (thickened, as over their heads)
-  soft(g, size * 0.25); g.fillStyle = colour; for (let i = 0; i < 2; i++) { g.strokeText(glyph, x, y); g.fillText(glyph, x, y); }
-  g.restore();
+  // (the same mark as over the board, dot and all, without its glow)
+  const img = markTexture(glyph !== '?' ? '!' : colour === '#ffd200' ? '?' : 'grey?').image as HTMLCanvasElement, w = size * 0.95, h = w * 1.5;
+  g.drawImage(img, x - w / 2, y - h * 0.47, w, h);
 }
 
 /** Loot: a cut gem in its rarity's colour (as the gem in its beam). */
