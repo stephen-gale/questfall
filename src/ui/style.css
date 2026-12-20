@@ -1268,7 +1268,17 @@ body.lefty #buttons { right: auto; left: 6px; }
 body.lefty #hearth, body.lefty #bagbtn { left: auto; right: 14px; }
 body.lefty #autorun { left: auto; right: 78px; }
 /* Only the big button moves you (Last Stand): no stick anywhere else, so no ghost stick to learn it from. */
-body.bigonly #ghost { display: none; }
+/* (Last Stand: a new character's ghost stick over the big button, the only stick, and how to move above it, with a
+   Left-handed button (Steve 2026-12-20)) */
+#ghost .say { display: contents; }
+#ghost #ghostlefty { display: none; }
+body.bigonly #ghost { inset: 0; width: auto; display: none; }
+body.bigonly.firstmove #ghost { display: block; }
+body.bigonly #ghost .ring { position: absolute; }
+body.bigonly #ghost .ring i { left: 50%; top: 50%; width: 46%; height: 46%; margin: -23% 0 0 -23%; }
+body.bigonly #ghost .say { display: flex; position: absolute; flex-direction: column; align-items: center; gap: 8px; width: 230px; box-sizing: border-box; padding: 10px 12px; text-align: center; background: #000000a0; border: 1px solid #e8dcc040; border-radius: 10px; }
+body.bigonly #ghost span { font-size: 17px; }
+body.bigonly #ghost #ghostlefty { display: block; pointer-events: auto; min-height: 44px; padding: 0 18px; font: 16px var(--body); color: #f4ead0; background: linear-gradient(#8a2418, #4e0e08); border: 1px solid #d8a84880; border-radius: 6px; box-shadow: inset 0 1px #ffffff30; }
 
 /* Last Stand: Diablo-sized numbers (Steve: "bigger numbers" are the dopamine): hits bigger and bolder with a quick
    pop, crits large and orange, healing green. */

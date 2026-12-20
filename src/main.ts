@@ -158,6 +158,8 @@ addEventListener('pointerdown', () => unlockAudio(), { once: true, capture: true
 /** The bounty board: how far from the city's flight master (west, south), which way it faces, and how near a tap (px) opens it. */
 /** The bounty board (where: boardAt in the engine): which way it faces, how near a tap counts (px), its ! `mark` high. */
 const BOARD_AT = { face: 0, tap: 46, mark: 3.4 };
+/** How far above the big button a new character's move hint sits (px), clear of the ability buttons round it. */
+const GHOST_ABOVE = 180;
 const LEFTY_KEY = 'laststand-lefty', BUTTONS_W = 300, lefty = () => localStorage.getItem(LEFTY_KEY) === '1';
 const at = (el: HTMLElement, x: number, y: number) => { el.style.left = `${lefty() ? BUTTONS_W - x : x}px`; el.style.bottom = `${y}px`; };
 /** The abilities you have, fanned out evenly round the Charge button (redone when you learn one). Until Charge is
@@ -700,6 +702,18 @@ async function start() {
   };
   /** A new player's ghost stick (and the big button ringed), till they've run `HINT.moved` s. */
   const ghosting = () => !profile.hints?.includes('move'), ghostEl = $('ghost');
+  /** Last Stand's ghost stick (Steve 2026-12-20): its ring over the big button, the knob nudging off it, how to move above
+   *  the buttons, and a button to put them on the other side. */
+  const placeGhost = () => {
+    const b = document.querySelector<HTMLElement>('.btn.strike'); if (!b) return;
+    const r = b.getBoundingClientRect(), ring = ghostEl.querySelector<HTMLElement>('.ring')!, say = ghostEl.querySelector<HTMLElement>('.say')!;
+    Object.assign(ring.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    const w = 230, x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+    say.style.left = `${x}px`; say.style.top = `${Math.max(60, r.top - GHOST_ABOVE)}px`;
+    ghostEl.querySelector('span')!.textContent = 'Hold the big button and drag to move';
+    const lb = $('ghostlefty'); lb.textContent = lefty() ? 'Right-handed' : 'Left-handed';
+  };
+  $('ghostlefty').addEventListener('click', () => { localStorage.setItem(LEFTY_KEY, lefty() ? '0' : '1'); placeButtons(); });
   let movedFor = 0;
   // Auto attack on: the weapon's disc on the portrait, pulsing (as WoW's Attack button).
   $('atk').innerHTML = gameIcon(!isRanged(CLS) ? 'strike' : CLS === 'archer' ? 'ranged_bow' : 'ranged_wand');
@@ -2258,7 +2272,8 @@ async function start() {
     }
     const firstMove = ghosting() && state.phase === 'fight' && !paused && !learnOpen;
     document.body.classList.toggle('firstmove', firstMove);
-    if (firstMove) { const f = view.underFoot(); ghostEl.style.left = `${f.x - 60}px`; ghostEl.style.top = `${f.y + 8}px`; } // (just under him, Steve 2026-12-19)
+    if (firstMove && controls.bigOnly) placeGhost(); // (Last Stand: over the big button)
+    else if (firstMove) { const f = view.underFoot(); ghostEl.style.left = `${f.x - 60}px`; ghostEl.style.top = `${f.y + 8}px`; } // (just under him, Steve 2026-12-19)
     document.body.classList.toggle('fighting', p.auto && !!tgt && state.phase === 'fight'); // (and a glow round the screen's edge)
     rageFill.style.width = `${p.rage / m0.rageMax * 100}%`;
     rageFill.parentElement!.classList.toggle('hidden', !m0.knows(MY_IDS[0])); // (no rage shown until he has something to spend it on)
