@@ -353,7 +353,7 @@ function cobbleSheet(t: Town): THREE.Mesh {
   for (let k = 0; k < gp.count; k++) gp.setY(k, groundAt(gp.getX(k), gp.getZ(k)) + 0.03);
   geo.computeVertexNormals();
   const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: stones, alphaMap: mask, transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2 }));
-  mesh.receiveShadow = true; mesh.renderOrder = 1;
+  mesh.receiveShadow = true; mesh.renderOrder = -0.5; // (over the ground (-3, or -1 blending), under everything else see-through: loot in flight, beams, blob shadows; Steve 2026-12-20)
   return mesh;
 }
 
@@ -409,7 +409,7 @@ function dirtSheet(t: Town, kind: string, zoneRoads?: Set<string>): THREE.Mesh {
   for (let k = 0; k < gp.count; k++) gp.setY(k, groundAt(gp.getX(k), gp.getZ(k)) + 0.05);
   geo.computeVertexNormals();
   const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: earth, color: tint, alphaMap: mask, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 }));
-  mesh.receiveShadow = true; mesh.renderOrder = 1;
+  mesh.receiveShadow = true; mesh.renderOrder = -0.5; // (over the ground (-3, or -1 blending), under everything else see-through: loot in flight, beams, blob shadows; Steve 2026-12-20)
   return mesh;
 }
 

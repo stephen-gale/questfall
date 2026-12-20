@@ -67,7 +67,7 @@ export const BLOB_MAT = (() => {
 /** A blob shadow of radius about `r` (m), lying flat; place it at the figure's feet. */
 export function blobMesh(r: number) {
   const m = new THREE.Mesh(new THREE.CircleGeometry(r * 2, 24), BLOB_MAT);
-  m.rotation.x = -Math.PI / 2; m.position.y = 0.015; m.renderOrder = 2; // (after the paving and dirt sheets, renderOrder 1, or they hide it)
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.015; m.renderOrder = 2; // (after the paving and dirt sheets, renderOrder -0.5, or they hide it)
   return m;
 }
 
