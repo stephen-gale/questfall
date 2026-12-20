@@ -84,7 +84,7 @@ export function nextZone(from: ZoneKind, to: ZoneKind): ZoneKind | null {
  *  the pass on the way there on foot (its flight master not found yet). */
 function onward(s: State, z: Zone, to: ZoneKind = s.questZone): Vec {
   const here = hereKind(s);
-  if (to === here || knowsPath(s, to)) return { ...z.flight.at };
+  if (to === here || s.bounty || knowsPath(s, to)) return { ...z.flight.at }; // (Questfall's bounties: every zone flown to, Steve 2026-12-20)
   const hop = nextZone(here, to), e = hop ? z.exits?.find(x => x.to === hop) : undefined;
   return e ? { ...e.at } : { ...z.flight.at };
 }
