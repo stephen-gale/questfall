@@ -1,6 +1,6 @@
-# Working on Last Stand (repo: laststand)
+# Working on Questfall (repo: questfall; the Diablo-style game, formerly Last Stand, repo laststand)
 
-**Last Stand is Questfall copied into its own repo (Steve, 2026-12-19) to become a Diablo 3-style action game** played like Diablo Immortal on a phone: a hometown hub, a run per biome with D3-style bounties, later Rifts. Nothing goes back to `stephen-gale/questfall`. Saves are its own (`laststand-*` browser keys, cloud save on this repo's `saves` branch), because both games share the stephen-gale.github.io origin; never use a `warrior-*` or `questfall-*` key or cache name here. Live: stephen-gale.github.io/laststand/. Below is Questfall's guide as it was at the copy; rewrite it as the game changes.
+**This repo was Last Stand: the WoW-style Questfall copied (Steve, 2026-12-19) to become a Diablo 3-style action game** played like Diablo Immortal on a phone: a hometown hub, a run per biome with D3-style bounties, later Rifts. On 2026-12-20 Steve gave it the Questfall name: this repo is now `stephen-gale/questfall` (live: stephen-gale.github.io/questfall/), and the WoW-style game moved to `stephen-gale/questfall-classic` (stephen-gale.github.io/questfall-classic/), kept for a roll-back. Nothing goes between them. Saves stay on the `laststand-*` browser keys (so characters made as Last Stand carry on; both games share the stephen-gale.github.io origin), cloud save on this repo's `saves` branch; never use a `warrior-*` or `questfall-*` key or cache name here. Below is the WoW-style game's guide as it was at the copy; rewrite it as the game changes.
 
 # Questfall's guide (at the copy)
 

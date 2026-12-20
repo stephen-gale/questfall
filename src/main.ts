@@ -479,7 +479,7 @@ async function start() {
   const welcomeCard = (): Learned => {
     const res = RES[barOf(CLS, state.style)], big = NAMES[BIG];
     const tip = (ic: string, h: string, p: string) => `<div class="wtip"><div class="tic">${ic}</div><div><b>${h}</b><p>${p}</p></div></div>`;
-    return { icon: '', name: 'Welcome to Last Stand', kind: '', seen: () => { profile.welcomed = true; }, ok: "Let's go", line: '',
+    return { icon: '', name: 'Welcome to Questfall', kind: '', seen: () => { profile.welcomed = true; }, ok: "Let's go", line: '',
       body: tip('<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" class="ring"/><circle cx="31" cy="17" r="8.5" class="knob"/></svg>', 'Moving', moveMode() === 'arrows' ? 'Use the arrows. Drag anywhere else to look around.' : moveMode() === 'pad' ? 'Use the joystick, or drag anywhere on the screen.' : `Drag the ${big} button.`)
         + tip(`<span class="bigic">${iconFor(BIG, mods(state).weapon)}</span>`, 'Attacking', `You attack by yourself once an enemy is in reach. ${big} builds ${res}, then needs a moment before it's ready again.`)
         + tip('<span class="bang">!</span>', 'Quests', 'Tap people with a <b class="gold">!</b> over their head to take their quests.')
@@ -1087,7 +1087,7 @@ async function start() {
     show(`<div class="charsel">
       <button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button>
       <button id="hset" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button>
-      <div class="selstage"><canvas id="selcv"></canvas><h1 class="seltitle">Last Stand</h1>
+      <div class="selstage"><canvas id="selcv"></canvas><h1 class="seltitle">Questfall</h1>
         <div class="selwho"><div class="selname"><b class="cname" id="selname"></b><i id="seledit" class="edit" role="button" aria-label="Edit character">${SETTINGS_ICON}</i></div><span id="selline"></span><small id="selwhere"></small></div></div>
       <div class="selroster" id="selroster">${rows.map(r => `<button class="selcard alt" data-id="${r.id}" style="--cc:${CLASS_COLOUR[r.cls]}">${gameIcon(`cls_${r.cls}`, 'clsicon')}<b>${esc(nameOf(r))}</b><small>Level ${r.level}</small></button>`).join('')}
         <button class="selcard selnew alt" id="cnew" aria-label="New character"><i>+</i><small>New</small></button></div>
