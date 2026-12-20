@@ -5,7 +5,7 @@ import { boardAt, boardZones, bountyZones, tracked, packSize, questWay, awayAt, 
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
 const newGame = (...a: Parameters<typeof freshGame>) => { const s = freshGame(...a); if (!a[2]?.recent?.paths) s.recent.paths = [...ZONES] as never; return s; };
 import { route } from './nav';
-import { type QuestId, crushing, glancing, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, TALENTS, XP, canLearn, pointsAt, talent, mods, abilityFigure, rankGain, runScale, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext, zoneBand } from './talents';
+import { type QuestId, crushing, glancing, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, TALENTS, XP, canLearn, pointsAt, talent, mods, abilityFigure, rankGain, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext, zoneBand } from './talents';
 import { type ClassId, BRACKETS_OF, CLASSES, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
 import { CELL, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneAreas, BY_WATER, zoneKind, zoneSeed, type ZoneKind } from './world';
 import { CITY_NAME, SETTLEMENT, SIDE_OUT, WALLED, doorOf, inTown } from './town';
@@ -1831,20 +1831,15 @@ describe('zones', () => {
 });
 
 describe('levelling pace', () => {
-  it('the first levels come quickly; then a grind: about three pairs of quests a level up to level 22, more after', () => {
+  it('the first levels come quickly; then every level the same pace for good (Steve 2026-12-20: no slowing at 7)', () => {
     expect(xpToNext(1)).toBeLessThanOrEqual(8 * 4 * XP.goblin); // (a few camps of goblins to level 2)
-    // A pair of quests at the run level meant for you (one of each kind): their XP, the Chieftain and the kills they take
-    // (about need / chance of each quest's mobs, plus as many others on the way), at that run level's XP.
-    const collect = QUESTS[1], chief = QUESTS.find(q => q.id === 'chiefGoblins')!;
-    const pairXp = (level: number) => {
-      const n = Math.min(5, Math.floor((pace(level) - 1) / 6) + 1), kills = 2 * (collect.need / collect.chance + chief.need);
-      return (collect.xp + chief.xp + XP.chieftain + kills * XP.goblin) * runScale(n).xp;
-    };
-    const runs = (level: number) => xpToNext(level) / pairXp(level);
-    for (let l = 11; l <= 22; l++) { expect(runs(l), `level ${l}`).toBeGreaterThan(1.1 * LEVELLING.times); expect(runs(l), `level ${l}`).toBeLessThan(2.4 * LEVELLING.times); } // (each level LEVELLING.times as long as one was at the same pace: Steve 2026-12-18, levels were too quick)
-    expect(runs(24)).toBeGreaterThan(runs(22) * 0.95);
-    expect(runs(40)).toBeGreaterThan(runs(22) * 1.4);
-    expect(runs(56)).toBeGreaterThan(runs(40));
+    const quests = (level: number) => xpToNext(level) / (QUEST.xp * mobScale(level).xp); // (quests' XP at your level)
+    const kills = (level: number) => xpToNext(level) / (XP.goblin * mobScale(level).xp); // (kills of your own level)
+    for (let l = LEVELLING.from; l < 60; l++) {
+      expect(quests(l), `level ${l}`).toBeCloseTo(LEVELLING.quests, 1);
+      expect(kills(l) / kills(LEVELLING.from), `level ${l}`).toBeGreaterThan(0.95);
+      expect(kills(l) / kills(LEVELLING.from), `level ${l}`).toBeLessThan(1.05);
+    }
   });
 
   it('kills give little XP: the quest is most of a run', () => {

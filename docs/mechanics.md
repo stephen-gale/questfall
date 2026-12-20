@@ -14,13 +14,11 @@ stats. Everything is saved in the browser (`warrior-character`).
   Voidwalker 10, the Succubus 20, the Felhunter 30, riding 40). A character from before has its level and its gear's
   item levels moved onto the new scale (`to60` in profile.ts: 30 is 60) and starts its new level from 0 XP.
   **Quests** give most of the XP, kills a little; it's kept whatever happens. The first levels come quickly: **12, 24,
-  36, 50, 320, 500, 700 and 900 XP** to reach levels 2 to 9 (about 5 kills to level 2, 10 more to 3, 15 to 4, 20 to 5).
-  From level 9 a level takes `860 × 1.6^((pace − 1) / 6)` XP, × (1 + 0.12 per pace past 11), rounded to 10: what a
-  level took at the same pace before, so 60 takes about twice as long as 30 did (Steve 2026-12-17). From **level 6** every
-  level takes **twice** that (`LEVELLING` in tuning.ts; Steve 2026-12-18: levels came too quick for the trainer to be worth
-  looking forward to). A pair of quests (one of each kind) at your level gives about 580 × the XP for mobs
-  of that level (×1.6 every six paces), so a level is about **three pairs of quests up to level 22** in the quest zone
-  (a settlement and a half), and more and more after.
+  36 and 50 XP** to reach levels 2 to 5 (about 5 kills to level 2, 10 more to 3, 15 to 4, 20 to 5). From **level 5** every
+  level takes **two quests' XP at your level** (`LEVELLING` in tuning.ts: `2 × QUEST.xp × mobScale(level).xp`, rounded
+  to 10), so every level for good takes the same: about two quests and their kills, or ~170 kills of your level alone
+  (Steve 2026-12-20: XP felt too low at level 7, "have it feel the same as before 7"; this replaced the WoW version's
+  levels twice as long from level 6 and the curve growing steeper past level 22).
 - **The ding:** each level heals you fully and raises your attributes: **+3 Strength, +2 Stamina, +1 Agility, +1
   Spirit** (from 20 / 20 / 15 / 15 at level 1; only what's above the level-1 values counts, the same as gear's
   points). That's +3% damage, +4 max health, +0.4% crit and 3% faster health back per level, plus a **talent point** every level from level 10. No menu: the fight carries on.

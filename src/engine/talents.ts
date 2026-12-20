@@ -2,7 +2,7 @@
 // every level past the first gives a talent point, and talents are what change the abilities. Gear (green items, see
 // loot.ts) adds stats. Each run also has a quest (its items summon the Chieftain, whose death completes the run).
 // All numbers here; their effects are read through mods() below.
-import { pace, ARPG, ABILITIES, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, PASSIVES, TWIN, ownMove, rankLevels, RANK, LEVELLING, ZONE_LEVEL, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
+import { pace, ARPG, ABILITIES, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, PASSIVES, TWIN, ownMove, rankLevels, RANK, LEVELLING, ZONE_LEVEL, QUEST, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
 import type { Recent, State } from './types';
 import type { DungeonKind } from './world';
 import { CLASS_BASE_STATS, CLASS_STAT_FX, OWN_RATING, PRIMARY, isRanged, levelFx, levelScale, ratingFor, type ClassId, type ItemKind, type Kit, type Style } from './loot';
@@ -263,8 +263,8 @@ export const MAX_LEVEL = 60;
 /** XP from one level to the next. The first few come quickly (Steve, 2026-12-17: about 5 kills to level 2, 10 more to
  *  level 3; a starting zone's nearest mobs give about 2.3 XP each), so your first talents and the feel of levelling come
  *  early; from level 6 it's the grind. */
-export const EARLY_XP = [12, 24, 36, 50, 320, 500, 700, 900]; // (about 5, 10, 15 and 20 kills to levels 2–5, then on up to the curve)
-export const xpToNext = (level: number) => { const p = pace(level), slow = level >= LEVELLING.from ? LEVELLING.times : 1; return (EARLY_XP[level - 1] ?? Math.round(860 * Math.pow(RUN.xp, (p - 1) / 6) * (1 + 0.12 * Math.max(0, p - 11)) / 10) * 10) * slow; }; // (a level as long as one was at the same pace when the cap was 30: 60 takes twice as long, Steve 2026-12-17)
+export const EARLY_XP = [12, 24, 36, 50]; // (about 5, 10, 15 and 20 kills to levels 2–5)
+export const xpToNext = (level: number) => level < LEVELLING.from ? EARLY_XP[level - 1] : Math.round(LEVELLING.quests * QUEST.xp * mobScale(level).xp / 10) * 10; // (a level as many quests' XP at your level from LEVELLING.from: the same pace for good, Steve 2026-12-20)
 /** Each level past the first also raises the character's attributes (BASE_STATS in loot.ts: +3 Strength, +2 Stamina,
  *  +1 Agility, +1 Spirit), which is +3% damage, +4 health, +0.4% crit and 3% faster health back. */
 
