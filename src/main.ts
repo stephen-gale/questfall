@@ -118,6 +118,27 @@ const SPEAKER = (off: boolean) => gameIcon(off ? 'muted' : 'sound');
 
 /** HTML-safe text (names are typed in). */
 const esc = (t: string) => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+/** Something threw while the game was starting, or the world was being put back or played (Steve 2026-12-21: a saved
+ *  world that wouldn't load left a black screen). A card says what went wrong; Back to Kingsreach keeps the character but
+ *  sets the world in progress aside (kept under laststand-run-broken, to find the fault) and starts afresh in the city. */
+let fatalShown = false;
+function fatal(err: unknown) {
+  console.error(err);
+  if (fatalShown) return;
+  fatalShown = true;
+  const e = err instanceof Error ? err : new Error(String(err));
+  const where = (e.stack ?? '').split('\n').filter(l => /\d:\d/.test(l)).slice(0, 3).map(l => l.trim()).join('\n');
+  try { localStorage.setItem('laststand-crash', JSON.stringify({ at: new Date().toISOString(), build: __BUILT_AT__, message: e.message, stack: e.stack ?? '' })); } catch { /* storage unavailable */ }
+  document.body.classList.add('menu');
+  overlay.innerHTML = `<h1>Something went wrong</h1><pre class="crash">${esc(e.message)}\n${esc(where)}</pre>
+    <button id="crhome" class="alt">Back to Kingsreach</button><button id="crretry">Try again</button>`;
+  overlay.classList.add('on'); overlay.classList.remove('page');
+  $('crretry').addEventListener('click', () => location.reload());
+  $('crhome').addEventListener('click', () => {
+    try { const run = localStorage.getItem('laststand-run'); if (run !== null) localStorage.setItem('laststand-run-broken', run); localStorage.removeItem('laststand-run'); } catch { /* storage unavailable */ }
+    location.reload();
+  });
+}
 /** A die (roll another name). */
 const DICE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.6"/><circle cx="15.5" cy="8.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="8.5" cy="15.5" r="1.6"/><circle cx="15.5" cy="15.5" r="1.6"/></svg>`;
 /** A close cross (top right of a screen). */
@@ -1047,6 +1068,9 @@ async function start() {
   const stale = () => { if (isStale()) { location.reload(); return true; } return false; };
   window.addEventListener('storage', e => { if (e.key === 'laststand-roster') stale(); });
   const keepRun = () => { if (live && !stale()) saveRun({ state, runTime, runLost, where: placeNow() }); };
+  /** Something threw while the world was being put back or played: stopped there, on `fatal`'s card. */
+  let crashed = false;
+  const crash = (err: unknown) => { if (crashed) return; crashed = true; paused = true; live = false; fatal(err); }; // (nothing saved over the world as it was)
   /** Where he is, for the character select: his city by name (learnt for the profile, for when there's no run to go back
    *  to), or the zone out in the wild. */
   const placeNow = () => {
@@ -1203,7 +1227,7 @@ async function start() {
     show(loadingScreen(esc(r.where ?? '')));
     requestAnimationFrame(() => setTimeout(() => {
       zone(r.state.worldSeed); // (lays the zone out)
-      resumeRun(r); last = performance.now(); starting = false;
+      try { resumeRun(r); } catch (err) { crash(err); } last = performance.now(); starting = false;
     }, 0));
   };
   /** On the character select (shown, or left for with Change character): kept for this session, so a reload (a new
@@ -1903,7 +1927,7 @@ async function start() {
   // their run, or a new one from their town. The character select only for a first-time player, or when this session
   // went to it (Change character on the pause menu).
   const played = (!newcomer && activeId() !== null) || profile.level > 1 || profile.xp > 0;
-  if (enter) enterWorld(); else if (home || !played) title(); else if (saved) resumeRun(saved); else enterWorld();
+  try { if (enter) enterWorld(); else if (home || !played) title(); else if (saved) resumeRun(saved); else enterWorld(); } catch (err) { crash(err); }
   // The HUD's portrait: redrawn when what he wears or his style changes; tapping it opens the Character screen.
   let faceKey = '';
   const face = new Face($('facecv') as HTMLCanvasElement), gearIcons = new GearIcons({ feet: autoRunCv, hands: useCv });
@@ -2100,7 +2124,8 @@ async function start() {
   // adaptive scaling has settled on (a slow phone drops resolution before it drops frames).
   let fpsN = 0, fpsT = performance.now();
   let budget = 0, lastNow = performance.now();
-  const frame = (now: number) => {
+  const frame = (now: number) => { if (!crashed) try { play(now); } catch (err) { crash(err); } };
+  const play = (now: number) => {
     // The frame-rate cap (Settings → Graphics): skip screen refreshes until a frame's worth of time has gone by.
     const gap = 1000 / GFX.fps; budget = Math.min(budget + now - lastNow, gap * 2); lastNow = now;
     if (budget < gap - 2) { requestAnimationFrame(frame); return; }
@@ -2389,7 +2414,7 @@ async function start() {
 }
 
 if (location.search.includes('fresh=')) history.replaceState(null, '', location.pathname + location.hash); // (Load latest version's address tidied away)
-void start();
+void start().catch(fatal);
 
 // Installable and playable offline (production builds only).
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && import.meta.env.PROD) {
