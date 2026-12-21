@@ -2400,7 +2400,7 @@ async function start() {
     // Overpower and Execute just under him, above his frame and his target's (Steve 2026-12-21).
     const feet = view.underFeet(), room = clear - FRAMES_CLEAR - (feet.y + PROCS.below), pop = Math.round(Math.max(PROCS.min, Math.min(PROCS.max, room)));
     if (procs.dataset.pop !== String(pop)) { procs.dataset.pop = String(pop); procs.style.setProperty('--pop', `${pop}px`); }
-    procs.style.transform = `translate(calc(${Math.round(feet.x)}px - 50%), ${Math.round(clear - FRAMES_CLEAR - pop - Math.max(0, room - pop))}px)`;
+    procs.style.transform = `translate(calc(${Math.round(feet.x)}px - 50%), ${Math.round(clear - FRAMES_CLEAR - pop)}px)`; // (sitting on the frames, Steve: "Move lower")
     // The style button: once there's a second style to switch to; it shows the style in use.
     const styles = stylesOf(state.kit, state.level);
     bStyle.classList.add('hidden'); void styles; // (no style button in the game view: styles are picked on the Character screen)
