@@ -422,7 +422,7 @@ body.menu #subzone { display: none; }
 #statsbtn { display: grid; place-items: center; z-index: 11; } /* (the home and pause Settings gear: above the menu overlay, which it sits over) */
 #statsbtn svg { width: 24px; height: 24px; fill: var(--text); }
 /* A talent point waiting: a gold dot on the pause button (Talents is in the pause menu). */
-/* Notification dots are red: the portrait's (a talent point to spend or an upgrade in the inventory), and the menus'. */
+/* Notification dots are red: the portrait's (gear gone on by itself), the bag's and the menus'. */
 :root { --dot: #e0342a; }
 #face.dot::after { content: ''; position: absolute; top: 0; right: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--dot);
   box-shadow: 0 0 8px #ff4a3a88; }
