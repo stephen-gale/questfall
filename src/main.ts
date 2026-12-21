@@ -13,7 +13,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 import { MAX_LEVEL, abilityFigure, withRank, rankGain, MOB, con, zoneBand, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { boardAt, bountiesReady, isErrand, bountyZones, tidyBounties, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, questXpOf, step, townOf } from './engine/sim';
+import { boardAt, bountiesReady, isErrand, bountyZones, tidyBounties, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { drawWorldMap, worldMapAt } from './ui/worldMap';
 import { WORLD_SEED, ZONES, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
@@ -22,7 +22,7 @@ import { MARK_NAMES } from './engine/landmarks';
 import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
-import { BAG, BOUNTY, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CHAIN, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, spellOf, GCD, HEARTH, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { BAG, BOUNTY, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, spellOf, GCD, HEARTH, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { bagSize, nextBag, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
@@ -881,24 +881,25 @@ async function start() {
     questsKey = key;
     const ticks: [HTMLElement, number][] = [];
     // (The quests moved: a breadcrumb to the zone they're in, paid on getting there.)
-    const shown = list.length + (state.crumb ? 1 : 0);
-    qHead.hidden = !shown;
-    qHead.textContent = `Quests (${shown})`;
-    // Grouped by zone, each under its name with its own −/+, each quest's level after its name; lowest zone first, then
-    // lowest quest (Steve 2026-12-19).
-    const lvl = (k: ZoneKind) => ` <em>(${questLevelIn(state, k)})</em>`;
+    // Only each quest's objective, under its zone's name: no quest names, levels or count (Steve 2026-12-21). The label
+    // is cut short with an ellipsis, the count never.
+    const track = (q: QuestDef, have: number, g: Giver) => {
+      const line = goalLine(q, have, g), cut = line.lastIndexOf(': <i class="n">');
+      return cut < 0 ? `<span class="lb">${line}</span>` : `<span class="lb">${line.slice(0, cut)}:</span><span class="ct">${line.slice(cut + 2)}</span>`;
+    };
     const lines = new Map<ZoneKind, [number, string][]>();
     const put = (k: ZoneKind, html: string) => { if (!lines.has(k)) lines.set(k, []); lines.get(k)!.push([questLevelIn(state, k), html]); };
-    if (state.crumb) put(state.crumb, `<button class="q crumb"><b>A letter for ${SETTLEMENT_NAME[state.crumb as WildKind] ?? BIOME_LABEL[state.crumb]}${lvl(state.crumb)}</b><span>Walk or fly there · +${questXpOf(state, QUEST.xp * CHAIN.crumb, false)} XP</span></button>`);
+    if (state.crumb) put(state.crumb, `<button class="q crumb"><span class="lb">Letter for ${SETTLEMENT_NAME[state.crumb as WildKind] ?? BIOME_LABEL[state.crumb]}</span></button>`);
     for (const { g, k } of list) {
       const q = questDef(state, g.quest), id = `${k}:${g.quest}`, had = questHad.get(id);
       const up = had !== undefined && g.have > had && q.kind !== 'boss';
       if (up && g.status === 'done') countUntil.set(id, now + QUEST_TICK_MS + 500);
-      put(g.where, `<button class="q${g.status === 'done' ? ' done' : ''}${tracked(state) === k ? ' active' : ''}" data-giver="${k}"${up ? ` data-tick="${Math.min(had, q.need)}"` : ''}><b>${q.name}${isErrand(g.quest) ? '' : lvl(g.where)}</b><span>${q.kind === 'deliver' && g.status === 'done' ? goalLine(q, g.have, g) : g.status === 'done' && !counting(id) ? (state.bounty && bountiesReady(state) ? 'Hand in at the board' : 'Complete') : goalLine(q, g.have, g)}</span></button>`);
+      // (Done: the objective at its full count, in green; with every bounty done, where to hand them in.)
+      put(g.where, `<button class="q${g.status === 'done' ? ' done' : ''}${tracked(state) === k ? ' active' : ''}" data-giver="${k}"${up ? ` data-tick="${Math.min(had, q.need)}"` : ''}>${g.status === 'done' && !counting(id) && q.kind !== 'deliver' && state.bounty && bountiesReady(state) ? '<span class="lb">Hand in at the board</span>' : track(q, g.have, g)}</button>`);
     }
     const zl = (k: ZoneKind) => ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] ?? 0;
     const doneIn = (k: ZoneKind) => list.filter(x => x.g.where === k).every(x => x.g.status === 'done') ? 1 : 0; // (Steve 2026-12-20: completed ones at the bottom)
-    qList.innerHTML = [...lines].sort(([a], [b]) => doneIn(a) - doneIn(b) || zl(a) - zl(b)).map(([z, l]) => `<div class="qzone${qFolds.has(z) ? ' folded' : ''}" data-zone="${z}"><button class="zhead" data-fold="${z}"><b>${whereLine(z)}</b><i>${qFolds.has(z) ? '+' : '−'}</i></button><div class="zq">${l.sort((a, b) => a[0] - b[0]).map(x => x[1]).join('')}</div></div>`).join('');
+    qList.innerHTML = [...lines].sort(([a], [b]) => doneIn(a) - doneIn(b) || zl(a) - zl(b)).map(([z, l]) => `<div class="qzone${qFolds.has(z) ? ' folded' : ''}" data-zone="${z}"><button class="zhead" data-fold="${z}"><b>${whereLine(z)}</b></button><div class="zq">${l.sort((a, b) => a[0] - b[0]).map(x => x[1]).join('')}</div></div>`).join('');
     questHad.clear();
     for (const { g, k } of list) questHad.set(`${k}:${g.quest}`, g.have);
     qFade();
@@ -912,7 +913,7 @@ async function start() {
   };
   // Each zone's name hides its quests (−) to see more of the world, and brings them back (+); kept on this device. Too
   // many to fit: the list scrolls, its cut edges fading out.
-  const qHead = $('qhead'), qList = $('qlist');
+  const qList = $('qlist');
   const qFolds = new Set<ZoneKind>((() => { try { const v = JSON.parse(localStorage.getItem('laststand-quests-folded') ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })());
   qList.addEventListener('click', e => {
     const h = (e.target as HTMLElement).closest<HTMLElement>('[data-fold]');
