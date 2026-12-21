@@ -1117,9 +1117,11 @@ describe('a run', () => {
     expect(c.s.player.hearthT).toBeGreaterThan(HEARTH.cast - 3 + 0.5);
   });
 
-  it('below level 10 a quest asks half as many, ramping up from 0.6 of that at levels 1 to 3 (rounded up)', () => {
+  it('slay and loot quests ask a count by level, never more than their own', () => {
     const s = arena(); s.level = 1;
-    expect(questDef(s, 'tails').need).toBe(3); s.level = 4; expect(questDef(s, 'tails').need).toBe(4); s.level = 6; expect(questDef(s, 'tails').need).toBe(5); s.level = lv(6); expect(questDef(s, 'tails').need).toBe(10);
+    expect(questDef(s, 'tails').need).toBe(6); s.level = 4; expect(questDef(s, 'tails').need).toBe(9); s.level = 10; expect(questDef(s, 'tails').need).toBe(10);
+    s.level = 1; expect(questDef(s, 'chiefGorillas').need).toBe(9); s.level = 6; expect(questDef(s, 'chiefGorillas').need).toBe(10);
+    s.bounty = true; s.level = 6; expect(questDef(s, 'chiefGorillas').need).toBe(15); s.level = 10; expect(questDef(s, 'chiefGorillas').need).toBe(20); expect(questDef(s, 'dreadsignets').need).toBe(6);
   });
 
   it('a slay quest counts its kills and finishes on the last, with no boss', () => {
