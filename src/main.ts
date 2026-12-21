@@ -1670,7 +1670,7 @@ async function start() {
       r.st === 'known' ? '<i class="knownmark">Known</i>' : `<button data-train="${r.id}" ${r.st === 'avail' && gold >= r.price ? '' : 'disabled'}>Train</button>`}</div>`;
     const tick = (k: keyof typeof trainFilter, label: string) => `<label class="ftick ${k}"><input type="checkbox" data-filt="${k}" ${f[k] ? 'checked' : ''}><span>${label}</span></label>`;
     show(`<button id="trclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${esc(TRAINER[profile.cls].replace(/^\w/, c => c.toUpperCase()))}</h1>
-      <button id="talents" class="${freePoints() > 0 ? 'spend' : 'alt'}">Talents${freePoints() > 0 ? ` <small>${freePoints()} point${freePoints() === 1 ? '' : 's'} to spend</small>` : ''}</button>
+      <button id="talents" class="wide ${freePoints() > 0 ? 'spend' : 'alt'}">Talents${freePoints() > 0 ? ` <small>${freePoints()} point${freePoints() === 1 ? '' : 's'} to spend</small>` : ''}</button>
       <div class="purse"><small>Your money</small>${money(gold)}</div>
       <div class="tfilter${trainFilterOpen ? ' open' : ''}"><button id="tfilt" class="alt" aria-expanded="${trainFilterOpen}">Filter <span class="caret">▾</span></button>
         <div class="tfmenu">${tick('avail', 'Available')}${tick('unavail', 'Unavailable')}${tick('known', 'Already known')}</div></div>
