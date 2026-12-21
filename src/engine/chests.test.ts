@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { chestSpots } from './chests';
-import { canLoot, chestNear, hereKind, newGame, step } from './sim';
+import { chestNear, hereKind, newGame, step } from './sim';
 import { CHEST, TICK } from './tuning';
 import { ZONES, zone, zoneSeed, standable } from './world';
 import type { GameEvent, Input, State } from './types';
@@ -34,14 +34,17 @@ describe('treasure chests', () => {
     expect(at).toBeGreaterThanOrEqual(0);
     const pos = chestSpots(s.worldSeed)[at];
     expect(chestNear(s)).toBeNull();
+    // Run over it with a full bag: it opens, its item on the ground by it.
     s.player.pos = { x: pos.x + 1, z: pos.z };
-    expect(canLoot(s)).toBe(true);
-    // A full bag: it stays shut.
-    let r = run(s, 1, { loot: true, bagRoom: 0 });
-    expect(r.events.some(e => e.type === 'bagFull')).toBe(true);
-    expect(r.s.chests![k]!.at).toBe(at);
-    r = run(r.s, 1, { loot: true, bagRoom: 10 });
-    const opened = r.events.find(e => e.type === 'chest');
+    let r = run(s, 1, { bagRoom: 0 });
+    let opened = r.events.find(e => e.type === 'chest');
+    expect(opened).toBeTruthy();
+    expect(r.events.some(e => e.type === 'pickup')).toBe(false);
+    expect(r.s.loot.some(l => opened?.type === 'chest' && l.item.id === opened.item.id)).toBe(true);
+    // With room: straight into the bag, as you reach it.
+    s.chests![k]!.at = at;
+    r = run(s, 1, { bagRoom: 10 });
+    opened = r.events.find(e => e.type === 'chest');
     expect(opened?.type === 'chest' && ['green', 'blue'].includes(opened.item.rarity ?? 'green')).toBe(true);
     expect(r.events.some(e => e.type === 'pickup')).toBe(true);
     s = r.s;

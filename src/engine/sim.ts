@@ -1138,7 +1138,11 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
     const heal = Math.round(p.maxHp * ARPG.globeHeal); p.hp = Math.min(p.maxHp, p.hp + heal);
     ev.push({ type: 'globeTaken', id: g.id, heal, pos: { ...g.pos } }); return false;
   });
-  if (s.phase === 'fight') { updateLoot(s, ev, false, input.bagFull); updateCave(s, ev); updateCrumb(s, ev); updateDiscover(s, ev); }
+  if (s.phase === 'fight') {
+    updateLoot(s, ev, false, input.bagFull);
+    const c = chestNear(s); if (c) openChest(s, c.at, ev, bagRoom); // (run over it and it opens, as items are picked up: Steve 2026-12-21)
+    updateCave(s, ev); updateCrumb(s, ev); updateDiscover(s, ev);
+  }
   if (p.hp <= 0) die(s, ev);
   return { state: s, events: ev };
 }
@@ -2453,9 +2457,7 @@ function updateCamps(s: State, ev: GameEvent[]) {
  *  as WoW's), counting towards their quests; looted, they sink away soon after. */
 function loot(s: State, ev: GameEvent[], room = Infinity) {
   const p = s.player.pos, near = (e: Enemy, r: number) => lootable(e) && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) <= r;
-  if (!s.enemies.some(e => near(e, CORPSE.reach))) { // (no body by you: a treasure chest, or a quest's thing)
-    const c = chestNear(s);
-    if (c) { openChest(s, c.at, ev, room); return; }
+  if (!s.enemies.some(e => near(e, CORPSE.reach))) { // (no body by you: a quest's thing)
     const n = nodeNear(s); if (n) useNode(s, n, ev); return;
   }
   const bodies = s.enemies.filter(e => near(e, CORPSE.aoe));
@@ -2502,7 +2504,7 @@ function emptyBody(s: State, e: Enemy, ev: GameEvent[]) {
 }
 
 /** Whether Loot would do anything where you stand (the button shows then). */
-export const canLoot = (s: State) => s.phase === 'fight' && (s.enemies.some(e => lootable(e) && Math.hypot(e.pos.x - s.player.pos.x, e.pos.z - s.player.pos.z) <= CORPSE.reach) || !!chestNear(s) || !!nodeNear(s));
+export const canLoot = (s: State) => s.phase === 'fight' && (s.enemies.some(e => lootable(e) && Math.hypot(e.pos.x - s.player.pos.x, e.pos.z - s.player.pos.z) <= CORPSE.reach) || !!nodeNear(s));
 
 // --------------------------------------------------------------------------------------------- treasure chests
 
@@ -2542,14 +2544,15 @@ export function chestNear(s: State): { at: number; pos: Vec } | null {
   return pos && Math.hypot(pos.x - s.player.pos.x, pos.z - s.player.pos.z) <= CHEST.reach ? { at: c.at, pos } : null;
 }
 
-/** Open a chest: its one item (a green, or a blue by CHEST.blue) into your bag, and the wait for the next begins. With no
- *  room in the bag it stays shut ("Bag full"). */
+/** Open a chest, as you come within CHEST.reach of it: its one item (a green, or a blue by CHEST.blue) into your bag, and
+ *  the wait for the next begins. With no room in the bag the item lands on the ground by it instead, there till you've
+ *  room, as a mob's would. */
 function openChest(s: State, at: number, ev: GameEvent[], room = Infinity) {
-  if (room <= 0) { ev.push({ type: 'bagFull' }); return; }
   const k = hereKind(s), c = s.chests![k]!, pos = { ...chestSpots(s.worldSeed)[at] };
   const item = rollDrop(s, CHEST.blue);
   c.last = at; c.at = -1; c.t = chestWait(chestRolls(s));
-  take(s, item, ev);
+  if (room > 0) { bagRoom = room - 1; take(s, item, ev); }
+  else { dropItem(s, pos, ev, 0, false, false, item); s.loot[s.loot.length - 1].lie = ARPG.lie; }
   ev.push({ type: 'chest', zone: k, at, pos, item });
 }
 
