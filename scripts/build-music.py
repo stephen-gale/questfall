@@ -54,8 +54,10 @@ MUSIC = {
     # The Ashen Steppes (Burning Steppes).
     'peaks': ('r-music-29/ambience-of-a-fallen-age/entering_the_volcano.wav', 0),  # Umplix
     'peaks_2': ('r-music-29/ambience-of-a-fallen-age/the_abyss.wav', 0),  # Umplix
-    'jungle': ('r-music-18/jungle-sway-1/junglesway1_0.ogg', 0),  # Tozan
-    'jungle_2': ('r-music-37/kothari-forest-glade-area/kothariforestgladearea_0.ogg', 0),  # Tozan
+    # The Thornmaw jungle (Stranglethorn): slow, mysterious and drum-free (Steve 2026-12-21: Tozan's Jungle Sway and
+    # Kothari Forest Glade were "too modern").
+    'jungle': ('r-music-42/tell-us-green-man/09_tell_us_green_man.flac', 0),  # The Oracle
+    'jungle_2': ('r-music-38/mysterious-winds/mysteriouswinds.mp3', 0),  # A_Thor
     # Emberfern Crater (Un'Goro): slow, hushed temple pieces for a lost primeval bowl (Steve 2026-12-21: the jungle's
     # Tozan pair it borrowed sounded "too modern"; he wants it "a bit mysterious").
     'crater': ('r-music-54/somber-temple/somber_temple_-_meditative.flac', 0),  # Tsorthan Grove
