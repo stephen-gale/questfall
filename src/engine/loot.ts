@@ -82,7 +82,7 @@ export const CLASS_GEAR: Record<ClassId, { kinds: ItemKind[]; weapons: WeaponTyp
 /** The fighting styles a melee class can learn (the Warrior's three; the Rogue no two-handers; the Paladin never dual
  *  wields; the Druid's two styles are his forms, Bear and Cat). */
 export const STYLES_OF: Partial<Record<ClassId, Style[]>> = { knight: ['shield', 'two', 'dual'], rogue: ['shield', 'dual'], paladin: ['shield', 'two'], druid: ['shield', 'two'] };
-/** The level a class learns a fighting style (`STYLE_LEVEL`: the Warrior's two-handed at 18, dual wield at 30); the
+/** The level a class learns a fighting style (`STYLE_LEVEL`: the Warrior's two-handed at 20, dual wield at 30); the
  *  Rogue dual wields from 20 (Steve 2026-12-21: level 20 brings something really rewarding, and dual wield is). */
 export const styleLevel = (cls: ClassId | undefined, st: Style) => (cls === 'rogue' && st === 'dual' ? ROGUE_DUAL_LEVEL : STYLE_LEVEL[st]);
 /** A class's names for its styles (the Druid's are his forms). */

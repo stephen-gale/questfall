@@ -449,7 +449,7 @@ export const ABILITY_CLIPS: Record<'rend' | 'sunder' | 'overpower' | 'execute', 
   execute: { shield: SWING_CLIPS.shield.heroic, two: SWING_CLIPS.two.heroic, dual: { clip: 'Dualwield_Melee_Attack_Chop', from: 0.3, impact: 0.55, to: 1.0 } },
 };
 /** Styles open by level (two-handed and dual wield specialisations), and the horse. */
-export const STYLE_LEVEL: Record<Style, number> = { shield: 1, two: 18, dual: 30 };
+export const STYLE_LEVEL: Record<Style, number> = { shield: 1, two: 20, dual: 30 }; // (two-handed at 20: Steve 2026-12-21)
 /** The Rogue's dual wield (Steve 2026-12-21: a real reward at level 20). */
 export const ROGUE_DUAL_LEVEL = 20;
 export const MOUNT_LEVEL = 40; // (WoW's)

@@ -1425,7 +1425,7 @@ in units of a normal swing (43 at level 1): ×1 with a shield, ×1.3 two-handed,
   Trap, and Rapid Fire, Kill Shot and Scatter Shot popping up. Sunder Armour and Hunter's Mark come with Heroic Strike and Arcane Shot.
 - **Debuffs** (Rend, Sunder Armour) show as their icons in a row over the enemy's health bar, in the order they went
   on.
-- **Fighting styles** are learned too (bought at the trainer): **two-handed at level 18**, **dual wield at level 30** (the Rogue's at 20). **The horse** at level 40.
+- **Fighting styles** are learned too (bought at the trainer): **two-handed at level 20**, **dual wield at level 30** (the Rogue's at 20). **The horse** at level 40.
 - **No on-next-attack moves**: every ability goes off at once, on the global cooldown, paid when used. Its button is lit
   only with the rage (or Focus) for it **and an enemy in range** (in reach for the Warrior's blows, Thunder Clap's radius,
   Charge's range, bow range for the Hunter's shots; Frost Trap any time), dim otherwise; used, it glows and throws out a
@@ -1607,7 +1607,7 @@ the walls, `src/engine/town.ts`).
 The eighth class, **the Warrior's twin move for move** under Classic WoW's feral druid moves (`TWIN`). **Leather**,
 **Agility**, one-handed **maces and daggers** or a two-handed **mace or spear**; no shield, no dual wield, never a
 block (dodging instead, as the Rogue). **Her forms are her fighting styles**: **Bear Form** in weapon and shield's
-place (one weapon; from level 1; Rage, red) and **Cat Form** in two-handed's (a two-hander; from **level 10**;
+place (one weapon; from level 1; Rage, red) and **Cat Form** in two-handed's (a two-hander; from **level 20**;
 Energy, yellow), switched with the style button (a bear's head or a cat's) and drawn as the Highland Grizzly or the
 Thornstripe Tiger in her place (herself again on the horse, on the Character screen and in her portrait). Races:
 Nightwood Elf (and the cattle-folk once there are some). She learns her talents at the **Tree Shrine** in the city (a great old oak with a small altar under it).
@@ -1626,7 +1626,7 @@ Nightwood Elf (and the cattle-folk once there are some). She learns her talents 
 
 ## Paladin
 The sixth class, **the Warrior's twin move for move** under Classic WoW's paladin spells (`TWIN`), holy gold. **Plate**,
-**Strength**, a one-handed **mace or sword and a shield**, or a **two-hander** from level 10 (**no dual wield**: a one-hander goes in the main hand only, the Character screen offers no off hand for it, and one worn there in an old save goes back to the bag (`handsOf` in `loot.ts`); the same for the Druid); his
+**Strength**, a one-handed **mace or sword and a shield**, or a **two-hander** from level 20 (**no dual wield**: a one-hander goes in the main hand only, the Character screen offers no off hand for it, and one worn there in an old save goes back to the bag (`handsOf` in `loot.ts`); the same for the Druid); his
 rage is **Mana** (a blue bar, the same rules as rage: built by fighting, never draining). Drawn as the Warrior's figure.
 Races: Human or Dwarf. He learns his talents at the **church** in the city.
 
@@ -1674,7 +1674,7 @@ cut in steel grey. Races: Orc or Troll (and the cattle-folk once there are some)
 ## Fighting styles and weapon types
 Three styles, by the weapons worn, and four weapon types. **Pick one on the Character screen** (home, or pause mid-run):
 the weapon slots under the doll run Main hand, Shield, Off hand, Two-hand, with **Equip** under the shield (weapon and
-shield, from level 1), the two-hander (two-handed, from level 18) and the off hand (dual wield, from level 30; the Rogue's from 20), once you
+shield, from level 1), the two-hander (two-handed, from level 20) and the off hand (dual wield, from level 30; the Rogue's from 20), once you
 have that style's weapons; the one in use says Equipped. There's no style button in the game view. The style's weapons' stats come with it; health keeps its share of the most. A run starts in the style last
 used. Movement is the same in every style.
 

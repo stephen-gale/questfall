@@ -1346,11 +1346,11 @@ describe('fighting styles and weapon types', () => {
 });
 
 describe('gear', () => {
-  it('no two-handed weapons drop before level 18, when you can use them', () => {
+  it('no two-handed weapons drop before level 20, when you can use them', () => {
     let seed = 5, two = 0;
-    for (let k = 0; k < 400; k++) { let it; [it, seed] = rollItem(seed, 2, k, 'green', 17); if (it.kind === 'two') two++; }
+    for (let k = 0; k < 400; k++) { let it; [it, seed] = rollItem(seed, 2, k, 'green', 19); if (it.kind === 'two') two++; }
     expect(two).toBe(0);
-    for (let k = 0; k < 400; k++) { let it; [it, seed] = rollItem(seed, 2, k, 'green', 18); if (it.kind === 'two') two++; }
+    for (let k = 0; k < 400; k++) { let it; [it, seed] = rollItem(seed, 2, k, 'green', 20); if (it.kind === 'two') two++; }
     expect(two).toBeGreaterThan(0);
   });
   it('drops favour the pieces you don\'t hold yet in the class dropping', () => {
@@ -2592,7 +2592,7 @@ describe('the Rogue', () => {
     s.enemies[0].hp = 15000;
     expect(run(s, secs(0.6), press('eviscerate')).events.some(x => x.type === 'hit' && x.kind === 'execute')).toBe(true);
   });
-  it('wears leather and fights with one-handed swords and maces only: one blade, or two from level 18', () => {
+  it('wears leather and fights with one-handed swords and maces only: one blade, or two from level 20', () => {
     const leather = { id: 1, kind: 'head', name: 'h', level: lv(1), material: 'leather', suffixes: [], stats: {} } as Item;
     const plate = { id: 2, kind: 'head', name: 'h', level: lv(1), suffixes: [], stats: {} } as Item;
     const axe = { ...blade(3, 1), weapon: 'axe' } as Item, two = { ...blade(4, 1), kind: 'two' } as Item, shield = { id: 5, kind: 'shield', name: 's', level: lv(1), suffixes: [], stats: {} } as Item;
