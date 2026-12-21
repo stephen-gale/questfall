@@ -2242,7 +2242,7 @@ items and levels counted before achievements came in count towards them. Defined
 | Quests | Hand in 1, 10, 25, 50, 100 and 250 quests; a quest for every zone; 25 quests in each zone ("Friend of the [zone]") |
 | Bosses | Defeat each of the 11 bosses, all of them, 10 and 50 bosses |
 | Slayer | Defeat 100, 1,000, 5,000 and 10,000 enemies; 100 of each family (beasts, vermin, goblins and kobolds, quillbacks, bandits and raiders, undead, monsters, elementals and oozes, sea folk, dragonkin, gnolls, leper gnomes, harvest golems, dinosaurs); one of every kind of foe |
-| Combat | 100 and 1,000 critical hits; dodge 100 and 1,000 blows; deal 100,000 and 1,000,000 damage; clear 10, 100 and 500 camps |
+| Combat | deal 100,000 and 1,000,000 damage; 100 and 1,000 critical hits; dodge 100 and 1,000 blows; clear 10, 100 and 500 camps |
 | Loot | Pick up 10, 100 and 500 items; 1, 10 and 50 rare (blue) items; wear blue armour in all six armour slots; buy each bag (Linen Pouch, Woollen Satchel, Traveller's Pack, Silk Haversack: one each) |
 
 ## Treasure chests

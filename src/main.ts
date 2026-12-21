@@ -724,7 +724,7 @@ async function start() {
     window.__doll = (k: string) => { dollKey = k as ModelKey; characterScreen(); };
     (window as unknown as { __char: unknown }).__char = () => characterScreen(); // (the home screen has no Character button now)
     (window as unknown as { __trainer: unknown }).__trainer = () => trainerScreen();
-    (window as unknown as { __bags: unknown }).__bags = () => bagScreen(); (window as unknown as { __ach: unknown }).__ach = (i = 0) => achieved(ACHIEVEMENTS[i]); // (an achievement banner, for checking it)
+    (window as unknown as { __bags: unknown }).__bags = () => bagScreen(); (window as unknown as { __ach: unknown }).__ach = (i: number | string = 0) => achieved(typeof i === 'string' ? ACHIEVEMENTS.find(a => a.id === i)! : ACHIEVEMENTS[i]); // (an achievement banner, for checking it)
     (window as unknown as { __profile: unknown }).__profile = () => profile; // (to fill the bag, buy bags, for checks)
     (window as unknown as { __chests: unknown }).__chests = () => chestSpots(state.worldSeed); // (the zone's chest spots, for checks)
     (window as unknown as { __inn: unknown }).__inn = () => openInn(); // (the innkeeper's card, without walking to the tavern)
@@ -739,9 +739,11 @@ async function start() {
     el.addEventListener('animationend', () => el.remove());
     while (box.children.length > 4) box.firstElementChild!.remove();
   };
-  const showBanner = (text: string, sub = '', ach = false) => {
-    banner.innerHTML = `${ach ? `<i class="emb">${gameIcon('trophy')}</i>` : ''}<span class="t">${text}</span>${sub ? `<small>${sub}</small>` : ''}`;
-    banner.classList.toggle('levelup', !!sub); banner.classList.toggle('ach', ach);
+  const showBanner = (text: string, sub = '', ach?: Achievement) => {
+    banner.innerHTML = ach
+      ? `<i class="emb">${gameIcon('trophy')}</i><small class="kind">Achievement earned</small><span class="t">${ach.name}</span><span class="what">${ach.line}</span>`
+      : `<span class="t">${text}</span>${sub ? `<small>${sub}</small>` : ''}`;
+    banner.classList.toggle('levelup', !!sub && !ach); banner.classList.toggle('ach', !!ach);
     banner.classList.remove('show'); void banner.offsetWidth; banner.classList.add('show');
   };
 
@@ -1284,7 +1286,7 @@ async function start() {
           <div><span>Crit</span><b>${Math.round(m.crit * 100)}%</b></div><div><span>Dodge</span><b>${(m.dodge * 100).toFixed(1)}%</b></div>${m.parry ? `<div><span>Parry</span><b>${(m.parry * 100).toFixed(1)}%</b></div>` : ''}${m.blockChance ? `<div><span>Block</span><b>${(m.blockChance * 100).toFixed(0)}%</b></div>` : ''}
           <div><span>Damage taken</span><b>−${armourCut}%</b></div></div>
       </div>
-      <div class="pdbtns"><button id="achbtn" class="alt">Achievements <small>${tally(getStats().earned).earned} / ${ACHIEVEMENTS.length}</small></button><button id="colbtn" class="alt">Collections <small>${(profile.looks ?? []).length} / ${ARMOUR_SLOTS.length * BRACKETS_OF[profile.cls].length}</small></button></div>
+      <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(getStats().earned).earned} / ${ACHIEVEMENTS.length}</small></button><button id="colbtn" class="alt">Collections <small>${(profile.looks ?? []).length} / ${ARMOUR_SLOTS.length * BRACKETS_OF[profile.cls].length}</small></button></div>
       <button id="back">Back</button>`, true, refresh);
     $('achbtn').addEventListener('click', () => achievementScreen(from));
     $('colbtn').addEventListener('click', () => collectionsScreen(from));
@@ -1335,6 +1337,9 @@ async function start() {
   // Achievements (Character → Achievements, under the inventory): the character's own, by category, each category with how
   // many are earned; time played at the top. Tap one not yet earned for a bar of how far along it is.
   const openCats = new Set<CategoryId>();
+  /** Achievements earned but not yet looked at (Steve, 2026-12-21): they and their category glow gold the next time
+   *  Achievements is opened (the category opened), and the Character screen's Achievements button glows till then. */
+  const unseenAch = new Set<string>();
   /** Collections (Steve, 2026-12-18), beside Achievements: every transmog look there is for your class, the ones
    *  you've collected in colour, the rest dark; more kinds of collection to come under it. */
   const collectionsScreen = (from: 'home' | 'pause' = charFrom) => {
@@ -1355,32 +1360,36 @@ async function start() {
     const level = from === 'pause' ? state.level : profile.level;
     checkAchievements(level, profile.worn, profile.bags); // (anything already reached, such as gear just put on)
     const st = getStats(), p = { stats: st, level, worn: profile.worn }, all = tally(st.earned);
+    const fresh = new Set(ACHIEVEMENTS.filter(a => unseenAch.has(a.id)).map(a => a.cat));
+    fresh.forEach(c => openCats.add(c));
     const date = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     const row = (a: Achievement) => {
       const got = st.earned[a.id], n = progressOf(a, p);
-      return `<button class="ach${got ? ' got' : ''}" data-ach="${a.id}"><span><b>${a.name}</b><small>${a.line}</small></span>${got ? `<i>${date(got)}</i>` : `<i>${n ? Math.floor((n / a.goal) * 100) + '%' : ''}</i>`}
+      return `<button class="ach${got ? ' got' : ''}${unseenAch.has(a.id) ? ' glow' : ''}" data-ach="${a.id}"><span><b>${a.name}</b><small>${a.line}</small></span>${got ? `<i>${date(got)}</i>` : `<i>${n ? Math.floor((n / a.goal) * 100) + '%' : ''}</i>`}
         ${got ? '' : `<div class="achbar"><div><i style="width:${(n / a.goal) * 100}%"></i></div><span>${n.toLocaleString('en-GB')} / ${a.goal.toLocaleString('en-GB')}</span></div>`}</button>`;
     };
     show(`<button id="achclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1 class="achh">Achievements</h1>
       <div class="played"><small>Time played</small><b>${formatTime(st.timePlayed)}</b></div>
       <p class="achall">${all.earned} of ${all.total} earned</p>
       ${CATEGORIES.map(c => { const t = tally(st.earned, c.id);
-        return `<details class="achcat" data-cat="${c.id}"${openCats.has(c.id) ? ' open' : ''}><summary>${gameIcon(c.icon)}<b>${c.name}</b><span class="${t.earned === t.total ? 'all' : ''}">${t.earned} / ${t.total}</span></summary>
+        return `<details class="achcat${fresh.has(c.id) ? ' glow' : ''}" data-cat="${c.id}"${openCats.has(c.id) ? ' open' : ''}><summary>${gameIcon(c.icon)}<b>${c.name}</b><span class="${t.earned === t.total ? 'all' : ''}">${t.earned} / ${t.total}</span></summary>
           <div class="achlist">${ACHIEVEMENTS.filter(a => a.cat === c.id).map(row).join('')}</div></details>`; }).join('')}
       <button id="back">Back</button>`, true, refresh);
+    unseenAch.clear(); // (seen now: they glow while this screen's up, not next time)
+    overlay.querySelector('.ach.glow')?.scrollIntoView({ block: 'center' });
     overlay.querySelectorAll<HTMLDetailsElement>('.achcat').forEach(d => d.addEventListener('toggle', () => { const c = d.dataset.cat as CategoryId; if (d.open) openCats.add(c); else openCats.delete(c); }));
     // Tapping one not yet earned shows (or hides) its progress bar.
     overlay.querySelectorAll<HTMLElement>('.ach:not(.got)').forEach(el => el.addEventListener('click', () => { el.classList.toggle('open'); sfx.pick(); }));
     $('achclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => characterScreen(from));
   };
-  /** An achievement earned mid-run: its name in the banner (one after another if several come at once). */
+  /** An achievement earned mid-run: "Achievement earned", its name and what it was for in the banner (one after another if several come at once). */
   const achQueue: Achievement[] = []; let achBusy = false;
-  const achieved = (a: Achievement) => { achQueue.push(a); if (!achBusy) nextAchieved(); };
+  const achieved = (a: Achievement) => { unseenAch.add(a.id); achQueue.push(a); if (!achBusy) nextAchieved(); };
   const nextAchieved = () => {
     const a = achQueue.shift();
     if (!a) { achBusy = false; return; }
-    achBusy = true; showBanner(a.name, 'Achievement earned', true); sfx.achievement();
+    achBusy = true; showBanner(a.name, '', a); sfx.achievement();
     setTimeout(nextAchieved, 5200); // (Steve, 2026-12-20: held long enough to read, the trophy over it)
   };
   /** A tooltip over the Character screen, by the item tapped (above it if there's room, else below): tap outside to

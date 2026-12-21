@@ -95,10 +95,10 @@ function build(): Achievement[] {
   for (const n of [100, 1000, 5000, 10000]) add('slayer', `kills${n}`, `${num(n)} Kills`, `Defeat ${num(n)} enemies`, n, p => p.stats.enemiesDefeated);
   for (const f of FAMILIES) add('slayer', `family-${f.id}`, f.name, `Defeat 100 ${f.plural}`, 100, p => kills(p, f.types));
   add('slayer', 'bestiary', 'Bestiary', 'Defeat one of every kind of foe', FOES.length, p => FOES.filter(t => p.stats.kills[t]).length);
-  // Combat.
+  // Combat (the total damage first: earned long before the crits and dodges, Steve 2026-12-21).
+  for (const n of [100000, 1000000]) add('combat', `damage${n}`, n === 100000 ? 'Heavy Hitter' : 'Million', `Deal ${num(n)} damage`, n, p => p.stats.damageDealt);
   for (const n of [100, 1000]) add('combat', `crits${n}`, n === 100 ? 'Sharp Eye' : 'Deadly', `Land ${num(n)} critical hits`, n, p => p.stats.crits);
   for (const n of [100, 1000]) add('combat', `dodges${n}`, n === 100 ? 'Light on Your Feet' : 'Untouchable', `Dodge ${num(n)} blows`, n, p => p.stats.dodges);
-  for (const n of [100000, 1000000]) add('combat', `damage${n}`, n === 100000 ? 'Heavy Hitter' : 'Million', `Deal ${num(n)} damage`, n, p => p.stats.damageDealt);
   for (const n of [10, 100, 500]) add('combat', `camps${n}`, n === 10 ? 'Camp Breaker' : n === 100 ? 'Warpath' : 'Scourge of the Wilds', `Clear ${n} camps`, n, p => p.stats.campsCleared);
   // Loot.
   for (const n of [10, 100, 500]) add('loot', `items${n}`, n === 10 ? 'Magpie' : n === 100 ? 'Hoarder' : 'Treasure Hunter', `Pick up ${n} items`, n, p => p.stats.itemsFound);

@@ -654,6 +654,14 @@ body.hurt::after { content: ""; position: fixed; inset: 0; pointer-events: none;
 #overlay button.spend { color: #2a1a06; text-shadow: 0 1px 0 #fff3; background: linear-gradient(#f0d488, #d2a94e 55%, #a27a2c);
   box-shadow: inset 0 0 0 1px #fff0c088, inset 0 -2px 4px #5a3c0e66, 0 0 12px #e8c87266, 0 3px 8px #000a; }
 #overlay button.spend small { display: block; color: #4a300c; font-size: 13px; }
+/* The faint gold glow (Steve 2026-12-21) on whatever's waiting for you: the Talents button with points to spend, the
+   Achievements button and a just-earned achievement and its category; breathing slowly. */
+#overlay button.spend { animation: faintglow 1.8s ease-in-out infinite alternate; }
+@keyframes faintglow { from { box-shadow: inset 0 0 0 1px #fff0c088, inset 0 -2px 4px #5a3c0e66, 0 0 6px #e8c87244, 0 3px 8px #000a; }
+  to { box-shadow: inset 0 0 0 1px #fff0c088, inset 0 -2px 4px #5a3c0e66, 0 0 16px #e8c872bb, 0 3px 8px #000a; } }
+.achcat.glow { border-color: #e2bd68; animation: rwglow 1.8s ease-in-out infinite alternate; }
+.achcat.glow > summary b { color: var(--gold); }
+#overlay button.ach.glow { border-color: #e2bd68; background: linear-gradient(#4a3a1c, #261d0e); animation: rwglow 1.8s ease-in-out infinite alternate; }
 #overlay :is(button.classpick, button.racepick, button.petpick, button.selcard) { color: var(--text); background: var(--panel); border: 1px solid #0000; text-shadow: none;
   box-shadow: inset 0 0 0 1px #6a6458, 0 3px 8px #000a; }
 #overlay button:disabled { opacity: .35; }
@@ -797,6 +805,10 @@ body.ding::before { content: ''; position: fixed; inset: 0; pointer-events: none
 #banner .emb svg { width: 40px; height: 40px; fill: #f6d98c; filter: drop-shadow(0 1px 1px #000c) drop-shadow(0 0 6px #ffd27a88); }
 @keyframes achBanner { 0% { opacity: 0; transform: scale(1.4); filter: brightness(2.6); } 7% { opacity: 1; transform: scale(1); filter: brightness(1.5); }
   16% { filter: brightness(1); } 90% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
+/* (Steve, 2026-12-21: "Achievement earned" over the name, what it was for under it) */
+#banner.ach small.kind { width: auto; margin: 0 auto 6px; padding: 0; background: none; font-size: 12px; }
+#banner .what { display: block; width: 72%; margin: 8px auto 0; padding-top: 8px; font: 15px var(--body); letter-spacing: .02em; color: #f1e8d4;
+  background: linear-gradient(90deg, transparent, #e8c872aa, transparent) top / 100% 1px no-repeat; text-shadow: 0 1px 2px #000d, 0 0 8px #000b; }
 @keyframes achEmb { 0% { transform: scale(.2) rotate(-25deg); } 100% { transform: none; } }
 
 /* Mute / unmute: a speaker button in the top-left corner of the home screen and the pause menu (Stats or Pause sit
