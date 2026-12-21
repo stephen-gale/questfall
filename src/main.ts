@@ -2387,8 +2387,10 @@ async function start() {
     frames.style.transform = `translateY(${Math.round(clear)}px)`;
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
     drawTarget(tgt); drawPlates(tgt);
-    // Overpower and Execute over his head.
-    procs.style.transform = `translate(calc(${Math.round(oh.x)}px - 50%), ${Math.round(oh.y - 84)}px)`; // (over his head, clear of the frames under him)
+    // Overpower and Execute just under him, above his frame and his target's (Steve 2026-12-21).
+    const feet = view.underFeet(), room = clear - FRAMES_CLEAR - (feet.y + PROCS.below), pop = Math.round(Math.max(PROCS.min, Math.min(PROCS.max, room)));
+    if (procs.dataset.pop !== String(pop)) { procs.dataset.pop = String(pop); procs.style.setProperty('--pop', `${pop}px`); }
+    procs.style.transform = `translate(calc(${Math.round(feet.x)}px - 50%), ${Math.round(clear - FRAMES_CLEAR - pop - Math.max(0, room - pop))}px)`;
     // The style button: once there's a second style to switch to; it shows the style in use.
     const styles = stylesOf(state.kit, state.level);
     bStyle.classList.add('hidden'); void styles; // (no style button in the game view: styles are picked on the Character screen)
