@@ -323,7 +323,7 @@ zones). Greens drop from two below the quest level up to five above that.
   | Bristly Manes | collect | 8 Bristly manes | the Barrens' Sniggerjaw Hyenas | 60% | 240 |
   | Sunhide Pelts | collect | 8 Sunhide pelts | the Barrens' Sunhide lions and huntresses | 60% | 260 |
   | Ridgeback Tusks | collect | 8 boar tusks | Alderwood's ridgeback boars | 55% | 260 |
-  | Strider Beaks | collect | 8 strider beaks | the Barrens' tallgrass striders | 55% | 260 |
+  | Strider Beaks | collect | 8 strider beaks | the Barrens' tallgrass striders | 85% | 260 |
   | Tribal Masks | collect | 8 tribal masks | the jungle's tribesmen | 55% | 260 |
   | Bright Feathers | collect | 10 bright feathers | the jungle's shrikebills | 60% | 260 |
   | Harpy Plumes | collect | 10 crimson plumes | the red canyons' harpies (stormcallers too) | 55% | 260 |
