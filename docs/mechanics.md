@@ -850,7 +850,9 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   - Walls **96 × 64 m** (grown from 64 × 48 with its buildings, 2026-12-17; the hand-drawn plan stretched 1.4 × 1.33 about the square) in 8 m sections (12 by 8; KayKit Medieval Hexagon, drawn 4× size), tall
     **watchtowers** (the pack's tall tower with a lookout) at the north corners and every other joint along the north and side walls, towers at the south corners; the south
     side, facing the camera, low. A gate near the middle of the south, east and west sides (a banner either side), all **shut** (the south
-    one a plain wall; the others' doors drawn closed). Streets from each gate meet at a square where they cross, worn to soil.
+    one a plain wall; the others' doors drawn closed). Streets from each gate meet at a square where they cross, worn to soil. The market stands in the
+    square, facing south to the flight master and the board, the first thing reached back from a zone (Steve 2026-12-21); the well
+    stands where the market was, between two trees north of the church.
   - The watchtowers stand square to the walls (not at random angles). The homes' and the tavern's walls are solid as
     invisible posts (`FOOT` in `town.ts`), not just a circle round the middle.
   - **Its zone is just the city in the forest**: the maps show the walls and 16 m of forest round them (the rest dark,

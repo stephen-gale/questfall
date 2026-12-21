@@ -113,15 +113,15 @@ const DOOR = { s: 0, n: Math.PI, e: Math.PI / 2, w: -Math.PI / 2 } as const;
  *  gate in the middle of the north wall (Steve 2026-12-17), the street along the garrison's front, a lane down each side
  *  and a street along the south. */
 const CITY_STREETS: [[number, number], [number, number]][] = [
-  [[-4, 4], [-4, -23]], [[-29, -7], [26, -7]], [[-9, 1.5], [1, 1.5]], [[-9, 4.5], [1, 4.5]], [[-9, 7], [1, 7]], // (the square: its well in the middle)
+  [[-4, 4], [-4, -23]], [[-29, -7], [26, -7]], [[-9, 0.5], [1, 0.5]], [[-9, 3], [1, 3]], [[-9, 5.5], [1, 5.5]], [[-9, 8], [1, 8]], // (the square: its market in the middle)
   [[-20, -7], [-20, 15]], [[16, -7], [16, 15]], [[-29, 15], [29, 15]],
   [[-29, 4], [-9, 4]], [[1, 4], [29, 4]], // (the street across, either side of the square: its gates walled up, Steve 2026-12-18)
 ];
 /** The city, building by building (Steve, 2026-12-16: hand-built, one city for everyone). In plan metres (see
  *  CITY_STREETS) and the way each door faces. North (the top): the garrison either side of the avenue on to the north
  *  gate: the barracks and the archery range, the Wizard's Sanctum in the north-east corner with catapults by it, the
- *  Shadowed Hall tucked into the north-west one. Between the garrison street and the gates' street: the market by the square, the tavern, the smithy, the
- *  lumber mill and houses. South of it: the church facing the square, the Tree Shrine by the west wall, and rows of
+ *  Shadowed Hall tucked into the north-west one. Between the garrison street and the gates' street: the well, the tavern, the smithy, the
+ *  lumber mill and houses, and the market in the square. South of it: the church facing the square, the Tree Shrine by the west wall, and rows of
  *  houses facing their streets. */
 const CITY_PLAN: [string, number, number, keyof typeof DOOR][] = [
   // The garrison.
@@ -130,9 +130,11 @@ const CITY_PLAN: [string, number, number, keyof typeof DOOR][] = [
   ['t_catapult_colour', 30, -19.5, 'n'], ['t_catapult_colour', 30, -12, 'n'], ['t_hall_dark', -27.5, -18, 's'],
   ['tree_b', -10.5, -14, 's'], ['tree_a', -10.5, -19.5, 's'], ['tree_a', 1.5, -12.5, 's'], ['tree_b', 2, -18.5, 's'],
   // Between the garrison street and the gates' street.
-  ['t_market_colour', -13, -1.5, 's'], ['t_tavern_colour', 4, -1.5, 's'], ['t_blacksmith_colour', 12, -1.5, 's'],
+  ['t_well_colour', -13, -1.5, 's'], ['tree_b', -16, -4, 's'], ['tree_a', -10, -4.5, 's'], ['t_tavern_colour', 4, -1.5, 's'], ['t_blacksmith_colour', 12, -1.5, 's'],
   ['t_lumbermill_colour', 22.5, -1.5, 's'], ['t_home_a_colour', 28.2, -1.5, 's'], ['t_home_b_colour', -25.5, -4, 'e'], ['t_home_a_colour', -25.5, 1, 'e'],
-  ['t_well_colour', -4, 4, 's'],
+  // The market in the square, its stalls facing the flight master and the board (Steve 2026-12-21: the first thing you
+  // reach back from a zone).
+  ['t_market_colour', -4, 4, 's'],
   // South of the gates' street: the church on the square, the Tree Shrine by the west wall, a row of houses.
   ['t_church_colour', -13, 8.8, 'n'], ['t_grove_oak', -25, 10, 'e'], ['tree_a', -8.5, 10.6, 's'], ['tree_b', 0.5, 10.6, 's'],
   ['t_home_a_colour', 5.2, 8.2, 'n'], ['t_home_b_colour', 10.6, 8.2, 'n'],
@@ -151,6 +153,13 @@ const segDist = (p: Vec, a: Vec, b: Vec) => {
   const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / l2)) : 0;
   return Math.hypot(p.x - (a.x + dx * t), p.z - (a.z + dz * t));
 };
+
+/** The way from `a` to `b` round a circle (middle `c`, radius `rr`), by the shorter side: the points on it to walk by. */
+function round(c: Vec, rr: number, a: Vec, b: Vec): Vec[] {
+  const aa = Math.atan2(a.z - c.z, a.x - c.x), ab = Math.atan2(b.z - c.z, b.x - c.x);
+  const d = Math.atan2(Math.sin(ab - aa), Math.cos(ab - aa)), n = Math.max(1, Math.ceil(Math.abs(d) / (Math.PI / 4)));
+  return Array.from({ length: n + 1 }, (_, k) => { const t = aa + d * k / n; return { x: c.x + Math.cos(t) * rr, z: c.z + Math.sin(t) * rr }; });
+}
 
 /** Is a point inside the town's walls (pad: metres beyond them)? */
 export const inTown = (t: Town, p: Vec, pad = 0) => Math.abs(p.x - t.x) < t.wide / 2 + pad && Math.abs(p.z - t.z) < t.deep / 2 + pad;
@@ -368,7 +377,9 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     if (Math.hypot(at.x - start.x, at.z - start.z) < 2.5) continue;
     folk.push({ kind: pick(FOLK), at, face: p.rot + (r() - 0.5) * 1.2 });
   }
-  const a = r() * 6.28, sq = { x: c.x + Math.cos(a) * 3.2, z: c.z + Math.sin(a) * 3.2 };
+  // (The city's square has its market in the middle: the chatters stand clear of it, and the walkers go round it.)
+  const ring = city ? SIZE.market + 1.6 : 0;
+  const a = r() * 6.28, sq = { x: c.x + Math.cos(a) * (3.2 + ring), z: c.z + Math.sin(a) * (3.2 + ring) };
   for (const s of [-1, 1]) {
     const at = { x: sq.x + Math.cos(a + Math.PI / 2) * 0.8 * s, z: sq.z + Math.sin(a + Math.PI / 2) * 0.8 * s };
     folk.push({ kind: pick(FOLK), at, face: Math.atan2(sq.x - at.x, sq.z - at.z) });
@@ -377,7 +388,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     // (The city's: between its north gate and the ends of the street across it, where the east and west gates were.)
     const ends = city ? [...inner, cityAt(mid, -29, 4), cityAt(mid, 29, 4)] : inner;
     const from = ends[Math.floor(r() * ends.length)], other = ends.length > 1 ? ends.filter(p => p !== from)[Math.floor(r() * (ends.length - 1))] : null;
-    const walk = other ? [from, c, other] : [from, c];
+    const walk = city && other ? [from, ...round(c, ring, from, other), other] : other ? [from, c, other] : [from, c];
     folk.push({ kind: pick(FOLK), at: walk[0], face: 0, walk });
   }
   // The quest givers' spots (a settlement's): three about the square, a few steps apart, off the streets and clear of the
