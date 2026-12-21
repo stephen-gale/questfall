@@ -261,8 +261,13 @@ VOICES = {
     'dragon': {'a': [V('Dragon Roaring 4', len=2.0)], 'x': [V('Dragon Short Huff'), V('Dragon Mouth Flutter 2')],
                'd': [V('Dragon Long Huff 2', len=2.0)]},
     'snake': {'a': [V('snake_hiss_03', len=1.4)]},
-    'bird': {'a': [V('Red Kite Call', take=0, len=1.2), V('Red Kite Call', take=1, len=1.2)], 'x': [V('bird_crow_call_caw', take=1)],
-             'd': [V('bird_crow_call_caw', take=0, rate=0.85)]},
+    # Birds (Steve, 2026-12-21: the kite's thin whistle "a high pitch mouse when aggro'd", the crow's caw-caw-caw "a
+    # laughing duck when slain"): a raspy screech (the pterodactyl's, pitched up) with a hint of the kite's cry under its
+    # start, and in death a single caw slowed to a croak over the screech's dying rasp.
+    'bird': {'a': [[V('DRY_Pterodactyl_roar_01', rate=1.15, fade=0.2), V('Red Kite Call', take=0, len=0.45, rate=0.7, gain=-14, fade=0.25)],
+                   [V('DRY_Pterodactyl_roar_07', len=0.72, rate=1.15, fade=0.2), V('Red Kite Call', take=3, len=0.45, rate=0.7, gain=-14, fade=0.25)]],
+             'x': [V('DRY_Pterodactyl_roar_01', len=0.4, rate=1.3, fade=0.15)],
+             'd': [[V('DRY_Pterodactyl_roar_07', at=0.74, len=0.8, rate=0.8, fade=0.45), V('bird_crow_call_caw', take=0, len=0.36, rate=0.65, gain=-4, fade=0.15)]]},
     'pterro': {'a': [V('DRY_Pterodactyl_roar_01'), V('DRY_Pterodactyl_roar_07', len=1.4)]},
     'bat': {'a': [V('Small Species A Voices Skitter Squeak', take=0), V('Small Species A Voices Skitter Squeak', take=1)],
             'x': [V('One Long Squeal, High 07', len=0.6)]},
