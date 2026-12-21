@@ -22,7 +22,7 @@ import { MARK_NAMES } from './engine/landmarks';
 import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
-import { BAG, BOUNTY, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, spellOf, GCD, HEARTH, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { BAG, BOUNTY, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, spellOf, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { bagSize, nextBag, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
@@ -628,24 +628,45 @@ async function start() {
       }
       // The barracks (the Knight's) or the archery range (the Archer's), in the city: its talents.
       const t = trainer();
-      if (spot === null && t && view.buildingAt(x, y, t)) {
-        // (Sent here by Lionsford's Marshal: the quest handed in first, then the trainer's screen.)
-        const tq = state.givers.findIndex(g => g.quest === 'trainer' && g.status === 'done');
-        if (state.bounty) pendingVisit = 'trainer'; // (Last Stand: the errand here done on opening it)
-        else if (tq >= 0) { openQuest(tq, true); return true; }
-        paused = true; sfx.talk(); inRun = true; trainerScreen(); return true;
-      }
+      if (spot === null && t && view.buildingAt(x, y, t)) { useTrainer(); return true; }
       // The blacksmith, in the city: the wardrobe (transmog).
       const sm = smithy();
-      if (spot === null && sm && view.buildingAt(x, y, sm)) { paused = true; sfx.talk(); wardrobeScreen(); return true; }
+      if (spot === null && sm && view.buildingAt(x, y, sm)) { useSmithy(); return true; }
       // The merchant (the city's market, a settlement's market, tavern or smithy): sell what's in your bag.
       const mk = merchant();
-      if (spot === null && mk && view.buildingAt(x, y, mk)) { if (state.bounty) pendingVisit = 'market'; paused = true; sfx.talk(); shopScreen(); return true; }
+      if (spot === null && mk && view.buildingAt(x, y, mk)) { useMarket(); return true; }
       return false; // (a giver with nothing more to give)
     }
     const at = giverAt(state, k), p = state.player.pos;
     if (Math.hypot(at.x - p.x, at.z - p.z) > HEARTH.talk) showErr('You are too far away!');
     else openQuest(k, true);
+    return true;
+  };
+  // What a building does when it's used (tapped, or the big button pressed beside it).
+  const useTrainer = () => {
+    // (Sent here by Lionsford's Marshal: the quest handed in first, then the trainer's screen.)
+    const tq = state.givers.findIndex(g => g.quest === 'trainer' && g.status === 'done');
+    if (state.bounty) pendingVisit = 'trainer'; // (Last Stand: the errand here done on opening it)
+    else if (tq >= 0) { openQuest(tq, true); return; }
+    paused = true; sfx.talk(); inRun = true; trainerScreen();
+  };
+  const useSmithy = () => { paused = true; sfx.talk(); wardrobeScreen(); };
+  const useMarket = () => { if (state.bounty) pendingVisit = 'market'; paused = true; sfx.talk(); shopScreen(); };
+  /** The big button pressed out of a fight beside a building, the board or the flight master (Steve 2026-12-21): the
+   *  nearest one used, as tapping it would be, instead of a Charge. */
+  controls.onBigUse = () => {
+    if (paused || state.phase !== 'fight') return false;
+    const p = state.player;
+    if (state.enemies.some(e => e.id === p.target && e.state !== 'dead')) return false; // (a target: the big button's own move)
+    const near: [number, () => void][] = [], d = (q: { x: number; z: number }) => Math.hypot(q.x - p.pos.x, q.z - p.pos.z);
+    const off = (b: { x: number; z: number; r: number }) => Math.max(0, d(b) - (b.r || 2)); // (a building: how far from its walls)
+    const bd = boardSpot(); if (bd && d(bd) <= BOUNTY.reach) near.push([d(bd), openBoard]);
+    const fl = zone(state.worldSeed).flight?.at; if (fl && d(fl) <= HEARTH.talk) near.push([d(fl), openFlight]);
+    const inn = innNear(state); if (inn) near.push([off(inn), openInn]);
+    for (const [b, use] of [[trainer(), useTrainer], [smithy(), useSmithy], [merchant(), useMarket]] as const)
+      if (b && off(b) <= USE.reach) near.push([off(b), use]);
+    if (!near.length) return false;
+    near.sort((a, b) => a[0] - b[0]); controls.setAutoRun(false); dropTapClick(); near[0][1]();
     return true;
   };
   controls.lookAbove = () => (view.cameraMode === 'behind' ? view.overHead().y : -1); // (the top-down view doesn't turn)

@@ -11,6 +11,8 @@ export const AWAKEN = { range: 9.5, time: 1.5, stagger: 0.45 };
 /** The Hearthstone: its cast (seconds; no cooldown), and how far a hit sets the cast back. Quest givers are spoken to
  *  from within `talk` m; a tavern's innkeeper (to set the Hearthstone there) from within `inn` m of the tavern's middle. */
 export const HEARTH = { cast: 2.5, pushback: 1, talk: 5, inn: 9 };
+/** The big button pressed out of a fight uses a building within this many metres of its walls. */
+export const USE = { reach: 3 };
 /** Where a new character first stands in a settlement (`overlook` in town.ts): `pad` m in from the walls, `room` m clear
  *  of the buildings, every quest giver `near` to `far` m off, within `ahead` radians of the way you face and within `cone` either side of the way you face, as
  *  seen by the camera `back` m behind you (view.ts's CAM_BEHIND.back), which no building's `over` × its radius hides them from. */

@@ -73,6 +73,8 @@ export class Controls {
   autoRun = false;
   /** The big button tapped twice: true if it was taken (auto-run toggled), so the second tap isn't also a Charge. */
   onDoubleBig: () => boolean = () => false;
+  /** The big button tapped: true if it was taken (a building, the board or the flight master by you used), so it isn't also a Charge. */
+  onBigUse: () => boolean = () => false;
   private lastBigTap = 0;
   /** Called as auto-run turns on or off (main.ts lights its button). */
   onAutoRun: (on: boolean) => void = () => {};
@@ -222,7 +224,8 @@ export class Controls {
       if (!w || e.pointerId !== w.id) return;
       this.endHold();
       if (w.mode === 'move' && this.bigOnly && this.autoRun) this.flick(e.clientX - w.x, e.clientY - w.y, w.t);
-      if (w.mode === 'pending') {
+      if (w.mode === 'pending' && this.onBigUse()) { this.lastBigTap = 0; }
+      else if (w.mode === 'pending') {
         this.ability = this.big; // a tap (not a drag, nor held for its tooltip): Charge (the Archer: Concussive Shot)
         // A second tap soon after (Steve 2026-12-19): auto-run on or off, if main.ts allows it (not mid-fight).
         const t = performance.now();

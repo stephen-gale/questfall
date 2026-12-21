@@ -570,6 +570,10 @@ zones). Greens drop from two below the quest level up to five above that.
   turns it on or off too, out of a fight (in one, two taps are two Charges; `DOUBLE_TAP` ms apart at most). While it's
   on, **a swipe anywhere** turns the camera and so steers him, as WoW's mouse-turning (Steve 2026-12-19). Tap it again,
   drag the big button or the joystick, cast the Hearthstone, fall, fly or log out and it stops. Ghosts can auto-run back to their corpse.
+- **The big button uses a building** (Steve 2026-12-21): pressed with no live enemy targeted, within `USE.reach` m of
+  the walls of your trainer's hall, the blacksmith or a market, by a tavern (`HEARTH.inn`), the flight master
+  (`HEARTH.talk`) or the quest board (`BOUNTY.reach`), it opens the nearest as tapping it would, instead of a Charge
+  (`controls.onBigUse` in `main.ts`).
 - **Play goes on** until you quit (pause → **Quit**, straight to the character select with no summary; Change character
   only steps out).
 - **Falling** (2026-12-16, Steve: "run back to their corpse like in WoW") doesn't end it. You lie where you fell and
