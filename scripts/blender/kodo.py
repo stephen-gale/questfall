@@ -46,9 +46,9 @@ DROP = 0.3  # the body let down onto bent legs: a lower, heavier stance
 feet0 = {n: rig.pose.bones[n].tail.copy() for n in ('FrontLowerLeg.L', 'FrontLowerLeg.R', 'BackLowerLeg.L', 'BackLowerLeg.R')}
 rig.pose.bones['Body'].location = rig.pose.bones['Body'].bone.matrix_local.inverted().to_3x3() @ V(0, 0, -DROP)
 bpy.context.view_layer.update()
-rig.pose.bones['Tail1'].location = rig.pose.bones['Tail1'].bone.matrix_local.inverted().to_3x3() @ V(0, 0.15, -0.95)
+rig.pose.bones['Tail1'].location = rig.pose.bones['Tail1'].bone.matrix_local.inverted().to_3x3() @ V(0, 0.45, -1.2)
 bpy.context.view_layer.update()
-for n, d in (('Neck1', 35), ('Neck2', 18), ('Neck3', 0), ('Tail2', 12), ('Tail3', 17), ('Tail4', 8)): turn(n, d)
+for n, d in (('Neck1', 35), ('Neck2', 18), ('Neck3', 0), ('Tail2', 6), ('Tail3', 10), ('Tail4', 6)): turn(n, d)
 # The legs bent back onto the ground (each foot where it stood): turned about X, bone by bone, until the foot is home.
 CHAINS = {'FrontLowerLeg.L': ('FrontUpperLeg.L', 'FrontLowerLeg.L'), 'FrontLowerLeg.R': ('FrontUpperLeg.R', 'FrontLowerLeg.R'),
           'BackLowerLeg.L': ('BackLeg.L', 'BackUpperLeg.L', 'BackLowerLeg.L'), 'BackLowerLeg.R': ('BackLeg.R', 'BackUpperLeg.R', 'BackLowerLeg.R')}
@@ -105,18 +105,18 @@ HS = 1.3  # the head drawn big
 def hp(f, x, u): return H + (F * f * 1.2 + X * x + U * u * 0.92) * HS  # (long and low: the old world's kodo head)
 mb, mbo = family('KodoBody')
 # Trunk: the hump high over the shoulders, a deep barrel of a chest and belly, the back falling to a low rump.
-blob(mb, V(0, -1.6, 2.3), 1.1, 1.0, 1.08, 1.0)  # chest
+blob(mb, V(0, -1.6, 2.65), 1.1, 1.0, 1.08, 0.82)  # chest (its underside raised so the legs show: Steve 2026-12-20)
 blob(mb, V(0, -1.3, 3.45), 0.95, 1.05, 1.2, 1.05)  # the hump's base
 blob(mb, V(0, -1.05, 4.2), 0.78, 0.98, 1.35, 1.4)  # the hump's peak: a high tent over the shoulders, as the old world's (raised, Steve 2026-12-20)
 blob(mb, V(0, -1.25, 4.6), 0.42, 0.9, 1.2, 1.2)  # its crown
 blob(mb, V(0, -2.2, 3.35), 0.72, 1.0, 1.0, 1.05)  # its front, falling steeply to the neck
 blob(mb, V(0, -0.15, 3.5), 0.72, 1.04, 1.35, 0.95)  # the back falling away in a straight slope
 blob(mb, V(0, 0.8, 3.0), 0.72, 1.04, 1.3, 0.95)
-blob(mb, V(0, 0.05, 2.25), 1.0, 1.06, 1.2, 0.98)  # belly
-blob(mb, V(0, 1.5, 2.45), 0.8, 1.02, 1.0, 0.95)  # rump, low
+blob(mb, V(0, 0.05, 2.75), 1.0, 1.06, 1.2, 0.75)  # belly
+blob(mb, V(0, 1.5, 2.75), 0.8, 1.02, 1.0, 0.85)  # rump, low
 for s in (1, -1):
-    blob(mb, V(0.62 * s, -2.0, 2.1), 0.74, 0.9, 1.0, 1.25)  # shoulder
-    blob(mb, V(0.56 * s, 1.6, 2.05), 0.7, 0.9, 1.05, 1.2)  # haunch
+    blob(mb, V(0.66 * s, -2.0, 2.4), 0.76, 0.9, 1.0, 1.0)  # shoulder
+    blob(mb, V(0.6 * s, 1.6, 2.4), 0.72, 0.9, 1.05, 1.0)  # haunch
 # Neck: short and thick, running down into the skull.
 n0, n1 = B['Neck1'][0], H
 for i in range(4):
@@ -126,18 +126,20 @@ for s in (1, -1):
     sh = B['FrontUpperLeg.L' if s > 0 else 'FrontUpperLeg.R']; lo = B['FrontLowerLeg.L' if s > 0 else 'FrontLowerLeg.R']
     x = 0.7 * s
     a = V(x, sh[0].y, sh[0].z - 0.2); k = V(x, sh[1].y, sh[1].z); f = V(x, lo[1].y - 0.05, 0.35)
-    tube(mb, a, k, 0.7, 0.55, 4)
-    tube(mb, k, f, 0.52, 0.5, 4)
-    blob(mb, V(x, lo[1].y - 0.08, 0.2), 0.6, 1.0, 1.1, 0.5)  # the foot
+    tube(mb, a, k, 0.74, 0.6, 4)  # (pillars thick as WoW's, the elbow showing: Steve 2026-12-20)
+    blob(mb, k + V(0, 0.22, 0.05), 0.5, 1.0, 1.0, 1.0)  # the elbow
+    tube(mb, k, f, 0.58, 0.56, 4)
+    blob(mb, V(x, lo[1].y - 0.12, 0.27), 0.7, 1.05, 1.15, 0.52)  # the foot, broad and round
     bl, bu, bw = (B[n + ('.L' if s > 0 else '.R')] for n in ('BackLeg', 'BackUpperLeg', 'BackLowerLeg'))
     x = 0.62 * s
     blob(mb, V(x, bl[1].y + 0.25, bl[1].z + 0.15), 0.62, 0.85, 1.1, 1.1)  # thigh
-    tube(mb, V(x, bu[0].y + 0.1, bu[0].z), V(x, bu[1].y, bu[1].z), 0.56, 0.46, 4)
-    tube(mb, V(x, bw[0].y, bw[0].z), V(x, bw[1].y, 0.35), 0.46, 0.45, 4)
-    blob(mb, V(x, bw[1].y, 0.19), 0.5, 1.0, 1.08, 0.5)
-# The tail: thick at the root, tapering to a point, held out behind and drooping.
-tp = [V(0, 2.1, 2.4)] + [B[n][1] for n in ('Tail1', 'Tail2', 'Tail3', 'Tail4', 'Tail5', 'Tail6', 'Tail7')]
-TAIL_R = [0.52, 0.46, 0.42, 0.34, 0.26, 0.19, 0.13, 0.07]
+    tube(mb, V(x, bu[0].y + 0.1, bu[0].z), V(x, bu[1].y, bu[1].z), 0.6, 0.5, 4)
+    tube(mb, V(x, bw[0].y, bw[0].z), V(x, bw[1].y, 0.35), 0.5, 0.5, 4)
+    blob(mb, V(x, bw[1].y - 0.04, 0.24), 0.6, 1.05, 1.12, 0.52)  # the foot
+# The tail: thick at the root, tapering to a point, hanging.
+# (Hanging down and back from a low root, ending at the hocks, as WoW's: Steve 2026-12-20; the last bone left bare.)
+tp = [V(0, 2.2, 2.6)] + [B[n][1] for n in ('Tail1', 'Tail2', 'Tail3', 'Tail4', 'Tail5', 'Tail6')]
+TAIL_R = [0.58, 0.52, 0.46, 0.38, 0.29, 0.2, 0.1]
 for i in range(len(tp) - 1):
     for k in range(3):
         t = k / 3; blob(mb, tp[i].lerp(tp[i + 1], t), TAIL_R[i] + (TAIL_R[i + 1] - TAIL_R[i]) * t, 1.0, 1.0, 0.9)
@@ -357,8 +359,8 @@ for s in (1, -1):
 # Toenails: three big blunt pale nails round the front of each foot.
 feet = []
 for s in (1, -1):
-    lo = B['FrontLowerLeg.L' if s > 0 else 'FrontLowerLeg.R']; feet.append((V(0.7 * s, lo[1].y - 0.08, 0.2), 0.5))
-    bw = B['BackLowerLeg.L' if s > 0 else 'BackLowerLeg.R']; feet.append((V(0.62 * s, bw[1].y, 0.19), 0.5))
+    lo = B['FrontLowerLeg.L' if s > 0 else 'FrontLowerLeg.R']; feet.append((V(0.7 * s, lo[1].y - 0.12, 0.2), 0.5))
+    bw = B['BackLowerLeg.L' if s > 0 else 'BackLowerLeg.R']; feet.append((V(0.62 * s, bw[1].y - 0.04, 0.19), 0.5))
 for c, r in feet:
     for k in (-1, 0, 1):
         ang = k * 0.62
@@ -366,7 +368,7 @@ for c, r in feet:
         h = cast(c + d * 2.0 + V(0, 0, 0.0), -d)
         if not h: continue
         hit, n, fi = h
-        bits.horn(hit - d * 0.12 + V(0, 0, 0.02), d + V(0, 0, -0.35), 0.38, 0.2, V(0, 0, 1), NAIL, face_weights(fi, hit), bend=V(0, 0, -1), bendk=0.5, sides=8, rings=4, flat=0.6)
+        bits.horn(hit - d * 0.14 + V(0, 0, 0.02), d + V(0, 0, -0.4), 0.44, 0.25, V(0, 0, 1), NAIL, face_weights(fi, hit), bend=V(0, 0, -1), bendk=0.5, sides=8, rings=4, flat=0.6)
 bo = bits.build()
 print('PARTS tris', tris(bo))
 
