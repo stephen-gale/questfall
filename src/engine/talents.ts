@@ -508,7 +508,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'charms', kind: 'collect', name: "Witches' Charms", item: 'Witch charm', items: 'Witch charms', need: 6, chance: 0.6, from: ['witch'], xp: 260 },
   { id: 'horns', kind: 'collect', name: 'Bull Horns', item: 'Bull horn', items: 'Bull horns', need: 4, chance: 0.7, from: ['bull'], xp: 260 },
   { id: 'boartusks', kind: 'collect', name: 'Ridgeback Tusks', item: 'Boar tusk', items: 'Boar tusks', need: 8, chance: 0.55, from: ['boar'], xp: 260 },
-  { id: 'beaks', kind: 'collect', name: 'Strider Beaks', item: 'Strider beak', items: 'Strider beaks', need: 8, chance: 0.55, from: ['strider'], xp: 260 },
+  { id: 'beaks', kind: 'collect', name: 'Strider Beaks', item: 'Strider beak', items: 'Strider beaks', need: 8, chance: 0.85, from: ['strider'], xp: 260 },
   { id: 'masks', kind: 'collect', name: 'Tribal Masks', item: 'Tribal mask', items: 'Tribal masks', need: 8, chance: 0.55, from: ['tribal'], xp: 260 },
   { id: 'feathers', kind: 'collect', name: 'Bright Feathers', item: 'Bright feather', items: 'Bright feathers', need: 10, chance: 0.6, from: ['birb'], xp: 260 },
   { id: 'plumes', kind: 'collect', name: 'Harpy Plumes', item: 'Crimson plume', items: 'Crimson plumes', need: 10, chance: 0.55, from: ['harpy', 'harpycaster'], xp: 260 },

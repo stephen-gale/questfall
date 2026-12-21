@@ -1769,9 +1769,11 @@ export class View {
           break;
         }
         case 'questItem': {
-          // One of the quest's items (or a slay quest's kill, "Bat slain"): its name floats up gold from the kill, with a soft chime.
+          // One of the quest's items (or a slay quest's kill, "Bat slain"): "Strider beak 3/10" over your head in quest gold,
+          // held long enough to read, with a soft chime (Steve 2026-12-21: over the character, not off at the kill).
           const q = QUESTS.find(x => x.id === e.id)!;
-          this.fx.text(at(e.pos.x, e.pos.z, 0.6), `${q.item} ${e.have}/${e.need}`, 'quest');
+          const n = events.slice(0, events.indexOf(e)).filter(x => x.type === 'questItem').length;
+          this.fx.text(at(p.pos.x, p.pos.z, 2.3 + n * 0.5), `${q.item} ${e.have}/${e.need}`, 'quest');
           sfx.questItem(e.have >= e.need);
           break;
         }
