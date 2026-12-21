@@ -219,7 +219,7 @@ function intro(s: State) {
 }
 
 /** A quest, with how many it needs: half for a new character (below level 6, rounded up), to learn on. */
-export const questDef = (s: State, id: QuestId) => { const q = QUESTS.find(q => q.id === id)!, more = s.bounty ? (BOUNTY.more as Record<string, number>)[q.kind] ?? 1 : 1, need = Math.ceil(q.need * more * (s.level < EASY.below ? QUEST.easy : 1)); return need === q.need ? q : { ...q, need }; }; // (Questfall's bounties: more to slay, as Diablo's (Steve 2026-12-20))
+export const questDef = (s: State, id: QuestId) => { const q = QUESTS.find(q => q.id === id)!, more = s.bounty ? (BOUNTY.more as Record<string, number>)[q.kind] ?? 1 : 1, need = Math.ceil(q.need * more * (s.level < EASY.below ? QUEST.easy : 1) * (QUEST.first[s.level - 1] ?? 1)); return need === q.need ? q : { ...q, need }; }; // (Questfall's bounties: more to slay, as Diablo's (Steve 2026-12-20))
 /** The bottom of the mobs' band just now: your level and the difficulty's. */
 /** The bottom of the mobs' band where you are: the zone's own levels (ZONE_LEVEL), whatever yours. */
 export const baseOf = (s: State) => mobBase(s.bounty ? s.level + BOUNTY.scale : levelOf(hereKind(s)), s.difficulty); // (Last Stand: the mobs your level wherever you go, Steve 2026-12-20)

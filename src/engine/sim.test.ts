@@ -1117,9 +1117,9 @@ describe('a run', () => {
     expect(c.s.player.hearthT).toBeGreaterThan(HEARTH.cast - 3 + 0.5);
   });
 
-  it('below level 10 a quest asks half as many (rounded up)', () => {
-    const s = arena();
-    expect(questDef(s, 'tails').need).toBe(5); s.level = lv(6); expect(questDef(s, 'tails').need).toBe(10);
+  it('below level 10 a quest asks half as many, ramping up from a quarter at levels 1 to 3 (rounded up)', () => {
+    const s = arena(); s.level = 1;
+    expect(questDef(s, 'tails').need).toBe(3); s.level = 4; expect(questDef(s, 'tails').need).toBe(4); s.level = 6; expect(questDef(s, 'tails').need).toBe(5); s.level = lv(6); expect(questDef(s, 'tails').need).toBe(10);
   });
 
   it('a slay quest counts its kills and finishes on the last, with no boss', () => {

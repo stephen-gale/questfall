@@ -196,7 +196,7 @@ zones). Greens drop from two below the quest level up to five above that.
   Taking it, the card says "New Quest" with its objectives, the rewards small as a preview, and Accept / Decline. Handing it in looks
   unlike it (WoW's reward panel): "Quest Complete" on a gold band over a gold-edged page, no objectives, the giver's thanks,
   then "Choose your reward:" with the items big and glowing, none picked; **tap the one you want** (Complete Quest waits till you do; the others dim); it goes straight into your bag. The XP comes after the items ("You will also receive").
-  Below level 6 a quest asks half as many, rounded up. A zone is picked from those with at least three quests it has
+  Below level 10 a quest asks half as many, and at levels 1 to 3 half that again, at 4 and 5 three quarters of it (`QUEST.easy`, `QUEST.first`; Steve 2026-12-21), rounded up. A zone is picked from those with at least three quests it has
   enough of the right mobs for (at least need ÷ chance of them in **one mob area**, so it's done in the one place: Steve
   2026-12-18; cleared camps come back) or whose boss it is (bosses set aside, `off`, aren't offered); then its three quests, all
   different, at most one boss, and none in a run's first three. **Zones open by level** (`ZONE_LEVEL` in `tuning.ts`,

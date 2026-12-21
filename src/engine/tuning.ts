@@ -27,7 +27,7 @@ export const GHOST = { speed: 1.5, reach: 14, hp: 0.5 };
  *  1 ÷ `bonus` of the quest table's (Steve 2026-12-17: the table's XP is the bonus zone's). `log`: the most quests on at
  *  once (taken, done or not yet handed in). `early`: below this level a quest (or a breadcrumb) gives at most one level's XP
  *  (Steve 2026-12-19: a playtester's first quest, the Marshal's boars, took them from level 2 to 5). */
-export const QUEST = { easy: 0.5, xp: 260, bonus: 1.5, log: 6, early: 6 }; // (xp: an ordinary quest's, before its level: the breadcrumb and discoveries are shares of it)
+export const QUEST = { easy: 0.5, first: [0.5, 0.5, 0.5, 0.75, 0.75] as number[], xp: 260, bonus: 1.5, log: 6, early: 6 }; // (easy: a quest's count below EASY.below; first: times that again at levels 1 to 5, a ramp (Steve 2026-12-21); xp: an ordinary quest's, before its level: the breadcrumb and discoveries are shares of it)
 /** Never a clean place to stop (Steve, 2026-12-15): a giver whose quest is handed in offers a follow-up at once (a fresh
  *  quest of the zone), up to `steps` in all while the zone has fresh ones; the quests move on once every giver has none
  *  left. Then a breadcrumb: reaching the zone they've moved to pays `crumb` × a quest's XP. Each reward is a choice of
