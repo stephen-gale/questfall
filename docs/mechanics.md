@@ -1381,6 +1381,11 @@ block button, no parry window.
 ## Packs (every class)
 Steve 2026-12-20 ("do all, as long as classes stay balanced and consistent"), for packs of three per camp slot and
 quests of 24 to 36 kills (`ARPG` in `tuning.ts`):
+- **Mixed packs** (Steve 2026-12-21): the first of a pack is the kind its camp names; the other two stand as any of
+  that kind's variants found in the zone (`VARIANTS` in `tuning.ts`: lions and huntresses, warhoofs and windseers,
+  tuskers and earthcallers, headhunters, axe throwers and witch doctors, ...), or, one pack in three, all as the first
+  (`PACK_MIX.same`). A mixed pack holds another kind at least. Heavies (ironhoofs, maulers, silverbacks, shellbacks,
+  grown mushnubs, skeleton warriors) only head a pack, where their camp puts them. One coming back alone is any of them.
 - **Swings splash:** every melee swing also hits the 6 nearest others in reach for 70%.
 - **Shots burst:** every Auto Shot and wand bolt also hits the 6 nearest others within 3 m of where it lands for 70%
   (no knock-back, so the pack stays together), and shots come as quickly as swings (0.6× their WoW timer). The

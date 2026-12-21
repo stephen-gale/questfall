@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { petOut, fitCamps, boardAt, boardZones, bountyZones, tracked, packSize, questWay, awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverHere, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { petOut, fitCamps, mixOf, boardAt, boardZones, bountyZones, tracked, packSize, questWay, awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverHere, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 /** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
 /** A level from when the cap was 30, on today's scale for what unlocks at it (2L − 2: Rend 6 → 10). */
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
@@ -605,11 +605,33 @@ describe('the world', () => {
     for (const k of Object.keys(c.down!)) c.down![+k] = 0.01;
     const back = run(cleared.s, 3); // (still in sight: they rise where they stood)
     expect(back.s.camps[CI].status).toBe('awake');
-    expect(back.s.enemies.filter(e => e.camp === C3.id && e.state !== 'dead').map(e => e.type).sort()).toEqual(packed(C3.enemies).sort());
+    const up = back.s.enemies.filter(e => e.camp === C3.id && e.state !== 'dead');
+    expect(up.length).toBe(packed(C3.enemies).length);
+    for (const e of up) expect([C3.enemies[e.slot!], ...mixOf(zone(s.worldSeed), C3.enemies[e.slot!])]).toContain(e.type); // (packs mix their kind's variants)
     expect(back.events.filter(e => e.type === 'spawn').length).toBe(packed(C3.enemies).length);
     // Out of sight, the camp simply has them again for when you come.
     const far = structuredClone(cleared.s); far.player.pos = { x: O.x + (O.x < 0 ? 1 : -1) * (CAMP.wake + 20), z: O.z };
     expect(run(far, 3).s.camps[CI].status).toBe('dormant');
+  });
+
+  it('packs mix their kind\'s variants (lions and huntresses, centaur warhoofs and windseers), now and then all one', () => {
+    const s = there(newGame(7), 'barrens'), z = zone(s.worldSeed);
+    expect(mixOf(z, 'lion').sort()).toEqual(['lion', 'lioness']);
+    expect(mixOf(z, 'centaurbrute')).not.toContain('centaurbrute'); // (a heavy only heads a pack)
+    s.camps = z.camps.map(c => ({ id: c.id, status: 'dormant' as const, timer: 0 }));
+    const packs: EnemyType[][] = [];
+    for (const def of z.camps.filter(c => mixOf(z, c.enemies[0]).length > 1)) {
+      s.enemies = []; s.player.pos = { x: def.x, z: def.z };
+      const after = run(s, 1).s;
+      def.enemies.forEach((_, k) => { const p = after.enemies.filter(e => e.camp === def.id && e.slot === k).map(e => e.type); if (p.length > 1) packs.push(p); });
+      after.camps.forEach(c => (c.status = 'dormant'));
+      Object.assign(s, { camps: after.camps, seed: after.seed });
+    }
+    expect(packs.length).toBeGreaterThan(10);
+    const mixed = packs.filter(p => new Set(p).size > 1).length;
+    expect(mixed).toBeGreaterThan(packs.length / 3);
+    expect(mixed).toBeLessThan(packs.length);
+    expect(packs.some(p => p.includes('lion') && p.includes('lioness'))).toBe(true);
   });
 
   it('one killed comes back by itself after a while, not when you walk away and back', () => {

@@ -2,7 +2,7 @@
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
 import { rand } from './rng';
 import {
-  ABILITIES, AIM_RANGE, ARMED, ARPG, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  ABILITIES, AIM_RANGE, ARMED, ARPG, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
   RAMP,
 } from './tuning';
@@ -2388,12 +2388,38 @@ function spawnSlot(s: State, c: CampState, def: CampDef, k: number, ev: GameEven
   // (Last Stand: each slot is a pack of ARPG.pack, the rest about the first; never a boss, a beast that leaves you be, or a rare.)
   // (Only those of the pack not standing already: one of it killed comes back alone.)
   const n = c.rare?.slot === k ? 1 : packSize(def.enemies[k]), have = s.enemies.filter(e => e.camp === c.id && e.slot === k && alive(e)).length;
-  for (let i = have; i < n; i++) spawnOne(s, c, def, k, ev, lying, rising, i);
+  // (Mixed packs, PACK_MIX: the first stands as the camp has it; the rest as any of its variants, or now and then all as
+  // the first. A whole pack mixed has one of another kind at least; one coming back alone is any of them.)
+  const head = def.enemies[k], pool = mixOf(zone(s.worldSeed), head);
+  let same = pool.length < 2, r: number;
+  if (!same && have === 0) { [r, s.seed] = rand(s.seed); same = r < PACK_MIX.same; }
+  const kinds: EnemyType[] = [];
+  for (let i = have; i < n; i++) {
+    if (!i || same) { kinds.push(head); continue; }
+    [r, s.seed] = rand(s.seed); kinds.push(pool[Math.floor(r * pool.length)]);
+  }
+  if (have === 0 && !same && kinds.length > 1 && kinds.every(t => t === head)) kinds[kinds.length - 1] = pool.find(t => t !== head)!;
+  kinds.forEach((t, j) => spawnOne(s, c, def, k, ev, lying, rising, have + j, t));
+}
+/** The kinds a pack headed by `t` may hold in this zone (VARIANTS found among its camps; a lead heads only). */
+const mixIndex = new WeakMap<Zone, Map<EnemyType, EnemyType[]>>();
+export function mixOf(z: Zone, t: EnemyType): EnemyType[] {
+  let m = mixIndex.get(z);
+  if (!m) mixIndex.set(z, (m = new Map()));
+  let got = m.get(t);
+  if (!got) {
+    const row = VARIANTS.find(v => v.kinds.includes(t) || v.lead?.includes(t));
+    const here = new Set(z.camps.flatMap(c => c.enemies));
+    got = row ? row.kinds.filter(o => here.has(o)) : [t];
+    if (!got.length) got = [t];
+    m.set(t, got);
+  }
+  return got;
 }
 /** How many stand in a camp's slot of this kind (ARPG.pack; a boss, or a beast that leaves you be, alone). */
 export const packSize = (t: EnemyType) => (isBoss(t) || PASSIVE.includes(t) ? 1 : ARPG.pack);
-function spawnOne(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent[], lying: boolean, rising: boolean, i: number) {
-  const type = def.enemies[k], a = (k / def.enemies.length) * Math.PI * 2 + 0.4 + i * 2.1;
+function spawnOne(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent[], lying: boolean, rising: boolean, i: number, type = def.enemies[k]) {
+  const a = (k / def.enemies.length) * Math.PI * 2 + 0.4 + i * 2.1;
   let r: number; [r, s.seed] = rand(s.seed);
   const ring = isBoss(type) || def.area !== undefined ? (i ? 1.6 + r : 0) : 2.4 + r * 1.2 + i * 1.3; // (a lone wanderer stands on its own spot, its pack about it)
   const home = { x: def.x + Math.sin(a) * ring, z: def.z + Math.cos(a) * ring };
