@@ -321,6 +321,11 @@ export const PASSIVES = {
   knight: ['sunder'] as AbilityId[], archer: ['mark', 'pet'] as AbilityId[], mage: ['weakness', 'wandspec'] as AbilityId[], rogue: ['expose'] as AbilityId[],
   priest: ['weaving', 'pwshield'] as AbilityId[], warlock: ['shadowvuln', 'demon'] as AbilityId[], paladin: ['crusader'] as AbilityId[], shaman: ['stormstrike', 'searing'] as AbilityId[], druid: ['faeriefire'] as AbilityId[],
 } as const;
+/** The passives are bought at the class trainer like any ability (Steve 2026-12-21: "nothing auto acquired"), all but
+ *  Summon Demon, the Warlock's from level 1 as Charge is the Warrior's. */
+export const OWN_PLACE: readonly AbilityId[] = ['demon'];
+/** Everything a class's trainer teaches: its abilities, then its passives. */
+export const TRAINED = (cls: keyof typeof CLASS_ABILITIES): AbilityId[] => [...CLASS_ABILITIES[cls], ...PASSIVES[cls].filter(id => !OWN_PLACE.includes(id))];
 export const ABILITIES = {
   heroic: { name: 'Heroic Strike', level: 2, rank2: 8, rage: 15, bonus: 0.9 }, // + this many swings' damage
   charge: { name: 'Charge', level: 1, rage: -15 }, // gives rage (the resource builder, from level 1)

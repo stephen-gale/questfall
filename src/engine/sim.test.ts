@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitCamps, boardAt, boardZones, bountyZones, tracked, packSize, questWay, awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverHere, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { petOut, fitCamps, boardAt, boardZones, bountyZones, tracked, packSize, questWay, awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverHere, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 /** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
 /** A level from when the cap was 30, on today's scale for what unlocks at it (2L − 2: Rend 6 → 10). */
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
@@ -228,6 +228,11 @@ describe('abilities', () => {
     expect(mods(u).knows('heroic')).toBe(ABILITIES.heroic.level <= 1);
     expect(mods(u).knows('thunderclap')).toBe(false);
     u.trained = ['thunderclap']; expect(mods(u).knows('thunderclap')).toBe(true);
+    // Passives too (Steve 2026-12-21: "nothing auto acquired"): Sunder Armour, Tame Beast, Searing Totem once bought.
+    const sv = at(ABILITIES.sunder.level); sv.trained = []; expect(mods(sv).knows('sunder')).toBe(false);
+    sv.trained = ['sunder']; expect(mods(sv).knows('sunder')).toBe(true);
+    const sh = { ...at(ABILITIES.searing.level), cls: 'shaman' as const, trained: [] as AbilityId[] }; expect(petOut(sh)).toBe(false);
+    sh.trained = ['searing']; expect(petOut(sh)).toBe(true);
     const nr = at(MOUNT_LEVEL); nr.rides = false; expect(mods(nr).riding).toBe(false);
     nr.rides = true; expect(mods(nr).riding).toBe(true);
     expect(newGame(1, 7, { level: 12, xp: 0, trained: ['thunderclap'], rides: false }).trained).toEqual(['thunderclap']);
