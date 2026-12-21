@@ -163,9 +163,10 @@ export function saveProfile(p: Profile) {
   try { localStorage.setItem(KEY, JSON.stringify(p)); markSaved(true); } catch { /* storage unavailable */ }
 }
 
-/** Something new to see on the Character screen (the dot on the portrait and the Character button): a better item in
- *  the bag, or one that's gone on by itself. */
-export const hasNews = (p: Profile) => !!p.upgrade || !!p.fresh?.length;
+/** Something new to see in the bag (the dot on the bag): a better item gone in, or one taken off for something new. */
+export const bagNews = (p: Profile) => !!p.upgrade || !!p.fresh?.some(id => p.bag.some(i => i.id === id));
+/** Something gone on by itself (the dot on the portrait: Steve 2026-12-21, it's seen on the Character screen, not in the bag). */
+export const wornNews = (p: Profile) => !!p.fresh?.some(id => Object.values(p.worn).some(i => i?.id === id));
 
 export const worn = (p: Profile) => GEAR_SLOTS.map(s => p.worn[s]).filter((x): x is Item => !!x);
 

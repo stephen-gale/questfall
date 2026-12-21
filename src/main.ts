@@ -24,7 +24,7 @@ import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { BAG, BOUNTY, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, ENEMY_NAMES, spellOf, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
-import { bagSize, nextBag, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, hasNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
+import { bagSize, nextBag, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -1327,7 +1327,7 @@ async function start() {
     $('bagclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => {
       // Leaving the bag: whatever was new in it has been seen, so the dot goes.
-      if (hasNews(profile)) { profile.upgrade = false; profile.fresh = []; saveProfile(profile); }
+      if (bagNews(profile)) { profile.upgrade = false; profile.fresh = profile.fresh?.filter(id => !profile.bag.some(i => i.id === id)); saveProfile(profile); }
       if (from === 'pause') resumeGame(); else title();
     });
   };
@@ -2288,7 +2288,7 @@ async function start() {
       $('petfill').style.width = `${Math.max(0, pet.hp) / pet.maxHp * 100}%`; pf.classList.toggle('down', pet.state === 'down');
     }
     lvl.textContent = String(state.level); refreshFace(); $('pname').textContent = nameOf(profile);
-    bagBtn.classList.toggle('dot', hasNews(profile)); showBag(); // (something new in the bag: a dot on it, as the portrait had before the bag had its own screen)
+    bagBtn.classList.toggle('dot', bagNews(profile)); $('face').classList.toggle('dot', wornNews(profile)); showBag(); // (something new in the bag: a dot on the bag; something gone on by itself: a dot on the portrait, Steve 2026-12-21)
     xpFill.style.width = `${state.xp / xpToNext(state.level) * 100}%`;
     // The quest log, and what each giver has over their head.
     drawQuests();
