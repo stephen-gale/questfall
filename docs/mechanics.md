@@ -1425,7 +1425,7 @@ in units of a normal swing (43 at level 1): ×1 with a shield, ×1.3 two-handed,
   Trap, and Rapid Fire, Kill Shot and Scatter Shot popping up. Sunder Armour and Hunter's Mark come with Heroic Strike and Arcane Shot.
 - **Debuffs** (Rend, Sunder Armour) show as their icons in a row over the enemy's health bar, in the order they went
   on.
-- **Fighting styles** are learned too (bought at the trainer): **two-handed at level 10**, **dual wield at level 16**. **The horse** at level 20.
+- **Fighting styles** are learned too (bought at the trainer): **two-handed at level 18**, **dual wield at level 30** (the Rogue's at 20). **The horse** at level 40.
 - **No on-next-attack moves**: every ability goes off at once, on the global cooldown, paid when used. Its button is lit
   only with the rage (or Focus) for it **and an enemy in range** (in reach for the Warrior's blows, Thunder Clap's radius,
   Charge's range, bow range for the Hunter's shots; Frost Trap any time), dim otherwise; used, it glows and throws out a
@@ -1527,7 +1527,7 @@ raise her damage raise its (crits too; a pet's crit never readies Rapid Fire).
 The fourth class (Change character → New character → Rogue), her own character as the others are, and **the Warrior's
 twin move for move**: the same rules and numbers under Classic WoW's rogue moves (`TWIN` in `src/engine/tuning.ts`), as
 the Mage is the Hunter's. She wears **leather** (as the Hunter), fights in melee with **daggers, swords and maces, one-handed
-only** (she starts with a Worn Dagger) (no shield, no two-handers: one blade, or a blade in each hand from **level 10**, six levels before the
+only** (she starts with a Worn Dagger) (no shield, no two-handers: one blade, or a blade in each hand from **level 20** (Steve 2026-12-21: a real reward at 20), ten levels before the
 Warrior), and her main attribute is **Agility** (as the Hunter's). Her rage is **Energy**: a yellow bar, the same rules
 as rage (built by fighting, never draining). Drawn as KayKit's Rogue (the Hunter's figure, a blade in her hand for the
 bow); her hood is her helm. She learns her abilities and talents at the **barracks** in the city, as the Warrior does (Steve 2026-12-18; it was the tavern).
@@ -1674,7 +1674,7 @@ cut in steel grey. Races: Orc or Troll (and the cattle-folk once there are some)
 ## Fighting styles and weapon types
 Three styles, by the weapons worn, and four weapon types. **Pick one on the Character screen** (home, or pause mid-run):
 the weapon slots under the doll run Main hand, Shield, Off hand, Two-hand, with **Equip** under the shield (weapon and
-shield, from level 1), the two-hander (two-handed, from level 10) and the off hand (dual wield, from level 16), once you
+shield, from level 1), the two-hander (two-handed, from level 18) and the off hand (dual wield, from level 30; the Rogue's from 20), once you
 have that style's weapons; the one in use says Equipped. There's no style button in the game view. The style's weapons' stats come with it; health keeps its share of the most. A run starts in the style last
 used. Movement is the same in every style.
 

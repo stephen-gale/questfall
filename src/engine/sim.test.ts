@@ -2601,8 +2601,8 @@ describe('the Rogue', () => {
     const dagger = { ...blade(8, 1), weapon: 'dagger' } as Item;
     expect([usable('rogue', dagger), usable('knight', dagger)]).toEqual([true, false]); // (daggers: hers alone)
     const kit = kitOf({ main: blade(1, 10), off: blade(2, 10) }, 'rogue');
-    expect(stylesOf(kit, 17)).toEqual(['shield']); expect(stylesOf(kit, 18)).toEqual(['shield', 'dual']);
-    expect(stylesOf(kitOf({ main: blade(1, 10), off: blade(2, 10) }, 'knight'), 18)).toEqual(['shield']); // (the Warrior's at 30)
+    expect(stylesOf(kit, 19)).toEqual(['shield']); expect(stylesOf(kit, 20)).toEqual(['shield', 'dual']); // (Steve: a reward at 20)
+    expect(stylesOf(kitOf({ main: blade(1, 10), off: blade(2, 10) }, 'knight'), 20)).toEqual(['shield']); // (the Warrior's at 30)
     expect(kit.styles.shield!.block).toBe(0); // (no shield, no block)
     expect(itemFx({ id: 1, kind: 'head', name: 'h', level: lv(1), suffixes: [], stats: { agi: 10 } }, 'rogue').damage).toBeCloseTo(0.1);
   });

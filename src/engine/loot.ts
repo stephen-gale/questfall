@@ -6,7 +6,7 @@
 // Agility, Spirit). Greens (uncommon) have one suffix; blues (rare) two different ones and a name of their own. One
 // suffix pool for everything.
 import { rand } from './rng';
-import { MONEY, STYLE_LEVEL, pace } from './tuning';
+import { MONEY, ROGUE_DUAL_LEVEL, STYLE_LEVEL, pace } from './tuning';
 import type { Effects } from './talents';
 
 // ── Slots ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -82,9 +82,9 @@ export const CLASS_GEAR: Record<ClassId, { kinds: ItemKind[]; weapons: WeaponTyp
 /** The fighting styles a melee class can learn (the Warrior's three; the Rogue no two-handers; the Paladin never dual
  *  wields; the Druid's two styles are his forms, Bear and Cat). */
 export const STYLES_OF: Partial<Record<ClassId, Style[]>> = { knight: ['shield', 'two', 'dual'], rogue: ['shield', 'dual'], paladin: ['shield', 'two'], druid: ['shield', 'two'] };
-/** The level a class learns a fighting style: two-handed at 10 and dual wield at 16 (the Warrior); the Rogue dual
- *  wields from 10, as WoW's. */
-export const styleLevel = (cls: ClassId | undefined, st: Style) => (cls === 'rogue' && st === 'dual' ? 18 : STYLE_LEVEL[st]);
+/** The level a class learns a fighting style (`STYLE_LEVEL`: the Warrior's two-handed at 18, dual wield at 30); the
+ *  Rogue dual wields from 20 (Steve 2026-12-21: level 20 brings something really rewarding, and dual wield is). */
+export const styleLevel = (cls: ClassId | undefined, st: Style) => (cls === 'rogue' && st === 'dual' ? ROGUE_DUAL_LEVEL : STYLE_LEVEL[st]);
 /** A class's names for its styles (the Druid's are his forms). */
 export const styleName = (cls: ClassId | undefined, st: Style) => (cls === 'druid' ? DRUID_FORMS[st] ?? STYLE_NAMES[st] : STYLE_NAMES[st]);
 /** The slots a class may wear an item in: a one-handed weapon goes in either hand only for a class that dual wields,
@@ -483,7 +483,7 @@ export function kitOf(worn: Partial<Record<GearSlot, Item>>, cls: ClassId = 'kni
 }
 /** The effects of what's worn in a style. */
 export const gearFxOf = (kit: Kit, style: Style): Effects => sum([kit.armour, kit.styles[style]?.fx ?? kit.styles.shield!.fx]);
-/** The styles you can switch between, in order (sword and shield always; two-handed from level 10, dual wield from 18). */
+/** The styles you can switch between, in order (sword and shield always; the others from `styleLevel`). */
 export const stylesOf = (kit: Kit, level = 99, skills?: readonly string[]): Style[] => STYLES.filter(s => kit.styles[s] && level >= styleLevel(kit.cls, s) && (s === 'shield' || holds(skills, s)));
 
 /** An item's attributes, for showing: "+5 Strength, +3 Stamina". */

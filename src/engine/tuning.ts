@@ -450,6 +450,8 @@ export const ABILITY_CLIPS: Record<'rend' | 'sunder' | 'overpower' | 'execute', 
 };
 /** Styles open by level (two-handed and dual wield specialisations), and the horse. */
 export const STYLE_LEVEL: Record<Style, number> = { shield: 1, two: 18, dual: 30 };
+/** The Rogue's dual wield (Steve 2026-12-21: a real reward at level 20). */
+export const ROGUE_DUAL_LEVEL = 20;
 export const MOUNT_LEVEL = 40; // (WoW's)
 /** Defence and the hit table. Yours: dodge (base + Agility), parry (by style + Strength), block (a shield: base + per
  *  class of shield) stopping `blockReduce` of a hit; armour cuts what lands (armour / (armour + armourK × the
