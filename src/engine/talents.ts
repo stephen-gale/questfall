@@ -2,7 +2,7 @@
 // every level past the first gives a talent point, and talents are what change the abilities. Gear (green items, see
 // loot.ts) adds stats. Each run also has a quest (its items summon the Chieftain, whose death completes the run).
 // All numbers here; their effects are read through mods() below.
-import { pace, ARPG, ABILITIES, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, PASSIVES, TWIN, ownMove, rankLevels, RANK, LEVELLING, ZONE_LEVEL, QUEST, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
+import { pace, ARPG, ABILITIES, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, PASSIVES, TRAINED, TWIN, ownMove, rankLevels, RANK, LEVELLING, ZONE_LEVEL, QUEST, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
 import type { Recent, State } from './types';
 import type { DungeonKind } from './world';
 import { CLASS_BASE_STATS, CLASS_STAT_FX, OWN_RATING, PRIMARY, isRanged, levelFx, levelScale, ratingFor, type ClassId, type ItemKind, type Kit, type Style } from './loot';
@@ -737,7 +737,7 @@ export const mods = (s: State) => {
     concDaze: ABILITIES.concussive.daze + RANK.extra.daze * (rankHeld(s, 'concussive') - 1),
     concGain: -ABILITIES.concussive.rage + RANK.extra.gain * (rankHeld(s, 'concussive') - 1),
     /** Whether a move is learned (the Mage's spells also answer for the Archer twins they work as: sim.ts runs them as those). */
-    knows: (id: AbilityId) => ([...CLASS_ABILITIES[s.cls ?? 'knight'], ...PASSIVES[s.cls ?? 'knight']] as AbilityId[]).some(x => (x === id || TWIN[x] === id) && s.level >= ABILITIES[x].level && (ABILITIES[x].level <= 1 || !s.trained || !CLASS_ABILITIES[s.cls ?? 'knight'].includes(x as never) || s.trained.includes(x))), // (an ability past level 1 once it's trained: MONEY.train; passives come by themselves) // (at the class's own move's level: the Rogue's Eviscerate early, Garrote late)
+    knows: (id: AbilityId) => ([...CLASS_ABILITIES[s.cls ?? 'knight'], ...PASSIVES[s.cls ?? 'knight']] as AbilityId[]).some(x => (x === id || TWIN[x] === id) && s.level >= ABILITIES[x].level && (ABILITIES[x].level <= 1 || !s.trained || !TRAINED(s.cls ?? 'knight').includes(x) || s.trained.includes(x))), // (an ability past level 1 once it's trained: MONEY.train; passives too: TRAINED) // (at the class's own move's level: the Rogue's Eviscerate early, Garrote late)
     /** The Archer's Auto Shot (the Mage's Shoot): seconds between shots, each arrow's damage (before `out`; × the ranged
      *  weapon's rating against the melee weapon's, as `out` carries the melee one's), and range. */
     archer: isRanged(s.cls),

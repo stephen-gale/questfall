@@ -1,4 +1,4 @@
-import { ABILITIES, BAG, CLASS_ABILITIES, MOUNT_LEVEL, MONEY, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
+import { ABILITIES, BAG, CLASS_ABILITIES, TRAINED, MOUNT_LEVEL, MONEY, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up), and the difficulty picked.
 import { ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, bracketOf, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, type ClassId, type GearSlot, type Item, type Stat, type Style } from '../engine/loot';
@@ -13,14 +13,14 @@ export const bagSize = (p: Profile) => BAG.base + BAG.bags.slice(0, p.bags ?? 0)
 /** The next bag a merchant has for you, if any. */
 export const nextBag = (p: Profile) => BAG.bags[p.bags ?? 0];
 /** The abilities this character's level allows that are still to be trained (MONEY.train), lowest first. */
-export const toTrain = (p: Profile): AbilityId[] => (CLASS_ABILITIES[p.cls] as AbilityId[]).filter(id => ABILITIES[id].level > 1 && ABILITIES[id].level <= p.level && !p.trained?.includes(id)).sort((a, b) => ABILITIES[a].level - ABILITIES[b].level);
+export const toTrain = (p: Profile): AbilityId[] => TRAINED(p.cls).filter(id => ABILITIES[id].level > 1 && ABILITIES[id].level <= p.level && !p.trained?.includes(id)).sort((a, b) => ABILITIES[a].level - ABILITIES[b].level);
 /** What training an ability (rank 1) or one of its ranks costs, in copper: what a new ability of that rank's level does. */
 export const trainPrice = (id: AbilityId, rank = 1) => MONEY.train(rankLevels(id)[rank - 1] ?? ABILITIES[id].level);
 /** The rank of an ability held (0: not learnt yet; its rank 1 is learning it). */
 export const rankOf = (p: Profile, id: AbilityId) => ABILITIES[id].level > 1 && !p.trained?.includes(id) ? 0 : p.ranks?.[id] ?? 1;
 /** What the trainer has for this character now: each of its class's abilities' next rank its level allows (a new
  *  ability is its rank 1), lowest level first. */
-export const trainable = (p: Profile) => (CLASS_ABILITIES[p.cls] as AbilityId[]).map(id => ({ id, rank: rankOf(p, id) + 1 }))
+export const trainable = (p: Profile) => TRAINED(p.cls).map(id => ({ id, rank: rankOf(p, id) + 1 }))
   .filter(r => (rankLevels(r.id)[r.rank - 1] ?? Infinity) <= p.level).sort((a, b) => rankLevels(a.id)[a.rank - 1] - rankLevels(b.id)[b.rank - 1]);
 /** Train an ability's next rank (or learn it), if it's ready and affordable. */
 export const trainNext = (p: Profile, id: AbilityId) => {

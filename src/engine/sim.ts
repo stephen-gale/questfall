@@ -2016,9 +2016,9 @@ function absorb(s: State, dmg: number, ev: GameEvent[]) {
 /** A shot's owner when the Warlock's Imp threw it (not an enemy's id). */
 const PET_SHOT = -1;
 
-/** Whether the Hunter has her pet out: tamed, and from the level she learns Tame Beast. */
-export const petOut = (s: State) => s.cls === 'archer' ? !!s.petFamily && !PET_FAMILIES[s.petFamily]?.demon && s.level >= ABILITIES.pet.level
-  : s.cls === 'warlock' ? s.level >= ABILITIES.demon.level : s.cls === 'shaman' && s.level >= ABILITIES.searing.level;
+/** Whether the Hunter has her pet out: tamed, once she's trained Tame Beast (the Shaman's totem likewise). */
+export const petOut = (s: State) => s.cls === 'archer' ? !!s.petFamily && !PET_FAMILIES[s.petFamily]?.demon && mods(s).knows('pet')
+  : s.cls === 'warlock' ? s.level >= ABILITIES.demon.level : s.cls === 'shaman' && mods(s).knows('searing');
 /** Which pet is out: the Hunter's beast, or the Warlock's demon (his Imp till he summons another his level allows). */
 const familyOf = (s: State): PetFamily => s.cls === 'shaman' ? 'searing' : s.cls === 'warlock' && !(s.petFamily && PET_FAMILIES[s.petFamily]?.demon && s.level >= demonLevel(s.petFamily)) ? 'imp' : s.petFamily!;
 /** The pet, if it's out and on its feet. */
