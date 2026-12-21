@@ -22,6 +22,7 @@ const SHADOW_HEIGHT = 1.3;
 export const SIGHT = { k: 1 };
 const LOAD = () => 68 * SIGHT.k; // build chunks whose centre is this close (past the fog's start, so nothing pops in where you can see it)
 const UNLOAD = () => 88 * SIGHT.k; // drop chunks further than this
+const RECHECK = 8; // metres walked between looks at which chunks to build or drop
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const props = new Map<string, Promise<GLTF>>();
@@ -621,7 +622,9 @@ export class WorldView {
   /** Call every frame with the warrior's position: builds chunks coming into range and drops ones left behind. */
   update(x: number, z: number) {
     this.cover.update(x, z, performance.now());
-    const key = `${Math.floor(x / CHUNK)}:${Math.floor(z / CHUNK)}`;
+    // (Looked at again every RECHECK m, not only on crossing into another chunk: what's in range is measured from where
+    // you are, so walking across one chunk left the next one's buildings unbuilt (the barracks, from the flight master).)
+    const key = `${Math.floor(x / RECHECK)}:${Math.floor(z / RECHECK)}`;
     if (key === this.last) return;
     this.last = key;
     const r = Math.ceil(LOAD() / CHUNK) + 1;
