@@ -9,7 +9,7 @@ import { inTown, SIDE_OUT, type Town } from '../engine/town';
 import type { Vec } from '../engine/types';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { cobbleTile, paintGround, grainFloor, soilTile } from './ground';
+import { cobbleTile, cobbleStones, paintGround, grainFloor, soilTile } from './ground';
 import { CoverView } from './cover';
 import { windOf, windy } from './gfx';
 import { groundAt } from './terrain';
@@ -333,29 +333,68 @@ function groundTexture(seed: number): THREE.Texture {
   return t;
 }
 
-/** How wide the city's paving is (m): its streets and the paths to its doors. */
-const PAVE = { street: 3.6, lane: 1.6, px: 8, edge: 0.08 }; // (a crisp edge: Steve found a soft one into dirt cheap)
-/** The city's cobbles: a sheet over the walls' ground, its stones the cobble tile repeated every 2.4 m, a mask (8 px a
- *  metre, edges a little soft) where the streets, the square and the door paths are. */
-function cobbleSheet(t: Town): THREE.Mesh {
-  const W = t.wide + 8, H = t.deep + 8, x0 = t.x - W / 2, z0 = t.z - H / 2;
-  const c = document.createElement('canvas'); c.width = Math.round(W * PAVE.px); c.height = Math.round(H * PAVE.px);
+/** How wide the city's paving is (m): its streets and the paths to its doors; the mask's pixels a metre; how soft its
+ *  edge is (m: the stones give out one by one across it, not along a ruled line); the worn earth's reach past them. */
+const PAVE = { street: 3.6, lane: 1.6, px: 8, edge: 0.45, wander: 0.7 };
+/** The city's cobbles (Steve, 2026-12-21: the paving cut off "abruptly to the grass so looks like a cheap DS game"): a
+ *  sheet over the walls' ground, its stones the cobble tile repeated every 2.4 m, a soft mask where the streets, the
+ *  square and the door paths are, wandering a little along their edges. Where the mask thins, the stones drop out one
+ *  at a time (the joints first, then the smaller stones by their own grey in the stones' map), so the edge is ragged
+ *  stone by stone with a few strays in the grass; under them a band of worn earth, broken, between paving and grass. */
+function cobbleSheet(t: Town): THREE.Group {
+  const W = t.wide + 8, H = t.deep + 8, x0 = t.x - W / 2, z0 = t.z - H / 2, P = PAVE.px;
+  const c = document.createElement('canvas'); c.width = Math.round(W * P); c.height = Math.round(H * P);
   const g = c.getContext('2d')!;
   g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
-  g.filter = `blur(${PAVE.edge * PAVE.px}px)`; g.strokeStyle = '#fff'; g.lineCap = 'round';
-  const line = (a: Vec, b: Vec, w: number) => { g.lineWidth = w * PAVE.px; g.beginPath(); g.moveTo((a.x - x0) * PAVE.px, (a.z - z0) * PAVE.px); g.lineTo((b.x - x0) * PAVE.px, (b.z - z0) * PAVE.px); g.stroke(); };
-  for (const [a, b] of t.streets) line(a, b, PAVE.street);
-  for (const [a, b] of t.lanes) line(a, b, PAVE.lane);
+  g.filter = `blur(${PAVE.edge * P}px)`; g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = 'round';
+  let s = (Math.round(t.x * 31 + t.z * 17) >>> 0) % 2147483646 + 1; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const at = (v: Vec) => [(v.x - x0) * P, (v.z - z0) * P] as const;
+  const dab = (v: Vec, rad: number) => { const [x, y] = at(v); g.beginPath(); g.arc(x, y, rad * P, 0, Math.PI * 2); g.fill(); };
+  const lines = [...t.streets.map(([a, b]) => [a, b, PAVE.street] as const), ...t.lanes.map(([a, b]) => [a, b, PAVE.lane] as const)];
+  for (const [a, b, w] of lines) { g.lineWidth = w * P; g.beginPath(); g.moveTo(...at(a)); g.lineTo(...at(b)); g.stroke(); }
+  // (Its edges wander: paving pushed out here, grass biting in there.)
+  for (const [a, b, w] of lines) {
+    const len = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(len / 0.9), nx = -(b.z - a.z) / (len || 1), nz = (b.x - a.x) / (len || 1);
+    for (let k = 0; k <= n; k++) {
+      const u = k / n, side = r() < 0.5 ? -1 : 1, out = r() < 0.6, off = w / 2 + (out ? 0.05 : -0.15);
+      g.fillStyle = out ? '#fff' : '#000';
+      dab({ x: a.x + (b.x - a.x) * u + nx * off * side, z: a.z + (b.z - a.z) * u + nz * off * side }, PAVE.wander * (0.3 + r() * 0.5));
+    }
+  }
+  // (Never a bite out of the middle of a street: drawn again, narrower, on top.)
+  g.fillStyle = '#fff';
+  for (const [a, b, w] of lines) { g.lineWidth = Math.max(0.4, w - 1.4) * P; g.beginPath(); g.moveTo(...at(a)); g.lineTo(...at(b)); g.stroke(); }
   const mask = new THREE.CanvasTexture(c);
-  const stones = cobbleTile().clone(); stones.repeat.set(W / 2.4, H / 2.4); stones.needsUpdate = true;
   const geo = new THREE.PlaneGeometry(W, H, Math.round(W / 2), Math.round(H / 2));
   geo.rotateX(-Math.PI / 2); geo.translate(t.x, 0, t.z);
   const gp = geo.getAttribute('position');
   for (let k = 0; k < gp.count; k++) gp.setY(k, groundAt(gp.getX(k), gp.getZ(k)) + 0.03);
   geo.computeVertexNormals();
-  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: stones, alphaMap: mask, transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2 }));
-  mesh.receiveShadow = true; mesh.renderOrder = -0.5; // (over the ground (-3, or -1 blending), under everything else see-through: loot in flight, beams, blob shadows; Steve 2026-12-20)
-  return mesh;
+  // The worn earth: soil, darkened, where the mask has only begun, broken up by the stones' map at a larger scale.
+  const earth = soilTile().clone(); earth.repeat.set(W / 3, H / 3); earth.needsUpdate = true;
+  const ids = cobbleStones().clone(); ids.repeat.set(W / 2.4, H / 2.4); ids.needsUpdate = true;
+  const worn = new THREE.MeshStandardMaterial({ map: earth, color: new THREE.Color('#c8b498'), alphaMap: mask, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1 });
+  const cut = (mat: THREE.MeshStandardMaterial, glsl: string, tag: string) => {
+    mat.onBeforeCompile = sh => {
+      sh.uniforms.uStones = { value: ids };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vStoneUv;\nuniform mat3 uStonesM;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvStoneUv = (uStonesM * vec3(uv, 1.0)).xy;');
+      sh.uniforms.uStonesM = { value: ids.matrix };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vStoneUv;\nuniform sampler2D uStones;').replace('#include <alphamap_fragment>', `{ float m = texture2D(alphaMap, vAlphaMapUv).g; float st = texture2D(uStones, vStoneUv).r; ${glsl} }`);
+    };
+    mat.customProgramCacheKey = () => tag;
+  };
+  ids.updateMatrix();
+  // (Earth from where the mask starts, thinning to nothing past the stones; patchy by the stones' map seen 3× bigger.)
+  cut(worn, 'float p = texture2D(uStones, vStoneUv * 0.31 + 0.17).r; diffuseColor.a *= smoothstep(0.04, 0.45, m) * (0.25 + 0.75 * smoothstep(0.1, 0.5, p)) * 0.7;', 'cobble-worn');
+  // (The stones: the joints only well inside; each stone by its own grey, the larger greys holding on further out.)
+  const pave = new THREE.MeshStandardMaterial({ map: cobbleTile().clone(), transparent: true, alphaMap: mask, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2 });
+  pave.map!.repeat.set(W / 2.4, H / 2.4); pave.map!.needsUpdate = true;
+  cut(pave, 'float thr = st < 0.1 ? 0.72 : 0.62 - st * 0.42; diffuseColor.a *= smoothstep(thr - 0.03, thr + 0.03, m);', 'cobble-pave');
+  const under = new THREE.Mesh(geo, worn), stones = new THREE.Mesh(geo, pave);
+  under.receiveShadow = stones.receiveShadow = true;
+  under.renderOrder = -0.6; stones.renderOrder = -0.5; // (over the ground (-3, or -1 blending), under everything else see-through: loot in flight, beams, blob shadows; Steve 2026-12-20)
+  const grp = new THREE.Group(); grp.add(under, stones);
+  return grp;
 }
 
 /** How wide a settlement's dirt paths are (m): its streets, the paths from its doors, the trodden square. */

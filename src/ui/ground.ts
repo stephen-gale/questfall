@@ -75,8 +75,8 @@ const soil: Paint = (g, S, r) => {
  *  rows; then less contrast): worn grey stones about 40 cm across, each an irregular rounded shape of its own size, turn and shade,
  *  set on a jittered grid with dark joints between, lit on top and shadowed at the foot, the odd one mossy or cracked.
  *  One tile is 2.4 m square. */
-const cobble: Paint = (g, S, r) => {
-  g.fillStyle = '#5e5650'; g.fillRect(0, 0, S, S); // (the joints: a little darker than the stones, not black)
+const cobbleOf = (id: boolean): Paint => (g, S, r) => {
+  g.fillStyle = id ? '#000' : '#5e5650'; g.fillRect(0, 0, S, S); // (the joints: a little darker than the stones, not black)
   const n = 6, cell = S / n;
   const stone = (cx: number, cy: number, rad: number, rot: number, grow: number) => {
     const k = 8, pts: [number, number][] = [];
@@ -91,6 +91,12 @@ const cobble: Paint = (g, S, r) => {
     const cx = (i + 0.5 + (j % 2) * 0.5 + (r() - 0.5) * 0.35) * cell, cy = (j + 0.5 + (r() - 0.5) * 0.35) * cell;
     const rad = cell * (0.48 + r() * 0.1), rot = r() * 6.28, v = 96 + r() * 22, warm = r() * 18, seed = r();
     const shape = (grow: number, dx = 0, dy = 0) => { const keep = r; let t = seed * 1e6 + 1; r = () => { t = (t * 16807) % 2147483647; return t / 2147483647; }; stone(cx + dx, cy + dy, rad, rot, grow); r = keep; };
+    if (id) { // (the stones' map: each stone its own grey, the joints black; the same draws, so the same stones)
+      const w = 50 + Math.round(seed * 205); g.fillStyle = `rgb(${w},${w},${w})`; shape(1); g.fill();
+      for (let k = 0; k < 14; k++) { r(); r(); r(); }
+      if (r() < 0.1) { r(); } if (r() < 0.1) { /* */ }
+      continue;
+    }
     g.fillStyle = rgb([v + warm, v + warm * 0.6, v - 4]); shape(1); g.fill();
     g.fillStyle = 'rgba(255,248,230,.08)'; shape(0.7, -rad * 0.12, -rad * 0.18); g.fill(); // (its top, catching the light)
     g.strokeStyle = 'rgba(50,44,38,.22)'; g.lineWidth = 2; shape(1); g.stroke(); // (a soft rim into the joint)
@@ -101,7 +107,10 @@ const cobble: Paint = (g, S, r) => {
 };
 /** The cobbles' tile (made once). */
 let cobbles: THREE.Texture | null = null;
-export const cobbleTile = () => { if (!cobbles) { cobbles = tile(512, 41, '#3e3834', cobble); cobbles.anisotropy = 16; } return cobbles; };
+export const cobbleTile = () => { if (!cobbles) { cobbles = tile(512, 41, '#3e3834', cobbleOf(false)); cobbles.anisotropy = 16; } return cobbles; };
+/** The same tile's stones, each a grey of its own and the joints black: so a street's edge can break up stone by stone. */
+let stoneIds: THREE.Texture | null = null;
+export const cobbleStones = () => { if (!stoneIds) { stoneIds = tile(512, 41, '#000', cobbleOf(true)); stoneIds.colorSpace = THREE.NoColorSpace; stoneIds.anisotropy = 16; } return stoneIds; };
 
 /** The settlements' dirt paths' tile (made once): the soil tile drawn bigger, 3 m to the tile, so its stones read. */
 export const soilTile = () => theTiles().soil;
