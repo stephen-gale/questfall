@@ -43,30 +43,25 @@ button { font-family: var(--body); }
 
 /* HUD: the rift bar, then the level badge with health, rage and XP. Slim bars in dark frames with a bronze edge. */
 #hud { position: fixed; top: calc(env(safe-area-inset-top) + 10px); left: 66px; right: 128px; /* (pause on the left, the mini map on the right) */ pointer-events: none; display: grid; gap: 7px; }
-/* The quest log, right side under the mini map: each taken quest's name (gold) over how it's going ("Goblin ears: 3/6",
-   "Complete" in green once done). Plain text on a soft dark shade, so it reads over anything without a box. */
-#quests { position: fixed; right: 6px; top: calc(env(safe-area-inset-top) + 134px); /* (below the clock) */ max-width: 236px; /* (as wide as its longest line, up to this) */ display: grid; z-index: 2; }
-/* "Quests (4)" over them, then each zone's name (tap it, or its −, to hide its quests; + brings them back): a 44 px
-   target drawn as one slim line. */
-#qhead { padding: 0 8px 2px; text-align: right; font: 13px var(--title); color: var(--gold); text-shadow: var(--outline), 0 0 6px #000; pointer-events: none; }
-#qhead[hidden] { display: none; }
+/* The quest tracker, right side under the mini map: each zone's name over its quests' objectives ("Goblin ears: 3/6",
+   green once done), no quest names. Slim: a long label is cut short, its count never. Plain text on a soft dark shade. */
+#quests { position: fixed; right: 6px; top: calc(env(safe-area-inset-top) + 134px); /* (below the clock) */ max-width: 168px; /* (as wide as its longest line, up to this) */ display: grid; z-index: 2; }
+/* Each zone's name hides its quests when tapped (and brings them back): a 44 px target drawn as one slim line. */
 #quests .qzone { display: grid; gap: 4px; }
 #quests .zhead { display: flex; justify-content: flex-end; align-items: center; gap: 7px; min-height: 44px; margin: -10px 0 -10px; padding: 0 8px; border: 0; background: none; cursor: pointer; }
-#quests .zhead b { font: 12px var(--title); white-space: nowrap; color: #d8d0c0; text-shadow: var(--outline), 0 0 6px #000; }
-#quests .zhead i { display: grid; place-items: center; width: 16px; height: 16px; font: 600 14px/1 var(--body); font-style: normal; color: #f3dfa6; border-radius: 3px;
-  background: linear-gradient(#4a4650, #24222a); box-shadow: inset 0 1px 0 #fff3, 0 1px 3px #000c; }
+#quests .zhead b { min-width: 0; font: 12px var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #d8d0c0; text-shadow: var(--outline), 0 0 6px #000; }
 #quests .qzone.folded .zq { display: none; }
 #quests .zq { display: grid; gap: 4px; }
-#quests .q b em { font-style: normal; color: #cfc6b0; }
 /* Too many to fit above the buttons: the list scrolls, fading out where it's cut. */
 #qlist { display: grid; gap: 8px; padding-top: 4px; max-height: calc(100dvh - env(safe-area-inset-top) - 120px - 36px - 330px); /* (main.ts qFit: down to the buttons under it) */ overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
 #qlist::-webkit-scrollbar { display: none; }
 #qlist.down { -webkit-mask-image: linear-gradient(#000 calc(100% - 36px), transparent); mask-image: linear-gradient(#000 calc(100% - 36px), transparent); }
 #qlist.up { -webkit-mask-image: linear-gradient(transparent, #000 36px); mask-image: linear-gradient(transparent, #000 36px); }
 #qlist.up.down { -webkit-mask-image: linear-gradient(transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(transparent, #000 36px, #000 calc(100% - 36px), transparent); }
-#quests .q { display: grid; gap: 1px; padding: 4px 8px 4px 16px; text-align: right; border: 0; border-radius: 4px; background: linear-gradient(90deg, transparent, #0009 30%); cursor: pointer; }
-#quests .q b { font: 13px var(--title); color: var(--gold); text-shadow: var(--outline), 0 0 6px #000; }
-#quests .q span { font: 12px var(--body); color: #fff; text-shadow: var(--outline), 0 0 6px #000; }
+#quests .q { display: flex; justify-content: flex-end; align-items: baseline; gap: 4px; min-width: 0; padding: 3px 8px 3px 16px; text-align: right; border: 0; border-radius: 4px; background: linear-gradient(90deg, transparent, #0009 30%); cursor: pointer; }
+#quests .q span { font: 12px var(--body); color: #fff; text-shadow: var(--outline), 0 0 6px #000; white-space: nowrap; }
+#quests .q .lb { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#quests .q .ct { flex: none; }
 #quests .q.done span { color: #6cff5a; }
 /* A count ticking up: swells big and bright (turning to the new number at its biggest), then settles back. */
 #quests .q .n { display: inline-block; font-style: normal; transform-origin: 50% 60%; }
@@ -270,10 +265,10 @@ body.firstmove:not(.menu):not(.tablet):not(.arrows) .btn.strike::after { content
 #questcard .track { display: block; margin: 14px auto 10px; min-height: 44px; padding: 0 16px; font: 16px var(--title); color: var(--btn-text); text-shadow: var(--outline);
   border: 1px solid #0000; border-radius: 5px; background: var(--btn-alt); box-shadow: var(--btn-edge), 0 3px 8px #0008; }
 /* The active quest in the log: a little gold arrow head before its name. */
-#quests .q.active b::before { content: ''; display: inline-block; width: 9px; height: 10px; margin-right: 5px; vertical-align: -1px; background: linear-gradient(#ffe08a, #d9a536);
+#quests .q.active .lb::before { content: ''; display: inline-block; width: 9px; height: 10px; margin-right: 5px; vertical-align: -1px; background: linear-gradient(#ffe08a, #d9a536);
   clip-path: polygon(100% 50%, 0 0, 30% 50%, 0 100%); filter: drop-shadow(0 0 3px #ffb020); }
 /* The breadcrumb in the quest log: the quests have moved, fly there. */
-#quests .q.crumb b { color: #e8c872; } #quests .q.crumb { cursor: default; }
+#quests .q.crumb span { color: #e8c872; } #quests .q.crumb { cursor: default; }
 /* The flight master's list of zones: a row each (name, and what kind of place), those your quests need marked. */
 #questcard .card.flight { max-height: 86vh; overflow-y: auto; }
 #questcard .card.flight { width: min(340px, 92vw); }
