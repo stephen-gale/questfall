@@ -122,5 +122,5 @@ WoW-like: slow, soft, drum-free pieces played now and then with long silences be
 ambience. CC0 from OpenGameArt via the zuujis-cc0 mirrors (`github.com/zuujis-cc0/opengameart-music[-N]`), listed by
 zone in `scripts/build-music.py` (credits in `public/sounds/CREDITS.md`). Never WoW's own tracks (Blizzard's; the repo
 and site are public). A new zone gets two or three pieces there and a count in `TRACKS` in `src/ui/audio.ts` (or a
-`BORROW` entry). The Emberfern Crater, the Blighted Marches and the Sunparched Reach still borrow the jungle's, the
-crypt's and the desert's. Picked by mood and spectrogram, not by ear: swap any Steve doesn't like.
+`BORROW` entry). The Blighted Marches and the Sunparched Reach still borrow the crypt's and the desert's. Emberfern Crater has its
+own hushed temple pieces (Steve 2026-12-21: the jungle's Tozan pair sounded too modern there; he wants it mysterious). Picked by mood and spectrogram, not by ear: swap any Steve doesn't like.

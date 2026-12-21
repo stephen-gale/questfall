@@ -56,6 +56,11 @@ MUSIC = {
     'peaks_2': ('r-music-29/ambience-of-a-fallen-age/the_abyss.wav', 0),  # Umplix
     'jungle': ('r-music-18/jungle-sway-1/junglesway1_0.ogg', 0),  # Tozan
     'jungle_2': ('r-music-37/kothari-forest-glade-area/kothariforestgladearea_0.ogg', 0),  # Tozan
+    # Emberfern Crater (Un'Goro): slow, hushed temple pieces for a lost primeval bowl (Steve 2026-12-21: the jungle's
+    # Tozan pair it borrowed sounded "too modern"; he wants it "a bit mysterious").
+    'crater': ('r-music-54/somber-temple/somber_temple_-_meditative.flac', 0),  # Tsorthan Grove
+    'crater_2': ('r-music-55/temple-of-harmony/temple_of_harmony.flac', 0),  # Tsorthan Grove
+    'crater_3': ('r-music-18/hidden-temple/hidden_temple_0.wav', 0),  # Eldritch Grim
     'cove': ('r-music-53/shores-of-imagination/high_tide_0.flac', 0),  # Tsorthan Grove
     'cove_2': ('r-music-20/merchants-and-sea-salt/merchants_and_sea_salt.wav', 0),  # NBJDLukasAbsolute
     'canyons': ('r-music-29/ambientloading-screen-game-music-pack/monoliths.mp3', 0),  # SpringySpringo

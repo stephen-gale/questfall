@@ -419,10 +419,10 @@ export function setMusicSetting(i: number) {
 /** How many pieces a ground has (music_<key>.ogg, then music_<key>_2.ogg and so on). */
 const TRACKS: Partial<Record<Ground, number>> = {
   town: 2, plains: 3, forest: 3, moonwood: 3, cave: 2, crypt: 2, haunted: 3, swamp: 2, desert: 2, snow: 3, peaks: 2,
-  jungle: 2, cove: 2, canyons: 2, hinterlands: 2, felwood: 2,
+  jungle: 2, cove: 2, canyons: 2, hinterlands: 2, felwood: 2, crater: 3,
 };
 /** The grounds still without their own borrow a neighbour's. */
-const BORROW: Partial<Record<Ground, Ground>> = { crater: 'jungle', plague: 'crypt', barrens: 'desert' };
+const BORROW: Partial<Record<Ground, Ground>> = { plague: 'crypt', barrens: 'desert' };
 const nextTrack: Partial<Record<string, number>> = {};
 let musicKey: Ground | null = null, musicAt = 0;
 const between = ([a, b]: [number, number]) => a + Math.random() * (b - a);
