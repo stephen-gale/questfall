@@ -1280,3 +1280,7 @@ export const AUTORUN = { flickMs: 220, flickPx: 70 };
 /** The arrow keys (Settings → Movement: Arrows, Steve 2026-12-19: WoW's WASD on a phone): left and right turn him this
  *  fast (rad/s, WoW's 180°/s), and backing off goes at this share of his run (WoW: 4.5 of 7 yd/s). */
 export const ARROWS = { turn: Math.PI, back: 0.65 };
+
+/** "Auto saving" under the place name by the minimap: how long it shows after a save, in ms (the save itself is
+ *  instant; this long so it's seen). */
+export const SAVING = { shown: 1800 };

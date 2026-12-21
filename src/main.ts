@@ -22,7 +22,7 @@ import { MARK_NAMES } from './engine/landmarks';
 import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
-import { BAG, BOUNTY, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, spellOf, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { BAG, BOUNTY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, spellOf, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { bagSize, nextBag, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
@@ -257,6 +257,9 @@ async function start() {
   const view = new View(canvas, $('pops'), WORLD_SEED);
   view.setClass(me.cls, raceOf(me)); // (the Knight, the Archer or the Mage, as their race)
   const minimap = new MiniMap($('minimap') as HTMLCanvasElement), subzone = $('subzone');
+  /** "Auto saving" under the place name, for SAVING.shown ms after each save that's shown (a save itself is instant). */
+  let savingTimer = 0;
+  const savingNote = () => { const el = $('saving'); el.hidden = false; clearTimeout(savingTimer); savingTimer = window.setTimeout(() => { el.hidden = true; }, SAVING.shown); };
   /** On the maps: loot lying about to pick up (not a quest's reward, which comes to you). */
   const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
   const mapMarks = (): Mark[] => {
@@ -1069,7 +1072,9 @@ async function start() {
   // level over the other character's (an Archer once came back level 17 with the Knight's run that way).
   const stale = () => { if (isStale()) { location.reload(); return true; } return false; };
   window.addEventListener('storage', e => { if (e.key === 'laststand-roster') stale(); });
-  const keepRun = () => { if (live && !stale()) saveRun({ state, runTime, runLost, where: placeNow() }); };
+  /** Saves the world; `shown` puts "Auto saving" with its spinner under the place name by the minimap (the quiet
+   *  ten-second saves leave it off). */
+  const keepRun = (shown = true) => { if (live && !stale()) { saveRun({ state, runTime, runLost, where: placeNow() }); if (shown === true) savingNote(); } };
   /** Something threw while the world was being put back or played: stopped there, on `fatal`'s card. */
   let crashed = false;
   const crash = (err: unknown) => { if (crashed) return; crashed = true; paused = true; live = false; fatal(err); }; // (nothing saved over the world as it was)
@@ -1084,7 +1089,7 @@ async function start() {
   };
   // If the phone takes the graphics away (WebGL context lost: low memory, or the app left in the background), the scene
   // goes black. Keep the run, and reload once the graphics come back, carrying on where you were.
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); keepRun(); });
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); keepRun(false); });
   canvas.addEventListener('webglcontextrestored', () => { keepRun(); location.reload(); });
   /** A run saved by an older version (an update changed the engine's State since): the zone it was in laid out as the
    *  game lays it out now, with the character's place, health, resource and quests carried onto it (`carryOver`), so
@@ -2066,7 +2071,7 @@ async function start() {
     keepRun(); void pushNow();
     pauseMenu();
   });
-  function resumeGame() { overlay.classList.remove('on', 'page'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); }
+  function resumeGame() { overlay.classList.remove('on', 'page'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); setTimeout(keepRun, 0); }
   /** The Guide (pause menu; Steve 2026-12-18): what level to be for each zone, lowest first: its mobs' levels (`zoneBand`, on your Difficulty), its
    *  settlement under it; the zones for your level lit, the quests' zone marked. */
   function guideScreen() {
@@ -2099,7 +2104,7 @@ async function start() {
     hushAudio(document.hidden); // (no music playing on in the background)
     if (!document.hidden) {
       void checkVersion();
-      if (autoPaused && live && !fighting()) { overlay.classList.remove('on', 'page'); document.body.classList.remove('menu'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); }
+      if (autoPaused && live && !fighting()) { overlay.classList.remove('on', 'page'); document.body.classList.remove('menu'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); setTimeout(keepRun, 0); }
       autoPaused = false;
       return;
     }
@@ -2118,7 +2123,7 @@ async function start() {
   };
   setInterval(() => { if (paused && !document.hidden) void checkVersion(); }, 120000); // (and now and then on a menu)
   setInterval(saveStats, 5000);
-  setInterval(() => { if (!paused) keepRun(); }, 10000);
+  setInterval(() => { if (!paused) keepRun(false); }, 10000);
 
   // Fallen, as WoW: the run goes on. Release Spirit (a ghost at the zone's graveyard), run back to the corpse and
   // Resurrect by it (the box over the screen's middle, driven by the state each frame).
