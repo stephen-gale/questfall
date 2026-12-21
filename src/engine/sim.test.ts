@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boardAt, boardZones, bountyZones, tracked, packSize, questWay, awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverHere, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { fitCamps, boardAt, boardZones, bountyZones, tracked, packSize, questWay, awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverHere, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 /** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
 /** A level from when the cap was 30, on today's scale for what unlocks at it (2L − 2: Rend 6 → 10). */
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
@@ -2038,6 +2038,19 @@ describe('saving a run', () => {
     expect(copy).toEqual(s);
     const a = run(s, secs(10), k => input(k + 1200)).s, b = run(copy, secs(10), k => input(k + 1200)).s;
     expect(JSON.parse(JSON.stringify(b))).toEqual(JSON.parse(JSON.stringify(a))); // (the same values; a field set again may come back in another order)
+  });
+  it("a saved world whose camps aren't the zone's now plays on, its camps started afresh (Steve 2026-12-21: a black screen)", () => {
+    let s = newGame(5, 5);
+    s = run(s, secs(5), { move: { x: 0.3, z: -1 } }).s;
+    const bad = JSON.parse(JSON.stringify(s)) as State;
+    bad.camps = [...bad.camps, { id: 987654, status: 'dormant', timer: 0 }];
+    bad.enemies = [...bad.enemies, ...(bad.enemies[0] ? [{ ...bad.enemies[0], id: 99999, camp: 987654 }] : [])];
+    expect(() => run(JSON.parse(JSON.stringify(bad)) as State, secs(2), {})).not.toThrow(); // (skipped by the guard)
+    expect(fitCamps(bad)).toBe(true);
+    expect(bad.camps.some(c => c.id === 987654)).toBe(false);
+    expect(bad.enemies.some(e => e.camp === 987654)).toBe(false);
+    expect(fitCamps(bad)).toBe(false);
+    expect(() => run(bad, secs(2), {})).not.toThrow();
   });
   it('a save from an older version is carried over: same place, health, resource and quests (Steve: "pick right back up where I was")', () => {
     const ws = zoneSeed(5, 'plains');

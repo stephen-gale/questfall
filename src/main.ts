@@ -13,7 +13,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 import { MAX_LEVEL, abilityFigure, withRank, rankGain, MOB, con, zoneBand, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { boardAt, bountiesReady, isErrand, bountyZones, tidyBounties, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
+import { fitCamps, boardAt, bountiesReady, isErrand, bountyZones, tidyBounties, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { drawWorldMap, worldMapAt } from './ui/worldMap';
 import { WORLD_SEED, ZONES, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
@@ -120,7 +120,7 @@ const SPEAKER = (off: boolean) => gameIcon(off ? 'muted' : 'sound');
 const esc = (t: string) => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 /** Something threw while the game was starting, or the world was being put back or played (Steve 2026-12-21: a saved
  *  world that wouldn't load left a black screen). A card says what went wrong; Back to Kingsreach keeps the character but
- *  sets the world in progress aside (kept under laststand-run-broken, to find the fault) and starts afresh in the city. */
+ *  sets the world in progress aside (kept under laststand-run-broken, given back once by the next build) and starts afresh in the city. */
 let fatalShown = false;
 function fatal(err: unknown) {
   console.error(err);
@@ -1103,6 +1103,7 @@ async function start() {
     state = r.state; seed = state.seed; knownBefore = null; // (what he knows on coming back isn't new)
     state.bounty = true; // (Last Stand: bounties, whatever the save)
     tidyBounties(state); // (an old save's Questfall quests gone: three bounties, one a zone)
+    fitCamps(state); // (camps from an older layout started afresh)
     state.talents = { ...profile.talents }; state.rageAbility = profile.rageAbility ?? state.rageAbility;
     state.cls = profile.cls; state.trained = [...(profile.trained ?? [])]; state.ranks = { ...profile.ranks }; state.rides = !!profile.rides; state.player.shotT ??= 0; state.difficulty = profile.difficulty ?? state.difficulty; // (changed in Settings on the home screen, after Change character)
     state.kit = kitOf(profile.worn, profile.cls, profile.level); if (!stylesOf(state.kit, state.level).includes(state.style)) state.style = 'shield';
@@ -1919,6 +1920,11 @@ async function start() {
   };
   onSync(() => {});
   checkAchievements(profile.level, profile.worn, profile.bags); // (those already reached by what was counted before: earned quietly)
+  // A world set aside by the error card's Back to Kingsreach is given back once, on the next build (which may have fixed it).
+  try {
+    const broken = localStorage.getItem('laststand-run-broken'), was = JSON.parse(localStorage.getItem('laststand-crash') ?? 'null') as { build?: string } | null;
+    if (broken !== null && was?.build !== __BUILT_AT__) { if (localStorage.getItem('laststand-run') === null) localStorage.setItem('laststand-run', broken); localStorage.removeItem('laststand-run-broken'); }
+  } catch { /* storage unavailable */ }
   const saved = fitRun(loadRun());
   let home = false; try { home = sessionStorage.getItem('laststand-home') === '1'; } catch { /* storage unavailable */ }
   // (Enter world as another character: swapped in, the page reloaded, and in they go.)

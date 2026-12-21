@@ -18,7 +18,7 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 | Lifetime stats (the character's), which feed its achievements, and the achievements it has earned (`earned`: id → when) | `warrior-stats` | `src/ui/stats.ts` |
 | Account-wide stats: every character's rolled up (counts summed, bests kept), kept after a character is deleted (first made from every character there is; its time played is shown at the foot of Settings); part of the GitHub save | `warrior-account` | `src/ui/stats.ts` |
 | The run in progress (the engine's whole state, run time, greens left behind, and whose run it is: the roster id) | `warrior-run` | `src/ui/runSave.ts` |
-| The last error that stopped the game (message, stack, build), and a world in progress set aside by **Back to Kingsreach** on the error card (`fatal` in `src/main.ts`; kept to find the fault) | `laststand-crash`, `laststand-run-broken` | `src/main.ts` |
+| The last error that stopped the game (message, stack, build), and a world in progress set aside by **Back to Kingsreach** on the error card (`fatal` in `src/main.ts`; given back once by the next build). A saved world whose camps aren't its zone's any more has them started afresh as it loads (`fitCamps` in `src/engine/sim.ts`) | `laststand-crash`, `laststand-run-broken` | `src/main.ts` |
 | The other characters (each one's character, stats and run in progress): `{ active, chars }` | `warrior-roster` | `src/ui/roster.ts` |
 | Save counter, time of the last save and of the last upload | `warrior-save-rev`, `warrior-saved-at`, `warrior-pushed-at` | `src/ui/cloud.ts` |
 | GitHub token (this device only, never uploaded) | `warrior-github-token` | `src/ui/github.ts` |

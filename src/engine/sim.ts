@@ -2369,6 +2369,16 @@ function rareFor(worldSeed: number, def: CampDef, gen: number): CampState['rare'
   return { slot: can[Math.floor(b * can.length)].k, name: RARE.names[Math.floor(n * RARE.names.length)] };
 }
 /** A zone's camps as you arrive: all asleep, some with a rare elite among them. */
+/** A saved world whose camps aren't this zone's as it's laid out now (an older build's layout; Steve 2026-12-21, a saved
+ *  world that wouldn't load): its camps started afresh, their mobs gone, the rest of the world as it was. */
+export function fitCamps(s: State) {
+  const z = zone(s.worldSeed), defs = campsOf(z);
+  if (s.camps.length === z.camps.length && s.camps.every(c => defs.has(c.id))) return false;
+  const kept = new Map(s.camps.map(c => [c.id, c]));
+  s.camps = freshCamps(s.worldSeed, z).map(c => (kept.has(c.id) ? kept.get(c.id)! : c));
+  s.enemies = s.enemies.filter(e => !e.camp || defs.has(e.camp));
+  return true;
+}
 function freshCamps(worldSeed: number, z: Zone): CampState[] {
   return z.camps.map(c => { const rare = rareFor(worldSeed, c, 0); return { id: c.id, status: 'dormant' as const, timer: 0, ...(rare ? { rare } : {}) }; });
 }
@@ -2403,7 +2413,8 @@ function updateCamps(s: State, ev: GameEvent[]) {
   const z = zone(s.worldSeed), p = s.player, defs = campsOf(z), living = new Map<number, Enemy[]>();
   for (const e of s.enemies) if (e.camp && alive(e)) living.set(e.camp, [...(living.get(e.camp) ?? []), e]);
   for (const c of s.camps) {
-    const def = defs.get(c.id)!;
+    const def = defs.get(c.id);
+    if (!def) continue; // (not this zone's: fitCamps puts that right on loading)
     const dist = Math.hypot(p.pos.x - def.x, p.pos.z - def.z);
     const mine = living.get(c.id) ?? [];
     const ground = def.cave ? dungeonAt(z, def)?.kind : undefined, lying = ground === 'crypt' || ground === 'haunted' || ground === 'plague'; // the graveyard's dead lie in the ground till you come close (its spirits and the living drift about)
