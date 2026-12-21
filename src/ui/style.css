@@ -1128,8 +1128,12 @@ button.ach.open .achbar { display: flex; }
 body.ghost #game { filter: grayscale(.92) brightness(1.06) contrast(.9); }
 body.ghost #vignette { background: radial-gradient(ellipse 80% 70% at 50% 45%, transparent 45%, #1a2e4a99 100%); }
 body.fallen #game { filter: grayscale(.5) brightness(.8); transition: filter 1.2s ease; }
-body.ghost #buttons, body.fallen #buttons, body.ghost #procs, body.fallen #procs, body.ghost #target, body.fallen #target, body.ghost #plates, body.fallen #plates, body.ghost #hearth, body.fallen #hearth { display: none; }
+body.fallen #buttons, body.ghost #procs, body.fallen #procs, body.ghost #target, body.fallen #target, body.ghost #plates, body.fallen #plates, body.ghost #hearth, body.fallen #hearth { display: none; }
 body.menu #deathbox { display: none; }
+/* A ghost keeps only the big button: it's the stick (Steve 2026-12-21: no way to move after dying). */
+body.ghost:not(.bigonly) #buttons, body.ghost #buttons > :not(.strike), body.ghost .strike .cd { display: none; }
+body.ghost .strike { filter: none; animation: none; }
+body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none; }
 /* A held button's tooltip, as WoW's: dark, a thin bronze edge, the icon and gold name, cost and range on one row,
    cast and cooldown on the next, then what it does. Above the button held, clear of the thumb; touches pass through. */
 #tip { position: fixed; z-index: 40; width: min(280px, calc(100vw - 16px)); padding: 10px 12px 8px; border-radius: 5px; pointer-events: none;
