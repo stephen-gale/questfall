@@ -1073,6 +1073,59 @@ export const ARPG = { pack: 3, hp: 0.45, damage: 0.55, xp: 4, kill: 2.5, swing: 
    *  Nova, Psychic Scream, Howl of Terror and Earthbind Totem deal this many shots' damage to all they catch. */
   dot: { spread: 2, radius: 6, ground: 4 }, area: 5, areaTalent: 1, burst: { targets: 6, radius: 3, share: 0.7 }, control: 0.5 };
 
+/** Mixed packs (Steve 2026-12-21: "lion packs should have a mix of male and female", and melee with casters): the rest
+ *  of a pack stand as any of its kind's variants found in the zone, or now and then (`same`) all as the first. Each
+ *  row a kind's variants; a `lead` (the heavies) only ever stands at a pack's head, where the camp puts it. */
+export const PACK_MIX = { same: 1 / 3 };
+export const VARIANTS: { kinds: EnemyType[]; lead?: EnemyType[] }[] = [
+  { kinds: ['lion', 'lioness'] },
+  { kinds: ['centaur', 'centaurcaster'], lead: ['centaurbrute'] },
+  { kinds: ['quilboar', 'earthcaller'] },
+  { kinds: ['harpy', 'harpycaster'] },
+  { kinds: ['kobold', 'rockcaller'] },
+  { kinds: ['murloc', 'tideseer'] },
+  { kinds: ['naga', 'nagacaster'] },
+  { kinds: ['gnoll', 'gnollmystic'], lead: ['gnollbrute'] },
+  { kinds: ['gnome', 'sparkwright', 'radguard'] },
+  { kinds: ['drakonid', 'drakonidcaster'] },
+  { kinds: ['ironguard', 'firebinder'] },
+  { kinds: ['orc', 'orccaster'] },
+  { kinds: ['tauren', 'taurencaster'] },
+  { kinds: ['furbolg', 'furbolgshaman'] },
+  { kinds: ['satyr', 'satyrcaster', 'satyrrogue'] },
+  { kinds: ['pactwarlock', 'pactenforcer'] },
+  { kinds: ['dryad', 'dryadthorn'] },
+  { kinds: ['moonkin', 'moonkincaster'] },
+  { kinds: ['makrura'], lead: ['makrurabrute'] },
+  { kinds: ['silithid', 'silithidreaver', 'silithidwasp'] },
+  { kinds: ['worgen', 'worgencaster'] },
+  { kinds: ['trogg', 'troggcaster'] },
+  { kinds: ['treant', 'treantcaster'] },
+  { kinds: ['abomination', 'abomspewer'] },
+  { kinds: ['mossflayer', 'mosscannibal'] },
+  { kinds: ['grub', 'grubdevourer'] },
+  { kinds: ['crusader', 'inquisitor'] },
+  { kinds: ['buccaneer', 'magus'] },
+  { kinds: ['woodbandit', 'banditmage'] },
+  { kinds: ['footpad', 'shadowmage'] },
+  { kinds: ['ogre', 'ogremage'] },
+  { kinds: ['goblin', 'hobgoblin', 'goblincaster'] },
+  { kinds: ['troll', 'trollaxe', 'trollhexer'] },
+  { kinds: ['foresttroll', 'foresttrollaxe', 'foresttrollhexer'] },
+  { kinds: ['sandtroll', 'sandtrollhexer'] },
+  { kinds: ['icetroll', 'icetrollhexer'] },
+  { kinds: ['minion', 'archer', 'skelmage'], lead: ['brute'] },
+  { kinds: ['gravewarden', 'plaguebrewer', 'deathstalker'] },
+  { kinds: ['nightelf', 'nightelfdruid'] },
+  { kinds: ['gorilla'], lead: ['silverback'] },
+  { kinds: ['bat', 'nightwing'] },
+  { kinds: ['windserpent', 'skycoil'] },
+  { kinds: ['vulture', 'roc'] },
+  { kinds: ['mushnub'], lead: ['mushbrute'] },
+  { kinds: ['harvestgolem', 'harvestwatcher'] },
+  { kinds: ['snake', 'serpent'] },
+];
+
 /** Bounties (Last Stand, as Diablo 3's): each wild zone's three quests are yours as you arrive, only fighting ones
  *  (`kinds`); each is paid as it's done, wherever you are, and once all three are, the bounty cache: `cache` pieces,
  *  each a blue by `blue` (Steve 2026-12-19: as a WoW boss, about two pieces), and `xp` × a quest's XP. */
