@@ -76,6 +76,8 @@ describe('off hand', () => {
     const held = { ...sword, id: 1, name: 'Held' } as Item, p = { cls: 'knight', level: STYLE_LEVEL.dual - 1, worn: { main: held } } as unknown as Profile;
     expect(against(p, sword)).toBe(held); // (not the empty off hand)
     p.level = STYLE_LEVEL.dual;
+    expect(against(p, sword)).toBe(held); // (bought at the trainer, not given by level: Steve 2026-12-21)
+    p.skills = ['dual'];
     expect(against(p, sword)).toBeUndefined();
   });
   it("a Paladin's off-hand weapon from an old save goes back into the bag, and equip won't put one there", () => {

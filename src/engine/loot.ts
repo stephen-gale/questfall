@@ -90,7 +90,10 @@ export const styleName = (cls: ClassId | undefined, st: Style) => (cls === 'drui
 /** The slots a class may wear an item in: a one-handed weapon goes in either hand only for a class that dual wields,
  *  and only once it has learnt to (at `level`: `styleLevel`, as the off hand's slot; Steve, 2026-12-18); the
  *  Paladin and the Druid hold it in the main hand alone (shield or two-hander, never a weapon in the off hand). */
-export const handsOf = (cls: ClassId, k: ItemKind, level: number): GearSlot[] => (k === 'one' && (!STYLES_OF[cls]?.includes('dual') || level < styleLevel(cls, 'dual')) ? ['main'] : slotsFor(k));
+export const handsOf = (cls: ClassId, k: ItemKind, level: number, skills?: readonly string[]): GearSlot[] => (k === 'one' && (!STYLES_OF[cls]?.includes('dual') || level < styleLevel(cls, 'dual') || !holds(skills, 'dual')) ? ['main'] : slotsFor(k));
+/** Whether a fighting style, the quiver's (or orb's) slot or a demon bought at the trainer (Steve 2026-12-21: "nothing auto
+ *  acquired") is held: its id ('two', 'dual', 'quiver', a demon's family) in `skills`; none given, all are (tests). */
+export const holds = (skills: readonly string[] | undefined, id: string) => !skills || skills.includes(id);
 export const DRUID_FORMS: Partial<Record<Style, string>> = { shield: 'Bear Form', two: 'Cat Form' };
 /** An item's armour type (armour pieces only; items from before leather are plate). */
 export const armourType = (it: Item): ArmourType | undefined => (ARMOUR_KINDS.includes(it.kind) ? it.material ?? 'plate' : undefined);
@@ -104,8 +107,8 @@ export const KIND_LEVEL: Partial<Record<ItemKind, number>> = { head: 20, shoulde
  *  slot opens, helms and shoulders from KIND_LEVEL). */
 const dropsAt = (k: ItemKind, level: number) => (k !== 'two' || level >= STYLE_LEVEL.two) && (k !== 'quiver' && k !== 'orb' || level >= QUIVER_LEVEL) && level >= (KIND_LEVEL[k] ?? 0);
 /** Whether a class can wear or wield an item (at a level: a quiver from QUIVER_LEVEL). */
-export function usable(cls: ClassId, it: Item, level = 99): boolean {
-  if ((it.kind === 'quiver' || it.kind === 'orb') && level < QUIVER_LEVEL) return false;
+export function usable(cls: ClassId, it: Item, level = 99, skills?: readonly string[]): boolean {
+  if ((it.kind === 'quiver' || it.kind === 'orb') && (level < QUIVER_LEVEL || !holds(skills, 'quiver'))) return false;
   const g = CLASS_GEAR[cls];
   if (!g.kinds.includes(it.kind)) return false;
   if (it.weapon && !g.weapons.includes(it.weapon)) return false;
@@ -459,10 +462,10 @@ export const OWN_RATING = ratingFor(1);
 /** A shield's chance to block: 10%, +1% for each class above Recruit's (his own shield counts as Recruit's). */
 export const SHIELD_BLOCK = { base: 0.1, per: 0.01 };
 /** Only what the class can use counts (anything else worn, from an old save, is ignored). */
-export function kitOf(worn: Partial<Record<GearSlot, Item>>, cls: ClassId = 'knight', level = 99): Kit {
+export function kitOf(worn: Partial<Record<GearSlot, Item>>, cls: ClassId = 'knight', level = 99, skills?: readonly string[]): Kit {
   const ok = (it: Item | undefined) => (it && usable(cls, it) ? it : undefined), fx = (it: Item) => itemFx(it, cls);
   const ranged = ok(worn.ranged);
-  const armour = sum([...ARMOUR_SLOTS.map(s => ok(worn[s])), ranged, worn.quiver && usable(cls, worn.quiver, level) ? worn.quiver : undefined].filter((x): x is Item => !!x).map(fx)); // (her bow and quiver, or staff and orb: worn in every style)
+  const armour = sum([...ARMOUR_SLOTS.map(s => ok(worn[s])), ranged, worn.quiver && usable(cls, worn.quiver, level, skills) ? worn.quiver : undefined].filter((x): x is Item => !!x).map(fx)); // (her bow and quiver, or staff and orb: worn in every style)
   if (isRanged(cls)) {
     // The Archer (and the Mage): one style (no melee weapons), her bow (or crossbow, staff, wand) its weapon.
     const r: RangedKit = { weapon: ranged?.weapon ?? (cls === 'shaman' ? 'staff' : isCaster(cls) ? 'wand' : 'bow'), rating: ranged?.damage ?? OWN_RATING };
@@ -481,7 +484,7 @@ export function kitOf(worn: Partial<Record<GearSlot, Item>>, cls: ClassId = 'kni
 /** The effects of what's worn in a style. */
 export const gearFxOf = (kit: Kit, style: Style): Effects => sum([kit.armour, kit.styles[style]?.fx ?? kit.styles.shield!.fx]);
 /** The styles you can switch between, in order (sword and shield always; two-handed from level 10, dual wield from 18). */
-export const stylesOf = (kit: Kit, level = 99): Style[] => STYLES.filter(s => kit.styles[s] && level >= styleLevel(kit.cls, s));
+export const stylesOf = (kit: Kit, level = 99, skills?: readonly string[]): Style[] => STYLES.filter(s => kit.styles[s] && level >= styleLevel(kit.cls, s) && (s === 'shield' || holds(skills, s)));
 
 /** An item's attributes, for showing: "+5 Strength, +3 Stamina". */
 export const statLine = (it: Item) => (Object.entries(it.stats) as [Stat, number][]).map(([k, v]) => statText(k, v)).join(', ');

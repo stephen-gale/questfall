@@ -1,7 +1,7 @@
-import { ABILITIES, BAG, CLASS_ABILITIES, TRAINED, MOUNT_LEVEL, MONEY, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
+import { ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, MONEY, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up), and the difficulty picked.
-import { ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, bracketOf, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, type ClassId, type GearSlot, type Item, type Stat, type Style } from '../engine/loot';
+import { QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, bracketOf, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, type ClassId, type GearSlot, type Item, type Stat, type Style } from '../engine/loot';
 import { DIFFICULTY, MAX_LEVEL, NORMAL, validTalents, type Build, type Talents } from '../engine/talents';
 import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
@@ -22,6 +22,22 @@ export const rankOf = (p: Profile, id: AbilityId) => ABILITIES[id].level > 1 && 
  *  ability is its rank 1), lowest level first. */
 export const trainable = (p: Profile) => TRAINED(p.cls).map(id => ({ id, rank: rankOf(p, id) + 1 }))
   .filter(r => (rankLevels(r.id)[r.rank - 1] ?? Infinity) <= p.level).sort((a, b) => rankLevels(a.id)[a.rank - 1] - rankLevels(b.id)[b.rank - 1]);
+/** The fighting styles, the quiver's (or orb's) slot and the demons past the Imp a class buys at its trainer, each from
+ *  its level (Steve 2026-12-21: "nothing auto acquired - it should be bought"), for what a new ability of that level costs. */
+export const skillsFor = (cls: ClassId): { id: string; level: number }[] => [
+  ...(isRanged(cls) ? [{ id: 'quiver', level: QUIVER_LEVEL }] : (STYLES_OF[cls] ?? []).filter(st => st !== 'shield').map(st => ({ id: st as string, level: styleLevel(cls, st) }))),
+  ...(cls === 'warlock' ? DEMON_IDS.filter(f => demonLevel(f) > 1).map(f => ({ id: f as string, level: demonLevel(f) })) : []),
+];
+export const skillPrice = (level: number) => MONEY.train(level);
+/** Those your level's up to and not yet bought, lowest first. */
+export const skillsToBuy = (p: Profile) => skillsFor(p.cls).filter(k => k.level <= p.level && !p.skills?.includes(k.id)).sort((a, b) => a.level - b.level);
+/** Buy one, if it's ready and affordable. */
+export const buySkill = (p: Profile, id: string) => {
+  const k = skillsToBuy(p).find(x => x.id === id);
+  if (!k || !spend(p, skillPrice(k.level))) return false;
+  p.skills = [...(p.skills ?? []), id];
+  return true;
+};
 /** Train an ability's next rank (or learn it), if it's ready and affordable. */
 export const trainNext = (p: Profile, id: AbilityId) => {
   const rank = rankOf(p, id) + 1, at = rankLevels(id)[rank - 1];
@@ -60,6 +76,7 @@ export interface Profile {
   cap60?: boolean; // levels on the 60 scale (2026-12-17: a character from before had its level and its gear's moved, `to60`)
   ranks?: Partial<Record<AbilityId, number>>; // the rank of each trained ability (none listed: rank 1; characters from before ranks: every rank their level allowed)
   trained?: AbilityId[]; // abilities trained at the class's trainer (characters from before: every one their level allowed)
+  skills?: string[]; // fighting styles, the quiver's (or orb's) slot and demons bought at the trainer (`skillsFor`; Steve 2026-12-21)
   rides?: boolean; // riding bought from the trainer (characters already at MOUNT_LEVEL before: theirs already)
 }
 
@@ -171,7 +188,7 @@ export const wornNews = (p: Profile) => !!p.fresh?.some(id => Object.values(p.wo
 export const worn = (p: Profile) => GEAR_SLOTS.map(s => p.worn[s]).filter((x): x is Item => !!x);
 
 /** What the character takes into a run. */
-export const buildOf = (p: Profile): Build => ({ bounty: true, cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: !!p.rides, have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight') }); // (newGame keeps it to the abilities you can use)
+export const buildOf = (p: Profile): Build => ({ bounty: true, cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level, p.skills ?? []), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: !!p.rides, skills: [...(p.skills ?? [])], have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight') }); // (newGame keeps it to the abilities you can use)
 
 /** An item picked up (straight away, mid-run): armour, a shield, a two-handed or a ranged weapon goes on if its slot is
  *  empty and the class can use it; a one-handed weapon never does (main hand or off hand is yours to choose), so it,
@@ -180,7 +197,7 @@ export function addItem(p: Profile, it: Item): 'worn' | 'bag' | 'lost' {
   const item = { ...it, id: p.nextItem++ };
   learnLook(p, item); // (its look collected for good, whatever becomes of it)
   let where: 'worn' | 'bag' | 'lost' = 'lost';
-  const empty = item.kind === 'one' || !usable(p.cls, item, p.level) ? undefined : slotsFor(item.kind).find(sl => !p.worn[sl]);
+  const empty = item.kind === 'one' || !usable(p.cls, item, p.level, p.skills ?? []) ? undefined : slotsFor(item.kind).find(sl => !p.worn[sl]);
   if (empty) { p.worn[empty] = item; where = 'worn'; p.fresh = [...(p.fresh ?? []), item.id]; }
   else if (p.bag.length < bagSize(p)) { p.bag.push(item); where = 'bag'; if (compare(p, item) === 'up') p.upgrade = true; }
   saveProfile(p);
@@ -199,8 +216,8 @@ export function equip(p: Profile, id: number, slot?: GearSlot) {
   const k = p.bag.findIndex(i => i.id === id);
   if (k < 0) return;
   const item = p.bag[k];
-  if (!usable(p.cls, item, p.level)) return; // (the other class's, or one not yet for its level: it can't go on)
-  const hands = handsOf(p.cls, item.kind, p.level), sl = slot && hands.includes(slot) ? slot : hands[0], old = p.worn[sl];
+  if (!usable(p.cls, item, p.level, p.skills ?? [])) return; // (the other class's, or one not yet for its level: it can't go on)
+  const hands = handsOf(p.cls, item.kind, p.level, p.skills ?? []), sl = slot && hands.includes(slot) ? slot : hands[0], old = p.worn[sl];
   p.worn[sl] = item;
   if (old) p.bag[k] = old; else p.bag.splice(k, 1);
   saveProfile(p);
@@ -214,7 +231,7 @@ export function discard(p: Profile, id: number) {
 /** What an item would replace: what's worn in its slot (for a one-handed weapon, the lower of the two hands, or an empty
  *  one). */
 export const against = (p: Profile, it: Item): Item | undefined => {
-  const ws = handsOf(p.cls, it.kind, p.level).map(sl => p.worn[sl]);
+  const ws = handsOf(p.cls, it.kind, p.level, p.skills ?? []).map(sl => p.worn[sl]);
   return ws.some(w => !w) ? undefined : ws.reduce((a, b) => (worth(p.cls, b!) < worth(p.cls, a!) ? b : a));
 };
 /** How much an attribute point is worth to each class, against a point of item level: its main attribute the most (the
@@ -245,7 +262,7 @@ export const levelGap = (it: Item, w: Item) => {
  *  worn). */
 export const compare = (p: Profile, it: Item): 'up' | 'down' | 'same' | 'no' => {
   if (it.kind === 'junk') return 'same'; // (grey junk: for selling, no arrow)
-  if (!usable(p.cls, it, p.level)) return 'no';
+  if (!usable(p.cls, it, p.level, p.skills ?? [])) return 'no';
   const w = against(p, it);
   if (!w) return 'up';
   const d = worth(p.cls, it) - worth(p.cls, w) - (it.level - w.level) + levelGap(it, w);

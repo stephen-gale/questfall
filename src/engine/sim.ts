@@ -10,7 +10,7 @@ import type { CampState, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, P
 import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, ZONE_MARKS, type MarkKind } from './landmarks';
 import { pointsAt, TALENT_LEVEL, DIFFICULTY, EASY, NORMAL, crushing, glancing, hitTable, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
-import { BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
+import { holds, BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, route } from './nav';
 import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
 import { BIOME_LABEL } from './names';
@@ -127,11 +127,11 @@ export function newPlayer(at: Vec): Player {
  *  that seed's own part. */
 export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { level: 1, xp: 0 }): State {
   const cls = build.cls ?? build.kit?.cls ?? 'knight';
-  const level = Math.max(1, Math.min(MAX_LEVEL, build.level)), z = zone(worldSeed), kit = build.kit ?? kitOf({}, cls), style = build.style && stylesOf(kit, level).includes(build.style) ? build.style : 'shield', gear = gearFxOf(kit, style);
+  const level = Math.max(1, Math.min(MAX_LEVEL, build.level)), z = zone(worldSeed), kit = build.kit ?? kitOf({}, cls), style = build.style && stylesOf(kit, level, build.skills).includes(build.style) ? build.style : 'shield', gear = gearFxOf(kit, style);
   const difficulty = DIFFICULTY[build.difficulty ?? NORMAL] ? build.difficulty ?? NORMAL : NORMAL, talents = validTalents(build.talents, level, cls);
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(worldSeed, z),
-    level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
+    level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), ...(build.skills ? { skills: [...build.skills] } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
     kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as Ground[]).filter(k => (ZONES as string[]).includes(k)), explored: Object.fromEntries(Object.entries(build.recent?.explored ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])), ...(build.recent?.home === 'town' || (ZONES as string[]).includes(build.recent?.home ?? '') ? { home: build.recent!.home } : {}) }, // (home: where the Hearthstone's set, kept with the character) // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
     place: z.kind === 'town' ? 'town' : null, ...(build.bounty ? { bounty: true } : {}) };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
@@ -1274,7 +1274,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   // The style button: on to the next fighting style you have the weapons (and the level) for, any time but mid-charge
   // or mid-ability. Its gear comes with it; the swing timers start afresh.
   if (input.swap && !busy) {
-    const all = stylesOf(s.kit, s.level), next = all[(all.indexOf(s.style) + 1) % all.length];
+    const all = stylesOf(s.kit, s.level, s.skills), next = all[(all.indexOf(s.style) + 1) % all.length];
     if (next && next !== s.style) {
       setStyle(s, next);
       if (p.action.kind === 'swing' || p.action.kind === 'recover') p.action = { kind: 'none' };
@@ -2020,7 +2020,7 @@ const PET_SHOT = -1;
 export const petOut = (s: State) => s.cls === 'archer' ? !!s.petFamily && !PET_FAMILIES[s.petFamily]?.demon && mods(s).knows('pet')
   : s.cls === 'warlock' ? s.level >= ABILITIES.demon.level : s.cls === 'shaman' && mods(s).knows('searing');
 /** Which pet is out: the Hunter's beast, or the Warlock's demon (his Imp till he summons another his level allows). */
-const familyOf = (s: State): PetFamily => s.cls === 'shaman' ? 'searing' : s.cls === 'warlock' && !(s.petFamily && PET_FAMILIES[s.petFamily]?.demon && s.level >= demonLevel(s.petFamily)) ? 'imp' : s.petFamily!;
+const familyOf = (s: State): PetFamily => s.cls === 'shaman' ? 'searing' : s.cls === 'warlock' && !(s.petFamily && PET_FAMILIES[s.petFamily]?.demon && s.level >= demonLevel(s.petFamily) && (demonLevel(s.petFamily) <= 1 || holds(s.skills, s.petFamily))) ? 'imp' : s.petFamily!;
 /** The pet, if it's out and on its feet. */
 const petUp = (s: State): Pet | null => (s.pet && s.pet.state !== 'down' && petOut(s) ? s.pet : null);
 /** Where it trots when it has nothing to bite: behind her, a little to her right. */
@@ -2029,7 +2029,7 @@ const petMaxHp = (s: State, family: PetFamily) => Math.round(mods(s).maxHp * PET
 
 /** A beast picked at the stable master: her pet from now on (only the Hunter, in the city). */
 function tame(s: State, family: PetFamily, ev: GameEvent[]) {
-  if (hereKind(s) !== 'town' || !PET_FAMILIES[family] || !(s.cls === 'archer' && !PET_FAMILIES[family].demon || s.cls === 'warlock' && PET_FAMILIES[family].demon && s.level >= demonLevel(family))) return;
+  if (hereKind(s) !== 'town' || !PET_FAMILIES[family] || !(s.cls === 'archer' && !PET_FAMILIES[family].demon || s.cls === 'warlock' && PET_FAMILIES[family].demon && s.level >= demonLevel(family) && (demonLevel(family) <= 1 || holds(s.skills, family)))) return;
   s.petFamily = family; s.pet = null;
   ev.push({ type: 'tamed', family });
 }

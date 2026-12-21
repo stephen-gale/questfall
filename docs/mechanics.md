@@ -85,7 +85,7 @@ stats. Everything is saved in the browser (`warrior-character`).
 - **Training:** each ability past level 1 opens at its level (no card for it: a new character's second quest sends them to the class trainer, its card showing that building turning slowly),
   then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists the class's abilities and Riding, each
   with its price, under a **Filter** drop-down of three ticks as WoW's: **Available** (green; ready to train, the only one on at first), **Unavailable** (above your level, in red, "Requires level N") and **Already known** (grey); no line about what's next, `pace(level)² × 1.2` copper rounded clean (to 10 copper under a silver, 50 copper under 10 silver, then whole silver), never under 10 copper: 10c at levels 2 to 6, 40c at 10, 1s 50c at 20, 3s 50c at 34. The first thing to train comes at **level 2** (the first spender: Heroic Strike and its twins; Steve 2026-12-19, back from 4), and a new character's boar quest takes them past it with 20c to spend, plus Riding from level 20, and a Talents button). Untrained, its button
-  doesn't show and its tooltip says to train it. Passives are bought there too, at their level, with no card (Steve 2026-12-21: "nothing auto acquired"; Tame Beast before taming at the stable master, Searing Totem before the totem comes), all but Summon Demon (the Imp from level 1, as Charge). Characters from before money came in
+  doesn't show and its tooltip says to train it. Passives are bought there too, at their level, with no card (Steve 2026-12-21: "nothing auto acquired"; Tame Beast before taming at the stable master, Searing Totem before the totem comes), all but Summon Demon (the Imp from level 1, as Charge). So are the **fighting styles** (two-handed, dual wield; the Druid's Cat Form), **the quiver's** (or off-hand orb's) **slot** and the Warlock's **demons** past the Imp (Steve 2026-12-21, "Yes those bought too"): a row each from its level, for what a new ability of that level costs (`skillsFor` in `src/ui/profile.ts`, held in the character's and the engine's `skills`, checked by `holds` in `src/engine/loot.ts`); no card for them either. Characters from before money came in
   keep every ability their level had given them (`trained` on the character; the engine's `State.trained`).
 - **Ranks** (Steve 2026-12-18): every button ability has a new rank every **8 levels** from the one it's learnt at, to 60
   (Rend 4, 12, 20 … 60; each class's moves come in WoW's order for that class (Steve 2026-12-19) on the same eight levels
@@ -1418,7 +1418,7 @@ in units of a normal swing (43 at level 1): ×1 with a shield, ×1.3 two-handed,
   Trap, and Rapid Fire, Kill Shot and Scatter Shot popping up. Sunder Armour and Hunter's Mark come with Heroic Strike and Arcane Shot.
 - **Debuffs** (Rend, Sunder Armour) show as their icons in a row over the enemy's health bar, in the order they went
   on.
-- **Fighting styles** are learned too: **two-handed at level 10**, **dual wield at level 16**. **The horse** at level 20.
+- **Fighting styles** are learned too (bought at the trainer): **two-handed at level 10**, **dual wield at level 16**. **The horse** at level 20.
 - **No on-next-attack moves**: every ability goes off at once, on the global cooldown, paid when used. Its button is lit
   only with the rage (or Focus) for it **and an enemy in range** (in reach for the Warrior's blows, Thunder Clap's radius,
   Charge's range, bow range for the Hunter's shots; Frost Trap any time), dim otherwise; used, it glows and throws out a
@@ -1584,7 +1584,7 @@ the walls, `src/engine/town.ts`).
 - **His demon** works as the Hunter's pet (its health and damage drawn on his, it falls and gets up the same way), but
   is summoned, not tamed, and as in WoW each demon answers him from its own level (Steve, 2026-12-17): the **Imp** from
   level 1, by itself; the **Voidwalker** from 10, the **Succubus** from 20 and the **Felhunter** from 30, each bound at
-  the Shadowed Hall ("Summon demon" under its talents; a card says so as he reaches its level), and he can swap between
+  the Shadowed Hall ("Summon demon" under its talents; each bought at the Shadowed Hall's trainer first, from its level), and he can swap between
   them any time there. They come on top of his spells, never in a spell's place: Summon Demon is one passive, as Tame
   Beast is the Hunter's, so his spells are hers level for level. Drawn as the Jadeblight Weald's Cackling Imp, Bound
   Voidwalker, Shadowlash Temptress and Spellmaw Felhound.

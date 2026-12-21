@@ -24,7 +24,7 @@ import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { BAG, BOUNTY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, spellOf, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
-import { bagSize, nextBag, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
+import { bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -392,12 +392,15 @@ async function start() {
     faeriefire: 'Claw makes its target take more damage', shred: 'After a dodge or parry: a heavy blow', roar: 'Hit and slow all around you', bite: 'Finish a target under 20% health',
     cat: 'Fight as a great cat: harder blows, Energy',
   };
-  const learnedAt = (level: number) => [
-    // (No card for an ability, passive or Riding to train (Steve, 2026-12-18, 2026-12-21): a new character's second quest sends them to the trainer.)
-    ...(CLS === 'archer' && level === QUIVER_LEVEL ? [{ icon: gameIcon('quiver'), name: 'Quiver', kind: 'New slot', line: LEARN_LINE.quiver }] : []),
-    ...(isCaster(CLS) && level === QUIVER_LEVEL ? [{ icon: gameIcon('orb'), name: 'Off-hand orb', kind: 'New slot', line: LEARN_LINE.orb }] : []),
-    ...(isRanged(CLS) ? [] : STYLES_OF[CLS] ?? []).filter(st => st !== 'shield' && styleLevel(CLS, st) === level).map(st => ({ icon: gameIcon(styleIcon(st)), name: styleName(CLS, st), kind: CLS === 'druid' ? 'New form' : 'New fighting style', line: LEARN_LINE[CLS === 'rogue' ? 'duals' : CLS === 'druid' ? 'cat' : st] })),
-    ...(CLS === 'warlock' ? DEMON_IDS.filter(f => demonLevel(f) === level && level > 1).map(f => ({ icon: gameIcon(`pet_${f}`), name: PET_FAMILIES[f].name, kind: 'New demon', line: `${PET_FAMILIES[f].trait}. Summon it at the Shadowed Hall` })) : []),
+  /** The styles, slot and demons bought at the trainer (Steve 2026-12-21). */
+  const sk = () => profile.skills ?? [];
+  /** A style's, slot's or demon's trainer row: its icon, name and line. */
+  const skillLook = (id: string) => id === 'quiver' ? (CLS === 'archer' ? { icon: gameIcon('quiver'), name: 'Quiver', line: LEARN_LINE.quiver } : { icon: gameIcon('orb'), name: 'Off-hand orb', line: LEARN_LINE.orb })
+    : id in PET_FAMILIES ? { icon: gameIcon(`pet_${id}`), name: PET_FAMILIES[id as PetFamily].name, line: PET_FAMILIES[id as PetFamily].trait }
+    : { icon: gameIcon(styleIcon(id as Style)), name: styleName(CLS, id as Style), line: LEARN_LINE[CLS === 'rogue' ? 'duals' : CLS === 'druid' ? 'cat' : id] };
+  const demonHeld = (p: Profile, f: PetFamily) => p.level >= demonLevel(f) && (demonLevel(f) <= 1 || !!p.skills?.includes(f));
+  const learnedAt = (_level: number): { icon: string; name: string; kind: string; line?: string }[] => [
+    // (No card for an ability, passive, fighting style, slot, demon or Riding to train (Steve, 2026-12-18, 2026-12-21): a new character's second quest sends them to the trainer.)
   ];
   /** The next thing a level will bring after `level`: its level and name. */
   const nextLearned = (level: number) => {
@@ -1047,7 +1050,7 @@ async function start() {
   const petShown = (p: Profile): PetFamily | null => {
     const f = p.pet && PET_FAMILIES[p.pet] ? p.pet : null;
     if (p.cls === 'archer') return f && !PET_FAMILIES[f].demon && p.level >= ABILITIES.pet.level && !!p.trained?.includes('pet') ? f : null;
-    if (p.cls === 'warlock') return p.level < ABILITIES.demon.level ? null : f && PET_FAMILIES[f].demon && p.level >= demonLevel(f) ? f : 'imp';
+    if (p.cls === 'warlock') return p.level < ABILITIES.demon.level ? null : f && PET_FAMILIES[f].demon && demonHeld(p, f) ? f : 'imp';
     return null;
   };
   let stage: CharStage | null = null; // the character select's dais, while the home screen is up
@@ -1113,7 +1116,7 @@ async function start() {
     fitCamps(state); // (camps from an older layout started afresh)
     state.talents = { ...profile.talents }; state.rageAbility = profile.rageAbility ?? state.rageAbility;
     state.cls = profile.cls; state.trained = [...(profile.trained ?? [])]; state.ranks = { ...profile.ranks }; state.rides = !!profile.rides; state.player.shotT ??= 0; state.difficulty = profile.difficulty ?? state.difficulty; // (changed in Settings on the home screen, after Change character)
-    state.kit = kitOf(profile.worn, profile.cls, profile.level); if (!stylesOf(state.kit, state.level).includes(state.style)) state.style = 'shield';
+    state.skills = [...(profile.skills ?? [])]; state.kit = kitOf(profile.worn, profile.cls, profile.level, state.skills); if (!stylesOf(state.kit, state.level, state.skills).includes(state.style)) state.style = 'shield';
     state.gear = gearFxOf(state.kit, state.style); state.fx = addFx(talentFx(state.talents, profile.cls), state.gear);
     const max = mods(state).maxHp; state.player.maxHp = max; state.player.hp = Math.min(max, state.player.hp);
     prev = state; view.reset(state); view.dress(shownWorn(profile), state.style);
@@ -1163,7 +1166,7 @@ async function start() {
   /** An item's name in its rarity's colour (green, or blue for the Chieftain's rares). */
   const green = (it: Item) => `<b class="${it.rarity ?? 'green'}">${it.name}</b>`;
   /** The style a character stands in (the one they last fought in, if their weapons still make it). */
-  const restStyle = (p: typeof profile): Style => { const k = kitOf(p.worn, p.cls, p.level); return stylesOf(k, p.level).includes(p.style ?? 'shield') ? p.style ?? 'shield' : 'shield'; };
+  const restStyle = (p: typeof profile): Style => { const k = kitOf(p.worn, p.cls, p.level, p.skills ?? []); return stylesOf(k, p.level, p.skills ?? []).includes(p.style ?? 'shield') ? p.style ?? 'shield' : 'shield'; };
   /** The character picked on the character select (kept for the session; the one in play till another's tapped). */
   const PICK_KEY = 'laststand-pick', ENTER_KEY = 'laststand-enter';
   /** How long Enter world as another character waits for its sound before the page reloads (the roar's peak past). */
@@ -1249,7 +1252,7 @@ async function start() {
   /** Gear changed mid-run: the run picks it up straight away. */
   const applyGear = (live = charFrom === 'pause') => {
     if (!live) return;
-    state.kit = kitOf(profile.worn, profile.cls, profile.level);
+    state.kit = kitOf(profile.worn, profile.cls, profile.level, profile.skills ?? []);
     if (!stylesOf(state.kit, state.level).includes(state.style)) state.style = 'shield';
     state.gear = gearFxOf(state.kit, state.style);
     view.dress(shownWorn(profile), state.style);
@@ -1268,7 +1271,7 @@ async function start() {
   const characterScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     charFrom = from;
     statsBtn.classList.add('hidden');
-    const b = buildOf(profile), style = from === 'pause' ? state.style : (stylesOf(b.kit!, profile.level).includes(profile.style ?? 'shield') ? profile.style ?? 'shield' : 'shield');
+    const b = buildOf(profile), style = from === 'pause' ? state.style : (stylesOf(b.kit!, profile.level, profile.skills ?? []).includes(profile.style ?? 'shield') ? profile.style ?? 'shield' : 'shield');
     const s = { cls: profile.cls, fx: addFx(talentFx(from === 'pause' ? state.talents : b.talents ?? {}, profile.cls), gearFxOf(b.kit!, style)), kit: b.kit, style, level: from === 'pause' ? state.level : b.level } as unknown as State, m = mods(s);
     // Gear's attributes, from what's worn (armour, and the weapons of the style in use).
     const tot: Record<Stat, number> = { str: 0, sta: 0, agi: 0, spi: 0, int: 0 };
@@ -1281,7 +1284,7 @@ async function start() {
       <div class="doll"><div class="col">${LEFT.map(sl => slot(sl)).join('')}</div>
         <div class="figure"><canvas class="knight" id="doll3d"></canvas><b class="cname">${esc(nameOf(profile))}</b><b class="lvlline">Level ${s.level} ${RACE_NAMES[raceOf(profile)]} ${CLASS_NAMES[profile.cls]}</b>${xpBar()}</div>
         <div class="col">${RIGHT.map(sl => slot(sl)).join('')}</div></div>
-      <div class="wslots">${WEAPON_ROW[profile.cls].filter(sl => (sl !== 'two' || profile.level >= STYLE_LEVEL.two) && (sl !== 'off' || profile.level >= styleLevel(profile.cls, 'dual')) && (sl !== 'quiver' || profile.level >= QUIVER_LEVEL) || profile.worn[sl]).map(sl => { const st = isRanged(profile.cls) ? undefined : (profile.cls === 'rogue' || profile.cls === 'druid') && sl === 'main' ? 'shield' : profile.cls === 'paladin' && sl === 'main' ? undefined : STYLE_OF[sl], can = !!st && stylesOf(s.kit, s.level).includes(st);
+      <div class="wslots">${WEAPON_ROW[profile.cls].filter(sl => (sl !== 'two' || profile.level >= STYLE_LEVEL.two && sk().includes('two')) && (sl !== 'off' || profile.level >= styleLevel(profile.cls, 'dual') && sk().includes('dual')) && (sl !== 'quiver' || profile.level >= QUIVER_LEVEL && sk().includes('quiver')) || profile.worn[sl]).map(sl => { const st = isRanged(profile.cls) ? undefined : (profile.cls === 'rogue' || profile.cls === 'druid') && sl === 'main' ? 'shield' : profile.cls === 'paladin' && sl === 'main' ? undefined : STYLE_OF[sl], can = !!st && stylesOf(s.kit, s.level, sk()).includes(st);
         return `<div class="wstyle${STYLE_USES[profile.cls][style].includes(sl) ? ' on' : ''}"><small>${sl === 'quiver' ? CLASS_UI[profile.cls].quiver ?? SLOT_NAMES[sl] : profile.cls === 'druid' && (sl === 'main' || sl === 'two') ? styleName('druid', sl === 'main' ? 'shield' : 'two') : SLOT_NAMES[sl]}</small><div>${slot(sl, 52)}</div>${st ? `<button class="equip${st === style ? ' using' : ''}" data-style="${st}" ${can && st !== style ? '' : 'disabled'}>${st === style ? 'Equipped' : 'Equip'}</button>` : ''}</div>`; }).join('')}</div>
       <div class="pdstats">
         <div class="pdbox"><h3>Attributes</h3>${CLASS_STATS[profile.cls].map(k => { const v = Math.round(baseStat(k, s.level, profile.cls)) + tot[k]; return `<div><span>${STAT_NAMES[k]}</span><b${tot[k] ? ' class="up"' : ''}>${v}</b></div>`; }).join('')}
@@ -1419,7 +1422,7 @@ async function start() {
   /** What an item is: "Leather Helm", "One-handed Axe", "Ranged Crossbow". */
   const kindLine = (it: Item) => { const a = armourType(it); return a ? `${ARMOUR_NAMES[a]} ${KIND_NAMES[it.kind]}` : `${KIND_NAMES[it.kind]}${it.weapon ? ` ${WEAPON_NAMES[it.weapon]}` : ''}`; };
   /** The other class's: in red, whose it is. */
-  const notMine = (it: Item) => it.kind === 'junk' ? '' : usable(profile.cls, it, profile.level) ? '' : usable(profile.cls, it) ? `<span class="nouse">Requires level ${QUIVER_LEVEL}</span>` : `<span class="nouse">${CLASSES.filter(c => usable(c, it)).map(c => CLASS_NAMES[c]).join(' or ') || CLASS_NAMES[onlyFor(it) ?? 'knight']} only</span>`;
+  const notMine = (it: Item) => it.kind === 'junk' ? '' : usable(profile.cls, it, profile.level, sk()) ? '' : usable(profile.cls, it) ? `<span class="nouse">${profile.level < QUIVER_LEVEL ? `Requires level ${QUIVER_LEVEL}` : `Train it at the ${CLASS_UI[CLS].trainer.name}`}</span>` : `<span class="nouse">${CLASSES.filter(c => usable(c, it)).map(c => CLASS_NAMES[c]).join(' or ') || CLASS_NAMES[onlyFor(it) ?? 'knight']} only</span>`;
   /** An item's card; `price`: its sell price under it (as WoW's), in the bag and at the merchant. */
   const itemCard = (it: Item, price = false) => it.kind === 'junk'
     ? `<div class="itemcard poor">${itemIcon(it, 56)}<div>${green(it)}<span>Junk</span>${price ? `<span class="sellp">Sell price ${money(sellPrice(it))}</span>` : ''}</div></div>`
@@ -1443,8 +1446,8 @@ async function start() {
   /** How an item would change your stats against what's worn in its slot ("vs" the worn one), as the bag shows it: a
    *  one-handed weapon gets a column for each hand. Nothing for junk or what you can't wear. (The quest card's rewards.) */
   const versus = (it: Item) => {
-    if (it.kind === 'junk' || !usable(profile.cls, it, profile.level)) return '';
-    const hands = handsOf(profile.cls, it.kind, profile.level);
+    if (it.kind === 'junk' || !usable(profile.cls, it, profile.level, sk())) return '';
+    const hands = handsOf(profile.cls, it.kind, profile.level, sk());
     const vs = (h: GearSlot) => esc(profile.worn[h]?.name ?? `empty ${SLOT_NAMES[h].toLowerCase()}`);
     if (hands.length > 1) return `<div class="vs hands">${hands.map(h => `<div class="hand"><small class="hint">vs ${vs(h)}</small><div class="diff">${diffLines(it, profile.worn[h])}</div></div>`).join('')}</div>`;
     return `<div class="vs"><small class="hint">vs ${vs(hands[0])}</small><div class="diff">${diffLines(it, profile.worn[hands[0]])}</div></div>`;
@@ -1454,8 +1457,8 @@ async function start() {
   const itemTip = (el: HTMLElement, id: number, redo: () => void) => {
     const it = profile.bag.find(i => i.id === id);
     if (!it) return;
-    const hands = handsOf(profile.cls, it.kind, profile.level); // (no off hand till Dual Wield's learnt)
-    const body = !usable(profile.cls, it, profile.level) ? '<button class="tdiscard alt slim">Discard</button>' : hands.length > 1
+    const hands = handsOf(profile.cls, it.kind, profile.level, sk()); // (no off hand till Dual Wield's learnt)
+    const body = !usable(profile.cls, it, profile.level, sk()) ? '<button class="tdiscard alt slim">Discard</button>' : hands.length > 1
       ? `<div class="hands">${hands.map(h => `<div class="hand"><small class="hint">vs ${profile.worn[h]?.name ?? `empty ${SLOT_NAMES[h].toLowerCase()}`}</small><div class="diff">${diffLines(it, profile.worn[h])}</div><button class="tequip" data-hand="${h}">${SLOT_NAMES[h]}</button></div>`).join('')}</div>
         <button class="tdiscard alt slim">Discard</button>`
       : `<div class="diff">${diffLines(it, against(profile, it))}</div><div class="row"><button class="tequip half">Equip</button><button class="tdiscard alt half">Discard</button></div>`;
@@ -1618,7 +1621,7 @@ async function start() {
   };
   /** Training (Steve, 2026-12-17): the class's trainer teaches each ability past level 1 once your level's up to it, for
    *  coins (MONEY.train), and from MOUNT_LEVEL sells riding (MONEY.riding); talents are learnt here too. */
-  const applyTraining = () => { state.trained = [...(profile.trained ?? [])]; state.ranks = { ...profile.ranks }; state.rides = !!profile.rides; prev = state; };
+  const applyTraining = () => { state.trained = [...(profile.trained ?? [])]; state.skills = [...(profile.skills ?? [])]; state.ranks = { ...profile.ranks }; state.rides = !!profile.rides; prev = state; };
   /** The trainer's filter (Steve, 2026-12-18), as WoW's: a drop-down of three ticks, what's ready to train (on at
    *  first), what's still above your level (red) and what you know already (grey). Kept while the game's open. */
   const trainFilter = { avail: true, unavail: true, known: false };
@@ -1628,7 +1631,7 @@ async function start() {
     const gold = profile.gold ?? 0;
     if (pointsAt(profile.level) - spent(profile.talents) > 0) return true;
     if (!profile.rides && profile.level >= MOUNT_LEVEL && gold >= MONEY.riding) return true;
-    return trainable(profile).some(r => gold >= trainPrice(r.id, r.rank));
+    return trainable(profile).some(r => gold >= trainPrice(r.id, r.rank)) || skillsToBuy(profile).some(k => gold >= skillPrice(k.level));
   };
   /** Press and hold `el` (TRAIN_HOLD ms, hardly moving): `fn`. */
   const holdRow = (el: HTMLElement, fn: (e: PointerEvent) => void) => {
@@ -1651,14 +1654,16 @@ async function start() {
       if (at !== undefined) rows.push({ icon, name: NAMES[id], rank: many ? `Rank ${have + 1}` : undefined, n: have + 1, level: at, price: trainPrice(id, have + 1), id, st: at <= profile.level ? 'avail' : 'unavail' });
       if (have) rows.push({ icon, name: NAMES[id], rank: many ? `Rank ${have}` : undefined, n: have, level: levels[have - 1], price: 0, id, st: 'known' });
     }
+    // The fighting styles, slot and demons (Steve 2026-12-21: "nothing auto acquired"), as Riding: one rank each.
+    for (const k of skillsFor(profile.cls)) rows.push({ ...skillLook(k.id), n: 1, level: k.level, price: skillPrice(k.level), id: `sk-${k.id}`, st: profile.skills?.includes(k.id) ? 'known' : k.level <= profile.level ? 'avail' : 'unavail' });
     rows.push({ icon: gameIcon('riding'), name: 'Riding', n: 1, level: MOUNT_LEVEL, price: MONEY.riding, id: 'riding', st: profile.rides ? 'known' : profile.level >= MOUNT_LEVEL ? 'avail' : 'unavail' });
     const order = { avail: 0, unavail: 1, known: 2 };
     const shown = rows.filter(r => f[r.st]).sort((a, b) => order[a.st] - order[b.st] || a.level - b.level);
-    const ready = trainable(profile), readyCost = ready.reduce((t, r) => t + trainPrice(r.id, r.rank), 0);
+    const ready = trainable(profile), buys = skillsToBuy(profile), readyCost = ready.reduce((t, r) => t + trainPrice(r.id, r.rank), 0) + buys.reduce((t, k) => t + skillPrice(k.level), 0);
     // What each does (Steve 2026-12-18: "when purchasing an ability it needs to say what it does, and for an upgrade
     // show what extra it does compared to the previous rank, like gear comparisons do"): a new one's line, a new rank's
     // gain over the one before in green; tap the row for the whole tooltip.
-    const does = (r: Row) => r.id === 'riding' ? `+${pc(MOUNT.speed)} speed`
+    const does = (r: Row) => r.id === 'riding' ? `+${pc(MOUNT.speed)} speed` : r.id.startsWith('sk-') ? skillLook(r.id.slice(3)).line
       : r.st !== 'known' && r.n > 1 ? upLine(r.id as AbilityId, r.n)
       : `${LEARN_LINE[r.id] ?? ''}${(d => d ? ` · ${dmgText(d, r.id as AbilityId)}` : '')(abilityFigure(state, r.id as AbilityId, r.n))}`;
     const upLine = (id: AbilityId, n: number) => {
@@ -1674,7 +1679,7 @@ async function start() {
       <div class="purse"><small>Your money</small>${money(gold)}</div>
       <div class="tfilter${trainFilterOpen ? ' open' : ''}"><button id="tfilt" class="alt" aria-expanded="${trainFilterOpen}">Filter <span class="caret">▾</span></button>
         <div class="tfmenu">${tick('avail', 'Available')}${tick('unavail', 'Unavailable')}${tick('known', 'Already known')}</div></div>
-      ${ready.length > 1 ? `<button id="trainall" class="wide" ${ready.some(r => gold >= trainPrice(r.id, r.rank)) ? '' : 'disabled'}>Train all <small>${money(readyCost, gold)}</small></button>` : ''}
+      ${ready.length + buys.length > 1 ? `<button id="trainall" class="wide" ${ready.some(r => gold >= trainPrice(r.id, r.rank)) || buys.some(k => gold >= skillPrice(k.level)) ? '' : 'disabled'}>Train all <small>${money(readyCost, gold)}</small></button>` : ''}
       ${shown.length ? shown.map(row).join('') : `<p class="hint">${f.avail && !f.unavail && !f.known ? 'Nothing new to learn just now.' : 'Nothing to show.'}</p>`}
       <button id="back">Back</button>`, true, refresh);
     $('tfilt').addEventListener('click', () => { trainFilterOpen = !trainFilterOpen; trainerScreen(true); });
@@ -1685,7 +1690,8 @@ async function start() {
     overlay.querySelectorAll<HTMLElement>('[data-row]').forEach(el => holdRow(el, e => {
       if ((e.target as HTMLElement).closest('button')) return;
       const [id, n, st] = el.dataset.row!.split(':'), r = rows.find(x => x.id === id && x.n === +n && x.st === st)!;
-      const body = id === 'riding'
+      const body = id.startsWith('sk-') ? (l => `<div class="head"><div class="ic">${l.icon}</div><div><h3>${l.name}</h3></div></div><p class="what">${l.line}.</p>`)(skillLook(id.slice(3)))
+        : id === 'riding'
         ? `<div class="head"><div class="ic">${gameIcon('riding')}</div><div><h3>Riding</h3><small>Skill</small></div></div><p class="what">Ride a horse: run a moment to mount up, and you go ${pc(MOUNT.speed)} faster until you fight or are hurt.</p>`
         : abilityTip(id as AbilityId, { rank: +n });
       const box = tip(el, `<div class="abtip">${body}</div>${st === 'known' ? '' : `<button class="ttrain" ${st === 'avail' && gold >= r.price ? '' : 'disabled'}>${st === 'unavail' ? `Requires level ${r.level}` : `Train · ${money(r.price, gold)}`}</button>`}`);
@@ -1694,6 +1700,7 @@ async function start() {
     overlay.querySelectorAll<HTMLElement>('[data-train]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.train!;
       if (id === 'riding') { if (!spend(profile, MONEY.riding)) return; profile.rides = true; showBanner('Riding', 'Run a moment to mount up'); }
+      else if (id.startsWith('sk-')) { if (!buySkill(profile, id.slice(3))) return; showBanner(skillLook(id.slice(3)).name, 'Learned'); }
       else { if (!trainNext(profile, id as AbilityId)) return; showBanner(NAMES[id as AbilityId], learnt(id as AbilityId)); }
       saveProfile(profile); applyTraining(); sfx.learn(); trainerScreen(true);
     }));
@@ -1701,8 +1708,11 @@ async function start() {
     $('trainall')?.addEventListener('click', () => {
       const got: AbilityId[] = [];
       for (let r = trainable(profile)[0]; r && trainNext(profile, r.id); r = trainable(profile)[0]) got.push(r.id);
-      if (!got.length) return;
-      showBanner(got.length === 1 ? NAMES[got[0]] : 'Training', got.length === 1 ? learnt(got[0]) : `${got.length} learned`);
+      const bought: string[] = [];
+      for (const k of skillsToBuy(profile)) if (buySkill(profile, k.id)) bought.push(k.id);
+      const n = got.length + bought.length;
+      if (!n) return;
+      showBanner(n > 1 ? 'Training' : got.length ? NAMES[got[0]] : skillLook(bought[0]).name, n > 1 ? `${n} learned` : got.length ? learnt(got[0]) : 'Learned');
       saveProfile(profile); applyTraining(); sfx.learn(); trainerScreen(true);
     });
     $('talents').addEventListener('click', () => talentScreen('trainer'));
@@ -1736,12 +1746,12 @@ async function start() {
   const stableScreen = () => {
     const demons = profile.cls === 'warlock', lvl = demons ? ABILITIES.demon.level : ABILITIES.pet.level;
     const kills = getStats().kills, ready = profile.level >= lvl && (demons || rankOf(profile, 'pet') > 0), untrained = !demons && profile.level >= lvl && !ready;
-    const slain = (f: PetFamily) => demons ? profile.level >= demonLevel(f) : PET_FAMILIES[f].from.some(t => (kills[t] ?? 0) > 0); // (a demon answers him from its own level)
-    const mineOf = (f: PetFamily) => profile.pet === f || (demons && f === 'imp' && !(profile.pet && PET_FAMILIES[profile.pet]?.demon && profile.level >= demonLevel(profile.pet))); // (the Warlock's Imp till he summons another)
+    const slain = (f: PetFamily) => demons ? demonHeld(profile, f) : PET_FAMILIES[f].from.some(t => (kills[t] ?? 0) > 0); // (a demon answers him from its own level)
+    const mineOf = (f: PetFamily) => profile.pet === f || (demons && f === 'imp' && !(profile.pet && PET_FAMILIES[profile.pet]?.demon && demonHeld(profile, profile.pet))); // (the Warlock's Imp till he summons another)
     show(`<h1>${demons ? 'Summon Demon' : 'Stable Master'}</h1>
       <small class="hint">${demons ? (ready ? 'Bind a demon to fight at your side' : `Demons answer you from level ${lvl}`) : ready ? 'Tame a beast you have slain one of: it fights at your side' : untrained ? `Train Tame Beast at the ${CLASS_UI[CLS].trainer.name}` : `Tame a beast from level ${lvl}`}</small>
       <div class="stable">${(demons ? DEMON_IDS : PET_IDS).map(f => { const d = PET_FAMILIES[f], ok = ready && slain(f), mine = mineOf(f);
-        return `<button class="petpick alt${mine ? ' mine' : ''}" data-pet="${f}" ${ok && !mine ? '' : 'disabled'}>${gameIcon(`pet_${f}`)}<b>${d.name}${mine ? ' <small class="gold">Yours</small>' : ''}</b><small>${ok || mine ? d.trait : demons ? `From level ${Math.max(lvl, demonLevel(f))}` : `Slay a ${ENEMY_NAMES[d.from[0]]} first`}</small></button>`; }).join('')}</div>
+        return `<button class="petpick alt${mine ? ' mine' : ''}" data-pet="${f}" ${ok && !mine ? '' : 'disabled'}>${gameIcon(`pet_${f}`)}<b>${d.name}${mine ? ' <small class="gold">Yours</small>' : ''}</b><small>${ok || mine ? d.trait : demons ? profile.level >= demonLevel(f) ? `Train it at the ${CLASS_UI[CLS].trainer.name}` : `From level ${Math.max(lvl, demonLevel(f))}` : `Slay a ${ENEMY_NAMES[d.from[0]]} first`}</small></button>`; }).join('')}</div>
       <button id="back" class="alt">Back</button>`, true);
     for (const b of overlay.querySelectorAll<HTMLElement>('[data-pet]')) b.addEventListener('click', () => {
       pendingTame = b.dataset.pet as PetFamily; overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0);
@@ -2406,7 +2416,7 @@ async function start() {
     if (procs.dataset.pop !== String(pop)) { procs.dataset.pop = String(pop); procs.style.setProperty('--pop', `${pop}px`); }
     procs.style.transform = `translate(calc(${Math.round(feet.x)}px - 50%), ${Math.round(clear - FRAMES_CLEAR - pop)}px)`; // (sitting on the frames, Steve: "Move lower")
     // The style button: once there's a second style to switch to; it shows the style in use.
-    const styles = stylesOf(state.kit, state.level);
+    const styles = stylesOf(state.kit, state.level, state.skills);
     bStyle.classList.add('hidden'); void styles; // (no style button in the game view: styles are picked on the Character screen)
     if (bStyle.dataset.style !== state.style) { bStyle.dataset.style = state.style; bStyle.innerHTML = gameIcon(styleIcon(state.style)); bStyle.setAttribute('aria-label', styleName(CLS, state.style)); }
     // The previous and next target buttons: while there's someone to go round to (one other than yours, at least).

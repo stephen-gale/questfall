@@ -2465,6 +2465,9 @@ describe('the Druid', () => {
   };
   it('her forms are her styles: Bear Form (one weapon) from 1, Cat Form (a two-hander) from 10; no shield, no two weapons, never a block', () => {
     expect(stylesOf(kitOf({ main: weapon(1, 20), two: weapon(2, 20, 'two') }, 'druid'), 20)).toEqual(['shield', 'two']);
+    // Bought at the trainer (Steve 2026-12-21: "nothing auto acquired"): a style only once held.
+    expect(stylesOf(kitOf({ main: weapon(1, 20), two: weapon(2, 20, 'two') }, 'druid'), 20, [])).toEqual(['shield']);
+    expect(stylesOf(kitOf({ main: weapon(1, 20), two: weapon(2, 20, 'two') }, 'druid'), 20, ['two'])).toEqual(['shield', 'two']);
     expect(stylesOf(kitOf({ main: weapon(1, 9), two: weapon(2, 9, 'two') }, 'druid'), 9)).toEqual(['shield']);
     expect(usable('druid', { id: 3, kind: 'shield', name: 's', level: 1, suffixes: [], stats: {} })).toBe(false);
     expect(mods(druid(10)).blockChance).toBe(0);
