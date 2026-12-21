@@ -123,4 +123,5 @@ ambience. CC0 from OpenGameArt via the zuujis-cc0 mirrors (`github.com/zuujis-cc
 zone in `scripts/build-music.py` (credits in `public/sounds/CREDITS.md`). Never WoW's own tracks (Blizzard's; the repo
 and site are public). A new zone gets two or three pieces there and a count in `TRACKS` in `src/ui/audio.ts` (or a
 `BORROW` entry). The Blighted Marches and the Sunparched Reach still borrow the crypt's and the desert's. Emberfern Crater has its
-own hushed temple pieces (Steve 2026-12-21: the jungle's Tozan pair sounded too modern there; he wants it mysterious). Picked by mood and spectrogram, not by ear: swap any Steve doesn't like.
+own hushed temple pieces (Steve 2026-12-21: the jungle's Tozan pair sounded too modern; he wants it mysterious), and the jungle's were swapped
+for The Oracle's Tell us Green Man and A_Thor's Mysterious Winds. Picked by mood and spectrogram, not by ear: swap any Steve doesn't like.
