@@ -2173,8 +2173,8 @@ describe('the Archer', () => {
     expect(mods(archer(1)).knows('concussive')).toBe(true); expect(mods(archer(1)).knows('arcane')).toBe(false);
     const s = archer(4, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
     expect(mods(s).knows('arcane')).toBe(true); expect(mods(s).knows('heroic')).toBe(false);
+    expect(run(structuredClone(s), 1, press('arcane')).s.player.rage).toBeLessThan(100); // (paid as pressed: her Auto Shots soon build it back)
     const r = run(s, secs(3), press('arcane')); // (at once, on the global cooldown)
-    expect(r.s.player.rage).toBeLessThan(100);
     expect(r.events.some(e => e.type === 'hit' && e.id === 1 && e.kind === 'heroic')).toBe(true);
   });
   it('Frost Trap waits at her feet till an enemy comes near, then slows all round it', () => {
@@ -2290,8 +2290,8 @@ describe('the Mage', () => {
   it('her spells by level (Frostbolt first), each answering under its own name; Fire Blast hits hard', () => {
     expect(mods(mage(1)).knows('frostbolt')).toBe(true); expect(mods(mage(1)).knows('fireblast')).toBe(false); expect(mods(mage(4)).knows('arcane')).toBe(true);
     const s = mage(4, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
+    expect(run(structuredClone(s), 1, press('fireblast')).s.player.rage).toBeLessThan(100); // (paid as pressed: her Auto Shots soon build it back)
     const r = run(s, secs(3), press('fireblast'));
-    expect(r.s.player.rage).toBeLessThan(100);
     expect(r.events.some(e => e.type === 'ability' && e.id === 'fireblast')).toBe(true);
     expect(r.events.some(e => e.type === 'hit' && e.id === 1 && e.kind === 'heroic')).toBe(true);
     const f = run(mage(4, ['brute', 0, -8]), secs(0.6), press('frostbolt'));

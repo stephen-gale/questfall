@@ -481,10 +481,11 @@ export const LEVEL_GAP = {
   avoidPer: 0.002,
 };
 
-/** Rage: 0–100. Your main-hand swings give `swing` × the swing's seconds (the off hand half), taking damage gives
- *  `taken` × the share of your health it took, and Charge gives its own; abilities spend it. It never drains (no time
- *  pressure: docs/design.md). */
-export const RAGE = { max: 100, swing: 3.2, taken: 40 };
+/** Rage (Focus, Mana, Energy): 0–100. Your main-hand swings and Auto Shots give `swing` × the swing's seconds (the off
+ *  hand half), every blow that lands on you (blocked too) `hit` and `taken` × the share of your health it took, and
+ *  Charge gives its own; abilities spend it. It never drains (no time pressure: docs/design.md). (Steve 2026-12-21: it
+ *  should go up after auto attacks and being hit: swing 3.2 → 5, `hit` new, so a pack's blows feed it.) */
+export const RAGE = { max: 100, swing: 5, taken: 40, hit: 2 };
 
 /** Thunderclap, the rage ability: slam the ground, hitting and stunning everything around you (the Chieftain only
  *  takes the damage). */

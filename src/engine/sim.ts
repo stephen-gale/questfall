@@ -1683,12 +1683,12 @@ function updateShots(s: State, ev: GameEvent[]) {
       else if (how === 'block') {
         const dmg = Math.round(sh.damage * def * (1 - m.blockReduce) * m.taken);
         p.hp -= absorb(s, dmg, ev); p.calm = 0; p.facing = angleOf({ x: -sh.vel.x, z: -sh.vel.z });
-        addRage(s, RAGE.taken * dmg / p.maxHp);
+        addRage(s, RAGE.hit + RAGE.taken * dmg / p.maxHp);
         ev.push({ type: 'blocked', id: sh.owner, damage: dmg });
       } else {
         const dmg = Math.round(sh.damage * def * m.taken);
         p.hp -= absorb(s, dmg, ev); p.invuln = PLAYER.hurtInvuln; p.calm = 0;
-        addRage(s, RAGE.taken * dmg / p.maxHp);
+        addRage(s, RAGE.hit + RAGE.taken * dmg / p.maxHp);
         ev.push({ type: 'hurt', damage: dmg }, shotHit(sh));
       }
     }
@@ -2285,7 +2285,7 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
     if (m.thorns) damageEnemy(s, e, m.thorns, norm(sub(e.pos, p.pos)), 1, false, 'thorns', 0, ev);
     const away = norm(sub(p.pos, e.pos)), push = d.poise ? 4 : 1.5;
     p.vel = { x: p.vel.x + away.x * push, z: p.vel.z + away.z * push };
-    addRage(s, RAGE.taken * dmg / p.maxHp);
+    addRage(s, RAGE.hit + RAGE.taken * dmg / p.maxHp);
     ev.push({ type: 'blocked', id: e.id, damage: dmg });
     return;
   }
@@ -2295,7 +2295,7 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   p.hp -= absorb(s, dmg, ev); p.invuln = PLAYER.hurtInvuln; p.calm = 0;
   const away = norm(sub(p.pos, e.pos)), push = d.poise ? 6 : 2;
   p.vel = { x: p.vel.x + away.x * push, z: p.vel.z + away.z * push };
-  addRage(s, RAGE.taken * dmg / p.maxHp);
+  addRage(s, RAGE.hit + RAGE.taken * dmg / p.maxHp);
   ev.push({ type: 'hurt', damage: dmg, ...(crush ? { crush: true as const } : {}) });
 }
 

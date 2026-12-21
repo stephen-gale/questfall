@@ -1701,9 +1701,10 @@ A slower weapon's swings take longer by its speed and hit harder by as much.
 ## Rage
 - A red bar under the (green) health bar, **0–100**, empty at the start of a run. **Before level 2 there's no rage at all** (nothing spends it: the bar is hidden and Charge,
   swings and hits give none); from level 2 (Heroic Strike, or the Hunter's Arcane Shot) it shows, starting from 0.
-- Built by your **main-hand swings** (3.2 per second of the swing: 5.8 a swing with a shield, 9 two-handed; the off
-  hand half as much), by **being hit** (40 × the share of your max health it took: a tenth of your health gives 4,
-  blocked hits too) and by **Charge** (15). Heroic Strike's and Cleave's swings give none.
+- Built by your **auto attacks** (main-hand swings and Auto Shots: 5 per second of the swing, so about 5 a second
+  however fast the weapon; the off hand half as much), by **being hit** (2 a blow, plus 40 × the share of your max
+  health it took: a blow for a tenth of your health gives 6, blocked hits too) and by **Charge** (15). Heroic Strike's
+  and Cleave's swings give none. Every class's bar (Focus, Mana, Energy) fills the same way.
 - It **never drains**: what you build stays for the rest of the run (no time pressure).
 - Every ability but Charge costs rage (above); Focused Rage takes 1 off each.
 
