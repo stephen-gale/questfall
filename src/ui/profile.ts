@@ -7,7 +7,7 @@ import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
 import type { RaceId } from './races';
 import type { Loadouts } from './loadout';
-import { COMPANIONS, COMPANION_WAS, isCompanion, type CompanionId } from '../engine/companions';
+import { COMPANION_WAS, isCompanion, type CompanionId } from '../engine/companions';
 import { FIRST_MOUNT, isMount, mountDef, mountNow, mountPrice, type MountId } from '../engine/mounts';
 
 const KEY = 'laststand-character';
@@ -282,16 +282,11 @@ export function spend(p: Profile, c: number): boolean {
 
 
 
-/** A companion yours (found, earned or bought); out with you at once if none is. False if you had it. */
+/** A companion yours (found or earned); out with you at once if none is. False if you had it. */
 export function addCompanion(p: Profile, id: CompanionId): boolean {
   if (p.pets?.includes(id)) return false;
   p.pets = [...(p.pets ?? []), id]; p.petOut ||= id; saveProfile(p);
   return true;
-}
-/** Buy a companion at the market, if your level's up to it and you can afford it. */
-export function buyCompanion(p: Profile, id: CompanionId): boolean {
-  const f = COMPANIONS[id].from;
-  return f.by === 'market' && !p.pets?.includes(id) && p.level >= f.level && spend(p, f.price) && addCompanion(p, id);
 }
 
 /** Riding, learnt from the trainer: Apprentice's (a Brown Horse with it), then Journeyman's, for the swift mounts. */

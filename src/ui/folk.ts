@@ -7,7 +7,7 @@ import type { Town } from '../engine/town';
 import type { Zone } from '../engine/world';
 import { SIGHT } from './world';
 import type { Vec } from '../engine/types';
-import { FOLK_HEIGHT, loadFolk, loop, makeFigure, type Figure, type FolkKey } from './models';
+import { FOLK_HEIGHT, loadFolk, loop, freeFigure, makeFigure, type Figure, type FolkKey } from './models';
 import { heightAt } from './terrain';
 import type { Eye } from './cull';
 
@@ -120,7 +120,7 @@ export class Folk {
     for (const o of [...this.out]) {
       const c = list.find(c => c.giver === o.giver && `${c.look}@${c.at.x.toFixed(1)},${c.at.z.toFixed(1)}` === o.key);
       if (c) { const m = c.mark; o.mark.visible = !!m; if (m && o.mark.material.map !== markTexture(m)) { o.mark.material.map = markTexture(m); o.mark.material.needsUpdate = true; markScale(o.mark, m); } continue; }
-      if (o.fig) this.away.remove(o.fig.root);
+      if (o.fig) { this.away.remove(o.fig.root); freeFigure(o.fig.root); }
       this.away.remove(o.mark); this.out.splice(this.out.indexOf(o), 1);
     }
     for (const c of list) {
@@ -165,10 +165,10 @@ export class Folk {
   reset(z: Zone) {
     const town: { x: number; z: number; folk: Town['folk'] } = z.town ?? { x: z.flight.at.x, z: z.flight.at.z, folk: [{ kind: 'folk_man_human', at: z.flight.at, face: z.flight.face, flight: true }] };
     this.town = town; this.reach = z.town ? Math.hypot(z.town.wide, z.town.deep) / 2 : 0;
-    for (const o of this.list) this.group.remove(o.fig.root);
+    for (const o of this.list) { this.group.remove(o.fig.root); freeFigure(o.fig.root); }
     for (const m of this.marks) this.group.remove(m);
-    for (const w of this.group.children.filter(o => o.name === 'flight')) this.group.remove(w); // (the flight master's wing)
-    if (this.mount) { this.group.remove(this.mount.root); this.mount = null; }
+    for (const w of this.group.children.filter(o => o.name === 'flight')) { this.group.remove(w); freeFigure(w); } // (the flight master's wing)
+    if (this.mount) { this.group.remove(this.mount.root); freeFigure(this.mount.root); this.mount = null; }
     this.list = []; this.marks = []; this.wing = null;
     // The flight master's gryphon, perched in its bed of hay beside him (Steve, 2026-12-17; the hay is the town's own
     // piece, lm_hay_roost): the Wildcrest Gryphon's model, idling, its feet sunk a little in the hay. Not one of the folk:

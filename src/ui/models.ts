@@ -239,6 +239,13 @@ const HERO = /^(knight|rogue|mage)(_[a-z]+)?$/, rounded = new Set<ModelKey>();
  *  comes into sight: a pack of ten used to stop the game while each was measured). */
 const boxes = new Map<ModelKey, THREE.Box3>();
 
+/** Done with a figure (its root off the scene): its skeletons' bone textures freed, which the graphics chip otherwise keeps for
+ *  good, thousands of them after a few zones (the bot playtest, 2026-12-23). Its materials stay: letting the last of a kind
+ *  go would build its shader again at the next one. */
+export function freeFigure(root: THREE.Object3D) {
+  root.traverse(o => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh) m.skeleton.dispose(); });
+}
+
 export function makeFigure(key: ModelKey, height?: number): Figure {
   const g = loaded.get(key)!;
   if (HERO.test(key) && !rounded.has(key)) { tessellateScene(g.scene); rounded.add(key); }

@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { asset } from './asset';
 import { dress } from './gearLook';
-import { makeFigure, loop, type ModelKey } from './models';
+import { freeFigure, makeFigure, loop, type ModelKey } from './models';
 import { ARMOUR_OF, armourType, type ClassId, type GearSlot, type Item, type Style } from '../engine/loot';
 
 /** Which piece an icon shows: the boots (on his right foot) or the gloves (his right hand). */
@@ -64,7 +64,7 @@ export class GearIcons {
   /** Dress him (again) as he is, and draw both icons. */
   dressAs(worn: Partial<Record<GearSlot, Item>>, style: Style, key: ModelKey, cls?: ClassId) {
     if (!this.renderer) return;
-    if (this.fig) this.scene.remove(this.fig.root);
+    if (this.fig) { this.scene.remove(this.fig.root); freeFigure(this.fig.root); }
     const f = makeFigure(key); dress(f, worn, style, cls);
     // Nothing in his hands (a sword or shield would hide the glove) and no quiver.
     for (const n of ['handslotl', 'handslotr']) f.root.getObjectByName(n)?.traverse(o => { if (o.name !== n) o.visible = false; });

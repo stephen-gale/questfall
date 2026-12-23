@@ -1,6 +1,6 @@
 // Companions (companions.ts): where each is found, once only, and that everyone can be.
 import { describe, expect, it } from 'vitest';
-import { COMPANIONS, COMPANION_WAS, COMPANION, COMPANION_IDS, companionDrop, companionInChest, companionsOfRift, type CompanionId } from './companions';
+import { COMPANIONS, COMPANION_WAS, COMPANION, COMPANION_IDS, companionDrop, companionsOfRift, type CompanionId } from './companions';
 import { ZONES, zone, zoneSeed } from './world';
 import { FOES, ACHIEVEMENTS, CATEGORIES } from '../ui/achievements';
 import { step } from './sim';
@@ -25,18 +25,15 @@ describe('companions', () => {
     for (const id of Object.values(COMPANION_WAS)) expect(COMPANION_IDS).toContain(id);
   });
   it('drops about as often as it says, a whelpling by its zone, and never one you have', () => {
-    const count = (have: string[], big = false) => { const n: Partial<Record<CompanionId, number>> = {}; for (let s = 0; s < 40000; s++) { const id = companionDrop('whelp', 'wetlands', have, s * 7919, big); if (id) n[id] = (n[id] ?? 0) + 1; } return n; };
+    const count = (have: string[], big = false) => { const n: Partial<Record<CompanionId, number>> = {}; for (let s = 0; s < 200000; s++) { const id = companionDrop('whelp', 'wetlands', have, s * 7919, big); if (id) n[id] = (n[id] ?? 0) + 1; } return n; };
     const n = count([]);
     expect(Object.keys(n)).toEqual(['crimsonwhelp']);
-    expect(n.crimsonwhelp! / 40000).toBeCloseTo(COMPANION.scarce, 2);
+    expect(n.crimsonwhelp! / 200000).toBeCloseTo(COMPANION.chance, 3);
     expect(count([], true).crimsonwhelp!).toBeGreaterThan(n.crimsonwhelp! * 7);
     expect(count(['crimsonwhelp'])).toEqual({});
     for (let s = 0, got = false; !got; s++) { const id = companionDrop('whelp', 'snow', [], s * 7919); if (id) { expect(id).toBe('azurewhelp'); got = true; } }
   });
-  it('chests hold what is left of theirs; a rift gives its own and those of easier ones', () => {
-    const all = COMPANION_IDS.filter(id => COMPANIONS[id].from.by === 'chest'), got = new Set<string>();
-    for (let s = 0; s < 2000; s++) { const id = companionInChest([], s * 7919); if (id) got.add(id); expect(companionInChest(all, s)).toBeNull(); }
-    expect([...got].sort()).toEqual([...all].sort());
+  it('a rift gives its own and those of easier ones', () => {
     expect(companionsOfRift(1, [])).toEqual(['corehound']);
     expect(companionsOfRift(10, ['corehound'])).toEqual(['spectraltiger', 'frosty', 'netherwhelp']);
   });
