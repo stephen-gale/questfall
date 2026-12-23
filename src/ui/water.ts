@@ -45,6 +45,8 @@ function wavesTex() {
 
 /** How far (cells) round the wet cells its sheet reaches: room for the wet ground and lava's glow. */
 const ROOM = 2;
+/** How far the sheet itself does (lava's glow lies on the ground round it; past this water's shows nothing). */
+const SHEET = { water: 1, lava: ROOM } as const;
 /** The soft field over a set of cells: red, wet (0.5 the shore); green, the same for `deep`; blue, wide, for how far out it is. */
 function field(cells: Set<string>, deep: Set<string>) {
   const ks = [...cells].map(k => k.split(',').map(Number));
@@ -68,9 +70,9 @@ function field(cells: Set<string>, deep: Set<string>) {
 }
 
 /** The sheet itself: a 4 m square over each cell that's wet or near it, in blocks so those off the screen aren't drawn. */
-function sheets(cells: Set<string>, middle: Set<string>): THREE.BufferGeometry[] {
+function sheets(cells: Set<string>, middle: Set<string>, room: number): THREE.BufferGeometry[] {
   const near = new Set<string>();
-  for (const k of cells) { const [x, z] = k.split(',').map(Number); for (let i = -ROOM; i <= ROOM; i++) for (let j = -ROOM; j <= ROOM; j++) near.add(`${x + i},${z + j}`); }
+  for (const k of cells) { const [x, z] = k.split(',').map(Number); for (let i = -room; i <= room; i++) for (let j = -room; j <= room; j++) near.add(`${x + i},${z + j}`); }
   for (const k of middle) near.delete(k);
   return blocked(near);
 }
@@ -96,14 +98,15 @@ const mat2 TURN = mat2(0.8, -0.6, 0.6, 0.8);`;
 
 const WATER = `{
   vec2 p = vWet; float t = uWetT * uStill;
-  vec4 lo = texture2D(tWaves, p / 23.0);
 #ifdef OPEN_SEA
   float f = 1.0, deep = 1.0, wide = 1.0, wet = 1.0, bank = 0.0;
 #else
   vec4 fd = texture2D(tField, (p - uField.xy) / uField.zw);
   float n0 = texture2D(tWaves, p / 9.0).a - 0.5, f = fd.r + n0 * 0.26 * (1.0 - abs(fd.r * 2.0 - 1.0));
+  if (f < 0.145) discard; // (dry: nothing of it to work out or light)
   float wet = smoothstep(0.48, 0.53, f), bank = smoothstep(0.14, 0.46, f), deep = smoothstep(0.25, 0.85, fd.g), wide = smoothstep(0.45, 0.98, fd.b);
 #endif
+  vec4 lo = texture2D(tWaves, p / 23.0);
   vec3 a = texture2D(tWaves, p / 7.3 + vec2(0.021, 0.013) * t).rgb, b = texture2D(tWaves, TURN * p / 4.4 - vec2(0.016, -0.023) * t).rgb;
   vec2 n = (a.xy + b.xy - 1.0);
   // (Rings going out from you as you wade.)
@@ -130,6 +133,7 @@ const LAVA = `{
   vec2 p = vWet; float t = uWetT;
   vec4 fd = texture2D(tField, (p - uField.xy) / uField.zw), lo = texture2D(tWaves, p / 19.0 + t * 0.002);
   float n0 = texture2D(tWaves, p / 7.0).a - 0.5, f = fd.r + n0 * 0.34 * (1.0 - abs(fd.r * 2.0 - 1.0));
+  if (f < 0.022) discard;
   float wet = smoothstep(0.47, 0.52, f);
   // Plates of crust drifting on the melt, a finer crazing on each; hotter where the noise says, and away from the shore.
   vec2 flow = vec2(0.010, 0.006) * t + (lo.rg - 0.5) * 0.22;
@@ -170,7 +174,7 @@ export function wetSheet(kind: 'water' | 'lava', cells: Set<string>, deep: Set<s
   // (The middle, where nothing shows through, is drawn solid, so the ground under it isn't drawn at all; deep water there is the open sea's, with no shore to work out.)
   const thick = kind === 'lava' ? cells : deep, middle = new Set([...thick].filter(k => { const [x, z] = k.split(',').map(Number); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (!thick.has(`${x + i},${z + j}`)) return false; return true; }));
   const out = new THREE.Group(), f = field(cells, deep);
-  for (const [geos, mat] of [[sheets(cells, middle), sheetMat(kind, look, f)], [blocked(middle), sheetMat(kind === 'water' ? 'sea' : kind, look, f, true)]] as const) for (const g of geos) {
+  for (const [geos, mat] of [[sheets(cells, middle, SHEET[kind]), sheetMat(kind, look, f)], [blocked(middle), sheetMat(kind === 'water' ? 'sea' : kind, look, f, true)]] as const) for (const g of geos) {
     const m = new THREE.Mesh(g, mat); m.position.y = y; m.renderOrder = order; m.receiveShadow = kind === 'water'; out.add(m);
   }
   return out;

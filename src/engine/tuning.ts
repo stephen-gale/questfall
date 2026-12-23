@@ -1,5 +1,5 @@
 // Every number that shapes how combat feels, in one place. Distances in metres, times in seconds.
-import type { ZoneId } from './maps/data';
+import type { ZoneId } from './maps/zones';
 
 import { GUARDIANS, GUARDIAN_IDS, guardianIn, type GuardianId } from './guardians';
 import { CLASS_SKILLS, SKILLS, skillOf, strikes, type SkillId } from './skills';
@@ -111,6 +111,7 @@ export const ZONE_LEVEL: Record<ZoneId, number> = {
   ragefire: 13, wailingcaverns: 17, cave: 17, shadowfang: 22, blackfathom: 24, stockade: 24, gnomeregan: 29, razorfenkraul: 29, scarletgraveyard: 28, scarletlibrary: 33, scarletarmoury: 35, scarletcathedral: 36,
   razorfendowns: 37, uldaman: 41, zulfarak: 44, maraudon: 46, sunkentemple: 50, blackrockdepths: 52, lowerblackrock: 55, upperblackrock: 57, diremauleast: 55, diremaulwest: 57, diremaulnorth: 57,
   crypt: 58, stratholmeliving: 58, stratholmedead: 58,
+  glassworks: 60,
 };
 
 
@@ -1266,6 +1267,9 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
  *  `reach` m of walking. The guardian comes out `near` m off you; the portal home has to be `away` m clear of you before it
  *  takes you. In the city the rift stands by the Wizard's Sanctum, `tap` m its reach. */
 export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, rares: 3, floor: 34, tiers: 10, hp: [1.25, 1.06] as const, hit: [1.4, 1.05] as const, steep: 5, gone: 1e9, tries: 10, reach: 100, clear: 13, town: 45, gate: [32, 60] as [number, number], gateClear: 11, room: 3, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5, beside: 5.5 };
+/** A raid's captain (ZoneMap.captains): the blues he leaves (or the odd epic, as a rare elite's), and what he fills of a
+ *  rift's bar on a floor that's his. */
+export const CAPTAIN = { drops: 2, rift: 20 };
 /** What a rift's guardian leaves, better the harder it was: always `drops` blues (another at each of these tiers), each an
  *  epic that stands alone `epic` of the time, `epicStep` likelier a tier; and a piece of a set you don't hold: the first
  *  set's from tier `from[0]`, the bigger one's instead from `from[1]`, `set` of the time at that tier and

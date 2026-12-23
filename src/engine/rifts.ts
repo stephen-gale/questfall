@@ -5,7 +5,7 @@
 import { rand } from './rng';
 import type { SetTier } from './loot';
 import { inTown } from './town';
-import { PASSIVE, PLAYER, RIFT, RIFT_LOOT, type EnemyType } from './tuning';
+import { CAPTAIN, PASSIVE, PLAYER, RIFT, RIFT_LOOT, isBoss, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { CELL, standable, type Zone } from './world';
 
@@ -85,4 +85,4 @@ export const riftBlow = (tier: number) => grown(RIFT.hit, tier);
 
 /** The bar filled by a kill: a whole pack is worth RIFT.pack whatever its size at your level, a rare elite RIFT.rare, a
  *  beast that leaves you be RIFT.passive. */
-export const riftWorth = (type: EnemyType, size: number, rare: boolean) => rare ? RIFT.rare : !fightable(type) ? RIFT.passive : RIFT.pack / Math.max(1, size);
+export const riftWorth = (type: EnemyType, size: number, rare: boolean) => isBoss(type) ? CAPTAIN.rift : rare ? RIFT.rare : !fightable(type) ? RIFT.passive : RIFT.pack / Math.max(1, size);

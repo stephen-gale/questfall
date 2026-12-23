@@ -9,7 +9,7 @@ import { CLASS_TALENTS, TREE_NAMES, TALENTS, ARCHER_TALENTS, MAGE_TALENTS, ROGUE
 import { GUARDIANS, GUARDIAN_IDS, type GuardianId } from './guardians';
 import type { Recent, State } from './types';
 import type { DungeonKind } from './world';
-import type { ZoneId } from './maps/data';
+import type { ZoneId } from './maps/zones';
 import { CLASS_BASE_STATS, CLASS_STAT_FX, OWN_RATING, PRIMARY, isRanged, levelFx, levelScale, ratingFor, type ClassId, type ItemKind, type Kit, type Style } from './loot';
 
 /** Everything that can change how the character plays, in plain units. Talents set them, and so do gear's stats. */
@@ -281,7 +281,7 @@ const ZEALOTS: EnemyType[] = ['duskzealot', 'duskdoomsayer', 'bandit', 'woodband
 const PROWLERS: EnemyType[] = ['wolf', 'worg', 'hyena', 'lion', 'lioness', 'tiger', 'panther', 'bear', 'canyonwolf', 'silvermane', 'fox', 'boar'];
 export const QUESTS: QuestDef[] = [
   // Each zone's guardian, waiting in its lair (guardians.ts): in place of the boss of its look.
-  ...GUARDIAN_IDS.map((g): QuestDef => ({ id: `guardian_${g}`, kind: 'boss', name: GUARDIANS[g].name, item: GUARDIANS[g].name, items: GUARDIANS[g].name, need: 1, chance: 1, from: [g], xp: 320, in: GUARDIANS[g].zone })),
+  ...GUARDIAN_IDS.filter(g => !GUARDIANS[g].captain).map((g): QuestDef => ({ id: `guardian_${g}`, kind: 'boss', name: GUARDIANS[g].name, item: GUARDIANS[g].name, items: GUARDIANS[g].name, need: 1, chance: 1, from: [g], xp: 320, in: GUARDIANS[g].zone })),
   { id: 'bones', kind: 'collect', name: 'Rattling Bones', item: 'Skeleton bone', items: 'Skeleton bones', need: 10, chance: 0.65, from: SKELETONS, xp: 260 },
   { id: 'ears', kind: 'collect', name: 'Goblin Trophies', item: 'Goblin ear', items: 'Goblin ears', need: 12, chance: 0.45, from: ['goblin', 'goblincaster'], xp: 260 },
   { id: 'pelts', kind: 'collect', name: 'Grey Pelts', item: 'Wolf pelt', items: 'Wolf pelts', need: 8, chance: 0.5, from: ['wolf'], xp: 260 },

@@ -3,7 +3,7 @@
 // boss. Till rifts are built, each is his zone's boss quest: waiting in the zone's lair with two of his kind (sim.ts
 // spawnBoss). Every zone's guardian, built or not, and the pictures each was made from: docs/guardians.md.
 import type { EnemyDef, EnemyType } from './tuning';
-import type { ZoneId } from './maps/data';
+import type { ZoneId } from './maps/zones';
 
 /** A guardian's signature move, used between blows. None needs a quick thumb: the area ones hit once and are paid for in
  *  health, and the casts are there to be interrupted (or stunned) for less of it. `every`: s between uses.
@@ -24,10 +24,14 @@ export type GuardianMove = { name: string; look: MoveLook } & (
 export type MoveLook = 'earth' | 'frost' | 'fire' | 'storm' | 'venom' | 'blood' | 'water';
 
 export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fozruk' | 'mosh' | 'vagash' | 'margol' | 'arikara' | 'arrachea' | 'brumeran' | 'oakenscowl' | 'besseleth' | 'murkdeep' | 'edana'
-  | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus' | 'vancleeve' | 'herod' | 'arugal' | 'drakkisath' | 'thredd' | 'caliph' | 'nathanos' | 'doane' | 'whitemane' | 'gandling' | 'gathilzog' | 'nekrosk' | 'kromzer' | 'mugthul' | 'gordokk' | 'taragamon' | 'helculer' | 'thalnus' | 'ukorz' | 'charlgah' | 'thaurisson' | 'tortheldrim' | 'araj' | 'amnennar' | 'kazzek' | 'azrethok' | 'thermaplugg' | 'hexx' | 'omen' | 'akumei' | 'archaedus' | 'theradris' | 'rivendere';
+  | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus' | 'vancleeve' | 'herod' | 'arugal' | 'drakkisath' | 'thredd' | 'caliph' | 'nathanos' | 'doane' | 'whitemane' | 'gandling' | 'gathilzog' | 'nekrosk' | 'kromzer' | 'mugthul' | 'gordokk' | 'taragamon' | 'helculer' | 'thalnus' | 'ukorz' | 'charlgah' | 'thaurisson' | 'tortheldrim' | 'araj' | 'amnennar' | 'kazzek' | 'azrethok' | 'thermaplugg' | 'hexx' | 'omen' | 'akumei' | 'archaedus' | 'theradris' | 'rivendere'
+  // (The raids': each one's last boss, then his captains.)
+  | 'kilnfather' | 'slagmaw' | 'brannoch' | 'cullet' | 'colossus';
 
 export interface Guardian {
   zone: ZoneId; name: string;
+  /** One of a raid's captains (ZoneMap.captains): no quest or rift of his own, both are the zone's guardian's. */
+  captain?: true;
   /** The mob whose body, blow and voice are his. */
   base: Exclude<EnemyType, GuardianId>;
   escort: EnemyType;
@@ -393,6 +397,32 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Unholy Aura', look: 'venom', every: 12, time: 1.6, radius: 5.5, hit: 1.2 },
     { kind: 'bolt', name: 'Shadow Bolt', look: 'storm', every: 13, time: 2, hit: 1.4, shot: 'shadow', speed: 11 },
     { kind: 'call', name: 'Raise Dead', look: 'venom', at: [0.65, 0.35], type: 'minion', n: 4 }] },
+  // The Drowned Glassworks (docs/raids.md), a raid of our own: the master who climbed into his furnace to keep it lit.
+  kilnfather: { zone: 'glassworks', name: 'The Kilnfather', base: 'infernal', escort: 'firehound', def: { hp: 2100, damage: 36, radius: 1.45, reach: 3.7, windup: 1.35, speed: 2.7 }, moves: [
+    { kind: 'nova', name: 'Open the Doors', look: 'fire', every: 11, time: 1.9, radius: 7, hit: 1.4 },
+    { kind: 'bolt', name: 'Gather and Throw', look: 'fire', every: 9, time: 2, hit: 1.4, shot: 'fireball', speed: 10 },
+    { kind: 'call', name: 'Rake the Coals', look: 'fire', at: [0.75, 0.5, 0.25], type: 'firehound', n: 3 },
+    { kind: 'enrage', name: 'White Heat', look: 'fire', below: 0.25, hit: 1.35 }] },
+  // The hound the stokers fed on slag.
+  slagmaw: { zone: 'glassworks', captain: true, name: 'Slagmaw', base: 'firehound', escort: 'firehound', def: { hp: 1400, damage: 28, radius: 0.75, reach: 2.4, windup: 0.95, speed: 4.4 }, moves: [
+    { kind: 'charge', name: 'Off the Chain', look: 'fire', every: 9, time: 0.8, from: 4.5, hit: 1.3 },
+    { kind: 'nova', name: 'Cough Up Cinders', look: 'fire', every: 11, time: 1.5, radius: 5, hit: 1.2 },
+    { kind: 'call', name: 'Whistle for the Litter', look: 'fire', at: [0.6, 0.3], type: 'firehound', n: 2 }] },
+  // The foreman, still running his shift.
+  brannoch: { zone: 'glassworks', captain: true, name: 'Foreman Brannoch', base: 'ironguard', escort: 'ironguard', def: { hp: 1550, damage: 31, radius: 0.67, reach: 2, windup: 1.1, speed: 3.2 }, moves: [
+    { kind: 'nova', name: 'Down Tools', look: 'earth', every: 10, time: 1.5, radius: 5, hit: 1.4 },
+    { kind: 'charge', name: 'Mind Your Backs', look: 'earth', every: 13, time: 0.9, from: 5, hit: 1.2 },
+    { kind: 'call', name: 'Next Shift', look: 'earth', at: [0.65, 0.3], type: 'ironguard', n: 2 }] },
+  // The mirror maker, gone looking for herself in the glass.
+  cullet: { zone: 'glassworks', captain: true, name: 'Sister Cullet', base: 'firebinder', escort: 'firebinder', def: { hp: 1350, damage: 28, radius: 0.67, reach: 1.7, windup: 1.05, speed: 3.2, ranged: { shot: 'waterbolt', speed: 11, range: 5 } }, moves: [
+    { kind: 'bolt', name: 'Splinter', look: 'frost', every: 8, time: 1.8, hit: 1.4, shot: 'waterbolt', speed: 13 },
+    { kind: 'nova', name: 'Seven Years', look: 'frost', every: 12, time: 1.7, radius: 6, hit: 1.3 },
+    { kind: 'heal', name: 'Mend the Pane', look: 'frost', every: 25, time: 3, below: 0.5, share: 0.06 }] },
+  // The works' masterpiece: a guard of green bottle glass, cast in one pour.
+  colossus: { zone: 'glassworks', captain: true, name: 'The Bottle Green Colossus', base: 'wargolem', escort: 'wargolem', def: { hp: 1750, damage: 34, radius: 1.13, reach: 3.2, windup: 1.4, speed: 2.5 }, moves: [
+    { kind: 'nova', name: 'Shatter', look: 'venom', every: 10, time: 1.8, radius: 6, hit: 1.4 },
+    { kind: 'charge', name: 'Rolling Pour', look: 'venom', every: 13, time: 1, from: 5, hit: 1.2 },
+    { kind: 'enrage', name: 'Crazed', look: 'venom', below: 0.3, hit: 1.3 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help
@@ -412,4 +442,4 @@ export const LEADER_MOVES: GuardianMove[] = [{ kind: 'nova', name: 'Crushing Blo
 export const movesFor = (e: { type: EnemyType; lead?: true }): GuardianMove[] | undefined => e.lead ? LEADER_MOVES : movesOf(e.type);
 export const movesOf = (t: EnemyType): GuardianMove[] | undefined => guardianOf(t)?.moves ?? OLD_BOSSES[t];
 /** A zone's guardian, if he's built. */
-export const guardianIn = (k: string): GuardianId | undefined => GUARDIAN_IDS.find(g => GUARDIANS[g].zone === k);
+export const guardianIn = (k: string): GuardianId | undefined => GUARDIAN_IDS.find(g => GUARDIANS[g].zone === k && !GUARDIANS[g].captain);

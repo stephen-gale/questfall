@@ -101,6 +101,24 @@ COATS = {
         (dict(hue=(20, 55), sat=(.3, 1)), ['1e1a0e', '4e4a2c', '84804e', 'b0a878'], .85)]),
     # Zaricotl: blue-black, red where the light catches the feathers.
     'zaricotl': ('vulture', [(dict(hue=(200, 260), sat=(.12, 1)), ['04060e', '14284a', '8a2020', 'e05038'], 1.7)]),
+    # The Drowned Glassworks' (docs/raids.md). The Kilnfather: soot-black clinker, the fire in him burnt up to white and blue.
+    'kilnfather': ('infernal', [
+        (dict(hue=(40, 180), sat=(.3, 1)), ['0c1c5a', '2a6ae0', '9adcff', 'ffffff'], 1.1),
+        (dict(), ['060608', '1c1a20', '3c363c', '6a605e'], .95)]),
+    # Slagmaw: cold slag, his fire gone violet-pink.
+    'slagmaw': ('firehound', [
+        (dict(hue=(345, 60), sat=(.55, 1), val=(.45, 1)), ['3a0830', 'b02078', 'ff70b0', 'ffe0f0'], 1),
+        (dict(), ['08080c', '24242e', '4c4a58', '84808e'], 1)]),
+    # Foreman Brannoch: a white apron and brass.
+    'brannoch': ('ironguard', [
+        (dict(hue=(340, 25), sat=(.5, 1)), ['3a362e', '8a8270', 'd0c8b0', 'f4eedc'], 1.3),
+        (dict(sat=(0, .22)), ['2a1a04', '7a5414', 'c89430', 'f4d880'], 1)]),
+    # Sister Cullet: silver and ice blue, as a mirror.
+    'cullet': ('firebinder', [
+        (dict(hue=(335, 40), sat=(.55, 1)), ['1a2a3c', '5a86a8', 'b0d8ec', 'f4fcff'], 1.3),
+        (dict(sat=(0, .22)), ['20242c', '6a7480', 'b8c4d0', 'ffffff'], 1.1)]),
+    # The Colossus: bottle glass, dark in the thick of it, bright at the edges.
+    'colossus': ('wargolem', [(dict(), ['021a10', '0a5a34', '34b070', 'c8ffdc'], 1)]),
     # Volchan: a giant of molten rock under grey ash.
     'volchan': ('giant', [
         (dict(sat=(0, .3)), ['0c0302', '4a0c04', 'b82c06', 'ff8420'], .92),

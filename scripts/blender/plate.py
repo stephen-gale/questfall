@@ -8,8 +8,8 @@
 #   4 Gravebone        (21-25) after Deathbone Guardian: blackened violet plate, ribbed, a hood-helm's ember slit
 #   5 Iron Vow         (26-30, the Warrior's own) after Valor (Tier 0): gunmetal and heavy gold, green gems, gold wings
 #   6 Sunforged        (26-30, the Paladin's own) after Lightforge (Tier 0): gold plate over crimson, a gold crown
-#   7 Ashen Crown      (the Warrior's epic) after Might (Tier 1): blued gunmetal, gold, great spiked pauldrons, horns
-#   8 Sunward Oath     (the Paladin's epic) after Lawbringer (Tier 1): gold and white plate, swept gold fins
+#   7 Might            (the Warrior's Tier 1) violet gunmetal laced with gold and blue diamonds, jagged discs and horns
+#   8 Lawbringer       (the Paladin's Tier 1) gold over quilted white, a faced helm between two great crescents, winged pads
 #
 # Each set: a helm, pauldrons, a chest piece, gauntlets, leggings and sabatons, skinned to the Knight's rig (worn over
 # his own body, which the game still recolours underneath).
@@ -28,6 +28,8 @@ import gnollkit as K
 from gnollkit import Part, V, tube, ball
 from armourkit import *
 from platekit import Sheet, sheet, worn, edged, engraved, rolled, value
+from tier1kit import *
+from leatherkit import own_cape, woven
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 SRC, OUT = args[0], args[1]
@@ -46,12 +48,13 @@ PAL = [
     dict(metal=0x3e3848, trim=0x6c5c7c, accent=0x2a2632, leather=0x241e28, cloth=0x3a2a3c, cloth2=0x5a2028, mail=0x4a4452, glow=0xff6a1e, emblem=None),  # Gravebone
     dict(metal=0x5c6068, trim=0xd4a43c, accent=0x40444c, leather=0x3a2a20, cloth=0x3a4a3a, cloth2=0x3a4a3a, mail=0x6a6e76, glow=0x4cff6a, emblem=None),  # Iron Vow
     dict(metal=0xdcae3c, trim=0xf4dc8a, accent=0xb88a28, leather=0x4a2a1c, cloth=0x9a1a26, cloth2=0x7a1420, mail=0xc8a050, glow=0xffd860, emblem='sun'),  # Sunforged
-    dict(metal=0x4a5466, trim=0xd0a440, accent=0x2e5ca8, leather=0x2a2224, cloth=0x2e5ca8, cloth2=0x22262e, mail=0x5a6272, glow=0x58b8ff, emblem=None),  # Ashen Crown
-    dict(metal=0xe2b442, trim=0xeceef2, accent=0xc08c2a, leather=0x4a3424, cloth=0xeceef2, cloth2=0xe2b442, mail=0xd0a850, glow=0xfff0b0, emblem=None),  # Sunward Oath
+    dict(metal=0x454860, trim=0xa88a44, accent=0x34373f, leather=0x2a2224, cloth=0x2f6f9c, cloth2=0x23252f, mail=0x4a4e60, glow=0x4aa8e8, emblem=None),  # Might
+    dict(metal=0xe0a62c, trim=0xf0c860, accent=0xd4d8e2, leather=0x8a5a24, cloth=0xc9ccd8, cloth2=0xe2b442, mail=0xc4c8d4, glow=0xfff0b0, emblem=None),  # Lawbringer
 ]
 # Swatches (row, col) on the 8 x 4 atlas
 METAL, METAL_D, TRIM, LEATHER, CLOTH, MAIL, QUILT, DARK = (0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7)
 SPIKE, BONE, CLOTH2, SCALE, TABARD, RIBS, GEM, ACCENT = (1, 0), (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7)
+ART1, ART2, ART3, ART4, ART5, ART6, SILVER = (3, 1), (3, 2), (3, 3), (3, 4), (3, 5), (3, 6), (2, 6)  # (the Tier 1 sets' own patterns)
 # (the sheets', platekit.py: a riveted one, one of the second metal, an engraved one, a helm's, a visor's, a rolled rim's)
 SHEET, SHEET2, ENGRAVED, HELM, VISOR, RIM = (2, 0), (2, 1), (2, 2), (2, 3), (2, 4), (2, 5)
 
@@ -147,6 +150,26 @@ def paint_atlas(p):
         out = np.where(mark, te[None, None] * (0.9 + 0.2 * v), out)
         return np.where(border, tb[None, None] * (0.9 + 0.2 * v), out)
     K.paint(TABARD, tabard)
+    for sw, fn in ART.get(p['glow'], {}).items(): K.paint(sw, fn)
+
+
+# The Tier 1 sets' patterns, by their glow's colour (tier1kit.py).
+_m, _s, _g, _b = 0x3c3f55, 0xb4b9c8, 0xb8974a, 0x3a86b8
+_w, _y, _d = 0xd0d4de, 0xe6ac30, 0xa8741a
+ART = {
+    0x4aa8e8: {SPIKE: worn(_s, 71, 0.62, 1.25), SILVER: edged(worn(_s, 72)),
+               ART1: edge_line(lattice(worn(_m, 73), _g, _b, nx=3, ny=1.5, w=0.075, every=2), _s, ((0.93, 0.05), (0.05, 0.04))),   # the breast: gold lattice, blue diamonds
+               ART2: edge_line(lattice(worn(_m, 74), _s, _b, nx=4, ny=0.55, w=0.06, every=2, phase=0.25), _g, ((0.08, 0.06), (0.92, 0.06))),   # bands of diamonds
+               ART3: edge_line(edged(worn(_b, 75, 0.5, 1.05)), _s, ((0.08, 0.035),)),      # blue enamel
+               ART4: studs(edged(worn(_m, 76)), _s, n=7, y=0.3),
+               ART6: cape_cloth(woven(0x26283a, 77, folds=3), _g, mark_diamonds)},
+    0xfff0b0: {SPIKE: worn(_y, 81, 0.62, 1.25), SILVER: edged(worn(_w, 82)),
+               ART1: chevrons(worn(_w, 83, wear=0.5), (_y, _y, _d), n=3, w=0.12, slope=0.42, reps=1, lo=0.05, hi=0.95),   # white crossed with gold chevrons
+               ART2: quilted(_w, 4, 3),
+               ART3: edge_line(chevrons(worn(_y, 85), (0xf6e0a0, _d), n=4, w=0.09, slope=0.5, reps=1), _d, ((0.5, 0.012),)),   # a feathered gold blade
+               ART4: edged(engraved(worn(_w, 86, wear=0.5), _y, 'flutes')), METAL: worn(_y, 87, wear=0.3), SHEET: edged(worn(_y, 88, wear=0.3), rivets=9), HELM: edged(worn(_y, 89, wear=0.3), under=0.02),
+               ART6: cape_cloth(woven(0xc6cad8, 90, folds=3), _d, mark_sun)},
+}
 
 
 # ── The sets ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -418,52 +441,144 @@ def build(c, rig, mats):
         arms(cuff=0.15)
         legs(under=CLOTH, flare=0.15)
 
-    # ═════════ 7 Ashen Crown (Might, the Warrior's Tier 1): blued gunmetal, gold, great spiked pauldrons, horns ═════════
-    elif c == 7:
-        helm(visor='slit', keel=0.17, comb=TRIM, brow=ENGRAVED)
-        p = P('head', matte)  # two great horns, up and back
-        horn(p, SPIKE, (0.36, -0.08, 1.98), (0.6, 0.1, 1), 0.55, 0.09, HEAD, curl=(-0.2, 0.5, 0.2))
-        done('head', p, mirror=True)
-        gem('head', (0, -0.63, 1.86), (0.045, 0.03, 0.045), HEAD)
-        pauldrons(4, 0.29, top=ENGRAVED, sw=SHEET2)
-        p = P('shoulders', matte)  # a bristle of curved silver spikes
-        for (x, y, z, d, L) in ((0.0, 0.0, 0.16, (0.15, 0, 1), 0.48), (0.08, 0.15, 0.13, (0.35, 0.6, 1), 0.36), (0.08, -0.15, 0.13, (0.35, -0.6, 1), 0.36), (0.22, 0.0, 0.1, (1, 0, 0.7), 0.34)):
-            horn(p, SPIKE, S + V(x, y, z), d, L, 0.075, ua(), curl=(0.5, 0, 0), sides=7)
+    # ── What the two Tier 1 sets share ──
+    def stand(m=None):  # (a shoulder piece that stands beside the head: tier1kit.SHO)
+        p = P('shoulders', m); p.anchor = 'upperarm.l'; return p
+    def lames(n, r, sw, rim=RIM):
+        p = P('shoulders')
+        for i in range(n, 0, -1): sheet(p, sw, ua(), Sheet((S.x + 0.07 + 0.05 * i, 0, 1.1), (-1, 0, 0.12), (0, 0, 1), r - 0.012 * i, r * 0.92 - 0.012 * i, [(0.085, 0.92), (0.03, 1.0), (-0.035, 1.06)], -118, 118), ns=9, rim=rim, rim_w=0.022)
         done('shoulders', p, mirror=True)
-        torso_plates(under=METAL_D, breast=ENGRAVED, hoops=3, tassets=3, tasset_sw=SHEET2)
-        belt(TRIM, h=0.07, buckle=METAL_D, gem=True)
-        arms(cuff=0.17, vambrace=SHEET2, spikes=3)
-        legs(knee=TRIM, spike_len=0.16, flare=0.16)
+    def cape(sw):
+        own_cape(objs, 'chest', 'Knight_Cape', sw, rig, matte, f'Plate_chest_{len(objs["chest"])}')
 
-    # ═════════ 8 Sunward Oath (Lawbringer, the Paladin's Tier 1): gold and white plate, swept gold fins ═════════
-    elif c == 8:
-        helm(visor='T', keel=0.1, comb=None, brow=ENGRAVED)
-        p = P('head')
-        tube(p, TRIM, [(0, -0.56, 1.86), (0, -0.42, 2.2), (0, -0.15, 2.4), (0, 0.15, 2.34)], [0.06, 0.06, 0.04, 0.0], HEAD, sides=4, squash=(0.4, 1))  # a raised brow ridge
-        done('head', p)
-        p = P('head')  # three swept gold fins on each side, like wings
-        for j, (l, up) in enumerate(((0.7, 0.75), (0.58, 0.45), (0.46, 0.2))):
-            tube(p, METAL, [(0.44, -0.06 + j * 0.06, 1.86 - j * 0.09), (0.55, 0.12 + j * 0.06, 2.0 + up * 0.3 - j * 0.05), (0.62, 0.34 + j * 0.04, 2.1 + up * 0.6)], [0.08, 0.065, 0.0], HEAD, sides=4, squash=(0.35, 1))
-        done('head', p, mirror=True)
-        gem('head', (0, -0.61, 1.88), (0.05, 0.03, 0.05), HEAD)
-        pauldrons(3, 0.27, top=ENGRAVED)
-        p = P('shoulders')  # sweeping up into fins
-        for j, y in enumerate((-0.12, 0.0, 0.12)):
-            tube(p, METAL, [S + V(0.08, y, 0.1), S + V(0.22, y * 1.3, 0.3), S + V(0.3, y * 1.6, 0.48 - 0.08 * abs(j - 1))], [0.07, 0.05, 0.0], ua(), sides=4, squash=(1, 0.35))
+    # ═════════ 7 Might (the Warrior's Tier 1): a jagged jaw guard, spiked discs with great horns, blue diamonds in gold ═════════
+    if c == 7:
+        p = P('head')  # a half helm: his crown bare between tall jagged side plates, a guard of silver teeth over the jaw
+        back = SH(0.45, 0.47, [(1.84, 0.98), (1.7, 1.03), (1.5, 1.04), (1.36, 1.06), (1.22, 1.17)], 66, 294)
+        sheet(p, ART4, HEAD, back, ns=14, thick=0.03, rim=SILVER, top_rim=True, rim_w=0.035)
+        jags(p, SPIKE, back, 1.82, [(74, 0.42), (98, 0.3), (126, 0.2), (153, 0.26), (180, 0.36), (207, 0.26), (234, 0.2), (262, 0.3), (286, 0.42)], 0.3, 0.17, HEAD, d=(1, 0.14), t=0.045)
+        jaw = SH(0.455, 0.5, [(1.44, 1.03), (1.37, 1.05, 0.03), (1.27, 1.0, 0.04), (1.18, 0.9, 0.02)], -78, 78, keel=0.07, kw=45)
+        sheet(p, SILVER, HEAD, jaw, ns=12, thick=0.03, rim=SPIKE, rim_w=0.03)
+        jags(p, SPIKE, jaw, 1.43, [(-66, 0.24), (-46, 0.15), (-27, 0.1), (27, 0.1), (46, 0.15), (66, 0.24)], 0.1, 0.17, HEAD, d=(1, 0.1), t=0.035)
+        jags(p, SPIKE, jaw, 1.22, [(0, 0.16), (-24, 0.1), (24, 0.1)], 0.1, 0.14, HEAD, d=(-1, 0.35), t=0.035)
+        band = SH(0.425, 0.475, [(1.96, 0.94), (1.9, 1.0), (1.84, 1.02)], -70, 70, keel=0.03)
+        sheet(p, METAL, HEAD, band, ns=12, rim=RIM, top_rim=True, rim_w=0.016)
+        jags(p, SPIKE, band, 1.95, [(0, 0.26)], 0.26, 0.13, HEAD, d=(1, 0.05), t=0.05)
+        emblem(p, ART3, back, 1.54, 180, 0.1, 0.14, HEAD, TRIM, out=0.02); done('head', p)
+        p = P('head'); emblem(p, GEM, band, 1.9, 0, 0.045, 0.06, HEAD, RIM); emblem(p, ART3, jaw, 1.31, 0, 0.05, 0.07, HEAD, RIM, out=0.03); done('head', p)
+
+        lames(3, 0.2, ART2)
+        p = stand()  # a great dished disc on each shoulder, its edge all broken teeth, a second plate riveted over the crown
+        q, ax = V(0.455, 0, 1.15), V(0.46, 0, 1).normalized()
+        dome_ = lambda r, q: Sheet(q, ax, (0, -1, 0), r, r * 1.02, [(r * 0.62, 0.3), (r * 0.55, 0.6), (r * 0.38, 0.86), (r * 0.12, 1.04), (-r * 0.12, 1.12)], 0, 360)
+        D = dome_(0.27, q); sheet(p, ART4, SHO, D, ns=16, rim=SPIKE, rim_w=0.045, rim_h=0.018, cap=0.17)
+        jags(p, SPIKE, D, -0.02, [(a, 0.13 if i % 2 else 0.2) for i, a in enumerate(range(0, 181, 26))], 0.2, 0.16, SHO, d=(0.4, 1), t=0.05)
+        D2 = dome_(0.19, q + ax * 0.085); sheet(p, METAL_D, SHO, D2, ns=14, rim=RIM, rim_w=0.03, rim_h=0.014, cap=0.125)
         done('shoulders', p, mirror=True)
-        torso_plates(under=METAL_D, breast=ENGRAVED, hoops=2, tassets=2, tasset_sw=SHEET2, gap=22)
-        gem('chest', (0, -0.36, 1.06), (0.05, 0.035, 0.06), CHEST)
-        p = P('chest', matte)  # a white loincloth
-        sheet(p, CLOTH, HIPS, Sheet((0, 0, 0), UP, FRONT, 0.33, 0.35, [(0.66, 1.0), (0.5, 1.07), (0.34, 1.16)], -25, 25), ns=5, thick=0.012); done('chest', p)
-        belt(METAL, h=0.07, buckle=TRIM, gem=True)
-        arms(cuff=0.165, vambrace=ENGRAVED)
-        legs(knee=TRIM, flare=0.155)
+        p = stand()  # and two great curved horns, collared in gold
+        for x, y, L, r in ((0.08, -0.12, 0.66, 0.085), (0.05, 0.13, 0.52, 0.07)):
+            great_horn(p, SPIKE, q + V(x, y, 0.09), (0.85, y * 1.4, 1), L, r, SHO, curl=(-1.0, -y * 1.5, 0.5), sides=9, n=7, bands=((0.1, TRIM, 1.35, 0.09), (0.21, TRIM, 1.22, 0.05)))
+        done('shoulders', p, mirror=True)
+
+        torso_plates(under=METAL_D, breast=ART1, hoops=3, tassets=0)
+        G = Sheet((0, 0.0, 0), UP, FRONT, 0.262, 0.262, [(1.27, 0.86), (1.2, 1.02), (1.14, 1.12)], 0, 360, back=0.21)
+        p = P('chest'); sheet(p, SILVER, CHEST, G, ns=18, rim=SPIKE, rim_w=0.02)  # a collar of broken silver
+        jags(p, SPIKE, G, 1.15, [(-58, 0.09), (-35, 0.12), (-13, 0.1), (13, 0.1), (35, 0.12), (58, 0.09)], 0.1, 0.12, CHEST, d=(-1, 0.25), t=0.03)
+        done('chest', p)
+        F = Sheet((0, 0, 0), UP, FRONT, 0.31, 0.32, [(1.08, 0.98), (0.94, 1.03), (0.72, 1.02)], -90, 90)
+        p = P('chest'); emblem(p, ART3, F, 1.0, 0, 0.085, 0.095, CHEST, TRIM)
+        for a in (-33, 33): emblem(p, ART3, F, 1.0, a, 0.055, 0.075, CHEST, SPIKE, out=0.015)
+        done('chest', p)
+        p = P('chest')  # a broad belt of linked gold diamonds
+        B = Sheet((0, 0, 0), UP, FRONT, 0.325, 0.33, [(0.73, 1.0), (0.68, 1.03), (0.63, 1.02)], 0, 360, back=0.25); sheet(p, METAL_D, HIPS, B, ns=18, rim=RIM, top_rim=True, rim_w=0.018)
+        for a in (-76, -46, 46, 76): emblem(p, METAL, B, 0.68, a, 0.062, 0.062, HIPS, TRIM, out=0.03)
+        emblem(p, METAL_D, B, 0.67, 0, 0.12, 0.105, HIPS, TRIM, out=0.035); emblem(p, GEM, B, 0.67, 0, 0.042, 0.042, HIPS, SPIKE, out=0.055)
+        done('chest', p)
+        T = lambda a0, a1, L, k=1.0: Sheet((0, 0, 0), UP, FRONT, 0.31 * k, 0.32 * k, [(0.68, 1.0), (0.56, 1.08), (0.68 - L, 1.2)], a0, a1, back=0.245)
+        p = P('chest')  # blue enamel between dark fluted plates over the thighs
+        for q_ in (-1, 1):
+            sheet(p, ART3, HIPS, T(*sorted((q_ * 9, q_ * 44)), 0.26), ns=4, rim=SPIKE, rim_w=0.02)
+            sheet(p, SHEET, HIPS, T(*sorted((q_ * 40, q_ * 96)), 0.22, 1.04), ns=5, rim=RIM)
+            sheet(p, SHEET, HIPS, T(*sorted((q_ * 100, q_ * 172)), 0.2), ns=5, rim=RIM)
+        sheet(p, SHEET, HIPS, T(-11, 11, 0.2, 1.03), ns=2, rim=RIM)
+        done('chest', p)
+        arms(cuff=0.17, vambrace=ART2)
+        p = P('hands')  # a second gold-bound cuff at the elbow, a diamond on the back of it
+        A = Sheet((0.545, 0, 1.107), (-1, 0, 0), UP, 0.155, 0.155, [(-0.05, 0.96), (0.0, 1.0), (0.05, 1.08)], 0, 360); sheet(p, SHEET, la(), A, ns=14, rim=TRIM, top_rim=True, rim_w=0.03, rim_h=0.016)
+        diamond(p, ART3, TRIM, (0.63, -0.03, 1.27), (0, -0.2, 1), (1, 0, 0), 0.05, 0.07, la())
+        done('hands', p, mirror=True)
+        legs(knee=TRIM, greave=SHEET, flare=0.15)
+        lx = 0.171; p = P('feet')  # boots flaring into heavy gold cuffs at the knee, a blue stud down the shin
+        for z, r in ((0.262, 0.152), (0.205, 0.138)): sheet(p, TRIM, ll(), Sheet((lx, -0.005, 0), UP, FRONT, r, r * 1.02, [(z + 0.03, 1.05), (z, 1.0), (z - 0.035, 0.94)], 0, 360, keel=0.015), ns=14, thick=0.025, rim=RIM, top_rim=True, rim_w=0.014, rim_h=0.009)
+        diamond(p, ART3, SPIKE, (lx, -0.158, 0.125), (0, -1, 0.1), UP, 0.036, 0.05, ll())
+        done('feet', p, mirror=True)
+        cape(ART6)
+
+    # ═════════ 8 Lawbringer (the Paladin's Tier 1): gold over quilted white, a faced helm between crescents, winged pads ═════════
+    elif c == 8:
+        p = P('head')  # a closed helm with a face worked in it: a brow, a long nose, cheeks either side of a slot at the mouth
+        sheet(p, HELM, HEAD, SH(0.44, 0.49, [(2.12, 0.3), (2.05, 0.62), (1.95, 0.86), (1.84, 0.98)], 0, 360, keel=0.03), ns=18, cap=2.18)
+        sheet(p, SHEET, HEAD, SH(0.44, 0.46, [(1.88, 0.98), (1.7, 1.03), (1.45, 1.04), (1.3, 1.08), (1.2, 1.16)], 76, 284), ns=12, rim=RIM, rim_w=0.035)
+        sheet(p, SILVER, HEAD, SH(0.45, 0.505, [(1.9, 0.96), (1.83, 1.05, 0.04), (1.76, 1.05, 0.05)], -98, 98, keel=0.05, kw=60), ns=14, rim=RIM, top_rim=True, rim_w=0.022)
+        for q in (-1, 1): sheet(p, SHEET, HEAD, SH(0.452, 0.51, [(1.68, 1.03, 0.02), (1.56, 1.08, 0.05), (1.42, 1.04, 0.05), (1.3, 0.96, 0.03), (1.2, 0.86, 0.0)], *sorted((q * 7, q * 94)), keel=0.06, kw=60), ns=8, rim=RIM, top_rim=True, rim_w=0.022)
+        plaque(p, METAL, RIM, [(-0.05, 0.2), (0.05, 0.2), (0.035, 0.0), (0.075, -0.1), (0.0, -0.15), (-0.075, -0.1), (-0.035, 0.0)], (0, hy - 0.585, 1.62), (1, 0, 0), (0, -0.12, 1), HEAD, thick=0.07, rim_w=0.016)
+        emblem(p, SILVER, SH(0.44, 0.46, [(1.88, 0.98), (1.7, 1.03), (1.45, 1.04), (1.2, 1.16)], 76, 284), 1.56, 180, 0.16, 0.22, HEAD, TRIM, out=0.02, pts=((0, -1), (0.6, -0.3), (1, 0.7), (0, 0.4), (-1, 0.7), (-0.6, -0.3)))
+        done('head', p)
+        p = P('head', matte); sheet(p, DARK, HEAD, SH(0.42, 0.485, [(1.86, 1.0), (1.6, 1.03), (1.2, 0.86)], -98, 98), ns=8); done('head', p)
+        p = P('head')  # the two great crescents, rising either side and turning in at the tips, and a spike at the brow between them
+        cres = [(0.0, -0.2), (0.13, -0.12), (0.225, 0.06), (0.26, 0.26), (0.21, 0.48), (0.05, 0.68), (0.065, 0.53), (0.0, 0.46), (0.06, 0.33), (0.05, 0.16), (-0.02, 0.04), (-0.1, -0.03)]
+        plaque(p, ART3, TRIM, cres, (0.4, hy - 0.05, 1.92), (1, 0.12, 0.08), (0.1, 0.1, 1), HEAD, thick=0.05, rim_w=0.035, rim_h=0.014, back=METAL)
+        plaque(p, SILVER, TRIM, [(0, -0.12), (0.07, -0.02), (0.05, 0.12), (-0.05, 0.12), (-0.07, -0.02)], (0.462, hy - 0.05, 1.78), (0, 1, 0), (0.1, 0, 1), HEAD, thick=0.05, rim_w=0.02)
+        done('head', p, mirror=True)
+        p = P('head'); plaque(p, ART3, TRIM, [(-0.085, 0.0), (0.0, -0.1), (0.085, 0.0), (0.05, 0.16), (0.0, 0.42), (-0.05, 0.16)], (0, hy - 0.5, 1.94), (1, 0, 0), (0, 0.2, 1), HEAD, thick=0.05, rim_w=0.02); done('head', p)
+
+        lames(3, 0.19, ART2, rim=TRIM)
+        q = V(0.42, 0, 1.13); ax = V(0.42, 0, 1).normalized()
+        p = stand()
+        sheet(p, ART4, SHO, Sheet(q, ax, (0, -1, 0), 0.225, 0.235, [(0.14, 0.3), (0.12, 0.62), (0.075, 0.9), (0.01, 1.05), (-0.045, 1.08)], 0, 360), ns=16, rim=TRIM, rim_w=0.04, rim_h=0.018, cap=0.155)
+        done('shoulders', p, mirror=True)
+        p = stand()  # wings: blades of gold fanned up and out behind the cap, the longest highest
+        for i, (a, L, w) in enumerate(((66, 0.6, 0.16), (44, 0.52, 0.15), (22, 0.43, 0.14), (0, 0.33, 0.125))):
+            d = V(math.cos(math.radians(a)), 0.0, math.sin(math.radians(a))); y = 0.055 - 0.035 * i
+            f = [(0, -0.4 * w), (0.55 * L, -0.55 * w), (L, 0.1 * w), (0.8 * L, 0.35 * w), (0.84 * L, 0.62 * w), (0.55 * L, 0.55 * w), (0, 0.5 * w)]
+            plaque(p, ART3, TRIM, f, q + d * 0.06 + V(0, y, 0.03), d, V(0, -1, 0).cross(d) * -1, SHO, thick=0.03, rim_w=0.024, rim_h=0.01, back=METAL)
+        done('shoulders', p, mirror=True)
+        p = stand(); plaque(p, SILVER, TRIM, [(-0.1, 0.06), (0.0, 0.12), (0.1, 0.06), (0.075, -0.07), (0.0, -0.13), (-0.075, -0.07)], q + V(0.09, -0.21, 0.02), (1, 0.4, -0.25), (0.25, 0.1, 1), SHO, thick=0.035, rim_w=0.028); done('shoulders', p, mirror=True)
+
+        torso_plates(under=ART2, breast=ART4, hoops=0, tassets=0)
+        p = P('chest')  # white below the breast, crossed by gold chevrons; a gold shield on it
+        sheet(p, ART1, {'spine': 0.7, 'chest': 0.3}, Sheet((0, 0, 0), UP, FRONT, 0.288, 0.292, [(0.92, 0.98), (0.8, 1.0), (0.68, 1.0)], 0, 360, back=0.23), ns=18, thick=0.02)
+        F = Sheet((0, 0, 0), UP, FRONT, 0.31, 0.325, [(1.16, 0.9), (1.0, 1.03), (0.72, 1.01)], -90, 90)
+        emblem(p, SILVER, F, 0.99, 0, 0.115, 0.13, CHEST, TRIM, pts=((0, -1.15), (0.75, -0.35), (1, 0.6), (0.4, 0.75), (0, 1.0), (-0.4, 0.75), (-1, 0.6), (-0.75, -0.35)))
+        for a in (-40, 40): emblem(p, METAL, F, 1.02, a, 0.05, 0.1, CHEST, TRIM, out=0.012)
+        done('chest', p); gem('chest', F.at(0, *F.row_at(1.0), 0.045), (0.032, 0.02, 0.042), CHEST)
+        belt(TRIM, h=0.075, buckle=None, gem=True)
+        p = P('chest')  # tassets: gold leaves over white
+        T = lambda a0, a1, L, k=1.0: Sheet((0, 0, 0), UP, FRONT, 0.31 * k, 0.32 * k, [(0.68, 1.0), (0.56, 1.08), (0.68 - L, 1.2)], a0, a1, back=0.245)
+        for q_ in (-1, 1):
+            sheet(p, ART2, HIPS, T(*sorted((q_ * 8, q_ * 60)), 0.25), ns=5, rim=TRIM, rim_w=0.026)
+            sheet(p, SHEET, HIPS, T(*sorted((q_ * 54, q_ * 112)), 0.23, 1.04), ns=5, rim=TRIM, rim_w=0.022)
+            sheet(p, ART2, HIPS, T(*sorted((q_ * 116, q_ * 174)), 0.2), ns=5, rim=TRIM, rim_w=0.022)
+            emblem(p, METAL, T(-90, 90, 0.25, 1.02), 0.56, q_ * 32, 0.05, 0.1, HIPS, TRIM, pts=((0, -1.2), (0.6, -0.2), (1, 0.8), (0, 0.5), (-1, 0.8), (-0.6, -0.2)))
+        done('chest', p)
+        arms(cuff=0.17, under=ART2, vambrace=ART1)
+        p = P('hands')  # a gold cuff flared into two points at the elbow
+        A = Sheet((0.56, 0, 1.107), (-1, 0, 0), UP, 0.15, 0.15, [(-0.045, 0.95), (0.0, 1.0), (0.05, 1.12)], 0, 360); sheet(p, METAL, la(), A, ns=14, rim=TRIM, top_rim=True, rim_w=0.022, rim_h=0.012)
+        jags(p, SPIKE, A, 0.045, [(-48, 0.12), (0, 0.17), (48, 0.12)], 0.14, 0.12, la(), d=(1, 0.35), t=0.035)
+        done('hands', p, mirror=True)
+        legs(under=ART2, knee=TRIM, greave=SILVER, flare=0.15)
+        lx = 0.171; p = P('feet')  # winged gold knees, a gold leaf up each white greave
+        K_ = Sheet((lx, -0.005, 0), UP, FRONT, 0.145, 0.15, [(0.285, 1.08), (0.245, 1.0), (0.2, 0.93)], 0, 360, keel=0.02); sheet(p, METAL, ll(), K_, ns=14, thick=0.025, rim=TRIM, top_rim=True, rim_w=0.016)
+        jags(p, SPIKE, K_, 0.28, [(-62, 0.09), (0, 0.13), (62, 0.09)], 0.1, 0.1, ll(), d=(1, 0.3), t=0.03)
+        plaque(p, METAL, TRIM, [(0, -0.07), (0.04, 0.0), (0.05, 0.07), (0, 0.045), (-0.05, 0.07), (-0.04, 0.0)], (lx, -0.155, 0.135), (1, 0, 0), UP, ll(), thick=0.02, rim_w=0.013, rim_h=0.007)
+        done('feet', p, mirror=True)
+        cape(ART6)
 
     return join_slots(objs, 'Plate')
 
 
 def drop(c):  # the preview: his own helmet off under a helm, his spare weapons gone, no cape over the gambeson
-    return ['Badge_Shield', 'Rectangle_Shield', 'Spike_Shield', '1H_Sword_Offhand', '2H_Sword', 'Knight_Helmet'] + (['Knight_Cape'] if c == 0 else [])
+    return ['Badge_Shield', 'Rectangle_Shield', 'Spike_Shield', '1H_Sword_Offhand', '2H_Sword', 'Knight_Helmet'] + (['Knight_Cape'] if c in (0, 7, 8) else [])
 
 
 make_sets('plate', SRC, OUT, CLASSES, PAL, paint_atlas, build, drop, atlas=(1024, 512), shine=(0.2, 0.5), girth=('Knight_Body', 'Knight_ArmLeft', 'Knight_LegLeft'))

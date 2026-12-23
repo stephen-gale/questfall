@@ -254,7 +254,7 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   if (helm) helm.visible = !!worn.head && set.head === undefined;
   wearFace(f, 'plate', set.head, set.head === undefined && !!worn.head); // (his own helmet is a closed one)
   if (!raceSkin(f).race) blackHair(f.body.getObjectByName('Knight_Head') as THREE.Mesh | undefined); // (a race's hair is painted its own colour)
-  if (cape) cape.visible = !!worn.chest && set.chest !== 0;
+  if (cape) cape.visible = !!worn.chest && set.chest !== 0 && set.chest !== 7 && set.chest !== 8; // (the Tier 1 chests have capes of their own)
   // His own pieces mark where things go (three.js loads 'handslot.r' as 'handslotr'); the off-hand and two-handed
   // swords are only markers.
   const sword = f.body.getObjectByName('1H_Sword'), shield = f.body.getObjectByName('Round_Shield');
@@ -341,9 +341,9 @@ function coat(f: Figure, o: THREE.Object3D, cls?: ClassId) {
  *  faces leave them showing. A new set with such a helm goes here. */
 type Covers = Record<'hair' | 'ears' | 'nose', readonly number[]>;
 const COVERS: Record<'plate' | 'leather' | 'cloth', Covers> = {
-  plate: { hair: [1, 3, 4, 5, 7, 8], ears: [0, 1, 2, 3, 4, 5, 6, 7, 8], nose: [1, 3, 4, 5, 7, 8] },
+  plate: { hair: [1, 3, 4, 5, 7, 8], ears: [0, 1, 2, 3, 4, 5, 6, 7, 8], nose: [1, 3, 4, 5, 8] },
   leather: { hair: [4, 5, 6, 8, 9], ears: [4, 5, 6, 8, 9], nose: [1, 5, 8] },
-  cloth: { hair: [1, 3, 4, 7, 14, 16, 17], ears: [1, 3, 4, 7, 8, 11, 12, 14, 15, 16, 17], nose: [3, 7] },
+  cloth: { hair: [1, 3, 4, 7, 12, 14, 16, 17], ears: [1, 3, 4, 7, 8, 12, 14, 15, 16, 17], nose: [3, 7] },
 };
 /** Show a race's own features (scripts/blender/race.py) unless the helm of set `n` covers them (`closed`: a helm of no
  *  set that covers everything). Ears and nose are the gnomes': the elves' long ears stand out of a helm, as WoW's. */
