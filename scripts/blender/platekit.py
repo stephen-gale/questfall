@@ -22,7 +22,7 @@ class Sheet:
         self.rows = [(r[0], r[1], r[2] if len(r) > 2 else 0.0) for r in rows]
         self.a0, self.a1, self.back = a0, a1, back
 
-    def at(self, a, z, s, fwd, out=0.0):
+    def at(self, a, z, s, fwd=0.0, out=0.0):
         """The point at angle a (degrees) on a row, `out` metres off the surface."""
         r = math.radians(a); a = (a + 180) % 360 - 180
         push = (self.keel * s + fwd) * max(0.0, 1 - abs(a) / self.kw)

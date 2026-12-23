@@ -675,7 +675,7 @@ for (const [key, m] of Object.entries(MODELS)) {
     head.getParentNode()?.addChild(node);
     await doc.transform(unpartition()); // (one buffer, as a .glb needs)
   }
-  for (let n = 0; m.sets && n < 13; n++) { // (a set per class, then the classes' own: as many as were built)
+  for (let n = 0; m.sets && n < 18; n++) { // (a set per class, then the classes' own: as many as were built)
     const file = `${process.env.MOBS ?? 'mobs'}/${m.setsDir ?? m.sets}/${m.sets}_${n}.glb`;
     if (n >= 6 && !existsSync(file)) break;
     const pd = await io.read(file);
@@ -730,9 +730,9 @@ for (const [key, m] of Object.entries(MODELS)) {
   if (extra.length) { ual ??= await io.read(`${process.env.UAL ?? 'universal_animation'}/Unreal-Godot/UAL1_Standard.glb`); addUal(doc, ual, extra); }
   if (m.simplify) { await MeshoptSimplifier.ready; await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: m.simplify, error: 0.005 })); } // (the Pirate Kit's people: 10,000–15,000 triangles each)
   await doc.transform(resample(), prune(), dedup(), weld(),
-    // (plate's and leather's painted atlases, plate_N and leather_N, are finer than the rest and grained, so not lossless: 1024 across, under 100 KB)
-    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], lossless: true, pattern: /^(?!(plate|leather)_)/ }),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024], quality: 88, pattern: /^(plate|leather)_/ }), prune());
+    // (the armour sets' painted atlases, plate_N, leather_N and cloth_N, are finer than the rest and grained, so not lossless: 1024 across, under 100 KB)
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], lossless: true, pattern: /^(?!(plate|leather|cloth)_)/ }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024], quality: 88, pattern: /^(plate|leather|cloth)_/ }), prune());
   await doc.transform(smoothNormals(creaseFor(key)), meshopt({ encoder: MeshoptEncoder })); // (faceting smoothed out: smooth.mjs)
   const out = `public/models/${key}.glb`;
   await io.write(out, doc);

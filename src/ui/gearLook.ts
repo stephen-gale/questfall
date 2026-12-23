@@ -286,6 +286,8 @@ function classOf(f: Figure, worn: Partial<Record<GearSlot, Item>>): ClassId | un
     for (const [c, set] of Object.entries(EPIC_SETS)) if (Object.values(set.pieces).some(p => p?.name === it.name)) return c as ClassId;
   return undefined;
 }
+/** Where mail's shared sets start among cloth's (scripts/blender/cloth.py: the Shaman's mail is drawn on the same body). */
+const MAIL_SETS = 13;
 /** The set each piece of `kind` worn shows: its class (bracket)'s shared set, or in the last class and for an epic set's piece,
  *  `cls`'s own (CLASS_SETS). */
 export function setOf(worn: Partial<Record<GearSlot, Item>>, kind: 'plate' | 'leather' | 'cloth' = 'plate', cls?: ClassId): Partial<Record<GearSlot, number>> {
@@ -295,8 +297,7 @@ export function setOf(worn: Partial<Record<GearSlot, Item>>, kind: 'plate' | 'le
     const t = it && armourType(it);
     if (!it || (t !== kind && !(kind === 'cloth' && t === 'mail'))) continue;
     const b = bracketOf(it.level);
-    const n = own && isSetPiece(it) ? own.epic : own && b === 5 ? own.own : b;
-    if (t === 'mail' && n === b) continue; // (mail has no shared sets of its own yet: only the Shaman's Tier 0 and Tier 1 show)
+    const n = own && isSetPiece(it) ? own.epic : own && b === 5 ? own.own : t === 'mail' ? (b === 5 ? 8 : MAIL_SETS + b) : b;
     out[slot] = n;
   }
   return out;
@@ -317,7 +318,7 @@ type Covers = Record<'hair' | 'ears' | 'nose', readonly number[]>;
 const COVERS: Record<'plate' | 'leather' | 'cloth', Covers> = {
   plate: { hair: [1, 3, 4, 5, 7, 8], ears: [0, 1, 2, 3, 4, 5, 6, 7, 8], nose: [1, 3, 4, 5, 7, 8] },
   leather: { hair: [4, 5, 6, 8, 9], ears: [4, 5, 6, 8, 9], nose: [1, 5, 8] },
-  cloth: { hair: [1, 3, 4, 7], ears: [1, 3, 4, 7], nose: [3, 7] },
+  cloth: { hair: [1, 3, 4, 7, 14, 16, 17], ears: [1, 3, 4, 7, 8, 11, 12, 14, 15, 16, 17], nose: [3, 7] },
 };
 /** Show a race's own features (scripts/blender/race.py) unless the helm of set `n` covers them (`closed`: a helm of no
  *  set that covers everything). Ears and nose are the gnomes': the elves' long ears stand out of a helm, as WoW's. */
@@ -360,7 +361,7 @@ function noseless(g: THREE.BufferGeometry): THREE.BufferGeometry {
   return out;
 }
 /** How many sets of each kind a model can hold (a shared one per class, then the classes' own). */
-export const SETS = 13;
+export const SETS = 18;
 
 /** The Archer: leather on the Rogue (only leather goes on; anything else is ignored), each piece its class's own set
  *  over the recoloured body (a headband, a cap or a hood for a helm), her bow (in
@@ -415,7 +416,7 @@ function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   wearFace(f, 'cloth', set.head);
   const hat = f.body.getObjectByName('Mage_Hat'), cape = f.body.getObjectByName('Mage_Cape');
   if (hat) hat.visible = false;
-  if (cape) cape.visible = !!mine(worn.chest);
+  if (cape) cape.visible = !!mine(worn.chest) && set.chest === undefined; // (each cloth or mail set's chest has a cape of its own)
   // Her staff or wand (her own models), the one she fights with showing, in its class's colours and size.
   const r = worn.ranged?.kind === 'ranged' && (worn.ranged.weapon === 'staff' || worn.ranged.weapon === 'wand') ? worn.ranged : undefined;
   // From the second class on (and an epic), the staff or wand is its own model (lookOf), held where her own one sits.
