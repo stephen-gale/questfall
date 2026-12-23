@@ -1301,17 +1301,18 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
  *  floor has given `floor` of it the arrow leads on to the next one's portal (open from the start), `gate` m of walking
  *  from where you step out; you step in within `step` m. Nothing killed in a rift comes back (`gone` s).
  *  How hard (`tiers` of them, picked before going in): each tier's mobs have `hp` × the last's health and hit `hit` × as hard,
- *  up to tier `steep` (meant to be too much in rares, and to be had in the first epic set), then the second of each a tier (X to be had in the whole of that set, Steve 2026-12-23: X is where the next one is).
+ *  up to tier `steep` (meant to be too much in rares, and to be had in the first epic set), then the second of each a tier (X to be had in the whole of that set, Steve 2026-12-23: X is where the next one is),
+ *  and past `late` the third: a new set every ten (Steve 2026-12-23), XX to be had in X's, XXX in XX's and XL in XXX's.
  *  Where you step out: `clear` m off any camp, `town` off the settlement, the best of `tries` places for mobs within
  *  `reach` m of walking. The guardian comes out `near` m off you; the portal home has to be `away` m clear of you before it
  *  takes you. In the city the rift stands by the Wizard's Sanctum, `tap` m its reach. */
-export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, rares: 3, floor: 34, tiers: 10, hp: [1.25, 1.06] as const, hit: [1.4, 1.05] as const, steep: 5, gone: 1e9, tries: 10, reach: 100, clear: 13, town: 45, gate: [32, 60] as [number, number], gateClear: 11, room: 3, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5, beside: 5.5 };
+export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, rares: 3, floor: 34, tiers: 40, hp: [1.25, 1.06, 1.025] as const, hit: [1.4, 1.05, 1.01] as const, steep: 5, late: 10, gone: 1e9, tries: 10, reach: 100, clear: 13, town: 45, gate: [32, 60] as [number, number], gateClear: 11, room: 3, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5, beside: 5.5 };
 /** What a rift's guardian leaves, better the harder it was: always `drops` blues (another at each of these tiers), each an
- *  epic that stands alone `epic` of the time, `epicStep` likelier a tier; and a piece of a set you don't hold: the first
- *  set's from tier `from[0]`, the bigger one's instead from `from[1]`, `set` of the time at that tier and
+ *  epic that stands alone `epic` of the time, `epicStep` likelier a tier; and a piece of a set you don't hold: each
+ *  set's from its tier in `from`, till the next one's, `set` of the time at that tier and
  *  `setStep` more each tier above, to `most`. `blue`: how much likelier a rift's other drops are blue,
- *  a tier; `coin`: how much more coin its mobs carry, a tier. */
-export const RIFT_LOOT = { drops: [1, 4, 8], epic: 0.1, epicStep: 0.03, from: [1, 10], set: [0.25, 0.5], setStep: 0.05, most: 0.5, blue: 0.15, coin: 0.15 };
+ *  a tier; `coin`: how much more coin its mobs carry, a tier (these and the epics by `late` of a tier past RIFT.late). */
+export const RIFT_LOOT = { drops: [1, 4, 8], epic: 0.1, epicStep: 0.03, from: [1, 10, 20, 30, 40], set: [0.25, 0.5, 0.5, 0.5, 0.5], setStep: 0.05, most: 0.5, blue: 0.15, coin: 0.15, late: 0.4 };
 
 /** At most this many enemies swing at you at once; the rest circle, waiting their turn. */
 export const ATTACKERS = 7;
@@ -1470,12 +1471,12 @@ export const MONEY = {
    *  The first comes at level 2 for 10 copper (OPENING.coin sees to it). (1.2 till the later skills came, 2026-12-23:
    *  half as many again to buy, for about the same in all.) */
   train: (level: number) => { const c = pace(level) ** 2 * 0.7, step = c < 100 ? 10 : c < 1000 ? 50 : 100; return Math.max(10, Math.round(c / step) * step); },
-  /** Apprentice Riding (from MOUNT_LEVEL), bought from your trainer: the big thing to save up for. With the first mount (`mount`), 2 gold in all. */
-  riding: 15000,
+  /** Apprentice Riding (from MOUNT_LEVEL), bought from your trainer: the big thing to save up for. (Steve 2026-12-23, over a gold in hand in his 20s: 4 gold, and 1 for the mount.) */
+  riding: 40000,
   /** Journeyman Riding (from SWIFT_LEVEL): the next one, "expensive (like WoW's epic riding)". */
-  swiftRiding: 150000,
+  swiftRiding: 160000,
   /** A mount at the market, ordinary and swift (mounts.ts). */
-  mount: 5000, swiftMount: 30000,
+  mount: 10000, swiftMount: 40000,
 };
 /** The folk who carry money (MONEY.coin): people of every kind, not beasts, spirits or the mindless dead. */
 export const COIN_FOLK = new Set<string>(['magnataur', 'wolvar', 'gorloc', 'vrykul', 'vrykulmaiden', 'vrykulseer', 'irondwarf', 'ironrunner', 'drakkari', 'drakkarioracle', ...RIVAL_TYPES, 'bandit', 'woodbandit', 'banditmage', 'footpad', 'shadowmage', 'crusader', 'inquisitor', 'duskzealot', 'duskdoomsayer', 'pactwarlock', 'pactenforcer',

@@ -1,0 +1,80 @@
+// The class sets of Tiers 2, 2.5 and 3, and two helms and shoulders of Tier 0 and 0.5 (Steve 2026-12-23: "a census of all tiers from vanilla and build them", "every 10
+// rifts"): each is a file of its own on each race's body (scripts/blender/tiers.py, scripts/build-tiers.mjs), fetched the
+// first time it's worn, so the heroes themselves stay as quick to load. The piece is a skin of the hero's own bones.
+import * as THREE from 'three';
+import { asset } from './asset';
+import { loadGltf, type Figure } from './models';
+import { figureHeights, paintFigure } from './paint';
+import type { ClassId, GearSlot, SetTier } from '../engine/loot';
+
+/** What each tier's files are called after the class (SETS in loot.ts: by tier). */
+const FILE: Partial<Record<SetTier, string>> = { 2: '2', 3: '25', 4: '3' };
+/** The classes whose Tier 0 and 0.5 have helms and shoulders here too, in place of the heroes' own (scripts/blender/tier0.py). */
+const FIRST: Partial<Record<ClassId, readonly GearSlot[]>> = { druid: ['head', 'shoulders'], priest: ['head', 'shoulders'] };
+/** The file a piece of a class's set is in, if it has one: `tier` undefined for the class's Tier 0 look. */
+export const tierFile = (cls: ClassId, slot: GearSlot, tier: SetTier | undefined): string | undefined =>
+  tier ? FILE[tier] : FIRST[cls]?.includes(slot) ? (tier === undefined ? '0' : '05') : undefined;
+/** What each one's helm covers, as COVERS in gearLook.ts: `h` a race's beard and hair, `e` its ears, `n` its nose. */
+export const TIER_COVERS: Record<ClassId, Record<string, string>> = {
+  knight: { 2: 'hen', 25: 'en', 3: 'hen' }, paladin: { 2: 'hen', 25: 'en', 3: 'en' },
+  rogue: { 2: 'hen', 25: 'hen', 3: 'hn' }, archer: { 2: 'hen', 25: 'he', 3: 'hen' }, druid: { '0': 'h', '05': 'h', 2: 'he', 25: 'he', 3: 'hen' },
+  mage: { 3: 'he' }, priest: {}, warlock: { 2: 'hen', 3: 'hen' }, shaman: { 2: 'e', 25: 'he', 3: 'hen' },
+};
+
+/** How bright their gems, eyes and orbs burn (over the light on them): short of white, so each keeps its colour. */
+const GLOW = 0.5;
+const sets = new Map<string, THREE.Group>(), asked = new Map<string, Promise<void>>(), atlases = new Map<string, Promise<THREE.Texture>>();
+/** Fetch a set for a race; done at once if it's in. */
+function fetchSet(set: string, race?: string): Promise<void> {
+  const key = race ? `${set}_${race}` : set;
+  let p = asked.get(key);
+  if (p) return p;
+  if (!atlases.has(set)) atlases.set(set, new THREE.TextureLoader().loadAsync(asset(`models/tiers/${set}.webp`)).then(t => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }));
+  p = Promise.all([loadGltf(`models/tiers/${key}.glb`), atlases.get(set)!]).then(([g, map]) => {
+    g.scene.traverse(o => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      const mat = m.material as THREE.MeshStandardMaterial;
+      mat.map = map; if (/_glow$/.test(mat.name)) mat.emissiveIntensity = GLOW;
+    });
+    figureHeights(g.scene);
+    sets.set(key, g.scene);
+  });
+  p.catch(() => { asked.delete(key); atlases.delete(set); }); // (offline or a bad fetch: asked for again the next time it's put on)
+  asked.set(key, p);
+  return p;
+}
+
+/** Put the slots' pieces on a figure (`want`: each slot's tierFile) and take the others off. Returns the slots whose
+ *  set isn't in yet; `again` is called once when it is. */
+export function wearTiers(f: Figure, cls: ClassId | undefined, race: string | undefined, want: Partial<Record<GearSlot, string>>, again: () => void): Set<GearSlot> {
+  const waiting = new Set<GearSlot>(), on = (f.body.userData.tierOn ??= {}) as Partial<Record<GearSlot, { id: string; parts: THREE.Object3D[] }>>;
+  const loads = new Set<Promise<void>>();
+  for (const slot of new Set([...Object.keys(on), ...Object.keys(want)] as GearSlot[])) {
+    const file = want[slot], set = cls && file ? `${cls}${file}` : undefined, id = set && (race ? `${set}_${race}` : set);
+    if (on[slot] && on[slot]!.id !== id) { for (const p of on[slot]!.parts) { p.removeFromParent(); (p as THREE.SkinnedMesh).skeleton.dispose(); } delete on[slot]; }
+    if (!set || !id || on[slot]) continue;
+    const from = sets.get(id);
+    if (!from) { waiting.add(slot); loads.add(fetchSet(set, race)); continue; }
+    on[slot] = { id, parts: bind(f, from.getObjectByName(`Tier_${slot}`)) };
+  }
+  if (loads.size) void Promise.all(loads).then(again, () => { /* (the set it stands in for stays on) */ });
+  return waiting;
+}
+/** A piece's meshes on the figure's own bones. */
+function bind(f: Figure, piece: THREE.Object3D | undefined): THREE.Object3D[] {
+  const out: THREE.Object3D[] = [], bones = (f.body.userData.bones ??= boneMap(f.body)) as Map<string, THREE.Bone>;
+  piece?.traverse(o => {
+    const m = o as THREE.SkinnedMesh;
+    if (!m.isSkinnedMesh) return;
+    const mat = (m.material as THREE.MeshStandardMaterial).clone();
+    if (!/_glow$/.test(mat.name)) { mat.emissive = new THREE.Color(0, 0, 0); paintFigure(mat); f.materials.push(mat); } // (as makeFigure's: a glow keeps its light, and stays out of the hit flash)
+    const s = new THREE.SkinnedMesh(m.geometry, mat);
+    s.name = piece.name; s.castShadow = true; s.frustumCulled = false;
+    f.body.add(s);
+    s.bind(new THREE.Skeleton(m.skeleton.bones.map(b => bones.get(b.name)!), m.skeleton.boneInverses), m.bindMatrix);
+    out.push(s);
+  });
+  return out;
+}
+const boneMap = (body: THREE.Object3D) => { const m = new Map<string, THREE.Bone>(); body.traverse(o => { if ((o as THREE.Bone).isBone && !m.has(o.name)) m.set(o.name, o as THREE.Bone); }); return m; };

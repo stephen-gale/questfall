@@ -127,7 +127,7 @@ export class Face {
     const head = f.root.getObjectByName('Knight_Head') ?? f.root.getObjectByName('Mage_Head') ?? [f.root.getObjectByName('Rogue_Head_Hooded'), f.root.getObjectByName('Rogue_Head')].find(o => o?.visible) ?? null;
     const box = new THREE.Box3().setFromObject(head ?? f.root, true), mid = box.getCenter(new THREE.Vector3()), h = box.getSize(new THREE.Vector3()).y || 1;
     this.camera.position.set(mid.x + 0.25 * h, mid.y + 0.1 * h, mid.z + h * 3.6); this.camera.lookAt(mid.x, mid.y - 0.12 * h, mid.z);
-    this.left = PORTRAIT.redraws; this.acc = 1;
+    this.left = PORTRAIT.redraws; this.acc = 1; f.redressed = () => { this.left = 2; };
   }
 
   /** Called every frame while the game shows; draws only while he's newly dressed. */

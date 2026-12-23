@@ -20,14 +20,14 @@ import { markMobs, type MarkKind } from './landmarks';
 import { pointsAt, talentBonuses, TALENT_LEVEL, DIFFICULTY, EASY, NORMAL, crushing, glancing, hitTable, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
 import { SET_PULL, setBonusesOf, type SetBonus } from './sets';
 import { holds, BASE_OF, LOOT, isCaster, epicItem, epicsLeft, heldBracket, setTier, type Item, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
-import { along, detour, route, townWay } from './nav';
+import { along, detour, route, townWay, wayRound } from './nav';
 import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
 import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
 import { lookOf, MAPS, OPPOSITE, WORLD_AT } from './maps';
 import { placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
-import { riftBlow, riftHealth, riftSet, riftSpot, riftWorth } from './rifts';
+import { riftBlow, riftEpic, riftHealth, riftLootTier, riftSet, riftSpot, riftWorth } from './rifts';
 import { CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, zoneTiers, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type WildKind, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city. */
@@ -587,7 +587,7 @@ function rollCoin(s: State, e: Enemy, ev: GameEvent[]) {
   [r, seed] = rand(seed);
   if (!big && r >= MONEY.coinChance) return;
   [r, seed] = rand(seed);
-  const coin = Math.max(1, Math.round(MONEY.coin(e.level) * (1 + (r * 2 - 1) * MONEY.coinSpread) * (big ? MONEY.junkBoss : 1) * (1 + RIFT_LOOT.coin * (tierIn(s) - 1))));
+  const coin = Math.max(1, Math.round(MONEY.coin(e.level) * (1 + (r * 2 - 1) * MONEY.coinSpread) * (big ? MONEY.junkBoss : 1) * (1 + RIFT_LOOT.coin * (riftLootTier(tierIn(s)) - 1))));
   if (s.bounty) ev.push({ type: 'coin', amount: coin, pos: { ...e.pos } }); else e.coin = coin; // (Questfall: straight into your purse)
 }
 
@@ -905,7 +905,7 @@ function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = fa
 function rollDrop(s: State, blueChance = 0, starter = false, b?: number): Item {
   let item: Item;
   if (b === undefined) [b, s.seed] = rand(s.seed);
-  if (s.rift?.on && blueChance < 1) blueChance *= 1 + RIFT_LOOT.blue * (tierIn(s) - 1);
+  if (s.rift?.on && blueChance < 1) blueChance *= 1 + RIFT_LOOT.blue * (riftLootTier(tierIn(s)) - 1);
   [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId++, b < blueChance * LOOT.epicShare ? 'epic' : b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have, starter);
   return item;
 }
@@ -1060,7 +1060,7 @@ function updateRift(s: State, ev: GameEvent[]) {
 /** Its guardian down: what he leaves (RIFT_LOOT), and the portal home. */
 function endRift(s: State, body: Enemy, ev: GameEvent[]) {
   const r = s.rift!, t = r.tier, L = RIFT_LOOT;
-  for (const from of L.drops) if (t >= from) intoBody(s, body, rollDrop(s, 1, false, rnd(s) < L.epic + L.epicStep * (t - 1) ? 0 : 0.999), ev);
+  for (const from of L.drops) if (t >= from) intoBody(s, body, rollDrop(s, 1, false, rnd(s) < riftEpic(t) ? 0 : 0.999), ev);
   const about = [...s.loot, ...(s.lying?.loot ?? [])].map(l => l.item);
   const { set, chance } = riftSet(t), left = epicsLeft(s.cls ?? 'knight', s.have, about.filter(i => setTier(i) === set).map(i => i.kind), set);
   if (left.length && rnd(s) < chance) intoBody(s, body, epicItem(s.cls ?? 'knight', left[Math.floor(rnd(s) * left.length)], s.nextId++, set), ev);
@@ -2241,7 +2241,7 @@ function wayTo(s: State, targets: Vec[]): { at: Vec; target: Vec } | null {
   const z = zone(s.worldSeed), p = s.player.pos;
   if (!targets.length) return null;
   if (z.kind === 'town') { const w = townWay(z, s.worldSeed, p, targets, 12); if (w) return w; } // (round the city's houses)
-  const r = route(z, p, targets);
+  const r = wayRound(z, s.worldSeed, p, targets);
   if (!r) return { at: { ...targets[0] }, target: { ...targets[0] } };
   return { at: detour(z, p, along(p, r.way, 12)), target: { ...r.target } };
 }

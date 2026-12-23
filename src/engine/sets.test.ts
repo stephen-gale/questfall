@@ -35,11 +35,12 @@ function use(s: State, ability: AbilityId, seconds = 2.2) {
   return { s, events };
 }
 
+const TIERS = [0, 1, 2, 3, 4] as const, AT = [[3, 6], [2, 4, 6], [2, 4, 6], [3, 5], [2, 4, 6]];
 describe('the class sets', () => {
   it('count the armour and the style’s own weapons, only of your own class’s set', () => {
     for (const cls of CLASSES) {
       expect(setCount(kitOf(wear(cls, 6), cls, 60), 'shield')).toBe(6);
-      for (const tier of [0, 1] as const) for (const kind of Object.keys(SETS[tier][cls].pieces) as ItemKind[]) { const it = epicItem(cls, kind, 1, tier); expect([setOf(it), setTier(it)]).toEqual([cls, tier]); }
+      for (const tier of TIERS) for (const kind of Object.keys(SETS[tier][cls].pieces) as ItemKind[]) { const it = epicItem(cls, kind, 1, tier); expect([setOf(it), setTier(it)]).toEqual([cls, tier]); }
       for (let seed = 1; seed < 40; seed++) expect(setOf(rollItem(seed, 55, 1, 'epic', 60, cls)[0])).toBeUndefined();
     }
     // (Some of each: both counted, apart. One found when its set gave less is brought up.)
@@ -53,14 +54,14 @@ describe('the class sets', () => {
     expect(setCount(all, 'shield')).toBe(8); expect(setCount(all, 'two')).toBe(7);
     expect(setCount(kitOf(wear('paladin', 6), 'knight', 60), 'shield')).toBe(0);
   });
-  it('change skills the class’s suggested sets take from: at 3 and 6 pieces the first set, at 2, 4 and 6 the bigger', () => {
-    for (const cls of CLASSES) for (const tier of [0, 1] as const) {
-      expect(BONUSES[tier][cls].map(b => b.at)).toEqual(tier ? [2, 4, 6] : [3, 6]);
+  it('change skills the class’s suggested sets take from: at the pieces each tier’s do', () => {
+    for (const cls of CLASSES) for (const tier of TIERS) {
+      expect(BONUSES[tier][cls].map(b => b.at)).toEqual(AT[tier]);
       for (const b of BONUSES[tier][cls]) { expect(CLASS_ABILITIES[cls], b.skill).toContain(b.skill); expect([SUGGESTED[cls].big, ...SUGGESTED[cls].slots], `${cls} ${b.skill}`).toContain(b.skill); expect(b.line).toContain(ABILITIES[b.skill].name); }
     }
   });
-  for (const tier of [0, 1] as const) for (const cls of CLASSES) for (const b of BONUSES[tier][cls]) it(`${cls} ${b.at}: ${b.line}`, () => {
-    const spots: [number, number][] = isRanged(cls) && !['halo', 'magmatotem', 'coneofcold', 'thunderstorm'].includes(b.skill) ? [[0, -7], [2.5, -7], [-2.5, -7]] : [[0, -1.6], [2.5, -1.6], [-2.5, -1.6]];
+  for (const tier of TIERS) for (const cls of CLASSES) for (const b of BONUSES[tier][cls]) it(`${cls} ${b.at}: ${b.line}`, () => {
+    const spots: [number, number][] = isRanged(cls) && !['halo', 'magmatotem', 'coneofcold', 'thunderstorm', 'nova', 'holynova'].includes(b.skill) ? [[0, -7], [2.5, -7], [-2.5, -7]] : [[0, -1.6], [2.5, -1.6], [-2.5, -1.6]];
     const without = use(fight(cls, b.at - 1, spots, tier), b.skill), withIt = use(fight(cls, b.at, spots, tier), b.skill);
     const seen = (r: typeof withIt) => r.events.some(e => e.type === 'setBonus' && e.id === b.skill) || (!!b.ground && r.s.grounds?.some(g => g.id === b.skill));
     expect(withIt.events.some(e => e.type === 'ability' && e.id === b.skill)).toBe(true);
@@ -77,6 +78,6 @@ describe('the class sets', () => {
     }
   });
   it('are as docs/mechanics.md lists them', () => {
-    for (const tier of [0, 1] as const) for (const cls of CLASSES) expect(guide).toContain(`| ${SETS[tier][cls].name} | ${BONUSES[tier][cls].map(b => b.line).join(' | ')} |`);
+    for (const tier of TIERS) for (const cls of CLASSES) expect(guide).toContain(`| ${SETS[tier][cls].name} | ${BONUSES[tier][cls].map(b => b.line).join(' | ')} |`);
   });
 });
