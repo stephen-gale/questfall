@@ -10,6 +10,6 @@ await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
 mkdirSync(out, { recursive: true });
 for (const m of mobs) {
-  const doc = await io.read(`public/models/${m}.glb`), tex = doc.getRoot().listMaterials().map(x => x.getBaseColorTexture()).find(Boolean);
+  const doc = await io.read(`public/models/${m}.glb`), tex = doc.getRoot().listMaterials().filter(x => !/_(kit|mane)$/.test(x.getName())).map(x => x.getBaseColorTexture()).find(Boolean);
   if (tex) writeFileSync(`${out}/${m}.webp`, tex.getImage()); else console.warn(`${m}: no atlas`);
 }

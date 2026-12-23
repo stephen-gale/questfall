@@ -300,6 +300,29 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Tightening the Belt | collect | 10 belt teeth | Snowfell Wolvar (Howling Fjords, Dragonsblight, Sholozar Basin) | 60% | 260 |
   | Shiny Things | collect | 8 humming pearls | Gorlok Oracles (Boreal Tundra, Sholozar Basin) | 60% | 260 |
   | The First Dragons | collect | 6 ancient scales | Stormpeak Protodrakes (Howling Fjords, The Stormy Peaks, Icecrowne) | 60% | 260 |
+  | Bad Blood | collect | 8 vials of red blood | Bonechewer orcs (%s) | 60% | 260 |
+  | Papers, Please | collect | 8 sunfury signets | Sunfury elves (%s) | 60% | 260 |
+  | Feathering the Nest | collect | 10 raven plumes | Arrakoa (%s) | 60% | 260 |
+  | That's a Wrap | collect | 8 enchanted bindings | Etherials (%s) | 60% | 260 |
+  | What Was Theirs | collect | 8 draenei prayer beads | Mirkblood Broken (%s) | 60% | 260 |
+  | Spare Parts | collect | 10 fel-stained cogs | Gan'argh Tinkers (%s) | 60% | 260 |
+  | Eyes Open | collect | 6 runed blindfolds | Illidarri Demon Hunters (%s) | 60% | 260 |
+  | Second Helpings | collect | 8 belly teeth | Terror Fiends (%s) | 60% | 260 |
+  | Dark Matter | collect | 8 shreds of the void | Void Wraiths (%s) | 60% | 260 |
+  | Crystal Clear | collect | 8 flayer crystals | Crystal Rockflayers (%s) | 60% | 260 |
+  | Fun Guy | collect | 5 spore sacs | Fungus Giants (%s) | 70% | 260 |
+  | Leg Work | collect | 8 ravager scythes | Quilfang Ravagers (%s) | 60% | 260 |
+  | Hot Pork | collect | 8 hellboar ribs | Hulking Hellboars (%s) | 60% | 260 |
+  | Thick as a Hide | collect | 5 clefthoof hides | Cleft-Hoof Bulls (%s) | 70% | 260 |
+  | On the Horns | collect | 8 talbuck horns | Talbuck Sires (%s) | 60% | 260 |
+  | Never Forget | collect | 5 elek tusks | Wild Eleks (%s) | 70% | 260 |
+  | Light Fingers | collect | 10 windroc feathers | Windroc Hunters (%s) | 60% | 260 |
+  | Now You See It | collect | 8 warp scales | Warpstalkers (%s) | 60% | 260 |
+  | Bright Sparks | collect | 8 ray bulbs | Netherskate Rays (%s) | 60% | 260 |
+  | Scale of the Problem | collect | 6 nether scales | Nether-Wing Drakes (%s) | 60% | 260 |
+  | Dust to Dust | collect | 10 bright spores | Spore Bats (%s) | 65% | 260 |
+  | Tall Order | collect | 5 marshwalker sacs | Marshwalkers (%s) | 70% | 260 |
+  | To the Flame | collect | 10 teramoth silk | Royal Teramoths (%s) | 60% | 260 |
   | Shell Company | collect | 5 giant scallop shells | Tidewrack Giants (Ferallas, Azhara, Tanaris) | 60% | 280 |
   | What the Swamp Keeps | collect | 7 bone charms | Mirebound Outcasts (Swamp of Sorrows) | 60% | 260 |
   | A Tall Order | collect | 5 giraffe tail tufts | the Barrens' Longshade Giraffes | 70% | 260 |
@@ -508,6 +531,28 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Badgered | slay | slay 12 wolvar | Snowfell Wolvar | every kill | 200 |
   | Big Mouths | slay | slay 10 gorloks | Gorlok Oracles | every kill | 200 |
   | Clip Their Wings | slay | slay 6 protodrakes | Stormpeak Protodrakes | every kill | 200 |
+  | Seeing Red | slay | slay 12 fel orcs | Bonechewer orcs | every kill | 200 |
+  | Lights Out | slay | slay 11 blood elves | Sunfury elves | every kill | 200 |
+  | Out of the Trees | slay | slay 12 arakkoa | Arrakoa | every kill | 200 |
+  | No Refunds | slay | slay 10 ethereals | Etherials | every kill | 200 |
+  | Broken Promises | slay | slay 11 broken | Mirkblood Broken | every kill | 200 |
+  | Management | slay | slay 6 overseers | Mo'argh Overseers | every kill | 200 |
+  | Blind Fury | slay | slay 8 demon hunters | Illidarri Demon Hunters | every kill | 200 |
+  | Two Mouths to Feed | slay | slay 7 terrorfiends | Terror Fiends | every kill | 200 |
+  | Avoid the Void | slay | slay 9 voidwraiths | Void Wraiths | every kill | 200 |
+  | Clip the Scythes | slay | slay 10 flayers | Crystal Rockflayers | every kill | 200 |
+  | Cap in Hand | slay | slay 5 fungus giants | Fungus Giants | every kill | 200 |
+  | Hard as Nails | slay | slay 5 colossi | Crystal Collosi | every kill | 200 |
+  | Off the Menu | slay | slay 12 ravagers | Quilfang Ravagers | every kill | 200 |
+  | Boar War | slay | slay 11 hellboars | Hulking Hellboars | every kill | 200 |
+  | Bull at a Gate | slay | slay 6 clefthooves | Cleft-Hoof Bulls | every kill | 200 |
+  | Fair Game | slay | slay 10 talbucks | Talbuck Sires | every kill | 200 |
+  | Bird Strike | slay | slay 12 windrocs | Windroc Hunters | every kill | 200 |
+  | Stalk the Stalkers | slay | slay 11 warpstalkers | Warpstalkers | every kill | 200 |
+  | Ray of Hope | slay | slay 10 netherskates | Netherskate Rays | every kill | 200 |
+  | Spore Loser | slay | slay 12 sporebats | Spore Bats | every kill | 200 |
+  | Lamps Out | slay | slay 12 teramoths | Royal Teramoths | every kill | 200 |
+  | Heads You Lose | slay | slay 5 hydras | Mirewater Hydras | every kill | 200 |
   | High Tide | slay | slay 5 sea giants | Tidewrack Giants | every kill | 220 |
   | No Way Home | slay | slay 10 outcasts | Mirebound Outcasts | every kill | 200 |
   | Heads Above | slay | slay 5 giraffes | the Barrens' Longshade Giraffes | every kill | 200 |
@@ -2939,6 +2984,37 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Snowfell Wolvar | 170 | 14 | 0.85 s | 4 | Northrend's wolverine-folk, as WoW's wolvar: squat and thick-armed, badger-striped, fangs bared, under vast stitched leather pauldrons, a belt of teeth and a bone-tipped spear. A thrust, 2.2 m |
 | Gorlok Oracle | 140 | 16 | 1.05 s | 4 | The frog-folk's bigger cousins, as WoW's gorlocs: nearly all mouth, round glowing eyes, long fin ears and whiskers, webbed claws on long arms, a lizard's tail. Keep about 9 m away and call lightning. Hitting them interrupts the cast |
 | Stormpeak Protodrake | 420 | 21 | 1.05 s | 6 | The first dragons, as WoW's proto-drakes: glacial blue, walking on the knuckles of its wings, slabs of armour down a thick low back, a blunt head with an underslung jaw bristling with tusks. Hostile; a bite, 2.9 m. Always alone, never a pack |
+| Bonechewer Bonebreaker | 210 | 17 | 0.95 s | 5 | The orcs who drank the pit lord's blood, as WoW's fel orcs: skin gone red, spikes of bone burst through back and arms, tusks, burning eyes, dark red plate on the shoulders, a hooked axe. Hits hard and doesn't flinch; an axe chop, 2.1 m |
+| Bonechewer Fireweaver | 165 | 18 | 1.05 s | 5 | The fel orcs' warlock: the same red orc in a purple robe and a collar of leaves, bone spikes through the cloth, green fire in both hands. Keep about 9 m away and throw fire. Hitting them interrupts the cast |
+| Sunfury Defender | 180 | 15 | 0.8 s | 4 | Kael'thas's soldiers, as WoW's blood elves: tall and lean, long upswept ears, green-lit eyes, pale gold hair, red plate edged in gold with winged shoulders, a curved sword and a tall shield. Quick; a sword cut, 1.9 m |
+| Sunfury Magus | 135 | 16 | 1.05 s | 4 | The blood elves' magisters: a long red and gold robe with a high collar, flame-red hair, gold spines at the shoulder, a bladed staff. Keep about 9 m away and throw fire. Hitting them interrupts the cast |
+| Illidarri Demon Hunter | 200 | 14 | 0.65 s | 6 | Illidan's pupils, as WoW's demon hunters: bare to the waist and blindfolded, dark tattoos over chest and arms, horns coming, long pale hair, a dark skirt worked in gold, a flaming crescent glaive in each hand. Fast; a sweep of both glaives, 2 m |
+| Arrakoa Talonguard | 160 | 14 | 0.85 s | 4 | Terokkar's bird-folk, as WoW's arakkoa: stooped under a mantle of green feathers and a long skirt, a great hooked beak, a crest of orange quills, red clawed hands, a curved blade. A slash, 1.9 m |
+| Arrakoa Windwalker | 130 | 16 | 1.05 s | 4 | The arakkoa's sorcerers: the same stooped bird in violet feathers with a white crest and gold shoulder-horns, light at the claws. Keep about 9 m away and call lightning. Hitting them interrupts the cast |
+| Etherial Plunderer | 170 | 14 | 0.8 s | 4 | Traders and thieves of the Nether, as WoW's ethereals: a body of violet light held in by wrappings, a wound cowl with no face in it, spiked plate shoulders, a curved blade in each hand. A double cut, 1.9 m |
+| Etherial Nethermancer | 140 | 16 | 1.05 s | 4 | The ethereals' mages: blue light in dark red wrappings, a long skirt, a staff. Keep about 9 m away and hurl shadow. Hitting them interrupts the cast |
+| Mirkblood Raider | 185 | 15 | 0.95 s | 4 | Draenei the orcs' red mist broke, as WoW's Broken: hunched and violet-skinned, feelers for a beard, a knobbed brow, two-toed feet, heavy grey plate on the arms, a notched cleaver. A chop, 2 m |
+| Mirkblood Oracle | 145 | 16 | 1.05 s | 4 | The Broken's seers: a tan hood and kilt, bound forearms, a staff with a violet crystal in its claws. Keep about 9 m away and call lightning. Hitting them interrupts the cast |
+| Gan'argh Tinker | 120 | 11 | 0.8 s | 3 | The Legion's mechanics, as WoW's gan'arg: squat and long-armed under a pale hood with lappets down to the belt, one arm swapped for a metal claw lit with fel, a hammer in the other. A knock with the hammer, 1.7 m |
+| Mo'argh Overseer | 330 | 20 | 1.15 s | 6 | The gan'arg's masters, as WoW's mo'arg: a great pale belly on short legs, goggles, a claw for one hand and a drill for the other, fel vials along the shoulder. Slow and heavy; a blow of the drill, 2.5 m |
+| Terror Fiend | 340 | 21 | 1.1 s | 6 | Horned and winged demons with a second mouth, as WoW's terrorfiends: green hide, ragged wings held high, knotted bronze on the shoulders, and across the belly a glowing maw with eyes above it. A swipe of the claws, 2.5 m |
+| Void Wraith | 190 | 15 | 0.85 s | 5 | The void given long arms, as WoW's voidwraiths: a gaunt indigo-black torso cracked with light, white eyes, hooked fingers to the ground, and below the ribs only trailing shreds. A rake, 2.2 m |
+| Crystal Rockflayer | 200 | 16 | 0.85 s | 5 | Blade's Edge's crystal-eaters, as WoW's rock flayers: grey and hunched on long hind legs, scythes for forearms, blue crystals sprouting from the back, a round mouth of teeth. A cut with both scythes, 2.2 m |
+| Fungus Giant | 400 | 21 | 1.25 s | 6 | Zangarmarsh's walking caps, as WoW's fungal giants: a violet mushroom for a head with a fringe of gills for a mouth, blue flesh, pale spore sacs over the shoulders, root-fingered hands to the knee. Slow; a heavy swing, 2.8 m |
+| Crystal Collosus | 460 | 23 | 1.35 s | 7 | Rock and crystal got up and walking, as WoW's colossi: black boulders fitted into a giant's shape, stone spines up from the shoulders, teal crystal glowing in the joints. Slow; a two-fisted blow, 2.8 m |
+| Quilfang Ravager | 170 | 15 | 0.8 s | 4 | Hellfire's worst neighbour, as WoW's ravagers: a horse's head full of fangs on an upright neck of plates, four stilted scythe legs, a mane of black quills down the back. Quick; a bite, 2 m |
+| Hulking Hellboar | 190 | 15 | 0.9 s | 4 | Boars the fel got into, as WoW's helboars: raw red hide going black at the legs, long black spines raked back off the shoulders, four tusks, a purple snout. A toss of the head, 1.9 m |
+| Cleft-Hoof Bull | 430 | 21 | 1.15 s | 6 | Nagrand's great shaggy herds, as WoW's clefthoofs: a rhinoceros's bulk under brown wool, ridge on ridge of horn down the neck, a blunt nose-horn. Leave them be and they'll do the same; a toss of the head, 2.9 m |
+| Talbuck Sire | 180 | 14 | 0.95 s | 4 | Nagrand's antelope, as WoW's talbuks: grey-violet and dark-striped, a white ruff to the knee, two ringed horns swept up and back. Leave them be and they'll do the same; a butt, 1.9 m |
+| Wild Elek | 460 | 22 | 1.2 s | 6 | The draenei's elephants, as WoW's elekks: blue-grey, two straight horns standing off the brow and two tusks sweeping forward, fin-like ears, a short trunk. Leave them be and they'll do the same; a sweep of the tusks, 3 m |
+| Windroc Hunter | 130 | 12 | 0.75 s | 3 | Nagrand's eagles, as WoW's windrocs: brown, white-headed, yellow-beaked, always on the wing. A stab of the beak, 1.8 m |
+| Warpstalker | 185 | 15 | 0.8 s | 4 | Lizards that step through the air, as WoW's warp stalkers: pale blue scales banded dark, a fan of violet spines from brow to tail, a wide mouth. A snap, 1.9 m |
+| Netherskate Ray | 150 | 13 | 0.85 s | 4 | Things that swim in the Nether, as WoW's nether rays: a violet shell of overlapping plates open at the front, a small fanged head peering out of it, dark fins, a tail with three bulbs. Always in the air; a bite, 1.9 m |
+| Nether-Wing Drake | 420 | 21 | 1.05 s | 6 | Deathwing's eggs, hatched in the Nether, as WoW's nether drakes: teal scales, violet wings, a fan of tall horns off the skull and blades down the neck, white eyes. Hostile; a bite, 2.9 m |
+| Spore Bat | 110 | 10 | 0.75 s | 3 | Zangarmarsh's drifters, as WoW's sporebats: a teal hood of flesh spotted with yellow, two orange eyes, broad fins for wings, a long violet tail that branches and ends in glowing bulbs. Always in the air; a nip, 1.7 m |
+| Marshwalker | 230 | 16 | 0.95 s | 5 | Stilt-legged grazers of the lakes, as WoW's marsh walkers: a small striped body high on four banded legs, a crown of feelers, two glowing sacs slung underneath. Leave them be and they'll do the same; a peck, 2.3 m |
+| Royal Teramoth | 105 | 10 | 0.75 s | 3 | Terokkar's great moths, as WoW's teromoths: a cream-furred body, combed antennae, a horn on the brow, blue wings veined dark and edged yellow. Always in the air; a bite, 1.6 m |
+| Mirewater Hydra | 400 | 20 | 1.1 s | 6 | Three heads on one bad temper, as WoW's hydras: Aku'mei's body in marsh green and yellow. Hostile; a bite, 2.9 m |
 | Tidewrack Giant | 700 | 31 | 1.4 s | 8 | The coasts' sea giants (Ferallas, Azhara, Tanaris), as WoW's Striders, an elite: blue-green and scaled, a long beard of kelp, finned ears, scallop shells for shoulder plates, an ochre sash hung with weed, a bronze-bound hammer. Hostile, unlike the mountain giants; same slow overhead blow, 2.8 m. Always alone, never a pack |
 | Mirebound Outcast | 175 | 14 | 0.95 s | 3 | The Swamp of Sorrows' broken people, as WoW's Lost Ones: stooping, pot-bellied and lavender, a long drooping face ending in feelers, lit yellow eyes under a leather hood with one horn, bandaged forearms, cloven feet, a spiked club brought down overhand |
 | Longshade Giraffe | 230 | 15 | 1.05 s | 4 | The Barrens' giraffes, as WoW's: patched orange on cream, white below the knee, two black horns swept back, a stiff mane down a neck as long as its legs; 4.3 m to the horns. Leaves you be till hit, then swings its head |
