@@ -39,7 +39,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Darkshores | Murkdeep | Murkydeep | murloc, recoloured and grown | **In the game**: Tidal Slam, Mrglglgl! |
 | Ashen Vale | Sharptalon | Sharp Talon | hippogryph, recoloured and grown | **In the game**: Swoop, Pierce Armour, Shrill Cry |
 | Stonetalon Peaks | Besseleth | Besselith | spider, recoloured and grown | **In the game**: Venom Sting, Hatch |
-| The Barrens | Warlord Krom'zar | Warlord Krom'zer | orc in heavy plate | New outfit on a body we have |
+| The Barrens | Warlord Krom'zar | Warlord Krom'zer | centaur, plated and painted (not an orc: his picture) | New outfit on a body we have |
 | Durothar | Zalazane | Zalazain | troll witch doctor, recoloured and grown | **In the game**: Shrink, Healing Wave, Hexed Trolls |
 | Mullgore | Arra'chea | Arra'cheya | kodo, recoloured and grown | **In the game**: Rushing Charge, Thunderclap, Stampede |
 | The Thousand Needles | Arikara | Arikora | windserpent, recoloured and grown | **In the game**: Lightning Bolt, Enrage, Call of the Winds |

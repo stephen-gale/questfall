@@ -168,7 +168,7 @@ export function addUal(doc, ual, names) {
 
 /** Bodies on KayKit's rig that the library's human movements don't suit: horse, fawn and serpent bodies, things that
  *  float on a tail or a gown, a machine. */
-const NOT_HUMAN = /^(dragonspawn|drakkisath|wyrmkin|scalebane|centaur|centaurcaster|centaurbrute|dryad|dryadthorn|naga|nagacaster|banshee|apparition|voidwalker|shredder|gorilla|silverback)$/;
+const NOT_HUMAN = /^(dragonspawn|drakkisath|wyrmkin|scalebane|centaur|centaurcaster|centaurbrute|dryad|dryadthorn|naga|nagacaster|banshee|apparition|voidwalker|shredder|gorilla|silverback|wargolem)$/;
 /** Too bulky for the sword cut's twist and spin. */
 const BULKY = /^(abomination|ogre|harvestgolem|harvestwatcher)$/;
 /** Which of the library's clips a model gets, by what it already does: everyone a second idle, death and two hit
