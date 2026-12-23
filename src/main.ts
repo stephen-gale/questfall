@@ -2553,7 +2553,7 @@ async function start() {
       tcycle.style.transform = `translateY(${Math.round(oh.y - TARGET_BTNS.above)}px)`;
       bPrev.style.left = `${Math.round(innerWidth / 2 - TARGET_BTNS.apart)}px`; bNext.style.left = `${Math.round(innerWidth / 2 + TARGET_BTNS.apart)}px`;
     }
-    view.marker(p.auto ? p.target : null, false); // (your target, marked)
+    view.marker(p.auto ? p.target : null, false); view.aim(tgt?.id ?? null); // (your target, marked and outlined)
     minimap.setWorld(state.worldSeed, zone(state.worldSeed)); if (now - mapAt >= MAP_EVERY) { mapAt = now; minimap.draw(p.pos, p.facing, mapNorth() ? Math.PI : view.camYaw, mapGoals(), mapMarks()); } // (its soft shadows are slow to paint, and he crosses about a pixel of it in that time)
     // (The place he's in under the map, as WoW's subzone: the road out to a neighbour near one of a zone's passes.)
     { const z = zone(state.worldSeed), out = z.exits?.find(e => Math.hypot(e.at.x - p.pos.x, e.at.z - p.pos.z) < (z.kind === 'town' ? 12 : 40)), k = out ? -1 : placeAt(z, p.pos);

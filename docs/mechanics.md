@@ -1237,7 +1237,7 @@ block button, no parry window.
 - **Auto attack** has no button: it starts by itself when an enemy fighting you comes within reach, when one attacks
   you (even an archer), or when you use an ability; a ring marks your target. You swing on the weapon's timer **while
   the target is in reach**; you never walk to it yourself. When it dies, auto attack turns to the nearest enemy
-  fighting you (within 4.5 m), or stops. A red arrow bobs slowly over your target. A thin white line under the rage bar fills up
+  fighting you (within 4.5 m), or stops. A red arrow bobs slowly over your target, and a thin red line outlines it (Steve 2026-12-23). A thin white line under the rage bar fills up
   to your next swing. **Tap an enemy** to make it your target (auto attack turns on at it). A red
   glow breathes round the screen's edge while it's on, and a small disc with his weapon pulses on his portrait's lower
   right (as WoW's Attack button flashing).
