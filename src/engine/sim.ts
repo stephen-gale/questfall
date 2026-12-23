@@ -917,10 +917,12 @@ function take(s: State, item: Item, ev: GameEvent[], id = item.id) {
 function updateLoot(s: State, ev: GameEvent[], all = false, bagFull = false) {
   s.loot = s.loot.filter(l => {
     if (l.reward !== undefined) l.reward -= TICK;
-    if (l.lie !== undefined && (l.lie -= TICK) > 0) return true;
-    if (!all && len(sub(l.pos, s.player.pos)) > LOOT.reach && !(l.reward !== undefined && l.reward <= 0)) { l.full = false; return true; }
+    const by = len(sub(l.pos, s.player.pos)) <= LOOT.reach;
+    // Been by it while it lay: it's yours once its moment's up, wherever you've gone, so you never wait for it (Steve 2026-12-23).
+    if (l.lie !== undefined && (l.lie -= TICK) > 0) { if (by) l.near = true; return true; }
+    if (!all && !by && !l.near && !(l.reward !== undefined && l.reward <= 0)) { l.full = false; return true; }
     // The bag full: it stays where it lies (told once, as you reach it).
-    if (!all && bagFull) { if (!l.full) ev.push({ type: 'bagFull' }); l.full = true; return true; }
+    if (!all && bagFull) { if (!l.full) ev.push({ type: 'bagFull' }); l.full = true; delete l.near; return true; }
     take(s, l.item, ev, l.id);
     return false;
   });

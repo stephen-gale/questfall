@@ -194,3 +194,21 @@ describe('gear', () => {
     expect(drops).toBeLessThan(N * chance * 1.6);
   });
 });
+
+describe('loot on the ground', () => {
+  const drop = (gap: number) => {
+    const s = arena(['goblin', 0, -30]), p = s.player.pos;
+    s.loot = [{ id: 900, lie: ARPG.lie, pos: { x: p.x + gap, z: p.z }, item: { id: 900, kind: 'feet', name: 'Boots', level: 1, suffixes: [], stats: { sta: 1 } } }];
+    return s;
+  };
+  const got = (r: ReturnType<typeof run>) => r.events.some(e => e.type === 'pickup' && e.item.id === 900);
+  it('passed by as it lies, it comes to you though you walk on; one never reached stays', () => {
+    for (const gap of [1, LOOT.reach + 3]) {
+      const r = run(drop(gap), secs(0.3));
+      expect(got(r)).toBe(false);
+      r.s.player.pos = { x: r.s.player.pos.x - 15, z: r.s.player.pos.z };
+      const p = run(r.s, secs(ARPG.lie));
+      expect(got(p)).toBe(gap === 1); expect(p.s.loot).toHaveLength(gap === 1 ? 0 : 1);
+    }
+  });
+});
