@@ -1103,6 +1103,15 @@ export const FLIGHTS: Record<string, Flight> = { wetlands: 'red', cove: 'blue', 
 export const flightOf = (zone: string): Flight => FLIGHTS[zone] ?? 'green';
 export const FLIGHT_BOLT = { green: 'lightning', red: 'fireball', blue: 'waterbolt', black: 'fireball' } as const;
 
+/** The fury (Steve 2026-12-23, after Diablo Immortal's Ultimate): an auto attack landed adds one for each enemy it
+ *  catches, up to `most`, and `hits` of them fill it (so a pack fills it far sooner than a lone mob); the next
+ *  `blows` auto attacks then hit `bonus` harder and can't miss. Counted in blows, never by the clock: part filled or part
+ *  spent, it keeps from fight to fight. Counting blows, not time, gives quick and slow weapons the same from it. */
+export const FURY = { hits: 18, most: 3, blows: 3, bonus: 2 };
+/** The kill counter: how many have fallen in this fight, shown from `from`, with a word called out at each of `calls`.
+ *  It ends when nothing is fighting you any more, never by the clock. */
+export const STREAK = { from: 3, calls: [[10, 'Slaughter'], [20, 'Massacre'], [35, 'Carnage'], [50, 'Annihilation']] as [number, string][] };
+
 /** Mixed packs (Steve 2026-12-21: "lion packs should have a mix of male and female", and melee with casters): the rest
  *  of a pack stand as any of its kind's variants found in the zone, or now and then (`same`) all as the first. Each
  *  row a kind's variants; a `lead` (the heavies) only ever stands at a pack's head, where the camp puts it. */

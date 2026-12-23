@@ -569,6 +569,25 @@ body.menu #tcycle { display: none; }
 .strike.steer .tilt { opacity: calc(.35 + var(--wm, 0) * .65); }
 /* Held or steered with no enemy in its reach, it stays dim: it lights up only when it can be used (Steve). */
 #buttons .strike.poor.down, #buttons .strike.poor.steer { filter: brightness(.38) saturate(.4); }
+/* The fury's ring, on the big button's rim: it fills with every auto attack; full, it burns, a third for each blow left. */
+#fury { position: absolute; width: 116px; height: 116px; transform: translate(-50%, 50%); border-radius: 50%; pointer-events: none; z-index: 2; --deg: calc(var(--f, 0) * 360deg);
+  background: conic-gradient(#d8641e, #ffb03a var(--deg), #0009 var(--deg)); mask: radial-gradient(circle, transparent 51.5px, #000 52px 57.5px, transparent 58px); }
+#fury.on { background: repeating-conic-gradient(#fff0b0 0deg, #ff8a24 60deg, #fff0b0 112deg, #0000 113deg 120deg); filter: drop-shadow(0 0 5px #ff7a18); animation: furyburn .7s ease-in-out infinite; }
+#fury.on::after { content: ''; position: absolute; inset: 0; background: conic-gradient(transparent var(--deg), #1a0c06 var(--deg)); }
+@keyframes furyburn { 50% { filter: drop-shadow(0 0 12px #ff9a30) brightness(1.25); } }
+/* The kill counter, under the pause button: it jumps with each kill, stands while the fight lasts, then goes. */
+#streak { position: fixed; left: 16px; top: calc(env(safe-area-inset-top) + 66px); z-index: 3; pointer-events: none; opacity: 0; transition: opacity .6s; color: #f4ead2; line-height: 1;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-shadow: 0 2px 3px #000c, 0 0 10px #0009; }
+#streak.on { opacity: 1; transition: none; }
+#streak b { font: 800 44px/1 var(--num); transform-origin: 0 60%; }
+#streak b::after { content: 'kills'; margin-left: 5px; font: 15px var(--title); }
+#streak span { font: 21px var(--title); color: #ffb648; transform-origin: 0 50%; }
+#streak.hop b { animation: streakhop .22s ease-out; }
+#streak.call span { animation: streakcall .5s cubic-bezier(.2, 1.4, .4, 1); }
+#streak[data-rank="1"] b { color: #ffd67a; } #streak[data-rank="2"] b { color: #ffa83c; } #streak:is([data-rank="3"], [data-rank="4"]) b { color: #ff7434; }
+@keyframes streakhop { 30% { transform: scale(1.3); } }
+@keyframes streakcall { from { transform: scale(2.4); opacity: 0; } }
+body.menu #streak, body.fallen #streak, body.ghost #streak, body.ghost #fury, body.fallen #fury { display: none; }
 /* The fighting-style button: smaller, steel; its icon shows the style in use. */
 .style { --r: 50%; width: 52px; height: 52px; background: radial-gradient(circle at 50% 30%, #5a6068, #1c2026 75%); }
 .style svg { width: 84%; height: 84%; }
@@ -1316,6 +1335,9 @@ body.bigonly #ghost span { font-size: 17px; }
 .pop.dmg.dot { font-size: 17px; }
 .pop.crit { font-size: 34px; }
 .pop.dmg.crit { color: #ffa21c; text-shadow: 0 2px 0 #000, 0 0 6px #000, 0 0 14px #ff6a0099; }
+.pop.dmg.fury { font-size: 30px; color: #ff7a2e; text-shadow: 0 2px 2px #000c, 0 0 12px #ff3a00b0; animation: critpop 2s linear forwards; } /* (a blow of the fury's, and what it catches) */
+.pop.dmg.fury.big { font-size: 42px; color: #ffb04a; z-index: 2; }
+.pop.furycry { font: 700 27px var(--title); color: #ffa63a; text-shadow: 0 2px 3px #000c, 0 0 14px #ff4a00c0; --dx: 0px !important; animation: xphold 1.5s cubic-bezier(.2, .7, .3, 1) forwards; }
 .pop.heal { font-size: 22px; font-weight: 700; color: #5cff6a; animation: dmgrise 1.4s cubic-bezier(.2, .6, .4, 1) forwards; }
 
 /* Last Stand's bounty board: a zone to a block, its bounties listed, Take under them. */

@@ -56,6 +56,8 @@
     <div id="pframe"><button id="face" aria-label="Character"><canvas id="facecv"></canvas><b id="lvl">1</b><i id="atk" aria-hidden="true"></i></button><div id="vitals"><span class="nm" id="pname"></span><div class="hp"><i id="hpfill"></i><span id="hptext">100</span></div><div class="rage"><i id="ragefill"></i></div><div class="swing"><i id="swingfill"></i></div><div class="debuffs" id="pdebuffs"></div><div id="petframe" hidden><span class="pi"></span><div class="hp"><i id="petfill"></i></div></div></div></div>
     <div id="target" hidden><div class="info"><span id="tgtname"></span><div class="bar"><i id="tgtfill"></i><span id="tgthp"></span></div><div class="debuffs" id="tdebuffs"></div></div><div class="pf"><canvas id="tgtcv"></canvas><b id="tgtlvl"></b><i id="tgtquest" hidden></i></div></div>
   </div>
+  <!-- The kill counter: how many have fallen in this fight (main.ts drawStreak). -->
+  <div id="streak" aria-hidden="true"><b></b><span></span></div>
   <div id="xpbar"><div class="xp"><i id="xpfill"></i></div></div>
   <canvas id="minimap" role="button" aria-label="Map"></canvas>
   <div id="clock" aria-hidden="true"></div>
@@ -79,6 +81,8 @@
   <div id="arrows"><button id="a-up" class="arrow" aria-label="Up"><svg viewBox="0 0 48 48"><path d="M24 11 37 27H29V37H19V27H11Z" transform="rotate(0 24 24)"/></svg></button><button id="a-left" class="arrow" aria-label="Left"><svg viewBox="0 0 48 48"><path d="M24 11 37 27H29V37H19V27H11Z" transform="rotate(-90 24 24)"/></svg></button><button id="a-down" class="arrow" aria-label="Down"><svg viewBox="0 0 48 48"><path d="M24 11 37 27H29V37H19V27H11Z" transform="rotate(180 24 24)"/></svg></button><button id="a-right" class="arrow" aria-label="Right"><svg viewBox="0 0 48 48"><path d="M24 11 37 27H29V37H19V27H11Z" transform="rotate(90 24 24)"/></svg></button></div>
   <!-- Diablo Immortal-style cluster in the bottom-right corner: Charge big in the corner, ability slots round it (src/ui/layout.ts). -->
   <div id="buttons">
+    <!-- The fury (FURY): a ring round the big button that auto attacks fill, then a third lit for each of its blows left (main.ts). -->
+    <div id="fury" aria-hidden="true"></div>
     <button id="b-charge" class="btn strike charge hidden" aria-label="Charge"><b class="tilt"></b><b class="cd"></b></button>
     <button id="b-heroic" class="btn ab heroic" aria-label="Heroic Strike"><b class="cd"></b></button>
     <button id="b-cleave" class="btn ab cleave" aria-label="Cleave"><b class="cd"></b></button>
