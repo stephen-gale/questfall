@@ -123,7 +123,7 @@ start and its quests, XP, gear and coin are your level's too; `ZONE_LEVEL` only 
 and the order they're listed in. The **Difficulty** (in Settings, per character; tap to go round **Easy**, **Normal**,
 **Hard**; Normal to start) moves them all: **−2** on Easy, **+2** on Hard (never below 1; `mobBase`; at 60 there's no
 going higher, so Hard's ordinary mobs are Normal's). Changing it takes from the next camp. Mobs of levels 1–9 have 70% of the
-health and damage, and below level 6 quests ask half as many, to learn on. Settings → Gameplay shows the difficulty and,
+health and damage, the rest coming back a little each level to full at 15 (`EASY`), and below level 6 quests ask half as many, to learn on. Settings → Gameplay shows the difficulty and,
 under it, the mobs' level, in its colour against yours. Greens drop from two below the quest level up to five above that.
 
 **At level 60 the quest board opens right up** (Steve's backlog, 2026-12-18): on the way up it picks each zone's quests by how
@@ -2907,7 +2907,7 @@ A rare elite or a boss of the kind is ten times as likely to leave one. None is 
 | Warlord Krom'zer | 1350 | 28 | 1.05 s | 60 | The Barrens's guardian. **Lance Charge** (from 6 m or further, 1.3×, every 10 s); **Trample** (4.5 m all round, 1.1× a blow, 1.4 s to come, every 12 s); **Battle Shout** (below 30% health: 1.25× as hard and as fast); **War Horn** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | Mug'thul | 1550 | 32 | 1.35 s | 60 | Alterrac Mountains's guardian. **Ground Slam** (5.5 m all round, 1.3× a blow, 1.7 s to come, every 11 s); **Crown of Will** (a 2 s cast, 1.3×, every 13 s); **Obey!** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | King Gordokk | 1550 | 34 | 1.4 s | 60 | Dire Mawl North's guardian. **Berserker Charge** (from 5.5 m or further, 1.2×, every 13 s); **War Stomp** (6 m all round, 1.2× a blow, 1.7 s to come, every 11 s); **Mortal Strike** (below 30% health: 1.3× as hard and as fast); **Guards!** (2 run in at 65%, 35% health). Blows can't be interrupted |
-| Taragamon the Hungerer | 1400 | 29 | 1.25 s | 60 | Ragefire Cavern's guardian. **Fire Nova** (5.5 m all round, 1.3× a blow, 1.6 s to come, every 10 s); **Uppercut** (from 5 m or further, 1.2×, every 13 s); **Feed Me** (3 run in at 70%, 35% health). Blows can't be interrupted |
+| Taragamon the Hungerer | 1250 | 25 | 1.25 s | 60 | Ragefire Cavern's guardian. **Fire Nova** (5.5 m all round, 1.3× a blow, 1.6 s to come, every 10 s); **Uppercut** (from 5 m or further, 1.2×, every 13 s); **Feed Me** (2 run in at 70%, 35% health). Blows can't be interrupted |
 | Helculer | 1150 | 24 | 1.1 s | 60 | Hillsbrand Foothills's guardian. **Shadow Bolt** (a 2 s cast, 1.5×, every 9 s); **The Rod's Gift** (below 50% health, a 2.8 s cast for 6% of it back, every 24 s); **Puppets** (3 run in at 70%, 35% health). Blows can't be interrupted |
 | Bloodmage Thalnus | 1100 | 23 | 1.1 s | 60 | Scarlet Abbey Graveyard's guardian. **Flame Spike** (5 m all round, 1.3× a blow, 1.7 s to come, every 11 s); **Shadow Bolt** (a 2 s cast, 1.5×, every 9 s); **Open Graves** (3 run in at 65%, 35% health). Blows can't be interrupted |
 | Chief Ukorz Sandscalpe | 1400 | 29 | 1.15 s | 60 | Zul'Farrag's guardian. **Wide Slash** (5 m all round, 1.3× a blow, 1.5 s to come, every 10 s); **Leap** (from 5 m or further, 1.1×, every 12 s); **Frenzy** (below 30% health: 1.3× as hard and as fast); **War Cry** (3 run in at 65%, 35% health). Blows can't be interrupted |

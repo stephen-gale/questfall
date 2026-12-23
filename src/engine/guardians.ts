@@ -301,7 +301,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'enrage', name: 'Mortal Strike', look: 'blood', below: 0.3, hit: 1.3 },
     { kind: 'call', name: 'Guards!', look: 'blood', at: [0.65, 0.35], type: 'ogre', n: 2 }] },
   // Ragefire Chasm's Taragaman the Hungerer: Uppercut, Fire Nova, the cult's imps.
-  taragamon: { zone: 'ragefire', name: 'Taragamon the Hungerer', base: 'felguard', escort: 'imp', def: { hp: 1400, damage: 29, radius: 0.8, reach: 3.2, windup: 1.25, speed: 3.1, clipAttack: '2H_Melee_Attack_Chop' }, idle: '2H_Melee_Idle', moves: [
+  taragamon: { zone: 'ragefire', name: 'Taragamon the Hungerer', base: 'felguard', escort: 'satyr', def: { hp: 1250, damage: 25, radius: 0.8, reach: 3.2, windup: 1.25, speed: 3.1, clipAttack: '2H_Melee_Attack_Chop' }, idle: '2H_Melee_Idle', moves: [
     { kind: 'nova', name: 'Fire Nova', look: 'fire', every: 10, time: 1.6, radius: 5.5, hit: 1.3 },
     { kind: 'charge', name: 'Uppercut', look: 'fire', every: 13, time: 0.9, from: 5, hit: 1.2 },
     { kind: 'call', name: 'Feed Me', look: 'fire', at: [0.7, 0.35], type: 'imp', n: 2 }] },
