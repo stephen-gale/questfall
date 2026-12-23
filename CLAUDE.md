@@ -27,6 +27,8 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   slots round it, positions in `src/ui/layout.ts`); drag above it to move.
 - **Tests** run before every deploy, so keep them quick: they play the game as it's played (`newGame` in `src/engine/testkit.ts`: quests from the board), a file a subject
   (`combat`, `classes`, `gear`, `world`, `quests`) so they run side by side; a rule for every zone goes in `maps.test.ts`, which lays each out once.
+- **Playtests are logged** (Steve 2026-12-23: don't re-run what hasn't changed): before testing any zone, class, fight or screen, run
+  `npm run playtest:due` and test only what it lists; write the results into `scripts/playtest/log.json` with `npm run playtest:add` and commit it (`scripts/playtest/README.md`).
 - Run `npm test` before shipping, and check visual changes with `npm run shot` (builds, plays a few seconds headlessly
   at 393 × 744, screenshots into `shots/`). Zone showcase images (every camp mob of each wild zone in its idle pose, marketplace-style): `npm run showcase [zone ...]` into `shots/showcase/` (`showcase.html`, `src/showcase.ts`; re-run after mob changes). `#autotest` in the URL exposes `__game()`, `__set(fn)` and `__tp(x, z)`.
 - Keep `docs/mechanics.md` in step with the engine: every change to abilities, talents, gear, run levels, enemies, camps, the rift or

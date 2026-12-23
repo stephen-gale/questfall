@@ -233,7 +233,7 @@ function repaint(style: SettleStyle, like: THREE.Texture): THREE.Texture {
     for (let i = 0; i < d.length; i += 4) { const f = Math.max(0.55, Math.min(1.3, 0.35 + 0.65 * lum(i) / mean)); for (let j = 0; j < 3; j++) d[i + j] = Math.min(255, to[j] * f); }
     g.putImageData(px, bx * k, by * k);
   }
-  t = like.clone(); t.source = new THREE.Source(c); t.needsUpdate = true;
+  t = like.clone(); t.source = new THREE.TextureSource(c); t.needsUpdate = true;
   palettes.set(style, t);
   return t;
 }
