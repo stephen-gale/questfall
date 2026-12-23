@@ -34,7 +34,7 @@ def flank(s, y, z, v):
 
 def warboar():
     R.coat((dict(hue=(0, 60), sat=(.05, .5)), ['2a1408', '8c4a20', 'c8803c', 'eec088'], 1.1), (dict(sat=(0, .06), val=(.4, 1)), ['7c3c18', 'b86c34', 'e0a468'], 1.0))
-    R.swatch('steel', '3c4a5c', '8ea0b2', rim='c0d0dc'); R.swatch('edge', '24507c', '4c94c8'); R.swatch('rivet', '7c8a9c', 'dce4ec'); R.swatch('tusk', '8c7048', 'fffbec', bands=3); R.swatch('strap', '3c2010', '80502c'); R.swatch('bristle', '0c0e16', '3c4456')
+    R.swatch('steel', '1c3450', '5088b0', rim='98c4dc'); R.swatch('edge', '0c1828', '28486c'); R.swatch('rivet', '7c8a9c', 'dce4ec'); R.swatch('tusk', '8c7048', 'fffbec', bands=3); R.swatch('strap', '3c2010', '80502c'); R.swatch('bristle', '0c0e16', '3c4456')
     for i, y in enumerate(np.linspace(-3.2, 1.0, 13)): R.feather('bristle', R.top(0, y), (0, .5, 1), 1.75 * (1 - abs(i - 4) / 14), .26, (0, 1, -.4), t=.1)
     # Along the back, bands beaten to it and lapped, either side of the crest.
     for i, y in enumerate(np.linspace(-1.95, 2.0, 7)):

@@ -194,7 +194,7 @@ c 5 58,56 54,49
 c 5 68,62 78,59
 o 80,58,7,5 quilboar|Roogug's Stand
 c 5 84,54 87,48
-o 88,45,7,7 boar|The Hog Pens|dg_rfk_pens
+o 88,45,7,7 warboar|The Hog Pens|dg_rfk_pens
 c 5 84,41 78,38
 o 76,38,9,7 earthcaller|Aggem's Ring|dg_rfk_ring
 c 5 70,36 66,35
@@ -207,11 +207,11 @@ o 45,55,9,8 earthcaller|The Spirit Thorns|dg_rfk_heart
 c 5 40,48 36,46
 o 33,46,7,7 earthcaller|The Winding Briar
 c 5 30,40 27,36
-o 27,35,8,7 boar|Agathelos's Wallow|dg_rfk_wallow
+o 27,35,8,7 warboar|Agathelos's Wallow|dg_rfk_wallow
 o 39,34,6,5 quilboar|Charlga's Roots
 c 5 33,34 36,34
 c 5 29,51 29,54
-o 28,56,7,6 boar|Blind Hunter's Lair
+o 28,56,7,6 warboar|Blind Hunter's Lair
 c 4 21,47 17,50 12,48
 o 11,42,6,6 quilboar|Willix's Shaft|dg_rfk_shaft
 c 4 10,48 6,55 10,61

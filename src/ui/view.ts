@@ -197,6 +197,8 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   spider: { coats: ['spider', 'spider_pale', 'spider_amber', 'spider_green', 'spider_glass', 'spider_ember'], in: { hinterlands: 1, deadwind: 1, plague: 1, wetlands: 2, silithus: 2, dustwallow: 3, searinggorge: 4, lowerblackrock: 4, zuldrak: 5 } },
   tarantula: { coats: ['tarantula', 'tarantula_orange', 'tarantula_lava'], in: { plains: 1, searinggorge: 2 } },
   kobold: { coats: ['kobold', 'kobold_snow'], in: { borean: 1, howlingfjord: 1, dragonblight: 1, grizzly: 1, zuldrak: 1, sholazar: 1, stormpeaks: 1, icecrown: 1, crystalsong: 1, wintergrasp: 1 } }, // (the snobolds)
+  eagle: { coats: ['eagle_imperial', 'eagle_goretalon', 'eagle', 'eagle_oiled'], in: { sholazar: 1, stormpeaks: 2, borean: 3 } }, // (Imperial Eagles and Fjord Hawk Matriarchs, Goretalon Rocs, Stormcrest Eagles, Oil-covered Hawks)
+    manawyrm: { coats: ['manawyrm_arcane', 'manawyrm_phase'], in: { netherstorm: 1 } }, // (Dragonblight's Arcane Wyrms, the Phase Hunters)
   windroc: { coats: ['windroc', 'windroc_kaliri'], in: { terokkar: 1 } }, // (the Kaliri)
   talbuk: { coats: ['talbuk', 'talbuk_tan'], in: { bladesedge: 1, netherstorm: 1 } },
   ravager: { coats: ['ravager', 'ravager_dark'], in: { bladesedge: 1 } },
@@ -252,6 +254,7 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType>, Ways> = {
   eagle: { idle: 'Idle', run: 'Fly', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
   corehound: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   silithidcolossus: { idle: 'Spider_Idle', run: 'Spider_Walk', hurt: 'Spider_Jump', stun: 'Spider_Idle', death: 'Spider_Death', runScale: 0.6 },
+  warboar: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.75 },
   manawyrm: { idle: 'Idle', run: 'Fly', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1 },
   anubisath: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 }, eredar: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
   dragonhawk: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },

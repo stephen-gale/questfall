@@ -9,10 +9,11 @@ Each coat is a list of (which texels, the colours they take): the texels by hue 
 shading kept, as a ramp from its darkest to its lightest colour. Colours are read off the Classic in-game pictures
 listed in docs/guardians.md.
 """
+import json
 import sys
 from pathlib import Path
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parent.parent / 'public' / 'models'
 
@@ -42,6 +43,7 @@ def ramp(v, stops):
 # The spiders' parts: the spiky one's legs, pale bands, jaws and claws; the widow's marks and shell; the shaggy one's fur.
 LEG, CREAM, MAW, HOOK = dict(hue=(62, 130), sat=(.3, 1)), dict(hue=(20, 62), sat=(.04, 1)), dict(hue=(330, 20), sat=(.2, 1)), dict(hue=(230, 330), sat=(.1, 1))
 MARK, SHELL, FURRED = dict(hue=(335, 20), sat=(.5, 1)), dict(hue=(200, 320), val=(.02, 1)), dict(hue=(335, 32), sat=(.3, 1), val=(.13, 1))
+FEATHER, WYRM = dict(hue=(20, 60), sat=(0, .64)), dict(hue=(190, 235), sat=(.3, 1))
 BLACK = ['060608', '24242c', '6c6c78']
 
 # Two coats worn by more than one of Northrend's mobs (below).
@@ -95,6 +97,14 @@ COATS = {
     'oakenscowl': ('treant', [
         (dict(hue=(35, 75), sat=(.2, 1), val=(.62, 1)), ['0c2a0c', '1c6420', '3c9c34', '8cd05c'], 1),
         (dict(hue=(35, 75), sat=(.2, 1)), ['200804', '7a2c10', 'c85a24', 'f0a060'], 1.05)]),
+    # The eagles: brown with a white head (Imperial Eagle; atlas.mjs rareeagle:head,neck_2,neck_1,jaw), dark all over (Goretalon Roc), black with oil (Oil-covered Hawk).
+    'eagle_imperial': ('rareeagle', [(dict(FEATHER, part=1), ['6c6058', 'c4b8ac', 'f4ece4'], 1.2), (FEATHER, ['0a0604', '24160e', '3e2818', '5c4028'], 1)]),
+    'eagle_goretalon': ('rareeagle', [(FEATHER, ['080404', '1c0f0a', '321c10', '4c3018'], 1)]),
+    'eagle_oiled': ('rareeagle', [(FEATHER, ['040406', '101014', '24242c', '4c4c58'], 1)]),
+    # The Agam'ar: rust, blue-black bristles. Mana wyrms: teal (Arcane Wyrm), violet and magenta (Phase Hunter).
+    'warboar': ('rarewarboar', [(dict(hue=(5, 40), sat=(.35, 1)), ['1c140c', '58401f', '8a6638', 'b08c58'], .95)]),
+    'manawyrm_arcane': ('manawyrm', [(dict(WYRM, sat=(.2, .56)), ['083848', '147c90', '48c0c0'], .8), (dict(WYRM, val=(0, .8)), ['041c30', '084c78', '1080a4'], 1.1), (WYRM, ['0c7888', '20b4b4', '9cf0e0'], .8)]),
+    'manawyrm_phase': ('manawyrm', [(dict(WYRM, sat=(.2, .56)), ['1c1040', '40287c', '7448b4'], .8), (dict(WYRM, val=(0, .88)), ['140c2c', '342468', '5c3ca8'], 1), (WYRM, ['5c1c94', 'a828c8', 'f070ff'], .85)]),
     # Besseleth: orange and black, a lime mark (the spiky spider, as the Deepmoss are).
     'besseleth': ('spiderlurker', [(LEG, ['200c04', '943408', 'e06818', 'ffb050'], 1.05), (CREAM, ['6c2c08', 'e08c38', 'ffe0a0'], 1), (MAW, ['2a4408', '7ab018', 'c0f040'], 1.3), (HOOK, BLACK, 1.1)]),
     # The spiders' coats, one a zone: Wildthorn grey (Ashenvale), Darkfang orange, Cliff Lurker red and black; the widows' pale (Witherbark),
@@ -324,6 +334,18 @@ PETS = {
 }
 
 
+def part(src, shape):
+    """The texels of the bones atlas.mjs was asked for (`<mob>:head,jaw`), a little over their edges."""
+    H, W = shape
+    im = Image.new('L', (W, H))
+    draw = ImageDraw.Draw(im)
+    for t in json.loads(src.with_suffix('.part.json').read_text()):
+        p = [(u * W, v * H) for u, v in t]
+        draw.polygon(p, fill=255)
+        draw.line(p + p[:1], fill=255, width=3)
+    return np.asarray(im) > 0
+
+
 def coat(src, rules):
     im = Image.open(src)
     a = np.asarray(im.convert('RGBA')).astype(float)
@@ -337,7 +359,8 @@ def coat(src, rules):
     out = rgb.copy()
     done = np.zeros(mx.shape, bool)
     for which, stops, gain in rules:
-        m = pick(hsv, **which) & ~done
+        m = pick(hsv, **{k: x for k, x in which.items() if k != 'part'}) & ~done
+        if which.get('part'): m &= part(src, mx.shape)
         out[m] = ramp(np.clip(hsv[2][m] * gain, 0, 1), stops)
         done |= m
     return Image.fromarray(np.dstack([out, a[..., 3]]).round().astype('uint8')).convert('RGB' if im.mode == 'RGB' else 'RGBA')
