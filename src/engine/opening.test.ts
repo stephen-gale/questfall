@@ -12,15 +12,15 @@ describe('packs that grow, and the opening (Steve 2026-12-23)', () => {
     expect(packSize('ogre', 60)).toBe(3); expect(packSize('kodo', 60)).toBe(1); expect(packSize('lich', 60)).toBe(1);
   });
   const start = (seed: number, cls: 'knight' | 'mage' = 'knight') => { const s = newGame(seed, zoneSeed(seed, 'town'), { level: 1, xp: 0, cls, bounty: true, trained: [], ranks: {} }); return s; };
-  it('a new character has two moves, and quests only on mobs in packs', () => {
+  it('a new character has one move, and quests only on mobs in packs', () => {
     for (let seed = 1; seed <= 12; seed++) {
       const s = start(seed);
-      expect(CLASS_ABILITIES.knight.filter(id => mods(s).knows(id)).sort()).toEqual(['charge', 'heroic']);
+      expect(CLASS_ABILITIES.knight.filter(id => mods(s).knows(id)).sort()).toEqual(['charge']);
       expect(s.givers).toHaveLength(3);
       for (const g of s.givers) { const q = questDef(s, g.quest); expect(['slay', 'collect']).toContain(q.kind); for (const t of q.from) expect(packSize(t, 60)).toBeGreaterThan(3); }
     }
   });
-  it('the first pack of the first quest is one big easy one, once, its last dropping the copper for a third move', () => {
+  it('the first pack of the first quest is one big easy one, once, its last dropping the copper for a second move', () => {
     const s0 = start(3), at = boardAt(s0)!; s0.player.pos = { x: at.x, z: at.z + 1 };
     let r = run(s0, 1, { board: 'town' }); const g = r.s.givers.find(g => g.status === 'taken')!;
     const f = zone(r.s.worldSeed).flight.at; r.s.player.pos = { x: f.x, z: f.z + 1.5 };

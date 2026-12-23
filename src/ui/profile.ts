@@ -74,7 +74,7 @@ export interface Profile {
   gold?: number; // money, in copper (MONEY): from selling at merchants and from quests
   bags?: number; // how many of BAG.bags have been bought (each adds its slots)
   xpScale?: number; // the XP_SCALE its XP was saved at (none: 1, before XP was shown ten times bigger, 2026-12-20)
-  dots4?: boolean; // the first damage over time learnt at 2, its second rank at 4 (2026-12-23: a character from before had one more rank of it given)
+  dots4?: boolean; // saved in the hour the opening moves came sooner (2026-12-23): put right on loading
   cap60?: boolean; // levels on the 60 scale (2026-12-17: a character from before had its level and its gear's moved, `to60`)
   ranks?: Partial<Record<AbilityId, number>>; // the rank of each trained ability (none listed: rank 1; characters from before ranks: every rank their level allowed)
   trained?: AbilityId[]; // abilities trained at the class's trainer (characters from before: every one their level allowed)
@@ -93,7 +93,7 @@ export const nameOf = (p: { name?: string | null; cls: ClassId }) => p.name?.tri
 
 /** A level on the old 30 scale on the new 60 one (as strong: `pace` in tuning.ts). */
 export const to60 = (level: number) => Math.min(60, Math.ceil(1 + (level - 1) * 59 / 29));
-const fresh = (cls: ClassId = 'knight'): Profile => ({ cls, cap60: true, dots4: true, xpScale: XP_SCALE, level: 1, xp: 0, talents: {}, ranks: {}, worn: starterGear(cls), bag: [], nextItem: 3, difficulty: NORMAL }); // (a poor sword and shield, or dagger and bow)
+const fresh = (cls: ClassId = 'knight'): Profile => ({ cls, cap60: true, xpScale: XP_SCALE, level: 1, xp: 0, talents: {}, ranks: {}, worn: starterGear(cls), bag: [], nextItem: 3, difficulty: NORMAL }); // (a poor sword and shield, or dagger and bow)
 
 export function loadProfile(): Profile {
   let json: string | null = null;
@@ -121,11 +121,15 @@ export function parseProfile(json: string | null): Profile {
     p.rides ??= p.level >= MOUNT_LEVEL;
     // Ranks (2026-12-18): characters from before have every rank of what they'd trained that their level allows.
     p.ranks ??= Object.fromEntries(p.trained.map(id => [id, ranksAt(id, p.level)]));
-    // Rend and its twins come at 2 rather than 4 (Steve 2026-12-23, a faster opening), their second rank at 4: whoever had
-    // it keeps the rank of the level they'd bought.
-    if (!stored.dots4) {
-      for (const id of p.trained) if ((TWIN[id] ?? id) === 'rend' || TWIN[id] === 'sting' || id === 'sting') p.ranks[id] = Math.min(rankLevels(id).length, (p.ranks[id] ?? 1) + 1);
-      p.dots4 = true;
+    // For an hour on 2026-12-23 the second move was free from level 1 and the damage over time came at 2, its second rank at
+    // 4 (`dots4`): whoever played then keeps the second move, and that rank goes back to the one its level gives.
+    if (stored.dots4) {
+      for (const id of CLASS_ABILITIES[p.cls] as AbilityId[]) {
+        const base = TWIN[id] ?? id;
+        if ((base === 'heroic' || base === 'arcane') && !p.trained.includes(id)) p.trained.push(id);
+        if ((base === 'rend' || base === 'sting') && p.ranks[id]) p.ranks[id] = Math.max(1, p.ranks[id]! - 1);
+      }
+      delete p.dots4;
     }
     p.gold = Math.max(0, Math.floor(p.gold ?? 0)); p.bags = Math.max(0, Math.min(BAG.bags.length, p.bags ?? 0));
     // Gear from before plate: the weapon slot is the main hand, and every item in today's terms.

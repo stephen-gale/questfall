@@ -25,7 +25,7 @@ describe('the Archer', () => {
     }
   });
   it('knows only her own moves, by level (Concussive Shot first); Arcane Shot fires an instant arrow that hits hard', () => {
-    expect(mods(archer(1)).knows('concussive')).toBe(true); expect(mods(archer(1)).knows('arcane')).toBe(true);
+    expect(mods(archer(1)).knows('concussive')).toBe(true); expect(mods(archer(1)).knows('arcane')).toBe(false);
     const s = archer(4, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
     expect(mods(s).knows('arcane')).toBe(true); expect(mods(s).knows('heroic')).toBe(false);
     expect(run(structuredClone(s), 1, press('arcane')).s.player.rage).toBeLessThan(100); // (paid as pressed: her Auto Shots soon build it back)
@@ -143,7 +143,7 @@ describe('the Mage', () => {
     expect(events.some(e => e.type === 'swing')).toBe(false);
   });
   it('her spells by level (Frostbolt first), each answering under its own name; Fire Blast hits hard', () => {
-    expect(mods(mage(1)).knows('frostbolt')).toBe(true); expect(mods(mage(1)).knows('fireblast')).toBe(true); expect(mods(mage(4)).knows('arcane')).toBe(true);
+    expect(mods(mage(1)).knows('frostbolt')).toBe(true); expect(mods(mage(1)).knows('fireblast')).toBe(false); expect(mods(mage(4)).knows('arcane')).toBe(true);
     const s = mage(4, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
     expect(run(structuredClone(s), 1, press('fireblast')).s.player.rage).toBeLessThan(100); // (paid as pressed: her Auto Shots soon build it back)
     const r = run(s, secs(3), press('fireblast'));
@@ -199,7 +199,7 @@ describe('the Priest', () => {
     setStyle(s, 'shield'); s.fx = { ...s.fx, expertise: 1 }; return s;
   };
   it('her spells by level (Mind Flay first), each answering under its own name, dealing what the Hunter\'s twin deals', () => {
-    expect(mods(priest(1)).knows('smite')).toBe(true); expect(mods(priest(1)).knows('mindblast')).toBe(true);
+    expect(mods(priest(1)).knows('smite')).toBe(true); expect(mods(priest(1)).knows('mindblast')).toBe(false);
     const s = priest(4, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
     const r = run(s, secs(3), press('mindblast'));
     expect(r.events.some(e => e.type === 'ability' && e.id === 'mindblast')).toBe(true);
@@ -397,7 +397,7 @@ describe('the Rogue', () => {
     s.kit = kitOf({ main: blade(9, level) }, 'rogue'); setStyle(s, 'shield'); return s;
   };
   it('her moves by level (Cheap Shot first, then as WoW orders them), each answering under its own name', () => {
-    expect(mods(rogue(1)).knows('cheapshot')).toBe(true); expect(mods(rogue(1)).knows('sinister')).toBe(true); expect(mods(rogue(4)).knows('heroic')).toBe(true);
+    expect(mods(rogue(1)).knows('cheapshot')).toBe(true); expect(mods(rogue(1)).knows('sinister')).toBe(false); expect(mods(rogue(4)).knows('heroic')).toBe(true);
     const knows = (id: AbilityId, l: number) => { const g = at(l); g.cls = 'rogue'; return mods(g).knows(id); }; // (her own levels, in WoW's order: Steve 2026-12-19)
     for (const id of ['garrote', 'eviscerate'] as const) { expect(knows(id, ABILITIES[id].level - 1)).toBe(false); expect(knows(id, ABILITIES[id].level)).toBe(true); }
     const s = sure(rogue(18, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.player.rage = 50;

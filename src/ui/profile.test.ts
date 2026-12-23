@@ -97,10 +97,10 @@ describe('off hand', () => {
   });
 });
 
-describe('the first damage over time at level 2 (Steve 2026-12-23)', () => {
-  it('a character from before keeps the rank they had bought, by its level, once only', () => {
-    const p = parseProfile(JSON.stringify({ cls: 'mage', cap60: true, level: 21, xp: 0, trained: ['fireblast', 'ignite'], ranks: { fireblast: 3, ignite: 3 } }));
-    expect(p.ranks).toEqual({ fireblast: 3, ignite: 4 }); // (third at 20, as it was)
-    expect(parseProfile(JSON.stringify(p)).ranks).toEqual({ fireblast: 3, ignite: 4 });
+describe('a character saved while the opening moves came sooner (2026-12-23)', () => {
+  it('keeps the second move, and its damage over time goes back a rank, once only', () => {
+    const p = parseProfile(JSON.stringify({ cls: 'mage', cap60: true, dots4: true, level: 21, xp: 0, trained: ['ignite'], ranks: { ignite: 4 } }));
+    expect(p.trained).toContain('fireblast'); expect(p.ranks).toEqual({ ignite: 3 }); // (third at 20)
+    expect(parseProfile(JSON.stringify(p)).ranks).toEqual({ ignite: 3 });
   });
 });
