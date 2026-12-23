@@ -24,7 +24,7 @@ export type GuardianMove = { name: string; look: MoveLook } & (
 export type MoveLook = 'earth' | 'frost' | 'fire' | 'storm' | 'venom' | 'blood' | 'water';
 
 export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fozruk' | 'mosh' | 'vagash' | 'margol' | 'arikara' | 'arrachea' | 'brumeran' | 'oakenscowl' | 'besseleth' | 'murkdeep' | 'edana'
-  | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus' | 'vancleeve' | 'herod' | 'arugal' | 'drakkisath' | 'thredd' | 'caliph' | 'nathanos' | 'doane' | 'whitemane' | 'gandling';
+  | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus' | 'vancleeve' | 'herod' | 'arugal' | 'drakkisath' | 'thredd' | 'caliph' | 'nathanos' | 'doane' | 'whitemane' | 'gandling' | 'gathilzog' | 'nekrosk' | 'kromzer' | 'mugthul' | 'gordokk';
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -265,6 +265,33 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'bolt', name: 'Shadow Bolt', look: 'storm', every: 9, time: 2, hit: 1.5, shot: 'shadow', speed: 11 },
     { kind: 'nova', name: 'Harsh Lesson', look: 'venom', every: 12, time: 1.6, radius: 5, hit: 1.2 },
     { kind: 'call', name: 'Rise!', look: 'venom', at: [0.7, 0.35], type: 'minion', n: 3 }] },
+  // Redridge's Gath'Ilzogg: Shield Slam, Battle Stance, the keep's grunts.
+  gathilzog: { zone: 'redridge', name: 'Gath\'Ilzog', base: 'orc', escort: 'orc', def: { hp: 1400, damage: 26, radius: 0.85, reach: 2.7, windup: 1.05, speed: 3.4 }, moves: [
+    { kind: 'charge', name: 'Shield Rush', look: 'earth', every: 12, time: 0.8, from: 5, hit: 1.2 },
+    { kind: 'nova', name: 'Sundering Blow', look: 'blood', every: 10, time: 1.4, radius: 4, hit: 1.3 },
+    { kind: 'call', name: 'To the Keep!', look: 'blood', at: [0.7, 0.35], type: 'orc', n: 3 }] },
+  // The Wetlands' Chieftain Nek'rosh: Battle Shout, Demoralizing Shout, his clan.
+  nekrosk: { zone: 'wetlands', name: 'Chieftain Nek\'rosk', base: 'orc', escort: 'orc', def: { hp: 1400, damage: 29, radius: 0.85, reach: 3.0, windup: 1.2, speed: 3.3, clipAttack: '2H_Melee_Attack_Chop' }, idle: '2H_Melee_Idle', moves: [
+    { kind: 'nova', name: 'Long Cut', look: 'blood', every: 10, time: 1.6, radius: 5.5, hit: 1.3 },
+    { kind: 'enrage', name: 'Battle Shout', look: 'blood', below: 0.35, hit: 1.3 },
+    { kind: 'call', name: 'Clan Horn', look: 'blood', at: [0.65, 0.35], type: 'orc', n: 3 }] },
+  // The Barrens' Warlord Krom'zar, the centaur warlord: Battle Shout, Strike, his clans.
+  kromzer: { zone: 'barrens', name: 'Warlord Krom\'zer', base: 'centaur', escort: 'centaur', def: { hp: 1350, damage: 28, radius: 1.0, reach: 3.1, windup: 1.05, speed: 4.2 }, moves: [
+    { kind: 'charge', name: 'Lance Charge', look: 'earth', every: 10, time: 0.8, from: 6, hit: 1.3 },
+    { kind: 'nova', name: 'Trample', look: 'earth', every: 12, time: 1.4, radius: 4.5, hit: 1.1 },
+    { kind: 'enrage', name: 'Battle Shout', look: 'blood', below: 0.3, hit: 1.25 },
+    { kind: 'call', name: 'War Horn', look: 'blood', at: [0.65, 0.35], type: 'centaur', n: 2 }] },
+  // Alterrac's Mug'thol, who wears the Crown of Will: Strike, the crown's will, his ogres.
+  mugthul: { zone: 'alterac', name: 'Mug\'thul', base: 'ogre', escort: 'ogre', def: { hp: 1550, damage: 32, radius: 1.3, reach: 3.3, windup: 1.35, speed: 2.7 }, moves: [
+    { kind: 'nova', name: 'Ground Slam', look: 'earth', every: 11, time: 1.7, radius: 5.5, hit: 1.3 },
+    { kind: 'bolt', name: 'Crown of Will', look: 'storm', every: 13, time: 2, hit: 1.3, shot: 'shadow', speed: 10 },
+    { kind: 'call', name: 'Obey!', look: 'storm', at: [0.65, 0.35], type: 'ogre', n: 2 }] },
+  // Dire Maul North's King Gordok: Berserker Charge, War Stomp, Mortal Strike, his ogres.
+  gordokk: { zone: 'diremaulnorth', name: 'King Gordokk', base: 'ogre', escort: 'ogre', def: { hp: 1550, damage: 34, radius: 1.4, reach: 3.7, windup: 1.4, speed: 2.7, clipAttack: '2H_Melee_Attack_Chop' }, idle: '2H_Melee_Idle', moves: [
+    { kind: 'charge', name: 'Berserker Charge', look: 'blood', every: 13, time: 0.9, from: 5.5, hit: 1.2 },
+    { kind: 'nova', name: 'War Stomp', look: 'earth', every: 11, time: 1.7, radius: 6, hit: 1.2 },
+    { kind: 'enrage', name: 'Mortal Strike', look: 'blood', below: 0.3, hit: 1.3 },
+    { kind: 'call', name: 'Guards!', look: 'blood', at: [0.65, 0.35], type: 'ogre', n: 2 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help

@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. Rifts aren't built yet:
 till then a guardian is his zone's boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**43 of 66 are in the game.** Of the rest, 13 need a new outfit on a body we have,
+**48 of 66 are in the game.** Of the rest, 8 need a new outfit on a body we have,
 and 10 a new body.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
@@ -16,13 +16,13 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Elwin Forest | Hogger | Hogger | a body of his own | **In the game**: Rushing Charge, Head Crack, Eating, Summon Minions |
 | Duskwold | Stitches | Stitches | abomination, recoloured and grown | **In the game**: Aura of Rot, Frenzy, Raise the Dead |
 | Westfell | Foe Reaper 4000 | Foe Reaper 4000 | harvest golem, recoloured and grown | **In the game**: Reaping Whirl, Overdrive, Harvest |
-| Redridge Hills | Gath'Ilzogg | Gath'Ilzog | orc, black plate | New outfit on a body we have |
+| Redridge Hills | Gath'Ilzogg | Gath'Ilzog | a body of his own | **In the game**: Shield Rush, Sundering Blow, To the Keep! |
 | Dun Morrogh | Vagash | Vagosh | yeti, recoloured and grown | **In the game**: Glacial Roar, Charge, Howl |
 | Loch Modain | Ol' Sooty | Old Sooty | bear, recoloured and grown | **In the game**: Rushing Charge, Sundering Swipe, Roar |
-| The Wetlands | Chieftain Nek'rosh | Chieftain Nek'rosk | orc, Dragonmaw armour | New outfit on a body we have |
+| The Wetlands | Chieftain Nek'rosh | Chieftain Nek'rosk | a body of his own | **In the game**: Long Cut, Battle Shout, Clan Horn |
 | Arathy Highlands | Fozruk | Fozrok | giant, recoloured and grown | **In the game**: Ground Tremor, Trample, Followers |
 | Hillsbrand Foothills | Helcular | Helculer | deathless in a robe | New outfit on a body we have |
-| Alterrac Mountains | Mug'thol | Mug'thul | ogre, the Crown of Will | New outfit on a body we have |
+| Alterrac Mountains | Mug'thol | Mug'thul | a body of his own | **In the game**: Ground Slam, Crown of Will, Obey! |
 | The Hinterland | Vile Priestess Hexx | Vile Priestess Hex | forest troll witch doctor, a woman | New outfit on a body we have |
 | Silverpine Wood | Son of Arugal | Son of Arugal | worgen, recoloured and grown | **In the game**: Arugal's Gift, Pounce, Bloodlust, Howl |
 | Tirisfell Glades | Maggot Eye | Maggot-Eye | gnoll, recoloured and grown | **In the game**: Curse of Thule, Life Harvest, Rot Hide Pack |
@@ -39,7 +39,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Darkshores | Murkdeep | Murkydeep | murloc, recoloured and grown | **In the game**: Tidal Slam, Mrglglgl! |
 | Ashen Vale | Sharptalon | Sharp Talon | hippogryph, recoloured and grown | **In the game**: Swoop, Pierce Armour, Shrill Cry |
 | Stonetalon Peaks | Besseleth | Besselith | spider, recoloured and grown | **In the game**: Venom Sting, Hatch |
-| The Barrens | Warlord Krom'zar | Warlord Krom'zer | centaur, plated and painted (not an orc: his picture) | New outfit on a body we have |
+| The Barrens | Warlord Krom'zar | Warlord Krom'zer | a body of his own | **In the game**: Lance Charge, Trample, Battle Shout, War Horn |
 | Durothar | Zalazane | Zalazain | troll witch doctor, recoloured and grown | **In the game**: Shrink, Healing Wave, Hexed Trolls |
 | Mullgore | Arra'chea | Arra'cheya | kodo, recoloured and grown | **In the game**: Rushing Charge, Thunderclap, Stampede |
 | The Thousand Needles | Arikara | Arikora | windserpent, recoloured and grown | **In the game**: Lightning Bolt, Enrage, Call of the Winds |
@@ -80,7 +80,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Upper Blackrock Spires | General Drakkisath | General Drakkisath | a body of his own | **In the game**: Flamestrike, Conflagration, Rage, Elite Guard |
 | Dire Mawl East | Alzzin the Wildshaper | Alzzin the Wildshaper | satyr, recoloured and grown | **In the game**: Knock Away, Wither, Wild Regeneration, Come, Minions! |
 | Dire Mawl West | Prince Tortheldrin | Prince Tortheldrim | highborne elf prince | New outfit on a body we have |
-| Dire Mawl North | King Gordok | King Gordokk | ogre king | New outfit on a body we have |
+| Dire Mawl North | King Gordok | King Gordokk | a body of his own | **In the game**: Berserker Charge, War Stomp, Mortal Strike, Guards! |
 | Scholomanse | Darkmaster Gandling | Darkmaster Gandeling | a body of his own | **In the game**: Shadow Bolt, Harsh Lesson, Rise! |
 | Strathholme Living Side | Balnazzar | Balnazzer | dreadlord, recoloured and grown | **In the game**: Mind Blast, Psychic Scream, Fury of the Legion, Raise Dead |
 | Strathholme Dead Side | Baron Rivendare | Baron Rivendere | death knight on a dead horse | New body |
@@ -140,3 +140,8 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Arcanist Doane | Arcanist Doan.jpg (Classic, in game: the primary) |
 | High Inquisitor Whitemayne | Whitemane.jpg (Classic, in game: the primary) |
 | Darkmaster Gandeling | Darkmaster Gandling.jpg (Classic, in game: the primary); the Winter Veil and Andorhal pictures of the same model |
+| Gath'Ilzog | Gath'Ilzogg.jpg (Classic, in game: the primary); Gath'Ilzogg new.jpg is a later remake and was set aside |
+| Chieftain Nek'rosk | Chieftain Nek'rosh.jpg (Classic, in game: the primary) |
+| Warlord Krom'zer | Warlord Krom'zar.jpg (in game: the primary). He is a centaur, not an orc |
+| Mug'thul | Mug'thol (original).jpg (Classic, in game: the primary); Mugthol.jpg and Mug'thol.jpg are later remakes and were set aside |
+| King Gordokk | King Gordok.jpg (Classic, in game: the primary); Statue KingGordok Boss Pose.png |
