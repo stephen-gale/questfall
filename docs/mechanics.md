@@ -2183,9 +2183,9 @@ Spirit (regen) are the same for both.
 | Tier | What it is | From |
 |---|---|---|
 | Uncommon (green) | one suffix | level 1 |
-| Rare (blue) | two suffixes, a name of its own, 1.5× a green's points; from level 50 a piece of Tier 0.5 while you lack any | level 1 |
+| Rare (blue) | two suffixes, a name of its own, 1.5× a green's points; from level 50 a piece of Tier 0 while you lack any | level 1 |
 | Epic (purple) | a better rare: two suffixes, 1.75× a green's points; no effect on skills (Standalone epics, below) | level 1 |
-| Set piece (blue for Tier 0.5, purple above) | one of your class's five sets; enough worn change your skills (Class sets, below) | level 50; from Tier 1 level 60, Nether Rifts |
+| Set piece (blue for Tier 0, purple above) | one of your class's six sets; enough worn change your skills (Class sets, below) | level 50; from Tier 0.5 level 60, Nether Rifts |
 | Legendary (orange) | not in the game: WoW had only a handful, so few, and later | end game |
 
 An item has a kind (an armour piece, a one-handed weapon, a shield or a two-handed weapon), an item level, a **class** by its
@@ -2273,16 +2273,30 @@ Steve 2026-12-23: "Standalone epics are just better rares", "Include standalone 
 can drop more than once (`isSetPiece` tells the two apart).
 
 ## Class sets (from level 50)
-Each class has **five sets**, one piece in each for every kind it wears (`SETS` in `loot.ts`). WoW's **Tier 0.5 is the set of levels 50 to 60**; the rest come only from **Nether Rifts'
-guardians**, a new one every ten rifts: Tier 1 from Rift I, Tier 2 from X, Tier 2.5 from XX and Tier 3 from XXX (Steve 2026-12-23: "tier 0.5 being the 50-60 set, tier 1 being rift I, tier 2 being rift X etc", "Do a census of all
+Each class has **six sets**, one piece in each for every kind it wears (`SETS` in `loot.ts`). WoW's **Tier 0 is the set of levels 50 to 60**; the rest come only from **Nether Rifts'
+guardians**, a new one every ten rifts: Tier 0.5 from Rift I, Tier 1 from X, Tier 2 from XX, Tier 2.5 from XXX and Tier 3 from XL (Steve 2026-12-23: "50-60: tier 0; Rift 1: tier 0.5; Rift 10: tier 1; Rift 20: tier 2; Rift 30: tier 2.5; Rift 40: tier 3", "Do a census of all
 tiers from vanilla and build them", "Put them in the game every 10 rifts", "No epic sets to come from questing,
-although it can drop standalone epics"). Tier 0.5's pieces are blue, the others' purple; what sets them apart is that **wearing enough of one changes
+although it can drop standalone epics"). Tier 0's pieces are blue, the others' purple; what sets them apart is that **wearing enough of one changes
 your skills** (`BONUSES` in `src/engine/sets.ts`; Steve 2026-12-23: "The change in abilities comes from set pieces").
 
 All go by WoW's own names, a letter or a word changed only where it can't be (Steve 2026-12-23): Cenarian for Cenarion and Stormsage for Stormrage, whose names are
 characters of WoW's. WoW's Tier 2.5 has no gloves, so ours are named with the rest of their set. The weapons, which WoW's sets have none of, are named to match. Pieces saved under the old names are renamed as they load (`WERE`).
 
-**Tier 0.5** (levels 50 to 60), 3 and 6 pieces. As in WoW it is its class's Tier 0 look in other colours, taken from
+**Tier 0** (levels 50 to 60), 3 and 6 pieces; its look is the class's own of item levels 51 to 60 (Gear, below), its weapons a blue's:
+
+| Class | Set | 3 pieces | 6 pieces |
+|---|---|---|---|
+| Warrior | Battlegear of Valor | Cleave strikes twice | Thunder Clap leaves the ground burning |
+| Hunter | Beaststalker Armour | Arcane Shot leaves the ground burning | Aimed Shot drags enemies in to your target |
+| Mage | Magister's Regalia | Fire Blast strikes twice | Flamestrike drags enemies in to its middle |
+| Rogue | Shadowcraft Armour | Sinister Strike heals you | Blade Flurry bursts over everything round you |
+| Priest | Vestments of the Devout | Mind Blast strikes twice | Shadow Word: Death strikes twice |
+| Warlock | Dreadmist Raiment | Shadow Bolt fouls the ground | Seed of Corruption heals you |
+| Paladin | Lightforge Armour | Judgement heals you | Divine Storm strikes twice |
+| Shaman | The Elements | Lightning Bolt strikes twice | Lava Burst drags enemies in to your target |
+| Druid | Wildheart Raiment | Claw heals you | Swipe drags enemies in to you |
+
+**Tier 0.5** (from Rifts I to IX), 3 and 6 pieces. As in WoW it is its class's Tier 0 look in other colours, taken from
 WoW's set (`scripts/tier05.py`, `public/models/coats/`): blue and gold for the Warrior (Heroism), silver and plum for the Paladin
 (Soulforge), midnight blue for the Rogue (Darkmantle), red and brown for the Hunter (Beastmaster), green and violet for the Druid
 (Feralheart), violet for the Mage (Sorcerer's), yellow and rose for the Priest (Virtuous), sea green and bone for the Warlock (Deathmist),
@@ -2300,7 +2314,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Shaman | The Five Thunders | Thunderstorm strikes twice | Earthquake drags enemies in to its middle |
 | Druid | Feralheart Raiment | Wild Charge bursts over everything where you land | Berserk drags enemies in to you |
 
-**Tier 1** (from Rifts I to IX), 2, 4 and 6 pieces:
+**Tier 1** (from Rifts X to XIX), 2, 4 and 6 pieces:
 
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
@@ -2314,7 +2328,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Shaman | The Earthfury | Flame Shock takes hold of everything near your target | Lava Burst leaves the ground molten | Magma Totem erupts as it is planted |
 | Druid | Cenarian Raiment | Rake takes hold of everything near your target | Mangle heals you | Thrash leaves the ground thick with thorns |
 
-**Tier 2** (from Rifts X to XIX), 2, 4 and 6 pieces:
+**Tier 2** (from Rifts XX to XXIX), 2, 4 and 6 pieces:
 
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
@@ -2328,7 +2342,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Shaman | The Ten Storms | Lightning Bolt bursts over everything near your target | Flame Shock bursts over everything near your target | Earthquake bursts as it begins |
 | Druid | Stormsage Raiment | Claw bursts over everything near your target | Swipe heals you | Wild Charge leaves the ground thick with thorns |
 
-**Tier 2.5** (from Rifts XX to XXIX), 3 and 5 pieces, as WoW's:
+**Tier 2.5** (from Rifts XXX to XXXIX), 3 and 5 pieces, as WoW's:
 
 | Class | Set | 3 pieces | 5 pieces |
 |---|---|---|---|
@@ -2342,7 +2356,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Shaman | Stormcaller's Garb | Thunderstorm drags enemies in to you | Flame Shock leaves the ground burning |
 | Druid | Genesis Raiment | Thrash drags enemies in to you | Mangle bursts over everything near your target |
 
-**Tier 3** (from Rift XXX), 2, 4 and 6 pieces:
+**Tier 3** (from Rift XL), 2, 4 and 6 pieces:
 
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
@@ -2366,6 +2380,18 @@ brick red and orange for the Shaman (Five Thunders):
   second, weaker burst about half a second later; *drags in* pulls all within 7 to 8 m to the middle, never a boss;
   Mangle heals 5% of your most health, Killing Spree 20%.
 
+| Class | Tier 0's pieces |
+|---|---|
+| Warrior | Helm of Valor, Spaulders of Valor, Breastplate of Valor, Gauntlets of Valor, Legplates of Valor, Boots of Valor, Blade of Valor, Shield of Valor, Greatsword of Valor |
+| Hunter | Beaststalker's Cap, Beaststalker's Mantle, Beaststalker's Tunic, Beaststalker's Gloves, Beaststalker's Pants, Beaststalker's Boots, Beaststalker's Bow, Beaststalker's Quiver |
+| Mage | Magister's Crown, Magister's Mantle, Magister's Robes, Magister's Gloves, Magister's Leggings, Magister's Boots, Magister's Staff, Magister's Orb |
+| Rogue | Shadowcraft Cap, Shadowcraft Spaulders, Shadowcraft Tunic, Shadowcraft Gloves, Shadowcraft Pants, Shadowcraft Boots, Shadowcraft Dagger |
+| Priest | Devout Crown, Devout Mantle, Devout Robe, Devout Gloves, Devout Skirt, Devout Sandals, Devout Staff, Devout Orb |
+| Warlock | Dreadmist Mask, Dreadmist Mantle, Dreadmist Robe, Dreadmist Wraps, Dreadmist Leggings, Dreadmist Sandals, Dreadmist Staff, Dreadmist Orb |
+| Paladin | Lightforge Helm, Lightforge Spaulders, Lightforge Breastplate, Lightforge Gauntlets, Lightforge Legplates, Lightforge Boots, Lightforge Mace, Lightforge Shield, Lightforge Maul |
+| Shaman | Coif of Elements, Pauldrons of Elements, Vest of Elements, Gauntlets of Elements, Kilt of Elements, Boots of Elements, Staff of Elements, Orb of Elements |
+| Druid | Wildheart Cowl, Wildheart Spaulders, Wildheart Vest, Wildheart Gloves, Wildheart Kilt, Wildheart Boots, Wildheart Mace, Wildheart Maul |
+
 | Class | Tier 0.5's pieces |
 |---|---|
 | Warrior | Helm of Heroism, Spaulders of Heroism, Breastplate of Heroism, Gauntlets of Heroism, Legplates of Heroism, Boots of Heroism, Blade of Heroism, Shield of Heroism, Greatsword of Heroism |
@@ -2378,7 +2404,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Shaman | Coif of The Five Thunders, Pauldrons of The Five Thunders, Vest of The Five Thunders, Gauntlets of The Five Thunders, Kilt of The Five Thunders, Boots of The Five Thunders, Staff of The Five Thunders, Orb of The Five Thunders |
 | Druid | Feralheart Cowl, Feralheart Spaulders, Feralheart Vest, Feralheart Gloves, Feralheart Kilt, Feralheart Boots, Feralheart Mace, Feralheart Maul |
 
-| Class | The bigger set's pieces |
+| Class | Tier 1's pieces |
 |---|---|
 | Warrior | Helm of Might, Pauldrons of Might, Breastplate of Might, Gauntlets of Might, Legplates of Might, Sabatons of Might, Kingsbane, Blade of Might, Bulwark of Might, Ashfall, Warhammer of Might |
 | Hunter | Giantstalker's Helmet, Giantstalker's Epaulets, Giantstalker's Breastplate, Giantstalker's Gloves, Giantstalker's Leggings, Giantstalker's Boots, Thunderstring, Giantstalker's Bow, Giantstalker's Quiver |
@@ -2426,10 +2452,10 @@ brick red and orange for the Shaman (Five Thunders):
 | Shaman | Earthshatterer Headpiece, Earthshatterer Spaulders, Earthshatterer Tunic, Earthshatterer Handguards, Earthshatterer Legguards, Earthshatterer Boots, Earthshatterer Staff, Earthshatterer Orb |
 | Druid | Dreamwalker Headpiece, Dreamwalker Spaulders, Dreamwalker Tunic, Dreamwalker Handguards, Dreamwalker Legguards, Dreamwalker Boots, Dreamwalker Mace, Dreamwalker Greatmaul |
 
-- Item level **60**, fixed stats: **1.5×** a green's points for Tier 0.5 (as any blue), **2×** for Tier 1, **2.4×** for Tier 2, **2.9×** for Tier 2.5 and **3.5×** for Tier 3 (`EPIC.budget`),
+- Item level **60**, fixed stats: **1.5×** a green's points for Tier 0 (as any blue), **2×** for Tier 0.5, **2.4×** for Tier 1, **2.9×** for Tier 2, **3.5×** for Tier 2.5 and **4.2×** for Tier 3 (`EPIC.budget`),
   60% your main attribute and 40% Stamina; the level's armour or weapon rating. A piece found when its set gave less is
-  brought up as the character loads (`freshPiece`). Pieces found in the hours when Rift I gave Tier 0.5 became the next set's, worth the same.
-- **Where from:** Tier 0.5: every blue that drops for you from level 50 (mobs in zones of your level, rare elites, chests, bounty caches, rifts' blues) is a piece you
+  brought up as the character loads (`freshPiece`). A blue piece of Tier 0.5, from the hour that was the set of levels 50 to 60, is Tier 0's now.
+- **Where from:** Tier 0: every blue that drops for you from level 50 (mobs in zones of your level, rare elites, chests, bounty caches, rifts' blues) is a piece you
   don't hold, till you've the whole set; then blues are any again (`EPIC.from`, `rollItem`). Quests' own rewards stay green. The rest: a rift's guardian only, how often by how hard the rift is (Nether Rifts, below).
 - **Never twice:** a piece you hold (worn, in the bag or picked up this run, or lying on the ground) is out of its set's pool,
   and a higher tier's keeps the lower ones' of its kind out too (`epicsLeft`, `heldBracket`). Sold, it goes back in. **Sell trash** keeps your class's set pieces till you've one of a higher set in its place.
@@ -2482,13 +2508,13 @@ away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in t
 | gorilla | Thunderclap, Chest Pounding |
 | yeti | Horn Rush, Icefall |
 | hyena | Pounce, Cackling Frenzy |
-| scorpid | Burning Venom, Tail Lash |
+| scorpid, corehound | Burning Venom, Tail Lash |
 | ooze, tarooze, jadeooze | Engulf, Digest |
 | thunderlizard | Lightning Bolt, Thunderstomp |
 | wolf, canyonwolf, silvermane | Pounce, Freezing Howl |
-| boar | Goring Rush, Seeing Red |
+| boar, helboar | Goring Rush, Seeing Red |
 | bear, plaguebear | Ground Slam, Regrowth |
-| lion, lioness, tiger, panther | Leap, Mighty Roar |
+| lion, lioness, tiger, panther, warpstalker | Leap, Mighty Roar |
 | vulture | Swoop, Wing Buffet |
 | murloc, tideseer | Aaaaaughibbrgubugbugrguburgle!, Tidal Sweep |
 | kobold, rockcaller | Hot Wax, Get back to work! |
@@ -2504,7 +2530,7 @@ away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in t
 | ghoul | Frenzied Leap, Ravenous |
 | ogre, ogremage | Mighty Smash, Me Mad Now |
 | worg | Savage Pounce, Howl of the Pack |
-| silithid, silithidreaver, silithidwasp | Hatch, Acid Spit |
+| silithid, silithidreaver, silithidwasp, silithidcolossus | Hatch, Acid Spit |
 | goblin | Rocket Boost, Goblin Dynamite |
 | centaur, centaurbrute | Trample, Great Cleave |
 | gnoll, gnollbrute | Rending Sweep, Pack, to me! |
@@ -2512,7 +2538,7 @@ away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in t
 | orc, felguard | Warpath, Great Cleave |
 | foresttroll, foresttrollaxe, sandtroll, icetroll, mosscannibal | Berserker Leap, Berserk |
 | abomination | Bile Burst, Play Rough |
-| cryptfiend | Crypt Venom, Locust Swarm |
+| cryptfiend, ravager | Crypt Venom, Locust Swarm |
 | gargoyle | Stone Slumber, Falling Statue |
 | waterelemental | Pressure Jet, Undertow |
 | makrura, crab | Shearing Claw, Harden Shell |
@@ -2522,27 +2548,27 @@ away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in t
 | nagacaster, valkyr, airelemental, taurencaster, centaurcaster, gnollmystic, nightelfdruid | Lightning Bolt, Whirling Gust |
 | earthcaller | Rock Shard, Earth Spike |
 | necromancer, duskdoomsayer, worgencaster, orccaster | Shadow Bolt, Curse of Agony |
-| inquisitor, firebinder, succubus, banditmage | Fire Blast, Flamestrike |
+| inquisitor, firebinder, succubus, banditmage, bloodelfcaster, eredar | Fire Blast, Flamestrike |
 | wyrmkin | Dragonfire Bolt, Dragon's Breath |
 | scalebane | Dragon's Breath, Lunge |
 | golemling, infernal | Inferno, Hurl Flame |
-| crusader, footpad, woodbandit, ironguard, gnome, vrykul, vrykulmaiden, lostone, tauren, worgen, buccaneer, nightelf, deathstalker | Rush, Cleave |
-| bat, owl, hippogryph, wyvern, chimaera | Dive, Wing Buffet |
+| crusader, footpad, woodbandit, ironguard, gnome, vrykul, vrykulmaiden, lostone, tauren, worgen, buccaneer, nightelf, deathstalker, bloodelf | Rush, Cleave |
+| bat, owl, hippogryph, wyvern, chimaera, netherray, moth | Dive, Wing Buffet |
 | strider, zhevra, mammoth, rhino, kodo | Trample, Stomp |
 | frostsaber | Pounce, Feral Rage |
 | borer, jormungar | Burrowing Quake, Acid Spit |
-| giant, wargolem, harvestgolem, harvestwatcher, gnomestrider | Ground Slam, Lumbering Charge |
+| giant, wargolem, harvestgolem, harvestwatcher, gnomestrider, gnometank, anubisath | Ground Slam, Lumbering Charge |
 | bogbeast, fencreeper | Entangling Roots, Regrowth |
-| drake, blackdrake | Fireball, Flame Breath |
-| crocolisk, threshadon | Lunge, Death Roll |
+| drake, blackdrake, dragonhawk | Fireball, Flame Breath |
+| crocolisk, threshadon, hydra | Lunge, Death Roll |
 | plaguehound | Plagued Bite, Bloodscent |
 | windserpent | Lightning Breath, Dive |
-| serpent | Venom Spit, Coil Lash |
+| serpent, sporebat | Venom Spit, Coil Lash |
 | scarab | Horn Toss, Carapace |
 | trex | Crushing Stomp, Primal Roar |
 | plaguebrewer | Vile Flask, Plague Cloud |
 | treant, treantcaster | Thorn Volley, Entangling Roots |
-| faerie | Arcane Bolt, Mana Flare |
+| faerie, manawyrm | Arcane Bolt, Mana Flare |
 
 ## Rival adventurers
 **Out of the game for now** (Steve, 2026-12-23): `RIVAL.on` in `tuning.ts` is false, which also hides the ranks and their
@@ -2623,7 +2649,7 @@ Moonbough, Astralis (after Atiesh), Lightbinder (after Benediction), Soulwick an
 **Plate sets** (2026-12-15; remade 2026-12-17 after WoW's best-remembered sets, Steve): over those colours, every plate
 piece shows its class's own model, so each class looks different, piece by piece (our own low-poly sets, our own
 names, `scripts/blender/plate.py`, built into the Warrior's model and each race's). The last class and the epics are
-each class's own (`CLASS_SETS` in `src/ui/gearLook.ts`): Tier 0 looks in the last class, Tier 1 for Rift I's; Tiers 2, 2.5 and 3 below).
+each class's own (`CLASS_SETS` in `src/ui/gearLook.ts`): Tier 0 looks in the last class, Tier 1 for Rift X's; Tiers 2, 2.5 and 3 below).
 
 | Set | After (WoW) | Helm | Shoulders | Chest | Gloves | Leggings | Boots |
 |---|---|---|---|---|---|---|---|
@@ -2634,8 +2660,8 @@ each class's own (`CLASS_SETS` in `src/ui/gearLook.ts`): Tier 0 looks in the las
 | Gravebone (21–25) | Deathbone Guardian | dark hood-helm, a glowing ember slit | dark angular plates, bone spines | a sculpted ribcage, skull buckle | bone-clawed gauntlets | dark, spiked knees | dark pointed sabatons |
 | Iron Vow (Warrior, 26–30) | Battlegear of Valor | gunmetal helm, gold bands and wings, green gem | round gunmetal pauldrons, heavy gold rims, green gems | gunmetal, gold bands, green gems | heavy gold cuffs | big gold knee cops | gold-cuffed sabatons |
 | Sunforged (Paladin, 26–30) | Lightforge Armor | open gold crown-helm | two-tier gold pauldrons | gold cuirass over crimson, a crimson tabard with a gold sun | gold gauntlets | crimson, gold knees | gold sabatons |
-| Might (Warrior, Rift I) | Battlegear of Might (Tier 1) | a crown of steel spikes round an open black helm, a jagged steel guard over the jaw | dark domes, a great steel horn banded in gold standing off each, a jagged rim | black iron over a blue and gold lattice, blue tassets, a black cape with a gold lozenge | black, gold bands | gold knees | steel-toed black sabatons |
-| Lawbringer (Paladin, Rift I) | Lawbringer Armor (Tier 1) | closed gold helm, a slit for the eyes and one for the breath, tall gold fins | silver pauldrons, gold wings spread behind | silver plate with a shield at the breast, quilted white and gold skirts, a white cape with a gold sun | silver, gold cuffs | gold | silver sabatons |
+| Might (Warrior, Rift X) | Battlegear of Might (Tier 1) | a crown of steel spikes round an open black helm, a jagged steel guard over the jaw | dark domes, a great steel horn banded in gold standing off each, a jagged rim | black iron over a blue and gold lattice, blue tassets, a black cape with a gold lozenge | black, gold bands | gold knees | steel-toed black sabatons |
+| Lawbringer (Paladin, Rift X) | Lawbringer Armor (Tier 1) | closed gold helm, a slit for the eyes and one for the breath, tall gold fins | silver pauldrons, gold wings spread behind | silver plate with a shield at the breast, quilted white and gold skirts, a white cape with a gold sun | silver, gold cuffs | gold | silver sabatons |
 
 Since 2026-12-23 (Steve: "It looks smooth like a bowling ball") every set but Recruit's is built of overlapping sheets of
 metal, each with a thickness and a raised rim (`scripts/blender/platekit.py`): a helm of skull, brow, visor or cheeks, jaw
@@ -2667,9 +2693,9 @@ Wildtracker, Druid Feathermantle; `namer` in `src/engine/loot.ts`).
 | Nightstitch (Rogue, 26–30) | Shadowcraft (Tier 0) | violet-grey, a dark hood and mask, green gems |
 | Wildtracker (Hunter, 26–30) | Beaststalker (Tier 0) | gold-brown scale, a horned beast's skull for a helm, white fur |
 | Feathermantle (Druid, 26–30) | Wildheart (Tier 0) | a violet robe, teal feather mantles and crest |
-| Nightslayer (Rogue, Rift I) | Nightslayer (Tier 1) | midnight steel cap with a fin, a blood-red mask, spiked round pauldrons, a steel skull over ribs at the breast, a red skull on the cape |
-| Giantstalker (Hunter, Rift I) | Giantstalker (Tier 1) | a winged, spiked steel helm open at the face, tall gold-framed slab pauldrons, steel and gold lames, a white fur ruff and a beast's skull, chevroned tassets |
-| Cenarian (Druid, Rift I) | Cenarion (Tier 1) | antlers and a wreath of leaves, mantles of leaves and branches, a laced tan robe with a skirt of leaves and white feathers |
+| Nightslayer (Rogue, Rift X) | Nightslayer (Tier 1) | midnight steel cap with a fin, a blood-red mask, spiked round pauldrons, a steel skull over ribs at the breast, a red skull on the cape |
+| Giantstalker (Hunter, Rift X) | Giantstalker (Tier 1) | a winged, spiked steel helm open at the face, tall gold-framed slab pauldrons, steel and gold lames, a white fur ruff and a beast's skull, chevroned tassets |
+| Cenarian (Druid, Rift X) | Cenarion (Tier 1) | antlers and a wreath of leaves, mantles of leaves and branches, a laced tan robe with a skirt of leaves and white feathers |
 
 Since 2026-12-23 (Steve, on the plate's remake: "Much better!") these are built of layers too (`scripts/blender/leatherkit.py`): panels
 with a thickness, piped and stitched along their edges, lapping over a softer layer; a laced jerkin with a yoke and a waist
@@ -2698,10 +2724,10 @@ classes (`MAIL_SETS` in `src/ui/gearLook.ts`), then his own Tier 0 and Tier 1.
 | Faithful (Priest, 51–60) | Devout (Tier 0) | a lavender robe, a tall mitre, stepped square mantles |
 | Nightwhisper (Warlock, 51–60) | Dreadmist (Tier 0) | a violet hood and mask crowned with spikes, glowing eyes, beasts' skulls on the shoulders |
 | Stormcaller's (Shaman, 51–60, mail) | The Elements (Tier 0) | blue mail, bronze, a horned cap, a forked totem standing off each shoulder |
-| Arcanist (Mage, Rift I) | Arcanist (Tier 1) | a blue robe, violet and gold, an orange embroidered breast, a tall violet crown between two orange fins, fins fanned off the shoulders |
-| Prophecy (Priest, Rift I) | Prophecy (Tier 1) | a white robe, red stole and chevroned front panel, great round gold-rimmed shoulders, two hooked red and gold panels standing above the head |
-| Felheart (Warlock, Rift I) | Felheart (Tier 1) | a crimson robe over a black panel of skulls, a horned circlet, fel-green gems, skulled shoulders with banded horns |
-| Earthfury (Shaman, Rift I, mail) | Earthfury (Tier 1) | violet cloth and gold straps over black rock veined with lava, a horned black cowl with burning eyes, shoulders of split rock, a skirt fringed with gold teeth |
+| Arcanist (Mage, Rift X) | Arcanist (Tier 1) | a blue robe, violet and gold, an orange embroidered breast, a tall violet crown between two orange fins, fins fanned off the shoulders |
+| Prophecy (Priest, Rift X) | Prophecy (Tier 1) | a white robe, red stole and chevroned front panel, great round gold-rimmed shoulders, two hooked red and gold panels standing above the head |
+| Felheart (Warlock, Rift X) | Felheart (Tier 1) | a crimson robe over a black panel of skulls, a horned circlet, fel-green gems, skulled shoulders with banded horns |
+| Earthfury (Shaman, Rift X, mail) | Earthfury (Tier 1) | violet cloth and gold straps over black rock veined with lava, a horned black cowl with burning eyes, shoulders of split rock, a skirt fringed with gold teeth |
 | Ringmail (Shaman, 1–10, mail) | early mail | dull rings over a padded coat, a strapped leather cap, bound shins |
 | Chainmail (Shaman, 11–20, mail) | the guards' chain | a bright steel hauberk and coif under a blue surcoat |
 | Scalemail (Shaman, 21–30, mail) | scale mail | bronze scales edged in gold, a pointed helm with cheek guards |
@@ -2753,7 +2779,7 @@ going through floors until the boss appeared"). Where you step out and where the
 runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.ts`; the portals: `src/ui/portal.ts`.
 
 - **Way in:** the portal beside the Wizard's Sanctum in Kingsreach, small and grey below level 60 (Settings → Gameplay → Nether Rifts opens it at any level, for trying it).
-- **How hard** is picked before going in, **Nether Rift I to XL**, all of them open from the start. Tier I's mobs are as they are outside. Each tier to V has 1.25× the last's health and hits 1.4× as hard, each after V 1.06× and 1.05×, each after X 1.025× and 1.01× (V: 2.4× and 3.8×; X: 3.3× and 4.9×; XX: 4.2× and 5.4×; XXX: 5.4× and 6×; XL: 6.9× and 6.6×). V is meant to be too much in Tier 0.5, X to need the whole of Tier 1, XX of Tier 2, XXX of Tier 2.5 and XL of Tier 3.
+- **How hard** is picked before going in, **Nether Rift I to XL**, all of them open from the start. Tier I's mobs are as they are outside. Each tier to V has 1.25× the last's health and hits 1.4× as hard, each after V 1.06× and 1.05×, each after X 1.025× and 1.01× (V: 2.4× and 3.8×; X: 3.3× and 4.9×; XX: 4.2× and 5.4×; XXX: 5.4× and 6×; XL: 6.9× and 6.6×). V is meant to be too much in Tier 0, X to need the whole of Tier 0.5, XX of Tier 1, XXX of Tier 2 and XL of Tier 2.5.
 - **A floor** is one zone, any of the 66, under a violet sky, with its own mobs at your level. None comes up again in a rift, nor one you hold a quest in. You step out among its mobs, away from its settlement. What you kill stays dead.
 - **The bar** is one for the whole rift, 100 to fill: a whole pack is worth 6 whatever its size at your level, a rare elite 10, a passive beast 1. Rares are three times as common in a rift. No timer.
 - **The portal on**, violet, 32 to 60 m of walking from where you stepped out, is open from the start and marked on the map. Once a floor has given 34 of the bar the golden arrow leads to it: about three floors a rift.
@@ -2762,18 +2788,18 @@ runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.t
 
 | Tier | Rares | Each an epic instead | Set piece |
 |---|---|---|---|
-| I | 1 | 10% | Tier 1, 25% |
-| II | 1 | 13% | Tier 1, 30% |
-| III | 1 | 16% | Tier 1, 35% |
-| IV | 2 | 19% | Tier 1, 40% |
-| V | 2 | 22% | Tier 1, 45% |
-| VI | 2 | 25% | Tier 1, 50% |
-| VII | 2 | 28% | Tier 1, 50% |
-| VIII | 3 | 31% | Tier 1, 50% |
-| IX | 3 | 34% | Tier 1, 50% |
-| X | 3 | 37% | Tier 2, 50% |
-| XX | 3 | 49% | Tier 2.5, 50% |
-| XXX | 3 | 61% | Tier 3, 50% |
+| I | 1 | 10% | Tier 0.5, 25% |
+| II | 1 | 13% | Tier 0.5, 30% |
+| III | 1 | 16% | Tier 0.5, 35% |
+| IV | 2 | 19% | Tier 0.5, 40% |
+| V | 2 | 22% | Tier 0.5, 45% |
+| VI | 2 | 25% | Tier 0.5, 50% |
+| VII | 2 | 28% | Tier 0.5, 50% |
+| VIII | 3 | 31% | Tier 0.5, 50% |
+| IX | 3 | 34% | Tier 0.5, 50% |
+| X | 3 | 37% | Tier 1, 50% |
+| XX | 3 | 49% | Tier 2, 50% |
+| XXX | 3 | 61% | Tier 2.5, 50% |
 | XL | 3 | 73% | Tier 3, 50% |
 
   One set piece a guardian at most (`riftSet`). Other drops in a rift are 15% likelier to be blue, and its mobs carry 15% more coin, a tier (6% past X, and the epics' chance 1.2%: `RIFT_LOOT.late`).
@@ -3049,6 +3075,11 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Marshwalker | 230 | 16 | 0.95 s | 5 | Stilt-legged grazers of the lakes, as WoW's marsh walkers: a small striped body high on four banded legs, a crown of feelers, two glowing sacs slung underneath. Leave them be and they'll do the same; a peck, 2.3 m |
 | Royal Teramoth | 105 | 10 | 0.75 s | 3 | Terokkar's great moths, as WoW's teromoths: a cream-furred body, combed antennae, a horn on the brow, blue wings veined dark and edged yellow. Always in the air; a bite, 1.6 m |
 | Mirewater Hydra | 400 | 20 | 1.1 s | 6 | Three heads on one bad temper, as WoW's hydras: Aku'mei's body in marsh green and yellow. Hostile; a bite, 2.9 m |
+| Cinderborn Core Hound | 330 | 20 | 1 s | 6 | A rare elite's body only, as WoW's core hounds: two heads on one plated bulk of black rock, molten in the cracks, its back on fire. A bite, 2.4 m |
+| Hivesand Colossus | 340 | 21 | 1.1 s | 6 | A rare elite's body only, as WoW's silithid colossi: a humped, banded carapace over a hooked snout, two scythes held out before it, six spikes for legs. A slash, 2.5 m |
+| Leyline Mana Wyrm | 130 | 12 | 0.8 s | 4 | A rare elite's body only, as WoW's mana wyrms: a finned ribbon of a dragon ending in one great coil. Always in the air; a bite, 1.8 m |
+| Obsidian Anubisath | 360 | 22 | 1.15 s | 6 | A rare elite's body only, as WoW's anubisaths: a jackal-headed colossus of black stone in a white headcloth and gold. A blow, 2.6 m |
+| Felbound Eredar | 340 | 21 | 1.05 s | 6 | A rare elite's body only, as WoW's man'ari: brick red and bare-chested, a crest of bone, violet steel on shoulders and arms, cloven hooves. A blow, 2.4 m |
 | Sunblade Dragon-Hawk | 150 | 13 | 0.8 s | 4 | The blood elves' own beasts, as WoW's dragonhawks: a serpent's body in magenta with a golden belly, a hawk's beak and crest, two pairs of violet and blue wings. Always in the air; a bite, 1.9 m |
 | Tidewrack Giant | 700 | 31 | 1.4 s | 8 | The coasts' sea giants (Ferallas, Azhara, Tanaris), as WoW's Striders, an elite: blue-green and scaled, a long beard of kelp, finned ears, scallop shells for shoulder plates, an ochre sash hung with weed, a bronze-bound hammer. Hostile, unlike the mountain giants; same slow overhead blow, 2.8 m. Always alone, never a pack |
 | Mirebound Outcast | 175 | 14 | 0.95 s | 3 | The Swamp of Sorrows' broken people, as WoW's Lost Ones: stooping, pot-bellied and lavender, a long drooping face ending in feelers, lit yellow eyes under a leather hood with one horn, bandaged forearms, cloven feet, a spiked club brought down overhand |
