@@ -24,7 +24,7 @@ import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { BAG, BOUNTY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, spellOf, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
-import { bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, randomName, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
+import { bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -38,6 +38,7 @@ import { Controls, HOLD_MS } from './ui/input';
 import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, PROCS, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
 import { KODO_COATS, figureOf, loadModels, type ModelKey } from './ui/models';
+import { randomName } from './ui/famousNames';
 import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
 import { View, LOOT_COLOURS, coatOf, enemyFigure, enemyModel, enemyReady, idleClip, questMob } from './ui/view';
 import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStandout, saveGfx, type Gfx } from './ui/gfx';
@@ -1890,7 +1891,7 @@ async function start() {
     const menu = () => {
       box.innerHTML = `<div><h2>${esc(nameOf(r))}</h2><button id="ename">Change name</button><button id="erace">Change race</button>${count > 1 ? '<button id="edel" class="danger">Delete character</button>' : ''}<button id="eno" class="alt">Cancel</button></div>`;
       box.querySelector('#eno')!.addEventListener('click', () => box.remove());
-      box.querySelector('#ename')!.addEventListener('click', () => { box.remove(); askName(nameOf(r), r.cls, name => { if (r.active) { profile.name = name; saveProfile(profile); } else renameCharacter(r.id, name); title(true); }); });
+      box.querySelector('#ename')!.addEventListener('click', () => { box.remove(); askName(nameOf(r), r.cls, raceOf(r), name => { if (r.active) { profile.name = name; saveProfile(profile); } else renameCharacter(r.id, name); title(true); }); });
       box.querySelector('#erace')!.addEventListener('click', () => { box.remove(); raceScreen(r.cls, r.race, race => {
         if (race !== r.race) { saveStats(); if (r.active) { if (race === 'human') delete profile.race; else profile.race = race; saveProfile(profile); } else changeRace(r.id, race); freezeStats(); location.reload(); } // (a reload, to load the new race's figure)
         else title(true);
@@ -1924,21 +1925,21 @@ async function start() {
     for (const el of overlay.querySelectorAll<HTMLButtonElement>('.racepick:not(.no)')) el.addEventListener('click', () => pick ? pick(el.dataset.race as RaceId) : nameScreen(cls, el.dataset.race as RaceId));
   };
   /** New character, then: a name (a random one to start from; edit it, or roll another). */
-  const nameScreen = (cls: ClassId, race: RaceId, name = randomName(cls)) => {
+  const nameScreen = (cls: ClassId, race: RaceId, name = randomName(cls, race)) => {
     show(`<h1>Name your ${race === 'human' ? '' : `${RACE_NAMES[race]} `}${CLASS_NAMES[cls]}</h1><div class="namerow"><input id="cname" maxlength="${NAME_MAX}" value="${esc(name)}" autocomplete="off" spellcheck="false" aria-label="Name"><button id="croll" class="alt" aria-label="Another name">${DICE_ICON}</button></div>
       <button id="cmake">Create</button><button id="back" class="alt">Back</button>`, false, true);
     const input = $('cname') as HTMLInputElement;
-    $('croll').addEventListener('click', () => { input.value = randomName(cls, input.value); });
+    $('croll').addEventListener('click', () => { input.value = randomName(cls, race, input.value); });
     $('back').addEventListener('click', () => raceScreen(cls));
-    $('cmake').addEventListener('click', () => { saveStats(); newCharacter(cls, cleanName(input.value) || randomName(cls), race); session(PICK_KEY, null); freezeStats(); location.reload(); });
+    $('cmake').addEventListener('click', () => { saveStats(); newCharacter(cls, cleanName(input.value) || randomName(cls, race), race); session(PICK_KEY, null); freezeStats(); location.reload(); });
   };
   /** Change a name: a box over the screen, Save or Cancel. */
-  const askName = (now: string, cls: ClassId, done: (name: string) => void) => {
+  const askName = (now: string, cls: ClassId, race: RaceId, done: (name: string) => void) => {
     const box = document.createElement('div'); box.className = 'confirm';
     box.innerHTML = `<div><h2>Name</h2><div class="namerow"><input id="rname" maxlength="${NAME_MAX}" value="${esc(now)}" autocomplete="off" spellcheck="false" aria-label="Name"><button id="rroll" class="alt" aria-label="Another name">${DICE_ICON}</button></div><button id="rsave">Save</button><button id="rno" class="alt">Cancel</button></div>`;
     overlay.appendChild(box);
     const input = box.querySelector('input')!;
-    box.querySelector('#rroll')!.addEventListener('click', () => { input.value = randomName(cls, input.value); });
+    box.querySelector('#rroll')!.addEventListener('click', () => { input.value = randomName(cls, race, input.value); });
     box.querySelector('#rno')!.addEventListener('click', () => box.remove());
     box.querySelector('#rsave')!.addEventListener('click', () => { const n = cleanName(input.value); box.remove(); if (n) done(n); });
   };
