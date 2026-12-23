@@ -161,6 +161,10 @@ body.menu #lootfeed, body.fallen #lootfeed { display: none; }
 .plate.rare .lv::after { background: linear-gradient(#ffffff, #8a96a8); }
 .plate.rare .pb, .plate.rare .lv { box-shadow: inset 0 1px 2px #000a, 0 0 0 1px #d8dee8, 0 0 0 2px #4a5260d0, 0 1px 4px #000a; }
 .plate .q { position: absolute; right: calc(100% + 4px); top: 50%; width: 16px; height: 16px; transform: translateY(-50%); filter: drop-shadow(0 1px 1px #000c) drop-shadow(0 0 3px #0009); }
+/* A piece of loot's name over it on the ground, in its rarity's colour. */
+.lootname { position: fixed; left: 0; top: 0; z-index: 1; padding: 2px 7px 3px; border-radius: 3px; background: #0b0907c8; box-shadow: 0 1px 3px #0008; white-space: nowrap;
+  font: 13px/15px var(--title); text-shadow: 0 1px 2px #000; pointer-events: none; will-change: transform; }
+.lootname.poor { color: #b4b4b4; } .lootname.green { color: #4ae04a; } .lootname.blue { color: #5aaeff; } .lootname.epic { color: #c070ff; }
 .plate .nm[hidden] { display: none; }
 .plate .q[hidden] { display: none; } .plate .q svg { width: 100%; height: 100%; display: block; overflow: visible; } .plate .q path { fill: #ffd24a; }
 .plate.tgt .nm { color: var(--gold); }

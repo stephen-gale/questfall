@@ -100,6 +100,8 @@ const PLATES_KEY = 'laststand-plates', PLATES = { range: 24, most: 10, named: 4,
 /** A debuff's pop over the mob it takes (px and ms): its size, smaller when more than `crowd` go on at once, how far over
  *  the health bar, each `step` after the last, and no more than `most` at a time. */
 const DEBUFF_POP = { size: 46, small: 36, crowd: 4, up: 42, time: 850, step: 40, most: 14 };
+/** Names over loot on the ground: the most shown at once, how far apart they stack (px), and how quickly one slides to its place (a second). */
+const LOOT_NAMES = { most: 12, row: 21, slide: 10 };
 const platesAll = () => localStorage.getItem(PLATES_KEY) !== 'target';
 const fpsOn = () => localStorage.getItem(FPS_KEY) === '1';
 /** The class being played (fixed for the page: switching characters reloads). */
@@ -2145,6 +2147,7 @@ async function start() {
   /** Casters whose spell was broken off (the 'interrupted' event), and when (the tick): their cast bar shows
    *  "Interrupted" a moment (PLATES.broken s of game time). */
   const broken = new Map<number, number>();
+  let platesAt: { x: number; w: number; t: number; b: number }[] = []; // (where the plates stand on the screen: loot's names keep clear)
   const drawPlates = (tgt: State['enemies'][number] | undefined) => {
     const me = state.player.pos;
     for (const [id, t] of broken) if ((state.tick - t) * TICK > PLATES.broken) broken.delete(id);
@@ -2168,6 +2171,7 @@ async function start() {
       placed.push({ x: at.x, t: at.y - above, b: at.y + tall - above });
       shown.push({ e, at });
     }
+    platesAt = placed.map(r => ({ ...r, w: PLATES.wide }));
     view.setPlated(shown.map(o => o.e.id));
     while (plates.length < shown.length) plates.push(newPlate());
     plates.forEach((pl, i) => {
@@ -2195,6 +2199,34 @@ async function start() {
       pl.el.style.zIndex = e === tgt ? '3' : '2';
       pl.el.style.transform = `translate(${Math.round(at.x - 46)}px, ${Math.round(at.y - 4)}px)`;
     });
+  };
+  // Names over the loot on the ground, in its rarity's colour (Steve 2026-12-23, from an Immortal clip), once it's
+  // landed: each lifted clear of the nameplates and of nearer loot's names, sliding there so none jump as mobs move.
+  const lootNames = new Map<number, { el: HTMLElement; w: number; lift: number }>();
+  const drawLootNames = (dt: number) => {
+    const me = state.player.pos, placed = [...platesAt];
+    const near = state.phase !== 'fight' || !state.loot.length ? [] : state.loot
+      .map(l => ({ l, at: view.lootAt(l.id), d: Math.hypot(l.pos.x - me.x, l.pos.z - me.z) }))
+      .filter(o => o.at).sort((a, b) => a.d - b.d).slice(0, LOOT_NAMES.most);
+    for (const [id, n] of lootNames) if (!near.some(o => o.l.id === id)) { n.el.remove(); lootNames.delete(id); }
+    for (const { l, at } of near) {
+      let n = lootNames.get(l.id);
+      const fresh = !n;
+      if (!n) {
+        const el = document.createElement('div');
+        el.className = `lootname ${l.item.rarity ?? 'green'}`; el.textContent = l.item.name; platesEl.append(el);
+        lootNames.set(l.id, n = { el, w: el.offsetWidth, lift: 0 });
+      }
+      const x = Math.max(n.w / 2 + 4, Math.min(innerWidth - n.w / 2 - 4, at!.x)); // (all of it on the screen)
+      let y = at!.y;
+      for (let moved = true; moved;) {
+        moved = false;
+        for (const r of placed) if (Math.abs(r.x - x) < (r.w + n.w) / 2 + 2 && y > r.t && y - LOOT_NAMES.row < r.b) { y = r.t; moved = true; }
+      }
+      placed.push({ x, w: n.w, t: y - LOOT_NAMES.row, b: y });
+      n.lift = fresh ? at!.y - y : n.lift + (at!.y - y - n.lift) * Math.min(1, dt * LOOT_NAMES.slide);
+      n.el.style.transform = `translate(${Math.round(x - n.w / 2)}px, ${Math.round(at!.y - n.lift)}px) translateY(-100%)`;
+    }
   };
   $('face').addEventListener('click', () => {
     if (paused || state.phase !== 'fight') return;
@@ -2537,7 +2569,7 @@ async function start() {
     const oh = view.overHead(), clear = buttonsEl.getBoundingClientRect().bottom - Math.max(fanTop, arcTop) - FRAMES_CLEAR - frames.offsetHeight; // (and over the joystick's arc on a tablet)
     frames.style.transform = `translateY(${Math.round(clear)}px)`;
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
-    drawTarget(tgt); drawDebuffPops(); drawPlates(tgt);
+    drawTarget(tgt); drawDebuffPops(); drawPlates(tgt); drawLootNames(realDt);
     // Overpower and Execute just under him, above his frame and his target's (Steve 2026-12-21).
     const feet = view.underFeet(), room = clear - FRAMES_CLEAR - (feet.y + PROCS.below), pop = Math.round(Math.max(PROCS.min, Math.min(PROCS.max, room)));
     if (procs.dataset.pop !== String(pop)) { procs.dataset.pop = String(pop); procs.style.setProperty('--pop', `${pop}px`); }
