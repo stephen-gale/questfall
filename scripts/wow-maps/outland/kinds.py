@@ -28,7 +28,7 @@ K=[
  (r'fungal giant|bog lord|withered giant|marsh lurker|sporelok','fungalgiant'),(r'marshfang|marsh walker x','ravager'),(r'fen strider|marsh walker|lagoon walker|bog strider|fenclaw|fen walker','marshstrider'),
  (r'umbraglow|bogflare|fenglow|marshlight|stinger|needler','silithidwasp'),(r'hydra','hydra'),(r'bogstrok','makrura'),(r'threshalisk','threshadon'),(r'stomper|trampler','marshstrider'),
  (r'clefthoof','clefthoof'),(r'talbuk','talbuk'),(r'elekk','elekk'),(r'windroc|bonelasher|carrion|vulture|buzzard','windroc'),(r'kaliri|swooper|raven$','windroc'),
- (r'warp (stalker|hunter|chaser)|blackwind warp|phase hunter|phase wyrm|ridgespine','warpstalker'),(r'nether ray|aether ray|netherskate|netherwing ray','netherray'),(r'nether drake|netherwing drake|fey drake|netherwing','netherdrake'),(r'nether beast|swiftwing','felhound'),
+ (r'warp (stalker|hunter|chaser)|blackwind warp|ridgespine','warpstalker'),(r'phase hunter|phase wyrm|nether beast|mana snapper','manawyrm'),(r'nether ray|aether ray|netherskate|netherwing ray','netherray'),(r'nether drake|netherwing drake|fey drake|netherwing','netherdrake'),(r'swiftwing','felhound'),
  (r'dreadfang|widow|lurker','spiderlurker'),(r'teromoth|silkwing|moth','moth'),(r'scorpid|pincer','scorpid'),(r'basilisk|petrifier|chomper|devourer|gazer','basilisk'),(r'crust burster|burster|tunneler|tunneller','borer'),
  (r'rock flayer|flayer|ripper','rockflayer'),(r'lynx|sabercat','frostsaber'),(r'diemetradon','sailback'),(r'cobra|serpent','serpent'),(r'chimaera|scalewing','chimaera'),(r'owl$','owl'),(r'raptor','raptor'),(r'crocolisk','crocolisk'),(r'stonescythe whelp|blackwhelp|whelp','blackwhelp'),(r'stonescythe|dredger|crawler|bonecrawler','rockflayer'),
  # stone, storm, root and rot

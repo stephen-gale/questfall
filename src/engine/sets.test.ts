@@ -35,7 +35,7 @@ function use(s: State, ability: AbilityId, seconds = 2.2) {
   return { s, events };
 }
 
-const TIERS = [0, 1, 2, 3, 4, 5] as const, AT = [[3, 6], [3, 6], [2, 4, 6], [2, 4, 6], [3, 5], [2, 4, 6]];
+const TIERS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const, AT = [[3, 6], [3, 6], [2, 4, 6], [2, 4, 6], [3, 5], ...Array(8).fill([2, 4, 6])];
 describe('the class sets', () => {
   it('count the armour and the style’s own weapons, only of your own class’s set', () => {
     for (const cls of CLASSES) {

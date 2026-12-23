@@ -1,4 +1,4 @@
-// The class sets of Tiers 2, 2.5 and 3, and Tier 0's helms and shoulders that have one (scripts/blender/tiers.py), a file for each on each race's body, fetched only when worn
+// The class sets of Tiers 2 to 10, and Tier 0's helms and shoulders that have one (scripts/blender/tiers.py), a file for each on each race's body, fetched only when worn
 // (src/ui/tierSets.ts):  node scripts/build-tiers.mjs <dir> [set ...]
 // <dir> holds what tiers.py wrote for each class and race: <class>[_<race>]/tier_<class><tier>.glb (and .png, its painted
 // atlas, the same on every race: one webp a set).

@@ -99,7 +99,6 @@ const tipsOn = () => localStorage.getItem(TIPS_KEY) !== '0';
 /** Nether Rifts open at any level, for trying them out (Settings → Gameplay). */
 const RIFTS_KEY = 'laststand-rifts-any';
 /** How hard a rift is, as it's written. */
-const ROMAN = Array.from({ length: RIFT.tiers + 1 }, (_, n) => ['', 'X', 'XX', 'XXX', 'XL'][Math.floor(n / 10)] + ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][n % 10]);
 const riftsAny = () => localStorage.getItem(RIFTS_KEY) === '1';
 const mapNorth = () => localStorage.getItem(MAP_KEY) !== '0';
 const ZOOM_KEY = 'laststand-zoom', ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
@@ -985,7 +984,7 @@ async function start() {
     if (key === questsKey) return;
     if (!questsKey.startsWith('rift:')) qList.innerHTML = '<div class="riftbar"><b></b><div class="bar"><i></i></div><span></span></div>';
     questsKey = key;
-    qList.querySelector('b')!.textContent = `Nether Rift ${ROMAN[r.tier]}`;
+    qList.querySelector('b')!.textContent = `Nether Rift ${r.tier}`;
     qList.querySelector<HTMLElement>('i')!.style.width = `${part}%`;
     qList.querySelector('span')!.textContent = r.home ? 'Rift complete' : part >= 100 ? 'Defeat the guardian' : `Floor ${r.floor} · ${part}%`;
     qList.firstElementChild!.classList.toggle('full', part >= 100 && !r.home);
@@ -1700,19 +1699,20 @@ async function start() {
     paused = true;
     questCard.innerHTML = `<div class="card quest rift"><button class="x" aria-label="Close">×</button><h2>Nether Rift</h2>`
       + (!open ? `<p class="shut">Opens at level ${RIFT.level}</p></div>`
-        : `${r ? `<p class="deep"><b>Nether Rift ${ROMAN[r.tier]}</b><span>Floor ${r.floor} · ${esc(BIOME_LABEL[r.zone])} · ${Math.floor(r.fill / RIFT.need * 100)}%</span></p><button class="ok in">Continue</button><h3 class="or">Or a new rift</h3>` : ''}`
-        + `<div class="tens">${Array.from({ length: RIFT.tiers / 10 }, (_, k) => `<button data-ten="${k}">${ROMAN[k * 10 + 1]}–${ROMAN[k * 10 + 10]}</button>`).join('')}</div><div class="tiers">${Array.from({ length: RIFT.tiers }, (_, k) => `<button data-tier="${k + 1}"${k >= 20 ? ' class="long"' : ''}>${ROMAN[k + 1]}</button>`).join('')}</div><div class="about"></div><button class="${r ? 'alt' : 'ok'} new"></button></div>`);
+        : `${r ? `<p class="deep"><b>Nether Rift ${r.tier}</b><span>Floor ${r.floor} · ${esc(BIOME_LABEL[r.zone])} · ${Math.floor(r.fill / RIFT.need * 100)}%</span></p><button class="ok in">Continue</button><h3 class="or">Or a new rift</h3>` : ''}`
+        + `<div class="tens"><button data-ten="-1" aria-label="Easier">‹</button><b></b><button data-ten="1" aria-label="Harder">›</button></div><div class="tiers">${Array.from({ length: RIFT.tiers }, (_, k) => `<button data-tier="${k + 1}">${k + 1}</button>`).join('')}</div><div class="about"></div><button class="${r ? 'alt' : 'ok'} new"></button></div>`);
     const show = () => {
       questCard.querySelectorAll<HTMLElement>('[data-tier]').forEach(b => { b.classList.toggle('on', +b.dataset.tier! === tier); b.hidden = Math.ceil(+b.dataset.tier! / 10) !== Math.ceil(tier / 10); });
-      questCard.querySelectorAll<HTMLElement>('[data-ten]').forEach(b => b.classList.toggle('on', +b.dataset.ten! === Math.ceil(tier / 10) - 1));
-      questCard.querySelector('.about')!.innerHTML = about(); questCard.querySelector('.new')!.textContent = `Enter Rift ${ROMAN[tier]}`;
+      const ten = Math.ceil(tier / 10) - 1; questCard.querySelector('.tens b')!.textContent = `${ten * 10 + 1} – ${ten * 10 + 10}`;
+      questCard.querySelectorAll<HTMLButtonElement>('[data-ten]').forEach(b => { const to = ten + +b.dataset.ten!; b.disabled = to < 0 || to >= RIFT.tiers / 10; });
+      questCard.querySelector('.about')!.innerHTML = about(); questCard.querySelector('.new')!.textContent = `Enter Rift ${tier}`;
     };
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     if (open) {
       show();
       questCard.querySelectorAll<HTMLElement>('[data-tier]').forEach(b => b.addEventListener('click', () => { tier = +b.dataset.tier!; show(); }));
-      questCard.querySelectorAll<HTMLElement>('[data-ten]').forEach(b => b.addEventListener('click', () => { tier = +b.dataset.ten! * 10 + (tier - 1) % 10 + 1; show(); }));
+      questCard.querySelectorAll<HTMLElement>('[data-ten]').forEach(b => b.addEventListener('click', () => { tier += +b.dataset.ten! * 10; show(); }));
       questCard.querySelector('.in')?.addEventListener('click', () => { pendingRift = 'in'; closeQuest(); });
       questCard.querySelector('.new')!.addEventListener('click', () => { pendingRift = profile.riftTier = tier; saveProfile(profile); closeQuest(); });
     }
@@ -2608,7 +2608,7 @@ async function start() {
             if (e.type === 'riftIn') riftHop = `Floor ${e.floor}`;
             if (e.type === 'riftHome') riftHop = '';
             if (e.type === 'riftFull') setTimeout(keepRun, 0);
-            if (e.type === 'riftClear') { const tier = e.tier; setTimeout(() => showBanner(`Nether Rift ${ROMAN[tier]} complete`), 1600); setTimeout(keepRun, 0); }
+            if (e.type === 'riftClear') { const tier = e.tier; setTimeout(() => showBanner(`Nether Rift ${tier} complete`), 1600); setTimeout(keepRun, 0); }
             if (e.type === 'bossRises') showBanner(`${bossName(state.enemies.find(x => x.id === e.id)?.type ?? 'chieftain')} rises!`);
           }
           if (fx.hitstop > 0) { hitstop = fx.hitstop; acc = Math.min(acc, TICK * 0.5); break; }

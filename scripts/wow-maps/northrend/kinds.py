@@ -25,7 +25,7 @@ K=[
  (r'gorloc|sparktouched|mistwhisper|rainspeaker|mosswalker','gorloc'),
  (r'winterfin|chillmere|murloc|mur.ghoul','murloc'),(r'redfang|frostpaw','furbolg'),(r'snowfall elk|caribou|stag$|grazer|blighted elk|gazelle|elk','stag'),
  (r'darkclaw bat|zul.drak bat|sky terror|bat$','bat'),(r'riven widow|crystalweb|trapdoor|recluse|spider','spiderlurker'),
- (r'plagued|scavenger$(?<!wastes scavenger)(?<!tundra scavenger)(?<!plagued scavenger)|condor|goretalon|roc$','vulture'),
+ (r'plagued|scavenger$(?<!wastes scavenger)(?<!tundra scavenger)(?<!plagued scavenger)|condor','vulture'),(r'goretalon|roc$','eagle'),
  (r'grizzly|bear$|ursus|den mother(?=x)|icepaw','bear'),(r'dreadsaber|frost leopard|prowler|offspring of har|bonescythe(?=x)|loque|har.koan(?=x)','frostsaber'),
  (r'worg|wolf|graymist|blighthound|bloodhound|hunting hound|tundra scavenger','wolf'),
  (r'crocolisk','crocolisk'),(r'hardknuckle','gorilla'),(r'cobra|serpent|adder','serpent'),(r'basilisk','basilisk'),(r'raptor$|drakuru raptor','velociraptor'),
