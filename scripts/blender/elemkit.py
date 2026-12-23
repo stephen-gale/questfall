@@ -329,6 +329,7 @@ def hit(tree, origin, d):
 
 # ---- Paint ---------------------------------------------------------------------------------------------------------
 RES = 1024
+AO_DIST = 0.18   # (how far the baked shade reaches: local creases only, not the next boulder along; a bigger beast's script sets it higher)
 POS = 0.25    # (the bake's metres to 0..1: positions from -0.5 / POS to 0.5 / POS; a bigger beast's script sets it lower)
 
 
@@ -384,7 +385,7 @@ def bake(parts, ao=True, ao_samples=32):
     out = {}
     if ao:
         if not scene.world: scene.world = bpy.data.worlds.new('_w')
-        scene.world.light_settings.distance = 0.18  # (local creases only, not the next boulder along)
+        scene.world.light_settings.distance = AO_DIST
         graph('ao'); scene.cycles.samples = ao_samples
         bpy.ops.object.bake(type='AO')
     for k, im in imgs.items():

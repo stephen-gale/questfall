@@ -272,7 +272,10 @@ export class Controls {
     this.stickId = e.pointerId;
     this.origin = { x: e.clientX, y: e.clientY };
     this.tapAt = { x: e.clientX, y: e.clientY, t: performance.now() };
-    if (this.bigOnly && !this.autoRun) { this.tapOnly = true; return; }
+    if (this.bigOnly && !this.autoRun) { // (behind him, a drag turns the camera; from above there's nothing to turn)
+      if (e.clientY < this.lookAbove()) { this.looking = true; this.lookX = e.clientX; this.lookY = e.clientY; } else this.tapOnly = true;
+      return;
+    }
     if (this.bigOnly) { this.base.style.left = `${e.clientX}px`; this.base.style.top = `${e.clientY}px`; this.setKnob(0, 0); return; } // (auto-running: a drag anywhere steers, Steve 2026-12-20)
     // (Above him: a swipe turns the camera, no stick.)
     // (Auto-running, a swipe anywhere steers: Steve 2026-12-19, it was too fiddly to hit above his head, then over him.)

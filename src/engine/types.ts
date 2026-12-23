@@ -1,4 +1,5 @@
 export type DungeonKindName = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle';
+import type { CompanionId } from './companions';
 import type { ZoneKind } from './world';
 import type { QuestId } from './talents';
 import type { MarkKind } from './landmarks';
@@ -48,7 +49,7 @@ export interface Player {
   chargeCd: number; clapCd: number; invuln: number;
   overpowerT: number; // > 0: Overpower ready (a target dodged or parried); it keeps until used or nothing's fighting you
   rage: number; // kept for the whole run: it never drains
-  mounted: boolean; runT: number; // on the horse; seconds run (moving, not fighting) toward mounting
+  mounted: boolean; runT: number; // on your mount; seconds run (moving, not fighting) toward mounting
   shield?: number; // Power Word: Shield (or Mana Shield, Divine Shield): what's left of it (taken before health; the Priest's full again between fights)
   cds?: Partial<Record<AbilityId, number>>; // the later skills' cooldowns (skills.ts): seconds left
   boost?: { id: SkillId; n: number; bonus: number }; // the next `n` auto attacks hit `bonus` harder (Skill.next): counted in blows, never by the clock
@@ -143,6 +144,8 @@ export interface State {
   tick: number; seed: number; worldSeed: number; townSeed: number; // (worldSeed: the zone you're in; townSeed: your town's, kept from run to run)
   shots: Shot[];
   phase: Phase; camps: CampState[];
+  /** How near a camp wakes (m), if not CAMP.wake: further with the camera behind him, which sees further (set by main.ts each tick). */
+  wake?: number;
   /** The character's level and XP (kept between runs), XP gained this run, its talents, and their effects added up
    *  with gear's. Then this run's kills, its quest and the Chieftain. */
   level: number; xp: number; xpRun: number; difficulty: number; rageAbility: RageAbility; talents: Talents; gear: Effects; fx: Effects; kills: number;
@@ -152,7 +155,9 @@ export interface State {
   trained?: AbilityId[]; // the abilities trained at the class's trainer (MONEY.train; none given: every one its level allows, as before training cost gold)
   ranks?: Partial<Record<AbilityId, number>>; // each trained ability's rank bought (RANK; none listed: rank 1; none given: every rank, as before ranks)
   skills?: string[]; // fighting styles, the quiver's slot and demons bought at the trainer (`holds` in loot.ts; none: all)
+  pets?: string[]; // the companions held (companions.ts), so none is found twice
   rides?: boolean; // riding bought (MONEY.riding): from MOUNT_LEVEL you mount up as you run
+  mount?: string; // the mount you ride (mounts.ts; none: an ordinary one)
   trap?: Vec | null; // the Archer's Frost Trap, set and waiting
   /** Ground that burns, chills or heals (skills.ts, GroundDef), storms round you, and what's still falling (`land`: the
    *  skill lands as it comes down): ticks left, seconds to the next, a tick's damage before `out`. */
@@ -254,6 +259,7 @@ export type GameEvent =
   | { type: 'thunderclap'; pos: Vec; radius: number }
   | { type: 'bodyDrop'; id: number; pos: Vec; item: Item } // gear that went into a body (the enemy `id`'s), to be looted
   | { type: 'chest'; zone: ZoneKind; at: number; pos: Vec; item: Item } // a treasure chest opened (chests.ts): which of the zone's spots, and the item that was in it
+  | { type: 'companion'; id: CompanionId; pos: Vec } // a companion found (companions.ts): yours for good
   | { type: 'coin'; amount: number; pos: Vec } // copper looted from the bodies (MONEY.coin), all of it at once
   | { type: 'looted'; ids: number[]; pos: Vec } // the bodies looted at once (AoE loot), and where you stood
   | { type: 'questItem'; id: QuestId; pos: Vec; have: number; need: number } // one more for a quest's count from a kill: a collect quest's item, or a slay quest's kill
@@ -284,7 +290,7 @@ export type GameEvent =
   | { type: 'campCleared'; id: number; boss: boolean }
   | { type: 'xp'; amount: number; pos: Vec; quest?: true } // (quest: a quest's reward XP)
   | { type: 'levelUp'; level: number }
-  | { type: 'mount'; on: boolean } // onto the horse (on) or back on foot
+  | { type: 'mount'; on: boolean } // onto your mount (on) or back on foot
   | { type: 'cave'; enter: boolean; at: Vec; name: string; label: string; left?: boolean } // walked into somewhere new: its name, and what kind of place (`label`); `left`: out of the zone's town or settlement
   | { type: 'drop'; id: number; from: Vec; pos: Vec; item: Item } // flies from `from` (the camp or the Chieftain) to `pos`
   | { type: 'pickup'; id: number; item: Item }

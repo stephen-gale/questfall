@@ -5,10 +5,10 @@
 //
 // It costs less than what it replaces: the black was the zone's lit ground, drawn for every pixel of it.
 import * as THREE from 'three';
-import type { HallStyle } from '../engine/maps';
-import { CELL, type Cave } from '../engine/world';
+import { MAPS, type HallStyle, type ZoneId } from '../engine/maps';
+import { CELL, type Cave, type ZoneKind } from '../engine/world';
 import { U, effects } from './gfx';
-import type { Lamp } from './light';
+import { HAZE, HAZE_GLSL, type Lamp } from './light';
 
 /** Each style's mist (its dark, its light), its stone below the floor, and the light that comes in (none: deep underground). */
 const HALL: Record<HallStyle, { deep: number; mist: number; stone: number; moon?: number; roof?: boolean }> = {
@@ -18,6 +18,18 @@ const HALL: Record<HallStyle, { deep: number; mist: number; stone: number; moon?
   titan: { deep: 0x0c0804, mist: 0x6a5430, stone: 0x6e6248 }, elven: { deep: 0x080a14, mist: 0x4c4a78, stone: 0x6a6a72, moon: 0x9aa0ff, roof: true },
   scourge: { deep: 0x070c0c, mist: 0x34584e, stone: 0x445048, moon: 0x86c8d8 }, sunk: { deep: 0x040c12, mist: 0x245a6a, stone: 0x40565e, moon: 0x70d0e8, roof: true },
 };
+/** The dungeons under the open sky: graveyards, ruins, streets and heights. Every other one is under a roof or the ground,
+ *  so from behind him no sky shows past its walls, only the dark. */
+const OPEN_AIR = new Set<ZoneKind>(['scarletgraveyard', 'razorfenkraul', 'razorfendowns', 'zulfarak', 'diremauleast', 'diremaulwest', 'diremaulnorth', 'stratholmeliving', 'stratholmedead', 'hushedeyrie', 'latetemple', 'holdfast']);
+/** The dark a roofed dungeon's far end goes into (null: not one), given its haze's colour. */
+export function darkOf(k: ZoneKind, fog: number): THREE.Color | null {
+  const m = MAPS[k as ZoneId]; if (!m || !(m.dungeon || m.hall) || OPEN_AIR.has(k)) return null;
+  return m.hall ? new THREE.Color(HALL[m.hall].deep).lerp(new THREE.Color(HALL[m.hall].mist), 0.16) : dim(new THREE.Color(fog));
+}
+/** A haze's colour as near to black as the halls' own dark. */
+const dim = (c: THREE.Color) => c.multiplyScalar(0.016 / Math.max(c.r, c.g, c.b));
+/** How far you see in one, looking along it from behind him (m): to where the haze starts, and where it's all dark. */
+export const DARK = { near: 26, far: 88 };
 /** How far the drop goes (m), and how far the ledge stands out past the cells, under the walls. */
 const DROP = 12, LEDGE = 0.55;
 
@@ -92,18 +104,18 @@ function shapeTex() {
 export function hallBits(c: Cave): { group: THREE.Group; lamps: Lamp[] } {
   const L = HALL[c.hall!], group = new THREE.Group(), lamps: Lamp[] = [], on = footing(c), has = (x: number, z: number) => on.has(`${x},${z}`), b = c.box;
   // ---- the mist, far down ----
-  const w = (b.cx1 - b.cx0 + 1) * CELL + 80, h = (b.cz1 - b.cz0 + 1) * CELL + 80;
+  const w = (b.cx1 - b.cx0 + 1) * CELL + 400, h = (b.cz1 - b.cz0 + 1) * CELL + 400; // (out past the haze, for the view from behind him: its end showed as a line)
   const mist = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
-    uniforms: { uTime: U.time, uDeep: { value: new THREE.Color(L.deep) }, uMist: { value: new THREE.Color(L.mist) }, tSoft: { value: softTex() } },
+    uniforms: { uTime: U.time, uDeep: { value: new THREE.Color(L.deep) }, uMist: { value: new THREE.Color(L.mist) }, tSoft: { value: softTex() }, uHazeOn: HAZE.on, uHazeCol: HAZE.colour, uHazeEnds: HAZE.ends },
     vertexShader: 'varying vec3 vP; void main() { vec4 p = modelMatrix * vec4(position, 1.0); vP = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }',
-    fragmentShader: `varying vec3 vP; uniform float uTime; uniform vec3 uDeep, uMist; uniform sampler2D tSoft;
+    fragmentShader: `${HAZE_GLSL}uniform vec3 uHazeCol; uniform vec2 uHazeEnds; varying vec3 vP; uniform float uTime; uniform vec3 uDeep, uMist; uniform sampler2D tSoft;
 void main() {
   // (Two banks of it, one nearer: they slide over each other as you walk.)
   vec3 d = (cameraPosition - vP) / (cameraPosition.y - vP.y);
   vec2 lo = vP.xz, hi = vP.xz + d.xz * 5.0;
   float a = texture2D(tSoft, lo / 46.0 + vec2(0.006, 0.002) * uTime).r, n = texture2D(tSoft, hi / 29.0 + vec2(-0.009, 0.005) * uTime + a * 0.12).r;
   float m = smoothstep(0.25, 0.8, a) * 0.6 + smoothstep(0.3, 0.85, n) * 0.6;
-  gl_FragColor = vec4(mix(uDeep, uMist, m * m), 1.0);
+  gl_FragColor = vec4(mix(mix(uDeep, uMist, m * m), uHazeCol, smoothstep(uHazeEnds.x, uHazeEnds.y, distance(cameraPosition, vP)) * uHazeOn), 1.0);
   #include <colorspace_fragment>
 }` }));
   mist.position.set((b.cx0 + b.cx1 + 1) / 2 * CELL, -DROP, (b.cz0 + b.cz1 + 1) / 2 * CELL); mist.renderOrder = 5; // (after everything solid, so it's drawn only where it shows: first, it was drawn under the whole screen's floor too)

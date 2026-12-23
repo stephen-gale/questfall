@@ -1,10 +1,12 @@
 // The whole fight, as pure functions: step(state, input) advances one fixed tick and returns the new state plus what
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
+import { mountPace } from './mounts';
+import { companionDrop, companionInChest, companionsOfRift, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
+  CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, CAPTAIN, RIVAL,
 } from './tuning';
@@ -140,7 +142,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const difficulty = DIFFICULTY[build.difficulty ?? NORMAL] ? build.difficulty ?? NORMAL : NORMAL, talents = validTalents(build.talents, level, cls);
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(worldSeed, z),
-    level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), ...(build.skills ? { skills: [...build.skills] } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
+    level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), ...(build.mount ? { mount: build.mount } : {}), ...(build.skills ? { skills: [...build.skills] } : {}), ...(build.pets ? { pets: [...build.pets] } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
     kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { ...(build.recent?.honour ? { honour: build.recent.honour } : {}), zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as ZoneKind[]).filter(k => (ZONES as string[]).includes(k)), places: Object.fromEntries(Object.entries(build.recent?.places ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])), ...(build.recent?.home === 'town' || (ZONES as string[]).includes(build.recent?.home ?? '') ? { home: build.recent!.home } : {}) }, // (home: where the Hearthstone's set, kept with the character) // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
     place: z.kind === 'town' ? 'town' : null, ...(build.bounty ? { bounty: true } : {}) };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
@@ -276,6 +278,8 @@ export function fixCounts(s: State) {
     if (g.have >= g.need) { g.have = g.need; g.status = 'done'; }
   }
 }
+/** How near a camp wakes, and how far off it goes back to sleep (m): further for a view that sees further (`State.wake`). */
+const wakeOf = (s: State) => s.wake ?? CAMP.wake, sleepOf = (s: State) => wakeOf(s) + CAMP.sleep - CAMP.wake;
 /** The bottom of the mobs' band just now: your level and the difficulty's. */
 /** The bottom of the mobs' band where you are: the zone's own levels (ZONE_LEVEL), whatever yours. */
 export const baseOf = (s: State) => mobBase(s.bounty && !(hereKind(s) in FAR) ? s.level + BOUNTY.scale : levelOf(hereKind(s)), s.difficulty); // (Last Stand: the mobs your level wherever you go, Steve 2026-12-20; another continent's always FAR_LEVEL, 2026-12-23)
@@ -566,6 +570,12 @@ function rollJunk(s: State, e: Enemy, ev: GameEvent[]) {
   [r, seed] = rand(seed); const [name, icon] = rule.items[Math.floor(r * rule.items.length)];
   [r, seed] = rand(seed); const value = Math.max(1, Math.round(MONEY.junk(e.level) * (1 + (r * 2 - 1) * MONEY.spread) * (big ? MONEY.junkBoss : 1)));
   intoBody(s, e, { id: s.nextId++, kind: 'junk', name, level: e.level, rarity: 'poor', value, icon, suffixes: [], stats: {} }, ev);
+}
+
+/** A companion found (companions.ts): yours at once, never again. */
+function foundPet(s: State, id: CompanionId | null, pos: Vec, ev: GameEvent[]) {
+  if (!id || s.pets?.includes(id)) return;
+  (s.pets ??= []).push(id); ev.push({ type: 'companion', id, pos: { ...pos } });
 }
 
 /** Loose copper (MONEY.coin) into the body of one of the folk who carry it (COIN_FOLK), from a number of the kill's
@@ -962,9 +972,9 @@ function updateLair(s: State, ev: GameEvent[]) {
   const q = questDef(s, g.quest), lair = zone(s.worldSeed).lairs[hereKind(s)];
   if (!lair) return; // (his ground is another zone)
   const dist = len(sub(lair, s.player.pos));
-  if (s.boss === null) { if (dist < CAMP.wake) spawnBoss(s, ev, q.in ? bossIn(q.in, 'forest') : BOSSES[q.ground!], lair); return; }
+  if (s.boss === null) { if (dist < wakeOf(s)) spawnBoss(s, ev, q.in ? bossIn(q.in, 'forest') : BOSSES[q.ground!], lair); return; }
   const mine = s.enemies.filter(e => e.camp === 0);
-  if (dist > CAMP.sleep && mine.some(e => e.id === s.boss) && mine.every(e => e.state === 'idle' || e.state === 'spawn' || e.state === 'home' || e.state === 'dead')) {
+  if (dist > sleepOf(s) && mine.some(e => e.id === s.boss) && mine.every(e => e.state === 'idle' || e.state === 'spawn' || e.state === 'home' || e.state === 'dead')) {
     s.enemies = s.enemies.filter(e => e.camp !== 0 || lootable(e)); // (bodies with something in them stay for you)
     s.boss = null;
   }
@@ -1056,6 +1066,7 @@ function endRift(s: State, body: Enemy, ev: GameEvent[]) {
   if (left.length && rnd(s) < chance) intoBody(s, body, epicItem(s.cls ?? 'knight', left[Math.floor(rnd(s) * left.length)], s.nextId++, set), ev);
   r.home = spotBy(s, 1.2);
   ev.push({ type: 'riftClear', pos: { ...r.home }, tier: t });
+  for (const id of companionsOfRift(t, s.pets ?? [])) foundPet(s, id, body.pos, ev);
 }
 /** Home through the portal, the rift done: what's on the ground comes with you as far as your bag has room. */
 function leaveRift(s: State, ev: GameEvent[]) {
@@ -1092,7 +1103,7 @@ function updateOutlaw(s: State, ev: GameEvent[]) {
   if (!at) return;
   const dist = len(sub(at, s.player.pos)), up = mine.filter(alive);
   if (!mine.some(e => e.named)) { // (him not about (nor his body): he's there as you come near)
-    if (dist >= CAMP.wake) return;
+    if (dist >= wakeOf(s)) return;
     const o = q.outlaw!, level = questLevelOf(s) + WANTED.levels, d = ENEMIES[o.type], hp = Math.round(d.hp * mobScale(level).hp * WANTED.hp), id = s.nextId++;
     s.enemies.push({ id, type: o.type, level, camp: OUTLAW_CAMP, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: Math.PI, hp, maxHp: hp,
       state: 'spawn', t: d.spawn, cd: 1, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, named: o.name, ...(o.torch ? { torch: true as const } : {}) });
@@ -1106,7 +1117,7 @@ function updateOutlaw(s: State, ev: GameEvent[]) {
     return;
   }
   // Well away, and he's waiting where he stood, unhurt: they go, to be there again when you come back.
-  if (dist > CAMP.sleep && up.some(e => e.named) && up.every(e => (e.state === 'idle' || e.state === 'home' || e.state === 'spawn') && e.hp >= e.maxHp))
+  if (dist > sleepOf(s) && up.some(e => e.named) && up.every(e => (e.state === 'idle' || e.state === 'home' || e.state === 'spawn') && e.hp >= e.maxHp))
     s.enemies = s.enemies.filter(e => e.camp !== OUTLAW_CAMP || lootable(e));
 }
 
@@ -1744,11 +1755,11 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   const onRun = p.action.kind === 'swing' || p.action.kind === 'ability' || p.action.kind === 'clap';
   if (p.action.kind === 'none' || (onRun && moving)) speed = PLAYER.speed * mm.move;
 
-  // The horse: run a while (moving, not fighting) and you're mounted; fighting or being hurt puts you back on foot.
+  // Your mount: run a while (moving, not fighting) and you're mounted; fighting or being hurt puts you back on foot.
   const fighting = p.action.kind !== 'none' || input.strike || !!input.ability || (p.auto && p.target !== null), hurt = p.calm < TICK * 1.5;
   if (p.mounted && (fighting || hurt || s.phase !== 'fight')) { p.mounted = false; p.runT = 0; ev.push({ type: 'mount', on: false }); }
   else if (!p.mounted) {
-    p.runT = moving && !fighting && !hurt && m.riding ? p.runT + TICK : 0; // (the horse, from level 20)
+    p.runT = moving && !fighting && !hurt && m.riding ? p.runT + TICK : 0; // (from MOUNT_LEVEL, riding bought)
     if (p.runT >= m.mountAfter) { p.mounted = true; ev.push({ type: 'mount', on: true }); }
   }
   // Free movement: accelerate towards the stick, ease to a stop, turn smoothly. He only moves when you drag.
@@ -2451,6 +2462,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     }
     if (e.rival) honour(s, e, ev);
     if (!e.owner) { rollJunk(s, e, ev); rollCoin(s, e, ev); }
+    if (!e.weak && !e.owner && !e.rival) foundPet(s, companionDrop(e.type, hereKind(s), s.pets ?? [], (s.seed ^ Math.imul(e.id + 13, 0xc2b2ae35)) | 0, isBoss(e.type) || !!e.rare), e.pos, ev);
     s.kills++;
     if (e.weak) { // (the opening's swarm: once only; its last drops the copper for a third move)
       s.opened = true;
@@ -2605,7 +2617,7 @@ function updatePet(s: State, ev: GameEvent[]) {
   if (dp > PET.teleport) pet.pos = followSpot(p);
   const goal = tgt ? tgt.pos : followSpot(p), stop = tgt ? (f.ranged ?? f.radius + ENEMIES[tgt.type].radius + PET.reach * 0.8) : 0.3; // (the Imp keeps its distance)
   const g = sub(goal, pet.pos), gl = len(g);
-  const sp = PET.speed * f.speed * (tgt ? 1 : Math.min(2, 1 + Math.max(0, dp - 4) / 6) * (p.mounted ? 1 + MOUNT.speed : 1));
+  const sp = PET.speed * f.speed * (tgt ? 1 : Math.min(2, 1 + Math.max(0, dp - 4) / 6) * (p.mounted ? 1 + mountPace(s.mount) : 1));
   if (gl > stop) {
     const m = Math.min(sp * TICK, gl - stop);
     pet.pos = { x: pet.pos.x + g.x / gl * m, z: pet.pos.z + g.z / gl * m };
@@ -3101,10 +3113,10 @@ function updateCamps(s: State, ev: GameEvent[]) {
     if (c.down) for (const k of Object.keys(c.down)) { if ((c.down[+k] = Math.max(0, c.down[+k] - TICK)) <= 0 && !s.enemies.some(e => e.camp === c.id && e.slot === +k && lootable(e))) { delete c.down[+k]; back.push(+k); } }
     if (back.length) {
       s.enemies = s.enemies.filter(e => !(e.camp === c.id && e.state === 'dead' && e.slot !== undefined && back.includes(e.slot)));
-      if (c.status !== 'dormant' && dist < CAMP.wake && s.phase === 'fight') { for (const k of back) spawnSlot(s, c, def, k, ev, false, true); c.status = 'awake'; continue; }
+      if (c.status !== 'dormant' && dist < wakeOf(s) && s.phase === 'fight') { for (const k of back) spawnSlot(s, c, def, k, ev, false, true); c.status = 'awake'; continue; }
       if (c.status === 'cleared') c.status = 'dormant';
     }
-    if (c.status === 'dormant' && dist < CAMP.wake && s.phase === 'fight') {
+    if (c.status === 'dormant' && dist < wakeOf(s) && s.phase === 'fight') {
       def.enemies.forEach((_, k) => { if (c.down?.[k] === undefined) spawnSlot(s, c, def, k, ev, lying); });
       // (No spawning in: the camp wakes out of sight, so they're simply standing there when you come into view.)
       c.status = 'awake';
@@ -3129,7 +3141,7 @@ function updateCamps(s: State, ev: GameEvent[]) {
           if (last) intoBody(s, last, rollDrop(s, LOOT.blueChance), ev); else dropItem(s, def, ev, LOOT.blueChance);
         }
       }
-      else if (dist > CAMP.sleep && mine.every(e => e.state === 'idle' || e.state === 'spawn' || e.state === 'home' || e.state === 'lying')) {
+      else if (dist > sleepOf(s) && mine.every(e => e.state === 'idle' || e.state === 'spawn' || e.state === 'home' || e.state === 'lying')) {
         s.enemies = s.enemies.filter(e => e.camp !== c.id || lootable(e)); // (bodies with quest items in them stay for you)
         c.status = 'dormant';
       }
@@ -3241,6 +3253,7 @@ function openChest(s: State, at: number, ev: GameEvent[], room = Infinity) {
   if (room > 0) { bagRoom = room - 1; take(s, item, ev); }
   else { dropItem(s, pos, ev, 0, false, false, item); s.loot[s.loot.length - 1].lie = ARPG.lie; }
   ev.push({ type: 'chest', zone: k, at, pos, item });
+  foundPet(s, companionInChest(s.pets ?? [], (s.seed ^ Math.imul(s.tick + 1, 0x9e3779b1)) | 0), pos, ev);
 }
 
 /** A camp's enemies all join in once one of them notices you or gets hit; the wild things that leave you be (PASSIVE)
