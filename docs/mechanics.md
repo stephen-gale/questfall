@@ -778,7 +778,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   banners and every building) and its own layout, all from its seed, so it's the same every run till New town.
   - **Buildings drawn 1.3× bigger** than the pack's (houses, tavern, smithy, church, market, mills, well and the trainers'
     halls; `BUILDING` in `town.ts`; not the walls, towers or clutter), in the city and the settlements alike, their footprints with them.
-  - Walls **96 × 64 m** (grown from 64 × 48 with its buildings, 2026-12-17; the hand-drawn plan stretched 1.4 × 1.33 about the square) in 8 m sections (12 by 8; KayKit Medieval Hexagon, drawn 4× size), tall
+  - Walls **112 × 64 m** (grown from 64 × 48 with its buildings, 2026-12-17, then wider, 2026-12-23; the hand-drawn plan stretched 1.4 × 1.33 about the square) in 8 m sections (14 by 8; KayKit Medieval Hexagon, drawn 4× size), tall
     **watchtowers** (the pack's tall tower with a lookout) at the north corners and every other joint along the north and side walls, towers at the south corners; the south
     side, facing the camera, low. A gate near the middle of the south, east and west sides (a banner either side), all **shut** (the south
     one a plain wall; the others' doors drawn closed). Streets from each gate meet at a square where they cross, worn to soil. The market stands in the
@@ -1626,7 +1626,7 @@ flame and earth. **Mail** (80% of plate's armour; its classes Ringmail, Chainmai
 Stormcaller's), a **staff** (he starts with a Gnarled Staff; Shoot as the Mage's, a bolt of lightning), **Intellect**,
 a blue **Mana** bar filled by fighting; the off-hand orb from 16. Drawn as the Mage's figure for now, his mail her robes'
 cut in steel grey. Races: Dwarf, Orc, Troll or Oxkin. He learns his talents at the
-**Stormstone Circle** in the city, by the east wall (standing stones and four carved totems, one per element, round a fire); a new Shaman is a dwarf until the Horde's races are back.
+**Stormstone Circle** in the city, by the east wall (standing stones and four carved totems, one per element, round a fire, on a plot of its own away from the houses); a new Shaman is a dwarf until the Horde's races are back.
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
