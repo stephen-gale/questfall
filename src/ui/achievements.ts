@@ -39,7 +39,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'monsters', name: 'Monster Slayer', plural: 'ogres, yetis, harpies and other monsters', types: ['ogre', 'ogremage', 'yeti', 'prickling', 'thornhulk', 'mushnub', 'mushbrute', 'harpy', 'harpycaster'] },
   { id: 'elementals', name: 'Stone and Slime', plural: 'elementals, giants, oozes, tar beasts and moss flayers', types: ['bogbeast', 'tarbeast', 'golemling', 'golem', 'airelemental', 'waterelemental', 'rockelemental', 'giant', 'snowling', 'ooze', 'tarooze', 'spikeooze', 'fencreeper', 'jadeooze'] },
   { id: 'sea', name: 'Tidebreaker', plural: 'naga and creatures of the sea', types: ['naga', 'nagacaster', 'mirefin', 'murloc', 'tideseer', 'finback', 'jawbrute', 'tentacle', 'makrura', 'makrurabrute'] },
-  { id: 'dragonkin', name: 'Dragonslayer', plural: 'dragonkin', types: ['faerie', 'whelp', 'drake', 'drakonid', 'drakonidcaster', 'blackwhelp', 'blackdrake', 'blackdrakonid', 'blackflamecaller'] },
+  { id: 'dragonkin', name: 'Dragonslayer', plural: 'dragonkin', types: ['dragonspawn', 'wyrmkin', 'scalebane', 'faerie', 'whelp', 'drake', 'drakonid', 'drakonidcaster', 'blackwhelp', 'blackdrake', 'blackdrakonid', 'blackflamecaller'] },
   { id: 'moonkin', name: 'Owlbane', plural: 'moonkin', types: ['moonkin', 'moonkincaster', 'owlbeast'] },
   { id: 'ebonpact', name: 'Pactbreaker', plural: 'Ebonpact cultists', types: ['pactwarlock', 'pactenforcer'] },
   { id: 'satyrs', name: 'Horns of the Shadehorn', plural: 'satyrs', types: ['satyr', 'satyrcaster', 'satyrrogue'] },

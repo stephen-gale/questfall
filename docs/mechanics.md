@@ -311,6 +311,8 @@ zones). Greens drop from two below the quest level up to five above that.
   | Centaur Tail Tufts | collect | 8 tail tufts | the Barrens' centaurs (warhoofs, windseers and ironhoofs) | 60% | 260 |
   | Mirefin Scales | collect | 10 mirefin scales | the swamp's mirefins | 55% | 260 |
   | Ectoplasm | collect | 8 ectoplasm | the haunted woods' ghosts and wraiths | 60% | 260 |
+  | Wyrmblood Talons | collect | 8 wyrmblood talons | dragonspawn (warriors, oracles and scalebanes) | 60% | 260 |
+  | Blood of the Wyrm | slay | 10 dragonspawn | dragonspawn (warriors, oracles and scalebanes) | | 200 |
   | Dragon Scales | collect | 8 dragon scales | the dragon peaks' whelps, drakes and drakonid | 60% | 260 |
   | Broodguard Sigils | collect | 6 brood sigils | the dragon peaks' drakonid (broodguards and flamecallers) | 60% | 260 |
   | Smouldering Ingots | collect | 8 smouldering ingots | the dragon peaks' Embervein dwarves (ironguards and firebinders) | 60% | 260 |
@@ -2382,6 +2384,9 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Drake | 400 | 23 | 1.25 s | 5 | The dragon peaks' heavy: a hard, wide bite. Can't be interrupted |
 | Blackscale Drake | 400 | 23 | 1.25 s | 5 | The Burning Steppe' drakes, black as Blackrock's brood (2026-12-17; `drake-black`). |
 | Drakonid Broodguard | 300 | 19 | 1.15 s | 5 | The dragon peaks': hulking dragonkin in pairs and threes further in, a wide glaive cut. Can't be interrupted |
+| Wyrmblood Warrior | 240 | 17 | 0.95 s | 5 | The dragonspawn (2026-12-23, `dragonspawn.py`): a dragon's body on four clawed legs, an upright trunk with a bare horned head, gold-rimmed shoulder plates, a scimitar. In their flight's colours by zone (`FLIGHTS` in `tuning.ts`): red in the Wetlands' zone, blue in Azshara's and Winterspring's, black in the Burning Steppes', Dustwallow's and Blackrock Spire's, green everywhere else. |
+| Wyrmblood Oracle | 160 | 17 | 1.1 s | 4 | Their casters: hooded, a staff with a green gem; keep about 9 m away and throw Wyrm Bolts, fire from the red and black, frost from the blue, lightning from the green. Hitting it interrupts it. |
+| Wyrmblood Scalebane | 320 | 20 | 1.2 s | 6 | Their heavies: plated head to claw, a tall helm fanned with spines, a long glaive; slow, and at the head of a pack. |
 | Blackscale Broodguard | 300 | 19 | 1.15 s | 5 | The Burning Steppe' drakonids, black as Blackrock's (2026-12-17; `drakonid-black`). |
 | Drakonid Flamecaller | 170 | 18 | 1.1 s | 4 | The broodguards' casters: hooded, a staff with a burning orb; keep back and cast fireballs from range |
 | Blackscale Flamecaller | 170 | 18 | 1.1 s | 4 | The Burning Steppe' drakonid casters, black as Blackrock's (2026-12-17; `drakonidcaster-black`). |

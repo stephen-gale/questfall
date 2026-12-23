@@ -381,6 +381,10 @@ const MODELS = {
   // whelp.py, drake.py, dragon.py), with their own clips; the dragon is the Ember Wyrm. And the drakonid: KayKit's
   // Barbarian rebuilt with a dragon's head, a crest of horns, gold pauldrons, a tail and a glaive (drakonid.py).
   ...Object.fromEntries([['whelp', 'whelp'], ['drake', 'drake'], ['wyrm', 'dragon']].map(([k, n]) => [k, { src: mob(n), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] }])),
+  // The dragonspawn (scripts/blender/dragonspawn.py: three forms, a new four-legged body on KayKit's Barbarian rig); their
+  // flights' colours swapped in (TINTS in src/ui/models.ts).
+  ...Object.fromEntries([['dragonspawn', 'Idle', '1H_Melee_Attack_Chop'], ['wyrmkin', 'Idle', 'Spellcast_Shoot'], ['scalebane', '2H_Melee_Idle', '2H_Melee_Attack_Chop']]
+    .map(([k, idle, hit]) => [k, { src: `${process.env.MOBS ?? 'mobs'}/dragonspawn/${k}.glb`, clips: [idle, 'Running_A', hit, 'Hit_A', 'Death_A'], tints: ['red', 'blue', 'black'].map(f => `${k}-${f}`) }])),
   // The Highbough Wilds' gnolls: KayKit's Barbarian rebuilt in Blender with a hyena's head, a mane and a hump, hunched
   // (scripts/blender/gnoll.py); the Spirithowler and Mauler built on him (gnoll_mystic.py, gnoll_brute.py).
   // The Highbough Wilds' orc warbands (scripts/blender/orc.py and orc_caster.py): the Orc Grunt (axe and shield) and the Orc

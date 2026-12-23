@@ -66,6 +66,9 @@ def kind(name,c,z=''):
     if t==2:
         if re.search('sprite|faerie|dreaming|darter',n):return 'faerie'
         if re.search('whelp|hatchling|broodling',n):return 'blackwhelp' if z in('burningsteppes','badlands','dustwallow','redridge','ubrs','lbrs') else 'whelp'
+        if re.search('scalebane|boughguard|dragon guard|elite guard|(rage talon|death talon) captain',n):return 'scalebane'
+        if re.search('dragonspawn|firemane scout|tree warder|elder dragonkin|magelord|seether',n):return 'dragonspawn'
+        if re.search('wyrmkin|mageweaver|flamecaller|ash tail|oracle|rage talon flamescale|fire tongue|hatcher',n):return 'wyrmkin'
         if re.search('black|firemane|flamescale|scalding|searing|onyx|wyrmkin|chromatic|rage talon',n) and 'cobalt' not in n:return 'blackdrakonid'
         return 'drake'
     if t==3:return DF.get(f) or first(n,DEM) or 'felguard'
