@@ -2006,7 +2006,7 @@ async function start() {
   // A debuff going on (Steve 2026-12-23: "pop up bigger over the affected mob, and do a shake before shrinking and
   // animating down into them"): its icon springs up big over the mob, shakes, then shrinks down into it, and only then
   // takes its place under the plate. Kept cheap for a whole pack: a few elements used again, moved by transforms only.
-  type DebuffPop = { el: HTMLElement; ic: HTMLElement; id: number; debuff: string; key: string; on: boolean };
+  type DebuffPop = { el: HTMLElement; ic: HTMLElement; id: number; debuff: string; key: string; on: boolean; dx: number };
   const debuffPops: DebuffPop[] = [];
   const popping = (id: number, debuff: string) => debuffPops.some(o => o.on && o.id === id && o.debuff === debuff);
   const drawDebuffPops = () => {
@@ -2019,9 +2019,10 @@ async function start() {
       if (!o) {
         if (debuffPops.length >= DEBUFF_POP.most) break;
         const el = document.createElement('div'); el.className = 'dbpop'; el.innerHTML = '<span></span>'; platesEl.append(el);
-        debuffPops.push(o = { el, ic: el.firstElementChild as HTMLElement, id, debuff, key: '', on: true });
+        debuffPops.push(o = { el, ic: el.firstElementChild as HTMLElement, id, debuff, key: '', on: false, dx: 0 });
       }
       const pop = o, key = `${debuff}|${mods(state).weapon}`;
+      pop.dx = debuffPops.filter(x => x.on && x.id === id).length * size; // (two at once on the same mob: side by side)
       pop.id = id; pop.debuff = debuff; pop.on = true;
       if (pop.key !== key) { pop.key = key; pop.ic.innerHTML = debuffIcon(debuff); }
       pop.el.style.setProperty('--s', `${size}px`); pop.el.hidden = false;
@@ -2036,7 +2037,7 @@ async function start() {
     for (const o of debuffPops) if (o.on) {
       const at = view.plateAt(o.id);
       o.el.style.visibility = at ? '' : 'hidden';
-      if (at) o.el.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y - DEBUFF_POP.up)}px)`;
+      if (at) o.el.style.transform = `translate(${Math.round(at.x + o.dx)}px, ${Math.round(at.y - DEBUFF_POP.up)}px)`;
     }
   };
   // Nameplates over enemies' heads, as Classic WoW's (Steve 2026-12-18: "the health plate of the enemies you're
