@@ -2512,13 +2512,13 @@ away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in t
 | gorilla | Thunderclap, Chest Pounding |
 | yeti | Horn Rush, Icefall |
 | hyena | Pounce, Cackling Frenzy |
-| scorpid | Burning Venom, Tail Lash |
+| scorpid, corehound | Burning Venom, Tail Lash |
 | ooze, tarooze, jadeooze | Engulf, Digest |
 | thunderlizard | Lightning Bolt, Thunderstomp |
 | wolf, canyonwolf, silvermane | Pounce, Freezing Howl |
-| boar | Goring Rush, Seeing Red |
+| boar, helboar | Goring Rush, Seeing Red |
 | bear, plaguebear | Ground Slam, Regrowth |
-| lion, lioness, tiger, panther | Leap, Mighty Roar |
+| lion, lioness, tiger, panther, warpstalker | Leap, Mighty Roar |
 | vulture | Swoop, Wing Buffet |
 | murloc, tideseer | Aaaaaughibbrgubugbugrguburgle!, Tidal Sweep |
 | kobold, rockcaller | Hot Wax, Get back to work! |
@@ -2534,7 +2534,7 @@ away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in t
 | ghoul | Frenzied Leap, Ravenous |
 | ogre, ogremage | Mighty Smash, Me Mad Now |
 | worg | Savage Pounce, Howl of the Pack |
-| silithid, silithidreaver, silithidwasp | Hatch, Acid Spit |
+| silithid, silithidreaver, silithidwasp, silithidcolossus | Hatch, Acid Spit |
 | goblin | Rocket Boost, Goblin Dynamite |
 | centaur, centaurbrute | Trample, Great Cleave |
 | gnoll, gnollbrute | Rending Sweep, Pack, to me! |
@@ -2542,7 +2542,7 @@ away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in t
 | orc, felguard | Warpath, Great Cleave |
 | foresttroll, foresttrollaxe, sandtroll, icetroll, mosscannibal | Berserker Leap, Berserk |
 | abomination | Bile Burst, Play Rough |
-| cryptfiend | Crypt Venom, Locust Swarm |
+| cryptfiend, ravager | Crypt Venom, Locust Swarm |
 | gargoyle | Stone Slumber, Falling Statue |
 | waterelemental | Pressure Jet, Undertow |
 | makrura, crab | Shearing Claw, Harden Shell |
@@ -2552,27 +2552,27 @@ away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in t
 | nagacaster, valkyr, airelemental, taurencaster, centaurcaster, gnollmystic, nightelfdruid | Lightning Bolt, Whirling Gust |
 | earthcaller | Rock Shard, Earth Spike |
 | necromancer, duskdoomsayer, worgencaster, orccaster | Shadow Bolt, Curse of Agony |
-| inquisitor, firebinder, succubus, banditmage | Fire Blast, Flamestrike |
+| inquisitor, firebinder, succubus, banditmage, bloodelfcaster, eredar | Fire Blast, Flamestrike |
 | wyrmkin | Dragonfire Bolt, Dragon's Breath |
 | scalebane | Dragon's Breath, Lunge |
 | golemling, infernal | Inferno, Hurl Flame |
-| crusader, footpad, woodbandit, ironguard, gnome, vrykul, vrykulmaiden, lostone, tauren, worgen, buccaneer, nightelf, deathstalker | Rush, Cleave |
-| bat, owl, hippogryph, wyvern, chimaera | Dive, Wing Buffet |
+| crusader, footpad, woodbandit, ironguard, gnome, vrykul, vrykulmaiden, lostone, tauren, worgen, buccaneer, nightelf, deathstalker, bloodelf | Rush, Cleave |
+| bat, owl, hippogryph, wyvern, chimaera, netherray, moth | Dive, Wing Buffet |
 | strider, zhevra, mammoth, rhino, kodo | Trample, Stomp |
 | frostsaber | Pounce, Feral Rage |
 | borer, jormungar | Burrowing Quake, Acid Spit |
-| giant, wargolem, harvestgolem, harvestwatcher, gnomestrider | Ground Slam, Lumbering Charge |
+| giant, wargolem, harvestgolem, harvestwatcher, gnomestrider, gnometank, anubisath | Ground Slam, Lumbering Charge |
 | bogbeast, fencreeper | Entangling Roots, Regrowth |
-| drake, blackdrake | Fireball, Flame Breath |
-| crocolisk, threshadon | Lunge, Death Roll |
+| drake, blackdrake, dragonhawk | Fireball, Flame Breath |
+| crocolisk, threshadon, hydra | Lunge, Death Roll |
 | plaguehound | Plagued Bite, Bloodscent |
 | windserpent | Lightning Breath, Dive |
-| serpent | Venom Spit, Coil Lash |
+| serpent, sporebat | Venom Spit, Coil Lash |
 | scarab | Horn Toss, Carapace |
 | trex | Crushing Stomp, Primal Roar |
 | plaguebrewer | Vile Flask, Plague Cloud |
 | treant, treantcaster | Thorn Volley, Entangling Roots |
-| faerie | Arcane Bolt, Mana Flare |
+| faerie, manawyrm | Arcane Bolt, Mana Flare |
 
 ## Rival adventurers
 **Out of the game for now** (Steve, 2026-12-23): `RIVAL.on` in `tuning.ts` is false, which also hides the ranks and their
@@ -3079,6 +3079,11 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Marshwalker | 230 | 16 | 0.95 s | 5 | Stilt-legged grazers of the lakes, as WoW's marsh walkers: a small striped body high on four banded legs, a crown of feelers, two glowing sacs slung underneath. Leave them be and they'll do the same; a peck, 2.3 m |
 | Royal Teramoth | 105 | 10 | 0.75 s | 3 | Terokkar's great moths, as WoW's teromoths: a cream-furred body, combed antennae, a horn on the brow, blue wings veined dark and edged yellow. Always in the air; a bite, 1.6 m |
 | Mirewater Hydra | 400 | 20 | 1.1 s | 6 | Three heads on one bad temper, as WoW's hydras: Aku'mei's body in marsh green and yellow. Hostile; a bite, 2.9 m |
+| Cinderborn Core Hound | 330 | 20 | 1 s | 6 | A rare elite's body only, as WoW's core hounds: two heads on one plated bulk of black rock, molten in the cracks, its back on fire. A bite, 2.4 m |
+| Hivesand Colossus | 340 | 21 | 1.1 s | 6 | A rare elite's body only, as WoW's silithid colossi: a humped, banded carapace over a hooked snout, two scythes held out before it, six spikes for legs. A slash, 2.5 m |
+| Leyline Mana Wyrm | 130 | 12 | 0.8 s | 4 | A rare elite's body only, as WoW's mana wyrms: a finned ribbon of a dragon ending in one great coil. Always in the air; a bite, 1.8 m |
+| Obsidian Anubisath | 360 | 22 | 1.15 s | 6 | A rare elite's body only, as WoW's anubisaths: a jackal-headed colossus of black stone in a white headcloth and gold. A blow, 2.6 m |
+| Felbound Eredar | 340 | 21 | 1.05 s | 6 | A rare elite's body only, as WoW's man'ari: brick red and bare-chested, a crest of bone, violet steel on shoulders and arms, cloven hooves. A blow, 2.4 m |
 | Sunblade Dragon-Hawk | 150 | 13 | 0.8 s | 4 | The blood elves' own beasts, as WoW's dragonhawks: a serpent's body in magenta with a golden belly, a hawk's beak and crest, two pairs of violet and blue wings. Always in the air; a bite, 1.9 m |
 | Tidewrack Giant | 700 | 31 | 1.4 s | 8 | The coasts' sea giants (Ferallas, Azhara, Tanaris), as WoW's Striders, an elite: blue-green and scaled, a long beard of kelp, finned ears, scallop shells for shoulder plates, an ochre sash hung with weed, a bronze-bound hammer. Hostile, unlike the mountain giants; same slow overhead blow, 2.8 m. Always alone, never a pack |
 | Mirebound Outcast | 175 | 14 | 0.95 s | 3 | The Swamp of Sorrows' broken people, as WoW's Lost Ones: stooping, pot-bellied and lavender, a long drooping face ending in feelers, lit yellow eyes under a leather hood with one horn, bandaged forearms, cloven feet, a spiked club brought down overhand |
