@@ -323,6 +323,8 @@ const MODELS = {
   wyvern: { src: mob('wyvern'), clips: ['Idle', 'Run', 'Strike', 'Hit', 'Death'] },
   // The threshadon (scripts/blender/threshadon.py, its own rig and clips; mobs/threshadon on the models branch), teal, and its olive and green coats by zone.
   threshadon: { src: mob('threshadon'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'], tints: ['threshadon-murk', 'threshadon-green'] },
+  // The scarab (scripts/blender/scarab.py, its own rig and clips; mobs/scarab on the models branch), black and red, and the Spires' yellow and blue.
+  scarab: { src: mob('scarab'), clips: ['Idle', 'Run', 'Slash', 'Hit', 'Death'], tints: ['scarab-spire'] },
   // The war golems (scripts/blender/wargolem.py on the Barbarian's rig; mobs/wargolem on the models branch), copper, and their iron, stone and black coats by zone.
   wargolem: { src: mob('wargolem'), clips: ['Idle', 'Walking_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['wargolem-iron', 'wargolem-stone', 'wargolem-black'] },
   // The Barrens' zhevras (scripts/blender/zhevra.py on the pack's horse rig; mobs/zhevra on the models branch).

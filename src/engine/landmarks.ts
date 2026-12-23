@@ -156,7 +156,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   starfallruins: { r: 10, back: 7, mobs: ['apparition'] }, // (Bashal'Aran, Ameth'Aran)
   glaive: { r: 8, back: 6, mobs: ['moonkin', 'moonkincaster'] }, // (the Master's Glaive)
   moontree: { r: 10, back: 7, mobs: ['dryad', 'nightelfdruid'] }, // (Raynewood, Aessina's tree)
-  scarabgate: { r: 12, back: 8, mobs: ['silithid', 'silithidreaver', 'silithidwasp'] }, // (the Scarab Wall and gong)
+  scarabgate: { r: 12, back: 8, mobs: ['scarab', 'silithid', 'silithidreaver', 'silithidwasp'] }, // (the Scarab Wall and gong)
   hourglass: { r: 10, back: 7, mobs: ['scorpid', 'airelemental'] }, // (the Caverns of Time's mouth)
   watchpost: { r: 8, back: 6, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] }, // (the Far Watch)
   hotsprings: { r: 8, back: 6, mobs: ['gorilla', 'silverback', 'pterrordax', 'sailback'] }, // (Golakka)
