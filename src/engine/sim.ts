@@ -1,7 +1,7 @@
 // The whole fight, as pure functions: step(state, input) advances one fixed tick and returns the new state plus what
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
 import { mountPace } from './mounts';
-import { companionDrop, companionInChest, companionsOfRift, type CompanionId } from './companions';
+import { companionDrop, companionsOfRift, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
 import {
@@ -3251,7 +3251,6 @@ function openChest(s: State, at: number, ev: GameEvent[], room = Infinity) {
   if (room > 0) { bagRoom = room - 1; take(s, item, ev); }
   else { dropItem(s, pos, ev, 0, false, false, item); s.loot[s.loot.length - 1].lie = ARPG.lie; }
   ev.push({ type: 'chest', zone: k, at, pos, item });
-  foundPet(s, companionInChest(s.pets ?? [], (s.seed ^ Math.imul(s.tick + 1, 0x9e3779b1)) | 0), pos, ev);
 }
 
 /** A camp's enemies all join in once one of them notices you or gets hit; the wild things that leave you be (PASSIVE)

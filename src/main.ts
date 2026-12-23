@@ -30,7 +30,7 @@ import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions
 import { companionIcon } from './ui/companion';
 import { MOUNT_IDS, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
 import { mountIcon } from './ui/mounts';
-import { addCompanion, buyCompanion, buyMount, buyRiding, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
+import { addCompanion, buyMount, buyRiding, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -1466,23 +1466,21 @@ async function start() {
     box.querySelector('.cgo')?.addEventListener('click', () => { profile.mount = id; saveProfile(profile); state.mount = id; sfx.equip(); again(); });
     box.querySelector('.cbuy')?.addEventListener('click', () => { if (!buyMount(profile, id)) return; state.mount = id; sfx.sell(); showBanner(mountDef(id).name, 'New mount'); again(); });
   }));
-  const COMPANION_FROM = [['market', 'Market'], ['drop', 'Rare drops'], ['chest', 'Treasure chests'], ['achievement', 'Achievements'], ['rift', 'Nether Rifts']] as const;
+  const COMPANION_FROM = [['drop', 'Rare drops'], ['achievement', 'Achievements'], ['rift', 'Nether Rifts']] as const;
   /** How a companion's come by, in a few words. */
   const companionFrom = (id: CompanionId): string => {
     const c = COMPANIONS[id], f = c.from;
-    if (f.by === 'market') return `Sold at the market from level ${f.level}, for ${money(f.price)}`;
     if (f.by === 'drop') return `Drops from ${c.who}${f.zones ? ` in ${f.zones.map(z => BIOME_LABEL[z]).join(' and ')}` : ''}`;
-    if (f.by === 'chest') return 'Found in treasure chests';
     if (f.by === 'rift') return `Complete Nether Rift ${ROMAN[f.tier]}`;
     const a = ACHIEVEMENTS.find(x => x.id === f.id)!; return `Achievement: ${a.name} (${a.line.charAt(0).toLowerCase()}${a.line.slice(1)})`;
   };
-  /** One joins you (found, earned or bought): out at once if none is. */
+  /** One joins you (found or earned): out at once if none is. */
   const newCompanion = (id: CompanionId, show = true) => {
     if (!addCompanion(profile, id)) return;
     state.pets = [...profile.pets!]; view.companionOut = profile.petOut ?? null;
     if (!show) return;
-    const by = COMPANIONS[id].from.by; // (after the banner of what brought it: the achievement's, the chest's, the rift's)
-    setTimeout(() => { sfx.learn(); showBanner(COMPANIONS[id].name, 'New companion'); }, by === 'achievement' ? 5200 : by === 'rift' ? 4600 : by === 'chest' ? 2600 : 0);
+    const by = COMPANIONS[id].from.by; // (after the banner of what brought it: the achievement's, the rift's)
+    setTimeout(() => { sfx.learn(); showBanner(COMPANIONS[id].name, 'New companion'); }, by === 'achievement' ? 5200 : by === 'rift' ? 4600 : 0);
     setTimeout(keepRun, 0);
   };
   /** The companions earned achievements bring. */
@@ -1770,7 +1768,6 @@ async function start() {
     statsBtn.classList.add('hidden');
     if (!refresh) shopTab = 'sell';
     const nb = nextBag(profile), trash = trashOf(profile), all = trash.reduce((t, it) => t + sellPrice(it), 0);
-    const pets = COMPANION_IDS.flatMap(id => { const f = COMPANIONS[id].from; return f.by === 'market' && !profile.pets?.includes(id) ? [{ id, level: f.level, price: f.price }] : []; });
     const tab = (k: typeof shopTab, n: string) => `<button class="${shopTab === k ? 'on' : 'alt'}" data-tab="${k}">${n}</button>`;
     const sellTab = `<h2>Inventory <small>${profile.bag.length} / ${bagSize(profile)}</small></h2><small class="hint">Tap an item to sell it. What you wear isn't for sale.</small>
       ${profile.bag.length ? `<div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
@@ -1778,8 +1775,7 @@ async function start() {
         : '<small class="hint">Your bag is empty.</small>'}
       <button id="sellall" class="alt wide" ${trash.length ? '' : 'disabled'}>Sell trash${trash.length ? ` <small>${money(all)}</small>` : ''}</button>`;
     const buyTab = `<h2>Bags</h2>
-      ${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${bagImg((profile.bags ?? 0) + 1)}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price, profile.gold ?? 0)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag there is.</small>'}
-      ${pets.length ? `<h2>Companions</h2>${pets.map(({ id, level, price }) => `<div class="buyrow${profile.level < level ? ' dim' : ''}"><span class="bi">${companionIcon(id)}</span><span class="bt"><b>${COMPANIONS[id].name}</b><small>${profile.level < level ? `from level ${level}` : money(price, profile.gold ?? 0)}</small></span><button data-buypet="${id}" ${profile.level >= level && (profile.gold ?? 0) >= price ? '' : 'disabled'}>Buy</button></div>`).join('')}` : ''}`;
+      ${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${bagImg((profile.bags ?? 0) + 1)}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price, profile.gold ?? 0)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag there is.</small>'}`;
     const forSale = MOUNT_IDS.filter(id => !profile.mounts?.includes(id));
     const mountsTab = `<div class="stall">${forSale.length ? mountGrids(forSale, swift => ` · ${money(swift ? MONEY.swiftMount : MONEY.mount, profile.gold ?? 0)} each`) : '<small class="hint">You have every mount there is.</small>'}</div>`;
     show(`<button id="shclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Merchant</h1>
@@ -1802,12 +1798,6 @@ async function start() {
       if (got.length) { got.forEach(achieved); saveStats(); } else showBanner(nb.name, `+${nb.slots} inventory slots`);
       shopScreen(true);
     });
-    overlay.querySelectorAll<HTMLElement>('[data-buypet]').forEach(el => el.addEventListener('click', () => {
-      const id = el.dataset.buypet as CompanionId;
-      if (!buyCompanion(profile, id)) return;
-      state.pets = [...profile.pets!]; view.companionOut = profile.petOut ?? null;
-      sfx.sell(); showBanner(COMPANIONS[id].name, 'New companion'); shopScreen(true);
-    }));
     wireMounts(() => shopScreen(true), true);
     // Sell trash (Steve, 2026-12-20): everything but the upgrades goes, straight away (Steve, 2026-12-18: no "Are you sure?").
     $('sellall')?.addEventListener('click', () => { if (sellTrash(profile)) sfx.sell(); shopScreen(true); });
