@@ -459,6 +459,10 @@ const MODELS = {
   // the Knight's head, a high collar, spiked pauldrons and a staff with a glowing green crystal (necromancer_glow).
   necromancer: { src: mob('necromancer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   gnollbrute: { src: mob('gnoll_brute'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  vancleeve: { src: mob('vancleeve'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossmen.py)
+  herod: { src: mob('herod'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossmen.py)
+  arugal: { src: mob('arugal'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossmen.py)
+  drakkisath: { src: mob('drakkisath'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/dragonspawn.py, general)
   hogger: { src: mob('hogger'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] },
   drakonid: { src: mob('drakonid'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The drakonids' caster, the same script with `caster`: a hood, a tabard and a staff with a burning orb.

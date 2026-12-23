@@ -24,7 +24,7 @@ export type GuardianMove = { name: string; look: MoveLook } & (
 export type MoveLook = 'earth' | 'frost' | 'fire' | 'storm' | 'venom' | 'blood' | 'water';
 
 export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fozruk' | 'mosh' | 'vagash' | 'margol' | 'arikara' | 'arrachea' | 'brumeran' | 'oakenscowl' | 'besseleth' | 'murkdeep' | 'edana'
-  | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus';
+  | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus' | 'vancleeve' | 'herod' | 'arugal' | 'drakkisath';
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -33,6 +33,8 @@ export interface Guardian {
   escort: EnemyType;
   def: Pick<EnemyDef, 'hp' | 'damage' | 'radius' | 'reach' | 'windup'> & Partial<EnemyDef>;
   moves: GuardianMove[];
+  /** How he stands, where his weapon asks for other than his kind's way (a clip). */
+  idle?: string;
 }
 
 export const GUARDIANS: Record<GuardianId, Guardian> = {
@@ -210,6 +212,29 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'bolt', name: 'Acid Breath', look: 'venom', every: 9, time: 2, hit: 1.4, shot: 'hex', speed: 11 },
     { kind: 'nova', name: 'Wing Flap', look: 'earth', every: 12, time: 1.6, radius: 6, hit: 1 },
     { kind: 'call', name: 'Dreamers', look: 'venom', at: [0.65, 0.35], type: 'dragonspawn', n: 2 }] },
+  // The Deadmines' Edwin VanCleef: Dual Wield, his Allies called in.
+  vancleeve: { zone: 'cave', name: 'Edwin VanCleeve', base: 'woodbandit', escort: 'woodbandit', def: { hp: 1350, damage: 23, radius: 0.75, reach: 2.6, windup: 0.85, speed: 4.0, clipAttack: 'Dualwield_Melee_Attack_Chop', clipImpact: 0.45 }, moves: [
+    { kind: 'nova', name: 'Whirling Cutlasses', look: 'blood', every: 10, time: 1.3, radius: 4, hit: 1.3 },
+    { kind: 'charge', name: 'Lunge', look: 'blood', every: 12, time: 0.7, from: 4.5, hit: 1.2 },
+    { kind: 'enrage', name: 'Cornered', look: 'blood', below: 0.3, hit: 1.25 },
+    { kind: 'call', name: 'Allies', look: 'blood', at: [0.7, 0.35], type: 'woodbandit', n: 3 }] },
+  // The Scarlet Armoury's Herod: Rushing Charge, Whirlwind, Frenzy, and the trainees who come running.
+  herod: { zone: 'scarletarmoury', name: 'Herod', base: 'crusader', escort: 'crusader', def: { hp: 1350, damage: 29, radius: 0.85, reach: 2.9, windup: 1.2, speed: 3.4, clipAttack: '2H_Melee_Attack_Chop' }, idle: '2H_Melee_Idle', moves: [
+    { kind: 'charge', name: 'Rushing Charge', look: 'blood', every: 12, time: 0.8, from: 5, hit: 1.2 },
+    { kind: 'nova', name: 'Whirlwind', look: 'blood', every: 11, time: 1.6, radius: 5, hit: 1.4 },
+    { kind: 'enrage', name: 'Frenzy', look: 'blood', below: 0.3, hit: 1.3 },
+    { kind: 'call', name: 'Trainees', look: 'fire', at: [0.65, 0.35], type: 'crusader', n: 3 }] },
+  // Shadowfang Keep's Archmage Arugal: Void Bolt, Thundershock, Arugal's Curse (his sons come).
+  arugal: { zone: 'shadowfang', name: 'Archmage Arugal', base: 'inquisitor', escort: 'worgen', def: { hp: 1100, damage: 23, radius: 0.75, reach: 2.4, windup: 1.1, speed: 3.0, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
+    { kind: 'bolt', name: 'Void Bolt', look: 'storm', every: 9, time: 2, hit: 1.5, shot: 'shadow', speed: 11 },
+    { kind: 'nova', name: 'Thundershock', look: 'storm', every: 12, time: 1.5, radius: 5, hit: 1.1 },
+    { kind: 'call', name: 'Arugal\'s Curse', look: 'venom', at: [0.7, 0.35], type: 'worgen', n: 2 }] },
+  // Upper Blackrock Spire's General Drakkisath: Flamestrike, Conflagration, Rage, his guard.
+  drakkisath: { zone: 'upperblackrock', name: 'General Drakkisath', base: 'dragonspawn', escort: 'dragonspawn', def: { hp: 1450, damage: 29, radius: 1.4, reach: 3.4, windup: 1.2, speed: 3.0 }, moves: [
+    { kind: 'nova', name: 'Flamestrike', look: 'fire', every: 11, time: 1.7, radius: 6, hit: 1.2 },
+    { kind: 'bolt', name: 'Conflagration', look: 'fire', every: 10, time: 2, hit: 1.4, shot: 'fireball', speed: 11 },
+    { kind: 'enrage', name: 'Rage', look: 'blood', below: 0.3, hit: 1.3 },
+    { kind: 'call', name: 'Elite Guard', look: 'fire', at: [0.65, 0.35], type: 'dragonspawn', n: 2 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help

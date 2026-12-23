@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. Rifts aren't built yet:
 till then a guardian is his zone's boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**33 of 66 are in the game.** Of the rest, 23 need a new outfit on a body we have,
+**37 of 66 are in the game.** Of the rest, 19 need a new outfit on a body we have,
 and 10 a new body.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
@@ -60,15 +60,15 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 |---|---|---|---|---|
 | Ragefire Cavern | Taragaman the Hungerer | Taragamon the Hungerer | felguard, red and heavier | New outfit on a body we have |
 | The Wailing Caves | Mutanus the Devourer | Mutanus the Devourer | murloc, recoloured and grown | **In the game**: Thundercrack, Terrify, Devour, Mrrgrglbrgl! |
-| The Dead Mines | Edwin VanCleef | Edwin VanCleeve | bandit captain in red and black, two swords | New outfit on a body we have |
-| Shadefang Keep | Archmage Arugal | Archmage Arugal | mage in a grey robe | New outfit on a body we have |
+| The Dead Mines | Edwin VanCleef | Edwin VanCleeve | a body of his own | **In the game**: Whirling Cutlasses, Lunge, Cornered, Allies |
+| Shadefang Keep | Archmage Arugal | Archmage Arugal | a body of his own | **In the game**: Void Bolt, Thundershock, Arugal's Curse |
 | Blackfathom Depths | Aku'mai | Aku'mei | hydra | New body |
 | The Stockades | Bazil Thredd | Bazil Thredd | bandit in prison stripes | New outfit on a body we have |
 | Gnomeragan | Mekgineer Thermaplugg | Mekgineer Thermaplugg | gnome in a walking machine | New body |
 | Razorfen Krall | Charlga Razorflank | Charlgah Razorflank | quilboar crone | New outfit on a body we have |
 | Scarlet Abbey Graveyard | Bloodmage Thalnos | Bloodmage Thalnus | skeleton in a red robe | New outfit on a body we have |
 | Scarlet Abbey Library | Arcanist Doan | Arcanist Doane | Scarlet inquisitor | New outfit on a body we have |
-| Scarlet Abbey Armoury | Herod | Herod | Scarlet champion, great helm and axe | New outfit on a body we have |
+| Scarlet Abbey Armoury | Herod | Herod | a body of his own | **In the game**: Rushing Charge, Whirlwind, Frenzy, Trainees |
 | Scarlet Abbey Cathedral | High Inquisitor Whitemane (with Mograine) | High Inquisitor Whitemayne | Scarlet priestess, white hair | New outfit on a body we have |
 | Razorfen Barrow | Amnennar the Coldbringer | Amnennar the Coldbringer | lich | New body |
 | Uldamon | Archaedas | Archaedus | titan stone keeper | New body |
@@ -77,7 +77,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | The Sunken Temple | Shade of Eranikus | Shade of Eranicus | dragon, recoloured and grown | **In the game**: War Stomp, Acid Breath, Thrash, Out of the Dream |
 | Blackrock Deeps | Emperor Dagran Thaurissan | Emperor Dagran Thaurisson | dark iron dwarf emperor | New outfit on a body we have |
 | Lower Blackrock Spires | Overlord Wyrmthalak | Overlord Wyrmthalek | armoured dragonspawn, recoloured and grown | **In the game**: Sweeping Slam, Frenzy, Warders |
-| Upper Blackrock Spires | General Drakkisath | General Drakkisath | black dragonspawn, huge | New outfit on a body we have |
+| Upper Blackrock Spires | General Drakkisath | General Drakkisath | a body of his own | **In the game**: Flamestrike, Conflagration, Rage, Elite Guard |
 | Dire Mawl East | Alzzin the Wildshaper | Alzzin the Wildshaper | satyr, recoloured and grown | **In the game**: Knock Away, Wither, Wild Regeneration, Come, Minions! |
 | Dire Mawl West | Prince Tortheldrin | Prince Tortheldrim | highborne elf prince | New outfit on a body we have |
 | Dire Mawl North | King Gordok | King Gordokk | ogre king | New outfit on a body we have |
@@ -130,3 +130,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Balnazzer | Balnazzar2.jpg; Balnazzar Legion.jpg |
 | Overlord Wyrmthalek | Wyrmthalak.jpg |
 | Somnis | Somnus.jpg |
+| Edwin VanCleeve | Edwin VanCleef.jpg (Classic, in game: the primary); Exquisite Costume Set Edwin VanCleef.jpg; Memory of VanCleef.jpg |
+| Herod | Herod.jpg (Classic, in game: the primary); Statue Herod Boss Pose.png |
+| Archmage Arugal | Archmage Arugal.jpg (the primary); Old Arugal.jpg; Arugal and Vincent.jpg; Shade of Arugal (Grizzly Hills).jpg |
+| General Drakkisath | General Drakkisath.jpg (Classic, in game: the primary); Drakkisath.png; Statue Drakkisath Pose.png |

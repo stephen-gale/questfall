@@ -10,10 +10,13 @@
 # What sells them at phone distance: four great clawed legs and a long spined tail, a pale belly from throat to groin,
 # pale lightning markings down the flanks, a dragon's head on an upright trunk.
 # (Reference brief: mobs/dragonspawn/reference-brief.md on the models branch.)
+#   general    General Drakkisath (Upper Blackrock's boss: mobs/drakkisath/reference-brief.md): bare-chested and heavy, black
+#              over orange, great orange wings, a tattered red banner on his back topped with a horned skull, bands of red,
+#              cream and gold on his arms, a pale beard, a huge rune-cut cleaver. The black flight only.
 #
 # The four flights are palettes of one texture (green, red, blue, black): the same UVs, painted four times.
 #
-#   python scripts/blender/dragonspawn.py <KayKit Adventurers dir> <out dir> <spawn|wyrmkin|scalebane>
+#   python scripts/blender/dragonspawn.py <KayKit Adventurers dir> <out dir> <spawn|wyrmkin|scalebane|general>
 # writes <out>/dragon<form>.glb (the green), .blend and dragon<form>-<flight>_texture.png for each flight.
 import bpy, bmesh, math, sys, os
 import numpy as np
@@ -25,9 +28,9 @@ import centaurkit as K
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 ADV, OUT, FORM = args[0], args[1], args[2]
-assert FORM in ('spawn', 'wyrmkin', 'scalebane')
-SPAWN, KIN, BANE = (FORM == f for f in ('spawn', 'wyrmkin', 'scalebane'))
-NAME = {'spawn': 'Dragonspawn', 'wyrmkin': 'Dragonwyrmkin', 'scalebane': 'Dragonscalebane'}[FORM]
+assert FORM in ('spawn', 'wyrmkin', 'scalebane', 'general')
+SPAWN, KIN, BANE, GEN = (FORM == f for f in ('spawn', 'wyrmkin', 'scalebane', 'general'))
+NAME = {'spawn': 'Dragonspawn', 'wyrmkin': 'Dragonwyrmkin', 'scalebane': 'Dragonscalebane', 'general': 'Drakkisath'}[FORM]
 os.makedirs(OUT, exist_ok=True)
 SRC = f'{ADV}/addons/kaykit_character_pack_adventures/Characters/gltf/Barbarian.glb'
 def V(*a): return Vector(a)
@@ -72,6 +75,13 @@ for k, J in LEGS.items():
 prev = eb['barrel']
 for i in range(4):
     nb = eb.new(f'tail_{i}'); nb.head, nb.tail = TAIL[i], TAIL[i + 1]; nb.parent = prev; nb.align_roll(V(0, 0, 1)); prev = nb
+if GEN:  # his wings: arm, forearm and four fingers each, on the chest
+    WING = dict(wing=[(0.11, 0.12, 1.66), (0.42, 0.42, 1.98), (0.85, 0.6, 2.3)],
+                fingers=[(1.95, 0.72, 2.12), (2.0, 0.85, 1.52), (1.62, 0.9, 0.95), (0.95, 0.75, 0.82)], wing_attach=(0.13, 0.42, 1.12))
+    for s, X in (('L', 1), ('R', -1)):
+        m = lambda p: V(p[0] * X, p[1], p[2]); W_ = WING['wing']
+        for n, a, b_, par_ in [('wing1', W_[0], W_[1], 'chest'), ('wing2', W_[1], W_[2], f'wing1.{s}')] + [(f'finger{i}', W_[2], t, f'wing2.{s}') for i, t in enumerate(WING['fingers'])]:
+            nb = eb.new(f'{n}.{s}'); nb.head, nb.tail = m(a), m(b_); nb.parent = eb[par_]; nb.use_connect = False
 bpy.ops.object.mode_set(mode='OBJECT')
 bpy.context.view_layer.update()
 hand_mw = rig.matrix_world @ rig.data.bones['handslot.r'].matrix_local
@@ -95,6 +105,9 @@ for y, z, r, sx, sz in ((0.02, 0.92, 0.25, 1.05, 1.1), (0.2, 0.88, 0.25, 1.02, 1
                         (0.86, 0.9, 0.24, 1.05, 1.0), (1.03, 0.9, 0.18, 1.05, 1.0)):
     blob(mb, V(0, y, z), r, sx, 1.0, sz)
 blob(mb, V(0, -0.13, 0.86), 0.19, 1.05, 0.9, 1.3)       # the sack of the belly, low between the forelegs
+if GEN:  # heavier: a hanging paunch, deep chest and shoulders
+    blob(mb, V(0, -0.17, 0.98), 0.24, 1.1, 0.9, 1.3); blob(mb, V(0, -0.1, 1.24), 0.22, 1.12, 0.9, 1.1); blob(mb, V(0, -0.05, 1.5), 0.21, 1.4, 0.95, 1.1)
+    for s in (1, -1): blob(mb, V(0.3 * s, 0, AZ), 0.125); blob(mb, V(0.36 * s, 0, AZ), 0.115); blob(mb, V(0.56 * s, 0, AZ), 0.105, 1.3)
 # the upright trunk, slender at the waist, broad at the chest
 for y, z, r, sx, sy in ((-0.05, 1.1, 0.2, 1.0, 0.95), (-0.04, 1.26, 0.165, 1.05, 0.95), (-0.02, 1.42, 0.18, 1.18, 0.95), (-0.01, 1.58, 0.2, 1.3, 0.98), (0.02, 1.7, 0.17, 1.55, 0.95)):
     blob(mb, V(0, y, z), r, sx, sy, 1.0)
@@ -189,6 +202,7 @@ def cast(o, d, tree=None):
 _mn = dk.mirror_name
 dk.mirror_name = lambda b: _mn(b).replace('_fl_', '_fr_').replace('_hl_', '_hr_')
 segs = dk.bone_segs(rig)
+MEMB, BONE, BANNER, BAND, SPAR = 12, 13, 10, 5, 1   # (the general's own regions, painted below)
 PLATE, HOOD, WRAP, GEM = dk.R_MEMBRANE, dk.R_CLUB, dk.R_SPAR, dk.R_STEEL
 parts = []   # (Part, mirrored too?)
 def part(name, both=False, smooth=True):
@@ -276,9 +290,12 @@ def girdle(z0, z1, grow, n=16):
 girdle(1.3, 1.14, 0.035)
 fr = waist(1.23)[1]
 loft(g, [V(0, fr - 0.04, 1.23), V(0, fr - 0.085, 1.23)], [(0.06, 0.06), (0.035, 0.035)], dk.R_GOLD, ['hips'], sides=8)   # the clasp
-# -- cuffs on the wrists
+# -- cuffs on the wrists (the general's: two broad bands, red, cream and gold, on each arm)
 cf = part('Cuffs', both=True)
-ringband(cf, V(0.68, 0, AZ), V(1, 0, 0), V(0, 0, 1), 0.078, 0.078, 0.16 if not KIN else 0.13, 0.05, PLATE if not KIN else WRAP, ['lowerarm.l'], sides=10, flare=-0.35, fixed={'lowerarm.l': 1.0})
+if GEN:
+    for x0, r_, w_, b_ in ((0.42, 0.135, 0.17, 'upperarm.l'), (0.65, 0.118, 0.17, 'lowerarm.l')):
+        ringband(cf, V(x0, 0, AZ), V(1, 0, 0), V(0, 0, 1), r_, r_, w_, 0.06, BAND, [b_], sides=10, fixed={b_: 1.0})
+else: ringband(cf, V(0.68, 0, AZ), V(1, 0, 0), V(0, 0, 1), 0.078, 0.078, 0.16 if not KIN else 0.13, 0.05, PLATE if not KIN else WRAP, ['lowerarm.l'], sides=10, flare=-0.35, fixed={'lowerarm.l': 1.0})
 
 def shoulder(p, c, R_, tilt, spread, bones, region=PLATE, fixed=None):
     """One shell of a shoulder plate: a quarter dome over the shoulder, its hem outward and down."""
@@ -377,11 +394,42 @@ if BANE:
             return c_ + V(math.sin(an) * r2, -math.cos(an) * r2 * 1.1, 0.05 * math.cos(an) * (1 - u))
         sheet(lp, fn, 3, 6, 0.02, PLATE, None, {f'leg_{k}_1': 1.0})
 
+if GEN:
+    mem = part('Membrane', both=True); spar = part('Spars', both=True)
+    dk.wing(mem, spar, WING, None, grid=(6, 4), sag=0.3, spar_r=(0.055, 0.026))
+    mem.reg = [[(MEMB / 16 + 1 / 32, 0.0)] * len(f) for f in mem.faces]; spar.reg = [[(SPAR / 16 + 1 / 32 if r[0][0] * 16 // 1 == dk.R_SPAR else r[0][0], 0.0)] * len(r) for r in spar.reg]
+    # the banner: a pole on his back, a tattered cloth hung from its crossbar, a horned skull on the top
+    bn = part('Banner'); FX = {'chest': 1.0}; T0, T1, YB = 1.5, 3.12, 0.24
+    loft(bn, [V(0, YB, T0), V(0, YB + 0.02, T1)], [0.032, 0.028], dk.R_WOOD, None, sides=6, up=(0, 1, 0))
+    loft(bn, [V(-0.36, YB, T1 - 0.1), V(0, YB, T1 - 0.05), V(0.36, YB, T1 - 0.1)], [0.026, 0.032, 0.026], BONE, None, sides=6)
+    def fn(u, v):
+        x = (v - 0.5) * 2; tat = (0.0, 0.16, 0.05, 0.2, 0.0, 0.14, 0.07, 0.19, 0.02)[int(round(v * 8))] if u > 0.99 else 0
+        return V(x * (0.32 - 0.07 * u), YB - 0.05 - 0.07 * math.sin(math.pi * u) + 0.03 * math.sin(x * 5), T1 - 0.12 + 0.05 * (1 - abs(x)) * (1 - u) - 0.98 * u + tat)
+    sheet(bn, fn, 5, 8, 0.03, BANNER, None)
+    SK = V(0, YB - 0.05, T1 + 0.02)
+    loft(bn, [SK + V(0, 0.12, 0.04), SK + V(0, 0.06, 0.06), SK + V(0, -0.05, 0.05), SK + V(0, -0.14, -0.02), SK + V(0, -0.26, -0.07), SK + V(0, -0.3, -0.08)],
+         [0, (0.12, 0.11), (0.14, 0.12), (0.095, 0.085), (0.06, 0.05), 0], BONE, None, sides=8)
+    for s in (1, -1):
+        cone(bn, SK + V(0.1 * s, 0, 0.08), SK + V(0.34 * s, 0.02, 0.3), 0.045, None, region=BONE, sides=6, n=5, bend=(0.1 * s, 0, -0.08))
+        cone(bn, SK + V(0.05 * s, 0.0, 0.13), SK + V(0.1 * s, 0.04, 0.34), 0.032, None, region=BONE, sides=5, n=4)
+        loft(bn, [SK + V(0.062 * s, -0.09, 0.05), SK + V(0.066 * s, -0.135, 0.045)], [0.04, 0.03], dk.R_MOUTH, None, sides=6)
+    bn.fixed = [FX for _ in bn.verts]
+    # his beard
+    bd = part('Beard', smooth=False)
+    for x, L in ((-0.045, 0.2), (0.0, 0.3), (0.045, 0.2)): cone(bd, (x, -0.38, HZ0 - 0.17), (x * 1.5, -0.4, HZ0 - 0.2 - L), 0.036, ['head'], region=BONE, sides=5, n=4, bend=(0, -0.04, 0))
+    bd.fixed = [HD for _ in bd.verts]
+
 # -- the weapon, in the frame of the right hand's slot (its +Y ahead along the haft)
 def hl(x, y, z): return hand_mw @ V(x, y, z)
 R3 = hand_mw.to_3x3(); SZ = (R3 @ V(0, 0, 1)).normalized()
 wp = part('Weapon', smooth=False)
-if SPAWN:  # a broad scimitar
+if GEN:  # a huge cleaver, its back notched
+    loft(wp, [hl(0, -0.2, 0), hl(0, 0.17, 0)], [0.036, 0.036], dk.R_WOOD, ['hand.r'], sides=6, up=SZ)
+    loft(wp, [hl(0, -0.26, 0), hl(0, -0.19, 0)], [0.055, 0.045], dk.R_GOLD, ['hand.r'], sides=6, up=SZ)
+    loft(wp, [hl(0, 0.15, 0), hl(0, 0.22, 0)], [(0.06, 0.13), (0.06, 0.12)], dk.R_GOLD, ['hand.r'], sides=6, up=SZ)
+    ys = [0.2, 0.4, 0.62, 0.66, 0.95, 1.2, 1.42]; wd = [0.08, 0.11, 0.15, 0.13, 0.175, 0.15, 0.0]; off = [0, -0.02, -0.03, -0.045, -0.03, 0.04, 0.2]
+    loft(wp, [hl(0, y, o) for y, o in zip(ys, off)], [((0.024 if w else 0), w) for w in wd], GEM, ['hand.r'], sides=6, up=SZ)
+elif SPAWN:  # a broad scimitar
     loft(wp, [hl(0, -0.13, 0), hl(0, 0.13, 0)], [0.027, 0.027], dk.R_WOOD, ['hand.r'], sides=6, up=SZ)
     loft(wp, [hl(0, -0.17, 0), hl(0, -0.12, 0)], [0.04, 0.03], dk.R_GOLD, ['hand.r'], sides=6, up=SZ)
     loft(wp, [hl(0, 0.12, 0), hl(0, 0.17, 0)], [(0.045, 0.11), (0.045, 0.1)], dk.R_GOLD, ['hand.r'], sides=6, up=SZ)
@@ -486,6 +534,7 @@ def paint_face(PAL):
 light = 0.8 + 0.3 * np.clip(nz, -1, 1); occ = 0.45 + 0.55 * np.clip(aov, 0, 1) ** 1.1
 img0 = None
 for fl, PAL in FLIGHTS.items():
+    if GEN and fl != 'black': continue
     col = dk.paint(maps, PAL, dict(seed=5))
     lit = (light * occ)[..., None]
     put = lambda mask, c: np.where(mask[..., None], np.clip(c * lit, 0, 1), col)
@@ -498,8 +547,19 @@ for fl, PAL in FLIGHTS.items():
     cl_ = mx(PAL['cloth'], PAL['cloth_d'], ss(0.3, 1.0, u) * 0.6) * (0.9 + 0.12 * np.sin(v * TAU * 6))[..., None]
     col = put(reg == HOOD, mx(mx(cl_, gold, 1 - ss(0.09, 0.1, u)), gold, ss(0.93, 0.94, u)))
     col = put(reg == WRAP, np.where((ax < 0.6)[..., None], cl_, mx(PAL['belly_d'], rgb(246, 236, 206), 0.6 + 0.4 * np.sin(ax * 190))))
+    if GEN:
+        g_ = 0.35 + 0.65 * u; mc = mx(rgb(250, 146, 40), rgb(150, 34, 20), ss(0.35, 1.0, u)); mc = mx(mc, rgb(60, 14, 12), ss(0.9, 1.0, u) * 0.7)
+        rib = np.abs(((v * 8) % 1) - 0.5) * 2; mc = mx(mc, rgb(120, 34, 18), ss(0.8, 1.0, rib) * 0.6); col = put(reg == MEMB, mc * (0.94 + 0.08 * np.sin(v * TAU * 40 + u * 9))[..., None])
+        col = put(reg == SPAR, mx(PAL['dark'], PAL['light'], ss(-0.4, 0.9, nz - 0.3)))
+        col = put(reg == BONE, mx(rgb(150, 118, 76), rgb(246, 232, 196), ss(-0.6, 0.6, nz + 0.4 * np.sin(z * 60) * 0.3)))
+        bx = np.abs(v - 0.5); cl = mx(rgb(196, 30, 20), rgb(110, 12, 12), ss(0.3, 1.0, u)); cl = cl * (0.9 + 0.12 * np.sin(v * TAU * 5 + u * 3))[..., None]
+        dev = ((np.abs(np.hypot((v - 0.5) * 1.0, (u - 0.42) * 1.7) - 0.24) < 0.045) | ((np.abs(bx - (u - 0.3) * 0.42) < 0.04) & (u > 0.3) & (u < 0.58)))
+        cl = mx(cl, rgb(248, 170, 54), dev * 1.0); cl = mx(cl, rgb(246, 140, 40), 1 - ss(0.05, 0.07, np.minimum(v, 1 - v))); col = put(reg == BANNER, cl)
+        e2 = np.minimum(u, 1 - u); bc = mx(rgb(176, 26, 22), rgb(248, 232, 196), (np.abs(u - 0.5) < 0.13) * 1.0); bc = mx(bc, gold, 1 - ss(0.13, 0.15, e2)); col = put(reg == BAND, bc)
+        # runes cut along the cleaver
+        rn = (reg == GEM) & (np.abs(np.sin(u * 40) * np.sin(u * 17)) > 0.55) & (np.abs(v % 0.5 - 0.25) < 0.05) & (u > 0.15) & (u < 0.8); col = put(rn, np.ones_like(col) * rgb(60, 40, 44))
     mat = dk.finish_material(f'{NAME.lower()}-{fl}', col.astype(np.float32), 1024, OUT)
-    if fl == 'green': img0 = mat
+    if fl == ('black' if GEN else 'green'): img0 = mat
 mesh.data.materials.clear(); mesh.data.materials.append(img0); img0.name = NAME.lower()
 for n in ('par', 'reg'): mesh.data.uv_layers.remove(mesh.data.uv_layers[n])
 for o in [mesh] + glows: o.modifiers.new('Armature', 'ARMATURE').object = rig
@@ -545,9 +605,29 @@ def death(fr, t):
     soles = {k: s0 + V((-0.12 if k[1] == 'r' else 0.16) * e, (0.0 if k[0] == 'f' else 0.0) - (0.28 if k[0] == 'f' else -0.2) * e, 0.05 * e) for k, s0 in SOLE.items()}
     key_pose(fr, Mb, soles, {k: math.radians(35) * e for k in SOLE}, tail=(0.18 * e, -0.02 * e))
 IDLE = '2H_Melee_Idle' if BANE else 'Idle'
-ATTACK = {'spawn': '1H_Melee_Attack_Chop', 'wyrmkin': 'Spellcast_Shoot', 'scalebane': '2H_Melee_Attack_Chop'}[FORM]
+ATTACK = {'spawn': '1H_Melee_Attack_Chop', 'general': '1H_Melee_Attack_Chop', 'wyrmkin': 'Spellcast_Shoot', 'scalebane': '2H_Melee_Attack_Chop'}[FORM]
 key_clip(IDLE, idle); key_clip('Running_A', run); key_clip(ATTACK, strike(5 if KIN else 11, 0.45)); key_clip('Hit_A', hit); key_clip('Death_A', death)
 for clip, kl, kr in ((IDLE, 0.4, 1.0), ('Running_A', 0.2, 0.5), (ATTACK, 0.3, 0.8), ('Hit_A', 0.4, 1.0), ('Death_A', 0.0, 0.35)): K.damp_hips(clip, kl, kr)
+if GEN:  # his wings beat slowly, lift as he winds up, and fold over him as he falls
+    poser = dk.Poser(rig); rad = math.radians
+    def wing_pose(up, mid=0.0, sweep=0.0, fold=0.0):
+        d = {}
+        for s, Xs in (('L', 1), ('R', -1)):
+            d[f'wing1.{s}'] = [((0, 1, 0), -Xs * rad(up)), ((0, 0, 1), Xs * rad(sweep))]; d[f'wing2.{s}'] = [((0, 1, 0), -Xs * rad(mid))]
+            for i in range(4): d[f'finger{i}.{s}'] = [((0, 1, 0), Xs * rad(fold * (0.5 + 0.25 * i)))]
+        return d
+    def wings(clip, fn):
+        def fr_(fr, t):
+            for b_, rots in fn(t).items():
+                pb = rig.pose.bones[b_]; pb.rotation_quaternion = poser.q(b_, rots); pb.keyframe_insert('rotation_quaternion', frame=fr)
+        key_clip(clip, fr_)
+    S1 = lambda t, p=0.0: math.sin(TAU * t - p)
+    def lift_(t): e_ = sm(t / 0.42) - sm((t - 0.42) / 0.2) * 1.8 + sm((t - 0.62) / 0.38) * 0.8; return wing_pose(18 * e_, 10 * e_, -8 * e_, -6 * e_)
+    wings(IDLE, lambda t: wing_pose(4 * S1(t), 3 * S1(t, 0.7), 0, 4 * S1(t, 1.2)))
+    wings('Running_A', lambda t: wing_pose(-4 + 8 * S1(2 * t), 5 * S1(2 * t, 0.9), 16, 8 + 4 * S1(2 * t, 1.4)))
+    wings(ATTACK, lift_)
+    wings('Hit_A', lambda t: wing_pose(14 * math.sin(math.pi * t), 8 * math.sin(math.pi * t), 6 * math.sin(math.pi * t), -6 * math.sin(math.pi * t)))
+    wings('Death_A', lambda t: wing_pose(-30 * sm(t * 1.3), -20 * sm(t * 1.3), 24 * sm(t * 1.3), 28 * sm(t * 1.2)))
 K.rest_pose()
 bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/{NAME.lower()}.blend')
 dk.export(rig, [mesh] + glows, f'{OUT}/{NAME.lower()}.glb')
