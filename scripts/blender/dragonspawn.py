@@ -1,0 +1,553 @@
+# The dragonspawn (Classic's four-legged dragonkin: the Dragonspawn, Wyrmkin and Scalebanes of every flight), built in
+# the broad Vanilla WoW style on KayKit's Barbarian rig: his armature lifted onto a dragon's body on new bones (four legs
+# and a long tail, moved by scripts/blender/centaurkit.py), every one of the Adventurers' animations kept, all his
+# meshes set aside, and a new body grown round the bones from soft blobs, the armour built over it.
+# One body, three forms (Steve 2026-12-23: "All three"):
+#   spawn      the warrior: a bare horned dragon's head, gold-rimmed shoulder plates, a belt, a scimitar
+#   wyrmkin    the caster: a hood banded in gold, cloth sleeves, spines off the shoulders, a girdle, a staff with a gem
+#   scalebane  the armoured one: a tall helm with a fan of spines, great horned shoulders, an apron of plate down the
+#              front, plates on the haunches and shins, a long glaive
+# What sells them at phone distance: four great clawed legs and a long spined tail, a pale belly from throat to groin,
+# pale lightning markings down the flanks, a dragon's head on an upright trunk.
+# (Reference brief: mobs/dragonspawn/reference-brief.md on the models branch.)
+#
+# The four flights are palettes of one texture (green, red, blue, black): the same UVs, painted four times.
+#
+#   python scripts/blender/dragonspawn.py <KayKit Adventurers dir> <out dir> <spawn|wyrmkin|scalebane>
+# writes <out>/dragon<form>.glb (the green), .blend and dragon<form>-<flight>_texture.png for each flight.
+import bpy, bmesh, math, sys, os
+import numpy as np
+from mathutils import Vector, Matrix, Quaternion
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dragonkit as dk
+from dragonkit import Part, loft, cone, rgb, ss, TAU
+import centaurkit as K
+
+args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
+ADV, OUT, FORM = args[0], args[1], args[2]
+assert FORM in ('spawn', 'wyrmkin', 'scalebane')
+SPAWN, KIN, BANE = (FORM == f for f in ('spawn', 'wyrmkin', 'scalebane'))
+NAME = {'spawn': 'Dragonspawn', 'wyrmkin': 'Dragonwyrmkin', 'scalebane': 'Dragonscalebane'}[FORM]
+os.makedirs(OUT, exist_ok=True)
+SRC = f'{ADV}/addons/kaykit_character_pack_adventures/Characters/gltf/Barbarian.glb'
+def V(*a): return Vector(a)
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+bpy.ops.import_scene.gltf(filepath=SRC)
+rig = bpy.data.objects['Rig']; rig.name = f'{NAME}_Rig'
+if rig.animation_data: rig.animation_data.action = None
+for pb in rig.pose.bones:
+    pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0); pb.scale = (1, 1, 1); pb.custom_shape = None
+rig.data.pose_position = 'REST'
+removed = bpy.data.collections.new('removed-original-parts'); scene.collection.children.link(removed)
+for o in list(bpy.data.objects):
+    if o.type == 'MESH':
+        for c in o.users_collection: c.objects.unlink(o)
+        removed.objects.link(o)
+removed.hide_render = removed.hide_viewport = True
+
+# ---- 1. The rig: the man's half lifted, a barrel, four legs and a tail ------------------------------------------------
+LIFT = 0.62
+LEGS = {'fl': [V(0.21, 0.0, 0.88), V(0.27, -0.1, 0.46), V(0.27, 0.02, 0.15), V(0.27, -0.03, 0.0)],
+        'hl': [V(0.2, 0.86, 0.88), V(0.29, 1.08, 0.44), V(0.29, 0.93, 0.15), V(0.29, 0.89, 0.0)]}
+for k in ('fl', 'hl'): LEGS[k[0] + 'r'] = [V(-p.x, p.y, p.z) for p in LEGS[k]]
+TAIL = [V(0, 1.08, 0.9), V(0, 1.45, 0.74), V(0, 1.85, 0.5), V(0, 2.25, 0.33), V(0, 2.7, 0.3)]
+bpy.context.view_layer.objects.active = rig
+bpy.ops.object.mode_set(mode='EDIT')
+eb = rig.data.edit_bones
+def lift(b):
+    b.head.z += LIFT; b.tail.z += LIFT
+    for c in b.children: lift(c)
+lift(eb['hips'])
+for n in ('elbowIK.l', 'elbowIK.r', 'handIK.l', 'handIK.r'):
+    if eb.get(n): eb[n].head.z += LIFT; eb[n].tail.z += LIFT
+b = eb.new('barrel'); b.head, b.tail = V(0, 0.3, 0.88), V(0, 0.7, 0.9); b.parent = eb['root']; b.roll = 0
+eb['hips'].use_connect = False; eb['hips'].parent = b
+for k, J in LEGS.items():
+    prev = eb['barrel']
+    for i in range(3):
+        nb = eb.new(f'leg_{k}_{i}'); nb.head, nb.tail = J[i], J[i + 1]; nb.parent = prev; nb.use_connect = False
+        nb.align_roll(V(0, -1, 0)); prev = nb
+prev = eb['barrel']
+for i in range(4):
+    nb = eb.new(f'tail_{i}'); nb.head, nb.tail = TAIL[i], TAIL[i + 1]; nb.parent = prev; nb.align_roll(V(0, 0, 1)); prev = nb
+bpy.ops.object.mode_set(mode='OBJECT')
+bpy.context.view_layer.update()
+hand_mw = rig.matrix_world @ rig.data.bones['handslot.r'].matrix_local
+SH = rig.data.bones['upperarm.l'].head_local.copy()
+AZ = SH.z                      # the arms' height
+print('RIG shoulder', SH, 'head', rig.data.bones['head'].head_local, 'hips', rig.data.bones['hips'].head_local)
+
+# ---- 2. The body: blobs ----------------------------------------------------------------------------------------------
+def family(name, res):
+    mb = bpy.data.metaballs.new(name); mb.resolution = res; mb.render_resolution = res; mb.threshold = 0.6
+    o = bpy.data.objects.new(name, mb); scene.collection.objects.link(o); return mb, o
+def blob(mb, c, r, sx=1, sy=1, sz=1, rot=None):
+    e = mb.elements.new(type='ELLIPSOID'); e.co = c; e.radius = r / 0.58; e.size_x, e.size_y, e.size_z = sx, sy, sz; e.stiffness = 2
+    if rot is not None: e.rotation = rot
+def tube(mb, a, b, ra, rb, n=5, sx=1.0):
+    for i in range(n):
+        t = i / (n - 1); blob(mb, a.lerp(b, t), ra + (rb - ra) * t, sx)
+mb, mbo = family('Body', 0.022)
+# the barrel, deep at the chest, tucked at the loins, broad at the haunches
+for y, z, r, sx, sz in ((0.02, 0.92, 0.25, 1.05, 1.1), (0.2, 0.88, 0.25, 1.02, 1.0), (0.42, 0.87, 0.23, 1.0, 0.95), (0.64, 0.88, 0.22, 1.0, 0.95),
+                        (0.86, 0.9, 0.24, 1.05, 1.0), (1.03, 0.9, 0.18, 1.05, 1.0)):
+    blob(mb, V(0, y, z), r, sx, 1.0, sz)
+blob(mb, V(0, -0.13, 0.86), 0.19, 1.05, 0.9, 1.3)       # the sack of the belly, low between the forelegs
+# the upright trunk, slender at the waist, broad at the chest
+for y, z, r, sx, sy in ((-0.05, 1.1, 0.2, 1.0, 0.95), (-0.04, 1.26, 0.165, 1.05, 0.95), (-0.02, 1.42, 0.18, 1.18, 0.95), (-0.01, 1.58, 0.2, 1.3, 0.98), (0.02, 1.7, 0.17, 1.55, 0.95)):
+    blob(mb, V(0, y, z), r, sx, sy, 1.0)
+for s in (1, -1):
+    blob(mb, V(0.1 * s, -0.1, 1.59), 0.115, 1.1, 0.85, 0.9)
+# the neck, thick, arching forward to the head
+tube(mb, V(0, 0.02, 1.76), V(0, -0.02, 1.95), 0.135, 0.115, 4)
+blob(mb, V(0, -0.07, 2.05), 0.11)
+# the tail
+tp, _ = dk.resample([V(0, 1.0, 0.9)] + TAIL, 26)
+for i, p in enumerate(tp):
+    f = i / 25; blob(mb, p, 0.17 * (1 - f) ** 0.85 + 0.018)
+for s in (1, -1):
+    # arms
+    blob(mb, V(0.25 * s, 0, AZ + 0.0), 0.105)
+    tube(mb, V(0.3 * s, 0, AZ), V(0.46 * s, 0, AZ), 0.092, 0.072, 5)
+    tube(mb, V(0.48 * s, 0, AZ), V(0.74 * s, 0, AZ), 0.084, 0.056, 6)
+    blob(mb, V(0.81 * s, 0, AZ - 0.003), 0.08, 1.25, 1.2, 0.8)
+    for y in (-0.055, 0.0, 0.055): tube(mb, V(0.86 * s, y, AZ - 0.01), V(0.965 * s, y * 1.35, AZ - 0.035), 0.031, 0.024, 4)
+    tube(mb, V(0.79 * s, -0.07, AZ - 0.01), V(0.85 * s, -0.14, AZ - 0.03), 0.029, 0.023, 3)
+    # forelegs: a heavy shoulder, a thick forearm, a broad three-toed foot
+    t, k, f, so = [V(p.x * s, p.y, p.z) for p in LEGS['fl']]
+    blob(mb, t + V(0.01 * s, 0.02, -0.02), 0.17, 0.8, 1.0, 1.25)
+    tube(mb, t + V(0.03 * s, -0.02, -0.12), k, 0.14, 0.105, 5)
+    tube(mb, k, f, 0.105, 0.088, 5)
+    blob(mb, f + V(0, -0.05, -0.07), 0.095, 1.15, 1.1, 0.75)
+    for dx in (-0.085, 0, 0.085): tube(mb, f + V(dx * 0.6, -0.1, -0.09), f + V(dx * 1.25, -0.22, -0.105), 0.05, 0.038, 4)
+    # hind legs: a great haunch, the hock set back
+    t, k, f, so = [V(p.x * s, p.y, p.z) for p in LEGS['hl']]
+    blob(mb, t + V(0.03 * s, 0.0, -0.04), 0.21, 0.75, 1.1, 1.2)
+    tube(mb, t + V(0.05 * s, 0.04, -0.16), k, 0.165, 0.105, 5)
+    tube(mb, k, f, 0.1, 0.085, 5)
+    blob(mb, f + V(0, -0.05, -0.07), 0.095, 1.15, 1.15, 0.75)
+    for dx in (-0.085, 0, 0.085): tube(mb, f + V(dx * 0.6, -0.1, -0.09), f + V(dx * 1.25, -0.23, -0.105), 0.05, 0.038, 4)
+# the head: a flat broad skull, heavy brows, a long square muzzle with raised nostrils
+hb, hbo = family('Head', 0.013)
+HZ0 = 2.1
+blob(hb, V(0, -0.1, HZ0 + 0.01), 0.14, 1.12, 1.1, 0.95)
+for s in (1, -1):
+    tube(hb, V(0.115 * s, -0.05, HZ0 + 0.075), V(0.075 * s, -0.27, HZ0 + 0.055), 0.05, 0.036, 5)   # brows
+    blob(hb, V(0.09 * s, -0.13, HZ0 - 0.05), 0.068)                                               # the jaw's hinge
+    blob(hb, V(0.045 * s, -0.475, HZ0 + 0.022), 0.04)                                             # nostrils
+for i in range(7):
+    t = i / 6; blob(hb, V(0, -0.2 - 0.27 * t, HZ0 - 0.0 - 0.025 * t), 0.108 - 0.026 * t, 1.12, 1.0, 0.82)
+jb, jbo = family('Jaw', 0.013)
+for i in range(7):
+    t = i / 6; blob(jb, V(0, -0.12 - 0.3 * t, HZ0 - 0.12 - 0.045 * t), 0.082 - 0.024 * t, 1.25, 1.0, 0.66)
+mo, moo = family('Mouth', 0.014)
+for i in range(5):
+    t = i / 4; blob(mo, V(0, -0.15 - 0.22 * t, HZ0 - 0.08 - 0.03 * t), 0.062 - 0.02 * t, 1.2, 1.0, 0.6)
+bpy.context.view_layer.update()
+def skin(o, name, voxel, target, region):
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); ob = bpy.data.objects.new(name, me); scene.collection.objects.link(ob)
+    bpy.data.objects.remove(o); bpy.context.view_layer.objects.active = ob
+    m = ob.modifiers.new('R', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = voxel; bpy.ops.object.modifier_apply(modifier=m.name)
+    m = ob.modifiers.new('S', 'SMOOTH'); m.factor = 0.5; m.iterations = 4; bpy.ops.object.modifier_apply(modifier=m.name)
+    n = sum(len(p.vertices) - 2 for p in ob.data.polygons)
+    m = ob.modifiers.new('D', 'DECIMATE'); m.ratio = target / n; bpy.ops.object.modifier_apply(modifier=m.name)
+    me = ob.data
+    for p in me.polygons: p.use_smooth = True
+    par = me.uv_layers.new(name='par'); reg = me.uv_layers.new(name='reg')
+    for d in par.data: d.uv = (0.5, 0.5)
+    for d in reg.data: d.uv = (region / 16 + 1 / 32, 0)
+    me.materials.clear()
+    return ob
+body = skin(mbo, 'Body', 0.016, 2700, dk.R_TRUNK)
+head = skin(hbo, 'Head', 0.01, 620, dk.R_HEAD); jaw = skin(jbo, 'Jaw', 0.01, 200, dk.R_JAW); mouth = skin(moo, 'Mouth', 0.012, 90, dk.R_MOUTH)
+# weights: bone heat for the body, the head's pieces on the head
+DEFORM = {'hips', 'spine', 'chest', 'head', 'barrel'} | {f'{b}.{s}' for b in ('upperarm', 'lowerarm', 'wrist', 'hand') for s in 'lr'} \
+    | {f'leg_{k}_{i}' for k in LEGS for i in range(3)} | {f'tail_{i}' for i in range(4)}
+was = {b.name: b.use_deform for b in rig.data.bones}
+for b in rig.data.bones: b.use_deform = b.name in DEFORM
+bpy.ops.object.select_all(action='DESELECT')
+body.select_set(True); rig.select_set(True); bpy.context.view_layer.objects.active = rig
+bpy.ops.object.parent_set(type='ARMATURE_AUTO')
+for b in rig.data.bones: b.use_deform = was[b.name]
+if not any(v.groups for v in body.data.vertices): raise SystemExit('bone heat failed')
+bpy.context.view_layer.objects.active = body
+bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=4)
+bpy.ops.object.vertex_group_normalize_all(group_select_mode='ALL', lock_active=False)
+for m in list(body.modifiers): body.modifiers.remove(m)
+body.parent = None
+for o in (head, jaw, mouth): o.vertex_groups.new(name='head').add(list(range(len(o.data.vertices))), 1.0, 'REPLACE')
+from mathutils.bvhtree import BVHTree
+bm0 = bmesh.new(); bm0.from_mesh(body.data); bvh = BVHTree.FromBMesh(bm0)
+hm0 = bmesh.new(); hm0.from_mesh(head.data); hbvh = BVHTree.FromBMesh(hm0)
+def cast(o, d, tree=None):
+    h = (tree or bvh).ray_cast(V(*o), V(*d).normalized()); return h[0]
+
+# ---- 3. Horns, spines, claws, teeth and the gear -----------------------------------------------------------------------
+_mn = dk.mirror_name
+dk.mirror_name = lambda b: _mn(b).replace('_fl_', '_fr_').replace('_hl_', '_hr_')
+segs = dk.bone_segs(rig)
+PLATE, HOOD, WRAP, GEM = dk.R_MEMBRANE, dk.R_CLUB, dk.R_SPAR, dk.R_STEEL
+parts = []   # (Part, mirrored too?)
+def part(name, both=False, smooth=True):
+    p = Part(name, smooth=smooth); parts.append((p, both)); return p
+def fix(p, w, start=0):
+    for i in range(start, len(p.fixed)): p.fixed[i] = w
+def sheet(p, fn, nu, nv, th, region, bones, fixed=None):
+    """A thick curved plate: fn(u, v) -> its outer face; par = (u, v), so the paint can rim it in gold."""
+    P_ = [[fn(i / nu, j / nv) for j in range(nv + 1)] for i in range(nu + 1)]
+    def nrm(i, j):
+        a = P_[min(i + 1, nu)][j] - P_[max(i - 1, 0)][j]; b_ = P_[i][min(j + 1, nv)] - P_[i][max(j - 1, 0)]
+        n = a.cross(b_); return n.normalized() if n.length > 1e-9 else V(0, 0, 1)
+    c = sum((P_[i][j] for i in range(nu + 1) for j in range(nv + 1)), V(0, 0, 0)) / ((nu + 1) * (nv + 1))
+    verts, idx = [], {}
+    for lay in (0, 1):
+        for i in range(nu + 1):
+            for j in range(nv + 1):
+                idx[lay, i, j] = len(verts); verts.append(P_[i][j] - nrm(i, j) * (th * lay))
+    faces, par = [], []
+    uv = lambda i, j: (i / nu, j / nv)
+    for i in range(nu):
+        for j in range(nv):
+            q = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+            faces.append(tuple(idx[0, *a] for a in q)); par.append([uv(*a) for a in q])
+            faces.append(tuple(idx[1, *a] for a in reversed(q))); par.append([uv(*a) for a in reversed(q)])
+    edge = [(i, 0) for i in range(nu)] + [(nu, j) for j in range(nv)] + [(i, nv) for i in range(nu, 0, -1)] + [(0, j) for j in range(nv, 0, -1)]
+    for a, b_ in zip(edge, edge[1:] + edge[:1]):
+        faces.append((idx[0, *b_], idx[0, *a], idx[1, *a], idx[1, *b_])); par.append([uv(*b_), uv(*a), uv(*a), uv(*b_)])
+    p.add(verts, faces, par, region, bones, fixed=fixed)
+def ringband(p, c, axis, up, rx, rz, w, th, region, bones, sides=12, flare=0.0, fixed=None):
+    """A band round a limb or waist."""
+    axis = axis.normalized(); a_ = axis.cross(up).normalized(); b_ = a_.cross(axis).normalized()
+    def fn(u, v):
+        an = TAU * v; k = 1 + flare * (u - 0.5)
+        return c + axis * (w * (u - 0.5)) + (a_ * math.sin(an) * rx + b_ * math.cos(an) * rz) * k * (1 + th * math.sin(math.pi * u))
+    st = len(p.verts); sheet(p, fn, 2, sides, 0.02, region, bones, fixed)
+HD = {'head': 1.0}
+# the spines, nape to tail's tip: thin and swept back (long ones on the caster and the scalebane)
+sp = part('Spines', smooth=False)
+long_ = 1.0 if SPAWN else 1.2
+for i, z in enumerate((1.86, 1.72, 1.57, 1.42, 1.27)):
+    h = cast((0, 0.8, z), (0, -1, 0))
+    if h: cone(sp, h - V(0, 0.02, 0), h + V(0, 0.16, 0.1) * long_, 0.042, ['chest', 'spine', 'hips'], region=dk.R_SPIKE, sides=4, n=3, flat=0.4)
+for i in range(15):
+    y = 0.42 + i * 0.145
+    h = cast((0, y, 2.0), (0, 0, -1))
+    if h is None: continue
+    s_ = (0.19 if y < 1.9 else 0.19 - (y - 1.9) * 0.12) * long_
+    cone(sp, h - V(0, 0, 0.02), h + V(0, s_ * 0.75, s_ * 0.85), 0.04, ['barrel', 'tail_0', 'tail_1', 'tail_2', 'tail_3'], region=dk.R_SPIKE, sides=4, n=3, flat=0.4)
+# claws and teeth
+cl = part('Claws', both=True)
+for k in ('fl', 'hl'):
+    f = LEGS[k][2]
+    for dx in (-0.085, 0, 0.085):
+        r = f + V(dx * 1.2, -0.23, -0.09)
+        cone(cl, r, r + V(dx * 0.35, -0.13, -0.055), 0.036, [f'leg_{k}_2'], sides=6, n=4, bend=(0, 0, 0.03))
+for y in (-0.055, 0.0, 0.055):
+    r = V(0.955, y * 1.35, AZ - 0.03); cone(cl, r, r + V(0.1, y * 0.4, -0.055), 0.024, ['hand.l'], sides=5, n=3, bend=(0, 0, 0.02))
+r = V(0.845, -0.135, AZ - 0.028); cone(cl, r, r + V(0.03, -0.09, -0.04), 0.022, ['hand.l'], sides=5, n=3)
+tt = part('Teeth', both=True)
+for y, L in ((-0.455, 0.06), (-0.385, 0.085), (-0.315, 0.055), (-0.25, 0.05)):
+    h = 0.078 + (0.49 + y) * 0.1
+    cone(tt, (h, y, HZ0 - 0.06), (h + 0.004, y - 0.006, HZ0 - 0.06 - L), 0.015, ['head'], region=dk.R_TOOTH, sides=4, n=3)
+for y in (-0.41, -0.345, -0.28):
+    cone(tt, (0.066 + (0.43 + y) * 0.1, y, HZ0 - 0.135), (0.07 + (0.43 + y) * 0.1, y, HZ0 - 0.07), 0.013, ['head'], region=dk.R_TOOTH, sides=4, n=3)
+hn = part('Horns', both=True)
+if not KIN:  # (the caster's are under the hood)
+    cone(hn, (0.075, -0.01, HZ0 + 0.09), (0.17, 0.32, HZ0 + 0.25), 0.045, ['head'], sides=6, n=6, bend=(0.03, 0, -0.05))
+    cone(hn, (0.11, 0.0, HZ0 + 0.0), (0.25, 0.23, HZ0 + 0.03), 0.035, ['head'], sides=6, n=4, bend=(0.02, 0, -0.03))
+    cone(hn, (0.095, -0.03, HZ0 - 0.08), (0.18, 0.13, HZ0 - 0.14), 0.026, ['head'], sides=5, n=3)
+cone(hn, (0.085, -0.17, HZ0 + 0.085), (0.125, -0.06, HZ0 + 0.17), 0.028, ['head'], region=dk.R_SPIKE, sides=5, n=3)   # over the brow
+fh = part('NoseHorn'); cone(fh, (0, -0.42, HZ0 + 0.06), (0, -0.37, HZ0 + 0.18), 0.034, ['head'], sides=5, n=3)
+
+# -- the belt or girdle: plates round the waist with a zigzag gold hem, for all three
+g = part('Girdle')
+def waist(z):
+    f = cast((0, -1, z), (0, 1, 0)); k_ = cast((0, 0.15, z), (0, -1, 0)); s_ = cast((1, -0.04, z), (-1, 0, 0))
+    return (s_.x if s_ else 0.2), (f.y if f else -0.2)
+def girdle(z0, z1, grow, n=16):
+    def fn(u, v):
+        an = TAU * v; zig = 0.035 * (1 if round(v * n) % 2 else -1) * (1 if u > 0.99 else 0)
+        z = z0 + (z1 - z0) * u; wx, fy = waist(z); cy = -0.04; ry = abs(fy - cy)
+        return V(math.sin(an) * (wx + grow), cy - math.cos(an) * (ry + grow), z + zig)
+    sheet(g, fn, 2, n, 0.02, PLATE, ['hips', 'spine'])
+girdle(1.3, 1.14, 0.035)
+fr = waist(1.23)[1]
+loft(g, [V(0, fr - 0.04, 1.23), V(0, fr - 0.085, 1.23)], [(0.06, 0.06), (0.035, 0.035)], dk.R_GOLD, ['hips'], sides=8)   # the clasp
+# -- cuffs on the wrists
+cf = part('Cuffs', both=True)
+ringband(cf, V(0.68, 0, AZ), V(1, 0, 0), V(0, 0, 1), 0.078, 0.078, 0.16 if not KIN else 0.13, 0.05, PLATE if not KIN else WRAP, ['lowerarm.l'], sides=10, flare=-0.35, fixed={'lowerarm.l': 1.0})
+
+def shoulder(p, c, R_, tilt, spread, bones, region=PLATE, fixed=None):
+    """One shell of a shoulder plate: a quarter dome over the shoulder, its hem outward and down."""
+    def fn(u, v):
+        el = math.radians(82 - spread * u); az = math.radians(-105 + 210 * v)
+        q = V(math.cos(el) * math.cos(az) * 1.1, math.cos(el) * math.sin(az), math.sin(el))
+        q = Matrix.Rotation(math.radians(tilt), 3, 'Y') @ q
+        return c + q * R_
+    sheet(p, fn, 3, 8, 0.025, region, bones, fixed)
+UA = {'upperarm.l': 0.6, 'chest': 0.4}
+if SPAWN or BANE:
+    sh = part('Shoulders', both=True)
+    big = 1.0 if SPAWN else 1.22
+    shoulder(sh, V(0.24, 0, AZ - 0.02), 0.215 * big, 25, 75, None, fixed={'upperarm.l': 0.8, 'chest': 0.2})
+    shoulder(sh, V(0.21, 0, AZ + 0.04), 0.2 * big, 5, 62, None, fixed=UA)
+    hs = part('ShoulderHorns', both=True)
+    if SPAWN:
+        cone(hs, (0.3, 0.0, AZ + 0.19), (0.42, 0.04, AZ + 0.4), 0.05, ['upperarm.l'], sides=6, n=4, bend=(0.04, 0, 0))
+    else:
+        cone(hs, (0.34, 0.0, AZ + 0.2), (0.46, 0.0, AZ + 0.56), 0.07, ['upperarm.l'], sides=6, n=6, bend=(0.1, 0, 0))
+        cone(hs, (0.42, 0.03, AZ + 0.1), (0.66, 0.06, AZ + 0.3), 0.055, ['upperarm.l'], sides=6, n=5, bend=(0.05, 0, -0.05))
+    hs.fixed = [UA for _ in hs.fixed]
+    # the collar: a gorget round the neck's root
+    co = part('Collar')
+    def fn(u, v):
+        an = math.radians(-150 + 300 * v); r_ = 0.17 + 0.1 * u
+        return V(math.sin(an) * r_ * 1.1, 0.0 - math.cos(an) * r_ * 0.92, 1.86 - 0.1 * u - 0.03 * math.cos(an) * u)
+    sheet(co, fn, 2, 12, 0.02, PLATE, ['chest'], {'chest': 1.0})
+if KIN:
+    # the hood: a cowl over the skull and down the neck to the shoulders, open to the snout, its rim banded in gold
+    ho = part('Hood')
+    # u: from the rim (0) back over the crown, down the nape and out onto the shoulders (1); v: round it, cheek to cheek
+    # each step: (how far back, the centre's height, half-width, half-height, how far the ring tips over onto its back)
+    ST = [(-0.235, HZ0 - 0.005, 0.165, 0.165, 0), (-0.13, HZ0 - 0.0, 0.18, 0.175, 8), (-0.02, HZ0 - 0.02, 0.182, 0.175, 28), (0.03, HZ0 - 0.1, 0.19, 0.17, 58), (0.03, HZ0 - 0.2, 0.22, 0.19, 78), (0.02, HZ0 - 0.29, 0.32, 0.25, 88), (0.02, HZ0 - 0.36, 0.38, 0.29, 90)]
+    def fn(u, v):
+        k = u * (len(ST) - 1); i = min(len(ST) - 2, int(k)); f = k - i; a_, b_ = ST[i], ST[i + 1]
+        yb, zc, rx, rz, tip = (a_[n] + (b_[n] - a_[n]) * f for n in range(5))
+        an = math.radians((-128 + 256 * v) * (1 + 0.12 * u)); q = V(math.sin(an) * rx, 0, math.cos(an) * rz)
+        q = Matrix.Rotation(math.radians(-tip), 3, 'X') @ q
+        return V(0, yb, zc) + q + V(0, 0, 0.05 * math.exp(-((u - 0.22) / 0.15) ** 2) * max(0, math.cos(an)) ** 2)
+    sheet(ho, fn, 9, 14, 0.022, HOOD, ['head', 'chest'])
+    for i in range(len(ho.fixed)):
+        w = float(ss(1.86, 2.0, ho.verts[i].z)); ho.fixed[i] = {'head': w, 'chest': 1 - w} if 0 < w < 1 else ({'head': 1.0} if w >= 1 else {'chest': 1.0})
+    # sleeves, puffed at the shoulder, banded at the elbow
+    sl = part('Sleeves', both=True)
+    loft(sl, [(0.2, 0, AZ), (0.28, 0, AZ), (0.38, 0, AZ), (0.47, 0, AZ), (0.56, 0, AZ), (0.59, 0, AZ)], [0.115, 0.13, 0.115, 0.1, 0.115, 0.1], WRAP, ['upperarm.l', 'lowerarm.l'], sides=10)
+    ringband(sl, V(0.585, 0, AZ), V(1, 0, 0), V(0, 0, 1), 0.112, 0.112, 0.05, 0.05, dk.R_GOLD, ['lowerarm.l'], sides=10)
+    # the spines off the shoulders
+    ss_ = part('ShoulderSpines', both=True, smooth=False)
+    for i, (x, y, L) in enumerate(((0.16, 0.08, 0.3), (0.22, 0.06, 0.36), (0.28, 0.04, 0.32), (0.32, 0.0, 0.24))):
+        cone(ss_, (x, y, AZ + 0.07), (x + 0.12 + 0.05 * i, y + 0.16, AZ + 0.07 + L), 0.032, ['chest'], region=dk.R_SPIKE, sides=5, n=4, bend=(-0.03, 0, 0))
+    ss_.fixed = [{'chest': 0.6, 'upperarm.l': 0.4} for _ in ss_.fixed]
+if BANE:
+    # the helm: a dome over the skull with cheek plates, a halo of plate behind it and a fan of spines round that
+    he = part('Helm')
+    def fn(u, v):
+        an = math.radians(-115 + 230 * v)
+        return V(math.sin(an) * (0.165 + 0.02 * u), -0.25 + 0.36 * u + 0.05 * (1 - math.cos(an)) * (1 - u), HZ0 + 0.01 + math.cos(an) * (0.16 + 0.035 * math.sin(math.pi * u * 0.6)))
+    sheet(he, fn, 4, 10, 0.025, PLATE, ['head'], HD)
+    def fn(u, v):
+        an = math.radians(-108 + 216 * v); r_ = 0.05 + 0.27 * u
+        return V(math.sin(an) * r_ * 0.95, 0.05 + 0.08 * u, HZ0 + 0.06 + math.cos(an) * r_ * 1.12)
+    sheet(he, fn, 2, 14, 0.03, PLATE, ['head'], HD)
+    fan = part('Fan', smooth=False)
+    for i in range(11):
+        an = math.radians(-90 + 18 * i); L = 0.2 + 0.12 * math.cos(an)
+        r0, r1 = 0.29, 0.29 + L
+        cone(fan, (math.sin(an) * r0 * 0.95, 0.12, HZ0 + 0.06 + math.cos(an) * r0 * 1.12), (math.sin(an) * r1 * 0.95, 0.24, HZ0 + 0.06 + math.cos(an) * r1 * 1.12), 0.024,
+             ['head'], region=dk.R_SPIKE, sides=4, n=3)
+    fan.fixed = [HD for _ in fan.fixed]
+    # the breastplate, and the apron of plate from the girdle down between the forelegs
+    ap = part('Apron')
+    def fn(u, v):
+        x = (v - 0.5) * 2; z = 1.72 - 0.38 * u; w = 0.2 - 0.04 * u
+        h = cast((x * w, -1, z), (0, 1, 0)); y = h.y if h else -0.12
+        return V(x * w, y - 0.03, z)
+    sheet(ap, fn, 4, 6, 0.02, PLATE, ['chest', 'spine'])
+    def fn(u, v):
+        x = (v - 0.5) * 2; w = 0.2 + 0.05 * math.sin(math.pi * min(1, u * 1.1)); w *= (1 if u < 0.7 else 1 - ((u - 0.7) / 0.3) ** 2 * 0.75)
+        return V(x * w, -0.32 - 0.06 * math.sin(math.pi * u) + 0.1 * x * x, 1.2 - 0.72 * u)
+    sheet(ap, fn, 6, 6, 0.03, PLATE, ['barrel'], {'barrel': 0.7, 'hips': 0.3})
+    loft(ap, [V(0, -0.38, 0.88), V(0, -0.43, 0.88)], [(0.07, 0.09), (0.03, 0.04)], dk.R_GOLD, ['barrel'], sides=8)
+    # plates on the shoulders of the forelegs and the haunches, each with a horn, and greaves
+    lp = part('LegPlates', both=True); lh = part('LegHorns', both=True)
+    for k, r_, dz in (('fl', 0.245, 0.0), ('hl', 0.31, 0.0)):
+        t = LEGS[k][0]
+        def fn(u, v, t=t, r_=r_):
+            a1 = math.radians(62 - 118 * u); a2 = math.radians(-58 + 116 * v)
+            return t + V(0.03, 0.0, -0.05) + V(math.cos(a1) * math.cos(a2) * r_ * 0.95, math.sin(a2) * r_ * (1.0 - 0.3 * u), math.sin(a1) * r_ * 1.2)
+        sheet(lp, fn, 4, 6, 0.025, PLATE, None, {f'leg_{k}_0': 0.7, 'barrel': 0.3})
+        st = len(lh.verts); c = t + V(r_ * 0.8, 0.02, 0.09)
+        cone(lh, c, c + V(0.18, 0.05, 0.22), 0.055, ['barrel'], sides=6, n=5, bend=(0.06, 0, -0.03)); fix(lh, {f'leg_{k}_0': 0.7, 'barrel': 0.3}, st)
+        kn, ft = LEGS[k][1], LEGS[k][2]
+        def fn(u, v, kn=kn, ft=ft):
+            c_ = kn.lerp(ft, -0.25 + 1.1 * u); an = math.radians(-105 + 210 * v); r2 = 0.142 - 0.014 * u + 0.02 * abs(u - 0.5)
+            return c_ + V(math.sin(an) * r2, -math.cos(an) * r2 * 1.1, 0.05 * math.cos(an) * (1 - u))
+        sheet(lp, fn, 3, 6, 0.02, PLATE, None, {f'leg_{k}_1': 1.0})
+
+# -- the weapon, in the frame of the right hand's slot (its +Y ahead along the haft)
+def hl(x, y, z): return hand_mw @ V(x, y, z)
+R3 = hand_mw.to_3x3(); SZ = (R3 @ V(0, 0, 1)).normalized()
+wp = part('Weapon', smooth=False)
+if SPAWN:  # a broad scimitar
+    loft(wp, [hl(0, -0.13, 0), hl(0, 0.13, 0)], [0.027, 0.027], dk.R_WOOD, ['hand.r'], sides=6, up=SZ)
+    loft(wp, [hl(0, -0.17, 0), hl(0, -0.12, 0)], [0.04, 0.03], dk.R_GOLD, ['hand.r'], sides=6, up=SZ)
+    loft(wp, [hl(0, 0.12, 0), hl(0, 0.17, 0)], [(0.045, 0.11), (0.045, 0.1)], dk.R_GOLD, ['hand.r'], sides=6, up=SZ)
+    ys = [0.16, 0.35, 0.55, 0.75, 0.92, 1.06]; wd = [0.055, 0.07, 0.085, 0.1, 0.075, 0.0]; off = [0, -0.015, -0.01, 0.03, 0.09, 0.17]
+    loft(wp, [hl(0, y, o) for y, o in zip(ys, off)], [((0.016 if w else 0), w) for w in wd], GEM, ['hand.r'], sides=6, up=SZ)
+elif KIN:  # a staff, a green gem held in gold claws
+    loft(wp, [hl(0, -0.8, 0), hl(0, 0.1, 0), hl(0, 0.95, 0)], [0.026, 0.032, 0.036], dk.R_WOOD, ['hand.r'], sides=6, up=SZ)
+    for a, b_, r_ in ((-0.84, -0.76, 0.042), (0.88, 1.0, 0.055)): loft(wp, [hl(0, a, 0), hl(0, b_, 0)], [r_, r_ * 1.15], dk.R_GOLD, ['hand.r'], sides=6, up=SZ)
+    for a in (0, 120, 240):
+        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+        cone(wp, hl(0.05 * ca, 0.98, 0.05 * sa), hl(0.05 * ca, 1.3, 0.05 * sa), 0.03, ['hand.r'], region=dk.R_GOLD, sides=5, n=5, bend=R3 @ V(0.085 * ca, 0, 0.085 * sa))
+else:      # a long glaive
+    loft(wp, [hl(0, -0.85, 0), hl(0, 0.2, 0), hl(0, 1.0, 0)], [0.032, 0.032, 0.032], dk.R_WOOD, ['hand.r'], sides=6, up=SZ)
+    loft(wp, [hl(0, 0.94, 0), hl(0, 1.03, 0), hl(0, 1.08, 0)], [0.055, 0.07, 0.05], dk.R_GOLD, ['hand.r'], sides=6, up=SZ)
+    cone(wp, hl(0, -0.83, 0), hl(0, -1.0, 0), 0.04, ['hand.r'], region=dk.R_GOLD, sides=6, n=2)
+    ys = [1.04, 1.15, 1.35, 1.52, 1.68]; wd = [0.06, 0.12, 0.13, 0.09, 0.0]; off = [0, 0.02, 0.03, 0.07, 0.14]
+    loft(wp, [hl(0, y, o) for y, o in zip(ys, off)], [((0.018 if w else 0), w) for w in wd], GEM, ['hand.r'], sides=6, up=SZ)
+    cone(wp, hl(0, 1.12, -0.05), hl(0, 1.3, -0.22), 0.045, ['hand.r'], region=GEM, sides=4, n=3, flat=0.3, up=SZ)
+wp.fixed = [{'hand.r': 1.0} for _ in wp.fixed]
+
+tmp = bpy.data.materials.new('tmp')
+obs = [body, head, jaw, mouth]
+for o in obs: o.data.materials.append(tmp)
+for p, both in parts:
+    if not p.verts: continue
+    obs.append(dk.build_part(p, rig, segs, tmp, False))
+    if both: obs.append(dk.build_part(p, rig, segs, tmp, True))
+def tris(o): return sum(len(p.vertices) - 2 for p in o.data.polygons)
+print('PARTS', {o.name: tris(o) for o in obs})
+mesh = dk.join(obs, f'{NAME}_Body'); mesh.parent = rig
+EX = cast((1, -0.225, HZ0 + 0.022), (-1, 0, 0), hbvh).x   # (on the head's own surface)
+P = dict(eye=((EX - 0.006, -0.225, HZ0 + 0.022), (0.028, 0.048, 0.032), 0.4, Matrix.Rotation(-0.3, 3, 'Z')))
+eye = dk.eyes(NAME, P, rig, dk.glow_material(NAME, (1.0, 0.85, 0.25), 1.0), segs); eye.parent = rig
+glows = [eye]
+if KIN:
+    gem = Part('Gem', smooth=False); c = hl(0, 1.13, 0); ax = (R3 @ V(0, 1, 0)).normalized()
+    loft(gem, [c - ax * 0.09, c, c + ax * 0.13], [0, 0.068, 0], dk.R_GOLD, ['hand.r'], sides=6, up=SZ); gem.fixed = [{'hand.r': 1.0} for _ in gem.fixed]
+    gm = dk.glow_material(f'{NAME}_gem', (0.25, 1.0, 0.45), 1.0)
+    go = dk.build_part(gem, rig, segs, gm); go.name = f'{NAME}_Gem'
+    for n in ('par', 'reg'): go.data.uv_layers.remove(go.data.uv_layers[n])
+    go.parent = rig; glows.append(go)
+
+# ---- 4. Paint: baked once, each flight's palette laid on it ----------------------------------------------------------
+def flight(main, light, dark, belly, belly_d, mark, plate, plate_d, cloth, cloth_d, spike, spike_d, horn=(236, 222, 184), horn_d=(84, 58, 40)):
+    d = dict(main=main, light=light, dark=dark, belly=belly, belly_d=belly_d, mark=mark, plate=plate, plate_d=plate_d, cloth=cloth, cloth_d=cloth_d,
+             spike=spike, spike_d=spike_d, horn=horn, horn_d=horn_d, horn_l=(255, 250, 228), tooth=(252, 246, 224), tooth_d=(200, 180, 130), mouth=(96, 16, 22),
+             mem=(0, 0, 0), mem_l=(0, 0, 0), mem_d=(0, 0, 0), gold=(250, 206, 104), gold_d=(130, 82, 30), leather=(110, 66, 40), leather_d=(46, 26, 18),
+             wood=(128, 82, 46), wood_d=(56, 34, 20), steel=(232, 238, 244), steel_d=(110, 120, 134))
+    return {k: rgb(*v) for k, v in d.items()}
+FLIGHTS = {
+    'green': flight((36, 122, 70), (74, 172, 84), (12, 58, 48), (234, 224, 84), (168, 150, 42), (206, 240, 170), (112, 26, 42), (50, 10, 22), (140, 28, 44), (62, 10, 22), (226, 224, 96), (70, 120, 40)),
+    'red':   flight((186, 34, 26), (230, 78, 40), (92, 12, 14), (252, 176, 84), (196, 104, 40), (255, 214, 130), (36, 62, 104), (14, 26, 50), (44, 84, 140), (16, 34, 66), (120, 30, 30), (50, 10, 12)),
+    'blue':  flight((38, 108, 190), (86, 160, 226), (14, 44, 108), (240, 240, 232), (170, 176, 186), (214, 238, 255), (176, 62, 30), (84, 24, 14), (172, 40, 34), (80, 14, 16), (226, 236, 248), (60, 100, 160)),
+    'black': flight((58, 44, 42), (104, 78, 66), (24, 17, 18), (250, 158, 74), (184, 88, 34), (236, 204, 170), (170, 32, 24), (76, 10, 10), (176, 28, 28), (78, 8, 12), (246, 178, 84), (110, 50, 24)),
+}
+maps = dk.bake_maps(mesh, 1024)
+pos, nor = maps['pos'][..., :3], maps['nor'][..., :3]; reg = np.floor(maps['par'][..., 2] * 16).astype(int)
+u, v = maps['par'][..., 0], maps['par'][..., 1]; aov = maps['ao'][..., 0]
+x, y, z = pos[..., 0], pos[..., 1], pos[..., 2]; ax = np.abs(x); nx, ny, nz = nor[..., 0], nor[..., 1], nor[..., 2]
+def mx(a, b, k): k = np.asarray(k, dtype=np.float32)[..., None]; return a * (1 - k) + b * k
+def seg(py, pz, a, b):   # distance in the side view to the stroke a-b
+    d = (b[0] - a[0], b[1] - a[1]); t = np.clip(((py - a[0]) * d[0] + (pz - a[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2), 0, 1)
+    return np.hypot(py - a[0] - d[0] * t, pz - a[1] - d[1] * t), t
+def paint_skin(PAL):
+    arm = (ax > 0.24) & (z > 1.5); trunk = (z > 1.12) & ~arm & (y < 0.4); leg = (z < 0.72) & (ax > 0.1) & (y < 1.4); tail = y > 1.1
+    jag = 0.035 * np.sin(y * 21 + z * 9) + 0.03 * np.sin(z * 34 + y * 15) + 0.02 * np.sin(ax * 50 + z * 27)
+    # the pale belly: the trunk's and neck's front, the barrel's underside, the legs' insides and feet, the tail's underside
+    bt = ss(0.0, 0.05, -ny - 0.35 - jag * 3) * trunk
+    bb = ss(0.0, 0.05, -nz - 0.15 - jag * 3) * (~trunk) * (~arm)
+    bf = ss(0.0, 0.05, 0.27 + jag * 2.2 - z) * (~trunk) * (~tail)
+    bi = ss(0.0, 0.06, -np.sign(x) * nx - 0.3 + jag * 2) * leg
+    front = ss(0.0, 0.06, -ny - 0.35 - jag * 3) * (y < 0.05) * (~trunk) * (~arm) * (ax < 0.2)
+    ba = ss(0.0, 0.05, -nz - 0.3 - jag * 3) * arm + ss(0.0, 0.05, ax - 0.76 + jag) * arm
+    bel = np.clip(np.maximum.reduce([bt, bb, bf, bi, front, ba]), 0, 1)
+    c = mx(PAL['main'], PAL['light'], ss(-0.2, 0.7, -nz + 0.35 * np.sin(y * 5 + z * 7)) * 0.75)
+    c = mx(c, PAL['dark'], ss(0.45, 0.95, nz) * 0.75 * (~arm)); c = mx(c, PAL['dark'], ss(0.4, 0.95, ny) * 0.6 * trunk)
+    # soft rows of scales
+    q = np.where(trunk | arm, z, y); w_ = np.where(trunk, x, np.where(arm, x, z)); q2 = np.where(arm, y + z, q)
+    rv = q2 * 19; row = np.floor(rv); fv = rv - row; fu = (w_ * 17 + 0.5 * (row % 2)) % 1.0
+    sd = np.sqrt(((fu - 0.5) * 1.5) ** 2 + (fv * 0.9) ** 2); c = c * (0.9 + 0.12 * ss(0.1, 0.7, fv) - 0.14 * ss(0.55, 0.75, sd))[..., None]
+    # the lightning: jagged pale strokes across the shoulders, flanks, haunches and tail
+    m = np.zeros_like(y); side = ss(0.25, 0.5, np.abs(nx))
+    for pts in ([(-0.1, 0.98), (0.03, 0.82), (-0.03, 0.72), (0.08, 0.52)], [(0.2, 0.92), (0.06, 0.78), (0.14, 0.7), (-0.06, 0.55)],
+                [(0.32, 1.04), (0.42, 0.9), (0.36, 0.84), (0.5, 0.72)], [(0.6, 1.02), (0.5, 0.88), (0.58, 0.83), (0.48, 0.74)],
+                [(0.72, 1.04), (0.9, 0.86), (0.82, 0.78), (1.0, 0.58)], [(1.06, 0.98), (0.9, 0.8), (1.0, 0.72), (0.84, 0.54)],
+                [(1.2, 0.92), (1.3, 0.8), (1.26, 0.75), (1.36, 0.66)], [(1.5, 0.78), (1.58, 0.66), (1.54, 0.62), (1.64, 0.52)], [(1.85, 0.58), (1.93, 0.48), (1.98, 0.4)]):
+        for i in range(len(pts) - 1):
+            d, t = seg(y, z, pts[i], pts[i + 1]); f = (i + t) / (len(pts) - 1); m = np.maximum(m, 1 - ss(0.6, 1.0, d / (0.024 * np.sin(np.pi * np.clip(f, 0.04, 0.96)) + 0.003)))
+    c = mx(c, PAL['mark'], m * side * (~trunk) * (~arm) * 0.95)
+    # the belly's plates
+    pq = np.where(trunk | front.astype(bool), z * 13, y * 11); pv = pq % 1.0
+    pl = mx(PAL['belly_d'], PAL['belly'], ss(0.0, 0.5, pv)) * (1 - 0.18 * ss(0.85, 1.0, pv))[..., None]
+    pl = np.where((leg | arm)[..., None], mx(PAL['belly'], PAL['belly_d'], ss(0.2, 0.5, z) * 0.35), pl)
+    return mx(c, pl, bel)
+def paint_face(PAL):
+    c = mx(PAL['main'], PAL['light'], ss(-0.25, 0.3, -y - 0.3) * 0.5); c = mx(c, PAL['dark'], ss(0.5, 0.95, nz) * 0.6)
+    c = mx(c, PAL['mark'], ss(0.0, 0.03, -(np.abs(z - (HZ0 - 0.052)) - 0.012)) * ss(0.4, 0.8, np.abs(nx)) * (y < -0.22) * 0.55)      # the pale lip
+    e = np.sqrt((ax - EX) ** 2 + (y + 0.225) ** 2 + (z - HZ0 - 0.022) ** 2); c = mx(c, PAL['dark'] * 0.4, (1 - ss(0.04, 0.075, e)) * 0.9)
+    n_ = np.sqrt((ax - 0.05) ** 2 + (y + 0.512) ** 2 + (z - HZ0 - 0.03) ** 2); c = mx(c, PAL['mouth'] * 0.4, 1 - ss(0.012, 0.024, n_))
+    c = c * (0.93 + 0.1 * np.sin(y * 70) * np.sin(ax * 80))[..., None]
+    return np.where((reg == dk.R_JAW)[..., None], mx(PAL['belly_d'], PAL['belly'], ss(-0.6, 0.4, -nz) * 0.8 + 0.2), mx(c, PAL['mouth'], ss(0.55, 0.8, -nz) * (y < -0.16)))
+light = 0.8 + 0.3 * np.clip(nz, -1, 1); occ = 0.45 + 0.55 * np.clip(aov, 0, 1) ** 1.1
+img0 = None
+for fl, PAL in FLIGHTS.items():
+    col = dk.paint(maps, PAL, dict(seed=5))
+    lit = (light * occ)[..., None]
+    put = lambda mask, c: np.where(mask[..., None], np.clip(c * lit, 0, 1), col)
+    col = put(reg == dk.R_TRUNK, paint_skin(PAL)); col = put((reg == dk.R_HEAD) | (reg == dk.R_JAW), paint_face(PAL))
+    # plate: the flight's armour colour, polished toward the top, a broad gold rim round every piece with a dark line inside it
+    ed = np.minimum(np.minimum(u, 1 - u), np.minimum(v, 1 - v)); shine = np.exp(-((u - 0.35) / 0.12) ** 2)
+    pc = mx(PAL['plate_d'], PAL['plate'], ss(-0.5, 0.7, nz + 0.4 * (1 - u))); pc = pc + (0.16 * shine)[..., None]
+    gold = mx(PAL['gold_d'], PAL['gold'], ss(-0.7, 0.5, nz)) + (0.15 * ss(0.6, 0.95, nz))[..., None]
+    pc = mx(pc, PAL['plate_d'] * 0.5, 1 - ss(0.15, 0.19, ed)); pc = mx(pc, gold, 1 - ss(0.125, 0.14, ed)); col = put(reg == PLATE, pc)
+    cl_ = mx(PAL['cloth'], PAL['cloth_d'], ss(0.3, 1.0, u) * 0.6) * (0.9 + 0.12 * np.sin(v * TAU * 6))[..., None]
+    col = put(reg == HOOD, mx(mx(cl_, gold, 1 - ss(0.09, 0.1, u)), gold, ss(0.93, 0.94, u)))
+    col = put(reg == WRAP, np.where((ax < 0.6)[..., None], cl_, mx(PAL['belly_d'], rgb(246, 236, 206), 0.6 + 0.4 * np.sin(ax * 190))))
+    mat = dk.finish_material(f'{NAME.lower()}-{fl}', col.astype(np.float32), 1024, OUT)
+    if fl == 'green': img0 = mat
+mesh.data.materials.clear(); mesh.data.materials.append(img0); img0.name = NAME.lower()
+for n in ('par', 'reg'): mesh.data.uv_layers.remove(mesh.data.uv_layers[n])
+for o in [mesh] + glows: o.modifiers.new('Armature', 'ARMATURE').object = rig
+print(NAME.upper(), 'triangles', tris(mesh) + sum(tris(o) for o in glows))
+
+# ---- 5. The four legs and the tail in motion, keyed into the clips the game plays --------------------------------------
+K.setup(rig)
+from centaurkit import REST, SOLE, PIV_HIND, barrel_M, key_clip, sm
+def key_pose(fr, Mb, soles, curls=None, tail=(0.0, 0.0), wave=0.0):
+    K.key_pose(fr, Mb, soles, curls, tail)
+    for i in (2, 3):   # (the kit keys the tail's first two bones)
+        pb = rig.pose.bones[f'tail_{i}']; M = REST[f'tail_{i}'].to_3x3()
+        q = Matrix.Rotation(tail[0] * 1.4 + wave * math.sin(fr * 0.25 - i), 3, 'Z') @ Matrix.Rotation(-tail[1] * 0.8, 3, 'X')
+        pb.rotation_quaternion = (M.inverted() @ q @ M).to_quaternion(); pb.keyframe_insert('rotation_quaternion', frame=fr)
+PIV = V(0, 0.45, 0.88)
+def idle(fr, t):
+    b = math.sin(TAU * t)
+    key_pose(fr, barrel_M(V(0, 0, 0.012 * b), pitch=0.5 * math.sin(TAU * t + 1), pivot=PIV), SOLE, tail=(0.09 * math.sin(TAU * t), 0.02 * b))
+def run(fr, t):
+    STRIDE, DUTY = 0.62, 0.52
+    Mb = barrel_M(V(0, 0, 0.03 + 0.035 * math.cos(2 * TAU * t)), pitch=2.2 * math.sin(TAU * t * 2 + 0.6), roll=1.8 * math.sin(TAU * t), yaw=2 * math.sin(TAU * t), pivot=PIV)
+    soles, curls = {}, {}
+    for k, ph in (('fl', 0.0), ('hr', 0.08), ('fr', 0.5), ('hl', 0.58)):
+        p = (t + ph) % 1.0; s0 = SOLE[k]
+        if p < DUTY: soles[k] = s0 + V(0, -STRIDE / 2 + STRIDE * p / DUTY, 0); curls[k] = 0.0
+        else:
+            f = (p - DUTY) / (1 - DUTY)
+            soles[k] = s0 + V(0, STRIDE / 2 - STRIDE * sm(f), 0.17 * math.sin(math.pi * f)); curls[k] = math.radians(42) * math.sin(math.pi * f)
+    key_pose(fr, Mb, soles, curls, tail=(0.14 * math.sin(TAU * t), 0.1 + 0.04 * math.sin(2 * TAU * t)))
+def strike(rear_deg, hit):
+    def fn(fr, t):   # rears a little off the forefeet as the blow winds up, and drops behind it
+        rear = sm(t / (hit * 0.75)) * (1 - sm((t - hit * 0.75) / (hit * 0.3))); drop = math.sin(math.pi * max(0.0, min(1.0, (t - hit * 0.9) / 0.4)))
+        Mb = barrel_M(V(0, 0.05 * rear - 0.09 * drop, -0.04 * drop), pitch=rear_deg * rear - 3 * drop, pivot=PIV_HIND)
+        soles, curls = dict(SOLE), {}
+        for k in ('fl', 'fr'):
+            m = (Mb @ REST['barrel'].inverted()) @ SOLE[k]; soles[k] = V(m.x, m.y, max(0.0, m.z)) if rear > 0.01 else SOLE[k]; curls[k] = math.radians(30) * rear
+        key_pose(fr, Mb, soles, curls, tail=(0.12 * math.sin(TAU * t), 0.12 * drop - 0.08 * rear))
+    return fn
+def hit(fr, t):
+    e = sm(t / 0.25) * (1 - sm((t - 0.25) / 0.75)); key_pose(fr, barrel_M(V(0, 0.07 * e, -0.01 * e), pitch=4 * e, roll=-3 * e, pivot=PIV), SOLE, tail=(-0.2 * e, 0.15 * e))
+def death(fr, t):
+    e = sm(t / 0.85); Mb = barrel_M(V(-0.08 * e, 0, -0.56 * e), pitch=-3 * e, roll=20 * e, pivot=PIV)
+    soles = {k: s0 + V((-0.12 if k[1] == 'r' else 0.16) * e, (0.0 if k[0] == 'f' else 0.0) - (0.28 if k[0] == 'f' else -0.2) * e, 0.05 * e) for k, s0 in SOLE.items()}
+    key_pose(fr, Mb, soles, {k: math.radians(35) * e for k in SOLE}, tail=(0.18 * e, -0.02 * e))
+IDLE = '2H_Melee_Idle' if BANE else 'Idle'
+ATTACK = {'spawn': '1H_Melee_Attack_Chop', 'wyrmkin': 'Spellcast_Shoot', 'scalebane': '2H_Melee_Attack_Chop'}[FORM]
+key_clip(IDLE, idle); key_clip('Running_A', run); key_clip(ATTACK, strike(5 if KIN else 11, 0.45)); key_clip('Hit_A', hit); key_clip('Death_A', death)
+for clip, kl, kr in ((IDLE, 0.4, 1.0), ('Running_A', 0.2, 0.5), (ATTACK, 0.3, 0.8), ('Hit_A', 0.4, 1.0), ('Death_A', 0.0, 0.35)): K.damp_hips(clip, kl, kr)
+K.rest_pose()
+bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/{NAME.lower()}.blend')
+dk.export(rig, [mesh] + glows, f'{OUT}/{NAME.lower()}.glb')
