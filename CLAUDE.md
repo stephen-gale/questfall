@@ -42,6 +42,8 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   says how much `night` it has; `bright` lifts zones whose ground is dark. Every lit material gets it through `effects()`.
 - **Relief** (`src/ui/relief.ts`): the painted ground and scenery tiles are lit as if raised, once, as they're painted (no cost per frame). Mobs'
   highlights are `STANDOUT` in `gfx.ts`: kept short of white so pale fur and shell keep their shading.
+- **Glowing effects** (`src/ui/glow.ts`, used by `fx.ts`): sweeps, rings, scorched ground, burning ground, all premultiplied so a colour holds over
+  bright grass. `Fx.slash`/`ring`/`scorch`/`embers` throw their own light (`flashLight` in `light.ts`), so a new skill gets it by using them.
 - Installable as an app: `public/manifest.webmanifest`, icons in `public/icons/` and the home screen's logo (`public/logo.webp`), both
   made by `python3 scripts/make-icon.py` (a sword planted in Elwin Forest grass at sunset in a gold-trimmed frame, painted like the ability icons by `scripts/blender/app_icon_concepts.py` into `art/icon-meadow.png` and `art/icon-meadow_bare.png`), so the app icon and home match, and `public/sw.js` (offline, cache
   first then refresh). Bump `VERSION` in `public/sw.js` when adding or removing files in `public/`; `npm run shot`

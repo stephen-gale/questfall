@@ -6,6 +6,7 @@ import { SKILLS, SKILL_FALL, type Skill, type SkillId } from '../engine/skills';
 import type { GameEvent, State } from '../engine/types';
 import { buzz, sfx, type Missile } from './audio';
 import type { Fx } from './fx';
+import { burnMat, tint } from './glow';
 import { ARCHER_GLYPH } from './layout';
 import { propGroup } from './world';
 
@@ -36,7 +37,7 @@ export const skillColour = (id: string): number => parseInt((ARCHER_GLYPH[id as 
 const FALLS = { most: 40, from: new THREE.Vector3(-3.2, 11, -2.4) };
 const v = new THREE.Vector3(), UP = new THREE.Vector3(0, 0.9, 0);
 
-interface Patch { group: THREE.Group; disc: THREE.MeshBasicMaterial; rim: THREE.MeshBasicMaterial; at: THREE.Vector3; seen: boolean }
+interface Patch { group: THREE.Group; burn: THREE.ShaderMaterial; at: THREE.Vector3; r: number; colour: number; seen: boolean }
 
 export class SkillFx {
   private core: THREE.InstancedMesh; private tail: THREE.InstancedMesh;
@@ -44,7 +45,7 @@ export class SkillFx {
   private patches = new Map<number, Patch>();
   private m4 = new THREE.Matrix4(); private p = new THREE.Vector3(); private s = new THREE.Vector3(); private c = new THREE.Color();
   private q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), FALLS.from.clone().normalize());
-  private discGeo = new THREE.CircleGeometry(1, 36); private rimGeo = new THREE.RingGeometry(0.94, 1, 48);
+  private patchGeo = (() => { const g = new THREE.PlaneGeometry(2, 2, 8, 8); g.rotateX(-Math.PI / 2); g.computeBoundingSphere(); g.boundingSphere!.radius += 10; return g; })(); // (cut up small, to lie on the hills)
 
   constructor(private scene: THREE.Scene, private fx: Fx) {
     const flame = new THREE.ConeGeometry(0.5, 3.4, 8, 3, true); flame.translate(0, 1.6, 0); // (its point trailing up the way it came)
@@ -92,7 +93,7 @@ export class SkillFx {
           for (const turn of [0, Math.PI]) this.fx.slash(v.set(me.x, 0, me.z), a + turn, 2.6, e.radius * 0.8, colour, (Math.random() - 0.5) * 0.3);
           sfx.whirlwind(0); buzz(8);
         } else if (e.id === 'earthquake') {
-          this.fx.kick(0.25); buzz(12);
+          this.fx.kick(0.25); buzz(12); this.fx.scorch(e.pos.x + (Math.random() - 0.5) * e.radius, e.pos.z + (Math.random() - 0.5) * e.radius, e.radius * 0.5, colour);
           for (let n = 0; n < 7; n++) { const a = Math.random() * 6.28, r = e.radius * Math.sqrt(Math.random()); this.fx.sparksAt(v.set(e.pos.x + Math.sin(a) * r, 0.2, e.pos.z + Math.cos(a) * r), UP, 3, colour); }
         } else if (TOTEMS.includes(e.id)) this.fx.ring(v.set(e.pos.x, 0, e.pos.z), e.radius * 0.42, colour, 0.5, 0.14, 0.7);
         else this.drop(e.id as SkillId, e.pos, e.radius, 0.5, false);
@@ -114,11 +115,12 @@ export class SkillFx {
           if (k.fall || !k.damage || k.move || k.aim === 'target') this.fx.ring(v.set(e.pos.x, 0, e.pos.z), e.radius * 0.42, colour, 0.45, 0.35);
           else for (const turn of [0, 2.1, 4.2]) this.fx.slash(v.set(e.pos.x, 0, e.pos.z), turn + Math.random(), 2.4, e.radius * 0.85, colour);
           this.fx.sparksAt(v.set(e.pos.x, 0.5, e.pos.z), UP, big ? 26 : 16, colour);
+          if (big || k.fall || e.id === 'explosiveshot') this.fx.scorch(e.pos.x, e.pos.z, e.radius * 0.8, colour); else this.fx.embers(e.pos.x, e.pos.z, e.radius * 0.8, 10, colour);
           this.fx.kick(big ? 0.6 : 0.3); buzz(big ? 40 : 22);
         } else if (k.damage || k.dot || k.stun) {
           this.fx.ring(v.set(e.pos.x, 0, e.pos.z), big ? 1.6 : 1, colour, 0.35, big ? 0.24 : 0.14);
           this.fx.sparksAt(v.set(e.pos.x, 1.1, e.pos.z), UP, big ? 18 : 8, colour);
-          if (big) { this.fx.kick(0.3); buzz(20); }
+          if (big) { this.fx.kick(0.3); buzz(20); this.fx.scorch(e.pos.x, e.pos.z, 1.7, colour); }
         }
         if (k.heal && !k.ground) this.rise(me, 0x90ff80);
         if (k.next || k.petNext) { this.rise(me, colour, 18); this.fx.ring(v.set(me.x, 0, me.z), 1.3, colour, 0.5, 0.2); buzz(15); }
@@ -128,15 +130,20 @@ export class SkillFx {
   }
 
   private patch(id: string, radius: number): Patch {
-    const colour = skillColour(id), group = new THREE.Group();
-    const disc = new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0, depthWrite: false }), rim = new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0, depthWrite: false });
-    for (const [geo, m, y] of [[this.discGeo, disc, 0.05], [this.rimGeo, rim, 0.06]] as const) { const o = new THREE.Mesh(geo, m); o.rotation.x = -Math.PI / 2; o.position.y = y; o.scale.setScalar(radius); o.renderOrder = 1; group.add(o); }
+    const colour = skillColour(id), group = new THREE.Group(), burn = burnMat(), o = new THREE.Mesh(this.patchGeo, burn);
+    tint(burn, colour); burn.uniforms.a.value = 0; o.position.y = 0.05; o.scale.setScalar(radius); o.renderOrder = 1; group.add(o);
     if (TOTEMS.includes(id)) void propGroup('lm_totem').then(m => { m.scale.setScalar(0.42); group.add(m); });
     this.scene.add(group);
-    return { group, disc, rim, at: group.position, seen: true };
+    return { group, burn, at: group.position, r: radius, colour, seen: true };
   }
 
-  update(s: State, dt: number, time: number) {
+  /** The light its burning ground and what's falling throw round them, this frame. */
+  *lights() {
+    for (const o of this.patches.values()) yield { x: o.at.x, z: o.at.z, r: o.r * 1.9, colour: o.colour };
+    for (const o of this.falls) if (o.wide > 2) yield { x: o.x, z: o.z, r: 9, colour: o.colour };
+  }
+
+  update(s: State, dt: number) {
     // The ground each leaves, till its last tick (what goes about with you has none: its blades show it).
     for (const o of this.patches.values()) o.seen = false;
     for (const g of s.grounds ?? []) {
@@ -144,13 +151,12 @@ export class SkillFx {
       let o = this.patches.get(g.key);
       if (!o) this.patches.set(g.key, o = this.patch(g.id, g.radius));
       o.seen = true; o.at.set(g.pos.x, 0, g.pos.z);
-      const totem = TOTEMS.includes(g.id);
-      o.disc.opacity += ((totem ? 0.1 : 0.3) + Math.sin(time * 5) * 0.03 - o.disc.opacity) * Math.min(1, dt * 8);
-      o.rim.opacity += (0.7 - o.rim.opacity) * Math.min(1, dt * 8);
+      const a = o.burn.uniforms.a; a.value += ((TOTEMS.includes(g.id) ? 0.4 : 0.9) - a.value) * Math.min(1, dt * 8);
+      if (Math.random() < dt * 9) this.fx.embers(g.pos.x, g.pos.z, g.radius * 0.9, 1, o.colour);
     }
-    for (const [key, o] of this.patches) if (!o.seen) {
-      o.disc.opacity -= dt * 0.6; o.rim.opacity -= dt * 2;
-      if (o.disc.opacity <= 0) { this.scene.remove(o.group); o.disc.dispose(); o.rim.dispose(); this.patches.delete(key); }
+    for (const [key, o] of this.patches) {
+      o.burn.uniforms.t.value += dt;
+      if (!o.seen && (o.burn.uniforms.a.value -= dt * 1.6) <= 0) { this.scene.remove(o.group); o.burn.dispose(); this.patches.delete(key); }
     }
     let n = 0;
     if (this.falls.length) this.falls = this.falls.filter(o => {

@@ -1249,7 +1249,7 @@ export class View {
     this.sun.target.position.set(sx, 0, sz - 4);
     this.fx.update(realDt);
     this.updateCamera(px, pz, this.player.root.rotation.y, realDt);
-    updateLight(px, pz, this.lampsIn(), [], realDt, this.time);
+    updateLight(px, pz, this.lampsIn(), this.lightsMoving(), realDt, this.time);
     U.time.value = this.time; this.ambient.update(px, pz, this.camera, this.renderer.domElement.height);
     this.sky.update(this.camera, this.time, this.sunDir.subVectors(this.sun.position, this.sun.target.position)); if (this.sky2.group.visible) this.sky2.update(this.camera, this.time, this.sunDir);
     outlineFor(this.camera, this.renderer.domElement.clientHeight);
@@ -1259,6 +1259,12 @@ export class View {
   }
 
   /** The lamps standing in the zone you're in, and past the seam in the one next door. */
+  /** What carries its own light: ground that burns, what falls from the sky, and shots that glow. */
+  private lightsMoving() {
+    const out = [...this.skillFx.lights()];
+    for (const o of this.shots.values()) if (o.userData.glow !== undefined) out.push({ x: o.position.x, z: o.position.z, r: 4.5, colour: o.userData.glow as number });
+    return out;
+  }
   private *lampsIn(): Generator<Lamp> { yield* this.world.lamps(); if (this.seam && this.ahead?.world) yield* this.ahead.world.lamps(); }
 
   /** Leave out what's off the screen: mobs, townsfolk and scenery (the ground's tiles and the grass by three.js itself). */
@@ -1719,7 +1725,7 @@ export class View {
         case 'shot': if (e.mine && e.kind !== 'arrow' && e.kind !== 'spell' && e.kind !== 'hammer') break; sfx.cast(missileOf(e.kind, e.ability, this.cls)); break; // (a reflected shot makes no new sound)
         case 'shoot': this.shotAt = 0; break;
         case 'shotHit': sfx.land(missileOf(e.kind, e.ability, this.cls));
-          if (this.cls === 'warlock' && e.ability === 'multishot') { this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.5), new THREE.Vector3(0, 0.9, 0), 12, 0xff5a10); this.fx.ring(at(e.pos.x, e.pos.z), 1.1, 0xff3a08, 0.35, 0.45); break; } // (a fireball bursting on it)
+          if (this.cls === 'warlock' && e.ability === 'multishot') { this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.5), new THREE.Vector3(0, 0.9, 0), 12, 0xff5a10); this.fx.ring(at(e.pos.x, e.pos.z), 1.1, 0xff3a08, 0.35, 0.45); this.fx.scorch(e.pos.x, e.pos.z, 1.2, 0xff6a18); break; } // (a fireball bursting on it)
           this.fx.sparksAt(at(e.pos.x, e.pos.z, 1.1), new THREE.Vector3(0, 0.5, 0), 8, e.kind === 'spell' ? 0xffb070 : e.kind === 'fireball' ? 0xff8a30 : e.kind === 'waterbolt' ? 0x70e0ff : e.kind === 'lightning' ? 0xc8f4ff : e.kind === 'rock' ? 0xb0a070 : e.kind === 'hex' ? 0x80ff60 : e.kind === 'shadow' ? 0xb070ff : e.kind === 'moonfire' ? 0xffb0f0 : 0xfff0c0); break;
         case 'miss': {
           // Your blow missed, resisted, dodged or parried: the word over it, and a clink for a parry.
@@ -1758,7 +1764,7 @@ export class View {
           // (the Mage's: Shatter's burst in frost)
           const c = CLASS_UI[this.cls].spell ?? 0xffe0a0;
           sfx.blast(); buzz(35); this.fx.kick(0.5);
-          this.fx.ring(at(e.pos.x, e.pos.z), e.radius, c, 0.5, 0.35);
+          this.fx.ring(at(e.pos.x, e.pos.z), e.radius, c, 0.5, 0.35); this.fx.scorch(e.pos.x, e.pos.z, e.radius * 0.7, c);
           this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.4), new THREE.Vector3(0, 0.8, 0), 18, c);
           break;
         }
@@ -1843,6 +1849,7 @@ export class View {
           this.fx.ring(c, e.radius * 0.65, 0xffffff, 0.4, 0.3);
           this.fx.ring(c, 1.2, 0xfff2c0, 0.3, 0.25);
           this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.3), new THREE.Vector3(0, 0.6, 0), 30, 0xd8ecff);
+          this.fx.scorch(e.pos.x, e.pos.z, e.radius * 0.75, 0x9fc8ff);
           for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; this.fx.bolt(at(e.pos.x, e.pos.z, 2.2), at(e.pos.x + Math.sin(a) * e.radius * 0.8, e.pos.z + Math.cos(a) * e.radius * 0.8, 0.1)); }
           break;
         }
@@ -1896,7 +1903,7 @@ export class View {
   /** Projectiles: crossbow bolts (the arrow model) and fireballs, each with a little trail. */
   private drawShots(prev: State, cur: State, alpha: number, dt: number) {
     const seen = new Set<number>();
-    this.meteors.update(cur.shots, dt); this.skillFx.update(cur, dt, this.time);
+    this.meteors.update(cur.shots, dt); this.skillFx.update(cur, dt);
     for (const sh of cur.shots) {
       if (sh.fall !== undefined) continue; // (Rain of Fire's: meteors.ts)
       seen.add(sh.id);
@@ -1915,7 +1922,7 @@ export class View {
 
   private makeShot(sh: Shot): THREE.Object3D {
     if (sh.kind === 'spell') { // (the Mage's: Shoot's arcane bolt, or her spell's, by the Archer move it works as)
-      const look = SPELL_LOOKS[this.cls] ?? SPELL_LOOK, sk = skillOf(sh.ability ?? ''), [colour, core, size] = sk ? [skillColour(sh.ability!), 0xffffff, (sk.damage ?? 0) >= 2 ? 1.6 : 1.1] : look[sh.ability ?? 'shoot'] ?? look.shoot!, g = new THREE.Group();
+      const look = SPELL_LOOKS[this.cls] ?? SPELL_LOOK, sk = skillOf(sh.ability ?? ''), [colour, core, size] = sk ? [skillColour(sh.ability!), 0xffffff, (sk.damage ?? 0) >= 2 ? 1.6 : 1.1] : look[sh.ability ?? 'shoot'] ?? look.shoot!, g = new THREE.Group(); g.userData.glow = colour;
       g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.3 * size, 0), new THREE.MeshBasicMaterial({ color: core })));
       g.add(new THREE.Mesh(new THREE.SphereGeometry(0.52 * size, 12, 8), new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false })));
       return g;
@@ -1927,7 +1934,7 @@ export class View {
       return g;
     }
     if (sh.kind === 'hammer') { // (the Paladin's Hammer of Justice: a golden hammer of light, tumbling end over end)
-      const g = new THREE.Group(), spin = new THREE.Group(), gold = new THREE.MeshBasicMaterial({ color: 0xffe8a0 });
+      const g = new THREE.Group(), spin = new THREE.Group(), gold = new THREE.MeshBasicMaterial({ color: 0xffe8a0 }); g.userData.glow = 0xffc040;
       const haft = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.8, 6), gold); haft.position.y = -0.1; spin.add(haft);
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 0.24), gold); head.position.y = 0.3; spin.add(head);
       spin.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffc040, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false })));
@@ -1952,7 +1959,7 @@ export class View {
       return g;
     }
     const [colour, core] = sh.kind === 'waterbolt' ? [0x1a78e0, 0x8fe0ff] : sh.kind === 'hex' ? [0x40c020, 0xd0ff90] : sh.kind === 'shadow' ? [0x6a20d0, 0xe0b0ff] : sh.kind === 'moonfire' ? [0xd040c0, 0xfff0ff] : sh.kind === 'lightning' ? [0x7a6cff, 0xf0fcff] : [0xff7a20, 0xffe080]; // (seawater, a troll witch doctor's green hex, an orc doomcaller's violet shadow bolt, a harpy stormcaller's lightning, or fire)
-    const g = new THREE.Group();
+    const g = new THREE.Group(); g.userData.glow = colour;
     g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.32, 0), new THREE.MeshBasicMaterial({ color: core })));
     g.add(new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 8), new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false })));
     return g;
