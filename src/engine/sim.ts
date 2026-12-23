@@ -2156,12 +2156,12 @@ function updateShots(s: State, ev: GameEvent[]) {
       const how = defend(s, false, (shooter?.level ?? s.level) - s.level);
       if (how === 'dodge') ev.push({ type: 'dodge', id: sh.owner });
       else if (how === 'block') {
-        const dmg = Math.round(sh.damage * def * (1 - m.blockReduce) * m.taken);
+        const dmg = borne(s, sh.damage * def * (1 - m.blockReduce) * m.taken);
         p.hp -= absorb(s, dmg, ev); p.calm = 0; p.facing = angleOf({ x: -sh.vel.x, z: -sh.vel.z });
         stir(s, RAGE.hit + RAGE.taken * dmg / p.maxHp);
         ev.push({ type: 'blocked', id: sh.owner, damage: dmg });
       } else {
-        const dmg = Math.round(sh.damage * def * m.taken);
+        const dmg = borne(s, sh.damage * def * m.taken);
         p.hp -= absorb(s, dmg, ev); p.invuln = PLAYER.hurtInvuln; p.calm = 0;
         stir(s, RAGE.hit + RAGE.taken * dmg / p.maxHp);
         ev.push({ type: 'hurt', damage: dmg }, shotHit(sh));
@@ -2313,7 +2313,7 @@ function avoided(s: State, e: Enemy, ev: GameEvent[]): boolean {
 /** An auto-attack swing landing (or Heroic Strike's or Cleave's in its place). */
 function autoHit(s: State, p: Player, e: Enemy, hand: 'main' | 'off', w: 'auto' | 'heroic' | 'cleave', ev: GameEvent[]) {
   const fury = w === 'auto' && (p.furyN ?? 0) > 0;
-  const m = mods(s), base = (hand === 'main' ? m.swingDamage : m.offDamage) * (w === 'auto' ? boosted(p) + (fury ? FURY.bonus : 0) : 1), dir = norm(sub(e.pos, p.pos));
+  const m = mods(s), base = (hand === 'main' ? m.swingDamage : m.offDamage) * (w === 'auto' ? (boosted(p) + (fury ? FURY.bonus : 0)) * (s.cls === 'paladin' && s.level >= IDENTITY.close.level ? 1 + IDENTITY.close.zeal : 1) : 1), dir = norm(sub(e.pos, p.pos));
   // (Heroic Strike and Cleave were paid as they were used; their blows give no rage.)
   const kind = w;
   if (w === 'auto') stir(s, RAGE.swing * (hand === 'main' ? m.swingTime : m.offTime * 0.5) * m.speed);
@@ -2546,6 +2546,11 @@ function interrupt(s: State, e: Enemy, by: AbilityId, ev: GameEvent[]) {
   ev.push({ type: 'interrupted', id: e.id, by: ownMove(s.cls, by) });
 }
 
+/** What of a blow lands: the Rogue rolls with the worst of them (IDENTITY.close.roll). */
+function borne(s: State, dmg: number) {
+  const over = s.cls === 'rogue' && s.level >= IDENTITY.close.level ? Math.max(0, dmg - s.player.maxHp * IDENTITY.close.roll) : 0;
+  return Math.round(dmg - over * (1 - IDENTITY.close.past));
+}
 /** The Priest's Power Word: Shield takes what it can of a blow first (what's left goes on her health). */
 function absorb(s: State, dmg: number, ev: GameEvent[]) {
   const p = s.player, sh = p.shield ?? 0;
@@ -2882,7 +2887,7 @@ function moveHits(s: State, e: Enemy, share: number, ev: GameEvent[]) {
   if (p.action.kind === 'charge' || p.invuln > 0 || p.hp <= 0) return;
   const how = defend(s, false, e.level - s.level);
   if (how === 'dodge') { ev.push({ type: 'dodge', id: e.id }); return; }
-  const dmg = Math.max(1, Math.round(blowOf(s, e) * share * defence(s, e.level) * m.taken * (how === 'block' ? 1 - m.blockReduce : 1)));
+  const dmg = Math.max(1, borne(s, blowOf(s, e) * share * defence(s, e.level) * m.taken * (how === 'block' ? 1 - m.blockReduce : 1)));
   p.hp -= absorb(s, dmg, ev); p.calm = 0;
   if (how !== 'block') p.invuln = PLAYER.hurtInvuln;
   const away = norm(sub(p.pos, e.pos)); p.vel = { x: p.vel.x + away.x * 5, z: p.vel.z + away.z * 5 };
@@ -2932,7 +2937,7 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   }
   if (how === 'block') {
     p.facing = angleOf(sub(e.pos, p.pos));
-    const dmg = Math.round(hit * (1 - m.blockReduce) * m.taken);
+    const dmg = borne(s, hit * (1 - m.blockReduce) * m.taken);
     p.hp -= absorb(s, dmg, ev); p.calm = 0;
     // Spiked Shield: blocked hits hurt the attacker.
     if (m.thorns) damageEnemy(s, e, m.thorns, norm(sub(e.pos, p.pos)), 1, false, 'thorns', 0, ev);
@@ -2944,7 +2949,7 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   }
   // A crushing blow, from one three or more levels above you (Classic WoW's): half as hard again.
   const crush = crushing(e.level - s.level) > 0 && rnd(s) < crushing(e.level - s.level);
-  const dmg = Math.round(hit * m.taken * (crush ? LEVEL_GAP.crushMult : 1));
+  const dmg = borne(s, hit * m.taken * (crush ? LEVEL_GAP.crushMult : 1));
   p.hp -= absorb(s, dmg, ev); p.invuln = PLAYER.hurtInvuln; p.calm = 0;
   const away = norm(sub(p.pos, e.pos)), push = d.poise ? 6 : 2;
   p.vel = { x: p.vel.x + away.x * push, z: p.vel.z + away.z * push };
@@ -2956,7 +2961,10 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
 function defend(s: State, melee: boolean, gap: number): 'dodge' | 'parry' | 'block' | null {
   const m = mods(s), r = rnd(s), less = LEVEL_GAP.avoidPer * Math.max(0, gap); // (a little less against one above you)
   const dodge = Math.max(0, m.dodge - less), parry = Math.max(0, m.parry - less), block = m.blockChance > 0 ? Math.max(0, m.blockChance - less) : 0;
-  if (r < dodge) return 'dodge';
+  if (r < dodge) {
+    if (s.cls === 'rogue' && s.level >= IDENTITY.close.level) s.player.hp = Math.min(s.player.maxHp, s.player.hp + s.player.maxHp * IDENTITY.close.slip);
+    return 'dodge';
+  }
   if (melee && r < dodge + parry) return 'parry';
   if (r < dodge + (melee ? parry : 0) + block) return 'block';
   return null;

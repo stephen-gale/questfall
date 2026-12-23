@@ -375,7 +375,7 @@ describe('the Paladin', () => {
     const dealt = (cls: 'knight' | 'paladin', id: AbilityId) => {
       const t = sure(paladin(30, ['brute', 0, -1.6])); t.cls = cls; t.kit = kitOf({ main: mace(9, 30) }, cls); setStyle(t, 'shield');
       t.player.rage = 100; t.enemies[0].maxHp = 99999; t.enemies[0].hp = 99999; t.enemies[0].state = 'stunned'; t.enemies[0].t = 99; t.fx = { ...t.fx, crit: -1 };
-      return run(t, secs(0.6), press(id)).events.filter(e => e.type === 'hit').reduce((a, e) => a + (e as { damage: number }).damage, 0);
+      return run(t, secs(0.6), press(id)).events.filter(e => e.type === 'hit' && e.kind !== 'strike').reduce((a, e) => a + (e as { damage: number }).damage, 0); // (his auto attacks aside: IDENTITY.close)
     };
     for (const [m, w] of [['judgement', 'heroic'], ['sealcommand', 'cleave']] as const) expect(dealt('paladin', m), m).toBe(dealt('knight', w));
     expect(usable('paladin', { id: 1, kind: 'head', name: 'h', level: 1, suffixes: [], stats: {} })).toBe(true);

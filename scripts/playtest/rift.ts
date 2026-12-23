@@ -1,5 +1,5 @@
 // Whole rifts: from the city's portal through floors to the guardian and home.
-import { Play, character, styleFor, zone, TICK, D } from './lib';
+import { Play, bestFor, character, styleFor, zone, TICK, D } from './lib';
 import { CLASSES, type ClassId } from '../../src/engine/loot';
 import { riftAt } from '../../src/engine/sim';
 import { RIFT } from '../../src/engine/tuning';
@@ -9,7 +9,7 @@ const CL = (E.CL ?? CLASSES.join()).split(',') as ClassId[], T = (E.TIERS ?? '1,
 let n = 0;
 for (let r = 0; r < N; r++) for (const c of CL) for (const tier of T) {
   if (n++ % of !== part) continue;
-  const how = HOW || (tier >= 5 ? 'first' : 'blue'), style = styleFor(c, 60, r), s = character(c, 60, style, 900 + r * 17 + CLASSES.indexOf(c), 'town', how), row: any = { c, tier, how, style, r };
+  const how = HOW || bestFor(tier), style = styleFor(c, 60, r), s = character(c, 60, style, 900 + r * 17 + CLASSES.indexOf(c), 'town', how), row: any = { c, tier, how, style, r };
   const P = new Play(s); s.player.pos = { ...riftAt(s)! };
   try {
     P.do({ rift: tier }); if (!P.s.rift?.on) throw new Error('rift did not open');
