@@ -28,6 +28,7 @@ const FAMOUS: Record<RaceId, RaceNames> = {
     archer: 'Yorla Noreen Cannary Briona Catherine',
     rogue: 'Hulda Lana Brula',
     priest: 'Moira Betild Jessi Imme Ingrid Honora',
+    shaman: 'Mylra Yrsa Raedra Dalga Grenhild Ailsa Dordra Ebba Gwinolen Roshene Fern',
     he: 'Brann Falstad Hemet Dagran Belgrum Gavan Keegan Carrick',
     she: 'Moira Mylra Modgud Laida Braggi Tabby Hilda Tiza Fanny Fenella Kristen Hegrid Aerin Coira Thelsia Grenda Elisa Aedh Khara Lestia',
   },

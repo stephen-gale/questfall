@@ -25,7 +25,7 @@ export const factionOf = (r: RaceId): Faction => FACTIONS.alliance.races.include
 /** A stored race, or Human for characters made before races (or anything unknown). */
 export const raceOf = (p: { race?: string | null }): RaceId => (RACES as readonly string[]).includes(p.race ?? '') ? p.race as RaceId : 'human';
 /** Which races can be each class, as in vanilla WoW (Steve, 2026-12-15): Hunters only dwarves, elves, orcs and trolls,
- *  Mages only humans, the Deathless, trolls and gnomes; orcs are Warriors, Hunters, Rogues, Warlocks or Shamans; the Oxkin (id `tauren`) Warriors, Hunters, Shamans or Druids. Only new characters are held to it: those made before keep their race. */
+ *  Mages only humans, the Deathless, trolls and gnomes; orcs are Warriors, Hunters, Rogues, Warlocks or Shamans; the Oxkin (id `tauren`) Warriors, Hunters, Shamans or Druids. Dwarves are Shamans too, as from Cataclysm on (Steve, 2026-12-23). Only new characters are held to it: those made before keep their race. */
 export const RACES_FOR: Record<ClassId, readonly RaceId[]> = {
   knight: ['human', 'dwarf', 'nightelf', 'deathless', 'orc', 'troll', 'gnome', 'tauren'],
   archer: ['dwarf', 'nightelf', 'orc', 'troll', 'tauren'],
@@ -34,7 +34,7 @@ export const RACES_FOR: Record<ClassId, readonly RaceId[]> = {
   priest: ['human', 'dwarf', 'nightelf', 'deathless', 'troll'],
   warlock: ['human', 'deathless', 'orc', 'gnome'],
   paladin: ['human', 'dwarf'],
-  shaman: ['orc', 'troll', 'tauren'],
+  shaman: ['dwarf', 'orc', 'troll', 'tauren'],
   druid: ['nightelf', 'tauren'],
 };
 /** The races a new character may be for now: the Alliance's (Steve, 2026-12-16: the Horde out of the game until its
