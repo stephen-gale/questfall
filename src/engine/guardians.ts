@@ -24,7 +24,7 @@ export type GuardianMove = { name: string; look: MoveLook } & (
 export type MoveLook = 'earth' | 'frost' | 'fire' | 'storm' | 'venom' | 'blood' | 'water';
 
 export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fozruk' | 'mosh' | 'vagash' | 'margol' | 'arikara' | 'arrachea' | 'brumeran' | 'oakenscowl' | 'besseleth' | 'murkdeep' | 'edana'
-  | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus' | 'vancleeve' | 'herod' | 'arugal' | 'drakkisath' | 'thredd' | 'caliph' | 'nathanos' | 'doane' | 'whitemane' | 'gandling' | 'gathilzog' | 'nekrosk' | 'kromzer' | 'mugthul' | 'gordokk' | 'taragamon' | 'helculer' | 'thalnus' | 'ukorz' | 'charlgah' | 'thaurisson' | 'tortheldrim';
+  | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus' | 'vancleeve' | 'herod' | 'arugal' | 'drakkisath' | 'thredd' | 'caliph' | 'nathanos' | 'doane' | 'whitemane' | 'gandling' | 'gathilzog' | 'nekrosk' | 'kromzer' | 'mugthul' | 'gordokk' | 'taragamon' | 'helculer' | 'thalnus' | 'ukorz' | 'charlgah' | 'thaurisson' | 'tortheldrim' | 'araj' | 'amnennar' | 'kazzek' | 'azrethok' | 'thermaplugg' | 'hexx';
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -331,6 +331,40 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'bolt', name: 'Arcane Blast', look: 'storm', every: 11, time: 2, hit: 1.4, shot: 'moonfire', speed: 12 },
     { kind: 'enrage', name: 'Thrash', look: 'blood', below: 0.3, hit: 1.25 },
     { kind: 'call', name: 'Shades', look: 'storm', at: [0.65, 0.35], type: 'apparition', n: 2 }] },
+  // West Plaguelands' Araj the Summoner: Frostbolt, Frost Nova, berserkers and wraiths called up.
+  araj: { zone: 'plague', name: 'Araj the Summoner', base: 'skelmage', escort: 'minion', def: { hp: 1250, damage: 26, radius: 0.85, reach: 2.5, windup: 1.1, speed: 3.0, ranged: { shot: 'hex', speed: 10, range: 5 } }, moves: [
+    { kind: 'bolt', name: 'Frostbolt', look: 'frost', every: 9, time: 2, hit: 1.5, shot: 'waterbolt', speed: 11 },
+    { kind: 'nova', name: 'Frost Nova', look: 'frost', every: 12, time: 1.7, radius: 5.5, hit: 1.2 },
+    { kind: 'call', name: 'Summon Berserkers', look: 'venom', at: [0.75, 0.5, 0.25], type: 'minion', n: 2 }] },
+  // Razorfen Downs' Amnennar the Coldbringer: Frostbolt, Frost Nova, Frost Spectres.
+  amnennar: { zone: 'razorfendowns', name: 'Amnennar the Coldbringer', base: 'skelmage', escort: 'archer', def: { hp: 1150, damage: 25, radius: 0.85, reach: 2.5, windup: 1.1, speed: 3.0, ranged: { shot: 'waterbolt', speed: 10, range: 5 } }, moves: [
+    { kind: 'bolt', name: 'Frostbolt', look: 'frost', every: 8, time: 1.9, hit: 1.5, shot: 'waterbolt', speed: 12 },
+    { kind: 'nova', name: 'Frost Nova', look: 'frost', every: 11, time: 1.6, radius: 6, hit: 1.3 },
+    { kind: 'call', name: 'Frost Spectres', look: 'frost', at: [0.66, 0.33], type: 'minion', n: 3 }] },
+  // The Blasted Lands' Lord Kazzak (Classic's): Shadow Bolt Volley, Cleave, Capture Soul's heal, Supreme Mode.
+  kazzek: { zone: 'blastedlands', name: 'Lord Kazzek', base: 'felguard', escort: 'felhound', def: { hp: 1550, damage: 33, radius: 1.1, reach: 3.4, windup: 1.25, speed: 3.1 }, moves: [
+    { kind: 'nova', name: 'Shadow Volley', look: 'storm', every: 10, time: 1.7, radius: 6, hit: 1.3 },
+    { kind: 'bolt', name: 'Void Bolt', look: 'storm', every: 12, time: 2, hit: 1.4, shot: 'shadow', speed: 11 },
+    { kind: 'heal', name: 'Capture Soul', look: 'blood', every: 26, time: 2.8, below: 0.5, share: 0.05 },
+    { kind: 'enrage', name: 'Supreme', look: 'blood', below: 0.25, hit: 1.35 },
+    { kind: 'call', name: 'Hounds of the Scar', look: 'venom', at: [0.6], type: 'felhound', n: 2 }] },
+  // Desolace's Lord Azrethoc: his Bellow, Shadow Torch, Enrage, the coven's imps.
+  azrethok: { zone: 'desolace', name: 'Lord Azrethok', base: 'felguard', escort: 'imp', def: { hp: 1650, damage: 30, radius: 1.0, reach: 3.2, windup: 1.2, speed: 3.2 }, moves: [
+    { kind: 'nova', name: 'Bellow', look: 'fire', every: 10, time: 1.6, radius: 5.5, hit: 1.2 },
+    { kind: 'charge', name: 'Rush', look: 'earth', every: 13, time: 0.9, from: 5, hit: 1.2 },
+    { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.3, hit: 1.3 },
+    { kind: 'call', name: 'The Coven\'s Gift', look: 'fire', at: [0.7, 0.35], type: 'imp', n: 3 }] },
+  // Gnomeregan's Mekgineer Thermaplugg: his walking bombs, Knock Away, the steam.
+  thermaplugg: { zone: 'gnomeregan', name: 'Mekgineer Thermaplugg', base: 'shredder', escort: 'gnome', def: { hp: 1700, damage: 29, radius: 1.1, reach: 3.0, windup: 1.25, speed: 2.9, clipAttack: 'Unarmed_Melee_Attack_Punch_A' }, idle: 'Unarmed_Idle', moves: [
+    { kind: 'nova', name: 'Steam Blast', look: 'fire', every: 11, time: 1.7, radius: 5.5, hit: 1.3 },
+    { kind: 'charge', name: 'Knock Away', look: 'earth', every: 13, time: 1.0, from: 5, hit: 1.2 },
+    { kind: 'bolt', name: 'Rocket', look: 'fire', every: 12, time: 2, hit: 1.4, shot: 'fireball', speed: 11 },
+    { kind: 'call', name: 'Open the Vents', look: 'venom', at: [0.7, 0.35], type: 'gnome', n: 4 }] },
+  // The Hinterlands' Vile Priestess Hexx: Hex, Shadow Word: Pain, Renew, her guard.
+  hexx: { zone: 'hinterlands', name: 'Vile Priestess Hex', base: 'foresttroll', escort: 'foresttroll', def: { hp: 1100, damage: 24, radius: 0.75, reach: 2.4, windup: 1.1, speed: 3.2, ranged: { shot: 'hex', speed: 10, range: 5 } }, moves: [
+    { kind: 'bolt', name: 'Shadow Word: Pain', look: 'storm', every: 9, time: 2, hit: 1.5, shot: 'shadow', speed: 11 },
+    { kind: 'heal', name: 'Greater Heal', look: 'venom', every: 24, time: 2.8, below: 0.6, share: 0.06 },
+    { kind: 'call', name: 'Guard Me', look: 'venom', at: [0.65, 0.35], type: 'foresttroll', n: 2 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help

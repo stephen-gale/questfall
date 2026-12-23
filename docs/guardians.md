@@ -4,8 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. Rifts aren't built yet:
 till then a guardian is his zone's boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**55 of 66 are in the game.** Of the rest, 1 need a new outfit on a body we have,
-and 10 a new body.
+**61 of 66 are in the game.** The other 5 each need a new body.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
 
@@ -23,16 +22,16 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Arathy Highlands | Fozruk | Fozrok | giant, recoloured and grown | **In the game**: Ground Tremor, Trample, Followers |
 | Hillsbrand Foothills | Helcular | Helculer | a body of his own | **In the game**: Shadow Bolt, The Rod's Gift, Puppets |
 | Alterrac Mountains | Mug'thol | Mug'thul | a body of his own | **In the game**: Ground Slam, Crown of Will, Obey! |
-| The Hinterland | Vile Priestess Hexx | Vile Priestess Hex | forest troll witch doctor, a woman | New outfit on a body we have |
+| The Hinterland | Vile Priestess Hexx | Vile Priestess Hex | a body of his own | **In the game**: Shadow Word: Pain, Greater Heal, Guard Me |
 | Silverpine Wood | Son of Arugal | Son of Arugal | worgen, recoloured and grown | **In the game**: Arugal's Gift, Pounce, Bloodlust, Howl |
 | Tirisfell Glades | Maggot Eye | Maggot-Eye | gnoll, recoloured and grown | **In the game**: Curse of Thule, Life Harvest, Rot Hide Pack |
-| West Plaguelands | Araj the Summoner | Araj the Summoner | lich | New body |
+| West Plaguelands | Araj the Summoner | Araj the Summoner | a body of his own | **In the game**: Frostbolt, Frost Nova, Summon Berserkers |
 | East Plaguelands | Nathanos Blightcaller | Nathanus Blightcaller | a body of his own | **In the game**: Thrown Axe, Blight, Blighthounds |
 | The Badlands | Zaricotl | Zaricotle | roc, recoloured and grown | **In the game**: Swoop, Wing Buffet, Carrion Call |
 | The Searing Gorges | Margol the Rager | Margul the Rager | thunderlizard, recoloured and grown | **In the game**: Chained Bolt, Thunderclap, Rage, Shaken Loose |
 | The Burning Steppe | Volchan | Volchun | giant, recoloured and grown | **In the game**: Fire Nova, Flamecrack, Eruption |
 | Swamp of Sorrow | Somnus | Somnis | dragon, recoloured and grown | **In the game**: Acid Breath, Wing Flap, Dreamers |
-| The Blasted Land | Lord Kazzak | Lord Kazzek | doomguard | New body |
+| The Blasted Land | Lord Kazzak | Lord Kazzek | a body of his own | **In the game**: Shadow Volley, Void Bolt, Capture Soul, Supreme, Hounds of the Scar |
 | Deadwinds Pass | Deadwind Ogre Mage | Deadwind Twinmage | two-headed ogre, recoloured and grown | **In the game**: Arcane Blast, Bloodlust, Two-Voiced Bellow |
 | Stranglethorne Vale | King Bangalash | King Bangalesh | tiger, recoloured and grown | **In the game**: Leaping Rush, Mangle, Call of the Pride |
 | Teldrasil | Oakenscowl | Oakscowl | treant, recoloured and grown | **In the game**: Grasping Roots, Regrowth, Awaken |
@@ -43,7 +42,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Durothar | Zalazane | Zalazain | troll witch doctor, recoloured and grown | **In the game**: Shrink, Healing Wave, Hexed Trolls |
 | Mullgore | Arra'chea | Arra'cheya | kodo, recoloured and grown | **In the game**: Rushing Charge, Thunderclap, Stampede |
 | The Thousand Needles | Arikara | Arikora | windserpent, recoloured and grown | **In the game**: Lightning Bolt, Enrage, Call of the Winds |
-| Desolance | Lord Azrethoc | Lord Azrethok | doomguard | New body |
+| Desolance | Lord Azrethoc | Lord Azrethok | a body of his own | **In the game**: Bellow, Rush, Enrage, The Coven's Gift |
 | Ferallas | Edana Hatetalon | Edanna Hatetalon | harpy, recoloured and grown | **In the game**: Chain Lightning, Lightning Cloud, Call the Flock |
 | Dustwallow Mire | Emberstrife | Emberstrive | dragon, recoloured and grown | **In the game**: Flame Breath, Tail Sweep, Enrage, Hatchlings |
 | Tannaris | Caliph Scorpidsting | Caliph Scorpidstinger | a body of his own | **In the game**: Sand Step, Scorpid Venom, Bandits |
@@ -64,13 +63,13 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Shadefang Keep | Archmage Arugal | Archmage Arugal | a body of his own | **In the game**: Void Bolt, Thundershock, Arugal's Curse |
 | Blackfathom Depths | Aku'mai | Aku'mei | hydra | New body |
 | The Stockades | Bazil Thredd | Bazil Thredd | a body of his own | **In the game**: Smoke Bomb, Battle Shout, Jailbreak |
-| Gnomeragan | Mekgineer Thermaplugg | Mekgineer Thermaplugg | gnome in a walking machine | New body |
+| Gnomeragan | Mekgineer Thermaplugg | Mekgineer Thermaplugg | a body of his own | **In the game**: Steam Blast, Knock Away, Rocket, Open the Vents |
 | Razorfen Krall | Charlga Razorflank | Charlgah Razorflank | a body of his own | **In the game**: Chain Bolt, Renew, Bramble Burst, Defend the Spire |
 | Scarlet Abbey Graveyard | Bloodmage Thalnos | Bloodmage Thalnus | a body of his own | **In the game**: Flame Spike, Shadow Bolt, Open Graves |
 | Scarlet Abbey Library | Arcanist Doan | Arcanist Doane | a body of his own | **In the game**: Arcane Explosion, Detonation, Guards |
 | Scarlet Abbey Armoury | Herod | Herod | a body of his own | **In the game**: Rushing Charge, Whirlwind, Frenzy, Trainees |
 | Scarlet Abbey Cathedral | High Inquisitor Whitemane | High Inquisitor Whitemayne | a body of his own | **In the game**: Holy Smite, Heal, Arise, My Champion |
-| Razorfen Barrow | Amnennar the Coldbringer | Amnennar the Coldbringer | lich | New body |
+| Razorfen Barrow | Amnennar the Coldbringer | Amnennar the Coldbringer | a body of his own | **In the game**: Frostbolt, Frost Nova, Frost Spectres |
 | Uldamon | Archaedas | Archaedus | titan stone keeper | New body |
 | Zul'Farrag | Chief Ukorz Sandscalp | Chief Ukorz Sandscalpe | a body of his own | **In the game**: Wide Slash, Leap, Frenzy, War Cry |
 | Maraudan | Princess Theradras | Princess Theradris | earth elemental princess | New body |
@@ -152,3 +151,9 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Charlgah Razorflank | Charlga Razorflank2.jpg (in game: the primary); Statue Charlga Pose.png |
 | Emperor Dagran Thaurisson | Emperor Dagran Thaurissan.jpg (in game: the primary); Statue Thaurissan Boss Pose.png |
 | Prince Tortheldrim | Tortheldrin.jpg (Classic, in game: the primary) |
+| Araj the Summoner | Araj the Summoner.png (Classic, in game: the primary) |
+| Amnennar the Coldbringer | Amnennar.jpg (Classic, in game: the primary) |
+| Lord Kazzek | Old Lord Kazzak.jpg (Classic, in game: the primary) |
+| Lord Azrethok | Lord Azrethoc (original).jpg (Classic, in game: the primary) |
+| Mekgineer Thermaplugg | Mekgineer Thermaplugg.jpg, Mekgineer Thermaplugg closeup.jpg, Thermaplugg Without Machine.jpg (Classic, in game: the primaries) |
+| Vile Priestess Hex | no picture of her is known; Vilebranch Shadowcaster.jpg (in game, a caster of her own tribe) stands in |

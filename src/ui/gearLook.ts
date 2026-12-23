@@ -382,7 +382,7 @@ function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: St
   const hood = f.body.getObjectByName('Rogue_Head_Hooded'), head = f.body.getObjectByName('Rogue_Head'), cape = f.body.getObjectByName('Rogue_Cape');
   if (hood) hood.visible = false;
   if (head) head.visible = true;
-  if (cape) cape.visible = !!mine(worn.chest);
+  if (cape) cape.visible = !!mine(worn.chest) && set.chest === undefined; // (each leather set's chest has a cape of its own)
   // Her own pieces mark where things go: her off-hand knife (the bow's hand) and two-handed crossbow; none show.
   const knife = f.body.getObjectByName('Knife'), offRef = f.body.getObjectByName('Knife_Offhand');
   const cb1 = f.body.getObjectByName('1H_Crossbow'), cb2 = f.body.getObjectByName('2H_Crossbow');

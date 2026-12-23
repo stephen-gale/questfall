@@ -2272,17 +2272,23 @@ Wildtracker, Druid Feathermantle; `namer` in `src/engine/loot.ts`).
 
 | Set | After (WoW) | Look |
 |---|---|---|
-| Scout's (1–5) | starting gear | linen headband and feather, linen caps, tunic, wraps, ankle ties |
+| Scout's (1–5) | starting gear | headband and feather, a laced linen tunic with a strap across, small leather pads and bracers, simple boots |
 | Redmask (6–10) | Defias Leather | dark grey-green leathers, crossed straps, a red bandana over the face |
 | Serpentcoil (11–15) | Embrace of the Viper | violet leather coiled with gold, a serpent rearing from the brow, serpent-headed pads |
 | Tyranthide (16–20) | Devilsaur Leather | ochre scaled hide banded in brown, a crown of the beast's teeth, fur, claws |
-| Ossuary (21–25) | Cadaverous Garb | black leather striped grey, a hood, round steel pauldrons, a red gem |
+| Ossuary (21–25) | Cadaverous Garb | black leather ribbed grey, a hood, steel pauldrons with ribs standing off them, a ribcage of bone, a red gem |
 | Nightstitch (Rogue, 26–30) | Shadowcraft (Tier 0) | violet-grey, a dark hood and mask, green gems |
 | Wildtracker (Hunter, 26–30) | Beaststalker (Tier 0) | gold-brown scale, a horned beast's skull for a helm, white fur |
 | Feathermantle (Druid, 26–30) | Wildheart (Tier 0) | a violet robe, teal feather mantles and crest |
 | Shadowveil (Rogue epic) | Nightslayer (Tier 1) | black and blood red, a closed helm with a red guard, a skull |
 | Stormrunner's (Hunter epic) | Giantstalker (Tier 1) | steel scale, a mail coif, tall gold-framed slab pauldrons |
 | Grovewarden (Druid epic) | Cenarion (Tier 1) | a bark-scaled robe, leafy mantles, antlers and leaves |
+
+Since 2026-12-23 (Steve, on the plate's remake: "Much better!") these are built of layers too (`scripts/blender/leatherkit.py`): panels
+with a thickness, piped and stitched along their edges, lapping over a softer layer; a laced jerkin with a yoke and a waist
+cincher, a buckled belt and strap, panels hanging over the hips; stiff pads lapping down the arm; strapped bracers and a guard on
+the hand; boots with a folded cuff, laces, a toe cap and a sole; hoods with a rolled edge; fur in locks. Each has a cape of its own
+in its colours (it hides hers). Atlas and fit to the races as the plate's; not rounded off in the game either.
 
 
 **Cloth sets** (2026-12-17): the Mage's, the Priest's and the Warlock's cloth likewise, a set per class over the
@@ -2605,6 +2611,12 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Charlgah Razorflank | 1150 | 24 | 1.1 s | 60 | Razorfen Krall's guardian. **Chain Bolt** (a 2 s cast, 1.5×, every 9 s); **Renew** (below 60% health, a 2.8 s cast for 6% of it back, every 24 s); **Bramble Burst** (5 m all round, 1.1× a blow, 1.7 s to come, every 13 s); **Defend the Spire** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | Emperor Dagran Thaurisson | 1500 | 31 | 1.2 s | 60 | Blackrock Deeps's guardian. **Hand of Thaurisson** (a 2 s cast, 1.4×, every 9 s); **Hammerfall** (5.5 m all round, 1.3× a blow, 1.7 s to come, every 12 s); **Avatar of Flame** (below 35% health: 1.3× as hard and as fast); **Imperial Guard** (3 run in at 65%, 35% health). Blows can't be interrupted |
 | Prince Tortheldrim | 1400 | 30 | 0.9 s | 60 | Dire Mawl West's guardian. **Whirlwind** (5 m all round, 1.4× a blow, 1.5 s to come, every 10 s); **Arcane Blast** (a 2 s cast, 1.4×, every 11 s); **Thrash** (below 30% health: 1.25× as hard and as fast); **Shades** (2 run in at 65%, 35% health). Blows can't be interrupted |
+| Araj the Summoner | 1250 | 26 | 1.1 s | 60 | West Plaguelands's guardian. **Frostbolt** (a 2 s cast, 1.5×, every 9 s); **Frost Nova** (5.5 m all round, 1.2× a blow, 1.7 s to come, every 12 s); **Summon Berserkers** (2 run in at 75%, 50%, 25% health). Blows can't be interrupted |
+| Amnennar the Coldbringer | 1150 | 25 | 1.1 s | 60 | Razorfen Barrow's guardian. **Frostbolt** (a 1.9 s cast, 1.5×, every 8 s); **Frost Nova** (6 m all round, 1.3× a blow, 1.6 s to come, every 11 s); **Frost Spectres** (3 run in at 66%, 33% health). Blows can't be interrupted |
+| Lord Kazzek | 1550 | 33 | 1.25 s | 60 | The Blasted Land's guardian. **Shadow Volley** (6 m all round, 1.3× a blow, 1.7 s to come, every 10 s); **Void Bolt** (a 2 s cast, 1.4×, every 12 s); **Capture Soul** (below 50% health, a 2.8 s cast for 5% of it back, every 26 s); **Supreme** (below 25% health: 1.35× as hard and as fast); **Hounds of the Scar** (2 run in at 60% health). Blows can't be interrupted |
+| Lord Azrethok | 1650 | 30 | 1.2 s | 60 | Desolance's guardian. **Bellow** (5.5 m all round, 1.2× a blow, 1.6 s to come, every 10 s); **Rush** (from 5 m or further, 1.2×, every 13 s); **Enrage** (below 30% health: 1.3× as hard and as fast); **The Coven's Gift** (3 run in at 70%, 35% health). Blows can't be interrupted |
+| Mekgineer Thermaplugg | 1700 | 29 | 1.25 s | 60 | Gnomeragan's guardian. **Steam Blast** (5.5 m all round, 1.3× a blow, 1.7 s to come, every 11 s); **Knock Away** (from 5 m or further, 1.2×, every 13 s); **Rocket** (a 2 s cast, 1.4×, every 12 s); **Open the Vents** (4 run in at 70%, 35% health). Blows can't be interrupted |
+| Vile Priestess Hex | 1100 | 24 | 1.1 s | 60 | The Hinterland's guardian. **Shadow Word: Pain** (a 2 s cast, 1.5×, every 9 s); **Greater Heal** (below 60% health, a 2.8 s cast for 6% of it back, every 24 s); **Guard Me** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
 | The Tyrant King | 1450 | 34 | 1.45 s | 60 | Un'Gora Crater's boss: the oldest devilsaur in the crater, a Tyrant Devilsaur drawn 6.2 m tall, a slow sweeping bite (4 m); two velociraptors rise with him. Can't be interrupted |

@@ -109,7 +109,7 @@ const done = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 export function tessellateScene(scene: THREE.Object3D) {
   scene.traverse(o => {
     const m = o as THREE.Mesh;
-    if (!m.isMesh || /^plate[1-9]\d*_/.test(m.name)) return; // (plate's sheets are built as fine as they need: rounding them only softens their edges)
+    if (!m.isMesh || /^(plate[1-9]|leather)\d*_/.test(m.name)) return; // (plate's sheets and leather's panels are built as fine as they need: rounding them only softens their edges)
     let g = done.get(m.geometry);
     if (!g) { g = tessellate(m.geometry); done.set(m.geometry, g); done.set(g, g); }
     m.geometry = g;
