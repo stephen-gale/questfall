@@ -13,7 +13,7 @@ Writes <out dir>/<move>_<weapon>.png (the Warrior's, one per weapon type) and <o
 at 512 px; the game takes them as 128 px webp in public/abilities/ (system python3 with PIL; Blender's python has none):
     python3 -c "import glob,os;from PIL import Image;[Image.open(f).convert('RGB').resize((128,128),Image.LANCZOS).save('public/abilities/'+os.path.basename(f)[:-4]+'.webp',quality=90) for f in glob.glob('<out dir>/*.png')]"
 """
-import bpy, bmesh, math, os, sys
+import bpy, bmesh, json, math, os, sys
 from mathutils import Vector, Matrix
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
@@ -486,14 +486,19 @@ def wand(size, tilt, at=(0, 0, 0)):
 GAME_ICONS_TS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'ui', 'gameIcons.ts')
 
 
+# The later skills' symbols (game-icons.net, CC BY 3.0, credited in the game), kept here as the game itself never draws them bare.
+SKILL_GLYPHS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'skill_glyphs.json')))
+
+
 def glyph(key, size, mat, at=(0, 0, 0), depth=0.16, tilt=0.0, turn=-12):
     """A game-icons symbol (the one the button used to show; CC BY, credited) raised into a painted relief: its outline
     extruded and bevelled, standing facing the camera, `size` across its longest side."""
     import re, tempfile, addon_utils
     addon_utils.enable('io_curve_svg')
-    m = re.search(r"""['"]?""" + re.escape(key) + r"""['"]?: '([^']+)'""", open(GAME_ICONS_TS).read())
+    if key in SKILL_GLYPHS: d = SKILL_GLYPHS[key]['d']
+    else: d = re.search(r"""['"]?""" + re.escape(key) + r"""['"]?: '([^']+)'""", open(GAME_ICONS_TS).read()).group(1)
     svg = os.path.join(tempfile.gettempdir(), f'glyph_{key}.svg')
-    open(svg, 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><path d="{m.group(1)}"/></svg>')
+    open(svg, 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><path d="{d}"/></svg>')
     before = set(bpy.context.scene.objects)
     bpy.ops.import_curve.svg(filepath=svg)
     new = [o for o in bpy.context.scene.objects if o not in before and o.type == 'CURVE']
@@ -720,9 +725,51 @@ def crack_line(pts, y=-0.5):
             bm.faces.new(vv); bm.to_mesh(me); bm.free()
             c = link(bpy.data.objects.new('crack', me)); c.location = (0, y + dy, 0); me.materials.append(glow_mat('crack', col, st))
 
+
+# The later skills (2026-12-23, src/engine/skills.ts): each its symbol raised in its own colour, with what the move does
+# behind it: a slash, a burst, rings, fire, frost, drops, motes of light. The colours are the button's (layout.ts).
+def _slash(c): return lambda: (crescent(1.75, 0.34, 20, 160, (0, 0.6, -0.1), rgb(c), rgb('#fff4e0')), crescent(1.75, 0.34, 200, 340, (0, 0.6, 0.1), rgb(c), rgb('#fff4e0')))
+def _burst(c): return lambda: spikes(14, 0.6, 2.0, rgb(c), at=(0, 1.0, 0), w=0.15)
+def _rings(c): return lambda: [ring(r, 0, rgb(c), 2.2, thick=0.05, flat=1.0, y=0.25) for r in (1.4, 1.75)]
+def _halo(c): return lambda: ring(1.6, 0, rgb(c), 2.6, thick=0.07, flat=1.0, y=0.25)
+def _fire(c): return lambda: [flame(x, -1.5, h, w, lean, fire_mat(hot=3.0), y=0.7) for x, h, w, lean in [(0, 3.0, 0.8, -0.2), (-0.95, 2.1, 0.55, 0.3), (0.95, 2.2, 0.55, -0.35)]]
+def _frost(c): return lambda: [crystal(math.cos(a) * 1.35, math.sin(a) * 1.35, 0.9, 0.15, math.degrees(a), ice_mat(), y=0.4) for a in [i / 9 * math.tau for i in range(9)]]
+def _drops(c): return lambda: ([drop(x, z, k) for x, z, k in [(1.0, -1.05, 0.2), (-0.95, -1.15, 0.16), (0.65, -1.35, 0.12)]], tint_drops(c))
+def _motes(c): return lambda: [star(x, z, r, rgb(c)) for x, z, r in [(-1.15, 1.05, 0.3), (1.15, 0.95, 0.24), (1.05, -1.1, 0.2), (-1.1, -0.95, 0.16)]]
+def _swirl(c): return lambda: coil(1.9, 0, 2.6, rgb(c), 2.0, 0.08, y=0.7)
+
+
+def _skill(mid, hot, metal, *behind, size=2.6, glow=0.5, rough=0.35, tilt=0.0):
+    c = [int(hot[i:i + 2], 16) for i in (1, 3, 5)]
+    dark = '#%02x%02x%02x' % tuple(int(v * 0.2) for v in c); rim = '#%02x%02x%02x' % tuple(int(v + (255 - v) * 0.55) for v in c)
+    CLASS_MOVES[mid] = (hot, dark, rim, lambda: ([b(rim)() for b in behind], glyph(mid, size, solid('mark', rgb(metal), rough, glow), tilt=tilt)))
+
+
+STEEL, BONE, GOLD = '#c8ccd8', '#ece2cc', '#f0c860'
+for row in [
+    ('whirlwind', '#e8d8b0', STEEL, _slash), ('victoryrush', '#ff9040', STEEL, _halo), ('mortalstrike', '#ff3a2a', STEEL, _drops), ('heroicleap', '#ffb050', '#9a6a40', _burst),
+    ('intimidatingshout', '#d0a060', BONE, _rings), ('concussionblow', '#ffe080', BONE, _motes), ('bladestorm', '#ff6030', '#ffd0a0', _slash),
+    ('aimedshot', '#ffe070', '#c89858', _halo), ('explosiveshot', '#ff8030', '#ffd090', _fire), ('killcommand', '#ff5030', '#b0a090', _burst), ('volley', '#d8c070', '#e8d8b0', _motes),
+    ('disengage', '#70d8ff', '#c8f0ff', _swirl), ('bestialwrath', '#ff4030', '#8a5a3a', _burst), ('chimerashot', '#90e040', '#a0c860', _drops),
+    ('coneofcold', '#90dcff', '#d0f0ff', _frost), ('manashield', '#a070ff', '#c8a8ff', _halo), ('blizzard', '#70c8ff', '#e8f8ff', _frost), ('blink', '#c080ff', '#e8d0ff', _swirl),
+    ('flamestrike', '#ff7020', '#ffb040', _fire), ('presence', '#d090ff', '#e8b8f0', _rings), ('meteor', '#ff5a18', '#ffa040', _burst),
+    ('rupture', '#e02a2a', '#ff5050', _drops), ('ambush', '#a080e0', '#c8c0e0', _motes), ('envenom', '#80d030', '#90c850', _drops), ('gouge', '#e0b060', STEEL, _burst),
+    ('shadowstep', '#8050d0', '#b090f0', _swirl), ('sliceanddice', '#f0d850', STEEL, _slash), ('killingspree', '#ff4040', STEEL, _slash, _drops),
+    ('devouringplague', '#8a50d0', '#a0c060', _drops), ('flashheal', '#fff0a0', '#ffe890', _burst), ('swdeath', '#b040f0', '#d8c0f0', _rings), ('mindsear', '#9050e8', '#d8a0e8', _burst),
+    ('penance', '#ffe890', GOLD, _burst), ('powerinfusion', '#f0c0ff', '#fff0ff', _motes), ('halo', '#ffe070', '#fff0b0', _halo),
+    ('immolate', '#ff6a20', '#ffb050', _fire), ('drainlife', '#70e050', '#e05050', _swirl), ('curseofagony', '#b050e0', '#e0a0ff', _rings), ('seedofcorruption', '#90d040', '#a0d060', _burst),
+    ('chaosbolt', '#60f040', '#c8ffa0', _swirl), ('soulfire', '#ff5020', '#ffd080', _fire), ('inferno', '#60e030', '#b0ff80', _burst),
+    ('magmatotem', '#ff7a20', '#a06a3a', _fire), ('healingstream', '#50c8f0', '#8ab0a0', _rings), ('lavaburst', '#ff5a10', '#ff9a40', _burst), ('windfury', '#a0e0ff', '#e0f8ff', _swirl),
+    ('thunderstorm', '#80b0ff', '#e0ecff', _halo), ('healingwave', '#60e0a0', '#b0f8d8', _motes), ('earthquake', '#c89050', '#b89868', _burst),
+    ('flashoflight', '#fff0a0', '#ffe890', _burst), ('divinestorm', '#ffe080', STEEL, _slash), ('avengersshield', '#ffd860', GOLD, _halo), ('exorcism', '#fff0b0', '#e8ecf8', _burst),
+    ('crusaderstrike', '#ffc850', GOLD, _slash), ('divineshield', '#fff4b0', '#ffe8a0', _halo, _burst), ('avengingwrath', '#ffd040', '#fff4d0', _burst),
+    ('mangle', '#f08a40', '#8a5a3a', _slash), ('rip', '#e03028', BONE, _drops), ('frenziedregeneration', '#70d050', '#c04040', _burst), ('thrash', '#e85030', BONE, _slash),
+    ('wildcharge', '#e0c060', '#8a5a3a', _slash), ('savageroar', '#e0a040', '#d09a50', _rings), ('berserk', '#ff5028', '#c89868', _burst),
+]: _skill(*row, tilt=180 if row[0] in ('whirlwind', 'gouge') else 0) # (their blades point up and to the left, as the rest)
+
 # Every icon faces up and to the left (Steve): the buttons sit bottom right, so they face the action, not away from it.
 # Scenes built moving right are mirrored once rendered.
-MIRROR = {'charge', 'cleave', 'frostbolt', 'missiles', 'wandspec', 'icelance', 'pyroblast', 'shadowbolt', 'pounce', 'hammerjustice'}
+MIRROR = {'charge', 'cleave', 'frostbolt', 'missiles', 'wandspec', 'icelance', 'pyroblast', 'shadowbolt', 'pounce', 'hammerjustice', 'bestialwrath', 'savageroar', 'berserk', 'killcommand', 'ambush', 'devouringplague'}
 
 
 def mirror(path):

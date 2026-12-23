@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { heightAt } from './terrain';
 
 interface Spark { pos: THREE.Vector3; vel: THREE.Vector3; life: number; max: number; colour: THREE.Color; float?: boolean }
-interface Fade { mesh: THREE.Mesh; life: number; max: number; grow: number; opacity: number; spin?: number; key: string; keepGeo: boolean }
+interface Fade { mesh: THREE.Mesh; life: number; max: number; grow: number; opacity: number; spin?: number; key: string; keepGeo: boolean; still?: true }
 
 /** Most sparks alive at once (all drawn in one go). */
 const MAX_SPARKS = 320;
@@ -227,6 +227,17 @@ export class Fx {
     this.sparksAt(to, new THREE.Vector3(0, 0.5, 0), 5, 0xd8c0ff);
   }
 
+  /** A straight streak of light from one spot to another (what leaps from foe to foe). */
+  streak(from: THREE.Vector3, to: THREE.Vector3, colour: number) {
+    const len = from.distanceTo(to); if (len < 0.1) return;
+    const { m: mat, key } = this.basic(colour, 0.9);
+    const mesh = new THREE.Mesh(this.geo('streak', () => new THREE.CylinderGeometry(0.09, 0.03, 1, 6)), mat);
+    mesh.position.copy(from).lerp(to, 0.5); mesh.quaternion.setFromUnitVectors(this.up, this.v3.copy(to).sub(from).normalize());
+    mesh.scale.y = len; this.scene.add(mesh);
+    this.fades.push({ mesh, life: 0.22, max: 0.22, grow: 0, opacity: 0.9, key, keepGeo: true, still: true });
+    this.sparksAt(to, new THREE.Vector3(0, 0.5, 0), 6, colour);
+  }
+
   /** Camera shake: trauma decays, and the shake is its square, so big hits jolt and small ones tick. */
   kick(amount: number) { this.trauma = Math.min(1, this.trauma + amount); }
 
@@ -250,7 +261,7 @@ export class Fx {
     for (const f of this.fades) {
       f.life -= dt;
       const k = 1 - f.life / f.max;
-      f.mesh.scale.setScalar(1 + k * f.grow);
+      if (!f.still) f.mesh.scale.setScalar(1 + k * f.grow);
       (f.mesh.material as THREE.MeshBasicMaterial).opacity = f.opacity * Math.max(0, 1 - k * k);
       if (f.life <= 0) { this.scene.remove(f.mesh); if (!f.keepGeo) f.mesh.geometry.dispose(); this.done(f.key, f.mesh.material as THREE.Material); }
     }

@@ -1,4 +1,5 @@
 import { ABILITIES, TWIN, type AbilityId, type Weapon } from '../engine/tuning';
+import { SKILLS, type SkillId } from '../engine/skills';
 import { asset } from './asset';
 import { gameIcon } from './gameIcons';
 // The button cluster, Diablo Immortal style: Charge big in the bottom-right corner, the other abilities in an arc
@@ -34,6 +35,16 @@ export const ARCHER_GLYPH: Partial<Record<AbilityId, [string, string]>> = {
   // The interrupts
   pummel: ['#d8602a', '#3a1004'], kick: ['#c8b070', '#2a2208'], rebuke: ['#f0d070', '#382806'], bash: ['#c07a40', '#2a1404'], scatter: ['#c8a040', '#2e2006'],
   counterspell: ['#9a5aff', '#1c0838'], silence: ['#b070ff', '#1e0838'], spelllock: ['#70d040', '#0e2a06'], windshear: ['#6ab8ff', '#08204a'],
+  // The later skills (skills.ts), a line a class; what each does in the world is drawn in the same colour (skillFx.ts)
+  whirlwind: ['#e8d8b0', '#2e2b23'], victoryrush: ['#ff9040', '#331c0c'], mortalstrike: ['#ff3a2a', '#330b08'], heroicleap: ['#ffb050', '#332310'], intimidatingshout: ['#d0a060', '#292013'], concussionblow: ['#ffe080', '#332c19'], bladestorm: ['#ff6030', '#331309'],
+  aimedshot: ['#ffe070', '#332c16'], explosiveshot: ['#ff8030', '#331909'], killcommand: ['#ff5030', '#331009'], volley: ['#d8c070', '#2b2616'], disengage: ['#70d8ff', '#162b33'], bestialwrath: ['#ff4030', '#330c09'], chimerashot: ['#90e040', '#1c2c0c'],
+  coneofcold: ['#90dcff', '#1c2c33'], manashield: ['#a070ff', '#201633'], blizzard: ['#70c8ff', '#162833'], blink: ['#c080ff', '#261933'], flamestrike: ['#ff7020', '#331606'], presence: ['#d090ff', '#291c33'], meteor: ['#ff5a18', '#331204'],
+  rupture: ['#e02a2a', '#2c0808'], ambush: ['#a080e0', '#20192c'], envenom: ['#80d030', '#192909'], gouge: ['#e0b060', '#2c2313'], shadowstep: ['#8050d0', '#191029'], sliceanddice: ['#f0d850', '#302b10'], killingspree: ['#ff4040', '#330c0c'],
+  devouringplague: ['#8a50d0', '#1b1029'], flashheal: ['#fff0a0', '#333020'], swdeath: ['#b040f0', '#230c30'], mindsear: ['#9050e8', '#1c102e'], penance: ['#ffe890', '#332e1c'], powerinfusion: ['#f0c0ff', '#302633'], halo: ['#ffe070', '#332c16'],
+  immolate: ['#ff6a20', '#331506'], drainlife: ['#70e050', '#162c10'], curseofagony: ['#b050e0', '#23102c'], seedofcorruption: ['#90d040', '#1c290c'], chaosbolt: ['#60f040', '#13300c'], soulfire: ['#ff5020', '#331006'], inferno: ['#60e030', '#132c09'],
+  magmatotem: ['#ff7a20', '#331806'], healingstream: ['#50c8f0', '#102830'], lavaburst: ['#ff5a10', '#331203'], windfury: ['#a0e0ff', '#202c33'], thunderstorm: ['#80b0ff', '#192333'], healingwave: ['#60e0a0', '#132c20'], earthquake: ['#c89050', '#281c10'],
+  flashoflight: ['#fff0a0', '#333020'], divinestorm: ['#ffe080', '#332c19'], avengersshield: ['#ffd860', '#332b13'], exorcism: ['#fff0b0', '#333023'], crusaderstrike: ['#ffc850', '#332810'], divineshield: ['#fff4b0', '#333023'], avengingwrath: ['#ffd040', '#33290c'],
+  mangle: ['#f08a40', '#301b0c'], rip: ['#e03028', '#2c0908'], frenziedregeneration: ['#70d050', '#162910'], thrash: ['#e85030', '#2e1009'], wildcharge: ['#e0c060', '#2c2613'], savageroar: ['#e0a040', '#2c200c'], berserk: ['#ff5028', '#331008'],
 };
 /** The buttons' icons: game-icons.net (credited), except Charge's two chevrons, which Steve chose. */
 /** Icons painted in Blender from the game's own weapon models (`scripts/blender/ability_icons.py`): one
@@ -47,6 +58,7 @@ export const PAINTED_ONE: ReadonlySet<AbilityId> = new Set<AbilityId>([
   'fireblast', 'frostbolt', 'missiles', 'ignite', 'weakness', 'wandspec', 'nova', 'icelance', 'pyroblast',
   'cheapshot', 'sinister', 'bladeflurry', 'garrote', 'expose', 'riposte', 'fanofknives', 'eviscerate',
   'bite', 'chainlightning', 'claw', 'consecration', 'corruption', 'crusader', 'deathcoil', 'demon', 'drainsoul', 'earthbind', 'earthshock', 'elemastery', 'faeriefire', 'flameshock', 'frostshock', 'hammerjustice', 'hammerwrath', 'holyfire', 'holynova', 'holywrath', 'howl', 'judgement', 'lightningbolt', 'mindblast', 'mindflay', 'pounce', 'psychicscream', 'pwshield', 'rainoffire', 'rake', 'reckoning', 'roar', 'sealcommand', 'searing', 'shadowbolt', 'shadowburn', 'shadowvuln', 'shred', 'smite', 'stormstrike', 'swipe', 'swpain', 'weaving',
+  ...Object.keys(SKILLS) as SkillId[], // (the later skills)
 ]);
 export const ABILITY_ICON = (id: AbilityId, weapon: Weapon = 'sword') => asset(`abilities/${PAINTED_ONE.has(id) ? id : `${id}_${ICON_WEAPONS.includes(weapon) ? weapon : 'sword'}`}.webp`);
 /** A small second glyph in a move's corner, saying what it does to its target (none now). */

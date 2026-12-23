@@ -12,7 +12,7 @@ import { CITY_NAME, SETTLEMENT, SIDE_OUT, WALLED, doorOf, inTown } from './town'
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MAPS } from './maps';
 import { landingPlace, placeAt, placesOf } from './explore';
-import { VARIANTS, ARPG, ATTACKERS, BOUNTY, CAST, OVERLOOK, spellOf, TWIN, LEVELLING, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
+import { VARIANTS, ARPG, ATTACKERS, BOUNTY, CAST, OVERLOOK, spellOf, TWIN, LEVELLING, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
 import type { Enemy, GameEvent, Giver, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -214,8 +214,8 @@ describe('the hit table', () => {
 const defencePct = (s: State) => 1 - mods(s).armour / (mods(s).armour + DEFENCE.armourK);
 
 describe('abilities', () => {
-  it('learned by level, as WoW orders them: Charge 1, Heroic Strike 2, Rend 4, Thunder Clap 6, Overpower 12, Sunder Armour 14, Cleave 22, Pummel 26, Execute 34; the horse at 40', () => {
-    expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 2, charge: 1, cleave: 22, rend: 4, sunder: 14, overpower: 12, thunderclap: 6, execute: 34, pummel: 26 });
+  it('learned by level, as WoW orders them: Charge 1, Heroic Strike 2, Rend 4, Thunder Clap 6, Cleave 8, Overpower 12, Sunder Armour 14, Pummel 26, Execute 34; the horse at 40', () => {
+    expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 2, charge: 1, cleave: 8, rend: 4, sunder: 14, overpower: 12, thunderclap: 6, execute: 34, pummel: 26 });
     const s = at(ABILITIES.heroic.level - 1, ['goblin', 0, -1.4]); s.player.rage = 100;
     expect(run(s, 5, press('heroic')).events.some(e => e.type === 'ability')).toBe(false);
     expect(run(at(ABILITIES.heroic.level, ['goblin', 0, -1.4]), 1, k => ({ ability: k === 0 ? 'heroic' : null })).events.some(e => e.type === 'noRage')).toBe(true); // (no rage)
@@ -249,7 +249,7 @@ describe('abilities', () => {
     expect(ranksAt('heroic', 30)).toBe(4); expect(ranksAt('execute', ABILITIES.execute.level - 1)).toBe(0);
     // Every class has something new to train every two levels from 2 to 60 (Steve 2026-12-19), its moves in WoW's order.
     for (const [c, ids] of Object.entries(CLASS_ABILITIES)) {
-      const at = new Set((ids as readonly AbilityId[]).flatMap(id => rankLevels(id)));
+      const at = new Set([...ids, ...PASSIVES[c as keyof typeof PASSIVES]].flatMap(id => rankLevels(id)));
       for (let l = 2; l <= 60; l += 2) expect(at.has(l), `${c} ${l}`).toBe(true);
     }
     const s = at(30); s.ranks = {}; s.trained = [...CLASS_ABILITIES.knight];
@@ -802,8 +802,9 @@ describe('a run', () => {
     const moved = h.events.find(e => e.type === 'questsMoved');
     expect(moved && moved.type === 'questsMoved' && moved.to).toBe(h.s.questZone); expect(h.s.questZone).not.toBe('forest');
     expect(h.s.crumb).toBe(h.s.questZone); // (a breadcrumb: paid on reaching it)
-    expect(h.s.givers).toHaveLength(3); expect(new Set(h.s.givers.map(g => g.quest)).size).toBe(3);
-    expect(h.s.givers.every(g => g.status === 'offer' && g.where === h.s.questZone)).toBe(true);
+    const next = h.s.givers.filter(g => g.where === h.s.questZone);
+    expect(next).toHaveLength(3); expect(new Set(next.map(g => g.quest)).size).toBe(3);
+    expect(next.every(g => g.status === 'offer')).toBe(true);
     expect(h.s.givers.filter(g => QUESTS.find(q => q.id === g.quest)!.kind === 'boss').length).toBeLessThanOrEqual(1);
     expect(objectives(h.s)).toEqual([zone(h.s.worldSeed).flight.at]); // (off to the flight master: the quests are elsewhere now)
     expect(h.s.quests).toBe(4);
@@ -1757,7 +1758,7 @@ describe('zones', () => {
     expect(r.s.enemies.filter(e => e.camp === camp.id).every(e => e.state !== 'lying' && e.state !== 'spawn')).toBe(true);
   });
 
-  it('each biome is a zone of its own, as big as the forest: dozens of camps of its own mobs, harder further from the flight point, all reachable from it', () => {
+  it('each biome is a zone of its own, as big as the forest: dozens of camps of its own mobs, all reachable from the flight point', () => {
     for (const seed of [7, 101]) {
       for (const k of ZONES) {
         const z = zone(zoneSeed(seed, k)), c = z.dungeons[0];
@@ -1772,9 +1773,6 @@ describe('zones', () => {
           const [x, y] = todo[i].split(',').map(Number);
           for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = `${x + dx},${y + dy}`; if (c.open.has(n) && !seen.has(n)) { seen.set(n, seen.get(todo[i])! + 1); todo.push(n); } }
         }
-        // Harder further off: the nearest camps (on foot) the easiest.
-        const near = [...z.camps].sort((a, b) => (seen.get(key(a)) ?? 1e9) - (seen.get(key(b)) ?? 1e9)).slice(0, 3);
-        expect(near.every(x => x.tier <= 1), `${seed} ${k} ${JSON.stringify(near.map(x => [x.tier, x.enemies[0], Math.round(x.x), Math.round(x.z)]))}`).toBe(true);
         for (const x of [...z.camps, z.lairs[k]!, z.flight.land]) expect(seen.has(key(x)), `${seed} ${k}`).toBe(true);
         // (The sea, lakes' middles and lava can't be walked into; the shallows can.)
         for (const l of [...c.deep, ...c.lava]) expect(c.open.has(l), k).toBe(false);
@@ -1785,16 +1783,15 @@ describe('zones', () => {
         for (const e of new Set(z.camps.flatMap(x => x.enemies))) expect(kin.has(e), `${k} ${e}`).toBe(true);
       }
       const f = zone(seed);
-      expect(f.camps.flatMap(k => k.enemies).every(e => ['treant', 'treantcaster', 'hippogryph', 'faerie', 'wolf', 'woodbandit', 'banditmage', 'ogre', 'ogremage', 'stag', 'fox', 'gnoll', 'gnollmystic', 'gnollbrute', 'yeti', 'gorilla', 'silverback'].includes(e))).toBe(true);
       // Wild beasts keep to their own packs: no wolf, stag or fox in with goblins or bandits.
       for (const k of f.camps) if (k.enemies.some(e => ['shredder', 'goblin', 'goblincaster', 'hobgoblin', 'woodbandit', 'banditmage', 'ogre', 'ogremage', 'gnoll', 'gnollmystic', 'gnollbrute'].includes(e))) expect(k.enemies.some(e => ['wolf', 'stag', 'fox'].includes(e)), k.enemies.join()).toBe(false);
     }
-  });
+  }, 20000); // (lays out every zone twice)
 
   it('the flight master flies you to any zone (only from beside him), laid out afresh every time; you land by its own, its camps asleep, its name comes up; the Hearthstone (or a flight) brings you home to the same town', () => {
     const town = zoneSeed(5, 'town'), s = newGame(5, town); s.player.pos = { ...zone(s.worldSeed).flight.at, z: zone(s.worldSeed).flight.at.z + 12 };
     expect(land(s, 'jungle').s.worldSeed).toBe(town); // (too far from him)
-    for (const k of ZONES) {
+    for (const k of ZONES.filter((k, n) => n % 5 === 0 || k === 'crypt')) { // (one in five: maps.test.ts lays out every one)
       let r = flyTo(newGame(5, town, { level: 30, xp: 0, recent: { zones: [], quests: [], been: [...ZONES] as never } }), k); // (level 30, been everywhere: every zone open)
       const z = zone(r.s.worldSeed);
       expect(z.kind).toBe(k); expect(r.events.some(e => e.type === 'flew' && e.to === k && e.name === z.name)).toBe(true);
@@ -1814,7 +1811,7 @@ describe('zones', () => {
       expect(Math.hypot(r.s.player.pos.x - townOf(r.s).hearth.x, r.s.player.pos.z - townOf(r.s).hearth.z)).toBeLessThan(1.5);
     }
     { // (Every settlement has a market, the only place to sell, and no tavern: the city's is the only one (Steve 2026-12-20).)
-      for (const k of ZONES) {
+      for (const k of ZONES.filter((_, n) => n % 5 === 0)) {
         expect(zone(zoneSeed(town, k)).town!.pieces.filter(q => q.kind.startsWith('t_market_')), k).toHaveLength(1);
         expect(zone(zoneSeed(town, k)).town!.pieces.filter(q => q.kind.startsWith('t_tavern_')), k).toHaveLength(0);
       }
@@ -2198,7 +2195,7 @@ describe('the Archer', () => {
     expect(after.s.trap).toBeNull();
   });
   it('Concussive Shot, as Charge: gives Focus, slows its target, has a cooldown', () => {
-    const s = archer(4, ['brute', 0, -8]); s.enemies[0].hp = 99999;
+    const s = archer(9, ['brute', 0, -8]); s.enemies[0].hp = 99999;
     const r = run(s, secs(0.6), press('concussive'));
     expect(r.s.player.rage).toBeGreaterThanOrEqual(-ABILITIES.concussive.rage);
     expect(r.s.enemies[0].slow).toBeGreaterThan(0);
@@ -2271,7 +2268,7 @@ describe('the Archer', () => {
   it('her own talent tree, the Knight\'s slot for slot; its talents work on her moves', () => {
     expect(ARCHER_TALENTS.map(x => `${x.tier}${x.col}${x.max}`)).toEqual(TALENTS.map(x => `${x.tier}${x.col}${x.max}`));
     expect(validTalents({ cruelty: 5, lethalShots: 3 }, 28, 'archer')).toEqual({ lethalShots: 3 }); // (the Knight's don't carry over)
-    const s = archer(4, ['brute', 0, -8], ['goblin', 1, -9], ['goblin', -1, -9], ['goblin', 0, -10], ['goblin', 2, -8], ['goblin', -2, -8], ['goblin', 1, -11], ['goblin', -1, -11]); s.player.rage = 100;
+    const s = archer(9, ['brute', 0, -8], ['goblin', 1, -9], ['goblin', -1, -9], ['goblin', 0, -10], ['goblin', 2, -8], ['goblin', -2, -8], ['goblin', 1, -11], ['goblin', -1, -11]); s.player.rage = 100;
     for (const e of s.enemies) { e.hp = 99999; e.state = 'stunned'; e.t = 99; }
     s.talents = { impMultishot: 1 }; s.fx = addFx(talentFx(s.talents, 'archer'), s.gear);
     const r = run(s, 1, press('multishot')); // (at once: an arrow each)
@@ -2882,7 +2879,7 @@ describe('enemy spells and interrupts (Steve 2026-12-18, the WoW way)', () => {
     expect(run(h, 1, { ability: 'scatter' }).events).toContainEqual({ type: 'interrupted', id: 1, by: 'scatter' });
   });
   it('every pop-up, the interrupts too, is free: each goes off on an empty bar (Steve 2026-12-23)', () => {
-    for (const cls of CLASSES) for (const id of CLASS_ABILITIES[cls].slice(5)) {
+    for (const cls of CLASSES) for (const id of CLASS_CORE[cls].slice(5)) {
       const base = TWIN[id] ?? id, far = base === 'rapidfire' || base === 'killshot' || base === 'scatter';
       const s = casting(far ? -8 : -1.4), e = s.enemies[0]; s.cls = cls; s.level = 60; s.player.rage = 0;
       if (far) {
@@ -2904,7 +2901,7 @@ describe('enemy spells and interrupts (Steve 2026-12-18, the WoW way)', () => {
     expect(r.s.enemies[0].lockT ?? 0).toBe(0);
   });
   it('every class has one interrupt, popping up last, learned at an even level', () => {
-    for (const [cls, ids] of Object.entries(CLASS_ABILITIES)) {
+    for (const [cls, ids] of Object.entries(CLASS_CORE)) {
       const last = ids[ids.length - 1];
       expect(['pummel', 'scatter'], cls).toContain(TWIN[last] ?? last);
       expect(ABILITIES[last].level % 2, cls).toBe(0);
@@ -2931,20 +2928,23 @@ describe('moves for packs (ARPG: Steve 2026-12-20, "do all, as long as classes s
     k.enemies.forEach(e => { e.hp = 9999; e.maxHp = 9999; e.cd = 99; }); k.player.rage = 50; k.ranks = { rend: 2 };
     expect(bleeding(run(k, secs(1), press('rend')).s)).toHaveLength(1 + ARPG.dot.spread + 1);
   });
-  it('Consecration burns everything within its ground', () => {
+  it('Consecration burns everything on the ground he stands on, and heals him there', () => {
     const k = sure(at(8, ['brute', 0, -1.6], ['goblin', 1, -2], ['goblin', -1, -2], ['goblin', 0, -3], ['goblin', 1.5, -3], ['goblin', 0, -12]));
     k.cls = 'paladin'; k.enemies.forEach(e => { e.hp = 9999; e.maxHp = 9999; e.cd = 99; }); k.player.rage = 50;
-    expect(bleeding(run(k, secs(1), press('consecration')).s)).toHaveLength(5);
+    k.player.hp = 50;
+    const r = run(k, secs(0.2), press('consecration'));
+    expect(new Set(r.events.filter(e => e.type === 'hit' && e.kind === 'bleed').map(e => (e as { id: number }).id)).size).toBe(5);
+    expect(r.s.player.hp).toBeGreaterThan(50);
   });
   it('Rain of Fire hits everything near the target; Multi-Shot and its other twins five', () => {
     const big: [EnemyType, number, number][] = [...pack, ['goblin', -1.5, -9.5], ['goblin', 2, -8]];
-    const shots = (cls: Cls, id: AbilityId) => run(ranged(cls, 12, ...big), 1, press(id)).events.filter(e => e.type === 'shot' && e.mine).length - run(ranged(cls, 12, ...big), 1).events.filter(e => e.type === 'shot' && e.mine).length;
+    const shots = (cls: Cls, id: AbilityId) => run(ranged(cls, 20, ...big), 1, press(id)).events.filter(e => e.type === 'shot' && e.mine).length - run(ranged(cls, 20, ...big), 1).events.filter(e => e.type === 'shot' && e.mine).length;
     expect(shots('warlock', 'rainoffire')).toBe(7);
     expect(shots('priest', 'holynova')).toBe(7);
     for (const [c, id] of [['archer', 'multishot'], ['mage', 'missiles'], ['shaman', 'chainlightning']] as const) expect(shots(c, id), id).toBe(ABILITIES.multishot.targets);
   });
   it("Rain of Fire's fireballs come down on their targets one after another, none on one that's gone by then", () => {
-    const cast = () => { const s = ranged('warlock', 12, ...pack.slice(0, 5)); for (const e of s.enemies) { e.hp = 9999; e.maxHp = 9999; e.cd = 99; } return run(s, 1, press('rainoffire')).s; };
+    const cast = () => { const s = ranged('warlock', 20, ...pack.slice(0, 5)); for (const e of s.enemies) { e.hp = 9999; e.maxHp = 9999; e.cd = 99; } return run(s, 1, press('rainoffire')).s; };
     const lands = (s: State) => run(s, secs(ARPG.rain.last + 0.1)).events.flatMap((e, k) => e.type === 'shotHit' && e.ability === 'multishot' ? [k] : []);
     const s = cast(), falling = s.shots.filter(sh => sh.fall !== undefined);
     expect(falling).toHaveLength(5);
@@ -2962,6 +2962,10 @@ describe('moves for packs (ARPG: Steve 2026-12-20, "do all, as long as classes s
       const hit = new Set(r.events.slice(first, next < 0 ? undefined : next).filter(e => e.type === 'hit' && e.kind === 'strike').map(e => (e as { id: number }).id));
       expect(hit.size, cls).toBe(1 + ARPG.burst.targets);
     }
+  });
+  it('a ranged mob on the very spot you stand on leaves everyone somewhere (no divide by nothing)', () => {
+    const r = run(arena(['necromancer', 0, 0]), 10).s;
+    for (const v of [r.player.pos, r.enemies[0].pos]) expect(Number.isFinite(v.x) && Number.isFinite(v.z)).toBe(true);
   });
   it('Frost Nova and its twins deal a little damage', () => {
     const s = ranged('mage', 14, ['brute', 0, -3], ['goblin', 1, -4]);

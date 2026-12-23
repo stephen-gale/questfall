@@ -73,6 +73,7 @@ export const BLOB_MAT = (() => {
 export function blobMesh(r: number) {
   const m = new THREE.Mesh(new THREE.CircleGeometry(r * 2, 24), BLOB_MAT);
   m.rotation.x = -Math.PI / 2; m.position.y = 0.015; m.renderOrder = 2; // (after the paving and dirt sheets, renderOrder -0.5, or they hide it)
+  m.geometry.computeBoundingSphere(); m.geometry.boundingSphere!.radius += 10; // (the hills lift it in the shader: it blinked out near the screen's edge)
   return m;
 }
 
@@ -123,18 +124,18 @@ const TONES: Partial<Record<ZoneKind, Tone>> = {
   mulgore: { ground: [1.18, 1.1, 0.72] },
   arathi: { ground: [1.4, 1.1, 0.72], gain: [1.02, 1, 0.94] },
   hillsbrad: { ground: [1.12, 1, 0.8] },
-  silverpine: { ground: [0.8, 1.15, 0.9], gain: [0.94, 1.06, 0.92] },
-  tirisfal: { ground: [1.05, 1.15, 0.72], gain: [1.02, 1.06, 0.84] },
+  silverpine: { ground: [0.9, 1.5, 0.95], gain: [0.94, 1.06, 0.92] },
+  tirisfal: { ground: [1.1, 1.35, 0.6], gain: [1.02, 1.06, 0.84] },
   deadwind: { ground: [1.25, 1.1, 0.95], gain: [1.03, 1, 0.92], sat: 0.6 },
   epl: { ground: [1.3, 0.92, 0.72], gain: [1.05, 0.97, 0.9] },
   badlands: { ground: [1.1, 0.95, 0.75] },
   blastedlands: { ground: [1.2, 0.72, 0.62], gain: [1.08, 0.92, 0.88] },
   durotar: { ground: [1.2, 0.9, 0.68], gain: [1.03, 0.98, 0.92] },
-  thousandneedles: { ground: [1.15, 1.06, 0.88], gain: [1.02, 1, 0.94] },
+  thousandneedles: { ground: [1.3, 1.35, 1.3], gain: [1.04, 1.04, 1.0], sat: 0.85 },
   desolace: { ground: [0.92, 0.95, 0.98], gain: [0.96, 0.98, 1.02], sat: 0.5 },
   searinggorge: { ground: [0.95, 0.85, 0.82], gain: [0.98, 0.95, 0.95], sat: 0.8 },
-  wetlands: { ground: [0.88, 1.22, 0.7], gain: [0.98, 1.05, 0.92], sat: 1.12 },
-  dustwallow: { ground: [1.05, 0.92, 0.78], sat: 0.85 },
+  wetlands: { ground: [1.2, 1.6, 0.9], gain: [1.12, 1.2, 1.05], sat: 1.12 },
+  dustwallow: { ground: [1.35, 1.2, 1.0], gain: [1.12, 1.1, 1.05], sat: 0.85 },
   teldrassil: { ground: [0.88, 1.02, 1.15], gain: [0.98, 0.96, 1.06], sat: 1.1 },
   darkshore: { ground: [0.8, 0.98, 1.08], gain: [0.94, 1, 1.03], sat: 0.7 },
   moonglade: { ground: [0.85, 1.25, 0.9], gain: [0.95, 1.06, 0.98], sat: 1.05 },

@@ -1,7 +1,7 @@
 // The mini map: a round window in the top-right corner, north always up, the warrior a dot in the middle with an
 // arrow the way he faces, showing the paths, the town and the areas round him. The whole world is drawn once per
 // world (2 px a metre) and the window just shows the part round him each frame.
-import { CELL, WORLD, type Zone, tarry } from '../engine/world';
+import { CELL, WORLD, type Zone, tarOf } from '../engine/world';
 import { inTown } from '../engine/town';
 import type { Vec } from '../engine/types';
 import type { Place } from '../engine/explore';
@@ -76,7 +76,7 @@ export class MiniMap {
       for (const k of d.open) {
         const [cx, cz] = k.split(',').map(Number);
         const [px, py] = at(cx * CELL, cz * CELL);
-        g.fillStyle = d.water.has(k) ? (tarry(d) ? '#141010' : d.kind === 'cove' ? '#8ccfc8' : '#4f8496') : c.open; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5);
+        g.fillStyle = d.water.has(k) ? (tarOf(d).has(k) ? '#141010' : d.kind === 'cove' ? '#8ccfc8' : '#4f8496') : c.open; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5);
       }
       // (Woods you can walk through: between the two.)
       g.fillStyle = c.open; g.globalAlpha = 0.4;

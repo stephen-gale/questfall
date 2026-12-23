@@ -12,7 +12,7 @@ import { bearing, inbound, zoneRect } from '../engine/sim';
 import { ARPG, FLIGHT, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import { AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
-import { CELL, campFire, cellProps, tarry, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type ZoneKind } from '../engine/world';
+import { CELL, campFire, cellProps, tarOf, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type ZoneKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import { QUESTS, con, killQuest, type Con } from '../engine/talents';
 import { GAME_ICONS, ICON_TURN, TURN_MATRIX } from './gameIcons';
@@ -21,6 +21,8 @@ import type { Enemy, GameEvent, Shot, State, Vec } from '../engine/types';
 import { buzz, groundOf, missileOf, sfx } from './audio';
 import { Fx } from './fx';
 import { Meteors } from './meteors';
+import { SkillFx, skillColour } from './skillFx';
+import { skillOf, type SkillId } from '../engine/skills';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { KODO_COATS, attach, figureOf, flash, loop, makeFigure, makeProp, once, ready, request, runAndScrub, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
@@ -29,6 +31,7 @@ import { Folk, type Contact, type GiverMark } from './folk';
 import { QuestThings } from './questThings';
 import { Chests } from './chests';
 import { Usable, type UsablePiece } from './usable';
+import { Eye } from './cull';
 import { SEE, SEE_RING, SIGHT, WorldView, loadProp, propGroup } from './world';
 import { Sky } from './sky';
 import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, U, applyLook, applyTone, blobMesh, gradeColour, markMob, outline, outlineFor, showOutlines } from './gfx';
@@ -45,8 +48,8 @@ function clipTime(t: number, windup: number, rest: number, from: number, impact:
 interface EnemyView {
   fig: Figure; type: EnemyType; shadow: THREE.Mesh;
   zone: THREE.Group; zoneFill: THREE.Mesh;
-  stars: THREE.Group; bar: THREE.Group; barFill: THREE.Mesh; lvl: THREE.Mesh; lvlKey: string; quest: THREE.Mesh; debuffs: Record<Debuff, THREE.Mesh>; order: Debuff[]; had?: Record<Debuff, number>; // had: how much of each was left last frame, to see one go on
-  // debuffs: Rend's and Sunder Armour's icons over the bar, in the order they went on // quest: the sword by its level (one of the quest's mobs)
+  stars: THREE.Group; bar: THREE.Group; barFill: THREE.Mesh; lvl: THREE.Mesh; lvlKey: string; quest: THREE.Mesh; debuffs: THREE.Mesh[]; order: Debuff[]; had?: Map<Debuff, number>; // had: how much of each was left last frame, to see one go on
+  // debuffs: the icons over the bar, `order` in the order they went on (at most DEBUFFS_SHOWN) // quest: the sword by its level (one of the quest's mobs)
   /** Animation time saved up while it's far off (its animation is stepped less often there). */
   animDt: number;
   flashT: number; last: string; lastPos: THREE.Vector2; deadT: number; spawnT: number; lain: boolean; // lain: was lying on the crypt floor (so it gets up rather than climbing out)
@@ -103,8 +106,9 @@ const SPELL_LOOKS: Partial<Record<ClassId, SpellLook>> = {
 const SPELL_LOOK: SpellLook = SPELL_LOOKS.mage!;
 /** The four debuffs' places over a bar, by the base classes' moves (Rend, Sunder Armour, Poison Sting, Hunter's Mark):
  *  each class shows its own twin's icon there (the Mage's Ignite for Poison Sting, the Rogue's Garrote for Rend…). */
-type Debuff = 'rend' | 'sunder' | 'sting' | 'mark';
-const DEBUFFS: Debuff[] = ['rend', 'sunder', 'sting', 'mark'];
+type Debuff = 'rend' | 'sunder' | 'sting' | 'mark' | SkillId; // (and a later skill's burn or bleed, by its own name)
+/** Most debuffs' icons over one bar. */
+const DEBUFFS_SHOWN = 6;
 /** How far over the warrior's feet his health and rage bars sit (m). */
 const VITALS_HEIGHT = 2.25;
 const GUIDE = { side: 26, top: 110, bottom: 300 };
@@ -530,11 +534,14 @@ export class View {
   private lastStep: { x: number; z: number; walked: number } | null = null; // footsteps: where he last was and how far he's walked since
   private shots = new Map<number, THREE.Object3D>();
   private meteors!: Meteors;
+  private skillFx!: SkillFx;
   private bang: THREE.Sprite;
   /** The active quest's golden arrow head, round him on the side the way there leaves (questArrow). */
   private qArrow = document.getElementById('qarrow')!;
   private trail: SwordTrail;
   private time = 0;
+  /** What's on the screen, so only that's drawn (cull.ts). */
+  private eye = new Eye();
   /** Frames drawn (far mobs' animations step on some of them). */
   private frameN = 0;
 
@@ -578,6 +585,7 @@ export class View {
     void document.fonts?.ready.then(() => { this.tags.clear(); for (const v of this.enemies.values()) v.lvlKey = ''; });
     this.fx = new Fx(this.scene, this.camera, popLayer);
     this.meteors = new Meteors(this.scene, this.fx);
+    this.skillFx = new SkillFx(this.scene, this.fx);
     this.fx.warm(this.renderer);
     this.player = makeFigure('knight');
     this.scene.add(this.player.root);
@@ -629,6 +637,7 @@ export class View {
     for (const v of this.enemies.values()) showOutlines(v.fig.root); // (the mobs' outlines: gfx.ts STANDOUT)
     const sz = this.renderer.getSize(new THREE.Vector2()); this.fitRatio(sz.x, sz.y); this.renderer.setSize(sz.x, sz.y, false);
     this.world?.cover.refresh();
+    this.eye.again();
   }
 
   /** Where on screen (px) to put the health and rage bars: just over the warrior's head. */
@@ -897,6 +906,7 @@ export class View {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    this.eye.again();
   }
 
   /** Everything round the start ready to show (the town's scenery and its folk), so nothing pops in. */
@@ -1062,6 +1072,7 @@ export class View {
     const fig = enemyFigure(e.type, coatOf(e));
     if (e.rare) fig.body.scale.multiplyScalar(RARE.size); // (a rare elite: drawn bigger)
     if (e.named) fig.body.scale.multiplyScalar(WANTED.size); // (a Wanted outlaw: a little bigger)
+    fig.body.userData.grown = (e.rare ? RARE.size : 1) * (e.named ? WANTED.size : 1);
     if (e.torch || (TORCHBEARERS.has(e.type) && e.id % 3 === 0)) this.torchIn(fig); // (the outlaws: one in three carries a torch)
     markMob(fig.materials); // (lit apart from the world, so it stands out: gfx.ts STANDOUT)
     outline(fig.body); // (a thin dark outline, so it stands out from the ground: gfx.ts STANDOUT)
@@ -1105,12 +1116,12 @@ export class View {
     const quest = new THREE.Mesh(this.lvlGeo, this.questMat);
     quest.scale.setScalar(0.8); quest.position.set(-0.4 - LEVEL_TAG * 1.25, 0, 0.002); quest.renderOrder = 12; quest.visible = false;
     // The debuffs (Rend, Sunder Armour): icons in a row on the bar's top edge while they last, in the order they went on.
-    const debuffs = Object.fromEntries(DEBUFFS.map(id => {
-      const m = new THREE.Mesh(this.lvlGeo, this.debuffMat(ownMove(this.cls, id)));
+    const debuffs = Array.from({ length: DEBUFFS_SHOWN }, () => {
+      const m = new THREE.Mesh(this.lvlGeo, this.debuffMat(ownMove(this.cls, 'rend')));
       m.scale.setScalar(0.85); m.position.set(0.3, LEVEL_TAG * 0.62, 0.003); m.renderOrder = 12; m.visible = false;
-      return [id, m];
-    })) as unknown as Record<Debuff, THREE.Mesh>;
-    bar.add(bg, barFill, lvl, quest, ...Object.values(debuffs));
+      return m;
+    });
+    bar.add(bg, barFill, lvl, quest, ...debuffs);
     bar.position.y = stars.position.y + 0.25;
     bar.visible = false;
     fig.root.add(bar);
@@ -1204,23 +1215,24 @@ export class View {
       // sight since the view went further cost little: at that size nobody sees the difference.)
       v.animDt += dt;
       const far = Math.hypot(x - this.camera.position.x, z - this.camera.position.z), every = far > 75 ? 4 : far > 45 ? 2 : 1;
-      if ((this.frameN + e.id) % every === 0) { v.fig.mixer.update(v.animDt); v.animDt = 0; }
+      if (v.fig.root.visible && (this.frameN + e.id) % every === 0) { v.fig.mixer.update(v.animDt); v.animDt = 0; } // (off the screen, not at all: caught up as it comes on, below)
       v.flashT = Math.max(0, v.flashT - realDt);
       const shine = e.state === 'dead' && v.flashT <= 0 && (!!e.loot?.length || !!e.items?.length) && v.deadT >= 0.6; // (a body with loot in it glows, pulsing)
       flash(v.fig, v.flashT > 0 ? 0.55 : shine ? 0.32 + Math.sin(this.time * 3.5) * 0.14 : e.state === 'staggered' ? 0.25 + Math.sin(this.time * 18) * 0.15 : 0, shine ? this.lootColour(e) : e.state === 'staggered' && v.flashT <= 0 ? 0xffd040 : 0xffffff);
       v.bar.visible = e.state !== 'dead' && e.state !== 'lying' && !this.plated.has(e.id); // (those with a nameplate show it instead: plateAt)
       v.barFill.scale.x = Math.max(0.001, e.hp / e.maxHp);
       // Debuffs on: added to the end of the row as they go on, dropped as they wear off.
-      for (const [id, on] of [['rend', e.bleed > 0 && !e.poison], ['sunder', e.sunderT > 0], ['sting', e.bleed > 0 && !!e.poison], ['mark', (e.markT ?? 0) > 0]] as [Debuff, boolean][]) {
-        const k = v.order.indexOf(id);
-        if (on && k < 0) v.order.push(id); else if (!on && k >= 0) v.order.splice(k, 1);
+      const left = new Map<Debuff, number>([['rend', e.poison ? 0 : e.bleed], ['sunder', e.sunderT], ['sting', e.poison ? e.bleed : 0], ['mark', e.markT ?? 0]]), had = v.had;
+      for (const d of e.dots ?? []) left.set(d.id, d.n);
+      v.order = v.order.filter(id => (left.get(id) ?? 0) > 0);
+      for (const [id, n] of left) if (n > 0) {
+        if (!v.order.includes(id)) v.order.push(id);
+        // (Sunder and the mark come again with every blow, so only their first pops.)
+        const was = had?.get(id) ?? 0;
+        if (had && e.state !== 'dead' && (was <= 0 || (n > was && id !== 'sunder' && id !== 'mark'))) this.gone.push({ id: e.id, debuff: id });
       }
-      const left = { rend: e.poison ? 0 : e.bleed, sting: e.poison ? e.bleed : 0, sunder: e.sunderT, mark: e.markT ?? 0 }, had = v.had;
-      // (Sunder and the mark come again with every blow, so only their first pops.)
-      if (had && e.state !== 'dead') for (const id of DEBUFFS) if (left[id] > 0 && (had[id] <= 0 || (left[id] > had[id] && (id === 'rend' || id === 'sting')))) this.gone.push({ id: e.id, debuff: id });
       v.had = left;
-      for (const id of DEBUFFS) v.debuffs[id].visible = false;
-      v.order.forEach((id, k) => { const m = v.debuffs[id]; m.visible = true; m.material = this.debuffMat(ownMove(this.cls, id)); m.position.x = 0.3 + k * LEVEL_TAG * 0.9; });
+      v.debuffs.forEach((m, k) => { const id = v.order[k]; m.visible = !!id; if (id) { m.material = this.debuffMat(ownMove(this.cls, id)); m.position.x = 0.3 + k * LEVEL_TAG * 0.9; } });
       v.quest.visible = questMob(cur, e, wanted); // one the quest needs (or the Chieftain, while he's up)
       const c = con(e.level, cur.level), key = `${e.level}|${c}`;
       if (key !== v.lvlKey) { v.lvlKey = key; (v.lvl.material as THREE.MeshBasicMaterial).map = this.levelTag(e.level, c); (v.lvl.material as THREE.MeshBasicMaterial).needsUpdate = true; }
@@ -1239,8 +1251,21 @@ export class View {
     U.time.value = this.time; this.ambient.update(px, pz, this.camera, this.renderer.domElement.height);
     this.sky.update(this.camera, this.time, this.sunDir.subVectors(this.sun.position, this.sun.target.position)); if (this.sky2.group.visible) this.sky2.update(this.camera, this.time, this.sunDir);
     outlineFor(this.camera, this.renderer.domElement.clientHeight);
+    this.cullAll();
     this.renderer.render(this.scene, this.camera);
     this.adapt(realDt);
+  }
+
+  /** Leave out what's off the screen: mobs, townsfolk and scenery (the ground's tiles and the grass by three.js itself). */
+  private cullAll() {
+    this.eye.look(this.camera, this.sun.castShadow);
+    for (const v of this.enemies.values()) {
+      const was = v.fig.root.visible, on = this.eye.figure(v.fig.root, v.fig.reach * v.fig.body.userData.grown);
+      if (on && !was && v.animDt > 0) { v.fig.mixer.update(v.animDt); v.animDt = 0; }
+    }
+    this.folk.cull(this.eye);
+    this.world.cull(this.eye);
+    if (this.seam && this.ahead?.world) this.ahead.world.cull(this.eye);
   }
 
   /** Fallen and released, as WoW: your body lies where it fell (its death's last frame) and you're a pale see-through
@@ -1366,6 +1391,7 @@ export class View {
       return;
     }
     if (a.kind === 'charge') { scrub(f, 'Blocking', 0.4, 0.05); return; }
+    if (a.kind === 'dash') { scrub(f, has(f, 'Dodge_Backward', 'Blocking'), Math.min(1, a.t / a.dur) * 0.4, 0.04); return; }
     if (a.kind === 'recover') { scrub(f, 'Block_Attack', 0.35 + a.t * 2, 0.04); return; }
     if (this.cheer && Math.hypot(p.vel.x, p.vel.z) < 0.2 && p.action.kind === 'none') { this.cheer = false; once(f, 'Cheer', 0.2); return; }
     if (f.current === f.actions.Cheer && f.actions.Cheer.isRunning() && Math.hypot(p.vel.x, p.vel.z) < 0.2) return;
@@ -1499,7 +1525,7 @@ export class View {
       void propGroup('lm_totem').then(m => { m.scale.setScalar(0.42); body.add(m); });
       const glow = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
       glow.position.y = 1.5; body.add(glow);
-      const fig: Figure = { root, body, mixer: new THREE.AnimationMixer(body), actions: {}, current: null, materials: [] };
+      const fig: Figure = { root, body, mixer: new THREE.AnimationMixer(body), actions: {}, current: null, materials: [], reach: 3 };
       this.pet = { fig, family: pt.family, shadow: this.blob(fam.radius * 1.4), lastPos: new THREE.Vector2(pt.pos.x, pt.pos.z), biteT: 9, down: false, flashT: 0 };
     }
     if (this.pet && fam.totem) { const r = this.pet.fig.root; r.position.set(pt.pos.x, 0, pt.pos.z); r.rotation.y = pt.facing; this.pet.shadow.position.set(pt.pos.x, 0.06, pt.pos.z); return; }
@@ -1715,7 +1741,9 @@ export class View {
         case 'shieldUp': { const q = this.player.root.position; this.fx.ring(new THREE.Vector3(q.x, 0.1, q.z), 1.3, 0xffe890, 0.4, 0.3); sfx.equip(); break; }
         case 'shieldHit': if (e.left <= 0) { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.2, q.z), 'Shield broken', 'miss'); } else { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.0, q.z), 'Absorbed', 'miss'); } break;
         case 'throw': sfx.swing(1); break;
+        case 'skill': case 'falling': case 'ground': case 'jump': this.skillFx.event(e, p.pos); break;
         case 'ability':
+          this.skillFx.event(e, p.pos);
           if (this.cls === 'warlock' && ownMove(this.cls, e.id) === 'rainoffire') { // (and on the ground between them)
             const falling = s.shots.filter(sh => sh.fall !== undefined), c = falling.find(sh => sh.target === p.target) ?? falling[0];
             if (c) this.meteors.rain(c.pos, ARPG.area, falling.length);
@@ -1863,7 +1891,7 @@ export class View {
   /** Projectiles: crossbow bolts (the arrow model) and fireballs, each with a little trail. */
   private drawShots(prev: State, cur: State, alpha: number, dt: number) {
     const seen = new Set<number>();
-    this.meteors.update(cur.shots, dt);
+    this.meteors.update(cur.shots, dt); this.skillFx.update(cur, dt, this.time);
     for (const sh of cur.shots) {
       if (sh.fall !== undefined) continue; // (Rain of Fire's: meteors.ts)
       seen.add(sh.id);
@@ -1875,14 +1903,14 @@ export class View {
       if (sh.kind === 'axe' || sh.kind === 'hammer') o.children[0].rotation.x += dt * 16; // (a thrown axe tumbles end over end)
       else if (sh.kind !== 'spear') o.rotation.z += dt * 8; // (a thrown spear flies point first)
       if (Math.random() < 0.6) this.fx.sparksAt(o.position.clone(), new THREE.Vector3(-sh.vel.x, 0, -sh.vel.z).normalize().multiplyScalar(0.2), 1,
-        sh.kind === 'spell' ? (SPELL_LOOKS[this.cls] ?? SPELL_LOOK)[sh.ability ?? 'shoot']?.[0] ?? 0xc890ff : sh.kind === 'hammer' ? 0xffe080 : sh.kind === 'fireball' ? 0xffa040 : sh.kind === 'waterbolt' ? 0x90ecff : sh.kind === 'lightning' ? 0xd8f8ff : sh.kind === 'rock' ? 0xa8e070 : sh.kind === 'hex' ? 0x90ff70 : sh.kind === 'shadow' ? 0xc080ff : sh.kind === 'moonfire' ? 0xffc0f4 : sh.kind === 'axe' ? 0xd0d0d0 : sh.kind === 'spear' ? 0xc8e070 : 0xfff0c0);
+        sh.kind === 'spell' ? skillOf(sh.ability ?? '') ? skillColour(sh.ability!) : (SPELL_LOOKS[this.cls] ?? SPELL_LOOK)[sh.ability ?? 'shoot']?.[0] ?? 0xc890ff : sh.kind === 'hammer' ? 0xffe080 : sh.kind === 'fireball' ? 0xffa040 : sh.kind === 'waterbolt' ? 0x90ecff : sh.kind === 'lightning' ? 0xd8f8ff : sh.kind === 'rock' ? 0xa8e070 : sh.kind === 'hex' ? 0x90ff70 : sh.kind === 'shadow' ? 0xc080ff : sh.kind === 'moonfire' ? 0xffc0f4 : sh.kind === 'axe' ? 0xd0d0d0 : sh.kind === 'spear' ? 0xc8e070 : 0xfff0c0);
     }
     for (const [id, o] of this.shots) if (!seen.has(id)) { this.scene.remove(o); this.shots.delete(id); }
   }
 
   private makeShot(sh: Shot): THREE.Object3D {
     if (sh.kind === 'spell') { // (the Mage's: Shoot's arcane bolt, or her spell's, by the Archer move it works as)
-      const look = SPELL_LOOKS[this.cls] ?? SPELL_LOOK, [colour, core, size] = look[sh.ability ?? 'shoot'] ?? look.shoot!, g = new THREE.Group();
+      const look = SPELL_LOOKS[this.cls] ?? SPELL_LOOK, sk = skillOf(sh.ability ?? ''), [colour, core, size] = sk ? [skillColour(sh.ability!), 0xffffff, (sk.damage ?? 0) >= 2 ? 1.6 : 1.1] : look[sh.ability ?? 'shoot'] ?? look.shoot!, g = new THREE.Group();
       g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.3 * size, 0), new THREE.MeshBasicMaterial({ color: core })));
       g.add(new THREE.Mesh(new THREE.SphereGeometry(0.52 * size, 12, 8), new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false })));
       return g;
@@ -2021,10 +2049,10 @@ export class View {
   };
   /** A zone's water: the shallows you wade through, the deeps you can't (soft-shored, wandering: shoreMask), wet ground
    *  round both, and where its edge is sea, the open sea on out to the horizon. */
-  private buildWater(c: Cave) {
-    const all = new Set([...c.water, ...c.deep]);
+  private buildWater(c: Cave, tar: Set<string>) {
+    const all = new Set([...c.water, ...c.deep].filter(k => !tar.has(k)));
     if (!all.size) return;
-    const [shallow, deep, glow, bank] = View.WATER[c.kind] ?? View.WATER.other;
+    const [shallow, deep, glow, bank] = (c.hall ? View.WATER.cave : View.WATER[c.kind]) ?? View.WATER.other; // (a hall's: dark, whatever its look)
     const lay = (sh: ReturnType<typeof shoreMask>, y: number, order: number, mat: THREE.Material) => {
       const g = sheet(sh.w, sh.h); g.rotateX(-Math.PI / 2);
       const m = new THREE.Mesh(g, mat); m.position.set(sh.x + sh.w / 2, y, sh.z + sh.h / 2); m.renderOrder = order; m.receiveShadow = true; this.caveBits.add(m); // (drawn after the zone's floor, whatever their distance)
@@ -2061,10 +2089,9 @@ export class View {
     for (const cell of [...molten].sort()) { if (k++ % step) continue; const [cx, cz] = cell.split(',').map(Number), p = this.pool(5, fel ? 0x6aff40 : 0xff7a30, 0.28); p.position.set((cx + 0.5) * CELL, 0.06, (cz + 0.5) * CELL); this.caveBits.add(p); this.flames.push({ s: new THREE.Sprite(), pool: p, k: Math.random() * 10 }); }
   }
 
-  /** The crater's tar pits (Un'Goro's `water`): black and glossy, a band of dark tarry mud round them. */
-  private buildTar(c: Cave) {
-    if (!c.water.size) return;
-    const sh = shoreMask(c.water), g = sheet(sh.w, sh.h); g.rotateX(-Math.PI / 2);
+  /** The crater's tar pits (`tarOf`): black and glossy, a band of dark tarry mud round them. */
+  private buildTar(pits: Set<string>) {
+    const sh = shoreMask(pits), g = sheet(sh.w, sh.h); g.rotateX(-Math.PI / 2);
     const mud = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: 0.7, alphaMap: sh.mud, transparent: true, depthWrite: false }));
     const tar = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x060505, emissive: 0x020101, roughness: 0.05, metalness: 0.6, alphaMap: sh.water, transparent: true, depthWrite: false }));
     mud.position.set(sh.x + sh.w / 2, 0.035, sh.z + sh.h / 2); tar.position.set(sh.x + sh.w / 2, 0.05, sh.z + sh.h / 2);
@@ -2081,7 +2108,7 @@ export class View {
       const p = pool(4.2, glow, 0.4); p.position.set(x, 0.05, z);
       this.caveBits.add(f, p); this.flames.push({ s: f, pool: p, k: Math.random() * 10 });
     };
-    if (tarry(c)) this.buildTar(c); else this.buildWater(c);
+    const tar = tarOf(c); if (tar.size) this.buildTar(tar); this.buildWater(c, tar);
     this.buildLava(c);
     if (c.kind === 'swamp') this.buildSwamp(c);
     else if (c.kind === 'haunted' && !c.hall) for (const t of c.torches) { const p = pool(3.6, 0xa890ff, 0.35); p.position.set(t.x, 0.05, t.z); this.caveBits.add(p); }

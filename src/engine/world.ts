@@ -42,7 +42,7 @@ const FIRE_KIN = new Set<EnemyType>(['orc', 'orccaster', 'ogre', 'ogremage', 'ho
 /** Whether a camp has a fire in its middle (a fire pit the view lights and the sound crackles round). */
 export const campFire = (c: CampDef) => !c.boss && !c.cave && c.area === undefined && c.enemies.some(t => FIRE_KIN.has(t));
 
-export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[]; tier: number; boss?: boolean; side?: boolean; cave?: boolean; area?: number; lone?: boolean } // lone: a quiet slot's few wanderers (plans.ts LONE, not SPREAD.count); area: one of a mob area's lone wanderers (spreadCamps), its chunk
+export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[]; tier: number; boss?: boolean; side?: boolean; cave?: boolean; area?: number; lone?: boolean } // lone: a quiet slot's few wanderers (LONE, not SPREAD.count); area: one of a mob area's lone wanderers (spreadCamps), its chunk
 
 
 /** A piece of scenery. `r` is its collision radius (0 = walk through). `kind` names a model in public/models/props. */
@@ -181,8 +181,23 @@ function grow(dg: Cave | undefined, cx: number, cz: number, props: Prop[]): Prop
 export interface Box { cx0: number; cx1: number; cz0: number; cz1: number }
 const inBox = (b: Box, p: Vec) => p.x >= b.cx0 * CELL && p.x < (b.cx1 + 1) * CELL && p.z >= b.cz0 * CELL && p.z < (b.cz1 + 1) * CELL;
 export const cellInBox = (b: Box, cx: number, cz: number) => cx >= b.cx0 && cx <= b.cx1 && cz >= b.cz0 && cz <= b.cz1;
-/** Whether a zone's shallows are tar pits, not water (Un'Goro's). */
-export const tarry = (d: Cave) => d.zone === 'crater';
+/** Which of a zone's shallows are tar pits, not water: Un'Goro's pools by its tar beasts and the Lakkari pits. */
+export function tarOf(d: Cave): Set<string> {
+  const hit = tarCache.get(d); if (hit) return hit;
+  const out = new Set<string>(); tarCache.set(d, out);
+  if (d.zone !== 'crater') return out;
+  const map = MAPS.crater, pits = [...map.marks.filter(m => m[1] === 'tarpit').map(m => d.places?.find(q => q.name === m[0])), ...zone(zoneSeed(0, 'crater')).camps.filter(c => c.enemies.includes('tarbeast'))].filter(p => !!p);
+  const left = new Set(d.water);
+  for (const k of d.water) {
+    if (!left.delete(k)) continue;
+    const pool = [k];
+    for (let i = 0; i < pool.length; i++) { const [x, z] = pool[i].split(',').map(Number); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = `${x + a},${z + b}`; if (left.delete(n)) pool.push(n); } }
+    if (pool.length <= TAR.most && pool.some(c => { const [x, z] = c.split(',').map(Number); return pits.some(p => Math.hypot((x + 0.5) * CELL - p.x, (z + 0.5) * CELL - p.z) < TAR.near); })) for (const c of pool) out.add(c);
+  }
+  return out;
+}
+const TAR = { most: 80, near: 36 }; // (cells in a pool at most: more is a lake or the river; m from the tar beasts or the pit)
+const tarCache = new WeakMap<Cave, Set<string>>();
 /** Which area a point is in (if any). */
 export const dungeonAt = (z: Zone, p: Vec) => z.dungeons.find(d => inBox(d.box, p));
 /** How far into its area a point is (0 at its edge): the light and haze change over the first few metres in. */
@@ -671,10 +686,10 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   // The city or settlement (and a strip round its walls): its own pieces only.
   // (And the city's road out of its north gate, between the statues: kept clear of the woods.)
   const mid = { x: x0 + CELL / 2, z: z0 + CELL / 2 }, valley = z.kind === 'town' && z.exits?.some(e => segDist(mid, e.land, e.at) < GRAND.across + 4);
-  if (z.town && (valley || inTown(z.town, mid, 3))) { const c = z.townCells.get(`${cx},${cz}`) ?? []; propCache.set(key, c); return c; }
+  if (z.town && (valley || inTown(z.town, mid, 3))) { const c = [...paved(z, cx, cz), ...(z.townCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c; }
   if (dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) {
     const k = `${cx},${cz}`, mark = z.siteClear?.has(k) && dungeonAt(z, { x: x0 + 2, z: z0 + 2 })!.open.has(k); // (a landmark's ground: its pieces only)
-    const c = [...(mark ? [] : grow(dungeonAt(z, { x: x0 + 2, z: z0 + 2 }), cx, cz, fitLow(caveProps(z, cx, cz, rnd)))), ...(z.siteCells.get(k) ?? [])]; propCache.set(key, c); return c;
+    const c = [...(mark ? paved(z, cx, cz) : grow(dungeonAt(z, { x: x0 + 2, z: z0 + 2 }), cx, cz, fitLow(caveProps(z, cx, cz, rnd)))), ...(z.siteCells.get(k) ?? [])]; propCache.set(key, c); return c;
   }
   if (z.kind !== 'town') { const c = rimProps(z, mid, rnd); propCache.set(key, c); return c; }
   // The city: the forest round its walls.
@@ -894,6 +909,11 @@ const HALL_DRESS: Record<HallStyle, { wall: [string, number][]; floor: [string, 
   scourge: { wall: [['hw_coffin', HW * 0.45], ['hw_skull_candle', HW], ['hw_candles', HW], ['mk_cauldron', MK]], floor: [['hw_bone_a', HW], ['hw_ribcage', HW * 1.2], ['hw_skull', HW]], pillar: 'pillar' },
   sunk: { wall: [['rubble_half', RUIN_SCALE * 0.7], ['mk_pot', MK], ['sw_reed_4', 1.8]], floor: [['rubble_half', RUIN_SCALE * 0.5], ['sw_reed_3', 2.2]], pillar: 'column' },
 };
+/** A hall's floor under its landmarks and its camp, where nothing else of its own is put. */
+function paved(z: Zone, cx: number, cz: number): Prop[] {
+  const d = z.dungeons[0], k = `${cx},${cz}`;
+  return d?.hall && d.open.has(k) && !d.water.has(k) ? [{ kind: `hall_${d.hall}_floor_tile`, x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL, rot: 0, scale: 1, r: 0 }] : [];
+}
 /** A hall dungeon's scenery for one cell (`Cave.hall`): a tiled floor (bare where it's under water), stone walls in the
  *  style's own colour along every side that borders rock (`hall_<style>_wall`: ui/world.ts; full height to the north,
  *  lower at the sides, stubs to the south, so none hides you), a pillar at their corners and out in the wide rooms, and

@@ -9,6 +9,7 @@ import { SIGHT } from './world';
 import type { Vec } from '../engine/types';
 import { FOLK_HEIGHT, loadFolk, loop, makeFigure, type Figure, type FolkKey } from './models';
 import { heightAt } from './terrain';
+import type { Eye } from './cull';
 
 /** Someone out in the zone, by a landmark, with quests (a delivery's someone: State.givers' `out`/`dest`, story.ts). */
 export interface Contact { giver: number; at: Vec; look: string; mark: GiverMark }
@@ -244,6 +245,14 @@ export class Folk {
     return best;
   }
 
+  /** Only those on the screen drawn (cull.ts). */
+  cull(eye: Eye) {
+    for (const o of this.out) if (o.fig) eye.figure(o.fig.root, o.fig.reach);
+    if (!this.group.visible) return;
+    for (const o of this.list) eye.figure(o.fig.root, o.fig.reach);
+    if (this.mount) eye.figure(this.mount.root, this.mount.reach);
+  }
+
   update(dt: number, me: Vec, now: number) {
     // (Only near the town: out of sight, they wait.)
     // (Those out in the zone: they turn to you as you come near, their marks bobbing.)
@@ -253,7 +262,7 @@ export class Folk {
       const dx = me.x - o.at.x, dz = me.z - o.at.z, d = Math.hypot(dx, dz);
       if (d > 70) continue;
       if (d < FOLK.look * 1.5) { let diff = Math.atan2(dx, dz) - o.yaw; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); o.yaw += diff * Math.min(1, dt * 6); }
-      o.fig.root.rotation.y = o.yaw; o.fig.mixer.update(dt);
+      o.fig.root.rotation.y = o.yaw; if (o.fig.root.visible) o.fig.mixer.update(dt);
     }
     this.group.visible = !!this.town && Math.hypot(me.x - this.town.x, me.z - this.town.z) < 60 * SIGHT.k + this.reach;
     if (!this.group.visible) return;
@@ -288,8 +297,8 @@ export class Folk {
       // (Far from you, their animation is stepped every second or fourth frame with the time saved up, as the mobs':
       // a city full of them cost a slower tablet much of its frame.)
       const every = d > 60 ? 4 : d > 35 ? 2 : 1; o.animDt = (o.animDt ?? 0) + dt;
-      if ((this.frameN + k) % every === 0) { o.fig.mixer.update(o.animDt); o.animDt = 0; }
+      if (o.fig.root.visible && (this.frameN + k) % every === 0) { o.fig.mixer.update(o.animDt); o.animDt = 0; }
     }
-    this.mount?.mixer.update(dt);
+    if (this.mount?.root.visible) this.mount.mixer.update(dt);
   }
 }

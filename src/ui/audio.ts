@@ -175,8 +175,13 @@ const SPELLS: Record<string, Record<string, Missile>> = {
   warlock: { '': 'shadow', arcane: 'shadow', concussive: 'shadow', multishot: 'fireBlast', sting: 'shadow', rapidfire: 'shadow', killshot: 'shadow' },
   shaman: { '': 'lightning', arcane: 'lightning', concussive: 'frostbolt', multishot: 'lightning', sting: 'ignite', rapidfire: 'rock', killshot: 'pyroblast' },
 };
+/** The later skills' shots (skills.ts), where they aren't their class's bolt or bow. */
+const SKILL_SHOTS: Record<string, Missile> = {
+  aimedshot: 'killShot', chimerashot: 'killShot', explosiveshot: 'fireBlast', blink: 'missiles', penance: 'holy', immolate: 'ignite', chaosbolt: 'pyroblast', soulfire: 'pyroblast', lavaburst: 'pyroblast',
+};
 /** A shot's sound, from its kind and ability (see `Shot` in the engine), and for the casters' spells, whose they are. */
 export function missileOf(kind: string, ability?: string, cls = 'mage'): Missile {
+  if (ability && SKILL_SHOTS[ability]) return SKILL_SHOTS[ability];
   if (kind === 'spell') { const t = SPELLS[cls] ?? SPELLS.mage; return t[ability ?? ''] ?? t['']; }
   if (kind === 'arrow') return ability === 'arcane' ? 'arcaneShot' : ability === 'killshot' ? 'killShot' : 'bow';
   if (kind === 'bolt' || kind === 'axe' || kind === 'spear') return 'throw';

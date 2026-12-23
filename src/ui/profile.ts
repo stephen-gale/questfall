@@ -6,6 +6,7 @@ import { DIFFICULTY, MAX_LEVEL, NORMAL, validTalents, type Build, type Talents }
 import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
 import type { RaceId } from './races';
+import type { Loadouts } from './loadout';
 
 const KEY = 'laststand-character';
 /** How many items the inventory holds: BAG.base and every bag bought from a merchant (BAG.bags, in order). */
@@ -77,6 +78,8 @@ export interface Profile {
   ranks?: Partial<Record<AbilityId, number>>; // the rank of each trained ability (none listed: rank 1; characters from before ranks: every rank their level allowed)
   trained?: AbilityId[]; // abilities trained at the class's trainer (characters from before: every one their level allowed)
   skills?: string[]; // fighting styles, the quiver's (or orb's) slot and demons bought at the trainer (`skillsFor`; Steve 2026-12-21)
+  loadouts?: Loadouts; // which skills are on the buttons (src/ui/loadout.ts; none: the first learnt)
+  seenSkills?: AbilityId[]; // learnt with every button taken, and offered a place since
   rides?: boolean; // riding bought from the trainer (characters already at MOUNT_LEVEL before: theirs already)
 }
 

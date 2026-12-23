@@ -22,7 +22,7 @@ import { MARK_NAMES } from './engine/landmarks';
 import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
-import { BAG, BOUNTY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, spellOf, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { RANK, BAG, BOUNTY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, spellOf, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
@@ -36,7 +36,9 @@ import type { Input, State } from './engine/types';
 import { buzz, groundOf, hushAudio, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
 import { Controls, HOLD_MS } from './ui/input';
 import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, PROCS, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
-import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
+import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, popsOf, slotSkillsOf } from './ui/classes';
+import { SLOTS_HELD, loadoutOf, setFor, suggested, withSkill, type Loadout } from './ui/loadout';
+import { IDENTITY, SKILLS, skillOf, type GroundDef, type Skill } from './engine/skills';
 import { KODO_COATS, figureOf, loadModels, type ModelKey } from './ui/models';
 import { randomName } from './ui/famousNames';
 import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
@@ -100,19 +102,23 @@ const fpsOn = () => localStorage.getItem(FPS_KEY) === '1';
 /** The class being played (fixed for the page: switching characters reloads). */
 const CLS = loadProfile().cls;
 /** Its moves, and its big button's: Charge, the Archer's Concussive Shot or the Mage's Frostbolt (on the same big button). */
-const MY_IDS: readonly AbilityId[] = CLASS_ABILITIES[CLS], BIG: AbilityId = bigOf(CLS);
+const MY_IDS: readonly AbilityId[] = CLASS_ABILITIES[CLS], BIGS: readonly AbilityId[] = bigsOf(CLS);
+/** The one on the big button now (its loadout's: src/ui/loadout.ts). */
+let BIG: AbilityId = BIGS[0];
 // (the newer classes' buttons are made here, not in index.html: their arc in the cluster, their two pop-ups under the hero)
-for (const id of MY_IDS) if (id !== BIG && !document.getElementById(`b-${id}`)) {
+for (const id of MY_IDS) if (!BIGS.includes(id) && !document.getElementById(`b-${id}`)) {
   const b = document.createElement('button'), pop = popsOf(CLS).includes(id);
   b.id = `b-${id}`; b.className = `btn ab${pop ? ' pop hidden' : ''}`; b.innerHTML = '<b class="cd"></b>';
   if (pop) $('procs').append(b); else $('b-style').before(b);
 }
-const abilityBtn = Object.fromEntries(MY_IDS.map(id => [id, $(id === BIG ? 'b-charge' : `b-${id}`)])) as Record<AbilityId, HTMLElement>;
+const abilityBtn = Object.fromEntries(MY_IDS.map(id => [id, $(BIGS.includes(id) ? 'b-charge' : `b-${id}`)])) as Record<AbilityId, HTMLElement>;
 // (the other class's buttons stay hidden)
 for (const el of document.querySelectorAll<HTMLElement>('#buttons .ab, #procs .ab')) if (!Object.values(abilityBtn).includes(el)) el.classList.add('hidden', 'other');
 /** The style button's glyph (the Druid's: her forms, a bear's head and a cat's). */
 const styleIcon = (st: Style) => (CLS === 'druid' ? (st === 'two' ? 'style_cat' : 'style_bear') : `style_${st}`);
-const MY_ARC: readonly AbilityId[] = arcOf(CLS), MY_POPS: readonly AbilityId[] = popsOf(CLS);
+/** What's on the buttons round the big one (its loadout's). */
+let MY_ARC: readonly AbilityId[] = arcOf(CLS);
+const MY_POPS: readonly AbilityId[] = popsOf(CLS);
 /** A moment of slow motion (on a parry). */
 const SLOWMO = { time: 0.25, scale: 0.4 };
 
@@ -176,6 +182,7 @@ for (const [id, [c]] of Object.entries(ARCHER_GLYPH) as [AbilityId, [string, str
 const pressedUntil: Partial<Record<AbilityId, number>> = {};
 function dressButtons(weapon: Weapon = 'sword') {
   for (const id of MY_IDS) {
+    if (BIGS.includes(id) && id !== BIG) continue;
     const el = abilityBtn[id];
     el.querySelectorAll(':scope > svg, :scope > img, :scope > .paint').forEach(n => n.remove());
     el.insertAdjacentHTML('beforeend', iconFor(id, weapon));
@@ -336,6 +343,7 @@ async function start() {
   worldmap.querySelector('.close')!.addEventListener('click', closeMap);
   /** What a level brings that you didn't have: an ability, a fighting style or the horse. */
   const LEARN_LINE: Record<string, string> = {
+    ...Object.fromEntries(Object.entries(SKILLS).map(([id, k]) => [id, k.line])),
     heroic: 'Your next swing hits harder', charge: 'Rush an enemy and stun it', cleave: 'Your next swing hits two',
     rend: 'Your target and two near it bleed', thunderclap: 'Hit and slow all around you', overpower: 'After a dodge or parry: a heavy blow',
     arcane: 'An instant, heavy shot', concussive: 'Slow your target and gain Focus', multishot: 'Shoot your target and four near it', sting: 'Your target and two near it are poisoned',
@@ -348,7 +356,7 @@ async function start() {
     pyroblast: 'A great ball of fire to finish a target under 20% health', orb: 'Hold an orb in your off hand',
     // The Rogue's
     cheapshot: 'Rush an enemy and stun it', sinister: 'A heavy blow at once', bladeflurry: 'Your next swing hits two',
-    garrote: 'Your target and two near it bleed', expose: 'Sinister Strike makes its target take more damage', riposte: 'After a dodge or parry: a heavy blow',
+    garrote: 'Your target bleeds, deeper each time', expose: 'Sinister Strike makes its target take more damage', riposte: 'After a dodge or parry: a heavy blow',
     fanofknives: 'Hit and slow all around you', eviscerate: 'Finish a target under 20% health', duals: 'A blade in each hand',
     // The Priest's
     smite: 'Holy light that slows your target and gives Mana', mindblast: 'An instant blast of shadow', holynova: 'Holy light on everything round your target', swpain: 'Your target and two near it suffer',
@@ -359,7 +367,7 @@ async function start() {
     shadowvuln: 'Shadow Bolt makes its target take more from everything', demon: 'A demon at your side: the Imp first, then the Voidwalker (10), Succubus (20) and Felhunter (30); pick one at the Shadowed Hall', howl: 'Make everything around you cower',
     shadowburn: 'After a crit: a burst of shadow', drainsoul: 'Drain the soul of a target under 20% health',
     // The Paladin's
-    hammerjustice: 'Throw a hammer that stuns, and gain Mana', judgement: 'A holy blow at once', sealcommand: 'A holy sweep at two enemies', consecration: 'Holy ground burns everything round your target',
+    hammerjustice: 'Throw a hammer that stuns, and gain Mana', judgement: 'A holy blow at once', sealcommand: 'A holy sweep at two enemies', consecration: 'The ground you stand on burns them and heals you',
     crusader: 'Judgement makes its target take more damage', reckoning: 'After a dodge or parry: a heavy blow', holywrath: 'Hit and slow all around you', hammerwrath: 'Finish a target under 20% health',
     // The Shaman's
     frostshock: 'Freeze your target and gain Mana', lightningbolt: 'An instant bolt of lightning', chainlightning: 'Lightning leaps between enemies', flameshock: 'Your target and two near it burn',
@@ -396,11 +404,12 @@ async function start() {
   const abilityTip = (id: AbilityId, at?: { rank: number }) => {
     const a = ABILITIES[id], base = TWIN[id] ?? id, m = mods(withRank(state, id, at?.rank)), res = RES[barOf(CLS, state.style)];
     const unit = isRanged(CLS) ? 'a shot' : 'a swing', cost = m.cost(id);
-    const costLine = a.rage < 0 ? `Generates ${base === 'charge' ? m.chargeGain : base === 'concussive' ? m.concGain : -a.rage} ${res}` : cost > 0 ? `${cost} ${res}` : 'No cost';
+    const own = skillOf(id);
+    const costLine = a.rage < 0 ? `Generates ${own ? -a.rage + RANK.extra.gain * (m.rankN(id) - 1) : base === 'charge' ? m.chargeGain : base === 'concussive' ? m.concGain : -a.rage} ${res}` : cost > 0 ? `${cost} ${res}` : 'No cost';
     const sprung = SPRUNG.includes(CLS);
-    const range = base === 'charge' ? `${CHARGE.range} m range` : base === 'thunderclap' || (base === 'trap' && sprung) ? 'Around you'
+    const range = own ? own.aim === 'self' ? own.radius || own.ground ? 'Around you' : 'On you' : own.range ? `${own.range} m range` : isRanged(CLS) ? `${RANGED.range} m range` : 'Melee range' : base === 'rend' && CLS === 'paladin' ? 'At your feet' : base === 'charge' ? `${CHARGE.range} m range` : base === 'thunderclap' || (base === 'trap' && sprung) ? 'Around you'
       : base === 'trap' ? 'At your feet' : isRanged(CLS) ? `${RANGED.range} m range` : 'Melee range';
-    const cd = base === 'charge' ? m.chargeCd : base === 'concussive' ? m.concCd : base === 'thunderclap' ? ABILITIES.thunderclap.cooldown : base === 'trap' ? ABILITIES.trap.cooldown : 0;
+    const cd = own ? (own.cooldown ?? 0) * (own.rage < 0 ? isRanged(CLS) ? m.concCd / ABILITIES.concussive.cooldown : m.chargeCd / CHARGE.cooldown : 1) : base === 'charge' ? m.chargeCd : base === 'concussive' ? m.concCd : base === 'thunderclap' ? ABILITIES.thunderclap.cooldown : base === 'trap' ? ABILITIES.trap.cooldown : 0;
     const A = ABILITIES;
     const detail: Partial<Record<AbilityId, string>> = {
       charge: id === 'hammerjustice' ? `Thrown at an enemy up to ${CHARGE.range} m away: a ${secs(m.chargeStun)} sec stun.` : `Rushes an enemy up to ${CHARGE.range} m away: a ${secs(m.chargeStun)} sec stun to all within ${CHARGE.splash} m, and starts your attacks.`,
@@ -428,7 +437,23 @@ async function start() {
     return `<div class="head"><div class="ic">${iconFor(id, m.weapon)}</div><div><h3>${NAMES[id]}</h3><small>${MY_POPS.includes(id) ? 'Ability · pops up when usable' : 'Ability'}${ranked && rank ? ` · Rank ${rank}` : ''}</small></div></div>`
       + `<div class="row"><span>${costLine}</span><span>${range}</span></div>`
       + `<div class="row"><span>Instant</span><span>${cd ? `${+cd.toFixed(1)} sec cooldown` : ''}</span></div>`
-      + `<p class="what">${LEARN_LINE[id] ?? ''}.</p>${detail[base] ? `<p class="num">${detail[base]}</p>` : ''}${dmgLine(id, at?.rank)}${learned}`;
+      + `<p class="what">${LEARN_LINE[id] ?? ''}.</p>${(d => d ? `<p class="num">${d}</p>` : '')(own ? skillDetail(own, unit) : id === 'consecration' ? groundText(IDENTITY.ground, unit) : id === 'garrote' ? `${detail.rend} Each fresh one deepens it, up to ${IDENTITY.stacks} times.` : detail[base])}${dmgLine(id, at?.rank)}${learned}`;
+  };
+  const groundText = (g: GroundDef, unit: string) => [g.damage ? `${pc(g.damage)} of ${unit} to everything within ${g.radius} m, ${g.ticks} times over ${secs(g.ticks * g.every)} sec` : '', g.heal ? `${pc(g.heal)} of your health back each time you're within ${g.radius} m${g.damage ? '' : `, ${g.ticks} times over ${secs(g.ticks * g.every)} sec`}` : '', g.slow ? 'slowing them' : ''].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase()) + '.';
+  /** What a later skill does, in numbers, from its makings (skills.ts). */
+  const skillDetail = (k: Skill, unit: string) => {
+    const out: string[] = [], who = k.radius ? k.targets ? `up to ${k.targets} enemies within ${k.radius} m` : `everything within ${k.radius} m` : 'your target';
+    if (k.damage) out.push(`${pc(k.damage)} of ${unit}${k.radius ? ` to ${who}` : ''}${k.perDot ? `, and ${pc(k.perDot)} more for each of your ${CLS === 'rogue' || CLS === 'druid' ? 'bleeds' : 'burns and curses'} on it` : ''}${k.fresh ? `, ${secs(1 + k.fresh)} times that above ${pc(0.9)} health` : ''}.`);
+    if (k.dot) out.push(`${k.dot.ticks} hits over ${secs(k.dot.ticks * k.dot.every)} sec, each ${pc(k.dot.damage)} of ${unit}${k.dot.leech ? `, ${pc(k.dot.leech)} of it back as health` : ''}.`);
+    if (k.ground) out.push(groundText(k.ground, unit));
+    if (k.stun) out.push(`Stuns ${k.damage && k.radius ? 'them' : who} for ${secs(k.stun)} sec.`);
+    if (k.slow) out.push(`Slows ${k.damage && k.radius ? 'them' : who} for ${secs(k.slow)} sec.`);
+    if (k.heal) out.push(`${pc(k.heal)} of your health back.`);
+    if (k.guard) out.push(`Takes up to ${pc(k.guard)} of your health in damage. Stands till it's broken.`);
+    if (k.next) out.push(`${k.next.n} auto attacks, each ${pc(k.next.bonus)} harder. They keep till used.`);
+    if (k.petNext) out.push(`Your pet's next ${k.petNext.n} bites hit ${pc(k.petNext.bonus)} harder.`);
+    if (k.renew) out.push('Your poisons on it start again.');
+    return out.join(' ');
   };
   /** A rank's own figure, as WoW's tooltips (Steve 2026-12-18): "44 damage", "+44 damage" (on top of a swing or shot),
    *  "… to each", "… over 9 sec". */
@@ -446,6 +471,7 @@ async function start() {
   const rankExtras = (id: AbilityId, rank: number) => {
     const a = mods(withRank(state, id, rank - 1)), b = mods(withRank(state, id, rank)), base = TWIN[id] ?? id, res = RES[barOf(CLS, state.style)], out: string[] = [];
     const add = (d: number, what: string) => { if (d > 1e-6) out.push(`+${secs(d)} ${what}`); };
+    if (skillOf(id) && ABILITIES[id].rage < 0) add(RANK.extra.gain, res);
     if (base === 'charge') { add(b.chargeStun - a.chargeStun, 'sec stun'); add(b.chargeGain - a.chargeGain, res); }
     if (base === 'thunderclap') add(b.clapSlow - a.clapSlow, 'sec slow');
     if (base === 'concussive') { add(b.concDaze - a.concDaze, 'sec slow'); add(b.concGain - a.concGain, res); }
@@ -556,9 +582,20 @@ async function start() {
     const fx = Math.sin(yaw), fz = Math.cos(yaw), { x, z } = i.move;
     return { ...i, move: { x: -fz * x - fx * z, z: fx * x - fz * z } };
   };
-  const taps = Object.fromEntries(MY_IDS.filter(id => id !== BIG).map(id => [id, abilityBtn[id]]));
+  const taps = Object.fromEntries(MY_IDS.filter(id => !BIGS.includes(id)).map(id => [id, abilityBtn[id]]));
   const controls = new Controls($('stickzone'), $('stick'), $('knob'), { big: bStrike, style: bStyle, prev: bPrev, next: bNext, ...taps });
-  controls.keyIds = MY_IDS; controls.big = BIG;
+  /** The loadout for the style you're in, from what you know, on the buttons (and the number keys). */
+  const loadSet = () => setFor(CLS, state.style);
+  const knowsNow = () => { const m = mods(state); return (id: AbilityId) => m.knows(id); };
+  const loadNow = () => loadoutOf(CLS, profile.loadouts, loadSet(), knowsNow());
+  const fitLoadout = () => {
+    const l = loadNow(), big = BIG, set = loadSet();
+    // (Every slot taken: kept as they are from now on, so a skill bought later never pushes one off by itself.)
+    if (state.trained && l.slots.length === SLOTS_HELD && profile.loadouts?.[set]?.slots?.length !== SLOTS_HELD) { profile.loadouts = { ...profile.loadouts, [set]: { big: l.big, slots: l.slots } }; saveProfile(profile); }
+    MY_ARC = l.slots; BIG = l.big;
+    controls.keyIds = [...l.slots, BIG, ...MY_POPS]; controls.big = BIG;
+    if (big !== BIG) dressButtons(iconWeapon);
+  };
   // A tablet: the joystick in the bottom-left corner, the bag, Hearthstone and Auto-run in an arc round it (PAD in
   // layout.ts); back to the phone's places if the screen turns out not to be one.
   const padEl = $('pad'), padKnob = $('padknob');
@@ -739,7 +776,10 @@ async function start() {
    *  isn't up (Overpower without a dodge). */
   const whyNot = (id: AbilityId): string => {
     const p = state.player, m = mods(state), base = TWIN[id] ?? id, tgt = state.enemies.find(e => e.id === p.target && e.state !== 'dead');
-    const cd = base === 'charge' || base === 'concussive' ? p.chargeCd : base === 'thunderclap' ? p.clapCd : base === 'trap' ? p.trapCd : 0;
+    const sk = skillOf(id);
+    if (sk?.pet || sk?.petNext) if (!state.pet || state.pet.state === 'down') return 'You have no pet.';
+    if (sk?.aim === 'self' && !sk.damage && !sk.next && !(p.cds?.[id])) { if (sk.heal && p.hp >= p.maxHp) return 'You are at full health.'; if (sk.guard && (p.shield ?? 0) >= Math.round(p.maxHp * sk.guard)) return 'Your shield still holds.'; }
+    const cd = sk ? sk.rage < 0 ? p.chargeCd : p.cds?.[id] ?? 0 : base === 'charge' || base === 'concussive' ? p.chargeCd : base === 'thunderclap' ? p.clapCd : base === 'trap' ? p.trapCd : 0;
     if (cd > 0 || p.gcd > 0) return 'Ability is not ready yet.';
     if (p.rage < m.cost(id)) return `Not enough ${RES[barOf(CLS, state.style)].toLowerCase()}`;
     if (base === 'charge' && CLS !== 'paladin' && tgt && Math.hypot(tgt.pos.x - p.pos.x, tgt.pos.z - p.pos.z) < CHARGE.min) return 'Target too close.';
@@ -1013,6 +1053,7 @@ async function start() {
   statsBtn.addEventListener('click', () => settingsScreen());
   let runTime = 0;
   const profile = loadProfile();
+  fitLoadout(); // (the buttons, by what this character has chosen)
   /** Talent points to spend. */
   const freePoints = () => pointsAt(profile.level) - spent(profile.talents);
   /** Show a screen in the overlay; `page` screens scroll from the top (Character, Talents). */
@@ -1271,8 +1312,10 @@ async function start() {
           <div><span>Crit</span><b>${Math.round(m.crit * 100)}%</b></div><div><span>Dodge</span><b>${(m.dodge * 100).toFixed(1)}%</b></div>${m.parry ? `<div><span>Parry</span><b>${(m.parry * 100).toFixed(1)}%</b></div>` : ''}${m.blockChance ? `<div><span>Block</span><b>${(m.blockChance * 100).toFixed(0)}%</b></div>` : ''}
           <div><span>Damage taken</span><b>−${armourCut}%</b></div></div>
       </div>
+      ${from === 'pause' ? '<button id="skbtn" class="wide alt">Skills on your buttons</button>' : ''}
       <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(getStats().earned).earned} / ${ACHIEVEMENTS.length}</small></button><button id="colbtn" class="alt">Collections <small>${(profile.looks ?? []).length} / ${ARMOUR_SLOTS.length * BRACKETS_OF[profile.cls].length}</small></button></div>
       <button id="back">Back</button>`, true, refresh);
+    $('skbtn')?.addEventListener('click', () => skillsScreen('character'));
     $('achbtn').addEventListener('click', () => achievementScreen(from));
     $('colbtn').addEventListener('click', () => collectionsScreen(from));
     portrait = new Portrait($('doll3d') as HTMLCanvasElement, dollKey === 'knight' ? figureOf(profile.cls, raceOf(profile)) : dollKey, shownWorn(profile), style, profile.cls);
@@ -1653,6 +1696,7 @@ async function start() {
     const tick = (k: keyof typeof trainFilter, label: string) => `<label class="ftick ${k}"><input type="checkbox" data-filt="${k}" ${f[k] ? 'checked' : ''}><span>${label}</span></label>`;
     show(`<button id="trclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${esc(TRAINER[profile.cls].replace(/^\w/, c => c.toUpperCase()))}</h1>
       ${CLS === 'archer' || CLS === 'warlock' ? `<button id="stable" class="wide alt">${CLS === 'archer' ? 'Stable master' : 'Summon demon'}</button>` : ''}
+      <button id="skills" class="wide alt">Skills on your buttons</button>
       <button id="talents" class="wide ${freePoints() > 0 ? 'spend' : 'alt'}">Talents${freePoints() > 0 ? ` <small>${freePoints()} point${freePoints() === 1 ? '' : 's'} to spend</small>` : ''}</button>
       <div class="purse"><small>Your money</small>${money(gold)}</div>
       <div class="tfilter${trainFilterOpen ? ' open' : ''}"><button id="tfilt" class="alt" aria-expanded="${trainFilterOpen}">Filter <span class="caret">▾</span></button>
@@ -1693,10 +1737,64 @@ async function start() {
       showBanner(n > 1 ? 'Training' : got.length ? NAMES[got[0]] : skillLook(bought[0]).name, n > 1 ? `${n} learned` : got.length ? learnt(got[0]) : 'Learned');
       saveProfile(profile); applyTraining(); sfx.learn(); trainerScreen(true);
     });
+    $('skills').addEventListener('click', () => skillsScreen('trainer'));
     $('stable')?.addEventListener('click', () => stableScreen());
     $('talents').addEventListener('click', () => talentScreen('trainer'));
     $('trclose').addEventListener('click', () => $('back').click());
-    $('back').addEventListener('click', () => { overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0); });
+    $('back').addEventListener('click', () => {
+      if (unplaced().length) { skillsScreen('leave'); return; } // (a skill learnt with every button taken: offered a place, once)
+      overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0);
+    });
+  };
+  /** Learnt, but with every button taken, and not yet offered a place. */
+  const unplaced = () => { const l = loadNow(), k = knowsNow(), seen = profile.seenSkills ?? []; return [...slotSkillsOf(CLS), ...BIGS].filter(id => k(id) && id !== l.big && !l.slots.includes(id) && !seen.includes(id)); };
+  /** The skills on your buttons (Steve 2026-12-23): the big button and four slots at the top, everything you can learn
+   *  below. Tap a slot, then a skill for it (or the skill first); a builder goes on the big button. Free, any time you're
+   *  not fighting. */
+  let slotPick = -1, skillPick: AbilityId | null = null;
+  const skillsScreen = (from: 'trainer' | 'character' | 'leave', refresh = false) => {
+    statsBtn.classList.add('hidden');
+    const m = mods(state), knows = knowsNow(), l = loadNow(), set = loadSet(), fresh = unplaced();
+    if (!refresh) { slotPick = -1; skillPick = fresh[fresh.length - 1] ?? null; }
+    const busy = state.phase === 'fight' && state.enemies.some(e => e.state !== 'idle' && e.state !== 'home' && e.state !== 'dead' && e.state !== 'lying' && e.state !== 'spawn');
+    const keep = (n: Loadout) => { profile.seenSkills = [...new Set([...(profile.seenSkills ?? []), l.big, ...l.slots])]; profile.loadouts = { ...profile.loadouts, [set]: { big: n.big, slots: n.slots } }; saveProfile(profile); fitLoadout(); sfx.equip(); slotPick = -1; skillPick = null; skillsScreen(from, true); };
+    const slot = (k: number) => { const id = k < 0 ? undefined : l.slots[k]; return `<button class="skslot${slotPick === k ? ' pick' : ''}${skillPick && !BIGS.includes(skillPick) ? ' ask' : ''}" data-slot="${k}" ${busy ? 'disabled' : ''} aria-label="${id ? NAMES[id] : 'Empty'}">${id ? iconFor(id, m.weapon) : ''}</button>`; };
+    const row = (id: AbilityId) => {
+      const k = knows(id), on = id === l.big || l.slots.includes(id);
+      return `<button class="skrow${k ? '' : ' locked'}${on ? ' on' : ''}${skillPick === id ? ' pick' : ''}" data-skill="${id}" ${k ? '' : 'aria-disabled="true"'}><span class="bi">${iconFor(id, m.weapon)}</span><span class="bt"><b>${NAMES[id]}</b><small>${k ? LEARN_LINE[id] : state.level >= ABILITIES[id].level ? `Train it at the ${CLASS_UI[CLS].trainer.name}` : `Level ${ABILITIES[id].level}`}</small></span></button>`;
+    };
+    const byLevel = (a: AbilityId, b: AbilityId) => ABILITIES[a].level - ABILITIES[b].level;
+    const list = [...slotSkillsOf(CLS)].sort(byLevel), pops = MY_POPS.filter(knows);
+    show(`<button id="skclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${CLS === 'druid' ? `Skills: ${styleName('druid', state.style)}` : 'Skills'}</h1>
+      <div class="skbar"><button class="skslot bigone${skillPick && BIGS.includes(skillPick) ? ' ask' : ''}" data-slot="-2" aria-label="${NAMES[l.big]}" ${busy ? 'disabled' : ''}>${iconFor(l.big, m.weapon)}</button>${[0, 1, 2, 3].map(slot).join('')}</div>
+      <p class="hint">${busy ? 'Finish the fight first.' : skillPick ? BIGS.includes(skillPick) ? 'Tap the big button to put it there.' : `Tap a slot for ${NAMES[skillPick]}.` : slotPick >= 0 ? 'Now tap a skill for it.' : 'Tap a skill, then a slot. Hold one to read about it.'}</p>
+      <button id="sksug" class="wide alt" ${busy ? 'disabled' : ''}>Use the suggested set</button>
+      ${list.map(row).join('')}
+      <h3 class="skhead">Big button</h3>${BIGS.map(row).join('')}
+      ${pops.length ? `<h3 class="skhead">Pop up by themselves</h3>${pops.map(row).join('')}` : ''}
+      <button id="back">Back</button>`, true, refresh);
+    if (fresh.length) { profile.seenSkills = [...(profile.seenSkills ?? []), ...fresh]; saveProfile(profile); }
+    const put = (id: AbilityId, k: number) => keep(withSkill(l, CLS, id, k));
+    overlay.querySelectorAll<HTMLElement>('[data-slot]').forEach(el => el.addEventListener('click', () => {
+      const k = +el.dataset.slot!;
+      if (k === -2) { if (skillPick && BIGS.includes(skillPick)) put(skillPick, 0); return; }
+      if (skillPick && !BIGS.includes(skillPick)) { put(skillPick, k); return; }
+      skillPick = null; slotPick = slotPick === k ? -1 : k; skillsScreen(from, true);
+    }));
+    overlay.querySelectorAll<HTMLElement>('[data-skill]').forEach(el => {
+      const id = el.dataset.skill as AbilityId; let held = false;
+      holdRow(el, () => { held = true; tip(el, `<div class="abtip">${abilityTip(id)}</div>`); });
+      el.addEventListener('click', () => {
+        if (held) { held = false; return; }
+        if (busy || !knows(id) || MY_POPS.includes(id)) return;
+        if (slotPick >= 0 && !BIGS.includes(id)) { put(id, slotPick); return; }
+        if (BIGS.includes(id) && id !== l.big) { put(id, 0); return; }
+        skillPick = skillPick === id ? null : id; slotPick = -1; skillsScreen(from, true);
+      });
+    });
+    $('sksug').addEventListener('click', () => keep(suggested(CLS, set, knows)));
+    $('skclose').addEventListener('click', () => $('back').click());
+    $('back').addEventListener('click', () => { if (from === 'trainer') trainerScreen(); else if (from === 'character') characterScreen('pause'); else { overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0); } });
   };
   /** Transmog at the blacksmith (Steve, 2026-12-15): every armour look you've picked up is kept for good (sold or not);
    *  show any of a slot's over what's worn there, or its own. Changes show at once, on the doll and in the game. */
@@ -2158,6 +2256,7 @@ async function start() {
   // adaptive scaling has settled on (a slow phone drops resolution before it drops frames).
   let fpsN = 0, fpsT = performance.now();
   let budget = 0, lastNow = performance.now();
+  let mapAt = 0; const MAP_EVERY = 66; // (ms between paintings of the minimap: 15 a second)
   const frame = (now: number) => { if (!crashed) try { play(now); } catch (err) { crash(err); } };
   const play = (now: number) => {
     // The frame-rate cap (Settings → Graphics): skip screen refreshes until a frame's worth of time has gone by.
@@ -2365,13 +2464,14 @@ async function start() {
     const swinging = p.auto && !!tgt;
     swingBar.classList.toggle('on', swinging);
     if (swinging) swingFill.style.width = `${(1 - Math.min(1, isRanged(CLS) ? p.shotT / m0.shotTime : p.swingT / m0.swingTime)) * 100}%`; // (the Archer's: to her next Auto Shot)
-    placeArc(MY_ARC.filter(id => m0.knows(id)), (CLS === 'knight' && !m0.knows('charge'))); // (the fan widens as you learn more; Heroic Strike big till Charge)
+    fitLoadout();
+    placeArc([...MY_ARC], (CLS === 'knight' && !m0.knows('charge'))); // (the fan widens as you learn more; Heroic Strike big till Charge)
     if (m0.weapon !== iconWeapon) { iconWeapon = m0.weapon; dressButtons(iconWeapon); view.rendIcon(iconWeapon); } // (icons for the weapon in hand)
     // A move just learned pops into the arc with a gold burst, then keeps a soft glow till it's first used (Steve,
     // 2026-12-18: so you see it's been added). Held back while a card or menu covers the buttons, so it's seen.
     // A new rank of a move already known (Steve, 2026-12-18: "have it glow also"): it swells with the same gold ring
     // where it stands, and glows the same till used.
-    const knownNow = MY_IDS.filter(id => m0.knows(id)), rankNow = new Map(knownNow.map(id => [id, state.ranks?.[ownMove(CLS, id)] ?? 1]));
+    const knownNow = [BIG, ...MY_ARC, ...MY_POPS].filter(id => m0.knows(id)), rankNow = new Map(knownNow.map(id => [id, state.ranks?.[ownMove(CLS, id)] ?? 1]));
     if (knownBefore) for (const id of knownNow) {
       if (!knownBefore.has(id)) freshQueue.set(id, 'fresh');
       else if (rankNow.get(id)! > (rankBefore.get(id) ?? 1) && !freshQueue.has(id)) freshQueue.set(id, 'rankup');
@@ -2382,14 +2482,17 @@ async function start() {
       sfx.learn(); buzz([10, 30, 20]); freshQueue.clear();
     }
     for (const id of MY_IDS) {
-      const b = abilityBtn[id], known = m0.knows(id);
+      if (BIGS.includes(id) && id !== BIG) continue;
+      const b = abilityBtn[id], known = m0.knows(id) && (id === BIG || MY_ARC.includes(id) || MY_POPS.includes(id));
       const base = TWIN[id] ?? id; // (a twin class's move: its Warrior's or Hunter's rules)
       const usable = base === 'overpower' ? p.overpowerT > 0 : base === 'rapidfire' ? p.rapidT > 0 : base === 'execute' || base === 'killshot' ? !!tgt && tgt.hp <= tgt.maxHp * ABILITIES.execute.below : base === 'pummel' || base === 'scatter' ? !!tgt && casting(tgt) : true;
       b.classList.toggle('hidden', !known || (MY_POPS.includes(id) && !usable));
       if (!known) continue;
-      const cd = base === 'charge' ? p.chargeCd / m0.chargeCd : base === 'thunderclap' ? p.clapCd / ABILITIES.thunderclap.cooldown : base === 'concussive' ? p.chargeCd / m0.concCd : 0;
+      const sk = skillOf(id);
+      const cd = sk ? (sk.rage < 0 ? p.chargeCd : p.cds?.[id] ?? 0) / (sk.cooldown ?? 1) : base === 'charge' ? p.chargeCd / m0.chargeCd : base === 'thunderclap' ? p.clapCd / ABILITIES.thunderclap.cooldown : base === 'concussive' ? p.chargeCd / m0.concCd : 0;
       const gcd = GCD ? p.gcd / GCD : 0;
       b.style.setProperty('--cd', String(Math.max(cd, gcd)));
+      if (sk?.next || sk?.petNext) b.dataset.n = String((sk.next ? p.boost?.id === id ? p.boost.n : 0 : state.pet?.boost?.n) || ''); // (blows left of it)
       b.classList.toggle('cooling', cd > 0 || gcd > 0);
       // Lit only with the rage and an enemy in range. Else (Steve 2026-12-18): grey with nothing in range; red when what
       // you're targeting is in range but you're short of rage (energy, mana).
@@ -2430,7 +2533,7 @@ async function start() {
       bPrev.style.left = `${Math.round(innerWidth / 2 - TARGET_BTNS.apart)}px`; bNext.style.left = `${Math.round(innerWidth / 2 + TARGET_BTNS.apart)}px`;
     }
     view.marker(p.auto ? p.target : null, false); // (your target, marked)
-    minimap.setWorld(state.worldSeed, zone(state.worldSeed)); minimap.draw(p.pos, p.facing, mapNorth() ? Math.PI : view.camYaw, mapGoals(), mapMarks());
+    minimap.setWorld(state.worldSeed, zone(state.worldSeed)); if (now - mapAt >= MAP_EVERY) { mapAt = now; minimap.draw(p.pos, p.facing, mapNorth() ? Math.PI : view.camYaw, mapGoals(), mapMarks()); } // (its soft shadows are slow to paint, and he crosses about a pixel of it in that time)
     // (The place he's in under the map, as WoW's subzone: the road out to a neighbour near one of a zone's passes.)
     { const z = zone(state.worldSeed), out = z.exits?.find(e => Math.hypot(e.at.x - p.pos.x, e.at.z - p.pos.z) < (z.kind === 'town' ? 12 : 40)), k = out ? -1 : placeAt(z, p.pos);
       const name = out ? `Road to ${out.to === 'town' ? CITY_NAME : BIOME_LABEL[out.to]}` : z.kind === 'town' ? z.name : k >= 0 ? placesOf(z)[k].name : BIOME_LABEL[z.kind];

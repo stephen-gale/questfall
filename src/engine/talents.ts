@@ -3,6 +3,7 @@
 // loot.ts) adds stats. Each run also has a quest (its items summon the Chieftain, whose death completes the run).
 // All numbers here; their effects are read through mods() below.
 import { pace, ARPG, ABILITIES, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, PASSIVES, TRAINED, TWIN, ownMove, rankLevels, RANK, LEVELLING, ZONE_LEVEL, QUEST, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
+import { IDENTITY, skillOf, strikes } from './skills';
 import type { Recent, State } from './types';
 import type { DungeonKind } from './world';
 import { CLASS_BASE_STATS, CLASS_STAT_FX, OWN_RATING, PRIMARY, isRanged, levelFx, levelScale, ratingFor, type ClassId, type ItemKind, type Kit, type Style } from './loot';
@@ -721,7 +722,8 @@ export const mods = (s: State) => {
       if (!s.ranks) return 1; // (none given: every rank, as before ranks)
       const own = ownMove(s.cls ?? 'knight', id), levels = rankLevels(own);
       if (levels.length < 2) return 1;
-      return rankPower(own, s.ranks[own] ?? 1) / Math.pow(RUN.hp, (pace(s.level) - 1) / 6);
+      const most = s.trained ? Math.pow(RUN.hp, (pace(Math.min(MAX_LEVEL, s.level + RANK.every / 2)) - 1) / 6) : Infinity; // (a move whose level has moved up since it was trained: no harder than your own level allows)
+      return Math.min(rankPower(own, s.ranks[own] ?? 1), most) / Math.pow(RUN.hp, (pace(s.level) - 1) / 6);
     },
     /** The rank held of a move (`id`: the Warrior's or Hunter's it runs as); 1 when no ranks are given. */
     rankN: (id: AbilityId) => rankHeld(s, id),
@@ -733,7 +735,7 @@ export const mods = (s: State) => {
     concDaze: ABILITIES.concussive.daze + RANK.extra.daze * (rankHeld(s, 'concussive') - 1),
     concGain: -ABILITIES.concussive.rage + RANK.extra.gain * (rankHeld(s, 'concussive') - 1),
     /** Whether a move is learned (the Mage's spells also answer for the Archer twins they work as: sim.ts runs them as those). */
-    knows: (id: AbilityId) => ([...CLASS_ABILITIES[s.cls ?? 'knight'], ...PASSIVES[s.cls ?? 'knight']] as AbilityId[]).some(x => (x === id || TWIN[x] === id) && s.level >= ABILITIES[x].level && (ABILITIES[x].level <= 1 || !s.trained || !TRAINED(s.cls ?? 'knight').includes(x) || s.trained.includes(x))), // (an ability past level 1 once it's trained: MONEY.train; passives too: TRAINED) // (at the class's own move's level: the Rogue's Eviscerate early, Garrote late)
+    knows: (id: AbilityId) => ([...CLASS_ABILITIES[s.cls ?? 'knight'], ...PASSIVES[s.cls ?? 'knight']] as AbilityId[]).some(x => (x === id || TWIN[x] === id) && (ABILITIES[x].level > 1 && s.trained && TRAINED(s.cls ?? 'knight').includes(x) ? s.trained.includes(x) : s.level >= ABILITIES[x].level)), // (an ability past level 1 once it's trained: MONEY.train; passives too: TRAINED) // (at the class's own move's level: the Rogue's Eviscerate early, Garrote late)
     /** The Archer's Auto Shot (the Mage's Shoot): seconds between shots, each arrow's damage (before `out`; × the ranged
      *  weapon's rating against the melee weapon's, as `out` carries the melee one's), and range. */
     archer: isRanged(s.cls),
@@ -752,7 +754,8 @@ export const mods = (s: State) => {
     maxHp: Math.round(PLAYER.hp + f(s, 'hp') + lv(s, 'hp')),
     crit: f(s, 'crit') + lv(s, 'crit'), critMult: 2 + f(s, 'critDamage'),
     leech: f(s, 'leech'),
-    cleaveTargets: ABILITIES.cleave.targets + f(s, 'cleave'),
+    cleaveTargets: ABILITIES.cleave.targets + f(s, 'cleave') + (s.cls === 'druid' && style === 'shield' ? IDENTITY.bear : 0),
+    bleeds: s.cls === 'druid' && style === 'two' ? 1 + IDENTITY.cat : 1, // (her bleeds, as a cat)
     riding: s.level >= MOUNT_LEVEL && s.rides !== false, // (bought from the trainer: MONEY.riding)
     chargeCd: CHARGE.cooldown * (1 - Math.min(0.6, f(s, 'chargeCd'))), chargeDamage: CHARGE.damage * (1 + f(s, 'chargeDamage')),
     shock: f(s, 'shock') ? { radius: 3.5, stun: f(s, 'shock') } : null,
@@ -790,7 +793,7 @@ export const defence = (s: State, mobLevel: number) => {
 export const abilityFigure = (s: State, id: AbilityId, rank?: number): { amount: number; each?: true; over?: number } | null => {
   const base: AbilityId = TWIN[id] ?? id, own = ownMove(s.cls ?? 'knight', base);
   // As a level-1 character with nothing on: the rank's own share (mods().rank) is then all that's left.
-  const bare: State = { ...s, level: 1, fx: {}, kit: { cls: s.cls, armour: {}, styles: {} }, style: 'shield', ranks: { ...s.ranks, [own]: rank ?? rankHeld(s, base) } };
+  const bare: State = { ...s, level: 1, trained: undefined, fx: {}, kit: { cls: s.cls, armour: {}, styles: {} }, style: 'shield', ranks: { ...s.ranks, [own]: rank ?? rankHeld(s, base) } };
   const m = mods(bare), r = m.rank(base), A = ABILITIES;
   const hit = (x: number) => Math.max(1, Math.round(x * m.out));
   const dot = (per: number, d: { ticks: number; every: number }) => ({ amount: hit(per) * d.ticks, over: d.ticks * d.every });
@@ -808,7 +811,14 @@ export const abilityFigure = (s: State, id: AbilityId, rank?: number): { amount:
     case 'concussive': return { amount: hit(m.shotUnit * m.concDamage * r) };
     case 'rapidfire': return { amount: hit(m.shotUnit * m.rapidfire * r) };
     case 'killshot': return { amount: hit(m.shotUnit * A.killshot.damage * r) };
-    default: return null;
+    default: {
+      const k = skillOf(base);
+      if (!k || !strikes(k)) return null;
+      const u = m.archer ? m.shotUnit : m.unit, g = k.ground;
+      if (k.damage) return { amount: hit(u * k.damage * r), ...(k.radius ? { each: true as const } : {}) };
+      if (k.dot) return dot(u * k.dot.damage * r, k.dot);
+      return { amount: hit(u * g!.damage! * r) * g!.ticks, over: Math.round(g!.ticks * g!.every * 10) / 10 };
+    }
   }
 };
 
