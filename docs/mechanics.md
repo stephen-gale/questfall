@@ -1327,7 +1327,7 @@ like's), splash and burst included, and can't miss, be dodged or parried, or gla
 
 ## The kill counter
 Steve 2026-12-23 (`STREAK` in `tuning.ts`): kills in the fight you're in, top left, from the 3rd. It calls out
-**Slaughter** at 10, **Massacre** at 20, **Carnage** at 35 and **Annihilation** at 50. It ends when nothing is fighting
+**Valiant** at 10, **Heroic** at 20, **Triumphant** at 35 and **Legendary** at 50. It ends when nothing is fighting
 you any more, however long the fight, so it's kept going by drawing in the next pack before the last mob falls. It
 gives nothing but the glory.
 

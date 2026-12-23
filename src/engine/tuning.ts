@@ -1117,7 +1117,7 @@ export const FLIGHT_BOLT = { green: 'lightning', red: 'fireball', blue: 'waterbo
 export const FURY = { hits: 18, most: 3, blows: 3, bonus: 2 };
 /** The kill counter: how many have fallen in this fight, shown from `from`, with a word called out at each of `calls`.
  *  It ends when nothing is fighting you any more, never by the clock. */
-export const STREAK = { from: 3, calls: [[10, 'Slaughter'], [20, 'Massacre'], [35, 'Carnage'], [50, 'Annihilation']] as [number, string][] };
+export const STREAK = { from: 3, calls: [[10, 'Valiant'], [20, 'Heroic'], [35, 'Triumphant'], [50, 'Legendary']] as [number, string][] };
 
 /** Mixed packs (Steve 2026-12-21: "lion packs should have a mix of male and female", and melee with casters): the rest
  *  of a pack stand as any of its kind's variants found in the zone, or now and then (`same`) all as the first. Each
