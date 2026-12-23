@@ -11,7 +11,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   Everything that grows with level grows at **`pace`** (tuning.ts: 1 at level 1, 30 at level 60), the pace it grew at when
   the cap was 30: every two levels now are one of then, and level 60 is as strong as 30 was. Unlock levels moved to
   2L − 2 (Rend 6 → 10, Execute 18 → 34), but WoW's own where it has one (Tame Beast, the Searing Totem and the
-  Voidwalker 10, the Succubus 20, the Felhunter 30, riding 40). A character from before has its level and its gear's
+  Voidwalker 10, the Succubus 20, the Felhunter 30, riding 40, swift mounts 60). A character from before has its level and its gear's
   item levels moved onto the new scale (`to60` in profile.ts: 30 is 60) and starts its new level from 0 XP.
   **Quests** and kills share the XP (a kill pays `ARPG.kill` 2.5× its type's XP); it's kept whatever happens. XP is shown
   ten times what it once was (`XP_SCALE`, Steve 2026-12-20: "normal mobs give me 1 XP"; a same-level wolf now gives
@@ -36,10 +36,10 @@ stats. Everything is saved in the browser (`warrior-character`).
   "Talents" (the building no longer glows: Steve found it looked on fire). Talents aren't on the Character screen at all, and no red dot shows for a point to spend.
   With the first point a card explains talents (once per character, after the ding's other cards): what they do, and that
   they're spent at the class's trainer (named) back in the city, shown as that building from your own city, turning slowly.
-- **The horse** (from **level 40**, once **Riding** is bought from the class's trainer for **2 gold**, MONEY.riding; characters already 20 before money came in have it): run for **3 s** (moving, not fighting, not hurt) and
-  you're instantly mounted: a horse under you, **60% faster**. You stay up standing still; fighting, any ability, or
+- **Riding** (from **level 40**, once **Apprentice Riding** is bought from the class's trainer for **2 gold**, `MONEY.riding`, a Brown Horse with it): run for **3 s** (moving, not fighting, not hurt) and
+  you're instantly on your mount, **60% faster**, or **100%** on a swift one (Mounts, below). You stay up standing still; fighting, any ability, or
   being hurt, puts you straight back on foot (and stopping before you're up starts
-  the count again). Nothing changes its speed (MOUNT in tuning.ts). No timer takes it away.
+  the count again). Nothing else changes its speed (`MOUNT` in tuning.ts). No timer takes it away.
 - **Character** (home screen and pause menu): a paper doll with the six armour slots round the warrior (helm,
   shoulders and chest on the left; gloves, leggings and boots on the right), level and XP under him, then one row of
   weapon slots: **Main hand, Off hand, Two hand, Shield** (Two hand only from level 10 and Off hand from 16, when those
@@ -84,7 +84,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   Silk Haversack +8 (4 gold, level 42): 38 in all. A character already carrying more than the bag holds keeps it all
   (nothing is lost), but picks up nothing more till there's room.
 - **Training:** each ability past level 1 opens at its level (no card for it: a new character's second quest sends them to the class trainer, its card showing that building turning slowly),
-  then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists the class's abilities and Riding, each
+  then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists the class's abilities and riding, each
   with its price, under a **Filter** drop-down of three ticks as WoW's: **Available** (green; ready to train, the only one on at first), **Unavailable** (above your level, in red, "Requires level N") and **Already known** (grey); no line about what's next, `pace(level)² × 0.7` copper rounded clean (to 10 copper under a silver, 50 copper under 10 silver, then whole silver), never under 10 copper: 10c at levels 2 to 6, 40c at 10, 1s 50c at 20, 3s 50c at 34. The first thing to train comes at **level 2** (the first spender: Heroic Strike and its twins; Steve 2026-12-19, back from 4), and a new character's boar quest takes them past it with 20c to spend, plus Riding from level 20, and a Talents button). Untrained, its button
   doesn't show and its tooltip says to train it. Passives are bought there too, at their level, with no card (Steve 2026-12-21: "nothing auto acquired"; Tame Beast before taming at the stable master, Searing Totem before the totem comes), all but Summon Demon (the Imp from level 1, as Charge). So are the **fighting styles** (two-handed, dual wield; the Druid's Cat Form), **the quiver's** (or off-hand orb's) **slot** and the Warlock's **demons** past the Imp (Steve 2026-12-21, "Yes those bought too"): a row each from its level, for what a new ability of that level costs (`skillsFor` in `src/ui/profile.ts`, held in the character's and the engine's `skills`, checked by `holds` in `src/engine/loot.ts`); no card for them either. Characters from before money came in
   keep every ability their level had given them (`trained` on the character; the engine's `State.trained`).
@@ -2496,6 +2496,26 @@ Every wild zone has 6 set spots where a treasure chest may stand (`chestSpots` i
 - It opens as you run over it (within 3.2 m), as items are picked up: one item, a green, or a blue 35% of the time (one in ten of those an epic), at your level, straight into your bag. With the bag full the item lands on the ground by it instead, there till you have room.
 - Then the wait: 420 s, give or take 30%, counted wherever you are.
 All in `CHEST` (`src/engine/tuning.ts`).
+
+## Mounts
+
+45 of them, in six kinds (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`), each bought once on the **Mounts** tab at any market and kept for good. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Any class or race may ride any of them.
+
+| | Needs | A mount costs | Speed |
+|---|---|---|---|
+| **Ordinary** (27) | Apprentice Riding: level 40, 2 gold, a Brown Horse with it | 50 silver | +60% |
+| **Swift** (18) | Journeyman Riding: level 60, 15 gold | 3 gold | +100% |
+
+| Kind | Ordinary | Swift |
+|---|---|---|
+| Horse | Brown Horse, Chestnut Mare, Black Stallion, Palomino, Pinto, White Stallion | Brown Steed, Palomino, White Steed |
+| Ram | White, Grey, Brown, Black, Frost | White, Grey, Brown |
+| Sabre | Striped Nightsabre, Spotted Frostsabre, Striped Frostsabre, Bengal Tiger | Frostsabre, Mistsabre, Stormsabre |
+| Mechanostrider | Red, Blue, Green, Unpainted | Green, White, Yellow |
+| Wolf | Timber, Brown, Black, Arctic | Timber, Brown, Grey |
+| Raptor | Violet, Emerald, Mottled Red, Orange | Violet, Olive, Orange |
+
+The ordinary ones wear a saddle, a cloth and a bridle; the swift ones stand a little taller in plate, barding and gems, in colours of their own. The speed is the mount's, so an ordinary one is still 60% once you can ride swift ones. A character who could already ride has the Brown Horse. The Hunter's or Warlock's pet keeps up with whichever you're on.
 
 ## Companions
 

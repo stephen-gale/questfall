@@ -1,11 +1,12 @@
 // The whole fight, as pure functions: step(state, input) advances one fixed tick and returns the new state plus what
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
+import { mountPace } from './mounts';
 import { companionDrop, companionInChest, companionsOfRift, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
+  CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, CAPTAIN,
 } from './tuning';
@@ -139,7 +140,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const difficulty = DIFFICULTY[build.difficulty ?? NORMAL] ? build.difficulty ?? NORMAL : NORMAL, talents = validTalents(build.talents, level, cls);
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(worldSeed, z),
-    level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), ...(build.skills ? { skills: [...build.skills] } : {}), ...(build.pets ? { pets: [...build.pets] } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
+    level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), ...(build.mount ? { mount: build.mount } : {}), ...(build.skills ? { skills: [...build.skills] } : {}), ...(build.pets ? { pets: [...build.pets] } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
     kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as ZoneKind[]).filter(k => (ZONES as string[]).includes(k)), places: Object.fromEntries(Object.entries(build.recent?.places ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])), ...(build.recent?.home === 'town' || (ZONES as string[]).includes(build.recent?.home ?? '') ? { home: build.recent!.home } : {}) }, // (home: where the Hearthstone's set, kept with the character) // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
     place: z.kind === 'town' ? 'town' : null, ...(build.bounty ? { bounty: true } : {}) };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
@@ -1694,11 +1695,11 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   const onRun = p.action.kind === 'swing' || p.action.kind === 'ability' || p.action.kind === 'clap';
   if (p.action.kind === 'none' || (onRun && moving)) speed = PLAYER.speed * mm.move;
 
-  // The horse: run a while (moving, not fighting) and you're mounted; fighting or being hurt puts you back on foot.
+  // Your mount: run a while (moving, not fighting) and you're mounted; fighting or being hurt puts you back on foot.
   const fighting = p.action.kind !== 'none' || input.strike || !!input.ability || (p.auto && p.target !== null), hurt = p.calm < TICK * 1.5;
   if (p.mounted && (fighting || hurt || s.phase !== 'fight')) { p.mounted = false; p.runT = 0; ev.push({ type: 'mount', on: false }); }
   else if (!p.mounted) {
-    p.runT = moving && !fighting && !hurt && m.riding ? p.runT + TICK : 0; // (the horse, from level 20)
+    p.runT = moving && !fighting && !hurt && m.riding ? p.runT + TICK : 0; // (from MOUNT_LEVEL, riding bought)
     if (p.runT >= m.mountAfter) { p.mounted = true; ev.push({ type: 'mount', on: true }); }
   }
   // Free movement: accelerate towards the stick, ease to a stop, turn smoothly. He only moves when you drag.
@@ -2555,7 +2556,7 @@ function updatePet(s: State, ev: GameEvent[]) {
   if (dp > PET.teleport) pet.pos = followSpot(p);
   const goal = tgt ? tgt.pos : followSpot(p), stop = tgt ? (f.ranged ?? f.radius + ENEMIES[tgt.type].radius + PET.reach * 0.8) : 0.3; // (the Imp keeps its distance)
   const g = sub(goal, pet.pos), gl = len(g);
-  const sp = PET.speed * f.speed * (tgt ? 1 : Math.min(2, 1 + Math.max(0, dp - 4) / 6) * (p.mounted ? 1 + MOUNT.speed : 1));
+  const sp = PET.speed * f.speed * (tgt ? 1 : Math.min(2, 1 + Math.max(0, dp - 4) / 6) * (p.mounted ? 1 + mountPace(s.mount) : 1));
   if (gl > stop) {
     const m = Math.min(sp * TICK, gl - stop);
     pet.pos = { x: pet.pos.x + g.x / gl * m, z: pet.pos.z + g.z / gl * m };

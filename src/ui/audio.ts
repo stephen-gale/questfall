@@ -244,6 +244,13 @@ export const sfx = {
   },
   /** Hooves: a clop on the ground, with the ground's own footstep under it. */
   hoof(ground: Ground) { play('hoof', ground === 'town' ? 0.12 : 0.25, { vary: 0.08, wet: 0.05, lp: ground === 'town' ? 2400 : 0 }); const [a, va] = STEPS[ground]; play(a, va * 0.5, { rate: 0.75, vary: 0.1 }); },
+  /** Your mount's feet: hooves, a beast's soft tread, or a mechanostrider's iron. */
+  ridden(ground: Ground, foot: 'hoof' | 'paw' | 'cog') {
+    if (foot === 'hoof') { this.hoof(ground); return; }
+    const [a, va] = STEPS[ground];
+    play(a, va * (foot === 'paw' ? 0.9 : 0.6), { rate: foot === 'paw' ? 0.72 : 0.85, vary: 0.1 });
+    if (foot === 'cog') play('armour', 0.12, { rate: 1.25, vary: 0.12, wet: 0.05, lp: 3200 });
+  },
   mount() { play('leather', 0.9); play('cloth', 0.5, { delay: 0.04 }); play('belt', 0.5, { delay: 0.08 }); },
   dismount() { play('cloth', 0.6); play('step', 0.5, { rate: 0.8, delay: 0.06 }); },
   /** Menus: putting an item on, learning a talent, a button. */
