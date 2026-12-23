@@ -193,6 +193,7 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId>, Ways> = {
   scarab: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
   earthen: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   seagiant: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.6 },
+  lostone: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   wargolem: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   lasher: { idle: 'Idle', run: 'Creep', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
   borer: { idle: 'Idle', run: 'Crawl', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },

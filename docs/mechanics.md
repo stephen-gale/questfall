@@ -282,6 +282,7 @@ zones). Greens drop from two below the quest level up to five above that.
   | Hard Shell, Soft Purse | collect | 8 scarab wing cases | Tombshell Scarabs (Zul'Farrag, Lower Blackrock Spires, Dire Mawl North) | 60% | 260 |
   | Written in Stone | collect | 6 brow gems | Vaultborn Masons (Uldamon) | 60% | 260 |
   | Shell Company | collect | 5 giant scallop shells | Tidewrack Giants (Ferallas, Azhara, Tanaris) | 60% | 280 |
+  | What the Swamp Keeps | collect | 7 bone charms | Mirebound Outcasts (Swamp of Sorrows) | 60% | 260 |
   | The Sharp End | collect | 6 wyvern stings | Ragwing Wyverns (Stonetalon, Thousand Needles) | 65% | 260 |
   | Written in Iron | collect | 6 golem runes | Deepforge Golems (Searing Gorge, the Burning Steppes, Blackrock Deeps, Uldamon, the Badlands, Darkshore) | 65% | 260 |
   | Petals with Teeth | collect | 8 lasher petals | Thornpetal Lashers (Un'Goro, the Wailing Caves, Maraudan, Dire Mawl East) | 60% | 260 |
@@ -464,6 +465,7 @@ zones). Greens drop from two below the quest level up to five above that.
   | Underfoot | slay | slay 12 scarabs | Tombshell Scarabs | every kill | 200 |
   | Old Orders | slay | slay 8 masons | Vaultborn Masons | every kill | 200 |
   | High Tide | slay | slay 5 sea giants | Tidewrack Giants | every kill | 220 |
+  | No Way Home | slay | slay 10 outcasts | Mirebound Outcasts | every kill | 200 |
   | Shadows on the Cliffs | slay | slay 8 wyverns | Ragwing Wyverns | every kill | 200 |
   | Break the Mould | slay | break 6 golems | Deepforge Golems | every kill | 200 |
   | Weeding | slay | slay 8 lashers | Thornpetal Lashers | every kill | 200 |
@@ -2464,6 +2466,7 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Tombshell Scarab | 140 | 11 | 0.85 s | 3 | Zul'Farrag's, Dire Mawl North's (black, red flames) and Lower Blackrock Spires' (yellow, blue) beetles, as WoW's Scarabs, Carrion Swarmers and Spire Scarabs: a high domed shell in two wing cases, six bladed legs, hooked jaws. Rears up and stamps both front legs down, 1.6 m |
 | Vaultborn Mason | 230 | 17 | 1 s | 4 | Uldamon's stone dwarves, as WoW's Earthen: a living statue in cracked grey stone, bald with a blue gem at the brow, a rust beard, carved bracers and belt, a white stone maul brought down in one swing. Hard to push back |
 | Tidewrack Giant | 700 | 31 | 1.4 s | 8 | The coasts' sea giants (Ferallas, Azhara, Tanaris), as WoW's Striders, an elite: blue-green and scaled, a long beard of kelp, finned ears, scallop shells for shoulder plates, an ochre sash hung with weed, a bronze-bound hammer. Hostile, unlike the mountain giants; same slow overhead blow, 2.8 m. Always alone, never a pack |
+| Mirebound Outcast | 175 | 14 | 0.95 s | 3 | The Swamp of Sorrows' broken people, as WoW's Lost Ones: stooping, pot-bellied and lavender, a long drooping face ending in feelers, lit yellow eyes under a leather hood with one horn, bandaged forearms, cloven feet, a spiked club brought down overhand |
 | Ragwing Wyvern | 260 | 17 | 0.95 s | 5 | Stonetalon's and Thousand Needles' wild wyverns, as WoW's Pridewing and Highperch: a spotted lion with a dark mane and a pale snarling face, torn bat's wings held high, a ringed scorpion's tail arched over its back. Rears up, then lunges with jaws and claws, 2 m. Can't be interrupted |
 | Deepforge Golem | 330 | 21 | 1.25 s | 6 | The Blackrock dwarves' war golems and Uldamon's stone keepers, as WoW's: a dwarf king's face carved low between great shoulders, a slab of a beard, huge square hands, thick riveted soles, glowing rune bands. Copper in Searing Gorge, black in the Burning Steppes, blue iron in Blackrock Deeps, pale stone elsewhere. Lifts both fists, then brings them down in front, 2.4 m. Can't be interrupted |
 | Thornpetal Lasher | 160 | 13 | 0.95 s | 4 | Walking man-eating orchids, as WoW's bloodpetals and lashers: a ribbed stalk on splayed roots, four big petals round a burst of spikes, two thorny vine arms. Crimson and magenta; green in the Wailing Caves, gold in Maraudan. Draws both vines up, then whips them down in front, a wide sweep of 2.2 m. Hitting it interrupts it |

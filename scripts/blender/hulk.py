@@ -1,5 +1,5 @@
-# Two great bearded bruisers on KayKit's Barbarian rig (scripts/blender/elemkit.py does the rig, the part builders, the
-# bake and the export), so they play the Adventurers' own clips. Both are the same road: a heavily muscled body in
+# Three big bare-bodied brutes on KayKit's Barbarian rig (scripts/blender/elemkit.py does the rig, the part builders, the
+# bake and the export), so they play the Adventurers' own clips. All are the same road: a heavily muscled body in
 # metaballs, voxel remeshed and skinned by distance; a head sculpted the same way, finer; a beard of thick locks; a
 # great hammer in the right hand; everything painted in numpy over the baked position, normal and occlusion.
 #
@@ -11,7 +11,11 @@
 #              shells for shoulder plates, kelp cord wound round the forearms, an ochre sash under a belt of rings with
 #              weed hanging from it, a bronze-bound hammer.
 #
-#   python scripts/blender/hulk.py <KayKit Adventurers dir> <out dir> earthen|seagiant
+#   lostone    the Mirebound Outcast (mobs/lostone): the Swamp of Sorrows' Lost Ones: a stooping, pot-bellied, lavender
+#              outcast on long legs with great cloven feet, a long drooping face ending in stubby feelers, lit eyes
+#              under a leather hood with one swept-back horn, bandaged forearms, a loincloth, a bone charm, a club.
+#
+#   python scripts/blender/hulk.py <KayKit Adventurers dir> <out dir> earthen|seagiant|lostone
 # writes <out>/<form>.glb, <form>.blend and <form>_texture.png. (Briefs: mobs/<form>/reference-brief.md, models branch.)
 import bpy, math, sys, os, random
 import numpy as np
@@ -22,20 +26,29 @@ from elemkit import V, Part, BODY, EYE, rgb, mix, ss, fbm
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 KK, OUT, FORM = args[0], os.path.abspath(args[1]), args[2]
-assert FORM in ('earthen', 'seagiant')
-SEA = FORM == 'seagiant'
+assert FORM in ('earthen', 'seagiant', 'lostone')
+SEA, LOST = FORM == 'seagiant', FORM == 'lostone'
 HEAD, BEARD, GEM, CARVED, WOOD, METAL, CORD, SHELL, SASH, WEED, NAIL = 13, 14, 4, 3, 6, 7, 8, 10, 11, 12, 9   # part ids
 R = random.Random(4)
 rig = K.load(KK, OUT, 'Hulk_Rig')
 B = K.blob
 
 # ---- The rest pose: the sea giant hunched, both with the legs a little apart ----
-if SEA:
+if LOST:      # longer legs, everything above them raised to match
+    LEG = 1.5; bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT'); eb = rig.data.edit_bones
+    z0, z1 = eb['foot.l'].head.z, eb['upperleg.l'].head.z; lift = (z1 - z0) * (LEG - 1)
+    for b in eb:
+        n = b.name.split('.')[0]
+        if n in ('foot', 'toes', 'heelIK', 'toeIK', 'IK-foot', 'IK-toe', 'control-foot', 'control-toe', 'control-heel', 'root', 'Rig') or 'foot' in n or 'toe' in n or 'heel' in n: continue
+        for p in (b.head, b.tail) if n not in ('lowerleg',) else (b.head, b.tail):
+            p.z = z0 + (p.z - z0) * LEG if n in ('upperleg', 'lowerleg', 'kneeIK') else p.z + lift
+    bpy.ops.object.mode_set(mode='OBJECT'); bpy.context.view_layer.update()
+if SEA or LOST:
     rig.data.pose_position = 'POSE'
     def bend(n, deg): rig.pose.bones[n].rotation_quaternion = Quaternion(V((1, 0, 0)), math.radians(deg))
     bend('spine', 10); bpy.context.view_layer.update()
     sgn = 1 if (rig.matrix_world @ rig.pose.bones['spine'].tail).y < 0 else -1
-    bend('spine', 7 * sgn); bend('chest', 11 * sgn); bend('head', -18 * sgn)
+    bend('spine', 7 * sgn); bend('chest', (11 if SEA else 20) * sgn); bend('head', (-18 if SEA else -26) * sgn)
     bpy.context.view_layer.update(); bpy.context.view_layer.objects.active = rig; rig.select_set(True)
     bpy.ops.object.mode_set(mode='POSE'); bpy.ops.pose.select_all(action='SELECT'); bpy.ops.pose.armature_apply(selected=False)
     bpy.ops.object.mode_set(mode='OBJECT')
@@ -50,12 +63,13 @@ side = lambda s: 'l' if s > 0 else 'r'
 # ---- The body: chest, belly and arms one mass, the muscles standing out ----
 mb, mbo = K.family('body', 0.02)
 mid = CH.lerp(HD, 0.5)
+if LOST: B(mb, SP.lerp(CH, 0.12) + V((0, -0.13, 0.0)), 0.25, 1.05, 1.0, 1.0)      # a pot belly
 for s in (1, -1):
     B(mb, mid + V((0.15 * s, -0.13, -0.02)), 0.185, 1.15, 0.8, 0.85)          # the chest
     B(mb, mid + V((0.17 * s, 0.07, -0.02)), 0.21, 1.0, 1.0, 1.15)             # the back
     B(mb, SP.lerp(CH, 0.75) + V((0.2 * s, 0.02, 0.0)), 0.16, 0.85, 1.0, 1.25)  # the flanks
     B(mb, HD + V((0.15 * s, 0.05, -0.03)), 0.13, 1.35, 1.0, 0.75)              # the yoke of the neck
-    for k, z in enumerate((0.72, 0.42, 0.12)):                                # the belly's six
+    for k, z in enumerate(() if LOST else (0.72, 0.42, 0.12)):                                # the belly's six
         B(mb, SP.lerp(CH, z) + V((0.065 * s, -0.215 + 0.01 * k, 0)), 0.075, 1.0, 0.8, 0.95)
 B(mb, SP.lerp(CH, 0.35), 0.24, 1.1, 0.9, 1.1)
 B(mb, HP + V((0, 0, 0.05)), 0.24, 1.15, 0.92, 0.85)
@@ -83,18 +97,22 @@ for s in (1, -1):
     x = side(s)
     ua, ue, la, le, fa = bh(f'upperleg.{x}'), bt(f'upperleg.{x}'), bh(f'lowerleg.{x}'), bt(f'lowerleg.{x}'), bh(f'foot.{x}')
     lm, lo = K.family(f'leg.{x}', 0.018)
-    K.tube(lm, ua, ue, 0.18, 0.13, 5); B(lm, ua.lerp(ue, 0.45) + V((0.03 * s, -0.05, 0)), 0.14, 1, 0.9, 1.2)
-    B(lm, ue + V((0, -0.06, 0)), 0.09); K.tube(lm, la, le, 0.125, 0.1, 4)
-    B(lm, la.lerp(le, 0.4) + V((0.01 * s, 0.05, 0)), 0.12, 1, 0.9, 1.2)
-    B(lm, V((fa.x, fa.y - 0.07, 0.065)), 0.115, 1.1, 1.65, 0.62)
-    for k in range(4): B(lm, V((fa.x + (k - 1.5) * 0.062, fa.y - 0.245 + 0.012 * abs(k - 1) , 0.045)), 0.042 + 0.008 * ((k == 0) == (s > 0) and k in (0, 3)), 1, 1.35, 0.95)
+    K.tube(lm, ua, ue, 0.18 if not LOST else 0.165, 0.13, 6); B(lm, ua.lerp(ue, 0.45) + V((0.03 * s, -0.05, 0)), 0.14, 1, 0.9, 1.2)
+    B(lm, ue + V((0, -0.06 if not LOST else -0.085, 0)), 0.09); K.tube(lm, la, le, 0.125 if not LOST else 0.1, 0.1 if not LOST else 0.075, 4)
+    B(lm, la.lerp(le, 0.4) + V((0.01 * s, 0.05, 0)), 0.12 if not LOST else 0.1, 1, 0.9, 1.2)
+    if LOST:      # a shin flaring over a great cloven foot: two wide wedges
+        K.tube(lm, la.lerp(le, 0.75), le + V((0, -0.02, 0)), 0.085, 0.12, 3)
+        for t in (1, -1):
+            B(lm, V((fa.x + 0.07 * t, fa.y - 0.13, 0.075)), 0.09, 1.0, 1.75, 0.9); B(lm, V((fa.x + 0.09 * t, fa.y - 0.27, 0.05)), 0.07, 1.0, 1.3, 0.8)
+    else: B(lm, V((fa.x, fa.y - 0.07, 0.065)), 0.115, 1.1, 1.65, 0.62)
+    for k in range(4 if not LOST else 0): B(lm, V((fa.x + (k - 1.5) * 0.062, fa.y - 0.245 + 0.012 * abs(k - 1) , 0.045)), 0.042 + 0.008 * ((k == 0) == (s > 0) and k in (0, 3)), 1, 1.35, 0.95)
     leg = K.to_mesh(lo, f'leg.{x}', voxel=0.015, ratio=0.12, smooth_it=4)
     K.soft_weights(leg, ['hips', f'upperleg.{x}', f'lowerleg.{x}', f'foot.{x}', f'toes.{x}'], t0={f'upperleg.{x}': 0.15})
     legs.append(leg)
 
 # ---- The head: a broad skull, a heavy scowling brow over deep sockets, a big blunt nose, cheekbones, a square jaw ----
-hs = 1.0 if SEA else 1.16
-HC = HD + V((0, -0.05 if not SEA else -0.12, 0.2 * hs))
+hs = 1.0 if SEA else 1.05 if LOST else 1.16
+HC = HD + V((0, -0.05 if FORM == 'earthen' else -0.12 if SEA else -0.17, 0.2 * hs if not LOST else 0.12))
 hp_ = lambda x, y, z: HC + V((x, y, z)) * hs
 hm, ho = K.family('head', 0.013)
 hb = lambda x, y, z, r, *a, **k: B(hm, hp_(x, y, z), r * hs, *a, **k)
@@ -103,10 +121,14 @@ for s in (1, -1):
     hb(0.07 * s, -0.165, 0.045, 0.045, 1.5, 0.85, 0.62, rot=Quaternion(V((0, 1, 0)), 0.3 * s))   # the brow, drawn down at the middle
     hb(0.075 * s, -0.195, -0.012, 0.038, 1.1, 0.9, 0.8, neg=True, stiff=3)                       # the socket
     hb(0.105 * s, -0.135, -0.065, 0.05, 1.0, 0.9, 0.85)                                          # the cheekbone
-    hb(0.035 * s, -0.205, -0.085, 0.026)                                                        # the nostrils
-    if not SEA:
+    if not LOST: hb(0.035 * s, -0.205, -0.085, 0.026)                                                        # the nostrils
+    if FORM == 'earthen':
         hb(0.185 * s, 0.01, 0.0, 0.042, 0.55, 1.0, 1.35)                                         # a round ear
-hb(0, -0.195, -0.02, 0.028, 0.9, 1, 1.7); hb(0, -0.225, -0.075, 0.036)
+if not LOST: hb(0, -0.195, -0.02, 0.028, 0.9, 1, 1.7); hb(0, -0.225, -0.075, 0.036)
+else:         # a long drooping muzzle in rolls, a heavy lip
+    for k, (yy, zz, rr) in enumerate(((-0.2, 0.01, 0.042), (-0.24, -0.05, 0.055), (-0.27, -0.115, 0.066), (-0.275, -0.185, 0.074))): hb(0, yy, zz, rr, 1.05, 1.1, 0.8, stiff=3)
+    hb(0, -0.18, -0.23, 0.08, 1.2, 1.15, 0.7)
+    for s in (1, -1): hb(0.09 * s, -0.15, -0.13, 0.05, 0.8, 1, 1.6)
 if SEA: hb(0, -0.02, 0.17, 0.07, 0.5, 1.9, 0.6)                                                  # a ridge along the crown
 head = K.to_mesh(ho, 'head', voxel=0.011, ratio=0.13, smooth_it=3)
 for a in head.data.attributes['pid'].data: a.value = HEAD
@@ -128,15 +150,19 @@ def lock(x, z, L, w, spread, out=0.0):
     d = V((x * spread, -0.42 - out, -1)).normalized()
     K.tongue(hair, loc + V((0, 0.035, 0.02)), d, L * hs, w * hs, BEARD, 'head', bend=V((-x * 0.9, 0.38, -0.5)), bendk=0.75, sides=7, rings=8, flat=0.75, g0=0.0, g1=1.0,
              twist=R.uniform(-0.5, 0.5), profile=lambda t: (1 - t ** 2.2) * (0.85 + 0.25 * math.sin(t * 9)))
-LB = 0.62 if SEA else 0.42
-for i in range(9):
-    u = (i - 4) / 4; lock(0.155 * u, -0.12 - 0.02 * (1 - abs(u)), LB * (1 - 0.42 * abs(u)) + R.uniform(-0.03, 0.03), 0.052, 1.0)
-for i in range(6):
-    u = (i - 2.5) / 2.5; lock(0.12 * u, -0.145, LB * (0.86 - 0.3 * abs(u)), 0.05, 0.8, 0.22)
-for s in (1, -1):         # the moustache
-    K.tongue(hair, hp_(0.02 * s, -0.225, -0.105), V((s, -0.25, -0.35)), 0.24 * hs, 0.036 * hs, BEARD, 'head', bend=V((0.1 * s, 0.1, -1)), bendk=1.5, sides=7, rings=7, g0=0, g1=0.8)
-    for k in range(3):    # the sides, up to the ears
-        lock(0.165 * s, -0.03 - 0.045 * k, 0.2 + 0.05 * k, 0.04, 1.6)
+if LOST:       # stubby feelers round the chin
+    for i in range(7):
+        u = (i - 3) / 3; K.tongue(hair, hp_(0.09 * u, -0.24 + 0.05 * abs(u), -0.24), V((0.5 * u, -0.25, -1)), 0.19 - 0.04 * abs(u) + R.uniform(-0.02, 0.02), 0.03, BEARD, 'head', bend=V((0, -0.6, -0.4)), bendk=0.9, sides=6, rings=6)
+else:
+    LB = 0.62 if SEA else 0.42
+    for i in range(9):
+        u = (i - 4) / 4; lock(0.155 * u, -0.12 - 0.02 * (1 - abs(u)), LB * (1 - 0.42 * abs(u)) + R.uniform(-0.03, 0.03), 0.052, 1.0)
+    for i in range(6):
+        u = (i - 2.5) / 2.5; lock(0.12 * u, -0.145, LB * (0.86 - 0.3 * abs(u)), 0.05, 0.8, 0.22)
+    for s in (1, -1):         # the moustache
+        K.tongue(hair, hp_(0.02 * s, -0.225, -0.105), V((s, -0.25, -0.35)), 0.24 * hs, 0.036 * hs, BEARD, 'head', bend=V((0.1 * s, 0.1, -1)), bendk=1.5, sides=7, rings=7, g0=0, g1=0.8)
+        for k in range(3):    # the sides, up to the ears
+            lock(0.165 * s, -0.03 - 0.045 * k, 0.2 + 0.05 * k, 0.04, 1.6)
 
 def ring(part, c, axis, r0, h, th, pid, bone, sides=18, bulge=0.0, wob=None):
     """A band round a limb: h along it, th thick, open ends."""
@@ -185,7 +211,63 @@ def haft(y0, y1, r, pid):
     fs += [tuple(range(n))[::-1], tuple(range(4 * n, 5 * n))]
     bits.add(vs, fs, pid, 0.5, 'hand.r')
 
-if not SEA:
+if LOST:
+    # A leather loincloth on a cord, bandaged forearms and shins, a hood with one horn, a shoulder pad, a bone charm, a club.
+    waist(WZ, -0.005, 0.07, 0.03, CORD)
+    f = front(WZ); bk = K.hit(wtree, V((0, 2, WZ)), V((0, -1, 0)))[0]
+    for c, yy in ((f, -1), (bk, 1)):
+        vs, fs, gs = [], [], []; nu, nv = 9, 6                       # a hide flap, ragged at the foot
+        for under in (0, 1):
+            for j in range(nv):
+                for i in range(nu):
+                    u = i / (nu - 1) * 2 - 1; t = j / (nv - 1); L = 0.36 - 0.1 * u * u - 0.045 * (i % 2)
+                    vs.append(c + V((u * 0.19 * (1 - 0.15 * t), yy * (0.02 + 0.07 * t - 0.022 * under - 0.045 * u * u + 0.012 * math.sin(u * 7)), 0.02 - L * t))); gs.append(1 - t)
+        o = nu * nv
+        for j in range(nv - 1):
+            for i in range(nu - 1): k = j * nu + i; q = (k, k + 1, k + nu + 1, k + nu); fs += [q, tuple(o + z for z in reversed(q))]
+        ed = [i for i in range(nu)] + [j * nu + nu - 1 for j in range(1, nv)] + [(nv - 1) * nu + i for i in range(nu - 2, -1, -1)] + [j * nu for j in range(nv - 2, 0, -1)]
+        for a, b in zip(ed, ed[1:] + ed[:1]): fs.append((a, b, o + b, o + a))
+        bits.add(vs, fs, SASH, gs, 'hips')
+    K.ellipsoid(bits, f + V((0.27, 0.16, -0.06)), (0.085, 0.07, 0.095), SHELL, 'hips', seg=10, rings=7, g=0.4)
+    for s in (1, -1):
+        x = side(s)
+        for t in (0.12, 0.3, 0.48, 0.66, 0.84):
+            c, d, r = around(f'lowerarm.{x}', t); ring(bits, c, (d + V((0, 0.12 if int(t * 100) % 4 else -0.15, 0))).normalized(), r - 0.012, 0.085, 0.024, CARVED, f'lowerarm.{x}', sides=14, bulge=0.008)
+    vs, fs, gs = [], [], []; nu, nv = 18, 9           # the hood: a shell drawn off the skull, open at the face, down over the nape
+    htop = hp_(0, 0.03, 0.02)
+    for j in range(nv):
+        for i in range(nu + 1):
+            e = 1.5 - 2.3 * j / (nv - 1); gape = 2.55 if e > 0.55 else 2.2; a = -gape + 2 * gape * i / nu
+            q = V((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e))).normalized()
+            loc, _ = K.hit(htree, htop + q * 0.7, -q); rr = (loc - htop).length if loc else 0.2
+            vs.append(htop + q * (max(rr, 0.17) + 0.03 + 0.018 * (abs(a) > 1.95) + 0.05 * max(0, j - 5) / 3)); gs.append(0.2 + 0.7 * (j / nv))
+    for j in range(nv - 1):
+        for i in range(nu): k = j * (nu + 1) + i; fs.append((k, k + 1, k + nu + 2, k + nu + 1))
+    fs.append(tuple(range(nu, -1, -1)))
+    n0 = len(vs); vs += [htop + (v - htop) * 0.9 for v in vs]; gs += [0.0] * n0; fs += [tuple(n0 + k for k in reversed(q)) for q in fs]
+    rim = [j * (nu + 1) for j in range(nv)], [j * (nu + 1) + nu for j in range(nv)], [(nv - 1) * (nu + 1) + i for i in range(nu + 1)]
+    for e in rim:
+        for a, b in zip(e, e[1:]): fs.append((a, b, n0 + b, n0 + a))
+    bits.add(vs, fs, SHELL, gs, 'head')
+    K.tongue(bits, hp_(0.13, 0.05, 0.13), V((1, 0.25, 0.15)), 0.36, 0.055, NAIL, 'head', bend=V((0.1, 0.5, 1)), bendk=1.6, sides=8, rings=8)      # one swept horn, the other a stump
+    K.tongue(bits, hp_(-0.13, 0.05, 0.13), V((-1, 0.2, 0.2)), 0.1, 0.055, NAIL, 'head', sides=8, rings=4, profile=lambda t: 1 - 0.35 * t)
+    ua = bh('upperarm.l')
+    K.ellipsoid(bits, ua + V((0.07, 0.0, 0.13)), (0.23, 0.22, 0.15), SHELL, 'upperarm.l', seg=14, rings=8, g=0.6)
+    K.ellipsoid(bits, ua + V((0.12, 0.0, 0.045)), (0.24, 0.225, 0.13), SHELL, 'upperarm.l', seg=14, rings=8, g=0.3)
+    c = K.hit(btree, V((0, -2, CH.z - 0.06)), V((0, 1, 0)))[0]       # the charm: a little horned skull on a cord
+    K.ellipsoid(bits, c + V((0, -0.03, 0)), (0.08, 0.045, 0.07), METAL, 'chest', seg=10, rings=7, g=0.9); K.ellipsoid(bits, c + V((0, -0.04, -0.07)), (0.045, 0.035, 0.05), METAL, 'chest', seg=8, rings=5, g=0.7)
+    for s in (1, -1):
+        K.tongue(bits, c + V((0.045 * s, -0.03, 0.02)), V((s, 0, 0.3)), 0.1, 0.028, METAL, 'chest', bend=V((0, 0, 1)), bendk=1.0, sides=6, rings=4)
+        e = K.hit(btree, V((0.2 * s, -2, HD.z - 0.02)), V((0, 1, 0)))[0] or HD + V((0.2 * s, -0.15, 0)); p = c + V((0.04 * s, -0.012, 0.03)); K.tongue(bits, p, e - p, (e - p).length, 0.014, CORD, 'chest', sides=5, rings=4, profile=lambda t: 1)
+    haft(-0.2, 0.3, 0.034, WOOD); n = 9; vs, fs = [], []                 # a club, thick and knotted, bound at the grip
+    prof = ((0.28, 0.036), (0.42, 0.06), (0.6, 0.088), (0.78, 0.105), (0.9, 0.095), (0.97, 0.05))
+    for j, (y, rr) in enumerate(prof):
+        for k in range(n): a = 2 * math.pi * k / n; w = rr * (1 + 0.12 * math.sin(3 * a + j * 1.3)); vs.append(hl(math.cos(a) * w, y, math.sin(a) * w))
+    for j in range(len(prof) - 1):
+        for k in range(n): fs.append((j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k))
+    fs += [tuple(range(n))[::-1], tuple(range((len(prof) - 1) * n, len(prof) * n))]; bits.add(vs, fs, WOOD, 0.5, 'hand.r')
+    for y, a in ((0.55, 0.4), (0.7, 2.2), (0.82, 3.9), (0.66, 5.2)): b = hl(math.cos(a) * 0.07, y, math.sin(a) * 0.07); K.tongue(bits, b, hl(math.cos(a), y, math.sin(a)) - hl(0, y, 0), 0.12, 0.028, METAL, 'hand.r', sides=6, rings=4)
+elif not SEA:
     # Carved trunks: a band at the waist and one round each thigh; the oval boss of the belt; gems.
     waist(WZ, -0.012, 0.13, 0.04, CARVED)
     f = front(WZ)
@@ -245,6 +327,8 @@ else:
     for xx in (-0.27, 0.0, 0.27): box((xx - 0.035, 0.625, -0.185), (xx + 0.035, 1.015, 0.185), METAL, 0.95, 0.014)
 for s in (1, -1):        # toenails
     fa = bh(f'foot.{side(s)}')
+    if LOST:
+        for t in (1, -1): K.ellipsoid(bits, V((fa.x + 0.095 * t, fa.y - 0.31, 0.055)), (0.078, 0.11, 0.058), NAIL, f'foot.{side(s)}', seg=10, rings=6, g=0.4)
     if SEA:
         for k in range(4): K.ellipsoid(bits, V((fa.x + (k - 1.5) * 0.062, fa.y - 0.292 + 0.012 * abs(k - 1), 0.055)), (0.024, 0.022, 0.016), NAIL, f'foot.{side(s)}', seg=6, rings=4, g=0.8)
 bits, hair = bits.build(), hair.build()
@@ -256,6 +340,9 @@ C = dict(skin=rgb(110, 114, 118), light=rgb(168, 172, 170), dark=rgb(66, 68, 72)
          carved=rgb(122, 104, 84), wood=rgb(120, 78, 44), metal=rgb(232, 230, 214), metal_d=rgb(150, 150, 136), cord=rgb(74, 142, 58), gem=rgb(70, 160, 250), eye=rgb(150, 220, 255)) if not SEA else \
     dict(skin=rgb(46, 150, 156), light=rgb(128, 226, 206), dark=rgb(20, 78, 104), deep=rgb(12, 44, 70), beard=rgb(56, 126, 34), beard_l=rgb(140, 206, 62), beard_d=rgb(20, 58, 24),
          carved=rgb(0, 0, 0), wood=rgb(96, 60, 40), metal=rgb(206, 134, 84), metal_d=rgb(104, 58, 44), cord=rgb(158, 126, 60), gem=rgb(0, 0, 0), eye=rgb(250, 236, 150))
+
+if LOST: C = dict(skin=rgb(112, 94, 134), light=rgb(164, 144, 178), dark=rgb(68, 50, 94), deep=rgb(48, 34, 66), beard=rgb(134, 110, 150), beard_l=rgb(196, 176, 200), beard_d=rgb(74, 52, 92),
+                  carved=rgb(166, 132, 92), wood=rgb(112, 80, 50), metal=rgb(236, 224, 190), metal_d=rgb(150, 128, 92), cord=rgb(92, 58, 36), gem=rgb(0, 0, 0), eye=rgb(255, 238, 130))
 
 def cells(pos, scale, seed):
     """Distance to the nearest border of a 3D Voronoi's cells (cracks in stone, the edges of scales)."""
@@ -283,6 +370,9 @@ def paint(P):
         base = mix(base, C['dark'], ss(0.75, 0.95, ax) * 0.35)                                             # hands and feet deeper blue
         base = mix(base, C['dark'], ss(0.35, 0.05, z) * 0.35)
         base = mix(base, C['beard'], ss(0.6, 0.68, fbm(pos * np.array([1, 1, 0.35], np.float32), 7.0, 2, 8)[..., None]) * ss(0.2, 0.7, up + 0.3) * 0.55)   # weed grown on him
+    elif LOST:
+        base = mix(base, C['light'], ss(-0.08, -0.3, y) * ss(HP.z - 0.05, SP.z, z) * ss(0.32, 0.08, ax) * 0.45)      # a pale belly, dark blotches over the back
+        base = mix(base, C['dark'], ss(0.5, 0.62, n1) * ss(-0.05, 0.15, y) * 0.5); base = mix(base, C['light'], ss(0.3, 0.05, z) * 0.5)
     else:
         e = cells(pos + (fbm(pos, 6.0, 2, 2)[..., None] - 0.5) * 0.12, 3.0, 7); some = ss(0.45, 0.55, n1)
         base = mix(base, C['deep'], ss(0.006, 0.001, e) * some * 0.75); base = mix(base, C['light'], ss(0.006, 0.011, e) * ss(0.02, 0.012, e) * some * 0.45)
@@ -296,6 +386,7 @@ def paint(P):
     edge = line(ax - 0.145, 0.016) * ss(-0.05, -0.09, zz) * ss(-0.4, -0.33, zz)
     delt = line(ax - 0.5 + 0.35 * np.abs(z - bh('upperarm.l').z), 0.016) * ss(-0.2, 0.2, up + 0.3)
     mus = np.clip(np.maximum.reduce([pec, mid_, rows, edge]) * fr + delt * (pid == BODY)[..., None], 0, 1)
+    if LOST: mus = mus * ss(-0.08, -0.05, zz) * 0.6
     base = mix(base, C['dark'], mus * 0.62)
     base = mix(base, C['light'], fr * line(zz - 0.075, 0.06) * line(ax - 0.17, 0.1) * 0.45)
     base = mix(base, C['deep'], (1 - ss(0.2, 0.75, ao)) * 0.6) * occ
@@ -303,7 +394,8 @@ def paint(P):
     hz = (z - HC.z) / hs; hx = ax / hs
     head_c = mix(head_c, C['deep'], np.exp(-(((hx - 0.075) / 0.055) ** 2 + ((hz + 0.012) / 0.03) ** 2)) * ss(-0.02, -0.12, y - HC.y) * 0.8)        # dark sockets
     browline = np.exp(-((hz - 0.052 - 0.22 * (hx - 0.05)) / 0.013) ** 2) * ss(0.012, 0.03, hx) * ss(0.15, 0.125, hx) * ss(-0.05, -0.12, y - HC.y)
-    head_c = mix(head_c, C['beard_d'], browline * 0.95)
+    if not LOST: head_c = mix(head_c, C['beard_d'], browline * 0.95)
+    else: head_c = mix(head_c, C['deep'], (0.5 + 0.5 * np.cos((hz + 0.018) / 0.066 * 2 * np.pi)) ** 5 * ss(0.0, -0.03, hz) * ss(0.075, 0.045, hx) * ss(-0.1, -0.16, y - HC.y) * 0.4)     # the muzzle's rolls
     strand = 0.5 + 0.5 * np.sin(fbm(pos * np.array([1, 1, 0.12], np.float32), 16.0, 2, 9)[..., None] * 34)
     beard = mix(C['beard_d'], C['beard'], ss(0.1, 0.7, ao) * 0.7 + 0.3 * strand); beard = mix(beard, C['beard_l'], strand * ss(0.1, 0.9, 1 - np.abs(g - 0.45)) * 0.5 * ss(0.3, 0.8, ao))
     grain = 0.5 + 0.5 * np.sin(n2 * 40)
@@ -313,10 +405,11 @@ def paint(P):
     carve = 0.5 + 0.5 * np.sign(np.sin(np.arctan2(x, -y) * 14) * np.sin(z * 120))
     carved = stone(C['carved']) * (0.82 + 0.25 * carve)
     shell = mix(rgb(84, 36, 46), rgb(206, 116, 98), ss(0.1, 0.9, g)); shell = mix(shell, rgb(246, 206, 176), ss(0.8, 1.0, g) * 0.7) * (0.6 + 0.4 * ss(0.1, 0.8, ao))
-    sash = mix(rgb(122, 78, 18), rgb(226, 168, 54), ss(0.1, 0.8, ao) * 0.7 + 0.3 * n1); weed = mix(C['beard_d'], C['beard_l'], 0.25 + 0.6 * g) * occ
+    if LOST: shell = mix(rgb(58, 34, 22), rgb(148, 98, 62), g * 0.6 + 0.4 * n1) * (0.55 + 0.45 * ss(0.1, 0.8, ao)); carved = mix(rgb(96, 66, 42), rgb(196, 160, 112), ss(0.2, 0.9, ao) * 0.7 + 0.3 * n1)
+    sash = mix(rgb(122, 78, 18) if not LOST else rgb(74, 40, 24), rgb(226, 168, 54) if not LOST else rgb(150, 92, 58), ss(0.1, 0.8, ao) * 0.7 + 0.3 * n1); weed = mix(C['beard_d'], C['beard_l'], 0.25 + 0.6 * g) * occ
     col = base
     for k, c in ((HEAD, head_c), (BEARD, beard), (CARVED, carved), (WOOD, mix(C['wood'] * 0.6, C['wood'] * 1.25, grain) * occ), (METAL, metal), (CORD, stone(C['cord']) * (0.8 + 0.4 * grain)),
-                 (SHELL, shell), (SASH, sash), (WEED, weed), (NAIL, rgb(214, 226, 190) * occ), (GEM, mix(C['gem'] * 0.6, C['gem'] * 1.4, ss(-0.2, 0.9, up))), (EYE, C['eye'] * np.ones_like(base))):
+                 (SHELL, shell), (SASH, sash), (WEED, weed), (NAIL, (rgb(214, 226, 190) if not LOST else mix(rgb(70, 48, 40), rgb(214, 190, 150), ss(0.1, 0.9, g))) * occ), (GEM, mix(C['gem'] * 0.6, C['gem'] * 1.4, ss(-0.2, 0.9, up))), (EYE, C['eye'] * np.ones_like(base))):
         col = np.where((pid == k)[..., None], c, col)
     return col
 
