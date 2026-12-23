@@ -2265,9 +2265,9 @@ describe('the Archer', () => {
   });
   it('Kill Shot only at a target under 20% health', () => {
     const s = archer(18, ['brute', 0, -8]); s.player.rage = 100; s.enemies[0].hp = 99999; s.enemies[0].maxHp = 99999;
-    expect(run(s, 2, press('killshot')).s.player.rage).toBe(100);
+    expect(run(s, 2, press('killshot')).events.some(e => e.type === 'noRage')).toBe(true);
     const t = archer(18, ['brute', 0, -8]); t.player.rage = 100; t.enemies[0].hp = 100; t.enemies[0].maxHp = 1000;
-    expect(run(t, 2, press('killshot')).s.player.rage).toBe(100 - ABILITIES.killshot.rage);
+    const r = run(t, 2, press('killshot')); expect(r.events.some(e => e.type === 'ability' && e.id === 'killshot')).toBe(true); expect(r.s.player.rage).toBe(100);
   });
   it('can only wear leather and use bows and crossbows (and a quiver from 30); the Knight not those', () => {
     const leather = { id: 1, kind: 'head', name: 'h', level: lv(1), material: 'leather', suffixes: [], stats: {} } as Item;
@@ -2907,6 +2907,22 @@ describe('enemy spells and interrupts (Steve 2026-12-18, the WoW way)', () => {
     const h = casting(-8); h.cls = 'archer';
     h.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'bow', level: 12, weapon: 'bow', damage: ratingFor(12), suffixes: [], stats: {} } }, 'archer'); setStyle(h, 'shield');
     expect(run(h, 1, { ability: 'scatter' }).events).toContainEqual({ type: 'interrupted', id: 1, by: 'scatter' });
+  });
+  it('every pop-up, the interrupts too, is free: each goes off on an empty bar (Steve 2026-12-23)', () => {
+    for (const cls of CLASSES) for (const id of CLASS_ABILITIES[cls].slice(5)) {
+      const base = TWIN[id] ?? id, far = base === 'rapidfire' || base === 'killshot' || base === 'scatter';
+      const s = casting(far ? -8 : -1.4), e = s.enemies[0]; s.cls = cls; s.level = 60; s.player.rage = 0;
+      if (far) {
+        const kind = cls === 'archer' ? 'bow' : 'wand';
+        s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: kind, level: 12, weapon: kind, damage: ratingFor(12), suffixes: [], stats: {} } }, cls); setStyle(s, 'shield');
+      }
+      if (base === 'overpower') s.player.overpowerT = 1;
+      if (base === 'rapidfire') s.player.rapidT = 1;
+      if (base === 'execute' || base === 'killshot') { e.maxHp = 99999; e.hp = 9999; }
+      const ev = run(s, 1, { ability: id }).events;
+      expect(ev.some(x => x.type === 'ability' && x.id === id), `${cls} ${id}`).toBe(true);
+      expect(ev.some(x => x.type === 'noRage'), `${cls} ${id}`).toBe(false);
+    }
   });
   it('a stun breaks a spell off too (no lock)', () => {
     const s = casting(-8);
