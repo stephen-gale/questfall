@@ -4,7 +4,6 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { MAPS, OPPOSITE, mapRows } from './maps';
 import { FAR, FAR_LEVEL, FAR_ORDER } from './maps/continents';
-import { RAID_IDS } from './maps/zones';
 import { SETTLES } from './settlements';
 import { BY_WATER, CELL, WORLD, ZONES, dungeonAt, standable, zone, zoneAreas, zoneKind, zoneSeed, type Zone, type ZoneKind } from './world';
 import { chestSpots } from './chests';
@@ -27,9 +26,9 @@ const reach = (from: string, ok: (k: string) => boolean, diagonal = false) => {
 };
 const lay = (k: ZoneKind): Zone => zone(zoneSeed(7, k));
 
-test('every vanilla zone and dungeon is a zone, 40 and 26 (Steve, 2026-12-23), and the raids', () => {
-  expect(ZONES).toHaveLength(66 + RAID_IDS.length + FAR_ORDER.length);
-  expect(ZONES.filter(k => MAPS[k].dungeon && !(k in FAR))).toHaveLength(26 + RAID_IDS.length);
+test('every vanilla zone and dungeon is a zone, 40 and 26 (Steve, 2026-12-23)', () => {
+  expect(ZONES).toHaveLength(66 + FAR_ORDER.length);
+  expect(ZONES.filter(k => MAPS[k].dungeon && !(k in FAR))).toHaveLength(26);
   expect(Object.keys(ZONE_LEVEL).sort()).toEqual([...ZONES].sort()); // (every one with its level)
   expect(new Set(ZONES.map(k => MAPS[k].name)).size).toBe(ZONES.length); expect(new Set(ZONES.map(k => MAPS[k].sett)).size).toBe(ZONES.length);
 });

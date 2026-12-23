@@ -286,7 +286,7 @@ const ZEALOTS: EnemyType[] = ['duskzealot', 'duskdoomsayer', 'bandit', 'woodband
 const PROWLERS: EnemyType[] = ['wolf', 'worg', 'hyena', 'lion', 'lioness', 'tiger', 'panther', 'bear', 'canyonwolf', 'silvermane', 'fox', 'boar'];
 export const QUESTS: QuestDef[] = [
   // Each zone's guardian, waiting in its lair (guardians.ts): in place of the boss of its look.
-  ...GUARDIAN_IDS.filter(g => !GUARDIANS[g].captain).map((g): QuestDef => ({ id: `guardian_${g}`, kind: 'boss', name: GUARDIANS[g].name, item: GUARDIANS[g].name, items: GUARDIANS[g].name, need: 1, chance: 1, from: [g], xp: 320, in: GUARDIANS[g].zone })),
+  ...GUARDIAN_IDS.map((g): QuestDef => ({ id: `guardian_${g}`, kind: 'boss', name: GUARDIANS[g].name, item: GUARDIANS[g].name, items: GUARDIANS[g].name, need: 1, chance: 1, from: [g], xp: 320, in: GUARDIANS[g].zone })),
   { id: 'bones', kind: 'collect', name: 'Rattling Bones', item: 'Skeleton bone', items: 'Skeleton bones', need: 10, chance: 0.65, from: SKELETONS, xp: 260 },
   { id: 'ears', kind: 'collect', name: 'Goblin Trophies', item: 'Goblin ear', items: 'Goblin ears', need: 12, chance: 0.45, from: ['goblin', 'goblincaster'], xp: 260 },
   { id: 'pelts', kind: 'collect', name: 'Grey Pelts', item: 'Wolf pelt', items: 'Wolf pelts', need: 8, chance: 0.5, from: ['wolf'], xp: 260 },
