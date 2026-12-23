@@ -529,7 +529,7 @@ def rareghoul():
 @form('ogre/ogre.glb')
 def rareogre():
     """A lord of ogres: storm-blue hide, a horned iron crown, spikes and skulls, a maul grown to match."""
-    R.coat((dict(hue=(200, 245), sat=(.3, 1)), ['5c0c08', 'b8281c', 'ff7848'], 1.2), (dict(hue=(14, 36), sat=(.55, 1), val=(.3, 1)), ['1c2c40', '466480', '80a4bc', 'c8e0ec'], 1.05))
+    R.coat((dict(hue=(200, 245), sat=(.3, 1)), ['5c0c08', 'b8281c', 'ff7848'], 1.2), (dict(hue=(14, 36), sat=(.55, 1), val=(.3, 1)), ['101c30', '284468', '486c98', '7ca0c4'], 1.0))
     R.swatch('iron', '1c2028', '8c98a8', rim='c8d4e0'); R.swatch('gold', '6c3c08', 'ffd860', rim='fff4b0'); R.swatch('horn', '2c2018', 'f4e4c4', bands=5); R.swatch('bone', '80684c', 'fff8e8'); R.swatch('hole', '140808', '2c1414'); R.swatch('fur', '2c180c', '9c6c40'); R.glow('gem', (1, .35, .1), .7)
     R.swell({'chest': 1, 'spine': .7}, (0, -.05, .95), (1.1, 1.12, 1.05))
     R.ring('gold', (0, -.3, 1.56), (0, -.29, 1.65), .235, .24, {'head': 1}, 12); R.sac('gem', R.on('head', (0, -.54, 1.66)), .05, 1)
@@ -585,7 +585,7 @@ def rarefelhound():
 @form('silithid/silithid.glb')
 def raresilithid():
     """Clutchmother Zavas: hornet yellow and black, a back of tall blades, a brood of glowing eggs behind."""
-    R.coat((dict(hue=(200, 250), sat=(.2, 1)), ['080806', '1c1a14', '443c28'], 1.2), (dict(hue=(0, 14), sat=(.2, 1)), ['0c0a06', '2c2414', '5c4c24'], 1.4), (dict(hue=(14, 60), sat=(.4, 1)), ['5c4400', 'c8a408', 'fff040', 'ffffb0'], 1.0))
+    R.coat((dict(hue=(200, 250), sat=(.2, 1)), ['080806', '1c1a14', '443c28'], 1.2), (dict(hue=(0, 14), sat=(.2, 1)), ['0c0a06', '2c2414', '5c4c24'], 1.4), (dict(hue=(14, 60), sat=(.4, 1)), ['4c3000', 'a07000', 'd89c08', 'ffcc30'], .95))
     R.lamp('glow', (.4, 1, .25)); R.glow('egg', (.55, 1, .3), .55); R.swatch('blade', '14100a', 'd8c448', bands=0); R.swatch('silk', '9c8c5c', 'fff8d0'); R.swatch('wing', '3c7c5c', 'd0fff0')
     R.swell({'Abdomen': 1}, (0, .5, .9), (1.2, 1.2, 1.22)); R.swell({'Head': 1}, (0, -1.0, .8), 1.12)
     for i, y in enumerate(np.linspace(-.6, 1.5, 8)): R.board('blade', R.top(0, y), (0, .45, 1), (0, 1, -.45), .95 - .1 * abs(i - 3), .15, .06, (1, .95, .8, .5, .05))
