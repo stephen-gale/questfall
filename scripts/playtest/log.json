@@ -258,33 +258,33 @@
     "classPlay": {
       "archer": {"print":"f5b440c227","day":"2026-12-23","commit":"6056995","runs":83},
       "druid": {"print":"c259877d98","day":"2026-12-23","commit":"6056995","runs":83},
-      "knight": {"print":"93ad9ba4d2","day":"2026-12-23","commit":"6056995","runs":83},
+      "knight": {"print":"4f07d108cd","day":"2026-12-23","commit":"56a902bd","runs":7},
       "mage": {"print":"800817fb99","day":"2026-12-23","commit":"6056995","runs":83},
-      "paladin": {"print":"2e4a8235f6","day":"2026-12-23","commit":"6056995","runs":83},
+      "paladin": {"print":"368b84f885","day":"2026-12-23","commit":"56a902bd","runs":7},
       "priest": {"print":"d16dd85427","day":"2026-12-23","commit":"6056995","runs":83},
-      "rogue": {"print":"16a97098a9","day":"2026-12-23","commit":"6056995","runs":86,"found":"rogue lost to azrethok"},
+      "rogue": {"print":"aa5a48e7dd","day":"2026-12-23","commit":"56a902bd","runs":7},
       "shaman": {"print":"e33c8f80de","day":"2026-12-23","commit":"6056995","runs":83},
       "warlock": {"print":"98915dc685","day":"2026-12-23","commit":"6056995","runs":83}
     },
     "rift": {
-      "archer": {"print":"10d55f31f4","day":"2026-12-23","commit":"f537b9b","runs":16,"found":"10 lost; 20 lost"},
-      "druid": {"print":"7f6483aef5","day":"2026-12-23","commit":"f537b9b","runs":16,"found":"10 lost; 20 lost"},
-      "knight": {"print":"1f699655fe","day":"2026-12-23","commit":"f537b9b","runs":16,"found":"5 lost; 10 lost; 20 lost"},
-      "mage": {"print":"85dfd48647","day":"2026-12-23","commit":"f537b9b","runs":16,"found":"mage TypeError: Cannot read properties of undefined (reading 'home')"},
-      "paladin": {"print":"e121688503","day":"2026-12-23","commit":"f537b9b","runs":16,"found":"10 lost; 5 lost; 20 lost"},
-      "priest": {"print":"c0ee3b70e8","day":"2026-12-23","commit":"f537b9b","runs":16},
-      "rogue": {"print":"2c80683704","day":"2026-12-23","commit":"f537b9b","runs":16,"found":"5 lost; 10 lost; 20 lost"},
-      "shaman": {"print":"494d380f21","day":"2026-12-23","commit":"f537b9b","runs":16},
-      "warlock": {"print":"5be4a23fcb","day":"2026-12-23","commit":"f537b9b","runs":16}
+      "archer": {"print":"68bea30799","day":"2026-12-23","commit":"56a902bd","runs":6,"found":"10 lost; 20 lost"},
+      "druid": {"print":"0514dd25ca","day":"2026-12-23","commit":"56a902bd","runs":6,"found":"10 lost; 20 lost"},
+      "knight": {"print":"c27c80018c","day":"2026-12-23","commit":"56a902bd","runs":16,"found":"20 lost; 10 lost"},
+      "mage": {"print":"9a81fc6e79","day":"2026-12-23","commit":"56a902bd","runs":6},
+      "paladin": {"print":"ad59716f79","day":"2026-12-23","commit":"56a902bd","runs":16,"found":"10 lost"},
+      "priest": {"print":"2c65e586f8","day":"2026-12-23","commit":"56a902bd","runs":6},
+      "rogue": {"print":"ba9cbac042","day":"2026-12-23","commit":"56a902bd","runs":16,"found":"10 lost"},
+      "shaman": {"print":"3f911ba452","day":"2026-12-23","commit":"56a902bd","runs":6},
+      "warlock": {"print":"b91b79977c","day":"2026-12-23","commit":"56a902bd","runs":6}
     },
     "buttons": {
       "archer": {"print":"f5b440c227","day":"2026-12-23","commit":"6056995","runs":1},
       "druid": {"print":"c259877d98","day":"2026-12-23","commit":"6056995","runs":1},
-      "knight": {"print":"93ad9ba4d2","day":"2026-12-23","commit":"6056995","runs":1},
+      "knight": {"print":"4f07d108cd","day":"2026-12-23","commit":"3bad6693","runs":1},
       "mage": {"print":"800817fb99","day":"2026-12-23","commit":"6056995","runs":1},
-      "paladin": {"print":"2e4a8235f6","day":"2026-12-23","commit":"6056995","runs":1},
+      "paladin": {"print":"368b84f885","day":"2026-12-23","commit":"3bad6693","runs":1},
       "priest": {"print":"d16dd85427","day":"2026-12-23","commit":"6056995","runs":1},
-      "rogue": {"print":"16a97098a9","day":"2026-12-23","commit":"6056995","runs":1},
+      "rogue": {"print":"aa5a48e7dd","day":"2026-12-23","commit":"3bad6693","runs":1},
       "shaman": {"print":"e33c8f80de","day":"2026-12-23","commit":"6056995","runs":1},
       "warlock": {"print":"98915dc685","day":"2026-12-23","commit":"6056995","runs":1}
     }

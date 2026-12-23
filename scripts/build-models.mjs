@@ -271,6 +271,7 @@ const MODELS = {
   scorpid: { src: mob('scorpid'), clips: ['Scorpid_Idle', 'Scorpid_Walk', 'Scorpid_Attack', 'Scorpid_Hit', 'Scorpid_Death'] },
   spider: { src: `${process.env.MOBS ?? 'mobs'}/spider/spider.glb`, clips: ['Spider_Idle', 'Spider_Walk', 'Spider_Attack', 'Spider_Jump', 'Spider_Death'] },
   spiderlurker: { src: `${process.env.MOBS ?? 'mobs'}/spider/spiderlurker.glb`, clips: ['Spider_Idle', 'Spider_Walk', 'Spider_Attack', 'Spider_Jump', 'Spider_Death'] },
+  tarantula: { src: `${process.env.MOBS ?? 'mobs'}/rares/raretarantula.glb`, clips: ['Spider_Idle', 'Spider_Walk', 'Spider_Attack', 'Spider_Jump', 'Spider_Death'] }, // (rarebugs.py tarantula)
   // From Quaternius's Ultimate Monsters: the desert's cactus creatures.
   // The forest's outlaws: the Redmask Cutthroat and Firebrand (scripts/blender/human.py, human_caster.py; the desert's
   // Dune Bandits are the cutthroat in sand colours, human-sand).
@@ -377,6 +378,12 @@ const MODELS = {
   doomwalker: { src: mob('doomwalker'), clips: ['Idle', 'Walking_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   durn: { src: mob('durn'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   grulloc: { src: mob('grulloc'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  // Five of the rare elites' that no ordinary mob is (docs/rares.md): the core hound, Ahn'Qiraj's obsidian guardian and great silithid, the man'ari, the mana wyrm.
+  corehound: { src: mob('corehound'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
+  silithidcolossus: { src: mob('silithidcolossus'), clips: ['Spider_Idle', 'Spider_Walk', 'Spider_Attack', 'Spider_Jump', 'Spider_Death'] },
+  manawyrm: { src: mob('manawyrm'), clips: ['Idle', 'Fly', 'Bite', 'Breath', 'Hit', 'Death'] },
+  anubisath: { src: mob('anubisath'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  eredar: { src: mob('eredar'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   dragonhawk: { src: mob('dragonhawk'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   // The Earthen and the sea giants (scripts/blender/hulk.py; mobs/earthen and mobs/seagiant on the models branch).
   earthen: { src: mob('earthen'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
@@ -742,11 +749,13 @@ MODELS.folk_mage_human = { src: mob('mage'), drop: UNARMED.filter(n => n !== '2H
 const TOWNSFOLK = { human: ['man', 'worker', 'cook', 'elder', 'guard', 'goodwife', 'woman', 'lady', 'lass'], dwarf: ['worker', 'man', 'goodwife', 'woman'],
   gnome: ['man', 'cook', 'lass', 'woman'], nightelf: ['elder', 'man', 'lady', 'woman'] };
 // The rare elites' bodies (scripts/blender/rares.py): each built as the mob it's of, with its clips. Only rareogre and rarehyena are
-// in the game; the rest are kept aside (docs/rares.md).
+// in the game of that file's; the rest are kept aside (docs/rares.md). The second lot, all in the game, are new models
+// (rarehounds.py, rarebugs.py, rarebeasts.py, rarewar.py, rarefolk.py).
 const RARES = { rarecrocolisk: 'crocolisk', rarebasilisk: 'basilisk', rarecrab: 'crab', rareturtle: 'turtle', rarespider: 'spiderlurker', rareraptor: 'raptor', raregorilla: 'gorilla', rareyeti: 'yeti', rarehyena: 'hyena', rarescorpid: 'scorpid', rareooze: 'ooze', rarethunderlizard: 'thunderlizard',
   rarewolf: 'wolf', rareboar: 'boar', rarebear: 'bear', rarelion: 'lion', rarevulture: 'vulture', raremurloc: 'murloc', rarekobold: 'kobold', raretrogg: 'trogg', rarezombie: 'zombie', rareskeleton: 'minion', rarebanshee: 'banshee', rareelemental: 'rockelemental',
   raresatyr: 'satyr', rarefurbolg: 'furbolg', rarenaga: 'naga', rareharpy: 'harpy', rareghoul: 'ghoul', rareogre: 'ogre', rareworg: 'worg', rarefelhound: 'felhound', raresilithid: 'silithid', raretreant: 'treant', raregoblin: 'goblin', rarecentaur: 'centaur',
-  raregnoll: 'gnoll', rarequilboar: 'quilboar', rareorc: 'orc', raretroll: 'troll', rareabomination: 'abomination', rarecryptfiend: 'cryptfiend', raregargoyle: 'gargoyle', rareshredder: 'shredder', rarewaterelemental: 'waterelemental', raremakrura: 'makrura', rareimp: 'imp', raremoonkin: 'moonkin' };
+  raregnoll: 'gnoll', rarequilboar: 'quilboar', rareorc: 'orc', raretroll: 'troll', rareabomination: 'abomination', rarecryptfiend: 'cryptfiend', raregargoyle: 'gargoyle', rareshredder: 'shredder', rarewaterelemental: 'waterelemental', raremakrura: 'makrura', rareimp: 'imp', raremoonkin: 'moonkin',
+  rarefox: 'wolf', raremastiff: 'wolf', rareshalespider: 'spiderlurker', rarebonespider: 'spiderlurker', rarebeetle: 'scarab', rareskelraptor: 'raptor', rareeagle: 'vulture', rarewarboar: 'boar', rarefelsteed: 'zhevra', raremonkey: 'gorilla', rarecarvedone: 'treant', rarerammachine: 'wargolem', rareclocksquirrel: 'gnomestrider', rareclockrabbit: 'gnometank' };
 for (const [key, like] of Object.entries(RARES)) MODELS[key] = { ...MODELS[like], src: `${process.env.MOBS ?? 'mobs'}/rares/${key}.glb`, tints: undefined, like };
 for (const [race, outfits] of Object.entries(TOWNSFOLK)) for (const o of outfits) {
   MODELS[`folk_${o}_${race}`] = { src: `${process.env.MOBS ?? 'mobs'}/townsfolk/folk_${o}_${race}.glb`, clips: ['Idle', 'Walking_A'] };

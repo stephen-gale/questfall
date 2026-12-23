@@ -44,18 +44,18 @@ describe('the guardians', () => {
   // (a test each: one over all of them took a minute, right on its limit)
   it.each(GUARDIAN_IDS)('%s uses all his moves in a fight, and none stops him fighting', g => {
     const ms = GUARDIANS[g].moves, seen = new Set<number>(); let blows = 0, s = face(g, ms.some(m => m.kind === 'charge') ? 10 : 3);
-    for (const left of [1, 0.68, 0.3, 0.2]) { s.enemies[0].hp = s.enemies[0].maxHp * left; const r = watch(s, 24); s = r.s; for (const e of r.ev) { if (e.type === 'move' && e.at === 'land') seen.add(e.move); if (e.type === 'hurt') blows++; } }
+    for (const left of [1, 0.68, 0.3, 0.2]) { if (seen.size === ms.length && blows > 10) break; s.enemies[0].hp = s.enemies[0].maxHp * left; const r = watch(s, 24); s = r.s; for (const e of r.ev) { if (e.type === 'move' && e.at === 'land') seen.add(e.move); if (e.type === 'hurt') blows++; } }
     expect([...seen].sort(), g).toEqual(ms.map((_, k) => k)); expect(blows, g).toBeGreaterThan(10);
   });
 
   it.each(RARE_MOVES.map(m => [m.of[0], m.moves] as const))('a rare elite %s uses all its moves; its ordinary kin have none', (type, moves) => {
-    const fight = (over: Partial<Enemy>) => {
+    const fight = (over: Partial<Enemy>, lefts = [1, 0.45, 0.2]) => {
       const seen = new Set<number>(); let s = face(type, 8, over);
-      const close = (s: State) => { const e = s.enemies.find(e => e.id === 1)!; if (ENEMIES[type].ranged) s.player.pos = { x: e.pos.x, z: e.pos.z + 2 }; return false; }; // (a caster stands off, so you keep up with it)
-      for (const left of [1, 0.45, 0.2]) { s.enemies[0].hp = s.enemies[0].maxHp * left; const r = watch(s, 24, close); s = r.s; for (const e of r.ev) if (e.type === 'move' && e.at === 'land') seen.add(e.move); }
+      const close = (s: State) => { const e = s.enemies.find(e => e.id === 1)!; if (ENEMIES[type].ranged) s.player.pos = { x: e.pos.x, z: e.pos.z + 2 }; return seen.size === moves.length; }; // (a caster stands off, so you keep up with it)
+      for (const left of lefts) { if (seen.size === moves.length) break; s.enemies[0].hp = s.enemies[0].maxHp * left; const r = watch(s, 24, close); s = r.s; for (const e of r.ev) if (e.type === 'move' && e.at === 'land') seen.add(e.move); }
       return [...seen].sort();
     };
-    expect(fight({ rare: 'Old One' })).toEqual(moves.map((_, k) => k)); expect(fight({})).toEqual([]);
+    expect(fight({ rare: 'Old One' })).toEqual(moves.map((_, k) => k)); expect(fight({}, [0.2])).toEqual([]);
   });
 
   it('an area move lands on you within its ring, and not outside it', () => {

@@ -230,7 +230,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Goblin Trophies | collect | 12 goblin ears | goblin prospectors and fireslingers | 45% | 260 |
   | Grey Pelts | collect | 8 wolf pelts | Ferallas' timber wolves | 50% | 260 |
   | Rat Tails | collect | 10 rat tails | the cave's rats | 65% | 260 |
-  | Spider Silk | collect | 5 silk glands | spiders: the haunted woods' widows and Moonwood's lurkers | 70% | 260 |
+  | Spider Silk | collect | 5 silk glands | spiders of any kind | 70% | 260 |
   | Wasp Stingers | collect | 10 stingers | the swamp's wasps | 60% | 260 |
   | Hood Scales | collect | 6 hood scales | the swamp's Bogscale Serpents | 60% | 260 |
   | Venom Fangs | collect | 6 adder fangs | the swamp's Bogscale Adders | 60% | 260 |
@@ -414,7 +414,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Thin the Rabble | slay | slay 15 goblins | goblin prospectors and fireslingers | every kill | 200 |
   | Wolves at the Door | slay | slay 10 wolves | Ferallas' timber wolves | every kill | 200 |
   | Lay Them to Rest | slay | slay 12 skeletons | the crypt's skeletons | every kill | 200 |
-  | Clear the Webs | slay | slay 10 spiders | spiders: the haunted woods' widows and Moonwood's lurkers | every kill | 200 |
+  | Clear the Webs | slay | slay 10 spiders | spiders of any kind | every kill | 200 |
   | The Hooded Ones | slay | slay 6 serpents | the swamp's Bogscale Serpents | every kill | 200 |
   | Cold Blood | slay | slay 8 adders | the swamp's Bogscale Adders | every kill | 200 |
   | Sand and Steel | slay | slay 12 bandits | bandits (the desert's Dune Bandits, or the forest's Redmask cutthroats and firebrands) | every kill | 200 |
@@ -1454,6 +1454,10 @@ quests of up to 30 kills (`ARPG` in `tuning.ts`):
   to everything they catch.
 - **Damage over time leaps** (Steve 2026-12-23): the Rogue's, the Warlock's and the Druid's in Cat Form outlive
   whom they kill: they take hold afresh on the nearest other within 7 m, the Warlock's on two. All tick every second.
+- **Up close** (2026-12-23, `IDENTITY.close`): from level 10, three classes who must stand in a boss's reach hold up there,
+  each in its own way. The **Warrior** takes 10% less, and less still the more he's hurt (45% less at half health, 80% with
+  none left). The **Paladin** takes 38% less, and his auto attacks hit twice as hard. The **Rogue** has 27% more chance to dodge,
+  gets 7% of full health back with every blow dodged, and takes half of whatever a blow does past 11% of it.
 - **Pack leaders** (Steve 2026-12-23, `LEADER`): from level 8, three in ten whole packs of three or more come with a tougher one: ×2.6
   health, ×2 XP, a little bigger, its frame an elite's. About every 9 s it winds up a **Crushing Blow** for 2.2 s, its cast bar up and a red
   ring filling round it (3.4 m), for three times its blow. Stun or interrupt it, step out, or take it on a shield. The rest of the pack
@@ -2503,18 +2507,20 @@ away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in t
 |---|---|
 | basilisk | Crystal Burst |
 | turtle | Withdraw, Shell Slam |
-| spiderlurker, spider | Hatch, Venom Spit |
+| spiderlurker | Hatch, Venom Spit |
+| spider | Hatch, Venom Spit |
+| tarantula | Hatch, Venom Spit |
 | raptor, velociraptor | Pounce, Shrill Cry |
 | gorilla | Thunderclap, Chest Pounding |
 | yeti | Horn Rush, Icefall |
 | hyena | Pounce, Cackling Frenzy |
-| scorpid | Burning Venom, Tail Lash |
+| scorpid, corehound | Burning Venom, Tail Lash |
 | ooze, tarooze, jadeooze | Engulf, Digest |
 | thunderlizard | Lightning Bolt, Thunderstomp |
 | wolf, canyonwolf, silvermane | Pounce, Freezing Howl |
-| boar | Goring Rush, Seeing Red |
+| boar, helboar | Goring Rush, Seeing Red |
 | bear, plaguebear | Ground Slam, Regrowth |
-| lion, lioness, tiger, panther | Leap, Mighty Roar |
+| lion, lioness, tiger, panther, warpstalker | Leap, Mighty Roar |
 | vulture | Swoop, Wing Buffet |
 | murloc, tideseer | Aaaaaughibbrgubugbugrguburgle!, Tidal Sweep |
 | kobold, rockcaller | Hot Wax, Get back to work! |
@@ -2530,7 +2536,7 @@ away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in t
 | ghoul | Frenzied Leap, Ravenous |
 | ogre, ogremage | Mighty Smash, Me Mad Now |
 | worg | Savage Pounce, Howl of the Pack |
-| silithid, silithidreaver, silithidwasp | Hatch, Acid Spit |
+| silithid, silithidreaver, silithidwasp, silithidcolossus | Hatch, Acid Spit |
 | goblin | Rocket Boost, Goblin Dynamite |
 | centaur, centaurbrute | Trample, Great Cleave |
 | gnoll, gnollbrute | Rending Sweep, Pack, to me! |
@@ -2538,7 +2544,7 @@ away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in t
 | orc, felguard | Warpath, Great Cleave |
 | foresttroll, foresttrollaxe, sandtroll, icetroll, mosscannibal | Berserker Leap, Berserk |
 | abomination | Bile Burst, Play Rough |
-| cryptfiend | Crypt Venom, Locust Swarm |
+| cryptfiend, ravager | Crypt Venom, Locust Swarm |
 | gargoyle | Stone Slumber, Falling Statue |
 | waterelemental | Pressure Jet, Undertow |
 | makrura, crab | Shearing Claw, Harden Shell |
@@ -2548,27 +2554,27 @@ away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in t
 | nagacaster, valkyr, airelemental, taurencaster, centaurcaster, gnollmystic, nightelfdruid | Lightning Bolt, Whirling Gust |
 | earthcaller | Rock Shard, Earth Spike |
 | necromancer, duskdoomsayer, worgencaster, orccaster | Shadow Bolt, Curse of Agony |
-| inquisitor, firebinder, succubus, banditmage | Fire Blast, Flamestrike |
+| inquisitor, firebinder, succubus, banditmage, bloodelfcaster, eredar | Fire Blast, Flamestrike |
 | wyrmkin | Dragonfire Bolt, Dragon's Breath |
 | scalebane | Dragon's Breath, Lunge |
 | golemling, infernal | Inferno, Hurl Flame |
-| crusader, footpad, woodbandit, ironguard, gnome, vrykul, vrykulmaiden, lostone, tauren, worgen, buccaneer, nightelf, deathstalker | Rush, Cleave |
-| bat, owl, hippogryph, wyvern, chimaera | Dive, Wing Buffet |
+| crusader, footpad, woodbandit, ironguard, gnome, vrykul, vrykulmaiden, lostone, tauren, worgen, buccaneer, nightelf, deathstalker, bloodelf | Rush, Cleave |
+| bat, owl, hippogryph, wyvern, chimaera, netherray, moth | Dive, Wing Buffet |
 | strider, zhevra, mammoth, rhino, kodo | Trample, Stomp |
 | frostsaber | Pounce, Feral Rage |
 | borer, jormungar | Burrowing Quake, Acid Spit |
-| giant, wargolem, harvestgolem, harvestwatcher, gnomestrider | Ground Slam, Lumbering Charge |
+| giant, wargolem, harvestgolem, harvestwatcher, gnomestrider, gnometank, anubisath | Ground Slam, Lumbering Charge |
 | bogbeast, fencreeper | Entangling Roots, Regrowth |
-| drake, blackdrake | Fireball, Flame Breath |
-| crocolisk, threshadon | Lunge, Death Roll |
+| drake, blackdrake, dragonhawk | Fireball, Flame Breath |
+| crocolisk, threshadon, hydra | Lunge, Death Roll |
 | plaguehound | Plagued Bite, Bloodscent |
 | windserpent | Lightning Breath, Dive |
-| serpent | Venom Spit, Coil Lash |
+| serpent, sporebat | Venom Spit, Coil Lash |
 | scarab | Horn Toss, Carapace |
 | trex | Crushing Stomp, Primal Roar |
 | plaguebrewer | Vile Flask, Plague Cloud |
 | treant, treantcaster | Thorn Volley, Entangling Roots |
-| faerie | Arcane Bolt, Mana Flare |
+| faerie, manawyrm | Arcane Bolt, Mana Flare |
 
 ## Rival adventurers
 **Out of the game for now** (Steve, 2026-12-23): `RIVAL.on` in `tuning.ts` is false, which also hides the ranks and their
@@ -2924,8 +2930,9 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Sandhive Ambusher | 320 | 19 | 1.05 s | 6 | The silithids' ambusher, leading the bigger swarms from the second tier on: high on long legs of broad serrated crimson chitin plates, wing covers standing in a tall spiked triangle, striped black, two serrated scythes held up like a mantis's; a slow, wide double cut (2.1 m). Can't be interrupted |
 | Sandhive Stinger | 85 | 8 | 0.7 s | 2 | The silithids' wasp, hovering over the swarms: upright, facing you, its head on top, four spotted orange wings raised in a V, green flared shoulder plates over long black bladed arms spread wide, a dark banded abdomen hanging straight down to a needle sting; quick, darts in and stings. Hitting it interrupts it |
 | Sandsting Scorpid | 230 | 15 | 0.95 s | 4 | The desert's scorpids, in twos to fours: lilac shell with dark spots, huge pincers, the sting whipping over its head (a 1.6 m reach). Can't be interrupted |
-| Shadeweb Widow | 200 | 14 | 1 s | 4 | Ferallas's spider (the cave's until 2026-12-16): glossy blue-black, red marks on its back; a slow venomous lunge. Can't be interrupted |
-| Thornleg Lurker | 260 | 16 | 0.95 s | 5 | Moonwood's spider, in nests: banded lime and cream, its thick legs bristling with short spines; about the widow's size, a heavy lunge (1.6 m). Can't be interrupted |
+| Shadeweb Widow | 200 | 14 | 1 s | 4 | The smooth, long-legged spider, wherever WoW's zones have it, in that zone's colours: black with a red mark (Duskwood, Tirisfal, Howling Fjord), pale (the Hinterlands, Deadwind, the Western Plaguelands), amber (the Wetlands, Silithus), green (Dustwallow), blue glass (Searing Gorge, Lower Blackrock Spire), black and ember (Zul'Drak); a slow venomous lunge. Can't be interrupted |
+| Thornleg Lurker | 260 | 16 | 0.95 s | 5 | The spider with thick, spiky legs, in its zone's colours as WoW's: lime (Teldrassil, Stonetalon, the Swamp of Sorrows, Hillsbrad and the rest), grey (Ashenvale, Moonglade, Arathi), orange (Redridge, Dustwallow), dark red (Loch Modan, Silverpine, Azshara), bone (Icecrown); a heavy lunge. Can't be interrupted |
+| Shagmane Tarantula | 270 | 16 | 0.95 s | 5 | The round, shaggy spider: orange (Elwynn), molten (Searing Gorge), maroon (Silithus, Loch Modan); a heavy lunge. Can't be interrupted |
 | Bog Frog | 70 | 6 | 0.7 s | 1 | The swamp's: hops in, a tongue-lash. Hitting it interrupts it |
 | Marsh Wasp | 50 | 5 | 0.55 s | 2 | The swamp's: very fast and fragile, a sting. Hitting it interrupts it |
 | Bogscale Adder | 140 | 13 | 0.95 s | 4 | The swamp's adders, in twos and threes: a long banded ground snake (brick red, cream rings edged black), the front raised, a broad viper's head; draws back and lunges (a 1.9 m reach). Hitting it interrupts it |
@@ -3075,6 +3082,11 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Marshwalker | 230 | 16 | 0.95 s | 5 | Stilt-legged grazers of the lakes, as WoW's marsh walkers: a small striped body high on four banded legs, a crown of feelers, two glowing sacs slung underneath. Leave them be and they'll do the same; a peck, 2.3 m |
 | Royal Teramoth | 105 | 10 | 0.75 s | 3 | Terokkar's great moths, as WoW's teromoths: a cream-furred body, combed antennae, a horn on the brow, blue wings veined dark and edged yellow. Always in the air; a bite, 1.6 m |
 | Mirewater Hydra | 400 | 20 | 1.1 s | 6 | Three heads on one bad temper, as WoW's hydras: Aku'mei's body in marsh green and yellow. Hostile; a bite, 2.9 m |
+| Cinderborn Core Hound | 330 | 20 | 1 s | 6 | A rare elite's body only, as WoW's core hounds: two heads on one plated bulk of black rock, molten in the cracks, its back on fire. A bite, 2.4 m |
+| Hivesand Colossus | 340 | 21 | 1.1 s | 6 | A rare elite's body only, as WoW's silithid colossi: a humped, banded carapace over a hooked snout, two scythes held out before it, six spikes for legs. A slash, 2.5 m |
+| Leyline Mana Wyrm | 130 | 12 | 0.8 s | 4 | A rare elite's body only, as WoW's mana wyrms: a finned ribbon of a dragon ending in one great coil. Always in the air; a bite, 1.8 m |
+| Obsidian Anubisath | 360 | 22 | 1.15 s | 6 | A rare elite's body only, as WoW's anubisaths: a jackal-headed colossus of black stone in a white headcloth and gold. A blow, 2.6 m |
+| Felbound Eredar | 340 | 21 | 1.05 s | 6 | A rare elite's body only, as WoW's man'ari: brick red and bare-chested, a crest of bone, violet steel on shoulders and arms, cloven hooves. A blow, 2.4 m |
 | Sunblade Dragon-Hawk | 150 | 13 | 0.8 s | 4 | The blood elves' own beasts, as WoW's dragonhawks: a serpent's body in magenta with a golden belly, a hawk's beak and crest, two pairs of violet and blue wings. Always in the air; a bite, 1.9 m |
 | Tidewrack Giant | 700 | 31 | 1.4 s | 8 | The coasts' sea giants (Ferallas, Azhara, Tanaris), as WoW's Striders, an elite: blue-green and scaled, a long beard of kelp, finned ears, scallop shells for shoulder plates, an ochre sash hung with weed, a bronze-bound hammer. Hostile, unlike the mountain giants; same slow overhead blow, 2.8 m. Always alone, never a pack |
 | Mirebound Outcast | 175 | 14 | 0.95 s | 3 | The Swamp of Sorrows' broken people, as WoW's Lost Ones: stooping, pot-bellied and lavender, a long drooping face ending in feelers, lit yellow eyes under a leather hood with one horn, bandaged forearms, cloven feet, a spiked club brought down overhand |

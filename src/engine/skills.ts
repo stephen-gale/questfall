@@ -137,6 +137,12 @@ export const IDENTITY = {
   marked: 0.3, // the Hunter: her pet bites that much harder at what she has marked
   bear: 2, // the Druid as a bear: Swipe takes in this many more
   cat: 0.25, // and as a cat: her bleeds bite that much harder
+  /** Up close, from this level: what a melee class has against a boss who can't be stood off from. The Warrior takes a
+   *  little less (`grit`), and less the more he's hurt (`hurt` off with no health left), the Paladin takes less throughout and his swings strike
+   *  harder, the Rogue dodges more,
+   *  each blow dodged giving back this share of the Rogue's health, and what a blow would take past `roll` of it cut to
+   *  `past` as much. */
+  close: { level: 10, grit: 0.1, hurt: 0.8, faith: 0.38, zeal: 1, evade: 0.27, slip: 0.07, roll: 0.11, past: 0.5 },
   /** The Paladin's Consecration: the ground he stands on, burning what's on it and healing him while he's there. */
   ground: { ticks: 4, every: 1.5, radius: 4, damage: 0.28, heal: 0.01 } as GroundDef,
 } as const;

@@ -14,9 +14,10 @@ the log with the change:
 | Check | What it does | Run |
 |---|---|---|
 | `walk` | follows the arrow on foot to every camp, landmark, chest and pass | `walk.mjs`; `Z=` zones |
-| `play` | every class in a zone: board, flight, a quest, the guardian, home, hand-in | `play.mjs`; `Z=`, `CL=` classes, `LV=`, `SEED=`, `HOW=green\|blue\|first\|second` |
+| `play` | every class in a zone: board, flight, a quest, the guardian, home, hand-in | `play.mjs`; `Z=`, `CL=` classes, `LV=`, `SEED=`, `HOW=green\|blue\|set0` to `set5` (the class sets, by place in `EPIC.budget`) |
 | `classPlay` | a changed class in a spread of eight zones | the same, `CL=` that class |
 | `rift` | whole Nether Rifts | `rift.mjs`; `CL=`, `TIERS=1,5,10`, `N=` |
+| (not logged) | one rift guardian, one life, the same guardians for every class: wins, time, damage dealt and taken by kind; for balance | `guardian.mjs`; `CL=`, `TIERS=`, `N=`, `STYLE=` |
 | `screen` | a zone in a browser: every kind of mob, landmark and the guardian; errors and missing files | `node screen.cjs`; `Z=` |
 | `buttons` | a class's buttons pressed in a browser | `node screen.cjs`; `CLS=` |
 

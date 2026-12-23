@@ -28,10 +28,14 @@ FUR, HORN, PLATE, EYE, NAIL, NOSE, HEAD, SKIN, FIN, TOOTH, SPIKE, MOUTH = 3, 4, 
 class Beast:
     """`neck`: four joints from the shoulders to the head; `hf`: which way the head points; `trunk`: metaballs (y, z, r, sx, sy, sz);
     `legs`: (half the track, front radii, back radii), three down each leg; `rump`: where the tail leaves."""
-    def __init__(b, rigname, form, neck, hf, trunk, legs, rump, u=1.0, throat=(0.8, 0.6), head_len=0.9, voxel=0.055, ratio=0.09, hoof=False, drop=0.3, power=5, tail_down=0.0):
+    def __init__(b, rigname, form, neck, hf, trunk, legs, rump, u=1.0, throat=(0.8, 0.6), head_len=0.9, voxel=0.055, ratio=0.09, hoof=False, drop=0.3, power=5, tail_down=0.0, low=1.0, splay=0.0):
+        # (`low` brings the rig down nearer the ground, legs and all; `splay` sets the knees out to the sides, as a lizard's.)
         b.form, b.u, b.rig = form, u, K.adopt(f'{SRC}/{rigname}.gltf', OUT, 'Beast_Rig', 'AnimalArmature'); b.WOLF = rigname == 'Wolf'
         K.POS, K.AO_DIST = 0.075 / u, 0.6 * u; b.H, b.hf = V(neck[3]), V(hf).normalized(); NK = [V(p) for p in neck]; b.up = b.hf.cross(X).normalized(); b.up = -b.up if b.up.z < 0 else b.up; b.q = V((0, 1, 0)).rotation_difference(b.hf)
         def shape(eb):
+            if low != 1:
+                for e in eb: e.use_connect = False
+                for e in eb: e.head.z *= low; e.tail.z *= low
             for i in range(3): q = eb[f'Neck{i + 1}']; q.use_connect = False; q.head, q.tail = NK[i], NK[i + 1]
             h = eb['Head']; h.use_connect = False; h.head = NK[3]; h.tail = NK[3] + b.hf * head_len
             T = sorted((e for e in eb if e.name.startswith('Tail')), key=lambda e: e.name); off = V(rump) - T[1].head
@@ -46,7 +50,7 @@ class Beast:
                 S_ = K.seg
                 if nm == 'Front': a, k, f = S_(f'FrontUpperLeg.{x}')[0], S_(f'FrontLowerLeg.{x}')[0], S_(f'IKFrontLeg.{x}')[0]
                 else: a, k, f = S_(f'BackLeg.{x}')[1], S_(f'BackLowerLeg.{x}')[0], S_(f'IKBackLeg.{x}')[0]; top = S_(f'BackLeg.{x}')[0]
-                a, k, f = (V((lx * s, p.y, p.z)) for p in (a, k, f)); f.z = 0.32 * u; b.foot[nm + x] = f
+                a, k, f = (V(((lx + o * splay) * s, p.y, p.z)) for p, o in ((a, 0), (k, 1), (f, 0.75))); f.z = 0.32 * u * min(1, low * 1.15); b.foot[nm + x] = f
                 if nm == 'Back': B((lx * s * 0.8, top.y + 0.05 * u, top.z - 0.3 * u), rr[0] * 1.25, 0.8, 1.1, 1.2)
                 else: B((lx * s * 0.85, a.y, a.z), rr[0] * 1.2, 0.8, 1.05, 1.2)
                 K.tube(mb, a, k, rr[0], rr[1], 6); K.tube(mb, k, f, rr[1] * 0.95, rr[2], 6)
@@ -56,7 +60,7 @@ class Beast:
         TR = ['Back', 'Torso', 'Torso2', 'Torso3', 'Neck1', 'Neck2', 'Neck3', 'Head']; b.spine = TR[:-1]; LG = ['FrontUpperLeg', 'FrontLowerLeg', 'BackLeg', 'BackUpperLeg', 'BackLowerLeg']; BN = TR + [f'{n}.{q}' for n in LG for q in 'LR']
         K.soft_weights(b.body, BN, power=power, t0={f'{n}.{q}': 0.3 for n in ('FrontUpperLeg', 'BackLeg') for q in 'LR'}, bias={'Head': 1.5}); vg = b.body.vertex_groups
         for v in b.body.data.vertices:
-            z = v.co.z / u; o = 'R' if v.co.x > 0 else 'L'
+            z = v.co.z / u / low; o = 'R' if v.co.x > 0 else 'L'
             if z < 2.2 * (0.75 if b.WOLF else 1):
                 for n in BN:
                     if n.endswith('.' + o): vg[n].remove([v.index])
@@ -135,44 +139,70 @@ def socket(p, f, u, ef, eu, x0): return np.exp(-(((f - ef) / 0.19) ** 2 + ((u - 
 
 
 def clefthoof():
-    b = Beast('Bull', 'clefthoof', [(0, -1.75, 2.9), (0, -2.3, 2.75), (0, -2.8, 2.45), (0, -3.25, 2.1)], (0, -0.9, -0.42), [(-1.5, 2.75, 1.05, 1.1, 1, 1), (-1.0, 3.75, 0.9, 1.05, 1.2, 1), (-0.5, 4.25, 0.6, 1.0, 1.3, 1.0), (0.1, 3.4, 1.0, 1.12, 1.2, 0.95), (1.0, 2.9, 0.95, 1.1, 1.1, 0.95), (1.75, 2.5, 0.85, 1.05, 0.9, 0.95), (0, 2.25, 1.0, 1.12, 1.7, 0.7), (-2.3, 2.75, 0.95, 1.0, 0.95, 1.0)], (0.84, (0.55, 0.48, 0.5), (0.52, 0.44, 0.46)), (0, 2.5, 2.7), throat=(0.95, 0.8)); hp, tg = b.hp, b.tg
-    def hd(h):
-        h(-0.1, 0, 0.05, 0.74, 1.05, 1, 0.95); h(0.45, 0, 0.05, 0.6, 1.05, 1.2, 0.85); h(1.0, 0, 0.0, 0.48, 1.15, 1.1, 0.8); h(1.35, 0, 0.1, 0.36, 1.2, 0.8, 0.85); h(0.75, 0, -0.48, 0.42, 1.35, 1.6, 0.6); h(1.2, 0, -0.5, 0.3, 1.5, 0.9, 0.7)
-        for s in (1, -1): h(0.4, 0.45 * s, 0.35, 0.25, 0.8, 1.6, 0.7); h(0.3, 0.5 * s, -0.3, 0.36, 0.8, 1.1, 1.0); h(1.62, 0.17 * s, 0.05, 0.08, neg=True)
-        h(1.0, 0, -0.3, 0.17, 2.6, 2.8, 0.35, neg=True)
-    b.head(hd)
-    b.rows([(-2.4, 2.0, 14, 1.95, 1.85, 0.7, 0.3), (-2.3, 2.0, 12, 2.55, 2.3, 0.85, 0.32), (-2.0, 1.7, 10, 3.3, 2.75, 0.8, 0.32), (-1.5, 0.8, 7, 3.95, 3.5, 0.7, 0.3)])
+    HK = 1.5
+    b = Beast('Bull', 'clefthoof', [(0, -1.6, 2.35), (0, -2.05, 2.2), (0, -2.45, 2.02), (0, -2.8, 1.85)], (0, -0.98, -0.16), [(-1.45, 2.3, 1.15, 1.12, 1, 1), (-1.05, 3.0, 1.0, 1.05, 1.15, 1), (-0.75, 3.5, 0.66, 0.95, 1.25, 1.0), (0.1, 2.75, 1.05, 1.08, 1.25, 0.95), (1.0, 2.35, 0.95, 1.05, 1.1, 0.95), (1.7, 2.0, 0.85, 1.0, 0.9, 0.95), (0, 1.75, 1.0, 1.1, 1.7, 0.75), (-1.95, 2.2, 1.0, 1.05, 0.95, 1.0)], (0.9, (0.66, 0.56, 0.55), (0.6, 0.5, 0.5)), (0, 2.4, 2.3), throat=(1.0, 0.85), low=0.8); hp, tg = b.hp, b.tg
+    def hd(h):          # a great low-slung head: heavy brow, blunt snout, an underjaw that juts past it
+        h(-0.1, 0, 0.1, 0.72, 1.15, 1, 0.95); h(0.4, 0, 0.12, 0.56, 1.15, 1.2, 0.85); h(0.95, 0, 0.12, 0.44, 1.2, 1.1, 0.85); h(1.3, 0, 0.22, 0.33, 1.3, 0.8, 0.9); h(0.7, 0, -0.5, 0.42, 1.5, 1.6, 0.6); h(1.2, 0, -0.56, 0.32, 1.65, 0.95, 0.75)
+        for s in (1, -1): h(0.5, 0.42 * s, 0.46, 0.26, 1.0, 1.7, 0.75, rot=None); h(0.2, 0.55 * s, -0.25, 0.4, 0.85, 1.2, 1.1); h(1.56, 0.2 * s, 0.2, 0.09, neg=True); h(0.72, 0.52 * s, 0.4, 0.17, 1.5, 1.0, 0.6)
+        h(1.0, 0, -0.28, 0.17, 3.0, 2.8, 0.42, neg=True)
+    b.u *= HK; b.head(lambda h: hd(lambda f, x, u, r, sx=1, sy=1, sz=1, rot=None, **k: h(f, x, u, r, sx, sy, sz, **k)))
     for s in (1, -1):
-        for a in (-0.5, -0.9, -1.3): b.lock(-1.9, 2.2, s, 0.85, 0.3, ang=a); b.lock(1.6, 2.3, s, 0.8, 0.3, ang=-a)
-        for k in range(5): tg(hp(-0.3 + 0.2 * k, 0.62 * s, -0.1 - 0.09 * k), V((0.3 * s, 0.2, -1)), 0.65, 0.22, FUR, part=b.hair, flat=0.5, bend=V((0, 0.1, -1)), bendk=0.5)
-        tg(hp(0.0, 0.55 * s, 0.35), V((1 * s, 0.35, 0.25)), 0.55, 0.17, HEAD, flat=0.35, profile=lambda t: 0.6 + 1.2 * t - 1.75 * t ** 2.4, rings=6)
-        tg(hp(0.45, 0.62 * s, 0.35), V((0.7 * s, 0.2, 0.9)), 0.42, 0.13, HORN); [tg(hp(f, x * s, -0.42), b.up + X * s * 0.15, L, 0.075, TOOTH, g0=0.5) for f, x, L in ((1.0, 0.44, 0.26), (1.22, 0.36, 0.32), (1.4, 0.16, 0.3), (0.78, 0.48, 0.2))]
-        P = curve([hp(0.28, 0.52 * s, 0.42), hp(0.55, 0.56 * s, 0.45), hp(0.85, 0.42 * s, 0.38)], 5); b.path(P, [0.09, 0.15, 0.16, 0.12, 0.04], PLATE, sides=7, flat=0.7, n0=b.up)
-    for i in range(7):          # the ridges of hide over the neck and brow, each a thick band
-        t = i / 6; c = V((0, -1.35, 4.05)).lerp(hp(0.35, 0, 0.45), t); w = 0.85 - 0.28 * t; tr = K.surface([b.body, b.hm]) if i == 0 else tr; pts = []
-        for k in range(9):
-            a = -1.25 + 2.5 * k / 8; o = c + V((math.sin(a) * w * 1.1, 0, (math.cos(a) - 1) * 0.55 * w)); d = V((math.sin(a), -0.25, math.cos(a))).normalized(); loc, n = K.hit(tr, o + d * 1.6, -d); pts.append((loc or o) + d * 0.02)
-        b.path(pts, [0.08, 0.2, 0.27, 0.3, 0.31, 0.3, 0.27, 0.2, 0.08], PLATE, 'Head' if t > 0.7 else 'Neck2' if t > 0.4 else 'Neck1' if t > 0.15 else 'Torso3', sides=7, flat=0.42, n0=V((0, 1, 0.3)), g0=0.6, g1=0.6)
-    b.path(curve([hp(1.3, 0, 0.3), hp(1.42, 0, 0.62), hp(1.36, 0, 0.98)], 6), [0.27, 0.24, 0.2, 0.14, 0.08, 0.012], HORN)
-    b.ease(0.35); b.eye(0.55, 0.4, 0.2, 0.1); b.toes(3, 0.17); P, T = b.tail(0.22, n=5, pid=FUR)
-    for k in range(5): tg(P[4 + k], (0.3 * (k % 3 - 1), 0.5, -1), 0.6, 0.2, FUR, T[min(len(T) - 1, 1 + k // 2)], b.hair)
-    F = ((58, 38, 30), (124, 86, 62), (188, 146, 106)); Hd = ((46, 36, 36), (104, 84, 74), (156, 132, 112))
+        for i in range(5): tg(hp(0.72 + 0.17 * i, (0.6 - 0.05 * i * i * 0.5) * s, -0.5), b.up + X * s * 0.1, 0.3 + 0.12 * (i == 3), 0.115, TOOTH, g0=0.4, sides=4, rings=4, twist=0.0, profile=lambda t: 1.05 - 0.2 * t)       # its lower teeth, bared
+        for i in range(4): tg(hp(0.8 + 0.17 * i, (0.5 - 0.03 * i * i) * s, 0.0), -b.up, 0.24, 0.1, TOOTH, g0=0.4, sides=4, rings=4, profile=lambda t: 1.05 - 0.2 * t)
+        for k in range(5): tg(hp(0.62 - 0.17 * k, (0.42 + 0.05 * k) * s, 0.55 - 0.04 * k), b.hf * -0.75 + X * s * (0.5 + 0.12 * k) + b.up * (0.25 - 0.12 * k), 0.6, 0.17, FUR, part=b.hair, flat=0.5, bend=V((0, 0.3, -1)), bendk=0.8)      # the brows, swept back
+        for k in range(5): tg(hp(0.35 - 0.16 * k, 0.6 * s, -0.12 - 0.05 * k), V((0.35 * s, 0.35, -1)), 0.75, 0.19, FUR, part=b.hair, flat=0.5, bend=V((0, 0.1, -1)), bendk=0.5)
+        for k in range(5): tg(hp(1.32 - 0.2 * k, (0.09 + 0.13 * k) * s, -0.74), V((0.1 * s, 0.15, -1)), 0.62 - 0.05 * (k % 3), 0.2, FUR, part=b.hair, flat=0.6, bend=V((0, 0.4, -1)), bendk=0.6)      # and the beard
+        tg(hp(-0.1, 0.66 * s, 0.25), V((0.8 * s, 0.8, -0.35)), 0.62, 0.17, HEAD, flat=0.35, profile=lambda t: 0.6 + 1.2 * t - 1.75 * t ** 2.4, rings=6)
+    b.path(curve([hp(1.12, 0, 0.42), hp(1.2, 0, 0.85), hp(1.12, 0, 1.4)], 7), [0.25, 0.23, 0.2, 0.155, 0.1, 0.055, 0.01], HORN)
+    for s in (1, -1):         # a heavy shelf of brow, slanting down to the snout, the eye a slit in its shadow
+        b.path(curve([hp(0.3, 0.72 * s, 0.42), hp(0.68, 0.62 * s, 0.4), hp(1.02, 0.36 * s, 0.3), hp(1.15, 0.12 * s, 0.34)], 8), [0.12, 0.2, 0.23, 0.23, 0.21, 0.18, 0.13, 0.05], FUR, sides=7, flat=0.75, n0=b.up, g0=0.6, g1=0.9)
+        for k in range(4): tg(hp(0.95 - 0.2 * k, (0.4 + 0.1 * k) * s, 0.36), b.hf * -0.1 + X * s * 0.9 + b.up * -0.25, 0.36, 0.13, FUR, part=b.hair, flat=0.5, bend=V((0, 0.3, -1)), bendk=0.7)
+    b.eye(0.84, 0.4, 0.13, 0.075); b.u /= HK
+    # The armour of hide from the brow to the hump: each plate lies low in front, tucked under the one before it, and rears up behind to a point.
+    tr = K.surface([b.body, b.hm]); vs, fs, gs, bn = [], [], [], []
+    A, Z = V((0, -3.05, 1.75)), V((0, -0.95, 2.55)); NA, NS = 11, 5
+    for t0, t1, half, rise in ((0.0, 0.3, 1.05, 0.3), (0.16, 0.56, 1.2, 0.5), (0.42, 0.82, 1.3, 0.66), (0.7, 1.04, 1.05, 0.42)):
+        o0 = len(vs); bone = 'Neck3' if t1 < 0.35 else 'Neck2' if t1 < 0.6 else 'Neck1' if t1 < 0.9 else 'Torso3'
+        for inner in (0, 1):
+            for j in range(NS):
+                q = j / (NS - 1); c = A.lerp(Z, t0 + (t1 - t0) * q)
+                for k in range(NA):
+                    a = half * (2 * k / (NA - 1) - 1); d = V((math.sin(a), -0.12 * (1 - q), math.cos(a))).normalized(); loc = K.hit(tr, c + d * 5, -d)[0] or c + d; pk = max(0.0, 1 - abs(a) / half)
+                    up = (-0.2 if j == 0 and t0 else 0.07 if t0 else 0.16) + rise * q ** 1.4 * (0.28 + 0.9 * pk ** 1.3); vs.append(loc + d * (up if not inner else -0.06) + V((0, (0.16 * pk * q - 0.1 * q * (1 - pk)) * (1 - inner), 0))); gs.append(0.25 + 0.75 * q if not inner else 0.3); bn.append(bone)
+        L = NS * NA
+        for j in range(NS - 1):
+            for k in range(NA - 1): p = o0 + j * NA + k; fs += [(p, p + 1, p + NA + 1, p + NA), (p + L, p + L + NA, p + L + NA + 1, p + L + 1)]
+        for k in range(NA - 1): p = o0 + (NS - 1) * NA + k; fs += [(p, p + 1, p + L + 1, p + L), (o0 + k + 1, o0 + k, o0 + k + L, o0 + k + L + 1)]
+        for j in range(NS - 1):
+            for k in (0, NA - 1): p = o0 + j * NA + k; g_ = (p, p + NA, p + NA + L, p + L); fs.append(g_ if k == 0 else g_[::-1])
+    b.bits.add(vs, fs, PLATE, gs, bn)
+    # the coat: long hanks falling back from the spine, over the shoulders and down the legs
+    for y0, y1, n, z0, z1, L, w, o in ((-1.0, 2.1, 9, 3.55, 2.45, 1.35, 0.36, 0.34), (-1.45, 2.1, 10, 2.85, 2.05, 1.3, 0.32, 0.18), (-1.75, 2.0, 10, 2.15, 1.65, 1.0, 0.3, 0.22)):
+        b.rows([(y0, y1, n, z0, z1, L, w)], out=o, back=0.42)
+    for s in (1, -1):
+        for a in (-0.6, -1.1): b.lock(-1.7, 1.75, s, 1.0, 0.3, ang=a); b.lock(1.7, 1.8, s, 0.95, 0.3, ang=-a)
+        for f in b.foot.values():
+            if f.x * s < 0: continue
+            for k in range(6): a = math.tau * k / 6; q = V((math.sin(a), math.cos(a), 0)); loc = K.hit(b.bt, V((f.x, f.y, 0.95)) + q * 1.5, -q)[0]; loc and abs(loc.x) > 0.3 and tg(loc - q * 0.08, q * 0.3 + V((0, 0, -1)), 0.55, 0.24, FUR, ('Front' if f.y < 0 else 'Back') + 'LowerLeg.' + ('L' if s > 0 else 'R'), b.hair, flat=0.45, rings=4)
+    b.ease(0.25); b.toes(3, 0.21); P, T = b.tail(0.26, n=5, pid=FUR)
+    for k in range(5): tg(P[4 + k], (0.3 * (k % 3 - 1), 0.5, -1), 0.7, 0.22, FUR, T[min(len(T) - 1, 1 + k // 2)], b.hair)
+    F = ((44, 28, 22), (106, 70, 48), (172, 128, 88)); Hd = ((60, 48, 42), (122, 102, 88), (170, 148, 126))
     def paint(p):
-        f, u = local(p, b); n = p.noise(4.0, 3, 6); c = mix(hides(p, Hd), furs(p, F), ss(-0.1, 0.12, p.z - 1.15 - (n - 0.5) * 0.7)); hc = mix(furs(p, F), hides(p, ((66, 40, 36), (148, 108, 86), (196, 158, 126))), ss(0.0, 0.4, f + (n - 0.5) * 0.4)); hc = mix(hc, rgb(110, 40, 38), np.exp(-(((u + 0.3) / 0.06) ** 2)) * ss(0.5, 0.75, f) * 0.9); hc = mix(hc, rgb(34, 20, 18), socket(p, f, u, 0.55, 0.2, 0.3) * 0.85)
-        return p.layer(c, ((HEAD, hc), (FUR, locks(p, F)), (PLATE, mix(rgb(62, 44, 38), rgb(142, 110, 86), ss(0.0, 0.9, p.up)) * (0.85 + 0.3 * n) * p.occ), (HORN, horns(p, ((70, 54, 48), (170, 148, 122), (232, 218, 188)), 40)), (TOOTH, horns(p, ((150, 120, 80), (220, 202, 160), (246, 236, 204)))), (NAIL, rgb(70, 58, 54) * p.occ), (EYE, rgb(250, 190, 70) * one(p))))
-    b.paint(paint, strength=0.3)
+        f, u = local(p, b); f, u = f / HK, u / HK; n = p.noise(4.0, 3, 6); c = mix(hides(p, Hd), furs(p, F), ss(-0.1, 0.12, p.z - 0.62 - (n - 0.5) * 0.4)); hc = mix(furs(p, ((66, 42, 28), (136, 96, 62), (196, 152, 104))), hides(p, ((40, 26, 24), (88, 60, 50), (132, 98, 80))), ss(0.55, 0.9, f + (n - 0.5) * 0.3)); hc = mix(hc, rgb(92, 34, 34), np.exp(-(((u + 0.28) / 0.13) ** 2)) * ss(0.5, 0.75, f) * 0.95); hc = mix(hc, rgb(24, 14, 12), socket(p, f, u, 0.86, 0.2, 0.3) * 0.9)
+        return p.layer(c, ((HEAD, hc), (FUR, locks(p, F)), (PLATE, mix(rgb(58, 44, 38), rgb(160, 138, 116), p.g) * (0.72 + 0.5 * n) * p.occ), (HORN, horns(p, ((84, 66, 54), (168, 146, 120), (226, 210, 180)), 40)), (TOOTH, horns(p, ((130, 100, 66), (208, 186, 140), (240, 226, 190)))), (NAIL, rgb(98, 82, 72) * p.occ), (EYE, rgb(255, 176, 60) * one(p))))
+    b.paint(paint, strength=0.6)
 
 
 def elekk():
-    b = Beast('Bull', 'elekk', [(0, -1.75, 3.35), (0, -2.15, 3.5), (0, -2.5, 3.6), (0, -2.8, 3.65)], (0, -0.62, -0.78), [(-1.5, 3.0, 1.0, 1.05, 1, 1.1), (-1.1, 3.6, 0.85, 1.05, 1.1, 1), (-0.3, 3.25, 1.0, 1.1, 1.2, 1), (0.7, 3.1, 1.0, 1.1, 1.1, 0.95), (1.6, 2.9, 0.9, 1.08, 0.95, 1.0), (0.1, 2.5, 1.0, 1.1, 1.7, 0.75), (-2.0, 3.25, 0.85, 1, 0.9, 1.05)], (0.8, (0.56, 0.5, 0.5), (0.56, 0.48, 0.48)), (0, 2.5, 3.3), throat=(0.9, 0.75)); hp, tg = b.hp, b.tg
+    b = Beast('Bull', 'elekk', [(0, -1.75, 3.35), (0, -2.15, 3.5), (0, -2.5, 3.6), (0, -2.8, 3.65)], (0, -0.62, -0.78), [(-1.5, 3.1, 1.08, 1.12, 1, 1.15), (-1.1, 3.95, 0.9, 1.05, 1.1, 1), (-0.3, 3.55, 1.0, 1.1, 1.2, 1), (0.7, 3.1, 0.95, 1.1, 1.1, 0.95), (1.5, 2.75, 0.88, 1.08, 0.95, 1.0), (0.1, 2.45, 0.9, 1.1, 1.7, 0.75), (-2.0, 3.35, 0.9, 1, 0.9, 1.1)], (0.8, (0.56, 0.5, 0.5), (0.56, 0.48, 0.48)), (0, 2.5, 3.3), throat=(0.9, 0.75)); hp, tg = b.hp, b.tg
     def hd(h):
         h(-0.15, 0, 0.2, 0.74, 1.0, 1, 1.0); h(-0.5, 0, 0.42, 0.5, 1.0, 1, 0.9); h(0.35, 0, 0.12, 0.6, 1.0, 1.05, 0.9); h(0.9, 0, 0.12, 0.42, 1.05, 1.1, 0.95); h(0.5, 0, -0.42, 0.4, 1.1, 1.1, 0.8)
         for s in (1, -1): h(0.1, 0.42 * s, 0.38, 0.25, 0.9, 1.4, 0.8); h(0.75, 0.42 * s, -0.05, 0.32, 0.95, 1.2, 1.0); h(-0.4, 0.35 * s, 0.6, 0.27, 1, 1, 1)
     b.head(hd)
-    P = curve([hp(0.7, 0, 0.3), hp(1.25, 0, 0.2), hp(1.7, 0, -0.05), hp(2.15, 0, -0.45), hp(2.35, 0, -0.95), hp(2.2, 0, -1.3)], 18); b.path(P, [0.46 * (1 - 0.6 * (i / 17) ** 0.9) * (1.08 if i % 2 else 0.96) for i in range(18)], SKIN, sides=10)
+    P = curve([hp(0.7, 0, 0.3), hp(1.2, 0, 0.18), hp(1.7, 0, 0.0), hp(2.25, 0, -0.2), hp(2.75, 0, -0.4), hp(3.05, 0, -0.35)], 18); b.path(P, [0.46 * (1 - 0.6 * (i / 17) ** 0.9) * (1.08 if i % 2 else 0.96) for i in range(18)], SKIN, sides=10)
     for s in (1, -1):
-        a = hp(-0.35, 0.36 * s, 0.75); b.path(curve([a, a + V((0.16 * s, -0.1, 0.7)), a + V((0.3 * s, -0.02, 1.35)), a + V((0.32 * s, 0.22, 1.95))], 10), [0.25, 0.25, 0.235, 0.215, 0.19, 0.165, 0.135, 0.1, 0.06, 0.012], HORN, sides=9)
-        a = hp(0.85, 0.46 * s, -0.1); b.path(curve([a, a + V((0.2 * s, -0.45, -0.55)), a + V((0.42 * s, -1.25, -0.85)), a + V((0.5 * s, -2.1, -0.65)), a + V((0.36 * s, -2.7, -0.2))], 13), [0.24, 0.24, 0.235, 0.225, 0.215, 0.2, 0.185, 0.165, 0.145, 0.12, 0.09, 0.055, 0.012], HORN, sides=9, n0=V((0.2, 0, 1)))
+        a = hp(-0.35, 0.36 * s, 0.75); b.path(curve([a, a + V((0.25 * s, -0.12, 0.75)), a + V((0.55 * s, 0.0, 1.55)), a + V((0.8 * s, 0.35, 2.45))], 10), [0.33, 0.33, 0.31, 0.28, 0.245, 0.21, 0.165, 0.12, 0.07, 0.012], HORN, sides=9)
+        a = hp(0.85, 0.46 * s, -0.1); b.path(curve([a, a + V((0.22 * s, -0.3, -0.75)), a + V((0.5 * s, -1.2, -1.4)), a + V((0.68 * s, -2.3, -1.75)), a + V((0.72 * s, -3.4, -1.7))], 13), [0.33, 0.34, 0.33, 0.32, 0.3, 0.28, 0.255, 0.225, 0.195, 0.16, 0.12, 0.07, 0.012], HORN, sides=9, n0=V((0.2, 0, 1)))
         e = hp(-0.1, 0.62 * s, 0.15); [tg(e + V((0, 0.02 * k, -0.1 * k)), (0.9 * s, 0.75, 0.35 - 0.45 * k), 1.15 - 0.15 * k, 0.32, FIN, flat=0.2, profile=lambda t: 0.6 + 1.1 * t - 1.7 * t ** 2.2, rings=6) for k in range(3)]
         for i in range(4): tg(hp(0.95 + 0.0 * i, 0.12 * s, -0.55), (0.1 * s, 0.1, -1), 0.3, 0.1, SKIN) if i == 0 else None
     for i in range(5): c = b.top(-1.9 + 0.55 * i); c and K.ellipsoid(b.bits, c - V((0, 0, 0.05)), (0.17, 0.24, 0.13), SKIN, b.near(c), seg=8, rings=5, g=0.7)
@@ -212,35 +242,40 @@ def talbuk():
 
 
 def helboar():
-    b = Beast('Bull', 'helboar', [(0, -1.7, 2.95), (0, -2.15, 2.9), (0, -2.55, 2.75), (0, -2.9, 2.55)], (0, -0.95, -0.3), [(-1.5, 2.6, 0.92, 0.95, 1, 1.1), (-1.0, 3.2, 0.72, 0.95, 1.2, 1), (-0.1, 2.8, 0.88, 0.95, 1.2, 0.95), (0.9, 2.65, 0.78, 0.92, 1.1, 0.95), (1.65, 2.6, 0.72, 0.92, 0.95, 1.0), (-2.1, 2.7, 0.82, 0.92, 0.95, 1.05), (0.1, 2.3, 0.8, 0.95, 1.6, 0.7)], (0.58, (0.42, 0.27, 0.24), (0.44, 0.26, 0.23)), (0, 2.35, 3.0), throat=(0.82, 0.68), hoof=True); hp, tg = b.hp, b.tg
+    b = Beast('Bull', 'helboar', [(0, -1.5, 2.45), (0, -2.0, 2.4), (0, -2.45, 2.28), (0, -2.85, 2.12)], (0, -1, -0.12), [(-1.4, 2.2, 0.95, 0.95, 1, 1.05), (-0.95, 2.75, 0.76, 0.95, 1.2, 0.95), (-0.1, 2.3, 0.84, 0.95, 1.2, 0.9), (0.8, 2.1, 0.7, 0.95, 1.1, 0.95), (1.45, 2.1, 0.68, 0.95, 0.95, 1.0), (-2.0, 2.35, 0.84, 0.92, 0.95, 1.0), (0.1, 1.85, 0.72, 0.95, 1.5, 0.7)], (0.62, (0.42, 0.29, 0.24), (0.42, 0.27, 0.22)), (0, 2.1, 2.45), throat=(0.84, 0.72), hoof=True, low=0.78); hp, tg = b.hp, b.tg
     def hd(h):
-        h(-0.1, 0, 0.05, 0.62, 0.98, 1, 1.0); h(0.45, 0, 0.0, 0.48, 0.95, 1.2, 0.92); h(1.05, 0, -0.02, 0.35, 0.95, 1.4, 0.92); h(1.55, 0, 0.02, 0.32, 1.05, 0.8, 0.98); h(0.85, 0, -0.34, 0.27, 1.1, 2.2, 0.7)
+        h(-0.1, 0, 0.05, 0.62, 0.98, 1, 1.0); h(0.45, 0, 0.0, 0.48, 0.95, 1.2, 0.92); h(1.05, 0, -0.02, 0.36, 0.95, 1.5, 0.9); h(1.65, 0, 0.04, 0.31, 1.0, 1.3, 0.92); h(2.1, 0, 0.1, 0.32, 1.05, 0.8, 1.05); h(1.1, 0, -0.38, 0.27, 1.1, 2.6, 0.7)
         for s in (1, -1): h(0.4, 0.33 * s, 0.24, 0.2, 0.8, 1.7, 0.7); h(0.3, 0.42 * s, -0.22, 0.3, 0.8, 1.1, 1)
-        h(1.1, 0, -0.27, 0.13, 2.6, 3.0, 0.35, neg=True)
+        h(1.5, 0, -0.27, 0.13, 2.6, 4.2, 0.4, neg=True)
     b.head(hd)
-    K.lathe(b.bits, hp(1.68, 0, 0.03), b.hf, [(0, 0.24), (0.04, 0.35), (0.14, 0.34), (0.17, 0.22), (0.16, 0.0)], NOSE, 'Head', sides=14)
+    K.lathe(b.bits, hp(2.2, 0, 0.12), b.hf + V((0, 0, 0.25)), [(0, 0.26), (0.05, 0.4), (0.16, 0.39), (0.19, 0.25), (0.17, 0.0)], NOSE, 'Head', sides=14)
     for s in (1, -1):
-        K.ellipsoid(b.bits, hp(1.85, 0.12 * s, 0.04), (0.055, 0.03, 0.08), MOUTH, 'Head', rot=b.q, seg=8, rings=6, g=0)
-        for f, L, r, cv in ((1.05, 0.85, 0.12, 0.42), (0.75, 0.5, 0.085, 0.3)): a = hp(f, 0.3 * s, -0.26); b.path(curve([a, a + X * s * cv * 0.7 + b.up * L * 0.25, a + X * s * cv + b.up * L * 0.7 + b.hf * 0.1, a + X * s * cv * 0.75 + b.up * L * 1.1 + b.hf * 0.05], 8), [r * q for q in (1, 1.05, 1.0, 0.9, 0.75, 0.55, 0.3, 0.05)], HORN, sides=7)
+        K.ellipsoid(b.bits, hp(2.4, 0.14 * s, 0.17), (0.075, 0.035, 0.1), MOUTH, 'Head', rot=b.q, seg=8, rings=6, g=0)
+        for f, L, r, cv in ((1.15, 1.0, 0.18, 0.42), (1.95, 0.42, 0.09, 0.2)): a = hp(f, 0.3 * s, -0.28); b.path(curve([a, a + X * s * cv * 0.7 + b.up * L * 0.25, a + X * s * cv + b.up * L * 0.7 + b.hf * 0.1, a + X * s * cv * 0.75 + b.up * L * 1.1 + b.hf * 0.05], 8), [r * q for q in (1, 1.05, 1.0, 0.9, 0.75, 0.55, 0.3, 0.05)], HORN, sides=7)
         tg(hp(-0.1, 0.42 * s, 0.4), (0.9 * s, 0.1, 0.75), 0.7, 0.2, HEAD, flat=0.35, rings=6, profile=lambda t: 0.7 + 1.0 * t - 1.68 * t ** 2.2)
-        for i, (y, L, w, dx) in enumerate(((-2.0, 1.0, 0.15, 0.55), (-1.45, 1.7, 0.2, 0.5), (-0.75, 1.45, 0.18, 0.55), (-0.05, 0.95, 0.15, 0.6), (0.9, 0.55, 0.13, 0.6), (1.6, 0.42, 0.12, 0.6))):
+        for i, (y, L, w, dx) in enumerate(((-1.75, 1.0, 0.2, 0.55), (-1.2, 1.75, 0.27, 0.45), (-0.5, 1.4, 0.24, 0.5), (0.2, 0.8, 0.2, 0.6), (0.95, 0.5, 0.16, 0.7), (1.5, 0.75, 0.18, 0.7))):
             c = b.top(y, 0.42 * s); c and tg(c - V((0, 0, 0.12)), (dx * s, 0.35, 1), L, w, SPIKE, b.near(c), bend=V((0.1 * s, 0.6, 1)), bendk=0.5, rings=7, profile=lambda t: 1.15 - 1.1 * t ** 0.8)
-        for k in range(5): tg(hp(0.15 + 0.2 * k, 0.32 * s, -0.4), (0.15 * s, 0.2, -1), 0.7 - 0.06 * k, 0.17, FUR, part=b.hair, flat=0.5)
+        for k in range(5): tg(hp(1.5 - 0.02 * k, (0.3 - 0.06 * k) * s, -0.42), (0.02 * s, 0.5, 0.35), 0.16, 0.05, NAIL); tg(hp(0.05 + 0.2 * k, 0.32 * s, -0.42), (0.15 * s, 0.2, -1), 0.85 - 0.08 * k, 0.19, FUR, part=b.hair, flat=0.5)
         tg(hp(0.62, 0.3 * s, 0.36), (0.6 * s, 0.9, 0.7), 0.5, 0.13, FUR, part=b.hair, flat=0.5)
-    b.back([-2.6 + 0.26 * k for k in range(17)], lambda t: 0.8 - 0.4 * t, 0.2, FUR, d=(0, 0.6, 1), bend=V((0, 0.8, 0)), bendk=0.6, flat=0.7)
-    for k in range(7): y = -2.7 + 0.13 * k; c = K.hit(b.bt, V((0, y, 0.2)), V((0, 0, 1)))[0]; c and tg(c + V((0.1 * (k % 3 - 1), 0, 0.08)), (0, 0.15, -1), 0.75, 0.2, FUR, b.near(c), b.hair, flat=0.6)
-    b.eye(0.55, 0.3, 0.2, 0.08); b.toes(2, 0.19); P, T = b.tail(0.09, n=6); [tg(P[-2], (0.3 * k, 0.2, -1), 0.6, 0.13, FUR, T[-1], b.hair) for k in (-1, 0, 1)]
+    b.back([-2.6 + 0.26 * k for k in range(17)], lambda t: 0.85 - 0.5 * t, 0.2, FUR, d=(0, 0.6, 1), bend=V((0, 0.8, 0)), bendk=0.6, flat=0.7)
+    for k in range(16): y = -2.6 + 0.2 * k; c = K.hit(b.bt, V((0, y, 0.2)), V((0, 0, 1)))[0]; c and tg(c + V((0.1 * (k % 3 - 1), 0, 0.08)), (0, 0.15, -1), 0.75, 0.2, FUR, b.near(c), b.hair, flat=0.6)
+    b.eye(0.55, 0.3, 0.2, 0.08); 
+    for k_, f in b.foot.items():       # great black split hooves, flared to the ground, under a fringe
+        bone = ('FrontLowerLeg.' if 'Front' in k_ else 'BackLowerLeg.') + k_[-1]
+        for sd in (1, -1): b.path([V((f.x + 0.08 * sd, f.y, 0.5)), V((f.x + 0.12 * sd, f.y - 0.08, 0.3)), V((f.x + 0.15 * sd, f.y - 0.2, 0.0))], [0.17, 0.2, 0.27], NAIL, bone, sides=8, flat=1.35)
+        for q in range(8): a = math.tau * q / 8; tg((f.x + 0.2 * math.cos(a), f.y + 0.2 * math.sin(a), 0.62), (0.45 * math.cos(a), 0.45 * math.sin(a), -1), 0.42, 0.13, FUR, bone, b.hair, flat=0.5)
+    P, T = b.tail(0.09, n=6); [tg(P[-2], (0.3 * k, 0.2, -1), 0.6, 0.13, FUR, T[-1], b.hair) for k in (-1, 0, 1)]
     S_ = ((72, 12, 18), (156, 34, 32), (212, 86, 62)); D = ((14, 10, 16), (38, 28, 36), (82, 62, 70))
     def paint(p):
-        f, u = local(p, b); n = p.noise(3.0, 3, 6); c = mix(hides(p, S_), rgb(60, 14, 26), ss(0.5, 0.75, n) * 0.4); c = mix(c, hides(p, D), ss(1.75, 1.15, p.z + (n - 0.5) * 0.5)); c = mix(c, hides(p, D), ss(3.1, 3.5, p.z + (n - 0.5) * 0.3) * ss(0.55, 0.2, p.ax) * 0.75)
-        hc = mix(hides(p, S_), rgb(44, 16, 30) * p.occ, ss(0.85, 1.3, f) * 0.75); hc = mix(hc, rgb(20, 8, 12), socket(p, f, u, 0.55, 0.22, 0.2) * 0.85); hc = mix(hc, rgb(20, 6, 8), np.exp(-(((u + 0.27) / 0.04) ** 2)) * ss(0.6, 0.85, f) * 0.8); hc = hc * (1 - 0.22 * ss(0.4, 0.9, np.sin(f * 34)) * ss(0.95, 1.1, f))
-        return p.layer(c, ((HEAD, hc), (FUR, locks(p, D)), (SPIKE, horns(p, ((58, 30, 40), (52, 46, 58), (128, 122, 134)))), (NOSE, mix(rgb(44, 26, 50), rgb(112, 76, 116), ss(0.2, 0.9, p.ao))), (MOUTH, rgb(24, 8, 14) * one(p)), (HORN, horns(p, ((150, 112, 76), (222, 200, 158), (250, 240, 214)))), (NAIL, rgb(28, 22, 28) * p.occ), (SKIN, hides(p, S_)), (EYE, rgb(255, 214, 70) * one(p))))
+        f, u = local(p, b); n = p.noise(3.0, 3, 6); c = mix(hides(p, S_), rgb(60, 14, 26), ss(0.5, 0.75, n) * 0.4); c = mix(c, hides(p, D), ss(1.35, 0.8, p.z + (n - 0.5) * 0.5)); c = mix(c, hides(p, D), ss(2.6, 3.0, p.z + (n - 0.5) * 0.3) * ss(0.55, 0.2, p.ax) * 0.75)
+        hc = mix(hides(p, S_), rgb(44, 16, 30) * p.occ, ss(0.95, 1.5, f) * 0.75); hc = mix(hc, rgb(20, 8, 12), socket(p, f, u, 0.55, 0.22, 0.2) * 0.85); hc = mix(hc, rgb(20, 6, 8), np.exp(-(((u + 0.27) / 0.04) ** 2)) * ss(0.6, 0.85, f) * 0.8); hc = hc * (1 - 0.22 * ss(0.4, 0.9, np.sin(f * 34)) * ss(0.95, 1.1, f))
+        return p.layer(c, ((HEAD, hc), (FUR, locks(p, D)), (SPIKE, horns(p, ((58, 30, 40), (52, 46, 58), (128, 122, 134)))), (NOSE, mix(rgb(44, 26, 50), rgb(112, 76, 116), ss(0.2, 0.9, p.ao))), (MOUTH, rgb(24, 8, 14) * one(p)), (HORN, horns(p, ((34, 26, 40), (62, 56, 72), (190, 184, 188)))), (NAIL, rgb(28, 22, 28) * p.occ), (SKIN, hides(p, S_)), (EYE, rgb(255, 214, 70) * one(p))))
     b.paint(paint, strength=0.5)
 
 
 def warpstalker():
     HK = 1.28
-    b = Beast('Wolf', 'warpstalker', [(0, -1.05, 1.95), (0, -1.35, 2.15), (0, -1.6, 2.32), (0, -1.8, 2.42)], (0, -0.97, -0.18), [(-0.9, 1.6, 0.56, 1.12, 1, 1.05), (-0.75, 1.95, 0.4, 1.05, 1.1, 1), (-0.1, 1.55, 0.56, 1.12, 1.3, 0.95), (0.5, 1.6, 0.5, 1.1, 1.1, 0.95), (-0.2, 1.3, 0.5, 1.1, 1.6, 0.75), (-1.25, 1.75, 0.46, 1.05, 0.9, 1.05)], (0.42, (0.27, 0.2, 0.185), (0.3, 0.18, 0.18)), (0, 1.0, 1.75), u=0.55, throat=(0.46, 0.38), head_len=0.45, voxel=0.05, ratio=0.12); hp, tg = b.hp, b.tg
+    b = Beast('Wolf', 'warpstalker', [(0, -1.1, 0.98), (0, -1.45, 1.2), (0, -1.75, 1.42), (0, -1.98, 1.54)], (0, -0.98, -0.12), [(-0.95, 0.82, 0.44, 1.08, 1, 0.88), (-0.1, 0.8, 0.4, 1.08, 1.6, 0.85), (0.55, 0.82, 0.42, 1.05, 1.15, 0.88), (-0.3, 0.66, 0.36, 1.1, 1.9, 0.6), (-1.25, 0.98, 0.4, 1.05, 0.95, 1.0)], (0.5, (0.25, 0.2, 0.18), (0.29, 0.19, 0.18)), (0, 1.0, 0.95), u=0.55, throat=(0.42, 0.34), head_len=0.45, voxel=0.05, ratio=0.12, low=0.5, splay=0.34); hp, tg = b.hp, b.tg
     def hd(h):
         h(0, 0, 0.08, 0.6, 1.05, 1, 0.95); h(0.45, 0, 0.0, 0.5, 1.08, 1.1, 0.85); h(0.95, 0, -0.02, 0.42, 1.05, 1.0, 0.78); h(1.15, 0, 0.08, 0.3, 1.1, 0.8, 0.8); h(0.7, 0, -0.42, 0.32, 1.3, 1.9, 0.6); h(-0.3, 0, 0.3, 0.42, 1.1, 1, 0.9)
         for s in (1, -1): h(0.35, 0.38 * s, 0.32, 0.22, 0.8, 1.6, 0.7); h(0.05, 0.5 * s, -0.25, 0.36, 0.8, 1.1, 1); h(1.36, 0.14 * s, 0.14, 0.06, neg=True)
@@ -252,12 +287,12 @@ def warpstalker():
         for i, (y, L) in enumerate(((-1.35, 0.8), (-1.0, 1.25), (-0.55, 1.6), (-0.1, 1.45), (0.35, 1.15), (0.75, 0.8))):
             c = b.top(y, 0.17); c = V((c.x * s, c.y, c.z)) if c else None; c and tg(c - V((0, 0, 0.08)), (0.45 * s, 0.75, 1), L, 0.27, SPIKE, b.near(c), sides=5, flat=0.55, bend=V((0, 0.4, 1)), bendk=0.4, profile=lambda t: 0.8 + 0.3 * t - 1.1 * t ** 2.5)
     for f, L in ((0.55, 0.4), (0.2, 0.6), (-0.2, 0.8)): tg(hp(f, 0, 0.38), b.up * 0.8 - b.hf * 0.6, L, 0.2, SPIKE, flat=0.8, sides=5)
-    b.eye(0.62, 0.35, 0.2, 0.085); b.u /= HK; b.toes(3, 0.085, claw=0.34); P, T = b.tail(0.52, prof=lambda t: 1 - 0.78 * t ** 0.8, n=8)
+    b.eye(0.62, 0.35, 0.2, 0.085); b.u /= HK; b.toes(3, 0.085, claw=0.34); P, T = b.tail(0.46, prof=lambda t: 1 - 0.78 * t ** 0.8, n=8)
     for k, (dz, L) in enumerate(((1.0, 1.1), (0.3, 1.3), (-0.5, 1.0))): tg(P[-2], (0, 1, dz), L, 0.33, FIN, T[-1], flat=0.18, rings=6, profile=lambda t: 0.5 + 1.3 * t - 1.75 * t ** 2.4)
     for i in range(3, 10): tg(P[i] + V((0, 0, 0.3 * W * (1 - i / 14))), (0, 0.9, 1), 0.42 - 0.02 * i, 0.12, SPIKE, T[min(len(T) - 1, i * len(T) // 12)], flat=0.6)
     H_ = ((20, 44, 84), (54, 116, 168), (128, 196, 220)); Bn = rgb(18, 30, 66)
     def paint(p):
-        f, u = local(p, b); f, u = f / HK, u / HK; n = p.noise(6.0, 3, 6); sc = 0.5 + 0.5 * np.sin(p.y * 42 + 2 * n) * np.sin(p.z * 42 + p.ax * 20); c = hides(p, H_, 3.0) * (0.9 + 0.14 * sc); belly = ss(0.0, -0.6, p.up) * ss(0.7, 1.0, p.z); c = mix(c, rgb(206, 232, 224) * p.occ, belly * 0.7); leg = ss(1.25, 1.0, p.z); c = mix(c, Bn * p.occ, leg * ss(0.15, 0.45, np.sin(p.z * 17 + 3 * n)) * 0.85); c = mix(c, Bn, ss(1.85, 2.1, p.z) * ss(0.35, 0.1, p.ax) * 0.5)
+        f, u = local(p, b); f, u = f / HK, u / HK; n = p.noise(6.0, 3, 6); sc = 0.5 + 0.5 * np.sin(p.y * 42 + 2 * n) * np.sin(p.z * 42 + p.ax * 20); c = hides(p, H_, 3.0) * (0.9 + 0.14 * sc); belly = ss(0.0, -0.6, p.up) * ss(0.3, 0.45, p.z); c = mix(c, rgb(206, 232, 224) * p.occ, belly * 0.7); leg = ss(0.3, 0.42, p.ax) * ss(1.0, 0.8, p.z); c = mix(c, Bn * p.occ, leg * ss(0.35, 0.55, np.sin(p.z * 13 + p.y * 7 + 6 * n)) * 0.85); c = mix(c, Bn, ss(1.85, 2.1, p.z) * ss(0.35, 0.1, p.ax) * 0.5)
         hc = hides(p, H_, 3.0) * (0.9 + 0.14 * sc); hc = mix(hc, rgb(206, 232, 224) * p.occ, ss(-0.2, -0.5, u) * 0.7); hc = mix(hc, rgb(120, 34, 66), np.exp(-(((u + 0.28) / 0.06) ** 2)) * ss(0.45, 0.7, f) * 0.9); hc = mix(hc, rgb(12, 24, 50), socket(p, f, u, 0.62, 0.22, 0.25) * 0.8)
         tl = hides(p, H_, 3.0); tl = mix(tl, Bn * p.occ, ss(0.3, 0.6, np.sin(p.g * 40)) * 0.5)
         return p.layer(c, ((HEAD, hc), (SKIN, tl), (SPIKE, horns(p, ((40, 96, 150), (36, 52, 104), (150, 130, 220)))), (FIN, mix(rgb(50, 120, 180), rgb(150, 220, 246), p.g) * (0.8 + 0.25 * np.sin(p.y * 40)) * p.occ), (TOOTH, horns(p, ((170, 150, 110), (236, 226, 196), (255, 252, 236)))), (NAIL, horns(p, ((70, 70, 90), (40, 40, 60), (18, 18, 30)))), (EYE, rgb(190, 255, 250) * one(p))))
