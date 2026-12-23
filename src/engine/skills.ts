@@ -93,12 +93,12 @@ export const SKILLS = table({
   earthquake: { fall: true, name: 'Earthquake', level: 50, rage: 40, aim: 'target', cooldown: 15, ground: { ticks: 8, every: 0.5, radius: 6, damage: 0.85, slow: 2 }, line: 'The ground breaks beneath them' },
   // The Paladin's.
   flashoflight: { name: 'Flash of Light', level: 10, rage: 25, aim: 'self', heal: 0.2, cooldown: 8, line: 'Heals you' },
-  divinestorm: { name: 'Divine Storm', level: 18, rage: 25, aim: 'self', radius: 4, damage: 1.3, heal: 0.06, cooldown: 6, charges: 2, line: 'Holy steel all round you, healing you a little' },
-  avengersshield: { name: "Avenger's Shield", level: 28, rage: 25, aim: 'target', range: 12, radius: 6, targets: 4, damage: 1.8, stun: 1.5, cooldown: 8, line: 'A shield thrown from foe to foe, stunning each' },
+  divinestorm: { name: 'Divine Storm', level: 18, rage: 25, aim: 'self', radius: 4, damage: 1.3, heal: 0.08, cooldown: 6, charges: 2, line: 'Holy steel all round you, healing you a little' },
+  avengersshield: { name: "Avenger's Shield", level: 28, rage: 25, aim: 'target', range: 12, radius: 6, targets: 4, damage: 1.8, stun: 1.5, guard: 0.15, cooldown: 8, line: 'A shield thrown from foe to foe, stunning each and shielding you' },
   exorcism: { name: 'Exorcism', level: 32, rage: 20, aim: 'target', range: 12, damage: 3.4, cooldown: 6, charges: 2, line: 'Holy fire at a distance' },
-  crusaderstrike: { name: 'Crusader Strike', level: 36, rage: -15, aim: 'target', damage: 1.6, heal: 0.03, cooldown: 4, line: 'A holy blow that heals you a little and gives Mana' },
+  crusaderstrike: { name: 'Crusader Strike', level: 36, rage: -15, aim: 'target', damage: 1.6, heal: 0.05, cooldown: 4, line: 'A holy blow that heals you a little and gives Mana' },
   divineshield: { name: 'Divine Shield', level: 42, rage: 30, aim: 'self', guard: 0.3, cooldown: 18, line: 'A shield that stands till it is broken' },
-  avengingwrath: { name: 'Avenging Wrath', level: 50, rage: 30, aim: 'self', next: { n: 15, bonus: 1 }, heal: 0.1, cooldown: 18, line: 'Your next attacks hit harder' },
+  avengingwrath: { name: 'Avenging Wrath', level: 50, rage: 30, aim: 'self', next: { n: 15, bonus: 1 }, heal: 0.3, cooldown: 18, line: 'Your next attacks hit harder' },
   // The Druid's.
   mangle: { name: 'Mangle', level: 10, rage: 20, aim: 'target', damage: 1.6, perDot: 0.7, cooldown: 3, charges: 2, line: 'Hits harder for each bleed on your target' },
   rip: { name: 'Rip', level: 16, rage: 15, aim: 'target', dot: { ticks: 5, every: 1, damage: 0.55 }, line: 'A deep wound, on top of Rake' },

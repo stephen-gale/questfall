@@ -1698,12 +1698,12 @@ Races: Human or Dwarf. He learns his talents at the **church** in the city.
 | Hammer of Wrath | 34 | 0 | As Execute: only on a target under 20% health, 3 units |
 | Rebuke | 22 | 0 | As Pummel: breaks off his target's spell, 6 s without casting |
 | Flash of Light | 10 | 25 | Heals 20% of your health. 8 s cooldown |
-| Divine Storm | 18 | 25 | 1.3 units to everything within 4 m; heals 4% of your health. 6 s cooldown, 2 charges |
-| Avenger's Shield | 28 | 25 | 1.8 units to up to 4 enemies within 6 m of the target; stunned 1.5 s (not bosses). Range 12 m. 8 s cooldown |
+| Divine Storm | 18 | 25 | 1.3 units to everything within 4 m; heals 8% of your health. 6 s cooldown, 2 charges |
+| Avenger's Shield | 28 | 25 | 1.8 units to up to 4 enemies within 6 m of the target; stunned 1.5 s (not bosses); a shield of 15% of your health, till broken. Range 12 m. 8 s cooldown |
 | Exorcism | 32 | 20 | 3.4 units. Range 12 m. 6 s cooldown, 2 charges |
-| Crusader Strike | 36 | +15 | 1.6 units. 4 s cooldown |
+| Crusader Strike | 36 | +15 | 1.6 units; heals 5% of your health. 4 s cooldown |
 | Divine Shield | 42 | 30 | A shield of 30% of your health, till broken. 18 s cooldown |
-| Avenging Wrath | 50 | 30 | Heals 10% of your health; your next 15 auto attacks hit 100% harder. 18 s cooldown |
+| Avenging Wrath | 50 | 30 | Heals 30% of your health; your next 15 auto attacks hit 100% harder. 18 s cooldown |
 
 ## Shaman
 The ninth class, **the Hunter's twin move for move** under Classic WoW's elemental shaman spells (`TWIN`): storm, frost,
@@ -2174,37 +2174,44 @@ can drop more than once (`isSetPiece` tells the two apart).
 
 ## Class sets (level 60)
 Each class has **two sets**, one piece in each for every kind it wears (`SETS` in `loot.ts`), both only from **Nether Rifts'
-guardians** (Steve 2026-12-23: "Have our first epic set (tier 0.5?) to drop at Nether Rift I. Have the next epic set appear
-at Nether Rift V"). Their pieces are purple like other epics; what sets them apart is that **wearing enough of one changes
+guardians** (Steve 2026-12-23: "wow tier 0.5 and wow tier 1 copies for Rift I and X", "No epic sets to come from questing,
+although it can drop standalone epics"). Their pieces are purple like other epics; what sets them apart is that **wearing enough of one changes
 your skills** (`BONUSES` in `src/engine/sets.ts`; Steve 2026-12-23: "The change in abilities comes from set pieces").
 
-**The first set** (WoW's Tier 0.5; from Rift I), 3 and 6 pieces. It wears its class's Tier 0 look recoloured (`FIRST_COAT`):
+Both go by WoW's own names, a letter or a word changed only where it can't be (Steve 2026-12-23): Cenarian for Cenarion, whose name is a
+character of WoW's. The weapons, which WoW's sets have none of, are named to match. Pieces saved under the old names are renamed as they load (`WERE`).
+
+**The first set** (WoW's Tier 0.5; from Rifts I to IX), 3 and 6 pieces. As in WoW it is its class's Tier 0 look in other colours, taken from
+WoW's set (`scripts/tier05.py`, `public/models/coats/`): blue and gold for the Warrior (Heroism), silver and plum for the Paladin
+(Soulforge), midnight blue for the Rogue (Darkmantle), red and brown for the Hunter (Beastmaster), green and violet for the Druid
+(Feralheart), violet for the Mage (Sorcerer's), yellow and rose for the Priest (Virtuous), sea green and bone for the Warlock (Deathmist),
+brick red and orange for the Shaman (Five Thunders):
 
 | Class | Set | 3 pieces | 6 pieces |
 |---|---|---|---|
-| Warrior | Battlegear of Renown | Heroic Leap leaves the ground burning | Bladestorm drags enemies in to you |
-| Hunter | Beastwarden Armour | Explosive Shot leaves the ground burning | Chimera Shot bursts over everything near your target |
-| Mage | Runeweaver's Regalia | Cone of Cold strikes twice | Meteor leaves the ground molten |
-| Rogue | Gloammantle Armour | Shadowstep bursts over everything where you appear | Killing Spree heals you |
-| Priest | Hallowed Raiment | Penance bursts over everything near your target | Mind Sear drags enemies in to its middle |
-| Warlock | Gravemist Raiment | Chaos Bolt leaves the ground burning | Corruption takes hold of everything near your target |
-| Paladin | Soultempered Armour | Crusader Strike bursts over everything near your target | Avenging Wrath erupts all round you |
-| Shaman | Thunderborn Regalia | Thunderstorm strikes twice | Earthquake drags enemies in to its middle |
-| Druid | Primalheart Raiment | Wild Charge bursts over everything where you land | Berserk drags enemies in to you |
+| Warrior | Battlegear of Heroism | Heroic Leap leaves the ground burning | Bladestorm drags enemies in to you |
+| Hunter | Beastmaster Armour | Explosive Shot leaves the ground burning | Chimera Shot bursts over everything near your target |
+| Mage | Sorcerer's Regalia | Cone of Cold strikes twice | Meteor leaves the ground molten |
+| Rogue | Darkmantle Armour | Shadowstep bursts over everything where you appear | Killing Spree heals you |
+| Priest | Vestments of the Virtuous | Penance bursts over everything near your target | Mind Sear drags enemies in to its middle |
+| Warlock | Deathmist Raiment | Chaos Bolt leaves the ground burning | Corruption takes hold of everything near your target |
+| Paladin | Soulforge Armour | Crusader Strike bursts over everything near your target | Avenging Wrath erupts all round you |
+| Shaman | The Five Thunders | Thunderstorm strikes twice | Earthquake drags enemies in to its middle |
+| Druid | Feralheart Raiment | Wild Charge bursts over everything where you land | Berserk drags enemies in to you |
 
-**The bigger set** (WoW's Tier 1; from Rift V), 2, 4 and 6 pieces:
+**The bigger set** (WoW's Tier 1; from Rift X only), 2, 4 and 6 pieces:
 
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
-| Warrior | Battlegear of the Ashen Crown | Rend takes hold of everything near your target | Mortal Strike splits the ground, and it burns | Whirlwind drags enemies in to you |
-| Hunter | Stormrunner's Harness | Poison Sting leaves a pool of venom | Aimed Shot splinters into everything near your target | Explosive Shot goes off twice |
-| Mage | Regalia of the Starweaver | Ignite takes hold of everything near your target | Blizzard drags enemies in to its middle | Flamestrike strikes twice |
-| Rogue | Shadowveil Garb | Garrote takes hold of everything near your target | Rupture leaves a pool of burning blood | Envenom bursts over everything near your target |
-| Priest | Vestments of the Dawnchoir | Shadow Word: Pain takes hold of everything near your target | Devouring Plague fouls the ground | Halo rings out twice |
-| Warlock | Raiment of the Hollow Pact | Immolate explodes on everything near your target | Curse of Agony takes hold of everything near your target | Seed of Corruption bursts twice |
-| Paladin | Battlegear of the Sunward Oath | Consecration erupts as it is laid | Avenger's Shield leaves the ground burning | Divine Storm drags enemies in to you |
-| Shaman | Earthcaller Regalia | Flame Shock takes hold of everything near your target | Lava Burst leaves the ground molten | Magma Totem erupts as it is planted |
-| Druid | Grovewarden Raiment | Rake takes hold of everything near your target | Mangle heals you | Thrash leaves the ground thick with thorns |
+| Warrior | Battlegear of Might | Rend takes hold of everything near your target | Mortal Strike splits the ground, and it burns | Whirlwind drags enemies in to you |
+| Hunter | Giantstalker Armour | Poison Sting leaves a pool of venom | Aimed Shot splinters into everything near your target | Explosive Shot goes off twice |
+| Mage | Arcanist Regalia | Ignite takes hold of everything near your target | Blizzard drags enemies in to its middle | Flamestrike strikes twice |
+| Rogue | Nightslayer Armour | Garrote takes hold of everything near your target | Rupture leaves a pool of burning blood | Envenom bursts over everything near your target |
+| Priest | Vestments of Prophecy | Shadow Word: Pain takes hold of everything near your target | Devouring Plague fouls the ground | Halo rings out twice |
+| Warlock | Felheart Raiment | Immolate explodes on everything near your target | Curse of Agony takes hold of everything near your target | Seed of Corruption bursts twice |
+| Paladin | Lawbringer Armour | Consecration erupts as it is laid | Avenger's Shield leaves the ground burning | Divine Storm drags enemies in to you |
+| Shaman | The Earthfury | Flame Shock takes hold of everything near your target | Lava Burst leaves the ground molten | Magma Totem erupts as it is planted |
+| Druid | Cenarian Raiment | Rake takes hold of everything near your target | Mangle heals you | Thrash leaves the ground thick with thorns |
 
 - **What counts:** the armour, a bow, staff, quiver or orb, and the weapons of the style in use. Only your own class's
   set. Each set counts its own pieces, so some of both can both work. An item's card names its set, how many you
@@ -2218,27 +2225,27 @@ your skills** (`BONUSES` in `src/engine/sets.ts`; Steve 2026-12-23: "The change 
 
 | Class | The first set's pieces |
 |---|---|
-| Warrior | Helm of Renown, Spaulders of Renown, Breastplate of Renown, Gauntlets of Renown, Legplates of Renown, Boots of Renown, Blade of Renown, Shield of Renown, Greatsword of Renown |
-| Hunter | Beastwarden Cap, Beastwarden Mantle, Beastwarden Tunic, Beastwarden Gloves, Beastwarden Trousers, Beastwarden Boots, Beastwarden Longbow, Beastwarden Quiver |
-| Mage | Runeweaver's Crown, Runeweaver's Mantle, Runeweaver's Robes, Runeweaver's Gloves, Runeweaver's Leggings, Runeweaver's Boots, Runeweaver's Staff, Runeweaver's Orb |
-| Rogue | Gloammantle Cap, Gloammantle Spaulders, Gloammantle Tunic, Gloammantle Gloves, Gloammantle Trousers, Gloammantle Boots, Gloammantle Dirk |
-| Priest | Hallowed Crown, Hallowed Mantle, Hallowed Robe, Hallowed Gloves, Hallowed Skirt, Hallowed Sandals, Hallowed Staff, Hallowed Orb |
-| Warlock | Gravemist Mask, Gravemist Mantle, Gravemist Robe, Gravemist Wraps, Gravemist Leggings, Gravemist Sandals, Gravemist Staff, Gravemist Orb |
-| Paladin | Soultempered Helm, Soultempered Spaulders, Soultempered Breastplate, Soultempered Gauntlets, Soultempered Legplates, Soultempered Boots, Soultempered Mace, Soultempered Shield, Soultempered Maul |
-| Shaman | Thunderborn Coif, Thunderborn Pauldrons, Thunderborn Vest, Thunderborn Gauntlets, Thunderborn Kilt, Thunderborn Boots, Thunderborn Staff, Thunderborn Orb |
-| Druid | Primalheart Cowl, Primalheart Spaulders, Primalheart Vest, Primalheart Gloves, Primalheart Kilt, Primalheart Boots, Primalheart Mace, Primalheart Maul |
+| Warrior | Helm of Heroism, Spaulders of Heroism, Breastplate of Heroism, Gauntlets of Heroism, Legplates of Heroism, Boots of Heroism, Blade of Heroism, Shield of Heroism, Greatsword of Heroism |
+| Hunter | Beastmaster's Cap, Beastmaster's Mantle, Beastmaster's Tunic, Beastmaster's Gloves, Beastmaster's Pants, Beastmaster's Boots, Beastmaster's Bow, Beastmaster's Quiver |
+| Mage | Sorcerer's Crown, Sorcerer's Mantle, Sorcerer's Robes, Sorcerer's Gloves, Sorcerer's Leggings, Sorcerer's Boots, Sorcerer's Staff, Sorcerer's Orb |
+| Rogue | Darkmantle Cap, Darkmantle Spaulders, Darkmantle Tunic, Darkmantle Gloves, Darkmantle Pants, Darkmantle Boots, Darkmantle Dagger |
+| Priest | Virtuous Crown, Virtuous Mantle, Virtuous Robe, Virtuous Gloves, Virtuous Skirt, Virtuous Sandals, Virtuous Staff, Virtuous Orb |
+| Warlock | Deathmist Mask, Deathmist Mantle, Deathmist Robe, Deathmist Wraps, Deathmist Leggings, Deathmist Sandals, Deathmist Staff, Deathmist Orb |
+| Paladin | Soulforge Helm, Soulforge Spaulders, Soulforge Breastplate, Soulforge Gauntlets, Soulforge Legplates, Soulforge Boots, Soulforge Mace, Soulforge Shield, Soulforge Maul |
+| Shaman | Coif of The Five Thunders, Pauldrons of The Five Thunders, Vest of The Five Thunders, Gauntlets of The Five Thunders, Kilt of The Five Thunders, Boots of The Five Thunders, Staff of The Five Thunders, Orb of The Five Thunders |
+| Druid | Feralheart Cowl, Feralheart Spaulders, Feralheart Vest, Feralheart Gloves, Feralheart Kilt, Feralheart Boots, Feralheart Mace, Feralheart Maul |
 
 | Class | The bigger set's pieces |
 |---|---|
-| Warrior | Ashen Crown Greathelm, Ashen Crown Pauldrons, Ashen Crown Breastplate, Ashen Crown Gauntlets, Ashen Crown Legplates, Ashen Crown Sabatons, Kingsbane, Blade of the Ashen Crown, Bulwark of the Ashen Crown, Ashfall, Warhammer of the Ashen Crown |
-| Hunter | Stormrunner's Mask, Stormrunner's Spaulders, Stormrunner's Tunic, Stormrunner's Grips, Stormrunner's Leggings, Stormrunner's Treads, Thunderstring, Bow of the Stormrunner, Stormrunner's Quiver |
-| Mage | Starweaver Circlet, Starweaver Mantle, Starweaver Robe, Starweaver Gloves, Starweaver Leggings, Starweaver Slippers, Astralis, Staff of the Starweaver, Heart of the Starweaver |
-| Rogue | Shadowveil Hood, Shadowveil Shoulderpads, Shadowveil Jerkin, Shadowveil Gloves, Shadowveil Breeches, Shadowveil Boots, Nightsting, Fang of the Shadowveil |
-| Priest | Dawnchoir Circlet, Dawnchoir Mantle, Dawnchoir Robe, Dawnchoir Handwraps, Dawnchoir Leggings, Dawnchoir Sandals, Lightbinder, Staff of the Dawnchoir, Hymn of the Dawnchoir |
-| Warlock | Hollow Pact Horns, Hollow Pact Mantle, Hollow Pact Robe, Hollow Pact Gloves, Hollow Pact Leggings, Hollow Pact Slippers, Soulwick, Staff of the Hollow Pact, Bound Heart of the Hollow Pact |
-| Paladin | Sunward Oath Helm, Sunward Oath Spaulders, Sunward Oath Breastplate, Sunward Oath Gauntlets, Sunward Oath Legplates, Sunward Oath Sabatons, Dawnmaul, Hammer of the Sunward Oath, Aegis of the Sunward Oath, Dawnforge, Greathammer of the Sunward Oath |
-| Shaman | Earthcaller Headdress, Earthcaller Pauldrons, Earthcaller Hauberk, Earthcaller Gauntlets, Earthcaller Legguards, Earthcaller Boots, Stormroot, Staff of the Earthcaller, Totem Heart of the Earthcaller |
-| Druid | Grovewarden Cowl, Grovewarden Spaulders, Grovewarden Vest, Grovewarden Gloves, Grovewarden Kilt, Grovewarden Boots, Thornclaw, Mace of the Grovewarden, Moonbough, Greatmaul of the Grovewarden |
+| Warrior | Helm of Might, Pauldrons of Might, Breastplate of Might, Gauntlets of Might, Legplates of Might, Sabatons of Might, Kingsbane, Blade of Might, Bulwark of Might, Ashfall, Warhammer of Might |
+| Hunter | Giantstalker's Helmet, Giantstalker's Epaulets, Giantstalker's Breastplate, Giantstalker's Gloves, Giantstalker's Leggings, Giantstalker's Boots, Thunderstring, Giantstalker's Bow, Giantstalker's Quiver |
+| Mage | Arcanist Crown, Arcanist Mantle, Arcanist Robes, Arcanist Gloves, Arcanist Leggings, Arcanist Boots, Astralis, Arcanist Staff, Arcanist Orb |
+| Rogue | Nightslayer Cover, Nightslayer Shoulder Pads, Nightslayer Chestpiece, Nightslayer Gloves, Nightslayer Pants, Nightslayer Boots, Nightsting, Nightslayer Dagger |
+| Priest | Circlet of Prophecy, Mantle of Prophecy, Robes of Prophecy, Gloves of Prophecy, Pants of Prophecy, Boots of Prophecy, Lightbinder, Staff of Prophecy, Orb of Prophecy |
+| Warlock | Felheart Horns, Felheart Shoulder Pads, Felheart Robes, Felheart Gloves, Felheart Pants, Felheart Slippers, Soulwick, Felheart Staff, Felheart Orb |
+| Paladin | Lawbringer Helm, Lawbringer Spaulders, Lawbringer Chestguard, Lawbringer Gauntlets, Lawbringer Legplates, Lawbringer Boots, Dawnmaul, Lawbringer Hammer, Aegis of the Lawbringer, Dawnforge, Lawbringer Greathammer |
+| Shaman | Earthfury Helmet, Earthfury Epaulets, Earthfury Vestments, Earthfury Gauntlets, Earthfury Legguards, Earthfury Boots, Stormroot, Earthfury Staff, Earthfury Orb |
+| Druid | Cenarian Helm, Cenarian Spaulders, Cenarian Vestments, Cenarian Gloves, Cenarian Leggings, Cenarian Boots, Thornclaw, Cenarian Mace, Moonbough, Cenarian Greatmaul |
 
 - Item level **60**, fixed stats: **2×** a green's points for the first set, **2.4×** for the bigger one (`EPIC.budget`),
   60% your main attribute and 40% Stamina; the level's armour or weapon rating. A piece found when its set gave less is
@@ -2336,8 +2343,8 @@ Tier 2 and up are kept for later content).
 | Gravebone (21–25) | Deathbone Guardian | dark hood-helm, a glowing ember slit | dark angular plates, bone spines | a sculpted ribcage, skull buckle | bone-clawed gauntlets | dark, spiked knees | dark pointed sabatons |
 | Iron Vow (Warrior, 26–30) | Battlegear of Valor | gunmetal helm, gold bands and wings, green gem | round gunmetal pauldrons, heavy gold rims, green gems | gunmetal, gold bands, green gems | heavy gold cuffs | big gold knee cops | gold-cuffed sabatons |
 | Sunforged (Paladin, 26–30) | Lightforge Armor | open gold crown-helm | two-tier gold pauldrons | gold cuirass over crimson, a crimson tabard with a gold sun | gold gauntlets | crimson, gold knees | gold sabatons |
-| Ashen Crown (Warrior epic) | Battlegear of Might (Tier 1) | blued helm, two great horns | huge two-tier pauldrons, gold rims, a bristle of curved spikes | gunmetal, blue panels framed in gold | spiked gold cuffs | spiked gold knees | gold-cuffed sabatons |
-| Sunward Oath (Paladin epic) | Lawbringer Armor (Tier 1) | gold helm, T visor, swept gold fins | flared gold pauldrons sweeping up into fins | gold plate, white-steel panels, white loincloth | gold gauntlets | gold, white knees | gold sabatons |
+| Might (Warrior epic) | Battlegear of Might (Tier 1) | blued helm, two great horns | huge two-tier pauldrons, gold rims, a bristle of curved spikes | gunmetal, blue panels framed in gold | spiked gold cuffs | spiked gold knees | gold-cuffed sabatons |
+| Lawbringer (Paladin epic) | Lawbringer Armor (Tier 1) | gold helm, T visor, swept gold fins | flared gold pauldrons sweeping up into fins | gold plate, white-steel panels, white loincloth | gold gauntlets | gold, white knees | gold sabatons |
 
 Since 2026-12-23 (Steve: "It looks smooth like a bowling ball") every set but Recruit's is built of overlapping sheets of
 metal, each with a thickness and a raised rim (`scripts/blender/platekit.py`): a helm of skull, brow, visor or cheeks, jaw
@@ -2365,9 +2372,9 @@ Wildtracker, Druid Feathermantle; `namer` in `src/engine/loot.ts`).
 | Nightstitch (Rogue, 26–30) | Shadowcraft (Tier 0) | violet-grey, a dark hood and mask, green gems |
 | Wildtracker (Hunter, 26–30) | Beaststalker (Tier 0) | gold-brown scale, a horned beast's skull for a helm, white fur |
 | Feathermantle (Druid, 26–30) | Wildheart (Tier 0) | a violet robe, teal feather mantles and crest |
-| Shadowveil (Rogue epic) | Nightslayer (Tier 1) | black and blood red, a closed helm with a red guard, a skull |
-| Stormrunner's (Hunter epic) | Giantstalker (Tier 1) | steel scale, a mail coif, tall gold-framed slab pauldrons |
-| Grovewarden (Druid epic) | Cenarion (Tier 1) | a bark-scaled robe, leafy mantles, antlers and leaves |
+| Nightslayer (Rogue epic) | Nightslayer (Tier 1) | black and blood red, a closed helm with a red guard, a skull |
+| Giantstalker (Hunter epic) | Giantstalker (Tier 1) | steel scale, a mail coif, tall gold-framed slab pauldrons |
+| Cenarian (Druid epic) | Cenarion (Tier 1) | a bark-scaled robe, leafy mantles, antlers and leaves |
 
 Since 2026-12-23 (Steve, on the plate's remake: "Much better!") these are built of layers too (`scripts/blender/leatherkit.py`): panels
 with a thickness, piped and stitched along their edges, lapping over a softer layer; a laced jerkin with a yoke and a waist
@@ -2396,10 +2403,10 @@ classes (`MAIL_SETS` in `src/ui/gearLook.ts`), then his own Tier 0 and Tier 1.
 | Faithful (Priest, 51–60) | Devout (Tier 0) | a lavender robe, a tall mitre, stepped square mantles |
 | Nightwhisper (Warlock, 51–60) | Dreadmist (Tier 0) | a violet hood and mask crowned with spikes, glowing eyes, beasts' skulls on the shoulders |
 | Stormcaller's (Shaman, 51–60, mail) | The Elements (Tier 0) | blue mail, bronze, a horned cap, a forked totem standing off each shoulder |
-| Starweaver (Mage epic) | Arcanist (Tier 1) | violet and gold, a flame-red front panel, a finned circlet |
-| Dawnchoir (Priest epic) | Prophecy (Tier 1) | grey-blue, red and gold, two red panels standing above the head |
-| Hollow Pact (Warlock epic) | Felheart (Tier 1) | crimson and gold, fel-green gems, great horns, horned shoulders, a skull |
-| Earthcaller (Shaman epic, mail) | Earthfury (Tier 1) | violet-black mail veined with lava, huge stone pauldrons |
+| Arcanist (Mage epic) | Arcanist (Tier 1) | violet and gold, a flame-red front panel, a finned circlet |
+| Prophecy (Priest epic) | Prophecy (Tier 1) | grey-blue, red and gold, two red panels standing above the head |
+| Felheart (Warlock epic) | Felheart (Tier 1) | crimson and gold, fel-green gems, great horns, horned shoulders, a skull |
+| Earthfury (Shaman epic, mail) | Earthfury (Tier 1) | violet-black mail veined with lava, huge stone pauldrons |
 | Ringmail (Shaman, 1–10, mail) | early mail | dull rings over a padded coat, a strapped leather cap, bound shins |
 | Chainmail (Shaman, 11–20, mail) | the guards' chain | a bright steel hauberk and coif under a blue surcoat |
 | Scalemail (Shaman, 21–30, mail) | scale mail | bronze scales edged in gold, a pointed helm with cheek guards |
@@ -2414,27 +2421,27 @@ going through floors until the boss appeared"). Where you step out and where the
 runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.ts`; the portals: `src/ui/portal.ts`.
 
 - **Way in:** the portal beside the Wizard's Sanctum in Kingsreach, small and grey below level 60 (Settings → Gameplay → Nether Rifts opens it at any level, for trying it).
-- **How hard** is picked before going in, **Nether Rift I to X**, all of them open from the start. Tier I's mobs are as they are outside. Each tier to V has 1.25× the last's health and hits 1.4× as hard, each after V 1.15× and 1.12× (V: 2.4× and 3.8×; X: 4.9× and 6.8×). V is meant to be too much in rares and within reach in the first epic set.
+- **How hard** is picked before going in, **Nether Rift I to X**, all of them open from the start. Tier I's mobs are as they are outside. Each tier to V has 1.25× the last's health and hits 1.4× as hard, each after V 1.06× and 1.05× (V: 2.4× and 3.8×; X: 3.3× and 4.9×). V is meant to be too much in rares, X to need the whole first set.
 - **A floor** is one zone, any of the 66, under a violet sky, with its own mobs at your level. None comes up again in a rift, nor one you hold a quest in. You step out among its mobs, away from its settlement. What you kill stays dead.
 - **The bar** is one for the whole rift, 100 to fill: a whole pack is worth 6 whatever its size at your level, a rare elite 10, a passive beast 1. Rares are three times as common in a rift. No timer.
 - **The portal on**, violet, 32 to 60 m of walking from where you stepped out, is open from the start and marked on the map. Once a floor has given 34 of the bar the golden arrow leads to it: about three floors a rift.
 - **The guardian** (the zone's own, `docs/guardians.md`) comes out with his escort 5 to 12 m from you as soon as the bar is full, whatever floor you're on, and the portal on closes. He's down, and the rift is over: a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
 - **His loot** (`RIFT_LOOT`), better the harder the rift:
 
-| Tier | Rares | Each an epic instead | First set's piece | Bigger set's piece |
-|---|---|---|---|---|
-| I | 1 | 10% | 25% | – |
-| II | 1 | 13% | 30% | – |
-| III | 1 | 16% | 35% | – |
-| IV | 2 | 19% | 40% | – |
-| V | 2 | 22% | 45% | 20% |
-| VI | 2 | 25% | 50% | 25% |
-| VII | 2 | 28% | 50% | 30% |
-| VIII | 3 | 31% | 50% | 35% |
-| IX | 3 | 34% | 50% | 40% |
-| X | 3 | 37% | 50% | 45% |
+| Tier | Rares | Each an epic instead | Set piece |
+|---|---|---|---|
+| I | 1 | 10% | Tier 0.5, 25% |
+| II | 1 | 13% | Tier 0.5, 30% |
+| III | 1 | 16% | Tier 0.5, 35% |
+| IV | 2 | 19% | Tier 0.5, 40% |
+| V | 2 | 22% | Tier 0.5, 45% |
+| VI | 2 | 25% | Tier 0.5, 50% |
+| VII | 2 | 28% | Tier 0.5, 50% |
+| VIII | 3 | 31% | Tier 0.5, 50% |
+| IX | 3 | 34% | Tier 0.5, 50% |
+| X | 3 | 37% | Tier 1, 50% |
 
-  One set piece a guardian at most: the bigger set's is rolled first, then the first set's. Other drops in a rift are 15% likelier to be blue, and its mobs carry 15% more coin, a tier.
+  One set piece a guardian at most (`riftSet`). Other drops in a rift are 15% likelier to be blue, and its mobs carry 15% more coin, a tier.
 - **Leaving:** the Hearthstone. The rift waits as you left it, bar and all, and so it does if you close the game; or start a new one at any tier. No flying or walking out of a rift.
 - **Falling:** you run back from where you stepped out; the bar is kept, the guardian is whole again.
 

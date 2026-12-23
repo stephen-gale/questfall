@@ -227,7 +227,7 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
       m.castShadow = true;
-      m.material = (Array.isArray(m.material) ? m.material : [m.material]).map(x => { const c = (x as THREE.MeshStandardMaterial).clone(); c.color.multiply(new THREE.Color(tint)); paintFigure(c, true); return c; })[0];
+      m.material = (Array.isArray(m.material) ? m.material : [m.material]).map(x => { const c = (x as THREE.MeshStandardMaterial).clone(); c.color.multiply(new THREE.Color(tint)); if (it.rarity === 'blue' || it.rarity === 'epic') c.userData.glint = it.rarity === 'epic' ? 0xb98cff : 0x9cc8ff; paintFigure(c, true); return c; })[0];
     });
     holder.add(g);
     hand.add(holder);
@@ -272,7 +272,7 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
 }
 
 /** The sets that are one class's own, by kind of armour (scripts/blender/plate.py's list): in the last class (bracket),
- *  each class wears its own Tier 0 look (`own`), its first epic set the same recoloured (FIRST_COAT), as WoW's Tier 0.5, and its bigger one its own Tier 1 look (`epic`). A class with none
+ *  each class wears its own Tier 0 look (`own`), its first epic set the same repainted (coatOf), as WoW's Tier 0.5, and its bigger one its own Tier 1 look (`epic`). A class with none
  *  listed shows the bracket's shared set. */
 export const CLASS_SETS: Record<'plate' | 'leather' | 'cloth', Partial<Record<ClassId, { own: number; epic: number }>>> = {
   plate: { knight: { own: 5, epic: 7 }, paladin: { own: 6, epic: 8 } },
@@ -308,21 +308,31 @@ function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Re
     const o = f.body.getObjectByName(`${kind}${n}_${slot}`);
     if (!o) continue;
     o.visible = set[slot] === n;
-    if (o.visible) coat(f, o, setTier(worn[slot]) === 0 ? FIRST_COAT[classSet(worn[slot])!] : undefined);
+    if (o.visible) coat(f, o, setTier(worn[slot]) === 0 ? classSet(worn[slot]) : undefined);
   }
 }
-/** The first epic sets' colours over their class's Tier 0 look (× each colour of it). */
-const FIRST_COAT: Record<ClassId, number> = { knight: 0xffb060, paladin: 0xa8b8ff, rogue: 0xb070ff, archer: 0xff9c70, druid: 0xffc060, mage: 0xff90c0, priest: 0xffd890, warlock: 0x90ff90, shaman: 0x80c0ff };
-/** A piece in a colour over its own, or as it comes. */
-function coat(f: Figure, o: THREE.Object3D, colour?: number) {
+/** A class's first epic set's atlas: its Tier 0 look repainted in WoW's Tier 0.5 colours (scripts/tier05.py), fetched as it's first worn. */
+const coats = new Map<ClassId, THREE.Texture>();
+function coatOf(cls: ClassId, like: THREE.Texture): THREE.Texture {
+  let t = coats.get(cls);
+  if (!t) {
+    t = new THREE.TextureLoader().load(asset(`models/coats/${cls}.webp`));
+    t.flipY = like.flipY; t.colorSpace = like.colorSpace; t.wrapS = like.wrapS; t.wrapT = like.wrapT; t.channel = like.channel; t.anisotropy = like.anisotropy;
+    coats.set(cls, t);
+  }
+  return t;
+}
+/** A piece in a class's first set's colours, or as it comes. */
+function coat(f: Figure, o: THREE.Object3D, cls?: ClassId) {
   o.traverse(x => {
     const m = x as THREE.Mesh;
-    if (!m.isMesh || Array.isArray(m.material) || (colour === undefined && !m.userData.coat)) return;
+    if (!m.isMesh || Array.isArray(m.material) || (!cls && !m.userData.coat)) return;
     const own = (m.userData.uncoated ??= m.material) as THREE.MeshStandardMaterial;
-    if (colour === undefined) { m.material = own; return; }
+    if (!cls) { m.material = own; return; }
     const c = (m.userData.coat ??= own.clone()) as THREE.MeshStandardMaterial;
     if (m.material !== c && !f.materials.includes(c)) { keepPaint(c); f.materials.push(c); }
-    c.color.copy(own.color).multiply(new THREE.Color(colour)); m.material = c;
+    if (own.map) { c.map = coatOf(cls, own.map); if (own.emissiveMap) c.emissiveMap = c.map; }
+    m.material = c;
   });
 }
 /** What each set's helm covers (scripts/blender/plate.py, leather.py and cloth.py), so a race's own features there
