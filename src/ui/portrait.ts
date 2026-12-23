@@ -11,6 +11,20 @@ import { propGroup } from './world';
 const SPIN = { perPx: 0.014, slow: 0.04 };
 let turn = 0.45; // which way he faces, kept between visits to the screen
 
+/** The plinth's top: a ring of cut stones round a worn middle, dark under him. */
+function plinth() {
+  const S = 256, H = S / 2, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d')!; let s = 41; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  g.fillStyle = '#2c2824'; g.fillRect(0, 0, S, S);
+  for (const [r0, r1, n] of [[92, 126, 18], [54, 90, 12], [0, 52, 5]] as const) for (let k = 0; k < n; k++) {
+    const a = (k + (r0 ? 0 : 0.3)) / n * 6.283, b = a + 6.283 / n - 2.4 / Math.max(30, r1), v = 72 + r() * 36;
+    g.beginPath(); g.arc(H, H, r1, a, b); if (r0) g.arc(H, H, r0 + 2, b, a, true); else g.lineTo(H, H); g.closePath();
+    g.fillStyle = `rgb(${v},${v * 0.95},${v * 0.88})`; g.fill(); g.strokeStyle = 'rgba(255,240,215,0.16)'; g.lineWidth = 2; g.stroke();
+  }
+  for (let k = 0; k < 900; k++) { g.fillStyle = r() < 0.5 ? 'rgba(0,0,0,0.12)' : 'rgba(255,245,225,0.07)'; g.fillRect(r() * S, r() * S, 1 + r() * 3, 1 + r() * 2); }
+  const f = g.createRadialGradient(H, H, 6, H, H, 74); f.addColorStop(0, 'rgba(0,0,0,0.78)'); f.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = f; g.fillRect(0, 0, S, S);
+  return c;
+}
+
 export class Portrait {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
@@ -44,6 +58,10 @@ export class Portrait {
     const dist = (size.y * 0.62) / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
     this.camera.position.set(mid.x, mid.y + size.y * 0.08, mid.z + dist);
     this.camera.lookAt(mid.x, mid.y, mid.z);
+    // (He stands on a round of worn stone, his shadow on it: Steve, 2026-12-23, gear that feels premium.)
+    const r = Math.max(0.6, size.y * 0.35), top = new THREE.CanvasTexture(plinth()); top.colorSpace = THREE.SRGBColorSpace; top.anisotropy = 4;
+    const stone = new THREE.MeshLambertMaterial({ map: top }), side = new THREE.MeshLambertMaterial({ color: 0x3e3832 });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.06, 0.12, 48), [side, stone, side]); base.position.set(0, box.min.y - 0.06, 0); this.scene.add(base);
     // Swipe him left or right to spin him round; he carries on a little after you let go, slowing to a stop.
     let dragging = false, lastX = 0, spin = 0;
     // (caught by the canvas's parent, his column: the canvas itself reaches over the gear slots and lets taps through)

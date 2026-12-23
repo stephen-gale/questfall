@@ -5,6 +5,7 @@
 // dark sinks it, so every palette keeps its colours), placed by where the point is in the world, so patterns run on
 // across pieces. Every model is also shaded darker towards its foot, as hand-painted models are.
 import * as THREE from 'three';
+import { U } from './gfx';
 import { reliefOf } from './relief';
 
 type Draw = (g: CanvasRenderingContext2D, S: number, r: () => number) => void;
@@ -288,6 +289,22 @@ const painted = new WeakSet<THREE.Material>();
 /** A copy of a figure's material (a material's copy loses its shader changes) painted again. */
 export function keepPaint(mat: THREE.Material) { if (mat.userData.fig && !painted.has(mat)) paintFigure(mat, mat.userData.fig === 'gear'); }
 
+/** Whether a figure's or weapon's material is metal, by its name and make. */
+const isMetal = (m: THREE.Material) => /_metal$|steel|silver|gold|iron|brass|bronze/i.test(m.name) || ((m as THREE.MeshStandardMaterial).metalness ?? 0) >= 0.15;
+/** What polished metal shows (Steve, 2026-12-23: gear that feels premium): the sky over it, a dark line at the horizon
+ *  and the ground's warm light under, wavering with the hammering, as a painter lays steel in; there's nothing for it to
+ *  really reflect. A rare or epic weapon also has a gleam run up it now and then (`glint`, in its own colour). */
+const POLISH = `
+  {
+    vec3 mn = normalize(normal); float wave = (texture2D(tPaintB, vFigP.xy * 1.3 + vFigP.z).g - 0.5) * 0.5, up = mn.y * 0.9 - mn.x * 0.3 + wave;
+    float sky = smoothstep(-0.05, 0.16, up), high = smoothstep(0.42, 0.62, up), low = smoothstep(-0.25, -0.6, up), band = smoothstep(0.04, 0.16, up) * smoothstep(0.42, 0.2, up);
+    float scuff = 0.8 + 0.4 * texture2D(tPaintB, vFigP.xy * vec2(1.6, 14.0) + vFigP.z * 2.0).b, facing = clamp(dot(mn, normalize(vViewPosition)), 0.0, 1.0);
+    diffuseColor.rgb *= (mix(0.5, 1.0, sky) + band * 0.75 * scuff + high * 0.45) * mix(1.25, 0.95, facing); diffuseColor.rgb *= mix(vec3(1.0), vec3(1.7, 1.3, 0.95), low * 0.7);
+    polish = (vec3(0.8, 0.9, 1.0) * band * scuff * 0.085 + vec3(1.0, 0.95, 0.85) * smoothstep(0.78, 0.95, up) * 0.06) * (0.35 + diffuseColor.rgb);
+  }`;
+const GLINT = `
+  { float g = fract(uGlintT * 0.22) * 5.0 - 1.0, at = dot(vFigP, vec3(0.35, 0.9, 0.35)); totalGlint = uGlint * smoothstep(0.16, 0.0, abs(at - g)); }`;
+
 /** A figure's material painted: a fine grain and soft mottle that stay on the body as it moves (laid by where each
  *  point is in the model at rest), and darker, cooler towards the feet, lighter at the head and shoulders. */
 export function paintFigure(mat: THREE.Material, gear = false) {
@@ -295,9 +312,11 @@ export function paintFigure(mat: THREE.Material, gear = false) {
   mat.userData.fig = gear ? 'gear' : true; painted.add(mat);
   // (Gear: a lighter grain, and only a little darker at the grip than at the tip.)
   const grain = gear ? [0.22, 0.16] : [0.4, 0.3], foot = gear ? 'vec3(0.86, 0.87, 0.92)' : 'vec3(0.6, 0.62, 0.74)', top = gear ? '1.04' : '1.1';
+  const metal = isMetal(mat), glint = gear && mat.userData.glint !== undefined;
   const before = mat.onBeforeCompile.bind(mat), key = mat.customProgramCacheKey.bind(mat);
   mat.onBeforeCompile = (sh, r) => {
     sh.uniforms.tPaintB = { value: b };
+    if (glint) { sh.uniforms.uGlint = { value: new THREE.Color(mat.userData.glint as number) }; sh.uniforms.uGlintT = U.time; }
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float paintY;\nattribute vec3 paintP;\nvarying float vFigY;\nvarying vec3 vFigP, vFigN;')
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvFigY = paintY; vFigP = paintP; vFigN = normal;');
@@ -311,8 +330,12 @@ export function paintFigure(mat: THREE.Material, gear = false) {
     diffuseColor.rgb *= 1.0 + (fm - 0.5) * ${grain[0]} + (fg - 0.5) * ${grain[1]};
     diffuseColor.rgb *= mix(${foot}, vec3(${top}), smoothstep(0.0, 0.9, vFigY));
   }`);
+    if (metal) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${POLISH}`).replace('#include <common>', '#include <common>\nvec3 polish = vec3(0.0);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += polish;');
+    if (glint) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uGlint; uniform float uGlintT; vec3 totalGlint = vec3(0.0);')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>${GLINT}\n  totalEmissiveRadiance += totalGlint;`);
     before(sh, r);
   };
-  mat.customProgramCacheKey = () => key() + (gear ? '-gear' : '-fig');
+  mat.customProgramCacheKey = () => key() + (gear ? '-gear' : '-fig') + (metal ? '-metal' : '') + (glint ? '-glint' : '');
   mat.needsUpdate = true;
 }

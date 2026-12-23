@@ -787,6 +787,7 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
    he's drawn over them. The canvas lets taps through (the slots stay tappable); swipes to spin him are caught by his
    column. The knight is the same size (the camera frames his height). */
 .doll .figure { position: relative; touch-action: pan-y; }
+.doll .figure::before { content: ''; position: absolute; left: -40px; right: -40px; top: -18px; height: 230px; background: radial-gradient(closest-side, #a8835038, #6a553820 55%, #0000); pointer-events: none; } /* (light behind him) */
 .doll .figure .knight { position: relative; z-index: 2; width: calc(100% + 150px); margin: 0 -75px; pointer-events: none; }
 .figure .lvlbar { width: 120px !important; }
 /* Inventory: a grid of icons; a green ▲ or red ▼ for a higher or lower item level than what's worn. */

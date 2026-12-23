@@ -227,7 +227,7 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
       m.castShadow = true;
-      m.material = (Array.isArray(m.material) ? m.material : [m.material]).map(x => { const c = (x as THREE.MeshStandardMaterial).clone(); c.color.multiply(new THREE.Color(tint)); paintFigure(c, true); return c; })[0];
+      m.material = (Array.isArray(m.material) ? m.material : [m.material]).map(x => { const c = (x as THREE.MeshStandardMaterial).clone(); c.color.multiply(new THREE.Color(tint)); if (it.rarity === 'blue' || it.rarity === 'epic') c.userData.glint = it.rarity === 'epic' ? 0xb98cff : 0x9cc8ff; paintFigure(c, true); return c; })[0];
     });
     holder.add(g);
     hand.add(holder);
