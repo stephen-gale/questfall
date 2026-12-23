@@ -2374,6 +2374,18 @@ blows as a guardian has. Where a camp has one of these kinds and others, the rar
 | `raretreant` | treant | Grandfather Blossom, The Blooming Elder, Evernight | Uproot, New Leaf |
 | `raregoblin` | goblin | Supervisor Boomsprocket, Rocketback Rix, Foreman Kaboom | Rocket Boost, Overpressure |
 | `rarecentaur` | centaur, centaurbrute | Khan Palehoof, Khan of the Two Banners, Warlord Gharrak | Trample, Great Cleave |
+| `raregnoll` | gnoll, gnollbrute | Alpha Redscruff, Jawcracker, Big Yellowtooth | Rending Sweep, Pack, to me! |
+| `rarequilboar` | quilboar | Bannerback Grunk, Captain Thorntusk, Old Goldhide | Tusk Rush, Bursting Quills |
+| `rareorc` | orc | Warlord Cinderjaw, Overlord Karnok, Emberhelm | Warpath, Ember Cleave |
+| `raretroll` | troll, trollaxe, foresttroll, foresttrollaxe, sandtroll | Zanzul the Masked, Jinrakka, Whitecrest Zulbo | Berserker Leap, Berserk |
+| `rareabomination` | abomination, abomspewer | Uncle Hooks, The Leftovers, Big Bluebelly | Bile Burst, Play Rough |
+| `rarecryptfiend` | cryptfiend | Overseer Azjolek, The Skull-Weaver, Goldmandible | Crypt Venom, Locust Swarm |
+| `raregargoyle` | gargoyle | Stillwatch, Mosswing the Patient, Old Rainspout | Stone Slumber, Falling Statue |
+| `rareshredder` | shredder | ZT:7, Prototype Bitey, The Lumbermaster 3000 | Full Throttle, Twin Saws |
+| `rarewaterelemental` | waterelemental | Duke Fathom, The Coral Regent, Lady Brinewake | Pressure Jet, Undertow |
+| `raremakrura` | makrura, makrurabrute | Clawlord Snipperax, Barnabrood, The Purple Pinch | Shearing Claw, Harden Shell |
+| `rareimp` | imp | Pilferin, King Nibs, Snickerwick | Stolen Spell, Friends! |
+| `raremoonkin` | moonkin | Moonhorn, Hootsworth the Wise, Silverbough | Moonfire, Falling Stars |
 
 ## Rival adventurers
 From Steve's backlog (2026-12-18: "random PvP encounters"; built 2026-12-23; `src/engine/rivals.ts`, `RIVAL` in `tuning.ts`,

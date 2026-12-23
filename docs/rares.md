@@ -52,3 +52,15 @@ The coats and what's set on them are our own.
 | `raretreant` | Oldbough Stomper | Silver bark under a coat of pink blossom, an ivy beard | Ancient_Protector, Withered_Protector, Tendris_Warpwood |
 | `raregoblin` | Goblin Prospector | Goggles alight, a boiler and two rockets on his back, a wrench | Supervisor_Fizsprocket, Boss_Copperplug, Foreman_Rigger |
 | `rarecentaur` | Centaur Warhoof and Ironhoof | A pale horse in gilt barding, a horned helm, two war banners, a double axe | Khan_Hratha, Khan_Dez'hepah, Hezrul_Bloodmark |
+| `raregnoll` | Gnoll Scavenger and Mauler | Ash-grey fur, a blood-red mane, black iron plate spiked with bone | Redridge_Alpha, Woodpaw_Alpha |
+| `rarequilboar` | Quillback Tusker | Soot-black hide, gilded plate, a tattered red standard on his back | Razorfen_Battleguard, Razormane_Battleguard, Razorfen_Quilguard |
+| `rareorc` | Orc Grunt | Ash-grey skin, black plate edged in ember, a horned helm, a double axe | Blackhand_Elite, Bloodaxe_Warmonger, Warlord_Goretooth, Blackrock_Champion |
+| `raretroll` | The troll tribes' headhunters and axe throwers | Plum-dark skin, a tall white crest, a painted mask and totem feathers on his back | Gurubashi_Berserker, Skullsplitter_Berserker, Bloodscalp_Berserker |
+| `rareabomination` | Gutstitch Butcher and Spewer | Drowned-blue flesh stapled with iron, a glowing belly, hooks and cleavers in his back | Gordo, Knucklerot, Patchwerk |
+| `rarecryptfiend` | Gravespinner Fiend | Jet black and gold, a frill of blades round the head, bound skulls on its back | Nerubian_Overseer, Crypt_Guard |
+| `raregargoyle` | Blightwing Gargoyle | Weathered white stone, mossed, cracks of cold light | Effritus, Gish_the_Unmoving, Stonespine |
+| `rareshredder` | Timbergrinder Shredder | Pale steel and hazard yellow, three flaming stacks, a second saw, a ram | Venture_Co._Shredder (the pictures of XT:4 and XT:9 are gone: from their description) |
+| `rarewaterelemental` | Water Elemental | Midnight blue, a crown and shoulders of coral, pearls | Duke_Hydraxis, Princess_Tempestria, Aquementas |
+| `raremakrura` | Reefclaw Pincher and Shellback | Plum-black shell, ember horns and feelers, one great claw | Clawlord_Kril'mandar, Terrorclaw, Rokmar_the_Crackler, Makrura_Elder |
+| `rareimp` | Cackling Imp | Leaf-green, a gold crown, a stolen spellbook with candles on it, a brass key | Pusillin, Kil'rek |
+| `raremoonkin` | Moonkin Thrasher | White and midnight blue, tall silver antlers with the moon hung between | Lunaclaw, Raging_Moonkin, Moonkin_Oracle |

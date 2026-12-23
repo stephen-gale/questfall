@@ -148,6 +148,54 @@ export const RARE_FORMS = {
   rarecentaur: { of: ['centaur', 'centaurbrute'], names: ['Khan Palehoof', 'Khan of the Two Banners', 'Warlord Gharrak'], moves: [
     { kind: 'charge', name: 'Trample', look: 'earth', every: 11, time: 0.9, from: 5, hit: 1.3 },
     { kind: 'nova', name: 'Great Cleave', look: 'blood', every: 12, time: 1.4, radius: 4.5, hit: 1.4 }] },
+  // The alphas (Redridge, Woodpaw): ash grey under black iron, a blood-red mane.
+  raregnoll: { of: ['gnoll', 'gnollbrute'], names: ['Alpha Redscruff', 'Jawcracker', 'Big Yellowtooth'], moves: [
+    { kind: 'nova', name: 'Rending Sweep', look: 'blood', every: 11, time: 1.4, radius: 4.2, hit: 1.4 },
+    { kind: 'call', name: 'Pack, to me!', look: 'blood', at: [0.5], type: 'gnoll', n: 2 }] },
+  // The battleguards (Razorfen, Razormane): soot black in gilded plate, a standard over his quills.
+  rarequilboar: { of: ['quilboar'], names: ['Bannerback Grunk', 'Captain Thorntusk', 'Old Goldhide'], moves: [
+    { kind: 'charge', name: 'Tusk Rush', look: 'earth', every: 12, time: 0.9, from: 5, hit: 1.2 },
+    { kind: 'nova', name: 'Bursting Quills', look: 'blood', every: 12, time: 1.5, radius: 4.5, hit: 1.4 }] },
+  // The warlords (Blackhand Elite, Bloodaxe Warmonger): ash-skinned, black plate edged in ember, a horned helm.
+  rareorc: { of: ['orc'], names: ['Warlord Cinderjaw', 'Overlord Karnok', 'Emberhelm'], moves: [
+    { kind: 'charge', name: 'Warpath', look: 'fire', every: 12, time: 0.9, from: 5, hit: 1.2 },
+    { kind: 'nova', name: 'Ember Cleave', look: 'fire', every: 11, time: 1.4, radius: 4.2, hit: 1.5 }] },
+  // The berserkers (Gurubashi, Skullsplitter): plum-dark, a tall white crest, a tiki mask on his back.
+  raretroll: { of: ['troll', 'trollaxe', 'foresttroll', 'foresttrollaxe', 'sandtroll'], names: ['Zanzul the Masked', 'Jinrakka', 'Whitecrest Zulbo'], moves: [
+    { kind: 'charge', name: 'Berserker Leap', look: 'blood', every: 11, time: 0.8, from: 5, hit: 1.2 },
+    { kind: 'enrage', name: 'Berserk', look: 'blood', below: 0.4, hit: 1.3 }] },
+  // The giants of the flesh works (Gordo, Knucklerot): drowned blue, stapled with iron, hooks left in his back.
+  rareabomination: { of: ['abomination', 'abomspewer'], names: ['Uncle Hooks', 'The Leftovers', 'Big Bluebelly'], moves: [
+    { kind: 'nova', name: 'Bile Burst', look: 'venom', every: 11, time: 1.6, radius: 4.8, hit: 1.4 },
+    { kind: 'enrage', name: 'Play Rough', look: 'blood', below: 0.35, hit: 1.25 }] },
+  // The Nerubian Overseer: jet and gold, a frill of blades, bound skulls on its back.
+  rarecryptfiend: { of: ['cryptfiend'], names: ['Overseer Azjolek', 'The Skull-Weaver', 'Goldmandible'], moves: [
+    { kind: 'bolt', name: 'Crypt Venom', look: 'venom', every: 9, time: 1.7, hit: 1.2, shot: 'hex', speed: 12 },
+    { kind: 'nova', name: 'Locust Swarm', look: 'blood', every: 13, time: 1.6, radius: 4.8, hit: 1.4 }] },
+  // The statues that wake (Effritus, Gish the Unmoving): white stone, mossed and cracked with cold light.
+  raregargoyle: { of: ['gargoyle'], names: ['Stillwatch', 'Mosswing the Patient', 'Old Rainspout'], moves: [
+    { kind: 'heal', name: 'Stone Slumber', look: 'earth', every: 24, time: 3, below: 0.5, share: 0.1 },
+    { kind: 'charge', name: 'Falling Statue', look: 'earth', every: 12, time: 0.9, from: 5, hit: 1.3 }] },
+  // The prototypes (XT:9): pale steel and hazard yellow, three stacks, a second saw.
+  rareshredder: { of: ['shredder'], names: ['ZT:7', 'Prototype Bitey', 'The Lumbermaster 3000'], moves: [
+    { kind: 'charge', name: 'Full Throttle', look: 'fire', every: 12, time: 0.9, from: 5, hit: 1.3 },
+    { kind: 'nova', name: 'Twin Saws', look: 'storm', every: 11, time: 1.4, radius: 4.5, hit: 1.5 }] },
+  // The dukes of the deep (Hydraxis, Aquementas): midnight blue, crowned in coral.
+  rarewaterelemental: { of: ['waterelemental'], names: ['Duke Fathom', 'The Coral Regent', 'Lady Brinewake'], moves: [
+    { kind: 'bolt', name: 'Pressure Jet', look: 'water', every: 9, time: 1.7, hit: 1.2, shot: 'waterbolt', speed: 13 },
+    { kind: 'nova', name: 'Undertow', look: 'water', every: 12, time: 1.6, radius: 4.8, hit: 1.4 }] },
+  // The clawlords (Kril'mandar, Terrorclaw): plum-black shell, ember horns, one great claw.
+  raremakrura: { of: ['makrura', 'makrurabrute'], names: ['Clawlord Snipperax', 'Barnabrood', 'The Purple Pinch'], moves: [
+    { kind: 'nova', name: 'Shearing Claw', look: 'water', every: 11, time: 1.4, radius: 4.2, hit: 1.5 },
+    { kind: 'heal', name: 'Harden Shell', look: 'water', every: 25, time: 3, below: 0.5, share: 0.08 }] },
+  // Pusillin: leaf-green, a crown too big for him, a stolen spellbook on his back.
+  rareimp: { of: ['imp'], names: ['Pilferin', 'King Nibs', 'Snickerwick'], moves: [
+    { kind: 'bolt', name: 'Stolen Spell', look: 'storm', every: 7, time: 1.6, hit: 1.2, shot: 'fireball', speed: 14 },
+    { kind: 'call', name: 'Friends!', look: 'fire', at: [0.6, 0.3], type: 'imp', n: 2 }] },
+  // Lunaclaw: white and midnight blue, the moon hung between silver antlers.
+  raremoonkin: { of: ['moonkin'], names: ['Moonhorn', 'Hootsworth the Wise', 'Silverbough'], moves: [
+    { kind: 'bolt', name: 'Moonfire', look: 'frost', every: 9, time: 1.7, hit: 1.2, shot: 'moonfire', speed: 14 },
+    { kind: 'nova', name: 'Falling Stars', look: 'storm', every: 13, time: 1.7, radius: 5, hit: 1.4 }] },
 } satisfies Record<string, RareForm>;
 export type RareId = keyof typeof RARE_FORMS;
 export const RARE_IDS = Object.keys(RARE_FORMS) as RareId[];

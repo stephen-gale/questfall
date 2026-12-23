@@ -21,7 +21,8 @@ type HeroKey = `${'knight' | 'rogue' | 'mage'}_${Exclude<RaceId, 'human'>}`;
  *  with RARE.size, all told with its spines and horns (scripts/blender/rares.py says how much those add). */
 const RARE_HEIGHT: Record<RareId, number> = { rarecrocolisk: 1.85, rarebasilisk: 2.8, rarecrab: 0.71, rareturtle: 2.47, rarespider: 1.02, rareraptor: 2.73, raregorilla: 1.8, rareyeti: 3.48, rarehyena: 1.83, rarescorpid: 1.23, rareooze: 2.0, rarethunderlizard: 3.89,
   rarewolf: 1.99, rareboar: 2.2, rarebear: 2.36, rarelion: 1.63, rarevulture: 3.04, raremurloc: 2.21, rarekobold: 2.09, raretrogg: 2.02, rarezombie: 2.6, rareskeleton: 2.41, rarebanshee: 2.55, rareelemental: 3.23,
-  raresatyr: 3.03, rarefurbolg: 3.43, rarenaga: 3.23, rareharpy: 3.0, rareghoul: 2.33, rareogre: 4.38, rareworg: 2.64, rarefelhound: 3.28, raresilithid: 1.42, raretreant: 2.88, raregoblin: 1.77, rarecentaur: 3.24 };
+  raresatyr: 3.03, rarefurbolg: 3.43, rarenaga: 3.23, rareharpy: 3.0, rareghoul: 2.33, rareogre: 4.38, rareworg: 2.64, rarefelhound: 3.28, raresilithid: 1.42, raretreant: 2.88, raregoblin: 1.77, rarecentaur: 3.24,
+  raregnoll: 2.28, rarequilboar: 3.6, rareorc: 2.85, raretroll: 3.4, rareabomination: 3.42, rarecryptfiend: 2.48, raregargoyle: 3.12, rareshredder: 4.45, rarewaterelemental: 3.79, raremakrura: 2.14, rareimp: 1.0, raremoonkin: 4.39 };
 /** Height in metres each model is scaled to. */
 const HEIGHT: Partial<Record<ModelKey, number>> = { ...RARE_HEIGHT, vesperine: 5.4, clinker: 5.3, tithetaker: 4, bellwarden: 3.46, ashlily: 3.5, lategod: 5.6, quarryqueen: 2.13, obo: 2.13, zanjeko: 3.46, mortartreader: 3.6, borrowedking: 1.9, magistrate: 1.53, husk: 2.53, lamplighter: 3.2, delver: 3.46, castellan: 2.5, tallow: 2.46, nought: 2.46, pell: 3.06, battery: 3.46,
   crystalbark: 4.6, perobas: 3.0, thelzan: 3.5, ursoc: 2.9, drakuru: 3.4, krush: 4.6, timelost: 5, blackknight: 2.9, vyragosa: 5, archavon: 5.8, // (Northrend's guardians)
