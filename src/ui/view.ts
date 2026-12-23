@@ -1752,7 +1752,7 @@ export class View {
         case 'shieldUp': { const q = this.player.root.position; this.fx.ring(new THREE.Vector3(q.x, 0.1, q.z), 1.3, 0xffe890, 0.4, 0.3); sfx.equip(); break; }
         case 'shieldHit': if (e.left <= 0) { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.2, q.z), 'Shield broken', 'miss'); } else { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.0, q.z), 'Absorbed', 'miss'); } break;
         case 'throw': sfx.swing(1); break;
-        case 'skill': case 'falling': case 'ground': case 'jump': this.skillFx.event(e, p.pos); break;
+        case 'skill': case 'falling': case 'ground': case 'jump': case 'setBonus': this.skillFx.event(e, p.pos); break;
         case 'ability':
           this.skillFx.event(e, p.pos);
           if (this.cls === 'warlock' && ownMove(this.cls, e.id) === 'rainoffire') { // (and on the ground between them)

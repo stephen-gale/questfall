@@ -331,6 +331,8 @@ export const EPIC_SETS: Record<ClassId, { name: string; pieces: Partial<Record<I
   shaman: { name: "Earthcaller Regalia", pieces: { head: { name: "Earthcaller Headdress" }, shoulders: { name: "Earthcaller Pauldrons" }, chest: { name: "Earthcaller Hauberk" }, hands: { name: "Earthcaller Gauntlets" }, legs: { name: "Earthcaller Legguards" }, feet: { name: "Earthcaller Boots" }, ranged: { name: 'Stormroot, Staff of the Earthcaller', weapon: 'staff' }, orb: { name: 'Totem Heart of the Earthcaller' } } },
   druid: { name: "Grovewarden Raiment", pieces: { head: { name: "Grovewarden Cowl" }, shoulders: { name: "Grovewarden Spaulders" }, chest: { name: "Grovewarden Vest" }, hands: { name: "Grovewarden Gloves" }, legs: { name: "Grovewarden Kilt" }, feet: { name: "Grovewarden Boots" }, one: { name: 'Thornclaw, Mace of the Grovewarden', weapon: 'mace' }, two: { name: 'Moonbough, Greatmaul of the Grovewarden', weapon: 'mace' } } },
 };
+/** Whether an item is a piece of a class's set. */
+export const isSetPiece = (it: Item | undefined, cls: ClassId): boolean => !!it && EPIC_SETS[cls].pieces[it.kind]?.name === it.name;
 /** The class (bracket) an item counts as when filling in sets: an epic its own, above every other. */
 export const heldBracket = (it: Item) => it.rarity === 'epic' ? EPIC.bracket : bracketOf(it.level);
 /** The epic pieces of a class's set still to find: those it doesn't hold (`have`: haveOf), less any in `skip`. */
@@ -452,12 +454,12 @@ const sum = (fxs: Effects[]) => { const out: Effects = {}; for (const e of fxs) 
 /** What a style fights with: its weapons' stats, the weapon type that sets the swings, and the damage rating (both
  *  weapons' average when dual wielding). With no weapon in the main hand he uses his own sword (a Recruit's Sword's
  *  rating at level 1) and his own shield. */
-export interface StyleKit { fx: Effects; weapon: WeaponType; rating: number; off?: WeaponType; block?: number }
+export interface StyleKit { fx: Effects; weapon: WeaponType; rating: number; off?: WeaponType; block?: number; set?: number } // (set: how many of its weapons are the class's set's: sets.ts)
 /** The Archer's or Mage's ranged weapon: its type (bow, crossbow, staff or wand) and damage rating. */
 export interface RangedKit { weapon: WeaponType; rating: number }
 /** Everything worn, as the run needs it: the class, the armour's effects (and the ranged weapon's attributes, worn in
  *  every style), each available style, and the ranged weapon. */
-export interface Kit { cls?: ClassId; armour: Effects; styles: Partial<Record<Style, StyleKit>>; ranged?: RangedKit }
+export interface Kit { cls?: ClassId; armour: Effects; styles: Partial<Record<Style, StyleKit>>; ranged?: RangedKit; set?: number } // (set: how many pieces of the class's set are worn, bar the styles' weapons)
 export const OWN_RATING = ratingFor(1);
 /** A shield's chance to block: 10%, +1% for each class above Recruit's (his own shield counts as Recruit's). */
 export const SHIELD_BLOCK = { base: 0.1, per: 0.01 };
@@ -465,11 +467,13 @@ export const SHIELD_BLOCK = { base: 0.1, per: 0.01 };
 export function kitOf(worn: Partial<Record<GearSlot, Item>>, cls: ClassId = 'knight', level = 99, skills?: readonly string[]): Kit {
   const ok = (it: Item | undefined) => (it && usable(cls, it) ? it : undefined), fx = (it: Item) => itemFx(it, cls);
   const ranged = ok(worn.ranged);
-  const armour = sum([...ARMOUR_SLOTS.map(s => ok(worn[s])), ranged, worn.quiver && usable(cls, worn.quiver, level, skills) ? worn.quiver : undefined].filter((x): x is Item => !!x).map(fx)); // (her bow and quiver, or staff and orb: worn in every style)
+  const inSet = (its: (Item | undefined)[]) => its.filter(it => isSetPiece(it, cls)).length;
+  const always = [...ARMOUR_SLOTS.map(s => ok(worn[s])), ranged, worn.quiver && usable(cls, worn.quiver, level, skills) ? worn.quiver : undefined], set = inSet(always);
+  const armour = sum(always.filter((x): x is Item => !!x).map(fx)); // (her bow and quiver, or staff and orb: worn in every style)
   if (isRanged(cls)) {
     // The Archer (and the Mage): one style (no melee weapons), her bow (or crossbow, staff, wand) its weapon.
     const r: RangedKit = { weapon: ranged?.weapon ?? (cls === 'shaman' ? 'staff' : isCaster(cls) ? 'wand' : 'bow'), rating: ranged?.damage ?? OWN_RATING };
-    return { cls, armour, styles: { shield: { fx: {}, weapon: r.weapon, rating: r.rating, block: 0 } }, ranged: r };
+    return { cls, armour, styles: { shield: { fx: {}, weapon: r.weapon, rating: r.rating, block: 0 } }, ranged: r, set };
   }
   const main = ok(worn.main), off = ok(worn.off), shield = ok(worn.shield), two = ok(worn.two);
   const own: WeaponType = cls === 'paladin' || cls === 'druid' ? 'mace' : 'sword';
@@ -478,8 +482,11 @@ export function kitOf(worn: Partial<Record<GearSlot, Item>>, cls: ClassId = 'kni
   };
   if (two) styles.two = { fx: fx(two), weapon: two.weapon ?? 'sword', rating: two.damage ?? OWN_RATING };
   if (off) styles.dual = { fx: sum([main, off].filter((x): x is Item => !!x).map(fx)), weapon: main?.weapon ?? own, off: off.weapon ?? own, rating: Math.round(((main?.damage ?? OWN_RATING) + (off.damage ?? OWN_RATING)) / 2) };
+  if (styles.shield) styles.shield.set = inSet([main, shield]);
+  if (styles.two) styles.two.set = inSet([two]);
+  if (styles.dual) styles.dual.set = inSet([main, off]);
   for (const st of STYLES) if (!(STYLES_OF[cls] ?? STYLES).includes(st)) delete styles[st]; // (the Rogue: no two-handers; the Paladin and Druid: never two weapons at once)
-  return { cls, armour, styles };
+  return { cls, armour, styles, set };
 }
 /** The effects of what's worn in a style. */
 export const gearFxOf = (kit: Kit, style: Style): Effects => sum([kit.armour, kit.styles[style]?.fx ?? kit.styles.shield!.fx]);
