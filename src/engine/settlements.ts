@@ -73,6 +73,8 @@ export const SETTLES: Record<string, Settle> = {
   // Northrend's.
   borean: s('harbour', 'blue', 'blacksmith'), howlingfjord: s('highland', 'blue', 'church'), dragonblight: s('snowy', 'blue', 'church'), grizzly: s('wood', 'blue', 'lumbermill', 2), zuldrak: s('dust', 'yellow', 'church', 3),
   sholazar: s('fern', 'green', 'lumbermill', 3, true), stormpeaks: s('ember', 'green', 'blacksmith', 2), icecrown: s('snowy', 'yellow', 'church', 3), crystalsong: s('elven', 'blue', 'church'), wintergrasp: s('snowy', 'red', 'blacksmith', 3, true),
+  // Outland's.
+  hellfire: s('ember', 'blue', 'blacksmith'), zangarmarsh: s('marsh', 'green', 'lumbermill', 2), terokkar: s('wood', 'blue', 'lumbermill', 2), nagrand: s('dust', 'blue', 'windmill', 2), bladesedge: s('elven', 'blue', 'lumbermill', 2), netherstorm: s('sand', 'red', 'blacksmith', 2), shadowmoon: s('highland', 'yellow', 'blacksmith', 2),
   // The dungeons' camps.
   ragefire: s('clay', 'red'), wailingcaverns: s('hide', 'green'), cave: s('straw', 'red'), shadowfang: s('gloom', 'green'), blackfathom: s('elven', 'blue'), stockade: s('farm', 'blue'), gnomeregan: s('snowy', 'yellow'), razorfenkraul: s('hide', 'red'),
   scarletgraveyard: s('gloom', 'red'), scarletlibrary: s('gloom', 'red'), scarletarmoury: s('gloom', 'red'), scarletcathedral: s('gloom', 'red'), razorfendowns: s('hide', 'yellow'), uldaman: s('clay', 'blue'), zulfarak: s('sand', 'yellow'), maraudon: s('dust', 'green'),

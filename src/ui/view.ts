@@ -52,6 +52,7 @@ import { Eye } from './cull';
 import { rest } from './bodies';
 import { SEE, SEE_RING, SIGHT, WorldView, loadProp, propGroup } from './world';
 import { Sky } from './sky';
+import { FAR_LOOK } from './farLooks';
 import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, TABLET, U, NETHER, applyLook, applyNether, aimAt, applyTone, blobMesh, gradeColour, markMob, outline, outlineFor, showOutlines } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -2245,6 +2246,7 @@ export class View {
     plague: [0x9c9a58, 40, 92, 1.5, 0xe8e4c0, 2.2, 0xf4eca0], // daylight through a sickly yellow-green plague fog
     barrens: [0xd2bc88, 54, 120, 1.5, 0xfff0d0, 3.1, 0xffe0a8], // the savanna: a high, hot sun through a pale golden haze
   };
+  private static lightOf(look: DungeonKind, seed: number) { return FAR_LOOK[zoneKind(seed)]?.light ?? View.LIGHT[look]; }
   private lightKey = '';
   /** The colour of the clouds between zones (the mist turns toward it). */
   private static CLOUD = new THREE.Color(0xdde4ea);
@@ -2256,11 +2258,11 @@ export class View {
   /** The light, haze, grade and sky of the zone you're in (`a`), blended by `t` into the zone next door's (`b`) across a
    *  seam at a pass, so walking over changes nothing at once. */
   private caveMode(a: DungeonKind, b: DungeonKind | null, t: number, seedA: number, seedB?: number, nether = false) {
-    const dark = this.cameraMode === 'behind' && !b ? darkOf(zoneKind(seedA), View.LIGHT[a][0]) : null; // (under a roof: no sky)
+    const dark = this.cameraMode === 'behind' && !b ? darkOf(zoneKind(seedA), View.lightOf(a, seedA)[0]) : null; // (under a roof: no sky)
     const key = `${this.cameraMode}:${a}:${b}:${t.toFixed(2)}:${seedA}:${seedB}:${nether}`;
     if (key === this.lightKey) return;
     this.lightKey = key; this.under = null;
-    const B = b ?? a, la = View.LIGHT[a], lb = View.LIGHT[B], mix = (i: number) => la[i] + (lb[i] - la[i]) * t;
+    const B = b ?? a, la = View.lightOf(a, seedA), lb = View.lightOf(B, seedB ?? seedA), mix = (i: number) => la[i] + (lb[i] - la[i]) * t;
     const col = (i: number, out: THREE.Color) => out.setHex(la[i]).lerp(new THREE.Color(lb[i]), t);
     const fog = this.scene.fog as THREE.Fog;
     // (Each sky built under its own zone's grade, then the grade, vignette, rim light and particles blended: gfx.ts.)
@@ -2325,7 +2327,7 @@ export class View {
   private buildWater(c: Cave, tar: Set<string>) {
     const all = new Set([...c.water, ...c.deep].filter(k => !tar.has(k)));
     if (!all.size) return;
-    const [shallow, deep, glow, bank, glint = 1, foam = 0.6, murk = 0.65] = (c.hall ? View.WATER.cave : View.WATER[c.kind]) ?? View.WATER.other; // (a hall's: dark, whatever its look)
+    const [shallow, deep, glow, bank, glint = 1, foam = 0.6, murk = 0.65] = (c.hall ? View.WATER.cave : FAR_LOOK[c.zone]?.water ?? View.WATER[c.kind]) ?? View.WATER.other; // (a hall's: dark, whatever its look)
     const look = { shallow, deep, glow, bank, glint, foam, murk };
     this.caveBits.add(wetSheet('water', all, c.deep, look, 0.05, 1)); // (drawn after the zone's floor, whatever their distance)
     if (!c.sea?.length) return;
@@ -2345,7 +2347,7 @@ export class View {
   private buildLava(c: Cave) {
     const molten = new Set([...c.lava].filter(k => !c.deep.has(k)));
     if (!molten.size) return;
-    const fel = c.kind === 'felwood';
+    const fel = c.kind === 'felwood' || c.zone === 'shadowmoon'; // (and Shadowmoon's)
     this.caveBits.add(wetSheet('lava', molten, new Set(), { shallow: fel ? 0x3ce018 : 0xff4a08, deep: fel ? 0xc0ff50 : 0xffb030, glow: 0, bank: fel ? 0x0a140a : 0x1a0e0c, glint: 0, foam: 0, murk: 1 }, 0.05, 2));
     for (const cell of molten) { const [cx, cz] = cell.split(',').map(Number); if (cx % 3 || cz % 3) continue; this.poolLamps.push({ x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL, r: 11, colour: fel ? 0x50ff30 : 0xff6a28, kind: 'fire' }); }
   }

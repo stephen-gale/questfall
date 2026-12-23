@@ -14,6 +14,8 @@ import { QUESTS, killQuest } from './talents';
 import { dressOf, dungeonFloor, dungeonProps } from './dungeons';
 import { farmFields, markRadius, placeMarksAt, type Mark, type MarkKind } from './landmarks';
 import { layMap, MAPS, mapOf, OPPOSITE, type HallStyle, type ZoneExit, type ZoneId } from './maps';
+import { FAR_SCENERY, type Scenery } from './scenery';
+import type { FarId } from './maps/continents';
 import { FAR_ORDER } from './maps/continents';
 
 /** Which stretch of forest a point is in (its index in zone.woods), by its chunk. */
@@ -796,7 +798,8 @@ function rimProps(z: Zone, p: Vec, rnd: () => number): Prop[] {
   if (dg.dungeon || d > RIM || z.exits?.some(e => Math.hypot(e.at.x - p.x, e.at.z - p.z) < RIM)) return [];
   if (dg.sea?.some(s => (s === 'n' ? p.z < b.cz0 * CELL : s === 's' ? p.z > (b.cz1 + 1) * CELL : s === 'w' ? p.x < b.cx0 * CELL : p.x > (b.cx1 + 1) * CELL))) return [];
   if (rnd() >= (d < 5 ? 0.55 : 0.25)) return [];
-  const own = dg.alt && kind === 'canyons' ? [['dl_rock_b', 'dl_rock_c', 'dl_rock_d'], 8, 4] as [string[], number, number] : RIM_ROCK[kind];
+  const far = FAR_SCENERY[dg.zone as FarId];
+  const own = far ? [far.rock.map(b => b[0]).filter(isRock), 2.4, 1.2] as [string[], number, number] : dg.alt && kind === 'canyons' ? [['dl_rock_b', 'dl_rock_c', 'dl_rock_d'], 8, 4] as [string[], number, number] : RIM_ROCK[kind];
   const at = { x: p.x + (rnd() - 0.5) * CELL * 0.7, z: p.z + (rnd() - 0.5) * CELL * 0.7, rot: rnd() * 6.28, r: 5 };
   return [own ? { kind: pick(rnd(), own[0]), ...at, scale: own[1] + rnd() * own[2] } : { kind: `${kind}${1 + Math.floor(rnd() * 3)}_mountain`, ...at, scale: 6 + rnd() * 2 }];
 }
@@ -820,6 +823,8 @@ function caveProps(z: Zone, cx: number, cz: number, rnd: () => number): Prop[] {
   const x0 = cx * CELL, z0 = cz * CELL, dg = dungeonAt(z, { x: x0 + 2, z: z0 + 2 });
   if (!dg) return [];
   if (dg.hall) return hallProps(dg, dg.hall, cx, cz, rnd);
+  const far = FAR_SCENERY[dg.zone as FarId];
+  if (far) return farProps(dg, far, cx, cz, rnd);
   const crag = cragProps(dg, cx, cz, rnd);
   if (crag) return crag;
   if (dg.kind === 'forest') return forestProps(z, dg, cx, cz, rnd);
@@ -1266,6 +1271,25 @@ function roadside(dg: Cave, cx: number, cz: number): Prop[] {
     if (rs.post && h(3) < rs.post[2]) out.push({ kind: rs.post[0], x: x + ax * CELL * 0.5, z: z + az * CELL * 0.5, rot: Math.atan2(-dx, -dz), scale: rs.post[1], r: 0.3 });
     break;
   }
+  return out;
+}
+/** A far zone's own scenery for one cell (scenery.ts): crags where you can't go, its trees through any woods, and its growths and stones in the open. */
+function farProps(dg: Cave, S: Scenery, cx: number, cz: number, rnd: () => number): Prop[] {
+  const out: Prop[] = [], key = `${cx},${cz}`, has = (i: number, j: number) => dg.open.has(`${i},${j}`) || !!dg.woods?.has(`${i},${j}`);
+  const x0 = cx * CELL, z0 = cz * CELL;
+  const put = ([kind, scale]: [string, number], k: number, m: number, r = 0) => out.push({ kind, x: x0 + m + rnd() * (CELL - 2 * m), z: z0 + m + rnd() * (CELL - 2 * m), rot: rnd() * 6.28, scale: scale * k, r });
+  if (dg.lava.has(key) || dg.built.has(key)) return out;
+  if (dg.woods?.has(key)) { if (rnd() < 0.34) put(pick(rnd(), S.trees), 0.85 + rnd() * 0.35, 0.8); else if (rnd() < 0.3) put(pick(rnd(), S.dress), 0.9 + rnd() * 0.2, 0.8); return out; }
+  if (!has(cx, cz)) {
+    const near = AROUND.some(([i, j]) => has(cx + i, cz + j));
+    if (!near) { if (cellInBox(dg.box, cx, cz) && rnd() < 0.5) put(pick(rnd(), S.rock), 1.1 + rnd() * 0.5, 1); return out; }
+    put(pick(rnd(), S.rock), 0.8 + rnd() * 0.4, 0.9);
+    if (rnd() < 0.7) put(pick(rnd(), S.wall), 0.85 + rnd() * 0.35, 0.8);
+    return out;
+  }
+  if (dg.water.has(key) || dg.road?.has(key)) return out;
+  if (rnd() < S.often) { const [kind, scale] = pick(rnd(), S.solid), k = 0.9 + rnd() * 0.2; out.push({ kind, x: x0 + CELL / 2, z: z0 + CELL / 2, rot: rnd() * 6.28, scale: scale * k, r: isRock(kind) ? 1.5 * scale : 0.7 }); return out; }
+  if (rnd() < S.dressing) put(pick(rnd(), S.dress), 0.85 + rnd() * 0.3, 0.8);
   return out;
 }
 /** Whether a scenery kind is a rock or crag rather than a tree. */

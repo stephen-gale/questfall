@@ -1,8 +1,9 @@
-"""Northrend's spawns out of cmangos's WotLK tables ($WOW_MAPS/db.sql: wotlk-db's Full_DB, unzipped), each given to the
-zone whose country (zones.txt) it stands in, as map % -> $WOW_MAPS/d_northrend.pkl, shaped as ../parse.py's."""
+"""A far continent's spawns (WOW_SET: northrend or outland) out of cmangos's WotLK tables ($WOW_MAPS/db.sql: wotlk-db's Full_DB,
+unzipped), each given to the zone whose country (zones.txt) it stands in, as map % -> $WOW_MAPS/d_<set>.pkl, shaped as parse.py's."""
 import os,pickle,re,sys
 from collections import defaultdict
-HERE=os.path.dirname(os.path.abspath(__file__))+'/'
+SET=os.environ['WOW_SET'];MAP={'northrend':'571','outland':'530'}[SET]
+HERE=os.path.dirname(os.path.abspath(__file__))+'/'+SET+'/'
 W=os.environ.get('WOW_MAPS','/tmp/wk').rstrip('/')+'/'
 WANT={'creature_template','creature','gameobject','gameobject_template','creature_spawn_entry','spawn_group_entry','spawn_group_spawn'}
 TOK=re.compile(r"'((?:[^'\\]|\\.|'')*)'|([^,()']+)|([(),])")
@@ -45,7 +46,7 @@ D=dict(ct={int(r['Entry']):dict(name=r['Name'],sub=r['SubName'],lo=int(r['MinLev
 D['obn']={k:v[1] for k,v in D['gt'].items()};D['unn']={k:v['name'] for k,v in D['ct'].items()}
 for t,o in(('creature','un'),('gameobject','ob')):
     for r in T[t]:
-        if r['map']!='571':continue
+        if r['map']!=MAP:continue
         e=int(r['id']) or (alt.get(r['guid']) or [0])[0];w=where(r)
         if w:D[o].setdefault(e,dict(c=[],fac=None))['c'].append(w)
-pickle.dump(D,open(W+'d_northrend.pkl','wb'));print({k:len(v) for k,v in D.items()})
+pickle.dump(D,open(W+f'd_{SET}.pkl','wb'));print({k:len(v) for k,v in D.items()})

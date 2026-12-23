@@ -29,6 +29,7 @@ type OwnMark = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine' | 'loo
   | 'elflodge' | 'cursedtower' | 'fallenhero' | 'taurencamp' | 'hidehut' | 'watchers' | 'taurenwell' | 'thornmaw' | 'wailingcave' | 'earthgate' | 'dwarfkings' // (the rest of the zones' named sights, 2026-12-23)
   | 'boatlanding' | 'elfpool' | 'waterfall' | 'homestead' | 'tunnelgate' | 'cabin' | 'trollruin' | 'overlook' // (for the smaller places, several zones each)
   | 'nexus' | 'utgarde' | 'wyrmrest' | 'naxxramas' | 'ulduar' | 'icecrown' | 'drakaltar' | 'gundrak' | 'crystaltree' | 'greattree' | 'pillarglimmer' | 'pillarsun' | 'pillarmoss' | 'pillarsky' | 'lifeblood' | 'grizzlemaw' | 'scourgewall' | 'wrathgate' | 'gorlochut' | 'vrykulred' | 'vrykulblue' | 'titantemple' | 'makerhall' | 'makerengine' | 'wgtower' | 'siegeshop' | 'tuskarrcamp' | 'taunkacamp' | 'warsonghold' | 'niffelem' | 'wolvarcamp' | 'beastshrine' | 'azureshrine' | 'rubyshrine' | 'quelspire' | 'loglodge' | 'icebattle' // (Northrend's, 2026-12-23)
+  | 'hellfirecitadel' | 'felorctower' | 'felorchold' | 'forgecamp' | 'fallenreaver' | 'voidrift' | 'felpool' | 'felthrone' | 'draeneitemple' | 'draeneiruin' | 'draeneitomb' | 'elftower' | 'maghar' | 'redcrystal' | 'floatkeep' | 'spikepost' | 'sporeggar' | 'greatshrooms' | 'deadshrooms' | 'spawnglen' | 'shroomcave' | 'coilfang' | 'coilpump' | 'nagatemple' | 'brokenhuts' | 'shattrath' | 'auchindoun' | 'arakkoavillage' | 'greatoaks' | 'terokkrest' | 'halaa' | 'oshugun' | 'elementthrone' | 'ogrehall' | 'gruullair' | 'bladespires' | 'apexis' | 'bloodring' | 'ringoftrials' | 'ancestors' | 'manakeep' | 'etherealcamp' | 'manaforge' | 'tempestkeep' | 'ecodome' | 'stormspire' | 'kirinvar' | 'minetent' | 'goblinfort' | 'gyrobridge' | 'blacktemple' | 'handofguldan' | 'felforge' | 'altardamnation' // (Outland's, 2026-12-23)
   | 'mill' | 'tower' | 'stones'; // (Ferallas')
 /** What stands at a place: one of the landmarks below, or a dungeon's own set piece (dungeons.ts), known by its model. */
 export type MarkKind = OwnMark | `dg_${string}`;
@@ -66,6 +67,7 @@ export const MARK_NAMES: Record<OwnMark, string> = {
   islekeep: 'The Island Keep', magetown: 'The Mages\' Hamlet', monastery: 'The Scarlet Abbey', moonbridge: 'The Moon Bridge', elflodge: 'The Elven Lodge', cursedtower: 'The Cursed Tower', fallenhero: 'The Fallen Monument', taurencamp: 'The Oxkin Camp',
   hidehut: 'The Hunter\'s Hut', watchers: 'The Stone Watchers', taurenwell: 'The Water Well', thornmaw: 'The Thorn Maw', wailingcave: 'The Wailing Cave', earthgate: 'The Earthen Gate', dwarfkings: 'The Dwarven Kings', boatlanding: 'The Boat Landing',
   elfpool: 'The Moonlit Pool', waterfall: 'The Waterfall', homestead: 'The Old Homestead', tunnelgate: 'The Tunnel Gate', cabin: 'The Mountain Cabin', trollruin: 'The Troll Ruin', overlook: 'The Overlook',
+  hellfirecitadel: 'The Iron Citadel', felorctower: 'The Spiked Tower', felorchold: 'The Spiked Hold', forgecamp: 'The Forge Camp', fallenreaver: 'The Fallen Reaver', voidrift: 'The Torn Sky', felpool: 'The Fel Pools', felthrone: 'The Fel Throne', draeneitemple: 'The Shell Temple', draeneiruin: 'The Broken Shells', draeneitomb: 'The Bone Tomb', elftower: 'The Red Spire', maghar: 'The Clay Huts', redcrystal: 'The Fallen Crystal', floatkeep: 'The Sundered Keep', spikepost: 'The Tusked Post', sporeggar: 'The Mushroom Houses', greatshrooms: 'The Great Mushrooms', deadshrooms: 'The Withered Mushrooms', spawnglen: 'The Spore Glen', shroomcave: 'The Mushroom Cave', coilfang: 'The Great Pump', coilpump: 'The Naga Pump', nagatemple: 'The Coiled Shrines', brokenhuts: 'The Bark Huts', shattrath: 'The City of Light', auchindoun: 'The Shattered Tomb', arakkoavillage: 'The High Nests', greatoaks: 'The Dark Oaks', terokkrest: 'The Raven Circle', halaa: 'The High Village', oshugun: 'The Crystal Mountain', elementthrone: "The Elements' Throne", ogrehall: 'The Horned Halls', gruullair: "The Gronn's Mouth", bladespires: 'The Blade Rocks', apexis: 'The Apexis Crystals', bloodring: 'The Blood Ring', ringoftrials: 'The Trial Ring', ancestors: "The Ancestors' Stones", manakeep: "The Cult's Keep", etherealcamp: 'The Violet Post', manaforge: 'The Manaforge', tempestkeep: 'The Crystal Keep', ecodome: 'The Living Dome', stormspire: 'The Storm Spire', kirinvar: 'The Drowned Tower', minetent: 'The Tented Mine', goblinfort: "The Tinkers' Fort", gyrobridge: 'The Plank Bridge', blacktemple: 'The Black Gate of Gold', handofguldan: 'The Fel Volcano', felforge: 'The Death Forge', altardamnation: 'The Altar of the Damned',
   nexus: 'The Floating Spire', utgarde: 'The Horned Keep', wyrmrest: "The Dragons' Tower", naxxramas: 'The Floating Necropolis', ulduar: "The Titans' City", icecrown: 'The Frozen Citadel', drakaltar: "The Animal God's Altar", gundrak: 'The Drakkari Citadel', crystaltree: 'The Crystal Tree', greattree: 'The Great Oak', pillarglimmer: 'The White Pillar', pillarsun: 'The Golden Pillar', pillarmoss: 'The Green Pillar', pillarsky: 'The Blue Pillar', lifeblood: 'The Red Pillar', grizzlemaw: 'The Fallen World Tree', scourgewall: 'The Black Gate', wrathgate: 'The Burning Gate', gorlochut: 'The Bough Huts', vrykulred: 'The Dragon-Prowed Hall', vrykulblue: 'The Frost-Roofed Hall', titantemple: "The Titans' Temple", makerhall: "The Makers' Hall", makerengine: "The Titans' Engine", wgtower: 'The Siege Tower', siegeshop: 'The Siege Workshop', tuskarrcamp: 'The Whalebone Huts', taunkacamp: 'The Winged Totems', warsonghold: 'The Iron Fortress', niffelem: "The Giants' Ice Gate", wolvarcamp: 'The Bone-Spiked Dens', beastshrine: 'The Log Beast', azureshrine: 'The Violet Hollow', rubyshrine: 'The Red-Gold Hollow', quelspire: "The High Elves' Spire", loglodge: "The Trappers' Lodge", icebattle: 'The Frozen Duel',
 };
 /** Each landmark's ground (m: kept clear of the zone's own scenery), how far behind its camp it stands, and the mobs
@@ -239,6 +241,61 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   cabin: { r: 8, back: 5.5, mobs: ['bear', 'wolf'] }, // (Brewnall, Misty Pine)
   trollruin: { r: 9, back: 6.5, mobs: ['troll', 'trollaxe', 'trollhexer'] }, // (Stranglethorn's lesser ruins)
   overlook: { r: 9.5, back: 6.5, mobs: ['wolf', 'harpy'] }, // (Gavin's Naze)
+  // Outland's (scripts/blender/lm_outland.py), each after the place named beside it:
+  hellfirecitadel: { r: 14, back: 9.5, mobs: ['orc', 'orccaster'] }, // (Hellfire Citadel)
+  felorctower: { r: 9, back: 6.0, mobs: ['orc', 'orccaster'] }, // (Broken Hill)
+  felorchold: { r: 10, back: 7.0, mobs: ['orc', 'orccaster'] }, // (Zeth'Gor, Bonechewer Ruins)
+  forgecamp: { r: 9.5, back: 6.5, mobs: ['infernal', 'felguard'] }, // (the Legion's forge camps)
+  fallenreaver: { r: 10, back: 7.0, mobs: ['infernal', 'felguard'] }, // (Expedition Point)
+  voidrift: { r: 8, back: 5.5, mobs: ['voidwalker'] }, // (Void Ridge, the Warp Fields)
+  felpool: { r: 9.5, back: 6.5, mobs: ['infernal', 'felguard'] }, // (the Pools of Aggonar)
+  felthrone: { r: 9.5, back: 6.5, mobs: ['infernal', 'felguard'] }, // (the Throne of Kil'jaeden)
+  draeneitemple: { r: 10, back: 7.0, mobs: ['lostone'] }, // (Telhamat, Telredor, Orebor)
+  draeneiruin: { r: 9, back: 6.0, mobs: ['lostone'] }, // (Sha'naar, Tuurem, the Twin Spires)
+  draeneitomb: { r: 9, back: 6.0, mobs: ['ghoul'] }, // (the Bone Wastes' tombs)
+  elftower: { r: 9.5, back: 6.5, mobs: ['nightelf'] }, // (Falcon Watch, Firewing Point)
+  maghar: { r: 10, back: 7.0, mobs: ['orc', 'orccaster'] }, // (Mag'har Post, Garadar's villages)
+  redcrystal: { r: 8, back: 5.5, mobs: ['infernal'] }, // (Fallen Sky Ridge)
+  floatkeep: { r: 8, back: 5.5, mobs: [] }, // (Shatter Point)
+  spikepost: { r: 10, back: 7.0, mobs: ['orc', 'orccaster'] }, // (the Horde's posts)
+  sporeggar: { r: 10, back: 7.0, mobs: ['crab'] }, // (Sporeggar)
+  greatshrooms: { r: 9.5, back: 6.5, mobs: ['crab'] }, // (the Lagoon, Quagg Ridge)
+  deadshrooms: { r: 9, back: 6.0, mobs: ['crab'] }, // (the Dead Mire)
+  spawnglen: { r: 9, back: 6.0, mobs: ['crab'] }, // (the Spawning Glen)
+  shroomcave: { r: 10, back: 7.0, mobs: ['crab'] }, // (Funggor Cavern)
+  coilfang: { r: 10, back: 7.0, mobs: ['naga', 'nagacaster'] }, // (Coilfang Reservoir)
+  coilpump: { r: 7.5, back: 5.0, mobs: ['naga', 'nagacaster'] }, // (the Bloodscale Grounds)
+  nagatemple: { r: 9, back: 6.0, mobs: ['naga', 'nagacaster'] }, // (Darkcrest Shore, Bloodscale Enclave)
+  brokenhuts: { r: 9, back: 6.0, mobs: ['lostone'] }, // (the Broken's hamlets)
+  shattrath: { r: 14, back: 9.5, mobs: ['lostone'] }, // (Shattrath)
+  auchindoun: { r: 12.5, back: 8.5, mobs: ['ghoul'] }, // (Auchindoun)
+  arakkoavillage: { r: 10, back: 7.0, mobs: ['harpy'] }, // (the arakkoa's veils)
+  greatoaks: { r: 9.5, back: 6.5, mobs: ['wolf'] }, // (Raastok Glade, Blackwind Lake)
+  terokkrest: { r: 8, back: 5.5, mobs: ['harpy'] }, // (Terokk's Rest)
+  halaa: { r: 11, back: 7.5, mobs: ['lostone'] }, // (Halaa)
+  oshugun: { r: 11, back: 7.5, mobs: ['voidwalker'] }, // (Oshu'gun)
+  elementthrone: { r: 11, back: 7.5, mobs: [] }, // (the Throne of the Elements)
+  ogrehall: { r: 10.5, back: 7.0, mobs: ['ogre', 'ogremage'] }, // (the ogres' holds)
+  gruullair: { r: 11, back: 7.5, mobs: ['ogre', 'ogremage'] }, // (Gruul's Lair)
+  bladespires: { r: 10, back: 7.0, mobs: ['boar'] }, // (Blade's Run, Bladespire)
+  apexis: { r: 8.5, back: 6.0, mobs: ['blackwhelp'] }, // (Ogri'la, the Crystal Spine)
+  bloodring: { r: 9.5, back: 6.5, mobs: ['ogre', 'ogremage'] }, // (the Ring of Blood)
+  ringoftrials: { r: 10, back: 7.0, mobs: ['ogre'] }, // (the Ring of Trials)
+  ancestors: { r: 9.5, back: 6.5, mobs: [] }, // (the Ancestral Grounds)
+  manakeep: { r: 10, back: 7.0, mobs: [] }, // (Kil'sorrow Fortress)
+  etherealcamp: { r: 9, back: 6.0, mobs: ['voidwalker'] }, // (the ethereals' camps)
+  manaforge: { r: 10.5, back: 7.0, mobs: ['nightelf'] }, // (the manaforges)
+  tempestkeep: { r: 12, back: 8.0, mobs: ['voidwalker'] }, // (Tempest Keep)
+  ecodome: { r: 9, back: 6.0, mobs: ['nightelf'] }, // (the eco-domes)
+  stormspire: { r: 9, back: 6.0, mobs: ['voidwalker'] }, // (the Stormspire)
+  kirinvar: { r: 9.5, back: 6.5, mobs: ['apparition'] }, // (Kirin'Var Village)
+  minetent: { r: 9, back: 6.0, mobs: ['goblin'] }, // (Trelleum Mine)
+  goblinfort: { r: 10.5, back: 7.0, mobs: ['goblin'] }, // (Cosmowrench)
+  gyrobridge: { r: 10.5, back: 7.0, mobs: ['goblin'] }, // (the Gyro-Plank Bridge)
+  blacktemple: { r: 13, back: 9.0, mobs: ['infernal', 'felguard'] }, // (the Black Temple)
+  handofguldan: { r: 12, back: 8.0, mobs: ['infernal', 'felguard'] }, // (the Hand of Gul'dan)
+  felforge: { r: 10, back: 7.0, mobs: ['infernal', 'felguard'] }, // (the Deathforge)
+  altardamnation: { r: 12, back: 8.0, mobs: [] }, // (the Altar of Damnation)
   // Northrend's (scripts/blender/lm_north.py), each after the place named beside it:
   nexus: { r: 11, back: 7.5, mobs: ['drakonid', 'blackwhelp'] }, // (the Nexus)
   utgarde: { r: 13, back: 9.0, mobs: ['vrykul'] }, // (Utgarde Keep)
@@ -457,6 +514,60 @@ const SIGHTS: Partial<Record<MarkKind, [string, Block[], [string, number][]]>> =
   quelspire: ['lm_quel_spire', [[0, 0, 4.3]], [['mw_mush', 3], ['mw_flower', 3], ['mw_bush', 1.2]]],
   loglodge: ['lm_log_lodge', [[-2.6, -1.4, 2.9], [4, -1.6, 2.9], [0.9, 1.4, 1], [-3.4, 3, 0.9], [7, -2.6, 0.7]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
   icebattle: ['lm_ice_battle', [[-3.2, -0.2, 2.4], [3.4, -1.2, 2.3]], [['rb_stone_l', 0.9]]],
+  hellfirecitadel: ['lm_hellfire_citadel', [...row(-11, 11, 0.8, 2.6), [0, 2.6, 3]], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  felorctower: ['lm_felorc_tower', [...row(-6.4, 6.4, 1.2, 1.5), [0, 1.6, 2.6]], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  felorchold: ['lm_felorc_hold', [[0.6, 2.4, 4.4], [-6, 0.6, 1.8], [3.4, -2.4, 0.9]], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  forgecamp: ['lm_forge_camp', [[0.4, 2.6, 2.8], [-4.6, 0.6, 1.3], [4.8, -0.6, 1.2], [-1.2, -2.6, 1.2]], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  fallenreaver: ['lm_fallen_reaver', [[0, 0.8, 3], ...both([[5, -4, 1.6], [2, 6, 1.4]])], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  voidrift: ['lm_void_rift', [[0, 0.4, 1.6], ...arc(0, 0, 5.2, 5.2, -50, 230, 1)], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  felpool: ['lm_fel_pool', [...both([[5, 2.6, 1.4]]), ...arc(0, 0, 6.4, 6.4, 0, 190, 1)], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  felthrone: ['lm_fel_throne', [[0, 1.8, 4], ...both([[6.2, -0.4, 1.3], [4.6, 3.6, 0.9]])], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  draeneitemple: ['lm_draenei_temple', [[0, 3.6, 2.9], ...both([[3.9, 1.6, 2.2]]), ...arc(0, 0.6, 6.7, 6.7, -64, 244, 0.8)], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  draeneiruin: ['lm_draenei_ruin', [...arc(0, 0, 6, 6, -40, 220, 1.1), [2.6, 0.8, 2]], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  draeneitomb: ['lm_draenei_tomb', [[0, 1, 5], ...both([[3, -4.2, 0.8]])], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  elftower: ['lm_elf_spire', [[0.4, 2.6, 2], [-4, 0.6, 2.3], [4.6, 0.2, 2]], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  maghar: ['lm_maghar', [[-4.4, 0.6, 2.3], [4.6, 0.2, 2.1], ...row(-1.8, 2.2, 4.2, 2), [0, -2, 0.8]], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  redcrystal: ['lm_red_crystal', [[0, 0, 3.8], ...both([[3.6, -2.8, 0.7]])], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  floatkeep: ['lm_float_keep', [[0, 0.6, 4.4]], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  spikepost: ['lm_spike_post', [[0, 2, 3], [4, -1.4, 1.4], [-2.4, -2.4, 0.9], ...arc(0, 0, 6.6, 6.6, 20, 230, 1)], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  sporeggar: ['lm_sporeggar', [[-4, 1.4, 1.5], [3.9, 1, 1.3], [0.2, 3.8, 1.8], [-6.4, 4.6, 1], [6, 4.4, 0.9]], [['mw_mush', 3], ['mw_bush', 1.2]]],
+  greatshrooms: ['lm_great_shrooms', [[0, 1.6, 1.5], [-4.6, 0.2, 1], [4.6, 0.6, 1.1], [-2.6, 4.6, 1], [2, -2.4, 0.5]], [['mw_mush', 3], ['mw_bush', 1.2]]],
+  deadshrooms: ['lm_dead_shrooms', [[0.4, 1.8, 1.4], [-4.4, 0.6, 1], [4.8, 1.2, 0.8], ...row(1.6, 6, -2.9, 0.8)], [['mw_mush', 3], ['mw_bush', 1.2]]],
+  spawnglen: ['lm_spawning_glen', [[0, 1.6, 0.9], [-4, 0.4, 0.9], [4.2, 0.8, 0.9], [-2, 4.6, 0.8], [3, 4.4, 0.8]], [['mw_mush', 3], ['mw_bush', 1.2]]],
+  shroomcave: ['lm_shroom_cave', [...both([[4.2, 2, 3], [6.4, 0.3, 1.8]]), [0, 3.6, 3.2], [-4.6, -1.8, 0.9]], [['mw_mush', 3], ['mw_bush', 1.2]]],
+  coilfang: ['lm_coilfang', [[0, 1, 4.4], ...arc(0, 1, 6.4, 6.4, -40, 220, 0.8)], [['mw_mush', 3], ['mw_bush', 1.2]]],
+  coilpump: ['lm_coil_pump', [[0, 1.4, 2.2], ...both([[4.8, -2.6, 0.8]]), [0, -3.4, 0.8]], [['mw_mush', 3], ['mw_bush', 1.2]]],
+  nagatemple: ['lm_naga_temple', [[0, 2.4, 2.8], ...both([[4.4, 0, 2.2]])], [['mw_mush', 3], ['mw_bush', 1.2]]],
+  brokenhuts: ['lm_broken_huts', [...both([[3.9, 0.6, 2.2]]), [0.2, 4.2, 2.5], [1.8, -2.8, 0.6]], [['mw_mush', 3], ['mw_bush', 1.2]]],
+  shattrath: ['lm_shattrath', [[0, 0.8, 9.6]], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  auchindoun: ['lm_auchindoun', [[0, 0.6, 7.8], ...both([[2.5, -5.6, 1.2]])], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  arakkoavillage: ['lm_arakkoa', [[-3.8, 1, 1.4], [3.8, 1.6, 1.4], [0.2, 4.8, 1.4], [-1, -2.4, 1.5], [4.6, -2.2, 1.4]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  greatoaks: ['lm_great_oaks', [[-3.4, 0.8, 2.2], [3.8, 1.8, 2.5], [0.2, 5.2, 1.9]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  terokkrest: ['lm_terokk_rest', [[0, 0.2, 0.7], ...arc(0, 0, 6, 6, -30, 210, 0.4)], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  halaa: ['lm_halaa', [[0, 0.6, 6.4], ...both([[8, -0.4, 1.2]])], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  oshugun: ['lm_oshugun', [[0, 1.6, 6.4], [-5, -4, 1.7]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  elementthrone: ['lm_element_throne', [...row(-7, 6.6, 5.4, 2.4), ...arc(0, -0.6, 4.6, 4.6, -50, 230, 0.8)], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  ogrehall: ['lm_ogre_hall', [[-3.8, 1.2, 3.1], [4, 0.8, 2.8], [0.4, 5.2, 3.3], ...both([[1.8, -2.7, 0.4]]), [4.8, -3, 0.9]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  gruullair: ['lm_gruul_lair', [...row(-7, 7, 3.4, 2.8), ...both([[3, -2.4, 0.8], [4.8, -1.2, 0.8]])], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  bladespires: ['lm_blade_spires', [[-4.6, 2, 1.6], [4.8, 1.6, 1.8], [0.2, 4.6, 1.9], ...both([[6.7, -0.7, 1]])], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  apexis: ['lm_apexis', [[0, 1.6, 1.8], [-4.2, 0, 1.2], [4.2, 0.4, 1.3], [0.6, 5, 1.3]], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  bloodring: ['lm_blood_ring', [[1.2, 2.6, 1], ...arc(0, 0, 6.4, 6.4, -70, 250, 0.7)], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  ringoftrials: ['lm_ring_trials', [...arc(0, 0.8, 5.8, 5.8, -60, 240, 1.1), ...row(-3.4, 3.4, -3.8, 1.5)], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  ancestors: ['lm_ancestors', [[0, 3, 1.9], [-3.8, 1.2, 1.6], [3.8, 1.6, 1.7], ...both([[6, -1.5, 1.1]])], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  manakeep: ['lm_kilsorrow', [[-1, 2.4, 4.8], [5, 2.8, 1.8]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  etherealcamp: ['lm_ethereal_camp', [...[-1.8, 0.2, 2.2, 4.2].map((z): Block => [-3.4, z, 1.9]), [3, 2.6, 0.7], [5.6, -0.4, 0.6], [3, -2.4, 1], [0.2, 1.6, 0.7]], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  manaforge: ['lm_manaforge', [[0, 1.4, 5], ...both([[6.8, 0.8, 1.2]])], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  tempestkeep: ['lm_tempest_keep', [...arc(0, 0, 5.6, 5.6, -50, 230, 0.9)], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  ecodome: ['lm_eco_dome', [[-1.8, 1.4, 0.7], [2.2, 2, 0.7], [0.6, -1.4, 0.5], ...arc(0, 0, 6.5, 6.5, -50, 230, 0.5)], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  stormspire: ['lm_stormspire', [[0, 0.8, 5.6]], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  kirinvar: ['lm_kirinvar', [[0, 1.4, 4.2], [-5.4, -0.6, 1.9], [5.6, 0.2, 1.9]], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  minetent: ['lm_mine_tent', [...both([[3.3, 3.1, 2.9], [5.6, 1.1, 1.7]]), [0, 4, 3.1], [4.2, -2, 0.9]], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  goblinfort: ['lm_goblin_fort', [[0, 0.8, 6.4], ...row(3, 4.6, -6.3, 0.8)], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  gyrobridge: ['lm_gyro_bridge', [...both([[6.4, 0.4, 3], [8.2, 2.2, 1.6]]), ...row(-3, 3, 0.4, 1.5)], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  blacktemple: ['lm_black_temple', [...row(-9, 9, 2, 2.6), ...both([[3.6, -2.6, 1.2], [6.8, -1.6, 1]])], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  handofguldan: ['lm_hand_guldan', [[0, 1.6, 7.2], [-1, -6.6, 1.8], [5.8, -4.6, 1.4], [-6, -4, 1.4]], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  felforge: ['lm_death_forge', [...arc(0, 0.6, 5.8, 5.8, -50, 230, 1.6), [2.8, 2.8, 1.8], [-3, 0.2, 1.8]], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
+  altardamnation: ['lm_altar_damnation', [...both([[4.6, 2.2, 2.2], [3.6, -1.6, 1.2]]), [0, 1.6, 2.3], [0, 7.2, 4.4]], [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]]],
 };
 
 /** A landmark's pieces, round its middle, its front (rot) toward its camp and the flight point beyond. */

@@ -205,6 +205,10 @@ COATS = {
     'archavon': ('giant', [
         (dict(hue=(60, 110), sat=(.4, 1)), ['2c1c10', '6c5038', 'a88c68'], .9),
         (dict(val=(.12, 1)), ['0c1014', '38444c', '74868c', 'b4c4c4'], .95)]),
+    # Outland's. Dimensius: void-violet, his bindings dark crimson and silver.
+    'dimensius': ('voidwalker', [
+        (dict(hue=(190, 290), sat=(.15, 1)), ['04020c', '1a1040', '44289c', 'a884ff'], 1),
+        (dict(hue=(10, 60), sat=(.3, 1)), ['24040c', '78182c', 'c04858', 'f0d8dc'], 1)]),
     # Alzzin: green skin, rust-red fur and mane.
     'alzzin': ('satyr', [
         (dict(hue=(345, 9), sat=(.45, 1)), ['0e2014', '2e5638', '5e8a5c', '9cb88c'], 1.15),

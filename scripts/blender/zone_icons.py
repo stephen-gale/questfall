@@ -67,6 +67,14 @@ ZONE_ICONS = {
     'icecrown':         ('#38a0d0', '#04121e', '#a0f0ff', '#8a94a8', 0.15, None),  # the helm
     'crystalsong':      ('#b05ae0', '#1a0830', '#f4d0ff', '#e0a0ff', 0.6, None),   # crystal
     'wintergrasp':      ('#d06040', '#240c08', '#ffd8c8', '#c0b0a0', 0.08, None),  # siege tower
+    # Outland's
+    'hellfire':         ('#d83a1a', '#2c0604', '#ffc0a0', '#90e040', 0.5, None),  # the portal
+    'zangarmarsh':      ('#3a70d8', '#060e30', '#c0e0ff', '#ffa050', 0.3, None),  # mushrooms
+    'terokkar':         ('#3a8a70', '#04201a', '#c0fff0', '#b0608c', 0.08, None),  # raven
+    'nagrand':          ('#a8c040', '#1a2404', '#fcffc0', '#c8a060', 0.08, None),  # floating isles
+    'bladesedge':       ('#e07a30', '#2a1004', '#ffd8a8', '#a87a58', 0.08, None),  # ogre
+    'netherstorm':      ('#a040e8', '#14042c', '#f4c8ff', '#f090ff', 0.6, None),  # the storm
+    'shadowmoon':       ('#58a828', '#081404', '#d8ffa0', '#90f030', 0.4, None),  # the volcano
     'silithus':         ('#d8a840', '#2a1c04', '#fff0b0', '#9a7ab8', 0.08, None),  # scarab-beetle
     'moonglade':        ('#5ab0a0', '#06201e', '#c8fff0', '#e0f0f0', 0.08, None),  # stag-head
     'ragefire':         ('#f0601a', '#2c0804', '#ffc080', '#f09040', 0.5, None),  # fire-bowl
