@@ -94,7 +94,8 @@ hit's loudness (measured from `sfx.ogg`; re-measure after rebuilding the sprite)
 
 **In the game (2026-12-16):** `setAmbience` in `src/ui/audio.ts`, called each frame from main.ts with the ground and
 how far the nearest camp fire and church are. Each kind of ground loops a 30 s bed (`public/sounds/amb_<ground>.ogg`,
-32 kHz mono, cut and cross-faded by `AMBIENCE` in `scripts/build-sfx.py`; loaded when first needed); `amb_fire.ogg`
+32 kHz mono, cut and cross-faded by `AMBIENCE` in `scripts/build-sfx.py`; loaded when first needed;
+a ground without one borrows another's, `AMB_OF`, checked by `audio.test.ts`); `amb_fire.ogg`
 crackles louder within 16 m of a camp fire; the abbey bells (`a_bells`) toll softly and far off every 2½-4½ minutes in the
 city; all ambience halved again on 2026-12-17 (Steve: still too loud; `AMB_VOLUME` 0.28); the city and the home screens
 are kept calmer still (`CALM`: ambience at 60% of that with the highs rolled off
