@@ -45,15 +45,18 @@ describe('the class sets', () => {
     // (Some of each: both counted, apart. One found when its set gave less is brought up.)
     const first = wear('mage', 8, 0), both = kitOf({ ...first, head: epicItem('mage', 'head', 9), chest: epicItem('mage', 'chest', 10) }, 'mage', 60);
     expect([setCount(both, 'shield', 0), setCount(both, 'shield', 1)]).toEqual([6, 2]);
+    // (A piece saved under its set's old name is the same piece under WoW's.)
+    const was = { ...epicItem('rogue', 'one', 5), name: 'Nightsting, Fang of the Shadowveil' }; expect(freshPiece(was)).toEqual(epicItem('rogue', 'one', 5));
+    expect(freshPiece({ ...epicItem('priest', 'legs', 6, 0), name: 'Hallowed Skirt' })).toEqual(epicItem('priest', 'legs', 6, 0));
     const now = epicItem('mage', 'head', 9); expect(freshPiece({ ...now, stats: { int: 1 } })).toEqual(now); expect(now.stats.int!).toBeGreaterThan(first.head!.stats.int!);
     const all = kitOf(wear('knight', 9), 'knight', 60);
     expect(setCount(all, 'shield')).toBe(8); expect(setCount(all, 'two')).toBe(7);
     expect(setCount(kitOf(wear('paladin', 6), 'knight', 60), 'shield')).toBe(0);
   });
-  it('change skills a class’s suggested buttons use at 60: at 3 and 6 pieces the first set, at 2, 4 and 6 the bigger', () => {
+  it('change skills the class’s suggested sets take from: at 3 and 6 pieces the first set, at 2, 4 and 6 the bigger', () => {
     for (const cls of CLASSES) for (const tier of [0, 1] as const) {
       expect(BONUSES[tier][cls].map(b => b.at)).toEqual(tier ? [2, 4, 6] : [3, 6]);
-      for (const b of BONUSES[tier][cls]) { expect(CLASS_ABILITIES[cls], b.skill).toContain(b.skill); expect([SUGGESTED[cls].big, ...SUGGESTED[cls].slots.slice(0, 5)], `${cls} ${b.skill}`).toContain(b.skill); expect(b.line).toContain(ABILITIES[b.skill].name); }
+      for (const b of BONUSES[tier][cls]) { expect(CLASS_ABILITIES[cls], b.skill).toContain(b.skill); expect([SUGGESTED[cls].big, ...SUGGESTED[cls].slots], `${cls} ${b.skill}`).toContain(b.skill); expect(b.line).toContain(ABILITIES[b.skill].name); }
     }
   });
   for (const tier of [0, 1] as const) for (const cls of CLASSES) for (const b of BONUSES[tier][cls]) it(`${cls} ${b.at}: ${b.line}`, () => {

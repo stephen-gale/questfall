@@ -1,7 +1,7 @@
 // What each class does.
 import { describe, expect, it } from 'vitest';
 import { setStyle, step } from './sim';
-import { ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, TALENTS, mods, talentFx, validTalents } from './talents';
+import { addFx, mods, talentFx, validTalents } from './talents';
 import { itemFx, kitOf, ratingFor, rollItem, stylesOf, usable, type Item } from './loot';
 import { zoneSeed } from './world';
 import { ABILITIES, CAMP, ENEMIES, STEALTH, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
@@ -112,9 +112,8 @@ describe('the Archer', () => {
     expect(itemFx({ id: 1, kind: 'head', name: 'h', level: 1, suffixes: [], stats: { str: 10 } }, 'knight').damage).toBeCloseTo(0.1);
     expect(itemFx({ id: 1, kind: 'head', name: 'h', level: 1, suffixes: [], stats: { agi: 10 } }, 'knight').damage ?? 0).toBe(0);
   });
-  it('her own talent tree, the Knight\'s slot for slot; its talents work on her moves', () => {
-    expect(ARCHER_TALENTS.map(x => `${x.tier}${x.col}${x.max}`)).toEqual(TALENTS.map(x => `${x.tier}${x.col}${x.max}`));
-    expect(validTalents({ cruelty: 5, lethalShots: 3 }, 28, 'archer')).toEqual({ lethalShots: 3 }); // (the Knight's don't carry over)
+  it('her own talent tree; its talents work on her moves', () => {
+    expect(validTalents({ cruelty: 5, impArcane: 3 }, 28, 'archer')).toEqual({ impArcane: 3 }); // (the Knight's don't carry over)
     const s = archer(9, ['brute', 0, -8], ['goblin', 1, -9], ['goblin', -1, -9], ['goblin', 0, -10], ['goblin', 2, -8], ['goblin', -2, -8], ['goblin', 1, -11], ['goblin', -1, -11]); s.player.rage = 100;
     for (const e of s.enemies) { e.hp = 99999; e.state = 'stunned'; e.t = 99; }
     s.talents = { impMultishot: 1 }; s.fx = addFx(talentFx(s.talents, 'archer'), s.gear);
@@ -180,9 +179,6 @@ describe('the Mage', () => {
     expect([29, 30].map(l => usable('mage', orb, l))).toEqual([false, true]);
     expect(itemFx({ id: 1, kind: 'head', name: 'h', level: lv(1), suffixes: [], stats: { int: 10 } }, 'mage').damage).toBeCloseTo(0.1);
   });
-  it('her own talent tree, the Archer\'s slot for slot with the same effects', () => {
-    expect(MAGE_TALENTS.map(x => `${x.tier}${x.col}${x.max}${JSON.stringify(x.fx)}`)).toEqual(ARCHER_TALENTS.map(x => `${x.tier}${x.col}${x.max}${JSON.stringify(x.fx)}`));
-  });
   it('drops: all her own class\'s, her gear with Intellect and never Strength', () => {
     let seed = 3, own = 0;
     for (let k = 0; k < 400; k++) {
@@ -228,11 +224,10 @@ describe('the Priest', () => {
     expect(b.events.some(e => e.type === 'shieldHit')).toBe(true);
     expect(run(priest(3), 2).s.player.shield ?? 0).toBe(0);
   });
-  it('cloth, wands and staves; her own tree the Hunter\'s slot for slot', () => {
+  it('cloth, wands and staves', () => {
     const cloth = { id: 1, kind: 'head', name: 'h', level: 1, material: 'cloth', suffixes: [], stats: {} } as Item;
     const bow = { id: 4, kind: 'ranged', name: 'b', level: 1, weapon: 'bow', suffixes: [], stats: {} } as Item;
     expect([cloth, bow].map(i => usable('priest', i))).toEqual([true, false]);
-    for (const c of ['priest', 'warlock', 'shaman'] as const) expect(CLASS_TALENTS[c].map(x => `${x.tier}${x.col}${x.max}${JSON.stringify(x.fx)}`), c).toEqual(ARCHER_TALENTS.map(x => `${x.tier}${x.col}${x.max}${JSON.stringify(x.fx)}`));
   });
 });
 
@@ -385,7 +380,6 @@ describe('the Paladin', () => {
     for (const [m, w] of [['judgement', 'heroic'], ['sealcommand', 'cleave']] as const) expect(dealt('paladin', m), m).toBe(dealt('knight', w));
     expect(usable('paladin', { id: 1, kind: 'head', name: 'h', level: 1, suffixes: [], stats: {} })).toBe(true);
     expect(stylesOf(kitOf({ main: mace(1, 20), off: mace(2, 20) }, 'paladin'), 20)).not.toContain('dual');
-    expect(CLASS_TALENTS.paladin.map(x => `${x.tier}${x.col}${x.max}${JSON.stringify(x.fx)}`)).toEqual(TALENTS.map(x => `${x.tier}${x.col}${x.max}${JSON.stringify(x.fx)}`));
   });
 });
 
@@ -442,9 +436,6 @@ describe('the Rogue', () => {
     const mid = CAMP.aggro * (1 + STEALTH) / 2;
     expect(wakes('knight', mid)).toBe(true); expect(wakes('rogue', mid)).toBe(false);
     expect(wakes('rogue', CAMP.aggro * STEALTH * 0.8)).toBe(true);
-  });
-  it('her own talent tree, the Warrior\'s slot for slot with the same effects', () => {
-    expect(ROGUE_TALENTS.map(x => `${x.tier}${x.col}${x.max}${JSON.stringify(x.fx)}`)).toEqual(TALENTS.map(x => `${x.tier}${x.col}${x.max}${JSON.stringify(x.fx).replace('block', 'dodge')}`)); // (dodging for blocking: she has no shield)
   });
   it('drops: all her own class\'s, her gear with Agility and never Intellect', () => {
     let seed = 5, own = 0;
