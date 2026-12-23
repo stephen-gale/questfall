@@ -148,18 +148,21 @@ export function enemyFigure(type: EnemyType, coat = 0): Figure {
 /** Which coat an enemy wears, where its kind comes in several (the kodo herds: KODO_COATS): by its camp and its place
  *  in it. A herd's kodos stand in camps side by side, numbered in turn, so stepping 5 of the 6 coats a camp gives each of
  *  them a different one. */
-export const coatOf = (e: Enemy) => e.type === 'kodo' ? (e.camp * 5 + (e.slot ?? e.id)) % KODO_COATS.length : DRAGONSPAWN.has(e.type) ? COLOURS.indexOf(flight) : e.type === 'borer' ? borer : 0;
+export const coatOf = (e: Enemy) => e.type === 'kodo' ? (e.camp * 5 + (e.slot ?? e.id)) % KODO_COATS.length : DRAGONSPAWN.has(e.type) ? COLOURS.indexOf(flight) : ZONE_COATS[e.type]?.in[coatZone] ?? 0;
 /** The dragonspawn wear their zone's flight's colours (tuning.ts FLIGHTS): the zone being drawn's, set as it's drawn. */
 const DRAGONSPAWN = new Set<EnemyType>(['dragonspawn', 'wyrmkin', 'scalebane']), COLOURS: Flight[] = ['green', 'red', 'blue', 'black'];
 let flight: Flight = 'green';
-/** The borers' coats, by zone, as WoW's: slate but for Ragefire's Earthborers, the Sunken Temple's Murk Worms and Desolace's Rock Borers. */
-const BORERS: ModelKey[] = ['borer', 'borer_red', 'borer_teal', 'borer_green'], BORER_IN: Record<string, number> = { ragefire: 1, sunkentemple: 2, desolace: 3 };
-let borer = 0;
-export const setFlight = (zoneKind: string) => { flight = flightOf(zoneKind); borer = BORER_IN[zoneKind] ?? 0; };
+/** The kinds that wear one coat a zone, as WoW's: the first is the model's own, worn wherever `in` names no other. */
+const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<string, number> }>> = {
+  borer: { coats: ['borer', 'borer_red', 'borer_teal', 'borer_green'], in: { ragefire: 1, sunkentemple: 2, desolace: 3 } }, // (Earthborers, Murk Worms, Rock Borers)
+  lasher: { coats: ['lasher', 'lasher_green', 'lasher_gold'], in: { wailingcaverns: 1, maraudon: 2 } }, // (Deviate Lashers, Constrictor Vines)
+};
+let coatZone = '';
+export const setFlight = (kind: string) => { flight = flightOf(kind); coatZone = kind; };
 /** The model an enemy is drawn with, and how tall if not its own height. */
 export function enemyModel(type: EnemyType, coat = 0): [ModelKey, number?] {
   if (DRAGONSPAWN.has(type)) return [(coat ? `${type}_${COLOURS[coat]}` : type) as ModelKey];
-  if (type === 'borer') return [BORERS[coat]];
+  const zc = ZONE_COATS[type]; if (zc) return [zc.coats[coat]];
   if (type === 'kodo') return [KODO_COATS[coat % KODO_COATS.length]];
   return type === 'chieftain' ? ['brute', 3.6] : type === 'guard' ? ['brute', 2.8]
     : type === 'lich' ? ['skelmage', 4.2] : type === 'wyrm' ? ['blackwyrm', 8.0] : type === 'hag' ? ['witch', 3.6] : type === 'thunderhoof' ? ['bull', 3.4] : type === 'witchdoctor' ? ['tribal', 3.6] : type === 'matriarch' ? ['harpycaster', 3.9] : type === 'tyrantking' ? ['trex', 6.2] : type === 'nightwarden' ? ['nightelf', 3.8] : type === 'warlord' ? ['foresttroll', 3.8] : type === 'jadelord' ? ['satyr', 3.8] : isBoss(type) && !guardianOf(type) ? [type as ModelKey, 3.6] : [type as ModelKey];
@@ -182,6 +185,7 @@ const lightOf = (seed: number): DungeonKind => { const z = zone(seed); return z.
 
 type Ways = { idle: string; run: string; hurt: string; stun: string; death: string; spawn?: string; walk?: string; runScale: number };
 const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId>, Ways> = {
+  lasher: { idle: 'Idle', run: 'Creep', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
   borer: { idle: 'Idle', run: 'Crawl', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
   grub: { idle: 'Idle', run: 'Crawl', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
   grubdevourer: { idle: 'Idle', run: 'Crawl', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 },

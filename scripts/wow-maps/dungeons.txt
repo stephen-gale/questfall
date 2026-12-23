@@ -41,7 +41,7 @@ o 11,40,9,9 ooze|Crag of the Everliving|sunken
 c 4 14,48 15,54
 o 15,55,4,4 -|Mutanus's Pit|treasure
 c 5 50,46 56,48
-o 56,51,6,6 windserpent|The Coiled Grotto
+o 56,51,6,6 lasher|The Coiled Grotto
 c 5 56,56 57,60
 o 57,65,8,8 snake|Lord Pythas's Den|spidernest
 o 54,75,4,5 spiderlurker|The Webbed Dead End
@@ -53,7 +53,7 @@ o 66,43,6,5 windserpent|Verdan's Bough
 c 4 70,48 74,42 76,37
 o 82,40,8,7 sailback|Lord Serpentis's Terrace|greattotem
 c 4 82,46 80,53
-o 79,55,6,5 ooze|The Dripping Fork
+o 79,55,6,5 lasher|The Dripping Fork
 c 4 82,58 88,60
 o 88,62,8,6 windserpent|Skum's Wallow|bonepit
 c 4 88,66 90,69
@@ -406,7 +406,7 @@ o 67,14,8,8 satyr|The Orange Crystal Way|crystals
 c 4 60,12 58,10
 o 57,6,6,5 centaur|Khan Kolk's Rest|kodograve
 c 4 55,12 50,16 46,16
-o 43,18,6,4 treant|The Noxxious Bough
+o 43,18,6,4 lasher|The Noxxious Bough
 c 4 54,16 54,22
 o 52,26,11,6 ooze|Noxxion's Hollow|oozepit
 c 4 62,18 66,22
@@ -416,7 +416,7 @@ o 80,31,6,5 satyr|Vyletongue's Seat|felcircle
 c 4 66,31 60,34
 o 56,37,8,5 imp|Lord Vyletongue's Court
 c 5 42,26 36,30
-o 35,34,5,7 fencreeper|The Poison Falls
+o 35,34,5,7 lasher|The Poison Falls
 c 5 36,40 38,44
 o 38,54,10,9 rockelemental|Earthsong Falls|stonecircle
 o 25,54,7,8 basilisk|The Thorn Garden|bonepit
@@ -598,7 +598,7 @@ c 5 40,61 40,64
 r 40,69,6,6 satyrcaster|Lethtendris's Web|webnest
 c 5 34,69 30,69
 c 5 45,56 54,54
-r 68,54,14,6 fencreeper|The Conservatory|orchard
+r 68,54,14,6 lasher|The Conservatory|orchard
 o 48,72,5,5 satyr|The Side Garden|treasure
 c 5 45,71 46,72
 c 5 80,54 86,58
