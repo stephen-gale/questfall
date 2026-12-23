@@ -170,6 +170,7 @@ body.menu #lootfeed, body.fallen #lootfeed { display: none; }
   box-shadow: inset 0 1px 2px #000a, 0 0 0 1px #d6b25a, 0 0 0 2px #6a4c18d0, 0 1px 4px #000a; }
 .plate .pb i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--sheen), linear-gradient(#e23a26, #b0200f 55%, #6e0e06); transition: width .15s ease-out; }
 .plate.neutral .pb i { background: var(--sheen), linear-gradient(#f2d43a, #c8a414 55%, #7e6608); }
+.plate.rival .nm, .plate.rival.tgt .nm, #target .info > #tgtname.rival { color: #ff4b3a; }
 .plate .lv { position: absolute; left: calc(100% + 1px); top: -2px; min-width: 15px; height: 12px; padding: 0 2px; border-radius: 0 3px 3px 0; display: grid; place-items: center;
   font: 10px/1 var(--title); background: linear-gradient(#3a2c1c, #160f08); box-shadow: 0 0 0 1px #d6b25a, 0 0 0 2px #6a4c18d0, 0 1px 4px #000a; text-shadow: 0 1px 2px #000e; }
 .plate .lv svg { width: 10px; height: 10px; display: block; } .plate .lv svg path { fill: currentColor; }
@@ -1400,3 +1401,4 @@ body.bigonly #ghost span { font-size: 17px; }
 /* Blows left of what a skill readied (Skill.next), on its button. */
 .btn[data-n]:not([data-n=""])::after { content: attr(data-n); position: absolute; right: 5px; bottom: 5px; z-index: 3; min-width: 20px; height: 20px; border-radius: 10px; display: grid; place-items: center; font: 700 14px/1 var(--body); color: #ffe08a; background: #0b0a0cee; border: 1px solid #c9a862; box-sizing: border-box; pointer-events: none; }
 .btn.strike[data-n]:not([data-n=""])::after { right: 10px; bottom: 10px; }
+#banner small .nw { white-space: nowrap; }

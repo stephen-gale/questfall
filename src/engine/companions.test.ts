@@ -9,10 +9,10 @@ import { idle, arena } from './testkit';
 const drops = COMPANION_IDS.flatMap(id => { const f = COMPANIONS[id].from; return f.by === 'drop' ? [{ id, f }] : []; });
 describe('companions', () => {
   it('each drop comes from foes there are, in a zone that has them', () => {
-    const live = ZONES.map(z => ({ z, types: new Set(zone(zoneSeed(1, z)).camps.flatMap(c => c.enemies)) }));
+    const laid = new Map<string, Set<string>>(), types = (z: (typeof ZONES)[number]) => { let t = laid.get(z); if (!t) laid.set(z, t = new Set(zone(zoneSeed(1, z)).camps.flatMap(c => c.enemies))); return t; }; // (laid out only as far as it takes to find each)
     for (const { id, f } of drops) {
       for (const t of f.types) expect(FOES, `${id}: ${t}`).toContain(t);
-      expect(live.some(l => (!f.zones || f.zones.includes(l.z)) && !f.not?.includes(l.z) && f.types.some(t => l.types.has(t))), id).toBe(true);
+      expect(ZONES.some(z => (!f.zones || f.zones.includes(z)) && !f.not?.includes(z) && f.types.some(t => types(z).has(t))), id).toBe(true);
       expect(COMPANIONS[id].who, id).toBeTruthy();
     }
   });
