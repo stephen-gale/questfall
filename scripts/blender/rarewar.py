@@ -13,29 +13,40 @@ import rarekit as R
 from gnollkit import V
 BOTH = (1, -1)
 
-def plate(sw, h, d, across, L, w, t=.09, off=.06, shape=(.7, 1, 1, .95, .55)):
-    if h: R.board(sw, R.Hit(h.p + h.n * off - V(*d).normalized() * L * .5, h.n, h.w), d, across, L, w * 2, t, shape)
-def rivets(h, d, L, n=3):
-    if h:
-        for i in range(n): R.sac('rivet', R.Hit(h.p + h.n * .13 + V(*d).normalized() * L * ((i + .5) / n - .5), h.n, h.w), .055, .3)
+def wrap(sw, at, us, vs, off=.09, t=.07, lift=.0):
+    """A plate beaten to the body: at(u, v) gives the skin (a Hit) at each corner of a grid, the plate standing `off` it."""
+    H = [[at(u, v) for v in vs] for u in us]
+    if any(h is None for r in H for h in r): return
+    n, m = len(us), len(vs); mid = H[n // 2][m // 2]; nn = [[(h.n + mid.n).normalized() for h in r] for r in H]; k = lambda i: off + lift * i / (n - 1)
+    P = [H[i][j].p + nn[i][j] * (k(i) + t) for i in range(n) for j in range(m)] + [H[i][j].p + nn[i][j] * (k(i) - .05) for i in range(n) for j in range(m)]; o = n * m; F, U = [], []; uv = lambda i, j: R.K.swatch_uv(R.swatches[sw], i / (n - 1), j / (m - 1))
+    for i in range(n - 1):
+        for j in range(m - 1): c = (i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1); F += [tuple(x * m + y for x, y in c), tuple(o + x * m + y for x, y in c[::-1])]; U += [[uv(*x) for x in c], [uv(*x) for x in c[::-1]]]
+    rim = [(i, 0) for i in range(n)] + [(n - 1, j) for j in range(1, m)] + [(i, m - 1) for i in range(n - 2, -1, -1)] + [(0, j) for j in range(m - 2, 0, -1)]
+    for p, q in zip(rim, rim[1:] + rim[:1]): a, b = p[0] * m + p[1], q[0] * m + q[1]; F.append((a, o + a, o + b, b)); U.append([uv(*p), uv(*p), uv(*q), uv(*q)])
+    R.part(sw).add(P, F, U, mid.w)
+    for i, j in ((0, m // 2), (n - 1, m // 2)): h = H[i][j]; e = (mid.p - h.p) * .22; R.sac('rivet', R.Hit(h.p + e + nn[i][j] * (k(i) + t), nn[i][j], mid.w), .06, .3)
+
+def flank(s, y, z, v):
+    """The side of him at (y + v, z); past the edge of a leg, on level with its edge."""
+    for q in (1, .6, .3, 0):
+        h = R.side(s, y + v * q, z)
+        if h and h.p.x * s > .2: return R.Hit(h.p + V(0, v * (1 - q), 0), h.n, h.w)
 
 def warboar():
     R.coat((dict(hue=(0, 60), sat=(.05, .5)), ['2a1408', '8c4a20', 'c8803c', 'eec088'], 1.1), (dict(sat=(0, .06), val=(.4, 1)), ['7c3c18', 'b86c34', 'e0a468'], 1.0))
-    R.swatch('steel', '48586c', 'c4d4e0', rim='7e90a4'); R.swatch('edge', '28303c', '8494a8'); R.swatch('rivet', '8896a8', 'f0f4f8'); R.swatch('tusk', '8c7048', 'fffbec', bands=3); R.swatch('strap', '3c2010', '80502c'); R.swatch('bristle', '0c0e16', '3c4456')
+    R.swatch('steel', '3c4a5c', '8ea0b2', rim='c0d0dc'); R.swatch('edge', '24507c', '4c94c8'); R.swatch('rivet', '7c8a9c', 'dce4ec'); R.swatch('tusk', '8c7048', 'fffbec', bands=3); R.swatch('strap', '3c2010', '80502c'); R.swatch('bristle', '0c0e16', '3c4456')
     for i, y in enumerate(np.linspace(-3.2, 1.0, 13)): R.feather('bristle', R.top(0, y), (0, .5, 1), 1.75 * (1 - abs(i - 4) / 14), .26, (0, 1, -.4), t=.1)
-    # Along the spine, lapped plates either side of the crest, a scalloped edge hanging from them.
-    for i, y in enumerate(np.linspace(-2.2, 2.0, 7)):
-        for s in BOTH:
-            h = R.round_((0, y, 2.7), (s * .85, 0, 1)); plate('steel', h, (s * .8, 0, -.72), (0, 1, 0), 1.3, .36, .1, .1); rivets(h, (0, 1, 0), .5, 2)
-    # Shields at shoulder and haunch, and greaves.
+    # Along the back, bands beaten to it and lapped, either side of the crest.
+    for i, y in enumerate(np.linspace(-1.95, 2.0, 7)):
+        for s in BOTH: wrap('steel', lambda u, v: R.round_((0, v, 2.6), (s * math.sin(math.radians(u)), 0, math.cos(math.radians(u)))), (14, 28, 42, 56, 68), (y - .3, y, y + .34), .07 + .03 * (i % 2), lift=.06)
+    # Shields at shoulder and haunch, a strap round the leg under each.
     for s in BOTH:
-        for y, z, L, w in ((-1.95, 1.75, 1.35, .52), (1.95, 2.0, 1.45, .56)):
-            h = R.side(s, y, z); plate('steel', h, (0, 0, -1), (0, 1, 0), L, w, .12, .12, (.8, 1, 1, .85, .45)); h and plate('edge', R.Hit(h.p + h.n * .1, h.n, h.w), (0, 0, -1), (0, 1, 0), L * .55, w * .42, .1, .12, (.2, 1, .7, .9, .1)); rivets(h, (0, 0, 1), L * .8, 2)
-            for dz in (.45, -.4): h2 = R.side(s, y, z + dz); h2 and R.board('strap', R.Hit(h2.p + h2.n * .04 + V(0, -.62, 0), h2.n, h2.w), (0, 1, 0), (0, 0, 1), 1.25, .08, .06)
-    # The mask: brow, cheeks and a bar down the snout.
-    for y, L, w in ((-3.55, .9, .5), (-4.25, .95, .42), (-4.95, .85, .34)): h = R.top(0, y); plate('steel', h, (0, -1, -.35), (1, 0, 0), L, w, .1, .05); rivets(h, (1, 0, 0), .5, 2)
+        for y, z, w, h in ((-1.95, 1.8, .42, .5), (1.95, 2.1, .42, .5)):
+            wrap('steel', lambda u, v: flank(s, y, z + u * h, v * (1 - .3 * max(0, -u))), (1, .4, -.3, -1), (-w, 0, w), .14, .09); wrap('edge', lambda u, v: flank(s, y, z + u * h, v), (.45, 0, -.45), (-.16, 0, .16), .25, .03)
+    # The mask: brow and cheeks, and a bar down the snout.
+    wrap('steel', lambda u, v: R.top(v * (1.15 + u * .22), u), (-3.25, -3.6, -3.95), (-.72, -.36, 0, .36, .72), .05, .06); wrap('steel', lambda u, v: R.top(v, u), (-3.9, -4.3, -4.75, -5.2), (-.34, 0, .34), .08, .06)
     for s in BOTH:
-        h = R.side(s, -3.75, 2.1); plate('steel', h, (0, -1, -.35), (0, .3, 1), 1.15, .3, .1, .05, (.4, 1, .75, .9, .5)); h = R.side(s, -4.9, 1.6); plate('edge', h, (0, -1, -.2), (0, .3, 1), .8, .13, .1, .05)
+        wrap('steel', lambda u, v: R.side(s, u, 2.0 + .18 * (u + 3.6) + v), (-3.45, -3.8, -4.2), (-.2, 0, .2), .05, .06)
         R.horn('tusk', R.on('Head', (s * .6, -4.95, 1.2)), [(-s * .15, 0, -.1), (s * .4, -.2, .1), (s * .6, -.4, .7), (s * .42, -.55, 1.35)], .2, 8, 8); R.horn('tusk', R.on('Head', (s * .62, -4.4, 1.25)), [(-s * .15, 0, -.1), (s * .4, -.1, .1), (s * .6, -.3, .5), (s * .5, -.4, .95)], .16, 8, 7)
 
 def felsteed():

@@ -113,6 +113,7 @@ const KIND: Record<string, [VoiceFamily, number]> = Object.fromEntries([
   ...F('rock', 'frostgiant', 0.7),
   ...F('water', 'iceelemental', 0.8),
   ...F('bug', 'scarab'),
+  ...F('trex', 'corehound', 1.15), ...F('bug', 'silithidcolossus', 0.6), ...F('dragon', 'manawyrm', 1.5), ...F('undead', 'anubisath', 0.65), ...F('undead', 'eredar', 0.75),
   ...F('trex', 'threshadon', 1.25),
   ...F('cat', 'wyvern', 0.8),
   ...F('tree', 'treant treantcaster thornhulk sporeking mushbrute'),

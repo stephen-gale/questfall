@@ -152,11 +152,11 @@ def paint(P):
         col = P.hide(d, m, l, 3.2); ribs = (.5 + .5 * np.cos((P.y + .15 * P.z) * math.tau / .2)) ** 3 * ss(-.75, -.5, P.y) * ss(.35, .15, P.y) * ss(1.2, 1.4, P.z) * ss(2.0, 1.75, P.z); col = mix(col, d, ribs * .35)
         col = mix(col, pale, ss(.2, -.7, P.up) * .55 + ss(.35, .1, P.z) * .4) * P.occ
         fold = np.exp(-((np.sin((f * 1.2 + u * 1.4) * 34)) / .28) ** 2) * ss(.42, .2, f) * ss(-.05, .1, u); face = mix(col, d, fold * .4); face = mix(face, dark, ss(.3, .44, f + (n2 - .5) * .12) * .8); face = mix(face, dark, np.exp(-((f - .3) / .09) ** 2 - ((u - .05) / .06) ** 2) * .7)
-        return P.layer(col, [(HEAD, face), (TAIL, P.hide(d, m, l) * P.occ), (EAR, mix(m, dark, .45 + .4 * P.g) * P.occ), (NOSE, rgb(22, 18, 20) * (.7 + .6 * ss(.2, 1, P.up))), (TOOTH, mix(rgb(206, 178, 130), rgb(255, 248, 226), P.g)), (CLAW, mix(rgb(30, 26, 26), rgb(110, 96, 84), P.g)), (EYE, rgb(236, 176, 70) * np.ones_like(col))])
+        return P.layer(col, [(HEAD, face), (TAIL, P.hide(d, m, l) * P.occ), (EAR, mix(m, dark, .45 + .4 * P.g) * P.occ), (NOSE, rgb(22, 18, 20) * (.7 + .6 * ss(.2, 1, P.up))), (TOOTH, mix(rgb(206, 178, 130), rgb(255, 248, 226), P.g)), (CLAW, mix(rgb(30, 26, 26), rgb(110, 96, 84), P.g)), (EYE, rgb(46, 26, 16) if FORM == 'mastiff' else rgb(236, 176, 70) * np.ones_like(col))])
     rock, lit, deep = rgb(62, 52, 54), rgb(116, 100, 98), rgb(26, 20, 24); hot, gold = rgb(236, 84, 18), rgb(255, 196, 60)
     c1 = np.abs(np.sin(P.noise(2.6, 4, 5) * 17)); crack = ss(.34, .08, c1); col = P.hide(deep, rock, lit, 4.0); col = mix(col, hot * np.ones_like(col), crack * .95); col = mix(col, gold * np.ones_like(col), ss(.12, .0, c1) * .8)
     col = mix(col, hot * (.7 + .5 * n1), ss(-.1, -.75, P.up) * .65)
     plate = mix(deep, rock, ss(.0, .5, P.g)); plate = mix(plate, lit, ss(.5, 1, P.g) * .55 + .35 * np.clip(P.up, 0, 1)); plate = mix(plate, hot, ss(.22, .0, P.g) * .7) * (.85 + .3 * n2)
     fl = mix(mix(rgb(196, 34, 10), rgb(255, 136, 22), ss(0, .42, P.g)), rgb(255, 232, 100), ss(.35, .85, P.g))
     return P.layer(col, [(TAIL, col), (HEAD, col), (PLATE, plate), (MANE, fl), (TOOTH, mix(rgb(120, 92, 70), rgb(244, 226, 190), P.g)), (MOUTH, mix(rgb(130, 24, 8), hot, .5) * np.ones_like(col)), (CLAW, mix(rgb(24, 20, 22), rgb(96, 84, 80), P.g)), (EYE, rgb(255, 226, 90) * np.ones_like(col))])
-N.finish(FORM, parts, paint, glow=(EYE, MANE, MOUTH) if CORE else (EYE,), strength=.5)
+N.finish(FORM, parts, paint, glow=(EYE, MANE, MOUTH) if CORE else (EYE,) if FORM == 'fox' else (), strength=.5)
