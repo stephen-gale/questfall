@@ -14,7 +14,7 @@ import { MAX_LEVEL, campLevel, abilityFigure, withRank, rankGain, con, type Ques
 import { BONUSES, setCount } from './engine/sets';
 import { SETS, setOf, setTier, sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, riftAt, riftOpen, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
+import { baseOf, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, riftAt, riftOpen, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { lookOf } from './engine/maps';
@@ -1945,8 +1945,8 @@ async function start() {
   type SettingsPage = 'game' | 'camera' | 'ui' | 'sound';
   const settingsPage = (page: SettingsPage, from: 'home' | 'pause', again = false) => {
     const again_ = () => settingsPage(page, from, true);
-    // The mobs' level by the difficulty, shown under it (Steve 2026-12-18: here only, not on the pause menu): yours, wherever you go.
-    const lvl = from === 'pause' ? state.level : profile.level, mobs = campLevel(mobBase(lvl + BOUNTY.scale, profile.difficulty ?? NORMAL), 0);
+    // The mobs' level by the difficulty, shown under it (Steve 2026-12-18: here only, not on the pause menu): yours, but where the zone's are fixed (baseOf).
+    const lvl = from === 'pause' ? state.level : profile.level, mobs = campLevel(from === 'pause' ? baseOf(state) : mobBase(lvl + BOUNTY.scale, profile.difficulty ?? NORMAL), 0);
     const bandLine = `<small class="mobband con ${con(mobs, lvl)}">Mobs level ${mobs}</small>`;
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
     const body: Record<SettingsPage, string> = {
