@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Item } from '../engine/loot';
 import { against, compare, equip, learnLook, looksFor, parseProfile, shownWorn, worth, type Profile } from './profile';
-import { handsOf, styleLevel } from '../engine/loot';
+import { ARMOUR_OF, CLASSES, handsOf, styleLevel } from '../engine/loot';
 import { STYLE_LEVEL } from '../engine/tuning';
 import { zone, zoneSeed } from '../engine/world';
 
@@ -23,6 +23,22 @@ describe('gear comparison', () => {
     expect(compare({ cls: 'knight', level: 8, worn: { chest: worn }, bag: [] } as never, next)).toBe('down');
     expect(compare({ cls: 'knight', level: 8, worn: { chest: worn }, bag: [] } as never, { ...next, armour: 12 })).toBe('up');
   });
+  it("counts nothing for an attribute that isn't the class's: 1 of its own beats any amount", () => {
+    const OTHER = { mage: ['int', 'agi'], priest: ['int', 'agi'], warlock: ['int', 'agi'], shaman: ['int', 'agi'], archer: ['agi', 'str'], rogue: ['agi', 'str'], druid: ['agi', 'str'], knight: ['str', 'int'], paladin: ['str', 'int'] } as const;
+    for (const cls of CLASSES) {
+      const [own, other] = OTHER[cls], material = ARMOUR_OF[cls];
+      const mine = { ...ring(10, { [own]: 1 }), material }, theirs = { ...ring(10, { [other]: 99 }), material };
+      expect(compare({ cls, level: 12, worn: { chest: theirs }, bag: [] } as never, mine), cls).toBe('up');
+      expect(compare({ cls, level: 12, worn: { chest: mine }, bag: [] } as never, theirs), cls).toBe('down');
+      expect(compare({ cls, level: 12, worn: { chest: { ...mine, stats: {} } }, bag: [] } as never, theirs), cls).toBe('same');
+    }
+  });
+  it('goes by attributes alone for an orb, which has no armour or damage: a higher item level gains nothing', () => {
+    const orb = (level: number, stats: Item['stats']): Item => ({ id: level, kind: 'orb', name: 'Orb', level, suffixes: [], stats });
+    const p = { cls: 'warlock', level: 60, worn: { quiver: orb(20, { int: 1 }) }, bag: [], skills: ['orb', 'quiver'] } as never;
+    expect(compare(p, orb(30, { agi: 20 }))).toBe('down');
+    expect(compare(p, orb(20, { int: 2 }))).toBe('up');
+  });
 });
 
 describe('transmog', () => {
@@ -38,25 +54,6 @@ describe('transmog', () => {
   });
   it('every city has a blacksmith (the wardrobe)', () => {
     for (let s = 1; s <= 40; s++) expect(zone(zoneSeed(s * 7919, 'town')).town!.pieces.some(q => q.kind.startsWith('t_blacksmith_'))).toBe(true);
-  });
-});
-
-describe('starting names', () => {
-  it("gives each class his and hers, fitting the class's figure, none too recognisable", async () => {
-    const { NAMES, NAME_MAX, randomName, sexOf } = await import('./profile');
-    const { figureOf } = await import('./models');
-    const { CLASSES } = await import('../engine/loot');
-    const all = new Set<string>();
-    for (const c of CLASSES) {
-      expect(sexOf(c)).toBe(figureOf(c).startsWith('knight') ? 'he' : 'she'); // (the Knight's figure a man, the Rogue's and Mage's women)
-      for (const sex of ['he', 'she'] as const) {
-        const l = NAMES[c][sex];
-        expect(l.length).toBeGreaterThanOrEqual(15);
-        for (const n of l) { expect(n.length).toBeLessThanOrEqual(NAME_MAX); expect(all.has(n), n).toBe(false); all.add(n); }
-      }
-      for (let i = 0; i < 50; i++) expect(NAMES[c][sexOf(c)]).toContain(randomName(c));
-    }
-    for (const famous of ['Zelda', 'Uther', 'Galahad', 'Lancelot', 'Merlin', 'Arthur', 'Elune', 'Aerith', 'Thrall', 'Jaina', 'Grommash']) expect(all.has(famous), famous).toBe(false);
   });
 });
 

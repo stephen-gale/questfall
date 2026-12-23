@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { petOut, fitCamps, mixOf, boardAt, boardZones, bountyZones, tracked, packSize, questWay, awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverHere, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { petOut, fitCamps, fixCounts, mixOf, boardAt, boardZones, bountyZones, tracked, packSize, questWay, awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverHere, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 /** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
 /** A level from when the cap was 30, on today's scale for what unlocks at it (2L − 2: Rend 6 → 10). */
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
@@ -1151,6 +1151,34 @@ describe('a run', () => {
     s.bounty = true; s.level = 6; expect(questDef(s, 'chiefGorillas').need).toBe(15); s.level = 10; expect(questDef(s, 'chiefGorillas').need).toBe(20); expect(questDef(s, 'dreadsignets').need).toBe(6);
   });
 
+  it('mobs that stand alone are asked for by half', () => {
+    const s = arena(); s.bounty = true;
+    for (const [level, slay, collect] of [[1, 5, 3], [4, 6, 5], [6, 8, 6], [10, 10, 6]]) {
+      s.level = level; // (half of QUEST.ramp's 9, 12, 15, 20 and 6, 9, 12)
+      expect(questDef(s, 'chiefCrabs').need).toBe(slay); expect(questDef(s, 'crabclaws').need).toBe(collect);
+    }
+    expect(questDef(s, 'dinohides').need).toBe(6); // (four herds and the packs of devilsaurs)
+    expect(questDef(s, 'chiefWolves').need).toBe(20);
+  });
+
+  it('a quest keeps the count it was taken at, whatever level you reach', () => {
+    let s = newGame(7, zoneSeed(7, 'town'), { level: 5, xp: 0, bounty: true }); const at = boardAt(s)!;
+    s.player.pos = { x: at.x, z: at.z + 2 };
+    s = run(s, 1, { board: 'town' }).s;
+    const g = s.givers.map(g => questDef(s, g.quest).need);
+    expect(s.givers.every(x => x.status === 'taken' && x.need !== undefined)).toBe(true);
+    s.level = 30;
+    expect(s.givers.map(x => questDef(s, x.quest).need)).toEqual(g);
+  });
+
+  it('a quest held in an older save is fixed at its count now, and done if that is met', () => {
+    const s = arena(); s.bounty = true; s.level = 5;
+    s.givers = [{ quest: 'chiefCrabs', have: 8, status: 'taken', where: 'cove' }, { quest: 'chiefWolves', have: 2, status: 'taken', where: 'forest' }];
+    fixCounts(s); s.level = 12;
+    expect(s.givers[0]).toMatchObject({ status: 'done', have: 6, need: 6 });
+    expect(s.givers[1]).toMatchObject({ status: 'taken', have: 2, need: 12 }); expect(questDef(s, 'chiefWolves').need).toBe(12);
+  });
+
   it('a slay quest counts its kills and finishes on the last, with no boss', () => {
     const q = QUESTS.find(x => x.id === 'chiefWolves')!;
     const s = arena(['wolf', 0, -1.2]); take(s, q.id, questDef(s, q.id).need - 1);
@@ -1237,7 +1265,7 @@ describe('rage', () => {
 });
 
 describe('talents', () => {
-  it('a point every level from 10, as WoW\'s (51 by 60); rows of three, each opening after 5 points per row above (so a row opens all at once); some talents need every rank of one above', () => {
+  it('a point every level from 10, as WoW\'s (51 by 60); rows of three, each opening after 5 points per row above (so a row opens all at once)', () => {
     expect(TALENTS.every(x => TALENTS.filter(y => y.tier === x.tier).length === 3)).toBe(true);
     expect(TALENTS.every(x => !x.level)).toBe(true); // (nothing on a row waits for a level of its own)
     expect(pointsAt(9)).toBe(0); expect(pointsAt(10)).toBe(1); expect(pointsAt(11)).toBe(2); expect(pointsAt(60)).toBe(51);
@@ -1247,10 +1275,12 @@ describe('talents', () => {
     expect(canLearn({ cruelty: 2, toughness: 3 }, 20, 'flurry')).toBe(true); // (any of the rows above count)
     expect(canLearn({ cruelty: 2, toughness: 3 }, 14, 'flurry')).toBe(false); // (only five points by level 14)
     expect(talent('cleave')!.max).toBe(3);
-    // Impale needs every rank of Cruelty.
-    const base = { toughness: 5, flurry: 5, cleave: 3, bloodCraze: 2 };
-    expect(canLearn({ ...base, cruelty: 4 }, 60, 'impale')).toBe(false);
-    expect(canLearn({ ...base, cruelty: 5 }, 60, 'impale')).toBe(true);
+    // Every class: with the points above spent on anything, the whole row can be learned (Steve 2026-12-23).
+    for (const [cls, tree] of Object.entries(CLASS_TALENTS) as [ClassId, typeof TALENTS][]) for (let tier = 0; tier < 6; tier++) for (const skip of [0, 1, 2]) {
+      const t: Record<string, number> = {}; let left = tier * 5;
+      for (const x of tree.filter(x => x.tier < tier).sort((a, b) => (a.col === skip ? 1 : 0) - (b.col === skip ? 1 : 0))) { const n = Math.min(left, x.max); if (n) t[x.id] = n; left -= n; }
+      expect(tree.filter(x => x.tier === tier && canLearn(t, 60, x.id, cls)).length, `${cls} row ${tier + 1}`).toBe(3);
+    }
     expect(canLearn({ cruelty: 5 }, 40, 'cruelty')).toBe(false);
     expect(validTalents({ cruelty: 2, whirlwind: 1 }, 24)).toEqual({ cruelty: 2 }); // (talents that went are given back)
   });
@@ -2265,9 +2295,9 @@ describe('the Archer', () => {
   });
   it('Kill Shot only at a target under 20% health', () => {
     const s = archer(18, ['brute', 0, -8]); s.player.rage = 100; s.enemies[0].hp = 99999; s.enemies[0].maxHp = 99999;
-    expect(run(s, 2, press('killshot')).s.player.rage).toBe(100);
+    expect(run(s, 2, press('killshot')).events.some(e => e.type === 'noRage')).toBe(true);
     const t = archer(18, ['brute', 0, -8]); t.player.rage = 100; t.enemies[0].hp = 100; t.enemies[0].maxHp = 1000;
-    expect(run(t, 2, press('killshot')).s.player.rage).toBe(100 - ABILITIES.killshot.rage);
+    const r = run(t, 2, press('killshot')); expect(r.events.some(e => e.type === 'ability' && e.id === 'killshot')).toBe(true); expect(r.s.player.rage).toBe(100);
   });
   it('can only wear leather and use bows and crossbows (and a quiver from 30); the Knight not those', () => {
     const leather = { id: 1, kind: 'head', name: 'h', level: lv(1), material: 'leather', suffixes: [], stats: {} } as Item;
@@ -2285,7 +2315,7 @@ describe('the Archer', () => {
     expect(itemFx({ id: 1, kind: 'head', name: 'h', level: 1, suffixes: [], stats: { agi: 10 } }, 'knight').damage ?? 0).toBe(0);
   });
   it('her own talent tree, the Knight\'s slot for slot; its talents work on her moves', () => {
-    expect(ARCHER_TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}`)).toEqual(TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}`));
+    expect(ARCHER_TALENTS.map(x => `${x.tier}${x.col}${x.max}`)).toEqual(TALENTS.map(x => `${x.tier}${x.col}${x.max}`));
     expect(validTalents({ cruelty: 5, lethalShots: 3 }, 28, 'archer')).toEqual({ lethalShots: 3 }); // (the Knight's don't carry over)
     const s = archer(4, ['brute', 0, -8], ['goblin', 1, -9], ['goblin', -1, -9], ['goblin', 0, -10], ['goblin', 2, -8], ['goblin', -2, -8], ['goblin', 1, -11], ['goblin', -1, -11]); s.player.rage = 100;
     for (const e of s.enemies) { e.hp = 99999; e.state = 'stunned'; e.t = 99; }
@@ -2353,7 +2383,7 @@ describe('the Mage', () => {
     expect(itemFx({ id: 1, kind: 'head', name: 'h', level: lv(1), suffixes: [], stats: { int: 10 } }, 'mage').damage).toBeCloseTo(0.1);
   });
   it('her own talent tree, the Archer\'s slot for slot with the same effects', () => {
-    expect(MAGE_TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`)).toEqual(ARCHER_TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`));
+    expect(MAGE_TALENTS.map(x => `${x.tier}${x.col}${x.max}${JSON.stringify(x.fx)}`)).toEqual(ARCHER_TALENTS.map(x => `${x.tier}${x.col}${x.max}${JSON.stringify(x.fx)}`));
   });
   it('drops: all her own class\'s, her gear with Intellect and never Strength', () => {
     let seed = 3, own = 0;
@@ -2404,7 +2434,7 @@ describe('the Priest', () => {
     const cloth = { id: 1, kind: 'head', name: 'h', level: 1, material: 'cloth', suffixes: [], stats: {} } as Item;
     const bow = { id: 4, kind: 'ranged', name: 'b', level: 1, weapon: 'bow', suffixes: [], stats: {} } as Item;
     expect([cloth, bow].map(i => usable('priest', i))).toEqual([true, false]);
-    for (const c of ['priest', 'warlock', 'shaman'] as const) expect(CLASS_TALENTS[c].map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`), c).toEqual(ARCHER_TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`));
+    for (const c of ['priest', 'warlock', 'shaman'] as const) expect(CLASS_TALENTS[c].map(x => `${x.tier}${x.col}${x.max}${JSON.stringify(x.fx)}`), c).toEqual(ARCHER_TALENTS.map(x => `${x.tier}${x.col}${x.max}${JSON.stringify(x.fx)}`));
   });
 });
 
@@ -2557,7 +2587,7 @@ describe('the Paladin', () => {
     for (const [m, w] of [['judgement', 'heroic'], ['sealcommand', 'cleave']] as const) expect(dealt('paladin', m), m).toBe(dealt('knight', w));
     expect(usable('paladin', { id: 1, kind: 'head', name: 'h', level: 1, suffixes: [], stats: {} })).toBe(true);
     expect(stylesOf(kitOf({ main: mace(1, 20), off: mace(2, 20) }, 'paladin'), 20)).not.toContain('dual');
-    expect(CLASS_TALENTS.paladin.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`)).toEqual(TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`));
+    expect(CLASS_TALENTS.paladin.map(x => `${x.tier}${x.col}${x.max}${JSON.stringify(x.fx)}`)).toEqual(TALENTS.map(x => `${x.tier}${x.col}${x.max}${JSON.stringify(x.fx)}`));
   });
 });
 
@@ -2616,7 +2646,7 @@ describe('the Rogue', () => {
     expect(wakes('rogue', CAMP.aggro * STEALTH * 0.8)).toBe(true);
   });
   it('her own talent tree, the Warrior\'s slot for slot with the same effects', () => {
-    expect(ROGUE_TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx)}`)).toEqual(TALENTS.map(x => `${x.tier}${x.col}${x.max}${x.req ? 'r' : ''}${JSON.stringify(x.fx).replace('block', 'dodge')}`)); // (dodging for blocking: she has no shield)
+    expect(ROGUE_TALENTS.map(x => `${x.tier}${x.col}${x.max}${JSON.stringify(x.fx)}`)).toEqual(TALENTS.map(x => `${x.tier}${x.col}${x.max}${JSON.stringify(x.fx).replace('block', 'dodge')}`)); // (dodging for blocking: she has no shield)
   });
   it('drops: all her own class\'s, her gear with Agility and never Intellect', () => {
     let seed = 5, own = 0;
@@ -2907,6 +2937,22 @@ describe('enemy spells and interrupts (Steve 2026-12-18, the WoW way)', () => {
     const h = casting(-8); h.cls = 'archer';
     h.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'bow', level: 12, weapon: 'bow', damage: ratingFor(12), suffixes: [], stats: {} } }, 'archer'); setStyle(h, 'shield');
     expect(run(h, 1, { ability: 'scatter' }).events).toContainEqual({ type: 'interrupted', id: 1, by: 'scatter' });
+  });
+  it('every pop-up, the interrupts too, is free: each goes off on an empty bar (Steve 2026-12-23)', () => {
+    for (const cls of CLASSES) for (const id of CLASS_ABILITIES[cls].slice(5)) {
+      const base = TWIN[id] ?? id, far = base === 'rapidfire' || base === 'killshot' || base === 'scatter';
+      const s = casting(far ? -8 : -1.4), e = s.enemies[0]; s.cls = cls; s.level = 60; s.player.rage = 0;
+      if (far) {
+        const kind = cls === 'archer' ? 'bow' : 'wand';
+        s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: kind, level: 12, weapon: kind, damage: ratingFor(12), suffixes: [], stats: {} } }, cls); setStyle(s, 'shield');
+      }
+      if (base === 'overpower') s.player.overpowerT = 1;
+      if (base === 'rapidfire') s.player.rapidT = 1;
+      if (base === 'execute' || base === 'killshot') { e.maxHp = 99999; e.hp = 9999; }
+      const ev = run(s, 1, { ability: id }).events;
+      expect(ev.some(x => x.type === 'ability' && x.id === id), `${cls} ${id}`).toBe(true);
+      expect(ev.some(x => x.type === 'noRage'), `${cls} ${id}`).toBe(false);
+    }
   });
   it('a stun breaks a spell off too (no lock)', () => {
     const s = casting(-8);

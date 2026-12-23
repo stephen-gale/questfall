@@ -27,7 +27,7 @@ export const GHOST = { speed: 1.5, reach: 14, hp: 0.5 };
  *  1 ÷ `bonus` of the quest table's (Steve 2026-12-17: the table's XP is the bonus zone's). `log`: the most quests on at
  *  once (taken, done or not yet handed in). `early`: below this level a quest (or a breadcrumb) gives at most one level's XP
  *  (Steve 2026-12-19: a playtester's first quest, the Marshal's boars, took them from level 2 to 5). */
-export const QUEST = { easy: 0.5, ramp: { slay: [[1, 9], [4, 12], [6, 15], [10, 20]], collect: [[1, 6], [4, 9], [6, 12]] } as Record<string, [number, number][]>, xp: 260, bonus: 1.5, log: 6, early: 6 }; // (easy: a gather or use quest's count below EASY.below; ramp: every slay and loot quest's count by level, [from level, count], never more than its own count times BOUNTY.more (Steve 2026-12-21: one ramp easing players in while they have few skills); xp: an ordinary quest's, before its level: the breadcrumb and discoveries are shares of it)
+export const QUEST = { easy: 0.5, ramp: { slay: [[1, 9], [4, 12], [6, 15], [10, 20]], collect: [[1, 6], [4, 9], [6, 12]] } as Record<string, [number, number][]>, lone: 0.5, xp: 260, bonus: 1.5, log: 6, early: 6 }; // (easy: a gather or use quest's count below EASY.below; ramp: every slay and loot quest's count by level, [from level, count], never more than its own count times BOUNTY.more (Steve 2026-12-21: one ramp easing players in while they have few skills); lone: the share of it asked where the mobs stand alone, not in packs (Steve 2026-12-23); xp: an ordinary quest's, before its level: the breadcrumb and discoveries are shares of it)
 /** Never a clean place to stop (Steve, 2026-12-15): a giver whose quest is handed in offers a follow-up at once (a fresh
  *  quest of the zone), up to `steps` in all while the zone has fresh ones; the quests move on once every giver has none
  *  left. Then a breadcrumb: reaching the zone they've moved to pays `crumb` × a quest's XP. Each reward is a choice of
@@ -326,15 +326,16 @@ export const PASSIVES = {
 export const OWN_PLACE: readonly AbilityId[] = ['demon'];
 /** Everything a class's trainer teaches: its abilities, then its passives. */
 export const TRAINED = (cls: keyof typeof CLASS_ABILITIES): AbilityId[] => [...CLASS_ABILITIES[cls], ...PASSIVES[cls].filter(id => !OWN_PLACE.includes(id))];
+// (Every pop-up, the interrupts too, is free, so what pops up can always be used: Steve 2026-12-23.)
 export const ABILITIES = {
   heroic: { name: 'Heroic Strike', level: 2, rank2: 8, rage: 15, bonus: 0.9 }, // + this many swings' damage
   charge: { name: 'Charge', level: 1, rage: -15 }, // gives rage (the resource builder, from level 1)
   cleave: { name: 'Cleave', level: 22, rage: 20, bonus: 0.4, targets: 2, radius: 2.6 }, // the swing hits this many, each + bonus
   rend: { name: 'Rend', level: 4, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // a bleed: each tick
   sunder: { name: 'Sunder Armour', level: 14, rage: 0, bonus: 0.15, time: 20 }, // a passive: Heroic Strike's target takes +bonus damage for `time` seconds
-  overpower: { name: 'Overpower', level: 12, rage: 5, damage: 1.6, crit: 0.25 }, // after a target dodges or parries
+  overpower: { name: 'Overpower', level: 12, rage: 0, damage: 1.6, crit: 0.25 }, // after a target dodges or parries
   thunderclap: { name: 'Thunder Clap', level: 6, rage: 20, cooldown: 4, radius: 5, damage: 0.9, slow: 10 }, // slow: seconds of slowed attacks
-  execute: { name: 'Execute', level: 34, rage: 15, below: 0.2, damage: 3 }, // a target under 20% health
+  execute: { name: 'Execute', level: 34, rage: 0, below: 0.2, damage: 3 }, // a target under 20% health
   // The Archer's (Focus for rage): all ranged (no melee moves or weapons). Shots are instant (no stopping), at her target
   // anywhere in Auto Shot's range; each `damage` is in normal shots (an ability's unit).
   arcane: { name: 'Arcane Shot', level: 2, rank2: 8, rage: 15, bonus: 0.9 }, // on her next Auto Shot (as Heroic Strike): + this many units
@@ -345,8 +346,8 @@ export const ABILITIES = {
   pet: { name: 'Tame Beast', level: 10, rage: 0 }, // a passive: her pet (PET), tamed at the stable master in the city
   pierce: { name: 'Piercing Shots', level: 18, rage: 0, share: 0.5 }, // (the Mage's Wand Specialization works as it) a passive (as two-handed's splash): Auto Shot's arrow carries on into the next enemy for `share`
   trap: { name: 'Frost Trap', level: 22, rage: 15, trigger: 2.2, radius: 5, slow: 10, cooldown: 4 }, // set at her feet: the first enemy to come within `trigger` m springs it, slowing the attacks of all within `radius` m for `slow` s (as Thunder Clap)
-  rapidfire: { name: 'Rapid Fire', level: 12, rage: 5, damage: 1.6, barrage: 3.5 }, // after she crits: another instant shot (barrage: the Barrage talent's reach round the target, m)
-  killshot: { name: 'Kill Shot', level: 26, rage: 15, below: 0.2, damage: 3 }, // a target under 20% health (as Execute)
+  rapidfire: { name: 'Rapid Fire', level: 12, rage: 0, damage: 1.6, barrage: 3.5 }, // after she crits: another instant shot (barrage: the Barrage talent's reach round the target, m)
+  killshot: { name: 'Kill Shot', level: 26, rage: 0, below: 0.2, damage: 3 }, // a target under 20% health (as Execute)
   // The Mage's (Mana for Focus; Classic WoW's mage spells): each works as its Archer twin (TWIN), with its numbers, all
   // instant (no cast bars, as every move in the game). Here for their names and levels.
   fireblast: { name: 'Fire Blast', level: 2, rage: 15 }, // as Arcane Shot: instant
@@ -356,16 +357,16 @@ export const ABILITIES = {
   weakness: { name: 'Magic Weakness', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Fire Blast's target takes more from everything
   wandspec: { name: 'Wand Specialization', level: 26, rage: 0 }, // a passive, as Piercing Shots: Shoot's bolts carry on
   nova: { name: 'Frost Nova', level: 12, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her
-  icelance: { name: 'Ice Lance', level: 34, rage: 5 }, // as Rapid Fire: after a crit (WoW's Fingers of Frost)
-  pyroblast: { name: 'Pyroblast', level: 26, rage: 15 }, // as Kill Shot: a target under 20% health
+  icelance: { name: 'Ice Lance', level: 34, rage: 0 }, // as Rapid Fire: after a crit (WoW's Fingers of Frost)
+  pyroblast: { name: 'Pyroblast', level: 26, rage: 0 }, // as Kill Shot: a target under 20% health
   // The Rogue's (Energy for rage; Classic WoW's rogue moves): each works as its Warrior twin (TWIN), with its numbers.
   // Learned at their twins' levels (Steve: Garrote in Rend's place at 6, Eviscerate in Execute's at 18).
   cheapshot: { name: 'Cheap Shot', level: 1, rage: -15 }, // as Charge: a dash from the shadows, a stun and Energy
   sinister: { name: 'Sinister Strike', level: 2, rage: 15 }, // as Heroic Strike
   bladeflurry: { name: 'Blade Flurry', level: 6, rage: 20 }, // as Cleave
-  eviscerate: { name: 'Eviscerate', level: 22, rage: 15 }, // as Execute: a target under 20% health
+  eviscerate: { name: 'Eviscerate', level: 22, rage: 0 }, // as Execute: a target under 20% health
   expose: { name: 'Expose Armour', level: 14, rage: 0 }, // a passive, as Sunder Armour: Sinister Strike's target takes more
-  riposte: { name: 'Riposte', level: 26, rage: 5 }, // as Overpower: after her target dodges or parries
+  riposte: { name: 'Riposte', level: 26, rage: 0 }, // as Overpower: after her target dodges or parries
   fanofknives: { name: 'Fan of Knives', level: 34, rage: 20 }, // as Thunder Clap: knives all round, slowing
   garrote: { name: 'Garrote', level: 4, rage: 10 }, // as Rend: her target bleeds
   // The Priest's (Mana; Classic WoW's priest spells), each as its Hunter twin.
@@ -376,8 +377,8 @@ export const ABILITIES = {
   weaving: { name: 'Shadow Weaving', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Mind Blast's target takes more
   pwshield: { name: 'Power Word: Shield', level: 6, rage: 0, share: 0.1 }, // a passive (in Tame Beast's place): a shield of `share` of her max health whenever a fight starts, kept till broken
   psychicscream: { name: 'Psychic Scream', level: 12, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her (as Frost Nova)
-  mindflay: { name: 'Mind Flay', level: 22, rage: 5 }, // as Rapid Fire: after a crit
-  holyfire: { name: 'Holy Fire', level: 34, rage: 15 }, // as Kill Shot
+  mindflay: { name: 'Mind Flay', level: 22, rage: 0 }, // as Rapid Fire: after a crit
+  holyfire: { name: 'Holy Fire', level: 34, rage: 0 }, // as Kill Shot
   // The Warlock's.
   deathcoil: { name: 'Death Coil', level: 1, rage: -15 }, // as Concussive Shot: his target cowers (slowed)
   shadowbolt: { name: 'Shadow Bolt', level: 2, rage: 15 }, // as Arcane Shot
@@ -386,17 +387,17 @@ export const ABILITIES = {
   shadowvuln: { name: 'Shadow Vulnerability', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Shadow Bolt's target takes more
   demon: { name: 'Summon Demon', level: 1, rage: 0 }, // a passive, as Tame Beast: his demon (PET_FAMILIES' demons, each from its own level: the Imp from 1, as WoW), picked at his trainer
   howl: { name: 'Howl of Terror', level: 34, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round him
-  shadowburn: { name: 'Shadowburn', level: 22, rage: 5 }, // as Rapid Fire: after a crit (Shadow Trance)
-  drainsoul: { name: 'Drain Soul', level: 26, rage: 15 }, // as Kill Shot
+  shadowburn: { name: 'Shadowburn', level: 22, rage: 0 }, // as Rapid Fire: after a crit (Shadow Trance)
+  drainsoul: { name: 'Drain Soul', level: 26, rage: 0 }, // as Kill Shot
   // The Paladin's (Mana; each as its Warrior twin).
   hammerjustice: { name: 'Hammer of Justice', level: 1, rage: -15 }, // as Charge, thrown (no rush): a stun and Mana
   judgement: { name: 'Judgement', level: 2, rage: 15 }, // as Heroic Strike
   sealcommand: { name: 'Seal of Command', level: 6, rage: 20 }, // as Cleave
   consecration: { name: 'Consecration', level: 4, rage: 10 }, // as Rend: holy ground under his target
   crusader: { name: 'Judgement of the Crusader', level: 14, rage: 0 }, // a passive, as Sunder Armour: Judgement's target takes more
-  reckoning: { name: 'Reckoning', level: 12, rage: 5 }, // as Overpower
+  reckoning: { name: 'Reckoning', level: 12, rage: 0 }, // as Overpower
   holywrath: { name: 'Holy Wrath', level: 26, rage: 20 }, // as Thunder Clap
-  hammerwrath: { name: 'Hammer of Wrath', level: 34, rage: 15 }, // as Execute
+  hammerwrath: { name: 'Hammer of Wrath', level: 34, rage: 0 }, // as Execute
   // The Shaman's (Mana; each as its Hunter twin).
   frostshock: { name: 'Frost Shock', level: 1, rage: -15 }, // as Concussive Shot
   lightningbolt: { name: 'Lightning Bolt', level: 2, rage: 15 }, // as Arcane Shot
@@ -405,29 +406,29 @@ export const ABILITIES = {
   stormstrike: { name: 'Stormstrike', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Lightning Bolt's target takes more
   searing: { name: 'Searing Totem', level: 10, rage: 0 }, // a passive, as Tame Beast: a totem planted by him, throwing fire
   earthbind: { name: 'Earthbind Totem', level: 22, rage: 15 }, // as Frost Trap: set at his feet
-  earthshock: { name: 'Earth Shock', level: 12, rage: 5 }, // as Rapid Fire
-  elemastery: { name: 'Elemental Mastery', level: 34, rage: 15 }, // as Kill Shot
+  earthshock: { name: 'Earth Shock', level: 12, rage: 0 }, // as Rapid Fire
+  elemastery: { name: 'Elemental Mastery', level: 34, rage: 0 }, // as Kill Shot
   // The Druid's (each as its Warrior twin; Rage in Bear Form, Energy in Cat Form).
   pounce: { name: 'Pounce', level: 1, rage: -15 }, // as Charge
   claw: { name: 'Claw', level: 2, rage: 15 }, // as Heroic Strike (Maul in Bear Form)
   swipe: { name: 'Swipe', level: 6, rage: 20 }, // as Cleave
   rake: { name: 'Rake', level: 4, rage: 10 }, // as Rend
   faeriefire: { name: 'Faerie Fire', level: 14, rage: 0 }, // a passive, as Sunder Armour: Claw's target takes more
-  shred: { name: 'Shred', level: 26, rage: 5 }, // as Overpower
+  shred: { name: 'Shred', level: 26, rage: 0 }, // as Overpower
   roar: { name: 'Demoralizing Roar', level: 12, rage: 20 }, // as Thunder Clap
-  bite: { name: 'Ferocious Bite', level: 22, rage: 15 }, // as Execute
+  bite: { name: 'Ferocious Bite', level: 22, rage: 0 }, // as Execute
   // The interrupts (Steve 2026-12-18, from a WoW clip: "enemy cast bars, and interrupts"): each pops up while your
   // target is casting a spell (CAST) and breaks it off, locking the caster out of its spells for `lock` s, so it comes at
   // you in melee meanwhile. No damage, so one rank. Pummel in melee reach; Scatter Shot and its twins at range.
-  pummel: { name: 'Pummel', level: 26, rage: 10, lock: 6 },
-  scatter: { name: 'Scatter Shot', level: 34, rage: 10, lock: 6 },
-  kick: { name: 'Kick', level: 12, rage: 10 }, // as Pummel
-  rebuke: { name: 'Rebuke', level: 22, rage: 10 }, // as Pummel
-  bash: { name: 'Bash', level: 34, rage: 10 }, // as Pummel
-  counterspell: { name: 'Counterspell', level: 22, rage: 10 }, // as Scatter Shot
-  silence: { name: 'Silence', level: 26, rage: 10 }, // as Scatter Shot
-  spelllock: { name: 'Spell Lock', level: 12, rage: 10 }, // as Scatter Shot
-  windshear: { name: 'Wind Shear', level: 26, rage: 10 }, // as Scatter Shot
+  pummel: { name: 'Pummel', level: 26, rage: 0, lock: 6 },
+  scatter: { name: 'Scatter Shot', level: 34, rage: 0, lock: 6 },
+  kick: { name: 'Kick', level: 12, rage: 0 }, // as Pummel
+  rebuke: { name: 'Rebuke', level: 22, rage: 0 }, // as Pummel
+  bash: { name: 'Bash', level: 34, rage: 0 }, // as Pummel
+  counterspell: { name: 'Counterspell', level: 22, rage: 0 }, // as Scatter Shot
+  silence: { name: 'Silence', level: 26, rage: 0 }, // as Scatter Shot
+  spelllock: { name: 'Spell Lock', level: 12, rage: 0 }, // as Scatter Shot
+  windshear: { name: 'Wind Shear', level: 26, rage: 0 }, // as Scatter Shot
 } as const;
 /** The classes whose area-control move goes off round them at once (Frost Nova, Psychic Scream, Howl of Terror) rather
  *  than waiting at their feet as Frost Trap (and Earthbind Totem) does. */
