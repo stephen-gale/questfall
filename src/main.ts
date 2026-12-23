@@ -15,8 +15,8 @@ import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STA
 import { chestSpots } from './engine/chests';
 import { fitCamps, fixCounts, boardAt, bountiesReady, isErrand, bountyZones, tidyBounties, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
-import { drawWorldMap, worldMapAt } from './ui/worldMap';
 import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
+import { lookOf } from './engine/maps';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './engine/names';
 import { MARK_NAMES } from './engine/landmarks';
 import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/story';
@@ -33,7 +33,7 @@ import { GearIcons } from './ui/gearIcons';
 import { checkAchievements, formatTime, freezeStats, getAccountStats, getStats, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
 import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type CategoryId } from './ui/achievements';
 import type { Input, State } from './engine/types';
-import { buzz, groundOf, hushAudio, type Ground, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
+import { buzz, groundOf, hushAudio, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
 import { Controls, HOLD_MS } from './ui/input';
 import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, PROCS, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigOf, popsOf } from './ui/classes';
@@ -191,8 +191,6 @@ addEventListener('pointerdown', () => unlockAudio(), { once: true, capture: true
 const BOARD_AT = { face: 0, tap: 46, mark: 3.8 };
 /** How far above the big button a new character's move hint sits (px), clear of the ability buttons round it. */
 const GHOST_ABOVE = 180;
-/** No world map: the minimap opens only the zone's own map (Steve 2026-12-20). */
-const NO_WORLD = true;
 /** How long a trainer's row is held for its tooltip (ms). */
 const TRAIN_HOLD = 420;
 const LEFTY_KEY = 'laststand-lefty', BUTTONS_W = 300, lefty = () => localStorage.getItem(LEFTY_KEY) === '1';
@@ -311,51 +309,27 @@ async function start() {
     const all = placesOf(z), known = exploredIn(state, k);
     return { all, hidden: all.filter((_, i) => !known.includes(i)) };
   };
-  // Tap the mini map: the zone's map takes over the screen (the game carries on behind it, so auto run keeps going); its World map button zooms out to every
-  // zone (worldMap.ts), and a zone tapped there zooms in to its map; Back there returns to the zone map you came from. Close under them (or ×) closes it.
-  const worldmap = $('worldmap'), wmCanvas = worldmap.querySelector('canvas')!, wmTitle = worldmap.querySelector('.ttl')!, wmBack = worldmap.querySelector('.world') as HTMLButtonElement, wmReturn = worldmap.querySelector('.back') as HTMLButtonElement;
-  const elsewhere = new MiniMap(document.createElement('canvas')); // (another zone's map, drawn from the world map)
-  let mapShows: ZoneKind | 'world' = 'world', lastZoneMap: ZoneKind | null = null, mapZone: ZoneKind | null = null, mapDrawn = 0;
+  // Tap the mini map: the zone's map takes over the screen (the game carries on behind it, so auto run keeps going; no
+  // world map: Steve 2026-12-20). Close under it (or ×) closes it.
+  const worldmap = $('worldmap'), wmCanvas = worldmap.querySelector('canvas')!, wmTitle = worldmap.querySelector('.ttl')!;
+  let mapZone: ZoneKind | null = null, mapDrawn = 0;
   /** While the map's open the game runs on: the zone you're in is redrawn as you move (and through a pass, the map
    *  follows you into the next zone); anything else that stops the game (a menu, a trainer, a level's new move) closes it. */
   const keepMap = (now: number) => {
     if (worldmap.hidden) return;
     if (paused && !$('fade').classList.contains('on')) { closeMap(); return; }
     const k = hereKind(state);
-    if (k !== mapZone) { if (mapShows === mapZone) showZoneMap(k); mapZone = k; mapDrawn = now; return; }
-    if (mapShows === k && now - mapDrawn >= 100) { mapDrawn = now; showZoneMap(k); }
+    if (k !== mapZone || now - mapDrawn >= 100) { mapDrawn = now; showZoneMap(k); }
   };
   const showZoneMap = (k: ZoneKind) => {
-    mapShows = k; lastZoneMap = k; wmBack.hidden = NO_WORLD; wmReturn.hidden = true; worldmap.classList.remove('wide');
-    wmTitle.textContent = k === 'town' ? townOf(state).name : `${BIOME_LABEL[k]}${k in ZONE_LEVEL ? ` (${ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]})` : ''}`;
-    if (k === hereKind(state)) { minimap.drawAll(wmCanvas, state.player.pos, state.player.facing, mapGoals(), mapMarks(), fogOf()); return; }
-    const z = zone(zoneSeed(state.townSeed, k));
-    elsewhere.setWorld(zoneSeed(state.townSeed, k), z);
-    // (Somewhere else: no arrow; its flight master once you've found it, its passes, and its fog.)
-    const marks: Mark[] = [...(k === 'town' || knowsPath(state, k) ? [{ ...z.flight.at, kind: 'flight' as const, colour: '#ffd200' }] : []),
-      ...(z.exits ?? []).map(e => ({ x: e.at.x, z: e.at.z, kind: 'giver' as const, colour: '#9fd3ff', glyph: ({ n: '^', s: 'v', e: '>', w: '<' } as const)[e.side] }))];
-    elsewhere.drawAll(wmCanvas, null, 0, [], marks, fogOf(k, z));
+    mapZone = k;
+    wmTitle.textContent = k === 'town' ? townOf(state).name : BIOME_LABEL[k];
+    minimap.drawAll(wmCanvas, state.player.pos, state.player.facing, mapGoals(), mapMarks(), fogOf());
   };
-  const showWorldMap = () => {
-    mapShows = 'world'; wmBack.hidden = true; wmReturn.hidden = false; worldmap.classList.add('wide'); wmTitle.textContent = 'The World';
-    drawWorldMap(wmCanvas, { here: hereKind(state), pos: state.player.pos, facing: state.player.facing, quests: state.questZone ?? null, crumb: state.crumb ?? null,
-      known: k => k === 'town' || knowsPath(state, k), explored: k => k === 'town' ? 1 : (n => n ? exploredIn(state, k).length / n : 0)(placeCount(k)) });
-  };
-  /** How many places a zone has (laid out once each, only when the world map first asks). */
-  const placeCounts = new Map<ZoneKind, number>();
-  const placeCount = (k: ZoneKind) => { if (!placeCounts.has(k)) placeCounts.set(k, placesOf(zone(zoneSeed(state.townSeed, k))).length); return placeCounts.get(k)!; };
   $('minimap').addEventListener('click', () => {
     if (paused || state.phase !== 'fight' || !worldmap.hidden) return;
     worldmap.hidden = false; mapZone = hereKind(state);
     showZoneMap(mapZone);
-  });
-  wmBack.addEventListener('click', e => { e.stopPropagation(); showWorldMap(); });
-  wmReturn.addEventListener('click', e => { e.stopPropagation(); showZoneMap(lastZoneMap ?? hereKind(state)); });
-  wmCanvas.addEventListener('click', e => {
-    if (mapShows !== 'world') return;
-    e.stopPropagation();
-    const k = worldMapAt(wmCanvas, e.offsetX, e.offsetY);
-    if (k) showZoneMap(k);
   });
   const closeMap = () => { worldmap.hidden = true; };
   worldmap.querySelector('.x')!.addEventListener('click', closeMap);
@@ -839,7 +813,7 @@ async function start() {
   const giverName = (g: Giver, k: number) => g.status === 'done' && g.dest ? giverOf(g.where as WildKind, g.at ?? k).name : personOf(g, k).name;
   /** A zone's painted icon on the flight master's list (public/zones, scripts/blender/zone_icons.py; Steve 2026-12-16:
    *  to know them at a glance); the city's, the Alliance's lion. */
-  const zoneIcon = (k: ZoneKind) => k === 'town' ? `<i class="zi city">${gameIcon('faction_alliance')}</i>` : `<i class="zi"><img src="${asset(`zones/${k}.webp`)}" alt=""></i>`; // (each zone goes by its WoW namesake)
+  const zoneIcon = (k: ZoneKind) => k === 'town' ? `<i class="zi city">${gameIcon('faction_alliance')}</i>` : `<i class="zi"><img src="${asset(`zones/${lookOf(k)}.webp`)}" alt=""></i>`; // (painted a zone to each look: a zone without its own has its look's)
   /** The flight master's list: your town, and every zone out in the wild (laid out afresh each time you fly there, so
    *  only the town has a name here), those your quests need marked with the quest sword. */
   const openFlight = () => {
@@ -2327,7 +2301,7 @@ async function start() {
     // The music of the zone you're in, its settlement included (a cave or crypt inside it has its own; none on the home
     // screen; quieter while paused or fallen).
     const home = document.body.classList.contains('menu');
-    setMusic(home ? null : state.place === 'cave' || state.place === 'crypt' ? state.place : zoneKind(state.worldSeed) as Ground, paused || state.phase !== 'fight');
+    setMusic(home ? null : state.place === 'cave' || state.place === 'crypt' ? state.place : lookOf(zoneKind(state.worldSeed)), paused || state.phase !== 'fight');
     setAmbience(home ? null : groundOf(state.place), home ? { fire: Infinity, church: Infinity } : nearSounds(), home ? false : paused || state.phase !== 'fight', home); // (on the home screens, only a fire crackling softly)
     // HUD.
     const p = state.player, hp = Math.max(0, p.hp);

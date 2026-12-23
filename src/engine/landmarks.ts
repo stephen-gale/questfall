@@ -6,7 +6,7 @@ import { rand } from './rng';
 import { TOWN_SCALE } from './town';
 import type { EnemyType } from './tuning';
 import type { Vec } from './types';
-import type { CampDef, Cave, DungeonKind, Prop } from './world';
+import type { Cave, Prop } from './world';
 
 export type MarkKind = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine' | 'lookout' | 'chapel' | 'plaguecamp' | 'witchhut' | 'moonwell' | 'furbolgden' | 'webnest'
   | 'centaurcamp' | 'beastbones' | 'waterhole' | 'wolfden' | 'minehead' | 'shrooms' | 'spidernest' | 'mausoleum' | 'bonepit' | 'ritual' | 'sunken' | 'warcamp' | 'stilthut'
@@ -24,24 +24,6 @@ export type MarkKind = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine
   | 'mill' | 'tower' | 'stones'; // (The Highbough Wilds')
 export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: number }
 
-/** Each zone's landmarks, in the order they're placed (each once). Every wild zone has at least three (Steve's rule, for
- *  new zones too: landmarks.test.ts). */
-export const ZONE_MARKS: Partial<Record<DungeonKind, MarkKind[]>> = {
-  forest: ['tower', 'stones', 'greatruin', 'ogrecamp', 'colossi', 'dreamgate'], // (its lumber mill went to the starting zone with the Redmask outlaws, 2026-12-15; the widows' nest from the cave, 2026-12-16, its mine and kobold camp on to the starting zone)
-  peaks: ['dragon', 'forge', 'emberaltar', 'dwarfgate', 'eggclutch', 'slagpit', 'blackcrag', 'ashpillar'], cove: ['wreck', 'nagashrine', 'lookout', 'jetty', 'treasure', 'searuins', 'lighthouse', 'sharkarch', 'piratelanding'], haunted: ['chapel', 'witchhut', 'graveyard', 'wraithstones', 'barn', 'darkkeep', 'darkspire', 'spidernest'], plague: ['plaguecamp', 'bonepit', 'ritual', 'scourgespire', 'cauldron', 'towngate', 'herotomb', 'necropolis', 'crusade'], // (the graveyard's, with its dead, since the crypt was folded in: Steve, 2026-12-14)
-  hinterlands: ['aerie', 'highkeep', 'stonecircle', 'trollterrace', 'trollcamp', 'violetdome'], // (the Hinterlands': the plains' highland three moved here, 2026-12-16)
-  moonwood: ['moonwell', 'furbolgden', 'webnest', 'sentineltower', 'starfallruins', 'glaive', 'moontree'], felwood: ['felcircle', 'demonportal', 'corruptwell', 'infernalcrater', 'jadesprings', 'shadowhold'], // (the fel circle moved to the Jadeblight Weald with its satyrs, 2026-12-16)
-  plains: ['farmstead', 'mill', 'minehead', 'koboldcamp', 'windmill', 'burntvillage', 'gnollcamp', 'lakekeep', 'orchard', 'abbey', 'magetower'], barrens: ['oasis', 'centaurcamp', 'beastbones', 'waterhole', 'caravan', 'barrow', 'brambleden', 'raptornest', 'watchpost'], cave: ['minehead', 'shrooms', 'spidernest', 'crystals', 'koboldcamp'],
-  crypt: ['mausoleum', 'bonepit', 'ritual'], swamp: ['sunken', 'warcamp', 'stilthut', 'mangrove', 'oozepit', 'burntinn', 'dragoncave'], snow: ['gnomewreck', 'snowden', 'yeticave', 'gnomedrill', 'icespire', 'mountaingate', 'snowruins', 'frozenlake', 'icetrolls'],
-  jungle: ['ziggurat', 'loggingcamp', 'idolhead', 'arena', 'huntcamp'], crater: ['fireplume', 'tarpit', 'dinonest', 'pylon', 'hotsprings', 'shrooms'], // (the tar pits and the great nest went with the dinosaurs to the crater, 2026-12-16)
-  desert: ['statue', 'banditcamp', 'trollaltar', 'ruins', 'hive', 'twilightcamp', 'scarabgate', 'hourglass'], canyons: ['roost', 'greattotem', 'wolfden', 'kodograve', 'crystals', 'digsite', 'greatlift', 'racetrack'],
-  // (The landmark fit review, 2026-12-17 (Steve: "a review of other landmarks that need repositioning or swapping"): the
-  // Highbough's farmstead went with its orcs, the canyons' logging camp to the jungle with the goblin crews in the Jungle Huts'
-  // place, the canyons' oil derrick went, the Fen's wasp hive and Dun Khaldar's longhouse gave way to an orc war camp and a furbolg den.)
-  // (The WoW zone census, 2026-12-16: every named place outside a dungeon in Classic's outdoor zones, each zone's best-known
-  // sights given a set piece of our own design: scripts/blender/lm_census*.py. Steve: "all 22, polish too", then "ensure all
-  // WoW landmarks outside of dungeons are considered".)
-};
 /** Each landmark's name, as it comes up when you find it (discovery XP, DISCOVER in tuning.ts). */
 export const MARK_NAMES: Record<MarkKind, string> = {
   mill: 'The Lumber Mill', tower: 'The Old Tower', stones: 'The Standing Stones',
@@ -263,57 +245,6 @@ export function farmFields(seed: number, cave: Cave, avoid: Vec[], cells: Map<st
     bits(cx, cz, here, 0.05);
     if (here.length) cells.set(key(cx, cz), here);
   }
-}
-
-/** Place a zone's landmarks behind some of its camps, and put their pieces in `cells` (by scenery cell); the cells of
- *  their ground go in `clear`, so the zone's own scattered scenery leaves them to the landmark. Uses a random stream of
- *  its own, so the rest of the zone lays out as it did before. */
-export function placeMarks(seed: number, kind: DungeonKind, cave: Cave, camps: CampDef[], avoid: Vec[], cells: Map<string, Prop[]>, clear: Set<string>): Mark[] {
-  const kinds = ZONE_MARKS[kind];
-  if (!kinds) return [];
-  let s = (seed ^ 0x2c1b3c6d) >>> 0;
-  const r = () => { let v: number; [v, s] = rand(s); return v; };
-  const key = (cx: number, cz: number) => `${cx},${cz}`, marks: Mark[] = [];
-  let wet = false;
-  const ground = (cx: number, cz: number) => cave.open.has(key(cx, cz)) && (wet || !cave.water.has(key(cx, cz))) && !cave.lava.has(key(cx, cz)) && !cave.built.has(key(cx, cz));
-  const roomFor = (p: Vec, rad: number) => {
-    for (let cx = Math.floor((p.x - rad) / CELL); cx <= Math.floor((p.x + rad) / CELL); cx++) for (let cz = Math.floor((p.z - rad) / CELL); cz <= Math.floor((p.z + rad) / CELL); cz++) {
-      const nx = Math.max(cx * CELL, Math.min((cx + 1) * CELL, p.x)), nz = Math.max(cz * CELL, Math.min((cz + 1) * CELL, p.z));
-      if (Math.hypot(nx - p.x, nz - p.z) < rad - 1.5 && !ground(cx, cz)) return false;
-    }
-    return true;
-  };
-  for (const mk of kinds) {
-    const M = MARK[mk], start = cave.start;
-    wet = !!M.wet;
-    // (In the zone's second country if it's one of its landmarks, out of it if not: the camps' own side first, then theirs.)
-    const country = (c: CampDef) => {
-      if (!cave.alt) return 0;
-      const d = Math.hypot(cave.start.x - c.x, cave.start.z - c.z) || 1, x = c.x - (cave.start.x - c.x) / d * M.back, z = c.z - (cave.start.z - c.z) / d * M.back;
-      const k = key(Math.floor(x / CELL), Math.floor(z / CELL));
-      if (cave.farm && (mk === 'farmstead') !== cave.farm.cells.has(k)) return 3;
-      return cave.alt.has(k) === !!M.alt ? 0 : 2;
-    };
-    const order = camps.filter(c => !c.boss).map(c => ({ c, w: country(c) + (c.enemies.some(e => M.mobs.includes(e)) ? 0 : 1) + r() * 0.9 })).sort((a, b) => a.w - b.w).map(o => o.c);
-    for (const c of order) {
-      const d = Math.hypot(start.x - c.x, start.z - c.z);
-      if (d < 40) continue;
-      const dir = { x: (start.x - c.x) / d, z: (start.z - c.z) / d }, at = { x: c.x - dir.x * M.back, z: c.z - dir.z * M.back };
-      if (!roomFor(at, M.r) || avoid.some(a => Math.hypot(a.x - at.x, a.z - at.z) < M.r + 4)) continue;
-      // (The plains' farmland: the farmstead in it, every other landmark out of it.)
-      if (cave.farm && mk !== 'farmstead' && cave.farm.cells.has(key(Math.floor(at.x / CELL), Math.floor(at.z / CELL)))) continue;
-      if (camps.some(o => o !== c && Math.hypot(o.x - at.x, o.z - at.z) < M.r + 5) || marks.some(m => Math.hypot(m.x - at.x, m.z - at.z) < m.r + M.r + 8)) continue;
-      // (Its camp's mobs as they were: a camp of the landmark's own people if one had room, any other if not.)
-      const m: Mark = { kind: mk, x: at.x, z: at.z, r: M.r, rot: Math.atan2(dir.x, dir.z) };
-      marks.push(m);
-      for (const p of markProps(m, r)) { const k = key(Math.floor(p.x / CELL), Math.floor(p.z / CELL)); cells.set(k, [...(cells.get(k) ?? []), p]); }
-      for (let cx = Math.floor((at.x - M.r) / CELL); cx <= Math.floor((at.x + M.r) / CELL); cx++) for (let cz = Math.floor((at.z - M.r) / CELL); cz <= Math.floor((at.z + M.r) / CELL); cz++) {
-        if (Math.hypot((cx + 0.5) * CELL - at.x, (cz + 0.5) * CELL - at.z) < M.r) clear.add(key(cx, cz));
-      }
-      break;
-    }
-  }
-  return marks;
 }
 
 /** The mobs whose camps a landmark would rather stand behind. */

@@ -8,16 +8,16 @@ import {
 } from './tuning';
 import type { CampState, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
-import { markMobs, ZONE_MARKS, type MarkKind } from './landmarks';
+import { markMobs, type MarkKind } from './landmarks';
 import { pointsAt, TALENT_LEVEL, DIFFICULTY, EASY, NORMAL, crushing, glancing, hitTable, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
 import { holds, BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, route } from './nav';
 import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
 import { BIOME_LABEL } from './names';
-import { WORLD_GRID, ZONE_PLANS } from './plans';
+import { lookOf, MAPS, OPPOSITE, WORLD_AT } from './maps';
 import { placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
-import { CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, zoneTiers, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type ZoneKind, type CampDef, type Zone } from './world';
+import { CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, zoneTiers, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type WildKind, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city. */
 export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
@@ -41,9 +41,9 @@ function setHome(s: State, ev: GameEvent[]) {
   ev.push({ type: 'homeSet', at: k, name: zone(s.worldSeed).town!.name });
 }
 /** Where the flight master flies: the town, and every zone out in the wild (not the one you're in). */
-const levelOf = (k: ZoneKind) => ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] ?? 1;
+const levelOf = (k: ZoneKind) => ZONE_LEVEL[k as WildKind] ?? 1;
 /** Quests handed in in a zone by this character. */
-export const questsIn = (s: State, k: ZoneKind) => s.recent.done?.[k as Ground] ?? 0;
+export const questsIn = (s: State, k: ZoneKind) => s.recent.done?.[k] ?? 0;
 /** What keeps a zone's quests from you (nothing: they're offered): your level, below its ZONE_LEVEL, as WoW's are (Steve
  *  2026-12-17: every zone can be walked or flown to at any level; quests simply aren't offered until you meet the level,
  *  and the old "3 quests in the zone before" chain is gone). The city is always open, and so is the quests' zone and any
@@ -63,11 +63,11 @@ export const zoneOpen = (s: State, k: ZoneKind) => !zoneLock(s, k);
  *  (Steve 2026-12-17: "players need to talk to flight masters first to unlock them"), but not where you are. */
 export const flights = (s: State): ZoneKind[] => (['town', ...ZONES] as ZoneKind[]).filter(k => k !== hereKind(s) && (k === 'town' || !!s.bounty || knowsPath(s, k))); // (Last Stand: every zone from the start)
 /** Whether you've found a zone's flight master (the city's you know from the start). */
-export const knowsPath = (s: State, k: ZoneKind) => k === 'town' || !!s.bounty || !!s.recent.paths?.includes(k as Ground); // (Questfall's bounties: every flight path open from the start, Steve 2026-12-20)
-/** The zones joined on foot (plans.ts' passes, the city's north gate road): who's next door to whom. */
+export const knowsPath = (s: State, k: ZoneKind) => k === 'town' || !!s.bounty || !!s.recent.paths?.includes(k); // (Questfall's bounties: every flight path open from the start, Steve 2026-12-20)
+/** The zones joined on foot (their maps' passes, the city's north gate road): who's next door to whom. */
 const LINKS: Map<ZoneKind, ZoneKind[]> = (() => {
   const m = new Map<ZoneKind, ZoneKind[]>(), add = (a: ZoneKind, b: ZoneKind) => { if (!(m.get(a) ?? []).includes(b)) m.set(a, [...(m.get(a) ?? []), b]); };
-  for (const [k, p] of Object.entries(ZONE_PLANS)) for (const e of p!.exits) { add(k as ZoneKind, e.to); add(e.to, k as ZoneKind); }
+  for (const k of ZONES) for (const [to] of MAPS[k].exits) { add(k, to); add(to, k); }
   return m;
 })();
 /** The zone next door to walk into on the way from `from` to `to` (the fewest passes), or null if there's no way. */
@@ -95,7 +95,7 @@ function findPath(s: State, ev: GameEvent[]) {
   if (knowsPath(s, here)) return;
   const z = zone(s.worldSeed);
   if (len(sub(z.flight.at, s.player.pos)) > HEARTH.talk) return;
-  (s.recent.paths ??= []).push(here as Ground);
+  (s.recent.paths ??= []).push(here);
   ev.push({ type: 'flightPath', zone: here, name: z.town?.name ?? BIOME_LABEL[here] });
 }
 
@@ -132,7 +132,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(worldSeed, z),
     level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), ...(build.skills ? { skills: [...build.skills] } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
-    kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as Ground[]).filter(k => (ZONES as string[]).includes(k)), explored: Object.fromEntries(Object.entries(build.recent?.explored ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])), ...(build.recent?.home === 'town' || (ZONES as string[]).includes(build.recent?.home ?? '') ? { home: build.recent!.home } : {}) }, // (home: where the Hearthstone's set, kept with the character) // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
+    kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as ZoneKind[]).filter(k => (ZONES as string[]).includes(k)), places: Object.fromEntries(Object.entries(build.recent?.places ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])), ...(build.recent?.home === 'town' || (ZONES as string[]).includes(build.recent?.home ?? '') ? { home: build.recent!.home } : {}) }, // (home: where the Hearthstone's set, kept with the character) // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
     place: z.kind === 'town' ? 'town' : null, ...(build.bounty ? { bounty: true } : {}) };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
   updatePet(s, []); // (her pet at her side from the start)
@@ -261,12 +261,14 @@ const gearBase = (s: State) => Math.max(1, questLevelOf(s) - 2);
  *  2026-12-18: "enough mobs for a quest in 1 area"; spreadCamps sizes the areas for them), and bosses whose ground it is
  *  (not those set aside, `off`). */
 export function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)) {
-  const mobs = zoneMobs(seed), areas = zoneAreas(seed);
-  return QUESTS.filter(q => q.off ? false : q.kind === 'boss' ? q.ground === k
-    : q.kind === 'wanted' ? (q.zones as ZoneKind[]).includes(k) && !!((ZONE_MARKS as Record<string, string[] | undefined>)[k])?.includes(q.outlaw!.mark)
+  const mobs = zoneMobs(seed), areas = zoneAreas(seed), look = lookOf(k), marks = k === 'town' ? [] : MAPS[k].marks;
+  // (A quest's `zones` are looks: Westfall's and Redridge's things are Elwynn's.)
+  const has = (q: QuestDef) => (q.zones as string[]).includes(look);
+  return QUESTS.filter(q => q.off ? false : q.kind === 'boss' ? q.ground === look
+    : q.kind === 'wanted' ? has(q) && marks.some(m => m[1] === q.outlaw!.mark)
     : killQuest(q) ? areas.some(a => a.filter(e => q.from.includes(e)).length >= q.need / q.chance)
     // (Things in the world: in the zones they're found in, round the camps of their mobs if they lie by camps.)
-    : (!q.zones || (q.zones as ZoneKind[]).includes(k)) && (q.lie !== 'camps' || mobs.filter(e => q.from.includes(e)).length >= NODE.camps));
+    : (!q.zones || has(q)) && (q.lie !== 'camps' || mobs.filter(e => q.from.includes(e)).length >= NODE.camps));
 }
 
 /** How hard a quest in a zone is: the lowest camp tier you could do it at (its kills all from camps of that tier or
@@ -294,11 +296,11 @@ function newQuests(s: State, first = false) {
   let zones = open.filter(k => k !== was && can(k).length >= GIVER_SPOTS);
   if (!zones.length) zones = open.filter(k => k !== was && can(k).length);
   if (!zones.length) zones = open.filter(k => can(k).length); // (only one open: the quests stay)
-  const been = s.recent.been ??= [], fresh = zones.filter(k => !been.includes(k as Ground)).sort((a, b) => ZONE_LEVEL[a as keyof typeof ZONE_LEVEL] - ZONE_LEVEL[b as keyof typeof ZONE_LEVEL]);
+  const been = s.recent.been ??= [], fresh = zones.filter(k => !been.includes(k)).sort((a, b) => ZONE_LEVEL[a as WildKind] - ZONE_LEVEL[b as WildKind]);
   const zw = (k: ZoneKind) => freshness(s.recent.zones.indexOf(k as Recent['zones'][number]), FRESH.zoneFloor);
   let r: number; [r, s.seed] = rand(s.seed);
   const to = first && !s.recent.zones.length ? 'plains' : fresh[0] ?? zones[pickWeighted(zones.map(zw), r)] ?? 'plains';
-  if (!been.includes(to as Ground)) been.push(to as Ground);
+  if (!been.includes(to)) been.push(to);
   // (Kept: the quests you have on, wherever they're from, and the givers of the zone you're in if it wasn't the quest zone.)
   const here = hereKind(s);
   // (Moved on by a level gained, standing in the zone they were in: its givers' offers stay, as WoW's, without the bonus.)
@@ -688,7 +690,7 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
   ev.push({ type: 'questDone', id: q.id, xp, coin: MONEY.quest(questLevelOf(s)), giver: k, where: g.where });
   // (Counted to the zone it was from: questsIn.)
   const done = s.recent.done ??= {};
-  done[g.where as Ground] = (done[g.where as Ground] ?? 0) + 1;
+  done[g.where] = (done[g.where] ?? 0) + 1;
   gainXp(s, xp, s.player.pos, ev, true);
   const reward = g.rewards?.[pick] ?? g.rewards?.[0];
   const give = (item?: Item) => bagFull ? dropItem(s, s.player.pos, ev, 0, false, s.level < LOOT.starterBelow, item, true) : take(s, item ?? rollDrop(s, 0, s.level < LOOT.starterBelow), ev);
@@ -741,11 +743,11 @@ function updateCrumb(s: State, ev: GameEvent[]) {
   ev.push({ type: 'crumb', to: s.crumb, xp, name: z.town.name });
   s.crumb = null;
   gainXp(s, xp, s.player.pos, ev, true);
-  if (!knowsPath(s, hereKind(s))) { (s.recent.paths ??= []).push(hereKind(s) as Ground); ev.push({ type: 'flightPath', zone: hereKind(s), name: z.town.name }); }
+  if (!knowsPath(s, hereKind(s))) { (s.recent.paths ??= []).push(hereKind(s)); ev.push({ type: 'flightPath', zone: hereKind(s), name: z.town.name }); }
 }
 
 /** The places of a zone you've found, kept for good (the zone's map grey elsewhere till then). */
-export const exploredIn = (s: State, k: ZoneKind): number[] => s.recent.explored?.[k as Ground] ?? [];
+export const exploredIn = (s: State, k: ZoneKind): number[] => s.recent.places?.[k] ?? [];
 
 /** Exploring (explore.ts): walking into a place of the zone not yet found shows it on the map for good (Steve
  *  2026-12-17: "Zone map stays grey until you've explored parts of it like in wow") and brings up "Discovered: [its
@@ -756,7 +758,7 @@ function updateDiscover(s: State, ev: GameEvent[]) {
   if (z.kind === 'town') return;
   const places = placesOf(z);
   if (!places.length) return;
-  const all = s.recent.explored ??= {}, areas = all[z.kind as Ground] ??= [];
+  const all = s.recent.places ??= {}, areas = all[z.kind] ??= [];
   const p = s.player.pos, k = placeAt(z, p);
   if (k < 0 || areas.includes(k)) return;
   areas.push(k);
@@ -799,7 +801,7 @@ function gainXp(s: State, amount: number, at: Vec, ev: GameEvent[], quest = fals
 function moveOn(s: State, ev: GameEvent[]) {
   if (s.bounty) return; // (Last Stand: no letters, no quest zone)
   const been = s.recent.been ?? [];
-  if (!ZONES.some(k => k !== s.questZone && !been.includes(k as Ground) && zoneOpen(s, k) && zoneQuests(s, k).length)) return;
+  if (!ZONES.some(k => k !== s.questZone && !been.includes(k) && zoneOpen(s, k) && zoneQuests(s, k).length)) return;
   const was = s.questZone;
   newQuests(s);
   if (s.questZone === was) return;
@@ -814,7 +816,7 @@ function updateCave(s: State, ev: GameEvent[]) {
   if (here === s.place) return;
   // Named once you're a few steps in (or out), so wavering at the edge doesn't flash it back and forth.
   const p = s.player.pos, inside = here !== 'town' && dungeonAt(z, p);
-  if (inside ? depthIn(inside, p) < 3 : z.dungeons.some(d => d.mouths.some(m => Math.hypot(p.x - m.at.x, p.z - m.at.z) < 3))) return;
+  if (inside && depthIn(inside, p) < 3) return;
   if (here !== 'town' && z.town && inTown(z.town, p, 2.5)) return; // (just out of the gate: a few steps more)
   // (Between two stretches of forest: named once you're a few steps into the new one's chunk.)
   if (here.startsWith('forest:') && s.place?.startsWith('forest:')) { const C = CHUNKS.size, fx = (((p.x + WORLD.hw) % C) + C) % C, fz = (((p.z + WORLD.hh) % C) + C) % C; if (Math.min(fx, C - fx, fz, C - fz) < 3) return; }
@@ -882,7 +884,7 @@ const fits = (z: ReturnType<typeof zone>, c: Vec, r: number) =>
 /** A boss quest's boss rises in his lair (as you come within sight of it), an escort either side, and waits there for
  *  you like a camp. */
 function spawnBoss(s: State, ev: GameEvent[], ground: Ground) {
-  const z = zone(s.worldSeed), { boss, escort } = BOSSES[ground], lair = z.lairs[ground]!;
+  const z = zone(s.worldSeed), { boss, escort } = BOSSES[ground], lair = z.lairs[z.kind]!;
   let at = { ...lair };
   for (let k = 0; k < 24 && !fits(z, at, ENEMIES[boss].radius); k++) at = { x: lair.x + Math.sin(k * 2.4) * (1 + k * 0.4), z: lair.z + Math.cos(k * 2.4) * (1 + k * 0.4) };
   const d = ENEMIES[boss], level = bossLevel(questLevelOf(s)), hp = Math.round(d.hp * mobScale(level).hp);
@@ -911,7 +913,7 @@ function spawnBoss(s: State, ev: GameEvent[], ground: Ground) {
 function updateLair(s: State, ev: GameEvent[]) {
   const g = s.givers.find(g => g.status === 'taken' && g.where === hereKind(s) && questDef(s, g.quest).kind === 'boss');
   if (!g || s.phase !== 'fight') return;
-  const q = questDef(s, g.quest), lair = zone(s.worldSeed).lairs[q.ground!];
+  const q = questDef(s, g.quest), lair = zone(s.worldSeed).lairs[hereKind(s)];
   if (!lair) return; // (his ground is another zone)
   const dist = len(sub(lair, s.player.pos));
   if (s.boss === null) { if (dist < CAMP.wake) spawnBoss(s, ev, q.ground!); return; }
@@ -1000,7 +1002,7 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind, out = 
   else updateLoot(s, ev, true);
   if (s.globes) s.globes = []; // (a zone's globes stay in it)
   const was = { ...s.player.pos };
-  // (Every wild zone is one fixed map, its plan's (plans.ts; Steve 2026-12-17): the seed only names it.)
+  // (Every wild zone is one fixed map, its map's ( Steve 2026-12-17): the seed only names it.)
   s.worldSeed = zoneSeed(s.townSeed, to);
   if (to !== 'town') remember(s.recent.zones, to, FRESH.zones);
   const z = zone(s.worldSeed), p = s.player;
@@ -1009,7 +1011,9 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind, out = 
   if (s.bounty && s.lying?.at === to) { s.loot = s.lying.loot; delete s.lying; } // (back for what you left)
   // (Walked in through a pass from the zone next door: you arrive on the road just inside its way back.)
   const back = from ? z.exits?.find(e => e.to === from) : undefined;
-  if (back) {
+  const side = !!back && !!from && zone(zoneSeed(s.townSeed, from)).exits?.find(e => e.to === to)?.side === OPPOSITE[back.side];
+  if (back && !side) { p.pos = { ...back.land }; p.facing = back.face; } // (its way back faces another way than you left by: just inside it, facing in)
+  else if (back) {
     // (Just where you'd be if the two zones lay side by side, mouth to mouth: as far over the line, as far across the
     // way, whose sides run opposite ways on the two sides of the edge.)
     const { n, t } = passAxes(back);
@@ -1018,7 +1022,7 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind, out = 
   } else { p.pos = { ...z.flight.land }; p.facing = landFacing(z); }
   p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null; p.hearthT = 0; p.action = { kind: 'none' };
   arrive(s);
-  ev.push({ type: 'flew', to, name: z.name, ...(back ? { walked: true, shift: sub(p.pos, was) } : {}) });
+  ev.push({ type: 'flew', to, name: z.name, ...(back && side ? { walked: true, shift: sub(p.pos, was) } : {}) });
 }
 
 /** A pass's way out (n, from its road inside to its mouth) and across it (t). */
@@ -1027,7 +1031,7 @@ function passAxes(e: { at: Vec; land: Vec }) {
   return { n, t: { x: -n.z, z: n.x } };
 }
 
-/** Walking out of a zone through one of its passes (plans.ts; Steve, 2026-12-17: "entrances and exits to each zone
+/** Walking out of a zone through one of its passes (its map; Steve, 2026-12-17: "entrances and exits to each zone
  *  walkable", then "remove loading screens between zones when running between them"): cross the mouth's line on the
  *  zone's edge and you're in the zone beyond, at any level (its quests wait on the level, not the road), walking on
  *  from just inside its way back. */
@@ -1051,9 +1055,9 @@ function toEdge(r: { x0: number; z0: number; x1: number; z1: number }, p: Vec, d
   const az = d.z > 1e-6 ? (r.z1 - p.z) / d.z : d.z < -1e-6 ? (r.z0 - p.z) / d.z : Infinity;
   return Math.max(0, Math.min(ax, az));
 }
-/** Which way a zone lies from another on the world map (plans.ts WORLD_GRID; north is −z). */
+/** Which way a zone lies from another on the world map (WORLD_AT; north is −z). */
 export function bearing(from: ZoneKind, to: ZoneKind): Vec {
-  const a = WORLD_GRID[from] ?? [0, 0], b = WORLD_GRID[to] ?? [0, 1], d = { x: b[0] - a[0], z: b[1] - a[1] }, l = len(d);
+  const a = WORLD_AT[from], b = WORLD_AT[to], d = { x: b[0] - a[0], z: b[1] - a[1] }, l = len(d);
   return l ? { x: d.x / l, z: d.z / l } : { x: 0, z: -1 };
 }
 
@@ -1766,7 +1770,7 @@ export function objectives(s: State, mobs = true): Vec[] {
  *  find or use, or its mobs (with `mobs`, each one out; and the camps they keep to). */
 function takenGoals(s: State, z: Zone, g: Giver, mobs: boolean): Vec[] {
   const q = questDef(s, g.quest);
-  if (q.kind === 'boss') return [z.lairs[q.ground!]!];
+  if (q.kind === 'boss') return [z.lairs[z.kind]!];
   if (q.kind === 'wanted') { const o = s.enemies.find(e => e.named === q.outlaw!.name && (alive(e) || lootable(e))), at = o ? o.pos : outlawSpot(s, q); return at && g.have < 1 ? [{ ...at }] : []; }
   if (q.kind === 'gather' || q.kind === 'use' || q.kind === 'explore') return s.nodes?.seed === s.worldSeed ? s.nodes.list.filter(n => n.quest === q.id && !n.done).map(n => ({ ...n.pos })) : [];
   return [

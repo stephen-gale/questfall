@@ -102,9 +102,10 @@ export const SETTLEMENT = { wide: 48, deep: 32 };
  *  Match the vibe of the zone"): those whose WoW town is a walled or fortified one (the Crossroads' palisade, Menethil's
  *  keep, Feathermoon Stronghold, Gadgetzan, Everlook, Light's Hope). The rest are open villages and camps, banners on
  *  posts where their gates would be. */
-export const WALLED: Record<string, boolean> = { barrens: true, swamp: true, forest: true, desert: true, snow: true, plague: true };
-/** What's being laid out: your city, or a wild zone's settlement. */
-export type TownKind = 'city' | 'settlement';
+export const WALLED: Record<string, boolean> = { barrens: true, swamp: true, forest: true, desert: true, snow: true, epl: true,
+  dustwallow: true, wetlands: true, blastedlands: true, badlands: true, durotar: true };
+/** What's being laid out: your city, a wild zone's settlement, or the camp pitched at a dungeon's way in. */
+export type TownKind = 'city' | 'settlement' | 'camp';
 
 /** Which way a building's door faces: south (toward the camera), north, east or west. */
 const DOOR = { s: 0, n: Math.PI, e: Math.PI / 2, w: -Math.PI / 2 } as const;
@@ -302,13 +303,14 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     }
   };
   const put = (kind: string, near: Vec | null, spread: number, tries = 60) => {
-    const rr = SIZE[kind];
+    const rr = kind === 'tent' ? 1.7 : kind === 'fire' ? 0.8 : SIZE[kind];
     for (let k = 0; k < tries; k++) {
       const p = near ? { x: near.x + (r() - 0.5) * spread * 2, z: near.z + (r() - 0.5) * spread * 2 } : { x: x0 + r() * wide, z: z0 + r() * deep };
       if (!room(p, rr)) continue;
       placed.push({ ...p, rr });
       // (Square to the walls: facing the nearest street, to the nearest quarter turn; Steve 2026-12-18: none askew.)
       const rot = Math.round(face(p) / (Math.PI / 2)) * (Math.PI / 2);
+      if (kind === 'tent' || kind === 'fire') { pieces.push(kind === 'tent' ? { kind: 't_tent', ...p, rot, scale: S * BUILDING, r: rr * 0.8 } : { kind: 'lm_firepit', ...p, rot: 0, scale: 1, r: 0 }); if (kind === 'tent') clutter(p, rot, rr); return true; }
       pieces.push({ kind: `t_${kind}_${colour}`, ...p, rot, scale: S * BUILDING * (GROW[kind] ?? 1), r: FOOT[kind] ? 0 : rr * 0.85, ...(GROW[kind] ? { sy: GROW_TALL } : {}) });
       solid(kind, p, rot);
       clutter(p, rot, rr);
@@ -330,6 +332,10 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       solid(k, p, rot);
       if (/^t_(home|tavern|blacksmith|lumbermill|market)/.test(kind)) clutter(p, rot, rr);
     }
+  } else if (kind === 'camp') {
+    // (An expedition's camp: a market stall, a cook fire by the middle, and tents.)
+    put('market', null, 0, 400); put('fire', c, 8);
+    for (let n = 0; n < 8; n++) put('tent', n < 3 ? c : null, 11);
   } else {
     put(pick(['home_a', 'home_b']), start, 7); put(pick(['home_a', 'home_b']), start, 8);
     if (big >= 3) { put('market', c, 8); put('well', c, 7); } else put(city && r() < 0.25 ? 'market' : 'well', c, 5);

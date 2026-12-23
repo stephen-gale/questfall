@@ -12,13 +12,26 @@ import type { Vec } from '../types';
 import type { DungeonKind, ZoneKind } from '../world';
 import type { MarkKind } from '../landmarks';
 import { MAPS, type ZoneId } from './data';
-import type { ZoneMap } from './types';
+import type { HallStyle, ZoneMap } from './types';
 
-export { MAPS, type ZoneId, type ZoneMap };
+export { MAPS, type HallStyle, type ZoneId, type ZoneMap };
 /** A zone's map (none for the city). */
 export const mapOf = (k: ZoneKind): ZoneMap | undefined => (k === 'town' ? undefined : MAPS[k]);
 /** Whose ground, scenery, light and mobs a zone has (many zones share a look: Westfall and Redridge Elwynn's). */
 export const lookOf = (k: ZoneKind): DungeonKind | 'town' => (k === 'town' ? 'town' : MAPS[k].look);
+
+/** Where each zone lies in the world, from the north-west (WoW's two continents side by side, a dungeon where its way in
+ *  is): only which way one is from another, for the gryphon's flight. */
+export const WORLD_AT: Record<ZoneKind, [number, number]> = {
+  town: [9, 9], tirisfal: [9, 1], silverpine: [8, 3], hillsbrad: [9.5, 3.5], alterac: [10, 2.5], plague: [10.5, 1.5], epl: [12, 1], hinterlands: [11.5, 3], arathi: [11, 4], wetlands: [11, 5], lochmodan: [12, 6.5],
+  dunmorogh: [10, 6.5], searinggorge: [10.5, 7.5], badlands: [12, 7.7], peaks: [10.8, 8.3], plains: [9.6, 9.5], redridge: [11.2, 9.3], westfall: [8.5, 10.5], haunted: [10, 10.5], deadwind: [11, 10.5], swamp: [12, 10.3],
+  blastedlands: [12, 11.5], jungle: [9.5, 12],
+  teldrassil: [1, 0], darkshore: [1.5, 1.5], moonglade: [3, 1], snow: [4.2, 1.2], felwood: [2.5, 2], moonwood: [2.2, 3.2], cove: [4.5, 3], canyons: [1.2, 4.5], barrens: [3, 5.5], durotar: [4.5, 5], mulgore: [2, 6],
+  desolace: [0.8, 6], dustwallow: [4.3, 7.5], forest: [1, 8], thousandneedles: [3, 8.3], desert: [4, 10], crater: [2.8, 10], silithus: [1.2, 10],
+  ragefire: [4.4, 4.6], wailingcaverns: [2.8, 5.2], cave: [8.3, 10.7], shadowfang: [8, 3.4], blackfathom: [1.8, 3], stockade: [9, 8.9], gnomeregan: [9.4, 6.3], razorfenkraul: [2.9, 6.6], razorfendowns: [3.3, 7],
+  scarletgraveyard: [10.2, 0.8], scarletlibrary: [10.3, 0.7], scarletarmoury: [10.4, 0.8], scarletcathedral: [10.3, 0.6], uldaman: [11.8, 7.3], zulfarak: [3.8, 9.5], maraudon: [0.6, 6.3], sunkentemple: [12.3, 10.5],
+  blackrockdepths: [10.6, 7.9], lowerblackrock: [10.7, 8], upperblackrock: [10.8, 7.9], diremauleast: [1.3, 7.8], diremaulwest: [1.1, 7.8], diremaulnorth: [1.2, 7.7], crypt: [11, 1.8], stratholmeliving: [12, 0.5], stratholmedead: [12.2, 0.4],
+};
 
 /** Metres to a cell (world.ts CELL). */
 const C = 4;

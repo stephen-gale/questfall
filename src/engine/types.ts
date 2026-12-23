@@ -5,7 +5,7 @@ import type { MarkKind } from './landmarks';
 import type { AbilityId, RageAbility } from './tuning';
 import type { ClassId, Item, ItemKind, Kit, Style } from './loot';
 import type { Effects, Talents } from './talents';
-import type { EnemyType, Ground, PetFamily } from './tuning';
+import type { EnemyType, PetFamily } from './tuning';
 
 export interface Vec { x: number; z: number }
 
@@ -103,7 +103,7 @@ export type Phase = 'fight' | 'dead' | 'ghost'; // (a run goes on, quest after q
 export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string }; down?: Record<number, number> } // rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies); down: its killed enemies by slot, and seconds till each comes back (CAMP.respawn, wherever you are)
 
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
-export interface Recent { zones: Ground[]; quests: QuestId[]; been?: Ground[]; done?: Partial<Record<Ground, number>>; paths?: Ground[]; explored?: Partial<Record<Ground, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Lionsford, Alderwood's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); explored: each zone's places (`placesOf`) found, kept for good // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
+export interface Recent { zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Lionsford, Alderwood's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
 
 export interface State {
   tick: number; seed: number; worldSeed: number; townSeed: number; // (worldSeed: the zone you're in; townSeed: your town's, kept from run to run)

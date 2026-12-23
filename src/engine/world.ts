@@ -7,12 +7,11 @@
 import { rand } from './rng';
 import { ROAD, SPREAD, WAY_IN, ZONE_LEVEL, type EnemyType } from './tuning';
 import type { Vec } from './types';
-import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, WALLED, gateAt, inTown, layTown, type Side, type Town } from './town';
+import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, WALLED, inTown, layTown, type Side, type Town } from './town';
 import { giverOf } from './story';
 import { QUESTS, killQuest } from './talents';
-import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { farmFields, markRadius, placeMarksAt, type Mark, type MarkKind } from './landmarks';
-import { layMap, lookOf, MAPS, mapOf, type HallStyle, type ZoneExit, type ZoneId } from './maps';
+import { layMap, MAPS, mapOf, OPPOSITE, type HallStyle, type ZoneExit, type ZoneId } from './maps';
 
 /** Which stretch of forest a point is in (its index in zone.woods), by its chunk. */
 export function woodAt(z: Zone, p: Vec): number {
@@ -113,9 +112,7 @@ export const runSeed = (seed: number) => (seed >= ZONE_STRIDE ? seed % ZONE_STRI
 export interface Cave {
   kind: DungeonKind; /* its look */ zone: ZoneKind; /* which zone it is */ name: string;
   box: Box; // its cells
-  mouths: { at: Vec; dir: Vec }[]; // on its edge (just outside), and the way in (a unit step)
-  entrance: Vec; exit: Vec; // (the two mouths)
-  start: Vec; end: Vec; // the passages' first cells inside
+  start: Vec; // the middle of the settlement where you land
   open: Set<string>; // open cells, as "cx,cz"
   torches: Vec[];
   water: Set<string>; // the swamp's open cells that are shallow water, and the cove's shallows (walkable; the others are mud, grass or sand)
@@ -137,10 +134,8 @@ export interface Cave {
    *  one big lowland stretch round (x, z), r m across to where it starts to fray, its cells (the edge dithered into the
    *  grass), holding every harvest golem camp and the farmstead: `farmCountry`. */
   farm?: { cells: Set<string>; x: number; z: number; r: number };
-  /** Its roads (cells drawn as road), its chasms (also in `lava`, so not walkable: drawn as deep gorges by the view) and
-   *  the bridges over them. */
-  road?: Set<string>; chasm?: Set<string>;
-  bridges?: { x: number; z: number; rot: number; len: number; cells: string[] }[];
+  /** Its roads (cells drawn as road). */
+  road?: Set<string>;
   /** The Hinterlands' great crag behind the gryphons' aerie (round the aerie landmark, m): its solid cells drawn as grey
    *  pinnacles rather than the pines of the zone's other crags. */
   peak?: { x: number; z: number; r: number };
@@ -172,9 +167,9 @@ const GROWN = /^(un_(oak|birch|pine|dead|willow)|mw_(oak|pine|willow)|hw_(dead_[
  *  our character"). The ground cover is sized the same way (ui/cover.ts SIZE). */
 const LOW_FIT: [RegExp, number][] = [[/(^|_)(grass|flower)(_|$)/, 0.55], [/^lm_fern_low$/, 0.65], [/^sw_mush_[34]$/, 0.6], [/^sw_reed_[23]$/, 0.7]];
 const fitLow = (props: Prop[]): Prop[] => props.map(q => { const f = LOW_FIT.find(([re]) => re.test(q.kind)); return f ? { ...q, scale: q.scale * f[1] } : q; });
-function grow(z: Zone, dg: Cave | undefined, cx: number, cz: number, props: Prop[]): Prop[] {
-  const g = TREE_GROW[z.kind as DungeonKind];
-  if (!g || !dg) return props;
+function grow(dg: Cave | undefined, cx: number, cz: number, props: Prop[]): Prop[] {
+  const g = dg && TREE_GROW[dg.kind];
+  if (!g) return props;
   const wall = !dg.open.has(`${cx},${cz}`) && !dg.woods?.has(`${cx},${cz}`), k = wall ? 1 : g, keep = wall ? 1 : 2.2 / (g * g);
   return props.flatMap(q => {
     if (!GROWN.test(q.kind)) return [q];
@@ -186,6 +181,8 @@ function grow(z: Zone, dg: Cave | undefined, cx: number, cz: number, props: Prop
 export interface Box { cx0: number; cx1: number; cz0: number; cz1: number }
 const inBox = (b: Box, p: Vec) => p.x >= b.cx0 * CELL && p.x < (b.cx1 + 1) * CELL && p.z >= b.cz0 * CELL && p.z < (b.cz1 + 1) * CELL;
 export const cellInBox = (b: Box, cx: number, cz: number) => cx >= b.cx0 && cx <= b.cx1 && cz >= b.cz0 && cz <= b.cz1;
+/** Whether a zone's shallows are tar pits, not water (Un'Goro's). */
+export const tarry = (d: Cave) => d.zone === 'crater';
 /** Which area a point is in (if any). */
 export const dungeonAt = (z: Zone, p: Vec) => z.dungeons.find(d => inBox(d.box, p));
 /** How far into its area a point is (0 at its edge): the light and haze change over the first few metres in. */
@@ -431,8 +428,7 @@ const HINTERLANDS_TIERS: EnemyType[][][] = [
 /** Each wild zone's camps, by tier (`TIERS` is the Highbough Wilds'). */
 export const TIER_TABLES: Record<DungeonKind, EnemyType[][][]> = { forest: TIERS, cave: MINE_TIERS, crypt: CRYPT_TIERS, swamp: SWAMP_TIERS, desert: DESERT_TIERS, snow: SNOW_TIERS, peaks: PEAKS_TIERS, haunted: HAUNTED_TIERS, plains: PLAINS_TIERS, jungle: JUNGLE_TIERS, cove: COVE_TIERS, canyons: CANYON_TIERS, moonwood: MOONWOOD_TIERS, crater: CRATER_TIERS, plague: PLAGUE_TIERS, hinterlands: HINTERLANDS_TIERS, barrens: BARRENS_TIERS, felwood: FELWOOD_TIERS };
 export function campTypes(kind: WildKind): EnemyType[] {
-  const tables: EnemyType[][][][] = [TIER_TABLES[kind]];
-  return [...new Set(tables.flat(3))];
+  return [...new Set(MAPS[kind].pockets.map(([mob]) => mob))];
 }
 
 /** Whether a point is open ground in an area (on an open cell). */
@@ -668,7 +664,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const map = MAPS[kind], look = map.look, L = layMap(map, seed, markRadius), { lair, yard, exits } = L, key = (p: Vec) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
-  const cave: Cave = { kind: look, zone: kind, name: map.name, box: L.box, mouths: [], entrance: yard, exit: yard, start: yard, end: yard, open: L.open, torches: [], water: L.water, lava: new Set([...L.lava, ...L.deep]), deep: L.deep, built: new Set(),
+  const cave: Cave = { kind: look, zone: kind, name: map.name, box: L.box, start: yard, open: L.open, torches: [], water: L.water, lava: new Set([...L.lava, ...L.deep]), deep: L.deep, built: new Set(),
     road: L.road, places: L.places, chests: L.chests, ...(L.woods.size ? { woods: L.woods } : {}), ...(L.sea.length ? { sea: L.sea } : {}), ...(map.dungeon ? { dungeon: true } : {}), ...(map.hall ? { hall: map.hall } : {}) };
   if (map.grey) { const b = L.box; cave.alt = new Set(); for (let cx = b.cx0; cx <= b.cx1; cx++) for (let cz = b.cz0; cz <= b.cz1; cz++) cave.alt.add(`${cx},${cz}`); }
   // Torches against the rock now and then (a cave's, the swamp's toadstools, the haunted woods' wisps, the jungle's; more
@@ -839,7 +835,6 @@ function openIndex(z: Zone): Map<string, OpenBit[]> {
   const bits: OpenBit[] = [];
   for (const path of z.paths) for (let i = 0; i < path.length - 1; i++) bits.push({ a: path[i], b: path[i + 1], r: 2.5 });
   for (const c of z.camps) if (!c.cave) bits.push({ a: c, r: c.boss ? 10 : 7 });
-  if (z.dungeons) for (const g of z.dungeons) for (const m of [g.entrance, g.exit]) bits.push({ a: m, r: g.kind === 'crypt' && m === g.entrance ? GRAVEYARD : 6.5 });
   bits.push({ a: z.ruins, r: z.ruins.r });
   if (z.town) {
     bits.push({ a: z.town, r: z.town.wide > 40 ? 9 : 4.5 }); // (the square)
@@ -870,8 +865,6 @@ function cellRng(seed: number, cx: number, cz: number) {
   return () => { let r: number; [r, s] = rand(s); return r; };
 }
 
-/** How far the graveyard round the crypt's mausoleum reaches. */
-export const GRAVEYARD = 12;
 const MK = 1.1; // the Props MegaKit's models (real-world metres)
 const PROP_SCALE = 5, RUIN_SCALE = 0.75, FOREST = 0.73, RB = 0.9, HW = 0.9, CRYPT_WALL = 1; // RB: Resource Bits (the cave's ore, stone and timber)
 // The Forest Nature Pack's models (public/models/props/f_*), made for KayKit's characters at their own size: our knight
@@ -914,53 +907,13 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   if (z.town && (valley || inTown(z.town, mid, 3))) { const c = z.townCells.get(`${cx},${cz}`) ?? []; propCache.set(key, c); return c; }
   if (dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) {
     const k = `${cx},${cz}`, mark = z.siteClear?.has(k) && dungeonAt(z, { x: x0 + 2, z: z0 + 2 })!.open.has(k); // (a landmark's ground: its pieces only)
-    const c = [...(mark ? [] : grow(z, dungeonAt(z, { x: x0 + 2, z: z0 + 2 }), cx, cz, fitLow(caveProps(z, cx, cz, rnd)))), ...(z.siteCells.get(k) ?? [])]; propCache.set(key, c); return c;
+    const c = [...(mark ? [] : grow(dungeonAt(z, { x: x0 + 2, z: z0 + 2 }), cx, cz, fitLow(caveProps(z, cx, cz, rnd)))), ...(z.siteCells.get(k) ?? [])]; propCache.set(key, c); return c;
   }
+  if (z.kind !== 'town') { const c = rimProps(z, mid, rnd); propCache.set(key, c); return c; }
+  // The city: the forest round its walls.
   const p = { x: x0 + CELL / 2 + (rnd() - 0.5) * CELL * 0.7, z: z0 + CELL / 2 + (rnd() - 0.5) * CELL * 0.7 };
-  const rot = rnd() * Math.PI * 2;
-  // The world's edge (not the south, behind the camera) and the areas' walls are ringed with mountains.
-  const edge = Math.min(p.z < SOUTH ? Math.min(WORLD.hw - Math.abs(p.x), WORLD.hh - Math.abs(p.z)) : 99, ...z.dungeons.map(d => boxDist(d.box, p) + 1));
-  const open = openness(z, p);
-  const ruin = Math.hypot(p.x - z.ruins.x, p.z - z.ruins.z);
-  const ridge = z.ridges.find(rg => { const d = Math.min(...rg.pts.slice(1).map((q, k) => segDist(p, rg.pts[k], q))), l = Math.hypot(rg.b.x - rg.a.x, rg.b.z - rg.a.z), f = ((p.x - rg.a.x) * (rg.b.x - rg.a.x) + (p.z - rg.a.z) * (rg.b.z - rg.a.z)) / (l * l); return d < 2.6 && !(rg.gap && f > 0.38 && f < 0.62); });
-  // (A planned zone's ways out on foot: the mountains part round each mouth, so the road runs on out of sight.)
-  const pass = z.exits?.some(e => Math.hypot(e.at.x - p.x, e.at.z - p.z) < 26);
-  // (Nor out on the cove's sea.)
-  const sea = z.dungeons[0]?.sea, b = z.dungeons[0]?.box;
-  if (sea && b && sea.some(sd => sd === 'n' ? p.z < b.cz0 * CELL : sd === 's' ? p.z > (b.cz1 + 1) * CELL : sd === 'w' ? p.x < b.cx0 * CELL : p.x > (b.cx1 + 1) * CELL)) { propCache.set(key, out); return out; }
-  if (edge < 6 && open > 7 && !pass) {
-    // The edge of the world: mountains (not to the south, behind the camera, where they'd block the view, nor where a
-    // trail goes through to an area).
-    if (z.kind === 'plague') { if (rnd() < 0.6) out.push({ kind: pick(rnd(), ['pl_rock_b', 'pl_rock_c', 'pl_rock_d']), x: p.x, z: p.z, rot, scale: 8 + rnd() * 4, r: 5 }); } // (the Plaguelands: grey blighted crags, no green hills)
-    else if (z.kind === 'crater') { if (rnd() < 0.6) out.push({ kind: pick(rnd(), ['cr_rock_a', 'cr_rock_b', 'cr_rock_d']), x: p.x, z: p.z, rot, scale: 8 + rnd() * 4, r: 5 }); } // (the crater's rim: great dark crags)
-    else if (z.kind === 'canyons') { if (rnd() < 0.6) out.push({ kind: pick(rnd(), ['sv_rock_b', 'sv_rock_c', 'sv_rock_d']), x: p.x, z: p.z, rot, scale: 8 + rnd() * 4, r: 5 }); } // (the red canyons: great red crags, no green hills)
-    else if (z.kind === 'barrens') { if (rnd() < 0.55) out.push({ kind: pick(rnd(), ['bn_rock_b', 'bn_rock_c', 'bn_rock_d']), x: p.x, z: p.z, rot, scale: 7 + rnd() * 3, r: 5 }); } // (the Barrens: dusty tan bluffs, no green hills)
-    else if (rnd() < 0.55) out.push({ kind: z.kind === 'town' ? 'mountain' : `${z.kind}${1 + Math.floor(rnd() * 3)}_mountain`, x: p.x, z: p.z, rot, scale: 6 + rnd() * 2, r: 5 }); // (a wild zone's own crags, lm_crag in its rock: ui/world.ts CRAG_ROCK)
-  } else if (ridge && open > 1.5) {
-    // A ridge between two forest chunks that aren't joined: a wall of rock (with a gap in the middle, sometimes).
-    out.push({ kind: pick(rnd(), ['rock_a', 'rock_b', 'rock_c', 'rock_d', 'rock_e']), x: p.x, z: p.z, rot, scale: PROP_SCALE * (0.75 + rnd() * 0.4), r: 1.7 });
-    if (rnd() < 0.5) { const kind = pick(rnd(), TREES); out.push({ kind, x: x0 + rnd() * CELL, z: z0 + rnd() * CELL, rot: rnd() * 6.28, scale: tree(kind, 0.9 + rnd() * 0.3), r: 0.7 }); }
-  } else if (ruin < z.ruins.r + 3 && ruin > z.ruins.r - 4) {
-    // The ruins' broken outer wall, with gaps.
-    const a = Math.atan2(p.x - z.ruins.x, p.z - z.ruins.z);
-    const gap = Math.abs(Math.sin(a * 2.5)) < 0.3 || Math.abs(a) > 2.9; // the way in faces south
-    if (!gap) {
-      const k = rnd();
-      out.push(k < 0.45 ? { kind: k < 0.2 ? 'wall_broken' : 'wall', x: p.x, z: p.z, rot: -a, scale: RUIN_SCALE, r: 1.5 }
-        : k < 0.7 ? { kind: pick(rnd(), ['pillar', 'pillar_dec']), x: p.x, z: p.z, rot, scale: RUIN_SCALE, r: 0.9 }
-        : { kind: 'rubble_half', x: p.x, z: p.z, rot, scale: RUIN_SCALE * 0.7, r: 1.2 });
-    }
-  } else if (ruin < z.ruins.r - 4) {
-    // Inside the ruins: an old tiled floor, the odd pillar, banners and torches near the middle.
-    out.push({ kind: 'floor_tile', x: x0 + CELL / 2, z: z0 + CELL / 2, rot: 0, scale: 1, r: 0 });
-    const k = rnd();
-    if (ruin > 6 && k < 0.12) out.push({ kind: 'column', x: p.x, z: p.z, rot, scale: RUIN_SCALE, r: 0.5 });
-    else if (ruin > 8 && k < 0.2) out.push({ kind: 'torch', x: p.x, z: p.z, rot, scale: 1, r: 0.3 });
-    else if (ruin > 6 && k < 0.26) out.push({ kind: 'bones_sword', x: p.x, z: p.z, rot, scale: 0.6, r: 0 });
-  } else if (z.dungeons[1] && Math.hypot(p.x - z.dungeons[1].entrance.x, p.z - z.dungeons[1].entrance.z) < GRAVEYARD + 1.5) {
-    // The graveyard round the crypt.
-    out.push(...graveyardProps(z, p, rnd));
-  } else if (open <= 0) {
+  const rot = rnd() * Math.PI * 2, open = openness(z, p);
+  if (open <= 0) {
     // Open ground: now and then a pebble or a tuft at the edge of the path.
     if (rnd() < 0.08) out.push({ kind: pick(rnd(), PEBBLES), x: p.x, z: p.z, rot, scale: FOREST * 1.4, r: 0 });
   } else {
@@ -992,45 +945,48 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
       out.push({ kind: pick(rnd(), ['un_stump', 'un_log']), x: p.x, z: p.z, rot, scale: 2 * (0.9 + rnd() * 0.3), r: 0.5 }); // (a mossy stump or a fallen log)
     }
   }
-  // Grass tufts everywhere there's grass (not on the path or in the ruins): five to a cell (cheap: drawn instanced, the
-  // light tufts only), two at the path's edge.
-  if (edge >= 6 && ruin > z.ruins.r + 2) {
-    const tufts = open > 0 ? 5 : 2;
-    for (let t = 0; t < tufts; t++) {
-      const g = { x: x0 + rnd() * CELL, z: z0 + rnd() * CELL };
-      if (openness(z, g) < 0.6) continue;
-      out.push({ kind: pick(rnd(), GRASS), x: g.x, z: g.z, rot: rnd() * 6.28, scale: FOREST * (0.7 + rnd() * 0.4), r: 0 });
-    }
-  }
-  // Camp dressing: tents, crates, barrels and a weapon rack round the edge of each camp.
-  const byMouth = z.dungeons.some(g => [g.entrance, g.exit].some(m => Math.hypot(p.x - m.x, p.z - m.z) < (g.kind === 'crypt' ? GRAVEYARD + 1 : 7)));
-  out.push(...(z.siteCells.get(`${cx},${cz}`) ?? [])); // (a landmark's pieces)
-  for (const c of z.camps) {
-    if (c.boss || c.cave || c.area !== undefined || byMouth) continue; // (a lone wanderer has no camp to dress)
-    if (campFire(c) && Math.floor(c.x / CELL) === cx && Math.floor(c.z / CELL) === cz) out.push({ kind: 'lm_firepit', x: c.x, z: c.z, rot: c.id, scale: 1, r: 0 }); // (no collision: the fights' footwork round the middle of a camp stays as it was)
-    const d = Math.hypot(p.x - c.x, p.z - c.z);
-    if (d > 4.5 && d < 7.5 && rnd() < 0.45) {
-      const kind = pick(rnd(), ['tent', 'tent', 'barrel', 'sack', 'weaponrack', 'lumber', 'sack', 'mk_barrel', 'mk_weaponstand']); // no flags or crates: they looked like objectives (crates are the stolen goods, Steve 2026-12-19)
-      out.push({ kind, x: p.x, z: p.z, rot: Math.atan2(c.x - p.x, c.z - p.z), scale: kind.startsWith('mk_') ? MK : PROP_SCALE, r: kind === 'tent' ? 1.3 : kind === 'flag' || kind === 'sack' ? 0 : 0.5 });
-    }
-  }
-  // (Round the Jadeblight Weald, the forest beyond its rim is dead too: its trees black and blighted, its hills dark.)
-  if (z.kind === 'felwood') for (const q of out) {
-    if (q.kind === 'mountain') q.kind = 'fw_mountain';
-    else if (/^(f_tree|tree_|un_oak|un_birch|un_pine|un_dead)/.test(q.kind)) { q.kind = FEL_TREES[Math.floor((q.x * 7.3 + q.z * 3.1) & 0xffff) % FEL_TREES.length]; q.scale = 1 + (q.scale % 0.3); }
+  // Grass tufts everywhere there's grass (not on the path): five to a cell (cheap: drawn instanced, the light tufts
+  // only), two at the path's edge.
+  for (let t = 0, tufts = open > 0 ? 5 : 2; t < tufts; t++) {
+    const g = { x: x0 + rnd() * CELL, z: z0 + rnd() * CELL };
+    if (openness(z, g) < 0.6) continue;
+    out.push({ kind: pick(rnd(), GRASS), x: g.x, z: g.z, rot: rnd() * 6.28, scale: FOREST * (0.7 + rnd() * 0.4), r: 0 });
   }
   propCache.set(key, out);
   return out;
 }
-const FEL_TREES = ['lm_feltree_giant', 'lm_feltree_twisted', 'lm_feltree_rust', 'lm_feltree_weeping', 'lm_feltree_giant', 'lm_feltree_snag']; // (the Weald's own sickly trees: scripts/blender/lm_feltrees.py)
 
-/** Whether a solid cell is part of an area's outer wall near one of its mouths (dressed, as the rest of the outside of an
- *  area hides behind the mountains round it). */
-function edgeWall(dg: Cave, cx: number, cz: number) {
-  const b = dg.box;
-  if (dg.open.has(`${cx},${cz}`) || !(cx === b.cx0 || cx === b.cx1 || cz === b.cz0 || cz === b.cz1)) return false;
-  return dg.mouths.some(m => Math.max(Math.abs(Math.floor((m.at.x + m.dir.x * 2) / CELL) - cx), Math.abs(Math.floor((m.at.z + m.dir.z * 2) / CELL) - cz)) <= 4);
+/** How far past a zone's edge its mountains go on (m): as far as the camera sees from the last open ground. */
+const RIM = 26;
+/** The edge crags of the looks that have their own rock rather than lm_crag's (ui/world.ts CRAG_ROCK): the kinds, their
+ *  size and how much bigger some come. */
+const RIM_ROCK: Partial<Record<DungeonKind, [string[], number, number]>> = {
+  plague: [['pl_rock_b', 'pl_rock_c', 'pl_rock_d'], 8, 4], crater: [['cr_rock_a', 'cr_rock_b', 'cr_rock_d'], 8, 4], canyons: [['sv_rock_b', 'sv_rock_c', 'sv_rock_d'], 8, 4], barrens: [['bn_rock_b', 'bn_rock_c', 'bn_rock_d'], 7, 3],
+  cave: [['rock_a', 'rock_b', 'rock_c', 'rock_d'], 8, 4], crypt: [['pl_rock_b', 'pl_rock_c', 'pl_rock_d'], 8, 4],
+};
+/** Past a zone's edge: mountains in its rock, thick along it and thinner behind, parted round each pass so its road runs
+ *  on out of sight; none out on the sea, nor round a dungeon (only the dark). */
+function rimProps(z: Zone, p: Vec, rnd: () => number): Prop[] {
+  const dg = z.dungeons[0], b = dg.box, d = boxDist(b, p), kind = dg.kind;
+  if (dg.dungeon || d > RIM || z.exits?.some(e => Math.hypot(e.at.x - p.x, e.at.z - p.z) < RIM)) return [];
+  if (dg.sea?.some(s => (s === 'n' ? p.z < b.cz0 * CELL : s === 's' ? p.z > (b.cz1 + 1) * CELL : s === 'w' ? p.x < b.cx0 * CELL : p.x > (b.cx1 + 1) * CELL))) return [];
+  if (rnd() >= (d < 5 ? 0.55 : 0.25)) return [];
+  const own = dg.alt && kind === 'canyons' ? [['dl_rock_b', 'dl_rock_c', 'dl_rock_d'], 8, 4] as [string[], number, number] : RIM_ROCK[kind];
+  const at = { x: p.x + (rnd() - 0.5) * CELL * 0.7, z: p.z + (rnd() - 0.5) * CELL * 0.7, rot: rnd() * 6.28, r: 5 };
+  return [own ? { kind: pick(rnd(), own[0]), ...at, scale: own[1] + rnd() * own[2] } : { kind: `${kind}${1 + Math.floor(rnd() * 3)}_mountain`, ...at, scale: 6 + rnd() * 2 }];
 }
+
+/** The rock of a zone whose woods you walk through, so it never reads as more trees (Steve, 2026-12-20: "invisible
+ *  walls"): crags in its own rock (lm_crag), sheer where they meet ground you can walk, heaped higher behind. Null for
+ *  a cell that isn't one. */
+function cragProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] | null {
+  const k = `${cx},${cz}`;
+  if (!(dg.woods || dg.dungeon) || !WOODED.includes(dg.kind) || dg.open.has(k) || dg.woods?.has(k) || dg.lava.has(k) || dg.built.has(k)) return null;
+  const near = AROUND.some(([i, j]) => { const n = `${cx + i},${cz + j}`; return dg.open.has(n) || dg.woods?.has(n); });
+  if (!near && rnd() > 0.4) return [];
+  return [{ kind: `${dg.kind}${1 + Math.floor(rnd() * 3)}_mountain`, x: (cx + 0.5 + (rnd() - 0.5) * 0.3) * CELL, z: (cz + 0.5 + (rnd() - 0.5) * 0.3) * CELL, rot: rnd() * 6.28, scale: near ? 2.3 + rnd() * 0.7 : 4 + rnd() * 1.5, r: 0 }];
+}
+const AROUND = [-1, 0, 1].flatMap(i => [-1, 0, 1].map(j => [i, j]));
 
 /** The cave's scenery for one cell: solid cells beside open ground are heaped with big dark rocks (the cave walls;
  *  the rock itself is solid from the cave grid, so these don't collide); open cells get the odd pebble, bones or rubble;
@@ -1038,6 +994,9 @@ function edgeWall(dg: Cave, cx: number, cz: number) {
 function caveProps(z: Zone, cx: number, cz: number, rnd: () => number): Prop[] {
   const x0 = cx * CELL, z0 = cz * CELL, dg = dungeonAt(z, { x: x0 + 2, z: z0 + 2 });
   if (!dg) return [];
+  if (dg.hall) return hallProps(dg, dg.hall, cx, cz, rnd);
+  const crag = cragProps(dg, cx, cz, rnd);
+  if (crag) return crag;
   if (dg.kind === 'forest') return forestProps(z, dg, cx, cz, rnd);
   if (dg.kind === 'crypt') return cryptProps(dg, cx, cz, rnd);
   if (dg.kind === 'swamp') return swampProps(dg, cx, cz, rnd);
@@ -1053,7 +1012,7 @@ function caveProps(z: Zone, cx: number, cz: number, rnd: () => number): Prop[] {
       if (rnd() < 0.6) out.push({ kind: pick(rnd(), ['rock_a', 'rock_b', 'rock_c', 'rock_d']), x: x0 + 1 + rnd() * (CELL - 2), z: z0 + 1 + rnd() * (CELL - 2), rot: rnd() * 6.28, scale: PROP_SCALE * (1.2 + rnd() * 0.6), r: 0 });
       return out;
     }
-    if (!near && !edgeWall(dg, cx, cz)) return out;
+    if (!near) return out;
     // Walls south of open ground stand between it and the camera, so they're kept low; those beside it (east or west)
     // are middling, so a wall never hides you; only walls to the north stand tall.
     const camSide = false, beside = false;
@@ -1157,69 +1116,52 @@ function forestProps(z: Zone, dg: Cave, cx: number, cz: number, rnd: () => numbe
   return out;
 }
 
-/** The graveyard's scenery for one cell (the crypt's zone; Steve, 2026-12-14: a graveyard, kept apart from the haunted
- *  woods' wild dead wood: here everything is laid out and walled). Stone walls along the edges of open ground (its
- *  outer wall and the vaults' courts: low on the side facing the camera), dark yews in rows outside the wall; flagstone
- *  paths between the plots, iron railings along them (a gap in the middle of each side); in a plot, rows of headstones
- *  and markers over their mounds, or a lawn with the odd marker, lamp or yew; in a vault's court, a tiled floor round a
- *  mausoleum, with coffins, pillars and candles. Ghostly green lamps where the paths cross. */
-function cryptProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] {
-  const out: Prop[] = [], has = (i: number, j: number) => dg.open.has(`${i},${j}`);
-  const x0 = cx * CELL, z0 = cz * CELL, g = graveBox(dg.box), pl = gravePlot(g, cx, cz);
-  const at = (m = 0.7) => ({ x: x0 + m + rnd() * (CELL - 2 * m), z: z0 + m + rnd() * (CELL - 2 * m) });
-  const put = (kind: string, scale: number, m?: number, r = 0) => out.push({ kind, ...at(m), rot: rnd() * 6.28, scale, r });
-  const YEW = ['gy_yew_1', 'gy_yew_2', 'gy_yew_3'];
-  if (!has(cx, cz)) {
-    const inside = cx >= g.cx0 && cx <= g.cx1 && cz >= g.cz0;
-    if (!inside) {
-      // Outside the wall: dark yews in a band round it, then nothing (the zone's dark ground).
-      const d = Math.max(g.cx0 - cx, cx - g.cx1, g.cz0 - cz);
-      if (cellInBox(dg.box, cx, cz) && d <= 3) { put(pick(rnd(), YEW), 2.1 + rnd() * 0.5, 1); if (rnd() < 0.5) put(pick(rnd(), YEW), 1.8 + rnd() * 0.4, 1); }
-      return out;
-    }
-    // A vault's court: tiled, the mausoleum in the middle, coffins, pillars and candles round it.
-    out.push({ kind: 'floor_tile', x: x0 + CELL / 2, z: z0 + CELL / 2, rot: 0, scale: 1, r: 0 });
-    if (pl.kind === 'vault' && pl.ox === GRAVEYARD_PLOT / 2 && pl.oz === GRAVEYARD_PLOT / 2) { out.push({ kind: 'gy_mausoleum', x: x0 + CELL / 2, z: z0 + CELL / 2, rot: 0, scale: HW * 1.1, r: 0 }); return out; }
-    if (Math.abs(pl.ox - GRAVEYARD_PLOT / 2) <= 1 && Math.abs(pl.oz - GRAVEYARD_PLOT / 2) <= 1) return out; // (the mausoleum's own ground)
-    const k = rnd();
-    if (k < 0.3) out.push({ kind: 'hw_coffin', ...at(0.9), rot: Math.floor(rnd() * 4) * Math.PI / 2, scale: HW * 0.45, r: 0 });
-    else if (k < 0.5) out.push({ kind: 'pillar', x: x0 + CELL / 2, z: z0 + CELL / 2, rot: 0, scale: CRYPT_WALL, r: 0 });
-    else if (k < 0.7) put(pick(rnd(), ['hw_skull_candle', 'hw_candles', 'hw_candle_melted']), HW);
-    return out;
-  }
-  // Walls on each side that borders solid ground: full walls north, lower at the sides, broken stubs to the south.
+/** What stands about each style of hall: along its walls, and now and then out on its floor. */
+const HALL_DRESS: Record<HallStyle, { wall: [string, number][]; floor: [string, number][]; pillar: string }> = {
+  keep: { wall: [['mk_barrel', MK], ['barrel', PROP_SCALE], ['mk_weaponstand', MK], ['mk_candles', MK], ['banner', RUIN_SCALE]], floor: [['hw_bone_a', HW], ['hw_skull', HW], ['rubble_half', RUIN_SCALE * 0.5]], pillar: 'pillar' },
+  gaol: { wall: [['mk_barrel', MK], ['mk_chain', MK], ['mk_cage', MK], ['mk_pot', MK]], floor: [['hw_bone_b', HW], ['hw_skull', HW], ['mk_chain', MK]], pillar: 'pillar' },
+  tinker: { wall: [['rb_iron_l', RB], ['rb_copper', RB], ['rb_pallet', RB], ['mk_barrel', MK], ['mk_anvil', MK]], floor: [['rb_iron', RB * 0.6], ['rb_copper', RB * 0.6], ['mk_chain', MK]], pillar: 'column' },
+  scarlet: { wall: [['banner', RUIN_SCALE], ['mk_candles', MK], ['hw_candles', HW], ['mk_weaponstand', MK], ['banner', RUIN_SCALE]], floor: [['mk_candles', MK], ['rubble_half', RUIN_SCALE * 0.4]], pillar: 'pillar_dec' },
+  temple: { wall: [['mk_pot', MK], ['hw_post_skull', HW * 1.1], ['hw_skull_candle', HW], ['rubble_half', RUIN_SCALE * 0.6]], floor: [['hw_skull', HW], ['mk_pot', MK], ['rubble_half', RUIN_SCALE * 0.5]], pillar: 'column' },
+  blackrock: { wall: [['mk_anvil', MK], ['rb_iron_l', RB], ['mk_weaponstand', MK], ['mk_barrel', MK], ['mk_chain', MK]], floor: [['rb_stone_s', RB * 0.7], ['hw_bone_a', HW], ['rb_iron', RB * 0.6]], pillar: 'pillar' },
+  scourge: { wall: [['hw_coffin', HW * 0.45], ['hw_skull_candle', HW], ['hw_candles', HW], ['mk_cauldron', MK]], floor: [['hw_bone_a', HW], ['hw_ribcage', HW * 1.2], ['hw_skull', HW]], pillar: 'pillar' },
+  sunk: { wall: [['rubble_half', RUIN_SCALE * 0.7], ['mk_pot', MK], ['sw_reed_4', 1.8]], floor: [['rubble_half', RUIN_SCALE * 0.5], ['sw_reed_3', 2.2]], pillar: 'column' },
+};
+/** A hall dungeon's scenery for one cell (`Cave.hall`): a tiled floor (bare where it's under water), stone walls in the
+ *  style's own colour along every side that borders rock (`hall_<style>_wall`: ui/world.ts; full height to the north,
+ *  lower at the sides, stubs to the south, so none hides you), a pillar at their corners and out in the wide rooms, and
+ *  the style's own furniture by them. */
+function hallProps(dg: Cave, style: HallStyle, cx: number, cz: number, rnd: () => number): Prop[] {
+  const out: Prop[] = [], k = `${cx},${cz}`, has = (i: number, j: number) => dg.open.has(`${i},${j}`), hot = (i: number, j: number) => dg.lava.has(`${i},${j}`);
+  if (!has(cx, cz)) return out;
+  const x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL, H = CELL / 2, D = HALL_DRESS[style], made = (kind: string) => `hall_${style}_${kind}`;
+  let wall: readonly [number, number] | undefined;
   for (const [dx, dz, rot] of [[0, -1, 0], [1, 0, Math.PI / 2], [-1, 0, Math.PI / 2], [0, 1, 0]] as const) {
-    if (has(cx + dx, cz + dz) || !cellInBox(dg.box, cx + dx, cz + dz)) continue;
+    if (has(cx + dx, cz + dz) || hot(cx + dx, cz + dz)) continue; // (nothing between you and a pool of lava or deep water)
     const south = dz === 1, side = dx !== 0;
-    out.push({ kind: south ? 'wall_broken' : rnd() < 0.1 ? 'wall_broken' : 'wall', x: x0 + CELL / 2 + dx * CELL / 2, z: z0 + CELL / 2 + dz * CELL / 2, rot, scale: CRYPT_WALL, r: 0, sy: south ? 0.35 : side ? 0.5 : 0.8 });
-    if (!south && rnd() < 0.3) out.push({ kind: 'pillar', x: x0 + CELL / 2 + dx * CELL / 2 + (dz ? CELL / 2 : 0), z: z0 + CELL / 2 + dz * CELL / 2 + (dx ? CELL / 2 : 0), rot: 0, scale: CRYPT_WALL, r: 0, sy: side ? 0.6 : 0.9 });
+    if (!south && !wall) wall = [dx, dz];
+    out.push({ kind: made(south || rnd() < 0.08 ? 'wall_broken' : dz === -1 && rnd() < 0.12 ? 'wall_arched' : 'wall'), x: x + dx * H, z: z + dz * H, rot, scale: CRYPT_WALL, r: 0, sy: south ? 0.35 : side ? 0.55 : 0.9 });
+    if (!south && (cx + cz) % 3 === 0) out.push({ kind: made(D.pillar), x: x + dx * H + (dz ? H : 0), z: z + dz * H + (dx ? H : 0), rot: 0, scale: CRYPT_WALL, r: 0, sy: side ? 0.65 : 1 });
   }
-  for (const t of dg.torches) if (Math.floor(t.x / CELL) === cx && Math.floor(t.z / CELL) === cz) out.push({ kind: 'torch', x: t.x, z: t.z, rot: 0, scale: 1, r: 0 });
-  if (pl.path) { out.push({ kind: 'floor_tile', x: x0 + CELL / 2, z: z0 + CELL / 2, rot: 0, scale: 1, r: 0 }); return out; }
-  // Iron railings along the paths (a gap in the middle of each side, the way in).
-  const mid = Math.abs(pl.ox - GRAVEYARD_PLOT / 2) <= 0 || Math.abs(pl.oz - GRAVEYARD_PLOT / 2) <= 0;
-  if (pl.kind !== 'vault') {
-    if (pl.ox === 1 && pl.oz !== GRAVEYARD_PLOT / 2) out.push({ kind: 'hw_fence', x: x0 + 0.25, z: z0 + CELL / 2, rot: Math.PI / 2, scale: HW * 1.1, r: 0 });
-    if (pl.oz === 1 && pl.ox !== GRAVEYARD_PLOT / 2) out.push({ kind: 'hw_fence', x: x0 + CELL / 2, z: z0 + 0.25, rot: 0, scale: HW * 1.1, r: 0 });
-    if (pl.ox === 1 && pl.oz === 1) out.push({ kind: 'hw_fence_pillar', x: x0 + 0.25, z: z0 + 0.25, rot: 0, scale: HW * 1.2, r: 0 });
-  }
-  if (pl.kind === 'graves' && pl.oz % 2 === 0 && pl.ox >= 2 && pl.ox <= GRAVEYARD_PLOT - 1 && !mid) {
-    // A row of graves: a headstone or marker at the head of each mound, all facing the same way, two to a cell.
-    for (const f of [0.28, 0.72]) {
-      if (rnd() < 0.12) continue;
-      const x = x0 + CELL * f + (rnd() - 0.5) * 0.2, k = rnd();
-      out.push({ kind: k < 0.4 ? 'hw_gravestone' : k < 0.6 ? 'hw_grave_a' : k < 0.75 ? 'hw_grave_b' : k < 0.9 ? pick(rnd(), ['hw_marker_a', 'hw_marker_b']) : 'hw_grave_broken', x, z: z0 + 0.9, rot: (rnd() - 0.5) * 0.12, scale: HW * 1.2, r: 0 });
-      if (rnd() < 0.8) out.push({ kind: 'hw_dirt_grave', x, z: z0 + 2.4, rot: Math.PI / 2, scale: HW * 0.8, r: 0 });
-      if (rnd() < 0.08) out.push({ kind: pick(rnd(), ['hw_candles', 'hw_candle_melted']), x: x + 0.5, z: z0 + 1.2, rot: rnd() * 6.28, scale: HW, r: 0 });
-    }
-  } else if (pl.kind === 'lawn') {
-    const k = rnd();
-    if (pl.ox === GRAVEYARD_PLOT / 2 && pl.oz === GRAVEYARD_PLOT / 2) out.push({ kind: pick(rnd(), ['pillar_dec', 'column']), x: x0 + CELL / 2, z: z0 + CELL / 2, rot: 0, scale: pl.mx % 2 ? CRYPT_WALL : 1.4, r: 0.5 });
-    else if (k < 0.08) put(pick(rnd(), ['hw_marker_a', 'hw_marker_b', 'hw_gravestone']), HW * 1.2);
-    else if (k < 0.12) put(pick(rnd(), YEW), 1.6 + rnd() * 0.3, 1, 0.5);
-    else if (k < 0.3) put(pick(rnd(), ['f_grass_1_a', 'f_grass_2_a']), FOREST * 1.2);
-  } else if (rnd() < 0.15) put(pick(rnd(), ['f_grass_1_a', 'f_grass_2_a']), FOREST * 1.2);
+  if (!dg.water.has(k)) out.push({ kind: made('floor_tile'), x, z, rot: 0, scale: 1, r: 0 });
+  for (const t of dg.torches) if (Math.floor(t.x / CELL) === cx && Math.floor(t.z / CELL) === cz) { out.push({ kind: 'torch', x: t.x, z: t.z, rot: 0, scale: 1, r: 0 }); return out; }
+  const put = ([kind, scale]: [string, number], px: number, pz: number, rot: number) => out.push({ kind, x: px, z: pz, rot, scale, r: 0 });
+  if (wall && rnd() < 0.16) put(pick(rnd(), D.wall), x + wall[0] * 1.3 + (wall[1] ? (rnd() - 0.5) * 2 : 0), z + wall[1] * 1.3 + (wall[0] ? (rnd() - 0.5) * 2 : 0), Math.atan2(-wall[0], -wall[1]));
+  else if (cx % 5 === 0 && cz % 5 === 0 && AROUND.every(([i, j]) => has(cx + i, cz + j))) out.push({ kind: made(D.pillar), x, z, rot: 0, scale: CRYPT_WALL, r: 0.8 });
+  else if (rnd() < 0.06) put(pick(rnd(), D.floor), x + (rnd() - 0.5) * 2.4, z + (rnd() - 0.5) * 2.4, rnd() * 6.28);
   return out;
+}
+
+/** The scourge's vaults with no walls of their own (`crypt` where it isn't a hall): dark yews and broken stone for rock,
+ *  graves in rows on the open ground, candles and coffins between. */
+function cryptProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] {
+  const x0 = cx * CELL, z0 = cz * CELL, open = dg.open.has(`${cx},${cz}`), near = AROUND.some(([i, j]) => dg.open.has(`${cx + i},${cz + j}`));
+  const put = (kind: string, scale: number): Prop => ({ kind, x: x0 + 0.7 + rnd() * (CELL - 1.4), z: z0 + 0.7 + rnd() * (CELL - 1.4), rot: rnd() * 6.28, scale, r: 0 });
+  if (!open) return near ? [0, 1].map(() => (rnd() < 0.4 ? put(pick(rnd(), ['gy_yew_1', 'gy_yew_2', 'gy_yew_3']), 1.9 + rnd() * 0.4) : put(pick(rnd(), ['pl_rock_a', 'pl_rock_b', 'pl_rock_d']), 4 + rnd() * 2))) : rnd() < 0.5 ? [put(pick(rnd(), ['pl_rock_b', 'pl_rock_d']), 6 + rnd() * 2)] : [];
+  if (dg.road?.has(`${cx},${cz}`) || dg.water.has(`${cx},${cz}`)) return [];
+  const k = rnd(), t = dg.torches.filter(q => Math.floor(q.x / CELL) === cx && Math.floor(q.z / CELL) === cz).map(q => ({ kind: 'gy_lamp', x: q.x, z: q.z, rot: 0, scale: HW * 1.2, r: 0 }));
+  if (cz % 3 === 0 && k < 0.3) return [...t, { kind: pick(rnd(), ['hw_gravestone', 'hw_grave_a', 'hw_grave_b', 'hw_grave_broken', 'hw_marker_a']), x: x0 + CELL / 2, z: z0 + 0.9, rot: 0, scale: HW * 1.2, r: 0 }, { kind: 'hw_dirt_grave', x: x0 + CELL / 2, z: z0 + 2.4, rot: Math.PI / 2, scale: HW * 0.8, r: 0 }];
+  return k < 0.42 ? [...t, put(pick(rnd(), ['hw_bone_a', 'hw_skull', 'hw_candles', 'hw_candle_melted', 'f_grass_1_a']), HW)] : t;
 }
 
 /** The swamp's scenery for one cell. Solid cells next to open ground are jungle: low berry bushes and reeds on the
@@ -1236,13 +1178,12 @@ function swampProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[]
       out.push({ kind, ...at(1), rot: rnd() * 6.28, scale: (SWAMP_SCALE[kind] ?? 2.1) * (1 + rnd() * 0.3), r: 0 });
       return out;
     }
-    if (!near && !edgeWall(dg, cx, cz)) return out;
+    if (!near) return out;
     const camSide = false, beside = false;
     for (let k = 0; k < 3; k++) {
       const kind = camSide ? pick(rnd(), ['sw_bush_3', 'sw_bush_4', 'sw_reed_4', 'sw_reed_3'])
         : beside ? pick(rnd(), ['sw_bush_4', 'sw_bamboo_3', 'sw_bush_4', 'sw_palm_3'])
-        : dg.chunks ? pick(rnd(), ['sw_bush_4', 'sw_palm_3', 'sw_bamboo_4', 'sw_bush_4', 'sw_palm_4', 'un_willow_dead']) // (a thicket's rim stands tall enough to read as a wall from the high camera (Steve 2026-12-20: low reeds there were an invisible wall); crowns near him fade: SEE_RING)
-        : pick(rnd(), ['sw_palm_4', 'sw_bamboo_4', 'un_willow_1', 'un_willow_2', 'un_willow_4', 'sw_bush_4', 'un_willow_dead']);
+        : pick(rnd(), ['sw_bush_4', 'sw_palm_3', 'sw_bamboo_4', 'sw_bush_4', 'sw_palm_4', 'un_willow_dead']) // (a thicket's rim stands tall enough to read as a wall from the high camera (Steve 2026-12-20: low reeds there were an invisible wall); crowns near him fade: SEE_RING)
       out.push({ kind, ...at(), rot: rnd() * 6.28, scale: (SWAMP_SCALE[kind] ?? 2.1) * (camSide ? 0.75 : 0.9 + rnd() * 0.3), r: 0 }); // (willows: 2.1)
     }
     return out;
@@ -1277,8 +1218,8 @@ function desertProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[
   const put = (kind: string, scale: number, m?: number) => out.push({ kind, ...at(m), rot: rnd() * 6.28, scale, r: 0 });
   if (!has(cx, cz)) {
     const near = [-1, 0, 1].some(i => [-1, 0, 1].some(j => has(cx + i, cz + j)));
-    if (!near && dg.chunks && cellInBox(dg.box, cx, cz)) { if (rnd() < 0.6) put(pick(rnd(), ['rock_a', 'rock_b', 'rock_c', 'rock_d']), PROP_SCALE * (1.2 + rnd() * 0.6), 1); return out; } // (a chunked zone's outcrop: heaped through)
-    if (!near && !edgeWall(dg, cx, cz)) return out;
+    if (!near && cellInBox(dg.box, cx, cz)) { if (rnd() < 0.6) put(pick(rnd(), ['rock_a', 'rock_b', 'rock_c', 'rock_d']), PROP_SCALE * (1.2 + rnd() * 0.6), 1); return out; } // (an outcrop: heaped through)
+    if (!near) return out;
     const camSide = false, beside = false;
     for (let k = 0; k < 3; k++) {
       const w = rnd();
@@ -1292,7 +1233,7 @@ function desertProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[
   }
   // Now and then, out on the open sand (away from the ways in), a big boulder or a stand of tall cacti to walk round.
   const c = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL };
-  if (rnd() < 0.035 && dg.mouths.every(m => Math.hypot(m.at.x - c.x, m.at.z - c.z) > 14)) {
+  if (rnd() < 0.035) {
     const w = rnd();
     if (w < 0.3) out.push({ kind: pick(rnd(), ['rock_a', 'rock_b', 'rock_d']), x: c.x, z: c.z, rot: rnd() * 6.28, scale: PROP_SCALE * (0.7 + rnd() * 0.3), r: 1.6 });
     else if (w < 0.6) {
@@ -1330,7 +1271,7 @@ function snowProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
       if (rnd() < 0.2) put(pick(rnd(), ROCK), 4 + rnd() * 2, 1); else put(pick(rnd(), PINE), 2 + rnd() * 0.5, 1);
       return out;
     }
-    if (!near && !edgeWall(dg, cx, cz)) return out;
+    if (!near) return out;
     const camSide = false, beside = false;
     for (let k = 0; k < 3; k++) {
       const w = rnd();
@@ -1542,30 +1483,22 @@ function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
       if (near && rnd() < 0.7) put(pick(rnd(), camSide ? low : trees), 0.95 + rnd() * 0.3, 0.8);
       return out;
     }
-    if (!near && !edgeWall(dg, cx, cz)) return out;
+    if (!near) return out;
     if (dg.peak && Math.hypot((cx + 0.5) * CELL - dg.peak.x, (cz + 0.5) * CELL - dg.peak.z) < dg.peak.r) {
       // (The Aerie's crag's faces: sheer grey rock, even on the camera's side.)
       put(pick(rnd(), [['rock_a', 7], ['rock_c', 7.5], ['rock_b', 7], ['rock_d', 7]] as [string, number][]), 0.9 + rnd() * 0.3);
       return out;
     }
-    const camSide = has(cx, cz - 1) || has(cx - 1, cz - 1) || has(cx + 1, cz - 1), beside = has(cx - 1, cz) || has(cx + 1, cz);
-    // (A chunked zone's rock is laid out by hand, spires and all: heaped up high wherever it is, so none of it reads as
-    // bare ground; what stands between you and the camera only half as high.)
-    if (dg.chunks) { put(pick(rnd(), W.tall), 0.95 + rnd() * 0.3, 0.8); put(pick(rnd(), camSide ? W.side : W.tall), 0.95 + rnd() * 0.3, 0.8); return out; }
-    for (let k = 0; k < 3; k++) put(pick(rnd(), camSide ? W.low : beside ? W.side : W.tall), 0.9 + rnd() * 0.3);
+    const camSide = has(cx, cz - 1) || has(cx - 1, cz - 1) || has(cx + 1, cz - 1);
+    // (Rock is heaped up high wherever it is, so none of it reads as bare ground; what stands between you and the camera only half as high.)
+    put(pick(rnd(), W.tall), 0.95 + rnd() * 0.3, 0.8); put(pick(rnd(), camSide ? W.side : W.tall), 0.95 + rnd() * 0.3, 0.8);
     return out;
   }
   const c = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL };
-  // (A chunked zone's chasm: broken rock along its lip, and its roads kept clear of anything in the way.)
-  if (dg.chasm?.size && DIRS.some(([dx, dz]) => dg.chasm!.has(`${cx + dx},${cz + dz}`)) && !dg.bridges?.some(b => Math.abs(b.x - c.x) < CELL * 1.6 && Math.abs(b.z - c.z) < b.len / 2 + CELL || Math.abs(b.z - c.z) < CELL * 1.6 && Math.abs(b.x - c.x) < b.len / 2 + CELL)) {
-    const [dx, dz] = DIRS.find(([dx, dz]) => dg.chasm!.has(`${cx + dx},${cz + dz}`))!;
-    for (let k = 0; k < 2; k++) out.push({ kind: pick(rnd(), ['sv_rock_e', 'sv_pebble', 'sv_rock_e']), x: c.x + dx * 1.5 + (rnd() - 0.5) * (dz ? 3 : 0.8), z: c.z + dz * 1.5 + (rnd() - 0.5) * (dx ? 3 : 0.8), rot: rnd() * 6.28, scale: 1.4 + rnd() * 1.2, r: 0 });
-    return out;
-  }
-  if (dg.kind === 'crater' && dg.water.has(`${cx},${cz}`)) return out; // (a tar pit: the view's)
+  if (dg.water.has(`${cx},${cz}`)) return out; // (water, or a tar pit: the view's)
   if (dg.road?.has(`${cx},${cz}`)) return out; // (nothing on the roads: Steve 2026-12-19, its pebbles read as rocks in the way)
   const side = roadside(dg, cx, cz); if (side.length) return side;
-  if (W.solid.length && rnd() < 0.035 && dg.mouths.every(m => Math.hypot(m.at.x - c.x, m.at.z - c.z) > 14)) {
+  if (W.solid.length && rnd() < 0.035) {
     const [kind, scale] = pick(rnd(), W.solid);
     out.push({ kind, x: c.x, z: c.z, rot: rnd() * 6.28, scale: scale * (0.9 + rnd() * 0.2), r: dg.woods && TREE_KIND.test(kind) ? 0 : kind.startsWith('rock') || kind.startsWith('dl_rock') || kind.startsWith('cr_rock') || kind.startsWith('pl_rock') || kind.startsWith('bn_rock') || kind === 'fw_rock' ? 1.6 : kind === 'lm_hillock' ? 2.6 * scale : kind === 'lm_drystone' ? 0.5 : kind.startsWith('lm_') ? 1.2 : 0.7 });
     return out;
@@ -1585,29 +1518,6 @@ const SWAMP_SCALE: Record<string, number> = {
   sw_palm_3: 2.6, sw_palm_4: 2.2, sw_bamboo_3: 2.4, sw_bamboo_4: 2, sw_bush_3: 2.2, sw_bush_4: 1.6, sw_reed_2: 2.4, sw_reed_3: 2.2, sw_reed_4: 1.8,
   sw_grass_3: 2.4, sw_grass_4: 2.2, sw_flower_3: 3, sw_flower_4: 3, sw_mush_3: 3, sw_mush_4: 2.6, sw_vine: 2,
 };
-
-/** The graveyard round the crypt's mausoleum: rows of graves and gravestones, a broken fence round the edge, dead trees,
- *  lantern posts and the odd jack-o'-lantern, leaving a clear way to the door from the path. */
-function graveyardProps(z: Zone, p: Vec, rnd: () => number): Prop[] {
-  const c = z.dungeons.find(g => g.kind === 'crypt')!, { at: m, dir } = c.mouths[0], dx = p.x - m.x, dz = p.z - m.z, d = Math.hypot(dx, dz);
-  if (d > GRAVEYARD + 1.5 || d < 3.5 || dungeonAt(z, p)) return [];
-  const out1 = -(dx * dir.x + dz * dir.z), across = Math.abs(dx * dir.z - dz * dir.x); // (how far out from the gate, and to the side)
-  if (across < 2.6 && out1 > 0) return []; // the way in, along the trail from the forest
-  if (d < 7 && out1 > 0) return []; // and clear in front of the gate
-  const out: Prop[] = [], rot = (rnd() - 0.5) * 0.4;
-  if (d > GRAVEYARD - 1) {
-    // The fence round the edge (with gaps), and dead trees outside it.
-    if (rnd() < 0.7) out.push({ kind: pick(rnd(), ['hw_fence', 'hw_fence', 'hw_fence_broken', 'hw_fence_pillar']), x: p.x, z: p.z, rot: Math.atan2(dx, dz) + Math.PI / 2, scale: HW * 1.2, r: 0.4 });
-    else if (rnd() < 0.5) out.push({ kind: pick(rnd(), ['hw_dead_l', 'hw_dead_m', 'hw_dead_s']), x: p.x, z: p.z, rot: rnd() * 6.28, scale: HW * 1.3, r: 0.5 });
-    return out;
-  }
-  const k = rnd();
-  if (k < 0.55) out.push({ kind: pick(rnd(), ['hw_grave_a', 'hw_grave_b', 'hw_grave_broken', 'hw_gravestone', 'hw_marker_a', 'hw_marker_b']), x: p.x, z: p.z, rot, scale: HW * 1.2, r: 0.4 });
-  else if (k < 0.72) out.push({ kind: pick(rnd(), ['hw_post_lantern', 'hw_post_skull']), x: p.x, z: p.z, rot: rnd() * 6.28, scale: HW * 1.2, r: 0.25 });
-  else if (k < 0.76) out.push({ kind: 'hw_pumpkin', x: p.x, z: p.z, rot: rnd() * 6.28, scale: HW, r: 0 });
-  else if (k < 0.8) out.push({ kind: pick(rnd(), ['hw_dead_m', 'hw_dead_s']), x: p.x, z: p.z, rot: rnd() * 6.28, scale: HW * 1.2, r: 0.4 });
-  return out;
-}
 
 /** Everything solid near a point (3 × 3 cells), for collisions. */
 export function obstaclesNear(seed: number, x: number, z: number): Prop[] {
@@ -1640,7 +1550,7 @@ function edgeMountains(seed: number, z: Zone, dg: Cave, v: Vec, r: number) {
   for (const e of z.exits) {
     if ((e.side !== 'e' && e.side !== 's') || to[e.side] > reach) continue;
     const ns = zoneSeed(seed, e.to), back = zone(ns).exits?.find(x => x.to === here);
-    if (!back) continue;
+    if (!back || back.side !== OPPOSITE[e.side]) continue; // (no seam: view.ts)
     const n = SIDE_OUT[back.side];
     // (Only those the view keeps: past the seam's line, on this side of it, by up to 16 m.)
     gather(ns, e.at.x - back.at.x, e.at.z - back.at.z, p => { const d = (p.x - back.at.x) * n.x + (p.z - back.at.z) * n.z; return d > 0 && d < 16; });

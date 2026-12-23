@@ -12,8 +12,9 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { cobbleTile, cobbleStones, paintGround, grainFloor, soilTile } from './ground';
 import { CoverView } from './cover';
 import { windOf, windy } from './gfx';
-import { groundAt } from './terrain';
-import { CELL, CHUNKS, WORLD, cellProps, openness, zone, type Prop } from '../engine/world';
+import { heightAt } from './terrain';
+import type { HallStyle } from '../engine/maps';
+import { CELL, WORLD, cellProps, openness, zone, type Prop } from '../engine/world';
 
 const CHUNK = 48; // metres; 12 × 12 scenery cells (bigger chunks, fewer draw calls: 48 m cut them by a fifth with no change on screen, Steve 2026-12-19)
 /** Props shorter than this (metres) don't cast shadows. */
@@ -114,6 +115,10 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   // The crater: the KayKit rocks in its dark volcanic brown-black.
   ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`cr_rock_${k}`, { file: `rock_${k}`, mul: [0.62, 0.5, 0.44] as [number, number, number] }])),
   cr_pebble: { file: 'f_rock_2_b', mul: [0.62, 0.5, 0.44] },
+  // A dungeon's halls (world.ts hallProps), each style's stone in its own colour.
+  ...Object.fromEntries(Object.entries({
+    keep: [0.72, 0.76, 0.86], gaol: [0.8, 0.78, 0.74], tinker: [0.78, 0.9, 0.82], scarlet: [1.12, 0.86, 0.8], temple: [0.92, 1.0, 0.72], blackrock: [0.46, 0.4, 0.4], scourge: [0.6, 0.74, 0.66], sunk: [0.62, 0.84, 0.94],
+  } as Record<HallStyle, [number, number, number]>).flatMap(([st, mul]) => ['wall', 'wall_broken', 'wall_arched', 'pillar', 'pillar_dec', 'column', 'floor_tile'].map(k => [`hall_${st}_${k}`, { file: k, mul }]))),
   dl_dead: { file: 'un_dead_1', colour: { Wood: [0.42, 0.41, 0.39] } },
   dl_dead_b: { file: 'un_dead_2', colour: { Wood: [0.34, 0.33, 0.32] } },
   dl_tuft: { file: 'f_grass_1_a', mul: [1.5, 1.0, 0.8] },
@@ -368,7 +373,7 @@ function cobbleSheet(t: Town): THREE.Group {
   const geo = new THREE.PlaneGeometry(W, H, Math.round(W / 2), Math.round(H / 2));
   geo.rotateX(-Math.PI / 2); geo.translate(t.x, 0, t.z);
   const gp = geo.getAttribute('position');
-  for (let k = 0; k < gp.count; k++) gp.setY(k, groundAt(gp.getX(k), gp.getZ(k)) + 0.03);
+  for (let k = 0; k < gp.count; k++) gp.setY(k, heightAt(gp.getX(k), gp.getZ(k)) + 0.03);
   geo.computeVertexNormals();
   // The worn earth: soil, darkened, where the mask has only begun, broken up by the stones' map at a larger scale.
   const earth = soilTile().clone(); earth.repeat.set(W / 3, H / 3); earth.needsUpdate = true;
@@ -446,7 +451,7 @@ function dirtSheet(t: Town, kind: string, zoneRoads?: Set<string>): THREE.Mesh {
   const geo = new THREE.PlaneGeometry(W, H, Math.round(W / 2), Math.round(H / 2));
   geo.rotateX(-Math.PI / 2); geo.translate(t.x, 0, t.z);
   const gp = geo.getAttribute('position');
-  for (let k = 0; k < gp.count; k++) gp.setY(k, groundAt(gp.getX(k), gp.getZ(k)) + 0.05);
+  for (let k = 0; k < gp.count; k++) gp.setY(k, heightAt(gp.getX(k), gp.getZ(k)) + 0.05);
   geo.computeVertexNormals();
   const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: earth, color: tint, alphaMap: mask, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 }));
   mesh.receiveShadow = true; mesh.renderOrder = -0.5; // (over the ground (-3, or -1 blending), under everything else see-through: loot in flight, beams, blob shadows; Steve 2026-12-20)
@@ -490,7 +495,7 @@ export class WorldView {
     const geo = new THREE.PlaneGeometry(GROUND.w, GROUND.h, Math.round(GROUND.w / 2), Math.round(GROUND.h / 2));
     geo.rotateX(-Math.PI / 2);
     const gp = geo.getAttribute('position');
-    for (let k = 0; k < gp.count; k++) gp.setY(k, groundAt(gp.getX(k), gp.getZ(k)));
+    for (let k = 0; k < gp.count; k++) gp.setY(k, heightAt(gp.getX(k), gp.getZ(k)));
     geo.computeVertexNormals();
     const ground = new THREE.Mesh(geo, mat); // (east and west of it are the areas, with floors of their own)
     ground.receiveShadow = true;
@@ -512,7 +517,7 @@ export class WorldView {
       const Z0 = b.cz0, Z1 = b.cz1;
       // The open ground drawn a few pixels to the cell, then scaled up smoothly for soft edges (a canvas blur filter
       // per cell took seconds on a phone), with a scatter of specks for grain.
-      const W = X1 - X0 + 1, H = Z1 - Z0 + 1, PX = Math.max(4, Math.min(16, Math.floor(1120 / Math.max(W, H)))), LO = dg.chunks ? 8 : 4; // (a zone's floor: about 1100 pixels across; a chunked zone's finer, its roads and rock drawn round)
+      const W = X1 - X0 + 1, H = Z1 - Z0 + 1, PX = Math.max(4, Math.min(16, Math.floor(1120 / Math.max(W, H)))), LO = 8; // (a zone's floor: about 1100 pixels across; laid out finer first, its roads and rock drawn round)
       const small = document.createElement('canvas'); small.width = W * LO; small.height = H * LO;
       const s = small.getContext('2d')!;
       // (Each area's rock, then its open ground: the swamp brown mud, the peaks dark ash, the haunted woods dead leaf
@@ -524,9 +529,9 @@ export class WorldView {
       // canyons' Desolace grey dust.)
       const ALT_FLOOR: Record<string, [string, string]> = { plains: ['#34442a', '#5e7438'], canyons: ['#3e3c3a', '#858076'] }, alt = dg.alt && ALT_FLOOR[dg.kind];
       if (alt) { s.fillStyle = alt[0]; for (const k of dg.alt!) { if (dg.open.has(k)) continue; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); } }
-      // (A blob round a cell, so a chunked zone's ground has no square corners.)
+      // (A blob round a cell, so the ground has no square corners.)
       const dot = (k: string, r: number) => { const [cx, cz] = k.split(',').map(Number); s.beginPath(); s.arc((cx - X0 + 0.5) * LO, (cz - Z0 + 0.5) * LO, LO * r, 0, Math.PI * 2); s.fill(); };
-      if (dg.chunks) {
+      {
         // (Open ground everywhere first, then the rock's floor as blobs under its heaps: the rocks give the shape.)
         for (const k of dg.open) { s.fillStyle = alt && dg.alt!.has(k) ? alt[1] : FLOOR[dg.kind][1]; dot(k, 1.1); }
         for (const k of dg.open) { s.fillStyle = alt && dg.alt!.has(k) ? alt[1] : FLOOR[dg.kind][1]; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
@@ -540,41 +545,24 @@ export class WorldView {
         // (Roads: the zone's ground trodden paler, or darker where it's soft.)
         const ALT_ROAD: Record<string, string> = { plains: '#7e7c5a', canyons: '#a8a294' };
         for (const k of dg.road ?? []) { s.fillStyle = alt && dg.alt!.has(k) ? ALT_ROAD[dg.kind] : ROAD[dg.kind] ?? '#a08a66'; dot(k, 0.85); }
-        for (const k of dg.chasm ?? []) { s.fillStyle = '#2e140c'; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
-      } else for (const k of dg.open) { s.fillStyle = dg.farm?.cells.has(k) ? '#8e8a52' : alt && dg.alt!.has(k) ? alt[1] : FLOOR[dg.kind][1]; const [cx, cz] = k.split(',').map(Number); s.fillRect((cx - X0) * LO, (cz - Z0) * LO, LO, LO); }
+      }
       const c = document.createElement('canvas'); c.width = W * PX; c.height = H * PX;
       const g = c.getContext('2d')!;
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(small, 0, 0, c.width, c.height);
       let s2 = 5; const rr = () => { s2 = (s2 * 16807) % 2147483647; return s2 / 2147483647; };
       for (let k = 0, n = Math.round(2200 * W * H / 1024); k < n; k++) { g.fillStyle = rr() < 0.5 ? '#00000022' : '#ffffff10'; g.fillRect(rr() * c.width, rr() * c.height, 1 + rr() * 3, 1 + rr() * 3); }
-      // Where it meets the forest, it fades into the forest's ground over three cells (12 m) instead of a hard edge.
-      const z = zone(seed), FADE = 3 * PX;
-      const chunkAt = (x: number, zz: number) => z.chunks[Math.floor((x + WORLD.hw) / CHUNKS.size)]?.[Math.floor((zz + WORLD.hh) / CHUNKS.size)];
-      const forestBy = (pts: [number, number][]) => pts.some(([x, zz]) => chunkAt(x, zz) === 'forest');
-      const x0m = X0 * CELL, x1m = (X1 + 1) * CELL, z0m = Z0 * CELL, z1m = (Z1 + 1) * CELL, q1 = (x0m * 3 + x1m) / 4, q3 = (x0m + x1m * 3) / 4, r1 = (z0m * 3 + z1m) / 4, r3 = (z0m + z1m * 3) / 4;
-      const sides: [boolean, number, number, number, number][] = [
-        [forestBy([[x0m - 1, r1], [x0m - 1, r3]]), 0, 0, FADE, 0], [forestBy([[x1m + 1, r1], [x1m + 1, r3]]), c.width, 0, c.width - FADE, 0],
-        [forestBy([[q1, z0m - 1], [q3, z0m - 1]]), 0, 0, 0, FADE], [forestBy([[q1, z1m + 1], [q3, z1m + 1]]), 0, c.height, 0, c.height - FADE],
-      ];
-      g.globalCompositeOperation = 'destination-in';
-      for (const [on, ax, ay, bx, by] of sides) {
-        if (!on) continue;
-        const grad = g.createLinearGradient(ax, ay, bx, by); grad.addColorStop(0, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(0,0,0,1)');
-        g.fillStyle = grad; g.fillRect(0, 0, c.width, c.height);
-      }
-      g.globalCompositeOperation = 'source-over';
       const tex = baked(c); tex.colorSpace = THREE.SRGBColorSpace;
-      // (Flat, or with a chunked zone's chasms cut into it: a 2 m grid, its heights baked in as the ground's are.)
+      // (A 2 m grid, its heights baked in as the ground's are.)
       // (It reaches BLEND m past the box on every side, its edge's colours carried on, for the seam's blend; past the
       // box it's only drawn over a seam: `seamFade`.)
       const Wm = W * CELL, Hm = H * CELL;
-      const fgeo = new THREE.PlaneGeometry(Wm + BLEND * 2, Hm + BLEND * 2, W * 2 + BLEND, H * 2 + BLEND); // (2 m squares: the hills and chasms baked into it, terrain.ts)
+      const fgeo = new THREE.PlaneGeometry(Wm + BLEND * 2, Hm + BLEND * 2, W * 2 + BLEND, H * 2 + BLEND); // (2 m squares: the hills baked into it, terrain.ts)
       fgeo.rotateX(-Math.PI / 2);
       { const fp = fgeo.getAttribute('position'), uv = fgeo.getAttribute('uv'), ox = (X0 + W / 2) * CELL, oz = (Z0 + H / 2) * CELL;
-        for (let k = 0; k < fp.count; k++) { fp.setY(k, groundAt(fp.getX(k) + ox, fp.getZ(k) + oz)); uv.setXY(k, 0.5 + fp.getX(k) / Wm, 0.5 - fp.getZ(k) / Hm); }
+        for (let k = 0; k < fp.count; k++) { fp.setY(k, heightAt(fp.getX(k) + ox, fp.getZ(k) + oz)); uv.setXY(k, 0.5 + fp.getX(k) / Wm, 0.5 - fp.getZ(k) / Hm); }
         fgeo.computeVertexNormals(); }
       const floor = new THREE.Mesh(fgeo, new THREE.MeshStandardMaterial({ map: tex, roughness: 1, transparent: true, alphaTest: 0.004 }));
-      grainFloor(floor.material as THREE.MeshStandardMaterial, dg.kind, FLOOR[dg.kind][1], dg.chunks ? ROAD[dg.kind] : undefined);
+      grainFloor(floor.material as THREE.MeshStandardMaterial, dg.kind, FLOOR[dg.kind][1], ROAD[dg.kind]);
       floor.position.set((X0 + W / 2) * CELL, 0.02, (Z0 + H / 2) * CELL); // (over the forest's ground; the crypt's tiles are lifted over it) // (under the crypt's tiles, so they don't flicker against it)
       this.ground(floor, -2, -1.5, new THREE.Vector2(Wm / 2, Hm / 2));
       floor.receiveShadow = true;
@@ -714,7 +702,7 @@ export class WorldView {
           inst.name = kind;
           mine.forEach((p, n) => {
             q.setFromAxisAngle(up, p.rot);
-            m.compose(new THREE.Vector3(p.x, LIFT[kind] ?? 0, p.z), q, new THREE.Vector3(p.scale, p.scale * (p.sy ?? 1), p.scale)).multiply(part.matrix);
+            m.compose(new THREE.Vector3(p.x, LIFT[kind.replace(/^hall_[a-z]+_/, '')] ?? 0, p.z), q, new THREE.Vector3(p.scale, p.scale * (p.sy ?? 1), p.scale)).multiply(part.matrix);
             inst.setMatrixAt(n, m);
           });
           inst.computeBoundingSphere();
@@ -722,8 +710,8 @@ export class WorldView {
           // pass draws everything again, so small casters cost a lot for nothing you'd notice). Flat things receive them.
           if (!part.geometry.boundingBox) part.geometry.computeBoundingBox();
           const tall = (part.geometry.boundingBox!.max.y - part.geometry.boundingBox!.min.y) * new THREE.Vector3().setFromMatrixScale(part.matrix).y * Math.max(...mine.map(p => p.scale * (p.sy ?? 1)));
-          inst.castShadow = tall > SHADOW_HEIGHT && !kind.startsWith('f_grass') && kind !== 'floor_tile';
-          inst.receiveShadow = kind === 'floor_tile' || kind.startsWith('rubble');
+          inst.castShadow = tall > SHADOW_HEIGHT && !kind.startsWith('f_grass') && !kind.endsWith('floor_tile');
+          inst.receiveShadow = kind.endsWith('floor_tile') || kind.startsWith('rubble');
           chunk.group.add(inst);
         }
       }

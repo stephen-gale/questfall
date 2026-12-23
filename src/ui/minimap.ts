@@ -1,7 +1,7 @@
 // The mini map: a round window in the top-right corner, north always up, the warrior a dot in the middle with an
 // arrow the way he faces, showing the paths, the town and the areas round him. The whole world is drawn once per
 // world (2 px a metre) and the window just shows the part round him each frame.
-import { CELL, CHUNKS, WORLD, openness, type Zone } from '../engine/world';
+import { CELL, WORLD, type Zone, tarry } from '../engine/world';
 import { inTown } from '../engine/town';
 import type { Vec } from '../engine/types';
 import type { Place } from '../engine/explore';
@@ -15,7 +15,7 @@ export type Goal = Vec & { glyph?: string };
 
 const PX = 2; // map pixels a metre
 const SPAN = 126; // metres from the middle to the window's edge (zoomed out: most of the world at a glance)
-const FOREST = '#24361f', PATH = '#9a8556', TOWN = '#b3a78c', WALL = '#4a4236', RIDGE = '#14130e';
+const FOREST = '#24361f', TOWN = '#b3a78c', WALL = '#4a4236';
 export const AREA: Record<string, { open: string; shut: string }> = {
   forest: { open: '#5e7a3c', shut: '#24361f' },
   cave: { open: '#77746c', shut: '#26241f' },
@@ -40,9 +40,10 @@ export const AREA: Record<string, { open: string; shut: string }> = {
 /** A road's colour on ground of colour `hex`: a pale dusty track on dark ground, a darker trodden one on pale ground. */
 const roadOn = (hex: string) => { const n = parseInt(hex.slice(1), 16), l = 0.3 * (n >> 16) + 0.59 * (n >> 8 & 255) + 0.11 * (n & 255); return l > 150 ? '#8a6a40' : '#b89c68'; };
 
-/** The full map's fog: every place of the zone (explore.ts) and those not yet found (`Recent.explored`). */
+/** The full map's fog: every place of the zone (explore.ts) and those not yet found (`Recent.places`). */
 export interface Fog { all: Place[]; hidden: Place[] }
 const FOG = '#5a5650f2'; // (grey, as WoW's unexplored map)
+const FOG_CELL = 8;
 
 /** How far the window reaches in a zone with bounds (the city): it's small, so closer in. */
 const SPAN_SMALL = 50;
@@ -63,20 +64,10 @@ export class MiniMap {
     m.width = W * PX; m.height = H * PX;
     const g = m.getContext('2d')!;
     const at = (x: number, zz: number) => [(x + WORLD.hw) * PX, (zz + WORLD.hh) * PX] as const;
-    this.bounds = z.bounds ?? { x0: -WORLD.hw, z0: -WORLD.hh, x1: WORLD.hw, z1: WORLD.hh }; this.span = z.bounds ? SPAN_SMALL : SPAN;
+    const box = z.dungeons[0]?.box; this.bounds = z.bounds ?? (box ? { x0: box.cx0 * CELL, z0: box.cz0 * CELL, x1: (box.cx1 + 1) * CELL, z1: (box.cz1 + 1) * CELL } : undefined) ?? { x0: -WORLD.hw, z0: -WORLD.hh, x1: WORLD.hw, z1: WORLD.hh }; this.span = z.bounds ? SPAN_SMALL : SPAN;
     // (A zone with bounds, the city: only its stretch of forest; the rest dark, as off the edge of the map.)
     g.fillStyle = '#0d0c0a'; g.fillRect(0, 0, m.width, m.height);
     { const b = this.bounds, [bx, by] = at(b.x0, b.z0); g.fillStyle = FOREST; g.fillRect(bx, by, (b.x1 - b.x0) * PX, (b.z1 - b.z0) * PX); }
-    // The forest's paths and clearings, sampled every 2 m.
-    const step = 2;
-    g.fillStyle = PATH;
-    for (let i = 0; i < CHUNKS.w; i++) for (let j = 0; j < CHUNKS.h; j++) {
-      if (z.chunks[i][j] !== 'forest' || z.bounds || z.dungeons.length) continue; // (the city: just its walls in the forest)
-      const x0 = -WORLD.hw + i * CHUNKS.size, z0 = -WORLD.hh + j * CHUNKS.size;
-      for (let x = x0; x < x0 + CHUNKS.size; x += step) for (let zz = z0; zz < z0 + CHUNKS.size; zz += step) {
-        if (openness(z, { x: x + step / 2, z: zz + step / 2 }) <= 0) { const [px, py] = at(x, zz); g.fillRect(px, py, step * PX + 0.5, step * PX + 0.5); }
-      }
-    }
     // The areas: rock (or their own ground) with their open cells lighter, the swamp's water blue.
     for (const d of z.dungeons) {
       const c = AREA[d.kind];
@@ -85,28 +76,16 @@ export class MiniMap {
       for (const k of d.open) {
         const [cx, cz] = k.split(',').map(Number);
         const [px, py] = at(cx * CELL, cz * CELL);
-        g.fillStyle = d.water.has(k) ? (d.kind === 'cove' ? '#8ccfc8' : d.kind === 'crater' ? '#141010' : '#3f6878') : c.open; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5);
+        g.fillStyle = d.water.has(k) ? (tarry(d) ? '#141010' : d.kind === 'cove' ? '#8ccfc8' : '#4f8496') : c.open; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5);
       }
+      // (Woods you can walk through: between the two.)
+      g.fillStyle = c.open; g.globalAlpha = 0.4;
+      for (const k of d.woods ?? []) { const [cx, cz] = k.split(',').map(Number), [px, py] = at(cx * CELL, cz * CELL); g.fillRect(px, py, CELL * PX, CELL * PX); }
+      g.globalAlpha = 1;
       // The roads (Steve 2026-12-18: "Shows paths on zone map"): earth-brown, lighter than dark ground, darker than pale.
       if (d.road) { g.fillStyle = roadOn(c.open); for (const k of d.road) { if (d.water.has(k)) continue; const [cx, cz] = k.split(',').map(Number), [px, py] = at(cx * CELL, cz * CELL); g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5); } }
-      // (The cove's sea.)
-      if (d.kind === 'cove') for (const k of d.lava) { const [cx, cz] = k.split(',').map(Number), [px, py] = at(cx * CELL, cz * CELL); g.fillStyle = '#2a7a94'; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5); }
-    }
-    // Ridges of rock between forest chunks.
-    g.strokeStyle = RIDGE; g.lineWidth = 3; g.lineCap = 'round';
-    for (const r of z.ridges) {
-      // (Along its wandering line; a gap in the middle when it has one.)
-      const len = Math.hypot(r.b.x - r.a.x, r.b.z - r.a.z), f = (p: { x: number; z: number }) => ((p.x - r.a.x) * (r.b.x - r.a.x) + (p.z - r.a.z) * (r.b.z - r.a.z)) / (len * len);
-      g.beginPath();
-      let pen = false;
-      for (let k = 0; k <= 40; k++) {
-        const t = k / 40 * (r.pts.length - 1), i = Math.min(r.pts.length - 2, Math.floor(t)), u = t - i;
-        const p = { x: r.pts[i].x + (r.pts[i + 1].x - r.pts[i].x) * u, z: r.pts[i].z + (r.pts[i + 1].z - r.pts[i].z) * u };
-        const [px, py] = at(p.x, p.z), off = r.gap && f(p) > 0.4 && f(p) < 0.6;
-        if (off) { pen = false; continue; }
-        if (pen) g.lineTo(px, py); else { g.moveTo(px, py); pen = true; }
-      }
-      g.stroke();
+      // (Deep water, and lava.)
+      for (const k of d.lava) { const [cx, cz] = k.split(',').map(Number), [px, py] = at(cx * CELL, cz * CELL); g.fillStyle = d.deep.has(k) ? '#2a6a88' : d.kind === 'felwood' ? '#5cc83a' : '#d8601e'; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5); }
     }
     // The town, walled.
     const t = z.town;
@@ -176,22 +155,18 @@ export class MiniMap {
     g.clearRect(0, 0, w, h);
     g.imageSmoothingEnabled = false;
     g.drawImage(m, sx, sy, sw, sh, ox, oy, sw * k, sh * k);
-    // The places not yet found: under a soft grey fog, as WoW's unexplored map (the marks still show on it).
+    // The places not yet found: under a soft grey fog, as WoW's unexplored map (the marks still show on it): a pixel to
+    // every FOG_CELL metres, fogged where the nearest place isn't one you've found, scaled up soft.
     if (fog?.hidden.length) {
-      const f = document.createElement('canvas'); f.width = w; f.height = h;
-      const fg = f.getContext('2d')!, mpx = PX * k; // (screen pixels a metre)
-      fg.fillStyle = FOG; fg.fillRect(ox, oy, sw * k, sh * k);
-      // (Each known place cut out, reaching on out to the map's edge where it lies on the grid's: the rock round the zone with it.)
-      const gx0 = Math.min(...fog.all.map(q => q.x0)), gz0 = Math.min(...fog.all.map(q => q.z0)), gx1 = Math.max(...fog.all.map(q => q.x1)), gz1 = Math.max(...fog.all.map(q => q.z1));
-      fg.globalCompositeOperation = 'destination-out'; fg.fillStyle = '#000';
-      for (const q of fog.all) {
-        if (fog.hidden.includes(q)) continue;
-        const x0 = q.x0 <= gx0 ? b.x0 : q.x0, z0 = q.z0 <= gz0 ? b.z0 : q.z0, x1 = q.x1 >= gx1 ? b.x1 : q.x1, z1 = q.z1 >= gz1 ? b.z1 : q.z1;
-        fg.fillRect(X(x0) - 2 * mpx, Y(z0) - 2 * mpx, (x1 - x0 + 4) * mpx, (z1 - z0 + 4) * mpx);
+      const fw = Math.ceil((b.x1 - b.x0) / FOG_CELL), fh = Math.ceil((b.z1 - b.z0) / FOG_CELL), f = document.createElement('canvas'); f.width = fw; f.height = fh;
+      const fg = f.getContext('2d')!; fg.fillStyle = FOG;
+      for (let i = 0; i < fw; i++) for (let j = 0; j < fh; j++) {
+        const x = b.x0 + (i + 0.5) * FOG_CELL, z = b.z0 + (j + 0.5) * FOG_CELL;
+        let best: Place | undefined, bd = Infinity;
+        for (const q of fog.all) { const d = (q.x - x) ** 2 + (q.z - z) ** 2; if (d < bd) { bd = d; best = q; } }
+        if (best && fog.hidden.includes(best)) fg.fillRect(i, j, 1, 1);
       }
-      g.save(); g.beginPath(); g.rect(ox, oy, sw * k, sh * k); g.clip();
-      g.filter = `blur(${Math.max(2, 10 * mpx)}px)`; g.drawImage(f, 0, 0); g.filter = 'none';
-      g.restore();
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(f, ox, oy, sw * k, sh * k); g.imageSmoothingEnabled = false;
     }
     g.strokeStyle = '#b08a4a'; g.lineWidth = 2 * dpr; g.strokeRect(ox, oy, sw * k, sh * k);
     for (const m of marks) mark(g, X(m.x), Y(m.z), 13 * dpr, m);
