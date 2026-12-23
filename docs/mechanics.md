@@ -813,7 +813,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
     standing turn to look at you within 6 m and wave the first time you come within 3.5 m (again after 12 s).
   - No camps or mobs in the city's zone.
 - **The wild zones' landmarks** (`src/engine/landmarks.ts`, models by `scripts/blender/lm_*.py`): every wild zone has at
-  least three (Steve's rule, new zones too; `landmarks.test.ts` checks each fits on every layout), placed (with a random stream of their own, so the rest of the zone lays out as
+  least three (Steve's rule, new zones too; `maps.test.ts` checks each fits), placed (with a random stream of their own, so the rest of the zone lays out as
   before) behind a camp at least 40 m from the flight point, on ground with room for it (shallows allowed only for the
   sunken temple), clear of the lair, the other camps and each other. A camp of the landmark's own people is
   chosen if one has room, any other if not; the camp keeps its mobs. The landmark faces its camp and the flight point;

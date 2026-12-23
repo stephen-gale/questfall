@@ -25,6 +25,8 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - Steve plays on an Android phone in portrait, one-handed: design for 393 × 744 first, tap targets at least 44 px,
   every control reachable by one thumb: a Diablo Immortal-style cluster in the bottom-right corner (big Strike, ability
   slots round it, positions in `src/ui/layout.ts`); drag above it to move.
+- **Tests** run before every deploy, so keep them quick: they play the game as it's played (`newGame` in `src/engine/testkit.ts`: quests from the board), a file a subject
+  (`combat`, `classes`, `gear`, `world`, `quests`) so they run side by side; a rule for every zone goes in `maps.test.ts`, which lays each out once.
 - Run `npm test` before shipping, and check visual changes with `npm run shot` (builds, plays a few seconds headlessly
   at 393 × 744, screenshots into `shots/`). Zone showcase images (every camp mob of each wild zone in its idle pose, marketplace-style): `npm run showcase [zone ...]` into `shots/showcase/` (`showcase.html`, `src/showcase.ts`; re-run after mob changes). `#autotest` in the URL exposes `__game()`, `__set(fn)` and `__tp(x, z)`.
 - Keep `docs/mechanics.md` in step with the engine: every change to abilities, talents, gear, run levels, enemies, camps, the rift or
@@ -50,7 +52,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   checks it's still installable.
 - **Zone rules** (Steve 2026-12-19): every rule a wild zone's layout, roads, mobs and quests must keep, and each zone's WoW counterpart, settlement, passes and set pieces: `docs/zone-rules.md`. Read it before any zone change and check the change in game, not only on the map (roads stop only at landmarks, never abruptly).
 - Every wild zone, and any new one, needs **at least 3 landmarks** (Steve): set pieces placed by its map (`marks`, `src/engine/landmarks.ts`,
-  models by `scripts/blender/lm_*.py`); `src/engine/landmarks.test.ts` and `maps.test.ts` fail if a zone has fewer or they don't fit.
+  models by `scripts/blender/lm_*.py`); `src/engine/maps.test.ts` fails if a zone has fewer or they don't fit.
 - **Names are as close as possible to WoW's** (Steve 2026-12-23: "A small spelling or word change if needed"; this replaces the old rule
   against near-miss spellings): one fixed name a zone, and the same for its settlement and places (`BIOME_LABEL` and `SETTLEMENT_NAME` in
   `src/engine/names.ts`, places in `scripts/wow-maps/`).

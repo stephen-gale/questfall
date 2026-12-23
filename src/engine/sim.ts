@@ -1,5 +1,6 @@
 // The whole fight, as pure functions: step(state, input) advances one fixed tick and returns the new state plus what
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
+import { clone } from './clone';
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, ARPG, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
@@ -384,7 +385,11 @@ export function stockBoard(s: State) {
     stock(s, k, seed);
     // (Only fighting ones: another drawn in place of an errand or a gathering; then the zone's first kept, alone.)
     for (const g of s.givers) if (g.where === k && g.status === 'offer') for (let n = 0; n < BOUNTY.tries && !BOUNTY.kinds.includes(questDef(s, g.quest).kind); n++) { const q = freshQuest(s, k, seed); if (!q) break; usedIn(s, k).push(q); g.quest = q; }
-    const one = s.givers.find(g => g.where === k && BOUNTY.kinds.includes(questDef(s, g.quest).kind));
+    // (Never on the mobs of one on the board already, nor of the set before (Steve 2026-12-19: "slay kobolds then next loot
+    // candle sticks from them"): if all of this zone's are, another zone's drawn instead, while there are tries left.)
+    const known = [...s.givers.filter(g => g.where !== k).map(g => g.quest), ...s.recent.quests.slice(0, BOUNTY.board)], mobs = new Set(known.flatMap(id => QUESTS.find(q => q.id === id)?.from ?? []));
+    const fit = s.givers.filter(g => g.where === k && BOUNTY.kinds.includes(questDef(s, g.quest).kind));
+    const one = fit.find(g => !questDef(s, g.quest).from.some(e => mobs.has(e))) ?? (tries > BOUNTY.fresh ? fit[0] : undefined);
     s.givers = s.givers.filter(g => g.where !== k || g === one);
     if (one) delete one.rewards; // (no rewards to pick: an item falls out of the board)
   }
@@ -1141,7 +1146,7 @@ export function inRangeFor(s: State, want: AbilityId): boolean {
 
 /** Advance one tick. */
 export function step(prev: State, input: Input): { state: State; events: GameEvent[] } {
-  const s: State = structuredClone(prev);
+  const s: State = clone(prev);
   const ev: GameEvent[] = [];
   bagRoom = input.bagRoom ?? (input.bagFull ? 0 : Infinity);
   s.tick++;
