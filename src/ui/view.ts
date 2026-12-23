@@ -186,6 +186,7 @@ const lightOf = (seed: number): DungeonKind => { const z = zone(seed); return z.
 
 type Ways = { idle: string; run: string; hurt: string; stun: string; death: string; spawn?: string; walk?: string; runScale: number };
 const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId>, Ways> = {
+  wyvern: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.7 },
   wargolem: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   lasher: { idle: 'Idle', run: 'Creep', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
   borer: { idle: 'Idle', run: 'Crawl', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
