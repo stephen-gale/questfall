@@ -693,7 +693,9 @@ MODELS.folk_mage_human = { src: mob('mage'), drop: UNARMED.filter(n => n !== '2H
 const TOWNSFOLK = { human: ['man', 'worker', 'cook', 'elder', 'guard', 'goodwife', 'woman', 'lady', 'lass'], dwarf: ['worker', 'man', 'goodwife', 'woman'],
   gnome: ['man', 'cook', 'lass', 'woman'], nightelf: ['elder', 'man', 'lady', 'woman'] };
 // The rare elites' own forms (scripts/blender/rares.py, src/engine/rares.ts): each built as the mob it's of, with its clips.
-const RARES = { rarecrocolisk: 'crocolisk', rarebasilisk: 'basilisk', rarecrab: 'crab', rareturtle: 'turtle', rarespider: 'spiderlurker', rareraptor: 'raptor', raregorilla: 'gorilla', rareyeti: 'yeti', rarehyena: 'hyena', rarescorpid: 'scorpid', rareooze: 'ooze', rarethunderlizard: 'thunderlizard' };
+const RARES = { rarecrocolisk: 'crocolisk', rarebasilisk: 'basilisk', rarecrab: 'crab', rareturtle: 'turtle', rarespider: 'spiderlurker', rareraptor: 'raptor', raregorilla: 'gorilla', rareyeti: 'yeti', rarehyena: 'hyena', rarescorpid: 'scorpid', rareooze: 'ooze', rarethunderlizard: 'thunderlizard',
+  rarewolf: 'wolf', rareboar: 'boar', rarebear: 'bear', rarelion: 'lion', rarevulture: 'vulture', raremurloc: 'murloc', rarekobold: 'kobold', raretrogg: 'trogg', rarezombie: 'zombie', rareskeleton: 'minion', rarebanshee: 'banshee', rareelemental: 'rockelemental',
+  raresatyr: 'satyr', rarefurbolg: 'furbolg', rarenaga: 'naga', rareharpy: 'harpy', rareghoul: 'ghoul', rareogre: 'ogre', rareworg: 'worg', rarefelhound: 'felhound', raresilithid: 'silithid', raretreant: 'treant', raregoblin: 'goblin', rarecentaur: 'centaur' };
 for (const [key, like] of Object.entries(RARES)) MODELS[key] = { ...MODELS[like], src: `${process.env.MOBS ?? 'mobs'}/rares/${key}.glb`, tints: undefined, like };
 for (const [race, outfits] of Object.entries(TOWNSFOLK)) for (const o of outfits) {
   MODELS[`folk_${o}_${race}`] = { src: `${process.env.MOBS ?? 'mobs'}/townsfolk/folk_${o}_${race}.glb`, clips: ['Idle', 'Walking_A'] };
