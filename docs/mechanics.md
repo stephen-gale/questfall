@@ -278,6 +278,7 @@ zones). Greens drop from two below the quest level up to five above that.
   | Ogre Hides | collect | 2 ogre hides | the forest's ogres (bruisers and twinmages) | 80% | 260 |
   | Bat Wings | collect | 10 bat wings | the haunted woods' bats (Gloomfang Bats and Pallid Nightwings) | 60% | 260 |
   | Orcish War Beads | collect | 8 war beads | orcs (the swamp's, the dragon peaks' and Ashen Vale's) | 55% | 260 |
+  | Something in the Water | collect | 6 thresher crests | Stillwater Threshers (Darkshore, Dustwallow, Loch Modan) | 65% | 260 |
   | The Sharp End | collect | 6 wyvern stings | Ragwing Wyverns (Stonetalon, Thousand Needles) | 65% | 260 |
   | Written in Iron | collect | 6 golem runes | Deepforge Golems (Searing Gorge, the Burning Steppes, Blackrock Deeps, Uldamon, the Badlands, Darkshore) | 65% | 260 |
   | Petals with Teeth | collect | 8 lasher petals | Thornpetal Lashers (Un'Goro, the Wailing Caves, Maraudan, Dire Mawl East) | 60% | 260 |
@@ -456,6 +457,7 @@ zones). Greens drop from two below the quest level up to five above that.
   | Silence the Bonecallers | slay | slay 8 mages | the crypt's skeleton mages | every kill | 200 |
   | Gnawing Hunger | slay | slay 12 ghouls | the crypt's ghouls | every kill | 200 |
   | Shadows of the Sentinels | slay | slay 12 sentinels | Moonwood's night elf sentinels | every kill | 200 |
+  | The One That Got Away | slay | slay 8 threshers | Stillwater Threshers | every kill | 200 |
   | Shadows on the Cliffs | slay | slay 8 wyverns | Ragwing Wyverns | every kill | 200 |
   | Break the Mould | slay | break 6 golems | Deepforge Golems | every kill | 200 |
   | Weeding | slay | slay 8 lashers | Thornpetal Lashers | every kill | 200 |
@@ -2446,6 +2448,7 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Furbolg Ravager | 230 | 15 | 1 s | 4 | Moonwood's furbolgs, in dens: hunched brown bear-folk with teal-and-orange feathers behind the ears, a claw necklace and a spiked wooden club, brought down overhead (1.9 m). Hitting it interrupts it |
 | Rotpelt Furbolg | 230 | 15 | 1 s | 4 | Fellwood's corrupted furbolgs, as Felwood's Deadwood tribe (2026-12-17): the Ravager in dark grey-brown fur with fel-green trim (`furbolg-deadwood`). |
 | Furbolg Totemcaller | 140 | 14 | 1.05 s | 4 | The furbolgs' shamans, a crest of feathers and a totem staff with a green crystal, in the later dens: keep about 9 m away and hurl lightning. Hitting it interrupts it |
+| Stillwater Thresher | 300 | 18 | 1.05 s | 5 | The long-necked swimmers of Darkshore (teal, an orange crest), Dustwallow (olive, a rust crest) and Loch Modan (green, a violet crest), as WoW's threshers and threshadons, come up on the shore on four webbed legs: the neck draws back, jaws wide, and whips down 2.4 m in front of them. Can't be interrupted |
 | Ragwing Wyvern | 260 | 17 | 0.95 s | 5 | Stonetalon's and Thousand Needles' wild wyverns, as WoW's Pridewing and Highperch: a spotted lion with a dark mane and a pale snarling face, torn bat's wings held high, a ringed scorpion's tail arched over its back. Rears up, then lunges with jaws and claws, 2 m. Can't be interrupted |
 | Deepforge Golem | 330 | 21 | 1.25 s | 6 | The Blackrock dwarves' war golems and Uldamon's stone keepers, as WoW's: a dwarf king's face carved low between great shoulders, a slab of a beard, huge square hands, thick riveted soles, glowing rune bands. Copper in Searing Gorge, black in the Burning Steppes, blue iron in Blackrock Deeps, pale stone elsewhere. Lifts both fists, then brings them down in front, 2.4 m. Can't be interrupted |
 | Thornpetal Lasher | 160 | 13 | 0.95 s | 4 | Walking man-eating orchids, as WoW's bloodpetals and lashers: a ribbed stalk on splayed roots, four big petals round a burst of spikes, two thorny vine arms. Crimson and magenta; green in the Wailing Caves, gold in Maraudan. Draws both vines up, then whips them down in front, a wide sweep of 2.2 m. Hitting it interrupts it |
