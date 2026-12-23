@@ -94,27 +94,18 @@ export const LEVELLING = { from: 5, quests: 2.8 }; // (2.8, Steve 2026-12-20: ki
  *  character or run saved before has its XP multiplied up on loading (profile.ts, runSave.ts). */
 export const XP_SCALE = 10;
 
-/** The level each wild zone opens at (Steve, 2026-12-16): in the order of the WoW zone it stands for, WoW's 1–60 roughly
- *  halved to our 30 (the level a WoW zone's quests start at). Until then the flight master won't fly you there and no
- *  quests go there; once open, the quests go to a zone they've never been in before any other (lowest first). */
-export const ZONE_LEVEL = {
-  plains: 1,       // Elwynn Forest, Westfall, Redridge (1-25)
-  haunted: 10,     // Silverpine and Duskwood (10-30): next door to Alderwood, first (Steve 2026-12-17)
-  barrens: 14,     // the Barrens (10-25)
-  moonwood: 18,    // Ashenvale (18-30): before the canyons, breaking up the rocky, less green zones (Steve 2026-12-17)
-  canyons: 22,     // Stonetalon and Thousand Needles (15-35)
-  swamp: 26,       // the Wetlands (20-30), with Dustwallow and the Swamp of Sorrows: before Stranglethorn (Steve 2026-12-17)
-  jungle: 30,      // Stranglethorn Vale (30-45)
-  cove: 35,        // Booty Bay and the Cape of Stranglethorn (35-45): west of Thornmaw, straight after it (Steve 2026-12-17: its pirates more iconic than Azshara's)
-  hinterlands: 40, // the Hinterlands (40-50)
-  forest: 42,      // Feralas (40-50)
-  desert: 44,      // Tanaris (40-50)
-  crater: 47,      // Un'Goro Crater (48-55): straight on from the Sunscorch Expanse, as Tanaris to Un'Goro (Steve 2026-12-17)
-  peaks: 50,       // Searing Gorge and the Burning Steppes (43-58)
-  felwood: 52,     // Felwood (48-55)
-  snow: 54,        // Winterspring (55-60)
-  plague: 56,      // the Plaguelands (51-60): last, after Winterspring (Steve 2026-12-17)
-} as const;
+/** The level each zone's own mobs start at in WoW (Steve, 2026-12-17: "zones at WoW's own levels"). Here every zone is
+ *  open from the start and its mobs are your level (BOUNTY.scale): this only says which of two neighbours is the easier
+ *  (`easierThan`: the way in from it is kept to easy mobs) and the order they're listed in. */
+export const ZONE_LEVEL: Record<ZoneId, number> = {
+  plains: 1, dunmorogh: 1, teldrassil: 1, tirisfal: 1, durotar: 1, mulgore: 1,
+  westfall: 10, lochmodan: 10, darkshore: 10, silverpine: 10, barrens: 10, redridge: 15, canyons: 15, haunted: 18, moonwood: 18, wetlands: 20, hillsbrad: 20, thousandneedles: 25,
+  alterac: 30, arathi: 30, desolace: 30, jungle: 30, badlands: 35, swamp: 35, dustwallow: 35, hinterlands: 40, forest: 40, desert: 40, searinggorge: 43, blastedlands: 45,
+  cove: 45, felwood: 48, crater: 48, peaks: 50, plague: 51, epl: 53, snow: 53, deadwind: 55, silithus: 55, moonglade: 55,
+  ragefire: 13, wailingcaverns: 17, cave: 17, shadowfang: 22, blackfathom: 24, stockade: 24, gnomeregan: 29, razorfenkraul: 29, scarletgraveyard: 28, scarletlibrary: 33, scarletarmoury: 35, scarletcathedral: 36,
+  razorfendowns: 37, uldaman: 41, zulfarak: 44, maraudon: 46, sunkentemple: 50, blackrockdepths: 52, lowerblackrock: 55, upperblackrock: 57, diremauleast: 55, diremaulwest: 57, diremaulnorth: 57,
+  crypt: 58, stratholmeliving: 58, stratholmedead: 58,
+};
 
 
 /** Paths are the player's (Steve, 2026-12-17): no mob stands, rises or paces within `clear` m of a road as drawn (each

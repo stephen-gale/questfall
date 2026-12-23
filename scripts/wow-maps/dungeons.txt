@@ -1,0 +1,726 @@
+@ragefire|Ragefire Cavern|Orgrimmar Depths|peaks||RagefireChasm|WoW's Ragefire Chasm
+camp 64,7
+c 4 70,7 78,7
+o 84,9,8,7 trogg|The Cavern Mouth|crystals
+c 6 84,14 83,34
+o 75,45,5,14 grub|The Molten Rise
+o 89,46,5,14 trogg|Trogg Warrens|bonepit
+c 5 78,34 90,34
+c 5 76,56 76,66 90,68
+o 81,65,11,6 golemling|The Burning Hollow
+o 95,63,4,4 -|Ember Nook|treasure
+c 5 72,34 66,28
+o 58,28,8,10 golemling|Oggleflint's Rest|emberaltar
+c 6 60,36 62,48
+o 41,57,20,17 pactwarlock|Searing Blade Hold|felcircle
+o 34,54,8,8 tauren|Taragaman's Maw
+c 7 28,70 24,78
+o 29,84,13,10 pactenforcer|Jergosh's Circle|ritual
+o 40,88,7,5 satyr|Bazzalan's Ledge
+l 34,49,5,5
+l 48,53,5,6
+l 35,62,5,5
+l 47,65,4,5
+l 78,43,1.8,7
+l 87,46,1.6,8
+l 22,80,1.8,4
+l 36,78,4,3
+boss 27,88
+@wailingcaverns|The Wailing Caves|Disciples' Rest|swamp||WailingCaverns|WoW's Wailing Caverns
+camp 30,70
+c 4 34,63 43,57
+o 40,51,8,4 raptor|The Weeping Tunnel
+c 4 44,49 46,44
+o 44,42,9,7 snake|Fang Pool|mangrove
+o 30,41,7,6 crocolisk|Kresh's Water|oozepit
+c 5 26,42 46,41
+c 4 34,34 34,30
+o 34,25,8,6 druidx|Screaming Gully|shrooms
+c 4 24,46 18,47
+o 11,40,9,9 ooze|Crag of the Everliving|sunken
+c 4 14,48 15,54
+o 15,55,4,4 -|Mutanus's Pit|treasure
+c 5 50,46 56,48
+o 56,51,6,6 windserpent|The Coiled Grotto
+c 5 56,56 57,60
+o 57,65,8,8 snake|Lord Pythas's Den|spidernest
+o 54,75,4,5 spiderlurker|The Webbed Dead End
+c 5 60,70 68,74
+o 69,74,8,6 raptor|Dreamer's Rock|stonecircle
+c 5 74,70 79,66
+c 4 62,52 68,46 66,41
+o 66,43,6,5 windserpent|Verdan's Bough
+c 4 70,48 74,42 76,37
+o 82,40,8,7 sailback|Lord Serpentis's Terrace|greattotem
+c 4 82,46 80,53
+o 79,55,6,5 ooze|The Dripping Fork
+c 4 82,58 88,60
+o 88,62,8,6 windserpent|Skum's Wallow|bonepit
+c 4 88,66 90,69
+o 86,69,6,4 crocolisk|Lady Anacondra's Grove
+w 44,42,8,1.8
+w 31,41,5,2
+w 58,65,2,6
+w 90,63,3,2
+boss 86,39
+@deadmines|The Dead Mines|Moonbrooke Cellar|cave||TheDeadmines|WoW's Deadmines
+camp 24,14
+c 4 18,18 9,20
+c 4 8,20 8,26
+o 8,29,7,5 woodbandit|The Redmask Hideout|banditcamp
+c 4 8,33 10,37
+o 15,39,7,4 kobold|Miners' Rest|koboldcamp
+c 4 12,42 13,49 18,52
+o 22,54,7,6 goblin|Rhakzor's Chamber|digsite
+c 4 28,53 34,51 38,46
+c 4 34,53 35,58 30,64
+o 31,60,5,4 woodbandit|The Mast Room Way
+c 4 30,64 32,70
+r 35,73,8,7 shredder|The Lumber Hall|loggingcamp
+c 4 42,73 48,72
+o 51,72,6,5 kobold|The Winding Shaft
+c 4 49,68 49,62
+o 49,56,9,9 goblin|The Goblin Foundry|slagpit
+c 4 49,48 49,44 56,41 62,38
+o 68,40,8,7 buccaneer|Ironclad Cove|jetty
+o 80,34,13,14 corsair|The Iron Deck|wreck
+o 70,25,7,6 buccaneer|The Smuggler's Beach|treasure
+c 6 74,40 82,42
+c 6 72,30 80,30
+w 77,21,8,2.5
+w 72,40,2.5,2
+boss 88,40
+@shadowfang|Shadefang Keep|Pyrewood Gate|crypt|keep|ShadowfangKeep|WoW's Shadowfang Keep
+camp 88,55
+c 4 82,56 74,56
+r 66,64,8,6 worgen|The Kennels|darkkeep
+r 66,53,7,5 zombie|The Holding Cells
+c 4 66,58 66,60
+c 5 60,57 54,56
+r 46,55,14,9,12 worg|The Courtyard|statue
+c 5 34,50 30,44
+r 28,40,7,6 ghost|The Stables|barn
+c 4 26,46 26,50
+r 25,55,6,6 worgen|The Dining Hall
+c 4 31,60 30,64
+r 28,69,5,5 rat|The Kitchens|cauldron
+c 4 22,60 18,62
+r 15,66,7,9,15 ghost|The Banquet Hall|herotomb
+c 4 10,58 8,62
+r 7,78,5,9,15 zombie|Baron Silverlaine's Chapel|chapel
+c 4 12,86 18,88
+r 23,86,8,5,15 bat|The Battlements
+c 4 26,34 24,28
+o 24,24,8,7 worgencaster|Fenrus's Lair|wolfden
+c 4 32,24 40,22
+r 46,22,8,8 voidwalker|The Laboratory|ritual
+c 4 54,20 60,18
+r 67,18,8,9 worgencaster|Arugal's Chamber|darkspire
+boss 69,14
+@blackfathom|Blackfathom Depths|Zoram Shelter|cove|sunk|BlackfathomDeeps|WoW's Blackfathom Deeps
+camp 20,10
+c 4 27,11 36,11 41,18
+o 41,28,8,7 murloc|The Drowned Stair|sharkarch
+c 4 36,32 32,34
+o 23,42,14,11 naga|The Pool of Ask'ar|lakekeep
+c 4 14,36 11,31
+o 9,30,6,5 turtle|Ghamoo-ra's Bank|treasure
+c 4 14,48 12,51
+o 11,52,5,5 naga|Lady Sarevess's Rest|nagashrine
+c 4 23,52 22,60
+o 25,60,6,4 crab|The Tidepools
+c 5 30,62 40,62 46,58 46,50
+o 45,42,6,6 satyr|Gelihast's Shrine|idolhead
+o 50,50,5,6 spiderlurker|The Forgotten Tunnel
+c 4 50,56 48,64 43,70
+c 4 46,70 50,70
+r 52,76,9,8 pactwarlock|Moonshrine Ruins|starfallruins
+c 5 58,80 60,81
+r 65,80,6,8 pactenforcer|The Moonshrine Sanctum|moonwell
+c 5 70,81 80,83
+o 79,83,5,4 waterelemental|The Shallow Way
+c 5 84,83 88,84
+o 92,84,8,7 snake|Aku'mai's Pool|sunken
+w 23,42,7,6
+w 41,30,4,2
+w 25,61,3,1.5
+w 90,84,4,4
+boss 95,84
+@stockade|The Stockades|The Mage Ward|crypt|gaol|TheStockade|WoW's Stockade
+camp 50,82
+c 5 50,72 50,64
+o 50,63,8,5 woodbandit|The Guard Hall|treasure
+c 5 50,60 50,32
+r 40,53,6,4 woodbandit|The South Cells
+r 60,53,6,4 bandit|The Riot Cells|bonepit
+c 4 44,53 56,53
+c 5 20,42 50,38 80,42
+r 50,31,6,5 banditmage|The Warden's Row|statue
+r 31,31,5,6 woodbandit|The West Cells
+r 31,48,5,6 bandit|The Hanging Cells|ritual
+c 4 31,36 31,43
+r 69,31,5,6 footpad|The Redmask Cells
+r 69,48,5,6 woodbandit|The East Cells|banditcamp
+c 4 69,36 69,43
+o 15,42,9,9 footpad|Bazil Thredd's Ring|arena
+o 85,43,9,9 ironguard|Kam Deepfury's Ring|forge
+boss 88,38
+@gnomeregan|Gnomeragan|The Lift Hall|crypt|tinker|Gnomeregan|WoW's Gnomeregan
+camp 66,14
+c 4 74,13 81,14 82,22 77,28
+o 71,33,9,8 trogg|The Hall of Gears|gnomedrill
+c 4 63,38 61,41
+r 62,44,5,4,40 gnome|The Clean Zone|treasure
+c 4 71,41 71,45
+r 73,49,9,6 trogg|The Dormitory|gnomewreck
+c 4 79,38 84,42 90,42
+o 92,42,6,5 kobold|Grubbis's Tunnel|bonepit
+c 5 63,33 57,33 55,42 46,44
+o 32,45,12,11 ooze|The Tinkers' Court|oozepit
+c 4 40,53 44,57 38,62 42,66
+o 46,74,9,8 harvestgolem|The Engineering Labs|pylon
+c 4 53,69 60,64 65,71 74,70 74,66
+r 80,65,6,5 gnome|The Launch Bay|gnomedrill
+c 5 29,55 27,66 16,64 6,59 7,49
+o 24,66,6,5 sparkwright|Crowd Pummeller's Way|slagpit
+o 10,40,10,9 sparkwright|Thermaplugg's Platform|forge
+w 32,45,4,4
+boss 8,38
+@razorfenkraul|Razorfen Krall|Thornside Camp|barrens||RazorfenKraul|WoW's Razorfen Kraul
+camp 82,74
+c 4 76,71 68,69 64,64
+o 62,59,8,5 quilboar|The Bramble Gate|brambleden
+c 5 58,56 54,49
+c 5 68,62 78,59
+o 80,58,7,5 quilboar|Roogug's Stand
+c 5 84,54 87,48
+o 88,45,7,7 boar|The Hog Pens|barn
+c 5 84,41 78,38
+o 76,38,9,7 earthcaller|Aggem's Ring|greattotem
+c 5 70,36 66,35
+o 63,34,7,6 quilboar|Death Speaker's Hollow|ritual
+c 4 64,40 68,44
+o 68,46,6,5 bat|Kraul Roost|roost
+o 50,42,7,7 quilboar|Overlord Ramtusk's Ground|warcamp
+c 5 50,48 48,52
+o 45,55,9,8 earthcaller|The Spirit Thorns|wraithstones
+c 5 40,48 36,46
+o 33,46,7,7 prickling|The Winding Briar
+c 5 30,40 27,36
+o 27,35,8,7 thornhulk|Agathelos's Wallow|bonepit
+o 39,34,6,5 quilboar|Charlga's Roots
+c 5 33,34 36,34
+c 5 29,51 29,54
+o 28,56,7,6 boar|Blind Hunter's Lair
+c 4 21,47 17,50 12,48
+o 11,42,6,6 quilboar|Willix's Shaft|treasure
+c 4 10,48 6,55 10,61
+o 12,61,5,4 -|The Sealed Way
+c 4 12,37 11,34
+boss 40,33
+@scarletgraveyard|Scarlet Abbey Graveyard|The Whispering Gate|haunted||SMGraveyard|WoW's Scarlet Monastery: Graveyard
+camp 93,80
+c 5 92,71 84,64
+r 83,57,5,8 crusader|The Pilgrims' Corridor
+c 5 80,49 76,48
+r 74,49,6,6 inquisitor|The Chamber of Atonement|ritual
+c 5 68,49 64,49
+r 63,43,5,14 crusader|The Cloister|abbey
+c 6 58,43 52,43
+r 44,33,7,6 zombie|The North Plots
+r 44,53,7,6 zombie|The South Plots
+r 27,43,20,14 ghoul|The Forlorn Graveyard|graveyard
+r 32,34,3,3 -|Azshir's Grave
+r 24,52,5,5 minion|The Fallen Champion's Rest|mausoleum
+r 18,35,6,6 ghost|Ironspine's Row
+c 5 10,43 7,43
+o 8,43,6,8 ghost|The Honour's Tomb|herotomb
+boss 7,43
+@scarletlibrary|Scarlet Abbey Library|The Huntsman's Door|crypt|scarlet|SMLibrary|WoW's Scarlet Monastery: Library
+camp 13,8
+c 5 13,15 13,20
+r 13,35,5,17 crusader|The Huntsman's Cloister|huntcamp
+c 5 16,50 18,52
+r 26,57,11,11 wolf|The Kennel Yard|barn
+c 4 25,67 25,70
+r 24,76,7,6 inquisitor|Houndmaster's Rest|wolfden
+c 5 37,59 42,59
+r 42,49,5,14 crusader|The Reading Cloister|statue
+c 5 45,40 48,40
+r 51,32,6,12 magus|The Gallery of Treasures|treasure
+c 5 57,24 60,24
+r 70,24,13,7 inquisitor|The Athenaeum|chapel
+c 5 83,24 86,24
+r 88,32,6,12 magus|The Restricted Stacks
+c 5 88,44 88,48
+r 88,53,7,6 crusader|The Scriptorium
+c 5 88,59 88,62
+o 88,68,9,8 inquisitor|Doan's Study|ritual
+boss 88,70
+@scarletarmoury|Scarlet Abbey Armoury|The Drill Door|crypt|scarlet|SMArmory|WoW's Scarlet Monastery: Armory
+camp 18,90
+c 5 25,89 38,89
+r 36,89,6,4 crusader|The Drill Passage
+c 5 42,86 42,84
+r 42,77,9,9 crusader|The Training Ground|arena
+c 5 42,68 42,62
+r 49,59,9,6 crusader|The Footman's Hall|crusade
+c 5 50,54 50,50
+r 54,48,9,6 inquisitor|The Barracks|warcamp
+c 5 59,43 59,38
+r 53,33,9,7 wolf|The Hounds' Hall
+c 5 48,27 48,25
+r 49,21,9,6 crusader|The Hall of Champions|statue
+c 5 57,18 59,14
+o 59,8,9,7 inquisitor|Herod's Ring|forge
+boss 59,6
+@scarletcathedral|Scarlet Abbey Cathedral|The Pilgrims' Door|crypt|scarlet|SMCathedral|WoW's Scarlet Monastery: Cathedral
+camp 84,88
+c 5 76,90 68,90
+r 57,89,14,5 crusader|The Lower Cloister
+c 5 50,85 50,82
+r 50,73,11,10 crusader|The Chapel Gardens|moonwell
+r 28,78,5,12 crusader|The West Barracks|crusade
+c 5 33,82 40,80
+r 72,78,5,10 inquisitor|The East Barracks|warcamp
+c 5 60,78 68,78
+c 6 50,64 50,60
+r 50,52,15,10 inquisitor|The Fountain Court|statue
+r 27,48,5,11 magus|The West Walk
+c 5 31,52 36,52
+r 73,48,5,11 crusader|The East Walk
+c 5 69,52 64,52
+c 6 50,43 50,38
+r 50,29,8,10 crusader|The Crimson Cathedral|chapel
+r 36,21,6,5 inquisitor|Fairbanks's Chamber|herotomb
+r 64,21,6,5 magus|The Vestry|treasure
+c 5 40,21 60,21
+r 50,18,9,6 inquisitor|The High Altar|ritual
+w 50,54,4,5
+w 50,72,3,6
+boss 50,15
+@razorfendowns|Razorfen Barrow|The Barrow Gate|plague||RazorfenDowns|WoW's Razorfen Downs
+camp 10,10
+c 4 10,17 10,22
+o 11,27,7,6 quilboar|The Caller's Chamber|brambleden
+c 4 17,26 22,28
+o 25,27,6,6 minion|Withered Thorns
+c 4 30,26 33,26
+o 37,25,7,6 skelmage|Mordresh's Pit|emberaltar
+c 4 38,31 42,36
+o 41,37,6,4 quilboar|The Bonewind Way
+c 4 46,35 48,34
+o 53,36,7,7 ghoul|Tuten'kah's Gong|spidernest
+c 5 58,41 64,44 68,41
+o 77,26,10,9 zombie|Plaguemaw's Hall|plaguecamp
+c 5 70,36 72,33
+o 86,47,11,10 abomination|The Boneyard|bonepit
+c 5 74,40 78,42
+c 5 66,45 60,52 50,48 44,46
+c 4 14,33 14,40
+o 14,43,7,5 boar|The Hog Barrow
+c 5 16,48 18,52
+o 31,59,18,17 necromancer|The Spiral of Thorns|necropolis
+o 9,59,6,5 spider|The Webbed Barrow|webnest
+c 4 14,59 18,59
+o 38,72,7,6 cryptfiend|Glutton's Larder
+o 24,70,6,6 skelmage|Amnennar's Approach|ziggurat
+boss 31,59
+@uldaman|Uldamon|The Dig Site|cave||Uldaman|WoW's Uldaman
+camp 90,86
+c 4 90,78 90,73 84,73
+r 82,73,5,5 ironguard|The Hall of the Keepers|dwarfgate
+r 80,64,6,5 footpad|The North Vault
+r 80,82,6,5 trogg|The South Vault|bonepit
+c 4 80,68 80,78
+c 5 77,73 70,73
+r 72,73,6,5 ironguard|Baelog's Camp|digsite
+r 66,64,5,5 bandit|The Map Room|treasure
+r 66,82,5,5 trogg|The Fallen Vault
+c 4 66,68 66,78
+c 4 68,86 70,90
+o 74,92,8,5 spiderlurker|Revelosh's Hollow
+c 5 60,73 56,73
+o 50,73,9,7 trogg|The Echomok Cavern|crystals
+r 38,75,5,5 ironguard|Ironaya's Chamber|colossi
+c 5 44,75 42,75
+c 4 46,67 40,64
+o 41,60,7,6 trogg|Stonevault Warrens|minehead
+c 4 48,57 54,56
+o 56,56,6,5 scorpid|The Scorpid Run|hive
+c 4 36,56 32,54
+o 26,61,6,6 basilisk|The Obsidian Hollow
+c 4 32,52 36,49
+r 45,49,5,4 rockelemental|The Stone Cells
+c 4 50,49 52,47
+r 55,43,6,6 rockelemental|Annora's Room|ruins
+c 4 30,48 30,42
+o 32,40,6,6 trogg|The Shadowforge Way
+c 4 34,35 34,30
+o 36,27,8,6 ironguard|Shadowforge City Gate|forge
+c 4 28,30 24,32
+o 21,33,5,5 firebinder|Galgann's Hearth|emberaltar
+c 4 28,24 24,21
+r 17,23,6,5 ironguard|Grimlok's Hold
+c 5 44,30 50,29
+o 52,28,7,5 golem|The Khaz'gor Walk
+c 4 50,24 48,21
+o 46,13,8,8 rockelemental|The Chamber of Khazmul|stones
+r 38,6,6,5 golem|The Discs' Vault|statue
+c 4 42,8 44,10
+boss 46,12
+@zulfarak|Zul'Farrag|Sandsorrow Rest|desert||ZulFarrak|WoW's Zul'Farrak
+camp 78,92
+c 5 78,86 79,72
+o 80,64,7,7 sandtroll|The Sand Gate|trollcamp
+c 5 82,58 84,52
+o 84,49,7,7 scorpid|The Scarab Ground|beastbones
+c 5 84,44 82,38
+c 5 76,58 72,50
+o 71,44,6,7 sandtrollhexer|Theka's Court|scarabgate
+c 5 80,37 76,33
+o 75,31,9,6 sandtroll|The Pool of Zum'rah|necropolis
+c 5 84,30 89,30
+o 90,30,6,5 zombie|Zum'rah's Graves|graveyard
+c 5 68,27 64,24
+o 62,23,7,6 sandtrollhexer|Antu'sul's Den|dinonest
+c 5 55,24 50,23
+o 45,23,8,7 basilisk|Gahz'rilla's Pool|sunken
+c 4 38,23 36,23
+r 34,23,6,6 sandtroll|The Sacred Rise|trollaltar
+c 5 48,28 50,38
+o 60,40,10,7 bandit|The Prisoners' Stair|ziggurat
+c 5 50,38 52,40
+c 5 68,40 72,38
+o 44,44,8,7 sandtrollhexer|The Chief's Ground|trollterrace
+c 5 50,46 56,54
+o 62,56,9,6 sandtroll|Ukorz's Court|statue
+c 5 70,59 76,62
+c 5 47,37 46,40
+w 45,24,4,3
+boss 36,47
+@maraudon|Maraudan|The Purple Crystal|crater||Maraudon|WoW's Maraudon
+camp 84,8
+c 4 77,8 72,9
+o 67,14,8,8 satyr|The Orange Crystal Way|crystals
+c 4 60,12 58,10
+o 57,6,6,5 centaur|Khan Kolk's Rest|kodograve
+c 4 55,12 50,16 46,16
+o 43,18,6,4 treant|The Noxxious Bough
+c 4 54,16 54,22
+o 52,26,11,6 ooze|Noxxion's Hollow|oozepit
+c 4 62,18 66,22
+o 68,25,7,6 satyrcaster|The Purple Way|crystals
+c 4 74,28 78,30
+o 80,31,6,5 satyr|Vyletongue's Seat|felcircle
+c 4 66,31 60,34
+o 56,37,8,5 imp|Lord Vyletongue's Court
+c 5 42,26 36,30
+o 35,34,5,7 fencreeper|The Poison Falls
+c 5 36,40 38,44
+o 38,54,10,9 rockelemental|Earthsong Falls|stonecircle
+o 25,54,7,8 basilisk|The Thorn Garden|bonepit
+c 4 31,54 32,54
+c 5 42,62 46,66
+o 54,67,9,7 waterelemental|Landslide's Shelf|hotsprings
+c 4 62,66 64,66
+o 68,68,6,8 rockelemental|Celebras's Grove|moonwell
+c 4 60,74 58,78
+o 55,82,9,6 waterelemental|Zaetar's Bank|jadesprings
+c 4 62,84 66,88
+o 70,90,6,6 crocolisk|Rotgrip's Wallow|dinonest
+c 6 48,84 42,84
+o 36,83,8,7 giant|Zaetar's Grave|herotomb
+w 38,54,5,4
+w 55,84,6,2
+w 54,70,4,2
+boss 35,83
+@sunkentemple|The Sunken Temple|The Broken Stair|crypt|temple|TheSunkenTemple|WoW's Sunken Temple
+camp 22,8
+c 5 30,8 50,8
+r 61,8,11,6 troll|The Hall of Masks|idolhead
+c 5 61,14 61,20
+o 61,29,15,12 trollhexer|The Hall of Serpents|trollterrace
+r 34,16,6,5 troll|The North-West Tomb
+r 34,29,7,8 mossflayer|The Butchery of Atal|trollcamp
+r 34,42,6,5 trollhexer|The Pit of Worms
+c 5 34,18 34,40
+c 5 46,22 38,17
+c 5 47,36 39,41
+r 89,29,7,8 whelp|The Chamber of the Dreamers|dreamgate
+r 89,42,6,5 drake|The Lair of the Green
+c 5 89,35 89,40
+c 5 75,36 84,41
+c 5 75,22 80,18
+r 82,17,5,5 mossflayer|Zolo's Corner|cauldron
+c 5 61,40 61,55
+r 61,58,8,5 trollhexer|Jammal'an's Door|trollaltar
+c 5 69,58 74,58
+r 80,58,7,7 drake|The Shade's Chamber|eggclutch
+c 5 53,58 44,60 38,62
+o 22,68,17,15 snake|The Pit of Refuse|sunken
+c 5 22,53 22,46
+o 16,43,6,5 ooze|The Sludge Well|oozepit
+c 4 18,47 21,52
+w 22,68,8,7
+boss 82,58
+@blackrockdepths|Blackrock Deeps|The Molten Span|crypt|blackrock|BlackrockDepths|WoW's Blackrock Depths
+camp 10,82
+c 5 18,80 25,79
+c 5 25,79 25,70
+o 25,75,6,5 ironguard|The Prison Gate
+c 5 28,78 34,82
+o 36,88,8,7 ironguard|The Detention Block|bonepit
+c 5 34,78 40,75
+o 42,71,8,6 brute|The Ring of Law|arena
+c 5 22,68 14,63
+o 11,61,7,6 worg|The Shrine of Thaurissan|statue
+c 5 30,70 34,66
+r 30,60,7,5 golem|The Black Anvil|forge
+c 5 27,55 27,53
+r 25,50,6,5 ironguard|The Vault|treasure
+c 5 36,60 40,56
+o 40,51,8,6 golemling|The Dark Iron Highway
+c 5 48,67 54,64 60,58 63,52
+o 62,54,5,6 firebinder|The Domicile
+o 57,44,6,5 golemling|Fineous's Works|slagpit
+c 5 60,49 58,47
+c 5 46,48 52,45
+r 45,38,6,5 ironguard|The Grim Guzzler|burntinn
+c 5 44,46 45,42
+c 5 42,33 40,30
+o 38,28,6,6 golem|The Summoners' Tomb|herotomb
+c 5 42,24 44,22
+r 46,18,7,5 golem|The Mould Foundry|slagpit
+c 5 52,20 55,18
+c 5 53,36 58,30
+o 60,27,8,6 golemling|The Lava Causeway|emberaltar
+c 5 66,29 72,28
+o 75,28,6,5 giant|The Molten Bridge
+c 5 60,21 60,19
+r 60,11,10,8 ironguard|The Lyceum|dwarfgate
+c 5 70,11 80,11
+r 86,11,8,7 firebinder|The Imperial Seat|highkeep
+l 52,55,3,5
+l 47,58,4,1.6
+l 53,40,1.6,3
+l 60,29,3,2
+boss 88,10
+@lowerblackrock|Lower Blackrock Spires|The Mountain Door|crypt|blackrock|BlackrockSpireLower|WoW's Lower Blackrock Spire
+camp 8,3
+c 5 10,8 14,12
+r 22,14,10,5 orc|The Hordemar Gate|warcamp
+c 5 32,14 36,14
+r 42,14,7,6 orc|The Tazz'Alaor Walk
+c 5 48,14 52,14
+r 60,16,9,7 troll|Skitterweb Ledge|trollcamp
+r 17,23,5,5 ogre|The Lower Stores
+c 5 18,18 18,20
+c 5 18,27 22,31
+r 24,34,7,5 ogre|Butcher's Row|ogrecamp
+c 5 30,33 52,33
+r 60,33,9,7 trollhexer|Hearthsinger's Court|trollaltar
+c 5 62,22 64,27
+c 5 70,14 74,14
+r 85,13,10,9 orccaster|War Master's Hall|arena
+c 5 85,22 85,38
+r 85,48,10,9 spider|Mother Smolderweb's Nest|webnest
+r 80,30,4,4 -|The Side Cell|treasure
+c 5 82,31 85,31
+c 5 85,57 85,62
+r 80,64,12,4 orc|The Armoury Way
+c 5 70,64 66,66
+r 62,68,8,6 worg|Halycon's Kennels|wolfden
+c 5 62,73 62,78
+r 62,82,7,6 worg|Gizrul's Den|bonepit
+c 5 68,86 74,88
+r 82,89,11,6 orc|Overlord's Seat|forge
+c 5 36,56 48,64 54,67
+r 41,54,8,7 ogre|Crystal Fang's Lair|crystals
+c 5 33,55 20,55
+c 5 16,57 14,60
+r 10,63,8,7 goblin|Quartermaster's Hold|slagpit
+c 5 12,70 14,76
+r 20,79,14,4 orc|The Lower Barracks
+c 5 34,79 38,81
+o 41,83,6,5 dragonx|Urok's Doom|emberaltar
+r 12,86,7,5 ogre|The Ogre Pens
+c 5 12,82 12,83
+l 38,24,6,2.5
+l 58,24,5,1.5
+boss 88,90
+@upperblackrock|Upper Blackrock Spires|The Seal Door|crypt|blackrock|BlackrockSpireUpper|WoW's Upper Blackrock Spire
+camp 6,46
+c 5 8,38 12,34
+r 24,33,13,5 orc|The Hall of Binding|warcamp
+c 5 24,28 24,24
+r 25,20,8,7 firebinder|Emberseer's Altar|emberaltar
+c 5 22,14 18,10
+r 18,8,8,5 blackwhelp|The Rookery|eggclutch
+c 5 26,9 34,14 42,18
+r 52,19,10,6 orccaster|Solakar's Watch
+r 52,34,12,6 orc|Goraluk's Forge|forge
+c 5 52,24 52,29
+c 5 62,20 70,20
+r 80,18,10,12 brute|The Blackrock Stadium|arena
+c 5 80,30 80,34
+r 80,36,8,5 blackdrakonid|Rend's Balcony
+r 95,24,4,12 blackdrakonid|The East Walk
+c 5 90,30 92,30
+c 5 80,40 80,46
+r 80,53,9,7 drakonid|The Furnace|slagpit
+c 5 72,54 60,56
+r 52,57,10,8 worg|The Beast's Lair|bonepit
+c 5 80,59 80,70
+r 78,77,9,7 blackdrakonid|The Hall of Blackhand|statue
+c 5 86,72 92,66
+r 92,62,6,6 blackdrake|The Spire Stair
+c 5 70,80 62,82
+r 48,84,14,9 blackdrakonid|Drakkisath's Hall|dragoncave
+c 5 40,56 28,58
+r 20,60,8,7 orc|The Dragonspire Cells|treasure
+c 5 34,84 26,82
+r 18,82,8,8 blackflamecaller|General's Reach|dragon
+l 80,53,3,2
+boss 46,86
+@diremauleast|Dire Mawl East|The Broken Commons|forest||DireMaulEast|WoW's Dire Maul East
+camp 6,66
+c 5 10,58 14,56
+r 23,60,11,19 treant|The Warpwood Quarter|moontree
+r 22,50,8,6 satyr|Pusillin's Run|felcircle
+r 23,75,8,5 treantcaster|The Overgrown Court|greatruin
+c 5 23,42 23,38
+o 45,30,16,13 ogre|The Maul|arena
+c 5 28,36 32,33
+c 5 34,52 38,54
+r 40,56,6,6 imp|Hydrospawn's Hall|corruptwell
+c 5 40,61 40,64
+r 40,69,6,6 satyrcaster|Lethtendris's Web|webnest
+c 5 34,69 30,69
+c 5 45,56 54,54
+r 68,54,14,6 fencreeper|The Conservatory|orchard
+o 48,72,5,5 satyr|The Side Garden|treasure
+c 5 45,71 46,72
+c 5 80,54 86,58
+o 89,63,8,7 treantcaster|Alzzin's Glade|corruptwell
+c 5 60,36 66,44 68,49
+boss 91,65
+@diremaulwest|Dire Mawl West|The Capital Gardens|moonwood||DireMaulWest|WoW's Dire Maul West
+camp 98,30
+c 5 95,36 91,42
+r 82,49,10,14 nightelf|The Court of the Highborne|statue
+c 5 73,49 68,49
+r 58,49,11,14 apparition|The Hall of Whispers|starfallruins
+r 58,40,8,5 ghost|The North Gallery|treasure
+r 58,59,8,5 apparition|The South Gallery
+c 5 52,36 52,33
+r 52,29,11,5 nightelfdruid|The Athenaeum of Eldre'Thalas|chapel
+c 5 42,33 40,37
+c 5 47,53 42,54
+o 21,54,18,17 voidwalker|The Prison of Immol'thor|demonportal
+o 32,42,7,6 felhound|The North Pylon|pylon
+o 32,67,7,6 felguard|The South Pylon|pylon
+o 12,42,6,6 treant|Tendris's Bough|moontree
+o 12,66,6,6 nightelf|The West Pylon|glaive
+boss 18,54
+@diremaulnorth|Dire Mawl North|The Gordunni Steps|hinterlands||DireMaulNorth|WoW's Dire Maul North
+camp 76,80
+c 5 74,73 74,68
+r 74,56,12,11 ogre|The Gordok Commons|ogrecamp
+r 80,48,7,5 ogremage|Guard Mol'dar's Post
+r 68,64,7,5 hyena|Stomper Kreeg's Rest|cauldron
+c 6 62,56 60,56
+r 50,56,10,11 ogre|The Halls of Gordok|statue
+c 5 42,62 34,70 33,76
+r 21,81,11,6 magus|The Sealed Archive|treasure
+c 5 40,57 30,57 24,52
+r 20,46,7,9 ogremage|Captain Kromcrush's Hall|warcamp
+c 5 24,44 28,40 28,36
+r 28,28,6,8 hyena|The Hounds' Stair|bonepit
+c 5 28,22 28,20
+o 28,13,12,9 ogre|King Gordok's Seat|highkeep
+boss 28,10
+@scholomance|Scholomanse|Caer Darrowe|crypt|scourge|Scholomance|WoW's Scholomance
+camp 30,3
+c 5 34,10 34,14
+r 28,21,10,6 necromancer|The Reliquary|treasure
+c 5 28,27 28,29
+r 29,33,7,5 zombie|The Entry Hall
+c 5 36,33 38,33
+r 43,32,8,8 minion|The Chamber of Summoning|ritual
+c 5 21,33 19,33
+r 14,30,7,10 necromancer|The Great Ossuary|bonepit
+c 5 14,40 14,42
+r 14,48,7,7 ghoul|The Viewing Room|chapel
+c 5 21,48 23,48
+r 29,49,7,7 necromancer|The Laboratory|cauldron
+c 5 14,55 16,62
+r 18,74,7,11 zombie|Rattlegore's Hall|necropolis
+c 5 36,49 42,54 45,56
+r 45,57,7,6 skelmage|The Hall of Secrets
+c 5 45,63 45,65
+r 46,70,8,6 plaguebrewer|The Hall of the Damned|plaguecamp
+c 5 45,76 45,80
+r 45,86,7,6 abomination|The Coven|cauldron
+c 5 54,70 58,70
+r 63,70,6,6 minion|The Upper Study
+c 5 69,70 70,70
+r 76,70,8,7 necromancer|Gandling's Study|darkspire
+r 76,57,6,6 ghost|Ras's Chapel|mausoleum
+c 5 76,63 76,64
+r 76,84,6,6 whelp|The Hatchery|eggclutch
+c 5 76,77 76,79
+c 5 50,28 60,24
+r 70,20,10,7 whelp|The Dragon Pens
+r 90,70,6,6 deathstalker|The Shadow Vault|herotomb
+c 5 84,70 85,70
+boss 78,72
+@stratholmeliving|Strathholme Living Side|The King's Gate|plague||Stratholme|WoW's Stratholme, the living side
+camp 52,94
+c 6 52,88 52,84
+o 50,79,11,7 zombie|King's Square|burntvillage
+c 6 58,75 63,70
+o 63,65,7,7 ghoul|Market Row|caravan
+c 6 62,58 58,55
+o 55,55,8,6 skelmage|Festival Lane|orchard
+c 6 48,58 46,60
+o 45,63,6,6 zombie|The Burnt Street
+c 6 46,68 47,72
+c 6 41,60 38,55
+o 37,54,8,6 crusader|Crusaders' Square|crusade
+c 6 32,57 30,58
+o 27,60,7,6 crusader|The Scarlet Bastion Gate|statue
+c 5 22,63 20,65
+r 20,68,7,6 inquisitor|The Hall of Lights|chapel
+c 5 15,72 11,73
+r 9,72,7,6 crusader|The Hall of the High Command|abbey
+c 5 18,74 18,78
+r 18,82,7,5 magus|The Crimson Throne Way
+c 5 17,86 17,88
+o 16,92,8,6 inquisitor|Balnazzar's Chamber|ritual
+c 6 70,64 74,62
+o 78,61,7,7 abomination|The Elders' Square Gate|plaguecamp
+boss 15,93
+@stratholmedead|Strathholme Dead Side|The Service Gate|haunted||Stratholme|WoW's Stratholme, the undead side
+camp 78,76
+c 6 78,70 78,67
+o 77,60,9,7 ghoul|Elders' Square|burntvillage
+c 6 77,54 77,49
+o 78,44,8,6 minion|The Gauntlet
+c 6 84,42 88,41
+o 91,40,8,8 cryptfiend|Nerub'enkan's Ziggurat|ziggurat
+c 6 71,42 68,42
+o 63,41,8,8 banshee|Baroness Anastari's Ziggurat|ziggurat
+c 6 74,38 73,28
+c 6 82,38 82,26
+o 77,25,9,5 abomination|Slaughter Row|bonepit
+o 72,33,4,4 zombie|The Ruined Lane
+c 6 82,22 83,21
+o 84,15,8,8 skelmage|Maleki's Ziggurat|ziggurat
+c 6 69,22 67,19
+o 66,16,6,6 gargoyle|The Slaughter Gate|graveyard
+c 6 61,18 58,18
+o 53,18,10,9 abomination|Slaughter Square|necropolis
+c 5 44,18 42,18
+r 36,18,7,7 deathstalker|Rivendare's Hall|scourgespire
+boss 34,17
