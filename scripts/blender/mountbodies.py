@@ -129,12 +129,11 @@ else:
     for x in (0, 0.12, -0.12): lock(hair, hp(0.72, x, -0.2), -Z + Y * 0.1, 0.62, 0.12, Y * 0.2, WOOL, HW)   # the beard
     for x in (0, 0.13, -0.13): lock(hair, hp(-0.05, x, 0.26), HF * 0.8 + UP * 0.35 + X * x, 0.5, 0.14, -UP * 0.4, WOOL, HW, nref=UP)
     feathers(1.05, 0.92, 0.28, 9, 0.12, FEATHER)
-    # The horns: out of the crown, up and back, down beside the jaw and round forward again, ridged all along.
+    # The horns: heavy, out of the crown, up and back, down beside the jaw, then forward and out to a point at each side.
     for s in (1, -1):
         n = 30; pts, rad = [], []
         for i in range(n):
-            t = i / (n - 1); a = math.radians(118 - 455 * t); r = 0.86 * (1 - 0.3 * t); c = H + V((0, 0.42, -0.02)) + V((0, -0.05 * t, -0.05 * t))
-            pts.append(c + V((s * (0.3 + 0.42 * sm(t / 0.3) + 0.85 * t * t), -math.cos(a) * r, math.sin(a) * r))); rad.append((0.31 * (1 - t) ** 0.55 + 0.012) * (1.1 if i % 2 else 0.93))
+            t = i / (n - 1); pts.append(ram_horn(H, s, t)); rad.append((0.4 * (1 - t) ** 0.6 + 0.012) * (1.08 if i % 2 else 0.94))
         rad[-1] = 0.0; path(bits, pts, rad, X, HORN, HW, sides=10)
         path(bits, curve(hp(0.12, 0.28 * s, 0.06), X * s + Y * 0.35 - Z * 0.3, 0.5, -Z * 0.3, 6), [0.06, 0.11, 0.13, 0.11, 0.07, 0.0], UP, EAR, HW, flat=0.45, sides=8)
     face(0.12, 0.36, 0.05, 0.1, 0.95, 0.07)
@@ -156,20 +155,21 @@ eyes = np.max([ss(0.24, 0.1, np.linalg.norm(pos - np.array(tuple(e), np.float32)
 # body: back, coat, belly; sock: feathers and lower legs; hair: root, tip; blaze: how much of the white face; patch: pinto
 COATS = {'horse': {
     'brown': dict(back=rgb(96, 46, 24), coat=rgb(150, 78, 40), belly=rgb(186, 116, 70), sock=rgb(236, 226, 212), hair=(rgb(26, 18, 18), rgb(74, 52, 44)), muzzle=rgb(66, 44, 42), blaze=0.0),
-    'chestnut': dict(back=rgb(126, 44, 20), coat=rgb(184, 76, 34), belly=rgb(210, 118, 66), sock=rgb(246, 240, 230), hair=(rgb(84, 28, 14), rgb(172, 84, 40)), muzzle=rgb(120, 74, 62), blaze=1.0),
+    'chestnut': dict(back=rgb(92, 36, 20), coat=rgb(138, 58, 32), belly=rgb(172, 92, 56), sock=rgb(246, 240, 230), hair=(rgb(38, 20, 16), rgb(96, 54, 38)), muzzle=rgb(120, 74, 62), blaze=1.0),
     'black': dict(back=rgb(22, 22, 30), coat=rgb(46, 46, 58), belly=rgb(66, 66, 80), sock=rgb(238, 238, 240), hair=(rgb(10, 10, 16), rgb(52, 54, 72)), muzzle=rgb(34, 32, 40), blaze=0.8),
     'palomino': dict(back=rgb(196, 130, 58), coat=rgb(230, 172, 92), belly=rgb(248, 214, 154), sock=rgb(252, 246, 232), hair=(rgb(214, 194, 160), rgb(255, 250, 236)), muzzle=rgb(150, 104, 84), blaze=0.9),
-    'white': dict(back=rgb(198, 202, 212), coat=rgb(232, 234, 238), belly=rgb(248, 248, 250), sock=rgb(250, 250, 250), hair=(rgb(62, 64, 76), rgb(150, 156, 172)), muzzle=rgb(104, 98, 106), blaze=0.0),
-    'pinto': dict(back=rgb(116, 58, 30), coat=rgb(164, 88, 46), belly=rgb(196, 124, 78), sock=rgb(248, 242, 232), hair=(rgb(44, 26, 20), rgb(232, 220, 202)), muzzle=rgb(150, 110, 100), blaze=1.0, patch=rgb(248, 242, 232))},
+    'white': dict(back=rgb(198, 202, 212), coat=rgb(232, 234, 238), belly=rgb(248, 248, 250), sock=rgb(250, 250, 250), hair=(rgb(16, 16, 22), rgb(66, 68, 82)), muzzle=rgb(58, 54, 62), blaze=0.0, points=rgb(58, 56, 66)),
+    'pinto': dict(back=rgb(116, 58, 30), coat=rgb(164, 88, 46), belly=rgb(196, 124, 78), sock=rgb(248, 242, 232), hair=(rgb(34, 22, 20), rgb(92, 62, 52)), muzzle=rgb(150, 110, 100), blaze=1.0, patch=rgb(248, 242, 232))},
   'ram': {
-    'white': dict(back=rgb(222, 218, 210), coat=rgb(238, 234, 226), belly=rgb(214, 204, 192), sock=rgb(250, 248, 242), hair=(rgb(182, 172, 160), rgb(255, 253, 248)), muzzle=rgb(190, 160, 150), face=rgb(236, 228, 216), horn=(rgb(120, 92, 66), rgb(214, 190, 150)), blaze=0),
+    'white': dict(back=rgb(222, 218, 210), coat=rgb(238, 234, 226), belly=rgb(214, 204, 192), sock=rgb(250, 248, 242), hair=(rgb(182, 172, 160), rgb(255, 253, 248)), muzzle=rgb(190, 160, 150), face=rgb(236, 228, 216), horn=(rgb(74, 60, 84), rgb(176, 158, 184)), blaze=0),
     'grey': dict(back=rgb(92, 98, 110), coat=rgb(128, 136, 148), belly=rgb(108, 114, 126), sock=rgb(222, 226, 230), hair=(rgb(78, 84, 96), rgb(214, 220, 228)), muzzle=rgb(84, 78, 84), face=rgb(88, 92, 104), horn=(rgb(96, 84, 74), rgb(220, 206, 180)), blaze=0),
     'brown': dict(back=rgb(118, 70, 34), coat=rgb(158, 100, 52), belly=rgb(120, 74, 40), sock=rgb(240, 226, 202), hair=(rgb(104, 60, 30), rgb(232, 190, 134)), muzzle=rgb(92, 62, 52), face=rgb(138, 84, 44), horn=(rgb(132, 104, 72), rgb(238, 220, 182)), blaze=0),
     'black': dict(back=rgb(26, 26, 34), coat=rgb(46, 46, 58), belly=rgb(34, 34, 44), sock=rgb(206, 208, 216), hair=(rgb(22, 22, 30), rgb(104, 108, 126)), muzzle=rgb(40, 36, 42), face=rgb(34, 34, 44), horn=(rgb(112, 100, 92), rgb(236, 228, 208)), blaze=0),
-    'frost': dict(back=rgb(96, 132, 176), coat=rgb(148, 184, 216), belly=rgb(110, 144, 188), sock=rgb(238, 248, 255), hair=(rgb(92, 128, 176), rgb(232, 246, 255)), muzzle=rgb(82, 96, 130), face=rgb(112, 146, 190), horn=(rgb(92, 104, 130), rgb(214, 228, 240)), blaze=0)}}[FORM]
+    'frost': dict(back=rgb(96, 132, 176), coat=rgb(148, 184, 216), belly=rgb(110, 144, 188), sock=rgb(238, 248, 255), hair=(rgb(92, 128, 176), rgb(232, 246, 255)), muzzle=rgb(82, 96, 130), face=rgb(112, 146, 190), horn=(rgb(120, 134, 158), rgb(232, 242, 250)), blaze=0)}}[FORM]
 def paint(P):
     st = np.clip((n2 - 0.5) * 2.4, -1, 1); coat = mix(P['coat'], P['back'], ss(0.1, 0.95, up + (n1 - 0.5) * 0.5)); coat = mix(coat, P['belly'], ss(-0.1, -0.8, up)) * (1 + 0.1 * st)
     if 'patch' in P: coat = mix(coat, P['patch'] * (1 + 0.05 * st), ss(0.5, 0.53, fbm(pos + 3.1, 0.62, 2, 9)[..., None] + 0.02 * st))
+    if 'points' in P: coat = mix(coat, P['points'] * (1 + 0.08 * st), ss(2.3, 1.5, z + (n2 - 0.5) * 0.4) * (1 - onhead))  # (dark legs down to the white feathers)
     if 'face' in P: coat = mix(coat, P['face'] * (1 + 0.1 * st), onhead * ss(0.05, 0.2, f))
     coat = mix(coat, P['sock'] * (1 + 0.05 * st), ss(1.15, 0.95, z + (n2 - 0.5) * 0.5) * (1 - onhead))
     bw = 0.055 + 0.05 * ss(0.5, 0.2, f); coat = mix(coat, rgb(252, 248, 242), P['blaze'] * onhead * ss(bw + 0.03, bw, np.abs(x) / HS + 0.012 * st) * ss(0.0, 0.08, u) * ss(0.02, 0.1, f))

@@ -8,7 +8,7 @@ import { markSaved } from './cloud';
 import type { RaceId } from './races';
 import type { Loadouts } from './loadout';
 import { COMPANIONS, isCompanion, type CompanionId } from '../engine/companions';
-import { FIRST_MOUNT, isMount, mountDef, mountPrice, type MountId } from '../engine/mounts';
+import { FIRST_MOUNT, isMount, mountDef, mountNow, mountPrice, type MountId } from '../engine/mounts';
 
 const KEY = 'laststand-character';
 /** How many items the inventory holds: BAG.base and every bag bought from a merchant (BAG.bags, in order). */
@@ -128,7 +128,8 @@ export function parseProfile(json: string | null): Profile {
     p.trained ??= (CLASS_ABILITIES[p.cls] as AbilityId[]).filter(id => ABILITIES[id].level <= p.level);
     p.rides ??= p.level >= MOUNT_LEVEL;
     // Mounts (2026-12-23): whoever could ride before has the Brown Horse.
-    p.mounts = [...new Set((p.mounts ?? []).filter(isMount))]; if (p.rides && !p.mounts.includes(FIRST_MOUNT)) p.mounts.unshift(FIRST_MOUNT);
+    if (p.mount) p.mount = mountNow(p.mount) as MountId;
+    p.mounts = [...new Set((p.mounts ?? []).map(mountNow).filter(isMount))]; if (p.rides && !p.mounts.includes(FIRST_MOUNT)) p.mounts.unshift(FIRST_MOUNT);
     if (!p.mount || !p.mounts.includes(p.mount)) p.mount = p.mounts[0];
     // Ranks (2026-12-18): characters from before have every rank of what they'd trained that their level allows.
     p.ranks ??= Object.fromEntries(p.trained.map(id => [id, ranksAt(id, p.level)]));

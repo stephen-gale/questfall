@@ -509,11 +509,12 @@ PALETTES = {
 # frostsabres white (striped, or spotted: `spots`), the mistsabre tawny grey, the stormsabre slate blue and spotted.
 SABRE = dict(stripes=1.0, stripe_on_white=0.6, claw=rgb(46, 46, 54), claw_tip=rgb(208, 210, 220))
 MOUNTS = {
-    'mount-sabre-night': dict(SABRE, back=rgb(48, 34, 74), coat=rgb(86, 66, 122), pale=rgb(132, 108, 166), white=rgb(178, 160, 204), stripe=rgb(16, 12, 30), eye=rgb(120, 240, 220), nose=rgb(70, 48, 84)),
+    'mount-sabre-night': dict(SABRE, back=rgb(44, 36, 54), coat=rgb(82, 68, 92), pale=rgb(122, 104, 132), white=rgb(172, 158, 182), stripe=rgb(16, 12, 30), eye=rgb(120, 240, 220), nose=rgb(70, 48, 84)),
     'mount-sabre-frost': dict(SABRE, back=rgb(176, 194, 218), coat=rgb(218, 230, 242), pale=rgb(238, 244, 250), white=rgb(252, 253, 255), stripe=rgb(34, 40, 62), eye=rgb(96, 220, 255), nose=rgb(210, 140, 150)),
     'mount-sabre-spotted': dict(SABRE, back=rgb(196, 200, 208), coat=rgb(232, 234, 238), pale=rgb(244, 246, 248), white=rgb(252, 252, 252), stripe=rgb(44, 44, 54), stripe_on_white=0.0, spots=True, eye=rgb(255, 206, 80), nose=rgb(204, 132, 136)),
-    'mount-sabre-mist': dict(SABRE, back=rgb(112, 92, 80), coat=rgb(158, 136, 118), pale=rgb(194, 174, 154), white=rgb(228, 216, 200), stripe=rgb(66, 50, 46), eye=rgb(130, 230, 150), nose=rgb(134, 92, 86)),
-    'mount-sabre-storm': dict(SABRE, back=rgb(40, 66, 106), coat=rgb(76, 112, 158), pale=rgb(134, 168, 204), white=rgb(218, 232, 244), stripe=rgb(16, 26, 50), stripe_on_white=0.0, spots=True, eye=rgb(255, 224, 110), nose=rgb(60, 74, 104)),
+    'mount-sabre-mist': dict(SABRE, stripes=0.0, back=rgb(104, 90, 84), coat=rgb(142, 126, 118), pale=rgb(188, 176, 168), white=rgb(234, 230, 226), stripe=rgb(66, 50, 46), eye=rgb(130, 230, 150), nose=rgb(134, 92, 86)),
+    'mount-sabre-storm': dict(SABRE, back=rgb(26, 42, 74), coat=rgb(48, 74, 116), pale=rgb(150, 178, 206), white=rgb(240, 246, 250), stripe=rgb(16, 26, 50), stripe_on_white=0.0, spots=True, eye=rgb(255, 224, 110), nose=rgb(60, 74, 104)),
+    'mount-sabre-snow': dict(SABRE, stripes=0.0, back=rgb(206, 216, 228), coat=rgb(236, 241, 247), pale=rgb(248, 250, 252), white=rgb(254, 254, 255), stripe=rgb(206, 216, 228), stripe_on_white=0.0, eye=rgb(120, 255, 130), nose=rgb(196, 140, 150)),
 }
 def spotted():
     """Rosettes in place of stripes: rings broken here and there, about the points of a jittered lattice."""

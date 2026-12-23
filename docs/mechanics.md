@@ -2624,11 +2624,11 @@ All in `CHEST` (`src/engine/tuning.ts`).
 
 ## Mounts
 
-45 of them, in six kinds (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`), each bought once on the **Mounts** tab at any market and kept for good. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Any class or race may ride any of them.
+46 of them, in six kinds (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`), each bought once on the **Mounts** tab at any market and kept for good. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Any class or race may ride any of them.
 
 | | Needs | A mount costs | Speed |
 |---|---|---|---|
-| **Ordinary** (27) | Apprentice Riding: level 40, 2 gold, a Brown Horse with it | 50 silver | +60% |
+| **Ordinary** (28) | Apprentice Riding: level 40, 2 gold, a Brown Horse with it | 50 silver | +60% |
 | **Swift** (18) | Journeyman Riding: level 60, 15 gold | 3 gold | +100% |
 
 | Kind | Ordinary | Swift |
@@ -2637,10 +2637,21 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Ram | White, Grey, Brown, Black, Frost | White, Grey, Brown |
 | Sabre | Striped Nightsabre, Spotted Frostsabre, Striped Frostsabre, Bengal Tiger | Frostsabre, Mistsabre, Stormsabre |
 | Mechanostrider | Red, Blue, Green, Unpainted | Green, White, Yellow |
-| Wolf | Timber, Brown, Black, Arctic | Timber, Brown, Grey |
-| Raptor | Violet, Emerald, Mottled Red, Orange | Violet, Olive, Orange |
+| Wolf | Timber, Dire, Brown, Black, Arctic | Timber, Brown, Grey |
+| Raptor | Violet, Emerald, Mottled Red, Turquoise | Blue, Olive, Orange |
 
-The ordinary ones wear a saddle, a cloth and a bridle; the swift ones stand a little taller in plate, barding and gems, in colours of their own. The speed is the mount's, so an ordinary one is still 60% once you can ride swift ones. A character who could already ride has the Brown Horse. The Hunter's or Warlock's pet keeps up with whichever you're on.
+All vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; the table and briefs are `mobs/mount_*/reference-brief.md` on the `models` branch). The swift ones stand a little taller, each kind in armour of its own:
+
+| Kind | Ordinary | Swift |
+|---|---|---|
+| Horse | A fleece-edged saddle on a blue cloth edged with gold | Steel on the face, neck, knees and hooves, bordered cloths, the legs bound |
+| Ram | A green cloth | A jewelled brow plate, and a lapped crest from the horns to the saddle |
+| Sabre | A ragged violet cloth, no bridle | A crested helm, and a great jewelled shield on each shoulder |
+| Mechanostrider | A bare seat on a boxy, bolted hull | Long curved fins and four great exhausts |
+| Wolf | A red seat on a pelt, no bridle | An iron mask, tusks, a spiked collar, bound shins |
+| Raptor | A leather saddle, reins in a loop | A hide mask with a fan of feathers, plates down to the tail, thigh guards |
+
+ The speed is the mount's, so an ordinary one is still 60% once you can ride swift ones. A character who could already ride has the Brown Horse. The Hunter's or Warlock's pet keeps up with whichever you're on.
 
 ## Companions
 

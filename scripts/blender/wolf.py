@@ -248,6 +248,11 @@ PALETTES = {
                  claw=['#0e0b08', '#2e261e'], teeth=['#dcd2b2', '#f6f0dc'], nose=['#120e0b', '#2c2420'], eye=['#ffb21e', '#ffd25a']),
     'wolf-variant-b': dict(body=['#7b7a80', '#4a4a50', '#2c2c32', '#1b1b20', '#121216'], mane=['#141418', '#26262c', '#4a4a52', '#7c7c86'],  # black worg-dark
                  claw=['#08080a', '#25252b'], teeth=['#d4ccb2', '#efe8d4'], nose=['#0a0a0c', '#202024'], eye=['#ff3b1e', '#ff8a5a']),
+    # The ones you ride (scripts/blender/mounts.py).
+    'mount-wolf-timber': dict(body=['#fbf0d4', '#e8c98e', '#c8924a', '#955f2c', '#5f3a1e'], mane=['#6a3f1e', '#a86e34', '#dcae6c', '#fbeccb'],
+                 claw=['#0e0b08', '#2e261e'], teeth=['#dcd2b2', '#f6f0dc'], nose=['#120e0b', '#2c2420'], eye=['#ffb21e', '#ffd25a']),
+    'mount-wolf-brown': dict(body=['#d8c8b8', '#a88a74', '#775746', '#4e382e', '#32241f'], mane=['#30221c', '#5c4234', '#94735e', '#d2bba6'],
+                 claw=['#0e0b08', '#2e261e'], teeth=['#dcd2b2', '#f6f0dc'], nose=['#120e0b', '#2c2420'], eye=['#8fd83a', '#c8f27a']),
 }
 def hexc(h): return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], dtype=np.float32)
 def ramp(cols, n):
