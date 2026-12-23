@@ -1,15 +1,17 @@
 // What the UI needs to know about each class, in one place: its buttons (from its moves, in its twin's order), where it
 // learns its talents in the city, its bar's colour, its weapon slots and how they make its styles, and the words its
 // procs and slows show. The engine's side is in src/engine/loot.ts (BASE_OF, CLASS_GEAR) and tuning.ts (TWIN).
-import { CLASS_ABILITIES, type AbilityId } from '../engine/tuning';
+import { ABILITIES, CLASS_ABILITIES, type AbilityId } from '../engine/tuning';
 import type { ClassId, GearSlot, Style } from '../engine/loot';
 
-/** A class's eight buttons, in its twin's order (Heroic Strike, Charge, Cleave, Rend, Thunder Clap, Overpower,
+/** A class's first eight, in its twin's order (Heroic Strike, Charge, Cleave, Rend, Thunder Clap, Overpower,
  *  Execute, Pummel; or Arcane Shot, Concussive Shot, Multi-Shot, Poison Sting, Frost Trap, Rapid Fire, Kill Shot,
  *  Scatter Shot): the second is the big button, the last three pop up, the rest fan out round the big one. */
 const ids = (c: ClassId) => CLASS_ABILITIES[c] as readonly AbilityId[];
-export const bigOf = (c: ClassId): AbilityId => ids(c)[1];
 export const arcOf = (c: ClassId): AbilityId[] => [ids(c)[0], ids(c)[2], ids(c)[3], ids(c)[4]];
+/** The builders for the big button (the class's first move, and a second in its thirties), and everything for the slots. */
+export const bigsOf = (c: ClassId): AbilityId[] => ids(c).filter(id => ABILITIES[id].rage < 0);
+export const slotSkillsOf = (c: ClassId): AbilityId[] => ids(c).filter(id => !bigsOf(c).includes(id) && !popsOf(c).includes(id));
 export const popsOf = (c: ClassId): AbilityId[] => [ids(c)[5], ids(c)[6], ids(c)[7]];
 
 export interface ClassUi {

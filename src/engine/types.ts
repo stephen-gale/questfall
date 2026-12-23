@@ -5,6 +5,7 @@ import type { MarkKind } from './landmarks';
 import type { AbilityId, RageAbility } from './tuning';
 import type { ClassId, Item, ItemKind, Kit, Style } from './loot';
 import type { Effects, Talents } from './talents';
+import type { SkillId } from './skills';
 import type { EnemyType, Ground, PetFamily } from './tuning';
 
 export interface Vec { x: number; z: number }
@@ -12,16 +13,17 @@ export interface Vec { x: number; z: number }
 export type PlayerAction =
   | { kind: 'none' }
   | { kind: 'swing'; hand: 'main' | 'off'; t: number; target: number | null; hit: boolean; with: 'auto' | 'heroic' | 'cleave'; n: number } // n: which of the style's swings (for the animation)
-  | { kind: 'charge'; t: number; target: number | null; dir: Vec; hit: boolean }
+  | { kind: 'charge'; t: number; target: number | null; dir: Vec; hit: boolean; skill?: SkillId } // (skill: a leap in, landing as that skill does)
+  | { kind: 'dash'; t: number; dur: number; dir: Vec } // sprung back (Blink, Disengage)
   | { kind: 'recover'; t: number; dur: number }
-  | { kind: 'ability'; id: 'rend' | 'sunder' | 'overpower' | 'execute'; t: number; target: number | null; hit: boolean }
-  | { kind: 'clap'; t: number; hit: boolean };
+  | { kind: 'ability'; id: 'rend' | 'sunder' | 'overpower' | 'execute'; t: number; target: number | null; hit: boolean; skill?: SkillId } // (skill: one of skills.ts, swung as `id` is)
+  | { kind: 'clap'; t: number; hit: boolean; skill?: SkillId };
 
 /** Anything flying: archers' bolts, skeleton mages' fireballs, and shots parried back. */
 export interface Shot {
   id: number; kind: 'spear' | 'bolt' | 'fireball' | 'waterbolt' | 'rock' | 'lightning' | 'axe' | 'hex' | 'shadow' | 'moonfire' | 'arrow' | 'spell' | 'hammer'; // (arrow: the Archer's; spell: the casters' bolts, the same rules; hammer: the Paladin's Hammer of Justice)
   through?: boolean; // (Piercing Shots: an Auto Shot arrow that's hit one enemy, going on into another)
-  ability?: 'arcane' | 'concussive' | 'multishot' | 'sting' | 'mark' | 'rapidfire' | 'killshot' | 'charge'; // an Archer's ability's arrow (else Auto Shot); charge: Hammer of Justice
+  ability?: 'arcane' | 'concussive' | 'multishot' | 'sting' | 'mark' | 'rapidfire' | 'killshot' | 'charge' | SkillId; // an Archer's ability's arrow (else Auto Shot); charge: Hammer of Justice
   target?: number; // (Multi-Shot's: the enemy it's for, so it passes others by)
   fall?: number; // (Rain of Fire's: seconds till it comes down out of the sky on its target, following it; it never flies along the ground)
   mine: boolean; // the player's (or reflected by the player)
@@ -45,7 +47,9 @@ export interface Player {
   overpowerT: number; // > 0: Overpower ready (a target dodged or parried); it keeps until used or nothing's fighting you
   rage: number; // kept for the whole run: it never drains
   mounted: boolean; runT: number; // on the horse; seconds run (moving, not fighting) toward mounting
-  shield?: number; // the Priest's Power Word: Shield: what's left of it (taken before health; full again between fights)
+  shield?: number; // Power Word: Shield (or Mana Shield, Divine Shield): what's left of it (taken before health; the Priest's full again between fights)
+  cds?: Partial<Record<AbilityId, number>>; // the later skills' cooldowns (skills.ts): seconds left
+  boost?: { id: SkillId; n: number; bonus: number }; // the next `n` auto attacks hit `bonus` harder (Skill.next): counted in blows, never by the clock
   hearthT: number; // > 0: casting the Hearthstone, seconds left (moving or using anything stops it; a hit sets it back)
   /** On a flight master's gryphon (sim.ts, flyOn): flying the leg from `from` to `end` (`d` m along it), `leg` 0 out of
    *  the zone you took off from, 1 in over the zone you're bound for (`to`) to its flight master. */
@@ -71,6 +75,7 @@ export interface Enemy {
   bleed: number; bleedT: number; bleedDmg: number; // Rend: ticks left, seconds to the next, and each tick's damage
   sunderT: number; // Sunder Armour: seconds left of taking more damage
   markT?: number; // Hunter's Mark: the same, the Archer's
+  dots?: { id: SkillId; n: number; t: number; dmg: number }[]; // the later skills' damage over time, each on its own beside `bleed`: ticks left, seconds to the next, a tick's damage
   poison?: boolean; // its damage over time is Poison Sting's (shown so), not Rend's
   wander?: Vec; // waiting at camp: where it's pacing to
   bolting?: boolean; // this wind-up is for its bolt (EnemyDef.bolt), not a blow
@@ -94,6 +99,7 @@ export interface Pet {
   target: number | null; // whom it's biting
   biteT: number; // seconds to its next bite
   calm: number; // seconds since it was last hurt
+  boost?: { n: number; bonus: number }; // (Bestial Wrath: its next `n` bites, each this much harder)
   charged: number[]; // (the boar's: targets it has already stunned with a first bite)
 }
 
@@ -120,6 +126,9 @@ export interface State {
   skills?: string[]; // fighting styles, the quiver's slot and demons bought at the trainer (`holds` in loot.ts; none: all)
   rides?: boolean; // riding bought (MONEY.riding): from MOUNT_LEVEL you mount up as you run
   trap?: Vec | null; // the Archer's Frost Trap, set and waiting
+  /** Ground that burns, chills or heals (skills.ts, GroundDef), storms round you, and what's still falling (`land`: the
+   *  skill lands as it comes down): ticks left, seconds to the next, a tick's damage before `out`. */
+  grounds?: { key: number; id: AbilityId; pos: Vec; n: number; t: number; every: number; radius: number; dmg: number; heal?: number; slow?: number; follow?: true; land?: true }[];
   petFamily?: PetFamily | null; // the Hunter's tamed beast (kept with the character), and the pet itself while it's out
   pet?: Pet | null;
   killsBy: Partial<Record<EnemyType, number>>; // this run's kills by type
@@ -199,6 +208,10 @@ export type GameEvent =
   | { type: 'dodge'; id: number } // you dodged an enemy's blow (or shot)
   | { type: 'sunder'; id: number; pos: Vec } // Sunder Armour cracked an enemy's armour
   | { type: 'overpowerReady' }
+  | { type: 'skill'; id: SkillId; pos: Vec; radius?: number; to?: Vec[] } // a later skill landing (skills.ts): round `pos`, or on each of `to`
+  | { type: 'falling'; id: SkillId; pos: Vec; radius: number } // one on its way down (SKILL_FALL)
+  | { type: 'ground'; id: AbilityId; pos: Vec; radius: number } // a tick of burning ground, or a storm's
+  | { type: 'jump'; from: Vec; to: Vec } // the Warlock's curses leaping from the dead to the living
   | { type: 'swapStyle'; style: Style }
   | { type: 'overpower' }
   | { type: 'ability'; id: AbilityId } // an ability used (Heroic Strike and Cleave: queued)

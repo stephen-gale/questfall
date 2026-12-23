@@ -3,9 +3,10 @@
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, ARPG, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove,
+  CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP,
 } from './tuning';
+import { IDENTITY, SKILL_FALL, SKILLS, skillOf, type GroundDef, type Skill, type SkillId } from './skills';
 import type { CampState, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, ZONE_MARKS, type MarkKind } from './landmarks';
@@ -1005,7 +1006,7 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind, out = 
   if (to !== 'town') remember(s.recent.zones, to, FRESH.zones);
   const z = zone(s.worldSeed), p = s.player;
   s.camps = freshCamps(s.worldSeed, z);
-  s.enemies = []; s.shots = []; s.boss = null; s.trap = null; s.place = null;
+  s.enemies = []; s.shots = []; s.boss = null; s.trap = null; s.grounds = undefined; s.place = null;
   if (s.bounty && s.lying?.at === to) { s.loot = s.lying.loot; delete s.lying; } // (back for what you left)
   // (Walked in through a pass from the zone next door: you arrive on the road just inside its way back.)
   const back = from ? z.exits?.find(e => e.to === from) : undefined;
@@ -1100,6 +1101,13 @@ function flyOn(s: State, f: Flight, ev: GameEvent[]) {
 export function inRangeFor(s: State, want: AbilityId): boolean {
   const p = s.player, m = mods(s), id = TWIN[want] ?? want; // (a twin class's moves: their Warrior's or Hunter's twins')
   const near = (r: number, min = 0) => s.enemies.some(e => { const d = len(sub(e.pos, p.pos)); return targetable(e) && d <= r + ENEMIES[e.type].radius && d >= min; });
+  const sk = skillOf(id);
+  if (sk) {
+    if (sk.pet && !petUp(s)) return false;
+    if (sk.aim === 'self') return sk.radius && !sk.heal ? near(sk.radius) : true;
+    return near(sk.range ?? (isRanged(s.cls) ? RANGED.range : m.reach + PLAYER.radius + 0.5));
+  }
+  if (id === 'rend' && s.cls === 'paladin') return near(IDENTITY.ground.radius); // (Consecration: the ground he stands on)
   if (id === 'trap') return SPRUNG.includes(s.cls ?? 'knight') ? near(ABILITIES.nova.radius) : true; // (Frost Nova, Psychic Scream, Howl of Terror: round them)
   if (id === 'pummel' || id === 'scatter') { // (the interrupts: at your target)
     const t = s.enemies.find(e => e.id === p.target), d = t ? len(sub(t.pos, p.pos)) - ENEMIES[t.type].radius : Infinity;
@@ -1153,6 +1161,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   updateShots(s, ev);
   updateHearth(s, hp0, ev);
   updateTrap(s, ev);
+  updateGrounds(s, ev);
   assignTokens(s);
   separate(s);
   s.enemies = s.enemies.filter(e => !gone(e));
@@ -1288,14 +1297,15 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   if (p.calm > m.regenAfter && p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + m.regen * TICK);
   // Power Word: Shield: whole again whenever nothing is fighting her (no timer: it lasts till broken).
   if (m.knows('pwshield')) { const full = Math.round(p.maxHp * ABILITIES.pwshield.share); if ((p.shield ?? 0) < full && !s.enemies.some(e => alive(e) && hostile(e))) { p.shield = full; ev.push({ type: 'shieldUp' }); } }
-  else if (p.shield) p.shield = 0;
+  else if (p.shield && s.cls === 'priest') p.shield = 0; // (anyone else's stands till it's broken: Skill.guard)
   // Overpower (and its twins, and Rapid Fire) is for the fight it came up in: once nothing is fighting you, it goes.
   if ((p.overpowerT > 0 || p.rapidT > 0) && !s.enemies.some(e => alive(e) && hostile(e))) { p.overpowerT = 0; p.rapidT = 0; }
   // Timers: the swing timers, the GCD and cooldowns run all the time.
   p.swingT = Math.max(0, p.swingT - TICK); p.offT = Math.max(0, p.offT - TICK); p.shotT = Math.max(0, (p.shotT ?? 0) - TICK); p.trapCd = Math.max(0, (p.trapCd ?? 0) - TICK);
+  if (p.cds) for (const k of Object.keys(p.cds) as AbilityId[]) if ((p.cds[k]! -= TICK) <= 0) delete p.cds[k];
   p.gcd = Math.max(0, p.gcd - TICK); p.clapCd = Math.max(0, p.clapCd - TICK);
   const a = p.action;
-  const busy = a.kind === 'charge' || a.kind === 'clap' || a.kind === 'ability';
+  const busy = a.kind === 'charge' || a.kind === 'dash' || a.kind === 'clap' || a.kind === 'ability';
   const archer = isRanged(s.cls); // (the Archer, or the Mage: the same rules from range)
 
   // The style button: on to the next fighting style you have the weapons (and the level) for, any time but mid-charge
@@ -1347,6 +1357,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
     const id = TWIN[want] ?? want, cost = mm.cost(id);
     const fail = () => ev.push({ type: 'noRage', id });
     if (!mm.knows(id)) { /* not learned yet: the button isn't there */ }
+    else if (skillOf(id)) { if (p.gcd <= 0 && !busy) castSkill(s, p, id as SkillId, tgt, aim, moving, mm, attack, fail, ev); }
     else if (archer) archerAbility(s, p, id, tgt, aim, mm, attack, fail, ev);
     else if (p.gcd > 0 || busy) { /* on the global cooldown */ }
     else if (id === 'heroic' || id === 'cleave') {
@@ -1359,6 +1370,12 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
         p.action = { kind: 'swing', hand: 'main', t: 0, target: t.id, hit: false, with: id, n: p.swings++ };
         ev.push({ type: 'ability', id }, { type: 'swing', step: p.swings, hand: 'main', with: id });
       }
+    }
+    else if (id === 'rend' && s.cls === 'paladin') {
+      // Consecration: the ground he stands on burns what's on it, and heals him while he's there.
+      const g = IDENTITY.ground;
+      if (p.rage < cost || !s.enemies.some(e => targetable(e) && len(sub(e.pos, p.pos)) <= g.radius + ENEMIES[e.type].radius)) fail();
+      else { p.rage -= cost; p.gcd = GCD; layGround(s, 'consecration', p.pos, g, mm.rank('rend')); ev.push({ type: 'ability', id }, { type: 'shock', pos: { ...p.pos }, radius: g.radius }); }
     }
     else if (id === 'charge' && s.cls === 'paladin') {
       // Hammer of Justice: Charge's numbers, thrown (no rush: Steve, paladins don't rush about): it lands a moment later.
@@ -1428,7 +1445,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   const inRange = (e: Enemy | undefined) => !!e && len(sub(e.pos, p.pos)) <= RANGED.range + ENEMIES[e.type].radius;
   if (archer && p.auto && tgt && (p.action.kind === 'none' || p.action.kind === 'recover') && inRange(tgt) && p.shotT <= 0) {
     p.shotT = mm.shotTime;
-    fire(s, { kind: boltOf(s), mine: true, owner: 0, from: p.pos, dir: norm(sub(tgt.pos, p.pos)), speed: RANGED.arrow, damage: mm.shotDamage }, ev);
+    fire(s, { kind: boltOf(s), mine: true, owner: 0, from: p.pos, dir: norm(sub(tgt.pos, p.pos)), speed: RANGED.arrow, damage: mm.shotDamage * boosted(p) }, ev);
     ev.push({ type: 'shoot' });
     if (!moving) p.facing = angleOf(sub(tgt.pos, p.pos));
   }
@@ -1454,22 +1471,28 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
     p.invuln = Math.max(p.invuln, 0.1);
     const contact = t2 && len(sub(t2.pos, p.pos)) <= PLAYER.radius + ENEMIES[t2.type].radius + 0.25;
     if (contact || act.t >= (t2 ? CHARGE.maxTime : CHARGE.noTargetDist / CHARGE.speed)) {
-      if (t2 || contact) chargeImpact(s, p, ev);
+      if (act.skill) { if (t2) landSkill(s, act.skill, t2, { ...t2.pos }, ev); }
+      else if (t2 || contact) chargeImpact(s, p, ev);
       p.vel = { x: p.vel.x * 0.15, z: p.vel.z * 0.15 };
       p.action = { kind: 'recover', t: 0, dur: CHARGE.recover };
     }
+  } else if (act.kind === 'dash') {
+    act.t += TICK; p.vel = { x: act.dir.x * DASH.speed, z: act.dir.z * DASH.speed }; p.invuln = Math.max(p.invuln, 0.1);
+    if (act.t >= act.dur) { p.action = { kind: 'none' }; p.vel = { x: 0, z: 0 }; }
   } else if (act.kind === 'ability') {
     const t2 = s.enemies.find(e => e.id === act.target && targetable(e));
     act.t += TICK; if (!moving) damp(p, 0.6);
     if (t2 && !moving) p.facing = turnTo(p.facing, angleOf(sub(t2.pos, p.pos)), PLAYER.turn * 3 * TICK);
     if (!act.hit && act.t >= STRIKE.windup) {
       act.hit = true;
-      if (t2) abilityHit(s, p, t2, act.id, ev);
+      if (t2 && act.skill) landSkill(s, act.skill, t2, { ...t2.pos }, ev);
+      else if (t2) abilityHit(s, p, t2, act.id, ev);
     }
     if (act.t >= STRIKE.windup + STRIKE.recover) p.action = { kind: 'none' };
   } else if (act.kind === 'clap') {
     const c = THUNDERCLAP, d = ABILITIES.thunderclap;
     act.t += TICK; if (!moving) damp(p, 0.6);
+    if (!act.hit && act.t >= c.windup && act.skill) { act.hit = true; landSkill(s, act.skill, null, { ...p.pos }, ev); }
     if (!act.hit && act.t >= c.windup) {
       act.hit = true;
       ev.push({ type: 'thunderclap', pos: { ...p.pos }, radius: d.radius });
@@ -1580,6 +1603,121 @@ function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefine
   if (!len(p.vel)) p.facing = angleOf(sub(t.pos, p.pos));
 }
 
+/** How fast a spring back (Blink, Disengage) goes, m/s, and for how long, s. */
+const DASH = { speed: 26, time: 0.25 };
+
+/** What your next auto attack is worth (Skill.next: Slice and Dice, Power Infusion), one of them spent. */
+function boosted(p: Player) {
+  const b = p.boost;
+  if (!b) return 1;
+  if (--b.n <= 0) p.boost = undefined;
+  return 1 + b.bonus;
+}
+
+/** One of the later skills pressed (skills.ts): paid for, and on its way (a blow winding up, a bolt in the air, a leap,
+ *  something falling out of the sky); what it does is `landSkill`'s, as it lands. */
+function castSkill(s: State, p: Player, id: SkillId, tgt: Enemy | undefined, aim: number, moving: boolean, mm: ReturnType<typeof mods>,
+  attack: (e?: Enemy) => Enemy | undefined, fail: () => void, ev: GameEvent[]) {
+  const k: Skill = SKILLS[id], cost = mm.cost(id), ranged = isRanged(s.cls), builder = k.rage < 0;
+  if ((builder ? p.chargeCd : p.cds?.[id] ?? 0) > 0 || p.rage < cost) { fail(); return; }
+  const near = (e: Enemy, r: number) => targetable(e) && len(sub(e.pos, p.pos)) <= r + ENEMIES[e.type].radius;
+  const reach = k.range ?? (ranged ? RANGED.range : mm.reach + PLAYER.radius + 0.5);
+  let t: Enemy | undefined;
+  if (k.aim === 'target') {
+    t = tgt && near(tgt, reach) ? tgt : pickTarget(s, reach + 1, aim) ?? undefined;
+    if (!t || !near(t, reach) || (k.pet && !petUp(s))) { fail(); return; }
+  } else if (k.radius && !k.heal && !s.enemies.some(e => near(e, k.radius!))) { fail(); return; }
+  if (k.petNext && !petUp(s)) { fail(); return; }
+  // (Nothing to mend, or a shield still whole: not wasted.)
+  if (k.aim === 'self' && !k.damage && !k.next && ((k.heal && p.hp >= p.maxHp) || (k.guard && (p.shield ?? 0) >= Math.round(p.maxHp * k.guard)))) { fail(); return; }
+  if (t) attack(t);
+  p.rage -= cost; p.gcd = GCD;
+  if (builder) { p.chargeCd = k.cooldown! * (ranged ? mm.concCd / ABILITIES.concussive.cooldown : mm.chargeCd / CHARGE.cooldown); addRage(s, -k.rage + RANK.extra.gain * (mm.rankN(id) - 1)); }
+  else if (k.cooldown) (p.cds ??= {})[id] = k.cooldown;
+  if (t && !moving) p.facing = angleOf(sub(t.pos, p.pos));
+  ev.push({ type: 'ability', id });
+  const at = t ? { ...t.pos } : { ...p.pos };
+  if (k.fall) {
+    (s.grounds ??= []).push({ key: s.nextId++, id, pos: at, n: 1, t: SKILL_FALL, every: 0, radius: k.radius ?? k.ground?.radius ?? 3, dmg: 0, land: true });
+    ev.push({ type: 'falling', id, pos: at, radius: k.radius ?? k.ground?.radius ?? 3 });
+  } else if (k.move === 'leap') {
+    p.action = { kind: 'charge', t: 0, target: t!.id, dir: norm(sub(t!.pos, p.pos)), hit: false, skill: id };
+    ev.push({ type: 'charge' });
+  } else if (k.move === 'step') {
+    // Behind it, if there's room there.
+    const d = norm(sub(t!.pos, p.pos)), r = ENEMIES[t!.type].radius + PLAYER.radius + 0.3, to = { x: t!.pos.x + d.x * r, z: t!.pos.z + d.z * r };
+    if (standable(zone(s.worldSeed), to)) p.pos = to;
+    p.facing = angleOf(sub(t!.pos, p.pos));
+    p.action = { kind: 'ability', id: 'overpower', t: 0, target: t!.id, hit: false, skill: id };
+  } else if (ranged && t && !k.pet) {
+    fire(s, { kind: boltOf(s), mine: true, owner: 0, from: p.pos, dir: norm(sub(t.pos, p.pos)), speed: RANGED.arrow * 1.2, damage: 0, ability: id, target: t.id }, ev);
+    ev.push({ type: 'shoot' });
+    if (k.move === 'back') { const away = norm(sub(p.pos, t.pos)); p.action = { kind: 'dash', t: 0, dur: DASH.time, dir: away }; }
+  } else if (t && !k.range && !k.pet) p.action = { kind: 'ability', id: (k.damage ?? 0) >= 1.5 ? 'execute' : k.damage ? 'overpower' : 'rend', t: 0, target: t.id, hit: false, skill: id };
+  else if (!ranged && k.radius && !t) p.action = { kind: 'clap', t: 0, hit: false, skill: id };
+  else landSkill(s, id, t ?? null, at, ev);
+}
+
+/** A later skill landing, on `e` (or everything round `at`), and what it does for you. */
+function landSkill(s: State, id: SkillId, e: Enemy | null, at: Vec, ev: GameEvent[]) {
+  const k: Skill = SKILLS[id], p = s.player, m = mods(s), rank = m.rank(id), unit = (m.archer ? m.shotUnit : m.unit) * rank;
+  const hit = k.radius ? s.enemies.filter(o => targetable(o) && len(sub(o.pos, at)) <= k.radius! + ENEMIES[o.type].radius)
+    .sort((a, b) => Number(b === e) - Number(a === e) || len(sub(a.pos, at)) - len(sub(b.pos, at))).slice(0, k.targets) : e ? [e] : [];
+  if (k.damage || k.dot || k.stun || k.slow) for (const [n, o] of hit.entries()) {
+    aggroCamp(s, o.camp);
+    if (hit.length === 1 && !k.pet && k.rage >= 0 && avoided(s, o, ev)) continue; // (as the first eight: a blow or bolt at one enemy can be dodged, a burst can't)
+    if (k.damage) {
+      const x = k.damage + (k.perDot ? k.perDot * dotsOn(o) : 0), big = x >= 1.5;
+      if (k.pet) ev.push({ type: 'petBite', target: o.id });
+      damageEnemy(s, o, unit * x * (k.fresh && o.hp > o.maxHp * 0.9 ? 1 + k.fresh : 1), norm(sub(o.pos, p.pos)), STRIKE.knock * (big ? 1.5 : 0.7), big, k.pet ? 'pet' : big ? 'heroic' : k.radius ? 'clap' : 'strike', n ? 0 : STRIKE.hitstop * (big ? 1.4 : 0.8), ev, { crit: m.archer ? m.shotCrit : 0 });
+    }
+    if (!alive(o)) continue;
+    if (k.stun && !isBoss(o.type)) { o.state = 'stunned'; o.t = k.stun; o.token = false; }
+    if (k.slow) o.slow = Math.max(o.slow, k.slow);
+    if (k.dot) festers(o, id, Math.max(1, Math.round(unit * k.dot.damage * m.bleeds * m.out * dealtBy(o.level, s.level))));
+    if (k.renew) { if (o.bleed > 0) o.bleed = ABILITIES.rend.ticks; for (const d of o.dots ?? []) d.n = SKILLS_DOT(d.id).ticks; }
+  }
+  if (k.heal && hit.length + Number(!k.damage) > 0) mend(s, k.heal);
+  if (k.guard) { p.shield = Math.max(p.shield ?? 0, Math.round(p.maxHp * k.guard)); ev.push({ type: 'shieldUp' }); }
+  if (k.next) p.boost = { id, ...k.next };
+  if (k.petNext && s.pet) s.pet.boost = { ...k.petNext };
+  if (k.ground) layGround(s, id, at, k.ground, rank);
+  ev.push({ type: 'skill', id, pos: at, ...(k.radius || k.ground ? { radius: k.radius ?? k.ground!.radius } : {}), ...(k.targets ? { to: hit.map(o => ({ ...o.pos })) } : {}) });
+}
+const SKILLS_DOT = (id: SkillId) => (SKILLS[id] as Skill).dot!;
+/** How many bleeds, poisons and burns of yours are on an enemy. */
+const dotsOn = (e: Enemy) => (e.bleed > 0 ? 1 : 0) + (e.dots?.length ?? 0);
+/** A later skill's damage over time on an enemy, beside any other's; a fresh one replaces the last of its own. */
+function festers(e: Enemy, id: SkillId, dmg: number) {
+  e.dots = [...(e.dots ?? []).filter(d => d.id !== id), { id, n: SKILLS_DOT(id).ticks, t: SKILLS_DOT(id).every, dmg }];
+}
+/** Health back, a share of your most. */
+function mend(s: State, share: number) { const p = s.player; if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * share); }
+
+/** Burning ground laid (or a storm set going round you): the same skill's last goes. */
+function layGround(s: State, id: AbilityId, at: Vec, g: GroundDef, rank: number) {
+  const m = mods(s), unit = (m.archer ? m.shotUnit : m.unit) * rank;
+  s.grounds = [...(s.grounds ?? []).filter(o => o.id !== id || o.land), { key: s.nextId++, id, pos: { ...at }, n: g.ticks, t: 0, every: g.every, radius: g.radius, dmg: unit * (g.damage ?? 0), ...(g.heal ? { heal: g.heal } : {}), ...(g.slow ? { slow: g.slow } : {}), ...(g.follow ? { follow: true as const } : {}) }];
+}
+/** Every patch of ground's next tick, and what's falling coming down. */
+function updateGrounds(s: State, ev: GameEvent[]) {
+  if (!s.grounds?.length) return;
+  const p = s.player;
+  for (const g of [...s.grounds]) {
+    if (g.follow) g.pos = { ...p.pos };
+    if ((g.t -= TICK) > 0) continue;
+    g.n--; g.t = g.every;
+    if (g.land) { landSkill(s, g.id as SkillId, null, g.pos, ev); continue; }
+    for (const e of s.enemies) if (g.dmg && targetable(e) && len(sub(e.pos, g.pos)) <= g.radius + ENEMIES[e.type].radius) {
+      if (g.slow) e.slow = Math.max(e.slow, g.slow);
+      damageEnemy(s, e, g.dmg, norm(sub(e.pos, g.pos)), g.follow ? 1 : 0, false, g.follow ? 'strike' : 'bleed', 0, ev, { ground: true });
+    }
+    if (g.heal && len(sub(p.pos, g.pos)) <= g.radius) mend(s, g.heal);
+    ev.push({ type: 'ground', id: g.id, pos: { ...g.pos }, radius: g.radius });
+  }
+  s.grounds = s.grounds.filter(g => g.n > 0);
+}
+
 /** What the player's shots are: the Archer's arrows, or the Mage's bolts (the same rules; drawn as her spells). */
 const boltOf = (s: State): Shot['kind'] => (isCaster(s.cls) ? 'spell' : 'arrow');
 
@@ -1610,10 +1748,11 @@ function spring(s: State, t: Vec, radius: number, ev: GameEvent[]) {
 function abilityArrow(s: State, sh: Shot, e: Enemy, ev: GameEvent[]) {
   const m = mods(s), dir = norm(sh.vel), id = sh.ability!;
   aggroCamp(s, e.camp);
+  if (skillOf(id)) { landSkill(s, id as SkillId, e, { ...e.pos }, ev); return; }
   if (avoided(s, e, ev)) return;
   if (id === 'sting') {
     const d = ABILITIES.sting;
-    spreadDot(s, e, 'sting', true, o => Math.max(1, Math.round(m.shotUnit * d.damage * m.rank('sting') * m.out * dealtBy(o.level, s.level))), ev);
+    spreadDot(s, e, 'sting', true, o => Math.max(1, Math.round(m.shotUnit * d.damage * m.rank('sting') * m.out * dealtBy(o.level, s.level))));
     return;
   }
   if (id === 'concussive') { e.slow = Math.max(e.slow, m.concDaze); ev.push({ type: 'daze', id: e.id, pos: { ...e.pos } }); }
@@ -1623,7 +1762,7 @@ function abilityArrow(s: State, sh: Shot, e: Enemy, ev: GameEvent[]) {
     damageEnemy(s, e, sh.damage, dir, RANGED.knock * (id === 'arcane' ? 2 : 1), id === 'arcane', id === 'arcane' ? 'heroic' : 'strike', id === 'arcane' ? STRIKE.hitstop * 1.4 : RANGED.hitstop, ev, { crit: m.shotCrit });
     return;
   }
-  const dmg = (id === 'concussive' ? m.concDamage : id === 'rapidfire' ? m.rapidfire : ABILITIES.killshot.damage) * m.rank(id);
+  const dmg = (id === 'concussive' ? m.concDamage : id === 'rapidfire' ? m.rapidfire : ABILITIES.killshot.damage) * m.rank(id as AbilityId);
   const BARRAGE = ABILITIES.rapidfire.barrage;
   if (id === 'rapidfire' && m.barrage) {
     // Barrage: everything near the target too.
@@ -1842,7 +1981,7 @@ export function setStyle(s: State, style: State['style']) {
 
 /** A hit's extras: + chance to crit, a stagger (seconds) whatever its poise (not a boss), and whether the enemy can
  *  dodge or parry it (your swings and Rend and Execute: yes; Overpower, Charge, Thunder Clap: no). */
-interface HitExtra { crit?: number; stagger?: number; glance?: boolean }
+interface HitExtra { ground?: boolean; /* (burning ground: worked out as it lands, not when laid) */ crit?: number; stagger?: number; glance?: boolean }
 
 /** Your blows against an enemy, as Classic WoW's hit table (LEVEL_GAP): a swing's, an arrow's or a caster's spell's
  *  chance to miss (a spell's to be resisted), and the enemy's to dodge and, armed, parry (Expertise takes off each); the higher it is above you, the likelier. */
@@ -1866,7 +2005,7 @@ function avoided(s: State, e: Enemy, ev: GameEvent[]): boolean {
 
 /** An auto-attack swing landing (or Heroic Strike's or Cleave's in its place). */
 function autoHit(s: State, p: Player, e: Enemy, hand: 'main' | 'off', w: 'auto' | 'heroic' | 'cleave', ev: GameEvent[]) {
-  const m = mods(s), base = hand === 'main' ? m.swingDamage : m.offDamage, dir = norm(sub(e.pos, p.pos));
+  const m = mods(s), base = (hand === 'main' ? m.swingDamage : m.offDamage) * (w === 'auto' ? boosted(p) : 1), dir = norm(sub(e.pos, p.pos));
   // (Heroic Strike and Cleave were paid as they were used; their blows give no rage.)
   const kind = w;
   if (w === 'auto') addRage(s, RAGE.swing * (hand === 'main' ? m.swingTime : m.offTime * 0.5) * m.speed);
@@ -1903,27 +2042,32 @@ function abilityHit(s: State, p: Player, e: Enemy, id: 'rend' | 'sunder' | 'over
     return;
   }
   if (avoided(s, e, ev)) return;
-  if (id === 'execute') { damageEnemy(s, e, m.unit * ABILITIES.execute.damage * m.rank('execute'), dir, STRIKE.knock * 2, true, 'execute', STRIKE.hitstop * 1.6, ev); return; }
+  if (id === 'execute') { damageEnemy(s, e, m.unit * ABILITIES.execute.damage * m.rank('execute'), dir, STRIKE.knock * 2, true, 'execute', STRIKE.hitstop * 1.6, ev); if (!alive(e) && s.cls === 'knight') addRage(s, IDENTITY.execute); return; } // (a kill gives the Warrior rage back)
   // Sunder Armour: its armour cracked, it takes more from everything for a while (a fresh one starts it again).
   if (id === 'sunder') { e.sunderT = ABILITIES.sunder.time; aggroCamp(s, e.camp); ev.push({ type: 'sunder', id: e.id, pos: { ...e.pos } }); return; }
   // Rend: a bleed, ticking every few seconds (a fresh one replaces it).
   const d = ABILITIES.rend;
-  spreadDot(s, e, 'rend', false, o => Math.max(1, Math.round(m.unit * d.damage * m.rank('rend') * m.out * dealtBy(o.level, s.level))), ev); // (the first tick at once)
+  spreadDot(s, e, 'rend', false, o => Math.max(1, Math.round(m.unit * d.damage * m.rank('rend') * m.out * dealtBy(o.level, s.level)))); // (the first tick at once)
   aggroCamp(s, e.camp);
 }
 
 /** A DoT (Rend and its twins, Poison Sting and its twins) on `e` and, for packs (ARPG.dot), on the nearest others round
- *  it, one more with each rank; the Paladin's Consecration on everything within its ground of `e`. A fresh one replaces
- *  the last. */
-function spreadDot(s: State, e: Enemy, id: 'rend' | 'sting', poison: boolean, dmg: (o: Enemy) => number, ev: GameEvent[]) {
-  const d = ABILITIES[id], a = ARPG.dot, ground = s.cls === 'paladin';
-  const others = s.enemies.filter(o => targetable(o) && o !== e && len(sub(o.pos, e.pos)) <= (ground ? a.ground : a.radius) + ENEMIES[o.type].radius)
+ *  it, one more with each rank. A fresh one replaces the last. */
+function spreadDot(s: State, e: Enemy, id: 'rend' | 'sting', poison: boolean, dmg: (o: Enemy) => number) {
+  const d = ABILITIES[id], a = ARPG.dot, m = mods(s);
+  // The Rogue's Garrote deepens on the one enemy instead (IDENTITY.stacks).
+  if (s.cls === 'rogue') {
+    const one = dmg(e);
+    e.bleedDmg = e.bleed > 0 && !e.poison ? Math.min(one * IDENTITY.stacks, e.bleedDmg + one) : one;
+    e.bleed = d.ticks; e.bleedT = 0; e.poison = false;
+    return;
+  }
+  const others = s.enemies.filter(o => targetable(o) && o !== e && len(sub(o.pos, e.pos)) <= a.radius + ENEMIES[o.type].radius)
     .sort((x, y) => len(sub(x.pos, e.pos)) - len(sub(y.pos, e.pos)));
-  for (const o of [e, ...(ground ? others : others.slice(0, a.spread + mods(s).rankN(id) - 1))]) {
-    o.bleed = d.ticks; o.bleedT = 0; o.poison = poison; o.bleedDmg = dmg(o);
+  for (const o of [e, ...others.slice(0, a.spread + m.rankN(id) - 1)]) {
+    o.bleed = d.ticks; o.bleedT = 0; o.poison = poison; o.bleedDmg = Math.round(dmg(o) * m.bleeds);
     if (o !== e) aggroCamp(s, o.camp);
   }
-  if (ground) ev.push({ type: 'shock', pos: { ...e.pos }, radius: a.ground });
 }
 
 function chargeImpact(s: State, p: Player, ev: GameEvent[], at: Vec = p.pos) {
@@ -1961,13 +2105,14 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   for (const o of s.enemies) if (o === e || e.camp !== 0 && o.camp === e.camp) o.fought = { ...s.player.pos };
   // Keen Edge: a chance to hit twice as hard. Bloodthirst: heal a little on every hit.
   let r: number; [r, s.seed] = rand(s.seed);
-  const crit = kind !== 'thorns' && kind !== 'bleed' && !extra.glance && r < m.crit + (extra.crit ?? 0) - LEVEL_GAP.critPer * Math.max(0, e.level - s.level); // (a crit 1% a level less likely on one above you)
-  if (kind !== 'bleed') damage = Math.round(damage * m.out * dealtBy(e.level, s.level) * (crit ? m.critMult : 1));
+  const crit = kind !== 'thorns' && kind !== 'bleed' && !extra.glance && r < m.crit + (extra.crit ?? 0) + (s.cls === 'mage' && e.slow > 0 ? IDENTITY.chill : 0) - LEVEL_GAP.critPer * Math.max(0, e.level - s.level); // (a crit 1% a level less likely on one above you)
+  if (kind !== 'bleed' || extra.ground) damage = Math.round(damage * m.out * dealtBy(e.level, s.level) * (crit ? m.critMult : 1));
   // Rapid Fire: an Archer's crit readies another quick shot.
   if (crit && kind !== 'pet' && m.archer && m.knows('rapidfire') && s.player.rapidT <= 0) { s.player.rapidT = 1; ev.push({ type: 'overpowerReady' }); } // (harder on lower-level mobs, softer on higher; a bleed was worked out when applied)
   if (e.sunderT > 0) damage = Math.round(damage * (1 + ABILITIES.sunder.bonus));
   if ((e.markT ?? 0) > 0) damage = Math.round(damage * (1 + ABILITIES.mark.bonus)); // (Hunter's Mark: the same, the Archer's) // (Sunder Armour: everything hits it harder)
   if (kind !== 'thorns' && kind !== 'bleed' && kind !== 'pet' && m.leech) s.player.hp = Math.min(s.player.maxHp, s.player.hp + m.leech);
+  if (s.cls === 'priest' && kind !== 'thorns' && kind !== 'bleed' && kind !== 'pet' && s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + Math.min(damage, e.hp) * IDENTITY.devotion);
   e.hp -= damage;
   const k = knock * d.knockScale;
   e.knock = { x: e.knock.x + dir.x * k, z: e.knock.z + dir.z * k };
@@ -1976,6 +2121,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     e.hp = 0; e.state = 'dead'; e.t = 0; e.token = false;
     e.knock = { x: e.knock.x * 1.6, z: e.knock.z * 1.6 };
     ev.push({ type: 'kill', id: e.id, pos: { ...e.pos } });
+    if (s.cls === 'warlock') leapOn(s, e, ev);
     if (s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + s.player.maxHp * ARPG.heal); // (Last Stand: life back on every kill)
     if (s.bounty && !PASSIVE.includes(e.type)) { let g: number; [g, s.seed] = rand(s.seed); const gl = (s.globes ??= []); if (g < ARPG.globe && gl.length < ARPG.globeMax) { const id = s.nextId++; gl.push({ id, pos: { ...e.pos } }); ev.push({ type: 'globe', id, pos: { ...e.pos } }); } } // (a health globe)
     // It comes back on its own spot a while later, wherever you are (CAMP.respawn).
@@ -2030,6 +2176,15 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   if (e.state === 'windup' || e.state === 'strike') return; // (Last Stand: a blow never breaks a wind-up off, or quick swings would hold every mob still)
   e.state = 'hurt'; e.t = d.hurt * (heavy ? 1.6 : 1);
   if (d.poise) e.t = d.hurt;
+}
+
+/** The Warlock's curses and burns leaving a dying enemy for the nearest one fighting him (IDENTITY.jump) that hasn't them. */
+function leapOn(s: State, e: Enemy, ev: GameEvent[]) {
+  const near = s.enemies.filter(o => o !== e && targetable(o) && hostile(o) && len(sub(o.pos, e.pos)) <= IDENTITY.jump).sort((a, b) => len(sub(a.pos, e.pos)) - len(sub(b.pos, e.pos)));
+  const went = new Set<Enemy>();
+  if (e.bleed > 0) { const o = near.find(o => o.bleed <= 0); if (o) { o.bleed = ABILITIES.rend.ticks; o.bleedT = ABILITIES.rend.every; o.bleedDmg = e.bleedDmg; o.poison = e.poison; went.add(o); } }
+  for (const d of e.dots ?? []) { const o = near.find(o => !o.dots?.some(x => x.id === d.id)); if (o) { festers(o, d.id, d.dmg); went.add(o); } }
+  for (const o of went) ev.push({ type: 'jump', from: { ...e.pos }, to: { ...o.pos } });
 }
 
 /** Whether an enemy is casting a spell (CAST), for an interrupt to break off. */
@@ -2132,7 +2287,9 @@ function bite(s: State, pet: Pet, e: Enemy, ev: GameEvent[]) {
   const f = PET_FAMILIES[pet.family], mm = mods(s);
   pet.biteT = PET.swing;
   const caster = !!ENEMIES[e.type].ranged, lock = pet.family === 'felhound' && caster; // (the Felhunter's Spell Lock)
-  const dmg = mm.shotDamage / mm.shotTime * PET.swing * PET.share * f.damage * (lock ? PET.spellLock : 1), dir = norm(sub(e.pos, pet.pos));
+  const wild = pet.boost ? 1 + pet.boost.bonus : 1;
+  if (pet.boost && --pet.boost.n <= 0) pet.boost = undefined;
+  const dmg = mm.shotDamage / mm.shotTime * PET.swing * PET.share * f.damage * (lock ? PET.spellLock : 1) * wild * ((e.markT ?? 0) > 0 ? 1 + IDENTITY.marked : 1), dir = norm(sub(e.pos, pet.pos));
   ev.push({ type: 'petBite', target: e.id });
   if (f.ranged) { fire(s, { kind: 'fireball', mine: true, owner: PET_SHOT, from: pet.pos, dir, speed: PET.bolt, damage: dmg, target: e.id }, ev); return; } // (the Imp's firebolt: lands in updateShots)
   const first = !pet.charged.includes(e.id);
@@ -2178,6 +2335,17 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
   if (e.bleed > 0 && e.state !== 'dead') {
     e.bleedT -= TICK;
     if (e.bleedT <= 0) { e.bleed--; e.bleedT = ABILITIES.rend.every; damageEnemy(s, e, e.bleedDmg, { x: 0, z: 0 }, 0, false, 'bleed', 0, ev); if (!alive(e)) return; }
+  }
+  if (e.dots?.length && e.state !== 'dead') {
+    for (const o of e.dots) {
+      if ((o.t -= TICK) > 0) continue;
+      o.n--; o.t = SKILLS_DOT(o.id).every;
+      const leech = SKILLS_DOT(o.id).leech, was = e.hp;
+      damageEnemy(s, e, o.dmg, { x: 0, z: 0 }, 0, false, 'bleed', 0, ev);
+      if (leech && s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + Math.min(o.dmg, was) * leech);
+      if (!alive(e)) return;
+    }
+    e.dots = e.dots.filter(o => o.n > 0);
   }
   e.t -= TICK * pace; e.cd -= TICK * pace;
   if ((e.lockT ?? 0) > 0) e.lockT = Math.max(0, e.lockT! - TICK);

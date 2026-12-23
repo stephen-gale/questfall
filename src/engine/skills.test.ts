@@ -1,0 +1,130 @@
+// The later skills (skills.ts): every one learnt, paid for and doing what it's made of, and what sets the classes apart.
+import { describe, expect, it } from 'vitest';
+import { inRangeFor, newGame, setStyle, step } from './sim';
+import { abilityFigure, mods } from './talents';
+import { CLASSES, isRanged, kitOf, ratingFor, type ClassId, type Item, type Style } from './loot';
+import { ABILITIES, ENEMIES, TICK, rankLevels, type AbilityId, type EnemyType } from './tuning';
+import { CLASS_SKILLS, IDENTITY, SKILL_FALL, SKILLS, skillOf, strikes, type SkillId } from './skills';
+import { standable, zone } from './world';
+import type { Enemy, GameEvent, Input, State } from './types';
+
+const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
+const camp = [...zone(7).camps].filter(c => !c.boss).find(c => { for (let a = 0; a < 16; a++) for (const d of [3, 6, 9, 12]) if (!standable(zone(7), { x: c.x + Math.sin(a / 16 * 6.28) * d, z: c.z + Math.cos(a / 16 * 6.28) * d })) return false; return true; })!;
+/** A character of a class and level with a weapon of that level, a full bar, and hardy enemies held still round them. */
+function fight(cls: ClassId, level: number, spots: [number, number][] = [[0, -1.6]], style: Style = 'shield', type: EnemyType = 'goblin'): State {
+  const s = newGame(1, 7, { level, xp: 0, cls });
+  for (const c of s.camps) { c.status = 'cleared'; c.timer = 999; }
+  s.player.pos = { x: camp.x, z: camp.z }; s.player.facing = Math.PI;
+  const item = (kind: Item['kind'], weapon: Item['weapon']): Item => ({ id: 9, kind, name: 'w', level, weapon, damage: ratingFor(level), suffixes: [], stats: {} });
+  s.kit = kitOf(isRanged(cls) ? { ranged: item('ranged', cls === 'archer' ? 'bow' : 'wand') } : style === 'two' ? { two: item('two', 'sword') } : { main: item('one', 'sword') }, cls, level);
+  setStyle(s, style); s.fx = { ...s.fx, expertise: 1, crit: -1, dodge: -1, parry: -1, block: -1 };
+  s.player.hp = s.player.maxHp = mods(s).maxHp; s.player.rage = 100; s.recent.explored = {};
+  s.enemies = spots.map(([x, z], k): Enemy => ({ id: 100 + k, type, level, camp: 0, home: { x: camp.x + x, z: camp.z + z }, pos: { x: camp.x + x, z: camp.z + z }, knock: { x: 0, z: 0 }, facing: 0, hp: 1e6, maxHp: 1e6, state: 'stunned', t: 99, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 }));
+  s.nextId = 500;
+  return s;
+}
+function run(s: State, seconds: number, ability: AbilityId | null = null) {
+  const events: GameEvent[] = [];
+  for (let k = 0; k < Math.max(1, Math.ceil(seconds / TICK)); k++) { const r = step(s, { ...idle, ability: k ? null : ability }); s = r.state; events.push(...r.events); }
+  return { s, events };
+}
+const hits = (ev: GameEvent[]) => ev.filter((e): e is Extract<GameEvent, { type: 'hit' }> => e.type === 'hit');
+/** Where an enemy stands for each skill to reach it. */
+const spot = (cls: ClassId, id: SkillId): [number, number] => { const k = skillOf(id)!; return k.aim === 'self' ? [0, -2] : k.range && k.range > 5 ? [0, -7] : isRanged(cls) ? [0, -8] : [0, -1.6]; };
+
+describe('the later skills', () => {
+  it('seven a class, learnt at even levels to 50, one of them a builder for the big button, all told apart by level', () => {
+    for (const cls of CLASSES) {
+      const ids = CLASS_SKILLS[cls] as readonly SkillId[];
+      expect(ids).toHaveLength(7);
+      expect(ids.filter(id => ABILITIES[id].rage < 0)).toHaveLength(1);
+      expect(ids.map(id => ABILITIES[id].level)).toEqual([...ids.map(id => ABILITIES[id].level)].sort((a, b) => a - b));
+      for (const id of ids) { expect(ABILITIES[id].level % 2, id).toBe(0); expect(ABILITIES[id].level).toBeLessThanOrEqual(50); expect(rankLevels(id).length > 1, id).toBe(strikes(SKILLS[id])); }
+    }
+  });
+  for (const cls of CLASSES) it(`${cls}: each goes off, costs what it says, waits out its cooldown, and does what it's made of`, () => {
+    for (const id of CLASS_SKILLS[cls] as readonly SkillId[]) {
+      const k = skillOf(id)!, s = fight(cls, 60, [spot(cls, id)]);
+      s.player.hp = 20; if (cls === 'archer') { s.petFamily = 'wolf' as never; }
+      s.player.swingT = s.player.shotT = 9; s.player.shield = 0;
+      const w = run(s, 0.1).s; w.player.shotT = 9; w.player.swingT = 9; w.player.rage = k.rage < 0 ? 0 : 100; w.player.hp = 20; if (cls === 'priest') w.player.shield = 0;
+      expect(inRangeFor(w, id), id).toBe(true);
+      const one = run(w, 0, id);
+      expect(one.events.some(e => e.type === 'ability' && e.id === id), id).toBe(true);
+      if (k.rage >= 0) expect(one.s.player.rage, id).toBeLessThanOrEqual(100 - k.rage + 1); else expect(one.s.player.rage, id).toBeGreaterThan(0);
+      if (k.cooldown) expect(run({ ...one.s, player: { ...one.s.player, rage: 100, action: { kind: 'none' } } }, 0, id).events.some(e => e.type === 'noRage'), id).toBe(true);
+      const r = run(one.s, 1.2), e = r.s.enemies[0];
+      expect(r.events.concat(one.events).some(x => x.type === 'skill' && x.id === id), id).toBe(true);
+      if (k.damage || k.ground?.damage) expect(hits(r.events.concat(one.events)).length, id).toBeGreaterThan(0);
+      if (k.dot) expect(e.dots?.some(d => d.id === id), id).toBe(true);
+      if (k.heal || k.ground?.heal) expect(r.s.player.hp, id).toBeGreaterThan(20 + r.s.player.maxHp * 0.02);
+      if (k.guard) expect(r.s.player.shield, id).toBe(Math.round(r.s.player.maxHp * k.guard));
+      if (k.slow || k.ground?.slow) expect(e.slow, id).toBeGreaterThan(0);
+      if (k.next) expect(r.s.player.boost?.id, id).toBe(id);
+      if (strikes(k)) expect(abilityFigure(w, id)!.amount, id).toBeGreaterThan(0); else expect(abilityFigure(w, id), id).toBeNull();
+    }
+  });
+  it('several at once: a burst takes in everything near, Avenger\'s Shield no more than its four', () => {
+    const ring: [number, number][] = [[0, -2], [1.5, -1], [-1.5, -1], [1, 2], [-1, 2], [0, 3]];
+    const n = (cls: ClassId, id: SkillId) => new Set(hits(run(fight(cls, 60, ring), 0.5, id).events).filter(e => e.kind !== 'strike').map(e => e.id)).size;
+    expect(n('knight', 'whirlwind')).toBe(6); expect(n('paladin', 'avengersshield')).toBe(4);
+  });
+  it('what falls takes a moment to land, where the target stood', () => {
+    const s = fight('mage', 60, [[0, -8]]); s.player.shotT = 9;
+    const a = run(s, SKILL_FALL - 0.1, 'meteor'); expect(hits(a.events)).toHaveLength(0); expect(a.events.some(e => e.type === 'falling')).toBe(true);
+    expect(hits(run(a.s, 0.2).events)).toHaveLength(1);
+  });
+  it('bleeds and burns lie side by side on one enemy, and Envenom bites harder for each', () => {
+    let s = fight('rogue', 60); s = run(s, 0.6, 'garrote').s; s.player.rage = 100; s = run(s, 0.6, 'rupture').s;
+    expect(s.enemies[0].bleed).toBeGreaterThan(0); expect(s.enemies[0].dots).toHaveLength(1);
+    s.player.rage = 100; s.player.swingT = s.player.offT = 9;
+    const big = hits(run(s, 0.3, 'envenom').events).find(e => e.kind === 'heroic')!.damage, bare = fight('rogue', 60); bare.player.swingT = bare.player.offT = 9;
+    expect(big).toBeGreaterThan(hits(run(bare, 0.3, 'envenom').events)[0].damage * 1.6);
+  });
+  it('Slice and Dice is counted in blows, not by the clock', () => {
+    let s = fight('rogue', 60, [[0, -40]]); s = run(s, 0.1, 'sliceanddice').s;
+    expect(run(s, 30).s.player.boost?.n).toBe(SKILLS.sliceanddice.next.n);
+    let n = fight('rogue', 60); n = run(n, 0.1, 'sliceanddice').s;
+    expect(run(n, 3).s.player.boost!.n).toBeLessThan(SKILLS.sliceanddice.next.n);
+  });
+  it('Blink springs away from the target; Shadowstep comes up behind it; Heroic Leap closes in', () => {
+    const d = (s: State) => Math.hypot(s.enemies[0].pos.x - s.player.pos.x, s.enemies[0].pos.z - s.player.pos.z);
+    expect(d(run(fight('mage', 60, [[0, -5]]), 0.6, 'blink').s)).toBeGreaterThan(9);
+    const r = run(fight('rogue', 60, [[0, -7]]), 0, 'shadowstep').s; expect(r.player.pos.z).toBeLessThan(r.enemies[0].pos.z);
+    expect(d(run(fight('knight', 60, [[0, -8]]), 0.6, 'heroicleap').s)).toBeLessThan(2.5);
+  });
+  it('a skill already trained stays known if its level has since moved up, hitting no harder than your level allows', () => {
+    const s = fight('archer', 8); s.trained = ['multishot']; s.ranks = { multishot: 2 };
+    expect(mods(s).knows('multishot')).toBe(true); expect(mods(s).knows('arcane')).toBe(false); expect(mods(s).rank('multishot')).toBeLessThan(1.3);
+  });
+});
+
+describe('what sets the classes apart', () => {
+  const dying = (s: State, k = 0) => { s.enemies[k].hp = 1; return s; };
+  it('the Warrior: a kill with Execute gives rage back', () => {
+    const s = dying(fight('knight', 60)); s.player.rage = 0; s.player.swingT = 9;
+    expect(run(s, 0.3, 'execute').s.player.rage).toBeGreaterThanOrEqual(IDENTITY.execute);
+  });
+  it('the Rogue: Garrote deepens on one enemy, up to three times over', () => {
+    let s = fight('rogue', 60, [[0, -1.6], [1, -1.6]]); const dmg: number[] = [];
+    for (let k = 0; k < 4; k++) { s.player.rage = 100; s = run(s, 0.6, 'garrote').s; dmg.push(s.enemies[0].bleedDmg); }
+    expect(dmg[1]).toBe(dmg[0] * 2); expect(dmg[3]).toBe(dmg[0] * IDENTITY.stacks); expect(s.enemies[1].bleed).toBe(0);
+  });
+  it('the Priest: her spells give health back', () => {
+    const s = fight('priest', 20, [[0, -6]]); s.player.hp = 30; expect(run(s, 1, 'mindblast').s.player.hp).toBeGreaterThan(30);
+  });
+  it('the Warlock: his curses leap from the dying to the living', () => {
+    let s = fight('warlock', 60, [[0, -6], [1, -9.5]]); s.enemies[1].pos.z -= 0; s = run(s, 0.6, 'curseofagony').s;
+    expect(s.enemies[1].dots ?? []).toHaveLength(0);
+    s.enemies[1].state = 'stunned'; const r = run(dying(s), 2.2);
+    expect(r.events.some(e => e.type === 'jump')).toBe(true); expect(r.s.enemies.find(e => e.id === 101)!.dots).toHaveLength(1);
+  });
+  it('the Druid: Swipe takes in more as a bear, and her bleeds bite harder as a cat', () => {
+    expect(mods(fight('druid', 60)).cleaveTargets).toBe(mods(fight('druid', 60, [[0, -1.6]], 'two')).cleaveTargets + IDENTITY.bear);
+    expect(mods(fight('druid', 60, [[0, -1.6]], 'two')).bleeds).toBeCloseTo(1 + IDENTITY.cat);
+  });
+  it('nothing burning is left behind on changing zones, and nobody of theirs is hurt out of reach', () => {
+    const s = fight('shaman', 60, [[0, -2], [0, -9]]); const r = run(s, 0.3, 'magmatotem');
+    expect(new Set(hits(r.events).filter(e => e.kind === 'bleed').map(e => e.id))).toEqual(new Set([100])); expect(ENEMIES.goblin.radius).toBeLessThan(2);
+  });
+});

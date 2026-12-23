@@ -21,6 +21,8 @@ import type { Enemy, GameEvent, Shot, State, Vec } from '../engine/types';
 import { buzz, groundOf, missileOf, sfx } from './audio';
 import { Fx } from './fx';
 import { Meteors } from './meteors';
+import { SkillFx, skillColour } from './skillFx';
+import { skillOf, type SkillId } from '../engine/skills';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { KODO_COATS, attach, figureOf, flash, loop, makeFigure, makeProp, once, ready, request, runAndScrub, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
@@ -46,8 +48,8 @@ function clipTime(t: number, windup: number, rest: number, from: number, impact:
 interface EnemyView {
   fig: Figure; type: EnemyType; shadow: THREE.Mesh;
   zone: THREE.Group; zoneFill: THREE.Mesh;
-  stars: THREE.Group; bar: THREE.Group; barFill: THREE.Mesh; lvl: THREE.Mesh; lvlKey: string; quest: THREE.Mesh; debuffs: Record<Debuff, THREE.Mesh>; order: Debuff[]; had?: Record<Debuff, number>; // had: how much of each was left last frame, to see one go on
-  // debuffs: Rend's and Sunder Armour's icons over the bar, in the order they went on // quest: the sword by its level (one of the quest's mobs)
+  stars: THREE.Group; bar: THREE.Group; barFill: THREE.Mesh; lvl: THREE.Mesh; lvlKey: string; quest: THREE.Mesh; debuffs: THREE.Mesh[]; order: Debuff[]; had?: Map<Debuff, number>; // had: how much of each was left last frame, to see one go on
+  // debuffs: the icons over the bar, `order` in the order they went on (at most DEBUFFS_SHOWN) // quest: the sword by its level (one of the quest's mobs)
   /** Animation time saved up while it's far off (its animation is stepped less often there). */
   animDt: number;
   flashT: number; last: string; lastPos: THREE.Vector2; deadT: number; spawnT: number; lain: boolean; // lain: was lying on the crypt floor (so it gets up rather than climbing out)
@@ -104,8 +106,9 @@ const SPELL_LOOKS: Partial<Record<ClassId, SpellLook>> = {
 const SPELL_LOOK: SpellLook = SPELL_LOOKS.mage!;
 /** The four debuffs' places over a bar, by the base classes' moves (Rend, Sunder Armour, Poison Sting, Hunter's Mark):
  *  each class shows its own twin's icon there (the Mage's Ignite for Poison Sting, the Rogue's Garrote for Rend…). */
-type Debuff = 'rend' | 'sunder' | 'sting' | 'mark';
-const DEBUFFS: Debuff[] = ['rend', 'sunder', 'sting', 'mark'];
+type Debuff = 'rend' | 'sunder' | 'sting' | 'mark' | SkillId; // (and a later skill's burn or bleed, by its own name)
+/** Most debuffs' icons over one bar. */
+const DEBUFFS_SHOWN = 6;
 /** How far over the warrior's feet his health and rage bars sit (m). */
 const VITALS_HEIGHT = 2.25;
 const GUIDE = { side: 26, top: 110, bottom: 300 };
@@ -531,6 +534,7 @@ export class View {
   private lastStep: { x: number; z: number; walked: number } | null = null; // footsteps: where he last was and how far he's walked since
   private shots = new Map<number, THREE.Object3D>();
   private meteors!: Meteors;
+  private skillFx!: SkillFx;
   private bang: THREE.Sprite;
   /** The active quest's golden arrow head, round him on the side the way there leaves (questArrow). */
   private qArrow = document.getElementById('qarrow')!;
@@ -581,6 +585,7 @@ export class View {
     void document.fonts?.ready.then(() => { this.tags.clear(); for (const v of this.enemies.values()) v.lvlKey = ''; });
     this.fx = new Fx(this.scene, this.camera, popLayer);
     this.meteors = new Meteors(this.scene, this.fx);
+    this.skillFx = new SkillFx(this.scene, this.fx);
     this.fx.warm(this.renderer);
     this.player = makeFigure('knight');
     this.scene.add(this.player.root);
@@ -1110,12 +1115,12 @@ export class View {
     const quest = new THREE.Mesh(this.lvlGeo, this.questMat);
     quest.scale.setScalar(0.8); quest.position.set(-0.4 - LEVEL_TAG * 1.25, 0, 0.002); quest.renderOrder = 12; quest.visible = false;
     // The debuffs (Rend, Sunder Armour): icons in a row on the bar's top edge while they last, in the order they went on.
-    const debuffs = Object.fromEntries(DEBUFFS.map(id => {
-      const m = new THREE.Mesh(this.lvlGeo, this.debuffMat(ownMove(this.cls, id)));
+    const debuffs = Array.from({ length: DEBUFFS_SHOWN }, () => {
+      const m = new THREE.Mesh(this.lvlGeo, this.debuffMat(ownMove(this.cls, 'rend')));
       m.scale.setScalar(0.85); m.position.set(0.3, LEVEL_TAG * 0.62, 0.003); m.renderOrder = 12; m.visible = false;
-      return [id, m];
-    })) as unknown as Record<Debuff, THREE.Mesh>;
-    bar.add(bg, barFill, lvl, quest, ...Object.values(debuffs));
+      return m;
+    });
+    bar.add(bg, barFill, lvl, quest, ...debuffs);
     bar.position.y = stars.position.y + 0.25;
     bar.visible = false;
     fig.root.add(bar);
@@ -1216,16 +1221,17 @@ export class View {
       v.bar.visible = e.state !== 'dead' && e.state !== 'lying' && !this.plated.has(e.id); // (those with a nameplate show it instead: plateAt)
       v.barFill.scale.x = Math.max(0.001, e.hp / e.maxHp);
       // Debuffs on: added to the end of the row as they go on, dropped as they wear off.
-      for (const [id, on] of [['rend', e.bleed > 0 && !e.poison], ['sunder', e.sunderT > 0], ['sting', e.bleed > 0 && !!e.poison], ['mark', (e.markT ?? 0) > 0]] as [Debuff, boolean][]) {
-        const k = v.order.indexOf(id);
-        if (on && k < 0) v.order.push(id); else if (!on && k >= 0) v.order.splice(k, 1);
+      const left = new Map<Debuff, number>([['rend', e.poison ? 0 : e.bleed], ['sunder', e.sunderT], ['sting', e.poison ? e.bleed : 0], ['mark', e.markT ?? 0]]), had = v.had;
+      for (const d of e.dots ?? []) left.set(d.id, d.n);
+      v.order = v.order.filter(id => (left.get(id) ?? 0) > 0);
+      for (const [id, n] of left) if (n > 0) {
+        if (!v.order.includes(id)) v.order.push(id);
+        // (Sunder and the mark come again with every blow, so only their first pops.)
+        const was = had?.get(id) ?? 0;
+        if (had && e.state !== 'dead' && (was <= 0 || (n > was && id !== 'sunder' && id !== 'mark'))) this.gone.push({ id: e.id, debuff: id });
       }
-      const left = { rend: e.poison ? 0 : e.bleed, sting: e.poison ? e.bleed : 0, sunder: e.sunderT, mark: e.markT ?? 0 }, had = v.had;
-      // (Sunder and the mark come again with every blow, so only their first pops.)
-      if (had && e.state !== 'dead') for (const id of DEBUFFS) if (left[id] > 0 && (had[id] <= 0 || (left[id] > had[id] && (id === 'rend' || id === 'sting')))) this.gone.push({ id: e.id, debuff: id });
       v.had = left;
-      for (const id of DEBUFFS) v.debuffs[id].visible = false;
-      v.order.forEach((id, k) => { const m = v.debuffs[id]; m.visible = true; m.material = this.debuffMat(ownMove(this.cls, id)); m.position.x = 0.3 + k * LEVEL_TAG * 0.9; });
+      v.debuffs.forEach((m, k) => { const id = v.order[k]; m.visible = !!id; if (id) { m.material = this.debuffMat(ownMove(this.cls, id)); m.position.x = 0.3 + k * LEVEL_TAG * 0.9; } });
       v.quest.visible = questMob(cur, e, wanted); // one the quest needs (or the Chieftain, while he's up)
       const c = con(e.level, cur.level), key = `${e.level}|${c}`;
       if (key !== v.lvlKey) { v.lvlKey = key; (v.lvl.material as THREE.MeshBasicMaterial).map = this.levelTag(e.level, c); (v.lvl.material as THREE.MeshBasicMaterial).needsUpdate = true; }
@@ -1384,6 +1390,7 @@ export class View {
       return;
     }
     if (a.kind === 'charge') { scrub(f, 'Blocking', 0.4, 0.05); return; }
+    if (a.kind === 'dash') { scrub(f, has(f, 'Dodge_Backward', 'Blocking'), Math.min(1, a.t / a.dur) * 0.4, 0.04); return; }
     if (a.kind === 'recover') { scrub(f, 'Block_Attack', 0.35 + a.t * 2, 0.04); return; }
     if (this.cheer && Math.hypot(p.vel.x, p.vel.z) < 0.2 && p.action.kind === 'none') { this.cheer = false; once(f, 'Cheer', 0.2); return; }
     if (f.current === f.actions.Cheer && f.actions.Cheer.isRunning() && Math.hypot(p.vel.x, p.vel.z) < 0.2) return;
@@ -1733,7 +1740,9 @@ export class View {
         case 'shieldUp': { const q = this.player.root.position; this.fx.ring(new THREE.Vector3(q.x, 0.1, q.z), 1.3, 0xffe890, 0.4, 0.3); sfx.equip(); break; }
         case 'shieldHit': if (e.left <= 0) { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.2, q.z), 'Shield broken', 'miss'); } else { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.0, q.z), 'Absorbed', 'miss'); } break;
         case 'throw': sfx.swing(1); break;
+        case 'skill': case 'falling': case 'ground': case 'jump': this.skillFx.event(e, p.pos); break;
         case 'ability':
+          this.skillFx.event(e, p.pos);
           if (this.cls === 'warlock' && ownMove(this.cls, e.id) === 'rainoffire') { // (and on the ground between them)
             const falling = s.shots.filter(sh => sh.fall !== undefined), c = falling.find(sh => sh.target === p.target) ?? falling[0];
             if (c) this.meteors.rain(c.pos, ARPG.area, falling.length);
@@ -1881,7 +1890,7 @@ export class View {
   /** Projectiles: crossbow bolts (the arrow model) and fireballs, each with a little trail. */
   private drawShots(prev: State, cur: State, alpha: number, dt: number) {
     const seen = new Set<number>();
-    this.meteors.update(cur.shots, dt);
+    this.meteors.update(cur.shots, dt); this.skillFx.update(cur, dt, this.time);
     for (const sh of cur.shots) {
       if (sh.fall !== undefined) continue; // (Rain of Fire's: meteors.ts)
       seen.add(sh.id);
@@ -1893,14 +1902,14 @@ export class View {
       if (sh.kind === 'axe' || sh.kind === 'hammer') o.children[0].rotation.x += dt * 16; // (a thrown axe tumbles end over end)
       else if (sh.kind !== 'spear') o.rotation.z += dt * 8; // (a thrown spear flies point first)
       if (Math.random() < 0.6) this.fx.sparksAt(o.position.clone(), new THREE.Vector3(-sh.vel.x, 0, -sh.vel.z).normalize().multiplyScalar(0.2), 1,
-        sh.kind === 'spell' ? (SPELL_LOOKS[this.cls] ?? SPELL_LOOK)[sh.ability ?? 'shoot']?.[0] ?? 0xc890ff : sh.kind === 'hammer' ? 0xffe080 : sh.kind === 'fireball' ? 0xffa040 : sh.kind === 'waterbolt' ? 0x90ecff : sh.kind === 'lightning' ? 0xd8f8ff : sh.kind === 'rock' ? 0xa8e070 : sh.kind === 'hex' ? 0x90ff70 : sh.kind === 'shadow' ? 0xc080ff : sh.kind === 'moonfire' ? 0xffc0f4 : sh.kind === 'axe' ? 0xd0d0d0 : sh.kind === 'spear' ? 0xc8e070 : 0xfff0c0);
+        sh.kind === 'spell' ? skillOf(sh.ability ?? '') ? skillColour(sh.ability!) : (SPELL_LOOKS[this.cls] ?? SPELL_LOOK)[sh.ability ?? 'shoot']?.[0] ?? 0xc890ff : sh.kind === 'hammer' ? 0xffe080 : sh.kind === 'fireball' ? 0xffa040 : sh.kind === 'waterbolt' ? 0x90ecff : sh.kind === 'lightning' ? 0xd8f8ff : sh.kind === 'rock' ? 0xa8e070 : sh.kind === 'hex' ? 0x90ff70 : sh.kind === 'shadow' ? 0xc080ff : sh.kind === 'moonfire' ? 0xffc0f4 : sh.kind === 'axe' ? 0xd0d0d0 : sh.kind === 'spear' ? 0xc8e070 : 0xfff0c0);
     }
     for (const [id, o] of this.shots) if (!seen.has(id)) { this.scene.remove(o); this.shots.delete(id); }
   }
 
   private makeShot(sh: Shot): THREE.Object3D {
     if (sh.kind === 'spell') { // (the Mage's: Shoot's arcane bolt, or her spell's, by the Archer move it works as)
-      const look = SPELL_LOOKS[this.cls] ?? SPELL_LOOK, [colour, core, size] = look[sh.ability ?? 'shoot'] ?? look.shoot!, g = new THREE.Group();
+      const look = SPELL_LOOKS[this.cls] ?? SPELL_LOOK, sk = skillOf(sh.ability ?? ''), [colour, core, size] = sk ? [skillColour(sh.ability!), 0xffffff, (sk.damage ?? 0) >= 2 ? 1.6 : 1.1] : look[sh.ability ?? 'shoot'] ?? look.shoot!, g = new THREE.Group();
       g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.3 * size, 0), new THREE.MeshBasicMaterial({ color: core })));
       g.add(new THREE.Mesh(new THREE.SphereGeometry(0.52 * size, 12, 8), new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false })));
       return g;
