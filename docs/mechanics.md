@@ -947,6 +947,14 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
     (Mullgore), Orgrimmar's gate (Durothar), the Dark Portal (the Blasted Land), the Stonewrought Dam (Loch Modain),
     the Thandol Span (Arathy), the Greymane Wall (Silverpine), Darnassus's gate (Teldrasil), Gnomeregan's door (Dun
     Morrogh) and Zul'Gurub's gate (Stranglethorne).
+    So do the rest of the zones' named sights (`SIGHTS` in `landmarks.ts`): the Barricades (Tirisfell, the Western Plagueland),
+    the Broken Wall (Arathy), the Orc Holds, the Airship Tower (Stranglethorne), the Black Hold (the Burning Steppe), the Sea
+    Forts (the Barrens, Durothar), the Sacked Keep, the Haunted Manors, the Island Keeps, the Mages' Hamlet, the Scarlet Abbey,
+    the Moon Bridge, the Elven Lodge, the Cursed Tower, the Fallen Monument, the Oxkin Camps, the Hunter's Huts, the Stone
+    Watchers, the Water Wells, the Thorn Maws (Razorfen's two), the Wailing Cave, the Earthen Gate and the Dwarven Kings.
+    Smaller places have one of eight pieces several zones share: a Boat Landing, a Moonlit Pool, a Waterfall, an Old
+    Homestead, a Tunnel Gate, a Mountain Cabin, a Troll Ruin or an Overlook. No named place outdoors is empty; a lake's
+    landmark stands on its shore.
   - **The landmark fit review** (2026-12-17, Steve: "a review of other landmarks that need repositioning or swapping";
     every landmark's own mobs checked against the camps of its zone): the Ferallas's Farmstead went (its orcs left Feralas,
     and Elwin Forest has one); the Logging Camp moved from the red canyons to **Stranglethorne Vale** with the goblin crews and
