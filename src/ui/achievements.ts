@@ -50,7 +50,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'worgen', name: 'Wolfsbane', plural: 'worgen', types: ['worgen', 'worgencaster'] },
   { id: 'furbolgs', name: 'Bear Baiter', plural: 'furbolgs', types: ['furbolg', 'furbolgshaman', 'deadfurbolg'] },
   { id: 'sandhive', name: 'Swarm Breaker', plural: 'Sandhive silithids', types: ['silithidcolossus', 'silithid', 'silithidreaver', 'silithidwasp'] },
-  { id: 'spiders', name: 'Web Breaker', plural: 'spiders and nerubians', types: ['nerubian', 'spider', 'spiderlurker'] },
+  { id: 'spiders', name: 'Web Breaker', plural: 'spiders and nerubians', types: ['nerubian', 'spider', 'spiderlurker', 'tarantula'] },
   { id: 'treants', name: 'Timber!', plural: 'treants', types: ['treant', 'treantcaster', 'lasher'] },
   { id: 'dryads', name: 'Glade Breaker', plural: 'dryads', types: ['dryad', 'dryadthorn'] },
   { id: 'nightelves', name: 'Moonfall', plural: 'night elves', types: ['nightelf', 'nightelfdruid'] },

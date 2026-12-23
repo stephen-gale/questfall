@@ -230,7 +230,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Goblin Trophies | collect | 12 goblin ears | goblin prospectors and fireslingers | 45% | 260 |
   | Grey Pelts | collect | 8 wolf pelts | Ferallas' timber wolves | 50% | 260 |
   | Rat Tails | collect | 10 rat tails | the cave's rats | 65% | 260 |
-  | Spider Silk | collect | 5 silk glands | spiders: the haunted woods' widows and Moonwood's lurkers | 70% | 260 |
+  | Spider Silk | collect | 5 silk glands | spiders of any kind | 70% | 260 |
   | Wasp Stingers | collect | 10 stingers | the swamp's wasps | 60% | 260 |
   | Hood Scales | collect | 6 hood scales | the swamp's Bogscale Serpents | 60% | 260 |
   | Venom Fangs | collect | 6 adder fangs | the swamp's Bogscale Adders | 60% | 260 |
@@ -414,7 +414,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Thin the Rabble | slay | slay 15 goblins | goblin prospectors and fireslingers | every kill | 200 |
   | Wolves at the Door | slay | slay 10 wolves | Ferallas' timber wolves | every kill | 200 |
   | Lay Them to Rest | slay | slay 12 skeletons | the crypt's skeletons | every kill | 200 |
-  | Clear the Webs | slay | slay 10 spiders | spiders: the haunted woods' widows and Moonwood's lurkers | every kill | 200 |
+  | Clear the Webs | slay | slay 10 spiders | spiders of any kind | every kill | 200 |
   | The Hooded Ones | slay | slay 6 serpents | the swamp's Bogscale Serpents | every kill | 200 |
   | Cold Blood | slay | slay 8 adders | the swamp's Bogscale Adders | every kill | 200 |
   | Sand and Steel | slay | slay 12 bandits | bandits (the desert's Dune Bandits, or the forest's Redmask cutthroats and firebrands) | every kill | 200 |
@@ -1454,6 +1454,10 @@ quests of up to 30 kills (`ARPG` in `tuning.ts`):
   to everything they catch.
 - **Damage over time leaps** (Steve 2026-12-23): the Rogue's, the Warlock's and the Druid's in Cat Form outlive
   whom they kill: they take hold afresh on the nearest other within 7 m, the Warlock's on two. All tick every second.
+- **Up close** (2026-12-23, `IDENTITY.close`): from level 10, three classes who must stand in a boss's reach hold up there,
+  each in its own way. The **Warrior** takes 10% less, and less still the more he's hurt (45% less at half health, 80% with
+  none left). The **Paladin** takes 38% less, and his auto attacks hit twice as hard. The **Rogue** has 27% more chance to dodge,
+  gets 7% of full health back with every blow dodged, and takes half of whatever a blow does past 11% of it.
 - **Pack leaders** (Steve 2026-12-23, `LEADER`): from level 8, three in ten whole packs of three or more come with a tougher one: ×2.6
   health, ×2 XP, a little bigger, its frame an elite's. About every 9 s it winds up a **Crushing Blow** for 2.2 s, its cast bar up and a red
   ring filling round it (3.4 m), for three times its blow. Stun or interrupt it, step out, or take it on a shield. The rest of the pack
@@ -2503,7 +2507,9 @@ away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in t
 |---|---|
 | basilisk | Crystal Burst |
 | turtle | Withdraw, Shell Slam |
-| spiderlurker, spider | Hatch, Venom Spit |
+| spiderlurker | Hatch, Venom Spit |
+| spider | Hatch, Venom Spit |
+| tarantula | Hatch, Venom Spit |
 | raptor, velociraptor | Pounce, Shrill Cry |
 | gorilla | Thunderclap, Chest Pounding |
 | yeti | Horn Rush, Icefall |
@@ -2924,8 +2930,9 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Sandhive Ambusher | 320 | 19 | 1.05 s | 6 | The silithids' ambusher, leading the bigger swarms from the second tier on: high on long legs of broad serrated crimson chitin plates, wing covers standing in a tall spiked triangle, striped black, two serrated scythes held up like a mantis's; a slow, wide double cut (2.1 m). Can't be interrupted |
 | Sandhive Stinger | 85 | 8 | 0.7 s | 2 | The silithids' wasp, hovering over the swarms: upright, facing you, its head on top, four spotted orange wings raised in a V, green flared shoulder plates over long black bladed arms spread wide, a dark banded abdomen hanging straight down to a needle sting; quick, darts in and stings. Hitting it interrupts it |
 | Sandsting Scorpid | 230 | 15 | 0.95 s | 4 | The desert's scorpids, in twos to fours: lilac shell with dark spots, huge pincers, the sting whipping over its head (a 1.6 m reach). Can't be interrupted |
-| Shadeweb Widow | 200 | 14 | 1 s | 4 | Ferallas's spider (the cave's until 2026-12-16): glossy blue-black, red marks on its back; a slow venomous lunge. Can't be interrupted |
-| Thornleg Lurker | 260 | 16 | 0.95 s | 5 | Moonwood's spider, in nests: banded lime and cream, its thick legs bristling with short spines; about the widow's size, a heavy lunge (1.6 m). Can't be interrupted |
+| Shadeweb Widow | 200 | 14 | 1 s | 4 | The smooth, long-legged spider, wherever WoW's zones have it, in that zone's colours: black with a red mark (Duskwood, Tirisfal, Howling Fjord), pale (the Hinterlands, Deadwind, the Western Plaguelands), amber (the Wetlands, Silithus), green (Dustwallow), blue glass (Searing Gorge, Lower Blackrock Spire), black and ember (Zul'Drak); a slow venomous lunge. Can't be interrupted |
+| Thornleg Lurker | 260 | 16 | 0.95 s | 5 | The spider with thick, spiky legs, in its zone's colours as WoW's: lime (Teldrassil, Stonetalon, the Swamp of Sorrows, Hillsbrad and the rest), grey (Ashenvale, Moonglade, Arathi), orange (Redridge, Dustwallow), dark red (Loch Modan, Silverpine, Azshara), bone (Icecrown); a heavy lunge. Can't be interrupted |
+| Shagmane Tarantula | 270 | 16 | 0.95 s | 5 | The round, shaggy spider: orange (Elwynn), molten (Searing Gorge), maroon (Silithus, Loch Modan); a heavy lunge. Can't be interrupted |
 | Bog Frog | 70 | 6 | 0.7 s | 1 | The swamp's: hops in, a tongue-lash. Hitting it interrupts it |
 | Marsh Wasp | 50 | 5 | 0.55 s | 2 | The swamp's: very fast and fragile, a sting. Hitting it interrupts it |
 | Bogscale Adder | 140 | 13 | 0.95 s | 4 | The swamp's adders, in twos and threes: a long banded ground snake (brick red, cream rings edged black), the front raised, a broad viper's head; draws back and lunges (a 1.9 m reach). Hitting it interrupts it |

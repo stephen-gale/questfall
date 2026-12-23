@@ -88,7 +88,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 |---|---|---|---|---|---|
 | plains | Narg the Taskmaker | Narg the Taskmaster | kobold | kobold | grey-brown fur, blue clothes, pink snout, candle pack |
 | plains | Gog Fatcandle | Gug Fatcandle | kobold | kobold | red-brown clothes, bright pink snout, candle pack |
-| plains | Mother Fangs | Mother Fang | spiderlurker | spider | thin legs, brown all over |
+| plains | Mother Fangs | Mother Fang | tarantula | spider | thin legs, brown all over |
 | plains | Morgayne the Sly | Morgaine the Sly | woodbandit | woodbandit | dark brown leathers, red mask |
 | plains | Thuras Lightfingers | Thuros Lightfingers | woodbandit | woodbandit | ochre and brown leathers, red mask, steel shoulders |
 | plains | Griff Swiftbite | Gruff Swiftbite | gnoll | gnoll | orange-red crest and back, grey face and arms, spotted |
@@ -98,7 +98,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | plains | Lamepaw the Whimperar | Lamepaw the Whimperer | wolf | worg | blue-grey, a brown mane |
 | plains | Matriarch Bristlefurr | Matriarch Bristlefur | bear | bear | grey-brown |
 | plains | Snoot the Rootar | Snoot the Rooter | boar | boar | orange-brown, pale belly |
-| plains | Tarantiss | Tarantis | spiderlurker | spider | green, yellow bars |
+| plains | Tarantiss | Tarantis | tarantula | spider | green, yellow bars |
 | plains | Terrapiss | Terrapis | murloc | turtle | grey-green shell, pink rim |
 | plains | Bushytail | Bushtail | wolf | rarefox | bright sky-blue fox, white muzzle |
 | haunted | Commander Felstorm | Commander Felstrom | minion | brute | horned helm, great silver plate edged black and gold, bone face |
@@ -106,7 +106,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | haunted | Nefuru | Nefaru | worgen | worgencaster | near black, a long black gown |
 | haunted | Lord Malathrum | Lord Malathrom | ghoul | ghoul | bone white, arms and shins blood red |
 | haunted | Lupus | Lupos | wolf | wolf | white, a teal shine |
-| haunted | Naraxes | Naraxis | spiderlurker | spider | black legs, a bright green head and body |
+| haunted | Naraxes | Naraxis | spider | spider | black legs, a bright green head and body |
 | haunted | Elizah | Eliza | zombie | banshee | pale blue gown |
 | haunted | Marina DeSirruss | Marina DeSirrus | woodbandit | woodbandit | grey-blue waistcoat and jeans |
 | haunted | Marrus | Marus | worgen | worgen | blue-grey fur, green waistcoat |
@@ -123,8 +123,8 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | westfall | Brainwashed Nobel | Brainwashed Noble | woodbandit | woodbandit | black coat, white hair |
 | westfall | Foe Reaper 4001 | Foe Reaper 4000 | harvestgolem | harvestwatcher | blue-grey iron |
 | westfall | Marisa du'Page | Marisa du'Paige | woodbandit | woodbandit | black leathers |
-| redridge | Chattar | Chatter | spiderlurker | raretarantula | maroon all over |
-| redridge | Chittar | Chitter | spiderlurker | raretarantula | dark chocolate brown, near-black joints |
+| redridge | Chattar | Chatter | spiderlurker | tarantula | maroon all over |
+| redridge | Chittar | Chitter | spiderlurker | tarantula | dark chocolate brown, near-black joints |
 | redridge | Kazan | Kazon | orc | orc | grey-brown skin, dark overalls, great tan boots |
 | redridge | Ribchasar | Ribchaser | gnoll | gnoll | pale grey, dark spots, steel shoulders |
 | redridge | Roth the Silent | Rohh the Silent | gnoll | gnoll | lilac-grey, dark crest, red-brown bracers |
@@ -132,7 +132,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | redridge | Boulderhart | Boulderheart | boar | giant | red sandstone, teal moss |
 | redridge | Seeker Aqualonn | Seeker Aqualon | boar | waterelemental | sea green |
 | redridge | Snarlflair | Snarlflare | blackwhelp | blackdrake | black, orange-brown wings |
-| redridge | Gnolleater | Gnollfeaster | spiderlurker | raretarantula | red-brown |
+| redridge | Gnolleater | Gnollfeaster | spiderlurker | tarantula | red-brown |
 | dunmorogh | Bjorn | Bjarn | bear | bear | ivory white, ice on the paws |
 | dunmorogh | Edan the Growler | Edan the Howler | yeti | yeti | blue-black fur, black horns |
 | dunmorogh | Gobblewilt | Gibblewilt | gnome | gnome | green skin, blue-black hair, violet robe |
@@ -160,7 +160,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | wetlands | Garneg Charskul | Garneg Charskull | orc | orc | bright green skin, pale green armour |
 | wetlands | Ma'rok Wyrmscale | Ma'ruk Wyrmscale | orc | orc | tan-green skin, emerald armour trimmed red-brown |
 | wetlands | Gnawbane | Gnawbone | gnoll | gnollbrute | tan with a spotted back, pale plate |
-| wetlands | Leech Spinner | Leech Widow | spiderlurker | spider | thin legs, acid green on black |
+| wetlands | Leech Spinner | Leech Widow | spider | spider | thin legs, acid green on black |
 | wetlands | Razormaul Matriarch | Razormaw Matriarch | raptor | raptor | ochre-yellow, teal stripes |
 | wetlands | Sludgin | Sludginn | tarooze | tarooze | violet-grey slime, a pale dragon skull |
 | wetlands | Chopps | Chops | crocolisk | crocolisk | brown-black, grey belly |
@@ -184,7 +184,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | arathi | Nimor the Slayer | Nimar the Slayer | foresttroll | foresttroll | dark green skin, a brown crest |
 | arathi | Darbel Montross | Darbel Montrose | shadowmage | banditmage | dark hair, red and black robe |
 | arathi | Snuffels | Snuffles | wolf | raremastiff | grey-tan mastiff |
-| arathi | Zorne | Zorn | spiderlurker | raretarantula | lime green and black |
+| arathi | Zorne | Zorn | spiderlurker | spiderlurker | lime green and black |
 | arathi | Glints | Glint | spiderlurker | rareshalespider | grey-blue rock, yellow crystals |
 | arathi | Sweey | Swee | bear | rarewarboar | rust-brown, blue-steel plates |
 | arathi | Cackler | Cackle | raptor | rareeagle | white parrot-green, black beak |
@@ -249,7 +249,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | tirisfal | Rassan the Needler | Ressan the Needler | bat | bat | dusty pink |
 | tirisfal | The Lost Soul | Lost Soul | banshee | banshee | lilac gown, blue-violet hair |
 | tirisfal | Tormented Spectre | Tormented Spirit | banshee | banshee | white gown, blue-white hair |
-| tirisfal | Sri'skalk | Sri'skulk | spiderlurker | spider | violet-black, a red mark |
+| tirisfal | Sri'skalk | Sri'skulk | spider | spider | violet-black, a red mark |
 | tirisfal | Bain | Bayne | worg | plaguehound | mauve, a blue mane |
 | tirisfal | Blightskuller | Blightsculler | murloc | threshadon | yellow-brown |
 | tirisfal | Bonechewar | Bonechewer | zombie | vulture | dusky violet |
@@ -326,17 +326,17 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | badlands | 7:TX | 7:XT | wargolem | rarerammachine | blue steel machine, tan plates |
 | searinggorge | Faulty War Golum | Faulty War Golem | wargolem | wargolem | red stone, pink runes |
 | searinggorge | Highlord Mastragonde | Highlord Mastrogonde | duskzealot | duskdoomsayer | dark plum robe, a green-tipped spear |
-| searinggorge | Rekk'talac | Rekk'tilac | spiderlurker | spiderlurker | molten: orange fire, black cracks |
+| searinggorge | Rekk'talac | Rekk'tilac | tarantula | spiderlurker | molten: orange fire, black cracks |
 | searinggorge | Skald | Scald | golemling | golemling | yellow-orange fire, a black tail |
 | searinggorge | Slave Master Blackhart | Slave Master Blackheart | ironguard | ironguard | black plate edged blood red, one white shoulder |
-| searinggorge | Aviss | Avis | spiderlurker | velociraptor | blue-grey |
+| searinggorge | Aviss | Avis | tarantula | velociraptor | blue-grey |
 | searinggorge | Scorpox | Scorpoxx | sailback | scorpid | slate and bronze |
 | searinggorge | Snipz | Snips | sailback | scorpid | dark brown, embers |
 | searinggorge | Slavermaws | Slavermaw | sailback | trex | orange, dark bars |
 | searinggorge | Smouldar | Smoldar | golemling | rockelemental | black rock, orange bands |
 | searinggorge | Crystalbak | Crystalback | sailback | helboar | violet-blue hide, white spines |
 | searinggorge | Rexus | Rexxus | golemling | raremastiff | tan mastiff, dark muzzle |
-| searinggorge | Hogzila | Hogzilla | spiderlurker | rarewarboar | cream-white boar, black crest, red-marked plates |
+| searinggorge | Hogzila | Hogzilla | tarantula | rarewarboar | cream-white boar, black crest, red-marked plates |
 | searinggorge | Shleipnar | Shleipnarr | golemling | rarefelsteed | black horse, burning hooves |
 | peaks | Deathmawl | Deathmaw | worg | worg | brown-tan, a dark back |
 | peaks | Gorgon'uch | Gorgon'och | ogre | ogremage | two heads, yellow-tan skin, blue cloth |
@@ -573,7 +573,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | crater | Uhk'lock | Uhk'loc | gorilla | gorilla | pale jade green |
 | crater | Gruffe | Gruff | thunderlizard | thunderlizard | mossy green, brown plates |
 | crater | King Moshe | King Mosh | trex | trex | brown-orange and tan |
-| silithus | Gretheir | Gretheer | spiderlurker | spiderlurker | thick bone-grey legs and body |
+| silithus | Gretheir | Gretheer | tarantula | tarantula | shaggy bone-grey legs and body |
 | silithus | Grubthur | Grubthor | borer | borer | orange, banded black |
 | silithus | Huricanien | Huricanian | airelemental | airelemental | dark violet wind, brown bracers |
 | silithus | Krellock | Krellack | scorpid | scorpid | black shell, orange-red spots |
@@ -661,7 +661,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | dragonblight | Tukemoth | Tukemuth | mammoth | mammoth | grey wool, great ivory tusks |
 | grizzly | Arcturus | Arcturis | bear | bear | a pale blue-green spirit |
 | zuldrak | Gondrea | Gondria | frostsaber | frostsaber | a violet spirit, striped |
-| zuldrak | Terror Spanner | Terror Spinner | spiderlurker | spider | thin legs, dark brown |
+| zuldrak | Terror Spanner | Terror Spinner | spider | spider | thin legs, dark brown |
 | sholazar | Loque'nahek | Loque'nahak | frostsaber | frostsaber | tan and cream, dark swirls, blue light |
 | stormpeaks | Skohl | Skoll | wolf | wolf | electric blue, a dark mane, glowing |
 | icecrown | Hildona Deathstealer | Hildana Deathstealer | valkyr | valkyr | spectral teal |

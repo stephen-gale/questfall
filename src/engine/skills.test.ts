@@ -125,6 +125,15 @@ describe('what sets the classes apart', () => {
     expect(mods(fight('druid', 60)).cleaveTargets).toBe(mods(fight('druid', 60, [[0, -1.6]], 'two')).cleaveTargets + IDENTITY.bear);
     expect(mods(fight('druid', 60, [[0, -1.6]], 'two')).bleeds).toBeCloseTo(1 + IDENTITY.cat);
   });
+  it('up close: the Warrior takes less the more he is hurt, the Paladin less throughout, the Rogue slips and rolls with blows', () => {
+    const { level, grit, hurt, faith, evade, slip } = IDENTITY.close, hurtTo = (s: State, share: number) => { s.player.hp = s.player.maxHp * share; return mods(s).taken; };
+    const w = fight('knight', 60); expect(hurtTo(w, 1)).toBeCloseTo(1 - grit); expect(hurtTo(w, 0.5)).toBeCloseTo(1 - (grit + hurt) / 2);
+    expect(mods(fight('paladin', 60)).taken).toBeCloseTo(1 - faith); expect(mods(fight('paladin', level - 1)).taken).toBe(1);
+    const dodges = (l: number) => { const s = fight('rogue', l); s.fx = {}; return mods(s).dodge; }; expect(dodges(level) - dodges(level - 1)).toBeCloseTo(evade, 1);
+    let r = fight('rogue', 60); r.fx = { ...r.fx, dodge: 9 }; r.player.hp = r.player.maxHp * 0.5; Object.assign(r.enemies[0], { state: 'chase', t: 0, cd: 0, token: true });
+    const was = r.player.hp; let ev: GameEvent[] = []; for (let k = 0; k < 300 && !ev.some(e => e.type === 'dodge'); k++) { const o = step(r, idle); r = o.state; ev = o.events; }
+    expect(ev.some(e => e.type === 'dodge')).toBe(true); expect(r.player.hp).toBeGreaterThanOrEqual(was + r.player.maxHp * slip - 1);
+  });
   it('nothing burning is left behind on changing zones, and nobody of theirs is hurt out of reach', () => {
     const s = fight('shaman', 60, [[0, -2], [0, -9]]); const r = run(s, 0.3, 'magmatotem');
     expect(new Set(hits(r.events).filter(e => e.kind === 'bleed').map(e => e.id))).toEqual(new Set([100])); expect(ENEMIES.goblin.radius).toBeLessThan(2);

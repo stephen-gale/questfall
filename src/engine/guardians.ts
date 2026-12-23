@@ -108,9 +108,9 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'heal', name: 'Regrowth', look: 'venom', every: 25, time: 2.6, below: 0.6, share: 0.06 },
     { kind: 'call', name: 'Awaken', look: 'venom', at: [0.65], type: 'treant', n: 2 }] },
   // Stonetalon's Besseleth: Venom Sting, Web.
-  besseleth: { zone: 'canyons', name: 'Besselith', base: 'spider', escort: 'spider', def: { hp: 1200, damage: 25, radius: 0.73, reach: 2.1, windup: 1.05, speed: 3.6 }, moves: [
+  besseleth: { zone: 'canyons', name: 'Besselith', base: 'spiderlurker', escort: 'spiderlurker', def: { hp: 1200, damage: 25, radius: 0.73, reach: 2.1, windup: 1.05, speed: 3.6 }, moves: [
     { kind: 'bolt', name: 'Venom Sting', look: 'venom', every: 8, time: 1.8, hit: 1.3, shot: 'hex', speed: 10 },
-    { kind: 'call', name: 'Hatch', look: 'venom', at: [0.7, 0.35], type: 'spider', n: 3 }] },
+    { kind: 'call', name: 'Hatch', look: 'venom', at: [0.7, 0.35], type: 'spiderlurker', n: 3 }] },
   // Darkshore's Murkdeep: Sunder Armour, his murlocs come out of the sea.
   murkdeep: { zone: 'darkshore', name: 'Murkydeep', base: 'murloc', escort: 'murloc', def: { hp: 1150, damage: 23, radius: 0.56, reach: 2, windup: 0.95, speed: 3.6 }, moves: [
     { kind: 'nova', name: 'Tidal Slam', look: 'water', every: 10, time: 1.4, radius: 4.5, hit: 1.2 },
