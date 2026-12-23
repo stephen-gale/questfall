@@ -1,11 +1,18 @@
 // The zones' maps (src/engine/maps): what Steve's rules ask of every zone's layout (docs/zone-rules.md), all 66 of them.
-import { describe, expect, test } from 'vitest';
+// Each is laid out once and everything asked of it there: a zone's map is the same whatever the seed (the first test),
+// and laying one out is what takes the time, so a new rule for every zone belongs here rather than in a loop of its own.
+import { beforeAll, describe, expect, test } from 'vitest';
 import { MAPS, OPPOSITE, mapRows } from './maps';
-import { BY_WATER, CELL, ZONES, zone, zoneAreas, zoneSeed, type Zone, type ZoneKind } from './world';
+import { BY_WATER, CELL, WORLD, ZONES, dungeonAt, standable, zone, zoneAreas, zoneSeed, type Zone, type ZoneKind } from './world';
 import { chestSpots } from './chests';
 import { placesOf } from './explore';
-import { killQuest } from './talents';
-import { newGame, zoneQuests } from './sim';
+import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
+import { route } from './nav';
+import { killQuest, QUESTS } from './talents';
+import { SIDE_OUT, WALLED, inTown } from './town';
+import { BOSSES, CHEST, SPREAD, VARIANTS, ZONE_LEVEL } from './tuning';
+import { zoneQuests } from './sim';
+import { newGame, run, secs, take, there } from './testkit';
 
 const key = (p: { x: number; z: number }) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
 const reach = (from: string, ok: (k: string) => boolean, diagonal = false) => {
@@ -18,6 +25,7 @@ const lay = (k: ZoneKind): Zone => zone(zoneSeed(7, k));
 test('every vanilla zone and dungeon is a zone: 40 and 26 (Steve, 2026-12-23)', () => {
   expect(ZONES).toHaveLength(66);
   expect(ZONES.filter(k => MAPS[k].dungeon)).toHaveLength(26);
+  expect(Object.keys(ZONE_LEVEL).sort()).toEqual([...ZONES].sort()); // (every one with its level)
   expect(new Set(ZONES.map(k => MAPS[k].name)).size).toBe(66); expect(new Set(ZONES.map(k => MAPS[k].sett)).size).toBe(66);
 });
 
@@ -29,14 +37,104 @@ test('the ways between zones pair up, each on the opposite side (the city\'s asi
   }
 });
 
+test('the city has no chests', () => { expect(chestSpots(zoneSeed(1, 'town'))).toEqual([]); });
+
 describe.each(ZONES)('%s', k => {
-  const m = MAPS[k], z = lay(k), d = z.dungeons[0];
+  const m = MAPS[k];
+  let z!: Zone, d!: Zone['dungeons'][number];
+  beforeAll(() => { z = lay(k); d = z.dungeons[0]; });
+  test('one map, the same whatever the seed (Steve 2026-12-17), under its own name and its settlement\'s', () => {
+    const plain = (v: unknown) => JSON.stringify(v, (_, x) => x instanceof Set ? [...x] : x instanceof Map ? [...x] : x);
+    expect(plain(zone(zoneSeed(101, k))) === plain(z)).toBe(true);
+    expect(z.kind).toBe(k); expect(z.name).toBe(BIOME_LABEL[k]); expect(z.town!.name).toBe(SETTLEMENT_NAME[k]);
+    expect(z.dungeons).toHaveLength(1); expect(d.zone).toBe(k); expect(d.kind).toBe(m.look);
+    expect((d.box.cx1 - d.box.cx0 + 1) * CELL).toBeLessThanOrEqual(WORLD.hw * 2);
+  });
+  test('at least three landmarks (Steve), all placed', () => {
+    const kinds = m.marks.map(x => x[1]).filter(Boolean);
+    expect(kinds.length).toBeGreaterThanOrEqual(3);
+    expect(z.marks!.map(x => x.kind).sort()).toEqual([...kinds].sort());
+  });
+  test('its settlement, where you land: walled where its WoW town is, the flight master inside, gates toward its passes you can walk out of', () => {
+    const t = z.town!;
+    expect([t.wide, t.deep]).toEqual([48, 32]);
+    expect(inTown(t, z.flight.at, -1)).toBe(true); expect(inTown(t, z.start, -1)).toBe(true);
+    expect(Math.hypot(z.flight.at.x - z.start.x, z.flight.at.z - z.start.z)).toBeLessThan(4);
+    expect(t.flight.roost && t.pieces.some(p => p.kind === 'lm_hay_roost')).toBe(true); // (the flight master's gryphon)
+    expect(t.pieces.filter(p => m.dungeon ? /tent/.test(p.kind) : /^t_(home|tavern|blacksmith|church|lumbermill|windmill)_/.test(p.kind)).length).toBeGreaterThanOrEqual(4); // (a dungeon's: a camp of tents at its way in)
+    expect(t.pieces.filter(p => p.kind.startsWith('t_market_'))).toHaveLength(1); expect(t.pieces.filter(p => p.kind.startsWith('t_tavern_'))).toHaveLength(0); // (the city's tavern is the only one: Steve 2026-12-20)
+    expect(t.folk.filter(f => f.giver !== undefined)).toHaveLength(0); // (nor quests: the board's in the city)
+    if (WALLED[k]) expect(t.pieces.some(p => p.kind.startsWith('t_wall'))).toBe(true); else expect(t.pieces.some(p => p.kind.startsWith('t_wall') || p.kind.startsWith('t_tower'))).toBe(false);
+    // (A gate for each pass, where the way to it leaves the settlement (Steve 2026-12-19).)
+    for (const e of z.exits ?? []) {
+      const seen = [...reach(key(e.land), c => d.road!.has(c), true)].map(c => c.split(',').map(Number));
+      expect(t.gates.some(g => seen.some(([x, y]) => Math.hypot((x + 0.5) * CELL - g.at.x, (y + 0.5) * CELL - g.at.z) < 8)), `-> ${e.to}`).toBe(true);
+    }
+    const s = newGame(1, zoneSeed(7, k)); s.enemies = []; s.camps.forEach(c => { c.status = 'cleared'; c.timer = 1e9; });
+    s.player.pos = { ...t.start };
+    expect(inTown(t, run(s, secs(4), { move: SIDE_OUT[t.gates[0].side] }).s.player.pos)).toBe(false);
+    for (const c of z.camps) expect(inTown(t, c, 6)).toBe(false); // (no camp inside or right outside its walls)
+  });
+  test('closed in by its rim, save at a pass', () => {
+    for (let n = 0; n < 40; n++) {
+      const f = n / 40, side = [{ x: WORLD.hw - 2, z: -WORLD.hh + f * 2 * WORLD.hh }, { x: -WORLD.hw + 2, z: -WORLD.hh + f * 2 * WORLD.hh }, { x: -WORLD.hw + f * 2 * WORLD.hw, z: -WORLD.hh + 2 }, { x: -WORLD.hw + f * 2 * WORLD.hw, z: WORLD.hh - 2 }];
+      for (const p of side) if (!z.exits?.some(e => Math.hypot(e.at.x - p.x, e.at.z - p.z) < 8)) expect(standable(z, p)).toBe(false);
+    }
+  });
+  test('its chests\' spots: on open ground and well apart', () => {
+    const spots = chestSpots(zoneSeed(7, k));
+    for (const p of spots) expect(standable(z, p)).toBe(true);
+    for (const a of spots) for (const b of spots) if (a !== b) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThanOrEqual(CHEST.gap);
+  });
+  test('its mobs keep to areas of one kind each, spread apart: its map\'s own and their kind\'s other forms', () => {
+    expect(z.camps.length).toBeGreaterThanOrEqual(40);
+    expect(new Set(z.camps.map(x => x.tier))).toEqual(new Set([0, 1, 2, 3]));
+    const areas = new Map<number, typeof z.camps>();
+    // (Its quiet ground has only a few lone wildlife, LONE: its pockets are what count here.)
+    for (const c of z.camps) if (c.area !== undefined) { expect(c.boss).toBeFalsy(); expect(c.enemies).toHaveLength(1); if (!c.lone) areas.set(c.area, [...(areas.get(c.area) ?? []), c]); }
+    expect(areas.size).toBeGreaterThanOrEqual(7); // (the Scarlet armoury the fewest)
+    expect([...areas.values()].filter(a => a.length >= SPREAD.count - 3).length).toBeGreaterThanOrEqual(areas.size * 0.65); // (the cove's shallows are tight)
+    for (const a of areas.values()) {
+      const tier = Math.max(...a.map(c => c.tier)); expect(a.every(c => c.tier === tier || c.tier === 0)).toBe(true); // (those by the way in to the zone the easiest: WAY_IN)
+      const near = a.map(c => Math.min(...a.filter(o => o !== c).map(o => Math.hypot(o.x - c.x, o.z - c.z))));
+      expect(near.filter(n => n >= SPREAD.gap * 0.5).length).toBeGreaterThanOrEqual(a.length * (k === 'cove' || BY_WATER.includes(a[0].enemies[0]) ? 0.5 : 0.6)); // (the shore is tight)
+    }
+    const of = m.pockets.map(p => p[0]), kin = new Set([...of, ...VARIANTS.filter(v => [...v.kinds, ...v.lead ?? []].some(e => of.includes(e))).flatMap(v => [...v.kinds, ...v.lead ?? []]), ...(of.includes('goblin') ? ['shredder'] : [])]);
+    for (const e of new Set(z.camps.flatMap(x => x.enemies))) expect(kin.has(e), e).toBe(true);
+  });
+  test('its boss waits in his lair, far off, with two of his toughest', () => {
+    const q = QUESTS.find(x => x.kind === 'boss' && x.ground === m.look);
+    if (!q || q.off) return; // (not rebuilt WoW-style yet, so not offered)
+    const s = there(take(newGame(1, 7), q.id, 0, k), k);
+    s.player.pos = { ...z.lairs[k]! };
+    const r = run(s, 2).s;
+    expect(r.enemies.find(e => e.id === r.boss)!.type).toBe(BOSSES[m.look].boss);
+    expect(r.enemies.filter(e => e.type === BOSSES[m.look].escort && e.camp === 0)).toHaveLength(2);
+    expect(Math.hypot(z.lairs[k]!.x - z.start.x, z.lairs[k]!.z - z.start.z)).toBeGreaterThan(100);
+  });
   test('its rows fill its box, and everything there can be walked to', () => {
     const rows = mapRows(m); expect(rows).toHaveLength(m.h); for (const r of rows) expect(r).toHaveLength(m.w);
     const seen = reach(key(z.flight.land), c => d.open.has(c) || !!d.woods?.has(c));
+    // (The sea, lakes' middles and lava can't be walked into; the shallows can.)
+    for (const c of [...d.deep, ...d.lava]) expect(d.open.has(c)).toBe(false);
+    for (const c of d.water) expect(d.open.has(c)).toBe(true);
+    for (const c of d.road!) expect(seen.has(c)).toBe(true);
     for (const p of [...z.camps, ...z.marks!, z.lairs[k]!, ...chestSpots(zoneSeed(7, k)), ...(z.exits ?? []).map(e => e.land)]) expect(seen.has(key(p)), `${Math.round(p.x)},${Math.round(p.z)}`).toBe(true);
     expect(chestSpots(zoneSeed(7, k))).toHaveLength(6);
     expect(placesOf(z).length).toBeGreaterThanOrEqual(5);
+  });
+  test('from the flight point the guide finds a way to the lair and every area of mobs, no leg of it through a wall', () => {
+    expect(standable(z, z.start)).toBe(true);
+    const one = new Map(z.camps.map(c => [c.area, c])); // (a camp of each: that every one can be walked to is checked above)
+    for (const t of [z.lairs[k]!, ...one.values()]) {
+      const r = route(z, z.start, [t]); expect(r).not.toBeNull();
+      let at = z.start, clear = true;
+      for (const p of r!.way) {
+        for (let n = 1; n <= 20; n++) { const q = { x: at.x + (p.x - at.x) * n / 20, z: at.z + (p.z - at.z) * n / 20 }; if (dungeonAt(z, q) ? !d.open.has(key(q)) : n === 20 && !standable(z, q)) clear = false; }
+        at = p;
+      }
+      expect(clear, `${Math.round(t.x)},${Math.round(t.z)}`).toBe(true);
+    }
   });
   test('its roads are joined up and end only at somewhere', () => {
     if (m.dungeon) { expect(d.road!.size).toBe(0); return; }

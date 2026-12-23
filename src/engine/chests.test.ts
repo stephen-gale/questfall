@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { chestSpots } from './chests';
 import { chestNear, hereKind, newGame, step } from './sim';
 import { CHEST, TICK } from './tuning';
-import { ZONES, zone, zoneSeed, standable } from './world';
 import type { GameEvent, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -13,17 +12,6 @@ const run = (s: State, ticks: number, input: Partial<Input> = {}) => {
 };
 
 describe('treasure chests', () => {
-  it('every wild zone has its spots, on open ground and well apart; the city none', () => {
-    expect(chestSpots(zoneSeed(1, 'town'))).toEqual([]);
-    for (const k of ZONES) {
-      const seed = zoneSeed(1, k), spots = chestSpots(seed);
-      expect(spots.length, k).toBeGreaterThanOrEqual(3);
-      for (const p of spots) expect(standable(zone(seed), p), k).toBe(true);
-      for (const a of spots) for (const b of spots) if (a !== b) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThanOrEqual(CHEST.gap);
-      expect(chestSpots(seed)).toBe(spots); // (the same every time)
-    }
-  });
-
   it('one appears at a spot, opens for a green or blue, then after its wait comes back somewhere else', () => {
     let s = newGame(1);
     const k = hereKind(s);

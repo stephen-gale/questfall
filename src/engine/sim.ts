@@ -1,5 +1,6 @@
 // The whole fight, as pure functions: step(state, input) advances one fixed tick and returns the new state plus what
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
+import { clone } from './clone';
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ARMED, ARPG, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
@@ -1140,7 +1141,7 @@ export function inRangeFor(s: State, want: AbilityId): boolean {
 
 /** Advance one tick. */
 export function step(prev: State, input: Input): { state: State; events: GameEvent[] } {
-  const s: State = structuredClone(prev);
+  const s: State = clone(prev);
   const ev: GameEvent[] = [];
   bagRoom = input.bagRoom ?? (input.bagFull ? 0 : Infinity);
   s.tick++;

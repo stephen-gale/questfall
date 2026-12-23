@@ -22,7 +22,7 @@ each decision is in `docs/design.md`.
 5. **Where the WoW zone's best-known town is** (2026-12-17, again 2026-12-19). A dungeon's is a camp of tents at its way in.
 6. **Walled only where its WoW town is** (`WALLED` in `town.ts`); otherwise just banners at its gates (2026-12-17).
 7. **A gate where each road to a pass leaves it**: on the side the way out really goes, not only the side the pass lies
-   toward (2026-12-19). Each gate's road runs straight out a few cells before it may turn (`GATE_ROAD`) (`sim.test.ts`,
+   toward (2026-12-19). Each gate's road runs straight out a few cells before it may turn (`GATE_ROAD`) (`maps.test.ts`,
    "every wild zone has a small settlement").
 8. Inside: a flight master and his gryphon, a market, at least four buildings. No quest
    givers and no inn: both are the city's alone (2026-12-20).
@@ -50,7 +50,7 @@ each decision is in `docs/design.md`.
     KayKit look, no textured packs. Frame rate comes first: prefer ground texture to geometry.
 
 ### Landmarks
-19. **At least 3 landmarks** (the map's `marks`; `landmarks.test.ts`), each reached by a road, under its WoW name (2026-12-23).
+19. **At least 3 landmarks** (the map's `marks`; `maps.test.ts`), each reached by a road, under its WoW name (2026-12-23).
 20. Landmarks sit where their WoW counterparts sit relative to the town and the exits, as closely as the grid allows
     (2026-12-19).
 
@@ -68,7 +68,7 @@ each decision is in `docs/design.md`.
 25. **Pockets, not scatter**: each kind lives in one named area round its landmark, as lone wanderers spread out, not
     packs (2026-12-16/18). A third to a half of the map is quiet ground with only a few wildlife (2026-12-17).
 26. **Danger rises with distance from the settlement**: tier 0 beside it, up to 3 far out; the boss's lair far out
-    (`maps.test.ts`; `sim.test.ts`, "nearest camps are the easiest").
+    (`maps.test.ts`).
 27. **Mobs keep their zone's levels**, not yours (2026-12-18). Murlocs only by water (2026-12-17; `maps.test.ts`).
 28. **Enough of a quest's mob in one area** to finish it there, with a quarter to spare (2026-12-18; `maps.test.ts`).
 29. Respawns are by time, not distance (2026-12-17).
@@ -80,8 +80,7 @@ each decision is in `docs/design.md`.
 32. **Only WoW's own kinds of objective**, and only fighting ones: slay, collect from bodies, Wanted, a boss at his lair.
 33. A quest's words must fit every zone it can turn up in (`src/engine/story.ts`): no naming one zone's country.
 34. **No time pressure**: nothing earned runs out with time (`docs/design.md`).
-35. **Never two quests on the same mobs in a row** (2026-12-19; `sim.test.ts`, "a giver's next quest is never on the
-    mobs of the one before"): a giver's next quest is on other mobs (after an errand, other than the quest before it too),
+35. **Never two quests on the same mobs in a row** (2026-12-19; the follow-ups of a settlement's giver, `freshQuest`: the city's board doesn't check it yet): a giver's next quest is on other mobs (after an errand, other than the quest before it too),
     and where there's a choice the three givers aren't on the same mobs at once.
 
 ## Shipping
