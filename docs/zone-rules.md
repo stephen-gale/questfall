@@ -80,7 +80,8 @@ each decision is in `docs/design.md`.
 32. **Only WoW's own kinds of objective**, and only fighting ones: slay, collect from bodies, Wanted, a boss at his lair.
 33. A quest's words must fit every zone it can turn up in (`src/engine/story.ts`): no naming one zone's country.
 34. **No time pressure**: nothing earned runs out with time (`docs/design.md`).
-35. **Never two quests on the same mobs in a row** (2026-12-19; the follow-ups of a settlement's giver, `freshQuest`: the city's board doesn't check it yet): a giver's next quest is on other mobs (after an errand, other than the quest before it too),
+35. **Never two quests on the same mobs in a row** (2026-12-19; `quests.test.ts`, "never the same mobs twice in a set"): the city's board never holds two on the same
+    mobs, nor any of the set before (`stockBoard`); a giver's next quest is on other mobs (after an errand, other than the quest before it too),
     and where there's a choice the three givers aren't on the same mobs at once.
 
 ## Shipping

@@ -384,7 +384,11 @@ export function stockBoard(s: State) {
     stock(s, k, seed);
     // (Only fighting ones: another drawn in place of an errand or a gathering; then the zone's first kept, alone.)
     for (const g of s.givers) if (g.where === k && g.status === 'offer') for (let n = 0; n < BOUNTY.tries && !BOUNTY.kinds.includes(questDef(s, g.quest).kind); n++) { const q = freshQuest(s, k, seed); if (!q) break; usedIn(s, k).push(q); g.quest = q; }
-    const one = s.givers.find(g => g.where === k && BOUNTY.kinds.includes(questDef(s, g.quest).kind));
+    // (Never on the mobs of one on the board already, nor of the set before (Steve 2026-12-19: "slay kobolds then next loot
+    // candle sticks from them"): if all of this zone's are, another zone's drawn instead, while there are tries left.)
+    const known = [...s.givers.filter(g => g.where !== k).map(g => g.quest), ...s.recent.quests.slice(0, BOUNTY.board)], mobs = new Set(known.flatMap(id => QUESTS.find(q => q.id === id)?.from ?? []));
+    const fit = s.givers.filter(g => g.where === k && BOUNTY.kinds.includes(questDef(s, g.quest).kind));
+    const one = fit.find(g => !questDef(s, g.quest).from.some(e => mobs.has(e))) ?? (tries > BOUNTY.fresh ? fit[0] : undefined);
     s.givers = s.givers.filter(g => g.where !== k || g === one);
     if (one) delete one.rewards; // (no rewards to pick: an item falls out of the board)
   }

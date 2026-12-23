@@ -333,6 +333,26 @@ describe('bounties (Last Stand, as Diablo 3\'s)', () => {
   });
 });
 
+describe('the board and the mobs its quests are on', () => {
+  it('never the same mobs twice in a set, nor again in the next (Steve 2026-12-19)', () => {
+    for (const level of [1, 12, 40, 60]) for (let seed = 1; seed <= 15; seed++) {
+      let s = newGame(seed, zoneSeed(7, 'town'), { level }), before: string[] = [];
+      const at = boardAt(s)!; s.player.pos = { x: at.x, z: at.z + 2 };
+      for (let set = 0; set < 5; set++) {
+        expect(s.givers).toHaveLength(BOUNTY.board);
+        const mobs = s.givers.flatMap(g => [...new Set<string>(questDef(s, g.quest).from)]), where = `level ${level}, seed ${seed}, set ${set}: ${s.givers.map(g => g.quest)}`;
+        expect(new Set(mobs).size, where).toBe(mobs.length);
+        expect(mobs.filter(m => before.includes(m)), where).toEqual([]);
+        before = mobs;
+        s = run(s, 1, { board: 'town' }).s;
+        for (const g of s.givers) { g.have = questDef(s, g.quest).need; g.status = 'done'; }
+        s = run(s, 1, { board: 'town' }).s;
+        s = run(s, 1, { visit: 'trainer' }).s; // (an errand between sets, if there's one)
+      }
+    }
+  });
+});
+
 describe('the quest log', () => {
   it('one can be given up from the log, anywhere, its count lost', () => {
     const s = take(arena(), 'ears', 3);
