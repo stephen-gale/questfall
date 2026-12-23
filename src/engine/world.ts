@@ -11,6 +11,7 @@ import { SETTLES } from './settlements';
 import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, WALLED, inTown, layTown, type Side, type Town } from './town';
 import { giverOf } from './story';
 import { QUESTS, killQuest } from './talents';
+import { dressOf, dungeonFloor, dungeonProps } from './dungeons';
 import { farmFields, markRadius, placeMarksAt, type Mark, type MarkKind } from './landmarks';
 import { layMap, MAPS, mapOf, OPPOSITE, type HallStyle, type ZoneExit, type ZoneId } from './maps';
 
@@ -704,6 +705,8 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   // (And the city's road out of its north gate, between the statues: kept clear of the woods.)
   const mid = { x: x0 + CELL / 2, z: z0 + CELL / 2 }, valley = z.kind === 'town' && z.exits?.some(e => segDist(mid, e.land, e.at) < GRAND.across + 4);
   if (z.town && (valley || inTown(z.town, mid, 3))) { const c = [...paved(z, cx, cz), ...(z.townCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c; }
+  const own = z.dungeons[0]?.dungeon ? dressOf(z.kind) : undefined; // (a dungeon with its own scenery: dungeons.ts)
+  if (own && dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) { const c = [...dungeonProps(z, z.dungeons[0], own, cx, cz, rnd, !!z.siteClear?.has(`${cx},${cz}`)), ...(z.siteCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c; }
   if (dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) {
     const k = `${cx},${cz}`, mark = z.siteClear?.has(k) && dungeonAt(z, { x: x0 + 2, z: z0 + 2 })!.open.has(k); // (a landmark's ground: its pieces only)
     const c = [...(mark ? paved(z, cx, cz) : grow(dungeonAt(z, { x: x0 + 2, z: z0 + 2 }), cx, cz, fitLow(caveProps(z, cx, cz, rnd)))), ...(z.siteCells.get(k) ?? [])]; propCache.set(key, c); return c;
@@ -924,11 +927,14 @@ const HALL_DRESS: Record<HallStyle, { wall: [string, number][]; floor: [string, 
   temple: { wall: [['mk_pot', MK], ['hw_post_skull', HW * 1.1], ['hw_skull_candle', HW], ['rubble_half', RUIN_SCALE * 0.6]], floor: [['hw_skull', HW], ['mk_pot', MK], ['rubble_half', RUIN_SCALE * 0.5]], pillar: 'column' },
   blackrock: { wall: [['mk_anvil', MK], ['rb_iron_l', RB], ['mk_weaponstand', MK], ['mk_barrel', MK], ['mk_chain', MK]], floor: [['rb_stone_s', RB * 0.7], ['hw_bone_a', HW], ['rb_iron', RB * 0.6]], pillar: 'pillar' },
   scourge: { wall: [['hw_coffin', HW * 0.45], ['hw_skull_candle', HW], ['hw_candles', HW], ['mk_cauldron', MK]], floor: [['hw_bone_a', HW], ['hw_ribcage', HW * 1.2], ['hw_skull', HW]], pillar: 'pillar' },
+  titan: { wall: [['rubble_half', RUIN_SCALE * 0.7], ['mk_pot', MK]], floor: [['rubble_half', RUIN_SCALE * 0.5]], pillar: 'pillar_dec' },
+  elven: { wall: [['rubble_half', RUIN_SCALE * 0.7], ['mk_pot', MK]], floor: [['rubble_half', RUIN_SCALE * 0.5]], pillar: 'column' },
   sunk: { wall: [['rubble_half', RUIN_SCALE * 0.7], ['mk_pot', MK], ['sw_reed_4', 1.8]], floor: [['rubble_half', RUIN_SCALE * 0.5], ['sw_reed_3', 2.2]], pillar: 'column' },
 };
 /** A hall's floor under its landmarks and its camp, where nothing else of its own is put. */
 function paved(z: Zone, cx: number, cz: number): Prop[] {
-  const d = z.dungeons[0], k = `${cx},${cz}`;
+  const d = z.dungeons[0], k = `${cx},${cz}`, own = d?.dungeon ? dressOf(z.kind) : undefined;
+  if (own) return dungeonFloor(z, d, own, cx, cz);
   return d?.hall && d.open.has(k) && !d.water.has(k) ? [{ kind: `hall_${d.hall}_floor_tile`, x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL, rot: 0, scale: 1, r: 0 }] : [];
 }
 /** A hall dungeon's scenery for one cell (`Cave.hall`): a tiled floor (bare where it's under water), stone walls in the

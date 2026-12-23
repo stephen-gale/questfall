@@ -19,6 +19,7 @@ import { effects, windOf, windy } from './gfx';
 import { heightAt } from './terrain';
 import { Pool, tiles, type Eye } from './cull';
 import type { HallStyle } from '../engine/maps';
+import { dressOf } from '../engine/dungeons';
 import { CELL, WORLD, cellProps, openness, zone, zoneKind, type Prop } from '../engine/world';
 
 const CHUNK = 48; // metres; 12 × 12 scenery cells (bigger chunks, fewer draw calls: 48 m cut them by a fifth with no change on screen, Steve 2026-12-19)
@@ -125,7 +126,7 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   // A dungeon's halls (world.ts hallProps), each style's stone in its own colour (its floor darker, and kept off the browns
   // paint.ts takes for wood).
   ...Object.fromEntries(Object.entries({
-    keep: [0.72, 0.76, 0.86], gaol: [0.8, 0.78, 0.74], tinker: [0.78, 0.9, 0.82], scarlet: [1.12, 0.86, 0.8], temple: [0.86, 0.86, 0.66], blackrock: [0.46, 0.4, 0.4], scourge: [0.6, 0.74, 0.66], sunk: [0.62, 0.84, 0.94],
+    keep: [0.72, 0.76, 0.86], gaol: [0.8, 0.78, 0.74], tinker: [0.78, 0.9, 0.82], scarlet: [1.12, 0.86, 0.8], temple: [0.86, 0.86, 0.66], blackrock: [0.46, 0.4, 0.4], scourge: [0.6, 0.74, 0.66], sunk: [0.62, 0.84, 0.94], titan: [0.96, 0.84, 0.62], elven: [0.86, 0.86, 0.94],
   } as Record<HallStyle, [number, number, number]>).flatMap(([st, mul]) => ['wall', 'wall_broken', 'wall_arched', 'pillar', 'pillar_dec', 'column', 'floor_tile'].map(k => [`hall_${st}_${k}`, { file: k, mul: k === 'floor_tile' ? (st === 'scarlet' ? [0.64, 0.59, 0.61] : st === 'temple' ? [0.55, 0.64, 0.54] : mul.map(c => c * 0.67)) as typeof mul : mul }]))),
   dl_dead: { file: 'un_dead_1', colour: { Wood: [0.42, 0.41, 0.39] } },
   dl_dead_b: { file: 'un_dead_2', colour: { Wood: [0.34, 0.33, 0.32] } },
@@ -279,6 +280,16 @@ function matt(m: THREE.Material): THREE.Material {
   return new THREE.MeshLambertMaterial({ name: s.name, color: s.color, map: s.map, emissive: s.emissive, emissiveIntensity: s.emissiveIntensity, emissiveMap: s.emissiveMap, alphaMap: s.alphaMap,
     vertexColors: s.vertexColors, flatShading: s.flatShading, side: s.side, transparent: s.transparent, opacity: s.opacity, alphaTest: s.alphaTest, depthWrite: s.depthWrite });
 }
+/** A dungeon's pieces (scripts/dungeons.mjs) carry what glows in them as corners of no alpha, so each is one mesh and one
+ *  draw: those burn in their own colour, the dark and the distance leaving them be. */
+function glowing(mat: THREE.Material) {
+  const before = mat.onBeforeCompile.bind(mat);
+  mat.onBeforeCompile = (sh, r) => {
+    sh.fragmentShader = '#define SELF_LIT\n#define OWN_GLOW\n' + sh.fragmentShader.replace('#include <common>', '#include <common>\nfloat selfLit = 0.0; vec3 ownGlow = vec3(0.0);')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n  selfLit = 1.0 - vColor.a; diffuseColor.a = 1.0; ownGlow = pow(vColor.rgb, vec3(0.45)); // (as built, before the painted detail)');
+    before(sh, r);
+  };
+}
 const partsCache = new Map<string, { geometry: THREE.BufferGeometry; material: THREE.Material; matrix: THREE.Matrix4 }[]>();
 function parts(kind: string, g: GLTF) {
   let p = partsCache.get(kind);
@@ -308,8 +319,10 @@ function parts(kind: string, g: GLTF) {
     // (Painted detail over the flat colours: paint.ts. Its own material per kind, as built and grown things differ.)
     const role = paintRole(bare(kind), al?.file ?? kind), painted = !isGear(bare(kind));
     if (painted) { material = material.clone(); paintDetail(material, role); }
-    seeThrough(material, role !== 'built'); // (the ring cuts trees and rocks, not roofs and walls: a building half cut away looks broken)
-    if (painted) material.customProgramCacheKey = () => `see-paint-${role}`;
+    const dungeon = kind.startsWith('dg_');
+    if (dungeon) glowing(material);
+    seeThrough(material, role !== 'built' || (dungeon && /_(block|col|wall)/.test(kind))); // (the ring cuts trees and rocks, not roofs and walls: a building half cut away looks broken)
+    if (painted) { const own = `see-paint-${role}${dungeon ? '-glow' : ''}${material.userData.ring ? '-ring' : ''}`; material.customProgramCacheKey = () => own; }
     const wind = windOf(al?.file ?? kind); // (trees, bushes and grass sway: gfx.ts)
     if (wind) windy(material, wind);
     const matrix = m.matrixWorld.clone();
@@ -778,11 +791,11 @@ export class WorldView {
     const kinds = [...new Set(list.map(p => p.kind))].filter(k => !k.startsWith('_')); // (`_`: invisible, the town walls' collision)
     void Promise.all(kinds.map(k => loadProp(k).then(g => [k, g] as const))).then(loaded => {
       if (this.chunks.get(key) !== chunk) return; // dropped while loading
-      const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), hall = !!zone(this.seed).dungeons[0]?.hall; // (a hall's landmarks stand on its tiles)
+      const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), hall = !!zone(this.seed).dungeons[0]?.hall, level = hall || dressOf(zoneKind(this.seed))?.build === 'houses'; // (a hall's landmarks stand on its tiles)
       for (const [kind, g] of loaded) {
         const mine = list.filter(p => p.kind === kind);
         parts(kind, g).forEach((part, i) => {
-          const at = mine.map(p => new THREE.Matrix4().compose(new THREE.Vector3(p.x, (kind.startsWith('hall_') ? (kind.endsWith('floor_tile') ? 0.045 : 0) : hall && kind.startsWith('lm_') ? 0.09 : LIFT[kind] ?? 0), p.z), q.setFromAxisAngle(up, p.rot), new THREE.Vector3(p.scale, p.scale * (p.sy ?? 1), p.scale)).multiply(part.matrix));
+          const at = mine.map(p => new THREE.Matrix4().compose(new THREE.Vector3(p.x, (kind.startsWith('hall_') ? (kind.endsWith('floor_tile') ? 0.045 : 0) : kind.startsWith('dg_') ? (/_floor[23]?$/.test(kind) ? 0.085 : level ? 0.09 : 0) : hall && kind.startsWith('lm_') ? 0.09 : LIFT[kind] ?? 0), p.z), q.setFromAxisAngle(up, p.rot), new THREE.Vector3(p.scale, p.scale * (p.sy ?? 1), p.scale)).multiply(part.matrix));
           // Only things taller than the knight's waist cast shadows (grass, bones, pebbles and tiles don't: the shadow
           // pass draws everything again, so small casters cost a lot for nothing you'd notice). Flat things receive them.
           if (!part.geometry.boundingBox) part.geometry.computeBoundingBox();
@@ -790,7 +803,7 @@ export class WorldView {
           if (kind.startsWith('hall_') && kind.endsWith('floor_tile')) levelTile(part.geometry);
           const name = `${kind}|${i}`;
           let pool = this.pools.get(name);
-          if (!pool) this.pools.set(name, pool = new Pool(part.geometry, part.material, kind, this.group, { cast: false, receive: kind.endsWith('floor_tile') || kind.startsWith('rubble') }));
+          if (!pool) this.pools.set(name, pool = new Pool(part.geometry, part.material, kind, this.group, { cast: false, receive: kind.endsWith('floor_tile') || /^dg_.*_floor/.test(kind) || kind.startsWith('rubble') }));
           pool.fades = !!part.material.userData.ring;
           pool.add(key, at, tall > SHADOW_HEIGHT && !kind.startsWith('f_grass') && !kind.endsWith('floor_tile'));
         });

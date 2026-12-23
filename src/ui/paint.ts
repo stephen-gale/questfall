@@ -180,6 +180,10 @@ export type Role = 'built' | 'hall' | 'rock' | 'plant' | 'plain' | 'auto';
 export function paintRole(kind: string, file: string): Role {
   const k = `${kind} ${file}`;
   if (kind.startsWith('hall_')) return /pillar|column/.test(kind) ? 'plain' : 'hall'; // (a dungeon's halls: courses of blocks up their walls, flagstones underfoot)
+  if (kind.startsWith('dg_')) { // (the dungeons' own, already coloured face by face: dungeonkit.py)
+    if (/^dg_[a-z]+_(wall|low|floor)/.test(kind)) return 'hall';
+    return /^dg_(rfc|wc|dm|mar)_(rock|falls|landslide)/.test(kind) ? 'rock' : /_(col|thorn|bones|ribs|bones|web|cocoon|crystal|eggs|orange|purple)/.test(kind) ? 'plain' : 'built';
+  }
   if (/^t_/.test(kind)) return /oak|tree/.test(kind) ? 'plant' : 'built'; // (the town's own: its archery range isn't an arch of rock)
   if (/logging|lumber|gate|^wall/.test(k)) return 'built';
   if (/crystal|shards|ice_spire|bone|skull|skeleton|ribcage|_glow|egg/.test(k)) return 'plain';

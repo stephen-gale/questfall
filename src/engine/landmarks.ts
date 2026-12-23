@@ -4,11 +4,14 @@
 // models are built in headless Blender (scripts/blender/lm_*.py) as `lm_*` scenery.
 import { rand } from './rng';
 import { TOWN_SCALE } from './town';
+import { DG_MODEL } from './dungeonModels';
+import { placed } from './dungeons';
+import { MAPS } from './maps/data';
 import type { EnemyType } from './tuning';
 import type { Vec } from './types';
 import type { Cave, Prop } from './world';
 
-export type MarkKind = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine' | 'lookout' | 'chapel' | 'plaguecamp' | 'witchhut' | 'moonwell' | 'furbolgden' | 'webnest'
+type OwnMark = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine' | 'lookout' | 'chapel' | 'plaguecamp' | 'witchhut' | 'moonwell' | 'furbolgden' | 'webnest'
   | 'centaurcamp' | 'beastbones' | 'waterhole' | 'wolfden' | 'minehead' | 'shrooms' | 'spidernest' | 'mausoleum' | 'bonepit' | 'ritual' | 'sunken' | 'warcamp' | 'stilthut'
   | 'gnomewreck' | 'snowden' | 'yeticave' | 'ziggurat' | 'dinonest' | 'statue' | 'banditcamp' | 'trollaltar' | 'roost' | 'greattotem' | 'brambleden' | 'graveyard'
   | 'eggclutch' | 'dwarfgate' | 'jetty' | 'treasure' | 'barn' | 'wraithstones' | 'felcircle' | 'sentineltower' | 'caravan' | 'barrow' | 'crystals' | 'koboldcamp'
@@ -23,10 +26,12 @@ export type MarkKind = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine
   | 'icetrolls' | 'crusade' | 'piratelanding' // (the census's, built with their people, 2026-12-16)
   | 'lordaeron' | 'thunderbluff' | 'orgrimmar' | 'darkportal' | 'dam' | 'thandol' | 'greymane' | 'darnassus' | 'gnomeregan' | 'zulgurub' // (WoW's best-known sights, 2026-12-23)
   | 'mill' | 'tower' | 'stones'; // (Ferallas')
+/** What stands at a place: one of the landmarks below, or a dungeon's own set piece (dungeons.ts), known by its model. */
+export type MarkKind = OwnMark | `dg_${string}`;
 export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: number }
 
 /** Each landmark's name, as it comes up when you find it (discovery XP, DISCOVER in tuning.ts). */
-export const MARK_NAMES: Record<MarkKind, string> = {
+const MARK_NAMES: Record<OwnMark, string> = {
   mill: 'The Lumber Mill', tower: 'The Old Tower', stones: 'The Standing Stones',
   dragon: "The Dragon's Bones", forge: 'The Embervein Forge', emberaltar: 'The Ember Altar', dwarfgate: 'The Dwarven Gate', eggclutch: 'The Egg Clutch',
   wreck: 'The Shipwreck', nagashrine: 'The Naga Shrine', lookout: "The Smugglers' Lookout", jetty: 'The Old Jetty', treasure: 'The Buried Hoard',
@@ -56,7 +61,7 @@ export const MARK_NAMES: Record<MarkKind, string> = {
 };
 /** Each landmark's ground (m: kept clear of the zone's own scenery), how far behind its camp it stands, and the mobs
  *  whose camp it would rather stand behind (any camp will do if none of theirs has room). */
-const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?: boolean; alt?: boolean }> = {
+const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: boolean; alt?: boolean }> = {
   // Ferallas': the mill the Redmask outlaws have taken, the abandoned tower with an ogre's camp in its ruins (goblins
   // serving him), the ruined farmstead's squatters (goblins, then an orc warband), and the stones where wolves den.
   mill: { r: 13, back: 7, mobs: ['woodbandit', 'banditmage', 'footpad', 'shadowmage'] },
@@ -196,6 +201,11 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   zulgurub: { r: 13.5, back: 9, mobs: ['troll', 'trollaxe', 'trollhexer'] }, // (Zul'Gurub's gate)
 };
 
+/** Whether it's a dungeon's own set piece, and how far (radians) it may turn from facing south: thrones, altars and
+ *  shelves have backs, and the camera looks from the south. */
+const isSet = (k: MarkKind): k is `dg_${string}` => k.startsWith('dg_');
+const SET_TURN = 0.35;
+
 const CELL = 4; // (world.ts's: scenery cells, in metres)
 
 /** The plains' farmland's fields (Cave.farm, Steve 2026-12-15): Westfall's patchwork. The farmland is cut into plots
@@ -262,9 +272,11 @@ export function farmFields(seed: number, cave: Cave, avoid: Vec[], cells: Map<st
 }
 
 /** The mobs whose camps a landmark would rather stand behind. */
-export const markMobs = (k: MarkKind): EnemyType[] => MARK[k].mobs;
+export const markMobs = (k: MarkKind): EnemyType[] => MARK[k as OwnMark]?.mobs ?? [];
 /** How much ground a landmark keeps clear round it (m). */
-export const markRadius = (k: MarkKind): number => MARK[k].r;
+export const markRadius = (k: MarkKind): number => MARK[k as OwnMark]?.r ?? DG_MODEL[k].r + 0.8;
+/** A landmark's name, as it's spoken of (a dungeon's set piece: its place's). */
+export const markName = (k: MarkKind): string => MARK_NAMES[k as OwnMark] ?? Object.values(MAPS).flatMap(m => m.marks).find(m => m[1] === k)?.[0] ?? 'the landmark';
 
 /** A zone's landmarks, each where its map puts it, facing its camp: their pieces and their
  *  cleared ground, as `placeMarks` lays them. */
@@ -273,10 +285,10 @@ export function placeMarksAt(seed: number, anchors: { kind: MarkKind; x: number;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const key = (cx: number, cz: number) => `${cx},${cz}`;
   return anchors.map(a => {
-    const M = MARK[a.kind], m: Mark = { kind: a.kind, x: a.x, z: a.z, r: M.r, rot: a.rot };
+    const R = markRadius(a.kind), m: Mark = { kind: a.kind, x: a.x, z: a.z, r: R, rot: isSet(a.kind) ? Math.max(-SET_TURN, Math.min(SET_TURN, a.rot)) : a.rot };
     for (const p of markProps(m, r)) { const k = key(Math.floor(p.x / CELL), Math.floor(p.z / CELL)); cells.set(k, [...(cells.get(k) ?? []), p]); }
-    for (let cx = Math.floor((a.x - M.r) / CELL); cx <= Math.floor((a.x + M.r) / CELL); cx++) for (let cz = Math.floor((a.z - M.r) / CELL); cz <= Math.floor((a.z + M.r) / CELL); cz++) {
-      if (Math.hypot((cx + 0.5) * CELL - a.x, (cz + 0.5) * CELL - a.z) < M.r) clear.add(key(cx, cz));
+    for (let cx = Math.floor((a.x - R) / CELL); cx <= Math.floor((a.x + R) / CELL); cx++) for (let cz = Math.floor((a.z - R) / CELL); cz <= Math.floor((a.z + R) / CELL); cz++) {
+      if (Math.hypot((cx + 0.5) * CELL - a.x, (cz + 0.5) * CELL - a.z) < R) clear.add(key(cx, cz));
     }
     return m;
   });
@@ -309,6 +321,7 @@ export function markProps(m: Mark, r: () => number): Prop[] {
   };
   /** Collision along a wall, from x0 to x1 across at lz. */
   const row = (x0: number, x1: number, lz: number, rad: number): [number, number, number][] => { const n = Math.max(1, Math.ceil((x1 - x0) / (rad * 1.3))); return Array.from({ length: n + 1 }, (_, i) => [x0 + (x1 - x0) * i / n, lz, rad]); };
+  if (isSet(m.kind)) return placed(m.kind, m.x, m.z, f);
   if (m.kind === 'mill' || m.kind === 'tower' || m.kind === 'stones') return forestMark(m, r);
   switch (m.kind) {
     case 'dragon': {

@@ -51,7 +51,7 @@ def builddun(k):
         S*=.97
     # ('organic' looks: ragged walls)
     seed=sum(map(ord,k))*13
-    if not d['style']:
+    if not d['style'] or d['style'][0]=='~': # (~: built halls in a ragged ruin)
         n=noise(seed,W,H,5);D1=nd.distance_transform_edt(~walk);D2=nd.distance_transform_edt(walk);walk=(walk&~((D2<=1.3)&(n<.36)))|(~walk&(D1<=1.6)&(n>.6))
     road=np.zeros((H,W),bool)
     sx,sy=X(d['camp'][0]),Y(d['camp'][1]);sx=min(max(sx,13),W-13);sy=min(max(sy,12),H-12)
@@ -123,7 +123,7 @@ def builddun(k):
             far.append(c[int(np.argmax(q))])
         CH=[(int(b_),int(a)) for a,b_ in far]
     g=np.full((H,W),'#');g[ok]='.';g[water]='~';g[lava&~ok]='l'
-    o=dict(key=k,w=W,h=H,look=d['look'],hall=d['style'],dungeon=1,rows=[''.join(r_) for r_ in g],settle=[round(sx,1),round(sy,1)],marks=[dict(name=n,kind=mk,x=round(x,1),y=round(y,1)) for n,mk,x,y in M],exits=[],lair=lair,pockets=PK,chests=CH,open=int(ok.sum()),name=d['name'],sett=d['sett'],S=S,g0=[geom(d)[0],geom(d)[1]])
+    o=dict(key=k,w=W,h=H,look=d['look'],hall=d['style'].lstrip('~'),dungeon=1,rows=[''.join(r_) for r_ in g],settle=[round(sx,1),round(sy,1)],marks=[dict(name=n,kind=mk,x=round(x,1),y=round(y,1)) for n,mk,x,y in M],exits=[],lair=lair,pockets=PK,chests=CH,open=int(ok.sum()),name=d['name'],sett=d['sett'],S=S,g0=[geom(d)[0],geom(d)[1]])
     json.dump(o,open(OUTD+k+'.json','w'),default=float);return o
 def annd(k):
     d=DUN[k];o=builddun(k);s=2.6
@@ -132,7 +132,7 @@ def annd(k):
     for w,c in d['cor']:dr.line([(p[0]*f,p[1]*f) for p in c],fill=ICOL['road']+(190,),width=3)
     px=lambda x:((x-14)/o['S']+o['g0'][0])*f;py=lambda y:((y-14)/o['S']+o['g0'][1])*f
     notes(im,o,px,py,1.25);im=strip(im,1.3);legend(im,o,1.3,'from '+d['src'])
-    im.save(A1+'d_'+k+'.jpg',quality=88);redrawn(o,dun=bool(d['style'])).save(A2+'d_'+k+'.jpg',quality=85)
+    im.save(A1+'d_'+k+'.jpg',quality=88);redrawn(o,dun=bool(d['style'].lstrip('~'))).save(A2+'d_'+k+'.jpg',quality=85)
     print(k,o['w'],o['h'],'open',o['open'],'S %.2f'%o['S'],'pock',len(o['pockets']),'marks',sum(m['kind']!='-' for m in o['marks']),'chests',len(o['chests']))
 if __name__=='__main__':
     from multiprocessing import Pool

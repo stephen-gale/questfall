@@ -15,6 +15,7 @@ const HALL: Record<HallStyle, { deep: number; mist: number; stone: number; moon?
   keep: { deep: 0x070b16, mist: 0x44587c, stone: 0x596070, moon: 0x7fa4ff }, gaol: { deep: 0x090a0e, mist: 0x3c4450, stone: 0x5c5a56, moon: 0x86a0d8 },
   tinker: { deep: 0x06100a, mist: 0x3a6a3c, stone: 0x4c5a50 }, scarlet: { deep: 0x0a0812, mist: 0x4e4a6c, stone: 0x6a5450, moon: 0x8fa8ff },
   temple: { deep: 0x060e08, mist: 0x34583c, stone: 0x55583e, moon: 0x84d8b0, roof: true }, blackrock: { deep: 0x120402, mist: 0x8c2c0a, stone: 0x3e3434 },
+  titan: { deep: 0x0c0804, mist: 0x6a5430, stone: 0x6e6248 }, elven: { deep: 0x080a14, mist: 0x4c4a78, stone: 0x6a6a72, moon: 0x9aa0ff, roof: true },
   scourge: { deep: 0x070c0c, mist: 0x34584e, stone: 0x445048, moon: 0x86c8d8 }, sunk: { deep: 0x040c12, mist: 0x245a6a, stone: 0x40565e, moon: 0x70d0e8, roof: true },
 };
 /** How far the drop goes (m), and how far the ledge stands out past the cells, under the walls. */

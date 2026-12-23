@@ -5,6 +5,7 @@
 // to the pixels as one colour to multiply by and one to add, so it costs next to nothing however many lamps there are.
 //
 // A zone needs nothing set to have it: it's daylight unless its look says how much `night` it has (gfx.ts LOOKS).
+import { DG_MODEL } from '../engine/dungeonModels';
 import * as THREE from 'three';
 
 /** `reach`: how far the pool goes from you (m); `patch`: how much the patches of light count for next to it; `amb`, `key`:
@@ -90,7 +91,9 @@ export function lightUp(sh: { vertexShader: string; fragmentShader: string; unif
 { vec3 lc = gl_FragColor.rgb; float ll = dot(lc, vec3(0.3, 0.6, 0.1));
   lc = mix(vec3(ll), lc, min(vLit.a, 1.0)) * vLit.rgb + vLampGlow;
   if (vLit.a > 1.5) { float lm = max(lc.r, max(lc.g, lc.b)); if (lm > 0.7) lc *= (0.7 + 0.28 * (1.0 - exp((0.7 - lm) / 0.28))) / lm; } // (figures ease off short of white)
-#ifdef SELF_LIT
+#ifdef OWN_GLOW
+  lc = mix(lc, ownGlow, selfLit); // (a flame's or a crystal's own colour, as painted: world.ts)
+#elif defined(SELF_LIT)
   lc = mix(lc, gl_FragColor.rgb, selfLit); // (what burns isn't dimmed by the dark: water.ts)
 #endif
   gl_FragColor.rgb = lc; }`);
@@ -109,7 +112,9 @@ const KINDS: Record<string, { r: number; colour: number; kind: Lamp['kind'] }> =
 };
 /** The lamp a piece of scenery gives, if it gives one: lights and fires, and the windows of the buildings people live in. */
 export function lampOf(p: { kind: string; x: number; z: number; rot: number; scale: number }, zone: string): Lamp | null {
-  const k = KINDS[p.kind];
+  const k = KINDS[p.kind], own = p.kind.startsWith('dg_') ? DG_MODEL[p.kind]?.l : undefined;
+  // (A dungeon's piece: its brightest light only, so a room keeps to a few.)
+  if (own) { const [x, z, r, colour] = own.reduce((a, b) => (b[2] > a[2] ? b : a)), c = Math.cos(p.rot), s = Math.sin(p.rot); return { x: p.x + (x * c + z * s) * p.scale, z: p.z + (z * c - x * s) * p.scale, r, colour, kind: 'fire' }; }
   if (k) return { x: p.x, z: p.z, ...k, ...(zone === 'haunted' && p.kind === 'hw_post_lantern' ? { colour: 0xb8a0ff } : {}) }; // (the haunted woods' lanterns burn violet)
   if (/^t_(home|tavern|church|market|blacksmith|barracks|hall|sanctum|lodge)/.test(p.kind)) return { x: p.x + Math.sin(p.rot) * 3, z: p.z + Math.cos(p.rot) * 3, ...lamp(6.5, WARM, 'window') };
   return null;

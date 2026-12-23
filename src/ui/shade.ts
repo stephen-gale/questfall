@@ -57,7 +57,7 @@ export function shadesOf(kinds: { kind: string; parts: Part[]; props: Prop[] }[]
   const out = new Map<Shade, THREE.Matrix4[]>(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
   const crowns: [number, number][] = []; // (in a thicket one crown's shadow stands for its neighbours': laid over each other they'd go black)
   for (const { kind, parts, props } of kinds) {
-    if (NONE.test(kind) || kind.startsWith('hall_')) continue;
+    if (NONE.test(kind) || kind.startsWith('hall_') || (kind.startsWith('dg_') && /_(floor|wall|low|block|rock|thorn|torch|cracks|puddle|pool|slime|drift|planks|rails|straw|bedroll|furs|ruin)/.test(kind))) continue; // (nor a dungeon's walls, or what lies flat)
     const f = footOf(kind, parts), shape: Shade = /^t_(?!.*(tree|oak))|^wall|hw_crypt|house|shack|tent|crate|fence|gate/.test(kind) ? 'box' : LEAFY.test(kind) && !/dead|bare|stump|log/.test(kind) ? 'leaf' : 'round';
     for (const p of props) {
       const h = f.h * p.scale * (p.sy ?? 1); if (h < 0.5) continue;

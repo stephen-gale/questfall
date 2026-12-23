@@ -5,7 +5,7 @@ import type { EnemyType } from '../tuning';
 import type { DungeonKind, ZoneKind } from '../world';
 
 /** How a dungeon's halls are built, where they're built at all (a cave's or a ruin's keep its look's own rock). */
-export type HallStyle = 'keep' | 'gaol' | 'tinker' | 'scarlet' | 'temple' | 'blackrock' | 'scourge' | 'sunk';
+export type HallStyle = 'keep' | 'gaol' | 'tinker' | 'scarlet' | 'temple' | 'blackrock' | 'scourge' | 'sunk' | 'titan' | 'elven';
 
 export interface ZoneMap {
   /** Its name and its settlement's (a dungeon's: the camp at its way in), as close to WoW's as a small change allows. */

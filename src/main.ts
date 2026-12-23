@@ -19,7 +19,7 @@ import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { lookOf } from './engine/maps';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './engine/names';
-import { MARK_NAMES } from './engine/landmarks';
+import { markName } from './engine/landmarks';
 import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
@@ -851,19 +851,19 @@ async function start() {
   const scoutOf = (q: QuestDef) => {
     const n = state.nodes?.seed === state.worldSeed ? state.nodes.list.find(o => o.quest === q.id) : undefined, z = n && zone(state.worldSeed);
     const m = z?.marks?.reduce((a, b) => Math.hypot(b.x - n!.pos.x, b.z - n!.pos.z) < Math.hypot(a.x - n!.pos.x, a.z - n!.pos.z) ? b : a);
-    return m ? MARK_NAMES[m.kind].replace(/^The /, 'the ') : 'the place marked on your map';
+    return m ? markName(m.kind).replace(/^The /, 'the ') : 'the place marked on your map';
   };
   /** Who a giver is (as they stand now: one of their settlement's three, or someone out at a landmark). */
   const personOf = (g: Giver, k: number): Person => { const m = awayAt(g); return g.where === 'town' ? WARDEN : m ? contactOf(g.where, m) : giverOf(g.where as WildKind, g.at ?? k); };
   /** The zone a quest is about: its giver's (the city gate warden's letter: the zone it's for, the quests'). */
   const aboutZone = (g?: Giver): ZoneKind => !g ? state.questZone : g.quest === 'trainer' ? 'town' : g.where === 'town' ? state.questZone : g.where; // (the trainer's visit: the city)
   /** Where an errand goes: whoever's at its landmark (once taken), or "someone out in the zone" (on offer). */
-  const deliverTo = (g?: Giver) => g?.where === 'town' ? `${SETTLEMENT_NAME[state.questZone as WildKind] ?? 'the settlement'} in ${BIOME_LABEL[state.questZone].replace(/^The /, 'the ')}` : g?.dest ? `${contactOf(g.where, g.dest).name} at ${MARK_NAMES[g.dest].replace(/^The /, 'the ')}` : `someone out in ${BIOME_LABEL[g?.where ?? state.questZone].replace(/^The /, 'the ')}`;
+  const deliverTo = (g?: Giver) => g?.where === 'town' ? `${SETTLEMENT_NAME[state.questZone as WildKind] ?? 'the settlement'} in ${BIOME_LABEL[state.questZone].replace(/^The /, 'the ')}` : g?.dest ? `${contactOf(g.where, g.dest).name} at ${markName(g.dest).replace(/^The /, 'the ')}` : `someone out in ${BIOME_LABEL[g?.where ?? state.questZone].replace(/^The /, 'the ')}`;
   /** What a quest's giver says (offering it, waiting on it, or taking it back done). */
   const storyOf = (g: Giver) => {
     const q = questDef(state, g.quest), w = aboutZone(g) as WildKind;
     return questStory(q, { name: nameOf(profile), cls: CLASS_NAMES[profile.cls] ?? 'adventurer', zone: BIOME_LABEL[w], settlement: SETTLEMENT_NAME[w] ?? 'the settlement',
-      to: g.dest ? contactOf(g.where, g.dest).name : 'our scout', mark: g.dest ? MARK_NAMES[g.dest].replace(/^The /, 'the ') : 'the landmark' }, g.step ?? 1);
+      to: g.dest ? contactOf(g.where, g.dest).name : 'our scout', mark: g.dest ? markName(g.dest).replace(/^The /, 'the ') : 'the landmark' }, g.step ?? 1);
   };
   // (The count is its own span, so the quest log can make it pop as it ticks up.)
   const goalLine = (q: QuestDef, have: number, g?: Giver) => q.id === 'trainer' || q.id === 'talents' ? `Tap the ${CLASS_UI[profile.cls].trainer.name} in ${CITY_NAME}` : q.id === 'market' ? `Tap the market in ${CITY_NAME}` : q.kind === 'deliver' ? `Deliver to ${g?.dest ? contactOf(g.where, g.dest).name : 'them'}` : q.kind === 'boss' ? `${q.item} slain: <i class="n">${have}</i>/1` : `${q.items}: <i class="n">${Math.min(have, q.need)}</i>/${q.need}`;

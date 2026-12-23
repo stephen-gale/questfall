@@ -3,6 +3,8 @@ import { dress } from './gearLook';
 import { isRanged, isCaster, type ClassId, type GearSlot, type Item, type Style } from '../engine/loot';
 // Draws the game: interpolates positions between ticks, picks each model's animation from its state (attacks are
 // scrubbed frame-exactly to the combat timings), shows wind-up telegraphs, and turns events into hits you can feel.
+import { DG_MODEL } from '../engine/dungeonModels';
+import { dressOf } from '../engine/dungeons';
 import * as THREE from 'three';
 import { ABILITY_ICON, ARCHER_GLYPH, PAINTED_ONE } from './layout';
 import { bothHands } from './ik';
@@ -2268,12 +2270,13 @@ export class View {
   }
 
   private buildDungeonBits(c: Cave) {
-    const ghost = c.kind === 'crypt' && (!c.hall || c.hall === 'scourge' || c.hall === 'sunk'), flame = ghost ? 0x7af0c0 : 0xff9034, glow = ghost ? 0x6ad0b0 : 0xff9a40; // the crypt's torches burn a ghostly green
+    const ghost = c.kind === 'crypt' && (!c.hall || c.hall === 'scourge' || c.hall === 'sunk'), own = dressOf(c.zone), lit = own && DG_MODEL[`dg_${own.code}_torch`].l?.[0][3], flame = lit ?? (ghost ? 0x7af0c0 : 0xff9034), glow = lit ?? (ghost ? 0x6ad0b0 : 0xff9a40); // the crypt's torches burn a ghostly green, a dungeon with its own torches in their own colour
     const torch = (x: number, z: number) => { this.fires.push({ x, y: 1.6, z, size: 0.55, colour: flame, flame: true }); this.fireGlow.push({ x, z, r: c.hall ? 2.6 : 4.2, colour: glow, k: 0.42 }); }; // (a hall's torches are by its walls, with a drop behind)
     const tar = tarOf(c); if (tar.size) this.buildTar(tar); this.buildWater(c, tar);
     this.buildLava(c);
-    if (c.kind === 'swamp') this.buildSwamp(c);
-    else if (c.kind === 'haunted' && !c.hall) for (const t of c.torches) this.fireGlow.push({ x: t.x, z: t.z, r: 3.6, colour: 0xa890ff, k: 0.35 });
+    if (own?.code === 'mar' || own?.code === 'wc') for (const t of c.torches) this.fireGlow.push({ x: t.x, z: t.z, r: 3.6, colour: glow, k: 0.4 }); // (crystals and toadstools, not flames)
+    else if (c.kind === 'swamp') this.buildSwamp(c);
+    else if (c.kind === 'haunted' && !c.hall && !own) for (const t of c.torches) this.fireGlow.push({ x: t.x, z: t.z, r: 3.6, colour: 0xa890ff, k: 0.35 });
     else for (const t of c.torches) torch(t.x, t.z);
     if (c.kind !== 'cave' && c.kind !== 'crypt' && !c.dungeon) return;
     // Out of the sun: the camp where you land lit, a soft glow over its yard and a torch inside each corner.
