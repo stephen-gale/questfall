@@ -40,7 +40,7 @@ Manor Mistmantel|darkkeep|Manor Mistmantle
 The Hushed Banks|spidernest|11,40
 @redridge|Redridge Hills|Lakeshore|plains
 Lake Evenstill|-|30,60
-Stonewatch Keep|highkeep|62,55
+Stonewatch Keep|lakekeep|62,55
 Stonewatch Fall|-|Stonewatch Falls
 Redridge Canyon|gnollcamp|Redridge Canyons
 Alther's Watermill|mill|Alther's Mill
@@ -124,7 +124,7 @@ The Western Strands|nagashrine|35,66
 Lordamere Camp|banditcamp|20,86
 Dalaren|violetdome|22,75
 Strahnbrand|burntvillage|Strahnbrad
-Ruins of Alterrac|highkeep|40,54
+Ruins of Alterrac|snowruins|40,54
 Crushridge Fortress|ogrecamp|Crushridge Hold
 The Upland|stones|The Uplands
 Gavin's Naze|-|Gavin's Naze
@@ -168,7 +168,7 @@ Venomweb Vales|webnest|Venomweb Vale
 @wpl|West Plaguelands|Chillwind Point|plague
 Hearthglens|crusade|45,17
 Northridge Lumber Mill|loggingcamp|Northridge Lumber Camp
-Ruins of Andorhall|necropolis|45,70
+Ruins of Andorhall|towngate|45,70
 Sorrows Hill|graveyard|Sorrow Hill
 The Weeping Caves|bonepit|64,42
 Felstone's Field|cauldron|Felstone Field
@@ -315,8 +315,8 @@ Darnasus Gate|glaive|30,56
 @darkshore|Darkshores|Auberdeen|moonwood
 Ruins of Mathystrah|starfallruins|59,17
 Tower of Althalax|magetower|55.5,26
-Bashal'Aranh|moonwell|45,36
-Ameth'Aranh|ruins|43,59
+Bashal'Aranh|starfallruins|45,36
+Ameth'Aranh|starfallruins|43,59
 Grove of the Ancient|moontree|43,77
 The Masters' Glaive|glaive|39,86
 Remtravel's Dig|digsite|36,83
@@ -336,7 +336,7 @@ Glade of the Sleepers|moontree|34,30
 Frostsaber Rocks|snowden|50,13
 Darkwhisper Gorges|felcircle|59,82
 Starfall Hamlet|moonwell|51,29
-Lake Kel'Therril|snowruins|52,42
+Lake Kel'Therril|frozenlake|52,42
 Owl Wing Thickets|stones|65,60
 Frostwhisper Gorges|icespire|62,69
 Ice Thistle Hill|yeticave|67,45
@@ -345,7 +345,7 @@ Mazthorill|dragoncave|56,54
 Winterfall Hamlet|furbolgden|67,37
 Timbermaw Camp|watchpost|39,43
 The Hidden Groves|wolfden|63,18
-Moon Horror Den|frozenlake|57,30
+Moon Horror Den|beastbones|57,30
 @felwood|Fellwood|Emerald Refuge|felwood
 Morlos'Arane|corruptwell|56,86
 Ruins of Constellus|starfallruins|39,68
@@ -361,14 +361,14 @@ Talonbranch Glades|sentineltower|62,24
 @ashenvale|Ashen Vale|Astranar|moonwood
 Maestra's Camp|sentineltower|27,36
 The Zoram Strands|searuins|13,24
-The Shrine of Aessinna|dreamgate|22,53
+The Shrine of Aessinna|moontree|22,53
 Fire Scar Shrines|felcircle|26,62
 The Ruins of Stardusk|starfallruins|32,65
 The Howling Vales|barrow|57,39
 Mystral Mere|-|52,70
 Fallen Sky Mere|infernalcrater|67,82
 Iris Mere|moonwell|47,49
-Raynewood Tower|magetower|62,51
+Raynewood Tower|moontree|62,51
 Night Runs|webnest|72,56
 Satyrnar|corruptwell|80,48
 Felfire Hills|demonportal|82,76
@@ -407,7 +407,7 @@ Orgrimar Gate|warcamp|45.5,14
 Burning Blade Coven|bonepit|45,57
 @stonetalon|Stonetalon Peaks|Sun Rock Rest|canyons
 Webwinder Trail|webnest|58,72
-Windshear Crags|mill|68,48
+Windshear Crags|loggingcamp|68,48
 Mirkfallon Mere|moonwell|49,43
 The Charred Vales|roost|32,66
 Stonetalon Summit|dreamgate|37,12
@@ -490,8 +490,8 @@ The Forgotten Coasts|jetty|45.5,49
 Oneiross|starfallruins|53,17
 The Twin Colossal|colossi|47,20
 The Lower Wild|gnollcamp|85,42
-Ruins of Isildian|greatruin|60,67
-Dire Mawl Gate|arena|59.5,45
+Ruins of Isildian|ruins|60,67
+Dire Mawl Gate|greatruin|59.5,45
 Ruins of Ravenwinds|searuins|40,12
 Dream Boughs|dreamgate|51,11
 Woodpaw Hills|tower|72,54
@@ -534,7 +534,7 @@ Golakka Springs|hotsprings|31,48
 The Marshland|shrooms|69,62
 Ironstone Plateaus|scarabgate|73,36
 The Eastern Pylon|pylon|77,50
-The Western Pylon|crystals|24,57
+The Western Pylon|pylon|24,57
 @silithus|Sillithus|Cenarion Hall|desert
 The Scarab Walls|scarabgate|30,92
 Southwind Hamlet|ruins|62,51
