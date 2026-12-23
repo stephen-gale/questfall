@@ -72,6 +72,11 @@ export function riftSpot(z: Zone, seed: number): RiftSpot {
   return { at: { ...z.flight.land }, face: 0, gate: { ...lair }, slots: 0 };
 }
 
+/** How many times the health of a mob outside a tier's have, and how many times as hard they hit. */
+const grown = ([a, b]: readonly [number, number], tier: number) => a ** (Math.min(tier, RIFT.steep) - 1) * b ** Math.max(0, tier - RIFT.steep);
+export const riftHealth = (tier: number) => grown(RIFT.hp, tier);
+export const riftBlow = (tier: number) => grown(RIFT.hit, tier);
+
 /** The bar filled by a kill: a whole pack is worth RIFT.pack whatever its size at your level, a rare elite RIFT.rare, a
  *  beast that leaves you be RIFT.passive. */
 export const riftWorth = (type: EnemyType, size: number, rare: boolean) => rare ? RIFT.rare : !fightable(type) ? RIFT.passive : RIFT.pack / Math.max(1, size);

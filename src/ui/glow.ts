@@ -91,16 +91,22 @@ export function sparkTexture() {
   return t;
 }
 
-/** A Nether Rift's tear: ragged at its edges, the Nether turning inside it, its rim burning (riftGate.ts). */
-export const riftMat = () => { const m = make(`void main() {
-  vec2 p = (vUv - 0.5) * 2.0; float ragged = (gN(vec2(p.y * 4.0 + t * 0.25, p.x * 1.5 + t * 0.5)) - 0.5) * 0.3;
-  float d = length(vec2(p.x * (1.05 + p.y * p.y * 1.5), p.y * 1.02)) + ragged;
-  float a1 = atan(p.y, p.x), r = length(p), turn = a1 + r * 5.0 - t * 0.9;
-  float n = gN(vec2(cos(turn), sin(turn)) * 2.2 + vec2(r * 4.0 - t * 0.8, 0.0)) * 0.65 + gN(vec2(cos(turn * 2.0), sin(turn * 2.0)) * 3.4 - vec2(0.0, r * 7.0 - t)) * 0.35;
-  float in1 = 1.0 - smoothstep(0.78, 0.86, d), rim = smoothstep(0.6, 0.8, d) * (1.0 - smoothstep(0.8, 0.98, d));
-  vec3 deep = vec3(0.07, 0.01, 0.16) + c * smoothstep(0.38, 0.8, n) * 0.95 + vec3(0.55, 0.85, 1.0) * smoothstep(0.72, 0.92, n) * 0.6 + c * 0.5 * exp(-r * 4.0);
-  gl_FragColor = vec4((deep * in1 + (c * 1.1 + vec3(0.5, 0.35, 0.55) * smoothstep(0.75, 0.84, d)) * rim) * (0.35 + 0.65 * a), max(in1 * 0.94, rim * 0.5)); }`); tint(m, 0x9a3cff); return m; };
+/** A portal, as WoW's mages open them: an oval pool stood on end, its light drawn round and in to a bright middle, its rim
+ *  burning white, wisps of it licking off outside (portal.ts). `w`: the second colour in its swirl. */
+export const portalMat = () => { const m = make(`uniform vec3 w; void main() {
+  vec2 p = (vUv - 0.5) * 2.7; float r = length(p), ang = atan(p.y, p.x);
+  float edge = 1.0 + (gN(vec2(cos(ang), sin(ang)) * 2.6 + t * 0.7) - 0.5) * 0.09;
+  float turn = ang + 2.6 * log(r + 0.12) + t * 1.5; vec2 q = vec2(cos(turn), sin(turn));
+  float arms = 0.5 + 0.5 * sin(turn * 3.0 + gN(q * 1.7 + r * 3.0) * 3.2), fine = gN(q * 4.2 + vec2(r * 5.0 + t * 1.3, -t));
+  float pool = 1.0 - smoothstep(edge - 0.08, edge, r), rim = exp(-pow((r - edge + 0.05) / 0.075, 2.0));
+  float lick = gN(vec2(cos(ang), sin(ang)) * 5.0 + vec2(t * 0.6, -r * 5.0 + t * 1.6)), out1 = smoothstep(edge - 0.02, edge, r) * exp(-(r - edge) * 9.0) * (0.35 + 1.1 * lick);
+  vec3 col = mix(c * 0.42, c * 1.15, smoothstep(0.15, 0.85, arms * 0.65 + fine * 0.5)) + w * smoothstep(0.62, 1.0, arms * 0.6 + fine * 0.55) * 0.85;
+  col += mix(w, vec3(1.0), 0.6) * exp(-r * r * 7.0) * (0.75 + 0.15 * sin(t * 2.0));
+  gl_FragColor = vec4((col * pool + mix(w, vec3(1.0), 0.75) * rim * 1.15 + c * out1) * a, min(1.0, max(pool * 0.97, max(rim, out1 * 0.45))) * a); }`, { w: { value: raw(0xffffff) } }); return m; };
+export const portalTint = (m: GlowMat, colour: number, second: number) => { tint(m, colour); (m.uniforms as unknown as { w: { value: THREE.Color } }).w.value.copy(raw(second)); };
+/** Its motes: sparks drawn up and round it, each a soft bright point. */
+export const moteMat = () => make(`void main() { float d = distance(vUv, vec2(0.5)) * 2.0, g = pow(max(0.0, 1.0 - d), 2.0); gl_FragColor = vec4((c + vec3(1.0) * g) * g * a, 0.0); }`);
 /** The light and cracks of it on the ground under it. */
-export const riftPoolMat = () => { const m = make(`uniform sampler2D map; void main() {
+export const portalGroundMat = () => { const m = make(`uniform sampler2D map; void main() {
   vec4 m = texture2D(map, vUv); float d = distance(vUv, vec2(0.5)) * 2.0, rim = 1.0 - smoothstep(0.3, 1.0, d), beat = 0.8 + 0.2 * sin(t * 2.4);
-  gl_FragColor = vec4((c * m.r * 1.5 + c * rim * 0.35) * rim * a * beat, max(m.g, m.r) * rim * 0.6 * a); }`, { map: { value: cracks() } }); tint(m, 0x9a3cff); return m; };
+  gl_FragColor = vec4((c * m.r * 1.5 + c * rim * 0.35) * rim * a * beat, max(m.g, m.r) * rim * 0.6 * a); }`, { map: { value: cracks() } }); return m; };

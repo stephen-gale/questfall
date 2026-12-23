@@ -1,8 +1,8 @@
 // The class sets' bonuses (sets.ts): what counts towards them, and each changing its skill only with enough worn.
 import { describe, expect, it } from 'vitest';
 import { SUGGESTED } from '../ui/loadout';
-import { CLASSES, EPIC_SETS, epicItem, isRanged, kitOf, rollItem, setOf, type ClassId, type GearSlot, type Item, type ItemKind } from './loot';
-import { SET_BONUSES, setCount } from './sets';
+import { CLASSES, EPIC_SETS, SETS, epicItem, freshPiece, setTier, type SetTier, isRanged, kitOf, rollItem, setOf, type ClassId, type GearSlot, type Item, type ItemKind } from './loot';
+import { BONUSES, setCount } from './sets';
 import { newGame, setStyle, step } from './sim';
 import { mods } from './talents';
 import { ABILITIES, CLASS_ABILITIES, TICK, type AbilityId } from './tuning';
@@ -12,16 +12,16 @@ import guide from '../../docs/mechanics.md?raw';
 
 const SLOT: Partial<Record<ItemKind, GearSlot>> = { one: 'main', orb: 'quiver' };
 /** The first `n` pieces of a class's set worn: its armour first. */
-function wear(cls: ClassId, n: number) {
+function wear(cls: ClassId, n: number, tier: SetTier = 1) {
   const kinds = (Object.keys(EPIC_SETS[cls].pieces) as ItemKind[]).slice(0, n);
-  return Object.fromEntries(kinds.map((k, i) => [SLOT[k] ?? k, epicItem(cls, k, i + 1)])) as Partial<Record<GearSlot, Item>>;
+  return Object.fromEntries(kinds.map((k, i) => [SLOT[k] ?? k, epicItem(cls, k, i + 1, tier)])) as Partial<Record<GearSlot, Item>>;
 }
 const camp = [...zone(7).camps].filter(c => !c.boss).find(c => { for (let a = 0; a < 16; a++) for (const d of [3, 6, 9, 12]) if (!standable(zone(7), { x: c.x + Math.sin(a / 16 * 6.28) * d, z: c.z + Math.cos(a / 16 * 6.28) * d })) return false; return true; })!;
-function fight(cls: ClassId, pieces: number, spots: [number, number][]): State {
+function fight(cls: ClassId, pieces: number, spots: [number, number][], tier: SetTier = 1): State {
   const s = newGame(1, 7, { level: 60, xp: 0, cls });
   for (const c of s.camps) { c.status = 'cleared'; c.timer = 999; }
   s.player.pos = { x: camp.x, z: camp.z }; s.player.facing = Math.PI;
-  s.kit = kitOf(wear(cls, pieces), cls, 60);
+  s.kit = kitOf(wear(cls, pieces, tier), cls, 60);
   setStyle(s, 'shield'); s.fx = { ...s.fx, expertise: 1, crit: -1, dodge: -1, parry: -1, block: -1 };
   s.player.maxHp = mods(s).maxHp; s.player.hp = s.player.maxHp / 2; s.player.rage = 100; s.recent.places = {};
   s.player.swingT = s.player.shotT = 99;
@@ -39,22 +39,26 @@ describe('the class sets', () => {
   it('count the armour and the style’s own weapons, only of your own class’s set', () => {
     for (const cls of CLASSES) {
       expect(setCount(kitOf(wear(cls, 6), cls, 60), 'shield')).toBe(6);
-      for (const kind of Object.keys(EPIC_SETS[cls].pieces) as ItemKind[]) expect(setOf(epicItem(cls, kind, 1))).toBe(cls);
+      for (const tier of [0, 1] as const) for (const kind of Object.keys(SETS[tier][cls].pieces) as ItemKind[]) { const it = epicItem(cls, kind, 1, tier); expect([setOf(it), setTier(it)]).toEqual([cls, tier]); }
       for (let seed = 1; seed < 40; seed++) expect(setOf(rollItem(seed, 55, 1, 'epic', 60, cls)[0])).toBeUndefined();
     }
+    // (Some of each: both counted, apart. One found when its set gave less is brought up.)
+    const first = wear('mage', 8, 0), both = kitOf({ ...first, head: epicItem('mage', 'head', 9), chest: epicItem('mage', 'chest', 10) }, 'mage', 60);
+    expect([setCount(both, 'shield', 0), setCount(both, 'shield', 1)]).toEqual([6, 2]);
+    const now = epicItem('mage', 'head', 9); expect(freshPiece({ ...now, stats: { int: 1 } })).toEqual(now); expect(now.stats.int!).toBeGreaterThan(first.head!.stats.int!);
     const all = kitOf(wear('knight', 9), 'knight', 60);
     expect(setCount(all, 'shield')).toBe(8); expect(setCount(all, 'two')).toBe(7);
     expect(setCount(kitOf(wear('paladin', 6), 'knight', 60), 'shield')).toBe(0);
   });
-  it('change three skills a class at 2, 4 and 6 pieces, each one its suggested buttons use at 60', () => {
-    for (const cls of CLASSES) {
-      expect(SET_BONUSES[cls].map(b => b.at)).toEqual([2, 4, 6]);
-      for (const b of SET_BONUSES[cls]) { expect(CLASS_ABILITIES[cls], b.skill).toContain(b.skill); expect(SUGGESTED[cls].slots.slice(0, 5), `${cls} ${b.skill}`).toContain(b.skill); expect(b.line).toContain(ABILITIES[b.skill].name); }
+  it('change skills a class’s suggested buttons use at 60: at 3 and 6 pieces the first set, at 2, 4 and 6 the bigger', () => {
+    for (const cls of CLASSES) for (const tier of [0, 1] as const) {
+      expect(BONUSES[tier][cls].map(b => b.at)).toEqual(tier ? [2, 4, 6] : [3, 6]);
+      for (const b of BONUSES[tier][cls]) { expect(CLASS_ABILITIES[cls], b.skill).toContain(b.skill); expect([SUGGESTED[cls].big, ...SUGGESTED[cls].slots.slice(0, 5)], `${cls} ${b.skill}`).toContain(b.skill); expect(b.line).toContain(ABILITIES[b.skill].name); }
     }
   });
-  for (const cls of CLASSES) for (const b of SET_BONUSES[cls]) it(`${cls} ${b.at}: ${b.line}`, () => {
-    const spots: [number, number][] = isRanged(cls) && !['halo', 'magmatotem'].includes(b.skill) ? [[0, -7], [2.5, -7], [-2.5, -7]] : [[0, -1.6], [2.5, -1.6], [-2.5, -1.6]];
-    const without = use(fight(cls, b.at - 1, spots), b.skill), withIt = use(fight(cls, b.at, spots), b.skill);
+  for (const tier of [0, 1] as const) for (const cls of CLASSES) for (const b of BONUSES[tier][cls]) it(`${cls} ${b.at}: ${b.line}`, () => {
+    const spots: [number, number][] = isRanged(cls) && !['halo', 'magmatotem', 'coneofcold', 'thunderstorm'].includes(b.skill) ? [[0, -7], [2.5, -7], [-2.5, -7]] : [[0, -1.6], [2.5, -1.6], [-2.5, -1.6]];
+    const without = use(fight(cls, b.at - 1, spots, tier), b.skill), withIt = use(fight(cls, b.at, spots, tier), b.skill);
     const seen = (r: typeof withIt) => r.events.some(e => e.type === 'setBonus' && e.id === b.skill) || (!!b.ground && r.s.grounds?.some(g => g.id === b.skill));
     expect(withIt.events.some(e => e.type === 'ability' && e.id === b.skill)).toBe(true);
     expect(seen(without)).toBeFalsy(); expect(seen(withIt)).toBe(true);
@@ -70,6 +74,6 @@ describe('the class sets', () => {
     }
   });
   it('are as docs/mechanics.md lists them', () => {
-    for (const cls of CLASSES) expect(guide).toContain(`| ${EPIC_SETS[cls].name} | ${SET_BONUSES[cls].map(b => b.line).join(' | ')} |`);
+    for (const tier of [0, 1] as const) for (const cls of CLASSES) expect(guide).toContain(`| ${SETS[tier][cls].name} | ${BONUSES[tier][cls].map(b => b.line).join(' | ')} |`);
   });
 });

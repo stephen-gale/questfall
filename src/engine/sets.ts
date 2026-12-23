@@ -1,8 +1,8 @@
-// What each class's level 60 set does when enough of it is worn (Steve 2026-12-23: "The change in abilities comes from
-// set pieces"): at 2, 4 and 6 pieces one of the class's skills changes. Each bonus is made of parts, all worked by
+// What each class's level 60 sets do when enough of one is worn (Steve 2026-12-23: "The change in abilities comes from
+// set pieces"): the first set changes a skill at 3 and 6 pieces, the bigger one at 2, 4 and 6. Each bonus is made of parts, all worked by
 // `empower` in sim.ts as its skill lands. Damage is in units of a normal swing or shot, as the skills' (skills.ts), at
 // the skill's own rank. The skills are ones each class's suggested set of buttons uses at 60 (src/ui/loadout.ts).
-import type { ClassId, Kit, Style } from './loot';
+import type { ClassId, Kit, SetTier, Style } from './loot';
 import type { GroundDef } from './skills';
 import type { AbilityId } from './tuning';
 
@@ -72,10 +72,49 @@ export const SET_BONUSES: Record<ClassId, readonly SetBonus[]> = {
     { at: 6, skill: 'thrash', colour: 0x70d050, line: 'Thrash leaves the ground thick with thorns', ground: { ...FIRE, radius: 4 } },
   ],
 };
-/** How many pieces of the class's set count in a style: the armour (and a bow, staff, quiver or orb), and the style's own weapons. */
-export const setCount = (kit: Kit, style: Style): number => (kit.set ?? 0) + (kit.styles[style]?.set ?? 0);
-/** What the set does to `skill`, with what's worn. */
-export const setBonusOf = (cls: ClassId, kit: Kit, style: Style, skill: AbilityId): SetBonus | undefined => {
-  const n = setCount(kit, style);
-  return n < 2 ? undefined : SET_BONUSES[cls].find(b => b.skill === skill && n >= b.at);
+/** The first set's (WoW's Tier 0.5): other skills than the bigger set's, or the same ones otherwise, so pieces of both help. */
+export const FIRST_BONUSES: Record<ClassId, readonly SetBonus[]> = {
+  knight: [
+    { at: 3, skill: 'heroicleap', colour: 0xff7a20, line: 'Heroic Leap leaves the ground burning', ground: FIRE },
+    { at: 6, skill: 'bladestorm', colour: 0xd0e0ff, line: 'Bladestorm drags enemies in to you', burst: { radius: 8, damage: 0.3, pull: true } },
+  ],
+  archer: [
+    { at: 3, skill: 'explosiveshot', colour: 0xff7a20, line: 'Explosive Shot leaves the ground burning', ground: FIRE },
+    { at: 6, skill: 'chimerashot', colour: 0x70d040, line: 'Chimera Shot bursts over everything near your target', burst: { radius: 4.5, damage: 1.1 } },
+  ],
+  mage: [
+    { at: 3, skill: 'coneofcold', colour: 0x80d0ff, line: 'Cone of Cold strikes twice', burst: { radius: 5.5, damage: 0.5, again: 0.5 } },
+    { at: 6, skill: 'meteor', colour: 0xff5a10, line: 'Meteor leaves the ground molten', ground: { ...FIRE, radius: 5, damage: 0.3 } },
+  ],
+  rogue: [
+    { at: 3, skill: 'shadowstep', colour: 0xa060ff, line: 'Shadowstep bursts over everything where you appear', burst: { radius: 4, damage: 0.6 } },
+    { at: 6, skill: 'killingspree', colour: 0xe03030, line: 'Killing Spree heals you', heal: 0.2 },
+  ],
+  priest: [
+    { at: 3, skill: 'penance', colour: 0xffe890, line: 'Penance bursts over everything near your target', burst: { radius: 4, damage: 0.5 } },
+    { at: 6, skill: 'mindsear', colour: 0xa060ff, line: 'Mind Sear drags enemies in to its middle', burst: { radius: 7, damage: 0.4, pull: true } },
+  ],
+  warlock: [
+    { at: 3, skill: 'chaosbolt', colour: 0x90ff50, line: 'Chaos Bolt leaves the ground burning', ground: FIRE },
+    { at: 6, skill: 'corruption', colour: 0xa060ff, line: 'Corruption takes hold of everything near your target', burst: { radius: 6, spread: true } },
+  ],
+  paladin: [
+    { at: 3, skill: 'crusaderstrike', colour: 0xffe890, line: 'Crusader Strike bursts over everything near your target', burst: { radius: 3.5, damage: 0.45 } },
+    { at: 6, skill: 'avengingwrath', colour: 0xffc040, line: 'Avenging Wrath erupts all round you', burst: { radius: 6, damage: 1.4 } },
+  ],
+  shaman: [
+    { at: 3, skill: 'thunderstorm', colour: 0x80b0ff, line: 'Thunderstorm strikes twice', burst: { radius: 5.5, damage: 0.4, again: 0.5 } },
+    { at: 6, skill: 'earthquake', colour: 0xc89050, line: 'Earthquake drags enemies in to its middle', burst: { radius: 7, damage: 0.4, pull: true } },
+  ],
+  druid: [
+    { at: 3, skill: 'wildcharge', colour: 0x70d050, line: 'Wild Charge bursts over everything where you land', burst: { radius: 4, damage: 0.6 } },
+    { at: 6, skill: 'berserk', colour: 0xffa040, line: 'Berserk drags enemies in to you', burst: { radius: 8, damage: 0.3, pull: true } },
+  ],
 };
+/** Each set's bonuses, the first's then the bigger's (SETS in loot.ts). */
+export const BONUSES = [FIRST_BONUSES, SET_BONUSES] as const;
+/** How many pieces of one of the class's sets count in a style: the armour (and a bow, staff, quiver or orb), and the style's own weapons. */
+export const setCount = (kit: Kit, style: Style, tier: SetTier = 1): number => (kit.set?.[tier] ?? 0) + (kit.styles[style]?.set?.[tier] ?? 0);
+/** What the sets do to `skill`, with what's worn: a bonus from each at most. */
+export const setBonusesOf = (cls: ClassId, kit: Kit, style: Style, skill: AbilityId): SetBonus[] =>
+  ([0, 1] as const).flatMap(tier => { const n = setCount(kit, style, tier); return n < 2 ? [] : BONUSES[tier][cls].filter(b => b.skill === skill && n >= b.at); });

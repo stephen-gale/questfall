@@ -2,7 +2,7 @@
 // the totems, and the flash as each lands, each in its own colour (its button's, ARCHER_GLYPH). What falls is
 // drawn with the spells in flight (burst.ts) and each patch of ground is one disc, so a pack under a storm stays cheap.
 import * as THREE from 'three';
-import { SET_BONUSES } from '../engine/sets';
+import { BONUSES } from '../engine/sets';
 import { SKILLS, SKILL_FALL, type Skill, type SkillId } from '../engine/skills';
 import type { GameEvent, State } from '../engine/types';
 import { buzz, sfx, type Missile } from './audio';
@@ -149,7 +149,7 @@ export class SkillFx {
     for (const g of s.grounds ?? []) {
       if (g.land || g.follow || g.set) continue;
       let o = this.patches.get(g.key);
-      if (!o) this.patches.set(g.key, o = this.patch(g.id, g.radius, SET_BONUSES[s.cls].find(b => b.skill === g.id && b.ground)?.colour));
+      if (!o) this.patches.set(g.key, o = this.patch(g.id, g.radius, BONUSES.flatMap(b => b[s.cls]).find(b => b.skill === g.id && b.ground)?.colour));
       o.seen = true; o.at.set(g.pos.x, 0, g.pos.z);
       const a = o.burn.uniforms.a; a.value += ((TOTEMS.includes(g.id) ? 0.4 : 0.9) - a.value) * Math.min(1, dt * 8);
       if (Math.random() < dt * 9) this.fx.embers(g.pos.x, g.pos.z, g.radius * 0.9, 1, o.colour);
