@@ -66,13 +66,13 @@ export const WANTED = { levels: 1, hp: 2.4, damage: 1.25, size: 1.1 };
 export const RARE = { chance: 0.05, levels: 1, hp: 3, damage: 1.35, size: 1.2,
   names: ['Gorefang', 'Old Vicejaw', 'Ashmaw', 'Gnarlhide', 'Bloodscar', 'Thornclaw', 'Grimtusk', 'Mournhowl', 'Sludgeback', 'Ironjaw', 'Duskreaver', 'Rotbelly',
     'Scarhide', 'Blackmaw', 'Stonegrip', 'Venomspite', 'Ragehorn', 'Hollowgaze', 'Frostmane', 'Cinderjaw', 'Mirescale', 'Bonegnaw', 'Skullsplitter', 'Nightfang'] };
-/** Rival adventurers (rivals.ts, updateRival in sim.ts): from `level`, out in the wild zones (never a dungeon, raid or
+/** Rival adventurers (rivals.ts, updateRival in sim.ts): from `level`, out in the wild zones (never a dungeon or
  *  rift), one comes for you after so many metres on foot or horse with nothing fighting you: `first` the first time,
  *  `every` (from, to) after. He comes running from `ahead` m off, out of sight, once nothing stands within `clear` m of you
  *  and you've `hp` of your health; turns on you within `near` m (a caster `far`), and gives up after `patience` s. If
  *  you're fighting something else he holds back at `wait` m till you're done. Away from you or your corpse, he's gone past
  *  `gone` m. He drops a green, a blue `blue` of the time; a rank gained, a blue as well. */
-export const RIVAL = { level: 10, first: 350, every: [1400, 2800] as const, ahead: 30, clear: 15, hp: 0.7, near: 6, far: 7.5, patience: 25, wait: 13, gone: 25, blue: 0.25, early: 0.8 };
+export const RIVAL = { on: false /* (out of the game for now, Steve 2026-12-23: true brings back the rivals, ranks and achievements) */, level: 10, first: 350, every: [1400, 2800] as const, ahead: 30, clear: 15, hp: 0.7, near: 6, far: 7.5, patience: 25, wait: 13, gone: 25, blue: 0.25, early: 0.8 };
 /** Exploring (src/engine/explore.ts): each of a zone's named places found gives this share of the XP your
  *  level takes, rounded but never under 1 (Steve: XP at every level), once a visit. Very small (Steve, 2026-12-17: walking out of
  *  the city took him to level 3 when it was a tenth of a quest's XP): a whole zone explored is about a fifth of a level. */
@@ -119,7 +119,6 @@ export const ZONE_LEVEL: Record<ZoneId, number> = {
   ragefire: 13, wailingcaverns: 17, cave: 17, shadowfang: 22, blackfathom: 24, stockade: 24, gnomeregan: 29, razorfenkraul: 29, scarletgraveyard: 28, scarletlibrary: 33, scarletarmoury: 35, scarletcathedral: 36,
   razorfendowns: 37, uldaman: 41, zulfarak: 44, maraudon: 46, sunkentemple: 50, blackrockdepths: 52, lowerblackrock: 55, upperblackrock: 57, diremauleast: 55, diremaulwest: 57, diremaulnorth: 57,
   crypt: 58, stratholmeliving: 58, stratholmedead: 58,
-  glassworks: 60, hushedeyrie: 60, latetemple: 60, borrowedcity: 60, holdfast: 60,
   ...eachFar(() => FAR_LEVEL),
 };
 
@@ -140,7 +139,7 @@ export const WANDER = { radius: 7, near: 0.35, speed: 1.1, wait: 2.5, waitMore: 
  *  as often as a camp did, and turns out a rare elite `rare` × as often; the area's cheer is for clearing all of it.
  *  An area a quest is done in has at least `quest` × the kills it needs on average (its need over its drop chance), so
  *  clearing the one area once nearly always does it (Steve, 2026-12-18): more than `count` where a quest asks for it. */
-export const SPREAD = { quest: 1.25, count: 10, gap: 18, reach: 30, round: 1.5, walk: 120, lair: 18, link: 5, wander: 4, loot: 0.3, rare: 0.3 };
+export const SPREAD = { quest: 1.25, count: 10, gap: 18, reach: 30, round: 1.5, walk: 120, lair: 18, link: 5, wander: 4, loot: 0.3, rare: 0.3, few: 3 }; // (few: an area left with this many camps or fewer by its neighbours is filled again, closer in)
 export const CAMP = { wake: 50, sleep: 65, /* (Last Stand: the high camera sees ~35 m round you; was 90, 110) */ aggro: 7.5, leash: 22, respawn: 60, jitter: 0.25, rise: 1.2 }; // (wake: far off, out in the haze, so camps are already standing there when they come into view; Steve 2026-12-17 wanted mobs seen from further: 48 → 90 m) // respawn: s after it was killed that each enemy comes back on its own spot, wherever you are (Steve, 2026-12-17: by time, not distance), give or take `jitter` of it; one coming back in sight rises out of the ground over `rise` s
 /** Bodies (Steve, 2026-12-17, as WoW): one with quest items in it lies till you loot it; Loot within `reach` of one takes
  *  every such body within `aoe` (AoE loot). A body with nothing in it (or looted) is done with after `fade` s: the
@@ -1209,7 +1208,7 @@ export const OPENING = { pack: 10, hp: 0.5, most: 32, damage: 0.35, blow: 3, coi
 
 /** Which flight a zone's dragonspawn are of, as WoW's (their colours, and the bolt the casters throw); the green where it isn't said. */
 export type Flight = 'green' | 'red' | 'blue' | 'black';
-export const FLIGHTS: Record<string, Flight> = { wetlands: 'red', cove: 'blue', snow: 'blue', peaks: 'black', dustwallow: 'black', badlands: 'black', upperblackrock: 'black', lowerblackrock: 'black', hushedeyrie: 'blue' };
+export const FLIGHTS: Record<string, Flight> = { wetlands: 'red', cove: 'blue', snow: 'blue', peaks: 'black', dustwallow: 'black', badlands: 'black', upperblackrock: 'black', lowerblackrock: 'black' };
 export const flightOf = (zone: string): Flight => FLIGHTS[zone] ?? 'green';
 export const FLIGHT_BOLT = { green: 'lightning', red: 'fireball', blue: 'waterbolt', black: 'fireball' } as const;
 
@@ -1309,9 +1308,6 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
  *  `reach` m of walking. The guardian comes out `near` m off you; the portal home has to be `away` m clear of you before it
  *  takes you. In the city the rift stands by the Wizard's Sanctum, `tap` m its reach. */
 export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, rares: 3, floor: 34, tiers: 10, hp: [1.25, 1.06] as const, hit: [1.4, 1.05] as const, steep: 5, gone: 1e9, tries: 10, reach: 100, clear: 13, town: 45, gate: [32, 60] as [number, number], gateClear: 11, room: 3, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5, beside: 5.5 };
-/** A raid's captain (ZoneMap.captains): the blues he leaves (or the odd epic, as a rare elite's), and what he fills of a
- *  rift's bar on a floor that's his. */
-export const CAPTAIN = { drops: 2, rift: 20 };
 /** What a rift's guardian leaves, better the harder it was: always `drops` blues (another at each of these tiers), each an
  *  epic that stands alone `epic` of the time, `epicStep` likelier a tier; and a piece of a set you don't hold: the first
  *  set's from tier `from[0]`, the bigger one's instead from `from[1]`, `set` of the time at that tier and

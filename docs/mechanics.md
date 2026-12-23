@@ -123,12 +123,12 @@ start and its quests, XP, gear and coin are your level's too; `ZONE_LEVEL` only 
 and the order they're listed in. The **Difficulty** (in Settings, per character; tap to go round **Easy**, **Normal**,
 **Hard**; Normal to start) moves them all: **−2** on Easy, **+2** on Hard (never below 1; `mobBase`; at 60 there's no
 going higher, so Hard's ordinary mobs are Normal's). Changing it takes from the next camp. Mobs of levels 1–9 have 70% of the
-health and damage, and below level 6 quests ask half as many, to learn on. Settings → Gameplay shows the difficulty and,
+health and damage, the rest coming back a little each level to full at 15 (`EASY`), and below level 6 quests ask half as many, to learn on. Settings → Gameplay shows the difficulty and,
 under it, the mobs' level, in its colour against yours. Greens drop from two below the quest level up to five above that.
 
 **At level 60 the quest board opens right up** (Steve's backlog, 2026-12-18): on the way up it picks each zone's quests by how
 far its camps are above or below you by `ZONE_LEVEL` (`RAMP`), which left a level 60 only the furthest camps' quests in most
-zones, some 600 of the 1,450 there are. At 60 any quest of any zone may come up, the raids' too, a boss 5 times as likely as
+zones, some 600 of the 1,450 there are. At 60 any quest of any zone may come up, a boss 5 times as likely as
 another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays as it did: the class sets come only from Nether Rifts.
 
 ## The world (no runs)
@@ -813,8 +813,8 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   rock, columns, floors, torches, furniture and a set piece at each named place, none shared between two dungeons
   (`dg_<code>_*`, `scripts/blender/dg_*.py`). What each room is furnished with is `DRESS` in `src/engine/dungeons.ts`: a room is
   the ground nearest its named place, laid out in rows, along its walls and loose on the floor, clear of the mobs' spots
-  (`CLEAR`), of chests and of the boss's lair. Like the rest of a zone's scenery it's walked through. The raids are furnished the same
-  way. A hall with no `DRESS` row is built from the dungeon pack in its style's colours (`HALL_DRESS`, `world.ts`).
+  (`CLEAR`), of chests and of the boss's lair. Like the rest of a zone's scenery it's walked through. A hall with no
+  `DRESS` row is built from the dungeon pack in its style's colours (`HALL_DRESS`, `world.ts`).
 - **Walking between zones** (Steve 2026-12-17: "entrances and exits to each zone walkable"): a plan's exits
   (`side slot zone`) are **passes** through the zone's rim, `EXIT.wide` (3) cells across from the middle of the slot's
   edge out to the zone's box edge, the mountains outside parted round each mouth, the road run out to it. Walk over the
@@ -2390,8 +2390,11 @@ blows as a guardian has. Where a camp has one of these kinds and others, the rar
 | `rarecentaur` | centaur, centaurbrute | Khan Palehoof, Khan of the Two Banners, Warlord Gharrak | Trample, Great Cleave |
 
 ## Rival adventurers
+**Out of the game for now** (Steve, 2026-12-23): `RIVAL.on` in `tuning.ts` is false, which also hides the ranks and their
+achievements. Honourable Kills already earned are kept for if they return. As built:
+
 From Steve's backlog (2026-12-18: "random PvP encounters"; built 2026-12-23; `src/engine/rivals.ts`, `RIVAL` in `tuning.ts`,
-`updateRival` in `sim.ts`). From **level 10**, out in the wild zones (never the city, a settlement, a dungeon, a raid or a
+`updateRival` in `sim.ts`). From **level 10**, out in the wild zones (never the city, a settlement, a dungeon or a
 rift), an adventurer of **The Blood Pact** now and then comes looking for you: the first after **350 m** of travelling, then
 every **1,400 to 2,800 m** (only what you cover with nothing fighting you counts). He comes at a run from **30 m** off, once no
 mob stands within **15 m** of you and you've **70%** of your health, and a banner says who he is (a Rogue's only as he strikes).
@@ -2552,13 +2555,6 @@ classes (`MAIL_SETS` in `src/ui/gearLook.ts`), then his own Tier 0 and Tier 1.
 | Wyrmscale (Shaman, 41–50, mail) | dragonscale mail | sea-green dragon scales, the dragon's horned head for a helm, spines on the shoulders |
 
 
-## Raids (level 60)
-
-Five dungeon-sized zones with several bosses each (the Drowned Glassworks, the Hushed Eyrie, the Unfinished Temple, the
-Borrowed City and Holdfast), offered on the quest board from level 60 (`docs/raids.md`). Each **captain** stands
-in his own hall, leaves two blues (now and then an epic in place of one), and stays down till you next come in; the last
-boss is the zone's quest. On a rift's floor a captain fills 20 of the bar's 100.
-
 ## Nether Rifts (level 60)
 
 The end game, as Diablo 3's rifts (Steve, 2026-12-23: "each rift ended when the boss was defeated ... The player would keep
@@ -2567,7 +2563,7 @@ runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.t
 
 - **Way in:** the portal beside the Wizard's Sanctum in Kingsreach, small and grey below level 60 (Settings → Gameplay → Nether Rifts opens it at any level, for trying it).
 - **How hard** is picked before going in, **Nether Rift I to X**, all of them open from the start. Tier I's mobs are as they are outside. Each tier to V has 1.25× the last's health and hits 1.4× as hard, each after V 1.06× and 1.05× (V: 2.4× and 3.8×; X: 3.3× and 4.9×). V is meant to be too much in rares, X to need the whole first set.
-- **A floor** is one zone, any of the 66 or a raid, under a violet sky, with its own mobs at your level. None comes up again in a rift, nor one you hold a quest in. You step out among its mobs, away from its settlement. What you kill stays dead.
+- **A floor** is one zone, any of the 66, under a violet sky, with its own mobs at your level. None comes up again in a rift, nor one you hold a quest in. You step out among its mobs, away from its settlement. What you kill stays dead.
 - **The bar** is one for the whole rift, 100 to fill: a whole pack is worth 6 whatever its size at your level, a rare elite 10, a passive beast 1. Rares are three times as common in a rift. No timer.
 - **The portal on**, violet, 32 to 60 m of walking from where you stepped out, is open from the start and marked on the map. Once a floor has given 34 of the bar the golden arrow leads to it: about three floors a rift.
 - **The guardian** (the zone's own, `docs/guardians.md`) comes out with his escort 5 to 12 m from you as soon as the bar is full, whatever floor you're on, and the portal on closes. He's down, and the rift is over: a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
@@ -2952,7 +2948,7 @@ A rare elite or a boss of the kind is ten times as likely to leave one. None is 
 | Warlord Krom'zer | 1350 | 28 | 1.05 s | 60 | The Barrens's guardian. **Lance Charge** (from 6 m or further, 1.3×, every 10 s); **Trample** (4.5 m all round, 1.1× a blow, 1.4 s to come, every 12 s); **Battle Shout** (below 30% health: 1.25× as hard and as fast); **War Horn** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | Mug'thul | 1550 | 32 | 1.35 s | 60 | Alterrac Mountains's guardian. **Ground Slam** (5.5 m all round, 1.3× a blow, 1.7 s to come, every 11 s); **Crown of Will** (a 2 s cast, 1.3×, every 13 s); **Obey!** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | King Gordokk | 1550 | 34 | 1.4 s | 60 | Dire Mawl North's guardian. **Berserker Charge** (from 5.5 m or further, 1.2×, every 13 s); **War Stomp** (6 m all round, 1.2× a blow, 1.7 s to come, every 11 s); **Mortal Strike** (below 30% health: 1.3× as hard and as fast); **Guards!** (2 run in at 65%, 35% health). Blows can't be interrupted |
-| Taragamon the Hungerer | 1400 | 29 | 1.25 s | 60 | Ragefire Cavern's guardian. **Fire Nova** (5.5 m all round, 1.3× a blow, 1.6 s to come, every 10 s); **Uppercut** (from 5 m or further, 1.2×, every 13 s); **Feed Me** (3 run in at 70%, 35% health). Blows can't be interrupted |
+| Taragamon the Hungerer | 1250 | 25 | 1.25 s | 60 | Ragefire Cavern's guardian. **Fire Nova** (5.5 m all round, 1.3× a blow, 1.6 s to come, every 10 s); **Uppercut** (from 5 m or further, 1.2×, every 13 s); **Feed Me** (2 run in at 70%, 35% health). Blows can't be interrupted |
 | Helculer | 1150 | 24 | 1.1 s | 60 | Hillsbrand Foothills's guardian. **Shadow Bolt** (a 2 s cast, 1.5×, every 9 s); **The Rod's Gift** (below 50% health, a 2.8 s cast for 6% of it back, every 24 s); **Puppets** (3 run in at 70%, 35% health). Blows can't be interrupted |
 | Bloodmage Thalnus | 1100 | 23 | 1.1 s | 60 | Scarlet Abbey Graveyard's guardian. **Flame Spike** (5 m all round, 1.3× a blow, 1.7 s to come, every 11 s); **Shadow Bolt** (a 2 s cast, 1.5×, every 9 s); **Open Graves** (3 run in at 65%, 35% health). Blows can't be interrupted |
 | Chief Ukorz Sandscalpe | 1400 | 29 | 1.15 s | 60 | Zul'Farrag's guardian. **Wide Slash** (5 m all round, 1.3× a blow, 1.5 s to come, every 10 s); **Leap** (from 5 m or further, 1.1×, every 12 s); **Frenzy** (below 30% health: 1.3× as hard and as fast); **War Cry** (3 run in at 65%, 35% health). Blows can't be interrupted |
@@ -2980,31 +2976,6 @@ A rare elite or a boss of the kind is ten times as likely to leave one. None is 
 | Archavan the Stone Watcher | 1850 | 36 | 1.55 s | 60 | Winter's Grasp's guardian. **Stomp** (6.5 m all round, 1.3× a blow, 1.8 s to come, every 10 s); **Rock Shards** (a 1.8 s cast, 1.3×, every 8 s); **Crushing Leap** (from 6 m or further, 1.2×, every 14 s); **Berserk** (below 25%, 1.3× a blow and quicker). Blows can't be interrupted |
 | Princess Theradris | 1550 | 31 | 1.35 s | 60 | Maraudan's guardian. **Dust Field** (6 m all round, 1.3× a blow, 1.7 s to come, every 10 s); **Boulder** (a 2 s cast, 1.5×, every 11 s); **Mother's Children** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | Baron Rivendere | 1600 | 33 | 1.15 s | 60 | Strathholme Dead Side's guardian. **Ride Down** (from 5 m or further, 1.3×, every 11 s); **Unholy Aura** (5.5 m all round, 1.2× a blow, 1.6 s to come, every 12 s); **Shadow Bolt** (a 2 s cast, 1.4×, every 13 s); **Raise Dead** (4 run in at 65%, 35% health). Blows can't be interrupted |
-| The Kilnfather | 2100 | 36 | 1.35 s | 60 | The Drowned Glassworks' last boss. **Open the Doors** (7 m all round, 1.4× a blow, 1.9 s to come, every 11 s); **Gather and Throw** (a 2 s cast, 1.4×, every 9 s); **Rake the Coals** (3 run in at 75%, 50%, 25% health); **White Heat** (below 25%, 1.35× a blow and quicker). Blows can't be interrupted |
-| Slagmaw | 1400 | 28 | 0.95 s | 60 | One of the Drowned Glassworks' captains. **Off the Chain** (from 4.5 m or further, 1.3×, every 9 s); **Cough Up Cinders** (5 m all round, 1.2× a blow, 1.5 s to come, every 11 s); **Whistle for the Litter** (2 run in at 60%, 30% health). Blows can't be interrupted |
-| Foreman Brannoch | 1550 | 31 | 1.1 s | 60 | One of the Drowned Glassworks' captains. **Down Tools** (5 m all round, 1.4× a blow, 1.5 s to come, every 10 s); **Mind Your Backs** (from 5 m or further, 1.2×, every 13 s); **Next Shift** (2 run in at 65%, 30% health). Blows can't be interrupted |
-| Sister Cullet | 1350 | 28 | 1.05 s | 60 | One of the Drowned Glassworks' captains. **Splinter** (a 1.8 s cast, 1.4×, every 8 s); **Seven Years** (6 m all round, 1.3× a blow, 1.7 s to come, every 12 s); **Mend the Pane** (a 3 s cast below 50%, 6% back, every 25 s). Blows can't be interrupted |
-| The Bottle Green Colossus | 1750 | 34 | 1.4 s | 60 | One of the Drowned Glassworks' captains. **Shatter** (6 m all round, 1.4× a blow, 1.8 s to come, every 10 s); **Rolling Pour** (from 5 m or further, 1.2×, every 13 s); **Crazed** (below 30%, 1.3× a blow and quicker). Blows can't be interrupted |
-| Mother Vesperine | 2150 | 36 | 1.45 s | 60 | The Hushed Eyrie's last boss. **Who Woke Me** (7 m all round, 1.4× a blow, 1.9 s to come, every 11 s); **Cold Breath** (a 2 s cast, 1.4×, every 9 s); **Call the Nursery** (3 run in at 75%, 50%, 25% health); **She Knows** (below 25%, 1.35× a blow and quicker). Blows can't be interrupted |
-| Old Clinker | 1550 | 30 | 1.3 s | 60 | One of the Hushed Eyrie's captains. **Attempt Take-off** (from 5 m or further, 1.3×, every 10 s); **Belly Flop** (6 m all round, 1.4× a blow, 1.7 s to come, every 11 s); **Winded** (below 30%, 1.25× a blow and quicker). Blows can't be interrupted |
-| The Tithe-Taker | 1600 | 32 | 1.2 s | 60 | One of the Hushed Eyrie's captains. **One in Ten** (5 m all round, 1.4× a blow, 1.6 s to come, every 10 s); **Interest** (a 3 s cast below 50%, 6% back, every 25 s); **Collectors** (2 run in at 65%, 30% health). Blows can't be interrupted |
-| The Bellwarden | 1550 | 31 | 1.2 s | 60 | One of the Hushed Eyrie's captains. **Muffled Toll** (6 m all round, 1.3× a blow, 1.6 s to come, every 9 s); **No Running** (from 5 m or further, 1.2×, every 13 s); **Last Bell** (below 30%, 1.3× a blow and quicker). Blows can't be interrupted |
-| Nurse Ashlily | 1350 | 28 | 1.05 s | 60 | One of the Hushed Eyrie's captains. **Bedtime** (a 1.8 s cast, 1.4×, every 8 s); **There, There** (a 3 s cast below 50%, 6% back, every 25 s); **Wake the Little Ones** (3 run in at 70%, 35% health). Blows can't be interrupted |
-| The Late God | 2200 | 37 | 1.45 s | 60 | The Unfinished Temple's last boss. **Lay the Foundations** (7 m all round, 1.4× a blow, 2 s to come, every 11 s); **Long Overdue** (from 6 m or further, 1.3×, every 12 s); **The Walls Get Up** (2 run in at 70%, 35% health); **Out of Patience** (below 25%, 1.35× a blow and quicker). Blows can't be interrupted |
-| The Quarry Queen | 1500 | 30 | 1.1 s | 60 | One of the Unfinished Temple's captains. **Hold That Pose** (5 m all round, 1.4× a blow, 1.6 s to come, every 10 s); **Rockfall** (from 5 m or further, 1.2×, every 12 s); **Chips off the Block** (1 run in at 60%, 30% health). Blows can't be interrupted |
-| Haulmaster Obo | 1550 | 32 | 1.2 s | 60 | One of the Unfinished Temple's captains. **Heave** (from 5 m or further, 1.3×, every 10 s); **Drop It** (5 m all round, 1.4× a blow, 1.5 s to come, every 11 s); **Rope Gang** (2 run in at 65%, 30% health). Blows can't be interrupted |
-| Surveyor Zanjeko | 1350 | 28 | 1.05 s | 60 | One of the Unfinished Temple's captains. **Red Ink** (a 1.8 s cast, 1.4×, every 8 s); **Draw a Line** (6 m all round, 1.3× a blow, 1.7 s to come, every 12 s); **Send for the Masons** (2 run in at 65%, 35% health). Blows can't be interrupted |
-| Mortar-Treader | 1750 | 33 | 1.35 s | 60 | One of the Unfinished Temple's captains. **Tread the Mix** (6 m all round, 1.3× a blow, 1.7 s to come, every 9 s); **Loose in the Yard** (from 5 m or further, 1.3×, every 13 s); **Setting Hard** (below 30%, 1.3× a blow and quicker). Blows can't be interrupted |
-| The Borrowed King | 2100 | 36 | 1.2 s | 60 | The Borrowed City's last boss. **Royal Decree** (7 m all round, 1.4× a blow, 1.8 s to come, every 10 s); **Audience** (from 5 m or further, 1.3×, every 12 s); **Loyal Subjects** (3 run in at 75%, 50%, 25% health); **Off with the Head** (below 25%, 1.35× a blow and quicker). Blows can't be interrupted |
-| The Magistrate | 1550 | 31 | 1.1 s | 60 | One of the Borrowed City's captains. **Order** (5 m all round, 1.4× a blow, 1.5 s to come, every 10 s); **Approach the Bench** (from 5 m or further, 1.2×, every 12 s); **Twelve Good Drones** (3 run in at 65%, 30% health). Blows can't be interrupted |
-| Madam Husk | 1500 | 30 | 1.05 s | 60 | One of the Borrowed City's captains. **Pins and Needles** (5 m all round, 1.3× a blow, 1.5 s to come, every 9 s); **Take It In** (a 3 s cast below 50%, 6% back, every 25 s); **Loose Thread** (below 30%, 1.3× a blow and quicker). Blows can't be interrupted |
-| The Lamplighter | 1350 | 28 | 0.9 s | 60 | One of the Borrowed City's captains. **Light the Lamp** (a 1.8 s cast, 1.4×, every 8 s); **To the Flame** (from 4.5 m or further, 1.2×, every 11 s); **Dusk** (2 run in at 65%, 30% health). Blows can't be interrupted |
-| Old Delver | 1650 | 32 | 1.2 s | 60 | One of the Borrowed City's captains. **Six Feet** (6 m all round, 1.4× a blow, 1.7 s to come, every 10 s); **Spadeful** (a 1.8 s cast, 1.3×, every 11 s); **Work to Do** (below 30%, 1.3× a blow and quicker). Blows can't be interrupted |
-| The Castellan | 2100 | 36 | 1.2 s | 60 | Holdfast's last boss. **Hold the Line** (6 m all round, 1.4× a blow, 1.8 s to come, every 10 s); **Sortie** (from 5 m or further, 1.3×, every 11 s); **Man the Walls** (4 run in at 75%, 50%, 25% health); **No Surrender** (below 25%, 1.35× a blow and quicker). Blows can't be interrupted |
-| Quartermaster Tallow | 1400 | 29 | 1.05 s | 60 | One of Holdfast's captains. **Short Rations** (a 1.8 s cast, 1.4×, every 8 s); **Tip the Pot** (5 m all round, 1.3× a blow, 1.6 s to come, every 11 s); **Dinner Bell** (3 run in at 65%, 30% health). Blows can't be interrupted |
-| Sergeant Nought | 1600 | 32 | 1.1 s | 60 | One of Holdfast's captains. **At the Double** (from 5 m or further, 1.3×, every 10 s); **About Turn** (4.5 m all round, 1.4× a blow, 1.4 s to come, every 10 s); **Fall In** (4 run in at 70%, 35% health). Blows can't be interrupted |
-| Drummer Pell | 1400 | 29 | 0.95 s | 60 | One of Holdfast's captains. **Drum Roll** (6 m all round, 1.3× a blow, 1.6 s to come, every 8 s); **Rally** (a 3 s cast below 50%, 6% back, every 25 s); **Quick March** (below 30%, 1.25× a blow and quicker). Blows can't be interrupted |
-| Old Battery | 1550 | 31 | 1.05 s | 60 | One of Holdfast's captains. **Broadside** (a 1.9 s cast, 1.4×, every 9 s); **Point Blank** (from 5 m or further, 1.3×, every 11 s); **Recoil** (5 m all round, 1.2× a blow, 1.6 s to come, every 13 s). Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
 | The Tyrant King | 1450 | 34 | 1.45 s | 60 | Un'Gora Crater's boss: the oldest devilsaur in the crater, a Tyrant Devilsaur drawn 6.2 m tall, a slow sweeping bite (4 m); two velociraptors rise with him. Can't be interrupted |

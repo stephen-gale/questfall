@@ -78,8 +78,6 @@ export const SETTLES: Record<string, Settle> = {
   scarletgraveyard: s('gloom', 'red'), scarletlibrary: s('gloom', 'red'), scarletarmoury: s('gloom', 'red'), scarletcathedral: s('gloom', 'red'), razorfendowns: s('hide', 'yellow'), uldaman: s('clay', 'blue'), zulfarak: s('sand', 'yellow'), maraudon: s('dust', 'green'),
   sunkentemple: s('marsh', 'green'), blackrockdepths: s('ember', 'yellow'), lowerblackrock: s('ember', 'red'), upperblackrock: s('ember', 'blue'), diremauleast: s('wood', 'green'), diremaulwest: s('wood', 'blue'), diremaulnorth: s('wood', 'yellow'),
   crypt: s('blight', 'green'), stratholmeliving: s('blight', 'red'), stratholmedead: s('blight', 'yellow'),
-  // The raids' (docs/raids.md).
-  glassworks: s('ember', 'green'), hushedeyrie: s('highland', 'green'), latetemple: s('palm', 'yellow'), borrowedcity: s('sand', 'blue'), holdfast: s('blight', 'blue'),
 };
 /** What stands about a settlement of this style. */
 export const settleBits = (style: SettleStyle) => DRESS[style];

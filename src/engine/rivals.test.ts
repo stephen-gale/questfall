@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { castName, step } from './sim';
 import { standable, zone } from './world';
 import { RIVALS, RIVAL_TYPES, rankAt, rankName, rollRival, type RivalType } from './rivals';
@@ -23,7 +23,17 @@ function until(s: State, done: (s: State, ev: GameEvent[]) => boolean, max = 60,
 }
 const safe = (s: State) => { s.player.hp = s.player.maxHp; };
 
+const was = RIVAL.on;
+beforeEach(() => { RIVAL.on = true; }); afterEach(() => { RIVAL.on = was; });
+
 describe('rival adventurers', () => {
+  it('switched off, none comes and one left in a save goes', () => {
+    const met = until(wild(30), s => s.enemies.some(e => e.rival), 5).s;
+    RIVAL.on = false;
+    const r = until(met, () => false, 1).s;
+    expect(r.enemies.some(e => e.rival)).toBe(false); expect(r.rival).toBeUndefined();
+    expect(until(wild(30), () => false, 5).events.some(e => e.type === 'rival')).toBe(false);
+  });
   it('comes for you once you have gone far enough, never below his level', () => {
     const near = until(wild(30), s => s.enemies.some(e => e.rival), 5);
     expect(near.events.find(e => e.type === 'rival')).toMatchObject({ level: 30 });

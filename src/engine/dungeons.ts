@@ -4,7 +4,7 @@
 // landmarks like any other (`dg_*` marks: landmarks.ts, scripts/wow-maps/dungeons.txt).
 //
 // The models are built in headless Blender (scripts/blender/dungeonkit.py, dg_*.py) as `dg_<code>_<thing>`; DG_MODEL
-// (dungeonModels.ts) has what's known of each. A dungeon or raid with no row here keeps its hall style's look (world.ts
+// (dungeonModels.ts) has what's known of each. A dungeon with no row here keeps its hall style's look (world.ts
 // HALL_DRESS); a row is all a new one needs.
 //
 // Pure: no DOM; its randomness is the cell's own stream, handed in.
@@ -294,72 +294,6 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
       [['Slaughter Row', 'Slaughter Square', 'The Slaughter Gate'], { set: [['corpses', 4, 4, 1, 1, 'any'], ['cauldron', 6, 6, 3, 3], ['spike', 7, 6, 5, 1]], by: [['corpses', 0.14], ['bones', 0.14]] }],
       [["Elders' Square"], { set: [['grave', 3, 4, 1, 1], ['fence', 5, 4, 2, 3]], by: [['rubble', 0.12], ['bones', 0.1]] }],
       [["Rivendare's Hall"], { set: [['col', 4, 4, 1, 1]], by: [['spike', 0.1], ['bones', 0.1]], second: 'all', indoors: true }],
-    ],
-  },
-  // ---- the raids (our own: docs/raids.md) ----
-  glassworks: {
-    code: 'gw', build: 'halls', pillars: 6, bits: [['shards', 0.02]],
-    plain: { set: [['bottles', 5, 5, 2, 2, 'any'], ['sand', 7, 6, 4, 4]], by: [['bottles', 0.08], ['pipes', 0.06], ['sand', 0.05]], second: 'spots', walls: 'aabc' },
-    rooms: [
-      [['The Long Gallery'], { set: [['panes', 4, 4, 2, 2, 90], ['bottles', 6, 4, 4, 0, 'any']], by: [['bottles', 0.12], ['pipes', 0.08]], second: 'strip', walls: 'abbc' }],
-      [['The Cinder Kennels'], { set: [['kiln', 7, 6, 3, 3], ['sand', 6, 5, 1, 2, 'any']], by: [['kiln', 0.05], ['sand', 0.1]], second: 'all', walls: 'a' }],
-      [['The Tally Yard'], { set: [['panes', 4, 4, 2, 2, 90], ['bottles', 4, 4, 0, 1, 'any']], by: [['bottles', 0.2], ['sand', 0.06]], walls: 'acc' }],
-      [['The Quenching Pool'], { set: [['pipes', 5, 4, 2, 2], ['bottles', 6, 5, 4, 1, 'any']], by: [['pipes', 0.14], ['shards', 0.1]], second: 'edge', walls: 'a' }],
-      [["The Foremen's Hall"], { set: [['bottles', 4, 4, 2, 1, 'any'], ['pipes', 6, 5, 3, 3, 90]], by: [['bottles', 0.08], ['pipes', 0.08]], second: 'strip', walls: 'abb' }],
-      [['The Mirror Floor'], { set: [['panes', 4, 4, 2, 2, 'any']], by: [['panes', 0.12], ['shards', 0.16]], second: 'edge', walls: 'b' }],
-      [['The Moulding Pit'], { set: [['sand', 4, 4, 2, 2, 'any'], ['pipes', 6, 5, 4, 0]], by: [['shards', 0.14], ['pipes', 0.08]], second: 'all', walls: 'a' }],
-      [['The Annealing Hall', 'The First Furnace'], { set: [['bottles', 4, 4, 2, 2, 'any'], ['kiln', 8, 6, 4, 4]], by: [['kiln', 0.09], ['pipes', 0.12]], second: 'all', walls: 'aab' }],
-    ],
-  },
-  hushedeyrie: {
-    code: 'he', build: 'halls', pillars: 6, bits: [['lights', 0.008]],
-    plain: { set: [['rug', 6, 5, 2, 2], ['cushions', 6, 5, 2, 2, 'any']], by: [['cushions', 0.08], ['lights', 0.05], ['bell', 0.04]], second: 'spots', walls: 'aabc' },
-    rooms: [
-      [['The Muffled Way'], { set: [['cushions', 5, 5, 2, 2, 'any'], ['bell', 7, 7, 4, 3]], by: [['cushions', 0.12], ['bell', 0.06], ['lights', 0.05]], second: 'strip', walls: 'abbc' }],
-      [['The Grounded Perch'], { set: [['rug', 5, 4, 2, 2], ['cushions', 5, 4, 2, 2, 'any']], by: [['cushions', 0.16], ['eggs', 0.04]], walls: 'ab' }],
-      [["The Ancestors' Bones"], { set: [['lights', 6, 4, 2, 2], ['rug', 6, 4, 4, 0]], by: [['lights', 0.12]], second: 'strip', walls: 'aac' }],
-      [['The Tithe Hall'], { set: [['sacks', 4, 4, 2, 2, 'any'], ['rug', 6, 5, 4, 0]], by: [['sacks', 0.2]], second: 'edge', walls: 'ab' }],
-      [['The Bell Loft'], { set: [['bell', 4, 4, 2, 2]], by: [['bell', 0.18]], walls: 'abb' }],
-      [['The Cold Nursery', 'The Nest'], { set: [['eggs', 4, 4, 2, 2, 'any'], ['rug', 6, 6, 4, 0]], by: [['eggs', 0.14], ['cushions', 0.1], ['lights', 0.05]], second: 'spots', walls: 'bbc' }],
-    ],
-  },
-  latetemple: {
-    code: 'ut', build: 'halls', pillars: 5, bits: [['chips', 0.04]],
-    plain: { set: [['blocks', 5, 5, 2, 2, 'any'], ['ropes', 7, 6, 4, 4, 'any']], by: [['blocks', 0.1], ['scaffold', 0.06], ['stele', 0.04]], second: 'spots', walls: 'aabc' },
-    rooms: [
-      [['The Cutting Yard'], { set: [['blocks', 4, 4, 2, 2, 'any']], by: [['blocks', 0.2], ['chips', 0.12]], walls: 'acc' }],
-      [['The Quarry'], { set: [['blocks', 4, 4, 2, 2, 'any'], ['ropes', 7, 5, 3, 0, 'any']], by: [['blocks', 0.14], ['chips', 0.2]], walls: 'cca' }],
-      [["The Haulers' Rest"], { set: [['ropes', 4, 4, 2, 2, 'any'], ['blocks', 6, 5, 4, 0, 'any']], by: [['ropes', 0.18], ['blocks', 0.08]], walls: 'ac' }],
-      [['The Mortar Pools'], { set: [['trough', 4, 4, 1, 1, 'any']], by: [['trough', 0.18]], walls: 'aac' }],
-      [['The Drawing Floor', 'The First Stone'], { set: [['stele', 5, 4, 2, 2], ['blocks', 7, 5, 4, 0, 'any']], by: [['stele', 0.14], ['scaffold', 0.06]], second: 'strip', walls: 'ab' }],
-      [['The Roofless Hall'], { set: [['scaffold', 5, 5, 2, 2], ['trough', 6, 5, 4, 0, 'any']], by: [['scaffold', 0.12], ['trough', 0.08]], walls: 'ccb' }],
-      [['The Empty Altar'], { set: [['stele', 5, 4, 2, 2]], by: [['stele', 0.12], ['scaffold', 0.08]], second: 'strip', walls: 'aab' }],
-    ],
-  },
-  borrowedcity: {
-    code: 'bc', build: 'halls', bits: [['sand', 0.012]],
-    plain: { set: [['bench', 5, 5, 2, 2], ['pots', 6, 5, 4, 4, 'any']], by: [['pots', 0.08], ['bench', 0.05], ['lamp', 0.03], ['moult', 0.03]], second: 'spots', walls: 'aabbc' },
-    rooms: [
-      [['The Long Market'], { set: [['stall', 4, 4, 2, 2]], by: [['stall', 0.08], ['pots', 0.14]], second: 'strip', walls: 'abcc' }],
-      [['The Dry Fountain'], { set: [['bench', 4, 4, 2, 1]], by: [['bench', 0.08], ['pots', 0.08]], second: 'edge', walls: 'ab' }],
-      [['The Court of Clicks'], { set: [['bench', 3, 3, 1, 1]], by: [['bench', 0.14], ['moult', 0.05]], second: 'edge', walls: 'aab' }],
-      [['The Fitting Rooms'], { set: [['dummy', 3, 4, 1, 2, 'any'], ['bench', 6, 5, 3, 0]], by: [['dummy', 0.18], ['moult', 0.06]], walls: 'bbc' }],
-      [['The Lamplit Walk'], { set: [['lamp', 5, 5, 2, 2], ['bench', 5, 5, 3, 2]], by: [['lamp', 0.07], ['bench', 0.08]], second: 'strip', walls: 'aab' }],
-      [['The Diggings', 'The Buried Gate'], { set: [['sand', 4, 4, 1, 2, 'any']], by: [['sand', 0.16], ['moult', 0.1]], walls: 'ab' }],
-      [['The Borrowed Throne'], { set: [['pots', 5, 4, 2, 2, 'any'], ['moult', 7, 6, 4, 4, 'any']], by: [['moult', 0.1], ['pots', 0.08], ['lamp', 0.03]], second: 'strip', walls: 'aab' }],
-    ],
-  },
-  holdfast: {
-    code: 'hf', build: 'halls', pillars: 6, bits: [['helms', 0.02]],
-    plain: { set: [['crates', 5, 5, 2, 2, 'any'], ['balls', 7, 6, 4, 4]], by: [['crates', 0.08], ['flag', 0.06], ['balls', 0.05]], second: 'spots', walls: 'aabc' },
-    rooms: [
-      [['The Sally Port', 'The Drawbridge'], { set: [['cannon', 6, 5, 2, 2], ['balls', 6, 5, 3, 2]], by: [['cannon', 0.08], ['balls', 0.08], ['flag', 0.06]], second: 'strip', walls: 'aac' }],
-      [['The Ration Store'], { set: [['crates', 3, 4, 1, 1, 'any']], by: [['crates', 0.24]], walls: 'ab' }],
-      [['The Drill Yard'], { set: [['dummy', 3, 3, 1, 1]], by: [['dummy', 0.14], ['flag', 0.06]], second: 'edge', walls: 'ac' }],
-      [['The Drum Tower'], { set: [['drum', 4, 4, 2, 2], ['bunk', 7, 6, 4, 4]], by: [['drum', 0.18], ['bunk', 0.06]], second: 'edge', walls: 'abb' }],
-      [['The Dead Battery'], { set: [['cannon', 5, 4, 2, 2], ['balls', 5, 4, 3, 2]], by: [['cannon', 0.14], ['balls', 0.16]], walls: 'aa' }],
-      [['The Chapel of Relief'], { set: [['flag', 5, 4, 2, 2]], by: [['flag', 0.14]], second: 'strip', walls: 'abb' }],
-      [['The Keep'], { set: [['bunk', 4, 4, 2, 2]], by: [['bunk', 0.12], ['flag', 0.08], ['crates', 0.05]], second: 'strip', walls: 'bbc' }],
     ],
   },
 };

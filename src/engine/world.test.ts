@@ -379,7 +379,7 @@ describe('zones', () => {
 
   it('a giver\'s quests are of the camps at your level (RAMP, Steve: "based on my current level")', () => {
     const s0 = newGame(3, zoneSeed(3, 'town'));
-    // (At a zone's entry level: its easiest camps, every zone; the raids' is the level cap, where every camp is yours.)
+    // (At a zone's entry level: its easiest camps, every zone; the other continents' is the level cap, where every camp is yours.)
     for (const k of ZONES.filter(k => ZONE_LEVEL[k] < 60)) {
       const sd = zoneSeed(s0.townSeed, k), qs = zoneQuests(s0, k, sd), s = structuredClone(s0);
       Object.assign(s, { questZone: k, zoneQuests: [], givers: [], quests: 5, level: ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] });

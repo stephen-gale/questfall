@@ -14,7 +14,6 @@ from ability_icons import SKILL_GLYPHS, reset, backdrop, lights, glyph, solid, s
 
 import json
 SKILL_GLYPHS.update({f'zone_{k}': {'d': d} for k, d in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'zone_glyphs.json'))).items()})  # (`glyph` looks there first)
-SKILL_GLYPHS.update({f'zone_{k}': {'d': d} for k, d in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'raid_glyphs.json'))).items()})  # (the raids', drawn for them: docs/raids.md)
 
 # zone: (backdrop glow, backdrop dark, rim light, the symbol's colour, its glow, extras)
 ZONE_ICONS = {
@@ -96,11 +95,6 @@ ZONE_ICONS = {
     'crypt':            ('#5ab0a0', '#081c1c', '#c8fff0', '#d0d8c0', 0.08, None),  # skull-staff
     'stratholmeliving': ('#f06a2a', '#2a0a04', '#ffc890', '#f0a050', 0.5, None),  # burning-embers
     'stratholmedead':   ('#7ab0a0', '#0c1a1c', '#d0fff0', '#d8d8c8', 0.08, None),  # ribcage
-    'glassworks':       ('#e07030', '#200a08', '#ffd0a0', '#4ac08a', 0.3, None),   # a flask with the fire in it
-    'hushedeyrie':      ('#6a6ad0', '#0c0a28', '#d0d0ff', '#c8bcd8', 0.15, None),  # an egg in a tail's coil
-    'latetemple':       ('#50a040', '#0a2008', '#e8ffb0', '#e0c080', 0.08, None),  # a stepped temple, its top to come
-    'borrowedcity':     ('#8a50b8', '#1a0a28', '#ffe8a0', '#f0c050', 0.15, None),  # a crown with feelers
-    'holdfast':         ('#5a90b8', '#081826', '#e0f4ff', '#b8c8d0', 0.15, None),  # a star fort
 }
 
 def tidy(cu, eps=1e-3):

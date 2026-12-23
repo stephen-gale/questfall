@@ -27,15 +27,10 @@ export type MoveLook = 'earth' | 'frost' | 'fire' | 'storm' | 'venom' | 'blood' 
 
 export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fozruk' | 'mosh' | 'vagash' | 'margol' | 'arikara' | 'arrachea' | 'brumeran' | 'oakenscowl' | 'besseleth' | 'murkdeep' | 'edana'
   | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus' | 'vancleeve' | 'herod' | 'arugal' | 'drakkisath' | 'thredd' | 'caliph' | 'nathanos' | 'doane' | 'whitemane' | 'gandling' | 'gathilzog' | 'nekrosk' | 'kromzer' | 'mugthul' | 'gordokk' | 'taragamon' | 'helculer' | 'thalnus' | 'ukorz' | 'charlgah' | 'thaurisson' | 'tortheldrim' | 'araj' | 'amnennar' | 'kazzek' | 'azrethok' | 'thermaplugg' | 'hexx' | 'omen' | 'akumei' | 'archaedus' | 'theradris' | 'rivendere'
-  | 'crystalbark' | 'perobas' | 'thelzan' | 'ursoc' | 'drakuru' | 'krush' | 'timelost' | 'blackknight' | 'vyragosa' | 'archavon' // (Northrend's)
-  // (The raids': each one's last boss, then his captains.)
-  | 'kilnfather' | 'slagmaw' | 'brannoch' | 'cullet' | 'colossus'
-  | 'vesperine' | 'clinker' | 'tithetaker' | 'bellwarden' | 'ashlily' | 'lategod' | 'quarryqueen' | 'obo' | 'zanjeko' | 'mortartreader' | 'borrowedking' | 'magistrate' | 'husk' | 'lamplighter' | 'delver' | 'castellan' | 'tallow' | 'nought' | 'pell' | 'battery';
+  | 'crystalbark' | 'perobas' | 'thelzan' | 'ursoc' | 'drakuru' | 'krush' | 'timelost' | 'blackknight' | 'vyragosa' | 'archavon'; // (Northrend's)
 
 export interface Guardian {
   zone: ZoneId; name: string;
-  /** One of a raid's captains (ZoneMap.captains): no quest or rift of his own, both are the zone's guardian's. */
-  captain?: true;
   /** The mob whose body, blow and voice are his. */
   base: Exclude<EnemyType, GuardianId | RivalType>;
   escort: EnemyType;
@@ -301,10 +296,10 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'enrage', name: 'Mortal Strike', look: 'blood', below: 0.3, hit: 1.3 },
     { kind: 'call', name: 'Guards!', look: 'blood', at: [0.65, 0.35], type: 'ogre', n: 2 }] },
   // Ragefire Chasm's Taragaman the Hungerer: Uppercut, Fire Nova, the cult's imps.
-  taragamon: { zone: 'ragefire', name: 'Taragamon the Hungerer', base: 'felguard', escort: 'imp', def: { hp: 1400, damage: 29, radius: 0.8, reach: 3.2, windup: 1.25, speed: 3.1, clipAttack: '2H_Melee_Attack_Chop' }, idle: '2H_Melee_Idle', moves: [
+  taragamon: { zone: 'ragefire', name: 'Taragamon the Hungerer', base: 'felguard', escort: 'satyr', def: { hp: 1250, damage: 25, radius: 0.8, reach: 3.2, windup: 1.25, speed: 3.1, clipAttack: '2H_Melee_Attack_Chop' }, idle: '2H_Melee_Idle', moves: [
     { kind: 'nova', name: 'Fire Nova', look: 'fire', every: 10, time: 1.6, radius: 5.5, hit: 1.3 },
     { kind: 'charge', name: 'Uppercut', look: 'fire', every: 13, time: 0.9, from: 5, hit: 1.2 },
-    { kind: 'call', name: 'Feed Me', look: 'fire', at: [0.7, 0.35], type: 'imp', n: 3 }] },
+    { kind: 'call', name: 'Feed Me', look: 'fire', at: [0.7, 0.35], type: 'imp', n: 2 }] },
   // Hillsbrad's Helcular, raised by his own rod: Shadow Bolt, his puppets.
   helculer: { zone: 'hillsbrad', name: 'Helculer', base: 'plaguebrewer', escort: 'minion', def: { hp: 1150, damage: 24, radius: 0.55, reach: 1.8, windup: 1.1, speed: 3.0, clipAttack: 'Spellcast_Shoot', ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
     { kind: 'bolt', name: 'Shadow Bolt', look: 'storm', every: 9, time: 2, hit: 1.5, shot: 'shadow', speed: 11 },
@@ -401,110 +396,6 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Unholy Aura', look: 'venom', every: 12, time: 1.6, radius: 5.5, hit: 1.2 },
     { kind: 'bolt', name: 'Shadow Bolt', look: 'storm', every: 13, time: 2, hit: 1.4, shot: 'shadow', speed: 11 },
     { kind: 'call', name: 'Raise Dead', look: 'venom', at: [0.65, 0.35], type: 'minion', n: 4 }] },
-  // The Drowned Glassworks (docs/raids.md), a raid of our own: the master who climbed into his furnace to keep it lit.
-  kilnfather: { zone: 'glassworks', name: 'The Kilnfather', base: 'infernal', escort: 'firehound', def: { hp: 2100, damage: 36, radius: 1.45, reach: 3.7, windup: 1.35, speed: 2.7 }, moves: [
-    { kind: 'nova', name: 'Open the Doors', look: 'fire', every: 11, time: 1.9, radius: 7, hit: 1.4 },
-    { kind: 'bolt', name: 'Gather and Throw', look: 'fire', every: 9, time: 2, hit: 1.4, shot: 'fireball', speed: 10 },
-    { kind: 'call', name: 'Rake the Coals', look: 'fire', at: [0.75, 0.5, 0.25], type: 'firehound', n: 3 },
-    { kind: 'enrage', name: 'White Heat', look: 'fire', below: 0.25, hit: 1.35 }] },
-  // The hound the stokers fed on slag.
-  slagmaw: { zone: 'glassworks', captain: true, name: 'Slagmaw', base: 'firehound', escort: 'firehound', def: { hp: 1400, damage: 28, radius: 0.75, reach: 2.4, windup: 0.95, speed: 4.4 }, moves: [
-    { kind: 'charge', name: 'Off the Chain', look: 'fire', every: 9, time: 0.8, from: 4.5, hit: 1.3 },
-    { kind: 'nova', name: 'Cough Up Cinders', look: 'fire', every: 11, time: 1.5, radius: 5, hit: 1.2 },
-    { kind: 'call', name: 'Whistle for the Litter', look: 'fire', at: [0.6, 0.3], type: 'firehound', n: 2 }] },
-  // The foreman, still running his shift.
-  brannoch: { zone: 'glassworks', captain: true, name: 'Foreman Brannoch', base: 'ironguard', escort: 'ironguard', def: { hp: 1550, damage: 31, radius: 0.67, reach: 2, windup: 1.1, speed: 3.2 }, moves: [
-    { kind: 'nova', name: 'Down Tools', look: 'earth', every: 10, time: 1.5, radius: 5, hit: 1.4 },
-    { kind: 'charge', name: 'Mind Your Backs', look: 'earth', every: 13, time: 0.9, from: 5, hit: 1.2 },
-    { kind: 'call', name: 'Next Shift', look: 'earth', at: [0.65, 0.3], type: 'ironguard', n: 2 }] },
-  // The mirror maker, gone looking for herself in the glass.
-  cullet: { zone: 'glassworks', captain: true, name: 'Sister Cullet', base: 'firebinder', escort: 'firebinder', def: { hp: 1350, damage: 28, radius: 0.67, reach: 1.7, windup: 1.05, speed: 3.2, ranged: { shot: 'waterbolt', speed: 11, range: 5 } }, moves: [
-    { kind: 'bolt', name: 'Splinter', look: 'frost', every: 8, time: 1.8, hit: 1.4, shot: 'waterbolt', speed: 13 },
-    { kind: 'nova', name: 'Seven Years', look: 'frost', every: 12, time: 1.7, radius: 6, hit: 1.3 },
-    { kind: 'heal', name: 'Mend the Pane', look: 'frost', every: 25, time: 3, below: 0.5, share: 0.06 }] },
-  // The works' masterpiece: a guard of green bottle glass, cast in one pour.
-  colossus: { zone: 'glassworks', captain: true, name: 'The Bottle Green Colossus', base: 'wargolem', escort: 'wargolem', def: { hp: 1750, damage: 34, radius: 1.13, reach: 3.2, windup: 1.4, speed: 2.5 }, moves: [
-    { kind: 'nova', name: 'Shatter', look: 'venom', every: 10, time: 1.8, radius: 6, hit: 1.4 },
-    { kind: 'charge', name: 'Rolling Pour', look: 'venom', every: 13, time: 1, from: 5, hit: 1.2 },
-    { kind: 'enrage', name: 'Crazed', look: 'venom', below: 0.3, hit: 1.3 }] },
-  // The Hushed Eyrie (docs/raids.md): a dragon queen whose egg has been cold a hundred years, and nobody's dared to tell her.
-  vesperine: { zone: 'hushedeyrie', name: 'Mother Vesperine', base: 'wyrm', escort: 'wyrmkin', def: { hp: 2150, damage: 36, radius: 1.27, reach: 3.5, windup: 1.45, speed: 2.7 }, moves: [
-    { kind: 'nova', name: 'Who Woke Me', look: 'frost', every: 11, time: 1.9, radius: 7, hit: 1.4 },
-    { kind: 'bolt', name: 'Cold Breath', look: 'frost', every: 9, time: 2, hit: 1.4, shot: 'waterbolt', speed: 11 },
-    { kind: 'call', name: 'Call the Nursery', look: 'frost', at: [0.75, 0.5, 0.25], type: 'whelp', n: 3 },
-    { kind: 'enrage', name: 'She Knows', look: 'blood', below: 0.25, hit: 1.35 }] },
-  // A drake too fat to fly.
-  clinker: { zone: 'hushedeyrie', captain: true, name: 'Old Clinker', base: 'drake', escort: 'whelp', def: { hp: 1550, damage: 30, radius: 1.33, reach: 3.4, windup: 1.3, speed: 2.8 }, moves: [
-    { kind: 'charge', name: 'Attempt Take-off', look: 'storm', every: 10, time: 1, from: 5, hit: 1.3 },
-    { kind: 'nova', name: 'Belly Flop', look: 'earth', every: 11, time: 1.7, radius: 6, hit: 1.4 },
-    { kind: 'enrage', name: 'Winded', look: 'storm', below: 0.3, hit: 1.25 }] },
-  // Who comes round for the queen's tenth.
-  tithetaker: { zone: 'hushedeyrie', captain: true, name: 'The Tithe-Taker', base: 'scalebane', escort: 'dragonspawn', def: { hp: 1600, damage: 32, radius: 1.27, reach: 3.2, windup: 1.2, speed: 3 }, moves: [
-    { kind: 'nova', name: 'One in Ten', look: 'earth', every: 10, time: 1.6, radius: 5, hit: 1.4 },
-    { kind: 'heal', name: 'Interest', look: 'blood', every: 25, time: 3, below: 0.5, share: 0.06 },
-    { kind: 'call', name: 'Collectors', look: 'earth', at: [0.65, 0.3], type: 'dragonspawn', n: 2 }] },
-  // Who took the clappers out of the bells, and carries the biggest.
-  bellwarden: { zone: 'hushedeyrie', captain: true, name: 'The Bellwarden', base: 'drakonid', escort: 'drakonid', def: { hp: 1550, damage: 31, radius: 0.8, reach: 2.9, windup: 1.2, speed: 3 }, moves: [
-    { kind: 'nova', name: 'Muffled Toll', look: 'storm', every: 9, time: 1.6, radius: 6, hit: 1.3 },
-    { kind: 'charge', name: 'No Running', look: 'earth', every: 13, time: 0.9, from: 5, hit: 1.2 },
-    { kind: 'enrage', name: 'Last Bell', look: 'storm', below: 0.3, hit: 1.3 }] },
-  // The nurse, still turning the eggs.
-  ashlily: { zone: 'hushedeyrie', captain: true, name: 'Nurse Ashlily', base: 'wyrmkin', escort: 'whelp', def: { hp: 1350, damage: 28, radius: 1.07, reach: 1.7, windup: 1.05, speed: 3.2, ranged: { shot: 'waterbolt', speed: 11, range: 5 } }, moves: [
-    { kind: 'bolt', name: 'Bedtime', look: 'frost', every: 8, time: 1.8, hit: 1.4, shot: 'waterbolt', speed: 12 },
-    { kind: 'heal', name: 'There, There', look: 'water', every: 25, time: 3, below: 0.5, share: 0.06 },
-    { kind: 'call', name: 'Wake the Little Ones', look: 'frost', at: [0.7, 0.35], type: 'whelp', n: 3 }] },
-  // The Unfinished Temple: the god its builders never meant to finish it for, tired of waiting.
-  lategod: { zone: 'latetemple', name: 'The Late God', base: 'giant', escort: 'rockelemental', def: { hp: 2200, damage: 37, radius: 1.4, reach: 3.6, windup: 1.45, speed: 2.5 }, moves: [
-    { kind: 'nova', name: 'Lay the Foundations', look: 'earth', every: 11, time: 2, radius: 7, hit: 1.4 },
-    { kind: 'charge', name: 'Long Overdue', look: 'earth', every: 12, time: 1.1, from: 6, hit: 1.3 },
-    { kind: 'call', name: 'The Walls Get Up', look: 'earth', at: [0.7, 0.35], type: 'rockelemental', n: 2 },
-    { kind: 'enrage', name: 'Out of Patience', look: 'fire', below: 0.25, hit: 1.35 }] },
-  // Who does the temple's statues, one look at a time.
-  quarryqueen: { zone: 'latetemple', captain: true, name: 'The Quarry Queen', base: 'basilisk', escort: 'basilisk', def: { hp: 1500, damage: 30, radius: 1.13, reach: 2.5, windup: 1.1, speed: 3.2 }, moves: [
-    { kind: 'nova', name: 'Hold That Pose', look: 'earth', every: 10, time: 1.6, radius: 5, hit: 1.4 },
-    { kind: 'charge', name: 'Rockfall', look: 'earth', every: 12, time: 0.9, from: 5, hit: 1.2 },
-    { kind: 'call', name: 'Chips off the Block', look: 'earth', at: [0.6, 0.3], type: 'basilisk', n: 1 }] },
-  // Who hauls the stones up, and has begun to hide them.
-  obo: { zone: 'latetemple', captain: true, name: 'Haulmaster Obo', base: 'silverback', escort: 'gorilla', def: { hp: 1550, damage: 32, radius: 0.8, reach: 2.4, windup: 1.2, speed: 3.2 }, moves: [
-    { kind: 'charge', name: 'Heave', look: 'earth', every: 10, time: 0.9, from: 5, hit: 1.3 },
-    { kind: 'nova', name: 'Drop It', look: 'earth', every: 11, time: 1.5, radius: 5, hit: 1.4 },
-    { kind: 'call', name: 'Rope Gang', look: 'earth', at: [0.65, 0.3], type: 'gorilla', n: 2 }] },
-  // The surveyor, whose plans get longer every year.
-  zanjeko: { zone: 'latetemple', captain: true, name: 'Surveyor Zanjeko', base: 'trollhexer', escort: 'troll', def: { hp: 1350, damage: 28, radius: 0.64, reach: 1.7, windup: 1.05, speed: 3.2, ranged: { shot: 'hex', speed: 11, range: 5 } }, moves: [
-    { kind: 'bolt', name: 'Red Ink', look: 'venom', every: 8, time: 1.8, hit: 1.4, shot: 'hex', speed: 12 },
-    { kind: 'nova', name: 'Draw a Line', look: 'fire', every: 12, time: 1.7, radius: 6, hit: 1.3 },
-    { kind: 'call', name: 'Send for the Masons', look: 'venom', at: [0.65, 0.35], type: 'troll', n: 2 }] },
-  // The beast that treads the mortar.
-  mortartreader: { zone: 'latetemple', captain: true, name: 'Mortar-Treader', base: 'thunderlizard', escort: 'gorilla', def: { hp: 1750, damage: 33, radius: 1.47, reach: 3.2, windup: 1.35, speed: 2.8 }, moves: [
-    { kind: 'nova', name: 'Tread the Mix', look: 'earth', every: 9, time: 1.7, radius: 6, hit: 1.3 },
-    { kind: 'charge', name: 'Loose in the Yard', look: 'earth', every: 13, time: 1, from: 5, hit: 1.3 },
-    { kind: 'enrage', name: 'Setting Hard', look: 'earth', below: 0.3, hit: 1.3 }] },
-  // The Borrowed City: the thing that found a crown, and what it thinks a king does.
-  borrowedking: { zone: 'borrowedcity', name: 'The Borrowed King', base: 'scorpid', escort: 'silithidreaver', def: { hp: 2100, damage: 36, radius: 1, reach: 2.6, windup: 1.2, speed: 3.4 }, moves: [
-    { kind: 'nova', name: 'Royal Decree', look: 'earth', every: 10, time: 1.8, radius: 7, hit: 1.4 },
-    { kind: 'charge', name: 'Audience', look: 'venom', every: 12, time: 0.9, from: 5, hit: 1.3 },
-    { kind: 'call', name: 'Loyal Subjects', look: 'earth', at: [0.75, 0.5, 0.25], type: 'silithid', n: 3 },
-    { kind: 'enrage', name: 'Off with the Head', look: 'blood', below: 0.25, hit: 1.35 }] },
-  // Who holds court, and finds everyone guilty.
-  magistrate: { zone: 'borrowedcity', captain: true, name: 'The Magistrate', base: 'silithidreaver', escort: 'silithidreaver', def: { hp: 1550, damage: 31, radius: 0.86, reach: 2.6, windup: 1.1, speed: 3.3 }, moves: [
-    { kind: 'nova', name: 'Order', look: 'earth', every: 10, time: 1.5, radius: 5, hit: 1.4 },
-    { kind: 'charge', name: 'Approach the Bench', look: 'earth', every: 12, time: 0.9, from: 5, hit: 1.2 },
-    { kind: 'call', name: 'Twelve Good Drones', look: 'earth', at: [0.65, 0.3], type: 'silithid', n: 3 }] },
-  // The dressmaker, who fits the customer to the dress.
-  husk: { zone: 'borrowedcity', captain: true, name: 'Madam Husk', base: 'cryptfiend', escort: 'cryptfiend', def: { hp: 1500, damage: 30, radius: 0.93, reach: 2.5, windup: 1.05, speed: 3.4 }, moves: [
-    { kind: 'nova', name: 'Pins and Needles', look: 'venom', every: 9, time: 1.5, radius: 5, hit: 1.3 },
-    { kind: 'heal', name: 'Take It In', look: 'blood', every: 25, time: 3, below: 0.5, share: 0.06 },
-    { kind: 'enrage', name: 'Loose Thread', look: 'venom', below: 0.3, hit: 1.3 }] },
-  // Who lights the lamps every evening, in a city with no evenings.
-  lamplighter: { zone: 'borrowedcity', captain: true, name: 'The Lamplighter', base: 'silithidwasp', escort: 'silithidwasp', def: { hp: 1350, damage: 28, radius: 0.67, reach: 2.1, windup: 0.9, speed: 4.2 }, moves: [
-    { kind: 'bolt', name: 'Light the Lamp', look: 'fire', every: 8, time: 1.8, hit: 1.4, shot: 'fireball', speed: 12 },
-    { kind: 'charge', name: 'To the Flame', look: 'fire', every: 11, time: 0.8, from: 4.5, hit: 1.2 },
-    { kind: 'call', name: 'Dusk', look: 'fire', at: [0.65, 0.3], type: 'silithidwasp', n: 2 }] },
-  // Who digs the graves, and then has to find someone for them.
-  delver: { zone: 'borrowedcity', captain: true, name: 'Old Delver', base: 'borer', escort: 'borer', def: { hp: 1650, damage: 32, radius: 0.8, reach: 2.9, windup: 1.2, speed: 2.7 }, moves: [
-    { kind: 'nova', name: 'Six Feet', look: 'earth', every: 10, time: 1.7, radius: 6, hit: 1.4 },
-    { kind: 'bolt', name: 'Spadeful', look: 'earth', every: 11, time: 1.8, hit: 1.3, shot: 'rock', speed: 11 },
-    { kind: 'enrage', name: 'Work to Do', look: 'earth', below: 0.3, hit: 1.3 }] },
   // Northrend's (Steve, 2026-12-23). The Borean Tundra's Old Crystalbark.
   crystalbark: { zone: 'borean', name: 'Old Crystalbarke', base: 'treant', escort: 'treant', def: { hp: 1550, damage: 31, radius: 1.1, reach: 2.9, windup: 1.4, speed: 2.4 }, moves: [
     { kind: 'nova', name: 'Uncontrolled Energy', look: 'storm', every: 10, time: 1.8, radius: 6, hit: 1.3 },
@@ -563,32 +454,6 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'bolt', name: 'Rock Shards', look: 'earth', every: 8, time: 1.8, hit: 1.3, shot: 'rock', speed: 12 },
     { kind: 'charge', name: 'Crushing Leap', look: 'earth', every: 14, time: 1, from: 6, hit: 1.2 },
     { kind: 'enrage', name: 'Berserk', look: 'blood', below: 0.25, hit: 1.3 }] },
-  // Holdfast: the commander who was told to hold till relieved.
-  castellan: { zone: 'holdfast', name: 'The Castellan', base: 'crusader', escort: 'gravewarden', def: { hp: 2100, damage: 36, radius: 0.6, reach: 2.2, windup: 1.2, speed: 3.3 }, moves: [
-    { kind: 'nova', name: 'Hold the Line', look: 'frost', every: 10, time: 1.8, radius: 6, hit: 1.4 },
-    { kind: 'charge', name: 'Sortie', look: 'storm', every: 11, time: 0.9, from: 5, hit: 1.3 },
-    { kind: 'call', name: 'Man the Walls', look: 'frost', at: [0.75, 0.5, 0.25], type: 'minion', n: 4 },
-    { kind: 'enrage', name: 'No Surrender', look: 'blood', below: 0.25, hit: 1.35 }] },
-  // The quartermaster, counting out nothing for four hundred.
-  tallow: { zone: 'holdfast', captain: true, name: 'Quartermaster Tallow', base: 'plaguebrewer', escort: 'ghoul', def: { hp: 1400, damage: 29, radius: 0.6, reach: 1.7, windup: 1.05, speed: 3.1 }, moves: [
-    { kind: 'bolt', name: 'Short Rations', look: 'venom', every: 8, time: 1.8, hit: 1.4, shot: 'hex', speed: 11 },
-    { kind: 'nova', name: 'Tip the Pot', look: 'venom', every: 11, time: 1.6, radius: 5, hit: 1.3 },
-    { kind: 'call', name: 'Dinner Bell', look: 'venom', at: [0.65, 0.3], type: 'ghoul', n: 3 }] },
-  // The sergeant, drilling what's left of the men.
-  nought: { zone: 'holdfast', captain: true, name: 'Sergeant Nought', base: 'gravewarden', escort: 'minion', def: { hp: 1600, damage: 32, radius: 0.6, reach: 2.1, windup: 1.1, speed: 3.2 }, moves: [
-    { kind: 'charge', name: 'At the Double', look: 'earth', every: 10, time: 0.9, from: 5, hit: 1.3 },
-    { kind: 'nova', name: 'About Turn', look: 'earth', every: 10, time: 1.4, radius: 4.5, hit: 1.4 },
-    { kind: 'call', name: 'Fall In', look: 'earth', at: [0.7, 0.35], type: 'minion', n: 4 }] },
-  // The drummer, who never got the order to stop.
-  pell: { zone: 'holdfast', captain: true, name: 'Drummer Pell', base: 'banshee', escort: 'banshee', def: { hp: 1400, damage: 29, radius: 0.67, reach: 2, windup: 0.95, speed: 3.8 }, moves: [
-    { kind: 'nova', name: 'Drum Roll', look: 'storm', every: 8, time: 1.6, radius: 6, hit: 1.3 },
-    { kind: 'heal', name: 'Rally', look: 'storm', every: 25, time: 3, below: 0.5, share: 0.06 },
-    { kind: 'enrage', name: 'Quick March', look: 'storm', below: 0.3, hit: 1.25 }] },
-  // What roosts where the guns were.
-  battery: { zone: 'holdfast', captain: true, name: 'Old Battery', base: 'gargoyle', escort: 'gargoyle', def: { hp: 1550, damage: 31, radius: 0.73, reach: 2.3, windup: 1.05, speed: 3.8 }, moves: [
-    { kind: 'bolt', name: 'Broadside', look: 'fire', every: 9, time: 1.9, hit: 1.4, shot: 'fireball', speed: 13 },
-    { kind: 'charge', name: 'Point Blank', look: 'earth', every: 11, time: 0.9, from: 5, hit: 1.3 },
-    { kind: 'nova', name: 'Recoil', look: 'fire', every: 13, time: 1.6, radius: 5, hit: 1.2 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help
@@ -608,4 +473,4 @@ export const LEADER_MOVES: GuardianMove[] = [{ kind: 'nova', name: 'Crushing Blo
 export const movesFor = (e: { type: EnemyType; lead?: true; rare?: string; rival?: Rival }): GuardianMove[] | undefined => { const f = e.rare ? rareForm(e.type) : undefined; return f ? RARE_FORMS[f].moves : e.lead ? LEADER_MOVES : e.rival && isRival(e.type) ? rivalMoves(e.type, e.rival.race) : movesOf(e.type); };
 export const movesOf = (t: EnemyType): GuardianMove[] | undefined => guardianOf(t)?.moves ?? OLD_BOSSES[t];
 /** A zone's guardian, if he's built. */
-export const guardianIn = (k: string): GuardianId | undefined => GUARDIAN_IDS.find(g => GUARDIANS[g].zone === k && !GUARDIANS[g].captain);
+export const guardianIn = (k: string): GuardianId | undefined => GUARDIAN_IDS.find(g => GUARDIANS[g].zone === k);

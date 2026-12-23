@@ -2,9 +2,9 @@
 // points; the Achievements screen (Character → Achievements, under the inventory) shows how many of each category are earned,
 // time played at the top, and tapping one not yet earned shows how far along it is. Every achievement reads its progress
 // from the lifetime stats (src/ui/stats.ts), so what was counted before achievements came in counts towards them.
-import { RIVAL_TYPES } from '../engine/rivals';
+import { isRival, RIVAL_TYPES } from '../engine/rivals';
 import { GUARDIAN_IDS } from '../engine/guardians';
-import { BAG, BOSSES, ENEMY_NAMES, type EnemyType } from '../engine/tuning';
+import { RIVAL, BAG, BOSSES, ENEMY_NAMES, type EnemyType } from '../engine/tuning';
 import { ZONES } from '../engine/world';
 import { BIOME_LABEL } from '../engine/names';
 import { MAX_LEVEL } from '../engine/talents';
@@ -96,16 +96,17 @@ function build(): Achievement[] {
   for (const b of BOSS_TYPES) add('bosses', `boss-${b}`, `${ENEMY_NAMES[b].replace(/^The /, '')} Defeated`, `Defeat ${ENEMY_NAMES[b]}`, 1, p => Math.min(1, p.stats.kills[b] ?? 0));
   add('bosses', 'bosses-all', 'Bane of Bosses', 'Defeat every boss', BOSS_TYPES.length, p => BOSS_TYPES.filter(b => p.stats.kills[b]).length);
   for (const n of [10, 50]) add('bosses', `bosses${n}`, n === 10 ? 'Boss Hunter' : 'Boss Breaker', `Defeat ${n} bosses`, n, p => p.stats.bossesSlain);
+  const about = FOES.filter(t => RIVAL.on || !isRival(t));
   // Slayer: enemies defeated, each family, and one of every kind.
   for (const n of [100, 1000, 5000, 10000]) add('slayer', `kills${n}`, `${num(n)} Kills`, `Defeat ${num(n)} enemies`, n, p => p.stats.enemiesDefeated);
-  for (const f of FAMILIES) add('slayer', `family-${f.id}`, f.name, `Defeat 100 ${f.plural}`, 100, p => kills(p, f.types));
-  add('slayer', 'bestiary', 'Bestiary', 'Defeat one of every kind of foe', FOES.length, p => FOES.filter(t => p.stats.kills[t]).length);
+  for (const f of FAMILIES) if (RIVAL.on || f.id !== 'rivals') add('slayer', `family-${f.id}`, f.name, `Defeat 100 ${f.plural}`, 100, p => kills(p, f.types));
+  add('slayer', 'bestiary', 'Bestiary', 'Defeat one of every kind of foe', about.length, p => about.filter(t => p.stats.kills[t]).length);
   // Combat (the total damage first: earned long before the crits and dodges, Steve 2026-12-21).
   for (const n of [100000, 1000000]) add('combat', `damage${n}`, n === 100000 ? 'Heavy Hitter' : 'Million', `Deal ${num(n)} damage`, n, p => p.stats.damageDealt);
   for (const n of [100, 1000]) add('combat', `crits${n}`, n === 100 ? 'Sharp Eye' : 'Deadly', `Land ${num(n)} critical hits`, n, p => p.stats.crits);
   for (const n of [100, 1000]) add('combat', `dodges${n}`, n === 100 ? 'Light on Your Feet' : 'Untouchable', `Dodge ${num(n)} blows`, n, p => p.stats.dodges);
   for (const n of [10, 100, 500]) add('combat', `camps${n}`, n === 10 ? 'Camp Breaker' : n === 100 ? 'Warpath' : 'Scourge of the Wilds', `Clear ${n} camps`, n, p => p.stats.campsCleared);
-  for (const n of [1, 10, 50]) add('combat', `honour${n}`, n === 1 ? 'An Honourable Kill' : `${n} Honourable Kills`, `Defeat ${n === 1 ? 'a rival adventurer' : `${n} rival adventurers`}`, n, p => kills(p, RIVAL_TYPES));
+  if (RIVAL.on) for (const n of [1, 10, 50]) add('combat', `honour${n}`, n === 1 ? 'An Honourable Kill' : `${n} Honourable Kills`, `Defeat ${n === 1 ? 'a rival adventurer' : `${n} rival adventurers`}`, n, p => kills(p, RIVAL_TYPES));
   // Loot.
   for (const n of [10, 100, 500]) add('loot', `items${n}`, n === 10 ? 'Magpie' : n === 100 ? 'Hoarder' : 'Treasure Hunter', `Pick up ${n} items`, n, p => p.stats.itemsFound);
   for (const n of [1, 10, 50]) add('loot', `blues${n}`, n === 1 ? 'Something Blue' : n === 10 ? 'Rare Finds' : 'Collector', n === 1 ? 'Pick up a rare (blue) item' : `Pick up ${n} rare (blue) items`, n, p => p.stats.blues);
