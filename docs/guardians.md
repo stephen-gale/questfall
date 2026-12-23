@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. Rifts aren't built yet:
 till then a guardian is his zone's boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**61 of 66 are in the game.** The other 5 each need a new body.
+**66 of 66 are in the game.** Every zone has its guardian.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
 
@@ -51,7 +51,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Azhara | Azuregos | Azuregus | dragon, recoloured and grown | **In the game**: Manastorm, Frost Breath, Enrage, Wings of Azhara |
 | Fellwood | Lord Banehollow | Lord Banehallow | dreadlord, recoloured and grown | **In the game**: Carrion Swarm, Shadow Shock, Loose the Hounds |
 | Winterspring Vale | Brumeran | Brumeron | chimaera, recoloured and grown | **In the game**: Lightning Breath, Wing Buffet, Enrage, Brood |
-| The Moonglade | Omen | Omen | two-headed hound of fire | New body |
+| The Moonglade | Omen | Omen | a body of his own | **In the game**: Starfall, Pounce, Both Heads, Minions of Omen |
 
 ## Dungeons
 
@@ -61,7 +61,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | The Wailing Caves | Mutanus the Devourer | Mutanus the Devourer | murloc, recoloured and grown | **In the game**: Thundercrack, Terrify, Devour, Mrrgrglbrgl! |
 | The Dead Mines | Edwin VanCleef | Edwin VanCleeve | a body of his own | **In the game**: Whirling Cutlasses, Lunge, Cornered, Allies |
 | Shadefang Keep | Archmage Arugal | Archmage Arugal | a body of his own | **In the game**: Void Bolt, Thundershock, Arugal's Curse |
-| Blackfathom Depths | Aku'mai | Aku'mei | hydra | New body |
+| Blackfathom Depths | Aku'mai | Aku'mei | a body of his own | **In the game**: Poison Cloud, Venom Spit, Frenzied Rage, Feeding Time |
 | The Stockades | Bazil Thredd | Bazil Thredd | a body of his own | **In the game**: Smoke Bomb, Battle Shout, Jailbreak |
 | Gnomeragan | Mekgineer Thermaplugg | Mekgineer Thermaplugg | a body of his own | **In the game**: Steam Blast, Knock Away, Rocket, Open the Vents |
 | Razorfen Krall | Charlga Razorflank | Charlgah Razorflank | a body of his own | **In the game**: Chain Bolt, Renew, Bramble Burst, Defend the Spire |
@@ -70,9 +70,9 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Scarlet Abbey Armoury | Herod | Herod | a body of his own | **In the game**: Rushing Charge, Whirlwind, Frenzy, Trainees |
 | Scarlet Abbey Cathedral | High Inquisitor Whitemane | High Inquisitor Whitemayne | a body of his own | **In the game**: Holy Smite, Heal, Arise, My Champion |
 | Razorfen Barrow | Amnennar the Coldbringer | Amnennar the Coldbringer | a body of his own | **In the game**: Frostbolt, Frost Nova, Frost Spectres |
-| Uldamon | Archaedas | Archaedus | titan stone keeper | New body |
+| Uldamon | Archaedas | Archaedus | a body of his own | **In the game**: Ground Tremor, Hammer Rush, Awaken the Keepers |
 | Zul'Farrag | Chief Ukorz Sandscalp | Chief Ukorz Sandscalpe | a body of his own | **In the game**: Wide Slash, Leap, Frenzy, War Cry |
-| Maraudan | Princess Theradras | Princess Theradris | earth elemental princess | New body |
+| Maraudan | Princess Theradras | Princess Theradris | a body of his own | **In the game**: Dust Field, Boulder, Mother's Children |
 | The Sunken Temple | Shade of Eranikus | Shade of Eranicus | dragon, recoloured and grown | **In the game**: War Stomp, Acid Breath, Thrash, Out of the Dream |
 | Blackrock Deeps | Emperor Dagran Thaurissan | Emperor Dagran Thaurisson | a body of his own | **In the game**: Hand of Thaurisson, Hammerfall, Avatar of Flame, Imperial Guard |
 | Lower Blackrock Spires | Overlord Wyrmthalak | Overlord Wyrmthalek | armoured dragonspawn, recoloured and grown | **In the game**: Sweeping Slam, Frenzy, Warders |
@@ -82,7 +82,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Dire Mawl North | King Gordok | King Gordokk | a body of his own | **In the game**: Berserker Charge, War Stomp, Mortal Strike, Guards! |
 | Scholomanse | Darkmaster Gandling | Darkmaster Gandeling | a body of his own | **In the game**: Shadow Bolt, Harsh Lesson, Rise! |
 | Strathholme Living Side | Balnazzar | Balnazzer | dreadlord, recoloured and grown | **In the game**: Mind Blast, Psychic Scream, Fury of the Legion, Raise Dead |
-| Strathholme Dead Side | Baron Rivendare | Baron Rivendere | death knight on a dead horse | New body |
+| Strathholme Dead Side | Baron Rivendare | Baron Rivendere | a body of his own | **In the game**: Ride Down, Unholy Aura, Shadow Bolt, Raise Dead |
 
 ## Adding one
 
@@ -157,3 +157,8 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Lord Azrethok | Lord Azrethoc (original).jpg (Classic, in game: the primary) |
 | Mekgineer Thermaplugg | Mekgineer Thermaplugg.jpg, Mekgineer Thermaplugg closeup.jpg, Thermaplugg Without Machine.jpg (Classic, in game: the primaries) |
 | Vile Priestess Hex | no picture of her is known; Vilebranch Shadowcaster.jpg (in game, a caster of her own tribe) stands in |
+| Omen | Omen.jpg (in game: the primary); Minion of Omen.jpg |
+| Aku'mei | Aku'mai.jpg (Classic, in game: the primary); Aku'mai SoD.jpg |
+| Archaedus | Archaedas.png (Classic, in game, brightened to read it: the primary) |
+| Princess Theradris | Theradras.jpg, Theradras and Zaetar's Grave.jpg (Classic, in game: the primaries) |
+| Baron Rivendere | Baron Rivendare.jpg, Rivendare2.jpg, Baron Rivendare (Naxxramas).jpg (in game: the primaries) |

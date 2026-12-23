@@ -114,44 +114,6 @@ def paint_atlas(p):
 HX, HY = 0.0, -0.03  # her head's centre (x, y)
 
 
-def skirt(p, sw, top=0.7, bottom=0.14, r_top=(0.3, 0.29), r_bot=(0.38, 0.36), ns=30, rings=4, front_cut=0.0, hem=None):
-    """A robe's skirt from the waist to the ankles: hung from the hips at the top, each side swinging more with its own
-    thigh further down (so it follows her stride), in folds that deepen to a turned hem (swatch `hem`). front_cut opens a slit up the front (0: closed)."""
-    verts, w, rs = [], [], []
-    def ring_at(t, out=0.0, k_=1.0):
-        z = top + (bottom - top) * t; ring = []
-        rx, ry = r_top[0] + (r_bot[0] - r_top[0]) * t + out, r_top[1] + (r_bot[1] - r_top[1]) * t + out
-        for k in range(ns):
-            a = 2 * math.pi * k / ns; f = 1 + 0.055 * t * math.cos(a * ns / 5)
-            x, y = rx * f * math.sin(a), min(-ry * f * math.cos(a), 0.235 + out * 0.5)  # (flat behind, under the cape)
-            verts.append(V(x, y, z)); ring.append(len(verts) - 1)
-            side = max(-1.0, min(1.0, x / 0.15)); hip = 1 - 0.75 * t
-            w.append({'hips': hip, 'upperleg.l': (1 - hip) * (1 + side) / 2 + 1e-4, 'upperleg.r': (1 - hip) * (1 - side) / 2 + 1e-4})
-        return ring
-    rs = [ring_at(i / rings) for i in range(rings + 1)]
-    faces, fuv = [], []
-    def strip(A, B, s, v0, v1, open_):
-        for k in range(ns):
-            if open_ and k in (0, ns - 1): continue
-            k2 = (k + 1) % ns
-            faces.append((A[k], B[k], B[k2], A[k2]))
-            u = (k * 3 / ns) % 1; u1 = u + 3 / ns  # (three times round, so its grain stays fine)
-            fuv.append([swatch_uv(s, u, v0), swatch_uv(s, u, v1), swatch_uv(s, u1, v1), swatch_uv(s, u1, v0)])
-    slit = lambda i: front_cut and i >= rings * (1 - front_cut)
-    for i in range(rings): strip(rs[i], rs[i + 1], sw, 1 - i / rings, 1 - (i + 1) / rings, slit(i))
-    if hem:  # (the hem: a raised band round the foot of it)
-        A, B, C = ring_at(0.9, 0.006), ring_at(0.9, 0.018), ring_at(1.01, 0.018); D = ring_at(1.01, -0.008)
-        for a, b, v0, v1 in ((A, B, 1, 0.9), (B, C, 0.9, 0.1), (C, D, 0.1, 0)): strip(a, b, hem, v0, v1, slit(rings - 1))
-    p.add(verts, faces, fuv, w)
-
-
-def leaf_fan(p, sw, at, dirs, length, width, bones, curl=0.0):
-    """Leaves or feathers, fanned out from `at` along each direction in dirs, their tips drooping by `curl`."""
-    for i, d in enumerate(dirs):
-        d = V(*d).normalized(); L = length * (1 - 0.12 * (i % 2)); dn = V(0, 0, -curl * L)
-        tube(p, sw, [V(*at), V(*at) + d * L * 0.35, V(*at) + d * L * 0.7 + dn * 0.4, V(*at) + d * L + dn], [width * 0.35, width, width * 0.8, 0.0], bones, sides=4, squash=(0.22, 1))
-
-
 # ── The sets ──────────────────────────────────────────────────────────────────────────────────────────────────────
 def build(c, rig, mats):
     metal, matte = mats['metal'], mats['matte']
@@ -292,14 +254,7 @@ def build(c, rig, mats):
             z = lambda t: 0.09 + 0.085 * t; y = lambda t: -0.128 + 0.022 * t - (0.05 * (1 - t) ** 2)
             for i in range(3):
                 for q in (-1, 1): tube(p, STRAP, [(LX - q * 0.045, y(i / 3) + 0.012, z(i / 3)), (LX, y((i + 0.5) / 3) - 0.004, z((i + 0.5) / 3)), (LX + q * 0.045, y((i + 1) / 3) + 0.012, z((i + 1) / 3))], [0.008] * 3, ll(), sides=4)
-        foot_y = -0.075  # (the sole: a welt round the whole foot)
-        verts, faces, uvs, w = [], [], [], []; n = 16
-        for j, (z, k) in enumerate(((0.034, 1.0), (0.034, 1.09), (-0.004, 1.09), (-0.004, 0.6))):
-            for i in range(n):
-                a = 2 * math.pi * i / n; y_ = foot_y - 0.198 * k * math.cos(a)
-                verts.append(V(LX + 0.108 * k * math.sin(a), y_, z)); w.append({'toes.l': 1.0} if y_ < -0.13 else ft())
-                if j: b = (j - 1) * n; i2 = (i + 1) % n; faces.append((b + i, b + i2, b + n + i2, b + n + i)); uvs.append([swatch_uv(sole, i / n, 0.9), swatch_uv(sole, (i + 1) / n, 0.9), swatch_uv(sole, (i + 1) / n, 0.5), swatch_uv(sole, i / n, 0.5)])
-        p.add(verts, faces, uvs, w)
+        welt(p, sole, LX)
         if toe: sheet(p, toe, {'toes.l': 1.0}, Sheet((LX, -0.19, 0.025), BACK, UP, 0.112, 0.105, [(-0.082, 0.62), (-0.055, 0.88), (0.0, 1.02), (0.035, 1.05)], -92, 92), ns=8, thick=0.01, rim=rim, rim_w=0.014, rim_h=0.007)
         if strap: sheet(p, STRAP, ft(), Sheet((LX, -0.045, 0.035), (0, 0.85, -0.5), UP, 0.112, 0.128, [(-0.018, 1.0), (0.018, 1.0)], -100, 100), ns=8, thick=0.014)
         done('feet', p, mirror=True)
@@ -552,15 +507,7 @@ def build(c, rig, mats):
         p = P('hands'); leaf_fan(p, LEAF, (0.6, 0, 1.225), [(-1, 0.45, 0.4), (-1, 0, 0.5), (-1, -0.45, 0.4)], 0.17, 0.045, la()); done('hands', p, mirror=True)
 
     # Her cape, in the set's own colours.
-    # (hers hangs whole on the chest's bone; the game hides it under this one, gearLook.ts)
-    sh('chest', 'Rogue_Cape', lambda q: True, 0.0, CAPE)
-    cape, M = objs['chest'][-1], rig.matrix_world.inverted() @ bpy.data.objects['Rogue_Cape'].matrix_world
-    cape.data.transform(M); cape.parent = rig; cape.parent_type = 'OBJECT'; cape.matrix_parent_inverse.identity(); cape.matrix_basis.identity()
-    zs = [v.co.z for v in cape.data.vertices]; xs = [v.co.x for v in cape.data.vertices]; uv = cape.data.uv_layers.active.data
-    for l in cape.data.loops:
-        p = cape.data.vertices[l.vertex_index].co
-        uv[l.index].uv = swatch_uv(CAPE, (p.x - min(xs)) / (max(xs) - min(xs)), (p.z - min(zs)) / (max(zs) - min(zs)))
-    cape.vertex_groups.clear(); cape.vertex_groups.new(name='chest').add(range(len(cape.data.vertices)), 1.0, 'REPLACE')
+    own_cape(objs, 'chest', 'Rogue_Cape', CAPE, rig, matte, f'Leather_chest_{len(objs["chest"])}')  # (the game hides hers under it, gearLook.ts)
     return join_slots(objs, 'Leather')
 
 

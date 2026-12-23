@@ -37,6 +37,12 @@
 #               a drum for one fist and twin pistons for the other, a green gnome in goggles at the levers.
 #   hexx        Vile Priestess Hex (the Hinterland): nightelf.blend. No picture of her is known, so she's dressed as her
 #               tribe's shadowcasters: green, dark hood, black and red bodice, dark red cuffs, a long violet skirt.
+#   archaedus   Archaedus (Uldamon): plaguebrewer.blend turned to stone. Hood and beard, light in the eyes, an open patterned
+#               coat over a bare chest, cross-bound shins, knee plates, a stone maul.
+#   theradris   Princess Theradris (Maraudan): ogre.blend as pale cracked rock. A fan of crystal for hair, four arms, brown
+#               halter with a dark stone, a yellow fringe of a skirt, gold bracelets, blocks for feet.
+#   rivendere   Baron Rivendere (Strathholme): centaur.blend, the torso become a rider and a dead horse's neck and long-horned
+#               skull grown before him. Violet-grey plate, skulls on the barding, white hair, a masked face, a runed sword.
 #
 #   python scripts/blender/bossbrutes.py <dir holding the bodies' .blend files> <out dir> <form>
 #
@@ -66,6 +72,9 @@ FORMS = {'gathilzog': ('Orc', ['Axe', 'Shield', 'Pauldron_L', 'WarCloth', 'Nails
          'hexx': ('Sentinel', ['Belt', 'Bracer_L', 'Bracer_R', 'Breastplate', 'Pauldron_L', 'Pauldron_R', 'Glaive'], 'nightelf'),
          'araj': ('Skeleton', ['Loincloth', 'Sword']), 'amnennar': ('Skeleton', ['Loincloth', 'Sword']),
          'kazzek': ('Dreadlord', LORD), 'azrethok': ('Dreadlord', LORD),
+         'archaedus': ('Forsaken', ['Flask', 'FlaskNeck', 'Vials', 'Corks', 'Skirt', 'Jaw', 'Bones_L', 'Bones_R'], 'plaguebrewer'),
+         'theradris': ('Ogre', OGRE + ['Loincloth']),
+         'rivendere': ('Centaur', ['Axe', 'Topknot', 'Pauldron_L', 'Pauldron_R', 'Thorns', 'Band']),
          'thermaplugg': ('Shredder', ['Pod_L', 'Pod_R', 'Lamps_L', 'Lamps_R', 'Eyes', 'Pilot_Face'])}   # (body, what each sets aside, and the body's file if it's named otherwise)
 KIN, HIDE, FILE = (*FORMS[FORM], FORMS[FORM][0].lower())[:3]
 os.makedirs(OUT, exist_ok=True)
@@ -649,5 +658,129 @@ if FORM == 'hexx':
     for x in (-0.045, 0.045): ball(we, S_HOOD, hl(x * 1.2, 0.99, 0.26), 0.032, WB, rings=3, sides=5)
     for k, z in enumerate((-0.05, 0.0, 0.05)): blade_geo(we, S_RAG if k % 2 else S_HOOD, hl(0, 0.86, z), hl(0, -1, z * 6) - hl(0, 0, 0), hl(0, 0, 1) - hl(0, 0, 0), 0.32, 0.1, t=0.03, bones=WB, profile=(0.6, 1.0, 0.95, 0.6, 0.0))
     we.build()
+
+if FORM == 'archaedus':
+    ST1, ST2, ST3 = rgb(62, 64, 58), rgb(176, 176, 160), rgb(224, 222, 206); CO_D, CO = rgb(34, 38, 36), rgb(98, 104, 94)
+    for sw in ((0, 0), (1, 0), (0, 4), (2, 7), (1, 7)): recolour(*sw, ST1, ST2, 0.08)
+    recolour(3, 1, CO_D, CO, 0.08); recolour(2, 3, ST1, ST3, 0.08); recolour(0, 3, ST1, ST3); recolour(0, 5, CO_D, CO); recolour(2, 2, CO_D, CO)
+    S_COAT, S_PLATE, S_CUFF, S_BIND, S_BEARD, S_HEAD, S_WOOD = (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (2, 1)
+    wave = lambda u, v: (np.abs(np.sin(u * 26) * np.sin(v * 17)) < 0.13)
+    paint(S_COAT, lambda u, v: mix(mix(CO_D, CO, ss(0.0, 0.9, v)) * (0.85 + 0.15 * np.cos(u * 2 * np.pi * 9)), ST2 * (1 - 0.45 * (np.abs(((v * 14) % 1) - 0.5) < 0.17)), (np.minimum(u, 1 - u) < 0.13) * 1.0) * blot(0.08))
+    knotw = lambda u, v: ((np.abs(np.abs(u - 0.5) - 0.12 - 0.1 * np.sin(v * 9)) < 0.045) | (np.abs(v - 0.5) < 0.05)) * (v > 0.2) * (v < 0.8) * (np.abs(u - 0.5) < 0.32) * 0.8
+    B.rimmed(S_PLATE, ST1, ST2, rgb(80, 82, 74), ST3, w=0.12, mark=knotw); B.rimmed(S_CUFF, CO_D, CO, ST1, ST3, w=0.16, sides=False, mark=lambda u, v: wave(u, v) * (v > 0.2) * (v < 0.8) * 0.7)
+    paint(S_BIND, lambda u, v: mix(ST1, ST2, 0.4 + 0.6 * v) * (1 - 0.6 * (np.abs(((v * 3 + np.abs(((u * 2) % 1) - 0.5) * 2) % 1) - 0.5) < 0.1)) * blot(0.06)); paint(S_BEARD, two(rgb(96, 98, 92), rgb(214, 214, 204), 0.08))
+    paint(S_HEAD, lambda u, v: mix(ST1, ST3, ss(0.0, 0.9, v)) * blot(0.14) * (1 - 0.5 * (np.minimum(np.minimum(u, 1 - u), np.minimum(v, 1 - v) * 1.4) < 0.05))); paint(S_WOOD, two(rgb(40, 40, 40), rgb(124, 122, 112))); finish()
+    lamp('plaguebrewer_glow', (0.45, 0.95, 1.0), 1.4); a = AT['lowerarm.l']; sh = AT['upperarm.l']; BOD = [OB('Body')]
+    def grow(ob, f):
+        mw = ob.matrix_world; mi = mw.inverted()
+        for v in ob.data.vertices: v.co = mi @ f(mw @ v.co)
+        ob.data.update()
+    for s in ('Left', 'Right'): grow(OB(f'Arm{s}'), lambda p: V(p.x, a.y + (p.y - a.y) * 1.3, a.z + (p.z - a.z) * 1.3) if abs(p.x) > 0.25 else p)
+    grow(OB('Body'), lambda p: V(p.x * 1.18, p.y * 1.08, p.z))
+    for n, k in (('Head', 0.8), ('Hood', 0.8)): grow(OB(n), lambda p, k=k: V(p.x * k, -0.16 + (p.y + 0.16) * k, 1.14 + (p.z - 1.14) * k))   # (a small head on a great body)
+    grow(OB('Hood'), lambda p: V(p.x * (1 - 0.32 * float(ss(1.45, 1.8, p.z))), p.y - 0.1 * float(ss(1.45, 1.8, p.z)) * (p.y < 0), p.z + 0.05 * float(ss(1.6, 1.8, p.z)) * (abs(p.x) < 0.12)))
+    # the coat: open down the front, patterned at its edges, to the knee
+    co = P('Coat_L')
+    def skin(a_, b): t = math.radians(20 + 160 * a_); r = 0.3 + 0.17 * (1 - b) ** 1.2; return V(math.sin(t) * r * 1.06, -0.03 - 0.02 * b - math.cos(t) * r, 0.24 + 0.84 * b)
+    B.shell(co, S_COAT, skin, 9, 6, 0.03, lambda a_, b: CB if b > 0.8 else {'spine': 1.0} if b > 0.5 else {'hips': 0.45 + 0.5 * b, 'upperleg.l': 0.55 - 0.5 * b}, ur=(0.0, 1.0)); both(co)
+    mu = P('Chest_L'); ball(mu, (1, 0), (0.12, -0.27, 0.99), (0.13, 0.07, 0.09), CB, rings=5, sides=8); both(mu)
+    be = P('BossBelt'); B.cuff(be, S_CUFF, (0, -0.01, 0.58), (0, -0.02, 0.69), 0.33, 0.33, {'hips': 0.7, 'spine': 0.3}, sides=16, n=2, up=(0, -1, 0)); ball(be, S_PLATE, (0, -0.35, 0.63), (0.1, 0.04, 0.09), {'hips': 1.0}, rings=4, sides=8); B.shell(be, S_COAT, lambda u, v: V((u - 0.5) * 0.24, -0.32 - 0.05 * (1 - v), 0.24 + 0.36 * v), 3, 3, 0.03, {'hips': 1.0}); be.build()
+    pa = P('BossPauldron_L'); B.pauldron(pa, S_PLATE, (0.44, sh.y, 1.07), 0.23, 34, 72, {'upperarm.l': 1.0}, flare=0.03); B.pauldron(pa, S_PLATE, (0.34, sh.y, 1.12), 0.27, 12, 72, UA, flare=0.05); both(pa)
+    bracers(S_CUFF, 0.8, 0.52, 0.14, 0.19)
+    bt = P('Bind_L'); B.cuff(bt, S_BIND, (0.18, -0.01, 0.07), (0.18, -0.01, 0.34), 0.14, 0.175, {'lowerleg.l': 1.0}, sides=10, up=(0, -1, 0)); B.shell(bt, S_PLATE, lambda u, v: (lambda t: V(0.18 + math.sin(t) * 0.2, -0.02 - math.cos(t) * 0.21 - 0.03 * math.sin(math.pi * v), 0.3 + 0.2 * v))(math.radians(-70 + 140 * u)), 5, 3, 0.04, {'upperleg.l': 0.4, 'lowerleg.l': 0.6}); both(bt)
+    bd = P('Beard')
+    for x, L, w in ((0.0, 0.36, 0.15), (0.09, 0.3, 0.13), (-0.09, 0.3, 0.13), (0.17, 0.2, 0.11), (-0.17, 0.2, 0.11)): blade_geo(bd, S_BEARD, (x, -0.53 + abs(x) * 0.7, 1.29 + abs(x) * 0.2), V(-x * 0.3, -0.15, -1), V(1, x * 2, 0), L, w, t=0.07, bones=HB, profile=(0.9, 1.0, 0.85, 0.5, 0.0))
+    bd.build()
+    we = P('Maul'); WB = {'hand.r': 1.0}; hl = lambda x, y, z: SLOT['r'] @ V(x, y, z); tube(we, S_WOOD, [hl(0, y, 0) for y in (-0.45, 0.2, 0.9)], [0.045, 0.05, 0.05], WB, sides=8); tube(we, S_CUFF, [hl(0, 0.62, 0), hl(0, 0.76, 0)], [0.075, 0.09], WB, sides=8)
+    X = [(-0.36, 0.17), (-0.3, 0.23), (-0.18, 0.2), (0.18, 0.2), (0.3, 0.23), (0.36, 0.17)]; tube(we, S_HEAD, [hl(0, 0.98, z) for z, r in X], [r for z, r in X], WB, sides=8)
+    for z in (-0.37, 0.37): ball(we, S_HEAD, hl(0, 0.98, z), (0.12, 0.12, 0.12), WB, rings=4, sides=8)
+    B.horn(we, S_PLATE, [hl(0, 1.15, 0), hl(0, 1.28, 0), hl(0, 1.36, 0)], 0.1, WB, sides=4); we.build()
+
+if FORM == 'theradris':
+    shift(SKIN, rgb(96, 100, 92), rgb(236, 234, 216))
+    for sw in SKIN:   # (cracks between the stones of her)
+        ys, xs = K.rect(*sw); u = np.linspace(0, 1, K.SW)[None, :, None]; v = np.linspace(0, 1, K.SH)[:, None, None]
+        if sw != (0, 0): K.px[ys, xs, :3] *= 1 - 0.38 * (np.abs(np.sin(u * 7 + np.sin(v * 13) * 1.5) * np.sin(v * 10 + np.sin(u * 8) * 1.3)) < 0.035)
+    BR_D, BR = rgb(60, 32, 14), rgb(176, 112, 58); YL_D, YL = rgb(112, 84, 20), rgb(234, 208, 92)
+    paint(S_A, lambda u, v: mix(BR_D, BR, ss(0.0, 0.9, v)) * (0.72 + 0.28 * np.cos(u * 2 * np.pi * 7)) * blot(0.05)); paint(S_B, lambda u, v: mix(YL_D, YL, ss(0.0, 0.9, v)) * (0.78 + 0.22 * np.cos(u * 2 * np.pi * 3)) * blot(0.08)); B.rimmed(S_C, BR_D, BR * 0.9, GOLD_D, GOLD_L, w=0.26, light=GOLD_L, sides=False)
+    paint(S_D, metal(rgb(12, 26, 26), rgb(48, 88, 84), rgb(210, 240, 234))); paint(S_E, lambda u, v: mix(rgb(70, 38, 18), rgb(190, 124, 70), ss(0.0, 0.9, v)) * blot(0.12) * (1 - 0.5 * (np.minimum(np.minimum(u, 1 - u), np.minimum(v, 1 - v)) < 0.06))); paint(S_F, two(rgb(150, 160, 160), rgb(244, 248, 240)))
+    recolour(2, 4, BR_D, BR); recolour(1, 3, BR_D, BR); recolour(1, 6, BR_D, BR); recolour(0, 4, rgb(8, 70, 40), rgb(120, 255, 170)); finish(); lamp('ogre_glow', (0.35, 1.0, 0.55), 1.2); hd = OB('Head')
+    B.cull(hd, lambda c, sw: sw in ((2, 1), (2, 2)) and c.z > 1.55)   # (no horn)
+    # her hair: a fan of brown crystal standing from brow to nape
+    hr = P('Crest')
+    for i, t in enumerate(np.linspace(-66, 66, 9)):
+        r = math.radians(t); blade_geo(hr, S_A, (math.sin(r) * 0.17, -0.27, 1.5 + math.cos(r) * 0.1), V(math.sin(r) * 0.9, 0.12, math.cos(r) + 0.25), V(math.cos(r), 0, -math.sin(r)), 0.5 - 0.0022 * abs(t), 0.16, t=0.17, bones=HB, profile=(0.9, 1.0, 0.95, 0.6, 0.0))
+    tube(hr, S_E, [(-0.2, -0.36, 1.52), (0, -0.42, 1.57), (0.2, -0.36, 1.52)], [0.04, 0.05, 0.04], HB, sides=6); hr.build()
+    ha = P('Halter_L'); q = cast(BODY, 0.5, 1.06); ball(ha, S_A, q + V(0.0, 0.05, 0.0), (0.17, 0.13, 0.14), CB, rings=6, sides=10); tube(ha, S_A, [q + V(0.02, 0.0, 0.1), (0.24, -0.3, 1.27), (0.27, -0.1, 1.36)], [0.04, 0.035, 0.03], CB, sides=6); both(ha)
+    sm = P('Stone'); q = cast(BODY, 0, 1.02); ball(sm, S_C, q + V(0, -0.02, 0), (0.1, 0.05, 0.1), CB, rings=5, sides=10); ball(sm, S_D, q + V(0, -0.055, 0), (0.07, 0.05, 0.07), CB, rings=5, sides=8)
+    for x in (-0.05, 0.0, 0.05): blade_geo(sm, S_A, q + V(x, -0.02, -0.07), V(x, -0.1, -1), V(1, 0, 0), 0.2 - abs(x), 0.07, t=0.03, bones=CB)
+    sm.build()
+    sk = P('Fringe'); N_ = 26
+    for i in range(N_):
+        t = 2 * math.pi * i / N_; o = V(math.sin(t), -math.cos(t), 0); q = cast(BODY, t, 0.6); s = 'l' if o.x > 0 else 'r'; k = 0.35 * min(1, abs(o.x) * 2); blade_geo(sk, S_B, q + o * 0.03, o * 0.22 + V(0, 0, -1), V(math.cos(t), math.sin(t), 0), 0.3 if i % 2 else 0.25, 0.13, t=0.05, bones={'hips': 1 - k, f'upperleg.{s}': k}, profile=(0.95, 1.0, 1.0, 0.8, 0.4))
+    tube(sk, S_A, [cast(BODY, 2 * math.pi * i / 16, 0.61) + V(math.sin(2 * math.pi * i / 16), -math.cos(2 * math.pi * i / 16), 0) * 0.03 for i in range(17)], [0.035] * 17, {'hips': 1.0}, sides=6); sk.build()
+    a = AT['lowerarm.l']; bracers(S_C, 0.8, 0.6, 0.18, 0.22, 0.01)
+    # the second pair of arms, raised from behind the shoulders, their hands standing clear of them
+    ar = P('Arm2_L'); W2 = {'chest': 0.8, 'upperarm.l': 0.2}; tube(ar, (1, 1), [(0.2, 0.08, 1.24), (0.44, 0.1, 1.42), (0.62, 0.02, 1.6), (0.74, -0.1, 1.74)], [0.15, 0.14, 0.115, 0.09], W2, sides=9)
+    h2 = V(0.86, -0.22, 1.9); B.cuff(ar, S_C, (0.84, -0.19, 1.86), (0.74, -0.09, 1.74), 0.13, 0.17, W2, sides=9); ball(ar, (1, 1), h2, (0.12, 0.12, 0.13), W2, rings=5, sides=8)
+    for dx, dy, dz in ((0.1, 0.02, 0.14), (0.04, -0.06, 0.17), (-0.05, -0.08, 0.15), (0.12, -0.12, 0.0)): B.horn(ar, (1, 1), [h2 + V(dx, dy, dz) * 0.4, h2 + V(dx, dy, dz) * 1.1, h2 + V(dx, dy - 0.05, dz) * 1.6], 0.055, W2, sides=6)
+    both(ar)
+    ft = P('Block_L'); c = V(0.17, -0.09, 0.09); C = [c + V(x * 0.17, y * 0.2, z * 0.1) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
+    for f in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (1, 5, 7, 3), (0, 2, 6, 4)): ft.add([C[i] for i in f], [(0, 1, 2, 3)], [[swatch_uv(S_E, x, y) for x, y in ((0, 0), (1, 0), (1, 1), (0, 1))]], {'foot.l': 1.0})
+    both(ft)
+
+if FORM == 'rivendere':
+    PL_D, PL, PL_L = rgb(38, 34, 54), rgb(126, 118, 152), rgb(222, 216, 240); BL_D, BL = rgb(14, 16, 40), rgb(58, 62, 116); HR_D, HR = rgb(22, 24, 34), rgb(78, 82, 100)
+    for sw in ((3, 2), (3, 3), (3, 5)): recolour(*sw, HR_D, HR, 0.05)
+    recolour(2, 5, rgb(8, 16, 22), rgb(36, 62, 74)); recolour(3, 4, rgb(8, 16, 22), rgb(44, 70, 80)); recolour(3, 6, rgb(80, 82, 92), rgb(206, 208, 216)); recolour(2, 4, PL_D, PL); recolour(3, 7, PL_D, PL)
+    shift([(0, 0), (0, 5)], rgb(90, 92, 106), rgb(212, 214, 222)); recolour(0, 1, rgb(140, 142, 156), rgb(248, 250, 255))
+    for sw in ((1, 0), (1, 1), (0, 6), (0, 7)): recolour(*sw, BL_D, BL, 0.05)
+    recolour(1, 2, PL_D, PL); recolour(1, 7, BL_D, BL); recolour(2, 7, rgb(20, 20, 30), rgb(70, 70, 92)); recolour(0, 3, STEEL_D, STEEL_L)
+    S_PLATE, S_CUFF, S_BONE, S_BLADE, S_CLOTH, S_HAIR, S_GEM, S_DARK = (1, 5), (1, 6), (2, 6), (2, 2), (1, 3), (2, 1), (2, 3), (1, 4)
+    B.rimmed(S_PLATE, PL_D, PL, rgb(30, 26, 40), PL_L * 0.92, w=0.1, light=PL_L); B.rimmed(S_CUFF, PL_D, PL, rgb(30, 26, 40), PL_L * 0.92, w=0.15, sides=False)
+    paint(S_BONE, lambda u, v: mix(rgb(122, 112, 104), rgb(244, 236, 220), ss(0.0, 0.8, v)) * (1 - 0.3 * (np.abs(((v * 8) % 1) - 0.5) < 0.13))); paint(S_BLADE, lambda u, v: mix(leaf(rgb(60, 66, 90), rgb(168, 176, 204), rgb(250, 252, 255))(u, v), rgb(230, 40, 50) * np.ones((1, 1, 3)), ((np.abs(u - 0.5) < 0.05) * (np.abs(((v * 7) % 1) - 0.5) < 0.25)) * 0.8))
+    paint(S_CLOTH, lambda u, v: mix(mix(BL_D, BL, ss(0.0, 0.9, v)) * (0.8 + 0.2 * np.cos(u * 2 * np.pi * 8)), PL_L * 0.8 * np.ones((1, 1, 3)), (v < 0.07) * 1.0) * blot(0.05)); paint(S_HAIR, two(rgb(146, 148, 162), rgb(250, 252, 255), 0.04)); paint(S_GEM, metal(rgb(6, 60, 66), rgb(50, 180, 176), rgb(214, 255, 250))); paint(S_DARK, two(rgb(10, 10, 16), rgb(58, 56, 76))); finish()
+    fire = K.glow('rivendere_glow', (0.5, 0.75, 1.0), 1.0); BOD = [OB('Body')]; hd = [OB('Head')]; HP = {'hips': 1.0}
+    bones_of = lambda ob, p: (lambda o, v: {o.vertex_groups[g.group].name: g.weight for g in v.groups})(ob, min(ob.data.vertices, key=lambda v: (ob.matrix_world @ v.co - p).length)); BA = OB('Barrel'); near = lambda q: bones_of(BA, q)
+    # the horse: a neck and mane before the saddle, a bare skull with two long horns, eyes alight
+    nk = P('Neck'); tube(nk, (3, 3), [(0, -0.1, 1.1), (0, -0.42, 1.32), (0, -0.66, 1.62), (0, -0.82, 1.92)], [0.3, 0.25, 0.18, 0.13], HP, sides=10, squash=(0.85, 1.1))
+    for i in range(8): t = i / 7; blade_geo(nk, (2, 5), V(0, -0.3, 1.5).lerp(V(0, -0.74, 2.06), t), V(0.75 * (1 if i % 2 else -1), 0.5, -0.35 + 0.3 * t), V(0, 0.5, 1), 0.36, 0.17, t=0.05, bones=HP, bend=V(0, 0, -0.18))
+    nk.build(smooth=True)
+    sk = P('HorseSkull'); tube(sk, S_BONE, [(0, -0.72, 2.03), (0, -0.88, 2.05), (0, -1.06, 1.88), (0, -1.22, 1.66), (0, -1.28, 1.56)], [0.1, 0.165, 0.13, 0.09, 0.06], HP, sides=8, v0=0.75, v1=1.0, squash=(0.92, 1.0)); tube(sk, S_BONE, [(0, -0.84, 1.88), (0, -1.0, 1.72), (0, -1.17, 1.53)], [0.09, 0.07, 0.045], HP, sides=6, v0=0.4, v1=0.8)
+    for s in (1, -1):
+        ball(sk, S_DARK, (s * 0.115, -0.95, 1.99), (0.05, 0.065, 0.06), HP, rings=4, sides=7); ball(sk, S_DARK, (s * 0.04, -1.235, 1.665), (0.022, 0.03, 0.035), HP, rings=3, sides=5)
+        B.horn(sk, S_BONE, [(s * 0.08, -0.86, 2.15), (s * 0.15, -0.8, 2.42), (s * 0.24, -0.68, 2.68), (s * 0.27, -0.74, 2.96)], 0.075, HP, sides=7)
+    sk.build(); ey = Part('Centaur_HorseEyes', fire)
+    for s in (1, -1): ball(ey, (3, 6), (s * 0.135, -0.965, 1.99), (0.028, 0.035, 0.032), HP, rings=3, sides=6)
+    ey.build()
+    # the barding: a breastplate with a teal stone, a skirt of blue cloth down the flanks, plates over it, horned skulls at the shoulders
+    br = P('Barding'); B.shell(br, S_PLATE, lambda a, b: (lambda t: V(math.sin(t) * 0.42, -0.1 - math.cos(t) * (0.42 + 0.06 * b), 0.78 + 0.56 * b + 0.12 * abs(a - 0.5)))(math.radians(-88 + 176 * a)), 10, 4, 0.035, HP); ball(br, S_CUFF, (0, -0.56, 1.14), (0.1, 0.05, 0.13), HP, rings=4, sides=8); ball(br, S_GEM, (0, -0.6, 1.14), (0.06, 0.04, 0.085), HP, rings=4, sides=8); br.build()
+    fl = P('Flank_L')
+    B.shell(fl, S_CLOTH, lambda a, b: V((0.2 + 0.2 * math.sin(math.pi / 2 * min(1, (1 - b) * 2.4))) + 0.1 * (1 - b), 0.0 + 1.42 * a, 1.47 - 0.98 * (1 - b) ** 1.15 - 0.03 * math.sin(a * 25) * (1 - b)), 12, 6, 0.025, lambda a, b: near(V(0.3, 1.42 * a, 1.1)))
+    for y0, y1, z0 in ((0.0, 0.42, 0.78), (0.5, 0.92, 0.86), (0.98, 1.4, 0.8)): B.shell(fl, S_PLATE, lambda a, b, y0=y0, y1=y1, z0=z0: V(0.3 + 0.16 * math.sin(math.pi / 2 * (1 - b)) + 0.05 * (1 - b), y0 + (y1 - y0) * a, z0 + (1.4 - z0) * b - 0.1 * (1 - abs(a - 0.5) * 2) * (1 - b)), 4, 4, 0.035, lambda a, b, y=(y0 + y1) / 2: near(V(0.3, y, 1.1)))
+    q = V(0.5, -0.16, 1.1); ball(fl, S_BONE, q, (0.1, 0.12, 0.13), HP, rings=5, sides=8, v0=0.7); ball(fl, S_BONE, q + V(0.03, -0.05, -0.12), (0.06, 0.07, 0.07), HP, rings=4, sides=6, v0=0.7)
+    for y in (-0.07, 0.03): ball(fl, S_DARK, q + V(0.085, y - 0.02, 0.0), (0.025, 0.032, 0.035), HP, rings=3, sides=5)
+    for s in (1, -1): B.horn(fl, S_BONE, [q + V(0, s * 0.09, 0.07), q + V(0.05, s * 0.2, 0.13), q + V(0.05, s * 0.22, 0.28)], 0.04, HP, sides=5)
+    # the rider's leg, down the near side
+    tube(fl, S_DARK, [(0.14, -0.05, 1.42), (0.4, -0.14, 1.42), (0.53, -0.1, 1.2)], [0.13, 0.13, 0.11], HP, sides=8); B.cuff(fl, S_CUFF, (0.57, -0.1, 0.92), (0.54, -0.1, 1.24), 0.11, 0.16, HP, sides=9, up=(0, -1, 0)); ball(fl, S_PLATE, (0.58, -0.18, 0.88), (0.09, 0.17, 0.08), HP, rings=4, sides=8); both(fl)
+    # hooves alight
+    hf = Part('Centaur_Hooffire_L', fire)
+    for y in (-0.06, 1.12):
+        w = bones_of(OB('LegF_L' if y < 0.5 else 'LegH_L'), V(0.2, y, 0.05))
+        for t in range(6): r = t * math.pi / 3; o = V(math.cos(r), math.sin(r), 0); blade_geo(hf, (3, 6), V(0.21, y, 0.1) + o * 0.15, o * 0.7 + V(0, 0.35, 1), V(-o.y, o.x, 0), 0.24 if t % 2 else 0.17, 0.11, t=0.04, bones=w)
+    hf.build(); hf.build(mirror=True)
+    # the rider: plate, skull-faced shoulders, long white hair, a mask, a cape
+    bp = P('Breastplate'); B.shell(bp, S_PLATE, lambda a, b: (lambda t: cast(BOD, t, 1.5 + 0.55 * b) + V(math.sin(t), -math.cos(t), 0) * 0.03)(math.radians(-85 + 170 * a)), 10, 5, 0.025, lambda a, b: CB if b > 0.55 else {'chest': 0.4, 'spine': 0.6}); bp.build()
+    pa = P('BossPauldron_L'); B.pauldron(pa, S_PLATE, (0.45, 0, 1.93), 0.18, 40, 70, {'upperarm.l': 1.0}, flare=0.03); B.pauldron(pa, S_PLATE, (0.34, 0, 1.98), 0.24, 16, 74, UA, flare=0.07); ball(pa, S_BONE, (0.42, -0.06, 2.2), (0.09, 0.1, 0.085), UA, rings=5, sides=8, v0=0.7)
+    for y in (-0.03, -0.12): ball(pa, S_DARK, (0.49, y, 2.21), (0.025, 0.026, 0.028), UA, rings=3, sides=5)
+    both(pa); bracers(S_CUFF, 0.76, 0.5, 0.1, 0.16)
+    B.swell(OB('Head'), lambda c, sw: True, (0, 0, 2.1), 0.84)
+    B.reswatch(OB('Head'), lambda c, n, sw: S_DARK if sw in ((0, 0), (0, 1)) and c.z < 2.31 and c.y < 0.05 else None); TREE.clear()
+    hr = P('Hair'); H.head_cap(hr, S_HAIR, hd[0], (0, 0, 2.4), 44, 112, HB, off=0.035, na=18, nt=5)
+    for t in np.linspace(-120, 120, 9): r = math.radians(t); d = V(math.sin(r), math.cos(r), 0); blade_geo(hr, S_HAIR, V(0, 0.02, 2.36) + d * 0.27, d * 0.25 + V(0, 0.1, -1), V(math.cos(r), -math.sin(r), 0), 0.52 - 0.001 * abs(t), 0.2, t=0.06, bones=HB, profile=(0.9, 1.0, 0.95, 0.6, 0.0))
+    hr.build(smooth=True)
+    ms = P('Mask'); B.shell(ms, S_DARK, lambda a, b: (lambda t, z: cast(hd, t, z) + V(math.sin(t), -math.cos(t), 0) * (0.02 + 0.05 * (1 - b)))(math.radians(-100 + 200 * a), 2.13 + 0.17 * b), 10, 3, 0.03, HB); ms.build()
+    ca = P('Cape'); B.shell(ca, S_CLOTH, lambda a, b: V((a - 0.5) * (0.5 + 0.5 * (1 - b)), 0.24 + 0.62 * (1 - b) ** 0.9 - 0.12 * abs(a - 0.5), 1.44 + 0.64 * b + 0.05 * math.sin(a * 19) * (1 - b)), 8, 6, 0.025, lambda a, b: CB if b > 0.6 else {'chest': 0.5 + 0.5 * b, 'hips': 0.5 - 0.5 * b}); ca.build()
+    we, WB, hl, D, W = sword('r', S_BLADE, 0.16, 1.25, 0.2, S_BONE, S_DARK, prof=(0.7, 1.0, 0.8, 0.95, 0.0), g=0.2, butt=-0.24); we.build()
 
 K.export(KIN, OUT, FORM)

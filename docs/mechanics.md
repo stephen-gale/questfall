@@ -1675,8 +1675,8 @@ Races: Human or Dwarf. He learns his talents at the **church** in the city.
 The ninth class, **the Hunter's twin move for move** under Classic WoW's elemental shaman spells (`TWIN`): storm, frost,
 flame and earth. **Mail** (80% of plate's armour; its classes Ringmail, Chainmail, Scalemail, Banded, Wyrmscale,
 Stormcaller's), a **staff** (he starts with a Gnarled Staff; Shoot as the Mage's, a bolt of lightning), **Intellect**,
-a blue **Mana** bar filled by fighting; the off-hand orb from 16. Drawn as the Mage's figure for now, his mail her robes'
-cut in steel grey. Races: Dwarf, Orc, Troll or Oxkin. He learns his talents at the
+a blue **Mana** bar filled by fighting; the off-hand orb from 16. Drawn as the Mage's figure for now, in mail
+sets of his own (Cloth and mail sets). Races: Dwarf, Orc, Troll or Oxkin. He learns his talents at the
 **Stormstone Circle** in the city, by the east wall (standing stones and four carved totems, one per element, round a fire, on a plot of its own away from the houses); a new Shaman is a dwarf until the Horde's races are back.
 
 | Ability | Level | Mana | Effect |
@@ -1990,7 +1990,7 @@ hold in it or better ("Iron set 5/8", green when full; `setProgress`). The Warri
 shields; the Hunter's bows, crossbows and quivers; the Mage's staves, wands and off-hand orbs. The Rogue shares the
 Hunter's leather and the Warrior's one-handed swords and maces, and has daggers of her own (a card names every class that can use it: "Warrior or
 Rogue only"); her drops are leather, daggers and one-handed blades. Leather's classes:
-Scout's, Redmask, Serpentcoil, Tyranthide, Ossuary, then each class's own (Rogue Nightstitch, Hunter Wildtracker, Druid Feathermantle), as plate's, every five levels. Cloth's, after WoW's best-remembered cloth sets (the looks: Cloth sets, below); the last class is the Mage's
+Scout's, Redmask, Serpentcoil, Tyranthide, Ossuary, then each class's own (Rogue Nightstitch, Hunter Wildtracker, Druid Feathermantle), as plate's, every five levels. Cloth's, after WoW's best-remembered cloth sets (the looks: Cloth and mail sets, below); the last class is the Mage's
 Spellwarden's, the Priest's Faithful or the Warlock's Nightwhisper:
 
 | Cloth class | Item levels |
@@ -2293,27 +2293,35 @@ the hand; boots with a folded cuff, laces, a toe cap and a sole; hoods with a ro
 in its colours (it hides hers). Atlas and fit to the races as the plate's; not rounded off in the game either.
 
 
-**Cloth sets** (2026-12-17): the Mage's, the Priest's and the Warlock's cloth likewise, a set per class over the
-recoloured cloth (`scripts/blender/cloth.py`, built into the Mage model and each race's), each after one of WoW's
-best-remembered cloth sets (our own names and models); the set's helm takes the place of her own hat. The last class
-and the epics are each class's own (`CLASS_SETS`). The Shaman's mail is drawn on the same body: only his own Tier 0
-and Tier 1 sets show as sets (mail's shared classes are its colours till mail has looks of its own).
+**Cloth and mail sets** (2026-12-17; rebuilt in layers with the Shaman's own mail 2026-12-23): the Mage's, the Priest's
+and the Warlock's cloth likewise, a set per class over the recoloured cloth (`scripts/blender/cloth.py`, built into the
+Mage model and each race's), each after one of WoW's best-remembered cloth sets (our own names and models); the set's
+helm takes the place of her own hat, and its robe brings a cape in the set's colours. Woven, brocaded and embroidered
+cloth in lapped panels edged with piping: a robe crossed at the breast, open in front over an under-robe, wide sleeves, a
+sash or belt, soles and stitched toes (the paint and parts are leather's, `leatherkit.py`). The last class and the epics
+are each class's own (`CLASS_SETS`). The Shaman's mail is drawn on the same body: a set for each of mail's five shared
+classes (`MAIL_SETS` in `src/ui/gearLook.ts`), then his own Tier 0 and Tier 1.
 
 | Set | After (WoW) | Look |
 |---|---|---|
-| Linen (1–5) | starting gear | a headwrap, small linen caps, a tunic to mid-thigh, a rope belt |
-| Skysilk (6–10) | Azure Silk | a sky-blue robe trimmed white, a silk hood, tasselled pads, turned-up slippers |
-| Duskweave (11–15) | Black Mageweave | black cloth to the knee, split, silver trim, angular pads with silver blades |
-| Umbral (16–20) | Shadoweave | a violet robe, black side panels, a black hood and violet mask, a gold belt |
-| Boneshroud (21–25) | Necropile | a black-teal shroud, bone ribs across the breast, bone spines on the pads |
-| Spellwarden's (Mage, 26–30) | Magister's (Tier 0) | crimson and violet, gold-rimmed, a great collar fanned up behind the head |
-| Faithful (Priest, 26–30) | Devout (Tier 0) | a lavender robe, a tall mitre, stepped square mantles |
-| Nightwhisper (Warlock, 26–30) | Dreadmist (Tier 0) | a violet hood and mask crowned with spikes, glowing eyes, beasts' skulls on the shoulders |
-| Stormcaller's (Shaman, 26–30, mail) | The Elements (Tier 0) | blue mail, bronze, a horned cap, a forked totem standing off each shoulder |
+| Linen (1–10) | starting gear | a headwrap, small linen caps, a tunic to mid-thigh, a rope belt |
+| Skysilk (11–20) | Azure Silk | a sky-blue robe trimmed white, a silk hood, tasselled pads, turned-up slippers |
+| Duskweave (21–30) | Black Mageweave | black cloth to the knee, split, silver trim, angular pads with silver blades |
+| Umbral (31–40) | Shadoweave | a violet robe, black side panels, a black hood and violet mask, a gold belt |
+| Boneshroud (41–50) | Necropile | a black-teal shroud, bone ribs across the breast, bone spines on the pads |
+| Spellwarden's (Mage, 51–60) | Magister's (Tier 0) | crimson and violet, gold-rimmed, a great collar fanned up behind the head |
+| Faithful (Priest, 51–60) | Devout (Tier 0) | a lavender robe, a tall mitre, stepped square mantles |
+| Nightwhisper (Warlock, 51–60) | Dreadmist (Tier 0) | a violet hood and mask crowned with spikes, glowing eyes, beasts' skulls on the shoulders |
+| Stormcaller's (Shaman, 51–60, mail) | The Elements (Tier 0) | blue mail, bronze, a horned cap, a forked totem standing off each shoulder |
 | Starweaver (Mage epic) | Arcanist (Tier 1) | violet and gold, a flame-red front panel, a finned circlet |
 | Dawnchoir (Priest epic) | Prophecy (Tier 1) | grey-blue, red and gold, two red panels standing above the head |
 | Hollow Pact (Warlock epic) | Felheart (Tier 1) | crimson and gold, fel-green gems, great horns, horned shoulders, a skull |
 | Earthcaller (Shaman epic, mail) | Earthfury (Tier 1) | violet-black mail veined with lava, huge stone pauldrons |
+| Ringmail (Shaman, 1–10, mail) | early mail | dull rings over a padded coat, a strapped leather cap, bound shins |
+| Chainmail (Shaman, 11–20, mail) | the guards' chain | a bright steel hauberk and coif under a blue surcoat |
+| Scalemail (Shaman, 21–30, mail) | scale mail | bronze scales edged in gold, a pointed helm with cheek guards |
+| Banded (Shaman, 31–40, mail) | banded mail | laced bands of dark steel over crimson, a crested helm |
+| Wyrmscale (Shaman, 41–50, mail) | dragonscale mail | sea-green dragon scales, the dragon's horned head for a helm, spines on the shoulders |
 
 
 ## Achievements
@@ -2620,6 +2628,11 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Lord Azrethok | 1650 | 30 | 1.2 s | 60 | Desolance's guardian. **Bellow** (5.5 m all round, 1.2× a blow, 1.6 s to come, every 10 s); **Rush** (from 5 m or further, 1.2×, every 13 s); **Enrage** (below 30% health: 1.3× as hard and as fast); **The Coven's Gift** (3 run in at 70%, 35% health). Blows can't be interrupted |
 | Mekgineer Thermaplugg | 1700 | 29 | 1.25 s | 60 | Gnomeragan's guardian. **Steam Blast** (5.5 m all round, 1.3× a blow, 1.7 s to come, every 11 s); **Knock Away** (from 5 m or further, 1.2×, every 13 s); **Rocket** (a 2 s cast, 1.4×, every 12 s); **Open the Vents** (4 run in at 70%, 35% health). Blows can't be interrupted |
 | Vile Priestess Hex | 1100 | 24 | 1.1 s | 60 | The Hinterland's guardian. **Shadow Word: Pain** (a 2 s cast, 1.5×, every 9 s); **Greater Heal** (below 60% health, a 2.8 s cast for 6% of it back, every 24 s); **Guard Me** (2 run in at 65%, 35% health). Blows can't be interrupted |
+| Omen | 1550 | 30 | 1.1 s | 60 | The Moonglade's guardian. **Starfall** (6 m all round, 1.3× a blow, 1.7 s to come, every 11 s); **Pounce** (from 5 m or further, 1.2×, every 12 s); **Both Heads** (below 30% health: 1.3× as hard and as fast); **Minions of Omen** (3 run in at 70%, 35% health). Blows can't be interrupted |
+| Aku'mei | 1500 | 29 | 1.3 s | 60 | Blackfathom Depths's guardian. **Poison Cloud** (6 m all round, 1.2× a blow, 1.7 s to come, every 10 s); **Venom Spit** (a 2 s cast, 1.3×, every 12 s); **Frenzied Rage** (below 35% health: 1.3× as hard and as fast); **Feeding Time** (3 run in at 70%, 35% health). Blows can't be interrupted |
+| Archaedus | 1550 | 32 | 1.4 s | 60 | Uldamon's guardian. **Ground Tremor** (6 m all round, 1.3× a blow, 1.7 s to come, every 10 s); **Hammer Rush** (from 5 m or further, 1.2×, every 14 s); **Awaken the Keepers** (1 run in at 75%, 50%, 25% health). Blows can't be interrupted |
+| Princess Theradris | 1550 | 31 | 1.35 s | 60 | Maraudan's guardian. **Dust Field** (6 m all round, 1.3× a blow, 1.7 s to come, every 10 s); **Boulder** (a 2 s cast, 1.5×, every 11 s); **Mother's Children** (2 run in at 65%, 35% health). Blows can't be interrupted |
+| Baron Rivendere | 1600 | 33 | 1.15 s | 60 | Strathholme Dead Side's guardian. **Ride Down** (from 5 m or further, 1.3×, every 11 s); **Unholy Aura** (5.5 m all round, 1.2× a blow, 1.6 s to come, every 12 s); **Shadow Bolt** (a 2 s cast, 1.4×, every 13 s); **Raise Dead** (4 run in at 65%, 35% health). Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
 | The Tyrant King | 1450 | 34 | 1.45 s | 60 | Un'Gora Crater's boss: the oldest devilsaur in the crater, a Tyrant Devilsaur drawn 6.2 m tall, a slow sweeping bite (4 m); two velociraptors rise with him. Can't be interrupted |
