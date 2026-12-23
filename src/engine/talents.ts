@@ -719,7 +719,7 @@ export const levelPower = (level: number, cls: ClassId = 'knight') => Math.pow(R
 
 /** Every effect, in one place. */
 export const mods = (s: State) => {
-  const style: Style = s.style ?? 'shield', kit = s.kit?.styles?.[style], weapon = kit?.weapon ?? 'sword', wt = WEAPON_TYPES[weapon];
+  const style: Style = s.style ?? 'shield', close = s.level >= IDENTITY.close.level ? s.cls ?? 'knight' : undefined, kit = s.kit?.styles?.[style], weapon = kit?.weapon ?? 'sword', wt = WEAPON_TYPES[weapon];
   const speed = (1 + f(s, 'haste')), auto = AUTO[style];
   return {
     style, weapon, off: kit?.off,
@@ -727,10 +727,10 @@ export const mods = (s: State) => {
      *  everything you take by `taken`. */
     out: (1 + f(s, 'damage') + lv(s, 'damage')) * levelPower(s.level, s.cls ?? 'knight') * weaponFactor(kit?.rating ?? OWN_RATING, s.level)
       * ((s.player?.rage ?? 0) >= (RAGE.max + f(s, 'rageMax')) / 2 ? 1 + f(s, 'rageDamage') : 1) * STYLE_RISK[style].dealt,
-    taken: STYLE_RISK[style].taken,
+    taken: STYLE_RISK[style].taken * (close === 'knight' && s.player ? 1 - IDENTITY.close.hurt * (1 - clamp01(1, s.player.hp / s.player.maxHp)) : close === 'paladin' ? 1 - IDENTITY.close.faith : 1),
     speed,
     /** Auto attack: seconds between main-hand (and off-hand) swings, their damage, reach, and the weapon's extras. */
-    swingTime: ARPG.swing * auto.speed * wt.speed / speed, swingDamage: auto.damage * wt.speed,
+    swingTime: ARPG.swing * auto.speed * wt.speed / speed, swingDamage: auto.damage * wt.speed * (close === 'paladin' ? 1 + IDENTITY.close.zeal : 1),
     offTime: auto.off ? ARPG.swing * auto.speed * WEAPON_TYPES[kit?.off ?? 'sword'].speed / speed : 0, offDamage: (auto.off ?? 0) * WEAPON_TYPES[kit?.off ?? 'sword'].speed,
     reach: SWING.reach + wt.reach + ARPG.reach, splash: Math.max(ARPG.splash, SWING.splash[style] + wt.splash), swingCrit: wt.crit, swingStagger: wt.stagger,
     /** An ability's damage unit: a normal swing, by style (two-handed abilities hit harder, dual wield's less). */
@@ -793,7 +793,7 @@ export const mods = (s: State) => {
     chargeCd: CHARGE.cooldown * (s.level === 1 ? CHARGE.first : 1) * (1 - Math.min(0.6, f(s, 'chargeCd'))), chargeDamage: CHARGE.damage * (1 + f(s, 'chargeDamage')),
     shock: f(s, 'shock') ? { radius: 3.5, stun: f(s, 'shock') } : null,
     /** Your hit table against an enemy's blow: dodge (Agility), parry (style and Strength), block (a shield). */
-    dodge: clamp01(DEFENCE.max, DEFENCE.dodge + f(s, 'dodge') + lv(s, 'dodge')),
+    dodge: clamp01(DEFENCE.max, DEFENCE.dodge + f(s, 'dodge') + lv(s, 'dodge')) + (close === 'rogue' ? IDENTITY.close.evade : 0),
     parry: isRanged(s.cls) ? 0 : clamp01(DEFENCE.max, DEFENCE.parry[style] + f(s, 'parry') + lv(s, 'parry')), // (the Archer: no blade to parry with)
     blockChance: style === 'shield' ? clamp01(DEFENCE.blockMax, (kit?.block ?? DEFENCE.block) + f(s, 'block')) : 0,
     blockReduce: DEFENCE.blockReduce,
