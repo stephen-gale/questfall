@@ -23,7 +23,8 @@ export type GuardianMove = { name: string; look: MoveLook } & (
 /** What a move is made of: how the UI colours it. */
 export type MoveLook = 'earth' | 'frost' | 'fire' | 'storm' | 'venom' | 'blood' | 'water';
 
-export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fozruk' | 'mosh' | 'vagash' | 'margol' | 'arikara' | 'arrachea' | 'brumeran' | 'oakenscowl' | 'besseleth' | 'murkdeep' | 'edana';
+export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fozruk' | 'mosh' | 'vagash' | 'margol' | 'arikara' | 'arrachea' | 'brumeran' | 'oakenscowl' | 'besseleth' | 'murkdeep' | 'edana'
+  | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar';
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -113,6 +114,92 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'bolt', name: 'Chain Lightning', look: 'storm', every: 8, time: 1.8, hit: 1.3, shot: 'lightning', speed: 13 },
     { kind: 'nova', name: 'Lightning Cloud', look: 'storm', every: 12, time: 1.6, radius: 5, hit: 1.1 },
     { kind: 'call', name: 'Call the Flock', look: 'storm', at: [0.7, 0.35], type: 'harpy', n: 3 }] },
+  // Westfall's Foe Reaper 4000.
+  foereaper: { zone: 'westfall', name: 'Foe Reaper 4000', base: 'harvestgolem', escort: 'harvestgolem', def: { hp: 1400, damage: 28, radius: 1.1, reach: 2.9, windup: 1.2, speed: 2.7 }, moves: [
+    { kind: 'nova', name: 'Reaping Whirl', look: 'blood', every: 10, time: 1.5, radius: 4.5, hit: 1.3 },
+    { kind: 'enrage', name: 'Overdrive', look: 'blood', below: 0.3, hit: 1.3 },
+    { kind: 'call', name: 'Harvest', look: 'earth', at: [0.7, 0.35], type: 'harvestgolem', n: 2 }] },
+  // Loch Modan's Ol' Sooty: Sundering Swipe.
+  sooty: { zone: 'lochmodan', name: 'Old Sooty', base: 'bear', escort: 'bear', def: { hp: 1250, damage: 25, radius: 1.0, reach: 2.7, windup: 0.95, speed: 4.0 }, moves: [
+    { kind: 'charge', name: 'Rushing Charge', look: 'earth', every: 11, time: 0.8, from: 5, hit: 1.2 },
+    { kind: 'nova', name: 'Sundering Swipe', look: 'blood', every: 10, time: 1.2, radius: 3.6, hit: 1.4 },
+    { kind: 'call', name: 'Roar', look: 'blood', at: [0.7, 0.35], type: 'bear', n: 2 }] },
+  // Tirisfal's Maggot Eye: Curse of Thule, Life Harvest.
+  maggoteye: { zone: 'tirisfal', name: 'Maggot-Eye', base: 'gnoll', escort: 'gnoll', def: { hp: 1100, damage: 23, radius: 0.8, reach: 2.5, windup: 1.0, speed: 3.4 }, moves: [
+    { kind: 'bolt', name: 'Curse of Thule', look: 'venom', every: 9, time: 1.8, hit: 1.3, shot: 'shadow', speed: 10 },
+    { kind: 'heal', name: 'Life Harvest', look: 'blood', every: 25, time: 2.8, below: 0.55, share: 0.06 },
+    { kind: 'call', name: 'Rot Hide Pack', look: 'venom', at: [0.7, 0.35], type: 'gnoll', n: 3 }] },
+  // Badlands' Zaricotl.
+  zaricotl: { zone: 'badlands', name: 'Zaricotle', base: 'roc', escort: 'vulture', def: { hp: 1150, damage: 25, radius: 1.0, reach: 2.7, windup: 0.95, speed: 4.2 }, moves: [
+    { kind: 'charge', name: 'Swoop', look: 'blood', every: 9, time: 0.7, from: 4.5, hit: 1.3 },
+    { kind: 'nova', name: 'Wing Buffet', look: 'earth', every: 12, time: 1.3, radius: 4.5, hit: 1 },
+    { kind: 'call', name: 'Carrion Call', look: 'blood', at: [0.7, 0.35], type: 'vulture', n: 3 }] },
+  // The Burning Steppes' Volchan: Fire Nova, Flamecrack.
+  volchan: { zone: 'peaks', name: 'Volchun', base: 'giant', escort: 'golemling', def: { hp: 1550, damage: 33, radius: 1.5, reach: 3.8, windup: 1.5, speed: 2.2 }, moves: [
+    { kind: 'nova', name: 'Fire Nova', look: 'fire', every: 9, time: 1.6, radius: 5, hit: 1.1 },
+    { kind: 'nova', name: 'Flamecrack', look: 'fire', every: 15, time: 1.9, radius: 6.5, hit: 1.2 },
+    { kind: 'call', name: 'Eruption', look: 'fire', at: [0.65, 0.35], type: 'golemling', n: 3 }] },
+  // Deadwind Pass's ogre mages: they stand off and cast, Bloodlust.
+  twinmage: { zone: 'deadwind', name: 'Deadwind Twinmage', base: 'ogremage', escort: 'ogre', def: { hp: 1200, damage: 25, radius: 1.1, reach: 2.4, windup: 1.3, speed: 2.4, ranged: { shot: 'fireball', speed: 9, range: 8 } }, moves: [
+    { kind: 'bolt', name: 'Arcane Blast', look: 'storm', every: 10, time: 2, hit: 1.5, shot: 'shadow', speed: 11 },
+    { kind: 'enrage', name: 'Bloodlust', look: 'blood', below: 0.35, hit: 1.3 },
+    { kind: 'call', name: 'Two-Voiced Bellow', look: 'blood', at: [0.65, 0.35], type: 'ogre', n: 1 }] },
+  // Ashenvale's Sharptalon: Pierce Armour.
+  sharptalon: { zone: 'moonwood', name: 'Sharp Talon', base: 'hippogryph', escort: 'hippogryph', def: { hp: 1250, damage: 26, radius: 1.2, reach: 3.0, windup: 1.0, speed: 4.2 }, moves: [
+    { kind: 'charge', name: 'Swoop', look: 'storm', every: 10, time: 0.8, from: 5, hit: 1.2 },
+    { kind: 'nova', name: 'Pierce Armour', look: 'blood', every: 11, time: 1.3, radius: 4, hit: 1.3 },
+    { kind: 'call', name: 'Shrill Cry', look: 'storm', at: [0.7, 0.35], type: 'hippogryph', n: 2 }] },
+  // Durotar's Zalazane: Healing Wave, Shrink, and the trolls he's hexed.
+  zalazane: { zone: 'durotar', name: 'Zalazain', base: 'trollhexer', escort: 'troll', def: { hp: 1100, damage: 22, radius: 0.8, reach: 2.4, windup: 1.1, speed: 3.0, ranged: { shot: 'hex', speed: 10, range: 8 } }, moves: [
+    { kind: 'bolt', name: 'Shrink', look: 'venom', every: 10, time: 1.8, hit: 1.3, shot: 'hex', speed: 10 },
+    { kind: 'heal', name: 'Healing Wave', look: 'water', every: 25, time: 2.6, below: 0.6, share: 0.06 },
+    { kind: 'call', name: 'Hexed Trolls', look: 'venom', at: [0.7, 0.35], type: 'troll', n: 3 }] },
+  // Dustwallow's Emberstrife: Flame Breath, Cleave.
+  emberstrife: { zone: 'dustwallow', name: 'Emberstrive', base: 'wyrm', escort: 'blackwhelp', def: { hp: 1500, damage: 31, radius: 1.5, reach: 4.0, windup: 1.5, speed: 2.6 }, moves: [
+    { kind: 'bolt', name: 'Flame Breath', look: 'fire', every: 9, time: 2, hit: 1.4, shot: 'fireball', speed: 11 },
+    { kind: 'nova', name: 'Tail Sweep', look: 'earth', every: 13, time: 1.6, radius: 6, hit: 1 },
+    { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.25, hit: 1.25 },
+    { kind: 'call', name: 'Hatchlings', look: 'fire', at: [0.65, 0.35], type: 'blackwhelp', n: 3 }] },
+  // Silithus's Deathclasp: Knock Away, Poison.
+  deathclasp: { zone: 'silithus', name: 'Deathclaspe', base: 'scorpid', escort: 'scorpid', def: { hp: 1400, damage: 28, radius: 1.4, reach: 3.2, windup: 1.15, speed: 3.4 }, moves: [
+    { kind: 'nova', name: 'Knock Away', look: 'earth', every: 10, time: 1.4, radius: 5, hit: 1.2 },
+    { kind: 'bolt', name: 'Poison', look: 'venom', every: 9, time: 1.8, hit: 1.2, shot: 'hex', speed: 11 },
+    { kind: 'call', name: 'From the Sand', look: 'venom', at: [0.7, 0.35], type: 'scorpid', n: 2 }] },
+  // Azshara's Azuregos: Manastorm, Frost Breath.
+  azuregos: { zone: 'cove', name: 'Azuregus', base: 'wyrm', escort: 'drake', def: { hp: 1550, damage: 31, radius: 1.5, reach: 4.0, windup: 1.5, speed: 2.6 }, moves: [
+    { kind: 'nova', name: 'Manastorm', look: 'frost', every: 12, time: 1.8, radius: 6.5, hit: 1.1 },
+    { kind: 'bolt', name: 'Frost Breath', look: 'frost', every: 9, time: 2, hit: 1.4, shot: 'waterbolt', speed: 11 },
+    { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.25, hit: 1.25 },
+    { kind: 'call', name: 'Wings of Azhara', look: 'frost', at: [0.6], type: 'drake', n: 2 }] },
+  // Felwood's Lord Banehollow: Shadow Shock, Carrion Swarm.
+  banehollow: { zone: 'felwood', name: 'Lord Banehallow', base: 'dreadlord', escort: 'felhound', def: { hp: 1350, damage: 28, radius: 0.9, reach: 2.9, windup: 1.1, speed: 3.3 }, moves: [
+    { kind: 'nova', name: 'Carrion Swarm', look: 'venom', every: 11, time: 1.6, radius: 5.5, hit: 1.1 },
+    { kind: 'bolt', name: 'Shadow Shock', look: 'storm', every: 9, time: 1.8, hit: 1.3, shot: 'shadow', speed: 12 },
+    { kind: 'call', name: 'Loose the Hounds', look: 'venom', at: [0.7, 0.35], type: 'felhound', n: 2 }] },
+  // The Wailing Caverns' Mutanus: Thundercrack, Terrify.
+  mutanus: { zone: 'wailingcaverns', name: 'Mutanus the Devourer', base: 'murloc', escort: 'murloc', def: { hp: 1350, damage: 27, radius: 1.1, reach: 2.9, windup: 1.1, speed: 3.2 }, moves: [
+    { kind: 'nova', name: 'Thundercrack', look: 'storm', every: 10, time: 1.5, radius: 5, hit: 1.2 },
+    { kind: 'nova', name: 'Terrify', look: 'venom', every: 15, time: 1.7, radius: 6, hit: 0.9 },
+    { kind: 'enrage', name: 'Devour', look: 'blood', below: 0.3, hit: 1.3 },
+    { kind: 'call', name: 'Mrrgrglbrgl!', look: 'water', at: [0.7, 0.35], type: 'murloc', n: 3 }] },
+  // The Sunken Temple's Shade of Eranikus: War Stomp, Acid Breath, Thrash.
+  eranikus: { zone: 'sunkentemple', name: 'Shade of Eranicus', base: 'wyrm', escort: 'whelp', def: { hp: 1500, damage: 31, radius: 1.5, reach: 4.0, windup: 1.5, speed: 2.6 }, moves: [
+    { kind: 'nova', name: 'War Stomp', look: 'earth', every: 12, time: 1.7, radius: 6, hit: 1 },
+    { kind: 'bolt', name: 'Acid Breath', look: 'venom', every: 9, time: 2, hit: 1.4, shot: 'hex', speed: 11 },
+    { kind: 'enrage', name: 'Thrash', look: 'blood', below: 0.3, hit: 1.3 },
+    { kind: 'call', name: 'Out of the Dream', look: 'venom', at: [0.65, 0.35], type: 'whelp', n: 3 }] },
+  // Dire Maul's Alzzin the Wildshaper: Knock Away, Wither, Wild Regeneration, his imps.
+  alzzin: { zone: 'diremauleast', name: 'Alzzin the Wildshaper', base: 'satyr', escort: 'satyr', def: { hp: 1300, damage: 27, radius: 0.85, reach: 2.8, windup: 1.0, speed: 3.6 }, moves: [
+    { kind: 'nova', name: 'Knock Away', look: 'earth', every: 11, time: 1.3, radius: 4.5, hit: 1.2 },
+    { kind: 'bolt', name: 'Wither', look: 'venom', every: 10, time: 1.8, hit: 1.3, shot: 'hex', speed: 11 },
+    { kind: 'heal', name: 'Wild Regeneration', look: 'venom', every: 25, time: 2.6, below: 0.5, share: 0.06 },
+    { kind: 'call', name: 'Come, Minions!', look: 'fire', at: [0.5], type: 'imp', n: 4 }] },
+  // Stratholme's Balnazzar: Psychic Scream, Mind Blast, the dead he raises.
+  balnazzar: { zone: 'stratholmeliving', name: 'Balnazzer', base: 'dreadlord', escort: 'zombie', def: { hp: 1450, damage: 30, radius: 0.9, reach: 2.9, windup: 1.15, speed: 3.2 }, moves: [
+    { kind: 'bolt', name: 'Mind Blast', look: 'storm', every: 8, time: 1.8, hit: 1.4, shot: 'shadow', speed: 12 },
+    { kind: 'nova', name: 'Psychic Scream', look: 'storm', every: 13, time: 1.6, radius: 6, hit: 0.9 },
+    { kind: 'enrage', name: 'Fury of the Legion', look: 'blood', below: 0.25, hit: 1.3 },
+    { kind: 'call', name: 'Raise Dead', look: 'venom', at: [0.65, 0.35], type: 'zombie', n: 3 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help

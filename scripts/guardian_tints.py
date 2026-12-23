@@ -89,6 +89,68 @@ COATS = {
         (dict(hue=(200, 245), sat=(.12, .5), val=(.45, 1)), ['7a4a38', 'c88e70', 'ecc0a0', 'fce0c8'], 1),
         (dict(hue=(165, 225), sat=(.4, 1)), ['5a1206', 'b83412', 'e8782a', 'f8c860'], 1.05),
         (dict(hue=(226, 262), sat=(.4, 1)), ['2a0606', '7a1810', 'c03a1c'], 1.2)]),
+    # Foe Reaper 4000: slate-blue overalls over the straw.
+    'foereaper': ('harvestgolem', [(dict(hue=(48, 120), sat=(.08, .62)), ['10161c', '34485c', '5c7a94', '9ab4c4'], 1.1)]),
+    # Ol' Sooty: soot-black, a pale muzzle.
+    'sooty': ('bear', [(dict(hue=(8, 45), sat=(.42, 1)), ['06070a', '1c2028', '3a414e', '6c7686'], 1.05)]),
+    # Maggot Eye: a rotting gnoll, dirty cream with raw sores.
+    'maggoteye': ('gnoll', [
+        (dict(hue=(5, 36), sat=(.5, 1), val=(.2, .62)), ['2a1014', '6a2a34', '94504c'], 1.2),
+        (dict(hue=(20, 55), sat=(.3, 1)), ['2c2618', '70684a', 'b0a67c', 'dcd2ac'], 1.05)]),
+    # Zaricotl: blue-black, red where the light catches the feathers.
+    'zaricotl': ('vulture', [(dict(hue=(200, 260), sat=(.12, 1)), ['04060e', '14284a', '8a2020', 'e05038'], 1.7)]),
+    # Volchan: a giant of molten rock under grey ash.
+    'volchan': ('giant', [
+        (dict(sat=(0, .3)), ['1a0402', '7c1604', 'e2480a', 'ffb040'], 1.05),
+        (dict(hue=(60, 110), sat=(.3, 1)), ['14110e', '3c3630', '6e6862', 'a8a29a'], .95)]),
+    # The Deadwind ogre mages: slate skin, green cloth.
+    'twinmage': ('ogremage', [
+        (dict(hue=(205, 240), sat=(.3, 1)), ['141c2a', '3c5068', '6a84a0', 'a0b6c8'], 1.05),
+        (dict(hue=(345, 10), sat=(.5, 1)), ['0a1c10', '1e4a2c', '3c7a48'], 1.1)]),
+    # Sharptalon: bright royal blue, sea-green feathers.
+    'sharptalon': ('hippogryph', [
+        (dict(hue=(198, 240), sat=(.3, 1)), ['04081c', '0c2ca0', '2460f0', '68b4ff'], 1.3),
+        (dict(hue=(150, 197), sat=(.3, 1)), ['043a3a', '0a8a80', '34d8a4', 'a8ffd4'], 1.15)]),
+    # Zalazane: pale blue skin, orange-red and maroon cloth.
+    'zalazane': ('trollhexer', [
+        (dict(hue=(185, 215), sat=(.25, 1)), ['1c3c50', '4c88a8', '8cc0d8', 'cce6ee'], 1.05),
+        (dict(hue=(345, 15), sat=(.5, 1)), ['240810', '6a1c1c', 'd83a18', 'ff7a38'], 1.1)]),
+    # Emberstrife: black-red scales, burning orange wings.
+    'emberstrife': ('wyrm', [
+        (dict(hue=(0, 25), sat=(.3, 1), val=(0, .5)), ['0a0203', '3a0c0a', '80200f'], 1.7),
+        (dict(hue=(5, 35), sat=(.6, 1), val=(.5, 1)), ['7a1c04', 'e05408', 'ff9a28', 'ffd070'], 1)]),
+    # Deathclasp: crimson shell, bone white where it's worn.
+    'deathclasp': ('scorpid', [(dict(hue=(255, 345)), ['1c0406', '7a1018', 'b43a34', 'ecd0b8'], 1.0)]),
+    # Azuregos: blue scales, white wings, a lilac belly.
+    'azuregos': ('wyrm', [
+        (dict(hue=(0, 28), sat=(.3, 1), val=(0, .5)), ['040a20', '1a3a98', '4478dc', '94bcf4'], 1.8),
+        (dict(hue=(5, 30), sat=(.6, 1), val=(.5, 1)), ['3c58a0', '9cb4e4', 'dce8fa', 'ffffff'], 1),
+        (dict(hue=(29, 60), sat=(.3, 1)), ['2c2c5c', '8484c0', 'ccc6ec'], 1.2)]),
+    # Lord Banehollow: grey-mauve skin, black plate edged in gold, crimson wings.
+    'banehollow': ('dreadlord', [
+        (dict(hue=(265, 310), sat=(.5, 1)), ['24040e', '801238', 'd03c68'], 1.3),
+        (dict(hue=(165, 205), sat=(.2, 1), val=(.45, 1)), ['3a2a10', '94702c', 'dcb868'], 1),
+        (dict(hue=(165, 215), sat=(.2, 1), val=(0, .45)), ['08060a', '2a1c24', '54384a'], 2),
+        ]),
+    # Balnazzar: ashen skin, violet wings, plate edged in burnished orange.
+    'balnazzar': ('dreadlord', [
+        (dict(hue=(265, 310), sat=(.5, 1)), ['18042a', '5a0c94', 'a43ce0'], 1.3),
+        (dict(hue=(165, 205), sat=(.2, 1), val=(.45, 1)), ['4a2408', 'b46a1c', 'f4ac50'], 1),
+        (dict(hue=(165, 215), sat=(.2, 1), val=(0, .45)), ['08040c', '241030', '4c2468'], 2),
+        (dict(hue=(235, 264), sat=(.1, .45)), ['1c1a22', '5c5864', 'aaa6b0'], 1)]),
+    # Mutanus: a corpse-white murloc, red fins.
+    'mutanus': ('murloc', [
+        (dict(hue=(75, 190), sat=(.3, 1)), ['3a3c42', '8c9298', 'd0d2d2', 'faf6f0'], 1.15),
+        (dict(hue=(20, 74), sat=(.7, 1), val=(.5, 1)), ['5a0a08', 'c02018', 'f04a30'], 1)]),
+    # The Shade of Eranikus: a green dragon gone pale as mist.
+    'eranikus': ('wyrm', [
+        (dict(hue=(0, 28), sat=(.3, 1), val=(0, .5)), ['04180c', '14582e', '3ca060', '98e4a8'], 1.8),
+        (dict(hue=(5, 30), sat=(.6, 1), val=(.5, 1)), ['0c4424', '38a060', '88e4a0', 'd8ffdc'], 1),
+        (dict(hue=(29, 60), sat=(.3, 1)), ['1c3c20', '80b070', 'd8f0b0'], 1.2)]),
+    # Alzzin: green skin, rust-red fur and mane.
+    'alzzin': ('satyr', [
+        (dict(hue=(345, 9), sat=(.45, 1)), ['0e2014', '2e5638', '5e8a5c', '9cb88c'], 1.15),
+        (dict(hue=(10, 50), sat=(.35, 1)), ['240c04', '7a3410', 'c4661e', 'f0a458'], 1.25)]),
 }
 
 
