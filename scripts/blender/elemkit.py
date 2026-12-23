@@ -68,6 +68,26 @@ def load(kk, out, rig_name):
     return rig
 
 
+def adopt(src, out, rig_name, old):
+    """Opens another pack's animal instead (a glTF), keeping its armature `old` and clips, its own meshes set aside."""
+    global scene, rig, OUT
+    OUT = out; os.makedirs(out, exist_ok=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True); scene = bpy.context.scene
+    bpy.ops.import_scene.gltf(filepath=src)
+    rig = bpy.data.objects[old]; rig.name = rig_name
+    for a in bpy.data.actions: a.use_fake_user = True
+    rig.animation_data_create(); rig.animation_data.action = None
+    for pb in rig.pose.bones:
+        pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0); pb.scale = (1, 1, 1); pb.custom_shape = None
+    gone = bpy.data.collections.new('removed-original-parts'); scene.collection.children.link(gone)
+    for o in [o for o in bpy.data.objects if o.type == 'MESH']:
+        for c in o.users_collection: c.objects.unlink(o)
+        gone.objects.link(o); o.hide_render = o.hide_viewport = True
+    gone.hide_viewport = gone.hide_render = True
+    rig.data.pose_position = 'REST'; bpy.context.view_layer.update()
+    return rig
+
+
 def seg(name):
     b = rig.data.bones[name]
     return rig.matrix_world @ b.head_local, rig.matrix_world @ b.tail_local
@@ -309,6 +329,7 @@ def hit(tree, origin, d):
 
 # ---- Paint ---------------------------------------------------------------------------------------------------------
 RES = 1024
+POS = 0.25    # (the bake's metres to 0..1: positions from -0.5 / POS to 0.5 / POS; a bigger beast's script sets it lower)
 
 
 def mask_attr(o, extra=None):
@@ -348,7 +369,7 @@ def bake(parts, ao=True, ao_samples=32):
             a = N('ShaderNodeAttribute'); a.attribute_name = 'mask'; L(a.outputs['Color'], em.inputs[0])
         elif which == 'pos':
             tc = N('ShaderNodeTexCoord'); mp = N('ShaderNodeMapping'); mp.inputs['Location'].default_value = (0.5, 0.5, 0.0)
-            mp.inputs['Scale'].default_value = (0.25, 0.25, 0.25)
+            mp.inputs['Scale'].default_value = (POS, POS, POS)
             L(tc.outputs['Object'], mp.inputs['Vector']); L(mp.outputs['Vector'], em.inputs[0])
         elif which == 'nrm':
             geo = N('ShaderNodeNewGeometry'); mp = N('ShaderNodeMapping'); mp.inputs['Location'].default_value = (0.5, 0.5, 0.5)
@@ -371,7 +392,7 @@ def bake(parts, ao=True, ao_samples=32):
     bpy.data.materials.remove(mat)
     M = out['mask']
     res = dict(pid=np.rint(M[..., 0] * NPART).astype(int), grad=M[..., 1], extra=M[..., 2],
-               pos=(out['pos'][..., :3] - np.array([0.5, 0.5, 0.0], np.float32)) / 0.25,  # (back to metres, object space)
+               pos=(out['pos'][..., :3] - np.array([0.5, 0.5, 0.0], np.float32)) / POS,  # (back to metres, object space)
                nrm=out['nrm'][..., :3] * 2 - 1, ao=box(out['ao'][..., 0], 3) if ao else np.ones((RES, RES), np.float32),
                cover=M[..., 3] > 0.5)
     return res
@@ -406,6 +427,18 @@ def fbm(pos, scale=4.0, octaves=3, seed=0):
         tot += (y0 * (1 - f[..., 2]) + y1 * f[..., 2]) * amp; norm += amp; amp *= 0.5
     return tot / norm
 
+
+def cells(pos, scale, seed):
+    """Distance to the nearest border of a 3D Voronoi's cells (cracks in stone, the edges of scales)."""
+    P = pos * scale; ip = np.floor(P).astype(np.int32); lat = np.random.default_rng(seed).random((16, 16, 16, 3)).astype(np.float32)
+    f1 = np.full(P.shape[:2], 9.0, np.float32); f2 = f1.copy()
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                c = ip + np.array([dx, dy, dz], np.int32)
+                d = np.sqrt(((c + lat[c[..., 0] % 16, c[..., 1] % 16, c[..., 2] % 16] - P) ** 2).sum(-1))
+                f2 = np.where(d < f1, f1, np.minimum(f2, d)); f1 = np.minimum(f1, d)
+    return ((f2 - f1) / scale)[..., None]
 
 def save_tex(col, path, size=1024):
     from PIL import Image

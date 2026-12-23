@@ -474,7 +474,7 @@ o 36,88,8,7 duskzealot|The Detention Block|bonepit
 c 5 34,78 40,75
 o 42,71,8,6 ogre|The Ring of Law|arena
 c 5 22,68 14,63
-o 11,61,7,6 worg|The Shrine of Thaurissan|statue
+o 11,61,7,6 firehound|The Shrine of Thaurissan|statue
 c 5 30,70 34,66
 r 30,60,7,5 wargolem|The Black Anvil|forge
 c 5 27,55 27,53
@@ -611,8 +611,8 @@ c 5 95,36 91,42
 r 82,49,10,14 nightelf|The Court of the Highborne|statue
 c 5 73,49 68,49
 r 58,49,11,14 apparition|The Hall of Whispers|starfallruins
-r 58,40,8,5 apparition|The North Gallery|treasure
-r 58,59,8,5 apparition|The South Gallery
+r 58,40,8,5 arcaneelemental|The North Gallery|treasure
+r 58,59,8,5 arcaneelemental|The South Gallery
 c 5 52,36 52,33
 r 52,29,11,5 nightelfdruid|The Athenaeum of Eldre'Thalas|chapel
 c 5 42,33 40,37

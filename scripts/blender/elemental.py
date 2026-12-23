@@ -9,6 +9,9 @@
 #   earth   the rock elemental (see the brief)
 #   water   the water elemental
 #   air     the air elemental
+#   arcane  the Leyglow Remnant: Dire Maul's Arcane Aberrations and Mana Remnants, raw magic in a hulk's shape: one smooth
+#           great hunch glowing white and violet at the crown and deep blue below, a faint scowl low on the chest, thin
+#           arms in black bracers set with pink crystals, the body drawn to a point over a pool of violet mist
 # (Reference briefs: mobs/<kind>/reference-brief.md on the models branch.)
 #
 #   python scripts/blender/elemental.py <KayKit Adventurers dir> <out dir> <kind>
@@ -198,6 +201,53 @@ def paint_fire(P):
     col = np.where(S(BODY), body, col); col = np.where(S(FLAME), fl, col); col = np.where(S(CLAW), claw, col)
     col = np.where(S(BRACER), bro, col); col = np.where(S(GEM), gm, col); col = np.where(S(EYE), white * np.ones_like(col), col)
     return col
+
+
+# =====================================================================================================================
+def build_arcane():
+    K.load(KK, OUT, 'Arcane_Rig')
+    mb, mbo = K.family('arcane_body', 0.02); B = K.blob
+    # One great smooth hunch, no neck; a wide chest falling away to a point.
+    B(mb, V((0, 0.05, 1.36)), 0.34, 1.35, 0.9, 0.8); B(mb, V((0, 0.0, 1.14)), 0.34, 1.35, 0.8, 0.9); B(mb, V((0, -0.12, 1.24)), 0.2, 1.3, 0.8, 0.95)
+    B(mb, V((0, -0.02, 1.6)), 0.22, 1.25, 0.95, 0.9); B(mb, V((0, -0.17, 1.35)), 0.17, 1.3, 0.8, 1.0)
+    for s in (1, -1):
+        B(mb, V((0.36 * s, 0.03, 1.32)), 0.25, 1.05, 0.95, 0.9); B(mb, V((0.47 * s, 0.02, 1.17)), 0.17, 1.0, 1.0, 1.1); B(mb, V((0.16 * s, -0.17, 1.02)), 0.15, 1.2, 0.6, 0.9)
+        B(mb, V((0.09 * s, -0.24, 1.3)), 0.06, 1.7, 0.7, 0.55, rot=Quaternion(V((0, 1, 0)), 0.35 * s))
+        side, ua, la, le, ha, he = arm(s)
+        K.tube(mb, V((0.48 * s, 0.02, 1.12)), la, 0.11, 0.08, 5); K.tube(mb, la, le, 0.08, 0.1, 5); B(mb, le + V((0.08 * s, 0, 0)), 0.1, 1.1, 1.1, 0.75)
+    K.tube(mb, V((0, -0.02, 0.98)), V((0, -0.01, 0.62)), 0.25, 0.14, 7); K.tube(mb, V((0, -0.01, 0.62)), V((0, 0.02, 0.12)), 0.14, 0.035, 9)
+    body = K.to_mesh(mbo, 'arcane_body', voxel=0.018, ratio=0.13); K.soft_weights(body, SOFT_BONES, t0=T0)
+    tree = K.surface([body]); bits = Part('arcane_bits')
+    for s in (1, -1):
+        side, ua, la, le, ha, he = arm(s); hc = le + V((0.1 * s, 0, 0))
+        for k, dy in enumerate((-0.075, 0.0, 0.075)):
+            K.tongue(bits, hc + V((0.05 * s, dy, 0)), V((s, dy * 1.4, -0.1)), 0.27, 0.05, CLAW, f'hand.{side}', bend=V((0, 0, -1)), bendk=1.5, sides=7, rings=7, flat=0.8)
+        K.tongue(bits, hc + V((0, -0.08, -0.02)), V((0.5 * s, -1, -0.3)), 0.15, 0.045, CLAW, f'hand.{side}', bend=V((s, 0, -0.5)), bendk=1.2, sides=7, rings=6)
+        x0 = abs(la.x) + (abs(le.x) - abs(la.x)) * 0.3; c = bracer(bits, s, x0, abs(le.x) + 0.01, 0.145, flare=1.3, spikes=4)
+        gem(bits, c + V((0, -0.165, 0)), V((0, -1, 0)), 0.06, f'lowerarm.{side}'); gem(bits, c + V((0, -0.06, 0.155)), V((0, -0.4, 1)).normalized(), 0.05, f'lowerarm.{side}')
+        loc, n = K.hit(tree, V((0.085 * s, -1, 1.255)), V((0, 1, 0))); K.ellipsoid(bits, loc, (0.036, 0.014, 0.013), EYE, 'head', rot=Quaternion(V((0, 1, 0)), 0.35 * s), seg=10, rings=6, g=1.0)
+    # The mist it stands in: low overlapping puffs, and motes of magic round it.
+    for k in range(11):
+        a = 2 * math.pi * k / 11; r = 0.2 + 0.13 * (k % 3) / 2; K.ellipsoid(bits, V((math.cos(a) * r, math.sin(a) * r, 0.03 + 0.03 * (k % 2))), (0.21, 0.21, 0.055), FLAME, 'hips', seg=9, rings=6, g=0.25 + 0.5 * (k % 3) / 2)
+    for k in range(7):
+        a = 2 * math.pi * k / 7 + 0.4; gem(bits, V((math.cos(a) * 0.45, math.sin(a) * 0.42, 0.42 + 0.13 * ((k * 3) % 5))), V((0, -1, 0)), 0.034, 'spine')
+    bits = bits.build(); parts = [body, bits]; P = K.bake(parts)
+    pid, g, pos, nrm, ao = P['pid'], P['grad'][..., None], P['pos'], P['nrm'], P['ao'][..., None]
+    fx, y, z = np.abs(pos[..., 0:1]), pos[..., 1:2], pos[..., 2:3]; up = nrm[..., 2:3]
+    n1 = fbm(pos, 3.5, 3, 1)[..., None]; n2 = fbm(pos * np.array([1.6, 1.6, 0.35], np.float32), 8.0, 2, 2)[..., None]
+    hi, violet, sky, blue, ink = rgb(240, 184, 255), rgb(156, 48, 224), rgb(30, 116, 222), rgb(24, 40, 190), rgb(28, 12, 100)
+    h = z + (n1 - 0.5) * 0.3 + (n2 - 0.5) * 0.22
+    c = mix(ink, blue, ss(0.1, 0.55, h)); c = mix(c, sky, ss(0.75, 1.12, h) * ss(0.7, 0.2, fx)); c = mix(c, violet, ss(1.36, 1.52, h)); c = mix(c, hi, ss(1.58, 1.78, h) * 0.9)
+    c = mix(c, sky, np.clip(1 - np.abs(n2 - 0.5) / 0.035, 0, 1) * 0.35 * ss(1.4, 1.1, z)); c = c * (0.62 + 0.38 * ao)
+    front = y < -0.1
+    brow = np.exp(-((z - 1.3 - fx * 0.3) / 0.018) ** 2) * ss(0.2, 0.12, fx) * front; mouth = np.exp(-((z - 1.12 + fx * fx * 1.6) / 0.013) ** 2) * ss(0.12, 0.07, fx) * front
+    c = mix(c, ink, np.clip(brow * 0.8 + mouth * 0.75 + np.exp(-((z - 1.25) / 0.032) ** 2 - ((fx - 0.09) / 0.055) ** 2) * front * 0.6, 0, 1))
+    metal = mix(rgb(24, 22, 40), rgb(104, 96, 140), g) * (0.55 + 0.5 * ao); mist = mix(rgb(70, 36, 170), rgb(150, 100, 226), np.clip(up, 0, 1) * 0.6 + g * 0.4)
+    col = c
+    for k, v in ((CLAW, mix(blue, rgb(150, 220, 255), g)), (BRACER, metal), (GEM, mix(rgb(226, 34, 156), rgb(255, 170, 232), np.clip(up + 0.3, 0, 1))), (EYE, rgb(240, 252, 255)), (FLAME, mist)): col = np.where((pid == k)[..., None], v * np.ones_like(col), col)
+    K.save_tex(col, f'{OUT}/arcaneelemental_texture.png')
+    K.materials('arcaneelemental', parts, f'{OUT}/arcaneelemental_texture.png', {'': ([BRACER], 0, None), '_lit': ([BODY, CLAW, FLAME], 0.22, None), '_glow': ([GEM, EYE], 0.7, None)})
+    K.strip_attrs(parts); K.export([K.join(parts, 'Arcane_Elemental')], 'arcaneelemental')
 
 
 # =====================================================================================================================
@@ -578,4 +628,4 @@ def paint_stone(Pt, P):
 
 
 if __name__ == '__main__':
-    {'fire': build_fire, 'water': build_water, 'air': build_air, 'magma': lambda: build_stone('magma'), 'earth': lambda: build_stone('earth')}[KIND]()
+    {'fire': build_fire, 'water': build_water, 'air': build_air, 'arcane': build_arcane, 'magma': lambda: build_stone('magma'), 'earth': lambda: build_stone('earth')}[KIND]()

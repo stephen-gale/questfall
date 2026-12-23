@@ -22,7 +22,7 @@ import numpy as np
 from mathutils import Quaternion
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import elemkit as K
-from elemkit import V, Part, BODY, EYE, rgb, mix, ss, fbm
+from elemkit import V, Part, BODY, EYE, rgb, mix, ss, fbm, cells
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 KK, OUT, FORM = args[0], os.path.abspath(args[1]), args[2]
@@ -343,18 +343,6 @@ C = dict(skin=rgb(110, 114, 118), light=rgb(168, 172, 170), dark=rgb(66, 68, 72)
 
 if LOST: C = dict(skin=rgb(112, 94, 134), light=rgb(164, 144, 178), dark=rgb(68, 50, 94), deep=rgb(48, 34, 66), beard=rgb(134, 110, 150), beard_l=rgb(196, 176, 200), beard_d=rgb(74, 52, 92),
                   carved=rgb(166, 132, 92), wood=rgb(112, 80, 50), metal=rgb(236, 224, 190), metal_d=rgb(150, 128, 92), cord=rgb(92, 58, 36), gem=rgb(0, 0, 0), eye=rgb(255, 238, 130))
-
-def cells(pos, scale, seed):
-    """Distance to the nearest border of a 3D Voronoi's cells (cracks in stone, the edges of scales)."""
-    P = pos * scale; ip = np.floor(P).astype(np.int32); lat = np.random.default_rng(seed).random((16, 16, 16, 3)).astype(np.float32)
-    f1 = np.full(P.shape[:2], 9.0, np.float32); f2 = f1.copy()
-    for dx in (-1, 0, 1):
-        for dy in (-1, 0, 1):
-            for dz in (-1, 0, 1):
-                c = ip + np.array([dx, dy, dz], np.int32)
-                d = np.sqrt(((c + lat[c[..., 0] % 16, c[..., 1] % 16, c[..., 2] % 16] - P) ** 2).sum(-1))
-                f2 = np.where(d < f1, f1, np.minimum(f2, d)); f1 = np.minimum(f1, d)
-    return ((f2 - f1) / scale)[..., None]
 
 def paint(P):
     pid, g, pos, nrm, ao = P['pid'], P['grad'][..., None], P['pos'], P['nrm'], P['ao'][..., None]
