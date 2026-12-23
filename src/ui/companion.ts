@@ -10,36 +10,55 @@ import { asset } from './asset';
 
 /** How a companion is drawn: whose model, how tall (m), its clips for standing and going, how quick its feet go at a
  *  trot; `head`: how much bigger its head is than the grown one's (young things have big heads); `up`: a flier's height off
- *  the ground, m. */
-export interface CompanionLook { model: ModelKey; tall: number; idle: string; run: string; pace: number; head?: number; up?: number }
+ *  the ground, m; `fangless`: the big cat without its sabre fangs, for a house cat. */
+export interface CompanionLook { model: ModelKey; tall: number; idle: string; run: string; pace: number; head?: number; up?: number; fangless?: true }
 const BEAST = { idle: 'Idle', run: 'Gallop', pace: 1 }, TROT = { idle: 'Idle', run: 'Run', pace: 1.4 }, FOLK = { idle: 'Idle', run: 'Running_A', pace: 1.4 }, FLIER = { idle: 'Idle', run: 'Fly', pace: 1.2 };
-const WHELP = { ...TROT, tall: 0.95, head: 1.25 };
+const WHELP = { ...TROT, tall: 0.95, head: 1.25 }, HATCHLING = { ...TROT, tall: 0.8, head: 1.3 };
 export const COMPANION_LOOK: Record<CompanionId, CompanionLook> = {
-  panthercub: { model: 'panther', tall: 0.62, head: 1.35, ...BEAST },
+  bombaycat: { model: 'panther', fangless: true, tall: 0.62, head: 1.35, ...BEAST },
   treefrog: { model: 'frog', tall: 0.45, idle: 'Frog_Idle', run: 'Frog_Jump', pace: 1.4 },
-  redfox: { model: 'fox', tall: 0.7, ...BEAST },
-  crimsonsnake: { model: 'snake', tall: 0.4, idle: 'Adder_Idle', run: 'Adder_Slither', pace: 1.4 },
-  snowyowl: { model: 'owl', tall: 0.75, up: 0.8, ...FLIER },
-  murki: { model: 'murloc', tall: 0.85, head: 1.25, ...FOLK },
-  worgpup: { model: 'worg', tall: 0.7, head: 1.35, ...BEAST },
-  smoulderweb: { model: 'spider', tall: 0.45, idle: 'Spider_Idle', run: 'Spider_Walk', pace: 1.6 },
-  razormaw: { model: 'raptor', tall: 0.8, head: 1.3, ...TROT },
-  oozeling: { model: 'jadeooze', tall: 0.55, idle: 'Idle', run: 'Walk', pace: 1.6 },
-  spritedarter: { model: 'faerie', tall: 0.7, head: 1.2, up: 0.7, ...FLIER },
-  smoky: { model: 'gnometank', tall: 0.75, idle: 'Idle', run: 'Run', pace: 1.4 },
-  corehound: { model: 'firehound', tall: 0.75, head: 1.3, ...BEAST },
+  crimsonsnake: { model: 'pet_crimsonsnake', tall: 0.4, idle: 'Adder_Idle', run: 'Adder_Slither', pace: 1.4 },
+  dunmoroghcub: { model: 'pet_dunmoroghcub', tall: 0.7, head: 1.35, ...BEAST },
+  mulgorehatchling: { model: 'pet_mulgorehatchling', tall: 0.85, head: 1.35, ...TROT },
+  durotarscorpion: { model: 'pet_durotarscorpion', tall: 0.55, idle: 'Scorpid_Idle', run: 'Scorpid_Walk', pace: 1.5 },
+  hornedowl: { model: 'pet_hornedowl', tall: 0.75, up: 0.8, ...FLIER },
+  tirisfalbatling: { model: 'bat', tall: 0.6, head: 1.2, up: 0.8, ...FLIER },
+  sproutling: { model: 'pet_sproutling', tall: 0.85, head: 1.15, ...FOLK },
+  mechanopeep: { model: 'gnomestrider', tall: 0.85, ...TROT },
   crimsonwhelp: { model: 'whelp', ...WHELP },
   emeraldwhelp: { model: 'emeraldwhelp', ...WHELP },
   azurewhelp: { model: 'azurewhelp', ...WHELP },
   darkwhelp: { model: 'blackwhelp', ...WHELP },
-  netherwhelp: { model: 'netherwhelp', ...WHELP },
+  razormaw: { model: 'pet_razormaw', ...HATCHLING },
+  leaping: { model: 'pet_leaping', ...HATCHLING },
+  deviate: { model: 'pet_deviate', ...HATCHLING },
+  darting: { model: 'pet_darting', ...HATCHLING },
+  razzashi: { model: 'pet_razzashi', ...HATCHLING },
+  ravasaur: { model: 'pet_ravasaur', ...HATCHLING },
+  gundrak: { model: 'pet_gundrak', ...HATCHLING },
+  worgpup: { model: 'pet_worgpup', tall: 0.7, head: 1.35, ...BEAST },
+  smoulderweb: { model: 'pet_smoulderweb', tall: 0.45, idle: 'Spider_Idle', run: 'Spider_Walk', pace: 1.6 },
+  spritedarter: { model: 'faerie', tall: 0.7, head: 1.2, up: 0.7, ...FLIER },
+  oozeling: { model: 'pet_oozeling', tall: 0.55, idle: 'Idle', run: 'Walk', pace: 1.6 },
+  smoky: { model: 'pet_smoky', tall: 0.75, idle: 'Idle', run: 'Run', pace: 1.4 },
+  crashin: { model: 'gnometank', tall: 0.7, idle: 'Idle', run: 'Run', pace: 1.4 },
   sewerrat: { model: 'rat', tall: 0.45, idle: 'Rat_Idle', run: 'Rat_Run', pace: 1.3 },
-  snowling: { model: 'snowling', tall: 0.7, idle: 'Idle', run: 'Walk', pace: 1.8 },
-  strider: { model: 'gnomestrider', tall: 0.85, ...TROT },
+  strandcrawler: { model: 'pet_strandcrawler', tall: 0.4, idle: 'Crab_Idle', run: 'Crab_Walk', pace: 1.5 },
+  crawdad: { model: 'makrura', tall: 0.7, head: 1.15, ...FOLK },
+  toothy: { model: 'pet_toothy', tall: 0.25, head: 1.2, ...TROT },
+  cobra: { model: 'pet_cobra', tall: 0.95, idle: 'Serpent_Idle', run: 'Serpent_Slither', pace: 1.4 },
+  frostling: { model: 'iceelemental', tall: 0.85, head: 1.15, ...FOLK },
+  murky: { model: 'pet_murky', tall: 0.85, head: 1.25, ...FOLK },
   hippogryph: { model: 'hippogryph', tall: 0.95, head: 1.3, ...TROT },
   gryphon: { model: 'gryphon', tall: 0.9, head: 1.3, ...TROT },
-  fiendimp: { model: 'imp', tall: 0.7, head: 1.15, ...FOLK },
-  voidling: { model: 'voidwalker', tall: 0.85, ...FOLK },
+  blizzardbear: { model: 'pet_blizzardbear', tall: 0.7, head: 1.35, ...BEAST },
+  bananas: { model: 'gorilla', tall: 0.8, head: 1.3, idle: 'Unarmed_Idle', run: 'Running_A', pace: 1.4 },
+  windridercub: { model: 'wyvern', tall: 0.9, head: 1.3, ...TROT },
+  goldenpig: { model: 'pet_goldenpig', tall: 0.6, head: 1.2, ...BEAST },
+  corehound: { model: 'firehound', tall: 0.75, head: 1.3, ...BEAST },
+  spectraltiger: { model: 'pet_spectraltiger', tall: 0.65, head: 1.35, ...BEAST },
+  frosty: { model: 'pet_frosty', ...WHELP },
+  netherwhelp: { model: 'netherwhelp', ...WHELP },
 };
 /** Its picture, for the Collections screen and the market (scripts/companion_icons.py). */
 export const companionIcon = (id: CompanionId) => `<img class="paint" src="${asset(`companions/${id}.webp`)}" alt="" draggable="false">`;
@@ -48,6 +67,12 @@ export const companionIcon = (id: CompanionId) => `<img class="paint" src="${ass
 export function companionFigure(id: CompanionId): { fig: Figure; after: () => void } {
   const L = COMPANION_LOOK[id], fig = makeFigure(L.model, L.tall), heads: [THREE.Object3D, THREE.Vector3][] = [];
   if (L.head) fig.body.traverse(o => { if ((o as THREE.Bone).isBone && /^head$/i.test(o.name)) heads.push([o, o.scale.clone().multiplyScalar(L.head!)]); });
+  if (L.fangless) fig.body.traverse(o => { // (the fangs hang at the front of the big cat's claws-and-teeth mesh: x, y, z in its own space)
+    const m = o as THREE.Mesh; if (!m.isMesh || !m.name.startsWith('bigcat_bits')) return;
+    const g = m.geometry = m.geometry.clone(), at = g.getAttribute('position'), ix = g.index!, keep: number[] = [];
+    for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i), y = at.getY(a), z = at.getZ(a); if (!(y > 0 && y < 0.31 && z > 0.6 && z < 0.85)) keep.push(a, ix.getX(i + 1), ix.getX(i + 2)); }
+    g.setIndex(keep);
+  });
   return { fig, after: () => { for (const [o, k] of heads) o.scale.copy(k); } }; // (set again each frame: some clips key it)
 }
 

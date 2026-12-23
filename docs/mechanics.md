@@ -2620,21 +2620,16 @@ The ordinary ones wear a saddle, a cloth and a bridle; the swift ones stand a li
 
 Small creatures that follow you for show (`src/engine/companions.ts`): kept for good by the character, one out at a time, summoned or dismissed under Collections → Companions. They don't fight, can't be hurt and give nothing. The first you get comes out by itself. (Not the Hunter's or Warlock's pet, which can be out beside one.)
 
-| Companion | How you get it |
-|---|---|
-| Panther Cub, Tree Frog, Red Fox, Crimson Snake, Snowy Owl | The market, from levels 1, 8, 16, 24 and 32, for 2, 10, 40, 80 and 150 silver |
-| Murki | Murlocs, tideseers and Mirefins, 0.4% a kill |
-| Worg Pup | Worgs, 0.4% |
-| Smoulderweb Hatchling | Spiders, 0.4% |
-| Razormaw Hatchling | Raptors, 0.4% |
-| Disgusting Oozeling | Oozes, 0.4% |
-| Sprite Darter Hatchling | Faerie dragons, 1.2% |
-| Lil' Smoky | Gnomeregan's tanks, 1.2% |
-| Core Hound Pup | Fire hounds, 1.2% |
-| Crimson, Emerald, Azure and Dark Whelplings | Whelps, 1.2%: emerald in the Swamp of Sorrow and the Sunken Temple, azure in Winterspring Vale, crimson everywhere else; dark from black whelps |
-| Giant Sewer Rat, Frosty Snowling | Treasure chests: 5% hold one you haven't got, beside their item |
-| Clockwork Strider, Gryphon Hatchling, Hippogryph Hatchling | Achievements: 1,000 kills, 100 quests, 200 places discovered |
-| Fiendish Imp, Voidling, Nether Whelpling | Completing Nether Rift I, V and X (a harder one gives the easier ones' too) |
+All 44 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King, and how WoW gives one out settles how it's got here (`docs/companions.md` has all 163 of theirs):
+
+| In WoW | Here | Companions |
+|---|---|---|
+| Sold by a vendor | The market | From levels 1, 4, 8, 12, 16, 20, 24, 28, 32 and 40, for 2, 5, 10, 20, 40, 60, 80, 110, 150 and 250 silver: Bombay Cat, Tree Frog, Crimson Snake, Dun Morrogh Cub, Mullgore Hatchling, Durothar Scorpion, Great Horned Owl, Tirisfell Batling, Teldrasil Sproutling, Mechanopeep |
+| Dropped | A rare drop from its grown kind, 1.2% a kill, in its own zone | Whelps: Crimson Whelpling (The Wetlands), Emerald (Swamp of Sorrow, The Sunken Temple), Azure (Winterspring Vale), Dark (black whelps anywhere). Raptors: Razormaw Hatchling (The Wetlands), Leaping (The Barrens), Deviate (The Wailing Caves), Darting (Dustwallow Mire), Razzashi (Stranglethorne Vale), Ravasaur (Un'Gora Crater), Gundrak (Zul'Drakk). Lower Blackrock Spires: Worg Pup (worgs), Smoulderweb Hatchling (spiders). Sprite Darter Hatchling (faerie dragons anywhere), Disgusting Oozeling (oozes anywhere, 0.4%) |
+| Made by engineers | The same, from Gnomeragan's machines | Lil' Smoky, Crashin' Thrashin' Robot |
+| Fished up, or found inside something | Treasure chests: 5% hold one you haven't got, beside their item | Giant Sewer Rat, Strand Crawler, Magical Crawdad, Toothy, Cobra Hatchling, Frigid Frostling |
+| A gift, or the shop's or card game's | One for each kind of achievement | Murky (level 30), Hippogryph Hatchling (200 places discovered), Gryphon Hatchling (100 quests), Baby Blizzard Bear (10 bosses), Bananas (1,000 kills), Wind Rider Cub (100 camps cleared), Golden Pig (500 items picked up) |
+| The same, the grandest | Completing Nether Rift I, IV, VII and X (a harder one gives the easier ones' too) | Core Hound Pup, Spectral Tiger Cub, Frosty, Netherwhelp |
 
 A rare elite or a boss of the kind is ten times as likely to leave one. None is found twice.
 
