@@ -15,14 +15,14 @@ import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, type MarkKind } from './landmarks';
 import { pointsAt, TALENT_LEVEL, DIFFICULTY, EASY, NORMAL, crushing, glancing, hitTable, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
 import { SET_PULL, setBonusesOf, type SetBonus } from './sets';
-import { holds, BASE_OF, LOOT, isCaster, epicItem, epicsLeft, heldBracket, setTier, type SetTier, type Item, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
+import { holds, BASE_OF, LOOT, isCaster, epicItem, epicsLeft, heldBracket, setTier, type Item, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, route } from './nav';
 import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
 import { BIOME_LABEL } from './names';
 import { lookOf, MAPS, OPPOSITE, WORLD_AT } from './maps';
 import { placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
-import { riftBlow, riftHealth, riftSpot, riftWorth } from './rifts';
+import { riftBlow, riftHealth, riftSet, riftSpot, riftWorth } from './rifts';
 import { CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, zoneTiers, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type WildKind, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city. */
@@ -1043,13 +1043,9 @@ function updateRift(s: State, ev: GameEvent[]) {
 function endRift(s: State, body: Enemy, ev: GameEvent[]) {
   const r = s.rift!, t = r.tier, L = RIFT_LOOT;
   for (const from of L.drops) if (t >= from) intoBody(s, body, rollDrop(s, 1, false, rnd(s) < L.epic + L.epicStep * (t - 1) ? 0 : 0.999), ev);
-  // (The bigger set first; none of it, or all of it found: the first one's.)
   const about = [...s.loot, ...(s.lying?.loot ?? [])].map(l => l.item);
-  for (const tier of [1, 0] as SetTier[]) {
-    const left = epicsLeft(s.cls ?? 'knight', s.have, about.filter(i => setTier(i) === tier).map(i => i.kind), tier);
-    if (t < L.from[tier] || rnd(s) >= Math.min(L.most[tier], L.set[tier] + L.setStep * (t - L.from[tier])) || !left.length) continue;
-    intoBody(s, body, epicItem(s.cls ?? 'knight', left[Math.floor(rnd(s) * left.length)], s.nextId++, tier), ev); break;
-  }
+  const { set, chance } = riftSet(t), left = epicsLeft(s.cls ?? 'knight', s.have, about.filter(i => setTier(i) === set).map(i => i.kind), set);
+  if (left.length && rnd(s) < chance) intoBody(s, body, epicItem(s.cls ?? 'knight', left[Math.floor(rnd(s) * left.length)], s.nextId++, set), ev);
   r.home = spotBy(s, 1.2);
   ev.push({ type: 'riftClear', pos: { ...r.home }, tier: t });
 }

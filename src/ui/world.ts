@@ -61,6 +61,7 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   ...Object.fromEntries([1, 2, 3, 4, 5].map(k => [`mw_oak_${k}`, { file: `un_oak_${k}`, colour: { Green: [0.2, 0.08, 0.36], DarkGreen: [0.12, 0.05, 0.24], Wood: [0.12, 0.08, 0.12] } as Record<string, [number, number, number]> }])),
   mw_willow: { file: 'un_willow_2', colour: { DarkGreen: [0.05, 0.22, 0.26], Wood: [0.12, 0.08, 0.12] } },
   mw_pine: { file: 'un_pine_2', colour: { Green: [0.06, 0.16, 0.24], Wood: [0.12, 0.08, 0.12] } },
+  ...Object.fromEntries(['a', 'b', 'c'].map(k => [`f_bush_3_${k}`, { file: `f_bush_3_${k}`, mul: [0.62, 0.6, 0.62] as [number, number, number] }])), // (the round ones: lime green among the grass otherwise)
   mw_bush: { file: 'f_bush_2_a', mul: [0.95, 0.45, 1.6] },
   mw_bush_b: { file: 'f_bush_4_a', mul: [0.5, 0.75, 1.5] },
   mw_grass: { file: 'f_grass_1_a', mul: [0.55, 0.85, 1.25] },
@@ -230,6 +231,15 @@ function repaint(style: SettleStyle, like: THREE.Texture): THREE.Texture {
   return t;
 }
 
+/** A hall's tiles lit as one level floor (their own chamfers showed as a pattern of eight-sided shapes across the flagstones painted on them). */
+const levelled = new WeakSet<THREE.BufferGeometry>();
+function levelTile(g: THREE.BufferGeometry) {
+  if (levelled.has(g)) return;
+  levelled.add(g); const n = g.getAttribute('normal'); if (!n) return;
+  for (let k = 0; k < n.count; k++) if (n.getY(k) > 0.3) n.setXYZ(k, 0, 1, 0);
+  n.needsUpdate = true;
+}
+
 /** A tree grown to its WoW zone's size (`tall_<kind>`, world.ts's TREE_GROW) has its trunk drawn out as well (Steve,
  *  2026-12-19: each zone like its WoW zone): WoW's trees carry their crowns high, clear of the camera, over long bare
  *  trunks, where the packs' sit low on short ones. Everything under `LIFT_AT` of its height stretches by `LIFT_BY`, and
@@ -314,7 +324,7 @@ function parts(kind: string, g: GLTF) {
 
 /** One prop as an ordinary group of meshes (for the odd piece placed by hand). */
 /** Flat things lifted a hair off the ground, so they don't flicker against it as the camera moves. */
-const LIFT: Record<string, number> = { hw_dirt_grave: 0.04, floor_tile: 0.09 }; // (the crypt's tiles sit over its floor, which sits over the forest's ground)
+const LIFT: Record<string, number> = { hw_dirt_grave: 0.04, floor_tile: 0.09, lm_ritual_circle: 0.12, lm_fel_circle: 0.12 }; // (the crypt's tiles sit over its floor, which sits over the forest's ground)
 
 /** A prop's meshes (geometry, material and where each sits in the model), as the world draws them. */
 export async function propParts(kind: string) { return parts(kind, await loadProp(kind)); }
@@ -777,6 +787,7 @@ export class WorldView {
           // pass draws everything again, so small casters cost a lot for nothing you'd notice). Flat things receive them.
           if (!part.geometry.boundingBox) part.geometry.computeBoundingBox();
           const tall = (part.geometry.boundingBox!.max.y - part.geometry.boundingBox!.min.y) * new THREE.Vector3().setFromMatrixScale(part.matrix).y * Math.max(...mine.map(p => p.scale * (p.sy ?? 1)));
+          if (kind.startsWith('hall_') && kind.endsWith('floor_tile')) levelTile(part.geometry);
           const name = `${kind}|${i}`;
           let pool = this.pools.get(name);
           if (!pool) this.pools.set(name, pool = new Pool(part.geometry, part.material, kind, this.group, { cast: false, receive: kind.endsWith('floor_tile') || kind.startsWith('rubble') }));
