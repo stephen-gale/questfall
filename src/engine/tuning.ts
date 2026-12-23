@@ -61,7 +61,7 @@ export const NODE = { scout: 12, reach: 3.2, alarm: 16, spare: 2, gap: 3.5, ring
 export const WANTED = { levels: 1, hp: 2.4, damage: 1.25, size: 1.1 };
 /** Rare elites (Steve, 2026-12-15): a camp waking has `chance` of one of its mobs (not a boss or his guards, nor a
  *  passive beast) being a rare: its own name, `levels` above the rest, `hp` × the health and `damage` × the blows,
- *  drawn `size` × bigger, a silver winged frame; it always drops a blue, and at level 30 is likelier to drop an epic (EPIC.rare). */
+ *  drawn `size` × bigger, a silver winged frame; it always drops a blue (or the odd epic), and at level 60 is likelier to drop a piece of your epic set (EPIC.rare). */
 export const RARE = { chance: 0.05, levels: 1, hp: 3, damage: 1.35, size: 1.2,
   names: ['Gorefang', 'Old Vicejaw', 'Ashmaw', 'Gnarlhide', 'Bloodscar', 'Thornclaw', 'Grimtusk', 'Mournhowl', 'Sludgeback', 'Ironjaw', 'Duskreaver', 'Rotbelly',
     'Scarhide', 'Blackmaw', 'Stonegrip', 'Venomspite', 'Ragehorn', 'Hollowgaze', 'Frostmane', 'Cinderjaw', 'Mirescale', 'Bonegnaw', 'Skullsplitter', 'Nightfang'] };
@@ -85,6 +85,8 @@ export const PASS = { edge: 0, half: 7 };
  *  takes to climb and come down (m; for the drawing: the engine is flat). */
 export const FLIGHT = { speed: 34, past: 30, alt: 26, climb: 70 };
 
+/** The highest level, for characters, mobs and gear alike. */
+export const MAX_LEVEL = 60;
 /** Levels go to 60 as WoW's (Steve 2026-12-17, the zones at WoW's own levels): everything that grows with level grows at
  *  the pace it did when the cap was 30, so level 60 is as strong as 30 was and every two levels are one of then
  *  (`pace`: 1 at level 1, 30 at 60). Ability, style and other unlock levels were moved to 2L − 2 (Rend 6 → 10), but

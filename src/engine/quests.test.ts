@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { trainerOf, fixCounts, boardAt, boardZones, bountyZones, tracked, questWay, exploredIn, zoneQuests, giverAt, giverHere, objective, objectives, questDef, step, zoneOpen } from './sim';
 import { type QuestId, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, takenFrom, xpFor, XP, mods, mobBase, DIFFICULTY, NORMAL, weaponFactor, xpToNext } from './talents';
-import { EPIC, EPIC_SETS, epicItem, epicsLeft, OWN_RATING, kitOf, ratingFor, usable, type Item } from './loot';
+import { EPIC, EPIC_SETS, epicItem, epicsLeft, isSetPiece, OWN_RATING, kitOf, ratingFor, usable, type Item } from './loot';
 import { doorOf } from './town';
 import { CELL, ZONES, standable, zone, zoneSeed } from './world';
 import { landingPlace, placeAt, placesOf } from './explore';
@@ -76,16 +76,16 @@ describe('a run', () => {
   it('epic set pieces drop only at level 60, from kills (likelier from a rare elite, which always drops a blue), never one you hold', () => {
     const at30 = (have = {}) => { const s = newGame(7, zoneSeed(7, 'town'), { level: 60, xp: 0, cls: 'knight', have }); there(s); s.enemies = []; return s; };
     expect(EPIC_SETS.knight.pieces.head).toBeDefined();
-    // A rare elite at 1 hp: a blue always, an epic EPIC.rare of the time.
-    let epics = 0, blues = 0;
+    // A rare elite at 1 hp: a blue always (LOOT.epicShare of them an epic instead), a set piece EPIC.rare of the time.
+    let epics = 0, blues = 0, alone = 0;
     for (let seed = 1; seed <= 50; seed++) {
       const s = at30(); s.seed = seed;
       s.enemies = [{ id: 900, type: 'goblin', camp: 5, home: { ...s.player.pos }, pos: { x: s.player.pos.x, z: s.player.pos.z - 1.2 }, knock: { x: 0, z: 0 }, facing: 0, hp: 1, maxHp: 50, state: 'chase', t: 0, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, level: 60, rare: 'Gorefang' }];
       const r = run(s, 40, { strike: true }), drops = r.events.filter(e => e.type === 'drop').map(e => (e as { item: Item }).item);
       if (!r.events.some(e => e.type === 'kill')) continue;
-      blues += drops.filter(i => i.rarity === 'blue').length; epics += drops.filter(i => i.rarity === 'epic').length;
+      blues += drops.filter(i => i.rarity === 'blue').length; epics += drops.filter(isSetPiece).length; alone += drops.filter(i => i.rarity === 'epic' && !isSetPiece(i)).length;
     }
-    expect(blues).toBeGreaterThan(40); expect(epics).toBeGreaterThan(0); expect(epics).toBeLessThan(20);
+    expect(blues + alone).toBeGreaterThan(40); expect(alone).toBeGreaterThan(0); expect(alone).toBeLessThan(blues / 3); expect(epics).toBeGreaterThan(0); expect(epics).toBeLessThan(20);
     // Holding every piece: none drops.
     const all = Object.fromEntries(Object.keys(EPIC_SETS.knight.pieces).map(k => [k, EPIC.bracket]));
     expect(epicsLeft('knight', all)).toEqual([]);

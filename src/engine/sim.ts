@@ -14,7 +14,8 @@ import type { CampState, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, P
 import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, type MarkKind } from './landmarks';
 import { pointsAt, TALENT_LEVEL, DIFFICULTY, EASY, NORMAL, crushing, glancing, hitTable, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
-import { holds, BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
+import { SET_PULL, setBonusOf, type SetBonus } from './sets';
+import { holds, BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, isSetPiece, stylesOf, usable } from './loot';
 import { along, route } from './nav';
 import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
 import { BIOME_LABEL } from './names';
@@ -513,7 +514,7 @@ function rollRewards(s: State): Item[] {
     }
     s.nextId++; out.push(item);
   }
-  // At level 30 (EPIC): now and then one of them is a piece of your epic set you don't hold (shown from the start).
+  // At level 60 (EPIC): now and then one of them is a piece of your epic set you don't hold (shown from the start).
   let e: number; [e, s.seed] = rand(s.seed);
   const left = s.level >= EPIC.level ? epicsLeft(s.cls ?? 'knight', s.have, epicsOut(s)) : [];
   if (left.length && e < EPIC.quest) { let k: number; [k, s.seed] = rand(s.seed); out[0] = epicItem(s.cls ?? 'knight', left[Math.floor(k * left.length)], s.nextId++); }
@@ -521,9 +522,9 @@ function rollRewards(s: State): Item[] {
 }
 
 /** The epic pieces already about: lying on the ground or on offer as a quest's reward (so none comes twice). */
-const epicsOut = (s: State): ItemKind[] => [...s.loot.map(l => l.item), ...s.enemies.flatMap(e => e.items ?? []), ...s.givers.flatMap(g => g.status === 'turned' ? [] : g.rewards ?? [])].filter(i => i.rarity === 'epic').map(i => i.kind);
+const epicsOut = (s: State): ItemKind[] => [...s.loot.map(l => l.item), ...s.enemies.flatMap(e => e.items ?? []), ...s.givers.flatMap(g => g.status === 'turned' ? [] : g.rewards ?? [])].filter(isSetPiece).map(i => i.kind);
 
-/** A kill at level 30: a chance (EPIC.kill, or EPIC.rare from a rare elite) of a piece of your epic set you don't hold. */
+/** A kill at level 60: a chance (EPIC.kill, or EPIC.rare from a rare elite) of a piece of your epic set you don't hold. */
 function rollEpic(s: State, body: Enemy, ev: GameEvent[], chance: number) {
   if (s.level < EPIC.level) return;
   const left = epicsLeft(s.cls ?? 'knight', s.have, epicsOut(s));
@@ -870,11 +871,11 @@ function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = fa
   ev.push({ type: 'drop', id: item.id, from: { x: at.x, z: at.z }, pos: { ...pos }, item });
 }
 
-/** A fresh item for you: a green, or (by `blueChance`) a blue; `b` a roll already made for it. */
+/** A fresh item for you: a green, or (by `blueChance`) a blue, LOOT.epicShare of those an epic instead; `b` a roll already made for it. */
 function rollDrop(s: State, blueChance = 0, starter = false, b?: number): Item {
   let item: Item;
   if (b === undefined) [b, s.seed] = rand(s.seed);
-  [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId++, b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have, starter);
+  [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId++, b < blueChance * LOOT.epicShare ? 'epic' : b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have, starter);
   return item;
 }
 
@@ -1400,7 +1401,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       // Consecration: the ground he stands on burns what's on it, and heals him while he's there.
       const g = IDENTITY.ground;
       if (p.rage < cost || !s.enemies.some(e => targetable(e) && len(sub(e.pos, p.pos)) <= g.radius + ENEMIES[e.type].radius)) fail();
-      else { p.rage -= cost; p.gcd = GCD; layGround(s, 'consecration', p.pos, g, mm.rank('rend')); ev.push({ type: 'ability', id }, { type: 'shock', pos: { ...p.pos }, radius: g.radius }); }
+      else { p.rage -= cost; p.gcd = GCD; layGround(s, 'consecration', p.pos, g, mm.rank('rend')); ev.push({ type: 'ability', id }, { type: 'shock', pos: { ...p.pos }, radius: g.radius }); empower(s, 'consecration', null, p.pos, ev); }
     }
     else if (id === 'charge' && s.cls === 'paladin') {
       // Hammer of Justice: Charge's numbers, thrown (no rush: Steve, paladins don't rush about): it lands a moment later.
@@ -1688,9 +1689,10 @@ function landSkill(s: State, id: SkillId, e: Enemy | null, at: Vec, ev: GameEven
   const k: Skill = SKILLS[id], p = s.player, m = mods(s), rank = m.rank(id), unit = (m.archer ? m.shotUnit : m.unit) * rank;
   const hit = k.radius ? s.enemies.filter(o => targetable(o) && len(sub(o.pos, at)) <= k.radius! + ENEMIES[o.type].radius)
     .sort((a, b) => Number(b === e) - Number(a === e) || len(sub(a.pos, at)) - len(sub(b.pos, at))).slice(0, k.targets) : e ? [e] : [];
+  let missed = false;
   if (k.damage || k.dot || k.stun || k.slow) for (const [n, o] of hit.entries()) {
     aggroCamp(s, o.camp);
-    if (hit.length === 1 && !k.pet && k.rage >= 0 && avoided(s, o, ev)) continue; // (as the first eight: a blow or bolt at one enemy can be dodged, a burst can't)
+    if (hit.length === 1 && !k.pet && k.rage >= 0 && avoided(s, o, ev)) { missed = true; continue; } // (as the first eight: a blow or bolt at one enemy can be dodged, a burst can't)
     if (k.damage) {
       const x = k.damage + (k.perDot ? k.perDot * dotsOn(o) : 0), big = x >= 1.5;
       if (k.pet) ev.push({ type: 'petBite', target: o.id });
@@ -1708,6 +1710,33 @@ function landSkill(s: State, id: SkillId, e: Enemy | null, at: Vec, ev: GameEven
   if (k.petNext && s.pet) s.pet.boost = { ...k.petNext };
   if (k.ground) layGround(s, id, at, k.ground, rank);
   ev.push({ type: 'skill', id, pos: at, ...(k.radius || k.ground ? { radius: k.radius ?? k.ground!.radius } : {}), ...(k.targets ? { to: hit.map(o => ({ ...o.pos })) } : {}) });
+  if (!missed) empower(s, id, e, at, ev);
+}
+
+/** A skill landing with its class's set worn (sets.ts): what the set adds to it, on `e` or round `at`. */
+function empower(s: State, id: AbilityId, e: Enemy | null, at: Vec, ev: GameEvent[]) {
+  const b = setBonusOf(s.cls, s.kit, s.style, id);
+  if (!b) return;
+  if (b.heal) { mend(s, b.heal); ev.push({ type: 'setBonus', id, pos: { ...s.player.pos }, radius: 1.3, colour: b.colour }); }
+  if (b.ground) layGround(s, id, at, b.ground, mods(s).rank(id));
+  if (b.burst?.again) (s.grounds ??= []).push({ key: s.nextId++, id, pos: { ...at }, n: 1, t: b.burst.again, every: 0, radius: b.burst.radius, dmg: 0, set: true });
+  else if (b.burst) setBurst(s, b, e, at, ev);
+}
+/** A set's burst round `at`: all of them hurt or dragged in, or the skill's damage over time on `e` spread to them. */
+function setBurst(s: State, b: SetBonus, e: Enemy | null, at: Vec, ev: GameEvent[]) {
+  const d = b.burst!, m = mods(s), unit = (m.archer ? m.shotUnit : m.unit) * m.rank(b.skill);
+  for (const o of s.enemies.filter(o => targetable(o) && len(sub(o.pos, at)) <= d.radius + ENEMIES[o.type].radius)) {
+    const away = sub(o.pos, at), far = len(away);
+    if (d.spread && e && o !== e) {
+      const dot = e.dots?.find(x => x.id === b.skill);
+      if (dot) o.dots = [...(o.dots ?? []).filter(x => x.id !== dot.id), { ...dot }];
+      else if (o.bleed <= 0 || o.bleedDmg <= e.bleedDmg) { o.bleed = e.bleed; o.bleedT = 0; o.bleedDmg = e.bleedDmg; o.poison = e.poison; }
+      aggroCamp(s, o.camp);
+    }
+    if (d.damage) damageEnemy(s, o, unit * d.damage, norm(far > 0.01 ? away : sub(o.pos, s.player.pos)), 0, false, 'clap', 0, ev);
+    if (d.pull && alive(o) && !isBoss(o.type) && far > 1.5) { const v = norm(away), k = (far - 1.5) * SET_PULL; o.knock = { x: -v.x * k, z: -v.z * k }; }
+  }
+  ev.push({ type: 'setBonus', id: b.skill, pos: { ...at }, radius: d.radius, colour: b.colour, ...(d.pull ? { pull: true as const } : {}) });
 }
 const SKILLS_DOT = (id: SkillId) => (SKILLS[id] as Skill).dot!;
 /** How many bleeds, poisons and burns of yours are on an enemy. */
@@ -1722,7 +1751,7 @@ function mend(s: State, share: number) { const p = s.player; if (p.hp > 0) p.hp 
 /** Burning ground laid (or a storm set going round you): the same skill's last goes. */
 function layGround(s: State, id: AbilityId, at: Vec, g: GroundDef, rank: number) {
   const m = mods(s), unit = (m.archer ? m.shotUnit : m.unit) * rank;
-  s.grounds = [...(s.grounds ?? []).filter(o => o.id !== id || o.land), { key: s.nextId++, id, pos: { ...at }, n: g.ticks, t: 0, every: g.every, radius: g.radius, dmg: unit * (g.damage ?? 0), ...(g.heal ? { heal: g.heal } : {}), ...(g.slow ? { slow: g.slow } : {}), ...(g.follow ? { follow: true as const } : {}) }];
+  s.grounds = [...(s.grounds ?? []).filter(o => o.id !== id || o.land || o.set), { key: s.nextId++, id, pos: { ...at }, n: g.ticks, t: 0, every: g.every, radius: g.radius, dmg: unit * (g.damage ?? 0), ...(g.heal ? { heal: g.heal } : {}), ...(g.slow ? { slow: g.slow } : {}), ...(g.follow ? { follow: true as const } : {}) }];
 }
 /** Every patch of ground's next tick, and what's falling coming down. */
 function updateGrounds(s: State, ev: GameEvent[]) {
@@ -1732,6 +1761,7 @@ function updateGrounds(s: State, ev: GameEvent[]) {
     if (g.follow) g.pos = { ...p.pos };
     if ((g.t -= TICK) > 0) continue;
     g.n--; g.t = g.every;
+    if (g.set) { const b = setBonusOf(s.cls, s.kit, s.style, g.id); if (b?.burst) setBurst(s, b, null, g.pos, ev); continue; }
     if (g.land) { landSkill(s, g.id as SkillId, null, g.pos, ev); continue; }
     for (const e of s.enemies) if (g.dmg && targetable(e) && len(sub(e.pos, g.pos)) <= g.radius + ENEMIES[e.type].radius) {
       if (g.slow) e.slow = Math.max(e.slow, g.slow);
@@ -1778,6 +1808,7 @@ function abilityArrow(s: State, sh: Shot, e: Enemy, ev: GameEvent[]) {
   if (id === 'sting') {
     const d = ABILITIES.sting;
     spreadDot(s, e, 'sting', true, o => Math.max(1, Math.round(m.shotUnit * d.damage * m.rank('sting') * m.out * dealtBy(o.level, s.level))));
+    empower(s, ownMove(s.cls, 'sting'), e, e.pos, ev);
     return;
   }
   if (id === 'concussive') { e.slow = Math.max(e.slow, m.concDaze); ev.push({ type: 'daze', id: e.id, pos: { ...e.pos } }); }
@@ -2073,6 +2104,7 @@ function abilityHit(s: State, p: Player, e: Enemy, id: 'rend' | 'sunder' | 'over
   // Rend: a bleed, ticking every few seconds (a fresh one replaces it).
   const d = ABILITIES.rend;
   spreadDot(s, e, 'rend', false, o => Math.max(1, Math.round(m.unit * d.damage * m.rank('rend') * m.out * dealtBy(o.level, s.level)))); // (the first tick at once)
+  empower(s, ownMove(s.cls, 'rend'), e, e.pos, ev);
   aggroCamp(s, e.camp);
 }
 
@@ -2152,7 +2184,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     // It comes back on its own spot a while later, wherever you are (CAMP.respawn).
     const camp = e.camp && e.slot !== undefined ? s.camps.find(o => o.id === e.camp) : undefined;
     if (camp && !s.enemies.some(o => o !== e && o.camp === e.camp && o.slot === e.slot && alive(o))) { let j: number; [j, s.seed] = rand(s.seed); (camp.down ??= {})[e.slot!] = CAMP.respawn * (1 + (j * 2 - 1) * CAMP.jitter); } // (a pack's slot once the last of it falls)
-    if (e.rare) { // (a rare elite: always a blue; and gone from the maps)
+    if (e.rare) { // (a rare elite: always a blue, or the odd epic; and gone from the maps)
       intoBody(s, e, rollDrop(s, 1), ev);
       const c = s.camps.find(o => o.id === e.camp); if (c) delete c.rare;
     }
