@@ -989,7 +989,7 @@ function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
 /** Off to another zone (flown from a flight master, hearthed home to the city, or walked through a pass): its camps
  *  asleep, whatever was about here is left behind (loot lying about comes with you), and you land by its flight master
  *  (or, walked over through a pass, just inside the mouth of the way back, as far across it as you were and facing on
- *  the way you were going, so you walk on without a break). Every zone is one fixed map (plans.ts). */
+ *  the way you were going, so you walk on without a break). Every zone is one fixed map (maps/). */
 function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind, out = 0, across = 0) {
   // Questfall (Steve 2026-12-20): what's on the ground waits there while you go to town (to sell and come back); off to
   // another wild zone, it comes with you as far as your bag has room.

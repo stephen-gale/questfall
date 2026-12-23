@@ -62,7 +62,7 @@ export const WANTED = { levels: 1, hp: 2.4, damage: 1.25, size: 1.1 };
 export const RARE = { chance: 0.05, levels: 1, hp: 3, damage: 1.35, size: 1.2,
   names: ['Gorefang', 'Old Vicejaw', 'Ashmaw', 'Gnarlhide', 'Bloodscar', 'Thornclaw', 'Grimtusk', 'Mournhowl', 'Sludgeback', 'Ironjaw', 'Duskreaver', 'Rotbelly',
     'Scarhide', 'Blackmaw', 'Stonegrip', 'Venomspite', 'Ragehorn', 'Hollowgaze', 'Frostmane', 'Cinderjaw', 'Mirescale', 'Bonegnaw', 'Skullsplitter', 'Nightfang'] };
-/** Exploring (src/engine/explore.ts): each of a wild zone's places (its chunks) found gives this share of the XP your
+/** Exploring (src/engine/explore.ts): each of a zone's named places found gives this share of the XP your
  *  level takes, rounded but never under 1 (Steve: XP at every level), once a visit. Very small (Steve, 2026-12-17: walking out of
  *  the city took him to level 3 when it was a tenth of a quest's XP): a whole zone explored is about a fifth of a level. */
 export const DISCOVER = { xp: 0.005 };
@@ -72,7 +72,7 @@ export const DISCOVER = { xp: 0.005 };
  *  or taken is still possible, just much less likely, and each step further back counts for less. Weighted at random,
  *  never a round: what comes next can't be read off what came before. */
 export const FRESH = { zones: 5, quests: 8, zoneFloor: 0.15, questFloor: 0.1, regrow: 0.6 };
-/** Walking through a zone's pass (plans.ts) into the zone beyond, with no break (Steve 2026-12-17: "remove loading
+/** Walking through a zone's pass into the zone beyond, with no break (Steve 2026-12-17: "remove loading
  *  screens between zones when running between them", "It needs to be seamless"): you're over once you're past the
  *  mouth's line on the zone's edge (`edge` m), anywhere across its `half` m either side of the road, and go on just where
  *  you'd be were the zones side by side mouth to mouth (as far over the line, as far across), facing the way you were. */
@@ -117,7 +117,7 @@ export const ROAD = { r: 0.85, clear: 1.5 };
  *  zone's easiest tier. */
 export const WAY_IN = { reach: 30 };
 export const WANDER = { radius: 7, near: 0.35, speed: 1.1, wait: 2.5, waitMore: 5 }; // (each walk goes to a spot `near`..1 × radius from home)
-/** WoW's mob areas (Steve, 2026-12-16): each kind wanders alone, `count` to an area (a chunk), at least `gap` m apart where
+/** WoW's mob areas (Steve, 2026-12-16): each kind wanders alone, `count` to an area (a map's pocket), at least `gap` m apart where
  *  there's room, within `reach` m of the area's camp spots; none within `lair` m of the boss's lair.
  *  One that notices you or is hit brings any of its area within `link` m (WoW's social pull: two that wandered close
  *  come together). They pace further about their spot than a camp's (`wander`). A lone one cleared drops a green `loot` ×

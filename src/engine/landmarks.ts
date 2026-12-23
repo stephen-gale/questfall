@@ -252,7 +252,7 @@ export const markMobs = (k: MarkKind): EnemyType[] => MARK[k].mobs;
 /** How much ground a landmark keeps clear round it (m). */
 export const markRadius = (k: MarkKind): number => MARK[k].r;
 
-/** A hand-built chunk's landmarks (chunks.ts), each where its chunk put it, facing its camp: their pieces and their
+/** A zone's landmarks, each where its map puts it, facing its camp: their pieces and their
  *  cleared ground, as `placeMarks` lays them. */
 export function placeMarksAt(seed: number, anchors: { kind: MarkKind; x: number; z: number; rot: number }[], cells: Map<string, Prop[]>, clear: Set<string>): Mark[] {
   let s = (seed ^ 0x2c1b3c6d) >>> 0;

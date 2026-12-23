@@ -667,7 +667,7 @@ describe('the world', () => {
       const z = zone(zoneSeed(seed, k));
       for (let t = 0; t < 40; t++) {
         const f = t / 40, side = [{ x: WORLD.hw - 2, z: -WORLD.hh + f * 2 * WORLD.hh }, { x: -WORLD.hw + 2, z: -WORLD.hh + f * 2 * WORLD.hh }, { x: -WORLD.hw + f * 2 * WORLD.hw, z: -WORLD.hh + 2 }, { x: -WORLD.hw + f * 2 * WORLD.hw, z: WORLD.hh - 2 }];
-        // (Save at a pass's mouth (plans.ts), where walking on takes you into the zone next door.)
+        // (Save at a pass's mouth, where walking on takes you into the zone next door.)
         for (const p of side) if (!z.exits?.some(e => Math.hypot(e.at.x - p.x, e.at.z - p.z) < 8)) expect(standable(z, p), `${k} ${seed}`).toBe(false);
       }
     }
@@ -1218,7 +1218,7 @@ describe('a run', () => {
     expect(run(r.s, 30, { move: { x: 1, z: 0 } }).s.player.pos).not.toEqual(r.s.player.pos);
   });
 
-  it('every wild zone is one map, the same whatever the seed (its plan, plans.ts; Steve 2026-12-17)', () => {
+  it('every wild zone is one map, the same whatever the seed (Steve 2026-12-17)', () => {
     const a = zone(101), b = zone(202), a2 = zone(101);
     expect(a.camps.map(c => [Math.round(c.x), Math.round(c.z)])).toEqual(b.camps.map(c => [Math.round(c.x), Math.round(c.z)]));
     expect(a2.camps).toEqual(a.camps);
@@ -1700,7 +1700,7 @@ describe('mob areas (WoW-style, Steve 2026-12-16)', () => {
   it('no packs: every wild zone is areas of one kind each, some ten of them wandering alone, spread apart', () => {
     for (const k of ZONES) {
       const z = zone(zoneSeed(3, k)), areas = new Map<number, typeof z.camps>();
-      // (A planned zone's quiet ground has only a few lone wildlife, plans.ts LONE: its pockets are what count here.)
+      // (A planned zone's quiet ground has only a few lone wildlife, LONE: its pockets are what count here.)
       for (const c of z.camps) if (c.area !== undefined) { expect(c.boss).toBeFalsy(); expect(c.enemies, k).toHaveLength(1); if (!c.lone) areas.set(c.area!, [...(areas.get(c.area!) ?? []), c]); }
       expect(areas.size, k).toBeGreaterThanOrEqual(7); // (the Scarlet armoury the fewest)
       const sizes = [...areas.values()].map(a => a.length);
@@ -2746,7 +2746,7 @@ describe('objects in the world and errands (Steve, 2026-12-17)', () => {
     const r = talkTo(s, 0); r.s.givers[0].have = 1;
     const t = flyTo(flyTo(r.s, 'town').s, 'plains').s;
     expect(t.nodes!.seed).toBe(t.worldSeed);
-    // (Every zone is one fixed map now (plans.ts): flown back to, it's the same layout, so the things laid out there are
+    // (Every zone is one fixed map now (maps/): flown back to, it's the same layout, so the things laid out there are
     // where you left them, none added while there are already as many as it wants.)
     expect(t.nodes!.list.map(n => n.pos)).toEqual(r.s.nodes!.list.map(n => n.pos));
     expect(t.nodes!.list.length).toBeGreaterThanOrEqual(questDef(t, 'stolencrates').need - 1 + 2);

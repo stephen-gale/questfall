@@ -95,8 +95,7 @@ const HALL_SCALE = 0.75;
  *  cottage): how much bigger, and a little taller again so they don't look squat. */
 const GROW: Record<string, number> = { barracks: 1.6, archery: 1.6 };
 const GROW_TALL = 1.15;
-/** A settlement's walls (Steve, 2026-12-17: roomier, the same buildings; was 32 × 24). The settle chunks' `T` yard
- *  (chunks/*.ts, scripts/chunk-decks.py YARD) is this and a cell all round. */
+/** A settlement's walls (Steve, 2026-12-17: roomier, the same buildings; was 32 × 24). Its map (maps/index.ts) clears this and a cell all round. */
 export const SETTLEMENT = { wide: 48, deep: 32 };
 /** Which zones' settlements stand inside walls (Steve, 2026-12-17: "Not every settlement needs walls and gates though.
  *  Match the vibe of the zone"): those whose WoW town is a walled or fortified one (the Crossroads' palisade, Menethil's

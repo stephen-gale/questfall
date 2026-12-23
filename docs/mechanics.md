@@ -672,12 +672,12 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
 ## The world: zones
 - **Zones**, each its own map (a zone's seed is a seed of its own under 2²⁴ plus its place in the list times 2²⁴,
   `zoneSeed` in `src/engine/world.ts`): **the town**, kept from run to run (its seed is the character's, `townSeed`,
-  changed only by New town), and the zones out in the wild, **each one fixed, hand-designed map, the same every visit
-  and for every character** (Steve 2026-12-17; its plan in `src/engine/plans.ts`, below; the seed only names it):
-  **Ferallas** (the forest) and a zone for each biome: Elwin Forest (the starting zone), cave, swamp, crypt, desert, haunted woods,
-  jungle, snowfields, dragon peaks, pirate cove, red canyons, Moonwood, Un'Gora Crater, the Barrens and Fellwood (a new zone goes on the end of `ZONES`). Each is the same size:
-  **7 × 6 chunks** of 64 m (448 × 384 m). **Only the zone you're in is laid out in the view and drawn**; which zones
-  have enough of a quest's mobs is judged from a layout of each from the town's seed (camps only, no scenery).
+  changed only by New town), and out in the wild **one for every vanilla WoW zone (40) and dungeon (26)** (Steve
+  2026-12-23), each laid out from the WoW map it stands for, the same every visit and for every character:
+  `src/engine/maps/data.ts`, the list and the drawn plans in `docs/zone-maps.md`. Each is up to **172 × 172 cells** of
+  4 m, its WoW map's shape, with about twice the ground to walk the zones had before (some 11,000 open cells; a dungeon
+  4,000 to 8,000). **Only the zone you're in is laid out in the view and drawn**; which zones have enough of a quest's mobs
+  is judged from the maps themselves (`zoneAreas`).
 - **Flight paths** (Steve 2026-12-17, "Make the flightmaster change"): a zone's flight master flies you there only once
   you've **found him**, walking up within `HEARTH.talk` (5 m) of him (`findPath` in `sim.ts`; event `flightPath`, the
   banner "[settlement] flight path discovered"; till then his wing overhead and his mark on the maps are green, as WoW's,
@@ -693,29 +693,9 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one and **his gryphon flies you there in real time** (Steve 2026-12-17: "have gryphons fly you there in real time, not just a loading screen"): up from beside him and out over the zone the way the other lies on the world map (`bearing`, from `WORLD_GRID`), `FLIGHT.speed` (34 m/s), `FLIGHT.alt` (26 m) up, climbing and coming down over `FLIGHT.climb` (70 m); `FLIGHT.past` (30 m) out past the zone's edge, in the clouds (the mist, thinner in the air: 10 to 52 m), the zone you're bound for comes in under you without a break (the zones between are passed over in the clouds) and it flies on in over it and lands by its flight master (`fly`, `flyOn` and `inbound` in `sim.ts`; `Player.flight`, its leg 0 out, 1 in; events `takeoff`, `flew` with `shift`, `landed`). While you fly nothing about you stirs: no fights, no Hearthstone, nothing to steer (a flight across the map takes 10 to 20 s). You land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind.
 - **The Hearthstone** brings you back to your home inn (Goldenshire's till you set another at a tavern), by its door.
-- **Place names** (`src/engine/names.ts`), the same every visit (Steve: no made-up names drawn afresh): each wild zone
-  has a name in WoW's style with the mood of the WoW zone it is closest to (familiar, but genuine alternatives,
-  not parodies: Steve), and its settlement one in the spirit of that zone's best-known town:
-
-  | Zone (code) | Name | Settlement |
-  |---|---|---|
-  | forest | Ferallas (Feralas) | Camp Mojash |
-  | cave | Ironvault Deeps | Stonebeard Dig |
-  | swamp | Swamp of Sorrow | Blackfen Hold |
-  | desert | The Sunscorch Expanse | Rustwater |
-  | snow | Winterspring Vale | Brewhold |
-  | peaks | The Burning Steppe | Cinderwatch |
-  | haunted | Duskwold | The Ossuary |
-  | plains | Elwin Forest (the starting zone: Elwynn and Westfall) | Goldenshire |
-  | barrens | The Sunparched Reach (the Barrens) | Southwind Crossing |
-  | jungle | Stranglethorne Vale | Smuggler's Hook |
-  | cove | The Sorrowtide Coast | Moonspray Point |
-  | canyons | The Skyspire Canyons | Windcrest Post |
-  | moonwood | Ashen Vale | Elunara |
-  | crater | Un'Gora Crater | Pathfinder's Refuge |
-  | plague | The Blighted Marches | Dawn's Vigil |
-  | hinterlands | The Hinterland | Aerie Peaks |
-  | felwood | Fellwood | Thornbough Glade |
+- **Place names** (`src/engine/names.ts`, from the maps), the same every visit: each zone's, its settlement's and its
+  landmarks' as close to WoW's own as a small change of spelling or word allows (Steve 2026-12-23, in place of the
+  earlier rule against near-miss spellings). The table is in `docs/zone-maps.md`.
 
   Only the city has a name of its own (one of 24, kept from run to run). Landing in a wild zone brings up its
   settlement's name with the zone's under it, and walking out of the gate the zone's name alone (every stretch of the
@@ -728,63 +708,21 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   Where they may rise and the upland's lift are a map, a texel a cell, that the shaders and `heightAt` read alike; the
   floors are baked from it in 2 m squares, and water and lava sheets are cut in 4 m squares. The rules stay on the
   flat: walking, reach and range ignore the hills.
-- **Ferallas is a wild zone like the rest** (Steve, 2026-12-16: "It should just be another zone"): laid out by the same
-  code (`biomeZone`, its ground a `Cave` like the others', the woods its solid cells), with its own deck
-  (`src/engine/chunks/forest.ts`): the Woodgate (the settlement), the Old Ruins (the boss's lair, in a great glade; the
-  ruins' broken wall, 17 m round, and tiled floor round it), the Lumber Mill, the Old Tower and the
-  Standing Stones in chunks of their own (landmarks in `ZONE_MARKS`, as every zone's, built from the town's and the
-  forest's pieces), and links (twin woods, glades, the deep wood, long rides, a meadow, a round glade). Glades and roads
-  are open ground; the woods are solid, so every wood cell touching a glade (corners too) always gets a tree and a bush
-  or rock, never left bare (no invisible walls); they thicken from their edge in (by the distance to the nearest glade: Ultimate Nature oaks,
-  birches and pines near the edge, the lighter pines further in, now and then one of the ancient giant trees or a
-  Highborne ruin deep in), the odd lone tree out in a glade. Its mobs (`TIERS`) are in mob areas like every zone's, a
-  landmark's chunk its landmark's people. One name, Ferallas, all through.
-- **Hand-built chunks** (Steve, 2026-12-16; `src/engine/chunks.ts`, plan: `docs/zone-chunks.md`): **every wild zone**
-  (Ferallas too) is laid out from a deck of designed chunks instead (`src/engine/chunks/<zone>.ts`; the red canyons'
-  hand-drawn, the rest drawn by `scripts/chunk-decks.py` from shared shapes: a hollow, a ring, a ridge, a mass at one
-  side or open ground round each landmark; twin masses, scattered spires or copses, one great mass, broken ridges,
-  open flats or a round hollow for links). Each zone's own country fills the rock: the cave's rock masses, the swamp's
-  thickets with pools of water, the snowfields' pine stands, the jungle's and Moonwood's thick groves, the desert's
-  outcrops, the dragon peaks' black crags with lava pools, the haunted woods' dead wood, the plains' copses and
-  highland chunks (the farmland round its farmstead, off the other landmarks), and the pirate cove's palms and rocks,
-  its north row all shore chunks with the sea (never turned; the lair the row below), the sand along the sea its
-  shallows. Map letters `~` (shallow water, walkable) and `v` (deep water or lava, not walkable) besides the canyons'.
-  Each chunk is a 22 × 22 cell map (**88 m** square) of open country: rock, open ground, chasm, bridge, camps, its
-  landmark, the boss's lair, the settlement's yard. A zone is **5 × 4 chunks** (440 × 352 m), each placed where the
-  zone's **plan** puts it (below; before the plans they were dealt afresh every flight), turned and mirrored from the
-  zone's own fixed stream (the settlement and shore chunks never turned). Open world, not a maze (Steve: "not
-  obvious it's made up by a grid ... not a labyrinth"): chunks open into each other on every side; the ground is read
-  through a smooth **warp** (up to 3.5 cells), so seams and straight edges bend away, lone crumbs of rock are tidied, a
-  rim of rock 1 to 4 cells deep (by noise) closes the zone, and the second country (Desolace) lies in a ragged round
-  patch on its chunk. Camps, landmarks, the lair and the yard stay where the map puts them with clear ground round
-  them; whatever can't be walked to from the settlement becomes rock. **Roads** aren't in the maps: they're found after,
-  from the settlement's gates to each landmark and the lair (nearest first), the cheapest walk over open ground (dearer
-  beside rock, a little wander, cheaper along a road already laid and over bridges), two cells wide, drawn as soft
-  paler dirt. A set piece's camps are its landmark's people (`markMobs`) when its tier has any; camps' tiers go by the
-  walk from the settlement as elsewhere. **Chasms** can't be walked into (the warp fades out near a bridge so the gorge
-  meets it square); the ground is cut 7 m deep under them (`groundAt` in `terrain.ts`: only where every cell a point
-  touches is chasm, so the lip stays at the top), and a **rope bridge** (`lm_rope_bridge`, 16 m) crosses each; a gorge
-  can also be walked round. The canyons' deck: the Landing, the Matriarch's Crag (lair), six landmark chunks (Harpy
-  Roost Crag, Wolf Den Hollow, Totem Ground, Bramble Hollow, Raptor Ridge, Bone Flats on grey Desolace ground) and
-  seven links (Twin Mesas, Spire Field, the Great Mesa, Broken Ridge, Rope Bridge Gorge, Red Flats, Grey Flats).
-- **Zone plans** (`src/engine/plans.ts`, `docs/zone-plans.md`; Steve 2026-12-17: "the zones and mobs still feel so
-  randomly placed", then "build all the zones", keeping each zone's essence and feel): every wild zone is **one fixed
-  map**, laid out from `PLAN_SEED` whatever the seed. The plan names the chunk in each of the 20 slots (north row
-  first; the settlement where the WoW zone's best-known town is: the Reach, Ashen Vale and Elwin Forest in the middle, Duskwold and the
-  Marches east, the Expanse and Crater north, Ferallas and Verdant Fells west, Winterspring Vale east of the middle, the
-  Ashen Steppes south-west by its pass, the rest in the south row; main roads from the settlement's gates to the passes,
-  two cells wide, the landmarks and lair on one-cell tracks off them; danger rising with distance from it) and what lives there, as `chunk[:mob][@tier][~lone][=Name]`: a
-  **pocket** (`:mob@tier`) is about SPREAD.count lone wanderers of that kind, made of every group of the zone's tier
-  table at that tier holding it (`planGroup`: its casters, leaders and machines come along), at tier 0 (by the
-  settlement) to 3 (far out); **quiet ground** (`~lone`) has only `LONE` (3) of a wildlife kind wandering, or nobody.
-  Pockets get tougher with the walk from the settlement (the far row's tiers above the near row's: tested), but
-  **the way in** (the road from each pass from an easier zone, or the city, to the settlement's gates, `wayIn`; roads
-  out toward harder zones keep their tiers) is the zone's easiest: every mob
-  within `WAY_IN.reach` (30 m) of it is tier 0, and a quiet slot's wildlife all of it where any is that near (Steve
-  2026-12-18: "level 16 spiders on the path to the town"; tested), every
-  kind in the zone's tier table has a home somewhere (tested), and a slot's `=Name` is its place name (exploring, the
-  label under the minimap) in place of its landmark's. The maps are our own, not traced from WoW: each keeps the
-  mood, ground and kinds of places of the WoW zone it stands for (the comment over each plan).
+- **Laid out from its map** (`layMap` in `src/engine/maps/index.ts`): the map gives rock, open ground, woods (walked
+  through), shallows, deep water, lava and WoW's own roads, cell by cell, with the settlement, landmarks, mob pockets,
+  chests, the boss's lair and the ways out where they are in WoW. The game then clears ground round everything that
+  stands somewhere, cuts each way out through to the edge, joins up or closes whatever can't be walked to, sets the
+  settlement's gates where its roads leave, and lays the roads: from the gates to every way out, then a branch to each
+  landmark and the lair, along the map's own roads where it has them, two cells wide, so none stops short of somewhere.
+  Roads cut through woods and cross water on a causeway. A side that's mostly deep water is open sea.
+- **Pockets**: a map's pocket of mobs is one kind (with its casters and leaders: `VARIANTS`), some `SPREAD.count` spread
+  round the spots WoW's own spawns are thickest, at tier 0 (by the settlement) to 3 (far out); **quiet ground** has only
+  `LONE` (3) of a wildlife kind wandering. **The way in** (the road from each pass from an easier zone, or the city, to
+  the settlement's gates, `wayIn`) is the zone's easiest: every mob within `WAY_IN.reach` (30 m) of it is tier 0 (Steve
+  2026-12-18: "level 16 spiders on the path to the town").
+- **Dungeons** (Steve 2026-12-23: "Make the wow dungeons as just other zones for our pool of zones when quests are taken"):
+  corridors and large rooms, wide and never a maze, no roads, a camp of tents at the way in, reached by gryphon only. Built
+  ones (`hall`) have walls, pillars and floors of the dungeon pack's in their own colours; caves the rock of their look.
 - **Walking between zones** (Steve 2026-12-17: "entrances and exits to each zone walkable"): a plan's exits
   (`side slot zone`) are **passes** through the zone's rim, `EXIT.wide` (3) cells across from the middle of the slot's
   edge out to the zone's box edge, the mountains outside parted round each mouth, the road run out to it. Walk over the
@@ -806,25 +744,19 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   over: nothing on screen changes. Every shader is the same in every zone (the hills' phases uniforms), so no zone change
   rebuilds them. The zone's name comes up, "Entering". Passes pair up on opposite sides (tested), each can be walked out of from its
   landing (tested); camps keep clear of them. The minimap shows each mouth as a pale blue arrow, and near
-  one the label under it reads "Road to <zone>". The links follow WoW's (Steve 2026-12-17): Elwin Forest north to Duskwold, west to the
-  Weeping Fen and east to the Burning Steppe; Duskwold west to the Barrens and east to the Hinterland; the Fen
-  north to the Reach and south to Stranglethorne Vale (Duskwold and the Fen swapped places, Steve 2026-12-17, so the road
-  runs on zone to zone in level order); the Fells
-  north to the West Plaguelands; the Reach north to Ashen Vale and west to Stonetalon Peaks; the Canyons west to the
-  Ferallas Wilds and south to Tannaris; the Expanse west to Un'Gora Crater; Ashen Vale north to the
-  Jadeblight Weald; the Weald north to Winterspring Vale; Thornmaw west to Azhara (grid: `docs/zone-plans.md`). The city's
+  one the label under it reads "Road to <zone>". The links are WoW's
+  own (the table in `docs/zone-maps.md`); the two continents, and the dungeons, are joined by gryphon only. The city's
   grand north gate stands open (Steve 2026-12-17: "Have the city lead to the first zone", "Have the gate open north for
   the city, so you're progressing forwards", "Like stormwind, have a grander exit also"): a gatehouse of twin
   blue-roofed towers (`lm_city_gate`, `scripts/blender/city_gate.py`, drawn ×`GRAND.scale` 1.12 over the wall's gate
   section and its neighbours) in the middle of the north wall at the head of the main avenue (Steve 2026-12-17: "centre
   top, not top left"; the Wizard's Sanctum moved to the north-east corner to clear the avenue), and three pairs of stone heroes
   (`lm_hero_statue`) lining the road out (`GRAND` in `town.ts`); the road runs on to the city's pass (`townZone` in
-  `world.ts`, `CITY_OUT` 26 m past the gate, the woods kept off it) and on to Elwin Forest's south pass (the plan's
-  `s 16 town`), arriving by the orchard south of Goldenshire; walking back in lands you just inside the north gate. The
-  whole world drawn as one map: project files `world-map/questfall-world-map.png`, grid in `docs/zone-plans.md`.
+  `world.ts`, `CITY_OUT` 26 m past the gate, the woods kept off it) and on to Elwin Forest's west side, as Stormwind's
+  (the one pass whose sides aren't opposite, so the screen fades over it); walking back in lands you just inside the north gate.
 - **Settlements:** every wild zone has a small one where you land (`layTown` in `src/engine/town.ts`, kind
   `settlement`). Its **gates face its passes** (Steve, 2026-12-17: the way you walk in to find it): one in each wall a
-  pass lies toward (`gates` from `layChunks`, the way out of each cut clear, the roads leaving from every gate). Only the
+  pass lies toward (`gates` from `layMap`, the way out of each cut clear, the roads leaving from every gate). Only the
   fortified ones are **walled** (`WALLED`: the Reach, the Fen, Ferallas, the Expanse, Winterspring Vale, the Marches, as the
   Crossroads, Menethil, Feathermoon, Gadgetzan, Everlook and Light's Hope); the rest are open villages and camps, no
   walls or towers, banners where the gates would be (Steve: "Not every settlement needs walls and gates though. Match
@@ -873,32 +805,6 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
     by the square; four to six walking the streets between the gates and the square, pausing at each end. Those
     standing turn to look at you within 6 m and wave the first time you come within 3.5 m (again after 12 s).
   - No camps or mobs in the city's zone.
-- The forest's chunks are joined like a maze: a random spanning tree from the start gives the **open** edges (a path
-  crosses each), and about two in three of the others open too (`OPEN_EDGES`); the rest are **ridges** of rock and trees along the border, half
-  of them with a gap in the middle; a ridge wanders up to 3.5 m either side of its border. Each forest chunk has a node
-  near its middle (nudged up to 10 m); paths join the nodes across the open edges, crossing each border at a random
-  point and bending on the way (each leg's middle pushed aside by up to 30% of its length).
-- **Camps:** the ruins sit in the forest chunk furthest from the start, with a camp inside; every other forest chunk
-  (but the town's) has **two or three camps** (three in two chunks in five, and in every dead end) round its node,
-  14–21 m out and at least 17 m apart, each down a short bending trail of its own. What a camp holds depends on how far
-  the chunk is from the start along the paths. Ferallas is Feralas (Steve, 2026-12-15): Oldbough treant groves (two
-  stompers, tanglers with them from the second tier on), ogre camps (bruisers, a twinmage among the bigger ones), Redmask
-  cutthroats (a firebrand with them from the second tier on; until the starting zone takes them), gnoll packs (a
-  spirithowler, then a mauler leading), orc warbands (grunts and a doomcaller, with the wolves they keep), Mossjaw troll
-  war bands from the second tier on, flocks of Duskplume hippogryphs and flights of Glimmerwing faerie dragons (both
-  moved from Moonwood, as Feralas's Frayfeathers and sprite darters; the darters passive until hit), and wolf packs. Its
-  goblin crews and their shredders moved to the red canyons (Venture Co.). The look (deeper green than any other zone, and thick, Steve 2026-12-16): tall oaks and willows in a deep emerald,
-  warm green with mossy trunks (`fe_*` in `src/ui/world.ts`'s ALIAS), the ancient giant trees rising through the woods
-  (about one cell in sixteen past 5 m from a glade), mossy boulders, dark-green undergrowth even in the glades, waist-high ferns and grass and moss underfoot, under a golden
-  afternoon sun and a green-gold haze.
-  Wolf packs keep to themselves, never mixed in with ogres or bandits (the forest's stags and foxes moved to Moonwood, 2026-12-14).
-- **Landmarks:** four forest chunks (not the town's or the ruins') each have one, a kind to each, as one of their
-  camps' spots, in a clearing of its own, its front toward the node and its camp in front of it:
-  - **Lumber mill** (13 m clearing): the mill, log piles, lumber and a wheelbarrow, the stumps of felled trees round
-    it. Redmask outlaws, 3 to 6 (cutthroats, with a firebrand or two from the second tier on).
-  - **Abandoned tower** (11 m): a tall tower among fallen stones, a broken wall round it open at the front. An ogre
-    (two from the second tier; a twinmage with them in the third; two bruisers and a twinmage in the last).
-  - **Standing stones** (11 m): a ring of tall rocks, open front and back. A wolf den, 3 to 6 wolves.
 - **The wild zones' landmarks** (`src/engine/landmarks.ts`, models by `scripts/blender/lm_*.py`): every wild zone has at
   least three (Steve's rule, new zones too; `landmarks.test.ts` checks each fits on every layout), placed (with a random stream of their own, so the rest of the zone lays out as
   before) behind a camp at least 40 m from the flight point, on ground with room for it (shallows allowed only for the
@@ -1033,9 +939,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   new one, is decided as the whole camp is cleared.)
 - **Mob areas, no packs** (Steve, 2026-12-16: as in WoW, mobs don't walk in packs but alone, each kind in an area of its
   own, about ten of them, so a gathering quest is done in one place without travelling; `spreadCamps` in `world.ts`,
-  `SPREAD` in `tuning.ts`). In every wild zone each chunk is one **mob area**: its camps all take one kind (one
-  of its tier's groups, the zone's least used yet so every kind has its areas; a set piece's its landmark's people), at
-  the tier of the chunk's middling walk from the settlement. Those camps are only the spots it's spread round: **10**
+  `SPREAD` in `tuning.ts`). In every wild zone each of its map's pockets is one **mob area** of one kind. Those camps are only the spots it's spread round: **10**
   lone wanderers (fewer where there's no room, as in the cove's shallows), **more where a quest is done there** (Steve
   2026-12-18: "ensure there's enough mobs for a quest in 1 area": each kill quest's best area is topped up with its mobs
   to **1.25 ×** its kills on average, need ÷ chance, `SPREAD.quest`, so clearing it once nearly always does it; 8 wolf
@@ -1056,11 +960,8 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   camp cleared) is for clearing a whole area. Lone wanderers get no tents or campfire.
 
 ## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle, the pirate cove, the red canyons, Moonwood and the Plaguelands
-- **The cave is no longer a zone** (Steve, 2026-12-16: a whole zone of cave with a settlement inside was odd). Its
-  kobold diggers and rockcallers (with the Mine Head and Kobold Camp landmarks) and Shadeweb Widows (with the Widows'
-  Nest) moved to **Ferallas** (the kobolds until the starting zone takes them, as Elwynn's); its Gravelback troggs and Cragfist Elementals
-  (with the Crystal Field) to the **red canyons**, as the Badlands'; its bats to the **haunted woods**. Like the crypt
-  it keeps its place in SEED_ORDER (and its layout code) so every other zone's seed stays put; it's never flown to.
+- **These are the looks** the zones and dungeons share (`docs/zone-maps.md` says which has which). What's said below of where
+  each kind of mob or landmark lives is from when each look was one zone (before 2026-12-23): the maps decide now.
 - **Only mobs rebuilt WoW-style are laid in camps** (Steve, 2026-12-14, "remove mobs we haven't wowified"; the mob list's
   rows marked done). Out of every camp for now, though their stats, models and quests stay in the code for when they're
   rebuilt: the cave's rats, mushnubs and spiked oozes; the swamp's frogs, wasps, snakes, bog oozes and mirefins (the
@@ -1140,8 +1041,8 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   great bones, waterhole, wrecked caravan, barrow, bramble den and raptor nest. Its boss is Old Thunderhoof (not offered
   till rebuilt).
 - **The pirate cove** (open ground; Quaternius's Pirate Kit): pale sand under a bright tropical sun and a pale sea haze.
-  **The sea** runs all along its south and west edges (Steve, 2026-12-17: Booty Bay's cape; the north before), the
-  plan's `sea` sides (`plans.ts`): the shore chunks along them are turned to face it, the sea runs on past them to the
+  **The sea** runs all along its south and west edges (Steve, 2026-12-17: Booty Bay's cape; the north before), wherever
+  its map has it (a zone's `sea` sides are open water): the sea runs on past them to the
   zone's edge and the open sea is drawn on to the horizon beyond (no mountains out on it); inlets and lagoons reach in
   from the chunks: you can't walk on it. The landing stands back from the beach, by the road east to Thornmaw. The sand along the water is **the shallows** (walkable, a pale turquoise), where the naga, the sea tentacles and the Brinecrest water elementals keep. Saltshell Crawlers (crabs) scuttle on the sand in twos and threes in every tier (2026-12-14), as the crawlers of Westfall, Darkshore and Durotar, and by the jetties. Shoalback Snapjaws (2026-12-14) lie up on the sand in twos and threes, as the snapjaws of Classic's coasts. Reefclaw makrura (2026-12-14), the lobster-men, clack about the sand in every tier, two to four together: pinchers, and a heavy shellback among the later ones, as the makrura of Classic's Durotar coast, Desolace and Azshara.
   Walled by palms, rocks and sea cliffs (low rocks and palms on the side facing the camera, palms and rocks at the
@@ -1285,11 +1186,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
 - **The mini map** (top-right corner, round): north up (Settings → Mini map turns it with the view instead, up the way the camera
   looks, `warrior-mapnorth` `0`), an N on its rim, the warrior a white arrow in the middle pointing his way, 126 m
   each way. Tap it for **the zone map**, the whole zone north up with him on it, titled with its name and level (the game waits; × closes): the forest's paths and clearings, the rock ridges, the town and the areas (their open ground lighter, the
-  swamp's water blue). Its **World map** button zooms out to **the world map** (Steve 2026-12-17, as WoW's; `src/ui/worldMap.ts`):
-  every zone and the city a tile where it lies (`WORLD_GRID` in `plans.ts`), the passes as roads between them, each
-  with its name and level; grey till you've been (found its flight master or a place in it), a gold wing where you know the flight
-  master, a gold ! on the zone the quests are in, a bar of how much is explored, and his arrow in the zone he's in. Tap a
-  zone for its map: its passes, its flight master once found, and its fog from your exploring.
+  swamp's water blue).
 
 ## Combat
 WoW-style, protection warrior: **auto attack** plus instant abilities on a **global cooldown**. Nothing is timed: no

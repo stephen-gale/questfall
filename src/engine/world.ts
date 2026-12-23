@@ -80,7 +80,7 @@ export interface Zone {
   siteCells: Map<string, Prop[]>;
   /** A wild zone's landmarks (landmarks.ts), and the cells of their ground, which its own scattered scenery leaves to them. */
   marks?: Mark[]; siteClear?: Set<string>;
-  /** A planned zone's ways out on foot to its neighbours (plans.ts): walk into `at` and you're off to `to`. */
+  /** A zone's ways out on foot to its neighbours (its map's): walk into `at` and you're off to `to`. */
   exits?: ZoneExit[];
 }
 
@@ -203,7 +203,7 @@ export function campTypes(kind: WildKind): EnemyType[] {
 /** Whether a point is open ground in an area (on an open cell). */
 export const caveOpenAt = (z: Zone, p: Vec) => !!dungeonAt(z, p)?.open.has(`${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`);
 /** Whether a body could stand here: open ground in the forest, or an open cell in an area. */
-/** Within `clear` m of a chunked zone's roads as they're drawn (ROAD, `Cave.road`): kept clear of mobs. */
+/** Within `clear` m of a zone's roads as they're drawn (ROAD, `Cave.road`): kept clear of mobs. */
 export function nearRoad(road: Set<string> | undefined, p: Vec, clear = ROAD.clear): boolean {
   if (!road?.size) return false;
   const reach = ROAD.r * CELL + clear, cx = Math.floor(p.x / CELL), cz = Math.floor(p.z / CELL), n = Math.ceil(reach / CELL);
@@ -311,7 +311,7 @@ function farmCountry(seed: number, cave: Cave, camps: CampDef[], anchors?: { kin
   const cells = new Set<string>(), b = cave.box, wob = r() * 6.28;
   for (let cx = b.cx0; cx <= b.cx1; cx++) for (let cz = b.cz0; cz <= b.cz1; cz++) {
     const x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL, k = `${cx},${cz}`;
-    if (cave.alt?.has(k) || cave.water.has(k) || others.some(o => Math.hypot(o.x - x, o.z - z) < 16)) continue; // (a chunked zone's farmland round its farmstead, off the other landmarks)
+    if (cave.alt?.has(k) || cave.water.has(k) || others.some(o => Math.hypot(o.x - x, o.z - z) < 16)) continue; // (a zone's farmland round its farmstead, off the other landmarks)
     const a = Math.atan2(z - at.z, x - at.x), d = Math.hypot(x - at.x, z - at.z) + Math.sin(a * 3 + wob) * 6 + Math.sin(a * 5 - wob) * 3;
     // (It frays toward the highlands too, rather than stopping dead at them.)
     let hi = 5;
@@ -349,7 +349,7 @@ function areaKindOf(camps: CampDef[]): EnemyType[] {
 }
 /** WoW's way of peopling the wild (Steve, 2026-12-16): no packs walking together, but each kind in an area of its own,
  *  some `SPREAD.count` of them wandering alone a little way apart, so a quest for their drops is done in the one place.
- *  Each area's camps (a chunk's, all one kind) are the spots they're spread round: every lone one is a camp of its own
+ *  Each area's camps (a map's pocket, all one kind) are the spots they're spread round: every lone one is a camp of its own
  *  (woken, pulled, cleared and back again by itself), on open ground off the roads, the water's edge, the landmarks'
  *  footings, the shrines, the lair and the settlement. A camp that isn't an area's (the boss's) stays as it is. */
 export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: CampDef) => boolean): CampDef[] {
@@ -816,7 +816,7 @@ function caveProps(z: Zone, cx: number, cz: number, rnd: () => number): Prop[] {
 
 /** Ferallas' old ruins round the boss's lair (m). */
 const RUINS_R = 17;
-/** Ferallas' scenery for one cell (a zone like the rest, from its chunks: glades open, the woods between solid). The
+/** Ferallas' scenery for one cell (a zone like the rest). The
  *  woods thicken with distance from the glades (two trees to a cell deep in: the Ultimate Nature Pack's oaks, birches and
  *  pines near the edge, the lighter Forest Nature Pack and Medieval Hexagon pines further in), with bushes, rocks, stumps
  *  and the odd dead tree between; now and then deep in, one of Feralas's ancient giants or a Highborne ruin. The glades

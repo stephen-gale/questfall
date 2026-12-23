@@ -276,7 +276,7 @@ async function start() {
       // (In the city, with a talent point to spend: the barracks or archery range, in orange, where they're learnt.)
       ...(trainer() && freePoints() > 0 ? [{ x: trainer()!.x, z: trainer()!.z, kind: 'giver' as const, colour: '#ff9a2a', glyph: '+' }] : []),
       { ...z.flight.at, kind: 'flight' as const, colour: knowsPath(state, hereKind(state)) ? '#ffd200' : FLIGHT_NEW[1] }, // (the flight master: green till you've learnt his flight path)
-      // (A planned zone's passes out to its neighbours (plans.ts): a pale blue arrow at each mouth, pointing out.)
+      // (A zone's passes out to its neighbours: a pale blue arrow at each mouth, pointing out.)
       ...(z.exits ?? []).map(e => ({ x: e.at.x, z: e.at.z, kind: 'giver' as const, colour: '#9fd3ff', glyph: ({ n: '^', s: 'v', e: '>', w: '<' } as const)[e.side] })),
     ];
   };
@@ -304,7 +304,7 @@ async function start() {
       : here.some(g => g.status === 'offer') ? { glyph: '!', colour: '#ffd200' }
       : here.some(g => g.status === 'taken') ? { glyph: '?', colour: '#a8a8a8' } : null;
   };
-  /** The places of a zone not yet found (kept for good, as WoW's map: explore.ts, `Recent.explored`). */
+  /** The places of a zone not yet found (kept for good, as WoW's map: explore.ts, `Recent.places`). */
   const fogOf = (k: ZoneKind = hereKind(state), z = zone(state.worldSeed)) => {
     const all = placesOf(z), known = exploredIn(state, k);
     return { all, hidden: all.filter((_, i) => !known.includes(i)) };
