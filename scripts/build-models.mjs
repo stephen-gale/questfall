@@ -428,6 +428,9 @@ const MODELS = {
   // The Cackling Imp: the Barbarian's rig, a head, horns, ears, claws, a fur kilt, a tail and fire of its own (scripts/blender/imp.py).
   imp: { src: mob('imp'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   satyrcaster: { src: mob('satyrcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // The Duskhammer (scripts/blender/duskhammer.py on the Redmask's human.blend; mobs/dusk_zealot and dusk_doomsayer on the models branch).
+  duskzealot: { src: mob('dusk_zealot'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  duskdoomsayer: { src: mob('dusk_doomsayer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   pactwarlock: { src: mob('pact_warlock'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   pactenforcer: { src: mob('pact_enforcer'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   satyrrogue: { src: mob('satyrrogue'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },

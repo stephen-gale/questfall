@@ -134,9 +134,9 @@ o 45,42,6,6 satyr|Gelihast's Shrine|idolhead
 o 50,50,5,6 spiderlurker|The Forgotten Tunnel
 c 4 50,56 48,64 43,70
 c 4 46,70 50,70
-r 52,76,9,8 pactwarlock|Moonshrine Ruins|starfallruins
+r 52,76,9,8 duskdoomsayer|Moonshrine Ruins|starfallruins
 c 5 58,80 60,81
-r 65,80,6,8 pactenforcer|The Moonshrine Sanctum|moonwell
+r 65,80,6,8 duskzealot|The Moonshrine Sanctum|moonwell
 c 5 70,81 80,83
 o 79,83,5,4 waterelemental|The Shallow Way
 c 5 84,83 88,84
@@ -470,7 +470,7 @@ c 5 18,80 25,79
 c 5 25,79 25,70
 o 25,75,6,5 ironguard|The Prison Gate
 c 5 28,78 34,82
-o 36,88,8,7 ironguard|The Detention Block|bonepit
+o 36,88,8,7 duskzealot|The Detention Block|bonepit
 c 5 34,78 40,75
 o 42,71,8,6 ogre|The Ring of Law|arena
 c 5 22,68 14,63

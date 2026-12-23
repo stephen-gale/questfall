@@ -301,6 +301,7 @@ zones). Greens drop from two below the quest level up to five above that.
   | Moonkin Feathers | collect | 8 moonkin feathers | Moonwood's moonkin (thrashers and starcallers) | 60% | 260 |
   | Moonpetal Blooms | collect | 8 moonpetal blooms | Moonwood's Grovewild dryads (spearmaidens and thornguards) | 60% | 260 |
   | Fel Tendrils | collect | 6 fel tendrils | Fellwood's Spellmaw Felhounds | 60% | 260 |
+  | The End Is Written | collect | 8 Duskhammer tracts | Duskhammer cultists (Silithus, Searing Gorge, Blackrock Depths, Blackfathom, Darkshore) | 60% | 260 |
   | Sigils of the Pact | collect | 8 Ebon sigils | Fellwood's Ebonpact cultists (warlocks and enforcers) | 60% | 260 |
   | Imp Horns | collect | 8 imp horns | Fellwood's Cackling Imps (by the satyrs' fel circle) | 60% | 260 |
   | Satyr Horns | collect | 8 satyr horns | Fellwood's Shadehorn satyrs (ravagers, hellcallers and nightstalkers) | 60% | 260 |
@@ -386,6 +387,7 @@ zones). Greens drop from two below the quest level up to five above that.
   | Clear the Roosts | slay | slay 10 moonkin | Moonwood's moonkin | every kill | 200 |
   | Thorns in the Glade | slay | slay 12 dryads | Moonwood's Grovewild dryads | every kill | 200 |
   | Call Off the Hounds | slay | slay 8 felhounds | Fellwood's Spellmaw Felhounds | every kill | 200 |
+  | Not Today | slay | slay 12 cultists | Duskhammer cultists | every kill | 200 |
   | Break the Ebonpact | slay | slay 12 cultists | Fellwood's Ebonpact cultists | every kill | 200 |
   | Drive Out the Shadehorn | slay | slay 12 satyrs | Fellwood's Shadehorn satyrs | every kill | 200 |
   | Trouble in the Dens | slay | slay 12 furbolgs | Moonwood's furbolgs | every kill | 200 |
@@ -2436,6 +2438,8 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Duskmantle Dreadlord | 640 | 26 | 1 s | 9 | A dreadlord, one of the Legion's nathrezim lords, in Fellwood, each with felguards at his command: tall and lean, great violet bat's wings held high, long horns swept back from a gaunt pale lilac face with glowing green eyes and fangs, long pointed ears; dark teal plate (huge spiked pauldrons with green gems, a high collar, bracers), a violet tabard with a skull, goat legs on cloven hooves. Rakes with long claws, both hands (2.3 m). Shrugs off most knockback; hitting him doesn't interrupt him |
 | Felsworn Legionnaire | 420 | 24 | 1.2 s | 6 | A felguard, the Burning Legion's foot soldier, Felwood's to come and by Fellwood's fel circle for now: a tall, athletic blue demon (a tall waist plate up to his pecs) with glowing green eyes, a crest of red horns and two great spines rising behind his head, in blood-red plate trimmed in jagged gold (a huge spiked pauldron, spiked knees, flared greaves); a great glaive brought down two-handed (2.4 m, a wide arc). Shrugs off most knockback; hitting him doesn't interrupt him |
 | Shadowlash Temptress | 130 | 12 | 0.8 s | 4 | A succubus of the Burning Legion, in Fellwood: lavender skin, great curved horns, bat wings, a black leather top and high-cut bottom (bare midriff, shoulders and thighs), spiked greaves on cloven hooves and a spined tail; a long whip cracked down across from her shoulder (2.6 m, a narrow arc). Hitting it interrupts it |
+| Duskhammer Zealot | 160 | 13 | 0.9 s | 3 | The Duskhammer's fighters (our Twilight's Hammer), in Silithus, Searing Gorge, Blackrock Depths and Blackfathom: men in a closed steel helm, a maroon vest with pink scrollwork and a belt of gold rings, spiked maroon shoulders and crimson plate, swinging a square-headed maul, 1.45 m |
+| Duskhammer Doomsayer | 110 | 15 | 1.05 s | 3 | The Duskhammer's casters, beside the zealots and in Darkshore: a violet hood over a black beard, a black robe with pink seams, tall violet and silver shoulders and a staff with a pale stone: keep about 9 m away and throw fireballs. Hitting one interrupts it |
 | Ebonpact Warlock | 115 | 15 | 1.05 s | 4 | The Ebonpact's warlocks (our Shadow Council), in Fellwood, often by the Fel Circle: men in long violet-black robes with a ragged hem and green runes, a high fan of black spikes behind the neck, horned iron pauldrons, green-glowing eyes and a staff of two horns round a fel-green orb: keep about 9 m away and hurl shadow bolts. Hitting it interrupts it |
 | Ebonpact Enforcer | 150 | 12 | 0.85 s | 5 | The Ebonpact's heavies: charcoal leathers, a violet cloth mask, spiked iron pauldrons, a violet tabard with the cult's green eye, swinging a flanged, spiked mace. Hitting it interrupts it |
 | Shadehorn Nightstalker | 125 | 11 | 0.75 s | 4 | The satyrs' rogues, slate-blue with ochre fur and a curved dagger in each hand, in the later covens: quick, stabbing with both blades. Hitting it interrupts it |
