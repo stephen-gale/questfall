@@ -316,11 +316,12 @@ const DROPS: Record<ClassId, [ItemKind, number][]> = {
   druid: [['head', 1], ['shoulders', 1], ['chest', 1], ['hands', 1], ['legs', 1], ['feet', 1], ['one', 1.5], ['two', 1.5]],
 };
 
-/** The epic sets, five a class, one piece of each kind it wears, item level 60, fixed stats (`budget` × a green's points,
- *  by set) and bonuses for wearing enough of one (sets.ts). They come only from Nether Rifts' guardians (Steve 2026-12-23):
- *  a set every ten rifts, WoW's Tier 0.5 from Rift I, 1 from X, 2 from XX, 2.5 from XXX and 3 at XL (RIFT_LOOT); a piece you hold (worn, in the bag
+/** The class sets, five a class, one piece of each kind it wears, item level 60, fixed stats (`budget` × a green's points,
+ *  by set) and bonuses for wearing enough of one (sets.ts). WoW's Tier 0.5 is the set of levels 50 to 60 (Steve 2026-12-23):
+ *  its pieces are the blues that drop from level `from` (rollItem). The rest are epics, only from Nether Rifts' guardians, a set
+ *  every ten rifts: Tier 1 from Rift I, 2 from X, 2.5 from XX and 3 from XXX (RIFT_LOOT). A piece you hold (worn, in the bag
  *  or picked up this run) is out of the pool, so none drops twice. `bracket`: the class each counts as, above the greens'. */
-export const EPIC = { level: 60, budget: [2, 2.4, 2.9, 3.5, 4.2], bracket: [6, 7, 8, 9, 10] };
+export const EPIC = { level: 60, from: 50, budget: [1.5, 2, 2.4, 2.9, 3.5], bracket: [6, 7, 8, 9, 10] };
 interface SetDef { name: string; pieces: Partial<Record<ItemKind, { name: string; weapon?: WeaponType }>> }
 /** A set: its armour's names (head, shoulders, chest, hands, legs, feet) and the rest of it. */
 const suit = (name: string, armour: [string, string, string, string, string, string], rest: SetDef['pieces']): SetDef =>
@@ -397,29 +398,34 @@ const WERE: readonly (readonly [string, ClassId, SetTier])[] = [
   ['Ashen Crown', 'knight', 1], ['Stormrunner', 'archer', 1], ['Starweaver', 'mage', 1], ['Shadowveil', 'rogue', 1], ['Dawnchoir', 'priest', 1], ['Hollow Pact', 'warlock', 1], ['Sunward Oath', 'paladin', 1], ['Earthcaller', 'shaman', 1], ['Grovewarden', 'druid', 1],
   ['of Renown', 'knight', 0], ['Beastwarden', 'archer', 0], ['Runeweaver', 'mage', 0], ['Gloammantle', 'rogue', 0], ['Hallowed', 'priest', 0], ['Gravemist', 'warlock', 0], ['Soultempered', 'paladin', 0], ['Thunderborn', 'shaman', 0], ['Primalheart', 'druid', 0],
 ];
-const pieceOf = (it: Item | undefined) => it?.rarity === 'epic' ? PIECES.get(`${it.kind}:${it.name}`) : undefined;
+const pieceOf = (it: Item | undefined) => it?.rarity === 'epic' || it?.rarity === 'blue' ? PIECES.get(`${it.kind}:${it.name}`) : undefined;
 /** Whose class set an item is a piece of, if any's; and which of the five. */
 export const setOf = (it: Item | undefined): ClassId | undefined => pieceOf(it)?.cls;
 export const setTier = (it: Item | undefined): SetTier | undefined => pieceOf(it)?.tier;
-/** Whether an item is a piece of a class's epic set (level 60 only), not an epic that stands alone: those drop at any
- *  level and are just better blues (Steve 2026-12-23). */
+/** Whether an item is a piece of a class's set, not a blue or an epic that stands alone (those epics drop at any
+ *  level and are just better blues: Steve 2026-12-23). */
 export const isSetPiece = (it: Item) => !!pieceOf(it);
-/** The class (bracket) an item counts as when filling in sets: an epic set's piece its own, above every other. */
+/** The class (bracket) an item counts as when filling in sets: a class set's piece its own, above every other. */
 export const heldBracket = (it: Item) => { const p = pieceOf(it); return p ? EPIC.bracket[p.tier] : bracketOf(it.level); };
 /** The pieces of a class's set still to find: those it doesn't hold (`have`: haveOf), nor better, less any in `skip`. */
 export const epicsLeft = (cls: ClassId, have: Partial<Record<ItemKind, number>> = {}, skip: ItemKind[] = [], tier: SetTier = 1): ItemKind[] =>
   (Object.keys(SETS[tier][cls].pieces) as ItemKind[]).filter(k => (have[k] ?? -1) < EPIC.bracket[tier] && !skip.includes(k));
-/** A set piece as it's made now (one found when its set gave less: its stats brought up). */
+/** A set piece as it's made now (one found when its set gave less: its stats brought up). For the few hours that rifts gave Tier 0.5
+ *  from I, 1 from X and so on, each set had what the next has now: a piece from then is the next set's, so it's worth as much still. */
 export const freshPiece = (it: Item): Item => {
   const w = it.rarity === 'epic' && it.level === EPIC.level ? WERE.find(([was, cls, tier]) => it.name.includes(was) && SETS[tier][cls].pieces[it.kind]) : undefined, p = pieceOf(it) ?? (w && { cls: w[1], tier: w[2] });
-  return p ? epicItem(p.cls, it.kind, it.id, p.tier) : it;
+  if (!p || it.rarity === 'blue') return it;
+  const now = epicItem(p.cls, it.kind, it.id, p.tier), points = (x: Item) => Object.values(x.stats).reduce((a, n) => a + n, 0);
+  if (p.tier > 0 && points(it) <= points(now)) return now;
+  const next = p.tier + 1 as SetTier;
+  return SETS[next]?.[p.cls].pieces[it.kind] ? epicItem(p.cls, it.kind, it.id, next) : it;
 };
-/** A piece of a class's epic set: item level 60, `EPIC.budget` × a green's points in its main attribute and Stamina
+/** A piece of a class's set (Tier 0.5's blue, the rest epic): item level 60, `EPIC.budget` × a green's points in its main attribute and Stamina
  *  (60/40), a weapon's or armour's base of the level. */
 export function epicItem(cls: ClassId, kind: ItemKind, id: number, tier: SetTier = 1): Item {
   const p = SETS[tier][cls].pieces[kind]!, level = EPIC.level, material: ArmourType | undefined = ARMOUR_KINDS.includes(kind) ? ARMOUR_OF[cls] : undefined;
   const points = Math.round(LOOT.budget(level) * (LOOT.weight[kind] ?? 1) * EPIC.budget[tier]), main = Math.round(points * 0.6);
-  const item: Item = { id, kind, name: p.name, level, rarity: 'epic', suffixes: [], stats: { [PRIMARY[cls]]: main, sta: points - main } };
+  const item: Item = { id, kind, name: p.name, level, rarity: tier ? 'epic' : 'blue', suffixes: [], stats: { [PRIMARY[cls]]: main, sta: points - main } };
   if (p.weapon) { item.weapon = p.weapon; item.damage = ratingFor(level); }
   if (material && material !== 'plate') item.material = material;
   if (ARMOUR_SHARE[kind]) item.armour = armourFor(kind, level, material);
@@ -473,13 +479,18 @@ export function setProgress(items: (Item | undefined)[], cls: ClassId, level: nu
 }
 /** `charLevel`: two-handed weapons only drop once you can use them (two-handed is learned at level 10). `cls`: whose
  *  run it is: every drop is made for that class. `have`: the best class of each kind you hold (haveOf): kinds missing
- *  in the dropping item's class come `LOOT.missing` times as often. */
+ *  in the dropping item's class come `LOOT.missing` times as often. From level EPIC.from a blue is a piece of the class's Tier 0.5
+ *  you don't hold, till you've all of them. */
 export function rollItem(seed: number, base: number, id: number, rarity: Rarity = 'green', charLevel = 99, cls: ClassId = 'knight', have?: Partial<Record<ItemKind, number>>, starter = false): [Item, number] {
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const pick = <T>(xs: T[]) => xs[Math.floor(r() * xs.length)];
   const forCls = cls;
   const rolled = Math.min(MAX_LEVEL, Math.max(1, base) + Math.floor(r() * 6)); // (from the bottom of the mobs' band: mobBase)
+  if (rarity === 'blue' && charLevel >= EPIC.from && bracketOf(base + 5) === bracketOf(EPIC.level)) {
+    const left = epicsLeft(cls, have, [], 0);
+    if (left.length) return [epicItem(cls, pick(left), id, 0), s];
+  }
   const level = starter ? Math.min(rolled, LOOT.starterBelow - 1) : rolled; // (`starter`: a Recruit's piece, one you're missing if any)
   const want = bracketOf(level);
   const all = DROPS[forCls].filter(([k]) => dropsAt(k, charLevel));

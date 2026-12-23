@@ -75,8 +75,8 @@ export function riftSpot(z: Zone, seed: number): RiftSpot {
 
 /** The set a rift this hard gives pieces of, and how often its guardian leaves one (RIFT_LOOT). */
 export const riftSet = (tier: number): { set: SetTier; chance: number } => {
-  const L = RIFT_LOOT, set = L.from.filter(f => tier >= f).length - 1 as SetTier;
-  return { set, chance: Math.min(L.most, L.set[set] + L.setStep * (tier - L.from[set])) };
+  const L = RIFT_LOOT, set = L.from.filter(f => tier >= f).length, k = set - 1; // (Tier 0.5 is found outside: loot.ts)
+  return { set: set as SetTier, chance: Math.min(L.most, L.set[k] + L.setStep * (tier - L.from[k])) };
 };
 /** How many times the health of a mob outside a tier's have, and how many times as hard they hit. */
 const grown = ([a, b, c]: readonly [number, number, number], tier: number) => a ** (Math.min(tier, RIFT.steep) - 1) * b ** Math.max(0, Math.min(tier, RIFT.late) - RIFT.steep) * c ** Math.max(0, tier - RIFT.late);
