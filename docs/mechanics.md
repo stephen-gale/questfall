@@ -286,6 +286,9 @@ zones). Greens drop from two below the quest level up to five above that.
   | A Tall Order | collect | 5 giraffe tail tufts | the Barrens' Longshade Giraffes | 70% | 260 |
   | Hot Teeth | collect | 8 ember fangs | Cindermane Hounds (Blackrock Deeps) | 60% | 260 |
   | Loose Magic | collect | 6 ley crystals | Leyglow Remnants (Dire Mawl West) | 60% | 270 |
+  | Letting Off Steam | collect | 6 boiler valves | Gearspur Crawlers (Gnomeragan) | 65% | 270 |
+  | Eyes of the City | collect | 8 green lamps | Cogwing Sentries (Gnomeragan) | 60% | 260 |
+  | Null and Void | collect | 6 null coils | Nullbolt Enforcers (Gnomeragan) | 60% | 270 |
   | The Sharp End | collect | 6 wyvern stings | Ragwing Wyverns (Stonetalon, Thousand Needles) | 65% | 260 |
   | Written in Iron | collect | 6 golem runes | Deepforge Golems (Searing Gorge, the Burning Steppes, Blackrock Deeps, Uldamon, the Badlands, Darkshore) | 65% | 260 |
   | Petals with Teeth | collect | 8 lasher petals | Thornpetal Lashers (Un'Goro, the Wailing Caves, Maraudan, Dire Mawl East) | 60% | 260 |
@@ -472,6 +475,9 @@ zones). Greens drop from two below the quest level up to five above that.
   | Heads Above | slay | slay 5 giraffes | the Barrens' Longshade Giraffes | every kill | 200 |
   | Call Off the Dogs | slay | slay 12 hounds | Cindermane Hounds | every kill | 200 |
   | Lights Out in the Library | slay | slay 8 remnants | Leyglow Remnants | every kill | 210 |
+  | Parked for Good | slay | wreck 6 crawlers | Gearspur Crawlers | every kill | 210 |
+  | Off Duty | slay | wreck 10 sentries | Cogwing Sentries | every kill | 200 |
+  | Out of Warranty | slay | wreck 7 enforcers | Nullbolt Enforcers | every kill | 210 |
   | Shadows on the Cliffs | slay | slay 8 wyverns | Ragwing Wyverns | every kill | 200 |
   | Break the Mould | slay | break 6 golems | Deepforge Golems | every kill | 200 |
   | Weeding | slay | slay 8 lashers | Thornpetal Lashers | every kill | 200 |
@@ -2484,6 +2490,9 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Longshade Giraffe | 230 | 15 | 1.05 s | 4 | The Barrens' giraffes, as WoW's: patched orange on cream, white below the knee, two black horns swept back, a stiff mane down a neck as long as its legs; 4.3 m to the horns. Leaves you be till hit, then swings its head |
 | Cindermane Hound | 135 | 12 | 0.75 s | 3 | Blackrock Deeps' Bloodhounds: lean, crimson, charcoal-legged, a crest of flame from brow to shoulders, long fangs. Quick, in packs; a bite |
 | Leyglow Remnant | 210 | 14 | 0.9 s | 4 | Dire Mawl West's raw magic, as WoW's Arcane Aberrations and Mana Remnants: a smooth glowing hunch, white and violet at the crown, blue below, black bracers with pink crystals, drawn to a point over mist. Sweeps a claw |
+| Gearspur Crawler | 290 | 19 | 1.15 s | 5 | Gnomeragan's Mechano-Tanks: a green car of a hull on four clawed legs, headlamps and a gun in front, a boiler with a brass funnel behind, a leper gnome at the wheel. Rears up and drives both front claws down, 2.2 m |
+| Cogwing Sentry | 150 | 13 | 0.8 s | 3 | Gnomeragan's Mechanized Sentries: a red clockwork ostrich, two great green lamps over a brass beak, exhausts fanned for a tail. Quick; a peck, 1.8 m |
+| Nullbolt Enforcer | 240 | 17 | 1.05 s | 5 | Gnomeragan's Arcane Nullifiers and Techbot: a steel barrel of a walker, one yellow lamp, pipes over its shoulders, two pincer arms and two small ones. Swings a pincer, 1.9 m |
 | Ragwing Wyvern | 260 | 17 | 0.95 s | 5 | Stonetalon's and Thousand Needles' wild wyverns, as WoW's Pridewing and Highperch: a spotted lion with a dark mane and a pale snarling face, torn bat's wings held high, a ringed scorpion's tail arched over its back. Rears up, then lunges with jaws and claws, 2 m. Can't be interrupted |
 | Deepforge Golem | 330 | 21 | 1.25 s | 6 | The Blackrock dwarves' war golems and Uldamon's stone keepers, as WoW's: a dwarf king's face carved low between great shoulders, a slab of a beard, huge square hands, thick riveted soles, glowing rune bands. Copper in Searing Gorge, black in the Burning Steppes, blue iron in Blackrock Deeps, pale stone elsewhere. Lifts both fists, then brings them down in front, 2.4 m. Can't be interrupted |
 | Thornpetal Lasher | 160 | 13 | 0.95 s | 4 | Walking man-eating orchids, as WoW's bloodpetals and lashers: a ribbed stalk on splayed roots, four big petals round a burst of spikes, two thorny vine arms. Crimson and magenta; green in the Wailing Caves, gold in Maraudan. Draws both vines up, then whips them down in front, a wide sweep of 2.2 m. Hitting it interrupts it |

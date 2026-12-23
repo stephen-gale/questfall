@@ -61,7 +61,7 @@ const KIND: Record<string, [VoiceFamily, number]> = Object.fromEntries([
   ...F('trex', 'threshadon', 1.25),
   ...F('cat', 'wyvern', 0.8),
   ...F('tree', 'treant treantcaster thornhulk sporeking mushbrute'),
-  ...F('saw', 'shredder'),
+  ...F('saw', 'shredder gnometank gnomestrider gnomebot'),
   ...F('mech', 'harvestgolem harvestwatcher'),
   // Later mobs (2026-12-16).
   ...F('orc', 'felguard pactenforcer lostone trogg troggcaster mosscannibal mossflayer', 0.85),
