@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. Rifts aren't built yet:
 till then a guardian is his zone's boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**48 of 66 are in the game.** Of the rest, 8 need a new outfit on a body we have,
+**55 of 66 are in the game.** Of the rest, 1 need a new outfit on a body we have,
 and 10 a new body.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
@@ -21,7 +21,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Loch Modain | Ol' Sooty | Old Sooty | bear, recoloured and grown | **In the game**: Rushing Charge, Sundering Swipe, Roar |
 | The Wetlands | Chieftain Nek'rosh | Chieftain Nek'rosk | a body of his own | **In the game**: Long Cut, Battle Shout, Clan Horn |
 | Arathy Highlands | Fozruk | Fozrok | giant, recoloured and grown | **In the game**: Ground Tremor, Trample, Followers |
-| Hillsbrand Foothills | Helcular | Helculer | deathless in a robe | New outfit on a body we have |
+| Hillsbrand Foothills | Helcular | Helculer | a body of his own | **In the game**: Shadow Bolt, The Rod's Gift, Puppets |
 | Alterrac Mountains | Mug'thol | Mug'thul | a body of his own | **In the game**: Ground Slam, Crown of Will, Obey! |
 | The Hinterland | Vile Priestess Hexx | Vile Priestess Hex | forest troll witch doctor, a woman | New outfit on a body we have |
 | Silverpine Wood | Son of Arugal | Son of Arugal | worgen, recoloured and grown | **In the game**: Arugal's Gift, Pounce, Bloodlust, Howl |
@@ -58,28 +58,28 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 
 | Zone | WoW's | Ours | Body | Status |
 |---|---|---|---|---|
-| Ragefire Cavern | Taragaman the Hungerer | Taragamon the Hungerer | felguard, red and heavier | New outfit on a body we have |
+| Ragefire Cavern | Taragaman the Hungerer | Taragamon the Hungerer | a body of his own | **In the game**: Fire Nova, Uppercut, Feed Me |
 | The Wailing Caves | Mutanus the Devourer | Mutanus the Devourer | murloc, recoloured and grown | **In the game**: Thundercrack, Terrify, Devour, Mrrgrglbrgl! |
 | The Dead Mines | Edwin VanCleef | Edwin VanCleeve | a body of his own | **In the game**: Whirling Cutlasses, Lunge, Cornered, Allies |
 | Shadefang Keep | Archmage Arugal | Archmage Arugal | a body of his own | **In the game**: Void Bolt, Thundershock, Arugal's Curse |
 | Blackfathom Depths | Aku'mai | Aku'mei | hydra | New body |
 | The Stockades | Bazil Thredd | Bazil Thredd | a body of his own | **In the game**: Smoke Bomb, Battle Shout, Jailbreak |
 | Gnomeragan | Mekgineer Thermaplugg | Mekgineer Thermaplugg | gnome in a walking machine | New body |
-| Razorfen Krall | Charlga Razorflank | Charlgah Razorflank | quilboar crone | New outfit on a body we have |
-| Scarlet Abbey Graveyard | Bloodmage Thalnos | Bloodmage Thalnus | skeleton in a red robe | New outfit on a body we have |
+| Razorfen Krall | Charlga Razorflank | Charlgah Razorflank | a body of his own | **In the game**: Chain Bolt, Renew, Bramble Burst, Defend the Spire |
+| Scarlet Abbey Graveyard | Bloodmage Thalnos | Bloodmage Thalnus | a body of his own | **In the game**: Flame Spike, Shadow Bolt, Open Graves |
 | Scarlet Abbey Library | Arcanist Doan | Arcanist Doane | a body of his own | **In the game**: Arcane Explosion, Detonation, Guards |
 | Scarlet Abbey Armoury | Herod | Herod | a body of his own | **In the game**: Rushing Charge, Whirlwind, Frenzy, Trainees |
 | Scarlet Abbey Cathedral | High Inquisitor Whitemane | High Inquisitor Whitemayne | a body of his own | **In the game**: Holy Smite, Heal, Arise, My Champion |
 | Razorfen Barrow | Amnennar the Coldbringer | Amnennar the Coldbringer | lich | New body |
 | Uldamon | Archaedas | Archaedus | titan stone keeper | New body |
-| Zul'Farrag | Chief Ukorz Sandscalp | Chief Ukorz Sandscalpe | sand troll chief | New outfit on a body we have |
+| Zul'Farrag | Chief Ukorz Sandscalp | Chief Ukorz Sandscalpe | a body of his own | **In the game**: Wide Slash, Leap, Frenzy, War Cry |
 | Maraudan | Princess Theradras | Princess Theradris | earth elemental princess | New body |
 | The Sunken Temple | Shade of Eranikus | Shade of Eranicus | dragon, recoloured and grown | **In the game**: War Stomp, Acid Breath, Thrash, Out of the Dream |
-| Blackrock Deeps | Emperor Dagran Thaurissan | Emperor Dagran Thaurisson | dark iron dwarf emperor | New outfit on a body we have |
+| Blackrock Deeps | Emperor Dagran Thaurissan | Emperor Dagran Thaurisson | a body of his own | **In the game**: Hand of Thaurisson, Hammerfall, Avatar of Flame, Imperial Guard |
 | Lower Blackrock Spires | Overlord Wyrmthalak | Overlord Wyrmthalek | armoured dragonspawn, recoloured and grown | **In the game**: Sweeping Slam, Frenzy, Warders |
 | Upper Blackrock Spires | General Drakkisath | General Drakkisath | a body of his own | **In the game**: Flamestrike, Conflagration, Rage, Elite Guard |
 | Dire Mawl East | Alzzin the Wildshaper | Alzzin the Wildshaper | satyr, recoloured and grown | **In the game**: Knock Away, Wither, Wild Regeneration, Come, Minions! |
-| Dire Mawl West | Prince Tortheldrin | Prince Tortheldrim | highborne elf prince | New outfit on a body we have |
+| Dire Mawl West | Prince Tortheldrin | Prince Tortheldrim | a body of his own | **In the game**: Whirlwind, Arcane Blast, Thrash, Shades |
 | Dire Mawl North | King Gordok | King Gordokk | a body of his own | **In the game**: Berserker Charge, War Stomp, Mortal Strike, Guards! |
 | Scholomanse | Darkmaster Gandling | Darkmaster Gandeling | a body of his own | **In the game**: Shadow Bolt, Harsh Lesson, Rise! |
 | Strathholme Living Side | Balnazzar | Balnazzer | dreadlord, recoloured and grown | **In the game**: Mind Blast, Psychic Scream, Fury of the Legion, Raise Dead |
@@ -145,3 +145,10 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Warlord Krom'zer | Warlord Krom'zar.jpg (in game: the primary). He is a centaur, not an orc |
 | Mug'thul | Mug'thol (original).jpg (Classic, in game: the primary); Mugthol.jpg and Mug'thol.jpg are later remakes and were set aside |
 | King Gordokk | King Gordok.jpg (Classic, in game: the primary); Statue KingGordok Boss Pose.png |
+| Taragamon the Hungerer | Taragaman the Hungerer.jpg (in game: the primary) |
+| Helculer | Helcular.jpg, Helcular's Remains.jpg (in game: the primaries); Helcular alive.jpg |
+| Bloodmage Thalnus | Bloodmage Thalnos.jpg (Classic, in game: the primary); Statue BloodmageThalnos Pose.png |
+| Chief Ukorz Sandscalpe | Chief Ukorz Sandscalp.jpg (Classic, in game: the primary) |
+| Charlgah Razorflank | Charlga Razorflank2.jpg (in game: the primary); Statue Charlga Pose.png |
+| Emperor Dagran Thaurisson | Emperor Dagran Thaurissan.jpg (in game: the primary); Statue Thaurissan Boss Pose.png |
+| Prince Tortheldrim | Tortheldrin.jpg (Classic, in game: the primary) |
