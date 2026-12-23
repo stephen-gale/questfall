@@ -5,7 +5,8 @@
 import math
 import numpy as np
 from gnollkit import V, swatch_uv, ss, tube, blade_geo
-from armourkit import hexc, box, band
+import bpy
+from armourkit import hexc, shell, ft
 from platekit import Sheet, sheet, value
 
 
@@ -106,6 +107,66 @@ def pelt(c, seed=9):
     return fn
 
 
+def embroidered(base, thread, reps=8):
+    """A border: `base` between two corded lines, a scroll of diamonds and dots worked along it in `thread`."""
+    t = hexc(thread)
+    def fn(u, v):
+        out = np.array(np.broadcast_to(base(u, v), u.shape[:2] + (3,)), dtype=np.float32) * 0.85
+        x = np.abs(((u * reps) % 1) - 0.5); y = np.abs(v - 0.5)
+        d = x * 1.1 + y * 1.5
+        m = (np.abs(d - 0.36) < 0.055) | (d < 0.13) | (np.hypot((x - 0.5) * 1.1, y * 1.3) < 0.09) | (np.abs(y - 0.41) < 0.045)
+        m = m * 1.0; sh = np.roll(np.roll(m, -2, 0), 2, 1)
+        lit = 0.75 + 0.45 * v + 0.35 * np.sin((u * reps * 9 + v * 14) * 2 * math.pi) * 0.35
+        return out * (1 - 0.55 * np.clip(sh - m, 0, 1)) * (1 - m) + t[None, None] * m * lit
+    return fn
+
+
+def brocade(base, c, across=4, down=5):
+    """Cloth with a figure woven in, its thread `c` catching the light: a lattice of petalled flowers."""
+    t = hexc(c)
+    def fn(u, v):
+        n = np.floor(v * down); x = ((u * across + 0.5 * (n % 2)) % 1) - 0.5; y = ((v * down) % 1) - 0.5
+        r = np.hypot(x, y); a = np.arctan2(y, x)
+        m = (np.abs(r - 0.24 - 0.09 * np.cos(4 * a)) < 0.045) | (r < 0.07)
+        return base(u, v) * (1 - 0.5 * m) + t[None, None] * m * 0.5 * (0.6 + 0.5 * v)
+    return fn
+
+
+def rings(c, across=16, down=13):
+    """Mail: rows of little rings, dark between, lit at the top of each, blotched with wear."""
+    m = hexc(c)
+    def fn(u, v):
+        x, y = u * across, v * down; x = x + 0.5 * (np.floor(y) % 2)
+        d = np.hypot((x % 1) - 0.5, ((y % 1) - 0.5) * 1.1); ring = np.exp(-((d - 0.34) / 0.13) ** 2)
+        k = (0.28 + 1.05 * ring * (0.7 + 0.6 * (y % 1))) * (0.78 + 0.34 * v) * (1 + (value(u, v, 5, 5, 81) - 0.5) * 0.4)
+        return m[None, None] * k + 0.12 * ring * np.clip((y % 1) - 0.6, 0, 1)
+    return fn
+
+
+def banded(base, cord, rows=5):
+    """Bands of metal laced one over the next: each lit at its lower lip, dark under it, `cord` knotted through."""
+    t = hexc(cord)
+    def fn(u, v):
+        y = (v * rows) % 1; x = ((u * 9) % 1) - 0.5
+        out = base(u, v) * (1.05 - 0.4 * y + 0.4 * np.exp(-((y - 0.1) / 0.06) ** 2)) * (1 - 0.7 * np.exp(-(np.minimum(y, 1 - y) / 0.035) ** 2))
+        on = (np.abs(x) < 0.09) & (np.abs(y - 0.5) < 0.27)
+        return np.where(on, t[None, None] * (0.6 + 0.6 * y), np.where((np.abs(x) < 0.13) & (np.abs(y - 0.5) < 0.31), out * 0.45, out))
+    return fn
+
+
+def rock(c, vein=None, seed=83, cracks=1.0):
+    """Rough stone: chipped facets and dark cracks, with `vein` glowing in them."""
+    s = hexc(c); g = hexc(vein) if vein is not None else None
+    def fn(u, v):
+        a = value(u, v, 5, 5, seed); b = value(u, v, 11, 11, seed + 1); f = value(u, v, 40, 40, seed + 2)
+        k = 0.62 + 0.3 * v + 0.55 * (np.round(a * 5) / 5 - 0.5) + 0.35 * (b - 0.5) + 0.2 * (f - 0.5)
+        w = np.abs(value(u, v, 6, 6, seed + 3) - 0.5) / 0.045 / cracks
+        crack, halo = np.clip(1 - w, 0, 1), np.clip(1 - w / 3.5, 0, 1)
+        out = warm(s, k) * (1 - 0.75 * halo)
+        return out if g is None else out + g[None, None] * (crack * 1.1 + halo * halo * 0.35)
+    return fn
+
+
 # ── Parts ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 def cowl(p, sw, hem, c, rings, bones, ns=16, cap=None, tip=(0, 0), r=0.022):
     """A hood round (x, y) = c: rings of (z, rx, front depth, back depth, half the opening's angle in degrees: 0 closed),
@@ -161,3 +222,70 @@ def buckle(p, sw, c, n, up, w, h, bones, t=0.011):
     q = [c + s * w * a + u * h * b for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))]
     for a, b in zip(q, q[1:]): d = (b - a).normalized() * t * 0.7; tube(p, sw, [a - d, b + d], [t, t], bones, sides=4)
     tube(p, sw, [c - s * w, c + s * w * 1.05 + n * t], [t * 0.7, t * 0.6], bones, sides=4)
+
+
+def skirt(p, sw, top=0.7, bottom=0.14, r_top=(0.3, 0.29), r_bot=(0.38, 0.36), ns=30, rings=4, front_cut=0.0, hem=None, open_=0, edge=None, back=0.235, fold=0.055):
+    """A robe's skirt from the waist to the ankles: hung from the hips at the top, each side swinging more with its own
+    thigh further down (so it follows her stride), in folds that deepen to a turned hem (swatch `hem`). front_cut opens a slit up the front (0: closed);
+    open_ leaves it open in front all the way up, that many degrees either side at the foot (an over-robe), its edges rolled in `edge`."""
+    verts, w = [], []
+    n = ns + 1 if open_ else ns
+    def weight(x, t):
+        side = max(-1.0, min(1.0, x / 0.15)); hip = 1 - 0.75 * t
+        return {'hips': hip, 'upperleg.l': (1 - hip) * (1 + side) / 2 + 1e-4, 'upperleg.r': (1 - hip) * (1 - side) / 2 + 1e-4}
+    def ring_at(t, out=0.0):
+        z = top + (bottom - top) * t; ring = []
+        rx, ry = r_top[0] + (r_bot[0] - r_top[0]) * t + out, r_top[1] + (r_bot[1] - r_top[1]) * t + out
+        o = math.radians(open_ * (0.35 + 0.65 * t))
+        for k in range(n):
+            a = o + (2 * math.pi - 2 * o) * k / ns; f = 1 + fold * t * math.cos(a * ns / 5)
+            x, y = rx * f * math.sin(a), min(-ry * f * math.cos(a), back + out * 0.5)  # (flat behind, under the cape)
+            verts.append(V(x, y, z)); ring.append(len(verts) - 1); w.append(weight(x, t))
+        return ring
+    rs = [ring_at(i / rings) for i in range(rings + 1)]
+    faces, fuv = [], []
+    def strip(A, B, s, v0, v1, slit_):
+        for k in range(ns):
+            if slit_ and k in (0, ns - 1): continue
+            k2 = (k + 1) % n
+            faces.append((A[k], B[k], B[k2], A[k2]))
+            u = (k * 3 / ns) % 1; u1 = u + 3 / ns  # (three times round, so its grain stays fine)
+            fuv.append([swatch_uv(s, u, v0), swatch_uv(s, u, v1), swatch_uv(s, u1, v1), swatch_uv(s, u1, v0)])
+    slit = lambda i: front_cut and i >= rings * (1 - front_cut)
+    for i in range(rings): strip(rs[i], rs[i + 1], sw, 1 - i / rings, 1 - (i + 1) / rings, slit(i))
+    if hem:  # (the hem: a raised band round the foot of it)
+        A, B, C = ring_at(0.88, 0.006), ring_at(0.88, 0.018), ring_at(1.01, 0.018); D = ring_at(1.01, -0.008)
+        for a, b, v0, v1 in ((A, B, 1, 0.95), (B, C, 0.95, 0.05), (C, D, 0.05, 0)): strip(a, b, hem, v0, v1, slit(rings - 1))
+    if open_ and edge:
+        for k in (0, ns): tube(p, edge, [verts[r[k]] for r in rs], [0.016] * len(rs), [w[r[k]] for r in rs], sides=5)
+    p.add(verts, faces, fuv, w)
+
+
+def leaf_fan(p, sw, at, dirs, length, width, bones, curl=0.0):
+    """Leaves or feathers, fanned out from `at` along each direction in dirs, their tips drooping by `curl`."""
+    for i, d in enumerate(dirs):
+        d = V(*d).normalized(); L = length * (1 - 0.12 * (i % 2)); dn = V(0, 0, -curl * L)
+        tube(p, sw, [V(*at), V(*at) + d * L * 0.35, V(*at) + d * L * 0.7 + dn * 0.4, V(*at) + d * L + dn], [width * 0.35, width, width * 0.8, 0.0], bones, sides=4, squash=(0.22, 1))
+
+
+def welt(p, sw, x):
+    """A shoe's sole: a welt round the whole left foot, centred at x, bending at the toes."""
+    verts, faces, uvs, w, n = [], [], [], [], 16
+    for j, (z, k) in enumerate(((0.034, 1.0), (0.034, 1.09), (-0.004, 1.09), (-0.004, 0.6))):
+        for i in range(n):
+            a = 2 * math.pi * i / n; y = -0.075 - 0.198 * k * math.cos(a)
+            verts.append(V(x + 0.108 * k * math.sin(a), y, z)); w.append({'toes.l': 1.0} if y < -0.13 else ft())
+            if j: b = (j - 1) * n; i2 = (i + 1) % n; faces.append((b + i, b + i2, b + n + i2, b + n + i)); uvs.append([swatch_uv(sw, i / n, 0.9), swatch_uv(sw, (i + 1) / n, 0.9), swatch_uv(sw, (i + 1) / n, 0.5), swatch_uv(sw, i / n, 0.5)])
+    p.add(verts, faces, uvs, w)
+
+
+def own_cape(objs, slot, src, sw, rig, mat, name):
+    """A copy of her cape `src` in swatch `sw`, for the set to carry (hers hangs whole on the chest's bone; so does this)."""
+    o = shell(src, lambda q: True, 0.0, sw, mat, name); objs[slot].append(o)
+    o.data.transform(rig.matrix_world.inverted() @ bpy.data.objects[src].matrix_world); o.parent = rig; o.parent_type = 'OBJECT'
+    o.matrix_parent_inverse.identity(); o.matrix_basis.identity()
+    zs = [v.co.z for v in o.data.vertices]; xs = [v.co.x for v in o.data.vertices]; uv = o.data.uv_layers.active.data
+    for l in o.data.loops:
+        q = o.data.vertices[l.vertex_index].co
+        uv[l.index].uv = swatch_uv(sw, (q.x - min(xs)) / (max(xs) - min(xs)), (q.z - min(zs)) / (max(zs) - min(zs)))
+    o.vertex_groups.clear(); o.vertex_groups.new(name='chest').add(range(len(o.data.vertices)), 1.0, 'REPLACE')
