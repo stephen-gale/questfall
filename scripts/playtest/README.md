@@ -1,0 +1,27 @@
+# The playtest and its log
+
+`log.json` says what has been tested: each zone and class, the day, the commit, how many runs and what they found. With each
+goes a print of what the test depended on (a zone's layout, mobs, guardian, quests and models; a class's moves, talents and
+sets), so the log knows what has changed since.
+
+**Before any test:** `npm run playtest:due` (half a minute; `-- play` for one check). Test only what it lists. **After:** write the results in and commit
+the log with the change:
+
+    npm run playtest:build
+    Z=westfall,redridge OUT=/tmp/a.jsonl node /tmp/playtest/play.mjs
+    npm run playtest:add -- play /tmp/a.jsonl
+
+| Check | What it does | Run |
+|---|---|---|
+| `walk` | follows the arrow on foot to every camp, landmark, chest and pass | `walk.mjs`; `Z=` zones |
+| `play` | every class in a zone: board, flight, a quest, the guardian, home, hand-in | `play.mjs`; `Z=`, `CL=` classes, `LV=`, `SEED=`, `HOW=green\|blue\|first\|second` |
+| `classPlay` | a changed class in a spread of eight zones | the same, `CL=` that class |
+| `rift` | whole Nether Rifts | `rift.mjs`; `CL=`, `TIERS=1,5,10`, `N=` |
+| `screen` | a zone in a browser: every kind of mob, landmark and the guardian; errors and missing files | `node screen.cjs`; `Z=` |
+| `buttons` | a class's buttons pressed in a browser | `node screen.cjs`; `CLS=` |
+
+- `PART=0/4` to `3/4` splits any of them; `OUT=` is the results file. The browser ones play `dist/` (`npx vite build` first, and `playtest:build`).
+- `memory.cjs` prints what the page holds as it goes from zone to zone: it should level off.
+- "Shared code changed" means `sim.ts` or the view changed, which no zone or class owns: test what the change touches, or three zones with every class.
+- One seed is luck: three or more (`SEED=`) before calling a fight too hard. Don't run browsers beside the plays.
+- Log only whole runs (every class for `play`), and only on the commit they ran on.

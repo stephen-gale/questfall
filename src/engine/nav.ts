@@ -4,7 +4,7 @@
 // In the forest, anything in a chunk can walk straight to any path point in that chunk (ridges and the areas' walls
 // only run along chunk borders), and the paths join the chunks; inside an area, the way is a walk over its open cells,
 // and its passages join it to the trails that end at its mouths.
-import { CELL, CHUNKS, WORLD, dungeonAt, obstaclesNear, standable, type Cave, type Zone } from './world';
+import { CELL, CHUNKS, WORLD, collide, dungeonAt, obstaclesNear, standable, type Cave, type Zone } from './world';
 import type { Vec } from './types';
 
 interface Graph { pts: Vec[]; adj: [number, number][][]; byChunk: Map<string, number[]>; ends: Map<Cave, number[]> }
@@ -45,13 +45,13 @@ function graph(z: Zone): Graph {
 }
 
 /** An area's open cells as a grid (1 = open), for walking over quickly. */
-const grids = new WeakMap<Cave, { x0: number; z0: number; w: number; h: number; open: Uint8Array }>();
+const grids = new WeakMap<Cave, { x0: number; z0: number; w: number; h: number; open: Uint8Array; seen: Uint8Array }>(); // (seen: looked over for rock, `wayRound`)
 function gridOf(dg: Cave) {
   let g = grids.get(dg);
   if (g) return g;
   const b = dg.box, w = b.cx1 - b.cx0 + 1, h = b.cz1 - b.cz0 + 1, open = new Uint8Array(w * h);
   for (const k of dg.open) { const [cx, cz] = k.split(',').map(Number); if (cx >= b.cx0 && cx <= b.cx1 && cz >= b.cz0 && cz <= b.cz1) open[(cz - b.cz0) * w + cx - b.cx0] = 1; }
-  g = { x0: b.cx0, z0: b.cz0, w, h, open };
+  g = { x0: b.cx0, z0: b.cz0, w, h, open, seen: new Uint8Array(w * h) };
   grids.set(dg, g);
   return g;
 }
@@ -134,6 +134,29 @@ export function route(z: Zone, from: Vec, targets: Vec[]): { target: Vec; way: V
     }
   }
   return out;
+}
+
+const LOOK = 30, BODY = 0.5, SHOVE = 0.8; // (m of the way looked over; a body; how far off a cell's middle the rock may push it)
+/** The way on foot past the mountains round a zone's edge, which come down over ground the cells call open: any cell just
+ *  ahead with rock standing on it is closed for good and the way found again. (Only as it's come to, a few cells at a
+ *  time: going over a whole zone's edge at once would lay out its neighbours too.) */
+export function wayRound(z: Zone, seed: number, from: Vec, targets: Vec[]): ReturnType<typeof route> {
+  let r = route(z, from, targets);
+  for (let tries = 0; r && tries < 40; tries++) {
+    const dg = areaAt(z, from), last = r.way.length - 1;
+    if (!dg) return r;
+    const g = gridOf(dg), cell = (p: Vec) => (Math.floor(p.z / CELL) - g.z0) * g.w + Math.floor(p.x / CELL) - g.x0;
+    const shut = r.way.find((p, k) => {
+      if (k === last || dist(p, from) > LOOK || areaAt(z, p) !== dg || g.seen[cell(p)]) return false;
+      const v = { ...p }; collide(seed, v, BODY); g.seen[cell(p)] = 1; return dist(v, p) > SHOVE;
+    });
+    if (!shut || !g.open[cell(shut)]) return r;
+    const k = cell(shut); g.open[k] = 0;
+    const next = route(z, from, targets);
+    if (!next) { g.open[k] = 1; return r; } // (the only way there is)
+    r = next;
+  }
+  return r;
 }
 
 /** A point some way along a route (for the arrow to point at: down the way, not at a corner just behind you). */

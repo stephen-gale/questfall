@@ -20,7 +20,7 @@ import { markMobs, type MarkKind } from './landmarks';
 import { pointsAt, talentBonuses, TALENT_LEVEL, DIFFICULTY, EASY, NORMAL, crushing, glancing, hitTable, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
 import { SET_PULL, setBonusesOf, type SetBonus } from './sets';
 import { holds, BASE_OF, LOOT, isCaster, epicItem, epicsLeft, heldBracket, setTier, type Item, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
-import { along, detour, route, townWay } from './nav';
+import { along, detour, route, townWay, wayRound } from './nav';
 import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
 import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
@@ -2241,7 +2241,7 @@ function wayTo(s: State, targets: Vec[]): { at: Vec; target: Vec } | null {
   const z = zone(s.worldSeed), p = s.player.pos;
   if (!targets.length) return null;
   if (z.kind === 'town') { const w = townWay(z, s.worldSeed, p, targets, 12); if (w) return w; } // (round the city's houses)
-  const r = route(z, p, targets);
+  const r = wayRound(z, s.worldSeed, p, targets);
   if (!r) return { at: { ...targets[0] }, target: { ...targets[0] } };
   return { at: detour(z, p, along(p, r.way, 12)), target: { ...r.target } };
 }

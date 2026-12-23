@@ -9,7 +9,10 @@
     "preview": "vite preview --host",
     "test": "vitest run --testTimeout=30000",
     "shot": "npm run build && python3 -I scripts/shot.py",
-    "showcase": "python3 -I scripts/showcase.py"
+    "showcase": "python3 -I scripts/showcase.py",
+    "playtest:due": "npx rolldown scripts/playtest/log.ts --platform node --format esm -o /tmp/playtest/log.mjs --logLevel silent && node /tmp/playtest/log.mjs due",
+    "playtest:add": "npx rolldown scripts/playtest/log.ts --platform node --format esm -o /tmp/playtest/log.mjs --logLevel silent && node /tmp/playtest/log.mjs add",
+    "playtest:build": "for f in play walk rift; do npx rolldown scripts/playtest/$f.ts --platform node --format esm -o /tmp/playtest/$f.mjs --logLevel silent; done; npx rolldown scripts/playtest/log.ts --platform node --format esm -o /tmp/playtest/log.mjs --logLevel silent && node /tmp/playtest/log.mjs bosses > /tmp/playtest/boss.json"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",
