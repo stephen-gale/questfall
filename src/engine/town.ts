@@ -7,6 +7,7 @@
 import type { Vec } from './types';
 import { rand } from './rng';
 import { OVERLOOK } from './tuning';
+import { settleBits, type Settle } from './settlements';
 
 /** How big the pack's pieces are drawn: a wall section 8 m long and 4.4 m high, a cottage about 3.7 m tall. */
 export const TOWN_SCALE = 4;
@@ -103,6 +104,8 @@ export const SETTLEMENT = { wide: 48, deep: 32 };
  *  posts where their gates would be. */
 export const WALLED: Record<string, boolean> = { barrens: true, swamp: true, forest: true, desert: true, snow: true, epl: true,
   dustwallow: true, wetlands: true, blastedlands: true, badlands: true, durotar: true };
+/** How many things stand about between a settlement's houses. */
+const SETTLE_BITS = 22;
 /** What's being laid out: your city, a wild zone's settlement, or the camp pitched at a dungeon's way in. */
 export type TownKind = 'city' | 'settlement' | 'camp';
 
@@ -180,11 +183,13 @@ export function gateAt(c: Vec, side: Side, toward: Vec, wide = TOWN.wide, deep =
  *  `deep`. The city: only its grand north gate (the others walled up), barracks and an archery range by the
  *  north wall (where talents are learnt), watchtowers along the walls, more of everything, no quest givers. A settlement:
  *  its gates open, a well, a few homes and a building or two, and three quest givers about its square. */
-export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'city', looks?: string[], walled = true): Town {
+export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'city', looks?: string[], walled = true, settle?: Settle): Town {
   const shut = kind === 'city', city = kind === 'city', walls = city || walled;
   const pick = <T,>(list: T[]) => list[Math.min(list.length - 1, Math.floor(r() * list.length))];
   const picked = pick(['blue', 'red', 'green', 'yellow'] as const), hamlet = pick(kind === 'city' ? NAMES : HAMLETS);
-  const colour = kind === 'city' ? 'blue' : picked, name = kind === 'city' ? CITY_NAME : hamlet; // (the city's own: always the same)
+  const colour = kind === 'city' ? 'blue' : settle?.banner ?? picked, name = kind === 'city' ? CITY_NAME : hamlet; // (the city's own: always the same)
+  /** What its buildings are painted in (a settlement's own style: settlements.ts), and what its walls' kinds end in. */
+  const paint = settle?.style ?? colour, own = settle ? `_${settle.style}` : '';
   const { seg } = TOWN, S = TOWN_SCALE, pieces: Piece[] = [], big = wide * deep / (32 * 24);
   const gates = sides.map(s => ({ side: s.side, at: gateAt(mid, s.side, s.toward, wide, deep) }));
   const x0 = mid.x - wide / 2, x1 = mid.x + wide / 2, z0 = mid.z - deep / 2, z1 = mid.z + deep / 2;
@@ -206,7 +211,11 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       // (The city's north gate stands open: the road on to Elwin Forest, forwards, Steve 2026-12-17.)
       const open = gate && (!shut || side === 'n');
       if (gate && side === 's' && !shut) continue;
-      pieces.push({ kind: gate && !(shut && side === 's') ? (open ? 't_gate' : 't_gate_shut') : 't_wall', ...at, rot: ns ? 0 : Math.PI / 2, scale: S, r: 0, ...(side === 's' ? { sy: 0.4 } : {}) });
+      if (settle?.stakes && !gate) {
+        // (A palisade: two lengths of stakes to a section. The pack's fence stands to one side of its middle, so it's set back by as much.)
+        const rot = ns ? Math.PI / 2 : 0;
+        for (const f of [-seg / 4, seg / 4]) pieces.push({ kind: `t_wallstakes${own}`, x: (ns ? at.x + f : at.x) + Math.cos(rot) * S, z: (ns ? at.z : at.z + f) - Math.sin(rot) * S, rot, scale: S, r: 0, sy: side === 's' ? 0.8 : 1.6 });
+      } else pieces.push({ kind: gate && !(shut && side === 's') ? (open ? `t_gate${own}` : 't_gate_shut') : `t_wall${own}`, ...at, rot: ns ? 0 : Math.PI / 2, scale: S, r: 0, ...(side === 's' ? { sy: 0.4 } : {}) });
       for (let f = -seg / 2; f <= seg / 2; f += 1.6) {
         if (open && Math.abs(f) < 2.4) continue; // (the way through)
         pieces.push({ kind: '_wall', x: ns ? at.x + f : at.x, z: ns ? at.z : at.z + f, rot: 0, scale: 1, r: 1 });
@@ -235,7 +244,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) {
     if (!walls) { r(); continue; } // (an open settlement: no towers)
     const w = z === z0 && watch.includes(x);
-    pieces.push(w ? { kind: `t_watch_${colour}`, x, z, rot: square(x, z), scale: S, r: 2.2 } : { kind: `t_tower_${colour}`, x, z, rot: r() * 6.28, scale: S, r: 2, ...(z === z1 ? { sy: 0.45 } : {}) });
+    if (settle?.stakes && !w) { r(); continue; } // (a palisade: its one watchtower, no stone ones)
+    pieces.push(w ? { kind: `t_watch_${paint}`, x, z, rot: square(x, z), scale: S, r: 2.2 } : { kind: `t_tower_${paint}`, x, z, rot: r() * 6.28, scale: S, r: 2, ...(z === z1 ? { sy: 0.45 } : {}) });
   }
   // (The city: watchtowers along its north and side walls too, every other joint, clear of the gates.)
   if (city) for (const side of ['n', 'w', 'e'] as Side[]) {
@@ -302,15 +312,16 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     }
   };
   const put = (kind: string, near: Vec | null, spread: number, tries = 60) => {
-    const rr = kind === 'tent' ? 1.7 : kind === 'fire' ? 0.8 : SIZE[kind];
+    const rr = kind === 'tent' ? 1.7 : kind === 'hide' ? 2.5 : kind === 'fire' ? 0.8 : SIZE[kind];
     for (let k = 0; k < tries; k++) {
       const p = near ? { x: near.x + (r() - 0.5) * spread * 2, z: near.z + (r() - 0.5) * spread * 2 } : { x: x0 + r() * wide, z: z0 + r() * deep };
       if (!room(p, rr)) continue;
       placed.push({ ...p, rr });
       // (Square to the walls: facing the nearest street, to the nearest quarter turn; Steve 2026-12-18: none askew.)
       const rot = Math.round(face(p) / (Math.PI / 2)) * (Math.PI / 2);
+      if (kind === 'hide') { pieces.push({ kind: 'lm_hidetent', ...p, rot, scale: 1.1, r: 2.1 }); return true; }
       if (kind === 'tent' || kind === 'fire') { pieces.push(kind === 'tent' ? { kind: 't_tent', ...p, rot, scale: S * BUILDING, r: rr * 0.8 } : { kind: 'lm_firepit', ...p, rot: 0, scale: 1, r: 0 }); if (kind === 'tent') clutter(p, rot, rr); return true; }
-      pieces.push({ kind: `t_${kind}_${colour}`, ...p, rot, scale: S * BUILDING * (GROW[kind] ?? 1), r: FOOT[kind] ? 0 : rr * 0.85, ...(GROW[kind] ? { sy: GROW_TALL } : {}) });
+      pieces.push({ kind: `t_${kind}_${paint}`, ...p, rot, scale: S * BUILDING * (GROW[kind] ?? 1), r: FOOT[kind] ? 0 : rr * 0.85, ...(GROW[kind] ? { sy: GROW_TALL } : {}) });
       solid(kind, p, rot);
       clutter(p, rot, rr);
       return true;
@@ -342,7 +353,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     const extras = big >= 3
       ? ['blacksmith', 'church', 'lumbermill', 'windmill', ...Array.from({ length: Math.round(big * 4.5) }, (_, k) => (k % 2 ? 'home_a' : 'home_b'))]
       : city ? ['home_a', 'home_b', 'home_a', 'home_b', pick(['blacksmith', 'church', 'lumbermill', 'blacksmith']), 'home_a', r() < 0.4 ? 'windmill' : 'home_b', 'home_a', 'home_b']
-        : ['market', 'home_b', 'home_a', 'home_b', pick(['church', 'lumbermill', 'windmill', 'blacksmith', 'blacksmith']), 'home_a'];
+        : ['market', 'home_b', 'home_a', 'home_b', settle?.big ?? pick(['church', 'lumbermill', 'windmill', 'blacksmith', 'blacksmith']), 'home_a', ...Array<string>(settle?.tents ?? 0).fill('hide')];
     // (A settlement's first, its market (the only place to sell, Steve 2026-12-18), given every chance to fit. No tavern:
     // the city's is the only one (Steve 2026-12-20).)
     extras.forEach((k, n) => put(k, null, 0, big >= 3 ? 120 : !city && n < 2 ? 400 : 30));
@@ -458,6 +469,22 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   // (No one stands there now: every quest comes from and goes back to the board in the city (Steve 2026-12-20). The spots
   // are kept, and the draw from `gr`, so the rest of the settlement is laid out as it was.)
   givers.forEach(() => { void looks; giverKinds.splice(Math.floor(gr() * giverKinds.length), 1); });
+  // What stands about between the houses, from the zone's own country (settlements.ts): trees and the like out by its
+  // edges, the small things anywhere clear of the paths, the doors and the flight master's way out. (After everything
+  // else, on `gr`: it moves nothing.)
+  if (settle) {
+    const bits = settleBits(settle.style), way = [{ x: fat.x + Math.sin(fface) * OUTWARD, z: fat.z + Math.cos(fface) * OUTWARD }, ...(roost ? [{ x: roost.at.x + Math.sin(roost.face) * OUTWARD, z: roost.at.z + Math.cos(roost.face) * OUTWARD }] : [])];
+    const from = [fat, ...(roost ? [roost.at] : [])];
+    for (let n = 0, k = 0; n < SETTLE_BITS && k < 500; k++) {
+      const [bit, scale, rad, edge] = bits[n % bits.length], p = { x: x0 + 1.7 + gr() * (wide - 3.4), z: z0 + 1.7 + gr() * (deep - 3.4) };
+      if (edge && Math.min(p.x - x0, x1 - p.x, p.z - z0, z1 - p.z) > 6) continue;
+      if (edge && p.z > c.z + 4) continue; // (nothing tall between the camera and the square)
+      if (!room(p, Math.max(0.5, rad)) || way.some((w, i) => segDist(p, from[i], w) < rad + 1)) continue;
+      if (folk.some(f => !f.walk && Math.hypot(f.at.x - p.x, f.at.z - p.z) < rad + 1)) continue;
+      pieces.push({ kind: bit, ...p, rot: gr() * 6.28, scale: scale * (0.9 + gr() * 0.2), r: rad });
+      placed.push({ ...p, rr: Math.max(0.5, rad) }); n++;
+    }
+  }
   // The city's one quest giver, the gate warden (HERALD): just inside the grand north gate, a guard who sends a new
   // character, back from their trainer, on to Goldenshire (by the road through the gate, or by gryphon). (No random
   // numbers: the rest of the city as it was.)

@@ -1,6 +1,6 @@
 // The later skills (skills.ts): every one learnt, paid for and doing what it's made of, and what sets the classes apart.
 import { describe, expect, it } from 'vitest';
-import { inRangeFor, newGame, setStyle, step } from './sim';
+import { chargesLeft, inRangeFor, newGame, setStyle, step } from './sim';
 import { abilityFigure, mods } from './talents';
 import { CLASSES, isRanged, kitOf, ratingFor, type ClassId, type Item, type Style } from './loot';
 import { ABILITIES, ENEMIES, TICK, rankLevels, type AbilityId, type EnemyType } from './tuning';
@@ -52,7 +52,9 @@ describe('the later skills', () => {
       const one = run(w, 0, id);
       expect(one.events.some(e => e.type === 'ability' && e.id === id), id).toBe(true);
       if (k.rage >= 0) expect(one.s.player.rage, id).toBeLessThanOrEqual(100 - k.rage + 1); else expect(one.s.player.rage, id).toBeGreaterThan(0);
-      if (k.cooldown) expect(run({ ...one.s, player: { ...one.s.player, rage: 100, action: { kind: 'none' } } }, 0, id).events.some(e => e.type === 'noRage'), id).toBe(true);
+      // (One with charges has another left; with none, it waits.)
+      expect(chargesLeft(one.s.player, mods(one.s), id), id).toBe(k.cooldown ? (k.charges ?? 1) - 1 : 1);
+      if (k.cooldown && !k.charges) expect(run({ ...one.s, player: { ...one.s.player, rage: 100, action: { kind: 'none' } } }, 0, id).events.some(e => e.type === 'noRage'), id).toBe(true);
       const r = run(one.s, 1.2), e = r.s.enemies[0];
       expect(r.events.concat(one.events).some(x => x.type === 'skill' && x.id === id), id).toBe(true);
       if (k.damage || k.ground?.damage) expect(hits(r.events.concat(one.events)).length, id).toBeGreaterThan(0);
@@ -67,7 +69,7 @@ describe('the later skills', () => {
   it('several at once: a burst takes in everything near, Avenger\'s Shield no more than its four', () => {
     const ring: [number, number][] = [[0, -2], [1.5, -1], [-1.5, -1], [1, 2], [-1, 2], [0, 3]];
     const n = (cls: ClassId, id: SkillId) => new Set(hits(run(fight(cls, 60, ring), 0.5, id).events).filter(e => e.kind !== 'strike').map(e => e.id)).size;
-    expect(n('knight', 'whirlwind')).toBe(6); expect(n('paladin', 'avengersshield')).toBe(4);
+    expect(n('mage', 'coneofcold')).toBe(6); expect(n('paladin', 'avengersshield')).toBe(4);
   });
   it('what falls takes a moment to land, where the target stood', () => {
     const s = fight('mage', 60, [[0, -8]]); s.player.shotT = 9;

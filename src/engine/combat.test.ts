@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { petOut, cycleTargets, mobAvoid, setStyle } from './sim';
 import { crushing, glancing, CLASS_TALENTS, RUN, dealtBy, mobScale, TALENTS, canLearn, pointsAt, talent, mods, abilityFigure, rankGain, talentFx, validTalents } from './talents';
 import { type ClassId, CLASSES, kitOf, ratingFor, stylesOf, type Item } from './loot';
-import { ARPG, ATTACKERS, CAST, spellOf, TWIN, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, ABILITIES, ABILITY_IDS, AUTO, CHARGE, DEFENCE, ENEMIES, GCD, MOUNT_LEVEL, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, WEAPON_TYPES, DEMON_IDS, demonLevel, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
+import { ARPG, ATTACKERS, CAST, spellOf, TWIN, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, ABILITY_SCALE, ABILITIES, ABILITY_IDS, AUTO, CHARGE, DEFENCE, ENEMIES, GCD, MOUNT_LEVEL, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, WEAPON_TYPES, DEMON_IDS, demonLevel, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
 import type { Enemy, GameEvent, State } from './types';
 import { lv, newGame, O, arena, run, secs, sure, at, press, defencePct } from './testkit';
 
@@ -218,11 +218,11 @@ describe('abilities', () => {
   });
 
   it('Heroic Strike: a blow of its own at once (more damage), paid when used, on the global cooldown; it gives no rage', () => {
-    const s = sure(at(4, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.enemies[0].cd = 99; s.player.rage = 50;
+    const s = sure(at(4, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.enemies[0].cd = 99; s.player.rage = 50; s.player.swingT = 9;
     const r = run(s, secs(0.5), k => ({ strike: k === 0, ability: k === 0 ? 'heroic' : null }));
     const hit = r.events.find(e => e.type === 'hit') as { damage: number; kind: string };
     expect(hit.kind).toBe('heroic');
-    expect(hit.damage).toBe(Math.round((AUTO.shield.damage + 43 * ABILITIES.heroic.bonus) * dealtBy(s.level - 3, s.level) * mods(s).out));
+    expect(hit.damage).toBe(Math.round((AUTO.shield.damage + 43 * ABILITY_SCALE.shield * ABILITIES.heroic.bonus) * dealtBy(s.level - 3, s.level) * mods(s).out));
     expect(r.s.player.rage).toBeCloseTo(50 - ABILITIES.heroic.rage);
     // Out of reach, nothing (and nothing paid).
     const far = sure(at(4, ['brute', 0, -9])); far.player.rage = 50;
@@ -233,10 +233,10 @@ describe('abilities', () => {
     expect(run(p, secs(0.5), k => ({ strike: k === 0 })).s.player.rage).toBeCloseTo(RAGE.swing * AUTO.shield.speed * ARPG.swing);
   });
 
-  it('Cleave: the next main-hand swing hits two (more with Improved Cleave)', () => {
-    const make = (cleave = 0) => { const s = sure(at(ABILITIES.cleave.level, ['goblin', 0, -1.3], ['goblin', 1, -1], ['goblin', -1, -1])); s.enemies.forEach(e => { e.hp = 999; e.cd = 99; }); s.player.rage = 50; if (cleave) s.fx = { ...s.fx, ...talentFx({ cleave }) }; return s; };
+  it('Cleave: a blow that hits several (more with Improved Cleave)', () => {
+    const make = (cleave = 0) => { const s = sure(at(ABILITIES.cleave.level, ['goblin', 0, -1.3], ['goblin', 1, -1], ['goblin', -1, -1], ['goblin', 0.6, -1.5], ['goblin', -0.6, -1.5], ['goblin', 0, -1.8])); s.enemies.forEach(e => { e.hp = 999; e.cd = 99; }); s.player.rage = 50; if (cleave) s.fx = { ...s.fx, ...talentFx({ cleave }) }; return s; };
     const hits = (s: State) => run(s, secs(0.5), k => ({ strike: k === 0, ability: k === 0 ? 'cleave' : null })).events.filter(e => e.type === 'hit' && e.kind === 'cleave').length;
-    expect(hits(make())).toBe(2); expect(hits(make(1))).toBe(3);
+    expect(hits(make())).toBe(ABILITIES.cleave.targets); expect(hits(make(1))).toBe(ABILITIES.cleave.targets + 1);
   });
 
   it('no global cooldown, as Diablo\'s (Steve 2026-12-20): an ability straight after another', () => {
@@ -271,7 +271,7 @@ describe('abilities', () => {
   });
 
   it('Thunder Clap: damage to everything near you and slowed attacks; a short cooldown', () => {
-    const s = sure(at(ABILITIES.thunderclap.level, ['goblin', 0, -2], ['brute', 3, 1], ['goblin', 0, 8])); s.enemies.forEach(e => { e.hp = 999; e.cd = 99; }); s.player.rage = 60;
+    const s = sure(at(ABILITIES.thunderclap.level, ['goblin', 0, -2], ['brute', 3, 1], ['goblin', 0, 8])); s.enemies.forEach(e => { e.hp = 999; e.cd = 99; }); s.player.rage = 60; s.player.swingT = 9;
     const r = run(s, secs(THUNDERCLAP.windup + 0.1), press('thunderclap'));
     expect(r.events.filter(e => e.type === 'hit' && e.kind === 'clap')).toHaveLength(2);
     expect(r.s.enemies[0].slow).toBeGreaterThan(5); expect(r.s.enemies[2].slow).toBe(0);

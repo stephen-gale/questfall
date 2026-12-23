@@ -26,6 +26,8 @@ each decision is in `docs/design.md`.
    "every wild zone has a small settlement").
 8. Inside: a flight master and his gryphon, a market, at least four buildings. No quest
    givers and no inn: both are the city's alone (2026-12-20).
+   Its look suits the zone (2026-12-23): a row in `SETTLES` (`src/engine/settlements.ts`) gives its paint, banners, big
+   building, tents, palisade and what stands about it. The same houses everywhere, repainted: no other house models.
 
 ### Roads
 9. **Roads stop only at a landmark, the lair, a pass or a gate. Never abruptly** (2026-12-19; `maps.test.ts`, "roads

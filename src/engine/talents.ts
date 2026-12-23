@@ -4,6 +4,8 @@
 // All numbers here; their effects are read through mods() below.
 import { MAX_LEVEL, pace, ARPG, ABILITIES, ABILITY_SCALE, AUTO, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, PASSIVES, TRAINED, TWIN, ownMove, rankLevels, RANK, LEVELLING, ZONE_LEVEL, QUEST, type AbilityId, type EnemyType, type Ground, type PetFamily, type RageAbility } from './tuning';
 import { IDENTITY, skillOf, strikes } from './skills';
+import type { SetBonus } from './sets';
+import { CLASS_TALENTS, TREE_NAMES, TALENTS, ARCHER_TALENTS, MAGE_TALENTS, ROGUE_TALENTS, PRIEST_TALENTS, WARLOCK_TALENTS, PALADIN_TALENTS, SHAMAN_TALENTS, DRUID_TALENTS } from './talentTrees';
 import { GUARDIANS, GUARDIAN_IDS, type GuardianId } from './guardians';
 import type { Recent, State } from './types';
 import type { DungeonKind } from './world';
@@ -46,6 +48,20 @@ export interface Effects {
   rapidfire?: number; // +fraction Rapid Fire damage (Improved Overpower's)
   barrage?: number; // 1: Rapid Fire hits everything near the target (Sweeping Strikes')
   trapHeal?: number; // Frost Trap springing heals this fraction of max health (Fervour's)
+  // The class trees' own (talentTrees.ts)
+  regenRes?: number; // +fraction to how fast Energy, Focus or Mana comes back
+  critRage?: number; // resource back on a crit
+  killRage?: number; // and on a kill
+  killCd?: number; // a kill takes this many seconds off every cooldown
+  dots?: number; // +fraction damage over time
+  dotLeech?: number; // the share of damage over time that heals you
+  slowDamage?: number; // +fraction damage to slowed enemies
+  stunDamage?: number; // to stunned ones
+  lowDamage?: number; // to those under a third of their health
+  shieldDamage?: number; // while a shield is on you
+  guard?: number; // +fraction to what Power Word: Shield holds
+  pet?: number; // +fraction pet, demon or totem damage
+  petHp?: number; // and its health
 }
 export type Effect = keyof Effects;
 
@@ -54,160 +70,25 @@ export interface Talent {
   tier: number; col: number; // its row (0 at the top) and column: 0 offence, 1 defence and health, 2 movement and the rest
   fx: Effects; // per rank
   level?: number; // a new ability (one rank): only from this character level
+  /** What it does to some of your moves, a rank: more damage, a shorter cooldown (fractions), more charges, and a share of
+   *  your health healed as they land. */
+  mod?: { skills: AbilityId[]; damage?: number; cooldown?: number; charges?: number; heal?: number };
+  /** What it adds as one of your skills lands, as a class set's (sets.ts): a burst, its damage over time spread, burning
+   *  ground, enemies dragged in. */
+  bonus?: Omit<SetBonus, 'at' | 'line'>;
 }
 
-/** The Warrior's talent tree: rows of three, a choice of how to play (hit harder, last longer, get about faster). A row
- *  opens once ROW_POINTS per row above it are spent in the rows above, so everything on a row opens at the same level
- *  (abilities are learned by level, not here). Talents can be bought up to a few ranks; none needs another
- *  (Steve 2026-12-23: "All talents on the same row should be available at the same time"). */
-export const TALENTS: Talent[] = [
-  { id: 'cruelty', name: 'Cruelty', text: '+2% chance to crit', max: 5, tier: 0, col: 0, fx: { crit: 0.02 } },
-  { id: 'toughness', name: 'Toughness', text: '+8 max health', max: 5, tier: 0, col: 1, fx: { hp: 8 } },
-  { id: 'fleet', name: 'Fleet Foot', text: '+3% move speed', max: 5, tier: 0, col: 2, fx: { move: 0.03 } },
-  { id: 'flurry', name: 'Flurry', text: '+4% attack speed', max: 5, tier: 1, col: 0, fx: { haste: 0.04 } },
-  { id: 'shieldMastery', name: 'Shield Mastery', text: '+2% chance to block', max: 5, tier: 1, col: 1, fx: { block: 0.02 } },
-  { id: 'focusedRage', name: 'Focused Rage', text: 'Abilities cost 1 less rage', max: 3, tier: 1, col: 2, fx: { rageCost: 1 } },
-  { id: 'cleave', name: 'Improved Cleave', text: 'Cleave hits one more enemy', max: 3, tier: 2, col: 0, fx: { cleave: 1 } },
-  { id: 'bloodCraze', name: 'Blood Craze', text: 'Heal 1 per hit', max: 5, tier: 2, col: 1, fx: { leech: 1 } },
-  { id: 'impCharge', name: 'Improved Charge', text: 'Charge cooldown 8% shorter', max: 5, tier: 2, col: 2, fx: { chargeCd: 0.08 } },
-  { id: 'impale', name: 'Impale', text: 'Crits deal +20% more', max: 5, tier: 3, col: 0, fx: { critDamage: 0.2 } },
-  { id: 'shockwave', name: 'Shockwave', text: 'Charge stuns everything near where you land for 0.5 s', max: 3, tier: 3, col: 1, fx: { shock: 0.5 } },
-  { id: 'impOverpower', name: 'Improved Overpower', text: 'Overpower deals +15% more', max: 3, tier: 3, col: 2, fx: { overpower: 0.15 } },
-  { id: 'battleFury', name: 'Battle Fury', text: '+5% damage while at half rage or more', max: 3, tier: 4, col: 0, fx: { rageDamage: 0.05 } },
-  { id: 'fervour', name: 'Fervour', text: 'Thunder Clap heals 5% of max health', max: 3, tier: 4, col: 1, fx: { rageHeal: 0.05 } },
-  { id: 'momentum', name: 'Momentum', text: 'Charge deals +12% more', max: 5, tier: 4, col: 2, fx: { chargeDamage: 0.12 } },
-  { id: 'executioner', name: 'Executioner', text: '+4% damage', max: 5, tier: 5, col: 0, fx: { damage: 0.04 } },
-  { id: 'unbreakable', name: 'Unbreakable', text: '+10 max health, +1% chance to block', max: 5, tier: 5, col: 1, fx: { hp: 10, block: 0.01 } },
-  { id: 'sweep', name: 'Sweeping Strikes', text: 'Overpower hits everything around you, +10% damage', max: 3, tier: 5, col: 2, fx: { sweep: 1, overpower: 0.1 } },
-];
-/** The Archer's: the Knight's tree slot for slot, each talent the same kind of thing for her moves (rage is Focus;
- *  shields and parrying are dodging; Cleave, Charge, Overpower and Thunder Clap are Multi-Shot, Concussive Shot, Rapid Fire and
- *  Frost Trap). Toughness, Fleet Foot and Blood Craze are the same talents. */
-export const ARCHER_TALENTS: Talent[] = [
-  { id: 'lethalShots', name: 'Lethal Shots', text: '+2% chance to crit', max: 5, tier: 0, col: 0, fx: { crit: 0.02 } },
-  { id: 'toughness', name: 'Toughness', text: '+8 max health', max: 5, tier: 0, col: 1, fx: { hp: 8 } },
-  { id: 'fleet', name: 'Fleet Foot', text: '+3% move speed', max: 5, tier: 0, col: 2, fx: { move: 0.03 } },
-  { id: 'swiftShots', name: 'Swift Shots', text: '+4% attack speed', max: 5, tier: 1, col: 0, fx: { haste: 0.04 } },
-  { id: 'evasion', name: 'Evasion', text: '+2% chance to dodge', max: 5, tier: 1, col: 1, fx: { dodge: 0.02 } },
-  { id: 'focusedAim', name: 'Focused Aim', text: 'Abilities cost 1 less Focus', max: 3, tier: 1, col: 2, fx: { rageCost: 1 } },
-  { id: 'impMultishot', name: 'Improved Multi-Shot', text: 'Multi-Shot hits one more enemy', max: 3, tier: 2, col: 0, fx: { multishot: 1 } },
-  { id: 'bloodCraze', name: 'Blood Craze', text: 'Heal 1 per hit', max: 5, tier: 2, col: 1, fx: { leech: 1 } },
-  { id: 'impConcussive', name: 'Improved Concussive Shot', text: 'Concussive Shot cooldown 8% shorter', max: 5, tier: 2, col: 2, fx: { concCd: 0.08 } },
-  { id: 'mortalShots', name: 'Mortal Shots', text: 'Crits deal +20% more', max: 5, tier: 3, col: 0, fx: { critDamage: 0.2 } },
-  { id: 'entrapment', name: 'Entrapment', text: 'Frost Trap stuns what it catches for 0.5 s', max: 3, tier: 3, col: 1, fx: { trapStun: 0.5 } },
-  { id: 'impRapidFire', name: 'Improved Rapid Fire', text: 'Rapid Fire deals +15% more', max: 3, tier: 3, col: 2, fx: { rapidfire: 0.15 } },
-  { id: 'huntersFury', name: "Hunter's Fury", text: '+5% damage while at half Focus or more', max: 3, tier: 4, col: 0, fx: { rageDamage: 0.05 } },
-  { id: 'frostWard', name: 'Frost Ward', text: 'Frost Trap heals 5% of max health when it springs', max: 3, tier: 4, col: 1, fx: { trapHeal: 0.05 } },
-  { id: 'concussiveForce', name: 'Concussive Force', text: 'Concussive Shot deals +12% more', max: 5, tier: 4, col: 2, fx: { concDamage: 0.12 } },
-  { id: 'marksman', name: 'Marksman', text: '+4% damage', max: 5, tier: 5, col: 0, fx: { damage: 0.04 } },
-  { id: 'survivalist', name: 'Survivalist', text: '+10 max health, +1% chance to dodge', max: 5, tier: 5, col: 1, fx: { hp: 10, dodge: 0.01 } },
-  { id: 'barrage', name: 'Barrage', text: 'Rapid Fire hits everything near the target, +10% damage', max: 3, tier: 5, col: 2, fx: { barrage: 1, rapidfire: 0.1 } },
-];
-/** The Mage's: the Archer's tree slot for slot (so the Knight's too), each under a Classic WoW mage talent's name (rage
- *  is Mana; Multi-Shot, Concussive Shot, Rapid Fire and Frost Trap are Arcane Missiles, Frostbolt, Ice Lance and Frost
- *  Nova). The same effects as the Archer's twins. Toughness, Fleet Foot and Blood Craze are the same talents. */
-export const MAGE_TALENTS: Talent[] = [
-  { id: 'criticalMass', name: 'Critical Mass', text: '+2% chance to crit', max: 5, tier: 0, col: 0, fx: { crit: 0.02 } },
-  { id: 'toughness', name: 'Toughness', text: '+8 max health', max: 5, tier: 0, col: 1, fx: { hp: 8 } },
-  { id: 'fleet', name: 'Fleet Foot', text: '+3% move speed', max: 5, tier: 0, col: 2, fx: { move: 0.03 } },
-  { id: 'netherwind', name: 'Netherwind Presence', text: '+4% attack speed', max: 5, tier: 1, col: 0, fx: { haste: 0.04 } },
-  { id: 'prismaticCloak', name: 'Prismatic Cloak', text: '+2% chance to dodge', max: 5, tier: 1, col: 1, fx: { dodge: 0.02 } },
-  { id: 'arcaneFocus', name: 'Arcane Focus', text: 'Spells cost 1 less Mana', max: 3, tier: 1, col: 2, fx: { rageCost: 1 } },
-  { id: 'impExplosion', name: 'Improved Arcane Missiles', text: 'Arcane Missiles hits one more enemy', max: 3, tier: 2, col: 0, fx: { multishot: 1 } },
-  { id: 'bloodCraze', name: 'Blood Craze', text: 'Heal 1 per hit', max: 5, tier: 2, col: 1, fx: { leech: 1 } },
-  { id: 'impFrostbolt', name: 'Improved Frostbolt', text: 'Frostbolt cooldown 8% shorter', max: 5, tier: 2, col: 2, fx: { concCd: 0.08 } },
-  { id: 'iceShards', name: 'Ice Shards', text: 'Crits deal +20% more', max: 5, tier: 3, col: 0, fx: { critDamage: 0.2 } },
-  { id: 'frostbite', name: 'Frostbite', text: 'Frost Nova freezes what it catches for 0.5 s', max: 3, tier: 3, col: 1, fx: { trapStun: 0.5 } },
-  { id: 'hotStreak', name: 'Fingers of Frost', text: 'Ice Lance deals +15% more', max: 3, tier: 3, col: 2, fx: { rapidfire: 0.15 } },
-  { id: 'arcanePower', name: 'Arcane Power', text: '+5% damage while at half Mana or more', max: 3, tier: 4, col: 0, fx: { rageDamage: 0.05 } },
-  { id: 'iceBarrier', name: 'Ice Barrier', text: 'Frost Nova heals 5% of max health', max: 3, tier: 4, col: 1, fx: { trapHeal: 0.05 } },
-  { id: 'piercingIce', name: 'Piercing Ice', text: 'Frostbolt deals +12% more', max: 5, tier: 4, col: 2, fx: { concDamage: 0.12 } },
-  { id: 'firePower', name: 'Fire Power', text: '+4% damage', max: 5, tier: 5, col: 0, fx: { damage: 0.04 } },
-  { id: 'arcaneFortitude', name: 'Arcane Fortitude', text: '+10 max health, +1% chance to dodge', max: 5, tier: 5, col: 1, fx: { hp: 10, dodge: 0.01 } },
-  { id: 'combustion', name: 'Shatter', text: 'Ice Lance bursts on everything near the target, +10% damage', max: 3, tier: 5, col: 2, fx: { barrage: 1, rapidfire: 0.1 } },
-];
-/** The Rogue's: the Warrior's tree slot for slot, under Classic WoW rogue talents' names (rage is Energy; Cleave,
- *  Charge, Overpower and Thunder Clap are Blade Flurry, Cheap Shot, Riposte and Fan of Knives). She has no shield, so
- *  blocking is dodging, as the Hunter's. Toughness, Fleet Foot and Blood Craze are the same talents. */
-export const ROGUE_TALENTS: Talent[] = [
-  { id: 'malice', name: 'Malice', text: '+2% chance to crit', max: 5, tier: 0, col: 0, fx: { crit: 0.02 } },
-  { id: 'toughness', name: 'Toughness', text: '+8 max health', max: 5, tier: 0, col: 1, fx: { hp: 8 } },
-  { id: 'fleet', name: 'Fleet Foot', text: '+3% move speed', max: 5, tier: 0, col: 2, fx: { move: 0.03 } },
-  { id: 'lightningReflexes', name: 'Lightning Reflexes', text: '+4% attack speed', max: 5, tier: 1, col: 0, fx: { haste: 0.04 } },
-  { id: 'deflection', name: 'Deflection', text: '+2% chance to dodge', max: 5, tier: 1, col: 1, fx: { dodge: 0.02 } },
-  { id: 'relentless', name: 'Relentless Strikes', text: 'Moves cost 1 less Energy', max: 3, tier: 1, col: 2, fx: { rageCost: 1 } },
-  { id: 'impBladeFlurry', name: 'Improved Blade Flurry', text: 'Blade Flurry hits one more enemy', max: 3, tier: 2, col: 0, fx: { cleave: 1 } },
-  { id: 'bloodCraze', name: 'Blood Craze', text: 'Heal 1 per hit', max: 5, tier: 2, col: 1, fx: { leech: 1 } },
-  { id: 'impCheapShot', name: 'Improved Cheap Shot', text: 'Cheap Shot cooldown 8% shorter', max: 5, tier: 2, col: 2, fx: { chargeCd: 0.08 } },
-  { id: 'lethality', name: 'Lethality', text: 'Crits deal +20% more', max: 5, tier: 3, col: 0, fx: { critDamage: 0.2 } },
-  { id: 'kidneyShot', name: 'Kidney Shot', text: 'Cheap Shot stuns everything near where you land for 0.5 s', max: 3, tier: 3, col: 1, fx: { shock: 0.5 } },
-  { id: 'impRiposte', name: 'Improved Riposte', text: 'Riposte deals +15% more', max: 3, tier: 3, col: 2, fx: { overpower: 0.15 } },
-  { id: 'aggression', name: 'Aggression', text: '+5% damage while at half Energy or more', max: 3, tier: 4, col: 0, fx: { rageDamage: 0.05 } },
-  { id: 'recuperate', name: 'Recuperate', text: 'Fan of Knives heals 5% of max health', max: 3, tier: 4, col: 1, fx: { rageHeal: 0.05 } },
-  { id: 'initiative', name: 'Initiative', text: 'Cheap Shot deals +12% more', max: 5, tier: 4, col: 2, fx: { chargeDamage: 0.12 } },
-  { id: 'murder', name: 'Murder', text: '+4% damage', max: 5, tier: 5, col: 0, fx: { damage: 0.04 } },
-  { id: 'endurance', name: 'Endurance', text: '+10 max health, +1% chance to dodge', max: 5, tier: 5, col: 1, fx: { hp: 10, dodge: 0.01 } },
-  { id: 'adrenaline', name: 'Adrenaline Rush', text: 'Riposte hits everything around you, +10% damage', max: 3, tier: 5, col: 2, fx: { sweep: 1, overpower: 0.1 } },
-];
-/** A twin class's tree: its twin's, slot for slot (the same effects, ranks and rows), under its own names. */
-const twinTree = (base: Talent[], names: [string, string, string][]): Talent[] => base.map((t, i) => {
-  const [id, name, text] = names[i];
-  return { ...t, id, name, text };
-});
-/** The Priest's: the Hunter's (and so the Mage's) tree under Classic WoW priest talents' names. */
-export const PRIEST_TALENTS: Talent[] = twinTree(ARCHER_TALENTS, [
-  ['holySpec', 'Holy Specialization', '+2% chance to crit'], ['toughness', 'Toughness', '+8 max health'], ['fleet', 'Fleet Foot', '+3% move speed'],
-  ['divineFury', 'Divine Fury', '+4% attack speed'], ['martyrdom', 'Martyrdom', '+2% chance to dodge'], ['mentalAgility', 'Mental Agility', 'Spells cost 1 less Mana'],
-  ['impHolyNova', 'Improved Holy Nova', 'Holy Nova reaches 1 m further'], ['bloodCraze', 'Blood Craze', 'Heal 1 per hit'], ['silentResolve', 'Silent Resolve', 'Smite cooldown 8% shorter'],
-  ['shadowPower', 'Shadow Power', 'Crits deal +20% more'], ['impScream', 'Improved Psychic Scream', 'Psychic Scream stuns what it catches for 0.5 s'], ['searingLight', 'Improved Mind Flay', 'Mind Flay deals +15% more'],
-  ['forceOfWill', 'Force of Will', '+5% damage while at half Mana or more'], ['inspiration', 'Inspiration', 'Psychic Scream heals 5% of max health'], ['impMindFlay', 'Searing Light', 'Smite deals +12% more'],
-  ['darkness', 'Darkness', '+4% damage'], ['impFortitude', 'Improved Fortitude', '+10 max health, +1% chance to dodge'], ['holyReach', 'Shadow Reach', 'Mind Flay bursts on everything near the target, +10% damage'],
-]);
-/** The Warlock's: the Hunter's tree under Classic WoW warlock talents' names. */
-export const WARLOCK_TALENTS: Talent[] = twinTree(ARCHER_TALENTS, [
-  ['devastation', 'Devastation', '+2% chance to crit'], ['toughness', 'Toughness', '+8 max health'], ['fleet', 'Fleet Foot', '+3% move speed'],
-  ['bane', 'Bane', '+4% attack speed'], ['demonicEmbrace', 'Demonic Embrace', '+2% chance to dodge'], ['cataclysm', 'Cataclysm', 'Spells cost 1 less Mana'],
-  ['impRainOfFire', 'Improved Rain of Fire', 'Rain of Fire reaches 1 m further'], ['bloodCraze', 'Blood Craze', 'Heal 1 per hit'], ['grimReach', 'Grim Reach', 'Death Coil cooldown 8% shorter'],
-  ['ruin', 'Ruin', 'Crits deal +20% more'], ['impHowl', 'Improved Howl of Terror', 'Howl of Terror stuns what it catches for 0.5 s'], ['nightfall', 'Nightfall', 'Shadowburn deals +15% more'],
-  ['emberstorm', 'Emberstorm', '+5% damage while at half Mana or more'], ['siphonLife', 'Siphon Life', 'Howl of Terror heals 5% of max health'], ['impDeathCoil', 'Improved Death Coil', 'Death Coil deals +12% more'],
-  ['shadowMastery', 'Shadow Mastery', '+4% damage'], ['felStamina', 'Fel Stamina', '+10 max health, +1% chance to dodge'], ['conflagrate', 'Conflagrate', 'Shadowburn bursts on everything near the target, +10% damage'],
-]);
-/** The Shaman's: the Hunter's tree under Classic WoW shaman talents' names. */
-export const SHAMAN_TALENTS: Talent[] = twinTree(ARCHER_TALENTS, [
-  ['thundering', 'Thundering Strikes', '+2% chance to crit'], ['toughness', 'Toughness', '+8 max health'], ['fleet', 'Fleet Foot', '+3% move speed'],
-  ['shFlurry', 'Flurry', '+4% attack speed'], ['anticipation', 'Anticipation', '+2% chance to dodge'], ['convection', 'Convection', 'Spells cost 1 less Mana'],
-  ['impChain', 'Improved Chain Lightning', 'Chain Lightning hits one more enemy'], ['bloodCraze', 'Blood Craze', 'Heal 1 per hit'], ['reverberation', 'Reverberation', 'Frost Shock cooldown 8% shorter'],
-  ['elementalFury', 'Elemental Fury', 'Crits deal +20% more'], ['earthsGrasp', "Earth's Grasp", 'Earthbind Totem stuns what it catches for 0.5 s'], ['concussion', 'Concussion', 'Earth Shock deals +15% more'],
-  ['elemDevastation', 'Elemental Devastation', '+5% damage while at half Mana or more'], ['healingWay', 'Healing Way', 'Earthbind Totem heals 5% of max health when it springs'], ['impFrostShock', 'Improved Frost Shock', 'Frost Shock deals +12% more'],
-  ['callOfThunder', 'Call of Thunder', '+4% damage'], ['ancestral', 'Ancestral Knowledge', '+10 max health, +1% chance to dodge'], ['overload', 'Lightning Overload', 'Earth Shock bursts on everything near the target, +10% damage'],
-]);
-/** The Paladin's: the Warrior's tree under Classic WoW paladin talents' names (he has a shield: blocking stays). */
-export const PALADIN_TALENTS: Talent[] = twinTree(TALENTS, [
-  ['conviction', 'Conviction', '+2% chance to crit'], ['toughness', 'Toughness', '+8 max health'], ['fleet', 'Pursuit of Justice', '+3% move speed'],
-  ['vindication', 'Vindication', '+4% attack speed'], ['redoubt', 'Redoubt', '+2% chance to block'], ['benediction', 'Benediction', 'Abilities cost 1 less Mana'],
-  ['impSealCommand', 'Improved Seal of Command', 'Seal of Command hits one more enemy'], ['bloodCraze', 'Blood Craze', 'Heal 1 per hit'], ['guardiansFavor', "Guardian's Favor", 'Hammer of Justice cooldown 8% shorter'],
-  ['vengeance', 'Vengeance', 'Crits deal +20% more'], ['righteous', 'Hammer of the Righteous', 'Hammer of Justice stuns everything near where it strikes for 0.5 s'], ['impReckoning', 'Improved Reckoning', 'Reckoning deals +15% more'],
-  ['sanctity', 'Sanctity Aura', '+5% damage while at half Mana or more'], ['healingLight', 'Healing Light', 'Holy Wrath heals 5% of max health'], ['impHammer', 'Improved Hammer of Justice', 'Hammer of Justice deals +12% more'],
-  ['twoHandSpec', 'Two-Handed Weapon Specialization', '+4% damage'], ['devotion', 'Improved Devotion Aura', '+10 max health, +1% chance to block'], ['repentance', 'Repentance', 'Reckoning hits everything around you, +10% damage'],
-]);
-/** The Druid's: the Warrior's tree under Classic WoW feral druid talents' names (no shield in his forms: dodging for
- *  blocking, as the Rogue's). */
-export const DRUID_TALENTS: Talent[] = twinTree(TALENTS, [
-  ['sharpenedClaws', 'Sharpened Claws', '+2% chance to crit'], ['toughness', 'Toughness', '+8 max health'], ['fleet', 'Feline Swiftness', '+3% move speed'],
-  ['bloodFrenzy', 'Blood Frenzy', '+4% attack speed'], ['feralInstinct', 'Feral Instinct', '+2% chance to dodge'], ['ferocity', 'Ferocity', 'Moves cost 1 less Rage or Energy'],
-  ['impSwipe', 'Improved Swipe', 'Swipe hits one more enemy'], ['bloodCraze', 'Blood Craze', 'Heal 1 per hit'], ['feralCharge', 'Feral Charge', 'Pounce cooldown 8% shorter'],
-  ['primalFury', 'Primal Fury', 'Crits deal +20% more'], ['brutalImpact', 'Brutal Impact', 'Pounce stuns everything near where you land for 0.5 s'], ['impShred', 'Improved Shred', 'Shred deals +15% more'],
-  ['savageFury', 'Savage Fury', '+5% damage while at half Rage or Energy or more'], ['furor', 'Furor', 'Demoralizing Roar heals 5% of max health'], ['predatory', 'Predatory Strikes', 'Pounce deals +12% more'],
-  ['heartOfTheWild', 'Heart of the Wild', '+4% damage'], ['thickHide', 'Thick Hide', '+10 max health, +1% chance to dodge'], ['leaderOfThePack', 'Leader of the Pack', 'Shred hits everything around you, +10% damage'],
-]).map(t => ({ ...t, fx: t.fx.block !== undefined ? Object.fromEntries(Object.entries(t.fx).map(([k, v]) => [k === 'block' ? 'dodge' : k, v])) as Effects : t.fx }));
-/** Each class's tree. */
-export const CLASS_TALENTS: Record<ClassId, Talent[]> = { knight: TALENTS, archer: ARCHER_TALENTS, mage: MAGE_TALENTS, rogue: ROGUE_TALENTS, priest: PRIEST_TALENTS, warlock: WARLOCK_TALENTS, paladin: PALADIN_TALENTS, shaman: SHAMAN_TALENTS, druid: DRUID_TALENTS };
+/** Each class's own tree (talentTrees.ts): rows of three, a column for each of its WoW trees. A row opens once ROW_POINTS
+ *  per row above it are spent in the rows above, so everything on a row opens at the same level (abilities are learned by
+ *  level, not here). Talents can be bought up to a few ranks; none needs another (Steve 2026-12-23: "All talents on the
+ *  same row should be available at the same time"). */
+export { CLASS_TALENTS, TREE_NAMES, TALENTS, ARCHER_TALENTS, MAGE_TALENTS, ROGUE_TALENTS, PRIEST_TALENTS, WARLOCK_TALENTS, PALADIN_TALENTS, SHAMAN_TALENTS, DRUID_TALENTS };
 /** Points that must be spent in the rows above to open each row (per row above): 5, as WoW's, so the sixth row opens
  *  with 25 points (level 34). */
 export const ROW_POINTS = 5;
 export type Talents = Record<string, number>;
 
-export const talent = (id: string, cls: ClassId = 'knight') => CLASS_TALENTS[cls].find(t => t.id === id) ?? TALENTS.find(t => t.id === id) ?? ARCHER_TALENTS.find(t => t.id === id) ?? MAGE_TALENTS.find(t => t.id === id) ?? ROGUE_TALENTS.find(t => t.id === id) ?? Object.values(CLASS_TALENTS).flat().find(t => t.id === id);
+export const talent = (id: string, cls: ClassId = 'knight') => CLASS_TALENTS[cls].find(t => t.id === id) ?? Object.values(CLASS_TALENTS).flat().find(t => t.id === id);
 /** The level of the first talent point (Steve, 2026-12-16: level 2 came so quickly that going back to the city for it
  *  felt strange; WoW's come from 10 too). */
 export const TALENT_LEVEL = 10;
@@ -725,6 +606,18 @@ export const QUESTS: QuestDef[] = [
 /** How many of a quest's mobs a map needs before it can be given (× need / chance; under 1 as cleared camps come
  *  back). (The arrow at the screen edge always points to the nearest of them.) */
 
+/** What your talents do to one of your moves (Talent.mod), every rank added up. */
+export function skillMod(s: Pick<State, 'talents' | 'cls'>, own: AbilityId) {
+  const out = { damage: 0, cooldown: 0, charges: 0, heal: 0 };
+  for (const [id, n] of Object.entries(s.talents ?? {})) {
+    const d = n ? MODS[s.cls ?? 'knight'].get(id) : undefined;
+    if (d?.skills.includes(own)) for (const k of ['damage', 'cooldown', 'charges', 'heal'] as const) out[k] += (d[k] ?? 0) * n;
+  }
+  return out;
+}
+const MODS = Object.fromEntries(Object.entries(CLASS_TALENTS).map(([c, t]) => [c, new Map(t.filter(x => x.mod).map(x => [x.id, x.mod!]))])) as Record<ClassId, Map<string, NonNullable<Talent['mod']>>>;
+/** What your talents add as a skill of yours lands (Talent.bonus). */
+export const talentBonuses = (s: State, skill: AbilityId) => CLASS_TALENTS[s.cls ?? 'knight'].filter(t => t.bonus?.skill === skill && (s.talents?.[t.id] ?? 0) > 0).map(t => t.bonus!);
 const f = (s: State, k: Effect) => s.fx[k] ?? 0;
 const clamp01 = (most: number, x: number) => Math.max(0, Math.min(most, x)); // (a chance: never below nothing)
 // The level's attributes, cached per level (mods() runs often).
@@ -754,17 +647,26 @@ export const mods = (s: State) => {
     reach: SWING.reach + wt.reach + ARPG.reach, splash: Math.max(ARPG.splash, SWING.splash[style] + wt.splash), swingCrit: wt.crit, swingStagger: wt.stagger,
     /** An ability's damage unit: a normal swing, by style (two-handed abilities hit harder, dual wield's less). */
     unit: NORMAL_SWING * ABILITY_SCALE[style],
+    /** A move's cooldown, s (0: none), and how many times it can be used before that matters (Skill.charges). */
+    cooldown: (id: AbilityId): number => {
+      const own = ownMove(s.cls ?? 'knight', id), base = TWIN[id] ?? id, k = skillOf(base), t = 1 - skillMod(s, own).cooldown, r = isRanged(s.cls);
+      const quick = (s.level === 1 ? CHARGE.first : 1) * (1 - Math.min(0.6, f(s, r ? 'concCd' : 'chargeCd')));
+      return t * (k ? (k.cooldown ?? 0) * (k.rage < 0 ? quick : 1) : base === 'charge' ? CHARGE.cooldown * quick : base === 'concussive' ? ABILITIES.concussive.cooldown * quick : base === 'thunderclap' ? ABILITIES.thunderclap.cooldown : base === 'trap' ? ABILITIES.trap.cooldown : 0);
+    },
+    charges: (id: AbilityId): number => (skillOf(TWIN[id] ?? id)?.charges ?? 1) + skillMod(s, ownMove(s.cls ?? 'knight', id)).charges,
+    /** What your talents do to a move (Talent.mod), added up. */
+    skill: (id: AbilityId) => skillMod(s, ownMove(s.cls ?? 'knight', id)),
+    regenRes: 1 + f(s, 'regenRes'),
     cost: (id: AbilityId) => Math.max(0, ABILITIES[id].rage - (ABILITIES[id].rage > 0 ? f(s, 'rageCost') : 0)),
     /** The share of an ability's damage its rank lets through (`id`: the Warrior's or Hunter's move it runs as). As WoW's,
      *  the rank carries the growth, not your level (Steve 2026-12-18: a rank you haven't trained should clearly fall
      *  behind): each rank hits as everything does halfway to the next (RANK.every ÷ 2 levels on), whatever your level,
      *  so a new rank is a step up (about a third) and one left untrained falls further behind every level. */
     rank: (id: AbilityId) => {
-      if (!s.ranks) return 1; // (none given: every rank, as before ranks)
-      const own = ownMove(s.cls ?? 'knight', id), levels = rankLevels(own);
-      if (levels.length < 2) return 1;
+      const own = ownMove(s.cls ?? 'knight', id), more = 1 + skillMod(s, own).damage, levels = rankLevels(own);
+      if (!s.ranks || levels.length < 2) return more; // (none given: every rank, as before ranks)
       const most = s.trained ? Math.pow(RUN.hp, (pace(Math.min(MAX_LEVEL, s.level + RANK.every / 2)) - 1) / 6) : Infinity; // (a move whose level has moved up since it was trained: no harder than your own level allows)
-      return Math.min(rankPower(own, s.ranks[own] ?? 1), most) / Math.pow(RUN.hp, (pace(s.level) - 1) / 6);
+      return more * Math.min(rankPower(own, s.ranks[own] ?? 1), most) / Math.pow(RUN.hp, (pace(s.level) - 1) / 6);
     },
     /** The rank held of a move (`id`: the Warrior's or Hunter's it runs as); 1 when no ranks are given. */
     rankN: (id: AbilityId) => rankHeld(s, id),
@@ -788,7 +690,7 @@ export const mods = (s: State) => {
     mountAfter: MOUNT.after, // seconds of running before you mount
     mountSpeed: 1 + MOUNT.speed, // × move speed on the horse
     move: 1 + f(s, 'move'),
-    concCd: ABILITIES.concussive.cooldown * (1 - Math.min(0.6, f(s, 'concCd'))), concDamage: ABILITIES.concussive.damage * (1 + f(s, 'concDamage')),
+    concCd: ABILITIES.concussive.cooldown * (s.level === 1 ? CHARGE.first : 1) * (1 - Math.min(0.6, f(s, 'concCd'))), concDamage: ABILITIES.concussive.damage * (1 + f(s, 'concDamage')),
     multiTargets: ABILITIES.multishot.targets + f(s, 'multishot'),
     rapidfire: ABILITIES.rapidfire.damage * (1 + f(s, 'rapidfire')), barrage: f(s, 'barrage') > 0,
     trapStun: f(s, 'trapStun'), trapHeal: f(s, 'trapHeal'),
@@ -796,9 +698,11 @@ export const mods = (s: State) => {
     crit: f(s, 'crit') + lv(s, 'crit'), critMult: 2 + f(s, 'critDamage'),
     leech: f(s, 'leech'),
     cleaveTargets: ABILITIES.cleave.targets + f(s, 'cleave') + (s.cls === 'druid' && style === 'shield' ? IDENTITY.bear : 0),
-    bleeds: s.cls === 'druid' && style === 'two' ? 1 + IDENTITY.cat : 1, // (her bleeds, as a cat)
+    bleeds: (s.cls === 'druid' && style === 'two' ? 1 + IDENTITY.cat : 1) * (1 + f(s, 'dots')),
+    critRage: f(s, 'critRage'), killRage: f(s, 'killRage'), killCd: f(s, 'killCd'), dotLeech: f(s, 'dotLeech'), pet: 1 + f(s, 'pet'), petHp: 1 + f(s, 'petHp'), guard: 1 + f(s, 'guard'),
+    slowDamage: f(s, 'slowDamage'), stunDamage: f(s, 'stunDamage'), lowDamage: f(s, 'lowDamage'), shieldDamage: f(s, 'shieldDamage'), // (her bleeds, as a cat)
     riding: s.level >= MOUNT_LEVEL && s.rides !== false, // (bought from the trainer: MONEY.riding)
-    chargeCd: CHARGE.cooldown * (1 - Math.min(0.6, f(s, 'chargeCd'))), chargeDamage: CHARGE.damage * (1 + f(s, 'chargeDamage')),
+    chargeCd: CHARGE.cooldown * (s.level === 1 ? CHARGE.first : 1) * (1 - Math.min(0.6, f(s, 'chargeCd'))), chargeDamage: CHARGE.damage * (1 + f(s, 'chargeDamage')),
     shock: f(s, 'shock') ? { radius: 3.5, stun: f(s, 'shock') } : null,
     /** Your hit table against an enemy's blow: dodge (Agility), parry (style and Strength), block (a shield). */
     dodge: clamp01(DEFENCE.max, DEFENCE.dodge + f(s, 'dodge') + lv(s, 'dodge')),
@@ -834,7 +738,7 @@ export const defence = (s: State, mobLevel: number) => {
 export const abilityFigure = (s: State, id: AbilityId, rank?: number): { amount: number; each?: true; over?: number } | null => {
   const base: AbilityId = TWIN[id] ?? id, own = ownMove(s.cls ?? 'knight', base);
   // As a level-1 character with nothing on: the rank's own share (mods().rank) is then all that's left.
-  const bare: State = { ...s, level: 1, trained: undefined, fx: {}, kit: { cls: s.cls, armour: {}, styles: {} }, style: 'shield', ranks: { ...s.ranks, [own]: rank ?? rankHeld(s, base) } };
+  const bare: State = { ...s, level: 1, trained: undefined, talents: {}, fx: {}, kit: { cls: s.cls, armour: {}, styles: {} }, style: 'shield', ranks: { ...s.ranks, [own]: rank ?? rankHeld(s, base) } };
   const m = mods(bare), r = m.rank(base), A = ABILITIES;
   const hit = (x: number) => Math.max(1, Math.round(x * m.out));
   const dot = (per: number, d: { ticks: number; every: number }) => ({ amount: hit(per) * d.ticks, over: d.ticks * d.every });

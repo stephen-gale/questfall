@@ -35,18 +35,18 @@ export function withSkill(l: Loadout, cls: ClassId, id: AbilityId, k: number): L
 
 /** A set that works well together for each class, best first: the first four known are used (Suggested). */
 export const SUGGESTED: Record<ClassId, { big: AbilityId; slots: AbilityId[] }> = {
-  knight: { big: 'heroicleap', slots: ['bladestorm', 'mortalstrike', 'whirlwind', 'rend', 'thunderclap', 'heroic', 'cleave'] },
-  archer: { big: 'concussive', slots: ['chimerashot', 'explosiveshot', 'aimedshot', 'sting', 'multishot', 'arcane', 'trap'] },
-  mage: { big: 'blink', slots: ['meteor', 'flamestrike', 'blizzard', 'ignite', 'coneofcold', 'nova', 'fireblast', 'missiles'] },
-  rogue: { big: 'shadowstep', slots: ['killingspree', 'envenom', 'rupture', 'garrote', 'bladeflurry', 'sinister'] },
-  priest: { big: 'penance', slots: ['halo', 'mindsear', 'devouringplague', 'swpain', 'holynova', 'mindblast', 'swdeath'] },
-  warlock: { big: 'chaosbolt', slots: ['seedofcorruption', 'curseofagony', 'immolate', 'rainoffire', 'corruption', 'shadowbolt', 'drainlife'] },
-  paladin: { big: 'crusaderstrike', slots: ['avengingwrath', 'divinestorm', 'consecration', 'avengersshield', 'judgement', 'sealcommand', 'flashoflight'] },
-  shaman: { big: 'thunderstorm', slots: ['earthquake', 'lavaburst', 'flameshock', 'magmatotem', 'chainlightning', 'lightningbolt', 'healingstream'] },
-  druid: { big: 'wildcharge', slots: ['berserk', 'thrash', 'mangle', 'rake', 'swipe', 'roar', 'claw'] },
+  knight: { big: 'heroicleap', slots: ['bladestorm', 'mortalstrike', 'whirlwind', 'cleave', 'heroic', 'rend', 'thunderclap'] },
+  archer: { big: 'disengage', slots: ['chimerashot', 'killcommand', 'explosiveshot', 'multishot', 'aimedshot', 'sting', 'arcane', 'trap'] },
+  mage: { big: 'blink', slots: ['meteor', 'flamestrike', 'blizzard', 'fireblast', 'missiles', 'coneofcold', 'ignite', 'nova'] },
+  rogue: { big: 'shadowstep', slots: ['killingspree', 'envenom', 'rupture', 'bladeflurry', 'garrote', 'sinister'] },
+  priest: { big: 'penance', slots: ['halo', 'mindsear', 'swdeath', 'devouringplague', 'holynova', 'mindblast', 'swpain'] },
+  warlock: { big: 'chaosbolt', slots: ['inferno', 'seedofcorruption', 'curseofagony', 'immolate', 'rainoffire', 'corruption', 'shadowbolt', 'drainlife'] },
+  paladin: { big: 'crusaderstrike', slots: ['avengingwrath', 'divinestorm', 'exorcism', 'avengersshield', 'sealcommand', 'consecration', 'judgement', 'flashoflight'] },
+  shaman: { big: 'thunderstorm', slots: ['earthquake', 'lavaburst', 'flameshock', 'chainlightning', 'magmatotem', 'lightningbolt', 'healingstream'] },
+  druid: { big: 'wildcharge', slots: ['berserk', 'thrash', 'mangle', 'swipe', 'claw', 'rake', 'roar'] },
 };
 /** The Druid's as a cat. */
-export const SUGGESTED_CAT = { big: 'wildcharge' as AbilityId, slots: ['mangle', 'rip', 'rake', 'berserk', 'swipe', 'claw'] as AbilityId[] };
+export const SUGGESTED_CAT = { big: 'wildcharge' as AbilityId, slots: ['berserk', 'mangle', 'rip', 'thrash', 'rake', 'swipe', 'claw'] as AbilityId[] };
 export function suggested(cls: ClassId, set: 'main' | 'cat', knows: (id: AbilityId) => boolean): Loadout {
   const want = set === 'cat' ? SUGGESTED_CAT : SUGGESTED[cls];
   return loadoutOf(cls, { [set]: { big: want.big, slots: want.slots.filter(knows) } }, set, knows);

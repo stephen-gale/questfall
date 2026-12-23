@@ -1,0 +1,86 @@
+// How each zone's settlement looks (Steve, 2026-12-23: "add variety to the settlements so they look appropriate for the
+// zone", with no new house models): the same Medieval Hexagon houses everywhere, their roofs, plaster, stone and timber
+// repainted in the zone's own colours (`SETTLE_PAINT`, drawn over the pack's palette in src/ui/world.ts), the buildings a
+// place of its kind would have, and what stands about between them, taken from the zone's own scenery.
+
+/** Colours for a style's roofs (and awnings), plaster, stone and timber: the pack's own where left out. */
+export interface Paint { roof: number; plaster?: number; stone?: number; wood?: number }
+export const SETTLE_PAINT = {
+  farm: { roof: 0x9a5a34, plaster: 0xe8dcc0 },
+  lake: { roof: 0xb0482e, plaster: 0xe2dac8, stone: 0x9a8a7c },
+  straw: { roof: 0xc09a4c, plaster: 0xdccca4, wood: 0x86603e },
+  gloom: { roof: 0x4c4860, plaster: 0xa8a49c, stone: 0x66686e, wood: 0x57453c },
+  snowy: { roof: 0xe6eef6, plaster: 0xc4bcae, stone: 0x7c8894, wood: 0x6a4a38 },
+  highland: { roof: 0x6e5238, plaster: 0xd2c8b0, stone: 0x86867a, wood: 0x6c4c36 },
+  marsh: { roof: 0x5a6a3a, plaster: 0xb8b494, stone: 0x74786a, wood: 0x5c4a36 },
+  harbour: { roof: 0x3e6486, plaster: 0xdcdcd2, stone: 0x929a9c, wood: 0x6e5644 },
+  blight: { roof: 0x6a6048, plaster: 0xaaa488, stone: 0x78766a, wood: 0x5a4c3e },
+  elven: { roof: 0x5c4694, plaster: 0xccc8e0, stone: 0x9a9cb8, wood: 0x5e4658 },
+  jade: { roof: 0x3a6c5a, plaster: 0xb4bcb0, stone: 0x747e78, wood: 0x4c4040 },
+  clay: { roof: 0xa8482a, plaster: 0xdcb088, stone: 0xb0785a, wood: 0x744430 },
+  hide: { roof: 0xb08450, plaster: 0xd8bc8c, stone: 0xb09470, wood: 0x7a5234 },
+  dust: { roof: 0x7e766c, plaster: 0xbeb6a8, stone: 0x8c8880, wood: 0x665a50 },
+  sand: { roof: 0xc8743a, plaster: 0xecd6a6, stone: 0xd0b07c, wood: 0x94683e },
+  palm: { roof: 0x9a8440, plaster: 0xcbb88c, stone: 0x868a70, wood: 0x76522e },
+  fern: { roof: 0x6e7a3a, plaster: 0xbcae88, stone: 0x6c625a, wood: 0x60482e },
+  ember: { roof: 0x4a3a38, plaster: 0x9a8a7e, stone: 0x5a504e, wood: 0x4e3830 },
+  wood: { roof: 0x3e6430, plaster: 0xc8c49c, stone: 0x747c66, wood: 0x6a4e30 },
+} satisfies Record<string, Paint>;
+export type SettleStyle = keyof typeof SETTLE_PAINT;
+
+/** Something stood about a settlement: its kind, size and how solid it is (m); `edge`: tall, so only out by its edges. */
+type Bit = [kind: string, scale: number, r: number, edge?: boolean];
+const HW = 0.9, MK = 1.1, F = 0.73;
+const DRESS: Record<SettleStyle, Bit[]> = {
+  farm: [['un_oak_2', 1.6, 0.5, true], ['un_birch_3', 1.6, 0.4, true], ['lm_haybale', 1, 0.6], ['lm_haystack', 0.9, 0.9], ['f_bush_2_a', F * 1.4, 0], ['sw_flower_3', 2.6, 0], ['mk_barrel', MK, 0.4]],
+  lake: [['un_birch_1', 1.7, 0.4, true], ['un_oak_4', 1.6, 0.5, true], ['lm_rowboat', 0.9, 1], ['lm_net', 1, 0.5], ['f_bush_2_a', F * 1.4, 0], ['sw_flower_3', 2.6, 0], ['mk_barrel', MK, 0.4]],
+  straw: [['un_oak_2', 1.4, 0.5, true], ['lm_haybale', 1, 0.6], ['lm_haybale', 1, 0.6], ['lm_haystack', 1, 0.9], ['ds_grass_3', 1.8, 0], ['hw_pumpkin', HW, 0.3], ['mk_barrel', MK, 0.4]],
+  gloom: [['hw_dead_l', HW * 1.4, 0.4, true], ['hw_pine_o', HW * 1.5, 0.5, true], ['hw_post_lantern', HW * 1.2, 0.2], ['hw_post_lantern', HW * 1.2, 0.2], ['hw_pumpkin', HW, 0.3], ['hw_dead_s', HW * 1.2, 0], ['hw_fence_broken', HW, 0]],
+  snowy: [['sn_pine_2', 1.7, 0.5, true], ['sn_pine_4', 1.6, 0.5, true], ['sn_bush_1', 1.5, 0], ['sn_log', 1.4, 0.5], ['sn_rock_2', 1.2, 0.6], ['lm_firepit', 0.8, 0.7], ['mk_barrel', MK, 0.4]],
+  highland: [['un_pine_2', 1.7, 0.5, true], ['un_pine_4', 1.7, 0.5, true], ['lm_drystone', 0.9, 0.9], ['f_rock_2_b', F * 1.6, 0], ['f_bush_3_a', F * 1.2, 0], ['un_log', 1.4, 0.5], ['mk_barrel', MK, 0.4]],
+  marsh: [['un_willow_1', 1.6, 0.5, true], ['sw_reed_3', 2.2, 0], ['sw_reed_2', 2.2, 0], ['sw_mush_3', 2.6, 0], ['sw_bush_4', 1.2, 0], ['mk_lantern', MK, 0], ['mk_barrel', MK, 0.4]],
+  harbour: [['un_willow_2', 1.5, 0.5, true], ['pk_anchor', 1.2, 0.5], ['lm_rowboat', 0.9, 1], ['lm_net', 1, 0.5], ['lm_crabpot', 1, 0.4], ['pk_barrel', 1.3, 0.4], ['sw_reed_3', 2.2, 0]],
+  blight: [['pl_dead', 1.7, 0.4, true], ['pl_orchard', 1.6, 0.5, true], ['hw_post_lantern', HW * 1.2, 0.2], ['mk_weaponstand', MK, 0.5], ['lm_firepit', 0.8, 0.7], ['pl_tuft', F * 1.2, 0], ['hw_fence_broken', HW, 0]],
+  elven: [['mw_oak_1', 1.8, 0.5, true], ['mw_willow', 1.7, 0.5, true], ['mw_mush', 2.6, 0], ['mw_flower', 2.6, 0], ['mw_bush', F * 1.4, 0], ['mw_column', 0.9, 0.5], ['mk_lantern', MK, 0]],
+  jade: [['lm_feltree_rust', 0.8, 0.5, true], ['mw_willow', 1.6, 0.5, true], ['mw_mush', 2.4, 0], ['fw_bush', F * 1.4, 0], ['fw_rock', 0.9, 0.5], ['mw_column', 0.9, 0.5], ['mk_lantern', MK, 0]],
+  clay: [['sv_acacia', 1.4, 0.4, true], ['sv_rock_e', 1, 0.6], ['sv_tuft', F * 1.2, 0], ['sv_grass_b', 1.6, 0], ['mk_pot', MK, 0.3], ['lm_firepit', 0.8, 0.7], ['mk_weaponstand', MK, 0.5]],
+  hide: [['sv_acacia_b', 1.4, 0.4, true], ['lm_totem', 0.9, 0.4], ['sv_grass_a', 1.7, 0], ['sv_tuft', F * 1.2, 0], ['mk_pot', MK, 0.3], ['lm_firepit', 0.8, 0.7], ['bn_rock_e', 1, 0.6]],
+  dust: [['dl_dead', 1.6, 0.4, true], ['dl_rock_e', 1, 0.6], ['dl_tuft', F * 1.2, 0], ['mk_pot', MK, 0.3], ['lm_firepit', 0.8, 0.7], ['mk_barrel', MK, 0.4]],
+  sand: [['pk_palm_1', 1.1, 0.4, true], ['pk_palm_3', 1.1, 0.4, true], ['ds_cactus_2', 2, 0.4], ['ds_grass_3', 1.8, 0], ['mk_pot', MK, 0.3], ['mk_pot', MK * 1.2, 0.3], ['mk_barrel', MK, 0.4]],
+  palm: [['sw_palm_3', 1.9, 0.4, true], ['sw_palm_4', 1.8, 0.4, true], ['sw_bush_4', 1.3, 0], ['pk_barrel', 1.3, 0.4], ['pk_anchor', 1.2, 0.5], ['pk_cannon', 1.2, 0.6], ['lm_net', 1, 0.5]],
+  fern: [['lm_tree_fern', 0.8, 0.4, true], ['lm_fern_low', 0.9, 0], ['lm_fern_low', 0.8, 0], ['cr_rock_c', 1.1, 0.6], ['lm_firepit', 0.8, 0.7], ['mk_pot', MK, 0.3], ['mk_barrel', MK, 0.4]],
+  ember: [['un_dead_2', 1.4, 0.4, true], ['lm_obsidian_b', 0.4, 0.5], ['lm_basalt', 0.35, 0.6], ['mk_anvil', MK, 0.4], ['mk_weaponstand', MK, 0.5], ['lm_firepit', 0.8, 0.7], ['mk_barrel', MK, 0.4]],
+  wood: [['fe_oak_2', 1.5, 0.5, true], ['fe_willow_1', 1.5, 0.5, true], ['fe_bush_a', F * 1.4, 0], ['fe_rock_b', F * 1.2, 0.5], ['sw_flower_3', 2.6, 0], ['un_log', 1.4, 0.5], ['mk_barrel', MK, 0.4]],
+};
+
+/** A zone's settlement: its style, its banners' colour, the big building it's sure to have, how many hide tents stand
+ *  among its houses, and whether its wall (WALLED, town.ts) is a palisade of stakes. */
+export interface Settle { style: SettleStyle; banner: 'blue' | 'red' | 'green' | 'yellow'; big?: 'church' | 'lumbermill' | 'windmill' | 'blacksmith'; tents?: number; stakes?: boolean }
+const s = (style: SettleStyle, banner: Settle['banner'], big?: Settle['big'], tents = 0, stakes = false): Settle => ({ style, banner, big, tents, stakes });
+/** Each settlement after its WoW town (a dungeon's camp after the country round its way in). */
+export const SETTLES: Record<string, Settle> = {
+  plains: s('farm', 'blue', 'blacksmith'), westfall: s('straw', 'red', 'windmill'), redridge: s('lake', 'blue', 'church'), mulgore: s('hide', 'red', 'windmill', 3),
+  haunted: s('gloom', 'blue', 'church'), silverpine: s('gloom', 'green', 'church'), tirisfal: s('gloom', 'yellow', 'windmill'), deadwind: s('gloom', 'red', 'church'),
+  dunmorogh: s('snowy', 'blue', 'blacksmith'), alterac: s('snowy', 'red', 'lumbermill'), snow: s('snowy', 'yellow', 'blacksmith'),
+  lochmodan: s('highland', 'blue', 'blacksmith'), arathi: s('highland', 'red', 'church'), hillsbrad: s('lake', 'yellow', 'church'), hinterlands: s('highland', 'yellow', 'lumbermill'),
+  wetlands: s('harbour', 'blue', 'church'), dustwallow: s('harbour', 'yellow', 'blacksmith'), swamp: s('marsh', 'red', 'blacksmith', 2, true),
+  plague: s('blight', 'blue', 'church'), epl: s('blight', 'yellow', 'church'),
+  badlands: s('clay', 'red', 'blacksmith', 2, true), canyons: s('clay', 'green', 'lumbermill', 2), durotar: s('clay', 'red', 'blacksmith', 3, true), thousandneedles: s('hide', 'green', 'windmill', 3), desolace: s('dust', 'blue', 'church', 1),
+  barrens: s('hide', 'red', 'blacksmith', 2, true), searinggorge: s('ember', 'yellow', 'blacksmith'), peaks: s('ember', 'blue', 'blacksmith'), blastedlands: s('ember', 'red', 'church'),
+  jungle: s('palm', 'red', 'blacksmith'), crater: s('fern', 'yellow', 'blacksmith', 2),
+  teldrassil: s('elven', 'blue', 'lumbermill'), darkshore: s('elven', 'green', 'church'), moonwood: s('elven', 'yellow', 'blacksmith'), moonglade: s('elven', 'green', 'church'), cove: s('elven', 'red', 'lumbermill'), felwood: s('jade', 'green', 'lumbermill'),
+  forest: s('wood', 'red', 'lumbermill', 2), desert: s('sand', 'yellow', 'blacksmith'), silithus: s('sand', 'green', 'church'),
+  // The dungeons' camps.
+  ragefire: s('clay', 'red'), wailingcaverns: s('hide', 'green'), cave: s('straw', 'red'), shadowfang: s('gloom', 'green'), blackfathom: s('elven', 'blue'), stockade: s('farm', 'blue'), gnomeregan: s('snowy', 'yellow'), razorfenkraul: s('hide', 'red'),
+  scarletgraveyard: s('gloom', 'red'), scarletlibrary: s('gloom', 'red'), scarletarmoury: s('gloom', 'red'), scarletcathedral: s('gloom', 'red'), razorfendowns: s('hide', 'yellow'), uldaman: s('clay', 'blue'), zulfarak: s('sand', 'yellow'), maraudon: s('dust', 'green'),
+  sunkentemple: s('marsh', 'green'), blackrockdepths: s('ember', 'yellow'), lowerblackrock: s('ember', 'red'), upperblackrock: s('ember', 'blue'), diremauleast: s('wood', 'green'), diremaulwest: s('wood', 'blue'), diremaulnorth: s('wood', 'yellow'),
+  crypt: s('blight', 'green'), stratholmeliving: s('blight', 'red'), stratholmedead: s('blight', 'yellow'),
+};
+/** What stands about a settlement of this style. */
+export const settleBits = (style: SettleStyle) => DRESS[style];
+/** A building repainted in a settlement's style (`t_home_a_snowy`): the pack's own it's painted over, and the style. */
+export function repainted(kind: string): { file: string; style: SettleStyle } | null {
+  const m = /^t_(.+)_([a-z]+)$/.exec(kind);
+  if (!m || !(m[2] in SETTLE_PAINT)) return null;
+  return { file: m[1] === 'wall' || m[1] === 'gate' ? `t_${m[1]}` : m[1] === 'wallstakes' ? 't_fence' : `t_${m[1]}_blue`, style: m[2] as SettleStyle };
+}
