@@ -14,6 +14,7 @@ import { QUESTS, killQuest } from './talents';
 import { dressOf, dungeonFloor, dungeonProps } from './dungeons';
 import { farmFields, markRadius, placeMarksAt, type Mark, type MarkKind } from './landmarks';
 import { layMap, MAPS, mapOf, OPPOSITE, type HallStyle, type ZoneExit, type ZoneId } from './maps';
+import { FAR_ORDER } from './maps/continents';
 
 /** Which stretch of forest a point is in (its index in zone.woods), by its chunk. */
 export function woodAt(z: Zone, p: Vec): number {
@@ -103,7 +104,7 @@ const KINDS: ZoneKind[] = [...FIRST, ...([
   'ragefire', 'wailingcaverns', 'shadowfang', 'blackfathom', 'stockade', 'gnomeregan', 'razorfenkraul', 'scarletgraveyard', 'scarletlibrary', 'scarletarmoury', 'scarletcathedral', 'razorfendowns',
   'uldaman', 'zulfarak', 'maraudon', 'sunkentemple', 'blackrockdepths', 'lowerblackrock', 'upperblackrock', 'diremauleast', 'diremaulwest', 'diremaulnorth', 'stratholmeliving', 'stratholmedead',
   'glassworks', 'hushedeyrie', 'latetemple', 'borrowedcity', 'holdfast',
-] as ZoneKind[])];
+] as ZoneKind[]), ...FAR_ORDER];
 /** A zone's seed is the run's seed plus its place in KINDS times this (the run's seeds stay under it), so everything
  *  that takes a world seed (scenery, collisions, the view) works on whichever zone you're in. */
 export const ZONE_STRIDE = 1 << 24;

@@ -1,7 +1,7 @@
 // Quests, levelling and the board (every zone's own quests: maps.test.ts).
 import { describe, expect, it } from 'vitest';
-import { trainerOf, fixCounts, boardAt, boardZones, bountyZones, tracked, questWay, exploredIn, zoneQuests, giverAt, giverHere, objective, objectives, questDef, step, zoneOpen } from './sim';
-import { type QuestId, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, takenFrom, xpFor, XP, mods, mobBase, DIFFICULTY, NORMAL, weaponFactor, xpToNext } from './talents';
+import { freshQuest, questTier, tidyBounties, trainerOf, fixCounts, boardAt, boardZones, bountyZones, tracked, questWay, exploredIn, zoneQuests, giverAt, giverHere, objective, objectives, questDef, step, zoneOpen } from './sim';
+import { type QuestId, killQuest, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, takenFrom, xpFor, XP, mods, mobBase, DIFFICULTY, NORMAL, weaponFactor, xpToNext } from './talents';
 import { EPIC, EPIC_SETS, epicItem, epicsLeft, isSetPiece, OWN_RATING, kitOf, ratingFor, usable, type Item } from './loot';
 import { doorOf } from './town';
 import { CELL, ZONES, standable, zone, zoneSeed } from './world';
@@ -456,6 +456,19 @@ describe('difficulty', () => {
 });
 
 describe('fresh quests', () => {
+  it('a new set on the board forgets what the zones gave before: Elwin Forest\'s bosses come up again', () => {
+    const s = newGame(5, zoneSeed(5, 'town'), { level: 30 }); s.quests = 10; s.zoneQuests = zoneQuests(s, 'plains').map(q => q.id);
+    s.givers = []; tidyBounties(s);
+    expect(s.zoneQuests.length).toBeLessThan(3); expect(s.givers).toHaveLength(BOUNTY.board);
+  });
+  it('at 60 the board draws on easy camps\' quests in every zone, not only the hardest (Steve\'s backlog)', () => {
+    const tiers = (level: number) => {
+      const s = newGame(5, zoneSeed(5, 'town'), { level }), seen = new Set<number>(); s.quests = 10;
+      for (let n = 0; n < 60; n++) { s.givers = []; s.zoneQuests = []; const id = freshQuest(s, 'plains')!, q = QUESTS.find(q => q.id === id)!; if (killQuest(q)) seen.add(questTier(q, zoneSeed(s.townSeed, 'plains'))); s.recent.quests = [q.id, ...s.recent.quests].slice(0, 8); }
+      return seen;
+    };
+    expect(Math.min(...tiers(60))).toBe(0); expect(Math.min(...tiers(59))).toBeGreaterThan(0);
+  });
   it('remembers the zones flown to and the quests taken, most recent first, and carries them over', () => {
     let s = home(newGame(7, 7));
     s = flyTo(s, 'jungle').s; s = flyTo(s, 'desert').s; s = flyTo(s, 'jungle').s; s = flyTo(s, 'town').s;

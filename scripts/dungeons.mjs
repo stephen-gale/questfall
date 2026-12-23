@@ -10,13 +10,13 @@ import { dedup, meshopt, prune, weld } from '@gltf-transform/functions';
 import { MeshoptEncoder } from 'meshoptimizer';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 
-const dir = process.argv[2], only = process.argv[3]; // (`only`: just the pieces whose names start so)
+const dir = process.argv[2], only = process.argv[3]?.split(','); // (`only`: just the pieces whose names start so, as dg_gw,dg_he: the rest are left as they are)
 await MeshoptEncoder.ready;
 const io = new NodeIO().setLogger(new Logger(Logger.Verbosity.ERROR)).registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
 const names = readdirSync(dir).filter(f => /^dg_.*\.glb$/.test(f)).map(f => f.slice(0, -4)).sort();
 let bytes = 0;
 for (const name of names) {
-  if (only && !name.startsWith(only)) continue;
+  if (only && !only.some(o => name.startsWith(o))) continue;
   const doc = await io.read(`${dir}/${name}.glb`), root = doc.getRoot(), buffer = root.listBuffers()[0], mesh = root.listMeshes()[0], prims = mesh.listPrimitives();
   const count = prims.reduce((n, p) => n + p.getAttribute('POSITION').getCount(), 0), tris = prims.reduce((n, p) => n + p.getIndices().getCount(), 0);
   const pos = new Float32Array(count * 3), nrm = new Float32Array(count * 3), col = new Uint8Array(count * 4), idx = new Uint32Array(tris);
@@ -43,8 +43,10 @@ for (const name of names) {
   await io.write(out, doc);
   bytes += statSync(out).size;
 }
-const rows = names.map(n => { const { r, b, l } = JSON.parse(readFileSync(`${dir}/${n}.json`)); return `  ${n}: { r: ${r}, b: ${JSON.stringify(b)}${l.length ? `, l: ${JSON.stringify(l)}` : ''} },`; });
-writeFileSync('src/engine/dungeonModels.ts', `// Made by scripts/dungeons.mjs from the models in scripts/blender/dg_*.py: don't edit by hand.
+const FILE = 'src/engine/dungeonModels.ts', mine = n => !only || only.some(o => n.startsWith(o));
+const kept = only ? readFileSync(FILE, 'utf8').split('\n').filter(r => /^  dg_/.test(r) && !mine(r.trim())) : [];
+const rows = [...kept, ...names.filter(mine).map(n => { const { r, b, l } = JSON.parse(readFileSync(`${dir}/${n}.json`)); return `  ${n}: { r: ${r}, b: ${JSON.stringify(b)}${l.length ? `, l: ${JSON.stringify(l)}` : ''} },`; })].sort((a, b) => (a.split(':')[0] < b.split(':')[0] ? -1 : 1));
+writeFileSync(FILE, `// Made by scripts/dungeons.mjs from the models in scripts/blender/dg_*.py: don't edit by hand.
 // Each piece of the dungeons' scenery: how far it reaches from its middle (m), where it's solid ([x, z, radius], its own
 // frame, its front toward +z) and the light it gives ([x, z, reach, colour]).
 export interface DungeonModel { r: number; b: [number, number, number][]; l?: [number, number, number, number][] }
@@ -52,4 +54,4 @@ export const DG_MODEL: Record<string, DungeonModel> = {
 ${rows.join('\n')}
 };
 `);
-console.log(`${names.length} pieces, ${(bytes / 1048576).toFixed(1)} MB`);
+console.log(`${names.filter(mine).length} pieces, ${(bytes / 1048576).toFixed(1)} MB`);
