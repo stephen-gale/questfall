@@ -117,19 +117,19 @@ stats. Everything is saved in the browser (`warrior-character`).
   off hand), otherwise into the inventory; with it full they're lost ("Bag full"; the summary says how many).
 
 ## Difficulty
-**The mobs keep their zone's levels**, as WoW's (Steve 2026-12-18: when they followed yours, getting stronger and
-training never showed). A zone's band of levels starts at the level it opens at (`ZONE_LEVEL`) and runs **8** above
-(`MOB.band`, at most 60; `zoneBand` in `src/engine/talents.ts`): camps nearest the flight point at the bottom, the
-furthest at the top (heavies one more, within the band). The **Difficulty** (in Settings, per character; tap to go round
-**Easy**, **Normal**, **Hard**; Normal to start) moves every zone's band: **−2** on Easy, as it is on Normal, **+2** on Hard
-(never below 1; `mobBase`). A quest's level is yours, kept within the band where it's handed in (`questLevel`), so a zone's
-quests go green, then grey, as you outgrow it. **A zone you've outgrown** (your level past the top of its band, as the
-`zoneBand` gives it) gives **a fifth** of the XP from its mobs and quests on top of that (`MOB.outgrown` 0.2, `outgrownXp`;
-Steve 2026-12-18: "heavily reduced"; not the city, discoveries or letters). A boss is 3 above his quest's level and his guards 2. Changing the
-difficulty takes from the next camp. Mobs of levels 1–9 have 70% of the health and damage, and below level 6 quests ask
-half as many, to learn on. Settings → Gameplay shows the difficulty and, under it, the band where you are ("Mobs here
-level 10–18", coloured by how the quest level compares with yours; from home or the city, how far the difficulty moves the
-zones). Greens drop from two below the quest level up to five above that.
+**The mobs are your level in every zone** (Steve 2026-12-20; `BOUNTY.scale` 0, `baseOf` in `sim.ts`): heavies, rares and outlaws
+one above, bosses three and their guards two, camps never past 60 and bosses never past 62. Every zone is open from the
+start and its quests, XP, gear and coin are your level's too; `ZONE_LEVEL` only says which of two neighbours is the easier
+and the order they're listed in. The **Difficulty** (in Settings, per character; tap to go round **Easy**, **Normal**,
+**Hard**; Normal to start) moves them all: **−2** on Easy, **+2** on Hard (never below 1; `mobBase`; at 60 there's no
+going higher, so Hard's ordinary mobs are Normal's). Changing it takes from the next camp. Mobs of levels 1–9 have 70% of the
+health and damage, and below level 6 quests ask half as many, to learn on. Settings → Gameplay shows the difficulty and,
+under it, the mobs' level, in its colour against yours. Greens drop from two below the quest level up to five above that.
+
+**At level 60 the quest board opens right up** (Steve's backlog, 2026-12-18): on the way up it picks each zone's quests by how
+far its camps are above or below you by `ZONE_LEVEL` (`RAMP`), which left a level 60 only the furthest camps' quests in most
+zones, some 600 of the 1,450 there are. At 60 any quest of any zone may come up, the raids' too, a boss 5 times as likely as
+another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays as it did: the class sets come only from Nether Rifts.
 
 ## The world (no runs)
 - **There are no runs** (Steve 2026-12-17: "Remove the concept of a run"). Each character has one world that goes on

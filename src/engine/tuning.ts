@@ -1,6 +1,6 @@
 // Every number that shapes how combat feels, in one place. Distances in metres, times in seconds.
 import type { ZoneId } from './maps/zones';
-
+import { eachFar, FAR_LEVEL } from './maps/continents';
 import { GUARDIANS, GUARDIAN_IDS, guardianIn, type GuardianId } from './guardians';
 import { RIVALS, RIVAL_TYPES, type RivalType } from './rivals';
 import { CLASS_SKILLS, SKILLS, skillOf, strikes, type SkillId } from './skills';
@@ -42,7 +42,7 @@ export const QUEST = { easy: 0.5, ramp: { slay: [[1, 9], [4, 12], [6, 15], [10, 
  *  (`questTier` in sim.ts; a boss the top, an outlaw `wanted`); a giver's quest is of the hardest tier whose mobs are no
  *  higher than you (`campLevel`), never above it or below it while any such are left, each tier below `below` × as
  *  likely again. */
-export const RAMP = { tiers: 4, wanted: 2, below: 0.3 };
+export const RAMP = { tiers: 4, wanted: 2, below: 0.3, boss: 5 }; // (boss: at the top level, where any quest of a zone may come up, a boss's this many times as likely as another, so about one bounty in eight is still a boss)
 export const CHAIN = { steps: 6, crumb: 0.35, rewards: 3, deliver: 0.3, fight: 0.85, local: 5, localR: 45 };
 // (fight: the chance a quest (not an errand) is to slay mobs or loot their bodies when objects in the world are also on
 // offer, so with the errands about 3 in 4 are (Steve, 2026-12-17); deliver: the chance a giver's second step is an errand to someone out at a landmark, whose quests are the third;
@@ -120,6 +120,7 @@ export const ZONE_LEVEL: Record<ZoneId, number> = {
   razorfendowns: 37, uldaman: 41, zulfarak: 44, maraudon: 46, sunkentemple: 50, blackrockdepths: 52, lowerblackrock: 55, upperblackrock: 57, diremauleast: 55, diremaulwest: 57, diremaulnorth: 57,
   crypt: 58, stratholmeliving: 58, stratholmedead: 58,
   glassworks: 60, hushedeyrie: 60, latetemple: 60, borrowedcity: 60, holdfast: 60,
+  ...eachFar(() => FAR_LEVEL),
 };
 
 
