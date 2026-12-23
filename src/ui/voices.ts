@@ -1,3 +1,5 @@
+import { GUARDIANS, GUARDIAN_IDS } from '../engine/guardians';
+
 /** The mobs' voices: each mob type speaks with one family's recordings (`v_<family>_*` cues in the sound sprite,
  *  `scripts/build-sfx.py`), pitched by `rate` so kin sound apart (bigger lower). docs/sounds.md lists the families. */
 export type VoiceFamily = 'orc' | 'troll' | 'small' | 'murloc' | 'man' | 'woman' | 'undead' | 'ghost' | 'dog' | 'worgen' | 'cat' | 'bear'
@@ -8,7 +10,7 @@ const F = (fam: VoiceFamily, types: string, rate = 1): [string, [VoiceFamily, nu
   types.split(' ').map(t => [t, [fam, rate]]);
 
 /** Mob type -> [family, pitch]. A type not listed speaks as a generic monster. */
-export const VOICE: Record<string, [VoiceFamily, number]> = Object.fromEntries([
+const KIND: Record<string, [VoiceFamily, number]> = Object.fromEntries([
   ...F('orc', 'orc orccaster hobgoblin gnoll gnollbrute gnollmystic centaur centaurbrute centaurcaster tribal raider jawbrute'),
   ...F('orc', 'ogre ogremage tauren taurencaster makrurabrute', 0.8),
   ...F('orc', 'satyr satyrcaster satyrrogue jadelord makrura', 1.12),
@@ -68,3 +70,5 @@ export const VOICE: Record<string, [VoiceFamily, number]> = Object.fromEntries([
   ...F('dog', 'plaguehound', 0.8),
   ...F('ooze', 'tarbeast bogbeast fencreeper', 0.7),
 ]);
+/** (The guardians speak as their kind, deeper.) */
+export const VOICE: Record<string, [VoiceFamily, number]> = { ...KIND, ...Object.fromEntries(GUARDIAN_IDS.map(g => { const [f, r] = KIND[GUARDIANS[g].base] ?? ['monster', 1]; return [g, [f, r * 0.8]]; })) };

@@ -10,7 +10,7 @@ import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { route } from './nav';
 import { killQuest, QUESTS } from './talents';
 import { SIDE_OUT, WALLED, inTown } from './town';
-import { BOSSES, CHEST, SPREAD, VARIANTS, ZONE_LEVEL } from './tuning';
+import { bossIn, CHEST, SPREAD, VARIANTS, ZONE_LEVEL } from './tuning';
 import { zoneQuests } from './sim';
 import { newGame, run, secs, take, there } from './testkit';
 
@@ -108,13 +108,13 @@ describe.each(ZONES)('%s', k => {
     for (const e of new Set(z.camps.flatMap(x => x.enemies))) expect(kin.has(e), e).toBe(true);
   });
   test('its boss waits in his lair, far off, with two of his toughest', () => {
-    const q = QUESTS.find(x => x.kind === 'boss' && x.ground === m.look);
+    const q = QUESTS.find(x => x.kind === 'boss' && x.in === k) ?? QUESTS.find(x => x.kind === 'boss' && x.ground === m.look), who = bossIn(k, m.look);
     if (!q || q.off) return; // (not rebuilt WoW-style yet, so not offered)
     const s = there(take(newGame(1, 7), q.id, 0, k), k);
     s.player.pos = { ...z.lairs[k]! };
     const r = run(s, 2).s;
-    expect(r.enemies.find(e => e.id === r.boss)!.type).toBe(BOSSES[m.look].boss);
-    expect(r.enemies.filter(e => e.type === BOSSES[m.look].escort && e.camp === 0)).toHaveLength(2);
+    expect(r.enemies.find(e => e.id === r.boss)!.type).toBe(who.boss);
+    expect(r.enemies.filter(e => e.type === who.escort && e.camp === 0)).toHaveLength(2);
     expect(Math.hypot(z.lairs[k]!.x - z.start.x, z.lairs[k]!.z - z.start.z)).toBeGreaterThan(100);
   });
   test('its rows fill its box, and everything there can be walked to', () => {
