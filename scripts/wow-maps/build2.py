@@ -141,6 +141,7 @@ def finish(z,b,hs,ch,exits,npock=None,indoor=False,settR=9):
         g=np.zeros((H,W));
         for h in L:g[int(h[1]),int(h[0])]+=1
         D8[k]=nd.gaussian_filter(np.minimum(g,3),4.5)
+    icon=getattr(FARK,'ICON',{}).get(z,()) if SET else ()   # (the kinds a zone is known for, placed ahead of its crowds)
     PK=[];used=Counter();blocked=np.zeros((H,W),bool)
     room=nd.uniform_filter(good.astype(float),13)*169
     while len(PK)<N:
@@ -149,7 +150,7 @@ def finish(z,b,hs,ch,exits,npock=None,indoor=False,settR=9):
             if len(by[k])<4 or used[k]>=(3 if not indoor else 5):continue
             w=(shore if k in('murloc',) else goodw if k in WATERK else good)
             f=np.where(w&~blocked&(room>45 if k!='murloc' else ok),np.sqrt(g+1e-9),0)
-            v=f.max()/(1+used[k]*1.1)*(1 if k not in LONERS else .8)
+            v=f.max()/(1+used[k]*1.1)*(1 if k not in LONERS else .8)*(2.5 if k in icon else 1)
             if v>best[0]:i=np.unravel_index(np.argmax(f),f.shape);best=(v,k,i[1],i[0])
         if best[0]<=.02:
             if gap>10:gap-=1;blocked[:]=False;[blocked.__ior__(disc(p['x'],p['y'],gap)) for p in PK];continue

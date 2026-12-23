@@ -33,6 +33,14 @@ def ramp(v, stops):
     return np.stack([np.interp(v, at, c[:, k]) for k in range(3)], -1)
 
 
+# Two coats worn by more than one of Northrend's mobs (below).
+IRON = [(dict(hue=(340, 21), sat=(.55, 1)), ['080e1a', '1c3450', '3c6488', '80a8c4'], 1),
+        (dict(hue=(21, 34), sat=(.6, 1), val=(.75, 1)), ['6c7884', 'b4c0cc', 'f0f6fc'], .95),
+        (dict(hue=(31, 60), sat=(.3, 1)), ['145c94', '40b4f0', 'd0f4ff'], 1),
+        (dict(sat=(0, .3), val=(.1, 1)), ['0c1014', '30383e', '606c74', 'a4b0b8'], 1.05)]
+DRAKKARI = [(dict(hue=(185, 215), sat=(.2, 1)), ['16262a', '40666a', '7ea4a2', 'c0dcd4'], .95),
+            (dict(hue=(340, 16), sat=(.45, 1)), ['180a28', '48206c', '8c4cb4', 'e0b8ff'], 1.05),
+            (dict(hue=(40, 52), sat=(.4, 1)), ['5c3c08', 'c88c1c', 'ffdc68'], 1)]
 # name: (the mob whose atlas, [(texels, ramp, brightness gain)])
 COATS = {
     # Stitches: the abomination in raw pink flesh, no plague green.
@@ -286,6 +294,29 @@ COATS = {
     'alzzin': ('satyr', [
         (dict(hue=(345, 9), sat=(.45, 1)), ['0e2014', '2e5638', '5e8a5c', '9cb88c'], 1.15),
         (dict(hue=(10, 50), sat=(.35, 1)), ['240c04', '7a3410', 'c4661e', 'f0a458'], 1.25)]),
+    # Northrend's ordinary mobs who share a body with an older one (2026-12-23).
+    # The iron dwarves: dark iron, silver beards, runes lit blue.
+    'irondwarf': ('ironguard', IRON), 'ironrunner': ('firebinder', IRON),
+    # The Drakkari: grey-teal skin, violet crests, purple and gold cloth.
+    'drakkari': ('troll', DRAKKARI), 'drakkarioracle': ('trollhexer', DRAKKARI),
+    # Jormungar: glacier-blue plates, a pale ice belly, cyan glints.
+    'jormungar': ('borer', [
+        (dict(hue=(20, 60), sat=(.6, 1)), ['0c5c78', '30c8e8', 'c8fcff'], 1),
+        (dict(hue=(255, 325), sat=(.05, .5), val=(.45, 1)), ['2c4c60', '5c8ca4', 'a0ccdc', 'dcf4fc'], .95),
+        (dict(hue=(200, 325), val=(.05, 1)), ['04101c', '14486c', '3c8cb4', '98d8ec'], 1.35)]),
+    # Sapphire wasps: deep blue shells, violet undersides.
+    'sapphirewasp': ('silithidwasp', [
+        (dict(hue=(120, 175), sat=(.15, 1)), ['040c2c', '1438a4', '3c7cf0', 'b8e0ff'], 1),
+        (dict(hue=(5, 45), sat=(.35, 1)), ['2c1050', '7844b8', 'd0a4f4'], 1)]),
+    # Frost giants: blue skin of ice, beards and brows of frost.
+    'frostgiant': ('giant', [
+        (dict(hue=(60, 110), sat=(.4, 1)), ['3c6484', '80b0cc', 'c8e8f4', 'f4fcff'], .95),
+        (dict(val=(.12, 1)), ['0c2440', '2c6494', '64a8d0', 'b4e0f4'], 1.05)]),
+    # Ice elementals: clear pale ice, lit cyan inside.
+    'iceelemental': ('rockelemental', [
+        (dict(hue=(15, 55), sat=(.6, 1), val=(.7, 1)), ['1888b8', '50d8f4', 'dcffff'], 1),
+        (dict(hue=(10, 60), sat=(.05, 1)), ['1c4c78', '4c8cbc', '8cc4e0', 'd8f4fc'], 1.1),
+        (dict(val=(.08, 1)), ['0c1c44', '2c5c98', '78b4dc'], 1.4)]),
 }
 
 
