@@ -241,6 +241,40 @@ def talbuk():
     b.paint(paint, strength=0.35)
 
 
+def ram():       # (Northrend's: the Frosthorn herds of the Storm Peaks and Howling Fjord)
+    b = Beast('Stag', 'ram', [(0, -1.2, 2.5), (0, -1.55, 2.85), (0, -1.85, 3.1), (0, -2.1, 3.25)], (0, -0.62, -0.78), [(-1.05, 2.25, 0.7, 0.92, 1, 1.15), (-0.85, 2.7, 0.56, 0.9, 1.15, 1), (-0.3, 2.25, 0.7, 0.98, 1.2, 0.95), (0.4, 2.25, 0.66, 0.98, 1.2, 0.95), (1.05, 2.4, 0.66, 0.95, 1.0, 1.0)], (0.38, (0.34, 0.2, 0.19), (0.38, 0.2, 0.19)), (0, 1.6, 2.75), u=0.72, throat=(0.6, 0.24), head_len=1.0, hoof=True, drop=0.25, voxel=0.05, ratio=0.14); hp, tg = b.hp, b.tg
+    def hd(h):       # a long straight narrow face, heavy at the brow
+        h(-0.1, 0, 0.08, 0.6, 0.86, 1.0, 1.0); h(0.35, 0, 0.12, 0.5, 0.82, 1.2, 0.95); h(0.8, 0, 0.1, 0.38, 0.8, 1.4, 0.95); h(1.25, 0, 0.05, 0.3, 0.85, 1.4, 0.95); h(1.65, 0, 0.0, 0.27, 1.0, 0.9, 0.95); h(0.7, 0, -0.2, 0.3, 0.8, 2.2, 0.8)
+        for s in (1, -1): h(0.28, 0.32 * s, 0.26, 0.17, 0.8, 1.6, 0.7); h(1.86, 0.12 * s, 0.1, 0.06, neg=True)
+    def near(p): q = min(b.body.data.vertices, key=lambda v: (v.co - p).length); return b.body.vertex_groups[max(q.groups, key=lambda g: g.weight).group].name
+    b.near = near         # (every lock goes with the skin it hangs from)
+    b.head(hd, ratio=0.2)
+    for s in (1, -1):         # the horns: thick at the brow, high over the head, down behind the jaw and out to a point
+        a = hp(-0.12, 0.26 * s, 0.4); P = curve([a, a + V((0.16 * s, 0.05, 0.62)), a + V((0.32 * s, 0.62, 0.98)), a + V((0.46 * s, 1.2, 0.62)), a + V((0.52 * s, 1.22, -0.1)), a + V((0.62 * s, 0.7, -0.5)), a + V((0.95 * s, 0.12, -0.42)), a + V((1.4 * s, -0.22, -0.18))], 34); b.path(P, [(0.42 * (1 - (i / 33) ** 1.5) + 0.012) * (1.06 if i % 2 else 0.95) for i in range(34)], HORN, sides=9)
+        tg(hp(-0.05, 0.42 * s, 0.05), (1 * s, 0.35, -0.35), 0.75, 0.19, HEAD, flat=0.45, profile=lambda t: 0.6 + 1.2 * t - 1.75 * t ** 2.4, rings=6)
+    for k in range(7): tg(hp(1.25 + 0.05 * k, 0.07 * (k % 3 - 1), -0.2), (0.05 * (k % 3 - 1), 0.12, -1), 0.6 - 0.05 * k, 0.13, FUR, part=b.hair, flat=0.7, rings=6)       # the beard
+    for r, (t, L) in enumerate(((0.0, 0.8), (0.3, 0.75), (0.6, 0.65))):         # the bib, down the chest
+        c = V((0, -1.3, 2.3)).lerp(V((0, -1.75, 3.0)), t)
+        for k in range(7): a = -1.35 + 2.7 * k / 6; d = V((math.sin(a), -math.cos(a), 0)); loc, n = K.hit(b.bt, c + d * 1.6, -d); loc and tg(loc - d * 0.07, d * 0.3 + V((0, 0, -1)), L * R.uniform(0.85, 1.2), 0.33, FUR, b.near(loc), b.hair, flat=0.35, bend=V((0, 0.1, -1)), bendk=0.4)
+    for k in range(10):       # a fringe under the belly
+        for s in (1, -1): c = K.hit(b.bt, V((0.22 * s, -0.75 + 0.17 * k, 0.3)), V((0, 0, 1)))[0]; c and tg(c + V((0, 0, 0.08)), (0.1 * s, 0.25, -1), 0.55 * R.uniform(0.8, 1.2), 0.27, FUR, b.near(c), b.hair, flat=0.45)
+    for k_, f in b.foot.items():       # breeches at the knee, and feathers spread over broad split hooves
+        bone = ('FrontLowerLeg.' if 'Front' in k_ else 'BackLowerLeg.') + k_[-1]
+        for k in range(9): a = math.tau * k / 9; d = V((math.sin(a), math.cos(a), 0)); tg(V((f.x, f.y, 0.66)) + d * 0.1, d * 0.42 + V((0, 0, -1)), 0.6, 0.22, FUR, bone, b.hair, flat=0.4)
+        for sd in (1, -1): b.path([V((f.x + 0.06 * sd, f.y, 0.34)), V((f.x + 0.1 * sd, f.y - 0.06, 0.2)), V((f.x + 0.13 * sd, f.y - 0.16, 0.0))], [0.17, 0.2, 0.25], NAIL, bone, sides=8, flat=1.3)
+    for y in (-1.0, 1.0):
+        for s in (1, -1):
+            for k in range(4): b.lock(y + 0.16 * (k - 1.5), 1.95 - 0.05 * (k % 2), s, 0.55, 0.28)
+    b.eye(0.42, 0.4, 0.2, 0.105); c = V((0, 1.62, 2.8)); q = min(b.body.data.vertices, key=lambda v: (v.co - c).length); rump = b.body.vertex_groups[max(q.groups, key=lambda g: g.weight).group].name; [tg(c + V((0.05 * k, 0, 0)), (0.15 * k, 0.9, 0.15), 0.6, 0.18, FUR, rump, b.hair, bend=V((0, 0, -1)), bendk=0.9, rings=6) for k in (-1, 0, 1)]
+    W = ((176, 188, 204), (224, 228, 232), (254, 254, 252))
+    def paint(p):
+        f, u = local(p, b); n = p.noise(4.0, 3, 6); c = furs(p, W, 7.0, 16); c = mix(c, rgb(150, 176, 166) * p.occ, ss(0.3, 0.8, p.up) * ss(2.55, 2.9, p.z) * ss(0.45, 0.65, n) * 0.6); c = mix(c, rgb(158, 172, 192) * p.occ, ss(0.1, -0.6, p.up) * 0.35)
+        hc = furs(p, W, 7.0, 16); hc = mix(hc, rgb(112, 92, 100), ss(1.68, 1.86, f) * 0.8); hc = mix(hc, rgb(62, 58, 76), np.exp(-(((f - 0.42) / 0.22) ** 2 + ((u - 0.2) / 0.13) ** 2)) * ss(0.14, 0.24, p.ax) * 0.85); hc = mix(hc, rgb(96, 70, 80), np.exp(-(((f - 1.6) / 0.28) ** 2 + ((u + 0.09) / 0.03) ** 2)) * 0.85)
+        ring = 0.5 + 0.5 * np.sin(p.g * 33 * math.pi); hn = mix(rgb(98, 80, 100), rgb(178, 156, 176), 0.3 + 0.6 * ring); hn = mix(hn, rgb(66, 52, 66), ss(0.75, 1.0, p.g))
+        return p.layer(c, ((HEAD, hc), (FUR, locks(p, W)), (HORN, hn * p.occ), (NAIL, mix(rgb(70, 62, 56), rgb(150, 138, 122), ss(0.2, 0.9, p.ao)) * p.occ), (EYE, rgb(150, 120, 190) * one(p))))
+    b.paint(paint, strength=0.15)
+
+
 def helboar():
     b = Beast('Bull', 'helboar', [(0, -1.5, 2.45), (0, -2.0, 2.4), (0, -2.45, 2.28), (0, -2.85, 2.12)], (0, -1, -0.12), [(-1.4, 2.2, 0.95, 0.95, 1, 1.05), (-0.95, 2.75, 0.76, 0.95, 1.2, 0.95), (-0.1, 2.3, 0.84, 0.95, 1.2, 0.9), (0.8, 2.1, 0.7, 0.95, 1.1, 0.95), (1.45, 2.1, 0.68, 0.95, 0.95, 1.0), (-2.0, 2.35, 0.84, 0.92, 0.95, 1.0), (0.1, 1.85, 0.72, 0.95, 1.5, 0.7)], (0.62, (0.42, 0.29, 0.24), (0.42, 0.27, 0.22)), (0, 2.1, 2.45), throat=(0.84, 0.72), hoof=True, low=0.78); hp, tg = b.hp, b.tg
     def hd(h):
@@ -302,4 +336,4 @@ def warpstalker():
 if __name__ == '__main__':
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
     SRC, OUT = args[0], os.path.abspath(args[1])
-    {'clefthoof': clefthoof, 'elekk': elekk, 'talbuk': talbuk, 'helboar': helboar, 'warpstalker': warpstalker}[args[2]]()
+    {'clefthoof': clefthoof, 'elekk': elekk, 'talbuk': talbuk, 'ram': ram, 'helboar': helboar, 'warpstalker': warpstalker}[args[2]]()
