@@ -5,6 +5,12 @@ zone's layout, its mobs or its quests, and check the change in game, not only on
 a rule, the test is named; the rest have to be checked by eye. The numbers are in `docs/mechanics.md`; the history of
 each decision is in `docs/design.md`.
 
+## Other continents
+
+Their zones are rows in `src/engine/maps/continents.ts` (its head says how to add one), reached by gryphon. Their mobs are
+always level 60 and the city's board only offers their quests from level 60, as the raids' (Steve 2026-12-23). A new zone also needs
+a look in `SETTLES`, a guardian and an icon (`public/zones/`).
+
 ## Every zone
 
 ### Identity

@@ -19,8 +19,8 @@ import { holds, BASE_OF, LOOT, isCaster, epicItem, epicsLeft, heldBracket, setTi
 import { along, detour, route } from './nav';
 import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
 import { BIOME_LABEL } from './names';
+import { FAR } from './maps/continents';
 import { lookOf, MAPS, OPPOSITE, WORLD_AT } from './maps';
-import { RAID_IDS } from './maps/zones';
 import { placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
 import { riftBlow, riftHealth, riftSet, riftSpot, riftWorth } from './rifts';
@@ -276,7 +276,7 @@ export function fixCounts(s: State) {
 }
 /** The bottom of the mobs' band just now: your level and the difficulty's. */
 /** The bottom of the mobs' band where you are: the zone's own levels (ZONE_LEVEL), whatever yours. */
-export const baseOf = (s: State) => mobBase(s.bounty ? s.level + BOUNTY.scale : levelOf(hereKind(s)), s.difficulty); // (Last Stand: the mobs your level wherever you go, Steve 2026-12-20)
+export const baseOf = (s: State) => mobBase(s.bounty && !(hereKind(s) in FAR) ? s.level + BOUNTY.scale : levelOf(hereKind(s)), s.difficulty); // (Last Stand: the mobs your level wherever you go, Steve 2026-12-20; another continent's always FAR_LEVEL, 2026-12-23)
 /** The level of a quest handed in here: yours, within the zone's band. */
 export const questLevelOf = (s: State) => questLevel(baseOf(s), s.level);
 /** The level of a quest from zone `k` (the tracker's, by each quest's name). */
@@ -410,7 +410,7 @@ export function stockBoard(s: State) {
   let tries = 0;
   const first = opening(s), fits = (id: QuestId) => { const q = questDef(s, id); return BOUNTY.kinds.includes(q.kind) && (!first || killQuest(q) && q.from.every(t => grows(t))); };
   while (s.givers.length < BOUNTY.board && tries++ < 40) {
-    const free = ZONES.filter(k => !s.givers.some(g => g.where === k) && (s.level >= MAX_LEVEL || !(RAID_IDS as string[]).includes(k)) && /* (the raids from 60) */ zoneQuests(s, k).length >= GIVER_SPOTS);
+    const free = ZONES.filter(k => !s.givers.some(g => g.where === k) && (s.level >= MAX_LEVEL || levelOf(k) < MAX_LEVEL) && /* (the raids and the other continents from 60) */ zoneQuests(s, k).length >= GIVER_SPOTS);
     if (!free.length) break;
     let r: number; [r, s.seed] = rand(s.seed);
     const k = free[Math.floor(r * free.length)], seed = zoneSeed(s.townSeed, k);
