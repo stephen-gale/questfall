@@ -1,17 +1,11 @@
-// Place names: each wild zone has one name, in WoW's style and with the mood of the WoW zone it's closest to (Steve: no
-// names drawn afresh each visit; familiar, but genuine alternatives, not parodies), and so does its settlement. Only your city has a name of its
-// own (in town.ts, kept from run to run).
+// Place names (Steve, 2026-12-23: "as close as possible to the wow original. A small spelling or word change if needed"):
+// each zone's and its settlement's come with its map (maps/data.ts, written in scripts/wow-maps). Only your city has a
+// name of its own (town.ts).
+import { MAPS, type ZoneId } from './maps/data';
 
-/** Each zone's name: in the spirit of the WoW zone it is closest to (the graveyard, folded into the haunted woods, is never flown to). */
-export const BIOME_LABEL: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'plague' | 'hinterlands' | 'barrens' | 'felwood' | 'town' | 'settlement', string> = {
-  forest: 'The Highbough Wilds', cave: 'Ironvault Deeps', crypt: 'Ravenhold Cemetery', swamp: 'The Weeping Fen', desert: 'The Sunscorch Expanse', snow: 'Dun Khaldar',
-  peaks: 'The Ashen Steppes', haunted: 'Duskpine Forest', plains: 'Alderwood', jungle: 'Thornmaw Jungle', cove: 'The Sorrowtide Coast',
-  canyons: 'The Skyspire Canyons', moonwood: 'Mistvale', crater: 'Emberfern Crater', plague: 'The Blighted Marches', hinterlands: 'The Verdant Fells', barrens: 'The Sunparched Reach', felwood: 'The Jadeblight Weald', town: 'City', settlement: 'Settlement',
-};
+const from = <T>(f: (k: ZoneId) => T) => Object.fromEntries((Object.keys(MAPS) as ZoneId[]).map(k => [k, f(k)])) as Record<ZoneId, T>;
 
-/** The settlement where you land in each zone: in the spirit of that zone's best-known town in WoW. */
-export const SETTLEMENT_NAME: Record<'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'plague' | 'hinterlands' | 'barrens' | 'felwood', string> = {
-  forest: 'Starplume Hold', cave: 'Stonebeard Dig', crypt: 'Darkholme', swamp: 'Blackfen Hold', desert: 'Rustwater', snow: 'Brewhold',
-  peaks: 'Cinderwatch', haunted: 'The Ossuary', plains: 'Lionsford', jungle: "Smuggler's Hook", cove: 'Moonspray Point',
-  canyons: 'Windcrest Post', moonwood: 'Elunara', crater: "Pathfinder's Refuge", plague: "Dawn's Vigil", hinterlands: 'Gryphonroost', barrens: 'Southwind Crossing', felwood: 'Thornbough Glade',
-};
+/** Each zone's name. */
+export const BIOME_LABEL: Record<ZoneId | 'town' | 'settlement', string> = { ...from(k => MAPS[k].name), town: 'City', settlement: 'Settlement' };
+/** The settlement where you land in each zone (a dungeon's: the camp at its way in). */
+export const SETTLEMENT_NAME: Record<ZoneId, string> = from(k => MAPS[k].sett);

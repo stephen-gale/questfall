@@ -1,4 +1,4 @@
-# The hand-built chunks' bridges (docs/zone-chunks.md): a rope bridge over the red canyons' gorges, planks lashed across
+# The hand-built chunks' bridges (from an earlier layout, not placed now): a rope bridge over the red canyons' gorges, planks lashed across
 # two stringers between posts sunk at either lip, rope rails sagging between them. 16 m between the lips (the game
 # stretches it to each gorge's span), 5 m across, its deck flat at ground level (z 0), along Y.
 #

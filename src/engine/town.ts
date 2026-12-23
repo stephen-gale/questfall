@@ -1,7 +1,7 @@
 // The walled towns, built from KayKit's Medieval Hexagon pack. Your city, the one you set out from (four times the first
 // town's size), is a zone of its own, kept from run to run (its name, its roof colour, which buildings it has and where
 // come from its seed, which only "New town" changes), so you get to know it: barracks and an archery range by its north
-// wall, watchtowers along its walls, its south, east and west gates walled up, the north one open onto the road to Alderwood.
+// wall, watchtowers along its walls, its south, east and west gates walled up, the north one open onto the road to Elwin Forest.
 // Every zone out in the wild has a small settlement where you land: a few houses and buildings inside a wall with a gate
 // open, and the flight master.
 import type { Vec } from './types';
@@ -24,7 +24,7 @@ export type Side = 'n' | 's' | 'e' | 'w';
  *  bulk (to bump into), and the statues out along the road: how many pairs, how far either side, the first's distance
  *  out and between them. */
 /** The gate warden (Steve 2026-12-18): just inside the grand north gate, `side` m east of the avenue and `in` m in: he
- *  sends a new character, back from their trainer, on to Lionsford. */
+ *  sends a new character, back from their trainer, on to Goldenshire. */
 export const HERALD = { side: 3.4, in: 5.5 };
 /** Each class's trainer in the city: the start of its building's kind (the UI's CLASS_UI uses these too). */
 export const TRAINER_PIECE: Record<string, string> = { knight: 't_barracks_', archer: 't_archery_', mage: 't_sanctum', rogue: 't_barracks_', priest: 't_church_', warlock: 't_hall_', paladin: 't_church_', shaman: 't_totems_', druid: 't_grove_' };
@@ -95,16 +95,16 @@ const HALL_SCALE = 0.75;
  *  cottage): how much bigger, and a little taller again so they don't look squat. */
 const GROW: Record<string, number> = { barracks: 1.6, archery: 1.6 };
 const GROW_TALL = 1.15;
-/** A settlement's walls (Steve, 2026-12-17: roomier, the same buildings; was 32 × 24). The settle chunks' `T` yard
- *  (chunks/*.ts, scripts/chunk-decks.py YARD) is this and a cell all round. */
+/** A settlement's walls (Steve, 2026-12-17: roomier, the same buildings; was 32 × 24). Its map (maps/index.ts) clears this and a cell all round. */
 export const SETTLEMENT = { wide: 48, deep: 32 };
 /** Which zones' settlements stand inside walls (Steve, 2026-12-17: "Not every settlement needs walls and gates though.
  *  Match the vibe of the zone"): those whose WoW town is a walled or fortified one (the Crossroads' palisade, Menethil's
  *  keep, Feathermoon Stronghold, Gadgetzan, Everlook, Light's Hope). The rest are open villages and camps, banners on
  *  posts where their gates would be. */
-export const WALLED: Record<string, boolean> = { barrens: true, swamp: true, forest: true, desert: true, snow: true, plague: true };
-/** What's being laid out: your city, or a wild zone's settlement. */
-export type TownKind = 'city' | 'settlement';
+export const WALLED: Record<string, boolean> = { barrens: true, swamp: true, forest: true, desert: true, snow: true, epl: true,
+  dustwallow: true, wetlands: true, blastedlands: true, badlands: true, durotar: true };
+/** What's being laid out: your city, a wild zone's settlement, or the camp pitched at a dungeon's way in. */
+export type TownKind = 'city' | 'settlement' | 'camp';
 
 /** Which way a building's door faces: south (toward the camera), north, east or west. */
 const DOOR = { s: 0, n: Math.PI, e: Math.PI / 2, w: -Math.PI / 2 } as const;
@@ -203,7 +203,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       const gate = shown.find(g => g.side === side && Math.hypot(g.at.x - at.x, g.at.z - at.z) < 0.5);
       // (The south wall faces the camera: kept low, as the areas' south walls are, so it never hides the town; a gate in
       // it is a plain gap, so the way out shows from above.)
-      // (The city's north gate stands open: the road on to Alderwood, forwards, Steve 2026-12-17.)
+      // (The city's north gate stands open: the road on to Elwin Forest, forwards, Steve 2026-12-17.)
       const open = gate && (!shut || side === 'n');
       if (gate && side === 's' && !shut) continue;
       pieces.push({ kind: gate && !(shut && side === 's') ? (open ? 't_gate' : 't_gate_shut') : 't_wall', ...at, rot: ns ? 0 : Math.PI / 2, scale: S, r: 0, ...(side === 's' ? { sy: 0.4 } : {}) });
@@ -302,13 +302,14 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     }
   };
   const put = (kind: string, near: Vec | null, spread: number, tries = 60) => {
-    const rr = SIZE[kind];
+    const rr = kind === 'tent' ? 1.7 : kind === 'fire' ? 0.8 : SIZE[kind];
     for (let k = 0; k < tries; k++) {
       const p = near ? { x: near.x + (r() - 0.5) * spread * 2, z: near.z + (r() - 0.5) * spread * 2 } : { x: x0 + r() * wide, z: z0 + r() * deep };
       if (!room(p, rr)) continue;
       placed.push({ ...p, rr });
       // (Square to the walls: facing the nearest street, to the nearest quarter turn; Steve 2026-12-18: none askew.)
       const rot = Math.round(face(p) / (Math.PI / 2)) * (Math.PI / 2);
+      if (kind === 'tent' || kind === 'fire') { pieces.push(kind === 'tent' ? { kind: 't_tent', ...p, rot, scale: S * BUILDING, r: rr * 0.8 } : { kind: 'lm_firepit', ...p, rot: 0, scale: 1, r: 0 }); if (kind === 'tent') clutter(p, rot, rr); return true; }
       pieces.push({ kind: `t_${kind}_${colour}`, ...p, rot, scale: S * BUILDING * (GROW[kind] ?? 1), r: FOOT[kind] ? 0 : rr * 0.85, ...(GROW[kind] ? { sy: GROW_TALL } : {}) });
       solid(kind, p, rot);
       clutter(p, rot, rr);
@@ -330,6 +331,10 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       solid(k, p, rot);
       if (/^t_(home|tavern|blacksmith|lumbermill|market)/.test(kind)) clutter(p, rot, rr);
     }
+  } else if (kind === 'camp') {
+    // (An expedition's camp: a market stall, a cook fire by the middle, and tents.)
+    put('market', null, 0, 400); put('fire', c, 8);
+    for (let n = 0; n < 8; n++) put('tent', n < 3 ? c : null, 11);
   } else {
     put(pick(['home_a', 'home_b']), start, 7); put(pick(['home_a', 'home_b']), start, 8);
     if (big >= 3) { put('market', c, 8); put('well', c, 7); } else put(city && r() < 0.25 ? 'market' : 'well', c, 5);
@@ -401,10 +406,10 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     && folk.every(f => f.walk || Math.hypot(f.at.x - p.x, f.at.z - p.z) >= by);
   const toGate = (p: Vec) => Math.hypot(p.x - gate.x, p.z - gate.z);
   let fat = null as Vec | null, nest = null as Vec | null, score = Infinity;
-  // (A cramped settlement: a second look, the bed let a little nearer the street and the houses.)
-  for (const [rr, tries] of [[ROOST.r, 300], [ROOST.r - 0.5, 600]] as const) {
+  // (A cramped settlement: a second look, the bed let a little nearer the street and the houses; then all over it.)
+  for (const [rr, tries, all] of [[ROOST.r, 300, false], [ROOST.r - 0.5, 600, false], [ROOST.r - 0.5, 900, true]] as const) {
     for (let k = 0; k < tries; k++) {
-      const a = r() * 6.28, d = 3 + r() * (k < 200 ? 6 : 12), p = { x: start.x + Math.cos(a) * d, z: start.z + Math.sin(a) * d };
+      const a = r() * 6.28, d = 3 + r() * (k < 200 ? 6 : 12), p = all ? { x: mid.x + (r() - 0.5) * wide, z: mid.z + (r() - 0.5) * deep } : { x: start.x + Math.cos(a) * d, z: start.z + Math.sin(a) * d };
       if (!clear(p, 1.2, 2.5)) continue;
       for (let j = 0; j < 12; j++) {
         const b = j / 12 * Math.PI * 2, q = { x: p.x + Math.cos(b) * ROOST.gap, z: p.z + Math.sin(b) * ROOST.gap }, sc = toGate(p) + toGate(q) * 0.5;
@@ -454,7 +459,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   // are kept, and the draw from `gr`, so the rest of the settlement is laid out as it was.)
   givers.forEach(() => { void looks; giverKinds.splice(Math.floor(gr() * giverKinds.length), 1); });
   // The city's one quest giver, the gate warden (HERALD): just inside the grand north gate, a guard who sends a new
-  // character, back from their trainer, on to Lionsford (by the road through the gate, or by gryphon). (No random
+  // character, back from their trainer, on to Goldenshire (by the road through the gate, or by gryphon). (No random
   // numbers: the rest of the city as it was.)
   if (grand) {
     const at = { x: grand.at.x + HERALD.side, z: grand.at.z + HERALD.in };

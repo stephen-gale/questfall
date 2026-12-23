@@ -5,14 +5,15 @@
 import '@fontsource/marcellus/latin-400.css';
 import '@fontsource/alegreya-sans/latin-700.css';
 import * as THREE from 'three';
-import { campTypes, type WildKind } from './engine/world';
+import { lookOf } from './engine/maps';
+import { campTypes, type DungeonKind, type WildKind } from './engine/world';
 import { BIOME_LABEL } from './engine/names';
 import { ENEMY_NAMES, type EnemyType } from './engine/tuning';
 import { loadModels } from './ui/models';
 import { enemyFigure, idleClip } from './ui/view';
 
-/** Each zone's backdrop: sky at the top, haze at the horizon, the ground under the mobs. Muted, so the mobs stand out. */
-const LOOK: Record<WildKind, { top: string; low: string; ground: string }> = {
+/** Each look's backdrop: sky at the top, haze at the horizon, the ground under the mobs. Muted, so the mobs stand out. */
+const LOOK: Record<DungeonKind, { top: string; low: string; ground: string }> = {
   forest: { top: '#132a14', low: '#4f8a46', ground: '#2f5a26' }, // (deeper green: Steve, 2026-12-17)
   plains: { top: '#4f6a82', low: '#c9d3b0', ground: '#7d8a4e' },
   cave: { top: '#16161c', low: '#4a4652', ground: '#3b3734' },
@@ -36,7 +37,7 @@ const LOOK: Record<WildKind, { top: string; low: string; ground: string }> = {
 declare global { interface Window { __ready?: boolean; __error?: string } }
 
 const zone = (new URLSearchParams(location.search).get('zone') ?? 'forest') as WildKind;
-const look = LOOK[zone];
+const look = LOOK[lookOf(zone) as DungeonKind];
 const canvas = document.getElementById('c') as HTMLCanvasElement;
 const stage = document.getElementById('stage')!;
 const W = stage.clientWidth, H = stage.clientHeight;

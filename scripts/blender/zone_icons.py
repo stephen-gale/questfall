@@ -10,7 +10,10 @@ Writes <out dir>/<zone>.png at 512 px; the game takes them as 96 px webp in publ
 """
 import bpy, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ability_icons import reset, backdrop, lights, glyph, solid, star, ring, rgb, OUT, ONLY
+from ability_icons import SKILL_GLYPHS, reset, backdrop, lights, glyph, solid, star, ring, rgb, OUT, ONLY
+
+import json
+SKILL_GLYPHS.update({f'zone_{k}': {'d': d} for k, d in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'zone_glyphs.json'))).items()})  # (`glyph` looks there first)
 
 # zone: (backdrop glow, backdrop dark, rim light, the symbol's colour, its glow, extras)
 ZONE_ICONS = {
@@ -30,6 +33,57 @@ ZONE_ICONS = {
     'peaks':       ('#e0401a', '#300604', '#ffa070', '#5a3430', 0.05, None),  # the Ashen Steppes (Burning Steppes): a black dragon
     'plague':      ('#9ab030', '#18200a', '#e8ff90', '#d8d8b8', 0.05, None),  # the Blighted Marches (Plaguelands): a skull
     'snow':        ('#6ac0f0', '#06203a', '#e0f8ff', '#e8f8ff', 0.4, None),   # Dun Khaldar (Winterspring): a snowflake
+    # The rest of WoW's zones and dungeons (Steve, 2026-12-23), their symbols in zone_glyphs.json (scripts/zone_glyphs.py)
+    'westfall':         ('#e0c050', '#2e2204', '#fff0b0', '#f0d070', 0.08, None),  # windmill
+    'redridge':         ('#d07a4a', '#2c1006', '#ffd0b0', '#d8a888', 0.08, None),  # stone-bridge
+    'dunmorogh':        ('#6ab0e0', '#081c30', '#e0f4ff', '#c8d0d8', 0.08, None),  # anvil
+    'lochmodan':        ('#4a90c0', '#06182c', '#c0e8ff', '#7ac0a8', 0.08, None),  # sea-serpent
+    'wetlands':         ('#6a9a5a', '#0c1c10', '#d8ffc8', '#c8a070', 0.08, None),  # fishing-boat
+    'arathi':           ('#d0a850', '#2a1e08', '#fff0c0', '#c8c0b0', 0.08, None),  # castle-ruins
+    'hillsbrad':        ('#8ab050', '#14200a', '#f0ffc0', '#c86a4a', 0.08, None),  # barn
+    'alterac':          ('#9ab8d0', '#101c28', '#f0f8ff', '#c8a888', 0.08, None),  # ogre
+    'silverpine':       ('#4a8a7a', '#06181a', '#c0f0e8', '#6aa088', 0.08, None),  # pine-tree
+    'tirisfal':         ('#7a8a4a', '#12180a', '#e0f0a0', '#b0a8c8', 0.08, None),  # bat
+    'epl':              ('#d07030', '#280e04', '#ffd0a0', '#d8c8a8', 0.08, None),  # crowned-skull
+    'badlands':         ('#c88a50', '#28160a', '#ffe0b8', '#c0a080', 0.08, None),  # golem-head
+    'searinggorge':     ('#e0602a', '#240a04', '#ffc090', '#a89080', 0.08, None),  # mine-wagon
+    'blastedlands':     ('#e04a2a', '#2a0604', '#ffb0a0', '#f07040', 0.5, None),  # portal
+    'deadwind':         ('#7a7aa0', '#0e0e1a', '#d8d8ff', '#b0a8b8', 0.08, None),  # stone-tower
+    'teldrassil':       ('#8a5ad8', '#160a30', '#e0c8ff', '#b890f0', 0.08, None),  # willow-tree
+    'darkshore':        ('#4a7a9a', '#08141e', '#c0e0f0', '#d0d8e0', 0.08, None),  # lighthouse
+    'durotar':          ('#e0702a', '#2c0e04', '#ffd0a0', '#c8c0b8', 0.08, None),  # crossed-axes
+    'mulgore':          ('#a0c050', '#18240a', '#f8ffc0', '#b08058', 0.08, None),  # bison
+    'thousandneedles':  ('#e09a60', '#2c1608', '#ffe8c8', '#d07a4a', 0.08, None),  # totem
+    'desolace':         ('#a8a098', '#1c1a18', '#f0e8e0', '#b89878', 0.08, None),  # centaur
+    'dustwallow':       ('#6a8a5a', '#0e160c', '#d8f0c0', '#8a7a6a', 0.08, None),  # spiked-dragon-head
+    'silithus':         ('#d8a840', '#2a1c04', '#fff0b0', '#9a7ab8', 0.08, None),  # scarab-beetle
+    'moonglade':        ('#5ab0a0', '#06201e', '#c8fff0', '#e0f0f0', 0.08, None),  # stag-head
+    'ragefire':         ('#f0601a', '#2c0804', '#ffc080', '#f09040', 0.5, None),  # fire-bowl
+    'wailingcaverns':   ('#4aa05a', '#061c0c', '#c0ffc8', '#80d070', 0.08, None),  # snake-spiral
+    'cave':             ('#c08a4a', '#20140a', '#ffe0b0', '#d04a3a', 0.08, None),  # pirate-hat
+    'shadowfang':       ('#5a6aa8', '#0a0c20', '#c8d4ff', '#a8acc0', 0.08, None),  # wolf-head
+    'blackfathom':      ('#2a90b0', '#041a26', '#b0f0ff', '#90c8d0', 0.08, None),  # trident
+    'stockade':         ('#8a8a90', '#141416', '#e8e8f0', '#b8b8c0', 0.08, None),  # handcuffs
+    'gnomeregan':       ('#6ac04a', '#0a1c08', '#d8ffc0', '#c8a060', 0.08, None),  # cog
+    'razorfenkraul':    ('#c06a3a', '#26100a', '#ffd0b0', '#e8dcc0', 0.08, None),  # boar-tusks
+    'scarletgraveyard': ('#a04050', '#1e080c', '#ffc0c8', '#b8b0b8', 0.08, None),  # tombstone
+    'scarletlibrary':   ('#d04a3a', '#28080a', '#ffc0b0', '#d8a870', 0.08, None),  # bookshelf
+    'scarletarmoury':   ('#d03a3a', '#280608', '#ffb8b0', '#d8d8e0', 0.08, None),  # crossed-swords
+    'scarletcathedral': ('#e04a3a', '#2c0608', '#ffc8b0', '#f0d8b0', 0.08, None),  # church
+    'razorfendowns':    ('#7a8a5a', '#10160c', '#e0f0c0', '#d8d0b0', 0.08, None),  # tribal-mask
+    'uldaman':          ('#d0a050', '#241806', '#fff0c0', '#b8a888', 0.08, None),  # obelisk
+    'zulfarak':         ('#e8b050', '#2c1a04', '#fff0c0', '#d8a860', 0.08, None),  # egyptian-temple
+    'maraudon':         ('#a060d0', '#180a28', '#f0c8ff', '#e09af0', 0.5, None),  # crystal-cluster
+    'sunkentemple':     ('#5ab080', '#061e14', '#c8ffe0', '#a8d0a0', 0.08, None),  # aztec-calendar-sun
+    'blackrockdepths':  ('#f0702a', '#240a06', '#ffd090', '#a8a0a0', 0.08, None),  # anvil-impact
+    'lowerblackrock':   ('#c0502a', '#200a06', '#ffc0a0', '#7aa05a', 0.08, None),  # orc-head
+    'upperblackrock':   ('#e84a1a', '#280604', '#ffb080', '#d06040', 0.08, None),  # dragon-spiral
+    'diremauleast':     ('#5aa050', '#0a1c0a', '#d0ffc0', '#8aa868', 0.08, None),  # shambling-mound
+    'diremaulwest':     ('#6a6ae0', '#0c0c30', '#d0d0ff', '#b8c0ff', 0.5, None),  # crystal-ball
+    'diremaulnorth':    ('#d0a040', '#241804', '#fff0b0', '#f0c850', 0.08, None),  # crown
+    'crypt':            ('#5ab0a0', '#081c1c', '#c8fff0', '#d0d8c0', 0.08, None),  # skull-staff
+    'stratholmeliving': ('#f06a2a', '#2a0a04', '#ffc890', '#f0a050', 0.5, None),  # burning-embers
+    'stratholmedead':   ('#7ab0a0', '#0c1a1c', '#d0fff0', '#d8d8c8', 0.08, None),  # ribcage
 }
 
 def tidy(cu, eps=1e-3):
@@ -58,7 +112,7 @@ for k, (hot, dark, rim, col, glow, extra) in ZONE_ICONS.items():
     sc = reset()
     backdrop(rgb(hot), rgb(dark)); lights(rgb(rim))
     o = glyph(f'zone_{k}', 3.0, solid(f'zone_{k}', rgb(col), 0.45, glow), depth=0.2)
-    tidy(o.data)
+    if o.type == 'CURVE': tidy(o.data)  # (`glyph` hands back a mesh these days)
     if extra: extra()
     sc.render.filepath = os.path.join(OUT, k + '.png')
     bpy.ops.render.render(write_still=True)
