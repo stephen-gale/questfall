@@ -31,9 +31,9 @@ const which = (id: GuardianId, kind: string) => GUARDIANS[id].moves.findIndex(m 
 
 describe('the guardians', () => {
   it('one to a zone, each its zone\'s only boss quest, a boss with moves of his own', () => {
-    const own = GUARDIAN_IDS.filter(g => !GUARDIANS[g].captain); expect(new Set(own.map(g => GUARDIANS[g].zone)).size).toBe(own.length);
+    expect(new Set(GUARDIAN_IDS.map(g => GUARDIANS[g].zone)).size).toBe(GUARDIAN_IDS.length);
     const s = newGame(1);
-    for (const g of GUARDIAN_IDS.filter(g => !GUARDIANS[g].captain)) {
+    for (const g of GUARDIAN_IDS) {
       expect(isBoss(g)).toBe(true); expect(ENEMIES[g].poise).toBe(true); expect(GUARDIANS[g].moves.length).toBeGreaterThan(1);
       expect(bossIn(GUARDIANS[g].zone, 'forest').boss).toBe(g);
       expect(zoneQuests(s, GUARDIANS[g].zone).filter(q => q.kind === 'boss').map(q => q.id)).toEqual([`guardian_${g}`]);
