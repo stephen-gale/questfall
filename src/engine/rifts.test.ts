@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { newGame as fresh, carryOver, hereKind, packSize, questWay, riftAt, riftOpen, step } from './sim';
-import { riftBlow, riftHealth, riftSpot, riftWorth } from './rifts';
+import { riftBlow, riftHealth, riftSet, riftSpot, riftWorth } from './rifts';
 import { idle, newGame, run } from './testkit';
 import { ENEMIES, RIFT, TICK } from './tuning';
-import { EPIC, EPIC_SETS, isSetPiece, setTier, type Item } from './loot';
+import { EPIC, EPIC_SETS, setTier, type Item } from './loot';
 import { guardianIn } from './guardians';
 import { rareNamed, rareType } from './rares';
 import { doorOf } from './town';
@@ -155,22 +155,23 @@ describe('Nether Rifts', () => {
     expect(mobs(5) / mobs(1)).toBeCloseTo(riftHealth(5), 1); expect(riftBlow(5)).toBeGreaterThan(3);
   });
 
-  it('leaves pieces of the first set from I to IX and of the bigger one at X, never one you hold', () => {
+  it('leaves pieces of Tier 1 from I to IX and of Tier 2 at X, never one you hold', () => {
     const drops = (tier: number, n: number, have = {}) => {
       const out: Item[] = [];
       for (let k = 0; k < n; k++) {
         const s0 = atRift(); s0.seed = k * 7919 + tier; s0.have = { ...have }; let { state: s } = enter(s0, tier); s.rift!.fill = RIFT.need; s = run(s, 1).s;
         const g = s.enemies.find(e => e.id === s.boss)!; s.enemies = [g]; g.state = 'chase'; g.t = 0; g.hp = 1; s.player.pos = { x: g.pos.x + 1.6, z: g.pos.z };
-        out.push(...fell(s, 600, s => !!s.rift?.home).ev.flatMap(e => e.type === 'drop' ? [e.item] : []).filter(isSetPiece));
+        out.push(...fell(s, 600, s => !!s.rift?.home).ev.flatMap(e => e.type === 'drop' ? [e.item] : []).filter(i => setTier(i)));
       }
       return out;
     };
     const one = drops(1, 40), nine = drops(9, 20), ten = drops(10, 20);
-    expect(one.length).toBeGreaterThan(3); expect(one.length).toBeLessThan(20); expect(one.every(i => setTier(i) === 0)).toBe(true);
-    expect(nine.length).toBeGreaterThan(3); expect(nine.every(i => setTier(i) === 0)).toBe(true);
-    expect(ten.length).toBeGreaterThan(3); expect(ten.every(i => setTier(i) === 1)).toBe(true);
-    const all = Object.fromEntries(Object.keys(EPIC_SETS.knight.pieces).map(k => [k, EPIC.bracket[0]]));
+    expect(one.length).toBeGreaterThan(3); expect(one.length).toBeLessThan(20); expect(one.every(i => setTier(i) === 1)).toBe(true);
+    expect(nine.length).toBeGreaterThan(3); expect(nine.every(i => setTier(i) === 1)).toBe(true);
+    expect(ten.length).toBeGreaterThan(3); expect(ten.every(i => setTier(i) === 2)).toBe(true);
+    const all = Object.fromEntries(Object.keys(EPIC_SETS.knight.pieces).map(k => [k, EPIC.bracket[1]]));
     expect(drops(1, 15, all)).toEqual([]); expect(drops(10, 15, all).length).toBeGreaterThan(1);
+    expect([1, 10, 20, 30, 40].map(t => riftSet(t).set)).toEqual([1, 2, 3, 4, 4]);
   }, 60000);
 
   it('home by the Hearthstone it waits as it is; back in, the same floor and bar; or a new one', () => {

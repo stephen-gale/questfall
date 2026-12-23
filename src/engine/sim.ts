@@ -912,7 +912,8 @@ function rollDrop(s: State, blueChance = 0, starter = false, b?: number): Item {
   let item: Item;
   if (b === undefined) [b, s.seed] = rand(s.seed);
   if (s.rift?.on && blueChance < 1) blueChance *= 1 + RIFT_LOOT.blue * (riftLootTier(tierIn(s)) - 1);
-  [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId++, b < blueChance * LOOT.epicShare ? 'epic' : b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have, starter);
+  const have = { ...s.have }; for (const { item: i } of [...s.loot, ...(s.lying?.loot ?? [])]) if (setTier(i) !== undefined) have[i.kind] = Math.max(have[i.kind] ?? -1, heldBracket(i)); // (a set piece on the ground is as good as held)
+  [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId++, b < blueChance * LOOT.epicShare ? 'epic' : b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', have, starter);
   return item;
 }
 

@@ -48,7 +48,10 @@ describe('the class sets', () => {
     expect([setCount(both, 'shield', 0), setCount(both, 'shield', 1)]).toEqual([6, 2]);
     // (A piece saved under its set's old name is the same piece under WoW's.)
     const was = { ...epicItem('rogue', 'one', 5), name: 'Nightsting, Fang of the Shadowveil' }; expect(freshPiece(was)).toEqual(epicItem('rogue', 'one', 5));
-    expect(freshPiece({ ...epicItem('priest', 'legs', 6, 0), name: 'Hallowed Skirt' })).toEqual(epicItem('priest', 'legs', 6, 0));
+    // (One from when Tier 0.5 was Rift I's, an epic, and each set worth what the next is now: the next set's, and only once.)
+    for (const name of ['Hallowed Skirt', 'Virtuous Skirt']) expect(freshPiece({ ...epicItem('priest', 'legs', 6, 1), name })).toEqual(epicItem('priest', 'legs', 6, 1));
+    for (const tier of [1, 2, 3] as const) { const old = { ...epicItem('mage', 'chest', 4, tier), stats: epicItem('mage', 'chest', 4, tier + 1 as SetTier).stats }, up = freshPiece(old); expect(up).toEqual(epicItem('mage', 'chest', 4, tier + 1 as SetTier)); expect(freshPiece(up)).toEqual(up); }
+    const blue = epicItem('mage', 'chest', 4, 0); expect(blue.rarity).toBe('blue'); expect(freshPiece(blue)).toEqual(blue);
     const now = epicItem('mage', 'head', 9); expect(freshPiece({ ...now, stats: { int: 1 } })).toEqual(now); expect(now.stats.int!).toBeGreaterThan(first.head!.stats.int!);
     const all = kitOf(wear('knight', 9), 'knight', 60);
     expect(setCount(all, 'shield')).toBe(8); expect(setCount(all, 'two')).toBe(7);
