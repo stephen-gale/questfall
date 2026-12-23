@@ -4,16 +4,22 @@
 built without a census if taking wow as a basis"): every rare elite is one of WoW's own rares or named elites, **in the zone it's from**,
 in the colours of **its own picture**, under a name a letter or a word off WoW's. No original, no rare. How they behave: `docs/mechanics.md`, Rare elites.
 
-**The census:** the wiki's lists of every vanilla zone's rares: 595 in all, 584 with a picture. 519 are in. Those left out either have no picture to go by, or are of a
-kind we have no body for yet (foxes, dogs, tarantulas, bone spiders, giant beetles' own shape and so on: being built).
+**The census:** the wiki's lists of every vanilla zone's rares: 595 in all, 585 with a picture. 582 are in. The 13 left out: ten have no picture to go by (Jorul,
+Mokwa, Dro'zem the Blasphemous, Hellgazer, Soul of Tanaris, Mowgh, Nightscreech, Wrathvine, Coldrasp, Shadowstalker), Ol' Eary and Rippa are fish of the open sea,
+which nothing in the game swims in, and Caliph Scorpidsting is Tanaris's guardian already.
 
 **Each was set beside its picture** before it went in. What still differs, all of it shape and not colour:
 - People (the Crimson and Shadowforged, bandits, foremen, cultists) wear their kind's outfit in the right colours, not their own: Highlord Mastragonde has a hood he lacks in WoW,
   Morgayne the Sly and Vigdas the War Maiden are closest to the ordinary bandit and shield-maiden, High Thane Jorfas shows his face.
 - The two-headed ogres, armoured ogres and gnolls carry their kind's weapon and armour. Terrowolf Packlord lacks his black mane.
 - Tabby big cats (Loque'nahek, Duskstalkar) are striped where WoW's are spotted.
-- Drakes and wind serpents have one colour of wing where WoW's shade from one to another; the armoured boars lack their plates.
+- Drakes and wind serpents have one colour of wing where WoW's shade from one to another.
+- Warp stalkers lack WoW's yellow-green patches, ravagers' claws are the colour of the body, and the war boars' steel is one pattern where WoW has three.
 - Dwarves keep the ironguard's helm and tankard; Watcher Evah, Marrus and the like carry their kind's weapon, not their own.
+
+**Bodies built for them** (`scripts/blender/`): `rarehounds.py` (fox, mastiff, core hound), `rarebugs.py` (tarantula, shale spider, bone spider, silithid colossus),
+`rarebeasts.py` (beetle, bone raptor, eagle, mana wyrm, clockwork squirrel and rabbit), `rarewar.py` (war boar, felsteed), `rarefolk.py` (anubisath, eredar, war machine,
+pumpkin man, monkey). A `rare*` model is another kind's body for one rare; the core hound, colossus, mana wyrm, anubisath and eredar are kinds of their own, free for the raids.
 
 **To add or change one:** its line in `scripts/rares/rares.txt` (the file's head says how), then `node scripts/atlas.mjs <dir> <its body>`,
 `python3 scripts/rares/coats.py list` and `python3 scripts/rares/coats.py <dir> <its slug>`; set it beside its picture; bump `VERSION` in `public/sw.js`.
@@ -117,7 +123,8 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | westfall | Brainwashed Nobel | Brainwashed Noble | woodbandit | woodbandit | black coat, white hair |
 | westfall | Foe Reaper 4001 | Foe Reaper 4000 | harvestgolem | harvestwatcher | blue-grey iron |
 | westfall | Marisa du'Page | Marisa du'Paige | woodbandit | woodbandit | black leathers |
-| redridge | Chitter | Chatter | spiderlurker | spiderlurker | thick maroon legs, maroon all over |
+| redridge | Chattar | Chatter | spiderlurker | raretarantula | maroon all over |
+| redridge | Chittar | Chitter | spiderlurker | raretarantula | dark chocolate brown, near-black joints |
 | redridge | Kazan | Kazon | orc | orc | grey-brown skin, dark overalls, great tan boots |
 | redridge | Ribchasar | Ribchaser | gnoll | gnoll | pale grey, dark spots, steel shoulders |
 | redridge | Roth the Silent | Rohh the Silent | gnoll | gnoll | lilac-grey, dark crest, red-brown bracers |

@@ -46,7 +46,8 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'woodbandit', name: "Marisa du'Page" },
   ],
   redridge: [
-    { of: 'spiderlurker', name: 'Chitter' },
+    { of: 'spiderlurker', name: 'Chattar', model: 'raretarantula' },
+    { of: 'spiderlurker', name: 'Chittar', model: 'raretarantula' },
     { of: 'orc', name: 'Kazan' },
     { of: 'gnoll', name: 'Ribchasar' },
     { of: 'gnoll', name: 'Roth the Silent' },

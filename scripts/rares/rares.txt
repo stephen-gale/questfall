@@ -45,7 +45,8 @@ harvestgolem>harvestwatcher | Foe Reaper 4001 | Foe Reaper 4000 | blue-grey iron
 woodbandit | Marisa du'Page | Marisa du'Paige | black leathers | cloth=242830 dark=1c1c20 leather=343034 plate=4c4c54
 
 [redridge]
-spiderlurker | Chitter | Chatter | thick maroon legs, maroon all over | green=5c2024 dark=381418 pale=8c4c40
+spiderlurker=raretarantula | Chattar | Chatter | maroon all over | fur=5c3030 dark=2c1a20
+spiderlurker=raretarantula | Chittar | Chitter | dark chocolate brown, near-black joints | fur=4c3028 dark=1c1c24
 orc | Kazan | Kazon | grey-brown skin, dark overalls, great tan boots | skin=847468 cloth=30302c leather=805838
 gnoll | Ribchasar | Ribchaser | pale grey, dark spots, steel shoulders | fur=8c8478 cream=c8c4b8
 gnoll | Roth the Silent | Rohh the Silent | lilac-grey, dark crest, red-brown bracers | fur=847484 cream=c8b8c0
