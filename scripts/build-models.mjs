@@ -403,10 +403,10 @@ const MODELS = {
   // The mounts (scripts/blender/mounts.py): each beast with both its sets of tack, and its coats as tints (small ones: `lossy`).
   mount_horse: { src: mob('mount_horse'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['chestnut', 'black', 'palomino', 'white', 'pinto'].map(c => `mount-horse-${c}`) },
   mount_ram: { src: mob('mount_ram'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['grey', 'brown', 'black', 'frost'].map(c => `mount-ram-${c}`) },
-  mount_sabre: { src: mob('mount_sabre'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['night', 'frost', 'spotted', 'mist', 'storm'].map(c => `mount-sabre-${c}`) },
-  mount_wolf: { src: mob('mount_wolf'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['brown', 'silver', 'black'].map(c => `mount-wolf-${c}`) },
-  mount_raptor: { src: mob('mount_raptor'), clips: ['Idle', 'Run'], lossy: true, tints: ['green', 'red', 'orange'].map(c => `mount-raptor-${c}`) },
-  mount_strider: { src: mob('mount_strider'), clips: ['Idle', 'Run'], lossy: true, tints: ['blue', 'green', 'white', 'yellow', 'bare'].map(c => `mount-strider-${c}`) },
+  mount_sabre: { src: mob('mount_sabre'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['night', 'frost', 'spotted', 'mist', 'storm', 'snow'].map(c => `mount-sabre-${c}`) },
+  mount_wolf: { src: mob('mount_wolf'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['timber', 'brown', 'silver', 'black'].map(c => `mount-wolf-${c}`) },
+  mount_raptor: { src: mob('mount_raptor'), clips: ['Idle', 'Run'], lossy: true, tints: ['violet', 'green', 'turquoise', 'red', 'olive', 'orange'].map(c => `mount-raptor-${c}`) },
+  mount_strider: { src: mob('mount_strider'), clips: ['Idle', 'Run'], lossy: true, tints: ['blue', 'green', 'bare', 'lime', 'white', 'yellow'].map(c => `mount-strider-${c}`) },
   raider: { src: raw('char__Viking_Male.gltf'), clips: ['Idle', 'Run', 'SwordSlash', 'RecieveHit', 'Death'] },
   // The Rimehorn Yeti: a new smooth body on KayKit's Barbarian rig, every clip kept (scripts/blender/yeti.py).
   // The jungle's Mosscrest Gorilla and Silverback: a new smooth body on KayKit's Barbarian rig (scripts/blender/gorilla.py).

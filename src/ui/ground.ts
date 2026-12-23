@@ -143,7 +143,7 @@ const theTiles = () => tiles ??= { grass: tile(256, 7, '#5a7a3a', grass, 0.9), s
 /** Turn the forest's ground material into the painted one. Its map's colour is the tint; its alpha, how much is soil
  * (1) rather than grass (0). The ground mesh sits at the world's origin, so its own x, z are the world's. */
 export function paintGround(mat: THREE.MeshLambertMaterial, own?: THREE.Color) {
-  const t = theTiles(), uOwn = { value: own ? new THREE.Vector4(own.r, own.g, own.b, 1) : new THREE.Vector4() }; // (`own`: a zone's colour in place of grass)
+  const t = theTiles(), uOwn = { value: own ? new THREE.Vector4(own.r, own.g, own.b, 1) : new THREE.Vector4(0, 0, 0, 0) }; // (`own`: a zone's colour in place of grass; none in the city. A bare Vector4 has w 1: black ground)
   mat.onBeforeCompile = sh => {
     sh.uniforms.uOwn = uOwn; sh.uniforms.tGrass = { value: t.grass }; sh.uniforms.tSoil = { value: t.soil }; sh.uniforms.tNoise = { value: t.noise }; sh.uniforms.uGroundTone = U.groundTone; sh.uniforms.uGroundTint = U.groundTint;
     sh.vertexShader = sh.vertexShader
