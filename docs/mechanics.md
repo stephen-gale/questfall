@@ -16,7 +16,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   **Quests** and kills share the XP (a kill pays `ARPG.kill` 2.5× its type's XP); it's kept whatever happens. XP is shown
   ten times what it once was (`XP_SCALE`, Steve 2026-12-20: "normal mobs give me 1 XP"; a same-level wolf now gives
   ~25): saves from before have their XP multiplied up on loading (profile.ts, runSave.ts). The first levels come quickly:
-  **240, 480, 720 and 1,000 XP** to reach levels 2 to 5 (about 12 kills to level 2). From **level 5** every level takes
+  **200, 480, 720 and 1,000 XP** to reach levels 2 to 5 (the first quest's big pack is level 2). From **level 5** every level takes
   **2.8 quests' XP at your level** (`LEVELLING` in tuning.ts: `2.8 × QUEST.xp × mobScale(level).xp`, rounded to 10), so
   every level for good takes the same: about a set of quests and its kills, or ~140 kills of your level alone
   (Steve 2026-12-20: XP felt too low at level 7, "have it feel the same as before 7"; this replaced the WoW version's
@@ -197,7 +197,7 @@ zones). Greens drop from two below the quest level up to five above that.
   Taking it, the card says "New Quest" with its objectives, the rewards small as a preview, and Accept / Decline. Handing it in looks
   unlike it (WoW's reward panel): "Quest Complete" on a gold band over a gold-edged page, no objectives, the giver's thanks,
   then "Choose your reward:" with the items big and glowing, none picked; **tap the one you want** (Complete Quest waits till you do; the others dim); it goes straight into your bag. The XP comes after the items ("You will also receive").
-  Slay and loot quests ask a count by your level, whatever the quest (`QUEST.ramp`; Steve 2026-12-21: easing you in while you have few skills): slay 9 at levels 1 to 3, 12 at 4 and 5, 15 at 6 to 9, 20 from 10; loot 6, 9, then 12 from level 6; never more than the quest's own count (times the bounty's, `BOUNTY.more`), so scarce mobs (ogres, dreadlords) ask fewer. **Mobs that stand alone**, not in packs of three (crabs, boars, striders, kodos, giants, stags, foxes, faerie dragons, the plant-eating dinosaurs), are asked for by **half** that (`QUEST.lone`, rounded up; Steve 2026-12-23). The count is **fixed as you take the quest** (`Giver.need`): levelling up doesn't change it (Steve 2026-12-23). Gather and use quests ask half below level 10, rounded up. A zone is picked from those with at least three quests it has
+  Slay and loot quests ask a count by your level, whatever the quest (`QUEST.ramp`; Steve 2026-12-21: easing you in while you have few skills): slay 9 at levels 1 to 3, 12 at 4 and 5, 15 at 6 to 9, 20 from 10, 25 from 20, 30 from 35 (as packs grow); loot 6, 9, then 12 from level 6; never more than the quest's own count (times the bounty's, `BOUNTY.more`), so scarce mobs (ogres, dreadlords) ask fewer. **Mobs that stand alone**, not in packs (crabs, boars, striders, kodos, giants, stags, foxes, faerie dragons, the plant-eating dinosaurs), are asked for by **half** that (`QUEST.lone`, rounded up; Steve 2026-12-23). The count is **fixed as you take the quest** (`Giver.need`): levelling up doesn't change it (Steve 2026-12-23). Gather and use quests ask half below level 10, rounded up. A zone is picked from those with at least three quests it has
   enough of the right mobs for (at least need ÷ chance of them in **one mob area**, so it's done in the one place: Steve
   2026-12-18; cleared camps come back) or whose boss it is (bosses set aside, `off`, aren't offered); then its three quests, all
   different, at most one boss, and none in a run's first three. **Zones open by level** (`ZONE_LEVEL` in `tuning.ts`,
@@ -1279,14 +1279,22 @@ block button, no parry window.
   melee meanwhile.
 - **Nameplates** (Classic WoW's): your target's lit, the others within 24 m dimmed (at most 10, nearest first, stacked
   clear of each other); each its name, health, level, the quest sword, its debuffs over it and its cast bar under it.
+  With more than four up, only your target's, rares' and outlaws' keep their names (Steve 2026-12-23).
   Settings → Interface → Nameplates: All enemies (the default) or Target only.
 - **Crits** (from Cruelty and Agility) double a hit's damage (more with Impale).
 - Hits have hit-stop: 50 ms (a swing), 80 ms (Charge), 100–160 ms (abilities), 70 ms on a crit.
 
 ## Packs (every class)
-Steve 2026-12-20 ("do all, as long as classes stay balanced and consistent"), for packs of three per camp slot and
-quests of 24 to 36 kills (`ARPG` in `tuning.ts`):
-- **Mixed packs** (Steve 2026-12-21): the first of a pack is the kind its camp names; the other two stand as any of
+Steve 2026-12-20 ("do all, as long as classes stay balanced and consistent"), for a pack per camp slot and
+quests of up to 30 kills (`ARPG` in `tuning.ts`):
+- **Packs grow with you** (Steve 2026-12-23, `ARPG.pack`): 3 to a pack, **4 from level 10, 5 from 20, 6 from 35**. Lone
+  beasts, bosses and heavies that head no pack stay as they were. The more there are the softer each one hits
+  (`ARPG.ease`: by the square root of 3 over the pack's size, so six hit for 71% each).
+- **The first quest's big pack** (Steve 2026-12-23, `OPENING`): a new character's first quests are all to slay or loot
+  mobs that go in packs, and landing for the first one finds its nearest camp holding **ten** to a slot, all fighting up
+  close, with half their health (32 at most), hitting for about a third (3 at most). Camps within 20 m stay empty for 3 minutes, so
+  nothing joins in. It pays 10c extra at the end, enough to train the first skill. Once per character.
+- **Mixed packs** (Steve 2026-12-21): the first of a pack is the kind its camp names; the others stand as any of
   that kind's variants found in the zone (`VARIANTS` in `tuning.ts`: lions and huntresses, warhoofs and windseers,
   tuskers and earthcallers, headhunters, axe throwers and witch doctors, ...), or, one pack in three, all as the first
   (`PACK_MIX.same`). A mixed pack holds another kind at least. Heavies (ironhoofs, maulers, silverbacks, shellbacks,
@@ -1295,7 +1303,7 @@ quests of 24 to 36 kills (`ARPG` in `tuning.ts`):
 - **Shots burst:** every Auto Shot and wand bolt also hits the 6 nearest others within 3 m of where it lands for 70%
   (no knock-back, so the pack stays together), and shots come as quickly as swings (0.6× their WoW timer). The
   Hunter's pet still deals a third of what her Auto Shot did before that.
-- **DoTs spread:** the level 4 DoT (Rend, Garrote, Rake, Poison Sting, Ignite, Shadow Word: Pain, Corruption, Flame
+- **DoTs spread:** the level 2 DoT (Rend, Garrote, Rake, Poison Sting, Ignite, Shadow Word: Pain, Corruption, Flame
   Shock) also takes hold on the 2 nearest others within 6 m of the target, one more with each rank past the first.
   **Consecration** burns the ground at the Paladin's feet instead, healing him while he stands on it; **Garrote** stacks
   on its one target.
@@ -1305,6 +1313,23 @@ quests of 24 to 36 kills (`ARPG` in `tuning.ts`):
   to everything they catch.
 - Checked by timing every class against nine mobs at levels 6, 12 and 24: every class clears the pack in 15 to 31 s
   (two-handed Paladins and Druids quickest); before, the ranged classes took 60 to 140 s against melee's 18 to 37 s.
+
+## The fury (every class)
+Steve 2026-12-23, from the Diablo Immortal review (`FURY` in `tuning.ts`). Auto attacks (swings, Auto Shots, wand
+bolts) fill it: each that lands adds 1 for every enemy it catches, 3 at most, and 18 fill it, so about six swings in a
+pack or 18 on a lone mob. Full, your next **3 auto attacks hit for triple** (+200%, added to Slice and Dice's and its
+like's), splash and burst included, and can't miss, be dodged or parried, or glance.
+- Nothing about it runs on time: part filled or part spent, it keeps between fights, zones and visits. A blow of a
+  fury's shot that meets nothing isn't spent.
+- Shown as a ring round the big button that fills, then burns in three parts, one going with each blow.
+- Timed against nine mobs (levels 6, 24 and 45, every class with its suggested skills): packs fall 5 to 22% sooner,
+  12% on average, the slowest classes gaining most (Rogue and Druid), casters about as much as melee.
+
+## The kill counter
+Steve 2026-12-23 (`STREAK` in `tuning.ts`): kills in the fight you're in, top left, from the 3rd. It calls out
+**Slaughter** at 10, **Massacre** at 20, **Carnage** at 35 and **Annihilation** at 50. It ends when nothing is fighting
+you any more, however long the fight, so it's kept going by drawing in the next pack before the last mob falls. It
+gives nothing but the glory.
 
 ## Skill loadout (every class)
 Steve 2026-12-23, as Diablo Immortal does it: each class has eight core moves and seven later skills (`src/engine/skills.ts`),
@@ -1338,7 +1363,7 @@ in units of a normal swing (43 at level 1): ×1 with a shield, ×1.3 two-handed,
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
 | Heroic Strike | 1 | 15 | A blow of its own at once (the trail burns red, with red slashes down): a main-hand swing for +0.9 units more, at a target in reach; it gives no rage. On the GCD; the swing timer carries on |
-| Charge | 1 | +15 | His first move, the rage builder: costs none, gives 15 (from level 2, when there's Heroic Strike to spend it on). Rushes an enemy up to 14 m away (however close) at 24 m/s (invulnerable), 30 damage and a 1.1 s stun to everything within 1.6 m of the impact; starts auto attack. 5 s cooldown |
+| Charge | 1 | +15 | His first move, the rage builder: costs none, gives 15. Rushes an enemy up to 14 m away (however close) at 24 m/s (invulnerable), 30 damage and a 1.1 s stun to everything within 1.6 m of the impact; starts auto attack. 5 s cooldown |
 | Cleave | 8 | 20 | A blow of its own at once (a green trail and a wide green sweep): a main-hand swing at two enemies within 2.6 m for +0.4 units more; it gives no rage. On the GCD |
 | Rend | 2 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Sunder Armour | 14 | 0 | A passive (no button): every Heroic Strike cracks its target's armour: it takes 15% more from everything for 20 s (its icon a debuff over its health bar; a fresh one starts it again) |
@@ -1383,7 +1408,7 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
 | Arcane Shot | 1 | 15 | As Heroic Strike: an arrow of its own at once, the shot +0.9 units more; it gives no Focus. On the GCD |
-| Concussive Shot | 1 | +15 | As Charge: costs none, gives 15 Focus (from level 2). 0.3 units, and the target does everything at 55% speed for 4 s ("Dazed"). 5 s cooldown |
+| Concussive Shot | 1 | +15 | As Charge: costs none, gives 15 Focus. 0.3 units, and the target does everything at 55% speed for 4 s ("Dazed"). 5 s cooldown |
 | Multi-Shot | 16 | 20 | As Cleave: at once, an arrow each at her target and the 4 nearest others within 7 m of it, each 80% of the shot; no Focus. On the GCD |
 | Poison Sting | 2 | 10 | Poison on her target (its icon as a debuff): 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Hunter's Mark | 14 | 0 | A passive (no button), as Sunder Armour: every Arcane Shot marks its target: it takes 15% more from everything for 20 s (its icon a debuff) |
@@ -1424,7 +1449,7 @@ time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
 | Fire Blast | 1 | 15 | As Arcane Shot: an instant blast of fire, the shot +0.9 units; it gives no Mana. On the GCD |
-| Frostbolt | 1 | +15 | As Concussive Shot: costs none, gives 15 Mana (from level 2). 0.3 units, and the target is **chilled**: everything it does at 55% speed for 4 s. 5 s cooldown |
+| Frostbolt | 1 | +15 | As Concussive Shot: costs none, gives 15 Mana. 0.3 units, and the target is **chilled**: everything it does at 55% speed for 4 s. 5 s cooldown |
 | Arcane Missiles | 10 | 20 | As Multi-Shot: violet missiles at her target and the nearest others round it (5 in all), each 80% of a shot. On the GCD |
 | Ignite | 2 | 10 | As Poison Sting: her target burns (its icon as a debuff), 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Magic Weakness | 14 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 15% more from everything (her spells and bolts alike) for 20 s |
@@ -1697,7 +1722,7 @@ A slower weapon's swings take longer by its speed and hit harder by as much.
 
 ## Rage
 - A red bar under the (green) health bar, **0–100**, empty at the start of a run. **Before level 2 there's no rage at all** (nothing spends it: the bar is hidden and Charge,
-  swings and hits give none); from level 2 (Heroic Strike, or the Hunter's Arcane Shot) it shows, starting from 0.
+  swings and hits give none); it shows from level 1, starting from 0.
 - Built by your **auto attacks** (main-hand swings and Auto Shots: 5 per second of the swing, so about 5 a second
   however fast the weapon; the off hand half as much), by **being hit** (2 a blow, plus 40 × the share of your max
   health it took: a blow for a tenth of your health gives 6, blocked hits too) and by **Charge** (15). Heroic Strike's

@@ -25,6 +25,7 @@ export interface Shot {
   through?: boolean; // (Piercing Shots: an Auto Shot arrow that's hit one enemy, going on into another)
   ability?: 'arcane' | 'concussive' | 'multishot' | 'sting' | 'mark' | 'rapidfire' | 'killshot' | 'charge' | SkillId; // an Archer's ability's arrow (else Auto Shot); charge: Hammer of Justice
   target?: number; // (Multi-Shot's: the enemy it's for, so it passes others by)
+  fury?: true; // (one of the fury's blows: FURY)
   fall?: number; // (Rain of Fire's: seconds till it comes down out of the sky on its target, following it; it never flies along the ground)
   mine: boolean; // the player's (or reflected by the player)
   owner: number; // who fired it (an enemy id, or 0 for the player)
@@ -50,6 +51,7 @@ export interface Player {
   shield?: number; // Power Word: Shield (or Mana Shield, Divine Shield): what's left of it (taken before health; the Priest's full again between fights)
   cds?: Partial<Record<AbilityId, number>>; // the later skills' cooldowns (skills.ts): seconds left
   boost?: { id: SkillId; n: number; bonus: number }; // the next `n` auto attacks hit `bonus` harder (Skill.next): counted in blows, never by the clock
+  fury?: number; furyN?: number; // the fury (FURY): auto attacks landed towards it, and, once it's full, its blows left
   hearthT: number; // > 0: casting the Hearthstone, seconds left (moving or using anything stops it; a hit sets it back)
   /** On a flight master's gryphon (sim.ts, flyOn): flying the leg from `from` to `end` (`d` m along it), `leg` 0 out of
    *  the zone you took off from, 1 in over the zone you're bound for (`to`) to its flight master. */
@@ -138,6 +140,7 @@ export interface State {
   petFamily?: PetFamily | null; // the Hunter's tamed beast (kept with the character), and the pet itself while it's out
   pet?: Pet | null;
   killsBy: Partial<Record<EnemyType, number>>; // this run's kills by type
+  streak?: number; // killed in the fight you're in (STREAK): gone once nothing is fighting you
   givers: Giver[]; // the quest givers whose quests matter: the quest zone's three, the zone you're in's three, and any whose quest you've taken (how many of its items or kills you have)
   globes?: { id: number; pos: Vec }[]; // Last Stand's health globes lying about (ARPG.globe)
   opened?: true; // the opening's swarm met (OPENING)
@@ -198,7 +201,7 @@ export type GameEvent =
   | { type: 'petHurt'; damage: number; by: number }
   | { type: 'petDown' } | { type: 'petUp' } // fallen; up again once the fight's over
   | { type: 'tamed'; family: PetFamily }
-  | { type: 'hit'; id: number; damage: number; pos: Vec; heavy: boolean; hitstop: number; kind: HitKind; crit: boolean }
+  | { type: 'hit'; id: number; damage: number; pos: Vec; heavy: boolean; hitstop: number; kind: HitKind; crit: boolean; fury?: true }
   | { type: 'shot'; id: number; kind: Shot['kind']; mine: boolean; ability?: Shot['ability'] }
   | { type: 'shotHit'; kind: Shot['kind']; pos: Vec; ability?: Shot['ability'] }
   | { type: 'miss'; id: number; pos: Vec; how: 'miss' | 'resist' | 'dodge' | 'parry' } // your blow missed (a spell resisted), or dodged or parried by an enemy
@@ -215,6 +218,8 @@ export type GameEvent =
   | { type: 'dodge'; id: number } // you dodged an enemy's blow (or shot)
   | { type: 'sunder'; id: number; pos: Vec } // Sunder Armour cracked an enemy's armour
   | { type: 'overpowerReady' }
+  | { type: 'furyReady' } | { type: 'furyBlow'; pos: Vec; left: number } // the fury full, and each of its blows landing (left: still to come)
+  | { type: 'streakCall'; n: number; name: string } | { type: 'streakEnd'; n: number } // the kill counter: a word called at so many kills, and the fight over
   | { type: 'skill'; id: SkillId; pos: Vec; radius?: number; to?: Vec[] } // a later skill landing (skills.ts): round `pos`, or on each of `to`
   | { type: 'falling'; id: SkillId; pos: Vec; radius: number } // one on its way down (SKILL_FALL)
   | { type: 'ground'; id: AbilityId; pos: Vec; radius: number } // a tick of burning ground, or a storm's
