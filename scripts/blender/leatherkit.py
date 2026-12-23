@@ -224,10 +224,10 @@ def buckle(p, sw, c, n, up, w, h, bones, t=0.011):
     tube(p, sw, [c - s * w, c + s * w * 1.05 + n * t], [t * 0.7, t * 0.6], bones, sides=4)
 
 
-def skirt(p, sw, top=0.7, bottom=0.14, r_top=(0.3, 0.29), r_bot=(0.38, 0.36), ns=30, rings=4, front_cut=0.0, hem=None, open_=0, edge=None, back=0.235, fold=0.055):
+def skirt(p, sw, top=0.7, bottom=0.14, r_top=(0.3, 0.29), r_bot=(0.38, 0.36), ns=30, rings=4, front_cut=0.0, hem=None, open_=0, edge=None, back=0.235, fold=0.055, hem_h=0.12):
     """A robe's skirt from the waist to the ankles: hung from the hips at the top, each side swinging more with its own
     thigh further down (so it follows her stride), in folds that deepen to a turned hem (swatch `hem`). front_cut opens a slit up the front (0: closed);
-    open_ leaves it open in front all the way up, that many degrees either side at the foot (an over-robe), its edges rolled in `edge`."""
+    open_ leaves it open in front all the way up, that many degrees either side at the foot (an over-robe), its edges rolled in `edge`. hem_h: how much of its height the hem takes."""
     verts, w = [], []
     n = ns + 1 if open_ else ns
     def weight(x, t):
@@ -254,7 +254,7 @@ def skirt(p, sw, top=0.7, bottom=0.14, r_top=(0.3, 0.29), r_bot=(0.38, 0.36), ns
     slit = lambda i: front_cut and i >= rings * (1 - front_cut)
     for i in range(rings): strip(rs[i], rs[i + 1], sw, 1 - i / rings, 1 - (i + 1) / rings, slit(i))
     if hem:  # (the hem: a raised band round the foot of it)
-        A, B, C = ring_at(0.88, 0.006), ring_at(0.88, 0.018), ring_at(1.01, 0.018); D = ring_at(1.01, -0.008)
+        A, B, C = ring_at(1 - hem_h, 0.006), ring_at(1 - hem_h, 0.018), ring_at(1.01, 0.018); D = ring_at(1.01, -0.008)
         for a, b, v0, v1 in ((A, B, 1, 0.95), (B, C, 0.95, 0.05), (C, D, 0.05, 0)): strip(a, b, hem, v0, v1, slit(rings - 1))
     if open_ and edge:
         for k in (0, ns): tube(p, edge, [verts[r[k]] for r in rs], [0.016] * len(rs), [w[r[k]] for r in rs], sides=5)

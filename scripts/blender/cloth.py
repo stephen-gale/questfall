@@ -11,10 +11,10 @@
 #    6 Faithful       (26-30, the Priest's own) after Devout (Tier 0): a lavender robe, a tall mitre, stepped mantles
 #    7 Nightwhisper   (26-30, the Warlock's own) after Dreadmist (Tier 0): a violet hood crowned with spikes, bone pads
 #    8 Stormcaller's  (26-30, the Shaman's own, mail) after The Elements (Tier 0): blue mail, bronze, forked totem pads
-#    9 Starweaver     (the Mage's epic) after Arcanist (Tier 1): violet and gold, a flame-red panel, a finned circlet
-#   10 Dawnchoir      (the Priest's epic) after Prophecy (Tier 1): grey-blue, red and gold, two panels by the head
-#   11 Hollow Pact    (the Warlock's epic) after Felheart (Tier 1): crimson and gold, fel-green gems, horns and spikes
-#   12 Earthcaller    (the Shaman's epic) after Earthfury (Tier 1): violet-black mail veined with lava, stone pauldrons
+#    9 Arcanist       (the Mage's Tier 1) blue and violet, a tall winged crown and fins of amber framed in pale gold
+#   10 Prophecy       (the Priest's Tier 1) white, red and bronze, two great red keys behind the head, square black epaulettes
+#   11 Felheart       (the Warlock's Tier 1) crimson over carved skulls, horned, great banded spines off the shoulders, fel green
+#   12 Earthfury      (the Shaman's Tier 1) an eared cowl with burning eyes, broken lava rock, violet, a skirt of cinders
 #   and the Shaman's shared mail, by its class (MAIL_SETS in src/ui/gearLook.ts):
 #   13 Ringmail, 14 Chainmail, 15 Scalemail, 16 Banded, 17 Wyrmscale
 #
@@ -31,6 +31,7 @@ from gnollkit import Part, V, tube, ball, swatch_uv, blade_geo
 from armourkit import *
 from platekit import Sheet, sheet, worn, value
 from leatherkit import *
+from tier1kit import *
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 SRC, OUT = args[0], args[1]
@@ -49,10 +50,10 @@ PAL = [
     dict(cloth=0x8a8ac8, cloth2=0xc0c4e8, trim=0xd8c070, dark=0x3a3a6a, accent=0xd8dcf0, metal=0xc8ccec, mail=0x8a8a88, bone=0xe8e0c8, glow=0xfff0a0, hem=0x5a5aa0, thread=0x5a5aa0),  # Faithful
     dict(cloth=0x5a2a7a, cloth2=0x2a1a30, trim=0xd0a440, dark=0x1a1020, accent=0x8a2a6a, metal=0xd0a440, mail=0x8a8a88, bone=0xd8ccb0, glow=0xff3a2a),  # Nightwhisper
     dict(cloth=0x2a4a9a, cloth2=0x6a4a2a, trim=0xc89a4a, dark=0x1a2a50, accent=0x4a7ad0, metal=0xc89a4a, mail=0x3a5ab0, bone=0xe8e0c8, glow=0x7ad8ff),  # Stormcaller's
-    dict(cloth=0x6a2a9a, cloth2=0xe0602a, trim=0xe8c050, dark=0x2a1a40, accent=0xa03a2a, metal=0xe8c050, mail=0x8a8a88, bone=0xe8e0c8, glow=0xffa040, hem=0x4a1a70),  # Starweaver
-    dict(cloth=0x8a92a8, cloth2=0xb02a2a, trim=0xe0b850, dark=0x4a4a5a, accent=0xb02a2a, metal=0xe0b850, mail=0x8a8a88, bone=0xe8e0c8, glow=0xfff0a0),  # Dawnchoir
-    dict(cloth=0xa8321e, cloth2=0x5a1a14, trim=0xe0b040, dark=0x2a1010, accent=0x3a8a2a, metal=0xe0b040, mail=0x8a8a88, bone=0xd8ccb0, glow=0x6aff3a),  # Hollow Pact
-    dict(cloth=0x3a1a4a, cloth2=0x5a4a3a, trim=0x8a7a6a, dark=0x1a1018, accent=0x6a2a8a, metal=0x7a7a80, mail=0x4a2a5a, bone=0x8a8680, glow=0xff7a1a),  # Earthcaller
+    dict(cloth=0x2a3aa4, cloth2=0x74328a, trim=0xe0bc7c, dark=0x2a1a40, accent=0xc8702a, metal=0xe0b468, mail=0x8a8a88, bone=0xe8e0c8, glow=0xffb050, hem=0x5a2470, art=9),  # Arcanist
+    dict(cloth=0xd2d4de, cloth2=0xb01a20, trim=0xd8a444, dark=0x2a2424, accent=0x8a5e30, metal=0xd8a444, mail=0x8a8a88, bone=0xe8e0c8, glow=0xfff0a0, hem=0x9a1a20, art=10),  # Prophecy
+    dict(cloth=0x981822, cloth2=0x38404e, trim=0xdc9a3c, dark=0x22242c, accent=0x3a8a2a, metal=0xdca040, mail=0x8a8a88, bone=0x4a4a56, glow=0x6aff3a, hem=0x38404e, art=11),  # Felheart
+    dict(cloth=0x36302f, cloth2=0x5e2a96, trim=0xcc9c40, dark=0x2c282c, accent=0x5e2a96, metal=0x9296a0, mail=0x4a2a5a, bone=0x8a8680, glow=0xff7a1a, hide=0x4a2276, art=12),  # Earthfury
     dict(cloth=0x7a6448, cloth2=0x5a4a36, trim=0x8a7a60, dark=0x3a2e22, accent=0x6a4a30, metal=0x8a8478, mail=0x8c8880, bone=0xd8ccb0, glow=None, hide=0x6a4a2e),   # Ringmail
     dict(cloth=0x2e5a96, cloth2=0x23406a, trim=0xc8ccd4, dark=0x2a2622, accent=0x2e5a96, metal=0xb4bac4, mail=0xa4aab4, bone=0xe8e0c8, glow=None, hide=0x5a3e28),   # Chainmail
     dict(cloth=0x2e6a4a, cloth2=0x24503a, trim=0xd8b050, dark=0x2e2218, accent=0x2e6a4a, metal=0xb88a4a, mail=0xa8743a, tip=0xe8c070, bone=0xe8e0c8, glow=None, hide=0x5e3c24),   # Scalemail
@@ -65,6 +66,8 @@ RUNE, MAIL, LAVA, FLAME, BONE, BROCADE, STONE = (1, 1), (1, 2), (1, 3), (1, 4), 
 # (panels, hemmed and stitched: of the cloth, of the second, of the accent; an embroidered border; hide, plain and as a panel; edges' piping)
 PANEL, PANEL2, PANEL_A, HEM, LEATHER, PANEL_L, EDGE = (2, 1), (2, 2), (2, 3), (2, 4), (2, 5), (2, 6), (2, 7)
 EDGE_D, STRAP, PLATE, SCALE, CAPE, GEM, BANDED = (3, 0), (3, 1), (3, 2), (3, 3), (3, 4), (3, 5), (3, 6)
+
+ART1, ART2, ART3, ART4, ART5, ART6 = RUNE, FLAME, BROCADE, SCALE, BANDED, MAIL  # (what the Tier 1 sets paint their own patterns over)
 
 
 def shade(c, k): return sum(min(255, int(((c >> s) & 255) * k)) << s for s in (16, 8, 0))
@@ -101,6 +104,25 @@ def paint_atlas(p):
         hot = f1[None, None] * (0.75 + 0.5 * np.clip(d * 2, 0, 1)) + np.array([0.25, 0.2, 0.03]) * np.clip(d * 1.6, 0, 1)
         out = np.where(on, hot, base(u, v)); return out + 0.35 * np.exp(-(d / 0.02) ** 2)
     K.paint(FLAME, flame)
+    for sw, fn in ART.get(p.get('art'), {}).items(): K.paint(sw, fn)
+
+
+# The Tier 1 sets' patterns (tier1kit.py).
+_pg, _am, _vi, _bl = 0xe4c48a, 0xcc742a, 0x74328a, 0x2a3aa4
+_au, _br, _rd, _wh = 0xd8a444, 0x8a5e30, 0xb01a20, 0xd2d4de
+_cr, _sl = 0x981822, 0x7484a4
+_pu, _rk, _go = 0x5e2a96, 0x36302f, 0xd0a656
+def _lit(c, tip): return lambda u, v: warm(hexc(c), 0.6 + 0.4 * v) * (1 - ss(0.45, 0.95, v)) + hexc(tip)[None, None] * ss(0.45, 0.95, v) * (0.9 + 0.3 * v)  # (a spine glowing towards its tip)
+ART = {
+    9: {ART1: scrolls(woven(_am, 91, 2), _pg), ART2: scrolls(woven(_vi, 92, 2), _pg), ART3: edge_line(chevrons(woven(_bl, 93, 2), (_pg, _vi, _pg), n=3, w=0.16, slope=-0.5, reps=3, lo=0.05, hi=0.95), _pg, ((0.07, 0.04),)),
+        ART4: edge_line(woven(_am, 94, 2), 0x9a4a1a, ((0.33, 0.012), (0.66, 0.012))), ART5: edge_line(worn(_vi, 95, 0.55, 1.2, 0.4), _pg, ((0.12, 0.05), (0.88, 0.05))), CAPE: cape_cloth(woven(_bl, 96, 3), _pg, mark_star)},
+    10: {ART1: chevrons(woven(0xa8aab6, 91, 2), (_br, _au, _br, _au), n=4, w=0.17, slope=0.55), ART2: edge_line(worn(0x2e2a2c, 92, 0.55, 1.2, 0.6), 0x55484a, ((0.5, 0.02),)), ART3: studs(edge_line(mix_up(woven(_rd, 93, 2), woven(_br, 94, 2), at=0.42), _au, ((0.05, 0.05), (0.42, 0.04), (0.95, 0.05))), _au, n=5, y=0.23, r=0.17),
+         ART4: edge_line(woven(_rd, 95, 2), 0x7a1016, ((0.1, 0.02),)), ART5: chevrons(woven(_rd, 96, 2), (_au,), n=2, w=0.14, slope=0.8), CAPE: cape_cloth(woven(0xb01a20, 97, 3), _au, mark_key)},
+    11: {ART1: skulls(_sl, 0x15171e, across=4, down=5), ART2: skulls(_sl, 0x15171e, 0x62f03a, across=2, down=5), ART3: edge_line(chevrons(woven(0x38404e, 93, 2), (_au, 0x3aa02a, _au), n=3, w=0.13, slope=-0.6, reps=3, lo=0.1, hi=0.9), 0xdc9a3c, ((0.06, 0.05), (0.95, 0.04))),
+         ART4: worn(0x46d02a, 94, 0.6, 1.3, 0.2), ACCENT: worn(0x7c8cac, 98, 0.6, 1.2, 0.3), ART5: edge_line(woven(_cr, 95, 3), 0xdc9a3c, ((0.1, 0.05), (0.9, 0.05))), CAPE: cape_cloth(woven(_cr, 96, 3), 0xdc9a3c, mark_skull)},
+    12: {ART1: mix_up(edge_line(rock(_rk, 0xff6a1a, 91), _go, ((0.0, 0.001),)), woven(_pu, 92, 3), at=0.6, teeth=3, depth=0.16, soft=0.02), ART2: _lit(_rk, 0xffa030), ART3: chevrons(worn(0x63605f, 93), (0xa8a4a2, 0x3a3634), n=5, w=0.09, slope=0.0),
+         ART4: edge_line(studs(woven(_pu, 94, 2), _go, n=5, y=0.5, r=0.12), 0x3a1860, ((0.1, 0.03), (0.9, 0.03))), ART5: worn(_go, 95, 0.55, 1.25, 0.5), DARKC: worn(0x3a383e, 96, 0.5, 1.2, 0.5), CAPE: cape_cloth(woven(0x4a2276, 97, 3), 0xe07a24, mark_flame)},
+}
 
 
 HX, HY = 0.0, -0.03  # her head's centre (x, y)
@@ -197,11 +219,11 @@ def build(c, rig, mats):
         if collar: sheet(p, collar, CHEST, BD(0.225, 0.215, [(1.28 + high, 1.1 + high), (1.24, 0.99), (1.18, 1.05)], 46, 314), ns=14, thick=0.02, rim=rim, top_rim=True, rim_w=0.016, rim_h=0.009)
         done('chest', p)
 
-    def robe(over=CLOTH, under=CLOTH2, hem=HEM, bottom=0.14, flare=(0.385, 0.365), gap=20, rim=EDGE):
+    def robe(over=CLOTH, under=CLOTH2, hem=HEM, bottom=0.14, flare=(0.385, 0.365), gap=20, rim=EDGE, hem_h=0.12):
         """The skirts: an over-robe open in front, bordered, over an under-robe."""
         p = P('chest')
         if under: skirt(p, under, top=0.7, bottom=bottom + 0.02, r_top=(0.288, 0.29), r_bot=(flare[0] - 0.035, flare[1] - 0.03), front_cut=0.0, rings=3, ns=20, back=0.22)
-        skirt(p, over, top=0.72, bottom=bottom, r_top=(0.3, 0.315), r_bot=flare, hem=hem, open_=gap if under else 0, edge=rim)
+        skirt(p, over, top=0.72, bottom=bottom, r_top=(0.3, 0.315), r_bot=flare, hem=hem, open_=gap if under else 0, edge=rim, hem_h=hem_h)
         done('chest', p)
     def stole(sw, w=9, a=19, bottom=0.24, rim=EDGE):
         """Two bands from the shoulders down the front to the shins, fringed."""
@@ -274,7 +296,9 @@ def build(c, rig, mats):
         done('feet', p, mirror=True)
     def gem(slot, at, r, bones, mirror=False):
         if not glow: return
-        p = P(slot, glow); ball(p, GEM, at, r, bones, rings=3, sides=6); done(slot, p, mirror=mirror)
+        p = P(slot, glow); ball(p, GEM, at, r, bones, rings=3, sides=6)
+        if bones is SHO: p.anchor = 'upperarm.l'
+        done(slot, p, mirror=mirror)
     def skull(slot, at, k, bones, mirror=False):
         """A small skull facing the front: brow, sockets, jaw."""
         p = P(slot); X = lambda x, y, z: V(*at) + V(x, y, z) * k
@@ -282,6 +306,7 @@ def build(c, rig, mats):
         box(p, BONE, X(0, -0.018, 0.018), (0.048 * k, 0.024 * k, 0.034 * k), bones, taper=1.25)
         for q in (-1, 1): tube(p, BONE, [X(0.01 * q, -0.056, 0.112), X(0.045 * q, -0.052, 0.126), X(0.08 * q, -0.025, 0.104)], [0.014 * k, 0.016 * k, 0.01 * k], bones, sides=5); ball(p, DARK, X(0.036 * q, -0.046, 0.09), (0.023 * k, 0.014 * k, 0.02 * k), bones, rings=3, sides=6)
         for j in range(4): box(p, DARK, X(-0.027 + 0.018 * j, -0.042, 0.008), (0.0028 * k, 0.003 * k, 0.018 * k), bones)
+        if bones is SHO: p.anchor = 'upperarm.l'
         done(slot, p, mirror=mirror)
     def coif(sw=MAIL, m=metal, rim=EDGE_D, top=2.02):
         """A hood of mail close round her head, down over the collar."""
@@ -297,6 +322,20 @@ def build(c, rig, mats):
         if yoke: sheet(p, yoke, CHEST, BD(0.265, 0.255, [(1.23, 0.88), (1.14, 1.04), (1.03, 1.17)], 0, 360, keel=0.03, kw=50, back=0.185), ns=18, rim=rim, rim_w=0.02, rim_h=0.012)
         if collar: sheet(p, collar, CHEST, BD(0.225, 0.215, [(1.28, 1.06), (1.24, 0.99), (1.17, 1.05)], 46, 314), ns=14, thick=0.02, rim=rim, top_rim=True, rim_w=0.016, rim_h=0.009)
         done('chest', p)
+
+    # ── What the Tier 1 sets share ──
+    def stand(m=None): p = P('shoulders', m); p.anchor = 'upperarm.l'; return p  # (a shoulder piece that stands beside the head: tier1kit.SHO)
+    def lames(n, r, sw, rim, m=None, sleeve=CLOTH):
+        for n_ in arms: sh('shoulders', n_, in_arm(0.0, 0.56), 0.012, sleeve, axis='x')
+        p = P('shoulders', m)
+        for i in range(n, 0, -1): sheet(p, sw, ua(), Sheet((S.x + 0.05 + 0.05 * i, 0, 1.1), (-1, 0, 0.12), (0, 0, 1), r - 0.012 * i, r * 0.92 - 0.012 * i, [(0.085, 0.92), (0.03, 1.0), (-0.035, 1.07)], -116, 116), ns=9, rim=rim, rim_w=0.02, rim_h=0.01)
+        done('shoulders', p, mirror=True)
+    def bracer(sw, rim, r=0.158, wide=False, diamond_=None):
+        '''A stiff bracer over the sleeve at the elbow, flared, framed at both ends, a diamond on the back of it.'''
+        p = P('hands', metal if rim in (METAL, TRIM) else None); w = 0.085 if wide else 0.06
+        sheet(p, sw, la(), Sheet((0.575, 0, 1.107), (-1, 0, 0), UP, r, r, [(-w, 0.96), (0.0, 1.0), (w, 1.18)], 0, 360), ns=14, thick=0.02, rim=rim, top_rim=True, rim_w=0.03 if wide else 0.02, rim_h=0.018 if wide else 0.012)
+        if diamond_: diamond(p, diamond_, rim, (0.575, -0.02, 1.107 + r * 1.06), (-0.15, -0.1, 1), (1, 0, 0), 0.042, 0.06, la())
+        done('hands', p, mirror=True)
 
     # ═════════ 0 Linen: a headwrap knotted behind, a wrapped tunic to mid-thigh, a rope belt, bound shins ═════════
     if c == 0:
@@ -439,79 +478,141 @@ def build(c, rig, mats):
         flaps(PANEL_L, n=3, L=0.22, gap=22); tabard(PANEL, w=17, bottom=0.3); belt(STRAP, plate=PLATE)
         gauntlets(cuff=PLATE, hand_=PANEL_L, m=metal); leggings(MAIL, knee=PLATE, m=metal); shoes(sw=LEATHER, toe=PANEL_L, cuff=PANEL_L, top=0.2)
 
-    # ═════════ 9 Starweaver (Arcanist, the Mage's Tier 1): violet and gold, a flame panel, a finned circlet ═════════
+    # ═════════ 9 Arcanist (the Mage's Tier 1): a tall winged crown, amber fins in pale gold, blue and violet ═════════
     elif c == 9:
-        brow(METAL, METAL, m=metal, h=0.03)
-        p = P('head', metal)  # gold fins fanned over the brow
-        for k in range(5):
-            a = math.radians(-44 + 22 * k); L = 0.36 - 0.06 * abs(k - 2)
-            blade_geo(p, TRIM, (0.36 * math.sin(a), HY - 0.44 * math.cos(a), 1.77), V(0.5 * math.sin(a), 0.12, 1), V(math.cos(a), math.sin(a), 0), L, 0.13, t=0.035, bones=HEAD)
-        done('head', p); gem('head', (0, -0.51, 1.79), (0.042, 0.026, 0.055), HEAD)
-        pads(3, 0.21, crest=HEM)
-        p = P('shoulders', metal)
-        for y, L in ((-0.1, 0.22), (0.0, 0.3), (0.1, 0.22)): blade_geo(p, TRIM, S + V(0.08, y, 0.05), V(0.45, y * 1.5, 1), V(0, 1, 0), L, 0.1, t=0.03, bend=V(0.06, 0, 0), bones=ua())
-        done('shoulders', p, mirror=True); gem('shoulders', S + V(0.12, -0.17, 0.0), 0.036, ua(), mirror=True)
-        bodice(CLOTH_D, yoke=HEM, collar=PANEL_A, high=0.06); robe(BROCADE, ACCENT, gap=28); tabard(FLAME, w=20, bottom=0.2); sash(PANEL_A, clasp=METAL)
-        gem('chest', (0, -0.31, 1.09), (0.045, 0.024, 0.05), CHEST)
-        sleeves(PANEL, lining=ACCENT, wide=0.205, back_=PANEL_A); leggings(CLOTH); shoes(sw=CLOTH, toe=PANEL, cuff=PANEL_A, curl=0.09)
+        p = P('head')  # the crown: a violet cap rising to a peak behind the brow, a hooked amber wing standing up each side
+        brow_ = HD(0.41, 0.45, [(1.82, 0.97), (1.75, 1.02), (1.68, 1.0)], -180, 180, keel=0.015); sheet(p, HEM, HEAD, brow_, ns=18, rim=EDGE, top_rim=True, rim_w=0.018)
+        peak = HD(0.41, 0.42, [(2.36, 0.12, 0.2), (2.22, 0.5, 0.09), (2.04, 0.82, 0.03), (1.88, 0.98), (1.78, 1.0)], -54, 54, kw=70); sheet(p, PANEL2, HEAD, peak, ns=9, thick=0.05, rim=EDGE, rim_w=0.03)
+        for a in (-54, -18, 18, 54): tube(p, EDGE, [peak.at(a, *r, 0.012) for r in peak.rows[::-1]], [0.02, 0.018, 0.018, 0.018, 0.014], HEAD, sides=5)
+        done('head', p)
+        fin = [(-0.07, -0.14), (0.06, -0.2), (0.14, -0.04), (0.16, 0.1), (0.31, 0.06), (0.36, 0.19), (0.22, 0.28), (0.22, 0.4), (0.36, 0.5), (0.29, 0.64), (0.1, 0.56), (0.01, 0.42), (-0.03, 0.2)]
+        p = P('head'); plaque(p, ART4, TRIM, fin, (0.33, HY - 0.16, 1.88), (1, 0.25, 0), (0, 0.06, 1), HEAD, thick=0.045, rim_w=0.034, rim_h=0.014); done('head', p, mirror=True)
+        gem('head', brow_.at(0, *brow_.row_at(1.78), 0.03), (0.045, 0.026, 0.06), HEAD)
+        lames(2, 0.18, ART5, EDGE, sleeve=CLOTH)
+        q = V(0.44, 0, 1.13); p = stand()
+        sheet(p, PANEL2, SHO, Sheet(q, V(0.42, 0, 1), FRONT, 0.2, 0.225, [(0.13, 0.32), (0.11, 0.62), (0.06, 0.9), (0.0, 1.05), (-0.06, 1.14)], 0, 360), ns=16, rim=TRIM, rim_w=0.035, rim_h=0.016, cap=0.14)
+        for a, L, y in ((72, 0.42, 0.06), (38, 0.4, 0.0), (6, 0.33, -0.06)):  # (hooked fins, fanned)
+            d = V(math.cos(math.radians(a)), 0, math.sin(math.radians(a)))
+            f = [(0, -0.055), (0.45, -0.075), (0.5, -0.19), (0.68, -0.2), (0.7, -0.07), (1.0, -0.03), (0.94, 0.1), (0.66, 0.07), (0.45, 0.08), (0, 0.06)]
+            plaque(p, ART4, TRIM, [(x * L, z) for x, z in f], q + d * 0.08 + V(0, y, 0.02), d, V(0, 1, 0).cross(d) * -1, SHO, thick=0.035, rim_w=0.024, rim_h=0.01)
+        done('shoulders', p, mirror=True); gem('shoulders', q + V(0.05, -0.235, 0.0), (0.04, 0.026, 0.05), SHO, mirror=True)
+        bodice(CLOTH, wrap=False, front=PANEL, collar=PANEL2, high=0.05)
+        F = BD(0.3, 0.325, [(1.17, 0.8), (1.05, 0.93), (0.95, 0.99), (0.72, 1.01)], -90, 90)
+        robe(CLOTH, CLOTH2, hem=ART3, flare=(0.4, 0.38), gap=26, hem_h=0.24); tabard(ART2, w=22, bottom=0.17)
+        p = P('chest')  # an amber corset to the breast, framed and boned in gold, points of gold at its top
+        sheet(p, ART1, SPINE, BD(0.302, 0.328, [(1.1, 0.88), (1.0, 0.965), (0.88, 1.0), (0.7, 1.01)], -44, 44, keel=0.012), ns=9, thick=0.022, rim=EDGE, top_rim=True, rim_w=0.02)
+        for a in (-44, -16, 16, 44): tube(p, TRIM, [F.at(a, *F.row_at(z), 0.022) for z in (0.72, 0.86, 1.0, 1.13)], [0.015, 0.014, 0.016, 0.0], SPINE, sides=5)
+        done('chest', p)
+        p = P('chest', metal)  # a looped gold clasp
+        B = BD(0.33, 0.345, [(0.74, 0.985), (0.68, 1.01), (0.62, 1.0)], 0, 360, back=0.25); sheet(p, PANEL2, HIPS, B, ns=20, thick=0.03, rim=TRIM, top_rim=True, rim_w=0.018)
+        for a in (-26, 26): emblem(p, CLOTH2, B, 0.68, a, 0.075, 0.05, HIPS, TRIM, out=0.025)
+        emblem(p, ACCENT, B, 0.68, 0, 0.075, 0.1, HIPS, TRIM, out=0.04); done('chest', p); gem('chest', B.at(0, *B.row_at(0.68), 0.06), (0.032, 0.02, 0.045), HIPS)
+        sleeves(PANEL, lining=ACCENT, wide=0.185, glove=CLOTH2, back_=PANEL2); bracer(ART5, TRIM, diamond_=ART4)
+        leggings(CLOTH2); shoes(sw=CLOTH2, toe=PANEL2, cuff=PANEL2, curl=0.07)
 
-    # ═════════ 10 Dawnchoir (Prophecy, the Priest's Tier 1): grey-blue, red and gold, two panels by the head ═════════
+    # ═════════ 10 Prophecy (the Priest's Tier 1): two great red keys behind the head, square epaulettes, bronze chevrons ═════════
     elif c == 10:
-        brow(METAL, METAL, m=metal, h=0.028, point=0.1); gem('head', (0, -0.52, 1.82), (0.034, 0.022, 0.045), HEAD)
-        p = P('head')  # two red panels framed in gold, standing on rods above each temple, a tassel off each corner
-        for sx in (1, -1):
-            box(p, PANEL2, (0.36 * sx, -0.02, 2.17), (0.13, 0.022, 0.12), HEAD, taper=1.12)
-            f = [V(0.36 * sx + 0.14 * x * (1.12 if z > 0 else 1), -0.02, 2.17 + 0.13 * z) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))]
-            for a_, b_ in zip(f, f[1:]): tube(p, EDGE, [a_, b_], [0.022, 0.022], HEAD, sides=5)
-            tube(p, TRIM, [(0.36 * sx, -0.02, 1.74), (0.37 * sx, -0.02, 2.05)], [0.028, 0.022], HEAD, sides=6); ball(p, TRIM, (0.36 * sx, -0.055, 2.17), (0.05, 0.02, 0.05), HEAD, rings=4, sides=8)
-            tube(p, EDGE, [(0.5 * sx, -0.02, 2.04), (0.51 * sx, -0.02, 1.95), (0.51 * sx, -0.02, 1.84)], [0.01, 0.024, 0.02], HEAD, sides=5)
-        done('head', p)
-        pads(2, 0.17, sw=PANEL)
-        p = P('shoulders')  # broad gold-edged red plates, swept up at the outer edge
-        for j, (w, sw) in enumerate(((0.21, HEM), (0.17, PANEL2))):
-            sheet(p, sw, ua(), Sheet(S + V(0.05 + 0.02 * j, 0, 0.0 + 0.03 * j), (1, 0, 0.12), UP, w, 0.09, [(-0.12, 0.92), (0.05, 1.0), (0.15 - 0.03 * j, 1.02, 0.06), (0.21 - 0.05 * j, 1.02, 0.15 - 0.03 * j)], -76, 76, kw=200), ns=8, thick=0.025, rim=EDGE, rim_w=0.022, rim_h=0.012)
+        brow(METAL, METAL, m=metal, h=0.024, point=0.07)
+        key = [(0.0, -0.35), (0.21, -0.35), (0.21, 0.2), (0.33, 0.2), (0.33, 0.0), (0.54, 0.0), (0.54, 0.44), (0.0, 0.44)]
+        p = P('head'); plaque(p, ART4, TRIM, key, (0.055, HY + 0.36, 1.98), (1, -0.18, 0), (0, 0.05, 1), HEAD, thick=0.06, rim_w=0.042, rim_h=0.016); done('head', p, mirror=True)
+        p = P('head', metal); tube(p, TRIM, [(-0.28, HY + 0.38, 1.76), (0, HY + 0.47, 1.76), (0.28, HY + 0.38, 1.76)], [0.03, 0.035, 0.03], HEAD, sides=6); done('head', p)
+        gem('head', (0, -0.52, 1.8), (0.034, 0.022, 0.045), HEAD)
+        lames(2, 0.18, ART4, EDGE, sleeve=CLOTH)
+        q = V(0.44, 0, 1.08); d = V(0.62, 0, 1).normalized(); p = stand()  # arched square epaulettes, black in heavy gold, one over the other
+        for k, (w_, r, o, sw) in enumerate(((0.24, 0.25, -0.03, ART4), (0.21, 0.225, 0.045, ART2))):
+            E_ = Sheet(q + d * o, (0, -1, 0), d, r, r * 0.8, [(w_, 0.94), (w_ * 0.5, 1.0), (-w_ * 0.5, 1.0), (-w_, 0.94)], -74, 74); sheet(p, sw, SHO, E_, ns=9, thick=0.05, rim=TRIM, top_rim=True, rim_w=0.034, rim_h=0.018)
+            for a in (-74, 74): tube(p, TRIM, [E_.at(a, *r_, 0.0) for r_ in E_.rows], [0.03] * 4, SHO, sides=6)
+        for a in (-24, 24): tube(p, TRIM, [E_.at(a, *r_, 0.006) for r_ in E_.rows], [0.016] * 4, SHO, sides=5)
+        for y in (-0.225,): ball(p, TRIM, q + d * 0.17 + V(0, y, 0), (0.055, 0.03, 0.055), SHO, rings=4, sides=10); ball(p, DARK, q + d * 0.17 + V(0, y - 0.016, 0), (0.036, 0.03, 0.036), SHO, rings=4, sides=10)
         done('shoulders', p, mirror=True)
-        bodice(CLOTH, rim=EDGE, collar=PANEL2, yoke=HEM); robe(CLOTH, CLOTH2, flare=(0.4, 0.38), gap=26); stole(PANEL2, w=7); belt(PANEL2, plate=METAL); gem('chest', (0, -0.365, 0.68), (0.034, 0.02, 0.034), HIPS)
-        sleeves(PANEL, wide=0.205, back_=PANEL2); leggings(CLOTH); shoes(sw=DARKC)
+        bodice(CLOTH, wrap=False, front=PANEL, collar=PANEL2, high=0.03)
+        F = BD(0.302, 0.328, [(1.17, 0.8), (1.05, 0.93), (0.95, 0.99), (0.72, 1.01)], -90, 90)
+        robe(CLOTH, ART1, hem=ART3, flare=(0.4, 0.38), gap=30, hem_h=0.34); tabard(ART1, w=30, bottom=0.2)
+        p = P('chest')  # a red stole down the breast, a gold V at its throat, black stones in gold either side
+        sheet(p, ART5, SPINE, BD(0.304, 0.33, [(1.16, 0.81), (1.05, 0.935), (0.95, 0.99), (0.7, 1.01)], -13, 13), ns=4, thick=0.02, rim=EDGE, rim_w=0.02)
+        for q_ in (-1, 1):
+            tube(p, TRIM, [F.at(q_ * a, *F.row_at(z), 0.02) for a, z in ((44, 1.17), (30, 1.12), (16, 1.0), (13, 0.72))], [0.022] * 4, SPINE, sides=6)
+            for z in (1.03, 0.9): c_ = F.at(q_ * 34, *F.row_at(z), 0.012); ball(p, TRIM, c_, (0.05, 0.028, 0.062), SPINE, rings=4, sides=10); ball(p, DARK, c_ + V(0.006 * q_, -0.014, 0), (0.034, 0.026, 0.045), SPINE, rings=4, sides=10)
+        done('chest', p)
+        p = P('chest', metal); B = BD(0.33, 0.345, [(0.74, 0.985), (0.68, 1.01), (0.62, 1.0)], 0, 360, back=0.25); sheet(p, PANEL_A, HIPS, B, ns=20, thick=0.03, rim=TRIM, top_rim=True, rim_w=0.022)
+        for a in (-52, -28, 28, 52): emblem(p, TRIM, B, 0.68, a, 0.03, 0.04, HIPS, METAL)
+        emblem(p, CLOTH2, B, 0.67, 0, 0.09, 0.075, HIPS, TRIM, out=0.035, pts=((0, -1.2), (0.8, -0.3), (1, 0.8), (-1, 0.8), (-0.8, -0.3))); done('chest', p); gem('chest', B.at(0, *B.row_at(0.68), 0.055), (0.03, 0.02, 0.035), HIPS)
+        sleeves(PANEL, lining=CLOTH2, wide=0.185, glove=DARKC, back_=PANEL2); bracer(ART4, TRIM, diamond_=TRIM)
+        leggings(CLOTH); shoes(sw=ACCENT, toe=PANEL_A, cuff=PANEL_A)
 
-    # ═════════ 11 Hollow Pact (Felheart, the Warlock's Tier 1): crimson and gold, fel gems, horns and spikes ═════════
+    # ═════════ 11 Felheart (the Warlock's Tier 1): horned, great banded spines off the shoulders, skulls and fel green ═════════
     elif c == 11:
-        p = P('head')  # a cap of crimson plates, a gold brow, two great ridged horns
-        sheet(p, PANEL, HEAD, HD(0.42, 0.47, [(2.08, 0.4), (2.0, 0.72), (1.9, 0.92), (1.78, 1.0)], 0, 360), ns=16, cap=2.12)
-        curtain(p, PANEL2, 66, [(1.74, 1.0), (1.52, 1.03), (1.34, 1.04), (1.16, 1.15)])
-        sheet(p, HEM, HEAD, HD(0.425, 0.48, [(1.85, 0.96), (1.77, 1.02), (1.69, 1.02)], 0, 360, keel=0.03), ns=16, rim=EDGE, top_rim=True, rim_w=0.016)
-        for sx in (1, -1):
-            pts = [(0.32 * sx, -0.12, 1.9), (0.48 * sx, -0.12, 2.0), (0.58 * sx, -0.06, 2.16), (0.58 * sx, 0.03, 2.33), (0.5 * sx, 0.08, 2.46), (0.4 * sx, 0.06, 2.53)]
-            tube(p, BONE, pts, [0.088, 0.078, 0.062, 0.045, 0.025, 0.0], HEAD, sides=8)
-            for i in (0, 1, 2): a_, b_ = V(*pts[i]), V(*pts[i + 1]); r = (0.088, 0.078, 0.062)[i]; tube(p, TRIM if i == 0 else BONE, [a_ + (b_ - a_) * 0.45, a_ + (b_ - a_) * 0.62], [r * 1.12] * 2, HEAD, sides=8)
-        done('head', p); gem('head', (0, -0.55, 1.77), (0.045, 0.026, 0.05), HEAD)
-        pads(3, 0.21, sw=PANEL, top=PANEL2)
-        p = P('shoulders')
-        for (y, k) in ((-0.13, 0.75), (-0.03, 1.0), (0.08, 0.85)): tube(p, BONE, [S + V(0.05, y, 0.06), S + V(0.16, y * 1.2, 0.06 + 0.13 * k), S + V(0.2, y * 1.3, 0.06 + 0.27 * k), S + V(0.14, y * 1.4, 0.06 + 0.39 * k)], [0.05 * k, 0.042 * k, 0.026 * k, 0.0], ua(), sides=7)
-        done('shoulders', p, mirror=True); gem('shoulders', S + V(0.13, -0.18, -0.02), 0.036, ua(), mirror=True)
-        bodice(CLOTH2, yoke=HEM, collar=PANEL2, high=0.05); robe(BROCADE, CLOTH2, flare=(0.4, 0.38), gap=28); tabard(PANEL2, w=18, bottom=0.2); belt(STRAP, plate=METAL)
-        skull('chest', (0, -0.31, 0.985), 1.05, CHEST); gem('chest', (0, -0.39, 0.45), (0.036, 0.02, 0.05), HIPS)
-        sleeves(wide=0.2, glove=CLOTH2, back_=PANEL_A); leggings(CLOTH2); shoes(curl=0.07)
+        brow(HEM, METAL, h=0.045)
+        p = P('head')  # two dark ridged horns curling up from the brow, gold at the root
+        for sx in (1, -1): great_horn(p, BONE, (0.27 * sx, HY - 0.25, 1.84), (0.95 * sx, -0.35, 0.75), 0.66, 0.085, HEAD, curl=(-1.7 * sx, 0.5, 1.7), sides=9, n=8, bands=((0.06, TRIM, 1.25, 0.09), (0.24, BONE, 1.14, 0.05), (0.38, BONE, 1.14, 0.05), (0.52, BONE, 1.14, 0.05)))
+        done('head', p); gem('head', (0, -0.51, 1.75), (0.05, 0.028, 0.055), HEAD)
+        lames(3, 0.19, PANEL, EDGE, sleeve=CLOTH)
+        q = V(0.44, 0, 1.12); ax = V(0.45, 0, 1); p = stand()  # pads carved all over with skulls, a gold yoke crossing them
+        PD = Sheet(q, ax, FRONT, 0.23, 0.25, [(0.14, 0.3), (0.12, 0.62), (0.065, 0.9), (0.0, 1.05), (-0.07, 1.14)], 0, 360); sheet(p, ART1, SHO, PD, ns=16, rim=TRIM, rim_w=0.04, rim_h=0.018, cap=0.155)
+        t = V(1, 0, -0.45).normalized(); sheet(p, ART5, SHO, Sheet(q + t * 0.03, t, UP, 0.262, 0.175, [(0.055, 0.96), (0, 1.0), (-0.055, 0.96)], -88, 88), ns=10, thick=0.03, rim=TRIM, top_rim=True, rim_w=0.02, rim_h=0.012)
+        jags(p, TRIM, PD, -0.06, [(a, 0.1) for a in (20, 55, 90, 125, 160)], 0.1, 0.13, SHO, d=(-0.5, 1), t=0.035)
+        for (x, y, d, L, r) in ((0.05, 0.09, (0.5, 0.3, 1), 0.66, 0.082), (0.11, 0.0, (1, 0.05, 0.75), 0.56, 0.074), (0.1, -0.13, (0.75, -0.5, 0.75), 0.36, 0.055)):  # (three great spines, ringed in gold and fel green)
+            great_horn(p, BONE, q + V(x, y, 0.07), d, L, r, SHO, curl=(-0.35, 0, 0.55), sides=9, n=7, bands=((0.07, TRIM, 1.3, 0.08), (0.3, TRIM, 1.2, 0.2), (0.3, ART4, 1.3, 0.1), (0.52, TRIM, 1.2, 0.035)))
+        skull3(p, ACCENT, DARK, q + V(0.05, -0.25, 0.01), 1.05, SHO, n=(0.25, -1, 0.25), eyes=ART4, jaw=False); done('shoulders', p, mirror=True)
+        bodice(CLOTH, wrap=False, front=PANEL, collar=PANEL2, high=0.07)
+        F = BD(0.302, 0.328, [(1.17, 0.8), (1.05, 0.93), (0.95, 0.99), (0.72, 1.01)], -90, 90)
+        robe(CLOTH, CLOTH2, hem=ART3, flare=(0.405, 0.385), gap=30, hem_h=0.2); tabard(ART2, w=24, bottom=0.15)
+        p = P('chest')  # a carved panel down the breast in curling gold, green stones set down it
+        sheet(p, ART1, SPINE, BD(0.304, 0.33, [(1.12, 0.86), (1.02, 0.955), (0.9, 1.0), (0.7, 1.01)], -24, 24), ns=6, thick=0.022, rim=EDGE, top_rim=True, rim_w=0.02)
+        for q_ in (-1, 1):
+            tube(p, TRIM, [F.at(q_ * a, *F.row_at(z), 0.025) for a, z in ((56, 1.17), (40, 1.08), (27, 0.98), (24, 0.86), (30, 0.74))], [0.012, 0.024, 0.024, 0.022, 0.012], SPINE, sides=6)
+            tube(p, TRIM, [F.at(q_ * a, *F.row_at(z), 0.02) for a, z in ((27, 0.96), (44, 0.95), (58, 1.0))], [0.022, 0.018, 0.0], SPINE, sides=6)
+        skull3(p, ACCENT, DARK, F.at(0, *F.row_at(0.94), 0.015), 0.95, SPINE, eyes=ART4); done('chest', p)
+        for z, h in ((1.1, 0.045),): p = P('chest', glow); emblem(p, GEM, F, z, 0, 0.034, h, CHEST, TRIM, out=0.03); done('chest', p)
+        p = P('chest', metal); B = BD(0.33, 0.345, [(0.74, 0.985), (0.68, 1.01), (0.62, 1.0)], 0, 360, back=0.25); sheet(p, PANEL2, HIPS, B, ns=20, thick=0.03, rim=TRIM, top_rim=True, rim_w=0.022)
+        for a in (-60, -34, 34, 60): emblem(p, ART4, B, 0.68, a, 0.036, 0.045, HIPS, TRIM)
+        emblem(p, PANEL2, B, 0.66, 0, 0.095, 0.11, HIPS, TRIM, out=0.035); done('chest', p); gem('chest', B.at(0, *B.row_at(0.66), 0.055), (0.036, 0.022, 0.05), HIPS)
+        sleeves(PANEL, lining=CLOTH2, wide=0.185, glove=CLOTH, back_=PANEL2); bracer(ART1, TRIM, diamond_=ART4)
+        leggings(CLOTH2); shoes(sw=CLOTH2, toe=PANEL2, cuff=PANEL2, curl=0.05)
 
-    # ═════════ 12 Earthcaller (Earthfury, the Shaman's Tier 1, mail): violet-black mail veined with lava, stone pauldrons ═════════
+    # ═════════ 12 Earthfury (the Shaman's Tier 1): an eared cowl with burning eyes, broken lava rock, violet, cinders ═════════
     elif c == 12:
-        p = P('head')  # a helm of dark rock cracked with fire, a stone ridge and brow
-        sheet(p, LAVA, HEAD, HD(0.43, 0.48, [(2.08, 0.42), (2.0, 0.72), (1.9, 0.92), (1.78, 1.0)], 0, 360), ns=16, cap=2.12)
-        curtain(p, LAVA, 60, [(1.82, 0.99), (1.6, 1.03), (1.4, 1.02), (1.22, 1.1)], rim=STONE)
-        sheet(p, STONE, HEAD, HD(0.44, 0.5, [(1.86, 0.95), (1.78, 1.05, 0.03), (1.7, 1.02, 0.02)], -92, 92, keel=0.03), ns=9, thick=0.05)
-        for k in range(5): box(p, STONE, (0.0, -0.33 + 0.16 * k, 2.02 + 0.1 * math.sin(math.pi * (k + 0.6) / 5)), (0.05, 0.065, 0.06), HEAD, rot=Matrix.Rotation(0.3 * (k - 2), 3, 'X'), taper=0.65)
+        p = P('head', metal)  # a cowl of dark plate down over the eyes, two pointed ears, a gold crest on the brow
+        sheet(p, DARKC, HEAD, HD(0.42, 0.465, [(2.08, 0.38), (2.0, 0.7), (1.9, 0.9), (1.78, 0.99)], 0, 360, keel=0.02), ns=18, cap=2.12)
+        sheet(p, DARKC, HEAD, HD(0.425, 0.44, [(1.84, 0.98), (1.62, 1.03), (1.42, 1.02), (1.3, 1.06)], 62, 298), ns=14, rim=METAL, rim_w=0.024)
+        MK = HD(0.425, 0.475, [(1.86, 0.96), (1.76, 1.04, 0.02), (1.64, 1.06, 0.045), (1.57, 1.03, 0.05)], -84, 84, keel=0.03, kw=34); sheet(p, DARKC, HEAD, MK, ns=14, thick=0.03, rim=METAL, top_rim=True, rim_w=0.02)
+        for sx in (1, -1): plaque(p, DARKC, METAL, [(-0.13 * sx, -0.1), (0.13 * sx, -0.16), (0.2 * sx, 0.02), (0.31 * sx, 0.24), (0.06 * sx, 0.1)], (0.31 * sx, HY - 0.13, 1.96), (1, 0.45 * sx, 0), (0, 0.15, 1), HEAD, thick=0.06, rim_w=0.028, rim_h=0.01)
+        for z, r in ((2.03, 0.02), (1.96, 0.022)): tube(p, METAL, [HD(0.42, 0.465, [(2.08, 0.38), (2.0, 0.7), (1.9, 0.9), (1.78, 0.99)], 0, 360).at(a, z, 0.62 if z > 2 else 0.79, 0, 0.01) for a in range(110, 251, 20)], [r] * 8, HEAD, sides=5)
+        BR = MK; emblem(p, ART5, BR, 1.86, 0, 0.1, 0.1, HEAD, TRIM, out=0.02, pts=((0, -1), (0.35, -0.3), (1, 0.5), (0.55, 1.3), (0.4, 0.5), (0, 0.9), (-0.4, 0.5), (-0.55, 1.3), (-1, 0.5), (-0.35, -0.3)))
         done('head', p)
-        pads(3, 0.19, sw=PANEL_L, sleeve=MAIL, puff=False)
-        p = P('shoulders')  # great broken slabs of stone, cracked and glowing
-        for (x, y, z, w, d, h, r, t) in ((0.07, 0.0, 0.1, 0.16, 0.2, 0.1, -16, 0.86), (0.15, -0.09, 0.2, 0.09, 0.09, 0.12, -26, 0.6), (0.11, 0.08, 0.25, 0.1, 0.1, 0.17, -20, 0.5), (0.22, 0.03, 0.09, 0.07, 0.13, 0.09, -38, 0.7)):
-            box(p, STONE, S + V(x, y, z), (w, d, h), ua(), rot=Matrix.Rotation(math.radians(r), 3, 'Y') @ Matrix.Rotation(y * 3, 3, 'Z'), taper=t)
+        p = P('head', glow)  # its burning eyes
+        for sx in (1, -1): emblem(p, GEM, MK, 1.685, 17.5 * sx, 0.078, 0.04, HEAD, DARK, out=0.012, pts=((-1, -0.3 * sx), (0, -1), (1, 0.3 * sx), (0.8, 1), (-0.8, 1)))
+        done('head', p)
+        lames(2, 0.18, LAVA, METAL, sleeve=CLOTH2)
+        q = V(0.44, 0, 1.12); p = stand()  # a banded grey collar arched over the shoulder, broken rock breaking out beyond it, cracked with fire
+        d = V(0.2, 0, 1).normalized()
+        A_ = Sheet(V(0.33, 0, 1.03), (1, 0, -0.2), d, 0.23, 0.2, [(0.09, 1.04), (0.03, 1.0), (-0.05, 0.94), (-0.1, 0.84)], -96, 96); sheet(p, ART3, SHO, A_, ns=12, thick=0.03, rim=METAL, top_rim=True, rim_w=0.022, rim_h=0.012)
+        rg = np.random.default_rng(12)
+        for (x, y, z, r) in ((0.04, 0.0, 0.0, 0.185), (0.12, -0.12, -0.02, 0.125), (0.13, 0.12, 0.0, 0.13), (0.17, 0.0, 0.03, 0.125), (0.05, -0.06, 0.1, 0.11), (0.06, 0.08, 0.11, 0.115)):
+            t_ = Part('_'); ball(t_, LAVA, (0, 0, 0), (r, r, r * 0.88), SHO, rings=4, sides=7); P0 = {}
+            for i, v in enumerate(t_.verts): k_ = tuple(round(u_, 4) for u_ in v); P0.setdefault(k_, 0.84 + 0.32 * rg.random()); t_.verts[i] = q + V(x, y, z) + v * P0[k_]
+            p.add(t_.verts, t_.faces, t_.uvs, SHO)
+        for (x, y, z, d, L, r) in ((0.05, -0.15, 0.09, (0.35, -0.45, 1), 0.3, 0.08), (0.06, 0.03, 0.17, (0.35, 0.05, 1), 0.36, 0.09), (0.2, -0.05, 0.06, (1, -0.2, 0.75), 0.32, 0.085), (0.16, 0.16, 0.06, (0.8, 0.6, 0.8), 0.3, 0.08), (0.2, 0.06, -0.06, (1, 0.15, 0.05), 0.24, 0.07)):
+            great_horn(p, ART2, q + V(x, y, z), d, L, r, SHO, curl=(-0.2, 0, 0.35), sides=5, n=4, power=0.75)
         done('shoulders', p, mirror=True)
-        hauberk(front=None, yoke=PANEL_L, bottom=0.3)
-        p = P('chest')  # slabs of stone strapped over the breast
-        for q in (-1, 1): box(p, STONE, (0.095 * q, -0.3, 0.98), (0.085, 0.045, 0.085), CHEST, rot=Matrix.Rotation(0.3 * q, 3, 'Z'), taper=0.85); box(p, STONE, (0.075 * q, -0.315, 0.82), (0.065, 0.04, 0.05), SPINE, rot=Matrix.Rotation(0.25 * q, 3, 'Z'), taper=1.15)
-        done('chest', p); gem('chest', (0, -0.35, 0.92), (0.042, 0.026, 0.055), CHEST)
-        flaps(LAVA, rim=EDGE_D, n=3, L=0.24, gap=20); tabard(PANEL_A, w=16, bottom=0.24); belt(STRAP, plate=STONE)
-        gauntlets(cuff=STONE, hand_=STONE, m=metal, rim=EDGE_D); leggings(MAIL, knee=STONE, m=metal, rim=EDGE_D); shoes(sw=DARKC, toe=STONE, cuff=PANEL_L, top=0.2, rim=EDGE_D)
+        bodice(CLOTH2, wrap=False, front=ART4, collar=None)
+        F = BD(0.3, 0.33, [(1.17, 0.8), (1.05, 0.93), (0.95, 0.99), (0.72, 1.01)], -90, 90)
+        p = P('chest', metal)  # a dark gorget cut to a point, a violet corset boned in gold
+        sheet(p, ART3, CHEST, BD(0.262, 0.255, [(1.25, 0.86), (1.17, 1.02), (1.09, 1.12, 0.02)], 0, 360, keel=0.05, kw=40, back=0.185), ns=18, thick=0.022, rim=METAL, rim_w=0.022, rim_h=0.012)
+        for q_ in (-1, 1):
+            for a, a1 in ((12, 20), (34, 46)): tube(p, TRIM, [F.at(q_ * a, *F.row_at(0.74), 0.014), F.at(q_ * a, *F.row_at(0.88), 0.016), F.at(q_ * a1, *F.row_at(1.0), 0.016), F.at(q_ * a1 * 1.25, *F.row_at(1.1), 0.012)], [0.012, 0.016, 0.015, 0.0], SPINE, sides=6)
+        done('chest', p)
+        p = P('chest'); skirt(p, ART1, top=0.72, bottom=0.13, r_top=(0.3, 0.315), r_bot=(0.4, 0.38), ns=30, rings=5, fold=0.04); done('chest', p)
+        for q_ in range(15):  # (gold fangs standing up round the foot of it, each swinging with its own thigh)
+            a = math.radians(-126 + 18 * q_); x_ = 0.41 * math.sin(a); y_ = -(0.392 if math.cos(a) > 0 else 0.25) * math.cos(a); side = max(-1.0, min(1.0, x_ / 0.15)); W2 = {'hips': 0.3, 'upperleg.l': 0.35 * (1 + side) + 1e-4, 'upperleg.r': 0.35 * (1 - side) + 1e-4}
+            p = P('chest'); jag(p, ART5, (x_, y_, 0.125), (-0.12 * math.sin(a), 0.12 * math.cos(a), 1), (math.cos(a), math.sin(a), 0), 0.26 if q_ % 2 else 0.18, 0.115, W2, t=0.03); done('chest', p)
+        p = P('chest', metal); B = BD(0.33, 0.345, [(0.75, 0.985), (0.68, 1.015), (0.61, 1.0)], 0, 360, back=0.25); sheet(p, PANEL2, HIPS, B, ns=20, thick=0.03, rim=TRIM, top_rim=True, rim_w=0.024)
+        sheet(p, PANEL2, HIPS, BD(0.34, 0.355, [(0.63, 0.99), (0.54, 1.05), (0.43, 1.1)], -17, 17), ns=4, thick=0.016, rim=TRIM, rim_w=0.02); disc = [(math.sin(t_), math.cos(t_)) for t_ in np.linspace(0, 2 * math.pi, 13)[:-1]]
+        emblem(p, DARKC, B, 0.68, 0, 0.1, 0.1, HIPS, TRIM, out=0.035, pts=disc); emblem(p, ART5, B, 0.68, 0, 0.055, 0.062, HIPS, TRIM, out=0.055, pts=((0, -1), (0.4, -0.2), (1, 0.3), (0.5, 1), (0, 0.3), (-0.5, 1), (-1, 0.3), (-0.4, -0.2)))
+        for a in (-40, 40): emblem(p, ART5, B, 0.67, a, 0.055, 0.07, HIPS, TRIM, out=0.02, pts=((0, -1.3), (1, 0.6), (0, 0.3), (-1, 0.6)))
+        done('chest', p)
+        gauntlets(sw=CLOTH2, cuff=LAVA, hand_=PANEL2, rim=METAL, straps=0); bracer(LAVA, METAL, r=0.15, wide=True)
+        leggings(CLOTH2); shoes(sw=DARKC, toe=ART5, cuff=ART5, curl=0.07, rim=METAL)
 
     # ═════════ 13 Ringmail (the Shaman, 1–10): dull rings over a padded coat, a leather cap ═════════
     elif c == 13:
