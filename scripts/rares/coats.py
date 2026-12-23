@@ -195,7 +195,7 @@ def write_table():
 def write_list():
     zones = {}
     for zone, of, body, name, _wow, _look, colours, ghost, model in rows():
-        row = [f"of: '{of}'"] + ([f"as: '{body}'"] if body != of else []) + [f'name: {name!r}' if "'" not in name else f'name: "{name}"'] + (['ghost: true'] if ghost else []) + ([f"model: '{model}'"] if model else []) + ([f"mane: 0x{colours['mane']}"] if 'mane' in colours else [])
+        row = [f"of: '{of}'"] + ([f"as: '{body}'"] if body != of else []) + [f'name: {name!r}' if "'" not in name else f'name: "{name}"'] + (['ghost: true'] if ghost else []) + ([f"model: '{model}'"] if model else []) + ([f"mane: 0x{colours['mane']}"] if body == 'lion' and 'mane' in colours else [])
         zones.setdefault(zone, []).append('{ ' + ', '.join(row) + ' }')
     out = ["// Made by scripts/rares/coats.py from scripts/rares/rares.txt: change that and make it again.",
            "import type { ZoneRare } from './rares';", '', 'export const ZONE_RARES: Record<string, ZoneRare[]> = {']

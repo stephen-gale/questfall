@@ -36,11 +36,11 @@ describe('the rare elites', () => {
   it('as many about as RARE says, one to a camp, none twice', () => {
     let about = 0; const seen = new Set<string>();
     for (let seed = 1; seed <= 12; seed++) {
-      const at = fresh(seed, zoneSeed(seed, 'moonwood'), { level: 30, xp: 0 }), s = step(at, idle).state, names = s.camps.flatMap(c => (c.rare ? [c.rare.name] : []));
+      const at = fresh(seed, zoneSeed(seed, 'mulgore'), { level: 30, xp: 0 }), s = step(at, idle).state, names = s.camps.flatMap(c => (c.rare ? [c.rare.name] : []));
       expect(names.length).toBeLessThanOrEqual(RARE.most); expect(new Set(names).size).toBe(names.length);
-      for (const n of names) { expect(ZONE_RARES.moonwood.map(r => r.name)).toContain(n); seen.add(n); }
+      for (const n of names) { expect(ZONE_RARES.mulgore.map(r => r.name)).toContain(n); seen.add(n); }
       about += names.length;
     }
-    expect(about).toBeGreaterThan(12); expect(seen.size).toBeGreaterThan(5);
+    expect(about).toBeGreaterThan(12); expect(seen.size).toBeGreaterThan(3);
   });
 });

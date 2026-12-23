@@ -209,8 +209,8 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'plaguebear', as: 'bear', name: "Ursal'lok" },
   ],
   canyons: [
-    { of: 'wyvern', name: 'Pridewing Patriark', mane: 0x5c1c30 },
-    { of: 'wyvern', name: 'Sorrow Wings', mane: 0x2c2834 },
+    { of: 'wyvern', name: 'Pridewing Patriark' },
+    { of: 'wyvern', name: 'Sorrow Wings' },
     { of: 'harpy', name: 'Sister Rivan' },
   ],
   barrens: [
@@ -246,7 +246,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'centaur', name: 'Achellias the Banished' },
     { of: 'kobold', name: 'Gibblesnick' },
     { of: 'tauren', name: 'Harb Foulmountane' },
-    { of: 'wyvern', name: 'Heartrazer', mane: 0x6c1c34 },
+    { of: 'wyvern', name: 'Heartrazer' },
     { of: 'basilisk', name: 'Ironeyes the Invincible' },
     { of: 'scorpid', name: 'Vile Stinger' },
   ],

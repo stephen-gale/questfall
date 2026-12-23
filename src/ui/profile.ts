@@ -7,7 +7,7 @@ import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
 import type { RaceId } from './races';
 import type { Loadouts } from './loadout';
-import { COMPANIONS, isCompanion, type CompanionId } from '../engine/companions';
+import { COMPANIONS, COMPANION_WAS, isCompanion, type CompanionId } from '../engine/companions';
 import { FIRST_MOUNT, isMount, mountDef, mountPrice, type MountId } from '../engine/mounts';
 
 const KEY = 'laststand-character';
@@ -142,7 +142,8 @@ export function parseProfile(json: string | null): Profile {
       }
       delete p.dots4;
     }
-    p.pets = [...new Set((p.pets ?? []).filter(isCompanion))]; if (p.petOut && !p.pets.includes(p.petOut)) p.petOut = null;
+    const now = (id: string) => (COMPANION_WAS[id] ?? id) as CompanionId; // (the first line-up's names)
+    p.pets = [...new Set((p.pets ?? []).map(now).filter(isCompanion))]; p.petOut &&= now(p.petOut); if (p.petOut && !p.pets.includes(p.petOut)) p.petOut = null;
     p.gold = Math.max(0, Math.floor(p.gold ?? 0)); p.bags = Math.max(0, Math.min(BAG.bags.length, p.bags ?? 0));
     // Gear from before plate: the weapon slot is the main hand, and every item in today's terms.
     const worn = p.worn as Record<string, unknown>, out: Profile['worn'] = {};

@@ -3008,7 +3008,7 @@ function campsOf(z: Zone) {
 const rareIndex = new WeakMap<Zone, { rare: ZoneRare; camps: CampDef[] }[]>();
 function raresOf(z: Zone) {
   let got = rareIndex.get(z);
-  if (!got) rareIndex.set(z, got = (ZONE_RARES[z.dungeons[0]?.kind ?? ''] ?? []).map(rare => ({ rare, camps: z.camps.filter(c => !c.boss && c.enemies.includes(rare.of)) })).filter(r => r.camps.length));
+  if (!got) rareIndex.set(z, got = (ZONE_RARES[z.kind] ?? []).map(rare => ({ rare, camps: z.camps.filter(c => !c.boss && c.enemies.includes(rare.of)) })).filter(r => r.camps.length));
   return got;
 }
 /** The dice for a rare: from numbers of its own (the world's seed, which rare, `gen`), so the run's own come out as they would. */

@@ -41,7 +41,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { Companion } from './companion';
 import { makeMount, mountReady, requestMount, riddenOf, sit, strideMount, type Steed } from './mounts';
 import type { CompanionId } from '../engine/companions';
-import { heightOf, rareModel, KODO_COATS, attach, figureOf, flash, loop, makeFigure, makeProp, once, ready, request, runAndScrub, scrub, type Figure, type ModelKey } from './models';
+import { heightOf, rareModel, KODO_COATS, attach, figureOf, flash, loop, freeFigure, makeFigure, makeProp, once, ready, request, runAndScrub, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
 import type { RaceId } from './races';
 import { Folk, type Contact, type GiverMark } from './folk';
@@ -519,6 +519,9 @@ const TOP = { fov: 40, up: 27, back: 27, look: 1.5 };
 const TOP_FOV = TOP.fov;
 
 
+/** Every mob's dizzy stars and health bar share these shapes. */
+const STAR_GEO = new THREE.OctahedronGeometry(0.09), STAR_MAT = new THREE.MeshBasicMaterial({ color: 0xffe25a });
+const BAR_GEO = new THREE.PlaneGeometry(0.8, 0.07), FILL_GEO = new THREE.PlaneGeometry(0.76, 0.04).translate(0.38, 0, 0);
 export class View {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -1195,11 +1198,12 @@ export class View {
   }
   private dropBody(b: Body) {
     this.scene.remove(b.fig.root);
-    b.fig.root.traverse(o => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh) m.skeleton.dispose(); }); // (its materials stay: letting the last of a kind go would build its shader again at the next one)
+    freeFigure(b.fig.root);
   }
 
   private removeEnemy(v: EnemyView) {
-    this.scene.remove(v.fig.root, v.shadow, v.zone);
+    this.scene.remove(v.fig.root, v.shadow, v.zone); freeFigure(v.fig.root);
+    v.zone.traverse(o => (o as THREE.Mesh).geometry?.dispose());
     if (v.nova) this.scene.remove(v.nova.ring);
     if (v.sparkle) this.scene.remove(v.sparkle);
   }
@@ -1230,7 +1234,7 @@ export class View {
     // Dizzy stars for stunned and staggered enemies.
     const stars = new THREE.Group();
     for (let k = 0; k < 3; k++) {
-      const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), new THREE.MeshBasicMaterial({ color: 0xffe25a }));
+      const st = new THREE.Mesh(STAR_GEO, STAR_MAT);
       st.position.set(Math.cos(k * 2.09) * 0.32, 0, Math.sin(k * 2.09) * 0.32);
       stars.add(st);
     }
@@ -1243,9 +1247,8 @@ export class View {
     // Thin and dark-framed, in a deep red.
     // (Drawn in the transparent pass, after the ground: the areas' floors fade at their edges, so they're drawn there too
     // and would cover an opaque bar.)
-    const bg = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.07), new THREE.MeshBasicMaterial({ color: 0x080506, depthTest: false, depthWrite: false, transparent: true }));
-    const fillGeo = new THREE.PlaneGeometry(0.76, 0.04); fillGeo.translate(0.38, 0, 0);
-    const barFill = new THREE.Mesh(fillGeo, new THREE.MeshBasicMaterial({ color: 0xb02a1c, depthTest: false, depthWrite: false, transparent: true }));
+    const bg = new THREE.Mesh(BAR_GEO, new THREE.MeshBasicMaterial({ color: 0x080506, depthTest: false, depthWrite: false, transparent: true }));
+    const barFill = new THREE.Mesh(FILL_GEO, new THREE.MeshBasicMaterial({ color: 0xb02a1c, depthTest: false, depthWrite: false, transparent: true }));
     barFill.position.set(-0.38, 0, 0.001);
     bg.renderOrder = 10; barFill.renderOrder = 11;
     const lvl = new THREE.Mesh(this.lvlGeo, new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false }));
@@ -1476,7 +1479,7 @@ export class View {
     if (s.phase !== 'dead') this.dead = false;
     // The Druid in a form: the beast in her place (back to herself on a mount).
     const want = s.cls === 'druid' && !p.mounted ? (s.style === 'two' ? 'tiger' : 'bear') : null;
-    if (this.form && this.form.model !== want) { f.root.remove(this.form.fig.root); this.form = null; f.body.visible = true; }
+    if (this.form && this.form.model !== want) { f.root.remove(this.form.fig.root); freeFigure(this.form.fig.root); this.form = null; f.body.visible = true; }
     if (want && !this.form && !ready(want)) void request([want]); // (the beast's model still on its way: herself till it's in)
     if (want && !this.form && ready(want)) {
       const fig = makeFigure(want, want === 'bear' ? 1.5 : 1.15);
@@ -1511,7 +1514,7 @@ export class View {
     const own = riddenOf(s);
     if ((p.mounted || p.runT > 0) && this.steed?.id !== own) { // (its model asked for as you start your run-up)
       if (!mountReady(own)) void requestMount(own);
-      else { if (this.steed) f.root.remove(this.steed.fig.root); this.steed = makeMount(own); this.steed.fig.root.visible = false; f.root.add(this.steed.fig.root); }
+      else { if (this.steed) { f.root.remove(this.steed.fig.root); freeFigure(this.steed.fig.root); } this.steed = makeMount(own); this.steed.fig.root.visible = false; f.root.add(this.steed.fig.root); }
     }
     const up = p.mounted ? this.steed : null;
     if (this.steed) this.steed.fig.root.visible = !!up;
@@ -1738,7 +1741,7 @@ export class View {
   /** The Hunter's pet: made when it's out (again if she tames another), running, biting, lying where it fell. */
   private drawPet(prev: State, cur: State, alpha: number, dt: number, realDt: number) {
     const pt = cur.pet;
-    if (this.pet && (!pt || pt.family !== this.pet.family)) { this.scene.remove(this.pet.fig.root, this.pet.shadow); this.pet = null; }
+    if (this.pet && (!pt || pt.family !== this.pet.family)) { this.scene.remove(this.pet.fig.root, this.pet.shadow); freeFigure(this.pet.fig.root); this.pet = null; }
     if (!pt) return;
     const fam = PET_FAMILIES[pt.family];
     if (!this.pet && fam.totem) { // (the Shaman's Searing Totem: the red canyons' totem, still, a fire glow at its top)

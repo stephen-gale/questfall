@@ -46,10 +46,6 @@ test('no zone holds a mob still drawn with its old model (Steve, 2026-12-23)', (
   for (const k of ZONES) expect(lay(k).camps.flatMap(c => c.enemies).filter(t => old.includes(t)), k).toEqual([]);
 }, 20000); // (the first to ask for every zone, so it waits while they're all laid out)
 
-test('every rare elite has a camp of its kind to stand in, in its own zone (Steve, 2026-12-23)', () => {
-  for (const k of ZONES) for (const r of ZONE_RARES[k] ?? []) expect(lay(k).camps.some(c => !c.boss && c.enemies.includes(r.of)), `${k}: ${r.name} (${r.of})`).toBe(true);
-});
-
 test('the ways between zones pair up, each on the opposite side (the city\'s aside)', () => {
   for (const k of ZONES) for (const [to, side] of MAPS[k].exits) {
     if (to === 'town') continue;
@@ -75,6 +71,9 @@ describe.each(ZONES)('%s', k => {
     const kinds = m.marks.map(x => x[1]).filter(Boolean);
     expect(kinds.length).toBeGreaterThanOrEqual(3);
     expect(z.marks!.map(x => x.kind).sort()).toEqual([...kinds].sort());
+  });
+  if (ZONE_RARES[k]) test('every rare elite of its has a camp of its kind to stand in (Steve, 2026-12-23)', () => {
+    expect(ZONE_RARES[k].filter(r => !z.camps.some(c => !c.boss && c.enemies.includes(r.of))).map(r => r.name)).toEqual([]);
   });
   const dress = DRESS[k];
   if (dress) test('a dungeon with its own scenery: every room it names is there, every piece is built, no set piece is another dungeon\'s', () => {
