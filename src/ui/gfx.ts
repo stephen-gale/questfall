@@ -160,7 +160,7 @@ const TONES: Partial<Record<ZoneKind, Tone>> = {
   stratholmeliving: { night: 0.7, ground: [1.1, 0.95, 0.85], gain: [1.1, 0.94, 0.86] }, stratholmedead: { gain: [0.92, 1.02, 1.0], sat: 0.8 },
   diremauleast: { night: 0.3 },
   glassworks: { night: 0.7, bright: 1.15, ground: [1.25, 0.92, 0.78], gain: [1.26, 0.94, 0.74], sat: 1.1 },
-  hushedeyrie: { night: 0.5, gain: [0.92, 0.98, 1.14], sat: 0.95 }, latetemple: { bright: 1.05, ground: [1.02, 1.05, 0.85], gain: [1.06, 1.03, 0.88] },
+  hushedeyrie: { night: 0.5, gain: [0.92, 0.98, 1.14], sat: 0.95 }, latetemple: { bright: 1.05, ground: [1.0, 0.98, 0.9], gain: [1.06, 1.0, 0.92], sat: 0.85 },
   borrowedcity: { night: 0.5, ground: [0.82, 0.84, 0.95], gain: [0.96, 0.94, 1.02], sat: 0.8 }, holdfast: { night: 0.4, bright: 1.1, gain: [0.94, 1.0, 1.1], sat: 0.85 },
   scarletgraveyard: { night: 0.9 },
 };
