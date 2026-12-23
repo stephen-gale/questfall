@@ -97,7 +97,7 @@ const look = (l: Partial<Omit<Look, 'motes'>> & { motes: Motes }): Look => ({ sa
 const pollen = motes({ n: 110, colour: 0xfff4c0, colour2: 0xe8ffb0, size: 0.11, fall: -0.04, drift: [0.25, 0.1], wander: 0.6, band: [0.3, 5], alpha: 0.75 });
 export const LOOKS: Record<DungeonKind, Look> = {
   // Ferallas (and the city): golden afternoon, leaves drifting down.
-  forest: look({ sat: 1.06, contrast: 1.04, gain: [1.03, 1.0, 0.94], vig: ['#1a1408', 0.38, 55], rim: [0.36, 0.3, 0.2], motes: motes({ n: 90, colour: 0x9ab040, colour2: 0xd0a040, size: 0.3, fall: 0.45, drift: [0.35, 0.15], wander: 1.1, shape: 'leaf', band: [0.1, 9], alpha: 0.95 }) }),
+  forest: look({ bright: 1.2, sat: 1.06, contrast: 1.0, gain: [1.03, 1.0, 0.94], vig: ['#1a1408', 0.38, 55], rim: [0.36, 0.3, 0.2], motes: motes({ n: 90, colour: 0x9ab040, colour2: 0xd0a040, size: 0.3, fall: 0.45, drift: [0.35, 0.15], wander: 1.1, shape: 'leaf', band: [0.1, 9], alpha: 0.95 }) }),
   cave: look({ night: 1, gain: [1.04, 1.0, 0.92], vig: ['#000', 0.55, 45], rim: [0.3, 0.24, 0.16], motes: motes({ n: 140, colour: 0xd8c0a0, size: 0.08, fall: 0.03, wander: 0.3, alpha: 0.5 }) }),
   crypt: look({ night: 1, sat: 0.9, gain: [0.94, 1.0, 1.06], vig: ['#000', 0.55, 45], rim: [0.2, 0.3, 0.34], motes: motes({ n: 140, colour: 0xc0d8e0, size: 0.08, fall: 0.02, wander: 0.3, alpha: 0.45 }) }),
   swamp: look({ night: 0.3, bright: 1.35, sat: 0.92, contrast: 1.04, gain: [0.97, 1.02, 0.9], vig: ['#0a1408', 0.5, 50], rim: [0.24, 0.3, 0.2], motes: motes({ n: 70, colour: 0xd8ff60, colour2: 0xa0ff80, size: 0.19, fall: 0, wander: 0.8, glow: true, band: [0.3, 3.5] }) }),

@@ -1,0 +1,179 @@
+// Water, lava and tar (Steve, 2026-12-23: keep raising the graphics while the frame rate holds). They were sheets of one
+// flat colour, up to three deep over a zone's whole box; now each is one sheet, only where it's wet, drawn by one shader:
+// ripples crossing two ways, light caught on them, a web of light in the shallows, the water darkening away from the
+// shore, foam running in and out along it, wet ground round it, and rings round you as you wade. Lava is plates of dark
+// crust drifting on a glowing melt; tar is black water that hardly moves.
+//
+// Where the shore runs comes from a soft field over the cells, cut to a line in the shader, with a little noise: a line
+// that stays crisp and wanders, however few pixels the field has (as a mask with its edge drawn in, it showed as steps).
+import * as THREE from 'three';
+import { CELL } from '../engine/world';
+import { U, effects } from './gfx';
+import { HERO } from './light';
+
+/** Ripples' slopes (red, green), a web of cells' edges (blue: 0 on an edge) and soft noise (alpha), 256 px, repeating. */
+let waves: THREE.DataTexture | null = null;
+function wavesTex() {
+  if (waves) return waves;
+  const S = 256, data = new Uint8Array(S * S * 4), h = new Float32Array(S * S), soft = new Float32Array(S * S);
+  let s = 9173; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  // Smooth noise that wraps, `n` lumps across.
+  const layer = (n: number, amp: number, to: Float32Array) => {
+    const g = Array.from({ length: n * n }, r), at = (i: number, j: number) => g[(j % n) * n + (i % n)];
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const u = x / S * n, v = y / S * n, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, p = a * a * (3 - 2 * a), q = b * b * (3 - 2 * b);
+      to[y * S + x] += amp * ((at(i, j) * (1 - p) + at(i + 1, j) * p) * (1 - q) + (at(i, j + 1) * (1 - p) + at(i + 1, j + 1) * p) * q);
+    }
+  };
+  layer(7, 1, h); layer(13, 0.6, h); layer(27, 0.3, h); layer(4, 0.6, soft); layer(9, 0.4, soft);
+  const N = 7, pts = Array.from({ length: N * N }, () => [r(), r()]);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const u = x / S * N, v = y / S * N, i = Math.floor(u), j = Math.floor(v);
+    let a = 9, b = 9;
+    for (let m = -1; m <= 1; m++) for (let n = -1; n <= 1; n++) {
+      const p = pts[((j + n + N) % N) * N + (i + m + N) % N], d = Math.hypot(i + m + p[0] - u, j + n + p[1] - v);
+      if (d < a) { b = a; a = d; } else if (d < b) b = d;
+    }
+    const k = y * S + x, at = (xx: number, yy: number) => h[((yy + S) % S) * S + (xx + S) % S];
+    data[k * 4] = 128 + (at(x + 1, y) - at(x - 1, y)) * 900; data[k * 4 + 1] = 128 + (at(x, y + 1) - at(x, y - 1)) * 900;
+    data[k * 4 + 2] = Math.min(255, (b - a) * 300); data[k * 4 + 3] = soft[k] * 255;
+  }
+  waves = new THREE.DataTexture(data, S, S, THREE.RGBAFormat);
+  waves.wrapS = waves.wrapT = THREE.RepeatWrapping; waves.magFilter = THREE.LinearFilter; waves.minFilter = THREE.LinearMipmapNearestFilter; waves.generateMipmaps = true; waves.needsUpdate = true;
+  return waves;
+}
+
+/** How far (cells) round the wet cells its sheet reaches: room for the wet ground and lava's glow. */
+const ROOM = 2;
+/** The soft field over a set of cells: red, wet (0.5 the shore); green, the same for `deep`; blue, wide, for how far out it is. */
+function field(cells: Set<string>, deep: Set<string>) {
+  const ks = [...cells].map(k => k.split(',').map(Number));
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (const [x, z] of ks) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
+  x0 -= ROOM; z0 -= ROOM; x1 += ROOM + 1; z1 += ROOM + 1;
+  const C = Math.max(3, Math.min(8, Math.floor(1024 / Math.max(x1 - x0, z1 - z0)))), W = (x1 - x0) * C, H = (z1 - z0) * C; // (pixels a cell)
+  let seed = ks.length * 7919 + Math.abs(x0 * 31 + z0) + 1; const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const canvas = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true })!; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); return [c, g] as const; };
+  const [a, g] = canvas(), [d, dg] = canvas(); g.fillStyle = dg.fillStyle = '#fff';
+  for (const [cx, cz] of ks) for (const t of deep.has(`${cx},${cz}`) ? [g, dg] : [g]) {
+    const px = (cx - x0) * C, pz = (cz - z0) * C;
+    t.fillRect(px, pz, C, C);
+    for (let k = 0; k < 2; k++) { t.beginPath(); t.arc(px + C * (0.2 + r() * 0.6), pz + C * (0.2 + r() * 0.6), C * (0.35 + r() * 0.3), 0, Math.PI * 2); t.fill(); } // (lobes, so no straight runs)
+  }
+  const blurred = (from: HTMLCanvasElement, px: number) => { const [, bg] = canvas(); bg.filter = `blur(${px}px)`; bg.drawImage(from, 0, 0); return bg.getImageData(0, 0, W, H).data; };
+  const wet = blurred(a, C * 0.36), dp = blurred(d, C * 0.4), wide = blurred(a, C * 1.1), out = new Uint8Array(W * H * 4);
+  for (let k = 0; k < W * H; k++) { out[k * 4] = wet[k * 4]; out[k * 4 + 1] = dp[k * 4]; out[k * 4 + 2] = wide[k * 4]; out[k * 4 + 3] = 255; }
+  const tex = new THREE.DataTexture(out, W, H, THREE.RGBAFormat); tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
+  return { tex, box: new THREE.Vector4(x0 * CELL, z0 * CELL, (x1 - x0) * CELL, (z1 - z0) * CELL) };
+}
+
+/** The sheet itself: a 4 m square over each cell that's wet or near it, in blocks so those off the screen aren't drawn. */
+function sheets(cells: Set<string>, middle: Set<string>): THREE.BufferGeometry[] {
+  const near = new Set<string>();
+  for (const k of cells) { const [x, z] = k.split(',').map(Number); for (let i = -ROOM; i <= ROOM; i++) for (let j = -ROOM; j <= ROOM; j++) near.add(`${x + i},${z + j}`); }
+  for (const k of middle) near.delete(k);
+  return blocked(near);
+}
+function blocked(near: Set<string>) {
+  const B = 12, blocks = new Map<string, [number, number][]>();
+  for (const k of near) { const [x, z] = k.split(',').map(Number), b = `${Math.floor(x / B)},${Math.floor(z / B)}`; (blocks.get(b) ?? blocks.set(b, []).get(b)!).push([x, z]); }
+  return [...blocks.values()].map(list => {
+    const pos: number[] = [], nrm: number[] = [], idx: number[] = [], at = new Map<string, number>();
+    const v = (x: number, z: number) => { const k = `${x},${z}`; let n = at.get(k); if (n === undefined) { at.set(k, n = pos.length / 3); pos.push(x * CELL, 0, z * CELL); nrm.push(0, 1, 0); } return n; };
+    for (const [x, z] of list) { const p = v(x, z), q = v(x + 1, z), s = v(x, z + 1), t = v(x + 1, z + 1); idx.push(p, s, q, q, s, t); }
+    const g = new THREE.BufferGeometry(); g.setIndex(idx); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+    g.computeBoundingSphere(); g.boundingSphere!.radius += 10; // (the hills lift it in the shader)
+    return g;
+  });
+}
+
+/** How a sheet looks. `glint`: light caught on the ripples; `foam`: along the shore; `murk`: how little of the bottom shows. */
+export interface WaterLook { shallow: number; deep: number; glow: number; bank: number; glint: number; foam: number; murk: number; still?: number }
+
+const HEAD = `varying vec2 vWet; uniform sampler2D tWaves, tField; uniform vec4 uField; uniform float uWetT; float selfLit = 0.0; vec3 wetGlow = vec3(0.0);
+uniform vec3 uShallow, uDeep, uBank; uniform vec4 uWetK; uniform vec4 uHeroAt; uniform float uStill;
+const mat2 TURN = mat2(0.8, -0.6, 0.6, 0.8);`;
+
+const WATER = `{
+  vec2 p = vWet; float t = uWetT * uStill;
+  vec4 lo = texture2D(tWaves, p / 23.0);
+#ifdef OPEN_SEA
+  float f = 1.0, deep = 1.0, wide = 1.0, wet = 1.0, bank = 0.0;
+#else
+  vec4 fd = texture2D(tField, (p - uField.xy) / uField.zw);
+  float n0 = texture2D(tWaves, p / 9.0).a - 0.5, f = fd.r + n0 * 0.26 * (1.0 - abs(fd.r * 2.0 - 1.0));
+  float wet = smoothstep(0.48, 0.53, f), bank = smoothstep(0.14, 0.46, f), deep = smoothstep(0.25, 0.85, fd.g), wide = smoothstep(0.45, 0.98, fd.b);
+#endif
+  vec3 a = texture2D(tWaves, p / 7.3 + vec2(0.021, 0.013) * t).rgb, b = texture2D(tWaves, TURN * p / 4.4 - vec2(0.016, -0.023) * t).rgb;
+  vec2 n = (a.xy + b.xy - 1.0);
+  // (Rings going out from you as you wade.)
+  float hd = distance(p, uHeroAt.xy); n += (p - uHeroAt.xy) / max(hd, 0.1) * sin(hd * 7.0 - uWetT * 7.0) * exp(-hd * 1.1) * 0.55 * smoothstep(0.1, 0.4, hd);
+  vec3 c = mix(uShallow, uDeep, clamp(max(deep, wide * 0.55), 0.0, 1.0)) * (0.78 + 0.44 * lo.a);
+  float web = 1.0 - smoothstep(0.0, 0.36, min(a.z, b.z + 0.1)); // (two webs crossing, from the reads already made)
+  c *= 1.0 + (n.x * 0.5 - n.y * 0.75) + web * web * 0.5 * (1.0 - deep * 0.75);
+  float foam = 0.0;
+#ifndef OPEN_SEA
+  // Foam: a broken line at the water's edge, and another running in to it.
+  float run = fract(t * 0.11 + lo.a * 0.7), at = mix(0.98, 0.52, run), lace = smoothstep(0.62, 0.2, b.z);
+  foam = (1.0 - smoothstep(0.52, 0.62, f)) * (0.45 + 0.55 * lace) + (1.0 - smoothstep(0.0, 0.07, abs(f - at))) * lace * sin(run * 3.1416) * 0.7;
+  foam *= uWetK.y;
+#endif
+  c = mix(c, vec3(0.62, 0.68, 0.66), clamp(foam, 0.0, 0.9));
+  // (Glints in drifting patches, not all over.)
+  float glint = smoothstep(0.984, 0.999, dot(normalize(vec3(n.x * 0.5, 1.0, n.y * 0.5)), vec3(0.19, 0.961, -0.2))) * smoothstep(0.5, 0.66, lo.a);
+  wetGlow += vec3(0.6, 0.58, 0.5) * glint * uWetK.x * wet;
+  float over = mix(uWetK.z, 1.0, clamp(max(deep, wide * 0.7) + foam * 0.5, 0.0, 1.0)) * wet;
+  diffuseColor = vec4(mix(uBank, c, wet), max(bank * 0.72, over));
+}`;
+
+const LAVA = `{
+  vec2 p = vWet; float t = uWetT;
+  vec4 fd = texture2D(tField, (p - uField.xy) / uField.zw), lo = texture2D(tWaves, p / 19.0 + t * 0.002);
+  float n0 = texture2D(tWaves, p / 7.0).a - 0.5, f = fd.r + n0 * 0.34 * (1.0 - abs(fd.r * 2.0 - 1.0));
+  float wet = smoothstep(0.47, 0.52, f);
+  // Plates of crust drifting on the melt, a finer crazing on each; hotter where the noise says, and away from the shore.
+  vec2 flow = vec2(0.010, 0.006) * t + (lo.rg - 0.5) * 0.22;
+  float big = texture2D(tWaves, p / 21.0 + flow).b, small = texture2D(tWaves, TURN * p / 8.0 + flow * 1.7).b;
+  float hot = lo.a * 0.75 + 0.25 * texture2D(tWaves, p / 11.0 - flow).a, open = 0.1 + 0.42 * smoothstep(0.48, 0.74, hot);
+  float melt = 1.0 - smoothstep(open * 0.1, open * 1.15, big), craze = (1.0 - smoothstep(0.0, 0.22, small)) * 0.26;
+  float pulse = 0.88 + 0.12 * sin(t * 1.3 + lo.a * 14.0);
+  float heat = clamp(max(melt, craze * (0.4 + hot)) * pulse, 0.0, 1.0);
+  float edge = (1.0 - smoothstep(0.52, 0.66, f)) * wet; heat = max(heat * (1.0 - edge * 0.5), edge * 0.55);
+  vec3 c = uShallow * pow(heat, 1.6) * 1.3 + uDeep * smoothstep(0.62, 1.0, heat) * 0.55 + uBank * (1.0 + (texture2D(tWaves, p / 2.7).a - 0.5));
+  float halo = smoothstep(0.02, 0.5, f) * (1.0 - wet);
+  wetGlow = mix(uShallow * 0.5 * halo, c, wet); selfLit = mix(0.6, 1.0, wet);
+  diffuseColor = vec4(0.0, 0.0, 0.0, max(wet, halo * 0.75 + smoothstep(0.3, 0.5, f) * 0.25));
+}`;
+
+function sheetMat(kind: 'water' | 'lava' | 'sea', look: WaterLook, f?: ReturnType<typeof field>, solid = kind === 'sea') {
+  const m = new THREE.MeshLambertMaterial({ transparent: !solid, depthWrite: solid, emissive: kind === 'lava' ? 0 : look.glow });
+  m.onBeforeCompile = (sh, r) => {
+    Object.assign(sh.uniforms, {
+      tWaves: { value: wavesTex() }, tField: { value: f?.tex ?? null }, uField: { value: f?.box ?? new THREE.Vector4(0, 0, 1, 1) }, uWetT: U.time, uHeroAt: HERO,
+      uShallow: { value: new THREE.Color(look.shallow) }, uDeep: { value: new THREE.Color(look.deep) }, uBank: { value: new THREE.Color(look.bank) },
+      uWetK: { value: new THREE.Vector4(look.glint, look.foam, look.murk, 0) }, uStill: { value: look.still ?? 1 },
+    });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vWet;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWet = (modelMatrix * vec4(position, 1.0)).xz;');
+    sh.fragmentShader = `${kind === 'sea' ? '#define OPEN_SEA\n' : ''}#define SELF_LIT\n` + sh.fragmentShader
+      .replace('#include <common>', `#include <common>\n${HEAD}`)
+      .replace('#include <map_fragment>', kind === 'lava' ? LAVA : WATER)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += wetGlow;');
+    effects(sh);
+    THREE.Material.prototype.onBeforeCompile.call(m, sh, r); // (the hills: terrain.ts)
+  };
+  m.customProgramCacheKey = () => THREE.Material.prototype.customProgramCacheKey.call(m) + `wet-${kind}`;
+  return m;
+}
+
+/** A sheet over these cells, `deep` the ones too deep to wade. Its meshes lie `y` over the ground. */
+export function wetSheet(kind: 'water' | 'lava', cells: Set<string>, deep: Set<string>, look: WaterLook, y: number, order: number): THREE.Group {
+  // (The middle, where nothing shows through, is drawn solid, so the ground under it isn't drawn at all; deep water there is the open sea's, with no shore to work out.)
+  const thick = kind === 'lava' ? cells : deep, middle = new Set([...thick].filter(k => { const [x, z] = k.split(',').map(Number); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (!thick.has(`${x + i},${z + j}`)) return false; return true; }));
+  const out = new THREE.Group(), f = field(cells, deep);
+  for (const [geos, mat] of [[sheets(cells, middle), sheetMat(kind, look, f)], [blocked(middle), sheetMat(kind === 'water' ? 'sea' : kind, look, f, true)]] as const) for (const g of geos) {
+    const m = new THREE.Mesh(g, mat); m.position.y = y; m.renderOrder = order; m.receiveShadow = kind === 'water'; out.add(m);
+  }
+  return out;
+}
+/** The open sea past a zone's edge (the same water, all of it deep). */
+export const seaMat = (look: WaterLook) => sheetMat('sea', look);

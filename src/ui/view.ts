@@ -24,6 +24,9 @@ import { Fx } from './fx';
 import { Meteors } from './meteors';
 import { SkillFx, skillColour } from './skillFx';
 import { updateLight, type Lamp } from './light';
+import { seaMat, wetSheet } from './water';
+import { shadeStrength } from './shade';
+import { fireMeshes, type Fire, type GroundGlow } from './fires';
 import { skillOf, type SkillId } from '../engine/skills';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { heightOf, KODO_COATS, attach, figureOf, flash, loop, makeFigure, makeProp, once, ready, request, runAndScrub, scrub, type Figure, type ModelKey } from './models';
@@ -454,41 +457,6 @@ const CAM_BEHIND = { back: 15, up: 8.5, ahead: 4, lookY: 1.4, fov: 56, start: 0.
 const TOP = { fov: 40, up: 27, back: 27, look: 1.5 };
 const TOP_FOV = TOP.fov;
 
-/** The swamp's water as masks over the box round its wet cells: the cells' squares, lobed and jittered, blurred, then
- *  cut off with a little noise so the shore wanders instead of running along the grid; the mud's mask the same, wider
- *  and softer. White where there's water (alphaMap reads green). */
-/** A sheet of water, mud or lava: in 4 m squares, so where it reaches over the hills (terrain.ts) it bends with them
- *  rather than tilting on its corners (its water itself lies on level ground). */
-const sheet = (w: number, h: number) => new THREE.PlaneGeometry(w, h, Math.max(1, Math.ceil(w / 4)), Math.max(1, Math.ceil(h / 4)));
-function shoreMask(cells: Set<string>) {
-  const ks = [...cells].map(k => k.split(',').map(Number));
-  const x0 = Math.min(...ks.map(k => k[0])) - 1, z0 = Math.min(...ks.map(k => k[1])) - 1, x1 = Math.max(...ks.map(k => k[0])) + 2, z1 = Math.max(...ks.map(k => k[1])) + 2;
-  const PPM = Math.max(1, Math.min(4, Math.floor(1024 / (Math.max(x1 - x0, z1 - z0) * CELL)))), W = (x1 - x0) * CELL * PPM, H = (z1 - z0) * CELL * PPM, C = CELL * PPM;
-  let seed = ks.length * 7919 + Math.abs(x0 * 31 + z0) + 1; const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  const a = document.createElement('canvas'); a.width = W; a.height = H;
-  const g = a.getContext('2d')!; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff';
-  for (const [cx, cz] of ks) {
-    const px = (cx - x0) * C, pz = (cz - z0) * C;
-    g.fillRect(px + C * 0.08, pz + C * 0.08, C * 0.84, C * 0.84);
-    for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(px + C * (0.2 + r() * 0.6), pz + C * (0.2 + r() * 0.6), C * (0.3 + r() * 0.3), 0, Math.PI * 2); g.fill(); } // (lobes)
-  }
-  const blurred = (px: number) => { const b = document.createElement('canvas'); b.width = W; b.height = H; const bg = b.getContext('2d')!; bg.filter = `blur(${px}px)`; bg.drawImage(a, 0, 0); return bg.getImageData(0, 0, W, H).data; };
-  const sharp = blurred(C * 0.28), soft = blurred(C * 0.5);
-  // Value noise on a grid of about 1.5 m, smoothly interpolated.
-  const N = 6, gw = Math.ceil(W / N) + 2, gh = Math.ceil(H / N) + 2, grid = Array.from({ length: gw * gh }, r);
-  const noise = (x: number, y: number) => { const gx = x / N, gy = y / N, ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
-    const v = (i: number, j: number) => grid[(iy + j) * gw + ix + i]; return (v(0, 0) * (1 - sx) + v(1, 0) * sx) * (1 - sy) + (v(0, 1) * (1 - sx) + v(1, 1) * sx) * sy; };
-  const ss = (e0: number, e1: number, v: number) => { const t = Math.min(1, Math.max(0, (v - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
-  const water = new Uint8Array(W * H * 4), mud = new Uint8Array(W * H * 4);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = (y * W + x) * 4, n = noise(x, y) - 0.5, j = ((H - 1 - y) * W + x) * 4; // (rows flipped: the plane's v runs up)
-    const wv = ss(0.46, 0.56, sharp[i] / 255 + n * 0.22) * 255, mv = ss(0.18, 0.42, soft[i] / 255 + n * 0.25) * 200;
-    water[j] = water[j + 1] = water[j + 2] = wv; water[j + 3] = 255;
-    mud[j] = mud[j + 1] = mud[j + 2] = mv; mud[j + 3] = 255;
-  }
-  const tex = (d: Uint8Array) => { const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
-  return { x: x0 * CELL, z: z0 * CELL, w: (x1 - x0) * CELL, h: (z1 - z0) * CELL, water: tex(water), mud: tex(mud) };
-}
 
 export class View {
   readonly renderer: THREE.WebGLRenderer;
@@ -575,7 +543,7 @@ export class View {
   private sky = new Sky();
   private under: DungeonKind | null = null; // in the cave, crypt or swamp (their own light and haze), and which
   private caveBits = new THREE.Group(); // torch flames and their glow, the cave mouths, the lantern
-  private flames: { s: THREE.Sprite; pool: THREE.Mesh; k: number; sz?: number }[] = [];
+  private fires: Fire[] = []; private fireGlow: GroundGlow[] = []; // (fires.ts)
   private lantern!: THREE.Mesh;
   private lastStep: { x: number; z: number; walked: number } | null = null; // footsteps: where he last was and how far he's walked since
   private shots = new Map<number, THREE.Object3D>();
@@ -679,7 +647,7 @@ export class View {
       sun.shadow.camera.updateProjectionMatrix();
     }
     // With no shadows from the sun, the soft blob under each figure darkens to stand in for them.
-    BLOB_MAT.opacity = q === 'off' ? BLOB.off : BLOB.on;
+    BLOB_MAT.opacity = q === 'off' ? BLOB.off : BLOB.on; shadeStrength(q === 'off' ? 1 : 0.4); // (and the scenery's: shade.ts)
     for (const v of this.enemies.values()) showOutlines(v.fig.root); // (the mobs' outlines: gfx.ts STANDOUT)
     const sz = this.renderer.getSize(new THREE.Vector2()); this.fitRatio(sz.x, sz.y); this.renderer.setSize(sz.x, sz.y, false);
     this.world?.cover.refresh();
@@ -1323,7 +1291,7 @@ export class View {
     for (const o of this.shots.values()) if (o.userData.glow !== undefined) out.push({ x: o.position.x, z: o.position.z, r: 4.5, colour: o.userData.glow as number });
     return out;
   }
-  private *lampsIn(): Generator<Lamp> { yield* this.world.lamps(); if (this.seam && this.ahead?.world) yield* this.ahead.world.lamps(); }
+  private *lampsIn(): Generator<Lamp> { yield* this.world.lamps(); yield* this.poolLamps; if (this.seam && this.ahead?.world) yield* this.ahead.world.lamps(); }
 
   /** Leave out what's off the screen: mobs, townsfolk and scenery (the ground's tiles and the grass by three.js itself). */
   private cullAll() {
@@ -2135,18 +2103,16 @@ export class View {
    *  (drawn, not real lights: they'd cost too much on a phone), its water and lava, and underground a soft lantern glow
    *  follows you so you can always see. */
   private buildCaveBits(s: State) {
-    this.scene.remove(this.caveBits);
-    this.caveBits = new THREE.Group(); this.flames = [];
+    this.scene.remove(this.caveBits); this.caveBits.traverse(o => (o as THREE.Mesh).geometry?.dispose());
+    this.caveBits = new THREE.Group(); this.fires = []; this.fireGlow = []; this.poolLamps = [];
     this.scene.add(this.caveBits);
     for (const c of zone(s.worldSeed).dungeons) this.buildDungeonBits(c);
     // The camps' fires (campFire): a flickering flame over each fire pit and a warm pool of light round it.
     for (const c of zone(s.worldSeed).camps) {
       if (!campFire(c)) continue;
-      const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: 0xffa040, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-      f.position.set(c.x, 0.75, c.z);
-      const p = this.pool(4.5, 0xff9a40, 0.4); p.position.set(c.x, 0.05, c.z);
-      this.caveBits.add(f, p); this.flames.push({ s: f, pool: p, k: Math.random() * 10, sz: 1.5 });
+      this.fires.push({ x: c.x, y: 0.62, z: c.z, size: 0.95, colour: 0xff9034, flame: true }); this.fireGlow.push({ x: c.x, z: c.z, r: 4.5, colour: 0xff9a40, k: 0.42 });
     }
+    for (const m of fireMeshes(this.fires, this.fireGlow, this.glowTex)) this.caveBits.add(m);
     this.lantern = this.pool(5.5, 0xffc890, 0.18); this.lantern.visible = this.under === 'cave' || this.under === 'crypt'; this.caveBits.add(this.lantern);
   }
 
@@ -2158,89 +2124,66 @@ export class View {
   /** The swamp's own bits: a soft glow round each glowing toadstool. */
   private buildSwamp(c: Cave) {
     for (const t of c.torches) {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: 0x9affd0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-      s.position.set(t.x, 0.9, t.z); s.scale.setScalar(1.4);
-      const p = this.pool(3.6, 0x6affb0, 0.32); p.position.set(t.x, 0.06, t.z);
-      this.caveBits.add(s, p); this.flames.push({ s, pool: p, k: Math.random() * 10 });
+      this.fires.push({ x: t.x, y: 0.9, z: t.z, size: 0.6, colour: 0x9affd0, flame: false }); this.fireGlow.push({ x: t.x, z: t.z, r: 3.6, colour: 0x6affb0, k: 0.4 });
     }
   }
 
-  /** Each look's water: its shallows, its deeps (their own faint light), and the wet ground round them. */
-  private static WATER: Partial<Record<DungeonKind, [shallow: number, deep: number, glow: number, bank: number]>> & { other: [number, number, number, number] } = {
-    other: [0x3a86a4, 0x1d5f80, 0x0a2a3a, 0x4e4a30],
-    cove: [0x7ed4cc, 0x1f7a96, 0x0a3442, 0xc8b078], desert: [0x6ccac4, 0x1f7a96, 0x0a3442, 0xa88850], jungle: [0x4aa8a0, 0x1c6f80, 0x0a2e38, 0x3e4426],
-    swamp: [0x24444a, 0x1a3a44, 0x0c2026, 0x1c1a10], haunted: [0x2c4a5c, 0x1c3448, 0x0a1822, 0x1e1a16], felwood: [0x3a7a3a, 0x2a5c22, 0x123a0c, 0x10160c], plague: [0x5a6a34, 0x3e4c26, 0x161c0a, 0x2c281c],
-    snow: [0x8cc4dc, 0x3f86aa, 0x123448, 0xb8c4d0], moonwood: [0x3a6aa0, 0x28487c, 0x101c3c, 0x222c38], cave: [0x2c5a66, 0x17414e, 0x0a2028, 0x2c241c], crypt: [0x2c5a4e, 0x1a4238, 0x0a2018, 0x1a221c],
+  /** Each look's water: its shallows, its deeps, their own faint light, the wet ground round them; then, if not the
+   *  usual, how much it glints, foams along the shore and hides its bottom. */
+  private static WATER: Partial<Record<DungeonKind, [shallow: number, deep: number, glow: number, bank: number, glint?: number, foam?: number, murk?: number]>> & { other: [number, number, number, number, number?, number?, number?] } = {
+    other: [0x3f8c98, 0x14506a, 0x02080c, 0x3e3a26],
+    cove: [0x52bcb4, 0x0f6480, 0x020c10, 0xa08c5c, 1.3, 1, 0.5], desert: [0x4ab4a8, 0x12667c, 0x020c10, 0x846a3c, 1.1, 0.5, 0.55], jungle: [0x3a9084, 0x12545e, 0x020a0c, 0x2e341c],
+    swamp: [0x2c4a40, 0x18332e, 0x04090a, 0x18180e, 0.5, 0.15, 0.85], haunted: [0x2c4a5c, 0x182c40, 0x04080c, 0x181612, 0.7, 0.25, 0.8], felwood: [0x3c7a30, 0x22501a, 0x081c04, 0x10160c, 0.6, 0.3, 0.85], plague: [0x626c34, 0x3e4c22, 0x080a02, 0x26231a, 0.5, 0.25, 0.85],
+    snow: [0x7ab4cc, 0x2f7098, 0x040c12, 0x98a4b2, 1, 0.7, 0.65], moonwood: [0x3e6c88, 0x1c3a52, 0x04080e, 0x1c2630, 0.9, 0.35, 0.75], cave: [0x2c5a66, 0x143a46, 0x04101a, 0x241e18, 0.6, 0.2, 0.75], crypt: [0x2c5a4e, 0x16382f, 0x04100c, 0x161c18, 0.6, 0.2, 0.75],
   };
-  /** A zone's water: the shallows you wade through, the deeps you can't (soft-shored, wandering: shoreMask), wet ground
-   *  round both, and where its edge is sea, the open sea on out to the horizon. */
+  /** A zone's water: the shallows you wade through, the deeps you can't, the wet ground round both (water.ts), and where
+   *  its edge is sea, the open sea on out to the horizon. */
   private buildWater(c: Cave, tar: Set<string>) {
     const all = new Set([...c.water, ...c.deep].filter(k => !tar.has(k)));
     if (!all.size) return;
-    const [shallow, deep, glow, bank] = (c.hall ? View.WATER.cave : View.WATER[c.kind]) ?? View.WATER.other; // (a hall's: dark, whatever its look)
-    const lay = (sh: ReturnType<typeof shoreMask>, y: number, order: number, mat: THREE.Material) => {
-      const g = sheet(sh.w, sh.h); g.rotateX(-Math.PI / 2);
-      const m = new THREE.Mesh(g, mat); m.position.set(sh.x + sh.w / 2, y, sh.z + sh.h / 2); m.renderOrder = order; m.receiveShadow = true; this.caveBits.add(m); // (drawn after the zone's floor, whatever their distance)
-    };
-    const wet = shoreMask(all);
-    lay(wet, 0.03, 0.5, new THREE.MeshStandardMaterial({ color: bank, roughness: 0.7, alphaMap: wet.mud, transparent: true, depthWrite: false }));
-    lay(wet, 0.04, 1, new THREE.MeshStandardMaterial({ color: shallow, emissive: glow, roughness: 0.12, metalness: 0.2, alphaMap: wet.water, transparent: true, opacity: 0.85, depthWrite: false }));
-    if (!c.deep.size) return;
-    const sea = () => new THREE.MeshStandardMaterial({ color: deep, emissive: glow, roughness: 0.15, metalness: 0.2 }), dm = shoreMask(c.deep);
-    lay(dm, 0.05, 2, Object.assign(sea(), { alphaMap: dm.water, transparent: true, depthWrite: false }));
-    const b = c.box, X0 = b.cx0 * CELL, X1 = (b.cx1 + 1) * CELL, Z0 = b.cz0 * CELL, Z1 = (b.cz1 + 1) * CELL, far = 400, round = 120, mat = sea();
-    const plane = (x0: number, x1: number, z0: number, z1: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), mat); m.position.set((x0 + x1) / 2, 0.05, (z0 + z1) / 2); this.caveBits.add(m); };
-    for (const side of c.sea ?? []) {
-      if (side === 'n') plane(X0 - round, X1 + round, Z0 + 2 - far, Z0 + 2);
-      if (side === 's') plane(X0 - round, X1 + round, Z1 - 2, Z1 - 2 + far);
-      if (side === 'w') plane(X0 + 2 - far, X0 + 2, Z0 - round, Z1 + round);
-      if (side === 'e') plane(X1 - 2, X1 - 2 + far, Z0 - round, Z1 + round);
+    const [shallow, deep, glow, bank, glint = 1, foam = 0.6, murk = 0.65] = (c.hall ? View.WATER.cave : View.WATER[c.kind]) ?? View.WATER.other; // (a hall's: dark, whatever its look)
+    const look = { shallow, deep, glow, bank, glint, foam, murk };
+    this.caveBits.add(wetSheet('water', all, c.deep, look, 0.05, 1)); // (drawn after the zone's floor, whatever their distance)
+    if (!c.sea?.length) return;
+    const b = c.box, X0 = b.cx0 * CELL, X1 = (b.cx1 + 1) * CELL, Z0 = b.cz0 * CELL, Z1 = (b.cz1 + 1) * CELL, far = 400, round = 120, near = 40, mat = seaMat(look);
+    // (Cut into 8 m squares near the shore, for the light round you; one long strip past that.)
+    const plane = (x0: number, x1: number, z0: number, z1: number, cut = false) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0, cut ? Math.ceil((x1 - x0) / 8) : 1, cut ? Math.ceil((z1 - z0) / 8) : 1).rotateX(-Math.PI / 2), mat); m.position.set((x0 + x1) / 2, 0.05, (z0 + z1) / 2); this.caveBits.add(m); };
+    for (const side of c.sea) {
+      if (side === 'n') { plane(X0 - round, X1 + round, Z0 + 2 - near, Z0 + 2, true); plane(X0 - round, X1 + round, Z0 + 2 - far, Z0 + 2 - near); }
+      if (side === 's') { plane(X0 - round, X1 + round, Z1 - 2, Z1 - 2 + near, true); plane(X0 - round, X1 + round, Z1 - 2 + near, Z1 - 2 + far); }
+      if (side === 'w') { plane(X0 + 2 - near, X0 + 2, Z0 - round, Z1 + round, true); plane(X0 + 2 - far, X0 + 2 - near, Z0 - round, Z1 + round); }
+      if (side === 'e') { plane(X1 - 2, X1 - 2 + near, Z0 - round, Z1 + round, true); plane(X1 - 2 + near, X1 - 2 + far, Z0 - round, Z1 + round); }
     }
   }
 
-  /** A zone's lava (its solid pools that aren't deep water): glowing, soft-edged, a dark crust round it; Felwood's is
-   *  jadefire, the same in fel green. */
+  /** A zone's lava (its solid pools that aren't deep water): dark crust on a glowing melt (water.ts), lighting the ground
+   *  round it (light.ts); Felwood's is jadefire, the same in fel green. */
   private buildLava(c: Cave) {
     const molten = new Set([...c.lava].filter(k => !c.deep.has(k)));
     if (!molten.size) return;
-    const fel = c.kind === 'felwood', sh = shoreMask(molten), g = sheet(sh.w, sh.h); g.rotateX(-Math.PI / 2);
-    const crust = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: fel ? 0x0a120a : 0x140a08, roughness: 0.9, alphaMap: sh.mud, transparent: true, depthWrite: false }));
-    crust.position.set(sh.x + sh.w / 2, 0.035, sh.z + sh.h / 2);
-    const lava = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: fel ? 0x5cff2a : 0xff6a1a, alphaMap: sh.water, transparent: true, depthWrite: false }));
-    lava.position.set(sh.x + sh.w / 2, 0.05, sh.z + sh.h / 2); crust.renderOrder = 1; lava.renderOrder = 2;
-    this.caveBits.add(crust, lava);
-    // (A warm glow over each pool's cells, now and then: a hundred or so, however much of it there is.)
-    const step = Math.max(3, Math.ceil(molten.size / 120)); let k = 0;
-    for (const cell of [...molten].sort()) { if (k++ % step) continue; const [cx, cz] = cell.split(',').map(Number), p = this.pool(5, fel ? 0x6aff40 : 0xff7a30, 0.28); p.position.set((cx + 0.5) * CELL, 0.06, (cz + 0.5) * CELL); this.caveBits.add(p); this.flames.push({ s: new THREE.Sprite(), pool: p, k: Math.random() * 10 }); }
+    const fel = c.kind === 'felwood';
+    this.caveBits.add(wetSheet('lava', molten, new Set(), { shallow: fel ? 0x3ce018 : 0xff4a08, deep: fel ? 0xc0ff50 : 0xffb030, glow: 0, bank: fel ? 0x0a140a : 0x1a0e0c, glint: 0, foam: 0, murk: 1 }, 0.05, 2));
+    for (const cell of molten) { const [cx, cz] = cell.split(',').map(Number); if (cx % 3 || cz % 3) continue; this.poolLamps.push({ x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL, r: 11, colour: fel ? 0x50ff30 : 0xff6a28, kind: 'fire' }); }
   }
+  /** The light the zone's lava throws. */
+  private poolLamps: Lamp[] = [];
 
   /** The crater's tar pits (`tarOf`): black and glossy, a band of dark tarry mud round them. */
   private buildTar(pits: Set<string>) {
-    const sh = shoreMask(pits), g = sheet(sh.w, sh.h); g.rotateX(-Math.PI / 2);
-    const mud = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: 0.7, alphaMap: sh.mud, transparent: true, depthWrite: false }));
-    const tar = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x060505, emissive: 0x020101, roughness: 0.05, metalness: 0.6, alphaMap: sh.water, transparent: true, depthWrite: false }));
-    mud.position.set(sh.x + sh.w / 2, 0.035, sh.z + sh.h / 2); tar.position.set(sh.x + sh.w / 2, 0.05, sh.z + sh.h / 2);
-    mud.renderOrder = 1; tar.renderOrder = 2;
-    this.caveBits.add(mud, tar);
+    this.caveBits.add(wetSheet('water', pits, pits, { shallow: 0x14100e, deep: 0x080606, glow: 0, bank: 0x140e0a, glint: 0.9, foam: 0, murk: 1, still: 0.25 }, 0.05, 2));
   }
 
   private buildDungeonBits(c: Cave) {
-    const pool = (r: number, colour: number, opacity: number) => this.pool(r, colour, opacity);
-    const flame = c.kind === 'crypt' ? 0x9fe0c8 : 0xffa040, glow = c.kind === 'crypt' ? 0x6ad0b0 : 0xff9a40; // the crypt's torches burn a ghostly green
-    const torch = (x: number, z: number) => {
-      const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: flame, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-      f.position.set(x, 1.55, z); f.scale.setScalar(0.9);
-      const p = pool(4.2, glow, 0.4); p.position.set(x, 0.05, z);
-      this.caveBits.add(f, p); this.flames.push({ s: f, pool: p, k: Math.random() * 10 });
-    };
+    const flame = c.kind === 'crypt' ? 0x7af0c0 : 0xff9034, glow = c.kind === 'crypt' ? 0x6ad0b0 : 0xff9a40; // the crypt's torches burn a ghostly green
+    const torch = (x: number, z: number) => { this.fires.push({ x, y: 1.6, z, size: 0.55, colour: flame, flame: true }); this.fireGlow.push({ x, z, r: 4.2, colour: glow, k: 0.42 }); };
     const tar = tarOf(c); if (tar.size) this.buildTar(tar); this.buildWater(c, tar);
     this.buildLava(c);
     if (c.kind === 'swamp') this.buildSwamp(c);
-    else if (c.kind === 'haunted' && !c.hall) for (const t of c.torches) { const p = pool(3.6, 0xa890ff, 0.35); p.position.set(t.x, 0.05, t.z); this.caveBits.add(p); }
+    else if (c.kind === 'haunted' && !c.hall) for (const t of c.torches) this.fireGlow.push({ x: t.x, z: t.z, r: 3.6, colour: 0xa890ff, k: 0.35 });
     else for (const t of c.torches) torch(t.x, t.z);
     if (c.kind !== 'cave' && c.kind !== 'crypt' && !c.dungeon) return;
     // Out of the sun: the camp where you land lit, a soft glow over its yard and a torch inside each corner.
-    { const d = pool(15, 0xffd8a8, 0.16); d.position.set(c.start.x, 0.05, c.start.z); this.caveBits.add(d); }
+    { const d = this.pool(15, 0xffd8a8, 0.16); d.position.set(c.start.x, 0.05, c.start.z); this.caveBits.add(d); }
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) torch(c.start.x + sx * (SETTLEMENT.wide / 2 - 3), c.start.z + sz * (SETTLEMENT.deep / 2 - 3));
   }
 
@@ -2265,11 +2208,6 @@ export class View {
 
   private drawCave(px: number, pz: number, dt: number) {
     this.torchFlames = this.torchFlames.filter(f => { f.k += dt * 11; f.s.scale.setScalar(0.5 * (0.85 + Math.sin(f.k) * 0.1 + Math.sin(f.k * 2.7) * 0.07)); return !!f.root.parent; });
-    for (const f of this.flames) {
-      f.k += dt * 9;
-      const flick = 0.85 + Math.sin(f.k) * 0.08 + Math.sin(f.k * 2.3) * 0.06;
-      f.s.scale.setScalar((f.sz ?? 0.9) * flick); (f.pool.material as THREE.MeshBasicMaterial).opacity = 0.5 * flick;
-    }
     if (this.lantern) this.lantern.position.set(px, 0.04, pz);
   }
 
