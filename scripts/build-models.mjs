@@ -325,6 +325,9 @@ const MODELS = {
   threshadon: { src: mob('threshadon'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'], tints: ['threshadon-murk', 'threshadon-green'] },
   // The scarab (scripts/blender/scarab.py, its own rig and clips; mobs/scarab on the models branch), black and red, and the Spires' yellow and blue.
   scarab: { src: mob('scarab'), clips: ['Idle', 'Run', 'Slash', 'Hit', 'Death'], tints: ['scarab-spire'] },
+  // The Earthen and the sea giants (scripts/blender/hulk.py; mobs/earthen and mobs/seagiant on the models branch).
+  earthen: { src: mob('earthen'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  seagiant: { src: mob('seagiant'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The war golems (scripts/blender/wargolem.py on the Barbarian's rig; mobs/wargolem on the models branch), copper, and their iron, stone and black coats by zone.
   wargolem: { src: mob('wargolem'), clips: ['Idle', 'Walking_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['wargolem-iron', 'wargolem-stone', 'wargolem-black'] },
   // The Barrens' zhevras (scripts/blender/zhevra.py on the pack's horse rig; mobs/zhevra on the models branch).
@@ -490,6 +493,12 @@ const MODELS = {
   charlgah: { src: mob('charlgah'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
   thaurisson: { src: mob('thaurisson'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
   tortheldrim: { src: mob('tortheldrim'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
+  araj: { src: mob('araj'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
+  amnennar: { src: mob('amnennar'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
+  kazzek: { src: mob('kazzek'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
+  azrethok: { src: mob('azrethok'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
+  thermaplugg: { src: mob('thermaplugg'), clips: ['Unarmed_Idle', 'Running_A', 'Unarmed_Melee_Attack_Punch_A', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
+  hexx: { src: mob('hexx'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
   hogger: { src: mob('hogger'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] },
   drakonid: { src: mob('drakonid'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The drakonids' caster, the same script with `caster`: a hood, a tabard and a staff with a burning orb.

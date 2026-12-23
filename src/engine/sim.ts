@@ -3,7 +3,7 @@
 import { clone } from './clone';
 import { rand } from './rng';
 import {
-  ABILITIES, AIM_RANGE, ARMED, ARPG, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  ABILITIES, AIM_RANGE, ALONE, ARMED, ARPG, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP,
  FLIGHT_BOLT, flightOf,
@@ -2820,8 +2820,8 @@ export function mixOf(z: Zone, t: EnemyType): EnemyType[] {
 /** Whether a kind's packs grow with you: not a boss's or a beast's that leaves you be (alone), nor the heavies' (but for
  *  one who only leads lesser kinds). */
 const grows = (t: EnemyType) => !isBoss(t) && !PASSIVE.includes(t) && (!ENEMIES[t].poise || VARIANTS.some(v => v.lead?.includes(t)));
-/** How many stand in a camp's slot of this kind at your level (ARPG.pack; a boss, or a beast that leaves you be, alone). */
-export const packSize = (t: EnemyType, level: number) => (isBoss(t) || PASSIVE.includes(t) ? 1 : grows(t) ? ARPG.pack.filter(([l]) => level >= l).at(-1)![1] : ARPG.pack[0][1]);
+/** How many stand in a camp's slot of this kind at your level (ARPG.pack; a boss, a beast that leaves you be or one of ALONE, by itself). */
+export const packSize = (t: EnemyType, level: number) => (isBoss(t) || PASSIVE.includes(t) || ALONE.includes(t) ? 1 : grows(t) ? ARPG.pack.filter(([l]) => level >= l).at(-1)![1] : ARPG.pack[0][1]);
 function spawnOne(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent[], lying: boolean, rising: boolean, i: number, type = def.enemies[k]) {
   const a = (k / def.enemies.length) * Math.PI * 2 + 0.4 + i * 2.1;
   let r: number; [r, s.seed] = rand(s.seed);

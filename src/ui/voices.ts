@@ -55,6 +55,8 @@ const KIND: Record<string, [VoiceFamily, number]> = Object.fromEntries([
   ...F('ooze', 'ooze tarooze spikeooze frog jadeooze'),
   ...F('tree', 'lasher', 1.5),
   ...F('rock', 'wargolem', 0.75),
+  ...F('rock', 'earthen'),
+  ...F('rock', 'seagiant', 0.75),
   ...F('bug', 'scarab'),
   ...F('trex', 'threshadon', 1.25),
   ...F('cat', 'wyvern', 0.8),

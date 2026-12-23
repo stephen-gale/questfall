@@ -3,6 +3,8 @@ SWAP=[('hinterlands','ooze',None,'jadeooze'),('hinterlands','wolf',0,'gryphon'),
 ('wetlands','ooze',0,'tarooze'), # Black Oozes
 ('felwood','treant',0,'bogbeast'), # Warpwood Moss Flayers
 ('blastedlands','pactwarlock',1,'succubus'), # the Shadowsworn's demons
+('tanaris','giant',0,'seagiant'), # Coast Striders
+('azshara','naga',2,'seagiant'), # the Sons of Arkkoroc, whose own spots are out in the bay
 ('darkshore','crab',2,'threshadon')] # Darkshore Threshers, whose own spots are out at sea
 def swapped(k,mobs):
     for z,a,n,b in SWAP:

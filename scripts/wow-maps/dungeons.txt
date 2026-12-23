@@ -342,7 +342,7 @@ c 4 68,86 70,90
 o 74,92,8,5 spiderlurker|Revelosh's Hollow
 c 5 60,73 56,73
 o 50,73,9,7 trogg|The Echomok Cavern|crystals
-r 38,75,5,5 ironguard|Ironaya's Chamber|colossi
+r 38,75,5,5 earthen|Ironaya's Chamber|colossi
 c 5 44,75 42,75
 c 4 46,67 40,64
 o 41,60,7,6 trogg|Stonevault Warrens|minehead
@@ -351,7 +351,7 @@ o 56,56,6,5 scorpid|The Scorpid Run|hive
 c 4 36,56 32,54
 o 26,61,6,6 basilisk|The Obsidian Hollow
 c 4 32,52 36,49
-r 45,49,5,4 rockelemental|The Stone Cells
+r 45,49,5,4 earthen|The Stone Cells
 c 4 50,49 52,47
 r 55,43,6,6 rockelemental|Annora's Room|ruins
 c 4 30,48 30,42
@@ -365,7 +365,7 @@ r 17,23,6,5 ironguard|Grimlok's Hold
 c 5 44,30 50,29
 o 52,28,7,5 wargolem|The Khaz'gor Walk
 c 4 50,24 48,21
-o 46,13,8,8 wargolem|The Chamber of Khazmul|stones
+o 46,13,8,8 earthen|The Chamber of Khazmul|stones
 r 38,6,6,5 wargolem|The Discs' Vault|statue
 c 4 42,8 44,10
 boss 46,12
