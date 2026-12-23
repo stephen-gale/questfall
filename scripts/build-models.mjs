@@ -334,6 +334,14 @@ const MODELS = {
   mammoth: { src: mob('mammoth'), clips: ['Idle', 'Walk', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   rhino: { src: mob('rhino'), clips: ['Idle', 'Walk', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   shoveltusk: { src: mob('shoveltusk'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
+  // Northrend's second batch (scripts/blender/magnataur.py, nerubian.py, northfolk.py, protodrake.py), mobs/<name> on the models branch.
+  magnataur: { src: mob('magnataur'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  nerubian: { src: mob('nerubian'), clips: ['Nerubian_Idle', 'Nerubian_Walk', 'Nerubian_Attack', 'Nerubian_Hit', 'Nerubian_Death'] },
+  geist: { src: mob('geist'), clips: ['Idle', 'Running_A', 'Unarmed_Melee_Attack_Punch_A', 'Hit_A', 'Death_A'] },
+  valkyr: { src: mob('valkyr'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  wolvar: { src: mob('wolvar'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
+  gorloc: { src: mob('gorloc'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  protodrake: { src: mob('protodrake'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   // The Earthen and the sea giants (scripts/blender/hulk.py; mobs/earthen and mobs/seagiant on the models branch).
   earthen: { src: mob('earthen'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   seagiant: { src: mob('seagiant'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
