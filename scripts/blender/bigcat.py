@@ -515,6 +515,8 @@ MOUNTS = {
     'mount-sabre-mist': dict(SABRE, stripes=0.0, back=rgb(104, 90, 84), coat=rgb(142, 126, 118), pale=rgb(188, 176, 168), white=rgb(234, 230, 226), stripe=rgb(66, 50, 46), eye=rgb(130, 230, 150), nose=rgb(134, 92, 86)),
     'mount-sabre-storm': dict(SABRE, back=rgb(26, 42, 74), coat=rgb(48, 74, 116), pale=rgb(150, 178, 206), white=rgb(240, 246, 250), stripe=rgb(16, 26, 50), stripe_on_white=0.0, spots=True, eye=rgb(255, 224, 110), nose=rgb(60, 74, 104)),
     'mount-sabre-snow': dict(SABRE, stripes=0.0, back=rgb(206, 216, 228), coat=rgb(236, 241, 247), pale=rgb(248, 250, 252), white=rgb(254, 254, 255), stripe=rgb(206, 216, 228), stripe_on_white=0.0, eye=rgb(120, 255, 130), nose=rgb(196, 140, 150)),
+    'mount-sabre-war': dict(SABRE, stripes=0.0, back=rgb(48, 58, 78), coat=rgb(84, 98, 124), pale=rgb(146, 160, 184), white=rgb(236, 240, 246), stripe=rgb(30, 36, 52), stripe_on_white=0.0, eye=rgb(255, 90, 220), nose=rgb(90, 74, 92)),
+    'mount-sabre-winter': dict(SABRE, back=rgb(160, 154, 204), coat=rgb(196, 190, 230), pale=rgb(222, 218, 242), white=rgb(242, 242, 252), stripe=rgb(98, 88, 158), eye=rgb(110, 170, 255), nose=rgb(150, 110, 156)),
 }
 def spotted():
     """Rosettes in place of stripes: rings broken here and there, about the points of a jittered lattice."""

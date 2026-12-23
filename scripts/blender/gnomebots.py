@@ -278,7 +278,7 @@ if FORM == 'mountstrider':  # (the red one's coat is its own; the rest: hull, to
     BLACK = (rgb(16, 16, 20), rgb(52, 50, 54), rgb(120, 116, 116))
     for k, c, toe in (('blue', (rgb(16, 44, 110), rgb(48, 116, 214), rgb(160, 212, 252)), (rgb(70, 110, 112), rgb(150, 200, 192), rgb(222, 246, 236))), ('green', (rgb(44, 58, 22), rgb(112, 134, 62), rgb(190, 204, 128)), None),
                       ('bare', (rgb(58, 46, 40), rgb(126, 108, 96), rgb(194, 178, 162)), (rgb(58, 48, 44), rgb(128, 112, 102), rgb(190, 176, 164))), ('lime', (rgb(8, 74, 24), rgb(30, 172, 54), rgb(170, 248, 110)), BLACK),
-                      ('white', (rgb(120, 122, 126), rgb(222, 222, 218), rgb(255, 254, 248)), BLACK), ('yellow', (rgb(104, 82, 20), rgb(204, 176, 62), rgb(250, 236, 150)), BLACK)): K.save_tex(paint(BAKED, c, toe), f'{OUT}/mount-strider-{k}.png', 512)
+                      ('white', (rgb(120, 122, 126), rgb(222, 222, 218), rgb(255, 254, 248)), BLACK), ('yellow', (rgb(104, 82, 20), rgb(204, 176, 62), rgb(250, 236, 150)), BLACK), ('black', (rgb(18, 18, 22), rgb(62, 62, 68), rgb(150, 150, 154)), (rgb(84, 76, 66), rgb(176, 164, 144), rgb(238, 228, 208)))): K.save_tex(paint(BAKED, c, toe), f'{OUT}/mount-strider-{k}.png', 512)
 K.materials(FORM, [obj], f'{OUT}/{FORM}_texture.png', {'': ([i for i in range(1, 16) if i != LAMP], 0, None), '_glow': ([LAMP], 0.9, None)})
 K.strip_attrs([obj])
 if CLIPS:

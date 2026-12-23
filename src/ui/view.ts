@@ -211,7 +211,7 @@ export const setFlight = (kind: string) => { flight = flightOf(kind); coatZone =
  *  elite's name: its kind in colours of its own.) */
 export function enemyModel(type: EnemyType, coat = 0, rare?: string): [ModelKey, number?] {
   const r = rare ? rareNamed(rare) : undefined;
-  if (r) { const [kind, height] = r.model ? [r.model as ModelKey] : enemyModel(type); return [rareModel(kind, r.name, r.ghost, r.mane), height ?? heightOf(kind)]; }
+  if (r) { const [kind, height] = r.model ? [r.model as ModelKey] : enemyModel(type), h = height ?? heightOf(kind); return [rareModel(kind, r.name, r.ghost, r.mane), h && h * (r.size ?? 1)]; }
   if (DRAGONSPAWN.has(type)) return [(coat ? `${type}_${COLOURS[coat]}` : type) as ModelKey];
   if (isRival(type)) return [figureOf(RIVALS[type].cls, RIVALS[type].races.includes(RIVAL_RACES[coat]) ? RIVAL_RACES[coat] : RIVALS[type].races[0])];
   const zc = ZONE_COATS[type]; if (zc) return [zc.coats[coat]];

@@ -256,37 +256,37 @@
       "zulfarak": {"print":"178f954237","day":"2026-12-23","commit":"6056995","runs":1}
     },
     "classPlay": {
-      "archer": {"print":"3edf4a19e5","day":"2026-12-23","commit":"6056995","runs":76},
-      "druid": {"print":"7511e4b9a1","day":"2026-12-23","commit":"6056995","runs":76},
-      "knight": {"print":"b26987fbac","day":"2026-12-23","commit":"6056995","runs":76},
-      "mage": {"print":"6b6933f2df","day":"2026-12-23","commit":"6056995","runs":76},
-      "paladin": {"print":"b0830b1a5b","day":"2026-12-23","commit":"6056995","runs":76},
-      "priest": {"print":"506202fb85","day":"2026-12-23","commit":"6056995","runs":76},
-      "rogue": {"print":"9090c44078","day":"2026-12-23","commit":"6056995","runs":79,"found":"rogue lost to azrethok"},
-      "shaman": {"print":"3a95b37a7d","day":"2026-12-23","commit":"6056995","runs":76},
-      "warlock": {"print":"3d15957852","day":"2026-12-23","commit":"6056995","runs":76}
+      "archer": {"print":"f5b440c227","day":"2026-12-23","commit":"6056995","runs":83},
+      "druid": {"print":"c259877d98","day":"2026-12-23","commit":"6056995","runs":83},
+      "knight": {"print":"93ad9ba4d2","day":"2026-12-23","commit":"6056995","runs":83},
+      "mage": {"print":"800817fb99","day":"2026-12-23","commit":"6056995","runs":83},
+      "paladin": {"print":"2e4a8235f6","day":"2026-12-23","commit":"6056995","runs":83},
+      "priest": {"print":"d16dd85427","day":"2026-12-23","commit":"6056995","runs":83},
+      "rogue": {"print":"16a97098a9","day":"2026-12-23","commit":"6056995","runs":86,"found":"rogue lost to azrethok"},
+      "shaman": {"print":"e33c8f80de","day":"2026-12-23","commit":"6056995","runs":83},
+      "warlock": {"print":"98915dc685","day":"2026-12-23","commit":"6056995","runs":83}
     },
     "rift": {
-      "archer": {"print":"0412184b06","day":"2026-12-23","commit":"b1d812a","runs":12,"found":"archer TypeError: Cannot read properties of undefined (reading 'home')"},
-      "druid": {"print":"086464b77c","day":"2026-12-23","commit":"b1d812a","runs":12,"found":"10 lost"},
-      "knight": {"print":"1fe197dd8f","day":"2026-12-23","commit":"b1d812a","runs":12,"found":"10 lost"},
-      "mage": {"print":"76c5112bbf","day":"2026-12-23","commit":"b1d812a","runs":12,"found":"10 lost; mage TypeError: Cannot read properties of undefined (reading 'home')"},
-      "paladin": {"print":"474d66945d","day":"2026-12-23","commit":"b1d812a","runs":12,"found":"10 lost"},
-      "priest": {"print":"575349a32c","day":"2026-12-23","commit":"b1d812a","runs":12},
-      "rogue": {"print":"6459087a0c","day":"2026-12-23","commit":"b1d812a","runs":12,"found":"5 lost; 10 lost"},
-      "shaman": {"print":"0b3ac0bc4a","day":"2026-12-23","commit":"b1d812a","runs":12},
-      "warlock": {"print":"87855ad607","day":"2026-12-23","commit":"b1d812a","runs":12,"found":"10 lost"}
+      "archer": {"print":"10d55f31f4","day":"2026-12-23","commit":"f537b9b","runs":16,"found":"10 lost; 20 lost"},
+      "druid": {"print":"7f6483aef5","day":"2026-12-23","commit":"f537b9b","runs":16,"found":"10 lost; 20 lost"},
+      "knight": {"print":"1f699655fe","day":"2026-12-23","commit":"f537b9b","runs":16,"found":"5 lost; 10 lost; 20 lost"},
+      "mage": {"print":"85dfd48647","day":"2026-12-23","commit":"f537b9b","runs":16,"found":"mage TypeError: Cannot read properties of undefined (reading 'home')"},
+      "paladin": {"print":"e121688503","day":"2026-12-23","commit":"f537b9b","runs":16,"found":"10 lost; 5 lost; 20 lost"},
+      "priest": {"print":"c0ee3b70e8","day":"2026-12-23","commit":"f537b9b","runs":16},
+      "rogue": {"print":"2c80683704","day":"2026-12-23","commit":"f537b9b","runs":16,"found":"5 lost; 10 lost; 20 lost"},
+      "shaman": {"print":"494d380f21","day":"2026-12-23","commit":"f537b9b","runs":16},
+      "warlock": {"print":"5be4a23fcb","day":"2026-12-23","commit":"f537b9b","runs":16}
     },
     "buttons": {
-      "archer": {"print":"3edf4a19e5","day":"2026-12-23","commit":"6056995","runs":1},
-      "druid": {"print":"7511e4b9a1","day":"2026-12-23","commit":"6056995","runs":1},
-      "knight": {"print":"b26987fbac","day":"2026-12-23","commit":"6056995","runs":1},
-      "mage": {"print":"6b6933f2df","day":"2026-12-23","commit":"6056995","runs":1},
-      "paladin": {"print":"b0830b1a5b","day":"2026-12-23","commit":"6056995","runs":1},
-      "priest": {"print":"506202fb85","day":"2026-12-23","commit":"6056995","runs":1},
-      "rogue": {"print":"9090c44078","day":"2026-12-23","commit":"6056995","runs":1},
-      "shaman": {"print":"3a95b37a7d","day":"2026-12-23","commit":"6056995","runs":1},
-      "warlock": {"print":"3d15957852","day":"2026-12-23","commit":"6056995","runs":1}
+      "archer": {"print":"f5b440c227","day":"2026-12-23","commit":"6056995","runs":1},
+      "druid": {"print":"c259877d98","day":"2026-12-23","commit":"6056995","runs":1},
+      "knight": {"print":"93ad9ba4d2","day":"2026-12-23","commit":"6056995","runs":1},
+      "mage": {"print":"800817fb99","day":"2026-12-23","commit":"6056995","runs":1},
+      "paladin": {"print":"2e4a8235f6","day":"2026-12-23","commit":"6056995","runs":1},
+      "priest": {"print":"d16dd85427","day":"2026-12-23","commit":"6056995","runs":1},
+      "rogue": {"print":"16a97098a9","day":"2026-12-23","commit":"6056995","runs":1},
+      "shaman": {"print":"e33c8f80de","day":"2026-12-23","commit":"6056995","runs":1},
+      "warlock": {"print":"98915dc685","day":"2026-12-23","commit":"6056995","runs":1}
     }
   },
   "shared": {"play":{"print":"b5e809684e","day":"2026-12-23","commit":"07fb461"},"screen":{"print":"e0bc636fe9","day":"2026-12-23","commit":"07fb461"}}
