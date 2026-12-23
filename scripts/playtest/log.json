@@ -280,11 +280,11 @@
     "buttons": {
       "archer": {"print":"f5b440c227","day":"2026-12-23","commit":"6056995","runs":1},
       "druid": {"print":"c259877d98","day":"2026-12-23","commit":"6056995","runs":1},
-      "knight": {"print":"93ad9ba4d2","day":"2026-12-23","commit":"6056995","runs":1},
+      "knight": {"print":"4f07d108cd","day":"2026-12-23","commit":"3bad6693","runs":1},
       "mage": {"print":"800817fb99","day":"2026-12-23","commit":"6056995","runs":1},
-      "paladin": {"print":"2e4a8235f6","day":"2026-12-23","commit":"6056995","runs":1},
+      "paladin": {"print":"368b84f885","day":"2026-12-23","commit":"3bad6693","runs":1},
       "priest": {"print":"d16dd85427","day":"2026-12-23","commit":"6056995","runs":1},
-      "rogue": {"print":"16a97098a9","day":"2026-12-23","commit":"6056995","runs":1},
+      "rogue": {"print":"aa5a48e7dd","day":"2026-12-23","commit":"3bad6693","runs":1},
       "shaman": {"print":"e33c8f80de","day":"2026-12-23","commit":"6056995","runs":1},
       "warlock": {"print":"98915dc685","day":"2026-12-23","commit":"6056995","runs":1}
     }
