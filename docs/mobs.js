@@ -48,6 +48,7 @@ export function families(rows) {
 
 function details(r) {
   const bits = [
+    ['Needed', r['Zone need why']],
     ['Why', r['Why familiar']],
     ['Where', r['Vanilla examples / where']],
     ['Build', r['Build approach']],
@@ -106,6 +107,9 @@ export function renderMobsPage(csvText) {
   // More variants: the optional extras, by family, for picking one to add.
   const moreList = fams.filter(f => f.forms.some(extra)).map(f => `<div class="fam" data-cat="${esc(f.forms[0].Category)}"><h3>${esc(f.forms[0]['Iconic rank'])} ${esc(f.name)}</h3>${f.forms.filter(extra).map(v => card(v, { variant: true })).join('')}</div>`);
 
+  // What the zones laid out from WoW's maps still lack (Steve, 2026-12-23), in the order they're to be built.
+  const need = fams.flatMap(f => f.forms).filter(r => r['Zone need'] && statusOf(r) !== 'done').sort((a, b) => a['Zone need'] - b['Zone need']);
+
   const cats = [...fams.reduce((m, f) => m.set(f.forms[0].Category, (m.get(f.forms[0].Category) ?? 0) + 1), new Map())]
     .sort((x, y) => y[1] - x[1]);
   return `<h1>Questfall mobs</h1>
@@ -116,6 +120,9 @@ export function renderMobsPage(csvText) {
 </div>
 <div id="cats" hidden><div class="catbar"><button data-all="1">Show all</button><button data-all="0">Hide all</button></div>
 ${cats.map(([c, n]) => `<label class="cat"><input type="checkbox" value="${esc(c)}" checked> ${esc(c)} <span>${n}</span></label>`).join('')}</div>
+${need.length ? `<details class="group" id="need" open><summary>Missing from the new zones (${need.length})</summary>
+<p class="key">In build order, by how many WoW has in our zones and dungeons.</p>
+${need.map(r => card({ ...r, 'Iconic rank': r['Zone need'] })).join('\n')}</details>` : ''}
 <div id="list">${list.join('\n')}</div>
 <details class="group" id="more"><summary>More variants (${extras.length}: ${count(extras, 'done')} built)</summary>
 <p class="key">Optional extras (elites, bosses, archers, healers). A mob is done once its core forms are (often a melee and a caster); build any of these when you want more.</p>
