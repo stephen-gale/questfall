@@ -589,6 +589,10 @@ def dragon_clips(rig, P, A):
             d[f'upperarm.{s}'] = ([(X_, rad(-30) * math.sin(pf))], None)
             d[f'forearm.{s}'] = ([(X_, rad(-40) * max(0, math.sin(pf + 1.3)))], None)
             d[f'hand.{s}'] = ([(X_, rad(25) * max(0, math.sin(pf + 1.8)))], None)
+        if A.get('wing_walk'):      # (a proto-drake goes on its hind legs and its wings' knuckles: each reaches as the leg across from it does)
+            for s, X, ofs in (('L', 1, math.pi), ('R', -1, 0.0)):
+                p_ = ph + ofs; up = max(0, math.sin(p_ + 1.3)); d[f'wing1.{s}'] = ([(X_, rad(A['wing_walk']) * -math.sin(p_)), (Y_, -X * rad(12) * up)], None)
+                d[f'wing2.{s}'] = ([(X_, rad(-16) * up)], None)
         bob = 0.04 * A['size'] * math.cos(2 * ph)
         return merge(base(), d, wings(0, A['run_flap'] * math.sin(ph), -0.08), tail_sway(10, ph * 1, 0),
                      neck(-6 + 4 * math.cos(2 * ph)), {'hips': ([(X_, rad(2) * math.cos(2 * ph))], (0, 0, bob))},
