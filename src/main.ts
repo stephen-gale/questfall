@@ -1498,12 +1498,11 @@ async function start() {
         const x = TREE.find(y => y.tier === tier && y.col === col);
         if (!x) return '<span></span>';
         const r = t[x.id] ?? 0;
-        return `<button class="tal${r ? ' has' : ''}${r === x.max ? ' max' : ''}${x.id === picked ? ' sel' : ''}${spend && canLearn(t, profile.level, x.id, profile.cls) ? ' can' : ''}${x.level ? ' ability' : ''}${x.req ? ' req' : ''}" data-tal="${x.id}" aria-label="${x.name}">${talentIcon(x.id, 46)}<i>${r}/${x.max}</i></button>`;
+        return `<button class="tal${r ? ' has' : ''}${r === x.max ? ' max' : ''}${x.id === picked ? ' sel' : ''}${spend && canLearn(t, profile.level, x.id, profile.cls) ? ' can' : ''}${x.level ? ' ability' : ''}" data-tal="${x.id}" aria-label="${x.name}">${talentIcon(x.id, 46)}<i>${r}/${x.max}</i></button>`;
       }).join('')}</div>`; }).join('')}</div>
       <div class="talinfo${refresh ? ' swap' : ''}"><b>${d.name}</b><span>${d.text}${d.max > 1 ? ' per rank' : ''}</span><small>Rank ${t[d.id] ?? 0} / ${d.max}</small></div>
       ${spend ? `<button id="learn" ${canLearn(t, profile.level, picked, profile.cls) ? '' : 'disabled'}>Learn</button>
-      <div class="row"><button id="reset" class="alt half" ${spent(t) ? '' : 'disabled'}>Reset</button><button id="back" class="alt half">Back</button></div>${profile.cls === 'archer' ? '<button id="stable" class="alt">Stable master</button>' : profile.cls === 'warlock' ? '<button id="stable" class="alt">Summon demon</button>' : ''}` : '<button id="back" class="alt">Back</button>'}`, true, refresh);
-    $('stable')?.addEventListener('click', () => stableScreen());
+      <div class="row"><button id="reset" class="alt half" ${spent(t) ? '' : 'disabled'}>Reset</button><button id="back" class="alt half">Back</button></div>` : '<button id="back" class="alt">Back</button>'}`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-tal]').forEach(b => b.addEventListener('click', () => { picked = b.dataset.tal!; talentScreen(from, true); }));
     $('learn')?.addEventListener('click', () => {
       if (!canLearn(profile.talents, profile.level, picked, profile.cls)) return;
@@ -1676,6 +1675,7 @@ async function start() {
       r.st === 'known' ? '<i class="knownmark">Known</i>' : `<button data-train="${r.id}" ${r.st === 'avail' && gold >= r.price ? '' : 'disabled'}>Train</button>`}</div>`;
     const tick = (k: keyof typeof trainFilter, label: string) => `<label class="ftick ${k}"><input type="checkbox" data-filt="${k}" ${f[k] ? 'checked' : ''}><span>${label}</span></label>`;
     show(`<button id="trclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${esc(TRAINER[profile.cls].replace(/^\w/, c => c.toUpperCase()))}</h1>
+      ${CLS === 'archer' || CLS === 'warlock' ? `<button id="stable" class="wide alt">${CLS === 'archer' ? 'Stable master' : 'Summon demon'}</button>` : ''}
       <button id="talents" class="wide ${freePoints() > 0 ? 'spend' : 'alt'}">Talents${freePoints() > 0 ? ` <small>${freePoints()} point${freePoints() === 1 ? '' : 's'} to spend</small>` : ''}</button>
       <div class="purse"><small>Your money</small>${money(gold)}</div>
       <div class="tfilter${trainFilterOpen ? ' open' : ''}"><button id="tfilt" class="alt" aria-expanded="${trainFilterOpen}">Filter <span class="caret">▾</span></button>
@@ -1716,6 +1716,7 @@ async function start() {
       showBanner(n > 1 ? 'Training' : got.length ? NAMES[got[0]] : skillLook(bought[0]).name, n > 1 ? `${n} learned` : got.length ? learnt(got[0]) : 'Learned');
       saveProfile(profile); applyTraining(); sfx.learn(); trainerScreen(true);
     });
+    $('stable')?.addEventListener('click', () => stableScreen());
     $('talents').addEventListener('click', () => talentScreen('trainer'));
     $('trclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => { overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0); });
@@ -1743,21 +1744,22 @@ async function start() {
     $('back').addEventListener('click', () => { overlay.classList.remove('on', 'page'); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
   };
   /** The stable master (by the archery range, the Hunter's): tame a beast of any family she has slain one of, from
-   *  level 10 (Tame Beast). Picking one goes back to the game, where it comes to her side. */
+   *  level 10 (Tame Beast). The Warlock's lists only the demons he's unlocked (Steve 2026-12-23). Both open from the
+   *  trainer, over Talents. Picking one goes back to the game, where it comes to her side. */
   const stableScreen = () => {
-    const demons = profile.cls === 'warlock', lvl = demons ? ABILITIES.demon.level : ABILITIES.pet.level;
-    const kills = getStats().kills, ready = profile.level >= lvl && (demons || rankOf(profile, 'pet') > 0), untrained = !demons && profile.level >= lvl && !ready;
-    const slain = (f: PetFamily) => demons ? demonHeld(profile, f) : PET_FAMILIES[f].from.some(t => (kills[t] ?? 0) > 0); // (a demon answers him from its own level)
+    const demons = profile.cls === 'warlock', lvl = ABILITIES.pet.level;
+    const kills = getStats().kills, ready = demons || (profile.level >= lvl && rankOf(profile, 'pet') > 0), untrained = profile.level >= lvl && !ready;
+    const slain = (f: PetFamily) => demons || PET_FAMILIES[f].from.some(t => (kills[t] ?? 0) > 0); // (his list has only the demons he holds)
     const mineOf = (f: PetFamily) => profile.pet === f || (demons && f === 'imp' && !(profile.pet && PET_FAMILIES[profile.pet]?.demon && demonHeld(profile, profile.pet))); // (the Warlock's Imp till he summons another)
     show(`<h1>${demons ? 'Summon Demon' : 'Stable Master'}</h1>
-      <small class="hint">${demons ? (ready ? 'Bind a demon to fight at your side' : `Demons answer you from level ${lvl}`) : ready ? 'Tame a beast you have slain one of: it fights at your side' : untrained ? `Train Tame Beast at the ${CLASS_UI[CLS].trainer.name}` : `Tame a beast from level ${lvl}`}</small>
-      <div class="stable">${(demons ? DEMON_IDS : PET_IDS).map(f => { const d = PET_FAMILIES[f], ok = ready && slain(f), mine = mineOf(f);
-        return `<button class="petpick alt${mine ? ' mine' : ''}" data-pet="${f}" ${ok && !mine ? '' : 'disabled'}>${gameIcon(`pet_${f}`)}<b>${d.name}${mine ? ' <small class="gold">Yours</small>' : ''}</b><small>${ok || mine ? d.trait : demons ? profile.level >= demonLevel(f) ? `Train it at the ${CLASS_UI[CLS].trainer.name}` : `From level ${Math.max(lvl, demonLevel(f))}` : `Slay a ${ENEMY_NAMES[d.from[0]]} first`}</small></button>`; }).join('')}</div>
+      <small class="hint">${demons ? 'Bind a demon to fight at your side' : ready ? 'Tame a beast you have slain one of: it fights at your side' : untrained ? `Train Tame Beast at the ${CLASS_UI[CLS].trainer.name}` : `Tame a beast from level ${lvl}`}</small>
+      <div class="stable">${(demons ? DEMON_IDS.filter(f => demonHeld(profile, f)) : PET_IDS).map(f => { const d = PET_FAMILIES[f], ok = ready && slain(f), mine = mineOf(f);
+        return `<button class="petpick alt${mine ? ' mine' : ''}" data-pet="${f}" ${ok && !mine ? '' : 'disabled'}>${gameIcon(`pet_${f}`)}<b>${d.name}${mine ? ' <small class="gold">Yours</small>' : ''}</b><small>${ok || mine ? d.trait : `Slay a ${ENEMY_NAMES[d.from[0]]} first`}</small></button>`; }).join('')}</div>
       <button id="back" class="alt">Back</button>`, true);
     for (const b of overlay.querySelectorAll<HTMLElement>('[data-pet]')) b.addEventListener('click', () => {
       pendingTame = b.dataset.pet as PetFamily; overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0);
     });
-    $('back').addEventListener('click', () => talentScreen('trainer'));
+    $('back').addEventListener('click', () => trainerScreen());
   };
   /** Settings' "Load latest version" (Steve 2026-12-19): the world saved, the service worker and its shell cache
    *  dropped, then a reload from the network. The hashed models stay cached (a changed one is a new address anyway). */

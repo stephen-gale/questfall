@@ -51,13 +51,12 @@ export interface Talent {
   tier: number; col: number; // its row (0 at the top) and column: 0 offence, 1 defence and health, 2 movement and the rest
   fx: Effects; // per rank
   level?: number; // a new ability (one rank): only from this character level
-  req?: string; // needs every rank of this talent first
 }
 
 /** The Warrior's talent tree: rows of three, a choice of how to play (hit harder, last longer, get about faster). A row
  *  opens once ROW_POINTS per row above it are spent in the rows above, so everything on a row opens at the same level
- *  (abilities are learned by level, not here). Talents can be bought up to a few ranks; some need every rank of one
- *  above. */
+ *  (abilities are learned by level, not here). Talents can be bought up to a few ranks; none needs another
+ *  (Steve 2026-12-23: "All talents on the same row should be available at the same time"). */
 export const TALENTS: Talent[] = [
   { id: 'cruelty', name: 'Cruelty', text: '+2% chance to crit', max: 5, tier: 0, col: 0, fx: { crit: 0.02 } },
   { id: 'toughness', name: 'Toughness', text: '+8 max health', max: 5, tier: 0, col: 1, fx: { hp: 8 } },
@@ -68,12 +67,12 @@ export const TALENTS: Talent[] = [
   { id: 'cleave', name: 'Improved Cleave', text: 'Cleave hits one more enemy', max: 3, tier: 2, col: 0, fx: { cleave: 1 } },
   { id: 'bloodCraze', name: 'Blood Craze', text: 'Heal 1 per hit', max: 5, tier: 2, col: 1, fx: { leech: 1 } },
   { id: 'impCharge', name: 'Improved Charge', text: 'Charge cooldown 8% shorter', max: 5, tier: 2, col: 2, fx: { chargeCd: 0.08 } },
-  { id: 'impale', name: 'Impale', text: 'Crits deal +20% more', max: 5, tier: 3, col: 0, fx: { critDamage: 0.2 }, req: 'cruelty' },
+  { id: 'impale', name: 'Impale', text: 'Crits deal +20% more', max: 5, tier: 3, col: 0, fx: { critDamage: 0.2 } },
   { id: 'shockwave', name: 'Shockwave', text: 'Charge stuns everything near where you land for 0.5 s', max: 3, tier: 3, col: 1, fx: { shock: 0.5 } },
   { id: 'impOverpower', name: 'Improved Overpower', text: 'Overpower deals +15% more', max: 3, tier: 3, col: 2, fx: { overpower: 0.15 } },
   { id: 'battleFury', name: 'Battle Fury', text: '+5% damage while at half rage or more', max: 3, tier: 4, col: 0, fx: { rageDamage: 0.05 } },
   { id: 'fervour', name: 'Fervour', text: 'Thunder Clap heals 5% of max health', max: 3, tier: 4, col: 1, fx: { rageHeal: 0.05 } },
-  { id: 'momentum', name: 'Momentum', text: 'Charge deals +12% more', max: 5, tier: 4, col: 2, fx: { chargeDamage: 0.12 }, req: 'impCharge' },
+  { id: 'momentum', name: 'Momentum', text: 'Charge deals +12% more', max: 5, tier: 4, col: 2, fx: { chargeDamage: 0.12 } },
   { id: 'executioner', name: 'Executioner', text: '+4% damage', max: 5, tier: 5, col: 0, fx: { damage: 0.04 } },
   { id: 'unbreakable', name: 'Unbreakable', text: '+10 max health, +1% chance to block', max: 5, tier: 5, col: 1, fx: { hp: 10, block: 0.01 } },
   { id: 'sweep', name: 'Sweeping Strikes', text: 'Overpower hits everything around you, +10% damage', max: 3, tier: 5, col: 2, fx: { sweep: 1, overpower: 0.1 } },
@@ -91,12 +90,12 @@ export const ARCHER_TALENTS: Talent[] = [
   { id: 'impMultishot', name: 'Improved Multi-Shot', text: 'Multi-Shot hits one more enemy', max: 3, tier: 2, col: 0, fx: { multishot: 1 } },
   { id: 'bloodCraze', name: 'Blood Craze', text: 'Heal 1 per hit', max: 5, tier: 2, col: 1, fx: { leech: 1 } },
   { id: 'impConcussive', name: 'Improved Concussive Shot', text: 'Concussive Shot cooldown 8% shorter', max: 5, tier: 2, col: 2, fx: { concCd: 0.08 } },
-  { id: 'mortalShots', name: 'Mortal Shots', text: 'Crits deal +20% more', max: 5, tier: 3, col: 0, fx: { critDamage: 0.2 }, req: 'lethalShots' },
+  { id: 'mortalShots', name: 'Mortal Shots', text: 'Crits deal +20% more', max: 5, tier: 3, col: 0, fx: { critDamage: 0.2 } },
   { id: 'entrapment', name: 'Entrapment', text: 'Frost Trap stuns what it catches for 0.5 s', max: 3, tier: 3, col: 1, fx: { trapStun: 0.5 } },
   { id: 'impRapidFire', name: 'Improved Rapid Fire', text: 'Rapid Fire deals +15% more', max: 3, tier: 3, col: 2, fx: { rapidfire: 0.15 } },
   { id: 'huntersFury', name: "Hunter's Fury", text: '+5% damage while at half Focus or more', max: 3, tier: 4, col: 0, fx: { rageDamage: 0.05 } },
   { id: 'frostWard', name: 'Frost Ward', text: 'Frost Trap heals 5% of max health when it springs', max: 3, tier: 4, col: 1, fx: { trapHeal: 0.05 } },
-  { id: 'concussiveForce', name: 'Concussive Force', text: 'Concussive Shot deals +12% more', max: 5, tier: 4, col: 2, fx: { concDamage: 0.12 }, req: 'impConcussive' },
+  { id: 'concussiveForce', name: 'Concussive Force', text: 'Concussive Shot deals +12% more', max: 5, tier: 4, col: 2, fx: { concDamage: 0.12 } },
   { id: 'marksman', name: 'Marksman', text: '+4% damage', max: 5, tier: 5, col: 0, fx: { damage: 0.04 } },
   { id: 'survivalist', name: 'Survivalist', text: '+10 max health, +1% chance to dodge', max: 5, tier: 5, col: 1, fx: { hp: 10, dodge: 0.01 } },
   { id: 'barrage', name: 'Barrage', text: 'Rapid Fire hits everything near the target, +10% damage', max: 3, tier: 5, col: 2, fx: { barrage: 1, rapidfire: 0.1 } },
@@ -114,12 +113,12 @@ export const MAGE_TALENTS: Talent[] = [
   { id: 'impExplosion', name: 'Improved Arcane Missiles', text: 'Arcane Missiles hits one more enemy', max: 3, tier: 2, col: 0, fx: { multishot: 1 } },
   { id: 'bloodCraze', name: 'Blood Craze', text: 'Heal 1 per hit', max: 5, tier: 2, col: 1, fx: { leech: 1 } },
   { id: 'impFrostbolt', name: 'Improved Frostbolt', text: 'Frostbolt cooldown 8% shorter', max: 5, tier: 2, col: 2, fx: { concCd: 0.08 } },
-  { id: 'iceShards', name: 'Ice Shards', text: 'Crits deal +20% more', max: 5, tier: 3, col: 0, fx: { critDamage: 0.2 }, req: 'criticalMass' },
+  { id: 'iceShards', name: 'Ice Shards', text: 'Crits deal +20% more', max: 5, tier: 3, col: 0, fx: { critDamage: 0.2 } },
   { id: 'frostbite', name: 'Frostbite', text: 'Frost Nova freezes what it catches for 0.5 s', max: 3, tier: 3, col: 1, fx: { trapStun: 0.5 } },
   { id: 'hotStreak', name: 'Fingers of Frost', text: 'Ice Lance deals +15% more', max: 3, tier: 3, col: 2, fx: { rapidfire: 0.15 } },
   { id: 'arcanePower', name: 'Arcane Power', text: '+5% damage while at half Mana or more', max: 3, tier: 4, col: 0, fx: { rageDamage: 0.05 } },
   { id: 'iceBarrier', name: 'Ice Barrier', text: 'Frost Nova heals 5% of max health', max: 3, tier: 4, col: 1, fx: { trapHeal: 0.05 } },
-  { id: 'piercingIce', name: 'Piercing Ice', text: 'Frostbolt deals +12% more', max: 5, tier: 4, col: 2, fx: { concDamage: 0.12 }, req: 'impFrostbolt' },
+  { id: 'piercingIce', name: 'Piercing Ice', text: 'Frostbolt deals +12% more', max: 5, tier: 4, col: 2, fx: { concDamage: 0.12 } },
   { id: 'firePower', name: 'Fire Power', text: '+4% damage', max: 5, tier: 5, col: 0, fx: { damage: 0.04 } },
   { id: 'arcaneFortitude', name: 'Arcane Fortitude', text: '+10 max health, +1% chance to dodge', max: 5, tier: 5, col: 1, fx: { hp: 10, dodge: 0.01 } },
   { id: 'combustion', name: 'Shatter', text: 'Ice Lance bursts on everything near the target, +10% damage', max: 3, tier: 5, col: 2, fx: { barrage: 1, rapidfire: 0.1 } },
@@ -137,22 +136,20 @@ export const ROGUE_TALENTS: Talent[] = [
   { id: 'impBladeFlurry', name: 'Improved Blade Flurry', text: 'Blade Flurry hits one more enemy', max: 3, tier: 2, col: 0, fx: { cleave: 1 } },
   { id: 'bloodCraze', name: 'Blood Craze', text: 'Heal 1 per hit', max: 5, tier: 2, col: 1, fx: { leech: 1 } },
   { id: 'impCheapShot', name: 'Improved Cheap Shot', text: 'Cheap Shot cooldown 8% shorter', max: 5, tier: 2, col: 2, fx: { chargeCd: 0.08 } },
-  { id: 'lethality', name: 'Lethality', text: 'Crits deal +20% more', max: 5, tier: 3, col: 0, fx: { critDamage: 0.2 }, req: 'malice' },
+  { id: 'lethality', name: 'Lethality', text: 'Crits deal +20% more', max: 5, tier: 3, col: 0, fx: { critDamage: 0.2 } },
   { id: 'kidneyShot', name: 'Kidney Shot', text: 'Cheap Shot stuns everything near where you land for 0.5 s', max: 3, tier: 3, col: 1, fx: { shock: 0.5 } },
   { id: 'impRiposte', name: 'Improved Riposte', text: 'Riposte deals +15% more', max: 3, tier: 3, col: 2, fx: { overpower: 0.15 } },
   { id: 'aggression', name: 'Aggression', text: '+5% damage while at half Energy or more', max: 3, tier: 4, col: 0, fx: { rageDamage: 0.05 } },
   { id: 'recuperate', name: 'Recuperate', text: 'Fan of Knives heals 5% of max health', max: 3, tier: 4, col: 1, fx: { rageHeal: 0.05 } },
-  { id: 'initiative', name: 'Initiative', text: 'Cheap Shot deals +12% more', max: 5, tier: 4, col: 2, fx: { chargeDamage: 0.12 }, req: 'impCheapShot' },
+  { id: 'initiative', name: 'Initiative', text: 'Cheap Shot deals +12% more', max: 5, tier: 4, col: 2, fx: { chargeDamage: 0.12 } },
   { id: 'murder', name: 'Murder', text: '+4% damage', max: 5, tier: 5, col: 0, fx: { damage: 0.04 } },
   { id: 'endurance', name: 'Endurance', text: '+10 max health, +1% chance to dodge', max: 5, tier: 5, col: 1, fx: { hp: 10, dodge: 0.01 } },
   { id: 'adrenaline', name: 'Adrenaline Rush', text: 'Riposte hits everything around you, +10% damage', max: 3, tier: 5, col: 2, fx: { sweep: 1, overpower: 0.1 } },
 ];
-/** A twin class's tree: its twin's, slot for slot (the same effects, ranks, rows and needs), under its own names. */
+/** A twin class's tree: its twin's, slot for slot (the same effects, ranks and rows), under its own names. */
 const twinTree = (base: Talent[], names: [string, string, string][]): Talent[] => base.map((t, i) => {
   const [id, name, text] = names[i];
-  const out: Talent = { ...t, id, name, text };
-  if (t.req) out.req = names[base.findIndex(x => x.id === t.req)][0];
-  return out;
+  return { ...t, id, name, text };
 });
 /** The Priest's: the Hunter's (and so the Mage's) tree under Classic WoW priest talents' names. */
 export const PRIEST_TALENTS: Talent[] = twinTree(ARCHER_TALENTS, [
@@ -224,7 +221,6 @@ export function talentLock(t: Talents, id: string, level = 99, cls: ClassId = 'k
   const d = CLASS_TALENTS[cls].find(x => x.id === id);
   if (!d) return 'unknown';
   if (spentAbove(t, d.tier, cls) < rowGate(d.tier)) return `Needs ${rowGate(d.tier)} points above`;
-  if (d.req && (t[d.req] ?? 0) < talent(d.req, cls)!.max) return `Needs ${talent(d.req, cls)!.max} in ${talent(d.req, cls)!.name}`;
   if (d.level && level < d.level) return `Level ${d.level}`;
   return null;
 }
@@ -237,7 +233,7 @@ export const canLearn = (t: Talents, level: number, id: string, cls: ClassId = '
 /** Keep only the ranks that are allowed, in tree order (a save from an older version, or too few points). */
 export function validTalents(t: Talents | undefined, level: number, cls: ClassId = 'knight'): Talents {
   const out: Talents = {};
-  for (const d of [...CLASS_TALENTS[cls]].sort((a, b) => a.tier - b.tier || (a.req ? 1 : 0) - (b.req ? 1 : 0))) for (let r = 0; r < (t?.[d.id] ?? 0); r++) if (canLearn(out, level, d.id, cls)) out[d.id] = (out[d.id] ?? 0) + 1;
+  for (const d of [...CLASS_TALENTS[cls]].sort((a, b) => a.tier - b.tier)) for (let r = 0; r < (t?.[d.id] ?? 0); r++) if (canLearn(out, level, d.id, cls)) out[d.id] = (out[d.id] ?? 0) + 1;
   return out;
 }
 
