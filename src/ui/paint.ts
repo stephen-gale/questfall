@@ -230,7 +230,7 @@ export function paintDetail(mat: THREE.Material, role: Role) {
     bool stone = sat < 0.16 && lum > 0.08;
 #ifdef PAINT_HALL
     if (ay < 0.8) { d = texture2D(tPaintA, sp / vec2(2.1, 2.0)).r; amt = 0.9; }
-    else { d = texture2D(tPaintA, tp.yx / 3.4).r; amt = 1.0; float worn = texture2D(tPaintB, tp / 13.0).g; diffuseColor.rgb *= 0.82 + 0.5 * worn; }
+    else { d = texture2D(tPaintA, tp.yx / 3.4).r; amt = 1.0; }
 #elif defined(PAINT_BUILT)
     // (New-sawn orange timber weathered to a brown that sits with the stone, and given its grain: Steve, 2026-12-23.)
     if (c.r > 0.55 && sat > 0.42 && hue > 0.14 && hue < 0.72 && c.g > c.b) { diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))) * vec3(1.25, 0.95, 0.68), diffuseColor.rgb, 0.42) * 0.8; wood = true; }
