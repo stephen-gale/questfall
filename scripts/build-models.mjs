@@ -315,6 +315,8 @@ const MODELS = {
   birb: { src: raw('big__Birb.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
   fox: { src: animal('Fox'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   // Moonwood's stags, rebuilt WoW-style (scripts/blender/stag.py on the pack's stag rig; mobs/stag on the models branch).
+  // The borer worms (scripts/blender/borer.py: all new, on a rig of their own; mobs/borer on the models branch), slate, and their red, teal and green coats by zone.
+  borer: { src: mob('borer'), clips: ['Idle', 'Crawl', 'Strike', 'Hit', 'Death'], tints: ['borer-red', 'borer-teal', 'borer-green'] },
   // The Barrens' zhevras (scripts/blender/zhevra.py on the pack's horse rig; mobs/zhevra on the models branch).
   zhevra: { src: mob('zhevra'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   stag: { src: mob('stag'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },

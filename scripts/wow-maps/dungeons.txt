@@ -3,7 +3,7 @@ camp 64,7
 c 4 70,7 78,7
 o 84,9,8,7 trogg|The Cavern Mouth|crystals
 c 6 84,14 83,34
-o 75,45,5,14 grub|The Molten Rise
+o 75,45,5,14 borer|The Molten Rise
 o 89,46,5,14 trogg|Trogg Warrens|bonepit
 c 5 78,34 90,34
 c 5 76,56 76,66 90,68
@@ -422,7 +422,7 @@ o 38,54,10,9 rockelemental|Earthsong Falls|stonecircle
 o 25,54,7,8 basilisk|The Thorn Garden|bonepit
 c 4 31,54 32,54
 c 5 42,62 46,66
-o 54,67,9,7 waterelemental|Landslide's Shelf|hotsprings
+o 54,67,9,7 borer|Landslide's Shelf|hotsprings
 c 4 62,66 64,66
 o 68,68,6,8 rockelemental|Celebras's Grove|moonwell
 c 4 60,74 58,78
@@ -458,7 +458,7 @@ r 61,58,8,5 trollhexer|Jammal'an's Door|trollaltar
 c 5 69,58 74,58
 r 80,58,7,7 scalebane|The Shade's Chamber|eggclutch
 c 5 53,58 44,60 38,62
-o 22,68,17,15 snake|The Pit of Refuse|sunken
+o 22,68,17,15 borer|The Pit of Refuse|sunken
 c 5 22,53 22,46
 o 16,43,6,5 ooze|The Sludge Well|oozepit
 c 4 18,47 21,52
