@@ -8,10 +8,11 @@
 import { figureHeights, keepPaint, paintFigure } from './paint';
 import { asset } from './asset';
 import * as THREE from 'three';
-import { ARMOUR_SLOTS, armourType, bracketOf, isSetPiece, setOf as classSet, setTier, type ClassId, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
+import { ARMOUR_SLOTS, EPIC_SETS, armourType, bracketOf, isSetPiece, setOf as classSet, setTier, type ClassId, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
 import type { Figure } from './models';
 import { propGroup } from './world';
 import { tessellateScene } from './tessellate';
+import { TIER_COVERS, tierFile, wearTiers } from './tierSets';
 
 // ── Armour ───────────────────────────────────────────────────────────────────────────────────────────────────────
 /** The knight's parts by slot: the helmet, the body (and cape, in the chest's cloth), and the arms and legs split in
@@ -185,7 +186,8 @@ const SHIELD_SIZE = 1.4;
 export function lookOf(it: Item): { key: string; scale: number; tint: number } {
   const b = bracketOf(it.level);
   const w = it.weapon ?? 'sword';
-  const epic = isSetPiece(it) ? EPIC_LOOK[it.name.split(/[ ,]/)[0]] : undefined;
+  const cls = classSet(it), tier = setTier(it) ?? 0, twin = cls && tier > 1 ? EPIC_SETS[cls].pieces[it.kind]?.name : it.name; // (Tiers 2 to 3 share Tier 1's weapons, WoW's having none)
+  const epic = isSetPiece(it) && twin ? EPIC_LOOK[twin.split(/[ ,]/)[0]] : undefined;
   const looks = epic ? g(epic) : (it.kind === 'shield' ? SHIELDS : it.kind === 'two' ? (TWO[w] ?? TWO.sword!) : it.kind === 'ranged' ? (RANGED[w] ?? RANGED.bow!) : (ONE[w] ?? ONE.sword!))[b];
   const [key, scale] = looks[Math.abs(it.id) % looks.length];
   const own = key.startsWith('gw_'); // (our own models come in their own colours: no class tint, and full size)
@@ -236,7 +238,8 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
 
 /** Dress the knight (or the Archer) in what's worn, holding the weapons of `style`. */
 export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: Style, cls?: ClassId) {
-  if (cls) f.body.userData.cls = cls; // (whose class sets to show: the Champion's class and the epics are each class's own)
+  if (cls) f.body.userData.cls = cls;
+  f.body.userData.wearing = { worn, style }; // (whose class sets to show: the Champion's class and the epics are each class's own)
   if (f.body.getObjectByName('Rogue_Body')) { dressArcher(f, worn, style); return; }
   if (f.body.getObjectByName('Mage_Body')) { dressMage(f, worn); return; }
   const d = prepare(f), tex = armourTextures();
@@ -296,7 +299,7 @@ export function setOf(worn: Partial<Record<GearSlot, Item>>, kind: 'plate' | 'le
     const t = it && armourType(it);
     if (!it || (t !== kind && !(kind === 'cloth' && t === 'mail'))) continue;
     const b = bracketOf(it.level);
-    const n = own && setTier(it) === 1 ? own.epic : own && b === 5 ? own.own : t === 'mail' ? (b === 5 ? 8 : MAIL_SETS + b) : b;
+    const n = own && (setTier(it) ?? 0) >= 1 ? own.epic : own && b === 5 ? own.own : t === 'mail' ? (b === 5 ? 8 : MAIL_SETS + b) : b;
     out[slot] = n;
   }
   return out;
@@ -304,10 +307,20 @@ export function setOf(worn: Partial<Record<GearSlot, Item>>, kind: 'plate' | 'le
 /** Show the set pieces worn (<kind><N>_<slot>: every class's pieces are in the model, hidden but the ones worn; built
  *  by scripts/blender/plate.py, leather.py and cloth.py). */
 function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Record<GearSlot, number>>, worn: Partial<Record<GearSlot, Item>>) {
+  // (Tiers 2 to 3 come from files of their own: until one's in, the heroes' own Tier 1 stands in for it.)
+  const want: Partial<Record<GearSlot, string>> = {}, cls = classOf(f, worn), wearing = f.body.userData.wearing as { worn: typeof worn; style: Style };
+  const own = cls && CLASS_SETS[kind][cls]?.own;
+  for (const slot of ARMOUR_SLOTS) {
+    const t = setTier(worn[slot]);
+    if (cls && set[slot] !== undefined && (t === undefined ? set[slot] === own : classSet(worn[slot]) === cls)) want[slot] = tierFile(cls, slot, t);
+  }
+  const waiting = wearTiers(f, cls, raceSkin(f).race, want, () => { if (f.body.userData.wearing === wearing) { dress(f, wearing.worn, wearing.style); f.redressed?.(); } });
+  const tier = want.head !== undefined && !waiting.has('head') ? want.head : undefined;
+  f.body.userData.tierHelm = tier === undefined ? undefined : TIER_COVERS[cls!][tier] ?? '';
   for (const slot of ARMOUR_SLOTS) for (let n = 0; n < SETS; n++) {
     const o = f.body.getObjectByName(`${kind}${n}_${slot}`);
     if (!o) continue;
-    o.visible = set[slot] === n;
+    o.visible = set[slot] === n && (want[slot] === undefined || waiting.has(slot));
     if (o.visible) coat(f, o, setTier(worn[slot]) === 0 ? classSet(worn[slot]) : undefined);
   }
 }
@@ -348,7 +361,8 @@ const COVERS: Record<'plate' | 'leather' | 'cloth', Covers> = {
 /** Show a race's own features (scripts/blender/race.py) unless the helm of set `n` covers them (`closed`: a helm of no
  *  set that covers everything). Ears and nose are the gnomes': the elves' long ears stand out of a helm, as WoW's. */
 function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | undefined, closed = false) {
-  const covered = (what: keyof Covers) => closed || (n !== undefined && COVERS[kind][what].includes(n));
+  const own = f.body.userData.tierHelm as string | undefined; // (a helm of Tiers 2 to 3)
+  const covered = (what: keyof Covers) => closed || (own !== undefined ? own.includes(what[0]) : n !== undefined && COVERS[kind][what].includes(n));
   const show = (name: string, on: boolean) => { const o = f.body.getObjectByName(name); if (o) o.visible = on; };
   show('Race_Beard', !covered('hair')); show('Race_Hair', !covered('hair'));
   if (raceSkin(f).race !== 'gnome') return;

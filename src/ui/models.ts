@@ -144,6 +144,8 @@ const CHARACTERS: ModelKey[] = ['hexx', 'helculer', 'thaurisson', 'tortheldrim',
 
 /** Every model's GLB, loaded once (and its tinted copies made once their source and atlas are in). */
 const gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+/** A model outside the list, such as a class set's (tierSets.ts). */
+export const loadGltf = (path: string) => gltfLoader.loadAsync(asset(path));
 const loads = new Map<ModelKey, Promise<void>>();
 const tintTextures = new Map<string, Promise<THREE.Texture>>();
 function loadOne(k: ModelKey): Promise<void> {
@@ -217,6 +219,8 @@ export interface Figure {
   actions: Record<string, THREE.AnimationAction>;
   current: THREE.AnimationAction | null;
   materials: THREE.MeshStandardMaterial[];
+  /** Called when a set it wears has come in after it was dressed (tierSets.ts), for a picture taken once to be taken again. */
+  redressed?: () => void;
   /** How far it reaches from its feet's middle, arms and wings out (m): for leaving it out when it's off the screen (cull.ts). */
   reach: number;
   /** A clip on the upper body only, over `current` on the legs (swinging on the run: `runAndScrub`). */

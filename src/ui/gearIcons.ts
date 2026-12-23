@@ -67,7 +67,8 @@ export class GearIcons {
     if (this.fig) { this.scene.remove(this.fig.root); freeFigure(this.fig.root); }
     const f = makeFigure(key); dress(f, worn, style, cls);
     // Nothing in his hands (a sword or shield would hide the glove) and no quiver.
-    for (const n of ['handslotl', 'handslotr']) f.root.getObjectByName(n)?.traverse(o => { if (o.name !== n) o.visible = false; });
+    const bare = () => { for (const n of ['handslotl', 'handslotr']) f.root.getObjectByName(n)?.traverse(o => { if (o.name !== n) o.visible = false; }); };
+    bare(); f.redressed = () => { bare(); if (this.fig === f) this.draw(); };
     loop(f, f.actions.Idle ? 'Idle' : 'Idle_Combat', 0); f.mixer.update(0.4);
     this.scene.add(f.root); f.root.updateMatrixWorld(true);
     this.fig = f; this.tries = 90;
