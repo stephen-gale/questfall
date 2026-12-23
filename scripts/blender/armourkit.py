@@ -24,10 +24,10 @@ def load(src):
     return rig
 
 
-def material(name, image, metal, rough, glow=None):
+def material(name, image, metal, rough, glow=None, smooth=False):
     m = bpy.data.materials.new(name); m.use_nodes = True; m.use_backface_culling = False
     b = m.node_tree.nodes['Principled BSDF']
-    t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = image; t.interpolation = 'Closest'
+    t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = image; t.interpolation = 'Linear' if smooth else 'Closest'
     m.node_tree.links.new(t.outputs['Color'], b.inputs['Base Color'])
     b.inputs['Metallic'].default_value = metal; b.inputs['Roughness'].default_value = rough
     if glow is not None:
@@ -181,6 +181,41 @@ REF = {'head': V(0, 0, 1.241), 'chest': V(0, 0, 0.973), 'spine': V(0, 0, 0.598),
 BONES = {}
 FIT = {'bend': {}, 'helm': [1.0, 0.0, 0.0]}  # (a race's body: scripts/blender/race.py writes it on the rig, rig['fit'])
 SEG = {'upperleg.l': 'lowerleg.l', 'lowerleg.l': 'foot.l', 'upperarm.l': 'lowerarm.l', 'lowerarm.l': 'wrist.l'}
+# How far his body reaches round each bone (metres: to the side, the front and the back of the torso's; round a limb's), on
+# the human Knight. A broader race's plate is let out to match (GIRTH, plate.py's `girth`), or its sheets sink into him.
+GIRTH_REF = {'chest': (0.231, 0.207, 0.279), 'spine': (0.24, 0.252, 0.238), 'hips': (0.174, 0.172, 0.183), 'upperarm.l': (0.118,),
+             'lowerarm.l': (0.108,), 'hand.l': (0.103,), 'upperleg.l': (0.091,), 'lowerleg.l': (0.106,)}
+GIRTH = {}
+def reach(body, arm, leg):
+    """Measure that on the character loaded, each point taken back to where the human's bone would hold it."""
+    from mathutils import Matrix
+    at = {}
+    for name in (body, arm, leg):
+        o = bpy.data.objects[name]; names = {g.index: g.name for g in o.vertex_groups}
+        for v in o.data.vertices:
+            if not v.groups: continue
+            b = names[max(v.groups, key=lambda g: g.weight).group]
+            if b not in REF or b not in BONES: continue
+            a = FIT['bend'].get(b, 0.0)
+            at.setdefault(b, []).append(Matrix.Rotation(math.radians(-a), 3, 'X') @ (o.matrix_world @ v.co - BONES[b]))
+    out = {}
+    for b, ds in at.items():
+        q = lambda xs: float(np.percentile(xs, 92)) if len(xs) else 0.0
+        if b in TORSO: out[b] = (q([abs(d.x) for d in ds]), q([-d.y for d in ds if d.y < 0]), q([d.y for d in ds if d.y > 0]))
+        elif 'arm' in b or 'hand' in b or 'wrist' in b: out[b] = (q([math.hypot(d.y, d.z) for d in ds]),)
+        elif 'leg' in b: out[b] = (q([math.hypot(d.x, d.y) for d in ds]),)
+    return out
+TORSO = ('chest', 'spine', 'hips')
+def let_out(b, d):
+    """A part's point (from its bone) moved out by how much broader he is there than the human."""
+    k = GIRTH.get({'foot.l': 'lowerleg.l', 'toes.l': 'lowerleg.l', 'wrist.l': 'lowerarm.l'}.get(b, b))
+    if not k: return d
+    if b in TORSO: return V(d.x * k[0], d.y * (k[1] if d.y < 0 else k[2]), d.z)
+    if b in ('foot.l', 'toes.l'): return V(d.x * k[0], d.y, d.z)
+    if 'leg' in b: return V(d.x * k[0], d.y * k[0], d.z)
+    return V(d.x * (1 + (k[0] - 1) * 0.5 if b.startswith('upperarm') else 1), d.y * k[0], d.z * k[0])
+
+
 def fit(part):
     from mathutils import Matrix
     s, fwd, up = FIT['helm']
@@ -193,6 +228,7 @@ def fit(part):
                 ax = REF[SEG[b]] - REF[b]; L0 = ax.length; ax.normalize()
                 k = (BONES[SEG[b]] - BONES[b]).length / L0
                 if abs(k - 1) > 0.03: d = d + ax * (d.dot(ax) * (k - 1))
+            d = let_out(b, d)
             a = FIT['bend'].get(b, 0.0)
             if a: d = Matrix.Rotation(math.radians(a), 3, 'X') @ d  # (bent forward with a hunched body)
             part.verts[i] = BONES[b] + d
@@ -203,22 +239,28 @@ HELM_C = (0.0, -0.04)              # the helm's centre (x, y)
 
 
 
-def make_sets(name, src, out, classes, pal, paint_atlas, build, drop=()):
+def make_sets(name, src, out, classes, pal, paint_atlas, build, drop=(), atlas=(512, 256), shine=(0.55, 0.38), girth=None):
     """Build each class's set: <out>/<name>_N.glb (the armour alone), <out>/<name>_N_preview.glb (on the character,
-    with `drop` removed, every clip kept) and <out>/<name>_N.png (its atlas)."""
+    with `drop` removed, every clip kept) and <out>/<name>_N.png (its atlas, `atlas` pixels: painted finer than 512 across, it's drawn
+    smoothed). `shine`: the metal's metalness and roughness. `girth`: his body's, an arm's and a leg's mesh, to let the parts out to a broader race's."""
     os.makedirs(out, exist_ok=True)
     for c in classes:
         rig = load(src)
         BONES.clear(); BONES.update({b.name: rig.matrix_world @ b.head_local for b in rig.data.bones})
         import json
         FIT.clear(); FIT.update({'bend': {}, 'helm': [1.0, 0.0, 0.0]}, **(json.loads(rig['fit']) if 'fit' in rig else {}))
-        img = bpy.data.images.new(f'{name}_{c}', 512, 256)
+        GIRTH.clear()
+        if girth:
+            now = reach(*girth); print('REACH', {b: tuple(round(x, 3) for x in v) for b, v in now.items()})
+            GIRTH.update({b: tuple(max(1.0, x / y) for x, y in zip(now[b], GIRTH_REF[b])) for b in now if b in GIRTH_REF})
+        img = bpy.data.images.new(f'{name}_{c}', *atlas)
         K.setup(rig, img, None)
         paint_atlas(pal[c])
         K.save(f'{name}_{c}', f'{out}/{name}_{c}.png')
         img = bpy.data.images.load(f'{out}/{name}_{c}.png'); img.pack()
-        mats = {'metal': material(f'{name}_{c}_metal', img, 0.55, 0.38), 'matte': material(f'{name}_{c}', img, 0.0, 0.85)}
-        if pal[c].get('glow') is not None: mats['glow'] = material(f'{name}_{c}_glow', img, 0.0, 0.6, pal[c]['glow'])
+        fine = atlas[0] > 512
+        mats = {'metal': material(f'{name}_{c}_metal', img, *shine, smooth=fine), 'matte': material(f'{name}_{c}', img, 0.0, 0.85, smooth=fine)}
+        if pal[c].get('glow') is not None: mats['glow'] = material(f'{name}_{c}_glow', img, 0.0, 0.6, pal[c]['glow'], smooth=fine)
         K.mat = mats['matte']
         pieces = build(c, rig, mats)
         rig.data.pose_position = 'POSE'
@@ -229,6 +271,7 @@ def make_sets(name, src, out, classes, pal, paint_atlas, build, drop=()):
         rig.select_set(True)  # (so the pieces keep their skin)
         bpy.ops.export_scene.gltf(filepath=f'{out}/{name}_{c}.glb', export_format='GLB', use_selection=True, export_animations=False,
                                   export_image_format='AUTO')
+        if os.environ.get('PREVIEW') == '0': continue  # (only what the game loads: far quicker, for the races)
         for n in drop(c) if callable(drop) else drop:
             o = bpy.data.objects.get(n)
             if o: bpy.data.objects.remove(o)

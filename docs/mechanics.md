@@ -2214,6 +2214,14 @@ Tier 2 and up are kept for later content).
 | Ashen Crown (Warrior epic) | Battlegear of Might (Tier 1) | blued helm, two great horns | huge two-tier pauldrons, gold rims, a bristle of curved spikes | gunmetal, blue panels framed in gold | spiked gold cuffs | spiked gold knees | gold-cuffed sabatons |
 | Sunward Oath (Paladin epic) | Lawbringer Armor (Tier 1) | gold helm, T visor, swept gold fins | flared gold pauldrons sweeping up into fins | gold plate, white-steel panels, white loincloth | gold gauntlets | gold, white knees | gold sabatons |
 
+Since 2026-12-23 (Steve: "It looks smooth like a bowling ball") every set but Recruit's is built of overlapping sheets of
+metal, each with a thickness and a raised rim (`scripts/blender/platekit.py`): a helm of skull, brow, visor or cheeks, jaw
+and neck guard with the dark inside showing at the eyes; a two-tier shoulder cap with sheets lapping down the arm; a gorget,
+breastplate, waist hoops and tassets; elbow, forearm and hand plates; thigh plates, winged knees, greaves and lapped
+sabatons. Their atlas is twice as fine (1024 × 512) and painted as worn metal: lit edges, dark laps, rivets, scratches,
+dents, fluted and inlaid breastplates, with little shine. They're let out to a broader race's body (`reach` in
+`armourkit.py`), and not rounded off in the game (`tessellate.ts`).
+
 The Warrior's helm (a set's) is always closed or worn; a leather or cloth piece on him shows only as the colours.
 
 **Leather sets** (2026-12-17): the Hunter's, the Rogue's and the Druid's leather likewise, a set per class over the

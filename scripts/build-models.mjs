@@ -691,7 +691,9 @@ for (const [key, m] of Object.entries(MODELS)) {
   if (extra.length) { ual ??= await io.read(`${process.env.UAL ?? 'universal_animation'}/Unreal-Godot/UAL1_Standard.glb`); addUal(doc, ual, extra); }
   if (m.simplify) { await MeshoptSimplifier.ready; await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: m.simplify, error: 0.005 })); } // (the Pirate Kit's people: 10,000–15,000 triangles each)
   await doc.transform(resample(), prune(), dedup(), weld(),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], lossless: true }), prune());
+    // (plate's painted atlases, plate_N, are finer than the rest and grained, so not lossless: 1024 across, under 100 KB)
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], lossless: true, pattern: /^(?!plate_)/ }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024], quality: 88, pattern: /^plate_/ }), prune());
   await doc.transform(smoothNormals(creaseFor(key)), meshopt({ encoder: MeshoptEncoder })); // (faceting smoothed out: smooth.mjs)
   const out = `public/models/${key}.glb`;
   await io.write(out, doc);
