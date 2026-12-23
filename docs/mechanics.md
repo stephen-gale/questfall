@@ -220,7 +220,7 @@ zones). Greens drop from two below the quest level up to five above that.
   each draw is weighted, never a round: a zone or quest not among them weighs 1, one `rank` places back
   1 − (1 − floor) × 0.6^rank (floor 0.15 for zones, 0.1 for quests), so the last zone flown to is about a seventh as
   likely, the one before about half, and so on. A new character, never flown anywhere, gets its first three in
-  the starting zone, Elwin Forest (code name `plains`; Steve, 2026-12-15). The woods of every wooded zone are walked through (Steve, 2026-12-18: Elwin Forest, Ferallas, Moonwood, Duskwold, Stranglethorne Vale and Fellwood; `WOODED` in world.ts): their trees, and the lone trees out in the open, don't block you; boulders, columns, Ferallas's ancient giants, the highland crags and the rock round each zone's edge still do (`Cave.woods`). A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Sunparched Reach"):
+  the starting zone, Elwin Forest (code name `plains`; Steve, 2026-12-15). The woods of every wooded zone are walked through (Steve, 2026-12-18: Elwin Forest, Ferallas, Moonwood, Duskwold, Stranglethorne Vale and Fellwood; `WOODED` in world.ts): their trees, and the lone trees out in the open, don't block you; boulders, columns, Ferallas's ancient giants, the highland crags and the rock round each zone's edge still do (`Cave.woods`). A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Barrens"):
   **only kills in that zone count** for it, and it's handed in to its giver there. In the city, or with nothing left to do in the zone you're in, the maps and the arrow lead to the flight master (or, while the quests' zone's flight master isn't found, to the pass on the way there). A
   boss quest is a quest like any other (every zone has its boss's lair):
 
@@ -655,18 +655,18 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
 | Elwin Forest (Elwynn, Westfall) | 13 | boars, timber wolves, Redmask outlaws, gnolls, kobolds, murlocs, harvest golems (no spiders: too menacing for the starting zone, Steve 2026-12-17) |
 | Ferallas (Feralas) | 13 | treants, ogres, timber wolves, gnolls, hippogryphs, faerie dragons, yetis, gorillas |
 | Swamp of Sorrow (Wetlands, Swamp of Sorrows, Dustwallow) | 12 | murlocs, crocolisks, bog oozes, adders and serpents, orcs, fen creepers, red whelps and drakes, raptors |
-| The Sunscorch Expanse (Tanaris, Silithus) | 13 | bandits, scorpids, vultures and rocs, Dustmane trolls, silithids, air elementals, ogres, hyenas |
+| Tannaris (Tanaris, Silithus) | 13 | bandits, scorpids, vultures and rocs, Dustmane trolls, silithids, air elementals, ogres, hyenas |
 | Duskwold (Duskwood, Silverpine, Tirisfal) | 15 | skeletons, the Deathless, worgs and worgen, widows, bats, banshees, zombies |
 | Stranglethorne Vale (Stranglethorn) | 15 | Vinefang trolls, tigers, panthers, gorillas, basilisks, raptors, goblins and shredders, Redwake pirates |
 | Winterspring Vale (Winterspring, Dun Morogh) | 13 | leper gnomes, grizzlies, yetis, Icetusk trolls, furbolgs, chimaeras, frostsabers, moonkin |
 | The Burning Steppe (Burning Steppes, Searing Gorge) | 12 | black whelps, drakes and drakonids, fire elementals, Embervein dwarves, orcs, ogres |
-| The Sorrowtide Coast (Azshara) | 12 | naga, water elementals, snapjaws, crabs, makrura, Redwake pirates, Rimrock Giants, satyrs |
+| Azhara (Azshara) | 12 | naga, water elementals, snapjaws, crabs, makrura, Redwake pirates, Rimrock Giants, satyrs |
 | The Skyspire Canyons (Stonetalon, Thousand Needles, Desolace, Badlands) | 14 | harpies, tauren, canyon wolves, wind serpents, troggs, rock elementals, centaurs, kodos |
 | Ashen Vale (Ashenvale, Darkshore) | 14 | orcs, night elves, furbolgs, lurkers, moonkin, dryads, owls, stags, apparitions |
 | Un'Gora Crater (Un'Goro) | 13 | sail-backed baskers (diemetradons), raptors, devilsaurs, pterrordaxes, tar oozes, tar beasts, fire elementals, gorillas, silithids |
-| The Blighted Marches (the Plaguelands) | 16 | the Scourge, skeletons, the Crimson Oath, plagued beasts |
+| West Plaguelands (the Plaguelands) | 16 | the Scourge, skeletons, the Crimson Oath, plagued beasts |
 | The Hinterland (Hinterlands, Arathi) | 12 | Mossjaw trolls, gryphons, owlbeasts, Silvermane wolves, ogres, jade oozes, the Blackveil, raptors |
-| The Sunparched Reach (the Barrens) | 14 | centaurs, lions, thunder lizards, striders, kodos, quillbacks, raptors, hyenas, harpies |
+| The Barrens (the Barrens) | 14 | centaurs, lions, thunder lizards, striders, kodos, quillbacks, raptors, hyenas, harpies |
 | Fellwood (Felwood, the Blasted Lands) | 14 | satyrs, the Legion's demons, the Ebonpact, Rotroot Flayers, Rotpelt Furbolgs |
 
 ## The world: zones
@@ -880,25 +880,25 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
     brackets. **Elwin Forest** (Elwynn and Westfall, Redridge and Loch Modan folded in): the Old Windmill (harvest
     golems), the Burnt Village (Redmask outlaws), the Gnoll Camp, the Lakeside Keep with its bridge (gnolls) and its lake beside it, the Old
     Orchard (boars among the windfalls; `lm_orchard.py`, in the Old Dam's place, 2026-12-17), the Abbey (wolves, boars), the Mage's Tower (outlaws). **Ferallas Wilds:** the Fallen Citadel and the Ogre
-    Camp (ogres), the Twin Colossi (hippogryphs, treants), the Dream Gate (faerie dragons, treants). **Blighted Marches:**
+    Camp (ogres), the Twin Colossi (hippogryphs, treants), the Dream Gate (faerie dragons, treants). **West Plaguelands:**
     the Scourge Ziggurat, the Plague Cauldron, the Fallen Gate, the Hero's Tomb, the Necropolis hanging overhead on chains
     over a ring of rock (the Scourge). **Stranglethorne Vale:** the Blood Arena (trolls), the Hunters' Camp (tigers, panthers,
     gorillas). **Duskwold:** the Dark Keep (worgen), the Dark Spire (skeletons). **Ashen Vale:** the Starfallen Ruins
-    (apparitions), the Great Glaive (moonkin), the Moon Tree with its stair (dryads, druids). **Sunscorch Expanse:** the
+    (apparitions), the Great Glaive (moonkin), the Moon Tree with its stair (dryads, druids). **Tannaris:** the
     Scarab Gate (silithids), the Hourglass Cave (scorpids, air elementals). **The Barrens:** the Watch Post (centaurs).
-    **Un'Gora Crater:** the Hot Springs (gorillas, pterrordaxes, baskers), the Fungal Rock (the giant mushrooms). **Weeping Fen**
+    **Un'Gora Crater:** the Hot Springs (gorillas, pterrordaxes, baskers), the Fungal Rock (the giant mushrooms). **Swamp of Sorrow**
     (Wetlands folded in): the Burnt Inn (crocolisks, serpents), the Dragon's Cave (red whelps, drakes). **Winterspring Vale:** the Mountain Gate (leper
-    gnomes), the Snowbound Ruins (Alterac's; bears, yetis), the Frozen Lake (yetis). **Ashen Steppes:** the Slag Pit (dwarves,
+    gnomes), the Snowbound Ruins (Alterac's; bears, yetis), the Frozen Lake (yetis). **The Burning Steppe:** the Slag Pit (dwarves,
     fire elementals), the Black Crag behind a lava moat with its chain bridge (dwarves), the Ash Pillar (fire elementals).
-    **Sorrowtide Coast:** the Drowned Ruins (a shore chunk; naga), the Lighthouse (crabs, snapjaws), the Shark's Maw
-    (makrura, crabs). **Jadeblight Weald:** the Shadow Hold (the Ebonpact). **Greycrag Fells:** the Violet Dome (the Syndicate's
+    **Azhara:** the Drowned Ruins (a shore chunk; naga), the Lighthouse (crabs, snapjaws), the Shark's Maw
+    (makrura, crabs). **Fellwood:** the Shadow Hold (the Ebonpact). **Greycrag Fells:** the Violet Dome (the Syndicate's
     footpads and mystics). **Skyspire Canyons:** the Dig Site (troggs), the Great Lift (wind serpents,
     basilisks), the Salt Flats Track (basilisks, kodos).
   - **The landmark fit review** (2026-12-17, Steve: "a review of other landmarks that need repositioning or swapping";
     every landmark's own mobs checked against the camps of its zone): the Ferallas's Farmstead went (its orcs left Feralas,
     and Elwin Forest has one); the Logging Camp moved from the red canyons to **Stranglethorne Vale** with the goblin crews and
     their shredders (Stranglethorn's Venture Co.), in the Jungle Huts' place (their tribesmen camp nowhere); the canyons' Oil
-    Derrick went with the goblins. The **Weeping Fen**'s Wasp Hive gave way to **the Orc War Camp** (the Wetlands'
+    Derrick went with the goblins. The **Swamp of Sorrow**'s Wasp Hive gave way to **the Orc War Camp** (the Wetlands'
     Dragonmaw: three hide tents and a war banner with a black claw inside a crescent of sharpened stakes, a fire ring, red
     dragon eggs in a straw nest under a chained post; orcs, doomcallers, red whelps and drakes), and **Winterspring Vale**'s
     Longhouse to **the Frostfur Den** (Winterspring's Winterfall: a great hollow pine stump capped and drifted with snow, a
@@ -1031,7 +1031,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   rogue harvest golems (Haybound Threshers, a Scarewatch or two among the later ones) only in the farmland round **the
   farmstead**. (Its highlands went to the Hinterland, 2026-12-16.) A new character's first quests are here. Its boss is a stand-in (`BOSSES.plains`, no boss
   quest) until one is built. No lights at its ways in: open country.
-- **The Barrens** (code name `barrens`, The Sunparched Reach; Steve, 2026-12-15: the savanna half of the old wild
+- **The Barrens** (code name `barrens`, The Barrens; Steve, 2026-12-15: the savanna half of the old wild
   plains): flat yellow-tan savanna under a high hot sun and a pale golden haze, flat-topped acacias in stands, thorn
   scrub, tan boulders and bluffs (`bn_rock_*`), tall straw-gold grass. Centaur war bands (two at first, up to four
   further out, windseers and ironhoofs among the later ones) round **the oasis** (moved from the desert) and their camp;
@@ -1044,7 +1044,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   **The sea** runs all along its south and west edges (Steve, 2026-12-17: Booty Bay's cape; the north before), wherever
   its map has it (a zone's `sea` sides are open water): the sea runs on past them to the
   zone's edge and the open sea is drawn on to the horizon beyond (no mountains out on it); inlets and lagoons reach in
-  from the chunks: you can't walk on it. The landing stands back from the beach, by the road east to Thornmaw. The sand along the water is **the shallows** (walkable, a pale turquoise), where the naga, the sea tentacles and the Brinecrest water elementals keep. Saltshell Crawlers (crabs) scuttle on the sand in twos and threes in every tier (2026-12-14), as the crawlers of Westfall, Darkshore and Durotar, and by the jetties. Shoalback Snapjaws (2026-12-14) lie up on the sand in twos and threes, as the snapjaws of Classic's coasts. Reefclaw makrura (2026-12-14), the lobster-men, clack about the sand in every tier, two to four together: pinchers, and a heavy shellback among the later ones, as the makrura of Classic's Durotar coast, Desolace and Azshara.
+  from the chunks: you can't walk on it. The landing stands back from the beach, by the road east. The sand along the water is **the shallows** (walkable, a pale turquoise), where the naga, the sea tentacles and the Brinecrest water elementals keep. Saltshell Crawlers (crabs) scuttle on the sand in twos and threes in every tier (2026-12-14), as the crawlers of Westfall, Darkshore and Durotar, and by the jetties. Shoalback Snapjaws (2026-12-14) lie up on the sand in twos and threes, as the snapjaws of Classic's coasts. Reefclaw makrura (2026-12-14), the lobster-men, clack about the sand in every tier, two to four together: pinchers, and a heavy shellback among the later ones, as the makrura of Classic's Durotar coast, Desolace and Azshara.
   Walled by palms, rocks and sea cliffs (low rocks and palms on the side facing the camera, palms and rocks at the
   sides, tall palms and cliffs to the north), with big bones and skull heaps to walk round, and barrels, chests,
   buckets, bombs, cannonballs, anchors and skulls on the sand. **Shacks** stand behind about half the pirates' camps (each
@@ -1134,7 +1134,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   two night-time undead zones being too alike; its dead (skeletons and ghoul packs) live there now and its graveyard is
   one of their landmarks. (Its code stays, unflown: `crypt` keeps its place in the zones' seed order so the others' and
   your city's seeds stay put; the Lich is the Plaguelands' boss now.) The forest keeps woodland things (ogres, gnolls, orcs, wolves).
-- **The Plaguelands** (`plague`, The Blighted Marches; settlement Dawn's Vigil; Steve 2026-12-15: "quintessential
+- **The Plaguelands** (`plague`, West Plaguelands; settlement Dawn's Vigil; Steve 2026-12-15: "quintessential
   WoW", after the Eastern and Western Plaguelands and Tirisfal's edge; open ground from its own chunk deck): daylight
   through a sickly yellow-green fog over grey-brown blight, stands of dead wood, the dead orchards' rows of bare fruit
   trees in sick yellow leaf, grey crags, broken fences and farm walls, graves and bones; ringed by grey crags. The
@@ -2249,7 +2249,7 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Ashback Kodo | 360 | 18 | 1.05 s | 6 | The red canyons' kodos, in herds of two to four: huge and slow, a hump over the shoulders, a long low head with a great nose horn, two horns sweeping forward and the mouth hanging open; they leave you be until one of the herd is hit, then lower the head and swing the horns (a 2.6 m reach). Hard to knock back. Can't be interrupted |
 | Cliffwing Chimaera | 320 | 18 | 1 s | 6 | The red canyons' chimaeras, one at first, then twos and threes: two-headed beasts always on the wing, as Stonetalon's, a black mane over the shoulders, long ridged horns, orange hide, cream fur and broad gold wings ragged at the edge; they rear back, then lunge, both heads snapping (2.4 m). Can't be interrupted |
 | Crystalback Basilisk | 260 | 16 | 1 s | 4 | The red canyons' basilisks, in twos to fours: a low six-legged lizard under a high dark shell spotted gold, teal crystals growing from it; rears back and snaps its jaws shut in a lunge (a 1.9 m reach). Slow. Can't be interrupted |
-| Rimrock Giant | 760 | 32 | 1.45 s | 9 | The Sorrowtide Coast's mountain giants (the red canyons' until 2026-12-17), an elite: a hunched hulk of light grey stone over twice the knight's height, a long stone face under a fluted crown (deep sockets, a grimace of teeth, a beard in great locks down its chest), shaggy yellow-green moss over the shoulders and back and round the face, long arms ending in huge fists; always alone, and passive: it leaves you be until you strike it (Steve). Very slow; a huge overhead two-fisted slam (a 2.7 m reach), barely moved by knockback. Can't be interrupted |
+| Rimrock Giant | 760 | 32 | 1.45 s | 9 | Azhara's mountain giants (the red canyons' until 2026-12-17), an elite: a hunched hulk of light grey stone over twice the knight's height, a long stone face under a fluted crown (deep sockets, a grimace of teeth, a beard in great locks down its chest), shaggy yellow-green moss over the shoulders and back and round the face, long arms ending in huge fists; always alone, and passive: it leaves you be until you strike it (Steve). Very slow; a huge overhead two-fisted slam (a 2.7 m reach), barely moved by knockback. Can't be interrupted |
 | Ridgesail Basker | 250 | 15 | 0.9 s | 4 | Un'Gora Crater's sail-backed lizards, as Un'Goro's diemetradons (2026-12-17), in pairs and threes: squat and heavy on four sprawled legs, yellow-green blotched darker, a tall red-brown sail on stiff spines from the shoulders to the hips and a low fin down the tail, a blunt head with two pale tusks; bites (`scripts/blender/sailback.py`, the crocolisk's road). |
 | Blackpitch Lurker | 260 | 16 | 1.1 s | 4 | The jungle's tar beasts (Un'Goro's, parked by the Tar Pits until an Un'Goro zone ships), alone at first, in twos further in: a hunched hulk of glossy blue-black tar 3 m tall, cords round its forearms and thighs, green moss only on top (head, shoulders and back) sprouting pale flowers, a small sunken face with pale eyes and a beard of moss tendrils, long arms ending in three great hooked claws; a normal mob, not an elite: a slow two-armed clawing slam. Hitting it interrupts it |
 | Sludgeroot Creeper | 260 | 16 | 1.1 s | 4 | Swamp of Sorrow's bog beasts, as the Wetlands' fen creepers (2026-12-17): the tar beast's body in deep blue with a teal mane of moss (a re-colour, `tarbeast-fen`). |
@@ -2281,9 +2281,9 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Goblin Bruiser | 360 | 22 | 1.25 s | 5 | The goblins' heavy, the crew's hired muscle: drawn bigger, in spiked iron pauldrons and a breastplate, a spiked mace and a buckler. Can't be interrupted |
 | Redmask Cutthroat | 95 | 8 | 0.8 s | 2 | The forest's outlaws: a red cloth mask over the lower face, a brown leather jerkin, studded pauldrons, a broad short sword; quick, in gangs. Hitting it interrupts it |
 | Blackveil Footpad | 95 | 8 | 0.8 s | 2 | The Hinterland' outlaws, as Arathi's Syndicate (2026-12-17): the Redmask Cutthroat in navy-black leathers and an orange mask (`human-syndicate`). |
-| Crimson Oath Crusader | 130 | 11 | 0.85 s | 4 | The Blighted Marches' zealot crusaders (the Scarlet Crusade), in their own area and at the Crimson Bastion: bare-faced, crimson tunic and pauldrons, a long white tabard with a crimson rising sun, a longsword. Hitting it interrupts it |
+| Crimson Oath Crusader | 130 | 11 | 0.85 s | 4 | West Plaguelands' zealot crusaders (the Scarlet Crusade), in their own area and at the Crimson Bastion: bare-faced, crimson tunic and pauldrons, a long white tabard with a crimson rising sun, a longsword. Hitting it interrupts it |
 | Crimson Oath Inquisitor | 100 | 14 | 1 s | 4 | With the crusaders: a crimson robe with a white panel and tabard, a pale staff; keeps about 9 m back and throws holy fire. Hitting it interrupts it |
-| Redwake Buccaneer | 110 | 10 | 0.8 s | 3 | The Sorrowtide Coast's pirates (the Bloodsail), in their own area and at Redwake Landing: a spotted crimson headscarf, an eye patch, a white shirt, crimson sash and breeches, a cutlass. Hitting it interrupts it |
+| Redwake Buccaneer | 110 | 10 | 0.8 s | 3 | Azhara's pirates (the Bloodsail), in their own area and at Redwake Landing: a spotted crimson headscarf, an eye patch, a white shirt, crimson sash and breeches, a cutlass. Hitting it interrupts it |
 | Redwake Magus | 95 | 13 | 1 s | 3 | With the buccaneers: a black robe with a crimson panel and gold, the headscarf, a driftwood staff with a sea-green orb; throws bolts of brine from about 9 m. Hitting it interrupts it |
 | Redmask Firebrand | 90 | 13 | 1 s | 3 | The outlaws' renegade fire mages, with the cutthroats from the second tier on and at the mill: a crimson robe with a black panel, the red mask, a staff holding an ember; keep about 9 m back and throw fireballs. Hitting it interrupts it |
 | Blackveil Mystic | 90 | 13 | 1 s | 3 | The Blackveil's casters, as the Syndicate's shadow mages (2026-12-17): the Redmask Firebrand in the Blackveil's colours (`human-syndicate-mage`). |

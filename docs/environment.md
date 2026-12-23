@@ -29,30 +29,30 @@ read like them at our camera, without changing the flat KayKit look.
 
 | Zone | WoW | What its WoW zone looks like | Trees ×  | Edge rock | Roadside |
 |---|---|---|---|---|---|
-| Alderwood | Elwynn, Westfall | Elwynn: huge broad oaks on long trunks, lush grass, stumps and logs, fenced roads, farms; Westfall: open golden fields, lone autumn trees | 2.4 | warm grey | rail fence |
-| Duskpine Forest | Duskwood, Silverpine | Towering dark oaks with massive trunks, cobbled road with lantern posts and fences, blue-teal gloom; Silverpine's very tall thin pines | 2.6 | blue-grey | grey fence, lanterns |
-| The Sunparched Reach | the Barrens | Flat tan savanna, big flat-topped acacias well apart, red-brown bluffs, oases of palms | 2.2 | own bluffs | — |
+| Elwin Forest | Elwynn, Westfall | Elwynn: huge broad oaks on long trunks, lush grass, stumps and logs, fenced roads, farms; Westfall: open golden fields, lone autumn trees | 2.4 | warm grey | rail fence |
+| Duskwold | Duskwood, Silverpine | Towering dark oaks with massive trunks, cobbled road with lantern posts and fences, blue-teal gloom; Silverpine's very tall thin pines | 2.6 | blue-grey | grey fence, lanterns |
+| The Barrens | the Barrens | Flat tan savanna, big flat-topped acacias well apart, red-brown bluffs, oases of palms | 2.2 | own bluffs | — |
 | Mistvale | Ashenvale | Enormous trees with violet and teal crowns, thick undergrowth, rivers, night-elf ruins | 2.8 | violet grey | — |
 | The Skyspire Canyons | Stonetalon, Thousand Needles, Desolace | Sheer canyon walls, sparse tall dead pines, mesas and spires, bare ground | 2.0 | own sandstone | — |
-| The Weeping Fen | Wetlands, Dustwallow, Swamp of Sorrows | Flat marsh and pools, reeds, broad-crowned trees, mossy dripping willows, haze | 2.4 | olive grey | — |
+| The Swamp of Sorrow | Wetlands, Dustwallow, Swamp of Sorrows | Flat marsh and pools, reeds, broad-crowned trees, mossy dripping willows, haze | 2.4 | olive grey | — |
 | Thornmaw Jungle | Stranglethorn | Dense tall jungle canopy, ferns, camps of tents, ruins | 2.6 | mossy | — |
-| The Sorrowtide Coast | Azshara (Booty Bay's cape) | Red and orange autumn trees, rocky shore, ruins | 1.3 (palms grown less: grown more they hung over the camera) | tan | — |
-| The Verdant Fells | the Hinterlands, Arathi | Tall conifers on rolling hills, orange rock outcrops, troll ruins | 2.4 | orange | odd fence |
-| The Highbough Wilds | Feralas | Gigantic trees, deep green haze, vines | 1.6 (its trees were already tall) | mossy green | — |
-| The Sunscorch Expanse | Tanaris | Open dunes, very sparse: bones, wreckage, the odd cactus valley; rocky mountains far off | 1.6 (cacti) | sandy | — |
-| Emberfern Crater | Un'Goro | Green haze, tall vine-hung trees, tree ferns and palms, rock pillars, hot springs | 1.9 | own crags | — |
-| The Ashen Steppes | Burning Steppes | Red sky, ash ground, obsidian spires, lava, ruins; few trees | 1.5 | charcoal | — |
-| The Jadeblight Weald | Felwood | Giant pale trunks, red-orange leaf litter, jade ooze streams, glowing mushrooms | 1.6 | dark | — |
-| Dun Khaldar | Winterspring, Dun Morogh | Snowy hills, tall snow-laden pines in clumps, frozen lakes | 2.4 | ice grey | — |
-| The Blighted Marches | the Plaguelands | Orange-brown haze, dead red pines, blighted farms, broken fences | 2.2 | own crags | broken fence |
+| Azhara | Azshara (Booty Bay's cape) | Red and orange autumn trees, rocky shore, ruins | 1.3 (palms grown less: grown more they hung over the camera) | tan | — |
+| The Hinterland | the Hinterlands, Arathi | Tall conifers on rolling hills, orange rock outcrops, troll ruins | 2.4 | orange | odd fence |
+| Ferallas | Feralas | Gigantic trees, deep green haze, vines | 1.6 (its trees were already tall) | mossy green | — |
+| Tannaris | Tanaris | Open dunes, very sparse: bones, wreckage, the odd cactus valley; rocky mountains far off | 1.6 (cacti) | sandy | — |
+| Un'Gora Crater | Un'Goro | Green haze, tall vine-hung trees, tree ferns and palms, rock pillars, hot springs | 1.9 | own crags | — |
+| The Burning Steppe | Burning Steppes | Red sky, ash ground, obsidian spires, lava, ruins; few trees | 1.5 | charcoal | — |
+| Fellwood | Felwood | Giant pale trunks, red-orange leaf litter, jade ooze streams, glowing mushrooms | 1.6 | dark | — |
+| Winterspring Vale | Winterspring, Dun Morogh | Snowy hills, tall snow-laden pines in clumps, frozen lakes | 2.4 | ice grey | — |
+| West Plaguelands | the Plaguelands | Orange-brown haze, dead red pines, blighted farms, broken fences | 2.2 | own crags | broken fence |
 
 ## Follow-ups (2026-12-19, Steve: "Keep going and don't stop until all are done")
 
-- **The Weeping Fen:** a thicket's rim is reeds, bushes and thin palms, its willows back in its heart, so the paths run
+- **The Swamp of Sorrow:** a thicket's rim is reeds, bushes and thin palms, its willows back in its heart, so the paths run
   through open marsh (rim willows hung their crowns over the camera).
 - **Grass to the hero's size** (Steve: "the grass looks quite tall compared to our character"): the hero is about
   1.65 m, short in the leg; grass had reached his chest. Ground cover now drawn at 0.55 of its old size (grass to the
   knee or shin, flowers about the ankle, as in WoW's Northshire shots), and the zones' grass, flower and low fern props
   likewise (`LOW_FIT`). A ring of far grass out to 76 m was tried and taken out (Steve wants a high frame rate: the
-  ground's painted grass carries the distance); draw calls 389 → 369 at an Alderwood camp.
-- **The Sunparched Reach:** khaki grass ground (no sand ripples) with broad patches of rust-red dirt, paler tan roads.
+  ground's painted grass carries the distance); draw calls 389 → 369 at an Elwin Forest camp.
+- **The Barrens:** khaki grass ground (no sand ripples) with broad patches of rust-red dirt, paler tan roads.

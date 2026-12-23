@@ -100,8 +100,8 @@ city; all ambience halved again on 2026-12-17 (Steve: still too loud; `AMB_VOLUM
 are kept calmer still (`CALM`: ambience at 60% of that with the highs rolled off
 above 2.2 kHz, a fire's crackle kept faint, the city's footsteps a soft scuff; Steve, 2026-12-17); thunder (`a_thunder`) rolls over the haunted woods' rain every half minute or so. Camps of fire-keeping folk
 (`FIRE_KIN`, `campFire` in world.ts: orcs, trolls, bandits, gnolls, goblins, ogres...) have a fire pit in the middle
-(`lm_firepit`, no collision) that the view lights with a flickering flame. Beds: the Highbough Wilds
-deciduous forest (JSE, borrowed by the city and Alderwood: their countryside insects buzzed like bees, Steve
+(`lm_firepit`, no collision) that the view lights with a flickering flame. Beds: Ferallas
+deciduous forest (JSE, borrowed by the city and Elwin Forest: their countryside insects buzzed like bees, Steve
 2026-12-17), Moonwood owls and crickets, haunted woods a rainstorm with an evil drone under it, cave trickle,
 swamp insects and water, jungle night, desert wind, snow blizzard, peaks volcanic rumble and wind, cove waves, canyons howling wind. The table below lists more to fetch.
 
@@ -122,6 +122,6 @@ WoW-like: slow, soft, drum-free pieces played now and then with long silences be
 ambience. CC0 from OpenGameArt via the zuujis-cc0 mirrors (`github.com/zuujis-cc0/opengameart-music[-N]`), listed by
 zone in `scripts/build-music.py` (credits in `public/sounds/CREDITS.md`). Never WoW's own tracks (Blizzard's; the repo
 and site are public). A new zone gets two or three pieces there and a count in `TRACKS` in `src/ui/audio.ts` (or a
-`BORROW` entry). The Blighted Marches and the Sunparched Reach still borrow the crypt's and the desert's. Emberfern Crater has its
+`BORROW` entry). West Plaguelands and the Barrens still borrow the crypt's and the desert's. Un'Gora Crater has its
 own hushed temple pieces (Steve 2026-12-21: the jungle's Tozan pair sounded too modern; he wants it mysterious), and the jungle's were swapped
 for The Oracle's Tell us Green Man and A_Thor's Mysterious Winds. Picked by mood and spectrogram, not by ear: swap any Steve doesn't like.
