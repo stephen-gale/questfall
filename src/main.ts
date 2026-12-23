@@ -10,11 +10,11 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
-import { MAX_LEVEL, abilityFigure, withRank, rankGain, MOB, con, questLevel, type QuestDef, CLASS_TALENTS, TREE_NAMES, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
+import { MAX_LEVEL, campLevel, abilityFigure, withRank, rankGain, con, type QuestDef, CLASS_TALENTS, TREE_NAMES, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { BONUSES, setCount } from './engine/sets';
 import { SETS, setOf, setTier, sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, riftAt, riftOpen, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
+import { baseOf, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, riftAt, riftOpen, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { lookOf } from './engine/maps';
@@ -1945,11 +1945,9 @@ async function start() {
   type SettingsPage = 'game' | 'camera' | 'ui' | 'sound';
   const settingsPage = (page: SettingsPage, from: 'home' | 'pause', again = false) => {
     const again_ = () => settingsPage(page, from, true);
-    // The mobs' level band by the difficulty, shown under it (Steve 2026-12-18: here only, not on the pause menu).
-    // Mobs keep their zone's levels (Steve 2026-12-18): the band where you are, or (from home, or in the city) how far the difficulty moves every zone's.
-    const lvl = from === 'pause' ? state.level : profile.level, here = from === 'pause' ? hereKind(state) : 'town', zl = ZONE_LEVEL[here as keyof typeof ZONE_LEVEL] as number | undefined;
-    const band = mobBase(zl ?? 1, profile.difficulty ?? NORMAL), off = DIFFICULTY[profile.difficulty ?? NORMAL].off;
-    const bandLine = zl !== undefined ? `<small class="mobband con ${con(questLevel(band, lvl), lvl)}">Mobs here level ${band}–${band + MOB.band}</small>` : `<small class="mobband">${off === 0 ? 'Mobs at their zone\'s levels' : `Mobs ${Math.abs(off)} levels ${off < 0 ? 'below' : 'above'} their zone's`}</small>`;
+    // The mobs' level by the difficulty, shown under it (Steve 2026-12-18: here only, not on the pause menu): yours, but where the zone's are fixed (baseOf).
+    const lvl = from === 'pause' ? state.level : profile.level, mobs = campLevel(from === 'pause' ? baseOf(state) : mobBase(lvl + BOUNTY.scale, profile.difficulty ?? NORMAL), 0);
+    const bandLine = `<small class="mobband con ${con(mobs, lvl)}">Mobs level ${mobs}</small>`;
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
     const body: Record<SettingsPage, string> = {
       game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="slefty" class="alt">Buttons: ${lefty() ? 'Left-handed' : 'Right-handed'}</button>${profile.level < RIFT.level ? `<button id="srifts" class="alt">Nether Rifts: ${riftsAny() ? 'Any level' : `Level ${RIFT.level}`}</button>` : ''}`,
