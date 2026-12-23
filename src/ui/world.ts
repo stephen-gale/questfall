@@ -116,10 +116,11 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   // The crater: the KayKit rocks in its dark volcanic brown-black.
   ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`cr_rock_${k}`, { file: `rock_${k}`, mul: [0.62, 0.5, 0.44] as [number, number, number] }])),
   cr_pebble: { file: 'f_rock_2_b', mul: [0.62, 0.5, 0.44] },
-  // A dungeon's halls (world.ts hallProps), each style's stone in its own colour.
+  // A dungeon's halls (world.ts hallProps), each style's stone in its own colour (its floor darker, and kept off the browns
+  // paint.ts takes for wood).
   ...Object.fromEntries(Object.entries({
-    keep: [0.72, 0.76, 0.86], gaol: [0.8, 0.78, 0.74], tinker: [0.78, 0.9, 0.82], scarlet: [1.12, 0.86, 0.8], temple: [0.92, 1.0, 0.72], blackrock: [0.46, 0.4, 0.4], scourge: [0.6, 0.74, 0.66], sunk: [0.62, 0.84, 0.94],
-  } as Record<HallStyle, [number, number, number]>).flatMap(([st, mul]) => ['wall', 'wall_broken', 'wall_arched', 'pillar', 'pillar_dec', 'column', 'floor_tile'].map(k => [`hall_${st}_${k}`, { file: k, mul: k === 'floor_tile' ? (st === 'scarlet' ? [0.74, 0.68, 0.7] : mul.map(c => c * 0.78)) as typeof mul : mul }]))),
+    keep: [0.72, 0.76, 0.86], gaol: [0.8, 0.78, 0.74], tinker: [0.78, 0.9, 0.82], scarlet: [1.12, 0.86, 0.8], temple: [0.86, 0.86, 0.66], blackrock: [0.46, 0.4, 0.4], scourge: [0.6, 0.74, 0.66], sunk: [0.62, 0.84, 0.94],
+  } as Record<HallStyle, [number, number, number]>).flatMap(([st, mul]) => ['wall', 'wall_broken', 'wall_arched', 'pillar', 'pillar_dec', 'column', 'floor_tile'].map(k => [`hall_${st}_${k}`, { file: k, mul: k === 'floor_tile' ? (st === 'scarlet' ? [0.74, 0.68, 0.7] : st === 'temple' ? [0.64, 0.74, 0.62] : mul.map(c => c * 0.78)) as typeof mul : mul }]))),
   dl_dead: { file: 'un_dead_1', colour: { Wood: [0.42, 0.41, 0.39] } },
   dl_dead_b: { file: 'un_dead_2', colour: { Wood: [0.34, 0.33, 0.32] } },
   dl_tuft: { file: 'f_grass_1_a', mul: [1.5, 1.0, 0.8] },
@@ -522,8 +523,8 @@ export class WorldView {
     // the stones repeating, a soft-edged mask saying where).
     const tz = zone(seed);
     if (tz.kind === 'town' && tz.town) this.group.add(cobbleSheet(tz.town));
-    // (A settlement's streets, square and door paths: dirt.)
-    else if (tz.town) this.group.add(dirtSheet(tz.town, tz.kind, tz.dungeons[0]?.road));
+    // (A settlement's streets, square and door paths: dirt; a hall's camp stands on its tiles.)
+    else if (tz.town && !tz.dungeons[0]?.hall) this.group.add(dirtSheet(tz.town, tz.kind, tz.dungeons[0]?.road));
     // Underground floors: rough dark stone in the cave, cold grey flagstones under the crypt's tiles; black rock
     // elsewhere, with soft edges.
     for (const dg of zone(seed).dungeons) {
@@ -539,6 +540,7 @@ export class WorldView {
       // litter, the plains bright grass, the jungle a mossy floor.)
       const FLOOR: Record<string, [string, string]> = { forest: ['#0e200c', '#25481a'], cave: ['#1e1610', '#6e5a46'], swamp: ['#141c10', '#4c4630'], desert: ['#7a5630', '#c49a5c'], snow: ['#8c98a6', '#e2e8f0'],
         crypt: ['#141a16', '#4a5846'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'], canyons: ['#7a3a22', '#b07a48'], moonwood: ['#1e2a2c', '#3a5a52'], crater: ['#2a2016', '#6a6a34'], plague: ['#26231c', '#5a5440'], hinterlands: ['#2e3a26', '#56763a'], barrens: ['#6a4a2a', '#9c8a50'], felwood: ['#141a10', '#3a4424'] };
+      if (dg.hall) FLOOR[dg.kind] = ['#0c0c10', '#26262a']; // (built halls: black past their walls)
       s.fillStyle = FLOOR[dg.kind][0]; s.fillRect(0, 0, small.width, small.height);
       // (The zone's second country, `Cave.alt`, in its own colours: the plains' highlands a darker moorland green, the
       // canyons' Desolace grey dust.)

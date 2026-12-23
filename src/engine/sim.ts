@@ -171,7 +171,16 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   keep(() => {
     if (!Array.isArray(old.givers)) return;
     const gs = old.givers.filter(g => g && isQuest(g.quest) && isZone(g.where) && ['offer', 'taken', 'done', 'turned'].includes(g.status)).map(({ out: _, ...g }: Giver & { out?: unknown }) => ({ ...g, have: Math.max(0, num(g.have, 0)) })); // (out: once someone out at a landmark gave the quests after an errand; now they're all back in the settlement)
-    if (gs.length) s.givers = gs;
+    // (A quest whose mobs or things its zone no longer has, the zones laid out afresh since: moved to one that has them,
+    // how far along kept, or dropped if none does.)
+    const has = (k: ZoneKind, id: QuestId) => zoneQuests(s, k).some(q => q.id === id);
+    const fit = gs.filter(g => {
+      if (g.where === 'town' || g.status === 'done' || g.status === 'turned' || has(g.where, g.quest)) return true;
+      const to = ZONES.find(k => !gs.some(o => o.where === k) && has(k, g.quest));
+      if (to) g.where = to;
+      return !!to;
+    });
+    if (fit.length) s.givers = fit;
   });
   keep(() => { if (isZone(old.questZone)) s.questZone = old.questZone; });
   keep(() => { if (Array.isArray(old.zoneQuests)) s.zoneQuests = old.zoneQuests.filter(isQuest); });

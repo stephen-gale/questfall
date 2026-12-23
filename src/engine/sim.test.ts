@@ -2054,6 +2054,14 @@ describe('shots', () => {
 });
 
 describe('saving a run', () => {
+  it('a quest held in a zone that no longer has its mobs moves to one that has them, its count kept', () => {
+    const fresh = newGame(3), id = zoneQuests(fresh, 'crater').find(q => killQuest(q) && !zoneQuests(fresh, 'plains').some(p => p.id === q.id))!.id;
+    const old = structuredClone(fresh); old.givers = [{ quest: id, have: 2, status: 'taken', where: 'plains', at: 0, step: 1 }];
+    const g = carryOver(newGame(4), old).givers[0];
+    expect(g.where).not.toBe('plains'); expect(zoneQuests(fresh, g.where).some(q => q.id === id)).toBe(true);
+    expect([g.quest, g.have, g.status]).toEqual([id, 2, 'taken']);
+  });
+
   it('the state survives JSON (as the run save stores it): a reloaded run plays on exactly the same', () => {
     let s = newGame(5, 5);
     const input = (k: number): Partial<Input> => ({ move: { x: Math.sin(k / 50), z: -0.6 }, strike: k % 30 === 0, ability: k % 97 === 0 ? 'heroic' : null });

@@ -2,6 +2,7 @@ from paths import W,HERE
 """The annotated copies: WoW's map with our notes over it (private), and our own redrawn plan (for the repo)."""
 from build2 import *
 import colorsys
+from swap import swapped
 ICOL={'settle':(255,205,70),'mark':(110,215,255),'camp':(255,95,80),'chest':(120,255,140),'road':(255,236,170),'exit':(220,160,255)}
 def halo(d,xy,t,f,fill,anchor='mm',w=2):d.text(xy,t,font=f,fill=fill,anchor=anchor,stroke_width=w,stroke_fill=(15,12,8))
 def notes(im,o,px,py,s,src=None,indoor=False):
@@ -51,7 +52,9 @@ def redrawn(o,s=7,dun=False):
 WOW=dict(alterac='Alterac Mountains',arathi='Arathi Highlands',ashenvale='Ashenvale',azshara='Azshara',badlands='Badlands',barrens='The Barrens',blastedlands='Blasted Lands',burningsteppes='Burning Steppes',darkshore='Darkshore',deadwind='Deadwind Pass',desolace='Desolace',dunmorogh='Dun Morogh',durotar='Durotar',duskwood='Duskwood',dustwallow='Dustwallow Marsh',epl='Eastern Plaguelands',elwynn='Elwynn Forest',felwood='Felwood',feralas='Feralas',hillsbrad='Hillsbrad Foothills',hinterlands='The Hinterlands',lochmodan='Loch Modan',moonglade='Moonglade',mulgore='Mulgore',redridge='Redridge Mountains',searinggorge='Searing Gorge',silithus='Silithus',silverpine='Silverpine Forest',stonetalon='Stonetalon Mountains',stranglethorn='Stranglethorn Vale',swampofsorrows='Swamp of Sorrows',tanaris='Tanaris',teldrassil='Teldrassil',thousandneedles='Thousand Needles',tirisfal='Tirisfal Glades',ungoro="Un'Goro Crater",wpl='Western Plaguelands',westfall='Westfall',wetlands='Wetlands',winterspring='Winterspring')
 A1=W+'ann/';A2=W+'plans/'
 def go(z):
-    o=json.load(open(OUTD+z+'.json'));onwow(z,o,WOW[z]).save(A1+z+'.jpg',quality=88);redrawn(o).save(A2+z+'.jpg',quality=85);return z
+    o=json.load(open(OUTD+z+'.json'))
+    for p,m in zip(o['pockets'],swapped(z,[p['mob'] for p in o['pockets']])):p['mob']=m
+    onwow(z,o,WOW[z]).save(A1+z+'.jpg',quality=88);redrawn(o).save(A2+z+'.jpg',quality=85);return z
 if __name__=='__main__':
     os.makedirs(A1,exist_ok=True);os.makedirs(A2,exist_ok=True)
     from multiprocessing import Pool

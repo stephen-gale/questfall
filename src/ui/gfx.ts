@@ -151,7 +151,7 @@ const TONES: Partial<Record<ZoneKind, Tone>> = {
   razorfendowns: { gain: [0.96, 0.98, 1.04], sat: 0.85 },
   uldaman: { gain: [1.06, 1, 0.88] },
   maraudon: { ground: [0.95, 0.95, 1.15], gain: [0.98, 0.95, 1.1] },
-  sunkentemple: { gain: [0.92, 1.1, 0.88] },
+  sunkentemple: { gain: [0.96, 1.02, 0.86], sat: 0.8 },
   blackrockdepths: { gain: [1.2, 0.92, 0.78] }, lowerblackrock: { gain: [1.14, 0.95, 0.84] }, upperblackrock: { gain: [1.2, 0.9, 0.8] },
   crypt: { gain: [0.94, 1.06, 0.96] },
   stratholmeliving: { ground: [1.1, 0.95, 0.85], gain: [1.1, 0.94, 0.86] }, stratholmedead: { gain: [0.92, 1.02, 1.0], sat: 0.8 },
