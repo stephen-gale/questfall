@@ -442,7 +442,7 @@ export function tidyBounties(s: State) {
 /** Three new bounties up on the board, one objective each in three zones, for you to take there (Steve 2026-12-20:
  *  "3 quests then 1 turn in for 1 reward"; "the player should pick them up from the board themselves"). */
 function newBounties(s: State) {
-  s.givers = []; stockBoard(s);
+  s.givers = []; s.zoneQuests = []; s.hereQuests = []; stockBoard(s); // (a fresh set: what the last ones asked isn't held against them, or Elwin Forest, the quests' first zone, ran out and never gave a boss again)
 }
 /** Whether the three are all done, to hand in at the board. */
 export const bountiesReady = (s: State) => s.givers.some(g => g.status === 'done' && !isErrand(g.quest)) && s.givers.every(g => (g.status === 'done' && !isErrand(g.quest)) || g.status === 'turned');
@@ -510,8 +510,11 @@ export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?:
   if (!left.length) return null;
   // At your level (RAMP, Steve 2026-12-18: "based on my current level"): the hardest tier whose mobs are no higher than
   // you, those at or below it, if any (else the easiest left); the other sort (fights or things) if only it has any.
-  const tierOf = new Map(left.map(q => [q.id, questTier(q, seed ?? zoneSeed(s.townSeed, k))]));
-  const base = mobBase(levelOf(k), s.difficulty), aim = Array.from({ length: RAMP.tiers }, (_, t) => t).filter(t => campLevel(base, t) <= s.level).pop() ?? 0;
+  // At the top level every camp in every zone is yours (Steve's backlog, 2026-12-18: "questing opens up across every
+  // zone again"): the board draws on all of a zone's quests alike, whatever tier or level they were for on the way up.
+  const every = !!s.bounty && s.level >= MAX_LEVEL;
+  const tierOf = new Map(left.map(q => [q.id, every ? 0 : questTier(q, seed ?? zoneSeed(s.townSeed, k))]));
+  const base = mobBase(levelOf(k), s.difficulty), aim = every ? 0 : Array.from({ length: RAMP.tiers }, (_, t) => t).filter(t => campLevel(base, t) <= s.level).pop() ?? 0;
   const easy = (l: QuestDef[]) => l.some(q => tierOf.get(q.id)! <= aim);
   // Never two quests on the same mobs in a row (Steve 2026-12-19: "slay kobolds then next loot candle sticks from them
   // ... feels like you're re doing the same quest"): not on the mobs of the giver's quest before (or, after an errand,
@@ -527,7 +530,7 @@ export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?:
   const cap = Math.max(aim, Math.min(...left.map(q => tierOf.get(q.id)!)));
   left = left.filter(q => tierOf.get(q.id)! <= cap);
   if (left.some(q => tierOf.get(q.id)! >= aim)) left = left.filter(q => tierOf.get(q.id)! >= aim); // (none of the camps you've outgrown while there's work at yours)
-  const ramp = (q: QuestDef) => RAMP.below ** (cap - tierOf.get(q.id)!);
+  const ramp = (q: QuestDef) => every && q.kind === 'boss' ? RAMP.boss : RAMP.below ** (cap - tierOf.get(q.id)!);
   const kin = (q: QuestDef) => chain.near && q.from.some(e => chain.near!.includes(e)) ? CHAIN.local : 1;
   [r, s.seed] = rand(s.seed);
   return left[pickWeighted(left.map(q => freshness(s.recent.quests.indexOf(q.id), FRESH.questFloor) * kin(q) * ramp(q)), r)].id;
