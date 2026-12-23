@@ -11,7 +11,7 @@ import type { CampState, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, P
 import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, type MarkKind } from './landmarks';
 import { pointsAt, TALENT_LEVEL, DIFFICULTY, EASY, NORMAL, crushing, glancing, hitTable, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
-import { holds, BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
+import { holds, BASE_OF, LOOT, EPIC, isCaster, epicItem, epicsLeft, heldBracket, type Item, type ItemKind, gearFxOf, isRanged, kitOf, rollItem, isSetPiece, stylesOf, usable } from './loot';
 import { along, route } from './nav';
 import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
 import { BIOME_LABEL } from './names';
@@ -506,7 +506,7 @@ function rollRewards(s: State): Item[] {
     }
     s.nextId++; out.push(item);
   }
-  // At level 30 (EPIC): now and then one of them is a piece of your epic set you don't hold (shown from the start).
+  // At level 60 (EPIC): now and then one of them is a piece of your epic set you don't hold (shown from the start).
   let e: number; [e, s.seed] = rand(s.seed);
   const left = s.level >= EPIC.level ? epicsLeft(s.cls ?? 'knight', s.have, epicsOut(s)) : [];
   if (left.length && e < EPIC.quest) { let k: number; [k, s.seed] = rand(s.seed); out[0] = epicItem(s.cls ?? 'knight', left[Math.floor(k * left.length)], s.nextId++); }
@@ -514,9 +514,9 @@ function rollRewards(s: State): Item[] {
 }
 
 /** The epic pieces already about: lying on the ground or on offer as a quest's reward (so none comes twice). */
-const epicsOut = (s: State): ItemKind[] => [...s.loot.map(l => l.item), ...s.enemies.flatMap(e => e.items ?? []), ...s.givers.flatMap(g => g.status === 'turned' ? [] : g.rewards ?? [])].filter(i => i.rarity === 'epic').map(i => i.kind);
+const epicsOut = (s: State): ItemKind[] => [...s.loot.map(l => l.item), ...s.enemies.flatMap(e => e.items ?? []), ...s.givers.flatMap(g => g.status === 'turned' ? [] : g.rewards ?? [])].filter(isSetPiece).map(i => i.kind);
 
-/** A kill at level 30: a chance (EPIC.kill, or EPIC.rare from a rare elite) of a piece of your epic set you don't hold. */
+/** A kill at level 60: a chance (EPIC.kill, or EPIC.rare from a rare elite) of a piece of your epic set you don't hold. */
 function rollEpic(s: State, body: Enemy, ev: GameEvent[], chance: number) {
   if (s.level < EPIC.level) return;
   const left = epicsLeft(s.cls ?? 'knight', s.have, epicsOut(s));
@@ -863,11 +863,11 @@ function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = fa
   ev.push({ type: 'drop', id: item.id, from: { x: at.x, z: at.z }, pos: { ...pos }, item });
 }
 
-/** A fresh item for you: a green, or (by `blueChance`) a blue; `b` a roll already made for it. */
+/** A fresh item for you: a green, or (by `blueChance`) a blue, LOOT.epicShare of those an epic instead; `b` a roll already made for it. */
 function rollDrop(s: State, blueChance = 0, starter = false, b?: number): Item {
   let item: Item;
   if (b === undefined) [b, s.seed] = rand(s.seed);
-  [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId++, b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have, starter);
+  [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId++, b < blueChance * LOOT.epicShare ? 'epic' : b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', s.have, starter);
   return item;
 }
 
@@ -2145,7 +2145,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     // It comes back on its own spot a while later, wherever you are (CAMP.respawn).
     const camp = e.camp && e.slot !== undefined ? s.camps.find(o => o.id === e.camp) : undefined;
     if (camp && !s.enemies.some(o => o !== e && o.camp === e.camp && o.slot === e.slot && alive(o))) { let j: number; [j, s.seed] = rand(s.seed); (camp.down ??= {})[e.slot!] = CAMP.respawn * (1 + (j * 2 - 1) * CAMP.jitter); } // (a pack's slot once the last of it falls)
-    if (e.rare) { // (a rare elite: always a blue; and gone from the maps)
+    if (e.rare) { // (a rare elite: always a blue, or the odd epic; and gone from the maps)
       intoBody(s, e, rollDrop(s, 1), ev);
       const c = s.camps.find(o => o.id === e.camp); if (c) delete c.rare;
     }

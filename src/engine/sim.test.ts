@@ -6,7 +6,7 @@ const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
 const newGame = (...a: Parameters<typeof freshGame>) => { const s = freshGame(...a); if (!a[2]?.recent?.paths) s.recent.paths = [...ZONES] as never; return s; };
 import { route } from './nav';
 import { type QuestId, crushing, glancing, killQuest, ARCHER_TALENTS, MAGE_TALENTS, CLASS_TALENTS, ROGUE_TALENTS, addFx, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, questLevel, takenFrom, xpFor, TALENTS, XP, canLearn, pointsAt, talent, mods, abilityFigure, rankGain, mobBase, DIFFICULTY, NORMAL, talentFx, validTalents, weaponFactor, xpToNext, zoneBand } from './talents';
-import { type ClassId, BRACKETS_OF, CLASSES, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
+import { type ClassId, isSetPiece, BRACKETS_OF, CLASSES, EPIC, EPIC_SETS, epicItem, epicsLeft, LOOT, OWN_RATING, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, stylesOf, usable, type Item } from './loot';
 import { CELL, WORLD, ZONES, cellProps, collide, dungeonAt, standable, zone, zoneAreas, BY_WATER, zoneKind, zoneSeed, type ZoneKind } from './world';
 import { CITY_NAME, SETTLEMENT, SIDE_OUT, WALLED, doorOf, inTown } from './town';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
@@ -950,16 +950,16 @@ describe('a run', () => {
   it('epic set pieces drop only at level 60, from kills (likelier from a rare elite, which always drops a blue) and quests, never one you hold', () => {
     const at30 = (have = {}) => { const s = newGame(7, zoneSeed(7, 'town'), { level: 60, xp: 0, cls: 'knight', have }); there(s); s.enemies = []; return s; };
     expect(EPIC_SETS.knight.pieces.head).toBeDefined();
-    // A rare elite at 1 hp: a blue always, an epic EPIC.rare of the time.
-    let epics = 0, blues = 0;
+    // A rare elite at 1 hp: a blue always (LOOT.epicShare of them an epic instead), a set piece EPIC.rare of the time.
+    let epics = 0, blues = 0, alone = 0;
     for (let seed = 1; seed <= 50; seed++) {
       const s = at30(); s.seed = seed;
       s.enemies = [{ id: 900, type: 'goblin', camp: 5, home: { ...s.player.pos }, pos: { x: s.player.pos.x, z: s.player.pos.z - 1.2 }, knock: { x: 0, z: 0 }, facing: 0, hp: 1, maxHp: 50, state: 'chase', t: 0, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, level: 60, rare: 'Gorefang' }];
       const r = run(s, 40, { strike: true }), drops = r.events.filter(e => e.type === 'bodyDrop').map(e => (e as { item: Item }).item);
       if (!r.events.some(e => e.type === 'kill')) continue;
-      blues += drops.filter(i => i.rarity === 'blue').length; epics += drops.filter(i => i.rarity === 'epic').length;
+      blues += drops.filter(i => i.rarity === 'blue').length; epics += drops.filter(isSetPiece).length; alone += drops.filter(i => i.rarity === 'epic' && !isSetPiece(i)).length;
     }
-    expect(blues).toBeGreaterThan(40); expect(epics).toBeGreaterThan(0); expect(epics).toBeLessThan(20);
+    expect(blues + alone).toBeGreaterThan(40); expect(alone).toBeGreaterThan(0); expect(alone).toBeLessThan(blues / 3); expect(epics).toBeGreaterThan(0); expect(epics).toBeLessThan(20);
     // Holding every piece: none drops.
     const all = Object.fromEntries(Object.keys(EPIC_SETS.knight.pieces).map(k => [k, EPIC.bracket]));
     expect(epicsLeft('knight', all)).toEqual([]);
