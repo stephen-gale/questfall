@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_LEVEL } from './tuning';
-import { ARMOUR_OF, CLASSES, EPIC_SETS, armourType, epicItem, heldBracket, rollItem, isSetPiece, starterGear, usable, type ItemKind } from './loot';
+import { ARMOUR_OF, CLASSES, EPIC_SETS, armourType, epicItem, heldBracket, rollItem, SETS, isSetPiece, setOf, setTier, starterGear, usable, type Item, type ItemKind } from './loot';
 
 // Steve (2026-12-15): nothing a class can't use ever drops for it (no plate for the Mage): every loot pool, every class.
 describe('loot pools hold only usable items', () => {
@@ -16,13 +16,16 @@ describe('loot pools hold only usable items', () => {
   });
 });
 
+/** All of Tier 0.5 held, so blues are any (from level 50 they're its pieces till then). */
+const all = Object.fromEntries((['head', 'shoulders', 'chest', 'hands', 'legs', 'feet', 'one', 'shield', 'two', 'ranged', 'quiver', 'orb'] as ItemKind[]).map(k => [k, 6]));
+
 // Drops once stopped at item level 30, the cap before 60.
 it('drops keep pace with your level to 60, and never pass it', () => {
   let seed = 3;
   for (const lvl of [30, 40, 50, MAX_LEVEL]) for (const rarity of ['green', 'blue', 'epic'] as const) {
     let top = 0;
     for (let k = 0; k < 100; k++) {
-      let it; [it, seed] = rollItem(seed, lvl - 2, k, rarity, lvl);
+      let it; [it, seed] = rollItem(seed, lvl - 2, k, rarity, lvl, 'knight', all);
       expect(it.level).toBeGreaterThanOrEqual(lvl - 2); top = Math.max(top, it.level);
     }
     expect(top, `${rarity} L${lvl}`).toBe(Math.min(MAX_LEVEL, lvl + 3));
@@ -33,7 +36,7 @@ it('drops keep pace with your level to 60, and never pass it', () => {
 it('an epic off a set is a blue with more points at any level, and not a set piece', () => {
   const pts = (it: { stats: object }) => Object.values(it.stats).reduce((a: number, x: number) => a + x, 0);
   for (const cls of CLASSES) for (const lvl of [1, 12, 35, MAX_LEVEL]) for (let seed = 1; seed <= 40; seed++) {
-    const [blue] = rollItem(seed, lvl, 1, 'blue', lvl, cls), [epic] = rollItem(seed, lvl, 1, 'epic', lvl, cls);
+    const [blue] = rollItem(seed, lvl, 1, 'blue', lvl, cls, all), [epic] = rollItem(seed, lvl, 1, 'epic', lvl, cls, all);
     expect([epic.kind, epic.level, epic.name]).toEqual([blue.kind, blue.level, blue.name]);
     expect(epic.rarity).toBe('epic'); expect(epic.suffixes).toHaveLength(2);
     expect(pts(epic), `${cls} L${lvl}`).toBeGreaterThan(pts(blue));
@@ -41,4 +44,15 @@ it('an epic off a set is a blue with more points at any level, and not a set pie
     expect(isSetPiece(epic)).toBe(false); expect(heldBracket(epic)).toBe(heldBracket(blue));
   }
   expect(isSetPiece(epicItem('mage', 'chest', 1))).toBe(true);
+});
+
+// Steve 2026-12-23: "tier 0.5 being the 50-60 set".
+it('from level 50 each blue is a piece of the class’s Tier 0.5 it lacks, till it has them all', () => {
+  for (const cls of CLASSES) {
+    const kinds = Object.keys(SETS[0][cls].pieces) as ItemKind[], have: Partial<Record<ItemKind, number>> = {}; let seed = 11, it: Item;
+    for (let k = 0; k < kinds.length; k++) { [it, seed] = rollItem(seed, 48, k, 'blue', 50, cls, have); expect([setOf(it), setTier(it), it.rarity]).toEqual([cls, 0, 'blue']); expect(have[it.kind]).toBeUndefined(); have[it.kind] = heldBracket(it); }
+    expect(Object.keys(have).sort()).toEqual([...kinds].sort());
+    for (const [base, lvl, held] of [[48, 50, have], [47, 49, {}], [20, 60, {}]] as const) for (let k = 0; k < 30; k++) { [it, seed] = rollItem(seed, base, k, 'blue', lvl, cls, held); expect(isSetPiece(it)).toBe(false); }
+    for (const r of ['green', 'epic'] as const) for (let k = 0; k < 30; k++) { [it, seed] = rollItem(seed, 58, k, r, 60, cls, {}); expect(isSetPiece(it)).toBe(false); }
+  }
 });

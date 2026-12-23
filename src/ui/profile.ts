@@ -1,7 +1,7 @@
 import { ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, SWIFT_LEVEL, MONEY, TWIN, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up), and the difficulty picked.
-import { QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, bracketOf, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, type ClassId, type GearSlot, type Item, type Stat, type Style } from '../engine/loot';
+import { QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, bracketOf, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, setOf, setTier, type ClassId, type GearSlot, type Item, type Stat, type Style } from '../engine/loot';
 import { DIFFICULTY, MAX_LEVEL, NORMAL, validTalents, type Build, type Talents } from '../engine/talents';
 import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
@@ -263,8 +263,9 @@ export function sell(p: Profile, id: number): number {
   saveProfile(p);
   return c;
 }
-/** Trash (Steve, 2026-12-20): everything in the bag that isn't an upgrade (greys, what you can't use, no better than what's worn). */
-export const trashOf = (p: Profile) => p.bag.filter(it => compare(p, it) !== 'up');
+/** Trash (Steve, 2026-12-20): everything in the bag that isn't an upgrade (greys, what you can't use, no better than what's worn), but never a piece of
+ *  your class's sets while you've none of a higher one in its place: enough of them change your skills. */
+export const trashOf = (p: Profile) => p.bag.filter(it => compare(p, it) !== 'up' && !(setOf(it) === p.cls && ![...p.bag, ...Object.values(p.worn)].some(x => x && x.kind === it.kind && setOf(x) === p.cls && setTier(x)! > setTier(it)!)));
 /** Sell trash: sell everything in the bag but the upgrades. Returns what it all fetched. */
 export function sellTrash(p: Profile): number {
   const junk = trashOf(p), c = junk.reduce((t, it) => t + sellPrice(it), 0);

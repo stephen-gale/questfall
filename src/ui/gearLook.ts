@@ -275,7 +275,7 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
 }
 
 /** The sets that are one class's own, by kind of armour (scripts/blender/plate.py's list): in the last class (bracket),
- *  each class wears its own Tier 0 look (`own`), its first epic set the same repainted (coatOf), as WoW's Tier 0.5, and its bigger one its own Tier 1 look (`epic`). A class with none
+ *  each class wears its own Tier 0 look (`own`), its Tier 0.5 set the same repainted (coatOf), as WoW's Tier 0.5, and its Tier 1 set its own look (`epic`). A class with none
  *  listed shows the bracket's shared set. */
 export const CLASS_SETS: Record<'plate' | 'leather' | 'cloth', Partial<Record<ClassId, { own: number; epic: number }>>> = {
   plate: { knight: { own: 5, epic: 7 }, paladin: { own: 6, epic: 8 } },
@@ -324,7 +324,7 @@ function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Re
     if (o.visible) coat(f, o, setTier(worn[slot]) === 0 ? classSet(worn[slot]) : undefined);
   }
 }
-/** A class's first epic set's atlas: its Tier 0 look repainted in WoW's Tier 0.5 colours (scripts/tier05.py), fetched as it's first worn. */
+/** A class's Tier 0.5 set's atlas: its Tier 0 look repainted in WoW's Tier 0.5 colours (scripts/tier05.py), fetched as it's first worn. */
 const coats = new Map<ClassId, THREE.Texture>();
 function coatOf(cls: ClassId, like: THREE.Texture): THREE.Texture {
   let t = coats.get(cls);

@@ -1,5 +1,5 @@
 // What each class's level 60 sets do when enough of one is worn (Steve 2026-12-23: "The change in abilities comes from
-// set pieces"): the first set and the fourth change a skill at 3 and 6 (3 and 5) pieces, the rest at 2, 4 and 6. Each bonus is made of parts, all worked by
+// set pieces"): Tier 0.5 and Tier 2.5 change a skill at 3 and 6 (3 and 5) pieces, the rest at 2, 4 and 6. Each bonus is made of parts, all worked by
 // `empower` in sim.ts as its skill lands. Damage is in units of a normal swing or shot, as the skills' (skills.ts), at
 // the skill's own rank. The skills are ones each class's suggested set of buttons uses at 60 (src/ui/loadout.ts).
 import type { ClassId, Kit, SetTier, Style } from './loot';
@@ -72,7 +72,7 @@ export const SET_BONUSES: Record<ClassId, readonly SetBonus[]> = {
     { at: 6, skill: 'thrash', colour: 0x70d050, line: 'Thrash leaves the ground thick with thorns', ground: { ...FIRE, radius: 4 } },
   ],
 };
-/** The first set's (WoW's Tier 0.5): other skills than the bigger set's, or the same ones otherwise, so pieces of both help. */
+/** Tier 0.5's: other skills than Tier 1's, or the same ones otherwise, so pieces of both help. */
 export const FIRST_BONUSES: Record<ClassId, readonly SetBonus[]> = {
   knight: [
     { at: 3, skill: 'heroicleap', colour: 0xff7a20, line: 'Heroic Leap leaves the ground burning', ground: FIRE },
