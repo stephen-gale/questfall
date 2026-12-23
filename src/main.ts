@@ -1435,8 +1435,9 @@ async function start() {
         <div class="cols">${ARMOUR_SLOTS.map(sl => { const got = looksFor(profile, sl);
           return `<div class="colrow"><small>${SLOT_NAMES[sl]} <b>${got.length} / ${names.length}</b></small><div>${names.map((n, b) => `<span class="slot colitem${got.includes(b) ? '' : ' missing'}" aria-label="${esc(n)}${got.includes(b) ? '' : ' (not collected)'}">${itemIcon(look(sl, b), 44)}</span>`).join('')}</div></div>`; }).join('')}</div>` },
       { id: 'companions', name: 'Companions', have: (profile.pets ?? []).length, all: COMPANION_IDS.length,
-        body: () => `<div class="comps">${COMPANION_IDS.map(id => { const got = !!profile.pets?.includes(id);
-          return `<button class="comp${got ? '' : ' missing'}${profile.petOut === id ? ' out' : ''}" data-comp="${id}" aria-label="${esc(COMPANIONS[id].name)}${got ? '' : ' (not collected)'}">${companionIcon(id)}</button>`; }).join('')}</div>`,
+        // (under how each is got: companions.ts)
+        body: () => COMPANION_FROM.map(([by, name]) => `<h3 class="mounthead"><b>${name}</b></h3><div class="comps">${COMPANION_IDS.filter(id => COMPANIONS[id].from.by === by).map(id => { const got = !!profile.pets?.includes(id);
+          return `<button class="comp${got ? '' : ' missing'}${profile.petOut === id ? ' out' : ''}" data-comp="${id}" aria-label="${esc(COMPANIONS[id].name)}${got ? '' : ' (not collected)'}">${companionIcon(id)}</button>`; }).join('')}</div>`).join(''),
         wire: () => overlay.querySelectorAll<HTMLElement>('[data-comp]').forEach(el => el.addEventListener('click', () => {
           const id = el.dataset.comp as CompanionId, got = !!profile.pets?.includes(id), out = profile.petOut === id;
           const box = tip(el, `<div class="comptip${got ? '' : ' missing'}">${companionIcon(id)}<h3>${esc(COMPANIONS[id].name)}</h3></div>${got ? '' : `<p class="what compfrom">${companionFrom(id)}</p>`}${got ? `<button class="cgo${out ? ' alt' : ''}">${out ? 'Dismiss' : 'Summon'}</button>` : ''}`);
@@ -1465,6 +1466,7 @@ async function start() {
     box.querySelector('.cgo')?.addEventListener('click', () => { profile.mount = id; saveProfile(profile); state.mount = id; sfx.equip(); again(); });
     box.querySelector('.cbuy')?.addEventListener('click', () => { if (!buyMount(profile, id)) return; state.mount = id; sfx.sell(); showBanner(mountDef(id).name, 'New mount'); again(); });
   }));
+  const COMPANION_FROM = [['market', 'Market'], ['drop', 'Rare drops'], ['chest', 'Treasure chests'], ['achievement', 'Achievements'], ['rift', 'Nether Rifts']] as const;
   /** How a companion's come by, in a few words. */
   const companionFrom = (id: CompanionId): string => {
     const c = COMPANIONS[id], f = c.from;

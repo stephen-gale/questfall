@@ -2,7 +2,8 @@
 """The rift guardians' coats (docs/guardians.md): a mob's own atlas recoloured for the elite or boss who shares its body.
 
     node scripts/atlas.mjs <dir> abomination tiger ...     (each mob's atlas out of its GLB, as <dir>/<mob>.webp)
-    python3 scripts/guardian_tints.py <dir> [name ...]     (writes public/models/g-<name>.webp; azure, emerald, nether: the companions' whelp-<name>.webp)
+    python3 scripts/guardian_tints.py <dir> [name ...]     (writes public/models/g-<name>.webp; azure, emerald, nether: the companions' whelp-<name>.webp;
+                                                            PETS: theirs too, pet-<name>.webp)
 
 Each coat is a list of (which texels, the colours they take): the texels by hue (degrees), saturation and value, their
 shading kept, as a ramp from its darkest to its lightest colour. Colours are read off the Classic in-game pictures
@@ -237,7 +238,37 @@ RED = dict(hue=(335, 42), sat=(.42, 1))
 WHELPS = {
     'azure': [(RED, ['0a1236', '1c4490', '3f8ae0', 'a8e0ff'], 1.15)],
     'emerald': [(RED, ['06240e', '14642a', '35ac46', 'b4f08a'], 1.15)],
-    'nether': [(RED, ['12062c', '4a1c96', '9a4af0', 'f0a8ff'], 1.2)],
+    'nether': [(RED, ['04201c', '0c6a58', '2cc49c', 'b8ffe0'], 1.2)], # (the Netherwhelp's teal)
+}
+
+# The other companions' coats, each after its picture in the census of WoW's (docs/companions.md): pet-<name>.webp.
+HIDE, STRIPE, FUR = dict(hue=(230, 345), sat=(.12, 1)), dict(hue=(140, 229), sat=(.15, 1)), dict(hue=(5, 60), sat=(.15, 1))
+PETS = {
+    'crimsonsnake': ('snake', [(dict(hue=(20, 60), val=(.3, 1)), ['3a0606', '9a1c14', 'd84430'], .9), (dict(sat=(0, .3)), ['200404', '7a1410', 'c03024'], 1)]),
+    'dunmoroghcub': ('bear', [(FUR, ['0a0808', '2a2220', '54443c', '84705e'], 1)]),
+    'mulgorehatchling': ('strider', [(dict(hue=(150, 260), val=(.3, 1)), ['3a1428', 'a03c70', 'e880ac', 'ffc4d8'], 1.1)]),
+    'durotarscorpion': ('scorpid', [(dict(hue=(230, 345), sat=(.1, 1)), ['1c1206', '7a5414', 'd0a030', 'ffe48c'], 1)]),
+    'hornedowl': ('owl', [(dict(), ['1c0c04', '7a3c10', 'd08030', 'f8d8a0'], 1)]),
+    'sproutling': ('treant', [(dict(hue=(25, 75)), ['100c14', '3a3048', '6c5c80', 'a898b8'], 1)]),
+    'razormaw': ('raptor', [(HIDE, ['3a1c04', 'b06a10', 'f0b030', 'ffe890'], 1.05), (STRIPE, ['3a1404', '7a3408', 'b85c14'], 1.1)]),
+    'leaping': ('raptor', [(HIDE, ['0a1a1c', '1e4648', '3e7878', '90bcb4'], 1.05), (STRIPE, ['060a0c', '101c20', '28383c'], 1.1)]),
+    'deviate': ('raptor', [(HIDE, ['2a0818', '7a1c40', 'c04468', 'f0a0ac'], 1.05), (STRIPE, ['14060e', '3c1028', '6a2044'], 1.1)]),
+    'darting': ('raptor', [(HIDE, ['3a1004', 'b04410', 'f08030', 'ffc88c'], 1.05), (STRIPE, ['1a2024', '3c4a50', '6a7c84'], 1.1)]),
+    'razzashi': ('raptor', [(HIDE, ['2c0404', '981410', 'd83c24', 'ffa080'], 1.05), (STRIPE, ['140404', '340c0c', '5c1c18'], 1.1)]),
+    'ravasaur': ('raptor', [(HIDE, ['08200a', '1c6420', '44a834', 'b4e07c'], 1.05), (STRIPE, ['0a1408', '1c3014', '344c20'], 1.1)]),
+    'gundrak': ('raptor', [(HIDE, ['081c34', '1c5c90', '44a4cc', 'b0e4f0'], 1.05), (STRIPE, ['3a1404', '9a4010', 'e07c28'], 1.1)]),
+    'worgpup': ('worg', [(dict(sat=(0, .3), val=(.04, .8)), ['180c06', '5c3c24', 'a47c54', 'e0c09c'], 1.35)]),
+    'smoulderweb': ('spider', [(dict(), ['0c2c4c', '3c88c0', '9cdcf4', 'f0ffff'], 1.9)]),
+    'oozeling': ('ooze', [(dict(hue=(60, 160), sat=(.45, 1)), ['02180a', '0a4a1c', '1c7c30', '58b858'], 1)]),
+    'smoky': ('gnomebot', [(dict(hue=(195, 290)), ['14140c', '3c3e28', '747450', 'b8b484'], 1.1)]),
+    'strandcrawler': ('crab', [(dict(hue=(180, 260), sat=(.3, 1)), ['3a0a04', 'b83410', 'f47028', 'ffc080'], 1), (dict(hue=(200, 290)), ['5a2010', 'd07848', 'ffd0a0'], 1)]),
+    'toothy': ('crocolisk', [(dict(hue=(20, 140)), ['1c1404', '6a5010', 'c09c28', 'f0dc80'], 1.3)]),
+    'cobra': ('serpent', [(dict(hue=(130, 200), sat=(.2, 1)), ['0a1040', '2440a0', '4c80dc', 'a4c8ff'], 1.4)]),
+    'murky': ('murloc', [(dict(hue=(75, 190), sat=(.3, 1)), ['0c2040', '2c62a8', '64a4dc', 'c4e4f8'], 1.05), (dict(hue=(345, 30), sat=(.75, 1), val=(.5, 1)), ['7a3404', 'e07c14', 'ffb838', 'ffe8a0'], 1)]),
+    'blizzardbear': ('bear', [(FUR, ['3c5478', '9cb8d8', 'e0f0fc', 'ffffff'], 1.4)]),
+    'goldenpig': ('boar', [(dict(), ['4a2804', 'b87808', 'ffc820', 'fff4a0'], 1.35)]),
+    'spectraltiger': ('tiger', [(dict(hue=(5, 45), sat=(.3, 1), val=(.3, 1)), ['144878', '48a0e0', 'a8e4ff', 'f0ffff'], 1.05), (dict(sat=(0, .35), val=(.4, 1)), ['7cc0e8', 'd0f4ff', 'ffffff'], 1), (dict(), ['0c2c64', '1c5098', '3478c0'], 1.5)]),
+    'frosty': ('whelp', [(dict(hue=(0, 60), sat=(.3, 1), val=(.62, 1)), ['1c5c84', '50b8e8', 'd8ffff'], 1), (RED, ['10141c', '3c4858', '7c90a4', 'd4e4ec'], 1.35)]),
 }
 
 
@@ -265,6 +296,10 @@ if __name__ == '__main__':
     for n in [n for n in names if n in WHELPS] or ([] if sys.argv[2:] else WHELPS):
         coat(folder / 'whelp.webp', WHELPS[n]).save(OUT / f'whelp-{n}.webp', quality=88, method=6)
         print(n, (OUT / f'whelp-{n}.webp').stat().st_size // 1024, 'KB')
+    for n in [n for n in names if n in PETS] or ([] if sys.argv[2:] else PETS):
+        mob, rules = PETS[n]
+        coat(folder / f'{mob}.webp', rules).save(OUT / f'pet-{n}.webp', quality=88, method=6)
+        print(n, (OUT / f'pet-{n}.webp').stat().st_size // 1024, 'KB')
     for n in [n for n in names if n in COATS]:
         mob, rules = COATS[n]
         coat(folder / f'{mob}.webp', rules).save(OUT / f'g-{n}.webp', quality=88, method=6)

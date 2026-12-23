@@ -2388,6 +2388,18 @@ blows as a guardian has. Where a camp has one of these kinds and others, the rar
 | `raretreant` | treant | Grandfather Blossom, The Blooming Elder, Evernight | Uproot, New Leaf |
 | `raregoblin` | goblin | Supervisor Boomsprocket, Rocketback Rix, Foreman Kaboom | Rocket Boost, Overpressure |
 | `rarecentaur` | centaur, centaurbrute | Khan Palehoof, Khan of the Two Banners, Warlord Gharrak | Trample, Great Cleave |
+| `raregnoll` | gnoll, gnollbrute | Alpha Redscruff, Jawcracker, Big Yellowtooth | Rending Sweep, Pack, to me! |
+| `rarequilboar` | quilboar | Bannerback Grunk, Captain Thorntusk, Old Goldhide | Tusk Rush, Bursting Quills |
+| `rareorc` | orc | Warlord Cinderjaw, Overlord Karnok, Emberhelm | Warpath, Ember Cleave |
+| `raretroll` | troll, trollaxe, foresttroll, foresttrollaxe, sandtroll | Zanzul the Masked, Jinrakka, Whitecrest Zulbo | Berserker Leap, Berserk |
+| `rareabomination` | abomination, abomspewer | Uncle Hooks, The Leftovers, Big Bluebelly | Bile Burst, Play Rough |
+| `rarecryptfiend` | cryptfiend | Overseer Azjolek, The Skull-Weaver, Goldmandible | Crypt Venom, Locust Swarm |
+| `raregargoyle` | gargoyle | Stillwatch, Mosswing the Patient, Old Rainspout | Stone Slumber, Falling Statue |
+| `rareshredder` | shredder | ZT:7, Prototype Bitey, The Lumbermaster 3000 | Full Throttle, Twin Saws |
+| `rarewaterelemental` | waterelemental | Duke Fathom, The Coral Regent, Lady Brinewake | Pressure Jet, Undertow |
+| `raremakrura` | makrura, makrurabrute | Clawlord Snipperax, Barnabrood, The Purple Pinch | Shearing Claw, Harden Shell |
+| `rareimp` | imp | Pilferin, King Nibs, Snickerwick | Stolen Spell, Friends! |
+| `raremoonkin` | moonkin | Moonhorn, Hootsworth the Wise, Silverbough | Moonfire, Falling Stars |
 
 ## Rival adventurers
 **Out of the game for now** (Steve, 2026-12-23): `RIVAL.on` in `tuning.ts` is false, which also hides the ranks and their
@@ -2634,21 +2646,16 @@ The ordinary ones wear a saddle, a cloth and a bridle; the swift ones stand a li
 
 Small creatures that follow you for show (`src/engine/companions.ts`): kept for good by the character, one out at a time, summoned or dismissed under Collections → Companions. They don't fight, can't be hurt and give nothing. The first you get comes out by itself. (Not the Hunter's or Warlock's pet, which can be out beside one.)
 
-| Companion | How you get it |
-|---|---|
-| Panther Cub, Tree Frog, Red Fox, Crimson Snake, Snowy Owl | The market, from levels 1, 8, 16, 24 and 32, for 2, 10, 40, 80 and 150 silver |
-| Murki | Murlocs, tideseers and Mirefins, 0.4% a kill |
-| Worg Pup | Worgs, 0.4% |
-| Smoulderweb Hatchling | Spiders, 0.4% |
-| Razormaw Hatchling | Raptors, 0.4% |
-| Disgusting Oozeling | Oozes, 0.4% |
-| Sprite Darter Hatchling | Faerie dragons, 1.2% |
-| Lil' Smoky | Gnomeregan's tanks, 1.2% |
-| Core Hound Pup | Fire hounds, 1.2% |
-| Crimson, Emerald, Azure and Dark Whelplings | Whelps, 1.2%: emerald in the Swamp of Sorrow and the Sunken Temple, azure in Winterspring Vale, crimson everywhere else; dark from black whelps |
-| Giant Sewer Rat, Frosty Snowling | Treasure chests: 5% hold one you haven't got, beside their item |
-| Clockwork Strider, Gryphon Hatchling, Hippogryph Hatchling | Achievements: 1,000 kills, 100 quests, 200 places discovered |
-| Fiendish Imp, Voidling, Nether Whelpling | Completing Nether Rift I, V and X (a harder one gives the easier ones' too) |
+All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King, and how WoW gives one out settles how it's got here (`docs/companions.md` has all 163 of theirs):
+
+| In WoW | Here | Companions |
+|---|---|---|
+| Sold by a vendor | The market | From levels 1, 4, 8, 12, 16, 20, 24, 28, 32 and 40, for 2, 5, 10, 20, 40, 60, 80, 110, 150 and 250 silver: Bombay Cat, Tree Frog, Crimson Snake, Dun Morrogh Cub, Mullgore Hatchling, Durothar Scorpion, Great Horned Owl, Tirisfell Batling, Teldrasil Sproutling, Mechanopeep |
+| Dropped | A rare drop from its grown kind, 1.2% a kill, in its own zone | Whelps: Crimson Whelpling (The Wetlands), Emerald (Swamp of Sorrow, The Sunken Temple), Azure (Winterspring Vale), Dark (black whelps anywhere). Raptors: Razormaw Hatchling (The Wetlands), Leaping (The Barrens), Deviate (The Wailing Caves), Darting (Dustwallow Mire), Razzashi (Stranglethorne Vale), Ravasaur (Un'Gora Crater), Gundrak (Zul'Drakk). Lower Blackrock Spires: Worg Pup (worgs), Smoulderweb Hatchling (spiders). Sprite Darter Hatchling (faerie dragons anywhere), Disgusting Oozeling (oozes anywhere, 0.4%) |
+| Made by engineers | The same, from Gnomeragan's machines | Lil' Smoky, Crashin' Thrashin' Robot |
+| Fished up, or found inside something | Treasure chests: 5% hold one you haven't got, beside their item | Giant Sewer Rat, Strand Crawler, Magical Crawdad, Toothy, Cobra Hatchling, Frigid Frostling, Proto-Drake Whelp |
+| A gift, or the shop's or card game's | One for each kind of achievement | Murky (level 30), Hippogryph Hatchling (200 places discovered), Gryphon Hatchling (100 quests), Baby Blizzard Bear (10 bosses), Bananas (1,000 kills), Wind Rider Cub (100 camps cleared), Golden Pig (500 items picked up) |
+| The same, the grandest | Completing Nether Rift I, IV, VII and X (a harder one gives the easier ones' too) | Core Hound Pup, Spectral Tiger Cub, Frosty, Netherwhelp |
 
 A rare elite or a boss of the kind is ten times as likely to leave one. None is found twice.
 
