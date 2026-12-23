@@ -55,6 +55,17 @@ ZONES = {
   'crypt': 'delapouite/skull-staff',
   'stratholmeliving': 'lorc/burning-embers',
   'stratholmedead': 'lorc/ribcage',
+  # Northrend's
+  'borean': 'delapouite/mammoth',
+  'howlingfjord': 'delapouite/drakkar-dragon',
+  'dragonblight': 'delapouite/spiked-dragon-head',
+  'grizzly': 'delapouite/bear-head',
+  'zuldrak': 'delapouite/aztec-calendar-sun',
+  'sholazar': 'delapouite/jungle',
+  'stormpeaks': 'lorc/peaks',
+  'icecrown': 'lorc/skull-mask',
+  'crystalsong': 'lorc/floating-crystal',
+  'wintergrasp': 'delapouite/siege-tower',
 }
 
 def absolute(d):

@@ -34,7 +34,7 @@ export type MarkKind = OwnMark | `dg_${string}`;
 export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: number }
 
 /** Each landmark's name, as it comes up when you find it (discovery XP, DISCOVER in tuning.ts). */
-const MARK_NAMES: Record<OwnMark, string> = {
+export const MARK_NAMES: Record<OwnMark, string> = {
   mill: 'The Lumber Mill', tower: 'The Old Tower', stones: 'The Standing Stones',
   dragon: "The Dragon's Bones", forge: 'The Embervein Forge', emberaltar: 'The Ember Altar', dwarfgate: 'The Dwarven Gate', eggclutch: 'The Egg Clutch',
   wreck: 'The Shipwreck', nagashrine: 'The Naga Shrine', lookout: "The Smugglers' Lookout", jetty: 'The Old Jetty', treasure: 'The Buried Hoard',

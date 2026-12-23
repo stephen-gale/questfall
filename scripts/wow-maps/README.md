@@ -24,5 +24,16 @@ To change a zone by hand, edit the tables here and run the steps from `build2.py
 
 Then `npx vitest run src/engine/maps.test.ts`, and look at it in the game.
 
+## Another continent
+
+`WOW_SET=<name>` makes every step read `<name>/` in place of the tables here and write `src/engine/maps/<name>.ts`:
+
+    unzip cmangos's wotlk-db (Full_DB) to $WOW_MAPS/db.sql, its maps to $WOW_MAPS/maps/zones/<zone>.jpg
+    export WOW_SET=northrend; python3 northrend/parse.py && python3 build2.py && python3 draw.py && python3 pack.py
+
+`zones.txt` has each map's world rectangle (WorldMapArea's) and the country that's the zone's own, `kinds.py` which of our mobs a
+creature is (`UNTIL`: what stands in for a mob not built yet, dropped by itself once `types.json` knows it), where each guardian
+waits and where the zone lies in the world. `types.json` and `markr.json` come from `dump.ts`: make them again after a new mob or landmark.
+
 Sources: zone maps, warcraft.wiki.gg (`WorldMap-<Zone>_c60.jpg`); dungeon maps, the Atlas add-on; spawns, sub-zones and
-chests, pfQuest's and cmangos's Classic tables.
+chests, pfQuest's and cmangos's Classic tables; Northrend's maps are `WorldMap-<Zone>.jpg`, its spawns cmangos's wotlk-db.

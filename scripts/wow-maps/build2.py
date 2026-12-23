@@ -2,13 +2,15 @@ from paths import W,HERE
 from build import *
 import math,heapq
 MR=json.load(open(W+'markr.json'));T=json.load(open(W+'types.json'))
-NAMES=T['names']
+NAMES=defaultdict(str,T['names'])
+if SET:
+    for k,v in FARK.UNTIL.items():NAMES[k]=NAMES.get(k) or k.title()
 OPP={'n':'s','s':'n','e':'w','w':'e'}
 # where a zone's guardian waits, if not the far end of it (squares; the nearest clear ground is taken): Hogger by his Hollow
 LAIR={'elwynn':(24,108)}
 WOODY={'plains','haunted','jungle','moonwood','felwood','forest'}
-WATERK={'murloc','naga','makrura','crab','turtle','crocolisk','waterelemental'}
-LONERS={'threshadon','stag','zhevra','kodo','strider','bear','boar','wolf','vulture','owl','crab','turtle','crocolisk','tiger','raptor','panther','lioness','hyena','canyonwolf','gorilla','thunderlizard','frostsaber','spiderlurker','snake','basilisk','bat','plaguehound','plaguebear','windserpent','scorpid','velociraptor','pterrordax','hippogryph','chimaera','ooze','sailback','fencreeper','worg'}
+WATERK={'murloc','naga','makrura','crab','turtle','crocolisk','waterelemental','gorloc'}
+LONERS={'threshadon','stag','zhevra','kodo','strider','bear','boar','wolf','vulture','owl','crab','turtle','crocolisk','tiger','raptor','panther','lioness','hyena','canyonwolf','gorilla','thunderlizard','frostsaber','spiderlurker','snake','basilisk','bat','plaguehound','plaguebear','windserpent','scorpid','velociraptor','pterrordax','hippogryph','chimaera','ooze','sailback','fencreeper','worg','mammoth','rhino','shoveltusk','jormungar','sapphirewasp','magnataur','protodrake'}
 def flood(ok,s):
     l,n=nd.label(ok);v=l[int(s[1]),int(s[0])];return l==v if v else np.zeros_like(ok)
 def walkd(cost,s):
@@ -201,6 +203,7 @@ def finish(z,b,hs,ch,exits,npock=None,indoor=False,settR=9):
 def zone_(z):
     b=build(z);X,Y=b['X'],b['Y']
     if z in LAIR:b['lair']=LAIR[z]
+    if SET and z in FARK.LAIR:b['lair']=(X(FARK.LAIR[z][0]),Y(FARK.LAIR[z][1]))
     hs=[(X(h[0]),Y(h[1]))+h[2:] for h in hostiles(z)];ch=[(X(c[0]),Y(c[1]),c[2]) for c in chests(z)]
     ex=[(t,s,X(p[0]),Y(p[1])) for t,s,p in PASS[z]]
     if z=='elwynn':ex.append(('town','w',X(32.5),Y(49)))
