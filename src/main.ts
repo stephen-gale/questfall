@@ -648,7 +648,7 @@ async function start() {
   };
   // What a building does when it's used (tapped, or the big button pressed beside it).
   const useTrainer = () => {
-    // (Sent here by Lionsford's Marshal: the quest handed in first, then the trainer's screen.)
+    // (Sent here by Goldenshire's Marshal: the quest handed in first, then the trainer's screen.)
     const tq = state.givers.findIndex(g => g.quest === 'trainer' && g.status === 'done');
     if (state.bounty) pendingVisit = 'trainer'; // (Last Stand: the errand here done on opening it)
     else if (tq >= 0) { openQuest(tq, true); return; }
@@ -1129,7 +1129,7 @@ async function start() {
     statsBtn.classList.add('hidden');
     // Every run sets out from the character's own town (the zones out in the wild are laid out afresh as you fly to them).
     runLost = 0;
-    state = newGame(seed, zoneSeed(townSeedOf(), 'town'), buildOf(profile)); prev = state; knownBefore = null; view.reset(state); view.dress(shownWorn(profile), state.style); runTime = 0; // (a new character: in Lionsford, at its Marshal's: `intro`)
+    state = newGame(seed, zoneSeed(townSeedOf(), 'town'), buildOf(profile)); prev = state; knownBefore = null; view.reset(state); view.dress(shownWorn(profile), state.style); runTime = 0; // (a new character: in Goldenshire, at its Marshal's: `intro`)
     paused = true;
     await view.prepare(state); // (the town's scenery and folk, so nothing pops in)
     trackRunStart();

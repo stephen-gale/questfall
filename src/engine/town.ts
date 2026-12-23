@@ -1,7 +1,7 @@
 // The walled towns, built from KayKit's Medieval Hexagon pack. Your city, the one you set out from (four times the first
 // town's size), is a zone of its own, kept from run to run (its name, its roof colour, which buildings it has and where
 // come from its seed, which only "New town" changes), so you get to know it: barracks and an archery range by its north
-// wall, watchtowers along its walls, its south, east and west gates walled up, the north one open onto the road to Alderwood.
+// wall, watchtowers along its walls, its south, east and west gates walled up, the north one open onto the road to Elwin Forest.
 // Every zone out in the wild has a small settlement where you land: a few houses and buildings inside a wall with a gate
 // open, and the flight master.
 import type { Vec } from './types';
@@ -24,7 +24,7 @@ export type Side = 'n' | 's' | 'e' | 'w';
  *  bulk (to bump into), and the statues out along the road: how many pairs, how far either side, the first's distance
  *  out and between them. */
 /** The gate warden (Steve 2026-12-18): just inside the grand north gate, `side` m east of the avenue and `in` m in: he
- *  sends a new character, back from their trainer, on to Lionsford. */
+ *  sends a new character, back from their trainer, on to Goldenshire. */
 export const HERALD = { side: 3.4, in: 5.5 };
 /** Each class's trainer in the city: the start of its building's kind (the UI's CLASS_UI uses these too). */
 export const TRAINER_PIECE: Record<string, string> = { knight: 't_barracks_', archer: 't_archery_', mage: 't_sanctum', rogue: 't_barracks_', priest: 't_church_', warlock: 't_hall_', paladin: 't_church_', shaman: 't_grove_', druid: 't_grove_' };
@@ -204,7 +204,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       const gate = shown.find(g => g.side === side && Math.hypot(g.at.x - at.x, g.at.z - at.z) < 0.5);
       // (The south wall faces the camera: kept low, as the areas' south walls are, so it never hides the town; a gate in
       // it is a plain gap, so the way out shows from above.)
-      // (The city's north gate stands open: the road on to Alderwood, forwards, Steve 2026-12-17.)
+      // (The city's north gate stands open: the road on to Elwin Forest, forwards, Steve 2026-12-17.)
       const open = gate && (!shut || side === 'n');
       if (gate && side === 's' && !shut) continue;
       pieces.push({ kind: gate && !(shut && side === 's') ? (open ? 't_gate' : 't_gate_shut') : 't_wall', ...at, rot: ns ? 0 : Math.PI / 2, scale: S, r: 0, ...(side === 's' ? { sy: 0.4 } : {}) });
@@ -407,10 +407,10 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     && folk.every(f => f.walk || Math.hypot(f.at.x - p.x, f.at.z - p.z) >= by);
   const toGate = (p: Vec) => Math.hypot(p.x - gate.x, p.z - gate.z);
   let fat = null as Vec | null, nest = null as Vec | null, score = Infinity;
-  // (A cramped settlement: a second look, the bed let a little nearer the street and the houses.)
-  for (const [rr, tries] of [[ROOST.r, 300], [ROOST.r - 0.5, 600]] as const) {
+  // (A cramped settlement: a second look, the bed let a little nearer the street and the houses; then all over it.)
+  for (const [rr, tries, all] of [[ROOST.r, 300, false], [ROOST.r - 0.5, 600, false], [ROOST.r - 0.5, 900, true]] as const) {
     for (let k = 0; k < tries; k++) {
-      const a = r() * 6.28, d = 3 + r() * (k < 200 ? 6 : 12), p = { x: start.x + Math.cos(a) * d, z: start.z + Math.sin(a) * d };
+      const a = r() * 6.28, d = 3 + r() * (k < 200 ? 6 : 12), p = all ? { x: mid.x + (r() - 0.5) * wide, z: mid.z + (r() - 0.5) * deep } : { x: start.x + Math.cos(a) * d, z: start.z + Math.sin(a) * d };
       if (!clear(p, 1.2, 2.5)) continue;
       for (let j = 0; j < 12; j++) {
         const b = j / 12 * Math.PI * 2, q = { x: p.x + Math.cos(b) * ROOST.gap, z: p.z + Math.sin(b) * ROOST.gap }, sc = toGate(p) + toGate(q) * 0.5;
@@ -460,7 +460,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   // are kept, and the draw from `gr`, so the rest of the settlement is laid out as it was.)
   givers.forEach(() => { void looks; giverKinds.splice(Math.floor(gr() * giverKinds.length), 1); });
   // The city's one quest giver, the gate warden (HERALD): just inside the grand north gate, a guard who sends a new
-  // character, back from their trainer, on to Lionsford (by the road through the gate, or by gryphon). (No random
+  // character, back from their trainer, on to Goldenshire (by the road through the gate, or by gryphon). (No random
   // numbers: the rest of the city as it was.)
   if (grand) {
     const at = { x: grand.at.x + HERALD.side, z: grand.at.z + HERALD.in };

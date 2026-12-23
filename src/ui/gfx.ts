@@ -14,7 +14,7 @@
 //   shadowed sides don't sink into the ground, a touch more colour, less of the distance haze, a darker contact shadow,
 //   and a thin dark outline round every mob (STANDOUT; the outline can be turned off in Settings → Graphics).
 import * as THREE from 'three';
-import type { DungeonKind } from '../engine/world';
+import type { DungeonKind, ZoneKind } from '../engine/world';
 
 // ---- the settings ----
 
@@ -92,7 +92,7 @@ const motes = (m: Partial<Motes>): Motes => ({ n: 160, colour: 0xffffff, colour2
 const look = (l: Partial<Omit<Look, 'motes'>> & { motes: Motes }): Look => ({ sat: 1, contrast: 1, gain: [1, 1, 1], lift: [0, 0, 0], vig: ['#000', 0.38, 55], rim: [0.3, 0.28, 0.24], ...l });
 const pollen = motes({ n: 110, colour: 0xfff4c0, colour2: 0xe8ffb0, size: 0.11, fall: -0.04, drift: [0.25, 0.1], wander: 0.6, band: [0.3, 5], alpha: 0.75 });
 export const LOOKS: Record<DungeonKind, Look> = {
-  // The Highbough Wilds (and the city): golden afternoon, leaves drifting down.
+  // Ferallas (and the city): golden afternoon, leaves drifting down.
   forest: look({ sat: 1.06, contrast: 1.04, gain: [1.03, 1.0, 0.94], vig: ['#1a1408', 0.38, 55], rim: [0.36, 0.3, 0.2], motes: motes({ n: 90, colour: 0x9ab040, colour2: 0xd0a040, size: 0.3, fall: 0.45, drift: [0.35, 0.15], wander: 1.1, shape: 'leaf', band: [0.1, 9], alpha: 0.95 }) }),
   cave: look({ gain: [1.04, 1.0, 0.92], vig: ['#000', 0.55, 45], rim: [0.3, 0.24, 0.16], motes: motes({ n: 140, colour: 0xd8c0a0, size: 0.08, fall: 0.03, wander: 0.3, alpha: 0.5 }) }),
   crypt: look({ sat: 0.9, gain: [0.94, 1.0, 1.06], vig: ['#000', 0.55, 45], rim: [0.2, 0.3, 0.34], motes: motes({ n: 140, colour: 0xc0d8e0, size: 0.08, fall: 0.02, wander: 0.3, alpha: 0.45 }) }),
@@ -113,6 +113,55 @@ export const LOOKS: Record<DungeonKind, Look> = {
   felwood: look({ sat: 0.9, contrast: 1.05, gain: [0.95, 1.05, 0.88], vig: ['#041004', 0.52, 48], rim: [0.2, 0.36, 0.14], motes: motes({ n: 100, colour: 0x80ff40, colour2: 0xc0ff60, size: 0.15, fall: -0.1, wander: 0.7, glow: true, band: [0.2, 5] }) }),
 };
 
+/** What sets a zone apart from the others with its look (Steve, 2026-12-23: "Even zones that are similar should be split
+ *  out"), after the zone it stands for in WoW: Westfall Elwynn's fields gone gold, Desolace the canyons gone grey. `ground`
+ *  multiplies the ground's colour, `gain` and `sat` the look's own grade over everything. */
+interface Tone { ground?: [number, number, number]; gain?: [number, number, number]; sat?: number }
+const TONES: Partial<Record<ZoneKind, Tone>> = {
+  westfall: { ground: [1.5, 1.12, 0.62], gain: [1.04, 1, 0.9] },
+  redridge: { ground: [1.45, 0.92, 0.72], gain: [1.03, 0.98, 0.94] },
+  mulgore: { ground: [1.18, 1.1, 0.72] },
+  arathi: { ground: [1.4, 1.1, 0.72], gain: [1.02, 1, 0.94] },
+  hillsbrad: { ground: [1.12, 1, 0.8] },
+  silverpine: { ground: [0.8, 1.15, 0.9], gain: [0.94, 1.06, 0.92] },
+  tirisfal: { ground: [1.05, 1.15, 0.72], gain: [1.02, 1.06, 0.84] },
+  deadwind: { ground: [1.25, 1.1, 0.95], gain: [1.03, 1, 0.92], sat: 0.6 },
+  epl: { ground: [1.3, 0.92, 0.72], gain: [1.05, 0.97, 0.9] },
+  badlands: { ground: [1.1, 0.95, 0.75] },
+  blastedlands: { ground: [1.2, 0.72, 0.62], gain: [1.08, 0.92, 0.88] },
+  durotar: { ground: [1.2, 0.9, 0.68], gain: [1.03, 0.98, 0.92] },
+  thousandneedles: { ground: [1.15, 1.06, 0.88], gain: [1.02, 1, 0.94] },
+  desolace: { ground: [0.92, 0.95, 0.98], gain: [0.96, 0.98, 1.02], sat: 0.5 },
+  searinggorge: { ground: [0.95, 0.85, 0.82], gain: [0.98, 0.95, 0.95], sat: 0.8 },
+  wetlands: { ground: [0.88, 1.22, 0.7], gain: [0.98, 1.05, 0.92], sat: 1.12 },
+  dustwallow: { ground: [1.05, 0.92, 0.78], sat: 0.85 },
+  teldrassil: { ground: [0.88, 1.02, 1.15], gain: [0.98, 0.96, 1.06], sat: 1.1 },
+  darkshore: { ground: [0.8, 0.98, 1.08], gain: [0.94, 1, 1.03], sat: 0.7 },
+  moonglade: { ground: [0.85, 1.25, 0.9], gain: [0.95, 1.06, 0.98], sat: 1.05 },
+  silithus: { ground: [0.95, 0.88, 0.62], gain: [0.98, 0.98, 0.86], sat: 0.9 },
+  snow: { ground: [0.93, 0.98, 1.08], gain: [0.96, 0.98, 1.05] },
+  ragefire: { gain: [1.08, 0.9, 0.82] },
+  wailingcaverns: { ground: [0.85, 1.2, 0.8], gain: [0.95, 1.08, 0.94] },
+  shadowfang: { gain: [0.97, 0.95, 1.1] },
+  blackfathom: { ground: [0.7, 0.95, 1.1], gain: [0.82, 0.96, 1.08] },
+  stockade: { gain: [1.06, 1, 0.9] },
+  gnomeregan: { gain: [0.94, 1.08, 0.88] },
+  scarletlibrary: { gain: [1.12, 0.96, 0.9] }, scarletarmoury: { gain: [1.12, 0.94, 0.88] }, scarletcathedral: { gain: [1.14, 0.97, 0.88] },
+  razorfendowns: { gain: [0.96, 0.98, 1.04], sat: 0.85 },
+  uldaman: { gain: [1.06, 1, 0.88] },
+  maraudon: { ground: [0.95, 0.95, 1.15], gain: [0.98, 0.95, 1.1] },
+  sunkentemple: { gain: [0.92, 1.1, 0.88] },
+  blackrockdepths: { gain: [1.2, 0.92, 0.78] }, lowerblackrock: { gain: [1.14, 0.95, 0.84] }, upperblackrock: { gain: [1.2, 0.9, 0.8] },
+  crypt: { gain: [0.94, 1.06, 0.96] },
+  stratholmeliving: { ground: [1.1, 0.95, 0.85], gain: [1.1, 0.94, 0.86] }, stratholmedead: { gain: [0.92, 1.02, 1.0], sat: 0.8 },
+};
+/** The zone's tone over the look last applied (blended by `t` toward the zone next door's). */
+export function applyTone(a: ZoneKind, b: ZoneKind | null = null, t = 0) {
+  const p = TONES[a] ?? {}, q = TONES[b ?? a] ?? {}, one: [number, number, number] = [1, 1, 1], f = (x: number, y: number) => x + (y - x) * t;
+  const v = (x = one, y = one) => new THREE.Vector3(f(x[0], y[0]), f(x[1], y[1]), f(x[2], y[2]));
+  U.groundTint.value.copy(v(p.ground, q.ground)); U.gradeGain.value.multiply(v(p.gain, q.gain)); U.gradeSat.value *= f(p.sat ?? 1, q.sat ?? 1);
+}
+
 // ---- the shared uniforms (every lifted shader holds the same objects, so setting them costs nothing) ----
 
 export const U = {
@@ -123,6 +172,8 @@ export const U = {
   stand: { value: new THREE.Vector4() }, stand2: { value: new THREE.Vector4() },
   /** The ground: how bright (× its colour) and how patchy (STANDOUT.ground, .mottle). */
   groundTone: { value: new THREE.Vector2(1, 0) },
+  /** The zone's own cast on its ground (TONES). */
+  groundTint: { value: new THREE.Vector3(1, 1, 1) },
 };
 /** Put STANDOUT's numbers into the shaders (again after changing them). */
 export function applyStandout() { const S = STANDOUT; U.stand.value.set(S.rim, S.fill, S.sat, S.haze); U.stand2.value.set(S.rimWhite, S.rimFrom, S.top, S.pop); U.groundTone.value.set(S.ground, S.mottle); }

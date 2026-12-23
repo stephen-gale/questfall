@@ -6,6 +6,17 @@ ID=dict(elwynn='plains',duskwood='haunted',ashenvale='moonwood',stonetalon='cany
 ZONES='elwynn duskwood westfall redridge dunmorogh lochmodan wetlands arathi hillsbrad alterac hinterlands silverpine tirisfal wpl epl badlands searinggorge burningsteppes swampofsorrows blastedlands deadwind stranglethorn teldrassil darkshore ashenvale stonetalon barrens durotar mulgore thousandneedles desolace feralas dustwallow tanaris ungoro silithus azshara felwood winterspring moonglade'.split()
 DUNGEONS='ragefire wailingcaverns deadmines shadowfang blackfathom stockade gnomeregan razorfenkraul scarletgraveyard scarletlibrary scarletarmoury scarletcathedral razorfendowns uldaman zulfarak maraudon sunkentemple blackrockdepths lowerblackrock upperblackrock diremauleast diremaulwest diremaulnorth scholomance stratholmeliving stratholmedead'.split()
 of=lambda k:ID.get(k,k)
+# Mobs the spawns' families can't tell apart, set by hand: (map, the kind the pocket came out as, which of them (None: all), what lives there in WoW).
+SWAP=[('hinterlands','ooze',None,'jadeooze'),('hinterlands','wolf',0,'gryphon'), # Jade Oozes, Razorbeak Gryphons
+('wetlands','ooze',0,'tarooze'), # Black Oozes
+('felwood','treant',0,'bogbeast'), # Warpwood Moss Flayers
+('blastedlands','pactwarlock',1,'succubus')] # the Shadowsworn's demons
+def swapped(k,mobs):
+    for z,a,n,b in SWAP:
+        if z==k:
+            at=[i for i,m in enumerate(mobs) if m==a]
+            for i in at if n is None else at[n:n+1]:mobs[i]=b
+    return mobs
 def rle(rows):
     """Each row its runs, a count before any run longer than one: '12#3.=' """
     return '|'.join(''.join((str(n) if n>1 else '')+c for c,g in itertools.groupby(r) for n in [len(list(g))]) for r in rows)
@@ -19,7 +30,8 @@ def zone(k):
     o['settle']=[n1(v) for v in d['settle']];o['lair']=[n1(v) for v in d['lair']]
     o['exits']=[[of(e['to']),e['side'],int(e['at'])] for e in d['exits']]
     o['marks']=[[m['name'],'' if m['kind']=='-' else m['kind'],n1(m['x']),n1(m['y'])] for m in d['marks']]
-    o['pockets']=[[p['mob'],p['tier'],1 if p.get('lone') else 0,[[int(round(a)) for a in h] for h in p['homes']]] for p in d['pockets']]
+    mobs=swapped(k,[p['mob'] for p in d['pockets']])
+    o['pockets']=[[m,p['tier'],1 if p.get('lone') else 0,[[int(round(a)) for a in h] for h in p['homes']]] for m,p in zip(mobs,d['pockets'])]
     o['chests']=[[int(a) for a in c] for c in d['chests']]
     o['rows']=rle(d['rows']);return o
 if __name__=='__main__':

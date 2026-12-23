@@ -23,7 +23,7 @@ import { CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, z
 export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
 export const townOf = (s: State) => zone(zoneSeed(s.townSeed, 'town')).town!;
 /** Where the Hearthstone brings you (Steve 2026-12-18): the inn you last made your home at a tavern, in the city or any
- *  settlement; Lionsford's, Alderwood's settlement, until you do. */
+ *  settlement; Goldenshire's, Elwin Forest's settlement, until you do. */
 export const HOME: ZoneKind = 'plains';
 export const homeOf = (s: State): ZoneKind => s.recent.home ?? (s.bounty ? 'town' : HOME); // (Last Stand: Kingsreach till you set another inn)
 /** The town your Hearthstone's set to (its `hearth`: outside the tavern's door). */
@@ -193,17 +193,17 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   return s;
 }
 
-/** A new character's start (Steve 2026-12-18, as new humans in WoW start at the abbey): in Lionsford, its flight path
+/** A new character's start (Steve 2026-12-18, as new humans in WoW start at the abbey): in Goldenshire, its flight path
  *  known, at the back of the settlement facing its three givers, the first (the Marshal) whose first quest is a simple one on the boars about it; handed in, he
  *  sends you to your class trainer in the city (`trainer`, handed in by tapping the trainer's building), and back there
- *  the gate warden sends you on to Lionsford again (`letter`). */
+ *  the gate warden sends you on to Goldenshire again (`letter`). */
 function intro(s: State) {
   travel(s, 'plains', []);
   (s.recent.paths ??= []).push('plains');
   const g = s.givers.find(g => g.where === 'plains' && g.at === 0);
   if (!g) return;
   // (Only the Marshal to start (Steve 2026-12-19: one quest, then the trainer, then back; three from then on): the other
-  // two givers come back once you're back in Lionsford from the city, `held`.)
+  // two givers come back once you're back in Goldenshire from the city, `held`.)
   const others = s.givers.filter(o => o !== g && o.where === 'plains').map(o => o.quest);
   s.givers = s.givers.filter(o => o === g || o.where !== 'plains');
   s.zoneQuests = (s.zoneQuests ?? []).filter(q => !others.includes(q) && q !== g.quest);
@@ -323,7 +323,7 @@ function stock(s: State, k: ZoneKind, seed?: number) {
   }
 }
 
-/** A new character's Lionsford: only the Marshal till his boars and the visit to your trainer are done (his part 3 on)
+/** A new character's Goldenshire: only the Marshal till his boars and the visit to your trainer are done (his part 3 on)
  *  and you're back (Steve 2026-12-19); the other two givers offer theirs on your return. */
 const held = (s: State, k: ZoneKind) => s.givers.some(g => (g.intro && g.where === k && (g.step ?? 1) < 3) || (g.quest === 'trainer' && g.status !== 'turned')); // (and nowhere else while the visit to your trainer is out: the one quest then (Steve 2026-12-19))
 
@@ -608,7 +608,7 @@ function talk(s: State, k: number, ev: GameEvent[], pick = 0, bagFull = false) {
   // no room in the log.)
   if (g.quest === 'letter') {
     if (g.status !== 'offer') return;
-    g.status = 'turned'; s.crumb = 'plains'; // (Lionsford's)
+    g.status = 'turned'; s.crumb = 'plains'; // (Goldenshire's)
     ev.push({ type: 'questAccept', id: g.quest, giver: k });
     return;
   }
@@ -969,7 +969,7 @@ function updateOutlaw(s: State, ev: GameEvent[]) {
 }
 
 /** The Hearthstone's cast: a hit sets it back a little; when it's done, you're by the door of the inn it's set to
- *  (`homeOf`: Lionsford's till you pick another at a tavern; Steve 2026-12-18), wherever you were. */
+ *  (`homeOf`: Goldenshire's till you pick another at a tavern; Steve 2026-12-18), wherever you were. */
 function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
   const p = s.player;
   if (p.hearthT <= 0) return;

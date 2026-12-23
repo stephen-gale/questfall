@@ -66,7 +66,7 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   mw_column: { file: 'column', mul: [0.95, 0.95, 1.15] },
   mw_pillar: { file: 'pillar_dec', mul: [0.95, 0.95, 1.15] },
   mw_ruin_wall: { file: 'wall_broken', mul: [0.95, 0.95, 1.15] },
-  // The Jadeblight Weald (Felwood; its trees are its own, lm_feltree_*): the dead brush black, the rock dark, toadstools
+  // Fellwood (Felwood; its trees are its own, lm_feltree_*): the dead brush black, the rock dark, toadstools
   // and flowers glowing fel green (`glow`: a material's own light), the elven ruins stained green-grey.
   fw_dead_l: { file: 'hw_dead_l', mul: [0.3, 0.32, 0.3] },
   fw_dead_m: { file: 'hw_dead_m', mul: [0.3, 0.32, 0.3] },
@@ -94,7 +94,7 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   bn_pebble: { file: 'f_rock_2_b', mul: [1.25, 1.02, 0.7] },
   sv_wolf_den: { file: 'lm_wolf_den', mul: SANDSTONE }, // (the red canyons' wolf den, in their stone)
   ...Object.fromEntries([2, 3, 4].map(k => [`sv_cliff_${k}`, { file: `sv_cliff_${k}`, mul: [1.3, 0.72, 0.5] as [number, number, number] }])), // (the Pirate Kit's sea cliffs, simplified: scripts/canyon-cliffs.mjs; red)
-  // Highbough (Feralas, Steve 2026-12-15: "rich in green, not gloomy"): the oaks and willows drawn tall in a deep,
+  // Ferallas (Feralas, Steve 2026-12-15: "rich in green, not gloomy"): the oaks and willows drawn tall in a deep,
   // warm green, their trunks gone mossy, and mossy boulders between.
   ...Object.fromEntries([1, 2, 3, 4, 5].map(k => [`fe_oak_${k}`, { file: `un_oak_${k}`, colour: { Green: [0.022, 0.12, 0.022], DarkGreen: [0.01, 0.065, 0.014], Wood: [0.1, 0.1, 0.04] } as Record<string, [number, number, number]>, squash: [1, 1.45, 1] as [number, number, number] }])),
   ...Object.fromEntries([1, 3].map(k => [`fe_willow_${k}`, { file: `un_willow_${k}`, colour: { DarkGreen: [0.016, 0.09, 0.016], Wood: [0.1, 0.1, 0.04] } as Record<string, [number, number, number]>, squash: [1, 1.3, 1] as [number, number, number] }])),

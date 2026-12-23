@@ -42,7 +42,7 @@ const TINTS: Partial<Record<ModelKey, { from: ModelKey; tex: string }>> = {
   velociraptor: { from: 'raptor', tex: 'raptor-jungle' }, // (the jungle's: the raptor in green, rust stripes)
   mosscannibal: { from: 'trollhexer', tex: 'troll-moss' }, // (the haunted woods' Mossrot Cannibal: the witch doctor yellow-green, crimson crest, rust cloth)
   sandtroll: { from: 'troll', tex: 'troll-sand' }, sandtrollhexer: { from: 'trollhexer', tex: 'troll-sand' },
-  icetroll: { from: 'troll', tex: 'troll-ice' }, icetrollhexer: { from: 'trollhexer', tex: 'troll-ice' }, // (Dun Khaldar's Icetusk tribe: the trolls in deep cobalt, navy crests, plum cloth, frost-white trim)
+  icetroll: { from: 'troll', tex: 'troll-ice' }, icetrollhexer: { from: 'trollhexer', tex: 'troll-ice' }, // (Winterspring Vale's Icetusk tribe: the trolls in deep cobalt, navy crests, plum cloth, frost-white trim)
   tarooze: { from: 'ooze', tex: 'ooze-tar' }, // (the swamp's Tar Ooze: the Bog Ooze black, banded silver)
   nightwing: { from: 'bat', tex: 'bat-pallid' }, // (the cave's Pallid Nightwings: the bat in ash grey and pale pink, drawn bigger)
   roc: { from: 'vulture', tex: 'vulture-roc' },
@@ -58,7 +58,7 @@ const TINTS: Partial<Record<ModelKey, { from: ModelKey; tex: string }>> = {
   blackflamecaller: { from: 'drakonidcaster', tex: 'drakonidcaster-black' }, // (Blackscale Flamecaller: the drakonidcaster re-coloured, 2026-12-17)
   frostsaber: { from: 'tiger', tex: 'bigcat-frost' }, // (Icepelt Sabercat: the tiger re-coloured, 2026-12-17)
   deadfurbolg: { from: 'furbolg', tex: 'furbolg-deadwood' }, // (Rotpelt Furbolg: the furbolg re-coloured, 2026-12-17)
-  blackwyrm: { from: 'wyrm', tex: 'wyrm-black' }, // (the Ashen Steppes' Ember Wyrm black, to match his brood: Steve 2026-12-17)
+  blackwyrm: { from: 'wyrm', tex: 'wyrm-black' }, // (the Burning Steppe' Ember Wyrm black, to match his brood: Steve 2026-12-17)
 };
 
 const loaded = new Map<ModelKey, GLTF>();

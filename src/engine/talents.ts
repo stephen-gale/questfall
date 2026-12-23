@@ -666,15 +666,15 @@ export const QUESTS: QuestDef[] = [
   { id: 'proclamations', off: true, kind: 'use', name: 'Tear Them Down', item: 'Proclamation', items: 'Proclamations torn down', need: 5, chance: 1, from: ZEALOTS, xp: 240, thing: 'poster', lie: 'camps', ask: 'Tear down {n} proclamations', fx: 'tear' },
   { id: 'snares', off: true, kind: 'use', name: 'Set the Snares', item: 'Game trail', items: 'Snares set', need: 4, chance: 1, from: PROWLERS, xp: 240, thing: 'mk_chain', lie: 'camps', ask: 'Set {n} snares by their dens', tool: "Trapper's snare", fx: 'plant' },
   { id: 'waymarkers', kind: 'explore', name: 'Scouting Ahead', item: 'Landmark', items: 'Landmark scouted', need: 1, chance: 1, from: [], xp: 200, lie: 'marks' },
-  // (The city gate warden's, a new character's third, after their trainer: back to Lionsford, the letter delivered
+  // (The city gate warden's, a new character's third, after their trainer: back to Goldenshire, the letter delivered
   // walking in through its walls (the breadcrumb's way: State.crumb). Never offered by a zone: `off`.)
-  // (A new character's second: Lionsford's Marshal sends them to their class trainer in the city, handed in by tapping
+  // (A new character's second: Goldenshire's Marshal sends them to their class trainer in the city, handed in by tapping
   // the trainer's building there. Never offered by a zone: `off`.)
   { id: 'trainer', kind: 'deliver', name: 'Visit Your Trainer', item: 'Letter of introduction', items: 'Letter of introduction', need: 1, chance: 1, from: [], xp: 150, off: true },
   // (Last Stand's errands in the city between bounties (Steve 2026-12-20): done the moment you open the building; no reward.)
   { id: 'talents', kind: 'deliver', name: 'A Talent Point to Spend', item: 'Talent point', items: 'Talent point', need: 1, chance: 1, from: [], xp: 0, off: true },
   { id: 'market', kind: 'deliver', name: 'Bags Full', item: 'Full bags', items: 'Full bags', need: 1, chance: 1, from: [], xp: 0, off: true },
-  { id: 'letter', kind: 'deliver', name: 'A Letter for Lionsford', item: 'Sealed letter', items: 'Sealed letter', need: 1, chance: 1, from: [], xp: 0, off: true },
+  { id: 'letter', kind: 'deliver', name: 'A Letter for Goldenshire', item: 'Sealed letter', items: 'Sealed letter', need: 1, chance: 1, from: [], xp: 0, off: true },
   { id: 'dispatch', kind: 'deliver', name: 'Urgent Dispatch', item: 'Sealed dispatch', items: 'Sealed dispatch', need: 1, chance: 1, from: [], xp: 150 },
   { id: 'provisions', kind: 'deliver', name: 'Provisions for the Watch', item: 'Sack of provisions', items: 'Sack of provisions', need: 1, chance: 1, from: [], xp: 150 },
   { id: 'poultice', kind: 'deliver', name: "A Healer's Errand", item: 'Herbal poultice', items: 'Herbal poultice', need: 1, chance: 1, from: [], xp: 150 },
