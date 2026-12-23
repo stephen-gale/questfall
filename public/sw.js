@@ -9,7 +9,7 @@
 const VERSION = 'laststand-v46';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'logo.webp',
+  'icons/scroll-icon-192.png', 'icons/scroll-icon-512.png', 'icons/scroll-maskable-512.png', 'icons/scroll-apple-touch-icon.png', 'logo.webp',
 ];
 const ASSETS = 'laststand-assets';
 
