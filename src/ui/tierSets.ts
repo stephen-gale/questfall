@@ -8,12 +8,12 @@ import { figureHeights, paintFigure } from './paint';
 import type { ClassId, GearSlot, SetTier } from '../engine/loot';
 
 /** What each tier's files are called after the class (SETS in loot.ts: by tier). */
-const FILE: Partial<Record<SetTier, string>> = { 2: '2', 3: '25', 4: '3' };
+const FILE: Partial<Record<SetTier, string>> = { 3: '2', 4: '25', 5: '3' };
 /** The classes whose Tier 0 and 0.5 have helms and shoulders here too, in place of the heroes' own (scripts/blender/tier0.py). */
 const FIRST: Partial<Record<ClassId, readonly GearSlot[]>> = { druid: ['head', 'shoulders'], priest: ['head', 'shoulders'] };
-/** The file a piece of a class's set is in, if it has one: `tier` undefined for the class's Tier 0 look. */
+/** The file a piece of a class's set is in, if it has one: `tier` undefined for gear that shares the class's Tier 0 look. */
 export const tierFile = (cls: ClassId, slot: GearSlot, tier: SetTier | undefined): string | undefined =>
-  tier ? FILE[tier] : FIRST[cls]?.includes(slot) ? (tier === undefined ? '0' : '05') : undefined;
+  (tier ?? 0) > 1 ? FILE[tier!] : FIRST[cls]?.includes(slot) ? (tier ? '05' : '0') : undefined;
 /** What each one's helm covers, as COVERS in gearLook.ts: `h` a race's beard and hair, `e` its ears, `n` its nose. */
 export const TIER_COVERS: Record<ClassId, Record<string, string>> = {
   knight: { 2: 'hen', 25: 'en', 3: 'hen' }, paladin: { 2: 'hen', 25: 'en', 3: 'en' },

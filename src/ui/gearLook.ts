@@ -186,7 +186,7 @@ const SHIELD_SIZE = 1.4;
 export function lookOf(it: Item): { key: string; scale: number; tint: number } {
   const b = bracketOf(it.level);
   const w = it.weapon ?? 'sword';
-  const cls = classSet(it), tier = setTier(it) ?? 0, twin = cls && tier > 1 ? EPIC_SETS[cls].pieces[it.kind]?.name : it.name; // (Tiers 2 to 3 share Tier 1's weapons, WoW's having none)
+  const cls = classSet(it), tier = setTier(it) ?? 0, twin = cls && tier > 2 ? EPIC_SETS[cls].pieces[it.kind]?.name : it.name; // (Tiers 2 to 3 share Tier 1's weapons, WoW's having none)
   const epic = isSetPiece(it) && twin ? EPIC_LOOK[twin.split(/[ ,]/)[0]] : undefined;
   const looks = epic ? g(epic) : (it.kind === 'shield' ? SHIELDS : it.kind === 'two' ? (TWO[w] ?? TWO.sword!) : it.kind === 'ranged' ? (RANGED[w] ?? RANGED.bow!) : (ONE[w] ?? ONE.sword!))[b];
   const [key, scale] = looks[Math.abs(it.id) % looks.length];
@@ -299,7 +299,7 @@ export function setOf(worn: Partial<Record<GearSlot, Item>>, kind: 'plate' | 'le
     const t = it && armourType(it);
     if (!it || (t !== kind && !(kind === 'cloth' && t === 'mail'))) continue;
     const b = bracketOf(it.level);
-    const n = own && (setTier(it) ?? 0) >= 1 ? own.epic : own && b === 5 ? own.own : t === 'mail' ? (b === 5 ? 8 : MAIL_SETS + b) : b;
+    const n = own && (setTier(it) ?? 0) >= 2 ? own.epic : own && b === 5 ? own.own : t === 'mail' ? (b === 5 ? 8 : MAIL_SETS + b) : b;
     out[slot] = n;
   }
   return out;
@@ -321,7 +321,7 @@ function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Re
     const o = f.body.getObjectByName(`${kind}${n}_${slot}`);
     if (!o) continue;
     o.visible = set[slot] === n && (want[slot] === undefined || waiting.has(slot));
-    if (o.visible) coat(f, o, setTier(worn[slot]) === 0 ? classSet(worn[slot]) : undefined);
+    if (o.visible) coat(f, o, setTier(worn[slot]) === 1 ? classSet(worn[slot]) : undefined);
   }
 }
 /** A class's Tier 0.5 set's atlas: its Tier 0 look repainted in WoW's Tier 0.5 colours (scripts/tier05.py), fetched as it's first worn. */

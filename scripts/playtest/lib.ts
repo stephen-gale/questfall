@@ -14,7 +14,7 @@ const gears: any = {};
 export function gear(cls: ClassId, level: number, style: string, how = 'green') {
   const key = [cls, level, style, how].join(); if (gears[key]) return gears[key];
   const worn: any = {}; let seed = 1234;
-  if (how === 'first' || how === 'second') { let id = 1; for (const k of Object.keys(SETS[0][cls].pieces)) { const it = epicItem(cls, k as any, id++, how === 'first' ? 0 : 1); worn[({ one: 'main', orb: 'quiver' } as any)[k] ?? k] = it; } }
+  if (how === 'first' || how === 'second') { let id = 1; for (const k of Object.keys(SETS[1][cls].pieces)) { const it = epicItem(cls, k as any, id++, how === 'first' ? 1 : 2); worn[({ one: 'main', orb: 'quiver' } as any)[k] ?? k] = it; } }
   for (let n = 0; n < 2500; n++) { let it: any; [it, seed] = rollItem(seed, Math.max(1, level - 2), n + 100, how === 'blue' ? 'blue' : 'green', level, cls);
     if (!usable(cls, it, level)) continue;
     for (const sl of slotsFor(it.kind)) { if (sl === 'off' && style !== 'dual') continue; if (!worn[sl]) { worn[sl] = it; break; } } }

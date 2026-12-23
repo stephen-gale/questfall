@@ -12,12 +12,12 @@ import guide from '../../docs/mechanics.md?raw';
 
 const SLOT: Partial<Record<ItemKind, GearSlot>> = { one: 'main', orb: 'quiver' };
 /** The first `n` pieces of a class's set worn: its armour first. */
-function wear(cls: ClassId, n: number, tier: SetTier = 1) {
+function wear(cls: ClassId, n: number, tier: SetTier = 2) {
   const kinds = (Object.keys(EPIC_SETS[cls].pieces) as ItemKind[]).slice(0, n);
   return Object.fromEntries(kinds.map((k, i) => [SLOT[k] ?? k, epicItem(cls, k, i + 1, tier)])) as Partial<Record<GearSlot, Item>>;
 }
 const camp = [...zone(7).camps].filter(c => !c.boss).find(c => { for (let a = 0; a < 16; a++) for (const d of [3, 6, 9, 12]) if (!standable(zone(7), { x: c.x + Math.sin(a / 16 * 6.28) * d, z: c.z + Math.cos(a / 16 * 6.28) * d })) return false; return true; })!;
-function fight(cls: ClassId, pieces: number, spots: [number, number][], tier: SetTier = 1): State {
+function fight(cls: ClassId, pieces: number, spots: [number, number][], tier: SetTier = 2): State {
   const s = newGame(1, 7, { level: 60, xp: 0, cls });
   for (const c of s.camps) { c.status = 'cleared'; c.timer = 999; }
   s.player.pos = { x: camp.x, z: camp.z }; s.player.facing = Math.PI;
@@ -35,7 +35,7 @@ function use(s: State, ability: AbilityId, seconds = 2.2) {
   return { s, events };
 }
 
-const TIERS = [0, 1, 2, 3, 4] as const, AT = [[3, 6], [2, 4, 6], [2, 4, 6], [3, 5], [2, 4, 6]];
+const TIERS = [0, 1, 2, 3, 4, 5] as const, AT = [[3, 6], [3, 6], [2, 4, 6], [2, 4, 6], [3, 5], [2, 4, 6]];
 describe('the class sets', () => {
   it('count the armour and the style’s own weapons, only of your own class’s set', () => {
     for (const cls of CLASSES) {
@@ -44,14 +44,13 @@ describe('the class sets', () => {
       for (let seed = 1; seed < 40; seed++) expect(setOf(rollItem(seed, 55, 1, 'epic', 60, cls)[0])).toBeUndefined();
     }
     // (Some of each: both counted, apart. One found when its set gave less is brought up.)
-    const first = wear('mage', 8, 0), both = kitOf({ ...first, head: epicItem('mage', 'head', 9), chest: epicItem('mage', 'chest', 10) }, 'mage', 60);
-    expect([setCount(both, 'shield', 0), setCount(both, 'shield', 1)]).toEqual([6, 2]);
+    const first = wear('mage', 8, 1), both = kitOf({ ...first, head: epicItem('mage', 'head', 9), chest: epicItem('mage', 'chest', 10) }, 'mage', 60);
+    expect([setCount(both, 'shield', 1), setCount(both, 'shield', 2)]).toEqual([6, 2]);
     // (A piece saved under its set's old name is the same piece under WoW's.)
     const was = { ...epicItem('rogue', 'one', 5), name: 'Nightsting, Fang of the Shadowveil' }; expect(freshPiece(was)).toEqual(epicItem('rogue', 'one', 5));
-    // (One from when Tier 0.5 was Rift I's, an epic, and each set worth what the next is now: the next set's, and only once.)
-    for (const name of ['Hallowed Skirt', 'Virtuous Skirt']) expect(freshPiece({ ...epicItem('priest', 'legs', 6, 1), name })).toEqual(epicItem('priest', 'legs', 6, 1));
-    for (const tier of [1, 2, 3] as const) { const old = { ...epicItem('mage', 'chest', 4, tier), stats: epicItem('mage', 'chest', 4, tier + 1 as SetTier).stats }, up = freshPiece(old); expect(up).toEqual(epicItem('mage', 'chest', 4, tier + 1 as SetTier)); expect(freshPiece(up)).toEqual(up); }
-    const blue = epicItem('mage', 'chest', 4, 0); expect(blue.rarity).toBe('blue'); expect(freshPiece(blue)).toEqual(blue);
+    expect(freshPiece({ ...epicItem('priest', 'legs', 6, 1), name: 'Hallowed Skirt' })).toEqual(epicItem('priest', 'legs', 6, 1));
+    // (One from the hour Tier 0.5 was the blues' set: Tier 0's now.)
+    const blue = epicItem('mage', 'chest', 4, 0); expect(blue.rarity).toBe('blue'); expect(freshPiece(blue)).toEqual(blue); expect(freshPiece({ ...epicItem('mage', 'chest', 4, 1), rarity: 'blue' })).toEqual(blue);
     const now = epicItem('mage', 'head', 9); expect(freshPiece({ ...now, stats: { int: 1 } })).toEqual(now); expect(now.stats.int!).toBeGreaterThan(first.head!.stats.int!);
     const all = kitOf(wear('knight', 9), 'knight', 60);
     expect(setCount(all, 'shield')).toBe(8); expect(setCount(all, 'two')).toBe(7);

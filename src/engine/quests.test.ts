@@ -87,7 +87,7 @@ describe('a run', () => {
     }
     expect(blues + alone).toBeGreaterThan(40); expect(alone).toBeGreaterThan(0); expect(alone).toBeLessThan(blues / 3); expect(epics).toBe(0);
     // Holding every piece: none left.
-    const all = Object.fromEntries(Object.keys(EPIC_SETS.knight.pieces).map(k => [k, EPIC.bracket[1]]));
+    const all = Object.fromEntries(Object.keys(EPIC_SETS.knight.pieces).map(k => [k, EPIC.bracket[2]]));
     expect(epicsLeft('knight', all)).toEqual([]);
     const piece = epicItem('mage', 'chest', 1);
     expect(piece.rarity).toBe('epic'); expect(piece.level).toBe(60); expect(piece.stats.int).toBeGreaterThan(0); expect(usable('mage', piece)).toBe(true);
