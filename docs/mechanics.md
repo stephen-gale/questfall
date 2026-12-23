@@ -2421,7 +2421,7 @@ footpads) carry a torch as well.
 Steve, 2026-12-15, and 2026-12-23 ("There needs to be some logic behind it"): every **rare elite** is one of WoW's own rares or named elites, in
 the zone it's from, in its picture's colours, its name a letter or a word off WoW's (all of them: `docs/rares.md`; `ZONE_RARES` in
 `src/engine/rareList.ts`). A zone whose original has none has none. As a zone is laid out each of its rares is about **half** the time
-(`RARE.up`), at most **4** at once (`RARE.most`), each standing in for one of its kind in one of its camps, never at a boss's lair;
+(`RARE.up`), at most **4** at once (`RARE.most`), each standing in for one of its kind in one of its camps (or of another's, where its own don't camp in the zone), never at a boss's lair;
 once a camp is cleared, one that isn't about may be in it when it comes back. In a Nether Rift each is about three times as often.
 
 A rare is **1 level** above the rest, with **3×** the health and **1.35×** the blows, a third bigger than its kind, with a **silver** winged
@@ -2443,14 +2443,14 @@ away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in t
 | wolf, canyonwolf, silvermane | Pounce, Freezing Howl |
 | boar | Goring Rush, Seeing Red |
 | bear, plaguebear | Ground Slam, Regrowth |
-| lion, lioness | Leap, Mighty Roar |
+| lion, lioness, tiger, panther | Leap, Mighty Roar |
 | vulture | Swoop, Wing Buffet |
 | murloc, tideseer | Aaaaaughibbrgubugbugrguburgle!, Tidal Sweep |
 | kobold, rockcaller | Hot Wax, Get back to work! |
 | trogg | Boulder Slam |
 | zombie, vargul | Bursting Boils, Rise Again |
 | minion, brute, skelmage | Death March, Reaping Arc |
-| banshee | Heartache, Death Wail |
+| banshee, apparition, voidwalker | Heartache, Death Wail |
 | rockelemental | Earthquake, Take Root |
 | satyr, satyrcaster | Fel Fire, Cruel Laughter |
 | furbolg, deadfurbolg | War Stomp, To me, my tribe! |
@@ -2461,33 +2461,43 @@ away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in t
 | worg | Savage Pounce, Howl of the Pack |
 | silithid, silithidreaver, silithidwasp | Hatch, Acid Spit |
 | goblin | Rocket Boost, Goblin Dynamite |
-| centaur | Trample, Great Cleave |
+| centaur, centaurbrute | Trample, Great Cleave |
 | gnoll, gnollbrute | Rending Sweep, Pack, to me! |
 | quilboar | Tusk Rush, Bursting Quills |
-| orc | Warpath, Great Cleave |
+| orc, felguard | Warpath, Great Cleave |
 | foresttroll, foresttrollaxe, sandtroll, icetroll, mosscannibal | Berserker Leap, Berserk |
 | abomination | Bile Burst, Play Rough |
 | cryptfiend | Crypt Venom, Locust Swarm |
 | gargoyle | Stone Slumber, Falling Statue |
 | waterelemental | Pressure Jet, Undertow |
-| makrura | Shearing Claw, Harden Shell |
+| makrura, crab | Shearing Claw, Harden Shell |
 | imp | Fire Bolt, Friends! |
 | owlbeast | Moonfire, Falling Stars |
 | trollhexer, foresttrollhexer, sandtrollhexer | Hex Bolt, Healing Ward |
-| nagacaster, valkyr, airelemental | Lightning Bolt, Whirling Gust |
+| nagacaster, valkyr, airelemental, taurencaster, centaurcaster, gnollmystic, nightelfdruid | Lightning Bolt, Whirling Gust |
 | earthcaller | Rock Shard, Earth Spike |
-| necromancer, duskdoomsayer, worgencaster | Shadow Bolt, Curse of Agony |
-| inquisitor, firebinder, succubus | Fire Blast, Flamestrike |
+| necromancer, duskdoomsayer, worgencaster, orccaster | Shadow Bolt, Curse of Agony |
+| inquisitor, firebinder, succubus, banditmage | Fire Blast, Flamestrike |
 | wyrmkin | Dragonfire Bolt, Dragon's Breath |
 | scalebane | Dragon's Breath, Lunge |
 | golemling, infernal | Inferno, Hurl Flame |
-| crusader, footpad, woodbandit, ironguard, gnome, vrykul, vrykulmaiden, lostone, tauren, worgen | Rush, Cleave |
-| bat, owl, hippogryph, wyvern | Dive, Wing Buffet |
-| strider, zhevra, mammoth, rhino | Trample, Stomp |
+| crusader, footpad, woodbandit, ironguard, gnome, vrykul, vrykulmaiden, lostone, tauren, worgen, buccaneer, nightelf, deathstalker | Rush, Cleave |
+| bat, owl, hippogryph, wyvern, chimaera | Dive, Wing Buffet |
+| strider, zhevra, mammoth, rhino, kodo | Trample, Stomp |
 | frostsaber | Pounce, Feral Rage |
-| borer | Burrowing Quake, Acid Spit |
-| giant, wargolem | Ground Slam, Lumbering Charge |
+| borer, jormungar | Burrowing Quake, Acid Spit |
+| giant, wargolem, harvestgolem, harvestwatcher, gnomestrider | Ground Slam, Lumbering Charge |
 | bogbeast, fencreeper | Entangling Roots, Regrowth |
+| drake, blackdrake | Fireball, Flame Breath |
+| crocolisk, threshadon | Lunge, Death Roll |
+| plaguehound | Plagued Bite, Bloodscent |
+| windserpent | Lightning Breath, Dive |
+| serpent | Venom Spit, Coil Lash |
+| scarab | Horn Toss, Carapace |
+| trex | Crushing Stomp, Primal Roar |
+| plaguebrewer | Vile Flask, Plague Cloud |
+| treant, treantcaster | Thorn Volley, Entangling Roots |
+| faerie | Arcane Bolt, Mana Flare |
 
 ## Rival adventurers
 **Out of the game for now** (Steve, 2026-12-23): `RIVAL.on` in `tuning.ts` is false, which also hides the ranks and their
