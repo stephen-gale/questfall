@@ -103,7 +103,7 @@ const zoomLevel = () => { const z = Number(localStorage.getItem(zoomKey())); ret
 /** Last Stand: the high camera sees only a patch round you, so the world is built and drawn only that far (no view-distance setting). */
 const TOP_SIGHT = 0.9;
 /** From behind you look out over the country, so more of it is built, and camps are already standing further off (m; the engine's `State.wake`). */
-const BEHIND = { sight: 1.4, wake: 80 };
+const BEHIND = { sight: 1.2, wake: 80 };
 const FPS_KEY = 'laststand-fps', fpsEl = $('fps');
 /** Nameplates on every enemy nearby (the default) or only your target's (Settings → Interface → Nameplates). */
 const PLATES_KEY = 'laststand-plates', PLATES = { range: 24, most: 10, named: 4, broken: 1, wide: 112, above: 17, bare: 4, below: 7, cast: 22, debuffs: 18 }; // (named: with more plates than this up, only your target and the rares and outlaws keep their names, the rest stacked close as bare bars, so a big pack doesn't fill the screen (`bare`: its reach above); px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below, and its row of debuffs under that)

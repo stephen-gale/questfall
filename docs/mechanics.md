@@ -988,7 +988,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   come up to 26 m in over the rim): `edgeMountains` in `world.ts`. The forest is oaks, birches and pines (with the odd dead tree, mossy stump or fallen log) where
   you'd see them, and lighter pines deep in the woods, in open glades near the paths and camps (the odd tree within 3 m of them), thickening further off; trees and rocks block movement,
   bushes and grass don't.
-- **Camps:** a camp wakes when you come within **90 m**, far out in the haze (its enemies are simply standing there, no
+- **Camps:** a camp wakes when you come within **50 m**, or **80 m** in the view from behind, which sees further (`CAMP.wake`; `State.wake`, set by the UI from the view) (its enemies are simply standing there, no
   rising in, so they're already there when you see them; the crypt's dead lie on the floor instead). While they wait they
   **pace about their spot**, as in WoW: a slow walk (1.1 m/s) to a point 2.5–7 m from home (so a walk crosses the camp), a pause of 2.5–7.5 s,
   and again (a boss waits still in his lair). They notice you

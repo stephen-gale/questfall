@@ -65,6 +65,8 @@ interface EnemyView {
   // debuffs: the icons over the bar, `order` in the order they went on (at most DEBUFFS_SHOWN) // quest: the sword by its level (one of the quest's mobs)
   /** Animation time saved up while it's far off (its animation is stepped less often there). */
   animDt: number;
+  /** Far off in the view from behind: drawn without its outline. */
+  plain?: boolean;
   flashT: number; last: string; lastPos: THREE.Vector2; deadT: number; spawnT: number; lain: boolean; // lain: was lying on the crypt floor (so it gets up rather than climbing out)
   /** Its own idle and death (its type's, or the Universal Animation Library's: scripts/ual.mjs), and how many blows it
    *  has struck and taken (its attacks and hit reactions take turns), and the attack it's striking with now. */
@@ -673,7 +675,7 @@ export class View {
     // With no shadows from the sun, the soft blob under each figure darkens to stand in for them.
     BLOB_MAT.opacity = q === 'off' ? BLOB.off : BLOB.on; shadeStrength(q === 'off' ? 1 : 0.4); // (and the scenery's: shade.ts)
     for (const b of this.bodies) showOutlines(b.fig.root);
-    for (const v of this.enemies.values()) showOutlines(v.fig.root); // (the mobs' outlines: gfx.ts STANDOUT)
+    for (const v of this.enemies.values()) { showOutlines(v.fig.root); v.plain = false; } // (the mobs' outlines: gfx.ts STANDOUT)
     const sz = this.renderer.getSize(new THREE.Vector2()); this.fitRatio(sz.x, sz.y); this.renderer.setSize(sz.x, sz.y, false);
     this.world?.cover.refresh();
     this.eye.again();
@@ -1318,6 +1320,7 @@ export class View {
       // sight since the view went further cost little: at that size nobody sees the difference.)
       v.animDt += dt;
       const far = Math.hypot(x - this.camera.position.x, z - this.camera.position.z), every = far > 75 ? 4 : far > 45 ? 2 : 1;
+      { const plain = this.cameraMode === 'behind' && far > (v.plain ? 40 : 44); if (plain !== !!v.plain) { v.plain = plain; if (plain) v.fig.root.traverse(o => { if (o.userData.outline) o.visible = false; }); else showOutlines(v.fig.root); } } // (an outline there is finer than a pixel, and as dear as the mob)
       if (v.fig.root.visible && (this.frameN + e.id) % every === 0) { v.fig.mixer.update(v.animDt); v.animDt = 0; } // (off the screen, not at all: caught up as it comes on, below)
       v.flashT = Math.max(0, v.flashT - realDt);
       const shine = e.state === 'dead' && v.flashT <= 0 && (!!e.loot?.length || !!e.items?.length) && v.deadT >= 0.6; // (a body with loot in it glows, pulsing)
@@ -1710,7 +1713,7 @@ export class View {
   setCamera(mode: 'behind' | 'top') {
     if (mode === this.cameraMode) return;
     this.cameraMode = mode; this.camYaw = this.heading = this.player.root.rotation.y; this.yawVel = 0; this.turning = false; this.offT = 0; this.looked = false;
-    HAZE.on.value = mode === 'behind' ? 1 : 0; this.lightKey = '';
+    HAZE.on.value = mode === 'behind' ? 1 : 0; this.lightKey = ''; this.eye.small = mode === 'behind';
     this.eye.again();
   }
   /** How far out the camera sits: 1 as designed, less is closer (1 / Settings → Zoom). */
