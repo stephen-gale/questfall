@@ -1348,7 +1348,7 @@ async function start() {
           <div><span>Damage taken</span><b>−${armourCut}%</b></div></div>
       </div>
       ${from === 'pause' ? '<button id="skbtn" class="wide alt">Skill loadout</button>' : ''}
-      <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(getStats().earned).earned} / ${ACHIEVEMENTS.length}</small></button><button id="colbtn" class="alt">Collections <small>${(profile.looks ?? []).length} / ${ARMOUR_SLOTS.length * BRACKETS_OF[profile.cls].length}</small></button></div>
+      <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(getStats().earned).earned} / ${ACHIEVEMENTS.length}</small></button><button id="colbtn" class="alt">Collections <small>${collections().reduce((t, c) => t + c.have, 0)} / ${collections().reduce((t, c) => t + c.all, 0)}</small></button></div>
       <button id="back">Back</button>`, true, refresh);
     $('skbtn')?.addEventListener('click', () => skillsScreen('character'));
     $('achbtn').addEventListener('click', () => achievementScreen(from));
@@ -1403,18 +1403,29 @@ async function start() {
   /** Achievements earned but not yet looked at (Steve, 2026-12-21): they and their category glow gold the next time
    *  Achievements is opened (the category opened), and the Character screen's Achievements button glows till then. */
   const unseenAch = new Set<string>();
-  /** Collections (Steve, 2026-12-18), beside Achievements: every transmog look there is for your class, the ones
-   *  you've collected in colour, the rest dark; more kinds of collection to come under it. */
-  const collectionsScreen = (from: 'home' | 'pause' = charFrom) => {
-    statsBtn.classList.add('hidden');
+  /** Collections (Steve, 2026-12-18), beside Achievements: a tab a kind (a new kind is another entry here), what you've
+   *  collected in colour, the rest dark. */
+  interface Collection { id: string; name: string; have: number; all: number; body: () => string; wire?: () => void }
+  const collections = (): Collection[] => {
     const mat = ARMOUR_OF[profile.cls], names = BRACKETS_OF[profile.cls];
     const look = (sl: GearSlot, b: number): Item => ({ id: 0, kind: sl as Item['kind'], name: `${names[b]} ${KIND_NAMES[sl as Item['kind']]}`, level: b * 5 + 1, suffixes: [], stats: {}, ...(mat !== 'plate' ? { material: mat } : {}) });
-    const have = (profile.looks ?? []).length, all = ARMOUR_SLOTS.length * names.length;
+    return [
+      // Every transmog look there is for your class.
+      { id: 'looks', name: 'Appearances', have: (profile.looks ?? []).length, all: ARMOUR_SLOTS.length * names.length, body: () => `<small class="hint">Every armour look you pick up is yours for good, even once the piece is sold. Wear them at the blacksmith in your city.</small>
+        <div class="cols">${ARMOUR_SLOTS.map(sl => { const got = looksFor(profile, sl);
+          return `<div class="colrow"><small>${SLOT_NAMES[sl]} <b>${got.length} / ${names.length}</b></small><div>${names.map((n, b) => `<span class="slot colitem${got.includes(b) ? '' : ' missing'}" aria-label="${esc(n)}${got.includes(b) ? '' : ' (not collected)'}">${itemIcon(look(sl, b), 44)}</span>`).join('')}</div></div>`; }).join('')}</div>` },
+    ];
+  };
+  let colTab = 'looks';
+  const collectionsScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
+    statsBtn.classList.add('hidden');
+    const all = collections(), c = all.find(x => x.id === colTab) ?? all[0];
     show(`<button id="colclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Collections</h1>
-      <h2>Appearances <small>${have} / ${all}</small></h2><small class="hint">Every armour look you pick up is yours for good, even once the piece is sold. Wear them at the blacksmith in your city.</small>
-      <div class="cols">${ARMOUR_SLOTS.map(sl => { const got = looksFor(profile, sl);
-        return `<div class="colrow"><small>${SLOT_NAMES[sl]} <b>${got.length} / ${names.length}</b></small><div>${names.map((n, b) => `<span class="slot colitem${got.includes(b) ? '' : ' missing'}" aria-label="${esc(n)}${got.includes(b) ? '' : ' (not collected)'}">${itemIcon(look(sl, b), 44)}</span>`).join('')}</div></div>`; }).join('')}</div>
-      <button id="back">Back</button>`, true);
+      ${all.length > 1 ? `<div class="tabs shoptabs" style="grid-template-columns: repeat(${all.length}, 1fr)">${all.map(x => `<button class="${x === c ? 'on' : 'alt'}" data-col="${x.id}">${x.name}</button>`).join('')}</div>` : ''}
+      <h2>${c.name} <small>${c.have} / ${c.all}</small></h2>${c.body()}
+      <button id="back">Back</button>`, true, refresh);
+    overlay.querySelectorAll<HTMLElement>('[data-col]').forEach(el => el.addEventListener('click', () => { colTab = el.dataset.col!; collectionsScreen(from, true); }));
+    c.wire?.();
     $('colclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => characterScreen(from));
   };
