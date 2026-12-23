@@ -30,7 +30,7 @@ export function character(cls: ClassId, level: number, style: string, seed: numb
   s.opened = true; setStyle(s, style as any); s.player.hp = s.player.maxHp = mods(s).maxHp; s.player.rage = 0; return s;
 }
 /** What a player going into a rift of this tier would wear: the set the ten before gave, by its place in EPIC.budget; Tier 0 going into the first. */
-export const bestFor = (tier: number) => `set${tier < 5 ? 0 : tier <= 10 ? 1 : tier <= 20 ? 2 : tier <= 30 ? 3 : 4}`;
+export const bestFor = (tier: number) => `set${tier < 5 ? 0 : tier <= 10 ? 1 : Math.ceil(tier / 10)}`;
 const D = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.z - b.z);
 const bad = (n: unknown) => typeof n === 'number' && !Number.isFinite(n);
 export interface Note { t: number; what: string; at?: Vec; more?: string }

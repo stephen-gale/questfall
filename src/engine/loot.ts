@@ -320,7 +320,7 @@ const DROPS: Record<ClassId, [ItemKind, number][]> = {
 /** The class sets, thirteen a class, one piece of each kind it wears, item level 60, fixed stats (`budget` × a green's points,
  *  by set) and bonuses for wearing enough of one (sets.ts). WoW's Tier 0 is the set of levels 50 to 60 (Steve 2026-12-23):
  *  its pieces are the blues that drop from level `from` (rollItem). The rest are epics, only from Nether Rifts' guardians, a set
- *  every ten rifts: Tier 0.5 from Rift I, 1 from X, 2 from XX, 2.5 from XXX, 3 from XL, then Outland's (4 to 6) from L and Northrend's (7 to 10) from LXXX to CX (RIFT_LOOT). A piece you hold (worn, in the bag
+ *  every ten rifts: Tier 0.5 from Rift 1, 1 from 10, 2 from 20, 2.5 from 30, 3 from 40, then Outland's (4 to 6) from 50 and Northrend's (7 to 10) from 80 to 110 (RIFT_LOOT). A piece you hold (worn, in the bag
  *  or picked up this run) is out of the pool, so none drops twice. `bracket`: the class each counts as, above the greens'. */
 export const EPIC = { level: 60, from: 50, budget: [1.5, 2, 2.4, 2.9, 3.5, 4.2, 5, 5.9, 6.9, 8, 9.2, 10.5, 12], bracket: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18] };
 interface SetDef { name: string; pieces: Partial<Record<ItemKind, { name: string; weapon?: WeaponType }>> }

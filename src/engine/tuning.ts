@@ -1350,9 +1350,9 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
  *  floor has given `floor` of it the arrow leads on to the next one's portal (open from the start), `gate` m of walking
  *  from where you step out; you step in within `step` m. Nothing killed in a rift comes back (`gone` s).
  *  How hard (`tiers` of them, picked before going in): each tier's mobs have `hp` × the last's health and hit `hit` × as hard,
- *  up to tier `steep` (meant to be too much in Tier 0, the rares, and to be had in Tier 0.5), then the second of each a tier (X to be had in the whole of that set, Steve 2026-12-23: X is where the next one is),
- *  and past `late` the third: a new set every ten (Steve 2026-12-23), XX to be had in X's, XXX in XX's and XL in XXX's;
- *  past `far` the fourth, as Outland's and Northrend's sets (L to CX) make you stronger more slowly.
+ *  up to tier `steep` (meant to be too much in Tier 0, the rares, and to be had in Tier 0.5), then the second of each a tier (10 to be had in the whole of that set, Steve 2026-12-23: 10 is where the next one is),
+ *  and past `late` the third: a new set every ten (Steve 2026-12-23), 20 to be had in 10's, 30 in 20's and 40 in 30's;
+ *  past `far` the fourth, as Outland's and Northrend's sets (50 to 110) make you stronger more slowly.
  *  Where you step out: `clear` m off any camp, `town` off the settlement, the best of `tries` places for mobs within
  *  `reach` m of walking. The guardian comes out `near` m off you; the portal home has to be `away` m clear of you before it
  *  takes you. In the city the rift stands by the Wizard's Sanctum, `tap` m its reach. */
