@@ -45,6 +45,9 @@ describe('the class sets', () => {
     // (Some of each: both counted, apart. One found when its set gave less is brought up.)
     const first = wear('mage', 8, 0), both = kitOf({ ...first, head: epicItem('mage', 'head', 9), chest: epicItem('mage', 'chest', 10) }, 'mage', 60);
     expect([setCount(both, 'shield', 0), setCount(both, 'shield', 1)]).toEqual([6, 2]);
+    // (A piece saved under its set's old name is the same piece under WoW's.)
+    const was = { ...epicItem('rogue', 'one', 5), name: 'Nightsting, Fang of the Shadowveil' }; expect(freshPiece(was)).toEqual(epicItem('rogue', 'one', 5));
+    expect(freshPiece({ ...epicItem('priest', 'legs', 6, 0), name: 'Hallowed Skirt' })).toEqual(epicItem('priest', 'legs', 6, 0));
     const now = epicItem('mage', 'head', 9); expect(freshPiece({ ...now, stats: { int: 1 } })).toEqual(now); expect(now.stats.int!).toBeGreaterThan(first.head!.stats.int!);
     const all = kitOf(wear('knight', 9), 'knight', 60);
     expect(setCount(all, 'shield')).toBe(8); expect(setCount(all, 'two')).toBe(7);

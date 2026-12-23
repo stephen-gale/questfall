@@ -141,7 +141,7 @@ describe('Nether Rifts', () => {
     expect(mobs(5) / mobs(1)).toBeCloseTo(riftHealth(5), 1); expect(riftBlow(5)).toBeGreaterThan(3);
   });
 
-  it('leaves pieces of the first set from I and the bigger set only from V, never one you hold', () => {
+  it('leaves pieces of the first set from I to IX and of the bigger one at X, never one you hold', () => {
     const drops = (tier: number, n: number, have = {}) => {
       const out: Item[] = [];
       for (let k = 0; k < n; k++) {
@@ -151,12 +151,12 @@ describe('Nether Rifts', () => {
       }
       return out;
     };
-    const one = drops(1, 40), five = drops(5, 40);
+    const one = drops(1, 40), nine = drops(9, 20), ten = drops(10, 20);
     expect(one.length).toBeGreaterThan(3); expect(one.length).toBeLessThan(20); expect(one.every(i => setTier(i) === 0)).toBe(true);
-    expect(five.some(i => setTier(i) === 1)).toBe(true); expect(five.some(i => setTier(i) === 0)).toBe(true);
-    expect(drops(4, 25).every(i => setTier(i) === 0)).toBe(true);
+    expect(nine.length).toBeGreaterThan(3); expect(nine.every(i => setTier(i) === 0)).toBe(true);
+    expect(ten.length).toBeGreaterThan(3); expect(ten.every(i => setTier(i) === 1)).toBe(true);
     const all = Object.fromEntries(Object.keys(EPIC_SETS.knight.pieces).map(k => [k, EPIC.bracket[0]]));
-    expect(drops(1, 15, all)).toEqual([]);
+    expect(drops(1, 15, all)).toEqual([]); expect(drops(10, 15, all).length).toBeGreaterThan(1);
   }, 60000);
 
   it('home by the Hearthstone it waits as it is; back in, the same floor and bar; or a new one', () => {
