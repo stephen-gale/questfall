@@ -278,6 +278,7 @@ zones). Greens drop from two below the quest level up to five above that.
   | Ogre Hides | collect | 2 ogre hides | the forest's ogres (bruisers and twinmages) | 80% | 260 |
   | Bat Wings | collect | 10 bat wings | the haunted woods' bats (Gloomfang Bats and Pallid Nightwings) | 60% | 260 |
   | Orcish War Beads | collect | 8 war beads | orcs (the swamp's, the dragon peaks' and Ashen Vale's) | 55% | 260 |
+  | The Sharp End | collect | 6 wyvern stings | Ragwing Wyverns (Stonetalon, Thousand Needles) | 65% | 260 |
   | Written in Iron | collect | 6 golem runes | Deepforge Golems (Searing Gorge, the Burning Steppes, Blackrock Deeps, Uldamon, the Badlands, Darkshore) | 65% | 260 |
   | Petals with Teeth | collect | 8 lasher petals | Thornpetal Lashers (Un'Goro, the Wailing Caves, Maraudan, Dire Mawl East) | 60% | 260 |
   | Harder than Stone | collect | 8 borer plates | Stonemaw Borers (Maraudan, Silithus, Un'Goro, Desolace, Ragefire Cavern, the Sunken Temple) | 60% | 260 |
@@ -453,6 +454,7 @@ zones). Greens drop from two below the quest level up to five above that.
   | Silence the Bonecallers | slay | slay 8 mages | the crypt's skeleton mages | every kill | 200 |
   | Gnawing Hunger | slay | slay 12 ghouls | the crypt's ghouls | every kill | 200 |
   | Shadows of the Sentinels | slay | slay 12 sentinels | Moonwood's night elf sentinels | every kill | 200 |
+  | Shadows on the Cliffs | slay | slay 8 wyverns | Ragwing Wyverns | every kill | 200 |
   | Break the Mould | slay | break 6 golems | Deepforge Golems | every kill | 200 |
   | Weeding | slay | slay 8 lashers | Thornpetal Lashers | every kill | 200 |
   | The Ground Moves | slay | slay 8 borers | Stonemaw Borers | every kill | 200 |
@@ -2446,6 +2448,7 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Furbolg Ravager | 230 | 15 | 1 s | 4 | Moonwood's furbolgs, in dens: hunched brown bear-folk with teal-and-orange feathers behind the ears, a claw necklace and a spiked wooden club, brought down overhead (1.9 m). Hitting it interrupts it |
 | Rotpelt Furbolg | 230 | 15 | 1 s | 4 | Fellwood's corrupted furbolgs, as Felwood's Deadwood tribe (2026-12-17): the Ravager in dark grey-brown fur with fel-green trim (`furbolg-deadwood`). |
 | Furbolg Totemcaller | 140 | 14 | 1.05 s | 4 | The furbolgs' shamans, a crest of feathers and a totem staff with a green crystal, in the later dens: keep about 9 m away and hurl lightning. Hitting it interrupts it |
+| Ragwing Wyvern | 260 | 17 | 0.95 s | 5 | Stonetalon's and Thousand Needles' wild wyverns, as WoW's Pridewing and Highperch: a spotted lion with a dark mane and a pale snarling face, torn bat's wings held high, a ringed scorpion's tail arched over its back. Rears up, then lunges with jaws and claws, 2 m. Can't be interrupted |
 | Deepforge Golem | 330 | 21 | 1.25 s | 6 | The Blackrock dwarves' war golems and Uldamon's stone keepers, as WoW's: a dwarf king's face carved low between great shoulders, a slab of a beard, huge square hands, thick riveted soles, glowing rune bands. Copper in Searing Gorge, black in the Burning Steppes, blue iron in Blackrock Deeps, pale stone elsewhere. Lifts both fists, then brings them down in front, 2.4 m. Can't be interrupted |
 | Thornpetal Lasher | 160 | 13 | 0.95 s | 4 | Walking man-eating orchids, as WoW's bloodpetals and lashers: a ribbed stalk on splayed roots, four big petals round a burst of spikes, two thorny vine arms. Crimson and magenta; green in the Wailing Caves, gold in Maraudan. Draws both vines up, then whips them down in front, a wide sweep of 2.2 m. Hitting it interrupts it |
 | Stonemaw Borer | 210 | 15 | 1 s | 4 | Burrowing worms, as WoW's borers and dredge strikers: reared up from a ringed tail, pale plates down the front, a beaked face under a pointed cowl. Slate; red in Ragefire Cavern, teal in the Sunken Temple, green in Desolace. Coils back, then stabs from 2.2 m. Hitting it interrupts it |
@@ -2580,6 +2583,11 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Arcanist Doane | 1100 | 23 | 1.1 s | 60 | Scarlet Abbey Library's guardian. **Arcane Explosion** (4 m all round, 1× a blow, 1.3 s to come, every 9 s); **Detonation** (7 m all round, 1.8× a blow, 2.6 s to come, every 17 s); **Guards** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | High Inquisitor Whitemayne | 1150 | 23 | 1.1 s | 60 | Scarlet Abbey Cathedral's guardian. **Holy Smite** (a 2 s cast, 1.5×, every 9 s); **Heal** (below 60% health, a 2.8 s cast for 6% of it back, every 22 s); **Arise, My Champion** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | Darkmaster Gandeling | 1200 | 25 | 1.1 s | 60 | Scholomanse's guardian. **Shadow Bolt** (a 2 s cast, 1.5×, every 9 s); **Harsh Lesson** (5 m all round, 1.2× a blow, 1.6 s to come, every 12 s); **Rise!** (3 run in at 70%, 35% health). Blows can't be interrupted |
+| Gath'Ilzog | 1400 | 26 | 1.05 s | 60 | Redridge Hills's guardian. **Shield Rush** (from 5 m or further, 1.2×, every 12 s); **Sundering Blow** (4 m all round, 1.3× a blow, 1.4 s to come, every 10 s); **To the Keep!** (3 run in at 70%, 35% health). Blows can't be interrupted |
+| Chieftain Nek'rosk | 1400 | 29 | 1.2 s | 60 | The Wetlands's guardian. **Long Cut** (5.5 m all round, 1.3× a blow, 1.6 s to come, every 10 s); **Battle Shout** (below 35% health: 1.3× as hard and as fast); **Clan Horn** (3 run in at 65%, 35% health). Blows can't be interrupted |
+| Warlord Krom'zer | 1350 | 28 | 1.05 s | 60 | The Barrens's guardian. **Lance Charge** (from 6 m or further, 1.3×, every 10 s); **Trample** (4.5 m all round, 1.1× a blow, 1.4 s to come, every 12 s); **Battle Shout** (below 30% health: 1.25× as hard and as fast); **War Horn** (2 run in at 65%, 35% health). Blows can't be interrupted |
+| Mug'thul | 1550 | 32 | 1.35 s | 60 | Alterrac Mountains's guardian. **Ground Slam** (5.5 m all round, 1.3× a blow, 1.7 s to come, every 11 s); **Crown of Will** (a 2 s cast, 1.3×, every 13 s); **Obey!** (2 run in at 65%, 35% health). Blows can't be interrupted |
+| King Gordokk | 1550 | 34 | 1.4 s | 60 | Dire Mawl North's guardian. **Berserker Charge** (from 5.5 m or further, 1.2×, every 13 s); **War Stomp** (6 m all round, 1.2× a blow, 1.7 s to come, every 11 s); **Mortal Strike** (below 30% health: 1.3× as hard and as fast); **Guards!** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
 | The Tyrant King | 1450 | 34 | 1.45 s | 60 | Un'Gora Crater's boss: the oldest devilsaur in the crater, a Tyrant Devilsaur drawn 6.2 m tall, a slow sweeping bite (4 m); two velociraptors rise with him. Can't be interrupted |
