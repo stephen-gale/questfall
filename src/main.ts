@@ -45,7 +45,8 @@ import { IDENTITY, SKILLS, skillOf, type GroundDef, type Skill } from './engine/
 import { KODO_COATS, figureOf, loadModels, type ModelKey } from './ui/models';
 import { randomName } from './ui/famousNames';
 import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
-import { View, LOOT_COLOURS, coatOf, enemyFigure, enemyModel, enemyReady, idleClip, questMob } from './ui/view';
+import { rankName, rivalName, RIVALS, typeOfRival, type Rival } from './engine/rivals';
+import { View, shapeOf, LOOT_COLOURS, coatOf, enemyFigure, enemyModel, enemyReady, idleClip, questMob } from './ui/view';
 import { LIGHT, setNight } from './ui/light';
 import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStandout, saveGfx, type Gfx } from './ui/gfx';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
@@ -1322,6 +1323,10 @@ async function start() {
   /** The Knight's styles, by the slot whose Equip button picks it (shield first: known from level 1). */
   const STYLE_OF: Partial<Record<GearSlot, Style>> = { shield: 'shield', two: 'two', off: 'dual' };
   const STYLE_USES: Record<ClassId, Record<Style, GearSlot[]>> = Object.fromEntries(CLASSES.map(c => [c, CLASS_UI[c].uses])) as Record<ClassId, Record<Style, GearSlot[]>>;
+  /** "Orc Warrior", for a rival. */
+  const rivalKind = (r: Rival) => `${RACE_NAMES[r.race]} ${RIVALS[typeOfRival(r)].label}`;
+  /** Your rank, by your Honourable Kills. */
+  const honours = () => profile.recent?.honour ?? 0, honourRank = () => rankName(honours());
   const characterScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     charFrom = from;
     statsBtn.classList.add('hidden');
@@ -1336,7 +1341,7 @@ async function start() {
     const armourCut = Math.round((1 - defence(s, s.level)) * 100);
     show(`<button id="chclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Character</h1>
       <div class="doll"><div class="col">${LEFT.map(sl => slot(sl)).join('')}</div>
-        <div class="figure"><canvas class="knight" id="doll3d"></canvas><b class="cname">${esc(nameOf(profile))}</b><b class="lvlline">Level ${s.level} ${RACE_NAMES[raceOf(profile)]} ${CLASS_NAMES[profile.cls]}</b>${xpBar()}</div>
+        <div class="figure"><canvas class="knight" id="doll3d"></canvas><b class="cname">${honourRank() ? `${honourRank()} ` : ''}${esc(nameOf(profile))}</b><b class="lvlline">Level ${s.level} ${RACE_NAMES[raceOf(profile)]} ${CLASS_NAMES[profile.cls]}</b>${honours() ? `<b class="lvlline honour">${honours()} Honourable Kill${honours() === 1 ? '' : 's'}</b>` : ''}${xpBar()}</div>
         <div class="col">${RIGHT.map(sl => slot(sl)).join('')}</div></div>
       <div class="wslots">${WEAPON_ROW[profile.cls].filter(sl => (sl !== 'two' || profile.level >= STYLE_LEVEL.two && sk().includes('two')) && (sl !== 'off' || profile.level >= styleLevel(profile.cls, 'dual') && sk().includes('dual')) && (sl !== 'quiver' || profile.level >= QUIVER_LEVEL && sk().includes('quiver')) || profile.worn[sl]).map(sl => { const st = isRanged(profile.cls) ? undefined : (profile.cls === 'rogue' || profile.cls === 'druid') && sl === 'main' ? 'shield' : profile.cls === 'paladin' && sl === 'main' ? undefined : STYLE_OF[sl], can = !!st && stylesOf(s.kit, s.level, sk()).includes(st);
         return `<div class="wstyle${STYLE_USES[profile.cls][style].includes(sl) ? ' on' : ''}"><small>${sl === 'quiver' ? CLASS_UI[profile.cls].quiver ?? SLOT_NAMES[sl] : profile.cls === 'druid' && (sl === 'main' || sl === 'two') ? styleName('druid', sl === 'main' ? 'shield' : 'two') : SLOT_NAMES[sl]}</small><div>${slot(sl, 52)}</div>${st ? `<button class="equip${st === style ? ' using' : ''}" data-style="${st}" ${can && st !== style ? '' : 'disabled'}>${st === style ? 'Equipped' : 'Equip'}</button>` : ''}</div>`; }).join('')}</div>
@@ -2132,21 +2137,22 @@ async function start() {
   const tface = new TargetFace($('tgtcv') as HTMLCanvasElement);
   const tgtQuest = $('tgtquest'); tgtQuest.innerHTML = gameIcon('strike');
   let tgtKey = '';
+  const foeName = (e: State['enemies'][number]) => e.rival ? rivalName(e.rival) : e.rare ?? e.named ?? ENEMY_NAMES[e.type];
   const drawTarget = (e: State['enemies'][number] | undefined) => {
     targetEl.hidden = !e || state.phase !== 'fight';
     if (!e) return;
-    const k = `${e.id}|${e.type}`;
-    if (k !== tgtKey && enemyReady(e.type, coatOf(e), !!e.rare)) { // (its portrait once its model's in)
+    const shape = shapeOf(e), k = `${e.id}|${shape}`;
+    if (k !== tgtKey && enemyReady(shape, coatOf(e), !!e.rare)) { // (its portrait once its model's in)
       tgtKey = k;
-      tface.show(`${e.type}|${coatOf(e)}|${e.rare ? 1 : 0}`, () => enemyFigure(e.type, coatOf(e), !!e.rare), idleClip(e.type));
-      tgtName.textContent = e.rare ?? e.named ?? ENEMY_NAMES[e.type];
+      tface.show(`${shape}|${coatOf(e)}|${e.rival?.seed ?? ''}|${e.rare ? 1 : 0}`, () => enemyFigure(shape, coatOf(e), e.rival, e.level, !!e.rare), idleClip(shape));
+      tgtName.textContent = foeName(e);
       targetEl.classList.toggle('elite', e.camp === 0 || isBoss(e.type) || !!e.rare || !!e.lead);
       targetEl.classList.toggle('rare', !!e.rare); // (a rare elite: the dragon in silver)
     }
     tgtQuest.hidden = !questMob(state, e); // (one you need for a quest: the quest sword over its portrait's top left, as by its health bar)
     const c = con(e.level, state.level);
     tgtLvl.textContent = c === 'skull' ? '??' : String(e.level); tgtLvl.className = `con ${c}`;
-    tgtName.className = `${PASSIVE.includes(e.type) ? 'neutral' : `con ${c}`}${(e.rare ?? e.named ?? ENEMY_NAMES[e.type]).length > 13 ? ' long' : ''}`; // (its name in its level's colour, as the level: white in range, green below, red above; yellow for those that leave you be, as WoW's)
+    tgtName.className = `${PASSIVE.includes(e.type) ? 'neutral' : e.rival ? 'rival' : `con ${c}`}${foeName(e).length > 13 ? ' long' : ''}`; // (its name in its level's colour, as the level: white in range, green below, red above; yellow for those that leave you be, as WoW's; a rival's always red)
     tgtFill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
     tgtHp.textContent = `${Math.max(0, Math.ceil(e.hp))} / ${e.maxHp}`;
     // Its debuffs under its health, as over its bar (Rend, Sunder Armour; the Archer's Poison Sting, Hunter's Mark).
@@ -2218,9 +2224,9 @@ async function start() {
     for (const [id, t] of broken) if ((state.tick - t) * TICK > PLATES.broken) broken.delete(id);
     const up = (e: State['enemies'][number]) => e.state !== 'dead' && e.state !== 'lying' && e.state !== 'spawn';
     const near = state.phase !== 'fight' ? [] : state.enemies
-      .filter(e => up(e) && (e === tgt || (platesAll() && Math.hypot(e.pos.x - me.x, e.pos.z - me.z) < PLATES.range)))
+      .filter(e => up(e) && !(e.rival?.cls === 'rogue' && e.state === 'idle') && (e === tgt || (platesAll() && Math.hypot(e.pos.x - me.x, e.pos.z - me.z) < PLATES.range)))
       .map(e => ({ e, d: e === tgt ? -1 : Math.hypot(e.pos.x - me.x, e.pos.z - me.z) })).sort((x, y) => x.d - y.d).slice(0, PLATES.most);
-    const bare = (e: State['enemies'][number]) => near.length > PLATES.named && e !== tgt && !e.rare && !e.named && !e.lead;
+    const bare = (e: State['enemies'][number]) => near.length > PLATES.named && e !== tgt && !e.rare && !e.named && !e.lead && !e.rival;
     const shown: { e: State['enemies'][number]; at: { x: number; y: number } }[] = [];
     // Stacked as WoW's: nearest (your target first) where it stands, each further one lifted clear of those placed.
     const placed: { x: number; t: number; b: number }[] = [];
@@ -2243,11 +2249,11 @@ async function start() {
       const o = shown[i];
       pl.el.hidden = !o;
       if (!o) return;
-      const { e, at } = o, c = con(e.level, state.level), name = e.rare ?? e.named ?? ENEMY_NAMES[e.type], k = `${e.id}|${name}|${e.level}|${c}|${e === tgt}`;
+      const { e, at } = o, c = con(e.level, state.level), name = foeName(e), k = `${e.id}|${name}|${e.level}|${c}|${e === tgt}`;
       if (k !== pl.key) {
         pl.key = k; pl.nm.textContent = name;
         pl.lv.className = `lv ${c}`; pl.lv.innerHTML = c === 'skull' ? gameIcon('skull') : String(e.level);
-        pl.el.classList.toggle('neutral', PASSIVE.includes(e.type));
+        pl.el.classList.toggle('neutral', PASSIVE.includes(e.type)); pl.el.classList.toggle('rival', !!e.rival);
         pl.el.classList.toggle('elite', !e.rare && (!!e.lead || e.camp === 0 || isBoss(e.type))); pl.el.classList.toggle('rare', !!e.rare);
         pl.el.classList.toggle('tgt', e === tgt);
       }
@@ -2435,6 +2441,9 @@ async function start() {
               learnQueue.push(...learnedAt(e.level));
               if (!profile.talentCard && pointsAt(e.level) > 0) { const c = talentsCard(); if (c) learnQueue.push(c); } }
             if (e.type === 'chest') showBanner('Treasure chest', e.item.rarity === 'blue' || e.item.rarity === 'epic' ? `<span class="${e.item.rarity}">${esc(e.item.name)}</span>` : `<span style="color:#3ee03a">${esc(e.item.name)}</span>`);
+            if (e.type === 'rival') { showBanner(esc(rivalName(e.who)), `<span class="nw">Level ${e.level} ${rivalKind(e.who)}<br>${FACTIONS.horde.name}</span>`); sfx.voice(`rival_${e.who.race}`, 'a'); }
+            if (e.type === 'honour') { profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); if (e.rank) showBanner(e.rank, `<span class="nw">Rank gained<br>${e.kills} Honourable Kill${e.kills === 1 ? '' : 's'}</span>`); else showBanner('Honourable Kill', esc(rivalName(e.who))); sfx.learn(); }
+            if (e.type === 'gloat') feed(`${esc(e.who.name)} laughs at you.`);
             if (e.type === 'tamed') { profile.pet = e.family; saveProfile(profile); sfx.learn(); showBanner(`${PET_FAMILIES[e.family].name} ${PET_FAMILIES[e.family].demon ? 'bound' : 'tamed'}`, PET_FAMILIES[e.family].trait); setTimeout(keepRun, 0); }
             if (e.type === 'release') { sfx.release(); setTimeout(keepRun, 0); }
             if (e.type === 'revive') { sfx.revive(); showBanner('Resurrected'); setTimeout(keepRun, 0); }

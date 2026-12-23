@@ -240,6 +240,48 @@ COATS = {
         (dict(hue=(0, 28), sat=(.3, 1), val=(0, .5)), ['041206', '14481c', '34883a', '80c860'], 1.7),
         (dict(hue=(5, 30), sat=(.6, 1), val=(.5, 1)), ['8a3a08', 'e08a20', 'fcd050', 'fff0a0'], 1),
         (dict(hue=(29, 60), sat=(.3, 1)), ['3a3a10', '98983c', 'dcdc80'], 1.2)]),
+    # Northrend's (Steve, 2026-12-23), after their Wrath pictures. Old Crystalbark: grey-brown bark, violet leaves and lilac crystal.
+    'crystalbark': ('treant', [
+        (dict(hue=(160, 210), sat=(.2, 1)), ['7a2a9c', 'd878f4', 'ffe0ff'], 1),
+        (dict(val=(0, .42)), ['0e0a14', '4a1c7c', '7c34b8', 'a45ce0'], 1.9),
+        (dict(), ['2a2024', '6c5a5c', 'a8948c', 'd4c4ba'], 1)]),
+    # Perobas: grey fur, brown leather.
+    'perobas': ('worgen', [
+        (dict(hue=(205, 250), sat=(.2, 1)), ['14161a', '4a4e56', '868c94', 'c4c8cc'], 1.35),
+        (dict(hue=(255, 300), sat=(.35, 1), val=(0, .55)), ['1e1008', '6a3c1c', 'a86c38'], 1.6)]),
+    # Thel'zan: violet robes, pale bone, dull gold.
+    'thelzan': ('araj', [
+        (dict(hue=(330, 14), sat=(.5, 1)), ['140c28', '46327c', '8068b8'], 1),
+        (dict(hue=(15, 55), sat=(.05, .45), val=(.4, 1)), ['3a4430', '98a47c', 'd8dcb8', 'f4f4dc'], 1),
+        (dict(hue=(190, 230), sat=(.4, 1)), ['0a3a4c', '30a8b8', 'b0f4f4'], 1)]),
+    # Ursoc: raw red-brown hide.
+    'ursoc': ('bear', [(dict(hue=(8, 45), sat=(.2, 1)), ['1c0606', '5c1a14', '943428', 'c0644c'], 1.15)]),
+    # Drakuru: teal skin, brown plate, an orange crest.
+    'drakuru': ('mossflayer', [
+        (dict(hue=(8, 24), sat=(.55, 1), val=(.35, 1)), ['7a2008', 'd85c1c', 'ffa04c'], 1.3),
+        (dict(hue=(60, 130), sat=(.3, 1)), ['3c1c0c', '7c4424', 'b07848'], 1),
+        (dict(hue=(25, 59), sat=(.08, .5), val=(.2, .85)), ['04201e', '125048', '2c8878', '6cc0a8'], 1.1)]),
+    # King Krush: leaf green, dark-striped, a pale belly.
+    'krush': ('trex', [
+        (dict(hue=(345, 28), sat=(.5, 1), val=(.3, 1)), ['0c2004', '2c5c0c', '62981c', 'a4cc3c'], .95),
+        (dict(hue=(28, 60), sat=(.1, .5), val=(.45, 1)), ['5c5c34', 'a8a870', 'dcdcac', 'f0f0d0'], .95)]),
+    # The Time-Lost Proto-Drake: tarnished gold, dusky pink wings.
+    'timelost': ('drake', [
+        (dict(hue=(8, 45), sat=(0, .62), val=(.42, 1)), ['4c241c', 'a4684c', 'd09c78', 'ecc8a4'], 1),
+        (dict(hue=(340, 45), sat=(.4, 1)), ['1c1404', '7c5c0c', 'd0a01c', 'ffe060'], 1.6)]),
+    # The Black Knight: black plate, red-lit.
+    'blackknight': ('gravewarden', [
+        (dict(hue=(255, 300), sat=(.2, 1)), ['08080c', '1e1e28', '3a3a48', '5c5c6c'], 1.3),
+        (dict(hue=(80, 160)), ['16161c', '484854', '84848c'], .8),
+        (dict(hue=(20, 60), sat=(.5, 1), val=(.5, 1)), ['5c0404', 'd81808', 'ff6030'], 1)]),
+    # Vyragosa: turquoise scales, cream wings.
+    'vyragosa': ('drake', [
+        (dict(hue=(8, 45), sat=(0, .62), val=(.42, 1)), ['7c6c48', 'c8b88c', 'ecdcb4', 'fff8e0'], 1),
+        (dict(hue=(340, 45), sat=(.4, 1)), ['04242c', '0c6c78', '28b4b8', '98f0e8'], 1.7)]),
+    # Archavon: slate and frost-blue stone, no moss.
+    'archavon': ('giant', [
+        (dict(hue=(60, 110), sat=(.4, 1)), ['2c1c10', '6c5038', 'a88c68'], .9),
+        (dict(val=(.12, 1)), ['0c1014', '38444c', '74868c', 'b4c4c4'], .95)]),
     # Alzzin: green skin, rust-red fur and mane.
     'alzzin': ('satyr', [
         (dict(hue=(345, 9), sat=(.45, 1)), ['0e2014', '2e5638', '5e8a5c', '9cb88c'], 1.15),
