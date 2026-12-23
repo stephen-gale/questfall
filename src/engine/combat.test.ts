@@ -47,7 +47,7 @@ describe('combat', () => {
 
   it('the next and previous target buttons go round the pack you are fighting, left to right on screen, and back to the first', () => {
     // Four goblins round you (screen up is -z): ahead-left, ahead, ahead-right, and one behind; a fifth asleep further off.
-    const s = sure(arena(['goblin', -3, -3], ['goblin', 0, -4], ['goblin', 3, -3], ['goblin', 0, 4], ['goblin', 8, 0]));
+    const s = sure(arena(['goblin', -3, -3], ['goblin', 0, -4], ['goblin', 3, -3], ['goblin', 0, 4.4], ['goblin', 8, 0]));
     s.enemies.forEach(e => { e.cd = 99; e.hp = 9999; e.pos = { ...e.home }; }); s.enemies[4].state = 'idle';
     expect(cycleTargets(s).map(e => e.id)).toEqual([1, 2, 3, 4]); // (left to right ahead, then the one behind: the sleeper isn't in it)
     const press = (st: State, cycle: 1 | -1) => { st.enemies[4].state = 'idle'; return run(st, 1, { cycle }).s; }; // (kept asleep)

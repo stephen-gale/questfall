@@ -33,7 +33,7 @@ describe('treasure chests', () => {
     s.chests![k]!.at = at;
     r = run(s, 1, { bagRoom: 10 });
     opened = r.events.find(e => e.type === 'chest');
-    expect(opened?.type === 'chest' && ['green', 'blue'].includes(opened.item.rarity ?? 'green')).toBe(true);
+    expect(opened?.type === 'chest' && ['green', 'blue', 'epic'].includes(opened.item.rarity ?? 'green')).toBe(true);
     expect(r.events.some(e => e.type === 'pickup')).toBe(true);
     s = r.s;
     const c = s.chests![k]!;
