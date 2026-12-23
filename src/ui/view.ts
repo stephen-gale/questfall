@@ -29,6 +29,7 @@ import { updateLight, type Lamp } from './light';
 import { seaMat, wetSheet } from './water';
 import { shadeStrength } from './shade';
 import { fireMeshes, type Fire, type GroundGlow } from './fires';
+import { GLEAM } from './paint';
 import { skillOf, type SkillId } from '../engine/skills';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { heightOf, KODO_COATS, attach, figureOf, flash, loop, makeFigure, makeProp, once, ready, request, runAndScrub, scrub, type Figure, type ModelKey } from './models';
@@ -1349,7 +1350,7 @@ export class View {
     this.fx.update(realDt);
     this.updateCamera(px, pz, this.player.root.rotation.y, realDt);
     updateLight(px, pz, this.lampsIn(), this.lightsMoving(), realDt, this.time);
-    U.time.value = this.time; this.ambient.update(px, pz, this.camera, this.renderer.domElement.height);
+    U.time.value = GLEAM.value = this.time; this.ambient.update(px, pz, this.camera, this.renderer.domElement.height);
     this.sky.update(this.camera, this.time, this.sunDir.subVectors(this.sun.position, this.sun.target.position)); if (this.sky2.group.visible) this.sky2.update(this.camera, this.time, this.sunDir);
     outlineFor(this.camera, this.renderer.domElement.clientHeight);
     this.cullAll();
