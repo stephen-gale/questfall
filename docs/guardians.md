@@ -97,6 +97,13 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Dire Mawl North | King Gordok | King Gordokk | a body of his own | **In the game**: Berserker Charge, War Stomp, Mortal Strike, Guards! |
 | Scholomanse | Darkmaster Gandling | Darkmaster Gandeling | a body of his own | **In the game**: Shadow Bolt, Harsh Lesson, Rise! |
 | Strathholme Living Side | Balnazzar | Balnazzer | dreadlord, recoloured and grown | **In the game**: Mind Blast, Psychic Scream, Fury of the Legion, Raise Dead |
+| Hellfire Peninsular | Fel Reaver | The Fell Reaver | stand-in body, its own to come | **In the game**: War Stomp, Belching Smog, Ground Tremor, Siren |
+| Zangermarsh | Boglash | Boglasher | stand-in body, its own to come | **In the game**: Chained Lightning, Static Field, Trample |
+| Terokar Forest | Terokk | Terrokk | stand-in body, its own to come | **In the game**: Shadow Bolt Volley, Cleave, Chosen One, Divine Shield, Skettis, to Me! |
+| Nagrande | Durn the Hungerer | Durne the Hungerer | stand-in body, its own to come | **In the game**: War Stomp, Charge, Decrepit Hunger |
+| Blade's Edge | Grulloc | Grullok | stand-in body, its own to come | **In the game**: Bone Crunch, Hurl Boulder, Grow, Feed Me! |
+| Netherstorms | Dimensius the All-Devouring | Dimensias the All-Devouring | stand-in body, its own to come | **In the game**: Shadow Spiral, Shadow Vault, Feed on Them, Devour |
+| Shadowmoon Vale | Doomwalker | The Doomstrider | stand-in body, its own to come | **In the game**: Overrun, Earthquake, Chain Lightning, Crush Armour |
 | Strathholme Dead Side | Baron Rivendare | Baron Rivendere | a body of his own | **In the game**: Ride Down, Unholy Aura, Shadow Bolt, Raise Dead |
 
 ## Adding one
