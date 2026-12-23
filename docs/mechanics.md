@@ -2761,7 +2761,7 @@ All in `CHEST` (`src/engine/tuning.ts`).
 
 ## Mounts
 
-46 of them, in six kinds (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`), each bought once on the **Mounts** tab at any market and kept for good. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
+69 of them (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`): 46 sold, in six kinds, and 23 rare ones found (below). Those sold are each bought once on the **Mounts** tab at any market and kept for good. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
 
 | | Needs | A mount costs | Speed |
 |---|---|---|---|
@@ -2788,7 +2788,31 @@ All vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; 
 | Wolf | A red seat on a pelt, no bridle | An iron mask, tusks, a spiked collar, bound shins |
 | Raptor | A leather saddle, reins in a loop | A hide mask with a fan of feathers, plates down to the tail, thigh guards |
 
- The speed is the mount's, so an ordinary one is still 60% once you can ride swift ones. A character who could ride before there was a choice has the Brown Horse. The Hunter's or Warlock's pet keeps up with whichever you're on.
+**Rare mounts** (Steve 2026-12-23: "Have the other rare mounts to be drops from their appropriate mobs at level 60"): vanilla's that no shop sold. From level 60 every kill of the enemy named has a **0.1%** chance of each of its mounts you haven't (`RARE_MOUNT`); Baron Rivendere's is **2%**. One is yours at once and for good, never found twice, and can be ridden once you've the riding for its speed. Guardians' helpers and rivals drop none. Collections → Mounts lists them under Rare and says what each drops from.
+
+| Mount | Speed | Drops from | Where |
+|---|---|---|---|
+| Swift Zulian Tiger | +100% | tigers | Stranglethorne Vale |
+| Swift Razzashi Raptor | +100% | raptors | Stranglethorne Vale |
+| Rivendere's Deathcharger | +100% | Baron Rivendere (2%) | Strathholme Dead Side |
+| Winterspring Frostsabre | +100% | Icepelt Sabercats | Winterspring Vale |
+| Blue, Red, Yellow, Green and Black Qiraji Battle Tank | +100% | silithids | Sillithus |
+| Black War Steed | +100% | Crimson Oath Crusaders | anywhere |
+| Black War Ram | +100% | dwarves (Ironguards, Firebinders) | anywhere |
+| Black War Tiger | +100% | night elves | anywhere |
+| Black Battlestrider | +100% | leper gnomes | anywhere |
+| Black War Wolf | +100% | orcs | anywhere |
+| Black War Raptor | +100% | trolls | anywhere |
+| Black War Kodo | +100% | tauren | anywhere |
+| Red Skeletal Warhorse | +100% | the Deathless | anywhere |
+| Stormpike Battle Charger | +100% | dwarves | Dun Morrogh |
+| Frostwolf Howler | +100% | orcs | Grizzled Hills, Winter's Grasp |
+| Warhorse | +60% | Crimson Oath Crusaders | anywhere |
+| Charger | +100% | Crimson Oath Inquisitors | anywhere |
+| Felsteed | +60% | Ebonpact warlocks | anywhere |
+| Dreadsteed | +100% | dreadlords and felguards | anywhere |
+
+The speed is the mount's, so an ordinary one is still 60% once you can ride swift ones. A character who could ride before there was a choice has the Brown Horse. The Hunter's or Warlock's pet keeps up with whichever you're on.
 
 ## Companions
 

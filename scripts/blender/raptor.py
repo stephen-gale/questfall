@@ -495,6 +495,8 @@ PALETTES = {
     'mount-raptor-red': dict(skin=rgb(216, 82, 22), skin_d=rgb(176, 30, 18), belly=rgb(246, 212, 84), stripe=rgb(66, 48, 190)),
     'mount-raptor-olive': dict(skin=rgb(132, 134, 58), skin_d=rgb(88, 86, 36), belly=rgb(218, 212, 148), stripe=rgb(126, 66, 112)),
     'mount-raptor-orange': dict(skin=rgb(206, 90, 34), skin_d=rgb(140, 50, 20), belly=rgb(238, 190, 130), stripe=rgb(66, 40, 36)),
+    'mount-raptor-black': dict(skin=rgb(58, 54, 58), skin_d=rgb(26, 24, 30), belly=rgb(130, 122, 118), stripe=rgb(98, 34, 34)),
+    'mount-raptor-moss': dict(skin=rgb(104, 146, 34), skin_d=rgb(54, 92, 24), belly=rgb(214, 210, 116), stripe=rgb(52, 74, 30)),
 }
 COMMON = dict(claw=rgb(54, 32, 52), claw_l=rgb(176, 160, 170), horn=rgb(236, 226, 196), horn_d=rgb(120, 104, 90),
               tooth=rgb(246, 240, 214), mouth=rgb(120, 22, 30), bead=rgb(40, 196, 190), bone=rgb(236, 226, 196),

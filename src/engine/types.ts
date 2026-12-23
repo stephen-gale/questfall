@@ -1,5 +1,6 @@
 export type DungeonKindName = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle';
 import type { CompanionId } from './companions';
+import type { MountId } from './mounts';
 import type { ZoneKind } from './world';
 import type { QuestId } from './talents';
 import type { MarkKind } from './landmarks';
@@ -156,6 +157,7 @@ export interface State {
   ranks?: Partial<Record<AbilityId, number>>; // each trained ability's rank bought (RANK; none listed: rank 1; none given: every rank, as before ranks)
   skills?: string[]; // fighting styles, the quiver's slot and demons bought at the trainer (`holds` in loot.ts; none: all)
   pets?: string[]; // the companions held (companions.ts), so none is found twice
+  mounts?: string[]; // the mounts held (mounts.ts), likewise
   rides?: boolean; // riding bought (MONEY.riding): from MOUNT_LEVEL you mount up as you run
   mount?: string; // the mount you ride (mounts.ts; none: an ordinary one)
   trap?: Vec | null; // the Archer's Frost Trap, set and waiting
@@ -260,6 +262,7 @@ export type GameEvent =
   | { type: 'bodyDrop'; id: number; pos: Vec; item: Item } // gear that went into a body (the enemy `id`'s), to be looted
   | { type: 'chest'; zone: ZoneKind; at: number; pos: Vec; item: Item } // a treasure chest opened (chests.ts): which of the zone's spots, and the item that was in it
   | { type: 'companion'; id: CompanionId; pos: Vec } // a companion found (companions.ts): yours for good
+  | { type: 'mountFound'; id: MountId; pos: Vec } // a rare mount found (mounts.ts): yours for good
   | { type: 'coin'; amount: number; pos: Vec } // copper looted from the bodies (MONEY.coin), all of it at once
   | { type: 'looted'; ids: number[]; pos: Vec } // the bodies looted at once (AoE loot), and where you stood
   | { type: 'questItem'; id: QuestId; pos: Vec; have: number; need: number } // one more for a quest's count from a kill: a collect quest's item, or a slay quest's kill

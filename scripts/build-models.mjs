@@ -402,11 +402,16 @@ const MODELS = {
   wraith: { src: raw('flying__Ghost_Skull.gltf'), clips: ['Flying_Idle', 'Fast_Flying', 'Headbutt', 'HitReact', 'Death'] },
   // The mounts (scripts/blender/mounts.py): each beast with both its sets of tack, and its coats as tints (small ones: `lossy`).
   mount_horse: { src: mob('mount_horse'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['chestnut', 'black', 'palomino', 'white', 'pinto'].map(c => `mount-horse-${c}`) },
-  mount_ram: { src: mob('mount_ram'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['grey', 'brown', 'black', 'frost'].map(c => `mount-ram-${c}`) },
-  mount_sabre: { src: mob('mount_sabre'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['night', 'frost', 'spotted', 'mist', 'storm', 'snow'].map(c => `mount-sabre-${c}`) },
+  mount_ram: { src: mob('mount_ram'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['grey', 'brown', 'black', 'frost', 'war', 'storm'].map(c => `mount-ram-${c}`) },
+  mount_sabre: { src: mob('mount_sabre'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['night', 'frost', 'spotted', 'mist', 'storm', 'snow', 'war', 'winter'].map(c => `mount-sabre-${c}`) },
   mount_wolf: { src: mob('mount_wolf'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['timber', 'brown', 'silver', 'black'].map(c => `mount-wolf-${c}`) },
-  mount_raptor: { src: mob('mount_raptor'), clips: ['Idle', 'Run'], lossy: true, tints: ['violet', 'green', 'turquoise', 'red', 'olive', 'orange'].map(c => `mount-raptor-${c}`) },
-  mount_strider: { src: mob('mount_strider'), clips: ['Idle', 'Run'], lossy: true, tints: ['blue', 'green', 'bare', 'lime', 'white', 'yellow'].map(c => `mount-strider-${c}`) },
+  mount_raptor: { src: mob('mount_raptor'), clips: ['Idle', 'Run'], lossy: true, tints: ['violet', 'green', 'turquoise', 'red', 'olive', 'orange', 'black', 'moss'].map(c => `mount-raptor-${c}`) },
+  mount_strider: { src: mob('mount_strider'), clips: ['Idle', 'Run'], lossy: true, tints: ['blue', 'green', 'bare', 'lime', 'white', 'yellow', 'black'].map(c => `mount-strider-${c}`) },
+  mount_charger: { src: mob('mount_charger'), clips: ['Idle', 'Gallop'], lossy: true },
+  mount_fel: { src: mob('mount_fel'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['mount-fel-dread'] },
+  mount_bones: { src: mob('mount_bones'), clips: ['Idle', 'Gallop'], lossy: true },
+  mount_kodo: { src: mob('mount_kodo'), clips: ['Idle', 'Gallop'], lossy: true },
+  mount_tank: { src: mob('mount_tank'), clips: ['Silithid_Idle', 'Silithid_Walk'], lossy: true },
   raider: { src: raw('char__Viking_Male.gltf'), clips: ['Idle', 'Run', 'SwordSlash', 'RecieveHit', 'Death'] },
   // The Rimehorn Yeti: a new smooth body on KayKit's Barbarian rig, every clip kept (scripts/blender/yeti.py).
   // The jungle's Mosscrest Gorilla and Silverback: a new smooth body on KayKit's Barbarian rig (scripts/blender/gorilla.py).

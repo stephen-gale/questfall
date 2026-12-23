@@ -39,8 +39,9 @@ type TrollKey = 'icetroll' | 'icetrollhexer' | 'troll' | 'trollaxe' | 'trollhexe
 /** The mounts (scripts/blender/mounts.py): a model a kind, its other coats the same with its atlas swapped. Fetched only
  *  when one's ridden or looked at (src/ui/mounts.ts), never with the rest. */
 const MOUNT_COATS = {
-  horse: ['chestnut', 'black', 'palomino', 'white', 'pinto'], ram: ['grey', 'brown', 'black', 'frost'], sabre: ['night', 'frost', 'spotted', 'mist', 'storm', 'snow'],
-  wolf: ['timber', 'brown', 'silver', 'black'], raptor: ['violet', 'green', 'turquoise', 'red', 'olive', 'orange'], strider: ['blue', 'green', 'bare', 'lime', 'white', 'yellow'],
+  horse: ['chestnut', 'black', 'palomino', 'white', 'pinto'], ram: ['grey', 'brown', 'black', 'frost', 'war', 'storm'], sabre: ['night', 'frost', 'spotted', 'mist', 'storm', 'snow', 'war', 'winter'],
+  wolf: ['timber', 'brown', 'silver', 'black'], raptor: ['violet', 'green', 'turquoise', 'red', 'olive', 'orange', 'black', 'moss'], strider: ['blue', 'green', 'bare', 'lime', 'white', 'yellow', 'black'],
+  charger: [], fel: ['dread'], bones: [], kodo: [], tank: [], // (the rare ones' own)
 } as const;
 type Coats = typeof MOUNT_COATS;
 export type MountKey = { [K in keyof Coats]: `mount_${K}` | `mount_${K}_${Coats[K][number]}` }[keyof Coats];

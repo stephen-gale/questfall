@@ -1,0 +1,130 @@
+# The rare mounts' own bodies, for mounts.py: two beasts no mob of ours is, each grown in the tack's own colours (mounts.py:
+# which part across, how light up), so one model is any colour the game paints it and needs no picture of its own.
+#   bones  the undead's warhorse, on the horse's rig: a long bare skull under two tall ringed horns, a gaunt hide over ribs
+#          and spine, ragged fetlocks, eyes and hooves alight
+#   tank   the silithids' great war beast, on the drone's rig: a low beaked head on a neck of lapped plates, two armoured
+#          forearms, four long black blades to stand on, wing cases raised behind the saddle
+import bpy, math, random
+import elemkit as K
+from elemkit import blob
+from mountkit import *
+CLOTH, TRIM, LEATHER, METAL, DARK, GEM, FLEECE = range(7)
+R = random.Random(11)
+
+def solid(part, name, blobs, pid, w, g=0.5, voxel=0.035, ratio=0.07, res=0.04, smooth=4):
+    """Metaballs run into one smooth skin of one colour. blobs: (centre, r, sx, sy, sz[, turn]); w: weights, or f(p); g: a number or f(p)."""
+    mb, o = K.family(name, res)
+    for c, r, *sq in blobs: blob(mb, V(c), r, *sq)
+    bpy.context.view_layer.update(); o = K.to_mesh(o, name, voxel, ratio, smooth); me = o.data
+    vs = [v.co.copy() for v in me.vertices]; call = lambda f, p: f(p) if callable(f) else f
+    part.add(vs, [tuple(p.vertices) for p in me.polygons], pid, [call(g, p) for p in vs], [call(w, p) for p in vs]); bpy.data.objects.remove(o)
+def near_bones(names, power=4, keep=3):
+    segs = [(n, *K.seg(n)) for n in names]
+    def f(p):
+        d = sorted(((1 / max(K.dist_seg(p, a, b), 0.02) ** power, n) for n, a, b in segs), reverse=True)[:keep]; t = sum(k for k, _ in d); return [(n, k / t) for k, n in d]
+    return f
+def rope(a, b, ra, rb, n=6, sx=1.0, **_): a, b = V(a), V(b); return [(a.lerp(b, i / (n - 1)), ra + (rb - ra) * i / (n - 1), sx, 1, 1) for i in range(n)]
+def ridged(part, pts, r, pid, w, rings, lo=0.35, hi=0.95, sides=9):
+    """A horn, ringed: fat and thin by turns, light and dark, to a point."""
+    n = len(pts); vs = []; k = lambda i: 1.12 if i % 2 else 0.9
+    path(part, pts, [r * (1 - i / (n - 1)) ** 0.7 * k(i) + 0.004 for i in range(n - 1)] + [0.0], X, pid, w, sides=sides, g0=lo, g1=hi)
+
+def bones(rig):
+    P = Part('coat'); H = K.seg('Head')[0]; HF = V((0, -0.62, -0.78)).normalized(); UP = HF.cross(X); UP = UP if UP.z > 0 else -UP; HS = 1.3; HW = [('Head', 1.0)]
+    hp = lambda f, x, u: H + (HF * f + X * x + UP * u) * HS; HQ = Y.rotation_difference(HF)
+    trunk = ['Back', 'Torso', 'Torso2', 'Torso3', 'Neck1', 'Neck2', 'Neck3', 'FrontUpperLeg.L', 'FrontUpperLeg.R', 'BackLeg.L', 'BackLeg.R', 'BackUpperLeg.L', 'BackUpperLeg.R']
+    # The hide, shrunk on to the bones: a tucked belly, a neck thin enough to show the bones of it.
+    B_ = [((0, 1.12, 2.88), 0.56, 1.0, 1.0, 0.95), ((0, 0.5, 2.78), 0.5, 1.0, 1.15, 0.9), ((0, -0.2, 2.66), 0.58, 1.0, 1.1, 1.05), ((0, -0.95, 2.68), 0.64, 0.95, 0.95, 1.08), ((0, -1.1, 3.1), 0.34, 0.8, 1.5, 0.8), ((0, -1.55, 2.5), 0.4, 1.0, 0.9, 1.05)]
+    B_ += rope((0, -1.35, 2.95), (0, -2.42, 4.05), 0.4, 0.2, 9, 0.62)
+    for s in (1, -1): B_ += [((0.33 * s, -1.18, 2.45), 0.42, 0.7, 1.0, 1.35), ((0.35 * s, 1.08, 2.55), 0.5, 0.74, 1.1, 1.25)] + rope((0.42 * s, -1.33, 2.0), (0.42 * s, -1.4, 1.3), 0.22, 0.13) + rope((0.42 * s, 1.08, 2.0), (0.42 * s, 1.8, 1.45), 0.28, 0.14)
+    solid(P, 'hide', B_, DARK, near_bones(trunk), lambda p: 0.55 + 0.2 * sm((p.z - 2.2) / 1.2), ratio=0.055)
+    for y in [-0.9 + 0.3 * i for i in range(6)]:  # (ribs, standing out through it)
+        for s in (1, -1):
+            pts = [V((s * 0.66 * math.sin(math.radians(a)) * (1 - 0.03 * abs(y)), y + 0.12 * math.sin(math.radians(a)), 2.68 + 0.62 * math.cos(math.radians(a)))) for a in (12, 40, 68, 96, 124, 148)]
+            path(P, pts, [0.05, 0.07, 0.07, 0.065, 0.055, 0.0], Y, FLEECE, [('Torso2' if y < -0.2 else 'Torso', 1.0)], sides=6, g0=0.75, g1=0.5)
+    spine = [V((0, 1.5, 3.28)), V((0, 0.9, 3.36)), V((0, 0.2, 3.3)), V((0, -0.5, 3.24)), V((0, -1.1, 3.42)), V((0, -1.6, 3.78)), V((0, -2.05, 4.16)), V((0, -2.42, 4.42))]; nb = near_bones(trunk[:7])
+    for i in range(24):
+        t = i / 23 * 7; k = min(int(t), 6); p = spine[k].lerp(spine[k + 1], t - k); d = (spine[k + 1] - spine[k]).normalized(); up = X.cross(d); up = up if up.z > 0 else -up
+        ball(P, p - up * 0.06, 0.13, FLEECE, nb(p), (0.95, 0.75, 0.8), None, 8, 5, 0.7); path(P, curve(p, up + Y * 0.3, 0.2, V((0, 0, 0)), 3), [0.05, 0.035, 0.0], X, FLEECE, nb(p), sides=5, g0=0.7, g1=0.95)
+    for i in range(6): p = V((0, -1.5, 3.05)).lerp(V((0, -2.3, 3.85)), i / 5); ball(P, p + V((0, -0.12, -0.12)), 0.16 - 0.01 * i, FLEECE, nb(p), (1.15, 0.6, 0.9), None, 8, 5, 0.55)
+    # The skull: a deep jaw, a long thin muzzle, black sockets with a light in them.
+    solid(P, 'skull', [(hp(0.0, 0, 0.02), 0.27 * HS, 0.86, 1.1, 0.95), (hp(0.3, 0, 0.07), 0.2 * HS, 0.95, 1.3, 0.9)] + [(hp(0.42 + 0.13 * i, 0, 0.05 - 0.015 * i), (0.15 - 0.011 * i) * HS, 0.9, 1.1, 1.0) for i in range(5)] + [(hp(0.98, 0, -0.04), 0.105 * HS, 1.1, 0.9, 0.9)]
+          + [(hp(0.2, 0.13 * s, -0.17), 0.16 * HS, 0.4, 1.1, 1.1) for s in (1, -1)] + [(hp(0.42 + 0.12 * i, 0, -0.16), 0.075 * HS, 1.1, 1.1, 0.8) for i in range(5)], FLEECE, HW, lambda p: 0.86 - 0.3 * sm(((p - H).dot(HF) / HS - 0.75) / 0.3), 0.025, 0.16, 0.03)
+    for s in (1, -1):
+        ball(P, hp(0.27, 0.165 * s, 0.09), 0.1 * HS, DARK, HW, (0.55, 1.15, 0.95), HQ, 12, 8, 0.08); ball(P, hp(0.28, 0.2 * s, 0.09), 0.042 * HS, GEM, HW, (1, 1, 1), None, 8, 6, 0.95)
+        path(P, [hp(0.12, 0.17 * s, 0.2), hp(0.24, 0.235 * s, 0.2), hp(0.36, 0.2 * s, 0.17), hp(0.46, 0.14 * s, 0.13)], [0.02, 0.05, 0.05, 0.015], UP, FLEECE, HW, sides=6, g0=0.95, g1=0.8)
+        path(P, [hp(0.7, 0.07 * s, 0.1), hp(0.82, 0.075 * s, 0.085), hp(0.96, 0.05 * s, 0.05)], [0.012, 0.04, 0.012], UP, DARK, HW, sides=6, g0=0.06, g1=0.06)
+        for i in range(8): p = hp(0.46 + 0.07 * i, (0.115 - 0.005 * i) * s, -0.085); path(P, [p, p - UP * 0.09], [0.026, 0.016], X, FLEECE, HW, sides=5, g0=0.95, g1=0.6)
+        ln = [V((0.16 * s, -0.02, 0)), V((0.3 * s, 0.06, 0.55)), V((0.5 * s, 0.24, 1.05)), V((0.6 * s, 0.32, 1.5)), V((0.5 * s, 0.24, 1.95))]; b0 = hp(-0.04, 0, 0.2); n = 23   # (the horns: up, out and back, in again at the tips)
+        def bz(t): t *= 4; k = min(int(t), 3); u = t - k; g = lambda j: ln[clamp(j, 0, 4)]; a, b, c, d = g(k - 1), g(k), g(k + 1), g(k + 2); return b0 + 0.5 * ((2 * b) + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3)
+        ridged(P, [bz(i / (n - 1)) for i in range(n)], 0.135, FLEECE, HW, 11, 0.42, 1.0)
+    for i in range(11):  # a ragged mane
+        t = i / 10; c = V((0, -2.3, 4.36)).lerp(V((0, -1.1, 3.42)), t); s = 1 if i % 2 else -1; lock(P, c + V((0, 0, 0.0)), Z * 0.5 + X * s * 0.7 + Y * 0.3, 0.75 + 0.3 * R.random(), 0.12, -Z * 0.8 + X * s * -0.1, DARK, nb(c), nref=X, flat=0.35)
+    tb = [K.seg(f'Tail{i}')[0] for i in range(1, 8)] + [K.seg('Tail7')[1]]
+    for x in (0, 0.09, -0.09): path(P, [tb[i] + X * x * min(1, i / 2) for i in range(8)], [0.08, 0.1, 0.12, 0.13, 0.12, 0.09, 0.06, 0.0], Y, DARK, [[(f'Tail{max(1, i)}', 1.0)] for i in range(8)], flat=0.6, sides=6, g0=0.4, g1=0.8)
+    # Its legs: bone, bound in rags of hide that fray over hooves of white horn, a cold light licking up from under them.
+    for leg_, foot, y0, y1, yf, z0 in (('FrontLowerLeg', 'FF', -1.4, -1.36, -1.47, 1.25), ('BackLowerLeg', 'FFB', 1.84, 1.78, 1.67, 1.4)):
+        for s, n in ((1, 'L'), (-1, 'R')):
+            w = [(f'{leg_}.{n}', 1.0)]; fw = [(f'{foot}.{n}', 1.0)]; x = 0.42 * s
+            path(P, [V((x, y0, z0 + 0.12)), V((x, y0, z0)), V((x, y0, z0 - 0.15)), V((x, (y0 + y1) / 2, 0.75)), V((x, y1, 0.4)), V((x, y1, 0.3))], [0.1, 0.17, 0.1, 0.085, 0.13, 0.12], Y, FLEECE, w, sides=9, g0=0.75, g1=0.6)
+            for k in range(9): a = TAU * k / 9; d = V((math.cos(a), math.sin(a), 0)); lock(P, V((x, (y0 + y1) / 2, 0.98)) + d * 0.09, -Z + d * 0.16, 0.62 + 0.15 * R.random(), 0.11, d * 0.16, LEATHER, w, nref=d)
+            c = V((x, yf, 0)); path(P, [c + V((0, 0.03, 0.36)), c + V((0, 0, 0.18)), c + V((0, -0.05, 0))], [0.18, 0.24, 0.31], Y, FLEECE, fw, flat=1.1, sides=12, g0=0.6, g1=0.95)
+            for k in range(8): a = TAU * (k + 0.5) / 8; d = V((math.cos(a), math.sin(a), 0)); path(P, curve(c + d * 0.27 + Z * 0.04, Z + d * 0.35, 0.34 + 0.16 * R.random(), d * -0.12, 5), [0.05, 0.075, 0.06, 0.03, 0.0], d, GEM, fw, flat=0.4, sides=5, g0=0.95, g1=0.5)
+    head = (H, HF, UP, HS); return P, head
+
+def tank(rig):
+    P = Part('coat'); BW = [('Body', 1.0)]; TH = [('Thorax', 1.0)]; HW = [('Head', 1.0)]
+    # The dark body slung between the legs, the tail drawn under.
+    solid(P, 'under', [((0, 0.25, 1.0), 0.42, 1.0, 1.5, 0.75), ((0, 0.75, 1.08), 0.36, 1.0, 1.1, 0.9), ((0, 1.1, 1.0), 0.33, 0.95, 1.2, 0.95), ((0, 1.5, 0.8), 0.24, 0.9, 1.2, 0.95), ((0, 1.78, 0.58), 0.15, 0.9, 1.2, 1.0), ((0, -0.35, 1.02), 0.34, 1.0, 1.1, 0.9)], DARK, lambda p: BW if p.y < 0.9 else [('Abdomen', 1.0)], lambda p: 0.35 + 0.35 * sm((p.z - 0.8) / 0.6), 0.03, 0.07)
+    # The neck: broad lapped plates, shell and pale by turns, each with a toothed hem, down to the head.
+    N0, N1 = V((0, -0.2, 1.16)), V((0, -1.18, 0.84)); ax = (N1 - N0).normalized(); up = X.cross(ax); up = up if up.z > 0 else -up
+    for k in range(4):
+        c = N0.lerp(N1, k / 4); r = 0.47 - 0.055 * k; w = [('Thorax', 1 - k / 4), ('Head', k / 4)] if k else TH; pid = FLEECE if k % 2 else CLOTH; vs, fs, gs = [], [], []; n = 20
+        for i, (d, rr, g) in enumerate(((0.0, 0.97, 0.35), (0.12, 1.06, 0.7), (0.3, 1.0, 0.85), (0.42, 0.9, 0.55), (0.42, 0.78, 0.1))):
+            for j in range(n): a = TAU * j / n; tooth = (0.1 if j % 2 else 0) * (i in (0,)) ; q = c + ax * (d - tooth * 1.3) + (X * math.sin(a) * 1.02 + up * math.cos(a) * 0.86) * r * rr * (1 + tooth); vs.append(q); gs.append(g + 0.12 * math.cos(a))
+        for i in range(4): fs += [(i * n + j, i * n + (j + 1) % n, i * n + n + (j + 1) % n, i * n + n + j) for j in range(n)]
+        P.add(vs, fs, pid, gs, w)
+        for s in (1, -1): path(P, curve(c + ax * 0.2 + X * s * r * 0.95 + up * 0.1, X * s + up * 0.3 - ax * 0.6, 0.24, -ax * 0.1, 4), [0.07, 0.06, 0.035, 0.0], up, pid, w, flat=0.5, sides=6, g0=0.6, g1=0.95)
+    # The head: a long beak like a bird's of prey, brows swept back to points, a light in each eye.
+    H = V((0, -1.2, 0.84)); F = V((0, -0.9, -0.42)).normalized(); U_ = X.cross(F); U_ = U_ if U_.z > 0 else -U_; hp = lambda f, x, u: H + F * f + X * x + U_ * u; HQ = Y.rotation_difference(F)
+    solid(P, 'head', [(hp(0.02, 0, 0), 0.34, 1.0, 1.1, 0.85), (hp(0.3, 0, 0.03), 0.28, 1.0, 1.1, 0.8), (hp(0.55, 0, 0.03), 0.2, 0.95, 1.2, 0.8), (hp(0.76, 0, 0.0), 0.14, 0.9, 1.3, 0.85), (hp(0.92, 0, -0.07), 0.085, 0.8, 1.1, 1.1), (hp(1.0, 0, -0.15), 0.05, 0.8, 1.0, 1.4)], CLOTH, HW, lambda p: 0.55 + 0.35 * sm((p - H).dot(U_) / 0.25), 0.022, 0.12, 0.03)
+    solid(P, 'jaw', [(hp(0.12, 0, -0.22), 0.2, 1.05, 1.2, 0.6), (hp(0.38, 0, -0.23), 0.15, 1.0, 1.3, 0.55), (hp(0.6, 0, -0.24), 0.1, 0.9, 1.4, 0.6), (hp(0.76, 0, -0.23), 0.055, 0.8, 1.3, 0.8)], CLOTH, HW, 0.42, 0.022, 0.12, 0.03)
+    for s in (1, -1):
+        ball(P, hp(0.32, 0.2 * s, 0.09), 0.075, GEM, HW, (0.7, 1.35, 0.75), HQ, 10, 7, 0.95)
+        path(P, [hp(0.56, 0.13 * s, 0.15), hp(0.34, 0.24 * s, 0.2), hp(0.05, 0.32 * s, 0.24), hp(-0.3, 0.42 * s, 0.36)], [0.03, 0.065, 0.085, 0.0], U_, CLOTH, HW, flat=0.6, sides=7, g0=0.8, g1=1.0)
+        path(P, [hp(0.1, 0.3 * s, -0.12), hp(-0.08, 0.4 * s, -0.14), hp(-0.32, 0.5 * s, -0.1)], [0.08, 0.06, 0.0], U_, CLOTH, HW, flat=0.6, sides=7, g0=0.5, g1=0.85)
+        for k in range(4): p = hp(0.42 + 0.12 * k, (0.15 - 0.022 * k) * s, -0.13); path(P, [p, p - U_ * 0.08 + F * 0.02], [0.022, 0.0], X, FLEECE, HW, sides=5, g0=0.7, g1=1.0)
+    path(P, [hp(0.62, 0, 0.17), hp(0.35, 0, 0.27), hp(0.05, 0, 0.33), hp(-0.25, 0, 0.5)], [0.03, 0.06, 0.07, 0.0], X, FLEECE, HW, flat=0.7, sides=7, g0=0.7, g1=0.95)
+    for i in range(3): p = hp(-0.02 + 0.2 * i, 0, 0.0) - U_ * 0.3; path(P, curve(p, -U_ + F * -0.3, 0.2 - 0.03 * i, V((0, 0, 0)), 3), [0.06, 0.04, 0.0], X, CLOTH, HW, sides=5, g0=0.4, g1=0.8)
+    # The wing cases, standing open behind the rider: a pale shell below, its colour above, seams of light between.
+    for s in (1, -1):
+        base, tip = V((0.2 * s, 0.78, 1.22)), V((0.4 * s, 1.5, 2.95)); ax = (tip - base); L_ = ax.length; ax.normalize(); out = (X * s * 0.75 - Y * 0.0 + Z * 0.0); out = (out - ax * out.dot(ax)).normalized(); wd = ax.cross(out).normalized(); W = 0.62; ni, nj = 14, 10
+        prof = lambda t: (math.sin(math.pi * min(1, 0.16 + 0.84 * t) ** 0.8)) ** 0.75 if t < 0.999 else 0.0
+        for face, dn in ((1, 0.05), (-1, 0.0)):
+            for lo, hi, pid in ((0, 6, FLEECE), (6, 14, CLOTH)):
+                pid = pid if face > 0 else DARK; vs, gs, fs = [], [], []
+                for i in range(lo, hi + 1):
+                    t = i / ni
+                    for j in range(nj + 1): v = 2 * j / nj - 1; bow = 0.2 * (1 - v * v) * math.sin(math.pi * clamp(0.12 + 0.88 * t)); vs.append(base + ax * L_ * t + wd * W * prof(t) * v + out * (bow + dn + (0.04 if pid == CLOTH and face > 0 else 0))); gs.append(0.5 + 0.35 * (1 - abs(v)) + (0.12 if j % 3 == 0 else 0) * face)
+                m = nj + 1; fs = [(i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j) for i in range(hi - lo) for j in range(nj)]
+                P.add(vs, fs if (face * s > 0) else [f[::-1] for f in fs], pid, gs, BW)
+        for v0, t0, t1 in ((-0.42, 0.12, 0.4), (0.02, 0.06, 0.42), (0.45, 0.14, 0.38)):  # (the light through its seams)
+            q = [t0 + (t1 - t0) * i / 7 for i in range(8)]; path(P, [base + ax * L_ * t + wd * W * prof(t) * (v0 + 0.07 * (i % 2)) + out * (0.2 * (1 - v0 * v0) * math.sin(math.pi * (0.12 + 0.88 * t)) + 0.06) for i, t in enumerate(q)], [0.0, 0.022, 0.034, 0.03, 0.036, 0.028, 0.018, 0.0], out, GEM, BW, flat=0.6, sides=5, g0=0.9, g1=0.9)
+        rim = [base + ax * L_ * t + wd * W * prof(t) * v + out * 0.025 for t, v in [(i / 14, -1) for i in range(14)] + [(1, 0)] + [(1 - i / 14, 1) for i in range(1, 15)]]; path(P, rim, [0.04] * len(rim), out, DARK, BW, sides=5, g0=0.7, g1=0.7)
+    for k in range(3): p = V((0, 0.95 + 0.25 * k, 1.36 - 0.1 * k)); path(P, curve(p, Z + Y * 0.7, 0.3, V((0, 0, 0)), 3), [0.08, 0.05, 0.0], X, CLOTH, BW if k < 1 else [('Abdomen', 1.0)], sides=6, g0=0.5, g1=0.9)
+    # Its limbs. In front two arms in plate, ending in short blades; behind them four long black ones to the ground.
+    TIP = {'FrontLeg': (1.29, -1.81), 'MidFrontLeg': (1.8, -1.11), 'MidBackLeg': (1.91, 0.73), 'BackLeg': (1.39, 1.5)}
+    for leg_, arm in (('FrontLeg', True), ('MidFrontLeg', False), ('BackLeg', False)):
+        for s, n in ((1, 'L'), (-1, 'R')):
+            m = lambda v: V((abs(v[0]) * s, v[1], v[2])); a, b, c = (m(K.seg(f'{leg_}{i}.{n}')[0]) for i in ('', '2', '3')); tx, ty = TIP[leg_]; tip = V((tx * s, ty, 0.02)); w1, w2, w3 = ([(f'{leg_}{i}.{n}', 1.0)] for i in ('', '2', '3')); a = a.lerp(V((0.2 * s, a.y, 0.95)), 0.6); side = (b - a).normalized().cross(Z).normalized()
+            if arm:
+                def seg_(p, q, r0, r1, pid, w):
+                    d = (q - p).normalized(); pts = [p + (q - p) * t for t in (0, 0.12, 0.5, 0.85, 1.0)]; path(P, pts, [r0 * 0.6, r0, (r0 + r1) / 2 * 1.15, r1, r1 * 0.55], side, pid, w, sides=10, flat=1.1, g0=0.55, g1=0.85)
+                    for t in (0.25, 0.5, 0.75): o = -Z * 0.9 + d * 0.5; path(P, curve(p.lerp(q, t) - Z * r0 * 0.8, o, 0.2, V((0, 0, 0)), 3), [0.06, 0.04, 0.0], side, CLOTH, w, sides=5, g0=0.5, g1=0.9)
+                seg_(a, b, 0.17, 0.15, FLEECE, w1); seg_(b + (a - b) * 0.05 + Z * 0.03, c, 0.2, 0.17, CLOTH, w2); path(P, curve(b, Z + (b - a).normalized() * 0.4, 0.3, V((0, 0, 0)), 3), [0.09, 0.05, 0.0], side, CLOTH, w2, sides=6, g0=0.6, g1=1.0)
+                path(P, [c + (b - c) * 0.1, c, c.lerp(tip, 0.4) + Z * 0.06, tip], [0.1, 0.12, 0.09, 0.0], side, LEATHER, w3, flat=0.55, sides=8, g0=0.45, g1=0.95)
+            else:
+                path(P, [a, a.lerp(b, 0.5) + Z * 0.05, b], [0.13, 0.12, 0.1], side, LEATHER, w1, sides=8, g0=0.3, g1=0.55); ball(P, b, 0.13, LEATHER, w1, (1, 1, 1), None, 8, 6, 0.75)
+                path(P, [b + (b - c) * 0.35 + Z * 0.12, b, b.lerp(c, 0.5) + Z * 0.02, c, c.lerp(tip, 0.5), tip], [0.0, 0.1, 0.15, 0.135, 0.09, 0.0], side, LEATHER, [w2, w2, w2, [(w2[0][0], 0.5), (w3[0][0], 0.5)], w3, w3], flat=0.5, sides=8, g0=0.9, g1=0.8)
+                path(P, curve(b, Z + (b - a).normalized() * 0.7, 0.34, V((0, 0, 0)), 3), [0.1, 0.06, 0.0], side, CLOTH, w2, sides=6, g0=0.6, g1=1.0)
+    return P, (H, F, U_, 1.0)
