@@ -16,6 +16,7 @@ To change a zone by hand, edit the tables here and run the steps from `build2.py
 | `build.py`, `build2.py` | a zone's ground, roads, pockets and chests traced on to our cells |
 | `dungeons.txt`, `dun.py` | the dungeons' rooms, corridors and mobs, drawn as rectangles and ellipses over their maps |
 | `remark.py` | `dungeons.txt`'s set pieces and hall styles put straight into `data.ts`, without the source maps (a `~` before a style: built halls on ragged ground) |
+| `reswap.py` | `swap.py`'s new rows put straight into the packed maps, without the source maps |
 | `draw.py` | the annotated plans |
 | `pack.py` | `data.ts` (its `SWAP`: pockets whose mob is set by hand) |
 

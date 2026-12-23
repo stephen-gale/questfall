@@ -4,7 +4,7 @@
 [plains]
 kobold | Narg the Taskmaker | Narg the Taskmaster | grey-brown fur, blue clothes, pink snout, candle pack | cloth=2c4c84 fur=6c5c50 pink=c88490 ruff=3c2c24
 kobold | Gog Fatcandle | Gug Fatcandle | red-brown clothes, bright pink snout, candle pack | cloth=8c3420 fur=8c6248 pink=e08c94 ruff=5c3420
-spiderlurker>spider | Mother Fangs | Mother Fang | thin legs, brown all over | body=6c4424 mark=a06c34
+tarantula>spider | Mother Fangs | Mother Fang | thin legs, brown all over | body=6c4424 mark=a06c34
 woodbandit | Morgayne the Sly | Morgaine the Sly | dark brown leathers, red mask | cloth=8c1814 leather=382824 dark=302428 plate=2c2428
 woodbandit | Thuras Lightfingers | Thuros Lightfingers | ochre and brown leathers, red mask, steel shoulders | cloth=b03020 leather=7c5424 dark=7c6428 plate=947434
 gnoll | Griff Swiftbite | Gruff Swiftbite | orange-red crest and back, grey face and arms, spotted | fur=b05c28 cream=b0a898
@@ -14,7 +14,7 @@ bear | Grizzled Benn | Grizzled Ben | dark brown | fur=4c3428 pale=745444
 wolf>worg | Lamepaw the Whimperar | Lamepaw the Whimperer | blue-grey, a brown mane | fur=5c6c84 pale=8c98a4
 bear | Matriarch Bristlefurr | Matriarch Bristlefur | grey-brown | fur=605444 pale=8c7c64
 boar | Snoot the Rootar | Snoot the Rooter | orange-brown, pale belly | hide=a86428 light=d0a068 bristle=343c58
-spiderlurker>spider | Tarantiss | Tarantis | green, yellow bars | body=54701c mark=b0b034
+tarantula>spider | Tarantiss | Tarantis | green, yellow bars | body=54701c mark=b0b034
 murloc>turtle | Terrapiss | Terrapis | grey-green shell, pink rim | hide=707c60 shell=5c7864 rim=a87c9c
 wolf=rarefox | Bushytail | Bushtail | bright sky-blue fox, white muzzle | fur=5c8cbc dark=20242c light=a4c4dc
 
@@ -24,7 +24,7 @@ worgen | Fenras | Fenros | blue-grey fur, torn red shirt | fur=48586c cloth=981c
 worgen>worgencaster | Nefuru | Nefaru | near black, a long black gown | fur=30363c cloth=18181e leather=242428
 ghoul | Lord Malathrum | Lord Malathrom | bone white, arms and shins blood red | skin=c8c0b0 rag=a01c28 leather=981c2c
 wolf | Lupus | Lupos | white, a teal shine | light=a4c4c8 dark=7ca0a4
-spiderlurker>spider | Naraxes | Naraxis | black legs, a bright green head and body | body=1c2c14 mark=58c820
+spider | Naraxes | Naraxis | black legs, a bright green head and body | body=1c2c14 mark=58c820
 zombie>banshee | Elizah | Eliza | pale blue gown | blue=7c9cc0 pale=b4c4d4
 woodbandit | Marina DeSirruss | Marina DeSirrus | grey-blue waistcoat and jeans | cloth=343844 dark=343844 leather=4c5c78 plate=6c7078
 worgen | Marrus | Marus | blue-grey fur, green waistcoat | fur=647c98 cloth=4c5434 leather=5c4430
@@ -45,8 +45,8 @@ harvestgolem>harvestwatcher | Foe Reaper 4001 | Foe Reaper 4000 | blue-grey iron
 woodbandit | Marisa du'Page | Marisa du'Paige | black leathers | cloth=242830 dark=1c1c20 leather=343034 plate=4c4c54
 
 [redridge]
-spiderlurker=raretarantula | Chattar | Chatter | maroon all over | fur=5c3030 dark=2c1a20
-spiderlurker=raretarantula | Chittar | Chitter | dark chocolate brown, near-black joints | fur=4c3028 dark=1c1c24
+spiderlurker>tarantula | Chattar | Chatter | maroon all over | fur=5c3030 dark=2c1a20
+spiderlurker>tarantula | Chittar | Chitter | dark chocolate brown, near-black joints | fur=4c3028 dark=1c1c24
 orc | Kazan | Kazon | grey-brown skin, dark overalls, great tan boots | skin=847468 cloth=30302c leather=805838
 gnoll | Ribchasar | Ribchaser | pale grey, dark spots, steel shoulders | fur=8c8478 cream=c8c4b8
 gnoll | Roth the Silent | Rohh the Silent | lilac-grey, dark crest, red-brown bracers | fur=847484 cream=c8b8c0
@@ -54,7 +54,7 @@ murloc | Squiddik | Squiddic | dark navy all over | skin=283c5c fin=2c2c60
 boar>giant | Boulderhart | Boulderheart | red sandstone, teal moss | stone=ac6c48 moss=3c8c70
 boar>waterelemental | Seeker Aqualonn | Seeker Aqualon | sea green | water=38a48c
 blackwhelp>blackdrake | Snarlflair | Snarlflare | black, orange-brown wings | hide=443028 dark=30201c wing=a8501c
-spiderlurker=raretarantula | Gnolleater | Gnollfeaster | red-brown | fur=7c4438 dark=2c1814
+spiderlurker>tarantula | Gnolleater | Gnollfeaster | red-brown | fur=7c4438 dark=2c1814
 
 [dunmorogh]
 bear | Bjorn | Bjarn | ivory white, ice on the paws | fur=dcd8c4 pale=b8e0dc
@@ -88,7 +88,7 @@ orc | Dragonmaul Battlemaster | Dragonmaw Battlemaster | pale mauve skin and lea
 orc | Garneg Charskul | Garneg Charskull | bright green skin, pale green armour | skin=5c9c3c cloth=8cb480 leather=44683c
 orc | Ma'rok Wyrmscale | Ma'ruk Wyrmscale | tan-green skin, emerald armour trimmed red-brown | skin=a8944c cloth=147c34 leather=884420
 gnoll>gnollbrute | Gnawbane | Gnawbone | tan with a spotted back, pale plate | fur=a07840 cream=d8d0a8 cloth=9c9470
-spiderlurker>spider | Leech Spinner | Leech Widow | thin legs, acid green on black | body=3c5c10 mark=b0dc28
+spider | Leech Spinner | Leech Widow | thin legs, acid green on black | body=3c5c10 mark=b0dc28
 raptor | Razormaul Matriarch | Razormaw Matriarch | ochre-yellow, teal stripes | body=b8983c stripe=2c6c50
 tarooze | Sludgin | Sludginn | violet-grey slime, a pale dragon skull | goo=70708c bone=c0c0d0
 crocolisk | Chopps | Chops | brown-black, grey belly | hide=48443c belly=7c7870 green=544c40
@@ -114,7 +114,7 @@ raptor>scarab=rarebeetle | Phalanacks | Phalanax | brown | shell=6c3818 dark=3c2
 foresttroll | Nimor the Slayer | Nimar the Slayer | dark green skin, a brown crest | skin=38503c cloth=5c3c2c leather=4c3424
 shadowmage>banditmage | Darbel Montross | Darbel Montrose | dark hair, red and black robe | cloth=8c1c24 dark=241c24 gold=382830 pale=5c4c50
 wolf=raremastiff | Snuffels | Snuffles | grey-tan mastiff | fur=8c8074
-spiderlurker=raretarantula | Zorne | Zorn | lime green and black | fur=64a424 dark=1c2414
+spiderlurker | Zorne | Zorn | lime green and black | green=64a424 dark=1c2414 pale=84b43c
 spiderlurker=rareshalespider | Glints | Glint | grey-blue rock, yellow crystals | rock=6c7c84 warm=a88c54 gem=f8c830
 bear>boar=rarewarboar | Sweey | Swee | rust-brown, blue-steel plates | hide=9c5c2c dark=2c3444
 raptor>vulture=rareeagle | Cackler | Cackle | white parrot-green, black beak | feather=b4c8b4 beak=202428
@@ -189,7 +189,7 @@ murloc | Muadd | Muad | lilac-grey skin, violet fins | skin=8c809c fin=482c80
 bat | Rassan the Needler | Ressan the Needler | dusty pink | all=a87078
 banshee | The Lost Soul | Lost Soul | lilac gown, blue-violet hair | pale=b8a0cc blue=6c6cc8
 banshee | Tormented Spectre | Tormented Spirit | white gown, blue-white hair | pale=d0c8e0 blue=8c98d8
-spiderlurker>spider | Sri'skalk | Sri'skulk | violet-black, a red mark | body=24202c mark=c02030
+spider | Sri'skalk | Sri'skulk | violet-black, a red mark | body=24202c mark=c02030
 worg>plaguehound | Bain | Bayne | mauve, a blue mane | hide=74587c spine=3c5478
 murloc>threshadon | Blightskuller | Blightsculler | yellow-brown | skin=6c5c1c belly=988040
 zombie>vulture | Bonechewar | Bonechewer | dusky violet | feather=403c50 ruff=605868 head=504454
@@ -274,17 +274,17 @@ wargolem=rarerammachine | 7:TX | 7:XT | blue steel machine, tan plates | steel=3
 [searinggorge]
 wargolem | Faulty War Golum | Faulty War Golem | red stone, pink runes | stone=a83c24 rune=c4483c
 duskzealot>duskdoomsayer | Highlord Mastragonde | Highlord Mastrogonde | dark plum robe, a green-tipped spear | robe=2c1c24 violet=5c2438
-spiderlurker | Rekk'talac | Rekk'tilac | molten: orange fire, black cracks | green=ffb83c dark=5c1804 pale=d8560c
+tarantula>spiderlurker | Rekk'talac | Rekk'tilac | molten: orange fire, black cracks | green=b84c08 dark=2c0c04 pale=8c2c04
 golemling | Skald | Scald | yellow-orange fire, a black tail | fire=f0901c deep=c83c08
 ironguard | Slave Master Blackhart | Slave Master Blackheart | black plate edged blood red, one white shoulder | plate=302c34 ember=901410 gold=b0aca8
-spiderlurker>velociraptor | Aviss | Avis | blue-grey | body=5c7884 stripe=7c5038
+tarantula>velociraptor | Aviss | Avis | blue-grey | body=5c7884 stripe=7c5038
 sailback>scorpid | Scorpox | Scorpoxx | slate and bronze | shell=54545c pale=a09078
 sailback>scorpid | Snipz | Snips | dark brown, embers | shell=5c3c30 pale=c07050
 sailback>trex | Slavermaws | Slavermaw | orange, dark bars | body=c06028 belly=d0b090
 golemling>rockelemental | Smouldar | Smoldar | black rock, orange bands | rock=2c2828 grey=201c1c gold=d88c1c
 sailback>helboar | Crystalbak | Crystalback | violet-blue hide, white spines | hide=5458a8 dark=c4c0c4
 golemling>wolf=raremastiff | Rexus | Rexxus | tan mastiff, dark muzzle | fur=a87c5c
-spiderlurker>boar=rarewarboar | Hogzila | Hogzilla | cream-white boar, black crest, red-marked plates | hide=a09078 dark=2c2420
+tarantula>boar=rarewarboar | Hogzila | Hogzilla | cream-white boar, black crest, red-marked plates | hide=a09078 dark=2c2420
 golemling>zhevra=rarefelsteed | Shleipnar | Shleipnarr | black horse, burning hooves | all=241c1c
 
 [peaks]
@@ -557,7 +557,7 @@ thunderlizard | Gruffe | Gruff | mossy green, brown plates | hide=607c34 crystal
 trex | King Moshe | King Mosh | brown-orange and tan | body=986434 belly=c0b078
 
 [silithus]
-spiderlurker | Gretheir | Gretheer | thick bone-grey legs and body | green=94897c dark=5c5048 pale=c4b8a8
+tarantula | Gretheir | Gretheer | shaggy bone-grey legs and body | fur=a89c90 dark=2c2428
 borer | Grubthur | Grubthor | orange, banded black | all=c87c1c dark=30241c
 airelemental | Huricanien | Huricanian | dark violet wind, brown bracers | wind=443850 band=5c3820
 scorpid | Krellock | Krellack | black shell, orange-red spots | shell=2c2828 pale=e44c1c
@@ -666,7 +666,7 @@ mammoth | Tukemoth | Tukemuth | grey wool, great ivory tusks | wool=6c7474 skin=
 bear | Arcturus | Arcturis | a pale blue-green spirit | fur=8cb8b8 pale=b8ece8 | ghost
 [zuldrak]
 frostsaber | Gondrea | Gondria | a violet spirit, striped | fur=8474b8 white=b0a4d8 | ghost
-spiderlurker>spider | Terror Spanner | Terror Spinner | thin legs, dark brown | body=4c3828 mark=94785c
+spider | Terror Spanner | Terror Spinner | thin legs, dark brown | body=4c3828 mark=94785c
 [sholazar]
 frostsaber | Loque'nahek | Loque'nahak | tan and cream, dark swirls, blue light | fur=b8a070 white=dcd4b8
 [stormpeaks]

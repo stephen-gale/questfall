@@ -27,9 +27,9 @@ export const RARE_MOVES: { of: EnemyType[]; moves: GuardianMove[] }[] = [
   { of: ['turtle'], moves: [
     { kind: 'heal', name: 'Withdraw', look: 'water', every: 24, time: 3, below: 0.5, share: 0.08 },
     { kind: 'nova', name: 'Shell Slam', look: 'earth', every: 12, time: 1.5, radius: 4, hit: 1.4 }] },
-  { of: ['spiderlurker', 'spider'], moves: [
-    { kind: 'call', name: 'Hatch', look: 'venom', at: [0.65, 0.3], type: 'spiderlurker', n: 2 },
-    { kind: 'bolt', name: 'Venom Spit', look: 'venom', every: 10, time: 1.8, hit: 1.2, shot: 'hex', speed: 11 }] },
+  ...(['spiderlurker', 'spider', 'tarantula'] as const).map(type => ({ of: [type] as EnemyType[], moves: [
+    { kind: 'call', name: 'Hatch', look: 'venom', at: [0.65, 0.3], type, n: 2 },
+    { kind: 'bolt', name: 'Venom Spit', look: 'venom', every: 10, time: 1.8, hit: 1.2, shot: 'hex', speed: 11 }] as GuardianMove[] })),
   { of: ['raptor', 'velociraptor'], moves: [
     { kind: 'charge', name: 'Pounce', look: 'blood', every: 12, time: 0.7, from: 5, hit: 1.1 },
     { kind: 'enrage', name: 'Shrill Cry', look: 'blood', below: 0.35, hit: 1.25 }] },

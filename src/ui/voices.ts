@@ -47,7 +47,7 @@ const KIND: Record<string, [VoiceFamily, number]> = Object.fromEntries([
   ...F('pterro', 'pterrordax'),
   ...F('bat', 'bat nightwing'),
   ...F('bat', 'faerie', 1.4),
-  ...F('bug', 'spider spiderlurker scorpid silithid silithidreaver silithidwasp wasp sandreaver crab armabee'),
+  ...F('bug', 'spider spiderlurker tarantula scorpid silithid silithidreaver silithidwasp wasp sandreaver crab armabee'),
   ...F('rock', 'rockelemental earthcaller rockcaller golem golemling'),
   ...F('rock', 'giant', 0.75),
   ...F('air', 'airelemental redgale'),

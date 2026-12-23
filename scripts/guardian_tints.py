@@ -34,6 +34,11 @@ def ramp(v, stops):
     return np.stack([np.interp(v, at, c[:, k]) for k in range(3)], -1)
 
 
+# The spiders' parts: the spiky one's legs, pale bands, jaws and claws; the widow's marks and shell; the shaggy one's fur.
+LEG, CREAM, MAW, HOOK = dict(hue=(62, 130), sat=(.3, 1)), dict(hue=(20, 62), sat=(.04, 1)), dict(hue=(330, 20), sat=(.2, 1)), dict(hue=(230, 330), sat=(.1, 1))
+MARK, SHELL, FURRED = dict(hue=(335, 20), sat=(.5, 1)), dict(hue=(200, 320), val=(.02, 1)), dict(hue=(335, 32), sat=(.3, 1), val=(.13, 1))
+BLACK = ['060608', '24242c', '6c6c78']
+
 # Two coats worn by more than one of Northrend's mobs (below).
 IRON = [(dict(hue=(340, 21), sat=(.55, 1)), ['080e1a', '1c3450', '3c6488', '80a8c4'], 1),
         (dict(hue=(21, 34), sat=(.6, 1), val=(.75, 1)), ['6c7884', 'b4c0cc', 'f0f6fc'], .95),
@@ -85,10 +90,21 @@ COATS = {
     'oakenscowl': ('treant', [
         (dict(hue=(35, 75), sat=(.2, 1), val=(.62, 1)), ['0c2a0c', '1c6420', '3c9c34', '8cd05c'], 1),
         (dict(hue=(35, 75), sat=(.2, 1)), ['200804', '7a2c10', 'c85a24', 'f0a060'], 1.05)]),
-    # Besseleth: orange and black, a lime mark.
-    'besseleth': ('spider', [
-        (dict(hue=(200, 320), val=(.05, 1)), ['080404', '3a1206', 'c85a12', 'f09030'], 1.5),
-        (dict(hue=(340, 15), sat=(.8, 1), val=(.5, 1)), ['2a4408', '7ab018', 'c0f040'], 1)]),
+    # Besseleth: orange and black, a lime mark (the spiky spider, as the Deepmoss are).
+    'besseleth': ('spiderlurker', [(LEG, ['200c04', '943408', 'e06818', 'ffb050'], 1.05), (CREAM, ['6c2c08', 'e08c38', 'ffe0a0'], 1), (MAW, ['2a4408', '7ab018', 'c0f040'], 1.3), (HOOK, BLACK, 1.1)]),
+    # The spiders' coats, one a zone: Wildthorn grey (Ashenvale), Darkfang orange, Cliff Lurker red and black; the widows' pale (Witherbark),
+    # amber (Leech Stalker), green (Darkmist), blue glass (Spire Spider, Glassweb), ember (Trapdoor Crawler); tarantulas orange (Forest Spider), molten.
+    'lurker_lime': ('spiderlurker', [(LEG, ['183004', '4c8c08', '8cd01c', 'd4ff60'], 1.05), (CREAM, ['2c5008', '78b01c', 'e8f4a0'], 1), (HOOK, BLACK, 1.1)]),
+    'lurker_grey': ('spiderlurker', [(LEG, ['101414', '383e3a', '666c62', '9c9c8c'], 1.05), (CREAM, ['302824', '74685c', 'b8ac98'], 1), (HOOK, BLACK, 1.1)]),
+    'lurker_orange': ('spiderlurker', [(LEG, ['200c04', '9c3408', 'e06014', 'ff9c40'], 1.05), (CREAM, ['6c2408', 'dc7c2c', 'ffd890'], 1), (HOOK, BLACK, 1.1)]),
+    'lurker_red': ('spiderlurker', [(LEG, ['080404', '280a06', '641808', 'a83c14'], 1.05), (CREAM, ['1c0a08', '782014', 'e89880'], 1), (HOOK, BLACK, 1.1)]),
+    'spider_pale': ('spider', [(MARK, ['1c4c50', '4c8c8c', 'b0dcd0'], 1.1), (SHELL, ['242838', '5c607c', 'a0a4b8', 'e4e8f0'], 1.6)]),
+    'spider_amber': ('spider', [(MARK, ['6c3408', 'd89030', 'ffdc80'], 1.2), (SHELL, ['341408', '94481c', 'd08038', 'f8c880'], 1.7)]),
+    'spider_green': ('spider', [(MARK, ['4c5c08', 'b4c828', 'f0ff80'], 1.2), (SHELL, ['081c06', '205414', '4c8c28', 'a8d468'], 1.55)]),
+    'spider_glass': ('spider', [(MARK, ['5880b8', 'b0d8f8', 'f4ffff'], 1.2), (SHELL, ['101c48', '2c549c', '5c94d4', 'c0ecff'], 1.7)]),
+    'spider_ember': ('spider', [(MARK, ['6c1804', 'e05808', 'ff9420'], .9), (SHELL, ['0c0806', '30180e', '603420', 'a47048'], 1.5)]),
+    'tarantula_orange': ('tarantula', [(FURRED, ['481404', 'c04c0c', 'f48424', 'ffc060'], 1.5)]),
+    'tarantula_lava': ('tarantula', [(dict(hue=(330, 40), sat=(.2, 1), val=(.3, 1)), ['4c0c00', '9c2c00', 'd05c04', 'f09c20'], 1.1), (dict(), ['080404', '1c100c', '38241c'], 1.6)]),
     # Murkdeep: bright blue, yellow fins.
     'murkdeep': ('murloc', [
         (dict(hue=(75, 190), sat=(.3, 1)), ['0a2a5a', '1c74c0', '3cb8ec', 'a4f0fc'], 1.15),
