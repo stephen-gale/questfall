@@ -22,6 +22,9 @@ export type MarkKind = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine
   | 'greatlift' | 'racetrack' // (the WoW zone census's, 2026-12-16)
   | 'icetrolls' | 'crusade' | 'piratelanding' // (the census's, built with their people, 2026-12-16)
   | 'lordaeron' | 'thunderbluff' | 'orgrimmar' | 'darkportal' | 'dam' | 'thandol' | 'greymane' | 'darnassus' | 'gnomeregan' | 'zulgurub' // (WoW's best-known sights, 2026-12-23)
+  | 'bulwark' | 'longwall' | 'orchold' | 'zeppelin' | 'blackrock' | 'seafort' | 'ruinkeep' | 'manor' | 'islekeep' | 'magetown' | 'monastery' | 'moonbridge'
+  | 'elflodge' | 'cursedtower' | 'fallenhero' | 'taurencamp' | 'hidehut' | 'watchers' | 'taurenwell' | 'thornmaw' | 'wailingcave' | 'earthgate' | 'dwarfkings' // (the rest of the zones' named sights, 2026-12-23)
+  | 'boatlanding' | 'elfpool' | 'waterfall' | 'homestead' | 'tunnelgate' | 'cabin' | 'trollruin' | 'overlook' // (for the smaller places, several zones each)
   | 'mill' | 'tower' | 'stones'; // (Ferallas')
 export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: number }
 
@@ -53,6 +56,10 @@ export const MARK_NAMES: Record<MarkKind, string> = {
   roost: 'The Harpy Roost', greattotem: 'The Great Totem', brambleden: 'The Bramble Den', wolfden: 'The Wolf Den', raptornest: 'The Raptor Nest', kodograve: 'The Kodo Graveyard',
   lordaeron: 'The Ruined Capital', thunderbluff: 'The High Mesa', orgrimmar: 'The Great Gate', darkportal: 'The Dark Gate', dam: 'The Stonewrought Weir', thandol: 'The Broken Span',
   greymane: 'The Greymane Walls', darnassus: 'The Temple Gate', gnomeregan: 'The Vault Door', zulgurub: 'The Masked Gate',
+  bulwark: 'The Barricade', longwall: 'The Broken Wall', orchold: 'The Orc Hold', zeppelin: 'The Airship Tower', blackrock: 'The Black Hold', seafort: 'The Sea Fort', ruinkeep: 'The Sacked Keep', manor: 'The Haunted Manor',
+  islekeep: 'The Island Keep', magetown: 'The Mages\' Hamlet', monastery: 'The Scarlet Abbey', moonbridge: 'The Moon Bridge', elflodge: 'The Elven Lodge', cursedtower: 'The Cursed Tower', fallenhero: 'The Fallen Monument', taurencamp: 'The Oxkin Camp',
+  hidehut: 'The Hunter\'s Hut', watchers: 'The Stone Watchers', taurenwell: 'The Water Well', thornmaw: 'The Thorn Maw', wailingcave: 'The Wailing Cave', earthgate: 'The Earthen Gate', dwarfkings: 'The Dwarven Kings', boatlanding: 'The Boat Landing',
+  elfpool: 'The Moonlit Pool', waterfall: 'The Waterfall', homestead: 'The Old Homestead', tunnelgate: 'The Tunnel Gate', cabin: 'The Mountain Cabin', trollruin: 'The Troll Ruin', overlook: 'The Overlook',
 };
 /** Each landmark's ground (m: kept clear of the zone's own scenery), how far behind its camp it stands, and the mobs
  *  whose camp it would rather stand behind (any camp will do if none of theirs has room). */
@@ -194,6 +201,37 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   darnassus: { r: 11.5, back: 8, mobs: ['nightelf', 'nightelfdruid'] }, // (Darnassus's gate)
   gnomeregan: { r: 12, back: 8, mobs: ['gnome', 'radguard', 'sparkwright'] }, // (Gnomeregan's door)
   zulgurub: { r: 13.5, back: 9, mobs: ['troll', 'trollaxe', 'trollhexer'] }, // (Zul'Gurub's gate)
+  bulwark: { r: 12, back: 8.5, mobs: ['zombie', 'minion', 'ghoul'] }, // (the Bulwark)
+  longwall: { r: 14.5, back: 9, mobs: ['raptor', 'gryphon'] }, // (Thoradin's Wall)
+  orchold: { r: 11, back: 7.5, mobs: ['orc', 'orccaster'] }, // (Hammerfall, Thunder Axe)
+  zeppelin: { r: 12, back: 8.5, mobs: ['orc', 'troll'] }, // (Grom'gol)
+  blackrock: { r: 13, back: 9, mobs: ['orc', 'orccaster', 'blackwhelp'] }, // (Blackrock Stronghold)
+  seafort: { r: 11, back: 7.5, mobs: ['woodbandit', 'banditmage'] }, // (Tiragarde, Northwatch)
+  ruinkeep: { r: 13, back: 9, mobs: ['footpad', 'shadowmage'] }, // (Durnholde)
+  manor: { r: 10.5, back: 7.5, mobs: ['banshee', 'zombie'] }, // (Mistmantle's, Cold Hearth)
+  islekeep: { r: 11.5, back: 8.0, mobs: ['worgen', 'skelmage'] }, // (Caer Darrow, Fenris Keep)
+  magetown: { r: 10, back: 7.0, mobs: ['shadowmage', 'banditmage'] }, // (Ambermill)
+  monastery: { r: 12, back: 8.5, mobs: ['crusader', 'inquisitor'] }, // (the Scarlet Monastery)
+  moonbridge: { r: 9, back: 6.5, mobs: ['nightelf', 'nightelfdruid'] }, // (Moonglade's)
+  elflodge: { r: 8.5, back: 6.0, mobs: ['nightelf', 'nightelfdruid'] }, // (Stonetalon Peak)
+  cursedtower: { r: 8, back: 5.5, mobs: ['pactwarlock', 'pactenforcer'] }, // (the Tower of Althalaxx)
+  fallenhero: { r: 10.5, back: 7.5, mobs: ['naga', 'satyr'] }, // (the Ravencrest Monument)
+  taurencamp: { r: 9.5, back: 6.5, mobs: ['tauren', 'taurencaster'] }, // (Red Cloud Mesa, Taurajo, Aparaje)
+  hidehut: { r: 7, back: 5.0, mobs: ['orc', 'centaur'] }, // (Kormek's, Tanner's)
+  watchers: { r: 11.5, back: 8.0, mobs: ['silithid', 'scorpid'] }, // (the Valley of the Watchers)
+  taurenwell: { r: 6.5, back: 4.5, mobs: ['strider', 'kodo'] }, // (Mulgore's three)
+  thornmaw: { r: 12, back: 8.5, mobs: ['quilboar', 'earthcaller'] }, // (Razorfen Kraul and Downs)
+  wailingcave: { r: 11.5, back: 8.0, mobs: ['raptor', 'centaur'] }, // (the Wailing Caverns)
+  earthgate: { r: 12, back: 8.5, mobs: ['centaur', 'centaurcaster', 'centaurbrute'] }, // (Maraudon)
+  dwarfkings: { r: 9.5, back: 6.5, mobs: ['trogg', 'troggcaster'] }, // (the Valley of Kings)
+  boatlanding: { r: 10, back: 7.0, mobs: ['murloc', 'tideseer', 'crocolisk'] }, // (lakes)
+  elfpool: { r: 9.5, back: 6.5, mobs: ['nightelf', 'dryad'] }, // (the elves' lakes)
+  waterfall: { r: 11, back: 7.5, mobs: ['murloc', 'bear'] }, // (Stonewatch Falls, Cragpool)
+  homestead: { r: 9, back: 6.5, mobs: ['harvestgolem', 'harvestwatcher'] }, // (farms long left)
+  tunnelgate: { r: 10.5, back: 7.5, mobs: ['trogg', 'icetroll'] }, // (the dwarves' road tunnels)
+  cabin: { r: 8, back: 5.5, mobs: ['bear', 'wolf'] }, // (Brewnall, Misty Pine)
+  trollruin: { r: 9, back: 6.5, mobs: ['troll', 'trollaxe', 'trollhexer'] }, // (Stranglethorn's lesser ruins)
+  overlook: { r: 9.5, back: 6.5, mobs: ['wolf', 'harpy'] }, // (Gavin's Naze)
 };
 
 const CELL = 4; // (world.ts's: scenery cells, in metres)
@@ -287,6 +325,51 @@ const HW = 0.9, MK = 1.1, FOREST_K = 0.73; // (the Halloween Bits' and the Props
 /** What's left lying about the golems' fields: kind, size, collision radius. */
 const FARM_BITS: [string, number, number][] = [['lm_haybale', 1, 0.6], ['lm_haybale', 1, 0.6], ['lm_haystack', 1, 0.9], ['mk_barrel', MK, 0.4], ['sack', 1, 0]];
 
+type Block = [number, number, number];
+/** A run of collision spots along a wall, from x0 to x1 across at lz (a landmark's own frame: x across, z toward its front). */
+const row = (x0: number, x1: number, lz: number, rad: number): Block[] => { const n = Math.max(1, Math.ceil((x1 - x0) / (rad * 1.3))); return Array.from({ length: n + 1 }, (_, i): Block => [x0 + (x1 - x0) * i / n, lz, rad]); };
+/** The same along part of an oval, `a0` to `a1` degrees (90 the back). */
+const arc = (x: number, z: number, rx: number, rz: number, a0: number, a1: number, rad: number): Block[] => {
+  const n = Math.ceil((a1 - a0) / 180 * Math.PI * Math.max(rx, rz) / (rad * 1.5));
+  return Array.from({ length: n + 1 }, (_, i): Block => { const a = (a0 + (a1 - a0) * i / n) / 180 * Math.PI; return [x + Math.cos(a) * rx, z - Math.sin(a) * rz, rad]; });
+};
+/** Spots on the right, and the same on the left. */
+const both = (b: Block[]): Block[] => b.flatMap(([x, z, r]): Block[] => [[x, z, r], [-x, z, r]]);
+/** The landmarks that are one model and a little scenery round it: the model, where it's solid, and what grows or lies about. */
+const SIGHTS: Partial<Record<MarkKind, [string, Block[], [string, number][]]>> = {
+  bulwark: ['lm_bulwark', [...both(row(2.2, 10.5, -1.2, 0.8)), ...both(row(2.6, 9.6, 2.1, 0.7)), ...both([[4.2, -3.3, 1.7]]), [8.2, 4.2, 1.1]], [['hw_dead_s', HW * 1.3], ['rubble_half', 0.6], ['hw_grave_broken', HW * 1.2]]],
+  longwall: ['lm_long_wall', [...row(-12, -3.6, -0.4, 1.8), ...row(4.2, 12, -0.4, 1.8), [12.2, -0.6, 2.7]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  orchold: ['lm_orc_hold', [[0, -2.2, 3.8], [-6.6, -0.6, 2.2], [6.4, -0.4, 1.8], [0, 4.2, 1.0], [-6.4, 3.3, 0.9], ...arc(0, -1, 9.2, 7, -28, 209, 0.7)], [['sv_rock_e', 2.4], ['sv_grass_b', 2.4]]],
+  zeppelin: ['lm_zeppelin', [[4.6, -1.6, 2.7], [-3.4, -1, 2.4], ...row(-9, -5, 0.7, 0.5), ...row(7.8, 10.8, 0.6, 0.5), [1.5, 1.3, 0.8]], [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]]],
+  blackrock: ['lm_blackrock_hold', [...row(-6, 6, -1, 2), ...row(-9, 9, -3.4, 3), ...both([[3, 2.6, 0.9], [7.4, 1.8, 0.7], [8.8, 1.8, 0.7]])], [['lm_obsidian_a', 0.8], ['lm_basalt', 0.7]]],
+  seafort: ['lm_sea_fort', [[0.8, -3, 3.8], [4.4, -5.2, 1.9], ...arc(0.8, -1.6, 8, 6, 200, 340, 1.0)], [['sv_rock_e', 2.4], ['sv_grass_b', 2.4]]],
+  ruinkeep: ['lm_ruin_keep', [[1.6, -3, 4.1], ...row(-10, -3, -1.8, 0.9), ...row(6, 12, -0.8, 0.9), [-3.6, 2.6, 1.4], [1.2, 2.6, 1.4]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  manor: ['lm_haunted_manor', [...both([[4.6, -1.4, 3.0]]), ...row(-3, 3, -2, 2), ...both(row(1.6, 8.5, 4, 0.4))], [['hw_dead_s', HW * 1.3], ['rubble_half', 0.6], ['hw_grave_broken', HW * 1.2]]],
+  islekeep: ['lm_isle_keep', [...both([[5, -1.2, 4.6]]), [0, -1.2, 7.2], [0, 6, 1.4]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  magetown: ['lm_mage_town', [[-5.6, -1.4, 2.6], [5.8, -1, 2.6], [-0.8, -5.6, 3], [4, -5.8, 1.8], [0, -0.2, 0.9]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  monastery: ['lm_scarlet_monastery', [...row(-10, 10, -2.4, 2.2), ...both([[3.9, -1.4, 1.9], [2.7, 2.6, 0.3]]), [0, 1.2, 2]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  moonbridge: ['lm_moon_bridge', [...both([[3, 0, 3.7], [6.4, 0, 1.4], [7.4, 1.35, 0.4], [7.4, -1.35, 0.4]])], [['mw_mush', 3], ['mw_flower', 3], ['mw_bush', 1.2]]],
+  elflodge: ['lm_elf_lodge', [...row(-3, 3, -2, 2.9), [0, 1.5, 1.5]], [['mw_mush', 3], ['mw_flower', 3], ['mw_bush', 1.2]]],
+  cursedtower: ['lm_cursed_tower', [[0, -1, 3.7], [-3.4, 3.8, 0.5], [0, 4.6, 0.5], [3.4, 3.8, 0.5]], [['mw_mush', 3], ['mw_flower', 3], ['mw_bush', 1.2]]],
+  fallenhero: ['lm_fallen_hero', [[-4.4, -2.6, 3.3], ...row(0.5, 7.5, 1.3, 1.7), [4.6, 3.2, 1.2]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  taurencamp: ['lm_tauren_camp', [[-5.2, -1.6, 2.4], [5, -1.8, 2.4], [-1, -5, 2.7], [3.2, -5, 0.8], [0, 0.8, 1.1], [-2.4, 1.6, 0.8], [7.4, 1.4, 0.9], [-7.6, 1.6, 0.9], ...both([[1.9, 5, 0.3]])], [['sv_rock_e', 2.4], ['sv_grass_b', 2.4]]],
+  hidehut: ['lm_hide_hut', [[0, -1.6, 2.9], [4.6, 0.2, 1.2], [-4.2, 1, 1.1], [1.6, 2.8, 0.8]], [['sv_rock_e', 2.4], ['sv_grass_b', 2.4]]],
+  watchers: ['lm_stone_watchers', [[0, -3.6, 2.9], ...both([[6.6, -1.4, 2.9]]), [4, 3, 1.2]], [['ds_cactus_4', 2], ['ds_grass_3', 2.4]]],
+  taurenwell: ['lm_tauren_well', [[0, 0, 1.9], ...both([[2.3, 2.3, 0.35], [2.3, -2.3, 0.35]]), [-3.4, 1.2, 0.7], [3.4, 1.4, 0.5]], [['sv_rock_e', 2.4], ['sv_grass_b', 2.4]]],
+  thornmaw: ['lm_thorn_maw', [...row(-7.5, 7.5, -3.2, 3.2), ...both([[3.6, 0, 1.2], [7, 0, 1.2], [9.2, 0.2, 0.7], [3, 3.4, 0.3]]), [0, -1, 1.9]], [['sv_rock_e', 2.4], ['sv_grass_b', 2.4]]],
+  wailingcave: ['lm_wailing_cave', [...row(-7.5, 7.5, -3.6, 3.4), ...both([[2.1, 0, 1]]), [0, -1.4, 2.3], [3.4, 3.2, 2.2]], [['sv_rock_e', 2.4], ['sv_grass_b', 2.4]]],
+  earthgate: ['lm_earth_gate', [...row(-8, 8, -3.4, 3), [0, -1.6, 2.5], ...both([[5, 0.4, 1.8], [8.2, 0.8, 0.9]])], [['sv_rock_e', 2.4], ['sv_grass_b', 2.4]]],
+  dwarfkings: ['lm_dwarf_kings', [...both([[4.8, -1.2, 2.4], [2.1, 2.8, 0.8]]), [0, -4.6, 0.9]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  boatlanding: ['lm_boat_landing', [...both([[4.6, -2.2, 3.2]]), [0, -4, 3.2], [0, 0.4, 1.2], [0, 2.6, 1.2], ...row(-5.6, -3.2, 3.6, 0.3), [2.7, 4.1, 0.8]], [['rb_stone_l', 0.9]]],
+  elfpool: ['lm_elf_pool', [...both([[2.4, 0, 3.4]]), [0, -4.4, 1.5], ...arc(0, 0, 6.8, 5.7, -10, 188, 0.5)], [['mw_mush', 3], ['mw_flower', 3], ['mw_bush', 1.2]]],
+  waterfall: ['lm_waterfall', [...row(-5, 5, -4.6, 3.3), ...both([[8, -1.4, 2.8], [2.6, 1.6, 3.4]])], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  homestead: ['lm_homestead', [[-3.2, -2.8, 2.5], [-0.4, -2.8, 2.5], [4.6, -0.4, 1.4], [3.2, 3.2, 1.2], [-4.6, 3.2, 0.4], ...row(-7, -2, 4.8, 0.3)], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  tunnelgate: ['lm_tunnel_gate', [...row(-7, 7, -3.4, 3), [0, -1.4, 2.4], ...both([[2.7, -0.4, 1.2], [3.6, 3.4, 0.2]]), ...row(-2.6, 1.6, 2.4, 0.3), [5, 0.2, 0.9], [5.4, 1.6, 0.8]], [['rb_stone_l', 0.9]]],
+  cabin: ['lm_mountain_cabin', [...row(-2.4, 2.4, -2, 2.7), ...row(-2.6, 2.6, 1, 0.9), [3.5, -3, 0.8], [-4.2, -0.8, 1], [-4, 3, 1]], [['rb_stone_l', 0.9]]],
+  trollruin: ['lm_troll_ruin', [...row(-3.4, 3.4, -2, 3), ...both([[4.4, 0.6, 0.9]]), [6.2, 2.7, 1.2]], [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]]],
+  overlook: ['lm_overlook', [[3.6, -4, 3], [0.6, -3, 3.3], [-2.6, -2.2, 3], [-5, -1, 2.8], ...row(-2, 4, 0.6, 0.9)], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+};
+
 /** A landmark's pieces, round its middle, its front (rot) toward its camp and the flight point beyond. */
 export function markProps(m: Mark, r: () => number): Prop[] {
   const out: Prop[] = [], f = m.rot;
@@ -307,9 +390,9 @@ export function markProps(m: Mark, r: () => number): Prop[] {
     out.push({ kind, x: m.x, z: m.z, rot: f + turn, scale: 1, r: 0 });
     for (const [lx, lz, rad] of blocks) local(f + turn, lx, lz, rad);
   };
-  /** Collision along a wall, from x0 to x1 across at lz. */
-  const row = (x0: number, x1: number, lz: number, rad: number): [number, number, number][] => { const n = Math.max(1, Math.ceil((x1 - x0) / (rad * 1.3))); return Array.from({ length: n + 1 }, (_, i) => [x0 + (x1 - x0) * i / n, lz, rad]); };
   if (m.kind === 'mill' || m.kind === 'tower' || m.kind === 'stones') return forestMark(m, r);
+  const sight = SIGHTS[m.kind];
+  if (sight) { model(sight[0], sight[1]); ring(4, m.r - 2, m.r - 0.5, sight[2], 0.4, 1.2); return out; }
   switch (m.kind) {
     case 'dragon': {
       // (Broadside on to the camp, its skull to one side; you can walk among the ribs but not through the skull or spine.)

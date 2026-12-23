@@ -9,9 +9,9 @@
 #    5 Nightstitch    (26-30, the Rogue's own) after Shadowcraft (Tier 0): violet-grey, a dark hood and mask, green gems
 #    6 Wildtracker    (26-30, the Hunter's own) after Beaststalker (Tier 0): gold-brown scale, a horned beast skull, fur
 #    7 Feathermantle  (26-30, the Druid's own) after Wildheart (Tier 0): a violet robe, teal feather mantles and crest
-#    8 Shadowveil     (the Rogue's epic) after Nightslayer (Tier 1): black and blood red, a closed helm, a skull
-#    9 Stormrunner's  (the Hunter's epic) after Giantstalker (Tier 1): steel scale, tall gold-framed slab pauldrons
-#   10 Grovewarden    (the Druid's epic) after Cenarion (Tier 1): a bark robe, leafy mantles, antlers and leaves
+#    8 Nightslayer    (the Rogue's Tier 1) blue-black, a slit helm over a red scarf, great steel ball pads, a fanged skull
+#    9 Giantstalker   (the Hunter's Tier 1) steel and gold over red, tall framed slabs on the shoulders, pale fur, a skull
+#   10 Cenarion       (the Druid's Tier 1) antlers, shaggy leaf mantles with twigs, a scaled robe hemmed in pale diamonds
 #
 #   python scripts/blender/leather.py <rogue.glb> <out dir> [set ...]
 #
@@ -26,6 +26,7 @@ from gnollkit import Part, V, tube, ball, swatch_uv, blade_geo
 from armourkit import *
 from platekit import Sheet, sheet, worn, value
 from leatherkit import *
+from tier1kit import *
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 SRC, OUT = args[0], args[1]
@@ -44,9 +45,9 @@ PAL = [
     dict(leather=0x55505e, accent=0x2a2830, accent2=0x7a7488, cloth=0x3a3640, fur=0x6a6670, metal=0xa8a8b4, scale=0x55505e, leaf=0x6a8a3a, cape=0x2e2a38, glow=0x5aff7a), # Nightstitch
     dict(leather=0x8a6a26, accent=0x4e5a26, accent2=0xd0a440, cloth=0x6a5422, fur=0xeee8dc, metal=0xd0a440, scale=0x9a7a2c, leaf=0x6a8a3a, cape=0x4e5a26, glow=0x6aff8a), # Wildtracker
     dict(leather=0x5c3c7c, accent=0x221a28, accent2=0xd0a440, cloth=0x5c3c7c, fur=0x3a2a44, metal=0xd0a440, scale=0x5c3c7c, leaf=0x3a9a98, cape=0x2a6a70, glow=0x9af0ff), # Feathermantle
-    dict(leather=0x1e1c22, accent=0xa81a22, accent2=0x50525c, cloth=0x26242a, fur=0x3a3640, metal=0x6a6c78, scale=0x1e1c22, leaf=0x6a8a3a, cape=0x7a141a, glow=0xff3030), # Shadowveil
-    dict(leather=0x2a2426, accent=0xd0a440, accent2=0x8a1c1c, cloth=0x8a1c1c, fur=0x6a6460, metal=0xa8aeb8, scale=0x8e949e, leaf=0x6a8a3a, cape=0x7a1c1c, glow=None),     # Stormrunner's
-    dict(leather=0x6e4c2e, accent=0xd8c8a0, accent2=0x8a6a48, cloth=0x6e4c2e, fur=0x5a4a32, metal=0xb09060, scale=0x6e4c2e, leaf=0x5a9e2a, cape=0x3e5a24, glow=None),     # Grovewarden
+    dict(leather=0x24232e, accent=0xa8161e, accent2=0x434a62, cloth=0x26242c, fur=0x3a3640, metal=0x9a9dac, scale=0x2c3040, leaf=0x6a8a3a, cape=0x26242c, thread=0x6a6c78, glow=0xff3030), # Nightslayer
+    dict(leather=0x2c2830, accent=0xd8a63a, accent2=0x9c1a20, cloth=0x9c1a20, fur=0xcfc6bc, metal=0xb6bcc8, scale=0x8e949e, leaf=0x6a8a3a, cape=0x7a1c1c, glow=None, art=9),     # Giantstalker
+    dict(leather=0x74502f, accent=0xd9c69c, accent2=0x5a3c22, cloth=0x6e4c2e, fur=0x5a4a32, metal=0xc4ccd2, scale=0x7a5432, leaf=0x68a02c, cape=0x3e5a24, tip=0xa88454, glow=None, art=10),     # Cenarion
 ]
 # Swatches (row, col) on the 8 x 4 atlas (leatherkit.py paints them): plain hide, the same dark, the accents', cloth, fur
 LEATHER, LEATHER_D, ACCENT, CLOTH, FUR, STUD, METAL, DARK = (0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7)
@@ -54,6 +55,8 @@ SCALE, BONE, ACCENT2, SWIRL, BARK, LEAF, STRIPE = (1, 1), (1, 2), (1, 3), (1, 4)
 # (a gem's, then the panels', stitched along their edge: of the hide, of the dark, of each accent, studded, of cloth; edges' piping)
 GEM, PANEL, PANEL_D, PANEL_A, PANEL_A2, STUDDED, HEM, EDGE = (3, 5), (2, 1), (2, 2), (2, 3), (2, 4), (2, 5), (2, 6), (2, 7)
 EDGE_A, EDGE_D, PLATE, STRAP, CAPE = (3, 0), (3, 1), (3, 2), (3, 3), (3, 4)
+
+ART1, ART2, ART3, ART4, ART5, ART6 = SWIRL, BARK, STRIPE, STUD, (3, 6), STUDDED  # (what the Tier 1 sets paint their own patterns over)
 
 
 def shade(c, k): return sum(min(255, int(((c >> s) & 255) * k)) << s for s in (16, 8, 0))
@@ -109,6 +112,22 @@ def paint_atlas(p):
         lit = 0.65 + 0.6 * np.clip((k - 0.45) / 0.4, 0, 1)
         return np.where(on, sb(u, v) * lit, base(u, v) * (1 - 0.55 * np.exp(-((k - 0.4) / 0.08) ** 2)))
     K.paint(STRIPE, stripe)
+    for sw, fn in (ART.get(p['art'] if 'art' in p else 8 if p['glow'] == 0xff3030 else None) or {}).items(): K.paint(sw, fn)
+
+
+# The Tier 1 sets' patterns (tier1kit.py).
+_ink, _steel, _grey, _red = 0x2b2f42, 0x4a526e, 0x9a9dac, 0xa8161e
+_gold, _pale, _iron = 0xdca83a, 0xd6cec4, 0xaab0bc
+_brown, _cream = 0x74502f, 0xdccaa2
+ART = {
+    8: {ART1: quilted(_ink, 4, 3), ART2: edge_line(worn(_steel, 91, 0.45, 1.25), _grey, ((0.07, 0.05),)), ART3: chevrons(hide(0x24232e, 92), (_red, _grey), n=4, w=0.1, slope=0.7),
+        ART4: worn(_grey, 93, 0.55, 1.25), ART5: panel(worn(0x33374a, 94, 0.55, 1.2), stitch=0), CAPE: cape_cloth(woven(0x22212b, 95, folds=3), _red, mark_skull)},
+    9: {ART1: edge_line(panel(worn(_iron, 91), stitch=0), _gold, ((0.12, 0.03),)), ART2: chevrons(pelt(_pale, 92), (_gold, 0x3a2c30, _gold), n=3, w=0.13, slope=0.8), ART3: scrolls(worn(0x3a3a46, 93), _gold, reps=2),
+        ART4: chevrons(hide(0x2c2830, 94), (_gold, _pale), n=4, w=0.1, slope=0.9, reps=2), ART5: studs(panel(worn(_iron, 95), stitch=0), _gold, n=4, y=0.5, r=0.2), CAPE: cape_cloth(woven(0x8a1a20, 96, folds=3), _gold, mark_star)},
+    10: {ART1: scales(_brown, 0xb08c5c, across=7, down=5), ART2: scrolls(hide(_brown, 91), _cream, reps=2), ART3: edge_line(lattice(woven(_cream, 92, folds=2), 0x8a6438, 0xb8905a, nx=4, ny=0.75, w=0.05, every=2), 0x6a4826, ((0.05, 0.05), (0.93, 0.04))),
+         ART4: edge_line(woven(_cream, 93, folds=2), 0x7a5632, ((0.5, 0.06), (0.24, 0.03), (0.76, 0.03))), ART5: hide(0x8a6440, 94, 0.55, 1.2), CAPE: cape_cloth(woven(0x3f5e26, 95, folds=3), _cream, mark_leaf),
+         BONE: hide(0x9a7448, 96, 0.55, 1.25)},
+}
 
 
 HX, HY = 0.0, -0.03  # her head's centre (x, y)
@@ -426,85 +445,140 @@ def build(c, rig, mats):
         belt(STRAP, plate=ACCENT2)
         gloves(sw=CLOTH, cuff=PANEL_A, rim=EDGE, hand_=PANEL); leggings(sw=CLOTH, thigh=None, knee=PANEL_A, strap=False); boots(sw=ACCENT, cuff=PANEL_A, rim=EDGE, toe=PANEL)
 
-    # ═════════ 8 Shadowveil (Nightslayer, the Rogue's Tier 1): black and blood red, a closed helm, a skull ═════════
-    elif c == 8:
-        p = P('head')  # a closed helm of black leather plates: a skull cap, a red crest, a visor to a ridge, a neck guard
-        sheet(p, LEATHER, HEAD, HD(0.43, 0.48, [(2.05, 0.42), (1.98, 0.72), (1.88, 0.92), (1.78, 0.98)], 0, 360), ns=16, cap=2.1)
-        sheet(p, PANEL, HEAD, HD(0.43, 0.44, [(1.84, 0.98), (1.6, 1.03), (1.42, 1.04), (1.24, 1.1)], 84, 276), ns=12, rim=EDGE_A, rim_w=0.03)
-        sheet(p, PANEL_A2, HEAD, HD(0.44, 0.5, [(1.9, 0.94), (1.83, 1.01), (1.75, 1.05)], -98, 98, keel=0.05), ns=12, rim=EDGE_A, rim_w=0.022)
-        sheet(p, PANEL_A, HEAD, HD(0.44, 0.5, [(1.68, 1.03), (1.55, 1.05, 0.03), (1.4, 0.98, 0.02), (1.25, 0.86)], -96, 96, keel=0.09, kw=50), ns=12, rim=EDGE_D, top_rim=True, rim_w=0.024)
-        sheet(p, DARK, HEAD, HD(0.41, 0.47, [(1.84, 1.0), (1.6, 1.02), (1.3, 0.9)], -98, 98), ns=8)
-        for q in (-1, 0, 1): tube(p, PANEL_A if q == 0 else EDGE_A, [(0.16 * q, HY - 0.42 + 0.06 * abs(q), 1.93), (0.17 * q, HY - 0.2, 2.07 - 0.03 * abs(q)), (0.17 * q, HY + 0.1, 2.12 - 0.05 * abs(q)), (0.15 * q, HY + 0.36, 1.98)], [0.02, 0.04 if q == 0 else 0.022, 0.05 if q == 0 else 0.022, 0.012], HEAD, sides=6, squash=(0.6, 1))
-        done('head', p)
-        gem('head', (0.14, -0.505, 1.715), (0.05, 0.02, 0.018), HEAD, mirror=True)  # red eyes in the slit
-        pads(4, 0.215, sw=PANEL, rim=EDGE_A, top=PANEL_A2, crest=PANEL)
-        p = P('shoulders')  # hooked blades of bone off the crest
-        for (y, k) in ((-0.11, 0.8), (0.0, 1.0), (0.11, 0.8)): tube(p, SPIKE, [S + V(0.05, y, 0.06), S + V(0.13, y * 1.15, 0.06 + 0.12 * k), S + V(0.24, y * 1.3, 0.06 + 0.17 * k), S + V(0.32, y * 1.4, 0.06 + 0.13 * k)], [0.036 * k, 0.032 * k, 0.02 * k, 0.0], ua(), sides=5)
+    # ── What the Tier 1 sets share ──
+    def stand(m=None): p = P('shoulders', m); p.anchor = 'upperarm.l'; return p  # (a shoulder piece that stands beside the head: tier1kit.SHO)
+    def lames(n, r, sw, rim, m=None, sleeve=LEATHER_D):
+        for n_ in arms: sh('shoulders', n_, in_arm(0.0, 0.53), 0.009, sleeve, axis='x')
+        p = P('shoulders', m)
+        for i in range(n, 0, -1): sheet(p, sw, ua(), Sheet((S.x + 0.05 + 0.05 * i, 0, 1.1), (-1, 0, 0.12), (0, 0, 1), r - 0.012 * i, r * 0.92 - 0.012 * i, [(0.085, 0.92), (0.03, 1.0), (-0.035, 1.07)], -116, 116), ns=9, rim=rim, rim_w=0.02, rim_h=0.01)
         done('shoulders', p, mirror=True)
-        jerkin(LEATHER_D, front=PANEL, rim=EDGE_A, laced=False, open_=3, yoke=PANEL_A2, waist=PANEL_A)
-        p = P('chest')  # the skull on the breast: a brow, cheeks, a row of teeth
-        ball(p, BONE, (0, -0.315, 1.0), (0.082, 0.045, 0.072), CHEST, rings=5, sides=10)
-        box(p, BONE, (0, -0.33, 0.925), (0.045, 0.022, 0.03), CHEST, taper=1.25)
-        for q in (-1, 1): tube(p, BONE, [(0.01 * q, -0.362, 1.012), (0.045 * q, -0.358, 1.025), (0.078 * q, -0.335, 1.005)], [0.013, 0.015, 0.01], CHEST, sides=5)
-        for q in (-1, 1): ball(p, DARK, (0.034 * q, -0.352, 0.992), (0.021, 0.014, 0.019), CHEST, rings=3, sides=6)
-        ball(p, DARK, (0, -0.36, 0.962), (0.009, 0.01, 0.014), CHEST, rings=3, sides=4)
-        for k in range(4): box(p, DARK, (-0.027 + 0.018 * k, -0.353, 0.915), (0.0025, 0.003, 0.018), CHEST)
-        done('chest', p)
-        flaps(PANEL, EDGE_A, n=3, L=0.22, gap=12); belt()
-        gloves(cuff=PANEL, rim=EDGE_A, hand_=PANEL_A2, knuckles=PANEL_A); leggings(knee=PANEL_A2, rim=EDGE_A); boots(cuff=PANEL, rim=EDGE_A, toe=PANEL_A2)
 
-    # ═════════ 9 Stormrunner's (Giantstalker, the Hunter's Tier 1): steel scale, tall gold-framed slab pauldrons ═════════
+    # ═════════ 8 Nightslayer (the Rogue's Tier 1): a slit helm over a red scarf, steel ball pads, a fanged skull ═════════
+    if c == 8:
+        p = P('head', metal)  # a close steel skullcap, ridged to a spike, its brow come down to the eyes
+        sheet(p, ART2, HEAD, HD(0.42, 0.465, [(2.05, 0.36), (1.99, 0.66), (1.89, 0.9), (1.76, 0.99)], 0, 360, keel=0.03), ns=18, cap=2.1)
+        sheet(p, ART5, HEAD, HD(0.425, 0.44, [(1.8, 0.99), (1.6, 1.03), (1.42, 1.02), (1.3, 1.05), (1.2, 1.13)], 70, 290), ns=14, rim=METAL, rim_w=0.026)
+        sheet(p, ART2, HEAD, HD(0.43, 0.475, [(1.88, 0.95), (1.8, 1.03, 0.02), (1.72, 1.06, 0.04)], -96, 96, keel=0.05, kw=50), ns=14, rim=METAL, top_rim=True, rim_w=0.018)
+        great_horn(p, METAL, (0, HY - 0.41, 1.9), (0, -0.25, 1), 0.34, 0.052, HEAD, curl=(0, 0.6, 0.2), sides=6, n=5, squash=(0.65, 1))
+        tube(p, METAL, [(0, HY - 0.3, 2.0), (0, HY, 2.1), (0, HY + 0.3, 2.0), (0, HY + 0.44, 1.78)], [0.014, 0.026, 0.026, 0.014], HEAD, sides=6)
+        for q in (-1, 1):  # (cheek plates standing off the scarf, flared to a point beside the mouth)
+            plaque(p, ART5, METAL, [(0.0, 0.0), (0.17, 0.05), (0.3, 0.2), (0.27, -0.13), (0.14, -0.24), (0.02, -0.2)] if q > 0 else [(0.0, 0.0), (-0.17, 0.05), (-0.3, 0.2), (-0.27, -0.13), (-0.14, -0.24), (-0.02, -0.2)],
+                   (0.13 * q, HY - 0.53, 1.4), (1, 0.62 * q, 0), (0, 0.12, 1), HEAD, thick=0.035, rim_w=0.022, rim_h=0.01)
+        done('head', p)
+        mask(ACCENT, EDGE_A, lo=1.22, hi=1.58)
+        lames(3, 0.19, ART1, METAL, sleeve=ART1)
+        q = V(0.455, 0, 1.15); ax = V(0.5, 0, 1).normalized()
+        p = stand(metal)  # a great steel ball on each shoulder, a jagged silver collar biting up round it
+        R = 0.235; B_ = Sheet(q, ax, FRONT, R, R * 1.02, [(R * 0.95, 0.24), (R * 0.84, 0.52), (R * 0.62, 0.79), (R * 0.3, 0.96), (-R * 0.02, 1.0), (-R * 0.34, 0.93)], 0, 360)
+        sheet(p, ART2, SHO, B_, ns=18, cap=R)
+        C_ = Sheet(q, ax, FRONT, R * 1.07, R * 1.09, [(-R * 0.02, 1.0), (-R * 0.24, 1.02), (-R * 0.5, 0.98)], 0, 360); sheet(p, ART4, SHO, C_, ns=18, thick=0.03, rim=METAL, rim_w=0.03)
+        jags(p, ART4, C_, -R * 0.06, [(a, 0.17 if i % 2 == 0 else 0.11) for i, a in enumerate(range(0, 360, 30))], 0.15, 0.13, SHO, d=(1, 0.1), t=0.035)
+        jags(p, ART4, C_, -R * 0.46, [(a, 0.1) for a in range(20, 161, 28)], 0.1, 0.11, SHO, d=(-0.6, 1), t=0.035)
+        done('shoulders', p, mirror=True)
+        jerkin(LEATHER_D, front=PANEL, rim=METAL, laced=False, open_=3, waist=ART3)
+        p = P('chest')  # the scarf's folds at the throat
+        for z, r, t in ((1.235, 0.215, 0.05), (1.185, 0.245, 0.045)): tube(p, ACCENT, [V(r * math.sin(a), -r * 0.98 * math.cos(a) * (1 if math.cos(a) > 0 else 0.8), z - 0.03 * math.cos(a)) for a in np.linspace(0, 2 * math.pi, 17)], [t] * 17, CHEST, sides=7)
+        done('chest', p)
+        p = P('chest', metal)  # a fanged skull spread over the breast: wings of bone sweeping up from it, talons down
+        F = BD(0.315, 0.325, [(1.17, 0.86), (1.05, 0.98), (0.9, 1.02), (0.7, 1.0)], -90, 90)
+        for q_ in (-1, 1):
+            for a0, z0, a1, z1, a2, z2, r in ((8, 1.03, 30, 1.09, 52, 1.17, 0.032), (10, 0.99, 34, 1.02, 60, 1.07, 0.027), (10, 0.95, 32, 0.94, 52, 0.96, 0.022)):
+                tube(p, ART4, [F.at(q_ * a, *F.row_at(z), 0.012) for a, z in ((a0, z0), (a1, z1), (a2, z2))], [r, r * 0.85, 0.0], CHEST, sides=6)
+            tube(p, ART4, [F.at(q_ * 7, *F.row_at(0.93), 0.015), F.at(q_ * 11, *F.row_at(0.86), 0.02), F.at(q_ * 7, *F.row_at(0.77), 0.015)], [0.026, 0.02, 0.0], SPINE, sides=6)
+        tube(p, ART4, [F.at(0, *F.row_at(0.92), 0.02), F.at(0, *F.row_at(0.74), 0.02)], [0.026, 0.0], SPINE, sides=6)
+        skull3(p, ART4, DARK, F.at(0, *F.row_at(1.0), 0.005), 1.4, CHEST, n=(0, -1, 0.06), jaw=False); done('chest', p)
+        flaps(ART1, METAL, n=3, L=0.23, gap=12)
+        p = P('chest', metal)  # a red belt gripped by silver teeth
+        BL = BD(0.325, 0.315, [(0.725, 0.99), (0.67, 1.015), (0.615, 1.0)], 0, 360, back=0.254); sheet(p, ACCENT, HIPS, BL, ns=20, thick=0.03, rim=METAL, top_rim=True, rim_w=0.018)
+        jags(p, ART4, BL, 0.72, [(a, 0.07) for a in range(-80, 81, 20)], 0.07, 0.075, HIPS, d=(-1, 0.18), t=0.025); jags(p, ART4, BL, 0.62, [(a, 0.055) for a in range(-70, 71, 20)], 0.055, 0.07, HIPS, d=(1, 0.18), t=0.025)
+        emblem(p, ART5, BL, 0.67, 0, 0.075, 0.07, HIPS, METAL, out=0.03, pts=((0, -1), (0.8, -0.5), (1, 0.6), (0, 1), (-1, 0.6), (-0.8, -0.5))); done('chest', p)
+        gloves(cuff=ART5, rim=METAL, hand_=PANEL_A2, knuckles=ART4, straps=1, flare=1.34)
+        p = P('hands', metal); A = ARM(0.6, 0.13, [(0.0, 1.0), (0.1, 1.24)], 180); jags(p, ART4, Sheet((0.505, 0, 1.107), (-1, 0, 0), UP, 0.138, 0.138, [(0.0, 1.0), (0.02, 1.0)], 0, 360), 0.0, [(-40, 0.09), (0, 0.13), (40, 0.09)], 0.1, 0.1, la(), d=(1, 0.5), t=0.03); done('hands', p, mirror=True)
+        leggings(thigh=ART1, knee=ART5, rim=METAL, strap=False); boots(cuff=ART5, rim=METAL, toe=ART5, laces=False, flare=1.3)
+
+    # ═════════ 9 Giantstalker (the Hunter's Tier 1): a spiked steel helm, tall framed slabs, pale fur, a skull ═════════
     elif c == 9:
-        p = P('head', metal)  # a steel cap of lapping plates, a gold rim and nasal, a gold ridge
-        sheet(p, PLATE, HEAD, HD(0.43, 0.48, [(2.1, 0.4), (2.02, 0.7), (1.92, 0.91), (1.82, 0.99)], 0, 360), ns=16, cap=2.15)
-        sheet(p, PLATE, HEAD, HD(0.44, 0.49, [(1.86, 0.98), (1.78, 1.02), (1.7, 1.03)], 0, 360, keel=0.03), ns=18, rim=ACCENT, top_rim=True, rim_w=0.022)
-        sheet(p, ACCENT, HEAD, HD(0.44, 0.49, [(1.8, 1.0, 0.03), (1.6, 1.0, 0.03), (1.5, 0.97, 0.025)], -7, 7, keel=0.03, kw=14), ns=2, thick=0.02)
-        for q in (-1, 1): sheet(p, PLATE, HEAD, HD(0.44, 0.48, [(1.72, 1.02), (1.5, 1.03), (1.34, 0.96)], *sorted((q * 58, q * 104))), ns=5, rim=ACCENT, rim_w=0.022)
-        tube(p, ACCENT, [(0, HY - 0.46, 1.9), (0, HY - 0.3, 2.07), (0, HY, 2.17), (0, HY + 0.3, 2.07), (0, HY + 0.44, 1.9)], [0.02, 0.032, 0.036, 0.032, 0.02], HEAD, sides=6, squash=(0.7, 1))
+        p = P('head', metal)  # a steel helm swept to a spike, winged at the temples, cheeks and a nasal framing the face
+        sheet(p, PLATE, HEAD, HD(0.42, 0.47, [(2.1, 0.26), (2.03, 0.56), (1.93, 0.84), (1.8, 1.0)], 0, 360, keel=0.04), ns=18, cap=2.2)
+        great_horn(p, ACCENT, (0, HY, 2.12), (0, 0.0, 1), 0.34, 0.075, HEAD, sides=7, n=4, bands=((0.12, METAL, 1.3, 0.1),))
+        BR = HD(0.43, 0.485, [(1.9, 0.95), (1.82, 1.03, 0.02), (1.74, 1.04, 0.04)], 0, 360, keel=0.04, kw=50); sheet(p, ART1, HEAD, BR, ns=20, rim=ACCENT, top_rim=True, rim_w=0.022)
+        sheet(p, PLATE, HEAD, HD(0.43, 0.45, [(1.78, 1.0), (1.6, 1.04), (1.42, 1.04), (1.28, 1.1)], 92, 268), ns=12, rim=ACCENT, rim_w=0.026)
+        for q in (-1, 1):
+            sheet(p, PLATE, HEAD, HD(0.435, 0.475, [(1.76, 1.02), (1.56, 1.05), (1.38, 1.0), (1.26, 0.9)], *sorted((q * 46, q * 96))), ns=5, rim=ACCENT, rim_w=0.024)
+            wing = [(0, -0.1), (0.1, -0.05), (0.2, 0.12), (0.22, 0.4), (0.1, 0.24), (0.09, 0.32), (0.0, 0.16)]
+            plaque(p, PLATE, ACCENT, [(x * q, y) for x, y in wing], (0.42 * q, HY - 0.06, 1.8), (1, 0.35 * q, 0), (0, 0.1, 1), HEAD, thick=0.035, rim_w=0.024, rim_h=0.01)
+        plaque(p, ART1, ACCENT, [(0, -0.3), (0.045, -0.2), (0.05, 0.05), (0.09, 0.14), (0, 0.24), (-0.09, 0.14), (-0.05, 0.05), (-0.045, -0.2)], (0, HY - 0.545, 1.78), (1, 0, 0), (0, 0.06, 1), HEAD, thick=0.035, rim_w=0.018, rim_h=0.009)
         done('head', p)
-        p = P('head'); sheet(p, SCALE, HEAD, HD(0.42, 0.43, [(1.72, 1.01), (1.5, 1.02), (1.34, 1.02), (1.2, 1.1)], 66, 294), ns=14, rim=EDGE_A, rim_w=0.022); done('head', p)
-        pads(3, 0.2, sw=SCALE, rim=EDGE_A)
-        p = P('shoulders', metal)  # a tall slab of steel stood on each shoulder: two lapping plates in a gold frame, riveted
-        for (z0, h, w, x) in ((-0.01, 0.17, 0.19, 0.12), (0.13, 0.17, 0.165, 0.105)):
-            sheet(p, PLATE, ua(), Sheet(S + V(x - 0.2, 0, z0), (0.12, 0, 1), (1, 0, 0), w * 1.12, 0.21, [(h, 0.92), (h * 0.5, 1.0), (0, 1.04)], -58, 58, keel=0.02, kw=40), ns=8, thick=0.03, rim=ACCENT, top_rim=True, rim_w=0.024, rim_h=0.014)
-        for q in (-1, 1): ball(p, ACCENT, S + V(0.045, 0.15 * q, 0.3), (0.03, 0.03, 0.03), ua(), rings=4, sides=7)
-        spike(p, S + V(0.12, 0, 0.29), (0.1, 0, 1), 0.13, 0.04, ua(), sw=ACCENT, sides=6)
+        lames(3, 0.19, ART1, ACCENT, m=metal, sleeve=CLOTH)
+        q = V(0.44, 0, 1.12)
+        p = stand(metal)  # stepped steel plates flaring out under a tall curved slab, framed in gold and riveted, leaning off the head
+        for z, k in ((-0.03, 1.12), (0.05, 1.02)): sheet(p, ART1, SHO, Sheet(q + V(0.0, 0, z), (0.3, 0, 1), (1, 0, 0), 0.25 * k, 0.2 * k, [(0.07, 0.86), (0.02, 1.0), (-0.05, 1.14)], -118, 118), ns=12, rim=ACCENT, rim_w=0.028, rim_h=0.014)
+        SL = Sheet(q + V(0.01, -0.02, 0.09), (0.36, -0.05, 1), (1, -0.5, 0), 0.29, 0.13, [(0.46, 1.06), (0.28, 0.94), (0.1, 0.92), (0.0, 1.0)], -78, 78); sheet(p, ART5, SHO, SL, ns=10, thick=0.045, rim=ACCENT, top_rim=True, rim_w=0.034, rim_h=0.018)
+        for a in (-78, 0, 78): tube(p, ACCENT, [SL.at(a, *SL.row_at(z), 0.012) for z in (0.0, 0.14, 0.3, 0.46)] + [SL.at(a, 0.46, 1.06) + V(0.4, 0, 1).normalized() * 0.12], [0.02, 0.018, 0.022, 0.03, 0.0], SHO, sides=6)
+        for a in (-62, -21, 21, 62): ball(p, ACCENT, SL.at(a, *SL.row_at(0.24), 0.02), (0.034, 0.034, 0.034), SHO, rings=4, sides=8)
         done('shoulders', p, mirror=True)
-        jerkin(SCALE, front=SCALE, back=SCALE, rim=EDGE_A, laced=False, open_=4, yoke=PANEL, waist=PANEL)
-        p = P('chest', metal)  # a gold-edged steel plate on the breast
-        sheet(p, PLATE, CHEST, BD(0.325, 0.33, [(1.05, 0.94), (0.98, 1.0), (0.875, 1.0)], -50, 50, keel=0.025, kw=30), ns=6, rim=ACCENT, top_rim=True, rim_w=0.018); done('chest', p)
-        p = P('chest'); sheet(p, HEM, HIPS, BD(0.325, 0.31, [(0.67, 0.98), (0.52, 1.08), (0.36, 1.17)], -20, 20), ns=5, thick=0.012); done('chest', p)  # a red cloth between the scales
-        flaps(SCALE, EDGE_A, n=3, L=0.22, gap=22); belt(STRAP, plate=ACCENT)
-        gloves(cuff=SCALE, rim=EDGE_A, hand_=PANEL_A); leggings(thigh=SCALE, knee=ACCENT, rim=EDGE_A); boots(cuff=PANEL_A2, rim=EDGE_A)
-
-    # ═════════ 10 Grovewarden (Cenarion, the Druid's Tier 1): a bark robe, leafy mantles, antlers and leaves ═════════
-    elif c == 10:
-        brow(BARK, EDGE_A, h=0.04)
-        p = P('head')  # antlers: a beam each side, three tines off it
-        for sx in (1, -1):
-            beam = [(0.28 * sx, -0.1, 1.86), (0.42 * sx, -0.05, 2.08), (0.52 * sx, 0.05, 2.34), (0.56 * sx, 0.12, 2.56)]
-            tube(p, BONE, beam, [0.055, 0.045, 0.034, 0.0], HEAD, sides=7)
-            tube(p, ACCENT2, [(0.25 * sx, -0.11, 1.8), (0.29 * sx, -0.1, 1.88)], [0.075, 0.066], HEAD, sides=7)
-            for (a, d) in ((1, (0.1 * sx, -0.5, 1)), (2, (0.5 * sx, -0.2, 1)), (2, (-0.2 * sx, 0.3, 1))):
-                o = V(*beam[a]); dd = V(*d).normalized()
-                tube(p, BONE, [o, o + dd * 0.12, o + dd * 0.22], [0.03, 0.021, 0.0], HEAD, sides=5)
-        leaf_fan(p, LEAF, (0, -0.42, 1.8), [(x, -0.35, 1 - abs(x) * 0.5) for x in (-1.1, -0.7, -0.35, 0, 0.35, 0.7, 1.1)], 0.22, 0.06, HEAD, curl=0.1)
-        done('head', p)
-        pads(2, 0.185, sw=BARK, rim=EDGE_D)
-        p = P('shoulders')  # a mantle of leaves spilling over each shoulder in tiers, roots curling up behind
-        for (q, L, r) in ((0.0, 0.26, 0.08), (0.06, 0.21, 0.07), (0.11, 0.15, 0.055)):
-            leaf_fan(p, LEAF, S + V(0.05 - q * 0.3, 0, 0.03 + q * 0.6), [(math.cos(a), math.sin(a), 0.4 + q * 5) for a in np.radians(np.array((-84, -50, -16, 18, 52, 86)) + q * 250)], L, r, ua(), curl=0.5)
-        for (y, k) in ((0.1, 1.0), (-0.04, 0.75)): tube(p, ACCENT2, [S + V(0.0, y, 0.05), S + V(0.08, y * 1.4, 0.05 + 0.16 * k), S + V(0.02, y * 1.8, 0.05 + 0.28 * k), S + V(-0.05, y * 1.9, 0.05 + 0.27 * k)], [0.034, 0.028, 0.018, 0.0], ua(), sides=6)
-        done('shoulders', p, mirror=True)
-        jerkin(BARK, front=BARK, rim=EDGE_A, yoke=PANEL_A2, waist=PANEL_D, ties=EDGE_A)
-        p = P('chest'); leaf_fan(p, LEAF, (0, -0.255, 1.13), [(x, -0.45, -0.5 - 0.5 * (1 - abs(x))) for x in (-1, -0.5, 0, 0.5, 1)], 0.14, 0.04, CHEST); done('chest', p)
-        p = P('chest'); skirt(p, BARK, hem=PANEL_A); done('chest', p)
-        p = P('chest')  # leaves hanging from the belt all round
-        for k in range(11): a = math.radians(-125 + 25 * k); leaf_fan(p, LEAF, (0.33 * math.sin(a), -(0.31 if math.cos(a) > 0 else 0.24) * math.cos(a), 0.66), [(0.25 * math.sin(a), -0.25 * math.cos(a), -1)], 0.23 if k % 2 else 0.18, 0.055, HIPS)
+        jerkin(CLOTH, front=ACCENT2, back=PANEL_A2, rim=EDGE_A, laced=False, open_=3, waist=ART3)
+        p = P('chest', metal)  # a corset of dark scrolled steel, a gold-edged breast band, a skull upon it
+        F = BD(0.31, 0.318, [(1.14, 0.9), (1.05, 0.98), (0.9, 1.02), (0.7, 1.0)], -90, 90)
+        sheet(p, ART1, CHEST, BD(0.305, 0.31, [(1.0, 0.99), (0.94, 1.02), (0.87, 1.0)], 0, 360, back=0.235), ns=18, rim=ACCENT, top_rim=True, rim_w=0.018)
+        skull3(p, BONE, DARK, F.at(0, *F.row_at(1.0), 0.02), 1.3, CHEST, n=(0, -1, 0.05))
+        for q_ in (-1, 1): great_horn(p, ACCENT, F.at(q_ * 14, *F.row_at(1.04), 0.02), (0.9 * q_, -0.1, 0.5), 0.16, 0.026, CHEST, curl=(-0.2 * q_, 0.4, 0.9), sides=6, n=4)
         done('chest', p)
-        belt(STRAP, plate=ACCENT2)
-        gloves(cuff=BARK, rim=EDGE_A, hand_=PANEL); leggings(sw=BARK, thigh=None, knee=PANEL_A2, strap=False); boots(cuff=PANEL, rim=EDGE_A, toe=PANEL_D)
-        p = P('hands'); leaf_fan(p, LEAF, (0.6, 0, 1.225), [(-1, 0.45, 0.4), (-1, 0, 0.5), (-1, -0.45, 0.4)], 0.17, 0.045, la()); done('hands', p, mirror=True)
+        p = P('chest'); tuft_ring(p, FUR, (0, 0.0, 1.2), UP, FRONT, 0.25, 0.235, 0.13, 26, CHEST, flare=0.85); done('chest', p)
+        p = P('chest')  # a kilt of pale hides, cut to points and crossed with gold, over the red
+        T = lambda a, w_, L, k: plaque(p, ART2, EDGE_A, [(-w_, 0.05), (w_, 0.05), (w_ * 1.12, -L * 0.62), (0, -L), (-w_ * 1.12, -L * 0.62)], (0.325 * k * math.sin(math.radians(a)), -(0.33 if abs(a) < 90 else 0.2) * k * math.cos(math.radians(a)), 0.64),
+                (math.cos(math.radians(a)), math.sin(math.radians(a)), 0), (-0.22 * math.sin(math.radians(a)), 0.22 * math.cos(math.radians(a)), 1), HIPS, thick=0.016, rim_w=0.018, rim_h=0.007)
+        sheet(p, HEM, HIPS, BD(0.31, 0.3, [(0.68, 0.97), (0.55, 1.04), (0.45, 1.1)], 0, 360, back=0.25), ns=20, thick=0.012)
+        for a in (-128, 128): T(a, 0.12, 0.24, 1.0)
+        for a in (-84, 84): T(a, 0.13, 0.25, 1.02)
+        for a in (-42, 42): T(a, 0.115, 0.29, 1.1)
+        T(0, 0.1, 0.38, 1.08); done('chest', p)
+        p = P('chest', metal); BL = BD(0.33, 0.325, [(0.72, 0.99), (0.67, 1.015), (0.62, 1.0)], 0, 360, back=0.256); sheet(p, ART1, HIPS, BL, ns=20, thick=0.03, rim=ACCENT, top_rim=True, rim_w=0.018)
+        emblem(p, ART5, BL, 0.67, 0, 0.09, 0.08, HIPS, ACCENT, out=0.03, pts=((-1, -0.6), (0, -1), (1, -0.6), (1, 0.6), (0, 1), (-1, 0.6))); done('chest', p)
+        gloves(cuff=ART1, rim=ACCENT, hand_=PANEL_A, knuckles=PLATE, straps=1, fur=True, flare=1.3)
+        leggings(sw=CLOTH, thigh=ART2, knee=ART1, rim=EDGE_A, strap=False); boots(cuff=ART4, rim=EDGE_A, fur=True, toe=PANEL, laces=False, flare=1.18)
+
+    # ═════════ 10 Cenarion (the Druid's Tier 1): branching antlers, shaggy leaf mantles, a scaled robe hemmed in diamonds ═════════
+    elif c == 10:
+        brow(ART4, EDGE, h=0.045)
+        p = P('head')  # antlers of living wood, forked and forked again, out of a crown of leaves
+        for sx in (1, -1):
+            beam = [V(0.24 * sx, -0.14, 1.88), V(0.36 * sx, -0.13, 2.04), V(0.53 * sx, -0.08, 2.17), V(0.64 * sx, 0.0, 2.36), V(0.6 * sx, 0.05, 2.62)]
+            tube(p, BONE, beam, [0.062, 0.05, 0.042, 0.032, 0.0], HEAD, sides=7)
+            for (k, d, L, r) in ((1, (0.05 * sx, -0.45, 1), 0.27, 0.034), (2, (1.0 * sx, -0.25, 0.35), 0.26, 0.032), (2, (-0.1 * sx, 0.15, 1), 0.27, 0.03), (3, (0.8 * sx, 0.1, 0.75), 0.2, 0.024)):
+                great_horn(p, BONE, beam[k], d, L, r, HEAD, curl=(-0.3 * sx, 0, 0.7), sides=6, n=4)
+            leaf_fan(p, LEAF, beam[2], [(0.6 * sx, -0.6, 0.1), (-0.2 * sx, -0.5, -0.5)], 0.13, 0.036, HEAD, curl=0.3); leaf_fan(p, LEAF, beam[3], [(0.7 * sx, -0.4, -0.3)], 0.12, 0.034, HEAD, curl=0.3)
+        for k in range(16):  # (the crown: leaves laid back over the band all round)
+            a = math.radians(-168 + 22.5 * k); leaf_fan(p, LEAF, (0.41 * math.sin(a), HY - 0.44 * math.cos(a), 1.8), [(0.55 * math.sin(a) + 0.25 * math.cos(a), -0.55 * math.cos(a) + 0.25 * math.sin(a), 0.9)], 0.24 if k % 2 else 0.19, 0.055, HEAD, curl=0.25)
+        done('head', p)
+        lames(3, 0.17, ART4, EDGE, sleeve=ART2)
+        q = V(0.44, 0, 1.15)
+        p = stand()  # a mantle of leaves in shaggy tiers, longest at the edge
+        dome(p, LEAF, q + V(-0.02, 0, -0.03), (0.19, 0.21, 0.15), SHO, axis=V(0.4, 0, 1), cover=0.5, rings=3, ns=10)
+        for t_, (n_, r, z, L, w_, lift, dr) in enumerate(((13, 0.19, -0.03, 0.23, 0.062, -0.35, 0.35), (11, 0.145, 0.04, 0.22, 0.058, 0.1, 0.45), (8, 0.09, 0.1, 0.19, 0.052, 0.55, 0.5), (4, 0.03, 0.13, 0.17, 0.045, 1.3, 0.4))):
+            for k in range(n_):
+                a = 2 * math.pi * (k + 0.5 * (t_ % 2)) / n_; o = V(math.cos(a), 1.08 * math.sin(a), 0)
+                if t_ == 0 and math.cos(a) < -0.75: continue
+                leaf_fan(p, LEAF, q + V(o.x * r, o.y * r, z - 0.35 * o.x * r), [(o.x, o.y, lift)], L * (0.88 + 0.24 * ((k * 7 + t_ * 3) % 5) / 4), w_, SHO, curl=dr)
+        done('shoulders', p, mirror=True)
+        p = stand()  # twigs growing out through them
+        for (d, L, r) in (((0.9, -0.35, 0.8), 0.42, 0.034), ((0.55, 0.45, 1.0), 0.46, 0.036), ((1.0, 0.2, 0.25), 0.36, 0.028)):
+            pts = great_horn(p, BONE, q + V(0.02, d[1] * 0.12, 0.05), d, L, r, SHO, curl=(-0.1, 0, 0.7), sides=6, n=5)
+            great_horn(p, BONE, pts[2], (d[0] * 0.3, d[1] - 0.5, 1), L * 0.4, r * 0.6, SHO, sides=5, n=3); great_horn(p, BONE, pts[3], (1, d[1] + 0.5, 0.3), L * 0.32, r * 0.5, SHO, sides=5, n=3)
+        done('shoulders', p, mirror=True)
+        jerkin(ART2, front=ART2, back=ART1, rim=EDGE_A, laced=True, open_=7, waist=ART4, ties=EDGE_A)
+        p = P('chest')  # leaves at the collar
+        for k in range(13): a = math.radians(-150 + 25 * k); leaf_fan(p, LEAF, (0.2 * math.sin(a), -0.2 * math.cos(a), 1.2), [(math.sin(a), -math.cos(a), -0.75)], 0.15 if k % 2 else 0.12, 0.042, CHEST, curl=0.3)
+        done('chest', p)
+        p = P('chest'); skirt(p, ART1, top=0.7, bottom=0.12, r_bot=(0.4, 0.38), ns=30, rings=5, fold=0.035, hem=ART3, hem_h=0.36); done('chest', p)  # (its hem a deep pale band of diamonds)
+        p = P('chest')  # silver feathers and leaves hung from the belt
+        for k in range(15):
+            a = math.radians(-126 + 18 * k); e = (0.335 * math.sin(a), -(0.33 if math.cos(a) > 0 else 0.245) * math.cos(a), 0.65)
+            leaf_fan(p, METAL if k % 2 else LEAF, e, [(0.3 * math.sin(a), -0.3 * math.cos(a), -1)], 0.25 if k % 2 else 0.21, 0.05 if k % 2 else 0.062, HIPS, curl=0.05)
+        done('chest', p)
+        belt(ART4, plate=ART5, tail=False, h=0.085)
+        gloves(sw=ART1, cuff=ART4, rim=EDGE, hand_=ART5, straps=0, flare=1.3); leggings(sw=ART1, thigh=None, knee=None, strap=False); boots(sw=ART5, cuff=ART4, rim=EDGE, toe=ART5, laces=False)
+        p = P('hands'); leaf_fan(p, LEAF, (0.53, 0, 1.24), [(-1, 0.5, 0.5), (-1, 0, 0.6), (-1, -0.5, 0.5)], 0.19, 0.05, la()); done('hands', p, mirror=True)
 
     # Her cape, in the set's own colours.
     own_cape(objs, 'chest', 'Rogue_Cape', CAPE, rig, matte, f'Leather_chest_{len(objs["chest"])}')  # (the game hides hers under it, gearLook.ts)

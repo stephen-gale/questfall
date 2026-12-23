@@ -220,16 +220,17 @@ def fit(part):
     from mathutils import Matrix
     s, fwd, up = FIT['helm']
     for i, (p, w) in enumerate(zip(part.verts, part.weights)):
-        b = max(w, key=w.get)
+        anchor = getattr(part, 'anchor', None)  # (a piece placed by one bone but moving with others: tier1kit's shoulders)
+        b = anchor or max(w, key=w.get)
         if b in REF and b in BONES:
             d = p - REF[b]
             if b == 'head': d = d * s + V(0, -fwd, up)  # (the helm sized and set for the race's own head)
-            if b in SEG and SEG[b] in BONES:  # (a limb longer or shorter than the human's: the piece stretched along it)
+            if not anchor and b in SEG and SEG[b] in BONES:  # (a limb longer or shorter than the human's: the piece stretched along it)
                 ax = REF[SEG[b]] - REF[b]; L0 = ax.length; ax.normalize()
                 k = (BONES[SEG[b]] - BONES[b]).length / L0
                 if abs(k - 1) > 0.03: d = d + ax * (d.dot(ax) * (k - 1))
             d = let_out(b, d)
-            a = FIT['bend'].get(b, 0.0)
+            a = FIT['bend'].get('chest' if anchor else b, 0.0)
             if a: d = Matrix.Rotation(math.radians(a), 3, 'X') @ d  # (bent forward with a hunched body)
             part.verts[i] = BONES[b] + d
 SHOULDER = V(0.3, 0.0, 1.2)       # the top of his left shoulder
