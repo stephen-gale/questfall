@@ -325,6 +325,15 @@ const MODELS = {
   threshadon: { src: mob('threshadon'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'], tints: ['threshadon-murk', 'threshadon-green'] },
   // The scarab (scripts/blender/scarab.py, its own rig and clips; mobs/scarab on the models branch), black and red, and the Spires' yellow and blue.
   scarab: { src: mob('scarab'), clips: ['Idle', 'Run', 'Slash', 'Hit', 'Death'], tints: ['scarab-spire'] },
+  // Northrend's vrykul (scripts/blender/vrykul.py) and great beasts (scripts/blender/northbeasts.py), mobs/<name> on the models branch.
+  vrykul: { src: mob('vrykul'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  vrykulmaiden: { src: mob('vrykulmaiden'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] },
+  vrykulseer: { src: mob('vrykulseer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  vargul: { src: mob('vargul'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  kvaldir: { src: mob('kvaldir'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  mammoth: { src: mob('mammoth'), clips: ['Idle', 'Walk', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
+  rhino: { src: mob('rhino'), clips: ['Idle', 'Walk', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
+  shoveltusk: { src: mob('shoveltusk'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   // The Earthen and the sea giants (scripts/blender/hulk.py; mobs/earthen and mobs/seagiant on the models branch).
   earthen: { src: mob('earthen'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   seagiant: { src: mob('seagiant'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },

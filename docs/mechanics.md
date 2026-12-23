@@ -281,6 +281,18 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Something in the Water | collect | 6 thresher crests | Stillwater Threshers (Darkshore, Dustwallow, Loch Modan) | 65% | 260 |
   | Hard Shell, Soft Purse | collect | 8 scarab wing cases | Tombshell Scarabs (Zul'Farrag, Lower Blackrock Spires, Dire Mawl North) | 60% | 260 |
   | Written in Stone | collect | 6 brow gems | Vaultborn Masons (Uldamon) | 60% | 260 |
+  | Rings on Their Beards | collect | 8 beard rings | Winterskald vrykul (Howling Fjords, Grizzled Hills, The Stormy Peaks, Icecrowne, Winter's Grasp) | 60% | 260 |
+  | What Keeps Them Warm | collect | 6 rib embers | Vargal Slayers (Howling Fjords, Zul'Drakk, Icecrowne) | 60% | 260 |
+  | Out of the Fog | collect | 8 drowned braids | Kvaldur Raiders (Boreal Tundra) | 60% | 260 |
+  | Warm for the Winter | collect | 6 bundles of wool | Woolly Mammoths (Boreal Tundra, Dragonsblight, Sholozar Basin, The Stormy Peaks, Crystalsong Wood, Winter's Grasp) | 60% | 260 |
+  | Horn of Plenty | collect | 5 rhino horns | Woolly Rhinos (Boreal Tundra, Sholozar Basin, The Stormy Peaks, Winter's Grasp) | 70% | 260 |
+  | Snow Shovels | collect | 6 shovel tusks | Shoveltusk Stags (Howling Fjords, Winter's Grasp) | 70% | 260 |
+  | Read Between the Rivets | collect | 8 iron rune plates | Ironrune dwarves (Howling Fjords, Grizzled Hills, The Stormy Peaks) | 60% | 260 |
+  | Bottled Gods | collect | 8 mojo phials | Drakkar trolls (Dragonsblight, Grizzled Hills, Zul'Drakk) | 60% | 260 |
+  | Cold Comfort | collect | 6 ice fangs | Jormungr Tunnellers (Dragonsblight, The Stormy Peaks, Icecrowne, Crystalsong Wood, Winter's Grasp) | 60% | 260 |
+  | Stained Glass | collect | 10 sapphire wings | Sapphire Hive Wasps (Sholozar Basin) | 60% | 260 |
+  | Heart of Ice | collect | 4 frozen hearts | Frostborn Giants (Grizzled Hills, The Stormy Peaks, Winter's Grasp) | 70% | 260 |
+  | Something Blue | collect | 6 glimmering cores | Icebound Elementals (Howling Fjords, Zul'Drakk, The Stormy Peaks, Crystalsong Wood, Winter's Grasp) | 60% | 260 |
   | Shell Company | collect | 5 giant scallop shells | Tidewrack Giants (Ferallas, Azhara, Tanaris) | 60% | 280 |
   | What the Swamp Keeps | collect | 7 bone charms | Mirebound Outcasts (Swamp of Sorrows) | 60% | 260 |
   | A Tall Order | collect | 5 giraffe tail tufts | the Barrens' Longshade Giraffes | 70% | 260 |
@@ -470,6 +482,18 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | The One That Got Away | slay | slay 8 threshers | Stillwater Threshers | every kill | 200 |
   | Underfoot | slay | slay 12 scarabs | Tombshell Scarabs | every kill | 200 |
   | Old Orders | slay | slay 8 masons | Vaultborn Masons | every kill | 200 |
+  | Cut Them Down to Size | slay | slay 10 vrykul | Winterskald vrykul | every kill | 200 |
+  | Twice Dead | slay | slay 8 vargal | Vargal Slayers | every kill | 200 |
+  | Back Under the Waves | slay | slay 10 raiders | Kvaldur Raiders | every kill | 200 |
+  | The Ground Shakes | slay | slay 6 mammoths | Woolly Mammoths | every kill | 200 |
+  | Charge Sheet | slay | slay 7 rhinos | Woolly Rhinos | every kill | 200 |
+  | Venison for Ninety | slay | slay 7 shoveltusks | Shoveltusk Stags | every kill | 200 |
+  | Metal Fatigue | slay | slay 10 iron dwarves | Ironrune dwarves | every kill | 200 |
+  | Steps of the Ziggurat | slay | slay 12 drakkars | Drakkar trolls | every kill | 200 |
+  | Holes in the Snow | slay | slay 8 worms | Jormungr Tunnellers | every kill | 200 |
+  | The Buzz about the Hive | slay | slay 12 wasps | Sapphire Hive Wasps | every kill | 200 |
+  | The Bigger They Are | slay | slay 5 frost giants | Frostborn Giants | every kill | 200 |
+  | Break the Ice | slay | break 8 elementals | Icebound Elementals | every kill | 200 |
   | High Tide | slay | slay 5 sea giants | Tidewrack Giants | every kill | 220 |
   | No Way Home | slay | slay 10 outcasts | Mirebound Outcasts | every kill | 200 |
   | Heads Above | slay | slay 5 giraffes | the Barrens' Longshade Giraffes | every kill | 200 |
@@ -2719,6 +2743,22 @@ A rare elite or a boss of the kind is ten times as likely to leave one. None is 
 | Stillwater Thresher | 300 | 18 | 1.05 s | 5 | The long-necked swimmers of Darkshore (teal, an orange crest), Dustwallow (olive, a rust crest) and Loch Modan (green, a violet crest), as WoW's threshers and threshadons, come up on the shore on four webbed legs: the neck draws back, jaws wide, and whips down 2.4 m in front of them. Can't be interrupted |
 | Tombshell Scarab | 140 | 11 | 0.85 s | 3 | Zul'Farrag's, Dire Mawl North's (black, red flames) and Lower Blackrock Spires' (yellow, blue) beetles, as WoW's Scarabs, Carrion Swarmers and Spire Scarabs: a high domed shell in two wing cases, six bladed legs, hooked jaws. Rears up and stamps both front legs down, 1.6 m |
 | Vaultborn Mason | 230 | 17 | 1 s | 4 | Uldamon's stone dwarves, as WoW's Earthen: a living statue in cracked grey stone, bald with a blue gem at the brow, a rust beard, carved bracers and belt, a white stone maul brought down in one swing. Hard to push back |
+| Winterskald Warrior | 250 | 17 | 1 s | 5 | Northrend's half-giants, as WoW's vrykul: a bare-chested red-bearded Viking half as tall again as a man, a bound topknot and a braided beard, crossed straps, fur-capped shoulders and boots, a bearded axe and a round plank shield. A heavy chop, 2.2 m |
+| Winterskald Shield-Maiden | 210 | 15 | 0.85 s | 4 | The vrykul's shield-maidens: tall and lean in a laced brown leather cuirass and tassets, a red stripe down each cheek, fair hair in a high tail, a broadsword and a round red shield. Quicker than the men, 2.1 m |
+| Winterskald Rune-Seer | 170 | 16 | 1.05 s | 4 | The vrykul's casters: a white beard braided to the belt, a tan robe with a strip of bronze runes, one tattooed shoulder bare, rings of blue light about the fists. Keep about 9 m away and hurl lightning. Hitting them interrupts the cast |
+| Vargal Slayer | 280 | 19 | 1.15 s | 5 | Vrykul raised by the Scourge, as WoW's vargul: stooped, grey-violet and mottled, horned and tusked, an ember burning behind the ribs, a great notched axe swung in both hands, 2.4 m |
+| Kvaldur Raider | 240 | 16 | 1 s | 5 | The drowned vrykul of the mists, as WoW's Kvaldir: pale sea-green, hair and beard of weed, barnacled straps, a corroded axe. 2.2 m |
+| Woolly Mammoth | 440 | 21 | 1.15 s | 6 | Northrend's mammoths: a domed head with a topknot, a ridged trunk to the ground, great curling tusks, brown fur hung in skirts over grey legs. Leave you be until attacked; a swing of the tusks, 3 m |
+| Woolly Rhino | 380 | 20 | 1.05 s | 6 | The rhinos of the tundra and the basin, as WoW's: a mountain of pale fur over blue hide, the head near the ground, a great upswept horn and bony plates up the brow and neck. Hostile; a hook of the horn, 2.7 m |
+| Shoveltusk Stag | 260 | 16 | 0.95 s | 5 | The fjord's moose, as WoW's Shoveltusks: black and shaggy with pale hindquarters, a mask of bleached bone rising into broad antlers, two shovel-ended tusks. Leave you be until attacked; a toss of the head, 2.3 m |
+| Ironrune Guard | 280 | 17 | 1.1 s | 5 | The iron dwarves, as WoW's Iron Rune-Dwarves: the Ironguard in dark iron and steel blue, a silver beard, runes lit blue. A hammer blow, 1.4 m |
+| Ironrune Stormcaller | 150 | 16 | 1.05 s | 4 | The iron dwarves' casters: the Firebinder in dark iron with a silver beard and blue-lit runes. Keep about 9 m away and hurl lightning. Hitting them interrupts the cast |
+| Drakkar Warrior | 170 | 14 | 0.9 s | 4 | Zul'Drakk's ice trolls, as WoW's Drakkari: bigger than the southern tribes, grey-teal, a violet crest, purple and gold cloth. A thrust of the spear, 2.3 m |
+| Drakkar Oracle | 135 | 15 | 1.05 s | 4 | Zul'Drakk's troll seers: a violet mask of a face, purple and gold. Keep about 9 m away and throw frost. Hitting them interrupts the cast |
+| Jormungr Tunneller | 260 | 17 | 1 s | 5 | The snowfields' burrowing worms, as WoW's jormungar: the borer in glacier blue with a pale belly and cyan glints, bigger. A lunge, 2.5 m |
+| Sapphire Hive Wasp | 110 | 10 | 0.7 s | 3 | The basin's Sapphire Hive: the desert's Stinger in deep blue and violet, bigger, always on the wing. A quick sting, 1.8 m |
+| Frostborn Giant | 780 | 32 | 1.45 s | 8 | The Stormy Peaks' frost giants, an elite: the mountain giant carved from blue ice, a beard of frost. Hostile; a slow overhead blow, 2.8 m. Always alone, never a pack |
+| Icebound Elemental | 330 | 20 | 1.25 s | 6 | Boulders of clear ice held in the air by a cyan light, as WoW's ice elementals: the Cragfist Elemental frozen. Shrug off blows as they swing; an overhead blow, 2.1 m |
 | Tidewrack Giant | 700 | 31 | 1.4 s | 8 | The coasts' sea giants (Ferallas, Azhara, Tanaris), as WoW's Striders, an elite: blue-green and scaled, a long beard of kelp, finned ears, scallop shells for shoulder plates, an ochre sash hung with weed, a bronze-bound hammer. Hostile, unlike the mountain giants; same slow overhead blow, 2.8 m. Always alone, never a pack |
 | Mirebound Outcast | 175 | 14 | 0.95 s | 3 | The Swamp of Sorrows' broken people, as WoW's Lost Ones: stooping, pot-bellied and lavender, a long drooping face ending in feelers, lit yellow eyes under a leather hood with one horn, bandaged forearms, cloven feet, a spiked club brought down overhand |
 | Longshade Giraffe | 230 | 15 | 1.05 s | 4 | The Barrens' giraffes, as WoW's: patched orange on cream, white below the knee, two black horns swept back, a stiff mane down a neck as long as its legs; 4.3 m to the horns. Leaves you be till hit, then swings its head |

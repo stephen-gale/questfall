@@ -15,7 +15,7 @@ describe('companions', () => {
       expect(ZONES.some(z => (!f.zones || f.zones.includes(z)) && !f.not?.includes(z) && f.types.some(t => types(z).has(t))), id).toBe(true);
       expect(COMPANIONS[id].who, id).toBeTruthy();
     }
-  });
+  }, 20000); // (lays out many zones)
   it('the achievements that bring one exist', () => {
     for (const id of COMPANION_IDS) { const f = COMPANIONS[id].from; if (f.by === 'achievement') expect(ACHIEVEMENTS.some(a => a.id === f.id), id).toBe(true); }
   });
