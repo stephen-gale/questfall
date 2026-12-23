@@ -2376,6 +2376,9 @@ blows as a guardian has. Where a camp has one of these kinds and others, the rar
 | `rarecentaur` | centaur, centaurbrute | Khan Palehoof, Khan of the Two Banners, Warlord Gharrak | Trample, Great Cleave |
 
 ## Rival adventurers
+**Out of the game for now** (Steve, 2026-12-23): `RIVAL.on` in `tuning.ts` is false, which also hides the ranks and their
+achievements. Honourable Kills already earned are kept for if they return. As built:
+
 From Steve's backlog (2026-12-18: "random PvP encounters"; built 2026-12-23; `src/engine/rivals.ts`, `RIVAL` in `tuning.ts`,
 `updateRival` in `sim.ts`). From **level 10**, out in the wild zones (never the city, a settlement, a dungeon or a
 rift), an adventurer of **The Blood Pact** now and then comes looking for you: the first after **350 m** of travelling, then

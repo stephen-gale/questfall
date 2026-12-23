@@ -72,7 +72,7 @@ export const RARE = { chance: 0.05, levels: 1, hp: 3, damage: 1.35, size: 1.2,
  *  and you've `hp` of your health; turns on you within `near` m (a caster `far`), and gives up after `patience` s. If
  *  you're fighting something else he holds back at `wait` m till you're done. Away from you or your corpse, he's gone past
  *  `gone` m. He drops a green, a blue `blue` of the time; a rank gained, a blue as well. */
-export const RIVAL = { level: 10, first: 350, every: [1400, 2800] as const, ahead: 30, clear: 15, hp: 0.7, near: 6, far: 7.5, patience: 25, wait: 13, gone: 25, blue: 0.25, early: 0.8 };
+export const RIVAL = { on: false /* (out of the game for now, Steve 2026-12-23: true brings back the rivals, ranks and achievements) */, level: 10, first: 350, every: [1400, 2800] as const, ahead: 30, clear: 15, hp: 0.7, near: 6, far: 7.5, patience: 25, wait: 13, gone: 25, blue: 0.25, early: 0.8 };
 /** Exploring (src/engine/explore.ts): each of a zone's named places found gives this share of the XP your
  *  level takes, rounded but never under 1 (Steve: XP at every level), once a visit. Very small (Steve, 2026-12-17: walking out of
  *  the city took him to level 3 when it was a tenth of a quest's XP): a whole zone explored is about a fifth of a level. */
