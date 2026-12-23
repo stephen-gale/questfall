@@ -2792,11 +2792,11 @@ All vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; 
 
 | Mount | Speed | Drops from | Where |
 |---|---|---|---|
-| Swift Zulian Tiger | +100% | tigers | Stranglethorn |
-| Swift Razzashi Raptor | +100% | raptors | Stranglethorn |
-| Rivendere's Deathcharger | +100% | Baron Rivendere (2%) | Stratholme |
-| Winterspring Frostsabre | +100% | Icepelt Sabercats | Winterspring |
-| Blue, Red, Yellow, Green and Black Qiraji Battle Tank | +100% | silithids | Silithus |
+| Swift Zulian Tiger | +100% | tigers | Stranglethorne Vale |
+| Swift Razzashi Raptor | +100% | raptors | Stranglethorne Vale |
+| Rivendere's Deathcharger | +100% | Baron Rivendere (2%) | Strathholme Dead Side |
+| Winterspring Frostsabre | +100% | Icepelt Sabercats | Winterspring Vale |
+| Blue, Red, Yellow, Green and Black Qiraji Battle Tank | +100% | silithids | Sillithus |
 | Black War Steed | +100% | Crimson Oath Crusaders | anywhere |
 | Black War Ram | +100% | dwarves (Ironguards, Firebinders) | anywhere |
 | Black War Tiger | +100% | night elves | anywhere |
@@ -2805,8 +2805,8 @@ All vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; 
 | Black War Raptor | +100% | trolls | anywhere |
 | Black War Kodo | +100% | tauren | anywhere |
 | Red Skeletal Warhorse | +100% | the Deathless | anywhere |
-| Stormpike Battle Charger | +100% | dwarves | Dun Morogh |
-| Frostwolf Howler | +100% | orcs | Grizzly Hills, Wintergrasp |
+| Stormpike Battle Charger | +100% | dwarves | Dun Morrogh |
+| Frostwolf Howler | +100% | orcs | Grizzled Hills, Winter's Grasp |
 | Warhorse | +60% | Crimson Oath Crusaders | anywhere |
 | Charger | +100% | Crimson Oath Inquisitors | anywhere |
 | Felsteed | +60% | Ebonpact warlocks | anywhere |
