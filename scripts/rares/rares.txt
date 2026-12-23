@@ -303,7 +303,7 @@ rockelemental>giant | Volchann | Volchan | black rock, embers | stone=383030 mos
 blackdrakonid>blackdrake | Hematas | Hematos | black, orange wings | hide=342420 dark=241818 wing=a84818
 scorpid>ravager | Azelysk | Azelisk | bright red, dark claws | shell=a42818 dark=501410
 scorpid>ravager | Venomspines | Venomspine | olive green | shell=646c28 dark=2c3014
-worg>netherray | Ornatt | Ornat | dark red shell, black fins | shell=241c20 dark=7c1c14
+worg>netherray | Ornatt | Ornat | dark red shell, black fins | shell=241c20 dark=541410
 blackwhelp>dragonhawk | Sunwings | Sunwing | black-green all over | body=26322e wing=1c2624 light=3c5048
 worg>corehound | Magmagon | Magmagan | black rock over molten orange, two heads, a burning back | fire=d85c18 rock=3c3438
 
@@ -604,7 +604,7 @@ wolf>worg | Grovepaws | Grovepaw | olive and cream | fur=7c7c44 pale=b8b884
 ooze>spider | Needles | Needle | black, red spines | body=34201c mark=b83018
 satyr>ravager | Spinecrawler | Spinecrawl | dark olive green | shell=3c5424 dark=1c2814
 wolf>warpstalker | Gezzan | Gezan | brown-orange, yellow-green patches, red spines | hide=74481c fin=a43018
-felhound>netherray | Blackbogg the Fang | Blackbog the Fang | red shell, black fins | shell=24202c dark=8c2018
+felhound>netherray | Blackbogg the Fang | Blackbog the Fang | red shell, black fins | shell=24202c dark=701810
 owl>moth | Thickett | Thicket | bright green wings, blue and pink body | wing=38a424 fur=5064b4
 
 [snow]
