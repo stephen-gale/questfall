@@ -42,7 +42,7 @@ for s, x in SIDES:
     m.cuff(f'lowerarm.{x}', 0.1, 0.98, 0.05, 0.04, LEATHER); m.cuff(f'lowerarm.{x}', 0.0, 0.3, 0.06, 0.05, METAL); m.cuff(f'lowerarm.{x}', 0.72, 0.98, 0.05, 0.075, METAL)
 m.skirt(HP.z + 0.14, 0.06, 0.27, 0.43, CLOTH, wave=0.05, folds=9, legs=0.75)
 for t0, w in ((0.0, 0.13),):       # the front panel, edged in bronze
-    pts = [V((0, (m.front(0, z, m.wtree) or V((0, -0.3, z))).y - 0.05 - 0.21 * (HP.z + 0.1 - z), z)) for z in np.linspace(HP.z + 0.1, 0.1, 7)]; N.panel(m.bits, pts, w, 0.02, FUR, 'hips'); [N.panel(m.bits, [p + V((sx * w, -0.012, 0)) for p in pts], 0.022, 0.02, METAL, 'hips') for sx in (1, -1)]
+    pts = [V((0, min((m.front(0, z, m.wtree) or V((0, -0.3, z))).y - 0.04, -(0.27 + 0.16 * (HP.z + 0.14 - z) / (HP.z + 0.08)) * 1.06) - 0.035, z)) for z in np.linspace(HP.z + 0.1, 0.1, 7)]; N.panel(m.bits, pts, w, 0.02, FUR, 'hips'); [N.panel(m.bits, [p + V((sx * w, -0.012, 0)) for p in pts], 0.022, 0.02, METAL, 'hips') for sx in (1, -1)]
 for k in range(8):
     a = math.tau * (k + 0.5) / 8
     if abs(math.remainder(a, math.tau)) > 0.5: loc, q = m.at(a, HP.z + 0.14, m.wtree); loc and tg(loc + q * 0.04, (q.x * 0.45, q.y * 0.45, -1), 0.62, 0.15, WING if k % 2 else LEATHER, 'hips', flat=0.25, rings=5, bend=V((0, 0, -1)), bendk=0.3, profile=lambda t: 1 - t ** 5)

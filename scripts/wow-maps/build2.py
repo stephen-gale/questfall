@@ -10,7 +10,7 @@ OPP={'n':'s','s':'n','e':'w','w':'e'}
 LAIR={'elwynn':(24,108)}
 WOODY={'plains','haunted','jungle','moonwood','felwood','forest'}
 WATERK={'murloc','naga','makrura','crab','turtle','crocolisk','waterelemental','gorloc'}
-LONERS={'threshadon','stag','zhevra','kodo','strider','bear','boar','wolf','vulture','owl','crab','turtle','crocolisk','tiger','raptor','panther','lioness','hyena','canyonwolf','gorilla','thunderlizard','frostsaber','spiderlurker','snake','basilisk','bat','plaguehound','plaguebear','windserpent','scorpid','velociraptor','pterrordax','hippogryph','chimaera','ooze','sailback','fencreeper','worg','mammoth','rhino','shoveltusk','jormungar','sapphirewasp','magnataur','protodrake'}
+LONERS={'threshadon','eagle','ram','frostwyrm','stag','zhevra','kodo','strider','bear','boar','wolf','vulture','owl','crab','turtle','crocolisk','tiger','raptor','panther','lioness','hyena','canyonwolf','gorilla','thunderlizard','frostsaber','spiderlurker','snake','basilisk','bat','plaguehound','plaguebear','windserpent','scorpid','velociraptor','pterrordax','hippogryph','chimaera','ooze','sailback','fencreeper','worg','mammoth','rhino','shoveltusk','jormungar','sapphirewasp','magnataur','protodrake'}
 def flood(ok,s):
     l,n=nd.label(ok);v=l[int(s[1]),int(s[0])];return l==v if v else np.zeros_like(ok)
 def walkd(cost,s):

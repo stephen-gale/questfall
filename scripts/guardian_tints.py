@@ -17,13 +17,18 @@ from PIL import Image
 OUT = Path(__file__).resolve().parent.parent / 'public' / 'models'
 
 
-def pick(hsv, hue=None, sat=(0, 1), val=(0, 1)):
+def pick(hsv, hue=None, sat=(0, 1), val=(0, 1), cells=None):
     """The texels whose hue lies in `hue` (from, to; may wrap past 360), and saturation and value in their ranges."""
     h, s, v = hsv
     m = (s >= sat[0]) & (s <= sat[1]) & (v >= val[0]) & (v <= val[1])
     if hue:
         a, b = hue
         m &= (h >= a) & (h <= b) if a <= b else (h >= a) | (h <= b)
+    if cells:             # (only these of the 8 by 4 swatches of KayKit's atlas: column, row)
+        H, W = h.shape
+        at = np.zeros(h.shape, bool)
+        for c, r in cells: at[r * H // 4:(r + 1) * H // 4, c * W // 8:(c + 1) * W // 8] = True
+        m &= at
     return m
 
 
@@ -239,6 +244,11 @@ COATS = {
     'hydra': ('akumei', [
         (dict(hue=(5, 45), sat=(.55, 1), val=(.3, 1)), ['3c2c08', '947018', 'd8b838', 'f4e890'], 1),
         (dict(sat=(0, 1)), ['0c1c10', '2c5230', '5c8c4c', 'a8c878'], 1)]),
+    'eagle': ('rareeagle', [(dict(hue=(32, 60), sat=(.6, 1), val=(.45, 1)), ['7a4a10', 'd89820', 'ffd860'], 1), (dict(val=(.02, 1)), ['6c5c54', 'b8a08c', 'ecd8c0', 'fff6e8'], 1.5)]),  # (the Stormcrest Eagle's cream)
+    'kobold_snow': ('kobold', [  # (the snobolds: a violet-pink muzzle, blue eyes, an olive shirt, icicles for wax)
+        (dict(cells=[(2, 0), (2, 1), (3, 1), (2, 2)]), ['1c1826', '4a4258', '8a8098', 'c8c0d0'], 1.2), (dict(cells=[(4, 3)]), ['2c1c34', '5c4064', '94789c'], 1.2),
+        (dict(cells=[(0, 0), (1, 0), (4, 1), (4, 2)]), ['4c3048', '94687c', 'd49cac', 'f0ccd4'], 1), (dict(cells=[(0, 2), (0, 3)]), ['3c78a8', '8cc8e8', 'd8f4ff'], 1.1),
+        (dict(cells=[(6, 1)], hue=(5, 60), sat=(.4, 1)), ['0c3c74', '1c84d0', '74dcff'], 1), (dict(cells=[(3, 2), (4, 0)]), ['1c2010', '4c5428', '808a4c'], 1.6)]),
     'windroc_kaliri': ('windroc', [(dict(hue=(10, 42), sat=(.3, 1), val=(0, .85)), ['080a16', '1c2444', '3c4c80', '8c9cc8'], 1.15)]),
     'talbuk_tan': ('talbuk', [(dict(hue=(225, 300), sat=(.1, 1), val=(.2, 1)), ['2c1a10', '7c5030', 'bc8854', 'e8c898'], 1.1)]),
     'ravager_dark': ('ravager', [

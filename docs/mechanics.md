@@ -323,6 +323,11 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Dust to Dust | collect | 10 bright spores | Spore Bats (%s) | 65% | 260 |
   | Tall Order | collect | 5 marshwalker sacs | Marshwalkers (%s) | 70% | 260 |
   | To the Flame | collect | 10 teramoth silk | Royal Teramoths (%s) | 60% | 260 |
+  | Cold Comfort | collect | 5 frostbrood ribs | Frostbrood Wyrms (%s) | 70% | 260 |
+  | Empty Suits | collect | 8 revenant plates | revenants (%s) | 60% | 260 |
+  | Blade and Switch | collect | 8 runeblade shards | Acheris Death Knights (%s) | 60% | 260 |
+  | Round the Bend | collect | 6 frosthorn horns | Frosthorn Rams (%s) | 70% | 260 |
+  | Feather in Your Cap | collect | 10 stormcrest feathers | Stormcrest Eagles (%s) | 60% | 260 |
   | Shell Company | collect | 5 giant scallop shells | Tidewrack Giants (Ferallas, Azhara, Tanaris) | 60% | 280 |
   | What the Swamp Keeps | collect | 7 bone charms | Mirebound Outcasts (Swamp of Sorrows) | 60% | 260 |
   | A Tall Order | collect | 5 giraffe tail tufts | the Barrens' Longshade Giraffes | 70% | 260 |
@@ -553,6 +558,8 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Spore Loser | slay | slay 12 sporebats | Spore Bats | every kill | 200 |
   | Lamps Out | slay | slay 12 teramoths | Royal Teramoths | every kill | 200 |
   | Heads You Lose | slay | slay 5 hydras | Mirewater Hydras | every kill | 200 |
+  | Loose Weather | slay | slay 10 revenants | revenants | every kill | 200 |
+  | Knight School | slay | slay 10 death knights | Acheris Death Knights | every kill | 200 |
   | High Tide | slay | slay 5 sea giants | Tidewrack Giants | every kill | 220 |
   | No Way Home | slay | slay 10 outcasts | Mirebound Outcasts | every kill | 200 |
   | Heads Above | slay | slay 5 giraffes | the Barrens' Longshade Giraffes | every kill | 200 |
@@ -3088,6 +3095,14 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Obsidian Anubisath | 360 | 22 | 1.15 s | 6 | A rare elite's body only, as WoW's anubisaths: a jackal-headed colossus of black stone in a white headcloth and gold. A blow, 2.6 m |
 | Felbound Eredar | 340 | 21 | 1.05 s | 6 | A rare elite's body only, as WoW's man'ari: brick red and bare-chested, a crest of bone, violet steel on shoulders and arms, cloven hooves. A blow, 2.4 m |
 | Sunblade Dragon-Hawk | 150 | 13 | 0.8 s | 4 | The blood elves' own beasts, as WoW's dragonhawks: a serpent's body in magenta with a golden belly, a hawk's beak and crest, two pairs of violet and blue wings. Always in the air; a bite, 1.9 m |
+| Frostbrood Wyrm | 520 | 24 | 1.15 s | 7 | The Lich King's dragons, as WoW's frost wyrms: bones and frayed wing leather raised off Dragonblight's floor, blue fire in the ribs and the skull. Hostile; a bite, 3.2 m |
+| Tempest Revenant | 230 | 17 | 0.9 s | 5 | A storm that put on armour, as WoW's revenants: a hooded helm and great pauldrons with lightning where the body should be. Quick for its size; a chop, 2.2 m |
+| Brittle Revenant | 300 | 19 | 1.15 s | 5 | A revenant of the frozen rock, as WoW's: broken stone and ice in old plate, slow and hard to knock about. A chop, 2.2 m |
+| Seething Revenant | 230 | 18 | 1 s | 5 | A revenant of the hot vents, as WoW's: a furnace burning inside black plate. A chop, 2.2 m |
+| Drowned Revenant | 230 | 17 | 1 s | 5 | A revenant of the lakes, as WoW's water revenants: a wave held in plate. A chop, 2.2 m |
+| Acheris Death Knight | 260 | 19 | 0.95 s | 5 | The Lich King's knights, as WoW's initiates of Acherus: a dark hood with cold eyes in it, spiked slabs of pauldron, a bronze skull at the belt, a wide runeblade. Hits hard and doesn't flinch; a chop, 2.2 m |
+| Frosthorn Ram | 190 | 14 | 0.95 s | 4 | The rams of the fjord and the peaks, as WoW's Frosthorns: white and shaggy, with violet ringed horns curled right round and out past the jaw. Leave them be and they'll do the same; a butt, 2 m |
+| Stormcrest Eagle | 130 | 11 | 0.75 s | 3 | The great pale eagles of the peaks, as WoW's Stormcrests: cream from head to tail, a yellow beak and yellow feet. Always in the air; a snap of the beak, 1.7 m |
 | Tidewrack Giant | 700 | 31 | 1.4 s | 8 | The coasts' sea giants (Ferallas, Azhara, Tanaris), as WoW's Striders, an elite: blue-green and scaled, a long beard of kelp, finned ears, scallop shells for shoulder plates, an ochre sash hung with weed, a bronze-bound hammer. Hostile, unlike the mountain giants; same slow overhead blow, 2.8 m. Always alone, never a pack |
 | Mirebound Outcast | 175 | 14 | 0.95 s | 3 | The Swamp of Sorrows' broken people, as WoW's Lost Ones: stooping, pot-bellied and lavender, a long drooping face ending in feelers, lit yellow eyes under a leather hood with one horn, bandaged forearms, cloven feet, a spiked club brought down overhand |
 | Longshade Giraffe | 230 | 15 | 1.05 s | 4 | The Barrens' giraffes, as WoW's: patched orange on cream, white below the knee, two black horns swept back, a stiff mane down a neck as long as its legs; 4.3 m to the horns. Leaves you be till hit, then swings its head |
