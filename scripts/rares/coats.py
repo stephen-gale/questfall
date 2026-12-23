@@ -7,7 +7,7 @@
 
 A part is a set of texels of the body's atlas (PARTS: by hue in degrees, saturation and value; the first part that fits
 has it), and takes the one colour given: that for its middling texels, its shading kept either side of it. `spots=` dapples the fur.
-A number at a row's end (`x1.7`) draws it that much bigger than its kind.
+A number at a row's end (`x1.2`) draws it that much bigger than its kind.
 """
 import re
 import sys
