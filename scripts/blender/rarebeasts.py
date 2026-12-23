@@ -61,7 +61,7 @@ if FORM == 'beetle':
     _, ht = soft('head', [((0, -.82, .62), .27, 1.15, 1, .85), ((0, -1.0, .52), .17, 1.2, 1, .8)], .025, .25, 'head', HEAD)
     # The shell: a dome in two halves, straps standing proud across it and along the seam.
     def dome(a, t, k=1.): prof = max(0, 1 - abs(2 * t ** .85 - 1) ** 2.6) ** .5; return V((math.sin(a) * (.92 * prof + .1) * k, -.62 + 1.95 * t, .62 + (math.cos(a) * (.88 * prof + .08) if math.cos(a) > 0 else math.cos(a) * .3) * k))
-    for s, bone in ((1, 'case.L'), (-1, 'case.R')):
+    for s, bone in ((1, 'hips'), (-1, 'hips')):   # (one shell: its halves never part)
         vs, fs, gs = [], [], []
         for j in range(13):
             for i in range(9): vs.append(dome(s * math.radians(108 * i / 8), j / 12)); gs.append(j / 12)
@@ -69,9 +69,10 @@ if FORM == 'beetle':
             for i in range(8): fs.append((j * 9 + i, j * 9 + i + 1, j * 9 + 10 + i, j * 9 + 9 + i))
         o = len(vs); vs += [dome(s * math.radians(108 * i / 8), j / 12, .93) for j in range(13) for i in range(9)]; gs += [0.] * (13 * 9); fs += [tuple(o + q for q in f[::-1]) for f in fs]
         rim = [i for i in range(9)] + [j * 9 + 8 for j in range(1, 13)] + [12 * 9 + i for i in range(7, -1, -1)] + [j * 9 for j in range(11, 0, -1)]; fs += [(a, b, o + b, o + a) for a, b in zip(rim, rim[1:] + rim[:1])]; bits.add(vs, fs, BODY, gs, bone)
+        # (each strap laid flat to the shell: `n0` across it)
         band = lambda A, w: loft(bits, A, [(w, .045)] * len(A), BAND, bone, sides=6, n0=V((0, 1, 0)))
         for t in (.2, .5, .8): band([dome(s * math.radians(a), t, 1.02) for a in np.linspace(2, 104, 8)], .085)
-        loft(bits, [dome(s * math.radians(106), t, 1.02) for t in np.linspace(.06, .95, 9)], [.075] * 9, BAND, bone, sides=6); loft(bits, [dome(s * math.radians(4), t, 1.03) for t in np.linspace(.05, .95, 9)], [.065] * 9, BAND, bone, sides=6)
+        loft(bits, [dome(s * math.radians(106), t, 1.02) for t in np.linspace(.06, .95, 9)], [.075] * 9, BAND, bone, sides=6, n0=V((0, 0, 1))); loft(bits, [dome(s * math.radians(4), t, 1.03) for t in np.linspace(.05, .95, 9)], [.065] * 9, BAND, bone, sides=6)
         S = 'L' if s > 0 else 'R'
         d = V((s * .5, -1, .35)).normalized(); loc, _ = K.hit(ht, V((s * .1, -.9, .62)) + d, -d); K.ellipsoid(bits, loc or V((s * .2, -1.05, .68)), (.055, .05, .035), EYE, 'head', seg=8, rings=6, g=1)
         K.tongue(bits, V((.17 * s, -1.02, .5)), V((.55 * s, -1, -.1)), .5, .1, SPIKE, f'jaw.{S}', bend=V((-1 * s, -.2, 0)), bendk=1.4, sides=7, rings=7)
@@ -109,10 +110,10 @@ if FORM == 'skelraptor':
         K.tongue(bits, f + V((-.1 * s, -.08, .06)), V((-.2 * s, -.7, .8)), .2, .035, CLAW, f'BackFoot.{S}', bend=V((0, -1, -1)), bendk=1.6, sides=6, rings=6)
         a, b = seg(f'FrontUpLeg.{S}'); c = seg(f'FrontLowLeg.{S}')[1]; bone(V((.1 * s, -.74, 1.12)), a, .03, f'FrontLeg.{S}'); bone(a, b, .03, f'FrontUpLeg.{S}'); bone(b, c, .025, f'FrontLowLeg.{S}')
         for x in (-.05, 0, .05): K.tongue(bits, c, V((x * 4, -.4, -1)), .24, .024, CLAW, f'FrontFoot.{S}', bend=V((0, .6, -.4)), bendk=.9, sides=6, rings=6)
-    H, HT = J['Head']; HF = (HT - H).normalized(); UP = HF.cross(V((1, 0, 0))).normalized(); UP = UP if UP.z > 0 else -UP; hp = lambda f, x, u: H + HF * f + V((x, 0, 0)) + UP * u; HQ = V((0, 1, 0)).rotation_difference(HF)
+    H, HT = J['Head']; HF = (HT - H).normalized(); UP = HF.cross(V((1, 0, 0))).normalized(); UP = UP if UP.z > 0 else -UP; SK = 1.35; hp = lambda f, x, u: H + (HF * f + V((x, 0, 0)) + UP * u) * SK; HQ = V((0, 1, 0)).rotation_difference(HF); J['Jaw'] = (J['Jaw'][0] + (J['Jaw'][0] - H) * .35, H + (J['Jaw'][1] - H) * 1.35)
     mb, o = K.family('skull', .015)
-    for f, x, u, r, sx, sy, sz in ((-.02, 0, .03, .15, 1.05, 1, .95), (.16, 0, .04, .11, 1.05, 1.5, .85), (.36, 0, .02, .08, 1.05, 1.9, .8), (.48, 0, .03, .06, 1.2, 1, .8)): B(mb, hp(f, x, u), r, sx, sy, sz, rot=HQ)
-    for s in (1, -1): B(mb, hp(.13, .09 * s, .13), .05, .9, 1.6, .7, rot=HQ); B(mb, hp(.12, .15 * s, .045), .062, 1, 1.15, 1, neg=True, rot=HQ); B(mb, hp(.31, .11 * s, .03), .035, 1, 1.7, .8, neg=True, rot=HQ)
+    for f, x, u, r, sx, sy, sz in ((-.02, 0, .03, .125, 1.05, 1, .9), (.16, 0, .04, .11, 1.05, 1.5, .85), (.36, 0, .02, .08, 1.05, 1.9, .8), (.48, 0, .03, .06, 1.2, 1, .8)): B(mb, hp(f, x, u), r * SK, sx, sy, sz, rot=HQ)
+    for s in (1, -1): B(mb, hp(.13, .09 * s, .13), .05 * SK, .9, 1.6, .7, rot=HQ); B(mb, hp(.12, .15 * s, .045), .062 * SK, 1, 1.15, 1, neg=True, rot=HQ); B(mb, hp(.31, .11 * s, .03), .035 * SK, 1, 1.7, .8, neg=True, rot=HQ)
     o = K.to_mesh(o, 'skull', .012, .2, 2); parts.append(o); K.rigid(o, 'Head')
     for s in (1, -1):
         K.ellipsoid(bits, hp(.12, .095 * s, .05), (.03, .03, .03), EYE, 'Head', seg=8, rings=6, g=1); K.tongue(bits, hp(-.02, .11 * s, .12), V((.5 * s, .5, .7)), .3, .045, SPIKE, 'Head', bend=V((0, -.4, 1)), bendk=.5, sides=7, rings=6)
@@ -142,9 +143,9 @@ if FORM == 'eagle':
         for r, (n, L) in enumerate(((13, .4), (12, .26))):                                             # two rows of coverts over them
             for k in range(n): t = (k + .5) / n * .97; c, bn = on(t); q = max(0, (t - .55) / .45); K.tongue(bits, c + V((0, 0, .045 + .025 * r)), V((s * (.1 + .9 * q), 1 - .5 * q, -.12)), L, .085, A2, bn, bend=V((0, 0, -1)), bendk=.15, sides=6, rings=5, flat=.3, profile=lambda t: (.7 + .6 * t) if t < .5 else 1.0 * (1 - ((t - .5) / .55) ** 2))
         # legs: short feathered breeches, yellow shanks, black talons
-        a, b_ = seg(f'thigh.{S}'); c = seg(f'shin.{S}')[1]; e = seg(f'tarsus.{S}')[1]
-        loft(bits, [a, a.lerp(b_, .6), b_, b_.lerp(c, .55)], [.09, .115, .09, .05], BODY, f'thigh.{S}', sides=8); loft(bits, [b_, c, e], [.035, .034, .036], LEG, [f'shin.{S}', f'shin.{S}', f'tarsus.{S}'], sides=7)
-        for x, y in ((-.6, -1), (0, -1), (.6, -1), (0, 1)): d = V((x, y, -.15)).normalized(); K.tongue(bits, e, d, .16, .034, LEG, f'toes.{S}', sides=6, rings=4, profile=lambda t: 1 - .4 * t); K.tongue(bits, e + d * .14, d, .13, .028, CLAW, f'toes.{S}', bend=V((0, 0, -1)), bendk=1.4, sides=6, rings=5)
+        a, b_ = seg(f'thigh.{S}'); c = seg(f'shin.{S}')[1]; e = seg(f'tarsus.{S}')[1]; c = b_.lerp(c, .5); e = c + V((0, -.02, -.07))
+        loft(bits, [a, a.lerp(b_, .6), b_, b_.lerp(c, .55)], [.12, .16, .125, .06], BODY, f'thigh.{S}', sides=8); loft(bits, [b_, c, e], [.045, .045, .046], LEG, [f'shin.{S}', f'shin.{S}', f'tarsus.{S}'], sides=7)
+        for x, y in ((-.6, -1), (0, -1), (.6, -1), (0, 1)): d = V((x, y, -.15)).normalized(); K.tongue(bits, e, d, .19, .046, LEG, f'toes.{S}', sides=6, rings=4, profile=lambda t: 1 - .4 * t); K.tongue(bits, e + d * .16, d, .17, .038, CLAW, f'toes.{S}', bend=V((0, 0, -1)), bendk=1.4, sides=6, rings=5)
     for k in range(9): x = (k - 4) / 4; d = V((x * .55, 1, -.42)); fe(seg('tail_0')[0] + V((x * .06, .08, -.02 + .01 * (k % 2))), d, .85 - .12 * abs(x), .085, 'tail_1' if k % 2 else 'tail_0')
     for i in range(60):                                                                       # the breast and neck, shingled in feathers
         z = 1.08 + .8 * (i / 59); a = i * 2.4; q = V((math.sin(a), math.cos(a) * .9, .0)); cy = .2 - .55 * ss(1.1, 1.85, z); loc, n = K.hit(bt, V((0, cy, z)) + q, -q)
@@ -165,11 +166,13 @@ if FORM == 'manawyrm':
     pts.append(seg('neck_2')[1]); bn.append('neck_2'); m = len(pts); rad = [.015 + .165 * math.sin(min(1, (i / (m - 1)) * 1.35) * math.pi / 2) ** 1.1 - .05 * max(0, i / (m - 1) - .8) / .2 for i in range(m)]
     loft(bits, pts, [(r * .85, r * 1.05) for r in rad], BODY, bn, sides=12)
     dirs = [(pts[min(i + 1, m - 1)] - pts[max(i - 1, 0)]).normalized() for i in range(m)]; back = [d.cross(V((1, 0, 0))).normalized() for d in dirs]; back = [u if u.y > 0 or (abs(u.y) < .3 and u.z < 0) else -u for u in back]
+    # (the tail thrown forward into one great open coil, tapering back round to its fluke)
+    a0, d0 = pts[0], (pts[0] - pts[2]).normalized(); coil = [a0 + V((.05 * math.sin(q), -.42 + .42 * math.cos(q), -.42 * math.sin(q))) + V((.16 * q / 6.3, 0, 0)) for q in np.linspace(0, 5.4, 16)]; loft(bits, [pts[2]] + coil, [rad[2] * .9] + [.075 * (1 - .8 * (k / 15)) + .012 for k in range(16)], BODY, 'tail_5', sides=9)
+    out = [(c - (a0 + V((0, -.42, 0)))).normalized() for c in coil]; sail(bits, coil[1:], [q * (.13 if k < 11 else .13 + .07 * (k - 10)) for k, q in enumerate(out[1:])], .009, FEATHER, ['tail_5'] * 15)
     # (down the back the sail is highest behind the shoulders; its spines stand up past the web)
-    idx = list(range(7, m)); hgt = lambda i: .1 + .5 * math.exp(-((i - m + 6) / 3.2) ** 2) + .2 * math.exp(-((i - 9) / 1.6) ** 2)
+    idx = list(range(3, m)); hgt = lambda i: .1 + .5 * math.exp(-((i - m + 6) / 3.2) ** 2) + .2 * math.exp(-((i - 9) / 1.6) ** 2)
     sail(bits, [pts[i] + back[i] * rad[i] * .7 for i in idx], [(back[i] * 1. + dirs[i] * -.35) * hgt(i) for i in idx], .012, FEATHER, [bn[i] for i in idx])
     for i in idx[::1]: K.tongue(bits, pts[i] + back[i] * rad[i] * .7, back[i] - dirs[i] * .35, hgt(i) * 1.32, .022, SPIKE, bn[i], bend=-dirs[i], bendk=.2, sides=5, rings=5)
-    sail(bits, [pts[i] for i in range(0, 5)], [(back[i] - dirs[i] * .9) * (.3 - .05 * i) for i in range(5)], .01, FEATHER, bn[:5]); sail(bits, [pts[i] for i in range(0, 5)], [(-back[i] - dirs[i] * .9) * (.24 - .04 * i) for i in range(5)], .01, FEATHER, bn[:5])
     H, HT = seg('head'); HF = (HT - H).normalized(); UP = HF.cross(V((1, 0, 0))).normalized(); UP = UP if UP.z > 0 else -UP; hp = lambda f, x, u: H + HF * f + V((x, 0, 0)) + UP * u; HQ = V((0, 1, 0)).rotation_difference(HF)
     mb, o = K.family('head', .015)
     for f, u, r, sx, sy, sz in ((.0, .02, .17, .95, 1.1, .95), (.2, .03, .125, .95, 1.5, .85), (.44, .02, .075, .9, 2.0, .85), (.62, .0, .045, .9, 1.3, 1)): B(mb, hp(f, 0, u), r, sx, sy, sz, rot=HQ)
@@ -194,7 +197,7 @@ if FORM in ('clocksquirrel', 'clockrabbit'):
     def plate(c, r, pid, bone, rot=None): K.ellipsoid(bits, V(c), r, pid, bone, rot=rot, seg=14, rings=9)
     def belt(c, d, r, w, pid, bone, th=.035, squash=None): K.lathe(bits, V(c) - V(d).normalized() * w / 2, V(d), [(0, r), (0, r + th), (w, r + th), (w, r)], pid, bone, sides=16)
 if FORM == 'clocksquirrel':
-    loft(bits, [V((0, .12, .78)), V((0, .1, 1.0)), V((0, .02, 1.35)), V((0, -.1, 1.7)), V((0, -.22, 1.95)), V((0, -.3, 2.08))], [.26, .46, .44, .33, .25, .15], ST, 'hips', sides=16); belt((0, .06, 1.18), (0, -.1, 1), .45, .2, RED, 'hips'); belt((0, .05, 1.31), (0, -.12, 1), .445, .06, BRASS, 'hips', .06); belt((0, .08, 1.05), (0, -.08, 1), .455, .06, BRASS, 'hips', .06); belt((0, -.2, 1.88), (0, -.4, 1), .27, .1, RED, 'neck_0'); belt((0, -.23, 1.95), (0, -.4, 1), .25, .05, BRASS, 'neck_0', .06)
+    loft(bits, [V((0, .12, .78)), V((0, .1, 1.0)), V((0, .02, 1.35)), V((0, -.1, 1.7)), V((0, -.22, 1.95)), V((0, -.3, 2.08))], [.26, .46, .44, .33, .25, .15], ST, 'hips', sides=16); loft(bits, [V((0, -.2, 1.85)), V((0, -.36, 2.1)), V((0, -.52, 2.28))], [.2, .19, .17], DARK, ['neck_0', 'neck_0', 'head'], sides=12); belt((0, .06, 1.18), (0, -.1, 1), .45, .2, RED, 'hips'); belt((0, .05, 1.31), (0, -.12, 1), .445, .06, BRASS, 'hips', .06); belt((0, .08, 1.05), (0, -.08, 1), .455, .06, BRASS, 'hips', .06); belt((0, -.2, 1.88), (0, -.4, 1), .27, .1, RED, 'neck_0'); belt((0, -.23, 1.95), (0, -.4, 1), .25, .05, BRASS, 'neck_0', .06)
     for s, S in ((1, 'L'), (-1, 'R')):
         t0, t1 = seg(f'thigh.{S}'); plate((.36 * s, -.02, 1.02), (.2, .36, .38), ST, f'thigh.{S}'); K.lathe(bits, V((.5 * s, -.02, 1.02)), V((s, 0, 0)), [(-.02, .25), (.05, .25), (.07, .2), (.07, .12), (.05, .1)], BRASS, f'thigh.{S}', sides=16); plate((.54 * s, -.02, 1.02), (.05, .11, .11), RED, f'thigh.{S}')
         loft(bits, [t1, seg(f'shin.{S}')[1]], [.12, .1], DARK, f'shin.{S}', sides=9); loft(bits, [seg(f'foot.{S}')[0], seg(f'foot.{S}')[1] + V((0, 0, .04))], [.1, .1], DARK, f'foot.{S}', sides=9)
