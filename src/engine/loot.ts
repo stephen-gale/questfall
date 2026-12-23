@@ -6,7 +6,7 @@
 // Agility, Spirit). Greens (uncommon) have one suffix; blues (rare) two different ones and a name of their own. One
 // suffix pool for everything.
 import { rand } from './rng';
-import { MONEY, ROGUE_DUAL_LEVEL, STYLE_LEVEL, pace } from './tuning';
+import { MAX_LEVEL, MONEY, ROGUE_DUAL_LEVEL, STYLE_LEVEL, pace } from './tuning';
 import type { Effects } from './talents';
 
 // ── Slots ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -204,7 +204,7 @@ export const PRIEST_BRACKETS = [...CLOTH_BRACKETS.slice(0, 5), 'Faithful'];
 export const WARLOCK_BRACKETS = [...CLOTH_BRACKETS.slice(0, 5), 'Nightwhisper'];
 /** Mail's (the Shaman's). */
 export const MAIL_BRACKETS = ['Ringmail', 'Chainmail', 'Scalemail', 'Banded', 'Wyrmscale', 'Stormcaller\'s'];
-/** Which class an item level belongs to: 1–5 Recruit's, 6–10 Iron … 26–30 Champion's. */
+/** Which class an item level belongs to: 1–10 Recruit's, 11–20 Greenforged … 51–60 Iron Vow. */
 export const bracketOf = (level: number) => Math.max(0, Math.min(BRACKETS.length - 1, Math.floor((level - 1) / 10)));
 /** Base names. */
 type ArmourKind = Exclude<ItemKind, 'one' | 'two' | 'ranged' | 'quiver' | 'orb' | 'junk'>;
@@ -288,7 +288,8 @@ export const LOOT = {
   campChance: (level: number) => (level <= 20 ? 0.2 : 0.15), // (by your level: more in the first two tiers, short as they are)
   starterBelow: 10, // quests below this level reward a Recruit's piece you're missing (the first set, collected while it lasts)
   quest: 1, blueChance: 0.1, // blueChance: a camp's green is a blue instead (Steve 2026-12-18: blues only from mobs, never quests)
-  blue: 1.5, reach: 2.6, rewardAfter: 1.6, // rewardAfter: s till a quest's reward comes to you
+  epicShare: 0.1, // of the drops that would be a blue, how many are an epic instead, at any level (Steve 2026-12-23: "obviously are rarer than rares")
+  blue: 1.5, epic: 1.75, reach: 2.6, rewardAfter: 1.6, // blue, epic: × a green's points (a set piece's: EPIC.budget); rewardAfter: s till a quest's reward comes to you
   budget: (level: number) => 1 + Math.round(pace(level) * 0.6),
   weight: { one: 1.3, shield: 1.3, two: 2.6, ranged: 1.3, quiver: 0.5, orb: 0.5 } as Partial<Record<ItemKind, number>>, // (a quiver or an orb: half an item's points)
   /** Drops are all made for your own class (armour of your type, your weapons). Each kind of piece you don't yet hold in
@@ -331,10 +332,13 @@ export const EPIC_SETS: Record<ClassId, { name: string; pieces: Partial<Record<I
   shaman: { name: "Earthcaller Regalia", pieces: { head: { name: "Earthcaller Headdress" }, shoulders: { name: "Earthcaller Pauldrons" }, chest: { name: "Earthcaller Hauberk" }, hands: { name: "Earthcaller Gauntlets" }, legs: { name: "Earthcaller Legguards" }, feet: { name: "Earthcaller Boots" }, ranged: { name: 'Stormroot, Staff of the Earthcaller', weapon: 'staff' }, orb: { name: 'Totem Heart of the Earthcaller' } } },
   druid: { name: "Grovewarden Raiment", pieces: { head: { name: "Grovewarden Cowl" }, shoulders: { name: "Grovewarden Spaulders" }, chest: { name: "Grovewarden Vest" }, hands: { name: "Grovewarden Gloves" }, legs: { name: "Grovewarden Kilt" }, feet: { name: "Grovewarden Boots" }, one: { name: 'Thornclaw, Mace of the Grovewarden', weapon: 'mace' }, two: { name: 'Moonbough, Greatmaul of the Grovewarden', weapon: 'mace' } } },
 };
-/** Whether an item is a piece of a class's set (`cls`: that class's). */
-export const isSetPiece = (it: Item | undefined, cls?: ClassId): boolean => !!it && (cls ? [cls] : CLASSES).some(c => EPIC_SETS[c].pieces[it.kind]?.name === it.name);
-/** The class (bracket) an item counts as when filling in sets: an epic its own, above every other. */
-export const heldBracket = (it: Item) => it.rarity === 'epic' ? EPIC.bracket : bracketOf(it.level);
+/** Whose class set an item is a piece of, if any's. */
+export const setOf = (it: Item | undefined): ClassId | undefined => it?.rarity === 'epic' ? CLASSES.find(c => EPIC_SETS[c].pieces[it.kind]?.name === it.name) : undefined;
+/** Whether an item is a piece of a class's epic set (level 60 only), not an epic that stands alone: those drop at any
+ *  level and are just better blues (Steve 2026-12-23). */
+export const isSetPiece = (it: Item) => !!setOf(it);
+/** The class (bracket) an item counts as when filling in sets: an epic set's piece its own, above every other. */
+export const heldBracket = (it: Item) => isSetPiece(it) ? EPIC.bracket : bracketOf(it.level);
 /** The epic pieces of a class's set still to find: those it doesn't hold (`have`: haveOf), less any in `skip`. */
 export const epicsLeft = (cls: ClassId, have: Partial<Record<ItemKind, number>> = {}, skip: ItemKind[] = []): ItemKind[] =>
   (Object.keys(EPIC_SETS[cls].pieces) as ItemKind[]).filter(k => (have[k] ?? -1) < EPIC.bracket && !skip.includes(k));
@@ -357,7 +361,7 @@ export interface Item {
   material?: ArmourType; // armour pieces: plate (the default: items from before leather), leather or cloth
   armour?: number; // armour pieces and shields: base armour
   damage?: number; // weapons: damage rating
-  suffixes: string[]; // one (green) or two (blue)
+  suffixes: string[]; // one (green) or two (blue, epic; a set piece none)
   stats: Partial<Record<Stat, number>>; // attribute points, from the suffixes
   value?: number; // junk: what a merchant pays for it, in copper (gear's is worked out: sellPrice)
   icon?: string; // junk: its icon (`j_*` in src/ui/gameIcons.ts)
@@ -386,7 +390,7 @@ export const starterGear = (cls: ClassId = 'knight'): Partial<Record<GearSlot, I
   shield: { id: 2, kind: 'shield', name: 'Battered Buckler', level: 1, rarity: 'poor', armour: Math.round(armourFor('shield', 1) * 0.6), suffixes: [], stats: {} },
 };
 
-/** Roll an item (a green unless asked for a blue) on run level `run`: item levels span the six character levels that
+/** Roll an item (a green unless asked for a blue or an epic) on run level `run`: item levels span the six character levels that
  *  run level is meant for (run level 1: item levels 1–6, run level 2: 7–12…). Returns the item and the new seed. */
 /** The set to collect at `level` (the Character screen's counter): your level's class (bracket) of gear, and how many of
  *  the kinds that drop for you then you hold in it or better (worn or in the bag). */
@@ -403,7 +407,7 @@ export function rollItem(seed: number, base: number, id: number, rarity: Rarity 
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const pick = <T>(xs: T[]) => xs[Math.floor(r() * xs.length)];
   const forCls = cls;
-  const rolled = Math.min(30, Math.max(1, base) + Math.floor(r() * 6)); // (from the bottom of the mobs' band: mobBase)
+  const rolled = Math.min(MAX_LEVEL, Math.max(1, base) + Math.floor(r() * 6)); // (from the bottom of the mobs' band: mobBase)
   const level = starter ? Math.min(rolled, LOOT.starterBelow - 1) : rolled; // (`starter`: a Recruit's piece, one you're missing if any)
   const want = bracketOf(level);
   const all = DROPS[forCls].filter(([k]) => dropsAt(k, charLevel));
@@ -414,27 +418,28 @@ export function rollItem(seed: number, base: number, id: number, rarity: Rarity 
   const mine = (xs: WeaponType[]) => xs.filter(x => CLASS_GEAR[forCls].weapons.includes(x));
   const weapon = kind === 'one' ? pick(mine(ONE_TYPES)) : kind === 'two' ? pick(mine(TWO_TYPES)) : kind === 'ranged' ? pick(mine(RANGED_TYPES)) : undefined;
   const material: ArmourType | undefined = ARMOUR_KINDS.includes(kind) ? ARMOUR_OF[forCls] : undefined;
-  const points = Math.max(1, Math.round(LOOT.budget(level) * (LOOT.weight[kind] ?? 1) * (rarity === 'blue' ? LOOT.blue : 1)));
+  const fine = rarity === 'blue' || rarity === 'epic', share1 = LOOT.budget(level) * (LOOT.weight[kind] ?? 1), bluePoints = Math.round(share1 * LOOT.blue);
+  const points = rarity === 'epic' ? Math.max(bluePoints + 1, Math.round(share1 * LOOT.epic)) : rarity === 'blue' ? Math.max(1, bluePoints) : Math.max(1, Math.round(share1)); // (an epic always beats a blue, small as the numbers are at first)
   // The suffixes: one, or two different ones, each with an even share of the points, split between its attributes
   // (35–65% to the first).
   const pool = PRIMARY[forCls] === 'int' ? MAGE_SUFFIXES : SUFFIXES; // (the casters' gear: Intellect for Strength)
   const sufs = [pick(pool)];
-  if (rarity === 'blue') { let b = pick(pool); while (b === sufs[0]) b = pick(pool); sufs.push(b); }
+  if (fine) { let b = pick(pool); while (b === sufs[0]) b = pick(pool); sufs.push(b); }
   const stats: Partial<Record<Stat, number>> = {};
   sufs.forEach((suf, i) => {
-    const share = rarity === 'blue' ? (i === 0 ? Math.ceil(points / 2) : Math.floor(points / 2)) : points;
+    const share = fine ? (i === 0 ? Math.ceil(points / 2) : Math.floor(points / 2)) : points;
     if (suf.stats.length === 1) { stats[suf.stats[0]] = (stats[suf.stats[0]] ?? 0) + share; return; }
     const a = Math.min(share, Math.max(1, Math.round(share * (0.35 + r() * 0.3))));
     stats[suf.stats[0]] = (stats[suf.stats[0]] ?? 0) + a;
     if (share - a > 0) stats[suf.stats[1]] = (stats[suf.stats[1]] ?? 0) + share - a;
   });
   const b = bracketOf(level);
-  const name = rarity === 'blue'
+  const name = fine
     ? weapon ? `${pick(ROOTS[b])}${pick(WEAPON_TAILS[weapon])}` : kind === 'quiver' ? `${pick(ROOTS[b])}${pick(['fletch', 'flight', 'feather', 'shaft'])} Quiver`
       : kind === 'orb' ? `${pick(ROOTS[b])}${pick(['glow', 'light', 'heart', 'eye'])} Orb` : `${pick(ROOTS[b])}${pick(TAILS)} ${pick((material === 'leather' ? BLUE_LEATHER : material === 'cloth' ? BLUE_CLOTH : material === 'mail' ? BLUE_MAIL : BLUE_NOUNS)[kind as ArmourKind])}`
     : `${baseName(kind, level, weapon, material, forCls)} ${sufs[0].name}`;
   const item: Item = { id, kind, name, level, suffixes: sufs.map(x => x.name), stats };
-  if (rarity === 'blue') item.rarity = 'blue';
+  if (fine) item.rarity = rarity;
   if (weapon) { item.weapon = weapon; item.damage = ratingFor(level); }
   if (material === 'leather' || material === 'cloth' || material === 'mail') item.material = material;
   if (ARMOUR_SHARE[kind]) item.armour = armourFor(kind, level, material);
@@ -467,7 +472,7 @@ export const SHIELD_BLOCK = { base: 0.1, per: 0.01 };
 export function kitOf(worn: Partial<Record<GearSlot, Item>>, cls: ClassId = 'knight', level = 99, skills?: readonly string[]): Kit {
   const ok = (it: Item | undefined) => (it && usable(cls, it) ? it : undefined), fx = (it: Item) => itemFx(it, cls);
   const ranged = ok(worn.ranged);
-  const inSet = (its: (Item | undefined)[]) => its.filter(it => isSetPiece(it, cls)).length;
+  const inSet = (its: (Item | undefined)[]) => its.filter(it => setOf(it) === cls).length;
   const always = [...ARMOUR_SLOTS.map(s => ok(worn[s])), ranged, worn.quiver && usable(cls, worn.quiver, level, skills) ? worn.quiver : undefined], set = inSet(always);
   const armour = sum(always.filter((x): x is Item => !!x).map(fx)); // (her bow and quiver, or staff and orb: worn in every style)
   if (isRanged(cls)) {

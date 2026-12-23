@@ -106,7 +106,7 @@ function build(): Achievement[] {
   for (const n of [1, 10, 50]) add('loot', `blues${n}`, n === 1 ? 'Something Blue' : n === 10 ? 'Rare Finds' : 'Collector', n === 1 ? 'Pick up a rare (blue) item' : `Pick up ${n} rare (blue) items`, n, p => p.stats.blues);
   // Each bag bought from a merchant (Steve, 2026-12-18), one after another as BAG sells them.
   BAG.bags.forEach((b, i) => add('loot', `bag${i + 1}`, b.name, `Buy a ${b.name} from a merchant`, 1, p => (p.bags ?? 0) > i ? 1 : 0));
-  add('loot', 'blue-set', 'Dressed in Blue', 'Wear rare (blue) armour in all six armour slots', ARMOUR.length, p => ARMOUR.filter(sl => p.worn[sl]?.rarity === 'blue').length);
+  add('loot', 'blue-set', 'Dressed in Blue', 'Wear rare (blue) or better armour in all six armour slots', ARMOUR.length, p => ARMOUR.filter(sl => p.worn[sl]?.rarity === 'blue' || p.worn[sl]?.rarity === 'epic').length);
   return a;
 }
 export const ACHIEVEMENTS = build();

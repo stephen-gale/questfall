@@ -1,7 +1,7 @@
 // The class sets' bonuses (sets.ts): what counts towards them, and each changing its skill only with enough worn.
 import { describe, expect, it } from 'vitest';
 import { SUGGESTED } from '../ui/loadout';
-import { CLASSES, EPIC_SETS, epicItem, isRanged, isSetPiece, kitOf, rollItem, type ClassId, type GearSlot, type Item, type ItemKind } from './loot';
+import { CLASSES, EPIC_SETS, epicItem, isRanged, kitOf, rollItem, setOf, type ClassId, type GearSlot, type Item, type ItemKind } from './loot';
 import { SET_BONUSES, setCount } from './sets';
 import { newGame, setStyle, step } from './sim';
 import { mods } from './talents';
@@ -39,8 +39,8 @@ describe('the class sets', () => {
   it('count the armour and the style’s own weapons, only of your own class’s set', () => {
     for (const cls of CLASSES) {
       expect(setCount(kitOf(wear(cls, 6), cls, 60), 'shield')).toBe(6);
-      for (const kind of Object.keys(EPIC_SETS[cls].pieces) as ItemKind[]) expect(isSetPiece(epicItem(cls, kind, 1), cls)).toBe(true);
-      for (let seed = 1; seed < 40; seed++) expect(isSetPiece(rollItem(seed, 58, 1, 'blue', 60, cls)[0], cls)).toBe(false);
+      for (const kind of Object.keys(EPIC_SETS[cls].pieces) as ItemKind[]) expect(setOf(epicItem(cls, kind, 1))).toBe(cls);
+      for (let seed = 1; seed < 40; seed++) expect(setOf(rollItem(seed, 55, 1, 'epic', 60, cls)[0])).toBeUndefined();
     }
     const all = kitOf(wear('knight', 9), 'knight', 60);
     expect(setCount(all, 'shield')).toBe(8); expect(setCount(all, 'two')).toBe(7);

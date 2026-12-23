@@ -8,7 +8,7 @@
 import { figureHeights, keepPaint, paintFigure } from './paint';
 import { asset } from './asset';
 import * as THREE from 'three';
-import { ARMOUR_SLOTS, EPIC_SETS, armourType, bracketOf, type ClassId, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
+import { ARMOUR_SLOTS, EPIC_SETS, armourType, bracketOf, isSetPiece, type ClassId, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
 import type { Figure } from './models';
 import { propGroup } from './world';
 import { tessellateScene } from './tessellate';
@@ -185,7 +185,7 @@ const SHIELD_SIZE = 1.4;
 export function lookOf(it: Item): { key: string; scale: number; tint: number } {
   const b = bracketOf(it.level);
   const w = it.weapon ?? 'sword';
-  const epic = it.rarity === 'epic' ? EPIC_LOOK[it.name.split(/[ ,]/)[0]] : undefined;
+  const epic = isSetPiece(it) ? EPIC_LOOK[it.name.split(/[ ,]/)[0]] : undefined;
   const looks = epic ? g(epic) : (it.kind === 'shield' ? SHIELDS : it.kind === 'two' ? (TWO[w] ?? TWO.sword!) : it.kind === 'ranged' ? (RANGED[w] ?? RANGED.bow!) : (ONE[w] ?? ONE.sword!))[b];
   const [key, scale] = looks[Math.abs(it.id) % looks.length];
   const own = key.startsWith('gw_'); // (our own models come in their own colours: no class tint, and full size)
@@ -286,7 +286,7 @@ function classOf(f: Figure, worn: Partial<Record<GearSlot, Item>>): ClassId | un
     for (const [c, set] of Object.entries(EPIC_SETS)) if (Object.values(set.pieces).some(p => p?.name === it.name)) return c as ClassId;
   return undefined;
 }
-/** The set each piece of `kind` worn shows: its class (bracket)'s shared set, or in the last class and for an epic,
+/** The set each piece of `kind` worn shows: its class (bracket)'s shared set, or in the last class and for an epic set's piece,
  *  `cls`'s own (CLASS_SETS). */
 export function setOf(worn: Partial<Record<GearSlot, Item>>, kind: 'plate' | 'leather' | 'cloth' = 'plate', cls?: ClassId): Partial<Record<GearSlot, number>> {
   const out: Partial<Record<GearSlot, number>> = {}, own = cls ? CLASS_SETS[kind][cls] : undefined;
@@ -295,7 +295,7 @@ export function setOf(worn: Partial<Record<GearSlot, Item>>, kind: 'plate' | 'le
     const t = it && armourType(it);
     if (!it || (t !== kind && !(kind === 'cloth' && t === 'mail'))) continue;
     const b = bracketOf(it.level);
-    const n = own && it.rarity === 'epic' ? own.epic : own && b === 5 ? own.own : b;
+    const n = own && isSetPiece(it) ? own.epic : own && b === 5 ? own.own : b;
     if (t === 'mail' && n === b) continue; // (mail has no shared sets of its own yet: only the Shaman's Tier 0 and Tier 1 show)
     out[slot] = n;
   }
@@ -419,7 +419,7 @@ function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   // Her staff or wand (her own models), the one she fights with showing, in its class's colours and size.
   const r = worn.ranged?.kind === 'ranged' && (worn.ranged.weapon === 'staff' || worn.ranged.weapon === 'wand') ? worn.ranged : undefined;
   // From the second class on (and an epic), the staff or wand is its own model (lookOf), held where her own one sits.
-  const own = !r || (bracketOf(r.level) === 0 && r.rarity !== 'epic');
+  const own = !r || (bracketOf(r.level) === 0 && !isSetPiece(r));
   for (const [name, w] of [['2H_Staff', 'staff'], ['1H_Wand', 'wand']] as const) {
     const o = f.body.getObjectByName(name);
     if (!o) continue;

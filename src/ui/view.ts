@@ -1807,7 +1807,7 @@ export class View {
         case 'chest': {
           // A treasure chest opened: its lid back, a burst of the item's colour, a chime.
           const c = LOOT_COLOURS[e.item.rarity ?? 'green'], at0 = this.chests.opened(c.beam) ?? at(e.pos.x, e.pos.z, 0);
-          if (e.item.rarity === 'blue') sfx.epicDrop(); else sfx.drop();
+          if (e.item.rarity === 'blue' || e.item.rarity === 'epic') sfx.epicDrop(); else sfx.drop();
           sfx.learn(); buzz([15, 25, 30]);
           this.fx.ring(at0.clone().setY(at0.y + 0.05), 1.8, c.trail, 0.6, 0.3);
           this.fx.sparksAt(at0.clone().setY(at0.y + 0.7), new THREE.Vector3(0, 2.2, 0), 26, c.trail);

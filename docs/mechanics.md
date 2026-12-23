@@ -590,7 +590,7 @@ zones). Greens drop from two below the quest level up to five above that.
   skull on the maps lead back to your body. Within **14 m** of it, **Resurrect** brings you back where you stand, with
   **half** your health (rage, Focus, Mana and Energy as they were); the Hunter's pet comes to your side. No timer, no
   spirit healer, no sickness (nothing may run out with time). Each fall counts towards Deaths.
-- **Greens:** a cleared camp gives one **20%** of the time up to level 10, **15%** after (`LOOT.campChance`) (camps no longer count towards anything else); **10%** of those are a **blue** instead (`LOOT.blueChance`; with rare elites, the only blues: quests give greens).
+- **Greens:** a cleared camp gives one **20%** of the time up to level 10, **15%** after (`LOOT.campChance`) (camps no longer count towards anything else); **10%** of those are a **blue** instead (`LOOT.blueChance`; quests give greens). Wherever a blue would drop (a camp, a rare elite, a chest, the board's reward), **10%** of the time it's an **epic** instead (`LOOT.epicShare`).
   **Gear is looted, not dropped on the ground** (Steve, 2026-12-17): the green goes into the body of the last of the camp
   to fall, a rare elite's blue and an epic into the killer's own body, and you take them with **Loot** along with any
   quest items (AoE, as above). A body with loot in it glows, pulsing, under a soft halo with bright glints drifting up off it (Steve: "needs to be more obvious"), all tinted by the best in it (purple an epic, blue a blue, green a green, gold quest items, grey only greys). Each item looted floats up over your head in its rarity's colour, as WoW's (grey, green, blue, purple), several at once stacked (Steve).
@@ -1984,18 +1984,18 @@ Spirit (regen) are the same for both.
 |---|---|---|
 | Uncommon (green) | one suffix | level 1 |
 | Rare (blue) | two suffixes, a name of its own, 1.5× a green's points | level 1 |
-| Epic (purple) | "just better rares": no effect on skills, and rarer than rares | level 1 |
+| Epic (purple) | a better rare: two suffixes, 1.75× a green's points; no effect on skills (Standalone epics, below) | level 1 |
 | Set piece (purple) | an epic of your class's set; 2, 4 and 6 worn each change a skill (Class sets, below) | level 60 |
 | Legendary (orange) | not in the game: WoW had only a handful, so few, and later | end game |
 
 An item has a kind (an armour piece, a one-handed weapon, a shield or a two-handed weapon), an item level, a **class** by its
-item level, a base, and suffixes. Item levels: from two below the quest level (yours, within the zone's band) up to five above that, at most 30 (`rollItem` in loot.ts).
+item level, a base, and suffixes. Item levels: from two below the quest level (yours, within the zone's band) up to five above that, at most 60 (`rollItem` in loot.ts).
 
 **Slots:** six armour pieces (helm, shoulders, chest, gloves, leggings, boots), always worn, and the weapon slots of
 the three fighting styles: **main hand**, **off hand**, **shield** and **two-handed**. A one-handed weapon goes in
 either hand. Only the style in use counts its weapons (armour always counts).
 
-**Classes**, a new one every five item levels, each with its own look on the warrior (below) and its own name:
+**Classes**, a new one every ten item levels, each with its own look on the warrior (below) and its own name:
 
 | Class | Item levels |
 |---|---|
@@ -2012,9 +2012,9 @@ Names: the class, then the piece: Helm, Pauldrons, Breastplate, Gauntlets, Legpl
 Sword, Axe or Mace; two-handed Greatsword, Greataxe, Maul or Spear (spears are two-handed only). A green adds its
 suffix ("Crimson Vigil Breastplate of the Bear").
 
-**Bases:** armour pieces and shields have **armour** = share × 8 × 1.5^((item level − 1) / 6), rounded; shares: chest
+**Bases:** armour pieces and shields have **armour** = share × 8 × 1.5^((pace(item level) − 1) / 6), rounded; shares: chest
 1, leggings 0.8, helm and shoulders 0.6, gloves and boots 0.5, shield 1.2 (counted only in the weapon and shield
-style). Weapons have a **damage** rating = 10 × 1.5^((item level − 1) / 6). Everything you deal is multiplied by the
+style). Weapons have a **damage** rating = 10 × 1.5^((pace(item level) − 1) / 6). Everything you deal is multiplied by the
 square root of your weapon's rating over the rating of a weapon of your level (between ×0.6 and ×1.3; dual wield
 averages the two blades), so an old weapon falls behind as you level and a new class is a real upgrade. With no main
 hand weapon he fights with his own sword (rating 10) and shield.
@@ -2022,7 +2022,7 @@ hand weapon he fights with his own sword (rating 10) and shield.
 **Armour** cuts a hit by armour / (armour + 128 × 1.5^((attacker level − 1) / 6)): a full set of your level's armour
 takes off about a fifth.
 
-**Suffixes** give attributes: an item has `1 + round(0.6 × item level)` points (one-handed weapons and shields ×1.3,
+**Suffixes** give attributes: an item has `1 + round(0.6 × pace(item level))` points (one-handed weapons and shields ×1.3,
 two-handed weapons ×2.6, so every style's weapons add up to the same), split between the suffix's attributes (35–65%
 to the first). One pool for armour and weapons:
 
@@ -2058,7 +2058,7 @@ comes on her gear, Intellect only on hers):
 | Agility | +0.4% chance to crit |
 | Spirit | Health comes back 3% faster (and a little sooner) |
 
-**Blues:** a quest's reward is a blue **10%** of the time instead of a green. A blue has **two different suffixes**
+**Blues:** a blue has **two different suffixes**
 (each with half of 1.5× a green's points) and a name of its own: its class's word and a word for the piece
 ("Gravewatch Helm", "Bonesplitter"). Blues show in blue (names, icon frames, beam, sky trail) and go only if you Sell
 all.
@@ -2066,6 +2066,11 @@ all.
 Items saved before plate keep their slot (the old weapon slot is the main hand), item level and attribute points, and
 get their class's base. Items from the brief spell of direct stats (9 December) turn back into attributes (Damage →
 Strength, Health, Armour, Damage reduction and Block → Stamina, Crit and Attack speed → Agility, Regen → Spirit).
+
+## Standalone epics
+Steve 2026-12-23: "Standalone epics are just better rares", "Include standalone epics in 1-60, but obviously are rarer than rares". From level 1, one in ten of the drops that would be a blue
+(`LOOT.epicShare`). Two suffixes and a name of its own as a blue's, with **1.75×** a green's points (`LOOT.epic`; always at least one more than a blue's), and the look of its class. They show in purple, with the banner and sound of a set piece. They aren't part of a set and
+can drop more than once (`isSetPiece` tells the two apart).
 
 ## Class sets (level 60)
 Each class has **one set**, the best gear there is, **one piece of each kind it wears** (`EPIC_SETS` in `loot.ts`).
@@ -2109,7 +2114,8 @@ skill** (`SET_BONUSES` in `src/engine/sets.ts`; Steve 2026-12-23: "The change in
   level's armour or weapon rating.
 - **Only at level 60:** **any kill** has a **0.4%** chance (`EPIC.kill`), a **rare elite 10%** (`EPIC.rare`), and a quest
   **offered at level 60** has a **5%** chance (`EPIC.quest`) that one of its three rewards is the piece, shown on its card
-  from the start.
+  from the start. About 150 kills and 8 quests an hour make that roughly **one piece an hour**, a full set in about 8 to 10
+  hours.
 - **Never twice:** a piece you hold (worn, in the bag or picked up this run; or lying on the ground or in a body, or on a quest's
   card) is out of the pool, as the first set's pieces are (`epicsLeft`, `heldBracket`: an epic counts as a class above
   every other). Sold, it goes back in the pool.
@@ -2146,8 +2152,8 @@ footpads) carry a torch as well.
 Steve, 2026-12-15: a camp waking has a **5%** chance (`RARE.chance`) that one of its mobs (not a boss or his guards, nor a
 beast that leaves you be) is a **rare elite**: a name of its own ("Gorefang", "Old Vicejaw"…), **1 level** above the rest,
 **3×** the health and **1.35×** the blows, drawn **1.2×** bigger, with a **silver** winged frame on its portrait (as WoW's
-rares; bosses' are gold); no banner or map mark gives it away (Steve, 2026-12-18): you come upon it. It **always drops a blue**, and at level 60 has a **10%** chance of an
-epic piece (25× a common mob's).
+rares; bosses' are gold); no banner or map mark gives it away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in ten an epic instead), and at level 60 has a **10%** chance of an
+epic set piece (25× a common mob's).
 Which camps hold one is decided as the zone is laid out (and again each time a cleared camp comes back), from numbers of
 its own.
 
@@ -2267,12 +2273,12 @@ items and levels counted before achievements came in count towards them. Defined
 | Bosses | Defeat each of the 11 bosses, all of them, 10 and 50 bosses |
 | Slayer | Defeat 100, 1,000, 5,000 and 10,000 enemies; 100 of each family (beasts, vermin, goblins and kobolds, quillbacks, bandits and raiders, undead, monsters, elementals and oozes, sea folk, dragonkin, gnolls, leper gnomes, harvest golems, dinosaurs); one of every kind of foe |
 | Combat | deal 100,000 and 1,000,000 damage; 100 and 1,000 critical hits; dodge 100 and 1,000 blows; clear 10, 100 and 500 camps |
-| Loot | Pick up 10, 100 and 500 items; 1, 10 and 50 rare (blue) items; wear blue armour in all six armour slots; buy each bag (Linen Pouch, Woollen Satchel, Traveller's Pack, Silk Haversack: one each) |
+| Loot | Pick up 10, 100 and 500 items; 1, 10 and 50 rare (blue) items; wear blue or epic armour in all six armour slots; buy each bag (Linen Pouch, Woollen Satchel, Traveller's Pack, Silk Haversack: one each) |
 
 ## Treasure chests
 Every wild zone has 6 set spots where a treasure chest may stand (`chestSpots` in `src/engine/chests.ts`: open ground at the middle of a mob area, so it's guarded, kept off the roads, water, landmarks, the boss's lair, passes and the settlement, at least 45 m apart). At most one chest stands in a zone at a time (`State.chests`, kept with the character).
 - Coming to a zone for the first time, and each time its wait runs out: a 60% chance a chest appears at one of its spots (never the spot the last one stood at), else another wait.
-- It opens as you run over it (within 3.2 m), as items are picked up: one item, a green, or a blue 35% of the time, at your level, straight into your bag. With the bag full the item lands on the ground by it instead, there till you have room.
+- It opens as you run over it (within 3.2 m), as items are picked up: one item, a green, or a blue 35% of the time (one in ten of those an epic), at your level, straight into your bag. With the bag full the item lands on the ground by it instead, there till you have room.
 - Then the wait: 420 s, give or take 30%, counted wherever you are.
 All in `CHEST` (`src/engine/tuning.ts`).
 
