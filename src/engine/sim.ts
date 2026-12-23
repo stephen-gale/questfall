@@ -1136,16 +1136,16 @@ function updateRival(s: State, ev: GameEvent[]) {
   const level = s.level /* (a match for you, whatever the zone's) */, hp = Math.round(d.hp * mobScale(level).hp * bossHp(level) * (1 + RIVAL.early * Math.max(0, 40 - level) / 30)), id = s.nextId++;
   s.enemies.push({ id, type, level, camp: RIVAL_CAMP, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: angleOf(sub(p.pos, at)), hp, maxHp: hp,
     state: 'idle', t: RIVAL.patience, cd: 0, token: false, orbit: id % 2 ? 1 : -1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, rival: who });
-  ev.push({ type: 'rival', id, who, level });
+  if (who.cls !== 'rogue') ev.push({ type: 'rival', id, who, level }); // (a Rogue isn't announced till he strikes: hunt)
   const [next, seed] = rollRival(who.seed ^ s.tick, s.level, who), [r] = rand(seed);
   s.rival = { m: RIVAL.every[0] + r * (RIVAL.every[1] - RIVAL.every[0]), who: next };
 }
 /** A rival on his way to you: at a run, till he's near enough to start on you (his ground from there: run far enough from it and he gives up). */
-function hunt(s: State, e: Enemy, to: Vec, dist: number, face: number, pace: number) {
+function hunt(s: State, e: Enemy, to: Vec, dist: number, face: number, pace: number, ev: GameEvent[]) {
   const busy = s.enemies.some(o => o.camp !== RIVAL_CAMP && alive(o) && hostile(o));
   if (s.phase !== 'fight' || e.left) return;
   if (busy) { e.t += TICK * pace; if (dist < RIVAL.wait) { e.facing = turnTo(e.facing, face, 6 * TICK); return; } } // (he waits his turn)
-  else if (dist < (ENEMIES[e.type].ranged ? RIVAL.far : RIVAL.near)) { e.home = { ...e.pos }; aggroCamp(s, e.camp, false); return; }
+  else if (dist < (ENEMIES[e.type].ranged ? RIVAL.far : RIVAL.near)) { e.home = { ...e.pos }; if (e.rival!.cls === 'rogue') ev.push({ type: 'rival', id: e.id, who: e.rival!, level: e.level }); aggroCamp(s, e.camp, false); return; }
   if (e.t <= 0 || sheltered(s)) { e.state = 'home'; return; }
   const m = ENEMIES[e.type].speed * pace * TICK;
   e.pos = { x: e.pos.x + to.x / dist * m, z: e.pos.z + to.z / dist * m }; e.facing = turnTo(e.facing, face, 8 * TICK);
@@ -2705,7 +2705,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
       break;
     case 'spawn': if (e.t <= 0) { e.state = 'idle'; e.facing = face; } break; // (then waits: a camp, or a boss in his lair)
     case 'idle':
-      if (e.rival) { hunt(s, e, to, dist, face, pace); break; }
+      if (e.rival) { hunt(s, e, to, dist, face, pace, ev); break; }
       // Waiting at camp until you come close, pacing about its spot (a boss waits still in his lair).
       if (s.phase === 'fight' && !safe && dist < CAMP.aggro * (s.cls === 'rogue' ? STEALTH : 1) && !PASSIVE.includes(e.type)) { aggroCamp(s, e.camp, false); e.wander = undefined; break; } // (wild things that leave you be don't)
       if (e.camp === 0 || isBoss(e.type) || d.rooted) break; // (a tentacle stays where it reaches up)

@@ -2313,7 +2313,7 @@ From Steve's backlog (2026-12-18: "random PvP encounters"; built 2026-12-23; `sr
 `updateRival` in `sim.ts`). From **level 10**, out in the wild zones (never the city, a settlement, a dungeon, a raid or a
 rift), an adventurer of **The Blood Pact** now and then comes looking for you: the first after **350 m** of travelling, then
 every **1,400 to 2,800 m** (only what you cover with nothing fighting you counts). He comes at a run from **30 m** off, once no
-mob stands within **15 m** of you and you've **70%** of your health, and a banner says who he is.
+mob stands within **15 m** of you and you've **70%** of your health, and a banner says who he is (a Rogue's only as he strikes).
 
 - **Who:** any of eight classes (not the Paladin, the Commonwealth's alone), as an Orc, Troll, Oxkin or Deathless as
   Classic allows, named as players name themselves, with a rank that goes by his level; never the last one's class or name. He
@@ -2323,11 +2323,11 @@ mob stands within **15 m** of you and you've **70%** of your health, and a banne
   marked on the ground and can be stepped out of, casts show a bar and can be interrupted. Blows don't stagger him.
 - **Getting away:** he gives up after **25 s** without reaching you, or if you run far enough from where the fight began.
 - **If you fall** he cheers over you, and is gone when you release: no camping your corpse.
-- **Slain:** an **Honourable Kill**, XP as for an elite mob, and a green in his body (a blue **25%** of the time). A pet or demon goes
+- **Slain:** an **Honourable Kill**, XP as for an elite mob, and he drops a green (a blue **25%** of the time). A pet or demon goes
   with him, and gives nothing.
 - **Ranks** come with Honourable Kills and are never lost: Private 1, Corporal 3, Sergeant 6, Master Sergeant 10, Sergeant
   Major 15, Knight 21, Knight-Lieutenant 28, Knight-Captain 36, Knight-Champion 45, Lieutenant Commander 55, Commander 66,
-  Marshal 78, Field Marshal 91, Grand Marshal 105. Each new one puts a **blue** in the body too, and stands before your name
+  Marshal 78, Field Marshal 91, Grand Marshal 105. Each new one drops a **blue** (or better) too, and stands before your name
   on the Character screen.
 
 | Rival | Moves |

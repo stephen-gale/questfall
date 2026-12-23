@@ -2441,8 +2441,8 @@ async function start() {
               learnQueue.push(...learnedAt(e.level));
               if (!profile.talentCard && pointsAt(e.level) > 0) { const c = talentsCard(); if (c) learnQueue.push(c); } }
             if (e.type === 'chest') showBanner('Treasure chest', e.item.rarity === 'blue' || e.item.rarity === 'epic' ? `<span class="${e.item.rarity}">${esc(e.item.name)}</span>` : `<span style="color:#3ee03a">${esc(e.item.name)}</span>`);
-            if (e.type === 'rival') { showBanner(esc(rivalName(e.who)), `Level ${e.level} ${rivalKind(e.who)} · ${FACTIONS.horde.name}`); sfx.voice(`rival_${e.who.race}`, 'a'); }
-            if (e.type === 'honour') { profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); if (e.rank) showBanner(e.rank, `Rank gained · ${e.kills} Honourable Kill${e.kills === 1 ? '' : 's'}`); else showBanner('Honourable Kill', esc(rivalName(e.who))); sfx.learn(); }
+            if (e.type === 'rival') { showBanner(esc(rivalName(e.who)), `<span class="nw">Level ${e.level} ${rivalKind(e.who)}<br>${FACTIONS.horde.name}</span>`); sfx.voice(`rival_${e.who.race}`, 'a'); }
+            if (e.type === 'honour') { profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); if (e.rank) showBanner(e.rank, `<span class="nw">Rank gained<br>${e.kills} Honourable Kill${e.kills === 1 ? '' : 's'}</span>`); else showBanner('Honourable Kill', esc(rivalName(e.who))); sfx.learn(); }
             if (e.type === 'gloat') feed(`${esc(e.who.name)} laughs at you.`);
             if (e.type === 'tamed') { profile.pet = e.family; saveProfile(profile); sfx.learn(); showBanner(`${PET_FAMILIES[e.family].name} ${PET_FAMILIES[e.family].demon ? 'bound' : 'tamed'}`, PET_FAMILIES[e.family].trait); setTimeout(keepRun, 0); }
             if (e.type === 'release') { sfx.release(); setTimeout(keepRun, 0); }

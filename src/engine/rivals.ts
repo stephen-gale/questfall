@@ -26,7 +26,7 @@ export const RIVALS: Record<RivalType, RivalClass> = {
       { kind: 'nova', name: 'Thunder Clap', look: 'storm', every: 10, time: 1.2, radius: 4, hit: 1.1 },
       { kind: 'enrage', name: 'Recklessness', look: 'blood', below: 0.3, hit: 1.3 }] },
   rivalhunter: { cls: 'archer', label: 'Hunter', races: ['orc', 'troll', 'tauren'], jokes: 'Arrowdynamic Pullsalot Petnamedbob Multishotz Bowsmith Trapezoid',
-    def: { ...CASTER, hp: 760, damage: 16, windup: 0.8, clipAttack: '2H_Ranged_Shoot', clipFrom: 0.1, clipImpact: 0.4, clipTo: 1.0, ranged: { shot: 'bolt', speed: 15, range: 9 } }, pets: { orc: 'wolf', troll: 'raptor', tauren: 'hyena' }, moves: [
+    def: { ...CASTER, hp: 760, damage: 16, windup: 0.8, clipAttack: '2H_Ranged_Shoot', clipFrom: 0.1, clipImpact: 0.4, clipTo: 1.0, ranged: { shot: 'bolt', speed: 15, range: 5.5 } }, pets: { orc: 'wolf', troll: 'raptor', tauren: 'hyena' }, moves: [
       { kind: 'call', name: 'Call Pet', look: 'earth', at: [1], type: 'wolf', n: 1 },
       { kind: 'bolt', name: 'Aimed Shot', look: 'earth', every: 11, time: 2.2, hit: 2, shot: 'bolt', speed: 18 },
       { kind: 'nova', name: 'Explosive Trap', look: 'fire', every: 13, time: 1.4, radius: 3.6, hit: 1.4 }] },
@@ -36,21 +36,21 @@ export const RIVALS: Record<RivalType, RivalClass> = {
       { kind: 'nova', name: 'Fan of Knives', look: 'venom', every: 9, time: 1.1, radius: 3.8, hit: 1.6 },
       { kind: 'enrage', name: 'Adrenaline Rush', look: 'storm', below: 0.35, hit: 1.25 }] },
   rivalmage: { cls: 'mage', label: 'Mage', races: ['troll', 'deathless'], jokes: 'Critzilla Aoejoe Sheepthis Blinkyy Icebloke Frostbyte',
-    def: { ...CASTER, hp: 760, damage: 21, windup: 0.9, ranged: { shot: 'waterbolt', speed: 11, range: 9 } }, moves: [
+    def: { ...CASTER, hp: 760, damage: 21, windup: 0.9, ranged: { shot: 'waterbolt', speed: 11, range: 5.2 } }, moves: [
       { kind: 'nova', name: 'Frost Nova', look: 'frost', every: 10, time: 1.2, radius: 4.2, hit: 1 },
       { kind: 'bolt', name: 'Pyroblast', look: 'fire', every: 13, time: 2.8, hit: 2.2, shot: 'fireball', speed: 11 }] },
   rivalpriest: { cls: 'priest', label: 'Priest', races: ['troll', 'deathless'], jokes: 'Oomagain Holyjoe Bubblewrap Renewable Smitey Hpfour',
-    def: { ...CASTER, hp: 780, damage: 18, windup: 0.9, ranged: { shot: 'moonfire', speed: 11, range: 9 } }, moves: [
+    def: { ...CASTER, hp: 780, damage: 18, windup: 0.9, ranged: { shot: 'moonfire', speed: 11, range: 5.2 } }, moves: [
       { kind: 'heal', name: 'Flash Heal', look: 'water', every: 12, time: 2, below: 0.55, share: 0.14 },
       { kind: 'nova', name: 'Holy Nova', look: 'fire', every: 11, time: 1.2, radius: 4, hit: 1.2 },
       { kind: 'bolt', name: 'Mind Blast', look: 'venom', every: 10, time: 2, hit: 1.7, shot: 'shadow', speed: 12 }] },
   rivalwarlock: { cls: 'warlock', label: 'Warlock', races: ['orc', 'deathless'], jokes: 'Dotdotboom Fearfull Soulshardz Lifetapper Doomcookie Cursedalot',
-    def: { ...CASTER, hp: 780, damage: 18, windup: 0.95, ranged: { shot: 'shadow', speed: 10, range: 9 } }, pets: { orc: 'voidwalker', deathless: 'imp' }, moves: [
+    def: { ...CASTER, hp: 780, damage: 18, windup: 0.95, ranged: { shot: 'shadow', speed: 10, range: 5.2 } }, pets: { orc: 'voidwalker', deathless: 'imp' }, moves: [
       { kind: 'call', name: 'Summon Demon', look: 'venom', at: [1], type: 'imp', n: 1 },
       { kind: 'heal', name: 'Drain Life', look: 'venom', every: 14, time: 2.4, below: 0.5, share: 0.1 },
       { kind: 'bolt', name: 'Soul Fire', look: 'fire', every: 13, time: 2.6, hit: 2, shot: 'fireball', speed: 11 }] },
   rivalshaman: { cls: 'shaman', label: 'Shaman', races: ['orc', 'troll', 'tauren'], jokes: 'Totemtastic Zaptism Shockolate Wattson Ankhhh Thunderpantz',
-    def: { ...CASTER, hp: 800, damage: 18, windup: 0.9, ranged: { shot: 'lightning', speed: 12, range: 8 } }, moves: [
+    def: { ...CASTER, hp: 800, damage: 18, windup: 0.9, ranged: { shot: 'lightning', speed: 12, range: 5.2 } }, moves: [
       { kind: 'heal', name: 'Healing Wave', look: 'water', every: 15, time: 2.6, below: 0.5, share: 0.17 },
       { kind: 'nova', name: 'Fire Nova Totem', look: 'fire', every: 10, time: 1.5, radius: 4.4, hit: 1.3 },
       { kind: 'bolt', name: 'Chain Lightning', look: 'storm', every: 11, time: 2, hit: 1.7, shot: 'lightning', speed: 14 }] },

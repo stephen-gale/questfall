@@ -1390,3 +1390,4 @@ body.bigonly #ghost span { font-size: 17px; }
 /* Blows left of what a skill readied (Skill.next), on its button. */
 .btn[data-n]:not([data-n=""])::after { content: attr(data-n); position: absolute; right: 5px; bottom: 5px; z-index: 3; min-width: 20px; height: 20px; border-radius: 10px; display: grid; place-items: center; font: 700 14px/1 var(--body); color: #ffe08a; background: #0b0a0cee; border: 1px solid #c9a862; box-sizing: border-box; pointer-events: none; }
 .btn.strike[data-n]:not([data-n=""])::after { right: 10px; bottom: 10px; }
+#banner small .nw { white-space: nowrap; }

@@ -52,7 +52,7 @@ describe('rival adventurers', () => {
     const after = until(k.s, () => false, 0.5);
     expect(alive(after.s).filter(e => e.owner)).toEqual([]);
     const got = after.s.enemies.find(e => e.rival)?.loot ?? [];
-    expect(JSON.stringify([got, k.events, after.events])).toContain('"rarity":"blue"'); // (a rank gained)
+    expect(JSON.stringify([got, k.events, after.events])).toMatch(/"rarity":"(blue|epic)"/); // (a rank gained)
   });
   it('falls back once you have fallen, and is gone when you release', () => {
     const r = until(wild(30), (_, ev) => ev.some(e => e.type === 'die'), 40, s => { if (s.enemies.some(e => e.state !== 'idle')) s.player.hp = 1; });
