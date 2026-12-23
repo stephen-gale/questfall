@@ -319,6 +319,8 @@ const MODELS = {
   borer: { src: mob('borer'), clips: ['Idle', 'Crawl', 'Strike', 'Hit', 'Death'], tints: ['borer-red', 'borer-teal', 'borer-green'] },
   // The lashers (scripts/blender/lasher.py: all new, on a rig of their own; mobs/lasher on the models branch), crimson, and their green and gold coats by zone.
   lasher: { src: mob('lasher'), clips: ['Idle', 'Creep', 'Lash', 'Hit', 'Death'], tints: ['lasher-green', 'lasher-gold'] },
+  // The war golems (scripts/blender/wargolem.py on the Barbarian's rig; mobs/wargolem on the models branch), copper, and their iron, stone and black coats by zone.
+  wargolem: { src: mob('wargolem'), clips: ['Idle', 'Walking_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['wargolem-iron', 'wargolem-stone', 'wargolem-black'] },
   // The Barrens' zhevras (scripts/blender/zhevra.py on the pack's horse rig; mobs/zhevra on the models branch).
   zhevra: { src: mob('zhevra'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   stag: { src: mob('stag'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },

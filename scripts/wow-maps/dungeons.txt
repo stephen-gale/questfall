@@ -363,10 +363,10 @@ o 21,33,5,5 firebinder|Galgann's Hearth|emberaltar
 c 4 28,24 24,21
 r 17,23,6,5 ironguard|Grimlok's Hold
 c 5 44,30 50,29
-o 52,28,7,5 golem|The Khaz'gor Walk
+o 52,28,7,5 wargolem|The Khaz'gor Walk
 c 4 50,24 48,21
-o 46,13,8,8 rockelemental|The Chamber of Khazmul|stones
-r 38,6,6,5 golem|The Discs' Vault|statue
+o 46,13,8,8 wargolem|The Chamber of Khazmul|stones
+r 38,6,6,5 wargolem|The Discs' Vault|statue
 c 4 42,8 44,10
 boss 46,12
 @zulfarak|Zul'Farrag|Sandsorrow Rest|desert||ZulFarrak|WoW's Zul'Farrak
@@ -476,7 +476,7 @@ o 42,71,8,6 ogre|The Ring of Law|arena
 c 5 22,68 14,63
 o 11,61,7,6 worg|The Shrine of Thaurissan|statue
 c 5 30,70 34,66
-r 30,60,7,5 golem|The Black Anvil|forge
+r 30,60,7,5 wargolem|The Black Anvil|forge
 c 5 27,55 27,53
 r 25,50,6,5 ironguard|The Vault|treasure
 c 5 36,60 40,56
@@ -491,7 +491,7 @@ c 5 44,46 45,42
 c 5 42,33 40,30
 o 38,28,6,6 golem|The Summoners' Tomb|herotomb
 c 5 42,24 44,22
-r 46,18,7,5 golem|The Mould Foundry|slagpit
+r 46,18,7,5 wargolem|The Mould Foundry|slagpit
 c 5 52,20 55,18
 c 5 53,36 58,30
 o 60,27,8,6 golemling|The Lava Causeway|emberaltar
