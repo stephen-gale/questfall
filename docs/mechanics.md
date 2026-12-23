@@ -561,8 +561,8 @@ zones). Greens drop from two below the quest level up to five above that.
   (`CORPSE` in `src/engine/tuning.ts`). Slay quests count their kills as they fall, with no looting.
   **Questfall** (Steve, 2026-12-20): nothing waits in a body. Grey junk and copper go straight into your bag and purse
   at the kill (junk into the body only with the bag full), a collect quest's item counts at the kill like a slay
-  quest's, and a green, blue or epic lands on the ground in its coloured beam, lying **1.2 s** (`ARPG.lie`) before
-  walking over it picks it up. With the bag full a grey lands on the ground too, so no body is ever left holding
+  quest's, and a green, blue or epic lands on the ground in its coloured beam, its name over it in the same colour,
+  and can be picked up by walking over it **2.3 s** after the kill (`ARPG.lie`; the first 1.25 s it's in the air). With the bag full a grey lands on the ground too, so no body is ever left holding
   anything. Loot on the ground waits there while you go to town (to sell) and is there again when you come back
   (`State.lying`); off to another wild zone, it comes with you as far as your bag has room (bodies from older builds give up what's in them wherever you are).
   A collect quest's items float up in quest yellow from the body as you loot it with a chime; the bar at the top counts them

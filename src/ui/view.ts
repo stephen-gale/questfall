@@ -902,6 +902,17 @@ export class View {
     return { x: (p.x + 1) / 2 * c.clientWidth, y: (1 - p.y) / 2 * c.clientHeight };
   }
 
+  /** Where a piece of loot's name goes on the screen (CSS pixels: the middle of its foot, just over the gem), or null
+   *  while it's still in the air or off the screen. */
+  lootAt(id: number): { x: number; y: number } | null {
+    const g = this.beams.get(id);
+    if (!g) return null;
+    const { x, z } = g.position, p = new THREE.Vector3(x, heightAt(x, z) + 1, z).project(this.camera);
+    if (p.z > 1 || Math.abs(p.x) > 1.05 || Math.abs(p.y) > 1.05) return null;
+    const c = this.renderer.domElement;
+    return { x: (p.x + 1) / 2 * c.clientWidth, y: (1 - p.y) / 2 * c.clientHeight };
+  }
+
   /** The mob outlined in red: your target. */
   private aimed: EnemyView | undefined;
   aim(id: number | null) {
