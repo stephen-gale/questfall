@@ -316,12 +316,12 @@ const DROPS: Record<ClassId, [ItemKind, number][]> = {
   druid: [['head', 1], ['shoulders', 1], ['chest', 1], ['hands', 1], ['legs', 1], ['feet', 1], ['one', 1.5], ['two', 1.5]],
 };
 
-/** The class sets, five a class, one piece of each kind it wears, item level 60, fixed stats (`budget` × a green's points,
- *  by set) and bonuses for wearing enough of one (sets.ts). WoW's Tier 0.5 is the set of levels 50 to 60 (Steve 2026-12-23):
+/** The class sets, six a class, one piece of each kind it wears, item level 60, fixed stats (`budget` × a green's points,
+ *  by set) and bonuses for wearing enough of one (sets.ts). WoW's Tier 0 is the set of levels 50 to 60 (Steve 2026-12-23):
  *  its pieces are the blues that drop from level `from` (rollItem). The rest are epics, only from Nether Rifts' guardians, a set
- *  every ten rifts: Tier 1 from Rift I, 2 from X, 2.5 from XX and 3 from XXX (RIFT_LOOT). A piece you hold (worn, in the bag
+ *  every ten rifts: Tier 0.5 from Rift I, 1 from X, 2 from XX, 2.5 from XXX and 3 from XL (RIFT_LOOT). A piece you hold (worn, in the bag
  *  or picked up this run) is out of the pool, so none drops twice. `bracket`: the class each counts as, above the greens'. */
-export const EPIC = { level: 60, from: 50, budget: [1.5, 2, 2.4, 2.9, 3.5], bracket: [6, 7, 8, 9, 10] };
+export const EPIC = { level: 60, from: 50, budget: [1.5, 2, 2.4, 2.9, 3.5, 4.2], bracket: [6, 7, 8, 9, 10, 11] };
 interface SetDef { name: string; pieces: Partial<Record<ItemKind, { name: string; weapon?: WeaponType }>> }
 /** A set: its armour's names (head, shoulders, chest, hands, legs, feet) and the rest of it. */
 const suit = (name: string, armour: [string, string, string, string, string, string], rest: SetDef['pieces']): SetDef =>
@@ -338,6 +338,18 @@ export const EPIC_SETS: Record<ClassId, SetDef> = {
   paladin: suit('Lawbringer Armour', ['Lawbringer Helm', 'Lawbringer Spaulders', 'Lawbringer Chestguard', 'Lawbringer Gauntlets', 'Lawbringer Legplates', 'Lawbringer Boots'], { one: { name: 'Dawnmaul, Lawbringer Hammer', weapon: 'mace' }, shield: { name: 'Aegis of the Lawbringer' }, two: { name: 'Dawnforge, Lawbringer Greathammer', weapon: 'mace' } }),
   shaman: suit('The Earthfury', ['Earthfury Helmet', 'Earthfury Epaulets', 'Earthfury Vestments', 'Earthfury Gauntlets', 'Earthfury Legguards', 'Earthfury Boots'], { ranged: { name: 'Stormroot, Earthfury Staff', weapon: 'staff' }, orb: { name: 'Earthfury Orb' } }),
   druid: suit('Cenarian Raiment', ['Cenarian Helm', 'Cenarian Spaulders', 'Cenarian Vestments', 'Cenarian Gloves', 'Cenarian Leggings', 'Cenarian Boots'], { one: { name: 'Thornclaw, Cenarian Mace', weapon: 'mace' }, two: { name: 'Moonbough, Cenarian Greatmaul', weapon: 'mace' } }),
+};
+/** Tier 0: */
+export const ZERO_SETS: Record<ClassId, SetDef> = {
+  knight: suit('Battlegear of Valor', ['Helm of Valor', 'Spaulders of Valor', 'Breastplate of Valor', 'Gauntlets of Valor', 'Legplates of Valor', 'Boots of Valor'], { one: { name: 'Blade of Valor', weapon: 'sword' }, shield: { name: 'Shield of Valor' }, two: { name: 'Greatsword of Valor', weapon: 'sword' } }),
+  archer: suit('Beaststalker Armour', ["Beaststalker's Cap", "Beaststalker's Mantle", "Beaststalker's Tunic", "Beaststalker's Gloves", "Beaststalker's Pants", "Beaststalker's Boots"], { ranged: { name: "Beaststalker's Bow", weapon: 'bow' }, quiver: { name: "Beaststalker's Quiver" } }),
+  mage: suit("Magister's Regalia", ["Magister's Crown", "Magister's Mantle", "Magister's Robes", "Magister's Gloves", "Magister's Leggings", "Magister's Boots"], { ranged: { name: "Magister's Staff", weapon: 'staff' }, orb: { name: "Magister's Orb" } }),
+  rogue: suit('Shadowcraft Armour', ['Shadowcraft Cap', 'Shadowcraft Spaulders', 'Shadowcraft Tunic', 'Shadowcraft Gloves', 'Shadowcraft Pants', 'Shadowcraft Boots'], { one: { name: 'Shadowcraft Dagger', weapon: 'dagger' } }),
+  priest: suit('Vestments of the Devout', ['Devout Crown', 'Devout Mantle', 'Devout Robe', 'Devout Gloves', 'Devout Skirt', 'Devout Sandals'], { ranged: { name: 'Devout Staff', weapon: 'staff' }, orb: { name: 'Devout Orb' } }),
+  warlock: suit('Dreadmist Raiment', ['Dreadmist Mask', 'Dreadmist Mantle', 'Dreadmist Robe', 'Dreadmist Wraps', 'Dreadmist Leggings', 'Dreadmist Sandals'], { ranged: { name: 'Dreadmist Staff', weapon: 'staff' }, orb: { name: 'Dreadmist Orb' } }),
+  paladin: suit('Lightforge Armour', ['Lightforge Helm', 'Lightforge Spaulders', 'Lightforge Breastplate', 'Lightforge Gauntlets', 'Lightforge Legplates', 'Lightforge Boots'], { one: { name: 'Lightforge Mace', weapon: 'mace' }, shield: { name: 'Lightforge Shield' }, two: { name: 'Lightforge Maul', weapon: 'mace' } }),
+  shaman: suit('The Elements', ['Coif of Elements', 'Pauldrons of Elements', 'Vest of Elements', 'Gauntlets of Elements', 'Kilt of Elements', 'Boots of Elements'], { ranged: { name: 'Staff of Elements', weapon: 'staff' }, orb: { name: 'Orb of Elements' } }),
+  druid: suit('Wildheart Raiment', ['Wildheart Cowl', 'Wildheart Spaulders', 'Wildheart Vest', 'Wildheart Gloves', 'Wildheart Kilt', 'Wildheart Boots'], { one: { name: 'Wildheart Mace', weapon: 'mace' }, two: { name: 'Wildheart Maul', weapon: 'mace' } }),
 };
 /** Tier 0.5: */
 export const FIRST_SETS: Record<ClassId, SetDef> = {
@@ -387,19 +399,19 @@ export const NAXX_SETS: Record<ClassId, SetDef> = {
   shaman: suit('The Earthshatterer', ['Earthshatterer Headpiece', 'Earthshatterer Spaulders', 'Earthshatterer Tunic', 'Earthshatterer Handguards', 'Earthshatterer Legguards', 'Earthshatterer Boots'], { ranged: { name: 'Earthshatterer Staff', weapon: 'staff' }, orb: { name: 'Earthshatterer Orb' } }),
   druid: suit('Dreamwalker Raiment', ['Dreamwalker Headpiece', 'Dreamwalker Spaulders', 'Dreamwalker Tunic', 'Dreamwalker Handguards', 'Dreamwalker Legguards', 'Dreamwalker Boots'], { one: { name: 'Dreamwalker Mace', weapon: 'mace' }, two: { name: 'Dreamwalker Greatmaul', weapon: 'mace' } }),
 };
-/** The five sets by tier, the first (0) to the last (4). */
-export type SetTier = 0 | 1 | 2 | 3 | 4;
-export const SETS = [FIRST_SETS, EPIC_SETS, WRATH_SETS, QIRAJI_SETS, NAXX_SETS] as const;
+/** The sets by tier, the first (0) to the last (5). */
+export type SetTier = 0 | 1 | 2 | 3 | 4 | 5;
+export const SETS = [ZERO_SETS, FIRST_SETS, EPIC_SETS, WRATH_SETS, QIRAJI_SETS, NAXX_SETS] as const;
 /** What WoW calls each. */
-export const TIER_NAMES = ['0.5', '1', '2', '2.5', '3'] as const;
+export const TIER_NAMES = ['0', '0.5', '1', '2', '2.5', '3'] as const;
 const PIECES = new Map(SETS.flatMap((sets, tier) => CLASSES.flatMap(cls => Object.entries(sets[cls].pieces).map(([kind, p]) => [`${kind}:${p.name}`, { cls, tier: tier as SetTier }] as const))));
 /** The sets' names before they took WoW's (2026-12-23), as every piece's had them: one saved then is its set's still, renamed as it loads (freshPiece). */
 const WERE: readonly (readonly [string, ClassId, SetTier])[] = [
-  ['Ashen Crown', 'knight', 1], ['Stormrunner', 'archer', 1], ['Starweaver', 'mage', 1], ['Shadowveil', 'rogue', 1], ['Dawnchoir', 'priest', 1], ['Hollow Pact', 'warlock', 1], ['Sunward Oath', 'paladin', 1], ['Earthcaller', 'shaman', 1], ['Grovewarden', 'druid', 1],
-  ['of Renown', 'knight', 0], ['Beastwarden', 'archer', 0], ['Runeweaver', 'mage', 0], ['Gloammantle', 'rogue', 0], ['Hallowed', 'priest', 0], ['Gravemist', 'warlock', 0], ['Soultempered', 'paladin', 0], ['Thunderborn', 'shaman', 0], ['Primalheart', 'druid', 0],
+  ['Ashen Crown', 'knight', 2], ['Stormrunner', 'archer', 2], ['Starweaver', 'mage', 2], ['Shadowveil', 'rogue', 2], ['Dawnchoir', 'priest', 2], ['Hollow Pact', 'warlock', 2], ['Sunward Oath', 'paladin', 2], ['Earthcaller', 'shaman', 2], ['Grovewarden', 'druid', 2],
+  ['of Renown', 'knight', 1], ['Beastwarden', 'archer', 1], ['Runeweaver', 'mage', 1], ['Gloammantle', 'rogue', 1], ['Hallowed', 'priest', 1], ['Gravemist', 'warlock', 1], ['Soultempered', 'paladin', 1], ['Thunderborn', 'shaman', 1], ['Primalheart', 'druid', 1],
 ];
 const pieceOf = (it: Item | undefined) => it?.rarity === 'epic' || it?.rarity === 'blue' ? PIECES.get(`${it.kind}:${it.name}`) : undefined;
-/** Whose class set an item is a piece of, if any's; and which of the five. */
+/** Whose class set an item is a piece of, if any's; and which of them. */
 export const setOf = (it: Item | undefined): ClassId | undefined => pieceOf(it)?.cls;
 export const setTier = (it: Item | undefined): SetTier | undefined => pieceOf(it)?.tier;
 /** Whether an item is a piece of a class's set, not a blue or an epic that stands alone (those epics drop at any
@@ -408,21 +420,17 @@ export const isSetPiece = (it: Item) => !!pieceOf(it);
 /** The class (bracket) an item counts as when filling in sets: a class set's piece its own, above every other. */
 export const heldBracket = (it: Item) => { const p = pieceOf(it); return p ? EPIC.bracket[p.tier] : bracketOf(it.level); };
 /** The pieces of a class's set still to find: those it doesn't hold (`have`: haveOf), nor better, less any in `skip`. */
-export const epicsLeft = (cls: ClassId, have: Partial<Record<ItemKind, number>> = {}, skip: ItemKind[] = [], tier: SetTier = 1): ItemKind[] =>
+export const epicsLeft = (cls: ClassId, have: Partial<Record<ItemKind, number>> = {}, skip: ItemKind[] = [], tier: SetTier = 2): ItemKind[] =>
   (Object.keys(SETS[tier][cls].pieces) as ItemKind[]).filter(k => (have[k] ?? -1) < EPIC.bracket[tier] && !skip.includes(k));
-/** A set piece as it's made now (one found when its set gave less: its stats brought up). For the few hours that rifts gave Tier 0.5
- *  from I, 1 from X and so on, each set had what the next has now: a piece from then is the next set's, so it's worth as much still. */
+/** A set piece as it's made now: one saved under its set's old name, or found when its set gave less, brought up. (For an hour
+ *  Tier 0.5 was the blue set of levels 50 to 60: a blue piece of it is Tier 0's now.) */
 export const freshPiece = (it: Item): Item => {
   const w = it.rarity === 'epic' && it.level === EPIC.level ? WERE.find(([was, cls, tier]) => it.name.includes(was) && SETS[tier][cls].pieces[it.kind]) : undefined, p = pieceOf(it) ?? (w && { cls: w[1], tier: w[2] });
-  if (!p || it.rarity === 'blue') return it;
-  const now = epicItem(p.cls, it.kind, it.id, p.tier), points = (x: Item) => Object.values(x.stats).reduce((a, n) => a + n, 0);
-  if (p.tier > 0 && points(it) <= points(now)) return now;
-  const next = p.tier + 1 as SetTier;
-  return SETS[next]?.[p.cls].pieces[it.kind] ? epicItem(p.cls, it.kind, it.id, next) : it;
+  return p ? epicItem(p.cls, it.kind, it.id, it.rarity === 'blue' ? 0 : p.tier) : it;
 };
-/** A piece of a class's set (Tier 0.5's blue, the rest epic): item level 60, `EPIC.budget` × a green's points in its main attribute and Stamina
+/** A piece of a class's set (Tier 0's blue, the rest epic): item level 60, `EPIC.budget` × a green's points in its main attribute and Stamina
  *  (60/40), a weapon's or armour's base of the level. */
-export function epicItem(cls: ClassId, kind: ItemKind, id: number, tier: SetTier = 1): Item {
+export function epicItem(cls: ClassId, kind: ItemKind, id: number, tier: SetTier = 2): Item {
   const p = SETS[tier][cls].pieces[kind]!, level = EPIC.level, material: ArmourType | undefined = ARMOUR_KINDS.includes(kind) ? ARMOUR_OF[cls] : undefined;
   const points = Math.round(LOOT.budget(level) * (LOOT.weight[kind] ?? 1) * EPIC.budget[tier]), main = Math.round(points * 0.6);
   const item: Item = { id, kind, name: p.name, level, rarity: tier ? 'epic' : 'blue', suffixes: [], stats: { [PRIMARY[cls]]: main, sta: points - main } };
@@ -479,7 +487,7 @@ export function setProgress(items: (Item | undefined)[], cls: ClassId, level: nu
 }
 /** `charLevel`: two-handed weapons only drop once you can use them (two-handed is learned at level 10). `cls`: whose
  *  run it is: every drop is made for that class. `have`: the best class of each kind you hold (haveOf): kinds missing
- *  in the dropping item's class come `LOOT.missing` times as often. From level EPIC.from a blue is a piece of the class's Tier 0.5
+ *  in the dropping item's class come `LOOT.missing` times as often. From level EPIC.from a blue is a piece of the class's Tier 0
  *  you don't hold, till you've all of them. */
 export function rollItem(seed: number, base: number, id: number, rarity: Rarity = 'green', charLevel = 99, cls: ClassId = 'knight', have?: Partial<Record<ItemKind, number>>, starter = false): [Item, number] {
   let s = seed;

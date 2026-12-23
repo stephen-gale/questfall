@@ -1,5 +1,5 @@
 // What each class's level 60 sets do when enough of one is worn (Steve 2026-12-23: "The change in abilities comes from
-// set pieces"): Tier 0.5 and Tier 2.5 change a skill at 3 and 6 (3 and 5) pieces, the rest at 2, 4 and 6. Each bonus is made of parts, all worked by
+// set pieces"): Tiers 0, 0.5 and 2.5 change a skill at 3 and 6 (2.5: 3 and 5) pieces, the rest at 2, 4 and 6. Each bonus is made of parts, all worked by
 // `empower` in sim.ts as its skill lands. Damage is in units of a normal swing or shot, as the skills' (skills.ts), at
 // the skill's own rank. The skills are ones each class's suggested set of buttons uses at 60 (src/ui/loadout.ts).
 import type { ClassId, Kit, SetTier, Style } from './loot';
@@ -70,6 +70,45 @@ export const SET_BONUSES: Record<ClassId, readonly SetBonus[]> = {
     { at: 2, skill: 'rake', colour: 0xe03030, line: 'Rake takes hold of everything near your target', burst: { radius: 5, spread: true } },
     { at: 4, skill: 'mangle', colour: 0x70d050, line: 'Mangle heals you', heal: 0.05 },
     { at: 6, skill: 'thrash', colour: 0x70d050, line: 'Thrash leaves the ground thick with thorns', ground: { ...FIRE, radius: 4 } },
+  ],
+};
+/** Tier 0's: the first a character meets, on the skills they use most. */
+export const ZERO_BONUSES: Record<ClassId, readonly SetBonus[]> = {
+  knight: [
+    { at: 3, skill: 'cleave', colour: 0xd0e0ff, line: 'Cleave strikes twice', burst: { radius: 4, damage: 0.4, again: 0.4 } },
+    { at: 6, skill: 'thunderclap', colour: 0xff7a20, line: 'Thunder Clap leaves the ground burning', ground: { ...FIRE, radius: 4 } },
+  ],
+  archer: [
+    { at: 3, skill: 'arcane', colour: 0xa060ff, line: 'Arcane Shot leaves the ground burning', ground: FIRE },
+    { at: 6, skill: 'aimedshot', colour: 0xffe0a0, line: 'Aimed Shot drags enemies in to your target', burst: { radius: 6, damage: 0.4, pull: true } },
+  ],
+  mage: [
+    { at: 3, skill: 'fireblast', colour: 0xff7a20, line: 'Fire Blast strikes twice', burst: { radius: 3.5, damage: 0.4, again: 0.4 } },
+    { at: 6, skill: 'flamestrike', colour: 0xff7a20, line: 'Flamestrike drags enemies in to its middle', burst: { radius: 7, damage: 0.4, pull: true } },
+  ],
+  rogue: [
+    { at: 3, skill: 'sinister', colour: 0xe03030, line: 'Sinister Strike heals you', heal: 0.05 },
+    { at: 6, skill: 'bladeflurry', colour: 0xd0e0ff, line: 'Blade Flurry bursts over everything round you', burst: { radius: 5, damage: 0.9 } },
+  ],
+  priest: [
+    { at: 3, skill: 'mindblast', colour: 0xa060ff, line: 'Mind Blast strikes twice', burst: { radius: 3.5, damage: 0.4, again: 0.4 } },
+    { at: 6, skill: 'swdeath', colour: 0xa060ff, line: 'Shadow Word: Death strikes twice', burst: { radius: 4, damage: 0.6, again: 0.5 } },
+  ],
+  warlock: [
+    { at: 3, skill: 'shadowbolt', colour: 0xa060ff, line: 'Shadow Bolt fouls the ground', ground: FIRE },
+    { at: 6, skill: 'seedofcorruption', colour: 0x90ff50, line: 'Seed of Corruption heals you', heal: 0.08 },
+  ],
+  paladin: [
+    { at: 3, skill: 'judgement', colour: 0xffe890, line: 'Judgement heals you', heal: 0.05 },
+    { at: 6, skill: 'divinestorm', colour: 0xffe890, line: 'Divine Storm strikes twice', burst: { radius: 5, damage: 0.5, again: 0.5 } },
+  ],
+  shaman: [
+    { at: 3, skill: 'lightningbolt', colour: 0x80b0ff, line: 'Lightning Bolt strikes twice', burst: { radius: 3.5, damage: 0.4, again: 0.4 } },
+    { at: 6, skill: 'lavaburst', colour: 0xff5a10, line: 'Lava Burst drags enemies in to your target', burst: { radius: 6, damage: 0.4, pull: true } },
+  ],
+  druid: [
+    { at: 3, skill: 'claw', colour: 0xe03030, line: 'Claw heals you', heal: 0.05 },
+    { at: 6, skill: 'swipe', colour: 0x70d050, line: 'Swipe drags enemies in to you', burst: { radius: 7, damage: 0.3, pull: true } },
   ],
 };
 /** Tier 0.5's: other skills than Tier 1's, or the same ones otherwise, so pieces of both help. */
@@ -247,9 +286,9 @@ export const NAXX_BONUSES: Record<ClassId, readonly SetBonus[]> = {
   ],
 };
 /** Each set's bonuses, by tier (SETS in loot.ts). */
-export const BONUSES = [FIRST_BONUSES, SET_BONUSES, WRATH_BONUSES, QIRAJI_BONUSES, NAXX_BONUSES] as const;
+export const BONUSES = [ZERO_BONUSES, FIRST_BONUSES, SET_BONUSES, WRATH_BONUSES, QIRAJI_BONUSES, NAXX_BONUSES] as const;
 /** How many pieces of one of the class's sets count in a style: the armour (and a bow, staff, quiver or orb), and the style's own weapons. */
-export const setCount = (kit: Kit, style: Style, tier: SetTier = 1): number => (kit.set?.[tier] ?? 0) + (kit.styles[style]?.set?.[tier] ?? 0);
+export const setCount = (kit: Kit, style: Style, tier: SetTier = 2): number => (kit.set?.[tier] ?? 0) + (kit.styles[style]?.set?.[tier] ?? 0);
 /** What the sets do to `skill`, with what's worn: a bonus from each at most. */
 export const setBonusesOf = (cls: ClassId, kit: Kit, style: Style, skill: AbilityId): SetBonus[] =>
-  ([0, 1, 2, 3, 4] as const).flatMap(tier => { const n = setCount(kit, style, tier); return n < 2 ? [] : BONUSES[tier][cls].filter(b => b.skill === skill && n >= b.at); });
+  ([0, 1, 2, 3, 4, 5] as const).flatMap(tier => { const n = setCount(kit, style, tier); return n < 2 ? [] : BONUSES[tier][cls].filter(b => b.skill === skill && n >= b.at); });
