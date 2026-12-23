@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. Rifts aren't built yet:
 till then a guardian is his zone's boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**37 of 66 are in the game.** Of the rest, 19 need a new outfit on a body we have,
+**43 of 66 are in the game.** Of the rest, 13 need a new outfit on a body we have,
 and 10 a new body.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
@@ -27,7 +27,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Silverpine Wood | Son of Arugal | Son of Arugal | worgen, recoloured and grown | **In the game**: Arugal's Gift, Pounce, Bloodlust, Howl |
 | Tirisfell Glades | Maggot Eye | Maggot-Eye | gnoll, recoloured and grown | **In the game**: Curse of Thule, Life Harvest, Rot Hide Pack |
 | West Plaguelands | Araj the Summoner | Araj the Summoner | lich | New body |
-| East Plaguelands | Nathanos Blightcaller | Nathanus Blightcaller | deathless archer | New outfit on a body we have |
+| East Plaguelands | Nathanos Blightcaller | Nathanus Blightcaller | a body of his own | **In the game**: Thrown Axe, Blight, Blighthounds |
 | The Badlands | Zaricotl | Zaricotle | roc, recoloured and grown | **In the game**: Swoop, Wing Buffet, Carrion Call |
 | The Searing Gorges | Margol the Rager | Margul the Rager | thunderlizard, recoloured and grown | **In the game**: Chained Bolt, Thunderclap, Rage, Shaken Loose |
 | The Burning Steppe | Volchan | Volchun | giant, recoloured and grown | **In the game**: Fire Nova, Flamecrack, Eruption |
@@ -46,7 +46,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Desolance | Lord Azrethoc | Lord Azrethok | doomguard | New body |
 | Ferallas | Edana Hatetalon | Edanna Hatetalon | harpy, recoloured and grown | **In the game**: Chain Lightning, Lightning Cloud, Call the Flock |
 | Dustwallow Mire | Emberstrife | Emberstrive | dragon, recoloured and grown | **In the game**: Flame Breath, Tail Sweep, Enrage, Hatchlings |
-| Tannaris | Caliph Scorpidsting | Caliph Scorpidstinger | desert bandit chief | New outfit on a body we have |
+| Tannaris | Caliph Scorpidsting | Caliph Scorpidstinger | a body of his own | **In the game**: Sand Step, Scorpid Venom, Bandits |
 | Un'Gora Crater | King Mosh | King Moshu | trex, recoloured and grown | **In the game**: Terrifying Roar, Trample, Enrage, Bellow |
 | Sillithus | Deathclasp | Deathclaspe | scorpid, recoloured and grown | **In the game**: Knock Away, Poison, From the Sand |
 | Azhara | Azuregos | Azuregus | dragon, recoloured and grown | **In the game**: Manastorm, Frost Breath, Enrage, Wings of Azhara |
@@ -63,13 +63,13 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | The Dead Mines | Edwin VanCleef | Edwin VanCleeve | a body of his own | **In the game**: Whirling Cutlasses, Lunge, Cornered, Allies |
 | Shadefang Keep | Archmage Arugal | Archmage Arugal | a body of his own | **In the game**: Void Bolt, Thundershock, Arugal's Curse |
 | Blackfathom Depths | Aku'mai | Aku'mei | hydra | New body |
-| The Stockades | Bazil Thredd | Bazil Thredd | bandit in prison stripes | New outfit on a body we have |
+| The Stockades | Bazil Thredd | Bazil Thredd | a body of his own | **In the game**: Smoke Bomb, Battle Shout, Jailbreak |
 | Gnomeragan | Mekgineer Thermaplugg | Mekgineer Thermaplugg | gnome in a walking machine | New body |
 | Razorfen Krall | Charlga Razorflank | Charlgah Razorflank | quilboar crone | New outfit on a body we have |
 | Scarlet Abbey Graveyard | Bloodmage Thalnos | Bloodmage Thalnus | skeleton in a red robe | New outfit on a body we have |
-| Scarlet Abbey Library | Arcanist Doan | Arcanist Doane | Scarlet inquisitor | New outfit on a body we have |
+| Scarlet Abbey Library | Arcanist Doan | Arcanist Doane | a body of his own | **In the game**: Arcane Explosion, Detonation, Guards |
 | Scarlet Abbey Armoury | Herod | Herod | a body of his own | **In the game**: Rushing Charge, Whirlwind, Frenzy, Trainees |
-| Scarlet Abbey Cathedral | High Inquisitor Whitemane (with Mograine) | High Inquisitor Whitemayne | Scarlet priestess, white hair | New outfit on a body we have |
+| Scarlet Abbey Cathedral | High Inquisitor Whitemane | High Inquisitor Whitemayne | a body of his own | **In the game**: Holy Smite, Heal, Arise, My Champion |
 | Razorfen Barrow | Amnennar the Coldbringer | Amnennar the Coldbringer | lich | New body |
 | Uldamon | Archaedas | Archaedus | titan stone keeper | New body |
 | Zul'Farrag | Chief Ukorz Sandscalp | Chief Ukorz Sandscalpe | sand troll chief | New outfit on a body we have |
@@ -81,7 +81,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Dire Mawl East | Alzzin the Wildshaper | Alzzin the Wildshaper | satyr, recoloured and grown | **In the game**: Knock Away, Wither, Wild Regeneration, Come, Minions! |
 | Dire Mawl West | Prince Tortheldrin | Prince Tortheldrim | highborne elf prince | New outfit on a body we have |
 | Dire Mawl North | King Gordok | King Gordokk | ogre king | New outfit on a body we have |
-| Scholomanse | Darkmaster Gandling | Darkmaster Gandeling | necromancer in fine robes | New outfit on a body we have |
+| Scholomanse | Darkmaster Gandling | Darkmaster Gandeling | a body of his own | **In the game**: Shadow Bolt, Harsh Lesson, Rise! |
 | Strathholme Living Side | Balnazzar | Balnazzer | dreadlord, recoloured and grown | **In the game**: Mind Blast, Psychic Scream, Fury of the Legion, Raise Dead |
 | Strathholme Dead Side | Baron Rivendare | Baron Rivendere | death knight on a dead horse | New body |
 
@@ -134,3 +134,9 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Herod | Herod.jpg (Classic, in game: the primary); Statue Herod Boss Pose.png |
 | Archmage Arugal | Archmage Arugal.jpg (the primary); Old Arugal.jpg; Arugal and Vincent.jpg; Shade of Arugal (Grizzly Hills).jpg |
 | General Drakkisath | General Drakkisath.jpg (Classic, in game: the primary); Drakkisath.png; Statue Drakkisath Pose.png |
+| Bazil Thredd | Bazil Thredd.jpg (Classic, in game: the primary) |
+| Caliph Scorpidstinger | Caliph Scorpidsting.jpg (in game: the primary) |
+| Nathanus Blightcaller | the Classic model (ragged undead ranger); the Legion model is a different look and was set aside, asked of Steve on a card |
+| Arcanist Doane | Arcanist Doan.jpg (Classic, in game: the primary) |
+| High Inquisitor Whitemayne | Whitemane.jpg (Classic, in game: the primary) |
+| Darkmaster Gandeling | Darkmaster Gandling.jpg (Classic, in game: the primary); the Winter Veil and Andorhal pictures of the same model |

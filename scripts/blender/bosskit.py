@@ -157,3 +157,13 @@ def cull(ob, pick):
     bm = bmesh.new(); bm.from_mesh(ob.data); bm.faces.ensure_lookup_table(); mw = ob.matrix_world
     gone = [bm.faces[p.index] for p in ob.data.polygons if pick(mw @ p.center, swatch_of(ob, p))]
     bmesh.ops.delete(bm, geom=gone, context='FACES'); bm.to_mesh(ob.data); bm.free(); return len(gone)
+
+
+def swell(ob, pick, about, k):
+    """Scale the corners of the faces pick(centre, swatch) names about a point (a scalp drawn in, a nose made smaller)."""
+    mw = ob.matrix_world; mi = mw.inverted(); C = V(*about); k = V(k, k, k) if isinstance(k, (int, float)) else V(*k)
+    key = lambda c: tuple(round(x, 4) for x in c); me = ob.data
+    at = {key(me.vertices[i].co) for p in me.polygons if pick(mw @ p.center, swatch_of(ob, p)) for i in p.vertices}
+    for v in me.vertices:
+        if key(v.co) in at: d = (mw @ v.co) - C; v.co = mi @ (C + V(d.x * k.x, d.y * k.y, d.z * k.z))
+    me.update(); return len(at)

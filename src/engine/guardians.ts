@@ -24,7 +24,7 @@ export type GuardianMove = { name: string; look: MoveLook } & (
 export type MoveLook = 'earth' | 'frost' | 'fire' | 'storm' | 'venom' | 'blood' | 'water';
 
 export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fozruk' | 'mosh' | 'vagash' | 'margol' | 'arikara' | 'arrachea' | 'brumeran' | 'oakenscowl' | 'besseleth' | 'murkdeep' | 'edana'
-  | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus' | 'vancleeve' | 'herod' | 'arugal' | 'drakkisath';
+  | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus' | 'vancleeve' | 'herod' | 'arugal' | 'drakkisath' | 'thredd' | 'caliph' | 'nathanos' | 'doane' | 'whitemane' | 'gandling';
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -235,6 +235,36 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'bolt', name: 'Conflagration', look: 'fire', every: 10, time: 2, hit: 1.4, shot: 'fireball', speed: 11 },
     { kind: 'enrage', name: 'Rage', look: 'blood', below: 0.3, hit: 1.3 },
     { kind: 'call', name: 'Elite Guard', look: 'fire', at: [0.65, 0.35], type: 'dragonspawn', n: 2 }] },
+  // The Stockade's Bazil Thredd: Battle Shout, Smoke Bomb, the jailbreak he started.
+  thredd: { zone: 'stockade', name: 'Bazil Thredd', base: 'woodbandit', escort: 'woodbandit', def: { hp: 1300, damage: 24, radius: 0.75, reach: 2.6, windup: 0.9, speed: 3.9, clipAttack: 'Dualwield_Melee_Attack_Chop', clipImpact: 0.45 }, moves: [
+    { kind: 'nova', name: 'Smoke Bomb', look: 'storm', every: 11, time: 1.4, radius: 4.5, hit: 1.1 },
+    { kind: 'enrage', name: 'Battle Shout', look: 'blood', below: 0.35, hit: 1.25 },
+    { kind: 'call', name: 'Jailbreak', look: 'blood', at: [0.7, 0.35], type: 'woodbandit', n: 3 }] },
+  // Tanaris's Caliph Scorpidsting, leader of the Wastewander: poison, the sands, his bandits.
+  caliph: { zone: 'desert', name: 'Caliph Scorpidstinger', base: 'bandit', escort: 'bandit', def: { hp: 1400, damage: 25, radius: 0.75, reach: 2.6, windup: 0.9, speed: 4.0, clipAttack: 'Dualwield_Melee_Attack_Chop', clipImpact: 0.45 }, moves: [
+    { kind: 'charge', name: 'Sand Step', look: 'earth', every: 12, time: 0.7, from: 4.5, hit: 1.2 },
+    { kind: 'bolt', name: 'Scorpid Venom', look: 'venom', every: 10, time: 1.8, hit: 1.3, shot: 'hex', speed: 11 },
+    { kind: 'call', name: 'Bandits', look: 'earth', at: [0.7, 0.35], type: 'bandit', n: 3 }] },
+  // Eastern Plaguelands' Nathanos Blightcaller: Multi-Shot's axe, Shadow Shot, his blighthounds.
+  nathanos: { zone: 'epl', name: 'Nathanus Blightcaller', base: 'gravewarden', escort: 'plaguehound', def: { hp: 1400, damage: 28, radius: 0.75, reach: 2.6, windup: 0.95, speed: 3.8, clipAttack: 'Dualwield_Melee_Attack_Chop', clipImpact: 0.45 }, moves: [
+    { kind: 'bolt', name: 'Thrown Axe', look: 'blood', every: 9, time: 1.6, hit: 1.4, shot: 'axe', speed: 12 },
+    { kind: 'nova', name: 'Blight', look: 'venom', every: 12, time: 1.6, radius: 5, hit: 1.2 },
+    { kind: 'call', name: 'Blighthounds', look: 'venom', at: [0.7, 0.35], type: 'plaguehound', n: 2 }] },
+  // The Scarlet Library's Arcanist Doan: Arcane Explosion, Detonation, his guards.
+  doane: { zone: 'scarletlibrary', name: 'Arcanist Doane', base: 'inquisitor', escort: 'crusader', def: { hp: 1100, damage: 23, radius: 0.75, reach: 2.4, windup: 1.1, speed: 3.0, ranged: { shot: 'fireball', speed: 10, range: 5 } }, moves: [
+    { kind: 'nova', name: 'Arcane Explosion', look: 'storm', every: 9, time: 1.3, radius: 4, hit: 1.0 },
+    { kind: 'nova', name: 'Detonation', look: 'fire', every: 17, time: 2.6, radius: 7, hit: 1.8 },
+    { kind: 'call', name: 'Guards', look: 'fire', at: [0.65, 0.35], type: 'crusader', n: 2 }] },
+  // The Scarlet Cathedral's High Inquisitor Whitemane: Holy Smite, Heal, Arise, My Champion.
+  whitemane: { zone: 'scarletcathedral', name: 'High Inquisitor Whitemayne', base: 'inquisitor', escort: 'crusader', def: { hp: 1150, damage: 23, radius: 0.75, reach: 2.4, windup: 1.1, speed: 3.1, ranged: { shot: 'bolt', speed: 11, range: 5 } }, moves: [
+    { kind: 'bolt', name: 'Holy Smite', look: 'fire', every: 9, time: 2, hit: 1.5, shot: 'bolt', speed: 12 },
+    { kind: 'heal', name: 'Heal', look: 'fire', every: 22, time: 2.8, below: 0.6, share: 0.06 },
+    { kind: 'call', name: 'Arise, My Champion', look: 'fire', at: [0.65, 0.35], type: 'crusader', n: 2 }] },
+  // Scholomance's Darkmaster Gandling: Arcane Missiles, Curse, and the pupils he raises.
+  gandling: { zone: 'crypt', name: 'Darkmaster Gandeling', base: 'necromancer', escort: 'minion', def: { hp: 1200, damage: 25, radius: 0.75, reach: 2.4, windup: 1.1, speed: 3.0, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
+    { kind: 'bolt', name: 'Shadow Bolt', look: 'storm', every: 9, time: 2, hit: 1.5, shot: 'shadow', speed: 11 },
+    { kind: 'nova', name: 'Harsh Lesson', look: 'venom', every: 12, time: 1.6, radius: 5, hit: 1.2 },
+    { kind: 'call', name: 'Rise!', look: 'venom', at: [0.7, 0.35], type: 'minion', n: 3 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help
