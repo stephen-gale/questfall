@@ -47,7 +47,7 @@ void lightAt(vec2 p) {
   float k = max(pool, smoothstep(0.47, 0.66, lightNoise(p * 0.14 + 3.0) * 0.6 + lightNoise(mat2(0.6, -0.8, 0.8, 0.6) * p * 0.23) * 0.4) * uHero.w);
   float mist = (1.0 - pool) * smoothstep(0.35, 0.8, lightNoise(p * 0.1 + 9.0)) * uLightTune.z;
 #ifdef USE_SKINNING
-  k += (1.0 - k) * uLightTune.x; mist *= 0.4; vLit.a = 1.0;
+  k += (1.0 - k) * uLightTune.x; mist *= 0.4; vLit.a = 2.0; // (a figure: no grey)
 #else
   vLit.a = mix(uLightTune.y, 1.0, k);
 #endif
@@ -70,7 +70,11 @@ export function lightUp(sh: { vertexShader: string; fragmentShader: string; unif
 #endif
   lightAt((modelMatrix * lightP).xz); }`);
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vLit; varying vec3 vLampGlow;')
-    .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb = mix(vec3(dot(gl_FragColor.rgb, vec3(0.3, 0.6, 0.1))), gl_FragColor.rgb, vLit.a) * vLit.rgb + vLampGlow;');
+    .replace('#include <dithering_fragment>', `#include <dithering_fragment>
+{ vec3 lc = gl_FragColor.rgb; float ll = dot(lc, vec3(0.3, 0.6, 0.1));
+  lc = mix(vec3(ll), lc, min(vLit.a, 1.0)) * vLit.rgb + vLampGlow;
+  if (vLit.a > 1.5) { float lm = max(lc.r, max(lc.g, lc.b)); if (lm > 0.7) lc *= (0.7 + 0.28 * (1.0 - exp((0.7 - lm) / 0.28))) / lm; } // (figures ease off short of white)
+  gl_FragColor.rgb = lc; }`);
 }
 
 // ---- lamps ----

@@ -5,11 +5,12 @@
 import * as THREE from 'three';
 import { baked } from './bake';
 import { U, effects } from './gfx';
+import { reliefOf } from './relief';
 
 type Paint = (g: CanvasRenderingContext2D, S: number, r: () => number) => void;
 
 /** A tile S px square that repeats seamlessly: everything is drawn again shifted by a tile each way. */
-function tile(S: number, seed: number, base: string, paint: Paint): THREE.Texture {
+function tile(S: number, seed: number, base: string, paint: Paint, relief = 0): THREE.Texture {
   const c = document.createElement('canvas'); c.width = c.height = S;
   const g = c.getContext('2d')!;
   g.fillStyle = base; g.fillRect(0, 0, S, S);
@@ -29,6 +30,13 @@ function tile(S: number, seed: number, base: string, paint: Paint): THREE.Textur
     set(t, k, v) { (t as unknown as Record<string | symbol, unknown>)[k] = v; return true; },
   });
   paint(proxy, S, r);
+  if (relief) { // (its light parts raised: relief.ts)
+    const im = g.getImageData(0, 0, S, S), d = im.data, h = new Float32Array(S * S);
+    for (let k = 0; k < h.length; k++) h[k] = d[k * 4] * 0.3 + d[k * 4 + 1] * 0.6 + d[k * 4 + 2] * 0.1;
+    const e = reliefOf(h, S, Math.round(S / 128));
+    for (let k = 0; k < h.length; k++) { const m = 1 + Math.max(-0.5, Math.min(0.6, e[k] * relief)); for (let j = 0; j < 3; j++) d[k * 4 + j] *= m; }
+    g.putImageData(im, 0, 0);
+  }
   const tex = baked(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   return tex;
@@ -107,7 +115,7 @@ const cobbleOf = (id: boolean): Paint => (g, S, r) => {
 };
 /** The cobbles' tile (made once). */
 let cobbles: THREE.Texture | null = null;
-export const cobbleTile = () => { if (!cobbles) { cobbles = tile(512, 41, '#3e3834', cobbleOf(false)); cobbles.anisotropy = 16; } return cobbles; };
+export const cobbleTile = () => { if (!cobbles) { cobbles = tile(512, 41, '#3e3834', cobbleOf(false), 0.9); cobbles.anisotropy = 16; } return cobbles; };
 /** The same tile's stones, each a grey of its own and the joints black: so a street's edge can break up stone by stone. */
 let stoneIds: THREE.Texture | null = null;
 export const cobbleStones = () => { if (!stoneIds) { stoneIds = tile(512, 41, '#000', cobbleOf(true)); stoneIds.colorSpace = THREE.NoColorSpace; stoneIds.anisotropy = 16; } return stoneIds; };
@@ -123,7 +131,7 @@ const noise: Paint = (g, S, r) => {
 };
 
 let tiles: { grass: THREE.Texture; soil: THREE.Texture; noise: THREE.Texture } | null = null;
-const theTiles = () => tiles ??= { grass: tile(256, 7, '#5a7a3a', grass), soil: tile(256, 13, '#7a6044', soil), noise: tile(128, 29, '#808080', noise) };
+const theTiles = () => tiles ??= { grass: tile(256, 7, '#5a7a3a', grass, 0.9), soil: tile(256, 13, '#7a6044', soil, 1.1), noise: tile(128, 29, '#808080', noise) };
 
 /** Turn the forest's ground material into the painted one. Its map's colour is the tint; its alpha, how much is soil
  * (1) rather than grass (0). The ground mesh sits at the world's origin, so its own x, z are the world's. */
@@ -215,7 +223,7 @@ function floorTile(name: string): THREE.Texture {
   let t = floorTiles.get(name);
   if (!t) {
     const paint = { sand, snow, mud, litter, cracked }[name as 'sand'];
-    t = name === 'grass' ? theTiles().grass : name === 'soil' || !paint ? theTiles().soil : tile(256, 50 + name.length, '#808080', paint);
+    t = name === 'grass' ? theTiles().grass : name === 'soil' || !paint ? theTiles().soil : tile(256, 50 + name.length, '#808080', paint, 0.85);
     floorTiles.set(name, t);
   }
   return t;
