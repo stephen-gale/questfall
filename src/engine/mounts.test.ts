@@ -1,10 +1,12 @@
 // Mounts (mounts.ts): how fast each goes, what riding and each one cost, and that every one can be had and drawn.
 import { describe, expect, it } from 'vitest';
-import { MOUNT_IDS, mountDef, mountPrice } from './mounts';
+import { FOR_SALE, MOUNT_IDS, RARE_MOUNT, mountDef, mountDrop, mountPrice, type MountId } from './mounts';
+import { MAPS } from './maps';
+import { ENEMIES } from './tuning';
 import { mods } from './talents';
 import { MONEY, MOUNT_LEVEL, PLAYER, SWIFT_LEVEL } from './tuning';
 import { newGame, run, secs } from './testkit';
-import { buyMount, buyRiding, buildOf, parseProfile } from '../ui/profile';
+import { addMount, buyMount, buyRiding, buildOf, parseProfile } from '../ui/profile';
 
 const rider = (level: number, more: object = {}) => parseProfile(JSON.stringify({ cls: 'knight', cap60: true, level, rides: false, gold: 1e6, ...more }));
 
@@ -47,11 +49,29 @@ describe('mounts', () => {
     expect(rider(50, { rides: undefined })).toMatchObject({ rides: true, mount: 'brownhorse' });
     expect(rider(20).mounts).toEqual([]); expect(rider(20).mount).toBeUndefined();
     expect(rider(50, { rides: true, mounts: ['blackram', 'toString', 'nope'], mount: 'nope' })).toMatchObject({ mounts: ['blackram'], mount: 'blackram' });
-    expect(rider(60, { rides: true, mounts: ['brownhorse', 'swiftvioletraptor'], mount: 'swiftvioletraptor' })).toMatchObject({ mounts: ['brownhorse', 'swiftblueraptor'], mount: 'swiftblueraptor' });
+    expect(rider(60, { rides: true, swiftRides: true, mounts: ['brownhorse', 'swiftvioletraptor'], mount: 'swiftvioletraptor' })).toMatchObject({ mounts: ['brownhorse', 'swiftblueraptor'], mount: 'swiftblueraptor' });
   });
-  it('every one has its own name and its picture, and each kind comes both ordinary and swift', () => {
+  it('every one has its own name and its picture, and each kind sold comes both ordinary and swift', () => {
     expect(new Set(MOUNT_IDS.map(id => mountDef(id).name)).size).toBe(MOUNT_IDS.length);
     for (const id of MOUNT_IDS) expect(pictures.some(p => p.endsWith(`/${id}.webp`)), id).toBe(true);
-    for (const k of new Set(MOUNT_IDS.map(id => mountDef(id).kind))) expect(new Set(MOUNT_IDS.filter(id => mountDef(id).kind === k).map(id => !!mountDef(id).swift)).size, k).toBe(2);
+    for (const k of new Set(FOR_SALE.map(id => mountDef(id).kind))) expect(new Set(FOR_SALE.filter(id => mountDef(id).kind === k).map(id => !!mountDef(id).swift)).size, k).toBe(2);
+  });
+  const RARE = MOUNT_IDS.filter(id => mountDef(id).from);
+  it('a rare mount drops from its own enemy, in its own zone, at level 60 only, and never twice', () => {
+    const tries = (id: MountId, level: number, have: string[] = []) => { const f = mountDef(id).from!, zone = f.zones?.[0] ?? 'plains'; let n = 0; for (let i = 0; i < 20000; i++) if (mountDrop(f.types[0], zone, level, have, i * 7919) === id) n++; return n / 20000; };
+    for (const id of RARE) {
+      const f = mountDef(id).from!, others = RARE.filter(o => o !== id);
+      expect(tries(id, RARE_MOUNT.level, others), id).toBeGreaterThan((f.chance ?? RARE_MOUNT.chance) * 0.5); expect(tries(id, RARE_MOUNT.level, others), id).toBeLessThan((f.chance ?? RARE_MOUNT.chance) * 1.6);
+      expect(tries(id, RARE_MOUNT.level - 1), id).toBe(0); expect(tries(id, RARE_MOUNT.level, [id]), id).toBe(0);
+      for (const t of f.types) expect(ENEMIES[t], `${id}: ${t}`).toBeTruthy(); for (const z of f.zones ?? []) expect(MAPS[z as keyof typeof MAPS], `${id}: ${z}`).toBeTruthy();
+    }
+    expect(mountDrop('tiger', 'plains', 60, [], 1)).toBeNull();
+  });
+  it('one found is kept whether or not you can ride it, is never sold, and is ridden once you can', () => {
+    const p = rider(SWIFT_LEVEL); expect(addMount(p, 'deathcharger')).toBe(true); expect(addMount(p, 'deathcharger')).toBe(false);
+    expect(p.mount).toBeUndefined(); expect(buildOf(p).rides).toBe(false); expect(buildOf(p).mounts).toEqual(['deathcharger']);
+    expect(buyRiding(p)).toBe(true); expect(parseProfile(JSON.stringify(p)).mount).toBeUndefined();
+    expect(buyRiding(p, true)).toBe(true); expect(p.mount).toBe('deathcharger');
+    expect(FOR_SALE).not.toContain('charger'); expect(buyMount(p, 'charger')).toBe(false);
   });
 });

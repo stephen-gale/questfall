@@ -15,13 +15,14 @@ sm = lambda x: (lambda t: t * t * (3 - 2 * t))(clamp(x))
 
 class Skin:
     """The body's surface in rest pose, and the weights of whatever's nearest a point on it."""
-    def __init__(self, objs):
+    def __init__(self, objs, without=None):  # (without: bones whose skin isn't counted, such as a horse's tail behind its hocks)
         self.v, self.w, faces = [], [], []
         for o in objs:
             base = len(self.v); names = {g.index: g.name for g in o.vertex_groups}; o.data.calc_loop_triangles()
             for v in o.data.vertices:
                 self.v.append(o.matrix_world @ v.co); self.w.append([(names[g.group], g.weight) for g in v.groups if g.weight > 0.001 and g.group in names])
-            faces += [tuple(i + base for i in t.vertices) for t in o.data.loop_triangles]
+            far = [bool(without and w and max(w, key=lambda q: q[1])[0].startswith(without)) for w in self.w[base:]]
+            faces += [tuple(i + base for i in t.vertices) for t in o.data.loop_triangles if not any(far[i] for i in t.vertices)]
         self.f = faces; self.tree = BVHTree.FromPolygons(self.v, faces)
     def blend(self, fi, p):
         acc = {}

@@ -1,14 +1,26 @@
 // Mounts (Steve's backlog, 2026-12-21: "Level 60 epic mount: 100% speed, better-looking model, expensive (like WoW's epic
 // riding)" and "More mount colours and mount types to choose from"; built 2026-12-23). Six kinds of beast (and machine), each
 // in several coats: the ordinary ones once you've Apprentice Riding, the swift ones, in their own fine tack, once you've
-// Journeyman Riding. Bought at a market, yours for good; you ride the one picked under Collections. Their looks are in
+// Journeyman Riding. Bought at a market (the rare ones found on the
+// right enemy at level 60), yours for good; you ride the one picked under Collections. Their looks are in
 // src/ui/mounts.ts.
-import { MOUNT, MONEY } from './tuning';
+import { MOUNT, MONEY, SWIFT_LEVEL, type EnemyType } from './tuning';
+import type { ZoneKind } from './world';
+import { rand } from './rng';
 
-export type MountKind = 'horse' | 'ram' | 'sabre' | 'wolf' | 'raptor' | 'strider';
-export interface MountDef { name: string; kind: MountKind; swift?: boolean }
+export type MountKind = 'horse' | 'ram' | 'sabre' | 'wolf' | 'raptor' | 'strider' | 'charger' | 'fel' | 'bones' | 'kodo' | 'tank';
+/** `from`: what a rare one drops from, in words and in kinds of enemy, in the zones named (none: anywhere), at its own `chance` (none: RARE_MOUNT's). */
+export interface MountFrom { who: string; types: EnemyType[]; zones?: ZoneKind[]; chance?: number }
+export interface MountDef { name: string; kind: MountKind; swift?: boolean; from?: MountFrom }
 
 const M = (kind: MountKind, name: string, swift?: boolean): MountDef => ({ name, kind, ...(swift ? { swift } : {}) });
+/** The rare ones (Steve 2026-12-23: "Have the other rare mounts to be drops from their appropriate mobs at level 60"): vanilla's
+ *  that were never a shop's, so its raids', its battlegrounds' and its paladins' and warlocks'. Each drops from whoever has it in
+ *  WoW, or whose people ride it; any class may have any. */
+const F = (kind: MountKind, name: string, swift: boolean, who: string, types: EnemyType[], more: { zones?: ZoneKind[]; chance?: number } = {}): MountDef => ({ ...M(kind, name, swift), from: { who, types, ...more } });
+const DWARVES: EnemyType[] = ['ironguard', 'firebinder'], ORCS: EnemyType[] = ['orc', 'orccaster'], SILITHIDS: EnemyType[] = ['silithid', 'silithidreaver', 'silithidwasp'];
+/** A kill's chance of a rare mount of its kind's, and Baron Rivendere's of his, killed far less often. */
+export const RARE_MOUNT = { level: SWIFT_LEVEL, chance: 0.001, baron: 0.02 };
 export const MOUNTS = {
   brownhorse: M('horse', 'Brown Horse'), chestnutmare: M('horse', 'Chestnut Mare'), blackstallion: M('horse', 'Black Stallion'),
   palomino: M('horse', 'Palomino'), pinto: M('horse', 'Pinto'), whitestallion: M('horse', 'White Stallion'),
@@ -23,10 +35,39 @@ export const MOUNTS = {
   swifttimberwolf: M('wolf', 'Swift Timber Wolf', true), swiftbrownwolf: M('wolf', 'Swift Brown Wolf', true), swiftgreywolf: M('wolf', 'Swift Grey Wolf', true),
   violetraptor: M('raptor', 'Violet Raptor'), emeraldraptor: M('raptor', 'Emerald Raptor'), redraptor: M('raptor', 'Mottled Red Raptor'), turquoiseraptor: M('raptor', 'Turquoise Raptor'),
   swiftblueraptor: M('raptor', 'Swift Blue Raptor', true), swiftoliveraptor: M('raptor', 'Swift Olive Raptor', true), swiftorangeraptor: M('raptor', 'Swift Orange Raptor', true),
-};
+  zuliantiger: F('sabre', 'Swift Zulian Tiger', true, 'tigers', ['tiger'], { zones: ['jungle'] }),
+  razzashiraptor: F('raptor', 'Swift Razzashi Raptor', true, 'raptors', ['raptor'], { zones: ['jungle'] }),
+  deathcharger: F('bones', "Rivendere's Deathcharger", true, 'Baron Rivendere', ['rivendere'], { chance: RARE_MOUNT.baron }),
+  wintersabre: F('sabre', 'Winterspring Frostsabre', true, 'Icepelt Sabercats', ['frostsaber'], { zones: ['snow'] }),
+  bluetank: F('tank', 'Blue Qiraji Battle Tank', true, 'silithids', SILITHIDS, { zones: ['silithus'] }), redtank: F('tank', 'Red Qiraji Battle Tank', true, 'silithids', SILITHIDS, { zones: ['silithus'] }),
+  yellowtank: F('tank', 'Yellow Qiraji Battle Tank', true, 'silithids', SILITHIDS, { zones: ['silithus'] }), greentank: F('tank', 'Green Qiraji Battle Tank', true, 'silithids', SILITHIDS, { zones: ['silithus'] }),
+  blacktank: F('tank', 'Black Qiraji Battle Tank', true, 'silithids', SILITHIDS, { zones: ['silithus'] }),
+  warsteed: F('horse', 'Black War Steed', true, 'Crimson Oath Crusaders', ['crusader']), warram: F('ram', 'Black War Ram', true, 'dwarves', DWARVES), wartiger: F('sabre', 'Black War Tiger', true, 'night elves', ['nightelf', 'nightelfdruid']),
+  battlestrider: F('strider', 'Black Battlestrider', true, 'leper gnomes', ['gnome', 'sparkwright', 'radguard']),
+  warwolf: F('wolf', 'Black War Wolf', true, 'orcs', ORCS), warraptor: F('raptor', 'Black War Raptor', true, 'trolls', ['troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'sandtroll', 'sandtrollhexer', 'icetroll', 'icetrollhexer']),
+  warkodo: F('kodo', 'Black War Kodo', true, 'tauren', ['tauren', 'taurencaster']), redwarhorse: F('bones', 'Red Skeletal Warhorse', true, 'the Deathless', ['gravewarden', 'plaguebrewer', 'deathstalker']),
+  stormpike: F('ram', 'Stormpike Battle Charger', true, 'dwarves', DWARVES, { zones: ['dunmorogh'] }), frostwolf: F('wolf', 'Frostwolf Howler', true, 'orcs', ORCS, { zones: ['grizzly', 'wintergrasp'] }),
+  warhorse: F('charger', 'Warhorse', false, 'Crimson Oath Crusaders', ['crusader']), charger: F('charger', 'Charger', true, 'Crimson Oath Inquisitors', ['inquisitor']),
+  felsteed: F('fel', 'Felsteed', false, 'Ebonpact warlocks', ['pactwarlock', 'pactenforcer']), dreadsteed: F('fel', 'Dreadsteed', true, 'dreadlords and felguards', ['dreadlord', 'felguard']),
+} satisfies Record<string, MountDef>;
 export type MountId = keyof typeof MOUNTS;
 export const MOUNT_IDS = Object.keys(MOUNTS) as MountId[];
-export const KIND_ORDER: MountKind[] = ['horse', 'ram', 'sabre', 'strider', 'wolf', 'raptor'];
+export const KIND_ORDER: MountKind[] = ['horse', 'ram', 'sabre', 'strider', 'wolf', 'raptor', 'charger', 'fel', 'bones', 'kodo', 'tank'];
+/** Those the market sells. */
+export const FOR_SALE = MOUNT_IDS.filter(id => !(MOUNTS[id] as MountDef).from);
+const RARE = MOUNT_IDS.filter(id => (MOUNTS[id] as MountDef).from);
+/** The rare mount a kill leaves, if any: at level 60, one of those its kind can have here that you don't. `seed` is the kill's own, so
+ *  the run's other rolls come out as they did. */
+export function mountDrop(type: EnemyType, zone: ZoneKind, level: number, have: readonly string[], seed: number): MountId | null {
+  if (level < RARE_MOUNT.level) return null;
+  for (const id of RARE) {
+    const f = mountDef(id).from!;
+    if (have.includes(id) || !f.types.includes(type) || (f.zones && !f.zones.includes(zone))) continue;
+    let r: number; [r, seed] = rand(seed);
+    if (r < (f.chance ?? RARE_MOUNT.chance)) return id;
+  }
+  return null;
+}
 export const mountDef = (id: MountId): MountDef => MOUNTS[id];
 /** Two that vanilla never had, sold for an hour or so on 2026-12-23: whoever bought one has what took its place. */
 const RENAMED: Record<string, MountId> = { orangeraptor: 'turquoiseraptor', swiftvioletraptor: 'swiftblueraptor' };
