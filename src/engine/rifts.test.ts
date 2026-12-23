@@ -5,6 +5,7 @@ import { idle, newGame, run } from './testkit';
 import { ENEMIES, RIFT, TICK } from './tuning';
 import { EPIC, EPIC_SETS, isSetPiece, setTier, type Item } from './loot';
 import { guardianIn } from './guardians';
+import { rareForm, rareNames } from './rares';
 import { doorOf } from './town';
 import { route } from './nav';
 import { ZONES, standable, zone, zoneSeed } from './world';
@@ -52,6 +53,19 @@ describe('Nether Rifts', () => {
     }
     expect(thin).toEqual([]);
   }, 120000);
+
+  it('holds rare elites in their own forms, standing where their camp wakes', () => {
+    let found = 0;
+    for (let seed = 1; seed < 40 && !found; seed++) {
+      const at = atRift(); at.seed = seed * 7919; let s = enter(at).state;
+      const c = s.camps.find(c => { const t = c.rare && zone(s.worldSeed).camps.find(d => d.id === c.id)!.enemies[c.rare.slot]; return t && rareForm(t); });
+      if (!c) continue;
+      const d = zone(s.worldSeed).camps.find(d => d.id === c.id)!; s.player.pos = { x: d.x, z: d.z }; s.player.hp = s.player.maxHp = 1e6;
+      s = run(s, 1).s; const e = s.enemies.find(e => e.rare && e.camp === c.id)!;
+      expect(rareForm(e.type)).toBeTruthy(); expect(rareNames(e.type, [])).toContain(e.rare); found++;
+    }
+    expect(found).toBe(1);
+  });
 
   it('opens at 60, or at any level with the switch; never from out in the wild', () => {
     expect(riftOpen(atRift(59))).toBe(false);

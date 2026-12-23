@@ -2302,7 +2302,7 @@ footpads) carry a torch as well.
 
 ## Rare elites
 Steve, 2026-12-15: a camp waking has a **5%** chance (`RARE.chance`) that one of its mobs (not a boss or his guards, nor a
-beast that leaves you be) is a **rare elite**: a name of its own ("Gorefang", "Old Vicejaw"…), **1 level** above the rest,
+beast that leaves you be unless its kind has a form of its own, below) is a **rare elite**: a name of its own ("Gorefang", "Old Vicejaw"…), **1 level** above the rest,
 **3×** the health and **1.35×** the blows, drawn **1.2×** bigger, with a **silver** winged frame on its portrait (as WoW's
 rares; bosses' are gold); no banner or map mark gives it away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in ten an epic instead).
 Which camps hold one is decided as the zone is laid out (and again each time a cleared camp comes back), from numbers of

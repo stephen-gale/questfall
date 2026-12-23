@@ -122,7 +122,7 @@ def rareraptor():
 @form('gorilla/gorilla.glb')
 def raregorilla():
     """The Thunderer: a fire-orange ape with a black mane, broken shackles still on his wrists."""
-    R.coat((dict(hue=(190, 290)), ['0a0a08', '28241c', '5c5040'], 1.5), only=('Crest', 'Beard')); R.coat((dict(hue=(180, 280)), ['06140e', '1c4c34', '5c9c6c'], 1.8), only=('Head', 'Jaw')); R.coat((dict(hue=(180, 280)), ['2c0a02', '9c3408', 'e87820', 'ffc060'], 1.7))
+    R.coat((dict(hue=(190, 290)), ['0a0a08', '28241c', '5c5040'], 1.5), only=('Crest', 'Beard')); R.coat((dict(hue=(180, 280)), ['06140e', '1c4c34', '5c9c6c'], 1.8), only=('Head', 'Jaw')); R.coat((dict(hue=(180, 280)), ['240a04', '783010', 'b45a24', 'e09c5c'], 1.7))
     R.swatch('mane', '0a0808', '4c3028'); R.swatch('iron', '24282e', '9aa6b4', rim='d8e0e8'); R.swatch('rust', '3c1c0c', 'b06030'); R.swatch('tusk', '806840', 'fff8e0'); R.swatch('gold', '7a4408', 'ffd860')
     for i, y in enumerate(np.linspace(-.5, .14, 9)):
         for x in ((-.1, .1) if i % 2 else (0, -.18, .18)):
@@ -152,7 +152,7 @@ def rareyeti():
 @form('hyena/hyena.glb')
 def rarehyena():
     """The dire matriarch: wine-red and black, a wall of quills on her shoulders, tusks and rings of gold."""
-    R.coat((dict(hue=(12, 45), sat=(.35, 1), val=(.32, 1)), ['1c0408', '64101c', 'a82c28', 'e07848'], .95))
+    R.coat((dict(hue=(12, 45), sat=(.35, 1), val=(.32, 1)), ['16040a', '480c1a', '78202a', 'b4584a'], .95))
     R.swatch('quill', '0c0608', '8c1c34', bands=0); R.swatch('quill2', '14080c', 'f0b870'); R.swatch('gold', '7a4408', 'ffe070'); R.swatch('tusk', '806840', 'fffaf0'); R.glow('eye', (.85, .3, 1), .9)
     R.swell({'Torso3': 1, 'Torso2': .7, 'Neck1': 1, 'Neck2': .8, 'Neck3': .5, 'FrontShoulder.L': .6, 'FrontShoulder.R': .6}, (0, -1.0, 1.5), (1.28, 1.05, 1.2)); R.swell({'Head': 1}, (0, -1.9, 1.62), 1.16)
     for i, y in enumerate(np.linspace(-1.85, .55, 17)):
