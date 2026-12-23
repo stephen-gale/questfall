@@ -727,7 +727,7 @@ export const mods = (s: State) => {
      *  everything you take by `taken`. */
     out: (1 + f(s, 'damage') + lv(s, 'damage')) * levelPower(s.level, s.cls ?? 'knight') * weaponFactor(kit?.rating ?? OWN_RATING, s.level)
       * ((s.player?.rage ?? 0) >= (RAGE.max + f(s, 'rageMax')) / 2 ? 1 + f(s, 'rageDamage') : 1) * STYLE_RISK[style].dealt,
-    taken: STYLE_RISK[style].taken * (close === 'knight' && s.player ? 1 - IDENTITY.close.hurt * (1 - clamp01(1, s.player.hp / s.player.maxHp)) : close === 'paladin' ? 1 - IDENTITY.close.faith : 1),
+    taken: STYLE_RISK[style].taken * (close === 'knight' && s.player ? 1 - IDENTITY.close.grit - (IDENTITY.close.hurt - IDENTITY.close.grit) * (1 - clamp01(1, s.player.hp / s.player.maxHp)) : close === 'paladin' ? 1 - IDENTITY.close.faith : 1),
     speed,
     /** Auto attack: seconds between main-hand (and off-hand) swings, their damage, reach, and the weapon's extras. */
     swingTime: ARPG.swing * auto.speed * wt.speed / speed, swingDamage: auto.damage * wt.speed * (close === 'paladin' ? 1 + IDENTITY.close.zeal : 1),

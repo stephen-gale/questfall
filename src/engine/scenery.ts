@@ -1,5 +1,5 @@
 // The far continents' own scenery (Steve, 2026-12-23: "make sure to add their own scenery"): what stands and grows in each
-// zone in place of its look's, after its WoW zone's pictures. Models: scripts/blender/lm_farland.py. Placed by `farProps` in world.ts.
+// zone in place of its look's, after its WoW zone's pictures. Models: scripts/blender/lm_farland.py and lm_northland.py. Placed by `farProps` in world.ts.
 import type { FarId } from './maps/continents';
 
 type Bit = [kind: string, scale: number];
@@ -42,5 +42,56 @@ export const FAR_SCENERY: Partial<Record<FarId, Scenery>> = {
     rock: [['lm_frock_shadow_a', 1.5], ['lm_frock_shadow_a', 1.2], ['lm_frock_shadow_b', 1.6]], wall: [['lm_frock_shadow_b', 1.1], ['lm_frock_shadow_a', 0.9]], trees: [['lm_ft_charred', 1.3]],
     solid: [['lm_frock_shadow_b', 0.8], ['lm_ft_charred', 1.3], ['lm_ft_charred', 1], ['lm_frock_shadow_a', 0.6]], often: 0.035,
     dress: [['lm_fd_felcrack', 1.1], ['lm_fd_felcrack', 0.8], ['lm_frock_shadow_a', 0.16], ['hw_bone_a', 1.3], ['hw_skull', 1.3], ['lm_frock_shadow_b', 0.25]], dressing: 0.3,
+  },
+  // Northrend's.
+  borean: {
+    rock: [['lm_frock_borean_a', 1.4], ['lm_frock_borean_b', 1.5], ['lm_frock_borean_a', 1.1]], wall: [['lm_frock_borean_b', 1], ['lm_frock_borean_a', 0.8]], trees: [['lm_ft_boreanscrub', 1.5]],
+    solid: [['lm_frock_borean_a', 0.7], ['lm_frock_borean_b', 0.7], ['lm_ft_boreanscrub', 1.3], ['lm_fd_geyser', 1.2]], often: 0.028,
+    dress: [['lm_fd_tundra', 1.3], ['lm_fd_tundra', 1], ['lm_fd_tundra', 1.6], ['bn_pebble', 2.4], ['sn_rock_2', 0.6]], dressing: 0.42,
+  },
+  howlingfjord: {
+    rock: [['lm_frock_fjord', 1.4], ['lm_frock_fjord', 1.1]], wall: [['lm_ft_fjord_a', 1], ['lm_frock_fjord', 0.8], ['lm_ft_fjord_b', 1]], trees: [['lm_ft_fjord_a', 1.2], ['lm_ft_fjord_b', 1.2], ['lm_ft_fjord_a', 1.4]],
+    solid: [['lm_ft_fjord_a', 1.2], ['lm_ft_fjord_b', 1.2], ['lm_ft_fjord_b', 1], ['lm_frock_fjord', 0.5]], often: 0.065,
+    dress: [['lm_fd_bracken', 1.2], ['lm_fd_bracken', 0.9], ['lm_fd_grizfern', 0.9], ['f_rock_2_b', 1.8], ['un_stump', 1.5]], dressing: 0.42,
+  },
+  dragonblight: {
+    rock: [['lm_frock_blight', 1.6], ['lm_frock_blight', 1.3]], wall: [['lm_frock_blight', 0.9], ['lm_ft_blightpine', 1.1]], trees: [['lm_ft_blightpine', 1.4], ['lm_ft_blight', 1.3], ['lm_ft_blightpine', 1.2]],
+    solid: [['lm_ft_blight', 1.3], ['lm_ft_blight', 1], ['lm_fd_dragonrib', 1.3], ['lm_frock_blight', 0.6], ['lm_fd_dragonrib', 1]], often: 0.036,
+    dress: [['lm_fd_dragonclaw', 1.1], ['lm_fd_dragonclaw', 0.8], ['hw_bone_a', 1.4], ['hw_ribcage', 1.7], ['lm_frock_blight', 0.16], ['sn_bush_1', 1.2]], dressing: 0.26,
+  },
+  grizzly: {
+    rock: [['lm_frock_grizzly', 1.6], ['lm_ft_grizzly_b', 1.2], ['lm_frock_grizzly', 1.3]], wall: [['lm_ft_grizzly_b', 1.1], ['lm_frock_grizzly', 0.8], ['lm_ft_grizzly_a', 0.9]], trees: [['lm_ft_grizzly_a', 1.25], ['lm_ft_grizzly_b', 1.3], ['lm_ft_grizamber', 1.3]],
+    solid: [['lm_ft_grizzly_a', 1.25], ['lm_ft_grizzly_a', 1], ['lm_ft_grizamber', 1.3], ['lm_fd_grizlog', 1.2], ['lm_frock_grizzly', 0.6]], often: 0.06,
+    dress: [['lm_fd_grizfern', 1.2], ['lm_fd_grizfern', 0.9], ['lm_fd_bracken', 1], ['un_stump', 1.8], ['lm_frock_grizzly', 0.18]], dressing: 0.45,
+  },
+  zuldrak: {
+    rock: [['lm_frock_zul', 1.5], ['lm_frock_zul', 1.2]], wall: [['lm_ft_zulfrost', 1], ['lm_ft_zulred', 1], ['lm_frock_zul', 0.8]], trees: [['lm_ft_zulred', 1.2], ['lm_ft_zulfrost', 1.2], ['lm_ft_zulred', 1.4]],
+    solid: [['lm_ft_zulred', 1.2], ['lm_ft_zulred', 1], ['lm_ft_zulfrost', 1.1], ['lm_frock_zul', 0.6], ['lm_fd_zulblock', 1.3]], often: 0.042,
+    dress: [['lm_fd_zulblock', 0.8], ['lm_fd_zulvine', 1.1], ['lm_fd_zulvine', 0.8], ['lm_frock_zul', 0.16], ['hw_skull', 1.3]], dressing: 0.28,
+  },
+  sholazar: {
+    rock: [['lm_frock_shol', 1.6], ['lm_frock_shol', 1.3]], wall: [['lm_ft_sholpalm', 1.1], ['lm_ft_shol_a', 0.9], ['lm_frock_shol', 0.8]], trees: [['lm_ft_shol_a', 1.2], ['lm_ft_sholpalm', 1.3], ['lm_ft_shol_a', 1.4]],
+    solid: [['lm_ft_shol_a', 1.2], ['lm_ft_sholpalm', 1.3], ['lm_ft_sholpalm', 1.1], ['lm_frock_shol', 0.45]], often: 0.055,
+    dress: [['lm_fd_sholfern', 1.1], ['lm_fd_sholfern', 0.8], ['lm_fd_sholtorch', 1], ['lm_fd_sholtorch', 0.8], ['lm_fd_sholfern', 1.3]], dressing: 0.5,
+  },
+  stormpeaks: {
+    rock: [['lm_frock_storm', 1.6], ['lm_frock_storm', 1.3], ['lm_frock_storm', 1.8]], wall: [['lm_frock_storm', 0.9], ['lm_ft_storm', 1.2], ['lm_frock_stormice', 1]], trees: [['lm_ft_storm', 1.4], ['lm_ft_storm', 1.7]],
+    solid: [['lm_frock_storm', 0.6], ['lm_ft_storm', 1.4], ['lm_frock_stormice', 0.9], ['lm_ft_storm', 1.1]], often: 0.036,
+    dress: [['lm_fd_stormice', 1.1], ['lm_fd_stormice', 0.8], ['lm_frock_storm', 0.14], ['lm_frock_storm', 0.18], ['sn_bush_1', 1.2]], dressing: 0.24,
+  },
+  icecrown: {
+    rock: [['lm_frock_crown', 1.6], ['lm_frock_crown', 1.3], ['lm_frock_saronite', 1.5]], wall: [['lm_frock_saronite', 1.1], ['lm_frock_crown', 0.9]], trees: [['lm_frock_saronite', 1.2]],
+    solid: [['lm_frock_saronite', 0.9], ['lm_frock_icesheet', 1.1], ['lm_frock_crown', 0.6], ['lm_frock_icesheet', 0.9]], often: 0.038,
+    dress: [['lm_fd_crownpike', 1.1], ['lm_fd_stormice', 0.9], ['lm_frock_icesheet', 0.35], ['hw_skull', 1.3], ['hw_bone_a', 1.3], ['lm_frock_crown', 0.14]], dressing: 0.26,
+  },
+  crystalsong: {
+    rock: [['lm_frock_song', 1.5], ['lm_ft_song_crystal', 1.1], ['lm_frock_song', 1.2]], wall: [['lm_ft_song_crystal', 1], ['lm_ft_song_gold', 1], ['lm_frock_song', 0.8]], trees: [['lm_ft_song_crystal', 1.2], ['lm_ft_song_gold', 1.2], ['lm_ft_song_bare', 1.3]],
+    solid: [['lm_ft_song_gold', 1.2], ['lm_ft_song_crystal', 1.2], ['lm_ft_song_bare', 1.2], ['lm_ft_song_gold', 1], ['lm_fd_songcrystal', 1.8]], often: 0.065,
+    dress: [['lm_fd_songcrystal', 0.8], ['lm_fd_songcrystal', 0.5], ['lm_fd_songgrass', 1.2], ['lm_fd_songgrass', 0.9]], dressing: 0.42,
+  },
+  wintergrasp: {
+    rock: [['lm_frock_grasp', 1.5], ['lm_frock_grasp', 1.2]], wall: [['lm_ft_grasp', 1], ['lm_frock_grasp', 0.8]], trees: [['lm_ft_grasp', 1.2], ['lm_ft_blightpine', 1.3]],
+    solid: [['lm_ft_grasp', 1.3], ['lm_ft_grasp', 1], ['lm_frock_grasp', 0.6], ['lm_fd_siege', 1.4]], often: 0.038,
+    dress: [['lm_fd_siege', 0.8], ['lm_frock_grasp', 0.16], ['hw_bone_a', 1.3], ['sn_bush_1', 1.3], ['hw_ribcage', 1.6]], dressing: 0.24,
   },
 };

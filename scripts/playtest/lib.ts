@@ -14,7 +14,7 @@ const gears: any = {};
 export function gear(cls: ClassId, level: number, style: string, how = 'green') {
   const key = [cls, level, style, how].join(); if (gears[key]) return gears[key];
   const worn: any = {}; let seed = 1234;
-  if (/^set\d$/.test(how)) { let id = 1; for (const k of Object.keys(SETS[0][cls].pieces)) { const it = epicItem(cls, k as any, id++, +how[3] as 0); worn[({ one: 'main', orb: 'quiver' } as any)[k] ?? k] = it; } }
+  if (/^set\d$/.test(how)) { let id = 1; for (const k of Object.keys(SETS[1][cls].pieces)) { const it = epicItem(cls, k as any, id++, +how[3] as 0); worn[({ one: 'main', orb: 'quiver' } as any)[k] ?? k] = it; } }
   for (let n = 0; n < 2500; n++) { let it: any; [it, seed] = rollItem(seed, Math.max(1, level - 2), n + 100, how === 'blue' ? 'blue' : 'green', level, cls);
     if (!usable(cls, it, level)) continue;
     for (const sl of slotsFor(it.kind)) { if (sl === 'off' && style !== 'dual') continue; if (!worn[sl]) { worn[sl] = it; break; } } }
@@ -29,7 +29,7 @@ export function character(cls: ClassId, level: number, style: string, seed: numb
   const s = newGame(seed, zoneSeed(7, at), { level, xp: 0, cls, bounty: true, opened: true, talents: tal(cls, level), kit: gear(cls, level, style, how), ...(cls === 'archer' && level >= 10 ? { pet: 'wolf' } : {}) } as any);
   s.opened = true; setStyle(s, style as any); s.player.hp = s.player.maxHp = mods(s).maxHp; s.player.rage = 0; return s;
 }
-/** What a player going into a rift of this tier would wear: the set the last ten gave (sets.ts), Tier 0.5 going into the first. */
+/** What a player going into a rift of this tier would wear: the set the ten before gave, by its place in EPIC.budget; Tier 0 going into the first. */
 export const bestFor = (tier: number) => `set${tier < 5 ? 0 : tier <= 10 ? 1 : tier <= 20 ? 2 : tier <= 30 ? 3 : 4}`;
 const D = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.z - b.z);
 const bad = (n: unknown) => typeof n === 'number' && !Number.isFinite(n);

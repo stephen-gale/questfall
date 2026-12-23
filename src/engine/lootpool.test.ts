@@ -16,7 +16,7 @@ describe('loot pools hold only usable items', () => {
   });
 });
 
-/** All of Tier 0.5 held, so blues are any (from level 50 they're its pieces till then). */
+/** All of Tier 0 held, so blues are any (from level 50 they're its pieces till then). */
 const all = Object.fromEntries((['head', 'shoulders', 'chest', 'hands', 'legs', 'feet', 'one', 'shield', 'two', 'ranged', 'quiver', 'orb'] as ItemKind[]).map(k => [k, 6]));
 
 // Drops once stopped at item level 30, the cap before 60.
@@ -46,8 +46,8 @@ it('an epic off a set is a blue with more points at any level, and not a set pie
   expect(isSetPiece(epicItem('mage', 'chest', 1))).toBe(true);
 });
 
-// Steve 2026-12-23: "tier 0.5 being the 50-60 set".
-it('from level 50 each blue is a piece of the class’s Tier 0.5 it lacks, till it has them all', () => {
+// Steve 2026-12-23: "50-60: tier 0".
+it('from level 50 each blue is a piece of the class’s Tier 0 it lacks, till it has them all', () => {
   for (const cls of CLASSES) {
     const kinds = Object.keys(SETS[0][cls].pieces) as ItemKind[], have: Partial<Record<ItemKind, number>> = {}; let seed = 11, it: Item;
     for (let k = 0; k < kinds.length; k++) { [it, seed] = rollItem(seed, 48, k, 'blue', 50, cls, have); expect([setOf(it), setTier(it), it.rarity]).toEqual([cls, 0, 'blue']); expect(have[it.kind]).toBeUndefined(); have[it.kind] = heldBracket(it); }
