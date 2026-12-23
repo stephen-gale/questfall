@@ -700,7 +700,8 @@ MODELS.folk_mage_human = { src: mob('mage'), drop: UNARMED.filter(n => n !== '2H
 // 2026-12-18 ask; the guard keeps his sword.
 const TOWNSFOLK = { human: ['man', 'worker', 'cook', 'elder', 'guard', 'goodwife', 'woman', 'lady', 'lass'], dwarf: ['worker', 'man', 'goodwife', 'woman'],
   gnome: ['man', 'cook', 'lass', 'woman'], nightelf: ['elder', 'man', 'lady', 'woman'] };
-// The rare elites' own forms (scripts/blender/rares.py, src/engine/rares.ts): each built as the mob it's of, with its clips.
+// The rare elites' bodies (scripts/blender/rares.py): each built as the mob it's of, with its clips. Only rareogre and rarehyena are
+// in the game; the rest are kept aside (docs/rares.md).
 const RARES = { rarecrocolisk: 'crocolisk', rarebasilisk: 'basilisk', rarecrab: 'crab', rareturtle: 'turtle', rarespider: 'spiderlurker', rareraptor: 'raptor', raregorilla: 'gorilla', rareyeti: 'yeti', rarehyena: 'hyena', rarescorpid: 'scorpid', rareooze: 'ooze', rarethunderlizard: 'thunderlizard',
   rarewolf: 'wolf', rareboar: 'boar', rarebear: 'bear', rarelion: 'lion', rarevulture: 'vulture', raremurloc: 'murloc', rarekobold: 'kobold', raretrogg: 'trogg', rarezombie: 'zombie', rareskeleton: 'minion', rarebanshee: 'banshee', rareelemental: 'rockelemental',
   raresatyr: 'satyr', rarefurbolg: 'furbolg', rarenaga: 'naga', rareharpy: 'harpy', rareghoul: 'ghoul', rareogre: 'ogre', rareworg: 'worg', rarefelhound: 'felhound', raresilithid: 'silithid', raretreant: 'treant', raregoblin: 'goblin', rarecentaur: 'centaur',

@@ -1060,7 +1060,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   chasing you, or going home after, crosses a road.
   Pull one and only it comes, unless another of its area has wandered within **5 m** of it (WoW's social pull: that one
   comes too, and any within 5 m of it). Each comes back by itself 45 s after it falls, once you're 52 m off. A lone one
-  drops a green **0.3 ×** as often as a camp did, and is a rare elite 0.3 × as often; the cheer (and the achievement's
+  drops a green **0.3 ×** as often as a camp did; the cheer (and the achievement's
   camp cleared) is for clearing a whole area. Lone wanderers get no tents or campfire.
 
 ## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle, the pirate cove, the red canyons, Moonwood and the Plaguelands
@@ -2339,67 +2339,76 @@ finish the quest. Its card shows a Wanted poster with his name. One in three of 
 footpads) carry a torch as well.
 
 ## Rare elites
-Steve, 2026-12-15: a camp waking has a **5%** chance (`RARE.chance`) that one of its mobs (not a boss or his guards, nor a
-beast that leaves you be unless its kind has a form of its own, below) is a **rare elite**: a name of its own ("Gorefang", "Old Vicejaw"…), **1 level** above the rest,
-**3×** the health and **1.35×** the blows, drawn **1.2×** bigger, with a **silver** winged frame on its portrait (as WoW's
-rares; bosses' are gold); no banner or map mark gives it away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in ten an epic instead).
-Which camps hold one is decided as the zone is laid out (and again each time a cleared camp comes back), from numbers of
-its own.
+Steve, 2026-12-15, and 2026-12-23 ("There needs to be some logic behind it"): every **rare elite** is one of WoW's own rares or named elites, in
+the zone it's from, in its picture's colours, its name a letter or a word off WoW's (all of them: `docs/rares.md`; `ZONE_RARES` in
+`src/engine/rareList.ts`). A zone whose original has none has none. As a zone is laid out each of its rares is about **half** the time
+(`RARE.up`), at most **4** at once (`RARE.most`), each standing in for one of its kind in one of its camps, never at a boss's lair;
+once a camp is cleared, one that isn't about may be in it when it comes back. In a Nether Rift each is about three times as often.
 
-**Forms of their own** (2026-12-23; `RARE_FORMS` in `src/engine/rares.ts`, models by `scripts/blender/rares.py`, pictures in `docs/rares.md`):
-a rare of one of these kinds is its family's matriarch, elder or giant, a third bigger than its kind, with moves between its
-blows as a guardian has. Where a camp has one of these kinds and others, the rare is one of these.
+A rare is **1 level** above the rest, with **3×** the health and **1.35×** the blows, a third bigger than its kind, with a **silver** winged
+frame on its portrait (as WoW's rares; bosses' are gold), and moves between its blows as a guardian has, by its kind. No banner or map mark gives it
+away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in ten an epic instead).
 
-| Rare | Of | Names | Moves |
-|---|---|---|---|
-| `rarecrocolisk` | crocolisk | Old Spearback, Gravewater, Palejaw | Lunge, Tail Sweep |
-| `rarebasilisk` | basilisk | Mother Shardspine, Gloomgaze, Violetta the Unblinking | Crystal Burst |
-| `rarecrab` | crab | The Reef King, Barnaclaw, Old Pinch | Crushing Claw |
-| `rareturtle` | turtle | Slabshell, Grandfather Tide, Cragback | Withdraw, Shell Slam |
-| `rarespider` | spiderlurker | Mother Skitter, The Egg-Bearer, Broodmother Nyx | Hatch, Venom Spit |
-| `rareraptor` | raptor, velociraptor | Mother Plumecrest, Redbonnet, Quillscream | Pounce, Shrill Cry |
-| `raregorilla` | gorilla, silverback | Chainbreaker, Old Emberback, Thunderfist | Thunderclap, Chest Pounding |
-| `rareyeti` | yeti | Grandfather Rime, Ramhorn, Hoarbeard | Horn Rush, Icefall |
-| `rarehyena` | hyena | Mother Cackle, Goldring, Quillmane | Pounce, Cackling Frenzy |
-| `rarescorpid` | scorpid | Twinsting, Obsidian Nettle, The Glass Reaver | Burning Venom, Twin Sting |
-| `rareooze` | ooze, tarooze, jadeooze | The Glutton, Swallowall, Old Digest | Engulf, Digest |
-| `rarethunderlizard` | thunderlizard | Skysplitter, Old Stormcrown, Boltspine | Lightning Bolt, Thunderstomp |
-| `rarewolf` | wolf, canyonwolf, silvermane | Winterhowl, Old Whitefang, The Pale Hunter | Pounce, Freezing Howl |
-| `rareboar` | boar | Fourtusk, Lord Truffle, Goldsnout | Goring Rush, Seeing Red |
-| `rarebear` | bear | Old Mossback, Toadstool, Grandmother Bramble | Ground Slam, Regrowth |
-| `rarelion` | lion, lioness | Snowmane, Sabrejaw, The White Mist | Leap, Mighty Roar |
-| `rarevulture` | vulture, roc | Stormplume, Cloudshadow, Azure Talon | Swoop, Wing Buffet |
-| `raremurloc` | murloc | King Glubgurgle, Old Milk-Eye, Mrrgl the Crowned | Aaaaaughibbrgubugbugrguburgle!, Tidal Sweep |
-| `rarekobold` | kobold | Boss Tallowback, Ninewicks, Overseer Snub | Hot Wax, Get back to work! |
-| `raretrogg` | trogg | Boss Grumgosh, Crystalgut, Ogmosh the Deep | Boulder Slam |
-| `rarezombie` | zombie | Here Lies Tom, Digger Mortlock, The Unburied | Bursting Boils, Rise Again |
-| `rareskeleton` | minion | Warlord Redbone, Captain Marrow, The Crimson Oath | Death March, Reaping Arc |
-| `rarebanshee` | banshee | The Thorn Queen, Lady Mourncrown, Isolde the Bereft | Heartache, Wail of the Queen |
-| `rareelemental` | rockelemental | The Green Hill, Mosscrown, Old Bedrock | Earthquake, Take Root |
-| `raresatyr` | satyr, satyrrogue | Prince Mirthless, Lord Velvethorn, The Laughing Prince | Fel Fire, Cruel Revels |
-| `rarefurbolg` | furbolg | Chief Thunderpaw, High Chief Tallpole, Old Honeyjaw | War Stomp, To me, my tribe! |
-| `rarenaga` | naga | Lord Sharaz, Prince Undertow, Vashkar the Drowner | Forked Lightning, Riptide |
-| `rareharpy` | harpy | Matriarch Palewing, Sister Shrike, Sorrowfeather | Swoop, Sisters! |
-| `rareghoul` | ghoul | Gorecrow, The Shackled Hunger, Ripjaw the Unfed | Frenzied Leap, Ravenous |
-| `rareogre` | ogre | Lord Bonegut, Overlord Mugg, Big Chief Thud | Mighty Smash, Me Mad Now |
-| `rareworg` | worg | Packlord Redmaw, Chainfang, Old Bonecollar | Savage Pounce, Howl of the Pack |
-| `rarefelhound` | felhound | Magebane, Runegorger, The Fourfold Hunger | Devour Magic, Fel Eruption |
-| `raresilithid` | silithid, silithidreaver | Clutchmother Zizzik, The Gilded Hive, Queen Amberchitin | Hatch, Acid Spit |
-| `raretreant` | treant | Grandfather Blossom, The Blooming Elder, Evernight | Uproot, New Leaf |
-| `raregoblin` | goblin | Supervisor Boomsprocket, Rocketback Rix, Foreman Kaboom | Rocket Boost, Overpressure |
-| `rarecentaur` | centaur, centaurbrute | Khan Palehoof, Khan of the Two Banners, Warlord Gharrak | Trample, Great Cleave |
-| `raregnoll` | gnoll, gnollbrute | Alpha Redscruff, Jawcracker, Big Yellowtooth | Rending Sweep, Pack, to me! |
-| `rarequilboar` | quilboar | Bannerback Grunk, Captain Thorntusk, Old Goldhide | Tusk Rush, Bursting Quills |
-| `rareorc` | orc | Warlord Cinderjaw, Overlord Karnok, Emberhelm | Warpath, Ember Cleave |
-| `raretroll` | troll, trollaxe, foresttroll, foresttrollaxe, sandtroll | Zanzul the Masked, Jinrakka, Whitecrest Zulbo | Berserker Leap, Berserk |
-| `rareabomination` | abomination, abomspewer | Uncle Hooks, The Leftovers, Big Bluebelly | Bile Burst, Play Rough |
-| `rarecryptfiend` | cryptfiend | Overseer Azjolek, The Skull-Weaver, Goldmandible | Crypt Venom, Locust Swarm |
-| `raregargoyle` | gargoyle | Stillwatch, Mosswing the Patient, Old Rainspout | Stone Slumber, Falling Statue |
-| `rareshredder` | shredder | ZT:7, Prototype Bitey, The Lumbermaster 3000 | Full Throttle, Twin Saws |
-| `rarewaterelemental` | waterelemental | Duke Fathom, The Coral Regent, Lady Brinewake | Pressure Jet, Undertow |
-| `raremakrura` | makrura, makrurabrute | Clawlord Snipperax, Barnabrood, The Purple Pinch | Shearing Claw, Harden Shell |
-| `rareimp` | imp | Pilferin, King Nibs, Snickerwick | Stolen Spell, Friends! |
-| `raremoonkin` | moonkin | Moonhorn, Hootsworth the Wise, Silverbough | Moonfire, Falling Stars |
+| Kind | Moves |
+|---|---|
+| basilisk | Crystal Burst |
+| turtle | Withdraw, Shell Slam |
+| spiderlurker, spider | Hatch, Venom Spit |
+| raptor, velociraptor | Pounce, Shrill Cry |
+| gorilla | Thunderclap, Chest Pounding |
+| yeti | Horn Rush, Icefall |
+| hyena | Pounce, Cackling Frenzy |
+| scorpid | Burning Venom, Tail Lash |
+| ooze, tarooze, jadeooze | Engulf, Digest |
+| thunderlizard | Lightning Bolt, Thunderstomp |
+| wolf, canyonwolf, silvermane | Pounce, Freezing Howl |
+| boar | Goring Rush, Seeing Red |
+| bear, plaguebear | Ground Slam, Regrowth |
+| lion, lioness | Leap, Mighty Roar |
+| vulture | Swoop, Wing Buffet |
+| murloc, tideseer | Aaaaaughibbrgubugbugrguburgle!, Tidal Sweep |
+| kobold, rockcaller | Hot Wax, Get back to work! |
+| trogg | Boulder Slam |
+| zombie, vargul | Bursting Boils, Rise Again |
+| minion, brute, skelmage | Death March, Reaping Arc |
+| banshee | Heartache, Death Wail |
+| rockelemental | Earthquake, Take Root |
+| satyr, satyrcaster | Fel Fire, Cruel Laughter |
+| furbolg, deadfurbolg | War Stomp, To me, my tribe! |
+| naga | Forked Lightning, Riptide |
+| harpy | Swoop, Sisters! |
+| ghoul | Frenzied Leap, Ravenous |
+| ogre, ogremage | Mighty Smash, Me Mad Now |
+| worg | Savage Pounce, Howl of the Pack |
+| silithid, silithidreaver, silithidwasp | Hatch, Acid Spit |
+| goblin | Rocket Boost, Goblin Dynamite |
+| centaur | Trample, Great Cleave |
+| gnoll, gnollbrute | Rending Sweep, Pack, to me! |
+| quilboar | Tusk Rush, Bursting Quills |
+| orc | Warpath, Great Cleave |
+| foresttroll, foresttrollaxe, sandtroll, icetroll, mosscannibal | Berserker Leap, Berserk |
+| abomination | Bile Burst, Play Rough |
+| cryptfiend | Crypt Venom, Locust Swarm |
+| gargoyle | Stone Slumber, Falling Statue |
+| waterelemental | Pressure Jet, Undertow |
+| makrura | Shearing Claw, Harden Shell |
+| imp | Fire Bolt, Friends! |
+| owlbeast | Moonfire, Falling Stars |
+| trollhexer, foresttrollhexer, sandtrollhexer | Hex Bolt, Healing Ward |
+| nagacaster, valkyr, airelemental | Lightning Bolt, Whirling Gust |
+| earthcaller | Rock Shard, Earth Spike |
+| necromancer, duskdoomsayer, worgencaster | Shadow Bolt, Curse of Agony |
+| inquisitor, firebinder, succubus | Fire Blast, Flamestrike |
+| wyrmkin | Dragonfire Bolt, Dragon's Breath |
+| scalebane | Dragon's Breath, Lunge |
+| golemling, infernal | Inferno, Hurl Flame |
+| crusader, footpad, woodbandit, ironguard, gnome, vrykul, vrykulmaiden, lostone, tauren, worgen | Rush, Cleave |
+| bat, owl, hippogryph, wyvern | Dive, Wing Buffet |
+| strider, zhevra, mammoth, rhino | Trample, Stomp |
+| frostsaber | Pounce, Feral Rage |
+| borer | Burrowing Quake, Acid Spit |
+| giant, wargolem | Ground Slam, Lumbering Charge |
+| bogbeast, fencreeper | Entangling Roots, Regrowth |
 
 ## Rival adventurers
 **Out of the game for now** (Steve, 2026-12-23): `RIVAL.on` in `tuning.ts` is false, which also hides the ranks and their

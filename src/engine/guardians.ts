@@ -4,7 +4,7 @@
 // spawnBoss). Every zone's guardian, built or not, and the pictures each was made from: docs/guardians.md.
 import type { EnemyDef, EnemyType } from './tuning';
 import type { ZoneId } from './maps/zones';
-import { RARE_FORMS, rareForm } from './rares';
+import { rareMoves } from './rares';
 import { isRival, rivalMoves, type Rival, type RivalType } from './rivals';
 
 /** A guardian's signature move, used between blows. None needs a quick thumb: the area ones hit once and are paid for in
@@ -470,7 +470,7 @@ export const guardianOf = (t: EnemyType): Guardian | undefined => GUARDIANS[t as
 /** A pack leader's one great blow (LEADER, tuning.ts). */
 export const LEADER_MOVES: GuardianMove[] = [{ kind: 'nova', name: 'Crushing Blow', look: 'blood', every: 9, time: 2.2, radius: 3.4, hit: 3 }];
 /** An enemy's own signature moves, if it has any. */
-export const movesFor = (e: { type: EnemyType; lead?: true; rare?: string; rival?: Rival }): GuardianMove[] | undefined => { const f = e.rare ? rareForm(e.type) : undefined; return f ? RARE_FORMS[f].moves : e.lead ? LEADER_MOVES : e.rival && isRival(e.type) ? rivalMoves(e.type, e.rival.race) : movesOf(e.type); };
+export const movesFor = (e: { type: EnemyType; lead?: true; rare?: string; rival?: Rival }): GuardianMove[] | undefined => (e.rare ? rareMoves(e.type) : undefined) ?? (e.lead ? LEADER_MOVES : e.rival && isRival(e.type) ? rivalMoves(e.type, e.rival.race) : movesOf(e.type));
 export const movesOf = (t: EnemyType): GuardianMove[] | undefined => guardianOf(t)?.moves ?? OLD_BOSSES[t];
 /** A zone's guardian, if he's built. */
 export const guardianIn = (k: string): GuardianId | undefined => GUARDIAN_IDS.find(g => GUARDIANS[g].zone === k);

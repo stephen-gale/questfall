@@ -60,12 +60,10 @@ export const NODE = { scout: 12, reach: 3.2, alarm: 16, spare: 2, gap: 3.5, ring
  *  the health and `damage` × the blows of his kind, drawn `size` × bigger; his guard one of the zone's own, at its level.
  *  He stands at his landmark as you come within CAMP.wake of it, and goes once you're CAMP.sleep away and he's unhurt. */
 export const WANTED = { levels: 1, hp: 2.4, damage: 1.25, size: 1.1 };
-/** Rare elites (Steve, 2026-12-15): a camp waking has `chance` of one of its mobs (not a boss or his guards, nor a
- *  passive beast) being a rare: its own name, `levels` above the rest, `hp` × the health and `damage` × the blows,
+/** Rare elites (Steve, 2026-12-15; WoW's own, each in its own zone, 2026-12-23: rares.ts): each is about `up` of the time as a
+ *  zone is laid out, `most` at once: its own name, `levels` above the rest, `hp` × the health and `damage` × the blows,
  *  drawn `size` × bigger, a silver winged frame; it always drops a blue (or the odd epic), and at level 60 is likelier to drop a piece of your epic set (EPIC.rare). */
-export const RARE = { chance: 0.05, levels: 1, hp: 3, damage: 1.35, size: 1.2,
-  names: ['Gorefang', 'Old Vicejaw', 'Ashmaw', 'Gnarlhide', 'Bloodscar', 'Thornclaw', 'Grimtusk', 'Mournhowl', 'Sludgeback', 'Ironjaw', 'Duskreaver', 'Rotbelly',
-    'Scarhide', 'Blackmaw', 'Stonegrip', 'Venomspite', 'Ragehorn', 'Hollowgaze', 'Frostmane', 'Cinderjaw', 'Mirescale', 'Bonegnaw', 'Skullsplitter', 'Nightfang'] };
+export const RARE = { up: 0.5, most: 4, levels: 1, hp: 3, damage: 1.35, size: 1.33 };
 /** Rival adventurers (rivals.ts, updateRival in sim.ts): from `level`, out in the wild zones (never a dungeon or
  *  rift), one comes for you after so many metres on foot or horse with nothing fighting you: `first` the first time,
  *  `every` (from, to) after. He comes running from `ahead` m off, out of sight, once nothing stands within `clear` m of you
@@ -139,7 +137,7 @@ export const WANDER = { radius: 7, near: 0.35, speed: 1.1, wait: 2.5, waitMore: 
  *  as often as a camp did, and turns out a rare elite `rare` × as often; the area's cheer is for clearing all of it.
  *  An area a quest is done in has at least `quest` × the kills it needs on average (its need over its drop chance), so
  *  clearing the one area once nearly always does it (Steve, 2026-12-18): more than `count` where a quest asks for it. */
-export const SPREAD = { quest: 1.25, count: 10, gap: 18, reach: 30, round: 1.5, walk: 120, lair: 18, link: 5, wander: 4, loot: 0.3, rare: 0.3, few: 3 }; // (few: an area left with this many camps or fewer by its neighbours is filled again, closer in)
+export const SPREAD = { quest: 1.25, count: 10, gap: 18, reach: 30, round: 1.5, walk: 120, lair: 18, link: 5, wander: 4, loot: 0.3, few: 3 }; // (few: an area left with this many camps or fewer by its neighbours is filled again, closer in)
 export const CAMP = { wake: 50, sleep: 65, /* (Last Stand: the high camera sees ~35 m round you; was 90, 110) */ aggro: 7.5, leash: 22, respawn: 60, jitter: 0.25, rise: 1.2 }; // (wake: far off, out in the haze, so camps are already standing there when they come into view; Steve 2026-12-17 wanted mobs seen from further: 48 → 90 m) // respawn: s after it was killed that each enemy comes back on its own spot, wherever you are (Steve, 2026-12-17: by time, not distance), give or take `jitter` of it; one coming back in sight rises out of the ground over `rise` s
 /** Bodies (Steve, 2026-12-17, as WoW): one with quest items in it lies till you loot it; Loot within `reach` of one takes
  *  every such body within `aoe` (AoE loot). A body with nothing in it (or looted) is done with after `fade` s: the
