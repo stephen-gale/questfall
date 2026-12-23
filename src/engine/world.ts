@@ -103,7 +103,7 @@ const KINDS: ZoneKind[] = [...FIRST, ...([
   'teldrassil', 'darkshore', 'durotar', 'mulgore', 'thousandneedles', 'desolace', 'dustwallow', 'silithus', 'moonglade',
   'ragefire', 'wailingcaverns', 'shadowfang', 'blackfathom', 'stockade', 'gnomeregan', 'razorfenkraul', 'scarletgraveyard', 'scarletlibrary', 'scarletarmoury', 'scarletcathedral', 'razorfendowns',
   'uldaman', 'zulfarak', 'maraudon', 'sunkentemple', 'blackrockdepths', 'lowerblackrock', 'upperblackrock', 'diremauleast', 'diremaulwest', 'diremaulnorth', 'stratholmeliving', 'stratholmedead',
-  'glassworks', 'hushedeyrie', 'latetemple', 'borrowedcity', 'holdfast',
+  'town', 'town', 'town', 'town', 'town', // (five zones since taken out: their places kept, so those after keep their seeds)
 ] as ZoneKind[]), ...FAR_ORDER];
 /** A zone's seed is the run's seed plus its place in KINDS times this (the run's seeds stay under it), so everything
  *  that takes a world seed (scenery, collisions, the view) works on whichever zone you're in. */
@@ -427,6 +427,20 @@ export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: C
       if (!done) fails++;
     }
   }
+  // An area its neighbours crowded out (the plains' worgs had nowhere to stand, though the board still asked for their
+  // pelts: the bot playtest, 2026-12-23): filled too, further out and closer to the others than usual. Last, and with
+  // numbers of its own, so every other camp keeps its spot and id.
+  let s2 = (seed ^ 0x2c1b3c6d) >>> 0;
+  const r2 = () => { let v: number; [v, s2] = rand(s2); return v; };
+  for (const [area, homes] of homesOf) {
+    const mine = out.filter(c => c.area === area);
+    if (homes[0].lone || mine.length > SPREAD.few) continue;
+    for (let n = mine.length, tries = 0; n < SPREAD.count && tries < 600; tries++) {
+      const home = homes[n % homes.length], a = r2() * Math.PI * 2, d = Math.sqrt(r2()) * SPREAD.reach * (1 + tries / 300), p = { x: home.x + Math.cos(a) * d, z: home.z + Math.sin(a) * d };
+      if (!ok(p, home) || out.some(o => Math.hypot(o.x - p.x, o.z - p.z) < SPREAD.gap * 0.55)) continue;
+      out.push({ id: 0, x: p.x, z: p.z, enemies: [home.enemies[n % home.enemies.length]], tier: home.tier, ...(home.cave ? { cave: true } : {}), area }); n++;
+    }
+  }
   return out.map((c, n) => ({ ...c, id: n + 1 }));
 }
 
@@ -474,6 +488,13 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   if (cave.farm) farmFields(seed, cave, [lair, yard], siteCells, siteClear);
   // (Murlocs only by the water: Steve, 2026-12-17.)
   const shore = shoreOf(cave);
+  // (A water-side area with no shore in reach of any of its spots: they move to the nearest shore, a few cells apart.)
+  for (const area of new Set(camps.map(c => c.area))) {
+    const mine = camps.filter(c => c.area === area), cells = [...shore].map(k => { const [cx, cz] = k.split(',').map(Number); return { k, x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL }; });
+    if (!mine[0].enemies.some(e => BY_WATER.includes(e)) || mine.some(c => cells.filter(q => cave.open.has(q.k) && Math.hypot(q.x - c.x, q.z - c.z) < SPREAD.reach).length > 12)) continue;
+    const free = cells.filter(q => cave.open.has(q.k) && !cave.water.has(q.k) && !cave.lava.has(q.k) && !cave.road?.has(q.k) && !siteClear.has(q.k) && !nearYard(yard, q) && !nearPass(q));
+    for (const c of mine) { const to = free.filter(q => mine.every(o => o === c || Math.hypot(o.x - q.x, o.z - q.z) > 3 * CELL)).reduce<Vec | null>((b, q) => (!b || Math.hypot(q.x - c.x, q.z - c.z) < Math.hypot(b.x - c.x, b.z - c.z) ? q : b), null); if (to) { c.x = to.x; c.z = to.z; } }
+  }
   // How far each cell round a spot is on foot (m), out to SPREAD.walk (Infinity past it).
   const bx = L.box.cx0 - 1, bz = L.box.cz0 - 1, bw = L.box.cx1 - bx + 2, bh = L.box.cz1 - bz + 2, dry = new Uint8Array(bw * bh);
   for (const k of cave.open) { const [cx, cz] = k.split(',').map(Number); if (cx > bx && cz > bz && cx < bx + bw - 1 && cz < bz + bh - 1 && !cave.lava.has(k)) dry[(cz - bz) * bw + cx - bx] = 1; }
@@ -498,7 +519,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     if (home.enemies.some(e => BY_WATER.includes(e)) && !shore.has(k)) return false;
     // (Nor through a wall: a spot close by in a straight line but a long way round on foot is another room's.)
     if (onFoot(home, p) > Math.hypot(home.x - p.x, home.z - p.z) * SPREAD.round + 2 * CELL) return false;
-    return [lair, ...L.captains].every(b => Math.hypot(b.x - p.x, b.z - p.z) > SPREAD.lair);
+    return Math.hypot(lair.x - p.x, lair.z - p.z) > SPREAD.lair;
   });
   // (The roads in are walked by those just come up to the zone's level (Steve, 2026-12-18: "level 16 spiders on the path
   // to the town"; "just roads into the zones city to have easy mobs... roads out can be hard"): whoever stands near the
@@ -508,8 +529,6 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   const byWay = (c: CampDef) => !c.boss && !!way?.size && nearRoad(way, c, WAY_IN.reach);
   const wild = new Set(spread.filter(c => c.lone && c.area !== undefined && byWay(c)).map(c => c.area));
   const placedCamps = way?.size ? spread.map(c => c.tier > 0 && (byWay(c) || (c.lone && wild.has(c.area))) ? { ...c, tier: 0 } : c) : spread;
-  // (A raid's captains, each a camp of one after all the rest, so the others keep their ids.)
-  for (const c of L.captains) placedCamps.push({ id: placedCamps.length + 1, x: c.x, z: c.z, enemies: [c.who], tier: 3, boss: true, cave: true });
   // The settlement where you land (its gates toward its passes: Steve 2026-12-17), the flight master inside; a dungeon's,
   // a camp of tents at its way in.
   const town = layTown(r, yard, L.gates.map(g => ({ side: g.side, toward: g.toward })), SETTLEMENT.wide, SETTLEMENT.deep, map.dungeon ? 'camp' : 'settlement', [0, 1, 2].map(k => giverOf(kind, k).look), !!WALLED[kind], SETTLES[kind]);

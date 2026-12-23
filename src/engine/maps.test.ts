@@ -4,7 +4,6 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { MAPS, OPPOSITE, mapRows } from './maps';
 import { FAR, FAR_LEVEL, FAR_ORDER } from './maps/continents';
-import { RAID_IDS } from './maps/zones';
 import { SETTLES } from './settlements';
 import { BY_WATER, CELL, WORLD, ZONES, dungeonAt, standable, zone, zoneAreas, zoneKind, zoneSeed, type Zone, type ZoneKind } from './world';
 import { chestSpots } from './chests';
@@ -27,9 +26,9 @@ const reach = (from: string, ok: (k: string) => boolean, diagonal = false) => {
 };
 const lay = (k: ZoneKind): Zone => zone(zoneSeed(7, k));
 
-test('every vanilla zone and dungeon is a zone, 40 and 26 (Steve, 2026-12-23), and the raids', () => {
-  expect(ZONES).toHaveLength(66 + RAID_IDS.length + FAR_ORDER.length);
-  expect(ZONES.filter(k => MAPS[k].dungeon && !(k in FAR))).toHaveLength(26 + RAID_IDS.length);
+test('every vanilla zone and dungeon is a zone, 40 and 26 (Steve, 2026-12-23)', () => {
+  expect(ZONES).toHaveLength(66 + FAR_ORDER.length);
+  expect(ZONES.filter(k => MAPS[k].dungeon && !(k in FAR))).toHaveLength(26);
   expect(Object.keys(ZONE_LEVEL).sort()).toEqual([...ZONES].sort()); // (every one with its level)
   expect(new Set(ZONES.map(k => MAPS[k].name)).size).toBe(ZONES.length); expect(new Set(ZONES.map(k => MAPS[k].sett)).size).toBe(ZONES.length);
 });
@@ -185,13 +184,17 @@ describe.each(ZONES)('%s', k => {
       return { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL, far };
     }));
     // (The cove's sea folk aside: their spots are moved out into the shallows as it's laid out, `coveDressing`.)
-    for (const c of z.camps) if (c.area !== undefined && !c.boss && !(m.look === 'cove' && ['tentacle', 'naga', 'waterelemental'].includes(m.pockets[c.area][0]))) expect(rounds[c.area].some(h => (h.far.get(key(c)) ?? Infinity) <= Math.hypot(h.x - c.x, h.z - c.z) * SPREAD.round + 2 * CELL), `${c.enemies[0]} ${Math.round(c.x)},${Math.round(c.z)}`).toBe(true);
+    // (Nor an area moved whole, its own spots cut off: layMap.)
+    const cut = (area: number) => m.pockets[area][3].every(([hx, hy]) => !d.open.has(`${hx + d.box.cx0},${hy + d.box.cz0}`));
+    for (const c of z.camps) if (c.area !== undefined && !c.boss && !cut(c.area) && !(m.look === 'cove' && ['tentacle', 'naga', 'waterelemental'].includes(m.pockets[c.area][0]))) expect(rounds[c.area].some(h => (h.far.get(key(c)) ?? Infinity) <= Math.hypot(h.x - c.x, h.z - c.z) * SPREAD.round + 2 * CELL), `${c.enemies[0]} ${Math.round(c.x)},${Math.round(c.z)}`).toBe(true);
   });
   test('its mobs: off the roads and out of the settlement, murlocs by water, enough for its quests', () => {
     for (const c of z.camps) expect(d.road!.has(key(c)), `${c.enemies[0]} ${Math.round(c.x)},${Math.round(c.z)}`).toBe(false);
     for (const c of z.camps) if (BY_WATER.includes(c.enemies[0])) { const [x, y] = key(c).split(',').map(Number); let wet = false; for (let dx = -6; dx <= 6; dx++) for (let dy = -6; dy <= 6; dy++) if (d.water.has(`${x + dx},${y + dy}`) || d.deep.has(`${x + dx},${y + dy}`)) wet = true; expect(wet, c.enemies[0]).toBe(true); }
     const s = newGame(5, zoneSeed(5, 'town')), qs = zoneQuests(s, k).filter(killQuest), areas = zoneAreas(zoneSeed(5, k));
     expect(qs.length).toBeGreaterThanOrEqual(2); // (the Scarlet cathedral's: slay the Scarlets, or take their insignia)
+    // (And standing there, not only on the map's list: Elwin Forest's worgs were crowded out, their quests still given.)
+    for (const q of qs) expect(z.camps.filter(c => c.enemies.some(e => q.from.includes(e))).length, q.id).toBeGreaterThanOrEqual(3);
     for (const q of qs) expect(Math.max(...areas.map(a => a.filter(e => q.from.includes(e)).length)), q.id).toBeGreaterThanOrEqual(q.need / q.chance);
   });
 });
