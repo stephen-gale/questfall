@@ -138,7 +138,7 @@ const KIND: Record<string, [VoiceFamily, number]> = Object.fromEntries([
   ...F('bug', 'borer', 0.65),
   ...F('bug', 'cryptfiend grub grubdevourer', 0.8),
   ...F('bear', 'gorilla silverback plaguebear', 0.95),
-  ...F('boar', 'plagueboar', 0.9),
+  ...F('boar', 'plagueboar', 0.9), ...F('boar', 'warboar', 0.8),
   ...F('dog', 'plaguehound', 0.8),
   ...F('ooze', 'tarbeast bogbeast fencreeper', 0.7),
   // The rival adventurers, by their people (rivals.ts).

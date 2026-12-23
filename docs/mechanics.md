@@ -318,6 +318,8 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Never Forget | collect | 5 elek tusks | Wild Eleks (%s) | 70% | 260 |
   | Light Fingers | collect | 10 windroc feathers | Windroc Hunters (%s) | 60% | 260 |
   | Now You See It | collect | 8 warp scales | Warpstalkers (%s) | 60% | 260 |
+  | Pigs in Plate | collect | 8 boar plates | Agam'arr War Boars (Razorfen Krall) | 60% | 260 |
+  | Bottle the Glow | collect | 8 mana essences | Leyline Mana Wyrms (Netherstorms, Dragonsblight) | 60% | 260 |
   | Bright Sparks | collect | 8 ray bulbs | Netherskate Rays (%s) | 60% | 260 |
   | Scale of the Problem | collect | 6 nether scales | Nether-Wing Drakes (%s) | 60% | 260 |
   | Dust to Dust | collect | 10 bright spores | Spore Bats (%s) | 65% | 260 |
@@ -327,7 +329,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Empty Suits | collect | 8 revenant plates | revenants (%s) | 60% | 260 |
   | Blade and Switch | collect | 8 runeblade shards | Acheris Death Knights (%s) | 60% | 260 |
   | Round the Bend | collect | 6 frosthorn horns | Frosthorn Rams (%s) | 70% | 260 |
-  | Feather in Your Cap | collect | 10 stormcrest feathers | Stormcrest Eagles (%s) | 60% | 260 |
+  | Feather in Your Cap | collect | 10 eagle feathers | Highcrag Eagles (the Stormy Peaks, Grizzled Hills, Howling Fjords, Sholozar Basin, the Borean coast) | 60% | 260 |
   | Shell Company | collect | 5 giant scallop shells | Tidewrack Giants (Ferallas, Azhara, Tanaris) | 60% | 280 |
   | What the Swamp Keeps | collect | 7 bone charms | Mirebound Outcasts (Swamp of Sorrows) | 60% | 260 |
   | A Tall Order | collect | 5 giraffe tail tufts | the Barrens' Longshade Giraffes | 70% | 260 |
@@ -554,6 +556,8 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Fair Game | slay | slay 10 talbucks | Talbuck Sires | every kill | 200 |
   | Bird Strike | slay | slay 12 windrocs | Windroc Hunters | every kill | 200 |
   | Stalk the Stalkers | slay | slay 11 warpstalkers | Warpstalkers | every kill | 200 |
+  | Break the Charge | slay | slay 10 war boars | Agam'arr War Boars | every kill | 200 |
+  | A Drain on Resources | slay | slay 10 mana wyrms | Leyline Mana Wyrms | every kill | 200 |
   | Ray of Hope | slay | slay 10 netherskates | Netherskate Rays | every kill | 200 |
   | Spore Loser | slay | slay 12 sporebats | Spore Bats | every kill | 200 |
   | Lamps Out | slay | slay 12 teramoths | Royal Teramoths | every kill | 200 |
@@ -1653,7 +1657,7 @@ raise her damage raise its (crits too; a pet's crit never readies Rapid Fire).
 | Wolf | Timber Wolf, canyon wolves, Shadowmaw Worg | the Timber Wolf | ×1 | ×1 | ×1.3 | Fast |
 | Bear | Highland Grizzly, Blightfur Grizzly | the grizzly | ×1.5 | ×0.8 | ×0.9 | Its bite's growl also turns everything within 3 m of its target |
 | Cat | tigers, panthers, lions | the Thornstripe Tiger | ×0.85 | ×1.3 | ×1.1 | Bites hardest |
-| Boar | Ridgeback Boar, Blightback Swine | the boar | ×1.15 | ×0.95 | ×1 | Its first bite on each enemy stuns it 1.1 s (not a boss) |
+| Boar | Ridgeback Boar, Blightback Swine, Agam'arr War Boar | the boar | ×1.15 | ×0.95 | ×1 | Its first bite on each enemy stuns it 1.1 s (not a boss) |
 | Raptor | Dune Raptor, velociraptors | the raptor | ×0.95 | ×1.05 | ×1.1 | Its bites bleed (3 ticks of 15% of the bite, as Rend, if nothing bleeds it yet) |
 | Spider | Shadeweb Widow, Thornleg Lurker | the widow | ×0.95 | ×1 | ×1 | Its bites slow for 3 s |
 | Crab | Saltshell Crawler | the crawler | ×1.1 | ×0.9 | ×0.9 | Takes 30% less from every blow |
@@ -3092,7 +3096,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Mirewater Hydra | 400 | 20 | 1.1 s | 6 | Three heads on one bad temper, as WoW's hydras: Aku'mei's body in marsh green and yellow. Hostile; a bite, 2.9 m |
 | Cinderborn Core Hound | 330 | 20 | 1 s | 6 | A rare elite's body only, as WoW's core hounds: two heads on one plated bulk of black rock, molten in the cracks, its back on fire. A bite, 2.4 m |
 | Hivesand Colossus | 340 | 21 | 1.1 s | 6 | A rare elite's body only, as WoW's silithid colossi: a humped, banded carapace over a hooked snout, two scythes held out before it, six spikes for legs. A slash, 2.5 m |
-| Leyline Mana Wyrm | 130 | 12 | 0.8 s | 4 | A rare elite's body only, as WoW's mana wyrms: a finned ribbon of a dragon ending in one great coil. Always in the air; a bite, 1.8 m |
+| Leyline Mana Wyrm | 130 | 12 | 0.8 s | 4 | As WoW's mana wyrms, a finned ribbon of a dragon ending in one great coil: violet in Netherstorm (Nether Beasts, Phase Hunters), teal in Dragonblight (Arcane Wyrms). Always in the air; a bite, 1.8 m |
 | Obsidian Anubisath | 360 | 22 | 1.15 s | 6 | A rare elite's body only, as WoW's anubisaths: a jackal-headed colossus of black stone in a white headcloth and gold. A blow, 2.6 m |
 | Felbound Eredar | 340 | 21 | 1.05 s | 6 | A rare elite's body only, as WoW's man'ari: brick red and bare-chested, a crest of bone, violet steel on shoulders and arms, cloven hooves. A blow, 2.4 m |
 | Sunblade Dragon-Hawk | 150 | 13 | 0.8 s | 4 | The blood elves' own beasts, as WoW's dragonhawks: a serpent's body in magenta with a golden belly, a hawk's beak and crest, two pairs of violet and blue wings. Always in the air; a bite, 1.9 m |
@@ -3103,7 +3107,8 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Drowned Revenant | 230 | 17 | 1 s | 5 | A revenant of the lakes, as WoW's water revenants: a wave held in plate. A chop, 2.2 m |
 | Acheris Death Knight | 260 | 19 | 0.95 s | 5 | The Lich King's knights, as WoW's initiates of Acherus: a dark hood with cold eyes in it, spiked slabs of pauldron, a bronze skull at the belt, a wide runeblade. Hits hard and doesn't flinch; a chop, 2.2 m |
 | Frosthorn Ram | 190 | 14 | 0.95 s | 4 | The rams of the fjord and the peaks, as WoW's Frosthorns: white and shaggy, with violet ringed horns curled right round and out past the jaw. Leave them be and they'll do the same; a butt, 2 m |
-| Stormcrest Eagle | 130 | 11 | 0.75 s | 3 | The great pale eagles of the peaks, as WoW's Stormcrests: cream from head to tail, a yellow beak and yellow feet. Always in the air; a snap of the beak, 1.7 m |
+| Agam'arr War Boar | 210 | 15 | 0.95 s | 4 | The quillbacks' boars in Razorfen Kraul, as WoW's Agam'ar: rust-brown, a blue-black crest, steel strapped over brow, back and haunches. A hooking toss of the tusks, 1.8 m. Can't be interrupted |
+| Highcrag Eagle | 130 | 11 | 0.75 s | 3 | Northrend's eagles, in each zone's colours: cream (the Storm Peaks' Stormcrests), brown with a white head (Grizzly Hills' Imperial Eagles, Howling Fjord), dark brown (Sholazar's Goretalon Rocs), black with oil (Borean Tundra's hawks). Always in the air; a snap of the beak, 1.7 m |
 | Tidewrack Giant | 700 | 31 | 1.4 s | 8 | The coasts' sea giants (Ferallas, Azhara, Tanaris), as WoW's Striders, an elite: blue-green and scaled, a long beard of kelp, finned ears, scallop shells for shoulder plates, an ochre sash hung with weed, a bronze-bound hammer. Hostile, unlike the mountain giants; same slow overhead blow, 2.8 m. Always alone, never a pack |
 | Mirebound Outcast | 175 | 14 | 0.95 s | 3 | The Swamp of Sorrows' broken people, as WoW's Lost Ones: stooping, pot-bellied and lavender, a long drooping face ending in feelers, lit yellow eyes under a leather hood with one horn, bandaged forearms, cloven feet, a spiked club brought down overhand |
 | Longshade Giraffe | 230 | 15 | 1.05 s | 4 | The Barrens' giraffes, as WoW's: patched orange on cream, white below the knee, two black horns swept back, a stiff mane down a neck as long as its legs; 4.3 m to the horns. Leaves you be till hit, then swings its head |
