@@ -2998,7 +2998,7 @@ describe('packs that grow, and the opening (Steve 2026-12-23)', () => {
     }
   });
   it('the first pack of the first quest is one big easy one, once, its last dropping the copper for a third move', () => {
-    const s0 = start(3, 'mage'), at = boardAt(s0)!; s0.player.pos = { x: at.x, z: at.z + 1 };
+    const s0 = start(3), at = boardAt(s0)!; s0.player.pos = { x: at.x, z: at.z + 1 };
     let r = run(s0, 1, { board: 'town' }); const g = r.s.givers.find(g => g.status === 'taken')!;
     const f = zone(r.s.worldSeed).flight.at; r.s.player.pos = { x: f.x, z: f.z + 1.5 };
     r = land(r.s, g.where);

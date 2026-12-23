@@ -94,7 +94,7 @@ const zoomLevel = () => { const z = Number(localStorage.getItem(ZOOM_KEY)); retu
 const TOP_SIGHT = 0.9;
 const FPS_KEY = 'laststand-fps', fpsEl = $('fps');
 /** Nameplates on every enemy nearby (the default) or only your target's (Settings → Interface → Nameplates). */
-const PLATES_KEY = 'laststand-plates', PLATES = { range: 24, most: 10, broken: 1, wide: 112, above: 17, below: 7, cast: 22, debuffs: 18 }; // (px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below, and its row of debuffs under that)
+const PLATES_KEY = 'laststand-plates', PLATES = { range: 24, most: 10, named: 4, broken: 1, wide: 112, above: 17, bare: 4, below: 7, cast: 22, debuffs: 18 }; // (named: with more plates than this up, only your target and the rares and outlaws keep their names, the rest stacked close as bare bars, so a big pack doesn't fill the screen (`bare`: its reach above); px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below, and its row of debuffs under that)
 /** A debuff's pop over the mob it takes (px and ms): its size, smaller when more than `crowd` go on at once, how far over
  *  the health bar, each `step` after the last, and no more than `most` at a time. */
 const DEBUFF_POP = { size: 46, small: 36, crowd: 4, up: 42, time: 850, step: 40, most: 14 };
@@ -2141,18 +2141,20 @@ async function start() {
     const near = state.phase !== 'fight' ? [] : state.enemies
       .filter(e => up(e) && (e === tgt || (platesAll() && Math.hypot(e.pos.x - me.x, e.pos.z - me.z) < PLATES.range)))
       .map(e => ({ e, d: e === tgt ? -1 : Math.hypot(e.pos.x - me.x, e.pos.z - me.z) })).sort((x, y) => x.d - y.d).slice(0, PLATES.most);
+    const bare = (e: State['enemies'][number]) => near.length > PLATES.named && e !== tgt && !e.rare && !e.named;
     const shown: { e: State['enemies'][number]; at: { x: number; y: number } }[] = [];
     // Stacked as WoW's: nearest (your target first) where it stands, each further one lifted clear of those placed.
     const placed: { x: number; t: number; b: number }[] = [];
     for (const { e } of near) {
       const at = view.plateAt(e.id);
       if (!at) continue;
-      const tall = PLATES.above + (casting(e) || broken.has(e.id) ? PLATES.cast : PLATES.below) + (view.debuffsOf(e.id).length ? PLATES.debuffs : 0);
+      const above = bare(e) ? PLATES.bare : PLATES.above;
+      const tall = above + (casting(e) || broken.has(e.id) ? PLATES.cast : PLATES.below) + (view.debuffsOf(e.id).length ? PLATES.debuffs : 0);
       for (let moved = true; moved;) {
         moved = false;
-        for (const r of placed) if (Math.abs(r.x - at.x) < PLATES.wide && at.y + tall - PLATES.above > r.t && at.y - PLATES.above < r.b) { at.y = r.t - tall + PLATES.above - 1; moved = true; }
+        for (const r of placed) if (Math.abs(r.x - at.x) < PLATES.wide && at.y + tall - above > r.t && at.y - above < r.b) { at.y = r.t - tall + above - 1; moved = true; }
       }
-      placed.push({ x: at.x, t: at.y - PLATES.above, b: at.y + tall - PLATES.above });
+      placed.push({ x: at.x, t: at.y - above, b: at.y + tall - above });
       shown.push({ e, at });
     }
     view.setPlated(shown.map(o => o.e.id));
@@ -2169,6 +2171,7 @@ async function start() {
         pl.el.classList.toggle('elite', !e.rare && (e.camp === 0 || isBoss(e.type))); pl.el.classList.toggle('rare', !!e.rare);
         pl.el.classList.toggle('tgt', e === tgt);
       }
+      pl.nm.hidden = bare(e);
       pl.q.hidden = !questMob(state, e);
       pl.fill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
       // Its debuffs under it (under its cast bar while it casts), your target's too.

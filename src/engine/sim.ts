@@ -363,11 +363,15 @@ const opening = (s: State) => !!s.bounty && s.level === 1 && !s.sets && !s.opene
 /** The nearest pack of the quest here is the opening's swarm: the one the quest arrow leads to. */
 function swarm(s: State) {
   const z = zone(s.worldSeed), from = s.givers.filter(g => g.status === 'taken' && g.where === hereKind(s)).flatMap(g => { const q = questDef(s, g.quest); return killQuest(q) ? q.from : []; });
-  const near = z.camps.filter(d => !d.boss && d.enemies.length === 1 && from.includes(d.enemies[0]) && grows(d.enemies[0]));
+  const all = z.camps.filter(d => !d.boss && d.enemies.length === 1 && from.includes(d.enemies[0]) && grows(d.enemies[0]));
+  const close = all.filter(d => !ENEMIES[d.enemies[0]].ranged), near = close.length ? close : all; // (those who come to you, if there are any: not a ring of casters)
   if (!near.length) return;
   const to = route(z, s.player.pos, near)?.target ?? near[0], def = near.find(d => d.x === to.x && d.z === to.z) ?? near[0];
   const c = s.camps.find(c => c.id === def.id);
-  if (c) { c.swarm = true; delete c.rare; }
+  if (!c) return;
+  c.swarm = true; delete c.rare;
+  const by = new Set(z.camps.filter(d => d !== def && !d.boss && Math.hypot(d.x - def.x, d.z - def.z) < OPENING.clear).map(d => d.id));
+  for (const o of s.camps) if (by.has(o.id)) { o.status = 'cleared'; o.timer = OPENING.later; o.down = Object.fromEntries(z.camps.find(d => d.id === o.id)!.enemies.map((_, k) => [k, OPENING.later])); }
 }
 
 /** Last Stand: the zone's bounty taken (a fighting one, BOUNTY.kinds; another drawn in place of an errand or a gathering). */
@@ -2487,8 +2491,8 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
 
 /** How hard an enemy hits, before your armour: its kind's blow at its level, a rare's or an outlaw's harder, one of a
  *  pack grown bigger than the first a little softer (ARPG.ease). */
-const blow = (s: State, e: Enemy) => ENEMIES[e.type].damage * mobScale(e.level).damage
-  * (e.rare ? RARE.damage : e.named ? WANTED.damage : e.weak ? OPENING.damage : e.camp > 0 && grows(e.type) ? (ARPG.pack[0][1] / packSize(e.type, s.level)) ** ARPG.ease : 1);
+const blow = (s: State, e: Enemy) => (e.weak ? Math.min(OPENING.blow, ENEMIES[e.type].damage * OPENING.damage) : ENEMIES[e.type].damage) * mobScale(e.level).damage
+  * (e.rare ? RARE.damage : e.named ? WANTED.damage : e.weak ? 1 : e.camp > 0 && grows(e.type) ? (ARPG.pack[0][1] / packSize(e.type, s.level)) ** ARPG.ease : 1);
 
 function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   const d = ENEMIES[e.type], p = s.player;
@@ -2639,7 +2643,7 @@ function spawnSlot(s: State, c: CampState, def: CampDef, k: number, ev: GameEven
   const n = c.rare?.slot === k ? 1 : c.swarm ? OPENING.pack : packSize(def.enemies[k], s.level), have = s.enemies.filter(e => e.camp === c.id && e.slot === k && alive(e)).length;
   // (Mixed packs, PACK_MIX: the first stands as the camp has it; the rest as any of its variants, or now and then all as
   // the first. A whole pack mixed has one of another kind at least; one coming back alone is any of them.)
-  const head = def.enemies[k], pool = mixOf(zone(s.worldSeed), head);
+  const head = def.enemies[k], pool = mixOf(zone(s.worldSeed), head).filter(t => !c.swarm || t === head || !ENEMIES[t].ranged);
   let same = pool.length < 2, r: number;
   if (!same && have === 0) { [r, s.seed] = rand(s.seed); same = r < PACK_MIX.same; }
   const kinds: EnemyType[] = [];
@@ -2677,7 +2681,7 @@ function spawnOne(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent
   const home = { x: def.x + Math.sin(a) * ring, z: def.z + Math.cos(a) * ring };
   // (Not in the rock, the woods or a tent: round the ring to the first clear spot.)
   if (i) { const z = zone(s.worldSeed); for (let j = 1; j < 9 && !standable(z, home); j++) { home.x = def.x + Math.sin(a + j * 0.7) * ring; home.z = def.z + Math.cos(a + j * 0.7) * ring; } if (!standable(z, home)) collide(s.worldSeed, home, ENEMIES[type].radius); }
-  const d = ENEMIES[type], level = campLevel(baseOf(s), s.bounty ? 0 : def.tier, !!d.poise), hp = Math.max(1, Math.round(d.hp * mobScale(level).hp * (c.swarm ? OPENING.hp : 1)));
+  const d = ENEMIES[type], level = campLevel(baseOf(s), s.bounty ? 0 : def.tier, !!d.poise), full = Math.round(d.hp * mobScale(level).hp), hp = c.swarm ? Math.min(OPENING.most, Math.ceil(full * OPENING.hp)) : full;
   const e: Enemy = { id: s.nextId++, type, level, camp: c.id, slot: k, home: { ...home }, pos: { ...home }, knock: { x: 0, z: 0 }, facing: r * 6.28,
     hp, maxHp: hp, state: rising ? 'spawn' : lying && RISEN.includes(type) ? 'lying' : 'idle', t: rising ? CAMP.rise : 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, ...(c.swarm ? { weak: true as const } : {}) };
   s.enemies.push(e);

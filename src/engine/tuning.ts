@@ -1085,9 +1085,9 @@ export const ARPG = { pack: [[1, 3], [10, 4], [20, 5], [35, 6]] as [number, numb
 
 /** A new character's first quest (Steve 2026-12-23, the Diablo Immortal review: "one big easy pack in the first quest"):
  *  till their first hand-in at level 1 the board offers only quests on mobs that come in packs, and the nearest of them
- *  as they land is a swarm of `pack`, each with `hp` of its health and dealing `damage` of its damage, there till they've
- *  killed one of it. The last of it to fall drops the copper for their third move (`coin`, MONEY.train at level 2). */
-export const OPENING = { pack: 10, hp: 0.5, damage: 0.35, coin: 10 };
+ *  as they land is a swarm of `pack`, each with `hp` of its health (`most` at the most) and dealing `damage` of its damage (`blow` at
+ *  the most), whatever kind it is; the packs within `clear` m come only `later` s after. There till they've killed one of it. The last of it to fall drops the copper for their third move (`coin`, MONEY.train at level 2). */
+export const OPENING = { pack: 10, hp: 0.5, most: 32, damage: 0.35, blow: 3, coin: 10, clear: 20, later: 180 };
 
 /** Mixed packs (Steve 2026-12-21: "lion packs should have a mix of male and female", and melee with casters): the rest
  *  of a pack stand as any of its kind's variants found in the zone, or now and then (`same`) all as the first. Each
