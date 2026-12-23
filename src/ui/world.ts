@@ -86,6 +86,7 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   ...Object.fromEntries([1, 3, 5].map((k, n) => [`gy_yew_${n + 1}`, { file: `un_pine_${k}`, colour: { Green: [0.05, 0.13, 0.1], Wood: [0.1, 0.08, 0.07] } as Record<string, [number, number, number]>, squash: [0.7, 1.35, 0.7] as [number, number, number] }])),
   gy_mausoleum: { file: 'hw_crypt', mul: [0.62, 0.74, 0.86] },
   t_grove_oak: { file: 'lm_tree_shrine' }, // (the Druid's Tree Shrine: scripts/blender/tree_shrine.py)
+  t_totems_stone: { file: 'lm_totem_circle' }, // (the Shaman's Stormstone Circle: scripts/blender/totem_circle.py)
   t_hall_dark: { file: 'hw_crypt', mul: [0.42, 0.34, 0.55] }, // (the city's Shadowed Hall, where the Warlock trains: the crypt, small and violet-dark, in a corner)
   gy_lamp: { file: 'hw_post_lantern', mul: [0.7, 1.15, 0.95] }, // (the graveyard's lamps: a ghostly green, not the haunted woods' violet)
   sv_pebble: { file: 'f_rock_2_b', mul: SANDSTONE },

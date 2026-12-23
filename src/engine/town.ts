@@ -27,7 +27,7 @@ export type Side = 'n' | 's' | 'e' | 'w';
  *  sends a new character, back from their trainer, on to Lionsford. */
 export const HERALD = { side: 3.4, in: 5.5 };
 /** Each class's trainer in the city: the start of its building's kind (the UI's CLASS_UI uses these too). */
-export const TRAINER_PIECE: Record<string, string> = { knight: 't_barracks_', archer: 't_archery_', mage: 't_sanctum', rogue: 't_barracks_', priest: 't_church_', warlock: 't_hall_', paladin: 't_church_', shaman: 't_grove_', druid: 't_grove_' };
+export const TRAINER_PIECE: Record<string, string> = { knight: 't_barracks_', archer: 't_archery_', mage: 't_sanctum', rogue: 't_barracks_', priest: 't_church_', warlock: 't_hall_', paladin: 't_church_', shaman: 't_totems_', druid: 't_grove_' };
 export const GRAND = { scale: 1.12, tower: 6.05, towerR: 3.0, statues: 3, across: 5, first: 8, apart: 6.5 };
 export const SIDE_OUT: Record<Side, Vec> = { n: { x: 0, z: -1 }, s: { x: 0, z: 1 }, w: { x: -1, z: 0 }, e: { x: 1, z: 0 } };
 
@@ -83,7 +83,7 @@ const HAMLETS = ['Alder Rest', 'Bramblegate', 'Cinderfold', 'Deepwatch', 'Embers
   'Wayfarer\'s Rest', 'Wolfsbane Post', 'Yew Hollow'];
 
 /** Each building's footprint (a radius, in m, at TOWN_SCALE: how much room it wants and what you bump into). */
-const SIZE: Record<string, number> = Object.fromEntries(Object.entries({ home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 3.5, hall: 2.8, grove: 3.4 }).map(([k, v]) => [k, v * BUILDING]));
+const SIZE: Record<string, number> = Object.fromEntries(Object.entries({ home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 3.5, hall: 2.8, grove: 3.4, totems: 3.3 }).map(([k, v]) => [k, v * BUILDING]));
 /** The homes' and the tavern's footprints (half across, half deep, the door on the front), solid as invisible posts down
  *  the long way (`solid` in layTown), not just a circle round the middle. */
 const FOOT: Record<string, [number, number]> = { home_a: [1.8 * BUILDING, 1.8 * BUILDING], home_b: [2.0 * BUILDING, 2.0 * BUILDING], tavern: [2.6 * BUILDING, 2.6 * BUILDING] };
@@ -121,7 +121,7 @@ const CITY_STREETS: [[number, number], [number, number]][] = [
  *  CITY_STREETS) and the way each door faces. North (the top): the garrison either side of the avenue on to the north
  *  gate: the barracks and the archery range, the Wizard's Sanctum in the north-east corner with catapults by it, the
  *  Shadowed Hall tucked into the north-west one. Between the garrison street and the gates' street: the well, the tavern, the smithy, the
- *  lumber mill and houses, and the market in the square. South of it: the church facing the square, the Tree Shrine by the west wall, and rows of
+ *  lumber mill and houses, and the market in the square. South of it: the church facing the square, the Tree Shrine by the west wall, the Stormstone Circle by the east, and rows of
  *  houses facing their streets. */
 const CITY_PLAN: [string, number, number, keyof typeof DOOR][] = [
   // The garrison.
@@ -135,10 +135,10 @@ const CITY_PLAN: [string, number, number, keyof typeof DOOR][] = [
   // The market in the square, its stalls facing the flight master and the board (Steve 2026-12-21: the first thing you
   // reach back from a zone).
   ['t_market_colour', -4, 4, 's'],
-  // South of the gates' street: the church on the square, the Tree Shrine by the west wall, a row of houses.
+  // South of the gates' street: the church on the square, the Tree Shrine by the west wall, a row of houses, the Stormstone Circle by the east.
   ['t_church_colour', -13, 8.8, 'n'], ['t_grove_oak', -25, 10, 'e'], ['tree_a', -8.5, 10.6, 's'], ['tree_b', 0.5, 10.6, 's'],
   ['t_home_a_colour', 5.2, 8.2, 'n'], ['t_home_b_colour', 10.6, 8.2, 'n'],
-  ['t_home_b_colour', 20.4, 8.2, 'n'], ['t_home_a_colour', 25.8, 8.2, 'n'],
+  ['t_home_b_colour', 19.2, 8.2, 'n'], ['t_home_a_colour', 23.6, 8.2, 'n'], ['t_totems_stone', 29, 9.6, 's'],
   ['tree_a', 13.5, 11.5, 's'], ['tree_b', -17, 12, 's'],
   // Along the south street.
   ['t_home_b_colour', -27, 19.4, 'n'], ['t_home_a_colour', -21.6, 19.4, 'n'], ['t_home_b_colour', -16.2, 19.4, 'n'], ['t_home_a_colour', -10.8, 19.4, 'n'],
@@ -322,9 +322,9 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     const at = (dx: number, dz: number): Vec => cityAt(mid, dx, dz);
     for (const [a, b] of CITY_STREETS) streets.push([at(a[0], a[1]), at(b[0], b[1])]);
     for (const [kind, dx, dz, door] of CITY_PLAN) {
-      const p = at(dx, dz), rot = -DOOR[door], k = kind.replace(/^t_/, '').replace(/_(colour|dark|oak)$/, '');
+      const p = at(dx, dz), rot = -DOOR[door], k = kind.replace(/^t_/, '').replace(/_(colour|dark|oak|stone)$/, '');
       const rr = SIZE[k] ?? (kind.startsWith('tree') ? 0.7 : kind === 't_catapult' ? 1.6 : 0.5);
-      const scale = SIZE[k] ? (k === 'sanctum' ? SANCTUM_SCALE : k === 'hall' ? HALL_SCALE : k === 'grove' ? 1 : S * (GROW[k] ?? 1)) * BUILDING : S * (GROW[k] ?? 1);
+      const scale = SIZE[k] ? (k === 'sanctum' ? SANCTUM_SCALE : k === 'hall' ? HALL_SCALE : k === 'grove' || k === 'totems' ? 1 : S * (GROW[k] ?? 1)) * BUILDING : S * (GROW[k] ?? 1);
       if (rr > 0.6) placed.push({ ...p, rr });
       pieces.push({ kind: kind.replace('_colour', `_${colour}`), ...p, rot, scale, r: FOOT[k] ? 0 : SIZE[k] ? rr * 0.85 : kind === 't_target' || kind === 't_weaponrack' ? 0.5 : rr, ...(GROW[k] ? { sy: GROW_TALL } : {}) });
       solid(k, p, rot);
@@ -344,7 +344,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   }
   // A path from each building's door to the nearest street (it faces it), so every door is reached by one.
   for (const q of pieces) {
-    const k = /^t_(home_a|home_b|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge)(?:_|$)/.exec(q.kind)?.[1];
+    const k = /^t_(home_a|home_b|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge|totems)(?:_|$)/.exec(q.kind)?.[1];
     if (!k) continue;
     const dd = FOOT[k] ? FOOT[k][1] : SIZE[k] - 0.4, door = { x: q.x + Math.sin(q.rot) * dd, z: q.z + Math.cos(q.rot) * dd };
     let best = c, bd = Infinity;
