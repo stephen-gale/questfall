@@ -5,6 +5,7 @@ import { isGear, paintDetail, paintRole, paintHeights } from './paint';
 // chunks around the warrior, built when you come near and thrown away once you're well past. The trees, rocks and ruins
 // are instanced meshes, one per kind of model for the whole zone, holding only the pieces on the screen (cull.ts).
 import * as THREE from 'three';
+import { lampOf, type Lamp } from './light';
 import { inTown, SIDE_OUT, type Town } from '../engine/town';
 import type { Vec } from '../engine/types';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
@@ -15,7 +16,7 @@ import { windOf, windy } from './gfx';
 import { heightAt } from './terrain';
 import { Pool, tiles, type Eye } from './cull';
 import type { HallStyle } from '../engine/maps';
-import { CELL, WORLD, cellProps, openness, zone, type Prop } from '../engine/world';
+import { CELL, WORLD, cellProps, openness, zone, zoneKind, type Prop } from '../engine/world';
 
 const CHUNK = 48; // metres; 12 × 12 scenery cells (bigger chunks, fewer draw calls: 48 m cut them by a fifth with no change on screen, Steve 2026-12-19)
 /** Props shorter than this (metres) don't cast shadows. */
@@ -121,7 +122,7 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   // paint.ts takes for wood).
   ...Object.fromEntries(Object.entries({
     keep: [0.72, 0.76, 0.86], gaol: [0.8, 0.78, 0.74], tinker: [0.78, 0.9, 0.82], scarlet: [1.12, 0.86, 0.8], temple: [0.86, 0.86, 0.66], blackrock: [0.46, 0.4, 0.4], scourge: [0.6, 0.74, 0.66], sunk: [0.62, 0.84, 0.94],
-  } as Record<HallStyle, [number, number, number]>).flatMap(([st, mul]) => ['wall', 'wall_broken', 'wall_arched', 'pillar', 'pillar_dec', 'column', 'floor_tile'].map(k => [`hall_${st}_${k}`, { file: k, mul: k === 'floor_tile' ? (st === 'scarlet' ? [0.74, 0.68, 0.7] : st === 'temple' ? [0.64, 0.74, 0.62] : mul.map(c => c * 0.78)) as typeof mul : mul }]))),
+  } as Record<HallStyle, [number, number, number]>).flatMap(([st, mul]) => ['wall', 'wall_broken', 'wall_arched', 'pillar', 'pillar_dec', 'column', 'floor_tile'].map(k => [`hall_${st}_${k}`, { file: k, mul: k === 'floor_tile' ? (st === 'scarlet' ? [0.64, 0.59, 0.61] : st === 'temple' ? [0.55, 0.64, 0.54] : mul.map(c => c * 0.67)) as typeof mul : mul }]))),
   dl_dead: { file: 'un_dead_1', colour: { Wood: [0.42, 0.41, 0.39] } },
   dl_dead_b: { file: 'un_dead_2', colour: { Wood: [0.34, 0.33, 0.32] } },
   dl_tuft: { file: 'f_grass_1_a', mul: [1.5, 1.0, 0.8] },
@@ -663,8 +664,11 @@ export class WorldView {
     this.chunks.clear(); this.pools.clear();
   }
 
+  /** The lamps, fires and windows of the scenery that's in, by chunk (light.ts), where this zone's drawn from. */
+  private lit = new Map<string, Lamp[]>();
+  *lamps(): Generator<Lamp> { for (const list of this.lit.values()) for (const l of list) yield this.off.x || this.off.z ? { ...l, x: l.x + this.off.x, z: l.z + this.off.z } : l; }
   private dropChunk(k: string) {
-    this.chunks.delete(k);
+    this.chunks.delete(k); this.lit.delete(k);
     for (const [name, p] of this.pools) { p.drop(k); if (p.empty) { p.free(); this.pools.delete(name); } }
   }
   /** Just before drawing: only the scenery in view. */
@@ -716,6 +720,7 @@ export class WorldView {
     this.chunks.set(key, chunk);
     const per = CHUNK / CELL, list: Prop[] = [];
     for (let i = 0; i < per; i++) for (let j = 0; j < per; j++) for (const p of cellProps(this.seed, cx * per + i, cz * per + j)) if (this.keep(p)) list.push(p);
+    const lit = list.flatMap(p => lampOf(p, zoneKind(this.seed)) ?? []); if (lit.length) this.lit.set(key, lit);
     const kinds = [...new Set(list.map(p => p.kind))].filter(k => !k.startsWith('_')); // (`_`: invisible, the town walls' collision)
     void Promise.all(kinds.map(k => loadProp(k).then(g => [k, g] as const))).then(loaded => {
       if (this.chunks.get(key) !== chunk) return; // dropped while loading

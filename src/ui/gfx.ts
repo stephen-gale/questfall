@@ -15,6 +15,8 @@
 //   and a thin dark outline round every mob (STANDOUT; the outline can be turned off in Settings → Graphics).
 import * as THREE from 'three';
 import type { DungeonKind, ZoneKind } from '../engine/world';
+import { lookOf } from '../engine/maps';
+import { lightUp, setNight } from './light';
 
 // ---- the settings ----
 
@@ -80,87 +82,92 @@ export function blobMesh(r: number) {
 // ---- how each zone looks ----
 
 /** A zone's look: its grade (saturation, contrast, a tint multiplied in and a lift added to the shadows), its vignette
- *  (how dark, in what colour, from how far out) and rim light, and its particles. */
+ *  (how dark, in what colour, from how far out) and rim light, its particles, how much night there is (0, broad day,
+ *  unless it says: the pool of light round you is smaller and the lamps brighter: light.ts) and how `bright` it's lit. */
 interface Look {
   sat: number; contrast: number; gain: [number, number, number]; lift: [number, number, number];
   vig: [colour: string, alpha: number, from: number]; rim: [number, number, number];
-  motes: Motes;
+  motes: Motes; night: number; bright: number;
 }
 /** Ambient particles: how many, their colour and size (m), how they move (fall m/s, side drift m/s, how much they
  *  wander), whether they glow (added light, twinkling), their shape, and the height band (m over the ground) they fill. */
 interface Motes { n: number; colour: number; colour2: number; size: number; fall: number; drift: [number, number]; wander: number; glow: boolean; shape: 'dot' | 'leaf' | 'flake'; band: [number, number]; alpha: number }
 const motes = (m: Partial<Motes>): Motes => ({ n: 160, colour: 0xffffff, colour2: 0xffffff, size: 0.12, fall: 0, drift: [0, 0], wander: 0.4, glow: false, shape: 'dot', band: [0.2, 6], alpha: 0.8, ...m });
-const look = (l: Partial<Omit<Look, 'motes'>> & { motes: Motes }): Look => ({ sat: 1, contrast: 1, gain: [1, 1, 1], lift: [0, 0, 0], vig: ['#000', 0.38, 55], rim: [0.3, 0.28, 0.24], ...l });
+const look = (l: Partial<Omit<Look, 'motes'>> & { motes: Motes }): Look => ({ sat: 1, contrast: 1, gain: [1, 1, 1], lift: [0, 0, 0], vig: ['#000', 0.38, 55], rim: [0.3, 0.28, 0.24], night: 0, bright: 1, ...l });
 const pollen = motes({ n: 110, colour: 0xfff4c0, colour2: 0xe8ffb0, size: 0.11, fall: -0.04, drift: [0.25, 0.1], wander: 0.6, band: [0.3, 5], alpha: 0.75 });
 export const LOOKS: Record<DungeonKind, Look> = {
   // Ferallas (and the city): golden afternoon, leaves drifting down.
   forest: look({ sat: 1.06, contrast: 1.04, gain: [1.03, 1.0, 0.94], vig: ['#1a1408', 0.38, 55], rim: [0.36, 0.3, 0.2], motes: motes({ n: 90, colour: 0x9ab040, colour2: 0xd0a040, size: 0.3, fall: 0.45, drift: [0.35, 0.15], wander: 1.1, shape: 'leaf', band: [0.1, 9], alpha: 0.95 }) }),
-  cave: look({ gain: [1.04, 1.0, 0.92], vig: ['#000', 0.55, 45], rim: [0.3, 0.24, 0.16], motes: motes({ n: 140, colour: 0xd8c0a0, size: 0.08, fall: 0.03, wander: 0.3, alpha: 0.5 }) }),
-  crypt: look({ sat: 0.9, gain: [0.94, 1.0, 1.06], vig: ['#000', 0.55, 45], rim: [0.2, 0.3, 0.34], motes: motes({ n: 140, colour: 0xc0d8e0, size: 0.08, fall: 0.02, wander: 0.3, alpha: 0.45 }) }),
-  swamp: look({ sat: 0.92, contrast: 1.04, gain: [0.97, 1.02, 0.9], vig: ['#0a1408', 0.5, 50], rim: [0.24, 0.3, 0.2], motes: motes({ n: 70, colour: 0xd8ff60, colour2: 0xa0ff80, size: 0.19, fall: 0, wander: 0.8, glow: true, band: [0.3, 3.5] }) }),
+  cave: look({ night: 1, gain: [1.04, 1.0, 0.92], vig: ['#000', 0.55, 45], rim: [0.3, 0.24, 0.16], motes: motes({ n: 140, colour: 0xd8c0a0, size: 0.08, fall: 0.03, wander: 0.3, alpha: 0.5 }) }),
+  crypt: look({ night: 1, sat: 0.9, gain: [0.94, 1.0, 1.06], vig: ['#000', 0.55, 45], rim: [0.2, 0.3, 0.34], motes: motes({ n: 140, colour: 0xc0d8e0, size: 0.08, fall: 0.02, wander: 0.3, alpha: 0.45 }) }),
+  swamp: look({ night: 0.3, bright: 1.35, sat: 0.92, contrast: 1.04, gain: [0.97, 1.02, 0.9], vig: ['#0a1408', 0.5, 50], rim: [0.24, 0.3, 0.2], motes: motes({ n: 70, colour: 0xd8ff60, colour2: 0xa0ff80, size: 0.19, fall: 0, wander: 0.8, glow: true, band: [0.3, 3.5] }) }),
   desert: look({ sat: 1.04, contrast: 1.05, gain: [1.06, 1.0, 0.88], vig: ['#2a1404', 0.32, 58], rim: [0.4, 0.3, 0.18], motes: motes({ n: 170, colour: 0xe8c890, size: 0.09, fall: 0.05, drift: [1.6, 0.4], wander: 0.4, band: [0.1, 4], alpha: 0.55 }) }),
   snow: look({ sat: 0.9, gain: [0.95, 1.0, 1.06], lift: [0.0, 0.01, 0.025], vig: ['#0a1428', 0.32, 58], rim: [0.3, 0.34, 0.4], motes: motes({ n: 260, colour: 0xffffff, size: 0.09, fall: 0.9, drift: [0.3, 0.1], wander: 0.5, shape: 'flake', band: [0, 12], alpha: 0.9 }) }),
-  peaks: look({ contrast: 1.06, gain: [1.08, 0.96, 0.88], vig: ['#200400', 0.48, 50], rim: [0.45, 0.22, 0.1], motes: motes({ n: 110, colour: 0xffa030, colour2: 0xff5010, size: 0.14, fall: -0.7, drift: [0.2, 0.1], wander: 0.6, glow: true, band: [0, 10] }) }),
-  haunted: look({ sat: 0.8, contrast: 1.05, gain: [0.95, 0.92, 1.08], lift: [0.01, 0.0, 0.025], vig: ['#0c0618', 0.55, 48], rim: [0.26, 0.24, 0.4], motes: motes({ n: 80, colour: 0xb8a8ff, colour2: 0x90ffd0, size: 0.17, fall: -0.08, wander: 0.7, glow: true, band: [0.3, 4], alpha: 0.7 }) }),
+  peaks: look({ night: 0.45, bright: 1.1, contrast: 1.06, gain: [1.08, 0.96, 0.88], vig: ['#200400', 0.48, 50], rim: [0.45, 0.22, 0.1], motes: motes({ n: 110, colour: 0xffa030, colour2: 0xff5010, size: 0.14, fall: -0.7, drift: [0.2, 0.1], wander: 0.6, glow: true, band: [0, 10] }) }),
+  haunted: look({ night: 1, sat: 0.8, contrast: 1.05, gain: [0.95, 0.92, 1.08], lift: [0.01, 0.0, 0.025], vig: ['#0c0618', 0.55, 48], rim: [0.26, 0.24, 0.4], motes: motes({ n: 80, colour: 0xb8a8ff, colour2: 0x90ffd0, size: 0.17, fall: -0.08, wander: 0.7, glow: true, band: [0.3, 4], alpha: 0.7 }) }),
   plains: look({ sat: 1.08, contrast: 1.03, gain: [1.03, 1.01, 0.95], vig: ['#100c04', 0.3, 60], rim: [0.36, 0.32, 0.24], motes: pollen }),
-  jungle: look({ sat: 1.12, contrast: 1.04, gain: [0.98, 1.03, 0.94], vig: ['#041004', 0.45, 52], rim: [0.28, 0.34, 0.2], motes: motes({ n: 90, colour: 0xe0ff90, colour2: 0xfff0a0, size: 0.12, fall: 0.02, wander: 0.7, glow: true, band: [0.3, 5], alpha: 0.7 }) }),
+  jungle: look({ night: 0.3, sat: 1.12, contrast: 1.04, gain: [0.98, 1.03, 0.94], vig: ['#041004', 0.45, 52], rim: [0.28, 0.34, 0.2], motes: motes({ n: 90, colour: 0xe0ff90, colour2: 0xfff0a0, size: 0.12, fall: 0.02, wander: 0.7, glow: true, band: [0.3, 5], alpha: 0.7 }) }),
   cove: look({ sat: 1.1, contrast: 1.03, gain: [0.98, 1.0, 1.04], vig: ['#041420', 0.28, 60], rim: [0.36, 0.36, 0.32], motes: motes({ n: 90, colour: 0xf0fcff, size: 0.09, fall: -0.03, drift: [0.6, -0.3], wander: 0.5, band: [0.2, 4], alpha: 0.55 }) }),
   canyons: look({ contrast: 1.05, gain: [1.06, 0.98, 0.9], vig: ['#200a04', 0.36, 56], rim: [0.42, 0.28, 0.18], motes: motes({ n: 150, colour: 0xd89870, size: 0.09, fall: 0.04, drift: [1.4, 0.5], wander: 0.4, band: [0.1, 4], alpha: 0.5 }) }),
-  moonwood: look({ sat: 0.95, contrast: 1.04, gain: [0.93, 0.94, 1.08], lift: [0.01, 0.0, 0.03], vig: ['#080420', 0.5, 50], rim: [0.26, 0.28, 0.46], motes: motes({ n: 110, colour: 0xc8b0ff, colour2: 0x90e8ff, size: 0.17, fall: 0, wander: 0.8, glow: true, band: [0.3, 5] }) }),
+  moonwood: look({ night: 0.9, sat: 0.95, contrast: 1.04, gain: [0.93, 0.94, 1.08], lift: [0.01, 0.0, 0.03], vig: ['#080420', 0.5, 50], rim: [0.26, 0.28, 0.46], motes: motes({ n: 110, colour: 0xc8b0ff, colour2: 0x90e8ff, size: 0.17, fall: 0, wander: 0.8, glow: true, band: [0.3, 5] }) }),
   crater: look({ sat: 1.08, gain: [1.02, 1.02, 0.92], vig: ['#101004', 0.36, 56], rim: [0.36, 0.34, 0.2], motes: motes({ n: 90, colour: 0xf0ffc0, colour2: 0xfff0a0, size: 0.11, fall: -0.05, drift: [0.2, 0.2], wander: 0.6, band: [0.3, 5], alpha: 0.65 }) }),
-  plague: look({ sat: 0.85, contrast: 1.04, gain: [1.02, 1.02, 0.86], vig: ['#141004', 0.48, 50], rim: [0.3, 0.3, 0.18], motes: motes({ n: 130, colour: 0xd8e070, colour2: 0xa8c050, size: 0.11, fall: -0.05, drift: [0.3, 0.1], wander: 0.6, band: [0.2, 5], alpha: 0.6 }) }),
+  plague: look({ night: 0.3, sat: 0.85, contrast: 1.04, gain: [1.02, 1.02, 0.86], vig: ['#141004', 0.48, 50], rim: [0.3, 0.3, 0.18], motes: motes({ n: 130, colour: 0xd8e070, colour2: 0xa8c050, size: 0.11, fall: -0.05, drift: [0.3, 0.1], wander: 0.6, band: [0.2, 5], alpha: 0.6 }) }),
   hinterlands: look({ sat: 1.06, contrast: 1.03, gain: [1.0, 1.01, 0.98], vig: ['#081010', 0.3, 60], rim: [0.32, 0.34, 0.3], motes: pollen }),
   barrens: look({ sat: 1.02, contrast: 1.04, gain: [1.05, 1.0, 0.9], vig: ['#1a1004', 0.32, 58], rim: [0.4, 0.32, 0.2], motes: motes({ n: 120, colour: 0xe8d8a0, size: 0.09, fall: 0.03, drift: [1.1, 0.3], wander: 0.4, band: [0.1, 4], alpha: 0.5 }) }),
-  felwood: look({ sat: 0.9, contrast: 1.05, gain: [0.95, 1.05, 0.88], vig: ['#041004', 0.52, 48], rim: [0.2, 0.36, 0.14], motes: motes({ n: 100, colour: 0x80ff40, colour2: 0xc0ff60, size: 0.15, fall: -0.1, wander: 0.7, glow: true, band: [0.2, 5] }) }),
+  felwood: look({ night: 0.4, bright: 1.45, sat: 0.9, contrast: 1.05, gain: [0.95, 1.05, 0.88], vig: ['#041004', 0.52, 48], rim: [0.2, 0.36, 0.14], motes: motes({ n: 100, colour: 0x80ff40, colour2: 0xc0ff60, size: 0.15, fall: -0.1, wander: 0.7, glow: true, band: [0.2, 5] }) }),
 };
 
 /** What sets a zone apart from the others with its look (Steve, 2026-12-23: "Even zones that are similar should be split
  *  out"), after the zone it stands for in WoW: Westfall Elwynn's fields gone gold, Desolace the canyons gone grey. `ground`
- *  multiplies the ground's colour, `gain` and `sat` the look's own grade over everything. */
-interface Tone { ground?: [number, number, number]; gain?: [number, number, number]; sat?: number }
+ *  multiplies the ground's colour, `gain` and `sat` the look's own grade over everything; `night` and `bright` stand in for the look's (light.ts). */
+interface Tone { ground?: [number, number, number]; gain?: [number, number, number]; sat?: number; night?: number; bright?: number }
 const TONES: Partial<Record<ZoneKind, Tone>> = {
   westfall: { ground: [1.5, 1.12, 0.62], gain: [1.04, 1, 0.9] },
   redridge: { ground: [1.45, 0.92, 0.72], gain: [1.03, 0.98, 0.94] },
   mulgore: { ground: [1.18, 1.1, 0.72] },
   arathi: { ground: [1.4, 1.1, 0.72], gain: [1.02, 1, 0.94] },
   hillsbrad: { ground: [1.12, 1, 0.8] },
-  silverpine: { ground: [0.9, 1.5, 0.95], gain: [0.94, 1.06, 0.92] },
-  tirisfal: { ground: [1.1, 1.35, 0.6], gain: [1.02, 1.06, 0.84] },
-  deadwind: { ground: [1.25, 1.1, 0.95], gain: [1.03, 1, 0.92], sat: 0.6 },
+  silverpine: { night: 0.7, ground: [0.9, 1.5, 0.95], gain: [0.94, 1.06, 0.92] },
+  tirisfal: { night: 0.55, ground: [1.1, 1.35, 0.6], gain: [1.02, 1.06, 0.84] },
+  deadwind: { night: 0.8, ground: [1.25, 1.1, 0.95], gain: [1.03, 1, 0.92], sat: 0.6 },
   epl: { ground: [1.3, 0.92, 0.72], gain: [1.05, 0.97, 0.9] },
   badlands: { ground: [1.1, 0.95, 0.75] },
   blastedlands: { ground: [1.2, 0.72, 0.62], gain: [1.08, 0.92, 0.88] },
   durotar: { ground: [1.2, 0.9, 0.68], gain: [1.03, 0.98, 0.92] },
   thousandneedles: { ground: [1.3, 1.35, 1.3], gain: [1.04, 1.04, 1.0], sat: 0.85 },
   desolace: { ground: [0.92, 0.95, 0.98], gain: [0.96, 0.98, 1.02], sat: 0.5 },
-  searinggorge: { ground: [0.95, 0.85, 0.82], gain: [0.98, 0.95, 0.95], sat: 0.8 },
-  wetlands: { ground: [1.2, 1.6, 0.9], gain: [1.12, 1.2, 1.05], sat: 1.12 },
-  dustwallow: { ground: [1.35, 1.2, 1.0], gain: [1.12, 1.1, 1.05], sat: 0.85 },
-  teldrassil: { ground: [0.88, 1.02, 1.15], gain: [0.98, 0.96, 1.06], sat: 1.1 },
-  darkshore: { ground: [0.8, 0.98, 1.08], gain: [0.94, 1, 1.03], sat: 0.7 },
-  moonglade: { ground: [0.85, 1.25, 0.9], gain: [0.95, 1.06, 0.98], sat: 1.05 },
+  searinggorge: { night: 0.4, ground: [0.95, 0.85, 0.82], gain: [0.98, 0.95, 0.95], sat: 0.8 },
+  wetlands: { bright: 1.1, ground: [1.2, 1.6, 0.9], gain: [1.02, 1.08, 0.95], sat: 1.12 },
+  dustwallow: { bright: 1.12, night: 0.35, ground: [1.35, 1.2, 1.0], gain: [1.02, 1.0, 0.95], sat: 0.85 },
+  teldrassil: { night: 0.75, ground: [0.88, 1.02, 1.15], gain: [0.98, 0.96, 1.06], sat: 1.1 },
+  darkshore: { night: 0.6, ground: [0.8, 0.98, 1.08], gain: [0.94, 1, 1.03], sat: 0.7 },
+  moonglade: { night: 0.9, ground: [0.85, 1.25, 0.9], gain: [0.95, 1.06, 0.98], sat: 1.05 },
   silithus: { ground: [0.95, 0.88, 0.62], gain: [0.98, 0.98, 0.86], sat: 0.9 },
   snow: { ground: [0.93, 0.98, 1.08], gain: [0.96, 0.98, 1.05] },
-  ragefire: { gain: [1.08, 0.9, 0.82] },
-  wailingcaverns: { ground: [0.85, 1.2, 0.8], gain: [0.95, 1.08, 0.94] },
+  ragefire: { night: 0.9, gain: [1.08, 0.9, 0.82] },
+  wailingcaverns: { bright: 1.1, night: 0.8, ground: [0.85, 1.2, 0.8], gain: [0.95, 1.08, 0.94] },
   shadowfang: { gain: [0.97, 0.95, 1.1] },
-  blackfathom: { ground: [0.7, 0.95, 1.1], gain: [0.82, 0.96, 1.08] },
+  blackfathom: { night: 0.8, ground: [0.7, 0.95, 1.1], gain: [0.82, 0.96, 1.08] },
   stockade: { gain: [1.06, 1, 0.9] },
   gnomeregan: { gain: [0.94, 1.08, 0.88] },
-  scarletlibrary: { gain: [1.12, 0.96, 0.9] }, scarletarmoury: { gain: [1.12, 0.94, 0.88] }, scarletcathedral: { gain: [1.14, 0.97, 0.88] },
-  razorfendowns: { gain: [0.96, 0.98, 1.04], sat: 0.85 },
-  uldaman: { gain: [1.06, 1, 0.88] },
-  maraudon: { ground: [0.95, 0.95, 1.15], gain: [0.98, 0.95, 1.1] },
+  scarletlibrary: { night: 0.7, gain: [1.12, 0.96, 0.9] }, scarletarmoury: { night: 0.7, gain: [1.12, 0.94, 0.88] }, scarletcathedral: { night: 0.6, gain: [1.14, 0.97, 0.88] },
+  razorfendowns: { night: 0.6, gain: [0.96, 0.98, 1.04], sat: 0.85 },
+  uldaman: { night: 0.9, gain: [1.06, 1, 0.88] },
+  maraudon: { night: 0.7, ground: [0.95, 0.95, 1.15], gain: [0.98, 0.95, 1.1] },
   sunkentemple: { gain: [0.96, 1.02, 0.86], sat: 0.8 },
   blackrockdepths: { gain: [1.2, 0.92, 0.78] }, lowerblackrock: { gain: [1.14, 0.95, 0.84] }, upperblackrock: { gain: [1.2, 0.9, 0.8] },
   crypt: { gain: [0.94, 1.06, 0.96] },
-  stratholmeliving: { ground: [1.1, 0.95, 0.85], gain: [1.1, 0.94, 0.86] }, stratholmedead: { gain: [0.92, 1.02, 1.0], sat: 0.8 },
+  stratholmeliving: { night: 0.7, ground: [1.1, 0.95, 0.85], gain: [1.1, 0.94, 0.86] }, stratholmedead: { gain: [0.92, 1.02, 1.0], sat: 0.8 },
+  diremauleast: { night: 0.3 },
+  scarletgraveyard: { night: 0.9 },
 };
 /** The zone's tone over the look last applied (blended by `t` toward the zone next door's). */
 export function applyTone(a: ZoneKind, b: ZoneKind | null = null, t = 0) {
   const p = TONES[a] ?? {}, q = TONES[b ?? a] ?? {}, one: [number, number, number] = [1, 1, 1], f = (x: number, y: number) => x + (y - x) * t;
   const v = (x = one, y = one) => new THREE.Vector3(f(x[0], y[0]), f(x[1], y[1]), f(x[2], y[2]));
   U.groundTint.value.copy(v(p.ground, q.ground)); U.gradeGain.value.multiply(v(p.gain, q.gain)); U.gradeSat.value *= f(p.sat ?? 1, q.sat ?? 1);
+  const lit = (k: ZoneKind) => { const l = lookOf(k); return LOOKS[l === 'town' ? 'forest' : l]; }, L = lit(a), M = lit(b ?? a);
+  setNight(f(p.night ?? L.night, q.night ?? M.night), f(p.bright ?? L.bright, q.bright ?? M.bright));
 }
 
 // ---- the shared uniforms (every lifted shader holds the same objects, so setting them costs nothing) ----
@@ -186,6 +193,7 @@ export function applyLook(kind: DungeonKind, to?: DungeonKind, t = 0) {
   // (`to`, `t`: blended toward another zone's look, crossing the seam at a pass)
   U.gradeSat.value = f(l.sat, m.sat); U.gradeContrast.value = f(l.contrast, m.contrast);
   U.gradeGain.value.set(...v3(l.gain, m.gain)); U.gradeLift.value.set(...v3(l.lift, m.lift)); U.rim.value.set(...v3(l.rim, m.rim));
+  setNight(f(l.night, m.night), f(l.bright, m.bright));
   vigEl ??= document.getElementById('vignette');
   if (vigEl) { const c = t < 0.5 ? l.vig[0] : m.vig[0], a = f(l.vig[1], m.vig[1]), from = f(l.vig[2], m.vig[2]); vigEl.style.setProperty('--vig', c + Math.round(a * 255).toString(16).padStart(2, '0')); vigEl.style.setProperty('--vig-from', `${from}%`); }
 }
@@ -268,8 +276,11 @@ export function effects(sh: { vertexShader: string; fragmentShader: string; unif
   // The grade: last, after the haze (so the haze is graded too, and matches the graded sky).
   if (u && f.includes('#include <fog_fragment>')) {
     u.uGradeSat = U.gradeSat; u.uGradeContrast = U.gradeContrast; u.uGradeGain = U.gradeGain; u.uGradeLift = U.gradeLift;
-    f = f.replace('#include <common>', `#include <common>\n${GRADE_GLSL}`).replace('#include <fog_fragment>', '#include <fog_fragment>\ngl_FragColor.rgb = gradeCol(gl_FragColor.rgb);');
+    f = f.replace('#include <common>', `#include <common>\n${GRADE_GLSL}`).replace('#include <fog_fragment>', '#include <fog_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, gradeCol(gl_FragColor.rgb), GRADE_K);');
+    if (!f.includes('#define GRADE_K')) f = '#define GRADE_K 1.0\n' + f; // (the ground, painted to look right without it, takes less: ground.ts)
   }
+  // The pool of light, the patches and the lamps, over all of it (light.ts).
+  const lit = { vertexShader: v, fragmentShader: f, uniforms: u }; lightUp(lit); v = lit.vertexShader; f = lit.fragmentShader;
   // The rim light: only on skinned figures (characters, mobs, the pet), lit materials, as added light at grazing angles.
   if (u && f.includes('#include <emissivemap_fragment>') && f.includes('#include <normal_fragment_begin>') && f.includes('vViewPosition') && v.includes('#include <skinning_vertex>')) {
     u.uRim = U.rim; u.uStand = U.stand; u.uStand2 = U.stand2;
