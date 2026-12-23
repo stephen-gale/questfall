@@ -1,10 +1,10 @@
-from paths import W,HERE
+from paths import W
 import pickle,numpy as np
 from PIL import Image,ImageDraw,ImageFont
 from scipy import ndimage as nd
-from zones import D,Z,KAL
-R=pickle.load(open(W+'rect.pkl','rb'))
-R['deadwind']=(0,-100/2500,-833.333*100/2500,-100/1666.67,-9866.67*100/1666.67,9)
+from zones import D,Z,KAL,SET,TABLES,rect
+R={z:rect(z) for z in Z} if SET else pickle.load(open(W+'rect.pkl','rb'))
+if not SET:R['deadwind']=(0,-100/2500,-833.333*100/2500,-100/1666.67,-9866.67*100/1666.67,9)
 IW,IH=1002,668
 def pct(z,x,y):
     _,kx,bx,ky,by,_n=R[z];return kx*y+bx,ky*x+by
@@ -26,6 +26,10 @@ def patrols(z):
         if np.median(d)<1.5:out.append((e,L))
     return out
 def mask(z,rad=55):
+    if SET:
+        im=Image.new('L',(IW,IH));d=ImageDraw.Draw(im)
+        for p in TABLES[z][1]:d.polygon([(x/100*IW,y/100*IH) for x,y in p],fill=1)
+        return np.array(im)>0
     w,h=w_of(z);m=np.ones((IH,IW),bool)
     P=[tuple(p) for p in own(z)]
     for e,L in patrols(z):

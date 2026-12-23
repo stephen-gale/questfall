@@ -103,7 +103,8 @@ export const SETTLEMENT = { wide: 48, deep: 32 };
  *  keep, Feathermoon Stronghold, Gadgetzan, Everlook, Light's Hope). The rest are open villages and camps, banners on
  *  posts where their gates would be. */
 export const WALLED: Record<string, boolean> = { barrens: true, swamp: true, forest: true, desert: true, snow: true, epl: true,
-  dustwallow: true, wetlands: true, blastedlands: true, badlands: true, durotar: true };
+  dustwallow: true, wetlands: true, blastedlands: true, badlands: true, durotar: true,
+  borean: true, howlingfjord: true, dragonblight: true, icecrown: true, wintergrasp: true };
 /** How many things stand about between a settlement's houses. */
 const SETTLE_BITS = 22;
 /** What's being laid out: your city, a wild zone's settlement, or the camp pitched at a dungeon's way in. */

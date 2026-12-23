@@ -1,12 +1,17 @@
-from paths import W,HERE
+from paths import W,TAB,SET
 """Each zone's grid, marks, mob pockets, chests and passes, out of WoW's own map and spawns -> /tmp/wk/zones/<key>.json"""
 import json,sys,os
 from collections import Counter,defaultdict
 from layout import *
 from kinds import kind,EXTRA
+if SET:
+    sys.path.insert(0,TAB)
+    import importlib.util as iu
+    _s=iu.spec_from_file_location('far',TAB+'kinds.py');FARK=iu.module_from_spec(_s);_s.loader.exec_module(FARK)
+    EXTRA=FARK.EXTRA;kind=lambda n,c,z:FARK.kind(n,c)
 OUTD=W+'zones/';os.makedirs(OUTD,exist_ok=True)
 WAT={};z_=None
-for l in open(HERE+'water.txt'):
+for l in open(TAB+'water.txt'):
     if l[0]!=' ':z_=l.strip();WAT[z_]=[]
     else:
         t=l.split();k=t[0]

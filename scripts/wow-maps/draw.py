@@ -50,6 +50,7 @@ def redrawn(o,s=7,dun=False):
     k=Image.fromarray(((g=='#')*255).astype(np.uint8)).resize((W*s,H*s),Image.BICUBIC);a=np.array(k).astype(np.int16);edge=(a>90)&(a<165);A=np.array(im);A[edge]=(A[edge]*.55).astype(np.uint8);im=Image.fromarray(A)
     notes(im,o,lambda x:x*s,lambda y:y*s,s/4.6);im=strip(im,s/4.6);legend(im,o,s/4.6,'Questfall plan, %d × %d m'%(W*4,H*4));return im
 WOW=dict(alterac='Alterac Mountains',arathi='Arathi Highlands',ashenvale='Ashenvale',azshara='Azshara',badlands='Badlands',barrens='The Barrens',blastedlands='Blasted Lands',burningsteppes='Burning Steppes',darkshore='Darkshore',deadwind='Deadwind Pass',desolace='Desolace',dunmorogh='Dun Morogh',durotar='Durotar',duskwood='Duskwood',dustwallow='Dustwallow Marsh',epl='Eastern Plaguelands',elwynn='Elwynn Forest',felwood='Felwood',feralas='Feralas',hillsbrad='Hillsbrad Foothills',hinterlands='The Hinterlands',lochmodan='Loch Modan',moonglade='Moonglade',mulgore='Mulgore',redridge='Redridge Mountains',searinggorge='Searing Gorge',silithus='Silithus',silverpine='Silverpine Forest',stonetalon='Stonetalon Mountains',stranglethorn='Stranglethorn Vale',swampofsorrows='Swamp of Sorrows',tanaris='Tanaris',teldrassil='Teldrassil',thousandneedles='Thousand Needles',tirisfal='Tirisfal Glades',ungoro="Un'Goro Crater",wpl='Western Plaguelands',westfall='Westfall',wetlands='Wetlands',winterspring='Winterspring')
+if SET:WOW=FARK.WOW
 A1=W+'ann/';A2=W+'plans/'
 def go(z):
     o=json.load(open(OUTD+z+'.json'))
