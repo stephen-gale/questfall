@@ -52,7 +52,7 @@ WOW=dict(hellfire='Hellfire Peninsula',zangarmarsh='Zangarmarsh',terokkar='Terok
 # What each zone is known for, placed first: the spawn tables' crowds would else push out the thinly spread beasts.
 ICON=dict(hellfire=['felorc','felorccaster','helboar','ravager','felguard','voidwalker','ganarg','windroc','arakkoa','colossus'],zangarmarsh=['sporebat','fungalgiant','marshstrider','naga','nagacaster','lostone','ogre','hydra','silithidwasp','makrura'],
  terokkar=['arakkoa','arakkoamage','warpstalker','worg','spiderlurker','bloodelfcaster','ethereal','moth','windroc','apparition'],nagrand=['talbuk','clefthoof','elekk','windroc','ogre','broken','brokenseer','voidwalker','rockelemental','waterelemental','pactwarlock'],
- bladesedge=['ogre','ogremage','rockflayer','arakkoa','netherray','netherdrake','felguard','ravager','moth','terrorfiend'],netherstorm=['bloodelf','terrorfiend','bloodelfcaster','ethereal','warpstalker','felhound','voidwraith','netherray','lasher','arcaneelemental','ganarg'],
+ bladesedge=['ogre','ogremage','rockflayer','arakkoa','netherray','netherdrake','felguard','ravager','moth','terrorfiend'],netherstorm=['manawyrm','bloodelf','terrorfiend','bloodelfcaster','ethereal','warpstalker','felhound','voidwraith','netherray','lasher','arcaneelemental','ganarg'],
  shadowmoon=['felorc','bloodelf','helboar','demonhunter','naga','broken','brokenseer','netherdrake','orc','sailback','rockflayer','felguard','infernal'])
 # Where each guardian waits (map %): the reaver's round, the bog, Skettis's lake, the ogres' hill, Gruul's sons' valley, Manaforge Ultris's heights, the Black Temple's gate.
 LAIR=dict(hellfire=(62,36),zangarmarsh=(84,42),terokkar=(74,84),nagrand=(33,22),bladesedge=(62,20),netherstorm=(70,46),shadowmoon=(66,42))

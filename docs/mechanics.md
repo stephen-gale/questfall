@@ -289,7 +289,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Snow Shovels | collect | 6 shovel tusks | Shoveltusk Stags (Howling Fjords, Winter's Grasp) | 70% | 260 |
   | Read Between the Rivets | collect | 8 iron rune plates | Ironrune dwarves (Howling Fjords, Grizzled Hills, The Stormy Peaks) | 60% | 260 |
   | Bottled Gods | collect | 8 mojo phials | Drakkar trolls (Dragonsblight, Grizzled Hills, Zul'Drakk) | 60% | 260 |
-  | Cold Comfort | collect | 6 ice fangs | Jormungr Tunnellers (Dragonsblight, The Stormy Peaks, Icecrowne, Crystalsong Wood, Winter's Grasp) | 60% | 260 |
+  | Cold Comfort | collect | 6 ice fangs | Snowdrift Jormungrs (Dragonsblight, The Stormy Peaks, Icecrowne, Crystalsong Wood, Winter's Grasp) | 60% | 260 |
   | Stained Glass | collect | 10 sapphire wings | Sapphire Hive Wasps (Sholozar Basin) | 60% | 260 |
   | Heart of Ice | collect | 4 frozen hearts | Frostborn Giants (Grizzled Hills, The Stormy Peaks, Winter's Grasp) | 70% | 260 |
   | Something Blue | collect | 6 glimmering cores | Icebound Elementals (Howling Fjords, Zul'Drakk, The Stormy Peaks, Crystalsong Wood, Winter's Grasp) | 60% | 260 |
@@ -527,7 +527,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Venison for Ninety | slay | slay 7 shoveltusks | Shoveltusk Stags | every kill | 200 |
   | Metal Fatigue | slay | slay 10 iron dwarves | Ironrune dwarves | every kill | 200 |
   | Steps of the Ziggurat | slay | slay 12 drakkars | Drakkar trolls | every kill | 200 |
-  | Holes in the Snow | slay | slay 8 worms | Jormungr Tunnellers | every kill | 200 |
+  | Holes in the Snow | slay | slay 8 worms | Snowdrift Jormungrs | every kill | 200 |
   | The Buzz about the Hive | slay | slay 12 wasps | Sapphire Hive Wasps | every kill | 200 |
   | The Bigger They Are | slay | slay 5 frost giants | Frostborn Giants | every kill | 200 |
   | Break the Ice | slay | break 8 elementals | Icebound Elementals | every kill | 200 |
@@ -3153,13 +3153,13 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Woolly Mammoth | 440 | 21 | 1.15 s | 6 | Northrend's mammoths: a domed head with a topknot, a ridged trunk to the ground, great curling tusks, brown fur hung in skirts over grey legs. Leave you be until attacked; a swing of the tusks, 3 m |
 | Woolly Rhino | 380 | 20 | 1.05 s | 6 | The rhinos of the tundra and the basin, as WoW's: a mountain of pale fur over blue hide, the head near the ground, a great upswept horn and bony plates up the brow and neck. Hostile; a hook of the horn, 2.7 m |
 | Shoveltusk Stag | 260 | 16 | 0.95 s | 5 | The fjord's moose, as WoW's Shoveltusks: black and shaggy with pale hindquarters, a mask of bleached bone rising into broad antlers, two shovel-ended tusks. Leave you be until attacked; a toss of the head, 2.3 m |
-| Ironrune Guard | 280 | 17 | 1.1 s | 5 | The iron dwarves, as WoW's Iron Rune-Dwarves: the Ironguard in dark iron and steel blue, a silver beard, runes lit blue. A hammer blow, 1.4 m |
-| Ironrune Stormcaller | 150 | 16 | 1.05 s | 4 | The iron dwarves' casters: the Firebinder in dark iron with a silver beard and blue-lit runes. Keep about 9 m away and hurl lightning. Hitting them interrupts the cast |
-| Drakkar Warrior | 170 | 14 | 0.9 s | 4 | Zul'Drakk's ice trolls, as WoW's Drakkari: bigger than the southern tribes, grey-teal, a violet crest, purple and gold cloth. A thrust of the spear, 2.3 m |
-| Drakkar Oracle | 135 | 15 | 1.05 s | 4 | Zul'Drakk's troll seers: a violet mask of a face, purple and gold. Keep about 9 m away and throw frost. Hitting them interrupts the cast |
-| Jormungr Tunneller | 260 | 17 | 1 s | 5 | The snowfields' burrowing worms, as WoW's jormungar: the borer in glacier blue with a pale belly and cyan glints, bigger. A lunge, 2.5 m |
+| Ironrune Guard | 280 | 17 | 1.1 s | 5 | The iron dwarves, as WoW's: broad as a door in black runed plate, iron-grey skin, a great silver beard. A hammer blow, 1.4 m |
+| Ironrune Stormcaller | 150 | 16 | 1.05 s | 4 | The iron dwarves' casters: the same broad iron body, brown-bearded, lightning in its fist. Keep about 9 m away and hurl lightning. Hitting them interrupts the cast |
+| Drakkar Warrior | 170 | 14 | 0.9 s | 4 | Zul'Drakk's ice trolls, as WoW's Drakkari: hulking and stooped, long heavy arms, vivid blue skin, a blue crest, tusks, bronze-banded armour and a two-handed axe. A chop, 2.3 m
+| Drakkar Oracle | 135 | 15 | 1.05 s | 4 | Zul'Drakk's troll seers: the Drakkari's hulking stoop in a pale robe, an orange crest, bronze bands. Keep about 9 m away and throw frost. Hitting them interrupts the cast |
+| Snowdrift Jormungr | 260 | 17 | 1 s | 5 | The snowfields' burrowing worms, as WoW's jormungar: an orange ribbed belly under violet plates, spines down the back, pale tusks round the maw. A lunge, 2.5 m
 | Sapphire Hive Wasp | 110 | 10 | 0.7 s | 3 | The basin's Sapphire Hive: the desert's Stinger in deep blue and violet, bigger, always on the wing. A quick sting, 1.8 m |
-| Frostborn Giant | 780 | 32 | 1.45 s | 8 | The Stormy Peaks' frost giants, an elite: the mountain giant carved from blue ice, a beard of frost. Hostile; a slow overhead blow, 2.8 m. Always alone, never a pack |
+| Frostborn Giant | 780 | 32 | 1.45 s | 8 | The Stormy Peaks' frost giants, an elite: grey-blue skin, a great blue beard, swept horns, an iron helm and hide kilt. Hostile; a slow overhead blow, 2.8 m. Always alone, never a pack
 | Icebound Elemental | 330 | 20 | 1.25 s | 6 | Boulders of clear ice held in the air by a cyan light, as WoW's ice elementals: the Cragfist Elemental frozen. Shrug off blows as they swing; an overhead blow, 2.1 m |
 | Magnatur Alpha | 560 | 25 | 1.25 s | 7 | Northrend's mammoth-centaurs, an elite: an ogre's bare chest rising out of a shaggy blue-grey body on four pillar legs, two great tusks curling from the jaw, a pale mane, iron-spiked bracers, a boulder bound to a tree for a maul. Hostile; a heavy chop, 3 m. Always alone, never a pack |
 | Anub'arr Warrior | 260 | 17 | 0.95 s | 5 | The spider-folk of Azjol-Nerub, as WoW's nerubians: a plated abdomen slung between six long jointed legs, an upright armoured torso with two clawed arms, a crested head with mandibles and four green eyes. A rake of the claws, 2.3 m |

@@ -385,6 +385,13 @@ const MODELS = {
   anubisath: { src: mob('anubisath'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   eredar: { src: mob('eredar'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   dragonhawk: { src: mob('dragonhawk'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  // Northrend's own bodies in place of recoloured ones (northmen.py; borer.py's jormungar), mobs/<name> on the models branch.
+  irondwarf: { src: mob('irondwarf'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  ironrunner: { src: mob('ironrunner'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  drakkari: { src: mob('drakkari'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  drakkarioracle: { src: mob('drakkarioracle'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  frostgiant: { src: mob('frostgiant'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  jormungar: { src: mob('jormungar'), clips: ['Idle', 'Crawl', 'Strike', 'Hit', 'Death'] },
   // Northrend's third batch (frostwyrm.py, revenant.py, acherus.py, outbeasts.py's ram), mobs/<name> on the models branch.
   frostwyrm: { src: mob('frostwyrm'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   stormrevenant: { src: mob('stormrevenant'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
