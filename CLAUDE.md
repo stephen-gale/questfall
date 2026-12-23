@@ -37,6 +37,9 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - **Frame rate:** the camera sees about 25 × 45 m, so nothing out of its view is drawn (`src/ui/cull.ts`: ground in 32 m tiles, scenery
   pooled one instanced mesh per kind, figures by their reach; anything new that's big, many or skinned should go through it). Matt surfaces
   are Lambert, not Standard. After building or changing a mob, run `node scripts/slim.mjs` (at most about 4,500 triangles; `--check` only reports).
+- **Light** (`src/ui/light.ts`): a pool of light round the player, cooler dimmer edges, patches of light, and lamps (`KINDS`: a new
+  piece of scenery that burns or glows needs a row), worked out per vertex. A zone is in daylight unless its `LOOKS` entry (`gfx.ts`)
+  says how much `night` it has; `bright` lifts zones whose ground is dark. Every lit material gets it through `effects()`.
 - Installable as an app: `public/manifest.webmanifest`, icons in `public/icons/` and the home screen's logo (`public/logo.webp`), both
   made by `python3 scripts/make-icon.py` (a sword planted in Alderwood grass at sunset in a gold-trimmed frame, painted like the ability icons by `scripts/blender/app_icon_concepts.py` into `art/icon-meadow.png` and `art/icon-meadow_bare.png`), so the app icon and home match, and `public/sw.js` (offline, cache
   first then refresh). Bump `VERSION` in `public/sw.js` when adding or removing files in `public/`; `npm run shot`

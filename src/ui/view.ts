@@ -22,6 +22,7 @@ import { buzz, groundOf, missileOf, sfx } from './audio';
 import { Fx } from './fx';
 import { Meteors } from './meteors';
 import { SkillFx, skillColour } from './skillFx';
+import { updateLight, type Lamp } from './light';
 import { skillOf, type SkillId } from '../engine/skills';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { KODO_COATS, attach, figureOf, flash, loop, makeFigure, makeProp, once, ready, request, runAndScrub, scrub, type Figure, type ModelKey } from './models';
@@ -1247,6 +1248,7 @@ export class View {
     this.sun.target.position.set(sx, 0, sz - 4);
     this.fx.update(realDt);
     this.updateCamera(px, pz, this.player.root.rotation.y, realDt);
+    updateLight(px, pz, this.lampsIn(), [], realDt, this.time);
     U.time.value = this.time; this.ambient.update(px, pz, this.camera, this.renderer.domElement.height);
     this.sky.update(this.camera, this.time, this.sunDir.subVectors(this.sun.position, this.sun.target.position)); if (this.sky2.group.visible) this.sky2.update(this.camera, this.time, this.sunDir);
     outlineFor(this.camera, this.renderer.domElement.clientHeight);
@@ -1254,6 +1256,9 @@ export class View {
     this.renderer.render(this.scene, this.camera);
     this.adapt(realDt);
   }
+
+  /** The lamps standing in the zone you're in, and past the seam in the one next door. */
+  private *lampsIn(): Generator<Lamp> { yield* this.world.lamps(); if (this.seam && this.ahead?.world) yield* this.ahead.world.lamps(); }
 
   /** Leave out what's off the screen: mobs, townsfolk and scenery (the ground's tiles and the grass by three.js itself). */
   private cullAll() {

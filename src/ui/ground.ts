@@ -4,7 +4,7 @@
 // each goes and tints it, so paths, clearings and the ruins keep their look from afar.
 import * as THREE from 'three';
 import { baked } from './bake';
-import { U } from './gfx';
+import { U, effects } from './gfx';
 
 type Paint = (g: CanvasRenderingContext2D, S: number, r: () => number) => void;
 
@@ -156,6 +156,7 @@ diffuseColor.rgb *= mix(gr, so, soilAmt) * mix(vec3(1.0), tint, 0.7) * (0.88 + b
 float mid = texture2D(tNoise, vGround / 6.1 + 0.7).r;
 diffuseColor.rgb *= mix(1.0, uGroundTone.x, smoothstep(0.03, 0.2, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)))) * (1.0 + ((big - 0.5) * 1.4 + (mid - 0.5)) * uGroundTone.y); // (darker and patchier: gfx.ts STANDOUT)
 `);
+    sh.fragmentShader = '#define GRADE_K 0.4\n' + sh.fragmentShader; effects(sh); // (the zone's grade and light, as on all that stands on it: gfx.ts)
   };
   mat.customProgramCacheKey = () => 'ground';
 }
@@ -255,6 +256,7 @@ diffuseColor.rgb *= mix(1.0, clamp(grain, 0.45, 1.6), ${amt.toFixed(2)}) * (0.86
 float mid = texture2D(tNoise, vFloor / 6.1 + 0.7).r;
 diffuseColor.rgb *= mix(1.0, uGroundTone.x, ${kind === 'snow' ? '0.45' : '1.0'} * smoothstep(0.03, 0.2, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)))) * (1.0 + ((big - 0.5) * 1.4 + (mid - 0.5)) * uGroundTone.y);
 `);
+    sh.fragmentShader = '#define GRADE_K 0.4\n' + sh.fragmentShader; effects(sh); // (the zone's grade and light, as on all that stands on it: gfx.ts)
   };
   mat.customProgramCacheKey = () => `floor-${kind}`;
 }

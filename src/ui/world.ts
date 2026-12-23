@@ -5,6 +5,7 @@ import { isGear, paintDetail, paintRole, paintHeights } from './paint';
 // chunks around the warrior, built when you come near and thrown away once you're well past. The trees, rocks and ruins
 // are instanced meshes, one per kind of model for the whole zone, holding only the pieces on the screen (cull.ts).
 import * as THREE from 'three';
+import { lampOf, type Lamp } from './light';
 import { inTown, SIDE_OUT, type Town } from '../engine/town';
 import type { Vec } from '../engine/types';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
@@ -14,7 +15,7 @@ import { CoverView } from './cover';
 import { windOf, windy } from './gfx';
 import { groundAt } from './terrain';
 import { Pool, tiles, type Eye } from './cull';
-import { CELL, CHUNKS, WORLD, cellProps, openness, zone, type Prop } from '../engine/world';
+import { CELL, CHUNKS, WORLD, cellProps, openness, zone, zoneKind, type Prop } from '../engine/world';
 
 const CHUNK = 48; // metres; 12 × 12 scenery cells (bigger chunks, fewer draw calls: 48 m cut them by a fifth with no change on screen, Steve 2026-12-19)
 /** Props shorter than this (metres) don't cast shadows. */
@@ -672,8 +673,11 @@ export class WorldView {
     this.chunks.clear(); this.pools.clear();
   }
 
+  /** The lamps, fires and windows of the scenery that's in, by chunk (light.ts), where this zone's drawn from. */
+  private lit = new Map<string, Lamp[]>();
+  *lamps(): Generator<Lamp> { for (const list of this.lit.values()) for (const l of list) yield this.off.x || this.off.z ? { ...l, x: l.x + this.off.x, z: l.z + this.off.z } : l; }
   private dropChunk(k: string) {
-    this.chunks.delete(k);
+    this.chunks.delete(k); this.lit.delete(k);
     for (const [name, p] of this.pools) { p.drop(k); if (p.empty) { p.free(); this.pools.delete(name); } }
   }
   /** Just before drawing: only the scenery in view. */
@@ -725,6 +729,7 @@ export class WorldView {
     this.chunks.set(key, chunk);
     const per = CHUNK / CELL, list: Prop[] = [];
     for (let i = 0; i < per; i++) for (let j = 0; j < per; j++) for (const p of cellProps(this.seed, cx * per + i, cz * per + j)) if (this.keep(p)) list.push(p);
+    const lit = list.flatMap(p => lampOf(p, zoneKind(this.seed)) ?? []); if (lit.length) this.lit.set(key, lit);
     const kinds = [...new Set(list.map(p => p.kind))].filter(k => !k.startsWith('_')); // (`_`: invisible, the town walls' collision)
     void Promise.all(kinds.map(k => loadProp(k).then(g => [k, g] as const))).then(loaded => {
       if (this.chunks.get(key) !== chunk) return; // dropped while loading
