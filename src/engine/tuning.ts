@@ -124,12 +124,13 @@ export const WAY_IN = { reach: 30 };
 export const WANDER = { radius: 7, near: 0.35, speed: 1.1, wait: 2.5, waitMore: 5 }; // (each walk goes to a spot `near`..1 × radius from home)
 /** WoW's mob areas (Steve, 2026-12-16): each kind wanders alone, `count` to an area (a map's pocket), at least `gap` m apart where
  *  there's room, within `reach` m of the area's camp spots; none within `lair` m of the boss's lair.
+ *  On foot (looked at out to `walk` m) it's no more than `round` × as far as straight there, so none is through a wall.
  *  One that notices you or is hit brings any of its area within `link` m (WoW's social pull: two that wandered close
  *  come together). They pace further about their spot than a camp's (`wander`). A lone one cleared drops a green `loot` ×
  *  as often as a camp did, and turns out a rare elite `rare` × as often; the area's cheer is for clearing all of it.
  *  An area a quest is done in has at least `quest` × the kills it needs on average (its need over its drop chance), so
  *  clearing the one area once nearly always does it (Steve, 2026-12-18): more than `count` where a quest asks for it. */
-export const SPREAD = { quest: 1.25, count: 10, gap: 18, reach: 30, lair: 18, link: 5, wander: 4, loot: 0.3, rare: 0.3 };
+export const SPREAD = { quest: 1.25, count: 10, gap: 18, reach: 30, round: 1.5, walk: 120, lair: 18, link: 5, wander: 4, loot: 0.3, rare: 0.3 };
 export const CAMP = { wake: 50, sleep: 65, /* (Last Stand: the high camera sees ~35 m round you; was 90, 110) */ aggro: 7.5, leash: 22, respawn: 60, jitter: 0.25, rise: 1.2 }; // (wake: far off, out in the haze, so camps are already standing there when they come into view; Steve 2026-12-17 wanted mobs seen from further: 48 → 90 m) // respawn: s after it was killed that each enemy comes back on its own spot, wherever you are (Steve, 2026-12-17: by time, not distance), give or take `jitter` of it; one coming back in sight rises out of the ground over `rise` s
 /** Bodies (Steve, 2026-12-17, as WoW): one with quest items in it lies till you loot it; Loot within `reach` of one takes
  *  every such body within `aoe` (AoE loot). A body with nothing in it (or looted) sinks away after `fade` s. */
@@ -1232,7 +1233,7 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
  *  The guardian comes out as you come within `wake` m of it once it's open; he's down, you step into it (within `step` m,
  *  having been `away` m off it since, so a fight on top of it never carries you off). In the city it stands by the
  *  Wizard's Sanctum, `tap` m its reach. */
-export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, rares: 3, tries: 10, reach: 90, clear: 13, town: 45, gate: [32, 60] as [number, number], gateClear: 11, room: 3, wake: 15, step: 1.5, away: 3.5, tap: 5, beside: 5.5 };
+export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, rares: 3, tries: 10, reach: 100, clear: 13, town: 45, gate: [32, 60] as [number, number], gateClear: 11, room: 3, wake: 15, step: 1.5, away: 3.5, tap: 5, beside: 5.5 };
 
 /** At most this many enemies swing at you at once; the rest circle, waiting their turn. */
 export const ATTACKERS = 7;

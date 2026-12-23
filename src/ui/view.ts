@@ -38,7 +38,7 @@ import { Usable, type UsablePiece } from './usable';
 import { Eye } from './cull';
 import { SEE, SEE_RING, SIGHT, WorldView, loadProp, propGroup } from './world';
 import { Sky } from './sky';
-import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, U, NETHER, applyLook, applyNether, applyTone, blobMesh, gradeColour, markMob, outline, outlineFor, showOutlines } from './gfx';
+import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, U, NETHER, applyLook, applyNether, aimAt, applyTone, blobMesh, gradeColour, markMob, outline, outlineFor, showOutlines } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerpAngle = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
@@ -595,7 +595,7 @@ export class View {
   private frameN = 0;
 
   constructor(canvas: HTMLCanvasElement, popLayer: HTMLElement, seed: number) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: GFX.aa, powerPreference: 'high-performance' }); this.renderer.localClippingEnabled = true; // (each zone's ground cut at the seam to the next: world.ts) // (anti-aliasing: Settings → Graphics, from the next launch)
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: GFX.aa, stencil: true, powerPreference: 'high-performance' }); this.renderer.localClippingEnabled = true; // (each zone's ground cut at the seam to the next: world.ts) // (anti-aliasing: Settings → Graphics, from the next launch)
     this.renderer.setPixelRatio(this.ratio);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -900,6 +900,16 @@ export class View {
     if (p.z > 1 || Math.abs(p.x) > 1.1 || Math.abs(p.y) > 1.1) return null;
     const c = this.renderer.domElement;
     return { x: (p.x + 1) / 2 * c.clientWidth, y: (1 - p.y) / 2 * c.clientHeight };
+  }
+
+  /** The mob outlined in red: your target. */
+  private aimed: EnemyView | undefined;
+  aim(id: number | null) {
+    const v = id === null ? undefined : this.enemies.get(id);
+    if (v === this.aimed) return;
+    if (this.aimed) aimAt(this.aimed.fig.body, false);
+    if (v) aimAt(v.fig.body, true);
+    this.aimed = v;
   }
 
   marker(id: number | null, now: boolean) {
