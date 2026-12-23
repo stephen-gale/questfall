@@ -332,20 +332,20 @@ export const OWN_PLACE: readonly AbilityId[] = ['demon'];
 export const TRAINED = (cls: keyof typeof CLASS_ABILITIES): AbilityId[] => [...CLASS_ABILITIES[cls], ...PASSIVES[cls].filter(id => !OWN_PLACE.includes(id))];
 // (Every pop-up, the interrupts too, is free, so what pops up can always be used: Steve 2026-12-23.)
 export const ABILITIES = {
-  heroic: { name: 'Heroic Strike', level: 1, rank2: 8, rage: 15, bonus: 0.9 }, // + this many swings' damage
+  heroic: { name: 'Heroic Strike', level: 2, rank2: 8, rage: 15, bonus: 0.9 }, // + this many swings' damage
   charge: { name: 'Charge', level: 1, rage: -15 }, // gives rage (the resource builder, from level 1)
   cleave: { name: 'Cleave', level: 8, rage: 20, bonus: 0.4, targets: 2, radius: 2.6 }, // the swing hits this many, each + bonus
-  rend: { name: 'Rend', level: 2, rank2: 4, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // a bleed: each tick
+  rend: { name: 'Rend', level: 4, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // a bleed: each tick
   sunder: { name: 'Sunder Armour', level: 14, rage: 0, bonus: 0.15, time: 20 }, // a passive: Heroic Strike's target takes +bonus damage for `time` seconds
   overpower: { name: 'Overpower', level: 12, rage: 0, damage: 1.6, crit: 0.25 }, // after a target dodges or parries
   thunderclap: { name: 'Thunder Clap', level: 6, rage: 20, cooldown: 4, radius: 5, damage: 0.9, slow: 10 }, // slow: seconds of slowed attacks
   execute: { name: 'Execute', level: 34, rage: 0, below: 0.2, damage: 3 }, // a target under 20% health
   // The Archer's (Focus for rage): all ranged (no melee moves or weapons). Shots are instant (no stopping), at her target
   // anywhere in Auto Shot's range; each `damage` is in normal shots (an ability's unit).
-  arcane: { name: 'Arcane Shot', level: 1, rank2: 8, rage: 15, bonus: 0.9 }, // on her next Auto Shot (as Heroic Strike): + this many units
+  arcane: { name: 'Arcane Shot', level: 2, rank2: 8, rage: 15, bonus: 0.9 }, // on her next Auto Shot (as Heroic Strike): + this many units
   concussive: { name: 'Concussive Shot', level: 1, rage: -15, damage: 0.3, daze: 4, cooldown: 5 }, // as Charge: gives Focus, a light shot slowing everything the target does for `daze` s
   multishot: { name: 'Multi-Shot', level: 16, rage: 20, share: 0.8, targets: 5, radius: 7 }, // on her next Auto Shot (as Cleave): an arrow each at her target and the nearest others round it, each `share` of the shot
-  sting: { name: 'Poison Sting', level: 2, rank2: 4, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // poison: each tick (as Rend)
+  sting: { name: 'Poison Sting', level: 4, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // poison: each tick (as Rend)
   mark: { name: "Hunter's Mark", level: 14, rage: 0, bonus: 0.15, time: 20 }, // a passive, as Sunder Armour: Arcane Shot's target takes +bonus for `time` s
   pet: { name: 'Tame Beast', level: 10, rage: 0 }, // a passive: her pet (PET), tamed at the stable master in the city
   pierce: { name: 'Piercing Shots', level: 18, rage: 0, share: 0.5 }, // (the Mage's Wand Specialization works as it) a passive (as two-handed's splash): Auto Shot's arrow carries on into the next enemy for `share`
@@ -354,10 +354,10 @@ export const ABILITIES = {
   killshot: { name: 'Kill Shot', level: 26, rage: 0, below: 0.2, damage: 3 }, // a target under 20% health (as Execute)
   // The Mage's (Mana for Focus; Classic WoW's mage spells): each works as its Archer twin (TWIN), with its numbers, all
   // instant (no cast bars, as every move in the game). Here for their names and levels.
-  fireblast: { name: 'Fire Blast', level: 1, rage: 15 }, // as Arcane Shot: instant
+  fireblast: { name: 'Fire Blast', level: 2, rage: 15 }, // as Arcane Shot: instant
   frostbolt: { name: 'Frostbolt', level: 1, rage: -15 }, // as Concussive Shot: gives Mana, chills (slows) her target
   missiles: { name: 'Arcane Missiles', level: 10, rage: 20 }, // as Multi-Shot: her target and the nearest others round it
-  ignite: { name: 'Ignite', level: 2, rage: 10 }, // as Poison Sting: her target burns
+  ignite: { name: 'Ignite', level: 4, rage: 10 }, // as Poison Sting: her target burns
   weakness: { name: 'Magic Weakness', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Fire Blast's target takes more from everything
   wandspec: { name: 'Wand Specialization', level: 26, rage: 0 }, // a passive, as Piercing Shots: Shoot's bolts carry on
   nova: { name: 'Frost Nova', level: 6, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her
@@ -366,18 +366,18 @@ export const ABILITIES = {
   // The Rogue's (Energy for rage; Classic WoW's rogue moves): each works as its Warrior twin (TWIN), with its numbers.
   // Learned at their twins' levels (Steve: Garrote in Rend's place at 6, Eviscerate in Execute's at 18).
   cheapshot: { name: 'Cheap Shot', level: 1, rage: -15 }, // as Charge: a dash from the shadows, a stun and Energy
-  sinister: { name: 'Sinister Strike', level: 1, rage: 15 }, // as Heroic Strike
+  sinister: { name: 'Sinister Strike', level: 2, rage: 15 }, // as Heroic Strike
   bladeflurry: { name: 'Blade Flurry', level: 6, rage: 20 }, // as Cleave
   eviscerate: { name: 'Eviscerate', level: 16, rage: 0 }, // as Execute: a target under 20% health
   expose: { name: 'Expose Armour', level: 14, rage: 0 }, // a passive, as Sunder Armour: Sinister Strike's target takes more
   riposte: { name: 'Riposte', level: 26, rage: 0 }, // as Overpower: after her target dodges or parries
   fanofknives: { name: 'Fan of Knives', level: 40, rage: 20 }, // as Thunder Clap: knives all round, slowing
-  garrote: { name: 'Garrote', level: 2, rage: 10 }, // as Rend: her target bleeds
+  garrote: { name: 'Garrote', level: 4, rage: 10 }, // as Rend: her target bleeds
   // The Priest's (Mana; Classic WoW's priest spells), each as its Hunter twin.
   smite: { name: 'Smite', level: 1, rage: -15 }, // as Concussive Shot: gives Mana, her target slowed (her first spell, holy: Steve 2026-12-19)
-  mindblast: { name: 'Mind Blast', level: 1, rage: 15 }, // as Arcane Shot
+  mindblast: { name: 'Mind Blast', level: 2, rage: 15 }, // as Arcane Shot
   holynova: { name: 'Holy Nova', level: 14, rage: 20 }, // as Multi-Shot: light bursts on her target and those beside it
-  swpain: { name: 'Shadow Word: Pain', level: 2, rage: 10 }, // as Poison Sting
+  swpain: { name: 'Shadow Word: Pain', level: 4, rage: 10 }, // as Poison Sting
   weaving: { name: 'Shadow Weaving', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Mind Blast's target takes more
   pwshield: { name: 'Power Word: Shield', level: 6, rage: 0, share: 0.1 }, // a passive (in Tame Beast's place): a shield of `share` of her max health whenever a fight starts, kept till broken
   psychicscream: { name: 'Psychic Scream', level: 18, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her (as Frost Nova)
@@ -385,9 +385,9 @@ export const ABILITIES = {
   holyfire: { name: 'Holy Fire', level: 34, rage: 0 }, // as Kill Shot
   // The Warlock's.
   deathcoil: { name: 'Death Coil', level: 1, rage: -15 }, // as Concussive Shot: his target cowers (slowed)
-  shadowbolt: { name: 'Shadow Bolt', level: 1, rage: 15 }, // as Arcane Shot
+  shadowbolt: { name: 'Shadow Bolt', level: 2, rage: 15 }, // as Arcane Shot
   rainoffire: { name: 'Rain of Fire', level: 16, rage: 20 }, // as Multi-Shot (at its level: Summon Demon is his from 1)
-  corruption: { name: 'Corruption', level: 2, rage: 10 }, // as Poison Sting
+  corruption: { name: 'Corruption', level: 4, rage: 10 }, // as Poison Sting
   shadowvuln: { name: 'Shadow Vulnerability', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Shadow Bolt's target takes more
   demon: { name: 'Summon Demon', level: 1, rage: 0 }, // a passive, as Tame Beast: his demon (PET_FAMILIES' demons, each from its own level: the Imp from 1, as WoW), picked at his trainer
   howl: { name: 'Howl of Terror', level: 34, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round him
@@ -395,18 +395,18 @@ export const ABILITIES = {
   drainsoul: { name: 'Drain Soul', level: 26, rage: 0 }, // as Kill Shot
   // The Paladin's (Mana; each as its Warrior twin).
   hammerjustice: { name: 'Hammer of Justice', level: 1, rage: -15 }, // as Charge, thrown (no rush): a stun and Mana
-  judgement: { name: 'Judgement', level: 1, rage: 15 }, // as Heroic Strike
+  judgement: { name: 'Judgement', level: 2, rage: 15 }, // as Heroic Strike
   sealcommand: { name: 'Seal of Command', level: 6, rage: 20 }, // as Cleave
-  consecration: { name: 'Consecration', level: 2, rage: 10 }, // as Rend: holy ground under his target
+  consecration: { name: 'Consecration', level: 4, rage: 10 }, // as Rend: holy ground under his target
   crusader: { name: 'Judgement of the Crusader', level: 14, rage: 0 }, // a passive, as Sunder Armour: Judgement's target takes more
   reckoning: { name: 'Reckoning', level: 12, rage: 0 }, // as Overpower
   holywrath: { name: 'Holy Wrath', level: 26, rage: 20 }, // as Thunder Clap
   hammerwrath: { name: 'Hammer of Wrath', level: 34, rage: 0 }, // as Execute
   // The Shaman's (Mana; each as its Hunter twin).
   frostshock: { name: 'Frost Shock', level: 1, rage: -15 }, // as Concussive Shot
-  lightningbolt: { name: 'Lightning Bolt', level: 1, rage: 15 }, // as Arcane Shot
+  lightningbolt: { name: 'Lightning Bolt', level: 2, rage: 15 }, // as Arcane Shot
   chainlightning: { name: 'Chain Lightning', level: 16, rage: 20 }, // as Multi-Shot
-  flameshock: { name: 'Flame Shock', level: 2, rage: 10 }, // as Poison Sting
+  flameshock: { name: 'Flame Shock', level: 4, rage: 10 }, // as Poison Sting
   stormstrike: { name: 'Stormstrike', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Lightning Bolt's target takes more
   searing: { name: 'Searing Totem', level: 10, rage: 0 }, // a passive, as Tame Beast: a totem planted by him, throwing fire
   earthbind: { name: 'Earthbind Totem', level: 22, rage: 15 }, // as Frost Trap: set at his feet
@@ -414,9 +414,9 @@ export const ABILITIES = {
   elemastery: { name: 'Elemental Mastery', level: 34, rage: 0 }, // as Kill Shot
   // The Druid's (each as its Warrior twin; Rage in Bear Form, Energy in Cat Form).
   pounce: { name: 'Pounce', level: 1, rage: -15 }, // as Charge
-  claw: { name: 'Claw', level: 1, rage: 15 }, // as Heroic Strike (Maul in Bear Form)
+  claw: { name: 'Claw', level: 2, rage: 15 }, // as Heroic Strike (Maul in Bear Form)
   swipe: { name: 'Swipe', level: 6, rage: 20 }, // as Cleave
-  rake: { name: 'Rake', level: 2, rage: 10 }, // as Rend
+  rake: { name: 'Rake', level: 4, rage: 10 }, // as Rend
   faeriefire: { name: 'Faerie Fire', level: 14, rage: 0 }, // a passive, as Sunder Armour: Claw's target takes more
   shred: { name: 'Shred', level: 26, rage: 0 }, // as Overpower
   roar: { name: 'Demoralizing Roar', level: 12, rage: 20 }, // as Thunder Clap
@@ -519,7 +519,7 @@ export const RAGE_ABILITIES: RageAbility[] = ['thunderclap'];
  * big hits (Charge, Overpower, Thunderclap, Whirlwind) were raised to match. */
 export type EnemyType = GuardianId | 'dragonspawn' | 'wyrmkin' | 'scalebane' | 'sailback' | 'deadfurbolg' | 'frostsaber' | 'blackflamecaller' | 'blackdrakonid' | 'blackdrake' | 'blackwhelp' | 'shadowmage' | 'footpad' | 'jadeooze' | 'fencreeper' | 'plaguehound' | 'trogg' | 'troggcaster' | 'grub' | 'grubdevourer' | 'abomination' | 'abomspewer' | 'imp' | 'infernal' | 'imp' | 'plaguebear' | 'plagueboar' | 'pactwarlock' | 'pactenforcer' | 'chimaera' | 'treant' | 'treantcaster' | 'faerie' | 'shredder' | 'pterrordax' | 'owl' | 'chimaera' | 'nightwing' | 'windserpent' | 'skycoil' | 'deathstalker' | 'vulture' | 'roc' | 'goblincaster' | 'gravewarden' | 'plaguebrewer' | 'necromancer' | 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' | 'skelmage' | 'guard' | 'wolf' | 'hobgoblin' | 'rat' | 'spider' | 'spiderlurker' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'thornhulk' | 'prickling' | 'woodbandit' | 'banditmage' | 'ogre' | 'ogremage' | 'bat'
   | 'snowling' | 'canyonwolf' | 'silvermane' | 'boar' | 'raider' | 'yeti' | 'sporeking' | 'lich' | 'bogtyrant' | 'sandreaver' | 'rimefiend'
-  | 'orc' | 'stag' | 'zhevra' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'tarooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith'
+  | 'orc' | 'stag' | 'zhevra' | 'borer' | 'lasher' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'tarooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith'
   | 'whelp' | 'drake' | 'golemling' | 'golem' | 'witch' | 'bull' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'wyrm' | 'hag' | 'thunderhoof' | 'witchdoctor'
   | 'harpy' | 'drakonid' | 'ironguard' | 'firebinder' | 'velociraptor' | 'trex' | 'triceratops' | 'stegosaurus' | 'parasaurolophus' | 'apatosaurus' | 'corsair' | 'finback' | 'jawbrute' | 'drowned' | 'gunner' | 'tentacle' | 'redgale' | 'naga' | 'kobold' | 'murloc' | 'tideseer' | 'nagacaster' | 'rockcaller' | 'quilboar' | 'earthcaller' | 'harpycaster' | 'drakonidcaster' | 'gnoll' | 'gnollmystic' | 'gnollbrute' | 'gnome' | 'sparkwright' | 'radguard' | 'ghoul' | 'orccaster' | 'centaur' | 'nightelf' | 'nightelfdruid' | 'centaurcaster' | 'centaurbrute'
   | 'dreadlord'
@@ -554,6 +554,10 @@ export interface EnemyDef {
 const MOBS: Record<Exclude<EnemyType, GuardianId>, EnemyDef> = {
   // The carrion grubs (Steve, 2026-12-16; the Plaguelands' fat maggots, parked in the haunted woods till that zone
   // ships): slow crawlers that rear up and lunge with a bite of their mandibles. The Devourer is the bigger, tougher one.
+  // The lashers, walking orchids: slow on their roots, the vines a wide sweep with a long reach.
+  lasher: { hp: 160, radius: 0.55, speed: 2.8, windup: 0.95, active: 0.1, recover: 0.55, cooldown: 1.3, reach: 2.2, damage: 13, arc: 1.5, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.3, clipAttack: 'Lash', clipFrom: 0.1, clipImpact: 0.67, clipTo: 1.2 },
+  // The borer worms, reared up out of the ground: slow to come, a long reach, a readable coil back before the stab.
+  borer: { hp: 210, radius: 0.6, speed: 2.6, windup: 1.0, active: 0.1, recover: 0.6, cooldown: 1.5, reach: 2.2, damage: 15, arc: 1.0, poise: false, knockScale: 0.4, spawn: 0.5, hurt: 0.3, clipAttack: 'Strike', clipFrom: 0.1, clipImpact: 0.65, clipTo: 1.2 },
   grub: { hp: 150, radius: 0.42, speed: 2.4, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 1.3, damage: 11, arc: 1.3, poise: false, knockScale: 0.7, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.62, clipTo: 1.2 },
   grubdevourer: { hp: 260, radius: 0.58, speed: 2.3, windup: 1.0, active: 0.08, recover: 0.65, cooldown: 1.5, reach: 1.6, damage: 17, arc: 1.4, poise: false, knockScale: 0.45, spawn: 0.6, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.62, clipTo: 1.2 },
   // The haunted woods' deathless (built in Blender, scripts/blender/forsaken.py): the free risen dead, gaunt and rotting in
@@ -1089,7 +1093,7 @@ export const ARPG = { pack: [[1, 3], [10, 4], [20, 5], [35, 6]] as [number, numb
  
   globe: 0.12, globeHeal: 0.2, globeReach: 1.8, globeMax: 12,
   /** Moves for packs (Steve 2026-12-20, "do all, as long as classes stay balanced and consistent"). `dot`: every class's
-   *  level-2 DoT (Rend and its twins) also takes hold on the `spread` nearest others within `radius` m of the target, one
+   *  level-4 DoT (Rend and its twins) also takes hold on the `spread` nearest others within `radius` m of the target, one
    *  more with each rank past the first; Consecration instead burns everything within `ground` m of where it's laid.
    *  `area`: Rain of Fire and Holy Nova hit everything within this many m of the target, `areaTalent` m more a rank of
    *  their Improved talents (the other Multi-Shot twins: ABILITIES.multishot.targets). `burst`: an Auto Shot or wand bolt also hits the `targets` nearest others within
@@ -1103,7 +1107,7 @@ export const ARPG = { pack: [[1, 3], [10, 4], [20, 5], [35, 6]] as [number, numb
 /** A new character's first quest (Steve 2026-12-23, the Diablo Immortal review: "one big easy pack in the first quest"):
  *  till their first hand-in at level 1 the board offers only quests on mobs that come in packs, and the nearest of them
  *  as they land is a swarm of `pack`, each with `hp` of its health (`most` at the most) and dealing `damage` of its damage (`blow` at
- *  the most), whatever kind it is; the packs within `clear` m come only `later` s after. There till they've killed one of it. The last of it to fall drops the copper for their third move (`coin`, MONEY.train at level 2). */
+ *  the most), whatever kind it is; the packs within `clear` m come only `later` s after. There till they've killed one of it. The last of it to fall drops the copper for their second move (`coin`, MONEY.train at level 2). */
 export const OPENING = { pack: 10, hp: 0.5, most: 32, damage: 0.35, blow: 3, coin: 10, clear: 20, later: 180 };
 
 /** Which flight a zone's dragonspawn are of, as WoW's (their colours, and the bolt the casters throw); the green where it isn't said. */
@@ -1149,6 +1153,8 @@ export const VARIANTS: { kinds: EnemyType[]; lead?: EnemyType[] }[] = [
   { kinds: ['treant', 'treantcaster'] },
   { kinds: ['abomination', 'abomspewer'] },
   { kinds: ['mossflayer', 'mosscannibal'] },
+  { kinds: ['borer'] },
+  { kinds: ['lasher'] },
   { kinds: ['grub', 'grubdevourer'] },
   { kinds: ['crusader', 'inquisitor'] },
   { kinds: ['buccaneer', 'magus'] },
@@ -1218,7 +1224,7 @@ export const ENEMY_NAMES: Record<EnemyType, string> = {
   grub: 'Charnel Grub', grubdevourer: 'Charnel Devourer', abomination: 'Gutstitch Butcher', abomspewer: 'Gutstitch Spewer', mossflayer: 'Mossrot Shambler', mosscannibal: 'Mossrot Cannibal',
   imp: 'Cackling Imp', treant: 'Oldbough Stomper', treantcaster: 'Oldbough Tangler', shredder: 'Timbergrinder Shredder', faerie: 'Glimmerwing Darter', pterrordax: 'Amberwing Pterrordax', gravewarden: 'Deathless Warden', plaguebrewer: 'Deathless Plaguebrewer', necromancer: 'Blightsworn Necromancer', deathstalker: 'Deathless Nightblade', rat: 'Rat', spider: 'Shadeweb Widow', spiderlurker: 'Thornleg Lurker', wasp: 'Marsh Wasp', snake: 'Bogscale Adder', serpent: 'Bogscale Serpent', frog: 'Bog Frog', zombie: 'Mouldering Dead', bandit: 'Dune Bandit', woodbandit: 'Redmask Cutthroat', banditmage: 'Redmask Firebrand', ogre: 'Ogre Bruiser', ogremage: 'Ogre Twinmage', bat: 'Gloomfang Bat', nightwing: 'Pallid Nightwing', prickling: 'Prickling', thornhulk: 'Thornhulk', vulture: 'Sandscour Vulture', owl: 'Gloamfeather Owl', chimaera: 'Cliffwing Chimaera', windserpent: 'Windfang Serpent', skycoil: 'Elder Skycoil', roc: 'Sunscorch Roc', goblin: 'Goblin Prospector', minion: 'Skeleton Rattler', brute: 'Skeleton Warrior', chieftain: 'Chieftain', guard: 'Chieftain\'s Guard', wolf: 'Timber Wolf', hobgoblin: 'Goblin Bruiser', goblincaster: 'Goblin Fireslinger', archer: 'Skeleton Archer', skelmage: 'Skeleton Mage',
   snowling: 'Snowling', canyonwolf: 'Canyon Wolf', silvermane: 'Silvermane Wolf', boar: 'Ridgeback Boar', raider: 'Frost Raider', yeti: 'Rimehorn Yeti', sporeking: 'The Hollow King', lich: 'The Lich', bogtyrant: 'The Bog Tyrant', sandreaver: 'The Sand Reaver', rimefiend: 'The Rime Fiend',
-  orc: 'Orc Grunt', stag: 'Duskhorn Stag', zhevra: 'Sunstripe Zhevra', fox: 'Fox', raptor: 'Dune Raptor', ooze: 'Bog Ooze', spikeooze: 'Spiked Ooze', tarooze: 'Tar Ooze', mushnub: 'Mushnub', mushbrute: 'Grown Mushnub', mirefin: 'Mirefin', ghost: 'Ghost', wraith: 'Wraith',
+  orc: 'Orc Grunt', stag: 'Duskhorn Stag', zhevra: 'Sunstripe Zhevra', borer: 'Stonemaw Borer', lasher: 'Thornpetal Lasher', fox: 'Fox', raptor: 'Dune Raptor', ooze: 'Bog Ooze', spikeooze: 'Spiked Ooze', tarooze: 'Tar Ooze', mushnub: 'Mushnub', mushbrute: 'Grown Mushnub', mirefin: 'Mirefin', ghost: 'Ghost', wraith: 'Wraith',
   whelp: 'Dragon Whelp', drake: 'Drake', golemling: 'Ember Elemental', golem: 'Magma Behemoth', infernal: 'Shardfall Infernal', rockelemental: 'Cragfist Elemental', giant: 'Rimrock Giant', tarbeast: 'Blackpitch Lurker', bogbeast: 'Rotroot Flayer', waterelemental: 'Brinecrest Elemental', airelemental: 'Dustwhirl Elemental', witch: 'Hedge Witch', bull: 'Wild Bull', strider: 'Tallgrass Strider', armabee: 'Armabee', tribal: 'Jungle Tribesman', troll: 'Vinefang Headhunter', trollaxe: 'Vinefang Axe Thrower', trollhexer: 'Vinefang Witch Doctor', foresttroll: 'Mossjaw Headhunter', foresttrollaxe: 'Mossjaw Axe Thrower', sandtroll: 'Dustmane Headhunter', sandtrollhexer: 'Dustmane Hexer', icetroll: 'Icetusk Headhunter', icetrollhexer: 'Icetusk Seer', crusader: 'Crimson Oath Crusader', inquisitor: 'Crimson Oath Inquisitor', buccaneer: 'Redwake Buccaneer', magus: 'Redwake Magus', monkroose: 'Monkroose', birb: 'Shrikebill',
   dreadlord: 'Duskmantle Dreadlord', gargoyle: 'Blightwing Gargoyle', cryptfiend: 'Gravespinner Fiend', wyrm: 'The Ember Wyrm', tyrantking: 'The Tyrant King', foresttrollhexer: 'Mossjaw Witch Doctor', warlord: 'The Mossjaw Warlord', hag: 'The Hollow Hag', thunderhoof: 'Old Thunderhoof', witchdoctor: 'The Witch Doctor', nightelf: 'Nightwood Sentinel', voidwalker: 'Bound Voidwalker', nightwarden: 'The Night Warden', jadelord: 'The Jadefire Lord', nightelfdruid: 'Nightwood Druid', bear: 'Highland Grizzly', plaguebear: 'Blightfur Grizzly', plagueboar: 'Blightback Swine', kodo: 'Ashback Kodo', thunderlizard: 'Stormback Thunder Lizard', lion: 'Sunhide Lion', lioness: 'Sunhide Huntress', hyena: 'Sniggerjaw Hyena', panther: 'Duskclaw Panther', gorilla: 'Mosscrest Gorilla', silverback: 'Mosscrest Silverback', gryphon: 'Wildcrest Gryphon', tiger: 'Thornstripe Tiger', harvestgolem: 'Haybound Thresher', harvestwatcher: 'Haybound Scarewatch', hippogryph: 'Duskplume Hippogryph', worg: 'Shadowmaw Worg', felhound: 'Spellmaw Felhound', worgen: 'Grimhowl Ripper', worgencaster: 'Grimhowl Nightcaller', banshee: 'Mournveil Banshee', apparition: 'Starfallen Apparition', scorpid: 'Sandsting Scorpid', silithid: 'Sandhive Burrower', silithidreaver: 'Sandhive Ambusher', silithidwasp: 'Sandhive Stinger', crab: 'Saltshell Crawler', turtle: 'Shoalback Snapjaw', makrura: 'Reefclaw Pincher', makrurabrute: 'Reefclaw Shellback', crocolisk: 'Mirejaw Crocolisk', basilisk: 'Crystalback Basilisk', furbolg: 'Furbolg Ravager', furbolgshaman: 'Furbolg Totemcaller', satyr: 'Shadehorn Ravager', satyrcaster: 'Shadehorn Hellcaller', satyrrogue: 'Shadehorn Nightstalker', pactwarlock: 'Ebonpact Warlock', pactenforcer: 'Ebonpact Enforcer', succubus: 'Shadowlash Temptress', felguard: 'Felsworn Legionnaire', dryad: 'Grovewild Spearmaiden', dryadthorn: 'Grovewild Thornguard', moonkin: 'Moonkin Thrasher', moonkincaster: 'Moonkin Starcaller', owlbeast: 'Highland Owlbeast', harpy: 'Harpy Raider', naga: 'Naga Tidewarden', nagacaster: 'Naga Tidecaller', kobold: 'Kobold Digger', murloc: 'Murloc Shorerunner', tideseer: 'Murloc Tideseer', rockcaller: 'Kobold Rockcaller', quilboar: 'Quillback Tusker', earthcaller: 'Quillback Earthcaller', harpycaster: 'Harpy Stormcaller', drakonid: 'Drakonid Broodguard', drakonidcaster: 'Drakonid Flamecaller', ironguard: 'Embervein Ironguard', firebinder: 'Embervein Firebinder', centaur: 'Centaur Warhoof', centaurcaster: 'Centaur Windseer', centaurbrute: 'Centaur Ironhoof', orccaster: 'Orc Doomcaller', gnoll: 'Gnoll Scavenger', gnome: 'Leper Gnome Scrapper', sparkwright: 'Leper Gnome Sparkwright', radguard: 'Leper Gnome Radguard', gnollmystic: 'Gnoll Spirithowler', gnollbrute: 'Gnoll Mauler', ghoul: 'Gravegnaw Ghoul', matriarch: 'The Storm Matriarch', tauren: 'Blackmane Hornbreaker', taurencaster: 'Blackmane Spiritcaller',
   velociraptor: 'Velociraptor', trex: 'Tyrant Devilsaur', triceratops: 'Triceratops', stegosaurus: 'Stegosaurus', parasaurolophus: 'Parasaurolophus', apatosaurus: 'Apatosaurus',
@@ -1361,11 +1367,11 @@ export const JUNK: { match: RegExp; items: [string, string][] }[] = [
   { match: /imp|voidwalker|succubus|felguard|felhound|dreadlord|infernal|satyr/, items: [['Fel Ash', 'j_shard'], ['Chipped Horn', 'j_horn'], ['Smouldering Cinder', 'j_shard']] },
   { match: /whelp|drake|wyrm|drakonid|dragonspawn|scalebane|sailback/, items: [['Scorched Scale', 'j_scale'], ['Broken Talon', 'j_claw'], ['Charred Horn', 'j_horn']] },
   { match: /owl|vulture|roc$|harpy|gryphon|hippogryph|pterrordax|bat$|nightwing|birb|strider|moonkin|chimaera|windserpent|skycoil|faerie/, items: [['Bent Feather', 'j_feather'], ['Hollow Bone', 'j_bone'], ['Ruffled Plume', 'j_feather']] },
-  { match: /spider|scorpid|silithid|wasp|cryptfiend|grub|fencreeper|armabee/, items: [['Cracked Chitin', 'j_chitin'], ['Severed Leg', 'j_claw'], ['Broken Stinger', 'j_chitin']] },
+  { match: /spider|scorpid|silithid|wasp|cryptfiend|grub|borer|fencreeper|armabee/, items: [['Cracked Chitin', 'j_chitin'], ['Severed Leg', 'j_claw'], ['Broken Stinger', 'j_chitin']] },
   { match: /crab|makrura|turtle|finback|jawbrute|tentacle/, items: [['Cracked Shell', 'j_shell'], ['Briny Claw', 'j_claw'], ['Slimy Shell', 'j_shell']] },
   { match: /raptor|rex|saurus|tops|crocolisk|basilisk|lizard|serpent|snake|frog|tarbeast/, items: [['Cracked Scale', 'j_scale'], ['Shed Skin', 'j_hide'], ['Dull Claw', 'j_claw']] },
   { match: /ooze|bogtyrant/, items: [['Murky Residue', 'j_slime'], ['Sticky Goo', 'j_slime']] },
-  { match: /treant|thornhulk|prickling|mush|spore|dryad|bogbeast/, items: [['Withered Leaf', 'j_leaf'], ['Rotting Bark', 'j_leaf'], ['Squashed Mushroom', 'j_mushroom']] },
+  { match: /treant|lasher|thornhulk|prickling|mush|spore|dryad|bogbeast/, items: [['Withered Leaf', 'j_leaf'], ['Rotting Bark', 'j_leaf'], ['Squashed Mushroom', 'j_mushroom']] },
   { match: /elemental|golem|giant|rockcaller|earthcaller|rimefiend|redgale|snowling/, items: [['Dull Shard', 'j_shard'], ['Crumbled Stone', 'j_shard'], ['Cooled Ember', 'j_shard']] },
   { match: /shredder|harvest|sparkwright|radguard|gunner/, items: [['Bent Gear', 'j_gear'], ['Rusty Bolts', 'j_gear']] },
   { match: /skel|zombie|ghoul|ghost|wraith|banshee|apparition|lich|abom|necro|grave|deathstalker|drowned|mossflayer|mosscannibal|deadfurbolg|gargoyle|plague|minion|brute|chieftain|^archer$|^guard$/, items: [['Bone Fragments', 'j_bone'], ['Rotten Rag', 'j_cloth'], ['Cracked Skull', 'j_bone']] },

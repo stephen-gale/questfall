@@ -27,7 +27,7 @@ export const CATEGORIES: { id: CategoryId; name: string; icon: string }[] = [
 
 /** The mob families (every enemy that isn't a boss is in exactly one; checked by the tests). */
 export const FAMILIES: { id: string; name: string; plural: string; types: EnemyType[] }[] = [
-  { id: 'beasts', name: 'Beast Hunter', plural: 'beasts', types: ['sailback', 'plaguehound', 'grub', 'grubdevourer', 'gorilla', 'silverback', 'hyena', 'chimaera', 'owl', 'kodo', 'thunderlizard', 'wolf', 'canyonwolf', 'silvermane', 'stag', 'zhevra', 'fox', 'bull', 'boar', 'plagueboar', 'plaguebear', 'strider', 'monkroose', 'birb', 'raptor', 'bear', 'panther', 'gryphon', 'tiger', 'lion', 'lioness', 'hippogryph', 'worg', 'scorpid', 'snake', 'serpent', 'crab', 'turtle', 'crocolisk', 'basilisk', 'vulture', 'roc', 'bat', 'nightwing', 'windserpent', 'skycoil', 'frostsaber'] },
+  { id: 'beasts', name: 'Beast Hunter', plural: 'beasts', types: ['sailback', 'plaguehound', 'grub', 'grubdevourer', 'gorilla', 'silverback', 'hyena', 'chimaera', 'owl', 'kodo', 'thunderlizard', 'wolf', 'canyonwolf', 'silvermane', 'stag', 'zhevra', 'borer', 'fox', 'bull', 'boar', 'plagueboar', 'plaguebear', 'strider', 'monkroose', 'birb', 'raptor', 'bear', 'panther', 'gryphon', 'tiger', 'lion', 'lioness', 'hippogryph', 'worg', 'scorpid', 'snake', 'serpent', 'crab', 'turtle', 'crocolisk', 'basilisk', 'vulture', 'roc', 'bat', 'nightwing', 'windserpent', 'skycoil', 'frostsaber'] },
   { id: 'vermin', name: 'Pest Control', plural: 'vermin', types: ['rat', 'wasp', 'frog', 'armabee'] },
   { id: 'goblinoids', name: 'Goblin Bane', plural: 'goblins and kobolds', types: ['goblin', 'shredder', 'hobgoblin', 'goblincaster', 'guard', 'kobold', 'rockcaller'] },
   { id: 'outlaws', name: 'Peacekeeper', plural: 'bandits, raiders, tribesmen and centaurs', types: ['bandit', 'woodbandit', 'banditmage', 'raider', 'tribal', 'corsair', 'witch', 'orc', 'orccaster', 'centaur', 'centaurcaster', 'centaurbrute', 'footpad', 'shadowmage'] },
@@ -48,7 +48,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'furbolgs', name: 'Bear Baiter', plural: 'furbolgs', types: ['furbolg', 'furbolgshaman', 'deadfurbolg'] },
   { id: 'sandhive', name: 'Swarm Breaker', plural: 'Sandhive silithids', types: ['silithid', 'silithidreaver', 'silithidwasp'] },
   { id: 'spiders', name: 'Web Breaker', plural: 'spiders', types: ['spider', 'spiderlurker'] },
-  { id: 'treants', name: 'Timber!', plural: 'treants', types: ['treant', 'treantcaster'] },
+  { id: 'treants', name: 'Timber!', plural: 'treants', types: ['treant', 'treantcaster', 'lasher'] },
   { id: 'dryads', name: 'Glade Breaker', plural: 'dryads', types: ['dryad', 'dryadthorn'] },
   { id: 'nightelves', name: 'Moonfall', plural: 'night elves', types: ['nightelf', 'nightelfdruid'] },
   { id: 'deathless', name: 'Rest at Last', plural: 'deathless', types: ['gravewarden', 'plaguebrewer', 'deathstalker'] },

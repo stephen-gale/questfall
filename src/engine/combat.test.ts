@@ -138,10 +138,10 @@ describe('the hit table', () => {
 });
 
 describe('abilities', () => {
-  it('learned by level, as WoW orders them: Charge and Heroic Strike 1, Rend 2, Thunder Clap 6, Cleave 8, Overpower 12, Sunder Armour 14, Pummel 26, Execute 34; the horse at 40', () => {
-    expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 1, charge: 1, cleave: 8, rend: 2, sunder: 14, overpower: 12, thunderclap: 6, execute: 34, pummel: 26 });
-    const s = at(ABILITIES.rend.level - 1, ['goblin', 0, -1.4]); s.player.rage = 100;
-    expect(run(s, 5, press('rend')).events.some(e => e.type === 'ability')).toBe(false);
+  it('learned by level, as WoW orders them: Charge 1, Heroic Strike 2, Rend 4, Thunder Clap 6, Cleave 8, Overpower 12, Sunder Armour 14, Pummel 26, Execute 34; the horse at 40', () => {
+    expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 2, charge: 1, cleave: 8, rend: 4, sunder: 14, overpower: 12, thunderclap: 6, execute: 34, pummel: 26 });
+    const s = at(ABILITIES.heroic.level - 1, ['goblin', 0, -1.4]); s.player.rage = 100;
+    expect(run(s, 5, press('heroic')).events.some(e => e.type === 'ability')).toBe(false);
     expect(run(at(ABILITIES.heroic.level, ['goblin', 0, -1.4]), 1, k => ({ ability: k === 0 ? 'heroic' : null })).events.some(e => e.type === 'noRage')).toBe(true); // (no rage)
     const h = at(ABILITIES.heroic.level, ['goblin', 0, -1.4]); h.player.rage = 100;
     const r = run(h, 1, press('heroic'));
@@ -163,8 +163,8 @@ describe('abilities', () => {
   });
 
   it('ranks (Steve 2026-12-18): a new one every RANK.every levels; the rank carries the growth (each hits as halfway to the next), so one untrained falls behind', () => {
-    expect(rankLevels('heroic')).toEqual([1, 8, 16, 24, 32, 40, 48, 56]); // (Rend's 4, 12, 20 …, so something every two levels: Steve 2026-12-19)
-    expect(rankLevels('rend')).toEqual([2, 4, 12, 20, 28, 36, 44, 52, 60]); expect(rankLevels('sinister')).toEqual(rankLevels('heroic')); expect(rankLevels('ignite')).toEqual(rankLevels('rend'));
+    expect(rankLevels('heroic')).toEqual([2, 8, 16, 24, 32, 40, 48, 56]); // (Rend's 4, 12, 20 …, so something every two levels: Steve 2026-12-19)
+    expect(rankLevels('rend')).toEqual([4, 12, 20, 28, 36, 44, 52, 60]); expect(rankLevels('sinister')).toEqual(rankLevels('heroic')); expect(rankLevels('ignite')).toEqual(rankLevels('rend'));
     // Every skill and rank to train comes at an even level (Steve 2026-12-18), those learnt at level 1 too.
     expect(rankLevels('charge')).toEqual([1, 10, 18, 26, 34, 42, 50, 58]);
     for (const id of Object.keys(ABILITIES) as AbilityId[]) for (const l of rankLevels(id)) if (l > 1) expect(l % 2, `${id} at ${l}`).toBe(0);
@@ -177,8 +177,8 @@ describe('abilities', () => {
       for (let l = 2; l <= 60; l += 2) expect(at.has(l), `${c} ${l}`).toBe(true);
     }
     const s = at(30); s.ranks = {}; s.trained = [...CLASS_ABILITIES.knight];
-    expect(mods(s).rank('heroic')).toBeLessThan(0.6); // (rank 1 of 4 open: hits as at level 5)
-    expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(5) - pace(30)) / 6));
+    expect(mods(s).rank('heroic')).toBeLessThan(0.6); // (rank 1 of 4 open: hits as at level 6)
+    expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(6) - pace(30)) / 6));
     s.ranks = { heroic: 4 }; expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(28) - pace(30)) / 6)); // (the newest rank: as at level 28)
     s.ranks = { heroic: 3 }; expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(20) - pace(30)) / 6));
     // A new rank is a clear step up: about a third more.

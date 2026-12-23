@@ -32,7 +32,7 @@ test('every vanilla zone and dungeon is a zone: 40 and 26 (Steve, 2026-12-23)', 
 test('no zone holds a mob still drawn with its old model (Steve, 2026-12-23)', () => {
   const old = ['rat', 'mushnub', 'mushbrute', 'spikeooze', 'frog', 'wasp', 'mirefin', 'prickling', 'thornhulk', 'ghost', 'wraith', 'witch', 'tribal', 'birb', 'armabee', 'monkroose', 'snowling', 'raider', 'bull', 'corsair', 'gunner', 'drowned', 'tentacle', 'fox'];
   for (const k of ZONES) expect(lay(k).camps.flatMap(c => c.enemies).filter(t => old.includes(t)), k).toEqual([]);
-});
+}, 20000); // (the first to ask for every zone, so it waits while they're all laid out)
 
 test('the ways between zones pair up, each on the opposite side (the city\'s aside)', () => {
   for (const k of ZONES) for (const [to, side] of MAPS[k].exits) {

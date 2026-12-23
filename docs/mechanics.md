@@ -278,6 +278,8 @@ zones). Greens drop from two below the quest level up to five above that.
   | Ogre Hides | collect | 2 ogre hides | the forest's ogres (bruisers and twinmages) | 80% | 260 |
   | Bat Wings | collect | 10 bat wings | the haunted woods' bats (Gloomfang Bats and Pallid Nightwings) | 60% | 260 |
   | Orcish War Beads | collect | 8 war beads | orcs (the swamp's, the dragon peaks' and Ashen Vale's) | 55% | 260 |
+  | Petals with Teeth | collect | 8 lasher petals | Thornpetal Lashers (Un'Goro, the Wailing Caves, Maraudan, Dire Mawl East) | 60% | 260 |
+  | Harder than Stone | collect | 8 borer plates | Stonemaw Borers (Maraudan, Silithus, Un'Goro, Desolace, Ragefire Cavern, the Sunken Temple) | 60% | 260 |
   | Hooves of the Zhevra | collect | 5 zhevra hooves | the Barrens' Sunstripe Zhevras | 70% | 260 |
   | A Fine Rack | collect | 5 antlers | Moonwood's Duskhorn Stags | 70% | 260 |
   | Raptor Claws | collect | 10 raptor claws | the Barrens' raptors | 55% | 260 |
@@ -450,6 +452,8 @@ zones). Greens drop from two below the quest level up to five above that.
   | Silence the Bonecallers | slay | slay 8 mages | the crypt's skeleton mages | every kill | 200 |
   | Gnawing Hunger | slay | slay 12 ghouls | the crypt's ghouls | every kill | 200 |
   | Shadows of the Sentinels | slay | slay 12 sentinels | Moonwood's night elf sentinels | every kill | 200 |
+  | Weeding | slay | slay 8 lashers | Thornpetal Lashers | every kill | 200 |
+  | The Ground Moves | slay | slay 8 borers | Stonemaw Borers | every kill | 200 |
   | Stripes on the Plain | slay | slay 6 zhevras | the Barrens' Sunstripe Zhevras | every kill | 200 |
   | The Moonlit Hunt | slay | slay 6 stags | Moonwood's Duskhorn Stags | every kill | 200 |
   | The Chieftain | boss | defeat him in his lair | the forest's ruins | — | 320 |
@@ -1295,7 +1299,7 @@ quests of up to 30 kills (`ARPG` in `tuning.ts`):
 - **The first quest's big pack** (Steve 2026-12-23, `OPENING`): a new character's first quests are all to slay or loot
   mobs that go in packs, and landing for the first one finds its nearest camp holding **ten** to a slot, all fighting up
   close, with half their health (32 at most), hitting for about a third (3 at most). Camps within 20 m stay empty for 3 minutes, so
-  nothing joins in. It pays 10c extra at the end, enough to train the first skill. Once per character.
+  nothing joins in. It pays 10c extra at the end, enough to train the second move. Once per character.
 - **Mixed packs** (Steve 2026-12-21): the first of a pack is the kind its camp names; the others stand as any of
   that kind's variants found in the zone (`VARIANTS` in `tuning.ts`: lions and huntresses, warhoofs and windseers,
   tuskers and earthcallers, headhunters, axe throwers and witch doctors, ...), or, one pack in three, all as the first
@@ -1305,7 +1309,7 @@ quests of up to 30 kills (`ARPG` in `tuning.ts`):
 - **Shots burst:** every Auto Shot and wand bolt also hits the 6 nearest others within 3 m of where it lands for 70%
   (no knock-back, so the pack stays together), and shots come as quickly as swings (0.6× their WoW timer). The
   Hunter's pet still deals a third of what her Auto Shot did before that.
-- **DoTs spread:** the level 2 DoT (Rend, Garrote, Rake, Poison Sting, Ignite, Shadow Word: Pain, Corruption, Flame
+- **DoTs spread:** the level 4 DoT (Rend, Garrote, Rake, Poison Sting, Ignite, Shadow Word: Pain, Corruption, Flame
   Shock) also takes hold on the 2 nearest others within 6 m of the target, one more with each rank past the first.
   **Consecration** burns the ground at the Paladin's feet instead, healing him while he stands on it; **Garrote** stacks
   on its one target.
@@ -1359,10 +1363,10 @@ in units of a normal swing (43 at level 1): ×1 with a shield, ×1.3 two-handed,
 
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
-| Heroic Strike | 1 | 15 | A blow of its own at once (the trail burns red, with red slashes down): a main-hand swing for +0.9 units more, at a target in reach; it gives no rage. On the GCD; the swing timer carries on |
-| Charge | 1 | +15 | His first move, the rage builder: costs none, gives 15. Rushes an enemy up to 14 m away (however close) at 24 m/s (invulnerable), 30 damage and a 1.1 s stun to everything within 1.6 m of the impact; starts auto attack. 5 s cooldown |
+| Heroic Strike | 2 | 15 | A blow of its own at once (the trail burns red, with red slashes down): a main-hand swing for +0.9 units more, at a target in reach; it gives no rage. On the GCD; the swing timer carries on |
+| Charge | 1 | +15 | His first move, the rage builder: costs none, gives 15 (from level 2, when there's Heroic Strike to spend it on). Rushes an enemy up to 14 m away (however close) at 24 m/s (invulnerable), 30 damage and a 1.1 s stun to everything within 1.6 m of the impact; starts auto attack. 5 s cooldown |
 | Cleave | 8 | 20 | A blow of its own at once (a green trail and a wide green sweep): a main-hand swing at two enemies within 2.6 m for +0.4 units more; it gives no rage. On the GCD |
-| Rend | 2 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Rend | 4 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Sunder Armour | 14 | 0 | A passive (no button): every Heroic Strike cracks its target's armour: it takes 15% more from everything for 20 s (its icon a debuff over its health bar; a fresh one starts it again) |
 | Overpower | 12 | 0 | Ready once your target dodges or parries (it keeps till used, or till nothing is fighting you): 1.6 units, +25% chance to crit |
 | Thunder Clap | 6 | 20 | 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
@@ -1404,10 +1408,10 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
-| Arcane Shot | 1 | 15 | As Heroic Strike: an arrow of its own at once, the shot +0.9 units more; it gives no Focus. On the GCD |
-| Concussive Shot | 1 | +15 | As Charge: costs none, gives 15 Focus. 0.3 units, and the target does everything at 55% speed for 4 s ("Dazed"). 5 s cooldown |
+| Arcane Shot | 2 | 15 | As Heroic Strike: an arrow of its own at once, the shot +0.9 units more; it gives no Focus. On the GCD |
+| Concussive Shot | 1 | +15 | As Charge: costs none, gives 15 Focus (from level 2). 0.3 units, and the target does everything at 55% speed for 4 s ("Dazed"). 5 s cooldown |
 | Multi-Shot | 16 | 20 | As Cleave: at once, an arrow each at her target and the 4 nearest others within 7 m of it, each 80% of the shot; no Focus. On the GCD |
-| Poison Sting | 2 | 10 | Poison on her target (its icon as a debuff): 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Poison Sting | 4 | 10 | Poison on her target (its icon as a debuff): 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Hunter's Mark | 14 | 0 | A passive (no button), as Sunder Armour: every Arcane Shot marks its target: it takes 15% more from everything for 20 s (its icon a debuff) |
 | Tame Beast | 10 | 0 | A passive (no button; in Piercing Shots' old place): her pet, tamed at the stable master in the city (below, The Hunter's pet) |
 | Piercing Shots | 18 | 0 | No longer hers (the pet took its place); kept as what the Mage's Wand Specialization does: each shot carries on through its target into the next enemy it meets, for half |
@@ -1445,10 +1449,10 @@ time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
-| Fire Blast | 1 | 15 | As Arcane Shot: an instant blast of fire, the shot +0.9 units; it gives no Mana. On the GCD |
-| Frostbolt | 1 | +15 | As Concussive Shot: costs none, gives 15 Mana. 0.3 units, and the target is **chilled**: everything it does at 55% speed for 4 s. 5 s cooldown |
+| Fire Blast | 2 | 15 | As Arcane Shot: an instant blast of fire, the shot +0.9 units; it gives no Mana. On the GCD |
+| Frostbolt | 1 | +15 | As Concussive Shot: costs none, gives 15 Mana (from level 2). 0.3 units, and the target is **chilled**: everything it does at 55% speed for 4 s. 5 s cooldown |
 | Arcane Missiles | 10 | 20 | As Multi-Shot: violet missiles at her target and the nearest others round it (5 in all), each 80% of a shot. On the GCD |
-| Ignite | 2 | 10 | As Poison Sting: her target burns (its icon as a debuff), 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Ignite | 4 | 10 | As Poison Sting: her target burns (its icon as a debuff), 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Magic Weakness | 14 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 15% more from everything (her spells and bolts alike) for 20 s |
 | Wand Specialization | 26 | 0 | A passive, as Piercing Shots was: each Shoot bolt carries on through its target into the next enemy it meets, for half |
 | Frost Nova | 6 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
@@ -1509,9 +1513,9 @@ bow); her hood is her helm. She learns her abilities and talents at the **barrac
 | Ability | Level | Energy | Effect |
 |---|---|---|---|
 | Cheap Shot | 1 | +15 | As Charge: her big button, the Energy builder. Rushes an enemy up to 14 m away and stuns it 1.1 s. 5 s cooldown |
-| Sinister Strike | 1 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
+| Sinister Strike | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
 | Blade Flurry | 6 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
-| Garrote | 2 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s; laid again it deepens, up to 3 times over |
+| Garrote | 4 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s; laid again it deepens, up to 3 times over |
 | Expose Armour | 14 | 0 | A passive, as Sunder Armour: every Sinister Strike leaves its target taking 15% more from everything for 20 s |
 | Riposte | 26 | 0 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
 | Fan of Knives | 40 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
@@ -1535,9 +1539,9 @@ Troll once there is one). She learns her talents at the **church** in the city (
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
 | Smite | 1 | +15 | Her big button and first spell, holy (Steve 2026-12-19: a holy caster, not a Warlock's twin), as Concussive Shot: gives Mana, 0.3 units, and its target **slowed** to 55% for 4 s. 5 s cooldown |
-| Mind Blast | 1 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
+| Mind Blast | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
 | Holy Nova | 14 | 20 | As Multi-Shot: light on her target and everything within 5 m of it, each 80% of a shot. On the GCD |
-| Shadow Word: Pain | 2 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Shadow Word: Pain | 4 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Shadow Weaving | 14 | 0 | A passive, as Hunter's Mark: every Mind Blast leaves its target taking 15% more from everything for 20 s |
 | Power Word: Shield | 6 | 0 | A passive, in Tame Beast's place: a golden shield worth **10% of her max health**, full again whenever nothing is fighting her, kept till blows break it (it takes them before her health). No timer |
 | Mind Flay | 22 | 0 | As Rapid Fire: ready once she crits (it goes when nothing is fighting her), 1.6 units |
@@ -1562,9 +1566,9 @@ the walls, `src/engine/town.ts`).
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
 | Death Coil | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **cowers** (slowed to 55% for 4 s). 5 s cooldown |
-| Shadow Bolt | 1 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
+| Shadow Bolt | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
 | Rain of Fire | 16 | 20 | As Multi-Shot: fire on his target and everything within 5 m of it, each 80% of a shot. A fireball comes down out of the sky on each, the target's 0.4 s after the cast and the others' one after another, all by 0.8 s (`ARPG.rain`). On the GCD |
-| Corruption | 2 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Corruption | 4 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Shadow Vulnerability | 14 | 0 | A passive, as Hunter's Mark: every Shadow Bolt leaves its target taking 15% more from everything for 20 s |
 | Summon Demon | 1 | 0 | A passive, as Tame Beast: his demon at his side, the Imp from the start and the others as he levels (below) |
 | Shadowburn | 22 | 0 | As Rapid Fire (WoW's Shadow Trance): ready once he crits (it goes when nothing is fighting him), 1.6 units |
@@ -1606,9 +1610,9 @@ Nightwood Elf (and the cattle-folk once there are some). She learns her talents 
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
 | Pounce | 1 | +15 | Her big button, as Charge: rushes an enemy up to 14 m away, 30 damage and a 1.1 s stun round where she lands. 5 s cooldown |
-| Claw | 1 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
+| Claw | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
 | Swipe | 6 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
-| Rake | 2 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Rake | 4 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Faerie Fire | 14 | 0 | A passive, as Sunder Armour: every Claw leaves its target taking 15% more from everything for 20 s |
 | Shred | 26 | 0 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
 | Demoralizing Roar | 12 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
@@ -1635,9 +1639,9 @@ Races: Human or Dwarf. He learns his talents at the **church** in the city.
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
 | Hammer of Justice | 1 | +15 | His big button, the Mana builder: thrown up to 14 m, 30 damage and a 1.1 s stun round where it strikes. 5 s cooldown |
-| Judgement | 1 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
+| Judgement | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
 | Seal of Command | 6 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
-| Consecration | 2 | 10 | Holy fire on the ground at his feet: 4 ticks of 0.28 units, 1.5 s apart, to everything within 4 m, each healing 1% of his health while he stands on it |
+| Consecration | 4 | 10 | Holy fire on the ground at his feet: 4 ticks of 0.28 units, 1.5 s apart, to everything within 4 m, each healing 1% of his health while he stands on it |
 | Judgement of the Crusader | 14 | 0 | A passive, as Sunder Armour: every Judgement leaves its target taking 15% more from everything for 20 s |
 | Reckoning | 12 | 0 | As Overpower: ready once his target dodges or parries (it goes when nothing is fighting him), 1.6 units, +25% chance to crit |
 | Holy Wrath | 26 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
@@ -1662,9 +1666,9 @@ cut in steel grey. Races: Dwarf, Orc, Troll or Oxkin. He learns his talents at t
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
 | Frost Shock | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **frozen** (slowed to 55% for 4 s). 5 s cooldown |
-| Lightning Bolt | 1 | 15 | As Arcane Shot: the shot +0.9 units. On the GCD |
+| Lightning Bolt | 2 | 15 | As Arcane Shot: the shot +0.9 units. On the GCD |
 | Chain Lightning | 16 | 20 | As Multi-Shot: his target and the nearest others round it (5 in all), each 80% of a shot. On the GCD |
-| Flame Shock | 2 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Flame Shock | 4 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
 | Stormstrike | 14 | 0 | A passive, as Hunter's Mark: every Lightning Bolt leaves its target taking 15% more from everything for 20 s |
 | Searing Totem | 10 | 0 | A passive, in Tame Beast's place: a totem planted where he fights (below) |
 | Earth Shock | 12 | 0 | As Rapid Fire: ready once he crits (it goes when nothing is fighting him), 1.6 units |
@@ -1719,7 +1723,7 @@ A slower weapon's swings take longer by its speed and hit harder by as much.
 
 ## Rage
 - A red bar under the (green) health bar, **0–100**, empty at the start of a run. **Before level 2 there's no rage at all** (nothing spends it: the bar is hidden and Charge,
-  swings and hits give none); it shows from level 1, starting from 0.
+  swings and hits give none); from level 2 (Heroic Strike, or the Hunter's Arcane Shot) it shows, starting from 0.
 - Built by your **auto attacks** (main-hand swings and Auto Shots: 5 per second of the swing, so about 5 a second
   however fast the weapon; the off hand half as much), by **being hit** (2 a blow, plus 40 × the share of your max
   health it took: a blow for a tenth of your health gives 6, blocked hits too) and by **Charge** (15). Heroic Strike's
@@ -2236,6 +2240,14 @@ Tier 2 and up are kept for later content).
 | Ashen Crown (Warrior epic) | Battlegear of Might (Tier 1) | blued helm, two great horns | huge two-tier pauldrons, gold rims, a bristle of curved spikes | gunmetal, blue panels framed in gold | spiked gold cuffs | spiked gold knees | gold-cuffed sabatons |
 | Sunward Oath (Paladin epic) | Lawbringer Armor (Tier 1) | gold helm, T visor, swept gold fins | flared gold pauldrons sweeping up into fins | gold plate, white-steel panels, white loincloth | gold gauntlets | gold, white knees | gold sabatons |
 
+Since 2026-12-23 (Steve: "It looks smooth like a bowling ball") every set but Recruit's is built of overlapping sheets of
+metal, each with a thickness and a raised rim (`scripts/blender/platekit.py`): a helm of skull, brow, visor or cheeks, jaw
+and neck guard with the dark inside showing at the eyes; a two-tier shoulder cap with sheets lapping down the arm; a gorget,
+breastplate, waist hoops and tassets; elbow, forearm and hand plates; thigh plates, winged knees, greaves and lapped
+sabatons. Their atlas is twice as fine (1024 × 512) and painted as worn metal: lit edges, dark laps, rivets, scratches,
+dents, fluted and inlaid breastplates, with little shine. They're let out to a broader race's body (`reach` in
+`armourkit.py`), and not rounded off in the game (`tessellate.ts`).
+
 The Warrior's helm (a set's) is always closed or worn; a leather or cloth piece on him shows only as the colours.
 
 **Leather sets** (2026-12-17): the Hunter's, the Rogue's and the Druid's leather likewise, a set per class over the
@@ -2426,6 +2438,8 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Furbolg Ravager | 230 | 15 | 1 s | 4 | Moonwood's furbolgs, in dens: hunched brown bear-folk with teal-and-orange feathers behind the ears, a claw necklace and a spiked wooden club, brought down overhead (1.9 m). Hitting it interrupts it |
 | Rotpelt Furbolg | 230 | 15 | 1 s | 4 | Fellwood's corrupted furbolgs, as Felwood's Deadwood tribe (2026-12-17): the Ravager in dark grey-brown fur with fel-green trim (`furbolg-deadwood`). |
 | Furbolg Totemcaller | 140 | 14 | 1.05 s | 4 | The furbolgs' shamans, a crest of feathers and a totem staff with a green crystal, in the later dens: keep about 9 m away and hurl lightning. Hitting it interrupts it |
+| Thornpetal Lasher | 160 | 13 | 0.95 s | 4 | Walking man-eating orchids, as WoW's bloodpetals and lashers: a ribbed stalk on splayed roots, four big petals round a burst of spikes, two thorny vine arms. Crimson and magenta; green in the Wailing Caves, gold in Maraudan. Draws both vines up, then whips them down in front, a wide sweep of 2.2 m. Hitting it interrupts it |
+| Stonemaw Borer | 210 | 15 | 1 s | 4 | Burrowing worms, as WoW's borers and dredge strikers: reared up from a ringed tail, pale plates down the front, a beaked face under a pointed cowl. Slate; red in Ragefire Cavern, teal in the Sunken Temple, green in Desolace. Coils back, then stabs from 2.2 m. Hitting it interrupts it |
 | Sunstripe Zhevra | 180 | 14 | 0.95 s | 4 | The Barrens' unicorn zebras, as WoW's: cream with red-brown stripes, a ridged horn, a shaggy dark mane and chin tuft, dark stockings. Leaves you be till hit. Can't be interrupted |
 | Duskhorn Stag | 190 | 15 | 1.05 s | 4 | Moonwood's deer, in herds of their own: a slim russet stag with a dark shaggy mane hanging from the throat, a long face with big dark eyes and a great bushy crown of leaf-bladed antlers; fast, a hard antler charge. Leaves you be till one of its herd is hit. Can't be interrupted |
 | Fox | 50 | 4 | 0.6 s | 1 | Moonwood's: quick and weak, in skulks of their own. Hitting it interrupts it |
