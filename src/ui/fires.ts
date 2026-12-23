@@ -20,9 +20,10 @@ float fH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float fN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(fH(i), fH(i + vec2(1.0, 0.0)), f.x), mix(fH(i + vec2(0.0, 1.0)), fH(i + vec2(1.0, 1.0)), f.x), f.y); }
 void main() {
   float t = uT + vS * 40.0, flick = 0.86 + 0.14 * sin(t * 9.0) * sin(t * 5.3);
-  float d = length(vP) / 1.6, halo = pow(max(0.0, 1.0 - d), 2.4);
+  float d = length(vP) / 1.6; if (d > 1.0) discard;
+  float halo = pow(max(0.0, 1.0 - d), 2.4);
   vec3 c = vC.rgb * halo * 0.55 * flick; float a = 0.0;
-  if (vC.a > 0.5) {
+  if (vC.a > 0.5 && abs(vP.x) < 0.85 && vP.y > -0.8) { // (nothing of the flame or its sparks lies outside this)
     float h = (vP.y + 0.55) / 1.7; // 0 its root, 1 its tip
     vec2 q = vec2(vP.x + (fN(vec2(vP.y * 2.2 - t * 2.6, vS * 9.0)) - 0.5) * 0.7 * h, vP.y);
     float n = fN(vec2(q.x * 3.6 + vS * 30.0, q.y * 2.4 - t * 3.4)) * 0.6 + fN(vec2(q.x * 8.0, q.y * 5.0 - t * 5.6)) * 0.4;

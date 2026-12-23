@@ -105,7 +105,8 @@ void main() {
   gl_FragColor = vec4(mix(uDeep, uMist, m * m), 1.0);
   #include <colorspace_fragment>
 }` }));
-  mist.position.set((b.cx0 + b.cx1 + 1) / 2 * CELL, -DROP, (b.cz0 + b.cz1 + 1) / 2 * CELL); mist.renderOrder = -4; group.add(mist);
+  mist.position.set((b.cx0 + b.cx1 + 1) / 2 * CELL, -DROP, (b.cz0 + b.cz1 + 1) / 2 * CELL); mist.renderOrder = 5; // (after everything solid, so it's drawn only where it shows: first, it was drawn under the whole screen's floor too)
+  group.add(mist);
 
   // ---- the stone the halls stand on, going down into it ----
   // (In blocks of cells, so those off the screen aren't drawn.)
