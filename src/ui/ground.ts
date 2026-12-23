@@ -38,7 +38,7 @@ function tile(S: number, seed: number, base: string, paint: Paint, relief = 0): 
     g.putImageData(im, 0, 0);
   }
   const tex = baked(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 2;
   return tex;
 }
 
@@ -115,10 +115,10 @@ const cobbleOf = (id: boolean): Paint => (g, S, r) => {
 };
 /** The cobbles' tile (made once). */
 let cobbles: THREE.Texture | null = null;
-export const cobbleTile = () => { if (!cobbles) { cobbles = tile(512, 41, '#3e3834', cobbleOf(false), 0.9); cobbles.anisotropy = 16; } return cobbles; };
+export const cobbleTile = () => { if (!cobbles) { cobbles = tile(512, 41, '#3e3834', cobbleOf(false), 0.9); cobbles.anisotropy = 4; } return cobbles; };
 /** The same tile's stones, each a grey of its own and the joints black: so a street's edge can break up stone by stone. */
 let stoneIds: THREE.Texture | null = null;
-export const cobbleStones = () => { if (!stoneIds) { stoneIds = tile(512, 41, '#000', cobbleOf(true)); stoneIds.colorSpace = THREE.NoColorSpace; stoneIds.anisotropy = 16; } return stoneIds; };
+export const cobbleStones = () => { if (!stoneIds) { stoneIds = tile(512, 41, '#000', cobbleOf(true)); stoneIds.colorSpace = THREE.NoColorSpace; stoneIds.anisotropy = 4; } return stoneIds; };
 
 /** The settlements' dirt paths' tile (made once): the soil tile drawn bigger, 3 m to the tile, so its stones read. */
 export const soilTile = () => theTiles().soil;
@@ -130,8 +130,15 @@ const noise: Paint = (g, S, r) => {
   g.globalAlpha = 1; g.filter = 'none';
 };
 
+/** The noise again three times finer in its green, so one look at it gives both (each look costs, on ground that fills the screen). */
+function finer(t: THREE.Texture) {
+  const { data: d, width: S } = t.image as unknown as { data: Uint8Array; width: number };
+  const red = new Uint8Array(S * S); for (let k = 0; k < red.length; k++) red[k] = d[k * 4];
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) d[(y * S + x) * 4 + 1] = red[(y * 3 % S) * S + x * 3 % S];
+  return t;
+}
 let tiles: { grass: THREE.Texture; soil: THREE.Texture; noise: THREE.Texture } | null = null;
-const theTiles = () => tiles ??= { grass: tile(256, 7, '#5a7a3a', grass, 0.9), soil: tile(256, 13, '#7a6044', soil, 1.1), noise: tile(128, 29, '#808080', noise) };
+const theTiles = () => tiles ??= { grass: tile(256, 7, '#5a7a3a', grass, 0.9), soil: tile(256, 13, '#7a6044', soil, 1.1), noise: finer(tile(128, 29, '#808080', noise)) };
 
 /** Turn the forest's ground material into the painted one. Its map's colour is the tint; its alpha, how much is soil
  * (1) rather than grass (0). The ground mesh sits at the world's origin, so its own x, z are the world's. */
@@ -152,16 +159,15 @@ vec3 twice(sampler2D t, vec2 p, float n) {
 }`)
       .replace('#include <map_fragment>', `
 vec4 macro = texture2D(map, vMapUv);
-float n = texture2D(tNoise, vGround / 17.0).r, big = texture2D(tNoise, vGround / 71.0 + 0.5).r;
+vec2 n2 = texture2D(tNoise, vGround / 17.0).rg; float n = n2.x, mid = n2.y, big = texture2D(tNoise, vGround / 71.0 + 0.5).r;
 // How much soil: the map's say, its edge broken up by the noise, and more on steep slopes.
 float soilAmt = clamp(macro.a + (n - 0.5) * 0.7 + (1.0 - vUp) * 5.0, 0.0, 1.0);
 soilAmt = smoothstep(0.38, 0.62, soilAmt);
-vec3 gr = twice(tGrass, vGround, n) * vec3(0.84, 0.86, 0.9), so = twice(tSoil, vGround, 1.0 - n);
+vec3 gr = twice(tGrass, vGround, n) * vec3(0.84, 0.86, 0.9), so = texture2D(tSoil, vGround / 3.2).rgb;
 // Tint by the map against the plain grass and soil it was made from, so the ruins' grey and every world's shades stay.
 vec3 plain = mix(vec3(0.069, 0.136, 0.034), vec3(0.195, 0.120, 0.061), macro.a);
 vec3 tint = clamp(macro.rgb / plain, 0.6, 1.6);
 diffuseColor.rgb *= mix(gr, so, soilAmt) * mix(vec3(1.0), tint, 0.7) * (0.88 + big * 0.24);
-float mid = texture2D(tNoise, vGround / 6.1 + 0.7).r;
 diffuseColor.rgb *= uGroundTint * mix(1.0, uGroundTone.x, smoothstep(0.03, 0.2, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)))) * (1.0 + ((big - 0.5) * 1.4 + (mid - 0.5)) * uGroundTone.y); // (darker and patchier: gfx.ts STANDOUT)
 `);
     sh.fragmentShader = '#define GRADE_K 0.4\n' + sh.fragmentShader; effects(sh); // (the zone's grade and light, as on all that stands on it: gfx.ts)
@@ -249,7 +255,7 @@ export function grainFloor(mat: THREE.MeshLambertMaterial, kind: string, open?: 
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D tSoil, tNoise, tDetail; uniform vec3 uOpen, uRoad; uniform vec2 uGroundTone; uniform vec3 uGroundTint; varying vec2 vFloor;')
       .replace('#include <map_fragment>', `#include <map_fragment>
-float n = texture2D(tNoise, vFloor / 13.0).r, big = texture2D(tNoise, vFloor / 53.0 + 0.3).r;
+vec2 n2 = texture2D(tNoise, vFloor / 13.0).rg; float n = n2.x, mid = n2.y, big = texture2D(tNoise, vFloor / 53.0 + 0.3).r;
 // (Two sizes of the tile, the second turned, mixed by the noise, so no repeat shows.)
 vec3 da = texture2D(tDetail, vFloor / 3.2).rgb, db = texture2D(tDetail, mat2(0.8, -0.6, 0.6, 0.8) * vFloor / 4.7 + 0.37).rgb;
 float g = dot(mix(da, db, smoothstep(0.35, 0.65, n)), vec3(0.333)) / ${mean.toFixed(3)};
@@ -261,7 +267,6 @@ road *= smoothstep(0.3, 0.7, n + 0.25);
 float grain = mix(g, s, road);
 diffuseColor.rgb *= mix(1.0, clamp(grain, 0.45, 1.6), ${amt.toFixed(2)}) * (0.86 + n * 0.14 + big * 0.14);
 // (A step darker (bright ground most, already-dark ground hardly) and patchier than it was, as WoW's ground is, so the figures on it stand out: gfx.ts STANDOUT.)
-float mid = texture2D(tNoise, vFloor / 6.1 + 0.7).r;
 diffuseColor.rgb *= uGroundTint * mix(1.0, uGroundTone.x, ${kind === 'snow' ? '0.45' : '1.0'} * smoothstep(0.03, 0.2, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)))) * (1.0 + ((big - 0.5) * 1.4 + (mid - 0.5)) * uGroundTone.y);
 `);
     sh.fragmentShader = '#define GRADE_K 0.4\n' + sh.fragmentShader; effects(sh); // (the zone's grade and light, as on all that stands on it: gfx.ts)

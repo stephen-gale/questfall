@@ -25,7 +25,10 @@ const L = {
   amb: { value: new THREE.Vector3() }, key: { value: new THREE.Vector3() }, tune: { value: new THREE.Vector3() },
   at: { value: Array.from({ length: LAMPS }, () => new THREE.Vector3(0, 0, 1)) }, // x, z, reach
   col: { value: Array.from({ length: LAMPS }, () => new THREE.Vector3()) },
+  n: { value: 0 }, // how many are lit
 };
+/** Where you are and the pool's reach, as the shaders have it (water.ts: rings round you). */
+export const HERO = L.hero;
 let night = 0;
 
 /** How much night there is (0 day .. 1), and how much brighter than usual it's all lit (for zones whose ground is dark to
@@ -38,14 +41,26 @@ export function setNight(n: number, bright = 1) {
   L.tune.value.set(LIGHT.figure, LIGHT.grey, LIGHT.mist);
 }
 
+/** Where the patches of light (red) and the mist (green) lie: soft noise over 220 m, repeating, drawn once (worked out
+ *  at every corner of every mesh, it was a good part of the work on a forest's leaves). */
+const MAP = { value: (() => {
+  const S = 128, data = new Uint8Array(S * S * 4); let s = 3301; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const layer = (n: number) => { const g = Array.from({ length: n * n }, r); return (x: number, y: number) => {
+    const u = x / S * n, v = y / S * n, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, p = a * a * (3 - 2 * a), q = b * b * (3 - 2 * b), at = (k: number, l: number) => g[(l % n) * n + k % n];
+    return (at(i, j) * (1 - p) + at(i + 1, j) * p) * (1 - q) + (at(i, j + 1) * (1 - p) + at(i + 1, j + 1) * p) * q; }; };
+  const a = layer(31), b = layer(47), m = layer(22);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) data.set([(a(x, y) * 0.6 + b(x, y) * 0.4) * 255, m(x, y) * 255, 0, 255], (y * S + x) * 4);
+  const t = new THREE.DataTexture(data, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
+  return t;
+})() };
+
 const VERT = `varying vec4 vLit; varying vec3 vLampGlow;
-uniform vec4 uHero; uniform vec3 uAmb; uniform vec3 uKey; uniform vec3 uLightTune; uniform vec3 uLampAt[${LAMPS}]; uniform vec3 uLampCol[${LAMPS}];
-float lightHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float lightNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(lightHash(i), lightHash(i + vec2(1.0, 0.0)), f.x), mix(lightHash(i + vec2(0.0, 1.0)), lightHash(i + vec2(1.0, 1.0)), f.x), f.y); }
+uniform vec4 uHero; uniform vec3 uAmb; uniform vec3 uKey; uniform vec3 uLightTune; uniform vec3 uLampAt[${LAMPS}]; uniform vec3 uLampCol[${LAMPS}]; uniform int uLampN; uniform sampler2D uLightMap;
 void lightAt(vec2 p) {
+  vec4 lightN = texture2D(uLightMap, p / 220.0);
   float pool = 1.0 - smoothstep(uHero.z * 0.35, uHero.z, distance(p, uHero.xy));
-  float k = max(pool, smoothstep(0.47, 0.66, lightNoise(p * 0.14 + 3.0) * 0.6 + lightNoise(mat2(0.6, -0.8, 0.8, 0.6) * p * 0.23) * 0.4) * uHero.w);
-  float mist = (1.0 - pool) * smoothstep(0.35, 0.8, lightNoise(p * 0.1 + 9.0)) * uLightTune.z;
+  float k = max(pool, smoothstep(0.47, 0.66, lightN.r) * uHero.w);
+  float mist = (1.0 - pool) * smoothstep(0.35, 0.8, lightN.g) * uLightTune.z;
 #ifdef USE_SKINNING
   k += (1.0 - k) * uLightTune.x; mist *= 0.4; vLit.a = 2.0; // (a figure: no grey)
 #else
@@ -54,6 +69,7 @@ void lightAt(vec2 p) {
   vLit.rgb = mix(uAmb, uKey, k) * (1.0 - mist);
   vLampGlow = uAmb * vec3(0.55, 0.6, 0.7) * mist;
   for (int i = 0; i < ${LAMPS}; i++) {
+    if (i >= uLampN) break;
     float a = max(0.0, 1.0 - distance(p, uLampAt[i].xy) / uLampAt[i].z); a *= a;
     vLit.rgb += uLampCol[i] * a * 1.5; vLampGlow += uLampCol[i] * a * 0.06;
   }
@@ -62,7 +78,7 @@ void lightAt(vec2 p) {
 export function lightUp(sh: { vertexShader: string; fragmentShader: string; uniforms?: Record<string, THREE.IUniform> }) {
   const u = sh.uniforms;
   if (!u || !sh.vertexShader.includes('#include <project_vertex>') || !sh.fragmentShader.includes('#include <lights_fragment_begin>')) return;
-  u.uHero = L.hero; u.uAmb = L.amb; u.uKey = L.key; u.uLightTune = L.tune; u.uLampAt = L.at; u.uLampCol = L.col;
+  u.uHero = L.hero; u.uAmb = L.amb; u.uKey = L.key; u.uLightTune = L.tune; u.uLampAt = L.at; u.uLampCol = L.col; u.uLampN = L.n; u.uLightMap = MAP;
   sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${VERT}`).replace('#include <project_vertex>', `#include <project_vertex>
 { vec4 lightP = vec4(transformed, 1.0);
 #ifdef USE_INSTANCING
@@ -74,14 +90,17 @@ export function lightUp(sh: { vertexShader: string; fragmentShader: string; unif
 { vec3 lc = gl_FragColor.rgb; float ll = dot(lc, vec3(0.3, 0.6, 0.1));
   lc = mix(vec3(ll), lc, min(vLit.a, 1.0)) * vLit.rgb + vLampGlow;
   if (vLit.a > 1.5) { float lm = max(lc.r, max(lc.g, lc.b)); if (lm > 0.7) lc *= (0.7 + 0.28 * (1.0 - exp((0.7 - lm) / 0.28))) / lm; } // (figures ease off short of white)
+#ifdef SELF_LIT
+  lc = mix(lc, gl_FragColor.rgb, selfLit); // (what burns isn't dimmed by the dark: water.ts)
+#endif
   gl_FragColor.rgb = lc; }`);
 }
 
 // ---- lamps ----
 
 /** A lamp standing in the world: where, how far it reaches (m), its colour, and what kind (a fire burns by day too and
- *  flickers; a window shows only at night). */
-export interface Lamp { x: number; z: number; r: number; colour: number; kind: 'fire' | 'window' }
+ *  flickers; a window shows only at night; moonlight indoors, always: halls.ts). */
+export interface Lamp { x: number; z: number; r: number; colour: number; kind: 'fire' | 'window' | 'moon' }
 const lamp = (r: number, colour: number, kind: Lamp['kind'] = 'fire') => ({ r, colour, kind });
 const WARM = 0xffa04c;
 const KINDS: Record<string, { r: number; colour: number; kind: Lamp['kind'] }> = {
@@ -116,22 +135,24 @@ export function updateLight(x: number, z: number, lamps: Iterable<Lamp>, moving:
   near.sort((a, b) => a.d - b.d);
   // (Each fades out before it's too far, or before a nearer one takes its place, so none goes out at once.)
   const end = Math.min(LIGHT.far, near[STANDING]?.d ?? Infinity);
+  let lit = 0; // (those lit, packed to the front: the shader stops after them)
+  const put = (x: number, z: number, r: number) => { L.at.value[lit].set(x, z, r); L.col.value[lit++].set(c.r, c.g, c.b); };
   for (let i = 0; i < STANDING; i++) {
     const n = near[i];
-    if (!n) { L.col.value[i].set(0, 0, 0); continue; }
+    if (!n) break;
     const flicker = n.l.kind === 'fire' ? 0.92 + 0.08 * Math.sin(time * 9 + n.l.x) * Math.sin(time * 5.3 + n.l.z) : 1;
-    const on = n.l.kind === 'fire' ? LIGHT.day + (1 - LIGHT.day) * night : 0.8 * night;
+    const on = n.l.kind === 'fire' ? LIGHT.day + (1 - LIGHT.day) * night : n.l.kind === 'moon' ? 0.4 : 0.8 * night;
     c.setHex(n.l.colour, THREE.LinearSRGBColorSpace).multiplyScalar(Math.min(1, (end - n.d) / 5) * flicker * on);
-    L.at.value[i].set(n.l.x, n.l.z, n.l.r); L.col.value[i].set(c.r, c.g, c.b);
+    if (c.r + c.g + c.b > 0.01) put(n.l.x, n.l.z, n.l.r);
   }
   for (const f of flashes) f.life -= dt;
   for (let k = flashes.length; k--;) if (flashes[k].life <= 0) flashes.splice(k, 1);
   const bright = 0.5 + 0.5 * night;
   for (let i = 0; i < FLASHES; i++) {
-    const at = L.at.value[STANDING + i], col = L.col.value[STANDING + i], f = flashes[flashes.length - 1 - i], m = moving[i - flashes.length];
-    if (f) { const k = f.life / f.max; at.set(f.x, f.z, f.r); c.copy(f.colour).multiplyScalar(k * bright); col.set(c.r, c.g, c.b); }
-    else if (m) { at.set(m.x, m.z, m.r); c.setHex(m.colour, THREE.LinearSRGBColorSpace).multiplyScalar(0.8 * bright); col.set(c.r, c.g, c.b); }
-    else col.set(0, 0, 0);
+    const f = flashes[flashes.length - 1 - i], m = moving[i - flashes.length];
+    if (f) { const k = f.life / f.max; c.copy(f.colour).multiplyScalar(k * bright); put(f.x, f.z, f.r); }
+    else if (m) { c.setHex(m.colour, THREE.LinearSRGBColorSpace).multiplyScalar(0.8 * bright); put(m.x, m.z, m.r); }
   }
+  L.n.value = lit;
 }
 setNight(0);

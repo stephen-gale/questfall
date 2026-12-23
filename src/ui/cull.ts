@@ -35,6 +35,8 @@ export class Eye {
     this.ball.center.set(x, y, z); this.ball.radius = r + this.pad;
     return this.frustum.intersectsSphere(this.ball);
   }
+  /** Whether a point is within `r` m of the camera. */
+  within(x: number, y: number, z: number, r: number) { const e = this.seen.elements; return r > 0 && Math.hypot(x - e[12], y - e[13], z - e[14]) < r - Eye.STEP; }
   /** Show or hide a figure by whether it's in view. Hidden, its bones aren't worked out either. Returns whether it shows. */
   figure(root: THREE.Object3D, reach: number) {
     const p = root.position, on = this.sees(p.x, p.y + heightAt(p.x, p.z) + reach * 0.4, p.z, reach);
@@ -79,6 +81,10 @@ export class Pool {
   mesh: THREE.InstancedMesh;
   private chunks = new Map<string, { at: Float32Array; ball: Float32Array }>();
   private total = 0;
+  /** When it's drawn among the see-through things (three.js's renderOrder). */
+  order = 0;
+  /** Whether it fades away close to the camera (world.ts SEE_RING): then what's wholly within that isn't drawn at all. */
+  fades = false;
   private stamp = -1;
   private shown = '';
   constructor(private geometry: THREE.BufferGeometry, private material: THREE.Material, private kind: string, private group: THREE.Group, private shadows: { cast: boolean; receive: boolean }) {
@@ -112,20 +118,20 @@ export class Pool {
   }
   get empty() { return !this.total; }
   /** Fill the mesh with the pieces in view (`off`: where the zone's ground is drawn from). */
-  cull(eye: Eye, off: { x: number; z: number }) {
+  cull(eye: Eye, off: { x: number; z: number }, near = 0) {
     if (this.stamp === eye.stamp) return;
     this.stamp = eye.stamp;
     const pick: [Float32Array, number][] = []; let key = '';
     for (const [name, { at, ball }] of this.chunks) for (let n = 0; n < ball.length / 4; n++) {
       const x = ball[n * 4] + off.x, z = ball[n * 4 + 2] + off.z;
       // (Lifted by the hills under it in the shader: terrain.ts; and swayed a little by the wind.)
-      if (eye.sees(x, ball[n * 4 + 1] + heightAt(x, z), z, ball[n * 4 + 3] + 0.6)) { pick.push([at, n]); key += `${name}/${n},`; }
+      if (eye.sees(x, ball[n * 4 + 1] + heightAt(x, z), z, ball[n * 4 + 3] + 0.6) && !(near && eye.within(x, ball[n * 4 + 1] + heightAt(x, z), z, near - ball[n * 4 + 3] - 0.6))) { pick.push([at, n]); key += `${name}/${n},`; }
     }
     if (key === this.shown) return;
     this.shown = key;
     const to = this.mesh.instanceMatrix.array as Float32Array;
     pick.forEach(([at, n], k) => { for (let i = 0; i < 16; i++) to[k * 16 + i] = at[n * 16 + i]; });
-    this.mesh.count = pick.length; this.mesh.visible = pick.length > 0;
+    this.mesh.renderOrder = this.order; this.mesh.count = pick.length; this.mesh.visible = pick.length > 0;
     this.mesh.instanceMatrix.clearUpdateRanges(); this.mesh.instanceMatrix.addUpdateRange(0, pick.length * 16); this.mesh.instanceMatrix.needsUpdate = true;
   }
   free() { this.group.remove(this.mesh); this.mesh.dispose(); }

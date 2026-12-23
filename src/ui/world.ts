@@ -5,6 +5,8 @@ import { isGear, paintDetail, paintRole, paintHeights } from './paint';
 // chunks around the warrior, built when you come near and thrown away once you're well past. The trees, rocks and ruins
 // are instanced meshes, one per kind of model for the whole zone, holding only the pieces on the screen (cull.ts).
 import * as THREE from 'three';
+import { cutFloor, hallBits } from './halls';
+import { shadePool, shadesOf } from './shade';
 import { lampOf, type Lamp } from './light';
 import { inTown, SIDE_OUT, type Town } from '../engine/town';
 import type { Vec } from '../engine/types';
@@ -12,7 +14,7 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { cobbleTile, cobbleStones, paintGround, grainFloor, soilTile } from './ground';
 import { CoverView } from './cover';
-import { windOf, windy } from './gfx';
+import { effects, windOf, windy } from './gfx';
 import { heightAt } from './terrain';
 import { Pool, tiles, type Eye } from './cull';
 import type { HallStyle } from '../engine/maps';
@@ -150,19 +152,20 @@ export const SEE = { player: { value: new THREE.Vector3() }, cam: { value: new T
 export const SEE_RING = { ring: 9, soft: 0.65, head: 0.9, near: [22, 28] };
 function seeThrough(mat: THREE.Material, ring: boolean) {
   if (mat.userData.see) return;
-  mat.userData.see = true;
+  mat.userData.see = true; mat.userData.ring = ring;
   const before = mat.onBeforeCompile.bind(mat);
   mat.onBeforeCompile = (sh, r) => {
     sh.uniforms.uSeePlayer = SEE.player; sh.uniforms.uSeeCam = SEE.cam; sh.uniforms.uSeeOn = SEE.on; sh.uniforms.uSeeRing = SEE.ring;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeeWorld;')
       .replace('#include <project_vertex>', `#include <project_vertex>
+  #ifdef TERRAIN
+    vSeeWorld = tWorld.xyz; // (worked out already, hills and all: terrain.ts)
+  #else
   vec4 seeW = vec4(transformed, 1.0);
   #ifdef USE_INSTANCING
     seeW = instanceMatrix * seeW;
   #endif
   vSeeWorld = (modelMatrix * seeW).xyz;
-  #ifdef TERRAIN
-    vSeeWorld.y += terrainH(vSeeWorld.xz);
   #endif`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeeWorld;\nuniform vec3 uSeePlayer;\nuniform vec3 uSeeCam;\nuniform float uSeeOn;\nuniform float uSeeRing;')
       .replace('void main() {', `void main() {
@@ -178,8 +181,8 @@ function seeThrough(mat: THREE.Material, ring: boolean) {
     vec3 seeV = vSeeWorld - uSeeCam;
     if (${ring ? 1 : 0} == 1 && uSeeRing > 0.0 && vSeeWorld.y > uSeePlayer.y + ${SEE_RING.head.toFixed(2)} && seeV.y < -0.001) { // (where his sight of it lands)
       vec2 seeG = uSeeCam.xz + seeV.xz * ((uSeePlayer.y - 1.0 - uSeeCam.y) / seeV.y) - uSeePlayer.xz;
-      float seeA = max(1.0 - smoothstep(uSeeRing * ${SEE_RING.soft.toFixed(2)}, uSeeRing, length(seeG)), // (over the fight)
-        1.0 - smoothstep(${SEE_RING.near[0].toFixed(1)}, ${SEE_RING.near[1].toFixed(1)}, length(seeV))) * 0.92; // (crowns up near the camera)
+      float seeA = max((1.0 - smoothstep(uSeeRing * ${SEE_RING.soft.toFixed(2)}, uSeeRing, length(seeG))) * 0.92, // (over the fight)
+        1.0 - smoothstep(${SEE_RING.near[0].toFixed(1)}, ${SEE_RING.near[1].toFixed(1)}, length(seeV))); // (crowns up near the camera: gone altogether, as the few specks left of each looked like dust)
       float seeB = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
       if (seeB < seeA) discard;
     }
@@ -394,27 +397,31 @@ function cobbleSheet(t: Town): THREE.Group {
   // The worn earth: soil, darkened, where the mask has only begun, broken up by the stones' map at a larger scale.
   const earth = soilTile().clone(); earth.repeat.set(W / 3, H / 3); earth.needsUpdate = true;
   const ids = cobbleStones().clone(); ids.repeat.set(W / 2.4, H / 2.4); ids.needsUpdate = true;
-  const worn = new THREE.MeshStandardMaterial({ map: earth, color: new THREE.Color('#c8b498'), alphaMap: mask, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1 });
-  const cut = (mat: THREE.MeshStandardMaterial, glsl: string, tag: string) => {
-    mat.onBeforeCompile = sh => {
-      sh.uniforms.uStones = { value: ids };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vStoneUv;\nuniform mat3 uStonesM;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvStoneUv = (uStonesM * vec3(uv, 1.0)).xy;');
-      sh.uniforms.uStonesM = { value: ids.matrix };
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vStoneUv;\nuniform sampler2D uStones;').replace('#include <alphamap_fragment>', `{ float m = texture2D(alphaMap, vAlphaMapUv).g; float st = texture2D(uStones, vStoneUv).r; ${glsl} }`);
-    };
-    mat.customProgramCacheKey = () => tag;
-  };
-  ids.updateMatrix();
-  // (Earth from where the mask starts, thinning to nothing past the stones; patchy by the stones' map seen 3× bigger.)
-  cut(worn, 'float p = texture2D(uStones, vStoneUv * 0.31 + 0.17).r; diffuseColor.a *= smoothstep(0.04, 0.45, m) * (0.25 + 0.75 * smoothstep(0.1, 0.5, p)) * 0.7;', 'cobble-worn');
-  // (The stones: the joints only well inside; each stone by its own grey, the larger greys holding on further out.)
-  const pave = new THREE.MeshStandardMaterial({ map: cobbleTile().clone(), transparent: true, alphaMap: mask, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2 });
+  // Both in one sheet (Steve, 2026-12-23: the frame rate; as two they were painted over each other across the whole
+  // screen). Earth from where the mask starts, thinning to nothing past the stones, patchy by the stones' map seen 3×
+  // bigger; over it the stones, the joints only well inside, each stone by its own grey, the larger greys holding on
+  // further out.
+  const pave = new THREE.MeshLambertMaterial({ map: cobbleTile().clone(), transparent: true, alphaMap: mask, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
   pave.map!.repeat.set(W / 2.4, H / 2.4); pave.map!.needsUpdate = true;
-  cut(pave, 'float thr = st < 0.1 ? 0.72 : 0.62 - st * 0.42; diffuseColor.a *= smoothstep(thr - 0.03, thr + 0.03, m);', 'cobble-pave');
-  const under = new THREE.Mesh(geo, worn), stones = new THREE.Mesh(geo, pave);
-  under.receiveShadow = stones.receiveShadow = true;
-  under.renderOrder = -0.6; stones.renderOrder = -0.5; // (over the ground (-3, or -1 blending), under everything else see-through: loot in flight, beams, blob shadows; Steve 2026-12-20)
-  const grp = new THREE.Group(); grp.add(under, stones);
+  ids.updateMatrix(); earth.updateMatrix();
+  pave.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { uStones: { value: ids }, uStonesM: { value: ids.matrix }, uEarth: { value: earth }, uEarthM: { value: earth.matrix } });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vStoneUv, vEarthUv;\nuniform mat3 uStonesM, uEarthM;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvStoneUv = (uStonesM * vec3(uv, 1.0)).xy; vEarthUv = (uEarthM * vec3(uv, 1.0)).xy;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vStoneUv, vEarthUv;\nuniform sampler2D uStones, uEarth;').replace('#include <alphamap_fragment>', `{
+  float m = texture2D(alphaMap, vAlphaMapUv).g, st = texture2D(uStones, vStoneUv).r, p = texture2D(uStones, vStoneUv * 0.31 + 0.17).r;
+  float worn = smoothstep(0.04, 0.45, m) * (0.25 + 0.75 * smoothstep(0.1, 0.5, p)) * 0.7, thr = st < 0.1 ? 0.72 : 0.62 - st * 0.42, stone = smoothstep(thr - 0.03, thr + 0.03, m);
+  diffuseColor.rgb = mix(texture2D(uEarth, vEarthUv).rgb * vec3(0.578, 0.456, 0.314), diffuseColor.rgb, stone); // (the soil tile, darkened)
+  diffuseColor.a = 1.0 - (1.0 - worn) * (1.0 - stone);
+}`);
+    effects(sh); // (the zone's grade and light; its heights are in it already)
+  };
+  pave.customProgramCacheKey = () => 'cobble-pave';
+  const grp = new THREE.Group();
+  for (const g of tiles(geo, Math.round(W / 2), Math.round(H / 2))) {
+    const m = new THREE.Mesh(g, pave); m.receiveShadow = true;
+    m.renderOrder = -0.5; // (over the ground (-3, or -1 blending), under everything else see-through: loot in flight, beams, blob shadows; Steve 2026-12-20)
+    grp.add(m);
+  }
   return grp;
 }
 
@@ -469,7 +476,9 @@ function dirtSheet(t: Town, kind: string, zoneRoads?: Set<string>): THREE.Mesh {
   const gp = geo.getAttribute('position');
   for (let k = 0; k < gp.count; k++) gp.setY(k, heightAt(gp.getX(k), gp.getZ(k)) + 0.05);
   geo.computeVertexNormals();
-  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: earth, color: tint, alphaMap: mask, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 }));
+  const mat = new THREE.MeshLambertMaterial({ map: earth, color: tint, alphaMap: mask, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  mat.onBeforeCompile = sh => effects(sh); mat.customProgramCacheKey = () => 'dirt'; // (its heights are in it already: lifted again, it hung over the hills past the walls)
+  const mesh = new THREE.Mesh(geo, mat);
   mesh.receiveShadow = true; mesh.renderOrder = -0.5; // (over the ground (-3, or -1 blending), under everything else see-through: loot in flight, beams, blob shadows; Steve 2026-12-20)
   return mesh;
 }
@@ -518,9 +527,9 @@ export class WorldView {
     // (Drawn with the see-through things, first, so the zone next door's can be laid over it faded: `blend`.)
     mat.transparent = true;
     // (In tiles, those off the screen left out; and none where an area's floor covers it whole, or the ground there was
-    // painted twice over: well inside the floor's box, clear of its faded edges and of a seam's blend.)
+    // painted twice over: well inside the floor's box, clear of its faded edges and of a seam's blend. None at all round built halls: halls.ts.)
     const covered = zone(seed).dungeons.map(({ box: b }) => [b.cx0 * CELL + UNDER, b.cz0 * CELL + UNDER, (b.cx1 + 1) * CELL - UNDER, (b.cz1 + 1) * CELL - UNDER]);
-    this.ground(tiles(geo, Math.round(GROUND.w / 2), Math.round(GROUND.h / 2), 16, (x0, z0, x1, z1) => !covered.some(c => x0 >= c[0] && z0 >= c[1] && x1 <= c[2] && z1 <= c[3])), mat, 0, 0, 0, -3, -1, new THREE.Vector2(1e6, 1e6));
+    this.ground(tiles(geo, Math.round(GROUND.w / 2), Math.round(GROUND.h / 2), 16, (x0, z0, x1, z1) => !zone(seed).dungeons[0]?.hall && !covered.some(c => x0 >= c[0] && z0 >= c[1] && x1 <= c[2] && z1 <= c[3])), mat, 0, 0, 0, -3, -1, new THREE.Vector2(1e6, 1e6));
     // The city's streets, its square and the paths to its doors paved with cobbles (a sheet over the ground there,
     // the stones repeating, a soft-edged mask saying where).
     const tz = zone(seed);
@@ -540,7 +549,7 @@ export class WorldView {
       const s = small.getContext('2d')!;
       // (Each area's rock, then its open ground: the swamp brown mud, the peaks dark ash, the haunted woods dead leaf
       // litter, the plains bright grass, the jungle a mossy floor.)
-      const FLOOR: Record<string, [string, string]> = { forest: ['#0e200c', '#25481a'], cave: ['#1e1610', '#6e5a46'], swamp: ['#141c10', '#4c4630'], desert: ['#7a5630', '#c49a5c'], snow: ['#8c98a6', '#e2e8f0'],
+      const FLOOR: Record<string, [string, string]> = { forest: ['#223e1a', '#2d5220'], cave: ['#1e1610', '#6e5a46'], swamp: ['#141c10', '#4c4630'], desert: ['#7a5630', '#c49a5c'], snow: ['#8c98a6', '#e2e8f0'],
         crypt: ['#141a16', '#4a5846'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'], canyons: ['#7a3a22', '#b07a48'], moonwood: ['#1e2a2c', '#3a5a52'], crater: ['#2a2016', '#6a6a34'], plague: ['#26231c', '#5a5440'], hinterlands: ['#2e3a26', '#56763a'], barrens: ['#6a4a2a', '#9c8a50'], felwood: ['#141a10', '#3a4424'] };
       if (dg.hall) FLOOR[dg.kind] = ['#0c0c10', '#26262a']; // (built halls: black past their walls)
       s.fillStyle = FLOOR[dg.kind][0]; s.fillRect(0, 0, small.width, small.height);
@@ -583,7 +592,14 @@ export class WorldView {
       const fmat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.004 });
       grainFloor(fmat, dg.kind, FLOOR[dg.kind][1], ROAD[dg.kind]);
       // (over the forest's ground; the crypt's tiles are lifted over it, so they don't flicker against it)
-      this.ground(tiles(fgeo, W * 2 + BLEND, H * 2 + BLEND), fmat, (X0 + W / 2) * CELL, 0.02, (Z0 + H / 2) * CELL, -2, -1.5, new THREE.Vector2(Wm / 2, Hm / 2));
+      let floor = tiles(fgeo, W * 2 + BLEND, H * 2 + BLEND);
+      // (A hall's stands over a drop: only the ground under its cells, and what goes down past them.)
+      if (dg.hall) {
+        for (const t of floor) cutFloor(t, dg, (X0 + W / 2) * CELL, (Z0 + H / 2) * CELL);
+        floor = floor.filter(t => t.getIndex()!.count);
+        const bits = hallBits(dg); this.group.add(bits.group); this.lit.set('hall', bits.lamps);
+      }
+      this.ground(floor, fmat, (X0 + W / 2) * CELL, 0.02, (Z0 + H / 2) * CELL, -2, -1.5, new THREE.Vector2(Wm / 2, Hm / 2));
     }
     for (const o of this.group.children) { const m = o as THREE.Mesh; if (m.isMesh) for (const x of Array.isArray(m.material) ? m.material : [m.material]) x.clippingPlanes = [this.clip]; }
     this.cover.keep = (x, z) => !this.beyond(x, z, 0);
@@ -672,7 +688,7 @@ export class WorldView {
     for (const [name, p] of this.pools) { p.drop(k); if (p.empty) { p.free(); this.pools.delete(name); } }
   }
   /** Just before drawing: only the scenery in view. */
-  cull(eye: Eye) { for (const p of this.pools.values()) p.cull(eye, this.off); }
+  cull(eye: Eye) { for (const p of this.pools.values()) p.cull(eye, this.off, SEE.ring.value > 0 && p.fades ? SEE_RING.near[0] : 0); }
 
   /** Rebuild what's in range next frame (after the view distance changes). */
   refresh() { this.last = ''; }
@@ -736,8 +752,15 @@ export class WorldView {
           const name = `${kind}|${i}`;
           let pool = this.pools.get(name);
           if (!pool) this.pools.set(name, pool = new Pool(part.geometry, part.material, kind, this.group, { cast: false, receive: kind.endsWith('floor_tile') || kind.startsWith('rubble') }));
+          pool.fades = !!part.material.userData.ring;
           pool.add(key, at, tall > SHADOW_HEIGHT && !kind.startsWith('f_grass') && !kind.endsWith('floor_tile'));
         });
+      }
+      // (The soft shadow each tall thing throws on the ground: shade.ts.)
+      for (const [name, at] of shadesOf(loaded.map(([kind, g]) => ({ kind, parts: parts(kind, g), props: list.filter(p => p.kind === kind) })))) {
+        let pool = this.pools.get(`shade|${name}`);
+        if (!pool) this.pools.set(`shade|${name}`, pool = shadePool(name, this.group));
+        pool.add(key, at, false);
       }
       chunk.ready = true;
     });
