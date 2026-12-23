@@ -476,6 +476,8 @@ export const STYLE_LEVEL: Record<Style, number> = { shield: 1, two: 20, dual: 30
 /** The Rogue's dual wield (Steve 2026-12-21: a real reward at level 20). */
 export const ROGUE_DUAL_LEVEL = 20;
 export const MOUNT_LEVEL = 40; // (WoW's)
+/** Journeyman Riding, for the swift mounts (Steve's backlog: "Level 60 epic mount"). */
+export const SWIFT_LEVEL = 60;
 /** Defence and the hit table. Yours: dodge (base + Agility), parry (by style + Strength), block (a shield: base + per
  *  class of shield) stopping `blockReduce` of a hit; armour cuts what lands (armour / (armour + armourK × the
  *  attacker's level scale): a set of your level's takes off about a fifth). Theirs: every enemy dodges, armed ones
@@ -1384,9 +1386,10 @@ export const SHOT = { reflectSpeed: 20, reflectDamage: 2.5, radius: 0.35, life: 
  *  damage over time as a one-handed swing's); arrows fly at `arrow` m/s. She loses a target past `lose` m. */
 export const RANGED = { range: 16, lose: 20, speed: 2.0, damage: 47.8, arrow: 30, knock: 1.5, hitstop: 0.04 };
 
-/** The horse, once Riding is learned (a talent, from level 20): run (moving, not fighting) for `after` seconds and you're
- *  instantly mounted, `speed` faster (a fraction); attacking, blocking or being hurt puts you back on foot. */
-export const MOUNT = { after: 3, speed: 0.6 };
+/** Your mount (mounts.ts), once riding is bought: run (moving, not fighting) for `after` seconds and you're instantly
+ *  mounted, `speed` faster (a fraction) on an ordinary one, `swift` on a swift one, as WoW's; attacking or being hurt puts
+ *  you back on foot. */
+export const MOUNT = { after: 3, speed: 0.6, swift: 1 };
 
 /** The Hunter's pet (from level 10, ABILITIES.pet): a beast she tames at the stable master in the city, from the
  *  families she has slain. It follows her, bites her target (or whatever is biting it), and what it bites turns on it
@@ -1463,8 +1466,12 @@ export const MONEY = {
    *  The first comes at level 2 for 10 copper (OPENING.coin sees to it). (1.2 till the later skills came, 2026-12-23:
    *  half as many again to buy, for about the same in all.) */
   train: (level: number) => { const c = pace(level) ** 2 * 0.7, step = c < 100 ? 10 : c < 1000 ? 50 : 100; return Math.max(10, Math.round(c / step) * step); },
-  /** Riding (from MOUNT_LEVEL), bought from your trainer: the big thing to save up for. */
+  /** Apprentice Riding (from MOUNT_LEVEL, a Brown Horse with it), bought from your trainer: the big thing to save up for. */
   riding: 20000,
+  /** Journeyman Riding (from SWIFT_LEVEL): the next one, "expensive (like WoW's epic riding)". */
+  swiftRiding: 150000,
+  /** A mount at the market, ordinary and swift (mounts.ts). */
+  mount: 5000, swiftMount: 30000,
 };
 /** The folk who carry money (MONEY.coin): people of every kind, not beasts, spirits or the mindless dead. */
 export const COIN_FOLK = new Set<string>(['vrykul', 'vrykulmaiden', 'vrykulseer', 'irondwarf', 'ironrunner', 'drakkari', 'drakkarioracle', ...RIVAL_TYPES, 'bandit', 'woodbandit', 'banditmage', 'footpad', 'shadowmage', 'crusader', 'inquisitor', 'duskzealot', 'duskdoomsayer', 'pactwarlock', 'pactenforcer',

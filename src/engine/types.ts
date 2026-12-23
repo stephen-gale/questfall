@@ -49,7 +49,7 @@ export interface Player {
   chargeCd: number; clapCd: number; invuln: number;
   overpowerT: number; // > 0: Overpower ready (a target dodged or parried); it keeps until used or nothing's fighting you
   rage: number; // kept for the whole run: it never drains
-  mounted: boolean; runT: number; // on the horse; seconds run (moving, not fighting) toward mounting
+  mounted: boolean; runT: number; // on your mount; seconds run (moving, not fighting) toward mounting
   shield?: number; // Power Word: Shield (or Mana Shield, Divine Shield): what's left of it (taken before health; the Priest's full again between fights)
   cds?: Partial<Record<AbilityId, number>>; // the later skills' cooldowns (skills.ts): seconds left
   boost?: { id: SkillId; n: number; bonus: number }; // the next `n` auto attacks hit `bonus` harder (Skill.next): counted in blows, never by the clock
@@ -157,6 +157,7 @@ export interface State {
   skills?: string[]; // fighting styles, the quiver's slot and demons bought at the trainer (`holds` in loot.ts; none: all)
   pets?: string[]; // the companions held (companions.ts), so none is found twice
   rides?: boolean; // riding bought (MONEY.riding): from MOUNT_LEVEL you mount up as you run
+  mount?: string; // the mount you ride (mounts.ts; none: an ordinary one)
   trap?: Vec | null; // the Archer's Frost Trap, set and waiting
   /** Ground that burns, chills or heals (skills.ts, GroundDef), storms round you, and what's still falling (`land`: the
    *  skill lands as it comes down): ticks left, seconds to the next, a tick's damage before `out`. */
@@ -289,7 +290,7 @@ export type GameEvent =
   | { type: 'campCleared'; id: number; boss: boolean }
   | { type: 'xp'; amount: number; pos: Vec; quest?: true } // (quest: a quest's reward XP)
   | { type: 'levelUp'; level: number }
-  | { type: 'mount'; on: boolean } // onto the horse (on) or back on foot
+  | { type: 'mount'; on: boolean } // onto your mount (on) or back on foot
   | { type: 'cave'; enter: boolean; at: Vec; name: string; label: string; left?: boolean } // walked into somewhere new: its name, and what kind of place (`label`); `left`: out of the zone's town or settlement
   | { type: 'drop'; id: number; from: Vec; pos: Vec; item: Item } // flies from `from` (the camp or the Chieftain) to `pos`
   | { type: 'pickup'; id: number; item: Item }

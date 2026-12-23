@@ -92,7 +92,7 @@ describe('the world', () => {
     }
   });
 
-  it('from level 20, running 3 s mounts the horse (60% faster); attacking or being hurt puts you back on foot', () => {
+  it('from MOUNT_LEVEL, running 3 s mounts you (60% faster); attacking or being hurt puts you back on foot', () => {
     const open = (riding = 1) => { const s = newGame(1, 7); s.level = riding ? MOUNT_LEVEL : MOUNT_LEVEL - 1; s.enemies = []; s.camps.forEach(c => { c.status = 'cleared'; c.timer = 1e9; }); s.player.pos = { x: 0, z: 0 }; return s; };
     const away = { move: { x: 1, z: 0 } };
     // Not without it.

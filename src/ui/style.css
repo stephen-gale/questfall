@@ -1315,7 +1315,10 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 .comptip.missing img { filter: grayscale(1) brightness(.45); }
 .comptip h3 { margin: 0; }
 .compfrom { margin: 0; text-align: center; }
-#overlay .tip .cgo { width: 100%; }
+#overlay .tip .cgo, #overlay .tip .cbuy { width: 100%; }
+.mounthead { margin: 12px 0 8px; width: min(350px, 92vw); text-align: left; }
+.compfrom.needs { color: #e0412e; }
+.stall .comp.missing img { filter: none !important; } /* (at the market, seen as they are) */
 .cols { display: grid; gap: 10px; width: min(350px, 92vw); text-align: left; }
 .colrow small { display: block; margin-bottom: 4px; color: var(--muted); font-size: 13px; }
 .colrow small b { color: var(--gold); font-weight: 400; }

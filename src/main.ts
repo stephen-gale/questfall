@@ -24,11 +24,13 @@ import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/st
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS } from './engine/guardians';
-import { RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, SWIFT_LEVEL, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
-import { addCompanion, buyCompanion, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
+import { MOUNT_IDS, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
+import { mountIcon } from './ui/mounts';
+import { addCompanion, buyCompanion, buyMount, buyRiding, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -361,7 +363,7 @@ async function start() {
   const closeMap = () => { worldmap.hidden = true; };
   worldmap.querySelector('.x')!.addEventListener('click', closeMap);
   worldmap.querySelector('.close')!.addEventListener('click', closeMap);
-  /** What a level brings that you didn't have: an ability, a fighting style or the horse. */
+  /** What a level brings that you didn't have: an ability, a fighting style or riding. */
   const LEARN_LINE: Record<string, string> = {
     ...Object.fromEntries(Object.entries(SKILLS).map(([id, k]) => [id, k.line])),
     heroic: 'Your next swing hits harder', charge: 'Rush an enemy and stun it', cleave: 'Your next swing hits two',
@@ -411,7 +413,7 @@ async function start() {
   /** The next thing a level will bring after `level`: its level and name. */
   const nextLearned = (level: number) => {
     const all = [...[...MY_IDS, ...PASSIVES[CLS]].map(id => ({ level: ABILITIES[id].level, name: NAMES[id] })),
-      ...(isRanged(CLS) ? [{ level: QUIVER_LEVEL, name: CLS === 'archer' ? 'Quiver' : 'Off-hand orb' }] : (STYLES_OF[CLS] ?? []).filter(st => st !== 'shield').map(st => ({ level: styleLevel(CLS, st), name: styleName(CLS, st) }))), { level: MOUNT_LEVEL, name: 'Riding' },
+      ...(isRanged(CLS) ? [{ level: QUIVER_LEVEL, name: CLS === 'archer' ? 'Quiver' : 'Off-hand orb' }] : (STYLES_OF[CLS] ?? []).filter(st => st !== 'shield').map(st => ({ level: styleLevel(CLS, st), name: styleName(CLS, st) }))), { level: MOUNT_LEVEL, name: 'Apprentice Riding' }, { level: SWIFT_LEVEL, name: 'Journeyman Riding' },
       ...(CLS === 'warlock' ? DEMON_IDS.map(f => ({ level: demonLevel(f), name: PET_FAMILIES[f].name })) : [])];
     return all.filter(a => a.level > level).sort((a, b) => a.level - b.level)[0];
   };
@@ -1181,7 +1183,7 @@ async function start() {
     fixCounts(state); tidyBounties(state); // (an old save's Questfall quests gone: three bounties, one a zone)
     fitCamps(state); // (camps from an older layout started afresh)
     state.talents = { ...profile.talents }; state.rageAbility = profile.rageAbility ?? state.rageAbility;
-    state.cls = profile.cls; state.trained = [...(profile.trained ?? [])]; state.ranks = { ...profile.ranks }; state.rides = !!profile.rides; state.pets = [...(profile.pets ?? [])]; state.player.shotT ??= 0; state.difficulty = profile.difficulty ?? state.difficulty; // (changed in Settings on the home screen, after Change character)
+    state.cls = profile.cls; state.trained = [...(profile.trained ?? [])]; state.ranks = { ...profile.ranks }; state.rides = !!profile.rides; state.mount = profile.mount; state.pets = [...(profile.pets ?? [])]; state.player.shotT ??= 0; state.difficulty = profile.difficulty ?? state.difficulty; // (changed in Settings on the home screen, after Change character)
     state.skills = [...(profile.skills ?? [])]; state.kit = kitOf(profile.worn, profile.cls, profile.level, state.skills); if (!stylesOf(state.kit, state.level, state.skills).includes(state.style)) state.style = 'shield';
     state.gear = gearFxOf(state.kit, state.style); state.fx = addFx(talentFx(state.talents, profile.cls), state.gear);
     const max = mods(state).maxHp; state.player.maxHp = max; state.player.hp = Math.min(max, state.player.hp);
@@ -1439,8 +1441,28 @@ async function start() {
           sfx.pick();
           box.querySelector('.cgo')?.addEventListener('click', () => { sendOut(out ? null : id); sfx.pick(); collectionsScreen(charFrom, true); });
         })) },
+      { id: 'mounts', name: 'Mounts', have: (profile.mounts ?? []).length, all: MOUNT_IDS.length, body: () => mountGrids(MOUNT_IDS), wire: () => wireMounts(() => collectionsScreen(charFrom, true)) },
     ];
   };
+  /** Mounts to pick from (Collections, the market): the ordinary ones, then the swift, under how fast they go. */
+  const mountGrids = (ids: MountId[], head = (_swift: boolean) => '') => [false, true].map(swift => {
+    const list = ids.filter(id => !!mountDef(id).swift === swift);
+    return list.length ? `<h3 class="mounthead"><b>${swift ? 'Swift' : 'Ordinary'}</b> <small>+${pc(mountPace(list[0]))} speed${head(swift)}</small></h3><div class="comps">${list.map(id => { const got = !!profile.mounts?.includes(id);
+      return `<button class="comp${got ? '' : ' missing'}${got && profile.mount === id ? ' out' : ''}" data-mount="${id}" aria-label="${esc(mountDef(id).name)}${got ? '' : ' (not collected)'}">${mountIcon(id)}</button>`; }).join('')}</div>` : '';
+  }).join('');
+  /** The riding a mount needs, if you haven't it. */
+  const ridingFor = (id: MountId) => canRide(profile, id) ? '' : `<p class="what compfrom needs">Requires ${mountDef(id).swift ? 'Journeyman' : 'Apprentice'} Riding</p>`;
+  /** Tap one: its picture close to, then Ride it if it's yours, or (at the market) Buy it. */
+  const wireMounts = (again: () => void, shop = false) => overlay.querySelectorAll<HTMLElement>('[data-mount]').forEach(el => el.addEventListener('click', () => {
+    const id = el.dataset.mount as MountId, got = !!profile.mounts?.includes(id), on = profile.mount === id, price = mountPrice(id), gold = profile.gold ?? 0;
+    const box = tip(el, `<div class="comptip${got || shop ? '' : ' missing'}">${mountIcon(id)}<h3>${esc(mountDef(id).name)}</h3></div>${
+      got ? `<button class="cgo" ${on ? 'disabled' : ''}>${on ? 'Riding' : 'Ride'}</button>`
+      : shop ? `${ridingFor(id)}<button class="cbuy" ${canRide(profile, id) && gold >= price ? '' : 'disabled'}>Buy · ${money(price, gold)}</button>`
+      : `<p class="what compfrom">Sold at the market for ${money(price)}</p>${ridingFor(id)}`}`);
+    sfx.pick();
+    box.querySelector('.cgo')?.addEventListener('click', () => { profile.mount = id; saveProfile(profile); state.mount = id; sfx.equip(); again(); });
+    box.querySelector('.cbuy')?.addEventListener('click', () => { if (!buyMount(profile, id)) return; state.mount = id; sfx.sell(); showBanner(mountDef(id).name, 'New mount'); again(); });
+  }));
   /** How a companion's come by, in a few words. */
   const companionFrom = (id: CompanionId): string => {
     const c = COMPANIONS[id], f = c.from;
@@ -1733,12 +1755,13 @@ async function start() {
   /** Where you can sell (Steve, 2026-12-17: items are sold at a shop, not from the menu): the market, the only place
    *  (Steve 2026-12-18; the city and every settlement has one). */
   const merchant = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_market_')) ?? null;
-  /** Whether the merchant has anything for you: something in your bag to sell, or the next bag, affordable at your level. */
-  const shopWorthIt = () => { const nb = nextBag(profile); return profile.bag.length > 0 || (!!nb && profile.level >= nb.level && (profile.gold ?? 0) >= nb.price); };
-  /** The merchant (Steve, 2026-12-18): your money, then two tabs, Sell (opened first: by far the more used) and Buy.
+  /** Whether the merchant has anything for you: something in your bag to sell, the next bag, affordable at your level, or a first swift mount once you can ride one. */
+  const shopWorthIt = () => { const nb = nextBag(profile); return profile.bag.length > 0 || (!!nb && profile.level >= nb.level && (profile.gold ?? 0) >= nb.price)
+    || (!!profile.swiftRides && !profile.mounts?.some(id => mountDef(id).swift) && (profile.gold ?? 0) >= MONEY.swiftMount); };
+  /** The merchant (Steve, 2026-12-18): your money, then its tabs, Sell (opened first: by far the more used), Buy and Mounts.
    *  Sell: your bag, tap an item to see it and what it fetches, then Sell; Sell trash (full width, no "Are you sure?",
    *  it shows what it all fetches: everything that isn't an upgrade). Buy: the next bag for sale (BAG), once your level's up to it. */
-  let shopTab: 'sell' | 'buy' = 'sell';
+  let shopTab: 'sell' | 'buy' | 'mounts' = 'sell';
   const shopScreen = (refresh = false) => {
     statsBtn.classList.add('hidden');
     if (!refresh) shopTab = 'sell';
@@ -1753,10 +1776,12 @@ async function start() {
     const buyTab = `<h2>Bags</h2>
       ${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${bagImg((profile.bags ?? 0) + 1)}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price, profile.gold ?? 0)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag there is.</small>'}
       ${pets.length ? `<h2>Companions</h2>${pets.map(({ id, level, price }) => `<div class="buyrow${profile.level < level ? ' dim' : ''}"><span class="bi">${companionIcon(id)}</span><span class="bt"><b>${COMPANIONS[id].name}</b><small>${profile.level < level ? `from level ${level}` : money(price, profile.gold ?? 0)}</small></span><button data-buypet="${id}" ${profile.level >= level && (profile.gold ?? 0) >= price ? '' : 'disabled'}>Buy</button></div>`).join('')}` : ''}`;
+    const forSale = MOUNT_IDS.filter(id => !profile.mounts?.includes(id));
+    const mountsTab = `<div class="stall">${forSale.length ? mountGrids(forSale, swift => ` · ${money(swift ? MONEY.swiftMount : MONEY.mount, profile.gold ?? 0)} each`) : '<small class="hint">You have every mount there is.</small>'}</div>`;
     show(`<button id="shclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Merchant</h1>
       <div class="purse"><small>Your money</small>${money(profile.gold ?? 0)}</div>
-      <div class="tabs shoptabs">${tab('sell', 'Sell')}${tab('buy', 'Buy')}</div>
-      ${shopTab === 'sell' ? sellTab : buyTab}
+      <div class="tabs shoptabs" style="grid-template-columns: repeat(3, 1fr)">${tab('sell', 'Sell')}${tab('buy', 'Buy')}${tab('mounts', 'Mounts')}</div>
+      ${shopTab === 'sell' ? sellTab : shopTab === 'buy' ? buyTab : mountsTab}
       <button id="back" class="wide">Back</button>`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-tab]').forEach(el => el.addEventListener('click', () => { shopTab = el.dataset.tab as typeof shopTab; shopScreen(true); }));
     overlay.querySelectorAll<HTMLElement>('[data-sell]').forEach(el => el.addEventListener('click', () => {
@@ -1779,14 +1804,15 @@ async function start() {
       state.pets = [...profile.pets!]; view.companionOut = profile.petOut ?? null;
       sfx.sell(); showBanner(COMPANIONS[id].name, 'New companion'); shopScreen(true);
     }));
+    wireMounts(() => shopScreen(true), true);
     // Sell trash (Steve, 2026-12-20): everything but the upgrades goes, straight away (Steve, 2026-12-18: no "Are you sure?").
     $('sellall')?.addEventListener('click', () => { if (sellTrash(profile)) sfx.sell(); shopScreen(true); });
     $('shclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => { overlay.classList.remove('on', 'page'); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
   };
   /** Training (Steve, 2026-12-17): the class's trainer teaches each ability past level 1 once your level's up to it, for
-   *  coins (MONEY.train), and from MOUNT_LEVEL sells riding (MONEY.riding); talents are learnt here too. */
-  const applyTraining = () => { state.trained = [...(profile.trained ?? [])]; state.skills = [...(profile.skills ?? [])]; state.ranks = { ...profile.ranks }; state.rides = !!profile.rides; prev = state; };
+   *  coins (MONEY.train), and riding: Apprentice's from MOUNT_LEVEL, Journeyman's, for the swift mounts, from SWIFT_LEVEL (MONEY.riding, swiftRiding); talents are learnt here too. */
+  const applyTraining = () => { state.trained = [...(profile.trained ?? [])]; state.skills = [...(profile.skills ?? [])]; state.ranks = { ...profile.ranks }; state.rides = !!profile.rides; state.mount = profile.mount; prev = state; };
   /** The trainer's filter (Steve, 2026-12-18), as WoW's: a drop-down of three ticks, what's ready to train (on at
    *  first), what's still above your level (red) and what you know already (grey). Kept while the game's open. */
   const trainFilter = { avail: true, unavail: true, known: false };
@@ -1799,6 +1825,7 @@ async function start() {
     const gold = profile.gold ?? 0;
     if (pointsAt(profile.level) - spent(profile.talents) > 0) return true;
     if (!profile.rides && profile.level >= MOUNT_LEVEL && gold >= MONEY.riding) return true;
+    if (profile.rides && !profile.swiftRides && profile.level >= SWIFT_LEVEL && gold >= MONEY.swiftRiding) return true;
     return trainable(profile).some(r => gold >= trainPrice(r.id, r.rank)) || skillsToBuy(profile).some(k => gold >= skillPrice(k.level));
   };
   /** Press and hold `el` (TRAIN_HOLD ms, hardly moving): `fn`. */
@@ -1824,14 +1851,15 @@ async function start() {
     }
     // The fighting styles, slot and demons (Steve 2026-12-21: "nothing auto acquired"), as Riding: one rank each.
     for (const k of skillsFor(profile.cls)) rows.push({ ...skillLook(k.id), n: 1, level: k.level, price: skillPrice(k.level), id: `sk-${k.id}`, st: profile.skills?.includes(k.id) ? 'known' : k.level <= profile.level ? 'avail' : 'unavail' });
-    rows.push({ icon: gameIcon('riding'), name: 'Riding', n: 1, level: MOUNT_LEVEL, price: MONEY.riding, id: 'riding', st: profile.rides ? 'known' : profile.level >= MOUNT_LEVEL ? 'avail' : 'unavail' });
+    rows.push({ icon: gameIcon('riding'), name: 'Apprentice Riding', n: 1, level: MOUNT_LEVEL, price: MONEY.riding, id: 'riding', st: profile.rides ? 'known' : profile.level >= MOUNT_LEVEL ? 'avail' : 'unavail' });
+    if (profile.rides) rows.push({ icon: gameIcon('riding'), name: 'Journeyman Riding', n: 1, level: SWIFT_LEVEL, price: MONEY.swiftRiding, id: 'swiftriding', st: profile.swiftRides ? 'known' : profile.level >= SWIFT_LEVEL ? 'avail' : 'unavail' });
     const order = { avail: 0, unavail: 1, known: 2 };
     const shown = rows.filter(r => f[r.st]).sort((a, b) => order[a.st] - order[b.st] || a.level - b.level);
     const ready = trainable(profile), buys = skillsToBuy(profile), readyCost = ready.reduce((t, r) => t + trainPrice(r.id, r.rank), 0) + buys.reduce((t, k) => t + skillPrice(k.level), 0);
     // What each does (Steve 2026-12-18: "when purchasing an ability it needs to say what it does, and for an upgrade
     // show what extra it does compared to the previous rank, like gear comparisons do"): a new one's line, a new rank's
     // gain over the one before in green; tap the row for the whole tooltip.
-    const does = (r: Row) => r.id === 'riding' ? `+${pc(MOUNT.speed)} speed` : r.id.startsWith('sk-') ? skillLook(r.id.slice(3)).line
+    const does = (r: Row) => r.id === 'riding' ? `+${pc(MOUNT.speed)} speed · a Brown Horse with it` : r.id === 'swiftriding' ? `Swift mounts, +${pc(MOUNT.swift)} speed: sold at the market` : r.id.startsWith('sk-') ? skillLook(r.id.slice(3)).line
       : r.st !== 'known' && r.n > 1 ? upLine(r.id as AbilityId, r.n)
       : `${LEARN_LINE[r.id] ?? ''}${(d => d ? ` · ${dmgText(d, r.id as AbilityId)}` : '')(abilityFigure(state, r.id as AbilityId, r.n))}`;
     const upLine = (id: AbilityId, n: number) => {
@@ -1861,15 +1889,15 @@ async function start() {
       if ((e.target as HTMLElement).closest('button')) return;
       const [id, n, st] = el.dataset.row!.split(':'), r = rows.find(x => x.id === id && x.n === +n && x.st === st)!;
       const body = id.startsWith('sk-') ? (l => `<div class="head"><div class="ic">${l.icon}</div><div><h3>${l.name}</h3></div></div><p class="what">${l.line}.</p>`)(skillLook(id.slice(3)))
-        : id === 'riding'
-        ? `<div class="head"><div class="ic">${gameIcon('riding')}</div><div><h3>Riding</h3><small>Skill</small></div></div><p class="what">Ride a horse: run a moment to mount up, and you go ${pc(MOUNT.speed)} faster until you fight or are hurt.</p>`
+        : id === 'riding' || id === 'swiftriding'
+        ? `<div class="head"><div class="ic">${gameIcon('riding')}</div><div><h3>${r.name}</h3><small>Skill</small></div></div><p class="what">${id === 'riding' ? `Run a moment to mount up, and you go ${pc(MOUNT.speed)} faster until you fight or are hurt. A Brown Horse comes with it.` : `Lets you buy and ride swift mounts, ${pc(MOUNT.swift)} faster than on foot.`}</p>`
         : abilityTip(id as AbilityId, { rank: +n });
       const box = tip(el, `<div class="abtip">${body}</div>${st === 'known' ? '' : `<button class="ttrain" ${st === 'avail' && gold >= r.price ? '' : 'disabled'}>${st === 'unavail' ? `Requires level ${r.level}` : `Train · ${money(r.price, gold)}`}</button>`}`);
       box.querySelector('.ttrain')?.addEventListener('click', () => { closeTip(); overlay.querySelector<HTMLElement>(`[data-train="${id}"]`)?.click(); });
     }));
     overlay.querySelectorAll<HTMLElement>('[data-train]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.train!;
-      if (id === 'riding') { if (!spend(profile, MONEY.riding)) return; profile.rides = true; showBanner('Riding', 'Run a moment to mount up'); }
+      if (id === 'riding' || id === 'swiftriding') { if (!buyRiding(profile, id === 'swiftriding')) return; showBanner(rows.find(x => x.id === id)!.name, id === 'riding' ? 'Run a moment to mount up' : 'Swift mounts are sold at the market'); }
       else if (id.startsWith('sk-')) { if (!buySkill(profile, id.slice(3))) return; showBanner(skillLook(id.slice(3)).name, 'Learned'); }
       else { if (!trainNext(profile, id as AbilityId)) return; showBanner(NAMES[id as AbilityId], learnt(id as AbilityId)); }
       saveProfile(profile); applyTraining(); sfx.learn(); trainerScreen(true);

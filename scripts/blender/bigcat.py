@@ -505,6 +505,24 @@ PALETTES = {
                   stripe=rgb(56, 30, 16), stripes=0.0, stripe_on_white=0.0, marks=0.9, nospot=True, ear_in=rgb(224, 176, 130), eye=rgb(236, 190, 64), nose=rgb(176, 100, 92),
                   claw=rgb(70, 58, 50), claw_tip=rgb(226, 222, 210)),
 }
+# The sabres you ride (scripts/blender/mounts.py), after the night elves': the striped nightsabre deep violet, the
+# frostsabres white (striped, or spotted: `spots`), the mistsabre tawny grey, the stormsabre slate blue and spotted.
+SABRE = dict(stripes=1.0, stripe_on_white=0.6, claw=rgb(46, 46, 54), claw_tip=rgb(208, 210, 220))
+MOUNTS = {
+    'mount-sabre-night': dict(SABRE, back=rgb(48, 34, 74), coat=rgb(86, 66, 122), pale=rgb(132, 108, 166), white=rgb(178, 160, 204), stripe=rgb(16, 12, 30), eye=rgb(120, 240, 220), nose=rgb(70, 48, 84)),
+    'mount-sabre-frost': dict(SABRE, back=rgb(176, 194, 218), coat=rgb(218, 230, 242), pale=rgb(238, 244, 250), white=rgb(252, 253, 255), stripe=rgb(34, 40, 62), eye=rgb(96, 220, 255), nose=rgb(210, 140, 150)),
+    'mount-sabre-spotted': dict(SABRE, back=rgb(196, 200, 208), coat=rgb(232, 234, 238), pale=rgb(244, 246, 248), white=rgb(252, 252, 252), stripe=rgb(44, 44, 54), stripe_on_white=0.0, spots=True, eye=rgb(255, 206, 80), nose=rgb(204, 132, 136)),
+    'mount-sabre-mist': dict(SABRE, back=rgb(112, 92, 80), coat=rgb(158, 136, 118), pale=rgb(194, 174, 154), white=rgb(228, 216, 200), stripe=rgb(66, 50, 46), eye=rgb(130, 230, 150), nose=rgb(134, 92, 86)),
+    'mount-sabre-storm': dict(SABRE, back=rgb(40, 66, 106), coat=rgb(76, 112, 158), pale=rgb(134, 168, 204), white=rgb(218, 232, 244), stripe=rgb(16, 26, 50), stripe_on_white=0.0, spots=True, eye=rgb(255, 224, 110), nose=rgb(60, 74, 104)),
+}
+def spotted():
+    """Rosettes in place of stripes: rings broken here and there, about the points of a jittered lattice."""
+    Q = P * 5.2; ip = np.floor(Q).astype(np.int32); lat = np.random.default_rng(4).random((16, 16, 16, 3)).astype(np.float32); best = np.full(x.shape, 9.0, np.float32); d0 = best.copy(); ang = best.copy()
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1):
+            for c in (-1, 0, 1):
+                k = ip + np.array([a, b, c], np.int32); o = k + 0.2 + 0.6 * lat[k[..., 0] % 16, k[..., 1] % 16, k[..., 2] % 16] - Q; d = np.sqrt((o ** 2).sum(-1)); near = d < best; ang = np.where(near, o[..., 1] * 5 + o[..., 2] * 4, ang); best = np.where(near, d, best)
+    return sstep(0.4, 0.34, best) * (1 - 0.8 * sstep(0.2, 0.13, best) * (np.sin(ang * 3) > -0.4)) * (1 - tail * 0.2)
 COMMON = dict(fang=rgb(236, 238, 232), fang_root=rgb(200, 190, 160), gum=rgb(96, 22, 30), pupil=rgb(10, 12, 8))
 def paint(Pl):
     Pl = {**COMMON, **Pl}
@@ -518,6 +536,7 @@ def paint(Pl):
     coat = mix(coat, Pl['pale'], white * 0.6)
     coat = mix(coat, Pl['white'], sstep(0.35, 0.75, white))
     st = np.maximum(stripe * (1 - white * (1 - Pl['stripe_on_white'])), facest) * Pl['stripes']
+    if Pl.get('spots'): st = np.maximum(spotted() * (1 - white * 0.6) * (1 - head * 0.6), np.maximum(marks, facest * 0.35))
     coat = mix(coat, Pl['stripe'], st)
     if Pl.get('ear_in') is not None: coat = mix(coat, Pl['ear_in'], sstep(0.35, 0.75, earw))
     if Pl.get('marks'): coat = mix(coat, Pl['stripe'], marks * Pl['marks'] * (1 - st))  # (the lions: a fierce face, no stripes)
@@ -536,7 +555,7 @@ def save(col, path):
     from PIL import Image
     Image.fromarray((np.flipud(col) * 255 + 0.5).astype(np.uint8)).resize((512, 512), Image.LANCZOS).quantize(128, dither=Image.Dither.NONE).convert('RGB').save(path)
 if os.environ.get('DEBUG'): np.savez(f'{OUT}/debug.npz', P=P, NR=NR, leg=leg, head=head, tail=tail, ear=ear, white=white, stripe=stripe, pid=pid, fore=fore, cheek=cheek, f=f, hx=hx, hu=hu)
-for k, Pl in PALETTES.items(): save(paint(Pl), f'{OUT}/{k}_texture.png')
+for k, Pl in {**PALETTES, **MOUNTS}.items(): save(paint(Pl), f'{OUT}/{k}_texture.png')
 
 # ---- The game's material: the tiger's atlas, matte -------------------------------------------------------------------
 nt = mat.node_tree; nt.nodes.clear(); N = nt.nodes.new; L = nt.links.new

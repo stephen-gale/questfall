@@ -39,6 +39,7 @@ import { GLEAM } from './paint';
 import { skillOf, type SkillId } from '../engine/skills';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { Companion } from './companion';
+import { makeMount, mountReady, requestMount, riddenOf, sit, strideMount, type Steed } from './mounts';
 import type { CompanionId } from '../engine/companions';
 import { heightOf, KODO_COATS, attach, figureOf, flash, loop, makeFigure, makeProp, once, ready, request, runAndScrub, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
@@ -525,8 +526,8 @@ export class View {
   private worldSeed: number;
   private arrow: HTMLElement;
   private player: Figure;
-  /** The warrior's horse, under him once he's mounted; how high he sits in the saddle. */
-  private horse: Figure;
+  /** Your mount (mounts.ts), made once it's wanted and its model's in. */
+  private steed: Steed | null = null;
   /** The flight master's gryphon, under him while he flies (Steve 2026-12-17: "have gryphons fly you there in real
    *  time"); how high he's flying (m, eased up and down at each end of the flight). */
   private gryphon: Figure;
@@ -559,7 +560,6 @@ export class View {
     g.visible = false; g.position.y = 0.06;
     return g;
   })();
-  private seat = { y: 0.9, z: 0.38 };
   private playerShadow: THREE.Mesh;
   /** The Hunter's pet: its beast's model at a companion's size. biteT: seconds since its last bite (its attack clip plays). */
   /** The Druid's form (Bear in the weapon-and-shield style's place, Cat in two-handed's): drawn as the grizzly or the
@@ -662,11 +662,7 @@ export class View {
     this.fx.warm(this.renderer);
     this.player = makeFigure('knight');
     this.scene.add(this.player.root);
-    this.horse = makeFigure('horse');
-    this.horse.root.visible = false;
-    this.player.root.add(this.horse.root);
     this.standY = this.player.body.position.y;
-    loop(this.horse, 'Idle');
     this.gryphon = makeFigure('gryphon', 3.3);
     this.gryphon.root.visible = false;
     this.player.root.add(this.gryphon.root);
@@ -1308,16 +1304,16 @@ export class View {
       if (d > 3) this.lastStep = { x: px, z: pz, walked: 0 }; // a teleport or a new run
       else if (p1.action.kind !== 'charge') {
         this.lastStep.walked += d; this.lastStep.x = px; this.lastStep.z = pz;
-        if (this.lastStep.walked > (p1.mounted ? 1.1 : 1.4) && cur.phase === 'fight') { this.lastStep.walked = 0; const g = groundOf(cur.place); if (p1.mounted) sfx.hoof(g); else sfx.step(g); } // (hooves on the horse)
+        if (this.lastStep.walked > (p1.mounted ? 1.1 : 1.4) && cur.phase === 'fight') { this.lastStep.walked = 0; const g = groundOf(cur.place); if (p1.mounted) sfx.ridden(g, this.steed?.kind.foot ?? 'hoof'); else sfx.step(g); }
       } else { this.lastStep.x = px; this.lastStep.z = pz; }
     } else this.lastStep = { x: px, z: pz, walked: 0 };
     this.ghostly(cur);
     this.lastDt = dt; this.animatePlayer(cur);
     this.player.mixer.update(dt);
+    if (this.steed?.fig.root.visible) { this.steed.fig.mixer.update(dt); sit(this.steed, this.player, this.player.root); }
     if (this.shotAt >= 0) this.shotAt += dt;
     const tr = cur.trap; this.trapMesh.visible = !!tr; if (tr) { this.trapMesh.position.set(tr.x, 0.06, tr.z); this.trapMesh.rotation.y += dt * 0.6; }
     if (cur.style === 'two' && !p1.mounted) bothHands(this.player.root); // (both hands on a two-handed weapon)
-    if (this.horse.root.visible) this.horse.mixer.update(dt);
     this.folk.update(dt, { x: px, z: pz }, this.time);
     this.things.sync(cur, this.time);
     this.chests.sync(cur, this.time, dt);
@@ -1470,7 +1466,7 @@ export class View {
   private animatePlayer(s: State) {
     const p = s.player, a = p.action, f = this.player;
     if (s.phase !== 'dead') this.dead = false;
-    // The Druid in a form: the beast in her place (back to herself on the horse).
+    // The Druid in a form: the beast in her place (back to herself on a mount).
     const want = s.cls === 'druid' && !p.mounted ? (s.style === 'two' ? 'tiger' : 'bear') : null;
     if (this.form && this.form.model !== want) { f.root.remove(this.form.fig.root); this.form = null; f.body.visible = true; }
     if (want && !this.form && !ready(want)) void request([want]); // (the beast's model still on its way: herself till it's in)
@@ -1494,7 +1490,7 @@ export class View {
     // On the flight master's gryphon: sat on its back, its wings beating (slower and spread as it glides).
     this.gryphon.root.visible = !!p.flight;
     if (p.flight) {
-      this.horse.root.visible = false;
+      if (this.steed) this.steed.fig.root.visible = false;
       f.body.position.set(0, this.standY + View.GRYPHON_SEAT.y, View.GRYPHON_SEAT.z);
       this.playerShadow.scale.setScalar(2.2);
       loop(f, 'Sit_Chair_Pose', 0.08);
@@ -1503,14 +1499,19 @@ export class View {
       this.flap();
       return;
     }
-    // On the horse: up in the saddle, the horse galloping (or standing) under him; his shadow grows to the horse's.
-    this.horse.root.visible = p.mounted;
-    f.body.position.set(0, this.standY + (p.mounted ? this.seat.y : 0), p.mounted ? this.seat.z : 0);
-    this.playerShadow.scale.setScalar(p.mounted ? 2 : 1);
-    if (p.mounted) {
-      const speed = Math.hypot(p.vel.x, p.vel.z);
+    // Mounted: up in the saddle (sit, mounts.ts), your mount running (or standing) under you, your shadow grown to its.
+    const own = riddenOf(s);
+    if ((p.mounted || p.runT > 0) && this.steed?.id !== own) { // (its model asked for as you start your run-up)
+      if (!mountReady(own)) void requestMount(own);
+      else { if (this.steed) f.root.remove(this.steed.fig.root); this.steed = makeMount(own); this.steed.fig.root.visible = false; f.root.add(this.steed.fig.root); }
+    }
+    const up = p.mounted ? this.steed : null;
+    if (this.steed) this.steed.fig.root.visible = !!up;
+    f.body.position.set(0, this.standY, 0);
+    this.playerShadow.scale.setScalar(up ? up.kind.shadow : 1);
+    if (up) {
       loop(f, 'Sit_Chair_Pose', 0.08);
-      if (speed > 0.6) loop(this.horse, 'Gallop', 0.15, Math.max(0.7, speed / 9)); else loop(this.horse, 'Idle', 0.2);
+      strideMount(up, Math.hypot(p.vel.x, p.vel.z));
       return;
     }
     if (s.phase === 'dead') { if (!this.dead) { this.dead = true; this.fall = Math.random() < 0.5 ? has(f, 'UAL_Death', 'Death_A') : 'Death_A'; once(f, this.fall, 0.1); } return; }
@@ -1867,10 +1868,10 @@ export class View {
     if (cls === this.cls && race === this.race) return;
     this.cls = cls; this.race = race;
     const old = this.player;
-    this.scene.remove(old.root); old.root.remove(this.horse.root, this.gryphon.root);
+    this.scene.remove(old.root); old.root.remove(this.gryphon.root); if (this.steed) { old.root.remove(this.steed.fig.root); this.steed = null; }
     this.player = makeFigure(figureOf(cls, race));
     this.scene.add(this.player.root);
-    this.player.root.add(this.horse.root, this.gryphon.root);
+    this.player.root.add(this.gryphon.root);
     this.standY = this.player.body.position.y;
     loop(this.player, 'Idle');
     this.scene.remove(this.trail.mesh);
@@ -1993,7 +1994,7 @@ export class View {
           break;
         }
         case 'mount': {
-          // Up onto the horse (or down): a puff of dust and the creak of the saddle.
+          // Up onto your mount (or down): a puff of dust and the creak of the saddle.
           const pos = this.player.root.position;
           this.fx.ring(new THREE.Vector3(pos.x, 0.05, pos.z), e.on ? 1.6 : 1.1, 0xd8c8a0, 0.45, 0.25, 0.6);
           this.fx.sparksAt(new THREE.Vector3(pos.x, 0.3, pos.z), new THREE.Vector3(0, 0.6, 0), e.on ? 14 : 8, 0xc8b890);

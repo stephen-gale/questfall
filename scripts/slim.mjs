@@ -7,7 +7,7 @@
 //
 //   node scripts/slim.mjs [--check] [files or dirs ...]   (default: public/models; --check only says what it would do)
 //
-// The heroes, townsfolk, horse and gryphon (seen close, or worn by the player) are skipped. Run it on a new mob after
+// The heroes, townsfolk, mounts and gryphon (seen close, or worn by the player) are skipped. Run it on a new mob after
 // building it. The full models stay on the `models` branch.
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
@@ -20,7 +20,7 @@ import { basename, join } from 'node:path';
 const TARGET = 4500, ERROR = 0.02;
 /** How much a change of normal, of texture coordinate and of colour counts against one of shape. */
 const WEIGHT = { NORMAL: 0.5, TEXCOORD_0: 1, COLOR_0: 1 };
-const SKIP = /^(knight|rogue|mage|folk|horse|gryphon|blade|axe|crossbow|staff|arrow)(_|$)/;
+const SKIP = /^(knight|rogue|mage|folk|mount|gryphon|blade|axe|crossbow|staff|arrow)(_|$)/;
 
 const triangles = p => (p.getIndices() ?? p.getAttribute('POSITION')).getCount() / 3;
 
