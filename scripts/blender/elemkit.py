@@ -88,6 +88,24 @@ def adopt(src, out, rig_name, old):
     return rig
 
 
+def reopen(src, out, rig_name, old):
+    """Opens one of our own finished mobs (a .blend) for its armature `old` and clips, its meshes deleted."""
+    global scene, rig, OUT
+    OUT = out; os.makedirs(out, exist_ok=True)
+    bpy.ops.wm.open_mainfile(filepath=src); scene = bpy.context.scene
+    rig = bpy.data.objects[old]; rig.name = rig_name
+    for a in bpy.data.actions: a.use_fake_user = True
+    if rig.animation_data: rig.animation_data.action = None
+    for pb in rig.pose.bones:
+        pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0); pb.scale = (1, 1, 1); pb.custom_shape = None
+    for o in [o for o in bpy.data.objects if o is not rig and o.type != 'ARMATURE']: bpy.data.objects.remove(o, do_unlink=True)
+    for bl in (bpy.data.meshes, bpy.data.materials, bpy.data.images):
+        for x in list(bl):
+            if not x.users or bl is not bpy.data.meshes: bl.remove(x)
+    rig.data.pose_position = 'REST'; bpy.context.view_layer.update()
+    return rig
+
+
 def seg(name):
     b = rig.data.bones[name]
     return rig.matrix_world @ b.head_local, rig.matrix_world @ b.tail_local
@@ -128,6 +146,7 @@ def rigid(o, bone):
 
 
 def bind(o):
+    o.data.transform(rig.matrix_world.inverted()) if rig.matrix_world != Matrix.Identity(4) else None      # (a rig in another scale or facing: the mesh put in its space)
     o.parent = rig
     m = o.modifiers.new('Armature', 'ARMATURE'); m.object = rig
 
