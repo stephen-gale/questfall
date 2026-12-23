@@ -1392,7 +1392,10 @@ function die(s: State, ev: GameEvent[]) {
   if (p.mounted) { p.mounted = false; ev.push({ type: 'mount', on: false }); }
   const foe = s.enemies.find(e => e.rival && alive(e) && hostile(e));
   if (foe) ev.push({ type: 'gloat', who: foe.rival! });
-  for (const e of s.enemies) if (alive(e) && e.state !== 'idle' && e.state !== 'lying' && e.state !== 'spawn') { evade(e); if (e.camp === 0) e.hp = e.maxHp; if (e.camp === RIVAL_CAMP) { e.state = 'idle'; e.left = true; } } // (a rival stands over you till you release)
+  for (const e of s.enemies) if (alive(e)) {
+    if (e.state !== 'idle' && e.state !== 'lying' && e.state !== 'spawn') { evade(e); if (e.camp === RIVAL_CAMP) { e.state = 'idle'; e.left = true; } } // (a rival stands over you till you release)
+    if (e.camp === 0) e.hp = e.maxHp;
+  }
   s.shots = s.shots.filter(sh => sh.mine);
   ev.push({ type: 'die', pos: { ...s.corpse } });
 }

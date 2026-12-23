@@ -26,6 +26,7 @@ export type MoveLook = 'earth' | 'frost' | 'fire' | 'storm' | 'venom' | 'blood' 
 
 export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fozruk' | 'mosh' | 'vagash' | 'margol' | 'arikara' | 'arrachea' | 'brumeran' | 'oakenscowl' | 'besseleth' | 'murkdeep' | 'edana'
   | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus' | 'vancleeve' | 'herod' | 'arugal' | 'drakkisath' | 'thredd' | 'caliph' | 'nathanos' | 'doane' | 'whitemane' | 'gandling' | 'gathilzog' | 'nekrosk' | 'kromzer' | 'mugthul' | 'gordokk' | 'taragamon' | 'helculer' | 'thalnus' | 'ukorz' | 'charlgah' | 'thaurisson' | 'tortheldrim' | 'araj' | 'amnennar' | 'kazzek' | 'azrethok' | 'thermaplugg' | 'hexx' | 'omen' | 'akumei' | 'archaedus' | 'theradris' | 'rivendere'
+  | 'crystalbark' | 'perobas' | 'thelzan' | 'ursoc' | 'drakuru' | 'krush' | 'timelost' | 'blackknight' | 'vyragosa' | 'archavon' // (Northrend's)
   // (The raids': each one's last boss, then his captains.)
   | 'kilnfather' | 'slagmaw' | 'brannoch' | 'cullet' | 'colossus'
   | 'vesperine' | 'clinker' | 'tithetaker' | 'bellwarden' | 'ashlily' | 'lategod' | 'quarryqueen' | 'obo' | 'zanjeko' | 'mortartreader' | 'borrowedking' | 'magistrate' | 'husk' | 'lamplighter' | 'delver' | 'castellan' | 'tallow' | 'nought' | 'pell' | 'battery';
@@ -503,6 +504,64 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Six Feet', look: 'earth', every: 10, time: 1.7, radius: 6, hit: 1.4 },
     { kind: 'bolt', name: 'Spadeful', look: 'earth', every: 11, time: 1.8, hit: 1.3, shot: 'rock', speed: 11 },
     { kind: 'enrage', name: 'Work to Do', look: 'earth', below: 0.3, hit: 1.3 }] },
+  // Northrend's (Steve, 2026-12-23). The Borean Tundra's Old Crystalbark.
+  crystalbark: { zone: 'borean', name: 'Old Crystalbarke', base: 'treant', escort: 'treant', def: { hp: 1550, damage: 31, radius: 1.1, reach: 2.9, windup: 1.4, speed: 2.4 }, moves: [
+    { kind: 'nova', name: 'Uncontrolled Energy', look: 'storm', every: 10, time: 1.8, radius: 6, hit: 1.3 },
+    { kind: 'heal', name: 'Crystal Sap', look: 'frost', every: 25, time: 3, below: 0.5, share: 0.06 },
+    { kind: 'call', name: 'Awaken', look: 'venom', at: [0.65, 0.35], type: 'treant', n: 2 }] },
+  // The Howling Fjord's Perobas the Bloodthirster.
+  perobas: { zone: 'howlingfjord', name: 'Perobus the Bloodthirster', base: 'worgen', escort: 'worg', def: { hp: 1400, damage: 29, radius: 0.73, reach: 2.2, windup: 0.95, speed: 4.2 }, moves: [
+    { kind: 'charge', name: 'Pounce', look: 'blood', every: 10, time: 0.7, from: 5, hit: 1.2 },
+    { kind: 'heal', name: 'Bloodthirst', look: 'blood', every: 24, time: 2.6, below: 0.55, share: 0.06 },
+    { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.3, hit: 1.3 },
+    { kind: 'call', name: 'Howl', look: 'blood', at: [0.65, 0.35], type: 'worg', n: 3 }] },
+  // Dragonblight's Thel'zan the Duskbringer.
+  thelzan: { zone: 'dragonblight', name: "Thel'zun the Duskbringer", base: 'skelmage', escort: 'ghoul', def: { hp: 1450, damage: 30, radius: 0.6, reach: 1.8, windup: 1.1, speed: 3.0, ranged: { shot: 'hex', speed: 10, range: 5 } }, moves: [
+    { kind: 'bolt', name: 'Frostbolt', look: 'frost', every: 8, time: 1.8, hit: 1.4, shot: 'shadow', speed: 11 },
+    { kind: 'nova', name: 'Frost Nova', look: 'frost', every: 12, time: 1.6, radius: 5.5, hit: 1.1 },
+    { kind: 'call', name: 'Rise', look: 'venom', at: [0.7, 0.35], type: 'ghoul', n: 3 }] },
+  // The Grizzly Hills' Ursoc.
+  ursoc: { zone: 'grizzly', name: 'Ursok', base: 'bear', escort: 'bear', def: { hp: 1650, damage: 32, radius: 1.25, reach: 3, windup: 1.15, speed: 3.8 }, moves: [
+    { kind: 'nova', name: 'Overwhelm', look: 'blood', every: 10, time: 1.3, radius: 4.2, hit: 1.4 },
+    { kind: 'charge', name: 'Barrelling Momentum', look: 'earth', every: 12, time: 0.9, from: 5, hit: 1.3 },
+    { kind: 'nova', name: 'Roaring Cacophony', look: 'blood', every: 17, time: 1.8, radius: 7, hit: 1 },
+    { kind: 'enrage', name: 'Blood Frenzy', look: 'blood', below: 0.3, hit: 1.3 },
+    { kind: 'call', name: 'Roar', look: 'blood', at: [0.6], type: 'bear', n: 2 }] },
+  // Zul'Drak's Overlord Drakuru.
+  drakuru: { zone: 'zuldrak', name: 'Overlord Drakuro', base: 'mossflayer', escort: 'zombie', def: { hp: 1500, damage: 31, radius: 0.8, reach: 2.4, windup: 1.1, speed: 3.3 }, moves: [
+    { kind: 'bolt', name: 'Shadow Bolt', look: 'venom', every: 9, time: 1.8, hit: 1.4, shot: 'shadow', speed: 11 },
+    { kind: 'nova', name: 'Blight Crystal', look: 'venom', every: 12, time: 1.6, radius: 5.5, hit: 1.2 },
+    { kind: 'call', name: 'Rise, Drakkari!', look: 'venom', at: [0.7, 0.35], type: 'zombie', n: 3 },
+    { kind: 'enrage', name: 'Overlord', look: 'blood', below: 0.25, hit: 1.3 }] },
+  // Sholazar's King Krush.
+  krush: { zone: 'sholazar', name: 'King Krusch', base: 'trex', escort: 'velociraptor', def: { hp: 1650, damage: 34, radius: 1.6, reach: 3.7, windup: 1.4, speed: 3.6 }, moves: [
+    { kind: 'charge', name: 'Rushing Charge', look: 'earth', every: 11, time: 1, from: 6, hit: 1.3 },
+    { kind: 'nova', name: 'Tail Sweep', look: 'earth', every: 10, time: 1.4, radius: 5, hit: 1.2 },
+    { kind: 'enrage', name: 'Ferocity', look: 'blood', below: 0.3, hit: 1.3 },
+    { kind: 'call', name: 'Bellow', look: 'blood', at: [0.6], type: 'velociraptor', n: 3 }] },
+  // The Storm Peaks' Time-Lost Proto-Drake.
+  timelost: { zone: 'stormpeaks', name: 'The Time-Lost Proto Dragon', base: 'drake', escort: 'drake', def: { hp: 1550, damage: 32, radius: 1.2, reach: 3.2, windup: 1.2, speed: 3.8 }, moves: [
+    { kind: 'bolt', name: 'Time Shift', look: 'storm', every: 8, time: 1.8, hit: 1.4, shot: 'lightning', speed: 13 },
+    { kind: 'nova', name: 'Time Lapse', look: 'earth', every: 12, time: 1.6, radius: 6, hit: 1.2 },
+    { kind: 'heal', name: 'Turn Back', look: 'storm', every: 28, time: 3, below: 0.45, share: 0.07 }] },
+  // Icecrown's Black Knight, out by the tournament.
+  blackknight: { zone: 'icecrown', name: 'The Blackened Knight', base: 'gravewarden', escort: 'ghoul', def: { hp: 1650, damage: 34, radius: 0.75, reach: 2.6, windup: 1.15, speed: 3.5 }, moves: [
+    { kind: 'nova', name: 'Obliterate', look: 'frost', every: 9, time: 1.4, radius: 4.2, hit: 1.4 },
+    { kind: 'charge', name: 'Death Grip', look: 'venom', every: 12, time: 0.8, from: 5, hit: 1.1 },
+    { kind: 'nova', name: 'Death and Decay', look: 'venom', every: 16, time: 1.9, radius: 6.5, hit: 1.1 },
+    { kind: 'call', name: 'Army of the Dead', look: 'venom', at: [0.65, 0.35], type: 'ghoul', n: 4 }] },
+  // Crystalsong's: Vyragosa of the blue flight, come down from the peaks to the Azure Front.
+  vyragosa: { zone: 'crystalsong', name: 'Vyragossa', base: 'drake', escort: 'wyrmkin', def: { hp: 1500, damage: 31, radius: 1.2, reach: 3.2, windup: 1.2, speed: 3.8 }, moves: [
+    { kind: 'bolt', name: 'Frost Breath', look: 'frost', every: 8, time: 1.8, hit: 1.4, shot: 'waterbolt', speed: 12 },
+    { kind: 'nova', name: 'Frost Cleave', look: 'frost', every: 11, time: 1.4, radius: 5, hit: 1.2 },
+    { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.3, hit: 1.25 },
+    { kind: 'call', name: 'To Me!', look: 'frost', at: [0.65, 0.35], type: 'wyrmkin', n: 2 }] },
+  // Wintergrasp's Archavon the Stone Watcher.
+  archavon: { zone: 'wintergrasp', name: 'Archavan the Stone Watcher', base: 'giant', escort: 'rockelemental', def: { hp: 1850, damage: 36, radius: 1.5, reach: 3.8, windup: 1.55, speed: 2.3 }, moves: [
+    { kind: 'nova', name: 'Stomp', look: 'earth', every: 10, time: 1.8, radius: 6.5, hit: 1.3 },
+    { kind: 'bolt', name: 'Rock Shards', look: 'earth', every: 8, time: 1.8, hit: 1.3, shot: 'rock', speed: 12 },
+    { kind: 'charge', name: 'Crushing Leap', look: 'earth', every: 14, time: 1, from: 6, hit: 1.2 },
+    { kind: 'enrage', name: 'Berserk', look: 'blood', below: 0.25, hit: 1.3 }] },
   // Holdfast: the commander who was told to hold till relieved.
   castellan: { zone: 'holdfast', name: 'The Castellan', base: 'crusader', escort: 'gravewarden', def: { hp: 2100, damage: 36, radius: 0.6, reach: 2.2, windup: 1.2, speed: 3.3 }, moves: [
     { kind: 'nova', name: 'Hold the Line', look: 'frost', every: 10, time: 1.8, radius: 6, hit: 1.4 },
