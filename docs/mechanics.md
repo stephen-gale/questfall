@@ -2308,6 +2308,25 @@ rares; bosses' are gold); no banner or map mark gives it away (Steve, 2026-12-18
 Which camps hold one is decided as the zone is laid out (and again each time a cleared camp comes back), from numbers of
 its own.
 
+**Forms of their own** (2026-12-23; `RARE_FORMS` in `src/engine/rares.ts`, models by `scripts/blender/rares.py`, pictures in `docs/rares.md`):
+a rare of one of these kinds is its family's matriarch, elder or giant, a third bigger than its kind, with moves between its
+blows as a guardian has. Where a camp has one of these kinds and others, the rare is one of these.
+
+| Rare | Of | Names | Moves |
+|---|---|---|---|
+| `rarecrocolisk` | crocolisk | Old Spearback, Gravewater, Palejaw | Lunge, Tail Sweep |
+| `rarebasilisk` | basilisk | Mother Shardspine, Gloomgaze, Violetta the Unblinking | Crystal Burst |
+| `rarecrab` | crab | The Reef King, Barnaclaw, Old Pinch | Crushing Claw |
+| `rareturtle` | turtle | Slabshell, Grandfather Tide, Cragback | Withdraw, Shell Slam |
+| `rarespider` | spiderlurker | Mother Skitter, The Egg-Bearer, Broodmother Nyx | Hatch, Venom Spit |
+| `rareraptor` | raptor, velociraptor | Mother Plumecrest, Redbonnet, Quillscream | Pounce, Shrill Cry |
+| `raregorilla` | gorilla, silverback | Chainbreaker, Old Emberback, Thunderfist | Thunderclap, Chest Pounding |
+| `rareyeti` | yeti | Grandfather Rime, Ramhorn, Hoarbeard | Horn Rush, Icefall |
+| `rarehyena` | hyena | Mother Cackle, Goldring, Quillmane | Pounce, Cackling Frenzy |
+| `rarescorpid` | scorpid | Twinsting, Obsidian Nettle, The Glass Reaver | Burning Venom, Twin Sting |
+| `rareooze` | ooze, tarooze, jadeooze | The Glutton, Swallowall, Old Digest | Engulf, Digest |
+| `rarethunderlizard` | thunderlizard | Skysplitter, Old Stormcrown, Boltspine | Lightning Bolt, Thunderstomp |
+
 ## Gear you can see
 Each armour piece worn shows on the warrior in its class's colours: the knight's own plate with its metal recoloured
 (by class, from Recruit's to the last: worn rust-brown iron, dull iron, bright steel, blued steel, blackened steel,

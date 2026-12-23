@@ -2138,9 +2138,9 @@ async function start() {
     targetEl.hidden = !e || state.phase !== 'fight';
     if (!e) return;
     const k = `${e.id}|${e.type}`;
-    if (k !== tgtKey && enemyReady(e.type, coatOf(e))) { // (its portrait once its model's in)
+    if (k !== tgtKey && enemyReady(e.type, coatOf(e), !!e.rare)) { // (its portrait once its model's in)
       tgtKey = k;
-      tface.show(`${e.type}|${coatOf(e)}`, () => enemyFigure(e.type, coatOf(e)), idleClip(e.type));
+      tface.show(`${e.type}|${coatOf(e)}|${e.rare ? 1 : 0}`, () => enemyFigure(e.type, coatOf(e), !!e.rare), idleClip(e.type));
       tgtName.textContent = e.rare ?? e.named ?? ENEMY_NAMES[e.type];
       targetEl.classList.toggle('elite', e.camp === 0 || isBoss(e.type) || !!e.rare || !!e.lead);
       targetEl.classList.toggle('rare', !!e.rare); // (a rare elite: the dragon in silver)
