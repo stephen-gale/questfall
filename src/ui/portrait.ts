@@ -4,7 +4,7 @@ import type { ClassId, GearSlot, Item, Style } from '../engine/loot';
 // background), made when the Character screen opens and thrown away when it closes. The game isn't drawing then, so a
 // second small renderer costs little.
 import * as THREE from 'three';
-import { loop, makeFigure, type ModelKey } from './models';
+import { loop, freeFigure, makeFigure, type ModelKey } from './models';
 import { propGroup } from './world';
 
 /** Spinning the doll: radians per pixel dragged, and how much of its spin it keeps each second after you let go. */
@@ -119,7 +119,7 @@ export class Face {
   /** Dress him (again): a new figure in what he wears and the style he fights in. */
   dressAs(worn: Partial<Record<GearSlot, Item>>, style: Style, key: ModelKey = 'knight', cls?: ClassId) {
     if (!this.renderer) return;
-    if (this.fig) this.scene.remove(this.fig.root);
+    if (this.fig) { this.scene.remove(this.fig.root); freeFigure(this.fig.root); }
     const f = makeFigure(key); dress(f, worn, style, cls);
     f.root.rotation.y = 0.35; this.scene.add(f.root);
     loop(f, f.actions.Idle ? 'Idle' : 'Idle_Combat', 0); f.mixer.update(0.01); f.root.updateMatrixWorld(true);
@@ -176,7 +176,7 @@ export class TargetFace {
   show(key: string, make: () => ReturnType<typeof makeFigure>, idle: string) {
     if (!this.renderer || key === this.key) return;
     this.key = key;
-    if (this.fig) this.scene.remove(this.fig.root);
+    if (this.fig) { this.scene.remove(this.fig.root); freeFigure(this.fig.root); }
     const f = make();
     f.root.rotation.y = 0.45; this.scene.add(f.root);
     if (f.actions[idle]) loop(f, idle, 0);
