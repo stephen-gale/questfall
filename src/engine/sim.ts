@@ -1129,6 +1129,7 @@ const rivalsHere = (s: State) => { const z = zone(s.worldSeed); return s.level >
 function updateRival(s: State, ev: GameEvent[]) {
   const p = s.player, mine = s.enemies.filter(e => e.camp === RIVAL_CAMP && alive(e)), him = mine.find(e => e.rival);
   const go = () => { s.enemies = s.enemies.filter(e => e.camp !== RIVAL_CAMP || !alive(e)); };
+  if (!RIVAL.on) { if (mine.length) go(); delete s.rival; return; } // (out of the game for now: one left in a save goes)
   if (him) { // (given up on you, or never found a way to you)
     if (him.state === 'home') him.left = true;
     if (him.left && (him.state === 'idle' || len(sub(him.pos, p.pos)) > RIVAL.gone)) go();
