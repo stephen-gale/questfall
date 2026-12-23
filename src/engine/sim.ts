@@ -9,6 +9,7 @@ import {
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, CAPTAIN, RIVAL,
 } from './tuning';
 import { GUARDIANS, guardianIn, movesFor } from './guardians';
+import { rareForm, rareNames } from './rares';
 import { rankAt, rankName, rollRival, typeOfRival } from './rivals';
 import { IDENTITY, leaps, SKILL_FALL, SKILLS, skillOf, type GroundDef, type Skill, type SkillId } from './skills';
 import type { CampState, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, Rift, State, Vec } from './types';
@@ -2791,7 +2792,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
 
 /** How hard a mob hits beside others of its kind: a rare elite, an outlaw, a guardian enraged; one of the opening's swarm
  *  hardly at all, one of a pack grown bigger than the first a little softer (ARPG.ease). */
-const might = (s: State, e: Enemy) => e.rare ? RARE.damage : e.named ? WANTED.damage : e.raging ? enrageOf(e) : e.weak ? Math.min(OPENING.damage, OPENING.blow / ENEMIES[e.type].damage)
+const might = (s: State, e: Enemy) => e.rare ? RARE.damage * (e.raging ? enrageOf(e) : 1) : e.named ? WANTED.damage : e.raging ? enrageOf(e) : e.weak ? Math.min(OPENING.damage, OPENING.blow / ENEMIES[e.type].damage)
   : e.camp > 0 && grows(e.type) ? (ARPG.pack[0][1] / packSize(e.type, s.level)) ** ARPG.ease : 1;
 const enrageOf = (e: Enemy) => { const m = movesFor(e)?.find(m => m.kind === 'enrage'); return m?.kind === 'enrage' ? m.hit : 1; };
 
@@ -2999,12 +3000,14 @@ function campsOf(z: Zone) {
  *  before you're near (Steve): never at a boss's lair, nor a beast that leaves you be. From numbers of its own (the
  *  world's seed, the camp, `gen`), so the run's own come out as they would. */
 function rareFor(worldSeed: number, def: CampDef, gen: number, more = 1): CampState['rare'] {
-  const can = def.boss ? [] : def.enemies.map((t, k) => ({ t, k })).filter(({ t }) => !isBoss(t) && !PASSIVE.includes(t));
+  const can = def.boss ? [] : def.enemies.map((t, k) => ({ t, k })).filter(({ t }) => !isBoss(t) && (!PASSIVE.includes(t) || rareForm(t))); // (a beast that leaves you be only if it's a sight of its own)
   if (!can.length) return undefined;
   let sd = (Math.imul(worldSeed, 31) ^ Math.imul(def.id + 1, 0x9e3779b1) ^ Math.imul(gen + 1, 0x85ebca6b)) | 0, a: number, b: number, n: number;
   [, sd] = rand(sd); [a, sd] = rand(sd); [b, sd] = rand(sd); [n, sd] = rand(sd);
   if (a >= RARE.chance * more * (def.area !== undefined ? SPREAD.rare : 1)) return undefined;
-  return { slot: can[Math.floor(b * can.length)].k, name: RARE.names[Math.floor(n * RARE.names.length)] };
+  // (One of a kind with a form of its own, RARE_FORMS, before any other.)
+  const own = can.filter(({ t }) => rareForm(t)), from = own.length ? own : can, { t, k } = from[Math.floor(b * from.length)], names = rareNames(t, RARE.names);
+  return { slot: k, name: names[Math.floor(n * names.length)] };
 }
 /** A zone's camps as you arrive: all asleep, some with a rare elite among them. */
 /** A saved world whose camps aren't this zone's as it's laid out now (an older build's layout; Steve 2026-12-21, a saved

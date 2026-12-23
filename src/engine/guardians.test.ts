@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { GUARDIANS, GUARDIAN_IDS, type GuardianId } from './guardians';
 import { castName, casting, newGame, step, zoneQuests } from './sim';
-import { ENEMIES, TICK, bossIn, isBoss } from './tuning';
+import { ENEMIES, TICK, bossIn, isBoss, type EnemyType } from './tuning';
+import { RARE_FORMS, RARE_IDS } from './rares';
 import { QUESTS } from './talents';
 import { placesOf } from './explore';
 import { zone } from './world';
@@ -10,7 +11,7 @@ import type { Enemy, GameEvent, Input, State } from './types';
 
 const idle = { move: { x: 0, z: 0 } } as Input;
 /** The guardian `gap` m from you out in the open, fighting, you strong enough to stand and watch. */
-function face(id: GuardianId, gap: number, over: Partial<Enemy> = {}): State {
+function face(id: EnemyType, gap: number, over: Partial<Enemy> = {}): State {
   const s = newGame(1), z = zone(s.worldSeed), c = z.camps.find(c => !c.boss && Math.hypot(c.x - z.start.x, c.z - z.start.z) > 30)!;
   s.recent.places = { [z.kind]: placesOf(z).map((_, k) => k) };
   for (const o of s.camps) { o.status = 'cleared'; o.timer = 999; }
@@ -45,6 +46,15 @@ describe('the guardians', () => {
     const ms = GUARDIANS[g].moves, seen = new Set<number>(); let blows = 0, s = face(g, ms.some(m => m.kind === 'charge') ? 10 : 3);
     for (const left of [1, 0.68, 0.3, 0.2]) { s.enemies[0].hp = s.enemies[0].maxHp * left; const r = watch(s, 24); s = r.s; for (const e of r.ev) { if (e.type === 'move' && e.at === 'land') seen.add(e.move); if (e.type === 'hurt') blows++; } }
     expect([...seen].sort(), g).toEqual(ms.map((_, k) => k)); expect(blows, g).toBeGreaterThan(10);
+  });
+
+  it.each(RARE_IDS)('%s, a rare elite with a form of its own, uses all its moves; its ordinary kin have none', id => {
+    const type = RARE_FORMS[id].of[0], fight = (over: Partial<Enemy>) => {
+      const seen = new Set<number>(); let s = face(type, 8, over);
+      for (const left of [1, 0.45, 0.2]) { s.enemies[0].hp = s.enemies[0].maxHp * left; const r = watch(s, 24); s = r.s; for (const e of r.ev) if (e.type === 'move' && e.at === 'land') seen.add(e.move); }
+      return [...seen].sort();
+    };
+    expect(fight({ rare: 'Old One' })).toEqual(RARE_FORMS[id].moves.map((_, k) => k)); expect(fight({})).toEqual([]);
   });
 
   it('an area move lands on you within its ring, and not outside it', () => {
