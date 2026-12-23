@@ -18,10 +18,6 @@ describe('docs/mechanics.md', () => {
     }
   });
 
-  it('lists every suffix', () => {
-    for (const s of [...SUFFIXES, ...MAGE_SUFFIXES]) expect(row(s.name), s.name).toBeDefined();
-  });
-
   it('lists every suffix with its stats, every class of gear, each weapon type\'s speed, each style\'s parry and each ability\'s level and rage', () => {
     for (const s of [...SUFFIXES, ...MAGE_SUFFIXES]) expect(row(s.name)?.[1], s.name).toBe(s.stats.map(k => STAT_NAMES[k]).join(', '));
     for (const br of [BRACKETS, CLOTH_BRACKETS, MAIL_BRACKETS]) br.forEach((b, i) => expect(row(b)?.[1], b).toBe(`${i * 10 + 1}–${i * 10 + 10}`));

@@ -551,6 +551,13 @@ zones). Greens drop from two below the quest level up to five above that.
   | Moonwood | The Night Warden | two Nightwood Sentinels | the sentinels' captain, a sentinel grown huge: a long, sweeping glaive slash (3.2 m, a broad arc) |
   | The Hinterland | The Mossjaw Warlord | two Mossjaw Headhunters | the forest trolls' warlord, a headhunter grown huge: a long, heavy spear thrust (3.4 m) that hits hard but turns slowly (a narrow arc): step aside and it misses |
   | Fellwood | The Jadefire Lord | two Shadehorn Ravagers | the satyrs' lord, a ravager grown huge: both claws raked through a wide arc (3 m) |
+
+  **Guardians** (Steve 2026-12-23; `src/engine/guardians.ts`, the whole list in `docs/guardians.md`): a zone with a guardian of
+  its own has him in its lair in place of the boss above, for a quest of his own there. He's a boss like them, with **signature
+  moves** between his blows (the older bosses only the call for help): an **area** move (a coloured circle round him fills as it comes; one hit, never parried), a
+  **charge** when you're far off, a **cast** or a **heal** (a named cast bar: an interrupt or a stun breaks it off; your blows
+  don't push it back), **calling** helpers in as his health falls (with 60% of their kind's health), and an **enrage** near the end. Going home, he forgets the
+  lot. Each one's numbers are in his row of the enemies' table.
 - **A quest handed in** gives its XP (by its level, as below) and the **reward you picked** of its three, **straight into your
   bag** (two-handed weapons only from level 10, when you can use them). With the bag full it drops at your feet instead, and
   stays there ("Bag full" as you reach it) till you've made room and walk over it.
@@ -806,7 +813,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
     standing turn to look at you within 6 m and wave the first time you come within 3.5 m (again after 12 s).
   - No camps or mobs in the city's zone.
 - **The wild zones' landmarks** (`src/engine/landmarks.ts`, models by `scripts/blender/lm_*.py`): every wild zone has at
-  least three (Steve's rule, new zones too; `landmarks.test.ts` checks each fits on every layout), placed (with a random stream of their own, so the rest of the zone lays out as
+  least three (Steve's rule, new zones too; `maps.test.ts` checks each fits), placed (with a random stream of their own, so the rest of the zone lays out as
   before) behind a camp at least 40 m from the flight point, on ground with room for it (shallows allowed only for the
   sunken temple), clear of the lair, the other camps and each other. A camp of the landmark's own people is
   chosen if one has room, any other if not; the camp keeps its mobs. The landmark faces its camp and the flight point;
@@ -2443,6 +2450,21 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Saltshell Crawler | 190 | 13 | 0.9 s | 3 | The pirate cove's crabs, in twos and threes on the sand: a small, chunky, glossy blue shell on short thick legs, eyestalks, a big crusher claw and a fat cutter that snap down together (a 1.6 m reach). Passive: they leave you be until you hit one (then its camp comes). Can't be interrupted |
 | Naga Tidewarden | 150 | 12 | 0.95 s | 3 | The pirate cove's: serpent-folk on coiled tails, in twos to fours out in the shallows, a long trident thrust (1.9 m). Hitting it interrupts it |
 | Sea Tentacle | 300 | 18 | 1.15 s | 4 | The pirate cove's: rooted in the shallows (never moves, can't be pushed or knocked back; you go to it), a long, sweeping slap (3.4 m). Sinks back under when it dies. Can't be interrupted |
+| Hogger | 1100 | 24 | 1.1 s | 60 | Elwin Forest's guardian. **Rushing Charge** (from 5 m or further, 1.2×, every 12 s); **Head Crack** (4 m all round, 1.4× a blow, 1.4 s to come, every 11 s); **Eating** (below 50% health, a 3 s cast for 6% of it back, every 25 s); **Summon Minions** (3 run in at 70%, 35% health). Blows can't be interrupted |
+| Stitches | 1450 | 30 | 1.35 s | 60 | Duskwold's guardian. **Aura of Rot** (5 m all round, 1× a blow, 1.6 s to come, every 9 s); **Frenzy** (below 30% health: 1.3× as hard and as fast); **Raise the Dead** (3 run in at 65%, 35% health). Blows can't be interrupted |
+| King Bangalesh | 1150 | 24 | 0.85 s | 60 | Stranglethorne Vale's guardian. **Leaping Rush** (from 4.5 m or further, 1.3×, every 9 s); **Mangle** (3.4 m all round, 1.5× a blow, 1.2 s to come, every 10 s); **Call of the Pride** (2 run in at 70%, 35% health). Blows can't be interrupted |
+| Son of Arugal | 1200 | 26 | 0.95 s | 60 | Silverpine Wood's guardian. **Arugal's Gift** (a 2 s cast, 1.4×, every 11 s); **Pounce** (from 5 m or further, 1.1×, every 12 s); **Bloodlust** (below 30% health: 1.3× as hard and as fast); **Howl** (2 run in at 65%, 35% health). Blows can't be interrupted |
+| Fozrok | 1550 | 33 | 1.5 s | 60 | Arathy Highlands's guardian. **Ground Tremor** (6 m all round, 1.2× a blow, 1.8 s to come, every 10 s); **Trample** (4 m all round, 1× a blow, 1.2 s to come, every 14 s); **Followers** (3 run in at 65%, 35% health). Blows can't be interrupted |
+| King Moshu | 1350 | 31 | 1.45 s | 60 | Un'Gora Crater's guardian. **Terrifying Roar** (6.5 m all round, 0.9× a blow, 1.7 s to come, every 13 s); **Trample** (4.5 m all round, 1.2× a blow, 1.3 s to come, every 11 s); **Enrage** (below 25% health: 1.25× as hard and as fast); **Bellow** (3 run in at 60% health). Blows can't be interrupted |
+| Vagosh | 1300 | 26 | 1.3 s | 60 | Dun Morrogh's guardian. **Glacial Roar** (5.5 m all round, 1.1× a blow, 1.6 s to come, every 10 s); **Charge** (from 5 m or further, 1.1×, every 13 s); **Howl** (3 run in at 65%, 35% health). Blows can't be interrupted |
+| Margul the Rager | 1400 | 28 | 1.15 s | 60 | The Searing Gorges's guardian. **Chained Bolt** (a 2 s cast, 1.3×, every 9 s); **Thunderclap** (5 m all round, 1.1× a blow, 1.4 s to come, every 12 s); **Rage** (below 30% health: 1.3× as hard and as fast); **Shaken Loose** (2 run in at 60% health). Blows can't be interrupted |
+| Arikora | 1150 | 24 | 1 s | 60 | The Thousand Needles's guardian. **Lightning Bolt** (a 1.8 s cast, 1.3×, every 7 s); **Enrage** (below 35% health: 1.35× as hard and as fast); **Call of the Winds** (2 run in at 70%, 35% health). Blows can't be interrupted |
+| Arra'cheya | 1500 | 28 | 1.25 s | 60 | Mullgore's guardian. **Rushing Charge** (from 6 m or further, 1.3×, every 10 s); **Thunderclap** (5.5 m all round, 1.1× a blow, 1.5 s to come, every 11 s); **Stampede** (2 run in at 60% health). Blows can't be interrupted |
+| Brumeron | 1350 | 28 | 1.2 s | 60 | Winterspring Vale's guardian. **Lightning Breath** (a 1.8 s cast, 1.4×, every 8 s); **Wing Buffet** (5 m all round, 0.9× a blow, 1.3 s to come, every 13 s); **Enrage** (below 30% health: 1.3× as hard and as fast); **Brood** (2 run in at 55% health). Blows can't be interrupted |
+| Oakscowl | 1200 | 25 | 1.35 s | 60 | Teldrasil's guardian. **Grasping Roots** (5 m all round, 1.1× a blow, 1.6 s to come, every 11 s); **Regrowth** (below 60% health, a 2.6 s cast for 6% of it back, every 25 s); **Awaken** (2 run in at 65% health). Blows can't be interrupted |
+| Besselith | 1200 | 25 | 1.05 s | 60 | Stonetalon Peaks's guardian. **Venom Sting** (a 1.8 s cast, 1.3×, every 8 s); **Hatch** (3 run in at 70%, 35% health). Blows can't be interrupted |
+| Murkydeep | 1150 | 23 | 0.95 s | 60 | Darkshores's guardian. **Tidal Slam** (4.5 m all round, 1.2× a blow, 1.4 s to come, every 10 s); **Mrglglgl!** (3 run in at 70%, 35% health). Blows can't be interrupted |
+| Edanna Hatetalon | 1150 | 25 | 1 s | 60 | Ferallas's guardian. **Chain Lightning** (a 1.8 s cast, 1.3×, every 8 s); **Lightning Cloud** (5 m all round, 1.1× a blow, 1.6 s to come, every 12 s); **Call the Flock** (3 run in at 70%, 35% health). Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
 | The Tyrant King | 1450 | 34 | 1.45 s | 60 | Un'Gora Crater's boss: the oldest devilsaur in the crater, a Tyrant Devilsaur drawn 6.2 m tall, a slow sweeping bite (4 m); two velociraptors rise with him. Can't be interrupted |
