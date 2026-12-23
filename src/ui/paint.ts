@@ -5,6 +5,7 @@
 // dark sinks it, so every palette keeps its colours), placed by where the point is in the world, so patterns run on
 // across pieces. Every model is also shaded darker towards its foot, as hand-painted models are.
 import * as THREE from 'three';
+import { reliefOf } from './relief';
 
 type Draw = (g: CanvasRenderingContext2D, S: number, r: () => number) => void;
 const S = 512;
@@ -18,6 +19,8 @@ function grey(seed: number, draw: Draw): Uint8ClampedArray {
   draw(g, S, r);
   const src = g.getImageData(0, 0, S, S).data, out = new Uint8ClampedArray(S * S);
   for (let k = 0; k < S * S; k++) out[k] = src[k * 4];
+  const e = reliefOf(out, S, 5); // (its light parts raised: relief.ts)
+  for (let k = 0; k < S * S; k++) out[k] *= 1 + Math.max(-0.45, Math.min(0.55, e[k] * PAINT.relief));
   return out;
 }
 /** Draw a shape at its place and a tile over each way, so it wraps. */
@@ -147,8 +150,8 @@ const bark: Draw = (g, S, r) => {
   }
 };
 
-/** How strong the painted detail is (1: as drawn) and how much darker models are at the foot (1: a little over a third). */
-export const PAINT = { detail: 1, shade: 1 }; // (Steve chose the stronger of two samples, 2026-12-17)
+/** How strong the painted detail is (1: as drawn), how raised it looks and how much darker models are at the foot (1: a little over a third). */
+export const PAINT = { detail: 1, shade: 1, relief: 0.7 }; // (Steve chose the stronger of two samples, 2026-12-17)
 
 let tex: [THREE.DataTexture, THREE.DataTexture] | null = null;
 function textures() {

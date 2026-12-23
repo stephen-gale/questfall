@@ -160,8 +160,9 @@ export function gradeColour(c: THREE.Color): THREE.Color {
  *  pushed apart (`pop`), and only `haze` of the distance fog. The ground under them a step darker (`ground`, × its
  *  colour; snow less) and patchier (`mottle`), as WoW's is (Steve picked both, 2026-12-17, from WoW screenshots). A thin
  *  dark outline round every mob (`outline` CSS px wide, in `outlineColour`) is an option, off by default: Steve found
- *  it cel-shaded, like a cartoon game. */
-export const STANDOUT = { rim: 2.3, rimFrom: 0.38, rimWhite: 0.35, fill: 0.16, top: 0.45, pop: 1.25, sat: 1.18, haze: 0.55, ground: 0.66, mottle: 0.3, outline: 1.6, outlineColour: 0x1a120c };
+ *  it cel-shaded, like a cartoon game. Calmer since 2026-12-23 (the premium look): pale fur and shell had burnt out to
+ *  white, and the pool of light now does part of the work; `sheen` is a small shine on every figure's upper left. */
+export const STANDOUT = { rim: 0.5, rimFrom: 0.5, rimWhite: 0.2, fill: 0.06, top: 0.16, pop: 1.12, sat: 1.12, haze: 0.8, sheen: 0.7, ground: 0.66, mottle: 0.3, outline: 1.6, outlineColour: 0x1a120c };
 applyStandout();
 
 /** One dark outline material for every mob: a shell pushed out along the normals by a fixed width on screen, and drawn
@@ -233,6 +234,7 @@ export function effects(sh: { vertexShader: string; fragmentShader: string; unif
     f = f.replace('#include <common>', '#include <common>\nvarying float vRimOn;\nuniform vec3 uRim;\nuniform vec4 uStand;\nuniform vec4 uStand2;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   if (vRimOn > 0.5) {
+    totalEmissiveRadiance += diffuseColor.rgb * pow(max(dot(normalize(normal), normalize(vec3(-0.45, 0.75, 0.5))), 0.0), 14.0) * ${STANDOUT.sheen.toFixed(2)}; // (a small shine, up and to the left)
     float rimF = 1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
 #ifdef MOB
     totalEmissiveRadiance += mix(uRim, vec3(dot(uRim, vec3(0.3333))), uStand2.x) * smoothstep(uStand2.y, 1.0, rimF) * uStand.x;
@@ -248,7 +250,7 @@ export function effects(sh: { vertexShader: string; fragmentShader: string; unif
   #define uStandHaze uStand.w
 #endif
 #ifdef MOB
-if (vRimOn > 0.5) { float sL = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722)); gl_FragColor.rgb = max(mix(vec3(sL), gl_FragColor.rgb, uStand.z), 0.0); gl_FragColor.rgb = max((gl_FragColor.rgb - 0.35) * uStand2.w + 0.35, 0.0); } // (richer colour, and its lights and darks pushed apart)
+if (vRimOn > 0.5) { float sL = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722)); gl_FragColor.rgb = max(mix(vec3(sL), gl_FragColor.rgb, uStand.z), 0.0); gl_FragColor.rgb = max((gl_FragColor.rgb - 0.35) * uStand2.w + 0.35, 0.0); float sM = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)); if (sM > 0.55) gl_FragColor.rgb *= (0.55 + 0.33 * (1.0 - exp((0.55 - sM) / 0.33))) / sM; } // (richer colour, its lights and darks pushed apart, and the brightest eased off short of white, so pale fur keeps its shading)
 #endif
 #ifdef USE_FOG
   #ifdef FOG_EXP2
