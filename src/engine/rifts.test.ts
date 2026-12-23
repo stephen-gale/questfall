@@ -90,7 +90,7 @@ describe('Nether Rifts', () => {
     expect(s.player.pos).toEqual(s.rift!.at);
     expect(events.map(e => e.type)).toEqual(['riftIn', 'flew']);
     expect(questWay(s)).toBeNull();
-    expect(enter(atRift(), 99).state.rift!.tier).toBe(RIFT.tiers);
+    expect(enter(atRift(), 999).state.rift!.tier).toBe(RIFT.tiers);
     expect(enter(atRift(), 'in').state.rift).toBeUndefined(); // (none to go on with)
   });
 

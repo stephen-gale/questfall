@@ -783,7 +783,7 @@ export const mods = (s: State) => {
     rapidfire: ABILITIES.rapidfire.damage * (1 + f(s, 'rapidfire')), barrage: f(s, 'barrage') > 0,
     trapStun: f(s, 'trapStun'), trapHeal: f(s, 'trapHeal'),
     maxHp: Math.round(PLAYER.hp + f(s, 'hp') + lv(s, 'hp')),
-    crit: f(s, 'crit') + lv(s, 'crit'), critMult: 2 + f(s, 'critDamage'),
+    crit: Math.min(1, f(s, 'crit') + lv(s, 'crit')), critMult: 2 + f(s, 'critDamage') + Math.max(0, f(s, 'crit') + lv(s, 'crit') - 1), // (chance past certain goes to a crit's damage: the late sets')
     leech: f(s, 'leech'),
     cleaveTargets: ABILITIES.cleave.targets + f(s, 'cleave') + (s.cls === 'druid' && style === 'shield' ? IDENTITY.bear : 0),
     bleeds: (s.cls === 'druid' && style === 'two' ? 1 + IDENTITY.cat : 1) * (1 + f(s, 'dots')),

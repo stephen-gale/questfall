@@ -1351,11 +1351,12 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
  *  from where you step out; you step in within `step` m. Nothing killed in a rift comes back (`gone` s).
  *  How hard (`tiers` of them, picked before going in): each tier's mobs have `hp` × the last's health and hit `hit` × as hard,
  *  up to tier `steep` (meant to be too much in Tier 0, the rares, and to be had in Tier 0.5), then the second of each a tier (X to be had in the whole of that set, Steve 2026-12-23: X is where the next one is),
- *  and past `late` the third: a new set every ten (Steve 2026-12-23), XX to be had in X's, XXX in XX's and XL in XXX's.
+ *  and past `late` the third: a new set every ten (Steve 2026-12-23), XX to be had in X's, XXX in XX's and XL in XXX's;
+ *  past `far` the fourth, as Outland's and Northrend's sets (L to CX) make you stronger more slowly.
  *  Where you step out: `clear` m off any camp, `town` off the settlement, the best of `tries` places for mobs within
  *  `reach` m of walking. The guardian comes out `near` m off you; the portal home has to be `away` m clear of you before it
  *  takes you. In the city the rift stands by the Wizard's Sanctum, `tap` m its reach. */
-export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, rares: 3, floor: 34, tiers: 110, hp: [1.25, 1.06, 1.025] as const, hit: [1.4, 1.05, 1.01] as const, steep: 5, late: 10, gone: 1e9, tries: 10, reach: 100, clear: 13, town: 45, gate: [32, 60] as [number, number], gateClear: 11, room: 3, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5, beside: 5.5 };
+export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, rares: 3, floor: 34, tiers: 110, hp: [1.25, 1.06, 1.025, 1.018] as const, hit: [1.4, 1.05, 1.01, 1.01] as const, steep: 5, late: 10, far: 40, gone: 1e9, tries: 10, reach: 100, clear: 13, town: 45, gate: [32, 60] as [number, number], gateClear: 11, room: 3, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5, beside: 5.5 };
 /** What a rift's guardian leaves, better the harder it was: always `drops` blues (another at each of these tiers), each an
  *  epic that stands alone `epic` of the time, `epicStep` likelier a tier; and a piece of a set you don't hold (Tier 0.5 the first): each
  *  set's from its tier in `from`, till the next one's, `set` of the time at that tier and

@@ -186,7 +186,7 @@ const SHIELD_SIZE = 1.4;
 export function lookOf(it: Item): { key: string; scale: number; tint: number } {
   const b = bracketOf(it.level);
   const w = it.weapon ?? 'sword';
-  const cls = classSet(it), tier = setTier(it) ?? 0, twin = cls && tier > 2 ? EPIC_SETS[cls].pieces[it.kind]?.name : it.name; // (Tiers 2 to 3 share Tier 1's weapons, WoW's having none)
+  const cls = classSet(it), tier = setTier(it) ?? 0, twin = cls && tier > 2 ? EPIC_SETS[cls].pieces[it.kind]?.name : it.name; // (Tiers 2 to 10 share Tier 1's weapons, WoW's having none)
   const epic = isSetPiece(it) && twin ? EPIC_LOOK[twin.split(/[ ,]/)[0]] : undefined;
   const looks = epic ? g(epic) : (it.kind === 'shield' ? SHIELDS : it.kind === 'two' ? (TWO[w] ?? TWO.sword!) : it.kind === 'ranged' ? (RANGED[w] ?? RANGED.bow!) : (ONE[w] ?? ONE.sword!))[b];
   const [key, scale] = looks[Math.abs(it.id) % looks.length];

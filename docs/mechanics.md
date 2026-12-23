@@ -2189,7 +2189,7 @@ Spirit (regen) are the same for both.
 | Uncommon (green) | one suffix | level 1 |
 | Rare (blue) | two suffixes, a name of its own, 1.5× a green's points; from level 50 a piece of Tier 0 while you lack any | level 1 |
 | Epic (purple) | a better rare: two suffixes, 1.75× a green's points; no effect on skills (Standalone epics, below) | level 1 |
-| Set piece (blue for Tier 0, purple above) | one of your class's six sets; enough worn change your skills (Class sets, below) | level 50; from Tier 0.5 level 60, Nether Rifts |
+| Set piece (blue for Tier 0, purple above) | one of your class's thirteen sets; enough worn change your skills (Class sets, below) | level 50; from Tier 0.5 level 60, Nether Rifts |
 | Legendary (orange) | not in the game: WoW had only a handful, so few, and later | end game |
 
 An item has a kind (an armour piece, a one-handed weapon, a shield or a two-handed weapon), an item level, a **class** by its
@@ -2277,14 +2277,14 @@ Steve 2026-12-23: "Standalone epics are just better rares", "Include standalone 
 can drop more than once (`isSetPiece` tells the two apart).
 
 ## Class sets (from level 50)
-Each class has **six sets**, one piece in each for every kind it wears (`SETS` in `loot.ts`). WoW's **Tier 0 is the set of levels 50 to 60**; the rest come only from **Nether Rifts'
-guardians**, a new one every ten rifts: Tier 0.5 from Rift I, Tier 1 from X, Tier 2 from XX, Tier 2.5 from XXX and Tier 3 from XL (Steve 2026-12-23: "50-60: tier 0; Rift 1: tier 0.5; Rift 10: tier 1; Rift 20: tier 2; Rift 30: tier 2.5; Rift 40: tier 3", "Do a census of all
-tiers from vanilla and build them", "Put them in the game every 10 rifts", "No epic sets to come from questing,
+Each class has **thirteen sets**, one piece in each for every kind it wears (`SETS` in `loot.ts`). WoW's **Tier 0 is the set of levels 50 to 60**; the rest come only from **Nether Rifts'
+guardians**, a new one every ten rifts: Tier 0.5 from Rift I, Tier 1 from X, Tier 2 from XX, Tier 2.5 from XXX, Tier 3 from XL, then Outland's, Tier 4 from L, 5 from LX and 6 from LXX, and Northrend's, Tier 7 from LXXX, 8 from XC, 9 from C and 10 from CX (Steve 2026-12-23: "50-60: tier 0; Rift 1: tier 0.5; Rift 10: tier 1; Rift 20: tier 2; Rift 30: tier 2.5; Rift 40: tier 3", "Do a census of all
+tiers from vanilla and build them", "Put them in the game every 10 rifts", "build armour tiers for outland and northrend, and add set bonuses", "No epic sets to come from questing,
 although it can drop standalone epics"). Tier 0's pieces are blue, the others' purple; what sets them apart is that **wearing enough of one changes
 your skills** (`BONUSES` in `src/engine/sets.ts`; Steve 2026-12-23: "The change in abilities comes from set pieces").
 
 All go by WoW's own names, a letter or a word changed only where it can't be (Steve 2026-12-23): Cenarian for Cenarion and Stormsage for Stormrage, whose names are
-characters of WoW's. WoW's Tier 2.5 has no gloves, so ours are named with the rest of their set. The weapons, which WoW's sets have none of, are named to match. Pieces saved under the old names are renamed as they load (`WERE`).
+characters of WoW's. Tier 9's are named after characters too, so each has a letter changed (Wryn, Turalyan, VanCleaf, Malfurian, Khadgor, Velan, Kel'Thuzar, Nobunda; Windrunner is a family's). Tier 7 has WoW's Valorous before it, being Tier 3's sets again. WoW's Tier 2.5 has no gloves, nor most of Tiers 4 to 10 boots, so ours are named with the rest of their set. The weapons, which WoW's sets have none of, are named to match. Pieces saved under the old names are renamed as they load (`WERE`).
 
 **Tier 0** (levels 50 to 60), 3 and 6 pieces; its look is the class's own of item levels 51 to 60 (Gear, below), its weapons a blue's:
 
@@ -2374,6 +2374,104 @@ brick red and orange for the Shaman (Five Thunders):
 | Shaman | The Earthshatterer | Magma Totem drags enemies in to it | Lava Burst bursts over everything near your target | Earthquake strikes twice |
 | Druid | Dreamwalker Raiment | Rake leaves the ground thick with thorns | Swipe strikes twice | Berserk erupts all round you |
 
+**Tier 4** (from Rift L), 2, 4 and 6 pieces:
+
+| Class | Set | 2 pieces | 4 pieces | 6 pieces |
+|---|---|---|---|---|
+| Warrior | Warbringer Battlegear | Heroic Strike bursts over everything near your target | Mortal Strike heals you | Thunder Clap drags enemies in to you |
+| Hunter | Demon Stalker Armour | Arcane Shot strikes twice | Poison Sting takes hold of everything near your target | Chimera Shot drags enemies in to your target |
+| Mage | Aldor Regalia | Fire Blast heals you | Cone of Cold erupts all round you | Flamestrike heals you |
+| Rogue | Netherblade | Sinister Strike strikes twice | Rupture bursts over everything near your target | Envenom strikes twice |
+| Priest | Incarnate Regalia | Mind Blast heals you | Shadow Word: Death drags enemies in to your target | Halo erupts all round you |
+| Warlock | Voidheart Raiment | Shadow Bolt strikes twice | Corruption bursts over everything near your target | Inferno heals you |
+| Paladin | Justicar Battlegear | Judgement strikes twice | Exorcism bursts over everything near your target | Divine Storm erupts all round you |
+| Shaman | Cyclone Regalia | Lightning Bolt heals you | Flame Shock heals you | Thunderstorm erupts all round you |
+| Druid | Malorne Harness | Claw strikes twice | Mangle drags enemies in to your target | Thrash heals you |
+
+**Tier 5** (from Rift LX), 2, 4 and 6 pieces:
+
+| Class | Set | 2 pieces | 4 pieces | 6 pieces |
+|---|---|---|---|---|
+| Warrior | Destroyer Battlegear | Heroic Strike strikes twice | Cleave heals you | Heroic Leap drags enemies in to where you land |
+| Hunter | Rift Stalker Armour | Arcane Shot drags enemies in to your target | Disengage erupts all round you | Explosive Shot heals you |
+| Mage | Tirisfal Regalia | Fire Blast drags enemies in to your target | Ignite heals you | Blizzard bursts over everything round it |
+| Rogue | Deathmantle | Garrote heals you | Shadowstep drags enemies in to your target | Blade Flurry heals you |
+| Priest | Avatar Regalia | Shadow Word: Pain fouls the ground | Mind Blast drags enemies in to your target | Penance heals you |
+| Warlock | Corruptor Raiment | Immolate takes hold of everything near your target | Curse of Agony bursts over everything near your target | Chaos Bolt heals you |
+| Paladin | Crystalforge Battlegear | Crusader Strike heals you | Avenger's Shield drags enemies in to your target | Consecration heals you |
+| Shaman | Cataclysm Regalia | Flame Shock strikes twice | Lava Burst heals you | Earthquake heals you |
+| Druid | Nordrassil Harness | Rake bursts over everything near your target | Swipe leaves the ground thick with thorns | Wild Charge drags enemies in to where you land |
+
+**Tier 6** (from Rift LXX), 2, 4 and 6 pieces:
+
+| Class | Set | 2 pieces | 4 pieces | 6 pieces |
+|---|---|---|---|---|
+| Warrior | Onslaught Battlegear | Cleave erupts all round you | Mortal Strike strikes twice | Whirlwind heals you |
+| Hunter | Gronnstalker's Armour | Poison Sting strikes twice | Aimed Shot heals you | Chimera Shot heals you |
+| Mage | Tempest Regalia | Ignite strikes twice | Cone of Cold drags enemies in to you | Meteor heals you |
+| Rogue | Slayer's Armour | Sinister Strike leaves a pool of burning blood | Envenom drags enemies in to your target | Killing Spree drags enemies in to your target |
+| Priest | Absolution Regalia | Shadow Word: Death fouls the ground | Devouring Plague takes hold of everything near your target | Penance drags enemies in to your target |
+| Warlock | Malefic Raiment | Shadow Bolt heals you | Immolate strikes twice | Seed of Corruption fouls the ground |
+| Paladin | Lightbringer Battlegear | Judgement leaves the ground burning | Exorcism heals you | Avenging Wrath drags enemies in to you |
+| Shaman | Skyshatter Regalia | Lightning Bolt leaves the ground crackling | Magma Totem strikes twice | Thunderstorm heals you |
+| Druid | Thunderheart Harness | Claw leaves the ground thick with thorns | Mangle leaves the ground thick with thorns | Berserk heals you |
+
+**Tier 7** (from Rift LXXX), 2, 4 and 6 pieces:
+
+| Class | Set | 2 pieces | 4 pieces | 6 pieces |
+|---|---|---|---|---|
+| Warrior | Valorous Dreadnaught Battlegear | Heroic Strike leaves the ground burning | Rend leaves a pool of burning blood | Bladestorm heals you |
+| Hunter | Valorous Cryptstalker Battlegear | Disengage heals you | Arcane Shot heals you | Explosive Shot drags enemies in to its middle and leaves the ground burning |
+| Mage | Valorous Frostfire Garb | Ignite leaves the ground burning | Cone of Cold heals you | Blizzard heals you |
+| Rogue | Valorous Bonescythe Battlegear | Rupture heals you | Garrote leaves a pool of burning blood | Blade Flurry strikes twice |
+| Priest | Valorous Garb of Faith | Shadow Word: Pain heals you | Devouring Plague heals you | Mind Sear strikes twice |
+| Warlock | Valorous Plagueheart Garb | Corruption heals you | Curse of Agony fouls the ground | Chaos Bolt strikes twice |
+| Paladin | Valorous Redemption Battlegear | Crusader Strike strikes twice | Seal of Command heals you | Divine Storm leaves the ground burning |
+| Shaman | Valorous Earthshatter Garb | Flame Shock drags enemies in to your target | Lava Burst strikes twice | Thunderstorm leaves the ground crackling |
+| Druid | Valorous Dreamwalker Battlegear | Rake heals you | Thrash strikes twice | Wild Charge strikes twice |
+
+**Tier 8** (from Rift XC), 2, 4 and 6 pieces:
+
+| Class | Set | 2 pieces | 4 pieces | 6 pieces |
+|---|---|---|---|---|
+| Warrior | Siegebreaker Battlegear | Thunder Clap heals you | Mortal Strike drags enemies in to your target | Heroic Leap strikes twice |
+| Hunter | Scourgestalker Battlegear | Poison Sting drags enemies in to your target | Aimed Shot bursts over everything near your target and leaves the ground burning | Chimera Shot drags enemies in to your target and strikes twice |
+| Mage | Kirin Tor Garb | Ignite drags enemies in to your target and leaves the ground burning | Blizzard drags enemies in to its middle and heals you | Flamestrike drags enemies in to its middle and strikes twice |
+| Rogue | Terrorblade Battlegear | Sinister Strike drags enemies in to your target | Envenom heals you | Killing Spree strikes twice |
+| Priest | Sanctification Garb | Mind Blast strikes twice and fouls the ground | Shadow Word: Death heals you | Halo drags enemies in to you and strikes twice |
+| Warlock | Deathbringer Garb | Shadow Bolt drags enemies in to your target | Immolate heals you | Inferno bursts over everything round it |
+| Paladin | Aegis Battlegear | Judgement drags enemies in to your target | Avenger's Shield strikes twice | Consecration strikes twice |
+| Shaman | Worldbreaker Garb | Lightning Bolt drags enemies in to your target | Magma Totem drags enemies in to its middle and heals you | Earthquake drags enemies in to its middle and strikes twice |
+| Druid | Nightsong Battlegear | Claw drags enemies in to your target | Swipe erupts all round you | Berserk strikes twice |
+
+**Tier 9** (from Rift C), 2, 4 and 6 pieces:
+
+| Class | Set | 2 pieces | 4 pieces | 6 pieces |
+|---|---|---|---|---|
+| Warrior | Wryn's Battlegear | Rend heals you | Whirlwind drags enemies in to you and strikes twice | Heroic Leap bursts over everything where you land and leaves the ground burning |
+| Hunter | Windrunner's Battlegear | Arcane Shot strikes twice and leaves the ground burning | Poison Sting heals you | Aimed Shot drags enemies in to your target and strikes twice |
+| Mage | Khadgor's Regalia | Fire Blast strikes twice and leaves the ground burning | Cone of Cold drags enemies in to you and strikes twice | Meteor drags enemies in to its middle and leaves the ground molten |
+| Rogue | VanCleaf's Battlegear | Rupture takes hold of everything near your target | Shadowstep heals you | Blade Flurry drags enemies in to you and strikes twice |
+| Priest | Velan's Regalia | Shadow Word: Pain takes hold of everything near your target and heals you | Devouring Plague bursts over everything near your target and fouls the ground | Penance drags enemies in to your target and strikes twice |
+| Warlock | Kel'Thuzar's Regalia | Corruption takes hold of everything near your target and heals you | Chaos Bolt drags enemies in to your target | Seed of Corruption drags enemies in to its middle and strikes twice |
+| Paladin | Turalyan's Battlegear | Crusader Strike drags enemies in to your target | Exorcism drags enemies in to your target | Avenging Wrath heals you |
+| Shaman | Nobunda's Regalia | Flame Shock takes hold of everything near your target and heals you | Magma Totem heals you | Lava Burst drags enemies in to your target and leaves the ground molten |
+| Druid | Malfurian's Battlegear | Rake takes hold of everything near your target and heals you | Mangle strikes twice | Thrash drags enemies in to you and strikes twice |
+
+**Tier 10** (from Rift CX), 2, 4 and 6 pieces:
+
+| Class | Set | 2 pieces | 4 pieces | 6 pieces |
+|---|---|---|---|---|
+| Warrior | Ymirjar Lord's Battlegear | Cleave drags enemies in to you and heals you | Mortal Strike strikes twice and leaves the ground burning | Bladestorm drags enemies in to you and strikes twice |
+| Hunter | Ahn'Kahar Blood Hunter's Battlegear | Poison Sting takes hold of everything near your target and leaves a pool of venom | Explosive Shot drags enemies in to its middle and strikes twice | Chimera Shot strikes twice and heals you |
+| Mage | Bloodmage's Regalia | Ignite takes hold of everything near your target and leaves the ground burning | Blizzard drags enemies in to its middle and strikes twice | Meteor strikes twice and leaves the ground molten |
+| Rogue | Shadowblade's Battlegear | Garrote takes hold of everything near your target and heals you | Envenom strikes twice and leaves a cloud of poison | Killing Spree drags enemies in to your target and strikes twice |
+| Priest | Crimson Acolyte's Regalia | Mind Blast drags enemies in to your target and heals you | Shadow Word: Death strikes twice and fouls the ground | Halo strikes twice and leaves the ground burning |
+| Warlock | Dark Coven's Regalia | Curse of Agony takes hold of everything near your target and fouls the ground | Chaos Bolt strikes twice and leaves the ground burning | Inferno drags enemies in to its middle and strikes twice |
+| Paladin | Lightsworn Battlegear | Judgement strikes twice and leaves the ground burning | Avenger's Shield drags enemies in to your target and leaves the ground burning | Divine Storm drags enemies in to you and strikes twice |
+| Shaman | Frost Witch's Regalia | Lightning Bolt strikes twice and leaves the ground crackling | Thunderstorm drags enemies in to you and strikes twice | Earthquake drags enemies in to its middle and heals you |
+| Druid | Lasherweave Battlegear | Claw strikes twice and leaves the ground thick with thorns | Swipe drags enemies in to you and strikes twice | Berserk drags enemies in to you and strikes twice |
+
 - **What counts:** the armour, a bow, staff, quiver or orb, and the weapons of the style in use. Only your own class's
   set. Each set counts its own pieces, so some of both can both work. An item's card names its set, how many you
   wear, and the bonuses, the working ones in green.
@@ -2456,7 +2554,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Shaman | Earthshatterer Headpiece, Earthshatterer Spaulders, Earthshatterer Tunic, Earthshatterer Handguards, Earthshatterer Legguards, Earthshatterer Boots, Earthshatterer Staff, Earthshatterer Orb |
 | Druid | Dreamwalker Headpiece, Dreamwalker Spaulders, Dreamwalker Tunic, Dreamwalker Handguards, Dreamwalker Legguards, Dreamwalker Boots, Dreamwalker Mace, Dreamwalker Greatmaul |
 
-- Item level **60**, fixed stats: **1.5×** a green's points for Tier 0 (as any blue), **2×** for Tier 0.5, **2.4×** for Tier 1, **2.9×** for Tier 2, **3.5×** for Tier 2.5 and **4.2×** for Tier 3 (`EPIC.budget`),
+- Item level **60**, fixed stats: **1.5×** a green's points for Tier 0 (as any blue), **2×** for Tier 0.5, **2.4×** for Tier 1, **2.9×** for Tier 2, **3.5×** for Tier 2.5, **4.2×** for Tier 3, then **5×**, **5.9×**, **6.9×**, **8×**, **9.2×**, **10.5×** and **12×** for Tiers 4 to 10 (`EPIC.budget`). Chance to crit past 100%, as the last of them give, goes to a crit's damage instead,
   60% your main attribute and 40% Stamina; the level's armour or weapon rating. A piece found when its set gave less is
   brought up as the character loads (`freshPiece`). A blue piece of Tier 0.5, from the hour that was the set of levels 50 to 60, is Tier 0's now.
 - **Where from:** Tier 0: every blue that drops for you from level 50 (mobs in zones of your level, rare elites, chests, bounty caches, rifts' blues) is a piece you
@@ -2744,7 +2842,7 @@ classes (`MAIL_SETS` in `src/ui/gearLook.ts`), then his own Tier 0 and Tier 1.
 **Tiers 2, 2.5 and 3** (Steve 2026-12-23: "a census of all tiers from vanilla and build them"), sculpted from pictures of WoW's own, each
 with a cape of its own, on every race that can wear it: `scripts/blender/tiers.py` (`tier2.py`, `tier25.py`, `tier3.py` on `tierkit.py`),
 made into the game's by `node scripts/build-tiers.mjs`, a file a set and race in `public/models/tiers/`, fetched only when worn
-(`src/ui/tierSets.ts`; Tier 1's look stands in till it's here). Their weapons share Tier 1's models: WoW's sets have none.
+(`src/ui/tierSets.ts`; Tier 1's look stands in till it's here). Their weapons share Tier 1's models: WoW's sets have none. **Tiers 4 to 10**, Outland's 27 sets and Northrend's 36, are made the same way (`tier4.py` to `tier10.py`, what they share in `tierkin.py`).
 The Druid's and Priest's Tier 0 and 0.5 helms and shoulders are made the same way (`tier0.py`), theirs in `leather.py` and `cloth.py`
 having strayed from WoW's: a bird of prey's head and tall feathered wings; a slim circlet, and square plates with flared panels behind.
 
@@ -2785,7 +2883,7 @@ going through floors until the boss appeared"). Where you step out and where the
 runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.ts`; the portals: `src/ui/portal.ts`.
 
 - **Way in:** the portal beside the Wizard's Sanctum in Kingsreach, small and grey below level 60 (Settings → Gameplay → Nether Rifts opens it at any level, for trying it).
-- **How hard** is picked before going in, **Nether Rift I to XL**, all of them open from the start. Tier I's mobs are as they are outside. Each tier to V has 1.25× the last's health and hits 1.4× as hard, each after V 1.06× and 1.05×, each after X 1.025× and 1.01× (V: 2.4× and 3.8×; X: 3.3× and 4.9×; XX: 4.2× and 5.4×; XXX: 5.4× and 6×; XL: 6.9× and 6.6×). V is meant to be too much in Tier 0, X to need the whole of Tier 0.5, XX of Tier 1, XXX of Tier 2 and XL of Tier 2.5.
+- **How hard** is picked before going in, **Nether Rift I to CX** (1 to 110), all of them open from the start. Tier I's mobs are as they are outside. Each tier to V has 1.25× the last's health and hits 1.4× as hard, each after V 1.06× and 1.05×, each after X 1.025× and 1.01×, each after XL 1.018× and 1.01× (V: 2.4× and 3.8×; X: 3.3× and 4.9×; XX: 4.2× and 5.4×; XXX: 5.4× and 6×; XL: 6.9× and 6.6×; L: 8.2× and 7.3×; LXXX: 14.0× and 9.8×; CX: 23.9× and 13.3×). V is meant to be too much in Tier 0, X to need the whole of Tier 0.5, XX of Tier 1, XXX of Tier 2, XL of Tier 2.5, and so on up: CX of Tier 9.
 - **A floor** is one zone, any of the 66, under a violet sky, with its own mobs at your level. None comes up again in a rift, nor one you hold a quest in. You step out among its mobs, away from its settlement. What you kill stays dead.
 - **The bar** is one for the whole rift, 100 to fill: a whole pack is worth 6 whatever its size at your level, a rare elite 10, a passive beast 1. Rares are three times as common in a rift. No timer.
 - **The portal on**, violet, 32 to 60 m of walking from where you stepped out, is open from the start and marked on the map. Once a floor has given 34 of the bar the golden arrow leads to it: about three floors a rift.
@@ -2807,6 +2905,13 @@ runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.t
 | XX | 3 | 49% | Tier 2, 50% |
 | XXX | 3 | 61% | Tier 2.5, 50% |
 | XL | 3 | 73% | Tier 3, 50% |
+| L | 3 | 85% | Tier 4, 50% |
+| LX | 3 | 97% | Tier 5, 50% |
+| LXX | 3 | 100% | Tier 6, 50% |
+| LXXX | 3 | 100% | Tier 7, 50% |
+| XC | 3 | 100% | Tier 8, 50% |
+| C | 3 | 100% | Tier 9, 50% |
+| CX | 3 | 100% | Tier 10, 50% |
 
   One set piece a guardian at most (`riftSet`). Other drops in a rift are 15% likelier to be blue, and its mobs carry 15% more coin, a tier (6% past X, and the epics' chance 1.2%: `RIFT_LOOT.late`).
 - **Leaving:** the Hearthstone. The rift waits as you left it, bar and all, and so it does if you close the game; or start a new one at any tier. No flying or walking out of a rift.

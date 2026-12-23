@@ -8,7 +8,7 @@ import { figureHeights, paintFigure } from './paint';
 import type { ClassId, GearSlot, SetTier } from '../engine/loot';
 
 /** What each tier's files are called after the class (SETS in loot.ts: by tier). */
-const FILE: Partial<Record<SetTier, string>> = { 3: '2', 4: '25', 5: '3' };
+const FILE: Partial<Record<SetTier, string>> = { 3: '2', 4: '25', 5: '3', 6: '4', 7: '5', 8: '6', 9: '7', 10: '8', 11: '9', 12: '10' };
 /** The classes whose Tier 0 and 0.5 have helms and shoulders here too, in place of the heroes' own (scripts/blender/tier0.py). */
 const FIRST: Partial<Record<ClassId, readonly GearSlot[]>> = { druid: ['head', 'shoulders'], priest: ['head', 'shoulders'] };
 /** The file a piece of a class's set is in, if it has one: `tier` undefined for gear that shares the class's Tier 0 look. */
@@ -16,9 +16,15 @@ export const tierFile = (cls: ClassId, slot: GearSlot, tier: SetTier | undefined
   (tier ?? 0) > 1 ? FILE[tier!] : FIRST[cls]?.includes(slot) ? (tier ? '05' : '0') : undefined;
 /** What each one's helm covers, as COVERS in gearLook.ts: `h` a race's beard and hair, `e` its ears, `n` its nose. */
 export const TIER_COVERS: Record<ClassId, Record<string, string>> = {
-  knight: { 2: 'hen', 25: 'en', 3: 'hen' }, paladin: { 2: 'hen', 25: 'en', 3: 'en' },
-  rogue: { 2: 'hen', 25: 'hen', 3: 'hn' }, archer: { 2: 'hen', 25: 'he', 3: 'hen' }, druid: { '0': 'h', '05': 'h', 2: 'he', 25: 'he', 3: 'hen' },
-  mage: { 3: 'he' }, priest: {}, warlock: { 2: 'hen', 3: 'hen' }, shaman: { 2: 'e', 25: 'he', 3: 'hen' },
+  knight: { 2: 'hen', 25: 'en', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'hen', 7: 'hen', 8: 'he', 9: 'hen', 10: 'hen' },
+  paladin: { 2: 'hen', 25: 'en', 3: 'en', 4: 'he', 5: 'hen', 7: 'he', 8: 'hen', 9: 'hen', 10: 'he' },
+  rogue: { 2: 'hen', 25: 'hen', 3: 'hn', 4: 'hen', 5: 'hen', 7: 'hen', 8: 'hen', 9: 'hen', 10: 'hen' },
+  archer: { 2: 'hen', 25: 'he', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'he', 7: 'hen', 8: 'hen', 9: 'hen', 10: 'hen' },
+  druid: { '0': 'h', '05': 'h', 2: 'he', 25: 'he', 3: 'hen', 6: 'he', 7: 'he', 9: 'he', 10: 'he' },
+  mage: { 3: 'he', 5: 'he', 7: 'he', 8: 'hen', 9: 'hen', 10: 'he' },
+  priest: { 5: 'hen', 6: 'he', 8: 'hen', 9: 'hen', 10: 'he' },
+  warlock: { 2: 'hen', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'hen', 7: 'hen', 8: 'hen', 9: 'hen', 10: 'hen' },
+  shaman: { 2: 'e', 25: 'he', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'hen', 7: 'hen', 8: 'he', 9: 'hen', 10: 'hen' },
 };
 
 /** How bright their gems, eyes and orbs burn (over the light on them): short of white, so each keeps its colour. */

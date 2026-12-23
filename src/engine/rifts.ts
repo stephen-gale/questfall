@@ -79,13 +79,13 @@ export const riftSet = (tier: number): { set: SetTier; chance: number } => {
   return { set: set as SetTier, chance: Math.min(L.most, L.set[k] + L.setStep * (tier - L.from[k])) };
 };
 /** How many times the health of a mob outside a tier's have, and how many times as hard they hit. */
-const grown = ([a, b, c]: readonly [number, number, number], tier: number) => a ** (Math.min(tier, RIFT.steep) - 1) * b ** Math.max(0, Math.min(tier, RIFT.late) - RIFT.steep) * c ** Math.max(0, tier - RIFT.late);
+const grown = ([a, b, c, d]: readonly [number, number, number, number], tier: number) => a ** (Math.min(tier, RIFT.steep) - 1) * b ** Math.max(0, Math.min(tier, RIFT.late) - RIFT.steep) * c ** Math.max(0, Math.min(tier, RIFT.far) - RIFT.late) * d ** Math.max(0, tier - RIFT.far);
 export const riftHealth = (tier: number) => grown(RIFT.hp, tier);
 export const riftBlow = (tier: number) => grown(RIFT.hit, tier);
 /** The tiers its loose loot goes by (epics, blues and coin): slower past RIFT.late. */
 export const riftLootTier = (tier: number) => Math.min(tier, RIFT.late) + Math.max(0, tier - RIFT.late) * RIFT_LOOT.late;
 /** How often one of its guardian's rares is an epic instead. */
-export const riftEpic = (tier: number) => RIFT_LOOT.epic + RIFT_LOOT.epicStep * (riftLootTier(tier) - 1);
+export const riftEpic = (tier: number) => Math.min(1, RIFT_LOOT.epic + RIFT_LOOT.epicStep * (riftLootTier(tier) - 1));
 
 /** The bar filled by a kill: a whole pack is worth RIFT.pack whatever its size at your level, a rare elite RIFT.rare, a
  *  beast that leaves you be RIFT.passive. */

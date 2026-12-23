@@ -84,15 +84,15 @@ button { font-family: var(--body); }
 .card.rift .deep { display: grid; gap: 2px; text-align: center; } .card.rift .deep b { font: 400 22px var(--title); }
 .card.rift p { text-align: center; margin: 6px 0; } .card.rift button.in, .card.rift button.new { display: block; margin: 12px auto 0; min-height: 44px; }
 .card.rift h3 { margin: 10px 0 4px; text-align: center; font: 400 15px var(--title); } .card.rift h3.or { margin-top: 18px; }
-.card.rift .tens { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
-.card.rift .tens button { min-width: 0; min-height: 44px; margin: 0; padding: 0; font: 600 13px var(--title); color: #6a4a8c; background: none; border: 0; border-bottom: 2px solid #b8a07c; border-radius: 0; box-shadow: none; white-space: nowrap; }
-.card.rift .tens button.on { color: #3a1068; border-color: #6a2ab8; }
+.card.rift .tens { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; margin-top: 10px; text-align: center; } .card.rift .tens b { font: 600 17px var(--title); color: #3a1068; }
+.card.rift .tens button { min-width: 0; min-height: 44px; margin: 0; padding: 0; font: 400 40px/1 var(--title); color: #6a2ab8; background: none; border: 0; box-shadow: none; } .card.rift .tens button:disabled { opacity: 0.25; }
 .card.rift .tiers button[hidden] { display: none; }
 .card.rift .tiers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
 .card.rift .tiers button { min-width: 0; min-height: 44px; margin: 0; padding: 0; font: 400 17px var(--title); color: #e2c8ff; background: linear-gradient(#3a2258, #1e1034); border: 1px solid #7a5ab0; border-radius: 4px; box-shadow: none; }
 .card.rift .tiers button.long { font-size: 13px; letter-spacing: -0.3px; }
+.card.rift .tiers button.longer { font-size: 11px; }
 .card.rift .tiers button.on { color: #fff; background: linear-gradient(#a050ff, #5a18b0); border-color: #ffd98a; box-shadow: 0 0 10px #a040ff; }
-.card.rift .about { min-height: 128px; padding-top: 10px; } .card.rift .foes { min-height: 1.2em; margin: 12px 0 8px; } .card.rift button.new { white-space: nowrap; }
+.card.rift .about { min-height: 128px; padding-top: 10px; } .card.rift .foes { min-height: 1.2em; margin: 12px 0 8px; } .card.rift button.new { white-space: nowrap; width: max-content; min-width: 140px; padding-inline: 14px; }
 .riftloot { list-style: none; margin: 0; padding: 0; } .riftloot li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 4px; } .riftloot li.epic { color: #7a1fc0; } .riftloot li.blue { color: #0b54b8; }
 body.menu #quests { display: none; }
 /* The Hearthstone: a round button on the right, in reach of the thumb; glowing while it's cast. */
