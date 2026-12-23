@@ -21,6 +21,7 @@ export type MarkKind = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine
   | 'slagpit' | 'blackcrag' | 'ashpillar' | 'searuins' | 'lighthouse' | 'sharkarch' | 'shadowhold' | 'violetdome' | 'loggingcamp' | 'digsite'
   | 'greatlift' | 'racetrack' // (the WoW zone census's, 2026-12-16)
   | 'icetrolls' | 'crusade' | 'piratelanding' // (the census's, built with their people, 2026-12-16)
+  | 'lordaeron' | 'thunderbluff' | 'orgrimmar' | 'darkportal' | 'dam' | 'thandol' | 'greymane' | 'darnassus' | 'gnomeregan' | 'zulgurub' // (WoW's best-known sights, 2026-12-23)
   | 'mill' | 'tower' | 'stones'; // (Ferallas')
 export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: number }
 
@@ -50,6 +51,8 @@ export const MARK_NAMES: Record<MarkKind, string> = {
   searuins: 'The Drowned Ruins', lighthouse: 'The Lighthouse', sharkarch: "The Shark's Maw", shadowhold: 'The Shadow Hold', violetdome: 'The Violet Dome',
   loggingcamp: 'The Logging Camp', digsite: 'The Dig Site', greatlift: 'The Great Lift', racetrack: 'The Salt Flats Track',
   roost: 'The Harpy Roost', greattotem: 'The Great Totem', brambleden: 'The Bramble Den', wolfden: 'The Wolf Den', raptornest: 'The Raptor Nest', kodograve: 'The Kodo Graveyard',
+  lordaeron: 'The Ruined Capital', thunderbluff: 'The High Mesa', orgrimmar: 'The Great Gate', darkportal: 'The Dark Gate', dam: 'The Stonewrought Weir', thandol: 'The Broken Span',
+  greymane: 'The Greymane Walls', darnassus: 'The Temple Gate', gnomeregan: 'The Vault Door', zulgurub: 'The Masked Gate',
 };
 /** Each landmark's ground (m: kept clear of the zone's own scenery), how far behind its camp it stands, and the mobs
  *  whose camp it would rather stand behind (any camp will do if none of theirs has room). */
@@ -180,6 +183,17 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   digsite: { r: 10, back: 7, mobs: ['trogg', 'troggcaster'] }, // (Uldaman's and Bael Modan's digs)
   greatlift: { r: 10, back: 7, mobs: ['windserpent', 'basilisk'] }, // (the Great Lift)
   racetrack: { r: 10, back: 7, mobs: ['basilisk', 'kodo'] }, // (the Shimmering Flats)
+  // WoW's best-known sights, where only a stand-in was (Steve, 2026-12-23), each after the place named beside it:
+  lordaeron: { r: 14, back: 9, mobs: ['zombie', 'minion', 'ghoul'] }, // (the Undercity's ruined keep)
+  thunderbluff: { r: 12.5, back: 9, mobs: ['kodo', 'strider'] }, // (Thunder Bluff)
+  orgrimmar: { r: 14, back: 9, mobs: ['orc', 'orccaster', 'boar'] }, // (Orgrimmar's gate)
+  darkportal: { r: 10, back: 8, mobs: ['dreadlord', 'felguard', 'imp', 'felhound'] }, // (the Dark Portal)
+  dam: { r: 14, back: 9, mobs: ['trogg', 'troggcaster', 'murloc'] }, // (the Stonewrought Dam)
+  thandol: { r: 13, back: 8, mobs: ['ironguard', 'firebinder'] }, // (the Thandol Span)
+  greymane: { r: 14, back: 9, mobs: ['worgen', 'worgencaster', 'worg'] }, // (the Greymane Wall)
+  darnassus: { r: 11.5, back: 8, mobs: ['nightelf', 'nightelfdruid'] }, // (Darnassus's gate)
+  gnomeregan: { r: 12, back: 8, mobs: ['gnome', 'radguard', 'sparkwright'] }, // (Gnomeregan's door)
+  zulgurub: { r: 13.5, back: 9, mobs: ['troll', 'trollaxe', 'trollhexer'] }, // (Zul'Gurub's gate)
 };
 
 const CELL = 4; // (world.ts's: scenery cells, in metres)
@@ -293,6 +307,8 @@ export function markProps(m: Mark, r: () => number): Prop[] {
     out.push({ kind, x: m.x, z: m.z, rot: f + turn, scale: 1, r: 0 });
     for (const [lx, lz, rad] of blocks) local(f + turn, lx, lz, rad);
   };
+  /** Collision along a wall, from x0 to x1 across at lz. */
+  const row = (x0: number, x1: number, lz: number, rad: number): [number, number, number][] => { const n = Math.max(1, Math.ceil((x1 - x0) / (rad * 1.3))); return Array.from({ length: n + 1 }, (_, i) => [x0 + (x1 - x0) * i / n, lz, rad]); };
   if (m.kind === 'mill' || m.kind === 'tower' || m.kind === 'stones') return forestMark(m, r);
   switch (m.kind) {
     case 'dragon': {
@@ -702,6 +718,36 @@ export function markProps(m: Mark, r: () => number): Prop[] {
     case 'racetrack':
       model('lm_racetrack', [[-1.6, -7, 1.4], [1.6, -7, 1.4], [-4, 0.5, 0.8], [-4, -0.8, 0.8]]);
       ring(3, 9.3, m.r - 0.2, [['sv_rock_e', 2.0], ['mk_barrel', MK]], 0.4, 1.2); break;
+    case 'lordaeron':
+      model('lm_lordaeron', [...row(-12, 12, -0.9, 1.7), [6.4, -0.6, 2.3], [-6.4, -0.6, 2.3], [-8.4, 2.6, 1.4], [0, 1.6, 1.8]]);
+      ring(4, m.r - 3, m.r - 0.5, [['hw_dead_s', HW * 1.3], ['hw_grave_broken', HW * 1.2], ['rubble_half', 0.6]], 0.4, 1.3); break;
+    case 'thunderbluff':
+      model('lm_thunder_bluff', [[-1.8, -1.6, 6.0], [7.4, -1.8, 3.3], [-1.7, 5, 0.5], [0.9, 5, 0.5]]);
+      ring(4, m.r - 2.5, m.r - 0.5, [['sv_grass_b', 2.4], ['sv_rock_e', 2.4]], 0.4, 1.0); break;
+    case 'orgrimmar':
+      model('lm_orgrimmar_gate', [...row(-3, 3, 0, 1.2), [4.4, 0, 2.2], [-4.4, 0, 2.2], [8, -1.4, 2.8], [-8, -1.4, 2.8], [11.6, -2.2, 2.4], [-11.6, -2.2, 2.4], [4.4, 4, 1.0], [-4.4, 4, 1.0]]);
+      ring(3, m.r - 3, m.r - 0.5, [['sv_rock_e', 2.4], ['hw_skull', HW]], 0.4, 1.4); break;
+    case 'darkportal':
+      model('lm_dark_portal', [...row(-5.4, 5.4, 0.2, 2.2), [6.6, 2.4, 0.9], [-6.6, 2.4, 0.9]]);
+      ring(4, m.r - 2.5, m.r - 0.5, [['hw_skull', HW], ['hw_bone_a', HW], ['lm_obsidian_b', 0.7]], 0.3, 1.0); break;
+    case 'dam':
+      model('lm_stonewrought_dam', [...row(-9, 9, -1.6, 2.2), ...row(-6.6, 6.6, 2.4, 2.2), [11, -2.2, 2.6], [-11, -2.2, 2.6], [11.8, 0.2, 2], [-11.8, 0.2, 2]]);
+      ring(3, m.r - 2.5, m.r - 0.5, [['f_rock_3_b', 1], ['f_bush_2_a', 1.2]], 0.4, 1.4); break;
+    case 'thandol':
+      model('lm_thandol_span', [...row(-10.6, 10.6, 0, 2.8), ...row(-5.5, 5.5, 2.6, 1.8), ...row(-5.5, 5.5, -2.6, 1.8)]);
+      ring(3, m.r - 4, m.r - 0.5, [['f_rock_3_b', 1], ['f_bush_2_a', 1.2]], 0.4, 1.9); break;
+    case 'greymane':
+      model('lm_greymane_wall', [...row(-12, 12, 0, 2), [3.5, 0.8, 1.6], [-3.5, 0.8, 1.6]]);
+      ring(4, m.r - 7, m.r - 1, [['hw_dead_s', HW * 1.3], ['rubble_half', 0.6]], 0.4, 1.9); break;
+    case 'darnassus':
+      model('lm_darnassus_gate', [[6.2, -1.6, 2.2], [-6.2, -1.6, 2.2], [3.3, 0.6, 1.0], [-3.3, 0.6, 1.0], [5, 3.6, 2.1], [-5, 3.6, 2.1]]);
+      ring(5, m.r - 3, m.r - 0.5, [['mw_mush', 3], ['mw_flower', 3], ['mw_bush', 1.2]], 0.3, 1.0); break;
+    case 'gnomeregan':
+      model('lm_gnomeregan_gate', [...row(-8, 8, -2.6, 3.2), ...row(-4.4, 4.8, -0.2, 0.9), [-5.4, 2, 0.8], [5.8, 1.6, 0.5]]);
+      ring(3, m.r - 3, m.r - 0.5, [['rb_stone_l', 0.9], ['mk_barrel', MK]], 0.4, 1.4); break;
+    case 'zulgurub':
+      model('lm_zulgurub_gate', [...row(-10.6, 10.6, -1.4, 2.4), ...row(-2.2, 2.2, 1.8, 1.6), [5, 2.2, 1.2], [-5, 2.2, 1.2], [3.1, 4.4, 0.8], [-3.1, 4.4, 0.8]]);
+      ring(4, m.r - 3, m.r - 0.5, [['sw_palm_3', 2.4], ['sw_bush_4', 1.6], ['lm_tiki', 0.8]], 0.4, 1.3); break;
   }
   return out;
 }

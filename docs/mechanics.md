@@ -943,6 +943,10 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
     (makrura, crabs). **Fellwood:** the Shadow Hold (the Ebonpact). **Greycrag Fells:** the Violet Dome (the Syndicate's
     footpads and mystics). **Skyspire Canyons:** the Dig Site (troggs), the Great Lift (wind serpents,
     basilisks), the Salt Flats Track (basilisks, kodos).
+    WoW's best-known sights stand in their own zones: Lordaeron's ruined keep (Tirisfell), Thunder Bluff's mesa
+    (Mullgore), Orgrimmar's gate (Durothar), the Dark Portal (the Blasted Land), the Stonewrought Dam (Loch Modain),
+    the Thandol Span (Arathy), the Greymane Wall (Silverpine), Darnassus's gate (Teldrasil), Gnomeregan's door (Dun
+    Morrogh) and Zul'Gurub's gate (Stranglethorne).
   - **The landmark fit review** (2026-12-17, Steve: "a review of other landmarks that need repositioning or swapping";
     every landmark's own mobs checked against the camps of its zone): the Ferallas's Farmstead went (its orcs left Feralas,
     and Elwin Forest has one); the Logging Camp moved from the red canyons to **Stranglethorne Vale** with the goblin crews and
