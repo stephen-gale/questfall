@@ -1,6 +1,7 @@
 // The mini map: a round window in the top-right corner, north always up, the warrior a dot in the middle with an
 // arrow the way he faces, showing the paths, the town and the areas round him. The whole world is drawn once per
 // world (2 px a metre) and the window just shows the part round him each frame.
+import { FAR_LOOK } from './farLooks';
 import { CELL, WORLD, type Zone, tarOf } from '../engine/world';
 import { inTown } from '../engine/town';
 import type { Vec } from '../engine/types';
@@ -70,7 +71,7 @@ export class MiniMap {
     { const b = this.bounds, [bx, by] = at(b.x0, b.z0); g.fillStyle = FOREST; g.fillRect(bx, by, (b.x1 - b.x0) * PX, (b.z1 - b.z0) * PX); }
     // The areas: rock (or their own ground) with their open cells lighter, the swamp's water blue.
     for (const d of z.dungeons) {
-      const c = AREA[d.kind];
+      const c = FAR_LOOK[d.zone]?.map ?? AREA[d.kind];
       const [bx, by] = at(d.box.cx0 * CELL, d.box.cz0 * CELL);
       g.fillStyle = c.shut; g.fillRect(bx, by, (d.box.cx1 - d.box.cx0 + 1) * CELL * PX, (d.box.cz1 - d.box.cz0 + 1) * CELL * PX);
       for (const k of d.open) {
@@ -85,7 +86,7 @@ export class MiniMap {
       // The roads (Steve 2026-12-18: "Shows paths on zone map"): earth-brown, lighter than dark ground, darker than pale.
       if (d.road) { g.fillStyle = roadOn(c.open); for (const k of d.road) { if (d.water.has(k)) continue; const [cx, cz] = k.split(',').map(Number), [px, py] = at(cx * CELL, cz * CELL); g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5); } }
       // (Deep water, and lava.)
-      for (const k of d.lava) { const [cx, cz] = k.split(',').map(Number), [px, py] = at(cx * CELL, cz * CELL); g.fillStyle = d.deep.has(k) ? '#2a6a88' : d.kind === 'felwood' ? '#5cc83a' : '#d8601e'; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5); }
+      for (const k of d.lava) { const [cx, cz] = k.split(',').map(Number), [px, py] = at(cx * CELL, cz * CELL); g.fillStyle = d.deep.has(k) ? '#2a6a88' : d.kind === 'felwood' || d.zone === 'shadowmoon' ? '#5cc83a' : '#d8601e'; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5); }
     }
     // The town, walled.
     const t = z.town;

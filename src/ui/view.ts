@@ -15,7 +15,7 @@ import type { ZoneExit } from '../engine/maps';
 import { bearing, inbound, zoneRect } from '../engine/sim';
 import { RIFT, ARPG, FLIGHT, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
-import { rareForm } from '../engine/rares';
+import { rareNamed } from '../engine/rares';
 import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type MoveLook } from '../engine/guardians';
 import { isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type RivalType } from '../engine/rivals';
 import { rivalGear } from './rivalGear';
@@ -41,7 +41,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { Companion } from './companion';
 import { makeMount, mountReady, requestMount, riddenOf, sit, strideMount, type Steed } from './mounts';
 import type { CompanionId } from '../engine/companions';
-import { heightOf, KODO_COATS, attach, figureOf, flash, loop, freeFigure, makeFigure, makeProp, once, ready, request, runAndScrub, scrub, type Figure, type ModelKey } from './models';
+import { heightOf, rareModel, KODO_COATS, attach, figureOf, flash, loop, freeFigure, makeFigure, makeProp, once, ready, request, runAndScrub, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
 import type { RaceId } from './races';
 import { Folk, type Contact, type GiverMark } from './folk';
@@ -52,6 +52,7 @@ import { Eye } from './cull';
 import { rest } from './bodies';
 import { SEE, SEE_RING, SIGHT, WorldView, loadProp, propGroup } from './world';
 import { Sky } from './sky';
+import { FAR_LOOK } from './farLooks';
 import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, TABLET, U, NETHER, applyLook, applyNether, aimAt, applyTone, blobMesh, gradeColour, markMob, outline, outlineFor, showOutlines } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -170,7 +171,7 @@ const TORCHBEARERS = new Set<EnemyType>(['woodbandit', 'bandit', 'footpad']);
 /** An enemy's figure, armed. The Chieftain is a brute twice as tall; his guards are brutes a little taller than usual,
  *  with their falchions. The Lich is a skeleton mage grown as tall; the other bosses their own (big) models, at that height
  *  too. The skeletons hold weapons built into their models; the archer is given his crossbow. */
-export function enemyFigure(type: EnemyType, coat = 0, rival?: Rival, level = 1, rare = false): Figure {
+export function enemyFigure(type: EnemyType, coat = 0, rival?: Rival, level = 1, rare?: string): Figure {
   const [key, height] = enemyModel(type, coat, rare);
   const fig = makeFigure(key, height);
   if (isRival(type)) { const g = rivalGear(rival ?? { cls: RIVALS[type].cls, race: RIVALS[type].races[0], name: '', rank: 0, seed: 1 }, level); dress(fig, g.worn, g.style, RIVALS[type].cls); }
@@ -199,10 +200,11 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
 };
 let coatZone = '';
 export const setFlight = (kind: string) => { flight = flightOf(kind); coatZone = kind; };
-/** The model an enemy is drawn with, and how tall if not its own height. (`rare`: a rare elite, in its family's own form if
- *  that has one, once it's in.) */
-export function enemyModel(type: EnemyType, coat = 0, rare = false): [ModelKey, number?] {
-  const form = rare ? rareForm(type) : undefined; if (form) return [form];
+/** The model an enemy is drawn with, and how tall if not its own height. (`rare`: a rare
+ *  elite's name: its kind in colours of its own.) */
+export function enemyModel(type: EnemyType, coat = 0, rare?: string): [ModelKey, number?] {
+  const r = rare ? rareNamed(rare) : undefined;
+  if (r) { const [kind, height] = r.model ? [r.model as ModelKey] : enemyModel(type); return [rareModel(kind, r.name, r.ghost, r.mane), height ?? heightOf(kind)]; }
   if (DRAGONSPAWN.has(type)) return [(coat ? `${type}_${COLOURS[coat]}` : type) as ModelKey];
   if (isRival(type)) return [figureOf(RIVALS[type].cls, RIVALS[type].races.includes(RIVAL_RACES[coat]) ? RIVAL_RACES[coat] : RIVALS[type].races[0])];
   const zc = ZONE_COATS[type]; if (zc) return [zc.coats[coat]];
@@ -211,7 +213,7 @@ export function enemyModel(type: EnemyType, coat = 0, rare = false): [ModelKey, 
     : type === 'lich' ? ['skelmage', 4.2] : type === 'wyrm' ? ['blackwyrm', 8.0] : type === 'hag' ? ['witch', 3.6] : type === 'thunderhoof' ? ['bull', 3.4] : type === 'witchdoctor' ? ['tribal', 3.6] : type === 'matriarch' ? ['harpycaster', 3.9] : type === 'tyrantking' ? ['trex', 6.2] : type === 'nightwarden' ? ['nightelf', 3.8] : type === 'warlord' ? ['foresttroll', 3.8] : type === 'jadelord' ? ['satyr', 3.8] : isBoss(type) && !guardianOf(type) ? [type as ModelKey, 3.6] : [type as ModelKey];
 }
 /** Is an enemy's model in, to draw it? If not, it's asked for (models.ts `request`), and it's drawn once it's in. */
-export function enemyReady(type: EnemyType, coat = 0, rare = false): boolean {
+export function enemyReady(type: EnemyType, coat = 0, rare?: string): boolean {
   const k = enemyModel(type, coat, rare)[0];
   if (ready(k)) return true;
   void request([k]);
@@ -1208,7 +1210,7 @@ export class View {
   }
 
   private addEnemy(e: Enemy): EnemyView {
-    const shape = shapeOf(e), fig = enemyFigure(shape, coatOf(e), e.rival, e.level, !!e.rare);
+    const shape = shapeOf(e), fig = enemyFigure(shape, coatOf(e), e.rival, e.level, e.rare);
     if (e.lead) fig.body.scale.multiplyScalar(LEADER.size); // (a pack's leader)
     if (e.rare) fig.body.scale.multiplyScalar(RARE.size); // (a rare elite: drawn bigger)
     if (e.named) fig.body.scale.multiplyScalar(WANTED.size); // (a Wanted outlaw: a little bigger)
@@ -1351,7 +1353,7 @@ export class View {
       seen.add(e.id);
       const was = this.enemies.get(e.id), shape = shapeOf(e);
       if (was && was.type !== shape && enemyReady(shape, coatOf(e))) { this.removeEnemy(was); this.enemies.delete(e.id); this.fx.ring(new THREE.Vector3(e.pos.x, heightAt(e.pos.x, e.pos.z) + 0.06, e.pos.z), 1.4, 0xff9a40, 0.4, 0.6, 0.3); } // (a rival Druid shifting)
-      const v = this.enemies.get(e.id) ?? (enemyReady(shape, coatOf(e), !!e.rare) ? this.addEnemy(e) : null);
+      const v = this.enemies.get(e.id) ?? (enemyReady(shape, coatOf(e), e.rare) ? this.addEnemy(e) : null);
       if (!v) continue; // (its model still on its way: drawn once it's in)
       const e0 = prev.enemies.find(x => x.id === e.id) ?? e;
       const x = lerp(e0.pos.x, e.pos.x, alpha), z = lerp(e0.pos.z, e.pos.z, alpha);
@@ -2248,6 +2250,7 @@ export class View {
     plague: [0x9c9a58, 40, 92, 1.5, 0xe8e4c0, 2.2, 0xf4eca0], // daylight through a sickly yellow-green plague fog
     barrens: [0xd2bc88, 54, 120, 1.5, 0xfff0d0, 3.1, 0xffe0a8], // the savanna: a high, hot sun through a pale golden haze
   };
+  private static lightOf(look: DungeonKind, seed: number) { return FAR_LOOK[zoneKind(seed)]?.light ?? View.LIGHT[look]; }
   private lightKey = '';
   /** The colour of the clouds between zones (the mist turns toward it). */
   private static CLOUD = new THREE.Color(0xdde4ea);
@@ -2259,11 +2262,11 @@ export class View {
   /** The light, haze, grade and sky of the zone you're in (`a`), blended by `t` into the zone next door's (`b`) across a
    *  seam at a pass, so walking over changes nothing at once. */
   private caveMode(a: DungeonKind, b: DungeonKind | null, t: number, seedA: number, seedB?: number, nether = false) {
-    const dark = this.cameraMode === 'behind' && !b ? darkOf(zoneKind(seedA), View.LIGHT[a][0]) : null; // (under a roof: no sky)
+    const dark = this.cameraMode === 'behind' && !b ? darkOf(zoneKind(seedA), View.lightOf(a, seedA)[0]) : null; // (under a roof: no sky)
     const key = `${this.cameraMode}:${a}:${b}:${t.toFixed(2)}:${seedA}:${seedB}:${nether}`;
     if (key === this.lightKey) return;
     this.lightKey = key; this.under = null;
-    const B = b ?? a, la = View.LIGHT[a], lb = View.LIGHT[B], mix = (i: number) => la[i] + (lb[i] - la[i]) * t;
+    const B = b ?? a, la = View.lightOf(a, seedA), lb = View.lightOf(B, seedB ?? seedA), mix = (i: number) => la[i] + (lb[i] - la[i]) * t;
     const col = (i: number, out: THREE.Color) => out.setHex(la[i]).lerp(new THREE.Color(lb[i]), t);
     const fog = this.scene.fog as THREE.Fog;
     // (Each sky built under its own zone's grade, then the grade, vignette, rim light and particles blended: gfx.ts.)
@@ -2328,7 +2331,7 @@ export class View {
   private buildWater(c: Cave, tar: Set<string>) {
     const all = new Set([...c.water, ...c.deep].filter(k => !tar.has(k)));
     if (!all.size) return;
-    const [shallow, deep, glow, bank, glint = 1, foam = 0.6, murk = 0.65] = (c.hall ? View.WATER.cave : View.WATER[c.kind]) ?? View.WATER.other; // (a hall's: dark, whatever its look)
+    const [shallow, deep, glow, bank, glint = 1, foam = 0.6, murk = 0.65] = (c.hall ? View.WATER.cave : FAR_LOOK[c.zone]?.water ?? View.WATER[c.kind]) ?? View.WATER.other; // (a hall's: dark, whatever its look)
     const look = { shallow, deep, glow, bank, glint, foam, murk };
     this.caveBits.add(wetSheet('water', all, c.deep, look, 0.05, 1)); // (drawn after the zone's floor, whatever their distance)
     if (!c.sea?.length) return;
@@ -2348,7 +2351,7 @@ export class View {
   private buildLava(c: Cave) {
     const molten = new Set([...c.lava].filter(k => !c.deep.has(k)));
     if (!molten.size) return;
-    const fel = c.kind === 'felwood';
+    const fel = c.kind === 'felwood' || c.zone === 'shadowmoon'; // (and Shadowmoon's)
     this.caveBits.add(wetSheet('lava', molten, new Set(), { shallow: fel ? 0x3ce018 : 0xff4a08, deep: fel ? 0xc0ff50 : 0xffb030, glow: 0, bank: fel ? 0x0a140a : 0x1a0e0c, glint: 0, foam: 0, murk: 1 }, 0.05, 2));
     for (const cell of molten) { const [cx, cz] = cell.split(',').map(Number); if (cx % 3 || cz % 3) continue; this.poolLamps.push({ x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL, r: 11, colour: fel ? 0x50ff30 : 0xff6a28, kind: 'fire' }); }
   }

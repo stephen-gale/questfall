@@ -18,7 +18,7 @@ def spawns(zid,kind='un'):
             if c[2]==zid: yield e,c[0],c[1],u
 def rect(z):
     """world rect: x% = (L - y)/w, y% = (T - x)/h"""
-    if SET:l,r,t,b=TABLES[z][0];return 571,-100/(l-r),100*l/(l-r),-100/(t-b),100*t/(t-b),0
+    if SET:l,r,t,b=TABLES[z][0];return 0,-100/(l-r),100*l/(l-r),-100/(t-b),100*t/(t-b),0
     zid=Z[z];mp=1 if z in KAL else 0
     by={}
     for g,e,m,x,y,*_ in D['cr']:

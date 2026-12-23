@@ -6,8 +6,8 @@ import { EPIC, EPIC_SETS, epicItem, epicsLeft, isSetPiece, OWN_RATING, kitOf, ra
 import { doorOf } from './town';
 import { CELL, ZONES, standable, zone, zoneSeed } from './world';
 import { landingPlace, placeAt, placesOf } from './explore';
-import { rareNames } from './rares';
-import { ARPG, BOUNTY, LEVELLING, pace, HEARTH, QUEST, RARE, ENEMIES } from './tuning';
+import { rareNamed, rareType } from './rares';
+import { ARPG, BOUNTY, LEVELLING, pace, HEARTH, QUEST, ENEMIES } from './tuning';
 import { newGame, O, arena, run, secs, kill, killLoot, sure, take, there, home, flyTo, idle } from './testkit';
 
 describe('a run', () => {
@@ -102,7 +102,7 @@ describe('a run', () => {
         if (!off) continue;
         const t = structuredClone(s); t.player.pos = off;
         const r = run(t, 2), rare = r.events.find(e => e.type === 'rare');
-        if (rare && rare.type === 'rare') { const e = r.s.enemies.find(x => x.id === rare.id)!; expect(rareNames(e.type, RARE.names)).toContain(e.rare); expect(e.maxHp).toBeGreaterThan(ENEMIES[e.type].hp * 2); found++; break; }
+        if (rare && rare.type === 'rare') { const e = r.s.enemies.find(x => x.id === rare.id)!; expect(rareType(rareNamed(e.rare!)!)).toBe(e.type); expect(e.maxHp).toBeGreaterThan(ENEMIES[e.type].hp * 2); found++; break; }
       }
     }
     expect(found).toBe(1);

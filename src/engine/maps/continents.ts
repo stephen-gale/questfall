@@ -2,16 +2,18 @@
 // is level FAR_LEVEL and only offers quests from there. To add a zone: its id in FarId, its row in FAR, and its id on the
 // END of FAR_ORDER (a zone's seed comes from its place there, so the order never changes once shipped).
 import { NORTHREND, type NorthrendId } from './northrend';
+import { OUTLAND, type OutlandId } from './outland';
 import type { ZoneMap } from './types';
 
 /** A far zone's map, which continent it's on and where it lies in the world (WORLD_AT's scale: only for the gryphon's way). */
 export interface FarZone extends ZoneMap { continent: string; at: [number, number] }
 export const FAR_LEVEL = 60;
 
-export type FarId = NorthrendId;
-export const FAR: Record<FarId, FarZone> = { ...NORTHREND };
+export type FarId = NorthrendId | OutlandId;
+export const FAR: Record<FarId, FarZone> = { ...NORTHREND, ...OUTLAND };
 export const FAR_ORDER: FarId[] = [
   'borean', 'howlingfjord', 'dragonblight', 'grizzly', 'zuldrak', 'sholazar', 'stormpeaks', 'icecrown', 'crystalsong', 'wintergrasp',
+  'hellfire', 'zangarmarsh', 'terokkar', 'nagrand', 'bladesedge', 'netherstorm', 'shadowmoon',
 ];
 
 /** Something for each far zone, by its id. */

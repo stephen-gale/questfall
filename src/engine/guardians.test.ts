@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { GUARDIANS, GUARDIAN_IDS, type GuardianId } from './guardians';
 import { castName, casting, newGame, step, zoneQuests } from './sim';
 import { ENEMIES, TICK, bossIn, isBoss, type EnemyType } from './tuning';
-import { RARE_FORMS, RARE_IDS } from './rares';
+import { RARE_MOVES } from './rares';
 import { QUESTS } from './talents';
 import { placesOf } from './explore';
 import { zone } from './world';
@@ -48,13 +48,14 @@ describe('the guardians', () => {
     expect([...seen].sort(), g).toEqual(ms.map((_, k) => k)); expect(blows, g).toBeGreaterThan(10);
   });
 
-  it.each(RARE_IDS)('%s, a rare elite with a form of its own, uses all its moves; its ordinary kin have none', id => {
-    const type = RARE_FORMS[id].of[0], fight = (over: Partial<Enemy>) => {
+  it.each(RARE_MOVES.map(m => [m.of[0], m.moves] as const))('a rare elite %s uses all its moves; its ordinary kin have none', (type, moves) => {
+    const fight = (over: Partial<Enemy>) => {
       const seen = new Set<number>(); let s = face(type, 8, over);
-      for (const left of [1, 0.45, 0.2]) { s.enemies[0].hp = s.enemies[0].maxHp * left; const r = watch(s, 24); s = r.s; for (const e of r.ev) if (e.type === 'move' && e.at === 'land') seen.add(e.move); }
+      const close = (s: State) => { const e = s.enemies.find(e => e.id === 1)!; if (ENEMIES[type].ranged) s.player.pos = { x: e.pos.x, z: e.pos.z + 2 }; return false; }; // (a caster stands off, so you keep up with it)
+      for (const left of [1, 0.45, 0.2]) { s.enemies[0].hp = s.enemies[0].maxHp * left; const r = watch(s, 24, close); s = r.s; for (const e of r.ev) if (e.type === 'move' && e.at === 'land') seen.add(e.move); }
       return [...seen].sort();
     };
-    expect(fight({ rare: 'Old One' })).toEqual(RARE_FORMS[id].moves.map((_, k) => k)); expect(fight({})).toEqual([]);
+    expect(fight({ rare: 'Old One' })).toEqual(moves.map((_, k) => k)); expect(fight({})).toEqual([]);
   });
 
   it('an area move lands on you within its ring, and not outside it', () => {

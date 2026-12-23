@@ -36,7 +36,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   "Talents" (the building no longer glows: Steve found it looked on fire). Talents aren't on the Character screen at all, and no red dot shows for a point to spend.
   With the first point a card explains talents (once per character, after the ding's other cards): what they do, and that
   they're spent at the class's trainer (named) back in the city, shown as that building from your own city, turning slowly.
-- **Riding** (from **level 40**, once **Apprentice Riding** is bought from the class's trainer for **2 gold**, `MONEY.riding`, a Brown Horse with it): run for **3 s** (moving, not fighting, not hurt) and
+- **Riding** (from **level 40**, once **Apprentice Riding** is bought from the class's trainer for **1 gold 50 silver**, `MONEY.riding`, and a mount from any market): run for **3 s** (moving, not fighting, not hurt) and
   you're instantly on your mount, **60% faster**, or **100%** on a swift one (Mounts, below). You stay up standing still; fighting, any ability, or
   being hurt, puts you straight back on foot (and stopping before you're up starts
   the count again). Nothing else changes its speed (`MOUNT` in tuning.ts). No timer takes it away.
@@ -1060,7 +1060,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   chasing you, or going home after, crosses a road.
   Pull one and only it comes, unless another of its area has wandered within **5 m** of it (WoW's social pull: that one
   comes too, and any within 5 m of it). Each comes back by itself 45 s after it falls, once you're 52 m off. A lone one
-  drops a green **0.3 ×** as often as a camp did, and is a rare elite 0.3 × as often; the cheer (and the achievement's
+  drops a green **0.3 ×** as often as a camp did; the cheer (and the achievement's
   camp cleared) is for clearing a whole area. Lone wanderers get no tents or campfire.
 
 ## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle, the pirate cove, the red canyons, Moonwood and the Plaguelands
@@ -2339,67 +2339,76 @@ finish the quest. Its card shows a Wanted poster with his name. One in three of 
 footpads) carry a torch as well.
 
 ## Rare elites
-Steve, 2026-12-15: a camp waking has a **5%** chance (`RARE.chance`) that one of its mobs (not a boss or his guards, nor a
-beast that leaves you be unless its kind has a form of its own, below) is a **rare elite**: a name of its own ("Gorefang", "Old Vicejaw"…), **1 level** above the rest,
-**3×** the health and **1.35×** the blows, drawn **1.2×** bigger, with a **silver** winged frame on its portrait (as WoW's
-rares; bosses' are gold); no banner or map mark gives it away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in ten an epic instead).
-Which camps hold one is decided as the zone is laid out (and again each time a cleared camp comes back), from numbers of
-its own.
+Steve, 2026-12-15, and 2026-12-23 ("There needs to be some logic behind it"): every **rare elite** is one of WoW's own rares or named elites, in
+the zone it's from, in its picture's colours, its name a letter or a word off WoW's (all of them: `docs/rares.md`; `ZONE_RARES` in
+`src/engine/rareList.ts`). A zone whose original has none has none. As a zone is laid out each of its rares is about **half** the time
+(`RARE.up`), at most **4** at once (`RARE.most`), each standing in for one of its kind in one of its camps, never at a boss's lair;
+once a camp is cleared, one that isn't about may be in it when it comes back. In a Nether Rift each is about three times as often.
 
-**Forms of their own** (2026-12-23; `RARE_FORMS` in `src/engine/rares.ts`, models by `scripts/blender/rares.py`, pictures in `docs/rares.md`):
-a rare of one of these kinds is its family's matriarch, elder or giant, a third bigger than its kind, with moves between its
-blows as a guardian has. Where a camp has one of these kinds and others, the rare is one of these.
+A rare is **1 level** above the rest, with **3×** the health and **1.35×** the blows, a third bigger than its kind, with a **silver** winged
+frame on its portrait (as WoW's rares; bosses' are gold), and moves between its blows as a guardian has, by its kind. No banner or map mark gives it
+away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in ten an epic instead).
 
-| Rare | Of | Names | Moves |
-|---|---|---|---|
-| `rarecrocolisk` | crocolisk | Old Spearback, Gravewater, Palejaw | Lunge, Tail Sweep |
-| `rarebasilisk` | basilisk | Mother Shardspine, Gloomgaze, Violetta the Unblinking | Crystal Burst |
-| `rarecrab` | crab | The Reef King, Barnaclaw, Old Pinch | Crushing Claw |
-| `rareturtle` | turtle | Slabshell, Grandfather Tide, Cragback | Withdraw, Shell Slam |
-| `rarespider` | spiderlurker | Mother Skitter, The Egg-Bearer, Broodmother Nyx | Hatch, Venom Spit |
-| `rareraptor` | raptor, velociraptor | Mother Plumecrest, Redbonnet, Quillscream | Pounce, Shrill Cry |
-| `raregorilla` | gorilla, silverback | Chainbreaker, Old Emberback, Thunderfist | Thunderclap, Chest Pounding |
-| `rareyeti` | yeti | Grandfather Rime, Ramhorn, Hoarbeard | Horn Rush, Icefall |
-| `rarehyena` | hyena | Mother Cackle, Goldring, Quillmane | Pounce, Cackling Frenzy |
-| `rarescorpid` | scorpid | Twinsting, Obsidian Nettle, The Glass Reaver | Burning Venom, Twin Sting |
-| `rareooze` | ooze, tarooze, jadeooze | The Glutton, Swallowall, Old Digest | Engulf, Digest |
-| `rarethunderlizard` | thunderlizard | Skysplitter, Old Stormcrown, Boltspine | Lightning Bolt, Thunderstomp |
-| `rarewolf` | wolf, canyonwolf, silvermane | Winterhowl, Old Whitefang, The Pale Hunter | Pounce, Freezing Howl |
-| `rareboar` | boar | Fourtusk, Lord Truffle, Goldsnout | Goring Rush, Seeing Red |
-| `rarebear` | bear | Old Mossback, Toadstool, Grandmother Bramble | Ground Slam, Regrowth |
-| `rarelion` | lion, lioness | Snowmane, Sabrejaw, The White Mist | Leap, Mighty Roar |
-| `rarevulture` | vulture, roc | Stormplume, Cloudshadow, Azure Talon | Swoop, Wing Buffet |
-| `raremurloc` | murloc | King Glubgurgle, Old Milk-Eye, Mrrgl the Crowned | Aaaaaughibbrgubugbugrguburgle!, Tidal Sweep |
-| `rarekobold` | kobold | Boss Tallowback, Ninewicks, Overseer Snub | Hot Wax, Get back to work! |
-| `raretrogg` | trogg | Boss Grumgosh, Crystalgut, Ogmosh the Deep | Boulder Slam |
-| `rarezombie` | zombie | Here Lies Tom, Digger Mortlock, The Unburied | Bursting Boils, Rise Again |
-| `rareskeleton` | minion | Warlord Redbone, Captain Marrow, The Crimson Oath | Death March, Reaping Arc |
-| `rarebanshee` | banshee | The Thorn Queen, Lady Mourncrown, Isolde the Bereft | Heartache, Wail of the Queen |
-| `rareelemental` | rockelemental | The Green Hill, Mosscrown, Old Bedrock | Earthquake, Take Root |
-| `raresatyr` | satyr, satyrrogue | Prince Mirthless, Lord Velvethorn, The Laughing Prince | Fel Fire, Cruel Revels |
-| `rarefurbolg` | furbolg | Chief Thunderpaw, High Chief Tallpole, Old Honeyjaw | War Stomp, To me, my tribe! |
-| `rarenaga` | naga | Lord Sharaz, Prince Undertow, Vashkar the Drowner | Forked Lightning, Riptide |
-| `rareharpy` | harpy | Matriarch Palewing, Sister Shrike, Sorrowfeather | Swoop, Sisters! |
-| `rareghoul` | ghoul | Gorecrow, The Shackled Hunger, Ripjaw the Unfed | Frenzied Leap, Ravenous |
-| `rareogre` | ogre | Lord Bonegut, Overlord Mugg, Big Chief Thud | Mighty Smash, Me Mad Now |
-| `rareworg` | worg | Packlord Redmaw, Chainfang, Old Bonecollar | Savage Pounce, Howl of the Pack |
-| `rarefelhound` | felhound | Magebane, Runegorger, The Fourfold Hunger | Devour Magic, Fel Eruption |
-| `raresilithid` | silithid, silithidreaver | Clutchmother Zizzik, The Gilded Hive, Queen Amberchitin | Hatch, Acid Spit |
-| `raretreant` | treant | Grandfather Blossom, The Blooming Elder, Evernight | Uproot, New Leaf |
-| `raregoblin` | goblin | Supervisor Boomsprocket, Rocketback Rix, Foreman Kaboom | Rocket Boost, Overpressure |
-| `rarecentaur` | centaur, centaurbrute | Khan Palehoof, Khan of the Two Banners, Warlord Gharrak | Trample, Great Cleave |
-| `raregnoll` | gnoll, gnollbrute | Alpha Redscruff, Jawcracker, Big Yellowtooth | Rending Sweep, Pack, to me! |
-| `rarequilboar` | quilboar | Bannerback Grunk, Captain Thorntusk, Old Goldhide | Tusk Rush, Bursting Quills |
-| `rareorc` | orc | Warlord Cinderjaw, Overlord Karnok, Emberhelm | Warpath, Ember Cleave |
-| `raretroll` | troll, trollaxe, foresttroll, foresttrollaxe, sandtroll | Zanzul the Masked, Jinrakka, Whitecrest Zulbo | Berserker Leap, Berserk |
-| `rareabomination` | abomination, abomspewer | Uncle Hooks, The Leftovers, Big Bluebelly | Bile Burst, Play Rough |
-| `rarecryptfiend` | cryptfiend | Overseer Azjolek, The Skull-Weaver, Goldmandible | Crypt Venom, Locust Swarm |
-| `raregargoyle` | gargoyle | Stillwatch, Mosswing the Patient, Old Rainspout | Stone Slumber, Falling Statue |
-| `rareshredder` | shredder | ZT:7, Prototype Bitey, The Lumbermaster 3000 | Full Throttle, Twin Saws |
-| `rarewaterelemental` | waterelemental | Duke Fathom, The Coral Regent, Lady Brinewake | Pressure Jet, Undertow |
-| `raremakrura` | makrura, makrurabrute | Clawlord Snipperax, Barnabrood, The Purple Pinch | Shearing Claw, Harden Shell |
-| `rareimp` | imp | Pilferin, King Nibs, Snickerwick | Stolen Spell, Friends! |
-| `raremoonkin` | moonkin | Moonhorn, Hootsworth the Wise, Silverbough | Moonfire, Falling Stars |
+| Kind | Moves |
+|---|---|
+| basilisk | Crystal Burst |
+| turtle | Withdraw, Shell Slam |
+| spiderlurker, spider | Hatch, Venom Spit |
+| raptor, velociraptor | Pounce, Shrill Cry |
+| gorilla | Thunderclap, Chest Pounding |
+| yeti | Horn Rush, Icefall |
+| hyena | Pounce, Cackling Frenzy |
+| scorpid | Burning Venom, Tail Lash |
+| ooze, tarooze, jadeooze | Engulf, Digest |
+| thunderlizard | Lightning Bolt, Thunderstomp |
+| wolf, canyonwolf, silvermane | Pounce, Freezing Howl |
+| boar | Goring Rush, Seeing Red |
+| bear, plaguebear | Ground Slam, Regrowth |
+| lion, lioness | Leap, Mighty Roar |
+| vulture | Swoop, Wing Buffet |
+| murloc, tideseer | Aaaaaughibbrgubugbugrguburgle!, Tidal Sweep |
+| kobold, rockcaller | Hot Wax, Get back to work! |
+| trogg | Boulder Slam |
+| zombie, vargul | Bursting Boils, Rise Again |
+| minion, brute, skelmage | Death March, Reaping Arc |
+| banshee | Heartache, Death Wail |
+| rockelemental | Earthquake, Take Root |
+| satyr, satyrcaster | Fel Fire, Cruel Laughter |
+| furbolg, deadfurbolg | War Stomp, To me, my tribe! |
+| naga | Forked Lightning, Riptide |
+| harpy | Swoop, Sisters! |
+| ghoul | Frenzied Leap, Ravenous |
+| ogre, ogremage | Mighty Smash, Me Mad Now |
+| worg | Savage Pounce, Howl of the Pack |
+| silithid, silithidreaver, silithidwasp | Hatch, Acid Spit |
+| goblin | Rocket Boost, Goblin Dynamite |
+| centaur | Trample, Great Cleave |
+| gnoll, gnollbrute | Rending Sweep, Pack, to me! |
+| quilboar | Tusk Rush, Bursting Quills |
+| orc | Warpath, Great Cleave |
+| foresttroll, foresttrollaxe, sandtroll, icetroll, mosscannibal | Berserker Leap, Berserk |
+| abomination | Bile Burst, Play Rough |
+| cryptfiend | Crypt Venom, Locust Swarm |
+| gargoyle | Stone Slumber, Falling Statue |
+| waterelemental | Pressure Jet, Undertow |
+| makrura | Shearing Claw, Harden Shell |
+| imp | Fire Bolt, Friends! |
+| owlbeast | Moonfire, Falling Stars |
+| trollhexer, foresttrollhexer, sandtrollhexer | Hex Bolt, Healing Ward |
+| nagacaster, valkyr, airelemental | Lightning Bolt, Whirling Gust |
+| earthcaller | Rock Shard, Earth Spike |
+| necromancer, duskdoomsayer, worgencaster | Shadow Bolt, Curse of Agony |
+| inquisitor, firebinder, succubus | Fire Blast, Flamestrike |
+| wyrmkin | Dragonfire Bolt, Dragon's Breath |
+| scalebane | Dragon's Breath, Lunge |
+| golemling, infernal | Inferno, Hurl Flame |
+| crusader, footpad, woodbandit, ironguard, gnome, vrykul, vrykulmaiden, lostone, tauren, worgen | Rush, Cleave |
+| bat, owl, hippogryph, wyvern | Dive, Wing Buffet |
+| strider, zhevra, mammoth, rhino | Trample, Stomp |
+| frostsaber | Pounce, Feral Rage |
+| borer | Burrowing Quake, Acid Spit |
+| giant, wargolem | Ground Slam, Lumbering Charge |
+| bogbeast, fencreeper | Entangling Roots, Regrowth |
 
 ## Rival adventurers
 **Out of the game for now** (Steve, 2026-12-23): `RIVAL.on` in `tuning.ts` is false, which also hides the ranks and their
@@ -2624,11 +2633,11 @@ All in `CHEST` (`src/engine/tuning.ts`).
 
 ## Mounts
 
-45 of them, in six kinds (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`), each bought once on the **Mounts** tab at any market and kept for good. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Any class or race may ride any of them.
+46 of them, in six kinds (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`), each bought once on the **Mounts** tab at any market and kept for good. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
 
 | | Needs | A mount costs | Speed |
 |---|---|---|---|
-| **Ordinary** (27) | Apprentice Riding: level 40, 2 gold, a Brown Horse with it | 50 silver | +60% |
+| **Ordinary** (28) | Apprentice Riding: level 40, 1 gold 50 silver | 50 silver | +60% |
 | **Swift** (18) | Journeyman Riding: level 60, 15 gold | 3 gold | +100% |
 
 | Kind | Ordinary | Swift |
@@ -2637,27 +2646,32 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Ram | White, Grey, Brown, Black, Frost | White, Grey, Brown |
 | Sabre | Striped Nightsabre, Spotted Frostsabre, Striped Frostsabre, Bengal Tiger | Frostsabre, Mistsabre, Stormsabre |
 | Mechanostrider | Red, Blue, Green, Unpainted | Green, White, Yellow |
-| Wolf | Timber, Brown, Black, Arctic | Timber, Brown, Grey |
-| Raptor | Violet, Emerald, Mottled Red, Orange | Violet, Olive, Orange |
+| Wolf | Timber, Dire, Brown, Black, Arctic | Timber, Brown, Grey |
+| Raptor | Violet, Emerald, Mottled Red, Turquoise | Blue, Olive, Orange |
 
-The ordinary ones wear a saddle, a cloth and a bridle; the swift ones stand a little taller in plate, barding and gems, in colours of their own. The speed is the mount's, so an ordinary one is still 60% once you can ride swift ones. A character who could already ride has the Brown Horse. The Hunter's or Warlock's pet keeps up with whichever you're on.
+All vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; the table and briefs are `mobs/mount_*/reference-brief.md` on the `models` branch). The swift ones stand a little taller, each kind in armour of its own:
+
+| Kind | Ordinary | Swift |
+|---|---|---|
+| Horse | A fleece-edged saddle on a blue cloth edged with gold | Steel on the face, neck, knees and hooves, bordered cloths, the legs bound |
+| Ram | A green cloth | A jewelled brow plate, and a lapped crest from the horns to the saddle |
+| Sabre | A ragged violet cloth, no bridle | A crested helm, and a great jewelled shield on each shoulder |
+| Mechanostrider | A bare seat on a boxy, bolted hull | Long curved fins and four great exhausts |
+| Wolf | A red seat on a pelt, no bridle | An iron mask, tusks, a spiked collar, bound shins |
+| Raptor | A leather saddle, reins in a loop | A hide mask with a fan of feathers, plates down to the tail, thigh guards |
+
+ The speed is the mount's, so an ordinary one is still 60% once you can ride swift ones. A character who could ride before there was a choice has the Brown Horse. The Hunter's or Warlock's pet keeps up with whichever you're on.
 
 ## Companions
 
 Small creatures that follow you for show (`src/engine/companions.ts`): kept for good by the character, one out at a time, summoned or dismissed under Collections → Companions. They don't fight, can't be hurt and give nothing. The first you get comes out by itself. (Not the Hunter's or Warlock's pet, which can be out beside one.)
 
-All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King, and how WoW gives one out settles how it's got here (`docs/companions.md` has all 163 of theirs):
+All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (`docs/companions.md` has all 163 of theirs), and all are got the same way: 1 kill in 400 of its own mob leaves it, until you have it.
 
-| In WoW | Here | Companions |
-|---|---|---|
-| Sold by a vendor | The market | From levels 1, 4, 8, 12, 16, 20, 24, 28, 32 and 40, for 2, 5, 10, 20, 40, 60, 80, 110, 150 and 250 silver: Bombay Cat, Tree Frog, Crimson Snake, Dun Morrogh Cub, Mullgore Hatchling, Durothar Scorpion, Great Horned Owl, Tirisfell Batling, Teldrasil Sproutling, Mechanopeep |
-| Dropped | A rare drop from its grown kind, 1.2% a kill, in its own zone | Whelps: Crimson Whelpling (The Wetlands), Emerald (Swamp of Sorrow, The Sunken Temple), Azure (Winterspring Vale), Dark (black whelps anywhere). Raptors: Razormaw Hatchling (The Wetlands), Leaping (The Barrens), Deviate (The Wailing Caves), Darting (Dustwallow Mire), Razzashi (Stranglethorne Vale), Ravasaur (Un'Gora Crater), Gundrak (Zul'Drakk). Lower Blackrock Spires: Worg Pup (worgs), Smoulderweb Hatchling (spiders). Sprite Darter Hatchling (faerie dragons anywhere), Disgusting Oozeling (oozes anywhere, 0.4%) |
-| Made by engineers | The same, from Gnomeragan's machines | Lil' Smoky, Crashin' Thrashin' Robot |
-| Fished up, or found inside something | Treasure chests: 5% hold one you haven't got, beside their item | Giant Sewer Rat, Strand Crawler, Magical Crawdad, Toothy, Cobra Hatchling, Frigid Frostling, Proto-Drake Whelp |
-| A gift, or the shop's or card game's | One for each kind of achievement | Murky (level 30), Hippogryph Hatchling (200 places discovered), Gryphon Hatchling (100 quests), Baby Blizzard Bear (10 bosses), Bananas (1,000 kills), Wind Rider Cub (100 camps cleared), Golden Pig (500 items picked up) |
-| The same, the grandest | Completing Nether Rift I, IV, VII and X (a harder one gives the easier ones' too) | Core Hound Pup, Spectral Tiger Cub, Frosty, Netherwhelp |
-
-A rare elite or a boss of the kind is ten times as likely to leave one. None is found twice.
+| From | Companions |
+|---|---|
+| Its mob, wherever it lives | Bombay Cat (panthers), Crimson Snake (adders), Cobra Hatchling (hooded serpents), Strand Crawler (crabs), Magical Crawdad (makrura), Toothy (crocolisks), Disgusting Oozeling (oozes), Sprite Darter Hatchling (faerie dragons), Dark Whelpling (black whelps), Frigid Frostling (ice elementals), Proto-Drake Whelp (protodrakes), Mechanopeep (Cogwing Sentries), Crashin' Thrashin' Robot (Gearspur Crawlers), Giant Sewer Rat (kobolds: no zone has rats), Murky (murlocs), Hippogryph Hatchling (hippogryphs), Gryphon Hatchling (gryphons), Bananas (gorillas), Wind Rider Cub (wyverns), Golden Pig (boars), Core Hound Pup (Cindermane Hounds), Spectral Tiger Cub (tigers) |
+| The same, only in the zone it's named for or WoW has it in | Dun Morrogh Cub (bears), Mullgore Hatchling (striders), Durothar Scorpion (scorpids), Tirisfell Batling (bats), Teldrasil: Great Horned Owl (owls) and Sproutling (treants). Tree Frog (the murlocs of Swamp of Sorrow: no zone has frogs). Whelps: Crimson Whelpling (The Wetlands), Emerald (Swamp of Sorrow, The Sunken Temple), Azure (Winterspring Vale), Frosty (Icecrown), and from black whelps Netherwhelp (Upper Blackrock Spires, till Outland is built). Winterspring Vale: Baby Blizzard Bear (bears). Raptors: Razormaw Hatchling (The Wetlands), Leaping (The Barrens), Deviate (The Wailing Caves), Darting (Dustwallow Mire), Razzashi (Stranglethorne Vale), Ravasaur (Un'Gora Crater), Gundrak (Zul'Drakk). Lower Blackrock Spires: Worg Pup (worgs), Smoulderweb Hatchling (spiders). Gnomeragan: Lil' Smoky (Nullbolt Enforcers) |
 
 ## Enemies
 | Enemy | Health | Hit | Wind-up | XP | Notes |
@@ -2983,6 +2997,13 @@ A rare elite or a boss of the kind is ten times as likely to leave one. None is 
 | Archavan the Stone Watcher | 1850 | 36 | 1.55 s | 60 | Winter's Grasp's guardian. **Stomp** (6.5 m all round, 1.3× a blow, 1.8 s to come, every 10 s); **Rock Shards** (a 1.8 s cast, 1.3×, every 8 s); **Crushing Leap** (from 6 m or further, 1.2×, every 14 s); **Berserk** (below 25%, 1.3× a blow and quicker). Blows can't be interrupted |
 | Princess Theradris | 1550 | 31 | 1.35 s | 60 | Maraudan's guardian. **Dust Field** (6 m all round, 1.3× a blow, 1.7 s to come, every 10 s); **Boulder** (a 2 s cast, 1.5×, every 11 s); **Mother's Children** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | Baron Rivendere | 1600 | 33 | 1.15 s | 60 | Strathholme Dead Side's guardian. **Ride Down** (from 5 m or further, 1.3×, every 11 s); **Unholy Aura** (5.5 m all round, 1.2× a blow, 1.6 s to come, every 12 s); **Shadow Bolt** (a 2 s cast, 1.4×, every 13 s); **Raise Dead** (4 run in at 65%, 35% health). Blows can't be interrupted |
+| The Fell Reaver | 1850 | 36 | 1.55 s | 60 | Hellfire Peninsular's guardian: **War Stomp**, **Belching Smog**, **Ground Tremor**, **Siren**. Blows can't be interrupted |
+| Boglasher | 1550 | 31 | 1.2 s | 60 | Zangermarsh's guardian: **Chained Lightning**, **Static Field**, **Trample**. Blows can't be interrupted |
+| Terrokk | 1600 | 33 | 1.05 s | 60 | Terokar Forest's guardian: **Shadow Bolt Volley**, **Cleave**, **Chosen One**, **Divine Shield**, **Skettis, to Me!**. Blows can't be interrupted |
+| Durne the Hungerer | 1850 | 36 | 1.5 s | 60 | Nagrande's guardian: **War Stomp**, **Charge**, **Decrepit Hunger**. Blows can't be interrupted |
+| Grullok | 1800 | 35 | 1.45 s | 60 | Blade's Edge's guardian: **Bone Crunch**, **Hurl Boulder**, **Grow**, **Feed Me!**. Blows can't be interrupted |
+| Dimensias the All-Devouring | 1700 | 34 | 1.35 s | 60 | Netherstorms's guardian: **Shadow Spiral**, **Shadow Vault**, **Feed on Them**, **Devour**. Blows can't be interrupted |
+| The Doomstrider | 1950 | 37 | 1.6 s | 60 | Shadowmoon Vale's guardian: **Overrun**, **Earthquake**, **Chain Lightning**, **Crush Armour**. Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
 | The Tyrant King | 1450 | 34 | 1.45 s | 60 | Un'Gora Crater's boss: the oldest devilsaur in the crater, a Tyrant Devilsaur drawn 6.2 m tall, a slow sweeping bite (4 m); two velociraptors rise with him. Can't be interrupted |

@@ -83,6 +83,21 @@ spawns the same way (`WOW_SET=northrend`, `scripts/wow-maps/northrend/`; data in
 | [Crystalsong Wood](zone-maps/crystalsong.jpg) | `crystalsong` | Crystalsong Forest | 60 | Dalaraan | moonwood | s Dragonsblight, e Zul'Drakk, n The Stormy Peaks, n Icecrowne |
 | [Winter's Grasp](zone-maps/wintergrasp.jpg) | `wintergrasp` | Wintergrasp | 60 | Valiance Camp | snow | e Dragonsblight |
 
+## Outland
+
+Steve, 2026-12-23, the same way (`WOW_SET=outland`, `scripts/wow-maps/outland/`; data in `src/engine/maps/outland.ts`). Each has its own
+scenery over its look (`src/engine/scenery.ts`).
+
+| Zone | Code | WoW's | Level | Settlement | Look | Ways out |
+|---|---|---|---|---|---|---|
+| [Hellfire Peninsular](zone-maps/hellfire.jpg) | `hellfire` | Hellfire Peninsula | 60 | Honour Hold | canyons | w Zangermarsh, s Terokar Forest |
+| [Zangermarsh](zone-maps/zangarmarsh.jpg) | `zangarmarsh` | Zangarmarsh | 60 | Cenarion Refuges | swamp | e Hellfire Peninsular, n Blades Edge Mountains, s Terokar Forest, s Nagrande |
+| [Terokar Forest](zone-maps/terokkar.jpg) | `terokkar` | Terokkar Forest | 60 | Allerian Strongholds | forest | n Hellfire Peninsular, n Zangermarsh, w Nagrande, e Shadowmoon Vale |
+| [Nagrande](zone-maps/nagrand.jpg) | `nagrand` | Nagrand | 60 | Telaarr | plains | n Zangermarsh, e Terokar Forest |
+| [Blades Edge Mountains](zone-maps/bladesedge.jpg) | `bladesedge` | Blade's Edge Mountains | 60 | Sylvanarr | canyons | s Zangermarsh, e Netherstorms |
+| [Netherstorms](zone-maps/netherstorm.jpg) | `netherstorm` | Netherstorm | 60 | Area 51 | canyons | w Blades Edge Mountains |
+| [Shadowmoon Vale](zone-maps/shadowmoon.jpg) | `shadowmoon` | Shadowmoon Valley | 60 | Wildhammer Strongholds | peaks | w Terokar Forest |
+
 ## Dungeons
 
 Zones like the rest: quests are taken to them from the board and they're flown to. Corridors and large rooms, wide and

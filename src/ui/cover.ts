@@ -430,6 +430,30 @@ const COVER: Partial<Record<string, Cover>> = {
     weights: { dune: 2.6, shells: 1, weed: 0.7, stones: 0.6 },
     perCell: 4.5,
   },
+  // Outland's: Hellfire's rust thorn-grass and red stones; the marsh's blue sedge and glowing caps; Terokkar's teal ferns and
+  // clover; Netherstorm's violet stones and shards; Shadowmoon's cinders glowing green.
+  hellfire: {
+    pieces: { dry: v => grass(v, 8, 0.4, '#3a140c', '#a85834', 0.22), stones: v => pebbles(v, 3, 0.11, '#4a1a10', '#9a4a34'), twigs: v => twigs(v, 6, 0.36, '#2a100c', '#6a3426', true) },
+    weights: { dry: 1.6, stones: 1.6, twigs: 0.6 }, perCell: 4.2,
+  },
+  zangarmarsh: {
+    pieces: { sedge: v => grass(v, 10, 0.5, '#10303c', '#4aa0a0', 0.18, 0.03), fern: v => fern(v, 6, 0.6, '#12384a', '#3c98b0'),
+      moss: v => rosette(v, 5, 0.1, '#164050', '#3c8a8c'), cap: v => mushrooms(v, 3, 0.17, '#40c0e8', '#b8d8e0', 0.6), orange: v => mushrooms(v + 3, 3, 0.15, '#e88838', '#e0d0b8', 0.35) },
+    weights: { sedge: 4, fern: 1.6, moss: 1.4, cap: 0.7, orange: 0.4 }, perCell: 7, cluster: ['cap', 'orange'],
+  },
+  terokkar: {
+    pieces: { grass: v => grass(v, 11, 0.5, '#123428', '#4c9478'), fern: v => fern(v, 7, 0.7, '#103428', '#3c8a70'), clover: v => rosette(v, 4, 0.08, '#1c5040', '#58a88a'),
+      pale: v => flowers(v, 3, 0.26, '#d8f0e8', '#90c8b8'), leaves: v => litter(v, 7, 0.15, ['#6a7a5a', '#4a6a58', '#8a8a68']), pebbles: v => pebbles(v, 3, 0.09, '#3c5048', '#7c9488') },
+    weights: { grass: 4, fern: 2.4, clover: 1.2, pale: 0.4, leaves: 0.8, pebbles: 0.3 }, perCell: 9, cluster: ['pale', 'fern'],
+  },
+  netherstorm: {
+    pieces: { stones: v => pebbles(v, 4, 0.12, '#2c1e4a', '#7c64ac'), shard: v => crystals(v, 3, 0.3, '#5a2a9a', '#e0a0ff'), tuft: v => grass(v, 7, 0.34, '#2a1c44', '#8a6cc0', 0.2) },
+    weights: { stones: 2, shard: 0.35, tuft: 0.7 }, perCell: 3.6,
+  },
+  shadowmoon: {
+    pieces: { cinders: v => pebbles(v, 4, 0.12, '#101412', '#2c342e', undefined, '#58f030'), stones: v => pebbles(v, 3, 0.1, '#161c18', '#4c564e'), grass: v => grass(v, 8, 0.36, '#141a14', '#5c6a50'), twigs: v => twigs(v, 3, 0.4, '#0c100c', '#2c342a') },
+    weights: { cinders: 0.8, stones: 1.6, grass: 1.4, twigs: 0.5 }, perCell: 4.2,
+  },
   // The cave: stones, moss, pale glowing toadstools and blue crystals.
   cave: {
     pieces: { stones: v => pebbles(v, 4, 0.1, '#2a2218', '#5a4a3a'), moss: v => rosette(v, 4, 0.08, '#1e2a14', '#465a2a'),
@@ -470,13 +494,13 @@ export function coverIn(seed: number, z: Zone, cx: number, cz: number): Placed[]
   if (z.kind === 'town' || (z.town && inTown(z.town, mid, 4))) return out;
   if (z.siteClear?.has(k) || z.siteCells.has(k)) return out;
   { const D = dressOf(z.kind); if (D && D.build !== 'rock' && !D.bare) return out; } // (a dungeon with a floor laid)
-  const dg = dungeonAt(z, mid), kind = dg ? (dg.farm?.cells.has(k) && COVER[`${dg.kind}_farm`] ? `${dg.kind}_farm` : dg.alt?.has(k) && COVER[`${dg.kind}_alt`] ? `${dg.kind}_alt` : dg.kind) : z.dungeons[0]?.kind ?? 'forest', C = COVER[kind];
+  const dg = dungeonAt(z, mid), kind = dg ? (dg.farm?.cells.has(k) && COVER[`${dg.kind}_farm`] ? `${dg.kind}_farm` : dg.alt?.has(k) && COVER[`${dg.kind}_alt`] ? `${dg.kind}_alt` : COVER[dg.zone] ? dg.zone : dg.kind) : z.dungeons[0]?.kind ?? 'forest', C = COVER[kind];
   if (!C || (!dg && z.dungeons[0]?.hall)) return out; // (nothing grows on the drop round built halls)
   if (dg && (!dg.open.has(k) || dg.lava.has(k) || dg.built.has(k) || dg.road?.has(k))) return out; // (nor on a zone's roads)
   let n = 0;
   const r = () => hash(seed, cx, cz, n++);
   if (dg?.water.has(k)) {
-    if (kind === 'swamp' && r() < 0.45) out.push({ kind: 'swamp', name: '_lily', v: Math.floor(r() * VARIANTS), x: x0 + 0.5 + r() * 3, z: z0 + 0.5 + r() * 3, rot: r() * 6.28, scale: 0.9 + r() * 0.4, tint: 0.9 + r() * 0.2 });
+    if (dg.kind === 'swamp' && r() < 0.45) out.push({ kind: 'swamp', name: '_lily', v: Math.floor(r() * VARIANTS), x: x0 + 0.5 + r() * 3, z: z0 + 0.5 + r() * 3, rot: r() * 6.28, scale: 0.9 + r() * 0.4, tint: 0.9 + r() * 0.2 });
     return out;
   }
   if (z.ruins.r && Math.hypot(mid.x - z.ruins.x, mid.z - z.ruins.z) < z.ruins.r + 2) return out;

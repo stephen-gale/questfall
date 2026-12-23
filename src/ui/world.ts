@@ -15,6 +15,8 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { cobbleTile, cobbleStones, paintGround, grainFloor, soilTile } from './ground';
 import { CoverView } from './cover';
+import { FAR_LOOK } from './farLooks';
+import type { ZoneKind } from '../engine/world';
 import { effects, windOf, windy } from './gfx';
 import { heightAt } from './terrain';
 import { Pool, tiles, type Eye } from './cull';
@@ -529,8 +531,8 @@ function dirtSheet(t: Town, kind: string, zoneRoads?: Set<string>): THREE.Mesh {
   const earth = soilTile().clone(); earth.repeat.set(W / 3, H / 3); earth.needsUpdate = true;
   // (The soil tile is brown; tinted toward the zone's own road colour, so the desert's paths are sand and the
   // snowfields' slush.)
-  const avg = new THREE.Color('#7a6044'), road = new THREE.Color(ROAD[kind] ?? '#8a7450');
-  const tint = new THREE.Color(Math.min(1.6, road.r / avg.r), Math.min(1.6, road.g / avg.g), Math.min(1.6, road.b / avg.b));
+  const avg = new THREE.Color('#7a6044'), far = FAR_LOOK[kind as ZoneKind], road = new THREE.Color(far?.road ?? ROAD[kind] ?? '#8a7450');
+  const most = far ? 4 : 1.6, tint = new THREE.Color(Math.min(most, road.r / avg.r), Math.min(most, road.g / avg.g), Math.min(most, road.b / avg.b)).multiplyScalar(far ? 0.5 : 1); // (a far zone's blue or violet needs more of the brown tile's blue)
   const geo = new THREE.PlaneGeometry(W, H, Math.round(W / 2), Math.round(H / 2));
   geo.rotateX(-Math.PI / 2); geo.translate(t.x, 0, t.z);
   const gp = geo.getAttribute('position');
@@ -580,7 +582,7 @@ export class WorldView {
     this.group.add(this.cover.group);
     const mat = new THREE.MeshLambertMaterial({ map: groundTexture(seed) });
     // (Past the zone's own floor, its country goes on in its own colour: green hills stood behind the desert's rocks, seen from behind him.)
-    const dg0 = zone(seed).dungeons[0], past = dg0 && FLOORS[dg0.kind];
+    const dg0 = zone(seed).dungeons[0], past = dg0 && (FAR_LOOK[dg0.zone]?.floor ?? FLOORS[dg0.kind]);
     paintGround(mat, past && new THREE.Color(past[0]).lerp(new THREE.Color(past[1]), 0.5)); // (painted grass and soil up close: ground.ts)
     // The ground, rolling (terrain.ts): a 2 m grid lifted here, with its normals, so the hills catch the light (its own
     // shader isn't lifted again: it doesn't hand on to the terrain's).
@@ -614,7 +616,8 @@ export class WorldView {
       const s = small.getContext('2d')!;
       // (Each area's rock, then its open ground: the swamp brown mud, the peaks dark ash, the haunted woods dead leaf
       // litter, the plains bright grass, the jungle a mossy floor.)
-      const FLOOR = { ...FLOORS };
+      const own = FAR_LOOK[dg.zone], FLOOR = { ...FLOORS }, road = own?.road ?? ROAD[dg.kind];
+      if (own) FLOOR[dg.kind] = own.floor;
       if (dg.hall) FLOOR[dg.kind] = ['#0c0c10', '#26262a']; // (built halls: black past their walls)
       s.fillStyle = FLOOR[dg.kind][0]; s.fillRect(0, 0, small.width, small.height);
       // (The zone's second country, `Cave.alt`, in its own colours: the plains' highlands a darker moorland green, the
@@ -636,7 +639,7 @@ export class WorldView {
         }
         // (Roads: the zone's ground trodden paler, or darker where it's soft.)
         const ALT_ROAD: Record<string, string> = { plains: '#7e7c5a', canyons: '#a8a294' };
-        for (const k of dg.road ?? []) { s.fillStyle = alt && dg.alt!.has(k) ? ALT_ROAD[dg.kind] : ROAD[dg.kind] ?? '#a08a66'; dot(k, 0.85); }
+        for (const k of dg.road ?? []) { s.fillStyle = alt && dg.alt!.has(k) ? ALT_ROAD[dg.kind] : road ?? '#a08a66'; dot(k, 0.85); }
       }
       const c = document.createElement('canvas'); c.width = W * PX; c.height = H * PX;
       const g = c.getContext('2d')!;
@@ -654,7 +657,7 @@ export class WorldView {
         for (let k = 0; k < fp.count; k++) { fp.setY(k, heightAt(fp.getX(k) + ox, fp.getZ(k) + oz)); uv.setXY(k, 0.5 + fp.getX(k) / Wm, 0.5 - fp.getZ(k) / Hm); }
         fgeo.computeVertexNormals(); }
       const fmat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.004 });
-      grainFloor(fmat, dg.kind, FLOOR[dg.kind][1], ROAD[dg.kind]);
+      grainFloor(fmat, dg.kind, FLOOR[dg.kind][1], road);
       // (over the forest's ground; the crypt's tiles are lifted over it, so they don't flicker against it)
       let floor = tiles(fgeo, W * 2 + BLEND, H * 2 + BLEND);
       // (A hall's stands over a drop: only the ground under its cells, and what goes down past them.)

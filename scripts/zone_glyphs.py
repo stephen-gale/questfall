@@ -66,6 +66,14 @@ ZONES = {
   'icecrown': 'lorc/skull-mask',
   'crystalsong': 'lorc/floating-crystal',
   'wintergrasp': 'delapouite/siege-tower',
+  # Outland's
+  'hellfire': 'lorc/magic-portal',
+  'zangarmarsh': 'delapouite/mushrooms-cluster',
+  'terokkar': 'lorc/raven',
+  'nagrand': 'delapouite/floating-platforms',
+  'bladesedge': 'delapouite/ogre',
+  'netherstorm': 'lorc/rolling-energy',
+  'shadowmoon': 'lorc/volcano',
 }
 
 def absolute(d):

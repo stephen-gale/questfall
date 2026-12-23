@@ -12,6 +12,7 @@
 // All drawn behind everything (first, no depth), following the camera so it never gets any nearer: three draws and
 // a few thousand vertices. The skyline of a zone is the same every visit (seeded by the zone, not the run). Colours
 // are worked out once per zone, graded with the zone's colour grade, so they sit with the rest of the world.
+import { FAR_LOOK } from './farLooks';
 import * as THREE from 'three';
 import type { DungeonKind, ZoneKind } from '../engine/world';
 import { gradeColour } from './gfx';
@@ -337,7 +338,8 @@ export class Sky {
     const key = `${cast?.getHex()}:${zoneKind}:${light}:${fog.getHex()}:${horizon.getHex()}`;
     if (key === this.key) return;
     this.key = key;
-    const def = SKY[light], rings = zoneKind === 'town' ? CITY : def.rings, g = (hex: number) => { const c = gradeColour(new THREE.Color(hex)); return cast ? c.lerp(cast, 0.6) : c; };
+    const far = FAR_LOOK[zoneKind]?.sky, def: SkyDef = { ...SKY[light], ...(far && { zenith: far.zenith, cloud: far.cloud, glow: far.glow, stars: far.stars, moon: far.moon }) };
+    const land = far?.land, rings = zoneKind === 'town' ? CITY : land !== undefined ? def.rings.map(r => ({ ...r, land })) : def.rings, g = (hex: number) => { const c = gradeColour(new THREE.Color(hex)); return cast ? c.lerp(cast, 0.6) : c; };
     const u = this.u;
     u.uHorizon.value.copy(horizon); u.uZenith.value.copy(g(def.zenith)); u.uCloud.value.copy(g(def.cloud)); u.uGlow.value.copy(g(def.glow));
     u.uCover.value = def.cover; u.uShade.value = def.shade; u.uStars.value = def.stars ? 1 : 0; u.uMoonOn.value = def.moon ? 1 : 0;

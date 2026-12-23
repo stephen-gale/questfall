@@ -8,7 +8,7 @@
 #   gnomebot     the Nullbolt Enforcer (Arcane Nullifiers, Techbot): a barrel-chested steel walker, one yellow lamp for a
 #                face under a peaked brow, pipes over its shoulders, two pincer arms and two small ones, boiler boots
 #
-#   python scripts/blender/gnomebots.py <KayKit Adventurers dir> <out dir> gnometank|gnomestrider|gnomebot
+#   python scripts/blender/gnomebots.py <KayKit Adventurers dir> <out dir> gnometank|gnomestrider|gnomebot|mountstrider
 # writes <out>/<form>.glb, .blend and _texture.png. (Briefs: mobs/<form>/reference-brief.md, models branch.) The bot is
 # on KayKit's Barbarian rig and plays the Adventurers' clips; the other two have their own rigs and five clips.
 import bpy, math, sys, os
@@ -52,6 +52,60 @@ def pipe(a, b, r, bone):
     a, b = V(a), V(b); drum(a, b, r * 0.9, r, PIPE, bone, sides=9, hollow=True); d = (b - a).normalized(); u, w = K.frame(d)
     for j in range(3):
         for k in range(4): q = TAU * (k + 0.5 * (j % 2)) / 4; o = u * math.cos(q) + w * math.sin(q); ball(a.lerp(b, 0.3 + 0.2 * j) + o * r * 0.9, r * 0.24, DARK, bone, seg=6, rings=4)
+
+def plates(secs, pid, bone, lift=0.022, gap=0.05, skip=()):
+    """A hull of bolted panels: eight-sided sections (y, z, half width, half height, chamfer 0..1) along it, dark in the seams."""
+    ring = lambda q: [V((x * q[2], q[0], q[1] + z * q[3])) for x, z in ((-q[4], -1), (q[4], -1), (1, -q[4]), (1, q[4]), (q[4], 1), (-q[4], 1), (-1, q[4]), (-1, -q[4]))]
+    R = [ring(q) for q in secs]; n = len(R)
+    P.add([v for r in R for v in r], [(i * 8 + k, i * 8 + (k + 1) % 8, i * 8 + 8 + (k + 1) % 8, i * 8 + 8 + k) for i in range(n - 1) for k in range(8)] + [tuple(range(8))[::-1], tuple(range(n * 8 - 8, n * 8))], DARK, 0.3, bone)
+    for i in range(n - 1):
+        mid = V((0, (secs[i][0] + secs[i + 1][0]) / 2, (secs[i][1] + secs[i + 1][1]) / 2))
+        for k in range(8):
+            if k in skip: continue
+            q = [R[i][k], R[i][(k + 1) % 8], R[i + 1][(k + 1) % 8], R[i + 1][k]]; c = sum(q, V((0, 0, 0))) / 4; nn = (q[2] - q[0]).cross(q[3] - q[1])
+            if nn.length < 1e-5: continue
+            nn = nn.normalized() * (1 if nn.dot(c - mid) > 0 else -1); sz = min((q[1] - q[0]).length, (q[2] - q[1]).length); e = min(gap, sz * 0.4)
+            inn = lambda v, m: v + (c - v) * min(0.45, m / max((c - v).length, 1e-4))
+            P.add([inn(v, e * 0.3) for v in q] + [inn(v, e) + nn * lift for v in q], [(4, 5, 6, 7)] + [(j, (j + 1) % 4, 4 + (j + 1) % 4, 4 + j) for j in range(4)], pid, [0.35] * 4 + [0.75] * 4, bone)
+
+def mountstrider():
+    """The mechanostrider you ride (reference: mobs/mount_strider/reference-brief.md): a slab-sided hull of bolted panels, a
+    thick ribbed neck, a broad flat bill under a peaked visor, hexagonal joints, three flared perforated pipes for a tail."""
+    H, h = 'hips', 'head'
+    plates([(-0.56, 1.5, 0.15, 0.17, 0.5), (-0.4, 1.4, 0.3, 0.33, 0.5), (0.02, 1.4, 0.37, 0.37, 0.5), (0.38, 1.49, 0.29, 0.27, 0.5), (0.54, 1.54, 0.18, 0.15, 0.5)], HULL, H)
+    for s in (1, -1):
+        for y, z in ((-0.3, 1.62), (-0.3, 1.24), (0.0, 1.66), (0.0, 1.2), (0.28, 1.66), (0.28, 1.34)): ball(((0.35 - abs(y) * 0.12) * s, y, z), 0.026, BRASS, H, 5, 3, g=1)
+    # the neck: broad ribs, wide at the chest
+    for b, a, c, r0, r1 in (('neck_0', (0, -0.38, 1.42), (0, -0.62, 1.86), 0.215, 0.165), ('neck_1', (0, -0.62, 1.86), (0, -0.66, 2.27), 0.165, 0.135)):
+        a, c = V(a), V(c); drum(a, c, r0 * 0.82, r1 * 0.82, DARK, b, 12)
+        for k in range(5): t = k / 5; drum(a.lerp(c, t), a.lerp(c, t + 0.19), r0 + (r1 - r0) * t, r0 + (r1 - r0) * (t + 0.1), PIPE, b, 11, bev=0.32)
+    # the head: a blunt skull running into a flat bill, the visor over it to a peak, a great lens each side, a fin swept back
+    plates([(-0.46, 2.38, 0.1, 0.1, 0.5), (-0.56, 2.39, 0.19, 0.165, 0.5), (-0.84, 2.39, 0.2, 0.15, 0.5), (-1.02, 2.345, 0.17, 0.075, 0.5), (-1.3, 2.31, 0.12, 0.035, 0.5)], HULL, h, 0.016, 0.03)
+    plates([(-0.6, 2.235, 0.13, 0.05, 0.5), (-0.98, 2.24, 0.13, 0.04, 0.5), (-1.2, 2.255, 0.08, 0.022, 0.5)], PIPE, h, 0.01, 0.02)
+    plates([(-0.52, 2.56, 0.17, 0.025, 0.7), (-0.76, 2.545, 0.27, 0.03, 0.7), (-0.98, 2.49, 0.23, 0.025, 0.7), (-1.24, 2.41, 0.07, 0.015, 0.7)], HULL, h, 0.012, 0.025)
+    for s in (1, -1): lamp((0.185 * s, -0.78, 2.425), (0.9 * s, -0.42, 0.08), 0.092, h); drum((0.17 * s, -0.57, 2.34), (0.225 * s, -0.57, 2.34), 0.06, 0.05, STEEL, h, 6)
+    K.tongue(P, V((0, -0.62, 2.55)), V((0, 0.75, 0.75)), 0.26, 0.075, HULL, h, bend=V((0, 1, -0.2)), bendk=0.6, sides=7, rings=5, flat=0.35, profile=lambda t: 1 - t ** 1.4)
+    # the tail
+    for a, L, up in ((-0.42, 0.74, 0.42), (0, 0.86, 0.62), (0.42, 0.74, 0.42)):
+        b0 = V((0.13 * math.sin(a) * 2, 0.42, 1.52)); d = V((math.sin(a), math.cos(a), up)).normalized(); e = b0 + d * L; u, w = K.frame(d)
+        drum(b0, e, 0.07, 0.125, PIPE, 'tail', 12, bev=0.1, hollow=True)
+        for j in range(4):
+            for k in range(5): q = TAU * (k + 0.5 * (j % 2)) / 5; t = 0.3 + 0.18 * j; ball(b0.lerp(e, t) + (u * math.cos(q) + w * math.sin(q)) * (0.07 + 0.055 * t - 0.006), 0.021, DARK, 'tail', 4, 3)
+    box((0, 0.46, 1.52), (0.34, 0.16, 0.24), STEEL, 'tail', 0.04)
+    def beam(a, b, wd, dp, pid, bone, k=0.0):
+        a, b = V(a), V(b); d = b - a; box((a + b) / 2, (wd, dp, d.length + k), pid, bone, 0.022, rot=V((0, 0, 1)).rotation_difference(d.normalized()))
+    def hexjoint(c, r, w, bone, s): drum((c.x - w, c.y, c.z), (c.x + w, c.y, c.z), r, r, STEEL, bone, 6, bev=0.22); drum((c.x + w * s * 0.9, c.y, c.z), (c.x + (w + 0.045) * s, c.y, c.z), r * 0.55, r * 0.48, HULL, bone, 6, bev=0.2)
+    for s, n in ((1, 'L'), (-1, 'R')):
+        p, k, q, f = (V(((x[0] + 0.05) * s, x[1], x[2])) for x in ((0.27, 0.06, 1.28), (0.31, -0.16, 0.86), (0.31, 0.2, 0.46), (0.31, 0.02, 0.09))); a, b, c, d = (f'{x}.{n}' for x in ('thigh', 'shin', 'foot', 'toes'))
+        drum((0.2 * s, p.y, p.z), p, 0.1, 0.1, DARK, H, 10)
+        hexjoint(p, 0.165, 0.09, a, s); beam(p, k, 0.13, 0.17, STEEL, a, -0.1); hexjoint(k, 0.135, 0.085, b, s)
+        beam(k, q, 0.075, 0.09, STEEL, b); hexjoint(q, 0.115, 0.08, c, s); beam(q, f, 0.11, 0.12, STEEL, c, -0.04)
+        o = V((0, 0.085, 0.02)); drum(k.lerp(q, 0.2) - o, k.lerp(q, 0.85) - o, 0.03, 0.03, DARK, b, 7)
+        for t in (0.26, 0.4, 0.54, 0.68): drum(k.lerp(q, t) - o, k.lerp(q, t + 0.07) - o, 0.055, 0.055, PIPE, b, 9)
+        hexjoint(f + V((0, 0, 0.03)), 0.1, 0.09, d, s)
+        for ang, L, wd in ((-0.48, 0.34, 0.13), (0, 0.42, 0.15), (0.48, 0.34, 0.13), (math.pi, 0.24, 0.13)):
+            e = V((math.sin(ang), -math.cos(ang), -0.1)).normalized(); rot = V((0, 0, 1)).rotation_difference(e); g0 = f + V((0, 0, 0.0))
+            rot = rot @ Quaternion(V((0, 0, 1)), 0) ; box(g0 + e * (0.07 + L * 0.3), (0.12, wd, L * 0.6) if abs(e.x) > 0.9 else (wd, 0.12, L * 0.6), PIPE, d, 0.02, rot=rot); box(g0 + e * (0.07 + L * 0.82), (wd, 0.11, L * 0.55), TRIM, d, 0.02, (0.4, 0.25), rot=rot)
 
 def make_rig(bones):
     bpy.ops.wm.read_factory_settings(use_empty=True); K.scene = bpy.context.scene; K.OUT = OUT
@@ -120,35 +174,37 @@ if FORM == 'gnometank':
     CLIPS = [('Idle', 48, idle), ('Run', 16, run), ('Slam', 24, hit_), ('Hit', 12, hurt), ('Death', 28, death)]
 
 # =====================================================================================================================
-elif FORM == 'gnomestrider':
+elif FORM in ('gnomestrider', 'mountstrider'):
     HIP, KN, HK, FT = (0.27, 0.06, 1.28), (0.31, -0.16, 0.86), (0.31, 0.2, 0.46), (0.31, 0.02, 0.09)
     N = [(0, -0.42, 1.5), (0, -0.62, 1.86), (0, -0.66, 2.25)]
     rig = make_rig([('root', (0, 0, 0), (0, 0.3, 0), None), ('hips', (0, 0, 1.35), (0, -0.4, 1.4), 'root'), ('neck_0', N[0], N[1], 'hips'), ('neck_1', N[1], N[2], 'neck_0'), ('head', N[2], (0, -1.1, 2.3), 'neck_1'), ('tail', (0, 0.42, 1.5), (0, 0.9, 1.8), 'hips')]
                    + mirror([('thigh', HIP, KN, 'hips'), ('shin', KN, HK, 'thigh'), ('foot', HK, FT, 'shin'), ('toes', FT, (0.31, -0.25, 0.04), 'foot')]))
-    H = 'hips'; tilt = Quaternion(V((1, 0, 0)), rad(-12))
-    # the hull: a riveted egg in red plates, a brass keel, a saddle ridge
-    ball((0, 0.02, 1.42), (0.37, 0.58, 0.36), HULL, H, 18, 12, rot=tilt); ball((0, -0.02, 1.28), (0.27, 0.46, 0.3), STEEL, H, 14, 9, rot=tilt)
-    for y, r, z in ((-0.26, 0.335, 1.47), (0.05, 0.378, 1.415), (0.34, 0.3, 1.35)): ax = tilt @ V((0, 1, 0)); c = V((0, y, z)); drum(c - ax * 0.028, c + ax * 0.028, r, r, BRASS, H, 18, bev=0.05); rivets(c, ax, r, 10, H, 0.022, 0.3)
-    drum((0, -0.34, 1.46), (0, -0.52, 1.62), 0.2, 0.15, BRASS, H, 12); box((0, 0.1, 1.79), (0.2, 0.5, 0.09), DARK, H, 0.03)
-    for s in (1, -1): drum((0.3 * s, 0.05, 1.3), (0.46 * s, 0.05, 1.3), 0.19, 0.16, STEEL, H, 14); drum((0.44 * s, 0.05, 1.3), (0.5 * s, 0.05, 1.3), 0.08, 0.06, BRASS, H, 8)
-    # the neck: steel rings on a dark hose, bending
-    for b, (a, c) in (('neck_0', N[:2]), ('neck_1', N[1:])):
-        a, c = V(a), V(c); drum(a - (c - a) * 0.08, c + (c - a) * 0.06, 0.095, 0.09, DARK, b, 10)
-        for k in range(4): drum(a.lerp(c, 0.02 + 0.25 * k), a.lerp(c, 0.17 + 0.25 * k), 0.142 - 0.006 * k - (0.02 if b == 'neck_1' else 0), 0.138 - 0.006 * k - (0.02 if b == 'neck_1' else 0), STEEL, b, 12, bev=0.3)
-    # the head: a helmet, two great lamps, a long two-part beak, a brass crest
-    h = 'head'; ball((0, -0.7, 2.36), (0.18, 0.25, 0.17), HULL, h, 14, 10); drum((0, -0.88, 2.33), (0, -0.95, 2.32), 0.15, 0.13, BRASS, h, 12)
-    K.tongue(P, V((0, -0.93, 2.34)), V((0, -1, -0.08)), 0.5, 0.115, BRASS, h, bend=V((0, 0, -1)), bendk=0.35, sides=8, rings=6, flat=0.75, profile=lambda t: 1 - t ** 1.6); K.tongue(P, V((0, -0.93, 2.25)), V((0, -1, -0.12)), 0.36, 0.085, STEEL, h, sides=8, rings=5, flat=0.5, profile=lambda t: 1 - t ** 1.6)
-    for s in (1, -1): lamp((0.15 * s, -0.78, 2.45), (0.72 * s, -0.68, 0.2), 0.115, h); drum((0.12 * s, -0.55, 2.3), (0.2 * s, -0.55, 2.3), 0.07, 0.06, STEEL, h, 9)
-    for k in range(3): box((0, -0.68 + 0.13 * k, 2.55 - 0.03 * k), (0.035, 0.12, 0.17 - 0.03 * k), BRASS, h, 0.012, (1, 0.45), rot=Quaternion(V((1, 0, 0)), -0.4))
-    # the tail: five exhausts in a fan
-    for a, L, z in ((-0.7, 0.55, 0.16), (-0.35, 0.68, 0.3), (0, 0.72, 0.36), (0.35, 0.68, 0.3), (0.7, 0.55, 0.16)): b0 = V((0.2 * math.sin(a), 0.42, 1.45)); pipe(b0, b0 + V((math.sin(a) * 0.75, 0.8, z * 1.4)).normalized() * L, 0.085, 'tail')
-    ball((0, 0.44, 1.44), (0.24, 0.14, 0.17), STEEL, 'tail', 12, 8)
-    for s, n in ((1, 'L'), (-1, 'R')):
-        p, k, q, f = (V((x[0] * s, x[1], x[2])) for x in (HIP, KN, HK, FT)); a, b, c, d = (f'{x}.{n}' for x in ('thigh', 'shin', 'foot', 'toes'))
-        ball(p, 0.13, BRASS, a); drum(p, k, 0.14, 0.1, HULL, a, 11); ball(k, 0.12, BRASS, b); drum(k, q, 0.065, 0.06, STEEL, b, 9); ball(q, 0.105, BRASS, c); drum(q, f, 0.075, 0.065, STEEL, c, 9)
-        for t in (0.25, 0.4, 0.55, 0.7): drum(k.lerp(q, t), k.lerp(q, t + 0.07), 0.095, 0.095, PIPE, b, 9)      # the spring
-        ball(f, (0.12, 0.12, 0.085), HULL, d)
-        for ang, L in ((-0.5, 0.3), (0, 0.36), (0.5, 0.3), (math.pi, 0.2)): e = V((math.sin(ang) * s, -math.cos(ang), 0)); drum(f - V((0, 0, 0.015)), f + e * L * 0.6 - V((0, 0, 0.03)), 0.065, 0.06, STEEL, d, 8); spike(f + e * L * 0.5 - V((0, 0, 0.02)), f + e * L * 1.05 - V((0, 0, 0.07)), 0.07, BRASS, d)
+    if FORM == 'mountstrider': mountstrider()
+    else:
+        H = 'hips'; tilt = Quaternion(V((1, 0, 0)), rad(-12))
+        # the hull: a riveted egg in red plates, a brass keel, a saddle ridge
+        ball((0, 0.02, 1.42), (0.37, 0.58, 0.36), HULL, H, 18, 12, rot=tilt); ball((0, -0.02, 1.28), (0.27, 0.46, 0.3), STEEL, H, 14, 9, rot=tilt)
+        for y, r, z in ((-0.26, 0.335, 1.47), (0.05, 0.378, 1.415), (0.34, 0.3, 1.35)): ax = tilt @ V((0, 1, 0)); c = V((0, y, z)); drum(c - ax * 0.028, c + ax * 0.028, r, r, BRASS, H, 18, bev=0.05); rivets(c, ax, r, 10, H, 0.022, 0.3)
+        drum((0, -0.34, 1.46), (0, -0.52, 1.62), 0.2, 0.15, BRASS, H, 12); box((0, 0.1, 1.79), (0.2, 0.5, 0.09), DARK, H, 0.03)
+        for s in (1, -1): drum((0.3 * s, 0.05, 1.3), (0.46 * s, 0.05, 1.3), 0.19, 0.16, STEEL, H, 14); drum((0.44 * s, 0.05, 1.3), (0.5 * s, 0.05, 1.3), 0.08, 0.06, BRASS, H, 8)
+        # the neck: steel rings on a dark hose, bending
+        for b, (a, c) in (('neck_0', N[:2]), ('neck_1', N[1:])):
+            a, c = V(a), V(c); drum(a - (c - a) * 0.08, c + (c - a) * 0.06, 0.095, 0.09, DARK, b, 10)
+            for k in range(4): drum(a.lerp(c, 0.02 + 0.25 * k), a.lerp(c, 0.17 + 0.25 * k), 0.142 - 0.006 * k - (0.02 if b == 'neck_1' else 0), 0.138 - 0.006 * k - (0.02 if b == 'neck_1' else 0), STEEL, b, 12, bev=0.3)
+        # the head: a helmet, two great lamps, a long two-part beak, a brass crest
+        h = 'head'; ball((0, -0.7, 2.36), (0.18, 0.25, 0.17), HULL, h, 14, 10); drum((0, -0.88, 2.33), (0, -0.95, 2.32), 0.15, 0.13, BRASS, h, 12)
+        K.tongue(P, V((0, -0.93, 2.34)), V((0, -1, -0.08)), 0.5, 0.115, BRASS, h, bend=V((0, 0, -1)), bendk=0.35, sides=8, rings=6, flat=0.75, profile=lambda t: 1 - t ** 1.6); K.tongue(P, V((0, -0.93, 2.25)), V((0, -1, -0.12)), 0.36, 0.085, STEEL, h, sides=8, rings=5, flat=0.5, profile=lambda t: 1 - t ** 1.6)
+        for s in (1, -1): lamp((0.15 * s, -0.78, 2.45), (0.72 * s, -0.68, 0.2), 0.115, h); drum((0.12 * s, -0.55, 2.3), (0.2 * s, -0.55, 2.3), 0.07, 0.06, STEEL, h, 9)
+        for k in range(3): box((0, -0.68 + 0.13 * k, 2.55 - 0.03 * k), (0.035, 0.12, 0.17 - 0.03 * k), BRASS, h, 0.012, (1, 0.45), rot=Quaternion(V((1, 0, 0)), -0.4))
+        # the tail: five exhausts in a fan
+        for a, L, z in ((-0.7, 0.55, 0.16), (-0.35, 0.68, 0.3), (0, 0.72, 0.36), (0.35, 0.68, 0.3), (0.7, 0.55, 0.16)): b0 = V((0.2 * math.sin(a), 0.42, 1.45)); pipe(b0, b0 + V((math.sin(a) * 0.75, 0.8, z * 1.4)).normalized() * L, 0.085, 'tail')
+        ball((0, 0.44, 1.44), (0.24, 0.14, 0.17), STEEL, 'tail', 12, 8)
+        for s, n in ((1, 'L'), (-1, 'R')):
+            p, k, q, f = (V((x[0] * s, x[1], x[2])) for x in (HIP, KN, HK, FT)); a, b, c, d = (f'{x}.{n}' for x in ('thigh', 'shin', 'foot', 'toes'))
+            ball(p, 0.13, BRASS, a); drum(p, k, 0.14, 0.1, HULL, a, 11); ball(k, 0.12, BRASS, b); drum(k, q, 0.065, 0.06, STEEL, b, 9); ball(q, 0.105, BRASS, c); drum(q, f, 0.075, 0.065, STEEL, c, 9)
+            for t in (0.25, 0.4, 0.55, 0.7): drum(k.lerp(q, t), k.lerp(q, t + 0.07), 0.095, 0.095, PIPE, b, 9)      # the spring
+            ball(f, (0.12, 0.12, 0.085), HULL, d)
+            for ang, L in ((-0.5, 0.3), (0, 0.36), (0.5, 0.3), (math.pi, 0.2)): e = V((math.sin(ang) * s, -math.cos(ang), 0)); drum(f - V((0, 0, 0.015)), f + e * L * 0.6 - V((0, 0, 0.03)), 0.065, 0.06, STEEL, d, 8); spike(f + e * L * 0.5 - V((0, 0, 0.02)), f + e * L * 1.05 - V((0, 0, 0.07)), 0.07, BRASS, d)
     def legs(fn):
         d = {}
         for s, X in (('L', 1), ('R', -1)):
@@ -201,23 +257,28 @@ else:
         for q in (-0.1, 0, 0.1): ball((f.x + 0.02 * s + q, f.y - 0.335, 0.075), 0.026, BRASS, f'foot.{x}', 6, 4, g=1)
 
 obj = P.build(); print('TRIS', K.tris(obj)); K.POS = 0.16
-def paint(B, coat=None):
+def paint(B, coat=None, toe=None):
     pid, g, pos, nrm, ao = B['pid'], B['grad'][..., None], B['pos'], B['nrm'], B['ao'][..., None]
     up = nrm[..., 2:3]; n1 = fbm(pos, 4.0, 3, 1)[..., None]; n2 = fbm(pos, 14.0, 2, 2)[..., None]; n3 = fbm(pos * np.array([4, 4, 0.7], np.float32), 6.0, 2, 3)[..., None]
     lit = np.clip(0.42 + 0.3 * up + (n3 - 0.5) * 0.5 + (g - 0.5) * 0.35, 0, 1) * (0.45 + 0.55 * ss(0.05, 0.9, ao))
     ramp = lambda d, m, l: np.where(lit < 0.5, mix(d, m, ss(0, 0.5, lit)), mix(m, l, ss(0.5, 1.0, lit)))
-    hull = {'gnometank': (rgb(22, 62, 20), rgb(78, 150, 40), rgb(186, 224, 96)), 'gnomestrider': (rgb(84, 14, 12), rgb(190, 46, 28), rgb(255, 136, 84)), 'gnomebot': (rgb(24, 28, 42), rgb(78, 88, 108), rgb(158, 170, 184))}[FORM] if coat is None else coat
+    hull = {'gnometank': (rgb(22, 62, 20), rgb(78, 150, 40), rgb(186, 224, 96)), 'gnomestrider': (rgb(84, 14, 12), rgb(190, 46, 28), rgb(255, 136, 84)), 'gnomebot': (rgb(24, 28, 42), rgb(78, 88, 108), rgb(158, 170, 184)), 'mountstrider': (rgb(96, 24, 14), rgb(196, 62, 34), rgb(246, 150, 92))}[FORM] if coat is None else coat
     steel = ramp(rgb(28, 32, 42), rgb(86, 94, 108), rgb(176, 186, 194)); body = ramp(*hull)
     rust = rgb(126, 66, 32); body = mix(body, steel, ss(0.66, 0.74, n2 * 0.7 + (g - 0.5) * 0.3 + 0.12) * 0.8); body = mix(body, rust * (0.7 + 0.6 * n1), ss(0.58, 0.72, n1) * 0.4 * ss(0.95, 0.4, ao) + ss(0.62, 0.75, n1) * 0.22)
-    steel = mix(steel, rust, ss(0.58, 0.75, n1) * 0.45); col = body
-    for k, c in ((STEEL, steel), (BRASS, ramp(rgb(92, 42, 14), rgb(206, 128, 44), rgb(255, 222, 130))), (DARK, ramp(rgb(16, 14, 18), rgb(46, 42, 48), rgb(104, 98, 100))), (LAMP, {'gnometank': rgb(255, 236, 140), 'gnomestrider': rgb(90, 255, 110), 'gnomebot': rgb(255, 224, 70)}[FORM]),
-                 (SKIN, ramp(rgb(48, 80, 26), rgb(134, 170, 66), rgb(214, 232, 130))), (PIPE, ramp(rgb(62, 60, 66), rgb(140, 138, 138), rgb(208, 204, 194))), (TRIM, ramp(rgb(120, 52, 8), rgb(234, 126, 26), rgb(255, 206, 104))), (CLOTH, ramp(rgb(58, 34, 22), rgb(136, 84, 50), rgb(204, 150, 96)))):
+    steel = mix(steel, rust, ss(0.58, 0.75, n1) * 0.45); pipe_ = ramp(rgb(62, 60, 66), rgb(140, 138, 138), rgb(208, 204, 194)); trim = ramp(rgb(120, 52, 8), rgb(234, 126, 26), rgb(255, 206, 104))
+    if FORM == 'mountstrider':  # (clean painted panels, no blotches of rust, pale steel, white pipes; toes their own colour)
+        t = 0; body = mix(ramp(*hull), steel, t); steel = ramp(rgb(52, 56, 66), rgb(142, 146, 154), rgb(216, 218, 218)); pipe_ = ramp(rgb(84, 84, 90), rgb(190, 188, 182), rgb(244, 242, 234)); trim = ramp(*(toe or (rgb(120, 112, 98), rgb(214, 206, 184), rgb(250, 246, 230))))
+    col = body
+    for k, c in ((STEEL, steel), (BRASS, ramp(rgb(92, 42, 14), rgb(206, 128, 44), rgb(255, 222, 130))), (DARK, ramp(rgb(16, 14, 18), rgb(46, 42, 48), rgb(104, 98, 100))), (LAMP, {'gnometank': rgb(255, 236, 140), 'gnomestrider': rgb(90, 255, 110), 'gnomebot': rgb(255, 224, 70), 'mountstrider': rgb(90, 255, 110)}[FORM]),
+                 (SKIN, ramp(rgb(48, 80, 26), rgb(134, 170, 66), rgb(214, 232, 130))), (PIPE, pipe_), (TRIM, trim), (CLOTH, ramp(rgb(58, 34, 22), rgb(136, 84, 50), rgb(204, 150, 96)))):
         col = np.where((pid == k)[..., None], c * np.ones_like(col), col)
     return col
 BAKED = K.bake([obj]); K.save_tex(paint(BAKED), f'{OUT}/{FORM}_texture.png')
-if FORM == 'gnomestrider':  # (the mechanostriders you ride: scripts/blender/mounts.py)
-    for k, c in {'blue': (rgb(14, 34, 92), rgb(38, 98, 196), rgb(140, 198, 250)), 'green': (rgb(14, 58, 24), rgb(46, 146, 58), rgb(166, 230, 120)), 'white': (rgb(120, 122, 132), rgb(214, 216, 220), rgb(252, 252, 250)),
-                 'yellow': (rgb(112, 74, 8), rgb(226, 178, 34), rgb(255, 238, 130)), 'bare': (rgb(52, 40, 34), rgb(124, 102, 88), rgb(196, 176, 154))}.items(): K.save_tex(paint(BAKED, c), f'{OUT}/mount-strider-{k}.png', 512)
+if FORM == 'mountstrider':  # (the red one's coat is its own; the rest: hull, toes)
+    BLACK = (rgb(16, 16, 20), rgb(52, 50, 54), rgb(120, 116, 116))
+    for k, c, toe in (('blue', (rgb(16, 44, 110), rgb(48, 116, 214), rgb(160, 212, 252)), (rgb(70, 110, 112), rgb(150, 200, 192), rgb(222, 246, 236))), ('green', (rgb(44, 58, 22), rgb(112, 134, 62), rgb(190, 204, 128)), None),
+                      ('bare', (rgb(58, 46, 40), rgb(126, 108, 96), rgb(194, 178, 162)), (rgb(58, 48, 44), rgb(128, 112, 102), rgb(190, 176, 164))), ('lime', (rgb(8, 74, 24), rgb(30, 172, 54), rgb(170, 248, 110)), BLACK),
+                      ('white', (rgb(120, 122, 126), rgb(222, 222, 218), rgb(255, 254, 248)), BLACK), ('yellow', (rgb(104, 82, 20), rgb(204, 176, 62), rgb(250, 236, 150)), BLACK)): K.save_tex(paint(BAKED, c, toe), f'{OUT}/mount-strider-{k}.png', 512)
 K.materials(FORM, [obj], f'{OUT}/{FORM}_texture.png', {'': ([i for i in range(1, 16) if i != LAMP], 0, None), '_glow': ([LAMP], 0.9, None)})
 K.strip_attrs([obj])
 if CLIPS:

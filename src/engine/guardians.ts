@@ -4,7 +4,7 @@
 // spawnBoss). Every zone's guardian, built or not, and the pictures each was made from: docs/guardians.md.
 import type { EnemyDef, EnemyType } from './tuning';
 import type { ZoneId } from './maps/zones';
-import { RARE_FORMS, rareForm } from './rares';
+import { rareMoves } from './rares';
 import { isRival, rivalMoves, type Rival, type RivalType } from './rivals';
 
 /** A guardian's signature move, used between blows. None needs a quick thumb: the area ones hit once and are paid for in
@@ -27,7 +27,8 @@ export type MoveLook = 'earth' | 'frost' | 'fire' | 'storm' | 'venom' | 'blood' 
 
 export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fozruk' | 'mosh' | 'vagash' | 'margol' | 'arikara' | 'arrachea' | 'brumeran' | 'oakenscowl' | 'besseleth' | 'murkdeep' | 'edana'
   | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus' | 'vancleeve' | 'herod' | 'arugal' | 'drakkisath' | 'thredd' | 'caliph' | 'nathanos' | 'doane' | 'whitemane' | 'gandling' | 'gathilzog' | 'nekrosk' | 'kromzer' | 'mugthul' | 'gordokk' | 'taragamon' | 'helculer' | 'thalnus' | 'ukorz' | 'charlgah' | 'thaurisson' | 'tortheldrim' | 'araj' | 'amnennar' | 'kazzek' | 'azrethok' | 'thermaplugg' | 'hexx' | 'omen' | 'akumei' | 'archaedus' | 'theradris' | 'rivendere'
-  | 'crystalbark' | 'perobas' | 'thelzan' | 'ursoc' | 'drakuru' | 'krush' | 'timelost' | 'blackknight' | 'vyragosa' | 'archavon'; // (Northrend's)
+  | 'crystalbark' | 'perobas' | 'thelzan' | 'ursoc' | 'drakuru' | 'krush' | 'timelost' | 'blackknight' | 'vyragosa' | 'archavon' // (Northrend's)
+  | 'felreaver' | 'boglash' | 'terokk' | 'durn' | 'grulloc' | 'dimensius' | 'doomwalker'; // (Outland's)
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -454,6 +455,47 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'bolt', name: 'Rock Shards', look: 'earth', every: 8, time: 1.8, hit: 1.3, shot: 'rock', speed: 12 },
     { kind: 'charge', name: 'Crushing Leap', look: 'earth', every: 14, time: 1, from: 6, hit: 1.2 },
     { kind: 'enrage', name: 'Berserk', look: 'blood', below: 0.25, hit: 1.3 }] },
+  // Outland's (Steve, 2026-12-23). Hellfire's Fel Reaver.
+  felreaver: { zone: 'hellfire', name: 'The Fell Reaver', base: 'wargolem', escort: 'felguard', def: { hp: 1850, damage: 36, radius: 1.5, reach: 3.8, windup: 1.55, speed: 2.7 }, moves: [
+    { kind: 'nova', name: 'War Stomp', look: 'earth', every: 10, time: 1.8, radius: 6.5, hit: 1.3 },
+    { kind: 'bolt', name: 'Belching Smog', look: 'venom', every: 9, time: 1.8, hit: 1.3, shot: 'shadow', speed: 11 },
+    { kind: 'charge', name: 'Ground Tremor', look: 'earth', every: 14, time: 1, from: 6, hit: 1.2 },
+    { kind: 'call', name: 'Siren', look: 'fire', at: [0.65, 0.35], type: 'felguard', n: 2 }] },
+  // Zangarmarsh's Boglash, the great marsh strider of the Dead Mire.
+  boglash: { zone: 'zangarmarsh', name: 'Boglasher', base: 'strider', escort: 'strider', def: { hp: 1550, damage: 31, radius: 1.2, reach: 3.2, windup: 1.2, speed: 3.6 }, moves: [
+    { kind: 'bolt', name: 'Chained Lightning', look: 'storm', every: 8, time: 1.8, hit: 1.4, shot: 'lightning', speed: 13 },
+    { kind: 'nova', name: 'Static Field', look: 'storm', every: 12, time: 1.6, radius: 5.5, hit: 1.2 },
+    { kind: 'enrage', name: 'Trample', look: 'blood', below: 0.3, hit: 1.3 }] },
+  // Terokkar's Terokk, called back above Skettis.
+  terokk: { zone: 'terokkar', name: 'Terrokk', base: 'harpy', escort: 'harpycaster', def: { hp: 1600, damage: 33, radius: 0.9, reach: 2.7, windup: 1.05, speed: 4 }, moves: [
+    { kind: 'bolt', name: 'Shadow Bolt Volley', look: 'storm', every: 9, time: 1.9, hit: 1.3, shot: 'shadow', speed: 11 },
+    { kind: 'nova', name: 'Cleave', look: 'blood', every: 10, time: 1.2, radius: 4.2, hit: 1.4 },
+    { kind: 'charge', name: 'Chosen One', look: 'storm', every: 13, time: 0.8, from: 5, hit: 1.2 },
+    { kind: 'enrage', name: 'Divine Shield', look: 'blood', below: 0.25, hit: 1.3 },
+    { kind: 'call', name: 'Skettis, to Me!', look: 'storm', at: [0.6], type: 'harpycaster', n: 3 }] },
+  // Nagrand's Durn the Hungerer, the gronn who walks round Oshu'gun.
+  durn: { zone: 'nagrand', name: 'Durne the Hungerer', base: 'giant', escort: 'ogre', def: { hp: 1850, damage: 36, radius: 1.5, reach: 3.8, windup: 1.5, speed: 2.6 }, moves: [
+    { kind: 'nova', name: 'War Stomp', look: 'earth', every: 10, time: 1.8, radius: 6.5, hit: 1.3 },
+    { kind: 'charge', name: 'Charge', look: 'earth', every: 12, time: 1, from: 6, hit: 1.3 },
+    { kind: 'heal', name: 'Decrepit Hunger', look: 'blood', every: 26, time: 2.8, below: 0.5, share: 0.06 }] },
+  // Blade's Edge's Grulloc, Gruul's son.
+  grulloc: { zone: 'bladesedge', name: 'Grullok', base: 'giant', escort: 'ogremage', def: { hp: 1800, damage: 35, radius: 1.5, reach: 3.8, windup: 1.45, speed: 2.7 }, moves: [
+    { kind: 'nova', name: 'Bone Crunch', look: 'blood', every: 9, time: 1.6, radius: 5, hit: 1.4 },
+    { kind: 'bolt', name: 'Hurl Boulder', look: 'earth', every: 9, time: 1.8, hit: 1.3, shot: 'rock', speed: 12 },
+    { kind: 'enrage', name: 'Grow', look: 'earth', below: 0.4, hit: 1.3 },
+    { kind: 'call', name: 'Feed Me!', look: 'blood', at: [0.65], type: 'ogre', n: 2 }] },
+  // Netherstorm's Dimensius the All-Devouring.
+  dimensius: { zone: 'netherstorm', name: 'Dimensias the All-Devouring', base: 'voidwalker', escort: 'voidwalker', def: { hp: 1700, damage: 34, radius: 1.4, reach: 3.4, windup: 1.35, speed: 2.9 }, moves: [
+    { kind: 'bolt', name: 'Shadow Spiral', look: 'storm', every: 8, time: 1.8, hit: 1.4, shot: 'shadow', speed: 11 },
+    { kind: 'nova', name: 'Shadow Vault', look: 'storm', every: 12, time: 1.8, radius: 6, hit: 1.3 },
+    { kind: 'call', name: 'Feed on Them', look: 'storm', at: [0.75, 0.4], type: 'voidwalker', n: 3 },
+    { kind: 'heal', name: 'Devour', look: 'storm', every: 28, time: 3, below: 0.45, share: 0.07 }] },
+  // Shadowmoon Valley's Doomwalker, at the Black Temple's gate.
+  doomwalker: { zone: 'shadowmoon', name: 'The Doomstrider', base: 'wargolem', escort: 'infernal', def: { hp: 1950, damage: 37, radius: 1.6, reach: 4, windup: 1.6, speed: 2.7 }, moves: [
+    { kind: 'charge', name: 'Overrun', look: 'earth', every: 11, time: 1, from: 6, hit: 1.4 },
+    { kind: 'nova', name: 'Earthquake', look: 'earth', every: 12, time: 2, radius: 7.5, hit: 1.2 },
+    { kind: 'bolt', name: 'Chain Lightning', look: 'storm', every: 9, time: 1.8, hit: 1.4, shot: 'lightning', speed: 13 },
+    { kind: 'enrage', name: 'Crush Armour', look: 'fire', below: 0.25, hit: 1.4 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help
@@ -470,7 +512,7 @@ export const guardianOf = (t: EnemyType): Guardian | undefined => GUARDIANS[t as
 /** A pack leader's one great blow (LEADER, tuning.ts). */
 export const LEADER_MOVES: GuardianMove[] = [{ kind: 'nova', name: 'Crushing Blow', look: 'blood', every: 9, time: 2.2, radius: 3.4, hit: 3 }];
 /** An enemy's own signature moves, if it has any. */
-export const movesFor = (e: { type: EnemyType; lead?: true; rare?: string; rival?: Rival }): GuardianMove[] | undefined => { const f = e.rare ? rareForm(e.type) : undefined; return f ? RARE_FORMS[f].moves : e.lead ? LEADER_MOVES : e.rival && isRival(e.type) ? rivalMoves(e.type, e.rival.race) : movesOf(e.type); };
+export const movesFor = (e: { type: EnemyType; lead?: true; rare?: string; rival?: Rival }): GuardianMove[] | undefined => (e.rare ? rareMoves(e.type) : undefined) ?? (e.lead ? LEADER_MOVES : e.rival && isRival(e.type) ? rivalMoves(e.type, e.rival.race) : movesOf(e.type));
 export const movesOf = (t: EnemyType): GuardianMove[] | undefined => guardianOf(t)?.moves ?? OLD_BOSSES[t];
 /** A zone's guardian, if he's built. */
 export const guardianIn = (k: string): GuardianId | undefined => GUARDIAN_IDS.find(g => GUARDIANS[g].zone === k);
