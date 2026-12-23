@@ -69,9 +69,10 @@ const buttonsEl = $('buttons'), frames = $('frames'), rageFill = $('ragefill'), 
 const questsEl = $('quests'), hearthBtn = $('hearth'), bagBtn = $('bagbtn'), autoRunBtn = $('autorun'), lootBtn = $('loot'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard'), deathBox = $('deathbox');
 const bStyle = $('b-style'), bStrike = $('b-charge'), bPrev = $('b-tprev'), bNext = $('b-tnext'), tcycle = $('tcycle'); // (the big button: Charge)
 const furyEl = $('fury'), procs = $('procs'), swingBar = document.querySelector('#vitals .swing') as HTMLElement, swingFill = $('swingfill');
-/** Camera: behind him (WoW's third person) or the original top-down view; kept in the browser (Settings → Camera). */
-const CAMERA_KEY = 'laststand-camera';
-const cameraMode = (): 'behind' | 'top' => 'top'; // (Last Stand: Diablo 3's camera, high and far back, always; CAMERA_KEY kept for the old setting's sake)
+/** The view: Diablo 3's, high and far back (the default), or behind him, WoW's third person (Steve's backlog, 2026-12-21);
+ *  kept in the browser (Settings → Camera). (A new key: a browser may still hold the old setting's, from before the high view.) */
+const CAMERA_KEY = 'laststand-view';
+const cameraMode = (): 'behind' | 'top' => (localStorage.getItem(CAMERA_KEY) === 'behind' ? 'behind' : 'top');
 /** Camera zoom, 70–160% (more is closer: the camera's distance is divided by it), in steps of 10; kept in the browser. */
 /** The mini map keeps north up, unless set to turn with the view (Settings → Mini map). */
 const MAP_KEY = 'laststand-mapnorth';
@@ -98,11 +99,14 @@ const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const riftsAny = () => localStorage.getItem(RIFTS_KEY) === '1';
 const mapNorth = () => localStorage.getItem(MAP_KEY) !== '0';
 const ZOOM_KEY = 'laststand-zoom', ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
-const zoomLevel = () => { const z = Number(localStorage.getItem(ZOOM_KEY)); return z >= ZOOM.min && z <= ZOOM.max ? z : 1; };
+const zoomKey = () => (cameraMode() === 'behind' ? `${ZOOM_KEY}-behind` : ZOOM_KEY); // (each view keeps its own)
+const zoomLevel = () => { const z = Number(localStorage.getItem(zoomKey())); return z >= ZOOM.min && z <= ZOOM.max ? z : 1; };
 /** How far you can see (Settings → View distance): Normal (the original 100 m haze), Far (1.5×, the default) or
  *  Farthest (2×); and the frame-rate counter (Settings → Frame rate), to see what the distance costs on a phone. */
 /** Last Stand: the high camera sees only a patch round you, so the world is built and drawn only that far (no view-distance setting). */
 const TOP_SIGHT = 0.9;
+/** From behind you look out over the country, so more of it is built, and camps are already standing further off (m; the engine's `State.wake`). */
+const BEHIND = { sight: 1.2, wake: 80 };
 const FPS_KEY = 'laststand-fps', fpsEl = $('fps');
 /** Nameplates on every enemy nearby (the default) or only your target's (Settings → Interface → Nameplates). */
 const PLATES_KEY = 'laststand-plates', PLATES = { range: 24, most: 10, named: 4, broken: 1, wide: 112, above: 17, bare: 4, below: 7, cast: 22, debuffs: 18 }; // (named: with more plates than this up, only your target and the rares and outlaws keep their names, the rest stacked close as bare bars, so a big pack doesn't fill the screen (`bare`: its reach above); px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below, and its row of debuffs under that)
@@ -574,7 +578,12 @@ async function start() {
     const close = () => { learnEl.hidden = true; learnArt?.dispose(); learnArt = null; if (learnQueue.length) { learnOpen = false; paused = false; showLearned(); return; } learnOpen = false; paused = false; last = performance.now(); };
     learnEl.querySelector('.x')!.addEventListener('click', close); learnEl.querySelector('.ok')!.addEventListener('click', close);
   }
-  view.cameraMode = cameraMode(); view.zoom = 1 / zoomLevel(); view.setSight(TOP_SIGHT); fpsEl.hidden = !fpsOn();
+  /** The view chosen in Settings, put into effect. */
+  const setView = () => {
+    const behind = cameraMode() === 'behind';
+    view.setCamera(cameraMode()); view.zoom = 1 / zoomLevel(); view.setSight(behind ? BEHIND.sight : TOP_SIGHT);
+  };
+  setView(); fpsEl.hidden = !fpsOn();
   /** The stick pushes relative to the camera: up the screen is the way it looks (north, top-down). The camera's way is
    *  taken when the push starts and kept till you let go, so as the camera swings round behind him a held push keeps
    *  him running straight, never chasing the camera round in circles. */
@@ -735,7 +744,7 @@ async function start() {
     near.sort((a, b) => a[0] - b[0]); controls.setAutoRun(false); dropTapClick(); near[0][1]();
     return true;
   };
-  controls.lookAbove = () => (view.cameraMode === 'behind' ? view.overHead().y : -1); // (the top-down view doesn't turn)
+  controls.lookAbove = () => (view.cameraMode === 'behind' ? Infinity : -1); // (from behind, a drag anywhere off the button, or a tablet's joystick, turns the camera; the high view doesn't turn)
   controls.bigOnly = moveMode() === 'drag'; document.body.classList.toggle('bigonly', controls.bigOnly); // (Last Stand: the big button is the only stick)
   controls.lookAboveAuto = () => Infinity; // (auto-running: a drag anywhere steers, Steve 2026-12-19)
   controls.onLook = d => view.look(d);
@@ -2007,13 +2016,13 @@ async function start() {
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
     const body: Record<SettingsPage, string> = {
       game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="slefty" class="alt">Buttons: ${lefty() ? 'Left-handed' : 'Right-handed'}</button>${profile.level < RIFT.level ? `<button id="srifts" class="alt">Nether Rifts: ${riftsAny() ? 'Any level' : `Level ${RIFT.level}`}</button>` : ''}`,
-      camera: `<div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div>`,
+      camera: `<button id="scam" class="alt">View: ${cameraMode() === 'behind' ? 'Behind you' : 'From above'}</button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div>`,
       ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
     };
     show(`<h1>${TITLE[page]}</h1><div class="scroll">${body[page]}<button id="back">Back</button></div>`, false, again);
     const on = (id: string, f: () => void) => document.getElementById(id)?.addEventListener('click', () => { f(); again_(); });
-    const zoomBy = (d: number) => { const z = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, zoomLevel() + d)) * 10) / 10; localStorage.setItem(ZOOM_KEY, String(z)); view.zoom = 1 / z; };
+    const zoomBy = (d: number) => { const z = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, zoomLevel() + d)) * 10) / 10; localStorage.setItem(zoomKey(), String(z)); view.zoom = 1 / z; };
     on('zin', () => zoomBy(ZOOM.step)); on('zout', () => zoomBy(-ZOOM.step));
     on('smusic', () => setMusicSetting((musicSetting() + 1) % MUSIC_LEVELS.length));
     on('ssound', toggleMute);
@@ -2029,7 +2038,7 @@ async function start() {
       localStorage.setItem(PAD_KEY, next === 'arrows' ? 'arrows' : next === 'pad' ? '1' : '0'); fitPad();
     });
     on('smap', () => localStorage.setItem(MAP_KEY, mapNorth() ? '0' : '1'));
-    on('scam', () => { localStorage.setItem(CAMERA_KEY, cameraMode() === 'behind' ? 'top' : 'behind'); view.cameraMode = cameraMode(); });
+    on('scam', () => { localStorage.setItem(CAMERA_KEY, cameraMode() === 'behind' ? 'top' : 'behind'); setView(); });
     // Difficulty: Easy, Normal, Hard, round again; the run in progress takes it at once (the next camp to wake).
     on('sdiff', () => { profile.difficulty = ((profile.difficulty ?? NORMAL) + 1) % DIFFICULTY.length; saveProfile(profile); state.difficulty = profile.difficulty; prev = state; });
     $('back').addEventListener('click', () => settingsScreen(from));
@@ -2466,6 +2475,7 @@ async function start() {
           if (pendingRelease) { inp.release = true; pendingRelease = false; }
           if (pendingRevive) { inp.revive = true; pendingRevive = false; }
           if (pendingLoot) { inp.loot = true; pendingLoot = false; }
+          state.wake = cameraMode() === 'behind' ? BEHIND.wake : undefined;
           const r = step(state, inp);
           state = r.state;
           acc -= TICK;

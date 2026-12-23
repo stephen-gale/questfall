@@ -144,6 +144,8 @@ export interface State {
   tick: number; seed: number; worldSeed: number; townSeed: number; // (worldSeed: the zone you're in; townSeed: your town's, kept from run to run)
   shots: Shot[];
   phase: Phase; camps: CampState[];
+  /** How near a camp wakes (m), if not CAMP.wake: further with the camera behind him, which sees further (set by main.ts each tick). */
+  wake?: number;
   /** The character's level and XP (kept between runs), XP gained this run, its talents, and their effects added up
    *  with gear's. Then this run's kills, its quest and the Chieftain. */
   level: number; xp: number; xpRun: number; difficulty: number; rageAbility: RageAbility; talents: Talents; gear: Effects; fx: Effects; kills: number;

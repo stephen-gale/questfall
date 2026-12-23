@@ -16,7 +16,7 @@
 import * as THREE from 'three';
 import type { DungeonKind, ZoneKind } from '../engine/world';
 import { lookOf } from '../engine/maps';
-import { lightUp, setNight } from './light';
+import { HAZE, HAZE_GLSL, lightUp, setNight } from './light';
 
 // ---- the settings ----
 
@@ -329,8 +329,13 @@ export function effects(sh: { vertexShader: string; fragmentShader: string; unif
   let f = sh.fragmentShader, v = sh.vertexShader;
   // The grade: last, after the haze (so the haze is graded too, and matches the graded sky).
   if (u && f.includes('#include <fog_fragment>')) {
-    u.uGradeSat = U.gradeSat; u.uGradeContrast = U.gradeContrast; u.uGradeGain = U.gradeGain; u.uGradeLift = U.gradeLift;
-    f = f.replace('#include <common>', `#include <common>\n${GRADE_GLSL}`).replace('#include <fog_fragment>', '#include <fog_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, gradeCol(gl_FragColor.rgb), GRADE_K);');
+    u.uGradeSat = U.gradeSat; u.uGradeContrast = U.gradeContrast; u.uGradeGain = U.gradeGain; u.uGradeLift = U.gradeLift; u.uHazeOn = HAZE.on;
+    f = f.replace('#include <common>', `#include <common>${HAZE_GLSL}${GRADE_GLSL}`).replace('#include <fog_fragment>', `#include <fog_fragment>
+#ifdef USE_FOG
+gl_FragColor.rgb = mix(gl_FragColor.rgb, gradeCol(gl_FragColor.rgb), mix(GRADE_K, 1.0, fogFactor * uHazeOn)); // (far off, the haze graded as the sky is)
+#else
+gl_FragColor.rgb = mix(gl_FragColor.rgb, gradeCol(gl_FragColor.rgb), GRADE_K);
+#endif`);
     if (!f.includes('#define GRADE_K')) f = '#define GRADE_K 1.0\n' + f; // (the ground, painted to look right without it, takes less: ground.ts)
   }
   // The pool of light, the patches and the lamps, over all of it (light.ts).
