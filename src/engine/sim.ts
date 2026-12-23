@@ -2313,7 +2313,7 @@ function avoided(s: State, e: Enemy, ev: GameEvent[]): boolean {
 /** An auto-attack swing landing (or Heroic Strike's or Cleave's in its place). */
 function autoHit(s: State, p: Player, e: Enemy, hand: 'main' | 'off', w: 'auto' | 'heroic' | 'cleave', ev: GameEvent[]) {
   const fury = w === 'auto' && (p.furyN ?? 0) > 0;
-  const m = mods(s), base = (hand === 'main' ? m.swingDamage : m.offDamage) * (w === 'auto' ? boosted(p) + (fury ? FURY.bonus : 0) : 1), dir = norm(sub(e.pos, p.pos));
+  const m = mods(s), base = (hand === 'main' ? m.swingDamage : m.offDamage) * (w === 'auto' ? (boosted(p) + (fury ? FURY.bonus : 0)) * (s.cls === 'paladin' && s.level >= IDENTITY.close.level ? 1 + IDENTITY.close.zeal : 1) : 1), dir = norm(sub(e.pos, p.pos));
   // (Heroic Strike and Cleave were paid as they were used; their blows give no rage.)
   const kind = w;
   if (w === 'auto') stir(s, RAGE.swing * (hand === 'main' ? m.swingTime : m.offTime * 0.5) * m.speed);

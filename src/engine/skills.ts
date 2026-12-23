@@ -142,7 +142,7 @@ export const IDENTITY = {
    *  harder, the Rogue dodges more,
    *  each blow dodged giving back this share of the Rogue's health, and what a blow would take past `roll` of it cut to
    *  `past` as much. */
-  close: { level: 10, grit: 0.1, hurt: 0.85, faith: 0.35, zeal: 1, evade: 0.25, slip: 0.07, roll: 0.13, past: 0.5 },
+  close: { level: 10, grit: 0.1, hurt: 0.8, faith: 0.38, zeal: 1, evade: 0.3, slip: 0.08, roll: 0.1, past: 0.5 },
   /** The Paladin's Consecration: the ground he stands on, burning what's on it and healing him while he's there. */
   ground: { ticks: 4, every: 1.5, radius: 4, damage: 0.28, heal: 0.01 } as GroundDef,
 } as const;
