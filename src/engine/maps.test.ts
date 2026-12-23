@@ -3,6 +3,7 @@
 // and laying one out is what takes the time, so a new rule for every zone belongs here rather than in a loop of its own.
 import { beforeAll, describe, expect, test } from 'vitest';
 import { MAPS, OPPOSITE, mapRows } from './maps';
+import { SETTLES } from './settlements';
 import { BY_WATER, CELL, WORLD, ZONES, dungeonAt, standable, zone, zoneAreas, zoneSeed, type Zone, type ZoneKind } from './world';
 import { chestSpots } from './chests';
 import { placesOf } from './explore';
@@ -172,4 +173,9 @@ describe.each(ZONES)('%s', k => {
     expect(qs.length).toBeGreaterThanOrEqual(2); // (the Scarlet cathedral's: slay the Scarlets, or take their insignia)
     for (const q of qs) expect(Math.max(...areas.map(a => a.filter(e => q.from.includes(e)).length)), q.id).toBeGreaterThanOrEqual(q.need / q.chance);
   });
+});
+
+// Steve 2026-12-23: a settlement looks right for its zone.
+test('every zone has a settlement style of its own', () => {
+  for (const k of Object.keys(MAPS)) expect(SETTLES[k], k).toBeTruthy();
 });
