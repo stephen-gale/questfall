@@ -45,6 +45,7 @@ describe('mounts', () => {
     expect(rider(50, { rides: undefined })).toMatchObject({ rides: true, mount: 'brownhorse' });
     expect(rider(20).mounts).toEqual([]); expect(rider(20).mount).toBeUndefined();
     expect(rider(50, { rides: true, mounts: ['blackram', 'toString', 'nope'], mount: 'nope' })).toMatchObject({ mounts: ['brownhorse', 'blackram'], mount: 'brownhorse' });
+    expect(rider(60, { rides: true, mounts: ['brownhorse', 'swiftvioletraptor'], mount: 'swiftvioletraptor' })).toMatchObject({ mounts: ['brownhorse', 'swiftblueraptor'], mount: 'swiftblueraptor' });
   });
   it('every one has its own name and its picture, and each kind comes both ordinary and swift', () => {
     expect(new Set(MOUNT_IDS.map(id => mountDef(id).name)).size).toBe(MOUNT_IDS.length);

@@ -488,6 +488,13 @@ PALETTES = {
     # (the highland raptors).
     'raptor-variant-a': dict(skin=rgb(196, 34, 26), skin_d=rgb(120, 16, 18), belly=rgb(236, 150, 120), stripe=rgb(96, 10, 24)),
     'raptor-variant-b': dict(skin=rgb(232, 116, 34), skin_d=rgb(176, 66, 20), belly=rgb(246, 214, 140), stripe=rgb(34, 112, 132)),
+    # The ones you ride (scripts/blender/mounts.py).
+    'mount-raptor-violet': dict(skin=rgb(142, 34, 104), skin_d=rgb(88, 16, 74), belly=rgb(206, 128, 176), stripe=rgb(52, 82, 186)),
+    'mount-raptor-green': dict(skin=rgb(22, 138, 78), skin_d=rgb(10, 84, 54), belly=rgb(214, 226, 140), stripe=rgb(206, 214, 50)),
+    'mount-raptor-turquoise': dict(skin=rgb(28, 172, 190), skin_d=rgb(12, 112, 134), belly=rgb(220, 236, 172), stripe=rgb(196, 220, 70)),
+    'mount-raptor-red': dict(skin=rgb(216, 82, 22), skin_d=rgb(176, 30, 18), belly=rgb(246, 212, 84), stripe=rgb(66, 48, 190)),
+    'mount-raptor-olive': dict(skin=rgb(132, 134, 58), skin_d=rgb(88, 86, 36), belly=rgb(218, 212, 148), stripe=rgb(126, 66, 112)),
+    'mount-raptor-orange': dict(skin=rgb(206, 90, 34), skin_d=rgb(140, 50, 20), belly=rgb(238, 190, 130), stripe=rgb(66, 40, 36)),
 }
 COMMON = dict(claw=rgb(54, 32, 52), claw_l=rgb(176, 160, 170), horn=rgb(236, 226, 196), horn_d=rgb(120, 104, 90),
               tooth=rgb(246, 240, 214), mouth=rgb(120, 22, 30), bead=rgb(40, 196, 190), bone=rgb(236, 226, 196),
