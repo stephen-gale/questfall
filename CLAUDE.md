@@ -63,6 +63,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - Every wild zone, and any new one, needs **at least 3 landmarks** (Steve): set pieces placed by its map (`marks`, `src/engine/landmarks.ts`,
   models by `scripts/blender/lm_*.py`); `src/engine/maps.test.ts` fails if a zone has fewer or they don't fit.
   One made of a single model is a row in `SIGHTS`; what stands where is `scripts/wow-maps/marks.txt`, put into the zones by `marks.py`, the plans redrawn by `plans.py`.
+- **Northrend and Outland** (`src/engine/maps/continents.ts`): each zone has its own scenery (`FAR_SCENERY` in `src/engine/scenery.ts`; models `lm_farland.py`, `lm_northland.py`) and its own ground, light, sky and water (`FAR_LOOK` in `src/ui/farLooks.ts`) over its shared look.
 - **Settlements** differ by zone in colours and dressing only (`src/engine/settlements.ts`), on the same houses (Steve 2026-12-23).
 - **Dungeon scenery** (Steve 2026-12-23): each dungeon has its own walls, floors, furniture and set pieces, `dg_<code>_*`: modelled in `scripts/blender/dg_*.py`
   (`dungeonkit.py <out> [prefix ...]`), made into the game's by `node scripts/dungeons.mjs <out> [prefix]` (one mesh a piece, what glows marked in its corners' alpha), and set out room by room by `DRESS` in

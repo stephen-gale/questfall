@@ -31,4 +31,34 @@ export const FAR_LOOK: Partial<Record<ZoneKind, FarLook>> = {
   // Shadowmoon Valley: black ash under a fel-green sky.
   shadowmoon: { floor: ['#161616', '#45463f'], road: '#706e60', light: [0x202c22, 48, 106, 1.7, 0xdcead8, 2.3, 0xe8f0d4],
     sky: { zenith: 0x0c1c10, cloud: 0x2c5c2c, glow: 0x90f060, land: 0x141e16 }, map: { open: '#566454', shut: '#141c16' } },
+  // Borean Tundra: russet moor under a wide pale-blue sky.
+  borean: { floor: ['#443c34', '#8a6a48'], road: '#a89880', light: [0xa0b4c4, 52, 116, 1.4, 0xe4ecf8, 2.6, 0xfff0d8],
+    sky: { zenith: 0x4c8cc4, cloud: 0xdce8f0, glow: 0xfff0d0, land: 0x8a7a68 }, water: [0x5cb0c0, 0x24688c, 0x06141c, 0x6a5a48, 1, 0.6, 0.55], map: { open: '#b08050', shut: '#403830' } },
+  // Howling Fjord: deep green turf over grey cliffs, a hazy blue air.
+  howlingfjord: { floor: ['#3c463c', '#5c7440'], road: '#8c8470', light: [0x7c98a8, 48, 108, 1.4, 0xd8e8f4, 2.6, 0xffeccc],
+    sky: { zenith: 0x4c7ca4, cloud: 0xc8dce4, glow: 0xffe4bc, land: 0x4c6464 }, map: { open: '#6c8c4c', shut: '#2c3a34' } },
+  // Dragonblight: blown snow with a green-blue light in it.
+  dragonblight: { floor: ['#7c929c', '#c4d2da'], road: '#a8a498', light: [0x9cbcc4, 48, 106, 1.35, 0xd8f0f4, 2.0, 0xf4fcff],
+    sky: { zenith: 0x3c7488, cloud: 0xc0dce0, glow: 0xa8f0d8, land: 0x84a4b0 }, map: { open: '#c8dce4', shut: '#54707c' } },
+  // Grizzly Hills: autumn turf in the shade of the redwoods, a warm sky.
+  grizzly: { floor: ['#302f22', '#5e6038'], road: '#94784e', light: [0x7c8078, 48, 108, 1.45, 0xecece0, 2.7, 0xffdca0],
+    sky: { zenith: 0x5c84a8, cloud: 0xe8d8c8, glow: 0xffc890, land: 0x4c5438 }, map: { open: '#807c40', shut: '#2c3820' } },
+  // Zul'Drak: ashen snow over stone in a teal-violet dusk.
+  zuldrak: { floor: ['#444e54', '#8c989c'], road: '#847c70', light: [0x4c5c70, 46, 102, 1.6, 0xd0dcec, 2.1, 0xe8ece8],
+    sky: { zenith: 0x24304c, cloud: 0x64708c, glow: 0x90c8c4, land: 0x38485c }, water: [0x3c8c90, 0x1c4c5c, 0x062024, 0x4a5458, 0.9, 0.4, 0.7], map: { open: '#8ca0a4', shut: '#2c3c44' } },
+  // Sholazar Basin: deep jungle green in a golden haze.
+  sholazar: { floor: ['#3a3c20', '#587038'], road: '#a08458', light: [0x90b08c, 48, 108, 1.5, 0xecf8dc, 2.8, 0xfff0b8],
+    sky: { zenith: 0x4c98b8, cloud: 0xf0f0d8, glow: 0xffeca8, land: 0x4c7c54 }, water: [0x4cb4a4, 0x207468, 0x061c18, 0x5a4c30, 1, 0.5, 0.6], map: { open: '#689038', shut: '#28441c' } },
+  // The Storm Peaks: blue-white snow under a violet, storm-lit sky.
+  stormpeaks: { floor: ['#646c84', '#c0c8dc'], road: '#908c98', light: [0x8890b8, 46, 104, 1.35, 0xd8dcf8, 2.0, 0xf0f0ff],
+    sky: { zenith: 0x3c3c78, cloud: 0xa8a8d4, glow: 0xb4d8ff, stars: true, land: 0x5c6490 }, map: { open: '#c4cce4', shut: '#484c68' } },
+  // Icecrown: blue-black ice under a dark teal sky.
+  icecrown: { floor: ['#2c3a46', '#748c9c'], road: '#5c646c', light: [0x1c3c4c, 44, 98, 1.7, 0xb8dcf0, 1.9, 0xc8ecf8],
+    sky: { zenith: 0x081c28, cloud: 0x1c5464, glow: 0x50c8dc, stars: true, land: 0x14303c }, water: [0x3c9cb4, 0x14485c, 0x083040, 0x3c505c, 1, 0.4, 0.6], map: { open: '#6c8c9c', shut: '#142430' } },
+  // Crystalsong Forest: violet turf in a lilac twilight.
+  crystalsong: { floor: ['#4a4258', '#8a80a0'], road: '#a89ca8', light: [0x8474ac, 46, 104, 1.55, 0xece0ff, 2.3, 0xffe8d8],
+    sky: { zenith: 0x34285c, cloud: 0xa88cc8, glow: 0xffd0a0, stars: true, land: 0x5c4c84 }, water: [0x7c9ce0, 0x40509c, 0x141438, 0x4c4060, 1, 0.5, 0.6], map: { open: '#9080b4', shut: '#3c3058' } },
+  // Wintergrasp: trodden snow and brown earth under a mauve sky.
+  wintergrasp: { floor: ['#5c5050', '#a89ca0'], road: '#7c6a5c', light: [0x8c8498, 48, 106, 1.4, 0xe4dcec, 2.2, 0xffe8d8],
+    sky: { zenith: 0x4c4c74, cloud: 0xc0b0c0, glow: 0xffc8a8, land: 0x74687c }, map: { open: '#b4a8ac', shut: '#4c4048' } },
 };

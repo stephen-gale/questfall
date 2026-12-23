@@ -82,6 +82,7 @@ spawns the same way (`WOW_SET=northrend`, `scripts/wow-maps/northrend/`; data in
 | [Icecrowne](zone-maps/icecrown.jpg) | `icecrown` | Icecrown | 60 | The Argent Vanguards | snow | s Crystalsong Wood |
 | [Crystalsong Wood](zone-maps/crystalsong.jpg) | `crystalsong` | Crystalsong Forest | 60 | Dalaraan | moonwood | s Dragonsblight, e Zul'Drakk, n The Stormy Peaks, n Icecrowne |
 | [Winter's Grasp](zone-maps/wintergrasp.jpg) | `wintergrasp` | Wintergrasp | 60 | Valiance Camp | snow | e Dragonsblight |
+Each has its own trees, rocks, plants, ground, light and sky too (`src/engine/scenery.ts`, `src/ui/farLooks.ts`).
 
 ## Outland
 
