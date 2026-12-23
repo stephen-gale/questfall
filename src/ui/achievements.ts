@@ -27,7 +27,7 @@ export const CATEGORIES: { id: CategoryId; name: string; icon: string }[] = [
 
 /** The mob families (every enemy that isn't a boss is in exactly one; checked by the tests). */
 export const FAMILIES: { id: string; name: string; plural: string; types: EnemyType[] }[] = [
-  { id: 'beasts', name: 'Beast Hunter', plural: 'beasts', types: ['wyvern', 'sailback', 'plaguehound', 'grub', 'grubdevourer', 'gorilla', 'silverback', 'hyena', 'chimaera', 'owl', 'kodo', 'thunderlizard', 'wolf', 'canyonwolf', 'silvermane', 'stag', 'zhevra', 'borer', 'fox', 'bull', 'boar', 'plagueboar', 'plaguebear', 'strider', 'monkroose', 'birb', 'raptor', 'bear', 'panther', 'gryphon', 'tiger', 'lion', 'lioness', 'hippogryph', 'worg', 'scorpid', 'snake', 'serpent', 'crab', 'turtle', 'crocolisk', 'basilisk', 'vulture', 'roc', 'bat', 'nightwing', 'windserpent', 'skycoil', 'frostsaber'] },
+  { id: 'beasts', name: 'Beast Hunter', plural: 'beasts', types: ['threshadon', 'scarab', 'wyvern', 'sailback', 'plaguehound', 'grub', 'grubdevourer', 'gorilla', 'silverback', 'hyena', 'chimaera', 'owl', 'kodo', 'thunderlizard', 'wolf', 'canyonwolf', 'silvermane', 'stag', 'zhevra', 'borer', 'fox', 'bull', 'boar', 'plagueboar', 'plaguebear', 'strider', 'monkroose', 'birb', 'raptor', 'bear', 'panther', 'gryphon', 'tiger', 'lion', 'lioness', 'hippogryph', 'worg', 'scorpid', 'snake', 'serpent', 'crab', 'turtle', 'crocolisk', 'basilisk', 'vulture', 'roc', 'bat', 'nightwing', 'windserpent', 'skycoil', 'frostsaber'] },
   { id: 'vermin', name: 'Pest Control', plural: 'vermin', types: ['rat', 'wasp', 'frog', 'armabee'] },
   { id: 'goblinoids', name: 'Goblin Bane', plural: 'goblins and kobolds', types: ['goblin', 'shredder', 'hobgoblin', 'goblincaster', 'guard', 'kobold', 'rockcaller'] },
   { id: 'outlaws', name: 'Peacekeeper', plural: 'bandits, raiders, tribesmen and centaurs', types: ['bandit', 'woodbandit', 'banditmage', 'raider', 'tribal', 'corsair', 'witch', 'orc', 'orccaster', 'centaur', 'centaurcaster', 'centaurbrute', 'footpad', 'shadowmage'] },
@@ -41,6 +41,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'sea', name: 'Tidebreaker', plural: 'naga and creatures of the sea', types: ['naga', 'nagacaster', 'mirefin', 'murloc', 'tideseer', 'finback', 'jawbrute', 'tentacle', 'makrura', 'makrurabrute'] },
   { id: 'dragonkin', name: 'Dragonslayer', plural: 'dragonkin', types: ['dragonspawn', 'wyrmkin', 'scalebane', 'faerie', 'whelp', 'drake', 'drakonid', 'drakonidcaster', 'blackwhelp', 'blackdrake', 'blackdrakonid', 'blackflamecaller'] },
   { id: 'moonkin', name: 'Owlbane', plural: 'moonkin', types: ['moonkin', 'moonkincaster', 'owlbeast'] },
+  { id: 'duskhammer', name: 'Doom Delayed', plural: 'Duskhammer cultists', types: ['duskzealot', 'duskdoomsayer'] },
   { id: 'ebonpact', name: 'Pactbreaker', plural: 'Ebonpact cultists', types: ['pactwarlock', 'pactenforcer'] },
   { id: 'satyrs', name: 'Horns of the Shadehorn', plural: 'satyrs', types: ['satyr', 'satyrcaster', 'satyrrogue'] },
   { id: 'demons', name: 'Demonbane', plural: 'demons of the Legion', types: ['dreadlord', 'infernal', 'voidwalker', 'succubus', 'felguard', 'felhound', 'imp'] },

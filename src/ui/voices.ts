@@ -55,6 +55,8 @@ const KIND: Record<string, [VoiceFamily, number]> = Object.fromEntries([
   ...F('ooze', 'ooze tarooze spikeooze frog jadeooze'),
   ...F('tree', 'lasher', 1.5),
   ...F('rock', 'wargolem', 0.75),
+  ...F('bug', 'scarab'),
+  ...F('trex', 'threshadon', 1.25),
   ...F('cat', 'wyvern', 0.8),
   ...F('tree', 'treant treantcaster thornhulk sporeking mushbrute'),
   ...F('saw', 'shredder'),
@@ -62,7 +64,7 @@ const KIND: Record<string, [VoiceFamily, number]> = Object.fromEntries([
   // Later mobs (2026-12-16).
   ...F('orc', 'felguard pactenforcer trogg troggcaster mosscannibal mossflayer', 0.85),
   ...F('orc', 'abomination abomspewer', 0.7),
-  ...F('man', 'pactwarlock'),
+  ...F('man', 'pactwarlock duskzealot duskdoomsayer'),
   ...F('undead', 'dreadlord', 0.8),
   ...F('small', 'imp', 1.1),
   ...F('ghost', 'voidwalker', 0.7),

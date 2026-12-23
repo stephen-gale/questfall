@@ -321,6 +321,10 @@ const MODELS = {
   lasher: { src: mob('lasher'), clips: ['Idle', 'Creep', 'Lash', 'Hit', 'Death'], tints: ['lasher-green', 'lasher-gold'] },
   // The wyverns (scripts/blender/wyvern.py on the gryphon's rig and clips; mobs/wyvern on the models branch).
   wyvern: { src: mob('wyvern'), clips: ['Idle', 'Run', 'Strike', 'Hit', 'Death'] },
+  // The threshadon (scripts/blender/threshadon.py, its own rig and clips; mobs/threshadon on the models branch), teal, and its olive and green coats by zone.
+  threshadon: { src: mob('threshadon'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'], tints: ['threshadon-murk', 'threshadon-green'] },
+  // The scarab (scripts/blender/scarab.py, its own rig and clips; mobs/scarab on the models branch), black and red, and the Spires' yellow and blue.
+  scarab: { src: mob('scarab'), clips: ['Idle', 'Run', 'Slash', 'Hit', 'Death'], tints: ['scarab-spire'] },
   // The war golems (scripts/blender/wargolem.py on the Barbarian's rig; mobs/wargolem on the models branch), copper, and their iron, stone and black coats by zone.
   wargolem: { src: mob('wargolem'), clips: ['Idle', 'Walking_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['wargolem-iron', 'wargolem-stone', 'wargolem-black'] },
   // The Barrens' zhevras (scripts/blender/zhevra.py on the pack's horse rig; mobs/zhevra on the models branch).
@@ -428,6 +432,9 @@ const MODELS = {
   // The Cackling Imp: the Barbarian's rig, a head, horns, ears, claws, a fur kilt, a tail and fire of its own (scripts/blender/imp.py).
   imp: { src: mob('imp'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   satyrcaster: { src: mob('satyrcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // The Duskhammer (scripts/blender/duskhammer.py on the Redmask's human.blend; mobs/dusk_zealot and dusk_doomsayer on the models branch).
+  duskzealot: { src: mob('dusk_zealot'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  duskdoomsayer: { src: mob('dusk_doomsayer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   pactwarlock: { src: mob('pact_warlock'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   pactenforcer: { src: mob('pact_enforcer'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   satyrrogue: { src: mob('satyrrogue'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
@@ -476,6 +483,13 @@ const MODELS = {
   kromzer: { src: mob('kromzer'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
   mugthul: { src: mob('mugthul'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
   gordokk: { src: mob('gordokk'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
+  taragamon: { src: mob('taragamon'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
+  helculer: { src: mob('helculer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
+  thalnus: { src: mob('thalnus'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
+  ukorz: { src: mob('ukorz'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
+  charlgah: { src: mob('charlgah'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
+  thaurisson: { src: mob('thaurisson'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
+  tortheldrim: { src: mob('tortheldrim'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
   hogger: { src: mob('hogger'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] },
   drakonid: { src: mob('drakonid'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The drakonids' caster, the same script with `caster`: a hood, a tabard and a staff with a burning orb.

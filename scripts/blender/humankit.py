@@ -14,13 +14,16 @@ def tree_of(ob):
     return BVHTree.FromPolygons([mw @ v.co for v in ob.data.vertices], [tuple(p.vertices) for p in ob.data.polygons])
 
 
-def head_cap(part, sw, head, centre, front_deg, back_deg, bones, off=0.035, na=24, nt=7):
+def head_cap(part, sw, head, centre, front_deg, back_deg, bones, off=0.035, na=24, nt=7, face_deg=None):
     """A cap over the head: rays cast in from outside towards `centre`, from the crown down to `front_deg` from the top
-    over the brow and `back_deg` at the nape, a little proud of whatever they hit. u runs round (0 = the face)."""
+    over the brow and `back_deg` at the nape, a little proud of whatever they hit. u runs round (0 = the face).
+    With `face_deg` it's a hood: open that far either side of the face, then straight down to `back_deg`."""
     tree = tree_of(head)
     c = V(*centre)
     def lim(a):  # (a = 0 is the face; the cap's lower edge falls from the brow to the nape)
         t = 0.5 - 0.5 * math.cos(a)
+        if face_deg:
+            t = min(1, max(0, (abs(math.degrees(math.atan2(math.sin(a), math.cos(a)))) - face_deg) / 24)); t = t * t * (3 - 2 * t)
         return math.radians(front_deg + (back_deg - front_deg) * t)
     def at(a, f):
         th = lim(a) * f

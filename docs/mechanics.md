@@ -278,6 +278,8 @@ zones). Greens drop from two below the quest level up to five above that.
   | Ogre Hides | collect | 2 ogre hides | the forest's ogres (bruisers and twinmages) | 80% | 260 |
   | Bat Wings | collect | 10 bat wings | the haunted woods' bats (Gloomfang Bats and Pallid Nightwings) | 60% | 260 |
   | Orcish War Beads | collect | 8 war beads | orcs (the swamp's, the dragon peaks' and Ashen Vale's) | 55% | 260 |
+  | Something in the Water | collect | 6 thresher crests | Stillwater Threshers (Darkshore, Dustwallow, Loch Modan) | 65% | 260 |
+  | Hard Shell, Soft Purse | collect | 8 scarab wing cases | Tombshell Scarabs (Zul'Farrag, Lower Blackrock Spires, Dire Mawl North) | 60% | 260 |
   | The Sharp End | collect | 6 wyvern stings | Ragwing Wyverns (Stonetalon, Thousand Needles) | 65% | 260 |
   | Written in Iron | collect | 6 golem runes | Deepforge Golems (Searing Gorge, the Burning Steppes, Blackrock Deeps, Uldamon, the Badlands, Darkshore) | 65% | 260 |
   | Petals with Teeth | collect | 8 lasher petals | Thornpetal Lashers (Un'Goro, the Wailing Caves, Maraudan, Dire Mawl East) | 60% | 260 |
@@ -301,6 +303,7 @@ zones). Greens drop from two below the quest level up to five above that.
   | Moonkin Feathers | collect | 8 moonkin feathers | Moonwood's moonkin (thrashers and starcallers) | 60% | 260 |
   | Moonpetal Blooms | collect | 8 moonpetal blooms | Moonwood's Grovewild dryads (spearmaidens and thornguards) | 60% | 260 |
   | Fel Tendrils | collect | 6 fel tendrils | Fellwood's Spellmaw Felhounds | 60% | 260 |
+  | The End Is Written | collect | 8 Duskhammer tracts | Duskhammer cultists (Silithus, Searing Gorge, Blackrock Depths, Blackfathom, Darkshore) | 60% | 260 |
   | Sigils of the Pact | collect | 8 Ebon sigils | Fellwood's Ebonpact cultists (warlocks and enforcers) | 60% | 260 |
   | Imp Horns | collect | 8 imp horns | Fellwood's Cackling Imps (by the satyrs' fel circle) | 60% | 260 |
   | Satyr Horns | collect | 8 satyr horns | Fellwood's Shadehorn satyrs (ravagers, hellcallers and nightstalkers) | 60% | 260 |
@@ -386,6 +389,7 @@ zones). Greens drop from two below the quest level up to five above that.
   | Clear the Roosts | slay | slay 10 moonkin | Moonwood's moonkin | every kill | 200 |
   | Thorns in the Glade | slay | slay 12 dryads | Moonwood's Grovewild dryads | every kill | 200 |
   | Call Off the Hounds | slay | slay 8 felhounds | Fellwood's Spellmaw Felhounds | every kill | 200 |
+  | Not Today | slay | slay 12 cultists | Duskhammer cultists | every kill | 200 |
   | Break the Ebonpact | slay | slay 12 cultists | Fellwood's Ebonpact cultists | every kill | 200 |
   | Drive Out the Shadehorn | slay | slay 12 satyrs | Fellwood's Shadehorn satyrs | every kill | 200 |
   | Trouble in the Dens | slay | slay 12 furbolgs | Moonwood's furbolgs | every kill | 200 |
@@ -454,6 +458,8 @@ zones). Greens drop from two below the quest level up to five above that.
   | Silence the Bonecallers | slay | slay 8 mages | the crypt's skeleton mages | every kill | 200 |
   | Gnawing Hunger | slay | slay 12 ghouls | the crypt's ghouls | every kill | 200 |
   | Shadows of the Sentinels | slay | slay 12 sentinels | Moonwood's night elf sentinels | every kill | 200 |
+  | The One That Got Away | slay | slay 8 threshers | Stillwater Threshers | every kill | 200 |
+  | Underfoot | slay | slay 12 scarabs | Tombshell Scarabs | every kill | 200 |
   | Shadows on the Cliffs | slay | slay 8 wyverns | Ragwing Wyverns | every kill | 200 |
   | Break the Mould | slay | break 6 golems | Deepforge Golems | every kill | 200 |
   | Weeding | slay | slay 8 lashers | Thornpetal Lashers | every kill | 200 |
@@ -2442,12 +2448,16 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Duskmantle Dreadlord | 640 | 26 | 1 s | 9 | A dreadlord, one of the Legion's nathrezim lords, in Fellwood, each with felguards at his command: tall and lean, great violet bat's wings held high, long horns swept back from a gaunt pale lilac face with glowing green eyes and fangs, long pointed ears; dark teal plate (huge spiked pauldrons with green gems, a high collar, bracers), a violet tabard with a skull, goat legs on cloven hooves. Rakes with long claws, both hands (2.3 m). Shrugs off most knockback; hitting him doesn't interrupt him |
 | Felsworn Legionnaire | 420 | 24 | 1.2 s | 6 | A felguard, the Burning Legion's foot soldier, Felwood's to come and by Fellwood's fel circle for now: a tall, athletic blue demon (a tall waist plate up to his pecs) with glowing green eyes, a crest of red horns and two great spines rising behind his head, in blood-red plate trimmed in jagged gold (a huge spiked pauldron, spiked knees, flared greaves); a great glaive brought down two-handed (2.4 m, a wide arc). Shrugs off most knockback; hitting him doesn't interrupt him |
 | Shadowlash Temptress | 130 | 12 | 0.8 s | 4 | A succubus of the Burning Legion, in Fellwood: lavender skin, great curved horns, bat wings, a black leather top and high-cut bottom (bare midriff, shoulders and thighs), spiked greaves on cloven hooves and a spined tail; a long whip cracked down across from her shoulder (2.6 m, a narrow arc). Hitting it interrupts it |
+| Duskhammer Zealot | 160 | 13 | 0.9 s | 3 | The Duskhammer's fighters (our Twilight's Hammer), in Silithus, Searing Gorge, Blackrock Depths and Blackfathom: men in a closed steel helm, a maroon vest with pink scrollwork and a belt of gold rings, spiked maroon shoulders and crimson plate, swinging a square-headed maul, 1.45 m |
+| Duskhammer Doomsayer | 110 | 15 | 1.05 s | 3 | The Duskhammer's casters, beside the zealots and in Darkshore: a violet hood over a black beard, a black robe with pink seams, tall violet and silver shoulders and a staff with a pale stone: keep about 9 m away and throw fireballs. Hitting one interrupts it |
 | Ebonpact Warlock | 115 | 15 | 1.05 s | 4 | The Ebonpact's warlocks (our Shadow Council), in Fellwood, often by the Fel Circle: men in long violet-black robes with a ragged hem and green runes, a high fan of black spikes behind the neck, horned iron pauldrons, green-glowing eyes and a staff of two horns round a fel-green orb: keep about 9 m away and hurl shadow bolts. Hitting it interrupts it |
 | Ebonpact Enforcer | 150 | 12 | 0.85 s | 5 | The Ebonpact's heavies: charcoal leathers, a violet cloth mask, spiked iron pauldrons, a violet tabard with the cult's green eye, swinging a flanged, spiked mace. Hitting it interrupts it |
 | Shadehorn Nightstalker | 125 | 11 | 0.75 s | 4 | The satyrs' rogues, slate-blue with ochre fur and a curved dagger in each hand, in the later covens: quick, stabbing with both blades. Hitting it interrupts it |
 | Furbolg Ravager | 230 | 15 | 1 s | 4 | Moonwood's furbolgs, in dens: hunched brown bear-folk with teal-and-orange feathers behind the ears, a claw necklace and a spiked wooden club, brought down overhead (1.9 m). Hitting it interrupts it |
 | Rotpelt Furbolg | 230 | 15 | 1 s | 4 | Fellwood's corrupted furbolgs, as Felwood's Deadwood tribe (2026-12-17): the Ravager in dark grey-brown fur with fel-green trim (`furbolg-deadwood`). |
 | Furbolg Totemcaller | 140 | 14 | 1.05 s | 4 | The furbolgs' shamans, a crest of feathers and a totem staff with a green crystal, in the later dens: keep about 9 m away and hurl lightning. Hitting it interrupts it |
+| Stillwater Thresher | 300 | 18 | 1.05 s | 5 | The long-necked swimmers of Darkshore (teal, an orange crest), Dustwallow (olive, a rust crest) and Loch Modan (green, a violet crest), as WoW's threshers and threshadons, come up on the shore on four webbed legs: the neck draws back, jaws wide, and whips down 2.4 m in front of them. Can't be interrupted |
+| Tombshell Scarab | 140 | 11 | 0.85 s | 3 | Zul'Farrag's, Dire Mawl North's (black, red flames) and Lower Blackrock Spires' (yellow, blue) beetles, as WoW's Scarabs, Carrion Swarmers and Spire Scarabs: a high domed shell in two wing cases, six bladed legs, hooked jaws. Rears up and stamps both front legs down, 1.6 m |
 | Ragwing Wyvern | 260 | 17 | 0.95 s | 5 | Stonetalon's and Thousand Needles' wild wyverns, as WoW's Pridewing and Highperch: a spotted lion with a dark mane and a pale snarling face, torn bat's wings held high, a ringed scorpion's tail arched over its back. Rears up, then lunges with jaws and claws, 2 m. Can't be interrupted |
 | Deepforge Golem | 330 | 21 | 1.25 s | 6 | The Blackrock dwarves' war golems and Uldamon's stone keepers, as WoW's: a dwarf king's face carved low between great shoulders, a slab of a beard, huge square hands, thick riveted soles, glowing rune bands. Copper in Searing Gorge, black in the Burning Steppes, blue iron in Blackrock Deeps, pale stone elsewhere. Lifts both fists, then brings them down in front, 2.4 m. Can't be interrupted |
 | Thornpetal Lasher | 160 | 13 | 0.95 s | 4 | Walking man-eating orchids, as WoW's bloodpetals and lashers: a ribbed stalk on splayed roots, four big petals round a burst of spikes, two thorny vine arms. Crimson and magenta; green in the Wailing Caves, gold in Maraudan. Draws both vines up, then whips them down in front, a wide sweep of 2.2 m. Hitting it interrupts it |
@@ -2588,6 +2598,13 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Warlord Krom'zer | 1350 | 28 | 1.05 s | 60 | The Barrens's guardian. **Lance Charge** (from 6 m or further, 1.3×, every 10 s); **Trample** (4.5 m all round, 1.1× a blow, 1.4 s to come, every 12 s); **Battle Shout** (below 30% health: 1.25× as hard and as fast); **War Horn** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | Mug'thul | 1550 | 32 | 1.35 s | 60 | Alterrac Mountains's guardian. **Ground Slam** (5.5 m all round, 1.3× a blow, 1.7 s to come, every 11 s); **Crown of Will** (a 2 s cast, 1.3×, every 13 s); **Obey!** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | King Gordokk | 1550 | 34 | 1.4 s | 60 | Dire Mawl North's guardian. **Berserker Charge** (from 5.5 m or further, 1.2×, every 13 s); **War Stomp** (6 m all round, 1.2× a blow, 1.7 s to come, every 11 s); **Mortal Strike** (below 30% health: 1.3× as hard and as fast); **Guards!** (2 run in at 65%, 35% health). Blows can't be interrupted |
+| Taragamon the Hungerer | 1400 | 29 | 1.25 s | 60 | Ragefire Cavern's guardian. **Fire Nova** (5.5 m all round, 1.3× a blow, 1.6 s to come, every 10 s); **Uppercut** (from 5 m or further, 1.2×, every 13 s); **Feed Me** (3 run in at 70%, 35% health). Blows can't be interrupted |
+| Helculer | 1150 | 24 | 1.1 s | 60 | Hillsbrand Foothills's guardian. **Shadow Bolt** (a 2 s cast, 1.5×, every 9 s); **The Rod's Gift** (below 50% health, a 2.8 s cast for 6% of it back, every 24 s); **Puppets** (3 run in at 70%, 35% health). Blows can't be interrupted |
+| Bloodmage Thalnus | 1100 | 23 | 1.1 s | 60 | Scarlet Abbey Graveyard's guardian. **Flame Spike** (5 m all round, 1.3× a blow, 1.7 s to come, every 11 s); **Shadow Bolt** (a 2 s cast, 1.5×, every 9 s); **Open Graves** (3 run in at 65%, 35% health). Blows can't be interrupted |
+| Chief Ukorz Sandscalpe | 1400 | 29 | 1.15 s | 60 | Zul'Farrag's guardian. **Wide Slash** (5 m all round, 1.3× a blow, 1.5 s to come, every 10 s); **Leap** (from 5 m or further, 1.1×, every 12 s); **Frenzy** (below 30% health: 1.3× as hard and as fast); **War Cry** (3 run in at 65%, 35% health). Blows can't be interrupted |
+| Charlgah Razorflank | 1150 | 24 | 1.1 s | 60 | Razorfen Krall's guardian. **Chain Bolt** (a 2 s cast, 1.5×, every 9 s); **Renew** (below 60% health, a 2.8 s cast for 6% of it back, every 24 s); **Bramble Burst** (5 m all round, 1.1× a blow, 1.7 s to come, every 13 s); **Defend the Spire** (2 run in at 65%, 35% health). Blows can't be interrupted |
+| Emperor Dagran Thaurisson | 1500 | 31 | 1.2 s | 60 | Blackrock Deeps's guardian. **Hand of Thaurisson** (a 2 s cast, 1.4×, every 9 s); **Hammerfall** (5.5 m all round, 1.3× a blow, 1.7 s to come, every 12 s); **Avatar of Flame** (below 35% health: 1.3× as hard and as fast); **Imperial Guard** (3 run in at 65%, 35% health). Blows can't be interrupted |
+| Prince Tortheldrim | 1400 | 30 | 0.9 s | 60 | Dire Mawl West's guardian. **Whirlwind** (5 m all round, 1.4× a blow, 1.5 s to come, every 10 s); **Arcane Blast** (a 2 s cast, 1.4×, every 11 s); **Thrash** (below 30% health: 1.25× as hard and as fast); **Shades** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
 | The Tyrant King | 1450 | 34 | 1.45 s | 60 | Un'Gora Crater's boss: the oldest devilsaur in the crater, a Tyrant Devilsaur drawn 6.2 m tall, a slow sweeping bite (4 m); two velociraptors rise with him. Can't be interrupted |
