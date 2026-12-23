@@ -134,6 +134,12 @@ describe('what sets the classes apart', () => {
     const was = r.player.hp; let ev: GameEvent[] = []; for (let k = 0; k < 300 && !ev.some(e => e.type === 'dodge'); k++) { const o = step(r, idle); r = o.state; ev = o.events; }
     expect(ev.some(e => e.type === 'dodge')).toBe(true); expect(r.player.hp).toBeGreaterThanOrEqual(was + r.player.maxHp * slip - 1);
   });
+  it('up close: the Druid has more health as a bear, and as a cat crits heal', () => {
+    const { hide, lick, level } = IDENTITY.close, most = (l: number, style: Style) => { const s = fight('druid', l, [[0, -1.6]], style); s.fx = {}; return mods(s).maxHp; };
+    expect(most(60, 'shield') / most(60, 'two')).toBeCloseTo(1 + hide, 1); expect(most(level - 1, 'shield')).toBe(most(level - 1, 'two'));
+    const healed = (crit: number) => { const s = fight('druid', 60, [[0, -1.6]], 'two'); s.fx = { ...s.fx, crit }; s.enemies[0].hp = s.enemies[0].maxHp = 1e6; s.player.hp = s.player.maxHp * 0.5; return run(s, 2).s.player.hp - s.player.maxHp * 0.5; };
+    expect(healed(9)).toBeGreaterThanOrEqual(mods(fight('druid', 60, [[0, -1.6]], 'two')).maxHp * lick - 1); expect(healed(-1)).toBeLessThan(healed(9));
+  });
   it('nothing burning is left behind on changing zones, and nobody of theirs is hurt out of reach', () => {
     const s = fight('shaman', 60, [[0, -2], [0, -9]]); const r = run(s, 0.3, 'magmatotem');
     expect(new Set(hits(r.events).filter(e => e.kind === 'bleed').map(e => e.id))).toEqual(new Set([100])); expect(ENEMIES.goblin.radius).toBeLessThan(2);

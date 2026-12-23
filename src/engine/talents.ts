@@ -782,7 +782,7 @@ export const mods = (s: State) => {
     multiTargets: ABILITIES.multishot.targets + f(s, 'multishot'),
     rapidfire: ABILITIES.rapidfire.damage * (1 + f(s, 'rapidfire')), barrage: f(s, 'barrage') > 0,
     trapStun: f(s, 'trapStun'), trapHeal: f(s, 'trapHeal'),
-    maxHp: Math.round(PLAYER.hp + f(s, 'hp') + lv(s, 'hp')),
+    maxHp: Math.round((PLAYER.hp + f(s, 'hp') + lv(s, 'hp')) * (close === 'druid' && style === 'shield' ? 1 + IDENTITY.close.hide : 1)),
     crit: f(s, 'crit') + lv(s, 'crit'), critMult: 2 + f(s, 'critDamage'),
     leech: f(s, 'leech'),
     cleaveTargets: ABILITIES.cleave.targets + f(s, 'cleave') + (s.cls === 'druid' && style === 'shield' ? IDENTITY.bear : 0),
