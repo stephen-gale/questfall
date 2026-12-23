@@ -7,6 +7,7 @@ import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
 import type { RaceId } from './races';
 import type { Loadouts } from './loadout';
+import { COMPANIONS, isCompanion, type CompanionId } from '../engine/companions';
 
 const KEY = 'laststand-character';
 /** How many items the inventory holds: BAG.base and every bag bought from a merchant (BAG.bags, in order). */
@@ -82,6 +83,8 @@ export interface Profile {
   skills?: string[]; // fighting styles, the quiver's (or orb's) slot and demons bought at the trainer (`skillsFor`; Steve 2026-12-21)
   loadouts?: Loadouts; // which skills are on the buttons (src/ui/loadout.ts; none: the first learnt)
   seenSkills?: AbilityId[]; // learnt with every button taken, and offered a place since
+  pets?: CompanionId[]; // the companions collected (src/engine/companions.ts)
+  petOut?: CompanionId | null; // the one following you
   rides?: boolean; // riding bought from the trainer (characters already at MOUNT_LEVEL before: theirs already)
 }
 
@@ -132,6 +135,7 @@ export function parseProfile(json: string | null): Profile {
       }
       delete p.dots4;
     }
+    p.pets = [...new Set((p.pets ?? []).filter(isCompanion))]; if (p.petOut && !p.pets.includes(p.petOut)) p.petOut = null;
     p.gold = Math.max(0, Math.floor(p.gold ?? 0)); p.bags = Math.max(0, Math.min(BAG.bags.length, p.bags ?? 0));
     // Gear from before plate: the weapon slot is the main hand, and every item in today's terms.
     const worn = p.worn as Record<string, unknown>, out: Profile['worn'] = {};
@@ -158,7 +162,7 @@ export const wornNews = (p: Profile) => !!p.fresh?.some(id => Object.values(p.wo
 export const worn = (p: Profile) => GEAR_SLOTS.map(s => p.worn[s]).filter((x): x is Item => !!x);
 
 /** What the character takes into a run. */
-export const buildOf = (p: Profile): Build => ({ bounty: true, cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level, p.skills ?? []), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: !!p.rides, skills: [...(p.skills ?? [])], have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight') }); // (newGame keeps it to the abilities you can use)
+export const buildOf = (p: Profile): Build => ({ bounty: true, cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level, p.skills ?? []), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: !!p.rides, pets: [...(p.pets ?? [])], skills: [...(p.skills ?? [])], have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight') }); // (newGame keeps it to the abilities you can use)
 
 /** An item picked up (straight away, mid-run): armour, a shield, a two-handed or a ranged weapon goes on if its slot is
  *  empty and the class can use it; a one-handed weapon never does (main hand or off hand is yours to choose), so it,
@@ -268,6 +272,18 @@ export function spend(p: Profile, c: number): boolean {
 }
 
 
+
+/** A companion yours (found, earned or bought); out with you at once if none is. False if you had it. */
+export function addCompanion(p: Profile, id: CompanionId): boolean {
+  if (p.pets?.includes(id)) return false;
+  p.pets = [...(p.pets ?? []), id]; p.petOut ||= id; saveProfile(p);
+  return true;
+}
+/** Buy a companion at the market, if your level's up to it and you can afford it. */
+export function buyCompanion(p: Profile, id: CompanionId): boolean {
+  const f = COMPANIONS[id].from;
+  return f.by === 'market' && !p.pets?.includes(id) && p.level >= f.level && spend(p, f.price) && addCompanion(p, id);
+}
 
 // Transmog (Steve, 2026-12-15): every armour look you pick up is collected for good, even if the item is sold; at the
 // city's blacksmith you can show any collected look of a slot over what's worn there.

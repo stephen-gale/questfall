@@ -50,6 +50,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   made by `python3 scripts/make-icon.py` (a sword planted in Elwin Forest grass at sunset in a gold-trimmed frame, painted like the ability icons by `scripts/blender/app_icon_concepts.py` into `art/icon-meadow.png` and `art/icon-meadow_bare.png`), so the app icon and home match, and `public/sw.js` (offline, cache
   first then refresh). Bump `VERSION` in `public/sw.js` when adding or removing files in `public/`; `npm run shot`
   checks it's still installable.
+- **Companions** (vanity pets, 2026-12-23): `src/engine/companions.ts` (which, and how each is got), `src/ui/companion.ts` (looks, following). A new one needs a row in each, its picture (`scripts/companion_icons.py`) and its row in `docs/mechanics.md`. A new kind of collection is another entry in `collections()` (`main.ts`).
 - **Zone rules** (Steve 2026-12-19): every rule a wild zone's layout, roads, mobs and quests must keep, and each zone's WoW counterpart, settlement, passes and set pieces: `docs/zone-rules.md`. Read it before any zone change and check the change in game, not only on the map (roads stop only at landmarks, never abruptly).
 - Every wild zone, and any new one, needs **at least 3 landmarks** (Steve): set pieces placed by its map (`marks`, `src/engine/landmarks.ts`,
   models by `scripts/blender/lm_*.py`); `src/engine/maps.test.ts` fails if a zone has fewer or they don't fit.

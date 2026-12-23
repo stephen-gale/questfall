@@ -2497,6 +2497,28 @@ Every wild zone has 6 set spots where a treasure chest may stand (`chestSpots` i
 - Then the wait: 420 s, give or take 30%, counted wherever you are.
 All in `CHEST` (`src/engine/tuning.ts`).
 
+## Companions
+
+Small creatures that follow you for show (`src/engine/companions.ts`): kept for good by the character, one out at a time, summoned or dismissed under Collections → Companions. They don't fight, can't be hurt and give nothing. The first you get comes out by itself. (Not the Hunter's or Warlock's pet, which can be out beside one.)
+
+| Companion | How you get it |
+|---|---|
+| Panther Cub, Tree Frog, Red Fox, Crimson Snake, Snowy Owl | The market, from levels 1, 8, 16, 24 and 32, for 2, 10, 40, 80 and 150 silver |
+| Murki | Murlocs, tideseers and Mirefins, 0.4% a kill |
+| Worg Pup | Worgs, 0.4% |
+| Smoulderweb Hatchling | Spiders, 0.4% |
+| Razormaw Hatchling | Raptors, 0.4% |
+| Disgusting Oozeling | Oozes, 0.4% |
+| Sprite Darter Hatchling | Faerie dragons, 1.2% |
+| Lil' Smoky | Gnomeregan's tanks, 1.2% |
+| Core Hound Pup | Fire hounds, 1.2% |
+| Crimson, Emerald, Azure and Dark Whelplings | Whelps, 1.2%: emerald in the Swamp of Sorrow and the Sunken Temple, azure in Winterspring Vale, crimson everywhere else; dark from black whelps |
+| Giant Sewer Rat, Frosty Snowling | Treasure chests: 5% hold one you haven't got, beside their item |
+| Clockwork Strider, Gryphon Hatchling, Hippogryph Hatchling | Achievements: 1,000 kills, 100 quests, 200 places discovered |
+| Fiendish Imp, Voidling, Nether Whelpling | Completing Nether Rift I, V and X (a harder one gives the easier ones' too) |
+
+A rare elite or a boss of the kind is ten times as likely to leave one. None is found twice.
+
 ## Enemies
 | Enemy | Health | Hit | Wind-up | XP | Notes |
 |---|---|---|---|---|---|

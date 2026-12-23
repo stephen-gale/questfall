@@ -1,0 +1,37 @@
+# The companions' pictures for the Collections screen and the market (public/companions/<id>.webp), taken of the game's own
+# models by companions.html (src/companionIcons.ts). Re-run after adding a companion or changing a model one uses:
+#   python3 -I scripts/companion_icons.py [id ...]
+# Starts Vite's dev server for the page, as scripts/showcase.py does.
+import base64, io, os, signal, socket, subprocess, sys, time
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+out = os.path.join(root, 'public', 'companions')
+os.makedirs(out, exist_ok=True)
+with socket.socket() as s:
+    s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]
+vite = subprocess.Popen(['npx', 'vite', '--port', str(port), '--strictPort', '--host', '127.0.0.1'], cwd=root,
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+try:
+    for _ in range(120):
+        try:
+            socket.create_connection(('127.0.0.1', port), 0.5).close(); break
+        except OSError:
+            time.sleep(0.5)
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
+        pg = b.new_page()
+        pg.on('pageerror', lambda e: print(e, file=sys.stderr))
+        pg.goto(f'http://127.0.0.1:{port}/companions.html')
+        pg.wait_for_function('!!window.__shoot', timeout=60000)
+        for i in sys.argv[1:] or pg.evaluate('__ids'):
+            png = base64.b64decode(pg.evaluate('id => __shoot(id)', i).split(',')[1])
+            im = Image.open(io.BytesIO(png)); x0, y0, x1, y1 = im.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox()
+            r = max(x1 - x0, y1 - y0) * 0.53; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2 # (square on what's drawn, a little room round it)
+            im = im.crop(tuple(round(v) for v in (cx - r, cy - r, cx + r, cy + r))).resize((192, 192), Image.LANCZOS)
+            im.save(os.path.join(out, f'{i}.webp'), quality=88, method=6)
+            print(i, os.path.getsize(os.path.join(out, f'{i}.webp')) // 1024, 'KB')
+        b.close()
+finally:
+    os.killpg(vite.pid, signal.SIGTERM)

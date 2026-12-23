@@ -34,6 +34,8 @@ import { fireMeshes, type Fire, type GroundGlow } from './fires';
 import { GLEAM } from './paint';
 import { skillOf, type SkillId } from '../engine/skills';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { Companion } from './companion';
+import type { CompanionId } from '../engine/companions';
 import { heightOf, KODO_COATS, attach, figureOf, flash, loop, makeFigure, makeProp, once, ready, request, runAndScrub, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
 import type { RaceId } from './races';
@@ -533,6 +535,9 @@ export class View {
    *  tiger in place of her own figure, its own clips for running, idling and every blow. */
   private lastDt = 0;
   private form: { fig: Figure; model: 'bear' | 'tiger' } | null = null;
+  /** The companion following you (companion.ts), and whose it is to be. */
+  companionOut: CompanionId | null = null;
+  private companion!: Companion;
   private pet: { fig: Figure; family: PetFamily; shadow: THREE.Mesh; lastPos: THREE.Vector2; biteT: number; down: boolean; flashT: number } | null = null;
   private enemies = new Map<number, EnemyView>();
   private camPos = new THREE.Vector3();
@@ -636,6 +641,7 @@ export class View {
     this.player.root.add(this.gryphon.root);
     loop(this.gryphon, 'Idle');
     this.playerShadow = this.blob(0.6);
+    this.companion = new Companion(this.scene, r => this.blob(r));
     // The Priest's Power Word: Shield: a faint golden bubble round her while it holds.
     this.bubble = new THREE.Mesh(new THREE.SphereGeometry(1.05, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffe890, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
     this.bubble.position.y = 0.95; this.bubble.visible = false; this.scene.add(this.bubble);
@@ -1300,6 +1306,7 @@ export class View {
     flash(this.player, this.playerFlash > 0 ? 0.9 : 0, 0xff2020);
 
     this.drawPet(prev, cur, alpha, dt, realDt);
+    this.companion.update(this.companionOut, cur, px, pz, dt);
     const seen = new Set<number>(), wanted = questWanted(cur);
     setFlight(zone(cur.worldSeed).kind);
     for (const e of cur.enemies) {
@@ -1965,7 +1972,7 @@ export class View {
           buzz(14);
           break;
         }
-        case 'questDone': sfx.questDone(); buzz([20, 30, 40]); this.fx.ding(at(p.pos.x, p.pos.z, 0)); break;
+        case 'questDone': sfx.questDone(); buzz([20, 30, 40]); this.fx.ding(at(p.pos.x, p.pos.z, 0)); this.companion.cheer(); break;
         case 'hearth': sfx.hearth(e.on); this.hearthGlow = e.on ? 0.001 : 0; break;
         case 'hearthed': sfx.hearthed(); buzz([20, 40, 20]); this.hearthGlow = 0; this.fx.ding(at(e.to.x, e.to.z, 0), 0x7fb8ff); this.fx.ring(at(e.to.x, e.to.z, 0.05), 2.2, 0x7fb8ff, 0.7, 0.3); break;
         case 'looted': {
@@ -2038,7 +2045,8 @@ export class View {
         // A kill's XP comes up a little below the other pops over the mob (a quest item, say); a quest's over you, higher,
         // a moment later, so the two don't land on each other.
         case 'xp': if (e.quest) { const q = at(e.pos.x, e.pos.z, 1.6); setTimeout(() => this.fx.text(q, `+${e.amount} XP`, 'xpquest'), 350); } else this.fx.text(at(e.pos.x, e.pos.z, -0.5), `+${e.amount} XP`, 'xpgain'); break;
-        case 'levelUp': sfx.ding(); buzz([30, 40, 30, 40, 80]); this.fx.levelUp(at(p.pos.x, p.pos.z, 0)); this.cheer = true; break;
+        case 'companion': this.fx.ring(at(e.pos.x, e.pos.z, 0.1), 1.6, 0xffe08a, 0.5, 0.35); this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.7), new THREE.Vector3(0, 1, 0), 24, 0xffe9a8); this.companion.cheer(); break;
+        case 'levelUp': sfx.ding(); buzz([30, 40, 30, 40, 80]); this.fx.levelUp(at(p.pos.x, p.pos.z, 0)); this.cheer = true; this.companion.cheer(); break;
         case 'riftFull': buzz([60, 40, 160]); this.fx.kick(0.7); this.fx.ring(at(e.pos.x, e.pos.z), 5, 0x9a3cff, 1.1, 0.4); this.fx.scorch(e.pos.x, e.pos.z, 3, 0x9a3cff); break;
         case 'riftClear': this.rift.opening = true; this.fx.ring(at(e.pos.x, e.pos.z), 4, 0x60b0ff, 1, 0.35); this.fx.embers(e.pos.x, e.pos.z, 2.4, 24, 0x60b0ff); break;
         case 'bossRises': sfx.bossRises(); buzz([80, 60, 120]); this.fx.kick(0.6); this.fx.ring(at(e.pos.x, e.pos.z), 3, 0x8a2aff, 1, 0.3); break;
