@@ -1,9 +1,9 @@
-// The fury auto attacks fill, and the kill counter (FURY, STREAK in tuning.ts).
+// The fury auto attacks fill (FURY in tuning.ts).
 import { describe, expect, it } from 'vitest';
 import { carryOver, newGame, step } from './sim';
 import { mods } from './talents';
 import { CLASSES, isRanged, kitOf, ratingFor, type ClassId, type Item } from './loot';
-import { FURY, STREAK, TICK } from './tuning';
+import { FURY, TICK } from './tuning';
 import type { Enemy, GameEvent, Input, State } from './types';
 import { standable, zone } from './world';
 
@@ -57,21 +57,5 @@ describe('the fury', () => {
     const s = fight('mage', [foe(100, 0, -7)]); s.player.furyN = 3;
     const a = until(s, ev => ev.some(e => e.type === 'shoot')); expect(a.s.player.furyN).toBe(2);
     a.s.enemies = []; expect(until(a.s, () => false, 6).s.player.furyN).toBe(3);
-  });
-});
-
-describe('the kill counter', () => {
-  it('counts on through the fight however long it takes, calls its words, and ends with the last of them', () => {
-    let s = fight('knight', Array.from({ length: 11 }, (_, k) => foe(100 + k, 0, 40)));
-    const calls: string[] = [];
-    for (let k = 0; k < 11; k++) {
-      const r = until(s, () => false, 3).s; expect(r.streak ?? 0).toBe(k);
-      r.enemies.find(e => e.state !== 'dead')!.hp = 1; const e = r.enemies.find(e => e.hp === 1)!; e.home = { x: camp.x, z: camp.z - 1.6 };
-      const d = until(r, ev => ev.some(e => e.type === 'kill'));
-      for (const x of d.events) if (x.type === 'streakCall') calls.push(x.name);
-      expect(d.events.some(x => x.type === 'streakEnd')).toBe(k === 10);
-      s = d.s;
-    }
-    expect(calls).toEqual([STREAK.calls[0][1]]); expect(s.streak).toBeUndefined();
   });
 });

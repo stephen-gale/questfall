@@ -9,7 +9,7 @@ import { bothHands } from './ik';
 import { heightAt, prepareTerrain, setSeam, setTerrain, withTerrain } from './terrain';
 import type { ZoneExit } from '../engine/maps';
 import { bearing, inbound, zoneRect } from '../engine/sim';
-import { STREAK, ARPG, FLIGHT, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
+import { ARPG, FLIGHT, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesOf, type GuardianId, type MoveLook } from '../engine/guardians';
 import { flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
@@ -1799,7 +1799,6 @@ export class View {
           this.fx.kick(0.65); sfx.furyBlow(); buzz(40);
           break;
         }
-        case 'streakCall': sfx.streakCall(STREAK.calls.findIndex(c => c[1] === e.name)); buzz([25, 40, 60]); this.fx.kick(0.4); break;
         case 'overpowerReady': this.fx.text(at(p.pos.x, p.pos.z, 0.4), CLASS_UI[this.cls].proc, 'parry'); buzz(10); break;
         case 'daze': { const v = this.enemies.get(e.id); this.fx.text(at(e.pos.x, e.pos.z, 0.3), CLASS_UI[this.cls].daze, 'parry'); if (v) v.flashT = 0.06; break; }
         case 'trap': // Frost Trap springs: a cold ring out to its reach and a flurry of frost
