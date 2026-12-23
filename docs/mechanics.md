@@ -278,6 +278,8 @@ zones). Greens drop from two below the quest level up to five above that.
   | Ogre Hides | collect | 2 ogre hides | the forest's ogres (bruisers and twinmages) | 80% | 260 |
   | Bat Wings | collect | 10 bat wings | the haunted woods' bats (Gloomfang Bats and Pallid Nightwings) | 60% | 260 |
   | Orcish War Beads | collect | 8 war beads | orcs (the swamp's, the dragon peaks' and Ashen Vale's) | 55% | 260 |
+  | Petals with Teeth | collect | 8 lasher petals | Thornpetal Lashers (Un'Goro, the Wailing Caves, Maraudan, Dire Mawl East) | 60% | 260 |
+  | Harder than Stone | collect | 8 borer plates | Stonemaw Borers (Maraudan, Silithus, Un'Goro, Desolace, Ragefire Cavern, the Sunken Temple) | 60% | 260 |
   | Hooves of the Zhevra | collect | 5 zhevra hooves | the Barrens' Sunstripe Zhevras | 70% | 260 |
   | A Fine Rack | collect | 5 antlers | Moonwood's Duskhorn Stags | 70% | 260 |
   | Raptor Claws | collect | 10 raptor claws | the Barrens' raptors | 55% | 260 |
@@ -450,6 +452,8 @@ zones). Greens drop from two below the quest level up to five above that.
   | Silence the Bonecallers | slay | slay 8 mages | the crypt's skeleton mages | every kill | 200 |
   | Gnawing Hunger | slay | slay 12 ghouls | the crypt's ghouls | every kill | 200 |
   | Shadows of the Sentinels | slay | slay 12 sentinels | Moonwood's night elf sentinels | every kill | 200 |
+  | Weeding | slay | slay 8 lashers | Thornpetal Lashers | every kill | 200 |
+  | The Ground Moves | slay | slay 8 borers | Stonemaw Borers | every kill | 200 |
   | Stripes on the Plain | slay | slay 6 zhevras | the Barrens' Sunstripe Zhevras | every kill | 200 |
   | The Moonlit Hunt | slay | slay 6 stags | Moonwood's Duskhorn Stags | every kill | 200 |
   | The Chieftain | boss | defeat him in his lair | the forest's ruins | — | 320 |
@@ -2236,6 +2240,14 @@ Tier 2 and up are kept for later content).
 | Ashen Crown (Warrior epic) | Battlegear of Might (Tier 1) | blued helm, two great horns | huge two-tier pauldrons, gold rims, a bristle of curved spikes | gunmetal, blue panels framed in gold | spiked gold cuffs | spiked gold knees | gold-cuffed sabatons |
 | Sunward Oath (Paladin epic) | Lawbringer Armor (Tier 1) | gold helm, T visor, swept gold fins | flared gold pauldrons sweeping up into fins | gold plate, white-steel panels, white loincloth | gold gauntlets | gold, white knees | gold sabatons |
 
+Since 2026-12-23 (Steve: "It looks smooth like a bowling ball") every set but Recruit's is built of overlapping sheets of
+metal, each with a thickness and a raised rim (`scripts/blender/platekit.py`): a helm of skull, brow, visor or cheeks, jaw
+and neck guard with the dark inside showing at the eyes; a two-tier shoulder cap with sheets lapping down the arm; a gorget,
+breastplate, waist hoops and tassets; elbow, forearm and hand plates; thigh plates, winged knees, greaves and lapped
+sabatons. Their atlas is twice as fine (1024 × 512) and painted as worn metal: lit edges, dark laps, rivets, scratches,
+dents, fluted and inlaid breastplates, with little shine. They're let out to a broader race's body (`reach` in
+`armourkit.py`), and not rounded off in the game (`tessellate.ts`).
+
 The Warrior's helm (a set's) is always closed or worn; a leather or cloth piece on him shows only as the colours.
 
 **Leather sets** (2026-12-17): the Hunter's, the Rogue's and the Druid's leather likewise, a set per class over the
@@ -2426,6 +2438,8 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Furbolg Ravager | 230 | 15 | 1 s | 4 | Moonwood's furbolgs, in dens: hunched brown bear-folk with teal-and-orange feathers behind the ears, a claw necklace and a spiked wooden club, brought down overhead (1.9 m). Hitting it interrupts it |
 | Rotpelt Furbolg | 230 | 15 | 1 s | 4 | Fellwood's corrupted furbolgs, as Felwood's Deadwood tribe (2026-12-17): the Ravager in dark grey-brown fur with fel-green trim (`furbolg-deadwood`). |
 | Furbolg Totemcaller | 140 | 14 | 1.05 s | 4 | The furbolgs' shamans, a crest of feathers and a totem staff with a green crystal, in the later dens: keep about 9 m away and hurl lightning. Hitting it interrupts it |
+| Thornpetal Lasher | 160 | 13 | 0.95 s | 4 | Walking man-eating orchids, as WoW's bloodpetals and lashers: a ribbed stalk on splayed roots, four big petals round a burst of spikes, two thorny vine arms. Crimson and magenta; green in the Wailing Caves, gold in Maraudan. Draws both vines up, then whips them down in front, a wide sweep of 2.2 m. Hitting it interrupts it |
+| Stonemaw Borer | 210 | 15 | 1 s | 4 | Burrowing worms, as WoW's borers and dredge strikers: reared up from a ringed tail, pale plates down the front, a beaked face under a pointed cowl. Slate; red in Ragefire Cavern, teal in the Sunken Temple, green in Desolace. Coils back, then stabs from 2.2 m. Hitting it interrupts it |
 | Sunstripe Zhevra | 180 | 14 | 0.95 s | 4 | The Barrens' unicorn zebras, as WoW's: cream with red-brown stripes, a ridged horn, a shaggy dark mane and chin tuft, dark stockings. Leaves you be till hit. Can't be interrupted |
 | Duskhorn Stag | 190 | 15 | 1.05 s | 4 | Moonwood's deer, in herds of their own: a slim russet stag with a dark shaggy mane hanging from the throat, a long face with big dark eyes and a great bushy crown of leaf-bladed antlers; fast, a hard antler charge. Leaves you be till one of its herd is hit. Can't be interrupted |
 | Fox | 50 | 4 | 0.6 s | 1 | Moonwood's: quick and weak, in skulks of their own. Hitting it interrupts it |
