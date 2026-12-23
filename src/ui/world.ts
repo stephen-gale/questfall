@@ -2,8 +2,8 @@ import { baked } from './bake';
 import { asset } from './asset';
 import { isGear, paintDetail, paintRole, paintHeights } from './paint';
 // The world on screen: a painted ground (grass, with the path and clearings worn to dirt) and scenery streamed in
-// 16 m chunks around the warrior. Each chunk draws its trees, rocks and ruins as instanced meshes (one draw per kind
-// of model), built when you come near and thrown away once you're well past.
+// chunks around the warrior, built when you come near and thrown away once you're well past. The trees, rocks and ruins
+// are instanced meshes, one per kind of model for the whole zone, holding only the pieces on the screen (cull.ts).
 import * as THREE from 'three';
 import { inTown, SIDE_OUT, type Town } from '../engine/town';
 import type { Vec } from '../engine/types';
@@ -13,6 +13,7 @@ import { cobbleTile, cobbleStones, paintGround, grainFloor, soilTile } from './g
 import { CoverView } from './cover';
 import { windOf, windy } from './gfx';
 import { groundAt } from './terrain';
+import { Pool, tiles, type Eye } from './cull';
 import { CELL, CHUNKS, WORLD, cellProps, openness, zone, type Prop } from '../engine/world';
 
 const CHUNK = 48; // metres; 12 × 12 scenery cells (bigger chunks, fewer draw calls: 48 m cut them by a fifth with no change on screen, Steve 2026-12-19)
@@ -222,6 +223,15 @@ function lifted(geometry: THREE.BufferGeometry, matrix: THREE.Matrix4, top: numb
   g.computeBoundingBox(); g.computeBoundingSphere();
   return g;
 }
+/** A matt material drawn with the plain diffuse light (Lambert) rather than the full physically based one, which works out
+ *  a highlight for every pixel that matt ground, bark and stone hardly show: about half the work, on the materials that
+ *  fill the screen (Steve, 2026-12-23: faster on phones). Shiny and metal ones are left as they are. */
+function matt(m: THREE.Material): THREE.Material {
+  const s = m as THREE.MeshStandardMaterial;
+  if (!s.isMeshStandardMaterial || s.metalness > 0.2 || s.roughness < 0.6 || s.normalMap || s.roughnessMap || s.metalnessMap) return m;
+  return new THREE.MeshLambertMaterial({ name: s.name, color: s.color, map: s.map, emissive: s.emissive, emissiveIntensity: s.emissiveIntensity, emissiveMap: s.emissiveMap, alphaMap: s.alphaMap,
+    vertexColors: s.vertexColors, flatShading: s.flatShading, side: s.side, transparent: s.transparent, opacity: s.opacity, alphaTest: s.alphaTest, depthWrite: s.depthWrite });
+}
 const partsCache = new Map<string, { geometry: THREE.BufferGeometry; material: THREE.Material; matrix: THREE.Matrix4 }[]>();
 function parts(kind: string, g: GLTF) {
   let p = partsCache.get(kind);
@@ -245,6 +255,7 @@ function parts(kind: string, g: GLTF) {
     }
     // A model shipped without normals is drawn flat-shaded (none now: scripts/smooth.mjs gives every model smoothed ones).
     if (!m.geometry.attributes.normal) { material = material.clone(); (material as THREE.MeshStandardMaterial).flatShading = true; }
+    material = matt(material);
     // (Painted detail over the flat colours: paint.ts. Its own material per kind, as built and grown things differ.)
     const role = paintRole(bare(kind), al?.file ?? kind), painted = !isGear(bare(kind));
     if (painted) { material = material.clone(); paintDetail(material, role); }
@@ -287,6 +298,8 @@ export const GROUND = { w: WORLD.hw * 2, h: WORLD.hh * 2 };
 /** How far (m) each side of a seam between zones their grounds blend into each other: inside the flat band along a
  *  pass's edge (terrain.ts), so the two lie level together. */
 const BLEND = 10;
+/** How far (m) inside an area's floor its edges have done fading, so the ground beneath isn't drawn. */
+const UNDER = 14;
 /** A ground material drawn round a seam (`WorldView.blend`): past its box only over the seam, and faded out across it
  *  when it's the zone next door's. */
 function seamFade(mat: THREE.Material, u: { at: { value: THREE.Vector4 }; mode: { value: number } }, half: THREE.Vector2) {
@@ -456,11 +469,13 @@ function dirtSheet(t: Town, kind: string, zoneRoads?: Set<string>): THREE.Mesh {
 /** Each zone's roads: its ground trodden paler, or darker where it's soft. */
 const ROAD: Record<string, string> = { forest: '#8a7450', cave: '#8a735a', swamp: '#6e6040', desert: '#dfbe84', snow: '#b8c0c8', peaks: '#655650', haunted: '#6e5e46', plains: '#a89462', jungle: '#6e6440', cove: '#ecdcac', canyons: '#d2a26c', moonwood: '#4f6a5e', crater: '#8a7448', hinterlands: '#8e8260', barrens: '#c4a676' };
 
-interface Chunk { group: THREE.Group; ready: boolean }
+interface Chunk { ready: boolean }
 
 export class WorldView {
   readonly group = new THREE.Group();
   private chunks = new Map<string, Chunk>();
+  /** The scenery: each part of each kind of model, over every chunk (cull.ts). */
+  private pools = new Map<string, Pool>();
   private last = '';
   /** The small things underfoot (cover.ts), drawn near him only. */
   readonly cover: CoverView;
@@ -483,7 +498,7 @@ export class WorldView {
     scene.add(this.group);
     this.cover = new CoverView(seed);
     this.group.add(this.cover.group);
-    const mat = new THREE.MeshStandardMaterial({ map: groundTexture(seed), roughness: 1 });
+    const mat = new THREE.MeshLambertMaterial({ map: groundTexture(seed) });
     paintGround(mat); // (painted grass and soil up close: ground.ts)
     // The ground, rolling (terrain.ts): a 2 m grid lifted here, with its normals, so the hills catch the light (its own
     // shader isn't lifted again: it doesn't hand on to the terrain's).
@@ -492,12 +507,12 @@ export class WorldView {
     const gp = geo.getAttribute('position');
     for (let k = 0; k < gp.count; k++) gp.setY(k, groundAt(gp.getX(k), gp.getZ(k)));
     geo.computeVertexNormals();
-    const ground = new THREE.Mesh(geo, mat); // (east and west of it are the areas, with floors of their own)
-    ground.receiveShadow = true;
     // (Drawn with the see-through things, first, so the zone next door's can be laid over it faded: `blend`.)
     mat.transparent = true;
-    this.ground(ground, -3, -1, new THREE.Vector2(1e6, 1e6));
-    this.group.add(ground);
+    // (In tiles, those off the screen left out; and none where an area's floor covers it whole, or the ground there was
+    // painted twice over: well inside the floor's box, clear of its faded edges and of a seam's blend.)
+    const covered = zone(seed).dungeons.map(({ box: b }) => [b.cx0 * CELL + UNDER, b.cz0 * CELL + UNDER, (b.cx1 + 1) * CELL - UNDER, (b.cz1 + 1) * CELL - UNDER]);
+    this.ground(tiles(geo, Math.round(GROUND.w / 2), Math.round(GROUND.h / 2), 16, (x0, z0, x1, z1) => !covered.some(c => x0 >= c[0] && z0 >= c[1] && x1 <= c[2] && z1 <= c[3])), mat, 0, 0, 0, -3, -1, new THREE.Vector2(1e6, 1e6));
     // The city's streets, its square and the paths to its doors paved with cobbles (a sheet over the ground there,
     // the stones repeating, a soft-edged mask saying where).
     const tz = zone(seed);
@@ -573,12 +588,10 @@ export class WorldView {
       { const fp = fgeo.getAttribute('position'), uv = fgeo.getAttribute('uv'), ox = (X0 + W / 2) * CELL, oz = (Z0 + H / 2) * CELL;
         for (let k = 0; k < fp.count; k++) { fp.setY(k, groundAt(fp.getX(k) + ox, fp.getZ(k) + oz)); uv.setXY(k, 0.5 + fp.getX(k) / Wm, 0.5 - fp.getZ(k) / Hm); }
         fgeo.computeVertexNormals(); }
-      const floor = new THREE.Mesh(fgeo, new THREE.MeshStandardMaterial({ map: tex, roughness: 1, transparent: true, alphaTest: 0.004 }));
-      grainFloor(floor.material as THREE.MeshStandardMaterial, dg.kind, FLOOR[dg.kind][1], dg.chunks ? ROAD[dg.kind] : undefined);
-      floor.position.set((X0 + W / 2) * CELL, 0.02, (Z0 + H / 2) * CELL); // (over the forest's ground; the crypt's tiles are lifted over it) // (under the crypt's tiles, so they don't flicker against it)
-      this.ground(floor, -2, -1.5, new THREE.Vector2(Wm / 2, Hm / 2));
-      floor.receiveShadow = true;
-      this.group.add(floor);
+      const fmat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.004 });
+      grainFloor(fmat, dg.kind, FLOOR[dg.kind][1], dg.chunks ? ROAD[dg.kind] : undefined);
+      // (over the forest's ground; the crypt's tiles are lifted over it, so they don't flicker against it)
+      this.ground(tiles(fgeo, W * 2 + BLEND, H * 2 + BLEND), fmat, (X0 + W / 2) * CELL, 0.02, (Z0 + H / 2) * CELL, -2, -1.5, new THREE.Vector2(Wm / 2, Hm / 2));
     }
     for (const o of this.group.children) { const m = o as THREE.Mesh; if (m.isMesh) for (const x of Array.isArray(m.material) ? m.material : [m.material]) x.clippingPlanes = [this.clip]; }
     this.cover.keep = (x, z) => !this.beyond(x, z, 0);
@@ -602,10 +615,10 @@ export class WorldView {
     if (same) return;
     const near = (x: number, z: number) => [a, seam].some(s => s && (x - s.at.x) * s.n.x + (z - s.at.z) * s.n.z > -CHUNK * 0.75 - 18);
     this.seam = seam;
-    for (const [k, c] of this.chunks) {
+    for (const k of this.chunks.keys()) {
       const [cx, cz] = k.split(':').map(Number);
       if (!near((cx + 0.5) * CHUNK, (cz + 0.5) * CHUNK)) continue;
-      this.group.remove(c.group); c.group.traverse(o => { if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); }); this.chunks.delete(k);
+      this.dropChunk(k);
     }
     this.cover.drop(near);
     this.last = '';
@@ -637,11 +650,15 @@ export class WorldView {
       const mat = g.material as THREE.Material; mat.polygonOffset = on; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -2;
     }
   }
-  /** A piece of this zone's ground (`half`: its box's half sizes, past which it's only drawn over a seam). */
-  private ground(m: THREE.Mesh, order: number, nbOrder: number, half: THREE.Vector2) {
-    m.renderOrder = order; m.userData = { order, nbOrder, y: m.position.y };
-    seamFade(m.material as THREE.Material, this.fade, half);
-    this.grounds.push(m);
+  /** A piece of this zone's ground, in its tiles, at x, y, z (`half`: its box's half sizes, past which it's only drawn over a seam). */
+  private ground(geos: THREE.BufferGeometry[], mat: THREE.Material, x: number, y: number, z: number, order: number, nbOrder: number, half: THREE.Vector2) {
+    seamFade(mat, this.fade, half);
+    for (const g of geos) {
+      const m = new THREE.Mesh(g, mat);
+      m.position.set(x, y, z); m.receiveShadow = true;
+      m.renderOrder = order; m.userData = { order, nbOrder, y };
+      this.grounds.push(m); this.group.add(m);
+    }
   }
 
   /** Done with (another zone's come in): its small things, its chunks' instances and its own ground's meshes freed. */
@@ -652,8 +669,15 @@ export class WorldView {
       if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose();
       else if (m.isMesh && m.parent === this.group) { m.geometry.dispose(); for (const x of Array.isArray(m.material) ? m.material : [m.material]) { (x as THREE.MeshStandardMaterial).map?.dispose(); x.dispose(); } }
     });
-    this.chunks.clear();
+    this.chunks.clear(); this.pools.clear();
   }
+
+  private dropChunk(k: string) {
+    this.chunks.delete(k);
+    for (const [name, p] of this.pools) { p.drop(k); if (p.empty) { p.free(); this.pools.delete(name); } }
+  }
+  /** Just before drawing: only the scenery in view. */
+  cull(eye: Eye) { for (const p of this.pools.values()) p.cull(eye, this.off); }
 
   /** Rebuild what's in range next frame (after the view distance changes). */
   refresh() { this.last = ''; }
@@ -674,12 +698,10 @@ export class WorldView {
       if (Math.hypot((cx + 0.5) * CHUNK - x, (cz + 0.5) * CHUNK - z) > LOAD()) continue;
       this.build(cx, cz, k);
     }
-    for (const [k, c] of this.chunks) {
+    for (const k of this.chunks.keys()) {
       const [cx, cz] = k.split(':').map(Number);
       if (Math.hypot((cx + 0.5) * CHUNK - x, (cz + 0.5) * CHUNK - z) > UNLOAD()) {
-        this.group.remove(c.group);
-        c.group.traverse(o => { if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); });
-        this.chunks.delete(k);
+        this.dropChunk(k);
       }
     }
   }
@@ -699,36 +721,29 @@ export class WorldView {
   get loaded() { return [...this.chunks.values()].filter(c => c.ready).length; }
 
   private build(cx: number, cz: number, key: string) {
-    const chunk: Chunk = { group: new THREE.Group(), ready: false };
+    const chunk: Chunk = { ready: false };
     this.chunks.set(key, chunk);
     const per = CHUNK / CELL, list: Prop[] = [];
     for (let i = 0; i < per; i++) for (let j = 0; j < per; j++) for (const p of cellProps(this.seed, cx * per + i, cz * per + j)) if (this.keep(p)) list.push(p);
     const kinds = [...new Set(list.map(p => p.kind))].filter(k => !k.startsWith('_')); // (`_`: invisible, the town walls' collision)
     void Promise.all(kinds.map(k => loadProp(k).then(g => [k, g] as const))).then(loaded => {
       if (this.chunks.get(key) !== chunk) return; // dropped while loading
-      const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+      const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
       for (const [kind, g] of loaded) {
         const mine = list.filter(p => p.kind === kind);
-        for (const part of parts(kind, g)) {
-          const inst = new THREE.InstancedMesh(part.geometry, part.material, mine.length);
-          inst.name = kind;
-          mine.forEach((p, n) => {
-            q.setFromAxisAngle(up, p.rot);
-            m.compose(new THREE.Vector3(p.x, LIFT[kind] ?? 0, p.z), q, new THREE.Vector3(p.scale, p.scale * (p.sy ?? 1), p.scale)).multiply(part.matrix);
-            inst.setMatrixAt(n, m);
-          });
-          inst.computeBoundingSphere();
+        parts(kind, g).forEach((part, i) => {
+          const at = mine.map(p => new THREE.Matrix4().compose(new THREE.Vector3(p.x, LIFT[kind] ?? 0, p.z), q.setFromAxisAngle(up, p.rot), new THREE.Vector3(p.scale, p.scale * (p.sy ?? 1), p.scale)).multiply(part.matrix));
           // Only things taller than the knight's waist cast shadows (grass, bones, pebbles and tiles don't: the shadow
           // pass draws everything again, so small casters cost a lot for nothing you'd notice). Flat things receive them.
           if (!part.geometry.boundingBox) part.geometry.computeBoundingBox();
           const tall = (part.geometry.boundingBox!.max.y - part.geometry.boundingBox!.min.y) * new THREE.Vector3().setFromMatrixScale(part.matrix).y * Math.max(...mine.map(p => p.scale * (p.sy ?? 1)));
-          inst.castShadow = tall > SHADOW_HEIGHT && !kind.startsWith('f_grass') && kind !== 'floor_tile';
-          inst.receiveShadow = kind === 'floor_tile' || kind.startsWith('rubble');
-          chunk.group.add(inst);
-        }
+          const name = `${kind}|${i}`;
+          let pool = this.pools.get(name);
+          if (!pool) this.pools.set(name, pool = new Pool(part.geometry, part.material, kind, this.group, { cast: false, receive: kind === 'floor_tile' || kind.startsWith('rubble') }));
+          pool.add(key, at, tall > SHADOW_HEIGHT && !kind.startsWith('f_grass') && kind !== 'floor_tile');
+        });
       }
       chunk.ready = true;
-      this.group.add(chunk.group);
     });
   }
 }

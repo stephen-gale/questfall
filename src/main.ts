@@ -2154,6 +2154,7 @@ async function start() {
   // adaptive scaling has settled on (a slow phone drops resolution before it drops frames).
   let fpsN = 0, fpsT = performance.now();
   let budget = 0, lastNow = performance.now();
+  let mapAt = 0; const MAP_EVERY = 66; // (ms between paintings of the minimap: 15 a second)
   const frame = (now: number) => { if (!crashed) try { play(now); } catch (err) { crash(err); } };
   const play = (now: number) => {
     // The frame-rate cap (Settings → Graphics): skip screen refreshes until a frame's worth of time has gone by.
@@ -2427,7 +2428,7 @@ async function start() {
       bPrev.style.left = `${Math.round(innerWidth / 2 - TARGET_BTNS.apart)}px`; bNext.style.left = `${Math.round(innerWidth / 2 + TARGET_BTNS.apart)}px`;
     }
     view.marker(p.auto ? p.target : null, false); // (your target, marked)
-    minimap.setWorld(state.worldSeed, zone(state.worldSeed)); minimap.draw(p.pos, p.facing, mapNorth() ? Math.PI : view.camYaw, mapGoals(), mapMarks());
+    minimap.setWorld(state.worldSeed, zone(state.worldSeed)); if (now - mapAt >= MAP_EVERY) { mapAt = now; minimap.draw(p.pos, p.facing, mapNorth() ? Math.PI : view.camYaw, mapGoals(), mapMarks()); } // (its soft shadows are slow to paint, and he crosses about a pixel of it in that time)
     // (The place he's in under the map, as WoW's subzone: the road out to a neighbour near one of a zone's passes.)
     { const z = zone(state.worldSeed), out = z.exits?.find(e => Math.hypot(e.at.x - p.pos.x, e.at.z - p.pos.z) < (z.kind === 'town' ? 12 : 40)), k = out ? -1 : placeAt(z, p.pos);
       const name = out ? `Road to ${out.to === 'town' ? CITY_NAME : BIOME_LABEL[out.to]}` : z.kind === 'town' ? z.name : k >= 0 ? placesOf(z)[k].name : BIOME_LABEL[z.kind];

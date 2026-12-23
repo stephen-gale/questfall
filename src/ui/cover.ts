@@ -502,10 +502,10 @@ export function coverIn(seed: number, z: Zone, cx: number, cz: number): Placed[]
 // ---- drawing it ----
 
 const TIME = { value: 0 };
-let material: THREE.MeshStandardMaterial | null = null;
+let material: THREE.MeshLambertMaterial | null = null;
 function coverMaterial() {
   if (material) return material;
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide });
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   const before = m.onBeforeCompile.bind(m);
   m.onBeforeCompile = (sh, r) => {
     sh.uniforms.uTime = TIME;

@@ -28,6 +28,7 @@ import { Folk, type Contact, type GiverMark } from './folk';
 import { QuestThings } from './questThings';
 import { Chests } from './chests';
 import { Usable, type UsablePiece } from './usable';
+import { Eye } from './cull';
 import { SEE, SEE_RING, SIGHT, WorldView, loadProp, propGroup } from './world';
 import { Sky } from './sky';
 import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, U, applyLook, blobMesh, gradeColour, markMob, outline, outlineFor, showOutlines } from './gfx';
@@ -532,6 +533,8 @@ export class View {
   private qArrow = document.getElementById('qarrow')!;
   private trail: SwordTrail;
   private time = 0;
+  /** What's on the screen, so only that's drawn (cull.ts). */
+  private eye = new Eye();
   /** Frames drawn (far mobs' animations step on some of them). */
   private frameN = 0;
 
@@ -625,6 +628,7 @@ export class View {
     for (const v of this.enemies.values()) showOutlines(v.fig.root); // (the mobs' outlines: gfx.ts STANDOUT)
     const sz = this.renderer.getSize(new THREE.Vector2()); this.fitRatio(sz.x, sz.y); this.renderer.setSize(sz.x, sz.y, false);
     this.world?.cover.refresh();
+    this.eye.again();
   }
 
   /** Where on screen (px) to put the health and rage bars: just over the warrior's head. */
@@ -890,6 +894,7 @@ export class View {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    this.eye.again();
   }
 
   /** Everything round the start ready to show (the town's scenery and its folk), so nothing pops in. */
@@ -1054,6 +1059,7 @@ export class View {
     const fig = enemyFigure(e.type, coatOf(e));
     if (e.rare) fig.body.scale.multiplyScalar(RARE.size); // (a rare elite: drawn bigger)
     if (e.named) fig.body.scale.multiplyScalar(WANTED.size); // (a Wanted outlaw: a little bigger)
+    fig.body.userData.grown = (e.rare ? RARE.size : 1) * (e.named ? WANTED.size : 1);
     if (e.torch || (TORCHBEARERS.has(e.type) && e.id % 3 === 0)) this.torchIn(fig); // (the outlaws: one in three carries a torch)
     markMob(fig.materials); // (lit apart from the world, so it stands out: gfx.ts STANDOUT)
     outline(fig.body); // (a thin dark outline, so it stands out from the ground: gfx.ts STANDOUT)
@@ -1196,7 +1202,7 @@ export class View {
       // sight since the view went further cost little: at that size nobody sees the difference.)
       v.animDt += dt;
       const far = Math.hypot(x - this.camera.position.x, z - this.camera.position.z), every = far > 75 ? 4 : far > 45 ? 2 : 1;
-      if ((this.frameN + e.id) % every === 0) { v.fig.mixer.update(v.animDt); v.animDt = 0; }
+      if (v.fig.root.visible && (this.frameN + e.id) % every === 0) { v.fig.mixer.update(v.animDt); v.animDt = 0; } // (off the screen, not at all: caught up as it comes on, below)
       v.flashT = Math.max(0, v.flashT - realDt);
       const shine = e.state === 'dead' && v.flashT <= 0 && (!!e.loot?.length || !!e.items?.length) && v.deadT >= 0.6; // (a body with loot in it glows, pulsing)
       flash(v.fig, v.flashT > 0 ? 0.55 : shine ? 0.32 + Math.sin(this.time * 3.5) * 0.14 : e.state === 'staggered' ? 0.25 + Math.sin(this.time * 18) * 0.15 : 0, shine ? this.lootColour(e) : e.state === 'staggered' && v.flashT <= 0 ? 0xffd040 : 0xffffff);
@@ -1227,8 +1233,21 @@ export class View {
     U.time.value = this.time; this.ambient.update(px, pz, this.camera, this.renderer.domElement.height);
     this.sky.update(this.camera, this.time, this.sunDir.subVectors(this.sun.position, this.sun.target.position)); if (this.sky2.group.visible) this.sky2.update(this.camera, this.time, this.sunDir);
     outlineFor(this.camera, this.renderer.domElement.clientHeight);
+    this.cullAll();
     this.renderer.render(this.scene, this.camera);
     this.adapt(realDt);
+  }
+
+  /** Leave out what's off the screen: mobs, townsfolk and scenery (the ground's tiles and the grass by three.js itself). */
+  private cullAll() {
+    this.eye.look(this.camera, this.sun.castShadow);
+    for (const v of this.enemies.values()) {
+      const was = v.fig.root.visible, on = this.eye.figure(v.fig.root, v.fig.reach * v.fig.body.userData.grown);
+      if (on && !was && v.animDt > 0) { v.fig.mixer.update(v.animDt); v.animDt = 0; }
+    }
+    this.folk.cull(this.eye);
+    this.world.cull(this.eye);
+    if (this.seam && this.ahead?.world) this.ahead.world.cull(this.eye);
   }
 
   /** Fallen and released, as WoW: your body lies where it fell (its death's last frame) and you're a pale see-through
@@ -1487,7 +1506,7 @@ export class View {
       void propGroup('lm_totem').then(m => { m.scale.setScalar(0.42); body.add(m); });
       const glow = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
       glow.position.y = 1.5; body.add(glow);
-      const fig: Figure = { root, body, mixer: new THREE.AnimationMixer(body), actions: {}, current: null, materials: [] };
+      const fig: Figure = { root, body, mixer: new THREE.AnimationMixer(body), actions: {}, current: null, materials: [], reach: 3 };
       this.pet = { fig, family: pt.family, shadow: this.blob(fam.radius * 1.4), lastPos: new THREE.Vector2(pt.pos.x, pt.pos.z), biteT: 9, down: false, flashT: 0 };
     }
     if (this.pet && fam.totem) { const r = this.pet.fig.root; r.position.set(pt.pos.x, 0, pt.pos.z); r.rotation.y = pt.facing; this.pet.shadow.position.set(pt.pos.x, 0.06, pt.pos.z); return; }

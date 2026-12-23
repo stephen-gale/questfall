@@ -164,6 +164,8 @@ export interface Figure {
   actions: Record<string, THREE.AnimationAction>;
   current: THREE.AnimationAction | null;
   materials: THREE.MeshStandardMaterial[];
+  /** How far it reaches from its feet's middle, arms and wings out (m): for leaving it out when it's off the screen (cull.ts). */
+  reach: number;
   /** A clip on the upper body only, over `current` on the legs (swinging on the run: `runAndScrub`). */
   upper?: THREE.AnimationAction | null;
 }
@@ -184,6 +186,10 @@ function shownBox(o: THREE.Object3D): THREE.Box3 {
 /** The heroes (every class and race, wherever they're drawn: in the world, on the character select's dais, on the paper
  *  doll and in the portraits) are seen closest, so their outlines are rounded out (tessellate.ts), once, on first use. */
 const HERO = /^(knight|rogue|mage)(_[a-z]+)?$/, rounded = new Set<ModelKey>();
+
+/** Each model's box as it stands (measured point by point through its bones, so once per model, not for every mob that
+ *  comes into sight: a pack of ten used to stop the game while each was measured). */
+const boxes = new Map<ModelKey, THREE.Box3>();
 
 export function makeFigure(key: ModelKey, height?: number): Figure {
   const g = loaded.get(key)!;
@@ -215,19 +221,24 @@ export function makeFigure(key: ModelKey, height?: number): Figure {
   const shape = CHARACTERS.includes(key) || key.startsWith('folk_'); // (the races' townsfolk are their heroes' figures: drawn the same way)
   const want = height ?? HEIGHT[key];
   const root = new THREE.Group();
-  if (want) {
+  let box = boxes.get(key);
+  if (!box) {
     body.updateMatrixWorld(true); // (so a skinned mesh is measured posed by its bones: the FBX-converted vermin's skeletons carry a ×0.01 scale)
-    const box = shownBox(body), tall = box.getSize(new THREE.Vector3()).y || 1;
+    boxes.set(key, box = shownBox(body));
+  }
+  const size = box.getSize(new THREE.Vector3()); let drawn = 1;
+  if (want) {
+    const tall = size.y || 1;
     const k = want / tall, ky = k * (shape ? PROPORTIONS.tall : 1), kxz = k * (shape ? PROPORTIONS.slim : 1);
     body.scale.set(body.scale.x * kxz, body.scale.y * ky, body.scale.z * kxz);
-    body.position.y = -box.min.y * ky;
+    body.position.y = -box.min.y * ky; drawn = Math.max(ky, kxz);
   }
   if (shape) body.traverse(o => { if ((o as THREE.Bone).isBone && /^head$/i.test(o.name)) o.scale.multiplyScalar(PROPORTIONS.head); });
   root.add(body);
   const mixer = new THREE.AnimationMixer(body);
   const actions: Record<string, THREE.AnimationAction> = {};
   for (const clip of g.animations) actions[clip.name] = mixer.clipAction(clip);
-  return { root, body, mixer, actions, current: null, materials };
+  return { root, body, mixer, actions, current: null, materials, reach: Math.max(2, size.length() * drawn) }; // (its box's whole diagonal: about twice what it fills standing, for a lunge, a fall or spread wings)
 }
 
 /** A plain prop (a weapon) to hang on a hand bone. */

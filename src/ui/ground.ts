@@ -127,7 +127,7 @@ const theTiles = () => tiles ??= { grass: tile(256, 7, '#5a7a3a', grass), soil: 
 
 /** Turn the forest's ground material into the painted one. Its map's colour is the tint; its alpha, how much is soil
  * (1) rather than grass (0). The ground mesh sits at the world's origin, so its own x, z are the world's. */
-export function paintGround(mat: THREE.MeshStandardMaterial) {
+export function paintGround(mat: THREE.MeshLambertMaterial) {
   const t = theTiles();
   mat.onBeforeCompile = sh => {
     sh.uniforms.tGrass = { value: t.grass }; sh.uniforms.tSoil = { value: t.soil }; sh.uniforms.tNoise = { value: t.noise }; sh.uniforms.uGroundTone = U.groundTone;
@@ -224,7 +224,7 @@ function floorTile(name: string): THREE.Texture {
  *  or cracked earth: FLOOR_TILE) as a grey pattern over it at two sizes, trodden soil where the map shows a road (its
  *  road colour, `road`, against its open ground's, `open`), and a broad noise, so every zone's ground gets texture
  *  without changing colour. */
-export function grainFloor(mat: THREE.MeshStandardMaterial, kind: string, open?: string, road?: string) {
+export function grainFloor(mat: THREE.MeshLambertMaterial, kind: string, open?: string, road?: string) {
   const t = theTiles(), name = FLOOR_TILE[kind] ?? 'soil', detail = floorTile(name);
   // (Each tile's average brightness, so the pattern only lightens and darkens round it: grass and soil are coloured.)
   const mean = name === 'grass' ? 0.11 : name === 'soil' ? 0.13 : 0.22;
