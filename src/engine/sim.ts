@@ -1538,7 +1538,10 @@ function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefine
       const reach = ARPG.area + (mm.multiTargets - d.targets) * ARPG.areaTalent; // (Improved Rain of Fire, Improved Holy Nova: further)
       const near = s.enemies.filter(o => targetable(o) && o !== t && len(sub(o.pos, t.pos)) <= (area ? reach + ENEMIES[o.type].radius : d.radius) && inRange(o))
         .sort((a, b) => len(sub(a.pos, t.pos)) - len(sub(b.pos, t.pos))).slice(0, area ? undefined : mm.multiTargets - 1);
-      for (const o of [t, ...near]) loose(o, mm.shotDamage * d.share * mm.rank('multishot'));
+      [t, ...near].forEach((o, k) => {
+        loose(o, mm.shotDamage * d.share * mm.rank('multishot'));
+        if (s.cls === 'warlock') { const sh = s.shots[s.shots.length - 1], r = ARPG.rain; sh.pos = { ...o.pos }; sh.fall = Math.min(r.last, r.first + k * r.step); } // (Rain of Fire: down out of the sky, one after another)
+      });
     }
     ev.push({ type: 'ability', id }, { type: 'shoot' });
     if (!len(p.vel)) p.facing = angleOf(sub(t.pos, p.pos));
@@ -1623,6 +1626,16 @@ function fire(s: State, o: { kind: Shot['kind']; mine: boolean; owner: number; f
 function updateShots(s: State, ev: GameEvent[]) {
   const p = s.player, m = mods(s), keep: Shot[] = [];
   for (const sh of s.shots) {
+    if (sh.fall !== undefined) {
+      // Rain of Fire: over its target till it lands (on bare ground, if that's gone by then).
+      const e = s.enemies.find(o => o.id === sh.target && targetable(o));
+      if (e) sh.pos = { ...e.pos };
+      sh.fall -= TICK;
+      if (sh.fall > 0) { keep.push(sh); continue; }
+      ev.push(shotHit(sh));
+      if (e) abilityArrow(s, sh, e, ev);
+      continue;
+    }
     sh.pos = { x: sh.pos.x + sh.vel.x * TICK, z: sh.pos.z + sh.vel.z * TICK };
     sh.life -= TICK;
     let gone = sh.life <= 0;

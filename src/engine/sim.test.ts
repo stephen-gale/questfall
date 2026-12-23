@@ -2954,6 +2954,17 @@ describe('moves for packs (ARPG: Steve 2026-12-20, "do all, as long as classes s
     expect(shots('priest', 'holynova')).toBe(7);
     for (const [c, id] of [['archer', 'multishot'], ['mage', 'missiles'], ['shaman', 'chainlightning']] as const) expect(shots(c, id), id).toBe(ABILITIES.multishot.targets);
   });
+  it("Rain of Fire's fireballs come down on their targets one after another, none on one that's gone by then", () => {
+    const cast = () => { const s = ranged('warlock', 12, ...pack.slice(0, 5)); for (const e of s.enemies) { e.hp = 9999; e.maxHp = 9999; e.cd = 99; } return run(s, 1, press('rainoffire')).s; };
+    const lands = (s: State) => run(s, secs(ARPG.rain.last + 0.1)).events.flatMap((e, k) => e.type === 'shotHit' && e.ability === 'multishot' ? [k] : []);
+    const s = cast(), falling = s.shots.filter(sh => sh.fall !== undefined);
+    expect(falling).toHaveLength(5);
+    expect(new Set(falling.map(sh => sh.target)).size).toBe(5);
+    expect(run(s, secs(ARPG.rain.first - 0.1)).events.some(e => e.type === 'shotHit' && e.ability === 'multishot')).toBe(false);
+    expect(lands(s)).toHaveLength(5);
+    const k = cast(), last = k.shots.filter(sh => sh.fall !== undefined).at(-1)!, r = (k.enemies = k.enemies.filter(e => e.id !== last.target), run(k, secs(ARPG.rain.last + 0.1)));
+    expect(r.s.shots.some(sh => sh.fall !== undefined)).toBe(false);
+  });
   it('an Auto Shot or wand bolt bursts on the nearest few round where it lands', () => {
     for (const cls of ['archer', 'mage'] as const) {
       const s = at(6, ...pack.slice(0, 5), ['goblin', -1.5, -9.5], ['goblin', 2, -8], ['goblin', -2, -8], ['goblin', 0, -7]); s.cls = cls; s.fx = { ...s.fx, expertise: 1, crit: -1 }; for (const e of s.enemies) { e.hp = 99999; e.maxHp = 99999; e.cd = 99; }

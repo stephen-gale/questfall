@@ -91,6 +91,9 @@ const TOP_SIGHT = 0.9;
 const FPS_KEY = 'laststand-fps', fpsEl = $('fps');
 /** Nameplates on every enemy nearby (the default) or only your target's (Settings → Interface → Nameplates). */
 const PLATES_KEY = 'laststand-plates', PLATES = { range: 24, most: 10, broken: 1, wide: 112, above: 17, below: 7, cast: 22, debuffs: 18 }; // (px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below, and its row of debuffs under that)
+/** A debuff's pop over the mob it takes (px and ms): its size, smaller when more than `crowd` go on at once, how far over
+ *  the health bar, each `step` after the last, and no more than `most` at a time. */
+const DEBUFF_POP = { size: 46, small: 36, crowd: 4, up: 42, time: 850, step: 40, most: 14 };
 const platesAll = () => localStorage.getItem(PLATES_KEY) !== 'target';
 const fpsOn = () => localStorage.getItem(FPS_KEY) === '1';
 /** The class being played (fixed for the page: switching characters reloads). */
@@ -1996,7 +1999,43 @@ async function start() {
   };
   let tgtDebuffs = '';
   /** A debuff's icon (the Archer's and Mage's: their buttons' glyphs). */
-  const debuffIcon = (id: string) => ARCHER_GLYPH[id as AbilityId] && !PAINTED_ONE.has(id as AbilityId) ? `<i class="dbg">${iconFor(id as AbilityId)}</i>` : `<img src="${ABILITY_ICON(id as AbilityId, mods(state).weapon)}" alt="">`;
+  const debuffIcon = (base: string) => { const id = ownMove(CLS, base as AbilityId); return ARCHER_GLYPH[id as AbilityId] && !PAINTED_ONE.has(id as AbilityId) ? `<i class="dbg">${iconFor(id as AbilityId)}</i>` : `<img src="${ABILITY_ICON(id as AbilityId, mods(state).weapon)}" alt="">`; };
+  // A debuff going on (Steve 2026-12-23: "pop up bigger over the affected mob, and do a shake before shrinking and
+  // animating down into them"): its icon springs up big over the mob, shakes, then shrinks down into it, and only then
+  // takes its place under the plate. Kept cheap for a whole pack: a few elements used again, moved by transforms only.
+  type DebuffPop = { el: HTMLElement; ic: HTMLElement; id: number; debuff: string; key: string; on: boolean };
+  const debuffPops: DebuffPop[] = [];
+  const popping = (id: number, debuff: string) => debuffPops.some(o => o.on && o.id === id && o.debuff === debuff);
+  const drawDebuffPops = () => {
+    const fresh = view.freshDebuffs().filter(f => !popping(f.id, f.debuff)), size = fresh.length > DEBUFF_POP.crowd ? DEBUFF_POP.small : DEBUFF_POP.size;
+    let k = 0;
+    for (const { id, debuff } of fresh) {
+      const at = view.plateAt(id), mid = view.plateAt(id, 0.5);
+      if (!at || !mid) continue;
+      let o = debuffPops.find(x => !x.on);
+      if (!o) {
+        if (debuffPops.length >= DEBUFF_POP.most) break;
+        const el = document.createElement('div'); el.className = 'dbpop'; el.innerHTML = '<span></span>'; platesEl.append(el);
+        debuffPops.push(o = { el, ic: el.firstElementChild as HTMLElement, id, debuff, key: '', on: true });
+      }
+      const pop = o, key = `${debuff}|${mods(state).weapon}`;
+      pop.id = id; pop.debuff = debuff; pop.on = true;
+      if (pop.key !== key) { pop.key = key; pop.ic.innerHTML = debuffIcon(debuff); }
+      pop.el.style.setProperty('--s', `${size}px`); pop.el.hidden = false;
+      const down = Math.round(mid.y - at.y + DEBUFF_POP.up), to = (y: number, scale: number, turn = 0) => `translateY(${y}px) rotate(${turn}deg) scale(${scale})`;
+      const a = pop.ic.animate([
+        { transform: to(10, 0.2), opacity: 0, offset: 0, easing: 'ease-out' }, { transform: to(0, 1.25), opacity: 1, offset: 0.14 }, { transform: to(0, 1), offset: 0.22 },
+        ...[-13, 12, -10, 8, -5].map((turn, i) => ({ transform: to(0, 1, turn), offset: 0.28 + i * 0.065 })),
+        { transform: to(0, 1.1), opacity: 1, offset: 0.62, easing: 'ease-in' }, { transform: to(down, 0.15), opacity: 0.5, offset: 1 },
+      ], { duration: DEBUFF_POP.time, delay: DEBUFF_POP.step * k++, fill: 'both' });
+      a.onfinish = () => { pop.on = false; pop.el.hidden = true; a.cancel(); };
+    }
+    for (const o of debuffPops) if (o.on) {
+      const at = view.plateAt(o.id);
+      o.el.style.visibility = at ? '' : 'hidden';
+      if (at) o.el.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y - DEBUFF_POP.up)}px)`;
+    }
+  };
   // Nameplates over enemies' heads, as Classic WoW's (Steve 2026-12-18: "the health plate of the enemies you're
   // targeting, just like WoW"; then, from a WoW clip, every enemy nearby, unless Settings → Interface → Nameplates says
   // target only): its name, a red health bar (yellow for those that leave you be) and its level in a box on the right,
@@ -2053,7 +2092,7 @@ async function start() {
       pl.q.hidden = !questMob(state, e);
       pl.fill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
       // Its debuffs under it (under its cast bar while it casts), your target's too.
-      const db = view.debuffsOf(e.id), dk = `${db.join()}|${mods(state).weapon}`;
+      const db = view.debuffsOf(e.id).filter(d => !popping(e.id, d)), dk = `${db.join()}|${mods(state).weapon}`; // (one still popping up over it joins them as it lands)
       if (dk !== pl.dbKey) { pl.dbKey = dk; pl.db.innerHTML = db.map(debuffIcon).join(''); }
       // Its cast bar: the spell filling as it winds up; "Interrupted" in red when it's broken off.
       const spell = spellOf(e.type), cast = casting(e) ? 'on' : broken.has(e.id) ? 'off' : '';
@@ -2410,7 +2449,7 @@ async function start() {
     const oh = view.overHead(), clear = buttonsEl.getBoundingClientRect().bottom - Math.max(fanTop, arcTop) - FRAMES_CLEAR - frames.offsetHeight; // (and over the joystick's arc on a tablet)
     frames.style.transform = `translateY(${Math.round(clear)}px)`;
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
-    drawTarget(tgt); drawPlates(tgt);
+    drawTarget(tgt); drawDebuffPops(); drawPlates(tgt);
     // Overpower and Execute just under him, above his frame and his target's (Steve 2026-12-21).
     const feet = view.underFeet(), room = clear - FRAMES_CLEAR - (feet.y + PROCS.below), pop = Math.round(Math.max(PROCS.min, Math.min(PROCS.max, room)));
     if (procs.dataset.pop !== String(pop)) { procs.dataset.pop = String(pop); procs.style.setProperty('--pop', `${pop}px`); }

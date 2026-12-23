@@ -1073,7 +1073,10 @@ export const ARPG = { pack: 3, hp: 0.45, damage: 0.55, xp: 4, kill: 2.5, swing: 
    *  their Improved talents (the other Multi-Shot twins: ABILITIES.multishot.targets). `burst`: an Auto Shot or wand bolt also hits the `targets` nearest others within
    *  `radius` m of where it lands for `share` (ranged's answer to the swings' `splash`). `control`: Frost Trap, Frost
    *  Nova, Psychic Scream, Howl of Terror and Earthbind Totem deal this many shots' damage to all they catch. */
-  dot: { spread: 2, radius: 6, ground: 4 }, area: 5, areaTalent: 1, burst: { targets: 6, radius: 3, share: 0.7 }, control: 0.5 };
+  dot: { spread: 2, radius: 6, ground: 4 }, area: 5, areaTalent: 1, burst: { targets: 6, radius: 3, share: 0.7 }, control: 0.5,
+  /** Rain of Fire's fireballs (Steve 2026-12-23): the target's lands `first` s after the cast, each further enemy's `step` s
+   *  after the last, none later than `last`. */
+  rain: { first: 0.4, step: 0.06, last: 0.8 } };
 
 /** Mixed packs (Steve 2026-12-21: "lion packs should have a mix of male and female", and melee with casters): the rest
  *  of a pack stand as any of its kind's variants found in the zone, or now and then (`same`) all as the first. Each
