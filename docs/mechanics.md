@@ -1297,6 +1297,23 @@ quests of 24 to 36 kills (`ARPG` in `tuning.ts`):
 - Checked by timing every class against nine mobs at levels 6, 12 and 24: every class clears the pack in 15 to 31 s
   (two-handed Paladins and Druids quickest); before, the ranged classes took 60 to 140 s against melee's 18 to 37 s.
 
+## The fury (every class)
+Steve 2026-12-23, from the Diablo Immortal review (`FURY` in `tuning.ts`). Auto attacks (swings, Auto Shots, wand
+bolts) fill it: each that lands adds 1 for every enemy it catches, 3 at most, and 18 fill it, so about six swings in a
+pack or 18 on a lone mob. Full, your next **3 auto attacks hit for triple** (+200%, added to Slice and Dice's and its
+like's), splash and burst included, and can't miss, be dodged or parried, or glance.
+- Nothing about it runs on time: part filled or part spent, it keeps between fights, zones and visits. A blow of a
+  fury's shot that meets nothing isn't spent.
+- Shown as a ring round the big button that fills, then burns in three parts, one going with each blow.
+- Timed against nine mobs (levels 6, 24 and 45, every class with its suggested skills): packs fall 5 to 22% sooner,
+  12% on average, the slowest classes gaining most (Rogue and Druid), casters about as much as melee.
+
+## The kill counter
+Steve 2026-12-23 (`STREAK` in `tuning.ts`): kills in the fight you're in, top left, from the 3rd. It calls out
+**Slaughter** at 10, **Massacre** at 20, **Carnage** at 35 and **Annihilation** at 50. It ends when nothing is fighting
+you any more, however long the fight, so it's kept going by drawing in the next pack before the last mob falls. It
+gives nothing but the glory.
+
 ## Skill loadout (every class)
 Steve 2026-12-23, as Diablo Immortal does it: each class has eight core moves and seven later skills (`src/engine/skills.ts`),
 bought at the trainer as any other, and chooses which are on its buttons: **one big button and four slots**. Pop-ups and

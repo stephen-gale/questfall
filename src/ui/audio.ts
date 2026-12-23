@@ -367,6 +367,12 @@ export const sfx = {
   /** Picking up an item: leather and a jingle, and a little chime. */
   pickup() { if (has('u_pickup')) { play('u_pickup', 0.55, { wet: 0 }); play('leather', 0.9); return; } play('leather', 1.4); play('coins', 0.3, { delay: 0.04 }); tone('triangle', 990, 1320, 0.15, 0.06, 0.06); },
   blast() { play('stone', 1.2, { rate: 0.8, wet: 0.3 }); burst('lowpass', 900, 60, 0.6, 0.35); },
+  /** The fury full: a blade drawn bright over a rush of fire. */
+  furyReady() { if (has('u_scrape')) play('u_scrape', 0.4, { rate: 1.25, wet: 0.2 }); play('draw', 1.4, { rate: 0.9 }); burst('lowpass', 300, 1500, 0.5, 0.3); },
+  /** One of its blows: the hit's own sound with a deep thud and a burst of fire under it. */
+  furyBlow() { play('punchHeavy', 1.1, { rate: 0.62, wet: 0.15 }); play('stone', 0.6, { rate: 0.7, wet: 0.2 }); burst('lowpass', 1300, 90, 0.4, 0.3); },
+  /** The kill counter calling a word: a drum, deeper the higher the count. */
+  streakCall(rank: number) { const r = 0.8 - rank * 0.07; play('punchHeavy', 1.2, { rate: r, vary: 0, wet: 0.35 }); play('wood', 1, { rate: r * 0.8, vary: 0, wet: 0.35 }); play('plate', 0.5, { rate: r, delay: 0.12, wet: 0.3 }); burst('lowpass', 420, 50, 0.7, 0.35); },
   /** Another character picked on the character select: they step up to the dais, a soft shuffle of cloth and gear with
    *  a low, warm note under it (Steve, 2026-12-17: not the menu beep). */
   select() { play('cloth', 0.4, { wet: 0.1, lp: 3500 }); play('armour', 0.1, { delay: 0.06, wet: 0.1, lp: 3000 }); if (has('u_click')) return; /* (recorded set loaded: no tones) */ tone('sine', 392, 392, 0.7, 0.035, 0.02); tone('sine', 587, 587, 0.6, 0.02, 0.06); },
