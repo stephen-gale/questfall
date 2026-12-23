@@ -5,6 +5,7 @@
 // armour and shields, a damage rating for weapons); its suffix ("of the Bear") gives attributes (Strength, Stamina,
 // Agility, Spirit). Greens (uncommon) have one suffix; blues (rare) two different ones and a name of their own. One
 // suffix pool for everything.
+import { FAR_SETS, type FarSet } from './farSets';
 import { rand } from './rng';
 import { MAX_LEVEL, MONEY, ROGUE_DUAL_LEVEL, STYLE_LEVEL, pace } from './tuning';
 import type { Effects } from './talents';
@@ -316,12 +317,12 @@ const DROPS: Record<ClassId, [ItemKind, number][]> = {
   druid: [['head', 1], ['shoulders', 1], ['chest', 1], ['hands', 1], ['legs', 1], ['feet', 1], ['one', 1.5], ['two', 1.5]],
 };
 
-/** The class sets, six a class, one piece of each kind it wears, item level 60, fixed stats (`budget` × a green's points,
+/** The class sets, thirteen a class, one piece of each kind it wears, item level 60, fixed stats (`budget` × a green's points,
  *  by set) and bonuses for wearing enough of one (sets.ts). WoW's Tier 0 is the set of levels 50 to 60 (Steve 2026-12-23):
  *  its pieces are the blues that drop from level `from` (rollItem). The rest are epics, only from Nether Rifts' guardians, a set
- *  every ten rifts: Tier 0.5 from Rift I, 1 from X, 2 from XX, 2.5 from XXX and 3 from XL (RIFT_LOOT). A piece you hold (worn, in the bag
+ *  every ten rifts: Tier 0.5 from Rift I, 1 from X, 2 from XX, 2.5 from XXX, 3 from XL, then Outland's (4 to 6) from L and Northrend's (7 to 10) from LXXX to CX (RIFT_LOOT). A piece you hold (worn, in the bag
  *  or picked up this run) is out of the pool, so none drops twice. `bracket`: the class each counts as, above the greens'. */
-export const EPIC = { level: 60, from: 50, budget: [1.5, 2, 2.4, 2.9, 3.5, 4.2], bracket: [6, 7, 8, 9, 10, 11] };
+export const EPIC = { level: 60, from: 50, budget: [1.5, 2, 2.4, 2.9, 3.5, 4.2, 5, 5.9, 6.9, 8, 9.2, 10.5, 12], bracket: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18] };
 interface SetDef { name: string; pieces: Partial<Record<ItemKind, { name: string; weapon?: WeaponType }>> }
 /** A set: its armour's names (head, shoulders, chest, hands, legs, feet) and the rest of it. */
 const suit = (name: string, armour: [string, string, string, string, string, string], rest: SetDef['pieces']): SetDef =>
@@ -399,11 +400,19 @@ export const NAXX_SETS: Record<ClassId, SetDef> = {
   shaman: suit('The Earthshatterer', ['Earthshatterer Headpiece', 'Earthshatterer Spaulders', 'Earthshatterer Tunic', 'Earthshatterer Handguards', 'Earthshatterer Legguards', 'Earthshatterer Boots'], { ranged: { name: 'Earthshatterer Staff', weapon: 'staff' }, orb: { name: 'Earthshatterer Orb' } }),
   druid: suit('Dreamwalker Raiment', ['Dreamwalker Headpiece', 'Dreamwalker Spaulders', 'Dreamwalker Tunic', 'Dreamwalker Handguards', 'Dreamwalker Legguards', 'Dreamwalker Boots'], { one: { name: 'Dreamwalker Mace', weapon: 'mace' }, two: { name: 'Dreamwalker Greatmaul', weapon: 'mace' } }),
 };
-/** The sets by tier, the first (0) to the last (5). */
-export type SetTier = 0 | 1 | 2 | 3 | 4 | 5;
-export const SETS = [ZERO_SETS, FIRST_SETS, EPIC_SETS, WRATH_SETS, QIRAJI_SETS, NAXX_SETS] as const;
+/** Tiers 4 to 10 (farSets.ts), their weapons, which WoW's sets have none of, called as their other pieces. */
+const ARMS: Record<ClassId, readonly (readonly [ItemKind, string, WeaponType?])[]> = {
+  knight: [['one', 'Blade', 'sword'], ['shield', 'Shield'], ['two', 'Warhammer', 'mace']], paladin: [['one', 'Hammer', 'mace'], ['shield', 'Shield'], ['two', 'Greathammer', 'mace']],
+  rogue: [['one', 'Dagger', 'dagger']], archer: [['ranged', 'Bow', 'bow'], ['quiver', 'Quiver']], druid: [['one', 'Mace', 'mace'], ['two', 'Greatmaul', 'mace']],
+  mage: [['ranged', 'Staff', 'staff'], ['orb', 'Orb']], priest: [['ranged', 'Staff', 'staff'], ['orb', 'Orb']], warlock: [['ranged', 'Staff', 'staff'], ['orb', 'Orb']], shaman: [['ranged', 'Staff', 'staff'], ['orb', 'Orb']],
+};
+const far = (sets: Record<ClassId, FarSet>) => Object.fromEntries(CLASSES.map(c => { const [name, as, ...six] = sets[c], call = (s: string) => as.replace('*', s);
+  return [c, suit(name, six.map(call) as [string, string, string, string, string, string], Object.fromEntries(ARMS[c].map(([k, n, w]) => [k, { name: call(n), ...(w ? { weapon: w } : {}) }])))]; })) as Record<ClassId, SetDef>;
+/** The sets by tier, the first (Tier 0) to the last (Tier 10). */
+export type SetTier = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+export const SETS: readonly Record<ClassId, SetDef>[] = [ZERO_SETS, FIRST_SETS, EPIC_SETS, WRATH_SETS, QIRAJI_SETS, NAXX_SETS, ...FAR_SETS.map(far)];
 /** What WoW calls each. */
-export const TIER_NAMES = ['0', '0.5', '1', '2', '2.5', '3'] as const;
+export const TIER_NAMES = ['0', '0.5', '1', '2', '2.5', '3', '4', '5', '6', '7', '8', '9', '10'] as const;
 const PIECES = new Map(SETS.flatMap((sets, tier) => CLASSES.flatMap(cls => Object.entries(sets[cls].pieces).map(([kind, p]) => [`${kind}:${p.name}`, { cls, tier: tier as SetTier }] as const))));
 /** The sets' names before they took WoW's (2026-12-23), as every piece's had them: one saved then is its set's still, renamed as it loads (freshPiece). */
 const WERE: readonly (readonly [string, ClassId, SetTier])[] = [

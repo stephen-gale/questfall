@@ -1347,13 +1347,13 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
  *  Where you step out: `clear` m off any camp, `town` off the settlement, the best of `tries` places for mobs within
  *  `reach` m of walking. The guardian comes out `near` m off you; the portal home has to be `away` m clear of you before it
  *  takes you. In the city the rift stands by the Wizard's Sanctum, `tap` m its reach. */
-export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, rares: 3, floor: 34, tiers: 40, hp: [1.25, 1.06, 1.025] as const, hit: [1.4, 1.05, 1.01] as const, steep: 5, late: 10, gone: 1e9, tries: 10, reach: 100, clear: 13, town: 45, gate: [32, 60] as [number, number], gateClear: 11, room: 3, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5, beside: 5.5 };
+export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, rares: 3, floor: 34, tiers: 110, hp: [1.25, 1.06, 1.025] as const, hit: [1.4, 1.05, 1.01] as const, steep: 5, late: 10, gone: 1e9, tries: 10, reach: 100, clear: 13, town: 45, gate: [32, 60] as [number, number], gateClear: 11, room: 3, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5, beside: 5.5 };
 /** What a rift's guardian leaves, better the harder it was: always `drops` blues (another at each of these tiers), each an
  *  epic that stands alone `epic` of the time, `epicStep` likelier a tier; and a piece of a set you don't hold (Tier 0.5 the first): each
  *  set's from its tier in `from`, till the next one's, `set` of the time at that tier and
  *  `setStep` more each tier above, to `most`. `blue`: how much likelier a rift's other drops are blue,
  *  a tier; `coin`: how much more coin its mobs carry, a tier (these and the epics by `late` of a tier past RIFT.late). */
-export const RIFT_LOOT = { drops: [1, 4, 8], epic: 0.1, epicStep: 0.03, from: [1, 10, 20, 30, 40], set: [0.25, 0.5, 0.5, 0.5, 0.5], setStep: 0.05, most: 0.5, blue: 0.15, coin: 0.15, late: 0.4 };
+export const RIFT_LOOT = { drops: [1, 4, 8], epic: 0.1, epicStep: 0.03, from: [1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110], set: [0.25, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], setStep: 0.05, most: 0.5, blue: 0.15, coin: 0.15, late: 0.4 };
 
 /** At most this many enemies swing at you at once; the rest circle, waiting their turn. */
 export const ATTACKERS = 7;

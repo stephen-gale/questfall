@@ -78,7 +78,7 @@ def sheet(p, sw, bones, sh, ns=10, thick=0.018, rim=None, rim_w=0.03, rim_h=0.01
                 faces.append((i, i + 1, i + 2, i + 3)); uvs.append([swatch_uv(rim or sw, 0.5, x) for x in (0.9, 0.9, 0.5, 0.5)])
     if cap is not None:
         i = len(verts); verts.extend(pts(sh.rows[0])); verts.append(sh.c + sh.za * cap)
-        for k in range(ns): faces.append((i + k, i + k + 1, i + ns + 1)); uvs.append([swatch_uv(sw, U[k], 0.97), swatch_uv(sw, U[k + 1], 0.97), swatch_uv(sw, 0.5, 1)])
+        for k in range(ns): faces.append((i + k, i + k + 1, i + ns + 1)); uvs.append([swatch_uv(sw, U[k], 0.82), swatch_uv(sw, U[k + 1], 0.82), swatch_uv(sw, 0.5, 0.88)])
     p.add(verts, faces, uvs, bones)
 
 

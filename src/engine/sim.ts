@@ -1997,7 +1997,7 @@ function updateGrounds(s: State, ev: GameEvent[]) {
     if (g.follow) g.pos = { ...p.pos };
     if ((g.t -= TICK) > 0) continue;
     g.n--; g.t = g.every;
-    if (g.set) { const b = setBonusesOf(s.cls, s.kit, s.style, g.id).find(b => b.burst?.again); if (b) setBurst(s, b, null, g.pos, ev); continue; }
+    if (g.set) { const b = setBonusesOf(s.cls, s.kit, s.style, g.id).filter(b => b.burst?.again).sort((a, b) => Number(b.burst!.radius === g.radius) - Number(a.burst!.radius === g.radius))[0]; if (b) setBurst(s, b, null, g.pos, ev); continue; }
     if (g.land) { landSkill(s, g.id as SkillId, null, g.pos, ev); continue; }
     for (const e of s.enemies) if (g.dmg && targetable(e) && len(sub(e.pos, g.pos)) <= g.radius + ENEMIES[e.type].radius) {
       if (g.slow) e.slow = Math.max(e.slow, g.slow);
