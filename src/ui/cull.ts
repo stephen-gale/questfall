@@ -35,6 +35,10 @@ export class Eye {
     this.ball.center.set(x, y, z); this.ball.radius = r + this.pad;
     return this.frustum.intersectsSphere(this.ball);
   }
+  /** The view from behind him sees 140 m out, where the high one's furthest is 60: a piece of scenery `r` m round is left out
+   *  once it's so far off it's a few pixels in the haze. */
+  small = false;
+  tiny(x: number, y: number, z: number, r: number) { const e = this.seen.elements; return this.small && Math.hypot(x - e[12], y - e[13], z - e[14]) > 25 + r * 45; }
   /** Whether a point is within `r` m of the camera. */
   within(x: number, y: number, z: number, r: number) { const e = this.seen.elements; return r > 0 && Math.hypot(x - e[12], y - e[13], z - e[14]) < r - Eye.STEP; }
   /** Show or hide a figure by whether it's in view. Hidden, its bones aren't worked out either. Returns whether it shows. */
@@ -125,7 +129,7 @@ export class Pool {
     for (const [name, { at, ball }] of this.chunks) for (let n = 0; n < ball.length / 4; n++) {
       const x = ball[n * 4] + off.x, z = ball[n * 4 + 2] + off.z;
       // (Lifted by the hills under it in the shader: terrain.ts; and swayed a little by the wind.)
-      if (eye.sees(x, ball[n * 4 + 1] + heightAt(x, z), z, ball[n * 4 + 3] + 0.6) && !(near && eye.within(x, ball[n * 4 + 1] + heightAt(x, z), z, near - ball[n * 4 + 3] - 0.6))) { pick.push([at, n]); key += `${name}/${n},`; }
+      if (eye.sees(x, ball[n * 4 + 1] + heightAt(x, z), z, ball[n * 4 + 3] + 0.6) && !eye.tiny(x, ball[n * 4 + 1], z, ball[n * 4 + 3]) && !(near && eye.within(x, ball[n * 4 + 1] + heightAt(x, z), z, near - ball[n * 4 + 3] - 0.6))) { pick.push([at, n]); key += `${name}/${n},`; }
     }
     if (key === this.shown) return;
     this.shown = key;

@@ -31,6 +31,12 @@ const L = {
 /** Where you are and the pool's reach, as the shaders have it (water.ts: rings round you). */
 export const HERO = L.hero;
 let night = 0;
+/** The view from behind him (Settings → Camera) sees out to the horizon, where the high one sees 45 m: `on` 1 lets the haze
+ *  have the last word far off (the dimness past the pool is under it, or far hills stood dark against a pale sky), and
+ *  the pool reaches further with less dimness past it. `colour`, `ends`: the haze as it's drawn, for what isn't lit (halls.ts). */
+export const HAZE = { on: { value: 0 }, colour: { value: new THREE.Color() }, ends: { value: new THREE.Vector2(1, 2) } };
+export const HAZE_GLSL = '\n#ifndef HAZE_ON\n#define HAZE_ON\nuniform float uHazeOn;\n#endif\n';
+const WIDE = { reach: 2, lift: 0.4 };
 
 /** How much night there is (0 day .. 1), and how much brighter than usual it's all lit (for zones whose ground is dark to
  *  start with): a zone's, or between two at a seam. */
@@ -38,7 +44,8 @@ export function setNight(n: number, bright = 1) {
   night = n;
   const f = (p: readonly number[]) => p[0] + (p[1] - p[0]) * n, v = (p: readonly number[][], out: THREE.Vector3) => out.set(f([p[0][0], p[1][0]]), f([p[0][1], p[1][1]]), f([p[0][2], p[1][2]]));
   v(LIGHT.amb, L.amb.value).multiplyScalar(bright); v(LIGHT.key, L.key.value).multiplyScalar(bright);
-  L.hero.value.z = f(LIGHT.reach); L.hero.value.w = f(LIGHT.patch);
+  if (HAZE.on.value) L.amb.value.lerp(L.key.value, WIDE.lift);
+  L.hero.value.z = f(LIGHT.reach) * (HAZE.on.value ? WIDE.reach : 1); L.hero.value.w = f(LIGHT.patch);
   L.tune.value.set(LIGHT.figure, LIGHT.grey, LIGHT.mist);
 }
 
@@ -79,14 +86,14 @@ void lightAt(vec2 p) {
 export function lightUp(sh: { vertexShader: string; fragmentShader: string; uniforms?: Record<string, THREE.IUniform> }) {
   const u = sh.uniforms;
   if (!u || !sh.vertexShader.includes('#include <project_vertex>') || !sh.fragmentShader.includes('#include <lights_fragment_begin>')) return;
-  u.uHero = L.hero; u.uAmb = L.amb; u.uKey = L.key; u.uLightTune = L.tune; u.uLampAt = L.at; u.uLampCol = L.col; u.uLampN = L.n; u.uLightMap = MAP;
+  u.uHero = L.hero; u.uAmb = L.amb; u.uKey = L.key; u.uLightTune = L.tune; u.uLampAt = L.at; u.uLampCol = L.col; u.uLampN = L.n; u.uLightMap = MAP; u.uHazeOn = HAZE.on;
   sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${VERT}`).replace('#include <project_vertex>', `#include <project_vertex>
 { vec4 lightP = vec4(transformed, 1.0);
 #ifdef USE_INSTANCING
   lightP = instanceMatrix * lightP;
 #endif
   lightAt((modelMatrix * lightP).xz); }`);
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vLit; varying vec3 vLampGlow;')
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>${HAZE_GLSL}varying vec4 vLit; varying vec3 vLampGlow;`)
     .replace('#include <dithering_fragment>', `#include <dithering_fragment>
 { vec3 lc = gl_FragColor.rgb; float ll = dot(lc, vec3(0.3, 0.6, 0.1));
   lc = mix(vec3(ll), lc, min(vLit.a, 1.0)) * vLit.rgb + vLampGlow;
@@ -95,6 +102,9 @@ export function lightUp(sh: { vertexShader: string; fragmentShader: string; unif
   lc = mix(lc, ownGlow, selfLit); // (a flame's or a crystal's own colour, as painted: world.ts)
 #elif defined(SELF_LIT)
   lc = mix(lc, gl_FragColor.rgb, selfLit); // (what burns isn't dimmed by the dark: water.ts)
+#endif
+#ifdef USE_FOG
+  lc = mix(lc, gl_FragColor.rgb, fogFactor * uHazeOn);
 #endif
   gl_FragColor.rgb = lc; }`);
 }
