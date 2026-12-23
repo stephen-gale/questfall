@@ -13,7 +13,7 @@
 #   - a small hooked, beaked face with a fierce amber eye, under a big pointed cowl of shell that rises behind it;
 #   - two shell flaps on stalks at the cheeks, like mandibles.
 #
-#   python scripts/blender/borer.py <out dir>
+#   python scripts/blender/borer.py <out dir> [borer | jormungar]
 #
 # Writes <out>/borer.glb (Idle, Crawl, Strike, Hit, Death), <out>/borer.blend, <out>/borer_texture.png (slate and lilac)
 # and the other palettes on the same layout: borer-teal, borer-red and borer-green (_texture.png).
@@ -26,11 +26,12 @@ from elemkit import Part, tongue, ellipsoid, bake, materials, save_tex, fbm, rgb
 from dragonkit import Poser
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
-OUT = os.path.abspath(args[0])
+OUT = os.path.abspath(args[0]); FORM = args[1] if len(args) > 1 else 'borer'
+JOR = FORM == 'jormungar'        # Northrend's: far longer and flatter, a maned back, crystal teeth down both flanks and a great maw between crystal hooks
 os.makedirs(OUT, exist_ok=True)
 V = lambda *a: Vector(a[0]) if len(a) == 1 else Vector(a)
 rad = math.radians
-HIDE, SHELL, MOUTH, EYE, PUPIL, HEAD, TOOTH = 1, 2, 3, 4, 5, 6, 7
+HIDE, SHELL, MOUTH, EYE, PUPIL, HEAD, TOOTH, MANE = 1, 2, 3, 4, 5, 6, 7, 8
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -40,6 +41,9 @@ ek.scene = scene; ek.OUT = OUT
 # (y, z, radius) from the tail's end to the neck, smoothed through.
 KEYS = [(2.02, 0.2, 0.13), (1.75, 0.22, 0.2), (1.3, 0.27, 0.26), (0.8, 0.31, 0.31), (0.32, 0.36, 0.36), (-0.08, 0.5, 0.42), (-0.32, 0.86, 0.44),
         (-0.32, 1.28, 0.42), (-0.12, 1.68, 0.38), (0.06, 2.06, 0.34), (0.06, 2.4, 0.3), (-0.12, 2.68, 0.27), (-0.34, 2.82, 0.25)]
+
+if JOR: KEYS = [(3.3, 0.1, 0.07), (2.9, 0.16, 0.13), (2.3, 0.2, 0.18), (1.6, 0.24, 0.23), (0.9, 0.28, 0.27), (0.3, 0.34, 0.31), (-0.14, 0.5, 0.35), (-0.4, 0.92, 0.37),
+                (-0.36, 1.4, 0.35), (-0.1, 1.84, 0.32), (0.14, 2.22, 0.3), (0.18, 2.58, 0.28), (-0.02, 2.88, 0.28), (-0.3, 3.0, 0.27)]
 
 
 def catmull(P, n):
@@ -63,7 +67,7 @@ def u_near(p):
     d = np.hypot(FINE[:, 0] - p[1], FINE[:, 1] - p[2]); return float(ARC[int(d.argmin())] / LEN)
 UB = u_near((0, -0.08, 0.5))                       # where the tail turns up into the reared body
 print('length', LEN, 'bend at', UB)
-TAILN, BELLYN = 13, 7                              # rings round the tail, plates up the belly
+TAILN, BELLYN = (18, 9) if JOR else (13, 7)                              # rings round the tail, plates up the belly
 
 
 def plate(f): return 1.0 + 0.10 * f ** 1.5 - 0.02   # an overlapping plate: it swells to its lip, then steps in
@@ -88,7 +92,7 @@ def build_body():
                 fb = 1 - ((u - UB) / (1 - UB) * BELLYN * 1.6) % 1.0
                 bel = max(0.0, min(1.0, (ca + 0.1) / 0.45))
                 m = plate(f) * bel + plate(fb) * (1 - bel); g = f * bel + fb * (1 - bel)
-            rx, rf = r * 1.04, r * (0.9 if ca > 0 else 1.0)
+            rx, rf = r * (1.32 if JOR else 1.04), r * ((0.9 if ca > 0 else 1.0) if not JOR else 0.74)
             if u < UB and ca > 0: rf = r * 0.62                          # (flat on the ground)
             verts.append(c + side * sa * rx * m + front * ca * rf * m); gs.append(g); us.append(u)
     for i in range(NR):
@@ -104,7 +108,7 @@ def build_body():
 body = build_body()
 
 # ---------------------------------------------------------------- the head: a hooked, beaked face
-HC = V(0, -0.46, 2.84)                             # the skull's middle
+HC = V(0, -0.46, 2.84) if not JOR else V(0, -0.52, 3.02)                             # the skull's middle
 HF = V(0, -0.93, -0.36).normalized(); HU = V(0, -0.36, 0.93).normalized(); X = V(1, 0, 0)
 def hp(f, x, u): return HC + HF * f + X * x + HU * u
 HQ = V(0, 1, 0).rotation_difference(HF)
@@ -116,63 +120,95 @@ def tag(o, pid, bone, g=0.5):
     ek.rigid(o, bone); return o
 
 
-mb, mo = family('BorerHead', 0.03)
-blob(mb, hp(-0.02, 0, 0.0), 0.27, 1.0, 1.1, 0.95, rot=HQ)
-blob(mb, hp(0.2, 0, 0.05), 0.2, 0.95, 1.2, 0.85, rot=HQ)
-blob(mb, hp(0.38, 0, 0.0), 0.145, 0.85, 1.3, 0.95, rot=HQ)
-blob(mb, hp(0.51, 0, -0.07), 0.07, 0.75, 1.0, 1.35, rot=HQ)     # the beak's hook
-for s in (1, -1):
-    blob(mb, hp(0.21, 0.155 * s, 0.155), 0.085, 0.9, 2.1, 0.7, rot=HQ)   # heavy brows
-    blob(mb, hp(0.1, 0.16 * s, -0.05), 0.13)
-head = tag(to_mesh(mo, 'Borer_Head', voxel=0.02, ratio=0.09, smooth_it=4), HEAD, 'head')
-mb, mo = family('BorerJaw', 0.03)
-blob(mb, hp(0.02, 0, -0.19), 0.13, 1.1, 1.2, 0.7, rot=HQ); blob(mb, hp(0.24, 0, -0.2), 0.1, 1.0, 1.6, 0.6, rot=HQ); blob(mb, hp(0.4, 0, -0.18), 0.06, 0.9, 1.3, 0.8, rot=HQ)
-jaw = tag(to_mesh(mo, 'Borer_Jaw', voxel=0.02, ratio=0.1, smooth_it=4), HEAD, 'jaw')
+if JOR:
+    # A broad flat hood of a head over a round pit of a mouth, two pairs of crystal hooks reaching round it.
+    mb, mo = family('BorerHead', 0.035)
+    blob(mb, hp(-0.05, 0, 0.06), 0.33, 1.35, 1.15, 0.8, rot=HQ); blob(mb, hp(0.2, 0, 0.12), 0.27, 1.25, 1.15, 0.6, rot=HQ); blob(mb, hp(0.42, 0, 0.1), 0.17, 1.35, 1.0, 0.6, rot=HQ)
+    for s in (1, -1): blob(mb, hp(0.08, 0.33 * s, -0.02), 0.19, 1.1, 1.2, 0.95, rot=HQ); blob(mb, hp(0.3, 0.22 * s, 0.2), 0.09, 1.0, 1.8, 0.8, rot=HQ)
+    blob(mb, hp(0.42, 0, -0.14), 0.27, 1.1, 1.5, 0.8, rot=HQ, neg=True, stiff=3)
+    head = tag(to_mesh(mo, 'Borer_Head', voxel=0.022, ratio=0.1, smooth_it=3), HEAD, 'head')
+    mb, mo = family('BorerJaw', 0.03)
+    for s in (1, 0, -1): blob(mb, hp(0.02, 0.14 * s, -0.24), 0.15, 1.2, 1.2, 0.8, rot=HQ); blob(mb, hp(0.26, 0.09 * s, -0.31), 0.11, 1.1, 1.5, 0.7, rot=HQ)
+    jaw = tag(to_mesh(mo, 'Borer_Jaw', voxel=0.02, ratio=0.1, smooth_it=4), HEAD, 'jaw')
+    tree = ek.surface([head]); btree = ek.surface([body]); bits, shell = Part('Borer_Bits'), Part('Borer_Shell'); T = lambda p, d, L, w, pid, bone, part=shell, **k: tongue(part, p, d, L, w, pid, bone, **{'sides': 5, 'rings': 5, **k})
+    ellipsoid(bits, hp(0.14, 0, -0.11), (0.27, 0.26, 0.13), MOUTH, 'head', rot=HQ, seg=14, rings=8)
+    for k in range(9):       # teeth round the pit
+        a = (k - 4) / 4; T(hp(0.44 - 0.16 * a * a, 0.27 * a, -0.0), -HU * 0.9 - HF * 0.2 - X * a * 0.3, 0.13 - 0.03 * (k % 2), 0.025, TOOTH, 'head', bits, rings=4, profile=lambda t: 1 - t); T(hp(0.36 - 0.14 * a * a, 0.18 * a, -0.26), HU * 0.9 - X * a * 0.3, 0.1, 0.022, TOOTH, 'jaw', bits, rings=4, profile=lambda t: 1 - t)
+    hook = lambda t: (0.7 + 0.9 * t - 1.6 * t ** 2.2) if t < 1 else 0
+    for s in (1, -1):
+        loc, _ = ek.hit(tree, hp(0.36, 0.9 * s, 0.16), X * -s); ellipsoid(bits, loc, (0.03, 0.06, 0.035), EYE, 'head', rot=HQ, seg=9, rings=6); ellipsoid(bits, loc + X * s * 0.02 + HF * 0.015, (0.018, 0.015, 0.03), PUPIL, 'head', rot=HQ, seg=6, rings=5)
+        T(hp(0.02, 0.42 * s, -0.06), X * s * 1.0 + HF * 0.35 - HU * 0.1, 1.1, 0.19, SHELL, 'head', sides=6, rings=8, flat=0.6, bend=HF * 1.0 - X * s * 0.85, bendk=2.0, profile=hook)        # the great hooks
+        T(hp(0.22, 0.27 * s, 0.17), X * s * 0.7 + HF * 0.8 + HU * 0.15, 0.78, 0.13, SHELL, 'head', sides=6, rings=7, flat=0.6, bend=HF * 0.6 - X * s * 0.8 - HU * 0.6, bendk=1.4, profile=hook)      # the lesser pair above
+        T(hp(-0.1, 0.36 * s, -0.12), X * s * 0.9 - HU * 0.6, 0.5, 0.13, SHELL, 'head', profile=lambda t: 1 - t ** 1.5)
+    UJ_ = [UB + (1 - UB) * k / 5 for k in range(6)]; own = lambda u: 'tail1' if u < UB * 0.5 else 'tail0' if u < UB else f'sp{min(4, int((u - UB) / (1 - UB) * 5))}'
+    for k in range(20):      # crystal teeth down either flank
+        u = 0.05 + 0.9 * k / 19; c, t = sp(u), tangent(u); r = at(u)[2]; b = X.cross(t).normalized()
+        for s in (1, -1): T(c + X * s * r * 1.2, X * s * 1.0 + t * (0.25 if u > UB else -0.5) + b * 0.12, 0.2 + 0.55 * r, 0.06 + 0.22 * r, SHELL, own(u), sides=4, rings=4, flat=0.55, profile=lambda t: (0.65 + 0.8 * t if t < 0.35 else 0.93 * (1 - t) / 0.65 ))
+    for k in range(38):      # the mane, a double row of pale spines from the brow to the tail's end
+        u = 0.03 + 0.95 * k / 37; c, t = sp(u), tangent(u); r = at(u)[2]; b = -X.cross(t).normalized()
+        for s in (1, -1): T(c + b * r * 0.66 + X * s * r * (0.16 + 0.12 * (k % 2)), b * 1.0 - t * 0.55 + X * s * 0.28, 0.12 + 0.8 * r + 0.05 * (k % 3), 0.035 + 0.07 * r, MANE, own(u), flat=0.45, rings=4, profile=lambda t: 1 - t ** 1.6)
+    for k in range(7):
+        a = (k - 3) / 3
+        for j in range(3): loc, n = ek.hit(tree, hp(0.3 - 0.2 * j - 0.1 * abs(a), 0.27 * a, 1.0), -HU); loc and T(loc - n * 0.02, HU * 0.9 - HF * 0.7 + X * a * 0.5, 0.26 + 0.05 * j, 0.05, MANE, 'head', flat=0.45, rings=4, profile=lambda t: 1 - t ** 1.6)
+    bits, shell = bits.build(), shell.build()
+else:
+    mb, mo = family('BorerHead', 0.03)
+    blob(mb, hp(-0.02, 0, 0.0), 0.27, 1.0, 1.1, 0.95, rot=HQ)
+    blob(mb, hp(0.2, 0, 0.05), 0.2, 0.95, 1.2, 0.85, rot=HQ)
+    blob(mb, hp(0.38, 0, 0.0), 0.145, 0.85, 1.3, 0.95, rot=HQ)
+    blob(mb, hp(0.51, 0, -0.07), 0.07, 0.75, 1.0, 1.35, rot=HQ)     # the beak's hook
+    for s in (1, -1):
+        blob(mb, hp(0.21, 0.155 * s, 0.155), 0.085, 0.9, 2.1, 0.7, rot=HQ)   # heavy brows
+        blob(mb, hp(0.1, 0.16 * s, -0.05), 0.13)
+    head = tag(to_mesh(mo, 'Borer_Head', voxel=0.02, ratio=0.09, smooth_it=4), HEAD, 'head')
+    mb, mo = family('BorerJaw', 0.03)
+    blob(mb, hp(0.02, 0, -0.19), 0.13, 1.1, 1.2, 0.7, rot=HQ); blob(mb, hp(0.24, 0, -0.2), 0.1, 1.0, 1.6, 0.6, rot=HQ); blob(mb, hp(0.4, 0, -0.18), 0.06, 0.9, 1.3, 0.8, rot=HQ)
+    jaw = tag(to_mesh(mo, 'Borer_Jaw', voxel=0.02, ratio=0.1, smooth_it=4), HEAD, 'jaw')
 
-tree = ek.surface([head]); bits = Part('Borer_Bits')
-ellipsoid(bits, hp(0.2, 0, -0.115), (0.115, 0.26, 0.05), MOUTH, 'head', rot=HQ, seg=10, rings=6)
-for s in (1, -1):
-    loc, _ = ek.hit(tree, hp(0.27, 0.8 * s, 0.06), X * -s); c = loc - X * s * 0.012
-    ellipsoid(bits, c, (0.04, 0.085, 0.062), EYE, 'head', rot=HQ, seg=10, rings=6)
-    ellipsoid(bits, c + X * s * 0.027 + HF * 0.02, (0.022, 0.02, 0.052), PUPIL, 'head', rot=HQ, seg=6, rings=5)
-    for f in (0.3, 0.42): tongue(bits, hp(f, 0.07 * s, -0.09), -HU, 0.07, 0.018, TOOTH, 'head', sides=5, rings=4)
+    tree = ek.surface([head]); bits = Part('Borer_Bits')
+    ellipsoid(bits, hp(0.2, 0, -0.115), (0.115, 0.26, 0.05), MOUTH, 'head', rot=HQ, seg=10, rings=6)
+    for s in (1, -1):
+        loc, _ = ek.hit(tree, hp(0.27, 0.8 * s, 0.06), X * -s); c = loc - X * s * 0.012
+        ellipsoid(bits, c, (0.04, 0.085, 0.062), EYE, 'head', rot=HQ, seg=10, rings=6)
+        ellipsoid(bits, c + X * s * 0.027 + HF * 0.02, (0.022, 0.02, 0.052), PUPIL, 'head', rot=HQ, seg=6, rings=5)
+        for f in (0.3, 0.42): tongue(bits, hp(f, 0.07 * s, -0.09), -HU, 0.07, 0.018, TOOTH, 'head', sides=5, rings=4)
 
 
-def leaf(part, root, d, nrm, length, width, th, bone, prof, bend=0.0, cup=0.0, nu=9, nv=7):
-    """A thick, cupped leaf of shell from root along d; prof(t) its half-width; bend curls it along nrm."""
-    d = d.normalized(); side = d.cross(nrm).normalized(); nrm = side.cross(d).normalized(); verts, faces, gs = [], [], []
-    for face in (1, -1):
-        for i in range(nu):
-            t = i / (nu - 1); c = root + d * length * t + nrm * bend * length * t * t
-            for j in range(nv):
-                q = 2 * j / (nv - 1) - 1; w = max(0.004, prof(t)) * width
-                edge = (1 - abs(q) ** 3) * (1 - t ** 6)
-                verts.append(c + side * q * w - nrm * cup * width * q * q * prof(t) + nrm * face * th * (0.15 + 0.85 * edge)); gs.append(0.15 + 0.85 * max(t, abs(q)) if face > 0 else 0.35 * t)
-    n = nu * nv
-    for off, fl in ((0, 0), (n, 1)):
-        for i in range(nu - 1):
-            for j in range(nv - 1):
-                a = off + i * nv + j; f = (a, a + 1, a + nv + 1, a + nv); faces.append(f if not fl else f[::-1])
-    rim = [i * nv for i in range(nu)] + [(nu - 1) * nv + j for j in range(1, nv)] + [i * nv + nv - 1 for i in range(nu - 2, -1, -1)] + list(range(nv - 2, 0, -1))
-    for a, b in zip(rim, rim[1:] + rim[:1]): faces.append((a, b, b + n, a + n))
-    part.add(verts, faces, SHELL, gs, bone)
+    def leaf(part, root, d, nrm, length, width, th, bone, prof, bend=0.0, cup=0.0, nu=9, nv=7):
+        """A thick, cupped leaf of shell from root along d; prof(t) its half-width; bend curls it along nrm."""
+        d = d.normalized(); side = d.cross(nrm).normalized(); nrm = side.cross(d).normalized(); verts, faces, gs = [], [], []
+        for face in (1, -1):
+            for i in range(nu):
+                t = i / (nu - 1); c = root + d * length * t + nrm * bend * length * t * t
+                for j in range(nv):
+                    q = 2 * j / (nv - 1) - 1; w = max(0.004, prof(t)) * width
+                    edge = (1 - abs(q) ** 3) * (1 - t ** 6)
+                    verts.append(c + side * q * w - nrm * cup * width * q * q * prof(t) + nrm * face * th * (0.15 + 0.85 * edge)); gs.append(0.15 + 0.85 * max(t, abs(q)) if face > 0 else 0.35 * t)
+        n = nu * nv
+        for off, fl in ((0, 0), (n, 1)):
+            for i in range(nu - 1):
+                for j in range(nv - 1):
+                    a = off + i * nv + j; f = (a, a + 1, a + nv + 1, a + nv); faces.append(f if not fl else f[::-1])
+        rim = [i * nv for i in range(nu)] + [(nu - 1) * nv + j for j in range(1, nv)] + [i * nv + nv - 1 for i in range(nu - 2, -1, -1)] + list(range(nv - 2, 0, -1))
+        for a, b in zip(rim, rim[1:] + rim[:1]): faces.append((a, b, b + n, a + n))
+        part.add(verts, faces, SHELL, gs, bone)
 
 
-shell = Part('Borer_Shell')
-# The cowl: a big pointed hood of shell rising from the nape over the skull, cupped round it.
-leaf(shell, hp(-0.4, 0, -0.16), HU * 0.86 + HF * 0.32, HF * -0.86 + HU * 0.32, 0.98, 0.42, 0.035, 'head',
-     lambda t: 0.72 + 0.5 * math.sin(math.pi * min(1, t * 1.25)) ** 1.0 if t < 0.55 else (0.72 + 0.5 * math.sin(math.pi * 0.6875)) * (1 - ((t - 0.55) / 0.45) ** 1.4), bend=-0.2, cup=0.75, nu=12, nv=11)
-# Two lower lappets of the hood, down the neck's sides.
-for s in (1, -1):
-    leaf(shell, hp(-0.26, 0.2 * s, 0.05), -HU * 0.9 + HF * 0.3 + X * s * 0.25, X * s, 0.46, 0.17, 0.028, 'neck', lambda t: 1 - t ** 1.6, bend=0.1, cup=0.3)
-    # The cheek flaps: a stalk out from the jaw's hinge, a hinged plate of shell held forward beside the beak.
-    tongue(shell, hp(0.0, 0.18 * s, -0.08), X * s * 0.9 + HF * 0.3, 0.22, 0.055, SHELL, 'head', sides=7, rings=5, g0=0.1, g1=0.4)
-    leaf(shell, hp(0.02, 0.31 * s, -0.1), HF * 0.95 + HU * 0.12 + X * s * 0.22, X * s * 0.95 - HF * 0.2, 0.46, 0.17, 0.03, 'head', lambda t: 0.55 + 0.75 * t - 1.15 * max(0, t - 0.55) ** 1.1 * 1.9, bend=-0.12, cup=0.25)
-# Jagged shell points down the back's middle.
-for k in range(6):
-    u = UB + (1 - UB) * (0.16 + 0.125 * k); t = tangent(u); back = -X.cross(t).normalized(); y, z, r = at(u)
-    tongue(shell, sp(u) + back * r * 0.86, back * 0.75 - t * 0.55, 0.24 - 0.012 * k, 0.085, SHELL, f'sp{min(4, int((u - UB) / (1 - UB) * 5))}', sides=6, rings=5, flat=0.7)
-bits, shell = bits.build(), shell.build()
+    shell = Part('Borer_Shell')
+    # The cowl: a big pointed hood of shell rising from the nape over the skull, cupped round it.
+    leaf(shell, hp(-0.4, 0, -0.16), HU * 0.86 + HF * 0.32, HF * -0.86 + HU * 0.32, 0.98, 0.42, 0.035, 'head',
+         lambda t: 0.72 + 0.5 * math.sin(math.pi * min(1, t * 1.25)) ** 1.0 if t < 0.55 else (0.72 + 0.5 * math.sin(math.pi * 0.6875)) * (1 - ((t - 0.55) / 0.45) ** 1.4), bend=-0.2, cup=0.75, nu=12, nv=11)
+    # Two lower lappets of the hood, down the neck's sides.
+    for s in (1, -1):
+        leaf(shell, hp(-0.26, 0.2 * s, 0.05), -HU * 0.9 + HF * 0.3 + X * s * 0.25, X * s, 0.46, 0.17, 0.028, 'neck', lambda t: 1 - t ** 1.6, bend=0.1, cup=0.3)
+        # The cheek flaps: a stalk out from the jaw's hinge, a hinged plate of shell held forward beside the beak.
+        tongue(shell, hp(0.0, 0.18 * s, -0.08), X * s * 0.9 + HF * 0.3, 0.22, 0.055, SHELL, 'head', sides=7, rings=5, g0=0.1, g1=0.4)
+        leaf(shell, hp(0.02, 0.31 * s, -0.1), HF * 0.95 + HU * 0.12 + X * s * 0.22, X * s * 0.95 - HF * 0.2, 0.46, 0.17, 0.03, 'head', lambda t: 0.55 + 0.75 * t - 1.15 * max(0, t - 0.55) ** 1.1 * 1.9, bend=-0.12, cup=0.25)
+    # Jagged shell points down the back's middle.
+    for k in range(6):
+        u = UB + (1 - UB) * (0.16 + 0.125 * k); t = tangent(u); back = -X.cross(t).normalized(); y, z, r = at(u)
+        tongue(shell, sp(u) + back * r * 0.86, back * 0.75 - t * 0.55, 0.24 - 0.012 * k, 0.085, SHELL, f'sp{min(4, int((u - UB) / (1 - UB) * 5))}', sides=6, rings=5, flat=0.7)
+    bits, shell = bits.build(), shell.build()
 
 # ---------------------------------------------------------------- the rig
 UJ = [UB + (1 - UB) * k / 5 for k in range(6)]
@@ -253,8 +289,23 @@ PALS = {
     'borer-green': dict(back=rgb(24, 104, 62), backlight=rgb(64, 180, 104), tail=rgb(84, 204, 126), belly=rgb(110, 122, 86), bellydark=rgb(32, 44, 30), shine=rgb(206, 240, 180),
                         shell=rgb(44, 148, 86), face=rgb(104, 212, 134), beak=rgb(30, 84, 52), eye=rgb(255, 210, 60)),
 }
-for name, P in PALS.items(): save_tex(paint(P), f'{OUT}/{name}_texture.png')
-mats = materials('borer', parts, f'{OUT}/borer_texture.png', {'': ([HIDE, SHELL, MOUTH, HEAD, TOOTH, PUPIL], 0, None), '_glow': ([EYE], 0.6, None)})
+def paint_jor(P):         # an orange belly in plates, a dark scaled back, a purple hem between them, cold crystal
+    up = np.clip(nrm[..., 2], -1, 1); w = belly + (mott - 0.5) * 0.12 + 0.1 * np.sin(U * LEN * 16); pale = ss(0.05, 0.16, w); hem = ss(-0.3, -0.18, w) * ss(0.22, 0.1, w); scal = 0.5 + 0.5 * np.sin(U * LEN * 60 + np.sin(pos[..., 0] * 46) * 1.5)
+    back = mix(P['back'], P['backlight'], np.clip(0.55 * scal * ss(0.2, 0.8, mott) + 0.35 * ss(0.2, 0.9, up), 0, 1)[..., None]); lit = mix(P['bellydark'], P['belly'], np.clip(0.2 + 0.7 * ss(0.0, 0.7, 1 - grad) + 0.4 * (mott - 0.5) + 0.12 * scal, 0, 1)[..., None])
+    hide = mix(mix(back, lit, pale[..., None]), P['hem'], (hem * 0.85)[..., None]); crease = np.where(U < UB, ss(0.4, 0.0, grad), np.maximum(ss(0.1, 0.0, grad), ss(0.94, 1.0, grad) * 0.6)); hide = mix(hide, P['bellydark'] * 0.5, (crease * pale * 0.8)[..., None])
+    sh = mix(P['shell'] * 0.55, P['shell'], ss(0.0, 0.5, grad)[..., None]); sh = mix(sh, P['shine'], np.clip(ss(0.55, 1.0, grad) * 0.7 + 0.35 * ss(0.3, 0.9, up), 0, 1)[..., None])
+    fw = ((pos[..., 1] - HC.y) * HF.y + (pos[..., 2] - HC.z) * HF.z); hu = ((pos[..., 1] - HC.y) * HU.y + (pos[..., 2] - HC.z) * HU.z)
+    hd = mix(back, P['belly'] * 0.8, (ss(0.1, -0.12, hu) * 0.9)[..., None]); hd = mix(hd, P['hem'], (ss(0.06, 0.12, hu) * ss(0.24, 0.16, hu) * 0.7)[..., None]); hd = mix(hd, rgb(120, 34, 40), (ss(0.1, 0.02, np.abs(hu + 0.12)) * ss(0.1, 0.25, fw) * 0.6)[..., None])
+    mane = mix(P['mane'] * 0.45, P['mane'], ss(0.0, 0.7, grad)[..., None]); col = hide.astype(np.float32)
+    for k, c in ((SHELL, sh), (HEAD, hd), (MANE, mane)): m = pid == k; col[m] = c[m]
+    for k, c in ((MOUTH, rgb(110, 20, 28)), (EYE, P['eye']), (PUPIL, rgb(14, 8, 6)), (TOOTH, rgb(226, 238, 244))): col[pid == k] = c
+    return col * np.where(pid == EYE, 1.0, 0.5 + 0.5 * ao)[..., None]
+
+
+if JOR:
+    PALS = {'jormungar': dict(back=rgb(46, 40, 84), backlight=rgb(98, 88, 158), belly=rgb(214, 112, 44), bellydark=rgb(122, 48, 26), hem=rgb(104, 36, 62), shell=rgb(108, 194, 218), shine=rgb(232, 250, 255), mane=rgb(206, 200, 240), eye=rgb(255, 196, 70))}
+for name, P in PALS.items(): save_tex((paint_jor if JOR else paint)(P), f'{OUT}/{name}_texture.png')
+mats = materials(FORM, parts, f'{OUT}/{FORM}_texture.png', {'': ([HIDE, SHELL, MOUTH, HEAD, TOOTH, PUPIL, MANE], 0, None), '_glow': ([EYE], 0.6, None)})
 for m in mats:
     b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Roughness'].default_value = 0.55
 ek.strip_attrs(parts)
@@ -318,4 +369,4 @@ def death(t):
 for nm, fr, fn in [('Idle', 48, idle), ('Crawl', 26, crawl), ('Strike', 30, strike), ('Hit', 12, hurt), ('Death', 32, death)]: key(nm, fr, fn)
 rig.animation_data.action = bpy.data.actions['Idle']
 for pb in rig.pose.bones: pb.rotation_quaternion = Quaternion(); pb.location = (0, 0, 0)
-ek.export([whole], 'borer')
+ek.export([whole], FORM)

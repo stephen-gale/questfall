@@ -18,7 +18,7 @@ import bpy, math, sys, os, random
 import numpy as np
 from mathutils import Quaternion
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import elemkit as K
+import elemkit as K, northkit as N
 from elemkit import V, Part, BODY, EYE, rgb, mix, ss, fbm, cells
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
@@ -33,7 +33,7 @@ rig = K.load(KK, OUT, 'Vrykul_Rig')
 B = K.blob
 
 # ---- The rest pose: legs half as long again, everything above them raised to match; the vargul stooped ----
-LEG = 1.95 if MAIDEN else 1.75
+LEG = 2.3 if MAIDEN else 2.35
 bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT'); eb = rig.data.edit_bones
 z0, z1 = eb['foot.l'].head.z, eb['upperleg.l'].head.z; lift = (z1 - z0) * (LEG - 1)
 for b in eb:
@@ -110,7 +110,7 @@ for s in (1, -1):
     legs.append(leg)
 
 # ---- The head ----
-hs = 0.8 if MAIDEN else 0.98
+hs = 0.72 if MAIDEN else 0.8
 HC = HD + V((0, -0.03 if not VARGUL else -0.13, 0.215 * hs)) if not KVALDIR else HD + V((0, -0.08, 0.2 * hs))
 hp_ = lambda x, y, z: HC + V((x, y, z)) * hs
 hm, ho = K.family('head', 0.013)
@@ -163,7 +163,7 @@ if MAIDEN:        # drawn back smooth into a high tail, a braid falling before e
     for k in range(5): K.tongue(hair, hp_(0.02 * (k - 2), 0.21, 0.165), V((0.12 * (k - 2), 1, 0.25)), 0.6 + 0.05 * (k % 2), 0.045, HAIR, 'head', bend=V((0, -0.12, -1)), bendk=2.2, sides=6, rings=9, flat=0.8, profile=lambda t: 0.75 + 0.6 * math.sin(t * 3.0) - 1.1 * t ** 3)
     for s in (1, -1): braid(hp_(0.155 * s, -0.06, -0.03), V((0.18 * s, -0.1, -1)), 0.32, 0.03, 'head', n=6)
 else:
-    LB = {'vrykul': 0.4, 'vrykulseer': 0.62, 'vargul': 0.42, 'kvaldir': 0.62}[FORM]
+    LB = {'vrykul': 0.58, 'vrykulseer': 0.8, 'vargul': 0.42, 'kvaldir': 0.75}[FORM]
     for i in range(9):
         u = (i - 4) / 4; lock(0.145 * u, -0.12 - 0.02 * (1 - abs(u)), LB * (1 - 0.42 * abs(u)) + R.uniform(-0.03, 0.03) * (2 if VARGUL else 1), 0.05, 1.0)
     for i in range(4 if WARRIOR else 6):
@@ -171,19 +171,18 @@ else:
     for s in (1, -1):
         K.tongue(hair, hp_(0.02 * s, -0.215, -0.1), V((s, -0.25, -0.35)), 0.23 * hs, 0.034 * hs, HAIR, 'head', bend=V((0.1 * s, 0.1, -1)), bendk=1.5, sides=6, rings=6)
         for k in range(3): lock(0.155 * s, -0.03 - 0.045 * k, 0.2 + 0.05 * k, 0.038, 1.6)
-        if WARRIOR: braid(hp_(0.055 * s, -0.24, -0.2), V((0.14 * s, -0.35, -1)), 0.44, 0.052, 'head', n=6)
+        if WARRIOR: braid(hp_(0.055 * s, -0.24, -0.2), V((0.14 * s, -0.35, -1)), 0.6, 0.052, 'head', n=8)
     if SEER: braid(hp_(0, -0.29, -0.3), V((0, -0.3, -1)), 0.42, 0.058, 'head', n=6)
     n1 = 9 if not VARGUL else 7
-    for j, e in enumerate((0.05, 0.5, 0.95)):
+    for j, e in enumerate((0.05, 0.5, 0.95) if not KVALDIR else (-0.1, 0.12)):       # (the drowned are bald on top)
         for i in range(n1 - 2 * j):
-            u = (i / (n1 - 2 * j - 1) * 2 - 1); L = (0.52 if WARRIOR else 0.6) * (1 - 0.28 * abs(u)) * (0.8 if VARGUL else 1) - 0.02 * j + R.uniform(-0.05, 0.05)
+            u = (i / (n1 - 2 * j - 1) * 2 - 1); L = (0.6 if WARRIOR else 0.95 if KVALDIR else 0.7) * (1 - 0.28 * abs(u)) * (0.8 if VARGUL else 1) - 0.02 * j + R.uniform(-0.05, 0.05)
             mane(u * (1.72 - 0.1 * j), e, L, 0.062 if not VARGUL else 0.045, down=0.9 - 0.3 * j)
     if WARRIOR:      # a topknot, bound and spilling backwards
         K.lathe(bits, hp_(0, 0.05, 0.215), V((0, 0.35, 1)), [(0, 0.035), (0, 0.056), (0.05, 0.05), (0.05, 0.03), (0, 0.035)], METAL, 'head', sides=10)
         for k in range(6): K.tongue(hair, hp_(0.018 * (k - 2.5), 0.075, 0.25), V((0.13 * (k - 2.5), 0.55 + 0.1 * (k % 2), 1)), 0.42 * hs, 0.042, HAIR, 'head', bend=V((0.02 * (k - 2.5), 0.45, -1)), bendk=2.6, sides=6, rings=8, profile=lambda t: 0.8 + 0.5 * math.sin(t * 3) - 1.05 * t ** 3)
-if VARGUL:         # horns sweeping out and up, a tusk either side of the mouth
+if VARGUL:         # a tusk either side of the mouth (his horn is on the shoulder)
     for s in (1, -1):
-        K.tongue(bits, hp_(0.14 * s, 0.0, 0.13), V((s, 0.05, 0.1)), 0.42, 0.062, BONE, 'head', bend=V((-0.25 * s, -0.5, 1)), bendk=2.1, sides=8, rings=9)
         K.tongue(bits, hp_(0.075 * s, -0.185, -0.125), V((0.6 * s, -0.8, 0.1)), 0.2, 0.03, BONE, 'head', bend=V((0.1 * s, 0, 1)), bendk=1.8, sides=6, rings=6)
 
 # ---- The gear's helpers ----
@@ -223,33 +222,7 @@ def strap(pts, w, pid=LEATHER, bone='chest', studs=0, off=0.012):     # a band l
         for j in range(4): fs.append((i * 4 + j, i * 4 + (j + 1) % 4, i * 4 + 4 + (j + 1) % 4, i * 4 + 4 + j))
     fs += [(0, 1, 2, 3), tuple(len(vs) - 4 + j for j in (3, 2, 1, 0))]
     bits.add(vs, fs, pid, 0.5, bone)
-def skirt(z, L, r1, pid, n=30, rows=7, bones=None, flare=None, gap=0.0, off=0.02):     # cloth hung from the waist, inside and out
-    vs, fs, gs, bn = [], [], [], []
-    base = []
-    for k in range(n):
-        a = 2 * math.pi * k / n; q = V((math.sin(a), -math.cos(a), 0)); loc, _ = K.hit(wtree, V((0, 0, z)) + q * 0.6, -q); base.append((a, q, (loc - V((0, 0, z))).length + off if loc else 0.26))
-    for under in (0, 1):
-        for j in range(rows):
-            t = j / (rows - 1)
-            for a, q, r in base:
-                fold = 1 + 0.05 * t * math.sin(a * 7) + 0.03 * t * math.sin(a * 3 + 1)
-                rr = (r + (r1 - r) * t ** 0.55) * fold - 0.02 * under
-                vs.append(V((q.x * rr, q.y * rr, z - L * t))); gs.append(1 - t)
-                s = 'l' if q.x > 0 else 'r'
-                bn.append((t, s, abs(q.x)))
-    for under in (0, 1):
-        o = under * n * rows
-        for j in range(rows - 1):
-            for k in range(n): fs.append((o + j * n + k, o + j * n + (k + 1) % n, o + (j + 1) * n + (k + 1) % n, o + (j + 1) * n + k))
-    o = n * rows
-    for j in (0, rows - 1):
-        for k in range(n): fs.append((j * n + k, j * n + (k + 1) % n, o + j * n + (k + 1) % n, o + j * n + k))
-    p = Part('skirt'); p.add(vs, fs, pid, gs, None); ob = p.build()
-    for i, (t, s, ax) in enumerate(bn):       # hips at the top, the nearer thigh and shin further down, both legs at the middle
-        w_leg = min(0.8, t * 1.3); lo = ss(0.55, 0.95, t) * 0.45; near = 0.5 + 0.5 * min(1, ax * 1.8); other = 'r' if s == 'l' else 'l'
-        for g, w in (('hips', 1 - w_leg), (f'upperleg.{s}', w_leg * near * (1 - lo)), (f'upperleg.{other}', w_leg * (1 - near) * (1 - lo)), (f'lowerleg.{s}', w_leg * near * lo), (f'lowerleg.{other}', w_leg * (1 - near) * lo)):
-            if w > 0.001: (ob.vertex_groups.get(g) or ob.vertex_groups.new(name=g)).add([i], w, 'REPLACE')
-    return ob
+skirt = lambda *a, **k: N.skirt(wtree, *a, **k)     # cloth hung from the waist
 front = lambda z, x=0: K.hit(wtree, V((x, -2, z)), V((0, 1, 0)))[0]
 M = {s: rig.matrix_world @ rig.data.bones[f'handslot.{s}'].matrix_local for s in 'lr'}
 hl = lambda x, y, z: M['r'] @ V((x, y, z))
@@ -331,6 +304,10 @@ if WARRIOR or KVALDIR:
         tufts(c + V((0.05 * s, 0, -0.03)), V((0.8 * s, 0, -0.6)), 0.165, 14, 0.16, 0.055, f'upperarm.{x}', out=0.5, pid=FUR if WARRIOR else HAIR)
         for yy in (-0.08, 0.08): K.tongue(bits, c + V((0.04 * s, yy, 0.12)), V((0.5 * s, yy, 1)), 0.17, 0.035, BONE if WARRIOR else TRIM, f'upperarm.{x}', bend=V((0, 0, 1)), bendk=0.5, sides=6, rings=4)
 if WARRIOR: axe(0.86, 1.0); round_shield(0.42)
+if VARGUL or KVALDIR:       # the long rag hanging before and behind, to the knee
+    for yy, z0 in ((-1, 0), (1, 0)):
+        c = K.hit(wtree, V((0, 2 * yy, WZ - 0.04)), V((0, -yy, 0)))[0]
+        for k in range(4 if VARGUL else 5): u = k - (1.5 if VARGUL else 2); K.tongue(bits, c + V((0.075 * u, 0.02 * yy + 0.008 * (k % 2) * yy, 0)), V((0.05 * u, 0.12 * yy, -1)), 0.62 - 0.07 * abs(u) + R.uniform(-0.05, 0.05), 0.085, LEATHER if k % 2 or KVALDIR else HAIR, 'hips', sides=6, rings=5, flat=0.25, profile=lambda t: 1 - 0.7 * t ** 4)
 if KVALDIR:
     strap([(0.25 - 0.045 * i, CH.z + 0.2 - 0.052 * i, -1) for i in range(10)], 0.08); strap([(0.25 - 0.045 * i, CH.z + 0.2 - 0.052 * i, 1) for i in range(10)], 0.08)
     for k in range(9):       # barnacles
@@ -345,7 +322,7 @@ if VARGUL:
     for k, dz in enumerate((0.085, 0.02, -0.045)):
         for s in (1, -1): K.tongue(bits, c + V((0.125 * s, 0.0, dz + 0.02)), V((-s, -0.32, -0.12)), 0.135, 0.02, BONE, 'chest', bend=V((0, 1, -0.2)), bendk=0.7, sides=6, rings=5, profile=lambda t: 1 - 0.6 * t * t)
     ua = bh('upperarm.r'); cc = ua + V((-0.05, 0, 0.06)); K.ellipsoid(bits, cc, (0.21, 0.21, 0.16), LEATHER, 'upperarm.r', rot=Quaternion(V((0, 1, 0)), -0.35), seg=14, rings=8, g=0.6)
-    for a, l in ((-0.1, 0.24), (0.02, 0.3), (0.13, 0.22)): K.tongue(bits, cc + V((-0.03, a, 0.12)), V((-0.5, a * 2, 1)), l, 0.04, BONE, 'upperarm.r', bend=V((1, 0, 0.3)), bendk=0.5, sides=6, rings=5)
+    for a, l, w in ((-0.13, 0.17, 0.04), (0.02, 0.56, 0.085), (0.15, 0.17, 0.04)): K.tongue(bits, cc + V((-0.03, a, 0.1)), V((-0.6, a * 2, 1)), l, w, BONE, 'upperarm.r', bend=V((1, 0, 0.3)), bendk=0.5, sides=6, rings=5)
 if MAIDEN:
     # A leather cuirass over the painted leather, a bronze-edged neckline, a skirt of overlapping tassets, pauldrons.
     waist(WZ + 0.01, -0.004, 0.075, 0.03, TRIM); K.ellipsoid(bits, front(WZ) + V((0, -0.03, 0.01)), (0.055, 0.025, 0.055), METAL, 'hips', seg=10, rings=6, g=0.9)
@@ -395,7 +372,7 @@ P0 = dict(skin=(206, 142, 104), light=(244, 194, 152), dark=(140, 78, 58), deep=
           metal=(196, 202, 208), metal_d=(78, 84, 94), trim=(210, 150, 62), trim_d=(100, 58, 24), wood=(112, 74, 44), shield=(150, 92, 48), shield2=(52, 78, 108), robe=(150, 112, 70), robe_l=(206, 168, 114), robe_d=(84, 56, 34), bone=(232, 218, 180), bone_d=(120, 98, 72))
 P0.update({'vrykulmaiden': dict(skin=(222, 160, 122), light=(250, 208, 170), dark=(166, 98, 72), hair=(196, 140, 62), hair_l=(246, 204, 116), hair_d=(112, 68, 30), leather=(110, 64, 38), leather_l=(182, 116, 66), pants=(96, 60, 40), pants_l=(146, 98, 62), shield2=(142, 44, 34)),
            'vrykulseer': dict(hair=(176, 170, 164), hair_l=(236, 234, 226), hair_d=(98, 92, 94)),
-           'vargul': dict(skin=(124, 116, 130), light=(178, 172, 180), dark=(72, 62, 82), deep=(44, 30, 54), hair=(92, 92, 104), hair_l=(150, 150, 160), hair_d=(44, 42, 54), eye=(255, 190, 80), gem=(255, 138, 30), leather=(70, 58, 54), leather_l=(122, 104, 94), pants=(66, 72, 66), pants_l=(104, 110, 96), boot=(56, 48, 48), fur=(140, 134, 134), fur_l=(196, 190, 188), fur_d=(74, 68, 74), metal=(150, 160, 170), metal_d=(62, 56, 60)),
+           'vargul': dict(skin=(132, 104, 128), light=(186, 158, 178), dark=(82, 56, 82), deep=(50, 26, 52), hair=(92, 92, 104), hair_l=(150, 150, 160), hair_d=(44, 42, 54), eye=(255, 190, 80), gem=(255, 138, 30), leather=(70, 58, 54), leather_l=(122, 104, 94), pants=(66, 72, 66), pants_l=(104, 110, 96), boot=(56, 48, 48), fur=(140, 134, 134), fur_l=(196, 190, 188), fur_d=(74, 68, 74), metal=(150, 160, 170), metal_d=(62, 56, 60)),
            'kvaldir': dict(skin=(142, 176, 148), light=(204, 226, 192), dark=(84, 118, 104), deep=(44, 66, 64), hair=(62, 92, 44), hair_l=(128, 158, 74), hair_d=(28, 48, 30), eye=(224, 255, 226), leather=(84, 78, 58), leather_l=(140, 134, 100), pants=(74, 84, 70), pants_l=(118, 130, 104), boot=(58, 62, 52), metal=(148, 172, 160), metal_d=(66, 84, 76), trim=(206, 204, 176), trim_d=(110, 116, 96), wood=(88, 80, 62))}.get(FORM, {}))
 C = {k: rgb(*v) for k, v in P0.items()}
 FZ = {s: around(f'lowerleg.{side(s)}', 0.12, wtree)[0].z for s in (1,)}[1]
@@ -446,7 +423,7 @@ def paint(P):
     hairc = mix(C['hair_d'], C['hair'], ss(0.1, 0.7, ao) * 0.7 + 0.3 * strand); hairc = mix(hairc, C['hair_l'], strand * ss(0.1, 0.9, 1 - np.abs(g - 0.45)) * 0.5 * ss(0.3, 0.8, ao))
     if KVALDIR: hairc = mix(hairc, C['trim'], ss(0.7, 0.78, n2) * 0.6)
     line_ = 0.135 - 0.9 * np.clip(hx - 0.1, 0, 1); hairy = (hz > np.where(hy < 0.0, line_ - 0.3 * np.clip(hy + 0.12, 0, 1), -0.13 - 0.3 * hy)) & (hy > -0.17) & ~((hy < 0.05) & (hx > 0.165) & (hz < 0.04))
-    capc = mix(C['hair_d'], C['hair'], 0.35 + 0.6 * (0.5 + 0.5 * np.sin(hx * 160 + 5 * n1))) * (0.9 + 0.25 * np.clip(up, 0, 1)); head_c = np.where(hairy, capc, head_c) * occ
+    capc = mix(C['hair_d'], C['hair'], 0.35 + 0.6 * (0.5 + 0.5 * np.sin(hx * 160 + 5 * n1))) * (0.9 + 0.25 * np.clip(up, 0, 1)); head_c = np.where(hairy & (not KVALDIR or hz < 0.02), capc, head_c) * occ
     metal = mix(C['metal_d'], C['metal'], g * 0.65 + ss(-0.4, 0.8, up) * 0.35) * (0.85 + 0.3 * n1) * occ
     if VARGUL or KVALDIR: metal = mix(metal, rgb(120, 66, 38) if VARGUL else rgb(66, 120, 100), ss(0.55, 0.7, n2) * 0.5)
     rune = 0.5 + 0.5 * np.sign(np.sin(x * 90) * np.sin(z * 62 + 1.5 * np.sign(np.sin(x * 45)))); trim = cavity(mix(C['trim_d'], C['trim'], 0.55 + 0.45 * ss(-0.3, 0.8, up)), C['trim_d'] * 0.5)

@@ -91,7 +91,7 @@ for a in head.data.attributes['pid'].data: a.value = HEAD
 K.rigid(head, 'head'); htree = K.surface([head])
 for s in (1, -1):
     loc, _ = K.hit(htree, hp(0.08 * s, -2, 0.008), V((0, 1, 0))); K.ellipsoid(bits, loc, (0.028, 0.016, 0.018), EYE, 'head', seg=8, rings=6, g=1)
-    K.tongue(bits, hp(0.13 * s, -0.12, -0.11), V((0.9 * s, -0.75, -0.35)), 0.95, 0.085, IVORY, 'head', bend=V((-0.12 * s, -0.25, 1)), bendk=2.75, sides=9, rings=14, profile=lambda t: (1 - t ** 1.8) * 0.98 + 0.02)     # the tusks: out, down and curling up
+    K.tongue(bits, hp(0.13 * s, -0.12, -0.11), V((1.0 * s, -0.6, -0.75)), 0.95, 0.115, IVORY, 'head', bend=V((0.1 * s, -0.25, 1)), bendk=2.2, sides=9, rings=14, profile=lambda t: (1 - t ** 1.8) * 0.98 + 0.02)     # the tusks: out, down and curling up
     ring(bits, hp(0.13 * s, -0.12, -0.11) + V((0.9 * s, -0.75, -0.3)).normalized() * 0.13, V((0.9 * s, -0.75, -0.25)), 0.07, 0.05, 0.026, IRON, 'head', sides=10)
     K.tongue(bits, hp(0.17 * s, 0.05, 0.05), V((1.0 * s, 0.25, 0.1)), 0.2, 0.06, HEAD, 'head', bend=V((0, 0.3, -0.4)), bendk=0.6, sides=7, rings=5, flat=0.4)
 for k in range(5): u = (k - 2) / 2; K.tongue(bits, hp(0.09 * u, -0.215 + 0.03 * abs(u), -0.135), V((0, -0.2, 1 if k % 2 else -1)), 0.05, 0.015, IVORY, 'head', sides=5, rings=4)
@@ -103,9 +103,14 @@ for j in range(4):
     for i in range(6):
         u = (i - 2.5) / 2.5; z = 2.26 - 0.17 * j; loc, n = K.hit(btree, V((0.32 * u * (1 - 0.1 * j), 2, z)), V((0, -1, 0)))
         if loc: lock(loc - n * 0.03, V((0.3 * u, 0.6, -0.7)), 0.36, 0.08, 'chest', k=0.8)
+for j, z in enumerate((2.2, 2.1, 2.0, 1.9, 1.8)):        # the mantle of fur over chest and collar, running to a point
+    n_ = 9 - 2 * j
+    for i in range(n_):
+        u = (i - (n_ - 1) / 2) / 4; loc, n = K.hit(btree, V((0.36 * u, -2, z)), V((0, 1, 0)))
+        if loc: lock(loc - n * 0.05, V((0.3 * u, -0.12, -1)) + n * 0.1, 0.24, 0.085, 'chest', pid=LEG, k=0.5)
 for s in (1, -1):
-    x = 'l' if s > 0 else 'r'; ua = bh(f'upperarm.{x}'); tufts(hair, ua + V((0.02 * s, 0.03, 0.09)), V((0.75 * s, 0.1, -0.5)), 0.17, 10, 0.24, 0.07, HAIR, f'upperarm.{x}', out=0.6)
-    c, d, r = N.around(btree, f'lowerarm.{x}', 0.62); ring(bits, c, d, r - 0.012, 0.26, 0.035, IRON, f'lowerarm.{x}', bulge=0.01)
+    x = 'l' if s > 0 else 'r'; ua = bh(f'upperarm.{x}'); tufts(hair, ua + V((0.02 * s, 0.03, 0.09)), V((0.75 * s, 0.1, -0.5)), 0.17, 12, 0.24, 0.08, LEG, f'upperarm.{x}', out=0.6)
+    c, d, r = N.around(btree, f'upperarm.{x}', 0.1); tufts(hair, c, d, r - 0.04, 13, 0.3, 0.085, LEG, f'upperarm.{x}', out=0.2); c, d, r = N.around(btree, f'lowerarm.{x}', 0.62); ring(bits, c, d, r - 0.012, 0.26, 0.035, IRON, f'lowerarm.{x}', bulge=0.01)
     for t in (0.3, 0.94): cc, _, rr = N.around(btree, f'lowerarm.{x}', t); ring(bits, cc, d, max(rr, r) - 0.01, 0.045, 0.05, HIDE, f'lowerarm.{x}')
     for t in (0.42, 0.8):
         for k in range(5): a = -0.9 + 0.95 * k; q = V((0, math.sin(a), math.cos(a))); cc = bh(f'lowerarm.{x}').lerp(bt(f'lowerarm.{x}'), t); K.tongue(bits, cc + q * (r + 0.01), q + V((0.25 * s, 0, 0)), 0.15, 0.034, IRON, f'lowerarm.{x}', sides=6, rings=4, profile=lambda t: 1 - t)
@@ -134,6 +139,7 @@ def paint(b):
     skin = mix(skin, rgb(84, 66, 66), line(ax, 0.012) * fr * ss(1.5, 1.6, z) * ss(2.05, 1.98, z) * 0.6)
     war = line(np.mod(z * 1.0 + 0.6 * ax, 0.11) - 0.055, 0.016) * ss(0.16, 0.2, ax) * ss(0.36, 0.3, ax) * ss(1.82, 1.86, z) * ss(2.08, 2.02, z) * fr; skin = mix(skin, rgb(130, 44, 40), war * 0.8)
     fur = b.fur(rgb(30, 34, 48), rgb(76, 86, 108), rgb(146, 158, 178), 13.0, squash=(1, 1, 0.12)); base = mix(fur, skin * b.occ, ss(1.3, 1.42, z + 0.05 * (n - 0.5) - 0.35 * ss(0.05, 0.4, y)))
+    base = mix(base, fur, ss(0.02, -0.03, 0.9 * ax - (z - 1.72) + 0.06 * (n - 0.5)) * (z > 1.5))
     leg = mix(fur, rgb(46, 48, 62) * b.occ, ss(0.16, 0.1, z) * (b.g * 0 + 1))
     hz, hy = z - HC.z, y - HC.y; face = ss(0.05, -0.05, hy); hd = mix(skin, rgb(196, 150, 128), face * 0.35) * b.occ
     hd = mix(hd, rgb(38, 30, 38), np.exp(-(((ax - 0.08) / 0.05) ** 2 + ((hz - 0.01) / 0.028) ** 2)) * face * 0.85); hd = mix(hd, rgb(60, 24, 26), np.exp(-((ax / 0.12) ** 4 + ((hz + 0.128) / 0.018) ** 2)) * ss(-0.1, -0.15, hy) * 0.9)
@@ -142,4 +148,6 @@ def paint(b):
     trim = b.metal(rgb(112, 74, 30), rgb(232, 180, 84)); wood = mix(rgb(58, 40, 28), rgb(120, 86, 56), b.strands(10.0, 4)) * b.occ
     stone = b.hide(rgb(56, 62, 76), rgb(120, 130, 146), rgb(180, 192, 204), 7.0); stone = mix(stone, rgb(60, 66, 80), ss(0.52, 0.5, np.abs(fine - 0.5) + 0.47) * 0.6)
     return b.layer(base, ((LEG, leg), (HEAD, hd), (HAIR, hair), (IVORY, ivory), (IRON, iron), (HIDE, hide), (TRIM, trim), (WOOD, wood), (STONE, stone), (NAIL, b.horn(rgb(40, 40, 50), rgb(120, 122, 136), rgb(176, 178, 190))), (EYE, rgb(255, 196, 70) * np.ones_like(base))))
-N.finish(FORM, parts, paint, glow=[EYE], strength=0.5)
+def tall(p):         # long in the leg and the trunk, his small head up between the shoulders
+    z = p.z; p.z += 0.46 * min(1, z / 0.95) + 0.2 * min(1, max(0, (z - 1.4) / 0.5)); return p
+N.finish(FORM, parts, paint, glow=[EYE], strength=0.5, warp=lambda ps: (N.grow(ps, 'head', HD, (0.74, 0.74, 0.78), (0, 0.02, 0.15)), N.reshape(ps, tall)))

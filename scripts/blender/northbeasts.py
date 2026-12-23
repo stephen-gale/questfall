@@ -28,7 +28,7 @@ FUR, IVORY, PLATE, NAIL, NOSE, HEAD, SKIN, TONGUE, SHINE = 3, 4, 6, 7, 8, 9, 10,
 R = random.Random(5)
 # ---- The neck and head bones moved to where this beast carries them ----
 NECK = {'mammoth': [(0, -1.7, 3.6), (0, -2.1, 3.85), (0, -2.45, 4.05), (0, -2.8, 4.2)],
-        'rhino': [(0, -1.8, 2.9), (0, -2.35, 2.7), (0, -2.85, 2.45), (0, -3.3, 2.15)],
+        'rhino': [(0, -1.8, 2.9), (0, -2.3, 2.6), (0, -2.75, 2.25), (0, -3.15, 1.85)],
         'shoveltusk': [(0, -1.8, 3.15), (0, -2.2, 3.2), (0, -2.6, 3.25), (0, -3.0, 3.3)]}[FORM]
 NECK = [V(p) for p in NECK]
 HF = {'mammoth': V((0, -0.55, -0.83)), 'rhino': V((0, -0.95, -0.3)), 'shoveltusk': V((0, -0.62, -0.78))}[FORM].normalized()
@@ -43,8 +43,8 @@ HQ = V((0, 1, 0)).rotation_difference(HF)
 
 # ---- The body: trunk, shoulders, haunches, pillar legs ----
 mb, mbo = K.family('body', 0.07)
-T = {'mammoth': [(-1.5, 3.0, 1.0, 1.0, 1.0, 1.15), (-1.3, 3.95, 0.8, 1.0, 1.05, 1.0), (-0.4, 3.35, 0.95, 1.0, 1.2, 1.0), (0.6, 3.05, 0.95, 1.0, 1.1, 0.95), (1.6, 2.75, 0.85, 1.05, 0.95, 1.0), (0.1, 2.5, 0.9, 1.05, 1.7, 0.75), (-2.0, 3.6, 0.8, 0.95, 0.9, 1.1)],
-     'rhino': [(-1.6, 2.7, 1.05, 1.1, 1.0, 1.0), (-1.1, 3.6, 0.85, 1.05, 1.2, 1.0), (-0.75, 4.15, 0.55, 1.0, 1.3, 1.1), (-0.2, 3.3, 1.0, 1.15, 1.2, 0.95), (0.9, 2.95, 1.0, 1.15, 1.1, 0.95), (1.7, 2.6, 0.9, 1.1, 0.9, 0.95), (0.0, 2.25, 1.0, 1.15, 1.7, 0.7), (-2.3, 2.7, 0.85, 1.0, 0.95, 0.95)],
+T = {'mammoth': [(-1.5, 3.0, 1.0, 1.0, 1.0, 1.15), (-1.15, 4.35, 0.82, 1.0, 1.05, 1.0), (-0.4, 3.35, 0.95, 1.0, 1.2, 1.0), (0.6, 3.05, 0.95, 1.0, 1.1, 0.95), (1.5, 2.6, 0.82, 1.05, 0.95, 1.0), (0.1, 2.5, 0.9, 1.05, 1.7, 0.75), (-2.0, 3.6, 0.8, 0.95, 0.9, 1.1)],
+     'rhino': [(-1.6, 2.7, 1.05, 1.1, 1.0, 1.0), (-1.1, 3.6, 0.85, 1.05, 1.2, 1.0), (-0.75, 4.15, 0.72, 1.0, 1.4, 1.1), (-0.2, 3.3, 1.0, 1.15, 1.2, 0.95), (0.9, 2.95, 1.0, 1.15, 1.1, 0.95), (1.7, 2.6, 0.9, 1.1, 0.9, 0.95), (0.0, 1.85, 1.0, 1.2, 1.8, 0.8), (-2.3, 2.4, 0.85, 1.0, 0.95, 0.95)],
      'shoveltusk': [(-1.5, 2.75, 0.95, 0.95, 1.0, 1.15), (-1.2, 3.55, 0.75, 0.95, 1.2, 1.0), (-0.3, 3.05, 0.9, 0.95, 1.2, 0.95), (0.7, 2.85, 0.82, 0.95, 1.1, 0.95), (1.6, 2.75, 0.78, 0.95, 0.95, 1.0), (-0.1, 2.4, 0.78, 0.95, 1.6, 0.7), (-2.15, 3.05, 0.78, 0.9, 0.95, 1.05)]}[FORM]
 for y, z, r, sx, sy, sz in T: B(mb, V((0, y, z)), r, sx, sy, sz)
 rf, rb_ = {'mammoth': (0.5, 0.5), 'rhino': (0.52, 0.48), 'shoveltusk': (0.34, 0.32)}[FORM]
@@ -94,12 +94,12 @@ def eye(f, x, u, r):
         d = (X * s + HF * 0.35 + UP * 0.1).normalized(); loc, n = K.hit(ht, hp(f, x * s, u) + d * 1.5, -d)
         if loc: K.ellipsoid(bits, loc - n * r * 0.3, (r * 0.75, r, r * 0.8), EYE, 'Head', rot=HQ, seg=10, rings=7, g=1.0)
 if MAM:
-    hb(-0.15, 0, 0.3, 0.72, 0.95, 1.0, 1.0); hb(-0.55, 0, 0.45, 0.55, 0.85, 1.0, 1.0); hb(0.35, 0, 0.2, 0.55, 0.95, 1.0, 0.9)
+    hb(-0.15, 0, 0.3, 0.74, 0.95, 1.0, 1.0); hb(-0.75, 0, 0.5, 0.62, 0.9, 1.1, 1.0); hb(0.35, 0, 0.2, 0.55, 0.95, 1.0, 0.9)
     hb(0.45, 0, -0.35, 0.42, 1.1, 1.0, 0.9)                                          # the mouth's fleshy mass
     for s in (1, -1): hb(0.1, 0.36 * s, 0.42, 0.24, 0.9, 1.4, 0.8); hb(0.65, 0.4 * s, 0.02, 0.3, 0.9, 1.2, 1.0)        # brows, tusk sockets
 elif RHI:
-    hb(-0.1, 0, 0.05, 0.72, 1.0, 1.0, 0.95); hb(0.55, 0, -0.05, 0.56, 1.0, 1.25, 0.85); hb(1.15, 0, -0.05, 0.46, 1.05, 1.0, 0.8); hb(1.4, 0, 0.12, 0.34, 1.0, 0.8, 0.9)
-    hb(0.75, 0, -0.5, 0.36, 1.25, 1.7, 0.6)                                           # the jaw
+    hb(-0.1, 0, 0.05, 0.84, 1.0, 1.0, 0.95); hb(0.55, 0, -0.05, 0.68, 1.0, 1.25, 0.85); hb(1.15, 0, -0.05, 0.58, 1.05, 1.0, 0.8); hb(1.4, 0, 0.12, 0.42, 1.0, 0.8, 0.9)
+    hb(0.75, 0, -0.5, 0.42, 1.25, 1.7, 0.6)                                           # the jaw
     for s in (1, -1): hb(0.45, 0.42 * s, 0.24, 0.24, 0.8, 1.6, 0.7); hb(0.35, 0.45 * s, -0.25, 0.36, 0.8, 1.1, 1.0); hb(1.5, 0.2 * s, -0.02, 0.08, neg=True)
     hb(1.0, 0, -0.33, 0.2, 2.2, 2.6, 0.35, neg=True)                                  # the mouth's line
 else:
@@ -121,37 +121,36 @@ def rows(spec):
             t = k / (n - 1); y = y0 + (y1 - y0) * t; z = z0 + (z1 - z0) * t
             for s in (1, -1): lock(y + R.uniform(-0.06, 0.06), z + R.uniform(-0.08, 0.08), s, L, w)
 if MAM:
-    rows([(-2.35, 2.2, 13, 2.35, 2.15, 0.95, 0.27), (-2.2, 2.1, 11, 2.95, 2.75, 0.85, 0.27), (-1.9, 1.9, 9, 3.6, 3.15, 0.75, 0.26)])
+    rows([(-2.35, 2.2, 15, 2.05, 1.95, 1.15, 0.3), (-2.3, 2.1, 13, 2.6, 2.4, 1.1, 0.3), (-2.0, 1.9, 10, 3.3, 2.9, 1.0, 0.3)])
     for s in (1, -1):
         for a in (-0.5, -0.9, -1.3): lock(-2.0, 2.4, s, 0.9, 0.26, ang=a)
         for a in (0.6, 1.0, 1.4): lock(1.7, 2.5, s, 0.85, 0.27, ang=a)
     # the topknot, the ears, the trunk, the tusks
-    for k in range(8): a = 2 * math.pi * k / 8; c = hp(-0.95, 0, 0.55); K.tongue(bits, c + V((0.2 * math.sin(a), 0.2 * math.cos(a), -0.1)), V((0.3 * math.sin(a), 0.3 * math.cos(a) + 0.1, 1.0)), 0.85, 0.27, FUR, 'Head', bend=V((math.sin(a), math.cos(a) + 0.2, -1)), bendk=0.9, sides=6, rings=5, flat=0.8, g0=0.4, profile=lambda t: 1 - t ** 2)
     for s in (1, -1):
-        e = hp(-0.15, 0.62 * s, 0.05); path([e, e + V((0.2 * s, 0.1, 0.02)), e + V((0.38 * s, 0.26, -0.15)), e + V((0.42 * s, 0.36, -0.5)), e + V((0.34 * s, 0.38, -0.85))], [0.16, 0.36, 0.42, 0.34, 0.06], SKIN, 'Head', sides=8, flat=0.25, n0=V((s * 0.3, 1, 0)))
+        e = hp(-0.15, 0.62 * s, 0.05); path([e, e + V((0.2 * s, 0.1, 0.02)), e + V((0.38 * s, 0.26, -0.15)), e + V((0.42 * s, 0.36, -0.5)), e + V((0.34 * s, 0.38, -0.85))], [0.12, 0.26, 0.3, 0.24, 0.05], FUR, 'Head', sides=8, flat=0.25, n0=V((s * 0.3, 1, 0)))
         b = hp(0.8, 0.4 * s, 0.05)
-        P = curve([b, b + V((0.12 * s, -0.35, -0.75)), b + V((0.42 * s, -1.0, -1.45)), b + V((0.62 * s, -1.8, -1.45)), b + V((0.5 * s, -2.35, -0.95)), b + V((0.1 * s, -2.45, -0.45))], 15)
-        path(P, [0.21, 0.225, 0.225, 0.22, 0.21, 0.2, 0.19, 0.18, 0.165, 0.15, 0.13, 0.11, 0.085, 0.055, 0.012], IVORY, 'Head', sides=8, n0=V((0.2, 0, 1)))
+        P = curve([b, b + V((0.12 * s, -0.25, -0.95)), b + V((0.42 * s, -0.7, -1.95)), b + V((0.72 * s, -1.6, -2.2)), b + V((0.68 * s, -2.4, -1.6)), b + V((0.3 * s, -2.55, -0.65))], 15)
+        path(P, [0.3, 0.33, 0.335, 0.33, 0.32, 0.31, 0.295, 0.28, 0.26, 0.235, 0.205, 0.17, 0.13, 0.08, 0.012], IVORY, 'Head', sides=8, n0=V((0.2, 0, 1)))
         for k in range(5): p = hp(0.05 + 0.13 * k, (0.55 - 0.05 * k) * s, -0.25 - 0.06 * k); K.tongue(bits, p, V((0.3 * s, 0.1, -1)), 0.7, 0.2, FUR, 'Head', bend=V((0, 0.1, -1)), bendk=0.5, sides=6, rings=4, flat=0.5, profile=lambda t: 1 - t ** 2)
-    P = curve([hp(0.35, 0, 0.35), hp(0.95, 0, 0.25), hp(1.5, 0, 0.0) + V((0, -0.05, 0)), V((0, -4.05, 1.75)), V((0, -4.0, 1.05)), V((0, -4.2, 0.55)), V((0, -4.55, 0.5)), V((0, -4.7, 0.75))], 24)
-    path(P, [0.42 * (1 - 0.68 * (i / 23) ** 0.8) * (1.07 if i % 2 else 0.97) for i in range(24)], SKIN, 'Head', sides=10, n0=X)
+    P = curve([hp(0.35, 0, 0.35), hp(0.95, 0, 0.25), hp(1.5, 0, 0.1) + V((0, -0.1, 0)), V((0, -4.45, 2.0)), V((0, -4.8, 1.55)), V((0, -5.3, 1.4)), V((0, -5.7, 1.6)), V((0, -5.85, 1.95))], 24)
+    path(P, [0.46 * (1 - 0.62 * (i / 23) ** 0.8) * (1.07 if i % 2 else 0.97) for i in range(24)], SKIN, 'Head', sides=10, n0=X)
     eye(0.18, 0.4, 0.3, 0.1)
 if RHI:
-    rows([(-2.4, 2.1, 14, 1.95, 1.85, 0.62, 0.3), (-2.3, 2.1, 12, 2.5, 2.35, 0.8, 0.3), (-2.0, 1.9, 10, 3.15, 2.85, 0.75, 0.3)])
+    rows([(-2.4, 2.1, 15, 1.65, 1.6, 0.8, 0.27), (-2.3, 2.1, 14, 2.2, 2.05, 1.0, 0.29), (-2.0, 1.9, 11, 2.9, 2.65, 1.0, 0.3)])
     for s in (1, -1):
         for a in (-0.5, -0.9, -1.3): lock(-1.9, 2.2, s, 0.8, 0.3, ang=a)
         for a in (0.6, 1.0, 1.4): lock(1.6, 2.4, s, 0.8, 0.3, ang=a)
         for k in range(4): p = hp(-0.35 + 0.18 * k, 0.6 * s, -0.05 - 0.08 * k); K.tongue(bits, p, V((0.3 * s, 0.2, -1)), 0.6, 0.22, FUR, 'Head', bend=V((0, 0.1, -1)), bendk=0.5, sides=6, rings=4, flat=0.5, profile=lambda t: 1 - t ** 2)
         e = hp(0.02, 0.5 * s, 0.5); K.tongue(bits, e, V((0.6 * s, 0.35, 0.7)), 0.5, 0.17, SKIN, 'Head', bend=V((0, 0, 1)), bendk=0.4, flat=0.35, sides=7, rings=5, profile=lambda t: 0.6 + 1.2 * t - 1.75 * t ** 2.4)
         for f, L in ((0.75, 0.16), (1.0, 0.2), (1.22, 0.26)): c, n = K.hit(ht, hp(f, 1.5 * s, -0.4), -X * s); K.tongue(bits, (c or hp(f, 0.4 * s, -0.4)) - X * s * 0.04, UP + X * s * 0.25, L, 0.065, IVORY, 'Head', sides=6, rings=4, g0=0.5)
-        path(curve([hp(0.35, 0.5 * s, 0.38), hp(0.55, 0.52 * s, 0.4), hp(0.75, 0.44 * s, 0.36)], 5), [0.08, 0.13, 0.14, 0.11, 0.04], PLATE, 'Head', sides=7, flat=0.7, n0=UP)     # a bony brow over the eye
-    b = hp(1.38, 0, 0.22); P = curve([b, b + V((0, -0.38, 0.35)), b + V((0, -0.68, 0.95)), b + V((0, -0.72, 1.65)), b + V((0, -0.55, 2.2))], 11)
-    path(P, [0.42, 0.37, 0.33, 0.3, 0.27, 0.235, 0.2, 0.16, 0.115, 0.065, 0.012], IVORY, 'Head', sides=9, flat=1.15, n0=X)
-    for i, (f, u, L, w) in enumerate(((0.95, 0.35, 0.5, 0.25), (0.55, 0.45, 0.62, 0.29), (0.1, 0.62, 0.72, 0.32), (-0.35, 0.68, 0.78, 0.34))):       # the plates up the brow
-        K.tongue(bits, hp(f, 0, u - 0.12), (UP * 0.9 + HF * 0.35).normalized(), L, w, PLATE, 'Head', bend=-HF, bendk=0.6, sides=8, rings=5, flat=0.8, profile=lambda t: 1 - t ** 1.4)
+        path(curve([hp(0.3, 0.6 * s, 0.42), hp(0.58, 0.62 * s, 0.34), hp(0.9, 0.5 * s, 0.22)], 5), [0.1, 0.2, 0.22, 0.17, 0.05], SKIN, 'Head', sides=7, flat=0.7, n0=UP)     # a bony brow over the eye
+    b = hp(1.38, 0, 0.22); P = curve([b, b + V((0, -0.3, 0.45)), b + V((0, -0.5, 1.2)), b + V((0, -0.45, 2.1)), b + V((0, -0.15, 2.85))], 11)
+    path(P, [0.52, 0.48, 0.44, 0.4, 0.36, 0.315, 0.265, 0.21, 0.15, 0.085, 0.012], IVORY, 'Head', sides=9, flat=1.15, n0=X)
+    for i, (f, u, L, w) in enumerate(((0.85, 0.45, 0.7, 0.24), (0.45, 0.6, 0.95, 0.27), (0.0, 0.76, 1.15, 0.3), (-0.45, 0.8, 1.2, 0.3))):       # the plates up the brow
+        K.tongue(bits, hp(f, 0, u - 0.12), (UP * 0.9 - HF * 0.25).normalized(), L, w, PLATE, 'Head', bend=-HF, bendk=0.25, sides=8, rings=5, flat=0.6, profile=lambda t: 1 - t ** 1.4)
     for y, z, bone in ((-2.45, 3.4, 'Neck1'), (-1.95, 4.0, 'Torso3')):
-        c = K.hit(btree, V((0, y, 9)), V((0, 0, -1)))[0]; K.tongue(bits, c - V((0, 0, 0.12)), V((0, -0.45, 1)), 0.62, 0.32, PLATE, bone, bend=V((0, 1, 0)), bendk=0.6, sides=8, rings=5, flat=0.8, profile=lambda t: 1 - t ** 1.4)
-    eye(0.6, 0.4, 0.18, 0.095)
+        c = K.hit(btree, V((0, y, 9)), V((0, 0, -1)))[0]; K.tongue(bits, c - V((0, 0, 0.12)), V((0, -0.35, 1)), 1.15, 0.33, PLATE, bone, bend=V((0, 1, 0)), bendk=0.25, sides=8, rings=5, flat=0.6, profile=lambda t: 1 - t ** 1.4)
+    eye(0.62, 0.5, 0.16, 0.1)
 if SHO:
     rows([(-2.4, 0.9, 11, 2.05, 2.05, 0.8, 0.24), (-2.3, 1.0, 11, 2.6, 2.5, 0.72, 0.24), (-2.1, 1.1, 10, 3.15, 2.95, 0.6, 0.23)])
     for s in (1, -1):
@@ -161,15 +160,15 @@ if SHO:
         if c: K.tongue(bits, c - V((0, 0, 0.1)), V((0, 0.75, 1)), 0.55, 0.24, FUR, near(c), bend=V((0, 0.5, -1)), bendk=0.8, sides=6, rings=4, flat=0.6, g0=0.35, profile=lambda t: 1 - t ** 2)
     # The bone mask: a slab down the face from the antlers to the nose, standing proud of it.
     P = curve([hp(1.5, 0, 0.3), hp(1.1, 0, 0.36), hp(0.5, 0, 0.42), hp(-0.1, 0, 0.6), hp(-0.65, 0, 0.75), hp(-1.15, 0, 0.8)], 12)
-    path(P, [0.1, 0.25, 0.28, 0.27, 0.26, 0.26, 0.27, 0.29, 0.33, 0.36, 0.33, 0.12], IVORY, 'Head', sides=8, flat=0.6, n0=UP, g0=0.95, g1=0.3)
+    path(P, [0.14, 0.3, 0.36, 0.4, 0.43, 0.46, 0.5, 0.55, 0.62, 0.66, 0.6, 0.25], IVORY, 'Head', sides=8, flat=0.42, n0=UP, g0=0.95, g1=0.3)
     top = hp(-1.0, 0, 0.78)
     for s in (1, -1):
-        A = curve([top, top + V((0.45 * s, 0.0, 0.16)), top + V((0.95 * s, 0.02, 0.2)), top + V((1.4 * s, 0.0, 0.4)), top + V((1.62 * s, -0.05, 0.85))], 10)
-        path(A, [0.3, 0.27, 0.27, 0.3, 0.32, 0.3, 0.25, 0.18, 0.11, 0.015], IVORY, 'Head', sides=8, flat=0.5, n0=V((0, 0, 1)), g0=0.3)
-        for i, L, dx, dy in ((2, 0.55, 0.0, -0.15), (4, 0.78, 0.06, -0.05), (5, 0.7, 0.2, 0.12), (7, 0.52, 0.45, -0.1)): K.tongue(bits, A[i] - V((0, 0, 0.05)), V((dx * s, dy, 1)), L, 0.13, IVORY, 'Head', bend=V((-0.3 * s, 0, 1)), bendk=0.4, sides=6, rings=5, g0=0.4)
+        A = curve([top, top + V((0.6 * s, 0.0, 0.16)), top + V((1.25 * s, 0.02, 0.2)), top + V((1.85 * s, 0.0, 0.5)), top + V((2.1 * s, -0.05, 1.25))], 10)
+        path(A, [0.5, 0.46, 0.44, 0.46, 0.5, 0.48, 0.4, 0.3, 0.18, 0.015], IVORY, 'Head', sides=8, flat=0.28, n0=V((0, 0, 1)), g0=0.3)
+        for i, L, dx, dy in ((1, 1.0, -0.1, 0.0), (4, 1.0, 0.0, 0.0), (6, 0.95, 0.15, 0.0)): K.tongue(bits, A[i] - V((0, 0, 0.05)), V((dx * s, dy, 1)), L, 0.26, IVORY, 'Head', bend=V((-0.3 * s, 0, 1)), bendk=0.4, sides=6, rings=5, g0=0.4)
         b = hp(1.0, 0.25 * s, -0.3)       # the shovel tusks
-        P = curve([b, b + V((0.3 * s, -0.15, -0.35)), b + V((0.72 * s, -0.6, -0.6)), b + V((1.12 * s, -1.15, -0.45)), b + V((1.22 * s, -1.5, 0.1)), b + V((1.1 * s, -1.55, 0.65))], 13)
-        path(P, [0.16, 0.18, 0.18, 0.18, 0.18, 0.19, 0.22, 0.26, 0.3, 0.31, 0.28, 0.2, 0.05], IVORY, 'Head', sides=8, flat=[1, 1, 1, 1, 0.9, 0.8, 0.65, 0.5, 0.4, 0.34, 0.32, 0.3, 0.3], n0=V((0, -1, 0.3)), g0=0.2)
+        P = curve([b, b + V((0.3 * s, -0.15, -0.35)), b + V((0.72 * s, -0.6, -0.6)), b + V((1.12 * s, -1.15, -0.45)), b + V((1.28 * s, -1.5, 0.3)), b + V((1.2 * s, -1.5, 1.15))], 13); [K.tongue(bits, P[-1] + V((0.2 * q * s, 0.0, -0.1)), V((0.15 * q * s, 0.05, 1)), 0.55 if q > 0 else 0.4, 0.2, IVORY, 'Head', sides=6, rings=5, flat=0.5, g0=0.4) for q in (1, -1)]
+        path(P, [0.2, 0.22, 0.23, 0.24, 0.26, 0.29, 0.33, 0.38, 0.42, 0.43, 0.42, 0.4, 0.36], IVORY, 'Head', sides=8, flat=[1, 1, 1, 1, 0.9, 0.8, 0.65, 0.5, 0.4, 0.34, 0.32, 0.3, 0.3], n0=V((0, -1, 0.3)), g0=0.2)
         e = hp(-0.05, 0.42 * s, 0.2); K.tongue(bits, e, V((1 * s, 0.25, 0.05)), 0.62, 0.17, HEAD, 'Head', bend=V((0, 0.3, -0.3)), bendk=0.5, flat=0.35, sides=7, rings=5, profile=lambda t: 0.55 + 1.3 * t - 1.8 * t ** 2.4)
     for k in range(5): K.tongue(bits, hp(0.45 + 0.16 * k, 0.0, -0.5), V((0.08 * (k % 3 - 1), 0.1, -1)), 0.62, 0.17, FUR, 'Head', bend=V((0, 0.2, -1)), bendk=0.4, sides=6, rings=4, flat=0.8, profile=lambda t: 1 - t ** 2)
     eye(0.18, 0.4, 0.12, 0.085)
@@ -193,7 +192,7 @@ bits = bits.build(); parts = [body, head, bits]
 print('TRIS', {o.name: K.tris(o) for o in parts}, sum(K.tris(o) for o in parts))
 
 C = {'mammoth': dict(fur=(132, 82, 50), fur_l=(192, 134, 86), fur_d=(74, 42, 28), hide=(112, 116, 112), hide_l=(158, 162, 152), hide_d=(62, 64, 66), eye=(236, 176, 60), ivory=(244, 230, 190), ivory_d=(158, 120, 76), nail=(196, 188, 170)),
-     'rhino': dict(fur=(142, 126, 120), fur_l=(204, 188, 174), fur_d=(80, 66, 66), hide=(82, 98, 118), hide_l=(126, 146, 166), hide_d=(42, 50, 68), eye=(250, 170, 50), ivory=(224, 214, 192), ivory_d=(98, 84, 74), nail=(196, 190, 176)),
+     'rhino': dict(fur=(142, 126, 120), fur_l=(204, 188, 174), fur_d=(80, 66, 66), hide=(82, 98, 118), hide_l=(126, 146, 166), hide_d=(42, 50, 68), eye=(226, 48, 48), ivory=(224, 214, 192), ivory_d=(98, 84, 74), nail=(196, 190, 176)),
      'shoveltusk': dict(fur=(54, 42, 58), fur_l=(98, 80, 100), fur_d=(24, 18, 30), hide=(62, 46, 52), hide_l=(100, 76, 78), hide_d=(32, 22, 28), eye=(240, 190, 70), ivory=(234, 216, 180), ivory_d=(142, 106, 70), nail=(70, 58, 56))}[FORM]
 C = {k: rgb(*v) for k, v in C.items()}
 def paint(P):
@@ -205,12 +204,12 @@ def paint(P):
     fur = mix(C['fur_d'], C['fur'], 0.55 + 0.4 * st); fur = mix(fur, C['fur_l'], np.clip(up, 0, 1) * 0.35 + ss(0.55, 0.8, n1) * 0.3 + 0.25 * st * ss(0.5, 0.8, n2)); fur = mix(fur, C['fur_d'], ss(0.3, 0.9, -up) * 0.5)
     lockc = mix(C['fur_d'], C['fur'], ss(0.0, 0.45, g) * 0.8 + 0.2 * st); lockc = mix(lockc, C['fur_l'], ss(0.45, 1.0, g) * (0.35 + 0.5 * st))
     wr = 0.5 + 0.5 * np.sin(z * 24 + 6 * n2); hide = mix(C['hide_d'], C['hide'], 0.45 + 0.55 * wr); hide = mix(hide, C['hide_l'], np.clip(up, 0, 1) * 0.5 + ss(0.5, 0.75, n2) * 0.35)
-    line = {'mammoth': 1.55, 'rhino': 1.6, 'shoveltusk': 1.3}[FORM] + (n2 - 0.5) * 0.7
+    line = {'mammoth': 1.05, 'rhino': 1.45, 'shoveltusk': 1.3}[FORM] + (n2 - 0.5) * 0.7
     col = mix(hide, fur, ss(-0.1, 0.12, z - line))
     if SHO:          # the pale hindquarters, the dark shanks
         pale = ss(0.9, 1.5, y + (n2 - 0.5) * 0.8) * ss(0.7, 1.2, z); col = mix(col, mix(rgb(150, 126, 120), rgb(222, 204, 190), 0.4 + 0.6 * st), pale * 0.9)
     f = ((pos - np.array(H, np.float32)) * np.array(HF, np.float32)).sum(-1, keepdims=True); u = ((pos - np.array(H, np.float32)) * np.array(UP, np.float32)).sum(-1, keepdims=True)
-    if MAM: hc = mix(fur, hide, ss(0.25, 0.55, f) * ss(0.45, 0.3, ax) * 0.8)
+    if MAM: hc = fur
     elif RHI: hc = mix(fur, hide, ss(-0.15, 0.2, f + (n2 - 0.5) * 0.4)); hc = mix(hc, rgb(126, 50, 48), np.exp(-(((u + 0.33) / 0.06) ** 2)) * ss(0.45, 0.7, f) * 0.9)
     else: hc = mix(fur, hide, ss(0.2, 0.6, f)); hc = mix(hc, rgb(150, 106, 98), ss(1.35, 1.5, f) * 0.7)
     ef, eu = {'mammoth': (0.18, 0.3), 'rhino': (0.6, 0.18), 'shoveltusk': (0.18, 0.12)}[FORM]
@@ -218,8 +217,8 @@ def paint(P):
     col = np.where((pid == HEAD)[..., None], hc, col) * occ
     rings = 0.5 + 0.5 * np.sin(g * 70 + 3 * n2); iv = mix(C['ivory_d'], C['ivory'], ss(0.0, 0.45 if not RHI else 0.8, g)) * (0.9 + 0.12 * rings); iv = mix(iv, C['ivory_d'], ss(0.62, 0.8, n2) * 0.35) * (0.6 + 0.4 * ss(0.05, 0.8, ao))
     plate = mix(mix(C['ivory_d'], C['ivory'], 0.25 + 0.65 * g), C['ivory_d'] * 0.8, ss(0.55, 0.75, n2) * 0.4) * occ
-    trunk = 0.5 + 0.5 * np.sin(g * 22 * math.pi); skin = mix(mix(C['hide_d'], C['hide'], 0.3 + 0.7 * trunk), C['fur'], 0.45 * ss(0.5, 0.0, g)) if MAM else hide
-    if MAM: skin = mix(skin, C['hide_l'], np.clip(up, 0, 1) * 0.4)
+    trunk = 0.5 + 0.5 * np.sin(g * 22 * math.pi); skin = mix(mix(C['fur_d'], C['fur'], 0.3 + 0.7 * trunk), C['fur_l'], 0.4 * ss(0.6, 1.0, g)) if MAM else hide
+    if MAM: lockc = mix(lockc, rgb(214, 180, 140), ss(0.25, 0.7, g) * ss(2.6, 1.7, z) * ss(-1.6, -0.6, y) * 0.9)      # (the skirts' pale hem)
     glint = ss(0.9, 0.95, (nrm * np.array([0, -0.55, 0.83], np.float32)).sum(-1, keepdims=True))
     for k, c in ((FUR, lockc * (0.6 + 0.4 * ss(0.0, 0.6, ao))), (IVORY, iv), (PLATE, plate), (NAIL, mix(C['nail'] * 0.55, C['nail'], ss(0.05, 0.7, ao))), (SKIN, skin * occ), (EYE, mix(C['eye'], rgb(20, 10, 8), 0.0) * np.ones_like(col))):
         col = np.where((pid == k)[..., None], c, col)
