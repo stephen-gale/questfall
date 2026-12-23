@@ -490,6 +490,12 @@ const MODELS = {
   charlgah: { src: mob('charlgah'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
   thaurisson: { src: mob('thaurisson'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
   tortheldrim: { src: mob('tortheldrim'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
+  araj: { src: mob('araj'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
+  amnennar: { src: mob('amnennar'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
+  kazzek: { src: mob('kazzek'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
+  azrethok: { src: mob('azrethok'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
+  thermaplugg: { src: mob('thermaplugg'), clips: ['Unarmed_Idle', 'Running_A', 'Unarmed_Melee_Attack_Punch_A', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
+  hexx: { src: mob('hexx'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
   hogger: { src: mob('hogger'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] },
   drakonid: { src: mob('drakonid'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The drakonids' caster, the same script with `caster`: a hood, a tabard and a staff with a burning orb.
