@@ -467,9 +467,9 @@ describe('the world', () => {
       for (const k of ['barracks', 'archery']) { const b = t.pieces.find(p => p.kind.startsWith(`t_${k}_`)); expect(b, `${seed} ${k}`).toBeTruthy(); expect(b!.scale).toBeGreaterThan(4); }
       expect(t.pieces.filter(p => p.kind.startsWith('t_watch_')).length).toBeGreaterThanOrEqual(4);
       // A path from each building's door to a street.
-      const houses = t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge)(_|$)/.test(p.kind));
+      const houses = t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge|totems)(_|$)/.test(p.kind));
       // The Wizard's Sanctum (the Mage's trainer) and the Shadowed Hall (the Warlock's), each clear of every other building.
-      for (const k of ['t_sanctum_', 't_hall_', 't_grove_']) {
+      for (const k of ['t_sanctum_', 't_hall_', 't_grove_', 't_totems_']) {
         const sanc = t.pieces.filter(p => p.kind.startsWith(k));
         expect(sanc, `${seed} ${k}`).toHaveLength(1);
         for (const h of houses) if (h !== sanc[0]) expect(Math.hypot(h.x - sanc[0].x, h.z - sanc[0].z), `${seed} ${h.kind}`).toBeGreaterThan(sanc[0].r + h.r);

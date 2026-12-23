@@ -1626,7 +1626,7 @@ flame and earth. **Mail** (80% of plate's armour; its classes Ringmail, Chainmai
 Stormcaller's), a **staff** (he starts with a Gnarled Staff; Shoot as the Mage's, a bolt of lightning), **Intellect**,
 a blue **Mana** bar filled by fighting; the off-hand orb from 16. Drawn as the Mage's figure for now, his mail her robes'
 cut in steel grey. Races: Dwarf, Orc, Troll or Oxkin. He learns his talents at the
-**Tree Shrine** in the city, as the Druid (his hide tent went with the Horde, out for now); a new Shaman is a dwarf until the Horde's races are back.
+**Stormstone Circle** in the city, by the east wall (standing stones and four carved totems, one per element, round a fire); a new Shaman is a dwarf until the Horde's races are back.
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
