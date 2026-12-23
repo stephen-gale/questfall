@@ -11,7 +11,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   Everything that grows with level grows at **`pace`** (tuning.ts: 1 at level 1, 30 at level 60), the pace it grew at when
   the cap was 30: every two levels now are one of then, and level 60 is as strong as 30 was. Unlock levels moved to
   2L − 2 (Rend 6 → 10, Execute 18 → 34), but WoW's own where it has one (Tame Beast, the Searing Totem and the
-  Voidwalker 10, the Succubus 20, the Felhunter 30, riding 40). A character from before has its level and its gear's
+  Voidwalker 10, the Succubus 20, the Felhunter 30, riding 40, swift mounts 60). A character from before has its level and its gear's
   item levels moved onto the new scale (`to60` in profile.ts: 30 is 60) and starts its new level from 0 XP.
   **Quests** and kills share the XP (a kill pays `ARPG.kill` 2.5× its type's XP); it's kept whatever happens. XP is shown
   ten times what it once was (`XP_SCALE`, Steve 2026-12-20: "normal mobs give me 1 XP"; a same-level wolf now gives
@@ -36,10 +36,10 @@ stats. Everything is saved in the browser (`warrior-character`).
   "Talents" (the building no longer glows: Steve found it looked on fire). Talents aren't on the Character screen at all, and no red dot shows for a point to spend.
   With the first point a card explains talents (once per character, after the ding's other cards): what they do, and that
   they're spent at the class's trainer (named) back in the city, shown as that building from your own city, turning slowly.
-- **The horse** (from **level 40**, once **Riding** is bought from the class's trainer for **2 gold**, MONEY.riding; characters already 20 before money came in have it): run for **3 s** (moving, not fighting, not hurt) and
-  you're instantly mounted: a horse under you, **60% faster**. You stay up standing still; fighting, any ability, or
+- **Riding** (from **level 40**, once **Apprentice Riding** is bought from the class's trainer for **2 gold**, `MONEY.riding`, a Brown Horse with it): run for **3 s** (moving, not fighting, not hurt) and
+  you're instantly on your mount, **60% faster**, or **100%** on a swift one (Mounts, below). You stay up standing still; fighting, any ability, or
   being hurt, puts you straight back on foot (and stopping before you're up starts
-  the count again). Nothing changes its speed (MOUNT in tuning.ts). No timer takes it away.
+  the count again). Nothing else changes its speed (`MOUNT` in tuning.ts). No timer takes it away.
 - **Character** (home screen and pause menu): a paper doll with the six armour slots round the warrior (helm,
   shoulders and chest on the left; gloves, leggings and boots on the right), level and XP under him, then one row of
   weapon slots: **Main hand, Off hand, Two hand, Shield** (Two hand only from level 10 and Off hand from 16, when those
@@ -84,7 +84,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   Silk Haversack +8 (4 gold, level 42): 38 in all. A character already carrying more than the bag holds keeps it all
   (nothing is lost), but picks up nothing more till there's room.
 - **Training:** each ability past level 1 opens at its level (no card for it: a new character's second quest sends them to the class trainer, its card showing that building turning slowly),
-  then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists the class's abilities and Riding, each
+  then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists the class's abilities and riding, each
   with its price, under a **Filter** drop-down of three ticks as WoW's: **Available** (green; ready to train, the only one on at first), **Unavailable** (above your level, in red, "Requires level N") and **Already known** (grey); no line about what's next, `pace(level)² × 0.7` copper rounded clean (to 10 copper under a silver, 50 copper under 10 silver, then whole silver), never under 10 copper: 10c at levels 2 to 6, 40c at 10, 1s 50c at 20, 3s 50c at 34. The first thing to train comes at **level 2** (the first spender: Heroic Strike and its twins; Steve 2026-12-19, back from 4), and a new character's boar quest takes them past it with 20c to spend, plus Riding from level 20, and a Talents button). Untrained, its button
   doesn't show and its tooltip says to train it. Passives are bought there too, at their level, with no card (Steve 2026-12-21: "nothing auto acquired"; Tame Beast before taming at the stable master, Searing Totem before the totem comes), all but Summon Demon (the Imp from level 1, as Charge). So are the **fighting styles** (two-handed, dual wield; the Druid's Cat Form), **the quiver's** (or off-hand orb's) **slot** and the Warlock's **demons** past the Imp (Steve 2026-12-21, "Yes those bought too"): a row each from its level, for what a new ability of that level costs (`skillsFor` in `src/ui/profile.ts`, held in the character's and the engine's `skills`, checked by `holds` in `src/engine/loot.ts`); no card for them either. Characters from before money came in
   keep every ability their level had given them (`trained` on the character; the engine's `State.trained`).
@@ -281,6 +281,18 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Something in the Water | collect | 6 thresher crests | Stillwater Threshers (Darkshore, Dustwallow, Loch Modan) | 65% | 260 |
   | Hard Shell, Soft Purse | collect | 8 scarab wing cases | Tombshell Scarabs (Zul'Farrag, Lower Blackrock Spires, Dire Mawl North) | 60% | 260 |
   | Written in Stone | collect | 6 brow gems | Vaultborn Masons (Uldamon) | 60% | 260 |
+  | Rings on Their Beards | collect | 8 beard rings | Winterskald vrykul (Howling Fjords, Grizzled Hills, The Stormy Peaks, Icecrowne, Winter's Grasp) | 60% | 260 |
+  | What Keeps Them Warm | collect | 6 rib embers | Vargal Slayers (Howling Fjords, Zul'Drakk, Icecrowne) | 60% | 260 |
+  | Out of the Fog | collect | 8 drowned braids | Kvaldur Raiders (Boreal Tundra) | 60% | 260 |
+  | Warm for the Winter | collect | 6 bundles of wool | Woolly Mammoths (Boreal Tundra, Dragonsblight, Sholozar Basin, The Stormy Peaks, Crystalsong Wood, Winter's Grasp) | 60% | 260 |
+  | Horn of Plenty | collect | 5 rhino horns | Woolly Rhinos (Boreal Tundra, Sholozar Basin, The Stormy Peaks, Winter's Grasp) | 70% | 260 |
+  | Snow Shovels | collect | 6 shovel tusks | Shoveltusk Stags (Howling Fjords, Winter's Grasp) | 70% | 260 |
+  | Read Between the Rivets | collect | 8 iron rune plates | Ironrune dwarves (Howling Fjords, Grizzled Hills, The Stormy Peaks) | 60% | 260 |
+  | Bottled Gods | collect | 8 mojo phials | Drakkar trolls (Dragonsblight, Grizzled Hills, Zul'Drakk) | 60% | 260 |
+  | Cold Comfort | collect | 6 ice fangs | Jormungr Tunnellers (Dragonsblight, The Stormy Peaks, Icecrowne, Crystalsong Wood, Winter's Grasp) | 60% | 260 |
+  | Stained Glass | collect | 10 sapphire wings | Sapphire Hive Wasps (Sholozar Basin) | 60% | 260 |
+  | Heart of Ice | collect | 4 frozen hearts | Frostborn Giants (Grizzled Hills, The Stormy Peaks, Winter's Grasp) | 70% | 260 |
+  | Something Blue | collect | 6 glimmering cores | Icebound Elementals (Howling Fjords, Zul'Drakk, The Stormy Peaks, Crystalsong Wood, Winter's Grasp) | 60% | 260 |
   | Shell Company | collect | 5 giant scallop shells | Tidewrack Giants (Ferallas, Azhara, Tanaris) | 60% | 280 |
   | What the Swamp Keeps | collect | 7 bone charms | Mirebound Outcasts (Swamp of Sorrows) | 60% | 260 |
   | A Tall Order | collect | 5 giraffe tail tufts | the Barrens' Longshade Giraffes | 70% | 260 |
@@ -470,6 +482,18 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | The One That Got Away | slay | slay 8 threshers | Stillwater Threshers | every kill | 200 |
   | Underfoot | slay | slay 12 scarabs | Tombshell Scarabs | every kill | 200 |
   | Old Orders | slay | slay 8 masons | Vaultborn Masons | every kill | 200 |
+  | Cut Them Down to Size | slay | slay 10 vrykul | Winterskald vrykul | every kill | 200 |
+  | Twice Dead | slay | slay 8 vargal | Vargal Slayers | every kill | 200 |
+  | Back Under the Waves | slay | slay 10 raiders | Kvaldur Raiders | every kill | 200 |
+  | The Ground Shakes | slay | slay 6 mammoths | Woolly Mammoths | every kill | 200 |
+  | Charge Sheet | slay | slay 7 rhinos | Woolly Rhinos | every kill | 200 |
+  | Venison for Ninety | slay | slay 7 shoveltusks | Shoveltusk Stags | every kill | 200 |
+  | Metal Fatigue | slay | slay 10 iron dwarves | Ironrune dwarves | every kill | 200 |
+  | Steps of the Ziggurat | slay | slay 12 drakkars | Drakkar trolls | every kill | 200 |
+  | Holes in the Snow | slay | slay 8 worms | Jormungr Tunnellers | every kill | 200 |
+  | The Buzz about the Hive | slay | slay 12 wasps | Sapphire Hive Wasps | every kill | 200 |
+  | The Bigger They Are | slay | slay 5 frost giants | Frostborn Giants | every kill | 200 |
+  | Break the Ice | slay | break 8 elementals | Icebound Elementals | every kill | 200 |
   | High Tide | slay | slay 5 sea giants | Tidewrack Giants | every kill | 220 |
   | No Way Home | slay | slay 10 outcasts | Mirebound Outcasts | every kill | 200 |
   | Heads Above | slay | slay 5 giraffes | the Barrens' Longshade Giraffes | every kill | 200 |
@@ -988,7 +1012,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   come up to 26 m in over the rim): `edgeMountains` in `world.ts`. The forest is oaks, birches and pines (with the odd dead tree, mossy stump or fallen log) where
   you'd see them, and lighter pines deep in the woods, in open glades near the paths and camps (the odd tree within 3 m of them), thickening further off; trees and rocks block movement,
   bushes and grass don't.
-- **Camps:** a camp wakes when you come within **90 m**, far out in the haze (its enemies are simply standing there, no
+- **Camps:** a camp wakes when you come within **50 m**, or **80 m** in the view from behind, which sees further (`CAMP.wake`; `State.wake`, set by the UI from the view) (its enemies are simply standing there, no
   rising in, so they're already there when you see them; the crypt's dead lie on the floor instead). While they wait they
   **pace about their spot**, as in WoW: a slow walk (1.1 m/s) to a point 2.5–7 m from home (so a walk crosses the camp), a pause of 2.5–7.5 s,
   and again (a boss waits still in his lair). They notice you
@@ -2302,11 +2326,30 @@ footpads) carry a torch as well.
 
 ## Rare elites
 Steve, 2026-12-15: a camp waking has a **5%** chance (`RARE.chance`) that one of its mobs (not a boss or his guards, nor a
-beast that leaves you be) is a **rare elite**: a name of its own ("Gorefang", "Old Vicejaw"…), **1 level** above the rest,
+beast that leaves you be unless its kind has a form of its own, below) is a **rare elite**: a name of its own ("Gorefang", "Old Vicejaw"…), **1 level** above the rest,
 **3×** the health and **1.35×** the blows, drawn **1.2×** bigger, with a **silver** winged frame on its portrait (as WoW's
 rares; bosses' are gold); no banner or map mark gives it away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in ten an epic instead).
 Which camps hold one is decided as the zone is laid out (and again each time a cleared camp comes back), from numbers of
 its own.
+
+**Forms of their own** (2026-12-23; `RARE_FORMS` in `src/engine/rares.ts`, models by `scripts/blender/rares.py`, pictures in `docs/rares.md`):
+a rare of one of these kinds is its family's matriarch, elder or giant, a third bigger than its kind, with moves between its
+blows as a guardian has. Where a camp has one of these kinds and others, the rare is one of these.
+
+| Rare | Of | Names | Moves |
+|---|---|---|---|
+| `rarecrocolisk` | crocolisk | Old Spearback, Gravewater, Palejaw | Lunge, Tail Sweep |
+| `rarebasilisk` | basilisk | Mother Shardspine, Gloomgaze, Violetta the Unblinking | Crystal Burst |
+| `rarecrab` | crab | The Reef King, Barnaclaw, Old Pinch | Crushing Claw |
+| `rareturtle` | turtle | Slabshell, Grandfather Tide, Cragback | Withdraw, Shell Slam |
+| `rarespider` | spiderlurker | Mother Skitter, The Egg-Bearer, Broodmother Nyx | Hatch, Venom Spit |
+| `rareraptor` | raptor, velociraptor | Mother Plumecrest, Redbonnet, Quillscream | Pounce, Shrill Cry |
+| `raregorilla` | gorilla, silverback | Chainbreaker, Old Emberback, Thunderfist | Thunderclap, Chest Pounding |
+| `rareyeti` | yeti | Grandfather Rime, Ramhorn, Hoarbeard | Horn Rush, Icefall |
+| `rarehyena` | hyena | Mother Cackle, Goldring, Quillmane | Pounce, Cackling Frenzy |
+| `rarescorpid` | scorpid | Twinsting, Obsidian Nettle, The Glass Reaver | Burning Venom, Twin Sting |
+| `rareooze` | ooze, tarooze, jadeooze | The Glutton, Swallowall, Old Digest | Engulf, Digest |
+| `rarethunderlizard` | thunderlizard | Skysplitter, Old Stormcrown, Boltspine | Lightning Bolt, Thunderstomp |
 
 ## Rival adventurers
 From Steve's backlog (2026-12-18: "random PvP encounters"; built 2026-12-23; `src/engine/rivals.ts`, `RIVAL` in `tuning.ts`,
@@ -2533,6 +2576,48 @@ Every wild zone has 6 set spots where a treasure chest may stand (`chestSpots` i
 - Then the wait: 420 s, give or take 30%, counted wherever you are.
 All in `CHEST` (`src/engine/tuning.ts`).
 
+## Mounts
+
+45 of them, in six kinds (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`), each bought once on the **Mounts** tab at any market and kept for good. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Any class or race may ride any of them.
+
+| | Needs | A mount costs | Speed |
+|---|---|---|---|
+| **Ordinary** (27) | Apprentice Riding: level 40, 2 gold, a Brown Horse with it | 50 silver | +60% |
+| **Swift** (18) | Journeyman Riding: level 60, 15 gold | 3 gold | +100% |
+
+| Kind | Ordinary | Swift |
+|---|---|---|
+| Horse | Brown Horse, Chestnut Mare, Black Stallion, Palomino, Pinto, White Stallion | Brown Steed, Palomino, White Steed |
+| Ram | White, Grey, Brown, Black, Frost | White, Grey, Brown |
+| Sabre | Striped Nightsabre, Spotted Frostsabre, Striped Frostsabre, Bengal Tiger | Frostsabre, Mistsabre, Stormsabre |
+| Mechanostrider | Red, Blue, Green, Unpainted | Green, White, Yellow |
+| Wolf | Timber, Brown, Black, Arctic | Timber, Brown, Grey |
+| Raptor | Violet, Emerald, Mottled Red, Orange | Violet, Olive, Orange |
+
+The ordinary ones wear a saddle, a cloth and a bridle; the swift ones stand a little taller in plate, barding and gems, in colours of their own. The speed is the mount's, so an ordinary one is still 60% once you can ride swift ones. A character who could already ride has the Brown Horse. The Hunter's or Warlock's pet keeps up with whichever you're on.
+
+## Companions
+
+Small creatures that follow you for show (`src/engine/companions.ts`): kept for good by the character, one out at a time, summoned or dismissed under Collections → Companions. They don't fight, can't be hurt and give nothing. The first you get comes out by itself. (Not the Hunter's or Warlock's pet, which can be out beside one.)
+
+| Companion | How you get it |
+|---|---|
+| Panther Cub, Tree Frog, Red Fox, Crimson Snake, Snowy Owl | The market, from levels 1, 8, 16, 24 and 32, for 2, 10, 40, 80 and 150 silver |
+| Murki | Murlocs, tideseers and Mirefins, 0.4% a kill |
+| Worg Pup | Worgs, 0.4% |
+| Smoulderweb Hatchling | Spiders, 0.4% |
+| Razormaw Hatchling | Raptors, 0.4% |
+| Disgusting Oozeling | Oozes, 0.4% |
+| Sprite Darter Hatchling | Faerie dragons, 1.2% |
+| Lil' Smoky | Gnomeregan's tanks, 1.2% |
+| Core Hound Pup | Fire hounds, 1.2% |
+| Crimson, Emerald, Azure and Dark Whelplings | Whelps, 1.2%: emerald in the Swamp of Sorrow and the Sunken Temple, azure in Winterspring Vale, crimson everywhere else; dark from black whelps |
+| Giant Sewer Rat, Frosty Snowling | Treasure chests: 5% hold one you haven't got, beside their item |
+| Clockwork Strider, Gryphon Hatchling, Hippogryph Hatchling | Achievements: 1,000 kills, 100 quests, 200 places discovered |
+| Fiendish Imp, Voidling, Nether Whelpling | Completing Nether Rift I, V and X (a harder one gives the easier ones' too) |
+
+A rare elite or a boss of the kind is ten times as likely to leave one. None is found twice.
+
 ## Enemies
 | Enemy | Health | Hit | Wind-up | XP | Notes |
 |---|---|---|---|---|---|
@@ -2658,6 +2743,22 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Stillwater Thresher | 300 | 18 | 1.05 s | 5 | The long-necked swimmers of Darkshore (teal, an orange crest), Dustwallow (olive, a rust crest) and Loch Modan (green, a violet crest), as WoW's threshers and threshadons, come up on the shore on four webbed legs: the neck draws back, jaws wide, and whips down 2.4 m in front of them. Can't be interrupted |
 | Tombshell Scarab | 140 | 11 | 0.85 s | 3 | Zul'Farrag's, Dire Mawl North's (black, red flames) and Lower Blackrock Spires' (yellow, blue) beetles, as WoW's Scarabs, Carrion Swarmers and Spire Scarabs: a high domed shell in two wing cases, six bladed legs, hooked jaws. Rears up and stamps both front legs down, 1.6 m |
 | Vaultborn Mason | 230 | 17 | 1 s | 4 | Uldamon's stone dwarves, as WoW's Earthen: a living statue in cracked grey stone, bald with a blue gem at the brow, a rust beard, carved bracers and belt, a white stone maul brought down in one swing. Hard to push back |
+| Winterskald Warrior | 250 | 17 | 1 s | 5 | Northrend's half-giants, as WoW's vrykul: a bare-chested red-bearded Viking half as tall again as a man, a bound topknot and a braided beard, crossed straps, fur-capped shoulders and boots, a bearded axe and a round plank shield. A heavy chop, 2.2 m |
+| Winterskald Shield-Maiden | 210 | 15 | 0.85 s | 4 | The vrykul's shield-maidens: tall and lean in a laced brown leather cuirass and tassets, a red stripe down each cheek, fair hair in a high tail, a broadsword and a round red shield. Quicker than the men, 2.1 m |
+| Winterskald Rune-Seer | 170 | 16 | 1.05 s | 4 | The vrykul's casters: a white beard braided to the belt, a tan robe with a strip of bronze runes, one tattooed shoulder bare, rings of blue light about the fists. Keep about 9 m away and hurl lightning. Hitting them interrupts the cast |
+| Vargal Slayer | 280 | 19 | 1.15 s | 5 | Vrykul raised by the Scourge, as WoW's vargul: stooped, grey-violet and mottled, horned and tusked, an ember burning behind the ribs, a great notched axe swung in both hands, 2.4 m |
+| Kvaldur Raider | 240 | 16 | 1 s | 5 | The drowned vrykul of the mists, as WoW's Kvaldir: pale sea-green, hair and beard of weed, barnacled straps, a corroded axe. 2.2 m |
+| Woolly Mammoth | 440 | 21 | 1.15 s | 6 | Northrend's mammoths: a domed head with a topknot, a ridged trunk to the ground, great curling tusks, brown fur hung in skirts over grey legs. Leave you be until attacked; a swing of the tusks, 3 m |
+| Woolly Rhino | 380 | 20 | 1.05 s | 6 | The rhinos of the tundra and the basin, as WoW's: a mountain of pale fur over blue hide, the head near the ground, a great upswept horn and bony plates up the brow and neck. Hostile; a hook of the horn, 2.7 m |
+| Shoveltusk Stag | 260 | 16 | 0.95 s | 5 | The fjord's moose, as WoW's Shoveltusks: black and shaggy with pale hindquarters, a mask of bleached bone rising into broad antlers, two shovel-ended tusks. Leave you be until attacked; a toss of the head, 2.3 m |
+| Ironrune Guard | 280 | 17 | 1.1 s | 5 | The iron dwarves, as WoW's Iron Rune-Dwarves: the Ironguard in dark iron and steel blue, a silver beard, runes lit blue. A hammer blow, 1.4 m |
+| Ironrune Stormcaller | 150 | 16 | 1.05 s | 4 | The iron dwarves' casters: the Firebinder in dark iron with a silver beard and blue-lit runes. Keep about 9 m away and hurl lightning. Hitting them interrupts the cast |
+| Drakkar Warrior | 170 | 14 | 0.9 s | 4 | Zul'Drakk's ice trolls, as WoW's Drakkari: bigger than the southern tribes, grey-teal, a violet crest, purple and gold cloth. A thrust of the spear, 2.3 m |
+| Drakkar Oracle | 135 | 15 | 1.05 s | 4 | Zul'Drakk's troll seers: a violet mask of a face, purple and gold. Keep about 9 m away and throw frost. Hitting them interrupts the cast |
+| Jormungr Tunneller | 260 | 17 | 1 s | 5 | The snowfields' burrowing worms, as WoW's jormungar: the borer in glacier blue with a pale belly and cyan glints, bigger. A lunge, 2.5 m |
+| Sapphire Hive Wasp | 110 | 10 | 0.7 s | 3 | The basin's Sapphire Hive: the desert's Stinger in deep blue and violet, bigger, always on the wing. A quick sting, 1.8 m |
+| Frostborn Giant | 780 | 32 | 1.45 s | 8 | The Stormy Peaks' frost giants, an elite: the mountain giant carved from blue ice, a beard of frost. Hostile; a slow overhead blow, 2.8 m. Always alone, never a pack |
+| Icebound Elemental | 330 | 20 | 1.25 s | 6 | Boulders of clear ice held in the air by a cyan light, as WoW's ice elementals: the Cragfist Elemental frozen. Shrug off blows as they swing; an overhead blow, 2.1 m |
 | Tidewrack Giant | 700 | 31 | 1.4 s | 8 | The coasts' sea giants (Ferallas, Azhara, Tanaris), as WoW's Striders, an elite: blue-green and scaled, a long beard of kelp, finned ears, scallop shells for shoulder plates, an ochre sash hung with weed, a bronze-bound hammer. Hostile, unlike the mountain giants; same slow overhead blow, 2.8 m. Always alone, never a pack |
 | Mirebound Outcast | 175 | 14 | 0.95 s | 3 | The Swamp of Sorrows' broken people, as WoW's Lost Ones: stooping, pot-bellied and lavender, a long drooping face ending in feelers, lit yellow eyes under a leather hood with one horn, bandaged forearms, cloven feet, a spiked club brought down overhand |
 | Longshade Giraffe | 230 | 15 | 1.05 s | 4 | The Barrens' giraffes, as WoW's: patched orange on cream, white below the knee, two black horns swept back, a stiff mane down a neck as long as its legs; 4.3 m to the horns. Leaves you be till hit, then swings its head |

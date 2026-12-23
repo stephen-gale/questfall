@@ -142,16 +142,16 @@ const theTiles = () => tiles ??= { grass: tile(256, 7, '#5a7a3a', grass, 0.9), s
 
 /** Turn the forest's ground material into the painted one. Its map's colour is the tint; its alpha, how much is soil
  * (1) rather than grass (0). The ground mesh sits at the world's origin, so its own x, z are the world's. */
-export function paintGround(mat: THREE.MeshLambertMaterial) {
-  const t = theTiles();
+export function paintGround(mat: THREE.MeshLambertMaterial, own?: THREE.Color) {
+  const t = theTiles(), uOwn = { value: own ? new THREE.Vector4(own.r, own.g, own.b, 1) : new THREE.Vector4() }; // (`own`: a zone's colour in place of grass)
   mat.onBeforeCompile = sh => {
-    sh.uniforms.tGrass = { value: t.grass }; sh.uniforms.tSoil = { value: t.soil }; sh.uniforms.tNoise = { value: t.noise }; sh.uniforms.uGroundTone = U.groundTone; sh.uniforms.uGroundTint = U.groundTint;
+    sh.uniforms.uOwn = uOwn; sh.uniforms.tGrass = { value: t.grass }; sh.uniforms.tSoil = { value: t.soil }; sh.uniforms.tNoise = { value: t.noise }; sh.uniforms.uGroundTone = U.groundTone; sh.uniforms.uGroundTint = U.groundTint;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vGround; varying float vUp;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = position.xz; vUp = normal.y;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
-uniform sampler2D tGrass, tSoil, tNoise; uniform vec2 uGroundTone; uniform vec3 uGroundTint; varying vec2 vGround; varying float vUp;
+uniform sampler2D tGrass, tSoil, tNoise; uniform vec4 uOwn; uniform vec2 uGroundTone; uniform vec3 uGroundTint; varying vec2 vGround; varying float vUp;
 // Two sizes of the same tile, the second turned, mixed by the noise, so no repeat shows.
 vec3 twice(sampler2D t, vec2 p, float n) {
   vec3 a = texture2D(t, p / 3.2).rgb, b = texture2D(t, mat2(0.8, -0.6, 0.6, 0.8) * p / 5.3 + 0.37).rgb;
@@ -168,6 +168,7 @@ vec3 gr = twice(tGrass, vGround, n) * vec3(0.84, 0.86, 0.9), so = texture2D(tSoi
 vec3 plain = mix(vec3(0.069, 0.136, 0.034), vec3(0.195, 0.120, 0.061), macro.a);
 vec3 tint = clamp(macro.rgb / plain, 0.6, 1.6);
 diffuseColor.rgb *= mix(gr, so, soilAmt) * mix(vec3(1.0), tint, 0.7) * (0.88 + big * 0.24);
+if (uOwn.a > 0.5) diffuseColor.rgb = uOwn.rgb * (0.55 + 3.6 * dot(so, vec3(0.3, 0.6, 0.1))) * (0.88 + big * 0.24);
 diffuseColor.rgb *= uGroundTint * mix(1.0, uGroundTone.x, smoothstep(0.03, 0.2, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)))) * (1.0 + ((big - 0.5) * 1.4 + (mid - 0.5)) * uGroundTone.y); // (darker and patchier: gfx.ts STANDOUT)
 `);
     sh.fragmentShader = '#define GRADE_K 0.4\n' + sh.fragmentShader; effects(sh); // (the zone's grade and light, as on all that stands on it: gfx.ts)

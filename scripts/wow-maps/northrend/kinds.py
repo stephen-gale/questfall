@@ -74,6 +74,10 @@ EXTRA={'wintergrasp':[('iceelemental',28,28),('iceelemental',32,36),('watereleme
  'crystalsong':[('arcaneelemental',68,60),('arcaneelemental',84,68),('arcaneelemental',26,64),('treant',62,58),('treant',90,50),('faerie',46,46),('faerie',38,56),('apparition',73,66),('stag',44,40),('stag',14,30),('wyrmkin',24,57),('drake',20,66),('shadowmage',16,45),('ghoul',13,18),('geist',20,18),('iceelemental',68,34),('hippogryph',32,58),('frostsaber',50,62),('owl',40,42),('jormungar',64,46),('mammoth',62,40)]}
 
 WOW=dict(borean='Borean Tundra',howlingfjord='Howling Fjord',dragonblight='Dragonblight',grizzly='Grizzly Hills',zuldrak="Zul'Drak",sholazar='Sholazar Basin',stormpeaks='The Storm Peaks',icecrown='Icecrown',crystalsong='Crystalsong Forest',wintergrasp='Wintergrasp')
+# What each zone is known for, placed first: the spawn tables' crowds would else push out the thinly spread beasts.
+ICON=dict(borean=['mammoth','rhino','kvaldir','nerubian','gorloc','magnataur'],howlingfjord=['vrykul','vrykulmaiden','vrykulseer','shoveltusk','kvaldir','protodrake','irondwarf','worg'],dragonblight=['mammoth','magnataur','jormungar','nerubian','wyrmkin','wolvar'],
+ grizzly=['shoveltusk','bear','furbolg','drakkari','irondwarf','vrykul'],zuldrak=['drakkari','drakkarioracle','vargul','geist','nerubian'],sholazar=['rhino','wolvar','gorloc','sapphirewasp','mammoth','crocolisk'],
+ stormpeaks=['frostgiant','protodrake','jormungar','magnataur','vrykulmaiden','irondwarf','ironrunner','yeti'],icecrown=['vrykul','vargul','geist','kvaldir','frostwyrm','jormungar','valkyr'],crystalsong=[],wintergrasp=[])
 # Where each guardian waits (map %): the old tree in the south, by the worgs' wood, under Naxxramas, his own den, his necropolis...
 LAIR=dict(borean=(72,46),howlingfjord=(37,26),dragonblight=(88,60),grizzly=(50,22),zuldrak=(28,52),sholazar=(48,72),stormpeaks=(35,68),icecrown=(70,28),crystalsong=(20,62),wintergrasp=(50,18))
 # Where each zone lies in the world (WORLD_AT's scale, src/engine/maps/index.ts): north of both the old continents.

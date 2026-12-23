@@ -325,6 +325,15 @@ const MODELS = {
   threshadon: { src: mob('threshadon'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'], tints: ['threshadon-murk', 'threshadon-green'] },
   // The scarab (scripts/blender/scarab.py, its own rig and clips; mobs/scarab on the models branch), black and red, and the Spires' yellow and blue.
   scarab: { src: mob('scarab'), clips: ['Idle', 'Run', 'Slash', 'Hit', 'Death'], tints: ['scarab-spire'] },
+  // Northrend's vrykul (scripts/blender/vrykul.py) and great beasts (scripts/blender/northbeasts.py), mobs/<name> on the models branch.
+  vrykul: { src: mob('vrykul'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  vrykulmaiden: { src: mob('vrykulmaiden'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] },
+  vrykulseer: { src: mob('vrykulseer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  vargul: { src: mob('vargul'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  kvaldir: { src: mob('kvaldir'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  mammoth: { src: mob('mammoth'), clips: ['Idle', 'Walk', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
+  rhino: { src: mob('rhino'), clips: ['Idle', 'Walk', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
+  shoveltusk: { src: mob('shoveltusk'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   // The Earthen and the sea giants (scripts/blender/hulk.py; mobs/earthen and mobs/seagiant on the models branch).
   earthen: { src: mob('earthen'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   seagiant: { src: mob('seagiant'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
@@ -383,8 +392,13 @@ const MODELS = {
   mirefin: { src: raw('big__Fish.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
   ghost: { src: raw('flying__Ghost.gltf'), clips: ['Flying_Idle', 'Fast_Flying', 'Punch', 'HitReact', 'Death'] },
   wraith: { src: raw('flying__Ghost_Skull.gltf'), clips: ['Flying_Idle', 'Fast_Flying', 'Headbutt', 'HitReact', 'Death'] },
-  // The warrior's horse (the animals pack's), mounted after a few seconds' running.
-  horse: { src: animal('Horse'), clips: ['Idle', 'Walk', 'Gallop'] },
+  // The mounts (scripts/blender/mounts.py): each beast with both its sets of tack, and its coats as tints (small ones: `lossy`).
+  mount_horse: { src: mob('mount_horse'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['chestnut', 'black', 'palomino', 'white', 'pinto'].map(c => `mount-horse-${c}`) },
+  mount_ram: { src: mob('mount_ram'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['grey', 'brown', 'black', 'frost'].map(c => `mount-ram-${c}`) },
+  mount_sabre: { src: mob('mount_sabre'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['night', 'frost', 'spotted', 'mist', 'storm'].map(c => `mount-sabre-${c}`) },
+  mount_wolf: { src: mob('mount_wolf'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['brown', 'silver', 'black'].map(c => `mount-wolf-${c}`) },
+  mount_raptor: { src: mob('mount_raptor'), clips: ['Idle', 'Run'], lossy: true, tints: ['green', 'red', 'orange'].map(c => `mount-raptor-${c}`) },
+  mount_strider: { src: mob('mount_strider'), clips: ['Idle', 'Run'], lossy: true, tints: ['blue', 'green', 'white', 'yellow', 'bare'].map(c => `mount-strider-${c}`) },
   raider: { src: raw('char__Viking_Male.gltf'), clips: ['Idle', 'Run', 'SwordSlash', 'RecieveHit', 'Death'] },
   // The Rimehorn Yeti: a new smooth body on KayKit's Barbarian rig, every clip kept (scripts/blender/yeti.py).
   // The jungle's Mosscrest Gorilla and Silverback: a new smooth body on KayKit's Barbarian rig (scripts/blender/gorilla.py).
@@ -653,7 +667,7 @@ for (const [key, src] of Object.entries(PROPS)) {
   }
   const big = key.startsWith('mk_'); // (the MegaKit's trim sheets)
   await doc.transform(prune(), dedup(), weld(), textureCompress({ encoder: sharp, targetFormat: 'webp', resize: big ? [256, 256] : [512, 512], lossless: !big, quality: 80 }), prune());
-  await doc.transform(smoothNormals(creaseFor(key)), meshopt({ encoder: MeshoptEncoder })); // (faceting smoothed out: smooth.mjs)
+  await doc.transform(smoothNormals(creaseFor(m.like ?? key)), meshopt({ encoder: MeshoptEncoder })); // (faceting smoothed out: smooth.mjs)
   await io.write(`public/models/props/${key}.glb`, doc);
   console.log('prop', key.padEnd(14), `${(statSync(`public/models/props/${key}.glb`).size / 1024).toFixed(0)} KB`);
 }
@@ -678,6 +692,9 @@ MODELS.folk_mage_human = { src: mob('mage'), drop: UNARMED.filter(n => n !== '2H
 // 2026-12-18 ask; the guard keeps his sword.
 const TOWNSFOLK = { human: ['man', 'worker', 'cook', 'elder', 'guard', 'goodwife', 'woman', 'lady', 'lass'], dwarf: ['worker', 'man', 'goodwife', 'woman'],
   gnome: ['man', 'cook', 'lass', 'woman'], nightelf: ['elder', 'man', 'lady', 'woman'] };
+// The rare elites' own forms (scripts/blender/rares.py, src/engine/rares.ts): each built as the mob it's of, with its clips.
+const RARES = { rarecrocolisk: 'crocolisk', rarebasilisk: 'basilisk', rarecrab: 'crab', rareturtle: 'turtle', rarespider: 'spiderlurker', rareraptor: 'raptor', raregorilla: 'gorilla', rareyeti: 'yeti', rarehyena: 'hyena', rarescorpid: 'scorpid', rareooze: 'ooze', rarethunderlizard: 'thunderlizard' };
+for (const [key, like] of Object.entries(RARES)) MODELS[key] = { ...MODELS[like], src: `${process.env.MOBS ?? 'mobs'}/rares/${key}.glb`, tints: undefined, like };
 for (const [race, outfits] of Object.entries(TOWNSFOLK)) for (const o of outfits) {
   MODELS[`folk_${o}_${race}`] = { src: `${process.env.MOBS ?? 'mobs'}/townsfolk/folk_${o}_${race}.glb`, clips: ['Idle', 'Walking_A'] };
 }
@@ -750,14 +767,14 @@ for (const [key, m] of Object.entries(MODELS)) {
   if (missing.length) throw new Error(`${key}: missing clips ${missing.join(', ')}`);
   // The Universal Animation Library's clips (Quaternius, CC0; on the `models` branch as universal_animation/: point UAL
   // at it), retargeted onto a KayKit-rigged model by what it already does (scripts/ual.mjs).
-  const extra = isKayKit(doc) ? ualFor(key, m.clips) : [];
+  const extra = isKayKit(doc) ? ualFor(m.like ?? key, m.clips) : [];
   if (extra.length) { ual ??= await io.read(`${process.env.UAL ?? 'universal_animation'}/Unreal-Godot/UAL1_Standard.glb`); addUal(doc, ual, extra); }
   if (m.simplify) { await MeshoptSimplifier.ready; await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: m.simplify, error: 0.005 })); } // (the Pirate Kit's people: 10,000–15,000 triangles each)
   await doc.transform(resample(), prune(), dedup(), weld(),
     // (the armour sets' painted atlases, plate_N, leather_N and cloth_N, are finer than the rest and grained, so not lossless: 1024 across, under 100 KB)
-    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], lossless: true, pattern: /^(?!(plate|leather|cloth)_)/ }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], ...(m.lossy || m.like ? { quality: 90 } : { lossless: true }), pattern: /^(?!(plate|leather|cloth)_)/ }),
     textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024], quality: 88, pattern: /^(plate|leather|cloth)_/ }), prune());
-  await doc.transform(smoothNormals(creaseFor(key)), meshopt({ encoder: MeshoptEncoder })); // (faceting smoothed out: smooth.mjs)
+  await doc.transform(smoothNormals(creaseFor(m.like ?? key)), meshopt({ encoder: MeshoptEncoder })); // (faceting smoothed out: smooth.mjs)
   const out = `public/models/${key}.glb`;
   await io.write(out, doc);
   const size = statSync(out).size; total += size;
@@ -766,7 +783,7 @@ for (const [key, m] of Object.entries(MODELS)) {
   // texture would be (512 px webp), swapped in for its material's map.
   for (const t of m.tints ?? []) {
     const png = m.src.replace(/[^/]+$/, `${t}_texture.png`), to = `public/models/${t}.webp`;
-    await sharp(png).resize(512, 512).webp({ lossless: true }).toFile(to);
+    await sharp(png).resize(512, 512).webp(m.lossy ? { quality: 90 } : { lossless: true }).toFile(to);
     total += statSync(to).size;
     console.log(t.padEnd(8), `${(statSync(to).size / 1024).toFixed(0)} KB`.padStart(7), 'tint');
   }

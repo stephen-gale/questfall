@@ -147,18 +147,20 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
 /** Seeing him through scenery (the behind camera): anything standing between the camera and him is dithered away in a
  *  soft-edged tube along the line from the camera to his chest, widening towards him, so walls, trees and rocks that
  *  would hide him fade out (they still cast their shadows). The view sets these every frame. */
-export const SEE = { player: { value: new THREE.Vector3() }, cam: { value: new THREE.Vector3() }, on: { value: 0 }, ring: { value: 0 } };
+export const SEE = { player: { value: new THREE.Vector3() }, cam: { value: new THREE.Vector3() }, on: { value: 0 }, ring: { value: 0 }, near: { value: 0 } };
 /** The fight round him kept in view (Last Stand, as Diablo 3: trees and walls never hide the fight): from the top camera,
  *  anything higher than his head whose line of sight lands on the ground within `ring` m of him is dithered away, fading
  *  out from `soft` of the way (trees, rocks and the like, not buildings); and anywhere, what rises within `near` m of the
  *  camera (the tallest crowns, which would fill the screen; the camera is about 39 m from him). `head`: how far above his chest a thing must stand (bushes, rocks and fences stay). */
 export const SEE_RING = { ring: 9, soft: 0.65, head: 0.9, near: [22, 28] };
+/** From behind him, what's this near the camera (m: gone, whole again), about as far off as he is: a boulder it's backed into filled the screen. */
+export const SEE_NEAR = [6, 10];
 function seeThrough(mat: THREE.Material, ring: boolean) {
   if (mat.userData.see) return;
   mat.userData.see = true; mat.userData.ring = ring;
   const before = mat.onBeforeCompile.bind(mat);
   mat.onBeforeCompile = (sh, r) => {
-    sh.uniforms.uSeePlayer = SEE.player; sh.uniforms.uSeeCam = SEE.cam; sh.uniforms.uSeeOn = SEE.on; sh.uniforms.uSeeRing = SEE.ring;
+    sh.uniforms.uSeePlayer = SEE.player; sh.uniforms.uSeeCam = SEE.cam; sh.uniforms.uSeeOn = SEE.on; sh.uniforms.uSeeRing = SEE.ring; sh.uniforms.uSeeNear = SEE.near;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeeWorld;')
       .replace('#include <project_vertex>', `#include <project_vertex>
   #ifdef TERRAIN
@@ -170,7 +172,7 @@ function seeThrough(mat: THREE.Material, ring: boolean) {
   #endif
   vSeeWorld = (modelMatrix * seeW).xyz;
   #endif`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeeWorld;\nuniform vec3 uSeePlayer;\nuniform vec3 uSeeCam;\nuniform float uSeeOn;\nuniform float uSeeRing;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeeWorld;\nuniform vec3 uSeePlayer;\nuniform vec3 uSeeCam;\nuniform float uSeeOn;\nuniform float uSeeRing;\nuniform float uSeeNear;')
       .replace('void main() {', `void main() {
   if (uSeeOn > 0.5 && vSeeWorld.y > uSeePlayer.y - 0.65) { // (not the ground: above his feet's level)
     vec3 seeD = uSeePlayer - uSeeCam; float seeL = length(seeD); vec3 seeN = seeD / seeL;
@@ -182,6 +184,10 @@ function seeThrough(mat: THREE.Material, ring: boolean) {
       if (seeB < seeA) discard;
     }
     vec3 seeV = vSeeWorld - uSeeCam;
+    if (${ring ? 1 : 0} == 1 && uSeeNear > 0.5) {
+      float seeA = 1.0 - smoothstep(${SEE_NEAR[0].toFixed(1)}, ${SEE_NEAR[1].toFixed(1)}, length(seeV));
+      if (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) < seeA) discard;
+    }
     if (${ring ? 1 : 0} == 1 && uSeeRing > 0.0 && vSeeWorld.y > uSeePlayer.y + ${SEE_RING.head.toFixed(2)} && seeV.y < -0.001) { // (where his sight of it lands)
       vec2 seeG = uSeeCam.xz + seeV.xz * ((uSeePlayer.y - 1.0 - uSeeCam.y) / seeV.y) - uSeePlayer.xz;
       float seeA = max((1.0 - smoothstep(uSeeRing * ${SEE_RING.soft.toFixed(2)}, uSeeRing, length(seeG))) * 0.92, // (over the fight)
@@ -360,6 +366,9 @@ export const GROUND = { w: WORLD.hw * 2, h: WORLD.hh * 2 };
 /** How far (m) each side of a seam between zones their grounds blend into each other: inside the flat band along a
  *  pass's edge (terrain.ts), so the two lie level together. */
 const BLEND = 10;
+/** How far each side of the seam the two grounds fade from one to the other (m): inside the strip both keep level at a pass,
+ *  or yours came up through the zone next door's where its hills begin. */
+const FADE = 7;
 /** How far (m) inside an area's floor its edges have done fading, so the ground beneath isn't drawn. */
 const UNDER = 14;
 /** A ground material drawn round a seam (`WorldView.blend`): past its box only over the seam, and faded out across it
@@ -375,7 +384,7 @@ function seamFade(mat: THREE.Material, u: { at: { value: THREE.Vector4 }; mode: 
       .replace('#include <alphatest_fragment>', `{
   float dS = dot(vSeamW - uSeamAt.xy, uSeamAt.zw);
   if ((abs(vSeamL.x) > uSeamHalf.x || abs(vSeamL.y) > uSeamHalf.y) && (uSeamMode < 0.5 || dS < -0.5)) discard;
-  if (uSeamMode > 1.5) diffuseColor.a *= smoothstep(${BLEND.toFixed(1)}, ${(-BLEND).toFixed(1)}, dS);
+  if (uSeamMode > 1.5) diffuseColor.a *= smoothstep(${FADE.toFixed(1)}, ${(-FADE).toFixed(1)}, dS);
 }
 #include <alphatest_fragment>`);
   };
@@ -534,6 +543,9 @@ function dirtSheet(t: Town, kind: string, zoneRoads?: Set<string>): THREE.Mesh {
   return mesh;
 }
 
+/** Each look's ground: its rock, then its open ground. */
+const FLOORS: Record<string, [string, string]> = { forest: ['#223e1a', '#2d5220'], cave: ['#1e1610', '#6e5a46'], swamp: ['#141c10', '#4c4630'], desert: ['#7a5630', '#c49a5c'], snow: ['#8c98a6', '#e2e8f0'],
+  crypt: ['#141a16', '#4a5846'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'], canyons: ['#7a3a22', '#b07a48'], moonwood: ['#1e2a2c', '#3a5a52'], crater: ['#2a2016', '#6a6a34'], plague: ['#26231c', '#5a5440'], hinterlands: ['#2e3a26', '#56763a'], barrens: ['#6a4a2a', '#9c8a50'], felwood: ['#141a10', '#3a4424'] };
 /** Each zone's roads: its ground trodden paler, or darker where it's soft. */
 const ROAD: Record<string, string> = { forest: '#8a7450', cave: '#8a735a', swamp: '#6e6040', desert: '#dfbe84', snow: '#b8c0c8', peaks: '#655650', haunted: '#6e5e46', plains: '#a89462', jungle: '#6e6440', cove: '#ecdcac', canyons: '#d2a26c', moonwood: '#4f6a5e', crater: '#8a7448', hinterlands: '#8e8260', barrens: '#c4a676' };
 
@@ -567,7 +579,9 @@ export class WorldView {
     this.cover = new CoverView(seed);
     this.group.add(this.cover.group);
     const mat = new THREE.MeshLambertMaterial({ map: groundTexture(seed) });
-    paintGround(mat); // (painted grass and soil up close: ground.ts)
+    // (Past the zone's own floor, its country goes on in its own colour: green hills stood behind the desert's rocks, seen from behind him.)
+    const dg0 = zone(seed).dungeons[0], past = dg0 && FLOORS[dg0.kind];
+    paintGround(mat, past && new THREE.Color(past[0]).lerp(new THREE.Color(past[1]), 0.5)); // (painted grass and soil up close: ground.ts)
     // The ground, rolling (terrain.ts): a 2 m grid lifted here, with its normals, so the hills catch the light (its own
     // shader isn't lifted again: it doesn't hand on to the terrain's).
     const geo = new THREE.PlaneGeometry(GROUND.w, GROUND.h, Math.round(GROUND.w / 2), Math.round(GROUND.h / 2));
@@ -600,8 +614,7 @@ export class WorldView {
       const s = small.getContext('2d')!;
       // (Each area's rock, then its open ground: the swamp brown mud, the peaks dark ash, the haunted woods dead leaf
       // litter, the plains bright grass, the jungle a mossy floor.)
-      const FLOOR: Record<string, [string, string]> = { forest: ['#223e1a', '#2d5220'], cave: ['#1e1610', '#6e5a46'], swamp: ['#141c10', '#4c4630'], desert: ['#7a5630', '#c49a5c'], snow: ['#8c98a6', '#e2e8f0'],
-        crypt: ['#141a16', '#4a5846'], peaks: ['#1a1210', '#4a3e3a'], haunted: ['#1c1a20', '#4e4436'], plains: ['#4a5e2c', '#7e9a48'], jungle: ['#16240f', '#46562c'], cove: ['#a8905c', '#dcc896'], canyons: ['#7a3a22', '#b07a48'], moonwood: ['#1e2a2c', '#3a5a52'], crater: ['#2a2016', '#6a6a34'], plague: ['#26231c', '#5a5440'], hinterlands: ['#2e3a26', '#56763a'], barrens: ['#6a4a2a', '#9c8a50'], felwood: ['#141a10', '#3a4424'] };
+      const FLOOR = { ...FLOORS };
       if (dg.hall) FLOOR[dg.kind] = ['#0c0c10', '#26262a']; // (built halls: black past their walls)
       s.fillStyle = FLOOR[dg.kind][0]; s.fillRect(0, 0, small.width, small.height);
       // (The zone's second country, `Cave.alt`, in its own colours: the plains' highlands a darker moorland green, the
@@ -688,15 +701,15 @@ export class WorldView {
     this.off = { ...off }; this.group.position.set(off.x, 0, off.z);
     const s = this.seam;
     // (Cut where d > 0: the plane's normal is −n, through the seam moved by off.)
-    // (Its ground goes on BLEND m further, under the blend: `blend`.)
-    if (s) this.clip.set(new THREE.Vector3(-s.n.x, 0, -s.n.z), (s.at.x + off.x) * s.n.x + (s.at.z + off.z) * s.n.z + BLEND);
+    // (Its ground goes on FADE m further, under the blend: `blend`.)
+    if (s) this.clip.set(new THREE.Vector3(-s.n.x, 0, -s.n.z), (s.at.x + off.x) * s.n.x + (s.at.z + off.z) * s.n.z + FADE);
     else this.clip.set(new THREE.Vector3(0, 1, 0), 1e6);
     if (s) this.fade.at.value.set(s.at.x + off.x, s.at.z + off.z, s.n.x, s.n.z);
     this.mode();
   }
   /** Whether this is the zone next door, its ground laid over yours and faded out across the seam (Steve 2026-12-18:
-   *  "make the color change between the zones be a gradient between the 2"). Fading from 1 BLEND m inside its own
-   *  side to 0 BLEND m inside yours, it's the same blend from either side, so when the two swap round as you cross
+   *  "make the color change between the zones be a gradient between the 2"). Fading from 1 FADE m inside its own
+   *  side to 0 FADE m inside yours, it's the same blend from either side, so when the two swap round as you cross
    *  nothing changes on screen. */
   blend(nb: boolean) { this.nb = nb; this.mode(); }
   private mode() {
@@ -739,7 +752,7 @@ export class WorldView {
     for (const [name, p] of this.pools) { p.drop(k); if (p.empty) { p.free(); this.pools.delete(name); } }
   }
   /** Just before drawing: only the scenery in view. */
-  cull(eye: Eye) { for (const p of this.pools.values()) p.cull(eye, this.off, SEE.ring.value > 0 && p.fades ? SEE_RING.near[0] : 0); }
+  cull(eye: Eye) { for (const p of this.pools.values()) p.cull(eye, this.off, !p.fades ? 0 : SEE.near.value ? SEE_NEAR[0] : SEE.ring.value > 0 ? SEE_RING.near[0] : 0); }
 
   /** Rebuild what's in range next frame (after the view distance changes). */
   refresh() { this.last = ''; }

@@ -470,8 +470,8 @@ export function coverIn(seed: number, z: Zone, cx: number, cz: number): Placed[]
   if (z.kind === 'town' || (z.town && inTown(z.town, mid, 4))) return out;
   if (z.siteClear?.has(k) || z.siteCells.has(k)) return out;
   { const D = dressOf(z.kind); if (D && D.build !== 'rock' && !D.bare) return out; } // (a dungeon with a floor laid)
-  const dg = dungeonAt(z, mid), kind = dg ? (dg.farm?.cells.has(k) && COVER[`${dg.kind}_farm`] ? `${dg.kind}_farm` : dg.alt?.has(k) && COVER[`${dg.kind}_alt`] ? `${dg.kind}_alt` : dg.kind) : 'forest', C = COVER[kind];
-  if (!C) return out;
+  const dg = dungeonAt(z, mid), kind = dg ? (dg.farm?.cells.has(k) && COVER[`${dg.kind}_farm`] ? `${dg.kind}_farm` : dg.alt?.has(k) && COVER[`${dg.kind}_alt`] ? `${dg.kind}_alt` : dg.kind) : z.dungeons[0]?.kind ?? 'forest', C = COVER[kind];
+  if (!C || (!dg && z.dungeons[0]?.hall)) return out; // (nothing grows on the drop round built halls)
   if (dg && (!dg.open.has(k) || dg.lava.has(k) || dg.built.has(k) || dg.road?.has(k))) return out; // (nor on a zone's roads)
   let n = 0;
   const r = () => hash(seed, cx, cz, n++);

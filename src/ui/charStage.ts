@@ -14,6 +14,8 @@ import { heightAt } from './terrain';
 import type { Ground } from './audio';
 import type { ClassId, GearSlot, Item, Style } from '../engine/loot';
 import type { RaceId } from './races';
+import { COMPANION_LOOK, companionFigure } from './companion';
+import type { CompanionId } from '../engine/companions';
 
 /** A race's backdrop: the sky (CSS, behind the canvas: top and horizon), the fog and ground it fades into, the light,
  *  what drifts in the air, whether braziers burn either side, its ambience (unused since 2026-12-17: the home screens only crackle with a fire), and its scenery: [prop, x, z, height
@@ -52,7 +54,7 @@ export const RACE_SCENE: Record<RaceId, RaceScene> = {
 };
 
 /** How the stage is framed and moves (m, radians, seconds). */
-const STAGE = { frame: [-1.0, 2.6], dais: 0.8, pet: [-0.62, -0.75] as const, turn: 0.42, perPx: 0.014, slow: 0.04, fade: 0.28, motes: 70 };
+const STAGE = { frame: [-1.0, 2.6], dais: 0.8, pet: [-0.62, -0.75] as const, companion: [0.66, 0.1] as const, turn: 0.42, perPx: 0.014, slow: 0.04, fade: 0.28, motes: 70 };
 
 export class CharStage {
   private renderer: THREE.WebGLRenderer;
@@ -79,7 +81,7 @@ export class CharStage {
   private turn = STAGE.turn;
   private gone = false;
   /** Each figure's pet at their side (the Hunter's beast, the Warlock's demon), standing in their root so it turns and fades with them. */
-  private pets = new Map<Figure, Figure>();
+  private pets = new Map<Figure, Figure>(); private companions = new Map<Figure, { fig: Figure; after: () => void }>();
 
   constructor(private canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -199,8 +201,8 @@ export class CharStage {
 
   /** Put a character on the dais (the last one fades out as they fade in), with their class's colour on the ring, and
    *  their pet, if they have one out, beside them (once its model is in). */
-  show(key: ModelKey, worn: Partial<Record<GearSlot, Item>>, style: Style, colour: string, race: RaceId, cls?: ClassId, pet?: { model: ModelKey; height: number; idle: string }) {
-    if (this.old) { this.scene.remove(this.old.root); this.pets.delete(this.old); this.old = null; }
+  show(key: ModelKey, worn: Partial<Record<GearSlot, Item>>, style: Style, colour: string, race: RaceId, cls?: ClassId, pet?: { model: ModelKey; height: number; idle: string }, companion?: CompanionId) {
+    if (this.old) { this.scene.remove(this.old.root); this.pets.delete(this.old); this.companions.delete(this.old); this.old = null; }
     this.old = this.fig;
     const f = makeFigure(key);
     dress(f, worn, style, cls);
@@ -217,6 +219,15 @@ export class CharStage {
       f.root.add(p.root); this.pets.set(f, p);
       this.setOpacity(f, this.fadeT / STAGE.fade);
     }).catch(() => { /* (its model missing: they stand alone) */ });
+    // (Their companion at the other side.)
+    if (companion) void request([COMPANION_LOOK[companion].model]).then(() => {
+      if (this.gone || this.fig !== f) return;
+      const L = COMPANION_LOOK[companion], { fig: c, after } = companionFigure(companion);
+      c.root.position.set(STAGE.companion[0], L.up ?? 0, STAGE.companion[1]);
+      loop(c, L.idle, 0);
+      f.root.add(c.root); this.companions.set(f, { fig: c, after });
+      this.setOpacity(f, this.fadeT / STAGE.fade);
+    }).catch(() => { /* (as the pet's) */ });
     this.class.set(colour);
     (this.ring.material as THREE.MeshBasicMaterial).color.copy(this.class);
     this.glow.color.copy(this.class);
@@ -242,9 +253,9 @@ export class CharStage {
       this.fadeT = Math.min(STAGE.fade, this.fadeT + dt);
       const k = this.fadeT / STAGE.fade;
       if (this.fig) this.setOpacity(this.fig, k);
-      if (this.old) { this.setOpacity(this.old, 1 - k); if (k >= 1) { this.scene.remove(this.old.root); this.pets.delete(this.old); this.old = null; } }
+      if (this.old) { this.setOpacity(this.old, 1 - k); if (k >= 1) { this.scene.remove(this.old.root); this.pets.delete(this.old); this.companions.delete(this.old); this.old = null; } }
     }
-    for (const f of [this.fig, this.old]) if (f) { f.root.rotation.y = this.turn; f.mixer.update(dt); this.pets.get(f)?.mixer.update(dt); }
+    for (const f of [this.fig, this.old]) if (f) { f.root.rotation.y = this.turn; f.mixer.update(dt); this.pets.get(f)?.mixer.update(dt); const c = this.companions.get(f); c?.fig.mixer.update(dt); c?.after(); }
     // The air: motes climb, snow, ash and leaves fall and drift, fireflies wander; any gone past the frame start again.
     const p = this.motes.geometry.attributes.position as THREE.BufferAttribute, a = p.array as Float32Array;
     for (let i = 0; i < STAGE.motes; i++) {
