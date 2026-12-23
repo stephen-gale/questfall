@@ -24,9 +24,9 @@ import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/st
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS } from './engine/guardians';
-import { RANK, BAG, BOUNTY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
-import { bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
+import { bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -64,7 +64,7 @@ const buttonsEl = $('buttons'), frames = $('frames'), rageFill = $('ragefill'), 
 { const el = $('clock'), tick = () => { const d = new Date(); el.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }; tick(); setInterval(tick, 10000); }
 const questsEl = $('quests'), hearthBtn = $('hearth'), bagBtn = $('bagbtn'), autoRunBtn = $('autorun'), lootBtn = $('loot'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard'), deathBox = $('deathbox');
 const bStyle = $('b-style'), bStrike = $('b-charge'), bPrev = $('b-tprev'), bNext = $('b-tnext'), tcycle = $('tcycle'); // (the big button: Charge)
-const procs = $('procs'), swingBar = document.querySelector('#vitals .swing') as HTMLElement, swingFill = $('swingfill');
+const furyEl = $('fury'), procs = $('procs'), swingBar = document.querySelector('#vitals .swing') as HTMLElement, swingFill = $('swingfill');
 /** Camera: behind him (WoW's third person) or the original top-down view; kept in the browser (Settings → Camera). */
 const CAMERA_KEY = 'laststand-camera';
 const cameraMode = (): 'behind' | 'top' => 'top'; // (Last Stand: Diablo 3's camera, high and far back, always; CAMERA_KEY kept for the old setting's sake)
@@ -96,7 +96,7 @@ const zoomLevel = () => { const z = Number(localStorage.getItem(ZOOM_KEY)); retu
 const TOP_SIGHT = 0.9;
 const FPS_KEY = 'laststand-fps', fpsEl = $('fps');
 /** Nameplates on every enemy nearby (the default) or only your target's (Settings → Interface → Nameplates). */
-const PLATES_KEY = 'laststand-plates', PLATES = { range: 24, most: 10, broken: 1, wide: 112, above: 17, below: 7, cast: 22, debuffs: 18 }; // (px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below, and its row of debuffs under that)
+const PLATES_KEY = 'laststand-plates', PLATES = { range: 24, most: 10, named: 4, broken: 1, wide: 112, above: 17, bare: 4, below: 7, cast: 22, debuffs: 18 }; // (named: with more plates than this up, only your target and the rares and outlaws keep their names, the rest stacked close as bare bars, so a big pack doesn't fill the screen (`bare`: its reach above); px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below, and its row of debuffs under that)
 /** A debuff's pop over the mob it takes (px and ms): its size, smaller when more than `crowd` go on at once, how far over
  *  the health bar, each `step` after the last, and no more than `most` at a time. */
 const DEBUFF_POP = { size: 46, small: 36, crowd: 4, up: 42, time: 850, step: 40, most: 14 };
@@ -229,7 +229,7 @@ document.addEventListener('animationend', e => { if (e.animationName === 'newfad
 setTimeout(() => $('buttons').classList.add('anim'), 2500); // (no gliding as the game first lays them out)
 function placeButtons() {
   document.body.classList.toggle('lefty', lefty()); arcKey = '';
-  at(bStrike, STRIKE.x, STRIKE.y);
+  at(bStrike, STRIKE.x, STRIKE.y); at(furyEl, STRIKE.x, STRIKE.y);
   placeArc([...MY_ARC]);
   procs.style.gap = `${PROCS.gap}px`;
   at(bStyle, STYLE_BTN.x, STYLE_BTN.y);
@@ -1657,6 +1657,9 @@ async function start() {
   const trainFilter = { avail: true, unavail: true, known: false };
   let trainFilterOpen = false;
   /** Whether the trainer has anything for you: an ability (or riding) your level's up to and you can afford, or a talent point to spend. */
+  /** The first skill to buy is waiting, and there's the money for it: the Hearthstone glows till it's bought (Steve
+   *  2026-12-23: a third move within minutes). */
+  const firstSkill = () => !!state.bounty && !profile.trained?.some(id => ABILITIES[id].level > 1) && toTrain({ ...profile, level: state.level }).some(id => trainPrice(id) <= (profile.gold ?? 0));
   const trainWorthIt = () => {
     const gold = profile.gold ?? 0;
     if (pointsAt(profile.level) - spent(profile.talents) > 0) return true;
@@ -2147,18 +2150,20 @@ async function start() {
     const near = state.phase !== 'fight' ? [] : state.enemies
       .filter(e => up(e) && (e === tgt || (platesAll() && Math.hypot(e.pos.x - me.x, e.pos.z - me.z) < PLATES.range)))
       .map(e => ({ e, d: e === tgt ? -1 : Math.hypot(e.pos.x - me.x, e.pos.z - me.z) })).sort((x, y) => x.d - y.d).slice(0, PLATES.most);
+    const bare = (e: State['enemies'][number]) => near.length > PLATES.named && e !== tgt && !e.rare && !e.named;
     const shown: { e: State['enemies'][number]; at: { x: number; y: number } }[] = [];
     // Stacked as WoW's: nearest (your target first) where it stands, each further one lifted clear of those placed.
     const placed: { x: number; t: number; b: number }[] = [];
     for (const { e } of near) {
       const at = view.plateAt(e.id);
       if (!at) continue;
-      const tall = PLATES.above + (casting(e) || broken.has(e.id) ? PLATES.cast : PLATES.below) + (view.debuffsOf(e.id).length ? PLATES.debuffs : 0);
+      const above = bare(e) ? PLATES.bare : PLATES.above;
+      const tall = above + (casting(e) || broken.has(e.id) ? PLATES.cast : PLATES.below) + (view.debuffsOf(e.id).length ? PLATES.debuffs : 0);
       for (let moved = true; moved;) {
         moved = false;
-        for (const r of placed) if (Math.abs(r.x - at.x) < PLATES.wide && at.y + tall - PLATES.above > r.t && at.y - PLATES.above < r.b) { at.y = r.t - tall + PLATES.above - 1; moved = true; }
+        for (const r of placed) if (Math.abs(r.x - at.x) < PLATES.wide && at.y + tall - above > r.t && at.y - above < r.b) { at.y = r.t - tall + above - 1; moved = true; }
       }
-      placed.push({ x: at.x, t: at.y - PLATES.above, b: at.y + tall - PLATES.above });
+      placed.push({ x: at.x, t: at.y - above, b: at.y + tall - above });
       shown.push({ e, at });
     }
     view.setPlated(shown.map(o => o.e.id));
@@ -2175,6 +2180,7 @@ async function start() {
         pl.el.classList.toggle('elite', !e.rare && (e.camp === 0 || isBoss(e.type))); pl.el.classList.toggle('rare', !!e.rare);
         pl.el.classList.toggle('tgt', e === tgt);
       }
+      pl.nm.hidden = bare(e);
       pl.q.hidden = !questMob(state, e);
       pl.fill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
       // Its debuffs under it (under its cast bar while it casts), your target's too.
@@ -2314,6 +2320,7 @@ async function start() {
           if (fx.slowmo) slowmo = SLOWMO.time;
           for (const e of r.events) {
             if (e.type === 'die') died();
+            if (e.type === 'furyReady' && tipsOn() && !profile.hints?.includes('fury')) showHint('fury', `Auto attacks fill the ring on the big button. When it’s full, the next ${FURY.blows} do ${1 + FURY.bonus}× damage.`);
             if (e.type === 'interrupted') broken.set(e.id, state.tick);
             if (e.type === 'coin') { profile.gold = (profile.gold ?? 0) + e.amount; saveProfile(profile); feed(money(e.amount)); }
             if (e.type === 'pickup') feed(`<span class="${e.item.rarity ?? 'green'}">[${esc(e.item.name)}]</span>`);
@@ -2322,7 +2329,7 @@ async function start() {
             if (e.type === 'levelUp') {
               // The ding: a big banner, a golden flash over the screen and a moment of slow motion.
               const point = pointsAt(e.level) > pointsAt(e.level - 1); // (a point every level from TALENT_LEVEL)
-              showBanner(`Level ${e.level}`, point ? 'Talent point gained' : 'Level up!');
+              showBanner(`Level ${e.level}`, point ? 'Talent point gained' : firstSkill() ? `New skill at the ${CLASS_UI[CLS].trainer.name}` : 'Level up!');
               document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding');
               slowmo = Math.max(slowmo, 0.5); profile.level = state.level; profile.xp = state.xp; saveProfile(profile);
               learnQueue.push(...learnedAt(e.level));
@@ -2449,6 +2456,7 @@ async function start() {
     { const n = nodeNear(state), use = !!n && questDef(state, n.quest).kind === 'use' && !state.enemies.some(e => e.state === 'dead' && (e.loot?.length || e.items?.length) && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) <= CORPSE.reach);
       if (lootBtn.dataset.use !== String(use)) { lootBtn.dataset.use = String(use); if (use) lootBtn.replaceChildren(useCv); else lootBtn.innerHTML = bagImg(profile.bags ?? 0); lootBtn.classList.toggle('use', use); lootBtn.setAttribute('aria-label', use ? 'Use' : 'Loot'); } }
     hearthBtn.classList.toggle('casting', p.hearthT > 0);
+    hearthBtn.classList.toggle('call', p.hearthT <= 0 && hereKind(state) !== 'town' && firstSkill() && !state.enemies.some(e => e.state === 'chase' || e.state === 'windup'));
     // Auto-run stops on falling, and on landing somewhere new (a flight, the Hearthstone).
     if (controls.autoRun && (state.phase === 'dead' || state.worldSeed !== autoRunSeed)) controls.setAutoRun(false);
     autoRunSeed = state.worldSeed;
@@ -2474,6 +2482,7 @@ async function start() {
     const swinging = p.auto && !!tgt;
     swingBar.classList.toggle('on', swinging);
     if (swinging) swingFill.style.width = `${(1 - Math.min(1, isRanged(CLS) ? p.shotT / m0.shotTime : p.swingT / m0.swingTime)) * 100}%`; // (the Archer's: to her next Auto Shot)
+    furyEl.classList.toggle('on', !!p.furyN); furyEl.style.setProperty('--f', String(p.furyN ? p.furyN / FURY.blows : (p.fury ?? 0) / FURY.hits));
     fitLoadout();
     placeArc([...MY_ARC], (CLS === 'knight' && !m0.knows('charge'))); // (the fan widens as you learn more; Heroic Strike big till Charge)
     if (m0.weapon !== iconWeapon) { iconWeapon = m0.weapon; dressButtons(iconWeapon); view.rendIcon(iconWeapon); } // (icons for the weapon in hand)

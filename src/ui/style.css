@@ -79,6 +79,7 @@ body.menu #quests { display: none; }
 #hearth svg { width: 100%; height: 100%; display: block; }
 #hearth.casting { box-shadow: 0 0 16px #5fb0ff, 0 0 30px #5fb0ff88; animation: hearthpulse 1s ease-in-out infinite alternate; }
 @keyframes hearthpulse { to { box-shadow: 0 0 24px #9fd0ff, 0 0 40px #5fb0ffaa; } }
+#hearth.call { box-shadow: 0 0 14px #ffd76a, 0 0 28px #ffd76a88; animation: hearthpulse 1s ease-in-out infinite alternate; }
 #hearth.hidden, body.menu #hearth { display: none; }
 /* The bag, above the Hearthstone (Steve, 2026-12-18): the bag you carry, painted, in the same steel rim; the free
    what's in it out of what it holds in its corner, 3/12 (red when it's full), a dot for something new in it. Opens the inventory. */
@@ -160,6 +161,7 @@ body.menu #lootfeed, body.fallen #lootfeed { display: none; }
 .plate.rare .lv::after { background: linear-gradient(#ffffff, #8a96a8); }
 .plate.rare .pb, .plate.rare .lv { box-shadow: inset 0 1px 2px #000a, 0 0 0 1px #d8dee8, 0 0 0 2px #4a5260d0, 0 1px 4px #000a; }
 .plate .q { position: absolute; right: calc(100% + 4px); top: 50%; width: 16px; height: 16px; transform: translateY(-50%); filter: drop-shadow(0 1px 1px #000c) drop-shadow(0 0 3px #0009); }
+.plate .nm[hidden] { display: none; }
 .plate .q[hidden] { display: none; } .plate .q svg { width: 100%; height: 100%; display: block; overflow: visible; } .plate .q path { fill: #ffd24a; }
 .plate.tgt .nm { color: var(--gold); }
 /* Others than your target dimmed, as Classic dims the plates you haven't selected. */
@@ -569,6 +571,13 @@ body.menu #tcycle { display: none; }
 .strike.steer .tilt { opacity: calc(.35 + var(--wm, 0) * .65); }
 /* Held or steered with no enemy in its reach, it stays dim: it lights up only when it can be used (Steve). */
 #buttons .strike.poor.down, #buttons .strike.poor.steer { filter: brightness(.38) saturate(.4); }
+/* The fury's ring, on the big button's rim: it fills with every auto attack; full, it burns, a third for each blow left. */
+#fury { position: absolute; width: 116px; height: 116px; transform: translate(-50%, 50%); border-radius: 50%; pointer-events: none; z-index: 2; --deg: calc(var(--f, 0) * 360deg);
+  background: conic-gradient(#d8641e, #ffb03a var(--deg), #0009 var(--deg)); mask: radial-gradient(circle, transparent 51.5px, #000 52px 57.5px, transparent 58px); }
+#fury.on { background: repeating-conic-gradient(#fff0b0 0deg, #ff8a24 60deg, #fff0b0 112deg, #0000 113deg 120deg); filter: drop-shadow(0 0 5px #ff7a18); animation: furyburn .7s ease-in-out infinite; }
+#fury.on::after { content: ''; position: absolute; inset: 0; background: conic-gradient(transparent var(--deg), #1a0c06 var(--deg)); }
+@keyframes furyburn { 50% { filter: drop-shadow(0 0 12px #ff9a30) brightness(1.25); } }
+body.ghost #fury, body.fallen #fury { display: none; }
 /* The fighting-style button: smaller, steel; its icon shows the style in use. */
 .style { --r: 50%; width: 52px; height: 52px; background: radial-gradient(circle at 50% 30%, #5a6068, #1c2026 75%); }
 .style svg { width: 84%; height: 84%; }
@@ -1316,6 +1325,9 @@ body.bigonly #ghost span { font-size: 17px; }
 .pop.dmg.dot { font-size: 17px; }
 .pop.crit { font-size: 34px; }
 .pop.dmg.crit { color: #ffa21c; text-shadow: 0 2px 0 #000, 0 0 6px #000, 0 0 14px #ff6a0099; }
+.pop.dmg.fury { font-size: 30px; color: #ff7a2e; text-shadow: 0 2px 2px #000c, 0 0 12px #ff3a00b0; animation: critpop 2s linear forwards; } /* (a blow of the fury's, and what it catches) */
+.pop.dmg.fury.big { font-size: 42px; color: #ffb04a; z-index: 2; }
+.pop.furycry { font: 700 27px var(--title); color: #ffa63a; text-shadow: 0 2px 3px #000c, 0 0 14px #ff4a00c0; --dx: 0px !important; animation: xphold 1.5s cubic-bezier(.2, .7, .3, 1) forwards; }
 .pop.heal { font-size: 22px; font-weight: 700; color: #5cff6a; animation: dmgrise 1.4s cubic-bezier(.2, .6, .4, 1) forwards; }
 
 /* Last Stand's bounty board: a zone to a block, its bounties listed, Take under them. */

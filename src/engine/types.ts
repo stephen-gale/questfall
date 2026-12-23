@@ -25,6 +25,7 @@ export interface Shot {
   through?: boolean; // (Piercing Shots: an Auto Shot arrow that's hit one enemy, going on into another)
   ability?: 'arcane' | 'concussive' | 'multishot' | 'sting' | 'mark' | 'rapidfire' | 'killshot' | 'charge' | SkillId; // an Archer's ability's arrow (else Auto Shot); charge: Hammer of Justice
   target?: number; // (Multi-Shot's: the enemy it's for, so it passes others by)
+  fury?: true; // (one of the fury's blows: FURY)
   fall?: number; // (Rain of Fire's: seconds till it comes down out of the sky on its target, following it; it never flies along the ground)
   mine: boolean; // the player's (or reflected by the player)
   owner: number; // who fired it (an enemy id, or 0 for the player)
@@ -50,6 +51,7 @@ export interface Player {
   shield?: number; // Power Word: Shield (or Mana Shield, Divine Shield): what's left of it (taken before health; the Priest's full again between fights)
   cds?: Partial<Record<AbilityId, number>>; // the later skills' cooldowns (skills.ts): seconds left
   boost?: { id: SkillId; n: number; bonus: number }; // the next `n` auto attacks hit `bonus` harder (Skill.next): counted in blows, never by the clock
+  fury?: number; furyN?: number; // the fury (FURY): auto attacks landed towards it, and, once it's full, its blows left
   hearthT: number; // > 0: casting the Hearthstone, seconds left (moving or using anything stops it; a hit sets it back)
   /** On a flight master's gryphon (sim.ts, flyOn): flying the leg from `from` to `end` (`d` m along it), `leg` 0 out of
    *  the zone you took off from, 1 in over the zone you're bound for (`to`) to its flight master. */
@@ -88,6 +90,7 @@ export interface Enemy {
   lockT?: number; // interrupted: s till it can cast again (it fights in melee meanwhile)
   named?: string; // a Wanted quest's outlaw (QuestDef.outlaw, WANTED): his own name; tougher, at his landmark with a guard
   torch?: true; // holds a lit torch (drawn in his off hand)
+  weak?: true; // one of the opening's swarm (OPENING)
   rare?: string; // a rare elite (RARE): its own name; tougher, a silver frame, always a blue, likelier an epic
   fought?: Vec; // where you stood when you last hurt its camp: it gives up the chase only once you're CAMP.leash past it (so kiting it, hitting as you go, is fine)
   onPet?: boolean; // the Hunter's pet bit it (Growl): it fights the pet till the pet falls
@@ -111,7 +114,7 @@ export interface Pet {
 export type Phase = 'fight' | 'dead' | 'ghost'; // (a run goes on, quest after quest, until you quit: fallen ('dead'), you release your spirit and run back to your corpse as a ghost, as WoW)
 
 /** A camp sleeps until you come near, wakes (its enemies rise), and once cleared comes back after a while. */
-export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string }; down?: Record<number, number> } // rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies); down: its killed enemies by slot, and seconds till each comes back (CAMP.respawn, wherever you are)
+export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string }; down?: Record<number, number>; swarm?: true } // swarm: a new character's first pack, big and easy (OPENING); rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies); down: its killed enemies by slot, and seconds till each comes back (CAMP.respawn, wherever you are)
 
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
 export interface Recent { zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldenshire, Elwin Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
@@ -139,6 +142,7 @@ export interface State {
   killsBy: Partial<Record<EnemyType, number>>; // this run's kills by type
   givers: Giver[]; // the quest givers whose quests matter: the quest zone's three, the zone you're in's three, and any whose quest you've taken (how many of its items or kills you have)
   globes?: { id: number; pos: Vec }[]; // Last Stand's health globes lying about (ARPG.globe)
+  opened?: true; // the opening's swarm met (OPENING)
   sets?: number; // Last Stand: sets of three bounties handed in
   bounty?: boolean; // Last Stand's bounties (BOUNTY): a wild zone's three quests are taken as you arrive, each paid as it's done, and a cache once all three are
   questZone: ZoneKind; // the bonus zone (the flight master says): its quests pay QUEST.bonus × XP. Its three givers all done, it moves to another zone
@@ -196,7 +200,7 @@ export type GameEvent =
   | { type: 'petHurt'; damage: number; by: number }
   | { type: 'petDown' } | { type: 'petUp' } // fallen; up again once the fight's over
   | { type: 'tamed'; family: PetFamily }
-  | { type: 'hit'; id: number; damage: number; pos: Vec; heavy: boolean; hitstop: number; kind: HitKind; crit: boolean }
+  | { type: 'hit'; id: number; damage: number; pos: Vec; heavy: boolean; hitstop: number; kind: HitKind; crit: boolean; fury?: true }
   | { type: 'shot'; id: number; kind: Shot['kind']; mine: boolean; ability?: Shot['ability'] }
   | { type: 'shotHit'; kind: Shot['kind']; pos: Vec; ability?: Shot['ability'] }
   | { type: 'miss'; id: number; pos: Vec; how: 'miss' | 'resist' | 'dodge' | 'parry' } // your blow missed (a spell resisted), or dodged or parried by an enemy
@@ -213,6 +217,7 @@ export type GameEvent =
   | { type: 'dodge'; id: number } // you dodged an enemy's blow (or shot)
   | { type: 'sunder'; id: number; pos: Vec } // Sunder Armour cracked an enemy's armour
   | { type: 'overpowerReady' }
+  | { type: 'furyReady' } | { type: 'furyBlow'; pos: Vec; left: number } // the fury full, and each of its blows landing (left: still to come)
   | { type: 'skill'; id: SkillId; pos: Vec; radius?: number; to?: Vec[] } // a later skill landing (skills.ts): round `pos`, or on each of `to`
   | { type: 'falling'; id: SkillId; pos: Vec; radius: number } // one on its way down (SKILL_FALL)
   | { type: 'ground'; id: AbilityId; pos: Vec; radius: number } // a tick of burning ground, or a storm's

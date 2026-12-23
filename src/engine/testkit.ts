@@ -22,7 +22,7 @@ export const clearAround = (c: { x: number; z: number }) => { for (let a = 0; a 
 // (Nor near a landmark: finding one gives XP, and a level-up heals.)
 export const farFromMarks = (c: { x: number; z: number }) => (zone(7).marks ?? []).every(m => Math.hypot(m.x - c.x, m.z - c.z) > m.r + 30);
 export const C3 = [...zone(7).camps].filter(c => !c.boss && farFromMarks(c)).sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z)).find(clearAround)!, CI = C3.id - 1, O = { x: C3.x, z: C3.z };
-export const packed = (list: EnemyType[]) => list.flatMap(t => Array<EnemyType>(packSize(t)).fill(t)); // (Last Stand: each camp slot a pack)
+export const packed = (list: EnemyType[], level = 1) => list.flatMap(t => Array<EnemyType>(packSize(t, level)).fill(t)); // (Last Stand: each camp slot a pack)
 export function arena(...placed: [EnemyType, number, number][]): State {
   const s = newGame(1);
   s.recent.places = { [zone(s.worldSeed).kind]: placesOf(zone(s.worldSeed)).map((_, k) => k) }; // (the zone explored: no discovery XP unless a test wants it)

@@ -1,6 +1,6 @@
 import { baked } from './bake';
 import { dress } from './gearLook';
-import { isCaster, type ClassId, type GearSlot, type Item, type Style } from '../engine/loot';
+import { isRanged, isCaster, type ClassId, type GearSlot, type Item, type Style } from '../engine/loot';
 // Draws the game: interpolates positions between ticks, picks each model's animation from its state (attacks are
 // scrubbed frame-exactly to the combat timings), shows wind-up telegraphs, and turns events into hits you can feel.
 import * as THREE from 'three';
@@ -265,6 +265,7 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId>, Ways> = {
   rimefiend: { idle: 'Idle', run: 'Walk', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.7 },
   orc: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   orccaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  zhevra: { idle: 'Idle', run: 'Gallop', walk: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   stag: { idle: 'Idle', run: 'Gallop', walk: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 }, // (pacing at a walk: a gallop read as a charge, Steve)
   fox: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   raptor: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 },
@@ -1214,6 +1215,7 @@ export class View {
       a.kind === 'swing' && a.with === 'heroic' ? 0xff2a18 : a.kind === 'swing' && a.with === 'cleave' ? 0x3cff70 : null); // (Heroic Strike red, Cleave green)
     this.drawLoot(cur, realDt);
     this.drawHearth(px, pz, realDt);
+    if (cur.player.furyN && cur.phase === 'fight' && Math.random() < realDt * 9) this.fx.embers(px, pz, 0.6, 2, FURY_FIRE); // (the fury burning)
     this.drawShots(prev, cur, alpha, realDt);
     this.playerFlash = Math.max(0, this.playerFlash - realDt);
     flash(this.player, this.playerFlash > 0 ? 0.9 : 0, 0xff2020);
@@ -1744,7 +1746,7 @@ export class View {
           // WoW's numbers over the target: white for a plain auto attack (swing or shot), yellow for an ability or spell,
           // smaller for a bleed's tick; a crit the same colour, much bigger, slammed in then held before it rises.
           const auto = (e.kind === 'strike' && !isCaster(this.cls)) || e.kind === 'thorns';
-          this.fx.text(where, String(e.damage), `dmg${auto ? '' : ' yel'}${e.kind === 'bleed' ? ' dot' : ''}${e.crit ? ' crit' : ''}`, v?.bar);
+          this.fx.text(where, String(e.damage), e.fury ? `dmg fury${e.hitstop ? ' big' : ''}` : `dmg${auto ? '' : ' yel'}${e.kind === 'bleed' ? ' dot' : ''}${e.crit ? ' crit' : ''}`, v?.bar);
           if (e.kind === 'charge') { this.fx.ring(at(p.pos.x, p.pos.z), 1.6, 0xffe0a0, 0.35, 0.18); if (this.cls !== 'paladin') sfx.chargeHit(); } // (Hammer of Justice: its landing is the hammer's own sound)
           else if (e.kind !== 'strike' || !isCaster(this.cls)) sfx.hit(e.heavy, e.kind === 'strike' && this.cls === 'archer' ? 0.6 : 1); // (a spell's landing is its own sound; an arrow's bites softer)
           this.fx.kick(e.kind === 'overpower' ? 0.75 : e.heavy ? 0.4 : 0.18);
@@ -1776,6 +1778,20 @@ export class View {
           const v = this.enemies.get(e.id);
           sfx.blocked(); this.fx.text(at(e.pos.x, e.pos.z, 0.3), 'Sunder', 'parry'); this.fx.ring(at(e.pos.x, e.pos.z, -0.9), 1.2, 0x9ab0c8, 0.3, 0.14); buzz(8);
           if (v) v.flashT = 0.06;
+          break;
+        }
+        case 'furyReady': { // the fury full: fire bursts up round him
+          const q = this.player.root.position;
+          this.fx.text(at(q.x, q.z, 0.6), 'Fury!', 'furycry'); this.fx.ring(at(q.x, q.z), 2.2, FURY_FIRE, 0.5, 0.3); this.fx.embers(q.x, q.z, 1.1, 26, FURY_FIRE);
+          sfx.furyReady(); buzz([15, 40, 35]);
+          break;
+        }
+        case 'furyBlow': { // one of its blows: a great fiery sweep (or a bolt bursting), the ground scorched under it
+          const q = this.player.root.position, f = Math.atan2(e.pos.x - q.x, e.pos.z - q.z);
+          if (!isRanged(this.cls)) this.fx.slash(at(q.x, q.z, 0), f, 3, 3.3, FURY_FIRE, (Math.random() - 0.5) * 0.3);
+          this.fx.ring(at(e.pos.x, e.pos.z), 2, FURY_FIRE, 0.4, 0.3); this.fx.scorch(e.pos.x, e.pos.z, 1.3, FURY_FIRE);
+          this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.9), new THREE.Vector3(e.pos.x - q.x, 0, e.pos.z - q.z).normalize(), 20, 0xffb050);
+          this.fx.kick(0.65); sfx.furyBlow(); buzz(40);
           break;
         }
         case 'overpowerReady': this.fx.text(at(p.pos.x, p.pos.z, 0.4), CLASS_UI[this.cls].proc, 'parry'); buzz(10); break;
@@ -1963,7 +1979,7 @@ export class View {
       if (sh.fall !== undefined) continue; // (Rain of Fire's: meteors.ts)
       seen.add(sh.id);
       let o = this.shots.get(sh.id);
-      if (!o) { o = this.makeShot(sh); this.shots.set(sh.id, o); this.scene.add(o); }
+      if (!o) { o = this.makeShot(sh); if (sh.fury) this.makeFurious(o); this.shots.set(sh.id, o); this.scene.add(o); }
       const p0 = prev.shots.find(x => x.id === sh.id) ?? sh;
       o.position.set(p0.pos.x + (sh.pos.x - p0.pos.x) * alpha, 1.1, p0.pos.z + (sh.pos.z - p0.pos.z) * alpha);
       o.rotation.y = Math.atan2(sh.vel.x, sh.vel.z);
@@ -1975,6 +1991,11 @@ export class View {
     for (const [id, o] of this.shots) if (!seen.has(id)) { this.scene.remove(o); this.shots.delete(id); }
   }
 
+  /** One of the fury's shots: bigger, in a ball of fire. */
+  private makeFurious(o: THREE.Object3D) {
+    const fire = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 8), new THREE.MeshBasicMaterial({ color: FURY_FIRE, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
+    o.add(fire); o.scale.multiplyScalar(1.6); o.userData.glow = FURY_FIRE;
+  }
   private makeShot(sh: Shot): THREE.Object3D {
     if (sh.kind === 'spell') { // (the Mage's: Shoot's arcane bolt, or her spell's, by the Archer move it works as)
       const look = SPELL_LOOKS[this.cls] ?? SPELL_LOOK, sk = skillOf(sh.ability ?? ''), [colour, core, size] = sk ? [skillColour(sh.ability!), 0xffffff, (sk.damage ?? 0) >= 2 ? 1.6 : 1.1] : look[sh.ability ?? 'shoot'] ?? look.shoot!, g = new THREE.Group(); g.userData.glow = colour;
@@ -2341,6 +2362,9 @@ export class View {
     }
   }
 }
+
+/** The fury's fire. */
+const FURY_FIRE = 0xff7a1e;
 
 /** The kinds of mob the quests you have on here ask for (none while the Chieftain's up: he alone). */
 export const questWanted = (s: State): string[] => s.boss === null ? s.givers.filter(g => g.status === 'taken' && g.where === zone(s.worldSeed).kind).flatMap(g => { const q = QUESTS.find(o => o.id === g.quest); return q && killQuest(q) ? q.from : []; }) : []; // (only quests whose mobs you kill or loot: not the camp mobs by a gather or use quest's things, Steve 2026-12-18)

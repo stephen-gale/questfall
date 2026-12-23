@@ -65,6 +65,8 @@ each decision is in `docs/design.md`.
 23. **Only mobs rebuilt WoW-style** (their `docs/mobs.csv` row is done) live in camps (2026-12-14).
 24. **Each mob kind lives where its WoW counterpart does**, wherever that is (`scripts/wow-maps/kinds.py` tells
     WoW's mobs from ours; 2026-12-23).
+    **No two kinds that look alike in one zone** (Steve 2026-12-23): kinds sharing a model may share a zone only if their
+    colours tell them apart at a glance, side by side in game.
 25. **Pockets, not scatter**: each kind lives in one named area round its landmark, as lone wanderers spread out, not
     packs (2026-12-16/18). A third to a half of the map is quiet ground with only a few wildlife (2026-12-17).
 26. **Danger rises with distance from the settlement**: tier 0 beside it, up to 3 far out; the boss's lair far out

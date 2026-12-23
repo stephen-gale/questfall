@@ -143,7 +143,8 @@ describe('the world', () => {
     const c = near(s, id, 20);
     let r = run(s, 1);
     expect(r.events.some(e => e.type === 'campWoke')).toBe(true);
-    expect(r.s.enemies.map(e => e.type)).toEqual(packed(c.enemies));
+    expect(r.s.enemies).toHaveLength(packed(c.enemies).length);
+    for (const e of r.s.enemies) expect(mixOf(zone(s.worldSeed), c.enemies[e.slot!])).toContain(e.type); // (each pack one kind and its variants)
     r = run(r.s, secs(2.5));
     expect(r.s.enemies.every(e => e.state === 'idle')).toBe(true);
     s = r.s; s.player.pos = { x: c.x, z: c.z + CAMP.aggro - 2.5 };
