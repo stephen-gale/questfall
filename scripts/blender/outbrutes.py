@@ -93,11 +93,11 @@ def rockflayer():
 
 
 def fungalgiant():
-    m = Man(KK, OUT, 'Fungal', leg=1.35, sh=0.42, arm=1.35, w=1.4, ak=1.25, lk=1.3, hk=1.3, fk=1.35, bend={'spine': 8, 'chest': 16, 'head': -8}, hump=1.4, wide=1.35, waist=0.8)
+    m = Man(KK, OUT, 'Fungal', leg=1.95, sh=0.46, arm=1.6, w=1.4, ak=1.25, lk=1.4, hk=1.35, fk=1.5, bend={'spine': 10, 'chest': 26, 'head': -16}, hump=1.5, wide=1.6, waist=0.62)
     def sculpt(hb):       # the cap: long, ridged and pointed, sunk between the shoulders
-        hb(0, 0.14, 0.12, 0.22, 1.1, 1.2, 0.95); hb(0, -0.02, 0.08, 0.2, 1.15, 1.1, 1.0); hb(0, -0.15, -0.04, 0.14, 1.1, 1.0, 1.1); hb(0, -0.2, -0.16, 0.08, 1.0, 0.9, 1.3); hb(0, 0.32, 0.08, 0.14, 1, 1.2, 0.8)
+        hb(0, 0.14, 0.12, 0.22, 1.1, 1.2, 0.95); hb(0, -0.02, 0.08, 0.2, 1.15, 1.1, 1.0); hb(0, -0.17, -0.05, 0.135, 1.05, 1.1, 1.1); hb(0, -0.27, -0.16, 0.08, 1.0, 1.0, 1.4); hb(0, -0.31, -0.27, 0.045, 1, 1, 1.3); hb(0, 0.32, 0.08, 0.14, 1, 1.2, 0.8)
         for s in (1, -1): hb(0.13 * s, -0.14, 0.02, 0.06, 1.0, 1.3, 0.6)
-    m.head((0, -0.18, 0.12), sculpt, 1.15); hp, tg, HC = m.hp, m.tg, m.HC
+    m.head((0, -0.24, 0.08), sculpt, 1.25); hp, tg, HC = m.hp, m.tg, m.HC
     m.eyes(0.1, -0.03, (0.034, 0.016, 0.018), -0.4)
     for k in range(8): u = (k - 3.5) / 3.5; p = K.hit(m.htree, hp(0.1 * u, -3, -0.17 + 0.03 * abs(u)), V((0, 1, 0)))[0]; p and tg(p + V((0, 0.01, 0)), (0, -0.25, -1), 0.16 - 0.04 * abs(u), 0.022, BONE, rings=5, bend=V((0, 1, 0)), bendk=0.6)
     rr = R
@@ -108,14 +108,13 @@ def fungalgiant():
             if loc: r = rr.uniform(0.045, 0.1); m.ball(loc, (r, r, r * 0.95), GLOW if k % 3 == 0 else FIN, f'upperarm.{x}' if (loc.x * s) > abs(ua.x) - 0.06 else 'chest', g=0.8, seg=9, rings=6)
         m.cuff(f'lowerarm.{x}', 0.05, 1.0, 0.05, 0.17, LEATHER, sides=12, wob=lambda a, t: 1 + 0.12 * math.sin(a * 5))
         for k in range(5): a = math.tau * k / 5 + 0.3; c, d, r = m.on(f'lowerarm.{x}', 0.35); u, w = K.frame(d); q = u * math.cos(a) + w * math.sin(a); tg(c + q * (r + 0.04), -d * 0.7 + q, 0.26, 0.075, LEATHER, f'lowerarm.{x}', flat=0.5, bend=-d, bendk=0.6)
-        for t in (0.25, 0.6): c, d, r = m.on(f'lowerleg.{x}', t); ring(m.bits, c, d, r - 0.02, 0.1, 0.05, LEATHER, f'lowerleg.{x}', bulge=0.03)
-    m.claws(0.46, 0.075, n=4, spread=0.15, droop=0.9); m.toeclaws(0.16, 0.06)
-    for k in range(12): a = math.tau * k / 12; loc, q = m.at(a, m.HP.z + 0.12, m.wtree); loc and tg(loc, (q.x * 0.3, q.y * 0.3, -1), 0.3 + 0.12 * rr.random(), 0.075, LEATHER, 'hips', rings=5, bend=V((0, 0, -1)), bendk=0.4)
+        for t0, w_ in ((0.0, 0.05), (0.28, 0.03)): K.lathe(m.bits, m.on(f'lowerarm.{x}', t0)[0], m.on(f'lowerarm.{x}', t0)[1], [(0, m.on(f'lowerarm.{x}', t0)[2] - 0.01), (0.02, m.on(f'lowerarm.{x}', t0)[2] + w_ + 0.1), (0.13, m.on(f'lowerarm.{x}', t0)[2] + w_ + 0.03)], LEATHER, f'lowerarm.{x}', sides=11, wob=lambda a, t: 1 + 0.16 * math.sin(a * 4))
+    m.claws(0.86, 0.12, n=3, spread=0.16, droop=0.55)
     def paint(b):
         body = b.hide(rgb(24, 32, 70), rgb(74, 98, 168), rgb(140, 170, 216), 3.5) * b.occ; belly = ss(0.24, 0.1, b.ax) * ss(0, 0.5, b.front); body = mix(body, rgb(176, 206, 226), belly * 0.5 * (0.7 + 0.3 * np.sin(b.z * 50)))
-        moss = b.hide(rgb(14, 36, 38), rgb(48, 98, 88), rgb(108, 164, 128), 4.0) * b.occ; legc = mix(moss, body, 0.25); cap = b.hide(rgb(48, 16, 78), rgb(132, 62, 168), rgb(206, 140, 222), 4.0) * b.occ; ridge = 0.5 + 0.5 * np.sin(b.x * 62); cap = cap * (0.78 + 0.26 * ridge); cap = mix(cap, rgb(20, 10, 34), np.exp(-(((b.ax - 0.11) / 0.06) ** 2 + ((b.z - HC.z + 0.035) / 0.04) ** 2)) * ss(0.1, 0.5, b.front) * 0.85)
+        moss = b.hide(rgb(14, 36, 38), rgb(48, 98, 88), rgb(108, 164, 128), 4.0) * b.occ; legc = mix(moss, body, 0.25); bk = b.noise(2.5, 2, 4); legc = legc * (0.8 + 0.22 * ss(-0.7, 0.3, np.sin(b.x * 34 + b.y * 21 + 9 * bk + 2 * np.sin(b.z * 5)))); cap = b.hide(rgb(48, 16, 78), rgb(132, 62, 168), rgb(206, 140, 222), 4.0) * b.occ; ridge = 0.5 + 0.5 * np.sin(b.x * 62); cap = cap * (0.78 + 0.26 * ridge); cap = mix(cap, rgb(20, 10, 34), np.exp(-(((b.ax - 0.11) / 0.06) ** 2 + ((b.z - HC.z + 0.035) / 0.04) ** 2)) * ss(0.1, 0.5, b.front) * 0.85)
         bark = b.hide(rgb(30, 20, 42), rgb(86, 62, 104), rgb(140, 112, 150), 5.0) * b.occ
-        return b.layer(body, ((LEGS, legc), (HEAD, cap), (LEATHER, bark), (CLAW, b.horn(rgb(66, 46, 84), rgb(60, 44, 66), rgb(24, 18, 34))), (BONE, mix(cap, rgb(230, 190, 230), b.g)), (FIN, b.hide(rgb(70, 110, 130), rgb(150, 200, 206), rgb(228, 250, 240), 8.0) * b.occ), (GLOW, mix(rgb(90, 190, 255), rgb(226, 255, 255), ss(-0.3, 0.8, b.up)) * one(b)), (EYE, rgb(255, 196, 70) * one(b))))
+        return b.layer(body, ((LEGS, legc), (HEAD, cap), (LEATHER, bark), (CLAW, b.horn(rgb(66, 46, 84), rgb(60, 44, 66), rgb(24, 18, 34))), (BONE, mix(cap, rgb(230, 190, 230), b.g)), (FIN, b.hide(rgb(70, 110, 130), rgb(150, 200, 206), rgb(228, 250, 240), 8.0) * (0.65 + 0.35 * b.occ)), (GLOW, mix(rgb(90, 190, 255), rgb(226, 255, 255), ss(-0.3, 0.8, b.up)) * one(b)), (EYE, rgb(255, 196, 70) * one(b))))
     m.paint(FORM, paint, glow=[EYE, GLOW])
 
 
@@ -157,36 +156,44 @@ def terrorfiend():
 
 
 def gronn(form):
-    m = Man(KK, OUT, 'Gronn', leg=1.05, sh=0.5, arm=1.55, w=1.6, ak=1.6, lk=1.35, hk=1.6, fk=1.45, bend={'spine': 14, 'chest': 26, 'head': -24}, belly=1.2, hump=2.0, wide=1.5, fingers=3, toes=2)
-    def sculpt(hb):
-        hb(0, 0.05, 0.05, 0.17, 1.05, 1.1, 0.95); hb(0, -0.1, -0.1, 0.15, 1.25, 1.1, 0.7); hb(0, -0.1, 0.1, 0.07, 1.6, 0.8, 0.6); hb(0, -0.14, 0.02, 0.07, 1.1, 0.9, 0.9, neg=True, stiff=3); hb(0, -0.16, -0.05, 0.035)
-        for s in (1, -1): hb(0.14 * s, 0.02, -0.02, 0.06)
-    m.head((0, -0.3, 0.06), sculpt, 1.3, voxel=0.013); hp, tg, HC = m.hp, m.tg, m.HC
-    m.ball(hp(0, -0.12, 0.022), (0.078, 0.05, 0.062), EYE, 'head', g=1, seg=14, rings=9); m.ball(hp(0, -0.183, 0.022), (0.02, 0.012, 0.036), MOUTH, 'head', g=0.0, seg=8, rings=6)
+    m = Man(KK, OUT, 'Gronn', leg=1.6, sh=0.56, arm=1.95, w=1.6, ak=1.6, lk=1.5, hk=1.45, fk=1.6, bend={'spine': 14, 'chest': 34, 'head': -36}, belly=0.5, hump=2.3, wide=1.75, waist=0.62, fingers=3, toes=2)
+    def sculpt(hb):       # a small one-eyed face low between the shoulders: heavy brow, gaping underbite
+        hb(0, 0.05, 0.08, 0.17, 1.05, 1.1, 1.0); hb(0, -0.06, -0.14, 0.15, 1.12, 1.15, 0.8); hb(0, -0.13, -0.22, 0.09, 1.3, 1.0, 0.75); hb(0, -0.14, 0.115, 0.06, 2.0, 0.9, 0.6); hb(0, -0.17, -0.035, 0.038, 1.3, 1, 0.8)
+        hb(0, -0.2, -0.13, 0.075, 1.35, 1.0, 0.75, neg=True, stiff=4); hb(0, -0.17, 0.05, 0.05, 1.2, 0.9, 0.9, neg=True, stiff=3)
+        for s in (1, -1): hb(0.13 * s, -0.02, -0.03, 0.065, 1, 1, 1.2)
+    m.head((0, -0.36, -0.06), sculpt, 1.35, voxel=0.013); hp, tg, HC = m.hp, m.tg, m.HC
+    m.ball(hp(0, -0.12, 0.05), (0.066, 0.046, 0.052), EYE, 'head', g=1, seg=14, rings=9); m.ball(hp(0, -0.158, 0.05), (0.018, 0.012, 0.02), MOUTH, 'head', g=0.0, seg=8, rings=6); m.ball(hp(0, -0.12, -0.13), (0.125, 0.05, 0.075), MOUTH, 'head', g=0.0)
+    for k in range(7): u = (k - 3) / 3; tg(hp(0.085 * u, -0.19 + 0.03 * abs(u), -0.19), (0.05 * u, -0.1, 1), 0.1 + 0.09 * (abs(k - 3) == 2), 0.026, BONE, rings=4); abs(k - 3) < 3 and tg(hp(0.08 * u, -0.17 + 0.03 * abs(u), -0.075), (0, -0.05, -1), 0.085, 0.022, BONE, rings=4)
     for s, x in SIDES:
-        tg(hp(0.15 * s, 0.05, 0.03), (1 * s, 0.35, 0.2), 0.3, 0.06, HEAD, flat=0.4, bend=V((0, 0.3, 0.3)), bendk=0.5); tg(hp(0.11 * s, -0.2, -0.12), (0.35 * s, -0.35, 1), 0.24, 0.045, BONE, rings=6, bend=V((-0.4 * s, 0, 1)), bendk=0.8); tg(hp(0.05 * s, -0.24, -0.11), (0.1 * s, -0.3, 1), 0.11, 0.028, BONE, rings=4)
-        m.cuff(f'lowerarm.{x}', 0.35, 0.98, 0.03, 0.05, LEATHER, sides=15)
-        for t in (0.45, 0.62, 0.8): c, d, r = m.on(f'lowerarm.{x}', t); ring(m.bits, c, d + V((0, 0.15, 0.1)), r + 0.02, 0.07, 0.03, CLOTH, f'lowerarm.{x}', sides=15)
+        tg(hp(0.15 * s, 0.03, 0.06), (1 * s, 0.3, 0.7), 0.26, 0.08, HEAD, flat=0.4, bend=V((0, 0.1, 1)), bendk=0.5)
+        for t0, t1, o0, o1 in ((0.3, 0.5, 0.05, 0.06), (0.47, 0.68, 0.04, 0.07), (0.65, 0.98, 0.035, 0.08)): m.cuff(f'lowerarm.{x}', t0, t1, o0, o1, LEATHER, sides=15, wob=lambda a, t: 1 + 0.03 * math.sin(a * 5 + t0 * 20))
+        for k in range(4):
+            a = math.tau * k / 4 + 0.4; c, d, r = m.on(f'lowerarm.{x}', 0.4); u, w = K.frame(d); q = u * math.cos(a) + w * math.sin(a); c = c + q * (r + 0.07); t_ = V((0, -1, 0)).rotation_difference(q); m.ball(c, (0.085, 0.07, 0.09), BONE, f'lowerarm.{x}', t_, 0.9, 10, 7); e_ = q.cross(d).normalized()
+            m.ball(c + d * 0.085 + q * 0.01, (0.05, 0.045, 0.045), BONE, f'lowerarm.{x}', None, 0.7, 8, 6)
+            for sg in (1, -1): m.ball(c + q * 0.052 + e_ * 0.037 * sg + d * 0.01, 0.028, MOUTH, f'lowerarm.{x}', None, 0, 6, 5)
         c, d, r = m.on(f'lowerarm.{x}', 0.2)
         for k in range(3): tg(c + d * 0.13 * k + V((0, 0.08, r * 0.8)), (0.2 * s, 0.6, 1), 0.3, 0.075, FIN, f'lowerarm.{x}')
-        for t in (0.45, 0.7): c, d, r = m.on(f'lowerleg.{x}', t); ring(m.bits, c, d, r - 0.01, 0.09, 0.03, CLOTH, f'lowerleg.{x}')
+        pass
         for k in range(4): p = K.hit(m.btree, bh(f'upperarm.{x}') + V(((0.02 + 0.11 * k) * s, 0.12, 2)), V((0, 0, -1)))[0]; p and tg(p - V((0, 0, 0.05)), (0.45 * s, 0.35, 1), 0.34 - 0.05 * k, 0.085, FIN, f'upperarm.{x}', bend=V((0, 1, 0)), bendk=0.6)
     for row in range(6):          # the black ridge down the back
         o = m.HD.lerp(m.SP, row / 5.5)
         for u in (-1, 0, 1): p = K.hit(m.btree, o + V((0.17 * u, 2.5, 1.6)), V((0, -2.5, -1.6)))[0]; p and tg(p - V((0, 0.04, 0.03)), (0.3 * u, 0.75, 1), (0.5 if u == 0 else 0.36) * (1 - 0.07 * row), 0.13 if u == 0 else 0.1, FIN, 'chest' if row < 4 else 'spine', bend=V((0, 0.6, -0.8)), bendk=0.7, flat=0.75)
     m.belt(0.16, 0.13, LEATHER, off=-0.01, th=0.06)
-    for k in range(5):
-        a = -0.95 + 0.475 * k; loc, q = m.at(a, m.HP.z + 0.13)
-        if loc: c = loc + q * 0.09; t_ = rot((0, 0, 1), a); m.ball(c, (0.085, 0.085, 0.09), BONE, 'hips', t_, 0.9); m.ball(c + q * 0.03 + V((0, 0, -0.07)), (0.05, 0.05, 0.045), BONE, 'hips', t_, 0.7, 8, 6)
-        if loc: side = V((q.y, -q.x, 0)); [m.ball(c + q * 0.075 + side * 0.034 * sg + V((0, 0, 0.0)), (0.02, 0.02, 0.022), MOUTH, 'hips', None, 0, 6, 5) for sg in (1, -1)]
-    for k in range(14): a = math.tau * k / 14; loc, q = m.at(a, m.HP.z + 0.08, m.wtree); loc and tg(loc, (q.x * 0.35, q.y * 0.35, -1), 0.42, 0.13, LEATHER, 'hips', flat=0.3, rings=5, bend=V((0, 0, -1)), bendk=0.4, profile=lambda t: 1 - t ** 4)
+    loc, q = m.at(0, m.HP.z + 0.13)
+    if loc:
+        c = loc + q * 0.09; m.ball(c, (0.11, 0.09, 0.115), BONE, 'hips', None, 0.9); m.ball(c + q * 0.03 + V((0, 0, -0.09)), (0.065, 0.06, 0.055), BONE, 'hips', None, 0.7, 8, 6)
+        for sg in (1, -1): m.ball(c + q * 0.08 + V((0.042 * sg, 0, 0)), 0.027, MOUTH, 'hips', None, 0, 6, 5)
+    for a0, n_, L in ((0.0, 5, 0.75), (math.pi, 5, 0.65)):       # a ragged loincloth before and behind
+        for k in range(n_): a = a0 + (k - (n_ - 1) / 2) * 0.24; loc, q = m.at(a, m.HP.z + 0.1, m.wtree); loc and tg(loc + q * 0.02, (q.x * 0.1, q.y * 0.2, -1), L - 0.1 * abs(k - 2) - 0.08 * (k % 2), 0.13, LEATHER, 'hips', flat=0.25, rings=6, bend=V((0, 0, -1)), bendk=0.4, profile=lambda t: 1.05 - 0.75 * t ** 3)
     m.toeclaws(0.14, 0.07, n=2, pid=FIN)
     if form == 'grulloc': loc, q = m.at(1.9, m.HP.z + 0.05); c = (loc or m.HP) + q * 0.17 + V((0, 0, -0.12)); m.ball(c, (0.2, 0.2, 0.25), CLOTH, 'hips', None, 0.5, 14, 9, lump=0.25, seed=3); ring(m.bits, c + V((0, 0, 0.2)), V((0, 0, 1)), 0.07, 0.06, 0.04, LEATHER, 'hips', sides=10); tg(c + V((0, 0, 0.22)), (0, 0, 1), 0.16, 0.1, CLOTH, 'hips', profile=lambda t: 0.6 + 0.6 * t, rings=4)
     C = dict(durn=((54, 30, 22), (142, 92, 66), (198, 148, 108)), grulloc=((92, 44, 20), (204, 128, 70), (244, 186, 120)), gronn=((44, 46, 56), (116, 118, 132), (176, 178, 186)))[form]
     def paint(b):
         sk = b.hide(*(rgb(*q) for q in C), 3.0) * b.occ; sk = mix(sk, rgb(*C[0]), ss(0.55, 0.72, b.noise(5.0, 2, 6)) * 0.4); belly = ss(0.32, 0.14, b.ax) * ss(0, 0.5, b.front) * (b.pid == 1)[..., None]; sk = mix(sk, rgb(*C[2]) * (0.8 + 0.2 * b.occ), belly * 0.5); mo = (N.line(b.x, 0.014) + N.line(np.mod(b.z - m.HP.z, 0.17) - 0.085, 0.012) * ss(0.26, 0.15, b.ax)) * belly; sk = mix(sk, rgb(*C[0]), np.clip(mo, 0, 1) * 0.55)
-        hd = mix(sk, rgb(*C[0]) * 0.5, np.exp(-((b.ax / 0.13) ** 2 + ((b.z - HC.z - 0.028) / 0.1) ** 2)) * ss(HC.y - 0.05, HC.y - 0.12, b.y) * 0.6); hd = mix(hd, rgb(50, 14, 14), np.exp(-((b.ax / 0.15) ** 2 + ((b.z - HC.z + 0.1) / 0.016) ** 2)) * ss(0.1, 0.5, b.front) * 0.9)
-        return b.layer(sk, ((HEAD, hd), (FIN, b.horn(rgb(60, 46, 46), rgb(38, 32, 40), rgb(92, 84, 96))), (LEATHER, b.hide(rgb(28, 18, 14), rgb(88, 58, 40), rgb(140, 100, 68), 6.0) * b.occ), (CLOTH, b.hide(rgb(70, 56, 38), rgb(164, 140, 98), rgb(214, 194, 148), 6.0) * b.occ), (BONE, b.horn(rgb(120, 98, 68), rgb(212, 196, 158), rgb(246, 238, 212))), (MOUTH, rgb(24, 8, 8) * one(b)), (EYE, mix(rgb(255, 150, 40), rgb(255, 232, 150), ss(0.0, 0.9, b.up)) * one(b))))
+        sk = mix(sk, rgb(40, 32, 34) * b.occ, ss(0.75, 0.2, b.z) * 0.8); sk = mix(sk, rgb(34, 28, 30) * b.occ, ss(0.42, 0.18, b.ax) * ss(0.25, -0.35, b.front) * ss(m.SP.z, m.CH.z, b.z) * 0.85)
+        ua = bh('upperarm.l'); dx, dz = b.ax - ua.x + 0.02, b.z - ua.z + 0.02; rd = np.sqrt(dx ** 2 + dz ** 2); sp = np.sin(math.tau * rd / 0.13 - np.arctan2(dz, dx)); sk = mix(sk, rgb(*C[0]) * 0.75, ss(0.6, 0.85, sp) * ss(0.36, 0.28, rd) * ss(-0.2, 0.2, b.front) * 0.85)
+        hd = mix(sk, rgb(*C[0]) * 0.55, np.exp(-((b.ax / 0.14) ** 2 + ((b.z - HC.z - 0.07) / 0.09) ** 2)) * ss(HC.y - 0.05, HC.y - 0.12, b.y) * 0.75)
+        return b.layer(sk, ((HEAD, hd), (FIN, b.horn(rgb(60, 46, 46), rgb(38, 32, 40), rgb(92, 84, 96))), (LEATHER, b.hide(rgb(38, 12, 10), rgb(116, 42, 34), rgb(168, 82, 58), 6.0) * b.occ), (CLOTH, b.hide(rgb(90, 56, 24), rgb(206, 140, 60), rgb(214, 194, 148), 6.0) * b.occ), (BONE, b.horn(rgb(120, 98, 68), rgb(212, 196, 158), rgb(246, 238, 212))), (MOUTH, rgb(24, 8, 8) * one(b)), (EYE, mix(rgb(255, 150, 40), rgb(255, 232, 150), ss(0.0, 0.9, b.up)) * one(b))))
     m.paint(FORM, paint)
 
 
