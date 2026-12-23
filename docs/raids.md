@@ -82,3 +82,10 @@ point.
 | Drummer Pell | the Drum Tower, north-west | who never got the order to stop |
 | Old Battery | the Dead Battery, north-east | what roosts where the guns were |
 | **The Castellan** | the Keep | still waiting to be relieved |
+
+## Their scenery
+
+Each raid has its own, `dg_<code>_*`, modelled in `scripts/blender/dg_raids.py`: Glassworks `gw`, Hushed Eyrie `he`,
+Unfinished Temple `ut`, Borrowed City `bc`, Holdfast `hf`. A place's set piece is its mark in `scripts/raids/raids.mjs`; what a hall's
+furnished with is the raid's row in `DRESS` (`src/engine/dungeons.ts`). To rebuild only the raids' pieces:
+`python3.11 scripts/blender/dungeonkit.py /tmp/dg gw he ut bc hf && node scripts/dungeons.mjs /tmp/dg dg_gw,dg_he,dg_ut,dg_bc,dg_hf`.
