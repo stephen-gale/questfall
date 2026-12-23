@@ -4,7 +4,7 @@
 // In the forest, anything in a chunk can walk straight to any path point in that chunk (ridges and the areas' walls
 // only run along chunk borders), and the paths join the chunks; inside an area, the way is a walk over its open cells,
 // and its passages join it to the trails that end at its mouths.
-import { CELL, CHUNKS, WORLD, dungeonAt, standable, type Cave, type Zone } from './world';
+import { CELL, CHUNKS, WORLD, dungeonAt, obstaclesNear, standable, type Cave, type Zone } from './world';
 import type { Vec } from './types';
 
 interface Graph { pts: Vec[]; adj: [number, number][][]; byChunk: Map<string, number[]>; ends: Map<Cave, number[]> }
@@ -124,7 +124,7 @@ export function route(z: Zone, from: Vec, targets: Vec[]): { target: Vec; way: V
     const there = areaAt(z, t);
     // Straight there (same chunk of forest, or the same area over its cells)...
     if (!here && !there && sameChunk(from, t)) { const d = dist(from, t); if (!out || d < out.d) out = { target: t, way: [t], d }; continue; }
-    if (here && there === here) { const w = walk!(t); if (w && (!out || w.d < out.d)) out = { target: t, way: w.way.slice(1), d: w.d }; continue; }
+    if (here && there === here) { const w = walk!(t); if (w && (!out || w.d < out.d)) out = { target: t, way: w.way.length > 1 ? w.way.slice(1) : w.way, d: w.d }; continue; }
     // ...or over the graph to one of its anchors.
     for (const a of anchors(z, g, t)) {
       const d0 = best.get(a.n);
@@ -169,4 +169,43 @@ export function detour(z: Zone, from: Vec, to: Vec): Vec {
   }
   for (let k = best; k >= 0 && k !== start; k = prev[k]) if (clear(z, from, at(k))) return at(k);
   return to;
+}
+
+// The city: no areas or paths worth following, only its houses, walls and trees to go round. A grid of where a body fits.
+const TOWN_STEP = 0.75, TOWN_BODY = 0.55; // (m between its points; a body and a hand's width)
+interface TownGrid { x0: number; z0: number; w: number; h: number; open: Uint8Array }
+const townGrids = new WeakMap<Zone, TownGrid>();
+function townGrid(z: Zone, seed: number): TownGrid {
+  const hit = townGrids.get(z); if (hit) return hit;
+  const b = z.bounds!, w = Math.ceil((b.x1 - b.x0) / TOWN_STEP) + 1, h = Math.ceil((b.z1 - b.z0) / TOWN_STEP) + 1, open = new Uint8Array(w * h);
+  for (let k = 0; k < w * h; k++) { const x = b.x0 + k % w * TOWN_STEP, y = b.z0 + Math.floor(k / w) * TOWN_STEP; open[k] = +obstaclesNear(seed, x, y).every(o => Math.hypot(o.x - x, o.z - y) > o.r + TOWN_BODY); }
+  const g = { x0: b.x0, z0: b.z0, w, h, open };
+  townGrids.set(z, g);
+  return g;
+}
+/** The way through the city to the nearest of some targets, round its houses: the target, and where to head for now (the
+ *  furthest point of the way in plain sight, `ahead` m off at most). Null if there's no way to any. */
+export function townWay(z: Zone, seed: number, from: Vec, targets: Vec[], ahead: number): { at: Vec; target: Vec } | null {
+  const g = townGrid(z, seed), at = (k: number): Vec => ({ x: g.x0 + k % g.w * TOWN_STEP, z: g.z0 + Math.floor(k / g.w) * TOWN_STEP });
+  /** The open point nearest a place (its own, or just by it: a door is in its house's wall). */
+  const by = (p: Vec) => { const cx = Math.round((p.x - g.x0) / TOWN_STEP), cz = Math.round((p.z - g.z0) / TOWN_STEP); let best = -1, bd = Infinity;
+    for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) { const x = cx + i, y = cz + j; if (x < 0 || y < 0 || x >= g.w || y >= g.h || !g.open[y * g.w + x]) continue; const d = dist(at(y * g.w + x), p); if (d < bd) { bd = d; best = y * g.w + x; } }
+    return best; };
+  const start = by(from), ends = new Map(targets.map(t => [by(t), t] as const)); ends.delete(-1);
+  if (start < 0 || !ends.size) return null;
+  const prev = new Int32Array(g.w * g.h).fill(-2), todo = [start]; prev[start] = -1;
+  let end = -1;
+  for (let i = 0; i < todo.length && end < 0; i++) {
+    const k = todo[i], x = k % g.w, y = Math.floor(k / g.w);
+    if (ends.has(k)) { end = k; break; }
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dz, n = ny * g.w + nx; if (nx >= 0 && ny >= 0 && nx < g.w && ny < g.h && g.open[n] && prev[n] === -2) { prev[n] = k; todo.push(n); } }
+  }
+  if (end < 0) return null;
+  const free = (p: Vec) => { const k = Math.round((p.z - g.z0) / TOWN_STEP) * g.w + Math.round((p.x - g.x0) / TOWN_STEP); return !!g.open[k]; };
+  const seen = (to: Vec) => { const n = Math.ceil(dist(from, to) / 0.4); for (let k = 1; k <= n; k++) if (dist(from, to) * k / n > 1 && !free({ x: from.x + (to.x - from.x) * k / n, z: from.z + (to.z - from.z) * k / n })) return false; return true; };
+  const target = ends.get(end)!;
+  if (dist(from, target) <= ahead && seen(at(end))) return { at: { ...target }, target: { ...target } };
+  let head = at(start);
+  for (let k = end; k >= 0 && k !== start; k = prev[k]) if (dist(from, at(k)) <= ahead && seen(at(k))) { head = at(k); break; }
+  return { at: head, target: { ...target } };
 }

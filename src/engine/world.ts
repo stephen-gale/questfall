@@ -427,6 +427,20 @@ export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: C
       if (!done) fails++;
     }
   }
+  // An area its neighbours crowded out (the plains' worgs had nowhere to stand, though the board still asked for their
+  // pelts: the bot playtest, 2026-12-23): filled too, further out and closer to the others than usual. Last, and with
+  // numbers of its own, so every other camp keeps its spot and id.
+  let s2 = (seed ^ 0x2c1b3c6d) >>> 0;
+  const r2 = () => { let v: number; [v, s2] = rand(s2); return v; };
+  for (const [area, homes] of homesOf) {
+    const mine = out.filter(c => c.area === area);
+    if (homes[0].lone || mine.length > SPREAD.few) continue;
+    for (let n = mine.length, tries = 0; n < SPREAD.count && tries < 600; tries++) {
+      const home = homes[n % homes.length], a = r2() * Math.PI * 2, d = Math.sqrt(r2()) * SPREAD.reach * (1 + tries / 300), p = { x: home.x + Math.cos(a) * d, z: home.z + Math.sin(a) * d };
+      if (!ok(p, home) || out.some(o => Math.hypot(o.x - p.x, o.z - p.z) < SPREAD.gap * 0.55)) continue;
+      out.push({ id: 0, x: p.x, z: p.z, enemies: [home.enemies[n % home.enemies.length]], tier: home.tier, ...(home.cave ? { cave: true } : {}), area }); n++;
+    }
+  }
   return out.map((c, n) => ({ ...c, id: n + 1 }));
 }
 
@@ -474,6 +488,13 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   if (cave.farm) farmFields(seed, cave, [lair, yard], siteCells, siteClear);
   // (Murlocs only by the water: Steve, 2026-12-17.)
   const shore = shoreOf(cave);
+  // (A water-side area with no shore in reach of any of its spots: they move to the nearest shore, a few cells apart.)
+  for (const area of new Set(camps.map(c => c.area))) {
+    const mine = camps.filter(c => c.area === area), cells = [...shore].map(k => { const [cx, cz] = k.split(',').map(Number); return { k, x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL }; });
+    if (!mine[0].enemies.some(e => BY_WATER.includes(e)) || mine.some(c => cells.filter(q => cave.open.has(q.k) && Math.hypot(q.x - c.x, q.z - c.z) < SPREAD.reach).length > 12)) continue;
+    const free = cells.filter(q => cave.open.has(q.k) && !cave.water.has(q.k) && !cave.lava.has(q.k) && !cave.road?.has(q.k) && !siteClear.has(q.k) && !nearYard(yard, q) && !nearPass(q));
+    for (const c of mine) { const to = free.filter(q => mine.every(o => o === c || Math.hypot(o.x - q.x, o.z - q.z) > 3 * CELL)).reduce<Vec | null>((b, q) => (!b || Math.hypot(q.x - c.x, q.z - c.z) < Math.hypot(b.x - c.x, b.z - c.z) ? q : b), null); if (to) { c.x = to.x; c.z = to.z; } }
+  }
   // How far each cell round a spot is on foot (m), out to SPREAD.walk (Infinity past it).
   const bx = L.box.cx0 - 1, bz = L.box.cz0 - 1, bw = L.box.cx1 - bx + 2, bh = L.box.cz1 - bz + 2, dry = new Uint8Array(bw * bh);
   for (const k of cave.open) { const [cx, cz] = k.split(',').map(Number); if (cx > bx && cz > bz && cx < bx + bw - 1 && cz < bz + bh - 1 && !cave.lava.has(k)) dry[(cz - bz) * bw + cx - bx] = 1; }
