@@ -201,12 +201,12 @@ else:
         for q in (-0.1, 0, 0.1): ball((f.x + 0.02 * s + q, f.y - 0.335, 0.075), 0.026, BRASS, f'foot.{x}', 6, 4, g=1)
 
 obj = P.build(); print('TRIS', K.tris(obj)); K.POS = 0.16
-def paint(B):
+def paint(B, coat=None):
     pid, g, pos, nrm, ao = B['pid'], B['grad'][..., None], B['pos'], B['nrm'], B['ao'][..., None]
     up = nrm[..., 2:3]; n1 = fbm(pos, 4.0, 3, 1)[..., None]; n2 = fbm(pos, 14.0, 2, 2)[..., None]; n3 = fbm(pos * np.array([4, 4, 0.7], np.float32), 6.0, 2, 3)[..., None]
     lit = np.clip(0.42 + 0.3 * up + (n3 - 0.5) * 0.5 + (g - 0.5) * 0.35, 0, 1) * (0.45 + 0.55 * ss(0.05, 0.9, ao))
     ramp = lambda d, m, l: np.where(lit < 0.5, mix(d, m, ss(0, 0.5, lit)), mix(m, l, ss(0.5, 1.0, lit)))
-    hull = {'gnometank': (rgb(22, 62, 20), rgb(78, 150, 40), rgb(186, 224, 96)), 'gnomestrider': (rgb(84, 14, 12), rgb(190, 46, 28), rgb(255, 136, 84)), 'gnomebot': (rgb(24, 28, 42), rgb(78, 88, 108), rgb(158, 170, 184))}[FORM]
+    hull = {'gnometank': (rgb(22, 62, 20), rgb(78, 150, 40), rgb(186, 224, 96)), 'gnomestrider': (rgb(84, 14, 12), rgb(190, 46, 28), rgb(255, 136, 84)), 'gnomebot': (rgb(24, 28, 42), rgb(78, 88, 108), rgb(158, 170, 184))}[FORM] if coat is None else coat
     steel = ramp(rgb(28, 32, 42), rgb(86, 94, 108), rgb(176, 186, 194)); body = ramp(*hull)
     rust = rgb(126, 66, 32); body = mix(body, steel, ss(0.66, 0.74, n2 * 0.7 + (g - 0.5) * 0.3 + 0.12) * 0.8); body = mix(body, rust * (0.7 + 0.6 * n1), ss(0.58, 0.72, n1) * 0.4 * ss(0.95, 0.4, ao) + ss(0.62, 0.75, n1) * 0.22)
     steel = mix(steel, rust, ss(0.58, 0.75, n1) * 0.45); col = body
@@ -214,7 +214,10 @@ def paint(B):
                  (SKIN, ramp(rgb(48, 80, 26), rgb(134, 170, 66), rgb(214, 232, 130))), (PIPE, ramp(rgb(62, 60, 66), rgb(140, 138, 138), rgb(208, 204, 194))), (TRIM, ramp(rgb(120, 52, 8), rgb(234, 126, 26), rgb(255, 206, 104))), (CLOTH, ramp(rgb(58, 34, 22), rgb(136, 84, 50), rgb(204, 150, 96)))):
         col = np.where((pid == k)[..., None], c * np.ones_like(col), col)
     return col
-K.save_tex(paint(K.bake([obj])), f'{OUT}/{FORM}_texture.png')
+BAKED = K.bake([obj]); K.save_tex(paint(BAKED), f'{OUT}/{FORM}_texture.png')
+if FORM == 'gnomestrider':  # (the mechanostriders you ride: scripts/blender/mounts.py)
+    for k, c in {'blue': (rgb(14, 34, 92), rgb(38, 98, 196), rgb(140, 198, 250)), 'green': (rgb(14, 58, 24), rgb(46, 146, 58), rgb(166, 230, 120)), 'white': (rgb(120, 122, 132), rgb(214, 216, 220), rgb(252, 252, 250)),
+                 'yellow': (rgb(112, 74, 8), rgb(226, 178, 34), rgb(255, 238, 130)), 'bare': (rgb(52, 40, 34), rgb(124, 102, 88), rgb(196, 176, 154))}.items(): K.save_tex(paint(BAKED, c), f'{OUT}/mount-strider-{k}.png', 512)
 K.materials(FORM, [obj], f'{OUT}/{FORM}_texture.png', {'': ([i for i in range(1, 16) if i != LAMP], 0, None), '_glow': ([LAMP], 0.9, None)})
 K.strip_attrs([obj])
 if CLIPS:
