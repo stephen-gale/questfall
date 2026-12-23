@@ -13,8 +13,8 @@ import type { ZoneExit } from '../engine/maps';
 import { bearing, inbound, zoneRect } from '../engine/sim';
 import { RIFT, ARPG, FLIGHT, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
-import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesOf, type GuardianId, type MoveLook } from '../engine/guardians';
-import { flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
+import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type MoveLook } from '../engine/guardians';
+import { LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
 import { CELL, campFire, cellProps, tarOf, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type ZoneKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import { QUESTS, con, killQuest, type Con } from '../engine/talents';
@@ -1163,9 +1163,10 @@ export class View {
 
   private addEnemy(e: Enemy): EnemyView {
     const fig = enemyFigure(e.type, coatOf(e));
+    if (e.lead) fig.body.scale.multiplyScalar(LEADER.size); // (a pack's leader)
     if (e.rare) fig.body.scale.multiplyScalar(RARE.size); // (a rare elite: drawn bigger)
     if (e.named) fig.body.scale.multiplyScalar(WANTED.size); // (a Wanted outlaw: a little bigger)
-    fig.body.userData.grown = (e.rare ? RARE.size : 1) * (e.named ? WANTED.size : 1);
+    fig.body.userData.grown = (e.rare ? RARE.size : e.lead ? LEADER.size : 1) * (e.named ? WANTED.size : 1);
     if (e.torch || (TORCHBEARERS.has(e.type) && e.id % 3 === 0)) this.torchIn(fig); // (the outlaws: one in three carries a torch)
     markMob(fig.materials); // (lit apart from the world, so it stands out: gfx.ts STANDOUT)
     outline(fig.body); // (a thin dark outline, so it stands out from the ground: gfx.ts STANDOUT)
@@ -1556,7 +1557,7 @@ export class View {
 
   /** The ground a guardian's area move will take: a circle round him in its colour, filling up as it comes. */
   private novaZone(v: EnemyView, e: Enemy, x: number, z: number) {
-    const m = e.state === 'windup' && e.move !== undefined ? movesOf(e.type)?.[e.move] : undefined;
+    const m = e.state === 'windup' && e.move !== undefined ? movesFor(e)?.[e.move] : undefined;
     if (v.nova) v.nova.ring.visible = m?.kind === 'nova';
     if (m?.kind !== 'nova') return;
     if (v.nova?.move !== e.move) {
@@ -1564,6 +1565,7 @@ export class View {
       const disc = (opacity: number) => { const g = new THREE.CircleGeometry(m.radius, 40); g.rotateX(-Math.PI / 2); return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: MOVE_COLOURS[m.look], transparent: true, opacity, depthWrite: false })); };
       const ring = new THREE.Group(), fill = disc(0.34);
       ring.add(disc(0.2), fill); this.scene.add(ring);
+      const rim = new THREE.RingGeometry(m.radius - 0.1, m.radius, 48); rim.rotateX(-Math.PI / 2); ring.add(new THREE.Mesh(rim, new THREE.MeshBasicMaterial({ color: MOVE_COLOURS[m.look], transparent: true, opacity: 0.85, depthWrite: false }))); // (its edge, so you see where to stand)
       v.nova = { ring, fill, move: e.move! };
     }
     v.nova!.ring.position.set(x, 0.035, z);
@@ -2040,7 +2042,7 @@ export class View {
         case 'bossRises': sfx.bossRises(); buzz([80, 60, 120]); this.fx.kick(0.6); this.fx.ring(at(e.pos.x, e.pos.z), 3, 0x8a2aff, 1, 0.3); break;
         case 'move': {
           // A guardian's signature move: its name over him as it begins (a cast's is on its cast bar), and what it does as it lands.
-          const k = s.enemies.find(x => x.id === e.id), m = k && movesOf(k.type)?.[e.move];
+          const k = s.enemies.find(x => x.id === e.id), m = k && movesFor(k)?.[e.move];
           if (!k || !m) break;
           const c = MOVE_COLOURS[m.look], here = at(k.pos.x, k.pos.z);
           if (e.at === 'start') {

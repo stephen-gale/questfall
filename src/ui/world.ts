@@ -9,6 +9,7 @@ import { cutFloor, hallBits } from './halls';
 import { shadePool, shadesOf } from './shade';
 import { lampOf, type Lamp } from './light';
 import { inTown, SIDE_OUT, type Town } from '../engine/town';
+import { repainted, SETTLE_PAINT, type Paint, type SettleStyle } from '../engine/settlements';
 import type { Vec } from '../engine/types';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -207,6 +208,29 @@ function swapMap(name: string, like: THREE.Texture | null) {
   return t;
 }
 
+/** The town pack's palette repainted for a settlement (SETTLE_PAINT): one picture all its buildings share, in blocks of
+ *  one colour shaded from light down to dark. Each block a style recolours keeps its own shading. Where they are, in
+ *  sixteenths of the picture: x, y, across, down. */
+const BLOCKS: Record<keyof Paint, [number, number, number, number]> = { roof: [0, 12, 2, 4], plaster: [2, 0, 2, 4], stone: [4, 0, 2, 4], wood: [12, 0, 2, 4] };
+const palettes = new Map<SettleStyle, THREE.Texture>();
+function repaint(style: SettleStyle, like: THREE.Texture): THREE.Texture {
+  let t = palettes.get(style);
+  if (t) return t;
+  const img = like.image as HTMLImageElement | ImageBitmap, c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const g = c.getContext('2d', { willReadFrequently: true })!, k = img.width / 16;
+  g.drawImage(img, 0, 0);
+  for (const [part, hex] of Object.entries(SETTLE_PAINT[style]) as [keyof Paint, number][]) {
+    const [bx, by, bw, bh] = BLOCKS[part], px = g.getImageData(bx * k, by * k, bw * k, bh * k), d = px.data, to = [hex >> 16, (hex >> 8) & 255, hex & 255];
+    const lum = (i: number) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+    let mean = 0; for (let i = 0; i < d.length; i += 4) mean += lum(i) / (d.length / 4);
+    for (let i = 0; i < d.length; i += 4) { const f = Math.max(0.55, Math.min(1.3, 0.35 + 0.65 * lum(i) / mean)); for (let j = 0; j < 3; j++) d[i + j] = Math.min(255, to[j] * f); }
+    g.putImageData(px, bx * k, by * k);
+  }
+  t = like.clone(); t.source = new THREE.Source(c); t.needsUpdate = true;
+  palettes.set(style, t);
+  return t;
+}
+
 /** A hall's tiles lit as one level floor (their own chamfers showed as a pattern of eight-sided shapes across the flagstones painted on them). */
 const levelled = new WeakSet<THREE.BufferGeometry>();
 function levelTile(g: THREE.BufferGeometry) {
@@ -224,7 +248,9 @@ const TALL = 'tall_', LIFT_AT = 0.3, LIFT_BY = 2.3;
 /** The kind a grown tree was before it grew. */
 const bare = (kind: string) => (kind.startsWith(TALL) ? kind.slice(TALL.length) : kind);
 /** A kind's alias (a grown tree: its own kind's, with its trunk lifted). */
-function aliasOf(kind: string): ((typeof ALIAS)[string] & { lift?: boolean }) | undefined {
+function aliasOf(kind: string): ((typeof ALIAS)[string] & { lift?: boolean; style?: SettleStyle }) | undefined {
+  const own = repainted(kind);
+  if (own) return own;
   if (!kind.startsWith(TALL)) return ALIAS[kind];
   const b = bare(kind);
   return { ...(ALIAS[b] ?? { file: b }), lift: true };
@@ -271,6 +297,8 @@ function parts(kind: string, g: GLTF) {
       if (own) c.setRGB(...own); else if (al.mul) c.setRGB(c.r * al.mul[0], c.g * al.mul[1], c.b * al.mul[2]);
       const map = al.maps?.[material.name];
       if (map) (material as THREE.MeshStandardMaterial).map = swapMap(map, (material as THREE.MeshStandardMaterial).map);
+      const sheet = (material as THREE.MeshStandardMaterial).map;
+      if (al.style && sheet) (material as THREE.MeshStandardMaterial).map = repaint(al.style, sheet);
       const glow = al.glow?.[material.name];
       if (glow) (material as THREE.MeshStandardMaterial).emissive.setRGB(...glow);
     }

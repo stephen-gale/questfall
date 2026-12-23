@@ -10,7 +10,7 @@ their maps, names, bosses and stories are traced from nothing, and are to stay t
   `captain` has neither, and stands where `captains` in the plan puts him. He leaves `CAPTAIN.drops` blues, stays down till
   you next come in, and fills `CAPTAIN.rift` of a rift's bar.
 - **Where they come up:** the quest board offers them from level 60; any rift can have one as a floor.
-- **A new one** also needs its place in `KINDS` (world.ts, on the end), `ZONE_LEVEL`, `WORLD_AT`, a tone (gfx.ts), an icon in
+- **A new one** also needs its place in `KINDS` (world.ts, on the end), `ZONE_LEVEL`, `WORLD_AT`, a tone (gfx.ts), a camp's style (`SETTLES`, settlements.ts), an icon in
   `public/zones/`, coats (`scripts/guardian_tints.py`, `TINTS` and `HEIGHT` in models.ts), a story line, and rows in
   `docs/mechanics.md`. `src/engine/captains.test.ts` and `maps.test.ts` check it.
 
