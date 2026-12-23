@@ -28,6 +28,7 @@ type OwnMark = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine' | 'loo
   | 'bulwark' | 'longwall' | 'orchold' | 'zeppelin' | 'blackrock' | 'seafort' | 'ruinkeep' | 'manor' | 'islekeep' | 'magetown' | 'monastery' | 'moonbridge'
   | 'elflodge' | 'cursedtower' | 'fallenhero' | 'taurencamp' | 'hidehut' | 'watchers' | 'taurenwell' | 'thornmaw' | 'wailingcave' | 'earthgate' | 'dwarfkings' // (the rest of the zones' named sights, 2026-12-23)
   | 'boatlanding' | 'elfpool' | 'waterfall' | 'homestead' | 'tunnelgate' | 'cabin' | 'trollruin' | 'overlook' // (for the smaller places, several zones each)
+  | 'nexus' | 'utgarde' | 'wyrmrest' | 'naxxramas' | 'ulduar' | 'icecrown' | 'drakaltar' | 'gundrak' | 'crystaltree' | 'greattree' | 'pillarglimmer' | 'pillarsun' | 'pillarmoss' | 'pillarsky' | 'lifeblood' | 'grizzlemaw' | 'scourgewall' | 'wrathgate' | 'gorlochut' | 'vrykulred' | 'vrykulblue' | 'titantemple' | 'makerhall' | 'makerengine' | 'wgtower' | 'siegeshop' | 'tuskarrcamp' | 'taunkacamp' | 'warsonghold' | 'niffelem' | 'wolvarcamp' | 'beastshrine' | 'azureshrine' | 'rubyshrine' | 'quelspire' | 'loglodge' | 'icebattle' // (Northrend's, 2026-12-23)
   | 'mill' | 'tower' | 'stones'; // (Ferallas')
 /** What stands at a place: one of the landmarks below, or a dungeon's own set piece (dungeons.ts), known by its model. */
 export type MarkKind = OwnMark | `dg_${string}`;
@@ -65,6 +66,7 @@ export const MARK_NAMES: Record<OwnMark, string> = {
   islekeep: 'The Island Keep', magetown: 'The Mages\' Hamlet', monastery: 'The Scarlet Abbey', moonbridge: 'The Moon Bridge', elflodge: 'The Elven Lodge', cursedtower: 'The Cursed Tower', fallenhero: 'The Fallen Monument', taurencamp: 'The Oxkin Camp',
   hidehut: 'The Hunter\'s Hut', watchers: 'The Stone Watchers', taurenwell: 'The Water Well', thornmaw: 'The Thorn Maw', wailingcave: 'The Wailing Cave', earthgate: 'The Earthen Gate', dwarfkings: 'The Dwarven Kings', boatlanding: 'The Boat Landing',
   elfpool: 'The Moonlit Pool', waterfall: 'The Waterfall', homestead: 'The Old Homestead', tunnelgate: 'The Tunnel Gate', cabin: 'The Mountain Cabin', trollruin: 'The Troll Ruin', overlook: 'The Overlook',
+  nexus: 'The Floating Spire', utgarde: 'The Horned Keep', wyrmrest: "The Dragons' Tower", naxxramas: 'The Floating Necropolis', ulduar: "The Titans' City", icecrown: 'The Frozen Citadel', drakaltar: "The Animal God's Altar", gundrak: 'The Drakkari Citadel', crystaltree: 'The Crystal Tree', greattree: 'The Great Oak', pillarglimmer: 'The White Pillar', pillarsun: 'The Golden Pillar', pillarmoss: 'The Green Pillar', pillarsky: 'The Blue Pillar', lifeblood: 'The Red Pillar', grizzlemaw: 'The Fallen World Tree', scourgewall: 'The Black Gate', wrathgate: 'The Burning Gate', gorlochut: 'The Bough Huts', vrykulred: 'The Dragon-Prowed Hall', vrykulblue: 'The Frost-Roofed Hall', titantemple: "The Titans' Temple", makerhall: "The Makers' Hall", makerengine: "The Titans' Engine", wgtower: 'The Siege Tower', siegeshop: 'The Siege Workshop', tuskarrcamp: 'The Whalebone Huts', taunkacamp: 'The Winged Totems', warsonghold: 'The Iron Fortress', niffelem: "The Giants' Ice Gate", wolvarcamp: 'The Bone-Spiked Dens', beastshrine: 'The Log Beast', azureshrine: 'The Violet Hollow', rubyshrine: 'The Red-Gold Hollow', quelspire: "The High Elves' Spire", loglodge: "The Trappers' Lodge", icebattle: 'The Frozen Duel',
 };
 /** Each landmark's ground (m: kept clear of the zone's own scenery), how far behind its camp it stands, and the mobs
  *  whose camp it would rather stand behind (any camp will do if none of theirs has room). */
@@ -237,6 +239,44 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   cabin: { r: 8, back: 5.5, mobs: ['bear', 'wolf'] }, // (Brewnall, Misty Pine)
   trollruin: { r: 9, back: 6.5, mobs: ['troll', 'trollaxe', 'trollhexer'] }, // (Stranglethorn's lesser ruins)
   overlook: { r: 9.5, back: 6.5, mobs: ['wolf', 'harpy'] }, // (Gavin's Naze)
+  // Northrend's (scripts/blender/lm_north.py), each after the place named beside it:
+  nexus: { r: 11, back: 7.5, mobs: ['drakonid', 'blackwhelp'] }, // (the Nexus)
+  utgarde: { r: 13, back: 9.0, mobs: ['vrykul'] }, // (Utgarde Keep)
+  wyrmrest: { r: 13, back: 9.0, mobs: ['dragonspawn', 'drakonid'] }, // (Wyrmrest Temple)
+  naxxramas: { r: 12, back: 8.0, mobs: ['geist', 'ghoul', 'nerubian'] }, // (Naxxramas)
+  ulduar: { r: 15, back: 10.0, mobs: ['vrykul', 'magnataur'] }, // (Ulduar)
+  icecrown: { r: 13, back: 9.0, mobs: ['geist', 'valkyr', 'ghoul'] }, // (Icecrown Citadel)
+  drakaltar: { r: 12, back: 8.0, mobs: ['troll', 'trollhexer'] }, // (Zul'Drak's altars)
+  gundrak: { r: 13, back: 9.0, mobs: ['troll', 'trollhexer'] }, // (Gundrak)
+  crystaltree: { r: 10, back: 7.0, mobs: ['faerie'] }, // (the Unbound Thicket)
+  greattree: { r: 10, back: 7.0, mobs: ['faerie', 'stag'] }, // (Crystalsong's Great Tree)
+  pillarglimmer: { r: 8.5, back: 6.0, mobs: ['gorilla', 'raptor'] }, // (the Glimmering Pillar)
+  pillarsun: { r: 8.5, back: 6.0, mobs: ['gorilla', 'raptor'] }, // (the Suntouched Pillar)
+  pillarmoss: { r: 8.5, back: 6.0, mobs: ['gorilla', 'raptor'] }, // (the Mosslight Pillar)
+  pillarsky: { r: 8.5, back: 6.0, mobs: ['gorilla', 'raptor'] }, // (the Skyreach Pillar)
+  lifeblood: { r: 9.5, back: 6.5, mobs: ['gorilla', 'raptor'] }, // (the Lifeblood Pillar)
+  grizzlemaw: { r: 12, back: 8.0, mobs: ['furbolg'] }, // (Grizzlemaw)
+  scourgewall: { r: 13, back: 9.0, mobs: ['geist', 'ghoul', 'valkyr'] }, // (Icecrown's gates)
+  wrathgate: { r: 13, back: 9.0, mobs: ['geist', 'ghoul'] }, // (Angrathar)
+  gorlochut: { r: 9.5, back: 6.5, mobs: ['gorloc'] }, // (the Oracles' villages)
+  vrykulred: { r: 10.5, back: 7.0, mobs: ['vrykul'] }, // (Skorn, Nifflevar and the vrykul's villages)
+  vrykulblue: { r: 10.5, back: 7.0, mobs: ['vrykul'] }, // (Brunnhildar and the Hyldnir's villages)
+  titantemple: { r: 10, back: 7.0, mobs: ['vrykul'] }, // (the Storm Peaks' temples)
+  makerhall: { r: 11, back: 7.5, mobs: ['earthen', 'vrykul'] }, // (Bouldercrag's Refuge, the Makers' Perch)
+  makerengine: { r: 10, back: 7.0, mobs: ['earthen', 'golem'] }, // (the Engine of the Makers)
+  wgtower: { r: 10, back: 7.0, mobs: ['orc', 'vrykul'] }, // (Wintergrasp's towers)
+  siegeshop: { r: 9.5, back: 6.5, mobs: ['goblin', 'gnome'] }, // (Wintergrasp's workshops)
+  tuskarrcamp: { r: 10, back: 7.0, mobs: ['crab', 'naga'] }, // (the tuskarr's villages)
+  taunkacamp: { r: 10.5, back: 7.0, mobs: ['tauren', 'taurencaster'] }, // (the taunka's villages)
+  warsonghold: { r: 12, back: 8.0, mobs: ['orc', 'orccaster'] }, // (Warsong Hold)
+  niffelem: { r: 12, back: 8.0, mobs: ['frostgiant'] }, // (Dun Niffelem)
+  wolvarcamp: { r: 9.5, back: 6.5, mobs: ['wolvar'] }, // (the Frenzyheart's camps)
+  beastshrine: { r: 9, back: 6.0, mobs: ['furbolg'] }, // (Rage Fang and Heart's Blood Shrines)
+  azureshrine: { r: 10, back: 7.0, mobs: ['drakonid'] }, // (the Azure Dragonshrine)
+  rubyshrine: { r: 9.5, back: 6.5, mobs: ['drakonid'] }, // (the Ruby Dragonshrine)
+  quelspire: { r: 7.5, back: 5.0, mobs: ['faerie'] }, // (Windrunner's Overlook, Sunreaver's Command)
+  loglodge: { r: 10.5, back: 7.0, mobs: ['worgen', 'woodbandit'] }, // (Silverbrook, Solstice Village)
+  icebattle: { r: 10, back: 7.0, mobs: ['frostgiant', 'protodrake'] }, // (Thunderfall)
 };
 
 /** Whether it's a dungeon's own set piece, and how far (radians) it may turn from facing south: thrones, altars and
@@ -380,6 +420,43 @@ const SIGHTS: Partial<Record<MarkKind, [string, Block[], [string, number][]]>> =
   cabin: ['lm_mountain_cabin', [...row(-2.4, 2.4, -2, 2.7), ...row(-2.6, 2.6, 1, 0.9), [3.5, -3, 0.8], [-4.2, -0.8, 1], [-4, 3, 1]], [['rb_stone_l', 0.9]]],
   trollruin: ['lm_troll_ruin', [...row(-3.4, 3.4, -2, 3), ...both([[4.4, 0.6, 0.9]]), [6.2, 2.7, 1.2]], [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]]],
   overlook: ['lm_overlook', [[3.6, -4, 3], [0.6, -3, 3.3], [-2.6, -2.2, 3], [-5, -1, 2.8], ...row(-2, 4, 0.6, 0.9)], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  nexus: ['lm_nexus', [[0, 0, 4.6], ...both([[4.6, 0, 1.6], [3.4, 3.4, 1.4]])], [['rb_stone_l', 0.9]]],
+  utgarde: ['lm_utgarde', [...row(-4.6, 4.6, -2, 2.8), ...both([[7.4, -4, 3.2]])], [['rb_stone_l', 0.9]]],
+  wyrmrest: ['lm_wyrmrest', [[0, 0, 8.2]], [['rb_stone_l', 0.9]]],
+  naxxramas: ['lm_naxxramas', [[0, 5.4, 2.2], ...both([[4.4, 2.6, 0.8]])], [['rb_stone_l', 0.9]]],
+  ulduar: ['lm_ulduar', [...row(-11, 11, -1.6, 2.4), [0, 1.2, 2.2]], [['rb_stone_l', 0.9]]],
+  icecrown: ['lm_icecrown', [[0, 0, 7.4]], [['rb_stone_l', 0.9]]],
+  drakaltar: ['lm_drak_altar', [...row(-5.6, 5.6, -2, 3.4), ...row(-5.6, 5.6, 1.6, 1.6)], [['rb_stone_l', 0.9]]],
+  gundrak: ['lm_gundrak', [...row(-5.4, 5.4, -2.6, 3.6), [0, 3, 1.6], [0, 8, 2.2], ...both([[5.4, 3.6, 1.0]])], [['rb_stone_l', 0.9]]],
+  crystaltree: ['lm_crystal_tree', [[0, 0, 2.2]], [['mw_mush', 3], ['mw_flower', 3], ['mw_bush', 1.2]]],
+  greattree: ['lm_great_tree', [[0, -0.8, 2.8]], [['mw_mush', 3], ['mw_flower', 3], ['mw_bush', 1.2]]],
+  pillarglimmer: ['lm_pillar_glimmer', [[0, -0.6, 4.0], ...both([[2.9, 1.4, 1.2]])], [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]]],
+  pillarsun: ['lm_pillar_sun', [[0, -0.6, 4.0], ...both([[2.9, 1.4, 1.2]])], [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]]],
+  pillarmoss: ['lm_pillar_moss', [[0, -0.6, 4.0], ...both([[2.9, 1.4, 1.2]])], [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]]],
+  pillarsky: ['lm_pillar_sky', [[0, -0.6, 4.0], ...both([[2.9, 1.4, 1.2]])], [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]]],
+  lifeblood: ['lm_lifeblood', [...row(-4, 4, -1.8, 2.4), ...both([[2.4, 0.8, 1.3], [5, 1.6, 1.2]])], [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]]],
+  grizzlemaw: ['lm_grizzlemaw', [...arc(0, 0, 7.4, 7.4, -48, 228, 1.5)], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  scourgewall: ['lm_scourge_wall', [...row(-10.5, 10.5, -1.2, 1.9)], [['rb_stone_l', 0.9]]],
+  wrathgate: ['lm_wrathgate', [...row(-10.5, 10.5, -1.2, 1.9), ...both(row(4.4, 10, 3.2, 0.5))], [['rb_stone_l', 0.9]]],
+  gorlochut: ['lm_gorloc_huts', [...both([[4.2, -0.4, 2.7]]), [0.2, -4, 2.5]], [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]]],
+  vrykulred: ['lm_vrykul_red', [[-4.4, -0.6, 2.2], ...row(3.1, 3.3, -3, 2.5), [3.2, 0, 2.5], ...both(row(2.4, 6.8, 4, 0.4))], [['rb_stone_l', 0.9]]],
+  vrykulblue: ['lm_vrykul_blue', [[-4.4, -0.6, 2.2], ...row(3.1, 3.3, -3, 2.5), [3.2, 0, 2.5], ...both(row(2.4, 6.8, 4, 0.4))], [['rb_stone_l', 0.9]]],
+  titantemple: ['lm_titan_temple', [[0, -0.4, 6.4]], [['rb_stone_l', 0.9]]],
+  makerhall: ['lm_maker_hall', [...row(-4.4, 4.4, -0.6, 2.4), ...row(-6.4, 5.4, -4, 2.8)], [['rb_stone_l', 0.9]]],
+  makerengine: ['lm_maker_engine', [[0, 0, 7]], [['rb_stone_l', 0.9]]],
+  wgtower: ['lm_wg_tower', [[0, -0.6, 5.0], ...both([[6.4, -0.6, 1.5]]), [0, 5.6, 1.4]], [['rb_stone_l', 0.9]]],
+  siegeshop: ['lm_siege_shop', [...row(-3.6, 3.6, -1, 3.0), [5.6, 1, 0.8]], [['rb_stone_l', 0.9]]],
+  tuskarrcamp: ['lm_tuskarr', [...both([[4.5, -1.9, 2.7]]), [0, -5, 2.5], [0, 2.6, 1.6], [0, 5, 1.2], [3.4, 2.4, 0.9]], [['rb_stone_l', 0.9]]],
+  taunkacamp: ['lm_taunka', [...row(-2.8, 2.8, -2.6, 2.8), ...both([[5.2, -0.6, 1.0]]), [0, -6, 1], [0, 2.4, 0.8], ...both(row(2.6, 6, 3.8, 0.5))], [['rb_stone_l', 0.9]]],
+  warsonghold: ['lm_warsong', [[0, -2.4, 4.8], ...both(row(2.8, 7.4, 2.4, 1.1))], [['rb_stone_l', 0.9]]],
+  niffelem: ['lm_niffelem', [...both([[6, 0, 2.2], [8.6, -1.4, 2.2]]), [0, -3.4, 1.7]], [['rb_stone_l', 0.9]]],
+  wolvarcamp: ['lm_wolvar_den', [...both([[3.9, -0.8, 2.9]]), [0, -4.6, 2.5], [-1.4, 2.8, 0.6], [2.2, 3.2, 0.6]], [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]]],
+  beastshrine: ['lm_beast_shrine', [...arc(0, -0.6, 6, 6, -66, 246, 0.9), [0, -1.6, 1.8]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  azureshrine: ['lm_azure_shrine', [[0, 0, 3.2], ...arc(0, 0, 7, 7, -50, 230, 1.1)], [['rb_stone_l', 0.9]]],
+  rubyshrine: ['lm_ruby_shrine', [[0, -0.6, 1.9], ...both([[3.4, 3.3, 1]]), [4.6, -1.2, 1]], [['rb_stone_l', 0.9]]],
+  quelspire: ['lm_quel_spire', [[0, 0, 4.3]], [['mw_mush', 3], ['mw_flower', 3], ['mw_bush', 1.2]]],
+  loglodge: ['lm_log_lodge', [[-2.6, -1.4, 2.9], [4, -1.6, 2.9], [0.9, 1.4, 1], [-3.4, 3, 0.9], [7, -2.6, 0.7]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
+  icebattle: ['lm_ice_battle', [[-3.2, -0.2, 2.4], [3.4, -1.2, 2.3]], [['rb_stone_l', 0.9]]],
 };
 
 /** A landmark's pieces, round its middle, its front (rot) toward its camp and the flight point beyond. */
