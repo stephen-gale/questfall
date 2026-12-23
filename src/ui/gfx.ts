@@ -159,6 +159,7 @@ const TONES: Partial<Record<ZoneKind, Tone>> = {
   crypt: { gain: [0.94, 1.06, 0.96] },
   stratholmeliving: { night: 0.7, ground: [1.1, 0.95, 0.85], gain: [1.1, 0.94, 0.86] }, stratholmedead: { gain: [0.92, 1.02, 1.0], sat: 0.8 },
   diremauleast: { night: 0.3 },
+  glassworks: { night: 0.7, bright: 1.15, ground: [1.25, 0.92, 0.78], gain: [1.26, 0.94, 0.74], sat: 1.1 },
   scarletgraveyard: { night: 0.9 },
 };
 /** The zone's tone over the look last applied (blended by `t` toward the zone next door's). */

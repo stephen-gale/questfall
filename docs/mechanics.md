@@ -2369,6 +2369,12 @@ classes (`MAIL_SETS` in `src/ui/gearLook.ts`), then his own Tier 0 and Tier 1.
 | Wyrmscale (Shaman, 41–50, mail) | dragonscale mail | sea-green dragon scales, the dragon's horned head for a helm, spines on the shoulders |
 
 
+## Raids (level 60)
+
+Dungeon-sized zones with several bosses, offered on the quest board from level 60 (`docs/raids.md`). Each **captain** stands
+in his own hall, leaves two blues (now and then an epic in place of one), and stays down till you next come in; the last
+boss is the zone's quest. On a rift's floor a captain fills 20 of the bar's 100.
+
 ## Nether Rifts (level 60)
 
 The end game, as Diablo 3's rifts (Steve, 2026-12-23: "each rift ended when the boss was defeated ... The player would keep
@@ -2715,6 +2721,11 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Archaedus | 1550 | 32 | 1.4 s | 60 | Uldamon's guardian. **Ground Tremor** (6 m all round, 1.3× a blow, 1.7 s to come, every 10 s); **Hammer Rush** (from 5 m or further, 1.2×, every 14 s); **Awaken the Keepers** (1 run in at 75%, 50%, 25% health). Blows can't be interrupted |
 | Princess Theradris | 1550 | 31 | 1.35 s | 60 | Maraudan's guardian. **Dust Field** (6 m all round, 1.3× a blow, 1.7 s to come, every 10 s); **Boulder** (a 2 s cast, 1.5×, every 11 s); **Mother's Children** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | Baron Rivendere | 1600 | 33 | 1.15 s | 60 | Strathholme Dead Side's guardian. **Ride Down** (from 5 m or further, 1.3×, every 11 s); **Unholy Aura** (5.5 m all round, 1.2× a blow, 1.6 s to come, every 12 s); **Shadow Bolt** (a 2 s cast, 1.4×, every 13 s); **Raise Dead** (4 run in at 65%, 35% health). Blows can't be interrupted |
+| The Kilnfather | 2100 | 36 | 1.35 s | 60 | The Drowned Glassworks' last boss. **Open the Doors** (7 m all round, 1.4× a blow, 1.9 s to come, every 11 s); **Gather and Throw** (a 2 s cast, 1.4×, every 9 s); **Rake the Coals** (3 run in at 75%, 50%, 25% health); **White Heat** (below 25%, 1.35× a blow and quicker). Blows can't be interrupted |
+| Slagmaw | 1400 | 28 | 0.95 s | 60 | One of the Drowned Glassworks' captains. **Off the Chain** (from 4.5 m or further, 1.3×, every 9 s); **Cough Up Cinders** (5 m all round, 1.2× a blow, 1.5 s to come, every 11 s); **Whistle for the Litter** (2 run in at 60%, 30% health). Blows can't be interrupted |
+| Foreman Brannoch | 1550 | 31 | 1.1 s | 60 | One of the Drowned Glassworks' captains. **Down Tools** (5 m all round, 1.4× a blow, 1.5 s to come, every 10 s); **Mind Your Backs** (from 5 m or further, 1.2×, every 13 s); **Next Shift** (2 run in at 65%, 30% health). Blows can't be interrupted |
+| Sister Cullet | 1350 | 28 | 1.05 s | 60 | One of the Drowned Glassworks' captains. **Splinter** (a 1.8 s cast, 1.4×, every 8 s); **Seven Years** (6 m all round, 1.3× a blow, 1.7 s to come, every 12 s); **Mend the Pane** (a 3 s cast below 50%, 6% back, every 25 s). Blows can't be interrupted |
+| The Bottle Green Colossus | 1750 | 34 | 1.4 s | 60 | One of the Drowned Glassworks' captains. **Shatter** (6 m all round, 1.4× a blow, 1.8 s to come, every 10 s); **Rolling Pour** (from 5 m or further, 1.2×, every 13 s); **Crazed** (below 30%, 1.3× a blow and quicker). Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
 | The Tyrant King | 1450 | 34 | 1.45 s | 60 | Un'Gora Crater's boss: the oldest devilsaur in the crater, a Tyrant Devilsaur drawn 6.2 m tall, a slow sweeping bite (4 m); two velociraptors rise with him. Can't be interrupted |

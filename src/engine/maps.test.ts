@@ -3,6 +3,7 @@
 // and laying one out is what takes the time, so a new rule for every zone belongs here rather than in a loop of its own.
 import { beforeAll, describe, expect, test } from 'vitest';
 import { MAPS, OPPOSITE, mapRows } from './maps';
+import { RAID_IDS } from './maps/zones';
 import { BY_WATER, CELL, WORLD, ZONES, dungeonAt, standable, zone, zoneAreas, zoneSeed, type Zone, type ZoneKind } from './world';
 import { chestSpots } from './chests';
 import { placesOf } from './explore';
@@ -22,11 +23,11 @@ const reach = (from: string, ok: (k: string) => boolean, diagonal = false) => {
 };
 const lay = (k: ZoneKind): Zone => zone(zoneSeed(7, k));
 
-test('every vanilla zone and dungeon is a zone: 40 and 26 (Steve, 2026-12-23)', () => {
-  expect(ZONES).toHaveLength(66);
-  expect(ZONES.filter(k => MAPS[k].dungeon)).toHaveLength(26);
+test('every vanilla zone and dungeon is a zone, 40 and 26 (Steve, 2026-12-23), and the raids', () => {
+  expect(ZONES).toHaveLength(66 + RAID_IDS.length);
+  expect(ZONES.filter(k => MAPS[k].dungeon)).toHaveLength(26 + RAID_IDS.length);
   expect(Object.keys(ZONE_LEVEL).sort()).toEqual([...ZONES].sort()); // (every one with its level)
-  expect(new Set(ZONES.map(k => MAPS[k].name)).size).toBe(66); expect(new Set(ZONES.map(k => MAPS[k].sett)).size).toBe(66);
+  expect(new Set(ZONES.map(k => MAPS[k].name)).size).toBe(ZONES.length); expect(new Set(ZONES.map(k => MAPS[k].sett)).size).toBe(ZONES.length);
 });
 
 test('no zone holds a mob still drawn with its old model (Steve, 2026-12-23)', () => {
@@ -105,7 +106,7 @@ describe.each(ZONES)('%s', k => {
       expect(near.filter(n => n >= SPREAD.gap * 0.5).length).toBeGreaterThanOrEqual(a.length * (k === 'cove' || BY_WATER.includes(a[0].enemies[0]) ? 0.5 : 0.6)); // (the shore is tight)
     }
     const of = m.pockets.map(p => p[0]), kin = new Set([...of, ...VARIANTS.filter(v => [...v.kinds, ...v.lead ?? []].some(e => of.includes(e))).flatMap(v => [...v.kinds, ...v.lead ?? []]), ...(of.includes('goblin') ? ['shredder'] : [])]);
-    for (const e of new Set(z.camps.flatMap(x => x.enemies))) expect(kin.has(e), e).toBe(true);
+    for (const e of new Set(z.camps.filter(x => !x.boss).flatMap(x => x.enemies))) expect(kin.has(e), e).toBe(true);
   });
   test('its boss waits in his lair, far off, with two of his toughest', () => {
     const q = QUESTS.find(x => x.kind === 'boss' && x.in === k) ?? QUESTS.find(x => x.kind === 'boss' && x.ground === m.look), who = bossIn(k, m.look);

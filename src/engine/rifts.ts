@@ -4,7 +4,7 @@
 // RIFT in tuning.ts). This file finds where, in a zone, you step out and where the rift is.
 import { rand } from './rng';
 import { inTown } from './town';
-import { PASSIVE, PLAYER, RIFT, type EnemyType } from './tuning';
+import { CAPTAIN, PASSIVE, PLAYER, RIFT, isBoss, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { CELL, standable, type Zone } from './world';
 
@@ -79,4 +79,4 @@ export const riftBlow = (tier: number) => grown(RIFT.hit, tier);
 
 /** The bar filled by a kill: a whole pack is worth RIFT.pack whatever its size at your level, a rare elite RIFT.rare, a
  *  beast that leaves you be RIFT.passive. */
-export const riftWorth = (type: EnemyType, size: number, rare: boolean) => rare ? RIFT.rare : !fightable(type) ? RIFT.passive : RIFT.pack / Math.max(1, size);
+export const riftWorth = (type: EnemyType, size: number, rare: boolean) => isBoss(type) ? CAPTAIN.rift : rare ? RIFT.rare : !fightable(type) ? RIFT.passive : RIFT.pack / Math.max(1, size);
