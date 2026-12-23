@@ -192,6 +192,12 @@ def round_(c, way, far=50):
 def middle(bone, only=None):
     """The middle of what follows a bone."""
     P = [o.matrix_world @ v.co for o in mob if not only or only in o.name for v, w in zip(o.data.vertices, weights(o)) if w.get(bone, 0) > .6]; return sum(P, V(0, 0, 0)) / max(1, len(P))
+def ends(piece):
+    """The two ends of a long piece (a weapon): the heavy one first, each facing out along it."""
+    o = next(o for o in mob if piece in o.name); ws = weights(o); P = [o.matrix_world @ v.co for v in o.data.vertices]; c = sum(P, V(0, 0, 0)) / len(P)
+    a = max(range(len(P)), key=lambda i: (P[i] - c).length); b = max(range(len(P)), key=lambda i: (P[i] - P[a]).length); d = (P[a] - P[b]).normalized()
+    wide = lambda e: max(((p - P[a]) - d * (p - P[a]).dot(d)).length for p in P if (p - P[e]).length < (P[a] - P[b]).length * .25)
+    hs = [Hit(P[a], d, ws[a]), Hit(P[b], -d, ws[b])]; return hs if wide(a) >= wide(b) else hs[::-1]
 def on(bone, p): return Hit(V(*p), V(0, 0, 1), {bone: 1.0} if isinstance(bone, str) else bone)
 
 
@@ -262,6 +268,11 @@ def sac(sw, h, r, sink=0.35, squash=1.0):
 def feather(sw, h, d, L, w, across=(1, 0, 0), bend=None, t=0.03):
     """A broad feather, tuft or leaf with some thickness."""
     if h: K.blade_geo(part(sw), swatches[sw], h.p - V(*d).normalized() * L * 0.06, V(*d), V(*across), L, w, t=t, bend=V(*bend) * L if bend else None, bones=h.w, profile=(0.45, 0.85, 1.0, 0.75, 0.0))
+
+
+def board(sw, h, d, across, L, w, t=0.05, shape=(1.0, 1.0, 1.0, 0.85, 0.4)):
+    """A flat piece: a plate, a slab, a blade, `w` its half width along it by `shape`."""
+    if h: K.blade_geo(part(sw), swatches[sw], h.p, V(*d), V(*across), L, w, t=t, bend=None, bones=h.w, profile=shape)
 
 
 def shaft(sw, h, d, L, r, head=None, headL=0.0):

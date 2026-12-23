@@ -2326,6 +2326,30 @@ blows as a guardian has. Where a camp has one of these kinds and others, the rar
 | `rarescorpid` | scorpid | Twinsting, Obsidian Nettle, The Glass Reaver | Burning Venom, Twin Sting |
 | `rareooze` | ooze, tarooze, jadeooze | The Glutton, Swallowall, Old Digest | Engulf, Digest |
 | `rarethunderlizard` | thunderlizard | Skysplitter, Old Stormcrown, Boltspine | Lightning Bolt, Thunderstomp |
+| `rarewolf` | wolf, canyonwolf, silvermane | Winterhowl, Old Whitefang, The Pale Hunter | Pounce, Freezing Howl |
+| `rareboar` | boar | Fourtusk, Lord Truffle, Goldsnout | Goring Rush, Seeing Red |
+| `rarebear` | bear | Old Mossback, Toadstool, Grandmother Bramble | Ground Slam, Regrowth |
+| `rarelion` | lion, lioness | Snowmane, Sabrejaw, The White Mist | Leap, Mighty Roar |
+| `rarevulture` | vulture, roc | Stormplume, Cloudshadow, Azure Talon | Swoop, Wing Buffet |
+| `raremurloc` | murloc | King Glubgurgle, Old Milk-Eye, Mrrgl the Crowned | Aaaaaughibbrgubugbugrguburgle!, Tidal Sweep |
+| `rarekobold` | kobold | Boss Tallowback, Ninewicks, Overseer Snub | Hot Wax, Get back to work! |
+| `raretrogg` | trogg | Boss Grumgosh, Crystalgut, Ogmosh the Deep | Boulder Slam |
+| `rarezombie` | zombie | Here Lies Tom, Digger Mortlock, The Unburied | Bursting Boils, Rise Again |
+| `rareskeleton` | minion | Warlord Redbone, Captain Marrow, The Crimson Oath | Death March, Reaping Arc |
+| `rarebanshee` | banshee | The Thorn Queen, Lady Mourncrown, Isolde the Bereft | Heartache, Wail of the Queen |
+| `rareelemental` | rockelemental | The Green Hill, Mosscrown, Old Bedrock | Earthquake, Take Root |
+| `raresatyr` | satyr, satyrrogue | Prince Mirthless, Lord Velvethorn, The Laughing Prince | Fel Fire, Cruel Revels |
+| `rarefurbolg` | furbolg | Chief Thunderpaw, High Chief Tallpole, Old Honeyjaw | War Stomp, To me, my tribe! |
+| `rarenaga` | naga | Lord Sharaz, Prince Undertow, Vashkar the Drowner | Forked Lightning, Riptide |
+| `rareharpy` | harpy | Matriarch Palewing, Sister Shrike, Sorrowfeather | Swoop, Sisters! |
+| `rareghoul` | ghoul | Gorecrow, The Shackled Hunger, Ripjaw the Unfed | Frenzied Leap, Ravenous |
+| `rareogre` | ogre | Lord Bonegut, Overlord Mugg, Big Chief Thud | Mighty Smash, Me Mad Now |
+| `rareworg` | worg | Packlord Redmaw, Chainfang, Old Bonecollar | Savage Pounce, Howl of the Pack |
+| `rarefelhound` | felhound | Magebane, Runegorger, The Fourfold Hunger | Devour Magic, Fel Eruption |
+| `raresilithid` | silithid, silithidreaver | Clutchmother Zizzik, The Gilded Hive, Queen Amberchitin | Hatch, Acid Spit |
+| `raretreant` | treant | Grandfather Blossom, The Blooming Elder, Evernight | Uproot, New Leaf |
+| `raregoblin` | goblin | Supervisor Boomsprocket, Rocketback Rix, Foreman Kaboom | Rocket Boost, Overpressure |
+| `rarecentaur` | centaur, centaurbrute | Khan Palehoof, Khan of the Two Banners, Warlord Gharrak | Trample, Great Cleave |
 
 ## Rival adventurers
 From Steve's backlog (2026-12-18: "random PvP encounters"; built 2026-12-23; `src/engine/rivals.ts`, `RIVAL` in `tuning.ts`,

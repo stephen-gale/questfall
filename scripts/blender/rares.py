@@ -217,6 +217,445 @@ def rarethunderlizard():
         for i in range(3): R.spike('horn', R.on('Head', (s * (.8 - .05 * i), -4.0 - .55 * i, 1.5 - .1 * i)), .6, .15, (s * 1, -.1, -.45), 1)
 
 
+@form('wolf/wolf.glb')
+def rarewolf():
+    """The Death Howl and Lupos: moon-white and frost blue, a mane of ice, long fangs."""
+    R.coat((dict(sat=(0, .45)), ['20344c', '5c8cb0', 'b4dcf0', 'ffffff'], 1.5)); R.lamp('glow', (.25, .8, 1))
+    R.glow('ice', (.45, .82, 1), .5); R.swatch('ice2', '4c84bc', 'f4fcff'); R.swatch('fang', '9c9484', 'ffffff'); R.swatch('fur', '6c9cc0', 'ffffff')
+    R.swell({'Torso3': 1, 'Torso2': .7, 'Neck1': 1, 'Neck2': .7}, (0, -1.0, 1.7), (1.25, 1.08, 1.16)); R.swell({'Head': 1}, (0, -1.7, 1.95), 1.12)
+    for i, y in enumerate(np.linspace(-1.75, .3, 11)):
+        L = 1.0 * (1 - abs(i - 4) / 10)
+        for x in ((0, .22, -.22) if i % 2 else (.11, -.11)): R.crystal('ice' if (i + (x > 0)) % 2 else 'ice2', R.top(x, y), L * (1 - abs(x)), .085, (x * 1.6, .75, 1), .85, 5, .6)
+    for s in BOTH:
+        for i in range(4): R.feather('fur', R.side(s, -1.55 + .14 * i, 1.6 - .1 * i), (s * .4, .3, -1), .5, .16, (0, 1, 0), t=.05)
+        R.spike('fang', R.on('Head', (s * .13, -2.62, 1.86)), .42, .055, (0, -.1, -1), 1, curl=(0, .15, 0))
+        for i in range(2): R.crystal('ice', R.side(s, -1.1 + .2 * i, .75), .3, .05, (s * .6, .7, .5), .8, 5, .6)
+
+
+@form('boar/boar.glb')
+def rareboar():
+    """Bellygrub and Agathelos: rust and gold, four great tusks, a black crest twice as tall, a gold ring in the snout."""
+    R.coat((dict(hue=(0, 60), sat=(.05, .5)), ['3c1404', '9c4c14', 'e09438', 'ffdc90'], 1.1), (dict(sat=(0, .06), val=(.4, 1)), ['9c4c14', 'e09438', 'ffe4a4'], 1.0))
+    R.swatch('tusk', '80603c', 'fffbec', bands=4); R.swatch('gold', '7a4408', 'ffe070'); R.swatch('bristle', '0c0808', '5c2c18'); R.swatch('scar', '4c0c10', 'c84848')
+    R.bulk({'Torso3': 1, 'Neck1': 1, 'Torso2': .8, 'Neck2': .6, 'Torso': .5}, lambda p, k: (p.x * (1 + .28 * k), p.y, p.z + max(0, p.z - 2.4) * .16 * k)); R.swell({'Head': 1}, (0, -3.7, 2.2), 1.15)
+    for s in BOTH:
+        R.horn('tusk', R.on('Head', (s * .72, -5.1, 1.35)), [(-s * .15, 0, -.1), (s * .55, -.25, .15), (s * .85, -.55, .8), (s * .62, -.7, 1.5)], .26, 8, 9)
+        R.horn('tusk', R.on('Head', (s * .82, -4.45, 1.45)), [(-s * .15, 0, -.1), (s * .5, -.1, .15), (s * .8, -.35, .65), (s * .7, -.5, 1.15)], .21, 8, 8)
+        for i in range(6): R.spike('bristle', R.top(s * (.35 + .08 * i), -2.6 + .3 * i), .9 - .08 * i, .1, (s * .7, .6, 1), .8, sides=4)
+    for i, y in enumerate(np.linspace(-3.3, 1.2, 16)): R.feather('bristle', R.top(0, y), (0, .5, 1), 1.9 * (1 - abs(i - 6) / 13), .24, (0, 1, -.4), t=.1)
+    q = R.on('Head', (0, -6.1, 1.35)); pts = [(math.cos(a) * .3, -.05, math.sin(a) * .32) for a in np.linspace(.5, 2 * math.pi + .5, 10)]
+    R.K.tube(R.part('gold'), R.swatches['gold'], [q.p + V(*p) for p in pts], [.06] * 10, q.w, sides=5)
+    for i in range(3): h = R.side(1, -.9 + .35 * i, 2.6); R.board('scar', h, (.05, .25, -1), (0, 1, 0), .9, .06, .06, (.2, 1, 1, .7, .1))
+
+
+@form('bear/bear.glb')
+def rarebear():
+    """Old Grizzlegut: a bear so old the wood has grown on him: moss-black hide, a turf of moss, toadstools and boughs."""
+    R.coat((dict(hue=(0, 60), sat=(.45, 1)), ['060c08', '18301c', '2c5030', '64885c'], 1.35), (dict(hue=(0, 60), sat=(.3, .45), val=(.12, 1)), ['1c2414', '5c6c38', 'a4ac70'], 1.0))
+    R.swatch('moss', '1c3c10', '8cc844'); R.swatch('moss2', '2c4c18', 'c0dc64'); R.swatch('cap', '7c1410', 'ff6c44'); R.swatch('stalk', 'a08c68', 'fff4dc'); R.swatch('bough', '2c1c10', '9c7448', bands=3); R.glow('eye', (.65, 1, .25), .9); R.glow('spore', (.7, 1, .4), .6)
+    R.swell({'Torso2': .8, 'Torso3': 1, 'Neck1': 1, 'Neck2': .8, 'Neck3': .5}, (0, -1.0, 1.5), (1.18, 1.05, 1.18)); g = np.random.default_rng(4)
+    for i in range(46):
+        y = g.uniform(-1.6, .8); x = g.uniform(-.5, .5); h = R.top(x, y); R.feather('moss' if i % 2 else 'moss2', h, (x * 1.5, .7, g.uniform(.1, .5)), g.uniform(.24, .4), .13, (1, 0, 0), t=.05)
+    def stool(x, y, r):
+        h = R.top(x, y)
+        if not h: return
+        w = (h.n + V(0, 0, 1.2)).normalized(); R.K.tube(R.part('stalk'), R.swatches['stalk'], [h.p - w * .05, h.p + w * r * 1.7], [r * .4, r * .3], h.w, sides=6); R.B.horn(R.part('cap'), R.swatches['cap'], [h.p + w * r * 1.4, h.p + w * r * 1.9, h.p + w * r * 2.4], r * 1.25, h.w, sides=8, squash=(1, 1))
+    for x, y, r in ((.28, -.75, .2), (-.3, -.45, .17), (.12, -.1, .15), (-.12, .3, .19), (.34, .1, .12), (-.36, -1.1, .13)): stool(x, y, r)
+    for s in BOTH:   # (boughs like antlers)
+        h = R.on('Head', (s * .2, -1.95, 1.72)); R.horn('bough', h, [(0, 0, -.1), (s * .22, .05, .28), (s * .5, .0, .5), (s * .62, -.05, .92)], .075, 6, 7)
+        for p, q in (((s * .22, .05, .28), (s * .1, -.12, .62)), ((s * .5, 0, .5), (s * .84, -.1, .62)), ((s * .56, 0, .7), (s * .4, .02, 1.02))): R.horn('bough', R.on('Head', tuple(h.p + V(*p))), [(0, 0, 0), tuple((V(*q) - V(*p)) * .5 + V(0, .03, 0)), tuple(V(*q) - V(*p))], .045, 5, 4)
+        for i in range(3): R.sac('spore', R.side(s, -.9 + .5 * i, 1.35 + .1 * (i % 2)), .045, .3)
+        for i in range(4): R.feather('moss', R.side(s, -1.3 + .3 * i, 1.0), (s * .15, .1, -1), .42, .11, (0, 1, 0), t=.04)
+
+
+@form('lion/lion.glb')
+def rarelion():
+    """Echeyakee, the white mist: snow-white, a mane of black blades, sabre teeth, a collar of gold and turquoise."""
+    R.coat((dict(hue=(10, 60)), ['28242c', '5c5468', '948ca4', 'c8c0d4'], 1.0), only=('mane', 'ruff')); R.coat((dict(hue=(10, 60), sat=(.1, 1), val=(.25, 1)), ['545870', 'b4bcd0', 'f0f4fc', 'ffffff'], 1.05))
+    R.swatch('mane', '0c0a14', '6c6480'); R.swatch('sabre', '988460', 'fffdf0', bands=2); R.swatch('gold', '7a4408', 'ffe070', rim='fff4b0'); R.swatch('turq', '086068', '58f0dc'); R.glow('eye', (.3, .85, 1), .9)
+    R.swell({'Torso3': 1, 'Torso2': .6, 'Neck1': .8}, (0, -.9, 1.5), (1.15, 1.05, 1.1))
+    for i, y in enumerate(np.linspace(-1.95, .35, 13)):
+        for x in ((0, .3, -.3) if i % 2 else (.15, -.15)): R.feather('mane', R.top(x, y), (x * 1.8, .7, .75), .62 * (1 - abs(i - 4) / 14) * (1 - abs(x) * .4), .11, (1, .2, 0), t=.05)
+    for s in BOTH:
+        R.horn('sabre', R.on('Head', (s * .13, -2.38, 1.22)), [(0, 0, .06), (s * .01, -.05, -.2), (s * .01, .0, -.42), (0, .1, -.6)], .06, 7, 6)
+        for i in range(5): a = .35 + .5 * i; h = R.round_((0, -1.72, 1.35), (s * math.sin(a), -.35, -math.cos(a))); R.sac('turq' if i % 2 else 'gold', h, .11, .2)
+        R.sac('eye', R.on('Head', (s * .165, -2.2, 1.52)), .035, 1)
+    h = R.round_((0, -1.72, 1.35), (0, -.5, -1)); R.board('gold', h, (0, -.3, -1), (1, 0, 0), .42, .17, .06, (.5, 1, .9, .6, .1)); R.sac('turq', R.Hit(h.p + V(0, -.1, -.16), V(0, -1, 0), h.w) if h else None, .08, .2)
+
+
+@form('vulture/vulture.glb')
+def rarevulture():
+    """Vultros: storm blue and white, a crest of long plumes, streamers for a tail, talons of gold."""
+    R.coat((dict(hue=(340, 360), sat=(.5, 1)), ['7a4408', 'e0a020', 'ffe880'], 1.4), (dict(hue=(0, 15), sat=(.5, 1)), ['7a4408', 'e0a020', 'ffe880'], 1.4), (dict(hue=(180, 290)), ['04202c', '0c5c74', '2cb0bc', 'b4fcf0'], 2.7))
+    R.lamp('glow', (1, .9, .2)); R.swatch('plume', '08485c', '9cfcec', bands=2); R.swatch('white', '6c98a8', 'ffffff'); R.swatch('gold', '7a4408', 'ffe070'); R.swatch('bone', '806c50', 'fffaec')
+    R.swell({'head': 1, 'jaw': 1, 'neck_2': .5}, (0, -.35, 1.9), 1.25)
+    for i in range(7): x = (i - 3) * .028; R.feather('white' if i % 2 else 'plume', R.on('head', (x, -.36 + .02 * abs(i - 3), 2.06)), (x * 9, .75, .7), .95 - .1 * abs(i - 3), .12, (1, 0, 0), t=.03)
+    for i in range(5): x = (i - 2) * .06; R.feather('white' if i % 2 else 'plume', R.on('tail_1', (x, .85, .93)), (x * 2.4, 1, -.45), 1.15 - .14 * abs(i - 2), .1, (1, 0, 0), t=.02)
+    for i in range(11): a = (i - 5) * .33; R.feather('white', R.round_((0, -.1, 1.62), (math.sin(a), -math.cos(a), .1)), (math.sin(a) * .7, -math.cos(a) * .7, -.7), .28, .09, (math.cos(a), math.sin(a), 0), t=.02)
+    for s in BOTH:
+        for i in range(6): R.feather('white', R.top(s * (.45 + .3 * i), .1), (s * .5, 1, .12), .5 + .04 * i, .11, (1, 0, 0), t=.02)
+        for y in (-.18, -.1): R.spike('gold', R.on('toes.L' if s > 0 else 'toes.R', (s * .13, y, .0)), .2, .035, (s * .1, -.6, -.8), 1)
+        R.spike('bone', R.on('chest', (s * .07, -.42, 1.42)), .16, .035, (s * .1, -.3, -1), 1)
+
+
+@form('murloc/murloc.glb')
+def raremurloc():
+    """Old Murk-Eye, king of a shoal: pale violet, indigo fins, one eye blind, a crown of shell and coral, a trident."""
+    R.coat((dict(hue=(0, 22), sat=(.7, 1)), ['1c0c50', '3c28a0', '7c68ec', 'c4b8ff'], 1.0), (dict(hue=(338, 360), sat=(.7, 1)), ['1c0c50', '3c28a0', '7c68ec', 'c4b8ff'], 1.0), (dict(hue=(22, 58), sat=(.55, 1)), ['7060b0', 'b0a4e0', 'd8d0f8'], .9), (dict(hue=(62, 150), sat=(.3, 1)), ['3c2c5c', '8474b0', 'c0b0e0', 'ece4ff'], 1.1), (dict(hue=(150, 200), sat=(.3, 1)), ['501850', 'a83c98', 'f084d0'], 1.2))
+    R.swatch('fin', '200c58', '9c88ff', bands=3); R.swatch('shell', '9c6c60', 'fff0e0', bands=5); R.swatch('coral', 'a01848', 'ff90a8'); R.swatch('gold', '7a4408', 'ffe070'); R.swatch('blind', 'a8b0b8', 'ffffff'); R.swatch('scar', '5c1840', 'f0a0c0'); R.swatch('iron', '30444c', 'c8e8e8'); R.glow('pearl', (.7, .95, 1), .5)
+    R.swell({'upperarm.l': .7, 'upperarm.r': .7, 'chest': 1, 'spine': .6}, (0, -.25, .85), (1.15, 1.12, 1.05))
+    for i in range(9):   # (the crown: shells round the brow, coral between, a pearl before)
+        a = (i - 4) * .42; d = (math.sin(a), -math.cos(a) * .9, 1.1); h = R.round_((0, -.45, 1.2), d)
+        if i % 2: R.horn('coral', h, [(0, 0, -.03), (d[0] * .06, d[1] * .03, .12), (d[0] * .14, d[1] * .08, .26)], .03, 5, 4)
+        else: R.spike('shell', h, .24, .07, (d[0], d[1] * .6, 1.6), .8, sides=6)
+    R.sac('pearl', R.round_((0, -.45, 1.2), (0, -1, .95)), .07, .1)
+    for i, y in enumerate(np.linspace(-.35, .4, 7)): R.feather('fin', R.top(0, y), (0, .55, 1), .62 - .05 * abs(i - 2), .11, (0, 1, -.4), t=.025)
+    e = R.on('head', (-.27, -.58, 1.24)); R.sac('blind', R.Hit(e.p, V(-1, -.4, .1).normalized(), e.w), .12, .8); R.board('scar', R.Hit(V(-.33, -.68, 1.4), e.n, e.w), (-.05, .02, -1), (0, 1, 0), .34, .02, .03, (.3, 1, 1, .8, .2))
+    for s in BOTH:
+        b = 'l' if s > 0 else 'r'
+        for i in range(3): R.feather('fin', R.on(f'lowerarm.{b}', (s * (.58 + .09 * i), -.06, 1.12)), (s * .3, .4, 1), .3 - .05 * i, .08, (1, 0, 0), t=.02)
+        R.spike('shell', R.on(f'upperarm.{b}', (s * .3, -.32, 1.02)), .3, .15, (s * .5, 0, 1), 1, sides=8)
+    h = R.ends('Spear')[0]; x = h.n.cross(V(0, 1, 0)).normalized()
+    for s in BOTH: R.horn('iron', R.Hit(h.p - h.n * .3, h.n, h.w), [(0, 0, 0), tuple(x * s * .15 + h.n * .06), tuple(x * s * .15 + h.n * .34)], .035, 6, 5)
+    R.sac('gold', R.Hit(h.p - h.n * .32, h.n, h.w), .06, 1)
+
+
+@form('kobold/kobold.glb')
+def rarekobold():
+    """Narg the Taskmaster: ash-grey hide, a great rack of candles down his back, spiked iron on his shoulders, a gold chain."""
+    R.coat((dict(hue=(0, 15), sat=(.1, .5)), ['24242c', '58586c', '9090a4', 'c4c4d4'], 1.0), (dict(hue=(330, 360), sat=(.1, .9)), ['3c1424', '883c50', 'd08088'], 1.1), (dict(hue=(200, 240), sat=(.3, 1)), ['3c0808', '8c1c18', 'd04c34'], 1.7), (dict(hue=(80, 140), sat=(.3, 1)), ['5c0c0c', 'c03020', 'ff8c5c'], 1.1), (dict(hue=(15, 60), sat=(.3, .7), val=(.35, 1)), ['1c1410', '4c3828', '887058'], 1.0), only=('Head', 'Arm', 'Leg', 'Body', 'Ears', 'Tail', 'Kilt', 'Ruff', 'Candle', 'Sack'))
+    R.lamp('flame', (1, .72, .2)); R.glow('fire', (1, .7, .18), .95); R.swatch('wax', 'a0301c', 'ffb890'); R.swatch('wax2', 'b0a080', 'fffae0'); R.swatch('iron', '1c2028', '98a4b4', rim='d0d8e0'); R.swatch('gold', '7a4408', 'ffe070'); R.swatch('wood', '2c1808', '8c5c34', bands=3)
+    R.swell({'chest': 1, 'spine': .6, 'upperarm.l': .6, 'upperarm.r': .6}, (0, -.2, 1.0), (1.2, 1.15, 1.1)); R.swell({'hand.l': 1, 'lowerarm.l': .5}, (.75, -.24, 1.03), 1.2); R.swell({'lowerarm.r': 1}, (-.6, -.24, 1.03), 1.2)
+    def candle(b, p, L, r, w, d=(0, 0, 1)):
+        p, d = V(*p), V(*d).normalized(); R.K.tube(R.part(w), R.swatches[w], [p - d * .05, p + d * L], [r, r * .85], {b: 1}, sides=7); R.spike('fire', R.on(b, tuple(p + d * (L + .02))), .15, .045, tuple(d), 1, sides=6)
+        for i in range(3): a = i * 2.1 + p.x * 9; R.spike(w, R.on(b, tuple(p + V(math.cos(a) * r * .9, math.sin(a) * r * .9, L * .9))), L * .5, r * .3, (0, 0, -1), 1, sides=4)
+    for i, (x, z, L) in enumerate(((-.36, 1.5, .24), (-.2, 1.58, .36), (0, 1.62, .46), (.2, 1.58, .34), (.36, 1.5, .22))): candle('chest', (x, .36 - abs(x) * .3, z), L, .062, 'wax' if i % 2 else 'wax2')
+    R.K.tube(R.part('wood'), R.swatches['wood'], [V(-.5, .26, 1.44), V(-.2, .36, 1.54), V(0, .38, 1.57), V(.2, .36, 1.54), V(.5, .26, 1.44)], [.055] * 5, {'chest': 1}, sides=6)
+    for x, y, L in ((-.15, -.3, .16), (.16, -.28, .2)): candle('head', (x, y, 1.6), L, .045, 'wax2')
+    for s in BOTH:
+        b = 'l' if s > 0 else 'r'; h = R.on(f'upperarm.{b}', (s * .33, -.24, 1.16)); R.K.ball(R.part('iron'), R.swatches['iron'], tuple(h.p), (.2, .2, .13), h.w, rings=5, sides=9)
+        for i in range(3): R.spike('iron', R.on(f'upperarm.{b}', (s * (.26 + .1 * i), -.24, 1.25 - .03 * i)), .26, .05, (s * (.2 + .4 * i), 0, 1), 1)
+        R.ring('iron', (s * .56, -.24, 1.03), (s * .7, -.24, 1.03), .17, .16, {f'lowerarm.{b}': 1}, 10)
+    for i in range(9): a = (i - 4) * .3; R.sac('gold', R.round_((0, -.2, 1.0), (math.sin(a), -math.cos(a), -.1 - .35 * math.cos(a))), .05, .1)
+
+
+@form('trogg/trogg.glb')
+def raretrogg():
+    """Boss Galgosh: slate violet, a white mane, pale crystal bursting out of his back, a boulder on a pole."""
+    R.coat((dict(hue=(20, 45), sat=(.45, .75), val=(.45, 1)), ['1c1430', '4c3c74', '7c6cac', 'b8a8dc'], 1.0), (dict(hue=(12, 20), sat=(.45, .75), val=(.45, 1)), ['1c1430', '4c3c74', '7c6cac', 'b8a8dc'], 1.0), (dict(hue=(0, 12), sat=(.35, .9)), ['14182c', '2c3c64', '5478a0'], 1.3), (dict(hue=(240, 345), sat=(0, .4)), ['3c5c74', '9cc8dc', 'f4ffff'], 1.7))
+    R.swatch('gem', '3c6cac', 'e8fcff'); R.glow('gem2', (.5, .85, 1), .55); R.swatch('mane', '8088a0', 'ffffff'); R.swatch('rock', '2c2c38', 'a4a4b4'); R.swatch('iron', '24282e', '9aa6b4', rim='d8e0e8'); R.swatch('gold', '7a4408', 'ffe070')
+    R.swell({'chest': 1, 'spine': .8, 'upperarm.l': .8, 'upperarm.r': .8}, (0, -.2, .95), (1.3, 1.22, 1.12)); R.swell({'hand.l': 1, 'lowerarm.l': .6}, (.8, -.3, .98), 1.25)
+    for i, (x, y, L) in enumerate(((0, -.12, .62), (.16, -.05, .5), (-.16, -.05, .54), (.07, .08, .42), (-.08, .1, .38))): R.cluster('gem2' if i % 2 else 'gem', R.top(x, y), L, .075, 4, .6, i, (x * 2, .5, 1), .7)
+    for i in range(11): a = (i - 5) * .27; h = R.on('head', (math.sin(a) * .17, -.42 + .05 * abs(math.sin(a)), 1.22 + .13 * math.cos(a))); R.feather('mane', h, (math.sin(a) * .9, .55, math.cos(a) * .8), .32, .08, (math.cos(a), 0, -math.sin(a)), t=.03)
+    for i in range(7): x = (i - 3) * .045; R.feather('mane', R.on('head', (x, -.69 + abs(x) * .4, .9)), (x * 2, -.12, -1), .3 - abs(x) * .9, .05, (1, 0, 0), t=.03)
+    for s in BOTH:
+        b = 'l' if s > 0 else 'r'
+        for i in range(3): R.crystal('gem2' if i == 1 else 'gem', R.top(s * (.28 + .1 * i), -.33), .4 - .06 * i, .06, (s * (.3 + .3 * i), .3, 1), .8, 5, .5)
+        R.ring('iron', (s * .56, -.31, .98), (s * .74, -.31, .98), .15, .17, {f'lowerarm.{b}': 1}, 10, .02)
+    h = R.ends('Club')[0]; c = h.p - h.n * .02; R.K.ball(R.part('rock'), R.swatches['rock'], tuple(c), .27, h.w, rings=4, sides=6)
+    for i in range(7): a = i * .9; d = V(math.cos(a), math.sin(a), math.cos(a * 2.3)).normalized(); R.crystal('gem' if i % 2 else 'gem2', R.Hit(c + d * .2, d, h.w), .24, .055, None, .4, 5, .5)
+
+
+@form('zombie/zombie.glb')
+def rarezombie():
+    """A gravedigger's mistake: mustard flesh, boils alight with plague, his own headstone chained to his back, a spade."""
+    R.coat((dict(hue=(125, 185), sat=(.25, 1)), ['2c2008', '7c6c1c', 'bcac40', 'e8dc84'], 1.05), (dict(hue=(255, 325), sat=(.4, 1)), ['1c1c14', '48483c', '807c68'], 1.5), (dict(hue=(200, 255), sat=(.1, 1)), ['140c08', '4c3020', '9c7450'], 1.7))
+    R.lamp('glow', (.6, 1, .1)); R.glow('boil', (.62, 1, .08), .6); R.swatch('stone', '34383c', 'b4bcb8', rim='d4dcd4'); R.swatch('mark', '101418', '383c40'); R.swatch('iron', '24201c', 'a08c78'); R.swatch('moss', '1c3c10', '7cb43c'); R.swatch('wood', '3a2010', '9a6838', bands=4)
+    R.swell({'spine': 1, 'hips': .5, 'chest': .7}, (0, -.03, .9), (1.35, 1.35, 1.05)); R.swell({'hand.l': 1, 'lowerarm.l': .5}, (.7, -.12, 1.18), 1.25)
+    w = {'chest': .8, 'spine': .2}; q = V(0, .43, .72); R.board('stone', R.Hit(q, V(0, 1, 0), w), (0, .18, 1), (1, 0, 0), 1.35, .43, .17, (1, 1, 1, .97, .6))
+    for a, d, x, L, k in (((0, .62, 1.3), (0, .18, 1), (1, 0, 0), .5, .04), ((-.17, .67, 1.62), (1, 0, 0), (0, .18, 1), .34, .04)): R.board('mark', R.Hit(V(*a), V(0, 1, 0), w), d, x, L, k, .05, (1, 1, 1, 1, 1))
+    for i in range(7): R.feather('moss', R.Hit(V((i - 3) * .12, .64 + .03 * (i % 2), 1.68 - abs(i - 3) * .05), V(0, 0, 1), w), ((i - 3) * .2, .5, -.5), .24, .08, (1, 0, 0), t=.04)
+    for s in BOTH: R.chain('iron', (s * .33, .38, 1.5), w, 8, .05, (-s * .55, -.75, -.5))
+    g = np.random.default_rng(6)
+    for i in range(12): a = g.uniform(0, 6.28); R.sac('boil', R.round_((0, -.05, g.uniform(.75, 1.25)), (math.cos(a), -abs(math.sin(a)), g.uniform(-.2, .3))), g.uniform(.03, .06), .5)
+    for s in BOTH:
+        for i in range(3): R.sac('boil', R.top(s * (.22 + .22 * i), -.12), .03 + .015 * (i % 3), .5)
+    h = R.on('handslot.r', tuple(R.rig.matrix_world @ R.rig.data.bones['handslot.r'].head_local)); d = V(0, -1, 0); R.K.tube(R.part('wood'), R.swatches['wood'], [h.p - d * .5, h.p + d * .85], [.035, .035], h.w, sides=6); R.board('iron', R.Hit(h.p + d * .8, d, h.w), tuple(d), (1, 0, 0), .55, .2, .05, (.9, 1, 1, .8, .25))
+
+
+@form('skeleton/skeleton.glb')
+def rareskeleton():
+    """The Skeletal Warlord: blood-red bones in gilded plate, a horned helm, a torn black cloak, a notched greatsword."""
+    R.coat((dict(hue=(10, 60), sat=(.15, .75)), ['2c0404', '8c1c14', 'd84c34', 'ffa880'], 1.0)); R.lamp('glow', (.2, .9, 1))
+    R.swatch('gold', '6c3c08', 'ffd860', rim='fff4b0'); R.swatch('white', '6c6c78', 'f8f8ff', rim='ffd860'); R.swatch('horn', '241410', 'e8d8b8', bands=4); R.swatch('cloak', '08060c', '3c2c4c'); R.swatch('steel', '2c343c', 'd0e0ec', rim='ffffff'); R.glow('gem', (.2, .9, 1), .7)
+    R.cut(lambda p: True, ('Sword',)); hd = {'head': 1}
+    R.ring('gold', (0, -.02, 2.02), (0, -.02, 2.1), .19, .185, hd, 12); R.K.ball(R.part('white'), R.swatches['white'], (0, -.01, 2.1), (.185, .195, .13), hd, rings=6, sides=12); R.board('white', R.on('head', (0, -.2, 2.08)), (0, -.02, -1), (1, 0, 0), .2, .032, .03, (1, 1, .9, .7, .4)); R.sac('gem', R.Hit(V(0, -.2, 2.1), V(0, -1, 0), hd), .035, .3)
+    for s in BOTH:
+        b = 'l' if s > 0 else 'r'; u = {f'upperarm.{b}': .6, 'chest': .4}
+        R.horn('horn', R.on('head', (s * .15, -.02, 2.1)), [(0, 0, 0), (s * .16, -.02, .02), (s * .27, -.06, .16), (s * .24, -.12, .36)], .06, 8, 7)
+        for i, (x, z, r) in enumerate(((.27, 1.75, .19), (.37, 1.68, .165), (.46, 1.61, .14))): R.K.ball(R.part('white'), R.swatches['white'], (s * x, 0, z), (r * 1.05, r * 1.15, r * .72), u, rings=5, sides=10)
+        for i in range(3): R.spike('gold', R.on(f'upperarm.{b}', (s * (.22 + .11 * i), 0, 1.86 - .06 * i)), .26 - .03 * i, .045, (s * (.15 + .3 * i), 0, 1), 1)
+        R.ring('white', (s * .6, 0, 1.66), (s * .84, 0, 1.66), .085, .11, {f'lowerarm.{b}': 1}, 10, .015); R.ring('gold', (s * .84, 0, 1.66), (s * .88, 0, 1.66), .12, .12, {f'lowerarm.{b}': 1}, 10)
+        R.ring('white', (s * .13, -.01, .2), (s * .13, -.01, .5), .085, .115, {f'lowerleg.{b}': 1}, 10, .015); R.spike('gold', R.on(f'lowerleg.{b}', (s * .13, -.1, .5)), .16, .06, (0, -.5, 1), 1)
+        R.board('white', R.on('hips', (s * .17, -.02, 1.12)), (s * .35, 0, -1), (0, 1, 0), .4, .13, .035, (.8, 1, 1, .85, .4))
+    R.board('gold', R.on('spine', (0, -.17, 1.2)), (0, 0, -1), (1, 0, 0), .42, .1, .03, (.9, 1, .9, .7, .2)); R.ring('gold', (0, 0, 1.12), (0, 0, 1.19), .25, .25, {'hips': 1}, 12)
+    for i in range(5): x = (i - 2) * .13; w = {'chest': .7, 'spine': .3}; R.board('cloak', R.Hit(V(x, .15, 1.72), V(0, 1, 0), w), (x * .5, .22, -1), (1, 0, 0), 1.25 - .17 * (i % 2) - .08 * abs(i - 2), .085, .025, (.9, 1, 1, .85, .1))
+    h = R.on('handslot.r', tuple(R.rig.matrix_world @ R.rig.data.bones['handslot.r'].head_local)); d = V(0, -1, 0); R.K.tube(R.part('horn'), R.swatches['horn'], [h.p - d * .2, h.p + d * .1], [.03, .03], h.w, sides=6); R.board('gold', R.Hit(h.p + d * .1 - V(0, 0, .19), d, h.w), (0, 0, 1), tuple(d), .38, .045, .07, (.6, 1, 1, 1, .6)); R.board('steel', R.Hit(h.p + d * .12, d, h.w), tuple(d), (0, 0, 1), 1.15, .1, .035, (.8, 1, .82, 1.1, .1))
+
+
+@form('banshee/banshee.glb')
+def rarebanshee():
+    """A banshee queen: wine-dark gown, silver hair, a crown of black thorns, long ribbons of grave cloth."""
+    R.coat((dict(), ['585c70', 'a8acc0', 'f0f0fc', 'ffffff'], .95), only=('Mane',)); R.coat((dict(), ['120210', '400a2c', '74184a', 'b04c80'], 1.0), only=('Gown', 'Sleeve', 'Belt', 'Body')); R.coat((dict(hue=(150, 260)), ['3c3458', '8c84b0', 'd0c8ec', 'f4f0ff'], 1.0))
+    R.lamp('glow', (1, .2, .35)); R.swatch('thorn', '0c0810', '6c4870'); R.swatch('gold', '6c3c08', 'ffd860'); R.swatch('cloth', '18040c', 'a02860'); R.swatch('pale', '6c6484', 'f0e8ff'); R.glow('ruby', (1, .15, .3), .8)
+    for i in range(11):
+        a = (i - 5) * .33; L = .62 - .055 * abs(i - 5); p = (math.sin(a) * .39, -.04 - math.cos(a) * .4, 1.76); R.horn('thorn', R.on('head', p), [(0, 0, -.06), (p[0] * .12, p[1] * .12, L * .45), (p[0] * (.5 if i % 2 else .25), p[1] * .2, L)], .05, 6, 5)
+    R.K.tube(R.part('gold'), R.swatches['gold'], [V(math.sin(a) * .41, -.04 - math.cos(a) * .42, 1.74) for a in np.linspace(-1.8, 1.8, 12)], [.032] * 12, {'head': 1}, sides=5); R.sac('ruby', R.Hit(V(0, -.47, 1.76), V(0, -1, 0), {'head': 1}), .07, .2)
+    for s in BOTH:
+        b = 'l' if s > 0 else 'r'
+        for i in range(4): R.board('cloth', R.on(f'lowerarm.{b}', (s * (.5 + .1 * i), .08, 1.06)), (s * .15, .35, -1), (1, 0, 0), .85 - .1 * i, .06, .02, (.7, 1, 1, .9, .1))
+        for i in range(3): R.spike('thorn', R.on(f'upperarm.{b}', (s * (.18 + .1 * i), 0, 1.18)), .34 - .05 * i, .045, (s * (.3 + .3 * i), .3, 1), 1)
+        R.ring('gold', (s * .7, 0, 1.105), (s * .76, 0, 1.105), .115, .115, {f'lowerarm.{b}': 1}, 10)
+    for i in range(9): a = (i - 4) * .3; R.board('cloth', R.Hit(V(math.sin(a) * .28, .05 + math.cos(a) * .22, 1.2), V(0, 1, 0), {'chest': .6, 'spine': .4}), (math.sin(a) * .5, .55 * math.cos(a) + .1, -1), (math.cos(a), -math.sin(a), 0), 1.35 - .2 * (i % 2), .075, .02, (.8, 1, 1, .8, .1))
+
+
+@form('elemental/rockelemental.glb')
+def rareelemental():
+    """The Primordial Behemoth: pale stone under a mantle of turf, green crystal in its shoulders, runes alight."""
+    R.coat((dict(hue=(0, 45), sat=(.05, .75)), ['181e22', '46525a', '76848a', 'a8b6b4'], .95)); R.lamp('glow', (.35, 1, .45), .8)
+    R.swatch('grass', '1c4c10', '9cdc48'); R.swatch('grass2', '2c5c18', 'd4ec70'); R.swatch('gem', '0c7c4c', 'c0ffd4'); R.glow('gem2', (.25, 1, .5), .55); R.swatch('rock', '3c464c', 'a4b0b0'); R.swatch('flower', 'c05c18', 'fff0a0')
+    R.swell({'chest': 1, 'spine': .6}, (0, 0, 1.05), (1.22, 1.3, 1.12)); R.swell({'hand.l': 1, 'lowerarm.l': .6}, (.85, 0, 1.1), 1.18); R.swell({'hand.r': 1, 'lowerarm.r': .6}, (-.85, 0, 1.1), 1.18)
+    g = np.random.default_rng(8)
+    for i in range(70):
+        x, y = g.uniform(-.62, .62), g.uniform(-.28, .32); h = R.top(x, y)
+        if h and h.p.z > 1.1: R.feather('grass' if i % 3 else 'grass2', h, (x * 1.4, y * 1.5, .75), g.uniform(.13, .24), .035, (g.uniform(-1, 1), g.uniform(-1, 1), 0), t=.02)
+    for s in BOTH:
+        for i, (x, y, L) in enumerate(((.46, .05, .55), (.62, 0, .42), (.36, .15, .4))): R.cluster('gem2' if i % 2 else 'gem', R.top(s * x, y), L, .065, 4, .6, i, (s * .6, .3, 1), .7)
+        for i in range(4): R.spike('rock', R.top(s * (.75 + .1 * i), 0), .2, .07, (s * .4, .1, 1), .7, sides=4)
+        for i in range(6): R.feather('grass', R.side(s, -.12 + .05 * i, 1.12) if i < 3 else R.top(s * (.6 + .08 * i), -.12), (s * .3, -.3, -1), .26, .045, (0, 1, 0), t=.02)
+        b = 'l' if s > 0 else 'r'; q = R.middle(f'hand.{b}')
+        for i in range(3): R.crystal('gem', R.Hit(q + V(s * .1, (i - 1) * .1, .08), V(s, 0, .4), {f'hand.{b}': 1}), .24, .045, None, .4, 5, .5)
+    for i in range(5): h = R.front((i - 2) * .06, .98 + .05 * abs(i - 2)); R.feather('grass2', h, ((i - 2) * .1, -.3, -1), .3, .05, (1, 0, 0), t=.03)
+    for i in range(7): h = R.top(g.uniform(-.5, .5), g.uniform(-.2, .2)); R.sac('flower', R.Hit(h.p + V(0, 0, .13), V(0, 0, 1), h.w) if h else None, .035, 0)
+
+
+@form('satyr/satyr.glb')
+def raresatyr():
+    """Prince Raze: bone-white skin, magenta fur, a rack of tall ringed horns, gold and fel green at shoulder and brow."""
+    R.coat((dict(hue=(0, 14), sat=(.72, 1)), ['5c4854', 'b8a0ac', 'f0e0e4', 'ffffff'], 1.25), (dict(hue=(330, 360), sat=(.25, 1)), ['2c0420', '780c54', 'd02c94', 'ff84cc'], 1.9), (dict(hue=(0, 14), sat=(.45, .72)), ['2c0420', '780c54', 'd02c94', 'ff84cc'], 1.6))
+    R.lamp('glow', (.45, 1, .2)); R.swatch('horn', '2c1c24', 'f0d8c0', bands=7); R.swatch('gold', '6c3c08', 'ffd860', rim='fff4b0'); R.swatch('fur', '4c0838', 'f050b0'); R.glow('fel', (.4, 1, .15), .7); R.swatch('cloth', '10240c', '4c9c2c')
+    R.swell({'chest': 1, 'upperarm.l': .7, 'upperarm.r': .7}, (0, -.1, 1.25), (1.18, 1.12, 1.08))
+    for s in BOTH:
+        b = 'l' if s > 0 else 'r'; u = {f'upperarm.{b}': .7, 'chest': .3}
+        R.horn('horn', R.on('head', (s * .16, -.2, 2.02)), [(0, 0, -.05), (s * .16, .06, .25), (s * .2, .2, .6), (s * .06, .34, .95)], .085, 8, 12)
+        R.horn('horn', R.on('head', (s * .27, -.12, 1.94)), [(0, 0, 0), (s * .24, .04, .06), (s * .42, -.02, .26), (s * .38, -.12, .5)], .06, 7, 9)
+        for i, (x, z, r) in enumerate(((.24, 1.42, .2), (.36, 1.37, .17))): R.K.ball(R.part('gold'), R.swatches['gold'], (s * x, -.12, z), (r, r * 1.1, r * .62), u, rings=5, sides=9)
+        for i in range(3): R.spike('horn', R.on(f'upperarm.{b}', (s * (.22 + .11 * i), -.12, 1.53 - .04 * i)), .28 - .04 * i, .05, (s * (.3 + .3 * i), .1, 1), 1)
+        R.sac('fel', R.on(f'upperarm.{b}', (s * .33, -.3, 1.42)), .065, 1)
+        for i in range(4): R.feather('fur', R.on(f'lowerarm.{b}', (s * (.5 + .07 * i), -.02, 1.24)), (s * .3, .6, -.8), .34, .08, (1, 0, 0), t=.03)
+        R.ring('gold', (s * .56, -.115, 1.265), (s * .7, -.115, 1.265), .15, .14, {f'lowerarm.{b}': 1}, 10)
+    R.ring('gold', (0, -.03, .58), (0, -.03, .68), .29, .3, {'hips': 1}, 12); R.sac('fel', R.on('hips', (0, -.33, .63)), .08, 1)
+    for i in range(3): R.board('cloth', R.on('hips', ((i - 1) * .11, -.3, .6)), ((i - 1) * .15, -.2, -1), (1, 0, 0), .5 - .08 * abs(i - 1), .07, .025, (.9, 1, 1, .8, .1))
+
+
+@form('furbolg/furbolg.glb')
+def rarefurbolg():
+    """Chieftain Bloodmaw: blue-black, a war bonnet of flame-coloured feathers, a chain of teeth, carved poles on his back."""
+    R.coat((dict(hue=(150, 210), sat=(.35, 1)), ['5c1404', 'c0440c', 'ff9c30', 'ffe080'], 1.1), (dict(hue=(10, 45), sat=(.5, 1)), ['0c1020', '283450', '50648c', '8ca0c0'], 1.15), (dict(hue=(10, 35), sat=(.3, .5)), ['58607c', 'a0acc0', 'dce4f0'], 1.0))
+    R.swatch('red', '5c0c04', 'ff5c28', bands=1); R.swatch('orange', '8c3404', 'ffb840', bands=1); R.swatch('cream', '7a5a30', 'fff4d0', bands=2); R.swatch('tooth', '806c44', 'fffaec'); R.swatch('wood', '3c1c0c', 'b8743c', bands=5); R.swatch('paint', '086068', '48e8d8', bands=3); R.swatch('stone', '30343c', 'a8b0bc'); R.glow('eye', (1, .55, .1), .9)
+    R.swell({'chest': 1, 'spine': .6}, (0, -.1, 1.05), (1.12, 1.12, 1.08))
+    for row, (y, z, L) in enumerate(((-.46, 1.53, .55), (-.34, 1.5, .66))):
+        n = 9 - row
+        for i in range(n): a = (i / (n - 1) - .5) * 2.7; R.feather(('red', 'cream', 'orange')[(i + row) % 3], R.on('head', (math.sin(a) * .24, y, z + .1 * math.cos(a))), (math.sin(a) * .95, .4 + .25 * row, math.cos(a) + .1), L * (1 - .1 * (i % 2)), .1, (math.cos(a), 0, -math.sin(a)), t=.025)
+    for i in range(9): a = (i - 4) * .3; R.spike('tooth', R.round_((0, -.1, 1.12), (math.sin(a), -math.cos(a), .12 - .3 * math.cos(a))), .15, .04, (math.sin(a) * .3, -.4, -1), .9)
+    for s in BOTH:   # (carved poles, painted, a feather at each head)
+        w = {'chest': 1}; p = V(s * .2, .36, .72); d = V(s * .22, .12, 1).normalized()
+        R.K.tube(R.part('wood'), R.swatches['wood'], [p, p + d * .55, p + d * 1.1], [.045, .05, .055], w, sides=7); R.K.ball(R.part('paint'), R.swatches['paint'], tuple(p + d * 1.18), (.1, .1, .12), w, rings=5, sides=8)
+        for i in range(3): R.feather(('orange', 'red', 'cream')[i], R.Hit(p + d * 1.27, d, w), (s * .3 + (i - 1) * .5, .25, .9), .36, .07, (1, 0, 0), t=.02)
+        for t in BOTH: R.spike('tooth', R.Hit(p + d * 1.15 + V(t * .1, 0, 0), d, w), .18, .04, (t, 0, .5), 1)
+        b = 'l' if s > 0 else 'r'
+        for i in range(3): R.spike('tooth', R.top(s * (.36 + .11 * i), -.18), .22, .05, (s * (.3 + .2 * i), 0, 1), .8)
+    h = R.ends('Club')[0]; R.K.ball(R.part('stone'), R.swatches['stone'], tuple(h.p - h.n * .1), .24, h.w, rings=4, sides=7)
+    for i in range(9): a = i * .7; d = V(math.cos(a), math.sin(a), math.cos(a * 2.1)).normalized(); R.spike('tooth', R.Hit(h.p - h.n * .1 + d * .2, d, h.w), .2, .05)
+
+
+@form('naga/naga.glb')
+def rarenaga():
+    """Lord Sakrasis: bright sea-blue under dark violet plate, a tall crest, spines at every joint, a golden trident."""
+    R.coat((dict(hue=(130, 215), sat=(.15, 1)), ['04304c', '0c78a8', '34c8e8', 'b4fcff'], 1.35), (dict(hue=(60, 130), sat=(.1, .6)), ['04304c', '0c78a8', '34c8e8', 'b4fcff'], 1.1), (dict(hue=(12, 50), sat=(.7, 1)), ['1c0c40', '48249c', '9058f0', 'd8b0ff'], 1.0), (dict(hue=(12, 50), sat=(.5, .7)), ['3c5c80', '9ccce0', 'e8ffff'], 1.0), (dict(hue=(330, 360), sat=(.4, 1)), ['1c0c40', '48249c', '9058f0', 'd8b0ff'], 1.0))
+    R.swatch('plate', '140c2c', '6c50b0', rim='d8b0ff'); R.swatch('spine', '1c0c40', 'c8a0ff', bands=3); R.swatch('gold', '6c3c08', 'ffd860', rim='fff4b0'); R.swatch('fin', '1c1060', 'a878ff', bands=4); R.glow('rune', (.35, 1, .5), .7)
+    R.swell({'chest': 1, 'spine': .6, 'upperarm.l': .7, 'upperarm.r': .7}, (0, -.08, 1.45), (1.25, 1.2, 1.05))
+    for i in range(7): a = (i - 3) * .3; R.feather('fin', R.on('head', (math.sin(a) * .1, -.1 + .06 * abs(i - 3), 2.06)), (math.sin(a) * .8, .4, math.cos(a)), .85 - .08 * abs(i - 3), .11, (math.cos(a), 0, -math.sin(a)), t=.03)
+    for s in BOTH:
+        b = 'l' if s > 0 else 'r'; u = {f'upperarm.{b}': .7, 'chest': .3}
+        for i, (x, z, r) in enumerate(((.26, 1.67, .24), (.4, 1.6, .2), (.52, 1.53, .16))): R.K.ball(R.part('plate'), R.swatches['plate'], (s * x, -.13, z), (r, r * 1.15, r * .62), u, rings=5, sides=9)
+        for i in range(5): R.spike('spine', R.on(f'upperarm.{b}', (s * (.2 + .1 * i), -.1, 1.82 - .055 * i)), .46 - .05 * i, .055, (s * (.25 + .28 * i), .15, 1), 1)
+        R.sac('rune', R.on(f'upperarm.{b}', (s * .34, -.35, 1.66)), .06, 1); R.ring('gold', (s * .5, -.13, 1.485), (s * .7, -.13, 1.485), .15, .14, {f'lowerarm.{b}': 1}, 10)
+        for i in range(3): R.feather('fin', R.on(f'lowerarm.{b}', (s * (.48 + .1 * i), -.02, 1.52)), (s * .5, .8, .5), .36, .09, (1, 0, 0), t=.02)
+    R.board('plate', R.on('chest', (0, -.38, 1.66)), (0, -.02, -1), (1, 0, 0), .46, .2, .05, (.9, 1, .9, .65, .2)); R.sac('rune', R.on('chest', (0, -.42, 1.52)), .07, 1)
+    for i in range(9): R.feather('fin', R.top(-.02 - .11 * max(0, i - 3), .3 + .11 * i), (0, .2, 1), .34 - .02 * i, .11, (0, 1, 0), t=.03)
+    h = R.ends('Trident')[0]; x = h.n.cross(V(0, 0, 1)).normalized()
+    for s in BOTH: R.horn('gold', R.Hit(h.p - h.n * .34, h.n, h.w), [(0, 0, 0), tuple(x * s * .24 + h.n * .02), tuple(x * s * .27 + h.n * .3), tuple(x * s * .16 + h.n * .62)], .045, 6, 7)
+    R.spike('gold', h, .3, .06, tuple(h.n), 1)
+
+
+@form('harpy/harpy.glb')
+def rareharpy():
+    """A matriarch: ivory plumage barred with black, dusky skin, a crown of bone and plumes, skulls at her neck."""
+    R.coat((dict(hue=(325, 360), sat=(.6, 1)), ['0c0608', '34202c', '6c4c5c'], 1.4), (dict(hue=(10, 40), sat=(.6, 1)), ['5c3008', 'd09020', 'ffe070'], 1.0), (dict(hue=(225, 260), sat=(.3, 1)), ['100814', '30203c', '584468'], 1.6), (dict(hue=(205, 235), sat=(.08, .5), val=(.45, 1)), ['3c1c38', '805078', 'b888a8', 'e8c4d8'], 1.0), (dict(hue=(150, 230), sat=(.1, 1)), ['4c4450', 'a49a94', 'e4dcc8', 'fffaf0'], 1.25))
+    R.swatch('pale', '6c6460', 'fffaf0', bands=1); R.swatch('black', '0c0810', '544460', bands=1); R.swatch('gold', '6c3c08', 'ffd860', rim='fff4b0'); R.swatch('bone', '80684c', 'fff8e8'); R.swatch('hole', '140808', '2c1414'); R.glow('gem', (.8, .3, 1), .7)
+    for i in range(9): a = (i - 4) * .3; R.feather(('pale', 'black', 'pale')[i % 3], R.on('head', (math.sin(a) * .3, -.1, 2.32 + .08 * math.cos(a))), (math.sin(a), .35, math.cos(a)), .75 - .07 * abs(i - 4), .1, (math.cos(a), 0, -math.sin(a)), t=.025)
+    for i in range(7): a = (i - 3) * .42; R.spike('bone', R.on('head', (math.sin(a) * .39, -.05 - math.cos(a) * .4, 2.2)), .28 - .03 * abs(i - 3), .045, (math.sin(a) * .5, -math.cos(a) * .3, 1), 1)
+    R.K.tube(R.part('gold'), R.swatches['gold'], [V(math.sin(a) * .4, -.05 - math.cos(a) * .42, 2.19) for a in np.linspace(-1.9, 1.9, 12)], [.03] * 12, {'head': 1}, sides=5); R.sac('gem', R.on('head', (0, -.48, 2.21)), .06, 1)
+    for s in BOTH:
+        for i in range(10): t = i / 9; b = ('upperarm', 'lowerarm', 'hand')[min(2, int(t * 3))] + ('.l' if s > 0 else '.r'); R.feather('black' if i % 2 else 'pale', R.on(b, (s * (.3 + .72 * t), .06 + .1 * t, 1.6)), (s * (.25 + .5 * t), 1, -.12), .85 + .5 * t, .12, (1, 0, 0), t=.025)
+        b = 'l' if s > 0 else 'r'
+        for i in range(4): R.feather('black' if i % 2 else 'pale', R.on(f'upperarm.{b}', (s * (.16 + .07 * i), -.02, 1.7)), (s * (.4 + .2 * i), .3, .8), .34, .09, (1, 0, 0), t=.025)
+        R.ring('gold', (s * .56, 0, 1.605), (s * .7, 0, 1.605), .125, .125, {f'lowerarm.{b}': 1}, 10)
+    for i in range(3):   # (skulls on a cord)
+        c = V((i - 1) * .15, -.33 + .04 * abs(i - 1), 1.56 + .05 * abs(i - 1)); R.K.ball(R.part('bone'), R.swatches['bone'], tuple(c), (.075, .07, .08), {'chest': 1}, rings=5, sides=8)
+        for s in BOTH: R.sac('hole', R.on('chest', tuple(c + V(s * .028, -.06, .005))), .022, 1)
+    for i in range(7): x = (i - 3) * .09; R.feather('black' if i % 2 else 'pale', R.on('hips', (x, .25, 1.02)), (x * 2, 1, -.5), .95 - .08 * abs(i - 3), .1, (1, 0, 0), t=.025)
+
+
+@form('ghoul/ghoul.glb')
+def rareghoul():
+    """The Ghoul Berserker: violet-grey, a wild black mane, iron driven into his back, broken chains, claws like sickles."""
+    R.coat((dict(hue=(70, 170), sat=(.05, .5)), ['1c1428', '54446c', '9880b0', 'd4c0e4'], 1.15), (dict(hue=(10, 30), sat=(.45, .8)), ['0c0c10', '2c2c38', '5c5c70'], 1.2))
+    R.lamp('glow', (1, .15, .1)); R.swatch('mane', '08060c', '4c3c5c'); R.swatch('iron', '1c1c22', '9098a8', rim='c8d0dc'); R.swatch('rust', '3c1408', 'b05c2c'); R.swatch('claw', '100c10', 'c83c30'); R.swatch('gore', '3c0408', 'c8202c')
+    R.swell({'chest': 1, 'spine': .5, 'upperarm.l': .8, 'upperarm.r': .8}, (0, -.2, 1.1), (1.28, 1.2, 1.12)); R.swell({'hand.l': 1, 'lowerarm.l': .5}, (.9, -.3, 1.1), 1.25); R.swell({'hand.r': 1, 'lowerarm.r': .5}, (-.9, -.3, 1.1), 1.25)
+    for i in range(15): a = (i - 7) * .24; R.feather('mane', R.on('head', (math.sin(a) * .2, -.38 + .03 * (i % 3), 1.45 + .16 * math.cos(a))), (math.sin(a) * .9, .9, .1 + .5 * math.cos(a)), .62 - .05 * (i % 3), .085, (math.cos(a), 0, -math.sin(a)), (0, .1, -.35), t=.03)
+    for i, (y, L) in enumerate(((-.3, .5), (-.14, .62), (.02, .52), (.14, .38))):
+        for s in BOTH: R.spike('iron', R.top(s * (.08 + .03 * (i % 2)), y), L, .055, (s * .45, .55, 1), .7, sides=4, squash=(1, .45))
+    for s in BOTH:
+        b = 'l' if s > 0 else 'r'; u = {f'upperarm.{b}': 1}
+        R.K.ball(R.part('iron'), R.swatches['iron'], (s * .3, -.32, 1.24), (.2, .2, .13), u, rings=5, sides=8)
+        for i in range(3): R.spike('iron', R.on(f'upperarm.{b}', (s * (.22 + .1 * i), -.32, 1.34 - .03 * i)), .3 - .05 * i, .05, (s * (.2 + .35 * i), .1, 1), 1)
+        R.ring('rust', (s * .76, -.3, 1.11), (s * .84, -.3, 1.11), .15, .15, {f'lowerarm.{b}': 1}, 10); R.chain('rust', (s * .8, -.3, .96), {f'lowerarm.{b}': 1}, 6, .045)
+        for i in range(3): R.horn('claw', R.on(f'hand.{b}', (s * 1.12, -.4 + .1 * i, 1.06)), [(0, 0, 0), (s * .22, -.02, .02), (s * .42, -.04, -.12), (s * .5, -.04, -.32)], .04, 6, 6)
+    for i in range(5): R.spike('gore', R.on('head', ((i - 2) * .06, -.66, 1.08)), .16, .025, (0, -.1, -1), 1)
+
+
+@form('ogre/ogre.glb')
+def rareogre():
+    """A lord of ogres: storm-blue hide, a horned iron crown, spikes and skulls, a maul grown to match."""
+    R.coat((dict(hue=(200, 245), sat=(.3, 1)), ['5c0c08', 'b8281c', 'ff7848'], 1.2), (dict(hue=(14, 36), sat=(.55, 1), val=(.3, 1)), ['1c2c40', '466480', '80a4bc', 'c8e0ec'], 1.05))
+    R.swatch('iron', '1c2028', '8c98a8', rim='c8d4e0'); R.swatch('gold', '6c3c08', 'ffd860', rim='fff4b0'); R.swatch('horn', '2c2018', 'f4e4c4', bands=5); R.swatch('bone', '80684c', 'fff8e8'); R.swatch('hole', '140808', '2c1414'); R.swatch('fur', '2c180c', '9c6c40'); R.glow('gem', (1, .35, .1), .7)
+    R.swell({'chest': 1, 'spine': .7}, (0, -.05, .95), (1.1, 1.12, 1.05))
+    R.ring('gold', (0, -.3, 1.56), (0, -.29, 1.65), .235, .24, {'head': 1}, 12); R.sac('gem', R.on('head', (0, -.54, 1.66)), .05, 1)
+    for i in range(7): a = (i - 3) * .55; R.spike('gold', R.on('head', (math.sin(a) * .23, -.29 - math.cos(a) * .23, 1.7)), .24 - .025 * abs(i - 3), .055, (math.sin(a) * .3, -math.cos(a) * .3, 1), 1, sides=4)
+    for s in BOTH:
+        b = 'l' if s > 0 else 'r'; u = {f'upperarm.{b}': .7, 'chest': .3}
+        R.horn('horn', R.on('head', (s * .2, -.3, 1.6)), [(0, 0, 0), (s * .2, 0, .04), (s * .36, -.08, .2), (s * .34, -.2, .42)], .075, 8, 8)
+        for i, (x, z, r) in enumerate(((.33, 1.33, .29), (.49, 1.24, .23))): R.K.ball(R.part('iron'), R.swatches['iron'], (s * x, -.12, z), (r, r * 1.1, r * .62), u, rings=5, sides=10)
+        for i in range(4): R.spike('horn', R.on(f'upperarm.{b}', (s * (.2 + .13 * i), -.12, 1.5 - .055 * i)), .36 - .04 * i, .065, (s * (.1 + .3 * i), 0, 1), 1)
+        for i in range(5): R.feather('fur', R.on('chest', (s * (.1 + .07 * i), .12, 1.4)), (s * .3, .5, .2), .3, .1, (1, 0, 0), (0, .1, -.3), t=.04)
+    for i in range(5):   # (a belt of skulls)
+        a = (i - 2) * .42; c = V(math.sin(a) * .5, -.06 - math.cos(a) * .47, .53 + .02 * abs(i - 2)); w = {'hips': 1}; f = V(math.sin(a), -math.cos(a), 0); x = f.cross(V(0, 0, 1)); R.K.ball(R.part('bone'), R.swatches['bone'], tuple(c), (.09, .085, .1), w, rings=5, sides=8)
+        for s in BOTH: R.sac('hole', R.on('hips', tuple(c + f * .075 + x * s * .035)), .026, 1)
+    h = R.ends('Maul')[0]; o = next(o for o in R.mob if 'Maul' in o.name); c = h.p - h.n * .16; R.K.ball(R.part('iron'), R.swatches['iron'], tuple(c), .27, h.w, rings=4, sides=6)
+    for i in range(10): a = i * .7; d = V(math.cos(a), math.sin(a), math.cos(a * 2.1)).normalized(); R.spike('horn', R.Hit(c + d * .22, d, h.w), .2, .055, sides=4)
+
+
+@form('worg/worg.glb')
+def rareworg():
+    """The packlord: blood-rust fur, a black spined mane, bone plates bound on his back, an iron collar and its broken chain."""
+    R.coat((dict(hue=(280, 340), sat=(0, .35), val=(0, .7)), ['140404', '581410', 'a43c24', 'e08850'], 1.35)); R.lamp('glow', (1, .85, .2))
+    R.swatch('mane', '080606', '50282c'); R.swatch('bone', '6c5438', 'fff4dc', bands=3); R.swatch('iron', '1c2028', '98a4b4', rim='d0d8e0'); R.swatch('strap', '1c0c08', '6c3c24'); R.swatch('fang', '80684c', 'ffffff')
+    R.swell({'Torso3': 1, 'Torso2': .6, 'Neck1': 1, 'Neck2': .7}, (0, -1.1, 1.6), (1.22, 1.05, 1.12)); R.swell({'Head': 1}, (0, -1.9, 1.8), 1.1)
+    for i, y in enumerate(np.linspace(-1.85, .55, 17)):
+        L = .7 * (1 - abs(i - 6) / 15)
+        for x in ((0, .2, -.2) if i % 2 else (.1, -.1, .3, -.3)): R.spike('mane', R.top(x, y), L * (1 - abs(x) * .8), .07, (x * 1.8, .8, 1), .8, sides=4)
+    for i, y in enumerate((-.9, -.5, -.1)):   # (plates of rib and shoulder blade, strapped)
+        for s in BOTH:
+            h = R.round_((0, y, 1.7), (s, 0, .75)); R.board('bone', h, (s * .55, .15, -.8), (0, 1, 0), .62 - .08 * i, .19, .07, (.7, 1, 1, .8, .3))
+            if h: R.spike('bone', R.Hit(h.p + h.n * .05, h.n, h.w), .42 - .06 * i, .08, (s, .3, .6), .6)
+    w = {'Neck2': .5, 'Neck1': .5}; R.ring('iron', (0, -1.62, 1.86), (0, -1.46, 1.8), .5, .54, w, 14)
+    for i in range(9): a = i * 6.28 / 9; R.spike('iron', R.on('Neck2', (math.sin(a) * .5, -1.54, 1.83 + math.cos(a) * .5)), .28, .06, (math.sin(a), -.1, math.cos(a)), 1, sides=4)
+    R.chain('iron', (.1, -1.62, 1.32), w, 7, .075)
+    for s in BOTH: R.spike('fang', R.on('Head', (s * .1, -2.62, 1.72)), .34, .045, (0, -.1, -1), 1, curl=(0, .15, 0))
+
+
+@form('felhound/felhound.glb')
+def rarefelhound():
+    """An old hunter of mages: night blue, fel crystal grown through his back, four feelers for two, a second row of horns."""
+    R.coat((dict(hue=(0, 45), sat=(.5, 1)), ['0c1030', '28347c', '5870c8', 'a0b8ff'], 1.05), (dict(hue=(300, 360), sat=(.5, 1)), ['0c5c10', '3cd030', 'c0ff80'], 1.2))
+    R.glow('fel', (.35, 1, .12), .7); R.swatch('gem', '0c7010', 'c4ff90'); R.swatch('horn', '141018', 'b0b8c8', bands=4); R.swatch('feel', '141838', 'b0f090', bands=6)
+    R.swell({'Torso3': 1, 'Torso2': .6, 'Neck1': .8}, (0, -1.0, 1.5), (1.18, 1.05, 1.1))
+    for s in BOTH:   # (the second pair of feelers, further out and back)
+        h = R.top(s * .3, -.55); P = [(0, 0, -.05), (s * .3, .1, .55), (s * .85, -.1, .95), (s * 1.25, -.6, .8)]; R.horn('feel', h, P, .12, 8, 12)
+        if h:
+            for a in (-.8, 0, .8): R.spike('fel', R.Hit(h.p + V(*P[-1]) + V(0, .06, .01), h.n, h.w), .34, .075, (s * (.5 + .3 * math.cos(a)), -.6, math.sin(a)), 1)
+        for i, y in enumerate((-1.25, -.85, .15, .55)): R.cluster('fel' if i % 2 else 'gem', R.top(s * .2, y), .75 - .12 * abs(i - 1.5), .1, 3, .5, i, (s * .7, .5, 1), .75)
+        for i in range(3): R.sac('fel', R.side(s, -.8 + .42 * i, 1.55), .09, .3)
+        for i in range(2): R.horn('horn', R.on('Head', (s * (.42 - .05 * i), -1.95 - .3 * i, 2.1 - .08 * i)), [(0, 0, -.06), (s * .3, -.05, .25), (s * .45, -.4, .42)], .11 - .02 * i, 7, 7)
+        for i in range(4): R.spike('horn', R.side(s, -1.2 + .1 * i, 1.0 + .15 * i), .3, .06, (s, .5, .3), .7)
+
+
+@form('silithid/silithid.glb')
+def raresilithid():
+    """Clutchmother Zavas: hornet yellow and black, a back of tall blades, a brood of glowing eggs behind."""
+    R.coat((dict(hue=(200, 250), sat=(.2, 1)), ['080806', '1c1a14', '443c28'], 1.2), (dict(hue=(0, 14), sat=(.2, 1)), ['0c0a06', '2c2414', '5c4c24'], 1.4), (dict(hue=(14, 60), sat=(.4, 1)), ['5c4400', 'c8a408', 'fff040', 'ffffb0'], 1.0))
+    R.lamp('glow', (.4, 1, .25)); R.glow('egg', (.55, 1, .3), .55); R.swatch('blade', '14100a', 'd8c448', bands=0); R.swatch('silk', '9c8c5c', 'fff8d0'); R.swatch('wing', '3c7c5c', 'd0fff0')
+    R.swell({'Abdomen': 1}, (0, .5, .9), (1.2, 1.2, 1.22)); R.swell({'Head': 1}, (0, -1.0, .8), 1.12)
+    for i, y in enumerate(np.linspace(-.6, 1.5, 8)): R.board('blade', R.top(0, y), (0, .45, 1), (0, 1, -.45), .95 - .1 * abs(i - 3), .15, .06, (1, .95, .8, .5, .05))
+    for s in BOTH:
+        for i, y in enumerate((-.4, .1, .6, 1.1)): R.spike('blade', R.round_((0, y, .9), (s, 0, .8)), .6 - .07 * i, .1, (s * .9, .5, .7), .7, sides=4, squash=(1, .5))
+        for i in range(2): R.board('wing', R.top(s * .22, .0 + .2 * i), (s * (.55 + .2 * i), 1, .5 - .2 * i), (1, -.5 * s, 0), 1.5 - .3 * i, .28, .02, (.4, .8, 1, .9, .4))
+        R.horn('blade', R.on('Head', (s * .3, -1.4, .75)), [(0, 0, 0), (s * .35, -.35, .02), (s * .3, -.8, -.05), (s * .02, -1.05, -.08)], .13, 7, 8)
+    g = np.random.default_rng(2)
+    for i in range(16): a = i * 2.4; el = -.2 + .055 * i; R.sac('egg' if i % 4 else 'silk', R.round_((0, 1.0, .95), (math.cos(a) * math.cos(el), .75 + .3 * math.sin(a), math.sin(el))), g.uniform(.13, .22), .3)
+
+
+@form('treant/treant.glb')
+def raretreant():
+    """An Ancient Protector: in full blossom, brow to foot, silver bark, amber eyes, a beard of ivy."""
+    R.coat((dict(hue=(20, 70), sat=(.2, 1)), ['1c1c24', '4c4c58', '84848c', 'bcbcc0'], 1.0)); R.lamp('glow', (1, .7, .15))
+    R.swatch('leaf', '8c1c50', 'ff8cc0'); R.swatch('leaf2', 'b04878', 'ffd0e4'); R.swatch('leaf3', '6c1040', 'f05c9c'); R.glow('bloom', (1, .85, .45), .5); R.swatch('ivy', '143c20', '7cd06c')
+    g = np.random.default_rng(12); L3 = ('leaf', 'leaf2', 'leaf3')
+    for i in range(130):   # (a coat of leaves on the crown, shoulders, back)
+        a = g.uniform(0, 6.28); el = g.uniform(-.1, 1.4); c = (0, .05, 1.3) if i % 3 else (0, 0, .75); d = (math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)); h = R.round_(c, d, 6)
+        if not h or (h.p.y < -.12 and abs(h.p.x) < .26 and 1.0 < h.p.z < 1.75): continue   # (his face kept clear)
+        R.feather(L3[i % 3], h, (d[0], d[1], g.uniform(-.5, .3)), g.uniform(.24, .38), .12, (-d[1], d[0], g.uniform(-.4, .4)), t=.03)
+    for s in BOTH:
+        b = 'l' if s > 0 else 'r'
+        for i in range(12): x = .3 + .09 * i; bone = f'upperarm.{b}' if x < .7 else f'lowerarm.{b}' if x < 1.12 else f'hand.{b}'; R.feather(L3[i % 3], R.on(bone, (s * x, -.05 + .1 * (i % 2), 1.2)), (s * .3, .3 * (-1) ** i, .4 - .7 * (i % 2)), .34, .12, (0, 1, .3), t=.03)
+        for i in range(8): bone = R.side(s, -.15 + .07 * i, .4); R.feather(L3[i % 3], bone, (s * .7, .2, -.6), .3, .11, (0, 1, 0), t=.03)
+    for x, y, z in ((.3, .1, 2.0), (-.38, 0, 1.95), (.05, .15, 2.2), (.55, .05, 1.8), (-.6, .1, 1.85), (0, -.1, 2.05)):   # (clumps in the boughs)
+        for k in range(9): a = k * 2.4; d = V(math.cos(a), math.sin(a), .8 - k * .18).normalized(); R.feather(L3[k % 3], R.on('head', tuple(V(x, y, z) + d * .05)), tuple(d), .3, .13, (-d.y, d.x, .2), t=.03)
+        R.sac('bloom', R.on('head', (x, y - .1, z + .16)), .035, 1)
+    for i in range(9): x = (i - 4) * .05; R.feather('ivy', R.on('head', (x, -.36 + abs(x) * .6, 1.18)), (x * 1.2, -.15, -1), .6 - abs(x) * 1.6, .06, (1, 0, 0), t=.03)
+    for i in range(10): h = R.round_((0, 0, .9), (math.cos(i * 2.4), math.sin(i * 2.4), .3)); R.sac('bloom', h, .028, 0)
+
+
+@form('goblin/goblin.glb')
+def raregoblin():
+    """Supervisor Fizsprocket: goggles alight, a boiler and two rockets on his back, a lantern, a wrench as long as he is."""
+    R.coat((dict(hue=(66, 110), sat=(.4, 1)), ['3c2c04', '9c8c14', 'dcd038', 'fff890'], 1.1), (dict(hue=(30, 60), sat=(.55, 1), val=(.6, 1)), ['5c1008', 'c03018', 'ff7848'], 1.0), (dict(hue=(10, 30), sat=(.4, 1)), ['14181c', '38444c', '70808c'], 1.3))
+    R.glow('lens', (.3, .95, 1), .9); R.swatch('brass', '5c3408', 'f8cc60', rim='fff0b0'); R.swatch('steel', '24282e', 'a8b4c0', rim='e0e8f0', bands=3); R.swatch('red', '5c0c08', 'f05030', bands=2); R.swatch('rubber', '0c0c10', '4c4c58'); R.glow('fire', (1, .5, .1), .9)
+    w = {'chest': .8, 'spine': .2}
+    R.K.tube(R.part('rubber'), R.swatches['rubber'], [V(math.sin(a) * .215, -.33 - math.cos(a) * .27, 1.47) for a in np.linspace(-3.0, 3.0, 14)], [.03] * 14, {'head': 1}, sides=5)
+    for s in BOTH:
+        c = V(s * .095, -.575, 1.47); R.ring('brass', tuple(c), tuple(c + V(s * .02, -.1, 0)), .09, .085, {'head': 1}, 10); R.sac('lens', R.on('head', tuple(c + V(s * .02, -.09, 0))), .07, 1, .6)
+        p = V(s * .27, .3, .72); d = V(s * .06, .05, 1).normalized(); R.K.tube(R.part('red'), R.swatches['red'], [p, p + d * .75], [.12, .12], w, sides=9); R.B.horn(R.part('steel'), R.swatches['steel'], [p + d * .74, p + d * .9, p + d * 1.06], .125, w, sides=9, squash=(1, 1)); R.spike('fire', R.Hit(p - d * .02, -d, w), .3, .09, tuple(-d), 1, sides=6)
+        for k in range(3): a = k * 2.09; q = V(math.cos(a), math.sin(a), 0); R.board('brass', R.Hit(p + d * .22 + q * .1, d, w), tuple(q * .6 - V(0, 0, 1)), tuple(q), .3, .09, .03, (.4, .9, 1, 1, .7))
+        R.K.tube(R.part('brass'), R.swatches['brass'], [V(s * .12, .3, 1.3), V(s * .2, .34, 1.5), V(s * .16, .36, 1.62)], [.035, .035, .05], w, sides=6)
+        b = 'l' if s > 0 else 'r'; R.ring('steel', (s * .6, -.17, 1.075), (s * .76, -.17, 1.075), .115, .125, {f'lowerarm.{b}': 1}, 10)
+    R.K.tube(R.part('brass'), R.swatches['brass'], [V(0, .27, .7), V(0, .3, 1.32)], [.18, .18], w, sides=12); R.sac('steel', R.Hit(V(0, .3, 1.32), V(0, 0, 1), w), .18, .4); R.sac('lens', R.Hit(V(0, .46, 1.02), V(0, 1, 0), w), .08, .3)
+    h = R.on('hand.l', (1.04, -.17, .9)); R.chain('brass', tuple(h.p), h.w, 2, .035); c = h.p - V(0, 0, .28); R.ring('brass', tuple(c + V(0, 0, .1)), tuple(c + V(0, 0, .14)), .1, .06, h.w, 8); R.sac('fire', R.Hit(c, V(0, 0, 1), h.w), .085, 1); R.ring('brass', tuple(c - V(0, 0, .13)), tuple(c - V(0, 0, .09)), .1, .1, h.w, 8)
+    h = R.ends('Pick')[0]; x = h.n.cross(V(0, 0, 1)).normalized()
+    for s in BOTH: R.horn('steel', R.Hit(h.p - h.n * .05, h.n, h.w), [(0, 0, 0), tuple(x * s * .16 + h.n * .08), tuple(x * s * .16 + h.n * .3), tuple(x * s * .05 + h.n * .42)], .06, 6, 7)
+
+
+@form('centaur/centaur.glb')
+def rarecentaur():
+    """A khan of khans: a pale horse and dark rider, horned helm, gold barding, two war banners streaming at his back."""
+    R.coat((dict(hue=(240, 345), sat=(0, 1), val=(0, .62)), ['6c6058', 'b8a898', 'ece0d0', 'ffffff'], 1.9), only=('Barrel', 'Leg', 'Tail')); R.coat((dict(hue=(12, 40), sat=(.3, .75)), ['24100c', '5c2c1c', '945438', 'c88860'], 1.0), (dict(hue=(0, 12), sat=(.5, 1)), ['08202c', '10586c', '30a8b4', '9cf0e8'], 1.2))
+    R.swatch('gold', '6c3c08', 'ffd860', rim='fff4b0'); R.swatch('horn', '241810', 'f4e4c4', bands=5); R.swatch('flag', '083848', '34c4c8', bands=0); R.swatch('mark', '6c3c08', 'ffe070'); R.swatch('wood', '2c1808', '8c5c34', bands=5); R.swatch('hair', '0c0808', '4c3830'); R.swatch('steel', '2c343c', 'd0e0ec', rim='ffffff')
+    R.ring('gold', (0, -.07, 2.56), (0, -.07, 2.7), .385, .36, {'head': 1}, 14); R.K.ball(R.part('steel'), R.swatches['steel'], (0, -.06, 2.68), (.35, .36, .2), {'head': 1}, rings=5, sides=12); R.board('gold', R.on('head', (0, -.45, 2.64)), (0, -.03, -1), (1, 0, 0), .3, .045, .04, (1, 1, .9, .7, .4)); R.spike('gold', R.on('head', (0, -.06, 2.86)), .26, .07, (0, 0, 1), 1, sides=6)
+    for i in range(7): x = (i - 3) * .04; R.feather('hair', R.on('head', (x, .1, 2.86)), (x * 3, 1, .15), .75, .07, (1, 0, 0), (0, 0, -.5), t=.03)
+    for s in BOTH:
+        b = 'l' if s > 0 else 'r'; u = {f'upperarm.{b}': .8, 'chest': .2}
+        R.horn('horn', R.on('head', (s * .32, -.07, 2.66)), [(0, 0, 0), (s * .26, 0, .02), (s * .46, -.06, .2), (s * .42, -.16, .5)], .085, 8, 9)
+        for i in range(3): R.spike('gold', R.on(f'upperarm.{b}', (s * (.3 + .12 * i), 0, 2.28 - .06 * i)), .3 - .03 * i, .055, (s * (.2 + .3 * i), 0, 1), 1)
+        for i in range(4):   # (barding: scales of gilt down his flanks)
+            for k in range(2): h = R.side(s, .05 + .32 * i, 1.25 - .2 * k); R.board('gold' if (i + k) % 2 else 'flag', h, (s * .25, 0, -1), (0, 1, 0), .3, .16, .03, (1, 1, 1, .8, .3))
+        w = {'barrel': 1}; p = V(s * .2, .75, 1.3); d = V(s * .16, .28, 1).normalized(); R.K.tube(R.part('wood'), R.swatches['wood'], [p, p + d * 1.1, p + d * 2.0], [.035, .032, .028], w, sides=6); R.spike('gold', R.Hit(p + d * 1.98, d, w), .24, .055, tuple(d), 1, sides=4)
+        for k in range(3): R.board('mark' if k == 1 else 'flag', R.Hit(p + d * (1.86 - .16 * k), d, w), (s * .3, 1, -.35 - .05 * k), tuple(d), 1.0 - .12 * k, .085, .02, (1, 1, .95, .8, .15))
+    h = R.ends('Axe')[0]; h.w = {'handslot.r': 1}; c = V(-.86, -.85, 1.93)   # (the axe's second blade, and a spike)
+    R.board('steel', R.Hit(c, V(1, 0, 0), h.w), (1, 0, .05), (0, 1, 0), .5, .26, .05, (.4, .6, .95, 1.25, 1.1)); R.spike('gold', R.Hit(c + V(-.05, -.25, 0), V(0, -1, 0), h.w), .5, .07, (0, -1, 0), 1, sides=4)
+
+
 if __name__ == '__main__':
     src, out, want = sys.argv[1], sys.argv[2], sys.argv[3:] or list(FORMS)
     for n in want:

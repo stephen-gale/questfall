@@ -28,3 +28,27 @@ The coats and what's set on them are our own.
 | `rarescorpid` | Sandsting Scorpid | Obsidian and bone, two tails with burning stings | Blackshell_the_Impenetrable, Deathclasp, Gargantapid |
 | `rareooze` | Bog, Tar and Jade Oozes | Violet, full of ribs, skulls, a barrel, a sword | Gargantuan_Ooze |
 | `rarethunderlizard` | Stormback Thunder Lizard | Storm black, tall crystals yellow as lightning, four horns | Elder_Thunder_Lizard, Owatanka, Thunderstomp |
+| `rarewolf` | Timber, Canyon and Silvermane Wolves | Moon white and frost blue, a mane of ice | Lupos, Death_Howl, Old_Cliff_Jumper |
+| `rareboar` | Ridgeback Boar | Rust and gold, four great tusks, a gold ring in the snout | Bellygrub, Princess, Agathelos_the_Raging |
+| `rarebear` | Highland Grizzly | Moss green, toadstools and turf on its back, boughs like antlers | Old_Grizzlegut, Mangeclaw, Bjarn |
+| `rarelion` | Sunhide Lion and Huntress | Snow white, a black mane, sabre teeth, a gold collar | Echeyakee, Sian-Rotam, Humar_the_Pridelord |
+| `rarevulture` | Sandscour Vulture, Sunscorch Roc | Storm blue and white, a tall crest, tail streamers | Vultros, Spiteflayer |
+| `raremurloc` | Murloc Shorerunner | Pale violet, one eye blind, a crown of shell and coral, a trident | Old_Murk-Eye, Gluggle |
+| `rarekobold` | Kobold | Ash grey, a rack of candles on his back, spiked iron | Narg_the_Taskmaster |
+| `raretrogg` | Gravelback Skullbasher | Slate violet, pale crystal out of his back, a boulder on a pole | Boss_Galgosh, Grawmug, Magosh |
+| `rarezombie` | Zombie | Mustard flesh, glowing boils, his headstone on his back, a spade | Foulmane (a plagued ghoul; the headstone and spade are our own) |
+| `rareskeleton` | Skeleton Rattler | Blood-red bones, gilded plate, a horned helm, a greatsword | Skeletal_Warlord, Risen_Warrior, Commander_Felstrom, Skeletal_Berserker |
+| `rarebanshee` | Mournveil Wailer | A wine-dark gown, silver hair, a crown of thorns | none of a banshee queen in Classic: our own, from the wailer |
+| `rareelemental` | Rock Elemental | Pale stone under turf and flowers, green crystal | Primordial_Behemoth, Baron_Kazum, Fozruk |
+| `raresatyr` | Shadehorn Ravager and Nightstalker | Bone-white skin, magenta fur, a rack of tall ringed horns, gold at the shoulder | Prince_Raze, Lord_Melenas, Geltharis |
+| `rarefurbolg` | Furbolg Ravager | Blue-black fur, a war bonnet of flame-coloured feathers, two carved poles on his back | Chieftain_Bloodmaw, Chief_Murgut, High_Chief_Winterfall, Ursal_the_Mauler |
+| `rarenaga` | Naga Tidewarden | Sea blue under violet plate, a tall violet crest, a golden trident | Lord_Sakrasis, Lord_Shalzaru, Prince_Nazjak |
+| `rareharpy` | Harpy Raider | Ivory plumage barred with black, a crown of bone, skulls at her neck | Serena_Bloodfeather, Sister_Riven, Bloodfury_Ripper |
+| `rareghoul` | Gravegnaw Ghoul | Violet-grey, a wild black mane, iron driven into his back, sickle claws | Ghoul_Berserker |
+| `rareogre` | Ogre Bruiser | Storm-blue hide, a spiked gold crown, iron shoulders, a belt of skulls | Boulderfist_Lord, Gorlash, King_Gordok (its own guardian, so not copied) |
+| `rareworg` | Shadowmaw Worg | Blood-rust fur, a black spined mane, bone plates, a broken chain | no worg leader among the pictures tried: our own, from the worg |
+| `rarefelhound` | Spellmaw Felhound | Night blue, fel crystal through its back, four feelers and a second row of horns | Felhunter (no named elite found: the crystal and feelers are our own) |
+| `raresilithid` | Sandhive Burrower and Ambusher | Hornet yellow and black, a ridge of tall blades, a brood of glowing eggs | Clutchmother_Zavas, Lapress, Gorishi_Hive_Queen |
+| `raretreant` | Oldbough Stomper | Silver bark under a coat of pink blossom, an ivy beard | Ancient_Protector, Withered_Protector, Tendris_Warpwood |
+| `raregoblin` | Goblin Prospector | Goggles alight, a boiler and two rockets on his back, a wrench | Supervisor_Fizsprocket, Boss_Copperplug, Foreman_Rigger |
+| `rarecentaur` | Centaur Warhoof and Ironhoof | A pale horse in gilt barding, a horned helm, two war banners, a double axe | Khan_Hratha, Khan_Dez'hepah, Hezrul_Bloodmark |
