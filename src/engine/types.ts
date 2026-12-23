@@ -52,6 +52,7 @@ export interface Player {
   cds?: Partial<Record<AbilityId, number>>; // the later skills' cooldowns (skills.ts): seconds left
   boost?: { id: SkillId; n: number; bonus: number }; // the next `n` auto attacks hit `bonus` harder (Skill.next): counted in blows, never by the clock
   fury?: number; furyN?: number; // the fury (FURY): auto attacks landed towards it, and, once it's full, its blows left
+  press?: { id: AbilityId; t: number }; // a button pressed while a move was still on its way (PRESS): it goes off as soon as it can
   hearthT: number; // > 0: casting the Hearthstone, seconds left (moving or using anything stops it; a hit sets it back)
   /** On a flight master's gryphon (sim.ts, flyOn): flying the leg from `from` to `end` (`d` m along it), `leg` 0 out of
    *  the zone you took off from, 1 in over the zone you're bound for (`to`) to its flight master. */
@@ -91,6 +92,7 @@ export interface Enemy {
   named?: string; // a Wanted quest's outlaw (QuestDef.outlaw, WANTED): his own name; tougher, at his landmark with a guard
   torch?: true; // holds a lit torch (drawn in his off hand)
   weak?: true; // one of the opening's swarm (OPENING)
+  lead?: true; // a pack's leader (LEADER)
   rare?: string; // a rare elite (RARE): its own name; tougher, a silver frame, always a blue, likelier an epic
   fought?: Vec; // where you stood when you last hurt its camp: it gives up the chase only once you're CAMP.leash past it (so kiting it, hitting as you go, is fine)
   onPet?: boolean; // the Hunter's pet bit it (Growl): it fights the pet till the pet falls
