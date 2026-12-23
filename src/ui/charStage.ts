@@ -205,6 +205,7 @@ export class CharStage {
     if (this.old) { this.scene.remove(this.old.root); this.pets.delete(this.old); this.companions.delete(this.old); this.old = null; }
     this.old = this.fig;
     const f = makeFigure(key);
+    f.redressed = () => { if (!this.gone && this.fig === f) this.setOpacity(f, this.fadeT / STAGE.fade); };
     dress(f, worn, style, cls);
     f.root.rotation.y = this.turn;
     loop(f, f.actions.Idle_Combat ? 'Idle_Combat' : 'Idle', 0);

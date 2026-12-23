@@ -1,5 +1,5 @@
 // What each class's level 60 sets do when enough of one is worn (Steve 2026-12-23: "The change in abilities comes from
-// set pieces"): the first set changes a skill at 3 and 6 pieces, the bigger one at 2, 4 and 6. Each bonus is made of parts, all worked by
+// set pieces"): the first set and the fourth change a skill at 3 and 6 (3 and 5) pieces, the rest at 2, 4 and 6. Each bonus is made of parts, all worked by
 // `empower` in sim.ts as its skill lands. Damage is in units of a normal swing or shot, as the skills' (skills.ts), at
 // the skill's own rank. The skills are ones each class's suggested set of buttons uses at 60 (src/ui/loadout.ts).
 import type { ClassId, Kit, SetTier, Style } from './loot';
@@ -111,10 +111,145 @@ export const FIRST_BONUSES: Record<ClassId, readonly SetBonus[]> = {
     { at: 6, skill: 'berserk', colour: 0xffa040, line: 'Berserk drags enemies in to you', burst: { radius: 8, damage: 0.3, pull: true } },
   ],
 };
-/** Each set's bonuses, the first's then the bigger's (SETS in loot.ts). */
-export const BONUSES = [FIRST_BONUSES, SET_BONUSES] as const;
+/** Tier 2's. */
+export const WRATH_BONUSES: Record<ClassId, readonly SetBonus[]> = {
+  knight: [
+    { at: 2, skill: 'thunderclap', colour: 0xffe0a0, line: 'Thunder Clap strikes twice', burst: { radius: 6, damage: 0.7, again: 0.5 } },
+    { at: 4, skill: 'heroicleap', colour: 0xff7a20, line: 'Heroic Leap bursts over everything where you land', burst: { radius: 5, damage: 1.0 } },
+    { at: 6, skill: 'mortalstrike', colour: 0xe03030, line: 'Mortal Strike bursts over everything near your target', burst: { radius: 4, damage: 1.0 } },
+  ],
+  archer: [
+    { at: 2, skill: 'disengage', colour: 0xff7a20, line: 'Disengage leaves the ground burning', ground: { ...FIRE, radius: 3, damage: 0.35 } },
+    { at: 4, skill: 'sting', colour: 0x70d040, line: 'Poison Sting bursts over everything near your target', burst: { radius: 4, damage: 0.8 } },
+    { at: 6, skill: 'aimedshot', colour: 0xffe0a0, line: 'Aimed Shot leaves the ground burning', ground: { ...FIRE, radius: 3, damage: 0.3 } },
+  ],
+  mage: [
+    { at: 2, skill: 'fireblast', colour: 0xff7a20, line: 'Fire Blast bursts over everything near your target', burst: { radius: 4, damage: 0.8 } },
+    { at: 4, skill: 'coneofcold', colour: 0x80d0ff, line: 'Cone of Cold leaves the ground frozen', ground: { ...FIRE, radius: 4, damage: 0.3 } },
+    { at: 6, skill: 'meteor', colour: 0xff5a10, line: 'Meteor drags enemies in to its middle', burst: { radius: 8, damage: 1.0, pull: true } },
+  ],
+  rogue: [
+    { at: 2, skill: 'sinister', colour: 0xe03030, line: 'Sinister Strike bursts over everything near your target', burst: { radius: 4, damage: 0.6 } },
+    { at: 4, skill: 'shadowstep', colour: 0xa060ff, line: 'Shadowstep leaves the ground burning with shadow', ground: { ...FIRE, radius: 3, damage: 0.3 } },
+    { at: 6, skill: 'killingspree', colour: 0xe03030, line: 'Killing Spree leaves a pool of burning blood', ground: { ...FIRE, radius: 4, damage: 0.4 } },
+  ],
+  priest: [
+    { at: 2, skill: 'mindblast', colour: 0xa060ff, line: 'Mind Blast bursts over everything near your target', burst: { radius: 4, damage: 0.8 } },
+    { at: 4, skill: 'swpain', colour: 0xa060ff, line: 'Shadow Word: Pain bursts over everything near your target', burst: { radius: 5, damage: 0.8 } },
+    { at: 6, skill: 'halo', colour: 0xffe890, line: 'Halo drags enemies in to you', burst: { radius: 9, damage: 0.6, pull: true } },
+  ],
+  warlock: [
+    { at: 2, skill: 'shadowbolt', colour: 0xa060ff, line: 'Shadow Bolt bursts over everything near your target', burst: { radius: 4, damage: 0.8 } },
+    { at: 4, skill: 'corruption', colour: 0xa060ff, line: 'Corruption fouls the ground', ground: { ...FIRE, radius: 3, damage: 0.3 } },
+    { at: 6, skill: 'inferno', colour: 0x90ff50, line: 'Inferno drags enemies in to its middle', burst: { radius: 8, damage: 1, pull: true } },
+  ],
+  paladin: [
+    { at: 2, skill: 'judgement', colour: 0xffe890, line: 'Judgement bursts over everything near your target', burst: { radius: 4, damage: 0.8 } },
+    { at: 4, skill: 'exorcism', colour: 0xffe890, line: 'Exorcism leaves the ground burning', ground: { ...FIRE, radius: 3, damage: 0.3 } },
+    { at: 6, skill: 'divinestorm', colour: 0xffe890, line: 'Divine Storm heals you', heal: 0.08 },
+  ],
+  shaman: [
+    { at: 2, skill: 'lightningbolt', colour: 0x80b0ff, line: 'Lightning Bolt bursts over everything near your target', burst: { radius: 4, damage: 0.8 } },
+    { at: 4, skill: 'flameshock', colour: 0xff7a20, line: 'Flame Shock bursts over everything near your target', burst: { radius: 4, damage: 0.8 } },
+    { at: 6, skill: 'earthquake', colour: 0xc89050, line: 'Earthquake bursts as it begins', burst: { radius: 6, damage: 1.2 } },
+  ],
+  druid: [
+    { at: 2, skill: 'claw', colour: 0xe03030, line: 'Claw bursts over everything near your target', burst: { radius: 4, damage: 0.6 } },
+    { at: 4, skill: 'swipe', colour: 0x70d050, line: 'Swipe heals you', heal: 0.06 },
+    { at: 6, skill: 'wildcharge', colour: 0x70d050, line: 'Wild Charge leaves the ground thick with thorns', ground: { ...FIRE, radius: 4, damage: 0.35 } },
+  ],
+};
+/** Tier 2.5's. */
+export const QIRAJI_BONUSES: Record<ClassId, readonly SetBonus[]> = {
+  knight: [
+    { at: 3, skill: 'whirlwind', colour: 0xd0e0ff, line: 'Whirlwind strikes twice', burst: { radius: 5, damage: 0.8, again: 0.5 } },
+    { at: 5, skill: 'bladestorm', colour: 0xd0e0ff, line: 'Bladestorm erupts all round you', burst: { radius: 6, damage: 1.4 } },
+  ],
+  archer: [
+    { at: 3, skill: 'chimerashot', colour: 0x70d040, line: 'Chimera Shot leaves a pool of venom', ground: { ...FIRE, radius: 4, damage: 0.35 } },
+    { at: 5, skill: 'explosiveshot', colour: 0xff7a20, line: 'Explosive Shot drags enemies in to its middle', burst: { radius: 7, damage: 0.6, pull: true } },
+  ],
+  mage: [
+    { at: 3, skill: 'ignite', colour: 0xff7a20, line: 'Ignite bursts over everything near your target', burst: { radius: 5, damage: 0.9 } },
+    { at: 5, skill: 'flamestrike', colour: 0xff7a20, line: 'Flamestrike leaves the ground burning', ground: { ...FIRE, radius: 4, damage: 0.35 } },
+  ],
+  rogue: [
+    { at: 3, skill: 'bladeflurry', colour: 0xd0e0ff, line: 'Blade Flurry drags enemies in to you', burst: { radius: 7, damage: 0.5, pull: true } },
+    { at: 5, skill: 'envenom', colour: 0x70d040, line: 'Envenom leaves a cloud of poison', ground: { ...FIRE, radius: 3, damage: 0.4 } },
+  ],
+  priest: [
+    { at: 3, skill: 'swdeath', colour: 0xa060ff, line: 'Shadow Word: Death bursts over everything near your target', burst: { radius: 5, damage: 1.2 } },
+    { at: 5, skill: 'penance', colour: 0xffe890, line: 'Penance leaves the ground burning', ground: { ...FIRE, radius: 3, damage: 0.35 } },
+  ],
+  warlock: [
+    { at: 3, skill: 'chaosbolt', colour: 0x90ff50, line: 'Chaos Bolt bursts over everything near your target', burst: { radius: 5, damage: 1.2 } },
+    { at: 5, skill: 'seedofcorruption', colour: 0x90ff50, line: 'Seed of Corruption drags enemies in to its middle', burst: { radius: 7, damage: 0.7, pull: true } },
+  ],
+  paladin: [
+    { at: 3, skill: 'avengersshield', colour: 0xffc040, line: "Avenger's Shield bursts over everything near your target", burst: { radius: 5, damage: 1.0 } },
+    { at: 5, skill: 'consecration', colour: 0xffe890, line: 'Consecration drags enemies in to you', burst: { radius: 8, damage: 0.6, pull: true } },
+  ],
+  shaman: [
+    { at: 3, skill: 'thunderstorm', colour: 0x80b0ff, line: 'Thunderstorm drags enemies in to you', burst: { radius: 8, damage: 0.7, pull: true } },
+    { at: 5, skill: 'flameshock', colour: 0xff7a20, line: 'Flame Shock leaves the ground burning', ground: { ...FIRE, radius: 3, damage: 0.35 } },
+  ],
+  druid: [
+    { at: 3, skill: 'thrash', colour: 0x70d050, line: 'Thrash drags enemies in to you', burst: { radius: 8, damage: 0.6, pull: true } },
+    { at: 5, skill: 'mangle', colour: 0xe03030, line: 'Mangle bursts over everything near your target', burst: { radius: 5, damage: 1.0 } },
+  ],
+};
+/** Tier 3's. */
+export const NAXX_BONUSES: Record<ClassId, readonly SetBonus[]> = {
+  knight: [
+    { at: 2, skill: 'cleave', colour: 0xff7a20, line: 'Cleave leaves the ground burning', ground: { ...FIRE, radius: 3, damage: 0.35 } },
+    { at: 4, skill: 'rend', colour: 0xe03030, line: 'Rend bursts over everything near your target', burst: { radius: 5, damage: 1.0 } },
+    { at: 6, skill: 'bladestorm', colour: 0xd0e0ff, line: 'Bladestorm strikes twice', burst: { radius: 7, damage: 2, again: 0.8 } },
+  ],
+  archer: [
+    { at: 2, skill: 'arcane', colour: 0xa060ff, line: 'Arcane Shot bursts over everything near your target', burst: { radius: 4, damage: 1.0 } },
+    { at: 4, skill: 'aimedshot', colour: 0xffe0a0, line: 'Aimed Shot strikes twice', burst: { radius: 4, damage: 1.1, again: 0.5 } },
+    { at: 6, skill: 'chimerashot', colour: 0x70d040, line: 'Chimera Shot strikes twice', burst: { radius: 5, damage: 1.6, again: 0.6 } },
+  ],
+  mage: [
+    { at: 2, skill: 'fireblast', colour: 0xff7a20, line: 'Fire Blast leaves the ground burning', ground: { ...FIRE, radius: 3, damage: 0.35 } },
+    { at: 4, skill: 'blizzard', colour: 0x80d0ff, line: 'Blizzard bursts twice', burst: { radius: 6, damage: 0.9, again: 0.8 } },
+    { at: 6, skill: 'meteor', colour: 0xff5a10, line: 'Meteor strikes twice', burst: { radius: 6, damage: 2.0, again: 0.8 } },
+  ],
+  rogue: [
+    { at: 2, skill: 'garrote', colour: 0xe03030, line: 'Garrote bursts over everything near your target', burst: { radius: 4, damage: 1.0 } },
+    { at: 4, skill: 'shadowstep', colour: 0xa060ff, line: 'Shadowstep strikes twice', burst: { radius: 5, damage: 1.0, again: 0.5 } },
+    { at: 6, skill: 'killingspree', colour: 0xe03030, line: 'Killing Spree bursts over everything near your target', burst: { radius: 6, damage: 2.2 } },
+  ],
+  priest: [
+    { at: 2, skill: 'devouringplague', colour: 0xa060ff, line: 'Devouring Plague bursts over everything near your target', burst: { radius: 5, damage: 1.1 } },
+    { at: 4, skill: 'mindblast', colour: 0xa060ff, line: 'Mind Blast fouls the ground', ground: { ...FIRE, radius: 3, damage: 0.4 } },
+    { at: 6, skill: 'penance', colour: 0xffe890, line: 'Penance strikes twice', burst: { radius: 6, damage: 1.8, again: 0.6 } },
+  ],
+  warlock: [
+    { at: 2, skill: 'immolate', colour: 0xff7a20, line: 'Immolate leaves the ground burning', ground: { ...FIRE, radius: 3, damage: 0.4 } },
+    { at: 4, skill: 'drainlife', colour: 0x90ff50, line: 'Drain Life heals you', heal: 0.12 },
+    { at: 6, skill: 'inferno', colour: 0x90ff50, line: 'Inferno strikes twice', burst: { radius: 7, damage: 2.2, again: 0.8 } },
+  ],
+  paladin: [
+    { at: 2, skill: 'sealcommand', colour: 0xffc040, line: 'Seal of Command bursts over everything near your target', burst: { radius: 4, damage: 1.0 } },
+    { at: 4, skill: 'crusaderstrike', colour: 0xffe890, line: 'Crusader Strike leaves the ground burning', ground: { ...FIRE, radius: 3, damage: 0.35 } },
+    { at: 6, skill: 'avengingwrath', colour: 0xffc040, line: 'Avenging Wrath erupts twice', burst: { radius: 7, damage: 2.2, again: 0.8 } },
+  ],
+  shaman: [
+    { at: 2, skill: 'magmatotem', colour: 0xff7a20, line: 'Magma Totem drags enemies in to it', burst: { radius: 7, damage: 0.8, pull: true } },
+    { at: 4, skill: 'lavaburst', colour: 0xff5a10, line: 'Lava Burst bursts over everything near your target', burst: { radius: 5, damage: 1.2 } },
+    { at: 6, skill: 'earthquake', colour: 0xc89050, line: 'Earthquake strikes twice', burst: { radius: 7, damage: 1.9, again: 0.8 } },
+  ],
+  druid: [
+    { at: 2, skill: 'rake', colour: 0x70d050, line: 'Rake leaves the ground thick with thorns', ground: { ...FIRE, radius: 3, damage: 0.4 } },
+    { at: 4, skill: 'swipe', colour: 0xe03030, line: 'Swipe strikes twice', burst: { radius: 5, damage: 1.0, again: 0.5 } },
+    { at: 6, skill: 'berserk', colour: 0xffa040, line: 'Berserk erupts all round you', burst: { radius: 7, damage: 2.2 } },
+  ],
+};
+/** Each set's bonuses, by tier (SETS in loot.ts). */
+export const BONUSES = [FIRST_BONUSES, SET_BONUSES, WRATH_BONUSES, QIRAJI_BONUSES, NAXX_BONUSES] as const;
 /** How many pieces of one of the class's sets count in a style: the armour (and a bow, staff, quiver or orb), and the style's own weapons. */
 export const setCount = (kit: Kit, style: Style, tier: SetTier = 1): number => (kit.set?.[tier] ?? 0) + (kit.styles[style]?.set?.[tier] ?? 0);
 /** What the sets do to `skill`, with what's worn: a bonus from each at most. */
 export const setBonusesOf = (cls: ClassId, kit: Kit, style: Style, skill: AbilityId): SetBonus[] =>
-  ([0, 1] as const).flatMap(tier => { const n = setCount(kit, style, tier); return n < 2 ? [] : BONUSES[tier][cls].filter(b => b.skill === skill && n >= b.at); });
+  ([0, 1, 2, 3, 4] as const).flatMap(tier => { const n = setCount(kit, style, tier); return n < 2 ? [] : BONUSES[tier][cls].filter(b => b.skill === skill && n >= b.at); });
