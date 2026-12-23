@@ -2,7 +2,7 @@
 
 Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For zones, notable elite enemies will be the rift
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. In a Nether
-Rift he comes out of the rift; outside one he is his zone's boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
+Rift he comes out by you once its bar is full, and ends it; outside one he is his zone's boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
 **66 of 66 are in the game.** Every zone has its guardian.
 

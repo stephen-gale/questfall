@@ -73,10 +73,9 @@ describe('a run', () => {
     expect(explored).toBe(1);
   });
 
-  it('epic set pieces drop only at level 60, from kills (likelier from a rare elite, which always drops a blue), never one you hold', () => {
+  it('a rare elite always drops a blue or better, never a set piece (rifts.test.ts)', () => {
     const at30 = (have = {}) => { const s = newGame(7, zoneSeed(7, 'town'), { level: 60, xp: 0, cls: 'knight', have }); there(s); s.enemies = []; return s; };
-    expect(EPIC_SETS.knight.pieces.head).toBeDefined();
-    // A rare elite at 1 hp: a blue always (LOOT.epicShare of them an epic instead), a set piece EPIC.rare of the time.
+    // A rare elite at 1 hp: a blue always (LOOT.epicShare of them an epic instead).
     let epics = 0, blues = 0, alone = 0;
     for (let seed = 1; seed <= 50; seed++) {
       const s = at30(); s.seed = seed;
@@ -85,9 +84,9 @@ describe('a run', () => {
       if (!r.events.some(e => e.type === 'kill')) continue;
       blues += drops.filter(i => i.rarity === 'blue').length; epics += drops.filter(isSetPiece).length; alone += drops.filter(i => i.rarity === 'epic' && !isSetPiece(i)).length;
     }
-    expect(blues + alone).toBeGreaterThan(40); expect(alone).toBeGreaterThan(0); expect(alone).toBeLessThan(blues / 3); expect(epics).toBeGreaterThan(0); expect(epics).toBeLessThan(20);
-    // Holding every piece: none drops.
-    const all = Object.fromEntries(Object.keys(EPIC_SETS.knight.pieces).map(k => [k, EPIC.bracket]));
+    expect(blues + alone).toBeGreaterThan(40); expect(alone).toBeGreaterThan(0); expect(alone).toBeLessThan(blues / 3); expect(epics).toBe(0);
+    // Holding every piece: none left.
+    const all = Object.fromEntries(Object.keys(EPIC_SETS.knight.pieces).map(k => [k, EPIC.bracket[1]]));
     expect(epicsLeft('knight', all)).toEqual([]);
     const piece = epicItem('mage', 'chest', 1);
     expect(piece.rarity).toBe('epic'); expect(piece.level).toBe(60); expect(piece.stats.int).toBeGreaterThan(0); expect(usable('mage', piece)).toBe(true);

@@ -2047,7 +2047,7 @@ Spirit (regen) are the same for both.
 | Uncommon (green) | one suffix | level 1 |
 | Rare (blue) | two suffixes, a name of its own, 1.5× a green's points | level 1 |
 | Epic (purple) | a better rare: two suffixes, 1.75× a green's points; no effect on skills (Standalone epics, below) | level 1 |
-| Set piece (purple) | an epic of your class's set; 2, 4 and 6 worn each change a skill (Class sets, below) | level 60 |
+| Set piece (purple) | an epic of one of your class's two sets; enough worn change your skills (Class sets, below) | level 60, Nether Rifts |
 | Legendary (orange) | not in the game: WoW had only a handful, so few, and later | end game |
 
 An item has a kind (an armour piece, a one-handed weapon, a shield or a two-handed weapon), an item level, a **class** by its
@@ -2135,9 +2135,26 @@ Steve 2026-12-23: "Standalone epics are just better rares", "Include standalone 
 can drop more than once (`isSetPiece` tells the two apart).
 
 ## Class sets (level 60)
-Each class has **one set**, the best gear there is, **one piece of each kind it wears** (`EPIC_SETS` in `loot.ts`).
-Its pieces are purple like other epics; what sets them apart is that **wearing 2, 4 and 6 of them each changes a
-skill** (`SET_BONUSES` in `src/engine/sets.ts`; Steve 2026-12-23: "The change in abilities comes from set pieces").
+Each class has **two sets**, one piece in each for every kind it wears (`SETS` in `loot.ts`), both only from **Nether Rifts'
+guardians** (Steve 2026-12-23: "Have our first epic set (tier 0.5?) to drop at Nether Rift I. Have the next epic set appear
+at Nether Rift V"). Their pieces are purple like other epics; what sets them apart is that **wearing enough of one changes
+your skills** (`BONUSES` in `src/engine/sets.ts`; Steve 2026-12-23: "The change in abilities comes from set pieces").
+
+**The first set** (WoW's Tier 0.5; from Rift I), 3 and 6 pieces. It wears its class's Tier 0 look recoloured (`FIRST_COAT`):
+
+| Class | Set | 3 pieces | 6 pieces |
+|---|---|---|---|
+| Warrior | Battlegear of Renown | Heroic Leap leaves the ground burning | Bladestorm drags enemies in to you |
+| Hunter | Beastwarden Armour | Explosive Shot leaves the ground burning | Chimera Shot bursts over everything near your target |
+| Mage | Runeweaver's Regalia | Cone of Cold strikes twice | Meteor leaves the ground molten |
+| Rogue | Gloammantle Armour | Shadowstep bursts over everything where you appear | Killing Spree heals you |
+| Priest | Hallowed Raiment | Penance bursts over everything near your target | Mind Sear drags enemies in to its middle |
+| Warlock | Gravemist Raiment | Chaos Bolt leaves the ground burning | Corruption takes hold of everything near your target |
+| Paladin | Soultempered Armour | Crusader Strike bursts over everything near your target | Avenging Wrath erupts all round you |
+| Shaman | Thunderborn Regalia | Thunderstorm strikes twice | Earthquake drags enemies in to its middle |
+| Druid | Primalheart Raiment | Wild Charge bursts over everything where you land | Berserk drags enemies in to you |
+
+**The bigger set** (WoW's Tier 1; from Rift V), 2, 4 and 6 pieces:
 
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
@@ -2152,15 +2169,28 @@ skill** (`SET_BONUSES` in `src/engine/sets.ts`; Steve 2026-12-23: "The change in
 | Druid | Grovewarden Raiment | Rake takes hold of everything near your target | Mangle heals you | Thrash leaves the ground thick with thorns |
 
 - **What counts:** the armour, a bow, staff, quiver or orb, and the weapons of the style in use. Only your own class's
-  set. An item's card names its set, how many you wear, and the three bonuses, the working ones in green.
+  set. Each set counts its own pieces, so some of both can both work. An item's card names its set, how many you
+  wear, and the bonuses, the working ones in green.
 - **The skills** are ones on each class's suggested buttons at level 60 (`SUGGESTED`), and a bonus works only when its
   skill is used and lands. Damage is at the skill's own rank.
-- **How each kind works** (numbers in `SET_BONUSES`): *takes hold of everything* spreads the skill's damage over time to
+- **How each kind works** (numbers in `FIRST_BONUSES` and `SET_BONUSES`): *takes hold of everything* spreads the skill's damage over time to
   all within 5 to 6 m; *burning ground* (venom, thorns, blood) lasts 5 ticks, 0.8 s apart, over 3 to 4 m; *twice* is a
   second, weaker burst about half a second later; *drags in* pulls all within 7 to 8 m to the middle, never a boss;
-  Mangle heals 5% of your most health.
+  Mangle heals 5% of your most health, Killing Spree 20%.
 
-| Class | Pieces |
+| Class | The first set's pieces |
+|---|---|
+| Warrior | Helm of Renown, Spaulders of Renown, Breastplate of Renown, Gauntlets of Renown, Legplates of Renown, Boots of Renown, Blade of Renown, Shield of Renown, Greatsword of Renown |
+| Hunter | Beastwarden Cap, Beastwarden Mantle, Beastwarden Tunic, Beastwarden Gloves, Beastwarden Trousers, Beastwarden Boots, Beastwarden Longbow, Beastwarden Quiver |
+| Mage | Runeweaver's Crown, Runeweaver's Mantle, Runeweaver's Robes, Runeweaver's Gloves, Runeweaver's Leggings, Runeweaver's Boots, Runeweaver's Staff, Runeweaver's Orb |
+| Rogue | Gloammantle Cap, Gloammantle Spaulders, Gloammantle Tunic, Gloammantle Gloves, Gloammantle Trousers, Gloammantle Boots, Gloammantle Dirk |
+| Priest | Hallowed Crown, Hallowed Mantle, Hallowed Robe, Hallowed Gloves, Hallowed Skirt, Hallowed Sandals, Hallowed Staff, Hallowed Orb |
+| Warlock | Gravemist Mask, Gravemist Mantle, Gravemist Robe, Gravemist Wraps, Gravemist Leggings, Gravemist Sandals, Gravemist Staff, Gravemist Orb |
+| Paladin | Soultempered Helm, Soultempered Spaulders, Soultempered Breastplate, Soultempered Gauntlets, Soultempered Legplates, Soultempered Boots, Soultempered Mace, Soultempered Shield, Soultempered Maul |
+| Shaman | Thunderborn Coif, Thunderborn Pauldrons, Thunderborn Vest, Thunderborn Gauntlets, Thunderborn Kilt, Thunderborn Boots, Thunderborn Staff, Thunderborn Orb |
+| Druid | Primalheart Cowl, Primalheart Spaulders, Primalheart Vest, Primalheart Gloves, Primalheart Kilt, Primalheart Boots, Primalheart Mace, Primalheart Maul |
+
+| Class | The bigger set's pieces |
 |---|---|
 | Warrior | Ashen Crown Greathelm, Ashen Crown Pauldrons, Ashen Crown Breastplate, Ashen Crown Gauntlets, Ashen Crown Legplates, Ashen Crown Sabatons, Kingsbane, Blade of the Ashen Crown, Bulwark of the Ashen Crown, Ashfall, Warhammer of the Ashen Crown |
 | Hunter | Stormrunner's Mask, Stormrunner's Spaulders, Stormrunner's Tunic, Stormrunner's Grips, Stormrunner's Leggings, Stormrunner's Treads, Thunderstring, Bow of the Stormrunner, Stormrunner's Quiver |
@@ -2172,15 +2202,13 @@ skill** (`SET_BONUSES` in `src/engine/sets.ts`; Steve 2026-12-23: "The change in
 | Shaman | Earthcaller Headdress, Earthcaller Pauldrons, Earthcaller Hauberk, Earthcaller Gauntlets, Earthcaller Legguards, Earthcaller Boots, Stormroot, Staff of the Earthcaller, Totem Heart of the Earthcaller |
 | Druid | Grovewarden Cowl, Grovewarden Spaulders, Grovewarden Vest, Grovewarden Gloves, Grovewarden Kilt, Grovewarden Boots, Thornclaw, Mace of the Grovewarden, Moonbough, Greatmaul of the Grovewarden |
 
-- Item level **60**, fixed stats: **2×** a green's points (`EPIC.budget`), 60% your main attribute and 40% Stamina; the
-  level's armour or weapon rating.
-- **Only at level 60:** **any kill** has a **0.4%** chance (`EPIC.kill`), a **rare elite 10%** (`EPIC.rare`), and a quest
-  **offered at level 60** has a **5%** chance (`EPIC.quest`) that one of its three rewards is the piece, shown on its card
-  from the start. About 150 kills and 8 quests an hour make that roughly **one piece an hour**, a full set in about 8 to 10
-  hours.
-- **Never twice:** a piece you hold (worn, in the bag or picked up this run; or lying on the ground or in a body, or on a quest's
-  card) is out of the pool, as the first set's pieces are (`epicsLeft`, `heldBracket`: an epic counts as a class above
-  every other). Sold, it goes back in the pool.
+- Item level **60**, fixed stats: **2×** a green's points for the first set, **2.4×** for the bigger one (`EPIC.budget`),
+  60% your main attribute and 40% Stamina; the level's armour or weapon rating. A piece found when its set gave less is
+  brought up as the character loads (`freshPiece`).
+- **Where from:** a rift's guardian only, how often by how hard the rift is (Nether Rifts, below). No kills, rares or quests
+  outside give them.
+- **Never twice:** a piece you hold (worn, in the bag or picked up this run, or lying on the ground) is out of its set's pool,
+  and a bigger one keeps the first set's of its kind out too (`epicsLeft`, `heldBracket`). Sold, it goes back in.
 - It goes into the body like any other item, the body glittering purple, with a
   banner ("[name] · Epic!"), the golden flash and a sound of its own (`sfx.epicDrop`); its name floats up in purple as you loot it.
 
@@ -2214,8 +2242,7 @@ footpads) carry a torch as well.
 Steve, 2026-12-15: a camp waking has a **5%** chance (`RARE.chance`) that one of its mobs (not a boss or his guards, nor a
 beast that leaves you be) is a **rare elite**: a name of its own ("Gorefang", "Old Vicejaw"…), **1 level** above the rest,
 **3×** the health and **1.35×** the blows, drawn **1.2×** bigger, with a **silver** winged frame on its portrait (as WoW's
-rares; bosses' are gold); no banner or map mark gives it away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in ten an epic instead), and at level 60 has a **10%** chance of an
-epic set piece (25× a common mob's).
+rares; bosses' are gold); no banner or map mark gives it away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in ten an epic instead).
 Which camps hold one is decided as the zone is laid out (and again each time a cleared camp comes back), from numbers of
 its own.
 
@@ -2344,16 +2371,34 @@ classes (`MAIL_SETS` in `src/ui/gearLook.ts`), then his own Tier 0 and Tier 1.
 
 ## Nether Rifts (level 60)
 
-The end game (Steve, 2026-12-23). Where you step out and where the rift is: `src/engine/rifts.ts`; how it runs: `updateRift` in `sim.ts`; the numbers: `RIFT` in `tuning.ts`; how it looks: `src/ui/riftGate.ts`.
+The end game, as Diablo 3's rifts (Steve, 2026-12-23: "each rift ended when the boss was defeated ... The player would keep
+going through floors until the boss appeared"). Where you step out and where the portals are: `src/engine/rifts.ts`; how it
+runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.ts`; the portals: `src/ui/portal.ts`.
 
-- **Way in:** the rift beside the Wizard's Sanctum in Kingsreach, sealed below level 60 (Settings → Gameplay → Nether Rifts opens it at any level, for trying it).
-- **A depth** is one zone, any of the 66, under a violet sky, with its own mobs at your level. None comes up again till nearly all have been seen, nor one you hold a quest in. You step out among its mobs, away from its settlement.
-- **The bar** fills with kills, 100 to fill: a whole pack is worth 6 whatever its size at your level, a rare elite 10, a passive beast 1. Rares are three times as common in a rift. No timer.
-- **The rift** stands sealed 32 to 60 m of walking from where you stepped out. The bar full, it breaks open and the golden arrow leads to it.
-- **The guardian** (the zone's own, `docs/guardians.md`) comes out with his escort as you come within 15 m. He's down, and stepping into the rift takes you a depth deeper.
-- **Leaving:** the Hearthstone. The rift waits as you left it, bar and all, and so it does if you close the game; or start again from depth 1. No flying or walking out of a rift.
+- **Way in:** the portal beside the Wizard's Sanctum in Kingsreach, small and grey below level 60 (Settings → Gameplay → Nether Rifts opens it at any level, for trying it).
+- **How hard** is picked before going in, **Nether Rift I to X**, all of them open from the start. Tier I's mobs are as they are outside. Each tier to V has 1.25× the last's health and hits 1.4× as hard, each after V 1.15× and 1.12× (V: 2.4× and 3.8×; X: 4.9× and 6.8×). V is meant to be too much in rares and within reach in the first epic set.
+- **A floor** is one zone, any of the 66, under a violet sky, with its own mobs at your level. None comes up again in a rift, nor one you hold a quest in. You step out among its mobs, away from its settlement. What you kill stays dead.
+- **The bar** is one for the whole rift, 100 to fill: a whole pack is worth 6 whatever its size at your level, a rare elite 10, a passive beast 1. Rares are three times as common in a rift. No timer.
+- **The portal on**, violet, 32 to 60 m of walking from where you stepped out, is open from the start and marked on the map. Once a floor has given 34 of the bar the golden arrow leads to it: about three floors a rift.
+- **The guardian** (the zone's own, `docs/guardians.md`) comes out with his escort 5 to 12 m from you as soon as the bar is full, whatever floor you're on, and the portal on closes. He's down, and the rift is over: a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
+- **His loot** (`RIFT_LOOT`), better the harder the rift:
+
+| Tier | Rares | Each an epic instead | First set's piece | Bigger set's piece |
+|---|---|---|---|---|
+| I | 1 | 10% | 25% | – |
+| II | 1 | 13% | 30% | – |
+| III | 1 | 16% | 35% | – |
+| IV | 2 | 19% | 40% | – |
+| V | 2 | 22% | 45% | 20% |
+| VI | 2 | 25% | 50% | 25% |
+| VII | 2 | 28% | 50% | 30% |
+| VIII | 3 | 31% | 50% | 35% |
+| IX | 3 | 34% | 50% | 40% |
+| X | 3 | 37% | 50% | 45% |
+
+  One set piece a guardian at most: the bigger set's is rolled first, then the first set's. Other drops in a rift are 15% likelier to be blue, and its mobs carry 15% more coin, a tier.
+- **Leaving:** the Hearthstone. The rift waits as you left it, bar and all, and so it does if you close the game; or start a new one at any tier. No flying or walking out of a rift.
 - **Falling:** you run back from where you stepped out; the bar is kept, the guardian is whole again.
-- Loot, XP and mobs' strength are the same as outside for now, at every depth.
 
 ## Achievements
 Each character earns its own (Character → **Achievements**, under Talents; they replaced the Stats screen). They give

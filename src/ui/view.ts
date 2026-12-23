@@ -6,12 +6,12 @@ import { isRanged, isCaster, type ClassId, type GearSlot, type Item, type Style 
 import * as THREE from 'three';
 import { ABILITY_ICON, ARCHER_GLYPH, PAINTED_ONE } from './layout';
 import { bothHands } from './ik';
-import { RiftGate } from './riftGate';
+import { Portal } from './portal';
 import { riftSpot } from '../engine/rifts';
 import { heightAt, prepareTerrain, setSeam, setTerrain, withTerrain } from './terrain';
 import type { ZoneExit } from '../engine/maps';
 import { bearing, inbound, zoneRect } from '../engine/sim';
-import { ARPG, FLIGHT, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
+import { RIFT, ARPG, FLIGHT, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesOf, type GuardianId, type MoveLook } from '../engine/guardians';
 import { flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
@@ -513,7 +513,7 @@ export class View {
   readonly fx: Fx;
   world: WorldView;
   private folk: Folk;
-  readonly rift: RiftGate;
+  readonly rift: Portal;
   private things: QuestThings;
   private chests: Chests;
   /** The buildings you can use (your trainer, the smith, the merchant), glowing softly: usable.ts. */
@@ -641,7 +641,7 @@ export class View {
     this.worldSeed = seed;
     this.folk = new Folk(this.scene);
     this.folk.reset(zone(seed));
-    this.rift = new RiftGate(this.scene);
+    this.rift = new Portal(this.scene);
     this.things = new QuestThings(this.scene, this.glowTex);
     this.chests = new Chests(this.scene, this.glowTex);
     this.usable = new Usable(this.scene);
@@ -1104,8 +1104,8 @@ export class View {
    *  and drawn in place past the seam within `SEAM.show` (so it's there, out to the haze, long before you see the edge);
    *  or the one the gryphon's bound for. */
   private lookAhead(s: State, px: number, pz: number) {
-    // (In a rift: once it's open, the zone it leads to, where you'll step out; never the neighbours.)
-    if (s.rift?.on) { this.dropSeam(); const n = s.rift.next; if (n) { const seed = zoneSeed(s.townSeed, n.zone); this.prepareAhead(seed, () => [riftSpot(zone(seed), n.seed).at]); } return; }
+    // (In a rift: the zone its portal leads to, where you'll step out; never the neighbours.)
+    if (s.rift?.on) { this.dropSeam(); const n = s.rift.next; if (s.rift.fill < RIFT.need) { const seed = zoneSeed(s.townSeed, n.zone); this.prepareAhead(seed, () => [riftSpot(zone(seed), n.seed).at]); } return; }
     const f = s.player.flight;
     if (f) {
       this.dropSeam();
@@ -2065,8 +2065,8 @@ export class View {
         // a moment later, so the two don't land on each other.
         case 'xp': if (e.quest) { const q = at(e.pos.x, e.pos.z, 1.6); setTimeout(() => this.fx.text(q, `+${e.amount} XP`, 'xpquest'), 350); } else this.fx.text(at(e.pos.x, e.pos.z, -0.5), `+${e.amount} XP`, 'xpgain'); break;
         case 'levelUp': sfx.ding(); buzz([30, 40, 30, 40, 80]); this.fx.levelUp(at(p.pos.x, p.pos.z, 0)); this.cheer = true; break;
-        case 'riftOpens': sfx.bossRises(); buzz([60, 40, 160]); this.fx.kick(0.7); this.fx.ring(at(e.pos.x, e.pos.z), 5, 0x9a3cff, 1.1, 0.4); this.fx.scorch(e.pos.x, e.pos.z, 3, 0x9a3cff); break;
-        case 'riftClear': this.fx.ring(at(e.pos.x, e.pos.z), 4, 0xc890ff, 1, 0.35); this.fx.embers(e.pos.x, e.pos.z, 2.4, 24, 0xb060ff); break;
+        case 'riftFull': buzz([60, 40, 160]); this.fx.kick(0.7); this.fx.ring(at(e.pos.x, e.pos.z), 5, 0x9a3cff, 1.1, 0.4); this.fx.scorch(e.pos.x, e.pos.z, 3, 0x9a3cff); break;
+        case 'riftClear': this.rift.opening = true; this.fx.ring(at(e.pos.x, e.pos.z), 4, 0x60b0ff, 1, 0.35); this.fx.embers(e.pos.x, e.pos.z, 2.4, 24, 0x60b0ff); break;
         case 'bossRises': sfx.bossRises(); buzz([80, 60, 120]); this.fx.kick(0.6); this.fx.ring(at(e.pos.x, e.pos.z), 3, 0x8a2aff, 1, 0.3); break;
         case 'move': {
           // A guardian's signature move: its name over him as it begins (a cast's is on its cast bar), and what it does as it lands.
