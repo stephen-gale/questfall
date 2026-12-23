@@ -1,5 +1,5 @@
 // Buildings you can use (Steve, 2026-12-17: "Buildings should show visually when they can be interacted. A subtle glow
-// maybe"): your class's trainer, the merchant, and the blacksmith and tavern till first used, get a soft warm sheen over them, brightest at their
+// maybe"): your class's trainer, the merchant, the tavern till first used, and the blacksmith from your first set look till you've been to it, get a soft warm sheen over them, brightest at their
 // edges (a fresnel rim), breathing slowly, and a little stronger as you come within reach of their door. A shell of the
 // building's own meshes, pushed out a hair along their normals and drawn additively over it with no depth written, so
 // it never hides the building or anything in front of it, a band of brighter shimmer rising up it now and then (Steve:

@@ -2577,16 +2577,18 @@ brick red and orange for the Shaman (Five Thunders):
   banner ("[name] · Epic!"), the golden flash and a sound of its own (`sfx.epicDrop`); its name floats up in purple as you loot it.
 
 ## Transmog (the wardrobe)
-A card explains it once per character (Steve, 2026-12-17; `mogCard` on the character): the first time they come into
-their city (flown, hearthed or setting out) after spending a talent point, so never on the visit they spent it.
-Steve, 2026-12-15: every armour piece of your own kind (plate, leather or cloth) you pick up **collects its look for good**
-(`looks` on the character: the slot and its class, Recruit's to Champion's; an epic counts as the top class), even once
-it's sold or discarded; what's worn and in the bag count too. **Tap the city's blacksmith** (every city has one: the
-Wizard's Sanctum never takes its place) for the **Wardrobe**: the doll, "Looks collected: N / 36", and for each armour
-slot its own look and every look collected for it; tap one and it shows over what's worn there (`mog`), on the doll and
-in the game at once. Only how it looks: the stats are the piece's own. As WoW, a look shows only over something worn in
-that slot. Looks are **each character's own** (Steve): they're kept on the character, so another character, even of the
-same class, starts with none.
+Class sets only (Steve, 2026-12-23): every piece of **your class's set armour** (any tier) you pick up **collects its look
+for good** (`looks` on the character: the slot and the set's tier), even once it's sold or discarded; what's worn and in
+the bag count too. Other armour, and the sets' weapons, shields, quivers and orbs, have no look to collect.
+- **The first set piece** you find (a weapon too) brings a card, once per character (`setCard`): that set's name and
+  bonuses, and that the city's Blacksmith transmogs. A character already holding one gets it as they next come into the world.
+- **The Blacksmith lights up** from the first look collected till you've opened the Wardrobe with one (`hints`: `wardrobe`); not before, and not again.
+- **The Wardrobe** (tap the city's blacksmith; every city has one: the Wizard's Sanctum never takes its place): the doll,
+  "Looks collected: N / 78", your own gear's row, then a row for each set you've a look from, a column a slot. Tap one and
+  it shows over what's worn there (`mog`), on the doll and in the game at once; your own gear's puts it back. Only how it
+  looks: the stats are the piece's own. As WoW, a look shows only over something worn in that slot.
+- Looks are **each character's own** (Steve): another character, even of the same class, starts with none. Those saved
+  when any armour's look could be worn are dropped as the character loads, and any picked with them.
 
 **Loot pools** (Steve, 2026-12-15): nothing a class can't use ever drops for it (no plate for the Mage, no bow for the
 Warrior): camp drops, rare elites' blues, quest rewards, epics and starting gear all come from the class's own tables

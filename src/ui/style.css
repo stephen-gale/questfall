@@ -1100,12 +1100,11 @@ button.ach.open .achbar { display: flex; }
 #overlay .petpick small { font-size: 11px; line-height: 1.2; opacity: .85; white-space: normal; }
 #overlay .petpick.mine { box-shadow: 0 0 0 2px var(--gold); }
 
-/* The wardrobe (transmog, at the city's blacksmith): a row of collected looks for each armour slot. */
+/* The wardrobe (transmog, at the city's blacksmith): a row for each set with a look collected, a column for each armour slot. */
 .mog { display: grid; gap: 6px; width: min(360px, 94vw); margin: 4px auto 10px; }
-.mogrow { display: grid; grid-template-columns: 72px 1fr; align-items: center; gap: 6px; text-align: left; }
+.mogrow { display: grid; gap: 3px; text-align: left; }
 .mogrow small { color: var(--muted); font-size: 12px; }
-.mogrow > div { display: flex; flex-wrap: wrap; gap: 4px; }
-.mogrow i { color: var(--muted); font-size: 13px; }
+.mogrow > div { display: grid; grid-template-columns: repeat(6, 48px); justify-content: space-between; }
 #overlay button.slot.mogpick { width: 48px; height: 48px; border-radius: 4px; }
 #overlay button.slot.mogpick.sel { box-shadow: 0 0 0 2px #e8c872, 0 0 8px #e8c87288; }
 
@@ -1189,6 +1188,7 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
   background: radial-gradient(ellipse at 50% 70%, #f2d48a1f, transparent 65%); }
 #learned .card.talents p { font-size: 14px; line-height: 1.35; }
 #learned .card.talents p b { color: #f2d48a; }
+#learned .setbonus { display: block; margin-top: 4px; color: #1eff00; }
 
 /* The quest giver's and flight master's cards on parchment, as WoW's quest frame: dark brown ink, the quest's name in
    Metamorphous, the rewards in their slots. */

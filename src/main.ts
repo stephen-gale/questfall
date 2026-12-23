@@ -12,7 +12,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, campLevel, abilityFigure, withRank, rankGain, con, type QuestDef, CLASS_TALENTS, TREE_NAMES, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { BONUSES, setCount } from './engine/sets';
-import { SETS, setOf, setTier, sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
+import { SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
 import { baseOf, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, riftAt, riftOpen, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
@@ -30,7 +30,7 @@ import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions
 import { companionIcon } from './ui/companion';
 import { FOR_SALE, MOUNT_IDS, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
 import { mountIcon } from './ui/mounts';
-import { addCompanion, addMount, buyMount, buyRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
+import { addCompanion, addMount, buyMount, buyRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -536,12 +536,12 @@ async function start() {
     return { icon: '', name: 'Talents', kind: 'Talent point', building: b, seen: () => { profile.talentCard = true; },
       line: `Every level from now on brings a talent point. Talents make your abilities stronger or change how they work.<br><br>When you go back to your city, spend them at the <b>${where}</b>: fly there from any flight master.` };
   };
-  /** The card that explains transmog (Steve, 2026-12-17): once per character, the first time they come into their city
-   *  after spending a talent point (so never on the visit they spent it, with the trainer still on their mind). */
-  const mogCard = (): Learned | null => {
-    const b = townOf(state).pieces.find(q => q.kind.startsWith('t_blacksmith_'));
-    return { icon: '', name: 'Transmog', kind: 'Wardrobe', building: b, seen: () => { profile.mogCard = true; },
-      line: `Every armour look you pick up is yours to keep, even once you sell the piece.<br><br>Tap the <b>Blacksmith</b> in your city to open the Wardrobe and wear any look you've collected over the gear you have on. Only the look changes: the stats stay the piece's own.` };
+  /** The card that explains class sets and transmog (Steve, 2026-12-23): once per character, with the first piece of
+   *  one of their class's sets. Its bonuses are the piece's own set's. */
+  const setCard = (it: Item): Learned => {
+    const tier = setTier(it)!;
+    return { icon: '', name: esc(SETS[tier][CLS].name), kind: 'Class set', building: townOf(state).pieces.find(q => q.kind.startsWith('t_blacksmith_')), seen: () => { profile.setCard = true; },
+      line: `You've found your first set piece. Wear enough of one set and your skills change:<br>${BONUSES[tier][CLS].map(b => `<span class="setbonus on">(${b.at}) ${b.line}</span>`).join('')}<br>${ARMOUR_SLOTS.includes(it.kind as GearSlot) ? 'Its look is yours to keep, as is that of all set armour you find.' : 'Find a piece of set armour and its look is yours to keep.'} Visit the <b>Blacksmith</b> in ${esc(CITY_NAME)} to transmog: show it over whatever armour you wear.` };
   };
   /** A new character's first moment in the world (Steve, 2026-12-18): how to move and attack, once. */
   const welcomeCard = (): Learned => {
@@ -557,12 +557,12 @@ async function start() {
    *  a reminder, once per character. */
   const questNudge = (): Learned => ({ icon: '', name: 'No quest yet', kind: '', seen: () => { profile.questNudged = true; }, line: '',
     body: `<div class="wtip"><div class="tic"><span class="bang">!</span></div><div><p>Tap people with a <b class="gold">!</b> over their head in ${esc(zone(state.worldSeed).town!.name)} to take their quests. Quests give most of your experience and gear.</p></div></div>` });
-  /** Into the city: the transmog card, if it's due. */
-  const cityCards = () => {
-    if (profile.mogCard || spent(profile.talents) === 0 || zoneKind(state.worldSeed) !== 'town') return;
-    const c = mogCard(); if (!c) return;
-    learnQueue.push(c);
-    if (!learnOpen && !learnSoon) { learnSoon = true; setTimeout(() => { learnSoon = false; showLearned(); }, 1200); } // (once the loading screen's gone and the city's name has shown)
+  /** The class sets' card, if it's due: with the piece just found, or one held as the character comes into the world. */
+  const setCardDue = (found?: Item) => {
+    const it = [found, ...Object.values(profile.worn), ...profile.bag].find(x => setOf(x) === CLS);
+    if (profile.setCard || !it || learnQueue.some(c => c.kind === 'Class set')) return;
+    learnQueue.push(setCard(it));
+    if (!learnOpen && !learnSoon) { learnSoon = true; setTimeout(() => { learnSoon = false; showLearned(); }, 1200); } // (once its name's floated up, or the loading screen's gone)
   };
   let learnOpen = false, learnSoon = false;
   const learnEl = $('learned');
@@ -717,8 +717,8 @@ async function start() {
     else openQuest(k, true);
     return true;
   };
-  /** The blacksmith and the tavern glow till they've each been used once, kept with the character (Steve 2026-12-23). */
-  const usedBuilding = (id: 'smithy' | 'tavern') => { if (!profile.hints?.includes(id)) { profile.hints = [...profile.hints ?? [], id]; saveProfile(profile); } };
+  /** The tavern glows till it's been used once, the blacksmith from the first set look collected till it's been used with one (Steve 2026-12-23); kept with the character. */
+  const usedBuilding = (id: 'wardrobe' | 'tavern') => { if (!profile.hints?.includes(id)) { profile.hints = [...profile.hints ?? [], id]; saveProfile(profile); } };
   // What a building does when it's used (tapped, or the big button pressed beside it).
   const useTrainer = () => {
     // (Sent here by Goldenshire's Marshal: the quest handed in first, then the trainer's screen.)
@@ -727,7 +727,7 @@ async function start() {
     else if (tq >= 0) { openQuest(tq, true); return; }
     paused = true; sfx.talk(); inRun = true; trainerScreen();
   };
-  const useSmithy = () => { usedBuilding('smithy'); paused = true; sfx.talk(); wardrobeScreen(); };
+  const useSmithy = () => { if (profile.looks?.length) usedBuilding('wardrobe'); paused = true; sfx.talk(); wardrobeScreen(); };
   const useMarket = () => { if (state.bounty) pendingVisit = 'market'; paused = true; sfx.talk(); shopScreen(); };
   /** The big button pressed out of a fight beside a building, the board or the flight master (Steve 2026-12-21): the
    *  nearest one used, as tapping it would be, instead of a Charge. */
@@ -1192,6 +1192,7 @@ async function start() {
     document.body.classList.remove('menu'); pauseBtn.classList.remove('hidden');
     // Straight back in (as WoW's logging back in), unless something's fighting him: then the pause menu, to choose when.
     if (fighting()) { paused = true; pauseMenu(); } else { paused = false; overlay.classList.remove('on', 'page'); } // (the loading card goes; the frame clock starts below, after this runs at load)
+    setCardDue();
   };
   /** Whether anything's fighting him (not just standing about at its camp, or walking home). */
   const fighting = () => state.enemies.some(e => !['lying', 'spawn', 'idle', 'home', 'dead'].includes(e.state));
@@ -1228,7 +1229,7 @@ async function start() {
     // The town you're setting out from.
     showBanner(placeNow(), hereKind(state) === 'town' ? 'Town' : SETTLEMENT_NAME[hereKind(state) as WildKind] ?? '');
     if (!profile.welcomed && state.level === 1 && !profile.xp) { learnQueue.push(welcomeCard()); if (!learnOpen && !learnSoon) { learnSoon = true; setTimeout(() => { learnSoon = false; showLearned(); }, 1200); } } // (once the town's name has shown)
-    cityCards();
+    setCardDue();
   };
   let runLost = 0; // greens left behind this run because the bag was full
   const xpBar = () => profile.level >= MAX_LEVEL ? '' : `<div class="bar lvlbar"><i style="width:${profile.xp / xpToNext(profile.level) * 100}%"></i></div>`;
@@ -1422,17 +1423,17 @@ async function start() {
   /** Achievements earned but not yet looked at (Steve, 2026-12-21): they and their category glow gold the next time
    *  Achievements is opened (the category opened), and the Character screen's Achievements button glows till then. */
   const unseenAch = new Set<string>();
+  /** A class set's armour piece, as its look is drawn. */
+  const setLook = (sl: GearSlot, tier: SetTier) => epicItem(profile.cls, sl as Item['kind'], 0, tier);
   /** Collections (Steve, 2026-12-18), beside Achievements: a tab a kind (a new kind is another entry here), what you've
    *  collected in colour, the rest dark. */
   interface Collection { id: string; name: string; have: number; all: number; body: () => string; wire?: () => void }
   const collections = (): Collection[] => {
-    const mat = ARMOUR_OF[profile.cls], names = BRACKETS_OF[profile.cls];
-    const look = (sl: GearSlot, b: number): Item => ({ id: 0, kind: sl as Item['kind'], name: `${names[b]} ${KIND_NAMES[sl as Item['kind']]}`, level: b * 5 + 1, suffixes: [], stats: {}, ...(mat !== 'plate' ? { material: mat } : {}) });
     return [
-      // Every transmog look there is for your class.
-      { id: 'looks', name: 'Appearances', have: (profile.looks ?? []).length, all: ARMOUR_SLOTS.length * names.length, body: () => `<small class="hint">Every armour look you pick up is yours for good, even once the piece is sold. Wear them at the blacksmith in your city.</small>
-        <div class="cols">${ARMOUR_SLOTS.map(sl => { const got = looksFor(profile, sl);
-          return `<div class="colrow"><small>${SLOT_NAMES[sl]} <b>${got.length} / ${names.length}</b></small><div>${names.map((n, b) => `<span class="slot colitem${got.includes(b) ? '' : ' missing'}" aria-label="${esc(n)}${got.includes(b) ? '' : ' (not collected)'}">${itemIcon(look(sl, b), 44)}</span>`).join('')}</div></div>`; }).join('')}</div>` },
+      // Every transmog look there is for your class: its sets' armour.
+      { id: 'looks', name: 'Appearances', have: (profile.looks ?? []).length, all: ARMOUR_SLOTS.length * SETS.length, body: () => `<small class="hint">The look of every piece of set armour you find is yours for good, even once the piece is sold. Wear them at the blacksmith in your city.</small>
+        <div class="cols">${SETS.map((s, t) => { const tier = t as SetTier, got = ARMOUR_SLOTS.filter(sl => hasLook(profile, sl, tier));
+          return `<div class="colrow"><small>${esc(s[profile.cls].name)} <b>${got.length} / ${ARMOUR_SLOTS.length}</b></small><div>${ARMOUR_SLOTS.map(sl => { const it = setLook(sl, tier); return `<span class="slot colitem${got.includes(sl) ? '' : ' missing'}" aria-label="${esc(it.name)}${got.includes(sl) ? '' : ' (not collected)'}">${itemIcon(it, 44)}</span>`; }).join('')}</div></div>`; }).join('')}</div>` },
       { id: 'companions', name: 'Companions', have: (profile.pets ?? []).length, all: COMPANION_IDS.length,
         body: () => `<div class="comps">${COMPANION_IDS.map(id => { const got = !!profile.pets?.includes(id);
           return `<button class="comp${got ? '' : ' missing'}${profile.petOut === id ? ' out' : ''}" data-comp="${id}" aria-label="${esc(COMPANIONS[id].name)}${got ? '' : ' (not collected)'}">${companionIcon(id)}</button>`; }).join('')}</div>`,
@@ -1966,24 +1967,25 @@ async function start() {
     $('skclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => { if (from === 'trainer') trainerScreen(); else if (from === 'character') characterScreen('pause'); else { overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0); } });
   };
-  /** Transmog at the blacksmith (Steve, 2026-12-15): every armour look you've picked up is kept for good (sold or not);
-   *  show any of a slot's over what's worn there, or its own. Changes show at once, on the doll and in the game. */
+  /** Transmog at the blacksmith (Steve, 2026-12-15; class sets only, 2026-12-23): the look of every piece of your sets'
+   *  armour you've picked up is kept for good (sold or not); show any of a slot's over what's worn there, or its own.
+   *  A row a set, a column a slot. Changes show at once, on the doll and in the game. */
   const wardrobeScreen = (refresh = false) => {
     statsBtn.classList.add('hidden');
-    const mat = ARMOUR_OF[profile.cls], names = BRACKETS_OF[profile.cls];
-    const look = (sl: GearSlot, b: number): Item => ({ id: 0, kind: sl as Item['kind'], name: `${names[b]} ${KIND_NAMES[sl as Item['kind']]}`, level: b * 5 + 1, suffixes: [], stats: {}, ...(mat !== 'plate' ? { material: mat } : {}) });
-    const have = (profile.looks ?? []).length, all = ARMOUR_SLOTS.length * names.length;
-    show(`<h1>Wardrobe</h1><small class="hint">Show any look you've collected over what you wear. Looks are yours for good, even once the piece is sold.</small>
-      <div class="figure"><canvas class="knight" id="doll3d"></canvas></div><small class="hint">Looks collected: ${have} / ${all}</small>
-      <div class="mog">${ARMOUR_SLOTS.map(sl => {
-        const worn = profile.worn[sl], cur = profile.mog?.[sl], got = looksFor(profile, sl);
-        return `<div class="mogrow"><small>${SLOT_NAMES[sl]}</small><div>${worn ? `<button class="slot mogpick${cur === undefined ? ' sel' : ''}" data-mog="${sl}" data-b="own" aria-label="Its own look">${itemIcon(worn, 44)}</button>` + got.map(b => `<button class="slot mogpick${cur === b ? ' sel' : ''}" data-mog="${sl}" data-b="${b}" aria-label="${esc(names[b])}">${itemIcon(look(sl, b), 44)}</button>`).join('') : '<i>Nothing worn</i>'}</div></div>`; }).join('')}</div>
+    const have = profile.looks?.length ?? 0;
+    const pick = (sl: GearSlot, b: SetTier | 'own', it: Item | undefined) => { const on = !!it && !!profile.worn[sl]; // (as WoW, only over something worn)
+      return `<button class="slot mogpick${on && (profile.mog?.[sl] ?? 'own') === b ? ' sel' : ''}" data-mog="${sl}" data-b="${b}" ${on ? '' : 'disabled'} aria-label="${it ? esc(it.name) : SLOT_NAMES[sl]}">${it ? itemIcon(it, 44) : slotIcon(sl, 44, isCaster(profile.cls))}</button>`; };
+    const row = (name: string, cells: string[]) => `<div class="mogrow"><small>${name}</small><div>${cells.join('')}</div></div>`;
+    show(`<h1>Wardrobe</h1><small class="hint">${have ? "Show any set armour you've found over what you wear. Looks are yours for good, even once the piece is sold." : `Set armour you find can be shown over what you wear. It drops from level ${EPIC.from}.`}</small>
+      <div class="figure"><canvas class="knight" id="doll3d"></canvas></div>${have ? `<small class="hint">Looks collected: ${have} / ${ARMOUR_SLOTS.length * SETS.length}</small>
+      <div class="mog">${row('Your gear', ARMOUR_SLOTS.map(sl => pick(sl, 'own', profile.worn[sl])))}${SETS.map((s, t) => { const tier = t as SetTier;
+        return ARMOUR_SLOTS.some(sl => hasLook(profile, sl, tier)) ? row(esc(s[profile.cls].name), ARMOUR_SLOTS.map(sl => pick(sl, tier, hasLook(profile, sl, tier) ? setLook(sl, tier) : undefined))) : ''; }).join('')}</div>` : ''}
       <button id="back" class="alt">Back</button>`, true, refresh);
     portrait = new Portrait($('doll3d') as HTMLCanvasElement, figureOf(profile.cls, raceOf(profile)), shownWorn(profile), state.style, profile.cls);
     overlay.querySelectorAll<HTMLElement>('[data-mog]').forEach(el => el.addEventListener('click', () => {
       const sl = el.dataset.mog as GearSlot, b = el.dataset.b!;
       profile.mog ??= {};
-      if (b === 'own') delete profile.mog[sl]; else profile.mog[sl] = Number(b);
+      if (b === 'own') delete profile.mog[sl]; else profile.mog[sl] = Number(b) as SetTier;
       saveProfile(profile); sfx.equip(); view.dress(shownWorn(profile), state.style); wardrobeScreen(true);
     }));
     $('back').addEventListener('click', () => { overlay.classList.remove('on', 'page'); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
@@ -2567,18 +2569,18 @@ async function start() {
                 // zones"); its name comes up as WoW's does.
                 view.reset(state, e.shift); prev = state; acc = Math.min(acc, TICK);
                 showBanner(esc(placeNow()), e.walked ? 'Entering' : 'Flying over');
-                setTimeout(keepRun, 0); if (e.walked) cityCards();
+                setTimeout(keepRun, 0); if (e.walked) setCardDue();
                 break;
               }
               if (riftHop !== null) {
                 // Through a rift: a violet flash, the zone past it got ready during the fight (view.lookAhead).
                 const fade = $('fade'), where = riftHop; riftHop = null; fade.innerHTML = ''; fade.classList.add('on', 'nether'); paused = true; prev = state; acc = 0; sfx.release();
-                setTimeout(() => { view.reset(state); void view.prepare(state).then(() => { fade.classList.remove('on'); setTimeout(() => fade.classList.remove('nether'), 400); paused = false; last = performance.now(); if (where) showBanner(esc(placeNow()), where); else cityCards(); setTimeout(keepRun, 0); }); }, 320);
+                setTimeout(() => { view.reset(state); void view.prepare(state).then(() => { fade.classList.remove('on'); setTimeout(() => fade.classList.remove('nether'), 400); paused = false; last = performance.now(); if (where) showBanner(esc(placeNow()), where); else setCardDue(); setTimeout(keepRun, 0); }); }, 320);
                 break;
               }
               // Another zone: its loading screen while it's laid out and its scenery comes in round you.
               const fade = $('fade'); fade.innerHTML = loadingScreen(esc(placeNow())); fade.classList.add('on'); paused = true; prev = state;
-              acc = 0; setTimeout(() => { view.reset(state); void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 400))]).then(() => { fade.classList.remove('on'); paused = false; last = performance.now(); setTimeout(keepRun, 0); cityCards(); }); }, 250);
+              acc = 0; setTimeout(() => { view.reset(state); void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 400))]).then(() => { fade.classList.remove('on'); paused = false; last = performance.now(); setTimeout(keepRun, 0); setCardDue(); }); }, 250);
               break;
             }
             if (e.type === 'homeSet') { showBanner(`${e.name} is now your home`); sfx.learn(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
@@ -2601,6 +2603,7 @@ async function start() {
               const where = addItem(profile, e.item);
               if (where === 'lost') { runLost++; bagFullTip(); }
               else if (profile.bag.length >= bagSize(profile)) bagFullTip(); // (just filled)
+              setCardDue(e.item);
               if (where === 'worn') applyGear(true); // an empty slot: on it goes, working at once
             }
             if (e.type === 'swapStyle') { profile.style = e.style; saveProfile(profile); view.dress(shownWorn(profile), e.style); }
@@ -2648,9 +2651,9 @@ async function start() {
     // The buildings you can use here glow softly (your trainer; the merchant: only with something in your bag
     // to sell, or a bag you can buy now; the trainer only with something to train that you can afford, or a talent point
     // to spend; Steve, 2026-12-18).
-    // The blacksmith and the tavern only till you've used each once (Steve 2026-12-23).
+    // The tavern only till you've used it once; the blacksmith from your first set look till you've been to it (Steve 2026-12-23).
     placeBoard(); placeRift();
-    view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, profile.hints?.includes('smithy') ? null : smithy(), shopWorthIt() ? merchant() : null, profile.hints?.includes('tavern') ? null : tavern()])].filter(b => !!b));
+    view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, profile.looks?.length && !profile.hints?.includes('wardrobe') ? smithy() : null, shopWorthIt() ? merchant() : null, profile.hints?.includes('tavern') ? null : tavern()])].filter(b => !!b));
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Item } from '../engine/loot';
-import { against, compare, equip, learnLook, looksFor, parseProfile, shownWorn, worth, type Profile } from './profile';
-import { ARMOUR_OF, CLASSES, handsOf, styleLevel } from '../engine/loot';
+import { against, compare, equip, learnLook, parseProfile, shownWorn, worth, type Profile } from './profile';
+import { ARMOUR_OF, CLASSES, epicItem, handsOf, setTier, styleLevel } from '../engine/loot';
 import { STYLE_LEVEL } from '../engine/tuning';
 import { zone, zoneSeed } from '../engine/world';
 
@@ -42,15 +42,22 @@ describe('gear comparison', () => {
 });
 
 describe('transmog', () => {
-  it('collects your own armour looks for good, and shows a picked one over what is worn (only one collected)', () => {
-    const p = { cls: 'knight', level: 40, worn: { chest: ring(36, {}) }, bag: [] } as unknown as Profile;
-    expect(learnLook(p, ring(36, {}))).toBe(true); expect(learnLook(p, ring(33, {}))).toBe(false); // (the same class's look)
-    expect(learnLook(p, { ...ring(3, {}), material: 'cloth' } as Item)).toBe(false); // (not his kind of armour)
-    learnLook(p, ring(2, {}));
-    expect(looksFor(p, 'chest')).toEqual([0, 3]);
-    p.mog = { chest: 0 };
-    expect(shownWorn(p).chest!.level).toBe(1); expect(p.worn.chest!.level).toBe(36); // (only how it's shown)
-    p.mog = { chest: 5 }; expect(shownWorn(p).chest!.level).toBe(36); // (a look not collected: its own)
+  it("collects only your class's set armour, for good, and shows a picked look over what's worn", () => {
+    const p = { cls: 'knight', level: 60, worn: { chest: ring(36, {}) }, bag: [] } as unknown as Profile;
+    expect(learnLook(p, ring(36, {}))).toBe(false); // (not of a set)
+    expect(learnLook(p, epicItem('mage', 'chest', 1, 2))).toBe(false); // (another class's)
+    expect(learnLook(p, epicItem('knight', 'one', 1, 2))).toBe(false); // (a weapon)
+    expect(learnLook(p, epicItem('knight', 'chest', 1, 0))).toBe(true); expect(learnLook(p, epicItem('knight', 'chest', 2, 0))).toBe(false);
+    learnLook(p, epicItem('knight', 'chest', 3, 12));
+    expect(p.looks).toEqual(['chest:t0', 'chest:t12']);
+    p.mog = { chest: 12 };
+    expect(setTier(shownWorn(p).chest)).toBe(12); expect(p.worn.chest!.level).toBe(36); // (only how it's shown)
+    p.mog = { chest: 5 }; expect(shownWorn(p).chest).toBe(p.worn.chest); // (a look not collected: its own)
+  });
+  it("drops looks saved when any armour's could be worn, keeping the sets' held", () => {
+    const p = parseProfile(JSON.stringify({ cls: 'knight', cap60: true, level: 60, xp: 0, talents: {}, worn: { chest: epicItem('knight', 'chest', 1, 2) }, bag: [], nextItem: 9, looks: ['chest:3', 'head:5'], mog: { chest: 3 } }));
+    expect(p.looks).toEqual(['chest:t2']); expect(p.mog).toBeUndefined();
+    expect(parseProfile(JSON.stringify({ ...p, mog: { chest: 2 } })).mog).toEqual({ chest: 2 });
   });
   it('every city has a blacksmith (the wardrobe)', () => {
     for (let s = 1; s <= 40; s++) expect(zone(zoneSeed(s * 7919, 'town')).town!.pieces.some(q => q.kind.startsWith('t_blacksmith_'))).toBe(true);
