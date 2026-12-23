@@ -119,6 +119,17 @@ export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
 export interface Recent { zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldenshire, Elwin Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
 
+/** Your Nether Rift (rifts.ts), kept until you start another: how deep, in which zone, how full its bar (RIFT.need) and
+ *  where you stepped out and the rift is. `on`: you're in it (else it waits as you left it while you're in the city). */
+export interface Rift {
+  depth: number; zone: ZoneKind; fill: number; at: Vec; face: number; gate: Vec;
+  seen: ZoneKind[]; // the zones it has been through, none again till all have come up
+  next?: { zone: ZoneKind; seed: number }; // where it leads, known once it's open (so the UI can get it ready)
+  on?: true;
+  clear?: true; // its guardian down: step into it to go deeper
+  armed?: true; // (and you've been clear of it since, so stepping in is meant)
+}
+
 export interface State {
   tick: number; seed: number; worldSeed: number; townSeed: number; // (worldSeed: the zone you're in; townSeed: your town's, kept from run to run)
   shots: Shot[];
@@ -153,6 +164,7 @@ export interface State {
   crumb?: ZoneKind | null; // the quests have moved: a breadcrumb, paid on reaching that zone (CHAIN.crumb)
   nodes?: { seed: number; list: QuestNode[] }; // the things for gather and use quests taken in the zone you're in (laid out afresh each visit: `seed` the layout's)
   recent: Recent; // the zones flown to and quests taken lately (kept with the character): offers lean away from them
+  rift?: Rift;
   boss: number | null; // the Chieftain's id while he's up (a Chieftain quest's kills are done)
   /** Items lying on the ground (walk over one to pick it up), and those picked up this run. */
   lying?: { at: ZoneKind; loot: State['loot'] }; // Questfall: a wild zone's loot left on the ground while you're in town (Steve 2026-12-20: to sell and come back for it)
@@ -180,6 +192,8 @@ export interface Input {
   bagFull?: boolean; // no room in your bag: a quest's reward is dropped at your feet, and items on the ground stay there
   board?: ZoneKind | null; // Last Stand: the three bounties handed in at the board in the city
   visit?: 'trainer' | 'market' | null; // Last Stand: you opened your trainer's building or the market (an errand there done)
+  rift?: 'in' | 'new' | null; // stepping into the rift by the Wizard's Sanctum: on with yours, or from the first depth again
+  riftAny?: boolean; // (Settings: rifts open at any level, for trying them)
   hearth?: boolean; // the Hearthstone used this tick: back to the inn it's set to, after its cast
   setHome?: boolean; // a tavern's innkeeper asked (standing by the tavern): the Hearthstone set to this town's inn
   fly?: ZoneKind | null; // a zone picked from the flight master's list (standing by him): off you fly
@@ -264,6 +278,9 @@ export type GameEvent =
   | { type: 'shock'; pos: Vec; radius: number }
   | { type: 'trap'; pos: Vec; radius: number } // the Archer's Frost Trap springs
   | { type: 'daze'; id: number; pos: Vec } // Concussive Shot slows its target
+  | { type: 'riftIn'; depth: number; zone: ZoneKind } // stepped through a rift into a zone (before its 'flew')
+  | { type: 'riftOpens'; pos: Vec } // the bar full: the rift near by breaks open
+  | { type: 'riftClear'; pos: Vec; depth: number } // its guardian down: the way on is clear
   | { type: 'bossRises'; id: number; pos: Vec }
   | { type: 'move'; id: number; move: number; at: 'start' | 'land'; pos: Vec } // a guardian's signature move begins, or lands (a heal, a call and an enrage only land)
   | { type: 'bossDown'; pos: Vec; boss: EnemyType }

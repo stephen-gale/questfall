@@ -14,7 +14,7 @@ import { MAX_LEVEL, abilityFigure, withRank, rankGain, MOB, con, questLevel, typ
 import { SET_BONUSES, setCount } from './engine/sets';
 import { EPIC_SETS, setOf, sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { fitCamps, fixCounts, boardAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
+import { fitCamps, fixCounts, boardAt, riftAt, riftOpen, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { lookOf } from './engine/maps';
@@ -24,7 +24,7 @@ import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/st
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS } from './engine/guardians';
-import { RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { RIFT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
@@ -34,7 +34,7 @@ import { BuildingPortrait, Face, Portrait, TargetFace } from './ui/portrait';
 import { GearIcons } from './ui/gearIcons';
 import { checkAchievements, formatTime, freezeStats, getAccountStats, getStats, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
 import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type CategoryId } from './ui/achievements';
-import type { Input, State } from './engine/types';
+import type { Input, Rift, State } from './engine/types';
 import { buzz, groundOf, hushAudio, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
 import { Controls, HOLD_MS } from './ui/input';
 import { ABILITY_ICON, PAINTED_ONE, ARCHER_GLYPH, NAMES, iconFor, FRAMES_CLEAR, PROCS, SLOT_SIZE, STRIKE, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
@@ -87,6 +87,9 @@ const qArrowOn = () => localStorage.getItem(QARROW_KEY) !== '0';
 /** Helper tips (Steve 2026-12-20, Settings): the bag-full reminder and the red lines for an ability not ready or short of its resource. */
 const TIPS_KEY = 'laststand-tips';
 const tipsOn = () => localStorage.getItem(TIPS_KEY) !== '0';
+/** Nether Rifts open at any level, for trying them out (Settings → Gameplay). */
+const RIFTS_KEY = 'laststand-rifts-any';
+const riftsAny = () => localStorage.getItem(RIFTS_KEY) === '1';
 const mapNorth = () => localStorage.getItem(MAP_KEY) !== '0';
 const ZOOM_KEY = 'laststand-zoom', ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
 const zoomLevel = () => { const z = Number(localStorage.getItem(ZOOM_KEY)); return z >= ZOOM.min && z <= ZOOM.max ? z : 1; };
@@ -285,6 +288,7 @@ async function start() {
       ...state.givers.flatMap((g, k) => awayAt(g) && giverHere(state, k) && g.status !== 'turned' ? [{ ...giverAt(state, k), kind: 'giver' as const, glyph: g.status === 'offer' ? '!' : '?', colour: g.status === 'taken' ? '#a8a8a8' : '#ffd200' }] : []),
       // (In the city, with a talent point to spend: the barracks or archery range, in orange, where they're learnt.)
       ...(trainer() && freePoints() > 0 ? [{ x: trainer()!.x, z: trainer()!.z, kind: 'giver' as const, colour: '#ff9a2a', glyph: '+' }] : []),
+      ...(riftAt(state) && riftOpen(state, riftsAny()) ? [{ ...riftAt(state)!, kind: 'giver' as const, colour: '#c890ff', glyph: '◆' }] : []), // (the Nether Rift)
       { ...z.flight.at, kind: 'flight' as const, colour: knowsPath(state, hereKind(state)) ? '#ffd200' : FLIGHT_NEW[1] }, // (the flight master: green till you've learnt his flight path)
       // (A zone's passes out to its neighbours: a pale blue arrow at each mouth, pointing out.)
       ...(z.exits ?? []).map(e => ({ x: e.at.x, z: e.at.z, kind: 'giver' as const, colour: '#9fd3ff', glyph: ({ n: '^', s: 'v', e: '>', w: '<' } as const)[e.side] })),
@@ -641,6 +645,9 @@ async function start() {
     const bd = boardSpot();
     if (bd) { const v = new THREE.Vector3(bd.x, heightAt(bd.x, bd.z) + 1.6, bd.z).project(view.camera), sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight;
       if (Math.hypot(sx - x, sy - y) < BOARD_AT.tap) { if (Math.hypot(bd.x - state.player.pos.x, bd.z - state.player.pos.z) > BOUNTY.reach) showErr('You are too far away!'); else openBoard(); return true; } }
+    // The Nether Rift beside the Wizard's Sanctum: its card.
+    const rf = riftAt(state);
+    if (rf && view.buildingAt(x, y, { ...rf, r: 0.9 })) { if (Math.hypot(rf.x - state.player.pos.x, rf.z - state.player.pos.z) > RIFT.tap) showErr('You are too far away!'); else openRift(); return true; }
     // A body with quest items in it (sparkling): looted, with every such body near, if you're by one.
     if (view.corpseAt(x, y)) { if (canLoot(state)) pendingLoot = true; else showErr('You are too far away!'); return true; }
     // A treasure chest: opened, if you're by it.
@@ -660,6 +667,7 @@ async function start() {
     if (spot === 'flight') {
       const at = zone(state.worldSeed).flight.at, p = state.player.pos;
       if (Math.hypot(at.x - p.x, at.z - p.z) > HEARTH.talk) showErr('You are too far away!');
+      else if (state.rift?.on) showErr('The rift is the only way on');
       else openFlight();
       return true;
     }
@@ -707,7 +715,8 @@ async function start() {
     const near: [number, () => void][] = [], d = (q: { x: number; z: number }) => Math.hypot(q.x - p.pos.x, q.z - p.pos.z);
     const off = (b: { x: number; z: number; r: number }) => Math.max(0, d(b) - (b.r || 2)); // (a building: how far from its walls)
     const bd = boardSpot(); if (bd && d(bd) <= BOUNTY.reach) near.push([d(bd), openBoard]);
-    const fl = zone(state.worldSeed).flight?.at; if (fl && d(fl) <= HEARTH.talk) near.push([d(fl), openFlight]);
+    const rf = riftAt(state); if (rf && d(rf) <= BOUNTY.reach) near.push([d(rf), openRift]);
+    const fl = zone(state.worldSeed).flight?.at; if (fl && !state.rift?.on && d(fl) <= HEARTH.talk) near.push([d(fl), openFlight]);
     const inn = innNear(state); if (inn) near.push([off(inn), openInn]);
     for (const [b, use] of [[trainer(), useTrainer], [smithy(), useSmithy], [merchant(), useMarket]] as const)
       if (b && off(b) <= USE.reach) near.push([off(b), use]);
@@ -852,6 +861,8 @@ async function start() {
   // (The count is its own span, so the quest log can make it pop as it ticks up.)
   const goalLine = (q: QuestDef, have: number, g?: Giver) => q.id === 'trainer' || q.id === 'talents' ? `Tap the ${CLASS_UI[profile.cls].trainer.name} in ${CITY_NAME}` : q.id === 'market' ? `Tap the market in ${CITY_NAME}` : q.kind === 'deliver' ? `Deliver to ${g?.dest ? contactOf(g.where, g.dest).name : 'them'}` : q.kind === 'boss' ? `${q.item} slain: <i class="n">${have}</i>/1` : `${q.items}: <i class="n">${Math.min(have, q.need)}</i>/${q.need}`;
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
+  let riftHop = 0; // (the depth just stepped through to, till it's shown)
+  let pendingRift: 'in' | 'new' | null = null;
   let pendingTrack: number | null | undefined, pendingTalk: number | null = null, pendingAbandon: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingTame: PetFamily | null = null, pendingRelease = false, pendingRevive = false, pendingLoot = false, pendingHome = false, pendingBoard: ZoneKind | null = null, pendingVisit: 'trainer' | 'market' | null = null;
   const whereLine = (k: ZoneKind) => k === 'town' ? CITY_NAME : BIOME_LABEL[k];
   /** Who gave you a quest you have on (in the log: the one you took it from, though an errand's out with someone else now). */
@@ -945,7 +956,19 @@ async function start() {
   const QUEST_GAP = 14; // px kept between the quest list and the buttons under it
   let questsKey = '';
   const questHad = new Map<string, number>(), countUntil = new Map<string, number>();
+  // In a rift: its depth and its bar, in the quests' place.
+  const drawRift = (r: Rift) => {
+    const part = Math.floor(r.fill / RIFT.need * 100), key = `rift:${r.depth}:${part}:${r.clear}`;
+    if (key === questsKey) return;
+    if (!questsKey.startsWith(`rift:${r.depth}:`)) qList.innerHTML = '<div class="riftbar"><b></b><div class="bar"><i></i></div><span></span></div>';
+    questsKey = key;
+    qList.querySelector('b')!.textContent = `Rift depth ${r.depth}`;
+    qList.querySelector<HTMLElement>('i')!.style.width = `${part}%`;
+    qList.querySelector('span')!.textContent = r.clear ? 'Step into the rift' : part >= 100 ? 'Defeat the guardian' : `${part}%`;
+    qList.firstElementChild!.classList.toggle('full', part >= 100);
+  };
   const drawQuests = () => {
+    if (state.rift?.on) { drawRift(state.rift); return; }
     const list = state.givers.map((g, k) => ({ g, k })).filter(x => x.g.status === 'taken' || x.g.status === 'done');
     const now = performance.now();
     const counting = (id: string) => (countUntil.get(id) ?? 0) > now;
@@ -1577,6 +1600,24 @@ async function start() {
     questCard.querySelector('.take')?.addEventListener('click', () => { pendingBoard = 'town'; closeQuest(); });
     sfx.talk();
   };
+  /** The rift's card (the city's, beside the Wizard's Sanctum): on with yours, or a new one from the first depth. */
+  const openRift = () => {
+    const r = state.rift, open = riftOpen(state, riftsAny());
+    paused = true;
+    questCard.innerHTML = `<div class="card quest rift"><button class="x" aria-label="Close">×</button><h2>Nether Rift</h2>`
+      + (!open ? `<p class="shut">Opens at level ${RIFT.level}</p></div>`
+        : `${r ? `<p class="deep"><b>Depth ${r.depth}</b><span>${esc(BIOME_LABEL[r.zone])}</span></p>` : '<p>Kill what you find to break each rift open, then beat the guardian that comes out.</p>'}<button class="ok in">${r ? 'Continue' : 'Enter'}</button>${r ? '<button class="alt new">Start from depth 1</button>' : ''}</div>`);
+    questCard.hidden = false; cardAt = performance.now();
+    questCard.querySelector('.x')!.addEventListener('click', closeQuest);
+    questCard.querySelector('.in')?.addEventListener('click', () => { pendingRift = 'in'; closeQuest(); });
+    questCard.querySelector('.new')?.addEventListener('click', () => { pendingRift = 'new'; closeQuest(); });
+    sfx.talk();
+  };
+  /** The rift drawn where you are: the city's (sealed till you can use it), or the one you're in's. */
+  const placeRift = () => {
+    const r = state.rift, city = riftAt(state);
+    if (r?.on) view.rift.set(r.gate, r.fill >= RIFT.need ? 'open' : 'sealed'); else view.rift.set(city, city && riftOpen(state, riftsAny()) ? 'open' : 'sealed');
+  };
   /** The innkeeper (Steve 2026-12-18): make this inn your home, so the Hearthstone brings you here. (Taverns are only for
    *  that: no selling or training there.) */
   /** Quit: logging out, as WoW's, to the character select (the pause menu's, and the tavern's Change character). */
@@ -1884,7 +1925,7 @@ async function start() {
     const bandLine = zl !== undefined ? `<small class="mobband con ${con(questLevel(band, lvl), lvl)}">Mobs here level ${band}–${band + MOB.band}</small>` : `<small class="mobband">${off === 0 ? 'Mobs at their zone\'s levels' : `Mobs ${Math.abs(off)} levels ${off < 0 ? 'below' : 'above'} their zone's`}</small>`;
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
     const body: Record<SettingsPage, string> = {
-      game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="slefty" class="alt">Buttons: ${lefty() ? 'Left-handed' : 'Right-handed'}</button>`,
+      game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="slefty" class="alt">Buttons: ${lefty() ? 'Left-handed' : 'Right-handed'}</button>${profile.level < RIFT.level ? `<button id="srifts" class="alt">Nether Rifts: ${riftsAny() ? 'Any level' : `Level ${RIFT.level}`}</button>` : ''}`,
       camera: `<div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div>`,
       ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
@@ -1899,6 +1940,7 @@ async function start() {
     on('splates', () => localStorage.setItem(PLATES_KEY, platesAll() ? 'target' : 'all'));
     on('sguide', () => localStorage.setItem(GUIDE_KEY, guideOn() ? '0' : '1'));
     on('sqarrow', () => localStorage.setItem(QARROW_KEY, qArrowOn() ? '0' : '1'));
+    on('srifts', () => localStorage.setItem(RIFTS_KEY, riftsAny() ? '0' : '1'));
     on('stips', () => localStorage.setItem(TIPS_KEY, tipsOn() ? '0' : '1'));
     on('slefty', () => { localStorage.setItem(LEFTY_KEY, lefty() ? '0' : '1'); placeButtons(); });
     on('spad', () => { // (Drag → Joystick → Arrows; a tablet has no Drag)
@@ -2302,6 +2344,7 @@ async function start() {
           if (pendingTalk !== null) { inp.talk = pendingTalk; inp.pick = pendingPick; pendingTalk = null; pendingPick = 0; }
           if (pendingHearth) { inp.hearth = true; pendingHearth = false; }
           if (pendingHome) { inp.setHome = true; pendingHome = false; }
+          if (pendingRift) { inp.rift = pendingRift; inp.riftAny = riftsAny(); pendingRift = null; }
           if (pendingBoard) { inp.board = pendingBoard; pendingBoard = null; }
           if (pendingVisit) { inp.visit = pendingVisit; pendingVisit = null; }
           if (pendingFly) { inp.fly = pendingFly; pendingFly = null; }
@@ -2377,6 +2420,12 @@ async function start() {
                 setTimeout(keepRun, 0); if (e.walked) cityCards();
                 break;
               }
+              if (riftHop) {
+                // Through a rift: a violet flash, the zone past it got ready during the fight (view.lookAhead).
+                const fade = $('fade'), depth = riftHop; riftHop = 0; fade.innerHTML = ''; fade.classList.add('on', 'nether'); paused = true; prev = state; acc = 0; sfx.release();
+                setTimeout(() => { view.reset(state); void view.prepare(state).then(() => { fade.classList.remove('on'); setTimeout(() => fade.classList.remove('nether'), 400); paused = false; last = performance.now(); showBanner(`Depth ${depth}`, esc(placeNow())); setTimeout(keepRun, 0); }); }, 320);
+                break;
+              }
               // Another zone: its loading screen while it's laid out and its scenery comes in round you.
               const fade = $('fade'); fade.innerHTML = loadingScreen(esc(placeNow())); fade.classList.add('on'); paused = true; prev = state;
               acc = 0; setTimeout(() => { view.reset(state); void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 400))]).then(() => { fade.classList.remove('on'); paused = false; last = performance.now(); setTimeout(keepRun, 0); cityCards(); }); }, 250);
@@ -2406,6 +2455,9 @@ async function start() {
             }
             if (e.type === 'swapStyle') { profile.style = e.style; saveProfile(profile); view.dress(shownWorn(profile), e.style); }
             if (e.type === 'bossDown') lastBoss = e.boss;
+            if (e.type === 'riftIn') riftHop = e.depth;
+            if (e.type === 'riftOpens') { showBanner('The rift breaks open'); setTimeout(keepRun, 0); }
+            if (e.type === 'riftClear') { setTimeout(() => showBanner('The way is clear', `Depth ${e.depth + 1} awaits`), 1600); setTimeout(keepRun, 0); }
             if (e.type === 'bossRises') showBanner(`${bossName(state.enemies.find(x => x.id === e.id)?.type ?? 'chieftain')} rises!`);
           }
           if (fx.hitstop > 0) { hitstop = fx.hitstop; acc = Math.min(acc, TICK * 0.5); break; }
@@ -2446,7 +2498,7 @@ async function start() {
     // to sell, or a bag you can buy now; the trainer only with something to train that you can afford, or a talent point
     // to spend; Steve, 2026-12-18).
     // The blacksmith and the tavern only till you've used each once (Steve 2026-12-23).
-    placeBoard();
+    placeBoard(); placeRift();
     view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, profile.hints?.includes('smithy') ? null : smithy(), shopWorthIt() ? merchant() : null, profile.hints?.includes('tavern') ? null : tavern()])].filter(b => !!b));
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m).look, mark: glyphOf(g) }] : []; }));
@@ -2560,11 +2612,11 @@ async function start() {
       const name = out ? `Road to ${out.to === 'town' ? CITY_NAME : BIOME_LABEL[out.to]}` : z.kind === 'town' ? z.name : k >= 0 ? placesOf(z)[k].name : BIOME_LABEL[z.kind];
       if (subzone.textContent !== name) subzone.textContent = name; }
     // The way to the quest's mobs, worked out four times a second (routing over the paths is too much for every frame).
-    const gk = `${state.givers.map(g => `${g.quest}:${g.status}`).join(',')}:${state.boss}:${state.phase}`;
+    const gk = `${state.worldSeed}:${state.givers.map(g => `${g.quest}:${g.status}`).join(',')}:${state.boss}:${state.phase}`;
     if (now - goalAt > 250 || goalQuest !== gk) { goal = objective(state); goalAt = now; goalQuest = gk; }
     view.pointTo(guideOn() || state.phase === 'ghost' || (state.level < GUIDE_UNTIL && !questsOn(state)) ? goal : null, state.phase === 'dead'); // (the waypoint arrow, if switched on in Settings; a ghost's always, to its corpse; a new character's below level 3 with no quest, to a giver)
     // The active quest's golden arrow head at his feet, worked out as often (and at once when it changes).
-    const tk = `${tracked(state)}:${gk}`;
+    const tk = `${tracked(state)}:${state.rift?.depth}:${(state.rift?.fill ?? 0) >= RIFT.need}:${state.rift?.clear}:${gk}`;
     if (now - trackAt > 250 || trackKey !== tk) { trackWay = questWay(state); trackAt = now; trackKey = tk; }
     view.questArrow(qArrowOn() ? trackWay : null); // (unless switched off in Settings)
     requestAnimationFrame(frame);

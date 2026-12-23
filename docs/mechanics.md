@@ -2336,6 +2336,19 @@ classes (`MAIL_SETS` in `src/ui/gearLook.ts`), then his own Tier 0 and Tier 1.
 | Wyrmscale (Shaman, 41–50, mail) | dragonscale mail | sea-green dragon scales, the dragon's horned head for a helm, spines on the shoulders |
 
 
+## Nether Rifts (level 60)
+
+The end game (Steve, 2026-12-23). Where you step out and where the rift is: `src/engine/rifts.ts`; how it runs: `updateRift` in `sim.ts`; the numbers: `RIFT` in `tuning.ts`; how it looks: `src/ui/riftGate.ts`.
+
+- **Way in:** the rift beside the Wizard's Sanctum in Kingsreach, sealed below level 60 (Settings → Gameplay → Nether Rifts opens it at any level, for trying it).
+- **A depth** is one zone, any of the 66, under a violet sky, with its own mobs at your level. None comes up again till nearly all have been seen, nor one you hold a quest in. You step out among its mobs, away from its settlement.
+- **The bar** fills with kills, 100 to fill: a whole pack is worth 6 whatever its size at your level, a rare elite 10, a passive beast 1. Rares are three times as common in a rift. No timer.
+- **The rift** stands sealed 32 to 60 m of walking from where you stepped out. The bar full, it breaks open and the golden arrow leads to it.
+- **The guardian** (the zone's own, `docs/guardians.md`) comes out with his escort as you come within 15 m. He's down, and stepping into the rift takes you a depth deeper.
+- **Leaving:** the Hearthstone. The rift waits as you left it, bar and all, and so it does if you close the game; or start again from depth 1. No flying or walking out of a rift.
+- **Falling:** you run back from where you stepped out; the bar is kept, the guardian is whole again.
+- Loot, XP and mobs' strength are the same as outside for now, at every depth.
+
 ## Achievements
 Each character earns its own (Character → **Achievements**, under Talents; they replaced the Stats screen). They give
 no points: each category shows how many of its achievements are earned, time played is at the top, and tapping one not

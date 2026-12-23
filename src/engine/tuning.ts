@@ -1225,6 +1225,15 @@ export const VARIANTS: { kinds: EnemyType[]; lead?: EnemyType[] }[] = [
  *  each a blue by `blue` (Steve 2026-12-19: as a WoW boss, about two pieces), and `xp` × a quest's XP. */
 export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[], cache: 1, blue: 0.25, xp: 1, tries: 8, fresh: 30, board: 3, scale: 0, back: 3.2, reach: 4, drop: 3.2, lie: 1.5, more: { slay: 3, collect: 1.5 } as Record<string, number> }; // (fresh: zones tried for a quest on mobs neither on the board nor in the set before; more: a bounty's count times this, by kind, Steve 2026-12-20: Diablo's are kill 30-odd) // (cache: items out of the board per bounty handed in, green or (blue) blue (Steve 2026-12-20); board: bounties held or on the board at once; back: the board north of the street above the flight master; reach: how near to hand in; drop: how far east of it (and a metre in front) the item lands; lie: s it lies there, its light seen, before it can be picked up; scale: the mobs' base over your level, so Normal's are your level, heavies a level up (was 2: level 9 met red 12s, Steve 2026-12-20): mobBase)
 
+/** Nether Rifts (Steve 2026-12-23: level 60, as the end game; rifts.ts). `need` fills the bar: a whole pack is `pack` of it
+ *  whatever its size, a rare elite `rare`, a beast that leaves you be `passive`. A camp's `rares` × as likely to have one.
+ *  You step out at the best of `tries` places for packs within `reach` m on foot, at least `clear` m from any camp and
+ *  `town` m from the settlement; the rift is `gate` m of walking off (`gateClear` m from the camps, `room` m open round it).
+ *  The guardian comes out as you come within `wake` m of it once it's open; he's down, you step into it (within `step` m,
+ *  having been `away` m off it since, so a fight on top of it never carries you off). In the city it stands by the
+ *  Wizard's Sanctum, `tap` m its reach. */
+export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, rares: 3, tries: 10, reach: 90, clear: 13, town: 45, gate: [32, 60] as [number, number], gateClear: 11, room: 3, wake: 15, step: 1.5, away: 3.5, tap: 5, beside: 5.5 };
+
 /** At most this many enemies swing at you at once; the rest circle, waiting their turn. */
 export const ATTACKERS = 7;
 export const CIRCLE_DIST = 2.8;
