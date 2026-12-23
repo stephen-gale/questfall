@@ -274,6 +274,8 @@ export function fixCounts(s: State) {
     if (g.have >= g.need) { g.have = g.need; g.status = 'done'; }
   }
 }
+/** How near a camp wakes, and how far off it goes back to sleep (m): further for a view that sees further (`State.wake`). */
+const wakeOf = (s: State) => s.wake ?? CAMP.wake, sleepOf = (s: State) => wakeOf(s) + CAMP.sleep - CAMP.wake;
 /** The bottom of the mobs' band just now: your level and the difficulty's. */
 /** The bottom of the mobs' band where you are: the zone's own levels (ZONE_LEVEL), whatever yours. */
 export const baseOf = (s: State) => mobBase(s.bounty ? s.level + BOUNTY.scale : levelOf(hereKind(s)), s.difficulty); // (Last Stand: the mobs your level wherever you go, Steve 2026-12-20)
@@ -957,9 +959,9 @@ function updateLair(s: State, ev: GameEvent[]) {
   const q = questDef(s, g.quest), lair = zone(s.worldSeed).lairs[hereKind(s)];
   if (!lair) return; // (his ground is another zone)
   const dist = len(sub(lair, s.player.pos));
-  if (s.boss === null) { if (dist < CAMP.wake) spawnBoss(s, ev, q.in ? bossIn(q.in, 'forest') : BOSSES[q.ground!], lair); return; }
+  if (s.boss === null) { if (dist < wakeOf(s)) spawnBoss(s, ev, q.in ? bossIn(q.in, 'forest') : BOSSES[q.ground!], lair); return; }
   const mine = s.enemies.filter(e => e.camp === 0);
-  if (dist > CAMP.sleep && mine.some(e => e.id === s.boss) && mine.every(e => e.state === 'idle' || e.state === 'spawn' || e.state === 'home' || e.state === 'dead')) {
+  if (dist > sleepOf(s) && mine.some(e => e.id === s.boss) && mine.every(e => e.state === 'idle' || e.state === 'spawn' || e.state === 'home' || e.state === 'dead')) {
     s.enemies = s.enemies.filter(e => e.camp !== 0 || lootable(e)); // (bodies with something in them stay for you)
     s.boss = null;
   }
@@ -1087,7 +1089,7 @@ function updateOutlaw(s: State, ev: GameEvent[]) {
   if (!at) return;
   const dist = len(sub(at, s.player.pos)), up = mine.filter(alive);
   if (!mine.some(e => e.named)) { // (him not about (nor his body): he's there as you come near)
-    if (dist >= CAMP.wake) return;
+    if (dist >= wakeOf(s)) return;
     const o = q.outlaw!, level = questLevelOf(s) + WANTED.levels, d = ENEMIES[o.type], hp = Math.round(d.hp * mobScale(level).hp * WANTED.hp), id = s.nextId++;
     s.enemies.push({ id, type: o.type, level, camp: OUTLAW_CAMP, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: Math.PI, hp, maxHp: hp,
       state: 'spawn', t: d.spawn, cd: 1, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, named: o.name, ...(o.torch ? { torch: true as const } : {}) });
@@ -1101,7 +1103,7 @@ function updateOutlaw(s: State, ev: GameEvent[]) {
     return;
   }
   // Well away, and he's waiting where he stood, unhurt: they go, to be there again when you come back.
-  if (dist > CAMP.sleep && up.some(e => e.named) && up.every(e => (e.state === 'idle' || e.state === 'home' || e.state === 'spawn') && e.hp >= e.maxHp))
+  if (dist > sleepOf(s) && up.some(e => e.named) && up.every(e => (e.state === 'idle' || e.state === 'home' || e.state === 'spawn') && e.hp >= e.maxHp))
     s.enemies = s.enemies.filter(e => e.camp !== OUTLAW_CAMP || lootable(e));
 }
 
@@ -3036,10 +3038,10 @@ function updateCamps(s: State, ev: GameEvent[]) {
     if (c.down) for (const k of Object.keys(c.down)) { if ((c.down[+k] = Math.max(0, c.down[+k] - TICK)) <= 0 && !s.enemies.some(e => e.camp === c.id && e.slot === +k && lootable(e))) { delete c.down[+k]; back.push(+k); } }
     if (back.length) {
       s.enemies = s.enemies.filter(e => !(e.camp === c.id && e.state === 'dead' && e.slot !== undefined && back.includes(e.slot)));
-      if (c.status !== 'dormant' && dist < CAMP.wake && s.phase === 'fight') { for (const k of back) spawnSlot(s, c, def, k, ev, false, true); c.status = 'awake'; continue; }
+      if (c.status !== 'dormant' && dist < wakeOf(s) && s.phase === 'fight') { for (const k of back) spawnSlot(s, c, def, k, ev, false, true); c.status = 'awake'; continue; }
       if (c.status === 'cleared') c.status = 'dormant';
     }
-    if (c.status === 'dormant' && dist < CAMP.wake && s.phase === 'fight') {
+    if (c.status === 'dormant' && dist < wakeOf(s) && s.phase === 'fight') {
       def.enemies.forEach((_, k) => { if (c.down?.[k] === undefined) spawnSlot(s, c, def, k, ev, lying); });
       // (No spawning in: the camp wakes out of sight, so they're simply standing there when you come into view.)
       c.status = 'awake';
@@ -3064,7 +3066,7 @@ function updateCamps(s: State, ev: GameEvent[]) {
           if (last) intoBody(s, last, rollDrop(s, LOOT.blueChance), ev); else dropItem(s, def, ev, LOOT.blueChance);
         }
       }
-      else if (dist > CAMP.sleep && mine.every(e => e.state === 'idle' || e.state === 'spawn' || e.state === 'home' || e.state === 'lying')) {
+      else if (dist > sleepOf(s) && mine.every(e => e.state === 'idle' || e.state === 'spawn' || e.state === 'home' || e.state === 'lying')) {
         s.enemies = s.enemies.filter(e => e.camp !== c.id || lootable(e)); // (bodies with quest items in them stay for you)
         c.status = 'dormant';
       }

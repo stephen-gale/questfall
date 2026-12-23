@@ -27,7 +27,8 @@ import { buzz, groundOf, missileOf, sfx } from './audio';
 import { Fx } from './fx';
 import { Meteors } from './meteors';
 import { SkillFx, skillColour } from './skillFx';
-import { updateLight, type Lamp } from './light';
+import { HAZE, updateLight, type Lamp } from './light';
+import { DARK, darkOf } from './halls';
 import { seaMat, wetSheet } from './water';
 import { shadeStrength } from './shade';
 import { fireMeshes, type Fire, type GroundGlow } from './fires';
@@ -469,7 +470,7 @@ const MOVE_COLOURS: Record<MoveLook, number> = { earth: 0xd8a860, frost: 0x9fd8f
  *  - a critically damped spring (`spring`, 1/s) with a top speed (`most`, rad/s): it eases into a turn and out of it;
  *  - once he's stood still `settle` s it eases round behind the way he faces (so after stopping, or in a fight, you
  *    look the way he does without swiping), unless you've turned it by hand since he stopped. */
-const CAM_BEHIND = { back: 15, up: 8.5, ahead: 4, lookY: 1.4, fov: 56, start: 0.12, stop: 0.03, wait: 0.06, spring: 3.2, most: 3.2, heading: 6, settle: 0.5, follow: 10, pitchMin: 0.12, pitchMax: 1.3 };
+const CAM_BEHIND = { back: 15, up: 8.5, ahead: 4, lookY: 1.4, fov: 56, start: 0.12, stop: 0.03, wait: 0.06, spring: 3.2, most: 3.2, heading: 6, settle: 0.5, follow: 10, pitchMin: 0.12, pitchMax: 1.3, over: 3 };
 /** The top-down view's lens (vertical degrees). */
 /** Last Stand's camera, as Diablo 3's (Steve 2026-12-19: further out than Immortal's): high, far back, looking north. */
 // (Steve 2026-12-20: "a little isometric", seeing the sides and fronts of things: 45 degrees down, was 57.)
@@ -1356,6 +1357,7 @@ export class View {
     U.time.value = GLEAM.value = this.time; this.ambient.update(px, pz, this.camera, this.renderer.domElement.height);
     this.sky.update(this.camera, this.time, this.sunDir.subVectors(this.sun.position, this.sun.target.position)); if (this.sky2.group.visible) this.sky2.update(this.camera, this.time, this.sunDir);
     outlineFor(this.camera, this.renderer.domElement.clientHeight);
+    { const fog = this.scene.fog as THREE.Fog; HAZE.colour.value.copy(this.scene.background as THREE.Color); this.sky.foot.value.copy(HAZE.colour.value); this.sky2.foot.value.copy(HAZE.colour.value); HAZE.ends.value.set(fog.near, fog.far); }
     this.cullAll();
     this.renderer.render(this.scene, this.camera);
     this.adapt(realDt);
@@ -1703,7 +1705,14 @@ export class View {
 
   /** 'behind': WoW's third person, the camera following behind him as he turns; 'top': the original high Diablo
    *  Immortal view, always looking north. A setting (Settings → Camera), so it's one tap back. */
-  cameraMode: 'behind' | 'top' = 'behind';
+  cameraMode: 'behind' | 'top' = 'top';
+  /** Take up a view (Settings → Camera); the one behind him starts squarely behind the way he faces. */
+  setCamera(mode: 'behind' | 'top') {
+    if (mode === this.cameraMode) return;
+    this.cameraMode = mode; this.camYaw = this.heading = this.player.root.rotation.y; this.yawVel = 0; this.turning = false; this.offT = 0; this.looked = false;
+    HAZE.on.value = mode === 'behind' ? 1 : 0; this.lightKey = '';
+    this.eye.again();
+  }
   /** How far out the camera sits: 1 as designed, less is closer (1 / Settings → Zoom). */
   zoom = 1;
   /** The way the camera looks (radians, as the engine's facing: 0 = +z), eased round behind him. */
@@ -1767,10 +1776,11 @@ export class View {
       const fx = Math.sin(this.camYaw), fz = Math.cos(this.camYaw);
       const z = this.zoom * (1 + 0.5 * this.alt / FLIGHT.alt), gh = this.camH = this.camH + (heightAt(this.camPos.x, this.camPos.z) + this.alt - this.camH) * k; // (rising and falling with the ground, eased; up with the gryphon, and further back)
       const far = Math.hypot(CAM_BEHIND.back, CAM_BEHIND.up), back = far * Math.cos(this.pitch), up = far * Math.sin(this.pitch);
-      this.camera.position.set(this.camPos.x - fx * back * z + s.x, gh + up * z + s.y, this.camPos.z - fz * back * z + s.z);
+      const cx = this.camPos.x - fx * back * z, cz = this.camPos.z - fz * back * z;
+      this.camera.position.set(cx + s.x, Math.max(gh + up * z, heightAt(cx, cz) + CAM_BEHIND.over) + s.y, cz + s.z); // (never in the hill behind him)
       this.camera.lookAt(this.camPos.x + fx * CAM_BEHIND.ahead, gh + CAM_BEHIND.lookY, this.camPos.z + fz * CAM_BEHIND.ahead);
       // Fade what stands between the camera and him.
-      SEE.on.value = 1; SEE.ring.value = 0; SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz);
+      SEE.on.value = 1; SEE.ring.value = 0; SEE.near.value = 1; SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz);
       return;
     }
     this.camYaw = Math.PI; // (looking north)
@@ -1779,7 +1789,7 @@ export class View {
     const gh = this.camH = this.camH + (heightAt(this.camPos.x, this.camPos.z) + this.alt - this.camH) * k;
     this.camera.position.set(this.camPos.x + s.x, gh + TOP.up * this.zoom + s.y, this.camPos.z + TOP.back * this.zoom + s.z);
     this.camera.lookAt(this.camPos.x + s.x * 0.5, gh, this.camPos.z + TOP.look);
-    SEE.on.value = 1; SEE.ring.value = this.alt > 1 || zoneKind(this.worldSeed) === 'town' ? 0 : SEE_RING.ring; /* (not up on the gryphon, nor in Kingsreach: no fights there, its roofs kept) */ SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz); // (canopies and roofs between the camera and him fade, as in the behind view)
+    SEE.near.value = 0; SEE.on.value = 1; SEE.ring.value = this.alt > 1 || zoneKind(this.worldSeed) === 'town' ? 0 : SEE_RING.ring; /* (not up on the gryphon, nor in Kingsreach: no fights there, its roofs kept) */ SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz); // (canopies and roofs between the camera and him fade, as in the behind view)
   }
 
   /** Turn events into feel: sound, buzz, sparks, flashes, shake, numbers. Returns hit-stop seconds wanted. */
@@ -2171,7 +2181,8 @@ export class View {
   /** The light, haze, grade and sky of the zone you're in (`a`), blended by `t` into the zone next door's (`b`) across a
    *  seam at a pass, so walking over changes nothing at once. */
   private caveMode(a: DungeonKind, b: DungeonKind | null, t: number, seedA: number, seedB?: number, nether = false) {
-    const key = `${a}:${b}:${t.toFixed(2)}:${seedA}:${seedB}:${nether}`;
+    const dark = this.cameraMode === 'behind' && !b ? darkOf(zoneKind(seedA), View.LIGHT[a][0]) : null; // (under a roof: no sky)
+    const key = `${this.cameraMode}:${a}:${b}:${t.toFixed(2)}:${seedA}:${seedB}:${nether}`;
     if (key === this.lightKey) return;
     this.lightKey = key; this.under = null;
     const B = b ?? a, la = View.LIGHT[a], lb = View.LIGHT[B], mix = (i: number) => la[i] + (lb[i] - la[i]) * t;
@@ -2179,11 +2190,13 @@ export class View {
     const fog = this.scene.fog as THREE.Fog;
     // (Each sky built under its own zone's grade, then the grade, vignette, rim light and particles blended: gfx.ts.)
     if (b && seedB !== undefined) { applyLook(B); applyTone(zoneKind(seedB)); const f2 = new THREE.Color(lb[0]); this.sky2.set(zoneKind(seedB), B, f2, gradeColour(f2.clone())); }
-    applyLook(a); applyTone(zoneKind(seedA)); { const f1 = new THREE.Color(la[0]); this.sky.set(zoneKind(seedA), a, f1, gradeColour(f1.clone())); }
+    applyLook(a); applyTone(zoneKind(seedA)); { const f1 = new THREE.Color(la[0]); const h1 = gradeColour(f1.clone()), v = new THREE.Color(NETHER.fog); this.sky.set(zoneKind(seedA), a, nether ? f1.lerp(v, NETHER.mix) : f1, nether ? h1.lerp(v, NETHER.mix) : h1, nether ? v : null); } // (a rift's: as violet as its haze)
     if (b && seedB !== undefined) { applyLook(a, B, t); applyTone(zoneKind(seedA), zoneKind(seedB), t); }
     this.sky.fade(1, b ? 1 - t : 1); this.sky2.group.visible = !!b && t > 0.001; this.sky2.fade(t, t);
     this.ambient.setKind(t < 0.5 ? a : B);
     col(0, fog.color); gradeColour(col(0, this.scene.background as THREE.Color)); fog.near = mix(1) * SIGHT.k; fog.far = mix(2) * SIGHT.k;
+    this.sky.group.visible = !dark;
+    if (dark) { fog.color.copy(dark); gradeColour((this.scene.background as THREE.Color).copy(dark)); fog.near = DARK.near; fog.far = DARK.far; }
     this.haze.near = fog.near; this.haze.far = fog.far; this.haze.colour.copy(fog.color); this.mist = -1; // (the mist's put back on it below)
     this.hemi.intensity = mix(3); col(4, this.hemi.color); this.sun.intensity = mix(5); col(6, this.sun.color);
     if (nether) { // (in a rift: the zone under a violet sky)

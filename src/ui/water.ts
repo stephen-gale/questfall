@@ -69,7 +69,7 @@ function field(cells: Set<string>, deep: Set<string>) {
   return { tex, box: new THREE.Vector4(x0 * CELL, z0 * CELL, (x1 - x0) * CELL, (z1 - z0) * CELL) };
 }
 
-/** The sheet itself: a 4 m square over each cell that's wet or near it, in blocks so those off the screen aren't drawn. */
+/** The sheet itself: a square over each cell that's wet or near it, in blocks so those off the screen aren't drawn. */
 function sheets(cells: Set<string>, middle: Set<string>, room: number): THREE.BufferGeometry[] {
   const near = new Set<string>();
   for (const k of cells) { const [x, z] = k.split(',').map(Number); for (let i = -room; i <= room; i++) for (let j = -room; j <= room; j++) near.add(`${x + i},${z + j}`); }
@@ -82,7 +82,8 @@ function blocked(near: Set<string>) {
   return [...blocks.values()].map(list => {
     const pos: number[] = [], nrm: number[] = [], idx: number[] = [], at = new Map<string, number>();
     const v = (x: number, z: number) => { const k = `${x},${z}`; let n = at.get(k); if (n === undefined) { at.set(k, n = pos.length / 3); pos.push(x * CELL, 0, z * CELL); nrm.push(0, 1, 0); } return n; };
-    for (const [x, z] of list) { const p = v(x, z), q = v(x + 1, z), s = v(x, z + 1), t = v(x + 1, z + 1); idx.push(p, s, q, q, s, t); }
+    // (In the ground's own 2 m squares, cut the same way: in whole cells, the ground's bends came up through it in slabs.)
+    for (const [cx, cz] of list) for (const x of [cx, cx + 0.5]) for (const z of [cz, cz + 0.5]) { const p = v(x, z), q = v(x + 0.5, z), s = v(x, z + 0.5), t = v(x + 0.5, z + 0.5); idx.push(p, s, q, q, s, t); }
     const g = new THREE.BufferGeometry(); g.setIndex(idx); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
     g.computeBoundingSphere(); g.boundingSphere!.radius += 10; // (the hills lift it in the shader)
     return g;
