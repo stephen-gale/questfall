@@ -3,7 +3,7 @@
 // for all zones"). It's only for show: the game's rules stay on the flat (the engine is 2D), and the drawing lifts
 // everything (the ground, scenery, characters, effects, health bars) by the height under it, in the vertex shader. What
 // is built level stays flat, the hills easing down to it over 12 m: the town or settlement, water, lava and the sea,
-// a zone's rim, the rope bridges, and each landmark's ground.
+// a zone's rim, a dungeon's halls, and each landmark's ground.
 //
 // The same height comes from `heightAt` (for the camera and anything placed on screen from a world position, and the
 // floors' meshes, baked) and from the GLSL below: the sine hills times a map of where they may rise (red) plus the
@@ -11,14 +11,13 @@
 // and the character screen's figure have renderers of their own, and stay level).
 import * as THREE from 'three';
 import { CELL, WORLD, type Zone } from '../engine/world';
-import { CHASM_DEPTH } from '../engine/chunks';
 import { effects } from './gfx';
 
 /** How high the hills go (m), how quickly they ease down to the flat places (m), how high the uplands stand (m) and
  *  how wide their slopes are (cells), and the flat band round a wild zone's rim (m). */
 const HILLS = { height: 3.6, fade: 12, upland: 4.5, slope: 3, rim: 8 };
 
-interface Terrain { seed: number; key: string; phase: number[]; chasm: Set<string> | null; x0: number; z0: number; nx: number; nz: number; hill: Float32Array; lift: Float32Array; tex: THREE.DataTexture }
+interface Terrain { seed: number; key: string; phase: number[]; x0: number; z0: number; nx: number; nz: number; hill: Float32Array; lift: Float32Array; tex: THREE.DataTexture }
 let T: Terrain | null = null;
 let main: THREE.WebGLRenderer | null = null;
 /** The hills' map and the sine hills' phases, shared by every lifted shader (their values swapped for each world: the
@@ -58,16 +57,6 @@ function hillsOf(t: Terrain, x: number, z: number) {
   return HILLS.height * waves(t.phase, x, z) * sample(t, t.hill, x, z) + HILLS.upland * sample(t, t.lift, x, z);
 }
 
-/** The ground itself (the floor's mesh, not what stands on it): a chunked zone's chasms cut down into it. A point
- *  sinks only where every cell it touches is chasm, so a gorge's lip stays at the top and its walls fall within its
- *  own cells (nothing walks there: the chasm isn't open ground), and the ground under a bridge stays deep. */
-export function groundAt(x: number, z: number): number {
-  const h = heightAt(x, z), c = T?.chasm;
-  if (!c?.size) return h;
-  const e = 0.01, cells = new Set([[x - e, z - e], [x + e, z - e], [x - e, z + e], [x + e, z + e]].map(([a, b]) => `${Math.floor(a / CELL)},${Math.floor(b / CELL)}`));
-  return [...cells].every(k => c.has(k)) ? h - CHASM_DEPTH : h;
-}
-
 /** Where the hills may rise (0 flat .. 1) and the uplands' lift (0 .. 1), a texel a cell over the whole world. */
 function hillMap(z: Zone) {
   const x0 = -WORLD.hw - 4 * CELL, z0 = -WORLD.hh - 4 * CELL, nx = Math.ceil(WORLD.hw * 2 / CELL) + 8, nz = Math.ceil(WORLD.hh * 2 / CELL) + 8, N = nx * nz, nx_ = nx;
@@ -84,7 +73,7 @@ function hillMap(z: Zone) {
   for (const d of z.dungeons) {
     for (const k of d.water) cell(k); for (const k of d.lava) cell(k); for (const k of d.built) cell(k);
     for (const k of d.alt ?? []) { const [cx, cz] = k.split(',').map(Number), i = idx(cx, cz); if (i >= 0) up[i] = 1; }
-    for (const b of d.bridges ?? []) disc(b.x, b.z, b.len / 2 + 8, true);
+    if (d.hall) { flat.fill(1); hard.fill(1); } // (built halls: a level floor)
     // (The rim: a band just inside the zone's box, so the water's and sea's sheets meet level ground at their edges.)
     const b = d.box, rim = Math.ceil(HILLS.rim / CELL);
     for (let cx = b.cx0 - 4; cx <= b.cx1 + 4; cx++) for (let cz = b.cz0 - 4; cz <= b.cz1 + 4; cz++) {
@@ -188,7 +177,7 @@ function makeTerrain(seed: number, z: Zone): Terrain {
   let s = (seed * 2654435761) >>> 0;
   const r = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   const phase = [r() * 6.28, r() * 6.28, r() * 6.28, r() * 6.28];
-  return { seed, key: 't', phase, chasm: z.dungeons.find(d => d.chasm?.size)?.chasm ?? null, ...hillMap(z) };
+  return { seed, key: 't', phase, ...hillMap(z) };
 }
 /** Work a zone's hills out ahead, so going there is only a swap. */
 export function prepareTerrain(seed: number, z: Zone) {

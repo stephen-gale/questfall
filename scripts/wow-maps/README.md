@@ -1,0 +1,25 @@
+# From WoW's maps to ours
+
+Makes `src/engine/maps/data.ts` and the plans in `docs/zone-maps/` from Classic WoW's own maps and spawns (what they're
+for: `docs/zone-maps.md`). The working folder is `$WOW_MAPS` (default `/tmp/wk`), outside the repository: the originals
+are Blizzard's and never go in here (they're kept in the private `questfall-maps`).
+
+To change a zone by hand, edit the tables here and run the steps from `build2.py` on:
+
+| Step | What it does |
+|---|---|
+| `parse.py`, `zones.py` | read the spawn tables (pfQuest's and cmangos's) and work out each map's scale |
+| `kinds.py` | which of our mobs a WoW creature is |
+| `base.py`, `layout.py`, `marks.txt` | each zone's name, settlement, look, passes and landmarks |
+| `build.py`, `build2.py` | a zone's ground, roads, pockets and chests traced on to our cells |
+| `dungeons.txt`, `dun.py` | the dungeons' rooms, corridors and mobs, drawn as rectangles and ellipses over their maps |
+| `draw.py` | the annotated plans |
+| `pack.py` | `data.ts` (its `SWAP`: pockets whose mob is set by hand) |
+
+    cd scripts/wow-maps && python3 build2.py && python3 draw.py && python3 dun.py && python3 pack.py
+    python3 view.py <zone>     # look at one
+
+Then `npx vitest run src/engine/maps.test.ts src/engine/landmarks.test.ts`, and look at it in the game.
+
+Sources: zone maps, warcraft.wiki.gg (`WorldMap-<Zone>_c60.jpg`); dungeon maps, the Atlas add-on; spawns, sub-zones and
+chests, pfQuest's and cmangos's Classic tables.

@@ -473,10 +473,10 @@ const AMB_VOLUME = 0.28, FIRE_NEAR = 16; // (halved 2026-12-17: Steve, still too
  *  at `level` of its usual loudness, its highs rolled off above `lp` Hz (no buzzing insects or snapping fire up
  *  front), a fire's crackle no louder than `fire`. Elsewhere only the harshest highs go. */
 const CALM = { level: 0.6, lp: 2200, fire: 0.08 }, WILD_LP = 8000;
-/** Grounds that borrow another's bed. The city and Alderwood had a countryside bed full of buzzing insects
+/** Grounds that borrow another's bed. The city and Elwin Forest had a countryside bed full of buzzing insects
  *  (Steve, 2026-12-17: "sounds like there's bees. Remove that sound"): both now have the forest's gentle wind in the leaves. */
 const AMB_OF: Partial<Record<Ground, string>> = { crypt: 'haunted', town: 'forest', plains: 'forest' };
-/** Grounds that hear only the wind of their bed, everything above `lp` Hz gone: no birdsong in Alderwood or the
+/** Grounds that hear only the wind of their bed, everything above `lp` Hz gone: no birdsong in Elwin Forest or the
  *  city (Steve, 2026-12-17: "The birdsong in the first zone is annoying"). */
 const WIND_ONLY: Partial<Record<Ground, number>> = { plains: 600, town: 600 };
 const beds: Record<string, Promise<AudioBuffer | null>> = {};

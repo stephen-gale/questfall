@@ -1,0 +1,100 @@
+# The zones' maps
+
+Steve (2026-12-23): "Gather the map of each wow vanilla zone and dungeon ... Even zones that are similar should be split
+out now ... create a copy of the map annotated with the location of the main settlement, roads, landmarks, where mobs
+camps are, chests are ... Questfall zones will be made 2x the current size ... build a zone for each of them in
+Questfall. For the naming I now want them to be as close as possible to the wow original. A small spelling or word
+change if needed." And: "Make the wow dungeons as just other zones for our pool of zones when quests are taken."
+
+So there are **40 zones and 26 dungeons**, each laid out from the WoW map it stands for. Raids aren't in.
+
+- **The plans** in `docs/zone-maps/` are our own drawings of each zone as the game has it, annotated: the settlement,
+  roads, landmarks by name, each mob pocket and its tier, chests, the lair and the ways out.
+- **Blizzard's original maps** and the copies annotated over them are not in this public repository (Steve chose a
+  private one): `stephen-gale/questfall-maps`. Compare against them before changing a zone's layout.
+- **The data** is `src/engine/maps/data.ts`, written by `scripts/wow-maps/` (its README says how to rebuild it), never by
+  hand. `src/engine/maps/index.ts` (`layMap`) makes it walkable and lays the roads; `biomeZone` in `world.ts` peoples it.
+- **Checked** by `src/engine/maps.test.ts` for all of them: everything can be walked to, roads end only at somewhere, no
+  mob on a road, murlocs by water, enough of a quest's mobs in one place, ways between zones in pairs.
+
+A zone's **look** is whose ground, scenery, light and boss it has; zones sharing one are told apart by their own cast
+(`TONES` in `src/ui/gfx.ts`), layout, landmarks and mobs. The level is WoW's own (quests aren't held back by it).
+
+## Zones
+
+| Zone | Code | WoW's | Level | Settlement | Look | Ways out |
+|---|---|---|---|---|---|---|
+| [Elwin Forest](zone-maps/elwynn.jpg) | `plains` | Elwynn Forest | 1 | Goldenshire | plains | w Westfell, e Redridge Hills, w the city |
+| [Duskwold](zone-maps/duskwood.jpg) | `haunted` | Duskwood | 18 | Darkenshire | haunted | w Westfell, n Redridge Hills, s Stranglethorne Vale, e Deadwinds Pass |
+| [Westfell](zone-maps/westfall.jpg) | `westfall` | Westfall | 10 | Sentinels' Hill | plains | e Elwin Forest, e Duskwold |
+| [Redridge Hills](zone-maps/redridge.jpg) | `redridge` | Redridge Mountains | 15 | Lakeshore | plains | w Elwin Forest, s Duskwold, n The Burning Steppe |
+| [Dun Morrogh](zone-maps/dunmorogh.jpg) | `dunmorogh` | Dun Morogh | 1 | Kharanas | snow | e Loch Modain |
+| [Loch Modain](zone-maps/lochmodan.jpg) | `lochmodan` | Loch Modan | 10 | Thelsamarr | hinterlands | s The Searing Gorges, s The Badlands, w Dun Morrogh, n The Wetlands |
+| [The Wetlands](zone-maps/wetlands.jpg) | `wetlands` | Wetlands | 20 | Menethill Harbour | swamp | s Loch Modain, n Arathy Highlands |
+| [Arathy Highlands](zone-maps/arathi.jpg) | `arathi` | Arathi Highlands | 30 | Refuge Point | hinterlands | s The Wetlands, w Hillsbrand Foothills |
+| [Hillsbrand Foothills](zone-maps/hillsbrad.jpg) | `hillsbrad` | Hillsbrad Foothills | 20 | Southshores | hinterlands | e Arathy Highlands, n Alterrac Mountains, w Silverpine Wood, e The Hinterland |
+| [Alterrac Mountains](zone-maps/alterac.jpg) | `alterac` | Alterac Mountains | 30 | Chillwind Camp | snow | s Hillsbrand Foothills, n West Plaguelands |
+| [The Hinterland](zone-maps/hinterlands.jpg) | `hinterlands` | The Hinterlands | 40 | Aerie Peaks | hinterlands | w Hillsbrand Foothills, n West Plaguelands |
+| [Silverpine Wood](zone-maps/silverpine.jpg) | `silverpine` | Silverpine Forest | 10 | The Sepulchre | haunted | e Hillsbrand Foothills, n Tirisfell Glades |
+| [Tirisfell Glades](zone-maps/tirisfal.jpg) | `tirisfal` | Tirisfal Glades | 1 | Brills | haunted | s Silverpine Wood, e West Plaguelands |
+| [West Plaguelands](zone-maps/wpl.jpg) | `plague` | Western Plaguelands | 51 | Chillwind Point | plague | s Alterrac Mountains, w Tirisfell Glades, e East Plaguelands, s The Hinterland |
+| [East Plaguelands](zone-maps/epl.jpg) | `epl` | Eastern Plaguelands | 53 | Light's Hope | plague | w West Plaguelands |
+| [The Badlands](zone-maps/badlands.jpg) | `badlands` | Badlands | 35 | Kargath Post | canyons | w The Searing Gorges, n Loch Modain |
+| [The Searing Gorges](zone-maps/searinggorge.jpg) | `searinggorge` | Searing Gorge | 43 | Thorium Post | peaks | s The Burning Steppe, n Loch Modain, e The Badlands |
+| [The Burning Steppe](zone-maps/burningsteppes.jpg) | `peaks` | Burning Steppes | 50 | Morgan's Vigils | peaks | s Redridge Hills, n The Searing Gorges |
+| [Swamp of Sorrow](zone-maps/swampofsorrows.jpg) | `swamp` | Swamp of Sorrows | 35 | Stonardh | swamp | w Deadwinds Pass, s The Blasted Land |
+| [The Blasted Land](zone-maps/blastedlands.jpg) | `blastedlands` | Blasted Lands | 45 | Nethergard Keep | canyons | n Swamp of Sorrow |
+| [Deadwinds Pass](zone-maps/deadwind.jpg) | `deadwind` | Deadwind Pass | 55 | Deadman's Cross | haunted | w Duskwold, e Swamp of Sorrow |
+| [Stranglethorne Vale](zone-maps/stranglethorn.jpg) | `jungle` | Stranglethorn Vale | 30 | Booty Cove | jungle | n Duskwold |
+| [Teldrasil](zone-maps/teldrassil.jpg) | `teldrassil` | Teldrassil | 1 | Dolanar | moonwood | s Darkshores |
+| [Darkshores](zone-maps/darkshore.jpg) | `darkshore` | Darkshore | 10 | Auberdeen | moonwood | n Teldrasil, s Ashen Vale |
+| [Ashen Vale](zone-maps/ashenvale.jpg) | `moonwood` | Ashenvale | 18 | Astranar | moonwood | n Darkshores, n Fellwood, e Azhara, s The Barrens, s Stonetalon Peaks |
+| [Stonetalon Peaks](zone-maps/stonetalon.jpg) | `canyons` | Stonetalon Mountains | 15 | Sun Rock Rest | canyons | n Ashen Vale, e The Barrens, s Desolance |
+| [The Barrens](zone-maps/barrens.jpg) | `barrens` | The Barrens | 10 | The Crossroad | barrens | n Ashen Vale, w Stonetalon Peaks, e Durothar, w Mullgore, e Dustwallow Mire, s The Thousand Needles |
+| [Durothar](zone-maps/durotar.jpg) | `durotar` | Durotar | 1 | Razor Hills | canyons | w The Barrens |
+| [Mullgore](zone-maps/mulgore.jpg) | `mulgore` | Mulgore | 1 | Bloodhoof Hamlet | plains | e The Barrens |
+| [The Thousand Needles](zone-maps/thousandneedles.jpg) | `thousandneedles` | Thousand Needles | 25 | Freewinds Post | canyons | n The Barrens, w Ferallas, s Tannaris |
+| [Desolance](zone-maps/desolace.jpg) | `desolace` | Desolace | 30 | Nijel's Camp | canyons | n Stonetalon Peaks, s Ferallas |
+| [Ferallas](zone-maps/feralas.jpg) | `forest` | Feralas | 40 | Camp Mojash | forest | n Desolance, e The Thousand Needles |
+| [Dustwallow Mire](zone-maps/dustwallow.jpg) | `dustwallow` | Dustwallow Marsh | 35 | Theramoor | swamp | w The Barrens |
+| [Tannaris](zone-maps/tanaris.jpg) | `desert` | Tanaris | 40 | Gadgetzahn | desert | n The Thousand Needles, w Un'Gora Crater |
+| [Un'Gora Crater](zone-maps/ungoro.jpg) | `crater` | Un'Goro Crater | 48 | Marshal's Refuges | crater | e Tannaris, w Sillithus |
+| [Sillithus](zone-maps/silithus.jpg) | `silithus` | Silithus | 55 | Cenarion Hall | desert | e Un'Gora Crater |
+| [Azhara](zone-maps/azshara.jpg) | `cove` | Azshara | 45 | Talrendis Camp | cove | w Ashen Vale |
+| [Fellwood](zone-maps/felwood.jpg) | `felwood` | Felwood | 48 | Emerald Refuge | felwood | n The Moonglade, e Winterspring Vale, s Ashen Vale |
+| [Winterspring Vale](zone-maps/winterspring.jpg) | `snow` | Winterspring | 53 | Everlooks | snow | w Fellwood |
+| [The Moonglade](zone-maps/moonglade.jpg) | `moonglade` | Moonglade | 55 | Night Haven | moonwood | s Fellwood |
+
+## Dungeons
+
+Zones like the rest: quests are taken to them from the board and they're flown to. Corridors and large rooms, wide and
+never a maze, with no roads; the settlement is a camp of tents at the way in.
+
+| Dungeon | Code | WoW's | Level | Camp at its way in | Look | Landmarks |
+|---|---|---|---|---|---|---|
+| [Ragefire Cavern](zone-maps/d_ragefire.jpg) | `ragefire` | Ragefire Chasm | 13 | Orgrimmar Depths | peaks | The Cavern Mouth, Trogg Warrens, Ember Nook, Oggleflint's Rest, Searing Blade Hold, Jergosh's Circle |
+| [The Wailing Caves](zone-maps/d_wailingcaverns.jpg) | `wailingcaverns` | Wailing Caverns | 17 | Disciples' Rest | swamp | Fang Pool, Kresh's Water, Screaming Gully, Crag of the Everliving, Mutanus's Pit, Lord Pythas's Den, Dreamer's Rock, Lord Serpentis's Terrace, Skum's Wallow |
+| [The Dead Mines](zone-maps/d_deadmines.jpg) | `cave` | The Deadmines | 17 | Moonbrooke Cellar | cave | The Redmask Hideout, Miners' Rest, Rhakzor's Chamber, The Lumber Hall, The Goblin Foundry, Ironclad Cove, The Iron Deck, The Smuggler's Beach |
+| [Shadefang Keep](zone-maps/d_shadowfang.jpg) | `shadowfang` | Shadowfang Keep | 22 | Pyrewood Gate | crypt | The Kennels, The Courtyard, The Stables, The Kitchens, The Banquet Hall, Baron Silverlaine's Chapel, Fenrus's Lair, The Laboratory, Arugal's Chamber |
+| [Blackfathom Depths](zone-maps/d_blackfathom.jpg) | `blackfathom` | Blackfathom Deeps | 24 | Zoram Shelter | cove | The Drowned Stair, The Pool of Ask'ar, Ghamoo-ra's Bank, Lady Sarevess's Rest, Gelihast's Shrine, Moonshrine Ruins, The Moonshrine Sanctum, Aku'mai's Pool |
+| [The Stockades](zone-maps/d_stockade.jpg) | `stockade` | The Stockade | 24 | The Mage Ward | crypt | The Guard Hall, The Riot Cells, The Warden's Row, The Hanging Cells, The East Cells, Bazil Thredd's Ring, Kam Deepfury's Ring |
+| [Gnomeragan](zone-maps/d_gnomeregan.jpg) | `gnomeregan` | Gnomeregan | 29 | The Lift Hall | crypt | The Hall of Gears, The Clean Zone, The Dormitory, Grubbis's Tunnel, The Tinkers' Court, The Engineering Labs, The Launch Bay, Crowd Pummeller's Way, Thermaplugg's Platform |
+| [Razorfen Krall](zone-maps/d_razorfenkraul.jpg) | `razorfenkraul` | Razorfen Kraul | 29 | Thornside Camp | barrens | The Bramble Gate, The Hog Pens, Aggem's Ring, Death Speaker's Hollow, Kraul Roost, Overlord Ramtusk's Ground, The Spirit Thorns, Agathelos's Wallow, Willix's Shaft |
+| [Scarlet Abbey Graveyard](zone-maps/d_scarletgraveyard.jpg) | `scarletgraveyard` | Scarlet Monastery: Graveyard | 28 | The Whispering Gate | haunted | The Chamber of Atonement, The Cloister, The Forlorn Graveyard, The Fallen Champion's Rest, The Honour's Tomb |
+| [Scarlet Abbey Library](zone-maps/d_scarletlibrary.jpg) | `scarletlibrary` | Scarlet Monastery: Library | 33 | The Huntsman's Door | crypt | The Huntsman's Cloister, The Kennel Yard, Houndmaster's Rest, The Reading Cloister, The Gallery of Treasures, The Athenaeum, Doan's Study |
+| [Scarlet Abbey Armoury](zone-maps/d_scarletarmoury.jpg) | `scarletarmoury` | Scarlet Monastery: Armory | 35 | The Drill Door | crypt | The Training Ground, The Footman's Hall, The Barracks, The Hall of Champions, Herod's Ring |
+| [Scarlet Abbey Cathedral](zone-maps/d_scarletcathedral.jpg) | `scarletcathedral` | Scarlet Monastery: Cathedral | 36 | The Pilgrims' Door | crypt | The Chapel Gardens, The West Barracks, The East Barracks, The Fountain Court, The Crimson Cathedral, Fairbanks's Chamber, The Vestry, The High Altar |
+| [Razorfen Barrow](zone-maps/d_razorfendowns.jpg) | `razorfendowns` | Razorfen Downs | 37 | The Barrow Gate | plague | The Caller's Chamber, Mordresh's Pit, Tuten'kah's Gong, Plaguemaw's Hall, The Boneyard, The Spiral of Thorns, The Webbed Barrow, Amnennar's Approach |
+| [Uldamon](zone-maps/d_uldaman.jpg) | `uldaman` | Uldaman | 41 | The Dig Site | cave | The Hall of the Keepers, The South Vault, Baelog's Camp, The Map Room, The Echomok Cavern, Ironaya's Chamber, Stonevault Warrens, The Scorpid Run, Annora's Room |
+| [Zul'Farrag](zone-maps/d_zulfarak.jpg) | `zulfarak` | Zul'Farrak | 44 | Sandsorrow Rest | desert | The Sand Gate, The Scarab Ground, Theka's Court, The Pool of Zum'rah, Zum'rah's Graves, Antu'sul's Den, Gahz'rilla's Pool, The Sacred Rise, The Prisoners' Stair |
+| [Maraudan](zone-maps/d_maraudon.jpg) | `maraudon` | Maraudon | 46 | The Purple Crystal | crater | The Orange Crystal Way, Khan Kolk's Rest, Noxxion's Hollow, The Purple Way, Vyletongue's Seat, Earthsong Falls, The Thorn Garden, Landslide's Shelf, Celebras's Grove |
+| [The Sunken Temple](zone-maps/d_sunkentemple.jpg) | `sunkentemple` | The Temple of Atal'Hakkar | 50 | The Broken Stair | crypt | The Hall of Masks, The Hall of Serpents, The Butchery of Atal, The Chamber of the Dreamers, Zolo's Corner, Jammal'an's Door, The Shade's Chamber, The Pit of Refuse, The Sludge Well |
+| [Blackrock Deeps](zone-maps/d_blackrockdepths.jpg) | `blackrockdepths` | Blackrock Depths | 52 | The Molten Span | crypt | The Detention Block, The Ring of Law, The Shrine of Thaurissan, The Black Anvil, The Vault, Fineous's Works, The Grim Guzzler, The Summoners' Tomb, The Mould Foundry |
+| [Lower Blackrock Spires](zone-maps/d_lowerblackrock.jpg) | `lowerblackrock` | Lower Blackrock Spire | 55 | The Mountain Door | crypt | The Hordemar Gate, Skitterweb Ledge, Butcher's Row, Hearthsinger's Court, War Master's Hall, Mother Smolderweb's Nest, The Side Cell, Halycon's Kennels, Gizrul's Den |
+| [Upper Blackrock Spires](zone-maps/d_upperblackrock.jpg) | `upperblackrock` | Upper Blackrock Spire | 57 | The Seal Door | crypt | The Hall of Binding, Emberseer's Altar, The Rookery, Goraluk's Forge, The Blackrock Stadium, The Furnace, The Beast's Lair, The Hall of Blackhand, Drakkisath's Hall |
+| [Dire Mawl East](zone-maps/d_diremauleast.jpg) | `diremauleast` | Dire Maul East | 55 | The Broken Commons | forest | The Warpwood Quarter, Pusillin's Run, The Overgrown Court, The Maul, Hydrospawn's Hall, Lethtendris's Web, The Conservatory, The Side Garden, Alzzin's Glade |
+| [Dire Mawl West](zone-maps/d_diremaulwest.jpg) | `diremaulwest` | Dire Maul West | 57 | The Capital Gardens | moonwood | The Court of the Highborne, The Hall of Whispers, The North Gallery, The Athenaeum of Eldre'Thalas, The Prison of Immol'thor, The North Pylon, The South Pylon, Tendris's Bough, The West Pylon |
+| [Dire Mawl North](zone-maps/d_diremaulnorth.jpg) | `diremaulnorth` | Dire Maul North | 57 | The Gordunni Steps | hinterlands | The Gordok Commons, Stomper Kreeg's Rest, The Halls of Gordok, The Sealed Archive, Captain Kromcrush's Hall, The Hounds' Stair, King Gordok's Seat |
+| [Scholomanse](zone-maps/d_scholomance.jpg) | `crypt` | Scholomance | 58 | Caer Darrowe | crypt | The Reliquary, The Chamber of Summoning, The Great Ossuary, The Viewing Room, The Laboratory, Rattlegore's Hall, The Hall of the Damned, The Coven, Gandling's Study |
+| [Strathholme Living Side](zone-maps/d_stratholmeliving.jpg) | `stratholmeliving` | Stratholme: Living Side | 58 | The King's Gate | plague | King's Square, Market Row, Festival Lane, Crusaders' Square, The Scarlet Bastion Gate, The Hall of Lights, The Hall of the High Command, Balnazzar's Chamber, The Elders' Square Gate |
+| [Strathholme Dead Side](zone-maps/d_stratholmedead.jpg) | `stratholmedead` | Stratholme: Undead Side | 58 | The Service Gate | haunted | Elders' Square, Nerub'enkan's Ziggurat, Baroness Anastari's Ziggurat, Slaughter Row, Maleki's Ziggurat, The Slaughter Gate, Slaughter Square, Rivendare's Hall |

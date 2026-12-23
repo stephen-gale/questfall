@@ -144,10 +144,10 @@ zones). Greens drop from two below the quest level up to five above that.
   another character swaps them in first (a reload, then straight in). Enter world carries on just where you were when you quit; a brand-new character starts in their
   town. A reload on the character select stays there (for that session). **Opening the game goes straight into the
   world** as the character last played, where they were; only a first-time player starts on the character select.
-- A new character starts in **your town**, by its flight master just inside the south wall (its old gate walled up, as are the east and west ones: no banners, guards or street), the way on to Alderwood through the grand north gate (his gryphon beside him, perched in a bed of hay, as in every settlement, both facing the street), at full health, with your level, talents
+- A new character starts in **your town**, by its flight master just inside the south wall (its old gate walled up, as are the east and west ones: no banners, guards or street), the way on to Elwin Forest through the grand north gate (his gryphon beside him, perched in a bed of hay, as in every settlement, both facing the street), at full health, with your level, talents
   and gear; its name comes up. The town is kept; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
-  flies you there (your quests carry on), kept from then on. Its south, east and west gates are walled up; the grand north gate is open onto the road to Alderwood (or the flight master flies you out to the zones).
+  flies you there (your quests carry on), kept from then on. Its south, east and west gates are walled up; the grand north gate is open onto the road to Elwin Forest (or the flight master flies you out to the zones).
 - **The quest loop** (Steve, 2026-12-15; every zone, 2026-12-17): **every zone out in the wild has quests**: land
   anywhere and **three quest givers** about its **settlement's** square each offer a quest of that zone (judged on the
   layout you landed in), a gold **!** over their head (and on the maps), drawn big with a gold glow (the ? to hand in too; a grey ? plain). One zone at a time is the **bonus zone**
@@ -178,7 +178,7 @@ zones). Greens drop from two below the quest level up to five above that.
   letter at once (`moveOn`), whatever's left where the quests were: they move to the zone they've never been in that's just
   opened (the givers where you stand keep their offers, without the bonus).
   **A new character's start** (Steve 2026-12-18, as new humans in WoW start at the abbey; `intro` in `sim.ts`, `Build.intro`):
-  a new character (level 1, no XP, Lionsford's flight path not found) starts in **Lionsford**, its flight path known, at
+  a new character (level 1, no XP, Goldenshire's flight path not found) starts in **Goldenshire**, its flight path known, at
   the **back of the settlement facing its three quest givers** (Steve 2026-12-19; `overlook` in `town.ts`, `OVERLOOK` in
   `tuning.ts`: as far from every gate as can be, each giver in sight past the buildings and in the camera's view, within
   17 m), the first of them **Marshal Edric Hale**, the only one with work till you're back from the city (Steve 2026-12-19:
@@ -189,7 +189,7 @@ zones). Greens drop from two below the quest level up to five above that.
   guide leads to its door, and **tapping the building** hands it in (level 3 to 4), then opens the trainer to buy
   the ability you'll have by then. Back in the city, **Gate Warden Hollis Brand** (a guard just inside the grand north
   gate, gold **!**; `HERALD` in `town.ts`, `WARDEN` in `story.ts`, the city's one quest giver) offers **A Letter for
-  Lionsford** (`letter`): the letter above, back to Lionsford by the road through the gate or by gryphon (taking no room in
+  Goldenshire** (`letter`): the letter above, back to Goldenshire by the road through the gate or by gryphon (taking no room in
   the log). The Marshal has more work once you're back (his part 3 on). Neither quest is ever offered by a zone (`off`).
   **Rewards to choose** (WoW's): every quest offers **3 items** (`CHAIN.rewards`), rolled when it's offered and shown on its
   card from the start under "Reward options:", none picked (icons with the green ▲ or red ▼ against what's worn; tap one to see it, again to close it, with how it changes your stats against what's worn in its slot, as the bag shows it: "vs" the worn piece, a column per hand for a one-hander), of your own class, each a
@@ -201,13 +201,13 @@ zones). Greens drop from two below the quest level up to five above that.
   enough of the right mobs for (at least need ÷ chance of them in **one mob area**, so it's done in the one place: Steve
   2026-12-18; cleared camps come back) or whose boss it is (bosses set aside, `off`, aren't offered); then its three quests, all
   different, at most one boss, and none in a run's first three. **Zones open by level** (`ZONE_LEVEL` in `tuning.ts`,
-  Steve 2026-12-16), in the order of the WoW zones they stand for, at WoW's own levels (Steve 2026-12-17, the cap 60): Alderwood (Elwynn) 1,
-  Duskpine Forest (Silverpine, Duskwood) 10, the Sunparched Reach (Barrens) 14, Mistvale (Ashenvale) 18, the Skyspire
-  Canyons (Stonetalon, Thousand Needles) 22 (Mistvale first, as in WoW, breaking up the rocky zones), the Weeping Fen
-  (Wetlands, Dustwallow, Swamp of Sorrows) 26 (before Stranglethorn, as the Wetlands), Thornmaw Jungle (Stranglethorn) 30, the Sorrowtide Coast (Booty Bay's cape, west of Thornmaw: Steve 2026-12-17) 35,
-  the Verdant Fells (Hinterlands) 40, the Highbough Wilds (Feralas) 42, the Sunscorch Expanse (Tanaris) 44, Emberfern
-  Crater (Un'Goro) 47 (straight on from Tanaris), the Ashen Steppes (Burning Steppes) 50,
-  the Jadeblight Weald (Felwood) 52, Dun Khaldar (Winterspring) 54, the Blighted Marches (Plaguelands) 56 (Steve 2026-12-17: the Plaguelands last). **Every zone can be flown to at
+  Steve 2026-12-16), in the order of the WoW zones they stand for, at WoW's own levels (Steve 2026-12-17, the cap 60): Elwin Forest (Elwynn) 1,
+  Duskwold (Silverpine, Duskwood) 10, the Barrens (Barrens) 14, Ashen Vale (Ashenvale) 18, the Skyspire
+  Canyons (Stonetalon, Thousand Needles) 22 (Ashen Vale first, as in WoW, breaking up the rocky zones), the Swamp of Sorrow
+  (Wetlands, Dustwallow, Swamp of Sorrows) 26 (before Stranglethorn, as the Wetlands), Stranglethorne Vale (Stranglethorn) 30, Azhara (Booty Bay's cape, west of Thornmaw: Steve 2026-12-17) 35,
+  the Hinterland (Hinterlands) 40, Ferallas (Feralas) 42, Tannaris (Tanaris) 44, Emberfern
+  Crater (Un'Goro) 47 (straight on from Tanaris), the Burning Steppe (Burning Steppes) 50,
+  Fellwood (Felwood) 52, Winterspring Vale (Winterspring) 54, the West Plaguelands (Plaguelands) 56 (Steve 2026-12-17: the Plaguelands last). **Every zone can be flown to at
   any level once you've found its flight master** (Steve 2026-12-17: the flight master lists them all; a zone below your
   level is greyed with "Quests from level N" but still flown to; then "players need to talk to flight masters first to
   unlock them": see Flight paths): only its **quests wait on the level**, as WoW's do (`zoneLock`: your level against
@@ -220,7 +220,7 @@ zones). Greens drop from two below the quest level up to five above that.
   each draw is weighted, never a round: a zone or quest not among them weighs 1, one `rank` places back
   1 − (1 − floor) × 0.6^rank (floor 0.15 for zones, 0.1 for quests), so the last zone flown to is about a seventh as
   likely, the one before about half, and so on. A new character, never flown anywhere, gets its first three in
-  the starting zone, Alderwood (code name `plains`; Steve, 2026-12-15). The woods of every wooded zone are walked through (Steve, 2026-12-18: Alderwood, the Highbough Wilds, Moonwood, Duskpine Forest, Thornmaw Jungle and the Jadeblight Weald; `WOODED` in world.ts): their trees, and the lone trees out in the open, don't block you; boulders, columns, Highbough's ancient giants, the highland crags and the rock round each zone's edge still do (`Cave.woods`). A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Sunparched Reach"):
+  the starting zone, Elwin Forest (code name `plains`; Steve, 2026-12-15). The woods of every wooded zone are walked through (Steve, 2026-12-18: Elwin Forest, Ferallas, Moonwood, Duskwold, Stranglethorne Vale and Fellwood; `WOODED` in world.ts): their trees, and the lone trees out in the open, don't block you; boulders, columns, Ferallas's ancient giants, the highland crags and the rock round each zone's edge still do (`Cave.woods`). A quest's zone shows on its card and its banner ("Collect 5 wolf pelts · The Barrens"):
   **only kills in that zone count** for it, and it's handed in to its giver there. In the city, or with nothing left to do in the zone you're in, the maps and the arrow lead to the flight master (or, while the quests' zone's flight master isn't found, to the pass on the way there). A
   boss quest is a quest like any other (every zone has its boss's lair):
 
@@ -228,7 +228,7 @@ zones). Greens drop from two below the quest level up to five above that.
   |---|---|---|---|---|---|
   | Rattling Bones | collect | 10 skeleton bones | the crypt's skeletons (any kind) | 65% | 260 |
   | Goblin Trophies | collect | 12 goblin ears | goblin prospectors and fireslingers | 45% | 260 |
-  | Grey Pelts | collect | 8 wolf pelts | The Highbough Wilds' timber wolves | 50% | 260 |
+  | Grey Pelts | collect | 8 wolf pelts | Ferallas' timber wolves | 50% | 260 |
   | Rat Tails | collect | 10 rat tails | the cave's rats | 65% | 260 |
   | Spider Silk | collect | 5 silk glands | spiders: the haunted woods' widows and Moonwood's lurkers | 70% | 260 |
   | Wasp Stingers | collect | 10 stingers | the swamp's wasps | 60% | 260 |
@@ -240,15 +240,15 @@ zones). Greens drop from two below the quest level up to five above that.
   | Cactus Spines | collect | 10 spines | the desert's pricklings | 65% | 260 |
   | Motes of Wind | collect | 6 motes of wind | the desert's Dustwhirl Elementals | 60% | 260 |
   | Crests of the Wind | collect | 8 serpent crests | the red canyons' wind serpents (Windfangs and Elder Skycoils) | 55% | 260 |
-  | Chimaera Horns | collect | 8 chimaera horns | Dun Khaldar's Cliffwing Chimaeras | 60% | 260 |
+  | Chimaera Horns | collect | 8 chimaera horns | Winterspring Vale's Cliffwing Chimaeras | 60% | 260 |
   | Lightning Glands | collect | 6 lightning glands | the Barrens' Stormback Thunder Lizards | 60% | 260 |
   | Kodo Horns | collect | 6 kodo horns | the red canyons' Ashback Kodos | 60% | 260 |
-  | Chimaera Horns | collect | 8 chimaera horns | Dun Khaldar's Cliffwing Chimaeras | 60% | 260 |
+  | Chimaera Horns | collect | 8 chimaera horns | Winterspring Vale's Cliffwing Chimaeras | 60% | 260 |
   | Crystal Harvest | collect | 8 basilisk crystals | the jungle's Crystalback Basilisks | 60% | 260 |
-  | Stonetears | collect | 5 stonetears | the Sorrowtide Coast's Rimrock Giants | 60% | 280 |
-  | Living Moss | collect | 6 clumps of living moss | The Jadeblight Weald's Rotroot Flayers | 60% | 270 |
-  | Sail Spines | collect | 8 sail spines | Emberfern Crater's Ridgesail Baskers | 60% | 260 |
-  | Pitch Globs | collect | 6 pitch globs | Emberfern Crater's Blackpitch Lurkers | 60% | 270 |
+  | Stonetears | collect | 5 stonetears | Azhara's Rimrock Giants | 60% | 280 |
+  | Living Moss | collect | 6 clumps of living moss | Fellwood's Rotroot Flayers | 60% | 270 |
+  | Sail Spines | collect | 8 sail spines | Un'Gora Crater's Ridgesail Baskers | 60% | 260 |
+  | Pitch Globs | collect | 6 pitch globs | Un'Gora Crater's Blackpitch Lurkers | 60% | 270 |
   | Crocolisk Teeth | collect | 8 crocolisk teeth | the swamp's Mirejaw Crocolisks | 60% | 260 |
   | Reefclaw Pincers | collect | 8 makrura pincers | the pirate cove's Reefclaw makrura (pinchers and shellbacks) | 55% | 260 |
   | Snapjaw Scutes | collect | 6 spiked scutes | the pirate cove's Shoalback Snapjaws | 60% | 260 |
@@ -261,11 +261,11 @@ zones). Greens drop from two below the quest level up to five above that.
   | Grave-Moss Charms | collect | 8 grave-moss charms | the Plaguelands' Mossrot trolls (shamblers and cannibals) | 60% | 260 |
   | Butcher's Hooks | collect | 6 rusted meat hooks | the Plaguelands' Gutstitch abominations (butchers and spewers) | 60% | 260 |
   | Worgen Claws | collect | 8 worgen claws | the haunted woods' Grimhowl worgen (rippers and nightcallers) | 55% | 260 |
-  | Duskplume Feathers | collect | 8 Duskplume feathers | Highbough's Duskplume Hippogryphs | 60% | 260 |
+  | Duskplume Feathers | collect | 8 Duskplume feathers | Ferallas's Duskplume Hippogryphs | 60% | 260 |
   | Striped Pelts | collect | 8 striped pelts | the jungle's Thornstripe Tigers | 60% | 260 |
-  | Silvermane Pelts | collect | 8 Silvermane pelts | the Verdant Fells' Silvermane Wolves | 50% | 260 |
-  | Gryphon Quills | collect | 6 gryphon quills | the Verdant Fells' Wildcrest Gryphons | 60% | 260 |
-  | Gorilla Fangs | collect | 8 gorilla fangs | the jungle's and Emberfern Crater's Mosscrest gorillas and silverbacks | 60% | 260 |
+  | Silvermane Pelts | collect | 8 Silvermane pelts | the Hinterland' Silvermane Wolves | 50% | 260 |
+  | Gryphon Quills | collect | 6 gryphon quills | the Hinterland' Wildcrest Gryphons | 60% | 260 |
+  | Gorilla Fangs | collect | 8 gorilla fangs | the jungle's and Un'Gora Crater's Mosscrest gorillas and silverbacks | 60% | 260 |
   | Panther Pelts | collect | 8 panther pelts | the jungle's Duskclaw Panthers | 60% | 260 |
   | Grizzly Pelts | collect | 6 grizzly pelts | the snowfields' Highland Grizzlies | 60% | 260 |
   | Grub Ichor | collect | 8 vials of grub ichor | the Plaguelands' Charnel Grubs and Devourers | 60% | 260 |
@@ -277,37 +277,37 @@ zones). Greens drop from two below the quest level up to five above that.
   | Brass Knuckles | collect | 3 brass knuckles | goblin bruisers | 60% | 260 |
   | Ogre Hides | collect | 2 ogre hides | the forest's ogres (bruisers and twinmages) | 80% | 260 |
   | Bat Wings | collect | 10 bat wings | the haunted woods' bats (Gloomfang Bats and Pallid Nightwings) | 60% | 260 |
-  | Orcish War Beads | collect | 8 war beads | orcs (the swamp's, the dragon peaks' and Mistvale's) | 55% | 260 |
+  | Orcish War Beads | collect | 8 war beads | orcs (the swamp's, the dragon peaks' and Ashen Vale's) | 55% | 260 |
   | A Fine Rack | collect | 5 antlers | Moonwood's Duskhorn Stags | 70% | 260 |
   | Raptor Claws | collect | 10 raptor claws | the Barrens' raptors | 55% | 260 |
-  | Ooze Samples | collect | 10 ooze samples | the swamp's Bog Oozes and Emberfern Crater's Tar Oozes | 60% | 260 |
+  | Ooze Samples | collect | 10 ooze samples | the swamp's Bog Oozes and Un'Gora Crater's Tar Oozes | 60% | 260 |
   | Blackmane Fetishes | collect | 8 totem fetishes | the red canyons' Blackmane tauren (hornbreakers and spiritcallers) | 60% | 260 |
   | Quillback Quills | collect | 10 barbed quills | the Barrens' quillbacks (tuskers and earthcallers) | 60% | 260 |
   | Living Stone | collect | 6 living stones | the red canyons' Cragfist Elementals | 60% | 260 |
   | Trogg Stones | collect | 10 stone shards | the red canyons' Gravelback troggs (skullbashers and geomancers) | 55% | 260 |
-  | Candle Stubs | collect | 10 candle stubs | Alderwood's kobolds (diggers and rockcallers) | 60% | 260 |
+  | Candle Stubs | collect | 10 candle stubs | Elwin Forest's kobolds (diggers and rockcallers) | 60% | 260 |
   | Gloamfeather Plumes | collect | 8 Gloamfeather plumes | Moonwood's owls | 60% | 260 |
-  | Glimmering Wingscales | collect | 8 glimmering wingscales | Highbough's faerie dragons (darters) | 60% | 260 |
-  | Essence of the Void | collect | 8 void essences | The Jadeblight Weald's Bound Voidwalkers | 60% | 260 |
+  | Glimmering Wingscales | collect | 8 glimmering wingscales | Ferallas's faerie dragons (darters) | 60% | 260 |
+  | Essence of the Void | collect | 8 void essences | Fellwood's Bound Voidwalkers | 60% | 260 |
   | Starfallen Essence | collect | 8 Starfallen essences | Moonwood's Starfallen Apparitions | 60% | 260 |
-  | Signets of Dread | collect | 4 dread signets | The Jadeblight Weald's Duskmantle Dreadlords | 75% | 280 |
-  | Smouldering Fel Cores | collect | 5 fel cores | The Jadeblight Weald's Shardfall Infernals | 70% | 260 |
-  | Owlbeast Talons | collect | 8 owlbeast talons | the Verdant Fells' Highland Owlbeasts | 60% | 260 |
+  | Signets of Dread | collect | 4 dread signets | Fellwood's Duskmantle Dreadlords | 75% | 280 |
+  | Smouldering Fel Cores | collect | 5 fel cores | Fellwood's Shardfall Infernals | 70% | 260 |
+  | Owlbeast Talons | collect | 8 owlbeast talons | the Hinterland' Highland Owlbeasts | 60% | 260 |
   | Moonkin Feathers | collect | 8 moonkin feathers | Moonwood's moonkin (thrashers and starcallers) | 60% | 260 |
   | Moonpetal Blooms | collect | 8 moonpetal blooms | Moonwood's Grovewild dryads (spearmaidens and thornguards) | 60% | 260 |
-  | Fel Tendrils | collect | 6 fel tendrils | The Jadeblight Weald's Spellmaw Felhounds | 60% | 260 |
-  | Sigils of the Pact | collect | 8 Ebon sigils | The Jadeblight Weald's Ebonpact cultists (warlocks and enforcers) | 60% | 260 |
-  | Imp Horns | collect | 8 imp horns | The Jadeblight Weald's Cackling Imps (by the satyrs' fel circle) | 60% | 260 |
-  | Satyr Horns | collect | 8 satyr horns | The Jadeblight Weald's Shadehorn satyrs (ravagers, hellcallers and nightstalkers) | 60% | 260 |
+  | Fel Tendrils | collect | 6 fel tendrils | Fellwood's Spellmaw Felhounds | 60% | 260 |
+  | Sigils of the Pact | collect | 8 Ebon sigils | Fellwood's Ebonpact cultists (warlocks and enforcers) | 60% | 260 |
+  | Imp Horns | collect | 8 imp horns | Fellwood's Cackling Imps (by the satyrs' fel circle) | 60% | 260 |
+  | Satyr Horns | collect | 8 satyr horns | Fellwood's Shadehorn satyrs (ravagers, hellcallers and nightstalkers) | 60% | 260 |
   | Claw Necklaces | collect | 8 claw necklaces | Moonwood's furbolgs (ravagers and totemcallers) | 60% | 260 |
   | Moonsilver Sigils | collect | 10 moonsilver sigils | Moonwood's night elves (sentinels and druids) | 55% | 260 |
   | Glowing Cogs | collect | 10 glowing cogs | the snowfields' leper gnomes (scrappers, sparkwrights and radguards) | 55% | 260 |
-  | Gnoll Manes | collect | 10 mane tufts | The Highbough Wilds' gnolls (scavengers, spirithowlers and maulers) | 55% | 260 |
+  | Gnoll Manes | collect | 10 mane tufts | Ferallas' gnolls (scavengers, spirithowlers and maulers) | 55% | 260 |
   | Mushnub Caps | collect | 10 mushnub caps | the cave's mushnubs (either kind) | 60% | 260 |
   | Oathbreaker | collect | 10 crimson insignia | the Crimson Oath (crusaders, inquisitors) | 55% | 260 |
-  | Troll Tusks | collect | 10 troll tusks | trolls (the jungle's Vinefang, the Verdant Fells' Mossjaw, the desert's Dustmane, Dun Khaldar's Icetusk) | 55% | 260 |
+  | Troll Tusks | collect | 10 troll tusks | trolls (the jungle's Vinefang, the Hinterland' Mossjaw, the desert's Dustmane, Winterspring Vale's Icetusk) | 55% | 260 |
   | Murloc Fins | collect | 8 murloc fins | the swamp's murlocs (shorerunners and tideseers) | 55% | 260 |
-  | Rusted Cogs | collect | 8 rusted cogs | Alderwood's harvest golems (threshers and scarewatches) | 60% | 260 |
+  | Rusted Cogs | collect | 8 rusted cogs | Elwin Forest's harvest golems (threshers and scarewatches) | 60% | 260 |
   | Centaur Tail Tufts | collect | 8 tail tufts | the Barrens' centaurs (warhoofs, windseers and ironhoofs) | 60% | 260 |
   | Mirefin Scales | collect | 10 mirefin scales | the swamp's mirefins | 55% | 260 |
   | Ectoplasm | collect | 8 ectoplasm | the haunted woods' ghosts and wraiths | 60% | 260 |
@@ -321,13 +321,13 @@ zones). Greens drop from two below the quest level up to five above that.
   | Bull Horns | collect | 4 bull horns | the Barrens' bulls | 70% | 260 |
   | Bristly Manes | collect | 8 Bristly manes | the Barrens' Sniggerjaw Hyenas | 60% | 240 |
   | Sunhide Pelts | collect | 8 Sunhide pelts | the Barrens' Sunhide lions and huntresses | 60% | 260 |
-  | Ridgeback Tusks | collect | 8 boar tusks | Alderwood's ridgeback boars | 55% | 260 |
+  | Ridgeback Tusks | collect | 8 boar tusks | Elwin Forest's ridgeback boars | 55% | 260 |
   | Strider Beaks | collect | 8 strider beaks | the Barrens' tallgrass striders | 85% | 260 |
   | Tribal Masks | collect | 8 tribal masks | the jungle's tribesmen | 55% | 260 |
   | Bright Feathers | collect | 10 bright feathers | the jungle's shrikebills | 60% | 260 |
   | Harpy Plumes | collect | 10 crimson plumes | the red canyons' harpies (stormcallers too) | 55% | 260 |
-  | Pterrordax Scales | collect | 10 pterrordax scales | Emberfern Crater's Amberwing Pterrordaxes | 55% | 260 |
-  | Sickle Claws | collect | 10 sickle claws | Emberfern Crater's velociraptors | 55% | 260 |
+  | Pterrordax Scales | collect | 10 pterrordax scales | Un'Gora Crater's Amberwing Pterrordaxes | 55% | 260 |
+  | Sickle Claws | collect | 10 sickle claws | Un'Gora Crater's velociraptors | 55% | 260 |
   | Stegosaur Plates | collect | 5 back plates | the jungle's stegosauruses | 70% | 260 |
   | Stolen Doubloons | collect | 12 doubloons | the pirate cove's crews (the Redwake buccaneers and magi; corsairs, finbacks, reef brutes) | 50% | 260 |
   | Ink from the Deep | collect | 5 ink sacs | the pirate cove's sea tentacles | 70% | 260 |
@@ -346,12 +346,12 @@ zones). Greens drop from two below the quest level up to five above that.
   | Finback Fins | collect | 10 finback fins | the pirate cove's finbacks | 60% | 260 |
   | Cut Their Strings | collect | 8 gut bowstrings | the crypt's Rattlers (skeleton archers) | 60% | 260 |
   | Moonbloom Seeds | collect | 8 moonbloom seeds | Moonwood's night elf druids | 60% | 260 |
-  | Living Bark | collect | 6 strips of living bark | The Highbough Wilds' Oldbough treants (stompers and tanglers) | 60% | 270 |
+  | Living Bark | collect | 6 strips of living bark | Ferallas' Oldbough treants (stompers and tanglers) | 60% | 270 |
   | Bent Sawblades | collect | 5 bent sawblades | the jungle's goblin shredders | 60% | 260 |
-  | Root and Branch | slay | fell 6 treants | The Highbough Wilds' Oldbough treants | every kill | 210 |
+  | Root and Branch | slay | fell 6 treants | Ferallas' Oldbough treants | every kill | 210 |
   | Stop the Logging | slay | wreck 6 shredders | the jungle's goblin shredders | every kill | 200 |
   | Thin the Rabble | slay | slay 15 goblins | goblin prospectors and fireslingers | every kill | 200 |
-  | Wolves at the Door | slay | slay 10 wolves | The Highbough Wilds' timber wolves | every kill | 200 |
+  | Wolves at the Door | slay | slay 10 wolves | Ferallas' timber wolves | every kill | 200 |
   | Lay Them to Rest | slay | slay 12 skeletons | the crypt's skeletons | every kill | 200 |
   | Clear the Webs | slay | slay 10 spiders | spiders: the haunted woods' widows and Moonwood's lurkers | every kill | 200 |
   | The Hooded Ones | slay | slay 6 serpents | the swamp's Bogscale Serpents | every kill | 200 |
@@ -359,28 +359,28 @@ zones). Greens drop from two below the quest level up to five above that.
   | Sand and Steel | slay | slay 12 bandits | bandits (the desert's Dune Bandits, or the forest's Redmask cutthroats and firebrands) | every kill | 200 |
   | Raiders in the Snow | slay | slay 12 raiders | the snowfields' frost raiders | every kill | 200 |
   | Break the Warband | slay | slay 6 goblin bruisers | goblin bruisers | every kill | 200 |
-  | The Orcish Threat | slay | slay 10 orcs | orcs (the swamp's, the dragon peaks' and Mistvale's) | every kill | 200 |
+  | The Orcish Threat | slay | slay 10 orcs | orcs (the swamp's, the dragon peaks' and Ashen Vale's) | every kill | 200 |
   | Restless Spirits | slay | lay 10 spirits to rest | the haunted woods' ghosts and wraiths | every kill | 200 |
   | Snuff the Brood | slay | slay 10 whelps | the dragon peaks' whelps | every kill | 200 |
   | Thin the Flock | slay | slay 10 striders | the Barrens' tallgrass striders | every kill | 200 |
-  | Root Them Out | slay | slay 10 boars | Alderwood's ridgeback boars | every kill | 200 |
+  | Root Them Out | slay | slay 10 boars | Elwin Forest's ridgeback boars | every kill | 200 |
   | Thin the Herd | slay | slay 4 bulls | the Barrens' bulls | every kill | 200 |
   | Drums in the Jungle | slay | slay 10 tribesmen | the jungle's tribesmen | every kill | 200 |
-  | Beware the Skies | slay | slay 12 pterrordaxes | Emberfern Crater's Amberwing Pterrordaxes | every kill | 200 |
-  | Clever Girls | slay | slay 12 velociraptors | Emberfern Crater's velociraptors | every kill | 200 |
+  | Beware the Skies | slay | slay 12 pterrordaxes | Un'Gora Crater's Amberwing Pterrordaxes | every kill | 200 |
+  | Clever Girls | slay | slay 12 velociraptors | Un'Gora Crater's velociraptors | every kill | 200 |
   | Back to the Deep | slay | lay 10 drowned to rest | the pirate cove's drowned sailors and headless gunners | every kill | 200 |
   | Hush the Night | slay | slay 10 owls | Moonwood's owls | every kill | 200 |
-  | Wings in the Canopy | slay | slay 10 faerie dragons | Highbough's faerie dragons (darters) | every kill | 200 |
-  | Banish the Bound | slay | banish 10 Bound Voidwalkers | The Jadeblight Weald's Bound Voidwalkers | every kill | 200 |
+  | Wings in the Canopy | slay | slay 10 faerie dragons | Ferallas's faerie dragons (darters) | every kill | 200 |
+  | Banish the Bound | slay | banish 10 Bound Voidwalkers | Fellwood's Bound Voidwalkers | every kill | 200 |
   | The Restless Highborne | slay | slay 10 Starfallen Apparitions | Moonwood's Starfallen Apparitions | every kill | 200 |
-  | Lords of the Dusk | slay | slay 4 Duskmantle Dreadlords | The Jadeblight Weald's Duskmantle Dreadlords | every kill | 220 |
-  | Stones from the Sky | slay | shatter 6 Shardfall Infernals | The Jadeblight Weald's Shardfall Infernals | every kill | 200 |
-  | Owlbeast Country | slay | slay 10 owlbeasts | the Verdant Fells' Highland Owlbeasts | every kill | 200 |
+  | Lords of the Dusk | slay | slay 4 Duskmantle Dreadlords | Fellwood's Duskmantle Dreadlords | every kill | 220 |
+  | Stones from the Sky | slay | shatter 6 Shardfall Infernals | Fellwood's Shardfall Infernals | every kill | 200 |
+  | Owlbeast Country | slay | slay 10 owlbeasts | the Hinterland' Highland Owlbeasts | every kill | 200 |
   | Clear the Roosts | slay | slay 10 moonkin | Moonwood's moonkin | every kill | 200 |
   | Thorns in the Glade | slay | slay 12 dryads | Moonwood's Grovewild dryads | every kill | 200 |
-  | Call Off the Hounds | slay | slay 8 felhounds | The Jadeblight Weald's Spellmaw Felhounds | every kill | 200 |
-  | Break the Ebonpact | slay | slay 12 cultists | The Jadeblight Weald's Ebonpact cultists | every kill | 200 |
-  | Drive Out the Shadehorn | slay | slay 12 satyrs | The Jadeblight Weald's Shadehorn satyrs | every kill | 200 |
+  | Call Off the Hounds | slay | slay 8 felhounds | Fellwood's Spellmaw Felhounds | every kill | 200 |
+  | Break the Ebonpact | slay | slay 12 cultists | Fellwood's Ebonpact cultists | every kill | 200 |
+  | Drive Out the Shadehorn | slay | slay 12 satyrs | Fellwood's Shadehorn satyrs | every kill | 200 |
   | Trouble in the Dens | slay | slay 12 furbolgs | Moonwood's furbolgs | every kill | 200 |
   | Break the Watch | slay | slay 12 night elves | Moonwood's night elves (sentinels and druids) | every kill | 200 |
   | Clip Their Wings | slay | slay 12 harpies | the red canyons' harpies (raiders and stormcallers) | every kill | 200 |
@@ -389,16 +389,16 @@ zones). Greens drop from two below the quest level up to five above that.
   | Ogre Hunt | slay | slay 2 ogres | the forest's ogres (bruisers and twinmages) | every kill | 200 |
   | Still the Storm | slay | slay 8 Dustwhirl Elementals | the desert's Dustwhirl Elementals | every kill | 200 |
   | Ground the Serpents | slay | slay 10 wind serpents | the red canyons' Windfangs and Elder Skycoils | every kill | 200 |
-  | Two Heads, No Mercy | slay | slay 8 chimaeras | Dun Khaldar's Cliffwing Chimaeras | every kill | 200 |
+  | Two Heads, No Mercy | slay | slay 8 chimaeras | Winterspring Vale's Cliffwing Chimaeras | every kill | 200 |
   | Thunder on the Plains | slay | slay 8 thunder lizards | the Barrens' Stormback Thunder Lizards | every kill | 200 |
   | The Kodo Herds | slay | slay 8 kodos | the red canyons' Ashback Kodos | every kill | 200 |
-  | Two Heads, No Mercy | slay | slay 8 chimaeras | Dun Khaldar's Cliffwing Chimaeras | every kill | 200 |
+  | Two Heads, No Mercy | slay | slay 8 chimaeras | Winterspring Vale's Cliffwing Chimaeras | every kill | 200 |
   | Eyes of Stone | slay | slay 10 basilisks | the jungle's Crystalback Basilisks | every kill | 200 |
-  | Felling the Mountain | slay | slay 5 giants | the Sorrowtide Coast's Rimrock Giants | every kill | 220 |
-  | Weeding the Wood | slay | slay 6 moss flayers | The Jadeblight Weald's Rotroot Flayers | every kill | 220 |
-  | Thinning the Herd | slay | slay 8 baskers | Emberfern Crater's Ridgesail Baskers | every kill | 210 |
-  | Out of the Pits | slay | slay 6 tar beasts | Emberfern Crater's Blackpitch Lurkers | every kill | 220 |
-  | Scour the Mire | slay | slay 10 oozes | the swamp's Bog Oozes and Emberfern Crater's Tar Oozes | every kill | 200 |
+  | Felling the Mountain | slay | slay 5 giants | Azhara's Rimrock Giants | every kill | 220 |
+  | Weeding the Wood | slay | slay 6 moss flayers | Fellwood's Rotroot Flayers | every kill | 220 |
+  | Thinning the Herd | slay | slay 8 baskers | Un'Gora Crater's Ridgesail Baskers | every kill | 210 |
+  | Out of the Pits | slay | slay 6 tar beasts | Un'Gora Crater's Blackpitch Lurkers | every kill | 220 |
+  | Scour the Mire | slay | slay 10 oozes | the swamp's Bog Oozes and Un'Gora Crater's Tar Oozes | every kill | 200 |
   | Jaws of the Mire | slay | slay 10 crocolisks | the swamp's Mirejaw Crocolisks | every kill | 200 |
   | Clacking on the Shore | slay | slay 10 makrura | the pirate cove's Reefclaw makrura | every kill | 200 |
   | Shell Game | slay | slay 8 snapjaws | the pirate cove's Shoalback Snapjaws | every kill | 200 |
@@ -412,13 +412,13 @@ zones). Greens drop from two below the quest level up to five above that.
   | Lay Them Down | slay | slay 10 Mossrot trolls | the Plaguelands' Mossrot trolls | every kill | 200 |
   | Unstitched | slay | slay 6 abominations | the Plaguelands' Gutstitch abominations | every kill | 200 |
   | The Grimhowl Pack | slay | slay 10 worgen | the haunted woods' Grimhowl worgen | every kill | 200 |
-  | Wings over the Treetops | slay | slay 10 hippogryphs | Highbough's Duskplume Hippogryphs | every kill | 200 |
+  | Wings over the Treetops | slay | slay 10 hippogryphs | Ferallas's Duskplume Hippogryphs | every kill | 200 |
   | The Laughing Pack | slay | slay 12 hyenas | the Barrens' Sniggerjaw Hyenas | every kill | 200 |
   | Thin the Pride | slay | slay 10 lions | the Barrens' Sunhide lions and huntresses | every kill | 200 |
   | Tiger Hunt | slay | slay 10 tigers | the jungle's Thornstripe Tigers | every kill | 200 |
-  | Howls in the Hills | slay | slay 10 silvermanes | the Verdant Fells' Silvermane Wolves | every kill | 200 |
-  | Clipped Wings | slay | slay 8 gryphons | the Verdant Fells' Wildcrest Gryphons | every kill | 200 |
-  | Gorilla Hunt | slay | slay 10 gorillas | the jungle's and Emberfern Crater's Mosscrest gorillas and silverbacks | every kill | 200 |
+  | Howls in the Hills | slay | slay 10 silvermanes | the Hinterland' Silvermane Wolves | every kill | 200 |
+  | Clipped Wings | slay | slay 8 gryphons | the Hinterland' Wildcrest Gryphons | every kill | 200 |
+  | Gorilla Hunt | slay | slay 10 gorillas | the jungle's and Un'Gora Crater's Mosscrest gorillas and silverbacks | every kill | 200 |
   | Panther Hunt | slay | slay 10 panthers | the jungle's Duskclaw Panthers | every kill | 200 |
   | Bear Country | slay | slay 8 bears | the snowfields' Highland Grizzlies | every kill | 200 |
   | Crush the Brood | slay | slay 10 charnel grubs | the Plaguelands' Charnel Grubs and Devourers | every kill | 200 |
@@ -439,11 +439,11 @@ zones). Greens drop from two below the quest level up to five above that.
   | Feed the Pyre | slay | burn 12 corpses | the crypt's ghouls and the Plaguelands' zombies | every kill | 200 |
   | Muddy Waters | slay | slay 12 murlocs | the swamp's murlocs | every kill | 200 |
   | The Deathless Watch | slay | slay 10 Deathless | the haunted woods' deathless | every kill | 200 |
-  | Scrap the Scarecrows | slay | scrap 8 golems | Alderwood's harvest golems | every kill | 200 |
+  | Scrap the Scarecrows | slay | scrap 8 golems | Elwin Forest's harvest golems | every kill | 200 |
   | Hooves of War | slay | slay 8 centaurs | the Barrens' centaurs | every kill | 200 |
   | Breaking the Stone | slay | slay 8 Cragfist Elementals | the red canyons' Cragfist Elementals | every kill | 200 |
-  | Snuff the Candles | slay | slay 12 kobolds | Alderwood's kobolds | every kill | 200 |
-  | Gnolls in the Wood | slay | slay 12 gnolls | The Highbough Wilds' gnolls | every kill | 200 |
+  | Snuff the Candles | slay | slay 12 kobolds | Elwin Forest's kobolds | every kill | 200 |
+  | Gnolls in the Wood | slay | slay 12 gnolls | Ferallas' gnolls | every kill | 200 |
   | Silence the Bonecallers | slay | slay 8 mages | the crypt's skeleton mages | every kill | 200 |
   | Gnawing Hunger | slay | slay 12 ghouls | the crypt's ghouls | every kill | 200 |
   | Shadows of the Sentinels | slay | slay 12 sentinels | Moonwood's night elf sentinels | every kill | 200 |
@@ -458,21 +458,21 @@ zones). Greens drop from two below the quest level up to five above that.
   | The Hollow Hag | boss | not offered (not rebuilt WoW-style yet); defeat her in her lair | the haunted woods' far quarter | — | 320 |
   | Captain Redbrine | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair (by his hoard) | the pirate cove's far quarter | — | 320 |
   | The Night Warden | boss | defeat her in her lair | Moonwood's far quarter | — | 320 |
-  | The Mossjaw Warlord | boss | defeat him in his lair | the Verdant Fells' far quarter | — | 320 |
-  | The Jadefire Lord | boss | defeat him in his lair | the Jadeblight Weald's far quarter | — | 330 |
+  | The Mossjaw Warlord | boss | defeat him in his lair | the Hinterland' far quarter | — | 320 |
+  | The Jadefire Lord | boss | defeat him in his lair | Fellwood's far quarter | — | 330 |
   | The Storm Matriarch | boss | defeat her in her lair | the red canyons' far quarter | — | 320 |
   | Old Thunderhoof | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the Barrens' far quarter | — | 320 |
   | The Witch Doctor | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the jungle's far chunk | — | 320 |
   | Recovered Goods | gather | 6 stolen crates | by raiders' camps (bandits, gnolls, goblins, raiders, pirates, murlocs) | — | 260 |
   | Ore Gone Missing | gather | 6 crates of stolen ore | by diggers' camps (kobolds, troggs, gnomes, dark iron dwarves) | — | 260 |
-  | Meadowbloom | gather | 8 meadowblooms | the open country: Highbough, the Verdant Fells (not Alderwood: its first quests are fights, Steve 2026-12-19) | — | 240 |
-  | Mirecaps | gather | 8 mirecaps | the open country: the Weeping Fen, the crater, the jungle | — | 240 |
-  | Gravemoss | gather | 8 tufts of gravemoss | the open country: Duskpine, the Blighted Marches, the Jadeblight Weald | — | 240 |
-  | Sunthistle | gather | 8 sunthistles | the open country: the Sunscorch Expanse, the Sunparched Reach, the canyons | — | 240 |
-  | Frostbloom | gather | 8 frostblooms | the open country: Dun Khaldar, the Ashen Steppes | — | 240 |
-  | Starlit Lilies | gather | 8 starlit lilies | the open country: Mistvale | — | 240 |
-  | Bloodvine | gather | 8 coils of bloodvine | the open country: the jungle, the Sorrowtide Coast | — | 240 |
-  | Washed Ashore | gather | 6 barrels of cargo | the open country: the Sorrowtide Coast | — | 240 |
+  | Meadowbloom | gather | 8 meadowblooms | the open country: Ferallas, the Hinterland (not Elwin Forest: its first quests are fights, Steve 2026-12-19) | — | 240 |
+  | Mirecaps | gather | 8 mirecaps | the open country: the Swamp of Sorrow, the crater, the jungle | — | 240 |
+  | Gravemoss | gather | 8 tufts of gravemoss | the open country: Duskwold, the West Plaguelands, Fellwood | — | 240 |
+  | Sunthistle | gather | 8 sunthistles | the open country: Tannaris, the Barrens, the canyons | — | 240 |
+  | Frostbloom | gather | 8 frostblooms | the open country: Winterspring Vale, the Burning Steppe | — | 240 |
+  | Starlit Lilies | gather | 8 starlit lilies | the open country: Ashen Vale | — | 240 |
+  | Bloodvine | gather | 8 coils of bloodvine | the open country: the jungle, Azhara | — | 240 |
+  | Washed Ashore | gather | 6 barrels of cargo | the open country: Azhara | — | 240 |
   | Up in Smoke | use | burn their command tent (flask of lamp oil) | in one of the warbands' camps (orcs, centaurs, quillbacks, trolls, ogres, tauren, gnolls) | — | 260 |
   | Scouting Ahead | explore | scout a landmark (reach it) | one at least 70 m from where you land | — | 200 |
   | Urgent Dispatch | deliver | a sealed dispatch | to someone out at a landmark | — | 150 |
@@ -482,7 +482,7 @@ zones). Greens drop from two below the quest level up to five above that.
 
   **Quest story, objects in the world and errands** (Steve, 2026-12-17: "Do 1 … Do 3", WoW's quest text and its other
   kinds of objective). **Every settlement's three givers are people with names**, the same every visit and drawn as
-  themselves (`GIVERS` in `src/engine/story.ts`, their figures passed to `layTown`: Alderwood's Marshal Edric Hale,
+  themselves (`GIVERS` in `src/engine/story.ts`, their figures passed to `layTown`: Elwin Forest's Marshal Edric Hale,
   Goodwife Maren Tilly and Brother Aldous, and so on for every zone). **Every quest has its giver's words** (`STORY`):
   a few lines of what's wrong and what they ask, shown on its card above **Quest Objectives** (WoW's layout, the
   speaker's name under the title), a line while it isn't done ("Have you got them yet?"), and a **reply on handing it
@@ -549,8 +549,8 @@ zones). Greens drop from two below the quest level up to five above that.
   | The desert | The Sand Reaver | two thornhulks | quick: short wind-ups and lighter hits, coming often |
   | The snowfields | The Rime Fiend | two yetis | the toughest: a wide, crushing blow |
   | Moonwood | The Night Warden | two Nightwood Sentinels | the sentinels' captain, a sentinel grown huge: a long, sweeping glaive slash (3.2 m, a broad arc) |
-  | The Verdant Fells | The Mossjaw Warlord | two Mossjaw Headhunters | the forest trolls' warlord, a headhunter grown huge: a long, heavy spear thrust (3.4 m) that hits hard but turns slowly (a narrow arc): step aside and it misses |
-  | The Jadeblight Weald | The Jadefire Lord | two Shadehorn Ravagers | the satyrs' lord, a ravager grown huge: both claws raked through a wide arc (3 m) |
+  | The Hinterland | The Mossjaw Warlord | two Mossjaw Headhunters | the forest trolls' warlord, a headhunter grown huge: a long, heavy spear thrust (3.4 m) that hits hard but turns slowly (a narrow arc): step aside and it misses |
+  | Fellwood | The Jadefire Lord | two Shadehorn Ravagers | the satyrs' lord, a ravager grown huge: both claws raked through a wide arc (3 m) |
 - **A quest handed in** gives its XP (by its level, as below) and the **reward you picked** of its three, **straight into your
   bag** (two-handed weapons only from level 10, when you can use them). With the bag full it drops at your feet instead, and
   stays there ("Bag full" as you reach it) till you've made room and walk over it.
@@ -561,7 +561,7 @@ zones). Greens drop from two below the quest level up to five above that.
   turns auto attack off. A cast bar shows over his head, the inn's town under it.
 - **Your home inn** (Steve 2026-12-18): the city and **every settlement has a tavern**; tap it within `HEARTH.inn` (9 m) of
   its middle and its **innkeeper** asks "Make this inn your home" (Welcome back, if it already is), and the Hearthstone
-  brings you there from then on ("<Town> is now your home"). Until you pick one it's **Lionsford's**, in Alderwood
+  brings you there from then on ("<Town> is now your home"). Until you pick one it's **Goldenshire's**, in Elwin Forest
   (`HOME`, `homeOf` in `sim.ts`). Kept with the character for good (`Recent.home`). Taverns are only for this (no selling
   or training there), and a tavern **glows** like the other buildings you can use while it isn't your home.
 - **Auto-run** (a round button beside the Hearthstone, its icon a painted boot in the colours of the boots he wears, `src/ui/gearIcons.ts`; Num Lock on a keyboard): tap it and he runs on
@@ -593,7 +593,7 @@ zones). Greens drop from two below the quest level up to five above that.
 - **The arrow** (off unless switched on: Settings → Waypoint arrow, `warrior-guide`; always on, to a giver, for a character below level 3 with no quest taken, `GUIDE_UNTIL`, so a new player finds the first givers) is a guide, as in Diablo III, sitting at the edge of the screen on the side the target is (clear of the
   bars at the top and the buttons at the bottom). It **always** points to the nearest of the taken quests' mobs (one already
   up, or the nearest camp of them), or a giver with a quest done (or, with nothing taken, one with a quest on offer), **down the way you'd walk**: it finds the shortest way along the paths and trails
-  and through the areas' passages and open cells (The Highbough Wilds' glades and the woods' edges too; never across an area's wall) and points at a spot 12 m
+  and through the areas' passages and open cells (Ferallas' glades and the woods' edges too; never across an area's wall) and points at a spot 12 m
   along it, worked out four times a second. While a boss is up it points to him. Hidden once the target's on screen, or within 12 m.
 - **The active quest** (Steve, 2026-12-19): tap a quest in the log, then **Make Active Quest** (first of its options; on the
   active one, Clear Active Quest). A golden arrow head round your character (`#qarrow`, `view.questArrow`) then points
@@ -619,103 +619,83 @@ zones). Greens drop from two below the quest level up to five above that.
 
 ## Who lives where (checked against WoW, 2026-12-17)
 Steve: each mob kind lives where its WoW counterpart does; a kind shared by two zones only where it would be odd missing from
-either; zones kept near the same number of kinds. Moved: the orcs out of the Highbough Wilds (Feralas has none) to the swamp
-(the Wetlands' Dragonmaw) and the dragon peaks (the Burning Steppes' Blackrock); the Mossjaw trolls out of Highbough (the
+either; zones kept near the same number of kinds. Moved: the orcs out of Ferallas (Feralas has none) to the swamp
+(the Wetlands' Dragonmaw) and the dragon peaks (the Burning Steppes' Blackrock); the Mossjaw trolls out of Ferallas (the
 Hinterlands' alone); Crystalback Basilisks from the red canyons to the jungle (Stranglethorn's crystal basilisks); Cliffwing
-Chimaeras from the red canyons to Dun Khaldar (Winterspring's chimaeras); the red canyons' kodos left to the Barrens. Added
-to a second zone: yetis to Highbough (Feralas's Feral Scar), murlocs and tideseers to Alderwood (Elwynn's and
-Westfall's coasts; they keep to the water, below), Dune Raptors to the jungle (Stranglethorn's), furbolgs to Dun Khaldar (Winterspring's Winterfall),
-ogres to the Verdant Fells (Arathi's Boulderfist). Put back in camps after the cave went (they had dropped out): Shadeweb
+Chimaeras from the red canyons to Winterspring Vale (Winterspring's chimaeras); the red canyons' kodos left to the Barrens. Added
+to a second zone: yetis to Ferallas (Feralas's Feral Scar), murlocs and tideseers to Elwin Forest (Elwynn's and
+Westfall's coasts; they keep to the water, below), Dune Raptors to the jungle (Stranglethorn's), furbolgs to Winterspring Vale (Winterspring's Winterfall),
+ogres to the Hinterland (Arathi's Boulderfist). Put back in camps after the cave went (they had dropped out): Shadeweb
 Widows and their Widows' Hollow to the haunted woods (Duskwood's), Gloomfang Bats and Pallid Nightwings to the haunted
 woods, Gravelback troggs and Cragfist Elementals to the red canyons (the Badlands', at the Crystal Field). Then (Steve):
 no Blightsworn Necromancers or Mossrot trolls in the Plaguelands (out of every camp for now), and the Mournveil banshees
-moved to the haunted woods, as Silverpine's; no Charnel Devourers (the grubs alone); the Rimrock Giants moved from the red canyons to the Sorrowtide Coast (Azshara's
-cliff giants), and the goblin crews and their shredders from the red canyons to the jungle (Stranglethorn's Venture Co.); ogres to the desert (Tanaris's Dunemaul), and orcs to Mistvale (Ashenvale's Warsong
+moved to the haunted woods, as Silverpine's; no Charnel Devourers (the grubs alone); the Rimrock Giants moved from the red canyons to Azhara (Azshara's
+cliff giants), and the goblin crews and their shredders from the red canyons to the jungle (Stranglethorn's Venture Co.); ogres to the desert (Tanaris's Dunemaul), and orcs to Ashen Vale (Ashenvale's Warsong
 loggers).
 
 **Murlocs only by the water** (Steve, 2026-12-17): murlocs and tideseers (`BY_WATER` in `world.ts`) are only given the
 camps, and mob areas, with water within 3 cells (12 m: `shoreOf`, the shallows, pools or the cove's sea; never the crater's
 tar), and their lone wanderers are spread only within that reach of it. The first area by the water in a zone that has
-murlocs goes to them. Alderwood got water for them: a lake beside the Lakeside Keep and a link chunk, the Crystal
+murlocs goes to them. Elwin Forest got water for them: a lake beside the Lakeside Keep and a link chunk, the Crystal
 Mere (a mere in open grass, as Elwynn's Crystal Lake), which every layout deals at least once; the farmland keeps off it.
-`src/engine/chunks.test.ts` checks every murloc stands by water and that the swamp and Alderwood always have some.
+`src/engine/chunks.test.ts` checks every murloc stands by water and that the swamp and Elwin Forest always have some.
 
 Then the census (every Classic zone's creature list against ours, the Claude Doc "Zone mob census against Classic WoW";
-Steve took the musts): Highbough gained gorillas (Feralas's Ironfur gorillas); the Weeping Fen got Sludgeroot Creepers (fen creepers), red
-whelps and drakes (Dustwallow's and the Wetlands' red flight) and raptors; the Ashen Steppes' dragonkin are all black
+Steve took the musts): Ferallas gained gorillas (Feralas's Ironfur gorillas); the Swamp of Sorrow got Sludgeroot Creepers (fen creepers), red
+whelps and drakes (Dustwallow's and the Wetlands' red flight) and raptors; the Burning Steppe' dragonkin are all black
 (Blackscale Whelps, Drakes, Broodguards and Flamecallers, and the Ember Wyrm drawn black to match), red in the Fen alone;
-the desert got hyenas; the haunted woods zombies; Dun Khaldar Icepelt Sabercats (frostsabers) and moonkin; the Sorrowtide
+the desert got hyenas; the haunted woods zombies; Winterspring Vale Icepelt Sabercats (frostsabers) and moonkin; the Sorrowtide
 Coast satyrs (Azshara's Haldarr); the canyons centaurs (Desolace's Kolkar), kodos back and troggs; the crater silithids
-(Un'Goro's hive) and a new model, the Ridgesail Basker (Un'Goro's diemetradons); the Verdant Fells Emerald Oozes (Jade Oozes), Blackveil Footpads and Mystics (the Syndicate) and
-raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). The new kinds are recoloured models
+(Un'Goro's hive) and a new model, the Ridgesail Basker (Un'Goro's diemetradons); the Hinterland Emerald Oozes (Jade Oozes), Blackveil Footpads and Mystics (the Syndicate) and
+raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kinds are recoloured models
 (TINTS in `src/ui/models.ts`), with the parent's numbers.
 
 | Zone (WoW) | Kinds | Mobs |
 |---|---|---|
-| Alderwood (Elwynn, Westfall) | 13 | boars, timber wolves, Redmask outlaws, gnolls, kobolds, murlocs, harvest golems (no spiders: too menacing for the starting zone, Steve 2026-12-17) |
-| The Highbough Wilds (Feralas) | 13 | treants, ogres, timber wolves, gnolls, hippogryphs, faerie dragons, yetis, gorillas |
-| The Weeping Fen (Wetlands, Swamp of Sorrows, Dustwallow) | 12 | murlocs, crocolisks, bog oozes, adders and serpents, orcs, fen creepers, red whelps and drakes, raptors |
-| The Sunscorch Expanse (Tanaris, Silithus) | 13 | bandits, scorpids, vultures and rocs, Dustmane trolls, silithids, air elementals, ogres, hyenas |
-| Duskpine Forest (Duskwood, Silverpine, Tirisfal) | 15 | skeletons, the Deathless, worgs and worgen, widows, bats, banshees, zombies |
-| Thornmaw Jungle (Stranglethorn) | 15 | Vinefang trolls, tigers, panthers, gorillas, basilisks, raptors, goblins and shredders, Redwake pirates |
-| Dun Khaldar (Winterspring, Dun Morogh) | 13 | leper gnomes, grizzlies, yetis, Icetusk trolls, furbolgs, chimaeras, frostsabers, moonkin |
-| The Ashen Steppes (Burning Steppes, Searing Gorge) | 12 | black whelps, drakes and drakonids, fire elementals, Embervein dwarves, orcs, ogres |
-| The Sorrowtide Coast (Azshara) | 12 | naga, water elementals, snapjaws, crabs, makrura, Redwake pirates, Rimrock Giants, satyrs |
+| Elwin Forest (Elwynn, Westfall) | 13 | boars, timber wolves, Redmask outlaws, gnolls, kobolds, murlocs, harvest golems (no spiders: too menacing for the starting zone, Steve 2026-12-17) |
+| Ferallas (Feralas) | 13 | treants, ogres, timber wolves, gnolls, hippogryphs, faerie dragons, yetis, gorillas |
+| Swamp of Sorrow (Wetlands, Swamp of Sorrows, Dustwallow) | 12 | murlocs, crocolisks, bog oozes, adders and serpents, orcs, fen creepers, red whelps and drakes, raptors |
+| Tannaris (Tanaris, Silithus) | 13 | bandits, scorpids, vultures and rocs, Dustmane trolls, silithids, air elementals, ogres, hyenas |
+| Duskwold (Duskwood, Silverpine, Tirisfal) | 15 | skeletons, the Deathless, worgs and worgen, widows, bats, banshees, zombies |
+| Stranglethorne Vale (Stranglethorn) | 15 | Vinefang trolls, tigers, panthers, gorillas, basilisks, raptors, goblins and shredders, Redwake pirates |
+| Winterspring Vale (Winterspring, Dun Morogh) | 13 | leper gnomes, grizzlies, yetis, Icetusk trolls, furbolgs, chimaeras, frostsabers, moonkin |
+| The Burning Steppe (Burning Steppes, Searing Gorge) | 12 | black whelps, drakes and drakonids, fire elementals, Embervein dwarves, orcs, ogres |
+| Azhara (Azshara) | 12 | naga, water elementals, snapjaws, crabs, makrura, Redwake pirates, Rimrock Giants, satyrs |
 | The Skyspire Canyons (Stonetalon, Thousand Needles, Desolace, Badlands) | 14 | harpies, tauren, canyon wolves, wind serpents, troggs, rock elementals, centaurs, kodos |
-| Mistvale (Ashenvale, Darkshore) | 14 | orcs, night elves, furbolgs, lurkers, moonkin, dryads, owls, stags, apparitions |
-| Emberfern Crater (Un'Goro) | 13 | sail-backed baskers (diemetradons), raptors, devilsaurs, pterrordaxes, tar oozes, tar beasts, fire elementals, gorillas, silithids |
-| The Blighted Marches (the Plaguelands) | 16 | the Scourge, skeletons, the Crimson Oath, plagued beasts |
-| The Verdant Fells (Hinterlands, Arathi) | 12 | Mossjaw trolls, gryphons, owlbeasts, Silvermane wolves, ogres, jade oozes, the Blackveil, raptors |
-| The Sunparched Reach (the Barrens) | 14 | centaurs, lions, thunder lizards, striders, kodos, quillbacks, raptors, hyenas, harpies |
-| The Jadeblight Weald (Felwood, the Blasted Lands) | 14 | satyrs, the Legion's demons, the Ebonpact, Rotroot Flayers, Rotpelt Furbolgs |
+| Ashen Vale (Ashenvale, Darkshore) | 14 | orcs, night elves, furbolgs, lurkers, moonkin, dryads, owls, stags, apparitions |
+| Un'Gora Crater (Un'Goro) | 13 | sail-backed baskers (diemetradons), raptors, devilsaurs, pterrordaxes, tar oozes, tar beasts, fire elementals, gorillas, silithids |
+| West Plaguelands (the Plaguelands) | 16 | the Scourge, skeletons, the Crimson Oath, plagued beasts |
+| The Hinterland (Hinterlands, Arathi) | 12 | Mossjaw trolls, gryphons, owlbeasts, Silvermane wolves, ogres, jade oozes, the Blackveil, raptors |
+| The Barrens (the Barrens) | 14 | centaurs, lions, thunder lizards, striders, kodos, quillbacks, raptors, hyenas, harpies |
+| Fellwood (Felwood, the Blasted Lands) | 14 | satyrs, the Legion's demons, the Ebonpact, Rotroot Flayers, Rotpelt Furbolgs |
 
 ## The world: zones
 - **Zones**, each its own map (a zone's seed is a seed of its own under 2²⁴ plus its place in the list times 2²⁴,
   `zoneSeed` in `src/engine/world.ts`): **the town**, kept from run to run (its seed is the character's, `townSeed`,
-  changed only by New town), and the zones out in the wild, **each one fixed, hand-designed map, the same every visit
-  and for every character** (Steve 2026-12-17; its plan in `src/engine/plans.ts`, below; the seed only names it):
-  **The Highbough Wilds** (the forest) and a zone for each biome: Alderwood (the starting zone), cave, swamp, crypt, desert, haunted woods,
-  jungle, snowfields, dragon peaks, pirate cove, red canyons, Moonwood, Emberfern Crater, the Barrens and the Jadeblight Weald (a new zone goes on the end of `ZONES`). Each is the same size:
-  **7 × 6 chunks** of 64 m (448 × 384 m). **Only the zone you're in is laid out in the view and drawn**; which zones
-  have enough of a quest's mobs is judged from a layout of each from the town's seed (camps only, no scenery).
+  changed only by New town), and out in the wild **one for every vanilla WoW zone (40) and dungeon (26)** (Steve
+  2026-12-23), each laid out from the WoW map it stands for, the same every visit and for every character:
+  `src/engine/maps/data.ts`, the list and the drawn plans in `docs/zone-maps.md`. Each is up to **172 × 172 cells** of
+  4 m, its WoW map's shape, with about twice the ground to walk the zones had before (some 11,000 open cells; a dungeon
+  4,000 to 8,000). **Only the zone you're in is laid out in the view and drawn**; which zones have enough of a quest's mobs
+  is judged from the maps themselves (`zoneAreas`).
 - **Flight paths** (Steve 2026-12-17, "Make the flightmaster change"): a zone's flight master flies you there only once
   you've **found him**, walking up within `HEARTH.talk` (5 m) of him (`findPath` in `sim.ts`; event `flightPath`, the
   banner "[settlement] flight path discovered"; till then his wing overhead and his mark on the maps are green, as WoW's,
   gold once found), kept with the character for good
   (`Recent.paths`; a character from before keeps the zones it had handed quests in). The city's is known from the start;
-  a new character walks out of its grand north gate to Alderwood. The Hearthstone still takes you to your home inn. While the
+  a new character walks out of its grand north gate to Elwin Forest. The Hearthstone still takes you to your home inn. While the
   quests' zone isn't found yet, the flight master's list shows it at the foot, dashed, "Flight path not found: walk
   there, by way of <the next zone>" (`nextZone`: the fewest passes), and with nothing else to do the maps and the arrow
   lead to the pass on the way there instead of to him (`onward`).
 - **The flight master**: one in your city, where you start (a gold **wing** over his head, a flag of the town's
   colour behind him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
   the city (with its name) and every zone out in the wild open at your level but the one you're in (by name; those not open yet greyed at the foot, what each waits on under its name, "Unlocks at level N" while you're below it, then "N more quests in <the zone before>"), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; the city the Alliance lion), the quest zone on top, a little taller; it (and the city, with a
-  talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one and **his gryphon flies you there in real time** (Steve 2026-12-17: "have gryphons fly you there in real time, not just a loading screen"): up from beside him and out over the zone the way the other lies on the world map (`bearing`, from `WORLD_GRID`), `FLIGHT.speed` (34 m/s), `FLIGHT.alt` (26 m) up, climbing and coming down over `FLIGHT.climb` (70 m); `FLIGHT.past` (30 m) out past the zone's edge, in the clouds (the mist, thinner in the air: 10 to 52 m), the zone you're bound for comes in under you without a break (the zones between are passed over in the clouds) and it flies on in over it and lands by its flight master (`fly`, `flyOn` and `inbound` in `sim.ts`; `Player.flight`, its leg 0 out, 1 in; events `takeoff`, `flew` with `shift`, `landed`). While you fly nothing about you stirs: no fights, no Hearthstone, nothing to steer (a flight across the map takes 10 to 20 s). You land beside its flight master, its camps asleep. Loot lying
+  talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one and **his gryphon flies you there in real time** (Steve 2026-12-17: "have gryphons fly you there in real time, not just a loading screen"): up from beside him and out over the zone the way the other lies (`bearing`, from the zones' places on their continents), `FLIGHT.speed` (34 m/s), `FLIGHT.alt` (26 m) up, climbing and coming down over `FLIGHT.climb` (70 m); `FLIGHT.past` (30 m) out past the zone's edge, in the clouds (the mist, thinner in the air: 10 to 52 m), the zone you're bound for comes in under you without a break (the zones between are passed over in the clouds) and it flies on in over it and lands by its flight master (`fly`, `flyOn` and `inbound` in `sim.ts`; `Player.flight`, its leg 0 out, 1 in; events `takeoff`, `flew` with `shift`, `landed`). While you fly nothing about you stirs: no fights, no Hearthstone, nothing to steer (a flight across the map takes 10 to 20 s). You land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind.
-- **The Hearthstone** brings you back to your home inn (Lionsford's till you set another at a tavern), by its door.
-- **Place names** (`src/engine/names.ts`), the same every visit (Steve: no made-up names drawn afresh): each wild zone
-  has a name in WoW's style with the mood of the WoW zone it is closest to (familiar, but genuine alternatives,
-  not parodies: Steve), and its settlement one in the spirit of that zone's best-known town:
-
-  | Zone (code) | Name | Settlement |
-  |---|---|---|
-  | forest | The Highbough Wilds (Feralas) | Starplume Hold |
-  | cave | Ironvault Deeps | Stonebeard Dig |
-  | swamp | The Weeping Fen | Blackfen Hold |
-  | desert | The Sunscorch Expanse | Rustwater |
-  | snow | Dun Khaldar | Brewhold |
-  | peaks | The Ashen Steppes | Cinderwatch |
-  | haunted | Duskpine Forest | The Ossuary |
-  | plains | Alderwood (the starting zone: Elwynn and Westfall) | Lionsford |
-  | barrens | The Sunparched Reach (the Barrens) | Southwind Crossing |
-  | jungle | Thornmaw Jungle | Smuggler's Hook |
-  | cove | The Sorrowtide Coast | Moonspray Point |
-  | canyons | The Skyspire Canyons | Windcrest Post |
-  | moonwood | Mistvale | Elunara |
-  | crater | Emberfern Crater | Pathfinder's Refuge |
-  | plague | The Blighted Marches | Dawn's Vigil |
-  | hinterlands | The Verdant Fells | Gryphonroost |
-  | felwood | The Jadeblight Weald | Thornbough Glade |
+- **The Hearthstone** brings you back to your home inn (Goldenshire's till you set another at a tavern), by its door.
+- **Place names** (`src/engine/names.ts`, from the maps), the same every visit: each zone's, its settlement's and its
+  landmarks' as close to WoW's own as a small change of spelling or word allows (Steve 2026-12-23, in place of the
+  earlier rule against near-miss spellings). The table is in `docs/zone-maps.md`.
 
   Only the city has a name of its own (one of 24, kept from run to run). Landing in a wild zone brings up its
   settlement's name with the zone's under it, and walking out of the gate the zone's name alone (every stretch of the
@@ -728,63 +708,21 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   Where they may rise and the upland's lift are a map, a texel a cell, that the shaders and `heightAt` read alike; the
   floors are baked from it in 2 m squares, and water and lava sheets are cut in 4 m squares. The rules stay on the
   flat: walking, reach and range ignore the hills.
-- **The Highbough Wilds is a wild zone like the rest** (Steve, 2026-12-16: "It should just be another zone"): laid out by the same
-  code (`biomeZone`, its ground a `Cave` like the others', the woods its solid cells), with its own deck
-  (`src/engine/chunks/forest.ts`): the Woodgate (the settlement), the Old Ruins (the boss's lair, in a great glade; the
-  ruins' broken wall, 17 m round, and tiled floor round it), the Lumber Mill, the Old Tower and the
-  Standing Stones in chunks of their own (landmarks in `ZONE_MARKS`, as every zone's, built from the town's and the
-  forest's pieces), and links (twin woods, glades, the deep wood, long rides, a meadow, a round glade). Glades and roads
-  are open ground; the woods are solid, so every wood cell touching a glade (corners too) always gets a tree and a bush
-  or rock, never left bare (no invisible walls); they thicken from their edge in (by the distance to the nearest glade: Ultimate Nature oaks,
-  birches and pines near the edge, the lighter pines further in, now and then one of the ancient giant trees or a
-  Highborne ruin deep in), the odd lone tree out in a glade. Its mobs (`TIERS`) are in mob areas like every zone's, a
-  landmark's chunk its landmark's people. One name, the Highbough Wilds, all through.
-- **Hand-built chunks** (Steve, 2026-12-16; `src/engine/chunks.ts`, plan: `docs/zone-chunks.md`): **every wild zone**
-  (The Highbough Wilds too) is laid out from a deck of designed chunks instead (`src/engine/chunks/<zone>.ts`; the red canyons'
-  hand-drawn, the rest drawn by `scripts/chunk-decks.py` from shared shapes: a hollow, a ring, a ridge, a mass at one
-  side or open ground round each landmark; twin masses, scattered spires or copses, one great mass, broken ridges,
-  open flats or a round hollow for links). Each zone's own country fills the rock: the cave's rock masses, the swamp's
-  thickets with pools of water, the snowfields' pine stands, the jungle's and Moonwood's thick groves, the desert's
-  outcrops, the dragon peaks' black crags with lava pools, the haunted woods' dead wood, the plains' copses and
-  highland chunks (the farmland round its farmstead, off the other landmarks), and the pirate cove's palms and rocks,
-  its north row all shore chunks with the sea (never turned; the lair the row below), the sand along the sea its
-  shallows. Map letters `~` (shallow water, walkable) and `v` (deep water or lava, not walkable) besides the canyons'.
-  Each chunk is a 22 × 22 cell map (**88 m** square) of open country: rock, open ground, chasm, bridge, camps, its
-  landmark, the boss's lair, the settlement's yard. A zone is **5 × 4 chunks** (440 × 352 m), each placed where the
-  zone's **plan** puts it (below; before the plans they were dealt afresh every flight), turned and mirrored from the
-  zone's own fixed stream (the settlement and shore chunks never turned). Open world, not a maze (Steve: "not
-  obvious it's made up by a grid ... not a labyrinth"): chunks open into each other on every side; the ground is read
-  through a smooth **warp** (up to 3.5 cells), so seams and straight edges bend away, lone crumbs of rock are tidied, a
-  rim of rock 1 to 4 cells deep (by noise) closes the zone, and the second country (Desolace) lies in a ragged round
-  patch on its chunk. Camps, landmarks, the lair and the yard stay where the map puts them with clear ground round
-  them; whatever can't be walked to from the settlement becomes rock. **Roads** aren't in the maps: they're found after,
-  from the settlement's gates to each landmark and the lair (nearest first), the cheapest walk over open ground (dearer
-  beside rock, a little wander, cheaper along a road already laid and over bridges), two cells wide, drawn as soft
-  paler dirt. A set piece's camps are its landmark's people (`markMobs`) when its tier has any; camps' tiers go by the
-  walk from the settlement as elsewhere. **Chasms** can't be walked into (the warp fades out near a bridge so the gorge
-  meets it square); the ground is cut 7 m deep under them (`groundAt` in `terrain.ts`: only where every cell a point
-  touches is chasm, so the lip stays at the top), and a **rope bridge** (`lm_rope_bridge`, 16 m) crosses each; a gorge
-  can also be walked round. The canyons' deck: the Landing, the Matriarch's Crag (lair), six landmark chunks (Harpy
-  Roost Crag, Wolf Den Hollow, Totem Ground, Bramble Hollow, Raptor Ridge, Bone Flats on grey Desolace ground) and
-  seven links (Twin Mesas, Spire Field, the Great Mesa, Broken Ridge, Rope Bridge Gorge, Red Flats, Grey Flats).
-- **Zone plans** (`src/engine/plans.ts`, `docs/zone-plans.md`; Steve 2026-12-17: "the zones and mobs still feel so
-  randomly placed", then "build all the zones", keeping each zone's essence and feel): every wild zone is **one fixed
-  map**, laid out from `PLAN_SEED` whatever the seed. The plan names the chunk in each of the 20 slots (north row
-  first; the settlement where the WoW zone's best-known town is: the Reach, Mistvale and Alderwood in the middle, Duskpine and the
-  Marches east, the Expanse and Crater north, the Highbough Wilds and Verdant Fells west, Dun Khaldar east of the middle, the
-  Ashen Steppes south-west by its pass, the rest in the south row; main roads from the settlement's gates to the passes,
-  two cells wide, the landmarks and lair on one-cell tracks off them; danger rising with distance from it) and what lives there, as `chunk[:mob][@tier][~lone][=Name]`: a
-  **pocket** (`:mob@tier`) is about SPREAD.count lone wanderers of that kind, made of every group of the zone's tier
-  table at that tier holding it (`planGroup`: its casters, leaders and machines come along), at tier 0 (by the
-  settlement) to 3 (far out); **quiet ground** (`~lone`) has only `LONE` (3) of a wildlife kind wandering, or nobody.
-  Pockets get tougher with the walk from the settlement (the far row's tiers above the near row's: tested), but
-  **the way in** (the road from each pass from an easier zone, or the city, to the settlement's gates, `wayIn`; roads
-  out toward harder zones keep their tiers) is the zone's easiest: every mob
-  within `WAY_IN.reach` (30 m) of it is tier 0, and a quiet slot's wildlife all of it where any is that near (Steve
-  2026-12-18: "level 16 spiders on the path to the town"; tested), every
-  kind in the zone's tier table has a home somewhere (tested), and a slot's `=Name` is its place name (exploring, the
-  label under the minimap) in place of its landmark's. The maps are our own, not traced from WoW: each keeps the
-  mood, ground and kinds of places of the WoW zone it stands for (the comment over each plan).
+- **Laid out from its map** (`layMap` in `src/engine/maps/index.ts`): the map gives rock, open ground, woods (walked
+  through), shallows, deep water, lava and WoW's own roads, cell by cell, with the settlement, landmarks, mob pockets,
+  chests, the boss's lair and the ways out where they are in WoW. The game then clears ground round everything that
+  stands somewhere, cuts each way out through to the edge, joins up or closes whatever can't be walked to, sets the
+  settlement's gates where its roads leave, and lays the roads: from the gates to every way out, then a branch to each
+  landmark and the lair, along the map's own roads where it has them, two cells wide, so none stops short of somewhere.
+  Roads cut through woods and cross water on a causeway. A side that's mostly deep water is open sea.
+- **Pockets**: a map's pocket of mobs is one kind (with its casters and leaders: `VARIANTS`), some `SPREAD.count` spread
+  round the spots WoW's own spawns are thickest, at tier 0 (by the settlement) to 3 (far out); **quiet ground** has only
+  `LONE` (3) of a wildlife kind wandering. **The way in** (the road from each pass from an easier zone, or the city, to
+  the settlement's gates, `wayIn`) is the zone's easiest: every mob within `WAY_IN.reach` (30 m) of it is tier 0 (Steve
+  2026-12-18: "level 16 spiders on the path to the town").
+- **Dungeons** (Steve 2026-12-23: "Make the wow dungeons as just other zones for our pool of zones when quests are taken"):
+  corridors and large rooms, wide and never a maze, no roads, a camp of tents at the way in, reached by gryphon only. Built
+  ones (`hall`) have walls, pillars and floors of the dungeon pack's in their own colours; caves the rock of their look.
 - **Walking between zones** (Steve 2026-12-17: "entrances and exits to each zone walkable"): a plan's exits
   (`side slot zone`) are **passes** through the zone's rim, `EXIT.wide` (3) cells across from the middle of the slot's
   edge out to the zone's box edge, the mountains outside parted round each mouth, the road run out to it. Walk over the
@@ -806,26 +744,20 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   over: nothing on screen changes. Every shader is the same in every zone (the hills' phases uniforms), so no zone change
   rebuilds them. The zone's name comes up, "Entering". Passes pair up on opposite sides (tested), each can be walked out of from its
   landing (tested); camps keep clear of them. The minimap shows each mouth as a pale blue arrow, and near
-  one the label under it reads "Road to <zone>". The links follow WoW's (Steve 2026-12-17): Alderwood north to Duskpine Forest, west to the
-  Weeping Fen and east to the Ashen Steppes; Duskpine west to the Sunparched Reach and east to the Verdant Fells; the Fen
-  north to the Reach and south to Thornmaw Jungle (Duskpine and the Fen swapped places, Steve 2026-12-17, so the road
-  runs on zone to zone in level order); the Fells
-  north to the Blighted Marches; the Reach north to Mistvale and west to the Skyspire Canyons; the Canyons west to the
-  Highbough Wilds and south to the Sunscorch Expanse; the Expanse west to Emberfern Crater; Mistvale north to the
-  Jadeblight Weald; the Weald north to Dun Khaldar; Thornmaw west to the Sorrowtide Coast (grid: `docs/zone-plans.md`). The city's
+  one the label under it reads "Road to <zone>". The links are WoW's
+  own (the table in `docs/zone-maps.md`); the two continents, and the dungeons, are joined by gryphon only. The city's
   grand north gate stands open (Steve 2026-12-17: "Have the city lead to the first zone", "Have the gate open north for
   the city, so you're progressing forwards", "Like stormwind, have a grander exit also"): a gatehouse of twin
   blue-roofed towers (`lm_city_gate`, `scripts/blender/city_gate.py`, drawn ×`GRAND.scale` 1.12 over the wall's gate
   section and its neighbours) in the middle of the north wall at the head of the main avenue (Steve 2026-12-17: "centre
   top, not top left"; the Wizard's Sanctum moved to the north-east corner to clear the avenue), and three pairs of stone heroes
   (`lm_hero_statue`) lining the road out (`GRAND` in `town.ts`); the road runs on to the city's pass (`townZone` in
-  `world.ts`, `CITY_OUT` 26 m past the gate, the woods kept off it) and on to Alderwood's south pass (the plan's
-  `s 16 town`), arriving by the orchard south of Lionsford; walking back in lands you just inside the north gate. The
-  whole world drawn as one map: project files `world-map/questfall-world-map.png`, grid in `docs/zone-plans.md`.
+  `world.ts`, `CITY_OUT` 26 m past the gate, the woods kept off it) and on to Elwin Forest's west side, as Stormwind's
+  (the one pass whose sides aren't opposite, so the screen fades over it); walking back in lands you just inside the north gate.
 - **Settlements:** every wild zone has a small one where you land (`layTown` in `src/engine/town.ts`, kind
   `settlement`). Its **gates face its passes** (Steve, 2026-12-17: the way you walk in to find it): one in each wall a
-  pass lies toward (`gates` from `layChunks`, the way out of each cut clear, the roads leaving from every gate). Only the
-  fortified ones are **walled** (`WALLED`: the Reach, the Fen, Highbough, the Expanse, Dun Khaldar, the Marches, as the
+  pass lies toward (`gates` from `layMap`, the way out of each cut clear, the roads leaving from every gate). Only the
+  fortified ones are **walled** (`WALLED`: the Reach, the Fen, Ferallas, the Expanse, Winterspring Vale, the Marches, as the
   Crossroads, Menethil, Feathermoon, Gadgetzan, Everlook and Light's Hope); the rest are open villages and camps, no
   walls or towers, banners where the gates would be (Steve: "Not every settlement needs walls and gates though. Match
   the vibe of the zone"). Laid out with the zone: **48 × 32 m** (was the first town's 32 × 24; grown 2026-12-17 so its buildings, drawn bigger, have room; a tower at each corner, the
@@ -836,7 +768,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   three spots, for where you first stand).
   One of its north corner towers is a watchtower. A name of its own (one of 22, never a city's), and its own roof colour. No camp within 26 m of its middle or 14 m of
   its walls; the peaks' lava, the cove's sea and the swamp's water keep clear of it too.
-  - **In the Highbough Wilds**, in the first chunk, against the north side of the forest's south edge: a gate toward each of its
+  - **In Ferallas**, in the first chunk, against the north side of the forest's south edge: a gate toward each of its
     chunk's open edges (the north one first), the paths leaving through them. That chunk counts as the start for
     everything that grows harder further off.
   - **In a biome**, near the middle of its south edge: a yard carved round it (a cell beyond its walls), its one gate on
@@ -873,32 +805,6 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     by the square; four to six walking the streets between the gates and the square, pausing at each end. Those
     standing turn to look at you within 6 m and wave the first time you come within 3.5 m (again after 12 s).
   - No camps or mobs in the city's zone.
-- The forest's chunks are joined like a maze: a random spanning tree from the start gives the **open** edges (a path
-  crosses each), and about two in three of the others open too (`OPEN_EDGES`); the rest are **ridges** of rock and trees along the border, half
-  of them with a gap in the middle; a ridge wanders up to 3.5 m either side of its border. Each forest chunk has a node
-  near its middle (nudged up to 10 m); paths join the nodes across the open edges, crossing each border at a random
-  point and bending on the way (each leg's middle pushed aside by up to 30% of its length).
-- **Camps:** the ruins sit in the forest chunk furthest from the start, with a camp inside; every other forest chunk
-  (but the town's) has **two or three camps** (three in two chunks in five, and in every dead end) round its node,
-  14–21 m out and at least 17 m apart, each down a short bending trail of its own. What a camp holds depends on how far
-  the chunk is from the start along the paths. Highbough is Feralas (Steve, 2026-12-15): Oldbough treant groves (two
-  stompers, tanglers with them from the second tier on), ogre camps (bruisers, a twinmage among the bigger ones), Redmask
-  cutthroats (a firebrand with them from the second tier on; until the starting zone takes them), gnoll packs (a
-  spirithowler, then a mauler leading), orc warbands (grunts and a doomcaller, with the wolves they keep), Mossjaw troll
-  war bands from the second tier on, flocks of Duskplume hippogryphs and flights of Glimmerwing faerie dragons (both
-  moved from Moonwood, as Feralas's Frayfeathers and sprite darters; the darters passive until hit), and wolf packs. Its
-  goblin crews and their shredders moved to the red canyons (Venture Co.). The look (deeper green than any other zone, and thick, Steve 2026-12-16): tall oaks and willows in a deep emerald,
-  warm green with mossy trunks (`fe_*` in `src/ui/world.ts`'s ALIAS), the ancient giant trees rising through the woods
-  (about one cell in sixteen past 5 m from a glade), mossy boulders, dark-green undergrowth even in the glades, waist-high ferns and grass and moss underfoot, under a golden
-  afternoon sun and a green-gold haze.
-  Wolf packs keep to themselves, never mixed in with ogres or bandits (the forest's stags and foxes moved to Moonwood, 2026-12-14).
-- **Landmarks:** four forest chunks (not the town's or the ruins') each have one, a kind to each, as one of their
-  camps' spots, in a clearing of its own, its front toward the node and its camp in front of it:
-  - **Lumber mill** (13 m clearing): the mill, log piles, lumber and a wheelbarrow, the stumps of felled trees round
-    it. Redmask outlaws, 3 to 6 (cutthroats, with a firebrand or two from the second tier on).
-  - **Abandoned tower** (11 m): a tall tower among fallen stones, a broken wall round it open at the front. An ogre
-    (two from the second tier; a twinmage with them in the third; two bruisers and a twinmage in the last).
-  - **Standing stones** (11 m): a ring of tall rocks, open front and back. A wolf den, 3 to 6 wolves.
 - **The wild zones' landmarks** (`src/engine/landmarks.ts`, models by `scripts/blender/lm_*.py`): every wild zone has at
   least three (Steve's rule, new zones too; `landmarks.test.ts` checks each fits on every layout), placed (with a random stream of their own, so the rest of the zone lays out as
   before) behind a camp at least 40 m from the flight point, on ground with room for it (shallows allowed only for the
@@ -914,7 +820,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   - **Plaguelands:** the plague camp (9 m; the Cult of the Damned's, necromancers, zombies or ghouls): ragged tents,
     glowing vats, a plague cart, a cauldron; the bone pit and the ritual circle.
   - **Moonwood:** a moonwell (9 m; druids or sentinels), glowing, curved spires over it, columns and an elven arch.
-  - **The Jadeblight Weald:** the satyrs' fel circle (8 m, moved from Moonwood); a Demon Gate (9 m; dreadlords, felguards,
+  - **Fellwood:** the satyrs' fel circle (8 m, moved from Moonwood); a Demon Gate (9 m; dreadlords, felguards,
     imps or the Ebonpact), a Legion portal of horned black stone round a sheet of fel fire on a rune-cut dais, braziers
     burning green; the Tainted Moonwell (8.5 m; satyrs or flayers), Moonwood's well gone fel green among stained columns;
     the Infernal Crater (9 m; infernals or felhounds), a scorched pit ringed by thrown-up rock round a fallen infernal's
@@ -938,7 +844,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     (peaks; ironguard), and a dragon's clutch of eggs in embers (whelps, drakes); a pirates' jetty over the shallows and
     a dug-up treasure chest with its digger's skeleton (cove); a ruined barn (haunted; zombies) and a ring of black
     pillars round a spectral brazier (wraiths, ghosts); a night elf sentinel tower (Moonwood; sentinels, druids) and a
-    satyrs' fel circle of toppled white stones (the Jadeblight Weald since 2026-12-16; satyrs and the Legion's demons); a centaur barrow ringed with standing stones and a raided
+    satyrs' fel circle of toppled white stones (Fellwood since 2026-12-16; satyrs and the Legion's demons); a centaur barrow ringed with standing stones and a raided
     caravan (plains; centaurs); a glowing crystal outcrop (cave; rockcallers) and a kobold candle camp (kobolds); a great
     mangrove on arching roots (swamp, shallows allowed; crocolisks, serpents, adders, frogs) and a bubbling ooze pit (oozes, mirefins); a leper
     gnome drilling rig with leaking green barrels (snowfields; gnomes) and a crown of ice spires (snowlings); a fallen
@@ -961,7 +867,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     2.2 / grow² of them kept, so a wood is fewer, bigger trees); tall ones are drawn with their trunk stretched (`tall_`
     kinds, `lifted` in `src/ui/world.ts`) so the crown sits over the camera. Walls of trees you can't walk through are
     left as they were. Each zone's edge is ringed by crags of its own rock (`lm_crag_a/b/c`, tinted by `CRAG_ROCK`), not
-    the pine mountains, and straight stretches of road get fences (and Duskpine's lanterns) by `ROADSIDE`.
+    the pine mountains, and straight stretches of road get fences (and Duskwold's lanterns) by `ROADSIDE`.
     The swamp's thicket rims stay low (reeds, bushes, thin palms; willows only in a thicket's heart), so the Fen is
     open marsh as the Wetlands. Grass, flowers and low ferns are sized to the hero (about 1.65 m, short in the leg) as WoW's
     are to theirs: grass to his knee or shin, flowers about his ankle (`SIZE` 0.55 in `src/ui/cover.ts`, `LOW_FIT` in
@@ -971,30 +877,30 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   - **The WoW zone census's** (2026-12-16, Steve: "ensure all WoW landmarks outside of dungeons are considered"; the
     census doc lists every Classic zone's named places and what became of each): 45 more, each a set piece chunk of its
     zone's deck and a model of its own (`scripts/blender/lm_census.py`, `lm_census2.py`, `lm_census3.py`), camp mobs in
-    brackets. **Alderwood** (Elwynn and Westfall, Redridge and Loch Modan folded in): the Old Windmill (harvest
+    brackets. **Elwin Forest** (Elwynn and Westfall, Redridge and Loch Modan folded in): the Old Windmill (harvest
     golems), the Burnt Village (Redmask outlaws), the Gnoll Camp, the Lakeside Keep with its bridge (gnolls) and its lake beside it, the Old
-    Orchard (boars among the windfalls; `lm_orchard.py`, in the Old Dam's place, 2026-12-17), the Abbey (wolves, boars), the Mage's Tower (outlaws). **Highbough Wilds:** the Fallen Citadel and the Ogre
-    Camp (ogres), the Twin Colossi (hippogryphs, treants), the Dream Gate (faerie dragons, treants). **Blighted Marches:**
+    Orchard (boars among the windfalls; `lm_orchard.py`, in the Old Dam's place, 2026-12-17), the Abbey (wolves, boars), the Mage's Tower (outlaws). **Ferallas Wilds:** the Fallen Citadel and the Ogre
+    Camp (ogres), the Twin Colossi (hippogryphs, treants), the Dream Gate (faerie dragons, treants). **West Plaguelands:**
     the Scourge Ziggurat, the Plague Cauldron, the Fallen Gate, the Hero's Tomb, the Necropolis hanging overhead on chains
-    over a ring of rock (the Scourge). **Thornmaw Jungle:** the Blood Arena (trolls), the Hunters' Camp (tigers, panthers,
-    gorillas). **Duskpine Forest:** the Dark Keep (worgen), the Dark Spire (skeletons). **Mistvale:** the Starfallen Ruins
-    (apparitions), the Great Glaive (moonkin), the Moon Tree with its stair (dryads, druids). **Sunscorch Expanse:** the
+    over a ring of rock (the Scourge). **Stranglethorne Vale:** the Blood Arena (trolls), the Hunters' Camp (tigers, panthers,
+    gorillas). **Duskwold:** the Dark Keep (worgen), the Dark Spire (skeletons). **Ashen Vale:** the Starfallen Ruins
+    (apparitions), the Great Glaive (moonkin), the Moon Tree with its stair (dryads, druids). **Tannaris:** the
     Scarab Gate (silithids), the Hourglass Cave (scorpids, air elementals). **The Barrens:** the Watch Post (centaurs).
-    **Emberfern Crater:** the Hot Springs (gorillas, pterrordaxes, baskers), the Fungal Rock (the giant mushrooms). **Weeping Fen**
-    (Wetlands folded in): the Burnt Inn (crocolisks, serpents), the Dragon's Cave (red whelps, drakes). **Dun Khaldar:** the Mountain Gate (leper
-    gnomes), the Snowbound Ruins (Alterac's; bears, yetis), the Frozen Lake (yetis). **Ashen Steppes:** the Slag Pit (dwarves,
+    **Un'Gora Crater:** the Hot Springs (gorillas, pterrordaxes, baskers), the Fungal Rock (the giant mushrooms). **Swamp of Sorrow**
+    (Wetlands folded in): the Burnt Inn (crocolisks, serpents), the Dragon's Cave (red whelps, drakes). **Winterspring Vale:** the Mountain Gate (leper
+    gnomes), the Snowbound Ruins (Alterac's; bears, yetis), the Frozen Lake (yetis). **The Burning Steppe:** the Slag Pit (dwarves,
     fire elementals), the Black Crag behind a lava moat with its chain bridge (dwarves), the Ash Pillar (fire elementals).
-    **Sorrowtide Coast:** the Drowned Ruins (a shore chunk; naga), the Lighthouse (crabs, snapjaws), the Shark's Maw
-    (makrura, crabs). **Jadeblight Weald:** the Shadow Hold (the Ebonpact). **Greycrag Fells:** the Violet Dome (the Syndicate's
+    **Azhara:** the Drowned Ruins (a shore chunk; naga), the Lighthouse (crabs, snapjaws), the Shark's Maw
+    (makrura, crabs). **Fellwood:** the Shadow Hold (the Ebonpact). **Greycrag Fells:** the Violet Dome (the Syndicate's
     footpads and mystics). **Skyspire Canyons:** the Dig Site (troggs), the Great Lift (wind serpents,
     basilisks), the Salt Flats Track (basilisks, kodos).
   - **The landmark fit review** (2026-12-17, Steve: "a review of other landmarks that need repositioning or swapping";
-    every landmark's own mobs checked against the camps of its zone): the Highbough's Farmstead went (its orcs left Feralas,
-    and Alderwood has one); the Logging Camp moved from the red canyons to **Thornmaw Jungle** with the goblin crews and
+    every landmark's own mobs checked against the camps of its zone): the Ferallas's Farmstead went (its orcs left Feralas,
+    and Elwin Forest has one); the Logging Camp moved from the red canyons to **Stranglethorne Vale** with the goblin crews and
     their shredders (Stranglethorn's Venture Co.), in the Jungle Huts' place (their tribesmen camp nowhere); the canyons' Oil
-    Derrick went with the goblins. The **Weeping Fen**'s Wasp Hive gave way to **the Orc War Camp** (the Wetlands'
+    Derrick went with the goblins. The **Swamp of Sorrow**'s Wasp Hive gave way to **the Orc War Camp** (the Wetlands'
     Dragonmaw: three hide tents and a war banner with a black claw inside a crescent of sharpened stakes, a fire ring, red
-    dragon eggs in a straw nest under a chained post; orcs, doomcallers, red whelps and drakes), and **Dun Khaldar**'s
+    dragon eggs in a straw nest under a chained post; orcs, doomcallers, red whelps and drakes), and **Winterspring Vale**'s
     Longhouse to **the Frostfur Den** (Winterspring's Winterfall: a great hollow pine stump capped and drifted with snow, a
     white pelt over its mouth, a frost-painted totem with a bear's skull, a snowy lean-to; furbolgs); models
     `scripts/blender/lm_review.py`. Landmarks whose people camp nowhere now gather others of their zone: the Ruined Chapel
@@ -1006,7 +912,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
     a Twilight's Hammer camp of dark tents round a violet-glowing obelisk). The red canyons have
     a **second country** over about two fifths of their ground, in big soft patches (`Cave.alt`, `altCountry` in
     `world.ts`, its own hash of the seed): the canyons' **Desolace** (grey dust, the rocks and cliffs in a dead grey, bleached trees, bones, the kodo
-    graveyard). A landmark marked `alt` stands in the second country, the zone's others out of it. (The plains' highlands, Arathi and the Hinterlands, became the Verdant Fells, 2026-12-16.) the Highbough Wilds is Feralas:
+    graveyard). A landmark marked `alt` stands in the second country, the zone's others out of it. (The plains' highlands, Arathi and the Hinterlands, became the Hinterland, 2026-12-16.) Ferallas is Feralas:
     now and then deep in the wood an ancient giant tree (about 14 m, its canopy over the rest), and near the paths the
     odd Highborne ruin (a pale pointed arch among broken columns), under a deeper green haze.
 - Mountains ring the world's edge (not the south, behind the camera) and the areas' outer walls, leaving gaps where
@@ -1021,7 +927,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   **pace about their spot**, as in WoW: a slow walk (1.1 m/s) to a point 2.5–7 m from home (so a walk crosses the camp), a pause of 2.5–7.5 s,
   and again (a boss waits still in his lair). They notice you
   within **7.5 m** (`CAMP.aggro`), and once one notices you (or is hit) the whole camp comes. **Gentle wild animals** (foxes, stags,
-  tallgrass striders, Alderwood's boars (Steve 2026-12-18), Highbough's faerie dragons, the Sorrowtide Coast's Rimrock Giants, the jungle's plant-eating dinosaurs and the pirate cove's crabs: `PASSIVE` in `src/engine/tuning.ts`) never notice you (their name shows yellow on the target frame, as WoW's neutral mobs; a hostile one's name takes its level's colour, as the level does: white within 2 levels of you, green below, red above, grey far below): they leave you be until you hit one of their camp,
+  tallgrass striders, Elwin Forest's boars (Steve 2026-12-18), Ferallas's faerie dragons, Azhara's Rimrock Giants, the jungle's plant-eating dinosaurs and the pirate cove's crabs: `PASSIVE` in `src/engine/tuning.ts`) never notice you (their name shows yellow on the target frame, as WoW's neutral mobs; a hostile one's name takes its level's colour, as the level does: white within 2 levels of you, green below, red above, grey far below): they leave you be until you hit one of their camp,
   then the whole camp comes; wolves, bulls and the rest come for you unprovoked (and bring any stags in with them). Run more than **22 m** from where you last
   hurt one of the camp (from its camp, if you never did) and they give up, walk home and heal: kite them as far as you
   like so long as you keep hitting them (Steve, 2026-12-17; `Enemy.fought`); so does anything still after you (a boss too, and whatever is on your pet)
@@ -1033,9 +939,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   new one, is decided as the whole camp is cleared.)
 - **Mob areas, no packs** (Steve, 2026-12-16: as in WoW, mobs don't walk in packs but alone, each kind in an area of its
   own, about ten of them, so a gathering quest is done in one place without travelling; `spreadCamps` in `world.ts`,
-  `SPREAD` in `tuning.ts`). In every wild zone each chunk is one **mob area**: its camps all take one kind (one
-  of its tier's groups, the zone's least used yet so every kind has its areas; a set piece's its landmark's people), at
-  the tier of the chunk's middling walk from the settlement. Those camps are only the spots it's spread round: **10**
+  `SPREAD` in `tuning.ts`). In every wild zone each of its map's pockets is one **mob area** of one kind. Those camps are only the spots it's spread round: **10**
   lone wanderers (fewer where there's no room, as in the cove's shallows), **more where a quest is done there** (Steve
   2026-12-18: "ensure there's enough mobs for a quest in 1 area": each kill quest's best area is topped up with its mobs
   to **1.25 ×** its kills on average, need ÷ chance, `SPREAD.quest`, so clearing it once nearly always does it; 8 wolf
@@ -1056,11 +960,8 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   camp cleared) is for clearing a whole area. Lone wanderers get no tents or campfire.
 
 ## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle, the pirate cove, the red canyons, Moonwood and the Plaguelands
-- **The cave is no longer a zone** (Steve, 2026-12-16: a whole zone of cave with a settlement inside was odd). Its
-  kobold diggers and rockcallers (with the Mine Head and Kobold Camp landmarks) and Shadeweb Widows (with the Widows'
-  Nest) moved to **Highbough** (the kobolds until the starting zone takes them, as Elwynn's); its Gravelback troggs and Cragfist Elementals
-  (with the Crystal Field) to the **red canyons**, as the Badlands'; its bats to the **haunted woods**. Like the crypt
-  it keeps its place in SEED_ORDER (and its layout code) so every other zone's seed stays put; it's never flown to.
+- **These are the looks** the zones and dungeons share (`docs/zone-maps.md` says which has which). What's said below of where
+  each kind of mob or landmark lives is from when each look was one zone (before 2026-12-23): the maps decide now.
 - **Only mobs rebuilt WoW-style are laid in camps** (Steve, 2026-12-14, "remove mobs we haven't wowified"; the mob list's
   rows marked done). Out of every camp for now, though their stats, models and quests stay in the code for when they're
   rebuilt: the cave's rats, mushnubs and spiked oozes; the swamp's frogs, wasps, snakes, bog oozes and mirefins (the
@@ -1085,7 +986,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   harder with the walk from the flight point: four tiers over the walk to the furthest camp. **The boss's lair** is the
   chunk the longest walk from it.
 - **Each mob kind keeps to one zone** (Steve, 2026-12-14: little or no overlap), unless it would be odd missing from
-  more than one: wolves roam the Highbough Wilds (grey timber wolves) and the red canyons (light brown canyon wolves); the trolls are three tribes (Mossjaw, Dustmane, Vinefang).
+  more than one: wolves roam Ferallas (grey timber wolves) and the red canyons (light brown canyon wolves); the trolls are three tribes (Mossjaw, Dustmane, Vinefang).
 - The light and haze are the zone's own throughout.
 - (What follows of mouths and trails describes the areas as they were, walked into from the forest, before they became
   zones; the dressing of their ground, walls and mobs still holds.)
@@ -1107,7 +1008,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   berry bushes and reeds on the side facing the camera, bamboo and bushes at the sides, palms and tall bamboo to the
   north), with shallow pools of murky water you can wade through (about half the open ground; never by the flight point or round a camp), reeds round
   the water, grass, flowers, vines and mushrooms on the mud, now and then a cauldron or pots, and glowing toadstools; a dim green haze under a dull sky.
-  Frogs, wasps, snakes, Bog Oozes in twos and threes in every tier (their Tar Oozes moved to Emberfern Crater, 2026-12-16), mirefin shoals and murloc shoals (shorerunners with fishing spears, tideseers among the later ones), and Mirejaw Crocolisks in twos and threes in every tier (2026-12-14), and Bogscale Adders in twos and threes with a hooded Bogscale Serpent among them in every tier (2026-12-14), as the crocolisks of the Wetlands, Stranglethorn and Dustwallow, lurking by the mangroves and the mire pit.
+  Frogs, wasps, snakes, Bog Oozes in twos and threes in every tier (their Tar Oozes moved to Un'Gora Crater, 2026-12-16), mirefin shoals and murloc shoals (shorerunners with fishing spears, tideseers among the later ones), and Mirejaw Crocolisks in twos and threes in every tier (2026-12-14), and Bogscale Adders in twos and threes with a hooded Bogscale Serpent among them in every tier (2026-12-14), as the crocolisks of the Wetlands, Stranglethorn and Dustwallow, lurking by the mangroves and the mire pit.
 - **The dragon peaks** (open ground): dark ash under a smoky red haze, walled by dark crags; **pools of lava** out on
   the open ground (glowing, a few cells each, never by a way in; you can't walk on them, and nothing they'd cut off is
   left open), bones and charred trees. Dragon whelps (spitting fire from range), drakes, drakonid broodguards (further in, with the drakes, flamecallers among them casting fireballs from range) and fire elementals (Ember Elementals, and Magma Behemoths further in; its harpies moved to the red canyons). Its ways in:
@@ -1122,15 +1023,15 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   witch's hut, and since the crypt was folded in, **the graveyard** (the mausoleum inside an iron railing, its gate
   toward its camp with a green lamp either side, rows of headstones over their mounds, dark yews at its corners), the
   bone pit and the ritual circle.
-- **Alderwood** (code name `plains`, the starting zone, Elwynn Forest and Westfall; Steve, 2026-12-15: the wild
+- **Elwin Forest** (code name `plains`, the starting zone, Elwynn Forest and Westfall; Steve, 2026-12-15: the wild
   plains split in two): bright grass under a high sun, copses of oaks and birches, boulders, flowers and grass. Sounders
   of ridgeback boars and timber wolf packs in the meadows; Redmask outlaw gangs (cutthroats, firebrands among the later
-  ones) at their **lumber mill** (both moved here from the Highbough Wilds); gnoll packs (scavengers, then spirithowlers and maulers;
-  shared with the Highbough Wilds); kobold diggers by **the mine head** and at their **kobold camp** (rockcallers among the later ones; the cave's, by way of Highbough);
+  ones) at their **lumber mill** (both moved here from Ferallas); gnoll packs (scavengers, then spirithowlers and maulers;
+  shared with Ferallas); kobold diggers by **the mine head** and at their **kobold camp** (rockcallers among the later ones; the cave's, by way of Ferallas);
   rogue harvest golems (Haybound Threshers, a Scarewatch or two among the later ones) only in the farmland round **the
-  farmstead**. (Its highlands went to the Verdant Fells, 2026-12-16.) A new character's first quests are here. Its boss is a stand-in (`BOSSES.plains`, no boss
+  farmstead**. (Its highlands went to the Hinterland, 2026-12-16.) A new character's first quests are here. Its boss is a stand-in (`BOSSES.plains`, no boss
   quest) until one is built. No lights at its ways in: open country.
-- **The Barrens** (code name `barrens`, The Sunparched Reach; Steve, 2026-12-15: the savanna half of the old wild
+- **The Barrens** (code name `barrens`, The Barrens; Steve, 2026-12-15: the savanna half of the old wild
   plains): flat yellow-tan savanna under a high hot sun and a pale golden haze, flat-topped acacias in stands, thorn
   scrub, tan boulders and bluffs (`bn_rock_*`), tall straw-gold grass. Centaur war bands (two at first, up to four
   further out, windseers and ironhoofs among the later ones) round **the oasis** (moved from the desert) and their camp;
@@ -1140,10 +1041,10 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   great bones, waterhole, wrecked caravan, barrow, bramble den and raptor nest. Its boss is Old Thunderhoof (not offered
   till rebuilt).
 - **The pirate cove** (open ground; Quaternius's Pirate Kit): pale sand under a bright tropical sun and a pale sea haze.
-  **The sea** runs all along its south and west edges (Steve, 2026-12-17: Booty Bay's cape; the north before), the
-  plan's `sea` sides (`plans.ts`): the shore chunks along them are turned to face it, the sea runs on past them to the
+  **The sea** runs all along its south and west edges (Steve, 2026-12-17: Booty Bay's cape; the north before), wherever
+  its map has it (a zone's `sea` sides are open water): the sea runs on past them to the
   zone's edge and the open sea is drawn on to the horizon beyond (no mountains out on it); inlets and lagoons reach in
-  from the chunks: you can't walk on it. The landing stands back from the beach, by the road east to Thornmaw. The sand along the water is **the shallows** (walkable, a pale turquoise), where the naga, the sea tentacles and the Brinecrest water elementals keep. Saltshell Crawlers (crabs) scuttle on the sand in twos and threes in every tier (2026-12-14), as the crawlers of Westfall, Darkshore and Durotar, and by the jetties. Shoalback Snapjaws (2026-12-14) lie up on the sand in twos and threes, as the snapjaws of Classic's coasts. Reefclaw makrura (2026-12-14), the lobster-men, clack about the sand in every tier, two to four together: pinchers, and a heavy shellback among the later ones, as the makrura of Classic's Durotar coast, Desolace and Azshara.
+  from the chunks: you can't walk on it. The landing stands back from the beach, by the road east. The sand along the water is **the shallows** (walkable, a pale turquoise), where the naga, the sea tentacles and the Brinecrest water elementals keep. Saltshell Crawlers (crabs) scuttle on the sand in twos and threes in every tier (2026-12-14), as the crawlers of Westfall, Darkshore and Durotar, and by the jetties. Shoalback Snapjaws (2026-12-14) lie up on the sand in twos and threes, as the snapjaws of Classic's coasts. Reefclaw makrura (2026-12-14), the lobster-men, clack about the sand in every tier, two to four together: pinchers, and a heavy shellback among the later ones, as the makrura of Classic's Durotar coast, Desolace and Azshara.
   Walled by palms, rocks and sea cliffs (low rocks and palms on the side facing the camera, palms and rocks at the
   sides, tall palms and cliffs to the north), with big bones and skull heaps to walk round, and barrels, chests,
   buckets, bombs, cannonballs, anchors and skulls on the sand. **Shacks** stand behind about half the pirates' camps (each
@@ -1173,17 +1074,17 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   flight point; whatever a grove would cut off is grove too); pale-glowing mushrooms and flowers, and the white stone
   of old elven ruins (columns, carved pillars, broken walls). **Night elves**: Nightwood sentinel patrols, druid
   circles and war bands of both, more and bigger further in; and its **wildlife**, each kind in its own herd or pack:
-  herds of **Duskhorn Stags** (rebuilt WoW-style, 2026-12-14: three at first, up to five further in) and foxes that leave you be until hit, and nests of **Thornleg Lurkers**, big spiky spiders (its wolves are the Highbough Wilds' and the red canyons' now). **Furbolg dens**
+  herds of **Duskhorn Stags** (rebuilt WoW-style, 2026-12-14: three at first, up to five further in) and foxes that leave you be until hit, and nests of **Thornleg Lurkers**, big spiky spiders (its wolves are Ferallas' and the red canyons' now). **Furbolg dens**
   (2026-12-14): two ravagers at first, up to three and two totemcallers further in. **Grovewild dryad glades** (2026-12-14): two spearmaidens at first, a
   thornguard among them later, up to five with two thornguards further in. **Moonkin roosts** (2026-12-14):
   two thrashers at first, then a starcaller among them, up to three thrashers and two starcallers further in. Its boss is **the Night Warden**, the sentinels' captain
   (for now the sentinel drawn 3.8 m tall), two sentinels rising with her.
-  (Its Duskplume hippogryphs and Glimmerwing faerie dragons moved to Highbough, 2026-12-15.) **Gloamfeather owls** (2026-12-14)
+  (Its Duskplume hippogryphs and Glimmerwing faerie dragons moved to Ferallas, 2026-12-15.) **Gloamfeather owls** (2026-12-14)
   in parliaments: two at first, three later, four and a pair further in (one snowy type since 2026-12-15).
   **Starfallen Apparitions** (2026-12-15) haunt it, hooded Highborne ghosts of light: two at first, up to five
-  further in. Its Shadehorn satyrs and the demons parked here while they were built moved to the Jadeblight Weald
+  further in. Its Shadehorn satyrs and the demons parked here while they were built moved to Fellwood
   (2026-12-16). Meant to hold the other Ashenvale folk later (nightsabers).
-- **The Jadeblight Weald** (`felwood`, settlement Thornbough Glade; 2026-12-16, Steve's zone plan: after WoW's Felwood,
+- **Fellwood** (`felwood`, settlement Thornbough Glade; 2026-12-16, Steve's zone plan: after WoW's Felwood,
   with the Blasted Lands' infernals): a corrupted wood in a sickly jade haze, its own sickly trees (Steve, 2026-12-16:
   `lm_feltree_*` by `scripts/blender/lm_feltrees.py`: great pale trunks with thin withered crowns, dark twisted trees
   hung with rotten strands, blighted weepers trailing yellowing leaf, rust-brown trees thinning, dead snags with
@@ -1198,8 +1099,8 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   **Rotroot Flayers** (Felwood's corrupted bog beasts), each kind in its own chunk as everywhere. Its boss is **the
   Jadefire Lord**, the satyrs' lord (a Shadehorn Ravager drawn 3.8 m tall), raking both claws through a wide arc, two
   satyrs rising with him. Its ambience is the haunted woods' for now.
-- **The Verdant Fells** (`hinterlands`; Steve, 2026-12-16: a zone of its own after Classic's Hinterlands, with a touch of
-  Arathi; its settlement Gryphonroost, after Aerie Peak): sunny open highlands under a cool blue-green haze, a fresh green
+- **The Hinterland** (`hinterlands`; Steve, 2026-12-16: a zone of its own after Classic's Hinterlands, with a touch of
+  Arathi; its settlement Aerie Peaks, after Aerie Peak): sunny open highlands under a cool blue-green haze, a fresh green
   floor, heather, bracken, harebells and daisies. Its chunk deck (`chunks/hinterlands.ts`, from `scripts/chunk-decks.py`):
   crags of grey rock packed with dark pines, pinewoods, open fells and moor, broken ridges, a gorge with a rope bridge,
   and its five landmarks: **the Aerie** (the gryphons' timber decks and nests built into the foot of a great pine-clad crag,
@@ -1214,8 +1115,8 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
   willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
   parties, Vinefang troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses; and **dinosaurs** (Quaternius's animated dinosaurs): herds of
   plant-eaters that leave you be until one is hit (parasaurolophus and triceratops near the flight point, stegosauruses
-  further in, apatosauruses deepest), Thornstripe tigers in pairs and threes (2026-12-14) and Mosscrest gorilla troops (2026-12-15: two or three, a Silverback leading the later ones). Its velociraptors, devilsaurs, pterrordaxes and Blackpitch Lurkers moved to Emberfern Crater (2026-12-16), leaving the jungle Stranglethorn's.
-- **Emberfern Crater** (`crater`; open ground; 2026-12-16, Steve's zone plan: Un'Goro split from the jungle; settlement
+  further in, apatosauruses deepest), Thornstripe tigers in pairs and threes (2026-12-14) and Mosscrest gorilla troops (2026-12-15: two or three, a Silverback leading the later ones). Its velociraptors, devilsaurs, pterrordaxes and Blackpitch Lurkers moved to Un'Gora Crater (2026-12-16), leaving the jungle Stranglethorn's.
+- **Un'Gora Crater** (`crater`; open ground; 2026-12-16, Steve's zone plan: Un'Goro split from the jungle; settlement
   Pathfinder's Refuge): an open crater floor of ochre earth and moss under a bright hazy sky, tree ferns and palms in
   brakes, low ferns, red, gold, blue and green crystal clusters, steam vents, and black **tar pools** (the deck's
   shallow-water cells, drawn as glossy tar with a mud rim; nothing grows in them), walled by big red rocks. Laid out
@@ -1229,11 +1130,11 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
 - Walls are solid (they come from each place's grid) and kept low on the side facing the camera. Both are **well lit,
   like WoW's caves and dungeons** (bright coloured light, a tinted haze, not darkness): the cave warm amber, the crypt
   cool blue-green, with **torches** along the walls (warm flames in the cave, ghostly green in the crypt).
-- **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), Shadeweb Widows (big spiders), bat flocks (Gloomfang Bats; Pallid Nightwings among the later ones, and in pairs), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), Cragfist Elementals (living stone, in ones to threes further in), Gravelback trogg bands (skullbashers with clubs, geomancers hurling rocks among the later ones), among rock masses heaped up all over its floor (its goblin crews keep to the Highbough Wilds now). **The crypt is gone as a zone** (Steve, 2026-12-14): it was made a graveyard, then folded into the haunted woods,
+- **The cave** is the goblins' mine gone to the vermin: rock walls, ore, stone and old timber, lanterns on the walls, crates, barrels, chains and the odd anvil; rats (in swarms), Shadeweb Widows (big spiders), bat flocks (Gloomfang Bats; Pallid Nightwings among the later ones, and in pairs), spiked oozes and mushnubs (with a grown one now and then), kobold diggers in gangs of three to six (rockcallers among the later ones), Cragfist Elementals (living stone, in ones to threes further in), Gravelback trogg bands (skullbashers with clubs, geomancers hurling rocks among the later ones), among rock masses heaped up all over its floor (its goblin crews keep to Ferallas now). **The crypt is gone as a zone** (Steve, 2026-12-14): it was made a graveyard, then folded into the haunted woods,
   two night-time undead zones being too alike; its dead (skeletons and ghoul packs) live there now and its graveyard is
   one of their landmarks. (Its code stays, unflown: `crypt` keeps its place in the zones' seed order so the others' and
   your city's seeds stay put; the Lich is the Plaguelands' boss now.) The forest keeps woodland things (ogres, gnolls, orcs, wolves).
-- **The Plaguelands** (`plague`, The Blighted Marches; settlement Dawn's Vigil; Steve 2026-12-15: "quintessential
+- **The Plaguelands** (`plague`, West Plaguelands; settlement Dawn's Vigil; Steve 2026-12-15: "quintessential
   WoW", after the Eastern and Western Plaguelands and Tirisfal's edge; open ground from its own chunk deck): daylight
   through a sickly yellow-green fog over grey-brown blight, stands of dead wood, the dead orchards' rows of bare fruit
   trees in sick yellow leaf, grey crags, broken fences and farm walls, graves and bones; ringed by grey crags. The
@@ -1285,11 +1186,7 @@ raptors; the Barrens harpies; the Jadeblight Weald Rotpelt Furbolgs (Deadwood). 
 - **The mini map** (top-right corner, round): north up (Settings → Mini map turns it with the view instead, up the way the camera
   looks, `warrior-mapnorth` `0`), an N on its rim, the warrior a white arrow in the middle pointing his way, 126 m
   each way. Tap it for **the zone map**, the whole zone north up with him on it, titled with its name and level (the game waits; × closes): the forest's paths and clearings, the rock ridges, the town and the areas (their open ground lighter, the
-  swamp's water blue). Its **World map** button zooms out to **the world map** (Steve 2026-12-17, as WoW's; `src/ui/worldMap.ts`):
-  every zone and the city a tile where it lies (`WORLD_GRID` in `plans.ts`), the passes as roads between them, each
-  with its name and level; grey till you've been (found its flight master or a place in it), a gold wing where you know the flight
-  master, a gold ! on the zone the quests are in, a bar of how much is explored, and his arrow in the zone he's in. Tap a
-  zone for its map: its passes, its flight master once found, and its fog from your exploring.
+  swamp's water blue).
 
 ## Combat
 WoW-style, protection warrior: **auto attack** plus instant abilities on a **global cooldown**. Nothing is timed: no
@@ -1656,7 +1553,7 @@ the walls, `src/engine/town.ts`).
   level 1, by itself; the **Voidwalker** from 10, the **Succubus** from 20 and the **Felhunter** from 30, each bound at
   the Shadowed Hall ("Summon demon" over Talents on the trainer screen, listing only the demons he has; each bought at the Shadowed Hall's trainer first, from its level), and he can swap between
   them any time there. They come on top of his spells, never in a spell's place: Summon Demon is one passive, as Tame
-  Beast is the Hunter's, so his spells are hers level for level. Drawn as the Jadeblight Weald's Cackling Imp, Bound
+  Beast is the Hunter's, so his spells are hers level for level. Drawn as Fellwood's Cackling Imp, Bound
   Voidwalker, Shadowlash Temptress and Spellmaw Felhound.
 
 | Demon | Health | Damage | Speed | Its way |
@@ -1729,7 +1626,7 @@ flame and earth. **Mail** (80% of plate's armour; its classes Ringmail, Chainmai
 Stormcaller's), a **staff** (he starts with a Gnarled Staff; Shoot as the Mage's, a bolt of lightning), **Intellect**,
 a blue **Mana** bar filled by fighting; the off-hand orb from 16. Drawn as the Mage's figure for now, his mail her robes'
 cut in steel grey. Races: Dwarf, Orc, Troll or Oxkin. He learns his talents at the
-**Stormstone Circle** in the city, by the east wall (four small carved totems, one per element, round a fire); a new Shaman is a dwarf until the Horde's races are back.
+**Stormstone Circle** in the city, by the east wall (standing stones and four carved totems, one per element, round a fire, on a plot of its own away from the houses); a new Shaman is a dwarf until the Horde's races are back.
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
@@ -2196,7 +2093,7 @@ Warrior): camp drops, rare elites' blues, quest rewards, epics and starting gear
 ## Wanted outlaws
 Steve, 2026-12-18, from a WoW clip's "Bounty on Garrick Padfoot": a **Wanted** quest (`QuestDef.outlaw`) is to kill a
 named outlaw who is always to be found at one of the zone's landmarks, one guard by him, no summoning: **Edric Vane**
-(Redmask Cutthroat) at Alderwood's old windmill, and **Silas Dunmore** (Dune Bandit) at the Sunscorch Expanse's
+(Redmask Cutthroat) at Elwin Forest's old windmill, and **Silas Dunmore** (Dune Bandit) at Tannaris's
 ruins. He stands there as you come within sight (`CAMP.wake`) and goes once you're well away and he's unhurt; he's
 **1 level** over the quests' level with **2.4×** the health and **1.25×** the blows, drawn **1.1×** bigger, a lit torch in his
 off hand (`WANTED`); his guard is one of the zone's own at its level. His body holds his head (or signet), looted to
@@ -2342,7 +2239,7 @@ All in `CHEST` (`src/engine/tuning.ts`).
 |---|---|---|---|---|---|
 | Goblin Prospector | 84 | 6 | 0.85 s | 2 | The jungle's (Venture Co., moved from the forest 2026-12-15, then from the red canyons 2026-12-17): a wiry green goblin with huge ears, a hooked nose and a toothy grin, in a mustard work vest, swinging a pickaxe; fast, in crews. Hitting it interrupts its swing |
 | Goblin Fireslinger | 90 | 13 | 1 s | 3 | The goblin crews' caster (rust-orange vest, goggles, a satchel of bombs): keeps about 9 m away and hurls fireballs. Hitting it interrupts it |
-| Timber Wolf | 66 | 5 | 0.7 s | 2 | The Highbough Wilds': grey, very fast, in packs, a short bite. Hitting it interrupts it |
+| Timber Wolf | 66 | 5 | 0.7 s | 2 | Ferallas': grey, very fast, in packs, a short bite. Hitting it interrupts it |
 | Rat | 45 | 4 | 0.6 s | 1 | The cave's: quick, in swarms, a nip. Hitting it interrupts it |
 | Dustwhirl Elemental | 200 | 13 | 0.85 s | 4 | The desert's air elementals: a hooded body of dust-laden wind on a vortex, streaks of wind wound round it, yellow eyes, clawed fists in iron bracers; quick, in twos and threes from the second tier on, a hard punch. Hitting it interrupts it |
 | Windfang Serpent | 120 | 10 | 0.8 s | 3 | The red canyons' wind serpents, in twos and threes: always on the wing, a long green serpent hanging upright under big wings of scale-feathers paling to gold, a pale ridged belly, a crown of spiky plumes; it rears back and strikes in with a bite (1.7 m). Hitting it interrupts it |
@@ -2352,11 +2249,11 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Ashback Kodo | 360 | 18 | 1.05 s | 6 | The red canyons' kodos, in herds of two to four: huge and slow, a hump over the shoulders, a long low head with a great nose horn, two horns sweeping forward and the mouth hanging open; they leave you be until one of the herd is hit, then lower the head and swing the horns (a 2.6 m reach). Hard to knock back. Can't be interrupted |
 | Cliffwing Chimaera | 320 | 18 | 1 s | 6 | The red canyons' chimaeras, one at first, then twos and threes: two-headed beasts always on the wing, as Stonetalon's, a black mane over the shoulders, long ridged horns, orange hide, cream fur and broad gold wings ragged at the edge; they rear back, then lunge, both heads snapping (2.4 m). Can't be interrupted |
 | Crystalback Basilisk | 260 | 16 | 1 s | 4 | The red canyons' basilisks, in twos to fours: a low six-legged lizard under a high dark shell spotted gold, teal crystals growing from it; rears back and snaps its jaws shut in a lunge (a 1.9 m reach). Slow. Can't be interrupted |
-| Rimrock Giant | 760 | 32 | 1.45 s | 9 | The Sorrowtide Coast's mountain giants (the red canyons' until 2026-12-17), an elite: a hunched hulk of light grey stone over twice the knight's height, a long stone face under a fluted crown (deep sockets, a grimace of teeth, a beard in great locks down its chest), shaggy yellow-green moss over the shoulders and back and round the face, long arms ending in huge fists; always alone, and passive: it leaves you be until you strike it (Steve). Very slow; a huge overhead two-fisted slam (a 2.7 m reach), barely moved by knockback. Can't be interrupted |
-| Ridgesail Basker | 250 | 15 | 0.9 s | 4 | Emberfern Crater's sail-backed lizards, as Un'Goro's diemetradons (2026-12-17), in pairs and threes: squat and heavy on four sprawled legs, yellow-green blotched darker, a tall red-brown sail on stiff spines from the shoulders to the hips and a low fin down the tail, a blunt head with two pale tusks; bites (`scripts/blender/sailback.py`, the crocolisk's road). |
+| Rimrock Giant | 760 | 32 | 1.45 s | 9 | Azhara's mountain giants (the red canyons' until 2026-12-17), an elite: a hunched hulk of light grey stone over twice the knight's height, a long stone face under a fluted crown (deep sockets, a grimace of teeth, a beard in great locks down its chest), shaggy yellow-green moss over the shoulders and back and round the face, long arms ending in huge fists; always alone, and passive: it leaves you be until you strike it (Steve). Very slow; a huge overhead two-fisted slam (a 2.7 m reach), barely moved by knockback. Can't be interrupted |
+| Ridgesail Basker | 250 | 15 | 0.9 s | 4 | Un'Gora Crater's sail-backed lizards, as Un'Goro's diemetradons (2026-12-17), in pairs and threes: squat and heavy on four sprawled legs, yellow-green blotched darker, a tall red-brown sail on stiff spines from the shoulders to the hips and a low fin down the tail, a blunt head with two pale tusks; bites (`scripts/blender/sailback.py`, the crocolisk's road). |
 | Blackpitch Lurker | 260 | 16 | 1.1 s | 4 | The jungle's tar beasts (Un'Goro's, parked by the Tar Pits until an Un'Goro zone ships), alone at first, in twos further in: a hunched hulk of glossy blue-black tar 3 m tall, cords round its forearms and thighs, green moss only on top (head, shoulders and back) sprouting pale flowers, a small sunken face with pale eyes and a beard of moss tendrils, long arms ending in three great hooked claws; a normal mob, not an elite: a slow two-armed clawing slam. Hitting it interrupts it |
-| Sludgeroot Creeper | 260 | 16 | 1.1 s | 4 | The Weeping Fen's bog beasts, as the Wetlands' fen creepers (2026-12-17): the tar beast's body in deep blue with a teal mane of moss (a re-colour, `tarbeast-fen`). |
-| Rotroot Flayer | 520 | 25 | 1.3 s | 7 | A bog beast (Dire Maul's Warpwood moss flayers, Felwood's corrupted bog beasts), in the Jadeblight Weald: the tar beast's hunched hulk, 2.4 m (Steve: smaller) in a dark mossy hide, a deep green mane over its head and back with yellow flowers, a small sunken face with a moss beard, and great shards of crimson bark plating its arms and legs; a slow, heavy slam (1.8 m). Alone at first, then in pairs. Staggers only now and then |
+| Sludgeroot Creeper | 260 | 16 | 1.1 s | 4 | Swamp of Sorrow's bog beasts, as the Wetlands' fen creepers (2026-12-17): the tar beast's body in deep blue with a teal mane of moss (a re-colour, `tarbeast-fen`). |
+| Rotroot Flayer | 520 | 25 | 1.3 s | 7 | A bog beast (Dire Maul's Warpwood moss flayers, Felwood's corrupted bog beasts), in Fellwood: the tar beast's hunched hulk, 2.4 m (Steve: smaller) in a dark mossy hide, a deep green mane over its head and back with yellow flowers, a small sunken face with a moss beard, and great shards of crimson bark plating its arms and legs; a slow, heavy slam (1.8 m). Alone at first, then in pairs. Staggers only now and then |
 | Mirejaw Crocolisk | 210 | 14 | 0.9 s | 4 | The swamp's crocolisks, in twos and threes: long and low on six legs, green-grey down the sides, a duller green ribbed back between rows of tan spikes, a pale belly, a scowling head with whiskered jaws that lunge and snap (a 1.9 m reach). Can't be interrupted |
 | Reefclaw Pincher | 200 | 13 | 0.85 s | 3 | The pirate cove's makrura, two to four together on the sand: lobster-men, squat on four splayed pointed legs under a great red-orange carapace spotted cream, a pale ridged belly, small hooded stalked eyes, horn-like antennae and a beard of feelers, two huge claws held low in front; crushes with both claws at once (1.7 m). Hitting it interrupts it |
 | Reefclaw Shellback | 290 | 17 | 1 s | 5 | The Reefclaws' heavy-shelled kind among the later camps, as the old world's horned makrura: a maroon shell ringed with spiked plates, great red horn antennae with glowing tips, small glowing eyes, four glowing tendrils hanging from the mouth, long hooked claws; slower, tougher, a longer crushing reach (1.9 m). Can't be interrupted |
@@ -2365,7 +2262,7 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Sandhive Ambusher | 320 | 19 | 1.05 s | 6 | The silithids' ambusher, leading the bigger swarms from the second tier on: high on long legs of broad serrated crimson chitin plates, wing covers standing in a tall spiked triangle, striped black, two serrated scythes held up like a mantis's; a slow, wide double cut (2.1 m). Can't be interrupted |
 | Sandhive Stinger | 85 | 8 | 0.7 s | 2 | The silithids' wasp, hovering over the swarms: upright, facing you, its head on top, four spotted orange wings raised in a V, green flared shoulder plates over long black bladed arms spread wide, a dark banded abdomen hanging straight down to a needle sting; quick, darts in and stings. Hitting it interrupts it |
 | Sandsting Scorpid | 230 | 15 | 0.95 s | 4 | The desert's scorpids, in twos to fours: lilac shell with dark spots, huge pincers, the sting whipping over its head (a 1.6 m reach). Can't be interrupted |
-| Shadeweb Widow | 200 | 14 | 1 s | 4 | Highbough's spider (the cave's until 2026-12-16): glossy blue-black, red marks on its back; a slow venomous lunge. Can't be interrupted |
+| Shadeweb Widow | 200 | 14 | 1 s | 4 | Ferallas's spider (the cave's until 2026-12-16): glossy blue-black, red marks on its back; a slow venomous lunge. Can't be interrupted |
 | Thornleg Lurker | 260 | 16 | 0.95 s | 5 | Moonwood's spider, in nests: banded lime and cream, its thick legs bristling with short spines; about the widow's size, a heavy lunge (1.6 m). Can't be interrupted |
 | Bog Frog | 70 | 6 | 0.7 s | 1 | The swamp's: hops in, a tongue-lash. Hitting it interrupts it |
 | Marsh Wasp | 50 | 5 | 0.55 s | 2 | The swamp's: very fast and fragile, a sting. Hitting it interrupts it |
@@ -2378,15 +2275,15 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Thornhulk | 330 | 20 | 1.2 s | 5 | The desert's heavy: a hulking cactus with a slow punch. Can't be interrupted |
 | Sandscour Vulture | 90 | 8 | 0.75 s | 2 | The desert's carrion birds, in flocks: always on the wing, hovering on huge black wings, a bald red head over a cream ruff, long red legs; it rears up, then swoops in and rakes with its talons (1.6 m). Hitting it interrupts it |
 | Sunscorch Roc | 280 | 17 | 1 s | 5 | The vulture drawn half as big again in crimson, from the third tier on, among the vulture flocks: a heavier, wider rake (2.1 m). Can't be interrupted |
-| Oldbough Stomper | 400 | 22 | 1.2 s | 6 | The Highbough Wilds' treants, in groves of two to four: a walking tree the knight's height (Steve, 2026-12-15), olive-gold bark in long ridges, the trunk flaring at the foot into clawed roots, a long calm face of wood with glowing pale eyes in deep sockets and a beard of bark ridges round a small mouth, bare crooked branches rising from its crown, twigs at its wrists, three long claws on each hand, an amulet on a cord; slow, a clawed swipe (1.6 m). Can't be interrupted |
+| Oldbough Stomper | 400 | 22 | 1.2 s | 6 | Ferallas' treants, in groves of two to four: a walking tree the knight's height (Steve, 2026-12-15), olive-gold bark in long ridges, the trunk flaring at the foot into clawed roots, a long calm face of wood with glowing pale eyes in deep sockets and a beard of bark ridges round a small mouth, bare crooked branches rising from its crown, twigs at its wrists, three long claws on each hand, an amulet on a cord; slow, a clawed swipe (1.6 m). Can't be interrupted |
 | Oldbough Tangler | 300 | 18 | 1.15 s | 6 | The groves' casters, from the second tier on: the stomper's build in dark brown bark, in leaf (violet clumps on its branches and wrists), amber eyes, glowing green vines wound round its arms; keeps back and hurls green bolts of the wild (10 m). Can't be interrupted |
 | Timbergrinder Shredder | 460 | 26 | 1.2 s | 7 | The goblin crews' logging walker, with them in the jungle from the first tier on (two in the last), as Classic's Stonetalon and Ashenvale shredders: a squat riveted tan cabin with a scowling face (a V brow, green lamp eyes, a glowing furnace grille with ivory tusks), a goblin pilot in the hatch on top, two exhaust stacks, horned shoulder pods with green lamps, a buzz saw on the right arm and a three-hook grapple on the left, huge pointed feet. Slow; a long, heavy saw chop (2.4 m). Can't be interrupted |
 | Goblin Bruiser | 360 | 22 | 1.25 s | 5 | The goblins' heavy, the crew's hired muscle: drawn bigger, in spiked iron pauldrons and a breastplate, a spiked mace and a buckler. Can't be interrupted |
 | Redmask Cutthroat | 95 | 8 | 0.8 s | 2 | The forest's outlaws: a red cloth mask over the lower face, a brown leather jerkin, studded pauldrons, a broad short sword; quick, in gangs. Hitting it interrupts it |
-| Blackveil Footpad | 95 | 8 | 0.8 s | 2 | The Verdant Fells' outlaws, as Arathi's Syndicate (2026-12-17): the Redmask Cutthroat in navy-black leathers and an orange mask (`human-syndicate`). |
-| Crimson Oath Crusader | 130 | 11 | 0.85 s | 4 | The Blighted Marches' zealot crusaders (the Scarlet Crusade), in their own area and at the Crimson Bastion: bare-faced, crimson tunic and pauldrons, a long white tabard with a crimson rising sun, a longsword. Hitting it interrupts it |
+| Blackveil Footpad | 95 | 8 | 0.8 s | 2 | The Hinterland' outlaws, as Arathi's Syndicate (2026-12-17): the Redmask Cutthroat in navy-black leathers and an orange mask (`human-syndicate`). |
+| Crimson Oath Crusader | 130 | 11 | 0.85 s | 4 | West Plaguelands' zealot crusaders (the Scarlet Crusade), in their own area and at the Crimson Bastion: bare-faced, crimson tunic and pauldrons, a long white tabard with a crimson rising sun, a longsword. Hitting it interrupts it |
 | Crimson Oath Inquisitor | 100 | 14 | 1 s | 4 | With the crusaders: a crimson robe with a white panel and tabard, a pale staff; keeps about 9 m back and throws holy fire. Hitting it interrupts it |
-| Redwake Buccaneer | 110 | 10 | 0.8 s | 3 | The Sorrowtide Coast's pirates (the Bloodsail), in their own area and at Redwake Landing: a spotted crimson headscarf, an eye patch, a white shirt, crimson sash and breeches, a cutlass. Hitting it interrupts it |
+| Redwake Buccaneer | 110 | 10 | 0.8 s | 3 | Azhara's pirates (the Bloodsail), in their own area and at Redwake Landing: a spotted crimson headscarf, an eye patch, a white shirt, crimson sash and breeches, a cutlass. Hitting it interrupts it |
 | Redwake Magus | 95 | 13 | 1 s | 3 | With the buccaneers: a black robe with a crimson panel and gold, the headscarf, a driftwood staff with a sea-green orb; throws bolts of brine from about 9 m. Hitting it interrupts it |
 | Redmask Firebrand | 90 | 13 | 1 s | 3 | The outlaws' renegade fire mages, with the cutthroats from the second tier on and at the mill: a crimson robe with a black panel, the red mask, a staff holding an ember; keep about 9 m back and throw fireballs. Hitting it interrupts it |
 | Blackveil Mystic | 90 | 13 | 1 s | 3 | The Blackveil's casters, as the Syndicate's shadow mages (2026-12-17): the Redmask Firebrand in the Blackveil's colours (`human-syndicate-mage`). |
@@ -2399,11 +2296,11 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Skeleton Warrior | 390 | 24 | 1.3 s | 5 | The crypt's heavy: a bigger skeleton in a horned helm, spiked pauldrons and a navy tabard, a leaping falchion chop. Can't be interrupted: block, parry or charge it |
 | Snowling | 60 | 5 | 0.65 s | 1 | The snowfields': a little yeti, in swarms, a bite. Hitting it interrupts it |
 | Canyon Wolf | 80 | 6 | 0.7 s | 2 | The red canyons': the timber wolf in light brown, very fast, in packs, a little tougher than the forest's. Hitting it interrupts it |
-| Silvermane Wolf | 90 | 7 | 0.7 s | 2 | The Verdant Fells' (the Hinterlands' wolves): the timber wolf in silver-white, very fast, in packs, a touch tougher than the canyons'. Hitting it interrupts it |
+| Silvermane Wolf | 90 | 7 | 0.7 s | 2 | The Hinterland' (the Hinterlands' wolves): the timber wolf in silver-white, very fast, in packs, a touch tougher than the canyons'. Hitting it interrupts it |
 | Frost Raider | 110 | 9 | 0.85 s | 2 | The snowfields': axe-men in war parties. Hitting it interrupts it |
 | Shadowmaw Worg | 200 | 13 | 0.75 s | 4 | The haunted woods' worgs, in packs of two to four: a wolf grown huge, a great black mane, long legs, jaws agape, pale glowing eyes; quick, a lunging bite. Hitting it interrupts it |
 | Runescar Plaguehound | 170 | 12 | 0.7 s | 4 | The Plaguelands' plague dogs (its darkhounds), in packs of two to four: a lean, deep-chested slate-grey hound on long legs, a long snout bared in a grin of teeth, tall swept-back ears, a ragged bone-white mane, glowing green rune circles on its shoulders and haunches, its paws wrapped in green plague fire; a snapping bite. Hitting it interrupts it |
-| Spellmaw Felhound | 210 | 14 | 0.75 s | 5 | The Jadeblight Weald's demon hounds, in pairs, threes further in: a low orange-red scaly hound netted with dark cracks, an eyeless jaw full of teeth, two bone horns sweeping forward, a black-and-bone banded back with a fringe of quills and two tentacles arching over its head, each ending in a red star; quick, a savage bite. Hitting it interrupts it |
+| Spellmaw Felhound | 210 | 14 | 0.75 s | 5 | Fellwood's demon hounds, in pairs, threes further in: a low orange-red scaly hound netted with dark cracks, an eyeless jaw full of teeth, two bone horns sweeping forward, a black-and-bone banded back with a fringe of quills and two tentacles arching over its head, each ending in a red star; quick, a savage bite. Hitting it interrupts it |
 | Gutstitch Butcher | 420 | 26 | 1.3 s | 6 | The abomination: a 3 m hulk of stitched dead flesh, its belly split open (ribs across the gash, guts spilling, an iron band riveted over it), a cleaver, a meat hook and a third arm with another cleaver; slow, with a heavy chop (2.1 m). The Plaguelands' brute, leading zombies. Staggers only a little when hit |
 | Gutstitch Spewer | 340 | 20 | 1.2 s | 6 | The Butcher's bile-bloated kin: sallow green hides, the gash and the boils on its back full of glowing bile; keeps about 9 m back and spits bile. Among the later abomination camps |
 | Mossrot Shambler | 170 | 13 | 0.85 s | 4 | A risen troll of the Mossrot tribe (the Plaguelands' Zul'Mashar trolls): hunched, bleached parchment skin bound in grave wraps, a dead-white mohawk and muttonchops, moss-green feet, a mossy hide over one shoulder, eyes a dim green glow; rakes with both claws (1.6 m). Hitting it interrupts it |
@@ -2412,7 +2309,7 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Grimhowl Nightcaller | 140 | 15 | 1 s | 4 | The Grimhowl's shadow-weavers: pale silver-furred, a tattered violet mantle, orbs of shadow in both hands; keeps about 9 m back and hurls bolts of shadow. Hitting it interrupts it |
 | Gloamfeather Owl | 150 | 13 | 0.8 s | 3 | Moonwood's owls, in parliaments: always on the wing, hovering upright on long snowy wings barred grey-green, a big round head with a pale face, two glowing yellow eyes, white brows sweeping up into ear tufts and a big amber hooked beak, pale streamers under the tail; it rears back, then swoops and rakes with its talons (1.7 m). Hitting it interrupts it |
 | Glimmerwing Darter | 110 | 11 | 0.75 s | 3 | Moonwood's faerie dragons, in flights, leaving you be until one of the flight is hit: always on the wing, a little turquoise lizard with spotted back, yellow belly and a round frog-like head with big glossy eyes, orange cheek frills and crest, a curled spiral tail, on huge butterfly wings (orange-red to rose, a navy border with yellow spots and a crescent moon); rears back and darts in to bite. Hitting it interrupts it |
-| Bound Voidwalker | 260 | 13 | 1.05 s | 5 | Classic's voidwalker, called up by the Jadeblight Weald's satyr hellcallers (one beside each hellcaller, two and two further in; the Fel Circle's guards): a hulking demon of deep-blue shadow with no legs, its waist running down into a tail of smoke that floats it over the ground, a great humped back with the shoulders rising round a small low head (two pale eyes under a heavy brow), long thick arms with three-taloned hands, chunky bronze bracers set with green stones; slow and hard to shift, it clubs down with both fists (2.5 m). It finishes its swing when hit (poise) |
+| Bound Voidwalker | 260 | 13 | 1.05 s | 5 | Classic's voidwalker, called up by Fellwood's satyr hellcallers (one beside each hellcaller, two and two further in; the Fel Circle's guards): a hulking demon of deep-blue shadow with no legs, its waist running down into a tail of smoke that floats it over the ground, a great humped back with the shoulders rising round a small low head (two pale eyes under a heavy brow), long thick arms with three-taloned hands, chunky bronze bracers set with green stones; slow and hard to shift, it clubs down with both fists (2.5 m). It finishes its swing when hit (poise) |
 | Starfallen Apparition | 150 | 13 | 0.75 s | 4 | Moonwood's Highborne ghosts, made of light rather than flesh (Steve: "more like energy"): a tall peaked cowl with no face, only two glowing eyes, a body of cyan light streaked in spirals and wound round with ribbons of light (Steve: "more swirly, but not like an elemental") drawn in at the waist and running down into a tail bound by three glowing bands that sweeps back low over the ground and curls up to a point like a wisp of smoke (it floats; no legs), long thin arms of light trailing streamers and ending in long talons; drawn self-lit and see-through; two to five together; a two-talon rake. Hitting it interrupts it |
 | Gravespinner Fiend | 300 | 18 | 0.95 s | 6 | The Plaguelands' crypt fiends (the Scourge's raised nerubians, of the Plaguelands, Stratholme, Razorfen Downs and Naxxramas), alone, in pairs and threes: a gaunt hunched torso standing up out of a spider's body, six banded legs with round bone knee caps and hooked feet, a great dark shaggy abdomen behind, a grey hooded head of its own on a neck (a flat face, a cluster of six dark spider's eyes glowing green, a gem on the brow, two long furred mandibles hanging over the chest, a dark mane down its back); purple wrappings, an olive ribbed belly, a gold sash; big and slow to turn, a lunging rake of both talons |
 | Blightwing Gargoyle | 210 | 14 | 0.85 s | 4 | The Plaguelands' gargoyles (the Scourge's, of the Plaguelands, Stratholme and Naxxramas), in roosts of two to four: gaunt, hunched, long-armed fiends of cracked blue-grey stone, great dusky bat's wings held high, a bat's pug-nosed face with an underbite of fangs, big pointed ears, plague-green eyes, a shaggy white mane, a whip of a tail with a spade; quick on the ground, a two-claw rake |
@@ -2422,8 +2319,8 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Sunhide Lion | 210 | 14 | 0.8 s | 4 | The Barrens' maned lions, leading the later prides: a golden cat with a great shaggy dark-brown mane of pointed locks running down the spine, a tufted tail, long sabre fangs and hooked claws; a pouncing bite. Hitting it interrupts it |
 | Sunhide Huntress | 160 | 11 | 0.7 s | 3 | The Barrens' lionesses, in prides of two to four: lean, tawny gold with a browner back and cream belly, sabre-fanged; quick, a pouncing bite. Hitting it interrupts it |
 | Thornstripe Tiger | 190 | 13 | 0.75 s | 4 | The jungle's tigers, in pairs and threes: a lean orange cat striped black, white-bellied, prowling low with long sabre fangs and hooked claws; a pouncing bite. Hitting it interrupts it |
-| Icepelt Sabercat | 190 | 13 | 0.75 s | 4 | Dun Khaldar's big cats, as Winterspring's frostsabers (2026-12-17): the tiger's body in a pale blue-white coat with slate stripes (`bigcat-frost`). |
-| Wildcrest Gryphon | 280 | 17 | 0.95 s | 5 | The Verdant Fells' gryphons, round the crags (by the Aerie and the standing stones): eagle before, lion behind, a white shaggy head and great golden beak, brown wings held high in a V; it rears up, wings thrown high, and lunges with beak and talons (a 2 m reach). Can't be interrupted |
+| Icepelt Sabercat | 190 | 13 | 0.75 s | 4 | Winterspring Vale's big cats, as Winterspring's frostsabers (2026-12-17): the tiger's body in a pale blue-white coat with slate stripes (`bigcat-frost`). |
+| Wildcrest Gryphon | 280 | 17 | 0.95 s | 5 | The Hinterland' gryphons, round the crags (by the Aerie and the standing stones): eagle before, lion behind, a white shaggy head and great golden beak, brown wings held high in a V; it rears up, wings thrown high, and lunges with beak and talons (a 2 m reach). Can't be interrupted |
 | Duskclaw Panther | 150 | 10 | 0.7 s | 3 | The jungle's panthers, in pairs and threes (more further in): a sabre-fanged black cat with a blue sheen, prowling low, quick to close; a pouncing bite and swipe. Hitting it interrupts it |
 | Mosscrest Gorilla | 240 | 15 | 0.85 s | 4 | The jungle's gorillas, in troops of two or three: a blue-black ape with a colossal hump of shoulders, the small head sunk low before it under a tall crest of fur, a bare grey face of heavy brow, broad flat nose and an underbite of two great tusks; huge long arms shaggy at the forearms, pale knuckled hands; a big swinging punch. Hitting it interrupts it |
 | Mosscrest Silverback | 400 | 24 | 1.2 s | 6 | The gorillas' elders, leading the later troops: bigger, charcoal with a silver saddle over the hump and back, a white crest, beard and sideburns; brings both fists down in a slow crushing smash and finishes it whatever you do (poise) |
@@ -2441,27 +2338,27 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Nightwood Sentinel | 150 | 12 | 0.85 s | 4 | Moonwood's night elves, in patrols and war bands: quick, silver-plated, a crescent glaive swept down across (1.8 m). Hitting it interrupts it |
 | Nightwood Druid | 110 | 14 | 1 s | 4 | The night elves' casters, in brown hooded robes with long green hair and a leafy staff, with the sentinels: keep about 9 m back and call down bolts of lightning. Hitting it interrupts it |
 | Moonkin Thrasher | 240 | 15 | 0.95 s | 5 | Moonwood's moonkin, in roosts: great pear-shaped owlbeasts on short legs, brown with a cream belly of scaled feathers, an owl's face, a hooked yellow beak and tall antlers; wings hung with long white-tipped feathers, raking with the talons of both hands (2.9 m to the antler tips). Hitting it interrupts it |
-| Highland Owlbeast | 360 | 20 | 1.05 s | 7 | The Verdant Fells' owlbeasts: the moonkin's body drawn bigger (3.4 m to the antler tips) in the Hinterlands' red and black, as Classic's Primitive and Vicious Owlbeasts: a blue-black mantle, face and antlers, flame-red arms and legs, a gold-to-orange belly, bone-white charms. A heavier, slower two-talon rake; hits barely shift it. Hitting it interrupts it |
+| Highland Owlbeast | 360 | 20 | 1.05 s | 7 | The Hinterland' owlbeasts: the moonkin's body drawn bigger (3.4 m to the antler tips) in the Hinterlands' red and black, as Classic's Primitive and Vicious Owlbeasts: a blue-black mantle, face and antlers, flame-red arms and legs, a gold-to-orange belly, bone-white charms. A heavier, slower two-talon rake; hits barely shift it. Hitting it interrupts it |
 | Moonkin Starcaller | 150 | 15 | 1.05 s | 4 | The moonkin's oracles, blue and pale cyan with teal antlers and glowing charms, a moon orb in each hand, in the later roosts: keep about 9 m away and call down moonfire. Hitting it interrupts it |
-| Shadehorn Ravager | 150 | 12 | 0.8 s | 4 | The Jadeblight Weald's Shadehorn satyrs, in covens: crimson goat-legged demons with tall ridged horns, long ears, a goatee and big clawed hands, raking with both claws (2.3 m to the horn tips). Hitting it interrupts it |
-| Cackling Imp | 80 | 11 | 0.85 s | 3 | Small pale-grey demons with long ridged horns swept back, broad ears and a grin of little teeth, their legs wreathed in yellow fire and a flame in one hand; in the Jadeblight Weald's later covens, by the satyrs' fel circle (a hellcaller with them, or a pack on their own): keep about 9 m away and throw firebolts. Hitting it interrupts it |
+| Shadehorn Ravager | 150 | 12 | 0.8 s | 4 | Fellwood's Shadehorn satyrs, in covens: crimson goat-legged demons with tall ridged horns, long ears, a goatee and big clawed hands, raking with both claws (2.3 m to the horn tips). Hitting it interrupts it |
+| Cackling Imp | 80 | 11 | 0.85 s | 3 | Small pale-grey demons with long ridged horns swept back, broad ears and a grin of little teeth, their legs wreathed in yellow fire and a flame in one hand; in Fellwood's later covens, by the satyrs' fel circle (a hellcaller with them, or a pack on their own): keep about 9 m away and throw firebolts. Hitting it interrupts it |
 | Shadehorn Hellcaller | 115 | 14 | 1 s | 4 | The satyrs' casters, violet-skinned with hellfire in one hand, in the later covens: keep about 9 m away and hurl fireballs. Hitting it interrupts it |
 | Grovewild Spearmaiden | 120 | 13 | 0.9 s | 4 | Moonwood's dryads, in glades: lilac-skinned maidens to the waist on a spotted fawn's body, mossy curls, long ears, leaf bra and pauldrons, woven shin wraps over cloven hooves. Keeps about 9 m away and throws spears. Hitting it interrupts it |
 | Grovewild Thornguard | 150 | 13 | 0.8 s | 4 | The dryads' fighters, moss-green as Maraudon's, among the later glades: closes in and stabs with her long spear. Hitting it interrupts it |
-| Duskmantle Dreadlord | 640 | 26 | 1 s | 9 | A dreadlord, one of the Legion's nathrezim lords, in the Jadeblight Weald, each with felguards at his command: tall and lean, great violet bat's wings held high, long horns swept back from a gaunt pale lilac face with glowing green eyes and fangs, long pointed ears; dark teal plate (huge spiked pauldrons with green gems, a high collar, bracers), a violet tabard with a skull, goat legs on cloven hooves. Rakes with long claws, both hands (2.3 m). Shrugs off most knockback; hitting him doesn't interrupt him |
-| Felsworn Legionnaire | 420 | 24 | 1.2 s | 6 | A felguard, the Burning Legion's foot soldier, Felwood's to come and by the Jadeblight Weald's fel circle for now: a tall, athletic blue demon (a tall waist plate up to his pecs) with glowing green eyes, a crest of red horns and two great spines rising behind his head, in blood-red plate trimmed in jagged gold (a huge spiked pauldron, spiked knees, flared greaves); a great glaive brought down two-handed (2.4 m, a wide arc). Shrugs off most knockback; hitting him doesn't interrupt him |
-| Shadowlash Temptress | 130 | 12 | 0.8 s | 4 | A succubus of the Burning Legion, in the Jadeblight Weald: lavender skin, great curved horns, bat wings, a black leather top and high-cut bottom (bare midriff, shoulders and thighs), spiked greaves on cloven hooves and a spined tail; a long whip cracked down across from her shoulder (2.6 m, a narrow arc). Hitting it interrupts it |
-| Ebonpact Warlock | 115 | 15 | 1.05 s | 4 | The Ebonpact's warlocks (our Shadow Council), in the Jadeblight Weald, often by the Fel Circle: men in long violet-black robes with a ragged hem and green runes, a high fan of black spikes behind the neck, horned iron pauldrons, green-glowing eyes and a staff of two horns round a fel-green orb: keep about 9 m away and hurl shadow bolts. Hitting it interrupts it |
+| Duskmantle Dreadlord | 640 | 26 | 1 s | 9 | A dreadlord, one of the Legion's nathrezim lords, in Fellwood, each with felguards at his command: tall and lean, great violet bat's wings held high, long horns swept back from a gaunt pale lilac face with glowing green eyes and fangs, long pointed ears; dark teal plate (huge spiked pauldrons with green gems, a high collar, bracers), a violet tabard with a skull, goat legs on cloven hooves. Rakes with long claws, both hands (2.3 m). Shrugs off most knockback; hitting him doesn't interrupt him |
+| Felsworn Legionnaire | 420 | 24 | 1.2 s | 6 | A felguard, the Burning Legion's foot soldier, Felwood's to come and by Fellwood's fel circle for now: a tall, athletic blue demon (a tall waist plate up to his pecs) with glowing green eyes, a crest of red horns and two great spines rising behind his head, in blood-red plate trimmed in jagged gold (a huge spiked pauldron, spiked knees, flared greaves); a great glaive brought down two-handed (2.4 m, a wide arc). Shrugs off most knockback; hitting him doesn't interrupt him |
+| Shadowlash Temptress | 130 | 12 | 0.8 s | 4 | A succubus of the Burning Legion, in Fellwood: lavender skin, great curved horns, bat wings, a black leather top and high-cut bottom (bare midriff, shoulders and thighs), spiked greaves on cloven hooves and a spined tail; a long whip cracked down across from her shoulder (2.6 m, a narrow arc). Hitting it interrupts it |
+| Ebonpact Warlock | 115 | 15 | 1.05 s | 4 | The Ebonpact's warlocks (our Shadow Council), in Fellwood, often by the Fel Circle: men in long violet-black robes with a ragged hem and green runes, a high fan of black spikes behind the neck, horned iron pauldrons, green-glowing eyes and a staff of two horns round a fel-green orb: keep about 9 m away and hurl shadow bolts. Hitting it interrupts it |
 | Ebonpact Enforcer | 150 | 12 | 0.85 s | 5 | The Ebonpact's heavies: charcoal leathers, a violet cloth mask, spiked iron pauldrons, a violet tabard with the cult's green eye, swinging a flanged, spiked mace. Hitting it interrupts it |
 | Shadehorn Nightstalker | 125 | 11 | 0.75 s | 4 | The satyrs' rogues, slate-blue with ochre fur and a curved dagger in each hand, in the later covens: quick, stabbing with both blades. Hitting it interrupts it |
 | Furbolg Ravager | 230 | 15 | 1 s | 4 | Moonwood's furbolgs, in dens: hunched brown bear-folk with teal-and-orange feathers behind the ears, a claw necklace and a spiked wooden club, brought down overhead (1.9 m). Hitting it interrupts it |
-| Rotpelt Furbolg | 230 | 15 | 1 s | 4 | The Jadeblight Weald's corrupted furbolgs, as Felwood's Deadwood tribe (2026-12-17): the Ravager in dark grey-brown fur with fel-green trim (`furbolg-deadwood`). |
+| Rotpelt Furbolg | 230 | 15 | 1 s | 4 | Fellwood's corrupted furbolgs, as Felwood's Deadwood tribe (2026-12-17): the Ravager in dark grey-brown fur with fel-green trim (`furbolg-deadwood`). |
 | Furbolg Totemcaller | 140 | 14 | 1.05 s | 4 | The furbolgs' shamans, a crest of feathers and a totem staff with a green crystal, in the later dens: keep about 9 m away and hurl lightning. Hitting it interrupts it |
 | Duskhorn Stag | 190 | 15 | 1.05 s | 4 | Moonwood's deer, in herds of their own: a slim russet stag with a dark shaggy mane hanging from the throat, a long face with big dark eyes and a great bushy crown of leaf-bladed antlers; fast, a hard antler charge. Leaves you be till one of its herd is hit. Can't be interrupted |
 | Fox | 50 | 4 | 0.6 s | 1 | Moonwood's: quick and weak, in skulks of their own. Hitting it interrupts it |
 | Dune Raptor | 90 | 7 | 0.65 s | 2 | The red canyons': very fast biters, in packs. Hitting it interrupts it |
 | Bog Ooze | 120 | 9 | 0.85 s | 3 | The swamp's oozes, in twos and threes: a slumped, glossy green mound leaning forward like a slug over a wide lobed puddle, a fanged skull half-sunk in its crown, bone spines down its back, a sword hilt and arrows stuck in it from those it ate; rears back and slams down (a 1.6 m reach). Slow. Hitting it interrupts it |
-| Emerald Ooze | 120 | 9 | 0.85 s | 3 | The Verdant Fells' oozes, as the Hinterlands' jade oozes (2026-12-17): the Bog Ooze in bright jade (`ooze-jade`). |
+| Emerald Ooze | 120 | 9 | 0.85 s | 3 | The Hinterland' oozes, as the Hinterlands' jade oozes (2026-12-17): the Bog Ooze in bright jade (`ooze-jade`). |
 | Tar Ooze | 170 | 12 | 0.9 s | 4 | The Bog Ooze in black, banded silver, a little bigger and tougher: among the swamp's oozes from the second tier on. Hitting it interrupts it |
 | Spiked Ooze | 110 | 9 | 0.8 s | 2 | The cave's: spiny blobs, in clusters. Hitting it interrupts it |
 | Mushnub | 55 | 5 | 0.65 s | 1 | The cave's: little fungi, in clumps. Hitting it interrupts it |
@@ -2472,32 +2369,32 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Ghost | 100 | 9 | 0.9 s | 2 | The haunted woods': drifting spirits, a cold touch. Hitting it interrupts it |
 | Wraith | 220 | 16 | 1.1 s | 4 | The haunted woods': a flying skull wreathed in spirit, a hard butt. Can't be interrupted |
 | Dragon Whelp | 85 | 11 | 0.95 s | 3 | The dragon peaks': small dragons that keep about 8 m away and spit fire |
-| Blackscale Whelp | 85 | 11 | 0.95 s | 3 | The Ashen Steppes' whelps since 2026-12-17 (Steve: black there, as Blackrock's brood; the red ones went to the Weeping Fen, as Grim Batol's): the whelp in black scales (`whelp-black`). |
+| Blackscale Whelp | 85 | 11 | 0.95 s | 3 | The Burning Steppe' whelps since 2026-12-17 (Steve: black there, as Blackrock's brood; the red ones went to the Swamp of Sorrow, as Grim Batol's): the whelp in black scales (`whelp-black`). |
 | Harpy Raider | 120 | 10 | 0.85 s | 2 | The red canyons': winged women in flocks, a wide two-winged swipe. Hitting it interrupts it |
 | Harpy Stormcaller | 105 | 14 | 1 s | 3 | The harpies' casters: keeps about 9 m back among the flock and throws bolts of lightning |
 | Drake | 400 | 23 | 1.25 s | 5 | The dragon peaks' heavy: a hard, wide bite. Can't be interrupted |
-| Blackscale Drake | 400 | 23 | 1.25 s | 5 | The Ashen Steppes' drakes, black as Blackrock's brood (2026-12-17; `drake-black`). |
+| Blackscale Drake | 400 | 23 | 1.25 s | 5 | The Burning Steppe' drakes, black as Blackrock's brood (2026-12-17; `drake-black`). |
 | Drakonid Broodguard | 300 | 19 | 1.15 s | 5 | The dragon peaks': hulking dragonkin in pairs and threes further in, a wide glaive cut. Can't be interrupted |
-| Blackscale Broodguard | 300 | 19 | 1.15 s | 5 | The Ashen Steppes' drakonids, black as Blackrock's (2026-12-17; `drakonid-black`). |
+| Blackscale Broodguard | 300 | 19 | 1.15 s | 5 | The Burning Steppe' drakonids, black as Blackrock's (2026-12-17; `drakonid-black`). |
 | Drakonid Flamecaller | 170 | 18 | 1.1 s | 4 | The broodguards' casters: hooded, a staff with a burning orb; keep back and cast fireballs from range |
-| Blackscale Flamecaller | 170 | 18 | 1.1 s | 4 | The Ashen Steppes' drakonid casters, black as Blackrock's (2026-12-17; `drakonidcaster-black`). |
+| Blackscale Flamecaller | 170 | 18 | 1.1 s | 4 | The Burning Steppe' drakonid casters, black as Blackrock's (2026-12-17; `drakonidcaster-black`). |
 | Embervein Ironguard | 280 | 17 | 1.1 s | 5 | The dragon peaks' dwarves: short and broad in blackened plate, a shield and a heavy hammer; barely knocked back. Hitting it interrupts it |
 | Embervein Firebinder | 150 | 16 | 1.05 s | 4 | The ironguards' fire priests: a crimson robe, a caged-ember staff; keep back and cast fireballs from range |
 | Ember Elemental | 190 | 12 | 0.9 s | 2 | The dragon peaks': a brute of living flame (a broad burning chest, black-bronze bracers, a tail of fire), in twos and threes; a hard punch. Hitting it interrupts it |
 | Magma Behemoth | 460 | 26 | 1.4 s | 5 | The dragon peaks': floating slabs of basalt veined with lava, further in; a slow two-fisted slam, very hard to move. Can't be interrupted |
-| Shardfall Infernal | 420 | 24 | 1.3 s | 6 | The Jadeblight Weald's, often by the Infernal Crater: a demon of separate grey boulders held together by fel fire, each stone glowing green where it faces the joint, a small skull sunk between huge shoulder stones under a crown of green flame, a Y of fel light down its chest; one alone at first, then beside the satyrs' hellcallers, two together further in. A slow two-fisted smash; can't be interrupted |
+| Shardfall Infernal | 420 | 24 | 1.3 s | 6 | Fellwood's, often by the Infernal Crater: a demon of separate grey boulders held together by fel fire, each stone glowing green where it faces the joint, a small skull sunk between huge shoulder stones under a crown of green flame, a Y of fel light down its chest; one alone at first, then beside the satyrs' hellcallers, two together further in. A slow two-fisted smash; can't be interrupted |
 | Hedge Witch | 115 | 14 | 1 s | 3 | The haunted woods': keeps about 9 m away and hurls fire |
 | Deathless Warden | 160 | 13 | 0.95 s | 3 | The haunted woods': the free risen dead, gaunt and rotting, in a blackened iron helm and heavy spiked pauldrons over a ragged lavender shawl and grey scale mail, bones breaking through at elbow and knee; a cleaver of an axe (1.6 m), in bands of three or more. Hitting it interrupts it |
 | Blightsworn Necromancer | 120 | 15 | 1.05 s | 4 | A living cultist of the plague (after Classic's Cult of the Damned), among the Plaguelands' skeletons and zombies: a black robe to the ground, a tall pointed hat, spiked pauldrons, a staff with a glowing green crystal. He stands among the dead he raised (they lie in the ground, he doesn't), keeps about 9 m back and throws shadow bolts. Hitting it interrupts it |
 | Deathless Plaguebrewer | 115 | 15 | 1 s | 3 | The deathless's casters, in the later bands: a long dark-green hooded robe, glowing vials at the belt; keep about 9 m away and throw flasks of green plague. Hitting it interrupts it |
 | Deathless Nightblade | 125 | 11 | 0.75 s | 3 | The deathless's rogues, from the first bands on: a peaked dark-plum hood, studded leathers, a dagger in each hand; quick, a quick stab. Hitting it interrupts it |
-| Wild Bull | 380 | 22 | 1.2 s | 5 | Alderwood's heavy: fast, a heavy charge. Can't be interrupted |
+| Wild Bull | 380 | 22 | 1.2 s | 5 | Elwin Forest's heavy: fast, a heavy charge. Can't be interrupted |
 | Centaur Warhoof | 240 | 16 | 1 s | 5 | The Barrens': a man's torso on a horse's body, in war bands; rears up as the axe goes back and stamps down as it lands (2.1 m, a wide arc). Quick. Can't be interrupted |
 | Centaur Windseer | 150 | 15 | 1 s | 4 | The centaurs' casters, in the later war bands: pale, blonde, a tall blue plume and a golden staff with a storm orb; keep about 9 m away and hurl bolts of lightning. Hitting it interrupts it |
 | Centaur Ironhoof | 340 | 24 | 1.2 s | 7 | The centaurs' brutes, in the later war bands: a red leather cap with a spike, red plate on the torso, the horse's chest and every leg, and a great two-handed warhammer; rears as it goes up and slams it down (2.3 m, a wide arc). Slow. Can't be interrupted |
-| Haybound Thresher | 220 | 15 | 0.95 s | 4 | Alderwood's rogue harvest golems, in twos and threes: a stout iron farm machine dressed as a scarecrow (patched olive burlap shirt, green trousers, a stiff mustard yoke, a floppy hat, glowing red eyes) with three long scythe claws on each hand; a slow, wide two-claw slash |
+| Haybound Thresher | 220 | 15 | 0.95 s | 4 | Elwin Forest's rogue harvest golems, in twos and threes: a stout iron farm machine dressed as a scarecrow (patched olive burlap shirt, green trousers, a stiff mustard yoke, a floppy hat, glowing red eyes) with three long scythe claws on each hand; a slow, wide two-claw slash |
 | Haybound Scarewatch | 320 | 20 | 1.05 s | 6 | The bigger, tougher harvest golem, among the later threshers: the same machine in a brick-red shirt and plum trousers; a heavier slash, and it doesn't flinch |
-| Ridgeback Boar | 125 | 10 | 0.85 s | 2 | Alderwood's: low, heavy-fronted boars with a tall black crest and a great pair of tusks, in sounders of three to five; a dip of the head and a hooking toss of the tusks. Hitting it interrupts it |
+| Ridgeback Boar | 125 | 10 | 0.85 s | 2 | Elwin Forest's: low, heavy-fronted boars with a tall black crest and a great pair of tusks, in sounders of three to five; a dip of the head and a hooking toss of the tusks. Hitting it interrupts it |
 | Charnel Grub | 150 | 11 | 0.95 s | 3 | The Plaguelands' carrion grubs, in broods of three and four: a fat golden maggot about 1.4 m long and knee-high, eleven ridged segments, a blunt eyeless head with a round pink sucker of a mouth ringed with teeth and two hooked mandibles; slow, rears up and lunges with a bite. The Plaguelands' grubs, here till that zone ships. Hitting it interrupts it |
 | Charnel Devourer | 260 | 17 | 1 s | 5 | The bigger, tougher grub among the later broods: the same maggot half as big again, in amber and blood-brown. Hitting it interrupts it |
 | Blightback Swine | 140 | 10 | 0.85 s | 2 | The Plaguelands' plagued boars, in sounders of three to five: the boar corpse-grey, dark hollows round its eyes, its ribs bare through rotted hide, a few sores; a dip of the head and a hooking toss of the tusks. Hitting it interrupts it |
@@ -2506,12 +2403,12 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Vinefang Headhunter | 140 | 12 | 0.9 s | 3 | The jungle's trolls: lanky, hunched and tusked, sky-blue with a red crest, in war bands of three to six; a long spear that reaches 2.2 m. Hitting it interrupts it |
 | Vinefang Axe Thrower | 110 | 12 | 0.9 s | 3 | In the Vinefang war bands: keeps about 8 m away and hurls spinning axes. Hitting it interrupts it |
 | Vinefang Witch Doctor | 110 | 15 | 1.05 s | 3 | In the later Vinefang war bands: a carved mask and a grass skirt; keeps about 9 m away and casts bolts of green hex from a staff with a shrunken head. Hitting it interrupts it |
-| Mossjaw Headhunter | 150 | 13 | 0.9 s | 3 | The Verdant Fells' forest trolls (green, an orange crest): the Vinefang headhunter, a little tougher. Hitting it interrupts it |
+| Mossjaw Headhunter | 150 | 13 | 0.9 s | 3 | The Hinterland' forest trolls (green, an orange crest): the Vinefang headhunter, a little tougher. Hitting it interrupts it |
 | Mossjaw Axe Thrower | 120 | 13 | 0.9 s | 3 | With the Mossjaw headhunters: hurls spinning axes from about 8 m. Hitting it interrupts it |
-| Mossjaw Witch Doctor | 120 | 15 | 1.05 s | 3 | The Verdant Fells', from the second tier on: the Vinefang witch doctor in the forest tribe's colours, casting hexes from about 9 m. Hitting it interrupts it |
+| Mossjaw Witch Doctor | 120 | 15 | 1.05 s | 3 | The Hinterland', from the second tier on: the Vinefang witch doctor in the forest tribe's colours, casting hexes from about 9 m. Hitting it interrupts it |
 | Dustmane Headhunter | 150 | 13 | 0.85 s | 3 | The desert's trolls (sand-pale, a blue-black crest), from the second tier on: quicker spears. Hitting it interrupts it |
 | Dustmane Hexer | 120 | 16 | 1.05 s | 3 | With the Dustmane headhunters: casts bolts of green hex from about 9 m. Hitting it interrupts it |
-| Icetusk Headhunter | 150 | 13 | 0.85 s | 3 | Dun Khaldar's ice trolls (Frostmane), in their own area and at Icetusk Hollow: the troll in deep cobalt with a navy crest, plum cloth and frost-white trim, spears. Hitting it interrupts it |
+| Icetusk Headhunter | 150 | 13 | 0.85 s | 3 | Winterspring Vale's ice trolls (Frostmane), in their own area and at Icetusk Hollow: the troll in deep cobalt with a navy crest, plum cloth and frost-white trim, spears. Hitting it interrupts it |
 | Icetusk Seer | 120 | 15 | 1.05 s | 3 | With the Icetusk headhunters: the witch doctor in the ice tribe's colours, throwing bolts of frost from about 9 m. Hitting it interrupts it |
 | Jungle Tribesman | 130 | 10 | 0.85 s | 2 | The jungle's: spearmen in war parties. Hitting it interrupts it |
 | Monkroose | 370 | 22 | 1.25 s | 5 | The jungle's heavy: a big, wide swipe. Can't be interrupted |
@@ -2543,9 +2440,9 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Sea Tentacle | 300 | 18 | 1.15 s | 4 | The pirate cove's: rooted in the shallows (never moves, can't be pushed or knocked back; you go to it), a long, sweeping slap (3.4 m). Sinks back under when it dies. Can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
-| The Tyrant King | 1450 | 34 | 1.45 s | 60 | Emberfern Crater's boss: the oldest devilsaur in the crater, a Tyrant Devilsaur drawn 6.2 m tall, a slow sweeping bite (4 m); two velociraptors rise with him. Can't be interrupted |
-| The Mossjaw Warlord | 1300 | 30 | 1.15 s | 60 | The Verdant Fells' boss: the forest trolls' warlord, a headhunter drawn 3.8 m tall, a long, heavy spear thrust (3.4 m) in a narrow arc: step aside and it misses; two headhunters rise with him. Can't be interrupted |
-| The Jadefire Lord | 1300 | 28 | 1 s | 62 | The Jadeblight Weald's boss: the satyrs' lord, a Shadehorn Ravager drawn 3.8 m tall, both claws raked through a wide arc (3 m); two satyrs rise with him. Can't be interrupted |
+| The Tyrant King | 1450 | 34 | 1.45 s | 60 | Un'Gora Crater's boss: the oldest devilsaur in the crater, a Tyrant Devilsaur drawn 6.2 m tall, a slow sweeping bite (4 m); two velociraptors rise with him. Can't be interrupted |
+| The Mossjaw Warlord | 1300 | 30 | 1.15 s | 60 | The Hinterland' boss: the forest trolls' warlord, a headhunter drawn 3.8 m tall, a long, heavy spear thrust (3.4 m) in a narrow arc: step aside and it misses; two headhunters rise with him. Can't be interrupted |
+| The Jadefire Lord | 1300 | 28 | 1 s | 62 | Fellwood's boss: the satyrs' lord, a Shadehorn Ravager drawn 3.8 m tall, both claws raked through a wide arc (3 m); two satyrs rise with him. Can't be interrupted |
 | The Storm Matriarch | 1150 | 24 | 1 s | 60 | The red canyons' boss: the harpies' queen, keeping her distance and hurling lightning; two harpy raiders rise with her. Can't be interrupted |
 | The Ember Wyrm | 1550 | 36 | 1.6 s | 60 | The dragon peaks' boss: the hardest hitter, a huge, wide bite. Can't be interrupted |
 | The Hollow Hag | 1050 | 20 | 0.9 s | 60 | The haunted woods' boss: keeps about 8 m away and throws fire quickly. Can't be interrupted |

@@ -1,4 +1,5 @@
 // Every number that shapes how combat feels, in one place. Distances in metres, times in seconds.
+import type { ZoneId } from './maps/data';
 
 import { CLASS_SKILLS, SKILLS, skillOf, strikes, type SkillId } from './skills';
 
@@ -49,7 +50,7 @@ export const CHAIN = { steps: 6, crumb: 0.35, rewards: 3, deliver: 0.3, fight: 0
  *  `alarm` m come at you for using one on their things, how many spare to a gather quest, how far apart, the ring round a
  *  camp they lie in, how far herbs keep from camps, how many of the quest's mobs a zone needs to have them by their
  *  camps, and how far off a delivery's landmark is (if one is). */
-export const NODE = { scout: 12, reach: 3.2, alarm: 16, spare: 2, gap: 3.5, ring: [6, 11] as [number, number], campGap: 12, camps: 4, far: 70,
+export const NODE = { scout: 12, reach: 3.2, alarm: 16, spare: 2, gap: 3.5, ring: [6, 11] as [number, number], campGap: 12, open: 26, camps: 4, far: 70,
   safe: 14, out: [12, 16, 20, 25] }; // safe: how far from every camp someone out at a landmark stands (its mobs' spots and CAMP.aggro, with room), stepping out from the landmark's edge by `out` m for it
 /** Discovery XP (Steve, 2026-12-15): coming within `reach` m of a landmark's edge gives `xp` × a quest's XP and its name
  *  in a banner, once each visit (a zone's laid out afresh each flight, its landmarks with it). */
@@ -63,7 +64,7 @@ export const WANTED = { levels: 1, hp: 2.4, damage: 1.25, size: 1.1 };
 export const RARE = { chance: 0.05, levels: 1, hp: 3, damage: 1.35, size: 1.2,
   names: ['Gorefang', 'Old Vicejaw', 'Ashmaw', 'Gnarlhide', 'Bloodscar', 'Thornclaw', 'Grimtusk', 'Mournhowl', 'Sludgeback', 'Ironjaw', 'Duskreaver', 'Rotbelly',
     'Scarhide', 'Blackmaw', 'Stonegrip', 'Venomspite', 'Ragehorn', 'Hollowgaze', 'Frostmane', 'Cinderjaw', 'Mirescale', 'Bonegnaw', 'Skullsplitter', 'Nightfang'] };
-/** Exploring (src/engine/explore.ts): each of a wild zone's places (its chunks) found gives this share of the XP your
+/** Exploring (src/engine/explore.ts): each of a zone's named places found gives this share of the XP your
  *  level takes, rounded but never under 1 (Steve: XP at every level), once a visit. Very small (Steve, 2026-12-17: walking out of
  *  the city took him to level 3 when it was a tenth of a quest's XP): a whole zone explored is about a fifth of a level. */
 export const DISCOVER = { xp: 0.005 };
@@ -73,7 +74,7 @@ export const DISCOVER = { xp: 0.005 };
  *  or taken is still possible, just much less likely, and each step further back counts for less. Weighted at random,
  *  never a round: what comes next can't be read off what came before. */
 export const FRESH = { zones: 5, quests: 8, zoneFloor: 0.15, questFloor: 0.1, regrow: 0.6 };
-/** Walking through a zone's pass (plans.ts) into the zone beyond, with no break (Steve 2026-12-17: "remove loading
+/** Walking through a zone's pass into the zone beyond, with no break (Steve 2026-12-17: "remove loading
  *  screens between zones when running between them", "It needs to be seamless"): you're over once you're past the
  *  mouth's line on the zone's edge (`edge` m), anywhere across its `half` m either side of the road, and go on just where
  *  you'd be were the zones side by side mouth to mouth (as far over the line, as far across), facing the way you were. */
@@ -96,27 +97,18 @@ export const LEVELLING = { from: 5, quests: 2.8 }; // (2.8, Steve 2026-12-20: ki
  *  character or run saved before has its XP multiplied up on loading (profile.ts, runSave.ts). */
 export const XP_SCALE = 10;
 
-/** The level each wild zone opens at (Steve, 2026-12-16): in the order of the WoW zone it stands for, WoW's 1–60 roughly
- *  halved to our 30 (the level a WoW zone's quests start at). Until then the flight master won't fly you there and no
- *  quests go there; once open, the quests go to a zone they've never been in before any other (lowest first). */
-export const ZONE_LEVEL = {
-  plains: 1,       // Elwynn Forest, Westfall, Redridge (1-25)
-  haunted: 10,     // Silverpine and Duskwood (10-30): next door to Alderwood, first (Steve 2026-12-17)
-  barrens: 14,     // the Barrens (10-25)
-  moonwood: 18,    // Ashenvale (18-30): before the canyons, breaking up the rocky, less green zones (Steve 2026-12-17)
-  canyons: 22,     // Stonetalon and Thousand Needles (15-35)
-  swamp: 26,       // the Wetlands (20-30), with Dustwallow and the Swamp of Sorrows: before Stranglethorn (Steve 2026-12-17)
-  jungle: 30,      // Stranglethorn Vale (30-45)
-  cove: 35,        // Booty Bay and the Cape of Stranglethorn (35-45): west of Thornmaw, straight after it (Steve 2026-12-17: its pirates more iconic than Azshara's)
-  hinterlands: 40, // the Hinterlands (40-50)
-  forest: 42,      // Feralas (40-50)
-  desert: 44,      // Tanaris (40-50)
-  crater: 47,      // Un'Goro Crater (48-55): straight on from the Sunscorch Expanse, as Tanaris to Un'Goro (Steve 2026-12-17)
-  peaks: 50,       // Searing Gorge and the Burning Steppes (43-58)
-  felwood: 52,     // Felwood (48-55)
-  snow: 54,        // Winterspring (55-60)
-  plague: 56,      // the Plaguelands (51-60): last, after Winterspring (Steve 2026-12-17)
-} as const;
+/** The level each zone's own mobs start at in WoW (Steve, 2026-12-17: "zones at WoW's own levels"). Here every zone is
+ *  open from the start and its mobs are your level (BOUNTY.scale): this only says which of two neighbours is the easier
+ *  (`easierThan`: the way in from it is kept to easy mobs) and the order they're listed in. */
+export const ZONE_LEVEL: Record<ZoneId, number> = {
+  plains: 1, dunmorogh: 1, teldrassil: 1, tirisfal: 1, durotar: 1, mulgore: 1,
+  westfall: 10, lochmodan: 10, darkshore: 10, silverpine: 10, barrens: 10, redridge: 15, canyons: 15, haunted: 18, moonwood: 18, wetlands: 20, hillsbrad: 20, thousandneedles: 25,
+  alterac: 30, arathi: 30, desolace: 30, jungle: 30, badlands: 35, swamp: 35, dustwallow: 35, hinterlands: 40, forest: 40, desert: 40, searinggorge: 43, blastedlands: 45,
+  cove: 45, felwood: 48, crater: 48, peaks: 50, plague: 51, epl: 53, snow: 53, deadwind: 55, silithus: 55, moonglade: 55,
+  ragefire: 13, wailingcaverns: 17, cave: 17, shadowfang: 22, blackfathom: 24, stockade: 24, gnomeregan: 29, razorfenkraul: 29, scarletgraveyard: 28, scarletlibrary: 33, scarletarmoury: 35, scarletcathedral: 36,
+  razorfendowns: 37, uldaman: 41, zulfarak: 44, maraudon: 46, sunkentemple: 50, blackrockdepths: 52, lowerblackrock: 55, upperblackrock: 57, diremauleast: 55, diremaulwest: 57, diremaulnorth: 57,
+  crypt: 58, stratholmeliving: 58, stratholmedead: 58,
+};
 
 
 /** Paths are the player's (Steve, 2026-12-17): no mob stands, rises or paces within `clear` m of a road as drawn (each
@@ -127,7 +119,7 @@ export const ROAD = { r: 0.85, clear: 1.5 };
  *  zone's easiest tier. */
 export const WAY_IN = { reach: 30 };
 export const WANDER = { radius: 7, near: 0.35, speed: 1.1, wait: 2.5, waitMore: 5 }; // (each walk goes to a spot `near`..1 × radius from home)
-/** WoW's mob areas (Steve, 2026-12-16): each kind wanders alone, `count` to an area (a chunk), at least `gap` m apart where
+/** WoW's mob areas (Steve, 2026-12-16): each kind wanders alone, `count` to an area (a map's pocket), at least `gap` m apart where
  *  there's room, within `reach` m of the area's camp spots; none within `lair` m of the boss's lair.
  *  One that notices you or is hit brings any of its area within `link` m (WoW's social pull: two that wandered close
  *  come together). They pace further about their spot than a camp's (`wander`). A lone one cleared drops a green `loot` ×
@@ -531,7 +523,7 @@ export type EnemyType = 'sailback' | 'deadfurbolg' | 'frostsaber' | 'blackflamec
   | 'cryptfiend'
   | 'voidwalker' | 'harvestgolem' | 'harvestwatcher' | 'troll' | 'trollaxe' | 'trollhexer' | 'foresttroll' | 'foresttrollaxe' | 'sandtroll' | 'sandtrollhexer' | 'matriarch' | 'nightwarden' | 'tyrantking' | 'foresttrollhexer' | 'warlord' | 'jadelord' | 'owlbeast' | 'tarbeast' | 'bogbeast' | 'hyena' | 'tauren' | 'taurencaster' | 'furbolg' | 'furbolgshaman' | 'bear' | 'lion' | 'lioness' | 'gryphon' | 'tiger' | 'hippogryph' | 'worg' | 'worgen' | 'worgencaster' | 'felhound' | 'scorpid' | 'serpent' | 'silithid' | 'silithidreaver' | 'silithidwasp' | 'crab' | 'turtle' | 'makrura' | 'makrurabrute' | 'crocolisk' | 'basilisk' | 'kodo' | 'thunderlizard' | 'airelemental' | 'waterelemental' | 'rockelemental' | 'giant' | 'satyr' | 'satyrcaster' | 'satyrrogue' | 'banshee' | 'apparition' | 'dryad' | 'dryadthorn' | 'moonkin' | 'moonkincaster' | 'panther' | 'gargoyle' | 'gorilla' | 'silverback' | 'succubus' | 'felguard' | 'mossflayer' | 'mosscannibal' | 'icetroll' | 'icetrollhexer' | 'crusader' | 'inquisitor' | 'buccaneer' | 'magus';
 
-/** Wild animals that leave you be until you attack them (or one of their camp): Alderwood's boars, foxes, stags and tallgrass striders, and the
+/** Wild animals that leave you be until you attack them (or one of their camp): Elwin Forest's boars, foxes, stags and tallgrass striders, and the
  *  jungle's plant-eating dinosaurs. The others (wolves, bulls, raptors, the devilsaur and the rest) come for you as
  *  soon as they notice you. */
 export const PASSIVE: EnemyType[] = ['boar', 'giant', 'faerie', 'crab', 'kodo', 'fox', 'stag', 'strider', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'];
@@ -656,7 +648,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   bat: { hp: 80, radius: 0.5, speed: 4.6, windup: 0.7, active: 0.08, recover: 0.45, cooldown: 1.1, reach: 1.5, damage: 7, arc: 1.4, poise: false, knockScale: 1.3, spawn: 0.5, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.5, clipTo: 1.0 },
   nightwing: { hp: 240, radius: 0.7, speed: 4.0, windup: 0.9, active: 0.1, recover: 0.6, cooldown: 1.5, reach: 1.9, damage: 15, arc: 1.5, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.0, clipImpact: 0.5, clipTo: 1.0 },
   // The goblins' heavy, the crew's hired muscle in iron with a spiked mace and a buckler (the brute's job up top).
-  // The Highbough Wilds' treants (scripts/blender/treant.py, a smooth walking tree on KayKit's Barbarian rig), as Classic's Warpwood
+  // Ferallas' treants (scripts/blender/treant.py, a smooth walking tree on KayKit's Barbarian rig), as Classic's Warpwood
   // treants of Dire Maul, Feralas's Wandering Forest Walkers and Felwood's Irontree Stompers: the Oldbough Stomper, slow and
   // heavy, a long clawed swipe; the Oldbough Tangler (violet leaves, vines round its arms) keeps back and hurls green bolts
   // of the wild. Both barely moved by knockback; can't be interrupted.
@@ -760,7 +752,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // Their earth-casters (scripts/blender/trogg_caster.py, on the trogg): Gravelback Geomancers, slate-blue, in a hide
   // mantle, a rough stone in the fist; keep back and hurl rocks.
   troggcaster: { hp: 105, radius: 0.5, speed: 3.0, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 13, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'rock', speed: 9, range: 9 } },
-  // The Highbough Wilds' gnolls (built in Blender on KayKit's Barbarian, scripts/blender/gnoll.py): hunched hyena-men in packs.
+  // Ferallas' gnolls (built in Blender on KayKit's Barbarian, scripts/blender/gnoll.py): hunched hyena-men in packs.
   // Scavengers: a crude cleaver brought down overhead (the one-handed chop), a little tougher than a kobold.
   orccaster: { hp: 125, radius: 0.5, speed: 2.9, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 15, arc: 1, poise: false, knockScale: 0.95, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'shadow', speed: 9, range: 9 } },
   gnoll: { hp: 110, radius: 0.45, speed: 3.6, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.3, reach: 1.5, damage: 10, arc: 1.3, poise: false, knockScale: 1.0, spawn: 0.5, hurt: 0.4, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
@@ -790,7 +782,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // Mirejaw Crocolisk, as the six-legged crocolisks of the Wetlands, Stranglethorn and Dustwallow. Long, low and
   // tough; slow on land, the long snout lunges and snaps (a long reach). Can't be interrupted.
   crocolisk: { hp: 210, radius: 0.6, speed: 3.3, windup: 0.9, active: 0.08, recover: 0.65, cooldown: 1.35, reach: 1.9, damage: 14, arc: 1.1, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
-  // The Ridgesail Basker (scripts/blender/sailback.py, the crocolisk's road on the dragon kit): Emberfern Crater's
+  // The Ridgesail Basker (scripts/blender/sailback.py, the crocolisk's road on the dragon kit): Un'Gora Crater's
   // sail-backed lizards, as Un'Goro's diemetradons. Squat on four legs under a tall red sail, tusked; bites.
   sailback: { hp: 250, radius: 0.75, speed: 3.0, windup: 0.9, active: 0.08, recover: 0.65, cooldown: 1.35, reach: 1.9, damage: 15, arc: 1.1, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   // Crabs (scripts/blender/crab.py, a new body on Quaternius's spider rig): the pirate cove's Saltshell Crawler, as
@@ -861,7 +853,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   hyena: { hp: 130, radius: 0.45, speed: 5.2, windup: 0.65, active: 0.08, recover: 0.45, cooldown: 1.05, reach: 1.45, damage: 9, arc: 1.5, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.38, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   tiger: { hp: 190, radius: 0.6, speed: 4.8, windup: 0.75, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.8, damage: 13, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   frostsaber: { hp: 190, radius: 0.6, speed: 4.8, windup: 0.75, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.8, damage: 13, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
-  // The jungle's gorillas (2026-12-15, Steve: WoW-style gorillas; Classic Stranglethorn's Mistvale gorillas, Feralas's
+  // The jungle's gorillas (2026-12-15, Steve: WoW-style gorillas; Classic Stranglethorn's Ashen Vale gorillas, Feralas's
   // Groddoc apes and Un'Goro's): scripts/blender/gorilla.py on KayKit's Barbarian rig. The Mosscrest Gorilla throws big
   // punches; the Mosscrest Silverback, an elder, brings both fists down in a slow, crushing smash and finishes it.
   gorilla: { hp: 240, radius: 0.5, speed: 3.6, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.6, damage: 15, arc: 1.5, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.35, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.2 },
@@ -976,7 +968,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // in ones and twos: slow, a two-armed clawing slam; hitting it interrupts it.
   // The moss flayer (Steve, 2026-12-16: "the Warpwood moss flayers... a large elemental"; Classic's bog beasts, as Dire
   // Maul's Warpwood Moss Flayers): the tar beast's body plated in crimson bark (tarbeast.py, FORM=flayer), drawn bigger;
-  // in the Highbough Wilds' treant groves. A slow, heavy two-handed slam, staggers only when it means to.
+  // in Ferallas' treant groves. A slow, heavy two-handed slam, staggers only when it means to.
   bogbeast: { hp: 520, radius: 0.65, speed: 2.4, windup: 1.3, active: 0.1, recover: 0.85, cooldown: 1.9, reach: 1.8, damage: 25, arc: 1.7, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   tarbeast: { hp: 260, radius: 0.8, speed: 2.4, windup: 1.1, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.0, damage: 16, arc: 1.6, poise: false, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   fencreeper: { hp: 260, radius: 0.8, speed: 2.4, windup: 1.1, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.0, damage: 16, arc: 1.6, poise: false, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
@@ -1017,14 +1009,14 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   sandtroll: { hp: 150, radius: 0.48, speed: 3.8, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 2.2, damage: 13, arc: 0.9, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: '2H_Melee_Attack_Stab', clipFrom: 0.15, clipImpact: 0.45, clipTo: 0.95 },
   foresttrollhexer: { hp: 120, radius: 0.48, speed: 3.0, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 15, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'hex', speed: 9, range: 9 } },
   sandtrollhexer: { hp: 120, radius: 0.48, speed: 3.0, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 16, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'hex', speed: 9, range: 9 } },
-  // The Icetusk, Dun Khaldar's ice trolls (Frostmane): headhunters with spears, seers throwing bolts of frost.
+  // The Icetusk, Winterspring Vale's ice trolls (Frostmane): headhunters with spears, seers throwing bolts of frost.
   icetroll: { hp: 150, radius: 0.48, speed: 3.7, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 2.2, damage: 13, arc: 0.9, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: '2H_Melee_Attack_Stab', clipFrom: 0.15, clipImpact: 0.45, clipTo: 0.95 },
   icetrollhexer: { hp: 120, radius: 0.48, speed: 3.0, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 15, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'waterbolt', speed: 9, range: 9 } },
-  // The Crimson Oath, the Blighted Marches' zealot crusaders (the Scarlet Crusade): crusaders with longswords,
+  // The Crimson Oath, the West Plaguelands' zealot crusaders (the Scarlet Crusade): crusaders with longswords,
   // inquisitors throwing holy fire.
   crusader: { hp: 130, radius: 0.42, speed: 3.6, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.1, reach: 1.4, damage: 11, arc: 1.6, poise: false, knockScale: 1.0, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   inquisitor: { hp: 100, radius: 0.42, speed: 3.2, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 14, arc: 1, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 10, range: 9 } },
-  // The Redwake, the Sorrowtide Coast's pirates (the Bloodsail Buccaneers): buccaneers with cutlasses, magi throwing
+  // The Redwake, Azhara's pirates (the Bloodsail Buccaneers): buccaneers with cutlasses, magi throwing
   // bolts of brine.
   buccaneer: { hp: 110, radius: 0.42, speed: 3.8, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.4, damage: 10, arc: 1.6, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   magus: { hp: 95, radius: 0.42, speed: 3.2, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 13, arc: 1, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'waterbolt', speed: 10, range: 9 } },
@@ -1049,7 +1041,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   // hits hard but turns slowly (a narrow arc): step aside and it misses.
   warlord: { hp: 1300, radius: 0.85, speed: 3.4, windup: 1.15, active: 0.1, recover: 0.75, cooldown: 1.4, reach: 3.4, damage: 30, arc: 0.7, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: '2H_Melee_Attack_Stab', clipFrom: 0.15, clipImpact: 0.45, clipTo: 0.95 },
   nightwarden: { hp: 1250, radius: 0.85, speed: 3.6, windup: 1.05, active: 0.1, recover: 0.7, cooldown: 1.3, reach: 3.2, damage: 27, arc: 1.8, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: '1H_Melee_Attack_Slice_Diagonal', clipFrom: 0.1, clipImpact: 0.45, clipTo: 1.0 },
-  // The Jadeblight Weald's boss (2026-12-16): the Jadefire Lord, the satyrs' lord, a Shadehorn Ravager drawn 3.8 m tall:
+  // Fellwood's boss (2026-12-16): the Jadefire Lord, the satyrs' lord, a Shadehorn Ravager drawn 3.8 m tall:
   // both claws raked through a wide arc, slow to wind up and hard to stop.
   jadelord: { hp: 1300, radius: 0.85, speed: 3.7, windup: 1.0, active: 0.1, recover: 0.65, cooldown: 1.25, reach: 3.0, damage: 28, arc: 2.0, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Dualwield_Melee_Attack_Slice', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
   hag: { hp: 1050, radius: 0.8, speed: 2.4, windup: 0.9, active: 0.05, recover: 0.5, cooldown: 1.2, reach: 1.6, damage: 20, arc: 1, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Shoot_OneHanded', clipFrom: 0, clipImpact: 0.3, clipTo: 0.54, ranged: { shot: 'fireball', speed: 10, range: 8 } },
@@ -1260,7 +1252,7 @@ export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; f
   bat: { name: 'Bat', model: 'bat', from: ['bat', 'nightwing'], height: 1.2, radius: 0.45, hp: 0.85, damage: 1, speed: 1.2, taken: 1, trait: 'On the wing: each bite catches another nearby for half' },
   // The Warlock's demons (summoned at his Shadowed Hall, not tamed: `from` is empty), each answering him from its
   // `level`, as WoW's: the Imp first, then the Voidwalker, the Succubus and the Felhunter (Steve, 2026-12-17). Drawn
-  // as the mobs of theirs in the Jadeblight Weald.
+  // as the mobs of theirs in Fellwood.
   imp: { name: 'Imp', model: 'imp', from: [], height: 0.8, radius: 0.4, hp: 0.7, damage: 1.15, speed: 1.1, taken: 1, trait: 'Throws firebolts from range; never draws enemies off you', demon: true, level: 1, ranged: 8 },
   // The Shaman's Searing Totem: planted where he fights (it never moves; out of a fight it's at his side again), throwing
   // fire at his target within its reach; nothing fights it. Drawn as the red canyons' totem.

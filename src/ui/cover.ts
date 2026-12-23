@@ -276,7 +276,7 @@ const merge = (ps: Piece[]): Piece => ({ pos: ps.flatMap(p => p.pos), nrm: ps.fl
  *  average (patchy: thick in drifts, thin between), and which pieces come in clusters (flowers in drifts). */
 interface Cover { pieces: Record<string, (v: number) => Piece>; weights: Record<string, number>; perCell: number; cluster?: string[] }
 const COVER: Partial<Record<string, Cover>> = {
-  // Highbough (Feralas): lush grass, big ferns, moss and clover under the trees, the odd flower, pebble, twig, fallen leaves and red toadstool.
+  // Ferallas (Feralas): lush grass, big ferns, moss and clover under the trees, the odd flower, pebble, twig, fallen leaves and red toadstool.
   forest: {
     pieces: { grass: v => grass(v, 11, 0.5, '#12300f', '#3f7a2a'), tall: v => grass(v + 9, 14, 0.75, '#102c0e', '#4a8430', 0.28),
       fern: v => fern(v, 7, 0.7, '#0e300e', '#3a7426'), bigfern: v => fern(v + 5, 9, 1.2, '#0c2c0c', '#357022'), clover: v => rosette(v, 4, 0.08, '#2a5c20', '#66a83e'),
@@ -315,7 +315,7 @@ const COVER: Partial<Record<string, Cover>> = {
     weights: { grass: 4, tall: 2, fern: 2.4, red: 0.6, orange: 0.5, pebbles: 0.8, moss: 0.8 },
     perCell: 8, cluster: ['red', 'orange', 'fern'],
   },
-  // The Jadeblight Weald: sickly olive grass, black twigs and ash-grey leaf litter, fel-green toadstools and flowers glowing.
+  // Fellwood: sickly olive grass, black twigs and ash-grey leaf litter, fel-green toadstools and flowers glowing.
   felwood: {
     pieces: { grass: v => grass(v, 7, 0.42, '#1e2a10', '#6a7a28'), twigs: v => twigs(v, 4, 0.45, '#100e10', '#2a2628'),
       leaves: v => litter(v, 8, 0.15, ['#3a3a22', '#2a2a20', '#4a4426', '#1e2416']), felcap: v => mushrooms(v, 3, 0.14, '#7aff3a', '#c8e0a0', 0.85),
@@ -370,7 +370,7 @@ const COVER: Partial<Record<string, Cover>> = {
     weights: { grass: 5, heather: 1.6, bracken: 1.4, stones: 0.7, white: 0.4 },
     perCell: 8, cluster: ['heather', 'bracken'],
   },
-  // The Hinterlands (the Verdant Fells): a fresher, longer green than the plains, heather and bracken on the slopes, harebells
+  // The Hinterlands (the Hinterland): a fresher, longer green than the plains, heather and bracken on the slopes, harebells
   // and white daisies, grey stones.
   hinterlands: {
     pieces: { grass: v => grass(v, 11, 0.48, '#2e4a1c', '#7aa04a'), tall: v => grass(v + 5, 13, 0.66, '#34501e', '#9ab858', 0.24),
@@ -470,7 +470,7 @@ export function coverIn(seed: number, z: Zone, cx: number, cz: number): Placed[]
   if (z.siteClear?.has(k) || z.siteCells.has(k)) return out;
   const dg = dungeonAt(z, mid), kind = dg ? (dg.farm?.cells.has(k) && COVER[`${dg.kind}_farm`] ? `${dg.kind}_farm` : dg.alt?.has(k) && COVER[`${dg.kind}_alt`] ? `${dg.kind}_alt` : dg.kind) : 'forest', C = COVER[kind];
   if (!C) return out;
-  if (dg && (!dg.open.has(k) || dg.lava.has(k) || dg.built.has(k) || dg.road?.has(k) || dg.bridges?.some(b => b.cells.includes(k)))) return out; // (nor on a chunked zone's roads and bridges)
+  if (dg && (!dg.open.has(k) || dg.lava.has(k) || dg.built.has(k) || dg.road?.has(k))) return out; // (nor on a zone's roads)
   let n = 0;
   const r = () => hash(seed, cx, cz, n++);
   if (dg?.water.has(k)) {

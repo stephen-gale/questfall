@@ -1,5 +1,5 @@
 // Draw only what's on the screen (Steve, 2026-12-23: "Why is ours laggy despite being low poly?"). Measured at a camp in
-// the Alderwood, 900,000 triangles went to the GPU each frame and about 140,000 of them were in view: the whole zone's
+// the Elwin Forest, 900,000 triangles went to the GPU each frame and about 140,000 of them were in view: the whole zone's
 // ground (and the next zone's), every mob within reach on every side, and scenery in 48 m chunks drawn whole if a corner
 // showed. The high camera sees a strip about 25 m wide and 45 m long, so:
 // - the ground is cut into tiles, each left out when it's off the screen (`tiles`);

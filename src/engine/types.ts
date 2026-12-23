@@ -6,7 +6,7 @@ import type { AbilityId, RageAbility } from './tuning';
 import type { ClassId, Item, ItemKind, Kit, Style } from './loot';
 import type { Effects, Talents } from './talents';
 import type { SkillId } from './skills';
-import type { EnemyType, Ground, PetFamily } from './tuning';
+import type { EnemyType, PetFamily } from './tuning';
 
 export interface Vec { x: number; z: number }
 
@@ -59,7 +59,7 @@ export interface Flight { to: ZoneKind; leg: 0 | 1; from: Vec; end: Vec; d: numb
 
 /** A quest giver in the quest zone's settlement: the quest they offer (!), the one you've taken from them (a grey ? till
  *  it's done, then a gold ? to hand it in), or nothing more once it's handed in ('turned'). */
-export interface Giver { quest: QuestId; have: number; need?: number; /* (how many it asks, fixed as it's taken, whatever levels follow: Steve 2026-12-23) */ status: 'offer' | 'taken' | 'done' | 'turned'; at?: number; where: ZoneKind; step?: number; rewards?: Item[]; dest?: MarkKind; prev?: QuestId; intro?: true } // (intro: a new character's first giver, in Lionsford: their boars, then the visit to the class trainer) // (dest: an errand taken, handed in to whoever's out at that landmark (every quest is offered in the settlement). prev: the quest before this one in their chain)
+export interface Giver { quest: QuestId; have: number; need?: number; /* (how many it asks, fixed as it's taken, whatever levels follow: Steve 2026-12-23) */ status: 'offer' | 'taken' | 'done' | 'turned'; at?: number; where: ZoneKind; step?: number; rewards?: Item[]; dest?: MarkKind; prev?: QuestId; intro?: true } // (intro: a new character's first giver, in Goldenshire: their boars, then the visit to the class trainer) // (dest: an errand taken, handed in to whoever's out at that landmark (every quest is offered in the settlement). prev: the quest before this one in their chain)
 /** A thing in the world for a gather or use quest (a crate to pick up, a tent to burn): laid out for the layout you're in. */
 export interface QuestNode { id: number; quest: QuestId; pos: Vec; done?: boolean } // (step: which of their follow-ups this is, from 1 (CHAIN.steps in all). rewards: the items on offer for it, one picked on handing it in) // (at: which of the settlement's giver spots they stand at. where: the zone it's in, whose mobs count: the quest zone)
 
@@ -109,7 +109,7 @@ export type Phase = 'fight' | 'dead' | 'ghost'; // (a run goes on, quest after q
 export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string }; down?: Record<number, number> } // rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies); down: its killed enemies by slot, and seconds till each comes back (CAMP.respawn, wherever you are)
 
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
-export interface Recent { zones: Ground[]; quests: QuestId[]; been?: Ground[]; done?: Partial<Record<Ground, number>>; paths?: Ground[]; explored?: Partial<Record<Ground, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Lionsford, Alderwood's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); explored: each zone's places (`placesOf`) found, kept for good // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
+export interface Recent { zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldenshire, Elwin Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
 
 export interface State {
   tick: number; seed: number; worldSeed: number; townSeed: number; // (worldSeed: the zone you're in; townSeed: your town's, kept from run to run)

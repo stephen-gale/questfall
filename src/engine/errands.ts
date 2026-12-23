@@ -91,8 +91,8 @@ export function layNodes(seed: number, q: QuestDef, n: number, avoid: Vec[], rs:
       const c = camps[(out.length + Math.floor(tries / 10)) % camps.length], a = r() * 6.28, d = NODE.ring[0] + r() * (NODE.ring[1] - NODE.ring[0]);
       p = { x: c.x + Math.cos(a) * d, z: c.z + Math.sin(a) * d };
     } else {
-      const pl = places[Math.floor(r() * places.length)];
-      p = { x: pl.x0 + 6 + r() * (pl.x1 - pl.x0 - 12), z: pl.z0 + 6 + r() * (pl.z1 - pl.z0 - 12) };
+      const pl = places[Math.floor(r() * places.length)], a = r() * 6.28, d = 6 + r() * NODE.open;
+      p = { x: pl.x + Math.cos(a) * d, z: pl.z + Math.sin(a) * d };
       if (z.camps.some(c => Math.hypot(c.x - p.x, c.z - p.z) < NODE.campGap)) continue; // (herbs grow away from the camps)
     }
     if (ok(p)) { out.push(p); taken.push(p); }
