@@ -192,6 +192,13 @@ const DRAGONSPAWN = new Set<EnemyType>(['dragonspawn', 'wyrmkin', 'scalebane']),
 let flight: Flight = 'green';
 /** The kinds that wear one coat a zone, as WoW's: the first is the model's own, worn wherever `in` names no other. */
 const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<string, number> }>> = {
+  windroc: { coats: ['windroc', 'windroc_kaliri'], in: { terokkar: 1 } }, // (the Kaliri)
+  talbuk: { coats: ['talbuk', 'talbuk_tan'], in: { bladesedge: 1, netherstorm: 1 } },
+  ravager: { coats: ['ravager', 'ravager_dark'], in: { bladesedge: 1 } },
+  warpstalker: { coats: ['warpstalker', 'warpstalker_red'], in: { terokkar: 1 } }, // (the Forest Stalkers)
+  bloodelf: { coats: ['bloodelf', 'bloodelf_green'], in: { shadowmoon: 1 } }, // (the Eclipsion)
+  bloodelfcaster: { coats: ['bloodelfcaster', 'bloodelfcaster_green'], in: { shadowmoon: 1 } }, // (the Eclipsion)
+  netherdrake: { coats: ['netherdrake', 'netherdrake_black'], in: { shadowmoon: 1 } }, // (the Netherwing)
   borer: { coats: ['borer', 'borer_red', 'borer_teal', 'borer_green'], in: { ragefire: 1, sunkentemple: 2, desolace: 3 } }, // (Earthborers, Murk Worms, Rock Borers)
   threshadon: { coats: ['threshadon', 'threshadon_murk', 'threshadon_green'], in: { dustwallow: 1, lochmodan: 2 } }, // (the Murk Threshers, the Loch's)
   scarab: { coats: ['scarab', 'scarab_spire'], in: { lowerblackrock: 1 } }, // (the Spire Scarabs)
@@ -230,6 +237,37 @@ const lightOf = (seed: number): DungeonKind => { const z = zone(seed); return z.
 
 type Ways = { idle: string; run: string; hurt: string; stun: string; death: string; spawn?: string; walk?: string; runScale: number };
 const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType>, Ways> = {
+  felorc: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
+  felorccaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
+  bloodelf: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  bloodelfcaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  demonhunter: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.15 },
+  arakkoa: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  arakkoamage: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  ethereal: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  etherealcaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.95 },
+  broken: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
+  brokenseer: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
+  ganarg: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.2 },
+  moarg: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
+  terrorfiend: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
+  voidwraith: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
+  rockflayer: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
+  fungalgiant: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.6 },
+  colossus: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.6 },
+  ravager: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
+  helboar: { idle: 'Idle', run: 'Gallop', walk: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
+  clefthoof: { idle: 'Idle', run: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.5 },
+  talbuk: { idle: 'Idle', run: 'Gallop', walk: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
+  elekk: { idle: 'Idle', run: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.5 },
+  windroc: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
+  warpstalker: { idle: 'Idle', run: 'Gallop', walk: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.7 },
+  netherray: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
+  netherdrake: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.6 },
+  sporebat: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
+  marshstrider: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 },
+  moth: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
+  hydra: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.6 },
   magnataur: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
   nerubian: { idle: 'Nerubian_Idle', run: 'Nerubian_Walk', hurt: 'Nerubian_Hit', stun: 'Nerubian_Hit', death: 'Nerubian_Death', runScale: 0.8 },
   geist: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.25 },

@@ -4,7 +4,7 @@
 # rust, two horns swept back off the skull with a pair of cheek horns under them, a row of spikes down the neck and
 # back, and the tail ending in a spiked club. Glowing yellow eyes.
 #
-#   python scripts/blender/drake.py <out dir> [variant]      (variant: black, blue; the default is red)
+#   python scripts/blender/drake.py <out dir> [variant]      (variant: black, blue, nether; the default is red)
 #
 # Writes <out>/drake.glb (Idle, Run, Bite, Hit, Death), <out>/drake.blend and <out>/Drake_texture.png.
 import sys, os
@@ -67,8 +67,17 @@ PALETTES = {
                  belly_d=rgb(130, 160, 200), mem=rgb(210, 220, 246), mem_l=rgb(244, 248, 255), mem_d=rgb(60, 80, 160),
                  horn=rgb(236, 230, 210), horn_d=rgb(40, 50, 90), horn_l=rgb(255, 255, 240), tooth=rgb(250, 250, 240),
                  tooth_d=rgb(190, 190, 170), spike=rgb(150, 200, 255), spike_d=rgb(24, 40, 110), mouth=rgb(60, 14, 30)),
+    # The nether drakes (Netherstorm's, Blade's Edge's and Shadowmoon's): teal shot with violet, a fan of tall horns.
+    'nether': dict(main=rgb(26, 118, 132), light=rgb(92, 206, 204), dark=rgb(34, 26, 82), belly=rgb(150, 232, 224),
+                   belly_d=rgb(70, 110, 160), mem=rgb(118, 78, 190), mem_l=rgb(196, 150, 240), mem_d=rgb(40, 24, 96),
+                   horn=rgb(150, 220, 226), horn_d=rgb(50, 34, 104), horn_l=rgb(230, 255, 250), tooth=rgb(236, 250, 250),
+                   tooth_d=rgb(150, 180, 200), spike=rgb(140, 236, 240), spike_d=rgb(60, 36, 130), mouth=rgb(60, 20, 80)),
 }
-EYES = {'red': (1.0, 0.82, 0.18), 'black': (1.0, 0.55, 0.08), 'blue': (0.55, 0.95, 1.0)}
+if VARIANT == 'nether':       # the crest: horns fanned up and back off the skull, tall blades down the neck and shoulders
+    F['horns'] = [((0.06, 0.07, 0.19), (-0.62, 0.12, 0.95), 0.085, (0.1, 0, 0.1)), ((0.0, 0.15, 0.14), (-0.85, 0.34, 0.62), 0.07, (0, 0, 0.1)), ((-0.02, 0.2, 0.04), (-0.8, 0.5, 0.2), 0.055, None),
+                  ((0.02, 0.21, -0.06), (-0.5, 0.42, -0.2), 0.045, None), ((0.85, 0.0, 0.12), (0.05, 0.0, 0.26), 0.045, None)]
+    F['spikes'] = [(0.2 + 0.034 * i, 0.16 + 0.3 * max(0, 1 - abs(i - 17) / 9), 0.075) for i in range(23)]; F['club'] = [(0.03, 0.4, 0.05, (-50, 0, 50, 180)), (0.09, 0.3, 0.045, (-75, -25, 25, 75))]
+EYES = {'red': (1.0, 0.82, 0.18), 'black': (1.0, 0.55, 0.08), 'blue': (0.55, 0.95, 1.0), 'nether': (0.8, 1.0, 1.0)}
 A = dict(size=1.0, wing_spread=0, wing_fold=0.12, wing_sweep=0, run_flap=30, jaw_open=35, bite_flare=15, death_drop=0.5)
 
 if __name__ == '__main__':

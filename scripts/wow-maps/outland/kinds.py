@@ -16,7 +16,8 @@ K=[
  (r'(shattered hand|bleeding hollow|bonechewer).*(warlock|mage|necrolyte|evoker|shaman|tormentor|neophyte)|felblood','felorccaster'),(r'shadowmoon (zealot|darkweaver|chosen|harbinger)|sunfury warlock x','felorccaster'),
  (r'bleeding hollow worg|dire wolf|dark worg|battle worg|timber worg','worg'),(r'shattered hand|bleeding hollow|bonechewer|shadowmoon (slayer|scout)|warbringer','felorc'),
  (r'dragonmaw.*(shaman|subjugator|ascendant)','orccaster'),(r'dragonmaw','orc'),
- (r'(murkblood|vir.aani|wrekt|dreghood|ashtongue|umbrafen|feralfen|daggerfen|windyreed).*(shaman|seer|oracle|mystic|druid|arcanist|putrifier|witchdoctor|handler)','lostone'),(r'murkblood|vir.aani|wrekt|dreghood|ashtongue|umbrafen|feralfen|daggerfen|windyreed|mana-debt','lostone'),
+ (r'(murkblood|vir.aani|dreghood|ashtongue|wrekt).*(shaman|seer|oracle|mystic|druid|arcanist|putrifier|witchdoctor|handler)','brokenseer'),(r'murkblood|vir.aani|dreghood|ashtongue|wrekt','broken'),
+ (r'(umbrafen|feralfen|daggerfen|windyreed).*(shaman|seer|oracle|mystic|druid|arcanist|putrifier|witchdoctor|handler)','lostone'),(r'murkblood|vir.aani|wrekt|dreghood|ashtongue|umbrafen|feralfen|daggerfen|windyreed|mana-debt','lostone'),
  (r'(firewing|sunfury|eclipsion).*(warder|magister|nethermancer|warp|arcanist|spellbinder|archmage|conjurer|geologist|researcher|arch mage|astromancer|summoner|flamekeeper|eradicator|bloodwarder)','bloodelfcaster'),(r'firewing|sunfury|eclipsion|seasoned magister','bloodelf'),(r'dragonhawk','dragonhawk'),
  (r'(ethereal|ethereum|zaxxis|bash.ir|razaani|unbound|nexus).*(nethermancer|arcanist|nullifier|nexus|archon|researcher)','etherealcaster'),(r'ethereal|ethereum|zaxxis|bash.ir|razaani|ethereum','ethereal'),
  (r'(ango.rosh|boulderfist|warmaul|gordunni|bladespire|bloodmaul|boulder.mok|dullgrom).*(shaman|mage|mystic|warlock|souleater|elementalist|geomancer|battlemage)','ogremage'),(r'ango.rosh|boulderfist|warmaul|gordunni|bladespire (brute|crusher|enforcer|cook)|bloodmaul|boulder.mok|dullgrom|crippler','ogre'),
@@ -45,16 +46,14 @@ def kind(n,c):
             return k
     return None
 # How they stand in till they're built: a kind of ours that isn't in the game yet falls to the nearest that is.
-UNTIL=dict(arakkoa='harpy',arakkoamage='harpycaster',felorc='orc',felorccaster='orccaster',ravager='silithidreaver',helboar='plagueboar',sporebat='bat',fungalgiant='bogbeast',marshstrider='strider',clefthoof='rhino',talbuk='stag',elekk='kodo',windroc='vulture',
- warpstalker='sailback',netherray='windserpent',netherdrake='drake',ethereal='arcaneelemental',etherealcaster='apparition',bloodelf='nightelf',bloodelfcaster='nightelfdruid',ganarg='gnome',moarg='abomination',felreaver='wargolem',rockflayer='gorilla',dragonhawk='windserpent',
- voidwraith='voidwalker',demonhunter='satyrrogue',terrorfiend='felhound',moth='faerie',colossus='giant',hydra='threshadon')
+UNTIL=dict(dragonhawk='windroc')
 EXTRA={}
 WOW=dict(hellfire='Hellfire Peninsula',zangarmarsh='Zangarmarsh',terokkar='Terokkar Forest',nagrand='Nagrand',bladesedge="Blade's Edge Mountains",netherstorm='Netherstorm',shadowmoon='Shadowmoon Valley')
 # What each zone is known for, placed first: the spawn tables' crowds would else push out the thinly spread beasts.
 ICON=dict(hellfire=['felorc','felorccaster','helboar','ravager','felguard','voidwalker','ganarg','windroc','arakkoa','colossus'],zangarmarsh=['sporebat','fungalgiant','marshstrider','naga','nagacaster','lostone','ogre','hydra','silithidwasp','makrura'],
- terokkar=['arakkoa','arakkoamage','warpstalker','worg','spiderlurker','bloodelfcaster','ethereal','moth','windroc','apparition'],nagrand=['talbuk','clefthoof','elekk','windroc','ogre','lostone','voidwalker','rockelemental','waterelemental','pactwarlock'],
- bladesedge=['ogre','ogremage','rockflayer','arakkoa','netherray','netherdrake','felguard','ravager','moth','ethereal'],netherstorm=['bloodelf','bloodelfcaster','ethereal','warpstalker','felhound','voidwraith','netherray','lasher','arcaneelemental','ganarg'],
- shadowmoon=['felorc','bloodelf','helboar','demonhunter','naga','lostone','netherdrake','orc','sailback','rockflayer','felguard','infernal'])
+ terokkar=['arakkoa','arakkoamage','warpstalker','worg','spiderlurker','bloodelfcaster','ethereal','moth','windroc','apparition'],nagrand=['talbuk','clefthoof','elekk','windroc','ogre','broken','brokenseer','voidwalker','rockelemental','waterelemental','pactwarlock'],
+ bladesedge=['ogre','ogremage','rockflayer','arakkoa','netherray','netherdrake','felguard','ravager','moth','terrorfiend'],netherstorm=['bloodelf','terrorfiend','bloodelfcaster','ethereal','warpstalker','felhound','voidwraith','netherray','lasher','arcaneelemental','ganarg'],
+ shadowmoon=['felorc','bloodelf','helboar','demonhunter','naga','broken','brokenseer','netherdrake','orc','sailback','rockflayer','felguard','infernal'])
 # Where each guardian waits (map %): the reaver's round, the bog, Skettis's lake, the ogres' hill, Gruul's sons' valley, Manaforge Ultris's heights, the Black Temple's gate.
 LAIR=dict(hellfire=(62,36),zangarmarsh=(84,42),terokkar=(74,84),nagrand=(33,22),bladesedge=(62,20),netherstorm=(70,46),shadowmoon=(66,42))
 # Where each zone lies in the world (WORLD_AT's scale, src/engine/maps/index.ts): through the Dark Portal, east of the old continents.

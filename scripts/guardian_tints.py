@@ -213,6 +213,28 @@ COATS = {
     'alzzin': ('satyr', [
         (dict(hue=(345, 9), sat=(.45, 1)), ['0e2014', '2e5638', '5e8a5c', '9cb88c'], 1.15),
         (dict(hue=(10, 50), sat=(.35, 1)), ['240c04', '7a3410', 'c4661e', 'f0a458'], 1.25)]),
+    # Outland's guardians on its mobs' bodies: Boglash glowing white and indigo, Terokk black-plumed with a violet crest.
+    'boglash': ('marshstrider', [
+        (dict(hue=(165, 215), sat=(.15, 1)), ['0c1440', '2c54a8', '70c8f0', 'f0ffff'], 1.15)]),
+    'terokk': ('arakkoa', [
+        (dict(hue=(85, 185), sat=(.15, 1)), ['08060e', '1e1830', '40345c', '7c6ca0'], 1.1),
+        (dict(hue=(10, 45), sat=(.6, 1), val=(.4, 1)), ['2c1060', '7838d0', 'c890ff', 'f0dcff'], 1)]),
+    # Outland's hydras (Aku'mei's body) in marsh green, and its mobs' other coats, one a zone as WoW's.
+    'hydra': ('akumei', [
+        (dict(hue=(5, 45), sat=(.55, 1), val=(.3, 1)), ['3c2c08', '947018', 'd8b838', 'f4e890'], 1),
+        (dict(sat=(0, 1)), ['0c1c10', '2c5230', '5c8c4c', 'a8c878'], 1)]),
+    'windroc_kaliri': ('windroc', [(dict(hue=(10, 42), sat=(.3, 1), val=(0, .85)), ['080a16', '1c2444', '3c4c80', '8c9cc8'], 1.15)]),
+    'talbuk_tan': ('talbuk', [(dict(hue=(225, 300), sat=(.1, 1), val=(.2, 1)), ['2c1a10', '7c5030', 'bc8854', 'e8c898'], 1.1)]),
+    'ravager_dark': ('ravager', [
+        (dict(hue=(340, 25), sat=(.3, 1)), ['0c0a18', '2c2448', '564878', '9484b4'], 1.15)]),
+    'warpstalker_red': ('warpstalker', [
+        (dict(hue=(185, 218), sat=(.2, 1), val=(.38, 1)), ['400a0c', '902420', 'c84c34', 'f0a070'], 1),
+        (dict(hue=(205, 245), sat=(.3, 1), val=(0, .5)), ['503808', 'b08418', 'e8c040', 'fce890'], 1.8)]),
+    'bloodelf_green': ('bloodelf', [(dict(hue=(338, 14), sat=(.62, 1)), ['04180e', '0c4a30', '208058', '70c494'], 1.05)]),
+    'bloodelfcaster_green': ('bloodelfcaster', [(dict(hue=(338, 12), sat=(.72, 1)), ['04180e', '0c4a30', '208058', '70c494'], 1.05)]),
+    'netherdrake_black': ('netherdrake', [
+        (dict(hue=(165, 215), sat=(.1, 1)), ['0c0c08', '2c2c1c', '6c6430', 'd8c070'], 1.05),
+        (dict(hue=(215, 290), sat=(.2, 1)), ['1c1008', '6c3c0c', 'd88c20', 'ffd070'], 1)]),
     # Northrend's ordinary mobs who share a body with an older one (2026-12-23).
     # The iron dwarves: dark iron, silver beards, runes lit blue.
     'irondwarf': ('ironguard', IRON), 'ironrunner': ('firebinder', IRON),

@@ -456,23 +456,23 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'charge', name: 'Crushing Leap', look: 'earth', every: 14, time: 1, from: 6, hit: 1.2 },
     { kind: 'enrage', name: 'Berserk', look: 'blood', below: 0.25, hit: 1.3 }] },
   // Outland's (Steve, 2026-12-23). Hellfire's Fel Reaver.
-  felreaver: { zone: 'hellfire', name: 'The Fell Reaver', base: 'wargolem', escort: 'felguard', def: { hp: 1850, damage: 36, radius: 1.5, reach: 3.8, windup: 1.55, speed: 2.7 }, moves: [
+  felreaver: { zone: 'hellfire', name: 'The Fell Reaver', base: 'wargolem', escort: 'moarg', def: { hp: 1850, damage: 36, radius: 1.5, reach: 3.8, windup: 1.55, speed: 2.7 }, moves: [
     { kind: 'nova', name: 'War Stomp', look: 'earth', every: 10, time: 1.8, radius: 6.5, hit: 1.3 },
     { kind: 'bolt', name: 'Belching Smog', look: 'venom', every: 9, time: 1.8, hit: 1.3, shot: 'shadow', speed: 11 },
     { kind: 'charge', name: 'Ground Tremor', look: 'earth', every: 14, time: 1, from: 6, hit: 1.2 },
-    { kind: 'call', name: 'Siren', look: 'fire', at: [0.65, 0.35], type: 'felguard', n: 2 }] },
+    { kind: 'call', name: 'Siren', look: 'fire', at: [0.65, 0.35], type: 'ganarg', n: 3 }] },
   // Zangarmarsh's Boglash, the great marsh strider of the Dead Mire.
-  boglash: { zone: 'zangarmarsh', name: 'Boglasher', base: 'strider', escort: 'strider', def: { hp: 1550, damage: 31, radius: 1.2, reach: 3.2, windup: 1.2, speed: 3.6 }, moves: [
+  boglash: { zone: 'zangarmarsh', name: 'Boglasher', base: 'marshstrider', escort: 'sporebat', def: { hp: 1550, damage: 31, radius: 1.2, reach: 3.2, windup: 1.2, speed: 3.6 }, moves: [
     { kind: 'bolt', name: 'Chained Lightning', look: 'storm', every: 8, time: 1.8, hit: 1.4, shot: 'lightning', speed: 13 },
     { kind: 'nova', name: 'Static Field', look: 'storm', every: 12, time: 1.6, radius: 5.5, hit: 1.2 },
     { kind: 'enrage', name: 'Trample', look: 'blood', below: 0.3, hit: 1.3 }] },
   // Terokkar's Terokk, called back above Skettis.
-  terokk: { zone: 'terokkar', name: 'Terrokk', base: 'harpy', escort: 'harpycaster', def: { hp: 1600, damage: 33, radius: 0.9, reach: 2.7, windup: 1.05, speed: 4 }, moves: [
+  terokk: { zone: 'terokkar', name: 'Terrokk', base: 'arakkoa', escort: 'arakkoamage', def: { hp: 1600, damage: 33, radius: 0.9, reach: 2.7, windup: 1.05, speed: 4 }, moves: [
     { kind: 'bolt', name: 'Shadow Bolt Volley', look: 'storm', every: 9, time: 1.9, hit: 1.3, shot: 'shadow', speed: 11 },
     { kind: 'nova', name: 'Cleave', look: 'blood', every: 10, time: 1.2, radius: 4.2, hit: 1.4 },
     { kind: 'charge', name: 'Chosen One', look: 'storm', every: 13, time: 0.8, from: 5, hit: 1.2 },
     { kind: 'enrage', name: 'Divine Shield', look: 'blood', below: 0.25, hit: 1.3 },
-    { kind: 'call', name: 'Skettis, to Me!', look: 'storm', at: [0.6], type: 'harpycaster', n: 3 }] },
+    { kind: 'call', name: 'Skettis, to Me!', look: 'storm', at: [0.6], type: 'arakkoamage', n: 3 }] },
   // Nagrand's Durn the Hungerer, the gronn who walks round Oshu'gun.
   durn: { zone: 'nagrand', name: 'Durne the Hungerer', base: 'giant', escort: 'ogre', def: { hp: 1850, damage: 36, radius: 1.5, reach: 3.8, windup: 1.5, speed: 2.6 }, moves: [
     { kind: 'nova', name: 'War Stomp', look: 'earth', every: 10, time: 1.8, radius: 6.5, hit: 1.3 },
@@ -485,10 +485,10 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'enrage', name: 'Grow', look: 'earth', below: 0.4, hit: 1.3 },
     { kind: 'call', name: 'Feed Me!', look: 'blood', at: [0.65], type: 'ogre', n: 2 }] },
   // Netherstorm's Dimensius the All-Devouring.
-  dimensius: { zone: 'netherstorm', name: 'Dimensias the All-Devouring', base: 'voidwalker', escort: 'voidwalker', def: { hp: 1700, damage: 34, radius: 1.4, reach: 3.4, windup: 1.35, speed: 2.9 }, moves: [
+  dimensius: { zone: 'netherstorm', name: 'Dimensias the All-Devouring', base: 'voidwalker', escort: 'voidwraith', def: { hp: 1700, damage: 34, radius: 1.4, reach: 3.4, windup: 1.35, speed: 2.9 }, moves: [
     { kind: 'bolt', name: 'Shadow Spiral', look: 'storm', every: 8, time: 1.8, hit: 1.4, shot: 'shadow', speed: 11 },
     { kind: 'nova', name: 'Shadow Vault', look: 'storm', every: 12, time: 1.8, radius: 6, hit: 1.3 },
-    { kind: 'call', name: 'Feed on Them', look: 'storm', at: [0.75, 0.4], type: 'voidwalker', n: 3 },
+    { kind: 'call', name: 'Feed on Them', look: 'storm', at: [0.75, 0.4], type: 'voidwraith', n: 3 },
     { kind: 'heal', name: 'Devour', look: 'storm', every: 28, time: 3, below: 0.45, share: 0.07 }] },
   // Shadowmoon Valley's Doomwalker, at the Black Temple's gate.
   doomwalker: { zone: 'shadowmoon', name: 'The Doomstrider', base: 'wargolem', escort: 'infernal', def: { hp: 1950, damage: 37, radius: 1.6, reach: 4, windup: 1.6, speed: 2.7 }, moves: [
