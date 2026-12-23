@@ -51,7 +51,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - **Glowing effects** (`src/ui/glow.ts`, used by `fx.ts`): sweeps, rings, scorched ground, burning ground, all premultiplied so a colour holds over
   bright grass. `Fx.slash`/`ring`/`scorch`/`embers` throw their own light (`flashLight` in `light.ts`), so a new skill gets it by using them.
 - Installable as an app: `public/manifest.webmanifest`, icons in `public/icons/` and the home screen's logo (`public/logo.webp`), both
-  made by `python3 scripts/make-icon.py` (a sword planted in Elwin Forest grass at sunset in a gold-trimmed frame, painted like the ability icons by `scripts/blender/app_icon_concepts.py` into `art/icon-meadow.png` and `art/icon-meadow_bare.png`), so the app icon and home match, and `public/sw.js` (offline, cache
+  made by `python3 scripts/make-icon.py` (a quest scroll with the gold "!" before a blue-roofed village; its layers `art/icon-scroll.png` and `art/icon-village.png` rendered by `scripts/blender/app_icon.py`), so the app icon and home match, and `public/sw.js` (offline, cache
   first then refresh). Bump `VERSION` in `public/sw.js` when adding or removing files in `public/`; `npm run shot`
   checks it's still installable.
 - **Mounts** (2026-12-23): `src/engine/mounts.ts` (which, speed, price), `src/ui/mounts.ts` (coat, tack colours, the seat). A kind is one model with both sets of tack (`scripts/blender/mountbodies.py`, `mounts.py`; `MOBS=` build, fetched only when ridden); a new coat is an atlas (`MOUNT_COATS` in `models.ts`), a row in each `mounts.ts`, its picture (`scripts/companion_icons.py mounts`) and its place in `docs/mechanics.md`. A rare one (`from`) is a drop at level 60, never sold; the undead horse's and the Qiraji tank's bodies are in `rarebodies.py`, in the tack's colours, so they need no atlas.
@@ -63,6 +63,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - Every wild zone, and any new one, needs **at least 3 landmarks** (Steve): set pieces placed by its map (`marks`, `src/engine/landmarks.ts`,
   models by `scripts/blender/lm_*.py`); `src/engine/maps.test.ts` fails if a zone has fewer or they don't fit.
   One made of a single model is a row in `SIGHTS`; what stands where is `scripts/wow-maps/marks.txt`, put into the zones by `marks.py`, the plans redrawn by `plans.py`.
+- **Northrend and Outland** (`src/engine/maps/continents.ts`): each zone has its own scenery (`FAR_SCENERY` in `src/engine/scenery.ts`; models `lm_farland.py`, `lm_northland.py`) and its own ground, light, sky and water (`FAR_LOOK` in `src/ui/farLooks.ts`) over its shared look.
 - **Settlements** differ by zone in colours and dressing only (`src/engine/settlements.ts`), on the same houses (Steve 2026-12-23).
 - **Dungeon scenery** (Steve 2026-12-23): each dungeon has its own walls, floors, furniture and set pieces, `dg_<code>_*`: modelled in `scripts/blender/dg_*.py`
   (`dungeonkit.py <out> [prefix ...]`), made into the game's by `node scripts/dungeons.mjs <out> [prefix]` (one mesh a piece, what glows marked in its corners' alpha), and set out room by room by `DRESS` in

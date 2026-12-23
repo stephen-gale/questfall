@@ -147,17 +147,17 @@ const TONES: Partial<Record<ZoneKind, Tone>> = {
   moonglade: { night: 0.9, ground: [0.85, 1.25, 0.9], gain: [0.95, 1.06, 0.98], sat: 1.05 },
   silithus: { ground: [0.95, 0.88, 0.62], gain: [0.98, 0.98, 0.86], sat: 0.9 },
   snow: { ground: [0.93, 0.98, 1.08], gain: [0.96, 0.98, 1.05] },
-  // Northrend's.
-  borean: { ground: [1.12, 0.86, 0.7], gain: [0.98, 0.98, 1.04], sat: 0.85 },
-  howlingfjord: { ground: [0.92, 1.12, 0.88], gain: [0.95, 1.0, 1.05], sat: 0.95 },
-  dragonblight: { ground: [0.98, 1, 1.03], gain: [0.97, 0.99, 1.04], sat: 0.8 },
-  grizzly: { ground: [1.3, 1.02, 0.66], gain: [1.05, 0.99, 0.9] },
-  zuldrak: { night: 0.25, ground: [0.86, 0.88, 0.84], gain: [0.97, 1.0, 0.94], sat: 0.75 },
-  sholazar: { night: 0, bright: 1.3, ground: [1.08, 1.12, 0.86], gain: [1.03, 1.04, 0.92], sat: 1.15 },
-  stormpeaks: { ground: [0.9, 0.97, 1.12], gain: [0.93, 0.98, 1.08] },
-  icecrown: { night: 0.75, ground: [0.62, 0.72, 0.88], gain: [0.86, 0.96, 1.1], sat: 0.75 },
-  crystalsong: { night: 0.25, bright: 1.25, ground: [1.5, 1.15, 1.35], gain: [1.1, 0.96, 1.02], sat: 1 },
-  wintergrasp: { ground: [1.02, 0.98, 0.94], gain: [1.0, 0.98, 1.0], sat: 0.9 },
+  // Northrend's (their grounds and light: farLooks.ts).
+  borean: { gain: [0.99, 0.99, 1.03], sat: 0.88 },
+  howlingfjord: { gain: [0.97, 1.0, 1.03], sat: 0.98 },
+  dragonblight: { gain: [0.96, 1.0, 1.03], sat: 0.9 },
+  grizzly: { gain: [1.05, 0.99, 0.9] },
+  zuldrak: { night: 0.25, gain: [0.97, 0.99, 1.03], sat: 0.9 },
+  sholazar: { night: 0.1, bright: 1, gain: [0.99, 1.0, 0.97], sat: 0.95 },
+  stormpeaks: { night: 0.15, gain: [0.95, 0.97, 1.08] },
+  icecrown: { night: 0.45, bright: 1.2, gain: [0.9, 0.99, 1.08], sat: 0.85 },
+  crystalsong: { night: 0.25, bright: 1.2, gain: [1.04, 0.98, 1.03], sat: 0.88 },
+  wintergrasp: { gain: [1.02, 0.98, 1.0], sat: 0.92 },
   // Outland's (their grounds and light: farLooks.ts): Hellfire red under a black sky, the marsh in blue dusk, Terokkar's teal gloom, Nagrand's gold-green afternoon, orange-brown Blade's Edge, violet Netherstorm, black Shadowmoon under a green sky.
   hellfire: { gain: [1.0, 0.98, 0.98], night: 0.2, bright: 1.1, sat: 0.88 },
   zangarmarsh: { night: 0.35, bright: 1.35, gain: [0.96, 1.0, 1.08], sat: 1.05 },
@@ -395,7 +395,7 @@ export function windOf(file: string): number {
   if (/^(f_bush|sw_bush|sn_bush|sw_vine)/.test(file)) return 0.035;
   if (/^(sw_bamboo)/.test(file)) return 0.01;
   if (/^(un_dead|hw_dead|sn_dead|f_tree_bare|un_willow_dead)/.test(file)) return 0.0015;
-  if (/^(lm_ft_(terok|blade|nagra_[ab])|lm_giant_tree|lm_moon_tree|lm_feltree|lm_mangrove|lm_tree_shrine)/.test(file)) return 0.0012;
+  if (/^(lm_ft_(terok|blade|nagra_[ab]|fjord|blightpine|griz|zul|shol|storm|song_gold)|lm_giant_tree|lm_moon_tree|lm_feltree|lm_mangrove|lm_tree_shrine)/.test(file)) return 0.0012;
   if (/^(f_tree|un_oak|un_pine|un_willow|un_birch|sn_oak|sn_pine|sn_birch|hw_pine|sw_palm|pk_palm|lm_tree_fern|tree_a|tree_b|trees_)/.test(file)) return 0.005;
   return 0;
 }
