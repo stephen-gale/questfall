@@ -190,27 +190,29 @@ export const against = (p: Profile, it: Item): Item | undefined => {
   return ws.some(w => !w) ? undefined : ws.reduce((a, b) => (worth(p.cls, b!) < worth(p.cls, a!) ? b : a));
 };
 /** How much an attribute point is worth to each class, against a point of item level: its main attribute the most (the
- *  Knight's Strength, the Archer's Agility), then Stamina, then the other one, then Spirit. */
+ *  Knight's Strength, the Archer's Agility), then Stamina, then a Knight's or Paladin's Agility (crit and dodge), then
+ *  Spirit. An attribute that isn't the class's counts for nothing (a caster's Agility, an Archer's, Rogue's or Druid's
+ *  Strength: Steve 2026-12-23, "for a warlock 1 int is better than any amount of agility"). */
 export const STAT_WORTH: Record<ClassId, Record<Stat, number>> = {
   knight: { str: 1, sta: 0.5, agi: 0.3, spi: 0.25, int: 0 },
-  archer: { agi: 1, sta: 0.5, str: 0.3, spi: 0.25, int: 0 },
-  mage: { int: 1, sta: 0.5, agi: 0.3, spi: 0.25, str: 0 },
-  rogue: { agi: 1, sta: 0.5, str: 0.3, spi: 0.25, int: 0 },
-  priest: { int: 1, sta: 0.5, agi: 0.3, spi: 0.25, str: 0 },
-  warlock: { int: 1, sta: 0.5, agi: 0.3, spi: 0.25, str: 0 },
-  shaman: { int: 1, sta: 0.5, agi: 0.3, spi: 0.25, str: 0 },
+  archer: { agi: 1, sta: 0.5, str: 0, spi: 0.25, int: 0 },
+  mage: { int: 1, sta: 0.5, agi: 0, spi: 0.25, str: 0 },
+  rogue: { agi: 1, sta: 0.5, str: 0, spi: 0.25, int: 0 },
+  priest: { int: 1, sta: 0.5, agi: 0, spi: 0.25, str: 0 },
+  warlock: { int: 1, sta: 0.5, agi: 0, spi: 0.25, str: 0 },
+  shaman: { int: 1, sta: 0.5, agi: 0, spi: 0.25, str: 0 },
   paladin: { str: 1, sta: 0.5, agi: 0.3, spi: 0.25, int: 0 },
-  druid: { agi: 1, sta: 0.5, str: 0.3, spi: 0.25, int: 0 },
+  druid: { agi: 1, sta: 0.5, str: 0, spi: 0.25, int: 0 },
 };
 /** An item's worth to a class: its level (armour and damage go with it) plus its attributes, weighted. */
 export const worth = (cls: ClassId, it: Item) => it.level + (Object.entries(it.stats) as [Stat, number][]).reduce((t, [k, v]) => t + STAT_WORTH[cls][k] * v, 0);
 /** How many levels better one item's armour (or a weapon's damage) is than another's, read off the numbers you see
  *  (levelScale's inverse), so a higher item level that rounds to the same armour counts for nothing (Steve 2026-12-18:
  *  a breastplate one level up with the same 10 Armour and a point less Spirit showed a green arrow). Items with neither
- *  (rings, trinkets) go by item level. */
+ *  (quivers, orbs) are only their attributes, so their item level counts for nothing. */
 export const levelGap = (it: Item, w: Item) => {
   const a = it.armour ?? it.damage, b = w.armour ?? w.damage;
-  return a && b ? (6 * 59 / 29) * Math.log(a / b) / Math.log(1.5) : it.level - w.level;
+  return a && b ? (6 * 59 / 29) * Math.log(a / b) / Math.log(1.5) : 0;
 };
 /** How an item in the bag compares with what's worn in its slot (by worth, so a Knight's Strength counts for more than
  *  Agility, and the other way round for an Archer): up, down or the same (or no: the other class's, which can't be
