@@ -2,6 +2,7 @@
 // points; the Achievements screen (Character → Achievements, under the inventory) shows how many of each category are earned,
 // time played at the top, and tapping one not yet earned shows how far along it is. Every achievement reads its progress
 // from the lifetime stats (src/ui/stats.ts), so what was counted before achievements came in counts towards them.
+import { RIVAL_TYPES } from '../engine/rivals';
 import { GUARDIAN_IDS } from '../engine/guardians';
 import { BAG, BOSSES, ENEMY_NAMES, type EnemyType } from '../engine/tuning';
 import { ZONES } from '../engine/world';
@@ -31,6 +32,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'vermin', name: 'Pest Control', plural: 'vermin', types: ['rat', 'wasp', 'frog', 'armabee'] },
   { id: 'goblinoids', name: 'Goblin Bane', plural: 'goblins and kobolds', types: ['goblin', 'shredder', 'hobgoblin', 'goblincaster', 'guard', 'kobold', 'rockcaller'] },
   { id: 'outlaws', name: 'Peacekeeper', plural: 'bandits, raiders, tribesmen and centaurs', types: ['bandit', 'woodbandit', 'banditmage', 'raider', 'tribal', 'corsair', 'witch', 'orc', 'orccaster', 'centaur', 'centaurcaster', 'centaurbrute', 'footpad', 'shadowmage'] },
+  { id: 'rivals', name: 'Duellist', plural: 'rival adventurers', types: [...RIVAL_TYPES] },
   { id: 'crusade', name: 'Oath Breaker', plural: 'crusaders', types: ['crusader', 'inquisitor'] },
   { id: 'pirates', name: 'Scourge of the Seas', plural: 'pirates', types: ['buccaneer', 'magus'] },
   { id: 'tauren', name: 'Horn Breaker', plural: 'tauren', types: ['tauren', 'taurencaster'] },
@@ -102,6 +104,7 @@ function build(): Achievement[] {
   for (const n of [100, 1000]) add('combat', `crits${n}`, n === 100 ? 'Sharp Eye' : 'Deadly', `Land ${num(n)} critical hits`, n, p => p.stats.crits);
   for (const n of [100, 1000]) add('combat', `dodges${n}`, n === 100 ? 'Light on Your Feet' : 'Untouchable', `Dodge ${num(n)} blows`, n, p => p.stats.dodges);
   for (const n of [10, 100, 500]) add('combat', `camps${n}`, n === 10 ? 'Camp Breaker' : n === 100 ? 'Warpath' : 'Scourge of the Wilds', `Clear ${n} camps`, n, p => p.stats.campsCleared);
+  for (const n of [1, 10, 50]) add('combat', `honour${n}`, n === 1 ? 'An Honourable Kill' : `${n} Honourable Kills`, `Defeat ${n === 1 ? 'a rival adventurer' : `${n} rival adventurers`}`, n, p => kills(p, RIVAL_TYPES));
   // Loot.
   for (const n of [10, 100, 500]) add('loot', `items${n}`, n === 10 ? 'Magpie' : n === 100 ? 'Hoarder' : 'Treasure Hunter', `Pick up ${n} items`, n, p => p.stats.itemsFound);
   for (const n of [1, 10, 50]) add('loot', `blues${n}`, n === 1 ? 'Something Blue' : n === 10 ? 'Rare Finds' : 'Collector', n === 1 ? 'Pick up a rare (blue) item' : `Pick up ${n} rare (blue) items`, n, p => p.stats.blues);

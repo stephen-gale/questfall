@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. In a Nether
 Rift he comes out by you once its bar is full, and ends it; outside one he is his zone's boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**66 of 66 are in the game.** Every zone has its guardian.
+**76 of 76 are in the game.** Every zone has its guardian.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
 
@@ -52,6 +52,21 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Fellwood | Lord Banehollow | Lord Banehallow | dreadlord, recoloured and grown | **In the game**: Carrion Swarm, Shadow Shock, Loose the Hounds |
 | Winterspring Vale | Brumeran | Brumeron | chimaera, recoloured and grown | **In the game**: Lightning Breath, Wing Buffet, Enrage, Brood |
 | The Moonglade | Omen | Omen | a body of his own | **In the game**: Starfall, Pounce, Both Heads, Minions of Omen |
+
+## Northrend
+
+| Zone | WoW's | Ours | Body | Status |
+|---|---|---|---|---|
+| Boreal Tundra | Old Crystalbark | Old Crystalbarke | treant, recoloured and grown | **In the game**: Uncontrolled Energy, Crystal Sap, Awaken |
+| Howling Fjords | Perobas the Bloodthirster | Perobus the Bloodthirster | worgen, recoloured and grown | **In the game**: Pounce, Bloodthirst, Enrage, Howl |
+| Dragonsblight | Thel'zan the Duskbringer | Thel'zun the Duskbringer | araj, recoloured and grown | **In the game**: Frostbolt, Frost Nova, Rise |
+| Grizzled Hills | Ursoc | Ursok | bear, recoloured and grown | **In the game**: Overwhelm, Barrelling Momentum, Roaring Cacophony, Blood Frenzy, Roar |
+| Zul'Drakk | Overlord Drakuru | Overlord Drakuro | mossflayer, recoloured and grown | **In the game**: Shadow Bolt, Blight Crystal, Rise, Drakkari!, Overlord |
+| Sholozar Basin | King Krush | King Krusch | trex, recoloured and grown | **In the game**: Rushing Charge, Tail Sweep, Ferocity, Bellow |
+| The Stormy Peaks | Time-Lost Proto-Drake | The Time-Lost Proto Dragon | drake, recoloured and grown | **In the game**: Time Shift, Time Lapse, Turn Back |
+| Icecrowne | The Black Knight | The Blackened Knight | gravewarden, recoloured and grown | **In the game**: Obliterate, Death Grip, Death and Decay, Army of the Dead |
+| Crystalsong Wood | Vyragosa | Vyragossa | drake, recoloured and grown | **In the game**: Frost Breath, Frost Cleave, Enrage, To Me! |
+| Winter's Grasp | Archavon the Stone Watcher | Archavan the Stone Watcher | giant, recoloured and grown | **In the game**: Stomp, Rock Shards, Crushing Leap, Berserk |
 
 ## Dungeons
 
