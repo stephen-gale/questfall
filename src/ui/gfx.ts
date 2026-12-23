@@ -30,7 +30,7 @@ const KEY = 'laststand-gfx';
 // A tablet (a touch screen whose short side is 600 CSS px or more: Steve's Galaxy Tab A8, a much weaker chip than his
 // phone's) grows less ground cover by default (Steve 2026-12-20, "really laggy compared to my phone"): saved before `v` 4
 // on one, it's dropped once to that.
-const TABLET = typeof screen !== 'undefined' && Math.min(screen.width, screen.height) >= 600 && matchMedia('(pointer: coarse)').matches;
+export const TABLET = typeof screen !== 'undefined' && Math.min(screen.width, screen.height) >= 600 && matchMedia('(pointer: coarse)').matches;
 export const GFX_DEFAULT: Gfx = { shadows: 'off', shadowDist: 'normal', res: 'auto', fps: 60, cover: TABLET ? 'medium' : 'full', particles: true, outline: false, aa: false };
 export const GFX: Gfx = (() => {
   try {
@@ -168,6 +168,15 @@ export function applyTone(a: ZoneKind, b: ZoneKind | null = null, t = 0) {
   U.groundTint.value.copy(v(p.ground, q.ground)); U.gradeGain.value.multiply(v(p.gain, q.gain)); U.gradeSat.value *= f(p.sat ?? 1, q.sat ?? 1);
   const lit = (k: ZoneKind) => { const l = lookOf(k); return LOOKS[l === 'town' ? 'forest' : l]; }, L = lit(a), M = lit(b ?? a);
   setNight(f(p.night ?? L.night, q.night ?? M.night), f(p.bright ?? L.bright, q.bright ?? M.bright));
+}
+
+/** A rift's cast over whatever zone it has put you in: the Twisting Nether's violet, the zone still itself under it. */
+export const NETHER = { gain: [1.05, 0.94, 1.14] as const, lift: [0.018, 0.004, 0.04] as const, sat: 0.95, rim: [0.4, 0.26, 0.6] as const, night: 0.5, bright: 1.15, fog: 0x4a2a78, mix: 0.55, sun: 0xd4bcff, sunMix: 0.4, vig: '#1c0638', vigAlpha: 0.6 };
+export function applyNether(k: ZoneKind) {
+  const N = NETHER; U.gradeGain.value.multiply(new THREE.Vector3(...N.gain)); U.gradeLift.value.add(new THREE.Vector3(...N.lift)); U.gradeSat.value *= N.sat; U.rim.value.set(...N.rim);
+  const l = lookOf(k), L = LOOKS[l === 'town' ? 'forest' : l], p = TONES[k] ?? {}, dark = p.night ?? L.night;
+  setNight(Math.min(dark, N.night), (p.bright ?? L.bright) * (dark > N.night ? N.bright : 1)); // (the darkest zones a little lighter, so the violet doesn't hide the mobs)
+  if (vigEl) { vigEl.style.setProperty('--vig', N.vig + Math.round(N.vigAlpha * 255).toString(16).padStart(2, '0')); vigEl.style.setProperty('--vig-from', '48%'); }
 }
 
 // ---- the shared uniforms (every lifted shader holds the same objects, so setting them costs nothing) ----

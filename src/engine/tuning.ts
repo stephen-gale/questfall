@@ -124,16 +124,22 @@ export const WAY_IN = { reach: 30 };
 export const WANDER = { radius: 7, near: 0.35, speed: 1.1, wait: 2.5, waitMore: 5 }; // (each walk goes to a spot `near`..1 × radius from home)
 /** WoW's mob areas (Steve, 2026-12-16): each kind wanders alone, `count` to an area (a map's pocket), at least `gap` m apart where
  *  there's room, within `reach` m of the area's camp spots; none within `lair` m of the boss's lair.
+ *  On foot (looked at out to `walk` m) it's no more than `round` × as far as straight there, so none is through a wall.
  *  One that notices you or is hit brings any of its area within `link` m (WoW's social pull: two that wandered close
  *  come together). They pace further about their spot than a camp's (`wander`). A lone one cleared drops a green `loot` ×
  *  as often as a camp did, and turns out a rare elite `rare` × as often; the area's cheer is for clearing all of it.
  *  An area a quest is done in has at least `quest` × the kills it needs on average (its need over its drop chance), so
  *  clearing the one area once nearly always does it (Steve, 2026-12-18): more than `count` where a quest asks for it. */
-export const SPREAD = { quest: 1.25, count: 10, gap: 18, reach: 30, lair: 18, link: 5, wander: 4, loot: 0.3, rare: 0.3 };
+export const SPREAD = { quest: 1.25, count: 10, gap: 18, reach: 30, round: 1.5, walk: 120, lair: 18, link: 5, wander: 4, loot: 0.3, rare: 0.3 };
 export const CAMP = { wake: 50, sleep: 65, /* (Last Stand: the high camera sees ~35 m round you; was 90, 110) */ aggro: 7.5, leash: 22, respawn: 60, jitter: 0.25, rise: 1.2 }; // (wake: far off, out in the haze, so camps are already standing there when they come into view; Steve 2026-12-17 wanted mobs seen from further: 48 → 90 m) // respawn: s after it was killed that each enemy comes back on its own spot, wherever you are (Steve, 2026-12-17: by time, not distance), give or take `jitter` of it; one coming back in sight rises out of the ground over `rise` s
 /** Bodies (Steve, 2026-12-17, as WoW): one with quest items in it lies till you loot it; Loot within `reach` of one takes
- *  every such body within `aoe` (AoE loot). A body with nothing in it (or looted) sinks away after `fade` s. */
+ *  every such body within `aoe` (AoE loot). A body with nothing in it (or looted) is done with after `fade` s: the
+ *  screen keeps it lying there (view.ts BODIES). */
 export const CORPSE = { reach: 4.5, aoe: 14, fade: 4 };
+/** Thrown by the blow that kills it (Steve, 2026-12-23): a heavy blow or a crit sends the dead flying about `dist` m (by
+ *  how light it is: its `knockScale`, nothing under `least` leaves the ground), up to `high` m up, down again `air` s
+ *  later, fanned out by up to `fan` rad, then skidding on with `skid` of its speed. */
+export const THROW = { dist: 3.4, high: 1.2, air: 0.5, least: 0.25, most: 1.6, fan: 0.35, skid: 0.35 };
 /** Treasure chests (Steve, 2026-12-18): each wild zone has `spots` set places one may stand (chests.ts). Once one's
  *  opened (Loot within `reach`, or tap it), after `cooldown` s (give or take `jitter` of it, wherever you are) there's
  *  `chance` of a fresh one at another of its spots, else another wait. In it one item: a green, or a blue by `blue`. */
@@ -1117,7 +1123,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = { ...MOBS, ...Object.fromEnt
  *  (`reach` further) for `share` of it; each kill gives back `heal` of your health; `gcd` is the global cooldown; a body by you gives up what's in it `loot` s
  *  after it falls (no Loot button). A kill drops a health globe by `globe` (at most `globeMax` lying about); walked within
  *  `globeReach` it heals `globeHeal` of your health. */
-export const ARPG = { pack: [[1, 3], [10, 4], [20, 5], [35, 6]] as [number, number][], ease: 0.5, hp: 0.45, damage: 0.55, xp: 4, kill: 2.5, swing: 0.6, splash: 6, share: 0.7, reach: 0.6, heal: 0.03, gcd: 0, loot: 0.5, lie: 1.2, // (lie: s a green or better from a mob lies on the ground, its light seen, before it can be picked up (Steve 2026-12-20))
+export const ARPG = { pack: [[1, 3], [10, 4], [20, 5], [35, 6]] as [number, number][], ease: 0.5, hp: 0.45, damage: 0.55, xp: 4, kill: 2.5, swing: 0.6, splash: 6, share: 0.7, reach: 0.6, heal: 0.03, gcd: 0, loot: 0.5, lie: 2.3, // (lie: s from a green or better leaving a mob till it can be picked up: 1.25 in the air, the rest on the ground, its light seen (Steve 2026-12-20) and its name read)
  
   globe: 0.12, globeHeal: 0.2, globeReach: 1.8, globeMax: 12,
   /** Moves for packs (Steve 2026-12-20, "do all, as long as classes stay balanced and consistent"). `dot`: every class's
@@ -1223,7 +1229,16 @@ export const VARIANTS: { kinds: EnemyType[]; lead?: EnemyType[] }[] = [
 /** Bounties (Last Stand, as Diablo 3's): each wild zone's three quests are yours as you arrive, only fighting ones
  *  (`kinds`); each is paid as it's done, wherever you are, and once all three are, the bounty cache: `cache` pieces,
  *  each a blue by `blue` (Steve 2026-12-19: as a WoW boss, about two pieces), and `xp` × a quest's XP. */
-export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[], cache: 1, blue: 0.25, xp: 1, tries: 8, fresh: 30, board: 3, scale: 0, back: 3.2, reach: 4, drop: 3.2, lie: 1.5, more: { slay: 3, collect: 1.5 } as Record<string, number> }; // (fresh: zones tried for a quest on mobs neither on the board nor in the set before; more: a bounty's count times this, by kind, Steve 2026-12-20: Diablo's are kill 30-odd) // (cache: items out of the board per bounty handed in, green or (blue) blue (Steve 2026-12-20); board: bounties held or on the board at once; back: the board north of the street above the flight master; reach: how near to hand in; drop: how far east of it (and a metre in front) the item lands; lie: s it lies there, its light seen, before it can be picked up; scale: the mobs' base over your level, so Normal's are your level, heavies a level up (was 2: level 9 met red 12s, Steve 2026-12-20): mobBase)
+export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[], cache: 1, blue: 0.25, xp: 1, tries: 8, fresh: 30, board: 3, scale: 0, back: 3.2, reach: 4, drop: 3.2, lie: 2.3, more: { slay: 3, collect: 1.5 } as Record<string, number> }; // (fresh: zones tried for a quest on mobs neither on the board nor in the set before; more: a bounty's count times this, by kind, Steve 2026-12-20: Diablo's are kill 30-odd) // (cache: items out of the board per bounty handed in, green or (blue) blue (Steve 2026-12-20); board: bounties held or on the board at once; back: the board north of the street above the flight master; reach: how near to hand in; drop: how far east of it (and a metre in front) the item lands; lie: s it lies there, its light seen, before it can be picked up; scale: the mobs' base over your level, so Normal's are your level, heavies a level up (was 2: level 9 met red 12s, Steve 2026-12-20): mobBase)
+
+/** Nether Rifts (Steve 2026-12-23: level 60, as the end game; rifts.ts). `need` fills the bar: a whole pack is `pack` of it
+ *  whatever its size, a rare elite `rare`, a beast that leaves you be `passive`. A camp's `rares` × as likely to have one.
+ *  You step out at the best of `tries` places for packs within `reach` m on foot, at least `clear` m from any camp and
+ *  `town` m from the settlement; the rift is `gate` m of walking off (`gateClear` m from the camps, `room` m open round it).
+ *  The guardian comes out as you come within `wake` m of it once it's open; he's down, you step into it (within `step` m,
+ *  having been `away` m off it since, so a fight on top of it never carries you off). In the city it stands by the
+ *  Wizard's Sanctum, `tap` m its reach. */
+export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, rares: 3, tries: 10, reach: 100, clear: 13, town: 45, gate: [32, 60] as [number, number], gateClear: 11, room: 3, wake: 15, step: 1.5, away: 3.5, tap: 5, beside: 5.5 };
 
 /** At most this many enemies swing at you at once; the rest circle, waiting their turn. */
 export const ATTACKERS = 7;

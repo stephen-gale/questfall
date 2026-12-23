@@ -557,12 +557,18 @@ zones). Greens drop from two below the quest level up to five above that.
   quest's chance, on every kill while you need more, even with bodies still holding some lying about; once the quest
   is done or given up, its spares leave every body), and a body with quest items in it glitters gold and lies there till you loot it. Within **4.5 m** of one, a pouch button (**Loot**) shows in the
   pop-ups' row with Overpower and Execute (after them, all in a row when they're up); tapping it, or tapping a glittering body, loots **every** such body within **14 m** at once (AoE
-  loot), each item floating up from its body. Looted bodies, and bodies with nothing in them, sink away **4 s** later
-  (`CORPSE` in `src/engine/tuning.ts`). Slay quests count their kills as they fall, with no looting.
+  loot), each item floating up from its body. Looted bodies, and bodies with nothing in them, are done with **4 s** later
+  (`CORPSE` in `src/engine/tuning.ts`), and lie where they are.
+  **Bodies thrown and left lying** (Steve, 2026-12-23): a heavy blow or a crit that kills sends the body flying about
+  **3.4 m** (light mobs further, heavy ones less; bosses and the heaviest never leave the ground) and up to about 1.2 m
+  up, on its back away from the blow, down half a second later (`THROW`). Bodies stay till their mob comes back, you're
+  60 m off or in another zone, or more than **20** lie about (12 on a tablet), when the oldest sinks away (`BODIES` in
+  `src/ui/view.ts`). Slay quests count their kills as they fall, with no looting.
   **Questfall** (Steve, 2026-12-20): nothing waits in a body. Grey junk and copper go straight into your bag and purse
   at the kill (junk into the body only with the bag full), a collect quest's item counts at the kill like a slay
-  quest's, and a green, blue or epic lands on the ground in its coloured beam, lying **1.2 s** (`ARPG.lie`) before
-  walking over it picks it up. With the bag full a grey lands on the ground too, so no body is ever left holding
+  quest's, and a green, blue or epic lands on the ground in its coloured beam, its name over it in the same colour,
+  and can be picked up by walking over it **2.3 s** after the kill (`ARPG.lie`; the first 1.25 s it's in the air).
+  You never have to wait for it: pass within **2.6 m** of where it falls before then and it goes into your bag by itself, wherever you've gone. With the bag full a grey lands on the ground too, so no body is ever left holding
   anything. Loot on the ground waits there while you go to town (to sell) and is there again when you come back
   (`State.lying`); off to another wild zone, it comes with you as far as your bag has room (bodies from older builds give up what's in them wherever you are).
   A collect quest's items float up in quest yellow from the body as you loot it with a chime; the bar at the top counts them
@@ -2335,6 +2341,19 @@ classes (`MAIL_SETS` in `src/ui/gearLook.ts`), then his own Tier 0 and Tier 1.
 | Banded (Shaman, 31–40, mail) | banded mail | laced bands of dark steel over crimson, a crested helm |
 | Wyrmscale (Shaman, 41–50, mail) | dragonscale mail | sea-green dragon scales, the dragon's horned head for a helm, spines on the shoulders |
 
+
+## Nether Rifts (level 60)
+
+The end game (Steve, 2026-12-23). Where you step out and where the rift is: `src/engine/rifts.ts`; how it runs: `updateRift` in `sim.ts`; the numbers: `RIFT` in `tuning.ts`; how it looks: `src/ui/riftGate.ts`.
+
+- **Way in:** the rift beside the Wizard's Sanctum in Kingsreach, sealed below level 60 (Settings → Gameplay → Nether Rifts opens it at any level, for trying it).
+- **A depth** is one zone, any of the 66, under a violet sky, with its own mobs at your level. None comes up again till nearly all have been seen, nor one you hold a quest in. You step out among its mobs, away from its settlement.
+- **The bar** fills with kills, 100 to fill: a whole pack is worth 6 whatever its size at your level, a rare elite 10, a passive beast 1. Rares are three times as common in a rift. No timer.
+- **The rift** stands sealed 32 to 60 m of walking from where you stepped out. The bar full, it breaks open and the golden arrow leads to it.
+- **The guardian** (the zone's own, `docs/guardians.md`) comes out with his escort as you come within 15 m. He's down, and stepping into the rift takes you a depth deeper.
+- **Leaving:** the Hearthstone. The rift waits as you left it, bar and all, and so it does if you close the game; or start again from depth 1. No flying or walking out of a rift.
+- **Falling:** you run back from where you stepped out; the bar is kept, the guardian is whole again.
+- Loot, XP and mobs' strength are the same as outside for now, at every depth.
 
 ## Achievements
 Each character earns its own (Character → **Achievements**, under Talents; they replaced the Stats screen). They give

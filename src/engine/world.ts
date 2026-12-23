@@ -470,6 +470,20 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   if (cave.farm) farmFields(seed, cave, [lair, yard], siteCells, siteClear);
   // (Murlocs only by the water: Steve, 2026-12-17.)
   const shore = shoreOf(cave);
+  // How far each cell round a spot is on foot (m), out to SPREAD.walk (Infinity past it).
+  const bx = L.box.cx0 - 1, bz = L.box.cz0 - 1, bw = L.box.cx1 - bx + 2, bh = L.box.cz1 - bz + 2, dry = new Uint8Array(bw * bh);
+  for (const k of cave.open) { const [cx, cz] = k.split(',').map(Number); if (cx > bx && cz > bz && cx < bx + bw - 1 && cz < bz + bh - 1 && !cave.lava.has(k)) dry[(cz - bz) * bw + cx - bx] = 1; }
+  const cellAt = (p: Vec) => (Math.floor(p.z / CELL) - bz) * bw + Math.floor(p.x / CELL) - bx, steps = [1, -1, bw, -bw, bw + 1, bw - 1, 1 - bw, -1 - bw];
+  const rounds = new Map<number, Float32Array>();
+  const onFoot = (home: Vec, p: Vec) => {
+    const from = cellAt(home); let far = rounds.get(from);
+    if (!far) {
+      rounds.set(from, far = new Float32Array(bw * bh).fill(Infinity)); far[from] = 0;
+      const todo = [from];
+      for (const i of todo) { const d = far[i] + CELL; if (d <= SPREAD.walk) for (const n of steps) if (dry[i + n] && far[i + n] === Infinity) { far[i + n] = d; todo.push(i + n); } }
+    }
+    return far[cellAt(p)];
+  };
   // WoW's way (Steve, 2026-12-16): no packs; each pocket's spots become its kind's lone wanderers spread over it.
   const spread = spreadCamps(seed, camps, (p, home) => {
     const k = key(p), h = key(home);
@@ -478,6 +492,8 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     // the harvest golems to the fields.)
     if (cave.water.has(k) !== cave.water.has(h) || !!cave.farm?.cells.has(k) !== !!cave.farm?.cells.has(h)) return false;
     if (home.enemies.some(e => BY_WATER.includes(e)) && !shore.has(k)) return false;
+    // (Nor through a wall: a spot close by in a straight line but a long way round on foot is another room's.)
+    if (onFoot(home, p) > Math.hypot(home.x - p.x, home.z - p.z) * SPREAD.round + 2 * CELL) return false;
     return Math.hypot(lair.x - p.x, lair.z - p.z) > SPREAD.lair;
   });
   // (The roads in are walked by those just come up to the zone's level (Steve, 2026-12-18: "level 16 spiders on the path

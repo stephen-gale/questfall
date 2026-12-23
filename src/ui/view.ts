@@ -6,6 +6,8 @@ import { isRanged, isCaster, type ClassId, type GearSlot, type Item, type Style 
 import * as THREE from 'three';
 import { ABILITY_ICON, ARCHER_GLYPH, PAINTED_ONE } from './layout';
 import { bothHands } from './ik';
+import { RiftGate } from './riftGate';
+import { riftSpot } from '../engine/rifts';
 import { heightAt, prepareTerrain, setSeam, setTerrain, withTerrain } from './terrain';
 import type { ZoneExit } from '../engine/maps';
 import { bearing, inbound, zoneRect } from '../engine/sim';
@@ -37,9 +39,10 @@ import { QuestThings } from './questThings';
 import { Chests } from './chests';
 import { Usable, type UsablePiece } from './usable';
 import { Eye } from './cull';
+import { rest } from './bodies';
 import { SEE, SEE_RING, SIGHT, WorldView, loadProp, propGroup } from './world';
 import { Sky } from './sky';
-import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, U, applyLook, aimAt, applyTone, blobMesh, gradeColour, markMob, outline, outlineFor, showOutlines } from './gfx';
+import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, TABLET, U, NETHER, applyLook, applyNether, aimAt, applyTone, blobMesh, gradeColour, markMob, outline, outlineFor, showOutlines } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerpAngle = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
@@ -64,7 +67,14 @@ interface EnemyView {
   idle: string; death: string; blows: number; hits: number; atk: Clip | null;
   /** Gold glints twinkling over its body while there are quest items in it to loot (made the first time). */
   sparkle?: THREE.Group;
+  /** Which of its camp's it is, so its body goes as it comes back. */
+  slot: string | null;
+  /** Thrown, and not down yet. */
+  aloft?: boolean;
 }
+
+/** A body left lying (bodies.ts). */
+interface Body { fig: Figure; slot: string | null; sinking: boolean }
 
 /** A model's clip, or its type's own if the model hasn't that one. */
 const has = (f: Figure, clip: string, or: string) => f.actions[clip] ? clip : or;
@@ -81,6 +91,12 @@ type LootColours = { beam: number; gem: number; head: number; trail: number };
 /** The active quest's arrow head round him on the screen: from his middle (m up from his feet), how far out (px), how
  *  far it nudges on (px), and how close to the objective it shows (m: there, no need). */
 const QUEST_ARROW = { mid: 0.9, out: 72, nudge: 5, near: 5 };
+/** The dead left lying (Steve, 2026-12-23, as WoW): at most `most` (the oldest sinks away as another falls), none further
+ *  than `far` m off; `sink` is how fast one goes (m/s) and `gone` how deep. A body stays till its mob is back, too. */
+const BODIES = { most: TABLET ? 12 : 20, far: 60, sink: 0.8, gone: 1.4 };
+/** How a thrown body flies (engine THROW): leaning back at the top of its arc (rad), and the small bounce as it lands
+ *  (share of the arc's height, s). */
+const FLUNG = { lean: 0.7, bounce: 0.14, bounceT: 0.2 };
 /** The size of a mob's level by its health bar (m). */
 const LEVEL_TAG = 0.75;
 /** The Mage's bolts, by the Archer move each spell works as (Shoot: none): glow, core and size. */
@@ -465,6 +481,7 @@ export class View {
   readonly fx: Fx;
   world: WorldView;
   private folk: Folk;
+  readonly rift: RiftGate;
   private things: QuestThings;
   private chests: Chests;
   /** The buildings you can use (your trainer, the smith, the merchant), glowing softly: usable.ts. */
@@ -523,6 +540,8 @@ export class View {
    *  he's taken (his hit reactions take turns). */
   private fall = 'Death_A';
   private hits = 0;
+  private bodies: Body[] = []; // (the dead left lying, oldest first)
+  private fellAt = 0; // (when a thrown body last thudded down)
   private corpse: THREE.Object3D | null = null; // (a ghost's body, lying where it fell)
   private ghosted: Map<THREE.Mesh, THREE.Material | THREE.Material[]> | null = null; // (a ghost: its own materials, kept to put back)
   private sun!: THREE.DirectionalLight;
@@ -590,6 +609,7 @@ export class View {
     this.worldSeed = seed;
     this.folk = new Folk(this.scene);
     this.folk.reset(zone(seed));
+    this.rift = new RiftGate(this.scene);
     this.things = new QuestThings(this.scene, this.glowTex);
     this.chests = new Chests(this.scene, this.glowTex);
     this.usable = new Usable(this.scene);
@@ -648,6 +668,7 @@ export class View {
     }
     // With no shadows from the sun, the soft blob under each figure darkens to stand in for them.
     BLOB_MAT.opacity = q === 'off' ? BLOB.off : BLOB.on; shadeStrength(q === 'off' ? 1 : 0.4); // (and the scenery's: shade.ts)
+    for (const b of this.bodies) showOutlines(b.fig.root);
     for (const v of this.enemies.values()) showOutlines(v.fig.root); // (the mobs' outlines: gfx.ts STANDOUT)
     const sz = this.renderer.getSize(new THREE.Vector2()); this.fitRatio(sz.x, sz.y); this.renderer.setSize(sz.x, sz.y, false);
     this.world?.cover.refresh();
@@ -866,6 +887,17 @@ export class View {
     return { x: (p.x + 1) / 2 * c.clientWidth, y: (1 - p.y) / 2 * c.clientHeight };
   }
 
+  /** Where a piece of loot's name goes on the screen (CSS pixels: the middle of its foot, just over the gem), or null
+   *  while it's still in the air or off the screen. */
+  lootAt(id: number): { x: number; y: number } | null {
+    const g = this.beams.get(id);
+    if (!g) return null;
+    const { x, z } = g.position, p = new THREE.Vector3(x, heightAt(x, z) + 1, z).project(this.camera);
+    if (p.z > 1 || Math.abs(p.x) > 1.05 || Math.abs(p.y) > 1.05) return null;
+    const c = this.renderer.domElement;
+    return { x: (p.x + 1) / 2 * c.clientWidth, y: (1 - p.y) / 2 * c.clientHeight };
+  }
+
   /** The mob outlined in red: your target. */
   private aimed: EnemyView | undefined;
   aim(id: number | null) {
@@ -978,6 +1010,8 @@ export class View {
     }
     for (const v of this.enemies.values()) this.removeEnemy(v);
     this.enemies.clear();
+    for (const b of this.bodies) this.dropBody(b);
+    this.bodies = [];
     this.cheer = false; this.dead = false;
     for (const o of this.shots.values()) this.scene.remove(o);
     this.shots.clear();
@@ -1038,6 +1072,8 @@ export class View {
    *  and drawn in place past the seam within `SEAM.show` (so it's there, out to the haze, long before you see the edge);
    *  or the one the gryphon's bound for. */
   private lookAhead(s: State, px: number, pz: number) {
+    // (In a rift: once it's open, the zone it leads to, where you'll step out; never the neighbours.)
+    if (s.rift?.on) { this.dropSeam(); const n = s.rift.next; if (n) { const seed = zoneSeed(s.townSeed, n.zone); this.prepareAhead(seed, () => [riftSpot(zone(seed), n.seed).at]); } return; }
     const f = s.player.flight;
     if (f) {
       this.dropSeam();
@@ -1085,6 +1121,37 @@ export class View {
       return smooth(-60, FLIGHT.past * 0.6, out);
     }
     return 0;
+  }
+
+  /** A dead mob the engine is done with: only its figure stays, lying where it landed. */
+  private layBody(v: EnemyView, px: number, pz: number) {
+    const { fig } = v, p = fig.root.position;
+    if (v.last !== 'dead' || !fig.actions[CLIPS[v.type].death] || Math.hypot(p.x - px, p.z - pz) > BODIES.far) { this.removeEnemy(v); return; }
+    this.scene.remove(v.shadow, v.zone);
+    if (v.nova) this.scene.remove(v.nova.ring);
+    if (v.sparkle) this.scene.remove(v.sparkle);
+    fig.root.remove(v.stars, v.bar);
+    flash(fig, 0);
+    fig.mixer.update(10); // (to the end of its fall, if that was off the screen)
+    p.y = 0; fig.root.rotation.x = 0; fig.root.visible = true;
+    rest(fig.root);
+    this.bodies.push({ fig, slot: v.slot, sinking: false });
+  }
+
+  /** The bodies lying about: the oldest over the cap sink away, and those far behind are let go. */
+  private drawBodies(px: number, pz: number, dt: number) {
+    let over = this.bodies.filter(b => !b.sinking).length - BODIES.most;
+    this.bodies = this.bodies.filter(b => {
+      const r = b.fig.root, p = r.position;
+      if (!b.sinking && over > 0) { b.sinking = true; over--; }
+      if (b.sinking) { p.y -= dt * BODIES.sink; THREE.Object3D.prototype.updateMatrixWorld.call(r, true); }
+      if (p.y > -BODIES.gone && Math.hypot(p.x - px, p.z - pz) < BODIES.far) return true;
+      this.dropBody(b); return false;
+    });
+  }
+  private dropBody(b: Body) {
+    this.scene.remove(b.fig.root);
+    b.fig.root.traverse(o => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh) m.skeleton.dispose(); }); // (its materials stay: letting the last of a kind go would build its shader again at the next one)
   }
 
   private removeEnemy(v: EnemyView) {
@@ -1150,7 +1217,10 @@ export class View {
     bar.position.y = stars.position.y + 0.25;
     bar.visible = false;
     fig.root.add(bar);
-    const v: EnemyView = { fig, type: e.type, shadow: this.blob(d.radius * 1.3), zone, zoneFill, stars, bar, barFill, flashT: 0, animDt: 0, last: '', lastPos: new THREE.Vector2(e.pos.x, e.pos.z), deadT: 0, spawnT: 0, lain: false, lvl, lvlKey: '', quest, debuffs, order: [],
+    const slot = e.camp && e.slot !== undefined ? `${e.camp}|${e.slot}` : null;
+    if (slot) for (const b of this.bodies) if (b.slot === slot) b.sinking = true; // (it's back: its old body goes)
+    fig.root.rotation.order = 'YXZ'; // (so a thrown one leans back whichever way it faces)
+    const v: EnemyView = { slot, fig, type: e.type, shadow: this.blob(d.radius * 1.3), zone, zoneFill, stars, bar, barFill, flashT: 0, animDt: 0, last: '', lastPos: new THREE.Vector2(e.pos.x, e.pos.z), deadT: 0, spawnT: 0, lain: false, lvl, lvlKey: '', quest, debuffs, order: [],
       // (Half of each kind stand about in the library's idle and half in their own, and half fall its way: by id, so a
       // mob keeps its ways while in sight.)
       idle: CLIPS[e.type].idle === 'Idle' && e.id % 2 ? has(fig, 'UAL_Idle', 'Idle') : CLIPS[e.type].idle,
@@ -1169,7 +1239,7 @@ export class View {
     if (jump || Math.hypot(this.camPos.x - px, this.camPos.z - pz) > 30) this.camPos.set(px, 0, pz);
     // (Each zone its own light throughout, blended into the next one's across a seam at a pass.)
     { const sm = this.seam, t = sm ? (() => { const n = axes(sm.exit).n, d = (px - sm.exit.at.x) * n.x + (pz - sm.exit.at.z) * n.z, u = Math.max(0, Math.min(1, (d + 45) / 90)); return u * u * (3 - 2 * u); })() : 0;
-      this.caveMode(lightOf(cur.worldSeed), sm ? lightOf(zoneSeed(cur.townSeed, sm.exit.to)) : null, t, cur.worldSeed, sm?.seed); }
+      this.caveMode(lightOf(cur.worldSeed), sm ? lightOf(zoneSeed(cur.townSeed, sm.exit.to)) : null, t, cur.worldSeed, sm?.seed, !!cur.rift?.on); }
     if (this.seam && this.ahead?.world) this.ahead.world.update(px - this.seam.off.x, pz - this.seam.off.z);
     { // (The mist in a pass or past the edge in the air: thicker and paler, its ends eased.)
       const m = this.mistAt(cur, px, pz);
@@ -1238,6 +1308,7 @@ export class View {
       v.fig.root.rotation.y = lerpAngle(e0.facing, e.facing, alpha);
       v.shadow.position.set(x, 0.06, z);
       this.animateEnemy(v, e, x, z, dt);
+      if (e.thrown) this.fling(v, e.thrown, e0.state === 'dead' ? lerp(e0.t, e.t, alpha) : 0, x, z);
       // (Far off, a mob's animation is stepped every second or fourth frame, with the time saved up, so the many more in
       // sight since the view went further cost little: at that size nobody sees the difference.)
       v.animDt += dt;
@@ -1266,9 +1337,11 @@ export class View {
       v.bar.quaternion.copy(this.camera.quaternion);
       v.bar.quaternion.premultiply(v.fig.root.quaternion.clone().invert());
     }
-    for (const [id, v] of this.enemies) if (!seen.has(id)) { this.removeEnemy(v); this.enemies.delete(id); }
+    for (const [id, v] of this.enemies) if (!seen.has(id)) { this.layBody(v, px, pz); this.enemies.delete(id); }
+    this.drawBodies(px, pz, dt);
 
     this.world.update(px, pz);
+    this.rift.update(realDt, this.camera);
     // The sun (and its shadow map) follows the warrior; snapped to texels so shadows don't shimmer as you move.
     const snap = 40 * SHADOW_REACH[GFX.shadowDist] / this.sun.shadow.mapSize.x, sx = Math.round(px / snap) * snap, sz = Math.round(pz / snap) * snap;
     this.sun.position.set(sx - 8, 26, sz + 6); // high, a little west: short midday shadows
@@ -1287,7 +1360,8 @@ export class View {
   /** The lamps standing in the zone you're in, and past the seam in the one next door. */
   /** What carries its own light: ground that burns, what falls from the sky, and shots that glow. */
   private lightsMoving() {
-    const out = [...this.skillFx.lights()];
+    const out = [...this.skillFx.lights()], rift = this.rift.light();
+    if (rift) out.push(rift);
     for (const o of this.shots.values()) if (o.userData.glow !== undefined) out.push({ x: o.position.x, z: o.position.z, r: 4.5, colour: o.userData.glow as number });
     return out;
   }
@@ -1300,6 +1374,7 @@ export class View {
       const was = v.fig.root.visible, on = this.eye.figure(v.fig.root, v.fig.reach * v.fig.body.userData.grown);
       if (on && !was && v.animDt > 0) { v.fig.mixer.update(v.animDt); v.animDt = 0; }
     }
+    for (const b of this.bodies) this.eye.figure(b.fig.root, b.fig.reach * b.fig.body.userData.grown);
     this.folk.cull(this.eye);
     this.world.cull(this.eye);
     if (this.seam && this.ahead?.world) this.ahead.world.cull(this.eye);
@@ -1494,6 +1569,18 @@ export class View {
     v.nova!.fill.scale.setScalar(Math.max(0.05, 1 - e.t / (e.windT ?? 1)));
   }
 
+  /** A body thrown by the blow that killed it, `t` s ago: up and over, leaning back, down with a thud and a small bounce. */
+  private fling(v: EnemyView, th: NonNullable<Enemy['thrown']>, t: number, x: number, z: number) {
+    const r = v.fig.root, u = t / th.air, b = (t - th.air) / FLUNG.bounceT, arc = (k: number) => k > 0 && k < 1 ? 4 * k * (1 - k) : 0;
+    r.position.y = th.high * (arc(u) + FLUNG.bounce * arc(b));
+    r.rotation.x = -FLUNG.lean * arc(u);
+    if (u < 1) { v.aloft = true; return; }
+    if (!v.aloft) return;
+    v.aloft = false;
+    this.fx.ring(new THREE.Vector3(x, heightAt(x, z) + 0.06, z), Math.min(0.85, ENEMIES[v.type].radius * 2), 0xb8a888, 0.35, 0.4, 0.3);
+    if (this.time - this.fellAt > 0.07) { this.fellAt = this.time; sfx.bodyFall(); } // (a pack landing together: not all at once)
+  }
+
   private animateEnemy(v: EnemyView, e: Enemy, x: number, z: number, dt: number) {
     const c = CLIPS[e.type], d = ENEMIES[e.type], f = v.fig;
     const moved = Math.hypot(x - v.lastPos.x, z - v.lastPos.y) / Math.max(dt, 1e-4);
@@ -1554,11 +1641,9 @@ export class View {
       case 'dead':
         if (changed) { once(f, v.death, 0.05, (e.type === 'goblin' ? 1.6 : 1.3) * (v.death === 'UAL_Death' ? 1.6 : 1)); v.deadT = 0; } // (the library's fall is long: quickened)
         v.deadT += dt;
-        if (e.loot?.length || e.items?.length) v.deadT = Math.min(v.deadT, 1.5); // (quest items or gear still in it: it lies there till looted, then sinks away)
         this.drawSparkle(v, e, x, z);
         if (!f.actions[c.death]) { v.shadow.visible = false; f.root.position.y = -v.deadT * 2.2; break; } // (a tentacle sinks back under the water)
-        v.shadow.visible = v.deadT < 2.5;
-        if (v.deadT > 2.5) f.root.position.y = -(v.deadT - 2.5) * 0.8; // sink away
+        v.shadow.visible = v.deadT < 2.5; // (then it lies there: layBody)
         break;
       default:
         f.root.scale.setScalar(1);
@@ -1948,6 +2033,8 @@ export class View {
         // a moment later, so the two don't land on each other.
         case 'xp': if (e.quest) { const q = at(e.pos.x, e.pos.z, 1.6); setTimeout(() => this.fx.text(q, `+${e.amount} XP`, 'xpquest'), 350); } else this.fx.text(at(e.pos.x, e.pos.z, -0.5), `+${e.amount} XP`, 'xpgain'); break;
         case 'levelUp': sfx.ding(); buzz([30, 40, 30, 40, 80]); this.fx.levelUp(at(p.pos.x, p.pos.z, 0)); this.cheer = true; break;
+        case 'riftOpens': sfx.bossRises(); buzz([60, 40, 160]); this.fx.kick(0.7); this.fx.ring(at(e.pos.x, e.pos.z), 5, 0x9a3cff, 1.1, 0.4); this.fx.scorch(e.pos.x, e.pos.z, 3, 0x9a3cff); break;
+        case 'riftClear': this.fx.ring(at(e.pos.x, e.pos.z), 4, 0xc890ff, 1, 0.35); this.fx.embers(e.pos.x, e.pos.z, 2.4, 24, 0xb060ff); break;
         case 'bossRises': sfx.bossRises(); buzz([80, 60, 120]); this.fx.kick(0.6); this.fx.ring(at(e.pos.x, e.pos.z), 3, 0x8a2aff, 1, 0.3); break;
         case 'move': {
           // A guardian's signature move: its name over him as it begins (a cast's is on its cast bar), and what it does as it lands.
@@ -2080,8 +2167,8 @@ export class View {
   private readonly sunDir = new THREE.Vector3();
   /** The light, haze, grade and sky of the zone you're in (`a`), blended by `t` into the zone next door's (`b`) across a
    *  seam at a pass, so walking over changes nothing at once. */
-  private caveMode(a: DungeonKind, b: DungeonKind | null, t: number, seedA: number, seedB?: number) {
-    const key = `${a}:${b}:${t.toFixed(2)}:${seedA}:${seedB}`;
+  private caveMode(a: DungeonKind, b: DungeonKind | null, t: number, seedA: number, seedB?: number, nether = false) {
+    const key = `${a}:${b}:${t.toFixed(2)}:${seedA}:${seedB}:${nether}`;
     if (key === this.lightKey) return;
     this.lightKey = key; this.under = null;
     const B = b ?? a, la = View.LIGHT[a], lb = View.LIGHT[B], mix = (i: number) => la[i] + (lb[i] - la[i]) * t;
@@ -2096,6 +2183,11 @@ export class View {
     col(0, fog.color); gradeColour(col(0, this.scene.background as THREE.Color)); fog.near = mix(1) * SIGHT.k; fog.far = mix(2) * SIGHT.k;
     this.haze.near = fog.near; this.haze.far = fog.far; this.haze.colour.copy(fog.color); this.mist = -1; // (the mist's put back on it below)
     this.hemi.intensity = mix(3); col(4, this.hemi.color); this.sun.intensity = mix(5); col(6, this.sun.color);
+    if (nether) { // (in a rift: the zone under a violet sky)
+      applyNether(zoneKind(seedA)); const v = new THREE.Color(NETHER.fog);
+      fog.color.lerp(v, NETHER.mix); (this.scene.background as THREE.Color).lerp(v, NETHER.mix); this.haze.colour.copy(fog.color);
+      this.sun.color.lerp(v.setHex(NETHER.sun), NETHER.sunMix); this.hemi.color.lerp(v, NETHER.sunMix);
+    }
     if (this.lantern) this.lantern.visible = false;
   }
 

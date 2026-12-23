@@ -219,6 +219,8 @@ export const sfx = {
     if (heavy) play('plate', 0.55, { rate: 0.85 });
   },
   kill() { play('body', 1.2, { rate: 0.85 }); play('cloth', 0.4); },
+  /** A thrown body hitting the ground. */
+  bodyFall() { play('body', 0.8, { rate: 0.65 }); play('cloth', 0.3, { rate: 0.8 }); },
   /** The charge: a grunt, a rush of air and armour rattling as he goes. */
   charge() {
     if (has('p_charge')) { play('p_charge', 0.8, { vary: 0.05, wet: 0.1 }); play('armour', 0.15, { delay: 0.05 }); play('armour', 0.12, { delay: 0.2 }); return; }
