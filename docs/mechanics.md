@@ -1339,8 +1339,9 @@ quests of up to 30 kills (`ARPG` in `tuning.ts`):
   tuskers and earthcallers, headhunters, axe throwers and witch doctors, ...), or, one pack in three, all as the first
   (`PACK_MIX.same`). A mixed pack holds another kind at least. Heavies (ironhoofs, maulers, silverbacks, shellbacks,
   grown mushnubs, skeleton warriors) only head a pack, where their camp puts them. One coming back alone is any of them.
-- **Swings splash:** every melee swing also hits the 6 nearest others in reach for 70%.
-- **Shots burst:** every Auto Shot and wand bolt also hits the 6 nearest others within 3 m of where it lands for 70%
+- **Swings splash:** every melee swing also hits the 6 nearest others in reach, for 60% to level 5, easing to 35% from level 20
+  (`splashShare`; Steve 2026-12-23: a crowd is what your skills are for).
+- **Shots burst:** every Auto Shot and wand bolt also hits the 6 nearest others within 3 m of where it lands for the same share
   (no knock-back, so the pack stays together), and shots come as quickly as swings (0.6× their WoW timer). The
   Hunter's pet still deals a third of what her Auto Shot did before that.
 - **DoTs spread:** the level 4 DoT (Rend, Garrote, Rake, Poison Sting, Ignite, Shadow Word: Pain, Corruption, Flame
@@ -1351,8 +1352,23 @@ quests of up to 30 kills (`ARPG` in `tuning.ts`):
   Holy Nova: 1 m further a rank); Multi-Shot, Arcane Missiles and Chain Lightning hit 5.
 - **Control spells hurt:** Frost Trap, Frost Nova, Psychic Scream, Howl of Terror and Earthbind Totem deal half a shot
   to everything they catch.
-- Checked by timing every class against nine mobs at levels 6, 12 and 24: every class clears the pack in 15 to 31 s
-  (two-handed Paladins and Druids quickest); before, the ranged classes took 60 to 140 s against melee's 18 to 37 s.
+- **Damage over time leaps** (Steve 2026-12-23): the Rogue's, the Warlock's and the Druid's in Cat Form outlive
+  whom they kill: they take hold afresh on the nearest other within 7 m, the Warlock's on two. All tick every second.
+- **Pack leaders** (Steve 2026-12-23, `LEADER`): from level 8, three in ten whole packs of three or more come with a tougher one: ×2.6
+  health, ×2 XP, a little bigger, its frame an elite's. About every 9 s it winds up a **Crushing Blow** for 2.2 s, its cast bar up and a red
+  ring filling round it (3.4 m), for three times its blow. Stun or interrupt it, step out, or take it on a shield. The rest of the pack
+  hit as they did.
+- **Bosses** have more health the higher you both stand (`bossHp`): ×1 at 10, ×3.25 at 60, so each is a fight.
+- Checked by timing every class with its suggested skills: two packs at once take 6 to 9 s at level 10, 5 to 10 at 24, 4 to 7 at 40 and
+  3 to 7 at 60, melee and ranged alike, against two to four times as long with auto attacks alone; a boss 10 to 34 s.
+
+## Presses (every class)
+Steve 2026-12-23 (`PRESS`): no press is lost.
+- A move pressed during another goes off as soon as that one can be cut short (kept 0.6 s; the last pressed wins). Auto attacks
+  carry on through your moves.
+- In a fight a button goes off as it's touched, and held it goes again as soon as it's ready; the big button too, if the thumb stays
+  put on it. Out of a fight, holding shows its tooltip.
+- **Charges:** some skills hold two (a count on the button). Each comes back a cooldown after the last.
 
 ## The fury (every class)
 Steve 2026-12-23, from the Diablo Immortal review (`FURY` in `tuning.ts`). Auto attacks (swings, Auto Shots, wand
@@ -1383,7 +1399,7 @@ passives take none.
   - Mage: 10% more chance to crit on anything chilled.
   - Rogue: Garrote stacks up to 3 times.
   - Priest: 5% of the damage done heals.
-  - Warlock: when a cursed enemy dies, its damage over time leaps to the nearest within 7 m.
+  - Warlock: when a cursed enemy dies, its damage over time leaps to the two nearest within 7 m (the Rogue's and Cat Form's bleeds: one).
   - Druid: in Bear Form, Swipe hits 2 more; in Cat Form, bleeds do 25% more.
   - Paladin: Consecration burns on the ground at the Paladin's feet.
   - Shaman: the totems, each a patch of ground to fight on.
@@ -1393,26 +1409,26 @@ Abilities open by level and are then **trained** at the class's trainer for coin
 walks, as dragging anywhere does), the rest in an arc round it; **Overpower** and **Execute** pop up, gold, **over the warrior's head** (side by side when both are ready)
 only while they can be used, and **every pop-up is free** (Steve 2026-12-23), in every class: those two, the interrupt and
 their twins cost no rage, Focus, Energy or Mana. An ability pressed without the rage shakes and nothing happens. Their damage is
-in units of a normal swing (43 at level 1): ×1 with a shield, ×1.3 two-handed, ×0.85 dual wield.
+in units of a normal swing (43 at level 1): ×1.3 with a shield, ×1.65 two-handed, ×1.15 dual wield.
 
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
 | Heroic Strike | 2 | 15 | A blow of its own at once (the trail burns red, with red slashes down): a main-hand swing for +0.9 units more, at a target in reach; it gives no rage. On the GCD; the swing timer carries on |
-| Charge | 1 | +15 | His first move, the rage builder: costs none, gives 15 (from level 2, when there's Heroic Strike to spend it on). Rushes an enemy up to 14 m away (however close) at 24 m/s (invulnerable), 30 damage and a 1.1 s stun to everything within 1.6 m of the impact; starts auto attack. 5 s cooldown |
-| Cleave | 8 | 20 | A blow of its own at once (a green trail and a wide green sweep): a main-hand swing at two enemies within 2.6 m for +0.4 units more; it gives no rage. On the GCD |
-| Rend | 4 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Charge | 1 | +15 | His first move, the rage builder: costs none, gives 15 (from level 2, when there's Heroic Strike to spend it on). Rushes an enemy up to 14 m away (however close) at 24 m/s (invulnerable), 30 damage and a 1.1 s stun to everything within 1.6 m of the impact; starts auto attack. 4 s cooldown (2.4 at level 1) |
+| Cleave | 8 | 20 | A blow of its own at once (a green trail and a wide green sweep): a main-hand swing at four enemies within 2.8 m for +0.4 units more; it gives no rage. On the GCD |
+| Rend | 4 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 4 ticks of 0.4 units, the first at once, then every second |
 | Sunder Armour | 14 | 0 | A passive (no button): every Heroic Strike cracks its target's armour: it takes 15% more from everything for 20 s (its icon a debuff over its health bar; a fresh one starts it again) |
 | Overpower | 12 | 0 | Ready once your target dodges or parries (it keeps till used, or till nothing is fighting you): 1.6 units, +25% chance to crit |
 | Thunder Clap | 6 | 20 | 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Execute | 34 | 0 | Only on a target under 20% health: 3 units |
 | Pummel | 26 | 0 | Pops up while your target is casting a spell (see Enemy spells) in your reach: breaks it off, and its caster can't cast for 6 s (it comes at you in melee meanwhile). No damage, one rank |
-| Whirlwind | 16 | 25 | 1.2 units to everything within 4 m. 6 s cooldown |
-| Victory Rush | 20 | 20 | 1.1 units; heals 12% of your health. 6 s cooldown |
-| Mortal Strike | 28 | 30 | 2.6 units. 6 s cooldown |
-| Heroic Leap | 36 | +15 | 0.5 units to everything within 4.5 m of the target; stunned 0.6 s (not bosses); you leap to it. Range 12 m. 5 s cooldown |
+| Whirlwind | 16 | 25 | Goes with you: 5 ticks, 0.4 s apart, 0.5 units to everything within 4 m. 8 s cooldown |
+| Victory Rush | 20 | 20 | 1.6 units; heals 12% of your health. 6 s cooldown |
+| Mortal Strike | 28 | 30 | 5 units. 6 s cooldown |
+| Heroic Leap | 36 | +15 | 1.2 units to everything within 4.5 m of the target; stunned 0.6 s (not bosses); you leap to it. Range 12 m. 5 s cooldown, 2 charges |
 | Intimidating Shout | 40 | 15 | Everything within 6 m; stunned 3 s (not bosses). 15 s cooldown |
-| Concussion Blow | 44 | 15 | 1.2 units; stunned 4 s (not bosses). 12 s cooldown |
-| Bladestorm | 50 | 40 | Goes with you: 6 ticks, 0.5 s apart, 0.7 units to everything within 4.5 m. 20 s cooldown |
+| Concussion Blow | 44 | 15 | 3 units; stunned 4 s (not bosses). 12 s cooldown |
+| Bladestorm | 50 | 40 | Goes with you: 8 ticks, 0.4 s apart, 1 units to everything within 5 m. 20 s cooldown |
 
 - **Learning something** at a level up (an ability, a fighting style, the horse) pauses the game on a card: its
   icon, name, one line, and the next thing to come ("Next move learned at level 12: Overpower"); × or OK carries on.
@@ -1443,9 +1459,9 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
 | Arcane Shot | 2 | 15 | As Heroic Strike: an arrow of its own at once, the shot +0.9 units more; it gives no Focus. On the GCD |
-| Concussive Shot | 1 | +15 | As Charge: costs none, gives 15 Focus (from level 2). 0.3 units, and the target does everything at 55% speed for 4 s ("Dazed"). 5 s cooldown |
+| Concussive Shot | 1 | +15 | As Charge: costs none, gives 15 Focus (from level 2). 0.3 units, and the target does everything at 55% speed for 4 s ("Dazed"). 4 s cooldown (2.4 at level 1) |
 | Multi-Shot | 16 | 20 | As Cleave: at once, an arrow each at her target and the 4 nearest others within 7 m of it, each 80% of the shot; no Focus. On the GCD |
-| Poison Sting | 4 | 10 | Poison on her target (its icon as a debuff): 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Poison Sting | 4 | 10 | Poison on her target (its icon as a debuff): 4 ticks of 0.4 units, the first at once, then every second |
 | Hunter's Mark | 14 | 0 | A passive (no button), as Sunder Armour: every Arcane Shot marks its target: it takes 15% more from everything for 20 s (its icon a debuff) |
 | Tame Beast | 10 | 0 | A passive (no button; in Piercing Shots' old place): her pet, tamed at the stable master in the city (below, The Hunter's pet) |
 | Piercing Shots | 18 | 0 | No longer hers (the pet took its place); kept as what the Mage's Wand Specialization does: each shot carries on through its target into the next enemy it meets, for half |
@@ -1453,13 +1469,13 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 | Rapid Fire | 12 | 0 | Ready once she crits (it keeps till used, or till nothing is fighting her): another instant shot, 1.6 units |
 | Kill Shot | 26 | 0 | Only on a target under 20% health: 3 units |
 | Scatter Shot | 34 | 0 | Pops up while her target is casting a spell in bow range: breaks it off, and its caster can't cast for 6 s (it comes at her in melee meanwhile). No damage, one rank |
-| Aimed Shot | 14 | 25 | 2.2 units. 6 s cooldown |
-| Explosive Shot | 24 | 25 | 1.1 units to everything within 3.5 m of the target. 4 s cooldown |
-| Kill Command | 28 | 20 | 2.4 units; dealt by the pet. 6 s cooldown |
-| Volley | 32 | 30 | On the ground: 5 ticks, 0.7 s apart, 0.4 units to everything within 4.5 m. 8 s cooldown |
-| Disengage | 36 | +15 | 0.4 units to everything within 4 m of the target; slowed 4 s; you spring back. 5 s cooldown |
+| Aimed Shot | 14 | 25 | 2.8 units. 6 s cooldown |
+| Explosive Shot | 24 | 25 | 1.3 units to everything within 3.5 m of the target. 4 s cooldown, 2 charges |
+| Kill Command | 28 | 20 | 4 units; dealt by the pet. 6 s cooldown, 2 charges |
+| Volley | 32 | 30 | On the ground: 6 ticks, 0.5 s apart, 0.6 units to everything within 5 m. 8 s cooldown |
+| Disengage | 36 | +15 | 1 units to everything within 4 m of the target; slowed 4 s; you spring back. 5 s cooldown, 2 charges |
 | Bestial Wrath | 44 | 25 | The pet's next 10 attacks hit 100% harder. 20 s cooldown |
-| Chimera Shot | 50 | 35 | 2.8 units; starts every damage over time of yours on it afresh. 8 s cooldown |
+| Chimera Shot | 50 | 35 | 6 units; starts every damage over time of yours on it afresh. 8 s cooldown |
 
 - **The quiver** slot opens at level **16** (no quivers drop before); a quiver carries attributes only, half an item's
   worth (her twin of the Warrior's dual wield, which adds a choice rather than power). **The horse**
@@ -1470,7 +1486,7 @@ The third class (Change character → New character → Mage), her own character
 move for move**: the same rules and numbers under Classic WoW's mage spells, so the two ranged classes match and both
 match the Warrior. She wears **cloth** (60% of plate's armour, as leather), fights from range with a **staff or wand**
 (no melee), and her main attribute is **Intellect** (1% damage, 0.15% crit and 0.08% dodge a point, +3 a level; the
-other, Agility, a fifth of the damage). Her rage is **Mana**: a blue bar, the same rules as rage and Focus (built by her
+other, Agility, a fifth of the damage). Her rage is **Mana**: a blue bar that comes back by itself (see Rage, Energy, Focus and Mana; also built by her
 bolts and by being hit, never draining; WoW's mana runs the other way, empty to full, but nothing here may run down with
 time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 
@@ -1484,22 +1500,22 @@ time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
 | Fire Blast | 2 | 15 | As Arcane Shot: an instant blast of fire, the shot +0.9 units; it gives no Mana. On the GCD |
-| Frostbolt | 1 | +15 | As Concussive Shot: costs none, gives 15 Mana (from level 2). 0.3 units, and the target is **chilled**: everything it does at 55% speed for 4 s. 5 s cooldown |
+| Frostbolt | 1 | +15 | As Concussive Shot: costs none, gives 15 Mana (from level 2). 0.3 units, and the target is **chilled**: everything it does at 55% speed for 4 s. 4 s cooldown (2.4 at level 1) |
 | Arcane Missiles | 10 | 20 | As Multi-Shot: violet missiles at her target and the nearest others round it (5 in all), each 80% of a shot. On the GCD |
-| Ignite | 4 | 10 | As Poison Sting: her target burns (its icon as a debuff), 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Ignite | 4 | 10 | As Poison Sting: her target burns (its icon as a debuff), 4 ticks of 0.4 units, the first at once, then every second |
 | Magic Weakness | 14 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 15% more from everything (her spells and bolts alike) for 20 s |
 | Wand Specialization | 26 | 0 | A passive, as Piercing Shots was: each Shoot bolt carries on through its target into the next enemy it meets, for half |
 | Frost Nova | 6 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
 | Ice Lance | 12 | 0 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used, or till nothing is fighting her), a lance of ice, 1.6 units |
 | Pyroblast | 34 | 0 | As Kill Shot: a great ball of fire, only on a target under 20% health, 3 units |
 | Counterspell | 22 | 0 | As Scatter Shot: breaks off her target's spell, 6 s without casting |
-| Cone of Cold | 14 | 20 | 0.9 units to everything within 5.5 m; slowed 6 s. 5 s cooldown |
+| Cone of Cold | 14 | 20 | 1.1 units to everything within 5.5 m; slowed 6 s. 5 s cooldown |
 | Mana Shield | 20 | 20 | A shield of 20% of your health, till broken. 12 s cooldown |
-| Blizzard | 28 | 30 | On the ground: 5 ticks, 0.8 s apart, 0.4 units to everything within 4.5 m, slowed 2 s. 8 s cooldown |
-| Blink | 36 | +15 | 0.5 units; you spring back. 5 s cooldown |
-| Flamestrike | 40 | 25 | 0.9 units to everything within 4 m of the target; a debuff of its own beside any other: 3 ticks of 0.2 units, one every 2 s. 6 s cooldown |
-| Presence of Mind | 44 | 20 | Your next 8 auto attacks hit 50% harder. 15 s cooldown |
-| Meteor | 50 | 40 | 2.6 units to everything within 5 m of the target; stunned 1 s (not bosses). 15 s cooldown |
+| Blizzard | 28 | 30 | On the ground: 7 ticks, 0.5 s apart, 0.5 units to everything within 5 m, slowed 2 s. 8 s cooldown |
+| Blink | 36 | +15 | 0.8 units; you spring back. 5 s cooldown, 2 charges |
+| Flamestrike | 40 | 25 | 1.6 units to everything within 4 m of the target; 3 ticks, 1 s apart, of 0.2 units. 6 s cooldown, 2 charges |
+| Presence of Mind | 44 | 20 | Your next 10 auto attacks hit 100% harder. 15 s cooldown |
+| Meteor | 50 | 40 | 5 units to everything within 5 m of the target; stunned 1 s (not bosses). 15 s cooldown |
 
 - **The off-hand orb** slot (her twin of the quiver) opens at level **16**: an orb carries attributes only, half an
   item's worth. **The horse** at level 20, as everyone's.
@@ -1536,8 +1552,8 @@ The fourth class (Change character → New character → Rogue), her own charact
 twin move for move**: the same rules and numbers under Classic WoW's rogue moves (`TWIN` in `src/engine/tuning.ts`), as
 the Mage is the Hunter's. She wears **leather** (as the Hunter), fights in melee with **daggers, swords and maces, one-handed
 only** (she starts with a Worn Dagger) (no shield, no two-handers: one blade, or a blade in each hand from **level 20** (Steve 2026-12-21: a real reward at 20), ten levels before the
-Warrior), and her main attribute is **Agility** (as the Hunter's). Her rage is **Energy**: a yellow bar, the same rules
-as rage (built by fighting, never draining). Drawn as KayKit's Rogue (the Hunter's figure, a blade in her hand for the
+Warrior), and her main attribute is **Agility** (as the Hunter's). Her rage is **Energy**: a yellow bar
+that comes back quickly by itself. Drawn as KayKit's Rogue (the Hunter's figure, a blade in her hand for the
 bow); her hood is her helm. She learns her abilities and talents at the **barracks** in the city, as the Warrior does (Steve 2026-12-18; it was the tavern).
 
 - **Stealth:** out of a fight she's hard to see: a camp notices her only at **half** the usual distance (`STEALTH`), so
@@ -1546,22 +1562,22 @@ bow); her hood is her helm. She learns her abilities and talents at the **barrac
 
 | Ability | Level | Energy | Effect |
 |---|---|---|---|
-| Cheap Shot | 1 | +15 | As Charge: her big button, the Energy builder. Rushes an enemy up to 14 m away and stuns it 1.1 s. 5 s cooldown |
+| Cheap Shot | 1 | +15 | As Charge: her big button, the Energy builder. Rushes an enemy up to 14 m away and stuns it 1.1 s. 4 s cooldown (2.4 at level 1) |
 | Sinister Strike | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
-| Blade Flurry | 6 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
-| Garrote | 4 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s; laid again it deepens, up to 3 times over |
+| Blade Flurry | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units. On the GCD |
+| Garrote | 4 | 10 | As Rend: her target bleeds, 4 ticks of 0.4 units, the first at once, then every second; laid again it deepens, up to 3 times over |
 | Expose Armour | 14 | 0 | A passive, as Sunder Armour: every Sinister Strike leaves its target taking 15% more from everything for 20 s |
 | Riposte | 26 | 0 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
 | Fan of Knives | 40 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Eviscerate | 16 | 0 | As Execute: only on a target under 20% health, 3 units |
 | Kick | 12 | 0 | As Pummel: breaks off her target's spell, 6 s without casting |
-| Rupture | 8 | 15 | A debuff of its own beside any other: 4 ticks of 0.6 units, one every 2 s |
-| Ambush | 18 | 25 | 1.5 units; +130% on a target over 90% health. 4 s cooldown |
-| Envenom | 24 | 25 | 1.4 units; +0.7 units for each bleed, poison or burn of yours on it. 4 s cooldown |
-| Gouge | 30 | 10 | 0.5 units; stunned 4 s (not bosses). 10 s cooldown |
-| Shadowstep | 36 | +15 | 0.8 units; stunned 0.6 s (not bosses); you appear behind it. Range 12 m. 5 s cooldown |
-| Slice and Dice | 44 | 20 | Your next 12 auto attacks hit 40% harder. 12 s cooldown |
-| Killing Spree | 50 | 40 | 1.7 units to up to 7 enemies within 6 m of the target. Range 8 m. 18 s cooldown |
+| Rupture | 8 | 15 | 4 ticks, 1 s apart, of 0.6 units. |
+| Ambush | 18 | 25 | 2 units; 2.3 times that above 90% health. 4 s cooldown |
+| Envenom | 24 | 25 | 1.8 units; +1.1 units for each bleed, poison or burn of yours on it. 4 s cooldown |
+| Gouge | 30 | 10 | 1.5 units; stunned 4 s (not bosses). 10 s cooldown |
+| Shadowstep | 36 | +15 | 1.4 units; stunned 0.6 s (not bosses); you appear behind it. Range 12 m. 5 s cooldown, 2 charges |
+| Slice and Dice | 44 | 20 | Your next 14 auto attacks hit 80% harder. 12 s cooldown |
+| Killing Spree | 50 | 40 | 4.5 units to up to 7 enemies within 6 m of the target. Range 8 m. 18 s cooldown |
 
 ## Priest
 The fifth class (Change character → New character → Priest), the **Mage's sister in kind: the Hunter's twin move for
@@ -1572,23 +1588,23 @@ Troll once there is one). She learns her talents at the **church** in the city (
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
-| Smite | 1 | +15 | Her big button and first spell, holy (Steve 2026-12-19: a holy caster, not a Warlock's twin), as Concussive Shot: gives Mana, 0.3 units, and its target **slowed** to 55% for 4 s. 5 s cooldown |
+| Smite | 1 | +15 | Her big button and first spell, holy (Steve 2026-12-19: a holy caster, not a Warlock's twin), as Concussive Shot: gives Mana, 0.3 units, and its target **slowed** to 55% for 4 s. 4 s cooldown (2.4 at level 1) |
 | Mind Blast | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
 | Holy Nova | 14 | 20 | As Multi-Shot: light on her target and everything within 5 m of it, each 80% of a shot. On the GCD |
-| Shadow Word: Pain | 4 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Shadow Word: Pain | 4 | 10 | As Poison Sting: 4 ticks of 0.4 units, the first at once, then every second |
 | Shadow Weaving | 14 | 0 | A passive, as Hunter's Mark: every Mind Blast leaves its target taking 15% more from everything for 20 s |
 | Power Word: Shield | 6 | 0 | A passive, in Tame Beast's place: a golden shield worth **10% of her max health**, full again whenever nothing is fighting her, kept till blows break it (it takes them before her health). No timer |
 | Mind Flay | 22 | 0 | As Rapid Fire: ready once she crits (it goes when nothing is fighting her), 1.6 units |
 | Psychic Scream | 18 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
 | Holy Fire | 34 | 0 | As Kill Shot: only on a target under 20% health, 3 units |
 | Silence | 26 | 0 | As Scatter Shot: breaks off her target's spell, 6 s without casting |
-| Devouring Plague | 8 | 15 | A debuff of its own beside any other: 4 ticks of 0.4 units, one every 2 s, 40% of each healing you |
+| Devouring Plague | 8 | 15 | 4 ticks, 1 s apart, of 0.5 units, 40% of it back as health. |
 | Flash Heal | 16 | 25 | Heals 22% of your health. 8 s cooldown |
-| Shadow Word: Death | 24 | 25 | 2.2 units. 6 s cooldown |
-| Mind Sear | 30 | 30 | On the ground: 5 ticks, 0.6 s apart, 0.4 units to everything within 4.5 m. 7 s cooldown |
-| Penance | 36 | +15 | 0.6 units; heals 4% of your health. 5 s cooldown |
-| Power Infusion | 44 | 20 | Your next 8 auto attacks hit 50% harder. 15 s cooldown |
-| Halo | 50 | 40 | 1.8 units to everything within 8 m; heals 15% of your health. 15 s cooldown |
+| Shadow Word: Death | 24 | 20 | 3.2 units. 6 s cooldown, 2 charges |
+| Mind Sear | 22 | 25 | On the ground: 6 ticks, 0.45 s apart, 0.6 units to everything within 5 m. 7 s cooldown |
+| Penance | 36 | +15 | 1.2 units; heals 4% of your health. 5 s cooldown, 2 charges |
+| Power Infusion | 44 | 20 | Your next 10 auto attacks hit 100% harder. 15 s cooldown |
+| Halo | 50 | 40 | 3.8 units to everything within 8 m; heals 15% of your health. 15 s cooldown |
 
 ## Warlock
 The seventh class, **the Hunter's twin move for move** under Classic WoW's warlock spells (`TWIN`), fel shadow and
@@ -1599,23 +1615,23 @@ the walls, `src/engine/town.ts`).
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
-| Death Coil | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **cowers** (slowed to 55% for 4 s). 5 s cooldown |
+| Death Coil | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **cowers** (slowed to 55% for 4 s). 4 s cooldown (2.4 at level 1) |
 | Shadow Bolt | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. On the GCD |
 | Rain of Fire | 16 | 20 | As Multi-Shot: fire on his target and everything within 5 m of it, each 80% of a shot. A fireball comes down out of the sky on each, the target's 0.4 s after the cast and the others' one after another, all by 0.8 s (`ARPG.rain`). On the GCD |
-| Corruption | 4 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Corruption | 4 | 10 | As Poison Sting: 4 ticks of 0.4 units, the first at once, then every second |
 | Shadow Vulnerability | 14 | 0 | A passive, as Hunter's Mark: every Shadow Bolt leaves its target taking 15% more from everything for 20 s |
 | Summon Demon | 1 | 0 | A passive, as Tame Beast: his demon at his side, the Imp from the start and the others as he levels (below) |
 | Shadowburn | 22 | 0 | As Rapid Fire (WoW's Shadow Trance): ready once he crits (it goes when nothing is fighting him), 1.6 units |
 | Howl of Terror | 34 | 15 | As Frost Trap, sprung at once round him (only with an enemy within 5 m): everything within 5 m cowers at 55% speed for 10 s. 4 s cooldown |
 | Drain Soul | 26 | 0 | As Kill Shot: only on a target under 20% health, 3 units |
 | Spell Lock | 12 | 0 | As Scatter Shot: breaks off his target's spell, 6 s without casting |
-| Immolate | 6 | 15 | 0.4 units; a debuff of its own beside any other: 3 ticks of 0.45 units, one every 2 s |
-| Drain Life | 10 | 20 | 1 units; heals 8% of your health. 4 s cooldown |
-| Curse of Agony | 20 | 15 | A debuff of its own beside any other: 6 ticks of 0.45 units, one every 2 s |
-| Seed of Corruption | 28 | 25 | 0.7 units to everything within 4.5 m of the target; a debuff of its own beside any other: 3 ticks of 0.2 units, one every 2 s. 5 s cooldown |
-| Chaos Bolt | 36 | +15 | 0.4 units; +0.2 units for each bleed, poison or burn of yours on it. 5 s cooldown |
-| Soul Fire | 42 | 35 | 2.9 units. 8 s cooldown |
-| Inferno | 50 | 40 | 1.4 units to everything within 5 m of the target; stunned 1.5 s (not bosses); on the ground: 5 ticks, 1 s apart, 0.3 units to everything within 5 m. 18 s cooldown |
+| Immolate | 6 | 15 | 0.4 units; 3 ticks, 1 s apart, of 0.45 units. |
+| Drain Life | 10 | 20 | 1.4 units; heals 8% of your health. 4 s cooldown |
+| Curse of Agony | 20 | 15 | 6 ticks, 1 s apart, of 0.45 units. |
+| Seed of Corruption | 28 | 25 | 1.1 units to everything within 4.5 m of the target; 3 ticks, 1 s apart, of 0.2 units. 5 s cooldown, 2 charges |
+| Chaos Bolt | 36 | +15 | 0.9 units; +0.4 units for each bleed, poison or burn of yours on it. 5 s cooldown |
+| Soul Fire | 42 | 35 | 6 units. 8 s cooldown |
+| Inferno | 50 | 40 | 3.2 units to everything within 5 m of the target; On the ground: 6 ticks, 0.6 s apart, 0.4 units to everything within 5 m; stunned 1.5 s (not bosses). 18 s cooldown |
 
 - **His demon** works as the Hunter's pet (its health and damage drawn on his, it falls and gets up the same way), but
   is summoned, not tamed, and as in WoW each demon answers him from its own level (Steve, 2026-12-17): the **Imp** from
@@ -1643,27 +1659,27 @@ Nightwood Elf (and the cattle-folk once there are some). She learns her talents 
 
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
-| Pounce | 1 | +15 | Her big button, as Charge: rushes an enemy up to 14 m away, 30 damage and a 1.1 s stun round where she lands. 5 s cooldown |
+| Pounce | 1 | +15 | Her big button, as Charge: rushes an enemy up to 14 m away, 30 damage and a 1.1 s stun round where she lands. 4 s cooldown (2.4 at level 1) |
 | Claw | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
-| Swipe | 6 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
-| Rake | 4 | 10 | As Rend: her target bleeds, 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Swipe | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units. On the GCD |
+| Rake | 4 | 10 | As Rend: her target bleeds, 4 ticks of 0.4 units, the first at once, then every second |
 | Faerie Fire | 14 | 0 | A passive, as Sunder Armour: every Claw leaves its target taking 15% more from everything for 20 s |
 | Shred | 26 | 0 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
 | Demoralizing Roar | 12 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Ferocious Bite | 22 | 0 | As Execute: only on a target under 20% health, 3 units |
 | Bash | 34 | 0 | As Pummel: breaks off her target's spell, 6 s without casting |
-| Mangle | 10 | 20 | 1.4 units; +0.35 units for each bleed, poison or burn of yours on it. 3 s cooldown |
-| Rip | 16 | 15 | A debuff of its own beside any other: 5 ticks of 0.55 units, one every 2 s |
+| Mangle | 10 | 20 | 1.6 units; +0.7 units for each bleed, poison or burn of yours on it. 3 s cooldown, 2 charges |
+| Rip | 16 | 15 | 5 ticks, 1 s apart, of 0.55 units. |
 | Frenzied Regeneration | 20 | 25 | Heals 22% of your health. 8 s cooldown |
-| Thrash | 28 | 25 | 0.8 units to everything within 4.5 m; a debuff of its own beside any other: 3 ticks of 0.3 units, one every 2 s. 6 s cooldown |
-| Wild Charge | 36 | +15 | 0.7 units; slowed 5 s; you leap to it. Range 12 m. 5 s cooldown |
-| Savage Roar | 44 | 20 | Your next 12 auto attacks hit 40% harder. 12 s cooldown |
-| Berserk | 50 | 40 | Goes with you: 6 ticks, 0.5 s apart, 0.7 units to everything within 4.5 m. 20 s cooldown |
+| Thrash | 28 | 25 | 1.2 units to everything within 4.5 m; 3 ticks, 1 s apart, of 0.3 units. 6 s cooldown |
+| Wild Charge | 36 | +15 | 1.3 units; slowed 5 s; you leap to it. Range 12 m. 5 s cooldown, 2 charges |
+| Savage Roar | 44 | 20 | Your next 14 auto attacks hit 80% harder. 12 s cooldown |
+| Berserk | 50 | 40 | Goes with you: 8 ticks, 0.4 s apart, 1 units to everything within 5 m. 20 s cooldown |
 
 ## Paladin
 The sixth class, **the Warrior's twin move for move** under Classic WoW's paladin spells (`TWIN`), holy gold. **Plate**,
 **Strength**, a one-handed **mace or sword and a shield**, or a **two-hander** from level 20 (**no dual wield**: a one-hander goes in the main hand only, the Character screen offers no off hand for it, and one worn there in an old save goes back to the bag (`handsOf` in `loot.ts`); the same for the Druid); his
-rage is **Mana** (a blue bar, the same rules as rage: built by fighting, never draining). Drawn as the Warrior's figure.
+rage is **Mana** (a blue bar that comes back by itself). Drawn as the Warrior's figure.
 Races: Human or Dwarf. He learns his talents at the **church** in the city.
 
 - **Hammer of Justice is thrown** (Steve: "paladins don't rush around"): Charge's damage, stun and Mana, but he stays
@@ -1672,9 +1688,9 @@ Races: Human or Dwarf. He learns his talents at the **church** in the city.
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
-| Hammer of Justice | 1 | +15 | His big button, the Mana builder: thrown up to 14 m, 30 damage and a 1.1 s stun round where it strikes. 5 s cooldown |
+| Hammer of Justice | 1 | +15 | His big button, the Mana builder: thrown up to 14 m, 30 damage and a 1.1 s stun round where it strikes. 4 s cooldown (2.4 at level 1) |
 | Judgement | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. On the GCD |
-| Seal of Command | 6 | 20 | As Cleave: two enemies within 2.6 m, +0.4 units. On the GCD |
+| Seal of Command | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units. On the GCD |
 | Consecration | 4 | 10 | Holy fire on the ground at his feet: 4 ticks of 0.28 units, 1.5 s apart, to everything within 4 m, each healing 1% of his health while he stands on it |
 | Judgement of the Crusader | 14 | 0 | A passive, as Sunder Armour: every Judgement leaves its target taking 15% more from everything for 20 s |
 | Reckoning | 12 | 0 | As Overpower: ready once his target dodges or parries (it goes when nothing is fighting him), 1.6 units, +25% chance to crit |
@@ -1682,12 +1698,12 @@ Races: Human or Dwarf. He learns his talents at the **church** in the city.
 | Hammer of Wrath | 34 | 0 | As Execute: only on a target under 20% health, 3 units |
 | Rebuke | 22 | 0 | As Pummel: breaks off his target's spell, 6 s without casting |
 | Flash of Light | 10 | 25 | Heals 20% of your health. 8 s cooldown |
-| Divine Storm | 18 | 25 | 1.1 units to everything within 4 m; heals 4% of your health. 6 s cooldown |
-| Avenger's Shield | 28 | 25 | 1.1 units to up to 4 enemies within 6 m of the target; stunned 1.5 s (not bosses). Range 12 m. 8 s cooldown |
-| Exorcism | 32 | 25 | 2.1 units. Range 12 m. 6 s cooldown |
-| Crusader Strike | 36 | +15 | 0.9 units. 4 s cooldown |
+| Divine Storm | 18 | 25 | 1.3 units to everything within 4 m; heals 4% of your health. 6 s cooldown, 2 charges |
+| Avenger's Shield | 28 | 25 | 1.8 units to up to 4 enemies within 6 m of the target; stunned 1.5 s (not bosses). Range 12 m. 8 s cooldown |
+| Exorcism | 32 | 20 | 3.4 units. Range 12 m. 6 s cooldown, 2 charges |
+| Crusader Strike | 36 | +15 | 1.6 units. 4 s cooldown |
 | Divine Shield | 42 | 30 | A shield of 30% of your health, till broken. 18 s cooldown |
-| Avenging Wrath | 50 | 30 | Heals 10% of your health; your next 12 auto attacks hit 60% harder. 18 s cooldown |
+| Avenging Wrath | 50 | 30 | Heals 10% of your health; your next 15 auto attacks hit 100% harder. 18 s cooldown |
 
 ## Shaman
 The ninth class, **the Hunter's twin move for move** under Classic WoW's elemental shaman spells (`TWIN`): storm, frost,
@@ -1699,23 +1715,23 @@ sets of his own (Cloth and mail sets). Races: Dwarf, Orc, Troll or Oxkin. He lea
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
-| Frost Shock | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **frozen** (slowed to 55% for 4 s). 5 s cooldown |
+| Frost Shock | 1 | +15 | His big button, as Concussive Shot: gives Mana, 0.3 units, and its target **frozen** (slowed to 55% for 4 s). 4 s cooldown (2.4 at level 1) |
 | Lightning Bolt | 2 | 15 | As Arcane Shot: the shot +0.9 units. On the GCD |
 | Chain Lightning | 16 | 20 | As Multi-Shot: his target and the nearest others round it (5 in all), each 80% of a shot. On the GCD |
-| Flame Shock | 4 | 10 | As Poison Sting: 3 ticks of 0.4 units, the first at once, then every 3 s |
+| Flame Shock | 4 | 10 | As Poison Sting: 4 ticks of 0.4 units, the first at once, then every second |
 | Stormstrike | 14 | 0 | A passive, as Hunter's Mark: every Lightning Bolt leaves its target taking 15% more from everything for 20 s |
 | Searing Totem | 10 | 0 | A passive, in Tame Beast's place: a totem planted where he fights (below) |
 | Earth Shock | 12 | 0 | As Rapid Fire: ready once he crits (it goes when nothing is fighting him), 1.6 units |
 | Earthbind Totem | 22 | 15 | As Frost Trap: set at his feet, it springs on the first enemy within 5 m: everything within 5 m at 55% speed for 10 s |
 | Elemental Mastery | 34 | 0 | As Kill Shot: only on a target under 20% health, 3 units |
 | Wind Shear | 26 | 0 | As Scatter Shot: breaks off his target's spell, 6 s without casting |
-| Magma Totem | 6 | 20 | On the ground: 5 ticks, 1.2 s apart, 0.3 units to everything within 4.5 m. 6 s cooldown |
+| Magma Totem | 6 | 20 | On the ground: 7 ticks, 0.7 s apart, 0.3 units to everything within 4.5 m. 6 s cooldown |
 | Healing Stream Totem | 18 | 20 | On the ground: 6 ticks, 1.5 s apart, 4% of your health while you're within 6 m. 12 s cooldown |
-| Lava Burst | 28 | 30 | 1.7 units; +0.9 units for each bleed, poison or burn of yours on it. 6 s cooldown |
-| Windfury | 32 | 20 | Your next 8 auto attacks hit 50% harder. 15 s cooldown |
-| Thunderstorm | 36 | +15 | 0.4 units to everything within 5.5 m; slowed 4 s. 5 s cooldown |
+| Lava Burst | 28 | 30 | 2.6 units; +1.6 units for each bleed, poison or burn of yours on it. 6 s cooldown, 2 charges |
+| Windfury | 32 | 20 | Your next 10 auto attacks hit 100% harder. 15 s cooldown |
+| Thunderstorm | 36 | +15 | 1 units to everything within 5.5 m; slowed 4 s. 5 s cooldown |
 | Healing Wave | 42 | 30 | Heals 28% of your health. 10 s cooldown |
-| Earthquake | 50 | 40 | On the ground: 6 ticks, 0.8 s apart, 0.55 units to everything within 5.5 m, slowed 2 s. 15 s cooldown |
+| Earthquake | 50 | 40 | On the ground: 8 ticks, 0.5 s apart, 0.85 units to everything within 6 m, slowed 2 s. 15 s cooldown |
 
 - **The Searing Totem** is a pet that never moves: planted where he is when a fight starts, it throws fire (as the
   Imp's firebolts, ×1.25 a pet's damage) at his target within **12 m** of it; nothing fights it, so it never falls.
@@ -1755,246 +1771,268 @@ against Battle and Berserker).
 
 A slower weapon's swings take longer by its speed and hit harder by as much.
 
-## Rage
-- A red bar under the (green) health bar, **0–100**, empty at the start of a run. **Before level 2 there's no rage at all** (nothing spends it: the bar is hidden and Charge,
-  swings and hits give none); from level 2 (Heroic Strike, or the Hunter's Arcane Shot) it shows, starting from 0.
-- Built by your **auto attacks** (main-hand swings and Auto Shots: 5 per second of the swing, so about 5 a second
-  however fast the weapon; the off hand half as much), by **being hit** (2 a blow, plus 40 × the share of your max
-  health it took: a blow for a tenth of your health gives 6, blocked hits too) and by **Charge** (15). Heroic Strike's
-  and Cleave's swings give none. Every class's bar (Focus, Mana, Energy) fills the same way.
-- It **never drains**: what you build stays for the rest of the run (no time pressure).
-- Every ability but Charge costs rage (above); Focused Rage takes 1 off each.
+## Rage, Energy, Focus and Mana
+Each class's bar works its own way (Steve 2026-12-23, `RESOURCES`), all **0–100** and none before level 2 (nothing to spend it on):
+
+| Bar | Whose | Comes back by itself, a second | With nothing fighting you | From fighting |
+|---|---|---|---|---|
+| Rage | Warrior, Druid in Bear Form | 0 | 0 | all of it |
+| Energy | Rogue, Druid in Cat Form | 7 | 25 | 30% |
+| Focus | Hunter | 5 | 20 | 50% |
+| Mana | Mage, Priest, Warlock, Paladin, Shaman | 6 | 15 | 50% |
+
+- **From fighting:** auto attacks (6.5 per second of the swing, the off hand half as much) and being hit (2 a blow, plus 40 × the share
+  of your max health it took), the share above of each. Heroic Strike's and Cleave's blows give none.
+- The big button gives 15 to every class. Nothing ever drains.
 
 ## Talents
-Each class has its own tree; the Warrior's:
+Each class has a tree of its own (Steve 2026-12-23, "Do all recommendations"; `src/engine/talentTrees.ts`), under Classic WoW's
+talent names, working on that class's own moves. They cost a point each, one a level from 10.
 
-| Talent | Row | Effect per rank | Max |
-|---|---|---|---|
-| Cruelty | 1 | +2% chance to crit | 5 |
-| Toughness | 1 | +8 max health | 5 |
-| Fleet Foot | 1 | +3% move speed | 5 |
-| Flurry | 2 | +4% attack speed | 5 |
-| Shield Mastery | 2 | +2% chance to block | 5 |
-| Focused Rage | 2 | Abilities cost 1 less rage | 3 |
-| Improved Cleave | 3 | Cleave hits one more enemy | 3 |
-| Blood Craze | 3 | Heal 1 per hit | 5 |
-| Improved Charge | 3 | Charge cooldown 8% shorter | 5 |
-| Impale | 4 | Crits deal +20% more | 5 |
-| Shockwave | 4 | Charge stuns everything near where you land for 0.5 s | 3 |
-| Improved Overpower | 4 | Overpower deals +15% more | 3 |
-| Battle Fury | 5 | +5% damage while at half rage or more | 3 |
-| Fervour | 5 | Thunder Clap heals 5% of max health | 3 |
-| Momentum | 5 | Charge deals +12% more | 5 |
-| Executioner | 6 | +4% damage | 5 |
-| Unbreakable | 6 | +10 max health, +1% chance to block | 5 |
-| Sweeping Strikes | 6 | Overpower hits everything around you, +10% damage | 3 |
-
-- **Rows of three**, one talent in each column for a way to play: offence (left), defence and health (middle),
-  movement and the rest (right).
+- **Rows of three**, a column for each of the class's three WoW trees, its name over it. **Seven rows**; the last (one rank
+  each) changes what a skill does: it bursts, spreads, drags them in, or holds another charge.
 - A **row opens once 5 points per row above it** are spent in the rows above (any of their talents count), as WoW's: row 2
-  needs 5, row 4 needs 15, row 6 needs 25 (level 34). Nothing on a row waits for a level of its own (abilities, styles and the horse come by
-  level instead), or on another talent: the whole row opens together (Steve 2026-12-23).
-- A talent that only does something with an ability you haven't learned yet can still be bought.
-- What can't be had yet is greyed out. A save from before the tree changed keeps what still fits and gives the rest back
+  needs 5, row 4 needs 15, row 7 needs 30 (level 40). Nothing on a row waits for a level of its own, or on another talent:
+  the whole row opens together.
+- A talent that only does something with a skill you haven't learnt yet can still be bought.
+- What can't be had yet is greyed out. A save from before the trees changed keeps what still fits and gives the rest back
   as points.
-- **Shockwave:** stuns everything within 3.5 m of where you land, 0.5 s per rank. **Sweeping Strikes:** Overpower hits
-  all the way round, 1 m further. Charge's cooldown can't go below 40% (2 s). All talent damage, like everything you
-  deal, is then multiplied by your level and gear bonus.
+- "Ready sooner" can't take a move's cooldown below 40%. A stun a talent gives doesn't hold a boss. What a talent adds to a
+  skill is in units of a normal swing or shot at the skill's own rank, as the class sets' bonuses, and adds to theirs.
 
-**The Hunter's tree** is the Warrior's slot for slot, each talent the same kind of thing for her (rage is Focus,
-blocking is dodging; Cleave, Charge, Overpower and Thunder Clap are Multi-Shot, Concussive Shot, Rapid Fire and Frost
-Trap).
-Toughness, Fleet Foot and Blood Craze are the same talents in both.
+### The Warrior's talents
 
-| Talent | Row | Effect per rank | Max | The Warrior's twin |
+| Talent | Row | Effect per rank | Max | Way |
 |---|---|---|---|---|
-| Lethal Shots | 1 | +2% chance to crit | 5 | Cruelty |
-| Swift Shots | 2 | +4% attack speed | 5 | Flurry |
-| Evasion | 2 | +2% chance to dodge | 5 | Shield Mastery |
-| Focused Aim | 2 | Abilities cost 1 less Focus | 3 | Focused Rage |
-| Improved Multi-Shot | 3 | Multi-Shot hits one more enemy | 3 | Improved Cleave |
-| Improved Concussive Shot | 3 | Concussive Shot cooldown 8% shorter | 5 | Improved Charge |
-| Mortal Shots | 4 | Crits deal +20% more | 5 | Impale |
-| Entrapment | 4 | Frost Trap stuns what it catches for 0.5 s | 3 | Shockwave |
-| Improved Rapid Fire | 4 | Rapid Fire deals +15% more | 3 | Improved Overpower |
-| Hunter's Fury | 5 | +5% damage while at half Focus or more | 3 | Battle Fury |
-| Frost Ward | 5 | Frost Trap heals 5% of max health when it springs | 3 | Fervour |
-| Concussive Force | 5 | Concussive Shot deals +12% more | 5 | Momentum |
-| Marksman | 6 | +4% damage | 5 | Executioner |
-| Survivalist | 6 | +10 max health, +1% chance to dodge | 5 | Unbreakable |
-| Barrage | 6 | Rapid Fire hits everything near the target, +10% damage | 3 | Sweeping Strikes |
+| Improved Heroic Strike | 1 | Heroic Strike deals 10% more | 3 | Arms |
+| Cruelty | 1 | +2% chance to crit | 5 | Fury |
+| Toughness | 1 | +8 max health | 5 | Protection |
+| Improved Rend | 2 | Rend deals 15% more | 3 | Arms |
+| Flurry | 2 | +4% attack speed | 5 | Fury |
+| Shield Specialization | 2 | +2% chance to block | 5 | Protection |
+| Improved Charge | 3 | Charge and Heroic Leap ready 8% sooner | 5 | Arms |
+| Improved Cleave | 3 | Cleave hits one more enemy | 3 | Fury |
+| Blood Craze | 3 | Heal 1 per hit | 5 | Protection |
+| Impale | 4 | Crits deal 20% more | 5 | Arms |
+| Unbridled Wrath | 4 | +10% Rage from fighting | 5 | Fury |
+| Shockwave | 4 | Charge stuns everything near where you land for 0.5 s | 3 | Protection |
+| Sweeping Strikes | 5 | Overpower hits everything around you, +10% damage | 3 | Arms |
+| Enrage | 5 | +5% damage while at half Rage or more | 3 | Fury |
+| Improved Thunder Clap | 5 | Thunder Clap deals 10% more and heals 3% of your health | 3 | Protection |
+| Weapon Mastery | 6 | +4% damage | 5 | Arms |
+| Improved Whirlwind | 6 | Whirlwind and Bladestorm deal 10% more | 3 | Fury |
+| Last Stand | 6 | +10 max health, +1% chance to block | 5 | Protection |
+| Shattering Strike | 7 | Mortal Strike bursts over everything near your target | 1 | Arms |
+| Recklessness | 7 | Whirlwind holds one more charge | 1 | Fury |
+| Earthshaker | 7 | Heroic Leap drags enemies in as you land | 1 | Protection |
 
-- **Barrage:** everything
-  within 3.5 m of Rapid Fire's target. **Entrapment** doesn't stun a boss. Concussive Shot's cooldown can't go below 40% (2 s).
+### The Hunter's talents
 
-**The Mage's tree** is the Hunter's slot for slot, with the same effects, under Classic WoW's mage talents' names (Mana
-for Focus; Arcane Missiles, Frostbolt, Ice Lance and Frost Nova for Multi-Shot, Concussive Shot, Rapid Fire and Frost
-Trap). Toughness, Fleet Foot and Blood Craze are the same talents in all three.
-
-| Talent | Row | Effect per rank | Max | The Hunter's twin |
+| Talent | Row | Effect per rank | Max | Way |
 |---|---|---|---|---|
-| Critical Mass | 1 | +2% chance to crit | 5 | Lethal Shots |
-| Netherwind Presence | 2 | +4% attack speed | 5 | Swift Shots |
-| Prismatic Cloak | 2 | +2% chance to dodge | 5 | Evasion |
-| Arcane Focus | 2 | Spells cost 1 less Mana | 3 | Focused Aim |
-| Improved Arcane Missiles | 3 | Arcane Missiles hits one more enemy | 3 | Improved Multi-Shot |
-| Improved Frostbolt | 3 | Frostbolt cooldown 8% shorter | 5 | Improved Concussive Shot |
-| Ice Shards | 4 | Crits deal +20% more | 5 | Mortal Shots |
-| Frostbite | 4 | Frost Nova freezes what it catches for 0.5 s | 3 | Entrapment |
-| Fingers of Frost | 4 | Ice Lance deals +15% more | 3 | Improved Rapid Fire |
-| Arcane Power | 5 | +5% damage while at half Mana or more | 3 | Hunter's Fury |
-| Ice Barrier | 5 | Frost Nova heals 5% of max health | 3 | Frost Ward |
-| Piercing Ice | 5 | Frostbolt deals +12% more | 5 | Concussive Force |
-| Fire Power | 6 | +4% damage | 5 | Marksman |
-| Arcane Fortitude | 6 | +10 max health, +1% chance to dodge | 5 | Survivalist |
-| Shatter | 6 | Ice Lance bursts on everything near the target, +10% damage | 3 | Barrage |
+| Improved Arcane Shot | 1 | Arcane Shot deals 10% more | 3 | Marksmanship |
+| Unleashed Fury | 1 | Your pet deals 10% more | 5 | Beast Mastery |
+| Survivalist | 1 | +8 max health | 5 | Survival |
+| Lethal Shots | 2 | +2% chance to crit | 5 | Marksmanship |
+| Endurance Training | 2 | Your pet has 15% more health | 3 | Beast Mastery |
+| Improved Poison Sting | 2 | Poison Sting deals 15% more | 3 | Survival |
+| Improved Multi-Shot | 3 | Multi-Shot hits one more enemy | 3 | Marksmanship |
+| Serpent's Swiftness | 3 | +4% attack speed | 5 | Beast Mastery |
+| Entrapment | 3 | Frost Trap stuns what it catches for 0.5 s | 3 | Survival |
+| Mortal Shots | 4 | Crits deal 20% more | 5 | Marksmanship |
+| Focused Fire | 4 | Kill Command and Bestial Wrath ready 8% sooner | 3 | Beast Mastery |
+| Deterrence | 4 | +2% chance to dodge | 5 | Survival |
+| Barrage | 5 | Volley and Explosive Shot deal 10% more | 3 | Marksmanship |
+| Invigoration | 5 | Focus comes back 10% faster | 3 | Beast Mastery |
+| Trap Mastery | 5 | Frost Trap heals 5% of your health as it springs | 3 | Survival |
+| Ranged Weapon Specialization | 6 | +4% damage | 5 | Marksmanship |
+| Improved Kill Command | 6 | Kill Command deals 15% more | 3 | Beast Mastery |
+| Survival Instincts | 6 | +6% damage to slowed enemies | 5 | Survival |
+| Trueshot | 7 | Aimed Shot holds one more charge | 1 | Marksmanship |
+| The Beast Within | 7 | Kill Command tears into everything near your target | 1 | Beast Mastery |
+| Noxious Stings | 7 | Poison Sting takes hold of everything near your target | 1 | Survival |
 
-- **Shatter:**
-  everything within 3.5 m of Ice Lance's target. **Frostbite** doesn't freeze a boss.
+### The Mage's talents
 
-**The Priest's tree** is the Hunter's slot for slot (so the Mage's too), with the same effects, under Classic WoW's
-priest talents' names (Holy Nova, Mind Flay, Smite and Psychic Scream for Multi-Shot, Concussive Shot, Rapid Fire and
-Frost Trap).
-
-| Talent | Row | Effect per rank | Max | The Hunter's twin |
+| Talent | Row | Effect per rank | Max | Way |
 |---|---|---|---|---|
-| Holy Specialization | 1 | +2% chance to crit | 5 | Lethal Shots |
-| Divine Fury | 2 | +4% attack speed | 5 | Swift Shots |
-| Martyrdom | 2 | +2% chance to dodge | 5 | Evasion |
-| Mental Agility | 2 | Spells cost 1 less Mana | 3 | Focused Aim |
-| Improved Holy Nova | 3 | Holy Nova reaches 1 m further | 3 | Improved Multi-Shot |
-| Silent Resolve | 3 | Smite cooldown 8% shorter | 5 | Improved Concussive Shot |
-| Shadow Power | 4 | Crits deal +20% more | 5 | Mortal Shots |
-| Improved Psychic Scream | 4 | Psychic Scream stuns what it catches for 0.5 s | 3 | Entrapment |
-| Improved Mind Flay | 4 | Mind Flay deals +15% more | 3 | Improved Rapid Fire |
-| Force of Will | 5 | +5% damage while at half Mana or more | 3 | Hunter's Fury |
-| Inspiration | 5 | Psychic Scream heals 5% of max health | 3 | Frost Ward |
-| Searing Light | 5 | Smite deals +12% more | 5 | Concussive Force |
-| Darkness | 6 | +4% damage | 5 | Marksman |
-| Improved Fortitude | 6 | +10 max health, +1% chance to dodge | 5 | Survivalist |
-| Shadow Reach | 6 | Mind Flay bursts on everything near the target, +10% damage | 3 | Barrage |
+| Improved Fire Blast | 1 | Fire Blast deals 10% more | 3 | Fire |
+| Arcane Concentration | 1 | Spells cost 1 less Mana | 3 | Arcane |
+| Improved Frostbolt | 1 | Frostbolt and Blink ready 8% sooner | 5 | Frost |
+| Improved Ignite | 2 | Ignite deals 15% more | 3 | Fire |
+| Netherwind Presence | 2 | +4% attack speed | 5 | Arcane |
+| Frost Warding | 2 | +8 max health | 5 | Frost |
+| Critical Mass | 3 | +2% chance to crit | 5 | Fire |
+| Improved Arcane Missiles | 3 | Arcane Missiles hits one more enemy | 3 | Arcane |
+| Frostbite | 3 | Frost Nova freezes what it catches for 0.5 s | 3 | Frost |
+| Burning Soul | 4 | Crits give back 2 Mana | 5 | Fire |
+| Arcane Meditation | 4 | Mana comes back 15% faster | 3 | Arcane |
+| Ice Shards | 4 | Crits deal 20% more | 5 | Frost |
+| Improved Flamestrike | 5 | Flamestrike and Meteor deal 10% more | 3 | Fire |
+| Arcane Instability | 5 | +3% damage | 5 | Arcane |
+| Arctic Reach | 5 | Cone of Cold and Blizzard deal 10% more | 3 | Frost |
+| Fire Power | 6 | Burns deal 8% more | 5 | Fire |
+| Arcane Shielding | 6 | +6% damage while a shield is on you | 3 | Arcane |
+| Shatter | 6 | +6% damage to chilled enemies | 5 | Frost |
+| Living Bomb | 7 | Ignite takes hold of everything near your target | 1 | Fire |
+| Arcane Power | 7 | Each kill takes 0.5 s off every cooldown | 1 | Arcane |
+| Frozen Core | 7 | Blizzard drags enemies in to its middle | 1 | Frost |
 
-- **Shadow
-  Reach:** everything within 3.5 m of Mind Flay's target. **Improved Psychic Scream** doesn't stun a boss.
+### The Rogue's talents
 
-**The Warlock's tree** is the Hunter's slot for slot, with the same effects, under Classic WoW's warlock talents' names
-(Rain of Fire, Death Coil, Shadowburn and Howl of Terror for Multi-Shot, Concussive Shot, Rapid Fire and Frost Trap).
-
-| Talent | Row | Effect per rank | Max | The Hunter's twin |
+| Talent | Row | Effect per rank | Max | Way |
 |---|---|---|---|---|
-| Devastation | 1 | +2% chance to crit | 5 | Lethal Shots |
-| Bane | 2 | +4% attack speed | 5 | Swift Shots |
-| Demonic Embrace | 2 | +2% chance to dodge | 5 | Evasion |
-| Cataclysm | 2 | Spells cost 1 less Mana | 3 | Focused Aim |
-| Improved Rain of Fire | 3 | Rain of Fire reaches 1 m further | 3 | Improved Multi-Shot |
-| Grim Reach | 3 | Death Coil cooldown 8% shorter | 5 | Improved Concussive Shot |
-| Ruin | 4 | Crits deal +20% more | 5 | Mortal Shots |
-| Improved Howl of Terror | 4 | Howl of Terror stuns what it catches for 0.5 s | 3 | Entrapment |
-| Nightfall | 4 | Shadowburn deals +15% more | 3 | Improved Rapid Fire |
-| Emberstorm | 5 | +5% damage while at half Mana or more | 3 | Hunter's Fury |
-| Siphon Life | 5 | Howl of Terror heals 5% of max health | 3 | Frost Ward |
-| Improved Death Coil | 5 | Death Coil deals +12% more | 5 | Concussive Force |
-| Shadow Mastery | 6 | +4% damage | 5 | Marksman |
-| Fel Stamina | 6 | +10 max health, +1% chance to dodge | 5 | Survivalist |
-| Conflagrate | 6 | Shadowburn bursts on everything near the target, +10% damage | 3 | Barrage |
+| Malice | 1 | +2% chance to crit | 5 | Assassination |
+| Improved Sinister Strike | 1 | Sinister Strike deals 10% more | 3 | Combat |
+| Elusiveness | 1 | +3% move speed | 5 | Subtlety |
+| Improved Garrote | 2 | Garrote and Rupture deal 10% more | 3 | Assassination |
+| Precision | 2 | +4% attack speed | 5 | Combat |
+| Lightning Reflexes | 2 | +2% chance to dodge | 5 | Subtlety |
+| Relentless Strikes | 3 | Kills give 5 Energy | 3 | Assassination |
+| Improved Blade Flurry | 3 | Blade Flurry hits one more enemy | 3 | Combat |
+| Improved Cheap Shot | 3 | Cheap Shot and Shadowstep ready 8% sooner | 5 | Subtlety |
+| Lethality | 4 | Crits deal 20% more | 5 | Assassination |
+| Vigor | 4 | Hold 10 more Energy | 3 | Combat |
+| Opportunity | 4 | Ambush deals 15% more | 3 | Subtlety |
+| Vile Poisons | 5 | Envenom deals 10% more | 5 | Assassination |
+| Combat Potency | 5 | Energy comes back 10% faster | 5 | Combat |
+| Dirty Deeds | 5 | +8% damage to stunned enemies | 3 | Subtlety |
+| Serrated Blades | 6 | Bleeds heal you for 5% of their damage | 3 | Assassination |
+| Aggression | 6 | +4% damage | 5 | Combat |
+| Cheat Death | 6 | +10 max health, +1% chance to dodge | 5 | Subtlety |
+| Crimson Tempest | 7 | Rupture takes hold of everything near your target | 1 | Assassination |
+| Adrenaline Rush | 7 | Blade Flurry bursts with steel all round your target | 1 | Combat |
+| Shadow Dance | 7 | Shadowstep holds one more charge | 1 | Subtlety |
 
-- **Conflagrate:** everything
-  within 3.5 m of Shadowburn's target. **Improved Howl of Terror** doesn't stun a boss.
+### The Priest's talents
 
-**The Shaman's tree** is the Hunter's slot for slot, with the same effects, under Classic WoW's shaman talents' names
-(Chain Lightning, Frost Shock, Earth Shock and Earthbind Totem for Multi-Shot, Concussive Shot, Rapid Fire and Frost
-Trap).
-
-| Talent | Row | Effect per rank | Max | The Hunter's twin |
+| Talent | Row | Effect per rank | Max | Way |
 |---|---|---|---|---|
-| Thundering Strikes | 1 | +2% chance to crit | 5 | Lethal Shots |
-| Flurry | 2 | +4% attack speed | 5 | Swift Shots |
-| Anticipation | 2 | +2% chance to dodge | 5 | Evasion |
-| Convection | 2 | Spells cost 1 less Mana | 3 | Focused Aim |
-| Improved Chain Lightning | 3 | Chain Lightning hits one more enemy | 3 | Improved Multi-Shot |
-| Reverberation | 3 | Frost Shock cooldown 8% shorter | 5 | Improved Concussive Shot |
-| Elemental Fury | 4 | Crits deal +20% more | 5 | Mortal Shots |
-| Earth's Grasp | 4 | Earthbind Totem stuns what it catches for 0.5 s | 3 | Entrapment |
-| Concussion | 4 | Earth Shock deals +15% more | 3 | Improved Rapid Fire |
-| Elemental Devastation | 5 | +5% damage while at half Mana or more | 3 | Hunter's Fury |
-| Healing Way | 5 | Earthbind Totem heals 5% of max health when it springs | 3 | Frost Ward |
-| Improved Frost Shock | 5 | Frost Shock deals +12% more | 5 | Concussive Force |
-| Call of Thunder | 6 | +4% damage | 5 | Marksman |
-| Ancestral Knowledge | 6 | +10 max health, +1% chance to dodge | 5 | Survivalist |
-| Lightning Overload | 6 | Earth Shock bursts on everything near the target, +10% damage | 3 | Barrage |
+| Improved Shadow Word: Pain | 1 | Shadow Word: Pain deals 15% more | 3 | Shadow |
+| Holy Specialization | 1 | +2% chance to crit | 5 | Holy |
+| Power Word: Fortitude | 1 | +8 max health | 5 | Discipline |
+| Improved Mind Blast | 2 | Mind Blast deals 10% more | 3 | Shadow |
+| Divine Fury | 2 | Smite and Penance ready 8% sooner | 5 | Holy |
+| Improved Power Word: Shield | 2 | Power Word: Shield holds 15% more | 3 | Discipline |
+| Darkness | 3 | Shadow over time deals 8% more | 5 | Shadow |
+| Improved Holy Nova | 3 | Holy Nova reaches 1 m further | 3 | Holy |
+| Mental Agility | 3 | Spells cost 1 less Mana | 3 | Discipline |
+| Shadow Power | 4 | Crits deal 20% more | 5 | Shadow |
+| Searing Light | 4 | Halo and Holy Nova deal 10% more | 3 | Holy |
+| Meditation | 4 | Mana comes back 15% faster | 3 | Discipline |
+| Vampiric Embrace | 5 | Shadow over time heals you for 5% of its damage | 3 | Shadow |
+| Spiritual Healing | 5 | Flash Heal and Penance heal 3% more of your health | 3 | Holy |
+| Enlightenment | 5 | +4% attack speed | 5 | Discipline |
+| Shadowform | 6 | +4% damage | 5 | Shadow |
+| Holy Reach | 6 | Halo readies 10% sooner | 3 | Holy |
+| Force of Will | 6 | +6% damage while a shield is on you | 3 | Discipline |
+| Misery | 7 | Devouring Plague takes hold of everything near your target | 1 | Shadow |
+| Holy Word: Sanctify | 7 | Penance leaves holy ground that burns them and heals you | 1 | Holy |
+| Rapture | 7 | Kills give 6 Mana | 1 | Discipline |
 
-- **Lightning Overload:** everything within 3.5 m of Earth Shock's target. **Earth's Grasp** doesn't stun a boss.
+### The Warlock's talents
 
-**The Rogue's tree** is the Warrior's slot for slot, with the same effects, under Classic WoW's rogue talents' names
-(Energy for rage, dodging for blocking; Blade Flurry, Cheap Shot, Riposte and Fan of Knives for Cleave, Charge,
-Overpower and Thunder Clap). Toughness, Fleet Foot and Blood Craze are the same talents in every tree.
-
-| Talent | Row | Effect per rank | Max | The Warrior's twin |
+| Talent | Row | Effect per rank | Max | Way |
 |---|---|---|---|---|
-| Malice | 1 | +2% chance to crit | 5 | Cruelty |
-| Lightning Reflexes | 2 | +4% attack speed | 5 | Flurry |
-| Deflection | 2 | +2% chance to dodge | 5 | Shield Mastery |
-| Relentless Strikes | 2 | Moves cost 1 less Energy | 3 | Focused Rage |
-| Improved Blade Flurry | 3 | Blade Flurry hits one more enemy | 3 | Improved Cleave |
-| Improved Cheap Shot | 3 | Cheap Shot cooldown 8% shorter | 5 | Improved Charge |
-| Lethality | 4 | Crits deal +20% more | 5 | Impale |
-| Kidney Shot | 4 | Cheap Shot stuns everything near where you land for 0.5 s | 3 | Shockwave |
-| Improved Riposte | 4 | Riposte deals +15% more | 3 | Improved Overpower |
-| Aggression | 5 | +5% damage while at half Energy or more | 3 | Battle Fury |
-| Recuperate | 5 | Fan of Knives heals 5% of max health | 3 | Fervour |
-| Initiative | 5 | Cheap Shot deals +12% more | 5 | Momentum |
-| Murder | 6 | +4% damage | 5 | Executioner |
-| Endurance | 6 | +10 max health, +1% chance to dodge | 5 | Unbreakable |
-| Adrenaline Rush | 6 | Riposte hits everything around you, +10% damage | 3 | Sweeping Strikes |
+| Improved Corruption | 1 | Corruption deals 15% more | 3 | Affliction |
+| Improved Shadow Bolt | 1 | Shadow Bolt deals 10% more | 3 | Destruction |
+| Demonic Embrace | 1 | +8 max health | 5 | Demonology |
+| Improved Curse of Agony | 2 | Curse of Agony deals 15% more | 3 | Affliction |
+| Devastation | 2 | +2% chance to crit | 5 | Destruction |
+| Unholy Power | 2 | Your demon deals 10% more | 5 | Demonology |
+| Siphon Life | 3 | Curses and burns heal you for 4% of their damage | 5 | Affliction |
+| Improved Rain of Fire | 3 | Rain of Fire reaches 1 m further | 3 | Destruction |
+| Fel Vitality | 3 | Your demon has 15% more health | 3 | Demonology |
+| Shadow Mastery | 4 | Curses and burns deal 8% more | 5 | Affliction |
+| Ruin | 4 | Crits deal 20% more | 5 | Destruction |
+| Demonic Tactics | 4 | +4% attack speed | 5 | Demonology |
+| Soul Harvest | 5 | Kills give 4 Mana | 3 | Affliction |
+| Emberstorm | 5 | Immolate, Soul Fire and Inferno deal 10% more | 3 | Destruction |
+| Fel Concentration | 5 | Spells cost 1 less Mana | 3 | Demonology |
+| Eradication | 6 | +10% damage to enemies under a third of their health | 3 | Affliction |
+| Shadow and Flame | 6 | +4% damage | 5 | Destruction |
+| Demonic Pact | 6 | +10 max health, +1% chance to dodge | 5 | Demonology |
+| Pandemic | 7 | Curse of Agony takes hold of everything near your target | 1 | Affliction |
+| Havoc | 7 | Chaos Bolt bursts over everything near your target | 1 | Destruction |
+| Metamorphosis | 7 | Your demon deals half as much again | 1 | Demonology |
 
-**The Paladin's tree** is the Warrior's slot for slot, with the same effects, under Classic WoW's paladin talents'
-names (Mana for rage; he has a shield, so blocking stays; Seal of Command, Hammer of Justice, Reckoning and Holy Wrath
-for Cleave, Charge, Overpower and Thunder Clap). Pursuit of Justice is Fleet Foot under his name.
+### The Paladin's talents
 
-| Talent | Row | Effect per rank | Max | The Warrior's twin |
+| Talent | Row | Effect per rank | Max | Way |
 |---|---|---|---|---|
-| Conviction | 1 | +2% chance to crit | 5 | Cruelty |
-| Pursuit of Justice | 1 | +3% move speed | 5 | Fleet Foot |
-| Vindication | 2 | +4% attack speed | 5 | Flurry |
-| Redoubt | 2 | +2% chance to block | 5 | Shield Mastery |
-| Benediction | 2 | Abilities cost 1 less Mana | 3 | Focused Rage |
-| Improved Seal of Command | 3 | Seal of Command hits one more enemy | 3 | Improved Cleave |
-| Guardian's Favor | 3 | Hammer of Justice cooldown 8% shorter | 5 | Improved Charge |
-| Vengeance | 4 | Crits deal +20% more | 5 | Impale |
-| Hammer of the Righteous | 4 | Hammer of Justice stuns everything near where it strikes for 0.5 s | 3 | Shockwave |
-| Improved Reckoning | 4 | Reckoning deals +15% more | 3 | Improved Overpower |
-| Sanctity Aura | 5 | +5% damage while at half Mana or more | 3 | Battle Fury |
-| Healing Light | 5 | Holy Wrath heals 5% of max health | 3 | Fervour |
-| Improved Hammer of Justice | 5 | Hammer of Justice deals +12% more | 5 | Momentum |
-| Two-Handed Weapon Specialization | 6 | +4% damage | 5 | Executioner |
-| Improved Devotion Aura | 6 | +10 max health, +1% chance to block | 5 | Unbreakable |
-| Repentance | 6 | Reckoning hits everything around you, +10% damage | 3 | Sweeping Strikes |
+| Improved Judgement | 1 | Judgement deals 10% more | 3 | Retribution |
+| Healing Light | 1 | Flash of Light heals 3% more of your health | 3 | Holy |
+| Toughness | 1 | +8 max health | 5 | Protection |
+| Conviction | 2 | +2% chance to crit | 5 | Retribution |
+| Improved Consecration | 2 | Consecration deals 15% more | 3 | Holy |
+| Redoubt | 2 | +2% chance to block | 5 | Protection |
+| Improved Seal of Command | 3 | Seal of Command hits one more enemy | 3 | Retribution |
+| Illumination | 3 | Mana comes back 15% faster | 3 | Holy |
+| Guardian's Favor | 3 | Hammer of Justice and Crusader Strike ready 8% sooner | 5 | Protection |
+| Vengeance | 4 | Crits deal 20% more | 5 | Retribution |
+| Holy Power | 4 | Exorcism and Holy Wrath deal 10% more | 3 | Holy |
+| Hammer of the Righteous | 4 | Hammer of Justice stuns everything near where it strikes for 0.5 s | 3 | Protection |
+| Fanaticism | 5 | +4% attack speed | 5 | Retribution |
+| Divine Intellect | 5 | Hold 10 more Mana | 3 | Holy |
+| Holy Shield | 5 | Blocking burns the attacker for 4 | 3 | Protection |
+| Crusade | 6 | +4% damage | 5 | Retribution |
+| Sacred Cleansing | 6 | Divine Storm heals 1% more of your health | 3 | Holy |
+| Improved Devotion Aura | 6 | +10 max health, +1% chance to block | 5 | Protection |
+| Final Verdict | 7 | Crusader Strike bursts over everything near your target | 1 | Retribution |
+| Light's Hammer | 7 | Judgement leaves holy ground that burns them and heals you | 1 | Holy |
+| Bulwark of Light | 7 | Avenger's Shield holds one more charge | 1 | Protection |
 
-- **Hammer of
-  the Righteous** stuns round where the hammer strikes (as Shockwave round where Charge lands).
+### The Shaman's talents
 
-**The Druid's tree** is the Warrior's slot for slot, with the same effects, under Classic WoW's feral druid talents'
-names (no shield in her forms: dodging for blocking, as the Rogue's; Swipe, Pounce, Shred and Demoralizing Roar for
-Cleave, Charge, Overpower and Thunder Clap). Feline Swiftness is Fleet Foot under her name.
-
-| Talent | Row | Effect per rank | Max | The Warrior's twin |
+| Talent | Row | Effect per rank | Max | Way |
 |---|---|---|---|---|
-| Sharpened Claws | 1 | +2% chance to crit | 5 | Cruelty |
-| Feline Swiftness | 1 | +3% move speed | 5 | Fleet Foot |
-| Blood Frenzy | 2 | +4% attack speed | 5 | Flurry |
-| Feral Instinct | 2 | +2% chance to dodge | 5 | Shield Mastery |
-| Ferocity | 2 | Moves cost 1 less Rage or Energy | 3 | Focused Rage |
-| Improved Swipe | 3 | Swipe hits one more enemy | 3 | Improved Cleave |
-| Feral Charge | 3 | Pounce cooldown 8% shorter | 5 | Improved Charge |
-| Primal Fury | 4 | Crits deal +20% more | 5 | Impale |
-| Brutal Impact | 4 | Pounce stuns everything near where you land for 0.5 s | 3 | Shockwave |
-| Improved Shred | 4 | Shred deals +15% more | 3 | Improved Overpower |
-| Savage Fury | 5 | +5% damage while at half Rage or Energy or more | 3 | Battle Fury |
-| Furor | 5 | Demoralizing Roar heals 5% of max health | 3 | Fervour |
-| Predatory Strikes | 5 | Pounce deals +12% more | 5 | Momentum |
-| Heart of the Wild | 6 | +4% damage | 5 | Executioner |
-| Thick Hide | 6 | +10 max health, +1% chance to dodge | 5 | Unbreakable |
-| Leader of the Pack | 6 | Shred hits everything around you, +10% damage | 3 | Sweeping Strikes |
+| Concussion | 1 | Lightning Bolt deals 10% more | 3 | Elemental |
+| Thundering Strikes | 1 | +2% chance to crit | 5 | Enhancement |
+| Ancestral Knowledge | 1 | +8 max health | 5 | Restoration |
+| Improved Flame Shock | 2 | Flame Shock deals 15% more | 3 | Elemental |
+| Improved Fire Totems | 2 | Searing Totem and Magma Totem deal 10% more | 5 | Enhancement |
+| Anticipation | 2 | +2% chance to dodge | 5 | Restoration |
+| Improved Chain Lightning | 3 | Chain Lightning hits one more enemy | 3 | Elemental |
+| Flurry | 3 | +4% attack speed | 5 | Enhancement |
+| Tidal Focus | 3 | Spells cost 1 less Mana | 3 | Restoration |
+| Elemental Fury | 4 | Crits deal 20% more | 5 | Elemental |
+| Reverberation | 4 | Frost Shock and Thunderstorm ready 8% sooner | 5 | Enhancement |
+| Earth's Grasp | 4 | Earthbind Totem stuns what it catches for 0.5 s | 3 | Restoration |
+| Call of Flame | 5 | Lava Burst deals 10% more | 3 | Elemental |
+| Elemental Weapons | 5 | Windfury readies 10% sooner | 3 | Enhancement |
+| Restorative Totems | 5 | Healing Stream Totem heals 1% more of your health each time | 3 | Restoration |
+| Call of Thunder | 6 | +4% damage | 5 | Elemental |
+| Unleashed Rage | 6 | +5% damage while at half Mana or more | 3 | Enhancement |
+| Nature's Guardian | 6 | +10 max health, +1% chance to dodge | 5 | Restoration |
+| Lightning Overload | 7 | Lightning Bolt arcs to everything near your target | 1 | Elemental |
+| Fire Nova | 7 | Magma Totem erupts as it is planted | 1 | Enhancement |
+| Mana Tide | 7 | Mana comes back half as fast again | 1 | Restoration |
+
+### The Druid's talents
+
+| Talent | Row | Effect per rank | Max | Way |
+|---|---|---|---|---|
+| Improved Rake | 1 | Rake and Rip deal 10% more | 3 | Cat |
+| Ferocity | 1 | Claw deals 10% more | 3 | Bear |
+| Feline Swiftness | 1 | +3% move speed | 5 | Wild |
+| Sharpened Claws | 2 | +2% chance to crit | 5 | Cat |
+| Thick Hide | 2 | +8 max health | 5 | Bear |
+| Feral Instinct | 2 | +2% chance to dodge | 5 | Wild |
+| Blood Frenzy | 3 | Bleeds deal 8% more | 5 | Cat |
+| Improved Swipe | 3 | Swipe hits one more enemy | 3 | Bear |
+| Feral Charge | 3 | Pounce and Wild Charge ready 8% sooner | 5 | Wild |
+| Primal Fury | 4 | Crits give back 2 Rage or Energy | 5 | Cat |
+| Brutal Impact | 4 | Pounce stuns everything near where you land for 0.5 s | 3 | Bear |
+| Predatory Strikes | 4 | Crits deal 20% more | 5 | Wild |
+| Rend and Tear | 5 | Mangle deals 10% more | 3 | Cat |
+| Furor | 5 | Demoralizing Roar heals 5% of your health | 3 | Bear |
+| Nature's Grace | 5 | +4% attack speed | 5 | Wild |
+| Heart of the Wild | 6 | +4% damage | 5 | Cat |
+| Survival of the Fittest | 6 | +10 max health, +1% chance to dodge | 5 | Bear |
+| Natural Reaction | 6 | Frenzied Regeneration heals 4% more of your health | 3 | Wild |
+| Primal Wrath | 7 | Rip takes hold of everything near your target | 1 | Cat |
+| Pulverize | 7 | Swipe bursts over everything around you | 1 | Bear |
+| Leader of the Pack | 7 | Mangle heals 3% of your health | 1 | Wild |
 
 ## Gear
 The Warrior wears **plate**, the Hunter **leather** and the Mage **cloth**. **Every drop is made for your class**
@@ -2047,7 +2085,7 @@ Spirit (regen) are the same for both.
 | Uncommon (green) | one suffix | level 1 |
 | Rare (blue) | two suffixes, a name of its own, 1.5× a green's points | level 1 |
 | Epic (purple) | a better rare: two suffixes, 1.75× a green's points; no effect on skills (Standalone epics, below) | level 1 |
-| Set piece (purple) | an epic of your class's set; 2, 4 and 6 worn each change a skill (Class sets, below) | level 60 |
+| Set piece (purple) | an epic of one of your class's two sets; enough worn change your skills (Class sets, below) | level 60, Nether Rifts |
 | Legendary (orange) | not in the game: WoW had only a handful, so few, and later | end game |
 
 An item has a kind (an armour piece, a one-handed weapon, a shield or a two-handed weapon), an item level, a **class** by its
@@ -2135,9 +2173,26 @@ Steve 2026-12-23: "Standalone epics are just better rares", "Include standalone 
 can drop more than once (`isSetPiece` tells the two apart).
 
 ## Class sets (level 60)
-Each class has **one set**, the best gear there is, **one piece of each kind it wears** (`EPIC_SETS` in `loot.ts`).
-Its pieces are purple like other epics; what sets them apart is that **wearing 2, 4 and 6 of them each changes a
-skill** (`SET_BONUSES` in `src/engine/sets.ts`; Steve 2026-12-23: "The change in abilities comes from set pieces").
+Each class has **two sets**, one piece in each for every kind it wears (`SETS` in `loot.ts`), both only from **Nether Rifts'
+guardians** (Steve 2026-12-23: "Have our first epic set (tier 0.5?) to drop at Nether Rift I. Have the next epic set appear
+at Nether Rift V"). Their pieces are purple like other epics; what sets them apart is that **wearing enough of one changes
+your skills** (`BONUSES` in `src/engine/sets.ts`; Steve 2026-12-23: "The change in abilities comes from set pieces").
+
+**The first set** (WoW's Tier 0.5; from Rift I), 3 and 6 pieces. It wears its class's Tier 0 look recoloured (`FIRST_COAT`):
+
+| Class | Set | 3 pieces | 6 pieces |
+|---|---|---|---|
+| Warrior | Battlegear of Renown | Heroic Leap leaves the ground burning | Bladestorm drags enemies in to you |
+| Hunter | Beastwarden Armour | Explosive Shot leaves the ground burning | Chimera Shot bursts over everything near your target |
+| Mage | Runeweaver's Regalia | Cone of Cold strikes twice | Meteor leaves the ground molten |
+| Rogue | Gloammantle Armour | Shadowstep bursts over everything where you appear | Killing Spree heals you |
+| Priest | Hallowed Raiment | Penance bursts over everything near your target | Mind Sear drags enemies in to its middle |
+| Warlock | Gravemist Raiment | Chaos Bolt leaves the ground burning | Corruption takes hold of everything near your target |
+| Paladin | Soultempered Armour | Crusader Strike bursts over everything near your target | Avenging Wrath erupts all round you |
+| Shaman | Thunderborn Regalia | Thunderstorm strikes twice | Earthquake drags enemies in to its middle |
+| Druid | Primalheart Raiment | Wild Charge bursts over everything where you land | Berserk drags enemies in to you |
+
+**The bigger set** (WoW's Tier 1; from Rift V), 2, 4 and 6 pieces:
 
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
@@ -2152,15 +2207,28 @@ skill** (`SET_BONUSES` in `src/engine/sets.ts`; Steve 2026-12-23: "The change in
 | Druid | Grovewarden Raiment | Rake takes hold of everything near your target | Mangle heals you | Thrash leaves the ground thick with thorns |
 
 - **What counts:** the armour, a bow, staff, quiver or orb, and the weapons of the style in use. Only your own class's
-  set. An item's card names its set, how many you wear, and the three bonuses, the working ones in green.
+  set. Each set counts its own pieces, so some of both can both work. An item's card names its set, how many you
+  wear, and the bonuses, the working ones in green.
 - **The skills** are ones on each class's suggested buttons at level 60 (`SUGGESTED`), and a bonus works only when its
   skill is used and lands. Damage is at the skill's own rank.
-- **How each kind works** (numbers in `SET_BONUSES`): *takes hold of everything* spreads the skill's damage over time to
+- **How each kind works** (numbers in `FIRST_BONUSES` and `SET_BONUSES`): *takes hold of everything* spreads the skill's damage over time to
   all within 5 to 6 m; *burning ground* (venom, thorns, blood) lasts 5 ticks, 0.8 s apart, over 3 to 4 m; *twice* is a
   second, weaker burst about half a second later; *drags in* pulls all within 7 to 8 m to the middle, never a boss;
-  Mangle heals 5% of your most health.
+  Mangle heals 5% of your most health, Killing Spree 20%.
 
-| Class | Pieces |
+| Class | The first set's pieces |
+|---|---|
+| Warrior | Helm of Renown, Spaulders of Renown, Breastplate of Renown, Gauntlets of Renown, Legplates of Renown, Boots of Renown, Blade of Renown, Shield of Renown, Greatsword of Renown |
+| Hunter | Beastwarden Cap, Beastwarden Mantle, Beastwarden Tunic, Beastwarden Gloves, Beastwarden Trousers, Beastwarden Boots, Beastwarden Longbow, Beastwarden Quiver |
+| Mage | Runeweaver's Crown, Runeweaver's Mantle, Runeweaver's Robes, Runeweaver's Gloves, Runeweaver's Leggings, Runeweaver's Boots, Runeweaver's Staff, Runeweaver's Orb |
+| Rogue | Gloammantle Cap, Gloammantle Spaulders, Gloammantle Tunic, Gloammantle Gloves, Gloammantle Trousers, Gloammantle Boots, Gloammantle Dirk |
+| Priest | Hallowed Crown, Hallowed Mantle, Hallowed Robe, Hallowed Gloves, Hallowed Skirt, Hallowed Sandals, Hallowed Staff, Hallowed Orb |
+| Warlock | Gravemist Mask, Gravemist Mantle, Gravemist Robe, Gravemist Wraps, Gravemist Leggings, Gravemist Sandals, Gravemist Staff, Gravemist Orb |
+| Paladin | Soultempered Helm, Soultempered Spaulders, Soultempered Breastplate, Soultempered Gauntlets, Soultempered Legplates, Soultempered Boots, Soultempered Mace, Soultempered Shield, Soultempered Maul |
+| Shaman | Thunderborn Coif, Thunderborn Pauldrons, Thunderborn Vest, Thunderborn Gauntlets, Thunderborn Kilt, Thunderborn Boots, Thunderborn Staff, Thunderborn Orb |
+| Druid | Primalheart Cowl, Primalheart Spaulders, Primalheart Vest, Primalheart Gloves, Primalheart Kilt, Primalheart Boots, Primalheart Mace, Primalheart Maul |
+
+| Class | The bigger set's pieces |
 |---|---|
 | Warrior | Ashen Crown Greathelm, Ashen Crown Pauldrons, Ashen Crown Breastplate, Ashen Crown Gauntlets, Ashen Crown Legplates, Ashen Crown Sabatons, Kingsbane, Blade of the Ashen Crown, Bulwark of the Ashen Crown, Ashfall, Warhammer of the Ashen Crown |
 | Hunter | Stormrunner's Mask, Stormrunner's Spaulders, Stormrunner's Tunic, Stormrunner's Grips, Stormrunner's Leggings, Stormrunner's Treads, Thunderstring, Bow of the Stormrunner, Stormrunner's Quiver |
@@ -2172,15 +2240,13 @@ skill** (`SET_BONUSES` in `src/engine/sets.ts`; Steve 2026-12-23: "The change in
 | Shaman | Earthcaller Headdress, Earthcaller Pauldrons, Earthcaller Hauberk, Earthcaller Gauntlets, Earthcaller Legguards, Earthcaller Boots, Stormroot, Staff of the Earthcaller, Totem Heart of the Earthcaller |
 | Druid | Grovewarden Cowl, Grovewarden Spaulders, Grovewarden Vest, Grovewarden Gloves, Grovewarden Kilt, Grovewarden Boots, Thornclaw, Mace of the Grovewarden, Moonbough, Greatmaul of the Grovewarden |
 
-- Item level **60**, fixed stats: **2×** a green's points (`EPIC.budget`), 60% your main attribute and 40% Stamina; the
-  level's armour or weapon rating.
-- **Only at level 60:** **any kill** has a **0.4%** chance (`EPIC.kill`), a **rare elite 10%** (`EPIC.rare`), and a quest
-  **offered at level 60** has a **5%** chance (`EPIC.quest`) that one of its three rewards is the piece, shown on its card
-  from the start. About 150 kills and 8 quests an hour make that roughly **one piece an hour**, a full set in about 8 to 10
-  hours.
-- **Never twice:** a piece you hold (worn, in the bag or picked up this run; or lying on the ground or in a body, or on a quest's
-  card) is out of the pool, as the first set's pieces are (`epicsLeft`, `heldBracket`: an epic counts as a class above
-  every other). Sold, it goes back in the pool.
+- Item level **60**, fixed stats: **2×** a green's points for the first set, **2.4×** for the bigger one (`EPIC.budget`),
+  60% your main attribute and 40% Stamina; the level's armour or weapon rating. A piece found when its set gave less is
+  brought up as the character loads (`freshPiece`).
+- **Where from:** a rift's guardian only, how often by how hard the rift is (Nether Rifts, below). No kills, rares or quests
+  outside give them.
+- **Never twice:** a piece you hold (worn, in the bag or picked up this run, or lying on the ground) is out of its set's pool,
+  and a bigger one keeps the first set's of its kind out too (`epicsLeft`, `heldBracket`). Sold, it goes back in.
 - It goes into the body like any other item, the body glittering purple, with a
   banner ("[name] · Epic!"), the golden flash and a sound of its own (`sfx.epicDrop`); its name floats up in purple as you loot it.
 
@@ -2214,8 +2280,7 @@ footpads) carry a torch as well.
 Steve, 2026-12-15: a camp waking has a **5%** chance (`RARE.chance`) that one of its mobs (not a boss or his guards, nor a
 beast that leaves you be) is a **rare elite**: a name of its own ("Gorefang", "Old Vicejaw"…), **1 level** above the rest,
 **3×** the health and **1.35×** the blows, drawn **1.2×** bigger, with a **silver** winged frame on its portrait (as WoW's
-rares; bosses' are gold); no banner or map mark gives it away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in ten an epic instead), and at level 60 has a **10%** chance of an
-epic set piece (25× a common mob's).
+rares; bosses' are gold); no banner or map mark gives it away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in ten an epic instead).
 Which camps hold one is decided as the zone is laid out (and again each time a cleared camp comes back), from numbers of
 its own.
 
@@ -2344,16 +2409,34 @@ classes (`MAIL_SETS` in `src/ui/gearLook.ts`), then his own Tier 0 and Tier 1.
 
 ## Nether Rifts (level 60)
 
-The end game (Steve, 2026-12-23). Where you step out and where the rift is: `src/engine/rifts.ts`; how it runs: `updateRift` in `sim.ts`; the numbers: `RIFT` in `tuning.ts`; how it looks: `src/ui/riftGate.ts`.
+The end game, as Diablo 3's rifts (Steve, 2026-12-23: "each rift ended when the boss was defeated ... The player would keep
+going through floors until the boss appeared"). Where you step out and where the portals are: `src/engine/rifts.ts`; how it
+runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.ts`; the portals: `src/ui/portal.ts`.
 
-- **Way in:** the rift beside the Wizard's Sanctum in Kingsreach, sealed below level 60 (Settings → Gameplay → Nether Rifts opens it at any level, for trying it).
-- **A depth** is one zone, any of the 66, under a violet sky, with its own mobs at your level. None comes up again till nearly all have been seen, nor one you hold a quest in. You step out among its mobs, away from its settlement.
-- **The bar** fills with kills, 100 to fill: a whole pack is worth 6 whatever its size at your level, a rare elite 10, a passive beast 1. Rares are three times as common in a rift. No timer.
-- **The rift** stands sealed 32 to 60 m of walking from where you stepped out. The bar full, it breaks open and the golden arrow leads to it.
-- **The guardian** (the zone's own, `docs/guardians.md`) comes out with his escort as you come within 15 m. He's down, and stepping into the rift takes you a depth deeper.
-- **Leaving:** the Hearthstone. The rift waits as you left it, bar and all, and so it does if you close the game; or start again from depth 1. No flying or walking out of a rift.
+- **Way in:** the portal beside the Wizard's Sanctum in Kingsreach, small and grey below level 60 (Settings → Gameplay → Nether Rifts opens it at any level, for trying it).
+- **How hard** is picked before going in, **Nether Rift I to X**, all of them open from the start. Tier I's mobs are as they are outside. Each tier to V has 1.25× the last's health and hits 1.4× as hard, each after V 1.15× and 1.12× (V: 2.4× and 3.8×; X: 4.9× and 6.8×). V is meant to be too much in rares and within reach in the first epic set.
+- **A floor** is one zone, any of the 66, under a violet sky, with its own mobs at your level. None comes up again in a rift, nor one you hold a quest in. You step out among its mobs, away from its settlement. What you kill stays dead.
+- **The bar** is one for the whole rift, 100 to fill: a whole pack is worth 6 whatever its size at your level, a rare elite 10, a passive beast 1. Rares are three times as common in a rift. No timer.
+- **The portal on**, violet, 32 to 60 m of walking from where you stepped out, is open from the start and marked on the map. Once a floor has given 34 of the bar the golden arrow leads to it: about three floors a rift.
+- **The guardian** (the zone's own, `docs/guardians.md`) comes out with his escort 5 to 12 m from you as soon as the bar is full, whatever floor you're on, and the portal on closes. He's down, and the rift is over: a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
+- **His loot** (`RIFT_LOOT`), better the harder the rift:
+
+| Tier | Rares | Each an epic instead | First set's piece | Bigger set's piece |
+|---|---|---|---|---|
+| I | 1 | 10% | 25% | – |
+| II | 1 | 13% | 30% | – |
+| III | 1 | 16% | 35% | – |
+| IV | 2 | 19% | 40% | – |
+| V | 2 | 22% | 45% | 20% |
+| VI | 2 | 25% | 50% | 25% |
+| VII | 2 | 28% | 50% | 30% |
+| VIII | 3 | 31% | 50% | 35% |
+| IX | 3 | 34% | 50% | 40% |
+| X | 3 | 37% | 50% | 45% |
+
+  One set piece a guardian at most: the bigger set's is rolled first, then the first set's. Other drops in a rift are 15% likelier to be blue, and its mobs carry 15% more coin, a tier.
+- **Leaving:** the Hearthstone. The rift waits as you left it, bar and all, and so it does if you close the game; or start a new one at any tier. No flying or walking out of a rift.
 - **Falling:** you run back from where you stepped out; the bar is kept, the guardian is whole again.
-- Loot, XP and mobs' strength are the same as outside for now, at every depth.
 
 ## Achievements
 Each character earns its own (Character → **Achievements**, under Talents; they replaced the Stats screen). They give

@@ -1,5 +1,6 @@
 // Screen effects: sparks, slash arcs, ground rings, floating damage numbers and camera shake.
 import * as THREE from 'three';
+import { Comets, Rubble, Smoke } from './burst';
 import { heightAt } from './terrain';
 import { ringMat, scorchMat, sparkTexture, sweepMat, tint } from './glow';
 import { flashLight } from './light';
@@ -18,6 +19,7 @@ const SCORCH = { most: 8, life: 3.2 };
 // and every material goes back to a pool when its effect ends instead of being disposed: once the last material
 // using a shader is disposed, three.js deletes the shader, and the next effect has to compile it again mid-fight
 // (the stutter on every Thunderclap). Ring and slash shapes are made once per size and kept.
+const mixed = (a: number, b: number, k: number) => [16, 8, 0].reduce((o, s) => o | Math.round((a >> s & 255) * (1 - k) + (b >> s & 255) * k) << s, 0);
 export class Fx {
   private sparks: Spark[] = [];
   private fades: Fade[] = [];
@@ -26,6 +28,8 @@ export class Fx {
   private pool = new Map<string, THREE.Material[]>();
   private geos = new Map<string, THREE.BufferGeometry>();
   private trauma = 0;
+  /** What a blow throws about, and spells in flight: burst.ts. */
+  readonly smoke: Smoke; readonly rubble: Rubble; readonly comets: Comets;
   shake = new THREE.Vector3();
   private m4 = new THREE.Matrix4(); private v3 = new THREE.Vector3(); private s3 = new THREE.Vector3(); private c3 = new THREE.Color();
   private up = new THREE.Vector3(0, 1, 0); private along = new THREE.Vector3(); private side = new THREE.Vector3(); private eye = new THREE.Vector3();
@@ -36,13 +40,16 @@ export class Fx {
     this.sparkMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX_SPARKS * 3), 3);
     this.sparkMesh.count = 0; this.sparkMesh.frustumCulled = false;
     this.scene.add(this.sparkMesh);
+    this.smoke = new Smoke(scene, camera); this.rubble = new Rubble(scene, this.smoke); this.comets = new Comets(scene, camera);
   }
 
   /** Compile the effects' shaders up front (while loading), so the first hit or Thunderclap doesn't stall to do it. */
   warm(renderer: THREE.WebGLRenderer) {
     const tmp: { mesh: THREE.Mesh; m: THREE.Material; key: string }[] = [THREE.FrontSide, THREE.DoubleSide].map(side => { const { m, key } = this.basic(0xffffff, 0, side); const mesh = new THREE.Mesh(this.geo('warm', () => new THREE.PlaneGeometry(0.01, 0.01)), m); mesh.position.y = -50; this.scene.add(mesh); return { mesh, m, key }; });
     for (const [key, make] of [['sweep', sweepMat], ['ringGlow', ringMat], ['scorch', scorchMat]] as const) { const m = this.mat(key, make), mesh = new THREE.Mesh(this.geo('warm', () => new THREE.PlaneGeometry(0.01, 0.01)), m); mesh.position.y = -50; this.scene.add(mesh); tmp.push({ mesh, m, key }); }
+    const once = [this.smoke, this.rubble, this.comets].map(o => (o as unknown as { mesh: THREE.InstancedMesh }).mesh); for (const m of once) m.visible = true;
     renderer.compile(this.scene, this.camera);
+    for (const m of once) m.visible = false;
     for (const { mesh, m, key } of tmp) { this.scene.remove(mesh); this.done(key, m); }
   }
 
@@ -118,6 +125,7 @@ export class Fx {
     (mesh.material as THREE.ShaderMaterial).uniforms.dark.value = cold ? 0.3 : 0.75 - pale * 0.5;
     mesh.position.set(x, 0.045, z); mesh.rotation.y = Math.random() * 6.28; mesh.scale.setScalar(radius * 1.15); mesh.renderOrder = 1;
     this.embers(x, z, radius * 0.8, Math.round(6 + radius * 3), colour);
+    this.smoke.puff(x, z, radius * 0.5, Math.min(6, 2 + Math.round(radius)), cold || pale > 0.55 ? mixed(colour, 0xe8f0f8, 0.6) : 0x3a322e, { size: 0.55 + radius * 0.28, up: 1.3, out: 0.35, alpha: cold ? 0.34 : 0.42, life: 1.3 });
     flashLight(x, z, 3 + radius * 1.8, colour, 0.6);
   }
 
@@ -260,6 +268,8 @@ export class Fx {
     const mesh = new THREE.Mesh(geo, mat);
     this.scene.add(mesh);
     this.fades.push({ mesh, life: 0.14, max: 0.14, grow: 0, opacity: 1, key, keepGeo: false });
+    const { m: soft, key: k2 } = this.basic(0x7a70ff, 0.45), halo = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0), 16, 0.17, 5), soft); // (its glow)
+    this.scene.add(halo); this.fades.push({ mesh: halo, life: 0.2, max: 0.2, grow: 0, opacity: 0.45, key: k2, keepGeo: false });
     flashLight(to.x, to.z, 5, 0xc8b0ff, 0.2);
     this.sparksAt(to, new THREE.Vector3(0, 0.5, 0), 5, 0xd8c0ff);
   }
@@ -312,6 +322,7 @@ export class Fx {
       if (g.life <= 0) { this.scene.remove(g.mesh); this.done(g.key, g.mat); }
     }
     this.glows = this.glows.filter(g => g.life > 0);
+    this.rubble.update(dt); this.smoke.update(dt); this.comets.update(dt);
     this.trauma = Math.max(0, this.trauma - dt * 1.8);
     const a = this.trauma * this.trauma * 0.35, t = performance.now() / 1000;
     this.shake.set(Math.sin(t * 61) * a, Math.sin(t * 47 + 1) * a * 0.6, Math.sin(t * 53 + 2) * a);

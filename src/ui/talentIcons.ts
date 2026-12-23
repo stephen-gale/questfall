@@ -1,7 +1,7 @@
 // Talent icons: a game-icons.net glyph (credited) on a painted gradient with a bevelled frame.
 import { GAME_ICONS, iconPath } from './gameIcons';
-import { CLASS_TALENTS } from '../engine/talents';
-import { BASE_OF, CLASSES } from '../engine/loot';
+import { CLASS_TALENTS, type Effects } from '../engine/talents';
+import { iconFor } from './layout';
 
 const GLYPH: Record<string, string> = {
   might: '<path d="M19 2l3 0 0 3-9.5 9.5 1.5 1.5-1.5 1.5-1.8-1.8L6 20l-2 2-2-2 2-2 4.3-4.7-1.8-1.8L8 10l1.5 1.5z"/>',
@@ -51,12 +51,19 @@ const FOR: Record<string, string> = {
   kidneyShot: 'shock', impRiposte: 'execute', aggression: 'bfury', recuperate: 'fervour', initiative: 'ram', murder: 'execute', endurance: 'bulwark', adrenaline: 'sweep',
 };
 
-// The newer classes' trees are their twin's slot for slot: each talent tinted as the one in its place.
-for (const c of CLASSES) CLASS_TALENTS[c].forEach((t, i) => { FOR[t.id] ??= FOR[CLASS_TALENTS[BASE_OF[c]][i]?.id] ?? 'crit'; });
+/** A talent of a kind with none of its own: the glyph of what it does. */
+const BY: [keyof Effects, string][] = [['critDamage', 'impale'], ['crit', 'crit'], ['haste', 'fury'], ['dots', 'leech'], ['dotLeech', 'leech'], ['pet', 'rampage'], ['petHp', 'fervour'], ['block', 'bulwark'], ['dodge', 'swift'],
+  ['hp', 'vigour'], ['guard', 'bulwark'], ['chargeCd', 'ram'], ['concCd', 'ram'], ['regenRes', 'mend'], ['rageMax', 'reserves'], ['rageCost', 'focus'], ['killRage', 'reserves'], ['critRage', 'reserves'], ['killCd', 'swift'],
+  ['shock', 'shock'], ['trapStun', 'shock'], ['trapHeal', 'mend'], ['rageHeal', 'mend'], ['thorns', 'thorns'], ['lowDamage', 'execute'], ['stunDamage', 'execute'], ['multishot', 'cleave'], ['cleave', 'cleave'], ['damage', 'wrath'], ['rageDamage', 'bfury'], ['shieldDamage', 'bulwark'], ['slowDamage', 'impale']];
+const ALL = new Map(Object.values(CLASS_TALENTS).flat().map(t => [t.id, t]));
+const glyphFor = (id: string) => FOR[id] ?? BY.find(([k]) => ALL.get(id)?.fx[k])?.[1] ?? 'might';
 
 /** A square icon, `size` px. */
 export function talentIcon(talent: string, size = 56): string {
-  const id = FOR[talent] ?? 'crit', [a, b] = TINT[id];
-  const glyph = GAME_ICONS[talent] ? `<svg viewBox="0 0 512 512">${iconPath(talent)}</svg>` : `<svg viewBox="0 0 24 24">${GLYPH[id]}</svg>`;
+  // One that works on a skill wears that skill's own icon.
+  const t = ALL.get(talent), skill = t?.bonus?.skill ?? t?.mod?.skills[0];
+  if (skill) return `<span class="picon skill" style="width:${size}px;height:${size}px">${iconFor(skill)}</span>`;
+  const id = glyphFor(talent), [a, b] = TINT[id];
+  const glyph = GAME_ICONS[talent] && FOR[talent] ? `<svg viewBox="0 0 512 512">${iconPath(talent)}</svg>` : GLYPH[id] ? `<svg viewBox="0 0 24 24">${GLYPH[id]}</svg>` : `<svg viewBox="0 0 512 512">${iconPath(id)}</svg>`;
   return `<span class="picon" style="width:${size}px;height:${size}px;background:radial-gradient(circle at 35% 30%, ${a}, ${b})">${glyph}</span>`;
 }

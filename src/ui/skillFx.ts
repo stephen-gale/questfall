@@ -1,8 +1,8 @@
 // How the later skills (engine/skills.ts) look and sound: what falls out of the sky, the ground they leave burning,
-// the totems, and the flash as each lands, each in its own colour (its button's, ARCHER_GLYPH). What falls is one pair
-// of instanced meshes for all of them and each patch of ground one disc and a rim, so a pack under a storm stays cheap.
+// the totems, and the flash as each lands, each in its own colour (its button's, ARCHER_GLYPH). What falls is
+// drawn with the spells in flight (burst.ts) and each patch of ground is one disc, so a pack under a storm stays cheap.
 import * as THREE from 'three';
-import { SET_BONUSES } from '../engine/sets';
+import { BONUSES } from '../engine/sets';
 import { SKILLS, SKILL_FALL, type Skill, type SkillId } from '../engine/skills';
 import type { GameEvent, State } from '../engine/types';
 import { buzz, sfx, type Missile } from './audio';
@@ -35,30 +35,22 @@ const look = (id: SkillId) => SKILLS[id] as Skill;
 /** A skill's colour, by its button's. */
 export const skillColour = (id: string): number => parseInt((ARCHER_GLYPH[id as SkillId]?.[0] ?? '#ffe0a0').slice(1), 16);
 
-const FALLS = { most: 40, from: new THREE.Vector3(-3.2, 11, -2.4) };
+const FALLS = { most: 40, great: 4, from: new THREE.Vector3(-3.2, 11, -2.4) };
 const v = new THREE.Vector3(), UP = new THREE.Vector3(0, 0.9, 0);
 
 interface Patch { group: THREE.Group; burn: THREE.ShaderMaterial; at: THREE.Vector3; r: number; colour: number; seen: boolean }
 
 export class SkillFx {
-  private core: THREE.InstancedMesh; private tail: THREE.InstancedMesh;
+  private core: THREE.InstancedMesh; private down = FALLS.from.clone().negate();
   private falls: { x: number; z: number; t: number; wide: number; long: number; colour: number; core: number }[] = [];
   private patches = new Map<number, Patch>();
-  private m4 = new THREE.Matrix4(); private p = new THREE.Vector3(); private s = new THREE.Vector3(); private c = new THREE.Color();
-  private q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), FALLS.from.clone().normalize());
+  private m4 = new THREE.Matrix4(); private p = new THREE.Vector3(); private s = new THREE.Vector3(); private q = new THREE.Quaternion(); private turn = new THREE.Euler();
   private patchGeo = (() => { const g = new THREE.PlaneGeometry(2, 2, 8, 8); g.rotateX(-Math.PI / 2); g.computeBoundingSphere(); g.boundingSphere!.radius += 10; return g; })(); // (cut up small, to lie on the hills)
 
   constructor(private scene: THREE.Scene, private fx: Fx) {
-    const flame = new THREE.ConeGeometry(0.5, 3.4, 8, 3, true); flame.translate(0, 1.6, 0); // (its point trailing up the way it came)
-    const at = flame.attributes.position, shade = new Float32Array(at.count * 4);
-    for (let k = 0; k < at.count; k++) shade.set([1, 1, 1, 0.9 * (1 - (at.getY(k) + 0.1) / 3.4)], k * 4);
-    flame.setAttribute('color', new THREE.BufferAttribute(shade, 4));
-    this.core = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.4, 1), new THREE.MeshBasicMaterial(), FALLS.most);
-    this.tail = new THREE.InstancedMesh(flame, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), FALLS.most);
-    for (const m of [this.core, this.tail]) {
-      m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(FALLS.most * 3), 3);
-      m.count = 0; m.frustumCulled = false; scene.add(m);
-    }
+    // (The great rock in a Meteor; the fire round it, and all the smaller ones, are comets: burst.ts.)
+    this.core = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.4, 1), new THREE.MeshLambertMaterial({ color: 0x4a3830, emissive: 0x1c0600, flatShading: true }), FALLS.great);
+    this.core.count = 0; this.core.visible = false; this.core.frustumCulled = false; scene.add(this.core);
   }
 
   /** What a skill drops, scattered within `radius` m of `at`, landing over `over` s. */
@@ -94,7 +86,7 @@ export class SkillFx {
           for (const turn of [0, Math.PI]) this.fx.slash(v.set(me.x, 0, me.z), a + turn, 2.6, e.radius * 0.8, colour, (Math.random() - 0.5) * 0.3);
           sfx.whirlwind(0); buzz(8);
         } else if (e.id === 'earthquake') {
-          this.fx.kick(0.25); buzz(12); this.fx.scorch(e.pos.x + (Math.random() - 0.5) * e.radius, e.pos.z + (Math.random() - 0.5) * e.radius, e.radius * 0.5, colour);
+          this.fx.kick(0.25); buzz(12); const qx = e.pos.x + (Math.random() - 0.5) * e.radius, qz = e.pos.z + (Math.random() - 0.5) * e.radius; this.fx.scorch(qx, qz, e.radius * 0.5, colour); this.fx.rubble.ring(qx, qz, e.radius * 0.36, 0.85);
           for (let n = 0; n < 7; n++) { const a = Math.random() * 6.28, r = e.radius * Math.sqrt(Math.random()); this.fx.sparksAt(v.set(e.pos.x + Math.sin(a) * r, 0.2, e.pos.z + Math.cos(a) * r), UP, 3, colour); }
         } else if (TOTEMS.includes(e.id)) this.fx.ring(v.set(e.pos.x, 0, e.pos.z), e.radius * 0.42, colour, 0.5, 0.14, 0.7);
         else this.drop(e.id as SkillId, e.pos, e.radius, 0.5, false);
@@ -123,6 +115,7 @@ export class SkillFx {
           else for (const turn of [0, 2.1, 4.2]) this.fx.slash(v.set(e.pos.x, 0, e.pos.z), turn + Math.random(), 2.4, e.radius * 0.85, colour);
           this.fx.sparksAt(v.set(e.pos.x, 0.5, e.pos.z), UP, big ? 26 : 16, colour);
           if (big || k.fall || e.id === 'explosiveshot') this.fx.scorch(e.pos.x, e.pos.z, e.radius * 0.8, colour); else this.fx.embers(e.pos.x, e.pos.z, e.radius * 0.8, 10, colour);
+          if (e.id === 'heroicleap') this.fx.rubble.ring(e.pos.x, e.pos.z, e.radius * 0.62, 1.1); else if (e.id === 'coneofcold') this.fx.rubble.ring(e.pos.x, e.pos.z, e.radius * 0.5, 0.9, true);
           this.fx.kick(big ? 0.6 : 0.3); buzz(big ? 40 : 22);
         } else if (k.damage || k.dot || k.stun) {
           this.fx.ring(v.set(e.pos.x, 0, e.pos.z), big ? 1.6 : 1, colour, 0.35, big ? 0.24 : 0.14);
@@ -156,7 +149,7 @@ export class SkillFx {
     for (const g of s.grounds ?? []) {
       if (g.land || g.follow || g.set) continue;
       let o = this.patches.get(g.key);
-      if (!o) this.patches.set(g.key, o = this.patch(g.id, g.radius, SET_BONUSES[s.cls].find(b => b.skill === g.id && b.ground)?.colour));
+      if (!o) this.patches.set(g.key, o = this.patch(g.id, g.radius, BONUSES.flatMap(b => b[s.cls]).find(b => b.skill === g.id && b.ground)?.colour));
       o.seen = true; o.at.set(g.pos.x, 0, g.pos.z);
       const a = o.burn.uniforms.a; a.value += ((TOTEMS.includes(g.id) ? 0.4 : 0.9) - a.value) * Math.min(1, dt * 8);
       if (Math.random() < dt * 9) this.fx.embers(g.pos.x, g.pos.z, g.radius * 0.9, 1, o.colour);
@@ -167,14 +160,13 @@ export class SkillFx {
     }
     let n = 0;
     if (this.falls.length) this.falls = this.falls.filter(o => {
-      if ((o.t -= dt) <= 0) { this.fx.sparksAt(v.set(o.x, 0.3, o.z), UP, o.wide > 2 ? 30 : 4, o.colour); return false; }
-      if (o.t > SKILL_FALL || n >= FALLS.most) return true;
+      if ((o.t -= dt) <= 0) { this.fx.sparksAt(v.set(o.x, 0.3, o.z), UP, o.wide > 2 ? 30 : 4, o.colour); if (o.wide > 2) this.fx.rubble.ring(o.x, o.z, 2.2, 1.25); else if (o.wide > 0.3 && Math.random() < 0.5) this.fx.smoke.puff(o.x, o.z, 0.2, 1, (o.colour & 255) > (o.colour >> 16) ? 0xc8dcec : 0x4a3e38, { size: 0.8, up: 0.9, alpha: 0.35 }); return false; }
+      if (o.t > SKILL_FALL) return true;
       this.p.copy(FALLS.from).multiplyScalar(o.t / SKILL_FALL); this.p.x += o.x; this.p.y += 0.4; this.p.z += o.z;
-      this.m4.compose(this.p, this.q, this.s.set(o.wide, o.long, o.wide));
-      this.core.setMatrixAt(n, this.m4); this.core.setColorAt(n, this.c.setHex(o.core));
-      this.tail.setMatrixAt(n, this.m4); this.tail.setColorAt(n++, this.c.setHex(o.colour));
+      this.fx.comets.put(this.p, this.down, o.wide * (o.wide > 2 ? 0.62 : 0.85), o.colour, o.core, o.wide > 2 ? 3.4 : 3 + o.long * 4);
+      if (o.wide > 2 && n < FALLS.great) this.core.setMatrixAt(n++, this.m4.compose(this.p, this.q.setFromEuler(this.turn.set(o.t * 9, o.t * 6, 0)), this.s.setScalar(o.wide)));
       return true;
     });
-    for (const m of [this.core, this.tail]) { m.visible = n > 0; m.count = n; if (n) { m.instanceMatrix.needsUpdate = true; m.instanceColor!.needsUpdate = true; } }
+    this.core.visible = n > 0; this.core.count = n; if (n) this.core.instanceMatrix.needsUpdate = true;
   }
 }
