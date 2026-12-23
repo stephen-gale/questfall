@@ -686,6 +686,8 @@ async function start() {
     else openQuest(k, true);
     return true;
   };
+  /** The blacksmith and the tavern glow till they've each been used once, kept with the character (Steve 2026-12-23). */
+  const usedBuilding = (id: 'smithy' | 'tavern') => { if (!profile.hints?.includes(id)) { profile.hints = [...profile.hints ?? [], id]; saveProfile(profile); } };
   // What a building does when it's used (tapped, or the big button pressed beside it).
   const useTrainer = () => {
     // (Sent here by Goldenshire's Marshal: the quest handed in first, then the trainer's screen.)
@@ -694,7 +696,7 @@ async function start() {
     else if (tq >= 0) { openQuest(tq, true); return; }
     paused = true; sfx.talk(); inRun = true; trainerScreen();
   };
-  const useSmithy = () => { paused = true; sfx.talk(); wardrobeScreen(); };
+  const useSmithy = () => { usedBuilding('smithy'); paused = true; sfx.talk(); wardrobeScreen(); };
   const useMarket = () => { if (state.bounty) pendingVisit = 'market'; paused = true; sfx.talk(); shopScreen(); };
   /** The big button pressed out of a fight beside a building, the board or the flight master (Steve 2026-12-21): the
    *  nearest one used, as tapping it would be, instead of a Charge. */
@@ -1581,7 +1583,7 @@ async function start() {
   const logOut = () => { inRun = false; charFrom = 'home'; keepRun(); absorb(profile, state); void pushNow(); live = false; atHome(true); title(); };
   const openInn = () => {
     const here = hereKind(state), name = zone(state.worldSeed).town!.name, home = homeOf(state) === here;
-    paused = true;
+    usedBuilding('tavern'); paused = true;
     if (state.bounty) { // (Steve 2026-12-20: taverns only change character; the Hearthstone always brings you to the city's flight master)
       questCard.innerHTML = `<div class="card quest inn"><button class="x" aria-label="Close">×</button><p class="kind">Innkeeper</p><h2>${esc(name)}</h2><button class="ok chars">Change character</button></div>`;
       questCard.hidden = false; cardAt = performance.now();
@@ -2440,12 +2442,12 @@ async function start() {
     state.givers.forEach((g, k) => { if (giverHere(state, k) && !awayAt(g)) marks[g.at ?? k] = glyphOf(g); });
     view.giverMarks(marks);
     view.flightNew(!knowsPath(state, hereKind(state))); // (a flight master with a path to teach you: his wing green, as WoW's)
-    // The buildings you can use here glow softly (your trainer, the smith, the merchant: only with something in your bag
+    // The buildings you can use here glow softly (your trainer; the merchant: only with something in your bag
     // to sell, or a bag you can buy now; the trainer only with something to train that you can afford, or a talent point
     // to spend; Steve, 2026-12-18).
-    // A tavern glows too while it isn't your home (Steve 2026-12-18: you can make it so).
+    // The blacksmith and the tavern only till you've used each once (Steve 2026-12-23).
     placeBoard();
-    view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, smithy(), shopWorthIt() ? merchant() : null, homeOf(state) !== hereKind(state) ? tavern() : null])].filter(b => !!b));
+    view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, profile.hints?.includes('smithy') ? null : smithy(), shopWorthIt() ? merchant() : null, profile.hints?.includes('tavern') ? null : tavern()])].filter(b => !!b));
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.
