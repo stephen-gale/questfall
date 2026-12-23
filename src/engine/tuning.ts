@@ -30,7 +30,7 @@ export const GHOST = { speed: 1.5, reach: 14, hp: 0.5 };
  *  1 ÷ `bonus` of the quest table's (Steve 2026-12-17: the table's XP is the bonus zone's). `log`: the most quests on at
  *  once (taken, done or not yet handed in). `early`: below this level a quest (or a breadcrumb) gives at most one level's XP
  *  (Steve 2026-12-19: a playtester's first quest, the Marshal's boars, took them from level 2 to 5). */
-export const QUEST = { easy: 0.5, ramp: { slay: [[1, 9], [4, 12], [6, 15], [10, 20]], collect: [[1, 6], [4, 9], [6, 12]] } as Record<string, [number, number][]>, lone: 0.5, xp: 260, bonus: 1.5, log: 6, early: 6 }; // (easy: a gather or use quest's count below EASY.below; ramp: every slay and loot quest's count by level, [from level, count], never more than its own count times BOUNTY.more (Steve 2026-12-21: one ramp easing players in while they have few skills); lone: the share of it asked where the mobs stand alone, not in packs (Steve 2026-12-23); xp: an ordinary quest's, before its level: the breadcrumb and discoveries are shares of it)
+export const QUEST = { easy: 0.5, ramp: { slay: [[1, 9], [4, 12], [6, 15], [10, 20], [20, 25], [35, 30]], collect: [[1, 6], [4, 9], [6, 12]] } as Record<string, [number, number][]>, lone: 0.5, xp: 260, bonus: 1.5, log: 6, early: 6 }; // (easy: a gather or use quest's count below EASY.below; ramp: every slay and loot quest's count by level, [from level, count], never more than its own count times BOUNTY.more (Steve 2026-12-21: one ramp easing players in while they have few skills; past 20 it grows with the packs, about five of them a quest); lone: the share of it asked where the mobs stand alone, not in packs (Steve 2026-12-23); xp: an ordinary quest's, before its level: the breadcrumb and discoveries are shares of it)
 /** Never a clean place to stop (Steve, 2026-12-15): a giver whose quest is handed in offers a follow-up at once (a fresh
  *  quest of the zone), up to `steps` in all while the zone has fresh ones; the quests move on once every giver has none
  *  left. Then a breadcrumb: reaching the zone they've moved to pays `crumb` × a quest's XP. Each reward is a choice of
@@ -329,20 +329,20 @@ export const OWN_PLACE: readonly AbilityId[] = ['demon'];
 export const TRAINED = (cls: keyof typeof CLASS_ABILITIES): AbilityId[] => [...CLASS_ABILITIES[cls], ...PASSIVES[cls].filter(id => !OWN_PLACE.includes(id))];
 // (Every pop-up, the interrupts too, is free, so what pops up can always be used: Steve 2026-12-23.)
 export const ABILITIES = {
-  heroic: { name: 'Heroic Strike', level: 2, rank2: 8, rage: 15, bonus: 0.9 }, // + this many swings' damage
+  heroic: { name: 'Heroic Strike', level: 1, rank2: 8, rage: 15, bonus: 0.9 }, // + this many swings' damage
   charge: { name: 'Charge', level: 1, rage: -15 }, // gives rage (the resource builder, from level 1)
   cleave: { name: 'Cleave', level: 8, rage: 20, bonus: 0.4, targets: 2, radius: 2.6 }, // the swing hits this many, each + bonus
-  rend: { name: 'Rend', level: 4, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // a bleed: each tick
+  rend: { name: 'Rend', level: 2, rank2: 4, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // a bleed: each tick
   sunder: { name: 'Sunder Armour', level: 14, rage: 0, bonus: 0.15, time: 20 }, // a passive: Heroic Strike's target takes +bonus damage for `time` seconds
   overpower: { name: 'Overpower', level: 12, rage: 0, damage: 1.6, crit: 0.25 }, // after a target dodges or parries
   thunderclap: { name: 'Thunder Clap', level: 6, rage: 20, cooldown: 4, radius: 5, damage: 0.9, slow: 10 }, // slow: seconds of slowed attacks
   execute: { name: 'Execute', level: 34, rage: 0, below: 0.2, damage: 3 }, // a target under 20% health
   // The Archer's (Focus for rage): all ranged (no melee moves or weapons). Shots are instant (no stopping), at her target
   // anywhere in Auto Shot's range; each `damage` is in normal shots (an ability's unit).
-  arcane: { name: 'Arcane Shot', level: 2, rank2: 8, rage: 15, bonus: 0.9 }, // on her next Auto Shot (as Heroic Strike): + this many units
+  arcane: { name: 'Arcane Shot', level: 1, rank2: 8, rage: 15, bonus: 0.9 }, // on her next Auto Shot (as Heroic Strike): + this many units
   concussive: { name: 'Concussive Shot', level: 1, rage: -15, damage: 0.3, daze: 4, cooldown: 5 }, // as Charge: gives Focus, a light shot slowing everything the target does for `daze` s
   multishot: { name: 'Multi-Shot', level: 16, rage: 20, share: 0.8, targets: 5, radius: 7 }, // on her next Auto Shot (as Cleave): an arrow each at her target and the nearest others round it, each `share` of the shot
-  sting: { name: 'Poison Sting', level: 4, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // poison: each tick (as Rend)
+  sting: { name: 'Poison Sting', level: 2, rank2: 4, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // poison: each tick (as Rend)
   mark: { name: "Hunter's Mark", level: 14, rage: 0, bonus: 0.15, time: 20 }, // a passive, as Sunder Armour: Arcane Shot's target takes +bonus for `time` s
   pet: { name: 'Tame Beast', level: 10, rage: 0 }, // a passive: her pet (PET), tamed at the stable master in the city
   pierce: { name: 'Piercing Shots', level: 18, rage: 0, share: 0.5 }, // (the Mage's Wand Specialization works as it) a passive (as two-handed's splash): Auto Shot's arrow carries on into the next enemy for `share`
@@ -351,10 +351,10 @@ export const ABILITIES = {
   killshot: { name: 'Kill Shot', level: 26, rage: 0, below: 0.2, damage: 3 }, // a target under 20% health (as Execute)
   // The Mage's (Mana for Focus; Classic WoW's mage spells): each works as its Archer twin (TWIN), with its numbers, all
   // instant (no cast bars, as every move in the game). Here for their names and levels.
-  fireblast: { name: 'Fire Blast', level: 2, rage: 15 }, // as Arcane Shot: instant
+  fireblast: { name: 'Fire Blast', level: 1, rage: 15 }, // as Arcane Shot: instant
   frostbolt: { name: 'Frostbolt', level: 1, rage: -15 }, // as Concussive Shot: gives Mana, chills (slows) her target
   missiles: { name: 'Arcane Missiles', level: 10, rage: 20 }, // as Multi-Shot: her target and the nearest others round it
-  ignite: { name: 'Ignite', level: 4, rage: 10 }, // as Poison Sting: her target burns
+  ignite: { name: 'Ignite', level: 2, rage: 10 }, // as Poison Sting: her target burns
   weakness: { name: 'Magic Weakness', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Fire Blast's target takes more from everything
   wandspec: { name: 'Wand Specialization', level: 26, rage: 0 }, // a passive, as Piercing Shots: Shoot's bolts carry on
   nova: { name: 'Frost Nova', level: 6, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her
@@ -363,18 +363,18 @@ export const ABILITIES = {
   // The Rogue's (Energy for rage; Classic WoW's rogue moves): each works as its Warrior twin (TWIN), with its numbers.
   // Learned at their twins' levels (Steve: Garrote in Rend's place at 6, Eviscerate in Execute's at 18).
   cheapshot: { name: 'Cheap Shot', level: 1, rage: -15 }, // as Charge: a dash from the shadows, a stun and Energy
-  sinister: { name: 'Sinister Strike', level: 2, rage: 15 }, // as Heroic Strike
+  sinister: { name: 'Sinister Strike', level: 1, rage: 15 }, // as Heroic Strike
   bladeflurry: { name: 'Blade Flurry', level: 6, rage: 20 }, // as Cleave
   eviscerate: { name: 'Eviscerate', level: 16, rage: 0 }, // as Execute: a target under 20% health
   expose: { name: 'Expose Armour', level: 14, rage: 0 }, // a passive, as Sunder Armour: Sinister Strike's target takes more
   riposte: { name: 'Riposte', level: 26, rage: 0 }, // as Overpower: after her target dodges or parries
   fanofknives: { name: 'Fan of Knives', level: 40, rage: 20 }, // as Thunder Clap: knives all round, slowing
-  garrote: { name: 'Garrote', level: 4, rage: 10 }, // as Rend: her target bleeds
+  garrote: { name: 'Garrote', level: 2, rage: 10 }, // as Rend: her target bleeds
   // The Priest's (Mana; Classic WoW's priest spells), each as its Hunter twin.
   smite: { name: 'Smite', level: 1, rage: -15 }, // as Concussive Shot: gives Mana, her target slowed (her first spell, holy: Steve 2026-12-19)
-  mindblast: { name: 'Mind Blast', level: 2, rage: 15 }, // as Arcane Shot
+  mindblast: { name: 'Mind Blast', level: 1, rage: 15 }, // as Arcane Shot
   holynova: { name: 'Holy Nova', level: 14, rage: 20 }, // as Multi-Shot: light bursts on her target and those beside it
-  swpain: { name: 'Shadow Word: Pain', level: 4, rage: 10 }, // as Poison Sting
+  swpain: { name: 'Shadow Word: Pain', level: 2, rage: 10 }, // as Poison Sting
   weaving: { name: 'Shadow Weaving', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Mind Blast's target takes more
   pwshield: { name: 'Power Word: Shield', level: 6, rage: 0, share: 0.1 }, // a passive (in Tame Beast's place): a shield of `share` of her max health whenever a fight starts, kept till broken
   psychicscream: { name: 'Psychic Scream', level: 18, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her (as Frost Nova)
@@ -382,9 +382,9 @@ export const ABILITIES = {
   holyfire: { name: 'Holy Fire', level: 34, rage: 0 }, // as Kill Shot
   // The Warlock's.
   deathcoil: { name: 'Death Coil', level: 1, rage: -15 }, // as Concussive Shot: his target cowers (slowed)
-  shadowbolt: { name: 'Shadow Bolt', level: 2, rage: 15 }, // as Arcane Shot
+  shadowbolt: { name: 'Shadow Bolt', level: 1, rage: 15 }, // as Arcane Shot
   rainoffire: { name: 'Rain of Fire', level: 16, rage: 20 }, // as Multi-Shot (at its level: Summon Demon is his from 1)
-  corruption: { name: 'Corruption', level: 4, rage: 10 }, // as Poison Sting
+  corruption: { name: 'Corruption', level: 2, rage: 10 }, // as Poison Sting
   shadowvuln: { name: 'Shadow Vulnerability', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Shadow Bolt's target takes more
   demon: { name: 'Summon Demon', level: 1, rage: 0 }, // a passive, as Tame Beast: his demon (PET_FAMILIES' demons, each from its own level: the Imp from 1, as WoW), picked at his trainer
   howl: { name: 'Howl of Terror', level: 34, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round him
@@ -392,18 +392,18 @@ export const ABILITIES = {
   drainsoul: { name: 'Drain Soul', level: 26, rage: 0 }, // as Kill Shot
   // The Paladin's (Mana; each as its Warrior twin).
   hammerjustice: { name: 'Hammer of Justice', level: 1, rage: -15 }, // as Charge, thrown (no rush): a stun and Mana
-  judgement: { name: 'Judgement', level: 2, rage: 15 }, // as Heroic Strike
+  judgement: { name: 'Judgement', level: 1, rage: 15 }, // as Heroic Strike
   sealcommand: { name: 'Seal of Command', level: 6, rage: 20 }, // as Cleave
-  consecration: { name: 'Consecration', level: 4, rage: 10 }, // as Rend: holy ground under his target
+  consecration: { name: 'Consecration', level: 2, rage: 10 }, // as Rend: holy ground under his target
   crusader: { name: 'Judgement of the Crusader', level: 14, rage: 0 }, // a passive, as Sunder Armour: Judgement's target takes more
   reckoning: { name: 'Reckoning', level: 12, rage: 0 }, // as Overpower
   holywrath: { name: 'Holy Wrath', level: 26, rage: 20 }, // as Thunder Clap
   hammerwrath: { name: 'Hammer of Wrath', level: 34, rage: 0 }, // as Execute
   // The Shaman's (Mana; each as its Hunter twin).
   frostshock: { name: 'Frost Shock', level: 1, rage: -15 }, // as Concussive Shot
-  lightningbolt: { name: 'Lightning Bolt', level: 2, rage: 15 }, // as Arcane Shot
+  lightningbolt: { name: 'Lightning Bolt', level: 1, rage: 15 }, // as Arcane Shot
   chainlightning: { name: 'Chain Lightning', level: 16, rage: 20 }, // as Multi-Shot
-  flameshock: { name: 'Flame Shock', level: 4, rage: 10 }, // as Poison Sting
+  flameshock: { name: 'Flame Shock', level: 2, rage: 10 }, // as Poison Sting
   stormstrike: { name: 'Stormstrike', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Lightning Bolt's target takes more
   searing: { name: 'Searing Totem', level: 10, rage: 0 }, // a passive, as Tame Beast: a totem planted by him, throwing fire
   earthbind: { name: 'Earthbind Totem', level: 22, rage: 15 }, // as Frost Trap: set at his feet
@@ -411,9 +411,9 @@ export const ABILITIES = {
   elemastery: { name: 'Elemental Mastery', level: 34, rage: 0 }, // as Kill Shot
   // The Druid's (each as its Warrior twin; Rage in Bear Form, Energy in Cat Form).
   pounce: { name: 'Pounce', level: 1, rage: -15 }, // as Charge
-  claw: { name: 'Claw', level: 2, rage: 15 }, // as Heroic Strike (Maul in Bear Form)
+  claw: { name: 'Claw', level: 1, rage: 15 }, // as Heroic Strike (Maul in Bear Form)
   swipe: { name: 'Swipe', level: 6, rage: 20 }, // as Cleave
-  rake: { name: 'Rake', level: 4, rage: 10 }, // as Rend
+  rake: { name: 'Rake', level: 2, rage: 10 }, // as Rend
   faeriefire: { name: 'Faerie Fire', level: 14, rage: 0 }, // a passive, as Sunder Armour: Claw's target takes more
   shred: { name: 'Shred', level: 26, rage: 0 }, // as Overpower
   roar: { name: 'Demoralizing Roar', level: 12, rage: 20 }, // as Thunder Clap
@@ -1062,12 +1062,13 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
 };
 
 /** Last Stand's action pace (Steve 2026-12-19: Diablo 3's loop, all about slaying): each camp's slot is a pack of
- *  `pack`; mobs have `hp` of their health and deal `damage` of their damage, and each gives `xp` of its XP (there are
+ *  `pack` ([from your level, how many]: they grow as you do, Steve 2026-12-23, "power you can see"; the heavies, who can't be
+ *  interrupted, stay at the first; each of a bigger pack's blows (first ÷ its size) to the power `ease` as hard); mobs have `hp` of their health and deal `damage` of their damage, and each gives `xp` of its XP (there are
  *  `pack` times as many); swings come `swing` times as often and every one cuts through up to `splash` others in reach
  *  (`reach` further) for `share` of it; each kill gives back `heal` of your health; `gcd` is the global cooldown; a body by you gives up what's in it `loot` s
  *  after it falls (no Loot button). A kill drops a health globe by `globe` (at most `globeMax` lying about); walked within
  *  `globeReach` it heals `globeHeal` of your health. */
-export const ARPG = { pack: 3, hp: 0.45, damage: 0.55, xp: 4, kill: 2.5, swing: 0.6, splash: 6, share: 0.7, reach: 0.6, heal: 0.03, gcd: 0, loot: 0.5, lie: 1.2, // (lie: s a green or better from a mob lies on the ground, its light seen, before it can be picked up (Steve 2026-12-20))
+export const ARPG = { pack: [[1, 3], [10, 4], [20, 5], [35, 6]] as [number, number][], ease: 0.5, hp: 0.45, damage: 0.55, xp: 4, kill: 2.5, swing: 0.6, splash: 6, share: 0.7, reach: 0.6, heal: 0.03, gcd: 0, loot: 0.5, lie: 1.2, // (lie: s a green or better from a mob lies on the ground, its light seen, before it can be picked up (Steve 2026-12-20))
  
   globe: 0.12, globeHeal: 0.2, globeReach: 1.8, globeMax: 12,
   /** Moves for packs (Steve 2026-12-20, "do all, as long as classes stay balanced and consistent"). `dot`: every class's
@@ -1081,6 +1082,12 @@ export const ARPG = { pack: 3, hp: 0.45, damage: 0.55, xp: 4, kill: 2.5, swing: 
   /** Rain of Fire's fireballs (Steve 2026-12-23): the target's lands `first` s after the cast, each further enemy's `step` s
    *  after the last, none later than `last`. */
   rain: { first: 0.4, step: 0.06, last: 0.8 } };
+
+/** A new character's first quest (Steve 2026-12-23, the Diablo Immortal review: "one big easy pack in the first quest"):
+ *  till their first hand-in at level 1 the board offers only quests on mobs that come in packs, and the nearest of them
+ *  as they land is a swarm of `pack`, each with `hp` of its health and dealing `damage` of its damage, there till they've
+ *  killed one of it. The last of it to fall drops the copper for their third move (`coin`, MONEY.train at level 2). */
+export const OPENING = { pack: 10, hp: 0.5, damage: 0.35, coin: 10 };
 
 /** Mixed packs (Steve 2026-12-21: "lion packs should have a mix of male and female", and melee with casters): the rest
  *  of a pack stand as any of its kind's variants found in the zone, or now and then (`same`) all as the first. Each
@@ -1286,7 +1293,7 @@ export const MONEY = {
   quest: (level: number) => Math.round(10 + pace(level) * 5),
   /** Training an ability at your class's trainer, by the level it's learnt at (those of level 1 come free), rounded to
    *  a clean price (Steve: "cleaner numbers"): 10 copper steps under a silver, 50 under 10 silver, then whole silver.
-   *  The first come at level 2 for 10 copper (Steve 2026-12-19; a new character has the Marshal's boar coins by then). (1.2 till the later skills came, 2026-12-23:
+   *  The first comes at level 2 for 10 copper (OPENING.coin sees to it). (1.2 till the later skills came, 2026-12-23:
    *  half as many again to buy, for about the same in all.) */
   train: (level: number) => { const c = pace(level) ** 2 * 0.7, step = c < 100 ? 10 : c < 1000 ? 50 : 100; return Math.max(10, Math.round(c / step) * step); },
   /** Riding (from MOUNT_LEVEL), bought from your trainer: the big thing to save up for. */

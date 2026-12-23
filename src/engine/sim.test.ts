@@ -12,7 +12,7 @@ import { CITY_NAME, SETTLEMENT, SIDE_OUT, WALLED, doorOf, inTown } from './town'
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MAPS } from './maps';
 import { landingPlace, placeAt, placesOf } from './explore';
-import { VARIANTS, ARPG, ATTACKERS, BOUNTY, CAST, OVERLOOK, spellOf, TWIN, LEVELLING, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
+import { VARIANTS, ARPG, OPENING, ATTACKERS, BOUNTY, CAST, OVERLOOK, spellOf, TWIN, LEVELLING, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
 import type { Enemy, GameEvent, Giver, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -25,7 +25,7 @@ const clearAround = (c: { x: number; z: number }) => { for (let a = 0; a < 16; a
 // (Nor near a landmark: finding one gives XP, and a level-up heals.)
 const farFromMarks = (c: { x: number; z: number }) => (zone(7).marks ?? []).every(m => Math.hypot(m.x - c.x, m.z - c.z) > m.r + 30);
 const C3 = [...zone(7).camps].filter(c => !c.boss && farFromMarks(c)).sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z)).find(clearAround)!, CI = C3.id - 1, O = { x: C3.x, z: C3.z };
-const packed = (list: EnemyType[]) => list.flatMap(t => Array<EnemyType>(packSize(t)).fill(t)); // (Last Stand: each camp slot a pack)
+const packed = (list: EnemyType[], level = 1) => list.flatMap(t => Array<EnemyType>(packSize(t, level)).fill(t)); // (Last Stand: each camp slot a pack)
 function arena(...placed: [EnemyType, number, number][]): State {
   const s = newGame(1);
   s.recent.places = { [zone(s.worldSeed).kind]: placesOf(zone(s.worldSeed)).map((_, k) => k) }; // (the zone explored: no discovery XP unless a test wants it)
@@ -214,10 +214,10 @@ describe('the hit table', () => {
 const defencePct = (s: State) => 1 - mods(s).armour / (mods(s).armour + DEFENCE.armourK);
 
 describe('abilities', () => {
-  it('learned by level, as WoW orders them: Charge 1, Heroic Strike 2, Rend 4, Thunder Clap 6, Cleave 8, Overpower 12, Sunder Armour 14, Pummel 26, Execute 34; the horse at 40', () => {
-    expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 2, charge: 1, cleave: 8, rend: 4, sunder: 14, overpower: 12, thunderclap: 6, execute: 34, pummel: 26 });
-    const s = at(ABILITIES.heroic.level - 1, ['goblin', 0, -1.4]); s.player.rage = 100;
-    expect(run(s, 5, press('heroic')).events.some(e => e.type === 'ability')).toBe(false);
+  it('learned by level, as WoW orders them: Charge and Heroic Strike 1, Rend 2, Thunder Clap 6, Cleave 8, Overpower 12, Sunder Armour 14, Pummel 26, Execute 34; the horse at 40', () => {
+    expect(Object.fromEntries([...ABILITY_IDS, 'sunder' as const].map(k => [k, ABILITIES[k].level]))).toEqual({ heroic: 1, charge: 1, cleave: 8, rend: 2, sunder: 14, overpower: 12, thunderclap: 6, execute: 34, pummel: 26 });
+    const s = at(ABILITIES.rend.level - 1, ['goblin', 0, -1.4]); s.player.rage = 100;
+    expect(run(s, 5, press('rend')).events.some(e => e.type === 'ability')).toBe(false);
     expect(run(at(ABILITIES.heroic.level, ['goblin', 0, -1.4]), 1, k => ({ ability: k === 0 ? 'heroic' : null })).events.some(e => e.type === 'noRage')).toBe(true); // (no rage)
     const h = at(ABILITIES.heroic.level, ['goblin', 0, -1.4]); h.player.rage = 100;
     const r = run(h, 1, press('heroic'));
@@ -239,8 +239,8 @@ describe('abilities', () => {
   });
 
   it('ranks (Steve 2026-12-18): a new one every RANK.every levels; the rank carries the growth (each hits as halfway to the next), so one untrained falls behind', () => {
-    expect(rankLevels('heroic')).toEqual([2, 8, 16, 24, 32, 40, 48, 56]); // (WoW's own; Rend's at 4 as WoW's, 12, 20 …, so something every two levels: Steve 2026-12-19)
-    expect(rankLevels('rend')).toEqual([4, 12, 20, 28, 36, 44, 52, 60]); expect(rankLevels('sinister')).toEqual(rankLevels('heroic')); expect(rankLevels('ignite')).toEqual(rankLevels('rend'));
+    expect(rankLevels('heroic')).toEqual([1, 8, 16, 24, 32, 40, 48, 56]); // (Rend's 4, 12, 20 …, so something every two levels: Steve 2026-12-19)
+    expect(rankLevels('rend')).toEqual([2, 4, 12, 20, 28, 36, 44, 52, 60]); expect(rankLevels('sinister')).toEqual(rankLevels('heroic')); expect(rankLevels('ignite')).toEqual(rankLevels('rend'));
     // Every skill and rank to train comes at an even level (Steve 2026-12-18), those learnt at level 1 too.
     expect(rankLevels('charge')).toEqual([1, 10, 18, 26, 34, 42, 50, 58]);
     for (const id of Object.keys(ABILITIES) as AbilityId[]) for (const l of rankLevels(id)) if (l > 1) expect(l % 2, `${id} at ${l}`).toBe(0);
@@ -253,8 +253,8 @@ describe('abilities', () => {
       for (let l = 2; l <= 60; l += 2) expect(at.has(l), `${c} ${l}`).toBe(true);
     }
     const s = at(30); s.ranks = {}; s.trained = [...CLASS_ABILITIES.knight];
-    expect(mods(s).rank('heroic')).toBeLessThan(0.6); // (rank 1 of 4 open: hits as at level 6)
-    expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(6) - pace(30)) / 6));
+    expect(mods(s).rank('heroic')).toBeLessThan(0.6); // (rank 1 of 4 open: hits as at level 5)
+    expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(5) - pace(30)) / 6));
     s.ranks = { heroic: 4 }; expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(28) - pace(30)) / 6)); // (the newest rank: as at level 28)
     s.ranks = { heroic: 3 }; expect(mods(s).rank('heroic')).toBeCloseTo(Math.pow(RUN.hp, (pace(20) - pace(30)) / 6));
     // A new rank is a clear step up: about a third more.
@@ -1746,14 +1746,14 @@ describe('zones', () => {
     s.enemies = [];
     let r = run(s, 2);
     const mine = r.s.enemies.filter(e => e.camp === camp.id);
-    expect(mine.length).toBe(packed(camp.enemies).length);
+    expect(mine.length).toBe(packed(camp.enemies, s.level).length);
     expect(mine.every(e => e.state === 'lying')).toBe(true);
     expect(r.events.some(e => e.type === 'awaken')).toBe(false);
     // Walk up: they all start to get up, and stand ready once the awakening is done.
     r.s.player.pos = { x: camp.x, z: camp.z + AWAKEN.range - 1 };
     r = run(r.s, 2);
     const ids = new Set(mine.map(e => e.id)); // (a neighbouring wanderer may get up too)
-    expect(r.events.filter(e => e.type === 'awaken' && ids.has(e.id))).toHaveLength(packed(camp.enemies).length);
+    expect(r.events.filter(e => e.type === 'awaken' && ids.has(e.id))).toHaveLength(packed(camp.enemies, s.level).length);
     expect(r.s.enemies.filter(e => e.camp === camp.id).every(e => e.state === 'spawn')).toBe(true);
     r = run(r.s, secs(AWAKEN.time + AWAKEN.stagger + 0.2));
     expect(r.s.enemies.filter(e => e.camp === camp.id).every(e => e.state !== 'lying' && e.state !== 'spawn')).toBe(true);
@@ -2187,7 +2187,7 @@ describe('the Archer', () => {
     }
   });
   it('knows only her own moves, by level (Concussive Shot first); Arcane Shot fires an instant arrow that hits hard', () => {
-    expect(mods(archer(1)).knows('concussive')).toBe(true); expect(mods(archer(1)).knows('arcane')).toBe(false);
+    expect(mods(archer(1)).knows('concussive')).toBe(true); expect(mods(archer(1)).knows('arcane')).toBe(true);
     const s = archer(4, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
     expect(mods(s).knows('arcane')).toBe(true); expect(mods(s).knows('heroic')).toBe(false);
     expect(run(structuredClone(s), 1, press('arcane')).s.player.rage).toBeLessThan(100); // (paid as pressed: her Auto Shots soon build it back)
@@ -2305,7 +2305,7 @@ describe('the Mage', () => {
     expect(events.some(e => e.type === 'swing')).toBe(false);
   });
   it('her spells by level (Frostbolt first), each answering under its own name; Fire Blast hits hard', () => {
-    expect(mods(mage(1)).knows('frostbolt')).toBe(true); expect(mods(mage(1)).knows('fireblast')).toBe(false); expect(mods(mage(4)).knows('arcane')).toBe(true);
+    expect(mods(mage(1)).knows('frostbolt')).toBe(true); expect(mods(mage(1)).knows('fireblast')).toBe(true); expect(mods(mage(4)).knows('arcane')).toBe(true);
     const s = mage(4, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
     expect(run(structuredClone(s), 1, press('fireblast')).s.player.rage).toBeLessThan(100); // (paid as pressed: her Auto Shots soon build it back)
     const r = run(s, secs(3), press('fireblast'));
@@ -2361,7 +2361,7 @@ describe('the Priest', () => {
     setStyle(s, 'shield'); s.fx = { ...s.fx, expertise: 1 }; return s;
   };
   it('her spells by level (Mind Flay first), each answering under its own name, dealing what the Hunter\'s twin deals', () => {
-    expect(mods(priest(1)).knows('smite')).toBe(true); expect(mods(priest(1)).knows('mindblast')).toBe(false);
+    expect(mods(priest(1)).knows('smite')).toBe(true); expect(mods(priest(1)).knows('mindblast')).toBe(true);
     const s = priest(4, ['brute', 0, -10]); s.enemies[0].hp = 99999; s.player.rage = 100;
     const r = run(s, secs(3), press('mindblast'));
     expect(r.events.some(e => e.type === 'ability' && e.id === 'mindblast')).toBe(true);
@@ -2559,7 +2559,7 @@ describe('the Rogue', () => {
     s.kit = kitOf({ main: blade(9, level) }, 'rogue'); setStyle(s, 'shield'); return s;
   };
   it('her moves by level (Cheap Shot first, then as WoW orders them), each answering under its own name', () => {
-    expect(mods(rogue(1)).knows('cheapshot')).toBe(true); expect(mods(rogue(1)).knows('sinister')).toBe(false); expect(mods(rogue(4)).knows('heroic')).toBe(true);
+    expect(mods(rogue(1)).knows('cheapshot')).toBe(true); expect(mods(rogue(1)).knows('sinister')).toBe(true); expect(mods(rogue(4)).knows('heroic')).toBe(true);
     const knows = (id: AbilityId, l: number) => { const g = at(l); g.cls = 'rogue'; return mods(g).knows(id); }; // (her own levels, in WoW's order: Steve 2026-12-19)
     for (const id of ['garrote', 'eviscerate'] as const) { expect(knows(id, ABILITIES[id].level - 1)).toBe(false); expect(knows(id, ABILITIES[id].level)).toBe(true); }
     const s = sure(rogue(18, ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.player.rage = 50;
@@ -2980,5 +2980,37 @@ describe('moves for packs (ARPG: Steve 2026-12-20, "do all, as long as classes s
     const s = ranged('mage', 14, ['brute', 0, -3], ['goblin', 1, -4]);
     const r = run(s, 1, press('nova'));
     expect(r.events.filter(e => e.type === 'hit')).toHaveLength(2);
+  });
+});
+
+describe('packs that grow, and the opening (Steve 2026-12-23)', () => {
+  it('packs grow with your level; the heavies stay three, bosses and beasts that leave you be alone', () => {
+    expect([1, 9, 10, 20, 35, 60].map(l => packSize('wolf', l))).toEqual([3, 3, 4, 5, 6, 6]);
+    expect(packSize('ogre', 60)).toBe(3); expect(packSize('kodo', 60)).toBe(1); expect(packSize('lich', 60)).toBe(1);
+  });
+  const start = (seed: number, cls: 'knight' | 'mage' = 'knight') => { const s = newGame(seed, zoneSeed(seed, 'town'), { level: 1, xp: 0, cls, bounty: true, trained: [], ranks: {} }); return s; };
+  it('a new character has two moves, and quests only on mobs in packs', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const s = start(seed);
+      expect(CLASS_ABILITIES.knight.filter(id => mods(s).knows(id)).sort()).toEqual(['charge', 'heroic']);
+      expect(s.givers).toHaveLength(3);
+      for (const g of s.givers) { const q = questDef(s, g.quest); expect(['slay', 'collect']).toContain(q.kind); for (const t of q.from) expect(packSize(t, 60)).toBeGreaterThan(3); }
+    }
+  });
+  it('the first pack of the first quest is one big easy one, once, its last dropping the copper for a third move', () => {
+    const s0 = start(3, 'mage'), at = boardAt(s0)!; s0.player.pos = { x: at.x, z: at.z + 1 };
+    let r = run(s0, 1, { board: 'town' }); const g = r.s.givers.find(g => g.status === 'taken')!;
+    const f = zone(r.s.worldSeed).flight.at; r.s.player.pos = { x: f.x, z: f.z + 1.5 };
+    r = land(r.s, g.where);
+    const c = r.s.camps.filter(c => c.swarm); expect(c).toHaveLength(1);
+    const d = zone(r.s.worldSeed).camps.find(x => x.id === c[0].id)!;
+    r.s.player.pos = { x: d.x + 12, z: d.z }; r = run(r.s, 1);
+    const mine = () => r.s.enemies.filter(e => e.camp === d.id && e.state !== 'dead');
+    expect(mine()).toHaveLength(OPENING.pack); expect(mine().every(e => e.weak && standable(zone(r.s.worldSeed), e.pos))).toBe(true);
+    // Cut down one by one: the coin comes with the last, and it's an ordinary pack from then on.
+    let coin = 0; r.s.player.pos = { x: d.x, z: d.z };
+    for (let n = 0; n < 60 && mine().length; n++) { for (const e of mine()) e.hp = 1; r.s.player.hp = r.s.player.maxHp; r.s.fx = { ...r.s.fx, expertise: 1 }; r = run(r.s, secs(1), { strike: true }); coin += r.events.filter(e => e.type === 'coin').reduce((t, e) => t + (e.type === 'coin' ? e.amount : 0), 0); }
+    expect(mine()).toHaveLength(0); expect(coin).toBeGreaterThanOrEqual(MONEY.train(2)); expect(r.s.level).toBe(2);
+    expect(r.s.opened).toBe(true); expect(r.s.camps.some(c => c.swarm)).toBe(false);
   });
 });

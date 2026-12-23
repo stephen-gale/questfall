@@ -24,7 +24,7 @@ import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { RANK, BAG, BOUNTY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, spellOf, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
-import { bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
+import { bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -1648,6 +1648,9 @@ async function start() {
   const trainFilter = { avail: true, unavail: true, known: false };
   let trainFilterOpen = false;
   /** Whether the trainer has anything for you: an ability (or riding) your level's up to and you can afford, or a talent point to spend. */
+  /** The first skill to buy is waiting, and there's the money for it: the Hearthstone glows till it's bought (Steve
+   *  2026-12-23: a third move within minutes). */
+  const firstSkill = () => !!state.bounty && !profile.trained?.length && toTrain({ ...profile, level: state.level }).some(id => trainPrice(id) <= (profile.gold ?? 0));
   const trainWorthIt = () => {
     const gold = profile.gold ?? 0;
     if (pointsAt(profile.level) - spent(profile.talents) > 0) return true;
@@ -2313,7 +2316,7 @@ async function start() {
             if (e.type === 'levelUp') {
               // The ding: a big banner, a golden flash over the screen and a moment of slow motion.
               const point = pointsAt(e.level) > pointsAt(e.level - 1); // (a point every level from TALENT_LEVEL)
-              showBanner(`Level ${e.level}`, point ? 'Talent point gained' : 'Level up!');
+              showBanner(`Level ${e.level}`, point ? 'Talent point gained' : firstSkill() ? `New skill at the ${CLASS_UI[CLS].trainer.name}` : 'Level up!');
               document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding');
               slowmo = Math.max(slowmo, 0.5); profile.level = state.level; profile.xp = state.xp; saveProfile(profile);
               learnQueue.push(...learnedAt(e.level));
@@ -2440,6 +2443,7 @@ async function start() {
     { const n = nodeNear(state), use = !!n && questDef(state, n.quest).kind === 'use' && !state.enemies.some(e => e.state === 'dead' && (e.loot?.length || e.items?.length) && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) <= CORPSE.reach);
       if (lootBtn.dataset.use !== String(use)) { lootBtn.dataset.use = String(use); if (use) lootBtn.replaceChildren(useCv); else lootBtn.innerHTML = bagImg(profile.bags ?? 0); lootBtn.classList.toggle('use', use); lootBtn.setAttribute('aria-label', use ? 'Use' : 'Loot'); } }
     hearthBtn.classList.toggle('casting', p.hearthT > 0);
+    hearthBtn.classList.toggle('call', p.hearthT <= 0 && hereKind(state) !== 'town' && firstSkill() && !state.enemies.some(e => e.state === 'chase' || e.state === 'windup'));
     // Auto-run stops on falling, and on landing somewhere new (a flight, the Hearthstone).
     if (controls.autoRun && (state.phase === 'dead' || state.worldSeed !== autoRunSeed)) controls.setAutoRun(false);
     autoRunSeed = state.worldSeed;

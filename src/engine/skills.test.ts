@@ -95,7 +95,7 @@ describe('the later skills', () => {
   });
   it('a skill already trained stays known if its level has since moved up, hitting no harder than your level allows', () => {
     const s = fight('archer', 8); s.trained = ['multishot']; s.ranks = { multishot: 2 };
-    expect(mods(s).knows('multishot')).toBe(true); expect(mods(s).knows('arcane')).toBe(false); expect(mods(s).rank('multishot')).toBeLessThan(1.3);
+    expect(mods(s).knows('multishot')).toBe(true); expect(mods(s).knows('sting')).toBe(false); expect(mods(s).rank('multishot')).toBeLessThan(1.3);
   });
 });
 

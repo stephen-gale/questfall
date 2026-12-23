@@ -79,6 +79,7 @@ body.menu #quests { display: none; }
 #hearth svg { width: 100%; height: 100%; display: block; }
 #hearth.casting { box-shadow: 0 0 16px #5fb0ff, 0 0 30px #5fb0ff88; animation: hearthpulse 1s ease-in-out infinite alternate; }
 @keyframes hearthpulse { to { box-shadow: 0 0 24px #9fd0ff, 0 0 40px #5fb0ffaa; } }
+#hearth.call { box-shadow: 0 0 14px #ffd76a, 0 0 28px #ffd76a88; animation: hearthpulse 1s ease-in-out infinite alternate; }
 #hearth.hidden, body.menu #hearth { display: none; }
 /* The bag, above the Hearthstone (Steve, 2026-12-18): the bag you carry, painted, in the same steel rim; the free
    what's in it out of what it holds in its corner, 3/12 (red when it's full), a dot for something new in it. Opens the inventory. */
