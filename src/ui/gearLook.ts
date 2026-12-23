@@ -252,7 +252,7 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   wearSet(f, 'plate', set);
   const helm = f.body.getObjectByName('Knight_Helmet'), cape = f.body.getObjectByName('Knight_Cape');
   if (helm) helm.visible = !!worn.head && set.head === undefined;
-  wearHair(f, set.head === undefined ? !!worn.head : COVERS.plate.includes(set.head)); // (his own helmet is a closed one)
+  wearFace(f, 'plate', set.head, set.head === undefined && !!worn.head); // (his own helmet is a closed one)
   if (!raceSkin(f).race) blackHair(f.body.getObjectByName('Knight_Head') as THREE.Mesh | undefined); // (a race's hair is painted its own colour)
   if (cape) cape.visible = !!worn.chest && set.chest !== 0;
   // His own pieces mark where things go (three.js loads 'handslot.r' as 'handslotr'); the off-hand and two-handed
@@ -309,16 +309,55 @@ function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Re
     if (o) o.visible = set[slot] === n;
   }
 }
-/** The sets whose helm closes over the chin or hoods the head (scripts/blender/plate.py, leather.py and cloth.py): a
- *  race's beard, moustache or braids would come out through it, so they're hidden. Open-faced helms, caps, circlets and
- *  masks leave them showing. A new set with such a helm goes here. */
-const COVERS: Record<'plate' | 'leather' | 'cloth', readonly number[]> = {
-  plate: [1, 3, 4, 5, 7, 8], leather: [4, 5, 6, 8, 9], cloth: [1, 3, 4, 7],
+/** What each set's helm covers (scripts/blender/plate.py, leather.py and cloth.py), so a race's own features there
+ *  don't come out through it: `hair` (closed over the chin, or a hood: a dwarf's beard or braids, a gnome's moustache or
+ *  pigtails), `ears` (its sides come down over them) and `nose` (closed in front, or a mask). Caps, circlets and open
+ *  faces leave them showing. A new set with such a helm goes here. */
+type Covers = Record<'hair' | 'ears' | 'nose', readonly number[]>;
+const COVERS: Record<'plate' | 'leather' | 'cloth', Covers> = {
+  plate: { hair: [1, 3, 4, 5, 7, 8], ears: [0, 1, 2, 3, 4, 5, 6, 7, 8], nose: [1, 3, 4, 5, 7, 8] },
+  leather: { hair: [4, 5, 6, 8, 9], ears: [4, 5, 6, 8, 9], nose: [1, 5, 8] },
+  cloth: { hair: [1, 3, 4, 7], ears: [1, 3, 4, 7], nose: [3, 7] },
 };
-/** Show a race's own hair (scripts/blender/race.py: a dwarf's beard or braids, a gnome's moustache or pigtails) unless
- *  what's on the head covers it. */
-function wearHair(f: Figure, covered: boolean) {
-  for (const name of ['Race_Beard', 'Race_Hair']) { const o = f.body.getObjectByName(name); if (o) o.visible = !covered; }
+/** Show a race's own features (scripts/blender/race.py) unless the helm of set `n` covers them (`closed`: a helm of no
+ *  set that covers everything). Ears and nose are the gnomes': the elves' long ears stand out of a helm, as WoW's. */
+function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | undefined, closed = false) {
+  const covered = (what: keyof Covers) => closed || (n !== undefined && COVERS[kind][what].includes(n));
+  const show = (name: string, on: boolean) => { const o = f.body.getObjectByName(name); if (o) o.visible = on; };
+  show('Race_Beard', !covered('hair')); show('Race_Hair', !covered('hair'));
+  if (raceSkin(f).race !== 'gnome') return;
+  show('Race_Ear_L', !covered('ears')); show('Race_Ear_R', !covered('ears'));
+  const head = ['Knight_Head', 'Rogue_Head', 'Mage_Head'].map(k => f.body.getObjectByName(k) as THREE.Mesh | undefined).find(o => o?.isMesh);
+  if (!head) return;
+  const whole = (head.userData.whole ??= head.geometry) as THREE.BufferGeometry;
+  head.geometry = covered('nose') ? noseless(whole) : whole;
+}
+/** A head without its nose: the loose parts (its bridge, its underside) that reach furthest forward, well past the face. Worked out once per head (its points shared). */
+const noNose = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+function noseless(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const had = noNose.get(g);
+  if (had) return had;
+  const pos = g.getAttribute('position'), idx = g.getIndex();
+  if (!idx) return g;
+  // Points at one place are one point; the triangles join them into the head's loose parts.
+  const places = new Map<string, number>(), at = Array.from({ length: pos.count }, (_, i) => {
+    const k = [pos.getX(i), pos.getY(i), pos.getZ(i)].map(v => Math.round(v * 1e4)).join();
+    if (!places.has(k)) places.set(k, places.size);
+    return places.get(k)!;
+  });
+  const up = Array.from({ length: places.size }, (_, i) => i);
+  const part = (i: number) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+  for (let i = 0; i < idx.count; i += 3) for (const k of [1, 2]) up[part(at[idx.getX(i + k)])] = part(at[idx.getX(i)]);
+  let tip = -Infinity, back = Infinity;
+  for (let i = 0; i < pos.count; i++) { tip = Math.max(tip, pos.getZ(i)); back = Math.min(back, pos.getZ(i)); }
+  const nose = new Set<number>(), kept: number[] = [];
+  for (let i = 0; i < pos.count; i++) if (pos.getZ(i) > tip - 0.05 * (tip - back)) nose.add(part(at[i]));
+  for (let i = 0; i < idx.count; i += 3) if (!nose.has(part(at[idx.getX(i)]))) kept.push(idx.getX(i), idx.getX(i + 1), idx.getX(i + 2));
+  const out = new THREE.BufferGeometry();
+  for (const [name, a] of Object.entries(g.attributes)) out.setAttribute(name, a);
+  out.setIndex(kept);
+  noNose.set(g, out);
+  return out;
 }
 /** How many sets of each kind a model can hold (a shared one per class, then the classes' own). */
 export const SETS = 13;
@@ -339,7 +378,7 @@ function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: St
   // Her helm is her set's (her own hood stays off). No chest piece: no cape.
   const set = setOf(worn, 'leather', classOf(f, worn));
   wearSet(f, 'leather', set);
-  wearHair(f, set.head !== undefined && COVERS.leather.includes(set.head));
+  wearFace(f, 'leather', set.head);
   const hood = f.body.getObjectByName('Rogue_Head_Hooded'), head = f.body.getObjectByName('Rogue_Head'), cape = f.body.getObjectByName('Rogue_Cape');
   if (hood) hood.visible = false;
   if (head) head.visible = true;
@@ -373,7 +412,7 @@ function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   // Each cloth piece its class's own set (a set's helm in place of her own hat); no cape without a robe.
   const set = setOf(worn, 'cloth', classOf(f, worn));
   wearSet(f, 'cloth', set);
-  wearHair(f, set.head !== undefined && COVERS.cloth.includes(set.head));
+  wearFace(f, 'cloth', set.head);
   const hat = f.body.getObjectByName('Mage_Hat'), cape = f.body.getObjectByName('Mage_Cape');
   if (hat) hat.visible = false;
   if (cape) cape.visible = !!mine(worn.chest);
