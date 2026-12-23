@@ -279,7 +279,10 @@ def welt(p, sw, x):
     p.add(verts, faces, uvs, w)
 
 
-def own_cape(objs, slot, src, sw, rig, mat, name):
+CAPE_OFF = 0.075
+
+
+def own_cape(objs, slot, src, sw, rig, mat, name, off=CAPE_OFF):
     """A copy of her cape `src` in swatch `sw`, for the set to carry (hers hangs whole on the chest's bone; so does this)."""
     o = shell(src, lambda q: True, 0.0, sw, mat, name); objs[slot].append(o)
     o.data.transform(rig.matrix_world.inverted() @ bpy.data.objects[src].matrix_world); o.parent = rig; o.parent_type = 'OBJECT'
@@ -288,4 +291,6 @@ def own_cape(objs, slot, src, sw, rig, mat, name):
     for l in o.data.loops:
         q = o.data.vertices[l.vertex_index].co
         uv[l.index].uv = swatch_uv(sw, (q.x - min(xs)) / (max(xs) - min(xs)), (q.z - min(zs)) / (max(zs) - min(zs)))
+    top, drop = max(zs), max(zs) - min(zs)  # (standing off the back as it falls, so a belt's or skirt's edge doesn't cut through it on the slim races)
+    for v in o.data.vertices: v.co.y += off * min(1.0, (top - v.co.z) / drop / 0.35)
     o.vertex_groups.clear(); o.vertex_groups.new(name='chest').add(range(len(o.data.vertices)), 1.0, 'REPLACE')

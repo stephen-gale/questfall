@@ -677,7 +677,7 @@ def build(c, rig, mats):
         flaps(SCALE, n=3, L=0.25, gap=16); tabard(PANEL_A, w=14, bottom=0.26); belt(plate=METAL)
         gauntlets(sw=LEATHER, cuff=SCALE, hand_=SCALE); leggings(SCALE, knee=PLATE); shoes(sw=LEATHER, toe=SCALE, cuff=SCALE, top=0.2)
 
-    own_cape(objs, 'chest', 'Mage_Cape', CAPE, rig, matte, f'Cloth_chest_{len(objs["chest"])}')  # (the game hides hers under it, gearLook.ts)
+    own_cape(objs, 'chest', 'Mage_Cape', CAPE, rig, matte, f'Cloth_chest_{len(objs["chest"])}', off=0.12)  # (the game hides hers under it, gearLook.ts)
     return join_slots(objs, 'Cloth')
 
 
