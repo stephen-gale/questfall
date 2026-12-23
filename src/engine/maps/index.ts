@@ -7,11 +7,12 @@
 //
 // Pure: no DOM; its only randomness is the seed handed in.
 import { gateAt, SETTLEMENT, SIDE_OUT, type Side } from '../town';
+import type { GuardianId } from '../guardians';
 import type { EnemyType } from '../tuning';
 import type { Vec } from '../types';
 import type { DungeonKind, ZoneKind } from '../world';
 import type { MarkKind } from '../landmarks';
-import { MAPS, type ZoneId } from './data';
+import { MAPS, type ZoneId } from './zones';
 import type { HallStyle, ZoneMap } from './types';
 
 export { MAPS, type HallStyle, type ZoneId, type ZoneMap };
@@ -31,6 +32,7 @@ export const WORLD_AT: Record<ZoneKind, [number, number]> = {
   ragefire: [4.4, 4.6], wailingcaverns: [2.8, 5.2], cave: [8.3, 10.7], shadowfang: [8, 3.4], blackfathom: [1.8, 3], stockade: [9, 8.9], gnomeregan: [9.4, 6.3], razorfenkraul: [2.9, 6.6], razorfendowns: [3.3, 7],
   scarletgraveyard: [10.2, 0.8], scarletlibrary: [10.3, 0.7], scarletarmoury: [10.4, 0.8], scarletcathedral: [10.3, 0.6], uldaman: [11.8, 7.3], zulfarak: [3.8, 9.5], maraudon: [0.6, 6.3], sunkentemple: [12.3, 10.5],
   blackrockdepths: [10.6, 7.9], lowerblackrock: [10.7, 8], upperblackrock: [10.8, 7.9], diremauleast: [1.3, 7.8], diremaulwest: [1.1, 7.8], diremaulnorth: [1.2, 7.7], crypt: [11, 1.8], stratholmeliving: [12, 0.5], stratholmedead: [12.2, 0.4],
+  glassworks: [11.4, 8.6], hushedeyrie: [11.6, 2], latetemple: [10.3, 12.2], borrowedcity: [2.2, 11.2], holdfast: [8.6, 2],
 };
 
 /** Metres to a cell (world.ts CELL). */
@@ -59,6 +61,7 @@ export interface MapLayout {
   anchors: { kind: MarkKind; x: number; z: number; rot: number }[];
   places: { name: string; x: number; z: number }[];
   chests: Vec[];
+  captains: { who: GuardianId; x: number; z: number }[];
   lair: Vec; yard: Vec;
   gates: { side: Side; toward: Vec; at: Vec }[];
   exits: ZoneExit[];
@@ -138,6 +141,8 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   { const i = at(yard), cx = i % W, cy = Math.floor(i / W), hw = SETTLEMENT.wide / 2 / C + 1, hd = SETTLEMENT.deep / 2 / C + 1; for (let y = cy - hd; y < cy + hd; y++) for (let x = cx - hw; x < cx + hw; x++) { dig(x, y, true); if (!rim(x, y)) traced[y * W + x] = 0; } }
   const lair = vec(map.lair), marks = map.marks.map(([name, kind, x, y]) => ({ name, kind, ...vec([x, y]) }));
   clear(lair, lairR);
+  const captains = (map.captains ?? []).map(([who, x, y]) => ({ who, ...vec([x, y]) }));
+  for (const c of captains) clear(c, lairR);
   for (const m of marks) clear(m, m.kind ? markR(m.kind) / C + 1 : 1.5);
   const camps = map.pockets.flatMap(([mob, tier, lone, homes], area) => homes.map(([x, y]) => ({ ...vec([x + 0.5, y + 0.5]), area, mob, tier, lone: !!lone })));
   for (const c of camps) clear(c, 1);
@@ -159,7 +164,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   const start = at(yard), seen = new Uint8Array(n), todo = [start]; seen[start] = 1;
   const flood = () => { while (todo.length) { const i = todo.pop()!, x = i % W; for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < n && !seen[j] && ground[j] === OPEN) { seen[j] = 1; todo.push(j); } } };
   flood();
-  for (const p of [...exits.map(e => e.land), lair, ...marks.filter(m => m.kind)]) {
+  for (const p of [...exits.map(e => e.land), lair, ...captains, ...marks.filter(m => m.kind)]) {
     const i = at(p); if (i < 0 || seen[i]) continue;
     const px = i % W, py = Math.floor(i / W); let best = -1, bd = Infinity;
     for (let j = 0; j < n; j++) if (seen[j]) { const d = Math.hypot(j % W - px, Math.floor(j / W) - py); if (d < bd) { bd = d; best = j; } }
@@ -226,7 +231,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
     box: { cx0: ox, cx1: ox + W - 1, cz0: oz, cz1: oz + H - 1 },
     open: set(i => ground[i] === OPEN), road: set(i => !!road[i] && ground[i] === OPEN), water: set(i => ground[i] === OPEN && !!wet[i]),
     lava: set(i => ground[i] === LAVA), deep: set(i => ground[i] === DEEP), woods: wooded ? set(i => ground[i] === WOODS && !rim(i % W, Math.floor(i / W))) : new Set(),
-    sea: (['n', 's', 'e', 'w'] as Side[]).filter(edge), camps: alive, exits, gates, lair, yard,
+    sea: (['n', 's', 'e', 'w'] as Side[]).filter(edge), camps: alive, captains, exits, gates, lair, yard,
     // (Each landmark faces its nearest mobs, or the settlement if none are near.)
     anchors: marks.flatMap(m => {
       if (!m.kind) return [];

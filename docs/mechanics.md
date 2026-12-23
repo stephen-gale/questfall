@@ -771,7 +771,12 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   2026-12-18: "level 16 spiders on the path to the town").
 - **Dungeons** (Steve 2026-12-23: "Make the wow dungeons as just other zones for our pool of zones when quests are taken"):
   corridors and large rooms, wide and never a maze, no roads, a camp of tents at the way in, reached by gryphon only. Built
-  ones (`hall`) have walls, pillars and floors of the dungeon pack's in their own colours; caves the rock of their look.
+  ones (`hall`) have walls, pillars and floors, caves rock. **Each has scenery of its own** (Steve 2026-12-23): walls or
+  rock, columns, floors, torches, furniture and a set piece at each named place, none shared between two dungeons
+  (`dg_<code>_*`, `scripts/blender/dg_*.py`). What each room is furnished with is `DRESS` in `src/engine/dungeons.ts`: a room is
+  the ground nearest its named place, laid out in rows, along its walls and loose on the floor, clear of the mobs' spots
+  (`CLEAR`), of chests and of the boss's lair. Like the rest of a zone's scenery it's walked through. A hall with no
+  `DRESS` row (the raids) is built from the dungeon pack in its style's colours (`HALL_DRESS`, `world.ts`).
 - **Walking between zones** (Steve 2026-12-17: "entrances and exits to each zone walkable"): a plan's exits
   (`side slot zone`) are **passes** through the zone's rim, `EXIT.wide` (3) cells across from the middle of the slot's
   edge out to the zone's box edge, the mountains outside parted round each mouth, the road run out to it. Walk over the
@@ -947,6 +952,14 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
     (Mullgore), Orgrimmar's gate (Durothar), the Dark Portal (the Blasted Land), the Stonewrought Dam (Loch Modain),
     the Thandol Span (Arathy), the Greymane Wall (Silverpine), Darnassus's gate (Teldrasil), Gnomeregan's door (Dun
     Morrogh) and Zul'Gurub's gate (Stranglethorne).
+    So do the rest of the zones' named sights (`SIGHTS` in `landmarks.ts`): the Barricades (Tirisfell, the Western Plagueland),
+    the Broken Wall (Arathy), the Orc Holds, the Airship Tower (Stranglethorne), the Black Hold (the Burning Steppe), the Sea
+    Forts (the Barrens, Durothar), the Sacked Keep, the Haunted Manors, the Island Keeps, the Mages' Hamlet, the Scarlet Abbey,
+    the Moon Bridge, the Elven Lodge, the Cursed Tower, the Fallen Monument, the Oxkin Camps, the Hunter's Huts, the Stone
+    Watchers, the Water Wells, the Thorn Maws (Razorfen's two), the Wailing Cave, the Earthen Gate and the Dwarven Kings.
+    Smaller places have one of eight pieces several zones share: a Boat Landing, a Moonlit Pool, a Waterfall, an Old
+    Homestead, a Tunnel Gate, a Mountain Cabin, a Troll Ruin or an Overlook. No named place outdoors is empty; a lake's
+    landmark stands on its shore.
   - **The landmark fit review** (2026-12-17, Steve: "a review of other landmarks that need repositioning or swapping";
     every landmark's own mobs checked against the camps of its zone): the Ferallas's Farmstead went (its orcs left Feralas,
     and Elwin Forest has one); the Logging Camp moved from the red canyons to **Stranglethorne Vale** with the goblin crews and
@@ -2347,8 +2360,8 @@ Tier 2 and up are kept for later content).
 | Gravebone (21–25) | Deathbone Guardian | dark hood-helm, a glowing ember slit | dark angular plates, bone spines | a sculpted ribcage, skull buckle | bone-clawed gauntlets | dark, spiked knees | dark pointed sabatons |
 | Iron Vow (Warrior, 26–30) | Battlegear of Valor | gunmetal helm, gold bands and wings, green gem | round gunmetal pauldrons, heavy gold rims, green gems | gunmetal, gold bands, green gems | heavy gold cuffs | big gold knee cops | gold-cuffed sabatons |
 | Sunforged (Paladin, 26–30) | Lightforge Armor | open gold crown-helm | two-tier gold pauldrons | gold cuirass over crimson, a crimson tabard with a gold sun | gold gauntlets | crimson, gold knees | gold sabatons |
-| Might (Warrior epic) | Battlegear of Might (Tier 1) | blued helm, two great horns | huge two-tier pauldrons, gold rims, a bristle of curved spikes | gunmetal, blue panels framed in gold | spiked gold cuffs | spiked gold knees | gold-cuffed sabatons |
-| Lawbringer (Paladin epic) | Lawbringer Armor (Tier 1) | gold helm, T visor, swept gold fins | flared gold pauldrons sweeping up into fins | gold plate, white-steel panels, white loincloth | gold gauntlets | gold, white knees | gold sabatons |
+| Might (Warrior, Rift X) | Battlegear of Might (Tier 1) | a crown of steel spikes round an open black helm, a jagged steel guard over the jaw | dark domes, a great steel horn banded in gold standing off each, a jagged rim | black iron over a blue and gold lattice, blue tassets, a black cape with a gold lozenge | black, gold bands | gold knees | steel-toed black sabatons |
+| Lawbringer (Paladin, Rift X) | Lawbringer Armor (Tier 1) | closed gold helm, a slit for the eyes and one for the breath, tall gold fins | silver pauldrons, gold wings spread behind | silver plate with a shield at the breast, quilted white and gold skirts, a white cape with a gold sun | silver, gold cuffs | gold | silver sabatons |
 
 Since 2026-12-23 (Steve: "It looks smooth like a bowling ball") every set but Recruit's is built of overlapping sheets of
 metal, each with a thickness and a raised rim (`scripts/blender/platekit.py`): a helm of skull, brow, visor or cheeks, jaw
@@ -2359,6 +2372,10 @@ dents, fluted and inlaid breastplates, with little shine. They're let out to a b
 `armourkit.py`), and not rounded off in the game (`tessellate.ts`).
 
 The Warrior's helm (a set's) is always closed or worn; a leather or cloth piece on him shows only as the colours.
+
+**The Tier 1 sets** (Steve 2026-12-23: "sculpt new armour for all nine classes for Rift X, instead of recolours"), one for each
+class, were remade from the pictures of WoW's own: their fins, horns, antlers and emblems are in `scripts/blender/tier1kit.py`, the shoulders
+standing wide of the head and carried by the chest more than the arm (`SHO`). About 9,500 to 14,000 triangles a set.
 
 **Leather sets** (2026-12-17): the Hunter's, the Rogue's and the Druid's leather likewise, a set per class over the
 recoloured leather (`scripts/blender/leather.py`, built into the Rogue model and each race's), each after one of WoW's
@@ -2376,9 +2393,9 @@ Wildtracker, Druid Feathermantle; `namer` in `src/engine/loot.ts`).
 | Nightstitch (Rogue, 26–30) | Shadowcraft (Tier 0) | violet-grey, a dark hood and mask, green gems |
 | Wildtracker (Hunter, 26–30) | Beaststalker (Tier 0) | gold-brown scale, a horned beast's skull for a helm, white fur |
 | Feathermantle (Druid, 26–30) | Wildheart (Tier 0) | a violet robe, teal feather mantles and crest |
-| Nightslayer (Rogue epic) | Nightslayer (Tier 1) | black and blood red, a closed helm with a red guard, a skull |
-| Giantstalker (Hunter epic) | Giantstalker (Tier 1) | steel scale, a mail coif, tall gold-framed slab pauldrons |
-| Cenarian (Druid epic) | Cenarion (Tier 1) | a bark-scaled robe, leafy mantles, antlers and leaves |
+| Nightslayer (Rogue, Rift X) | Nightslayer (Tier 1) | midnight steel cap with a fin, a blood-red mask, spiked round pauldrons, a steel skull over ribs at the breast, a red skull on the cape |
+| Giantstalker (Hunter, Rift X) | Giantstalker (Tier 1) | a winged, spiked steel helm open at the face, tall gold-framed slab pauldrons, steel and gold lames, a white fur ruff and a beast's skull, chevroned tassets |
+| Cenarian (Druid, Rift X) | Cenarion (Tier 1) | antlers and a wreath of leaves, mantles of leaves and branches, a laced tan robe with a skirt of leaves and white feathers |
 
 Since 2026-12-23 (Steve, on the plate's remake: "Much better!") these are built of layers too (`scripts/blender/leatherkit.py`): panels
 with a thickness, piped and stitched along their edges, lapping over a softer layer; a laced jerkin with a yoke and a waist
@@ -2407,16 +2424,23 @@ classes (`MAIL_SETS` in `src/ui/gearLook.ts`), then his own Tier 0 and Tier 1.
 | Faithful (Priest, 51–60) | Devout (Tier 0) | a lavender robe, a tall mitre, stepped square mantles |
 | Nightwhisper (Warlock, 51–60) | Dreadmist (Tier 0) | a violet hood and mask crowned with spikes, glowing eyes, beasts' skulls on the shoulders |
 | Stormcaller's (Shaman, 51–60, mail) | The Elements (Tier 0) | blue mail, bronze, a horned cap, a forked totem standing off each shoulder |
-| Arcanist (Mage epic) | Arcanist (Tier 1) | violet and gold, a flame-red front panel, a finned circlet |
-| Prophecy (Priest epic) | Prophecy (Tier 1) | grey-blue, red and gold, two red panels standing above the head |
-| Felheart (Warlock epic) | Felheart (Tier 1) | crimson and gold, fel-green gems, great horns, horned shoulders, a skull |
-| Earthfury (Shaman epic, mail) | Earthfury (Tier 1) | violet-black mail veined with lava, huge stone pauldrons |
+| Arcanist (Mage, Rift X) | Arcanist (Tier 1) | a blue robe, violet and gold, an orange embroidered breast, a tall violet crown between two orange fins, fins fanned off the shoulders |
+| Prophecy (Priest, Rift X) | Prophecy (Tier 1) | a white robe, red stole and chevroned front panel, great round gold-rimmed shoulders, two hooked red and gold panels standing above the head |
+| Felheart (Warlock, Rift X) | Felheart (Tier 1) | a crimson robe over a black panel of skulls, a horned circlet, fel-green gems, skulled shoulders with banded horns |
+| Earthfury (Shaman, Rift X, mail) | Earthfury (Tier 1) | violet cloth and gold straps over black rock veined with lava, a horned black cowl with burning eyes, shoulders of split rock, a skirt fringed with gold teeth |
 | Ringmail (Shaman, 1–10, mail) | early mail | dull rings over a padded coat, a strapped leather cap, bound shins |
 | Chainmail (Shaman, 11–20, mail) | the guards' chain | a bright steel hauberk and coif under a blue surcoat |
 | Scalemail (Shaman, 21–30, mail) | scale mail | bronze scales edged in gold, a pointed helm with cheek guards |
 | Banded (Shaman, 31–40, mail) | banded mail | laced bands of dark steel over crimson, a crested helm |
 | Wyrmscale (Shaman, 41–50, mail) | dragonscale mail | sea-green dragon scales, the dragon's horned head for a helm, spines on the shoulders |
 
+
+## Raids (level 60)
+
+Five dungeon-sized zones with several bosses each (the Drowned Glassworks, the Hushed Eyrie, the Unfinished Temple, the
+Borrowed City and Holdfast), offered on the quest board from level 60 (`docs/raids.md`). Each **captain** stands
+in his own hall, leaves two blues (now and then an epic in place of one), and stays down till you next come in; the last
+boss is the zone's quest. On a rift's floor a captain fills 20 of the bar's 100.
 
 ## Nether Rifts (level 60)
 
@@ -2426,7 +2450,7 @@ runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.t
 
 - **Way in:** the portal beside the Wizard's Sanctum in Kingsreach, small and grey below level 60 (Settings → Gameplay → Nether Rifts opens it at any level, for trying it).
 - **How hard** is picked before going in, **Nether Rift I to X**, all of them open from the start. Tier I's mobs are as they are outside. Each tier to V has 1.25× the last's health and hits 1.4× as hard, each after V 1.06× and 1.05× (V: 2.4× and 3.8×; X: 3.3× and 4.9×). V is meant to be too much in rares, X to need the whole first set.
-- **A floor** is one zone, any of the 66, under a violet sky, with its own mobs at your level. None comes up again in a rift, nor one you hold a quest in. You step out among its mobs, away from its settlement. What you kill stays dead.
+- **A floor** is one zone, any of the 66 or a raid, under a violet sky, with its own mobs at your level. None comes up again in a rift, nor one you hold a quest in. You step out among its mobs, away from its settlement. What you kill stays dead.
 - **The bar** is one for the whole rift, 100 to fill: a whole pack is worth 6 whatever its size at your level, a rare elite 10, a passive beast 1. Rares are three times as common in a rift. No timer.
 - **The portal on**, violet, 32 to 60 m of walking from where you stepped out, is open from the start and marked on the map. Once a floor has given 34 of the bar the golden arrow leads to it: about three floors a rift.
 - **The guardian** (the zone's own, `docs/guardians.md`) comes out with his escort 5 to 12 m from you as soon as the bar is full, whatever floor you're on, and the portal on closes. He's down, and the rift is over: a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
@@ -2764,6 +2788,31 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Archaedus | 1550 | 32 | 1.4 s | 60 | Uldamon's guardian. **Ground Tremor** (6 m all round, 1.3× a blow, 1.7 s to come, every 10 s); **Hammer Rush** (from 5 m or further, 1.2×, every 14 s); **Awaken the Keepers** (1 run in at 75%, 50%, 25% health). Blows can't be interrupted |
 | Princess Theradris | 1550 | 31 | 1.35 s | 60 | Maraudan's guardian. **Dust Field** (6 m all round, 1.3× a blow, 1.7 s to come, every 10 s); **Boulder** (a 2 s cast, 1.5×, every 11 s); **Mother's Children** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | Baron Rivendere | 1600 | 33 | 1.15 s | 60 | Strathholme Dead Side's guardian. **Ride Down** (from 5 m or further, 1.3×, every 11 s); **Unholy Aura** (5.5 m all round, 1.2× a blow, 1.6 s to come, every 12 s); **Shadow Bolt** (a 2 s cast, 1.4×, every 13 s); **Raise Dead** (4 run in at 65%, 35% health). Blows can't be interrupted |
+| The Kilnfather | 2100 | 36 | 1.35 s | 60 | The Drowned Glassworks' last boss. **Open the Doors** (7 m all round, 1.4× a blow, 1.9 s to come, every 11 s); **Gather and Throw** (a 2 s cast, 1.4×, every 9 s); **Rake the Coals** (3 run in at 75%, 50%, 25% health); **White Heat** (below 25%, 1.35× a blow and quicker). Blows can't be interrupted |
+| Slagmaw | 1400 | 28 | 0.95 s | 60 | One of the Drowned Glassworks' captains. **Off the Chain** (from 4.5 m or further, 1.3×, every 9 s); **Cough Up Cinders** (5 m all round, 1.2× a blow, 1.5 s to come, every 11 s); **Whistle for the Litter** (2 run in at 60%, 30% health). Blows can't be interrupted |
+| Foreman Brannoch | 1550 | 31 | 1.1 s | 60 | One of the Drowned Glassworks' captains. **Down Tools** (5 m all round, 1.4× a blow, 1.5 s to come, every 10 s); **Mind Your Backs** (from 5 m or further, 1.2×, every 13 s); **Next Shift** (2 run in at 65%, 30% health). Blows can't be interrupted |
+| Sister Cullet | 1350 | 28 | 1.05 s | 60 | One of the Drowned Glassworks' captains. **Splinter** (a 1.8 s cast, 1.4×, every 8 s); **Seven Years** (6 m all round, 1.3× a blow, 1.7 s to come, every 12 s); **Mend the Pane** (a 3 s cast below 50%, 6% back, every 25 s). Blows can't be interrupted |
+| The Bottle Green Colossus | 1750 | 34 | 1.4 s | 60 | One of the Drowned Glassworks' captains. **Shatter** (6 m all round, 1.4× a blow, 1.8 s to come, every 10 s); **Rolling Pour** (from 5 m or further, 1.2×, every 13 s); **Crazed** (below 30%, 1.3× a blow and quicker). Blows can't be interrupted |
+| Mother Vesperine | 2150 | 36 | 1.45 s | 60 | The Hushed Eyrie's last boss. **Who Woke Me** (7 m all round, 1.4× a blow, 1.9 s to come, every 11 s); **Cold Breath** (a 2 s cast, 1.4×, every 9 s); **Call the Nursery** (3 run in at 75%, 50%, 25% health); **She Knows** (below 25%, 1.35× a blow and quicker). Blows can't be interrupted |
+| Old Clinker | 1550 | 30 | 1.3 s | 60 | One of the Hushed Eyrie's captains. **Attempt Take-off** (from 5 m or further, 1.3×, every 10 s); **Belly Flop** (6 m all round, 1.4× a blow, 1.7 s to come, every 11 s); **Winded** (below 30%, 1.25× a blow and quicker). Blows can't be interrupted |
+| The Tithe-Taker | 1600 | 32 | 1.2 s | 60 | One of the Hushed Eyrie's captains. **One in Ten** (5 m all round, 1.4× a blow, 1.6 s to come, every 10 s); **Interest** (a 3 s cast below 50%, 6% back, every 25 s); **Collectors** (2 run in at 65%, 30% health). Blows can't be interrupted |
+| The Bellwarden | 1550 | 31 | 1.2 s | 60 | One of the Hushed Eyrie's captains. **Muffled Toll** (6 m all round, 1.3× a blow, 1.6 s to come, every 9 s); **No Running** (from 5 m or further, 1.2×, every 13 s); **Last Bell** (below 30%, 1.3× a blow and quicker). Blows can't be interrupted |
+| Nurse Ashlily | 1350 | 28 | 1.05 s | 60 | One of the Hushed Eyrie's captains. **Bedtime** (a 1.8 s cast, 1.4×, every 8 s); **There, There** (a 3 s cast below 50%, 6% back, every 25 s); **Wake the Little Ones** (3 run in at 70%, 35% health). Blows can't be interrupted |
+| The Late God | 2200 | 37 | 1.45 s | 60 | The Unfinished Temple's last boss. **Lay the Foundations** (7 m all round, 1.4× a blow, 2 s to come, every 11 s); **Long Overdue** (from 6 m or further, 1.3×, every 12 s); **The Walls Get Up** (2 run in at 70%, 35% health); **Out of Patience** (below 25%, 1.35× a blow and quicker). Blows can't be interrupted |
+| The Quarry Queen | 1500 | 30 | 1.1 s | 60 | One of the Unfinished Temple's captains. **Hold That Pose** (5 m all round, 1.4× a blow, 1.6 s to come, every 10 s); **Rockfall** (from 5 m or further, 1.2×, every 12 s); **Chips off the Block** (1 run in at 60%, 30% health). Blows can't be interrupted |
+| Haulmaster Obo | 1550 | 32 | 1.2 s | 60 | One of the Unfinished Temple's captains. **Heave** (from 5 m or further, 1.3×, every 10 s); **Drop It** (5 m all round, 1.4× a blow, 1.5 s to come, every 11 s); **Rope Gang** (2 run in at 65%, 30% health). Blows can't be interrupted |
+| Surveyor Zanjeko | 1350 | 28 | 1.05 s | 60 | One of the Unfinished Temple's captains. **Red Ink** (a 1.8 s cast, 1.4×, every 8 s); **Draw a Line** (6 m all round, 1.3× a blow, 1.7 s to come, every 12 s); **Send for the Masons** (2 run in at 65%, 35% health). Blows can't be interrupted |
+| Mortar-Treader | 1750 | 33 | 1.35 s | 60 | One of the Unfinished Temple's captains. **Tread the Mix** (6 m all round, 1.3× a blow, 1.7 s to come, every 9 s); **Loose in the Yard** (from 5 m or further, 1.3×, every 13 s); **Setting Hard** (below 30%, 1.3× a blow and quicker). Blows can't be interrupted |
+| The Borrowed King | 2100 | 36 | 1.2 s | 60 | The Borrowed City's last boss. **Royal Decree** (7 m all round, 1.4× a blow, 1.8 s to come, every 10 s); **Audience** (from 5 m or further, 1.3×, every 12 s); **Loyal Subjects** (3 run in at 75%, 50%, 25% health); **Off with the Head** (below 25%, 1.35× a blow and quicker). Blows can't be interrupted |
+| The Magistrate | 1550 | 31 | 1.1 s | 60 | One of the Borrowed City's captains. **Order** (5 m all round, 1.4× a blow, 1.5 s to come, every 10 s); **Approach the Bench** (from 5 m or further, 1.2×, every 12 s); **Twelve Good Drones** (3 run in at 65%, 30% health). Blows can't be interrupted |
+| Madam Husk | 1500 | 30 | 1.05 s | 60 | One of the Borrowed City's captains. **Pins and Needles** (5 m all round, 1.3× a blow, 1.5 s to come, every 9 s); **Take It In** (a 3 s cast below 50%, 6% back, every 25 s); **Loose Thread** (below 30%, 1.3× a blow and quicker). Blows can't be interrupted |
+| The Lamplighter | 1350 | 28 | 0.9 s | 60 | One of the Borrowed City's captains. **Light the Lamp** (a 1.8 s cast, 1.4×, every 8 s); **To the Flame** (from 4.5 m or further, 1.2×, every 11 s); **Dusk** (2 run in at 65%, 30% health). Blows can't be interrupted |
+| Old Delver | 1650 | 32 | 1.2 s | 60 | One of the Borrowed City's captains. **Six Feet** (6 m all round, 1.4× a blow, 1.7 s to come, every 10 s); **Spadeful** (a 1.8 s cast, 1.3×, every 11 s); **Work to Do** (below 30%, 1.3× a blow and quicker). Blows can't be interrupted |
+| The Castellan | 2100 | 36 | 1.2 s | 60 | Holdfast's last boss. **Hold the Line** (6 m all round, 1.4× a blow, 1.8 s to come, every 10 s); **Sortie** (from 5 m or further, 1.3×, every 11 s); **Man the Walls** (4 run in at 75%, 50%, 25% health); **No Surrender** (below 25%, 1.35× a blow and quicker). Blows can't be interrupted |
+| Quartermaster Tallow | 1400 | 29 | 1.05 s | 60 | One of Holdfast's captains. **Short Rations** (a 1.8 s cast, 1.4×, every 8 s); **Tip the Pot** (5 m all round, 1.3× a blow, 1.6 s to come, every 11 s); **Dinner Bell** (3 run in at 65%, 30% health). Blows can't be interrupted |
+| Sergeant Nought | 1600 | 32 | 1.1 s | 60 | One of Holdfast's captains. **At the Double** (from 5 m or further, 1.3×, every 10 s); **About Turn** (4.5 m all round, 1.4× a blow, 1.4 s to come, every 10 s); **Fall In** (4 run in at 70%, 35% health). Blows can't be interrupted |
+| Drummer Pell | 1400 | 29 | 0.95 s | 60 | One of Holdfast's captains. **Drum Roll** (6 m all round, 1.3× a blow, 1.6 s to come, every 8 s); **Rally** (a 3 s cast below 50%, 6% back, every 25 s); **Quick March** (below 30%, 1.25× a blow and quicker). Blows can't be interrupted |
+| Old Battery | 1550 | 31 | 1.05 s | 60 | One of Holdfast's captains. **Broadside** (a 1.9 s cast, 1.4×, every 9 s); **Point Blank** (from 5 m or further, 1.3×, every 11 s); **Recoil** (5 m all round, 1.2× a blow, 1.6 s to come, every 13 s). Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
 | The Tyrant King | 1450 | 34 | 1.45 s | 60 | Un'Gora Crater's boss: the oldest devilsaur in the crater, a Tyrant Devilsaur drawn 6.2 m tall, a slow sweeping bite (4 m); two velociraptors rise with him. Can't be interrupted |

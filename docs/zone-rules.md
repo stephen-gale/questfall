@@ -43,7 +43,8 @@ each decision is in `docs/design.md`.
 
 ### Ground and scenery
 15. **Open country, not a maze or corridors**; you shouldn't be able to tell it's built from a grid (2026-12-16).
-    **Dungeons**: corridors and large rooms, wide, never a maze (2026-12-21).
+    **Dungeons**: corridors and large rooms, wide, never a maze (2026-12-21). Each has its own walls, floors, furniture and set
+    pieces, used in no other (2026-12-23; `DRESS` in `src/engine/dungeons.ts`; `maps.test.ts`).
 16. **Elevation everywhere** except the settlement, water, the rim, bridges and landmark grounds (2026-12-16).
 17. **No invisible walls**: every solid cell beside open ground shows something (a tree, a rock, a cliff)
     (2026-12-16; `maps.test.ts`). Woods in wooded zones can be walked through (2026-12-18). The edge-of-map rocks

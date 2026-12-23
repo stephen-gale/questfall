@@ -429,6 +429,10 @@ def zulgurub():
 
 PIECES = {'lordaeron': lordaeron, 'thunderbluff': thunderbluff, 'orgrimmar': orgrimmar, 'darkportal': darkportal, 'dam': dam,
           'thandol': thandol, 'greymane': greymane, 'darnassus': darnassus, 'gnomeregan': gnomeregan, 'zulgurub': zulgurub}
-which = ARGS[1:]
-for name, fn in PIECES.items():
-    if not which or name in which: fn()
+def build(pieces):
+    which = ARGS[1:]
+    for name, fn in pieces.items():
+        if not which or name in which: fn()
+
+
+if __name__ == '__main__': build(PIECES)

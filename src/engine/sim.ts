@@ -6,7 +6,7 @@ import {
   ABILITIES, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP,
- FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT,
+ FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, CAPTAIN,
 } from './tuning';
 import { GUARDIANS, guardianIn, movesFor } from './guardians';
 import { IDENTITY, leaps, SKILL_FALL, SKILLS, skillOf, type GroundDef, type Skill, type SkillId } from './skills';
@@ -20,6 +20,7 @@ import { along, detour, route } from './nav';
 import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
 import { BIOME_LABEL } from './names';
 import { lookOf, MAPS, OPPOSITE, WORLD_AT } from './maps';
+import { RAID_IDS } from './maps/zones';
 import { placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
 import { riftBlow, riftHealth, riftSet, riftSpot, riftWorth } from './rifts';
@@ -409,7 +410,7 @@ export function stockBoard(s: State) {
   let tries = 0;
   const first = opening(s), fits = (id: QuestId) => { const q = questDef(s, id); return BOUNTY.kinds.includes(q.kind) && (!first || killQuest(q) && q.from.every(t => grows(t))); };
   while (s.givers.length < BOUNTY.board && tries++ < 40) {
-    const free = ZONES.filter(k => !s.givers.some(g => g.where === k) && zoneQuests(s, k).length >= GIVER_SPOTS);
+    const free = ZONES.filter(k => !s.givers.some(g => g.where === k) && (s.level >= MAX_LEVEL || !(RAID_IDS as string[]).includes(k)) && /* (the raids from 60) */ zoneQuests(s, k).length >= GIVER_SPOTS);
     if (!free.length) break;
     let r: number; [r, s.seed] = rand(s.seed);
     const k = free[Math.floor(r * free.length)], seed = zoneSeed(s.townSeed, k);
@@ -2382,7 +2383,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     if (s.bounty && !PASSIVE.includes(e.type)) { let g: number; [g, s.seed] = rand(s.seed); const gl = (s.globes ??= []); if (g < ARPG.globe && gl.length < ARPG.globeMax) { const id = s.nextId++; gl.push({ id, pos: { ...e.pos } }); ev.push({ type: 'globe', id, pos: { ...e.pos } }); } } // (a health globe)
     // It comes back on its own spot a while later, wherever you are (CAMP.respawn).
     const camp = e.camp && e.slot !== undefined ? s.camps.find(o => o.id === e.camp) : undefined;
-    if (camp && !s.enemies.some(o => o !== e && o.camp === e.camp && o.slot === e.slot && alive(o))) { let j: number; [j, s.seed] = rand(s.seed); (camp.down ??= {})[e.slot!] = s.rift?.on ? RIFT.gone : CAMP.respawn * (1 + (j * 2 - 1) * CAMP.jitter); } // (a pack's slot once the last of it falls)
+    if (camp && !s.enemies.some(o => o !== e && o.camp === e.camp && o.slot === e.slot && alive(o))) { let j: number; [j, s.seed] = rand(s.seed); (camp.down ??= {})[e.slot!] = s.rift?.on || isBoss(e.type) ? RIFT.gone : CAMP.respawn * (1 + (j * 2 - 1) * CAMP.jitter); } // (a pack's slot once the last of it falls)
     if (e.rare) { // (a rare elite: always a blue, or the odd epic; and gone from the maps)
       intoBody(s, e, rollDrop(s, 1), ev);
       const c = s.camps.find(o => o.id === e.camp); if (c) delete c.rare;
@@ -2417,6 +2418,11 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     }
     // A Wanted outlaw: his head (or the like) into his body, to be looted.
     if (e.named) { const g = wantedHere(s); if (g && g.have < 1 && questDef(s, g.quest).outlaw?.name === e.named) { if (s.bounty) { g.have = 1; ev.push({ type: 'questItem', id: g.quest, pos: { ...e.pos }, have: 1, need: 1 }); questReady(s, g, ev); } else (e.loot ??= []).push(g.quest); } }
+    // A raid's captain: blues in his body, and he's down till you next come in.
+    if (e.camp > 0 && isBoss(e.type)) {
+      for (let k = 0; k < CAPTAIN.drops; k++) intoBody(s, e, rollDrop(s, 1), ev);
+      ev.push({ type: 'bossDown', pos: { ...e.pos }, boss: e.type });
+    }
     // A boss: a strong mob like any other (his quest, handed in, gives the reward).
     if (isBoss(e.type) && e.id === s.boss) {
       s.boss = null;

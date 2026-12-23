@@ -226,7 +226,7 @@ class Kit:
         objs = []
         for i, (bm, paint, foot) in enumerate(self.parts):
             paint = paint or Paint('#888888')
-            if not paint.glow and not paint.smooth and paint.refine: self._refine(bm, 0.6)
+            if not paint.glow and not paint.smooth and paint.refine: self._refine(bm, getattr(self, 'fine', 0.6))
             me = bpy.data.meshes.new(f'p{i}'); bm.to_mesh(me); bm.free()
             for p in me.polygons: p.use_smooth = paint.smooth
             o = bpy.data.objects.new(f'p{i}', me); bpy.context.scene.collection.objects.link(o)

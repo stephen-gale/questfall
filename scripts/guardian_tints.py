@@ -101,6 +101,92 @@ COATS = {
         (dict(hue=(20, 55), sat=(.3, 1)), ['1e1a0e', '4e4a2c', '84804e', 'b0a878'], .85)]),
     # Zaricotl: blue-black, red where the light catches the feathers.
     'zaricotl': ('vulture', [(dict(hue=(200, 260), sat=(.12, 1)), ['04060e', '14284a', '8a2020', 'e05038'], 1.7)]),
+    # The Drowned Glassworks' (docs/raids.md). The Kilnfather: soot-black clinker, the fire in him burnt up to white and blue.
+    'kilnfather': ('infernal', [
+        (dict(hue=(40, 180), sat=(.3, 1)), ['0c1c5a', '2a6ae0', '9adcff', 'ffffff'], 1.1),
+        (dict(), ['060608', '1c1a20', '3c363c', '6a605e'], .95)]),
+    # Slagmaw: cold slag, his fire gone violet-pink.
+    'slagmaw': ('firehound', [
+        (dict(hue=(345, 60), sat=(.55, 1), val=(.45, 1)), ['3a0830', 'b02078', 'ff70b0', 'ffe0f0'], 1),
+        (dict(), ['08080c', '24242e', '4c4a58', '84808e'], 1)]),
+    # Foreman Brannoch: a white apron and brass.
+    'brannoch': ('ironguard', [
+        (dict(hue=(340, 25), sat=(.5, 1)), ['3a362e', '8a8270', 'd0c8b0', 'f4eedc'], 1.3),
+        (dict(sat=(0, .22)), ['2a1a04', '7a5414', 'c89430', 'f4d880'], 1)]),
+    # Sister Cullet: silver and ice blue, as a mirror.
+    'cullet': ('firebinder', [
+        (dict(hue=(335, 40), sat=(.55, 1)), ['1a2a3c', '5a86a8', 'b0d8ec', 'f4fcff'], 1.3),
+        (dict(sat=(0, .22)), ['20242c', '6a7480', 'b8c4d0', 'ffffff'], 1.1)]),
+    # The Colossus: bottle glass, dark in the thick of it, bright at the edges.
+    'colossus': ('wargolem', [(dict(), ['021a10', '0a5a34', '34b070', 'c8ffdc'], 1)]),
+    # The Hushed Eyrie's. Mother Vesperine: evening violet, her wings gone to a pale rose grey.
+    'vesperine': ('wyrm', [
+        (dict(hue=(14, 40), sat=(.6, 1), val=(.55, 1)), ['4a3a5c', '8a6e94', 'c8a6b8', 'f4dede'], 1),
+        (dict(hue=(340, 50), val=(0, .55)), ['0c0818', '241a44', '4a3a78', '8674b0'], 1.5)]),
+    # Old Clinker: tarnished brass, his wings moth-eaten cream.
+    'clinker': ('drake', [(dict(hue=(340, 24), sat=(.5, 1)), ['1c1004', '5a3c10', '9c7428', 'd8b868'], 1.1)]),
+    # The Tithe-Taker: iron grey, everything he's taken in gold.
+    'tithetaker': ('scalebane', [
+        (dict(hue=(52, 90), sat=(.3, 1)), ['0c0e12', '2c323c', '5a6472', '98a4b4'], 1.1),
+        (dict(hue=(90, 180), sat=(.3, 1)), ['0e1014', '343a44', '6a7484', 'a8b4c4'], 1.2),
+        (dict(hue=(325, 20), sat=(.3, 1)), ['0c1c10', '1c4a28', '3a8048', '80c088'], 1.2)]),
+    # The Bellwarden: verdigris, as an old bell.
+    'bellwarden': ('drakonid', [(dict(hue=(340, 28), sat=(.4, 1)), ['06181a', '1c5450', '44968a', 'a0dccc'], 1.3)]),
+    # Nurse Ashlily: dove grey and lavender.
+    'ashlily': ('wyrmkin', [
+        (dict(hue=(50, 90), sat=(.3, 1)), ['3c3428', '8c7e6c', 'd0c4b0', 'fff8ea'], 1.2),
+        (dict(hue=(90, 180), sat=(.3, 1)), ['24202e', '5e5670', '9a90b0', 'dcd4ea'], 1.2),
+        (dict(hue=(325, 15), sat=(.3, 1)), ['3a4048', '8a949e', 'ccd4da', 'ffffff'], 1.5)]),
+    # The Unfinished Temple's. The Late God: warm sandstone, gold leaf where the giant's moss was.
+    'lategod': ('giant', [
+        (dict(hue=(60, 110), sat=(.3, 1)), ['2c1a04', '6a4a10', 'a8802c', 'd8b860'], .85),
+        (dict(sat=(0, .3)), ['1c1614', '4c4038', '7c6c5c', 'b0a08a'], .9)]),
+    # The Quarry Queen: white marble, veined.
+    'quarryqueen': ('basilisk', [(dict(hue=(60, 200), sat=(.2, 1)), ['20242e', '565e6c', '8c94a2', 'c8d0da'], 1)]),
+    # Haulmaster Obo: rust red, the silver of his back gone to stone dust.
+    'obo': ('silverback', [
+        (dict(sat=(0, .3), val=(0, .5)), ['1a0804', '54200e', '8c4020', 'c47848'], 1.5),
+        (dict(sat=(0, .3), val=(.5, 1)), ['8a7a60', 'b8a888', 'dccfb0', 'f6eed8'], 1)]),
+    # Surveyor Zanjeko: chalked white, ochre cloth.
+    'zanjeko': ('trollhexer', [
+        (dict(hue=(185, 220), sat=(.2, 1)), ['4a5048', '8e9688', 'c8ccbc', 'f4f4e8'], 1.05),
+        (dict(hue=(345, 12), sat=(.55, 1)), ['1c2a10', '3e6020', '6c9a34', 'b0d470'], 1.1)]),
+    # Mortar-Treader: caked in dry mortar, plates of raw brick.
+    'mortartreader': ('thunderlizard', [
+        (dict(hue=(130, 185), sat=(.25, 1)), ['3a0e06', '8a3018', 'c45c34', 'f0a078'], 1),
+        (dict(hue=(185, 240)), ['1c1a18', '4a463e', '7a7466', 'b0aa98'], 1.05)]),
+    # The Borrowed City's. The King: gilded, over royal purple.
+    'borrowedking': ('scorpid', [
+        (dict(hue=(255, 345), val=(.55, 1)), ['7a4a08', 'c88c1c', 'f4c848', 'fff4b8'], 1),
+        (dict(hue=(255, 345), val=(0, .55)), ['12061e', '34104e', '5c2484', '8a48b0'], 1.4)]),
+    # The Magistrate: black gown, a white wig of a crest.
+    'magistrate': ('silithidreaver', [
+        (dict(hue=(315, 12), sat=(.35, 1)), ['08080c', '24242e', '4a4a58', '8c8c9c'], 1),
+        (dict(hue=(15, 45), sat=(.4, 1)), ['5a5248', 'a89e90', 'e0d8cc', 'ffffff'], 1.1)]),
+    # Madam Husk: peach silk and bone.
+    'husk': ('cryptfiend', [
+        (dict(hue=(250, 300), sat=(.25, 1)), ['3c1216', '94404a', 'd88880', 'ffd8c4'], 1.25),
+        (dict(hue=(60, 110), sat=(.2, 1)), ['4a4030', '9a8a68', 'd8c8a0', 'fff4d8'], 1.2)]),
+    # The Lamplighter: soot, lit from inside.
+    'lamplighter': ('silithidwasp', [(dict(hue=(130, 175), sat=(.25, 1)), ['1c0a04', '7a2c04', 'f08818', 'ffe890'], 1.05)]),
+    # Old Delver: grave dirt, his plates grey as headstones.
+    'delver': ('borer', [
+        (dict(hue=(270, 330), sat=(.08, 1), val=(.45, 1)), ['2c2418', '5c4c34', '8a7654', 'b8a47c'], .9),
+        (dict(hue=(220, 270)), ['12100c', '3a342a', '6a6252', 'a09880'], 1.3)]),
+    # Holdfast's. The Castellan: the garrison's old blue, gone the colour of cloud.
+    'castellan': ('crusader', [
+        (dict(hue=(335, 12), sat=(.6, 1)), ['0c1830', '24446c', '5a86b0', 'b0d4ec'], 1.15),
+        (dict(hue=(12, 32), sat=(.3, .75), val=(.55, 1)), ['3a4a50', '7a9094', 'b4c8c4', 'e4f0e8'], 1)]),
+    # Quartermaster Tallow: candle-fat yellow.
+    'tallow': ('plaguebrewer', [(dict(hue=(80, 170), sat=(.08, 1)), ['3a2c0c', '88702c', 'd0b868', 'fff0c0'], 1.2)]),
+    # Sergeant Nought: brick red coat.
+    'nought': ('gravewarden', [(dict(hue=(250, 300), sat=(.2, 1)), ['1c0406', '5c1418', '9c3030', 'd87060'], 1.4)]),
+    # Drummer Pell: a drummer's scarlet, faded to rose.
+    'pell': ('banshee', [(dict(hue=(195, 260), sat=(.08, 1)), ['3c0c1c', '9c3850', 'e08c98', 'fff0ee'], 1)]),
+    # Old Battery: gun bronze, powder-burnt.
+    'battery': ('gargoyle', [
+        (dict(hue=(255, 330)), ['100a06', '3c2010', '7a4820', 'c48c4c'], 1.6),
+        (dict(hue=(195, 255)), ['14120e', '4a4030', '8c7a54', 'd0bc8c'], 1.2)]),
     # Volchan: a giant of molten rock under grey ash.
     'volchan': ('giant', [
         (dict(sat=(0, .3)), ['0c0302', '4a0c04', 'b82c06', 'ff8420'], .92),

@@ -804,6 +804,7 @@ export class WorldView {
           const name = `${kind}|${i}`;
           let pool = this.pools.get(name);
           if (!pool) this.pools.set(name, pool = new Pool(part.geometry, part.material, kind, this.group, { cast: false, receive: kind.endsWith('floor_tile') || /^dg_.*_floor/.test(kind) || kind.startsWith('rubble') }));
+          if (/^dg_.*_floor/.test(kind)) pool.order = -3.2; // (before the ground at -3, which is then never worked out under it)
           pool.fades = !!part.material.userData.ring;
           pool.add(key, at, tall > SHADOW_HEIGHT && !kind.startsWith('f_grass') && !kind.endsWith('floor_tile'));
         });

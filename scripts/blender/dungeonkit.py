@@ -354,9 +354,9 @@ class DKit(Kit):
             sheet(4, 4, 0, 0, -0.01, q)
             for i in (-1, 1):
                 for j in (-1, 1):
-                    self.box((1.92, 1.92, 0.035), (i, j, -0.02), paint=p, bevel=0.02)
+                    sheet(1.92, 1.92, i, j, 0.012, p)
                     for a in (-1, 1):
-                        for b in (-1, 1): self.box((0.12, 0.12, 0.03), (i + a * 0.8, j + b * 0.8, 0.01), paint=q)
+                        for b in (-1, 1): sheet(0.13, 0.13, i + a * 0.8, j + b * 0.8, 0.02, q)
         else:
             self.plane((4, 4), (0, 0, 0), paint=p, sub=2)
             if kind == 'border':
@@ -409,12 +409,13 @@ class DKit(Kit):
         b, reach = self.solids(); path = self.export(out_dir)
         json.dump(dict(r=round(reach, 1), b=b, l=self.lights), open(path[:-4] + '.json', 'w'))
 
+OFTEN = ('rock_', 'block', 'wall_', 'low', 'col', 'floor')  # what a view holds dozens of: its paint varies over bigger faces
 def main(files):
     """python dungeonkit.py <out dir> [name or prefix ...]"""
     args = sys.argv[1:]; out = args[0]; want = args[1:]
     for n, f in MODELS.items():
         if want and not any(n == w or n.startswith(w + '_') for w in want): continue
-        k = DKit(n, seed=sum(map(ord, n))); f(k); k.finish(out)
+        k = DKit(n, seed=sum(map(ord, n))); k.fine = 1.25 if any(f'_{w}' in n for w in OFTEN) else 0.6; f(k); k.finish(out)
 if __name__ == '__main__':
     import importlib, glob
     sys.modules['dungeonkit'] = sys.modules['__main__']

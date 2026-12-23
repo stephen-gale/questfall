@@ -3,9 +3,12 @@
 // and laying one out is what takes the time, so a new rule for every zone belongs here rather than in a loop of its own.
 import { beforeAll, describe, expect, test } from 'vitest';
 import { MAPS, OPPOSITE, mapRows } from './maps';
+import { RAID_IDS } from './maps/zones';
 import { SETTLES } from './settlements';
 import { BY_WATER, CELL, WORLD, ZONES, dungeonAt, standable, zone, zoneAreas, zoneSeed, type Zone, type ZoneKind } from './world';
 import { chestSpots } from './chests';
+import { DG_MODEL } from './dungeonModels';
+import { DRESS } from './dungeons';
 import { placesOf } from './explore';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { route } from './nav';
@@ -23,11 +26,11 @@ const reach = (from: string, ok: (k: string) => boolean, diagonal = false) => {
 };
 const lay = (k: ZoneKind): Zone => zone(zoneSeed(7, k));
 
-test('every vanilla zone and dungeon is a zone: 40 and 26 (Steve, 2026-12-23)', () => {
-  expect(ZONES).toHaveLength(66);
-  expect(ZONES.filter(k => MAPS[k].dungeon)).toHaveLength(26);
+test('every vanilla zone and dungeon is a zone, 40 and 26 (Steve, 2026-12-23), and the raids', () => {
+  expect(ZONES).toHaveLength(66 + RAID_IDS.length);
+  expect(ZONES.filter(k => MAPS[k].dungeon)).toHaveLength(26 + RAID_IDS.length);
   expect(Object.keys(ZONE_LEVEL).sort()).toEqual([...ZONES].sort()); // (every one with its level)
-  expect(new Set(ZONES.map(k => MAPS[k].name)).size).toBe(66); expect(new Set(ZONES.map(k => MAPS[k].sett)).size).toBe(66);
+  expect(new Set(ZONES.map(k => MAPS[k].name)).size).toBe(ZONES.length); expect(new Set(ZONES.map(k => MAPS[k].sett)).size).toBe(ZONES.length);
 });
 
 test('no zone holds a mob still drawn with its old model (Steve, 2026-12-23)', () => {
@@ -60,6 +63,16 @@ describe.each(ZONES)('%s', k => {
     const kinds = m.marks.map(x => x[1]).filter(Boolean);
     expect(kinds.length).toBeGreaterThanOrEqual(3);
     expect(z.marks!.map(x => x.kind).sort()).toEqual([...kinds].sort());
+  });
+  const dress = DRESS[k];
+  if (dress) test('a dungeon with its own scenery: every room it names is there, every piece is built, no set piece is another dungeon\'s', () => {
+    const names = m.marks.map(x => x[0]), own = (t: string) => `dg_${dress.code}_${t}`;
+    const rooms = [dress.plain, ...dress.rooms.map(([, r]) => r)];
+    expect(dress.rooms.flatMap(([n]) => n).filter(n => !names.includes(n))).toEqual([]);
+    expect([...dress.bits.map(b => b[0]), ...(dress.solid ?? []), ...rooms.flatMap(r => [...(r.set ?? []), ...(r.by ?? [])].map(s => s[0]))].filter(t => !DG_MODEL[own(t)])).toEqual([]);
+    const kinds = m.marks.map(x => x[1]).filter(Boolean) as string[];
+    expect(kinds.filter(t => !t.startsWith(own('')) || !DG_MODEL[t])).toEqual([]);
+    expect(new Set(kinds).size).toBe(kinds.length);
   });
   test('its settlement, where you land: walled where its WoW town is, the flight master inside, gates toward its passes you can walk out of', () => {
     const t = z.town!;
@@ -106,7 +119,7 @@ describe.each(ZONES)('%s', k => {
       expect(near.filter(n => n >= SPREAD.gap * 0.5).length).toBeGreaterThanOrEqual(a.length * (k === 'cove' || BY_WATER.includes(a[0].enemies[0]) ? 0.5 : 0.6)); // (the shore is tight)
     }
     const of = m.pockets.map(p => p[0]), kin = new Set([...of, ...VARIANTS.filter(v => [...v.kinds, ...v.lead ?? []].some(e => of.includes(e))).flatMap(v => [...v.kinds, ...v.lead ?? []]), ...(of.includes('goblin') ? ['shredder'] : [])]);
-    for (const e of new Set(z.camps.flatMap(x => x.enemies))) expect(kin.has(e), e).toBe(true);
+    for (const e of new Set(z.camps.filter(x => !x.boss).flatMap(x => x.enemies))) expect(kin.has(e), e).toBe(true);
   });
   test('its boss waits in his lair, far off, with two of his toughest', () => {
     const q = QUESTS.find(x => x.kind === 'boss' && x.in === k) ?? QUESTS.find(x => x.kind === 'boss' && x.ground === m.look), who = bossIn(k, m.look);

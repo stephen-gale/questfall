@@ -53,6 +53,11 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - **Zone rules** (Steve 2026-12-19): every rule a wild zone's layout, roads, mobs and quests must keep, and each zone's WoW counterpart, settlement, passes and set pieces: `docs/zone-rules.md`. Read it before any zone change and check the change in game, not only on the map (roads stop only at landmarks, never abruptly).
 - Every wild zone, and any new one, needs **at least 3 landmarks** (Steve): set pieces placed by its map (`marks`, `src/engine/landmarks.ts`,
   models by `scripts/blender/lm_*.py`); `src/engine/maps.test.ts` fails if a zone has fewer or they don't fit.
+  One made of a single model is a row in `SIGHTS`; what stands where is `scripts/wow-maps/marks.txt`, put into the zones by `marks.py`, the plans redrawn by `plans.py`.
+- **Settlements** differ by zone in colours and dressing only (`src/engine/settlements.ts`), on the same houses (Steve 2026-12-23).
+- **Dungeon scenery** (Steve 2026-12-23): each dungeon has its own walls, floors, furniture and set pieces, `dg_<code>_*`: modelled in `scripts/blender/dg_*.py`
+  (`dungeonkit.py <out> [prefix ...]`), made into the game's by `node scripts/dungeons.mjs <out> [prefix]` (one mesh a piece, what glows marked in its corners' alpha), and set out room by room by `DRESS` in
+  `src/engine/dungeons.ts`. A hall without a `DRESS` row falls back to `HALL_DRESS` (`world.ts`). Set pieces' places are in `scripts/wow-maps/dungeons.txt` (`remark.py` puts them in `data.ts`).
 - **Names are as close as possible to WoW's** (Steve 2026-12-23: "A small spelling or word change if needed"; this replaces the old rule
   against near-miss spellings): one fixed name a zone, and the same for its settlement and places (`BIOME_LABEL` and `SETTLEMENT_NAME` in
   `src/engine/names.ts`, places in `scripts/wow-maps/`).

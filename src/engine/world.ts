@@ -102,6 +102,7 @@ const KINDS: ZoneKind[] = [...FIRST, ...([
   'teldrassil', 'darkshore', 'durotar', 'mulgore', 'thousandneedles', 'desolace', 'dustwallow', 'silithus', 'moonglade',
   'ragefire', 'wailingcaverns', 'shadowfang', 'blackfathom', 'stockade', 'gnomeregan', 'razorfenkraul', 'scarletgraveyard', 'scarletlibrary', 'scarletarmoury', 'scarletcathedral', 'razorfendowns',
   'uldaman', 'zulfarak', 'maraudon', 'sunkentemple', 'blackrockdepths', 'lowerblackrock', 'upperblackrock', 'diremauleast', 'diremaulwest', 'diremaulnorth', 'stratholmeliving', 'stratholmedead',
+  'glassworks', 'hushedeyrie', 'latetemple', 'borrowedcity', 'holdfast',
 ] as ZoneKind[])];
 /** A zone's seed is the run's seed plus its place in KINDS times this (the run's seeds stay under it), so everything
  *  that takes a world seed (scenery, collisions, the view) works on whichever zone you're in. */
@@ -496,7 +497,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     if (home.enemies.some(e => BY_WATER.includes(e)) && !shore.has(k)) return false;
     // (Nor through a wall: a spot close by in a straight line but a long way round on foot is another room's.)
     if (onFoot(home, p) > Math.hypot(home.x - p.x, home.z - p.z) * SPREAD.round + 2 * CELL) return false;
-    return Math.hypot(lair.x - p.x, lair.z - p.z) > SPREAD.lair;
+    return [lair, ...L.captains].every(b => Math.hypot(b.x - p.x, b.z - p.z) > SPREAD.lair);
   });
   // (The roads in are walked by those just come up to the zone's level (Steve, 2026-12-18: "level 16 spiders on the path
   // to the town"; "just roads into the zones city to have easy mobs... roads out can be hard"): whoever stands near the
@@ -506,6 +507,8 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   const byWay = (c: CampDef) => !c.boss && !!way?.size && nearRoad(way, c, WAY_IN.reach);
   const wild = new Set(spread.filter(c => c.lone && c.area !== undefined && byWay(c)).map(c => c.area));
   const placedCamps = way?.size ? spread.map(c => c.tier > 0 && (byWay(c) || (c.lone && wild.has(c.area))) ? { ...c, tier: 0 } : c) : spread;
+  // (A raid's captains, each a camp of one after all the rest, so the others keep their ids.)
+  for (const c of L.captains) placedCamps.push({ id: placedCamps.length + 1, x: c.x, z: c.z, enemies: [c.who], tier: 3, boss: true, cave: true });
   // The settlement where you land (its gates toward its passes: Steve 2026-12-17), the flight master inside; a dungeon's,
   // a camp of tents at its way in.
   const town = layTown(r, yard, L.gates.map(g => ({ side: g.side, toward: g.toward })), SETTLEMENT.wide, SETTLEMENT.deep, map.dungeon ? 'camp' : 'settlement', [0, 1, 2].map(k => giverOf(kind, k).look), !!WALLED[kind], SETTLES[kind]);
