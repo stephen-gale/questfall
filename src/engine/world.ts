@@ -101,7 +101,7 @@ const KINDS: ZoneKind[] = [...FIRST, ...([
   'teldrassil', 'darkshore', 'durotar', 'mulgore', 'thousandneedles', 'desolace', 'dustwallow', 'silithus', 'moonglade',
   'ragefire', 'wailingcaverns', 'shadowfang', 'blackfathom', 'stockade', 'gnomeregan', 'razorfenkraul', 'scarletgraveyard', 'scarletlibrary', 'scarletarmoury', 'scarletcathedral', 'razorfendowns',
   'uldaman', 'zulfarak', 'maraudon', 'sunkentemple', 'blackrockdepths', 'lowerblackrock', 'upperblackrock', 'diremauleast', 'diremaulwest', 'diremaulnorth', 'stratholmeliving', 'stratholmedead',
-  'glassworks',
+  'glassworks', 'hushedeyrie', 'latetemple', 'borrowedcity', 'holdfast',
 ] as ZoneKind[])];
 /** A zone's seed is the run's seed plus its place in KINDS times this (the run's seeds stay under it), so everything
  *  that takes a world seed (scenery, collisions, the view) works on whichever zone you're in. */

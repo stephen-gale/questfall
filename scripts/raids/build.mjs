@@ -23,7 +23,8 @@ for (const [key, r] of Object.entries(RAIDS)) {
     for (const [letter, ...s] of r.ground) if (inside(s, x + 0.5, y + 0.5)) c = letter;
     return x < 2 || y < 2 || x >= r.w - 2 || y >= r.h - 2 ? '#' : c;
   }));
-  for (const [mob, , , spots] of r.pockets) for (const [x, y] of spots) if (g[y][x] !== '.') throw new Error(`${key}: ${mob} at ${x},${y} stands on ${g[y][x]}`);
+  const stands = [...r.pockets.flatMap(([mob, , , spots]) => spots.map(p => [mob, ...p])), ...r.captains, ...r.chests.map(p => ['chest', ...p]), ...r.marks.map(([n, , ...p]) => [n, ...p]), ['camp', ...r.settle], ['lair', ...r.lair]];
+  const off = stands.filter(([, x, y]) => g[y][x] !== '.'); if (off.length) throw new Error(`${key}: not on its floor: ${off.map(([n, x, y]) => `${n} ${x},${y} (${g[y][x]})`).join('; ')}`);
   if (process.argv.includes('--show')) console.log(g.filter((_, y) => y % 2 === 0).map(l => l.join('')).join('\n'));
   const { ground: _, ...rest } = r;
   out.push(`  ${key}: {\n${Object.entries({ ...rest, dungeon: true, exits: [], rows: g.map(l => runs(l.join(''))).join('|') }).map(([k, v]) => `    ${k}: ${JSON.stringify(v)},`).join('\n')}\n  },`);

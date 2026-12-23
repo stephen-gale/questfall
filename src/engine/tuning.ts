@@ -111,7 +111,7 @@ export const ZONE_LEVEL: Record<ZoneId, number> = {
   ragefire: 13, wailingcaverns: 17, cave: 17, shadowfang: 22, blackfathom: 24, stockade: 24, gnomeregan: 29, razorfenkraul: 29, scarletgraveyard: 28, scarletlibrary: 33, scarletarmoury: 35, scarletcathedral: 36,
   razorfendowns: 37, uldaman: 41, zulfarak: 44, maraudon: 46, sunkentemple: 50, blackrockdepths: 52, lowerblackrock: 55, upperblackrock: 57, diremauleast: 55, diremaulwest: 57, diremaulnorth: 57,
   crypt: 58, stratholmeliving: 58, stratholmedead: 58,
-  glassworks: 60,
+  glassworks: 60, hushedeyrie: 60, latetemple: 60, borrowedcity: 60, holdfast: 60,
 };
 
 
@@ -1171,7 +1171,7 @@ export const OPENING = { pack: 10, hp: 0.5, most: 32, damage: 0.35, blow: 3, coi
 
 /** Which flight a zone's dragonspawn are of, as WoW's (their colours, and the bolt the casters throw); the green where it isn't said. */
 export type Flight = 'green' | 'red' | 'blue' | 'black';
-export const FLIGHTS: Record<string, Flight> = { wetlands: 'red', cove: 'blue', snow: 'blue', peaks: 'black', dustwallow: 'black', badlands: 'black', upperblackrock: 'black', lowerblackrock: 'black' };
+export const FLIGHTS: Record<string, Flight> = { wetlands: 'red', cove: 'blue', snow: 'blue', peaks: 'black', dustwallow: 'black', badlands: 'black', upperblackrock: 'black', lowerblackrock: 'black', hushedeyrie: 'blue' };
 export const flightOf = (zone: string): Flight => FLIGHTS[zone] ?? 'green';
 export const FLIGHT_BOLT = { green: 'lightning', red: 'fireball', blue: 'waterbolt', black: 'fireball' } as const;
 

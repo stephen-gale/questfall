@@ -32,7 +32,7 @@ export const WORLD_AT: Record<ZoneKind, [number, number]> = {
   ragefire: [4.4, 4.6], wailingcaverns: [2.8, 5.2], cave: [8.3, 10.7], shadowfang: [8, 3.4], blackfathom: [1.8, 3], stockade: [9, 8.9], gnomeregan: [9.4, 6.3], razorfenkraul: [2.9, 6.6], razorfendowns: [3.3, 7],
   scarletgraveyard: [10.2, 0.8], scarletlibrary: [10.3, 0.7], scarletarmoury: [10.4, 0.8], scarletcathedral: [10.3, 0.6], uldaman: [11.8, 7.3], zulfarak: [3.8, 9.5], maraudon: [0.6, 6.3], sunkentemple: [12.3, 10.5],
   blackrockdepths: [10.6, 7.9], lowerblackrock: [10.7, 8], upperblackrock: [10.8, 7.9], diremauleast: [1.3, 7.8], diremaulwest: [1.1, 7.8], diremaulnorth: [1.2, 7.7], crypt: [11, 1.8], stratholmeliving: [12, 0.5], stratholmedead: [12.2, 0.4],
-  glassworks: [11.4, 8.6],
+  glassworks: [11.4, 8.6], hushedeyrie: [11.6, 2], latetemple: [10.3, 12.2], borrowedcity: [2.2, 11.2], holdfast: [8.6, 2],
 };
 
 /** Metres to a cell (world.ts CELL). */
