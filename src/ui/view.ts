@@ -405,7 +405,7 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId>, Ways> = {
   brute: { idle: 'Idle_Combat', run: 'Walking_D_Skeletons', hurt: 'Hit_A', stun: 'Block_Hit', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1.2 },
 };
 /** (The guardians move as their kind, slower for their size.) */
-const CLIPS: Record<EnemyType, Ways> = { ...MOB_CLIPS, ...Object.fromEntries(GUARDIAN_IDS.map(g => { const c = MOB_CLIPS[GUARDIANS[g].base]; return [g, { ...c, runScale: c.runScale * 0.75 }]; })) as Record<GuardianId, Ways> };
+const CLIPS: Record<EnemyType, Ways> = { ...MOB_CLIPS, ...Object.fromEntries(GUARDIAN_IDS.map(g => { const c = MOB_CLIPS[GUARDIANS[g].base]; return [g, { ...c, idle: GUARDIANS[g].idle ?? c.idle, runScale: c.runScale * 0.75 }]; })) as Record<GuardianId, Ways> };
 /** What colour a guardian's signature moves are, by what they're made of. */
 const MOVE_COLOURS: Record<MoveLook, number> = { earth: 0xd8a860, frost: 0x9fd8ff, fire: 0xff8030, storm: 0xb8a0ff, venom: 0x90e040, blood: 0xff4030, water: 0x50b8f0 };
 
