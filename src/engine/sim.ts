@@ -2441,6 +2441,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   if (crit && kind !== 'pet' && m.archer && m.knows('rapidfire') && s.player.rapidT <= 0) { s.player.rapidT = 1; ev.push({ type: 'overpowerReady' }); } // (harder on lower-level mobs, softer on higher; a bleed was worked out when applied)
   // (Talents: harder on the slowed, the stunned, the nearly dead, or with a shield up.)
   if (kind !== 'thorns') { const x = (e.slow > 0 ? m.slowDamage : 0) + (e.state === 'stunned' ? m.stunDamage : 0) + (e.hp < e.maxHp / 3 ? m.lowDamage : 0) + ((s.player.shield ?? 0) > 0 ? m.shieldDamage : 0); if (x) damage = Math.round(damage * (1 + x)); }
+  if (crit && s.cls === 'druid' && s.style === 'two' && s.level >= IDENTITY.close.level && s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + s.player.maxHp * IDENTITY.close.lick);
   if (crit && kind !== 'pet' && m.critRage) addRage(s, m.critRage);
   if (kind === 'bleed' && !extra.ground && m.dotLeech && s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + Math.min(damage, e.hp) * m.dotLeech);
   if (e.sunderT > 0) damage = Math.round(damage * (1 + ABILITIES.sunder.bonus));

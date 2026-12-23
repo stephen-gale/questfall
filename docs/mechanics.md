@@ -1461,10 +1461,11 @@ quests of up to 30 kills (`ARPG` in `tuning.ts`):
   to everything they catch.
 - **Damage over time leaps** (Steve 2026-12-23): the Rogue's, the Warlock's and the Druid's in Cat Form outlive
   whom they kill: they take hold afresh on the nearest other within 7 m, the Warlock's on two. All tick every second.
-- **Up close** (2026-12-23, `IDENTITY.close`): from level 10, three classes who must stand in a boss's reach hold up there,
+- **Up close** (2026-12-23, `IDENTITY.close`): from level 10, the classes who must stand in a boss's reach hold up there,
   each in its own way. The **Warrior** takes 10% less, and less still the more he's hurt (45% less at half health, 80% with
   none left). The **Paladin** takes 38% less, and his auto attacks hit twice as hard. The **Rogue** has 27% more chance to dodge,
   gets 7% of full health back with every blow dodged, and takes half of whatever a blow does past 11% of it.
+  The **Druid** has 20% more health in Bear Form, and in Cat Form gets 3.5% of full health back with every crit.
 - **Pack leaders** (Steve 2026-12-23, `LEADER`): from level 8, three in ten whole packs of three or more come with a tougher one: ×2.6
   health, ×2 XP, a little bigger, its frame an elite's. About every 9 s it winds up a **Crushing Blow** for 2.2 s, its cast bar up and a red
   ring filling round it (3.4 m), for three times its blow. Stun or interrupt it, step out, or take it on a shield. The rest of the pack
