@@ -1,7 +1,7 @@
 // The whole fight, as pure functions: step(state, input) advances one fixed tick and returns the new state plus what
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
 import { mountPace } from './mounts';
-import { companionDrop, companionsOfRift, type CompanionId } from './companions';
+import { companionDrop, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
 import {
@@ -1066,7 +1066,6 @@ function endRift(s: State, body: Enemy, ev: GameEvent[]) {
   if (left.length && rnd(s) < chance) intoBody(s, body, epicItem(s.cls ?? 'knight', left[Math.floor(rnd(s) * left.length)], s.nextId++, set), ev);
   r.home = spotBy(s, 1.2);
   ev.push({ type: 'riftClear', pos: { ...r.home }, tier: t });
-  for (const id of companionsOfRift(t, s.pets ?? [])) foundPet(s, id, body.pos, ev);
 }
 /** Home through the portal, the rift done: what's on the ground comes with you as far as your bag has room. */
 function leaveRift(s: State, ev: GameEvent[]) {
@@ -2464,7 +2463,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     }
     if (e.rival) honour(s, e, ev);
     if (!e.owner) { rollJunk(s, e, ev); rollCoin(s, e, ev); }
-    if (!e.weak && !e.owner && !e.rival) foundPet(s, companionDrop(e.type, hereKind(s), s.pets ?? [], (s.seed ^ Math.imul(e.id + 13, 0xc2b2ae35)) | 0, isBoss(e.type) || !!e.rare), e.pos, ev);
+    if (!e.weak && !e.owner && !e.rival) foundPet(s, companionDrop(e.type, hereKind(s), s.pets ?? [], (s.seed ^ Math.imul(e.id + 13, 0xc2b2ae35)) | 0), e.pos, ev);
     s.kills++;
     if (e.weak) { // (the opening's swarm: once only; its last drops the copper for a third move)
       s.opened = true;
