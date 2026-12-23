@@ -1400,7 +1400,7 @@ quests of 24 to 36 kills (`ARPG` in `tuning.ts`):
 - Checked by timing every class against nine mobs at levels 6, 12 and 24: every class clears the pack in 15 to 31 s
   (two-handed Paladins and Druids quickest); before, the ranged classes took 60 to 140 s against melee's 18 to 37 s.
 
-## Skills on your buttons (every class)
+## Skill loadout (every class)
 Steve 2026-12-23, as Diablo Immortal does it: each class has eight core moves and seven later skills (`src/engine/skills.ts`),
 bought at the trainer as any other, and chooses which are on its buttons: **one big button and four slots**. Pop-ups and
 passives take none.
@@ -1450,7 +1450,7 @@ in units of a normal swing (43 at level 1): ×1 with a shield, ×1.3 two-handed,
 
 - **Learning something** at a level up (an ability, a fighting style, the horse) pauses the game on a card: its
   icon, name, one line, and the next thing to come ("Next move learned at level 12: Overpower"); × or OK carries on.
-- **Five buttons and the pop-ups**: see Skills on your buttons. Sunder Armour and Hunter's Mark come with Heroic Strike and Arcane Shot.
+- **Five buttons and the pop-ups**: see Skill loadout. Sunder Armour and Hunter's Mark come with Heroic Strike and Arcane Shot.
 - **Debuffs** (Rend, Sunder Armour) show as their icons in a row over the enemy's health bar, in the order they went
   on.
 - **Fighting styles** are learned too (bought at the trainer): **two-handed at level 20**, **dual wield at level 30** (the Rogue's at 20). **The horse** at level 40.
@@ -1728,8 +1728,8 @@ The ninth class, **the Hunter's twin move for move** under Classic WoW's element
 flame and earth. **Mail** (80% of plate's armour; its classes Ringmail, Chainmail, Scalemail, Banded, Wyrmscale,
 Stormcaller's), a **staff** (he starts with a Gnarled Staff; Shoot as the Mage's, a bolt of lightning), **Intellect**,
 a blue **Mana** bar filled by fighting; the off-hand orb from 16. Drawn as the Mage's figure for now, his mail her robes'
-cut in steel grey. Races: Orc or Troll (and the cattle-folk once there are some). He learns his talents at the
-**Tree Shrine** in the city, as the Druid (his hide tent went with the Horde, out for now; the Shaman can't be made until it's back).
+cut in steel grey. Races: Dwarf, Orc, Troll or Oxkin. He learns his talents at the
+**Tree Shrine** in the city, as the Druid (his hide tent went with the Horde, out for now); a new Shaman is a dwarf until the Horde's races are back.
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|

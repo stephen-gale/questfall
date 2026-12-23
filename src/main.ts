@@ -1338,7 +1338,7 @@ async function start() {
           <div><span>Crit</span><b>${Math.round(m.crit * 100)}%</b></div><div><span>Dodge</span><b>${(m.dodge * 100).toFixed(1)}%</b></div>${m.parry ? `<div><span>Parry</span><b>${(m.parry * 100).toFixed(1)}%</b></div>` : ''}${m.blockChance ? `<div><span>Block</span><b>${(m.blockChance * 100).toFixed(0)}%</b></div>` : ''}
           <div><span>Damage taken</span><b>−${armourCut}%</b></div></div>
       </div>
-      ${from === 'pause' ? '<button id="skbtn" class="wide alt">Skills on your buttons</button>' : ''}
+      ${from === 'pause' ? '<button id="skbtn" class="wide alt">Skill loadout</button>' : ''}
       <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(getStats().earned).earned} / ${ACHIEVEMENTS.length}</small></button><button id="colbtn" class="alt">Collections <small>${(profile.looks ?? []).length} / ${ARMOUR_SLOTS.length * BRACKETS_OF[profile.cls].length}</small></button></div>
       <button id="back">Back</button>`, true, refresh);
     $('skbtn')?.addEventListener('click', () => skillsScreen('character'));
@@ -1722,7 +1722,7 @@ async function start() {
     const tick = (k: keyof typeof trainFilter, label: string) => `<label class="ftick ${k}"><input type="checkbox" data-filt="${k}" ${f[k] ? 'checked' : ''}><span>${label}</span></label>`;
     show(`<button id="trclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${esc(TRAINER[profile.cls].replace(/^\w/, c => c.toUpperCase()))}</h1>
       ${CLS === 'archer' || CLS === 'warlock' ? `<button id="stable" class="wide alt">${CLS === 'archer' ? 'Stable master' : 'Summon demon'}</button>` : ''}
-      <button id="skills" class="wide alt">Skills on your buttons</button>
+      <button id="skills" class="wide alt">Skill loadout</button>
       <button id="talents" class="wide ${freePoints() > 0 ? 'spend' : 'alt'}">Talents${freePoints() > 0 ? ` <small>${freePoints()} point${freePoints() === 1 ? '' : 's'} to spend</small>` : ''}</button>
       <div class="purse"><small>Your money</small>${money(gold)}</div>
       <div class="tfilter${trainFilterOpen ? ' open' : ''}"><button id="tfilt" class="alt" aria-expanded="${trainFilterOpen}">Filter <span class="caret">▾</span></button>
@@ -1791,7 +1791,7 @@ async function start() {
     };
     const byLevel = (a: AbilityId, b: AbilityId) => ABILITIES[a].level - ABILITIES[b].level;
     const list = [...slotSkillsOf(CLS)].sort(byLevel), pops = MY_POPS.filter(knows);
-    show(`<button id="skclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${CLS === 'druid' ? `Skills: ${styleName('druid', state.style)}` : 'Skills'}</h1>
+    show(`<button id="skclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${CLS === 'druid' ? `${styleName('druid', state.style)} loadout` : 'Skill loadout'}</h1>
       <div class="skbar"><button class="skslot bigone${skillPick && BIGS.includes(skillPick) ? ' ask' : ''}" data-slot="-2" aria-label="${NAMES[l.big]}" ${busy ? 'disabled' : ''}>${iconFor(l.big, m.weapon)}</button>${[0, 1, 2, 3].map(slot).join('')}</div>
       <p class="hint">${busy ? 'Finish the fight first.' : skillPick ? BIGS.includes(skillPick) ? 'Tap the big button to put it there.' : `Tap a slot for ${NAMES[skillPick]}.` : slotPick >= 0 ? 'Now tap a skill for it.' : 'Tap a skill, then a slot. Hold one to read about it.'}</p>
       <button id="sksug" class="wide alt" ${busy ? 'disabled' : ''}>Use the suggested set</button>
