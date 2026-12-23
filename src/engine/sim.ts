@@ -218,8 +218,35 @@ function intro(s: State) {
   s.player.pos = p; s.player.facing = view ? view.face : angleOf(sub(at, p));
 }
 
-/** A quest, with how many it needs: half for a new character (below level 6, rounded up), to learn on. */
-export const questDef = (s: State, id: QuestId) => { const q = QUESTS.find(q => q.id === id)!, more = s.bounty ? (BOUNTY.more as Record<string, number>)[q.kind] ?? 1 : 1, full = Math.ceil(q.need * more), ramp = QUEST.ramp[q.kind], need = ramp ? Math.min(full, ramp.filter(([l]) => s.level >= l).at(-1)![1]) : Math.ceil(full * (s.level < EASY.below ? QUEST.easy : 1)); return need === q.need ? q : { ...q, need }; }; // (Questfall's bounties: more to slay, as Diablo's (Steve 2026-12-20))
+/** Whether a quest's mobs stand alone, not in packs (most of its kinds: packSize). */
+const loneQuest = (q: QuestDef) => q.from.filter(t => packSize(t) === 1).length > q.from.length / 2;
+/** How many a quest asks at your level: slay and loot by QUEST.ramp (never more than its own count, times BOUNTY.more on
+ *  the board), and QUEST.lone of that where the mobs stand alone (Steve 2026-12-23); the rest eased below EASY.below. */
+function needNow(s: State, q: QuestDef) {
+  const more = s.bounty ? BOUNTY.more[q.kind] ?? 1 : 1, full = Math.ceil(q.need * more), ramp = QUEST.ramp[q.kind];
+  if (!ramp) return Math.ceil(full * (s.level < EASY.below ? QUEST.easy : 1));
+  return Math.ceil(Math.min(full, ramp.filter(([l]) => s.level >= l).at(-1)![1]) * (loneQuest(q) ? QUEST.lone : 1));
+}
+/** A quest, with how many it needs: what it asked when you took it (Giver.need), or asks now. */
+export const questDef = (s: State, id: QuestId) => {
+  const q = QUESTS.find(q => q.id === id)!, held = s.givers.find(g => g.quest === id && (g.status === 'taken' || g.status === 'done') && g.need !== undefined);
+  const need = held?.need ?? needNow(s, q);
+  return need === q.need ? q : { ...q, need };
+};
+/** A giver's quest taken: its count fixed from here on. */
+function takeQuest(s: State, g: Giver) {
+  g.need = needNow(s, QUESTS.find(q => q.id === g.quest)!);
+  g.status = 'taken'; g.have = 0;
+}
+/** Quests held in a save from before counts were fixed: fixed at what they ask now, and done if that's already met. */
+export function fixCounts(s: State) {
+  for (const g of s.givers) {
+    if (g.need !== undefined || (g.status !== 'taken' && g.status !== 'done') || isErrand(g.quest)) continue;
+    const q = QUESTS.find(q => q.id === g.quest); if (!q) continue;
+    g.need = g.status === 'done' ? Math.max(1, g.have) : needNow(s, q);
+    if (g.have >= g.need) { g.have = g.need; g.status = 'done'; }
+  }
+}
 /** The bottom of the mobs' band just now: your level and the difficulty's. */
 /** The bottom of the mobs' band where you are: the zone's own levels (ZONE_LEVEL), whatever yours. */
 export const baseOf = (s: State) => mobBase(s.bounty ? s.level + BOUNTY.scale : levelOf(hereKind(s)), s.difficulty); // (Last Stand: the mobs your level wherever you go, Steve 2026-12-20)
@@ -323,7 +350,7 @@ function takeBounty(s: State, k: ZoneKind) {
       usedIn(s, k).push(q); g.quest = q;
     }
     if (!BOUNTY.kinds.includes(questDef(s, g.quest).kind)) { g.status = 'turned'; continue; } // (none to be had: that one's off)
-    g.status = 'taken'; g.have = 0; delete g.dest; remember(s.recent.quests, g.quest, FRESH.quests);
+    takeQuest(s, g); delete g.dest; remember(s.recent.quests, g.quest, FRESH.quests);
   }
 }
 
@@ -585,7 +612,7 @@ function talk(s: State, k: number, ev: GameEvent[], pick = 0, bagFull = false) {
   }
   if (g.status === 'offer' && questsOn(s) >= QUEST.log) { ev.push({ type: 'questLogFull' }); return; }
   if (g.status === 'offer') {
-    g.status = 'taken'; g.have = 0; remember(s.recent.quests, g.quest, FRESH.quests);
+    takeQuest(s, g); remember(s.recent.quests, g.quest, FRESH.quests);
     // An errand: carried to whoever's out at a landmark well away, handed in to them (who then has quests of their own).
     if (questDef(s, g.quest).kind === 'deliver') {
       if (!g.dest) { let r: number; [r, s.seed] = rand(s.seed); g.dest = destFor(s.worldSeed, at, r) ?? undefined; }
@@ -1538,7 +1565,10 @@ function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefine
       const reach = ARPG.area + (mm.multiTargets - d.targets) * ARPG.areaTalent; // (Improved Rain of Fire, Improved Holy Nova: further)
       const near = s.enemies.filter(o => targetable(o) && o !== t && len(sub(o.pos, t.pos)) <= (area ? reach + ENEMIES[o.type].radius : d.radius) && inRange(o))
         .sort((a, b) => len(sub(a.pos, t.pos)) - len(sub(b.pos, t.pos))).slice(0, area ? undefined : mm.multiTargets - 1);
-      for (const o of [t, ...near]) loose(o, mm.shotDamage * d.share * mm.rank('multishot'));
+      [t, ...near].forEach((o, k) => {
+        loose(o, mm.shotDamage * d.share * mm.rank('multishot'));
+        if (s.cls === 'warlock') { const sh = s.shots[s.shots.length - 1], r = ARPG.rain; sh.pos = { ...o.pos }; sh.fall = Math.min(r.last, r.first + k * r.step); } // (Rain of Fire: down out of the sky, one after another)
+      });
     }
     ev.push({ type: 'ability', id }, { type: 'shoot' });
     if (!len(p.vel)) p.facing = angleOf(sub(t.pos, p.pos));
@@ -1623,6 +1653,16 @@ function fire(s: State, o: { kind: Shot['kind']; mine: boolean; owner: number; f
 function updateShots(s: State, ev: GameEvent[]) {
   const p = s.player, m = mods(s), keep: Shot[] = [];
   for (const sh of s.shots) {
+    if (sh.fall !== undefined) {
+      // Rain of Fire: over its target till it lands (on bare ground, if that's gone by then).
+      const e = s.enemies.find(o => o.id === sh.target && targetable(o));
+      if (e) sh.pos = { ...e.pos };
+      sh.fall -= TICK;
+      if (sh.fall > 0) { keep.push(sh); continue; }
+      ev.push(shotHit(sh));
+      if (e) abilityArrow(s, sh, e, ev);
+      continue;
+    }
     sh.pos = { x: sh.pos.x + sh.vel.x * TICK, z: sh.pos.z + sh.vel.z * TICK };
     sh.life -= TICK;
     let gone = sh.life <= 0;

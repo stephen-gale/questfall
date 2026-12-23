@@ -169,6 +169,12 @@ body.menu #lootfeed, body.fallen #lootfeed { display: none; }
 .plate.casting .db { top: 25px; }
 .plate .db img, .plate .db .dbg { width: 15px; height: 15px; border-radius: 3px; display: block; box-shadow: 0 1px 3px #000c; }
 .plate .db .dbg svg { width: 100%; height: 100%; display: block; }
+/* A debuff going on: its icon big over the mob, shaking, then down into it (animated by main.ts, DEBUFF_POP). */
+.dbpop { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; will-change: transform; }
+.dbpop[hidden] { display: none; }
+.dbpop span { position: absolute; left: calc(var(--s) / -2); top: calc(var(--s) / -2); width: var(--s); height: var(--s); will-change: transform, opacity; }
+.dbpop img, .dbpop .dbg { width: 100%; height: 100%; border-radius: 7px; display: block; overflow: hidden; box-shadow: 0 0 0 2px #a8261a, 0 0 12px #ff5030aa; }
+.dbpop .dbg svg { width: 100%; height: 100%; display: block; }
 /* A caster's cast bar under its plate: gold filling as the spell winds up, its name on it; red "Interrupted" when broken off. */
 .plate .cb { position: absolute; left: 6px; right: 6px; top: 12px; height: 9px; border-radius: 2px; overflow: hidden; display: none;
   background: linear-gradient(#0a0908e0, #1c1814d8); box-shadow: inset 0 1px 2px #000a, 0 0 0 1px #9a8a6a, 0 1px 4px #000a; }
@@ -863,21 +869,6 @@ body.ding::before { content: ''; position: fixed; inset: 0; pointer-events: none
 #overlay button.corner .gi { margin: 0; width: 26px; height: 26px; }
 #statsbtn .gi { width: 26px; height: 26px; }
 .start .gi.swords { width: 30px; height: 30px; margin: 0; fill: var(--btn-text); filter: drop-shadow(0 1px 1px #000); }
-/* The Guide (pause menu): a row per zone, its icon, name and settlement, and its levels; yours lit. */
-.gh { margin-top: 4px; }
-.gnote { font-size: 14px; color: var(--muted); margin: -4px 0 4px; }
-.guide { display: grid; gap: 6px; width: min(360px, 94vw); }
-.gz { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 6px; background: linear-gradient(#1c1813, #120f0b); box-shadow: 0 1px 3px #0008; text-align: left; }
-.gz .zi { flex: none; width: 40px; height: 40px; border-radius: 5px; overflow: hidden; border: 1px solid #6b5434; display: flex; }
-.gz .zi img { width: 100%; height: 100%; display: block; }
-.gzt { flex: 1; display: grid; gap: 1px; min-width: 0; }
-.gzt b { font-size: 15px; color: var(--text); font-weight: 400; }
-.gzt span { font-size: 12px; color: var(--muted); }
-.gzt em { font-style: normal; color: var(--gold); }
-.gzl { flex: none; font-size: 17px; color: var(--gold); min-width: 52px; text-align: right; }
-.gz.now { background: linear-gradient(#3a2c14, #22190c); box-shadow: 0 0 0 1px #e8c87266, 0 1px 4px #0009; }
-.gz.now .zi { border-color: #e8c872; }
-.gz.past { opacity: 0.55; }
 /* Credits */
 .credit { display: grid; gap: 4px; width: min(340px, 92vw); }
 .credit p { font-size: 14px; color: var(--text); }
