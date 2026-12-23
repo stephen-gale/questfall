@@ -6,25 +6,29 @@ import { FIRST_MOUNT, isMount, mountDef, type MountId, type MountKind } from '..
 import { loop, makeFigure, ready, request, type Figure, type MountKey } from './models';
 import { asset } from './asset';
 
-/** The tack's colours: its saddlecloth, the trim round it, leather, metal, and on a swift one the gems. */
-interface Tack { cloth: number; trim: number; leather?: number; metal?: number; gem?: number }
+/** The tack's colours: its saddlecloth, the trim round it, leather, metal, fleece (or pelt, or bone edging), and on a swift one the gems. */
+interface Tack { cloth: number; trim: number; leather?: number; metal?: number; gem?: number; fleece?: number }
 interface MountLook { model: MountKey; tack: Tack }
-const BROWN = 0x8a5230, TAN = 0xb27a44, BLACK = 0x3a3238, STEEL = 0x7e8a9c, GOLD = 0xd8962a, BRONZE = 0xa8622a, SILVER = 0x9aa8bc;
+const BROWN = 0x8a5230, TAN = 0xb27a44, DUN = 0x5e4030, STEEL = 0x8a94a4, GOLD = 0xc8963a, BRONZE = 0x96704a, SILVER = 0xa4b0c0, BONE = 0xe6d8b8, PIPE = 0xd2d0c8;
 const L = (model: MountKey, cloth: number, trim: number, more: Partial<Tack> = {}): MountLook => ({ model, tack: { cloth, trim, ...more } });
+// Vanilla's own colours, mount by mount (the census and its table: mobs/mount_*/reference-brief.md, models branch): the ordinary
+// horses are all in blue edged with gold, the rams in green, the cats in violet, the wolves on a red seat over a pelt.
+const ROYAL = 0x2444a4, GREEN = 0x2c7a34, VIOLET = 0x5a3a86, RED = 0xa82a26;
+const horse = (m: MountKey) => L(m, ROYAL, GOLD, { leather: TAN }), ram = (m: MountKey) => L(m, GREEN, GOLD, { leather: DUN, fleece: 0xb8a488 }), sabre = (m: MountKey) => L(m, VIOLET, SILVER, { leather: DUN });
+const wolf = (m: MountKey, fleece: number) => L(m, RED, GOLD, { leather: BROWN, fleece }), raptor = (m: MountKey) => L(m, BROWN, BONE), strider = (m: MountKey) => L(m, 0x5c4630, GOLD, { leather: 0x6a4a34 });
 export const MOUNT_LOOK: Record<MountId, MountLook> = {
-  brownhorse: L('mount_horse', 0x9a2f2a, 0xc89a50), chestnutmare: L('mount_horse_chestnut', 0x2f6a44, 0xd0b070), blackstallion: L('mount_horse_black', 0x7a2030, 0x9aa0ac, { leather: BLACK }),
-  palomino: L('mount_horse_palomino', 0x2f4f8c, 0xd8c890), pinto: L('mount_horse_pinto', 0xa8662a, 0xe0c890, { leather: TAN }), whitestallion: L('mount_horse_white', 0x34509a, 0xc8ccd8),
-  swiftbrownsteed: L('mount_horse', 0x2a48a0, GOLD, { metal: GOLD, gem: 0x4aa8ff }), swiftpalomino: L('mount_horse_palomino', 0x8a2434, GOLD, { metal: SILVER, gem: 0xff5a4a }), swiftwhitesteed: L('mount_horse_white', 0x5a2c96, GOLD, { metal: SILVER, gem: 0xc07aff }),
-  whiteram: L('mount_ram', 0x34608c, 0xb8a070), greyram: L('mount_ram_grey', 0x8a3a24, 0xc09a58), brownram: L('mount_ram_brown', 0x3c6a4c, 0xc8a868), blackram: L('mount_ram_black', 0x8c2a28, 0xa8acb4, { leather: BLACK }), frostram: L('mount_ram_frost', 0x2c4c7c, 0xd4dce8),
-  swiftwhiteram: L('mount_ram', 0x24509c, GOLD, { metal: STEEL, gem: 0x5ac8ff }), swiftgreyram: L('mount_ram_grey', 0x94281e, GOLD, { metal: BRONZE, gem: 0xffa03a }), swiftbrownram: L('mount_ram_brown', 0x1f6a54, GOLD, { metal: BRONZE, gem: 0x5affa0 }),
-  nightsabre: L('mount_sabre_night', 0x54408c, 0xa8b0c8), spottedfrostsabre: L('mount_sabre_spotted', 0x2f7478, 0xb8c4cc), stripedfrostsabre: L('mount_sabre_frost', 0x445c9c, 0xc8d0dc), bengaltiger: L('mount_sabre', 0x2c6a50, 0xd0a850),
-  swiftfrostsabre: L('mount_sabre_frost', 0x2c58a8, SILVER, { metal: SILVER, gem: 0x7ad8ff }), swiftmistsabre: L('mount_sabre_mist', 0x1f7a78, GOLD, { metal: SILVER, gem: 0x6affd8 }), swiftstormsabre: L('mount_sabre_storm', 0x5c2f98, SILVER, { metal: STEEL, gem: 0xc88aff }),
-  redstrider: L('mount_strider', 0x5c4630, 0xc09048), bluestrider: L('mount_strider_blue', 0x70482c, 0xc8a050), greenstrider: L('mount_strider_green', 0x6c5030, 0xc8a050), barestrider: L('mount_strider_bare', 0x8c3a24, 0xb89058),
-  swiftgreenstrider: L('mount_strider_green', 0x3a4a5c, GOLD, { metal: GOLD, gem: 0x7aff5a }), swiftwhitestrider: L('mount_strider_white', 0x28509c, GOLD, { metal: SILVER, gem: 0x5ac0ff }), swiftyellowstrider: L('mount_strider_yellow', 0x33363e, STEEL, { metal: STEEL, gem: 0xff8a3a }),
-  timberwolf: L('mount_wolf', 0x8c2c22, 0xa88858), brownwolf: L('mount_wolf_brown', 0x46603c, 0xb09058), blackwolf: L('mount_wolf_black', 0x9a2a22, 0x9a9ca4, { leather: BLACK }), arcticwolf: L('mount_wolf_silver', 0x2f5a88, 0xb8c4d0),
-  swifttimberwolf: L('mount_wolf', 0x8c1f1c, BRONZE, { metal: STEEL, gem: 0xff5a30 }), swiftbrownwolf: L('mount_wolf_brown', 0x8a4a18, GOLD, { metal: BRONZE, gem: 0xffc03a }), swiftgreywolf: L('mount_wolf_silver', 0x34406c, SILVER, { metal: STEEL, gem: 0x6ab0ff }),
-  violetraptor: L('mount_raptor', 0x2f7a6c, 0xc8a458), emeraldraptor: L('mount_raptor_green', 0x8c3420, 0xd0a850), redraptor: L('mount_raptor_red', 0x2c5480, 0xc8a050), orangeraptor: L('mount_raptor_orange', 0x2c6c5c, 0xc8a458),
-  swiftvioletraptor: L('mount_raptor', 0x1c7488, GOLD, { metal: GOLD, gem: 0x5affe8 }), swiftoliveraptor: L('mount_raptor_green', 0x94301c, GOLD, { metal: BRONZE, gem: 0xffb03a }), swiftorangeraptor: L('mount_raptor_orange', 0x283f94, GOLD, { metal: GOLD, gem: 0x5a9cff }),
+  brownhorse: horse('mount_horse'), chestnutmare: horse('mount_horse_chestnut'), blackstallion: horse('mount_horse_black'), palomino: horse('mount_horse_palomino'), pinto: horse('mount_horse_pinto'), whitestallion: horse('mount_horse_white'),
+  swiftbrownsteed: L('mount_horse', 0x3c6272, 0xb08a5a, { leather: 0x9a5c30, metal: 0x685c56, gem: 0xe05aff }), swiftpalomino: L('mount_horse_palomino', 0x8a3030, GOLD, { metal: 0x6e6a64, gem: 0x5ac8ff }), swiftwhitesteed: L('mount_horse_white', 0x2c4a96, GOLD, { leather: TAN, metal: 0x626e80, gem: 0x6ab4ff }),
+  whiteram: ram('mount_ram'), greyram: ram('mount_ram_grey'), brownram: ram('mount_ram_brown'), blackram: ram('mount_ram_black'), frostram: ram('mount_ram_frost'),
+  swiftwhiteram: L('mount_ram', 0x1c5a48, GOLD, { metal: GOLD, gem: 0x7aff5a, fleece: 0xc8b490 }), swiftgreyram: L('mount_ram_grey', 0x4a3440, 0xc0a070, { leather: DUN, metal: GOLD, gem: 0x5ae0ff, fleece: 0xb8a488 }), swiftbrownram: L('mount_ram_brown', 0x7a1c58, 0xd0ac6c, { leather: DUN, metal: GOLD, gem: 0xff7ad8, fleece: 0xd8c4a0 }),
+  nightsabre: sabre('mount_sabre_night'), spottedfrostsabre: sabre('mount_sabre_spotted'), stripedfrostsabre: sabre('mount_sabre_frost'), bengaltiger: sabre('mount_sabre'),
+  swiftfrostsabre: L('mount_sabre_snow', 0x7a2030, 0xb4bcc0, { metal: 0x84928e, gem: 0x3aff4a }), swiftmistsabre: L('mount_sabre_mist', 0x6a3a34, 0x8c98a8, { leather: DUN, metal: 0x6c7c92, gem: 0x3ab0ff }), swiftstormsabre: L('mount_sabre_storm', 0x7c3a4e, GOLD, { metal: 0x98a07c, gem: 0x3aa8ff }),
+  redstrider: strider('mount_strider'), bluestrider: strider('mount_strider_blue'), greenstrider: strider('mount_strider_green'), barestrider: strider('mount_strider_bare'),
+  swiftgreenstrider: L('mount_strider_lime', 0x1e9a34, 0xd8c83a, { leather: 0x3c4450, metal: PIPE, gem: 0xff6a4a }), swiftwhitestrider: L('mount_strider_white', 0xc8c8c0, 0xb02c28, { leather: 0x3c4450, metal: PIPE, gem: 0xff8a3a }), swiftyellowstrider: L('mount_strider_yellow', 0xb89c38, 0x6c7464, { leather: 0x3c4450, metal: PIPE, gem: 0x7aff6a }),
+  timberwolf: wolf('mount_wolf_timber', 0xe8cc98), direwolf: wolf('mount_wolf', 0x8c8478), brownwolf: wolf('mount_wolf_brown', 0xd8b890), blackwolf: wolf('mount_wolf_black', 0x6a5c52), arcticwolf: wolf('mount_wolf_silver', 0xe8e4dc),
+  swifttimberwolf: L('mount_wolf_silver', 0x4a3a34, STEEL, { leather: 0x6a4430, metal: 0x5e5a58, fleece: 0xe0d8cc }), swiftbrownwolf: L('mount_wolf_brown', 0x5c6440, STEEL, { leather: 0x5c5a48, metal: 0x626c7a, fleece: 0xd8c4a0 }), swiftgreywolf: L('mount_wolf', 0x8a3a24, BRONZE, { leather: 0x7a4228, metal: 0x7c6248, fleece: 0xd2bc98 }),
+  violetraptor: raptor('mount_raptor_violet'), emeraldraptor: raptor('mount_raptor_green'), redraptor: raptor('mount_raptor_red'), turquoiseraptor: raptor('mount_raptor_turquoise'),
+  swiftblueraptor: L('mount_raptor_turquoise', 0x1c5a54, 0xd8a83a, { fleece: BONE }), swiftoliveraptor: L('mount_raptor_olive', 0x5a3494, 0xd048c8, { leather: DUN, fleece: 0xd0b8a0 }), swiftorangeraptor: L('mount_raptor_orange', 0x6e6a68, 0x1f5a4c, { leather: DUN, fleece: 0xb4aca0 }),
 };
 /** A kind's own ways. `at`: the middle of its saddle on the model (its own measure); `high`: how high that is in the game
  *  (m), which sets its size; `run`: its running clip, at `pace` × the ground covered; `astride`: how far your thighs go out
@@ -36,19 +40,19 @@ export const KINDS: Record<MountKind, Kind> = {
   sabre: { at: [0, 1.897, 0.078], high: 1.35, run: 'Gallop', pace: 1.05, astride: 1.15, foot: 'paw', shadow: 1.5 },
   wolf: { at: [0, 2.19, 0.04], high: 1.4, run: 'Gallop', pace: 1.05, astride: 1.15, foot: 'paw', shadow: 1.5 },
   raptor: { at: [0, 1.194, 0.288], high: 1.55, run: 'Run', pace: 1.1, astride: 1.15, foot: 'paw', shadow: 1.4 },
-  strider: { at: [0, 1.835, -0.063], high: 1.6, run: 'Run', pace: 1.1, astride: 1.15, foot: 'cog', shadow: 1.3 },
+  strider: { at: [0, 1.791, -0.058], high: 1.6, run: 'Run', pace: 1.1, astride: 1.15, foot: 'cog', shadow: 1.3 },
 };
 /** A swift one stands a little taller. */
 const SWIFT_TALL = 1.08;
 /** How far your hips' bone is over the beast's back: the saddle, and yourself (m). */
 const SEAT = 0.11;
 
-/** The strip its tack's corners pick from: a column a colour (mounts.py: cloth, trim, leather, metal, dark, gem, wood, spare),
+/** The strip its tack's corners pick from: a column a colour (mounts.py: cloth, trim, leather, metal, dark, gem, fleece, spare),
  *  dark at the foot to light at the top. */
 function tackTexture(t: Tack): THREE.CanvasTexture {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d')!, css = (x: THREE.Color) => `#${x.getHexString()}`;
-  [t.cloth, t.trim, t.leather ?? BROWN, t.metal ?? STEEL, 0x34343c, t.gem ?? 0x5ab0ff, 0xa06e46, 0x808080].forEach((hex, k) => {
+  [t.cloth, t.trim, t.leather ?? BROWN, t.metal ?? STEEL, 0x34343c, t.gem ?? 0x5ab0ff, t.fleece ?? 0xe4d6bc, 0x808080].forEach((hex, k) => {
     const base = new THREE.Color(hex), ramp = g.createLinearGradient(0, 0, 0, 64);
     ramp.addColorStop(0, css(base.clone().lerp(new THREE.Color(0xfff4e0), 0.3))); ramp.addColorStop(0.4, css(base)); ramp.addColorStop(1, css(base.clone().multiplyScalar(0.22)));
     g.fillStyle = ramp; g.fillRect(k * 8, 0, 8, 64);

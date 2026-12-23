@@ -36,7 +36,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   "Talents" (the building no longer glows: Steve found it looked on fire). Talents aren't on the Character screen at all, and no red dot shows for a point to spend.
   With the first point a card explains talents (once per character, after the ding's other cards): what they do, and that
   they're spent at the class's trainer (named) back in the city, shown as that building from your own city, turning slowly.
-- **Riding** (from **level 40**, once **Apprentice Riding** is bought from the class's trainer for **2 gold**, `MONEY.riding`, a Brown Horse with it): run for **3 s** (moving, not fighting, not hurt) and
+- **Riding** (from **level 40**, once **Apprentice Riding** is bought from the class's trainer for **1 gold 50 silver**, `MONEY.riding`, and a mount from any market): run for **3 s** (moving, not fighting, not hurt) and
   you're instantly on your mount, **60% faster**, or **100%** on a swift one (Mounts, below). You stay up standing still; fighting, any ability, or
   being hurt, puts you straight back on foot (and stopping before you're up starts
   the count again). Nothing else changes its speed (`MOUNT` in tuning.ts). No timer takes it away.
@@ -2633,11 +2633,11 @@ All in `CHEST` (`src/engine/tuning.ts`).
 
 ## Mounts
 
-45 of them, in six kinds (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`), each bought once on the **Mounts** tab at any market and kept for good. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Any class or race may ride any of them.
+46 of them, in six kinds (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`), each bought once on the **Mounts** tab at any market and kept for good. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
 
 | | Needs | A mount costs | Speed |
 |---|---|---|---|
-| **Ordinary** (27) | Apprentice Riding: level 40, 2 gold, a Brown Horse with it | 50 silver | +60% |
+| **Ordinary** (28) | Apprentice Riding: level 40, 1 gold 50 silver | 50 silver | +60% |
 | **Swift** (18) | Journeyman Riding: level 60, 15 gold | 3 gold | +100% |
 
 | Kind | Ordinary | Swift |
@@ -2646,27 +2646,32 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Ram | White, Grey, Brown, Black, Frost | White, Grey, Brown |
 | Sabre | Striped Nightsabre, Spotted Frostsabre, Striped Frostsabre, Bengal Tiger | Frostsabre, Mistsabre, Stormsabre |
 | Mechanostrider | Red, Blue, Green, Unpainted | Green, White, Yellow |
-| Wolf | Timber, Brown, Black, Arctic | Timber, Brown, Grey |
-| Raptor | Violet, Emerald, Mottled Red, Orange | Violet, Olive, Orange |
+| Wolf | Timber, Dire, Brown, Black, Arctic | Timber, Brown, Grey |
+| Raptor | Violet, Emerald, Mottled Red, Turquoise | Blue, Olive, Orange |
 
-The ordinary ones wear a saddle, a cloth and a bridle; the swift ones stand a little taller in plate, barding and gems, in colours of their own. The speed is the mount's, so an ordinary one is still 60% once you can ride swift ones. A character who could already ride has the Brown Horse. The Hunter's or Warlock's pet keeps up with whichever you're on.
+All vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; the table and briefs are `mobs/mount_*/reference-brief.md` on the `models` branch). The swift ones stand a little taller, each kind in armour of its own:
+
+| Kind | Ordinary | Swift |
+|---|---|---|
+| Horse | A fleece-edged saddle on a blue cloth edged with gold | Steel on the face, neck, knees and hooves, bordered cloths, the legs bound |
+| Ram | A green cloth | A jewelled brow plate, and a lapped crest from the horns to the saddle |
+| Sabre | A ragged violet cloth, no bridle | A crested helm, and a great jewelled shield on each shoulder |
+| Mechanostrider | A bare seat on a boxy, bolted hull | Long curved fins and four great exhausts |
+| Wolf | A red seat on a pelt, no bridle | An iron mask, tusks, a spiked collar, bound shins |
+| Raptor | A leather saddle, reins in a loop | A hide mask with a fan of feathers, plates down to the tail, thigh guards |
+
+ The speed is the mount's, so an ordinary one is still 60% once you can ride swift ones. A character who could ride before there was a choice has the Brown Horse. The Hunter's or Warlock's pet keeps up with whichever you're on.
 
 ## Companions
 
 Small creatures that follow you for show (`src/engine/companions.ts`): kept for good by the character, one out at a time, summoned or dismissed under Collections → Companions. They don't fight, can't be hurt and give nothing. The first you get comes out by itself. (Not the Hunter's or Warlock's pet, which can be out beside one.)
 
-All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King, and how WoW gives one out settles how it's got here (`docs/companions.md` has all 163 of theirs):
+All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (`docs/companions.md` has all 163 of theirs), and all are got the same way: 1 kill in 400 of its own mob leaves it, until you have it.
 
-| In WoW | Here | Companions |
-|---|---|---|
-| Sold by a vendor | The market | From levels 1, 4, 8, 12, 16, 20, 24, 28, 32 and 40, for 2, 5, 10, 20, 40, 60, 80, 110, 150 and 250 silver: Bombay Cat, Tree Frog, Crimson Snake, Dun Morrogh Cub, Mullgore Hatchling, Durothar Scorpion, Great Horned Owl, Tirisfell Batling, Teldrasil Sproutling, Mechanopeep |
-| Dropped | A rare drop from its grown kind, 1.2% a kill, in its own zone | Whelps: Crimson Whelpling (The Wetlands), Emerald (Swamp of Sorrow, The Sunken Temple), Azure (Winterspring Vale), Dark (black whelps anywhere). Raptors: Razormaw Hatchling (The Wetlands), Leaping (The Barrens), Deviate (The Wailing Caves), Darting (Dustwallow Mire), Razzashi (Stranglethorne Vale), Ravasaur (Un'Gora Crater), Gundrak (Zul'Drakk). Lower Blackrock Spires: Worg Pup (worgs), Smoulderweb Hatchling (spiders). Sprite Darter Hatchling (faerie dragons anywhere), Disgusting Oozeling (oozes anywhere, 0.4%) |
-| Made by engineers | The same, from Gnomeragan's machines | Lil' Smoky, Crashin' Thrashin' Robot |
-| Fished up, or found inside something | Treasure chests: 5% hold one you haven't got, beside their item | Giant Sewer Rat, Strand Crawler, Magical Crawdad, Toothy, Cobra Hatchling, Frigid Frostling, Proto-Drake Whelp |
-| A gift, or the shop's or card game's | One for each kind of achievement | Murky (level 30), Hippogryph Hatchling (200 places discovered), Gryphon Hatchling (100 quests), Baby Blizzard Bear (10 bosses), Bananas (1,000 kills), Wind Rider Cub (100 camps cleared), Golden Pig (500 items picked up) |
-| The same, the grandest | Completing Nether Rift I, IV, VII and X (a harder one gives the easier ones' too) | Core Hound Pup, Spectral Tiger Cub, Frosty, Netherwhelp |
-
-A rare elite or a boss of the kind is ten times as likely to leave one. None is found twice.
+| From | Companions |
+|---|---|
+| Its mob, wherever it lives | Bombay Cat (panthers), Crimson Snake (adders), Cobra Hatchling (hooded serpents), Strand Crawler (crabs), Magical Crawdad (makrura), Toothy (crocolisks), Disgusting Oozeling (oozes), Sprite Darter Hatchling (faerie dragons), Dark Whelpling (black whelps), Frigid Frostling (ice elementals), Proto-Drake Whelp (protodrakes), Mechanopeep (Cogwing Sentries), Crashin' Thrashin' Robot (Gearspur Crawlers), Giant Sewer Rat (kobolds: no zone has rats), Murky (murlocs), Hippogryph Hatchling (hippogryphs), Gryphon Hatchling (gryphons), Bananas (gorillas), Wind Rider Cub (wyverns), Golden Pig (boars), Core Hound Pup (Cindermane Hounds), Spectral Tiger Cub (tigers) |
+| The same, only in the zone it's named for or WoW has it in | Dun Morrogh Cub (bears), Mullgore Hatchling (striders), Durothar Scorpion (scorpids), Tirisfell Batling (bats), Teldrasil: Great Horned Owl (owls) and Sproutling (treants). Tree Frog (the murlocs of Swamp of Sorrow: no zone has frogs). Whelps: Crimson Whelpling (The Wetlands), Emerald (Swamp of Sorrow, The Sunken Temple), Azure (Winterspring Vale), Frosty (Icecrown), and from black whelps Netherwhelp (Upper Blackrock Spires, till Outland is built). Winterspring Vale: Baby Blizzard Bear (bears). Raptors: Razormaw Hatchling (The Wetlands), Leaping (The Barrens), Deviate (The Wailing Caves), Darting (Dustwallow Mire), Razzashi (Stranglethorne Vale), Ravasaur (Un'Gora Crater), Gundrak (Zul'Drakk). Lower Blackrock Spires: Worg Pup (worgs), Smoulderweb Hatchling (spiders). Gnomeragan: Lil' Smoky (Nullbolt Enforcers) |
 
 ## Enemies
 | Enemy | Health | Hit | Wind-up | XP | Notes |

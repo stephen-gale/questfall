@@ -134,3 +134,8 @@ def shell(part, skin, at, ns, nt, off, thick, pid, g=0.5, rim=None, rimw=1, far=
             if not live(i + da, j + db): fs.append((vert(q[b], r), vert(q[a], r), foot(q[a], r), foot(q[b], r)))
             elif rim is not None and r and edge(i + da, (j + db) % nt if closed else j + db) >= rimw: fs.append((vert(q[b], True), vert(q[a], True), vert(q[a], False), vert(q[b], False)))
     part.add(vs, fs, pids, gs, ws)
+
+def ram_horn(H, s, t):
+    """The middle of a ram's horn (s: its side) at t along it: round once beside the head, then forward and out to a point."""
+    a = math.radians(118 - 330 * min(t, 0.8) / 0.8); r = 0.98 * (1 - 0.18 * t); q = sm((t - 0.62) / 0.38)
+    return H + V((s * (0.34 + 0.5 * sm(t / 0.3) + 0.25 * t + 0.95 * q), 0.4 - 0.05 * t - math.cos(a) * r - 0.75 * q, 0.02 + math.sin(a) * r - 0.05 * q))
