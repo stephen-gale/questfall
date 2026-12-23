@@ -19,6 +19,11 @@ describe('mob list page', () => {
       expect(f.forms[0].Form, f.name).toBe('core');
     }
   });
+  it('lists what the new zones lack, in build order, each with its reason', () => {
+    const need = parseCsv(csv).filter(r => r['Zone need']);
+    expect(new Set(need.map(r => r['Zone need'])).size).toBe(need.length);
+    for (const r of need) expect(r['Zone need why'], r['Mob family']).not.toBe('');
+  });
   it('renders a page', () => {
     const html = renderMobsPage(csv);
     expect(html).toContain('Murloc');

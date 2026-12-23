@@ -1197,6 +1197,7 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 .tip, .itemcard { background: linear-gradient(#10132af2, #070811f2); border: 1px solid #b4b4b4; border-radius: 5px; box-shadow: 0 8px 24px #000c; }
 .itemcard.green { border-color: #b4b4b4; } .itemcard.blue, .itemcard.epic, .itemcard.poor { border-color: #b4b4b4; }
 .itemcard span { color: #fff; }
+.itemcard .setname { color: #ffd100; margin-top: 6px; } .itemcard .setbonus { color: #808080; } .itemcard .setbonus.on { color: #1eff00; }
 
 /* Loading, kept clean (Steve, 2026-12-17): black, where you're going over a bar, in the middle. Opaque, over everything.
    Quiet, not shiny (Steve 2026-12-18 found the bright red in a gold frame garish): a slim bar of dull ember red in a dark

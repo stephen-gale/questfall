@@ -83,7 +83,7 @@ c 4 49,68 49,62
 o 49,56,9,9 goblin|The Goblin Foundry|slagpit
 c 4 49,48 49,44 56,41 62,38
 o 68,40,8,7 buccaneer|Ironclad Cove|jetty
-o 80,34,13,14 corsair|The Iron Deck|wreck
+o 80,34,13,14 buccaneer|The Iron Deck|wreck
 o 70,25,7,6 buccaneer|The Smuggler's Beach|treasure
 c 6 74,40 82,42
 c 6 72,30 80,30
@@ -99,13 +99,13 @@ c 4 66,58 66,60
 c 5 60,57 54,56
 r 46,55,14,9,12 worg|The Courtyard|statue
 c 5 34,50 30,44
-r 28,40,7,6 ghost|The Stables|barn
+r 28,40,7,6 banshee|The Stables|barn
 c 4 26,46 26,50
 r 25,55,6,6 worgen|The Dining Hall
 c 4 31,60 30,64
-r 28,69,5,5 rat|The Kitchens|cauldron
+r 28,69,5,5 worgen|The Kitchens|cauldron
 c 4 22,60 18,62
-r 15,66,7,9,15 ghost|The Banquet Hall|herotomb
+r 15,66,7,9,15 banshee|The Banquet Hall|herotomb
 c 4 10,58 8,62
 r 7,78,5,9,15 zombie|Baron Silverlaine's Chapel|chapel
 c 4 12,86 18,88
@@ -205,9 +205,9 @@ o 50,42,7,7 quilboar|Overlord Ramtusk's Ground|warcamp
 c 5 50,48 48,52
 o 45,55,9,8 earthcaller|The Spirit Thorns|wraithstones
 c 5 40,48 36,46
-o 33,46,7,7 prickling|The Winding Briar
+o 33,46,7,7 earthcaller|The Winding Briar
 c 5 30,40 27,36
-o 27,35,8,7 thornhulk|Agathelos's Wallow|bonepit
+o 27,35,8,7 boar|Agathelos's Wallow|bonepit
 o 39,34,6,5 quilboar|Charlga's Roots
 c 5 33,34 36,34
 c 5 29,51 29,54
@@ -232,9 +232,9 @@ r 44,53,7,6 zombie|The South Plots
 r 27,43,20,14 ghoul|The Forlorn Graveyard|graveyard
 r 32,34,3,3 -|Azshir's Grave
 r 24,52,5,5 minion|The Fallen Champion's Rest|mausoleum
-r 18,35,6,6 ghost|Ironspine's Row
+r 18,35,6,6 banshee|Ironspine's Row
 c 5 10,43 7,43
-o 8,43,6,8 ghost|The Honour's Tomb|herotomb
+o 8,43,6,8 banshee|The Honour's Tomb|herotomb
 boss 7,43
 @scarletlibrary|Scarlet Abbey Library|The Huntsman's Door|crypt|scarlet|SMLibrary|WoW's Scarlet Monastery: Library
 camp 13,8
@@ -448,7 +448,7 @@ c 5 34,18 34,40
 c 5 46,22 38,17
 c 5 47,36 39,41
 r 89,29,7,8 whelp|The Chamber of the Dreamers|dreamgate
-r 89,42,6,5 drake|The Lair of the Green
+r 89,42,6,5 wyrmkin|The Lair of the Green
 c 5 89,35 89,40
 c 5 75,36 84,41
 c 5 75,22 80,18
@@ -456,7 +456,7 @@ r 82,17,5,5 mossflayer|Zolo's Corner|cauldron
 c 5 61,40 61,55
 r 61,58,8,5 trollhexer|Jammal'an's Door|trollaltar
 c 5 69,58 74,58
-r 80,58,7,7 drake|The Shade's Chamber|eggclutch
+r 80,58,7,7 scalebane|The Shade's Chamber|eggclutch
 c 5 53,58 44,60 38,62
 o 22,68,17,15 snake|The Pit of Refuse|sunken
 c 5 22,53 22,46
@@ -562,21 +562,21 @@ r 52,19,10,6 orccaster|Solakar's Watch
 r 52,34,12,6 orc|Goraluk's Forge|forge
 c 5 52,24 52,29
 c 5 62,20 70,20
-r 80,18,10,12 blackdrakonid|The Blackrock Stadium|arena
+r 80,18,10,12 dragonspawn|The Blackrock Stadium|arena
 c 5 80,30 80,34
-r 80,36,8,5 blackdrakonid|Rend's Balcony
-r 95,24,4,12 blackdrakonid|The East Walk
+r 80,36,8,5 wyrmkin|Rend's Balcony
+r 95,24,4,12 dragonspawn|The East Walk
 c 5 90,30 92,30
 c 5 80,40 80,46
 r 80,53,9,7 drakonid|The Furnace|slagpit
 c 5 72,54 60,56
 r 52,57,10,8 worg|The Beast's Lair|bonepit
 c 5 80,59 80,70
-r 78,77,9,7 blackdrakonid|The Hall of Blackhand|statue
+r 78,77,9,7 scalebane|The Hall of Blackhand|statue
 c 5 86,72 92,66
 r 92,62,6,6 blackdrake|The Spire Stair
 c 5 70,80 62,82
-r 48,84,14,9 blackdrakonid|Drakkisath's Hall|dragoncave
+r 48,84,14,9 scalebane|Drakkisath's Hall|dragoncave
 c 5 40,56 28,58
 r 20,60,8,7 orc|The Dragonspire Cells|treasure
 c 5 34,84 26,82
@@ -611,7 +611,7 @@ c 5 95,36 91,42
 r 82,49,10,14 nightelf|The Court of the Highborne|statue
 c 5 73,49 68,49
 r 58,49,11,14 apparition|The Hall of Whispers|starfallruins
-r 58,40,8,5 ghost|The North Gallery|treasure
+r 58,40,8,5 apparition|The North Gallery|treasure
 r 58,59,8,5 apparition|The South Gallery
 c 5 52,36 52,33
 r 52,29,11,5 nightelfdruid|The Athenaeum of Eldre'Thalas|chapel
@@ -666,7 +666,7 @@ c 5 54,70 58,70
 r 63,70,6,6 minion|The Upper Study
 c 5 69,70 70,70
 r 76,70,8,7 necromancer|Gandling's Study|darkspire
-r 76,57,6,6 ghost|Ras's Chapel|mausoleum
+r 76,57,6,6 banshee|Ras's Chapel|mausoleum
 c 5 76,63 76,64
 r 76,84,6,6 whelp|The Hatchery|eggclutch
 c 5 76,77 76,79

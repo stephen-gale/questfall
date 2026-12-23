@@ -2,6 +2,7 @@
 // points; the Achievements screen (Character → Achievements, under the inventory) shows how many of each category are earned,
 // time played at the top, and tapping one not yet earned shows how far along it is. Every achievement reads its progress
 // from the lifetime stats (src/ui/stats.ts), so what was counted before achievements came in counts towards them.
+import { GUARDIAN_IDS } from '../engine/guardians';
 import { BAG, BOSSES, ENEMY_NAMES, type EnemyType } from '../engine/tuning';
 import { ZONES } from '../engine/world';
 import { BIOME_LABEL } from '../engine/names';
@@ -38,7 +39,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'monsters', name: 'Monster Slayer', plural: 'ogres, yetis, harpies and other monsters', types: ['ogre', 'ogremage', 'yeti', 'prickling', 'thornhulk', 'mushnub', 'mushbrute', 'harpy', 'harpycaster'] },
   { id: 'elementals', name: 'Stone and Slime', plural: 'elementals, giants, oozes, tar beasts and moss flayers', types: ['bogbeast', 'tarbeast', 'golemling', 'golem', 'airelemental', 'waterelemental', 'rockelemental', 'giant', 'snowling', 'ooze', 'tarooze', 'spikeooze', 'fencreeper', 'jadeooze'] },
   { id: 'sea', name: 'Tidebreaker', plural: 'naga and creatures of the sea', types: ['naga', 'nagacaster', 'mirefin', 'murloc', 'tideseer', 'finback', 'jawbrute', 'tentacle', 'makrura', 'makrurabrute'] },
-  { id: 'dragonkin', name: 'Dragonslayer', plural: 'dragonkin', types: ['faerie', 'whelp', 'drake', 'drakonid', 'drakonidcaster', 'blackwhelp', 'blackdrake', 'blackdrakonid', 'blackflamecaller'] },
+  { id: 'dragonkin', name: 'Dragonslayer', plural: 'dragonkin', types: ['dragonspawn', 'wyrmkin', 'scalebane', 'faerie', 'whelp', 'drake', 'drakonid', 'drakonidcaster', 'blackwhelp', 'blackdrake', 'blackdrakonid', 'blackflamecaller'] },
   { id: 'moonkin', name: 'Owlbane', plural: 'moonkin', types: ['moonkin', 'moonkincaster', 'owlbeast'] },
   { id: 'ebonpact', name: 'Pactbreaker', plural: 'Ebonpact cultists', types: ['pactwarlock', 'pactenforcer'] },
   { id: 'satyrs', name: 'Horns of the Shadehorn', plural: 'satyrs', types: ['satyr', 'satyrcaster', 'satyrrogue'] },
@@ -60,7 +61,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'golems', name: 'Scrap Dealer', plural: 'harvest golems', types: ['harvestgolem', 'harvestwatcher'] },
   { id: 'dinosaurs', name: 'Extinction Event', plural: 'dinosaurs', types: ['velociraptor', 'trex', 'pterrordax', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'] },
 ];
-export const BOSS_TYPES = [...new Set(Object.values(BOSSES).map(b => b.boss))];
+export const BOSS_TYPES = [...new Set<EnemyType>([...GUARDIAN_IDS, ...Object.values(BOSSES).map(b => b.boss)])];
 /** Every kind of foe that isn't a boss. */
 export const FOES = FAMILIES.flatMap(f => f.types);
 
@@ -105,7 +106,7 @@ function build(): Achievement[] {
   for (const n of [1, 10, 50]) add('loot', `blues${n}`, n === 1 ? 'Something Blue' : n === 10 ? 'Rare Finds' : 'Collector', n === 1 ? 'Pick up a rare (blue) item' : `Pick up ${n} rare (blue) items`, n, p => p.stats.blues);
   // Each bag bought from a merchant (Steve, 2026-12-18), one after another as BAG sells them.
   BAG.bags.forEach((b, i) => add('loot', `bag${i + 1}`, b.name, `Buy a ${b.name} from a merchant`, 1, p => (p.bags ?? 0) > i ? 1 : 0));
-  add('loot', 'blue-set', 'Dressed in Blue', 'Wear rare (blue) armour in all six armour slots', ARMOUR.length, p => ARMOUR.filter(sl => p.worn[sl]?.rarity === 'blue').length);
+  add('loot', 'blue-set', 'Dressed in Blue', 'Wear rare (blue) or better armour in all six armour slots', ARMOUR.length, p => ARMOUR.filter(sl => p.worn[sl]?.rarity === 'blue' || p.worn[sl]?.rarity === 'epic').length);
   return a;
 }
 export const ACHIEVEMENTS = build();

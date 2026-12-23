@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""The rift guardians' coats (docs/guardians.md): a mob's own atlas recoloured for the elite or boss who shares its body.
+
+    node scripts/atlas.mjs <dir> abomination tiger ...     (each mob's atlas out of its GLB, as <dir>/<mob>.webp)
+    python3 scripts/guardian_tints.py <dir> [name ...]     (writes public/models/g-<name>.webp)
+
+Each coat is a list of (which texels, the colours they take): the texels by hue (degrees), saturation and value, their
+shading kept, as a ramp from its darkest to its lightest colour. Colours are read off the Classic in-game pictures
+listed in docs/guardians.md.
+"""
+import sys
+from pathlib import Path
+import numpy as np
+from PIL import Image
+
+OUT = Path(__file__).resolve().parent.parent / 'public' / 'models'
+
+
+def pick(hsv, hue=None, sat=(0, 1), val=(0, 1)):
+    """The texels whose hue lies in `hue` (from, to; may wrap past 360), and saturation and value in their ranges."""
+    h, s, v = hsv
+    m = (s >= sat[0]) & (s <= sat[1]) & (v >= val[0]) & (v <= val[1])
+    if hue:
+        a, b = hue
+        m &= (h >= a) & (h <= b) if a <= b else (h >= a) | (h <= b)
+    return m
+
+
+def ramp(v, stops):
+    """The colour for each brightness `v` (0 to 1), along `stops` (hex, darkest first, evenly spaced)."""
+    c = np.array([[int(x[i:i + 2], 16) for i in (0, 2, 4)] for x in stops], float)
+    at = np.linspace(0, 1, len(c))
+    return np.stack([np.interp(v, at, c[:, k]) for k in range(3)], -1)
+
+
+# name: (the mob whose atlas, [(texels, ramp, brightness gain)])
+COATS = {
+    # Stitches: the abomination in raw pink flesh, no plague green.
+    'stitches': ('abomination', [
+        (dict(hue=(75, 160), sat=(.45, 1)), ['3a0a10', '8a2430', 'c04a54'], .9),
+        (dict(hue=(250, 345), sat=(.03, .35), val=(.25, 1)), ['2a1218', '8a5058', 'd8a09c', 'f2cabd'], 1)]),
+    # King Bangalash: a white tiger, black-striped.
+    'bangalash': ('tiger', [(dict(hue=(5, 45), sat=(.3, 1), val=(.3, 1)), ['20242c', '9aa2ae', 'eef2f8', 'ffffff'], 1.12)]),
+    # Son of Arugal: slate-blue hide, ochre wraps.
+    'arugalson': ('worgen', [
+        (dict(hue=(205, 250), sat=(.2, 1)), ['0a0e16', '2c3c54', '5c7696', '92a8c0'], 1.25),
+        (dict(hue=(255, 300), sat=(.35, 1), val=(0, .55)), ['1c1608', '6a5a24', 'a89240'], 1.7)]),
+    # Fozruk: pale blue-grey stone under bright moss.
+    'fozruk': ('giant', [
+        (dict(sat=(0, .3), val=(.22, 1)), ['2c343c', '66727e', '98a4ae', 'ccd4da'], .95),
+        (dict(hue=(60, 110), sat=(.4, 1)), ['1a2c08', '46701a', '7aa038'], .9)]),
+    # King Mosh: tan and brown, dark back, a yellow-green belly.
+    'mosh': ('trex', [
+        (dict(hue=(345, 28), sat=(.5, 1), val=(.3, 1)), ['140e08', '40301c', '6e5434', '9a7c50'], .85),
+        (dict(hue=(28, 60), sat=(.1, .5), val=(.45, 1)), ['3a3414', '8a7e3a', 'c4b660', 'dcd48a'], .95)]),
+    # Vagash: near-black indigo fur.
+    'vagash': ('yeti', [
+        (dict(hue=(190, 250), val=(0, 1)), ['0a0a14', '23233a', '45456a', '6a6a92'], .62),
+        (dict(sat=(0, .12), val=(.6, 1)), ['0a0a14', '23233a', '45456a', '6a6a92'], .62)]),
+    # Margol: dark olive-grey hide, smoky grey plates.
+    'margol': ('thunderlizard', [
+        (dict(hue=(190, 240), sat=(.15, 1)), ['0c0e0c', '2c322c', '565c4c', '86886c'], 1.1),
+        (dict(hue=(140, 189), sat=(.25, 1)), ['2a3440', '6c7c8c', 'aebccc', 'e2eaf0'], 1)]),
+    # Arikara: scarlet and orange, a golden belly.
+    'arikara': ('windserpent', [
+        (dict(hue=(85, 170), sat=(.3, 1)), ['3a0604', 'b02410', 'f0601c', 'ffc050'], 1.35),
+        (dict(hue=(35, 84), sat=(.2, 1)), ['4a2606', 'c07818', 'f6c04a', 'ffe8a0'], 1.1)]),
+    # Arra'chea: a dark umber-grey kodo.
+    'arrachea': ('kodo', [(dict(hue=(10, 45), sat=(.3, 1)), ['120e0c', '3c322c', '6c5c50', '98867a'], .95)]),
+    # Brumeran: storm-blue hide, pale ice wings.
+    'brumeran': ('chimaera', [
+        (dict(hue=(20, 55), sat=(.5, 1), val=(.45, 1)), ['3a5a74', '86b4c8', 'c8e8e8', 'f0fcf8'], 1),
+        (dict(hue=(340, 19), sat=(.3, 1)), ['0c1a34', '24487c', '4a82b8', '9ccce4'], 1.7),
+        (dict(hue=(200, 260), sat=(.2, 1)), ['0e1c38', '2a5488', '5a98c8', 'b0dcf0'], 1.9)]),
+    # Oakenscowl: red-orange bark, mossed green where the light catches it.
+    'oakenscowl': ('treant', [
+        (dict(hue=(35, 75), sat=(.2, 1), val=(.62, 1)), ['0c2a0c', '1c6420', '3c9c34', '8cd05c'], 1),
+        (dict(hue=(35, 75), sat=(.2, 1)), ['200804', '7a2c10', 'c85a24', 'f0a060'], 1.05)]),
+    # Besseleth: orange and black, a lime mark.
+    'besseleth': ('spider', [
+        (dict(hue=(200, 320), val=(.05, 1)), ['080404', '3a1206', 'c85a12', 'f09030'], 1.5),
+        (dict(hue=(340, 15), sat=(.8, 1), val=(.5, 1)), ['2a4408', '7ab018', 'c0f040'], 1)]),
+    # Murkdeep: bright blue, yellow fins.
+    'murkdeep': ('murloc', [
+        (dict(hue=(75, 190), sat=(.3, 1)), ['0a2a5a', '1c74c0', '3cb8ec', 'a4f0fc'], 1.15),
+        (dict(hue=(345, 74), sat=(.75, 1), val=(.5, 1)), ['7a4a04', 'dc9a14', 'ffd838', 'fff4a0'], 1)]),
+    # Edana Hatetalon: fair skin, red hair, red and gold feathers.
+    'edana': ('harpy', [
+        (dict(hue=(200, 245), sat=(.12, .5), val=(.45, 1)), ['7a4a38', 'c88e70', 'ecc0a0', 'fce0c8'], 1),
+        (dict(hue=(165, 225), sat=(.4, 1)), ['5a1206', 'b83412', 'e8782a', 'f8c860'], 1.05),
+        (dict(hue=(226, 262), sat=(.4, 1)), ['2a0606', '7a1810', 'c03a1c'], 1.2)]),
+}
+
+
+def coat(src, rules):
+    im = Image.open(src)
+    a = np.asarray(im.convert('RGBA')).astype(float)
+    rgb = a[..., :3]
+    mx, mn = rgb.max(-1), rgb.min(-1)
+    d = np.where(mx > mn, mx - mn, 1)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    h = np.where(mx == r, (g - b) / d % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
+    h = np.where(mx > mn, h, 0)
+    hsv = (h, np.where(mx > 0, (mx - mn) / np.maximum(mx, 1), 0), mx / 255)
+    out = rgb.copy()
+    done = np.zeros(mx.shape, bool)
+    for which, stops, gain in rules:
+        m = pick(hsv, **which) & ~done
+        out[m] = ramp(np.clip(hsv[2][m] * gain, 0, 1), stops)
+        done |= m
+    return Image.fromarray(np.dstack([out, a[..., 3]]).round().astype('uint8')).convert('RGB' if im.mode == 'RGB' else 'RGBA')
+
+
+if __name__ == '__main__':
+    folder, names = Path(sys.argv[1]), sys.argv[2:] or list(COATS)
+    for n in names:
+        mob, rules = COATS[n]
+        coat(folder / f'{mob}.webp', rules).save(OUT / f'g-{n}.webp', quality=88, method=6)
+        print(n, (OUT / f'g-{n}.webp').stat().st_size // 1024, 'KB')
