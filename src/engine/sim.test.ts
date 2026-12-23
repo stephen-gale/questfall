@@ -12,7 +12,7 @@ import { CITY_NAME, SETTLEMENT, SIDE_OUT, WALLED, doorOf, inTown } from './town'
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { MAPS } from './maps';
 import { landingPlace, placeAt, placesOf } from './explore';
-import { VARIANTS, ARPG, ATTACKERS, BOUNTY, CAST, OVERLOOK, spellOf, TWIN, LEVELLING, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, BOSSES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
+import { bossIn, VARIANTS, ARPG, ATTACKERS, BOUNTY, CAST, OVERLOOK, spellOf, TWIN, LEVELLING, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, JUNK, MONEY, GHOST, HEARTH, PASSIVE, ZONE_LEVEL, QUEST, CHAIN, RARE, ABILITIES, ABILITY_IDS, AUTO, AWAKEN, CAMP, CORPSE, CHARGE, DEFENCE, ENEMIES, GCD, MOUNT, MOUNT_LEVEL, PLAYER, RAGE, STYLE_LEVEL, SWING, THUNDERCLAP, STEALTH, SPREAD, TICK, WANDER, WEAPON_TYPES, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
 import type { Enemy, GameEvent, Giver, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -1902,15 +1902,16 @@ describe('zones', () => {
 
   it('each zone\'s boss waits in its far room with two of its toughest, only for his own quest, only in his own zone', () => {
     for (const k of ZONES) {
-      const q = QUESTS.find(x => x.kind === 'boss' && x.ground === MAPS[k].look)!;
+      const q = QUESTS.find(x => x.kind === 'boss' && x.in === k) ?? QUESTS.find(x => x.kind === 'boss' && x.ground === MAPS[k].look);
       if (!q || q.off) continue; // (not rebuilt WoW-style yet, so not offered)
       const s = flyTo(take(newGame(1, 7), q.id, 0, k), k).s, z = zone(s.worldSeed);
       s.camps.forEach(c => { c.status = 'cleared'; c.timer = 999; });
       s.player.pos = { ...z.lairs[k]! };
       const r = run(s, 2);
       const boss = r.s.enemies.find(e => e.id === r.s.boss)!;
-      expect(boss.type).toBe(BOSSES[MAPS[k].look].boss);
-      expect(r.s.enemies.filter(e => e.type === BOSSES[MAPS[k].look].escort && e.camp === 0)).toHaveLength(2);
+      const who = bossIn(k, MAPS[k].look);
+      expect(boss.type).toBe(who.boss); expect(zoneQuests(s, k).filter(x => x.kind === 'boss').map(x => x.id)).toEqual([q.id]);
+      expect(r.s.enemies.filter(e => e.type === who.escort && e.camp === 0)).toHaveLength(2);
       expect(Math.hypot(z.lairs[k]!.x - z.start.x, z.lairs[k]!.z - z.start.z)).toBeGreaterThan(100); // (far off)
     }
     const s = take(newGame(1, 7), 'bossCave'); s.player.pos = { ...zone(7).lairs.forest! };

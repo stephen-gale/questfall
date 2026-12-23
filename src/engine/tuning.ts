@@ -1,6 +1,7 @@
 // Every number that shapes how combat feels, in one place. Distances in metres, times in seconds.
 import type { ZoneId } from './maps/data';
 
+import { GUARDIANS, GUARDIAN_IDS, guardianIn, type GuardianId } from './guardians';
 import { CLASS_SKILLS, SKILLS, skillOf, strikes, type SkillId } from './skills';
 
 export const TICK = 1 / 60;
@@ -514,7 +515,7 @@ export const RAGE_ABILITIES: RageAbility[] = ['thunderclap'];
  * level meant for its run level (your level's power keeps pace with the run levels: talents.ts levelPower); one- and
  * two-hit kills are for going back to lower runs. The Chieftain and his guards have twice their old health, and the
  * big hits (Charge, Overpower, Thunderclap, Whirlwind) were raised to match. */
-export type EnemyType = 'sailback' | 'deadfurbolg' | 'frostsaber' | 'blackflamecaller' | 'blackdrakonid' | 'blackdrake' | 'blackwhelp' | 'shadowmage' | 'footpad' | 'jadeooze' | 'fencreeper' | 'plaguehound' | 'trogg' | 'troggcaster' | 'grub' | 'grubdevourer' | 'abomination' | 'abomspewer' | 'imp' | 'infernal' | 'imp' | 'plaguebear' | 'plagueboar' | 'pactwarlock' | 'pactenforcer' | 'chimaera' | 'treant' | 'treantcaster' | 'faerie' | 'shredder' | 'pterrordax' | 'owl' | 'chimaera' | 'nightwing' | 'windserpent' | 'skycoil' | 'deathstalker' | 'vulture' | 'roc' | 'goblincaster' | 'gravewarden' | 'plaguebrewer' | 'necromancer' | 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' | 'skelmage' | 'guard' | 'wolf' | 'hobgoblin' | 'rat' | 'spider' | 'spiderlurker' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'thornhulk' | 'prickling' | 'woodbandit' | 'banditmage' | 'ogre' | 'ogremage' | 'bat'
+export type EnemyType = GuardianId | 'sailback' | 'deadfurbolg' | 'frostsaber' | 'blackflamecaller' | 'blackdrakonid' | 'blackdrake' | 'blackwhelp' | 'shadowmage' | 'footpad' | 'jadeooze' | 'fencreeper' | 'plaguehound' | 'trogg' | 'troggcaster' | 'grub' | 'grubdevourer' | 'abomination' | 'abomspewer' | 'imp' | 'infernal' | 'imp' | 'plaguebear' | 'plagueboar' | 'pactwarlock' | 'pactenforcer' | 'chimaera' | 'treant' | 'treantcaster' | 'faerie' | 'shredder' | 'pterrordax' | 'owl' | 'chimaera' | 'nightwing' | 'windserpent' | 'skycoil' | 'deathstalker' | 'vulture' | 'roc' | 'goblincaster' | 'gravewarden' | 'plaguebrewer' | 'necromancer' | 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' | 'skelmage' | 'guard' | 'wolf' | 'hobgoblin' | 'rat' | 'spider' | 'spiderlurker' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'thornhulk' | 'prickling' | 'woodbandit' | 'banditmage' | 'ogre' | 'ogremage' | 'bat'
   | 'snowling' | 'canyonwolf' | 'silvermane' | 'boar' | 'raider' | 'yeti' | 'sporeking' | 'lich' | 'bogtyrant' | 'sandreaver' | 'rimefiend'
   | 'orc' | 'stag' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'tarooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith'
   | 'whelp' | 'drake' | 'golemling' | 'golem' | 'witch' | 'bull' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'wyrm' | 'hag' | 'thunderhoof' | 'witchdoctor'
@@ -548,7 +549,7 @@ export interface EnemyDef {
   bolt?: { shot: 'lightning'; speed: number; range: number };
 }
 
-export const ENEMIES: Record<EnemyType, EnemyDef> = {
+const MOBS: Record<Exclude<EnemyType, GuardianId>, EnemyDef> = {
   // The carrion grubs (Steve, 2026-12-16; the Plaguelands' fat maggots, parked in the haunted woods till that zone
   // ships): slow crawlers that rear up and lunge with a bite of their mandibles. The Devourer is the bigger, tougher one.
   grub: { hp: 150, radius: 0.42, speed: 2.4, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 1.3, damage: 11, arc: 1.3, poise: false, knockScale: 0.7, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.62, clipTo: 1.2 },
@@ -1060,6 +1061,12 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = {
   guard: { hp: 480, radius: 0.6, speed: 2.4, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.7, reach: 2.0, damage: 18, arc: 1.4, poise: true, knockScale: 0.3, spawn: 1.6, hurt: 0.25, clipAttack: '1H_Melee_Attack_Jump_Chop', clipFrom: 0.15, clipImpact: 0.8, clipTo: 1.33 },
   brute: { hp: 390, radius: 0.6, speed: 2.1, windup: 1.3, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.0, damage: 24, arc: 1.4, poise: true, knockScale: 0.3, spawn: 1.6, hurt: 0.25, clipAttack: '1H_Melee_Attack_Jump_Chop', clipFrom: 0.15, clipImpact: 0.8, clipTo: 1.33 },
 };
+/** Every enemy: the mobs and bosses above, and the guardians (guardians.ts), each his mob's body and blow with numbers of
+ *  his own, as hard to stop as any boss. */
+export const ENEMIES: Record<EnemyType, EnemyDef> = { ...MOBS, ...Object.fromEntries(GUARDIAN_IDS.map(g => {
+  const { base, def } = GUARDIANS[g], { ranged: _shot, bolt: _bolt, ...mob } = MOBS[base];
+  return [g, { ...mob, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, recover: 0.8, cooldown: 1.4, ...def }];
+})) as Record<GuardianId, EnemyDef> };
 
 /** Last Stand's action pace (Steve 2026-12-19: Diablo 3's loop, all about slaying): each camp's slot is a pack of
  *  `pack`; mobs have `hp` of their health and deal `damage` of their damage, and each gives `xp` of its XP (there are
@@ -1163,6 +1170,7 @@ export const spellOf = (t: EnemyType): string | undefined => {
   return own === null ? undefined : own ?? (shot && SPELL_NAMES[shot]);
 };
 export const ENEMY_NAMES: Record<EnemyType, string> = {
+  ...Object.fromEntries(GUARDIAN_IDS.map(g => [g, GUARDIANS[g].name])) as Record<GuardianId, string>,
   sailback: 'Ridgesail Basker',
   deadfurbolg: 'Rotpelt Furbolg',
   frostsaber: 'Icepelt Sabercat',
@@ -1196,12 +1204,14 @@ export const BOSSES: Record<Ground, { boss: EnemyType; escort: EnemyType }> = {
   hinterlands: { boss: 'warlord', escort: 'foresttroll' },
   barrens: { boss: 'thunderhoof', escort: 'centaur' }, // (the starting zone's (plains) is a stand-in till one is built: it has no boss quest)
 };
-export const isBoss = (t: EnemyType) => Object.values(BOSSES).some(b => b.boss === t);
+export const isBoss = (t: EnemyType) => t in GUARDIANS || Object.values(BOSSES).some(b => b.boss === t);
+/** Who waits in a zone's lair: its guardian (guardians.ts), or till he's built the boss of its look. */
+export const bossIn = (zone: string, look: Ground): { boss: EnemyType; escort: EnemyType } => { const g = guardianIn(zone); return g ? { boss: g, escort: GUARDIANS[g].escort } : BOSSES[look]; };
 
 /** How much slower a slowed enemy does everything. */
 export const SLOWED = 0.55;
 /** The enemies with a weapon in hand: they can parry your blows (every enemy can dodge). */
-export const ARMED: EnemyType[] = ['icetroll', 'crusader', 'buccaneer', 'trogg', 'abomination', 'felguard', 'pactenforcer', 'shredder', 'dryad', 'dryadthorn', 'satyrrogue', 'furbolg', 'deathstalker', 'gravewarden', 'nightelf', 'goblin', 'minion', 'brute', 'chieftain', 'guard', 'bandit', 'woodbandit', 'ogre', 'raider', 'hobgoblin', 'sandreaver', 'orc', 'mirefin', 'tribal', 'witchdoctor', 'corsair', 'finback', 'jawbrute', 'drowned', 'redgale', 'naga', 'kobold', 'drakonid', 'ironguard', 'murloc', 'gnoll', 'gnollbrute', 'centaur', 'centaurbrute', 'quilboar', 'tauren', 'troll', 'foresttroll', 'sandtroll', 'gnome', 'radguard', 'footpad', 'blackdrakonid', 'deadfurbolg'];
+export const ARMED: EnemyType[] = ['hogger', 'stitches', 'murkdeep', 'icetroll', 'crusader', 'buccaneer', 'trogg', 'abomination', 'felguard', 'pactenforcer', 'shredder', 'dryad', 'dryadthorn', 'satyrrogue', 'furbolg', 'deathstalker', 'gravewarden', 'nightelf', 'goblin', 'minion', 'brute', 'chieftain', 'guard', 'bandit', 'woodbandit', 'ogre', 'raider', 'hobgoblin', 'sandreaver', 'orc', 'mirefin', 'tribal', 'witchdoctor', 'corsair', 'finback', 'jawbrute', 'drowned', 'redgale', 'naga', 'kobold', 'drakonid', 'ironguard', 'murloc', 'gnoll', 'gnollbrute', 'centaur', 'centaurbrute', 'quilboar', 'tauren', 'troll', 'foresttroll', 'sandtroll', 'gnome', 'radguard', 'footpad', 'blackdrakonid', 'deadfurbolg'];
 
 /** Projectiles: how fast a reflected shot flies back, and how hard it hits. */
 export const SHOT = { reflectSpeed: 20, reflectDamage: 2.5, radius: 0.35, life: 3 };

@@ -80,6 +80,11 @@ export interface Enemy {
   wander?: Vec; // waiting at camp: where it's pacing to
   bolting?: boolean; // this wind-up is for its bolt (EnemyDef.bolt), not a blow
   castT?: number; // casting a spell (CAST): the whole cast, s (its wind-up's length this time); 0 or none when not
+  move?: number; // a guardian's: which of his moves (GuardianMove) this wind-up, strike or recovery is; none for a blow
+  windT?: number; // the move's whole wind-up, s
+  cds?: number[]; // seconds till he can use each of his moves again
+  called?: number; // how many times he has called for help this fight
+  raging?: boolean; // his enrage is on
   lockT?: number; // interrupted: s till it can cast again (it fights in melee meanwhile)
   named?: string; // a Wanted quest's outlaw (QuestDef.outlaw, WANTED): his own name; tougher, at his landmark with a guard
   torch?: true; // holds a lit torch (drawn in his off hand)
@@ -254,6 +259,7 @@ export type GameEvent =
   | { type: 'trap'; pos: Vec; radius: number } // the Archer's Frost Trap springs
   | { type: 'daze'; id: number; pos: Vec } // Concussive Shot slows its target
   | { type: 'bossRises'; id: number; pos: Vec }
+  | { type: 'move'; id: number; move: number; at: 'start' | 'land'; pos: Vec } // a guardian's signature move begins, or lands (a heal, a call and an enrage only land)
   | { type: 'bossDown'; pos: Vec; boss: EnemyType }
   | { type: 'campWoke'; id: number }
   | { type: 'die'; pos: Vec } // you fell (pos: your corpse)

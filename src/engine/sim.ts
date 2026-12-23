@@ -2,10 +2,11 @@
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
 import { rand } from './rng';
 import {
-  ABILITIES, AIM_RANGE, ARMED, ARPG, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, type Ground, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  ABILITIES, AIM_RANGE, ARMED, ARPG, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP,
 } from './tuning';
+import { guardianIn, movesOf } from './guardians';
 import { IDENTITY, SKILL_FALL, SKILLS, skillOf, type GroundDef, type Skill, type SkillId } from './skills';
 import type { CampState, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
@@ -276,7 +277,7 @@ export function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)
   const mobs = zoneMobs(seed), areas = zoneAreas(seed), look = lookOf(k), marks = k === 'town' ? [] : MAPS[k].marks;
   // (A quest's `zones` are looks: Westfall's and Redridge's things are Elwynn's.)
   const has = (q: QuestDef) => (q.zones as string[]).includes(look);
-  const out = QUESTS.filter(q => q.off ? false : q.kind === 'boss' ? q.ground === look
+  const out = QUESTS.filter(q => q.off ? false : q.kind === 'boss' ? (q.in ? q.in === k : q.ground === look && !guardianIn(k)) // (a zone's own guardian in place of its look's boss)
     : q.kind === 'wanted' ? has(q) && marks.some(m => m[1] === q.outlaw!.mark)
     : killQuest(q) ? areas.some(a => a.filter(e => q.from.includes(e)).length >= q.need / q.chance)
     // (Things in the world: in the zones they're found in, round the camps of their mobs if they lie by camps.)
@@ -898,8 +899,8 @@ const fits = (z: ReturnType<typeof zone>, c: Vec, r: number) =>
 
 /** A boss quest's boss rises in his lair (as you come within sight of it), an escort either side, and waits there for
  *  you like a camp. */
-function spawnBoss(s: State, ev: GameEvent[], ground: Ground) {
-  const z = zone(s.worldSeed), { boss, escort } = BOSSES[ground], lair = z.lairs[z.kind]!;
+function spawnBoss(s: State, ev: GameEvent[], q: QuestDef) {
+  const z = zone(s.worldSeed), { boss, escort } = q.in ? bossIn(q.in, 'forest') : BOSSES[q.ground!], lair = z.lairs[z.kind]!;
   let at = { ...lair };
   for (let k = 0; k < 24 && !fits(z, at, ENEMIES[boss].radius); k++) at = { x: lair.x + Math.sin(k * 2.4) * (1 + k * 0.4), z: lair.z + Math.cos(k * 2.4) * (1 + k * 0.4) };
   const d = ENEMIES[boss], level = bossLevel(questLevelOf(s)), hp = Math.round(d.hp * mobScale(level).hp);
@@ -931,7 +932,7 @@ function updateLair(s: State, ev: GameEvent[]) {
   const q = questDef(s, g.quest), lair = zone(s.worldSeed).lairs[hereKind(s)];
   if (!lair) return; // (his ground is another zone)
   const dist = len(sub(lair, s.player.pos));
-  if (s.boss === null) { if (dist < CAMP.wake) spawnBoss(s, ev, q.ground!); return; }
+  if (s.boss === null) { if (dist < CAMP.wake) spawnBoss(s, ev, q); return; }
   const mine = s.enemies.filter(e => e.camp === 0);
   if (dist > CAMP.sleep && mine.some(e => e.id === s.boss) && mine.every(e => e.state === 'idle' || e.state === 'spawn' || e.state === 'home' || e.state === 'dead')) {
     s.enemies = s.enemies.filter(e => e.camp !== 0 || lootable(e)); // (bodies with something in them stay for you)
@@ -2190,6 +2191,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   // A hit interrupts a wind-up, unless the enemy has poise; stuns and staggers keep running. A spell isn't broken off
   // by a hit, only pushed back (CAST).
   if (e.state === 'stunned' || e.state === 'staggered') return;
+  if (e.state === 'windup' && e.move !== undefined) return; // (a guardian's spell isn't pushed back, or quick blows would hold it off for good: interrupt it)
   if (e.state === 'windup' && e.castT) { e.t = Math.min(e.castT, e.t + CAST.pushback); return; }
   if (e.state === 'windup' || e.state === 'strike') return; // (Last Stand: a blow never breaks a wind-up off, or quick swings would hold every mob still)
   e.state = 'hurt'; e.t = d.hurt * (heavy ? 1.6 : 1);
@@ -2207,6 +2209,8 @@ function leapOn(s: State, e: Enemy, ev: GameEvent[]) {
 
 /** Whether an enemy is casting a spell (CAST), for an interrupt to break off. */
 export const casting = (e: Enemy) => e.state === 'windup' && !!e.castT;
+/** What it's casting: a guardian's move by its name, or its kind's spell. */
+export const castName = (e: Enemy) => (e.move !== undefined ? movesOf(e.type)?.[e.move]?.name : undefined) ?? spellOf(e.type);
 /** An interrupt lands: the spell broken off, and the caster locked out of its spells a while (it fights in melee). */
 function interrupt(s: State, e: Enemy, by: AbilityId, ev: GameEvent[]) {
   e.state = 'chase'; e.t = 0; e.castT = 0; e.lockT = (ABILITIES[by as 'pummel'] ?? ABILITIES.pummel).lock;
@@ -2335,7 +2339,7 @@ function bite(s: State, pet: Pet, e: Enemy, ev: GameEvent[]) {
 export const sheltered = (s: State) => { const t = zone(s.worldSeed).town; return !!t && inTown(t, s.player.pos); };
 
 /** Gives up the fight and goes home (WoW's evade): healing as it goes, and whole again when it gets there. */
-function evade(e: Enemy) { e.state = 'home'; e.token = false; e.onPet = false; e.bolting = false; e.fought = undefined; }
+function evade(e: Enemy) { e.called = undefined; e.raging = undefined; e.cds = undefined; e.move = undefined; e.state = 'home'; e.token = false; e.onPet = false; e.bolting = false; e.fought = undefined; }
 
 function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
   const d = ENEMIES[e.type], p = s.player;
@@ -2365,7 +2369,9 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
     }
     e.dots = e.dots.filter(o => o.n > 0);
   }
-  e.t -= TICK * pace; e.cd -= TICK * pace;
+  e.t -= TICK * pace; e.cd -= TICK * pace * (e.raging ? enrageOf(e) : 1);
+  if (e.cds) e.cds = e.cds.map(c => c - TICK * pace);
+  if (e.move !== undefined && e.state !== 'windup' && e.state !== 'strike' && e.state !== 'recover') e.move = undefined; // (broken off, or over)
   if ((e.lockT ?? 0) > 0) e.lockT = Math.max(0, e.lockT! - TICK);
   // A spell broken off (a stun, a stagger, an interrupt, a fall): its cast bar says so.
   if (e.castT && e.state !== 'windup' && e.state !== 'strike' && e.state !== 'recover') { e.castT = 0; if (e.state !== 'dead') ev.push({ type: 'interrupted', id: e.id }); }
@@ -2419,7 +2425,8 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
     }
     case 'hurt': case 'stunned': case 'staggered': if (e.t <= 0) { e.state = 'chase'; e.cd = Math.max(e.cd, 0.3); } break;
     case 'chase': {
-      if (s.phase !== 'fight') { e.state = 'home'; e.token = false; break; }
+      if (s.phase !== 'fight') { evade(e); break; }
+      if (movesOf(e.type) && guardianMoves(s, e, dist - touch, face, !!pet, ev)) break;
       // You've run off (not hurting it) too far from where it was last fought, or from home if it never was: the whole
       // camp gives up and goes back. Kite it, hitting as you go, and it follows (Steve, 2026-12-17).
       const from = e.fought ?? e.home;
@@ -2460,11 +2467,102 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
     case 'windup':
       // Tracks you for most of the wind-up, then commits: that's your moment to dodge or parry.
       if (e.t > d.windup * 0.35) e.facing = turnTo(e.facing, face, 6 * TICK);
-      if (e.t <= 0) { e.state = 'strike'; e.t = d.active; enemyStrike(s, e, ev); }
+      if (e.t <= 0) { e.state = 'strike'; e.t = d.active; if (e.move !== undefined) landMove(s, e, ev); else enemyStrike(s, e, ev); }
       break;
-    case 'strike': if (e.t <= 0) { e.state = 'recover'; e.t = d.recover; } break;
-    case 'recover': if (e.t <= 0) { e.state = 'chase'; let r: number; [r, s.seed] = rand(s.seed); e.cd = Math.max(0.3, d.cooldown - (e.castT ? e.castT - d.windup : 0)) + r * 0.5; e.castT = 0; } break; // (a spell's longer cast comes off its cooldown)
+    case 'strike': if (e.move !== undefined && rushing(s, e, to, dist - touch, ev)) break; if (e.t <= 0) { e.state = 'recover'; e.t = d.recover; } break;
+    case 'recover': if (e.t <= 0) { e.state = 'chase'; let r: number; [r, s.seed] = rand(s.seed); e.cd = Math.max(0.3, d.cooldown - (e.castT ? e.castT - d.windup : 0)) + r * 0.5; e.castT = 0; e.move = undefined; } break; // (a spell's longer cast comes off its cooldown)
   }
+}
+
+/** How hard a mob hits beside others of its kind: a rare elite, an outlaw, a guardian enraged. */
+const might = (e: Enemy) => e.rare ? RARE.damage : e.named ? WANTED.damage : e.raging ? enrageOf(e) : 1;
+const enrageOf = (e: Enemy) => { const m = movesOf(e.type)?.find(m => m.kind === 'enrage'); return m?.kind === 'enrage' ? m.hit : 1; };
+
+/** A guardian's signature moves (guardians.ts), between his blows: whether he began one. `gap`: m between his edge and yours
+ *  (or your pet's, if it has him: he doesn't charge or shoot at it). */
+function guardianMoves(s: State, e: Enemy, gap: number, face: number, pet: boolean, ev: GameEvent[]): boolean {
+  const moves = movesOf(e.type)!, left = e.hp / e.maxHp;
+  e.cds ??= moves.map(m => 'every' in m ? m.every * (m.kind === 'charge' ? 0 : 0.5) : 0); // (the first of each comes sooner than the rest; a charge opens the fight)
+  moves.forEach((m, k) => {
+    if (m.kind === 'enrage' && !e.raging && left < m.below) { e.raging = true; ev.push({ type: 'move', id: e.id, move: k, at: 'land', pos: { ...e.pos } }); }
+    if (m.kind === 'call' && (e.called ?? 0) < m.at.length && left <= m.at[e.called ?? 0]) {
+      e.called = (e.called ?? 0) + 1;
+      ev.push({ type: 'move', id: e.id, move: k, at: 'land', pos: { ...e.pos } });
+      for (let i = 0; i < m.n; i++) callIn(s, e, m.type, face + Math.PI + (i - (m.n - 1) / 2) * 1.2, ev);
+    }
+  });
+  if (e.cd > 0) return false;
+  const k = moves.findIndex((m, k) => 'every' in m && e.cds![k] <= 0 && (m.kind === 'nova' ? gap < m.radius * 0.7
+    : m.kind === 'charge' ? !pet && gap > m.from && gap < 16 && clearRun(s, e.pos, s.player.pos)
+    : m.kind === 'bolt' ? !pet && !e.lockT && gap < 14 : !e.lockT && left < m.below));
+  const m = moves[k];
+  if (!m || !('every' in m)) return false;
+  e.state = 'windup'; e.move = k; e.t = e.windT = m.time; e.facing = face; e.bolting = false; e.cds[k] = m.every;
+  if (m.kind === 'bolt' || m.kind === 'heal') e.castT = m.time; // (a cast bar, to interrupt)
+  ev.push({ type: 'windup', id: e.id }, { type: 'move', id: e.id, move: k, at: 'start', pos: { ...e.pos } });
+  return true;
+}
+
+/** Open ground all the way from `a` to `b`. */
+const clearRun = (s: State, a: Vec, b: Vec) => { const z = zone(s.worldSeed), n = Math.ceil(len(sub(b, a))); for (let k = 1; k < n; k++) if (!standable(z, { x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n })) return false; return true; };
+
+/** One of a guardian's kind runs in to help him, from behind him, already after you. */
+function callIn(s: State, e: Enemy, type: EnemyType, way: number, ev: GameEvent[]) {
+  const z = zone(s.worldSeed), d = ENEMIES[type], level = Math.max(1, e.level - 2), hp = Math.round(d.hp * mobScale(level).hp * HELPER), id = s.nextId++;
+  const at = [6, 4.5, 3, 1.5].map(r => ({ x: e.pos.x + Math.sin(way) * r, z: e.pos.z + Math.cos(way) * r })).find(p => fits(z, p, d.radius)) ?? { ...e.pos };
+  s.enemies.push({ id, type, level, camp: 0, home: { ...e.home }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: way + Math.PI, hp, maxHp: hp,
+    state: 'chase', t: 0, cd: 1, token: false, orbit: id % 2 ? 1 : -1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
+  ev.push({ type: 'spawn', id });
+}
+
+/** A guardian's move lands: the ring round him, the shot let go, the health back; or he's off on his charge. */
+function landMove(s: State, e: Enemy, ev: GameEvent[]) {
+  const m = movesOf(e.type)![e.move!], p = s.player;
+  if (m.kind === 'charge') { e.t = 1.2; return; } // (its blow lands as he reaches you: `rushing`)
+  ev.push({ type: 'enemySwing', id: e.id }, { type: 'move', id: e.id, move: e.move!, at: 'land', pos: { ...e.pos } });
+  if (m.kind === 'heal') e.hp = Math.min(e.maxHp, e.hp + e.maxHp * m.share);
+  if (m.kind === 'bolt') fire(s, { kind: m.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(p.pos, e.pos)), speed: m.speed, damage: m.hit * blowOf(s, e) }, ev);
+  if (m.kind !== 'nova') return;
+  const pet = petUp(s);
+  if (pet && len(sub(pet.pos, e.pos)) <= m.radius + PET_FAMILIES[pet.family].radius) hurtPet(s, pet, e, m.hit, ev);
+  if (len(sub(p.pos, e.pos)) <= m.radius + PLAYER.radius) moveHits(s, e, m.hit, ev);
+}
+/** On his charge: straight at you till he's on you (his blow lands) or out of breath. Whether he's still running. */
+function rushing(s: State, e: Enemy, to: Vec, gap: number, ev: GameEvent[]): boolean {
+  const m = movesOf(e.type)![e.move!];
+  if (m.kind !== 'charge' || e.t <= 0) return false;
+  if (gap < 0.5) {
+    ev.push({ type: 'enemySwing', id: e.id }, { type: 'move', id: e.id, move: e.move!, at: 'land', pos: { ...e.pos } });
+    moveHits(s, e, m.hit, ev); e.t = 0;
+    return false;
+  }
+  const d = norm(to), step = Math.min(gap, RUSH * TICK * (e.slow > 0 ? SLOWED : 1));
+  e.pos = { x: e.pos.x + d.x * step, z: e.pos.z + d.z * step }; e.facing = angleOf(to);
+  return true;
+}
+const HELPER = 0.6; // (a called-in helper's health beside its kind's: they fall fast to skills that hit a crowd)
+const RUSH = 14; // (m/s of a guardian's charge)
+/** What a mob's blow is worth against you, before your armour. */
+const blowOf = (s: State, e: Enemy) => ENEMIES[e.type].damage * mobScale(e.level).damage * might(e) * takenFrom(e.level, s.level);
+/** A guardian's move on you, for `share` of his blow: dodged or blocked as a shot would be, never parried. */
+function moveHits(s: State, e: Enemy, share: number, ev: GameEvent[]) {
+  const p = s.player, m = mods(s);
+  if (p.action.kind === 'charge' || p.invuln > 0 || p.hp <= 0) return;
+  const how = defend(s, false, e.level - s.level);
+  if (how === 'dodge') { ev.push({ type: 'dodge', id: e.id }); return; }
+  const dmg = Math.max(1, Math.round(blowOf(s, e) * share * defence(s, e.level) * m.taken * (how === 'block' ? 1 - m.blockReduce : 1)));
+  p.hp -= absorb(s, dmg, ev); p.calm = 0;
+  if (how !== 'block') p.invuln = PLAYER.hurtInvuln;
+  const away = norm(sub(p.pos, e.pos)); p.vel = { x: p.vel.x + away.x * 5, z: p.vel.z + away.z * 5 };
+  addRage(s, RAGE.hit + RAGE.taken * dmg / p.maxHp);
+  ev.push(how === 'block' ? { type: 'blocked', id: e.id, damage: dmg } : { type: 'hurt', damage: dmg });
+}
+/** A mob's blow (`share` of it) on the Hunter's pet: her armour is its armour. */
+function hurtPet(s: State, pet: Pet, e: Enemy, share: number, ev: GameEvent[]) {
+  const dmg = Math.max(1, Math.round(blowOf(s, e) * share * defence(s, e.level) * PET_FAMILIES[pet.family].taken));
+  pet.hp -= dmg; pet.calm = 0;
+  ev.push({ type: 'petHurt', damage: dmg, by: e.id });
+  if (pet.hp <= 0) petDown(s, pet, ev);
 }
 
 function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
@@ -2478,22 +2576,19 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   if (pet && !shot) {
     const f = PET_FAMILIES[pet.family], to = sub(pet.pos, e.pos);
     if (len(to) > d.reach + f.radius || Math.abs(wrap(angleOf(to) - e.facing)) > d.arc / 2) return;
-    const dmg = Math.max(1, Math.round(d.damage * mobScale(e.level).damage * (e.rare ? RARE.damage : e.named ? WANTED.damage : 1) * takenFrom(e.level, s.level) * defence(s, e.level) * f.taken));
-    pet.hp -= dmg; pet.calm = 0;
-    ev.push({ type: 'petHurt', damage: dmg, by: e.id });
-    if (pet.hp <= 0) petDown(s, pet, ev);
+    hurtPet(s, pet, e, 1, ev);
     return;
   }
   if (shot) {
     // Shoot where you are now (it's up to you to block, parry or step aside).
     e.bolting = false;
-    fire(s, { kind: shot.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(p.pos, e.pos)), speed: shot.speed, damage: d.damage * mobScale(e.level).damage * (e.rare ? RARE.damage : e.named ? WANTED.damage : 1) * takenFrom(e.level, s.level) }, ev);
+    fire(s, { kind: shot.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(p.pos, e.pos)), speed: shot.speed, damage: blowOf(s, e) }, ev);
     return;
   }
   const to = sub(p.pos, e.pos), dist = len(to);
   if (dist > d.reach + PLAYER.radius || Math.abs(wrap(angleOf(to) - e.facing)) > d.arc / 2) return;
   if (p.action.kind === 'charge' || p.invuln > 0) return;
-  const m = mods(s), hit = d.damage * mobScale(e.level).damage * (e.rare ? RARE.damage : e.named ? WANTED.damage : 1) * takenFrom(e.level, s.level) * defence(s, e.level); // (harder from higher-level mobs; armour and damage reduction take some off)
+  const m = mods(s), hit = blowOf(s, e) * defence(s, e.level); // (harder from higher-level mobs; armour and damage reduction take some off)
   // Your hit table: dodge, parry, block (with a shield), or it lands. A parry knocks it off balance for a moment.
   const how = defend(s, true, e.level - s.level);
   if (how === 'dodge') { ev.push({ type: 'dodge', id: e.id }); return; }
