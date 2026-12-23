@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. Rifts aren't built yet:
 till then a guardian is his zone's boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**15 of 66 are in the game.** Of the rest, 16 need only a recolour and a new size, 25 a new outfit on a body we have,
+**33 of 66 are in the game.** Of the rest, 23 need a new outfit on a body we have,
 and 10 a new body.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
@@ -15,42 +15,42 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 |---|---|---|---|---|
 | Elwin Forest | Hogger | Hogger | a body of his own | **In the game**: Rushing Charge, Head Crack, Eating, Summon Minions |
 | Duskwold | Stitches | Stitches | abomination, recoloured and grown | **In the game**: Aura of Rot, Frenzy, Raise the Dead |
-| Westfell | Foe Reaper 4000 | Foe Reaper 4000 | harvest golem, bigger, red and iron | Recolour and resize |
+| Westfell | Foe Reaper 4000 | Foe Reaper 4000 | harvest golem, recoloured and grown | **In the game**: Reaping Whirl, Overdrive, Harvest |
 | Redridge Hills | Gath'Ilzogg | Gath'Ilzog | orc, black plate | New outfit on a body we have |
 | Dun Morrogh | Vagash | Vagosh | yeti, recoloured and grown | **In the game**: Glacial Roar, Charge, Howl |
-| Loch Modain | Ol' Sooty | Old Sooty | bear, black | Recolour and resize |
+| Loch Modain | Ol' Sooty | Old Sooty | bear, recoloured and grown | **In the game**: Rushing Charge, Sundering Swipe, Roar |
 | The Wetlands | Chieftain Nek'rosh | Chieftain Nek'rosk | orc, Dragonmaw armour | New outfit on a body we have |
 | Arathy Highlands | Fozruk | Fozrok | giant, recoloured and grown | **In the game**: Ground Tremor, Trample, Followers |
 | Hillsbrand Foothills | Helcular | Helculer | deathless in a robe | New outfit on a body we have |
 | Alterrac Mountains | Mug'thol | Mug'thul | ogre, the Crown of Will | New outfit on a body we have |
 | The Hinterland | Vile Priestess Hexx | Vile Priestess Hex | forest troll witch doctor, a woman | New outfit on a body we have |
 | Silverpine Wood | Son of Arugal | Son of Arugal | worgen, recoloured and grown | **In the game**: Arugal's Gift, Pounce, Bloodlust, Howl |
-| Tirisfell Glades | Maggot Eye | Maggot-Eye | gnoll, rotting | Recolour and resize |
+| Tirisfell Glades | Maggot Eye | Maggot-Eye | gnoll, recoloured and grown | **In the game**: Curse of Thule, Life Harvest, Rot Hide Pack |
 | West Plaguelands | Araj the Summoner | Araj the Summoner | lich | New body |
 | East Plaguelands | Nathanos Blightcaller | Nathanus Blightcaller | deathless archer | New outfit on a body we have |
-| The Badlands | Zaricotl | Zaricotle | vulture, bigger | Recolour and resize |
+| The Badlands | Zaricotl | Zaricotle | roc, recoloured and grown | **In the game**: Swoop, Wing Buffet, Carrion Call |
 | The Searing Gorges | Margol the Rager | Margul the Rager | thunderlizard, recoloured and grown | **In the game**: Chained Bolt, Thunderclap, Rage, Shaken Loose |
-| The Burning Steppe | Volchan | Volchun | fire giant: the giant in lava | Recolour and resize |
-| Swamp of Sorrow | Somnus | Somnis | green dragonkin | New outfit on a body we have |
+| The Burning Steppe | Volchan | Volchun | giant, recoloured and grown | **In the game**: Fire Nova, Flamecrack, Eruption |
+| Swamp of Sorrow | Somnus | Somnis | dragon, recoloured and grown | **In the game**: Acid Breath, Wing Flap, Dreamers |
 | The Blasted Land | Lord Kazzak | Lord Kazzek | doomguard | New body |
-| Deadwinds Pass | Deadwind Ogre Mage | Deadwind Twinmage | two-headed ogre | Recolour and resize |
+| Deadwinds Pass | Deadwind Ogre Mage | Deadwind Twinmage | two-headed ogre, recoloured and grown | **In the game**: Arcane Blast, Bloodlust, Two-Voiced Bellow |
 | Stranglethorne Vale | King Bangalash | King Bangalesh | tiger, recoloured and grown | **In the game**: Leaping Rush, Mangle, Call of the Pride |
 | Teldrasil | Oakenscowl | Oakscowl | treant, recoloured and grown | **In the game**: Grasping Roots, Regrowth, Awaken |
 | Darkshores | Murkdeep | Murkydeep | murloc, recoloured and grown | **In the game**: Tidal Slam, Mrglglgl! |
-| Ashen Vale | Sharptalon | Sharp Talon | hippogryph, bigger | Recolour and resize |
+| Ashen Vale | Sharptalon | Sharp Talon | hippogryph, recoloured and grown | **In the game**: Swoop, Pierce Armour, Shrill Cry |
 | Stonetalon Peaks | Besseleth | Besselith | spider, recoloured and grown | **In the game**: Venom Sting, Hatch |
 | The Barrens | Warlord Krom'zar | Warlord Krom'zer | orc in heavy plate | New outfit on a body we have |
-| Durothar | Zalazane | Zalazain | troll witch doctor | Recolour and resize |
+| Durothar | Zalazane | Zalazain | troll witch doctor, recoloured and grown | **In the game**: Shrink, Healing Wave, Hexed Trolls |
 | Mullgore | Arra'chea | Arra'cheya | kodo, recoloured and grown | **In the game**: Rushing Charge, Thunderclap, Stampede |
 | The Thousand Needles | Arikara | Arikora | windserpent, recoloured and grown | **In the game**: Lightning Bolt, Enrage, Call of the Winds |
 | Desolance | Lord Azrethoc | Lord Azrethok | doomguard | New body |
 | Ferallas | Edana Hatetalon | Edanna Hatetalon | harpy, recoloured and grown | **In the game**: Chain Lightning, Lightning Cloud, Call the Flock |
-| Dustwallow Mire | Emberstrife | Emberstrive | black dragon | Recolour and resize |
+| Dustwallow Mire | Emberstrife | Emberstrive | dragon, recoloured and grown | **In the game**: Flame Breath, Tail Sweep, Enrage, Hatchlings |
 | Tannaris | Caliph Scorpidsting | Caliph Scorpidstinger | desert bandit chief | New outfit on a body we have |
 | Un'Gora Crater | King Mosh | King Moshu | trex, recoloured and grown | **In the game**: Terrifying Roar, Trample, Enrage, Bellow |
-| Sillithus | Deathclasp | Deathclaspe | scorpid, huge | Recolour and resize |
-| Azhara | Azuregos | Azuregus | blue dragon | Recolour and resize |
-| Fellwood | Lord Banehollow | Lord Banehallow | dreadlord | Recolour and resize |
+| Sillithus | Deathclasp | Deathclaspe | scorpid, recoloured and grown | **In the game**: Knock Away, Poison, From the Sand |
+| Azhara | Azuregos | Azuregus | dragon, recoloured and grown | **In the game**: Manastorm, Frost Breath, Enrage, Wings of Azhara |
+| Fellwood | Lord Banehollow | Lord Banehallow | dreadlord, recoloured and grown | **In the game**: Carrion Swarm, Shadow Shock, Loose the Hounds |
 | Winterspring Vale | Brumeran | Brumeron | chimaera, recoloured and grown | **In the game**: Lightning Breath, Wing Buffet, Enrage, Brood |
 | The Moonglade | Omen | Omen | two-headed hound of fire | New body |
 
@@ -59,7 +59,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Zone | WoW's | Ours | Body | Status |
 |---|---|---|---|---|
 | Ragefire Cavern | Taragaman the Hungerer | Taragamon the Hungerer | felguard, red and heavier | New outfit on a body we have |
-| The Wailing Caves | Mutanus the Devourer | Mutanus the Devourer | murloc, huge, green-black | Recolour and resize |
+| The Wailing Caves | Mutanus the Devourer | Mutanus the Devourer | murloc, recoloured and grown | **In the game**: Thundercrack, Terrify, Devour, Mrrgrglbrgl! |
 | The Dead Mines | Edwin VanCleef | Edwin VanCleeve | bandit captain in red and black, two swords | New outfit on a body we have |
 | Shadefang Keep | Archmage Arugal | Archmage Arugal | mage in a grey robe | New outfit on a body we have |
 | Blackfathom Depths | Aku'mai | Aku'mei | hydra | New body |
@@ -74,15 +74,15 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Uldamon | Archaedas | Archaedus | titan stone keeper | New body |
 | Zul'Farrag | Chief Ukorz Sandscalp | Chief Ukorz Sandscalpe | sand troll chief | New outfit on a body we have |
 | Maraudan | Princess Theradras | Princess Theradris | earth elemental princess | New body |
-| The Sunken Temple | Shade of Eranikus | Shade of Eranicus | green dragon, ghostly | Recolour and resize |
+| The Sunken Temple | Shade of Eranikus | Shade of Eranicus | dragon, recoloured and grown | **In the game**: War Stomp, Acid Breath, Thrash, Out of the Dream |
 | Blackrock Deeps | Emperor Dagran Thaurissan | Emperor Dagran Thaurisson | dark iron dwarf emperor | New outfit on a body we have |
-| Lower Blackrock Spires | Overlord Wyrmthalak | Overlord Wyrmthalek | black dragonspawn | New outfit on a body we have |
+| Lower Blackrock Spires | Overlord Wyrmthalak | Overlord Wyrmthalek | armoured dragonspawn, recoloured and grown | **In the game**: Sweeping Slam, Frenzy, Warders |
 | Upper Blackrock Spires | General Drakkisath | General Drakkisath | black dragonspawn, huge | New outfit on a body we have |
-| Dire Mawl East | Alzzin the Wildshaper | Alzzin the Wildshaper | satyr lord | Recolour and resize |
+| Dire Mawl East | Alzzin the Wildshaper | Alzzin the Wildshaper | satyr, recoloured and grown | **In the game**: Knock Away, Wither, Wild Regeneration, Come, Minions! |
 | Dire Mawl West | Prince Tortheldrin | Prince Tortheldrim | highborne elf prince | New outfit on a body we have |
 | Dire Mawl North | King Gordok | King Gordokk | ogre king | New outfit on a body we have |
 | Scholomanse | Darkmaster Gandling | Darkmaster Gandeling | necromancer in fine robes | New outfit on a body we have |
-| Strathholme Living Side | Balnazzar | Balnazzer | dreadlord, red | Recolour and resize |
+| Strathholme Living Side | Balnazzar | Balnazzer | dreadlord, recoloured and grown | **In the game**: Mind Blast, Psychic Scream, Fury of the Legion, Raise Dead |
 | Strathholme Dead Side | Baron Rivendare | Baron Rivendere | death knight on a dead horse | New body |
 
 ## Adding one
@@ -112,3 +112,21 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Besselith | Besseleth.jpg |
 | Murkydeep | Murkdeep.jpg |
 | Edanna Hatetalon | Edana Hatetalon.jpg |
+| Foe Reaper 4000 | Foe Reaper 4000.jpg; Foe Reaper 4000 BFA.jpg |
+| Old Sooty | Ol' Sooty.jpg |
+| Maggot-Eye | Maggot Eye.jpg |
+| Zaricotle | Zaricotl.jpg; Zaricotl BfA.jpg |
+| Volchun | Volchan.jpg; Volchan new.jpg |
+| Deadwind Twinmage | Deadwind Ogre Mage.jpg |
+| Sharp Talon | Sharptalon.jpg |
+| Zalazain | Zalazane.jpg; Zalazane at His Downfall.jpg; Zalazane2.JPG |
+| Emberstrive | Emberstrife.jpg |
+| Deathclaspe | Deathclasp.jpg |
+| Azuregus | Azuregos2.jpg; Azuregosandspirit.jpg |
+| Lord Banehallow | Lord Banehollow.jpg; Lord Banehollow (Broken Shore).jpg |
+| Mutanus the Devourer | Mutanus the Devourer.jpg |
+| Shade of Eranicus | Shade of Eranikus.jpg |
+| Alzzin the Wildshaper | Alzzin the Wildshaper.jpg |
+| Balnazzer | Balnazzar2.jpg; Balnazzar Legion.jpg |
+| Overlord Wyrmthalek | Wyrmthalak.jpg |
+| Somnis | Somnus.jpg |

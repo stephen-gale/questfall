@@ -140,7 +140,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Flamecrack', look: 'fire', every: 15, time: 1.9, radius: 6.5, hit: 1.2 },
     { kind: 'call', name: 'Eruption', look: 'fire', at: [0.65, 0.35], type: 'golemling', n: 3 }] },
   // Deadwind Pass's ogre mages: they stand off and cast, Bloodlust.
-  twinmage: { zone: 'deadwind', name: 'Deadwind Twinmage', base: 'ogremage', escort: 'ogre', def: { hp: 1200, damage: 25, radius: 1.1, reach: 2.4, windup: 1.3, speed: 2.4, ranged: { shot: 'fireball', speed: 9, range: 8 } }, moves: [
+  twinmage: { zone: 'deadwind', name: 'Deadwind Twinmage', base: 'ogremage', escort: 'ogre', def: { hp: 1200, damage: 25, radius: 1.1, reach: 2.4, windup: 1.3, speed: 2.4, ranged: { shot: 'fireball', speed: 9, range: 5 } }, moves: [
     { kind: 'bolt', name: 'Arcane Blast', look: 'storm', every: 10, time: 2, hit: 1.5, shot: 'shadow', speed: 11 },
     { kind: 'enrage', name: 'Bloodlust', look: 'blood', below: 0.35, hit: 1.3 },
     { kind: 'call', name: 'Two-Voiced Bellow', look: 'blood', at: [0.65, 0.35], type: 'ogre', n: 1 }] },
@@ -150,12 +150,12 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Pierce Armour', look: 'blood', every: 11, time: 1.3, radius: 4, hit: 1.3 },
     { kind: 'call', name: 'Shrill Cry', look: 'storm', at: [0.7, 0.35], type: 'hippogryph', n: 2 }] },
   // Durotar's Zalazane: Healing Wave, Shrink, and the trolls he's hexed.
-  zalazane: { zone: 'durotar', name: 'Zalazain', base: 'trollhexer', escort: 'troll', def: { hp: 1100, damage: 22, radius: 0.8, reach: 2.4, windup: 1.1, speed: 3.0, ranged: { shot: 'hex', speed: 10, range: 8 } }, moves: [
+  zalazane: { zone: 'durotar', name: 'Zalazain', base: 'trollhexer', escort: 'troll', def: { hp: 1100, damage: 22, radius: 0.8, reach: 2.4, windup: 1.1, speed: 3.0, ranged: { shot: 'hex', speed: 10, range: 5 } }, moves: [
     { kind: 'bolt', name: 'Shrink', look: 'venom', every: 10, time: 1.8, hit: 1.3, shot: 'hex', speed: 10 },
     { kind: 'heal', name: 'Healing Wave', look: 'water', every: 25, time: 2.6, below: 0.6, share: 0.06 },
     { kind: 'call', name: 'Hexed Trolls', look: 'venom', at: [0.7, 0.35], type: 'troll', n: 3 }] },
   // Dustwallow's Emberstrife: Flame Breath, Cleave.
-  emberstrife: { zone: 'dustwallow', name: 'Emberstrive', base: 'wyrm', escort: 'blackwhelp', def: { hp: 1500, damage: 31, radius: 1.5, reach: 4.0, windup: 1.5, speed: 2.6 }, moves: [
+  emberstrife: { zone: 'dustwallow', name: 'Emberstrive', base: 'wyrm', escort: 'blackwhelp', def: { hp: 1350, damage: 29, radius: 1.5, reach: 3.6, windup: 1.5, speed: 2.6 }, moves: [
     { kind: 'bolt', name: 'Flame Breath', look: 'fire', every: 9, time: 2, hit: 1.4, shot: 'fireball', speed: 11 },
     { kind: 'nova', name: 'Tail Sweep', look: 'earth', every: 13, time: 1.6, radius: 6, hit: 1 },
     { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.25, hit: 1.25 },
@@ -166,11 +166,11 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'bolt', name: 'Poison', look: 'venom', every: 9, time: 1.8, hit: 1.2, shot: 'hex', speed: 11 },
     { kind: 'call', name: 'From the Sand', look: 'venom', at: [0.7, 0.35], type: 'scorpid', n: 2 }] },
   // Azshara's Azuregos: Manastorm, Frost Breath.
-  azuregos: { zone: 'cove', name: 'Azuregus', base: 'wyrm', escort: 'drake', def: { hp: 1550, damage: 31, radius: 1.5, reach: 4.0, windup: 1.5, speed: 2.6 }, moves: [
+  azuregos: { zone: 'cove', name: 'Azuregus', base: 'wyrm', escort: 'dragonspawn', def: { hp: 1350, damage: 29, radius: 1.5, reach: 3.6, windup: 1.5, speed: 2.6 }, moves: [
     { kind: 'nova', name: 'Manastorm', look: 'frost', every: 12, time: 1.8, radius: 6.5, hit: 1.1 },
     { kind: 'bolt', name: 'Frost Breath', look: 'frost', every: 9, time: 2, hit: 1.4, shot: 'waterbolt', speed: 11 },
     { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.25, hit: 1.25 },
-    { kind: 'call', name: 'Wings of Azhara', look: 'frost', at: [0.6], type: 'drake', n: 2 }] },
+    { kind: 'call', name: 'Wings of Azhara', look: 'frost', at: [0.65, 0.35], type: 'dragonspawn', n: 2 }] },
   // Felwood's Lord Banehollow: Shadow Shock, Carrion Swarm.
   banehollow: { zone: 'felwood', name: 'Lord Banehallow', base: 'dreadlord', escort: 'felhound', def: { hp: 1350, damage: 28, radius: 0.9, reach: 2.9, windup: 1.1, speed: 3.3 }, moves: [
     { kind: 'nova', name: 'Carrion Swarm', look: 'venom', every: 11, time: 1.6, radius: 5.5, hit: 1.1 },
@@ -183,13 +183,13 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'enrage', name: 'Devour', look: 'blood', below: 0.3, hit: 1.3 },
     { kind: 'call', name: 'Mrrgrglbrgl!', look: 'water', at: [0.7, 0.35], type: 'murloc', n: 3 }] },
   // The Sunken Temple's Shade of Eranikus: War Stomp, Acid Breath, Thrash.
-  eranikus: { zone: 'sunkentemple', name: 'Shade of Eranicus', base: 'wyrm', escort: 'whelp', def: { hp: 1500, damage: 31, radius: 1.5, reach: 4.0, windup: 1.5, speed: 2.6 }, moves: [
+  eranikus: { zone: 'sunkentemple', name: 'Shade of Eranicus', base: 'wyrm', escort: 'wyrmkin', def: { hp: 1350, damage: 29, radius: 1.5, reach: 3.6, windup: 1.5, speed: 2.6 }, moves: [
     { kind: 'nova', name: 'War Stomp', look: 'earth', every: 12, time: 1.7, radius: 6, hit: 1 },
     { kind: 'bolt', name: 'Acid Breath', look: 'venom', every: 9, time: 2, hit: 1.4, shot: 'hex', speed: 11 },
     { kind: 'enrage', name: 'Thrash', look: 'blood', below: 0.3, hit: 1.3 },
-    { kind: 'call', name: 'Out of the Dream', look: 'venom', at: [0.65, 0.35], type: 'whelp', n: 3 }] },
+    { kind: 'call', name: 'Out of the Dream', look: 'venom', at: [0.65, 0.35], type: 'dragonspawn', n: 2 }] },
   // Dire Maul's Alzzin the Wildshaper: Knock Away, Wither, Wild Regeneration, his imps.
-  alzzin: { zone: 'diremauleast', name: 'Alzzin the Wildshaper', base: 'satyr', escort: 'satyr', def: { hp: 1300, damage: 27, radius: 0.85, reach: 2.8, windup: 1.0, speed: 3.6 }, moves: [
+  alzzin: { zone: 'diremauleast', name: 'Alzzin the Wildshaper', base: 'satyr', escort: 'satyr', def: { hp: 1300, damage: 24, radius: 0.85, reach: 2.8, windup: 1.0, speed: 3.6 }, moves: [
     { kind: 'nova', name: 'Knock Away', look: 'earth', every: 11, time: 1.3, radius: 4.5, hit: 1.2 },
     { kind: 'bolt', name: 'Wither', look: 'venom', every: 10, time: 1.8, hit: 1.3, shot: 'hex', speed: 11 },
     { kind: 'heal', name: 'Wild Regeneration', look: 'venom', every: 25, time: 2.6, below: 0.5, share: 0.06 },
@@ -201,15 +201,15 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'enrage', name: 'Fury of the Legion', look: 'blood', below: 0.25, hit: 1.3 },
     { kind: 'call', name: 'Raise Dead', look: 'venom', at: [0.65, 0.35], type: 'zombie', n: 3 }] },
   // Lower Blackrock Spire's Overlord Wyrmthalak: Sweeping Slam, his warders at half health, Frenzy.
-  wyrmthalak: { zone: 'lowerblackrock', name: 'Overlord Wyrmthalek', base: 'scalebane', escort: 'dragonspawn', def: { hp: 1450, damage: 30, radius: 1.3, reach: 3.2, windup: 1.25, speed: 2.8 }, moves: [
+  wyrmthalak: { zone: 'lowerblackrock', name: 'Overlord Wyrmthalek', base: 'scalebane', escort: 'dragonspawn', def: { hp: 1350, damage: 28, radius: 1.3, reach: 3.2, windup: 1.25, speed: 2.8 }, moves: [
     { kind: 'nova', name: 'Sweeping Slam', look: 'earth', every: 10, time: 1.5, radius: 5, hit: 1.3 },
     { kind: 'enrage', name: 'Frenzy', look: 'blood', below: 0.3, hit: 1.3 },
     { kind: 'call', name: 'Warders', look: 'fire', at: [0.65, 0.35], type: 'dragonspawn', n: 2 }] },
   // The Swamp of Sorrows' Somnus: Corrosive Acid Breath, Wing Flap.
-  somnus: { zone: 'swamp', name: 'Somnis', base: 'wyrm', escort: 'whelp', def: { hp: 1450, damage: 30, radius: 1.5, reach: 3.9, windup: 1.5, speed: 2.7 }, moves: [
+  somnus: { zone: 'swamp', name: 'Somnis', base: 'wyrm', escort: 'wyrmkin', def: { hp: 1350, damage: 29, radius: 1.5, reach: 3.6, windup: 1.5, speed: 2.7 }, moves: [
     { kind: 'bolt', name: 'Acid Breath', look: 'venom', every: 9, time: 2, hit: 1.4, shot: 'hex', speed: 11 },
     { kind: 'nova', name: 'Wing Flap', look: 'earth', every: 12, time: 1.6, radius: 6, hit: 1 },
-    { kind: 'call', name: 'Dreamers', look: 'venom', at: [0.65, 0.35], type: 'whelp', n: 3 }] },
+    { kind: 'call', name: 'Dreamers', look: 'venom', at: [0.65, 0.35], type: 'dragonspawn', n: 2 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help
