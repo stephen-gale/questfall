@@ -35,7 +35,8 @@ OVER=[(r'^skeletal (trooper|soldier|shocktrooper)$|^spectral (spirit|apparition|
 (r'cresting exile|boiling elemental|toxic horror|muck splash','waterelemental'),(r'severed (druid|sleeper|dreamer)|damned soul|unliving resident|tortured sentinel','banshee'),(r'silithid (?!grub)|^hive.(regal|ashi|zora)','silithid'),(r'flamekin','golemling'),
 (r'blackrock (warlock|sorc|shadowc|summoner)|dragonmaw (shadow|warlock)','orccaster'),(r'rabid thistle bear','plaguebear'),(r'drysnap pincer','makrura'),(r'^bloodtalon|deviate (slayer|stalker)','raptor'),(r'unliving mossflayer|mummified atal|dread weaver|atal.ai corpse','mossflayer'),
 (r'mossflayer cannibal','mosscannibal'),(r'plague ravager|rotting behemoth|decaying horror','abomination'),(r'frayfeather','hippogryph'),(r'rift spawn|entropic beast|entropic horror','voidwalker'),(r'pridewing','gryphon'),(r'twilight runner|swamp jaguar|shadow panther','panther'),(r'cougar|ridge stalker|mountain lion|prowler$(?<!^prowler)','lioness'),
-(r'lost one','trogg'),(r'frostmaul','giant'),(r'wastewander|caliph','bandit'),(r'carrion lurker','grub'),(r'war reaver|war golem','rockelemental')]
+(r'grimtotem','tauren'),(r'^(gorishi|hazzali|centipaar|zukk.ash) (?!egg)','silithid'),(r'gordok mastiff|tracking hound','hyena'),(r'vile familiar','imp'),
+(r'^(raging )?cliff stormer|lightning hide','thunderlizard'),(r'^shadowmage$',None),(r'flamekin','imp'),(r'incendosaur','sailback'),(r'living decay','ooze'),(r'sap beast','jadeooze'),(r'fallenroot shadowstalker','satyr'),(r'^nether (maiden|sister|sorceress)|hederine initiate|mannoroc lasher','succubus'),(r'lost one','trogg'),(r'frostmaul','giant'),(r'wastewander|caliph','bandit'),(r'carrion lurker','grub'),(r'war reaver|war golem','rockelemental')]
 EXTRA={'moonglade':[('moonkin',56,32),('moonkin',60,34),('owl',35,45),('owl',38,40),('stag',52,60),('stag',66,60),('frostsaber',66,42),('frostsaber',69,50),('furbolg',37,70),('furbolg',34,75),('treant',50,75),('treant',57,76),('hippogryph',42,30),('hippogryph',46,34),('dryad',36,56),('satyr',68,66),('satyr',64,72),('faerie',58,24),('faerie',50,28),('spiderlurker',30,60)],
 'deadwind':[('worg',45,45),('worg',50,38),('vulture',55,50),('vulture',42,34),('bat',44,68),('bat',50,64),('spiderlurker',58,62),('spiderlurker',42,55),('ghoul',46,74),('ghoul',40,72),('minion',50,78),('minion',44,78),('gargoyle',42,82),('felhound',58,72)]}
 def kind(name,c,z=''):
@@ -46,7 +47,7 @@ def kind(name,c,z=''):
     if re.search(r'plague ?hound|darkhound',n):return 'plaguehound' if 'plague' in n else 'worg'
     if re.search(r'owlbeast|wildkin',n):return 'owlbeast'
     if 'moonkin' in n:return 'moonkin'
-    if re.search(r'frenzy|shark|cannon|totem|threshadon|trigger|dummy|bruiser$|infantry|argent|worker(?<!(venture co. worker))$|farmer|farmhand|slave$|target|bunny|egg|spell',n) and 'scarlet' not in n and 'venture' not in n and 'gordunni' not in n:return None
+    if re.search(r'frenzy|shark|cannon|\btotem\b|threshadon|trigger|dummy|bruiser$|infantry|argent|worker(?<!(venture co. worker))$|farmer|farmhand|slave$|target|bunny|egg|spell',n) and 'scarlet' not in n and 'venture' not in n and 'gordunni' not in n:return None
     if re.search(r'ooze|slime|sludge|jelly',n) and t in(4,10,1,0,7):return 'ooze'
     if re.search(r'thistleshrub|bloodpetal|treant|lasher|warpwood|irontree|timberling|withervine|shadethicket|corrupted ancient|charred ancient',n) and not 'scorp' in n and t in(4,1,7,10,0):return 'treant' if not re.search('bloodpetal|withervine|thistleshrub',n) else 'fencreeper'
     if t==1:
@@ -65,6 +66,9 @@ def kind(name,c,z=''):
     if t==2:
         if re.search('sprite|faerie|dreaming|darter',n):return 'faerie'
         if re.search('whelp|hatchling|broodling',n):return 'blackwhelp' if z in('burningsteppes','badlands','dustwallow','redridge','ubrs','lbrs') else 'whelp'
+        if re.search('scalebane|boughguard|dragon guard|elite guard|(rage talon|death talon) captain',n):return 'scalebane'
+        if re.search('dragonspawn|firemane scout|tree warder|elder dragonkin|magelord|seether',n):return 'dragonspawn'
+        if re.search('wyrmkin|mageweaver|flamecaller|ash tail|oracle|rage talon flamescale|fire tongue|hatcher',n):return 'wyrmkin'
         if re.search('black|firemane|flamescale|scalding|searing|onyx|wyrmkin|chromatic|rage talon',n) and 'cobalt' not in n:return 'blackdrakonid'
         return 'drake'
     if t==3:return DF.get(f) or first(n,DEM) or 'felguard'

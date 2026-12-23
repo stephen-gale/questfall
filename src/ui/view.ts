@@ -11,7 +11,8 @@ import type { ZoneExit } from '../engine/maps';
 import { bearing, inbound, zoneRect } from '../engine/sim';
 import { ARPG, FLIGHT, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
-import { AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
+import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesOf, type GuardianId, type MoveLook } from '../engine/guardians';
+import { flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
 import { CELL, campFire, cellProps, tarOf, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type ZoneKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import { QUESTS, con, killQuest, type Con } from '../engine/talents';
@@ -25,7 +26,7 @@ import { SkillFx, skillColour } from './skillFx';
 import { updateLight, type Lamp } from './light';
 import { skillOf, type SkillId } from '../engine/skills';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { KODO_COATS, attach, figureOf, flash, loop, makeFigure, makeProp, once, ready, request, runAndScrub, scrub, type Figure, type ModelKey } from './models';
+import { heightOf, KODO_COATS, attach, figureOf, flash, loop, makeFigure, makeProp, once, ready, request, runAndScrub, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
 import type { RaceId } from './races';
 import { Folk, type Contact, type GiverMark } from './folk';
@@ -49,6 +50,7 @@ function clipTime(t: number, windup: number, rest: number, from: number, impact:
 interface EnemyView {
   fig: Figure; type: EnemyType; shadow: THREE.Mesh;
   zone: THREE.Group; zoneFill: THREE.Mesh;
+  nova?: { ring: THREE.Group; fill: THREE.Mesh; move: number }; // a guardian's area move: the ground it will take, filling as it winds up
   stars: THREE.Group; bar: THREE.Group; barFill: THREE.Mesh; lvl: THREE.Mesh; lvlKey: string; quest: THREE.Mesh; debuffs: THREE.Mesh[]; order: Debuff[]; had?: Map<Debuff, number>; // had: how much of each was left last frame, to see one go on
   // debuffs: the icons over the bar, `order` in the order they went on (at most DEBUFFS_SHOWN) // quest: the sword by its level (one of the quest's mobs)
   /** Animation time saved up while it's far off (its animation is stepped less often there). */
@@ -146,12 +148,17 @@ export function enemyFigure(type: EnemyType, coat = 0): Figure {
 /** Which coat an enemy wears, where its kind comes in several (the kodo herds: KODO_COATS): by its camp and its place
  *  in it. A herd's kodos stand in camps side by side, numbered in turn, so stepping 5 of the 6 coats a camp gives each of
  *  them a different one. */
-export const coatOf = (e: Enemy) => e.type === 'kodo' ? (e.camp * 5 + (e.slot ?? e.id)) % KODO_COATS.length : 0;
+export const coatOf = (e: Enemy) => e.type === 'kodo' ? (e.camp * 5 + (e.slot ?? e.id)) % KODO_COATS.length : DRAGONSPAWN.has(e.type) ? COLOURS.indexOf(flight) : 0;
+/** The dragonspawn wear their zone's flight's colours (tuning.ts FLIGHTS): the zone being drawn's, set as it's drawn. */
+const DRAGONSPAWN = new Set<EnemyType>(['dragonspawn', 'wyrmkin', 'scalebane']), COLOURS: Flight[] = ['green', 'red', 'blue', 'black'];
+let flight: Flight = 'green';
+export const setFlight = (zoneKind: string) => { flight = flightOf(zoneKind); };
 /** The model an enemy is drawn with, and how tall if not its own height. */
 export function enemyModel(type: EnemyType, coat = 0): [ModelKey, number?] {
+  if (DRAGONSPAWN.has(type)) return [(coat ? `${type}_${COLOURS[coat]}` : type) as ModelKey];
   if (type === 'kodo') return [KODO_COATS[coat % KODO_COATS.length]];
   return type === 'chieftain' ? ['brute', 3.6] : type === 'guard' ? ['brute', 2.8]
-    : type === 'lich' ? ['skelmage', 4.2] : type === 'wyrm' ? ['blackwyrm', 8.0] : type === 'hag' ? ['witch', 3.6] : type === 'thunderhoof' ? ['bull', 3.4] : type === 'witchdoctor' ? ['tribal', 3.6] : type === 'matriarch' ? ['harpycaster', 3.9] : type === 'tyrantking' ? ['trex', 6.2] : type === 'nightwarden' ? ['nightelf', 3.8] : type === 'warlord' ? ['foresttroll', 3.8] : type === 'jadelord' ? ['satyr', 3.8] : isBoss(type) ? [type as ModelKey, 3.6] : [type as ModelKey];
+    : type === 'lich' ? ['skelmage', 4.2] : type === 'wyrm' ? ['blackwyrm', 8.0] : type === 'hag' ? ['witch', 3.6] : type === 'thunderhoof' ? ['bull', 3.4] : type === 'witchdoctor' ? ['tribal', 3.6] : type === 'matriarch' ? ['harpycaster', 3.9] : type === 'tyrantking' ? ['trex', 6.2] : type === 'nightwarden' ? ['nightelf', 3.8] : type === 'warlord' ? ['foresttroll', 3.8] : type === 'jadelord' ? ['satyr', 3.8] : isBoss(type) && !guardianOf(type) ? [type as ModelKey, 3.6] : [type as ModelKey];
 }
 /** Is an enemy's model in, to draw it? If not, it's asked for (models.ts `request`), and it's drawn once it's in. */
 export function enemyReady(type: EnemyType, coat = 0): boolean {
@@ -160,6 +167,8 @@ export function enemyReady(type: EnemyType, coat = 0): boolean {
   void request([k]);
   return false;
 }
+/** How high over a guardian his bar floats: clear of his head, whatever his size. */
+const bossTop = (t: EnemyType, more = 0) => { const h = guardianOf(t) && heightOf(t as ModelKey); return h ? Math.max(2.2, h * 0.92) + more : undefined; };
 /** The clip an enemy stands about in. */
 export const idleClip = (type: EnemyType) => CLIPS[type].idle;
 /** A pass's way out (n, from its road inside to its mouth). */
@@ -167,7 +176,8 @@ const axes = (e: { at: Vec; land: Vec }) => { const dx = e.at.x - e.land.x, dz =
 /** A zone's light (View.LIGHT, LOOKS): a wild zone its biome's, the city the forest's. */
 const lightOf = (seed: number): DungeonKind => { const z = zone(seed); return z.kind === 'town' ? 'forest' : z.dungeons[0]?.kind ?? 'forest'; };
 
-const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: string; death: string; spawn?: string; walk?: string; runScale: number }> = {
+type Ways = { idle: string; run: string; hurt: string; stun: string; death: string; spawn?: string; walk?: string; runScale: number };
+const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId>, Ways> = {
   grub: { idle: 'Idle', run: 'Crawl', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
   grubdevourer: { idle: 'Idle', run: 'Crawl', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 },
   archer: { idle: 'Idle_Combat', run: 'Running_C', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1 },
@@ -296,6 +306,9 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   birb: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.1 },
   witchdoctor: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.75 },
   drakonid: { idle: '2H_Melee_Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
+  dragonspawn: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
+  wyrmkin: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
+  scalebane: { idle: '2H_Melee_Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.65 },
   blackdrakonid: { idle: '2H_Melee_Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   harpy: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   quilboar: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.05 },
@@ -390,6 +403,10 @@ const CLIPS: Record<EnemyType, { idle: string; run: string; hurt: string; stun: 
   redgale: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.7 },
   brute: { idle: 'Idle_Combat', run: 'Walking_D_Skeletons', hurt: 'Hit_A', stun: 'Block_Hit', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1.2 },
 };
+/** (The guardians move as their kind, slower for their size.) */
+const CLIPS: Record<EnemyType, Ways> = { ...MOB_CLIPS, ...Object.fromEntries(GUARDIAN_IDS.map(g => { const c = MOB_CLIPS[GUARDIANS[g].base]; return [g, { ...c, runScale: c.runScale * 0.75 }]; })) as Record<GuardianId, Ways> };
+/** What colour a guardian's signature moves are, by what they're made of. */
+const MOVE_COLOURS: Record<MoveLook, number> = { earth: 0xd8a860, frost: 0x9fd8ff, fire: 0xff8030, storm: 0xb8a0ff, venom: 0x90e040, blood: 0xff4030, water: 0x50b8f0 };
 
 /** The behind-the-back camera, as WoW zoomed right out (Steve): 15 m back and 8.5 m up, about 25° down, with a wide
  *  lens (`fov`, vertical degrees: held upright a phone's view is narrow, so it's wider than a landscape game's), looking
@@ -857,7 +874,7 @@ export class View {
     const v = id === null ? undefined : this.enemies.get(id);
     this.bang.visible = !!v;
     if (!v) return;
-    const top = isBoss(v.type) ? 4.6 : v.type === 'brute' ? 3.3 : 2.6;
+    const top = bossTop(v.type, 0.9) ?? (isBoss(v.type) ? 4.6 : v.type === 'brute' ? 3.3 : 2.6);
     this.bang.position.set(v.fig.root.position.x, top + 1.05 + Math.sin(this.time * 2.4) * 0.18, v.fig.root.position.z); // (above its health bar)
     (this.bang.material as THREE.SpriteMaterial).color.setHex(now ? 0xffd040 : 0xff2a1c);
     this.bang.scale.setScalar(0.75);
@@ -1066,6 +1083,7 @@ export class View {
 
   private removeEnemy(v: EnemyView) {
     this.scene.remove(v.fig.root, v.shadow, v.zone);
+    if (v.nova) this.scene.remove(v.nova.ring);
     if (v.sparkle) this.scene.remove(v.sparkle);
   }
 
@@ -1100,7 +1118,7 @@ export class View {
     }
     stars.visible = false;
     fig.root.add(stars);
-    stars.position.y = isBoss(e.type) ? 3.7 : e.type === 'brute' ? 2.4 : 1.9;
+    stars.position.y = bossTop(e.type) ?? (isBoss(e.type) ? 3.7 : e.type === 'brute' ? 2.4 : 1.9);
     // A health bar, with its level to the left (coloured as WoW does by how it compares with yours; a skull for 10+
     // above), shown while it's up.
     const bar = new THREE.Group();
@@ -1202,6 +1220,7 @@ export class View {
 
     this.drawPet(prev, cur, alpha, dt, realDt);
     const seen = new Set<number>(), wanted = questWanted(cur);
+    setFlight(zone(cur.worldSeed).kind);
     for (const e of cur.enemies) {
       seen.add(e.id);
       const v = this.enemies.get(e.id) ?? (enemyReady(e.type, coatOf(e)) ? this.addEnemy(e) : null);
@@ -1452,11 +1471,28 @@ export class View {
     });
   }
 
+  /** The ground a guardian's area move will take: a circle round him in its colour, filling up as it comes. */
+  private novaZone(v: EnemyView, e: Enemy, x: number, z: number) {
+    const m = e.state === 'windup' && e.move !== undefined ? movesOf(e.type)?.[e.move] : undefined;
+    if (v.nova) v.nova.ring.visible = m?.kind === 'nova';
+    if (m?.kind !== 'nova') return;
+    if (v.nova?.move !== e.move) {
+      if (v.nova) this.scene.remove(v.nova.ring);
+      const disc = (opacity: number) => { const g = new THREE.CircleGeometry(m.radius, 40); g.rotateX(-Math.PI / 2); return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: MOVE_COLOURS[m.look], transparent: true, opacity, depthWrite: false })); };
+      const ring = new THREE.Group(), fill = disc(0.34);
+      ring.add(disc(0.2), fill); this.scene.add(ring);
+      v.nova = { ring, fill, move: e.move! };
+    }
+    v.nova!.ring.position.set(x, 0.035, z);
+    v.nova!.fill.scale.setScalar(Math.max(0.05, 1 - e.t / (e.windT ?? 1)));
+  }
+
   private animateEnemy(v: EnemyView, e: Enemy, x: number, z: number, dt: number) {
     const c = CLIPS[e.type], d = ENEMIES[e.type], f = v.fig;
     const moved = Math.hypot(x - v.lastPos.x, z - v.lastPos.y) / Math.max(dt, 1e-4);
     v.lastPos.set(x, z);
-    v.zone.visible = e.state === 'windup';
+    v.zone.visible = e.state === 'windup' && e.move === undefined;
+    this.novaZone(v, e, x, z);
     v.stars.visible = e.state === 'stunned' || e.state === 'staggered';
     if (v.stars.visible) v.stars.rotation.y += dt * 6;
     const changed = v.last !== e.state;
@@ -1497,7 +1533,7 @@ export class View {
           v.atk = alts.length && n % 2 ? alts[(n >> 1) % alts.length] : null;
         }
         const k = v.atk ?? { clip: d.clipAttack, from: d.clipFrom, impact: d.clipImpact, to: d.clipTo };
-        const t = e.state === 'windup' ? d.windup - e.t : e.state === 'strike' ? d.windup + (d.active - e.t) : d.windup + d.active + (d.recover - e.t);
+        const t = e.state === 'windup' ? (e.move !== undefined && e.windT ? d.windup * (1 - e.t / e.windT) : d.windup - e.t) : (e.state === 'strike' && e.move !== undefined && e.t > d.active) ? d.windup * 0.9 : e.state === 'strike' ? d.windup + (d.active - e.t) : d.windup + d.active + (d.recover - e.t);
         scrub(f, k.clip, clipTime(t, d.windup, d.active + d.recover, k.from, k.impact, k.to), 0.08);
         if (e.state === 'windup') {
           v.zone.position.set(x, 0.03, z);
@@ -1752,7 +1788,7 @@ export class View {
         case 'shieldUp': { const q = this.player.root.position; this.fx.ring(new THREE.Vector3(q.x, 0.1, q.z), 1.3, 0xffe890, 0.4, 0.3); sfx.equip(); break; }
         case 'shieldHit': if (e.left <= 0) { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.2, q.z), 'Shield broken', 'miss'); } else { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.0, q.z), 'Absorbed', 'miss'); } break;
         case 'throw': sfx.swing(1); break;
-        case 'skill': case 'falling': case 'ground': case 'jump': this.skillFx.event(e, p.pos); break;
+        case 'skill': case 'falling': case 'ground': case 'jump': case 'setBonus': this.skillFx.event(e, p.pos); break;
         case 'ability':
           this.skillFx.event(e, p.pos);
           if (this.cls === 'warlock' && ownMove(this.cls, e.id) === 'rainoffire') { // (and on the ground between them)
@@ -1780,7 +1816,7 @@ export class View {
         case 'chest': {
           // A treasure chest opened: its lid back, a burst of the item's colour, a chime.
           const c = LOOT_COLOURS[e.item.rarity ?? 'green'], at0 = this.chests.opened(c.beam) ?? at(e.pos.x, e.pos.z, 0);
-          if (e.item.rarity === 'blue') sfx.epicDrop(); else sfx.drop();
+          if (e.item.rarity === 'blue' || e.item.rarity === 'epic') sfx.epicDrop(); else sfx.drop();
           sfx.learn(); buzz([15, 25, 30]);
           this.fx.ring(at0.clone().setY(at0.y + 0.05), 1.8, c.trail, 0.6, 0.3);
           this.fx.sparksAt(at0.clone().setY(at0.y + 0.7), new THREE.Vector3(0, 2.2, 0), 26, c.trail);
@@ -1892,6 +1928,25 @@ export class View {
         case 'xp': if (e.quest) { const q = at(e.pos.x, e.pos.z, 1.6); setTimeout(() => this.fx.text(q, `+${e.amount} XP`, 'xpquest'), 350); } else this.fx.text(at(e.pos.x, e.pos.z, -0.5), `+${e.amount} XP`, 'xpgain'); break;
         case 'levelUp': sfx.ding(); buzz([30, 40, 30, 40, 80]); this.fx.levelUp(at(p.pos.x, p.pos.z, 0)); this.cheer = true; break;
         case 'bossRises': sfx.bossRises(); buzz([80, 60, 120]); this.fx.kick(0.6); this.fx.ring(at(e.pos.x, e.pos.z), 3, 0x8a2aff, 1, 0.3); break;
+        case 'move': {
+          // A guardian's signature move: its name over him as it begins (a cast's is on its cast bar), and what it does as it lands.
+          const k = s.enemies.find(x => x.id === e.id), m = k && movesOf(k.type)?.[e.move];
+          if (!k || !m) break;
+          const c = MOVE_COLOURS[m.look], here = at(k.pos.x, k.pos.z);
+          if (e.at === 'start') {
+            sfx.voice(k.type, 'x');
+            if (m.kind === 'nova' || m.kind === 'charge') this.fx.text(here, m.name, 'miss');
+            break;
+          }
+          if (m.kind === 'nova') {
+            sfx.blast(); buzz(45); this.fx.kick(0.5);
+            this.fx.ring(at(k.pos.x, k.pos.z, 0), m.radius, c, 0.55, 0.4); this.fx.scorch(k.pos.x, k.pos.z, m.radius * 0.75, c);
+            if (m.look === 'storm') for (let n = 0; n < 6; n++) { const a = n / 6 * Math.PI * 2; this.fx.bolt(at(k.pos.x, k.pos.z, 2.6), at(k.pos.x + Math.sin(a) * m.radius * 0.8, k.pos.z + Math.cos(a) * m.radius * 0.8, 0.1)); }
+          } else if (m.kind === 'charge') { sfx.blast(); this.fx.kick(0.5); this.fx.ring(at(k.pos.x, k.pos.z, 0), 2.2, c, 0.35, 0.3); }
+          else if (m.kind === 'heal') { this.fx.ring(at(k.pos.x, k.pos.z, 0), 2, 0x80ff70, 0.6, 0.2); this.fx.embers(k.pos.x, k.pos.z, 1.6, 18, 0x80ff70); }
+          else if (m.kind === 'call' || m.kind === 'enrage') { sfx.bossRises(); buzz([40, 40, 60]); this.fx.kick(0.4); this.fx.ring(at(k.pos.x, k.pos.z, 0), 3, c, 0.7, 0.3); this.fx.text(here, m.name, 'miss'); }
+          break;
+        }
         case 'bossDown': this.fx.kick(0.8); this.fx.ring(at(e.pos.x, e.pos.z), 3.5, 0xffd040, 0.9, 0.35); break;
         case 'die': sfx.die(); buzz([60, 40, 120]); break;
       }

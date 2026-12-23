@@ -50,6 +50,22 @@ export function contactOf(zone: string, mark: MarkKind | string): Person {
 /** What each quest's giver says offering it (`tell`) and on its handing in (`done`). Placeholders: {name} (you), {class},
  *  {zone}, {settlement}; an errand's {to} (whom it's for) and {mark} (where they are). */
 export const STORY: Partial<Record<QuestId, [string, string]>> = {
+  // The zones' guardians (guardians.ts).
+  guardian_hogger: ['Every adventurer this side of the river has a story about Hogger, and most of them end with running. He leads the gnolls from his hollow, and he eats what he catches. Finish him, {name}.', 'Hogger? Dead? You\'d better sit down and tell me everything.'],
+  guardian_stitches: ['A patchwork of the dead walks the road at night, and the Watch\'s blades vanish into it. They call it Stitches. It has reached the edge of town twice now. It must not come a third time.', 'So it can be unstitched after all. The Watch will light a candle for you tonight, {name}.'],
+  guardian_bangalash: ['The hunters here speak of one cat only in whispers: King Bangalesh, white as bone and twice the size of any other. No trophy is worth more, and none has cost so many lives.', 'The white king himself! I never thought to see it done. You are the finest hunter in the vale.'],
+  guardian_arugalson: ['The mage in the keep called wolves from another world and named them his children. One hunts far from the walls, stronger than its brothers, and whoever it bites comes back changed. Destroy it.', 'One child fewer for Arugal. May the others follow it.'],
+  guardian_fozruk: ['The ground shakes, the herds scatter, and an hour later Fozrok comes over the hill. A mountain with legs, {name}, and it walks straight through our fences. Bring it down.', 'Rubble! I shall build a wall out of him. Well done.'],
+  guardian_mosh: ['You\'ve seen the devilsaurs. Now picture the one they run from. King Moshu has the crater to himself, and my expedition with it. Put an end to his reign.', 'The king is dead, and I have my crater back. Remarkable work, {name}.'],
+  guardian_vagash: ['A great wendigo, Vagosh, comes down from the caves to take our rams, a whole one at a time. We\'ve lost good dwarves trying to stop him. See that he takes no more.', 'The rams will graze easy tonight. Have a warm seat by the fire, {name}, you\'ve earned it.'],
+  guardian_margol: ['Hear that? That isn\'t thunder, it\'s Margul the Rager. Her horn splits rock and the sky answers her. We can\'t dig while she roams the gorge. Silence her.', 'Quiet at last. You can hear the picks again. Good work, {name}.'],
+  guardian_arikara: ['A vengeful spirit in the shape of a serpent hunts the needles, all flame and lightning. They say Arikora was called up by a wrong that was never put right. It cannot be reasoned with. End it.', 'Then the debt is paid, and the sky is only sky again. Thank you.'],
+  guardian_arrachea: ['There is an old bull kodo on the plains, black as a storm, who has trampled every hunter sent to him. Arra\'cheya is his name. Prove yourself against him, {name}.', 'You faced the black bull and stood your ground. That story will be told for years.'],
+  guardian_brumeran: ['Two heads, one temper. Brumeron nests in the southern snows and burns the supply wagons with lightning. We\'ll starve before spring if he lives.', 'The road is open! I could kiss you, {name}, but the frost would bind us together.'],
+  guardian_oakenscowl: ['The old oak in the hollow was a guardian of these woods, until a foul moss took hold and turned it savage. Nothing can be done for Oakscowl now but to give it rest.', 'It sleeps. The forest will grow something new where it fell. Thank you, {name}.'],
+  guardian_besseleth: ['The peaks are webbed from end to end, and it\'s the work of one brood mother. Besselith is as big as a wagon and never short of children. Burn out the nest at its heart.', 'Brr. I\'ll be shaking webs out of my boots all winter, but it\'s done. Well fought.'],
+  guardian_murkdeep: ['The murlocs keep coming ashore, and one great brute drives them on: Murkydeep. Kill him and the rest will slink back to the shallows.', 'The beach is quiet. You can almost hear the sea again. Thank you, {name}.'],
+  guardian_edana: ['The harpies of the wilds follow a matriarch with a voice like breaking glass and lightning at her fingertips. Edanna Hatetalon has cost me nine scouts. Not a tenth.', 'The flock is scattering already. My scouts owe you their lives, {name}.'],
   // A new character's: the Marshal sends them to their trainer; back in the city, the gate warden sends them on to Goldenshire.
   letter: ['Back from your trainer, {name}? Good. Goldenshire still needs every {class} it can get, and the Marshal will have more work for you. Go out through the gate behind me and follow the road north; it\'s a fair walk, but you\'ll see the country. Or, if your feet are sore, the gryphon master by the south gate will fly you there now that you know the way.', 'Back already, {name}! The Marshal will be glad to see you.'],
   trainer: ['Your trainer in Kingsreach will teach you more, {name}. Go and see them.', ''],
@@ -164,6 +180,7 @@ export const STORY: Partial<Record<QuestId, [string, string]>> = {
   tufts: ['The centaurs ride out and raid any who cross them. Their tail tufts prove the kill.', 'Coarse and thick. Well done.'],
   scales: ['The mirefin have come up out of the bogs, and they raid the settlement at night. Bring me their scales.', 'Slimy. Thank you.'],
   ectoplasm: ['The ghosts drift through the night, wailing for what they\'ve lost. Their ectoplasm can be used to lay them to rest.', 'Cold and glowing. Thank you.'],
+  wyrmtalons: ['Dragonspawn walk these hills on four clawed feet, and speak with the voices of men. Bring me their talons.', 'Each as long as a dagger. I had hoped the tales were wrong.'],
   dragonscales: ['The dragonkin have nested here, and they guard their brood jealously. Bring me their scales, if you dare.', 'Hot to the touch. Well done.'],
   sigils: ['The broodguard drakonids carry sigils of their dragonflight. Bring them to me.', 'Old, old magic. Thank you.'],
   ingots: ['The dark iron dwarves smelt ingots in their forges and fashion weapons for war. Bring me their ingots.', 'Still smouldering. Well done.'],
@@ -267,6 +284,7 @@ export const STORY: Partial<Record<QuestId, [string, string]>> = {
   chiefZombies: ['The dead walk, and they must be burned. Feed the pyre.', 'The pyre burns bright. Thank you.'],
   chiefMurlocs: ['The murlocs have muddied every stream. Clear them out.', 'The streams run clear. Thank you.'],
   chiefDeathless: ['The Deathless keep their watch over the plague. Break it.', 'Their watch is broken. Well done.'],
+  chiefDragonspawn: ['The dragonspawn guard something here, and they let nobody near. Break their ranks.', 'Their line is broken. Whatever they guard, they guard it with fewer.'],
   chiefCentaurs: ['The centaurs ride to war. Meet them.', 'Their charge is broken. Well done.'],
   chiefCragfists: ['The earth elementals have risen in anger. Break the stone.', 'Broken. Well done.'],
   chiefBrinecrests: ['The water elementals rise in the pools. Break the waves.', 'The waves are calm. Thank you.'],

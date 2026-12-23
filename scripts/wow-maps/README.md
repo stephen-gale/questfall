@@ -19,7 +19,7 @@ To change a zone by hand, edit the tables here and run the steps from `build2.py
     cd scripts/wow-maps && python3 build2.py && python3 draw.py && python3 dun.py && python3 pack.py
     python3 view.py <zone>     # look at one
 
-Then `npx vitest run src/engine/maps.test.ts src/engine/landmarks.test.ts`, and look at it in the game.
+Then `npx vitest run src/engine/maps.test.ts`, and look at it in the game.
 
 Sources: zone maps, warcraft.wiki.gg (`WorldMap-<Zone>_c60.jpg`); dungeon maps, the Atlas add-on; spawns, sub-zones and
 chests, pfQuest's and cmangos's Classic tables.

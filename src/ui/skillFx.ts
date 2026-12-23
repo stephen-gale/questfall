@@ -2,6 +2,7 @@
 // the totems, and the flash as each lands, each in its own colour (its button's, ARCHER_GLYPH). What falls is one pair
 // of instanced meshes for all of them and each patch of ground one disc and a rim, so a pack under a storm stays cheap.
 import * as THREE from 'three';
+import { SET_BONUSES } from '../engine/sets';
 import { SKILLS, SKILL_FALL, type Skill, type SkillId } from '../engine/skills';
 import type { GameEvent, State } from '../engine/types';
 import { buzz, sfx, type Missile } from './audio';
@@ -99,6 +100,12 @@ export class SkillFx {
         else this.drop(e.id as SkillId, e.pos, e.radius, 0.5, false);
         break;
       }
+      case 'setBonus': // (the class set's part in a skill: sets.ts)
+        this.fx.ring(v.set(e.pos.x, 0, e.pos.z), e.radius * 0.42, e.colour, 0.5, 0.3);
+        if (e.radius < 2) { this.rise(me, 0x90ff80); break; }
+        for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, x = Math.sin(a) * e.radius * 0.8, z = Math.cos(a) * e.radius * 0.8; if (e.pull) { if (k % 2) this.fx.streak(new THREE.Vector3(e.pos.x + x, 0.8, e.pos.z + z), new THREE.Vector3(e.pos.x + x * 0.2, 0.8, e.pos.z + z * 0.2), e.colour); } else this.fx.sparksAt(v.set(e.pos.x + x, 0.4, e.pos.z + z), UP, 2, e.colour); }
+        this.fx.embers(e.pos.x, e.pos.z, e.radius * 0.8, 10, e.colour); this.fx.kick(0.3); buzz(22);
+        break;
       case 'jump': this.fx.streak(v.set(e.from.x, 1, e.from.z), new THREE.Vector3(e.to.x, 1, e.to.z), 0x90ff50); break;
       case 'skill': {
         const k = look(e.id), colour = skillColour(e.id), big = (k.damage ?? 0) >= 2 || e.id === 'heroicleap', sound = LANDS[e.id];
@@ -129,8 +136,8 @@ export class SkillFx {
     }
   }
 
-  private patch(id: string, radius: number): Patch {
-    const colour = skillColour(id), group = new THREE.Group(), burn = burnMat(), o = new THREE.Mesh(this.patchGeo, burn);
+  private patch(id: string, radius: number, colour = skillColour(id)): Patch {
+    const group = new THREE.Group(), burn = burnMat(), o = new THREE.Mesh(this.patchGeo, burn);
     tint(burn, colour); burn.uniforms.a.value = 0; o.position.y = 0.05; o.scale.setScalar(radius); o.renderOrder = 1; group.add(o);
     if (TOTEMS.includes(id)) void propGroup('lm_totem').then(m => { m.scale.setScalar(0.42); group.add(m); });
     this.scene.add(group);
@@ -147,9 +154,9 @@ export class SkillFx {
     // The ground each leaves, till its last tick (what goes about with you has none: its blades show it).
     for (const o of this.patches.values()) o.seen = false;
     for (const g of s.grounds ?? []) {
-      if (g.land || g.follow) continue;
+      if (g.land || g.follow || g.set) continue;
       let o = this.patches.get(g.key);
-      if (!o) this.patches.set(g.key, o = this.patch(g.id, g.radius));
+      if (!o) this.patches.set(g.key, o = this.patch(g.id, g.radius, SET_BONUSES[s.cls].find(b => b.skill === g.id && b.ground)?.colour));
       o.seen = true; o.at.set(g.pos.x, 0, g.pos.z);
       const a = o.burn.uniforms.a; a.value += ((TOTEMS.includes(g.id) ? 0.4 : 0.9) - a.value) * Math.min(1, dt * 8);
       if (Math.random() < dt * 9) this.fx.embers(g.pos.x, g.pos.z, g.radius * 0.9, 1, o.colour);

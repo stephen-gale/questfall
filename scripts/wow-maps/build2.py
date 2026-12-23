@@ -4,6 +4,8 @@ import math,heapq
 MR=json.load(open(W+'markr.json'));T=json.load(open(W+'types.json'))
 NAMES=T['names']
 OPP={'n':'s','s':'n','e':'w','w':'e'}
+# where a zone's guardian waits, if not the far end of it (squares; the nearest clear ground is taken): Hogger by his Hollow
+LAIR={'elwynn':(24,108)}
 WOODY={'plains','haunted','jungle','moonwood','felwood','forest'}
 WATERK={'murloc','naga','makrura','crab','turtle','crocolisk','waterelemental'}
 LONERS={'stag','kodo','strider','bear','boar','wolf','vulture','owl','crab','turtle','crocolisk','tiger','raptor','panther','lioness','hyena','canyonwolf','gorilla','thunderlizard','frostsaber','spiderlurker','snake','basilisk','bat','plaguehound','plaguebear','windserpent','scorpid','velociraptor','pterrordax','hippogryph','chimaera','ooze','sailback','fencreeper','worg'}
@@ -198,6 +200,7 @@ def finish(z,b,hs,ch,exits,npock=None,indoor=False,settR=9):
     return out
 def zone_(z):
     b=build(z);X,Y=b['X'],b['Y']
+    if z in LAIR:b['lair']=LAIR[z]
     hs=[(X(h[0]),Y(h[1]))+h[2:] for h in hostiles(z)];ch=[(X(c[0]),Y(c[1]),c[2]) for c in chests(z)]
     ex=[(t,s,X(p[0]),Y(p[1])) for t,s,p in PASS[z]]
     if z=='elwynn':ex.append(('town','w',X(32.5),Y(49)))
