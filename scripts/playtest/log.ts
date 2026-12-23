@@ -1,6 +1,7 @@
 // The playtest's log. `due`: only what has changed since it was last tested. `add <check> <results.jsonl ...>`: write results in.
 import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { QUESTS } from '../../src/engine/talents';
 import { CHECKS, NAMES, SHARED, sharedPrint } from './prints';
 
 type Row = { print: string; day: string; commit: string; runs: number; found?: string };
@@ -42,4 +43,5 @@ if (cmd === 'due') {
   writeFileSync(FILE, `{\n  "checks": {\n${Object.keys(CHECKS).filter(c => log.checks[c]).map(c => `    "${c}": ${table(log.checks[c])}`).join(',\n')}\n  },\n  "shared": ${JSON.stringify(log.shared)}\n}\n`);
   console.log(`${check}: ${Object.keys(to).length} logged`);
 } else if (cmd === 'prints') console.log(JSON.stringify(Object.fromEntries(Object.entries(CHECKS).map(([c, { by, print }]) => [c, Object.fromEntries(NAMES[by].map(k => [k, print(k)]))]))));
+else if (cmd === 'bosses') console.log(JSON.stringify(Object.fromEntries(NAMES.zone.map(k => [k, QUESTS.find(q => q.kind === 'boss' && q.in === k)?.id])))); // (for screen.cjs)
 else console.log('due [check] | add <check> <results.jsonl ...> | prints');

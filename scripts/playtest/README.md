@@ -20,7 +20,7 @@ the log with the change:
 | `screen` | a zone in a browser: every kind of mob, landmark and the guardian; errors and missing files | `node screen.cjs`; `Z=` |
 | `buttons` | a class's buttons pressed in a browser | `node screen.cjs`; `CLS=` |
 
-- `PART=0/4` to `3/4` splits any of them; `OUT=` is the results file. The browser ones play `dist/` (`npx vite build` first).
+- `PART=0/4` to `3/4` splits any of them; `OUT=` is the results file. The browser ones play `dist/` (`npx vite build` first, and `playtest:build`).
 - `memory.cjs` prints what the page holds as it goes from zone to zone: it should level off.
 - "Shared code changed" means `sim.ts` or the view changed, which no zone or class owns: test what the change touches, or three zones with every class.
 - One seed is luck: three or more (`SEED=`) before calling a fight too hard. Don't run browsers beside the plays.
