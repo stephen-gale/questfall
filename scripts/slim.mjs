@@ -5,7 +5,8 @@
 // Bones, clips and materials aren't touched. A model that's light enough, or slimmed already (marked in its extras), is
 // left alone, so it can be run again.
 //
-//   node scripts/slim.mjs [--check] [files or dirs ...]   (default: public/models; --check only says what it would do)
+//   node scripts/slim.mjs [--check] [--deep] [files or dirs ...]   (default: public/models; --check only says what it would do;
+//   --deep, for one still over: its glowing and small parts are slimmed too, slimmed already or not: look at it after)
 //
 // The heroes, townsfolk, mounts and gryphon (seen close, or worn by the player) are skipped. Run it on a new mob after
 // building it. The full models stay on the `models` branch.
@@ -32,13 +33,13 @@ function slim(prim, share) {
   const A = new Float32Array(n * stride), W = extra.flatMap(([a, w]) => Array(a.getElementSize()).fill(w));
   for (let i = 0, e = []; i < n; i++) { let o = i * stride; for (const [a] of extra) { a.getElement(i, e); for (let c = 0; c < a.getElementSize(); c++) A[o++] = e[c]; } }
   const idx = new Uint32Array(prim.getIndices().getArray()), goal = Math.max(36, Math.floor(idx.length * share / 3) * 3);
-  const [out] = MeshoptSimplifier.simplifyWithAttributes(idx, P, 3, A, stride, W, null, goal, ERROR);
+  const [out] = MeshoptSimplifier.simplifyWithAttributes(idx, P, 3, A, stride, W, null, goal, deep ? 0.05 : ERROR);
   if (out.length < idx.length) { prim.getIndices().setArray(n > 65535 ? out : new Uint16Array(out)); compactPrimitive(prim); }
 }
 
 await MeshoptDecoder.ready; await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
-const args = process.argv.slice(2), check = args.includes('--check'), targets = args.filter(a => a !== '--check');
+const args = process.argv.slice(2), check = args.includes('--check'), deep = args.includes('--deep'), targets = args.filter(a => !a.startsWith('--'));
 const files = (targets.length ? targets : ['public/models']).flatMap(t => statSync(t).isDirectory() ? readdirSync(t).filter(f => f.endsWith('.glb')).map(f => join(t, f)) : [t]);
 let before = 0, after = 0;
 for (const f of files) {
@@ -46,10 +47,10 @@ for (const f of files) {
   if (SKIP.test(key)) continue;
   const doc = await io.read(f), root = doc.getRoot(), prims = () => root.listMeshes().flatMap(m => m.listPrimitives()).filter(p => p.getMode() === 4 && !p.listTargets().length);
   const was = prims().reduce((s, p) => s + triangles(p), 0);
-  if (was <= TARGET * 1.1 || root.getExtras().slimmed) continue;
+  if (was <= TARGET * 1.1 || root.getExtras().slimmed && !deep) continue;
   await doc.transform(weld());
   // (Small parts and glowing ones, eyes among them, are left whole: slimmed, a glowing eye sinks into its socket.)
-  const whole = p => triangles(p) < 250 || /_glow$/.test(p.getMaterial()?.getName() ?? ''), kept = prims().filter(whole).reduce((s, p) => s + triangles(p), 0);
+  const whole = p => !deep && (triangles(p) < 250 || /_glow$/.test(p.getMaterial()?.getName() ?? '')), kept = prims().filter(whole).reduce((s, p) => s + triangles(p), 0);
   for (const p of prims()) if (!whole(p)) slim(p, Math.max(0.2, (TARGET - kept) / (was - kept)));
   const now = prims().reduce((s, p) => s + triangles(p), 0), size = statSync(f).size;
   root.setExtras({ ...root.getExtras(), slimmed: true });

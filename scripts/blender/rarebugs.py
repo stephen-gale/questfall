@@ -52,7 +52,7 @@ def furry(a, b, r, bone, rings, L):
     d = (b - a).normalized(); u, w = K.frame(d)
     for i in range(rings):
         t = (i + .15) / rings
-        for k in range(7): q = math.tau * (k + .5 * (i % 2)) / 7; o = u * math.cos(q) + w * math.sin(q); K.tongue(legs, a.lerp(b, t) + o * r * .75, d + o * .2, L * 1.25, r * .62, HAIR, bone, bend=d, bendk=.5, sides=5, rings=4, flat=.5, profile=lambda t: 1 - t ** 1.8)
+        for k in range(7): q = math.tau * (k + .5 * (i % 2)) / 7; o = u * math.cos(q) + w * math.sin(q); K.tongue(legs, a.lerp(b, t) + o * r * .75, d + o * .2, L * 1.25, r * .62, HAIR, bone, bend=d, bendk=.5, sides=3, rings=3, flat=.6, profile=lambda t: 1.08 - t ** 1.8) # (hundreds of them: as few triangles as show)
 
 C = V((0, .3, .95))
 if TAR:
@@ -73,7 +73,7 @@ if TAR:
             if loc: K.ellipsoid(bits, loc, (r, r, r), EYE, 'Head', seg=8, rings=6, g=1)
     for i in range(26):
         x, y = R.uniform(-1, 1), R.uniform(-.9, 1); q = V((x, y, 1.3)).normalized(); loc, m = K.hit(bt, V((0, 1.3, 1.35)) + q * 2, -q)
-        if loc: K.tongue(bits, loc - m * .04, m * .35 + V((0, 1, .1)), .34, .07, HAIR, 'Abdomen', bend=V((0, .5, -1)), bendk=.5, sides=5, rings=4, flat=.6)
+        if loc: K.tongue(bits, loc - m * .04, m * .35 + V((0, 1, .1)), .34, .07, HAIR, 'Abdomen', bend=V((0, .5, -1)), bendk=.5, sides=3, rings=3, flat=.6)
 if BON:
     mb, o = K.family('body', .05); B(mb, V((0, 1.15, 1.45)), .72, .95, 1.2, .95); B(mb, V((0, 1.75, 1.3)), .4, .9, 1.2, .9); body = K.to_mesh(o, 'abdomen', .04, .16); K.rigid(body, 'Abdomen'); bt = K.surface([body])
     for a in body.data.attributes['pid'].data: a.value = HUMP
