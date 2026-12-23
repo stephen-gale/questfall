@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { petOut, fitCamps, mixOf, boardAt, boardZones, bountyZones, tracked, packSize, questWay, awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverHere, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
+import { petOut, fitCamps, fixCounts, mixOf, boardAt, boardZones, bountyZones, tracked, packSize, questWay, awayAt, baseOf, questLevelOf, questTier, hereKind as hereKindOf, canLoot, exploredIn, freshQuest, zoneQuests, cycleTargets, flights, giverAt, giverHere, giverXp, mobAvoid, questsOn, questsIn, questXpOf, outgrownCut, townOf, homeTown, carryOver, newGame as freshGame, nextZone, trainerOf, objective, objectives, questDef, setStyle, step, zoneLock, zoneOpen } from './sim';
 /** A game whose character has found every flight master (most tests fly about; flight paths have their own test). */
 /** A level from when the cap was 30, on today's scale for what unlocks at it (2L − 2: Rend 6 → 10). */
 const lv = (old: number) => (old <= 1 ? 1 : 2 * old - 2);
@@ -1149,6 +1149,34 @@ describe('a run', () => {
     expect(questDef(s, 'tails').need).toBe(6); s.level = 4; expect(questDef(s, 'tails').need).toBe(9); s.level = 10; expect(questDef(s, 'tails').need).toBe(10);
     s.level = 1; expect(questDef(s, 'chiefGorillas').need).toBe(9); s.level = 6; expect(questDef(s, 'chiefGorillas').need).toBe(10);
     s.bounty = true; s.level = 6; expect(questDef(s, 'chiefGorillas').need).toBe(15); s.level = 10; expect(questDef(s, 'chiefGorillas').need).toBe(20); expect(questDef(s, 'dreadsignets').need).toBe(6);
+  });
+
+  it('mobs that stand alone are asked for by half', () => {
+    const s = arena(); s.bounty = true;
+    for (const [level, slay, collect] of [[1, 5, 3], [4, 6, 5], [6, 8, 6], [10, 10, 6]]) {
+      s.level = level; // (half of QUEST.ramp's 9, 12, 15, 20 and 6, 9, 12)
+      expect(questDef(s, 'chiefCrabs').need).toBe(slay); expect(questDef(s, 'crabclaws').need).toBe(collect);
+    }
+    expect(questDef(s, 'dinohides').need).toBe(6); // (four herds and the packs of devilsaurs)
+    expect(questDef(s, 'chiefWolves').need).toBe(20);
+  });
+
+  it('a quest keeps the count it was taken at, whatever level you reach', () => {
+    let s = newGame(7, zoneSeed(7, 'town'), { level: 5, xp: 0, bounty: true }); const at = boardAt(s)!;
+    s.player.pos = { x: at.x, z: at.z + 2 };
+    s = run(s, 1, { board: 'town' }).s;
+    const g = s.givers.map(g => questDef(s, g.quest).need);
+    expect(s.givers.every(x => x.status === 'taken' && x.need !== undefined)).toBe(true);
+    s.level = 30;
+    expect(s.givers.map(x => questDef(s, x.quest).need)).toEqual(g);
+  });
+
+  it('a quest held in an older save is fixed at its count now, and done if that is met', () => {
+    const s = arena(); s.bounty = true; s.level = 5;
+    s.givers = [{ quest: 'chiefCrabs', have: 8, status: 'taken', where: 'cove' }, { quest: 'chiefWolves', have: 2, status: 'taken', where: 'forest' }];
+    fixCounts(s); s.level = 12;
+    expect(s.givers[0]).toMatchObject({ status: 'done', have: 6, need: 6 });
+    expect(s.givers[1]).toMatchObject({ status: 'taken', have: 2, need: 12 }); expect(questDef(s, 'chiefWolves').need).toBe(12);
   });
 
   it('a slay quest counts its kills and finishes on the last, with no boss', () => {
