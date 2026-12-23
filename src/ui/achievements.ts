@@ -2,6 +2,7 @@
 // points; the Achievements screen (Character → Achievements, under the inventory) shows how many of each category are earned,
 // time played at the top, and tapping one not yet earned shows how far along it is. Every achievement reads its progress
 // from the lifetime stats (src/ui/stats.ts), so what was counted before achievements came in counts towards them.
+import { GUARDIAN_IDS } from '../engine/guardians';
 import { BAG, BOSSES, ENEMY_NAMES, type EnemyType } from '../engine/tuning';
 import { ZONES } from '../engine/world';
 import { BIOME_LABEL } from '../engine/names';
@@ -60,7 +61,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'golems', name: 'Scrap Dealer', plural: 'harvest golems', types: ['harvestgolem', 'harvestwatcher'] },
   { id: 'dinosaurs', name: 'Extinction Event', plural: 'dinosaurs', types: ['velociraptor', 'trex', 'pterrordax', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'] },
 ];
-export const BOSS_TYPES = [...new Set(Object.values(BOSSES).map(b => b.boss))];
+export const BOSS_TYPES = [...new Set<EnemyType>([...GUARDIAN_IDS, ...Object.values(BOSSES).map(b => b.boss)])];
 /** Every kind of foe that isn't a boss. */
 export const FOES = FAMILIES.flatMap(f => f.types);
 

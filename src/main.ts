@@ -13,7 +13,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 import { MAX_LEVEL, abilityFigure, withRank, rankGain, MOB, con, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { fitCamps, fixCounts, boardAt, bountiesReady, isErrand, bountyZones, tidyBounties, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
+import { fitCamps, fixCounts, boardAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { lookOf } from './engine/maps';
@@ -22,7 +22,8 @@ import { MARK_NAMES } from './engine/landmarks';
 import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
-import { RANK, BAG, BOUNTY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, spellOf, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { GUARDIANS } from './engine/guardians';
+import { RANK, BAG, BOUNTY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
@@ -724,7 +725,7 @@ async function start() {
   let acc = 0, hitstop = 0, slowmo = 0, paused = true;
   /** The last boss slain, and a boss's name with its article ("The Chieftain", "The Lich"). */
   let lastBoss: EnemyType = 'chieftain';
-  const bossName = (b: EnemyType) => (ENEMY_NAMES[b].startsWith('The ') ? ENEMY_NAMES[b] : `The ${ENEMY_NAMES[b]}`);
+  const bossName = (b: EnemyType) => (ENEMY_NAMES[b].startsWith('The ') || b in GUARDIANS ? ENEMY_NAMES[b] : `The ${ENEMY_NAMES[b]}`);
   view.reset(state);
   /** For the ambience: how far the nearest camp fire and church are. */
   let soundSpots: { seed: number; fires: { x: number; z: number }[]; churches: { x: number; z: number }[] } | null = null;
@@ -2172,7 +2173,7 @@ async function start() {
       const db = view.debuffsOf(e.id).filter(d => !popping(e.id, d)), dk = `${db.join()}|${mods(state).weapon}`; // (one still popping up over it joins them as it lands)
       if (dk !== pl.dbKey) { pl.dbKey = dk; pl.db.innerHTML = db.map(debuffIcon).join(''); }
       // Its cast bar: the spell filling as it winds up; "Interrupted" in red when it's broken off.
-      const spell = spellOf(e.type), cast = casting(e) ? 'on' : broken.has(e.id) ? 'off' : '';
+      const spell = castName(e), cast = casting(e) ? 'on' : broken.has(e.id) ? 'off' : '';
       if (cast !== pl.cast) { pl.cast = cast; pl.cb.className = `cb ${cast}`; pl.el.classList.toggle('casting', !!cast); pl.cbName.textContent = cast === 'off' ? 'Interrupted' : spell ?? ''; }
       if (cast === 'on') pl.cbFill.style.width = `${Math.min(1, Math.max(0, 1 - e.t / e.castT!)) * 100}%`;
       pl.el.style.zIndex = e === tgt ? '3' : '2';

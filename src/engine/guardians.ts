@@ -1,0 +1,131 @@
+// The rift guardians to be (Steve 2026-12-23: "we'll want the bosses to be the possible rift guardians. For zones, notable
+// elite enemies will be the rift guardians, such as Hogger"): each zone's notable elite, and in time each dungeon's own
+// boss. Till rifts are built, each is his zone's boss quest: waiting in the zone's lair with two of his kind (sim.ts
+// spawnBoss). Every zone's guardian, built or not, and the pictures each was made from: docs/guardians.md.
+import type { EnemyDef, EnemyType } from './tuning';
+import type { ZoneId } from './maps/data';
+
+/** A guardian's signature move, used between blows. None needs a quick thumb: the area ones hit once and are paid for in
+ *  health, and the casts are there to be interrupted (or stunned) for less of it. `every`: s between uses.
+ *  - **nova**: winds up over `time` s, then hits everything within `radius` m, for `hit` × his blow.
+ *  - **charge**: from `from` m or further off he lowers his head for `time` s and runs you down, for `hit` × his blow.
+ *  - **bolt**: a `time` s cast, then a shot for `hit` × his blow.
+ *  - **heal**: a `time` s cast once he's below `below` of his health, then he has `share` of it back.
+ *  - **call**: `n` of `type` run in to help as he falls to each of `at` (shares of his health).
+ *  - **enrage**: below `below` of his health, his blows are `hit` times as hard and come that much quicker. */
+export type GuardianMove = { name: string; look: MoveLook } & (
+  | { kind: 'nova'; every: number; time: number; radius: number; hit: number }
+  | { kind: 'charge'; every: number; time: number; from: number; hit: number }
+  | { kind: 'bolt'; every: number; time: number; hit: number; shot: NonNullable<EnemyDef['ranged']>['shot']; speed: number }
+  | { kind: 'heal'; every: number; time: number; below: number; share: number }
+  | { kind: 'call'; at: number[]; type: EnemyType; n: number }
+  | { kind: 'enrage'; below: number; hit: number });
+/** What a move is made of: how the UI colours it. */
+export type MoveLook = 'earth' | 'frost' | 'fire' | 'storm' | 'venom' | 'blood' | 'water';
+
+export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fozruk' | 'mosh' | 'vagash' | 'margol' | 'arikara' | 'arrachea' | 'brumeran' | 'oakenscowl' | 'besseleth' | 'murkdeep' | 'edana';
+
+export interface Guardian {
+  zone: ZoneId; name: string;
+  /** The mob whose body, blow and voice are his. */
+  base: Exclude<EnemyType, GuardianId>;
+  escort: EnemyType;
+  def: Pick<EnemyDef, 'hp' | 'damage' | 'radius' | 'reach' | 'windup'> & Partial<EnemyDef>;
+  moves: GuardianMove[];
+}
+
+export const GUARDIANS: Record<GuardianId, Guardian> = {
+  // Elwynn's Hogger: Rushing Charge, Head Crack, Eating, his pack called in.
+  hogger: { zone: 'plains', name: 'Hogger', base: 'gnollbrute', escort: 'gnoll', def: { hp: 1100, damage: 24, radius: 0.8, reach: 2.6, windup: 1.1, speed: 3.4 }, moves: [
+    { kind: 'charge', name: 'Rushing Charge', look: 'earth', every: 12, time: 0.8, from: 5, hit: 1.2 },
+    { kind: 'nova', name: 'Head Crack', look: 'earth', every: 11, time: 1.4, radius: 4, hit: 1.4 },
+    { kind: 'heal', name: 'Eating', look: 'blood', every: 25, time: 3, below: 0.5, share: 0.06 },
+    { kind: 'call', name: 'Summon Minions', look: 'earth', at: [0.7, 0.35], type: 'gnoll', n: 3 }] },
+  // Duskwood's Stitches: Aura of Rot.
+  stitches: { zone: 'haunted', name: 'Stitches', base: 'abomination', escort: 'ghoul', def: { hp: 1450, damage: 30, radius: 1.1, reach: 2.9, windup: 1.35, speed: 2.4 }, moves: [
+    { kind: 'nova', name: 'Aura of Rot', look: 'venom', every: 9, time: 1.6, radius: 5, hit: 1 },
+    { kind: 'enrage', name: 'Frenzy', look: 'blood', below: 0.3, hit: 1.3 },
+    { kind: 'call', name: 'Raise the Dead', look: 'venom', at: [0.65, 0.35], type: 'zombie', n: 3 }] },
+  // Stranglethorn's King Bangalash: Leaping Rush, Mangle.
+  bangalash: { zone: 'jungle', name: 'King Bangalesh', base: 'tiger', escort: 'panther', def: { hp: 1150, damage: 24, radius: 0.95, reach: 2.6, windup: 0.85, speed: 4.6 }, moves: [
+    { kind: 'charge', name: 'Leaping Rush', look: 'blood', every: 9, time: 0.7, from: 4.5, hit: 1.3 },
+    { kind: 'nova', name: 'Mangle', look: 'blood', every: 10, time: 1.2, radius: 3.4, hit: 1.5 },
+    { kind: 'call', name: 'Call of the Pride', look: 'blood', at: [0.7, 0.35], type: 'panther', n: 2 }] },
+  // Silverpine's Son of Arugal: Arugal's Gift.
+  arugalson: { zone: 'silverpine', name: 'Son of Arugal', base: 'worgen', escort: 'worg', def: { hp: 1200, damage: 26, radius: 0.85, reach: 2.6, windup: 0.95, speed: 4.0 }, moves: [
+    { kind: 'bolt', name: 'Arugal\'s Gift', look: 'storm', every: 11, time: 2, hit: 1.4, shot: 'shadow', speed: 10 },
+    { kind: 'charge', name: 'Pounce', look: 'blood', every: 12, time: 0.7, from: 5, hit: 1.1 },
+    { kind: 'enrage', name: 'Bloodlust', look: 'blood', below: 0.3, hit: 1.3 },
+    { kind: 'call', name: 'Howl', look: 'blood', at: [0.65, 0.35], type: 'worg', n: 2 }] },
+  // Arathi's Fozruk: Ground Tremor, Trample.
+  fozruk: { zone: 'arathi', name: 'Fozrok', base: 'giant', escort: 'rockelemental', def: { hp: 1550, damage: 33, radius: 1.5, reach: 3.8, windup: 1.5, speed: 2.2 }, moves: [
+    { kind: 'nova', name: 'Ground Tremor', look: 'earth', every: 10, time: 1.8, radius: 6, hit: 1.2 },
+    { kind: 'nova', name: 'Trample', look: 'earth', every: 14, time: 1.2, radius: 4, hit: 1 },
+    { kind: 'call', name: 'Followers', look: 'earth', at: [0.65, 0.35], type: 'kobold', n: 3 }] },
+  // Un'Goro's King Mosh: Terrifying Roar, Trample, Rend.
+  mosh: { zone: 'crater', name: 'King Moshu', base: 'trex', escort: 'velociraptor', def: { hp: 1350, damage: 31, radius: 1.6, reach: 3.6, windup: 1.45, speed: 3.2 }, moves: [
+    { kind: 'nova', name: 'Terrifying Roar', look: 'blood', every: 13, time: 1.7, radius: 6.5, hit: 0.9 },
+    { kind: 'nova', name: 'Trample', look: 'earth', every: 11, time: 1.3, radius: 4.5, hit: 1.2 },
+    { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.25, hit: 1.25 },
+    { kind: 'call', name: 'Bellow', look: 'blood', at: [0.6], type: 'velociraptor', n: 3 }] },
+  // Dun Morogh's Vagash: Glacial Roar.
+  vagash: { zone: 'dunmorogh', name: 'Vagosh', base: 'yeti', escort: 'wolf', def: { hp: 1300, damage: 26, radius: 1.0, reach: 2.8, windup: 1.3, speed: 2.8 }, moves: [
+    { kind: 'nova', name: 'Glacial Roar', look: 'frost', every: 10, time: 1.6, radius: 5.5, hit: 1.1 },
+    { kind: 'charge', name: 'Charge', look: 'earth', every: 13, time: 0.8, from: 5, hit: 1.1 },
+    { kind: 'call', name: 'Howl', look: 'frost', at: [0.65, 0.35], type: 'wolf', n: 3 }] },
+  // Searing Gorge's Margol the Rager: Chained Bolt, Thunderclap.
+  margol: { zone: 'searinggorge', name: 'Margul the Rager', base: 'thunderlizard', escort: 'golemling', def: { hp: 1400, damage: 28, radius: 1.5, reach: 3.2, windup: 1.15, speed: 3.2 }, moves: [
+    { kind: 'bolt', name: 'Chained Bolt', look: 'storm', every: 9, time: 2, hit: 1.3, shot: 'lightning', speed: 13 },
+    { kind: 'nova', name: 'Thunderclap', look: 'storm', every: 12, time: 1.4, radius: 5, hit: 1.1 },
+    { kind: 'enrage', name: 'Rage', look: 'blood', below: 0.3, hit: 1.3 },
+    { kind: 'call', name: 'Shaken Loose', look: 'earth', at: [0.6], type: 'golemling', n: 2 }] },
+  // Thousand Needles' Arikara: Lightning Bolt, Enrage.
+  arikara: { zone: 'thousandneedles', name: 'Arikora', base: 'windserpent', escort: 'windserpent', def: { hp: 1150, damage: 24, radius: 0.9, reach: 2.6, windup: 1.0, speed: 3.9 }, moves: [
+    { kind: 'bolt', name: 'Lightning Bolt', look: 'storm', every: 7, time: 1.8, hit: 1.3, shot: 'lightning', speed: 13 },
+    { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.35, hit: 1.35 },
+    { kind: 'call', name: 'Call of the Winds', look: 'storm', at: [0.7, 0.35], type: 'windserpent', n: 2 }] },
+  // Mulgore's Arra'chea: Rushing Charge, Thunderclap.
+  arrachea: { zone: 'mulgore', name: 'Arra\'cheya', base: 'kodo', escort: 'kodo', def: { hp: 1500, damage: 28, radius: 1.7, reach: 3.4, windup: 1.25, speed: 3.4 }, moves: [
+    { kind: 'charge', name: 'Rushing Charge', look: 'earth', every: 10, time: 0.9, from: 6, hit: 1.3 },
+    { kind: 'nova', name: 'Thunderclap', look: 'storm', every: 11, time: 1.5, radius: 5.5, hit: 1.1 },
+    { kind: 'call', name: 'Stampede', look: 'earth', at: [0.6], type: 'kodo', n: 2 }] },
+  // Winterspring's Brumeran: Lightning Breath, Enrage.
+  brumeran: { zone: 'snow', name: 'Brumeron', base: 'chimaera', escort: 'chimaera', def: { hp: 1350, damage: 28, radius: 1.3, reach: 3.4, windup: 1.2, speed: 3.6 }, moves: [
+    { kind: 'bolt', name: 'Lightning Breath', look: 'storm', every: 8, time: 1.8, hit: 1.4, shot: 'lightning', speed: 13 },
+    { kind: 'nova', name: 'Wing Buffet', look: 'frost', every: 13, time: 1.3, radius: 5, hit: 0.9 },
+    { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.3, hit: 1.3 },
+    { kind: 'call', name: 'Brood', look: 'frost', at: [0.55], type: 'chimaera', n: 2 }] },
+  // Teldrassil's Oakenscowl.
+  oakenscowl: { zone: 'teldrassil', name: 'Oakscowl', base: 'treant', escort: 'treant', def: { hp: 1200, damage: 25, radius: 1.0, reach: 2.9, windup: 1.35, speed: 2.4 }, moves: [
+    { kind: 'nova', name: 'Grasping Roots', look: 'venom', every: 11, time: 1.6, radius: 5, hit: 1.1 },
+    { kind: 'heal', name: 'Regrowth', look: 'venom', every: 25, time: 2.6, below: 0.6, share: 0.06 },
+    { kind: 'call', name: 'Awaken', look: 'venom', at: [0.65], type: 'treant', n: 2 }] },
+  // Stonetalon's Besseleth: Venom Sting, Web.
+  besseleth: { zone: 'canyons', name: 'Besselith', base: 'spider', escort: 'spider', def: { hp: 1200, damage: 25, radius: 1.2, reach: 2.8, windup: 1.05, speed: 3.6 }, moves: [
+    { kind: 'bolt', name: 'Venom Sting', look: 'venom', every: 8, time: 1.8, hit: 1.3, shot: 'hex', speed: 10 },
+    { kind: 'call', name: 'Hatch', look: 'venom', at: [0.7, 0.35], type: 'spider', n: 3 }] },
+  // Darkshore's Murkdeep: Sunder Armour, his murlocs come out of the sea.
+  murkdeep: { zone: 'darkshore', name: 'Murkydeep', base: 'murloc', escort: 'murloc', def: { hp: 1150, damage: 23, radius: 0.8, reach: 2.5, windup: 0.95, speed: 3.6 }, moves: [
+    { kind: 'nova', name: 'Tidal Slam', look: 'water', every: 10, time: 1.4, radius: 4.5, hit: 1.2 },
+    { kind: 'call', name: 'Mrglglgl!', look: 'water', at: [0.7, 0.35], type: 'murloc', n: 3 }] },
+  // Feralas's Edana Hatetalon: Chain Lightning, Lightning Cloud.
+  edana: { zone: 'forest', name: 'Edanna Hatetalon', base: 'harpy', escort: 'harpy', def: { hp: 1150, damage: 25, radius: 0.8, reach: 2.5, windup: 1.0, speed: 3.8 }, moves: [
+    { kind: 'bolt', name: 'Chain Lightning', look: 'storm', every: 8, time: 1.8, hit: 1.3, shot: 'lightning', speed: 13 },
+    { kind: 'nova', name: 'Lightning Cloud', look: 'storm', every: 12, time: 1.6, radius: 5, hit: 1.1 },
+    { kind: 'call', name: 'Call the Flock', look: 'storm', at: [0.7, 0.35], type: 'harpy', n: 3 }] },
+};
+
+/** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help
+ *  too (Steve 2026-12-23, from the Immortal review: helpers during a fight, so skills that hit a crowd stay useful). */
+const OLD_BOSSES: Partial<Record<EnemyType, GuardianMove[]>> = Object.fromEntries(([
+  ['chieftain', 'Rise!', 'venom', 'minion', 3], ['nightwarden', 'To Arms!', 'storm', 'nightelf', 2], ['warlord', 'War Drums', 'blood', 'foresttroll', 2], ['jadelord', 'Fel Call', 'venom', 'satyr', 2],
+  ['wyrm', 'Hatchlings', 'fire', 'blackwhelp', 3], ['lich', 'Raise Dead', 'frost', 'ghoul', 3], ['matriarch', 'Call the Flock', 'storm', 'harpy', 3], ['tyrantking', 'Bellow', 'blood', 'velociraptor', 3],
+] as [EnemyType, string, MoveLook, EnemyType, number][]).map(([boss, name, look, type, n]) => [boss, [{ kind: 'call', name, look, type, n, at: [0.65, 0.35] }]]));
+
+export const GUARDIAN_IDS = Object.keys(GUARDIANS) as GuardianId[];
+/** The guardian a kind of enemy is, if it's one. */
+export const guardianOf = (t: EnemyType): Guardian | undefined => GUARDIANS[t as GuardianId];
+/** A boss's signature moves (none for an ordinary mob). */
+export const movesOf = (t: EnemyType): GuardianMove[] | undefined => guardianOf(t)?.moves ?? OLD_BOSSES[t];
+/** A zone's guardian, if he's built. */
+export const guardianIn = (k: string): GuardianId | undefined => GUARDIAN_IDS.find(g => GUARDIANS[g].zone === k);
