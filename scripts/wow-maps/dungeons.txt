@@ -178,11 +178,11 @@ o 92,42,6,5 kobold|Grubbis's Tunnel|bonepit
 c 5 63,33 57,33 55,42 46,44
 o 32,45,12,11 ooze|The Tinkers' Court|oozepit
 c 4 40,53 44,57 38,62 42,66
-o 46,74,9,8 harvestgolem|The Engineering Labs|pylon
+o 46,74,9,8 gnomebot|The Engineering Labs|pylon
 c 4 53,69 60,64 65,71 74,70 74,66
-r 80,65,6,5 gnome|The Launch Bay|gnomedrill
+r 80,65,6,5 gnomestrider|The Launch Bay|gnomedrill
 c 5 29,55 27,66 16,64 6,59 7,49
-o 24,66,6,5 sparkwright|Crowd Pummeller's Way|slagpit
+o 24,66,6,5 gnometank|Crowd Pummeller's Way|slagpit
 o 10,40,10,9 sparkwright|Thermaplugg's Platform|forge
 w 32,45,4,4
 boss 8,38
