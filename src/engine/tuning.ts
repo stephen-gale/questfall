@@ -1,6 +1,6 @@
 // Every number that shapes how combat feels, in one place. Distances in metres, times in seconds.
 import type { ZoneId } from './maps/zones';
-
+import { eachFar, FAR_LEVEL } from './maps/continents';
 import { GUARDIANS, GUARDIAN_IDS, guardianIn, type GuardianId } from './guardians';
 import { CLASS_SKILLS, SKILLS, skillOf, strikes, type SkillId } from './skills';
 
@@ -112,6 +112,7 @@ export const ZONE_LEVEL: Record<ZoneId, number> = {
   razorfendowns: 37, uldaman: 41, zulfarak: 44, maraudon: 46, sunkentemple: 50, blackrockdepths: 52, lowerblackrock: 55, upperblackrock: 57, diremauleast: 55, diremaulwest: 57, diremaulnorth: 57,
   crypt: 58, stratholmeliving: 58, stratholmedead: 58,
   glassworks: 60, hushedeyrie: 60, latetemple: 60, borrowedcity: 60, holdfast: 60,
+  ...eachFar(() => FAR_LEVEL),
 };
 
 

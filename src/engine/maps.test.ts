@@ -3,9 +3,10 @@
 // and laying one out is what takes the time, so a new rule for every zone belongs here rather than in a loop of its own.
 import { beforeAll, describe, expect, test } from 'vitest';
 import { MAPS, OPPOSITE, mapRows } from './maps';
+import { FAR, FAR_LEVEL, FAR_ORDER } from './maps/continents';
 import { RAID_IDS } from './maps/zones';
 import { SETTLES } from './settlements';
-import { BY_WATER, CELL, WORLD, ZONES, dungeonAt, standable, zone, zoneAreas, zoneSeed, type Zone, type ZoneKind } from './world';
+import { BY_WATER, CELL, WORLD, ZONES, dungeonAt, standable, zone, zoneAreas, zoneKind, zoneSeed, type Zone, type ZoneKind } from './world';
 import { chestSpots } from './chests';
 import { DG_MODEL } from './dungeonModels';
 import { DRESS } from './dungeons';
@@ -27,10 +28,17 @@ const reach = (from: string, ok: (k: string) => boolean, diagonal = false) => {
 const lay = (k: ZoneKind): Zone => zone(zoneSeed(7, k));
 
 test('every vanilla zone and dungeon is a zone, 40 and 26 (Steve, 2026-12-23), and the raids', () => {
-  expect(ZONES).toHaveLength(66 + RAID_IDS.length);
-  expect(ZONES.filter(k => MAPS[k].dungeon)).toHaveLength(26 + RAID_IDS.length);
+  expect(ZONES).toHaveLength(66 + RAID_IDS.length + FAR_ORDER.length);
+  expect(ZONES.filter(k => MAPS[k].dungeon && !(k in FAR))).toHaveLength(26 + RAID_IDS.length);
   expect(Object.keys(ZONE_LEVEL).sort()).toEqual([...ZONES].sort()); // (every one with its level)
   expect(new Set(ZONES.map(k => MAPS[k].name)).size).toBe(ZONES.length); expect(new Set(ZONES.map(k => MAPS[k].sett)).size).toBe(ZONES.length);
+});
+
+test('other continents: every zone in the seeds\' order once, at their level, and every zone its own seed', () => {
+  expect([...FAR_ORDER].sort()).toEqual(Object.keys(FAR).sort());
+  for (const k of FAR_ORDER) expect(ZONE_LEVEL[k], k).toBe(FAR_LEVEL);
+  expect(new Set(ZONES.map(k => zoneSeed(7, k))).size).toBe(ZONES.length);
+  for (const k of ZONES) expect(zoneKind(zoneSeed(7, k)), k).toBe(k);
 });
 
 test('no zone holds a mob still drawn with its old model (Steve, 2026-12-23)', () => {
