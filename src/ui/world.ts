@@ -5,6 +5,7 @@ import { isGear, paintDetail, paintRole, paintHeights } from './paint';
 // chunks around the warrior, built when you come near and thrown away once you're well past. The trees, rocks and ruins
 // are instanced meshes, one per kind of model for the whole zone, holding only the pieces on the screen (cull.ts).
 import * as THREE from 'three';
+import { cutFloor, hallBits } from './halls';
 import { shadePool, shadesOf } from './shade';
 import { lampOf, type Lamp } from './light';
 import { inTown, SIDE_OUT, type Town } from '../engine/town';
@@ -526,9 +527,9 @@ export class WorldView {
     // (Drawn with the see-through things, first, so the zone next door's can be laid over it faded: `blend`.)
     mat.transparent = true;
     // (In tiles, those off the screen left out; and none where an area's floor covers it whole, or the ground there was
-    // painted twice over: well inside the floor's box, clear of its faded edges and of a seam's blend.)
+    // painted twice over: well inside the floor's box, clear of its faded edges and of a seam's blend. None at all round built halls: halls.ts.)
     const covered = zone(seed).dungeons.map(({ box: b }) => [b.cx0 * CELL + UNDER, b.cz0 * CELL + UNDER, (b.cx1 + 1) * CELL - UNDER, (b.cz1 + 1) * CELL - UNDER]);
-    this.ground(tiles(geo, Math.round(GROUND.w / 2), Math.round(GROUND.h / 2), 16, (x0, z0, x1, z1) => !covered.some(c => x0 >= c[0] && z0 >= c[1] && x1 <= c[2] && z1 <= c[3])), mat, 0, 0, 0, -3, -1, new THREE.Vector2(1e6, 1e6));
+    this.ground(tiles(geo, Math.round(GROUND.w / 2), Math.round(GROUND.h / 2), 16, (x0, z0, x1, z1) => !zone(seed).dungeons[0]?.hall && !covered.some(c => x0 >= c[0] && z0 >= c[1] && x1 <= c[2] && z1 <= c[3])), mat, 0, 0, 0, -3, -1, new THREE.Vector2(1e6, 1e6));
     // The city's streets, its square and the paths to its doors paved with cobbles (a sheet over the ground there,
     // the stones repeating, a soft-edged mask saying where).
     const tz = zone(seed);
@@ -591,7 +592,14 @@ export class WorldView {
       const fmat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.004 });
       grainFloor(fmat, dg.kind, FLOOR[dg.kind][1], ROAD[dg.kind]);
       // (over the forest's ground; the crypt's tiles are lifted over it, so they don't flicker against it)
-      this.ground(tiles(fgeo, W * 2 + BLEND, H * 2 + BLEND), fmat, (X0 + W / 2) * CELL, 0.02, (Z0 + H / 2) * CELL, -2, -1.5, new THREE.Vector2(Wm / 2, Hm / 2));
+      let floor = tiles(fgeo, W * 2 + BLEND, H * 2 + BLEND);
+      // (A hall's stands over a drop: only the ground under its cells, and what goes down past them.)
+      if (dg.hall) {
+        for (const t of floor) cutFloor(t, dg, (X0 + W / 2) * CELL, (Z0 + H / 2) * CELL);
+        floor = floor.filter(t => t.getIndex()!.count);
+        const bits = hallBits(dg); this.group.add(bits.group); this.lit.set('hall', bits.lamps);
+      }
+      this.ground(floor, fmat, (X0 + W / 2) * CELL, 0.02, (Z0 + H / 2) * CELL, -2, -1.5, new THREE.Vector2(Wm / 2, Hm / 2));
     }
     for (const o of this.group.children) { const m = o as THREE.Mesh; if (m.isMesh) for (const x of Array.isArray(m.material) ? m.material : [m.material]) x.clippingPlanes = [this.clip]; }
     this.cover.keep = (x, z) => !this.beyond(x, z, 0);

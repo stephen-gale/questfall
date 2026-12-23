@@ -99,8 +99,8 @@ export function lightUp(sh: { vertexShader: string; fragmentShader: string; unif
 // ---- lamps ----
 
 /** A lamp standing in the world: where, how far it reaches (m), its colour, and what kind (a fire burns by day too and
- *  flickers; a window shows only at night). */
-export interface Lamp { x: number; z: number; r: number; colour: number; kind: 'fire' | 'window' }
+ *  flickers; a window shows only at night; moonlight indoors, always: halls.ts). */
+export interface Lamp { x: number; z: number; r: number; colour: number; kind: 'fire' | 'window' | 'moon' }
 const lamp = (r: number, colour: number, kind: Lamp['kind'] = 'fire') => ({ r, colour, kind });
 const WARM = 0xffa04c;
 const KINDS: Record<string, { r: number; colour: number; kind: Lamp['kind'] }> = {
@@ -141,7 +141,7 @@ export function updateLight(x: number, z: number, lamps: Iterable<Lamp>, moving:
     const n = near[i];
     if (!n) break;
     const flicker = n.l.kind === 'fire' ? 0.92 + 0.08 * Math.sin(time * 9 + n.l.x) * Math.sin(time * 5.3 + n.l.z) : 1;
-    const on = n.l.kind === 'fire' ? LIGHT.day + (1 - LIGHT.day) * night : 0.8 * night;
+    const on = n.l.kind === 'fire' ? LIGHT.day + (1 - LIGHT.day) * night : n.l.kind === 'moon' ? 0.4 : 0.8 * night;
     c.setHex(n.l.colour, THREE.LinearSRGBColorSpace).multiplyScalar(Math.min(1, (end - n.d) / 5) * flicker * on);
     if (c.r + c.g + c.b > 0.01) put(n.l.x, n.l.z, n.l.r);
   }

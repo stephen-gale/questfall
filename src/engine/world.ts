@@ -938,11 +938,17 @@ function hallProps(dg: Cave, style: HallStyle, cx: number, cz: number, rnd: () =
   const out: Prop[] = [], k = `${cx},${cz}`, has = (i: number, j: number) => dg.open.has(`${i},${j}`), hot = (i: number, j: number) => dg.lava.has(`${i},${j}`);
   if (!has(cx, cz)) return out;
   const x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL, H = CELL / 2, D = HALL_DRESS[style], made = (kind: string) => `hall_${style}_${kind}`;
+  /** Whether the way here is narrow (to 9 cells) with a wide drop on either side: a bridge over it (ui/halls.ts). */
+  const causeway = (dx: number, dz: number) => {
+    const drop = (from: number) => [0, 1, 2, 3, 4].every(n => !has(cx + dx * (from + Math.sign(from) * n), cz + dz * (from + Math.sign(from) * n)));
+    let far = -1; while (far > -9 && has(cx + dx * far, cz + dz * far)) far--;
+    return drop(1) && far > -9 && drop(far);
+  };
   let wall: readonly [number, number] | undefined;
   for (const [dx, dz, rot] of [[0, -1, 0], [1, 0, Math.PI / 2], [-1, 0, Math.PI / 2], [0, 1, 0]] as const) {
     if (has(cx + dx, cz + dz) || hot(cx + dx, cz + dz)) continue; // (nothing between you and a pool of lava or deep water)
-    const south = dz === 1, side = dx !== 0;
-    if (!south && !wall) wall = [dx, dz];
+    const south = dz === 1 || causeway(dx, dz), side = dx !== 0; // (a causeway's walls low on both sides, over the drop)
+    if (dz !== 1 && !wall) wall = [dx, dz];
     out.push({ kind: made(south || rnd() < 0.08 ? 'wall_broken' : dz === -1 && rnd() < 0.12 ? 'wall_arched' : 'wall'), x: x + dx * H, z: z + dz * H, rot, scale: CRYPT_WALL, r: 0, sy: south ? 0.35 : side ? 0.55 : 0.9 });
     if (!south && (cx + cz) % 3 === 0) out.push({ kind: made(D.pillar), x: x + dx * H + (dz ? H : 0), z: z + dz * H + (dx ? H : 0), rot: 0, scale: CRYPT_WALL, r: 0, sy: side ? 0.65 : 1 });
   }

@@ -2266,8 +2266,8 @@ export class View {
   }
 
   private buildDungeonBits(c: Cave) {
-    const flame = c.kind === 'crypt' ? 0x7af0c0 : 0xff9034, glow = c.kind === 'crypt' ? 0x6ad0b0 : 0xff9a40; // the crypt's torches burn a ghostly green
-    const torch = (x: number, z: number) => { this.fires.push({ x, y: 1.6, z, size: 0.55, colour: flame, flame: true }); this.fireGlow.push({ x, z, r: 4.2, colour: glow, k: 0.42 }); };
+    const ghost = c.kind === 'crypt' && (!c.hall || c.hall === 'scourge' || c.hall === 'sunk'), flame = ghost ? 0x7af0c0 : 0xff9034, glow = ghost ? 0x6ad0b0 : 0xff9a40; // the crypt's torches burn a ghostly green
+    const torch = (x: number, z: number) => { this.fires.push({ x, y: 1.6, z, size: 0.55, colour: flame, flame: true }); this.fireGlow.push({ x, z, r: c.hall ? 2.6 : 4.2, colour: glow, k: 0.42 }); }; // (a hall's torches are by its walls, with a drop behind)
     const tar = tarOf(c); if (tar.size) this.buildTar(tar); this.buildWater(c, tar);
     this.buildLava(c);
     if (c.kind === 'swamp') this.buildSwamp(c);
