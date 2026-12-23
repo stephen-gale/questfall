@@ -8,6 +8,9 @@ import * as THREE from 'three';
 import { dress } from './gearLook';
 import { loop, makeFigure, request, type Figure, type ModelKey } from './models';
 import { propGroup } from './world';
+import { fireMeshes } from './fires';
+import { U } from './gfx';
+import { heightAt } from './terrain';
 import type { Ground } from './audio';
 import type { ClassId, GearSlot, Item, Style } from '../engine/loot';
 import type { RaceId } from './races';
@@ -68,7 +71,7 @@ export class CharStage {
   private race: RaceId | null = null;
   private air: RaceScene['air'] = 'motes';
   private motes: THREE.Points;
-  private torches: { flame: THREE.Mesh; light: THREE.PointLight; phase: number }[] = [];
+  private torches: { light: THREE.PointLight; phase: number }[] = [];
   private raf = 0;
   private last = performance.now();
   private spin = 0;
@@ -108,11 +111,9 @@ export class CharStage {
       const x = side * 1.2, z = -2.2;
       const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.12, 1.5, 6), iron); stand.position.set(x, 0.39, z);
       const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.1, 0.18, 8), iron); bowl.position.set(x, 1.2, z);
-      const flame = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.42, 8), new THREE.MeshBasicMaterial({ color: 0xff8a20, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-      const core = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.24, 8), new THREE.MeshBasicMaterial({ color: 0xffe0a0, fog: false })); core.position.y = -0.06; flame.add(core);
-      flame.position.set(x, 1.48, z);
+      const [flame] = fireMeshes([{ x, y: 1.5 - heightAt(x, z), z, size: 0.34, colour: 0xff9034, flame: true }], [], new THREE.Texture()); // (as the zones' torches burn: fires.ts)
       const light = new THREE.PointLight(0xff9a40, 4, 5, 1.4); light.position.set(x, 1.7, z + 0.3);
-      this.torches.push({ flame, light, phase: side * 1.7 });
+      this.torches.push({ light, phase: side * 1.7 });
       this.braziers.add(stand, bowl, flame, light);
     }
     this.scene.add(this.braziers);
@@ -257,7 +258,8 @@ export class CharStage {
     // Fireflies blink; the braziers flicker; the ring breathes, slowly.
     if (this.air === 'flies') (this.motes.material as THREE.PointsMaterial).opacity = 0.55 + Math.sin(now / 400) * 0.3;
     else (this.motes.material as THREE.PointsMaterial).opacity = 0.75;
-    for (const t of this.torches) { const k = 0.85 + Math.sin(now / 90 + t.phase) * 0.08 + Math.sin(now / 37 + t.phase * 3) * 0.06; t.light.intensity = 4 * k; t.flame.scale.set(k, k * (1 + Math.sin(now / 60 + t.phase) * 0.12), k); }
+    U.time.value = now / 1000;
+    for (const t of this.torches) { const k = 0.85 + Math.sin(now / 90 + t.phase) * 0.08 + Math.sin(now / 37 + t.phase * 3) * 0.06; t.light.intensity = 4 * k; }
     (this.ring.material as THREE.MeshBasicMaterial).opacity = 0.6 + Math.sin(now / 700) * 0.15;
     this.renderer.render(this.scene, this.camera);
     this.raf = requestAnimationFrame(this.tick);

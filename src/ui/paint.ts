@@ -5,7 +5,6 @@
 // dark sinks it, so every palette keeps its colours), placed by where the point is in the world, so patterns run on
 // across pieces. Every model is also shaded darker towards its foot, as hand-painted models are.
 import * as THREE from 'three';
-import { U } from './gfx';
 import { reliefOf } from './relief';
 
 type Draw = (g: CanvasRenderingContext2D, S: number, r: () => number) => void;
@@ -114,10 +113,10 @@ const rock: Draw = (g, S, r) => {
   for (let k = 0; k < 60; k++) { const x = r() * S, y = r() * S, rad = 20 + r() * 70; wrap(g, () => { g.fillStyle = v(100 + r() * 56); g.globalAlpha = 0.45; ell(g, x, y, rad, rad * (0.5 + r() * 0.5), r() * 3); g.globalAlpha = 1; }); }
   for (let k = 0; k < 40; k++) { // (facets: a lit plane with a shaded edge)
     const x = r() * S, y = r() * S, w = 30 + r() * 60, h = 20 + r() * 40, a = r() * 3;
-    wrap(g, () => { g.globalAlpha = 0.6; g.fillStyle = v(172); ell(g, x, y, w, h * 0.35, a); g.fillStyle = v(70); ell(g, x + 4, y + h * 0.3, w * 0.9, h * 0.15, a); g.globalAlpha = 1; });
+    wrap(g, () => { g.globalAlpha = 0.4; g.fillStyle = v(160); ell(g, x, y, w, h * 0.35, a); g.fillStyle = v(84); ell(g, x + 4, y + h * 0.3, w * 0.9, h * 0.15, a); g.globalAlpha = 1; });
   }
-  g.lineWidth = 3; g.strokeStyle = v(50);
-  for (let k = 0; k < 22; k++) { const x = r() * S, y = r() * S; wrap(g, () => crack(g, r, x, y, 5, 40)); }
+  g.lineWidth = 2.2; g.strokeStyle = v(78);
+  for (let k = 0; k < 13; k++) { const x = r() * S, y = r() * S; wrap(g, () => crack(g, r, x, y, 5, 40)); }
   specks(g, r, 3000, 70, 210, 0.3);
 };
 
@@ -177,9 +176,10 @@ function textures() {
 /** Gear (weapons and shields) moves with its bearer, so it keeps its own look: patterns laid by world position would swim. */
 export const isGear = (kind: string) => /^(aw_|fw_|qw_|sk_|kb_)/.test(kind);
 
-export type Role = 'built' | 'rock' | 'plant' | 'plain' | 'auto';
+export type Role = 'built' | 'hall' | 'rock' | 'plant' | 'plain' | 'auto';
 export function paintRole(kind: string, file: string): Role {
   const k = `${kind} ${file}`;
+  if (kind.startsWith('hall_')) return /pillar|column/.test(kind) ? 'plain' : 'hall'; // (a dungeon's halls: courses of blocks up their walls, flagstones underfoot)
   if (/^t_/.test(kind)) return /oak|tree/.test(kind) ? 'plant' : 'built'; // (the town's own: its archery range isn't an arch of rock)
   if (/logging|lumber|gate|^wall/.test(k)) return 'built';
   if (/crystal|shards|ice_spire|bone|skull|skeleton|ribcage|_glow|egg/.test(k)) return 'plain';
@@ -228,7 +228,12 @@ export function paintDetail(mat: THREE.Material, role: Role) {
     bool wood = c.r > c.g && c.g >= c.b * 0.92 && sat > 0.2 && lum < 0.62 && hue > 0.12 && hue < 0.8;
     bool leaf = c.g > c.r * 1.02 && c.g > c.b * 1.05 && sat > 0.14;
     bool stone = sat < 0.16 && lum > 0.08;
-#ifdef PAINT_BUILT
+#ifdef PAINT_HALL
+    if (ay < 0.8) { d = texture2D(tPaintA, sp / vec2(2.1, 2.0)).r; amt = 0.9; }
+    else { d = texture2D(tPaintA, tp.yx / 3.4).r; amt = 1.0; float worn = texture2D(tPaintB, tp / 13.0).g; diffuseColor.rgb *= 0.82 + 0.5 * worn; }
+#elif defined(PAINT_BUILT)
+    // (New-sawn orange timber weathered to a brown that sits with the stone, and given its grain: Steve, 2026-12-23.)
+    if (c.r > 0.55 && sat > 0.42 && hue > 0.14 && hue < 0.72 && c.g > c.b) { diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))) * vec3(1.25, 0.95, 0.68), diffuseColor.rgb, 0.42) * 0.8; wood = true; }
     if (ay > 0.2 && ay < 0.97 && sat > 0.18 && !leaf) { d = texture2D(tPaintA, sp / 0.9).b; amt = 0.85; } // roofs
     else if (wood) { d = texture2D(tPaintA, (ay > 0.8 ? tp : sp) / 1.2).g; amt = 0.75; }
     else if (stone && ay < 0.8) { d = texture2D(tPaintA, sp / vec2(2.1, 2.0)).r; amt = 0.85; }
@@ -302,6 +307,8 @@ const POLISH = `
     diffuseColor.rgb *= (mix(0.5, 1.0, sky) + band * 0.75 * scuff + high * 0.45) * mix(1.25, 0.95, facing); diffuseColor.rgb *= mix(vec3(1.0), vec3(1.7, 1.3, 0.95), low * 0.7);
     polish = (vec3(0.8, 0.9, 1.0) * band * scuff * 0.085 + vec3(1.0, 0.95, 0.85) * smoothstep(0.78, 0.95, up) * 0.06) * (0.35 + diffuseColor.rgb);
   }`;
+/** The time, for the gleam (s; the view sets it). */
+export const GLEAM = { value: 0 };
 const GLINT = `
   { float g = fract(uGlintT * 0.22) * 5.0 - 1.0, at = dot(vFigP, vec3(0.35, 0.9, 0.35)); totalGlint = uGlint * smoothstep(0.16, 0.0, abs(at - g)); }`;
 
@@ -316,7 +323,7 @@ export function paintFigure(mat: THREE.Material, gear = false) {
   const before = mat.onBeforeCompile.bind(mat), key = mat.customProgramCacheKey.bind(mat);
   mat.onBeforeCompile = (sh, r) => {
     sh.uniforms.tPaintB = { value: b };
-    if (glint) { sh.uniforms.uGlint = { value: new THREE.Color(mat.userData.glint as number) }; sh.uniforms.uGlintT = U.time; }
+    if (glint) { sh.uniforms.uGlint = { value: new THREE.Color(mat.userData.glint as number) }; sh.uniforms.uGlintT = GLEAM; }
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float paintY;\nattribute vec3 paintP;\nvarying float vFigY;\nvarying vec3 vFigP, vFigN;')
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvFigY = paintY; vFigP = paintP; vFigN = normal;');
