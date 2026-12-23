@@ -1472,8 +1472,8 @@ export const MONEY = {
    *  The first comes at level 2 for 10 copper (OPENING.coin sees to it). (1.2 till the later skills came, 2026-12-23:
    *  half as many again to buy, for about the same in all.) */
   train: (level: number) => { const c = pace(level) ** 2 * 0.7, step = c < 100 ? 10 : c < 1000 ? 50 : 100; return Math.max(10, Math.round(c / step) * step); },
-  /** Apprentice Riding (from MOUNT_LEVEL, a Brown Horse with it), bought from your trainer: the big thing to save up for. */
-  riding: 20000,
+  /** Apprentice Riding (from MOUNT_LEVEL), bought from your trainer: the big thing to save up for. With the first mount (`mount`), 2 gold in all. */
+  riding: 15000,
   /** Journeyman Riding (from SWIFT_LEVEL): the next one, "expensive (like WoW's epic riding)". */
   swiftRiding: 150000,
   /** A mount at the market, ordinary and swift (mounts.ts). */

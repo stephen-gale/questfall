@@ -126,10 +126,10 @@ export function parseProfile(json: string | null): Profile {
     if (!DIFFICULTY[p.difficulty ?? -1]) p.difficulty = NORMAL;
     // Money (2026-12-17): characters from before keep every ability their level had given them, and riding if they had it.
     p.trained ??= (CLASS_ABILITIES[p.cls] as AbilityId[]).filter(id => ABILITIES[id].level <= p.level);
-    p.rides ??= p.level >= MOUNT_LEVEL;
+    const early = p.rides === undefined || !p.mounts; p.rides ??= p.level >= MOUNT_LEVEL; // (`early`: from before mounts were chosen)
     // Mounts (2026-12-23): whoever could ride before has the Brown Horse.
     if (p.mount) p.mount = mountNow(p.mount) as MountId;
-    p.mounts = [...new Set((p.mounts ?? []).map(mountNow).filter(isMount))]; if (p.rides && !p.mounts.includes(FIRST_MOUNT)) p.mounts.unshift(FIRST_MOUNT);
+    p.mounts = [...new Set((p.mounts ?? []).map(mountNow).filter(isMount))]; if (early && p.rides && !p.mounts.length) p.mounts = [FIRST_MOUNT];
     if (!p.mount || !p.mounts.includes(p.mount)) p.mount = p.mounts[0];
     // Ranks (2026-12-18): characters from before have every rank of what they'd trained that their level allows.
     p.ranks ??= Object.fromEntries(p.trained.map(id => [id, ranksAt(id, p.level)]));
@@ -171,7 +171,7 @@ export const wornNews = (p: Profile) => !!p.fresh?.some(id => Object.values(p.wo
 export const worn = (p: Profile) => GEAR_SLOTS.map(s => p.worn[s]).filter((x): x is Item => !!x);
 
 /** What the character takes into a run. */
-export const buildOf = (p: Profile): Build => ({ bounty: true, cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level, p.skills ?? []), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: !!p.rides, mount: p.mount, pets: [...(p.pets ?? [])], skills: [...(p.skills ?? [])], have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight') }); // (newGame keeps it to the abilities you can use)
+export const buildOf = (p: Profile): Build => ({ bounty: true, cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level, p.skills ?? []), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: mounted(p), mount: p.mount, pets: [...(p.pets ?? [])], skills: [...(p.skills ?? [])], have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight') }); // (newGame keeps it to the abilities you can use)
 
 /** An item picked up (straight away, mid-run): armour, a shield, a two-handed or a ranged weapon goes on if its slot is
  *  empty and the class can use it; a one-handed weapon never does (main hand or off hand is yours to choose), so it,
@@ -289,12 +289,13 @@ export function addCompanion(p: Profile, id: CompanionId): boolean {
   return true;
 }
 
-/** Riding, learnt from the trainer: Apprentice's (a Brown Horse with it), then Journeyman's, for the swift mounts. */
+/** Whether you've both the riding and something to ride. */
+export const mounted = (p: Profile) => !!p.rides && !!p.mount;
+/** Riding, learnt from the trainer: Apprentice's, then Journeyman's, for the swift mounts. The mounts themselves are the market's (Steve 2026-12-23, as WoW). */
 export function buyRiding(p: Profile, swift = false): boolean {
   if (swift ? !p.rides || p.swiftRides || p.level < SWIFT_LEVEL : p.rides || p.level < MOUNT_LEVEL) return false;
   if (!spend(p, swift ? MONEY.swiftRiding : MONEY.riding)) return false;
-  if (swift) p.swiftRides = true;
-  else { p.rides = true; p.mounts = [...new Set([FIRST_MOUNT, ...(p.mounts ?? [])])]; p.mount ??= FIRST_MOUNT; }
+  if (swift) p.swiftRides = true; else { p.rides = true; p.mounts ??= []; }
   saveProfile(p); return true;
 }
 /** Whether you've the riding a mount needs. */

@@ -32,7 +32,7 @@ export const mountDef = (id: MountId): MountDef => MOUNTS[id];
 const RENAMED: Record<string, MountId> = { orangeraptor: 'turquoiseraptor', swiftvioletraptor: 'swiftblueraptor' };
 export const mountNow = (id: string): string => Object.hasOwn(RENAMED, id) ? RENAMED[id] : id;
 export const isMount = (id: unknown): id is MountId => typeof id === 'string' && Object.hasOwn(MOUNTS, id);
-/** The one that comes with Apprentice Riding. */
+/** The one everyone rode before there was a choice: given to characters from then. */
 export const FIRST_MOUNT: MountId = 'brownhorse';
 
 /** How much faster than on foot a mount goes (a fraction); none picked: an ordinary one's. */
