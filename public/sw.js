@@ -6,7 +6,7 @@
 // game asks for public/'s files with their contents' hash on the end (`?v=`, src/ui/asset.ts), so a changed file is a
 // new address, fetched once, its old copy dropped. VERSION names only the small shell cache; bump it when files in
 // public/ are added or removed.
-const VERSION = 'laststand-v34';
+const VERSION = 'laststand-v35';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'logo.webp',
