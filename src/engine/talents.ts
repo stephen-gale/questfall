@@ -208,9 +208,12 @@ export const glancing = (gap: number) => {
 };
 /** A mob `gap` levels above you: its chance to crush you (×LEVEL_GAP.crushMult), none under three above. */
 export const crushing = (gap: number) => gap >= LEVEL_GAP.far ? Math.min(1, LEVEL_GAP.crush + LEVEL_GAP.crushPer * (gap - LEVEL_GAP.far)) : 0;
-/** Mobs of levels 1–5 are gentler, to learn on: `EASY` of the health and damage (and a new character's quests ask half). */
-export const EASY = { below: 10, hp: 0.7, damage: 0.7 };
-export const mobScale = (level: number) => { const easy = level < EASY.below, p = pace(Math.max(1, level)); return { hp: ARPG.hp * MOB.hp * Math.pow(RUN.hp, (p - 1) / 6) * (easy ? EASY.hp : 1), damage: ARPG.damage * Math.pow(RUN.damage, (p - 1) / 6) * (easy ? EASY.damage : 1), xp: ARPG.xp * Math.pow(RUN.xp, (p - 1) / 6) }; };
+/** Mobs below level 10 are gentler, to learn on: `EASY` of the health and damage (and a new character's quests ask half),
+ *  the rest coming back a little each level to `full` (all at once, on top of the fourth mob in each pack, level 10 was
+ *  much the deadliest: the bot playtest, 2026-12-23). */
+export const EASY = { below: 10, full: 15, hp: 0.7, damage: 0.7 };
+const eased = (level: number, share: number) => share + (1 - share) * Math.min(1, Math.max(0, (level - EASY.below + 1) / (EASY.full - EASY.below + 1)));
+export const mobScale = (level: number) => { const p = pace(Math.max(1, level)); return { hp: ARPG.hp * MOB.hp * Math.pow(RUN.hp, (p - 1) / 6) * eased(level, EASY.hp), damage: ARPG.damage * Math.pow(RUN.damage, (p - 1) / 6) * eased(level, EASY.damage), xp: ARPG.xp * Math.pow(RUN.xp, (p - 1) / 6) }; };
 /** XP for a kill (or quest) of `mob` level: falling away fast below you (−12% a level, to a tenth) so lower runs
  *  aren't worth farming, a little more above (+5% a level, to ×1.3), none for grey (a grey quest a twentieth). */
 export const xpFor = (mob: number, me: number, quest = false) => {

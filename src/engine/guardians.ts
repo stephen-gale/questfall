@@ -303,7 +303,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
   taragamon: { zone: 'ragefire', name: 'Taragamon the Hungerer', base: 'felguard', escort: 'imp', def: { hp: 1400, damage: 29, radius: 0.8, reach: 3.2, windup: 1.25, speed: 3.1, clipAttack: '2H_Melee_Attack_Chop' }, idle: '2H_Melee_Idle', moves: [
     { kind: 'nova', name: 'Fire Nova', look: 'fire', every: 10, time: 1.6, radius: 5.5, hit: 1.3 },
     { kind: 'charge', name: 'Uppercut', look: 'fire', every: 13, time: 0.9, from: 5, hit: 1.2 },
-    { kind: 'call', name: 'Feed Me', look: 'fire', at: [0.7, 0.35], type: 'imp', n: 3 }] },
+    { kind: 'call', name: 'Feed Me', look: 'fire', at: [0.7, 0.35], type: 'imp', n: 2 }] },
   // Hillsbrad's Helcular, raised by his own rod: Shadow Bolt, his puppets.
   helculer: { zone: 'hillsbrad', name: 'Helculer', base: 'plaguebrewer', escort: 'minion', def: { hp: 1150, damage: 24, radius: 0.55, reach: 1.8, windup: 1.1, speed: 3.0, clipAttack: 'Spellcast_Shoot', ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
     { kind: 'bolt', name: 'Shadow Bolt', look: 'storm', every: 9, time: 2, hit: 1.5, shot: 'shadow', speed: 11 },

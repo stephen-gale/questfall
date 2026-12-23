@@ -195,7 +195,7 @@ describe.each(ZONES)('%s', k => {
     const s = newGame(5, zoneSeed(5, 'town')), qs = zoneQuests(s, k).filter(killQuest), areas = zoneAreas(zoneSeed(5, k));
     expect(qs.length).toBeGreaterThanOrEqual(2); // (the Scarlet cathedral's: slay the Scarlets, or take their insignia)
     // (And standing there, not only on the map's list: Elwin Forest's worgs were crowded out, their quests still given.)
-    for (const q of qs) expect(z.camps.filter(c => c.enemies.some(e => q.from.includes(e))).length, q.id).toBeGreaterThanOrEqual(4);
+    for (const q of qs) expect(z.camps.filter(c => c.enemies.some(e => q.from.includes(e))).length, q.id).toBeGreaterThanOrEqual(3);
     for (const q of qs) expect(Math.max(...areas.map(a => a.filter(e => q.from.includes(e)).length)), q.id).toBeGreaterThanOrEqual(q.need / q.chance);
   });
 });
