@@ -141,8 +141,8 @@ export const IDENTITY = {
    *  little less (`grit`), and less the more he's hurt (`hurt` off with no health left), the Paladin takes less throughout and his swings strike
    *  harder, the Rogue dodges more,
    *  each blow dodged giving back this share of the Rogue's health, and what a blow would take past `roll` of it cut to
-   *  `past` as much. */
-  close: { level: 10, grit: 0.1, hurt: 0.8, faith: 0.38, zeal: 1, evade: 0.27, slip: 0.07, roll: 0.11, past: 0.5 },
+   *  `past` as much. The Druid has more health as a bear (`hide`), and as a cat crits give back a share of it (`lick`). */
+  close: { level: 10, grit: 0.1, hurt: 0.8, faith: 0.38, zeal: 1, evade: 0.27, slip: 0.07, roll: 0.11, past: 0.5, hide: 0.2, lick: 0.035 },
   /** The Paladin's Consecration: the ground he stands on, burning what's on it and healing him while he's there. */
   ground: { ticks: 4, every: 1.5, radius: 4, damage: 0.28, heal: 0.01 } as GroundDef,
 } as const;

@@ -385,6 +385,14 @@ const MODELS = {
   anubisath: { src: mob('anubisath'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   eredar: { src: mob('eredar'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   dragonhawk: { src: mob('dragonhawk'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  // Northrend's third batch (frostwyrm.py, revenant.py, acherus.py, outbeasts.py's ram), mobs/<name> on the models branch.
+  frostwyrm: { src: mob('frostwyrm'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  stormrevenant: { src: mob('stormrevenant'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  stonerevenant: { src: mob('stonerevenant'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  flamerevenant: { src: mob('flamerevenant'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  waterrevenant: { src: mob('waterrevenant'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  deathknight: { src: mob('deathknight'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  ram: { src: mob('ram'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   // The Earthen and the sea giants (scripts/blender/hulk.py; mobs/earthen and mobs/seagiant on the models branch).
   earthen: { src: mob('earthen'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   seagiant: { src: mob('seagiant'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },

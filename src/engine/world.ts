@@ -40,7 +40,7 @@ export const SOUTH = WORLD.hh - 16;
 
 /** The folk who keep a fire in the middle of their camp (Steve 2026-12-15: "campfires for mobs to sit around"); beasts,
  *  the dead and spirits don't. */
-const FIRE_KIN = new Set<EnemyType>(['vrykul', 'drakkari', 'orc', 'orccaster', 'ogre', 'ogremage', 'hobgoblin', 'gnoll', 'gnollbrute', 'gnollmystic', 'quilboar', 'troll',
+const FIRE_KIN = new Set<EnemyType>(['flamerevenant', 'vrykul', 'drakkari', 'orc', 'orccaster', 'ogre', 'ogremage', 'hobgoblin', 'gnoll', 'gnollbrute', 'gnollmystic', 'quilboar', 'troll',
   'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'sandtroll', 'sandtrollhexer', 'bandit', 'banditmage', 'woodbandit', 'kobold', 'goblin',
   'goblincaster', 'tauren', 'taurencaster', 'trogg', 'troggcaster', 'mosscannibal', 'mossflayer', 'ironguard', 'firebinder', 'corsair', 'gunner',
   'tribal', 'raider', 'duskzealot', 'duskdoomsayer', 'pactwarlock', 'pactenforcer', 'centaur', 'centaurbrute', 'centaurcaster', 'witchdoctor', 'icetroll', 'icetrollhexer', 'crusader', 'inquisitor', 'buccaneer', 'magus'] as EnemyType[]);
