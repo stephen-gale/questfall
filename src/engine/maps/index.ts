@@ -89,6 +89,8 @@ const LETTER: Record<string, number> = { '#': ROCK, '.': OPEN, '=': OPEN, '~': O
 const COST = { traced: 0.35, rock: 0.6, water: 3, woods: 4, wander: 0.75 };
 /** How far (cells) a gate's road runs straight out before it may turn. */
 const GATE_ROAD = 3;
+/** How far an area cut off from the rest is moved to be reached, cells. */
+const LOST = 24;
 
 /** The cheapest walks over a grid (`cost` a cell, 0 for shut): from a cell to the first that's an `end`. */
 class Walker {
@@ -228,6 +230,16 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   const set = (f: (i: number) => boolean) => { const s = new Set<string>(); for (let i = 0; i < n; i++) if (f(i)) s.add(key(i)); return s; };
   const reached = (p: Vec) => { const i = at(p); return i >= 0 && ground[i] === OPEN; };
   const edge = (s: Side) => { const [dx, dy] = SIDE_STEP[s], len = dx ? H : W; let k = 0; for (let t = 0; t < len; t++) if (ground[dx ? t * W + (dx > 0 ? W - 1 : 0) : (dy > 0 ? H - 1 : 0) * W + t] === DEEP) k++; return k > len / 2; };
+  // (An area whose every spot was cut off, in woods or rock no way leads to: its spots move to the nearest open ground,
+  // wet if they were wet, or its mobs' quests couldn't be done (the bot playtest, 2026-12-23).)
+  for (const area of new Set(camps.map(c => c.area))) {
+    const mine = camps.filter(c => c.area === area); if (mine.some(reached)) continue;
+    for (const c of mine) {
+      const was = at(c); let best = -1, bd = LOST * C;
+      for (let i = 0; i < n; i++) if (ground[i] === OPEN && !road[i]) { const q = mid(i), d = Math.hypot(q.x - c.x, q.z - c.z) + (was >= 0 && !!wet[was] !== !!wet[i] ? LOST * C / 2 : 0); if (d < bd) { bd = d; best = i; } }
+      if (best >= 0) { const q = mid(best); c.x = q.x; c.z = q.z; }
+    }
+  }
   const alive = camps.filter(reached);
   return {
     box: { cx0: ox, cx1: ox + W - 1, cz0: oz, cz1: oz + H - 1 },

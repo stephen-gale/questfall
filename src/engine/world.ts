@@ -427,6 +427,20 @@ export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: C
       if (!done) fails++;
     }
   }
+  // An area its neighbours crowded out (the plains' worgs had nowhere to stand, though the board still asked for their
+  // pelts: the bot playtest, 2026-12-23): filled too, further out and closer to the others than usual. Last, and with
+  // numbers of its own, so every other camp keeps its spot and id.
+  let s2 = (seed ^ 0x2c1b3c6d) >>> 0;
+  const r2 = () => { let v: number; [v, s2] = rand(s2); return v; };
+  for (const [area, homes] of homesOf) {
+    const mine = out.filter(c => c.area === area);
+    if (homes[0].lone || mine.length > SPREAD.few) continue;
+    for (let n = mine.length, tries = 0; n < SPREAD.count && tries < 600; tries++) {
+      const home = homes[n % homes.length], a = r2() * Math.PI * 2, d = Math.sqrt(r2()) * SPREAD.reach * (1 + tries / 300), p = { x: home.x + Math.cos(a) * d, z: home.z + Math.sin(a) * d };
+      if (!ok(p, home) || out.some(o => Math.hypot(o.x - p.x, o.z - p.z) < SPREAD.gap * 0.55)) continue;
+      out.push({ id: 0, x: p.x, z: p.z, enemies: [home.enemies[n % home.enemies.length]], tier: home.tier, ...(home.cave ? { cave: true } : {}), area }); n++;
+    }
+  }
   return out.map((c, n) => ({ ...c, id: n + 1 }));
 }
 
