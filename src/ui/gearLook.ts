@@ -382,7 +382,7 @@ function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: St
   const hood = f.body.getObjectByName('Rogue_Head_Hooded'), head = f.body.getObjectByName('Rogue_Head'), cape = f.body.getObjectByName('Rogue_Cape');
   if (hood) hood.visible = false;
   if (head) head.visible = true;
-  if (cape) cape.visible = !!mine(worn.chest);
+  if (cape) cape.visible = !!mine(worn.chest) && set.chest === undefined; // (each leather set's chest has a cape of its own)
   // Her own pieces mark where things go: her off-hand knife (the bow's hand) and two-handed crossbow; none show.
   const knife = f.body.getObjectByName('Knife'), offRef = f.body.getObjectByName('Knife_Offhand');
   const cb1 = f.body.getObjectByName('1H_Crossbow'), cb2 = f.body.getObjectByName('2H_Crossbow');
@@ -415,7 +415,7 @@ function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   wearFace(f, 'cloth', set.head);
   const hat = f.body.getObjectByName('Mage_Hat'), cape = f.body.getObjectByName('Mage_Cape');
   if (hat) hat.visible = false;
-  if (cape) cape.visible = !!mine(worn.chest);
+  if (cape) cape.visible = !!mine(worn.chest) && set.chest === undefined; // (each leather set's chest has a cape of its own)
   // Her staff or wand (her own models), the one she fights with showing, in its class's colours and size.
   const r = worn.ranged?.kind === 'ranged' && (worn.ranged.weapon === 'staff' || worn.ranged.weapon === 'wand') ? worn.ranged : undefined;
   // From the second class on (and an epic), the staff or wand is its own model (lookOf), held where her own one sits.

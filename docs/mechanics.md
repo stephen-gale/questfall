@@ -2260,17 +2260,23 @@ Wildtracker, Druid Feathermantle; `namer` in `src/engine/loot.ts`).
 
 | Set | After (WoW) | Look |
 |---|---|---|
-| Scout's (1–5) | starting gear | linen headband and feather, linen caps, tunic, wraps, ankle ties |
+| Scout's (1–5) | starting gear | headband and feather, a laced linen tunic with a strap across, small leather pads and bracers, simple boots |
 | Redmask (6–10) | Defias Leather | dark grey-green leathers, crossed straps, a red bandana over the face |
 | Serpentcoil (11–15) | Embrace of the Viper | violet leather coiled with gold, a serpent rearing from the brow, serpent-headed pads |
 | Tyranthide (16–20) | Devilsaur Leather | ochre scaled hide banded in brown, a crown of the beast's teeth, fur, claws |
-| Ossuary (21–25) | Cadaverous Garb | black leather striped grey, a hood, round steel pauldrons, a red gem |
+| Ossuary (21–25) | Cadaverous Garb | black leather ribbed grey, a hood, steel pauldrons with ribs standing off them, a ribcage of bone, a red gem |
 | Nightstitch (Rogue, 26–30) | Shadowcraft (Tier 0) | violet-grey, a dark hood and mask, green gems |
 | Wildtracker (Hunter, 26–30) | Beaststalker (Tier 0) | gold-brown scale, a horned beast's skull for a helm, white fur |
 | Feathermantle (Druid, 26–30) | Wildheart (Tier 0) | a violet robe, teal feather mantles and crest |
 | Shadowveil (Rogue epic) | Nightslayer (Tier 1) | black and blood red, a closed helm with a red guard, a skull |
 | Stormrunner's (Hunter epic) | Giantstalker (Tier 1) | steel scale, a mail coif, tall gold-framed slab pauldrons |
 | Grovewarden (Druid epic) | Cenarion (Tier 1) | a bark-scaled robe, leafy mantles, antlers and leaves |
+
+Since 2026-12-23 (Steve, on the plate's remake: "Much better!") these are built of layers too (`scripts/blender/leatherkit.py`): panels
+with a thickness, piped and stitched along their edges, lapping over a softer layer; a laced jerkin with a yoke and a waist
+cincher, a buckled belt and strap, panels hanging over the hips; stiff pads lapping down the arm; strapped bracers and a guard on
+the hand; boots with a folded cuff, laces, a toe cap and a sole; hoods with a rolled edge; fur in locks. Each has a cape of its own
+in its colours (it hides hers). Atlas and fit to the races as the plate's; not rounded off in the game either.
 
 
 **Cloth sets** (2026-12-17): the Mage's, the Priest's and the Warlock's cloth likewise, a set per class over the

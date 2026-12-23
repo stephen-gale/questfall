@@ -239,10 +239,11 @@ HELM_C = (0.0, -0.04)              # the helm's centre (x, y)
 
 
 
-def make_sets(name, src, out, classes, pal, paint_atlas, build, drop=(), atlas=(512, 256), shine=(0.55, 0.38), girth=None):
+def make_sets(name, src, out, classes, pal, paint_atlas, build, drop=(), atlas=(512, 256), shine=(0.55, 0.38), girth=None, girth_ref=None):
     """Build each class's set: <out>/<name>_N.glb (the armour alone), <out>/<name>_N_preview.glb (on the character,
     with `drop` removed, every clip kept) and <out>/<name>_N.png (its atlas, `atlas` pixels: painted finer than 512 across, it's drawn
-    smoothed). `shine`: the metal's metalness and roughness. `girth`: his body's, an arm's and a leg's mesh, to let the parts out to a broader race's."""
+    smoothed). `shine`: the metal's metalness and roughness. `girth`: his body's, an arm's and a leg's mesh, to let the parts out to a broader race's
+    (`girth_ref`: the human's, where the parts weren't made on the Knight)."""
     os.makedirs(out, exist_ok=True)
     for c in classes:
         rig = load(src)
@@ -251,8 +252,8 @@ def make_sets(name, src, out, classes, pal, paint_atlas, build, drop=(), atlas=(
         FIT.clear(); FIT.update({'bend': {}, 'helm': [1.0, 0.0, 0.0]}, **(json.loads(rig['fit']) if 'fit' in rig else {}))
         GIRTH.clear()
         if girth:
-            now = reach(*girth); print('REACH', {b: tuple(round(x, 3) for x in v) for b, v in now.items()})
-            GIRTH.update({b: tuple(max(1.0, x / y) for x, y in zip(now[b], GIRTH_REF[b])) for b in now if b in GIRTH_REF})
+            ref = girth_ref or GIRTH_REF; now = reach(*girth); print('REACH', {b: tuple(round(x, 3) for x in v) for b, v in now.items()})
+            GIRTH.update({b: tuple(max(1.0, x / y) for x, y in zip(now[b], ref[b])) for b in now if b in ref})
         img = bpy.data.images.new(f'{name}_{c}', *atlas)
         K.setup(rig, img, None)
         paint_atlas(pal[c])
