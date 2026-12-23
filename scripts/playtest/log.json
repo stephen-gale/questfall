@@ -267,15 +267,15 @@
       "warlock": {"print":"98915dc685","day":"2026-12-23","commit":"6056995","runs":83}
     },
     "rift": {
-      "archer": {"print":"68bea30799","day":"2026-12-23","commit":"56a902bd","runs":6,"found":"10 lost; 20 lost"},
-      "druid": {"print":"95c3e80848","day":"2026-12-23","commit":"da45b8d6","runs":24,"found":"10 lost; 20 lost"},
-      "knight": {"print":"c27c80018c","day":"2026-12-23","commit":"56a902bd","runs":16,"found":"20 lost; 10 lost"},
-      "mage": {"print":"9a81fc6e79","day":"2026-12-23","commit":"56a902bd","runs":6},
-      "paladin": {"print":"ad59716f79","day":"2026-12-23","commit":"56a902bd","runs":16,"found":"10 lost"},
-      "priest": {"print":"2c65e586f8","day":"2026-12-23","commit":"56a902bd","runs":6},
-      "rogue": {"print":"ba9cbac042","day":"2026-12-23","commit":"56a902bd","runs":16,"found":"10 lost"},
-      "shaman": {"print":"3f911ba452","day":"2026-12-23","commit":"56a902bd","runs":6},
-      "warlock": {"print":"b91b79977c","day":"2026-12-23","commit":"56a902bd","runs":6}
+      "archer": {"print":"2500018b16","day":"2026-12-23","commit":"2a147141","runs":3},
+      "druid": {"print":"8112b891a9","day":"2026-12-23","commit":"2a147141","runs":3},
+      "knight": {"print":"b4d3305c21","day":"2026-12-23","commit":"2a147141","runs":3,"found":"50 lost"},
+      "mage": {"print":"d630093229","day":"2026-12-23","commit":"2a147141","runs":3},
+      "paladin": {"print":"2c423e61db","day":"2026-12-23","commit":"2a147141","runs":3},
+      "priest": {"print":"800485fa9f","day":"2026-12-23","commit":"2a147141","runs":3},
+      "rogue": {"print":"22d3884f4b","day":"2026-12-23","commit":"2a147141","runs":3},
+      "shaman": {"print":"c08db76d25","day":"2026-12-23","commit":"2a147141","runs":3},
+      "warlock": {"print":"4751a63092","day":"2026-12-23","commit":"2a147141","runs":3,"found":"110 lost"}
     },
     "buttons": {
       "archer": {"print":"f5b440c227","day":"2026-12-23","commit":"6056995","runs":1},
