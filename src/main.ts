@@ -24,7 +24,7 @@ import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/st
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS } from './engine/guardians';
-import { RANK, BAG, BOUNTY, FURY, STREAK, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
@@ -762,20 +762,6 @@ async function start() {
     el.addEventListener('animationend', () => el.remove());
     while (box.children.length > 4) box.firstElementChild!.remove();
   };
-  // The kill counter: the fight's kills from STREAK.from, the last word called under them; the fight over, it stands a
-  // moment at its total, then fades.
-  const streakEl = $('streak'), streakN = streakEl.querySelector('b')!, streakWord = streakEl.querySelector('span')!;
-  let streakShown = 0, streakGone = 0;
-  const again = (cls: string) => { streakEl.classList.remove(cls); void streakEl.offsetWidth; streakEl.classList.add(cls); };
-  const drawStreak = (n: number) => {
-    if (!n && streakShown) { streakShown = 0; streakEl.classList.remove('on'); } // (gone somewhere else mid-fight)
-    if (n === streakShown || n < STREAK.from) return;
-    const rank = STREAK.calls.filter(([at]) => n >= at).length, word = STREAK.calls[rank - 1]?.[1] ?? '';
-    clearTimeout(streakGone); streakShown = n; streakN.textContent = String(n); streakEl.dataset.rank = String(rank); streakEl.classList.add('on'); again('hop');
-    if (streakWord.textContent !== word) { streakWord.textContent = word; if (word) again('call'); }
-  };
-  const endStreak = (n: number) => { drawStreak(n); streakShown = 0; clearTimeout(streakGone); streakGone = window.setTimeout(() => streakEl.classList.remove('on'), 1600); };
-
   const showBanner = (text: string, sub = '', ach?: Achievement) => {
     banner.innerHTML = ach
       ? `<i class="emb">${gameIcon('trophy')}</i><small class="kind">Achievement earned</small><span class="t">${ach.name}</span><span class="what">${ach.line}</span>`
@@ -2334,7 +2320,6 @@ async function start() {
           if (fx.slowmo) slowmo = SLOWMO.time;
           for (const e of r.events) {
             if (e.type === 'die') died();
-            if (e.type === 'streakEnd') endStreak(e.n);
             if (e.type === 'furyReady' && tipsOn() && !profile.hints?.includes('fury')) showHint('fury', `Auto attacks fill the ring on the big button. When it’s full, the next ${FURY.blows} do ${1 + FURY.bonus}× damage.`);
             if (e.type === 'interrupted') broken.set(e.id, state.tick);
             if (e.type === 'coin') { profile.gold = (profile.gold ?? 0) + e.amount; saveProfile(profile); feed(money(e.amount)); }
@@ -2497,7 +2482,6 @@ async function start() {
     const swinging = p.auto && !!tgt;
     swingBar.classList.toggle('on', swinging);
     if (swinging) swingFill.style.width = `${(1 - Math.min(1, isRanged(CLS) ? p.shotT / m0.shotTime : p.swingT / m0.swingTime)) * 100}%`; // (the Archer's: to her next Auto Shot)
-    drawStreak(state.streak ?? 0);
     furyEl.classList.toggle('on', !!p.furyN); furyEl.style.setProperty('--f', String(p.furyN ? p.furyN / FURY.blows : (p.fury ?? 0) / FURY.hits));
     fitLoadout();
     placeArc([...MY_ARC], (CLS === 'knight' && !m0.knows('charge'))); // (the fan widens as you learn more; Heroic Strike big till Charge)

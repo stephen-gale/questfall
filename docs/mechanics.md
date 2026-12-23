@@ -1327,11 +1327,6 @@ like's), splash and burst included, and can't miss, be dodged or parried, or gla
 - Timed against nine mobs (levels 6, 24 and 45, every class with its suggested skills): packs fall 5 to 22% sooner,
   12% on average, the slowest classes gaining most (Rogue and Druid), casters about as much as melee.
 
-## The kill counter
-Steve 2026-12-23 (`STREAK` in `tuning.ts`): kills in the fight you're in, top left, from the 3rd. It calls out
-**Valiant** at 10, **Heroic** at 20, **Triumphant** at 35 and **Legendary** at 50. It ends when nothing is fighting
-you any more, however long the fight, so it's kept going by drawing in the next pack before the last mob falls. It
-gives nothing but the glory.
 
 ## Skill loadout (every class)
 Steve 2026-12-23, as Diablo Immortal does it: each class has eight core moves and seven later skills (`src/engine/skills.ts`),

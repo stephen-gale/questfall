@@ -3,7 +3,7 @@
 import { clone } from './clone';
 import { rand } from './rng';
 import {
-  ABILITIES, AIM_RANGE, ARMED, ARPG, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, STREAK, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  ABILITIES, AIM_RANGE, ARMED, ARPG, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP,
  FLIGHT_BOLT, flightOf,
@@ -1224,19 +1224,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
     updateCave(s, ev); updateCrumb(s, ev); updateDiscover(s, ev);
   }
   if (p.hp <= 0) die(s, ev);
-  countKills(s, ev);
   return { state: s, events: ev };
-}
-
-/** The kill counter (STREAK): this tick's kills added to the fight's, and over once nothing is fighting you. */
-function countKills(s: State, ev: GameEvent[]) {
-  const was = s.streak ?? 0, n = was + ev.filter(e => e.type === 'kill').length;
-  if (!n) return;
-  const call = STREAK.calls.filter(([at]) => at > was && at <= n).pop();
-  if (call) ev.push({ type: 'streakCall', n, name: call[1] });
-  if (s.phase === 'fight' && s.enemies.some(e => alive(e) && hostile(e))) { s.streak = n; return; }
-  delete s.streak;
-  ev.push({ type: 'streakEnd', n });
 }
 
 // ------------------------------------------------------------------------------------------------------- death (WoW's)

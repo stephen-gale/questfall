@@ -140,7 +140,6 @@ export interface State {
   petFamily?: PetFamily | null; // the Hunter's tamed beast (kept with the character), and the pet itself while it's out
   pet?: Pet | null;
   killsBy: Partial<Record<EnemyType, number>>; // this run's kills by type
-  streak?: number; // killed in the fight you're in (STREAK): gone once nothing is fighting you
   givers: Giver[]; // the quest givers whose quests matter: the quest zone's three, the zone you're in's three, and any whose quest you've taken (how many of its items or kills you have)
   globes?: { id: number; pos: Vec }[]; // Last Stand's health globes lying about (ARPG.globe)
   opened?: true; // the opening's swarm met (OPENING)
@@ -219,7 +218,6 @@ export type GameEvent =
   | { type: 'sunder'; id: number; pos: Vec } // Sunder Armour cracked an enemy's armour
   | { type: 'overpowerReady' }
   | { type: 'furyReady' } | { type: 'furyBlow'; pos: Vec; left: number } // the fury full, and each of its blows landing (left: still to come)
-  | { type: 'streakCall'; n: number; name: string } | { type: 'streakEnd'; n: number } // the kill counter: a word called at so many kills, and the fight over
   | { type: 'skill'; id: SkillId; pos: Vec; radius?: number; to?: Vec[] } // a later skill landing (skills.ts): round `pos`, or on each of `to`
   | { type: 'falling'; id: SkillId; pos: Vec; radius: number } // one on its way down (SKILL_FALL)
   | { type: 'ground'; id: AbilityId; pos: Vec; radius: number } // a tick of burning ground, or a storm's
