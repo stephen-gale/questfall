@@ -2308,6 +2308,42 @@ rares; bosses' are gold); no banner or map mark gives it away (Steve, 2026-12-18
 Which camps hold one is decided as the zone is laid out (and again each time a cleared camp comes back), from numbers of
 its own.
 
+## Rival adventurers
+From Steve's backlog (2026-12-18: "random PvP encounters"; built 2026-12-23; `src/engine/rivals.ts`, `RIVAL` in `tuning.ts`,
+`updateRival` in `sim.ts`). From **level 10**, out in the wild zones (never the city, a settlement, a dungeon, a raid or a
+rift), an adventurer of **The Blood Pact** now and then comes looking for you: the first after **350 m** of travelling, then
+every **1,400 to 2,800 m** (only what you cover with nothing fighting you counts). He comes at a run from **30 m** off, once no
+mob stands within **15 m** of you and you've **70%** of your health, and a banner says who he is.
+
+- **Who:** any of eight classes (not the Paladin, the Commonwealth's alone), as an Orc, Troll, Oxkin or Deathless as
+  Classic allows, named as players name themselves, with a rank that goes by his level; never the last one's class or name. He
+  wears that class's own gear of about his level, helm and shoulders from 20 like yours.
+- **Fair:** he is of **your level** whatever the zone's (80% more health at level 10, shrinking to none more by 40, on top of a
+  boss's growth). If a mob has you he waits **13 m** off until you're done. Nothing he does stuns or roots you; area moves are
+  marked on the ground and can be stepped out of, casts show a bar and can be interrupted. Blows don't stagger him.
+- **Getting away:** he gives up after **25 s** without reaching you, or if you run far enough from where the fight began.
+- **If you fall** he cheers over you, and is gone when you release: no camping your corpse.
+- **Slain:** an **Honourable Kill**, XP as for an elite mob, and a green in his body (a blue **25%** of the time). A pet or demon goes
+  with him, and gives nothing.
+- **Ranks** come with Honourable Kills and are never lost: Private 1, Corporal 3, Sergeant 6, Master Sergeant 10, Sergeant
+  Major 15, Knight 21, Knight-Lieutenant 28, Knight-Captain 36, Knight-Champion 45, Lieutenant Commander 55, Commander 66,
+  Marshal 78, Field Marshal 91, Grand Marshal 105. Each new one puts a **blue** in the body too, and stands before your name
+  on the Character screen.
+
+| Rival | Moves |
+|---|---|
+| Warrior | Charge, Thunder Clap, Recklessness below 30% |
+| Hunter | a wolf, raptor or hyena, Aimed Shot, Explosive Trap |
+| Rogue | unseen (all but) till he strikes: Ambush, Fan of Knives, Adrenaline Rush below 35% |
+| Mage | Frost Nova, Pyroblast |
+| Priest | Flash Heal, Holy Nova, Mind Blast |
+| Warlock | an imp or voidwalker, Drain Life, Soul Fire |
+| Shaman | Healing Wave, Fire Nova Totem, Chain Lightning |
+| Druid | fights as a bear: Feral Charge, Swipe, Frenzied Regeneration |
+
+Timed standing still in everything he does, each class with green gear: 5 to 20 s at level 10, 6 to 42 s at 24, 7 to 34 s at 60, and
+none lost.
+
 ## Gear you can see
 Each armour piece worn shows on the warrior in its class's colours: the knight's own plate with its metal recoloured
 (by class, from Recruit's to the last: worn rust-brown iron, dull iron, bright steel, blued steel, blackened steel,
@@ -2486,8 +2522,8 @@ items and levels counted before achievements came in count towards them. Defined
 | Exploration | Discover 10, 50 and 200 places; explore each wild zone (every place of it, kept over visits: "Explore [zone]") and all of them ("Seasoned Explorer") (flying to each zone went, 2026-12-15) |
 | Quests | Hand in 1, 10, 25, 50, 100 and 250 quests; a quest for every zone; 25 quests in each zone ("Friend of the [zone]") |
 | Bosses | Defeat each of the 11 bosses, all of them, 10 and 50 bosses |
-| Slayer | Defeat 100, 1,000, 5,000 and 10,000 enemies; 100 of each family (beasts, vermin, goblins and kobolds, quillbacks, bandits and raiders, undead, monsters, elementals and oozes, sea folk, dragonkin, gnolls, leper gnomes, harvest golems, dinosaurs); one of every kind of foe |
-| Combat | deal 100,000 and 1,000,000 damage; 100 and 1,000 critical hits; dodge 100 and 1,000 blows; clear 10, 100 and 500 camps |
+| Slayer | Defeat 100, 1,000, 5,000 and 10,000 enemies; 100 of each family (beasts, vermin, goblins and kobolds, quillbacks, bandits and raiders, undead, monsters, elementals and oozes, sea folk, dragonkin, gnolls, leper gnomes, harvest golems, dinosaurs, rival adventurers); one of every kind of foe |
+| Combat | deal 100,000 and 1,000,000 damage; 100 and 1,000 critical hits; dodge 100 and 1,000 blows; clear 10, 100 and 500 camps; 1, 10 and 50 Honourable Kills |
 | Loot | Pick up 10, 100 and 500 items; 1, 10 and 50 rare (blue) items; wear blue or epic armour in all six armour slots; buy each bag (Linen Pouch, Woollen Satchel, Traveller's Pack, Silk Haversack: one each) |
 
 ## Treasure chests
@@ -2832,6 +2868,14 @@ All in `CHEST` (`src/engine/tuning.ts`).
 | Chieftain's Guard | 480 | 18 | 1.2 s | 10 | Two rise with the Chieftain, either side of him (the other bosses bring two of their ground's toughest, with at least as much health). Can't be interrupted |
 | Skeleton Archer | 102 | 8 | 0.9 s | 2 | Keeps about 8 m away and fires crossbow bolts |
 | Skeleton Mage | 135 | 16 | 1.1 s | 3 | Keeps about 9 m away and throws slow, heavy fireballs |
+| Rival Warrior | 900 | 18 | 0.8 s | 16 | A rival adventurer (melee); his moves under Rival adventurers |
+| Rival Hunter | 760 | 16 | 0.8 s | 16 | A rival adventurer (shoots); his moves under Rival adventurers |
+| Rival Rogue | 720 | 13 | 0.6 s | 16 | A rival adventurer (melee); his moves under Rival adventurers |
+| Rival Mage | 760 | 21 | 0.9 s | 16 | A rival adventurer (casts); his moves under Rival adventurers |
+| Rival Priest | 780 | 18 | 0.9 s | 16 | A rival adventurer (casts); his moves under Rival adventurers |
+| Rival Warlock | 780 | 18 | 0.95 s | 16 | A rival adventurer (casts); his moves under Rival adventurers |
+| Rival Shaman | 800 | 18 | 0.9 s | 16 | A rival adventurer (casts); his moves under Rival adventurers |
+| Rival Druid | 900 | 15 | 0.8 s | 16 | A rival adventurer (melee); his moves under Rival adventurers |
 
 - **Mob levels**, as in WoW. A camp's mobs are the zone's band's bottom (its level and the difficulty's) near the flight point up to 8 above
   for the furthest camps (heavies one more, within the band); a boss is 3 above his quest's level and his escort 2. Each level gives ×1.5 health, ×1.35 damage and ×1.6 XP every six levels. The level shows to the left of the

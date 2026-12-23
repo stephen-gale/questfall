@@ -6,6 +6,7 @@ import type { AbilityId, RageAbility } from './tuning';
 import type { ClassId, Item, ItemKind, Kit, Style } from './loot';
 import type { Effects, Talents } from './talents';
 import type { SkillId } from './skills';
+import type { Rival } from './rivals';
 import type { EnemyType, PetFamily } from './tuning';
 
 export interface Vec { x: number; z: number }
@@ -94,6 +95,9 @@ export interface Enemy {
   weak?: true; // one of the opening's swarm (OPENING)
   lead?: true; // a pack's leader (LEADER)
   rare?: string; // a rare elite (RARE): its own name; tougher, a silver frame, always a blue, likelier an epic
+  rival?: Rival; // a rival adventurer (rivals.ts)
+  left?: true; // a rival who has given up on you: off he goes
+  owner?: number; // a rival's pet or demon: whose (it goes when he does, and is worth nothing)
   fought?: Vec; // where you stood when you last hurt its camp: it gives up the chase only once you're CAMP.leash past it (so kiting it, hitting as you go, is fine)
   onPet?: boolean; // the Hunter's pet bit it (Growl): it fights the pet till the pet falls
   slot?: number; // a camp's: which of its camp's enemies it is (CampDef.enemies), so that one alone comes back once it's killed
@@ -120,7 +124,7 @@ export type Phase = 'fight' | 'dead' | 'ghost'; // (a run goes on, quest after q
 export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string }; down?: Record<number, number>; swarm?: true } // swarm: a new character's first pack, big and easy (OPENING); rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies); down: its killed enemies by slot, and seconds till each comes back (CAMP.respawn, wherever you are)
 
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
-export interface Recent { zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldenshire, Elwin Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
+export interface Recent { honour?: number; /* Honourable Kills (rivals.ts), kept for good */ zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldenshire, Elwin Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
 
 /** Your Nether Rift (rifts.ts), kept till its guardian is down or you start another: how hard, which floor you're on and in
  *  which zone, how full its bar (RIFT.need, one across every floor), where you stepped out and where the portal on is.
@@ -170,6 +174,7 @@ export interface State {
   nodes?: { seed: number; list: QuestNode[] }; // the things for gather and use quests taken in the zone you're in (laid out afresh each visit: `seed` the layout's)
   recent: Recent; // the zones flown to and quests taken lately (kept with the character): offers lean away from them
   rift?: Rift;
+  rival?: { m: number; who: Rival }; // the rival who'll come for you next, and metres till he does (RIVAL)
   boss: number | null; // the Chieftain's id while he's up (a Chieftain quest's kills are done)
   /** Items lying on the ground (walk over one to pick it up), and those picked up this run. */
   lying?: { at: ZoneKind; loot: State['loot'] }; // Questfall: a wild zone's loot left on the ground while you're in town (Steve 2026-12-20: to sell and come back for it)
@@ -263,6 +268,9 @@ export type GameEvent =
   | { type: 'homeSet'; at: ZoneKind; name: string } // the Hearthstone set to this town's inn
   | { type: 'questsMoved'; to: ZoneKind; xp: number } // (xp: the breadcrumb's, paid on reaching it)
   | { type: 'crumb'; to: ZoneKind; xp: number; name: string } // the breadcrumb's letter delivered: you've reached the settlement of the zone the quests moved to (name)
+  | { type: 'rival'; id: number; who: Rival; level: number } // a rival adventurer comes for you
+  | { type: 'honour'; kills: number; who: Rival; rank?: string } // an Honourable Kill (all told), and the rank it brought
+  | { type: 'gloat'; who: Rival } // you fell to a rival
   | { type: 'rare'; id: number; name: string } // a rare elite among a camp waking
   | { type: 'discover'; name: string; xp: number; pos: Vec } // a place found (once for good): its name and XP
   | { type: 'explored'; zone: ZoneKind } // every place in the zone found

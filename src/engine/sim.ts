@@ -6,9 +6,10 @@ import {
   ABILITIES, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP,
- FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, CAPTAIN,
+ FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, CAPTAIN, RIVAL,
 } from './tuning';
 import { GUARDIANS, guardianIn, movesFor } from './guardians';
+import { rankAt, rankName, rollRival, typeOfRival } from './rivals';
 import { IDENTITY, leaps, SKILL_FALL, SKILLS, skillOf, type GroundDef, type Skill, type SkillId } from './skills';
 import type { CampState, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, Rift, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
@@ -139,7 +140,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(worldSeed, z),
     level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), ...(build.skills ? { skills: [...build.skills] } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
-    kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as ZoneKind[]).filter(k => (ZONES as string[]).includes(k)), places: Object.fromEntries(Object.entries(build.recent?.places ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])), ...(build.recent?.home === 'town' || (ZONES as string[]).includes(build.recent?.home ?? '') ? { home: build.recent!.home } : {}) }, // (home: where the Hearthstone's set, kept with the character) // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
+    kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { ...(build.recent?.honour ? { honour: build.recent.honour } : {}), zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as ZoneKind[]).filter(k => (ZONES as string[]).includes(k)), places: Object.fromEntries(Object.entries(build.recent?.places ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])), ...(build.recent?.home === 'town' || (ZONES as string[]).includes(build.recent?.home ?? '') ? { home: build.recent!.home } : {}) }, // (home: where the Hearthstone's set, kept with the character) // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
     place: z.kind === 'town' ? 'town' : null, ...(build.bounty ? { bounty: true } : {}) };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
   updatePet(s, []); // (her pet at her side from the start)
@@ -1105,6 +1106,56 @@ function updateOutlaw(s: State, ev: GameEvent[]) {
     s.enemies = s.enemies.filter(e => e.camp !== OUTLAW_CAMP || lootable(e));
 }
 
+/** The camp a rival adventurer and his pet belong to (none of the zone's). */
+const RIVAL_CAMP = -3;
+/** Whether rivals are about where you are: from RIVAL.level, out in the open wild. */
+const rivalsHere = (s: State) => { const z = zone(s.worldSeed); return s.level >= RIVAL.level && z.kind !== 'town' && !MAPS[z.kind]?.dungeon && !s.rift?.on; };
+/** Rival adventurers (RIVAL, rivals.ts): how far till the next, his coming, and his going once you've got away from him. */
+function updateRival(s: State, ev: GameEvent[]) {
+  const p = s.player, mine = s.enemies.filter(e => e.camp === RIVAL_CAMP && alive(e)), him = mine.find(e => e.rival);
+  const go = () => { s.enemies = s.enemies.filter(e => e.camp !== RIVAL_CAMP || !alive(e)); };
+  if (him) { // (given up on you, or never found a way to you)
+    if (him.state === 'home') him.left = true;
+    if (him.left && (him.state === 'idle' || len(sub(him.pos, p.pos)) > RIVAL.gone)) go();
+    return;
+  }
+  if (mine.length) go(); // (his pet goes with him)
+  if (!rivalsHere(s) || s.phase !== 'fight') return;
+  if (!s.rival) { const [who, seed] = rollRival(s.seed, s.level); s.seed = seed; s.rival = { m: s.recent.honour === undefined ? RIVAL.first : RIVAL.every[0], who }; }
+  if (s.enemies.some(e => alive(e) && hostile(e))) return;
+  s.rival.m -= len(p.vel) * TICK;
+  if (s.rival.m > 0 || s.tick % 30 || p.hp < p.maxHp * RIVAL.hp || sheltered(s) || s.boss !== null || s.enemies.some(e => alive(e) && !PASSIVE.includes(e.type) && len(sub(e.pos, p.pos)) < RIVAL.clear)) return;
+  // From out of sight, with a clear run at you: ahead of you rather than behind.
+  const z = zone(s.worldSeed), who = s.rival.who, type = typeOfRival(who), d = ENEMIES[type], way = len(p.vel) > 0.5 ? angleOf(p.vel) : p.facing;
+  const at = [0, 0.4, -0.4, 0.8, -0.8, 1.3, -1.3, 2, -2, 2.7, -2.7, Math.PI].map(a => ({ x: p.pos.x + Math.sin(way + a) * RIVAL.ahead, z: p.pos.z + Math.cos(way + a) * RIVAL.ahead }))
+    .find(o => fits(z, o, d.radius) && !(z.town && inTown(z.town, o)) && clearRun(s, o, p.pos));
+  if (!at) return;
+  const level = s.level /* (a match for you, whatever the zone's) */, hp = Math.round(d.hp * mobScale(level).hp * bossHp(level) * (1 + RIVAL.early * Math.max(0, 40 - level) / 30)), id = s.nextId++;
+  s.enemies.push({ id, type, level, camp: RIVAL_CAMP, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: angleOf(sub(p.pos, at)), hp, maxHp: hp,
+    state: 'idle', t: RIVAL.patience, cd: 0, token: false, orbit: id % 2 ? 1 : -1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, rival: who });
+  ev.push({ type: 'rival', id, who, level });
+  let r: number; [r, s.seed] = rand(s.seed);
+  const [next, seed] = rollRival(s.seed, s.level, who); s.seed = seed;
+  s.rival = { m: RIVAL.every[0] + r * (RIVAL.every[1] - RIVAL.every[0]), who: next };
+}
+/** A rival on his way to you: at a run, till he's near enough to start on you (his ground from there: run far enough from it and he gives up). */
+function hunt(s: State, e: Enemy, to: Vec, dist: number, face: number, pace: number) {
+  const busy = s.enemies.some(o => o.camp !== RIVAL_CAMP && alive(o) && hostile(o));
+  if (s.phase !== 'fight' || e.left) return;
+  if (busy) { e.t += TICK * pace; if (dist < RIVAL.wait) { e.facing = turnTo(e.facing, face, 6 * TICK); return; } } // (he waits his turn)
+  else if (dist < (ENEMIES[e.type].ranged ? RIVAL.far : RIVAL.near)) { e.home = { ...e.pos }; aggroCamp(s, e.camp, false); return; }
+  if (e.t <= 0 || sheltered(s)) { e.state = 'home'; return; }
+  const m = ENEMIES[e.type].speed * pace * TICK;
+  e.pos = { x: e.pos.x + to.x / dist * m, z: e.pos.z + to.z / dist * m }; e.facing = turnTo(e.facing, face, 8 * TICK);
+}
+/** A rival slain: an Honourable Kill, what he had on him, and a blue with a rank gained. */
+function honour(s: State, e: Enemy, ev: GameEvent[]) {
+  const was = s.recent.honour ?? 0, kills = s.recent.honour = was + 1, up = rankAt(kills) > rankAt(was);
+  intoBody(s, e, rollDrop(s, RIVAL.blue), ev);
+  if (up) intoBody(s, e, rollDrop(s, 1), ev);
+  ev.push({ type: 'honour', kills, who: e.rival!, ...(up ? { rank: rankName(kills)! } : {}) });
+}
+
 /** The Hearthstone's cast: a hit sets it back a little; when it's done, you're by the door of the inn it's set to
  *  (`homeOf`: Goldenshire's till you pick another at a tavern; Steve 2026-12-18), wherever you were. */
 function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
@@ -1310,6 +1361,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   updateCamps(s, ev);
   updateLair(s, ev);
   updateOutlaw(s, ev);
+  updateRival(s, ev);
   updateRift(s, ev);
   if (hereKind(s) !== hereKind(prev) && s.rift?.on) return { state: s, events: ev }; // (stepped through: the next depth starts next tick)
   if (s.bounty) for (const e of s.enemies) if (lootable(e)) emptyBody(s, e, ev); // (Questfall: nothing waits in a body, Steve 2026-12-20; bodies from older builds or a full bag included)
@@ -1336,7 +1388,9 @@ function die(s: State, ev: GameEvent[]) {
   s.phase = 'dead'; p.hp = 0; s.corpse = { ...p.pos };
   p.auto = false; p.target = null; p.next = null; p.vel = { x: 0, z: 0 }; p.action = { kind: 'none' }; p.hearthT = 0; p.runT = 0; p.shield = 0;
   if (p.mounted) { p.mounted = false; ev.push({ type: 'mount', on: false }); }
-  for (const e of s.enemies) if (alive(e) && e.state !== 'idle' && e.state !== 'lying' && e.state !== 'spawn') { evade(e); if (e.camp === 0) e.hp = e.maxHp; }
+  const foe = s.enemies.find(e => e.rival && alive(e) && hostile(e));
+  if (foe) ev.push({ type: 'gloat', who: foe.rival! });
+  for (const e of s.enemies) if (alive(e) && e.state !== 'idle' && e.state !== 'lying' && e.state !== 'spawn') { evade(e); if (e.camp === 0) e.hp = e.maxHp; if (e.camp === RIVAL_CAMP) { e.state = 'idle'; e.left = true; } } // (a rival stands over you till you release)
   s.shots = s.shots.filter(sh => sh.mine);
   ev.push({ type: 'die', pos: { ...s.corpse } });
 }
@@ -1350,6 +1404,7 @@ function fallen(s: State, input: Input, ev: GameEvent[]) {
   if (s.phase === 'dead' && input.release) {
     const z = zone(s.worldSeed), to = z.kind === 'town' ? { ...townOf(s).hearth } : s.rift?.on ? { ...s.rift.at } : { ...z.flight.land }; // (in a rift: where you stepped out)
     collide(s.worldSeed, to, PLAYER.radius);
+    s.enemies = s.enemies.filter(e => e.camp !== RIVAL_CAMP || !alive(e)); // (the rival who did it moves on: no camping your corpse)
     ev.push({ type: 'release', from: { ...p.pos }, to: { ...to } });
     s.phase = 'ghost'; p.pos = to; p.vel = { x: 0, z: 0 };
   } else if (s.phase === 'ghost') {
@@ -2388,8 +2443,8 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
       intoBody(s, e, rollDrop(s, 1), ev);
       const c = s.camps.find(o => o.id === e.camp); if (c) delete c.rare;
     }
-    rollJunk(s, e, ev);
-    rollCoin(s, e, ev);
+    if (e.rival) honour(s, e, ev);
+    if (!e.owner) { rollJunk(s, e, ev); rollCoin(s, e, ev); }
     s.kills++;
     if (e.weak) { // (the opening's swarm: once only; its last drops the copper for a third move)
       s.opened = true;
@@ -2397,7 +2452,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     }
     fillRift(s, e);
     s.killsBy[e.type] = (s.killsBy[e.type] ?? 0) + 1;
-    const xp = Math.round(XP[e.type] * (e.lead ? LEADER.xp : 1) * ARPG.kill * mobScale(e.level).xp * xpFor(e.level, s.level) * outgrownCut(s)); // (a zone outgrown: a fifth)
+    const xp = e.owner ? 0 : Math.round(XP[e.type] * (e.lead ? LEADER.xp : 1) * ARPG.kill * mobScale(e.level).xp * xpFor(e.level, s.level) * outgrownCut(s)); // (a zone outgrown: a fifth)
     if (xp > 0) gainXp(s, Math.max(1, xp), e.pos, ev); // (grey mobs give none)
     // The quest: a collect quest's mobs each have a chance of giving one of its items; a slay quest counts its kills; a
     // boss quest ends with him. With them all (or him dead), it's done.
@@ -2440,6 +2495,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   // by a hit, only pushed back (CAST).
   if (e.state === 'stunned' || e.state === 'staggered') return;
   if (e.state === 'windup' && e.move !== undefined) return; // (a guardian's spell isn't pushed back, or quick blows would hold it off for good: interrupt it)
+  if (e.rival) return; // (nor a rival: he keeps swinging through your blows, as you do through his)
   if (e.state === 'windup' && e.castT) { e.t = Math.min(e.castT, e.t + CAST.pushback); return; }
   if (e.state === 'windup' || e.state === 'strike') return; // (Last Stand: a blow never breaks a wind-up off, or quick swings would hold every mob still)
   e.state = 'hurt'; e.t = d.hurt * (heavy ? 1.6 : 1);
@@ -2647,6 +2703,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
       break;
     case 'spawn': if (e.t <= 0) { e.state = 'idle'; e.facing = face; } break; // (then waits: a camp, or a boss in his lair)
     case 'idle':
+      if (e.rival) { hunt(s, e, to, dist, face, pace); break; }
       // Waiting at camp until you come close, pacing about its spot (a boss waits still in his lair).
       if (s.phase === 'fight' && !safe && dist < CAMP.aggro * (s.cls === 'rogue' ? STEALTH : 1) && !PASSIVE.includes(e.type)) { aggroCamp(s, e.camp, false); e.wander = undefined; break; } // (wild things that leave you be don't)
       if (e.camp === 0 || isBoss(e.type) || d.rooted) break; // (a tentacle stays where it reaches up)
@@ -2763,7 +2820,7 @@ const clearRun = (s: State, a: Vec, b: Vec) => { const z = zone(s.worldSeed), n 
 function callIn(s: State, e: Enemy, type: EnemyType, way: number, ev: GameEvent[]) {
   const z = zone(s.worldSeed), d = ENEMIES[type], level = Math.max(1, e.level - 2), hp = Math.round(d.hp * mobScale(level).hp * HELPER * riftHp(s)), id = s.nextId++;
   const at = [6, 4.5, 3, 1.5].map(r => ({ x: e.pos.x + Math.sin(way) * r, z: e.pos.z + Math.cos(way) * r })).find(p => fits(z, p, d.radius)) ?? { ...e.pos };
-  s.enemies.push({ id, type, level, camp: 0, home: { ...e.home }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: way + Math.PI, hp, maxHp: hp,
+  s.enemies.push({ id, type, level, camp: e.rival ? e.camp : 0, ...(e.rival ? { owner: e.id } : {}), home: { ...e.home }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: way + Math.PI, hp, maxHp: hp,
     state: 'chase', t: 0, cd: 1, token: false, orbit: id % 2 ? 1 : -1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
   ev.push({ type: 'spawn', id });
 }
