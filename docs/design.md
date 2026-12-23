@@ -67,8 +67,8 @@ end-of-run screens have an opaque backdrop. Characters are less chunky than the 
 - A swoosh trails every swing: a ribbon traced by the blade over the last 0.14 s, warm white with a faint ember-orange
   edge (hotter on the combo finisher and Overpower). Kept subtle because it's the basic attack.
 - The behind camera as WoW zoomed right out: about 25° down with a wide lens, so you see the ground ahead and the horizon;
-  it swings round quickly as you turn and settles behind the way you face once you stand still. It's an option (Settings →
-  Camera → View); the default is the view from above, far back and high as Diablo Immortal.
+  it swings round quickly as you turn and settles behind the way you face once you stand still. It's off for now
+  (`BEHIND_VIEW` in `main.ts`); the game is played in the view from above, far back and high as Diablo Immortal.
 - Hit-stop: 50 ms on light hits, 90 on the combo finisher, 80 on charge, 140 on Overpower.
 - Enemy flash, sparks, damage numbers, camera shake (trauma²), Android vibration.
 - Fixed 60 Hz simulation with interpolated rendering, so movement stays smooth on 90/120 Hz screens.
@@ -891,3 +891,4 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 | 2026-12-23 | **Northrend** ("Do outland and northrend zones and mobs. Have them at level 60 too. As accurate to the original as our others... names as close as before") | Its ten outdoor zones, traced from their WoW maps and spawns as the first 66 were, each with a guardian; mobs we have no model for yet are stood in for by the nearest of ours until they're built (`UNTIL`, `scripts/wow-maps/northrend/kinds.py`) |
 | 2026-12-23 | **Rare elites with bodies of their own** (Steve: "Still got a lot of usage left. Let's really burn it"; the pick from the list was Claude's) | The matriarchs, elders and giants left as extras on the mob list are their families' rare elites: a model, three names and a move or two each, in the family's zones and in rifts, a third bigger than their kin (`docs/rares.md`). A crab that leaves you be can be one, and leaves you be too. |
 | 2026-12-23 | **Mounts** (Steve's backlog, 2026-12-21: "Level 60 epic mount: 100% speed, better-looking model, expensive (like WoW's epic riding)" and "More mount colours and mount types to choose from"; which, and the prices, left to us) | 45 in six kinds (horses, rams, sabres, mechanostriders, wolves, raptors): the old horse replaced by our own models, 27 ordinary at 60% and 18 swift at 100% in full barding. As Classic, the speed is the mount's, and swift ones need a second riding skill at 60 (15 gold, then 3 a mount). Bought at the market, picked under Collections (`docs/mechanics.md`, Mounts) |
+| 2026-12-23 | **The view from behind off again** (Steve: "Turn this off for now but we may re add later") | The option is hidden and everyone is in the view from above, whatever they had picked; the code stays behind `BEHIND_VIEW` in `main.ts` |
