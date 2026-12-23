@@ -1,5 +1,5 @@
-# Builds the orc, ogre and centaur bosses (rift guardians to be: docs/guardians.md) on their families' own bodies, so any
-# change to those carries over: bossmen.py's way of working, for the brutes. Each is dressed from the pictures of that one
+# Builds the bosses who aren't plain men (orcs, ogres, a centaur, a felguard, the risen, a troll, a quilboar, a dwarf, an elf: rift guardians to be: docs/guardians.md) on their families' own bodies, so any
+# change to those carries over: bossmen.py's way of working, for the other peoples. Each is dressed from the pictures of that one
 # character (his reference brief: mobs/<form>/reference-brief.md on the models branch), in our own shapes and paint.
 #
 #   gathilzog   Gath'Ilzog (Redridge): orc.blend. Swarthy, long black braids bound in red, great round steel pauldrons on
@@ -12,8 +12,22 @@
 #               wristbands and loincloth, a chin tuft, the iron Crown of Will, a hooked and toothed blade.
 #   gordokk     King Gordokk (Dire Maul): ogre.blend. Pale, a horned red helm, chains to plates on his chest, a great round
 #               belly plate, one spiked red gauntlet, furred leathers, a sword as long as he's wide.
+#   taragamon   Taragamon the Hungerer (Ragefire): felguard.blend. Slate-skinned, faceless behind a red and ivory mask,
+#               scarlet plate edged in ivory, a slab of a sword with a burning red heart.
+#   helculer    Helculer (Hillsbrad): plaguebrewer.blend. A brown cowl over a dead white face, scarlet sleeves worn through
+#               to the bone, a brown robe with a scarlet front edged in gold, his rod.
+#   thalnus     Bloodmage Thalnus (the Scarlet graveyard): skeleton.blend. Blackened bones in chased pewter plate, rags of
+#               magenta at hood and hip, a staff with a green crystal.
+#   ukorz       Chief Ukorz Sandscalpe (Zul'Farrak): troll.blend. Dun skin, a scarlet mohawk, studded red pauldrons, black
+#               breeches seamed in red, a long spiked club hung with teal and ivory feathers.
+#   charlgah    Charlgah Razorflank (Razorfen Kraul): quilboar.blend. An old sow: a dark mane, forelocks over the eyes, a long
+#               brown skirt with pale knotwork, a spiked scrying-glass in her fist.
+#   thaurisson  Emperor Dagran Thaurisson (Blackrock Depths): dwarf.blend. Ash-black, a gold circlet with a red stone, a black
+#               beard in gold rings, robes of red, black and gold under upswept shoulders, a great gold hammer.
+#   tortheldrim Prince Tortheldrim (Dire Maul): nightelf.blend. Long white hair, lamp eyes, teal leathers flamed in orange,
+#               upswept shoulders, wide cuffs and boot tops, two pale swords.
 #
-#   python scripts/blender/bossbrutes.py <dir holding orc.blend, ogre.blend, centaur.blend> <out dir> <form>
+#   python scripts/blender/bossbrutes.py <dir holding the bodies' .blend files> <out dir> <form>
 #
 # Writes <out>/<form>.glb (every clip), .blend and _texture.png.
 import bpy, math, sys, os
@@ -21,7 +35,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
-from gnollkit import V, Part, rgb, ss, mix, paint, recolour, blade_geo, tube, ball
+from gnollkit import V, Part, rgb, ss, mix, paint, recolour, blade_geo, tube, ball, swatch_uv
 import humankit as H
 import bosskit as B
 
@@ -31,10 +45,15 @@ OGRE = ['HeadLeft', 'HeadRight', 'Robe', 'Staff', 'Ember', 'Maul']   # (the Twin
 FORMS = {'gathilzog': ('Orc', ['Axe', 'Shield', 'Pauldron_L', 'WarCloth', 'Nails_L', 'Nails_R']),
          'nekrosk': ('Orc', ['Axe', 'Shield', 'Pauldron_L', 'WarCloth', 'Nails_L', 'Nails_R']),
          'kromzer': ('Centaur', ['Axe', 'Topknot', 'Pauldron_L', 'Pauldron_R', 'Thorns']),
-         'mugthul': ('Ogre', OGRE), 'gordokk': ('Ogre', OGRE + ['Loincloth'])}   # (body, and what each sets aside)
-KIN, HIDE = FORMS[FORM]
+         'mugthul': ('Ogre', OGRE), 'gordokk': ('Ogre', OGRE + ['Loincloth']),
+         'taragamon': ('Felguard', ['Glaive', 'Rune']), 'helculer': ('Forsaken', ['Flask', 'FlaskNeck', 'Vials', 'Corks', 'Skirt', 'Jaw'], 'plaguebrewer'),
+         'thalnus': ('Skeleton', ['Loincloth', 'Sword']), 'charlgah': ('Quilboar', ['Club']),
+         'ukorz': ('Troll', ['Axe', 'AxeSling', 'Charm', 'Mask', 'Staff', 'Skirt', 'Spear', 'Pauldron', 'Necklace', 'Loincloth']),
+         'thaurisson': ('Dwarf', ['Hammer', 'Shield', 'Helm', 'Breastplate', 'Pauldron_L', 'Pauldron_R', 'MailSkirt', 'Tassets', 'Belt']),
+         'tortheldrim': ('Sentinel', ['Belt', 'Bracer_L', 'Bracer_R', 'Breastplate', 'Pauldron_L', 'Pauldron_R', 'Glaive'], 'nightelf')}   # (body, what each sets aside, and the body's file if it's named otherwise)
+KIN, HIDE, FILE = (*FORMS[FORM], FORMS[FORM][0].lower())[:3]
 os.makedirs(OUT, exist_ok=True)
-mat = K.open_parent(f'{SRC}/{KIN.lower()}.blend', FORM, hide=[f'{KIN}_{n}' for n in HIDE], rig_name=f'{KIN}_Rig', base_mat=KIN.lower())
+mat = K.open_parent(f'{SRC}/{FILE}.blend', FORM, hide=[f'{KIN}_{n}' for n in HIDE], rig_name=f'{KIN}_Rig', base_mat='forsaken' if KIN == 'Forsaken' else FILE)
 rig = K.rig
 OB = lambda n: bpy.data.objects[f'{KIN}_{n}']
 AT = {b.name: rig.matrix_world @ b.head_local for b in rig.data.bones}
@@ -86,6 +105,22 @@ def cast(obs, a, z, o=(0, 0)):
         if h is not None and (best is None or (h - V(*o, z)).length > (best - V(*o, z)).length): best = h
     return best if best is not None else V(*o, z) + d * 0.3
 TREE = {}
+
+def robe(sw, z0, z1, r0, flare, y=0.0, sq=0.95, n=20, name='BossRobe', arc=360, dy=0.0):
+    """A skirt to the ground, its swatch's middle at the front, each side following its own leg toward the hem."""
+    p = P(name); half = math.radians(arc / 2)
+    def fn(a, b): t = math.pi + half * (2 * a - 1) - math.pi; r = r0 + flare * (1 - b) ** 1.1; return V(math.sin(t) * r, y + dy * (1 - b) - math.cos(t) * r * sq, z0 + (z1 - z0) * b)
+    def w(a, b):
+        x = math.sin(half * (2 * a - 1)); k = 0.65 * float(ss(0.15, 0.9, 1 - b)) * min(1, abs(x) * 1.6 + 0.3); return {'hips': 1 - k, f"upperleg.{'l' if x > 0 else 'r'}": k} if k > 0 else {'hips': 1.0}
+    B.shell(p, sw, fn, n, 5, 0.03, w); return p.build()
+
+def lamp(name, colour, strength=1.2):
+    """Recolour a glowing material (his eyes)."""
+    b = bpy.data.materials[name].node_tree.nodes['Principled BSDF']
+    for k in ('Base Color', 'Emission Color'):
+        for l in list(b.inputs[k].links): bpy.data.materials[name].node_tree.links.remove(l)
+        b.inputs[k].default_value = (*colour, 1)
+    b.inputs['Emission Strength'].default_value = strength
 
 def boots(sw, z1, ra, rb, x=0.17, y=0.0):
     bt = P('BootTop_L'); B.cuff(bt, sw, (x, y, 0.09), (x, y - 0.01, z1), ra, rb, {'lowerleg.l': 1.0}, up=(0, -1, 0)); both(bt)
@@ -258,5 +293,174 @@ if FORM == 'gordokk':
             d = V(0, math.cos(math.radians(t)), math.sin(math.radians(t))); q = V(x, a.y, a.z) + d * 0.22; B.horn(ga, (0, 2), [q, q + d * 0.12 + V(0.03, 0, 0), q + d * 0.22 + V(0.09, 0, 0)], 0.055, GB, sides=5)
     ga.build()
     we, *_ = sword('r', S_D, 0.2, 1.4, 0.32, S_E, (1, 4), prof=(0.8, 0.86, 0.94, 1.0, 0.0), t=0.09, g=0.22, butt=-0.28); we.build()
+
+if FORM == 'taragamon':
+    RED_D, RED, RED_L = rgb(84, 6, 10), rgb(196, 24, 28), rgb(250, 110, 90); IV_D, IV, IV_L = rgb(150, 118, 78), rgb(238, 216, 172), rgb(255, 250, 230)
+    shift([(0, 0), (0, 5), (1, 0), (1, 1)], rgb(26, 30, 42), rgb(132, 142, 160), war=None)
+    for sw in ((0, 6), (1, 2), (1, 3), (2, 4)): recolour(*sw, RED_D, RED * 1.05, 0.05)
+    recolour(1, 4, IV_D, IV_L); recolour(0, 3, IV_D, IV_L); recolour(0, 1, RED_D * 0.7, RED)
+    S_PLATE, S_BLADE, S_CORE, S_DARK, S_IV = (3, 0), (3, 2), (3, 3), (3, 4), (1, 4)
+    B.rimmed(S_PLATE, RED_D, RED, IV_D, IV, w=0.13, light=RED_L); B.rimmed(S_DARK, rgb(36, 22, 18), rgb(106, 74, 58), IV_D, IV, w=0.13)
+    paint(S_BLADE, lambda u, v: mix(mix(rgb(208, 200, 206), rgb(112, 100, 112), ss(0.02, 0.3, np.minimum(u, 1 - u))), rgb(70, 60, 70), 1 - ss(0.0, 0.5, v)) * blot(0.05))
+    paint(S_CORE, lambda u, v: mix(rgb(150, 6, 10), rgb(255, 70, 50), 0.5 + 0.5 * np.sin(v * 60 + np.sin(u * 20) * 2)))
+    finish(); lamp('felguard_glow', (1.0, 0.75, 0.2), 1.0)
+    sh = AT['upperarm.l']
+    # the mask: a scarlet plate over his face, an ivory chevron at the brow and a ridge down it
+    fa = P('Mask'); hd = [OB('Head'), OB('Face')]
+    B.shell(fa, S_PLATE, lambda a, b: (lambda t, z: cast(hd, t, z, (0, 0.02)) * 1.0 + V(math.sin(t), -math.cos(t), 0) * 0.025)(math.radians(-58 + 116 * a), 1.3 + 0.165 * b), 8, 3, 0.02, HB)
+    for s in (1, -1): blade_geo(fa, S_IV, (0, -0.26, 1.54), V(s * 0.75, 0.35, 0.65), V(-0.6 * s, 0, 0.8), 0.24, 0.07, t=0.04, bones=HB)
+    blade_geo(fa, S_IV, (0, -0.25, 1.5), V(0, 0.12, 1), V(1, 0, 0), 0.2, 0.07, t=0.05, bones=HB); fa.build()
+    pa = P('Slab_R')   # (his right shoulder: great dark lames, a horn standing off them)
+    fl = lambda fn: (lambda a, b: V(-fn(1 - a, b).x, fn(1 - a, b).y, fn(1 - a, b).z)); UR = {'upperarm.r': 0.75, 'chest': 0.25}
+    for c, r, t, sp in (((0.42, 0, 1.25), 0.24, 34, 74), ((0.33, 0, 1.31), 0.27, 16, 74), ((0.25, 0, 1.36), 0.25, -4, 64)): B.shell(pa, S_DARK, fl(B.lame(c, r, t, sp, flare=0.05)), 9, 3, 0.03, UR)
+    B.horn(pa, S_IV, [(-0.38, 0, 1.52), (-0.44, 0.02, 1.7), (-0.4, 0.03, 1.92)], 0.055, UR); pa.build()
+    cf = P('Cuff_L'); B.cuff(cf, S_PLATE, (0.8, 0, 1.26), (0.52, 0, 1.26), 0.12, 0.2, {'lowerarm.l': 1.0}); B.horn(cf, S_IV, [(0.58, 0, 1.42), (0.5, 0, 1.56), (0.4, 0, 1.6)], 0.045, {'lowerarm.l': 1.0}); both(cf)
+    # the sword: a slab that widens to its cut-off end, its core alight
+    we = P('BossBlade'); WB = {'hand.r': 1.0}; S = SLOT['r']; hl = lambda x, y, z: S @ V(x, y, z)
+    tube(we, S_DARK, [hl(0, -0.4, 0), hl(0, 0.24, 0)], [0.04, 0.04], WB, sides=6); ball(we, S_IV, hl(0, -0.42, 0), 0.06, WB, rings=4, sides=6)
+    B.blade(we, S_BLADE, S, [(0.2, 0.2, -0.2), (0.3, 0.17, -0.17), (1.1, 0.2, -0.22), (1.36, 0.24, -0.32), (1.62, 0.1, -0.44), (1.64, -0.1, -0.44)], WB, T=0.035)
+    for x in (0.03, -0.03): we.add([hl(x * 1.35, y, z) for y, z in ((0.36, -0.08), (0.36, 0.1), (1.2, 0.11), (1.2, -0.1))], [(0, 1, 2, 3) if x > 0 else (3, 2, 1, 0)], [[swatch_uv(S_CORE, a, b) for a, b in (((0, 0), (1, 0), (1, 1), (0, 1)) if x > 0 else ((0, 1), (1, 1), (1, 0), (0, 0)))]], WB)
+    for y in (0.45, 0.65, 0.85, 1.05): blade_geo(we, S_BLADE, hl(0, y, 0.15), hl(0, 0.5, 1) - hl(0, 0, 0), hl(0, 1, 0) - hl(0, 0, 0), 0.13, 0.13, t=0.05, bones=WB, profile=(1.0, 0.8, 0.5, 0.25, 0.0))
+    we.build()
+
+if FORM == 'helculer':
+    RED_D, RED = rgb(112, 6, 4), rgb(226, 30, 18); BR_D, BR = rgb(28, 16, 10), rgb(88, 58, 38)
+    recolour(0, 0, rgb(120, 128, 126), rgb(246, 248, 242)); recolour(3, 1, rgb(30, 22, 14), rgb(104, 82, 56), 0.05); recolour(2, 7, rgb(12, 10, 12), rgb(56, 50, 56))
+    recolour(1, 0, BR_D, BR, 0.05); recolour(0, 4, RED_D, RED, 0.04); recolour(2, 3, rgb(20, 14, 12), rgb(60, 46, 38)); recolour(1, 7, BR_D, BR); recolour(0, 3, GOLD_D, GOLD_L); recolour(0, 5, BR_D, BR); recolour(2, 2, BR_D, BR)
+    S_ROBE, S_CUFF, S_BELT, S_ROD, S_GEM, S_TRIM = (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6)
+    def gown(u, v):
+        x = np.abs(u - 0.5); w = 0.11 + 0.1 * (1 - v); c = mix(BR_D, BR, ss(0.0, 0.9, v)) * blot(0.06) * (0.88 + 0.12 * np.cos(u * 2 * np.pi * 9))
+        c = mix(c, mix(RED_D, RED, 0.45 + 0.55 * v) * blot(0.05), (x < w) * 1.0); g = np.clip((np.abs(x - w) < 0.012) * 1.0 + (np.abs(v - 0.17) < 0.012) + (np.abs(v - 0.03) < 0.02) + (np.abs(v - 0.1 - 0.03 * np.sin(u * 150)) < 0.012) * (x > w), 0, 1)
+        return mix(c, GOLD * np.ones_like(c), g)
+    paint(S_ROBE, gown); B.rimmed(S_CUFF, RED_D, RED, GOLD_D, GOLD, w=0.2, sides=False); B.rimmed(S_BELT, BR_D, BR, GOLD_D, GOLD, w=0.2, sides=False)
+    paint(S_ROD, two(BR_D, rgb(120, 88, 60))); paint(S_TRIM, metal(GOLD_D, GOLD, GOLD_L)); paint(S_GEM, metal(rgb(130, 6, 6), rgb(250, 40, 30), rgb(255, 200, 180))); finish()
+    lamp('plaguebrewer_glow', (1.0, 0.72, 0.1), 1.2)
+    for s in ('Left', 'Right'): B.reswatch(OB(f'Arm{s}'), lambda c, n, sw: (0, 4) if sw == (1, 0) else None)   # (scarlet sleeves)
+    robe(S_ROBE, 0.03, 0.66, 0.26, 0.2); a = AT['lowerarm.l']; cf = P('Cuff_L'); B.cuff(cf, S_CUFF, (0.79, a.y, a.z), (0.56, a.y, a.z), 0.1, 0.17, {'lowerarm.l': 1.0}); both(cf)
+    bl = P('Girdle'); B.cuff(bl, S_BELT, (0, -0.02, 0.61), (0, -0.03, 0.75), 0.285, 0.27, {'hips': 0.8, 'spine': 0.2}, sides=16, n=2, up=(0, -1, 0)); bl.build()
+    we = P('Rod'); WB = {'hand.r': 1.0}; hl = lambda x, y, z: SLOT['r'] @ V(x, y, z)
+    tube(we, S_ROD, [hl(0, y, 0) for y in (-0.45, -0.1, 0.3, 0.72)], [0.03, 0.036, 0.034, 0.045], WB, sides=6)
+    for y in (-0.45, 0.2, 0.68): tube(we, S_TRIM, [hl(0, y, 0), hl(0, y + 0.07, 0)], [0.052, 0.052], WB, sides=6)
+    ball(we, S_GEM, hl(0, 0.85, 0), 0.095, WB, rings=5, sides=8)
+    for x, z in ((1, 0), (-1, 0), (0, 1), (0, -1)): B.horn(we, S_TRIM, [hl(x * 0.04, 0.72, z * 0.04), hl(x * 0.14, 0.84, z * 0.14), hl(x * 0.07, 1.02, z * 0.07)], 0.03, WB, sides=5)
+    we.build()
+
+if FORM == 'thalnus':
+    PW_D, PW, PW_L = rgb(34, 38, 50), rgb(136, 144, 162), rgb(236, 240, 250); MG_D, MG = rgb(58, 10, 34), rgb(164, 42, 96)
+    for sw in ((0, 0), (0, 1), (1, 1)): recolour(*sw, rgb(24, 22, 26), rgb(134, 128, 126))
+    S_PLATE, S_CUFF, S_RAG, S_STAFF, S_GEM, S_TRIM = (3, 0), (3, 3), (3, 4), (3, 5), (3, 6), (2, 7)
+    curl = lambda u, v: ((np.abs(np.sin(u * 13 + np.sin(v * 11) * 1.6) * np.sin(v * 9 + np.cos(u * 9))) < 0.13) * (v > 0.16) * (v < 0.84) * (u > 0.14) * (u < 0.86)) * 0.75   # (chasing on the plate)
+    B.rimmed(S_PLATE, PW_D, PW, rgb(70, 76, 92), rgb(206, 212, 226), w=0.1, light=PW_L, mark=curl); B.rimmed(S_CUFF, PW_D, PW, rgb(70, 76, 92), rgb(206, 212, 226), w=0.14, sides=False, mark=curl)
+    paint(S_RAG, lambda u, v: mix(MG_D, MG, ss(0.0, 0.8, v)) * blot(0.12)); paint(S_STAFF, two(rgb(24, 18, 26), rgb(92, 76, 92))); paint(S_TRIM, metal(PW_D, PW, PW_L)); finish()
+    lamp('skeleton_glow', (0.45, 0.95, 1.0), 1.4); green = K.glow('thalnus_glow', (0.1, 0.9, 0.3), 0.9)
+    sh = AT['upperarm.l']; pa = P('BossPauldron_L')
+    B.pauldron(pa, S_PLATE, (0.42, 0, 1.64), 0.2, 38, 72, {'upperarm.l': 1.0}, flare=0.03); B.pauldron(pa, S_PLATE, (0.31, 0, 1.69), 0.26, 16, 74, UA, flare=0.06); B.pauldron(pa, S_PLATE, (0.22, 0, 1.74), 0.25, -10, 60, CB, flare=0.13)
+    B.horn(pa, S_TRIM, [(0.36, 0, 1.93), (0.5, 0, 2.0), (0.66, 0, 2.02)], 0.05, UA); both(pa)
+    cf = P('Bracer_L'); B.cuff(cf, S_CUFF, (0.97, 0, 1.66), (0.68, 0, 1.66), 0.07, 0.15, {'lowerarm.l': 1.0}); ball(cf, S_TRIM, (1.05, 0, 1.68), (0.1, 0.085, 0.06), {'hand.l': 1.0}, rings=4, sides=7); both(cf)
+    bt = P('Boot_L'); B.cuff(bt, S_CUFF, (0.13, 0.02, 0.1), (0.13, 0.0, 0.46), 0.085, 0.15, {'lowerleg.l': 1.0}, up=(0, -1, 0)); ball(bt, S_TRIM, (0.13, -0.1, 0.07), (0.1, 0.19, 0.085), {'foot.l': 0.6, 'toes.l': 0.4}, rings=5, sides=8); both(bt)
+    be = P('BeltPlate'); B.cuff(be, S_CUFF, (0, 0, 1.0), (0, 0, 1.2), 0.25, 0.19, {'hips': 1.0}, sides=16, n=2, up=(0, -1, 0))
+    B.shell(be, S_PLATE, lambda a, b: V((a - 0.5) * 0.42 * (0.3 + 0.7 * b), -0.27 + abs(a - 0.5) * 0.18, 0.82 + 0.38 * b), 6, 3, 0.03, {'hips': 1.0}); be.build()
+    rg = P('Rags')   # (a torn hood behind the skull, rags off the breastbone, and long tatters from the belt)
+    for t in np.linspace(-115, 115, 9):
+        r = math.radians(t); d = V(math.sin(r), math.cos(r), 0); blade_geo(rg, S_RAG, V(0, 0.0, 1.72) + d * 0.2, d * 0.35 + V(0, 0.05, 1), V(math.cos(r), -math.sin(r), 0), 0.58 - 0.0012 * abs(t), 0.2, t=0.04, bones=HB, bend=-d * 0.16, profile=(1.0, 1.0, 0.95, 0.6, 0.0))
+    for x, y, L, w in ((0.0, -0.27, 0.86, 0.26), (0.13, -0.22, 0.66, 0.17), (-0.13, -0.22, 0.72, 0.17), (0.0, 0.22, 0.9, 0.34), (0.17, 0.12, 0.78, 0.2), (-0.17, 0.12, 0.7, 0.2)): blade_geo(rg, S_RAG, (x, y, 1.02), V(x * 0.4, -0.04 if y < 0 else 0.14, -1), V(1, 0, 0) if abs(y) > 0.2 else V(0.4, 1, 0), L, w, t=0.03, bones={'hips': 1.0}, profile=(1.0, 1.0, 0.95, 0.7, 0.0))
+    for x in (-0.13, -0.045, 0.045, 0.13): blade_geo(rg, S_RAG, (x, -0.2, 1.64), V(x * 0.2, -0.05, -1), V(1, 0, 0), 0.26 + 0.6 * abs(x), 0.1, t=0.03, bones=CB, profile=(1.0, 1.0, 0.8, 0.5, 0.0))
+    rg.build()
+    we = P('BossStaff'); WB = {'hand.r': 1.0}; hl = lambda x, y, z: SLOT['r'] @ V(x, y, z); tube(we, S_STAFF, [hl(0, y, 0) for y in (-0.85, -0.3, 0.3, 0.95)], [0.032, 0.036, 0.034, 0.045], WB, sides=6)
+    for x, z in ((1, 0), (-1, 0), (0, 1), (0, -1)): B.horn(we, S_TRIM, [hl(x * 0.04, 0.9, z * 0.04), hl(x * 0.15, 1.02, z * 0.15), hl(x * 0.1, 1.2, z * 0.1)], 0.035, WB, sides=5)
+    we.build(); ge = Part('Skeleton_Crystal', green); tube(ge, (3, 6), [hl(0, 0.92, 0), hl(0, 1.06, 0), hl(0, 1.38, 0)], [0.03, 0.1, 0.0], WB, sides=6); ge.build()
+
+if FORM == 'ukorz':
+    RED_D, RED, RED_L = rgb(84, 10, 8), rgb(196, 40, 30), rgb(240, 130, 104); BK_D, BK = rgb(12, 12, 20), rgb(58, 58, 80)
+    for sw in ((0, 5), (1, 0), (1, 1), (2, 3), (2, 4), (2, 7), (3, 0)): recolour(*sw, rgb(74, 58, 48), rgb(212, 184, 156), 0.04)
+    ys, xs = K.rect(0, 0); s_ = K.px[ys, xs, :3].copy(); t = np.clip(s_ @ np.array([0.3, 0.59, 0.11], dtype=np.float32) * 1.5, 0, 1)[..., None]; keep = (s_[..., 0] > s_[..., 2])[..., None]
+    K.px[ys, xs, :3] = np.where(keep, s_, rgb(74, 58, 48) * (1 - t) + rgb(220, 194, 166) * t)
+    S_PLATE, S_CUFF, S_LEG, S_BLUE, S_ROSE, S_STEEL = (3, 1), (3, 2), (3, 4), (3, 5), (3, 6), (3, 7)
+    B.rimmed(S_PLATE, rgb(92, 34, 26), rgb(188, 96, 80), rgb(76, 80, 88), rgb(190, 196, 206), w=0.12); B.rimmed(S_CUFF, RED_D, RED, rgb(60, 48, 30), rgb(140, 124, 84), w=0.15, light=RED_L, sides=False)
+    paint(S_LEG, lambda u, v: mix(mix(BK_D, BK, ss(0.0, 0.9, v)), RED * np.ones((1, 1, 3)), (np.abs(((v * 2.4 + 0.16 * np.sin(u * 12)) % 1) - 0.5) < 0.05) * 1.0) * blot(0.05))
+    recolour(1, 7, BK_D, BK, 0.05); recolour(0, 6, RED_D, RED); recolour(0, 7, RED_D, RED * 0.9); recolour(1, 2, RED_D, RED); paint(S_BLUE, lambda u, v: mix(rgb(16, 62, 74), rgb(84, 158, 160), v) * (1 - 0.4 * (np.abs(u - 0.5) < 0.04)))
+    paint(S_ROSE, lambda u, v: mix(rgb(96, 44, 30), rgb(208, 134, 92), ss(0.0, 0.9, v)) * blot(0.1)); paint(S_STEEL, metal(STEEL_D, STEEL, STEEL_L)); finish(); sh = AT['upperarm.l']
+    pa = P('BossPauldron_L'); f1, f2 = B.lame((0.47, sh.y, 1.05), 0.22, 34, 74, 0.03), B.lame((0.35, sh.y, 1.1), 0.29, 14, 76, 0.05)
+    B.shell(pa, S_PLATE, f1, 8, 3, 0.03, {'upperarm.l': 1.0}); B.shell(pa, S_PLATE, f2, 9, 3, 0.03, UA)
+    for a, b in ((0.25, 0.4), (0.5, 0.35), (0.75, 0.4), (0.5, 0.75)): q = f2(a, b); d = (q - V(0.33, sh.y, 1.05)).normalized(); B.horn(pa, S_STEEL, [q - d * 0.02, q + d * 0.09, q + d * 0.17 + V(0, 0, 0.05)], 0.045, UA, sides=5)
+    both(pa); a = AT['lowerarm.l']; cf = P('Bracer_L'); B.cuff(cf, S_CUFF, (0.96, a.y, a.z), (0.56, a.y, a.z), 0.12, 0.21, {'lowerarm.l': 1.0}, bulge=-0.02); both(cf)
+    for s in ('Left', 'Right'): B.reswatch(OB(f'Leg{s}'), lambda c, n, sw: S_LEG if sw in ((1, 7), (1, 1)) else None)
+    be = P('Belt'); B.cuff(be, S_CUFF, (0, 0.0, 0.5), (0, -0.01, 0.64), 0.27, 0.25, {'hips': 1.0}, sides=16, n=2, up=(0, -1, 0)); B.shell(be, S_PLATE, lambda a, b: V((a - 0.5) * 0.3 * (0.4 + 0.6 * b), -0.29 + abs(a - 0.5) * 0.1, 0.3 + 0.3 * b), 4, 3, 0.03, {'hips': 1.0}); be.build()
+    we = P('BossClub'); WB = {'hand.r': 1.0}; hl = lambda x, y, z: SLOT['r'] @ V(x, y, z); D = hl(0, 1, 0) - hl(0, 0, 0); X, Z = hl(1, 0, 0) - hl(0, 0, 0), hl(0, 0, 1) - hl(0, 0, 0)
+    tube(we, S_STEEL, [hl(0, y, 0) for y in (-0.5, 0.1, 0.8, 1.2)], [0.036, 0.04, 0.045, 0.07], WB, sides=6)
+    for y in (0.3, 0.7, 1.0): tube(we, S_CUFF, [hl(0, y, 0), hl(0, y + 0.12, 0)], [0.056, 0.066], WB, sides=6)
+    for k in range(8):   # (feathers fanned below a ringed head)
+        t = k * math.pi / 4; o = X * math.cos(t) + Z * math.sin(t); blade_geo(we, S_BLUE if k % 2 else (0, 2), hl(0, 1.1, 0) + o * 0.05, o + D * -0.35, o.cross(D), 0.36, 0.14, t=0.03, bones=WB, profile=(0.5, 1.0, 0.95, 0.6, 0.0))
+    ball(we, S_ROSE, hl(0, 1.34, 0), (0.17, 0.17, 0.17), WB, rings=6, sides=10)
+    for k in range(6): t = k * math.pi / 3; o = X * math.cos(t) + Z * math.sin(t); B.horn(we, S_STEEL, [hl(0, 1.34, 0) + o * 0.13, hl(0, 1.37, 0) + o * 0.22, hl(0, 1.44, 0) + o * 0.29], 0.04, WB, sides=5)
+    we.build()
+
+if FORM == 'charlgah':
+    BR_D, BR = rgb(34, 18, 14), rgb(120, 72, 54); PL = rgb(222, 206, 186)
+    for sw in ((0, 0), (0, 1), (0, 7), (1, 0), (1, 1), (1, 3), (2, 5), (2, 7)): recolour(*sw, rgb(110, 66, 54), rgb(238, 190, 164), 0.04)
+    for sw in ((0, 5), (3, 0)): recolour(*sw, rgb(20, 14, 16), rgb(122, 104, 94))
+    for sw in ((1, 4), (1, 5), (1, 7), (1, 2)): recolour(*sw, BR_D, BR, 0.05)
+    recolour(0, 6, BR_D, BR); recolour(2, 6, rgb(60, 44, 34), rgb(150, 124, 96))
+    S_SKIRT, S_CUFF, S_TOP, S_LOCK, S_RING, S_APR = (3, 2), (3, 3), (3, 4), (3, 5), (3, 6), (3, 7)
+    knot = lambda u, v: np.clip((np.abs(np.sin(u * 2 * np.pi * 3 + np.sin(v * 13) * 1.3)) < 0.16) * 1.0 + (np.abs(np.sin(v * 14 + np.cos(u * 2 * np.pi * 3) * 1.2)) < 0.14), 0, 1) * (v > 0.3) * (v < 0.78)
+    paint(S_SKIRT, lambda u, v: mix(BR_D, BR, ss(0.0, 0.9, v)) * blot(0.08) * (0.85 + 0.15 * np.cos(u * 2 * np.pi * 11))); paint(S_APR, lambda u, v: mix(mix(rgb(64, 34, 24), rgb(158, 98, 70), v), PL * np.ones((1, 1, 3)), knot(u, v)) * blot(0.05))
+    B.rimmed(S_CUFF, BR_D, BR, rgb(90, 60, 40), PL, w=0.12, sides=False); paint(S_TOP, two(rgb(48, 24, 18), rgb(142, 80, 56), 0.08)); paint(S_LOCK, two(rgb(18, 12, 14), rgb(74, 58, 54))); paint(S_RING, two(rgb(16, 48, 44), rgb(84, 160, 140))); finish()
+    gl = K.glow('charlgah_glow', (0.55, 1.0, 0.85), 0.8)
+    ch = P('Halter'); BOD = [OB('Torso'), OB('Body')]
+    B.shell(ch, S_TOP, lambda a, b: (lambda t, z: cast(BOD, t, z, (0, -0.1)) + V(math.sin(t), -math.cos(t), 0) * 0.02)(math.radians(-85 + 170 * a), 0.97 + 0.16 * b), 12, 3, 0.03, CB); ch.build()
+    robe(S_SKIRT, 0.03, 0.64, 0.4, 0.15, y=-0.03); robe(S_APR, 0.26, 0.66, 0.425, 0.09, y=-0.035, n=10, name='Apron', arc=150)
+    a = AT['lowerarm.l']; cf = P('Cuff_L'); B.cuff(cf, S_CUFF, (0.78, a.y, a.z), (0.52, a.y, a.z), 0.15, 0.2, {'lowerarm.l': 1.0}); both(cf)
+    lk = P('Forelocks')   # (dark locks over her brow and down past her cheeks)
+    for x, y, z, dx, dy, L, w in ((0.0, -0.42, 1.56, 0.15, -0.75, 0.3, 0.12), (0.09, -0.4, 1.56, 0.45, -0.55, 0.36, 0.13), (-0.09, -0.4, 1.56, -0.45, -0.55, 0.36, 0.13), (0.2, -0.28, 1.52, 0.35, -0.3, 0.46, 0.14), (-0.2, -0.28, 1.52, -0.35, -0.3, 0.46, 0.14)): blade_geo(lk, S_LOCK, (x, y, z), V(dx, dy, -0.75), V(1, 0.2 * (1 if x < 0 else -1), 0), L, w, t=0.06, bones=HB, bend=V(0, 0, -0.12))
+    lk.build()
+    we = P('Glass'); WB = {'hand.r': 1.0}; hl = lambda x, y, z: SLOT['r'] @ V(x, y, z); c = hl(0, 0.3, 0); D, Z, X = hl(0, 1, 0) - hl(0, 0, 0), hl(0, 0, 1) - hl(0, 0, 0), hl(1, 0, 0) - hl(0, 0, 0)
+    tube(we, S_LOCK, [hl(0, -0.16, 0), hl(0, 0.08, 0)], [0.036, 0.04], WB, sides=6); q = lambda t, r: c + (D * math.cos(t) + Z * math.sin(t)) * r
+    tube(we, S_RING, [q(k * math.pi / 6, 0.2) for k in range(13)], [0.05] * 13, WB, sides=6)
+    for k in range(8): t = k * math.pi / 4; B.horn(we, (0, 4), [q(t, 0.23), q(t, 0.31), q(t + 0.12, 0.39)], 0.042, WB, sides=5)
+    we.build(); ge = Part('Quilboar_Lens', gl); ball(ge, S_RING, c, 0.17, WB, rings=5, sides=10); ge.build(smooth=True)
+
+if FORM == 'thaurisson':
+    RED_D, RED, RED_L = rgb(92, 10, 8), rgb(202, 34, 24), rgb(250, 120, 90); BK_D, BK = rgb(14, 12, 14), rgb(60, 54, 58)
+    recolour(0, 0, rgb(26, 24, 26), rgb(112, 104, 104), 0.04); recolour(0, 1, rgb(8, 8, 10), rgb(46, 42, 46)); recolour(2, 4, rgb(8, 8, 10), rgb(58, 52, 56)); recolour(2, 5, rgb(8, 8, 10), rgb(72, 64, 68))
+    recolour(1, 0, RED_D, RED, 0.05); recolour(1, 1, BK_D, BK, 0.05); recolour(0, 6, BK_D, BK); recolour(0, 7, RED_D, RED); recolour(1, 2, GOLD_D, GOLD); recolour(2, 7, rgb(20, 18, 20), rgb(92, 84, 84)); recolour(2, 3, BK_D, BK); recolour(0, 4, GOLD_D, GOLD)
+    S_ROBE, S_PAD, S_CUFF, S_GOLD, S_GEM, S_TRIM = (3, 2), (3, 3), (3, 4), (3, 6), (3, 7), (1, 5)
+    def gown(u, v):
+        x = np.abs(u - 0.5); w1, w2 = 0.08 + 0.05 * (1 - v), 0.17 + 0.05 * (1 - v); c = mix(RED_D, RED, 0.3 + 0.7 * v) * blot(0.05) * (0.88 + 0.12 * np.cos(u * 2 * np.pi * 8))
+        c = mix(c, mix(BK_D, BK, v), (x < w2) * 1.0); vine = (np.abs(np.sin(v * 26 + np.sin(u * 60))) < 0.25) * (x < w2 - 0.02) * (x > w1 + 0.02); c = mix(c, mix(rgb(176, 128, 30), rgb(255, 222, 96), v), (x < w1) * 1.0)
+        return mix(c, GOLD * np.ones_like(c), np.clip((np.abs(x - w1) < 0.012) * 1.0 + (np.abs(x - w2) < 0.012) + (v < 0.07) + vine * 0.8, 0, 1))
+    paint(S_ROBE, gown); B.rimmed(S_PAD, RED_D, RED, GOLD_D, GOLD, w=0.14, light=RED_L); B.rimmed(S_CUFF, BK_D, BK, GOLD_D, GOLD, w=0.2, sides=False)
+    paint(S_GOLD, lambda u, v: mix(mix(GOLD_D, GOLD, ss(0.0, 0.8, v)), GOLD_L * np.ones((1, 1, 3)), ((np.abs(np.abs(u - 0.5) + np.abs(v - 0.5) - 0.28) < 0.035) | (np.minimum(np.minimum(u, 1 - u), np.minimum(v, 1 - v)) < 0.07)) * 0.85)); paint(S_GEM, metal(rgb(140, 4, 8), rgb(250, 30, 34), rgb(255, 190, 180))); finish()
+    lamp('dwarf_glow', (1.0, 0.7, 0.15), 1.2); sh = AT['upperarm.l']; hd = [OB('Head')]
+    robe(S_ROBE, 0.02, 0.5, 0.43, 0.13, n=24, sq=0.92)
+    be = P('BossBelt'); B.cuff(be, S_CUFF, (0, 0, 0.43), (0, 0, 0.54), 0.46, 0.45, {'hips': 0.8, 'spine': 0.2}, sides=18, n=2, up=(0, -1, 0)); be.build()
+    ci = P('Circlet'); B.shell(ci, S_CUFF if False else S_TRIM, lambda a, b: (lambda t: cast(hd, t, 1.44 + 0.11 * b) + V(math.sin(t), -math.cos(t), 0) * 0.03)(2 * math.pi * a), 18, 2, 0.03, HB); q = cast(hd, 0, 1.5); ball(ci, S_TRIM, q + V(0, -0.03, 0.02), (0.1, 0.05, 0.1), HB, rings=4, sides=8); ball(ci, S_GEM, q + V(0, -0.07, 0.02), (0.07, 0.05, 0.07), HB, rings=5, sides=8); ci.build()
+    pa = P('BossPauldron_L'); B.pauldron(pa, S_PAD, (0.46, 0, 0.94), 0.25, 30, 70, {'upperarm.l': 1.0}, flare=0.1); B.pauldron(pa, S_PAD, (0.35, 0, 1.0), 0.29, 10, 68, UA, flare=0.16)
+    B.shell(pa, S_PAD, lambda a, b: V(0.3 + 0.1 * b, -0.2 + 0.4 * a, 1.1 + 0.32 * b - 0.1 * abs(a - 0.5)), 4, 3, 0.04, CB); both(pa)   # (and a stiff upright flange inside it)
+    cf = P('Cuff_L'); B.cuff(cf, S_CUFF, (0.82, 0, 0.96), (0.56, 0, 0.96), 0.24, 0.16, {'lowerarm.l': 1.0}); both(cf)
+    we = P('BossHammer'); WB = {'hand.r': 1.0}; hl = lambda x, y, z: SLOT['r'] @ V(x, y, z); tube(we, S_TRIM, [hl(0, -0.3, 0), hl(0, 0.6, 0)], [0.036, 0.04], WB, sides=6); ball(we, S_GEM, hl(0, -0.33, 0), 0.055, WB, rings=4, sides=6)
+    x, y0, y1, z = 0.15, 0.5, 0.86, 0.3; C = [hl(i * x, y, k * z) for i in (-1, 1) for y in (y0, y1) for k in (-1, 1)]; Q = [(0, 1, 3, 2), (6, 7, 5, 4), (4, 5, 1, 0), (2, 3, 7, 6), (0, 2, 6, 4), (5, 7, 3, 1)]
+    for f in Q: we.add([C[i] for i in f], [(0, 1, 2, 3)], [[swatch_uv(S_GOLD, a, b) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]], WB)
+    we.build()
+
+if FORM == 'tortheldrim':
+    TL_D, TL = rgb(8, 30, 30), rgb(48, 98, 88); OR_D, OR, OR_L = rgb(112, 56, 18), rgb(220, 136, 56), rgb(255, 206, 130)
+    recolour(0, 0, rgb(62, 56, 92), rgb(166, 158, 200)); recolour(2, 2, rgb(62, 56, 92), rgb(166, 158, 200)); recolour(0, 1, rgb(128, 128, 156), rgb(242, 244, 252))
+    fl = lambda u, v: mix(mix(TL_D, TL, ss(0.0, 0.9, v)), mix(OR_D, OR, v), (np.abs(np.sin(v * 15 + np.sin(u * 9) * 1.4)) < 0.3) * 1.0) * blot(0.05)
+    for sw in ((1, 0), (1, 1)): recolour(*sw, TL_D, TL, 0.05)
+    recolour(0, 5, rgb(20, 40, 38), rgb(80, 120, 104)); recolour(0, 6, OR_D, OR); recolour(2, 5, rgb(62, 56, 92), rgb(166, 158, 200)); recolour(1, 7, OR_D, OR, 0.05); recolour(2, 3, TL_D, TL, 0.05); recolour(0, 3, OR_D, OR_L)
+    S_PLATE, S_CUFF, S_BLADE, S_GUARD, S_RIB = (3, 0), (3, 1), (3, 2), (3, 3), (3, 4); B.rimmed(S_PLATE, TL_D, TL, OR_D, OR, w=0.17, light=OR_L); B.rimmed(S_CUFF, TL_D, TL, OR_D, OR, w=0.24, sides=False)
+    paint(S_BLADE, leaf(rgb(120, 126, 146), rgb(210, 216, 230), rgb(255, 255, 255))); paint(S_GUARD, two(rgb(20, 44, 40), rgb(108, 150, 130)))
+    # the jerkin: teal, ribbed in flames of orange either side of the breastbone
+    paint(S_RIB, lambda u, v: mix(mix(TL_D, TL, 0.2 + 0.8 * v), mix(OR_D, OR, 0.3 + 0.7 * v), np.clip((np.abs(((v * 5 - np.abs(u - 0.5) * 2.2) % 1) - 0.5) < 0.2 * ss(0.55, 0.1, np.abs(u - 0.5))) * 1.0 + (np.abs(u - 0.5) < 0.035), 0, 1)) * blot(0.04)); finish()
+    lamp('nightelf_glow', (1.0, 0.82, 0.25), 1.2); BOD = [OB('Body')]
+    ji = P('Jerkin'); B.shell(ji, S_RIB, lambda a, b: (lambda t, z: cast(BOD, t, z) + V(math.sin(t), -math.cos(t), 0) * 0.03)(math.radians(-88 + 176 * a), 0.72 + 0.44 * b), 12, 5, 0.025, lambda a, b: CB if b > 0.6 else {'chest': 0.4, 'spine': 0.6}); ji.build(smooth=True)
+    pa = P('BossPauldron_L'); B.pauldron(pa, S_PLATE, (0.42, 0, 1.08), 0.2, 34, 72, {'upperarm.l': 1.0}, flare=0.06); B.pauldron(pa, S_PLATE, (0.33, 0, 1.12), 0.24, 14, 70, UA, flare=0.1)
+    B.shell(pa, S_PLATE, lambda a, b: V(0.26 + 0.09 * b, (a - 0.5) * 0.3 * (1 - 0.75 * b), 1.2 + 0.36 * b), 4, 3, 0.035, CB); both(pa)
+    cf = P('Cuff_L'); B.cuff(cf, S_CUFF, (0.79, 0, 1.11), (0.5, 0, 1.11), 0.095, 0.19, {'lowerarm.l': 1.0}); both(cf); boots(S_CUFF, 0.36, 0.115, 0.19); skirt(S_PLATE, ((12, 62, 0.4), (66, 118, 0.42), (122, 174, 0.4)), 0.64, 0.27, 0.08)
+    be = P('BossBelt'); B.cuff(be, S_CUFF, (0, 0, 0.6), (0, 0, 0.72), 0.29, 0.27, {'hips': 0.8, 'spine': 0.2}, sides=16, n=2, up=(0, -1, 0)); ball(be, S_GUARD, (0, -0.29, 0.66), (0.09, 0.04, 0.06), {'hips': 1.0}, rings=4, sides=8); be.build()
+    hr = P('Locks_L')
+    for x, y, z, L, w in ((0.3, -0.26, 1.66, 0.66, 0.17), (0.36, -0.1, 1.66, 0.64, 0.24)): blade_geo(hr, (0, 1), (x, y, z), V(0.02, -0.08, -1), V(-y, x, 0), L, w, t=0.07, bones=HB, bend=V(-0.08, 0, 0), profile=(0.8, 1.0, 0.95, 0.6, 0.0))
+    both(hr)
+    for s in 'rl': we, *_ = sword(s, S_BLADE, 0.16, 0.86, 0.17, S_GUARD, S_GUARD, prof=(0.7, 0.95, 1.0, 0.8, 0.0), g=0.14); we.name = f'{KIN}_BossBlade_{s}x'; we.build()
 
 K.export(KIN, OUT, FORM)

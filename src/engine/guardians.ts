@@ -24,7 +24,7 @@ export type GuardianMove = { name: string; look: MoveLook } & (
 export type MoveLook = 'earth' | 'frost' | 'fire' | 'storm' | 'venom' | 'blood' | 'water';
 
 export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fozruk' | 'mosh' | 'vagash' | 'margol' | 'arikara' | 'arrachea' | 'brumeran' | 'oakenscowl' | 'besseleth' | 'murkdeep' | 'edana'
-  | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus' | 'vancleeve' | 'herod' | 'arugal' | 'drakkisath' | 'thredd' | 'caliph' | 'nathanos' | 'doane' | 'whitemane' | 'gandling' | 'gathilzog' | 'nekrosk' | 'kromzer' | 'mugthul' | 'gordokk';
+  | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus' | 'vancleeve' | 'herod' | 'arugal' | 'drakkisath' | 'thredd' | 'caliph' | 'nathanos' | 'doane' | 'whitemane' | 'gandling' | 'gathilzog' | 'nekrosk' | 'kromzer' | 'mugthul' | 'gordokk' | 'taragamon' | 'helculer' | 'thalnus' | 'ukorz' | 'charlgah' | 'thaurisson' | 'tortheldrim';
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -292,6 +292,45 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'War Stomp', look: 'earth', every: 11, time: 1.7, radius: 6, hit: 1.2 },
     { kind: 'enrage', name: 'Mortal Strike', look: 'blood', below: 0.3, hit: 1.3 },
     { kind: 'call', name: 'Guards!', look: 'blood', at: [0.65, 0.35], type: 'ogre', n: 2 }] },
+  // Ragefire Chasm's Taragaman the Hungerer: Uppercut, Fire Nova, the cult's imps.
+  taragamon: { zone: 'ragefire', name: 'Taragamon the Hungerer', base: 'felguard', escort: 'imp', def: { hp: 1400, damage: 29, radius: 1.0, reach: 3.2, windup: 1.25, speed: 3.1, clipAttack: '2H_Melee_Attack_Chop' }, idle: '2H_Melee_Idle', moves: [
+    { kind: 'nova', name: 'Fire Nova', look: 'fire', every: 10, time: 1.6, radius: 5.5, hit: 1.3 },
+    { kind: 'charge', name: 'Uppercut', look: 'fire', every: 13, time: 0.9, from: 5, hit: 1.2 },
+    { kind: 'call', name: 'Feed Me', look: 'fire', at: [0.7, 0.35], type: 'imp', n: 3 }] },
+  // Hillsbrad's Helcular, raised by his own rod: Shadow Bolt, his puppets.
+  helculer: { zone: 'hillsbrad', name: 'Helculer', base: 'plaguebrewer', escort: 'minion', def: { hp: 1150, damage: 24, radius: 0.75, reach: 2.4, windup: 1.1, speed: 3.0, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
+    { kind: 'bolt', name: 'Shadow Bolt', look: 'storm', every: 9, time: 2, hit: 1.5, shot: 'shadow', speed: 11 },
+    { kind: 'heal', name: 'The Rod\'s Gift', look: 'blood', every: 24, time: 2.8, below: 0.5, share: 0.06 },
+    { kind: 'call', name: 'Puppets', look: 'venom', at: [0.7, 0.35], type: 'minion', n: 3 }] },
+  // The Scarlet Graveyard's Bloodmage Thalnos: Flame Spike, Shadow Bolt, the graves opening.
+  thalnus: { zone: 'scarletgraveyard', name: 'Bloodmage Thalnus', base: 'skelmage', escort: 'minion', def: { hp: 1100, damage: 23, radius: 0.75, reach: 2.4, windup: 1.1, speed: 3.0, ranged: { shot: 'fireball', speed: 10, range: 5 } }, moves: [
+    { kind: 'nova', name: 'Flame Spike', look: 'fire', every: 11, time: 1.7, radius: 5, hit: 1.3 },
+    { kind: 'bolt', name: 'Shadow Bolt', look: 'storm', every: 9, time: 2, hit: 1.5, shot: 'shadow', speed: 11 },
+    { kind: 'call', name: 'Open Graves', look: 'venom', at: [0.65, 0.35], type: 'minion', n: 3 }] },
+  // Zul'Farrak's Chief Ukorz Sandscalp: Wide Slash, Cleave, Frenzy, his tribe.
+  ukorz: { zone: 'zulfarak', name: 'Chief Ukorz Sandscalpe', base: 'sandtroll', escort: 'sandtroll', def: { hp: 1400, damage: 29, radius: 0.85, reach: 3.0, windup: 1.15, speed: 3.6, clipAttack: '2H_Melee_Attack_Chop' }, idle: '2H_Melee_Idle', moves: [
+    { kind: 'nova', name: 'Wide Slash', look: 'blood', every: 10, time: 1.5, radius: 5, hit: 1.3 },
+    { kind: 'charge', name: 'Leap', look: 'earth', every: 12, time: 0.8, from: 5, hit: 1.1 },
+    { kind: 'enrage', name: 'Frenzy', look: 'blood', below: 0.3, hit: 1.3 },
+    { kind: 'call', name: 'War Cry', look: 'blood', at: [0.65, 0.35], type: 'sandtroll', n: 3 }] },
+  // Razorfen Kraul's Charlga Razorflank: Chain Bolt, Mana Spike, Purity's heal, her guard.
+  charlgah: { zone: 'razorfenkraul', name: 'Charlgah Razorflank', base: 'earthcaller', escort: 'quilboar', def: { hp: 1150, damage: 24, radius: 0.85, reach: 2.4, windup: 1.1, speed: 2.8, ranged: { shot: 'lightning', speed: 11, range: 5 } }, moves: [
+    { kind: 'bolt', name: 'Chain Bolt', look: 'storm', every: 9, time: 2, hit: 1.5, shot: 'lightning', speed: 12 },
+    { kind: 'heal', name: 'Renew', look: 'venom', every: 24, time: 2.8, below: 0.6, share: 0.06 },
+    { kind: 'nova', name: 'Bramble Burst', look: 'earth', every: 13, time: 1.7, radius: 5, hit: 1.1 },
+    { kind: 'call', name: 'Defend the Spire', look: 'earth', at: [0.65, 0.35], type: 'quilboar', n: 2 }] },
+  // Blackrock Depths' Emperor Dagran Thaurissan: Hand of Thaurissan, Avatar of Flame, his guard.
+  thaurisson: { zone: 'blackrockdepths', name: 'Emperor Dagran Thaurisson', base: 'ironguard', escort: 'ironguard', def: { hp: 1500, damage: 31, radius: 0.95, reach: 2.8, windup: 1.2, speed: 2.9 }, moves: [
+    { kind: 'bolt', name: 'Hand of Thaurisson', look: 'fire', every: 9, time: 2, hit: 1.4, shot: 'fireball', speed: 11 },
+    { kind: 'nova', name: 'Hammerfall', look: 'fire', every: 12, time: 1.7, radius: 5.5, hit: 1.3 },
+    { kind: 'enrage', name: 'Avatar of Flame', look: 'fire', below: 0.35, hit: 1.3 },
+    { kind: 'call', name: 'Imperial Guard', look: 'fire', at: [0.65, 0.35], type: 'ironguard', n: 3 }] },
+  // Dire Maul West's Prince Tortheldrin: Whirlwind, Arcane Blast, Thrash, the shades of his people.
+  tortheldrim: { zone: 'diremaulwest', name: 'Prince Tortheldrim', base: 'nightelf', escort: 'apparition', def: { hp: 1400, damage: 30, radius: 0.75, reach: 2.7, windup: 0.9, speed: 4.0, clipAttack: 'Dualwield_Melee_Attack_Chop', clipImpact: 0.45 }, moves: [
+    { kind: 'nova', name: 'Whirlwind', look: 'storm', every: 10, time: 1.5, radius: 5, hit: 1.4 },
+    { kind: 'bolt', name: 'Arcane Blast', look: 'storm', every: 11, time: 2, hit: 1.4, shot: 'moonfire', speed: 12 },
+    { kind: 'enrage', name: 'Thrash', look: 'blood', below: 0.3, hit: 1.25 },
+    { kind: 'call', name: 'Shades', look: 'storm', at: [0.65, 0.35], type: 'apparition', n: 2 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help
