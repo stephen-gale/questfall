@@ -90,3 +90,17 @@ export function sparkTexture() {
   const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
   return t;
 }
+
+/** A Nether Rift's tear: ragged at its edges, the Nether turning inside it, its rim burning (riftGate.ts). */
+export const riftMat = () => { const m = make(`void main() {
+  vec2 p = (vUv - 0.5) * 2.0; float ragged = (gN(vec2(p.y * 4.0 + t * 0.25, p.x * 1.5 + t * 0.5)) - 0.5) * 0.3;
+  float d = length(vec2(p.x * (1.05 + p.y * p.y * 1.5), p.y * 1.02)) + ragged;
+  float a1 = atan(p.y, p.x), r = length(p), turn = a1 + r * 5.0 - t * 0.9;
+  float n = gN(vec2(cos(turn), sin(turn)) * 2.2 + vec2(r * 4.0 - t * 0.8, 0.0)) * 0.65 + gN(vec2(cos(turn * 2.0), sin(turn * 2.0)) * 3.4 - vec2(0.0, r * 7.0 - t)) * 0.35;
+  float in1 = 1.0 - smoothstep(0.78, 0.86, d), rim = smoothstep(0.6, 0.8, d) * (1.0 - smoothstep(0.8, 0.98, d));
+  vec3 deep = vec3(0.07, 0.01, 0.16) + c * smoothstep(0.38, 0.8, n) * 0.95 + vec3(0.55, 0.85, 1.0) * smoothstep(0.72, 0.92, n) * 0.6 + c * 0.5 * exp(-r * 4.0);
+  gl_FragColor = vec4((deep * in1 + (c * 1.1 + vec3(0.5, 0.35, 0.55) * smoothstep(0.75, 0.84, d)) * rim) * (0.35 + 0.65 * a), max(in1 * 0.94, rim * 0.5)); }`); tint(m, 0x9a3cff); return m; };
+/** The light and cracks of it on the ground under it. */
+export const riftPoolMat = () => { const m = make(`uniform sampler2D map; void main() {
+  vec4 m = texture2D(map, vUv); float d = distance(vUv, vec2(0.5)) * 2.0, rim = 1.0 - smoothstep(0.3, 1.0, d), beat = 0.8 + 0.2 * sin(t * 2.4);
+  gl_FragColor = vec4((c * m.r * 1.5 + c * rim * 0.35) * rim * a * beat, max(m.g, m.r) * rim * 0.6 * a); }`, { map: { value: cracks() } }); tint(m, 0x9a3cff); return m; };

@@ -68,7 +68,7 @@ each decision is in `docs/design.md`.
     **No two kinds that look alike in one zone** (Steve 2026-12-23): kinds sharing a model may share a zone only if their
     colours tell them apart at a glance, side by side in game.
 25. **Pockets, not scatter**: each kind lives in one named area round its landmark, as lone wanderers spread out, not
-    packs (2026-12-16/18). A third to a half of the map is quiet ground with only a few wildlife (2026-12-17).
+    packs (2026-12-16/18), never the other side of a wall from the rest (`SPREAD.round`, `maps.test.ts`). A third to a half of the map is quiet ground with only a few wildlife (2026-12-17).
 26. **Danger rises with distance from the settlement**: tier 0 beside it, up to 3 far out; the boss's lair far out
     (`maps.test.ts`).
 27. **Mobs keep their zone's levels**, not yours (2026-12-18). Murlocs only by water (2026-12-17; `maps.test.ts`).

@@ -6,6 +6,8 @@ import { isRanged, isCaster, type ClassId, type GearSlot, type Item, type Style 
 import * as THREE from 'three';
 import { ABILITY_ICON, ARCHER_GLYPH, PAINTED_ONE } from './layout';
 import { bothHands } from './ik';
+import { RiftGate } from './riftGate';
+import { riftSpot } from '../engine/rifts';
 import { heightAt, prepareTerrain, setSeam, setTerrain, withTerrain } from './terrain';
 import type { ZoneExit } from '../engine/maps';
 import { bearing, inbound, zoneRect } from '../engine/sim';
@@ -37,7 +39,7 @@ import { Eye } from './cull';
 import { rest } from './bodies';
 import { SEE, SEE_RING, SIGHT, WorldView, loadProp, propGroup } from './world';
 import { Sky } from './sky';
-import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, TABLET, U, applyLook, applyTone, blobMesh, gradeColour, markMob, outline, outlineFor, showOutlines } from './gfx';
+import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, TABLET, U, NETHER, applyLook, applyNether, aimAt, applyTone, blobMesh, gradeColour, markMob, outline, outlineFor, showOutlines } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerpAngle = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
@@ -511,6 +513,7 @@ export class View {
   readonly fx: Fx;
   world: WorldView;
   private folk: Folk;
+  readonly rift: RiftGate;
   private things: QuestThings;
   private chests: Chests;
   /** The buildings you can use (your trainer, the smith, the merchant), glowing softly: usable.ts. */
@@ -608,7 +611,7 @@ export class View {
   private frameN = 0;
 
   constructor(canvas: HTMLCanvasElement, popLayer: HTMLElement, seed: number) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: GFX.aa, powerPreference: 'high-performance' }); this.renderer.localClippingEnabled = true; // (each zone's ground cut at the seam to the next: world.ts) // (anti-aliasing: Settings → Graphics, from the next launch)
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: GFX.aa, stencil: true, powerPreference: 'high-performance' }); this.renderer.localClippingEnabled = true; // (each zone's ground cut at the seam to the next: world.ts) // (anti-aliasing: Settings → Graphics, from the next launch)
     this.renderer.setPixelRatio(this.ratio);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -638,6 +641,7 @@ export class View {
     this.worldSeed = seed;
     this.folk = new Folk(this.scene);
     this.folk.reset(zone(seed));
+    this.rift = new RiftGate(this.scene);
     this.things = new QuestThings(this.scene, this.glowTex);
     this.chests = new Chests(this.scene, this.glowTex);
     this.usable = new Usable(this.scene);
@@ -915,6 +919,27 @@ export class View {
     return { x: (p.x + 1) / 2 * c.clientWidth, y: (1 - p.y) / 2 * c.clientHeight };
   }
 
+  /** Where a piece of loot's name goes on the screen (CSS pixels: the middle of its foot, just over the gem), or null
+   *  while it's still in the air or off the screen. */
+  lootAt(id: number): { x: number; y: number } | null {
+    const g = this.beams.get(id);
+    if (!g) return null;
+    const { x, z } = g.position, p = new THREE.Vector3(x, heightAt(x, z) + 1, z).project(this.camera);
+    if (p.z > 1 || Math.abs(p.x) > 1.05 || Math.abs(p.y) > 1.05) return null;
+    const c = this.renderer.domElement;
+    return { x: (p.x + 1) / 2 * c.clientWidth, y: (1 - p.y) / 2 * c.clientHeight };
+  }
+
+  /** The mob outlined in red: your target. */
+  private aimed: EnemyView | undefined;
+  aim(id: number | null) {
+    const v = id === null ? undefined : this.enemies.get(id);
+    if (v === this.aimed) return;
+    if (this.aimed) aimAt(this.aimed.fig.body, false);
+    if (v) aimAt(v.fig.body, true);
+    this.aimed = v;
+  }
+
   marker(id: number | null, now: boolean) {
     const v = id === null ? undefined : this.enemies.get(id);
     this.bang.visible = !!v;
@@ -1079,6 +1104,8 @@ export class View {
    *  and drawn in place past the seam within `SEAM.show` (so it's there, out to the haze, long before you see the edge);
    *  or the one the gryphon's bound for. */
   private lookAhead(s: State, px: number, pz: number) {
+    // (In a rift: once it's open, the zone it leads to, where you'll step out; never the neighbours.)
+    if (s.rift?.on) { this.dropSeam(); const n = s.rift.next; if (n) { const seed = zoneSeed(s.townSeed, n.zone); this.prepareAhead(seed, () => [riftSpot(zone(seed), n.seed).at]); } return; }
     const f = s.player.flight;
     if (f) {
       this.dropSeam();
@@ -1244,7 +1271,7 @@ export class View {
     if (jump || Math.hypot(this.camPos.x - px, this.camPos.z - pz) > 30) this.camPos.set(px, 0, pz);
     // (Each zone its own light throughout, blended into the next one's across a seam at a pass.)
     { const sm = this.seam, t = sm ? (() => { const n = axes(sm.exit).n, d = (px - sm.exit.at.x) * n.x + (pz - sm.exit.at.z) * n.z, u = Math.max(0, Math.min(1, (d + 45) / 90)); return u * u * (3 - 2 * u); })() : 0;
-      this.caveMode(lightOf(cur.worldSeed), sm ? lightOf(zoneSeed(cur.townSeed, sm.exit.to)) : null, t, cur.worldSeed, sm?.seed); }
+      this.caveMode(lightOf(cur.worldSeed), sm ? lightOf(zoneSeed(cur.townSeed, sm.exit.to)) : null, t, cur.worldSeed, sm?.seed, !!cur.rift?.on); }
     if (this.seam && this.ahead?.world) this.ahead.world.update(px - this.seam.off.x, pz - this.seam.off.z);
     { // (The mist in a pass or past the edge in the air: thicker and paler, its ends eased.)
       const m = this.mistAt(cur, px, pz);
@@ -1346,6 +1373,7 @@ export class View {
     this.drawBodies(px, pz, dt);
 
     this.world.update(px, pz);
+    this.rift.update(realDt, this.camera);
     // The sun (and its shadow map) follows the warrior; snapped to texels so shadows don't shimmer as you move.
     const snap = 40 * SHADOW_REACH[GFX.shadowDist] / this.sun.shadow.mapSize.x, sx = Math.round(px / snap) * snap, sz = Math.round(pz / snap) * snap;
     this.sun.position.set(sx - 8, 26, sz + 6); // high, a little west: short midday shadows
@@ -1364,7 +1392,8 @@ export class View {
   /** The lamps standing in the zone you're in, and past the seam in the one next door. */
   /** What carries its own light: ground that burns, what falls from the sky, and shots that glow. */
   private lightsMoving() {
-    const out = [...this.skillFx.lights()];
+    const out = [...this.skillFx.lights()], rift = this.rift.light();
+    if (rift) out.push(rift);
     for (const o of this.shots.values()) if (o.userData.glow !== undefined) out.push({ x: o.position.x, z: o.position.z, r: 4.5, colour: o.userData.glow as number });
     return out;
   }
@@ -2036,6 +2065,8 @@ export class View {
         // a moment later, so the two don't land on each other.
         case 'xp': if (e.quest) { const q = at(e.pos.x, e.pos.z, 1.6); setTimeout(() => this.fx.text(q, `+${e.amount} XP`, 'xpquest'), 350); } else this.fx.text(at(e.pos.x, e.pos.z, -0.5), `+${e.amount} XP`, 'xpgain'); break;
         case 'levelUp': sfx.ding(); buzz([30, 40, 30, 40, 80]); this.fx.levelUp(at(p.pos.x, p.pos.z, 0)); this.cheer = true; break;
+        case 'riftOpens': sfx.bossRises(); buzz([60, 40, 160]); this.fx.kick(0.7); this.fx.ring(at(e.pos.x, e.pos.z), 5, 0x9a3cff, 1.1, 0.4); this.fx.scorch(e.pos.x, e.pos.z, 3, 0x9a3cff); break;
+        case 'riftClear': this.fx.ring(at(e.pos.x, e.pos.z), 4, 0xc890ff, 1, 0.35); this.fx.embers(e.pos.x, e.pos.z, 2.4, 24, 0xb060ff); break;
         case 'bossRises': sfx.bossRises(); buzz([80, 60, 120]); this.fx.kick(0.6); this.fx.ring(at(e.pos.x, e.pos.z), 3, 0x8a2aff, 1, 0.3); break;
         case 'move': {
           // A guardian's signature move: its name over him as it begins (a cast's is on its cast bar), and what it does as it lands.
@@ -2168,8 +2199,8 @@ export class View {
   private readonly sunDir = new THREE.Vector3();
   /** The light, haze, grade and sky of the zone you're in (`a`), blended by `t` into the zone next door's (`b`) across a
    *  seam at a pass, so walking over changes nothing at once. */
-  private caveMode(a: DungeonKind, b: DungeonKind | null, t: number, seedA: number, seedB?: number) {
-    const key = `${a}:${b}:${t.toFixed(2)}:${seedA}:${seedB}`;
+  private caveMode(a: DungeonKind, b: DungeonKind | null, t: number, seedA: number, seedB?: number, nether = false) {
+    const key = `${a}:${b}:${t.toFixed(2)}:${seedA}:${seedB}:${nether}`;
     if (key === this.lightKey) return;
     this.lightKey = key; this.under = null;
     const B = b ?? a, la = View.LIGHT[a], lb = View.LIGHT[B], mix = (i: number) => la[i] + (lb[i] - la[i]) * t;
@@ -2184,6 +2215,11 @@ export class View {
     col(0, fog.color); gradeColour(col(0, this.scene.background as THREE.Color)); fog.near = mix(1) * SIGHT.k; fog.far = mix(2) * SIGHT.k;
     this.haze.near = fog.near; this.haze.far = fog.far; this.haze.colour.copy(fog.color); this.mist = -1; // (the mist's put back on it below)
     this.hemi.intensity = mix(3); col(4, this.hemi.color); this.sun.intensity = mix(5); col(6, this.sun.color);
+    if (nether) { // (in a rift: the zone under a violet sky)
+      applyNether(zoneKind(seedA)); const v = new THREE.Color(NETHER.fog);
+      fog.color.lerp(v, NETHER.mix); (this.scene.background as THREE.Color).lerp(v, NETHER.mix); this.haze.colour.copy(fog.color);
+      this.sun.color.lerp(v.setHex(NETHER.sun), NETHER.sunMix); this.hemi.color.lerp(v, NETHER.sunMix);
+    }
     if (this.lantern) this.lantern.visible = false;
   }
 

@@ -40,13 +40,12 @@ describe('the guardians', () => {
     }
   });
 
-  it('every one uses all his moves in a fight, and none stops him fighting', () => {
-    for (const g of GUARDIAN_IDS) {
-      const ms = GUARDIANS[g].moves, seen = new Set<number>(); let blows = 0, s = face(g, ms.some(m => m.kind === 'charge') ? 10 : 3);
-      for (const left of [1, 0.68, 0.3, 0.2]) { s.enemies[0].hp = s.enemies[0].maxHp * left; const r = watch(s, 24); s = r.s; for (const e of r.ev) { if (e.type === 'move' && e.at === 'land') seen.add(e.move); if (e.type === 'hurt') blows++; } }
-      expect([...seen].sort(), g).toEqual(ms.map((_, k) => k)); expect(blows, g).toBeGreaterThan(10);
-    }
-  }, 60000);
+  // (a test each: one over all of them took a minute, right on its limit)
+  it.each(GUARDIAN_IDS)('%s uses all his moves in a fight, and none stops him fighting', g => {
+    const ms = GUARDIANS[g].moves, seen = new Set<number>(); let blows = 0, s = face(g, ms.some(m => m.kind === 'charge') ? 10 : 3);
+    for (const left of [1, 0.68, 0.3, 0.2]) { s.enemies[0].hp = s.enemies[0].maxHp * left; const r = watch(s, 24); s = r.s; for (const e of r.ev) { if (e.type === 'move' && e.at === 'land') seen.add(e.move); if (e.type === 'hurt') blows++; } }
+    expect([...seen].sort(), g).toEqual(ms.map((_, k) => k)); expect(blows, g).toBeGreaterThan(10);
+  });
 
   it('an area move lands on you within its ring, and not outside it', () => {
     const k = which('fozruk', 'nova'), m = GUARDIANS.fozruk.moves[k]; if (m.kind !== 'nova') throw 0;

@@ -170,6 +170,15 @@ export function applyTone(a: ZoneKind, b: ZoneKind | null = null, t = 0) {
   setNight(f(p.night ?? L.night, q.night ?? M.night), f(p.bright ?? L.bright, q.bright ?? M.bright));
 }
 
+/** A rift's cast over whatever zone it has put you in: the Twisting Nether's violet, the zone still itself under it. */
+export const NETHER = { gain: [1.05, 0.94, 1.14] as const, lift: [0.018, 0.004, 0.04] as const, sat: 0.95, rim: [0.4, 0.26, 0.6] as const, night: 0.5, bright: 1.15, fog: 0x4a2a78, mix: 0.55, sun: 0xd4bcff, sunMix: 0.4, vig: '#1c0638', vigAlpha: 0.6 };
+export function applyNether(k: ZoneKind) {
+  const N = NETHER; U.gradeGain.value.multiply(new THREE.Vector3(...N.gain)); U.gradeLift.value.add(new THREE.Vector3(...N.lift)); U.gradeSat.value *= N.sat; U.rim.value.set(...N.rim);
+  const l = lookOf(k), L = LOOKS[l === 'town' ? 'forest' : l], p = TONES[k] ?? {}, dark = p.night ?? L.night;
+  setNight(Math.min(dark, N.night), (p.bright ?? L.bright) * (dark > N.night ? N.bright : 1)); // (the darkest zones a little lighter, so the violet doesn't hide the mobs)
+  if (vigEl) { vigEl.style.setProperty('--vig', N.vig + Math.round(N.vigAlpha * 255).toString(16).padStart(2, '0')); vigEl.style.setProperty('--vig-from', '48%'); }
+}
+
 // ---- the shared uniforms (every lifted shader holds the same objects, so setting them costs nothing) ----
 
 export const U = {
@@ -221,47 +230,77 @@ export function gradeColour(c: THREE.Color): THREE.Color {
 export const STANDOUT = { rim: 0.5, rimFrom: 0.5, rimWhite: 0.2, fill: 0.06, top: 0.16, pop: 1.12, sat: 1.12, haze: 0.8, sheen: 0.7, ground: 0.66, mottle: 0.3, outline: 1.6, outlineColour: 0x1a120c };
 applyStandout();
 
-/** One dark outline material for every mob: a shell pushed out along the normals by a fixed width on screen, and drawn
- *  a little deeper (0.35 m) so the figure itself always covers it but for the rim round its edge. (Both sides, set back,
+/** The mob you're targeting, outlined in red as Diablo Immortal's is (Steve, 2026-12-23: "especially with packs getting
+ *  bigger"): CSS px wide at any distance. */
+export const AIM = { width: 2.4, colour: 0xff2418 };
+
+/** An outline's material: a shell pushed out along the normals by a fixed width on screen (`w`), and drawn a little
+ *  deeper (`back` m) so the figure itself always covers it but for the rim round its edge. (Both sides, set back,
  *  rather than back faces only: many mobs are double-sided with mixed winding, and their back faces would cover them.) */
-const OUTLINE_W = { value: 0.0023 };
-const OUTLINE_MAT = (() => {
-  const m = new THREE.MeshBasicMaterial({ color: STANDOUT.outlineColour, side: THREE.DoubleSide });
+function shell(key: string, colour: number, w: { value: number }, back: number) {
+  const m = new THREE.MeshBasicMaterial({ color: colour, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh, r) => {
     THREE.Material.prototype.onBeforeCompile.call(m, sh, r); // (the hills: terrain.ts lift, put on every material's prototype after this module loads)
-    sh.uniforms.uOutlineW = OUTLINE_W;
+    sh.uniforms.uOutlineW = w;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uOutlineW;')
-      .replace('gl_Position = projectionMatrix * mvPosition;', `mvPosition.xy += normalize((viewMatrix * vec4(normalize(mat3(modelMatrix) * objectNormal), 0.0)).xyz).xy * uOutlineW * max(-mvPosition.z, 1.0);
+      .replace('gl_Position = projectionMatrix * mvPosition;', `#ifdef USE_SKINNING
+vec3 outN = objectNormal;
+#else
+vec3 outN = normal;
+#endif
+mvPosition.xy += normalize((viewMatrix * vec4(normalize(mat3(modelMatrix) * outN), 0.0)).xyz).xy * uOutlineW * max(-mvPosition.z, 1.0);
 gl_Position = projectionMatrix * mvPosition;
-{ vec4 pBack = projectionMatrix * vec4(mvPosition.xy, mvPosition.z - 0.35, 1.0); gl_Position.z = pBack.z / pBack.w * gl_Position.w; }`);
+{ vec4 pBack = projectionMatrix * vec4(mvPosition.xy, mvPosition.z - ${back.toFixed(2)}, 1.0); gl_Position.z = pBack.z / pBack.w * gl_Position.w; }`);
   };
-  m.customProgramCacheKey = () => THREE.Material.prototype.customProgramCacheKey.call(m) + 'outline'; // (with the world's hills in the key: terrain.ts)
+  m.customProgramCacheKey = () => THREE.Material.prototype.customProgramCacheKey.call(m) + key; // (with the world's hills in the key: terrain.ts)
   return m;
-})();
+}
+const OUTLINE_W = { value: 0.0023 }, AIM_W = { value: 0.0035 };
+const OUTLINE_MAT = shell('outline', STANDOUT.outlineColour, OUTLINE_W, 0.35);
+const AIM_MAT = shell('aim', AIM.colour, AIM_W, 0.3); // (nearer than the dark one, so it covers it)
+// (Only outside the figure, never along a folded wing or an arm across it: the figure marks its pixels in the stencil as
+// it's drawn, and the red keeps off them.)
+Object.assign(AIM_MAT, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc });
 /** Light a mob's materials apart from the world (STANDOUT): only mobs, not you, your pet or the townsfolk (Steve,
  *  2026-12-17: the glow round him and the NPCs made them look like things to click). */
 export function markMob(mats: THREE.Material[]) { for (const m of mats) { m.defines = { ...m.defines, MOB: '' }; m.needsUpdate = true; } }
-/** Size the outline for the camera: `STANDOUT.outline` CSS pixels at any distance. */
+/** Size the outlines for the camera: their CSS pixels at any distance. */
 export function outlineFor(cam: THREE.PerspectiveCamera, cssHeight: number) {
-  OUTLINE_W.value = STANDOUT.outline * 2 * Math.tan(cam.fov * Math.PI / 360) / Math.max(1, cssHeight);
+  const px = 2 * Math.tan(cam.fov * Math.PI / 360) / Math.max(1, cssHeight);
+  OUTLINE_W.value = STANDOUT.outline * px; AIM_W.value = AIM.width * px;
 }
-/** Give a figure its outline: a second, dark, inside-out copy of each skinned part (sharing its geometry and bones),
- *  shown while Settings → Graphics → Outlines is on. See-through and self-lit parts (ghosts, glows) go without. */
-export function outline(body: THREE.Object3D) {
-  const add: [THREE.Object3D, THREE.SkinnedMesh][] = [];
+/** A shell over each part of a figure that `wanted` lets through (sharing its geometry and bones). */
+function shells(body: THREE.Object3D, mat: THREE.Material, wanted: (m: THREE.Mesh, mats: THREE.Material[]) => boolean) {
+  const add: [THREE.Object3D, THREE.Mesh][] = [];
   body.traverse(o => {
     const m = o as THREE.SkinnedMesh;
-    if (!m.isSkinnedMesh || !m.parent || !m.visible) return;
-    const mats = Array.isArray(m.material) ? m.material : [m.material];
-    if (mats.some(x => x.transparent || /_(glow|lit)$/.test(x.name))) return;
-    const o2 = new THREE.SkinnedMesh(m.geometry, OUTLINE_MAT);
-    o2.bind(m.skeleton, m.bindMatrix);
+    if (!m.isMesh || !m.parent || !m.visible || m.userData.shell || !wanted(m, Array.isArray(m.material) ? m.material : [m.material])) return;
+    const o2 = m.isSkinnedMesh ? new THREE.SkinnedMesh(m.geometry, mat) : new THREE.Mesh(m.geometry, mat);
+    if (m.isSkinnedMesh) (o2 as THREE.SkinnedMesh).bind(m.skeleton, m.bindMatrix);
     o2.position.copy(m.position); o2.quaternion.copy(m.quaternion); o2.scale.copy(m.scale);
     o2.frustumCulled = false; o2.castShadow = false; o2.receiveShadow = false;
-    o2.userData.outline = true; o2.visible = GFX.outline;
+    o2.userData.shell = true;
     add.push([m.parent, o2]);
   });
   for (const [p, o2] of add) p.add(o2);
+  return add.map(([, o2]) => o2);
+}
+/** Give a figure its dark outline, shown while Settings → Graphics → Outlines is on. See-through and self-lit parts
+ *  (ghosts, glows) go without. */
+export function outline(body: THREE.Object3D) {
+  for (const o of shells(body, OUTLINE_MAT, (m, mats) => (m as THREE.SkinnedMesh).isSkinnedMesh && !mats.some(x => x.transparent || /_(glow|lit)$/.test(x.name)))) { o.userData.outline = true; o.visible = GFX.outline; }
+}
+/** Outline a figure in red, or stop: every part of it, what it holds, ghosts and living flames too (built the first
+ *  time it's targeted, so the rest of a pack costs nothing). */
+export function aimAt(body: THREE.Object3D, on: boolean) {
+  const had = body.userData.aim as THREE.Mesh[] | undefined;
+  if (!had && !on) return;
+  for (const o of had ?? (body.userData.aim = shells(body, AIM_MAT, () => true))) { o.visible = on; o.renderOrder = 0.5; } // (after the figure)
+  body.traverse(o => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || m.userData.shell) return;
+    for (const x of Array.isArray(m.material) ? m.material : [m.material]) { x.stencilWrite = on; x.stencilRef = 1; x.stencilZPass = THREE.ReplaceStencilOp; }
+  });
 }
 /** Show or hide every outline under `root` (Settings → Graphics). */
 export function showOutlines(root: THREE.Object3D) { root.traverse(o => { if (o.userData.outline) o.visible = GFX.outline; }); }
