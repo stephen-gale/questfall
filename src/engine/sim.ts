@@ -1347,7 +1347,10 @@ function die(s: State, ev: GameEvent[]) {
   s.phase = 'dead'; p.hp = 0; s.corpse = { ...p.pos };
   p.auto = false; p.target = null; p.next = null; p.vel = { x: 0, z: 0 }; p.action = { kind: 'none' }; p.hearthT = 0; p.runT = 0; p.shield = 0;
   if (p.mounted) { p.mounted = false; ev.push({ type: 'mount', on: false }); }
-  for (const e of s.enemies) if (alive(e) && e.state !== 'idle' && e.state !== 'lying' && e.state !== 'spawn') { evade(e); if (e.camp === 0) e.hp = e.maxHp; }
+  for (const e of s.enemies) if (alive(e)) {
+    if (e.state !== 'idle' && e.state !== 'lying' && e.state !== 'spawn') evade(e);
+    if (e.camp === 0) e.hp = e.maxHp;
+  }
   s.shots = s.shots.filter(sh => sh.mine);
   ev.push({ type: 'die', pos: { ...s.corpse } });
 }

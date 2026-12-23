@@ -57,6 +57,17 @@ ZONE_ICONS = {
     'thousandneedles':  ('#e09a60', '#2c1608', '#ffe8c8', '#d07a4a', 0.08, None),  # totem
     'desolace':         ('#a8a098', '#1c1a18', '#f0e8e0', '#b89878', 0.08, None),  # centaur
     'dustwallow':       ('#6a8a5a', '#0e160c', '#d8f0c0', '#8a7a6a', 0.08, None),  # spiked-dragon-head
+    # Northrend's
+    'borean':           ('#d08a50', '#24140a', '#ffe0c0', '#b8a08c', 0.08, None),  # mammoth
+    'howlingfjord':     ('#4a9ab0', '#06202a', '#c8f4ff', '#c89a60', 0.08, None),  # longship's dragon prow
+    'dragonblight':     ('#b0c8dc', '#141c28', '#ffffff', '#e0d8c4', 0.08, None),  # dragon's skull
+    'grizzly':          ('#c87a30', '#241004', '#ffd8a0', '#8a5a38', 0.08, None),  # bear
+    'zuldrak':          ('#6ab0a0', '#081c1a', '#d0fff0', '#b8b09a', 0.08, None),  # troll sun stone
+    'sholazar':         ('#7ad040', '#0c2406', '#e8ffb0', '#4aa03a', 0.08, None),  # jungle
+    'stormpeaks':       ('#5a8ae0', '#081430', '#d8e8ff', '#d0dcec', 0.2, None),   # peaks
+    'icecrown':         ('#38a0d0', '#04121e', '#a0f0ff', '#8a94a8', 0.15, None),  # the helm
+    'crystalsong':      ('#b05ae0', '#1a0830', '#f4d0ff', '#e0a0ff', 0.6, None),   # crystal
+    'wintergrasp':      ('#d06040', '#240c08', '#ffd8c8', '#c0b0a0', 0.08, None),  # siege tower
     'silithus':         ('#d8a840', '#2a1c04', '#fff0b0', '#9a7ab8', 0.08, None),  # scarab-beetle
     'moonglade':        ('#5ab0a0', '#06201e', '#c8fff0', '#e0f0f0', 0.08, None),  # stag-head
     'ragefire':         ('#f0601a', '#2c0804', '#ffc080', '#f09040', 0.5, None),  # fire-bowl

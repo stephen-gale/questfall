@@ -70,6 +70,9 @@ export const SETTLES: Record<string, Settle> = {
   jungle: s('palm', 'red', 'blacksmith'), crater: s('fern', 'yellow', 'blacksmith', 2),
   teldrassil: s('elven', 'blue', 'lumbermill'), darkshore: s('elven', 'green', 'church'), moonwood: s('elven', 'yellow', 'blacksmith'), moonglade: s('elven', 'green', 'church'), cove: s('elven', 'red', 'lumbermill'), felwood: s('jade', 'green', 'lumbermill'),
   forest: s('wood', 'red', 'lumbermill', 2), desert: s('sand', 'yellow', 'blacksmith'), silithus: s('sand', 'green', 'church'),
+  // Northrend's.
+  borean: s('harbour', 'blue', 'blacksmith'), howlingfjord: s('highland', 'blue', 'church'), dragonblight: s('snowy', 'blue', 'church'), grizzly: s('wood', 'blue', 'lumbermill', 2), zuldrak: s('dust', 'yellow', 'church', 3),
+  sholazar: s('fern', 'green', 'lumbermill', 3, true), stormpeaks: s('ember', 'green', 'blacksmith', 2), icecrown: s('snowy', 'yellow', 'church', 3), crystalsong: s('elven', 'blue', 'church'), wintergrasp: s('snowy', 'red', 'blacksmith', 3, true),
   // The dungeons' camps.
   ragefire: s('clay', 'red'), wailingcaverns: s('hide', 'green'), cave: s('straw', 'red'), shadowfang: s('gloom', 'green'), blackfathom: s('elven', 'blue'), stockade: s('farm', 'blue'), gnomeregan: s('snowy', 'yellow'), razorfenkraul: s('hide', 'red'),
   scarletgraveyard: s('gloom', 'red'), scarletlibrary: s('gloom', 'red'), scarletarmoury: s('gloom', 'red'), scarletcathedral: s('gloom', 'red'), razorfendowns: s('hide', 'yellow'), uldaman: s('clay', 'blue'), zulfarak: s('sand', 'yellow'), maraudon: s('dust', 'green'),
