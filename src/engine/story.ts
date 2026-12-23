@@ -123,6 +123,7 @@ export const STORY: Partial<Record<QuestId, [string, string]>> = {
   pantherpelts: ['Panthers prowl the shadows, black as night. A panther pelt is worth its weight in silver here. Bring me a few.', 'Dark as midnight. Very fine.'],
   grizzlypelts: ['A grizzly will stand taller than a man and swat a horse down. They\'ve come down from the high ground hungry. Bring me their pelts, and keep your shield up.', 'Heavy as a sack of grain each. The camp will be warm this winter.'],
   furs: ['The yetis come down from the snowy heights to raid our stores. Their fur is the warmest thing there is. Bring me some and I\'ll see you rewarded.', 'Thick and white as snowfall. Excellent work.'],
+  zhevrahooves: ['A zhevra will run from sunrise to sunset and never go lame. The secret is in the hoof, I am sure of it. Bring me some and I will grind them for the horses.', 'Hard as flint. The horses will thank you, if they can stand the smell.'],
   antlers: ['A stag in the moonlight is a fine sight, but there are too many, and they strip the young trees bare. Bring me a fine rack of antlers.', 'A fine rack indeed. It will hang over the hearth.'],
   claws: ['Raptors hunt in packs, and they are cunning. Their claws are the proof of a hunt well done. Bring me some, and never turn your back on one.', 'Sharp as knives. Keep one for luck.'],
   horns: ['The wild bulls trample the crops and gore anyone who tries to drive them off. Their horns make fine drinking cups. Bring me some.', 'Good, thick horns. We\'ll drink to you with these.'],
@@ -313,6 +314,7 @@ export const STORY: Partial<Record<QuestId, [string, string]>> = {
   chiefSkelmages: ['The skeletal mages call up the dead with their dark magic. Silence them.', 'Silenced. Thank you.'],
   chiefGhouls: ['The ghouls are always hungry, and they feed on anything. Put them down.', 'Put down. Thank you.'],
   chiefSentinels: ['The sentinels in the shadows strike at anyone who passes. Bring them down.', 'The shadows are safer. Thank you.'],
+  chiefZhevras: ['The zhevras drink the oases dry and crop the grass to the root. Thin the herds before the caravans go hungry.', 'The grass will come back now.'],
   chiefStags: ['The stags have grown too many in the moonlit glades. Thin the herd.', 'The glades are calmer. Thank you.'],
   // The bosses, each on his own ground.
   bossForest: ['Something old leads the beasts and brutes of this wood, a Chieftain who has made the ruins his seat. Every raid on us comes from there. End him, {name}, and the Wilds will breathe again.', 'The Chieftain, dead? Then tonight we sleep with the doors unbarred. You have done this place a great service.'],

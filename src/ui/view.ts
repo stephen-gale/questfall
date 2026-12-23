@@ -265,6 +265,7 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId>, Ways> = {
   rimefiend: { idle: 'Idle', run: 'Walk', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.7 },
   orc: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   orccaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  zhevra: { idle: 'Idle', run: 'Gallop', walk: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   stag: { idle: 'Idle', run: 'Gallop', walk: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 }, // (pacing at a walk: a gallop read as a charge, Steve)
   fox: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   raptor: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 },

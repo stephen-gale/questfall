@@ -315,6 +315,8 @@ const MODELS = {
   birb: { src: raw('big__Birb.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
   fox: { src: animal('Fox'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   // Moonwood's stags, rebuilt WoW-style (scripts/blender/stag.py on the pack's stag rig; mobs/stag on the models branch).
+  // The Barrens' zhevras (scripts/blender/zhevra.py on the pack's horse rig; mobs/zhevra on the models branch).
+  zhevra: { src: mob('zhevra'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   stag: { src: mob('stag'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   // The raptors (scripts/blender/raptor.py): Quaternius's velociraptor stood up and rebuilt the old world's way (a big
   // horned head with a gaping jaw, feathers, beads, wraps, sickle claws, stripes); violet for the red canyons, its

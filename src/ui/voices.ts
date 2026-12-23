@@ -34,7 +34,7 @@ const KIND: Record<string, [VoiceFamily, number]> = Object.fromEntries([
   ...F('bear', 'yeti rimefiend', 0.85),
   ...F('boar', 'boar quilboar'),
   ...F('herd', 'kodo thunderlizard thunderhoof bull triceratops stegosaurus parasaurolophus apatosaurus'),
-  ...F('herd', 'stag', 1.5),
+  ...F('herd', 'stag', 1.5), ...F('herd', 'zhevra', 1.35),
   ...F('raptor', 'raptor velociraptor'),
   ...F('raptor', 'basilisk crocolisk turtle sailback', 0.75),
   ...F('trex', 'trex bogtyrant tyrantking'),
