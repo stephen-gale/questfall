@@ -157,7 +157,7 @@ export function setTerrain(renderer: THREE.WebGLRenderer, seed: number, z: Zone)
   MAP.value = T.tex; PHASE.value.set(T.phase[0], T.phase[1], T.phase[2], T.phase[3]);
   if (!MAP2.value) MAP2.value = T.tex;
   // (The first world: every shader built before it, with no hills in it, built again with them.)
-  if (first) for (const m of lifted) m.needsUpdate = true;
+  if (first) { for (const m of lifted) m.needsUpdate = true; lifted.clear(); }
 }
 /** The zone next door's hills past the seam (its seed's worked out ahead): the line through `at` facing out `n` (in
  *  this zone's ground), and `off`, where the other zone's ground is drawn from (its point plus off is ours). Null: none. */
@@ -192,7 +192,8 @@ export function withTerrain<R>(seed: number, fn: () => R): R {
   T = t; seam.on = false;
   try { return fn(); } finally { T = was; seam.on = on; }
 }
-/** Every material whose shader has the hills in it. */
+/** Every material whose shader was built before the first world's hills. (Only those: kept for good, they held on to every
+ *  mob ever met, some 65 MB a zone: the bot playtest, 2026-12-23.) */
 const lifted = new Set<THREE.Material>();
 
 // Every material's shader, when the game's renderer compiles it: everything lifted by the ground's height under it
@@ -200,7 +201,7 @@ const lifted = new Set<THREE.Material>();
 const proto = THREE.Material.prototype as THREE.Material & { onBeforeCompile: (s: THREE.WebGLProgramParametersWithUniforms, r: THREE.WebGLRenderer) => void };
 const baseKey = proto.customProgramCacheKey;
 proto.customProgramCacheKey = function (this: THREE.Material) { return baseKey.call(this) + (T?.key ?? ''); };
-proto.onBeforeCompile = function (this: THREE.Material, sh, renderer) { if (renderer === main) lifted.add(this); lift(sh, renderer); };
+proto.onBeforeCompile = function (this: THREE.Material, sh, renderer) { if (renderer === main && !T) lifted.add(this); lift(sh, renderer); };
 /** Put the hills into a shader (materials with an onBeforeCompile of their own call this too). */
 export function lift(sh: { vertexShader: string; fragmentShader?: string; uniforms?: Record<string, THREE.IUniform> }, renderer: THREE.WebGLRenderer) {
   if (!T || renderer !== main) return;

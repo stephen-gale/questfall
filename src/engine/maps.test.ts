@@ -12,6 +12,7 @@ import { DRESS } from './dungeons';
 import { placesOf } from './explore';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './names';
 import { route } from './nav';
+import { ZONE_RARES } from './rares';
 import { killQuest, QUESTS } from './talents';
 import { SIDE_OUT, WALLED, inTown } from './town';
 import { bossIn, CHEST, SPREAD, VARIANTS, ZONE_LEVEL } from './tuning';
@@ -70,6 +71,9 @@ describe.each(ZONES)('%s', k => {
     const kinds = m.marks.map(x => x[1]).filter(Boolean);
     expect(kinds.length).toBeGreaterThanOrEqual(3);
     expect(z.marks!.map(x => x.kind).sort()).toEqual([...kinds].sort());
+  });
+  if (ZONE_RARES[k]) test('every rare elite of its has a camp of its kind to stand in (Steve, 2026-12-23)', () => {
+    expect(ZONE_RARES[k].filter(r => !z.camps.some(c => !c.boss && c.enemies.includes(r.of))).map(r => r.name)).toEqual([]);
   });
   const dress = DRESS[k];
   if (dress) test('a dungeon with its own scenery: every room it names is there, every piece is built, no set piece is another dungeon\'s', () => {

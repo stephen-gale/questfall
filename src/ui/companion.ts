@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import type { CompanionId } from '../engine/companions';
 import { obstaclesNear, standable, zone } from '../engine/world';
 import type { State } from '../engine/types';
-import { loop, makeFigure, ready, request, type Figure, type ModelKey } from './models';
+import { loop, freeFigure, makeFigure, ready, request, type Figure, type ModelKey } from './models';
 import { asset } from './asset';
 
 /** How a companion is drawn: whose model, how tall (m), its clips for standing and going, how quick its feet go at a
@@ -98,7 +98,7 @@ export class Companion {
   /** `px`, `pz`: you, as drawn. */
   update(id: CompanionId | null, s: State, px: number, pz: number, dt: number) {
     const p = s.player;
-    if (this.one && this.one.id !== id) { this.scene.remove(this.one.fig.root, this.one.shadow); this.one = null; this.placed = false; }
+    if (this.one && this.one.id !== id) { this.scene.remove(this.one.fig.root, this.one.shadow); freeFigure(this.one.fig.root); this.one = null; this.placed = false; }
     if (!id) return;
     if (!this.one) {
       const m = COMPANION_LOOK[id].model;

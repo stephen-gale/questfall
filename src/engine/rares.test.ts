@@ -1,12 +1,46 @@
+// The zones' rare elites (rareList.ts, made from scripts/rares/rares.txt): WoW's own, each where its kind camps.
+// @ts-expect-error (the game has no Node types; only this test looks for files)
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import guide from '../../docs/rares.md?raw';
 import mechanics from '../../docs/mechanics.md?raw';
-import { RARE_FORMS, RARE_IDS, type RareForm, rareForm } from './rares';
-import { ENEMIES, isBoss } from './tuning';
+import { newGame as fresh, step } from './sim';
+import { idle } from './testkit';
+import { RARE_MOVES, ZONE_RARES, rareMoves, rareNamed, rareType } from './rares';
+import { ENEMIES, RARE, isBoss } from './tuning';
+import { ZONES, zoneSeed } from './world';
 
-describe("rare elites' own forms", () => {
-  it.each(RARE_IDS)('%s: of ordinary mobs, each in one form only, and in the guide', id => {
-    const f = RARE_FORMS[id] as RareForm;
-    for (const t of f.of) { expect(ENEMIES[t]).toBeDefined(); expect(isBoss(t)).toBe(false); expect(rareForm(t)).toBe(id); }
-    expect(mechanics).toContain(`| \`${id}\` | ${f.of.join(', ')} | ${f.names.join(', ')} | ${f.moves.map(m => m.name).join(', ')} |`);
+const all = Object.entries(ZONE_RARES).flatMap(([z, rs]) => rs.map(r => ({ z, r })));
+
+describe('the rare elites', () => {
+  it('each an ordinary kind with moves of its own, a name nobody else has, its coat painted and its place in the guide', () => {
+    expect(new Set(all.map(({ r }) => r.name)).size).toBe(all.length);
+    for (const { z, r } of all) {
+      const t = rareType(r);
+      expect((ZONES as readonly string[]).includes(z), z).toBe(true);
+      expect(ENEMIES[t], r.name).toBeDefined(); expect(isBoss(t), r.name).toBe(false); expect(rareMoves(t)?.length, `${r.name}: ${t}`).toBeGreaterThan(0);
+      expect(rareNamed(r.name)).toBe(r);
+      expect(existsSync(new URL(`../../public/models/r-${r.name.toLowerCase().replace(/[^a-z]/g, '')}.webp`, import.meta.url)), r.name).toBe(true);
+      expect(guide).toContain(`| ${z} | ${r.name} |`);
+    }
+  });
+
+  it('every row of moves is some rare\u2019s, and in the guide', () => {
+    const used = new Set(all.map(({ r }) => rareType(r)));
+    for (const { of, moves } of RARE_MOVES) {
+      expect(of.filter(t => !used.has(t))).toEqual([]);
+      expect(mechanics).toContain(`| ${of.join(', ')} | ${moves.map(m => m.name).join(', ')} |`);
+    }
+  });
+
+  it('as many about as RARE says, one to a camp, none twice', () => {
+    let about = 0; const seen = new Set<string>();
+    for (let seed = 1; seed <= 12; seed++) {
+      const at = fresh(seed, zoneSeed(seed, 'mulgore'), { level: 30, xp: 0 }), s = step(at, idle).state, names = s.camps.flatMap(c => (c.rare ? [c.rare.name] : []));
+      expect(names.length).toBeLessThanOrEqual(RARE.most); expect(new Set(names).size).toBe(names.length);
+      for (const n of names) { expect(ZONE_RARES.mulgore.map(r => r.name)).toContain(n); seen.add(n); }
+      about += names.length;
+    }
+    expect(about).toBeGreaterThan(12); expect(seen.size).toBeGreaterThan(3);
   });
 });

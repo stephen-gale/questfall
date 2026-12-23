@@ -403,10 +403,10 @@ const MODELS = {
   // The mounts (scripts/blender/mounts.py): each beast with both its sets of tack, and its coats as tints (small ones: `lossy`).
   mount_horse: { src: mob('mount_horse'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['chestnut', 'black', 'palomino', 'white', 'pinto'].map(c => `mount-horse-${c}`) },
   mount_ram: { src: mob('mount_ram'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['grey', 'brown', 'black', 'frost'].map(c => `mount-ram-${c}`) },
-  mount_sabre: { src: mob('mount_sabre'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['night', 'frost', 'spotted', 'mist', 'storm'].map(c => `mount-sabre-${c}`) },
-  mount_wolf: { src: mob('mount_wolf'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['brown', 'silver', 'black'].map(c => `mount-wolf-${c}`) },
-  mount_raptor: { src: mob('mount_raptor'), clips: ['Idle', 'Run'], lossy: true, tints: ['green', 'red', 'orange'].map(c => `mount-raptor-${c}`) },
-  mount_strider: { src: mob('mount_strider'), clips: ['Idle', 'Run'], lossy: true, tints: ['blue', 'green', 'white', 'yellow', 'bare'].map(c => `mount-strider-${c}`) },
+  mount_sabre: { src: mob('mount_sabre'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['night', 'frost', 'spotted', 'mist', 'storm', 'snow'].map(c => `mount-sabre-${c}`) },
+  mount_wolf: { src: mob('mount_wolf'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['timber', 'brown', 'silver', 'black'].map(c => `mount-wolf-${c}`) },
+  mount_raptor: { src: mob('mount_raptor'), clips: ['Idle', 'Run'], lossy: true, tints: ['violet', 'green', 'turquoise', 'red', 'olive', 'orange'].map(c => `mount-raptor-${c}`) },
+  mount_strider: { src: mob('mount_strider'), clips: ['Idle', 'Run'], lossy: true, tints: ['blue', 'green', 'bare', 'lime', 'white', 'yellow'].map(c => `mount-strider-${c}`) },
   raider: { src: raw('char__Viking_Male.gltf'), clips: ['Idle', 'Run', 'SwordSlash', 'RecieveHit', 'Death'] },
   // The Rimehorn Yeti: a new smooth body on KayKit's Barbarian rig, every clip kept (scripts/blender/yeti.py).
   // The jungle's Mosscrest Gorilla and Silverback: a new smooth body on KayKit's Barbarian rig (scripts/blender/gorilla.py).
@@ -700,7 +700,8 @@ MODELS.folk_mage_human = { src: mob('mage'), drop: UNARMED.filter(n => n !== '2H
 // 2026-12-18 ask; the guard keeps his sword.
 const TOWNSFOLK = { human: ['man', 'worker', 'cook', 'elder', 'guard', 'goodwife', 'woman', 'lady', 'lass'], dwarf: ['worker', 'man', 'goodwife', 'woman'],
   gnome: ['man', 'cook', 'lass', 'woman'], nightelf: ['elder', 'man', 'lady', 'woman'] };
-// The rare elites' own forms (scripts/blender/rares.py, src/engine/rares.ts): each built as the mob it's of, with its clips.
+// The rare elites' bodies (scripts/blender/rares.py): each built as the mob it's of, with its clips. Only rareogre and rarehyena are
+// in the game; the rest are kept aside (docs/rares.md).
 const RARES = { rarecrocolisk: 'crocolisk', rarebasilisk: 'basilisk', rarecrab: 'crab', rareturtle: 'turtle', rarespider: 'spiderlurker', rareraptor: 'raptor', raregorilla: 'gorilla', rareyeti: 'yeti', rarehyena: 'hyena', rarescorpid: 'scorpid', rareooze: 'ooze', rarethunderlizard: 'thunderlizard',
   rarewolf: 'wolf', rareboar: 'boar', rarebear: 'bear', rarelion: 'lion', rarevulture: 'vulture', raremurloc: 'murloc', rarekobold: 'kobold', raretrogg: 'trogg', rarezombie: 'zombie', rareskeleton: 'minion', rarebanshee: 'banshee', rareelemental: 'rockelemental',
   raresatyr: 'satyr', rarefurbolg: 'furbolg', rarenaga: 'naga', rareharpy: 'harpy', rareghoul: 'ghoul', rareogre: 'ogre', rareworg: 'worg', rarefelhound: 'felhound', raresilithid: 'silithid', raretreant: 'treant', raregoblin: 'goblin', rarecentaur: 'centaur',

@@ -15,7 +15,7 @@ import type { ZoneExit } from '../engine/maps';
 import { bearing, inbound, zoneRect } from '../engine/sim';
 import { RIFT, ARPG, FLIGHT, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
-import { rareForm } from '../engine/rares';
+import { rareNamed } from '../engine/rares';
 import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type MoveLook } from '../engine/guardians';
 import { isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type RivalType } from '../engine/rivals';
 import { rivalGear } from './rivalGear';
@@ -41,7 +41,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { Companion } from './companion';
 import { makeMount, mountReady, requestMount, riddenOf, sit, strideMount, type Steed } from './mounts';
 import type { CompanionId } from '../engine/companions';
-import { heightOf, KODO_COATS, attach, figureOf, flash, loop, makeFigure, makeProp, once, ready, request, runAndScrub, scrub, type Figure, type ModelKey } from './models';
+import { heightOf, rareModel, KODO_COATS, attach, figureOf, flash, loop, freeFigure, makeFigure, makeProp, once, ready, request, runAndScrub, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
 import type { RaceId } from './races';
 import { Folk, type Contact, type GiverMark } from './folk';
@@ -171,7 +171,7 @@ const TORCHBEARERS = new Set<EnemyType>(['woodbandit', 'bandit', 'footpad']);
 /** An enemy's figure, armed. The Chieftain is a brute twice as tall; his guards are brutes a little taller than usual,
  *  with their falchions. The Lich is a skeleton mage grown as tall; the other bosses their own (big) models, at that height
  *  too. The skeletons hold weapons built into their models; the archer is given his crossbow. */
-export function enemyFigure(type: EnemyType, coat = 0, rival?: Rival, level = 1, rare = false): Figure {
+export function enemyFigure(type: EnemyType, coat = 0, rival?: Rival, level = 1, rare?: string): Figure {
   const [key, height] = enemyModel(type, coat, rare);
   const fig = makeFigure(key, height);
   if (isRival(type)) { const g = rivalGear(rival ?? { cls: RIVALS[type].cls, race: RIVALS[type].races[0], name: '', rank: 0, seed: 1 }, level); dress(fig, g.worn, g.style, RIVALS[type].cls); }
@@ -200,10 +200,11 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
 };
 let coatZone = '';
 export const setFlight = (kind: string) => { flight = flightOf(kind); coatZone = kind; };
-/** The model an enemy is drawn with, and how tall if not its own height. (`rare`: a rare elite, in its family's own form if
- *  that has one, once it's in.) */
-export function enemyModel(type: EnemyType, coat = 0, rare = false): [ModelKey, number?] {
-  const form = rare ? rareForm(type) : undefined; if (form) return [form];
+/** The model an enemy is drawn with, and how tall if not its own height. (`rare`: a rare
+ *  elite's name: its kind in colours of its own.) */
+export function enemyModel(type: EnemyType, coat = 0, rare?: string): [ModelKey, number?] {
+  const r = rare ? rareNamed(rare) : undefined;
+  if (r) { const [kind, height] = r.model ? [r.model as ModelKey] : enemyModel(type); return [rareModel(kind, r.name, r.ghost, r.mane), height ?? heightOf(kind)]; }
   if (DRAGONSPAWN.has(type)) return [(coat ? `${type}_${COLOURS[coat]}` : type) as ModelKey];
   if (isRival(type)) return [figureOf(RIVALS[type].cls, RIVALS[type].races.includes(RIVAL_RACES[coat]) ? RIVAL_RACES[coat] : RIVALS[type].races[0])];
   const zc = ZONE_COATS[type]; if (zc) return [zc.coats[coat]];
@@ -212,7 +213,7 @@ export function enemyModel(type: EnemyType, coat = 0, rare = false): [ModelKey, 
     : type === 'lich' ? ['skelmage', 4.2] : type === 'wyrm' ? ['blackwyrm', 8.0] : type === 'hag' ? ['witch', 3.6] : type === 'thunderhoof' ? ['bull', 3.4] : type === 'witchdoctor' ? ['tribal', 3.6] : type === 'matriarch' ? ['harpycaster', 3.9] : type === 'tyrantking' ? ['trex', 6.2] : type === 'nightwarden' ? ['nightelf', 3.8] : type === 'warlord' ? ['foresttroll', 3.8] : type === 'jadelord' ? ['satyr', 3.8] : isBoss(type) && !guardianOf(type) ? [type as ModelKey, 3.6] : [type as ModelKey];
 }
 /** Is an enemy's model in, to draw it? If not, it's asked for (models.ts `request`), and it's drawn once it's in. */
-export function enemyReady(type: EnemyType, coat = 0, rare = false): boolean {
+export function enemyReady(type: EnemyType, coat = 0, rare?: string): boolean {
   const k = enemyModel(type, coat, rare)[0];
   if (ready(k)) return true;
   void request([k]);
@@ -519,6 +520,9 @@ const TOP = { fov: 40, up: 27, back: 27, look: 1.5 };
 const TOP_FOV = TOP.fov;
 
 
+/** Every mob's dizzy stars and health bar share these shapes. */
+const STAR_GEO = new THREE.OctahedronGeometry(0.09), STAR_MAT = new THREE.MeshBasicMaterial({ color: 0xffe25a });
+const BAR_GEO = new THREE.PlaneGeometry(0.8, 0.07), FILL_GEO = new THREE.PlaneGeometry(0.76, 0.04).translate(0.38, 0, 0);
 export class View {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -1195,17 +1199,18 @@ export class View {
   }
   private dropBody(b: Body) {
     this.scene.remove(b.fig.root);
-    b.fig.root.traverse(o => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh) m.skeleton.dispose(); }); // (its materials stay: letting the last of a kind go would build its shader again at the next one)
+    freeFigure(b.fig.root);
   }
 
   private removeEnemy(v: EnemyView) {
-    this.scene.remove(v.fig.root, v.shadow, v.zone);
+    this.scene.remove(v.fig.root, v.shadow, v.zone); freeFigure(v.fig.root);
+    v.zone.traverse(o => (o as THREE.Mesh).geometry?.dispose());
     if (v.nova) this.scene.remove(v.nova.ring);
     if (v.sparkle) this.scene.remove(v.sparkle);
   }
 
   private addEnemy(e: Enemy): EnemyView {
-    const shape = shapeOf(e), fig = enemyFigure(shape, coatOf(e), e.rival, e.level, !!e.rare);
+    const shape = shapeOf(e), fig = enemyFigure(shape, coatOf(e), e.rival, e.level, e.rare);
     if (e.lead) fig.body.scale.multiplyScalar(LEADER.size); // (a pack's leader)
     if (e.rare) fig.body.scale.multiplyScalar(RARE.size); // (a rare elite: drawn bigger)
     if (e.named) fig.body.scale.multiplyScalar(WANTED.size); // (a Wanted outlaw: a little bigger)
@@ -1230,7 +1235,7 @@ export class View {
     // Dizzy stars for stunned and staggered enemies.
     const stars = new THREE.Group();
     for (let k = 0; k < 3; k++) {
-      const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), new THREE.MeshBasicMaterial({ color: 0xffe25a }));
+      const st = new THREE.Mesh(STAR_GEO, STAR_MAT);
       st.position.set(Math.cos(k * 2.09) * 0.32, 0, Math.sin(k * 2.09) * 0.32);
       stars.add(st);
     }
@@ -1243,9 +1248,8 @@ export class View {
     // Thin and dark-framed, in a deep red.
     // (Drawn in the transparent pass, after the ground: the areas' floors fade at their edges, so they're drawn there too
     // and would cover an opaque bar.)
-    const bg = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.07), new THREE.MeshBasicMaterial({ color: 0x080506, depthTest: false, depthWrite: false, transparent: true }));
-    const fillGeo = new THREE.PlaneGeometry(0.76, 0.04); fillGeo.translate(0.38, 0, 0);
-    const barFill = new THREE.Mesh(fillGeo, new THREE.MeshBasicMaterial({ color: 0xb02a1c, depthTest: false, depthWrite: false, transparent: true }));
+    const bg = new THREE.Mesh(BAR_GEO, new THREE.MeshBasicMaterial({ color: 0x080506, depthTest: false, depthWrite: false, transparent: true }));
+    const barFill = new THREE.Mesh(FILL_GEO, new THREE.MeshBasicMaterial({ color: 0xb02a1c, depthTest: false, depthWrite: false, transparent: true }));
     barFill.position.set(-0.38, 0, 0.001);
     bg.renderOrder = 10; barFill.renderOrder = 11;
     const lvl = new THREE.Mesh(this.lvlGeo, new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false }));
@@ -1349,7 +1353,7 @@ export class View {
       seen.add(e.id);
       const was = this.enemies.get(e.id), shape = shapeOf(e);
       if (was && was.type !== shape && enemyReady(shape, coatOf(e))) { this.removeEnemy(was); this.enemies.delete(e.id); this.fx.ring(new THREE.Vector3(e.pos.x, heightAt(e.pos.x, e.pos.z) + 0.06, e.pos.z), 1.4, 0xff9a40, 0.4, 0.6, 0.3); } // (a rival Druid shifting)
-      const v = this.enemies.get(e.id) ?? (enemyReady(shape, coatOf(e), !!e.rare) ? this.addEnemy(e) : null);
+      const v = this.enemies.get(e.id) ?? (enemyReady(shape, coatOf(e), e.rare) ? this.addEnemy(e) : null);
       if (!v) continue; // (its model still on its way: drawn once it's in)
       const e0 = prev.enemies.find(x => x.id === e.id) ?? e;
       const x = lerp(e0.pos.x, e.pos.x, alpha), z = lerp(e0.pos.z, e.pos.z, alpha);
@@ -1476,7 +1480,7 @@ export class View {
     if (s.phase !== 'dead') this.dead = false;
     // The Druid in a form: the beast in her place (back to herself on a mount).
     const want = s.cls === 'druid' && !p.mounted ? (s.style === 'two' ? 'tiger' : 'bear') : null;
-    if (this.form && this.form.model !== want) { f.root.remove(this.form.fig.root); this.form = null; f.body.visible = true; }
+    if (this.form && this.form.model !== want) { f.root.remove(this.form.fig.root); freeFigure(this.form.fig.root); this.form = null; f.body.visible = true; }
     if (want && !this.form && !ready(want)) void request([want]); // (the beast's model still on its way: herself till it's in)
     if (want && !this.form && ready(want)) {
       const fig = makeFigure(want, want === 'bear' ? 1.5 : 1.15);
@@ -1511,7 +1515,7 @@ export class View {
     const own = riddenOf(s);
     if ((p.mounted || p.runT > 0) && this.steed?.id !== own) { // (its model asked for as you start your run-up)
       if (!mountReady(own)) void requestMount(own);
-      else { if (this.steed) f.root.remove(this.steed.fig.root); this.steed = makeMount(own); this.steed.fig.root.visible = false; f.root.add(this.steed.fig.root); }
+      else { if (this.steed) { f.root.remove(this.steed.fig.root); freeFigure(this.steed.fig.root); } this.steed = makeMount(own); this.steed.fig.root.visible = false; f.root.add(this.steed.fig.root); }
     }
     const up = p.mounted ? this.steed : null;
     if (this.steed) this.steed.fig.root.visible = !!up;
@@ -1738,7 +1742,7 @@ export class View {
   /** The Hunter's pet: made when it's out (again if she tames another), running, biting, lying where it fell. */
   private drawPet(prev: State, cur: State, alpha: number, dt: number, realDt: number) {
     const pt = cur.pet;
-    if (this.pet && (!pt || pt.family !== this.pet.family)) { this.scene.remove(this.pet.fig.root, this.pet.shadow); this.pet = null; }
+    if (this.pet && (!pt || pt.family !== this.pet.family)) { this.scene.remove(this.pet.fig.root, this.pet.shadow); freeFigure(this.pet.fig.root); this.pet = null; }
     if (!pt) return;
     const fam = PET_FAMILIES[pt.family];
     if (!this.pet && fam.totem) { // (the Shaman's Searing Totem: the red canyons' totem, still, a fire glow at its top)
