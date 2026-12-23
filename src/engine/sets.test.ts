@@ -1,14 +1,14 @@
 // The class sets' bonuses (sets.ts): what counts towards them, and each changing its skill only with enough worn.
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SUGGESTED } from '../ui/loadout';
-import { CLASSES, EPIC_SETS, epicItem, isRanged, isSetPiece, kitOf, rollItem, type ClassId, type GearSlot, type Item, type ItemKind, type Style } from './loot';
+import { CLASSES, EPIC_SETS, epicItem, isRanged, isSetPiece, kitOf, rollItem, type ClassId, type GearSlot, type Item, type ItemKind } from './loot';
 import { SET_BONUSES, setCount } from './sets';
 import { newGame, setStyle, step } from './sim';
 import { mods } from './talents';
 import { ABILITIES, CLASS_ABILITIES, TICK, type AbilityId } from './tuning';
 import { standable, zone } from './world';
 import type { Enemy, GameEvent, State } from './types';
+import guide from '../../docs/mechanics.md?raw';
 
 const SLOT: Partial<Record<ItemKind, GearSlot>> = { one: 'main', orb: 'quiver' };
 /** The first `n` pieces of a class's set worn: its armour first. */
@@ -70,7 +70,6 @@ describe('the class sets', () => {
     }
   });
   it('are as docs/mechanics.md lists them', () => {
-    const doc = readFileSync('docs/mechanics.md', 'utf8');
-    for (const cls of CLASSES) expect(doc).toContain(`| ${EPIC_SETS[cls].name} | ${SET_BONUSES[cls].map(b => b.line).join(' | ')} |`);
+    for (const cls of CLASSES) expect(guide).toContain(`| ${EPIC_SETS[cls].name} | ${SET_BONUSES[cls].map(b => b.line).join(' | ')} |`);
   });
 });

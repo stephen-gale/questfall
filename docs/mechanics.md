@@ -1978,8 +1978,17 @@ Agility, the Mage's Intellect) and grows by 3 a level; the other grows by 1 and 
 a Hunter's Strength: 0.2% damage). A Hunter's Agility also gives 0.15% crit and 0.08% dodge. Stamina (2 health) and
 Spirit (regen) are the same for both.
 
-The Warrior's gear: Greens (uncommon) and blues (rare) for now; no prefixes, epics or set bonuses yet. An item
-has a kind (an armour piece, a one-handed weapon, a shield or a two-handed weapon), an item level, a **class** by its
+**Item tiers** (Steve 2026-12-23):
+
+| Tier | What it is | From |
+|---|---|---|
+| Uncommon (green) | one suffix | level 1 |
+| Rare (blue) | two suffixes, a name of its own, 1.5× a green's points | level 1 |
+| Epic (purple) | "just better rares": no effect on skills, and rarer than rares | level 1 |
+| Set piece (purple) | an epic of your class's set; 2, 4 and 6 worn each change a skill (Class sets, below) | level 60 |
+| Legendary (orange) | not in the game: WoW had only a handful, so few, and later | end game |
+
+An item has a kind (an armour piece, a one-handed weapon, a shield or a two-handed weapon), an item level, a **class** by its
 item level, a base, and suffixes. Item levels: from two below the quest level (yours, within the zone's band) up to five above that, at most 30 (`rollItem` in loot.ts).
 
 **Slots:** six armour pieces (helm, shoulders, chest, gloves, leggings, boots), always worn, and the weapon slots of
@@ -2058,23 +2067,49 @@ Items saved before plate keep their slot (the old weapon slot is the main hand),
 get their class's base. Items from the brief spell of direct stats (9 December) turn back into attributes (Damage →
 Strength, Health, Armour, Damage reduction and Block → Stamina, Crit and Attack speed → Agility, Regen → Spirit).
 
-## Epic sets (the BiS hunt)
-Steve, 2026-12-15: each class has **one epic (purple) set**, the best there is, **one piece of each kind it wears**
-(`EPIC_SETS` in `loot.ts`), something to hunt for at the top. Blues stay as they are.
+## Class sets (level 60)
+Each class has **one set**, the best gear there is, **one piece of each kind it wears** (`EPIC_SETS` in `loot.ts`).
+Its pieces are purple like other epics; what sets them apart is that **wearing 2, 4 and 6 of them each changes a
+skill** (`SET_BONUSES` in `src/engine/sets.ts`; Steve 2026-12-23: "The change in abilities comes from set pieces").
 
-| Class | Set | Pieces |
-|---|---|---|
-| Warrior | Battlegear of the Ashen Crown | helm, pauldrons, breastplate, gauntlets, legplates, sabatons, Kingsbane (sword), Bulwark (shield), Ashfall (two-handed) |
-| Hunter | Stormrunner's Harness | mask, spaulders, tunic, grips, leggings, treads, Thunderstring (bow), quiver |
-| Mage | Regalia of the Starweaver | circlet, mantle, robe, gloves, leggings, slippers, Astralis (staff), Heart of the Starweaver (orb) |
-| Rogue | Shadowveil Garb | hood, shoulderpads, jerkin, gloves, breeches, boots, Nightsting (dagger) |
+| Class | Set | 2 pieces | 4 pieces | 6 pieces |
+|---|---|---|---|---|
+| Warrior | Battlegear of the Ashen Crown | Rend takes hold of everything near your target | Mortal Strike splits the ground, and it burns | Whirlwind drags enemies in to you |
+| Hunter | Stormrunner's Harness | Poison Sting leaves a pool of venom | Aimed Shot splinters into everything near your target | Explosive Shot goes off twice |
+| Mage | Regalia of the Starweaver | Ignite takes hold of everything near your target | Blizzard drags enemies in to its middle | Flamestrike strikes twice |
+| Rogue | Shadowveil Garb | Garrote takes hold of everything near your target | Rupture leaves a pool of burning blood | Envenom bursts over everything near your target |
+| Priest | Vestments of the Dawnchoir | Shadow Word: Pain takes hold of everything near your target | Devouring Plague fouls the ground | Halo rings out twice |
+| Warlock | Raiment of the Hollow Pact | Immolate explodes on everything near your target | Curse of Agony takes hold of everything near your target | Seed of Corruption bursts twice |
+| Paladin | Battlegear of the Sunward Oath | Consecration erupts as it is laid | Avenger's Shield leaves the ground burning | Divine Storm drags enemies in to you |
+| Shaman | Earthcaller Regalia | Flame Shock takes hold of everything near your target | Lava Burst leaves the ground molten | Magma Totem erupts as it is planted |
+| Druid | Grovewarden Raiment | Rake takes hold of everything near your target | Mangle heals you | Thrash leaves the ground thick with thorns |
 
-- Item level **30**, fixed stats: **2×** a green's points (`EPIC.budget`), 60% your main attribute and 40% Stamina; the
+- **What counts:** the armour, a bow, staff, quiver or orb, and the weapons of the style in use. Only your own class's
+  set. An item's card names its set, how many you wear, and the three bonuses, the working ones in green.
+- **The skills** are ones on each class's suggested buttons at level 60 (`SUGGESTED`), and a bonus works only when its
+  skill is used and lands. Damage is at the skill's own rank.
+- **How each kind works** (numbers in `SET_BONUSES`): *takes hold of everything* spreads the skill's damage over time to
+  all within 5 to 6 m; *burning ground* (venom, thorns, blood) lasts 5 ticks, 0.8 s apart, over 3 to 4 m; *twice* is a
+  second, weaker burst about half a second later; *drags in* pulls all within 7 to 8 m to the middle, never a boss;
+  Mangle heals 5% of your most health.
+
+| Class | Pieces |
+|---|---|
+| Warrior | Ashen Crown Greathelm, Ashen Crown Pauldrons, Ashen Crown Breastplate, Ashen Crown Gauntlets, Ashen Crown Legplates, Ashen Crown Sabatons, Kingsbane, Blade of the Ashen Crown, Bulwark of the Ashen Crown, Ashfall, Warhammer of the Ashen Crown |
+| Hunter | Stormrunner's Mask, Stormrunner's Spaulders, Stormrunner's Tunic, Stormrunner's Grips, Stormrunner's Leggings, Stormrunner's Treads, Thunderstring, Bow of the Stormrunner, Stormrunner's Quiver |
+| Mage | Starweaver Circlet, Starweaver Mantle, Starweaver Robe, Starweaver Gloves, Starweaver Leggings, Starweaver Slippers, Astralis, Staff of the Starweaver, Heart of the Starweaver |
+| Rogue | Shadowveil Hood, Shadowveil Shoulderpads, Shadowveil Jerkin, Shadowveil Gloves, Shadowveil Breeches, Shadowveil Boots, Nightsting, Fang of the Shadowveil |
+| Priest | Dawnchoir Circlet, Dawnchoir Mantle, Dawnchoir Robe, Dawnchoir Handwraps, Dawnchoir Leggings, Dawnchoir Sandals, Lightbinder, Staff of the Dawnchoir, Hymn of the Dawnchoir |
+| Warlock | Hollow Pact Horns, Hollow Pact Mantle, Hollow Pact Robe, Hollow Pact Gloves, Hollow Pact Leggings, Hollow Pact Slippers, Soulwick, Staff of the Hollow Pact, Bound Heart of the Hollow Pact |
+| Paladin | Sunward Oath Helm, Sunward Oath Spaulders, Sunward Oath Breastplate, Sunward Oath Gauntlets, Sunward Oath Legplates, Sunward Oath Sabatons, Dawnmaul, Hammer of the Sunward Oath, Aegis of the Sunward Oath, Dawnforge, Greathammer of the Sunward Oath |
+| Shaman | Earthcaller Headdress, Earthcaller Pauldrons, Earthcaller Hauberk, Earthcaller Gauntlets, Earthcaller Legguards, Earthcaller Boots, Stormroot, Staff of the Earthcaller, Totem Heart of the Earthcaller |
+| Druid | Grovewarden Cowl, Grovewarden Spaulders, Grovewarden Vest, Grovewarden Gloves, Grovewarden Kilt, Grovewarden Boots, Thornclaw, Mace of the Grovewarden, Moonbough, Greatmaul of the Grovewarden |
+
+- Item level **60**, fixed stats: **2×** a green's points (`EPIC.budget`), 60% your main attribute and 40% Stamina; the
   level's armour or weapon rating.
-- **Only at level 60** (Diablo III-style, Steve): **any kill** has a **0.4%** chance (`EPIC.kill`), a **rare elite 10%**
-  (`EPIC.rare`), and a quest **offered at level 60** has a **5%** chance (`EPIC.quest`) that one of its three rewards is the
-  piece, shown on its card from the start. About 150 kills and 8 quests an hour make that roughly **one piece an hour**,
-  a full set in about 8 to 10 hours at 30.
+- **Only at level 60:** **any kill** has a **0.4%** chance (`EPIC.kill`), a **rare elite 10%** (`EPIC.rare`), and a quest
+  **offered at level 60** has a **5%** chance (`EPIC.quest`) that one of its three rewards is the piece, shown on its card
+  from the start.
 - **Never twice:** a piece you hold (worn, in the bag or picked up this run; or lying on the ground or in a body, or on a quest's
   card) is out of the pool, as the first set's pieces are (`epicsLeft`, `heldBracket`: an epic counts as a class above
   every other). Sold, it goes back in the pool.

@@ -316,8 +316,8 @@ const DROPS: Record<ClassId, [ItemKind, number][]> = {
 };
 
 /** The epic Best-in-Slot sets (Steve, 2026-12-15): one named purple set a class, one piece of each kind it wears,
- *  item level 30, fixed stats (the best there is). Diablo III-style, they drop only at level 30: any mob you kill
- *  (`kill`), a rare elite (`rare`), or a quest offered at level 30 (`quest`: one of its three rewards is the piece);
+ *  item level 60, fixed stats (the best there is), and bonuses at 2, 4 and 6 worn (sets.ts). They drop only at level 60:
+ *  any mob you kill (`kill`), a rare elite (`rare`), or a quest offered at level 60 (`quest`: one of its three rewards is the piece);
  *  a piece you hold (worn, in the bag or picked up this run) is out of the pool, so none drops twice. */
 export const EPIC = { level: 60, kill: 0.004, rare: 0.1, quest: 0.05, budget: 2, bracket: 6 };
 export const EPIC_SETS: Record<ClassId, { name: string; pieces: Partial<Record<ItemKind, { name: string; weapon?: WeaponType }>> }> = {
@@ -331,14 +331,14 @@ export const EPIC_SETS: Record<ClassId, { name: string; pieces: Partial<Record<I
   shaman: { name: "Earthcaller Regalia", pieces: { head: { name: "Earthcaller Headdress" }, shoulders: { name: "Earthcaller Pauldrons" }, chest: { name: "Earthcaller Hauberk" }, hands: { name: "Earthcaller Gauntlets" }, legs: { name: "Earthcaller Legguards" }, feet: { name: "Earthcaller Boots" }, ranged: { name: 'Stormroot, Staff of the Earthcaller', weapon: 'staff' }, orb: { name: 'Totem Heart of the Earthcaller' } } },
   druid: { name: "Grovewarden Raiment", pieces: { head: { name: "Grovewarden Cowl" }, shoulders: { name: "Grovewarden Spaulders" }, chest: { name: "Grovewarden Vest" }, hands: { name: "Grovewarden Gloves" }, legs: { name: "Grovewarden Kilt" }, feet: { name: "Grovewarden Boots" }, one: { name: 'Thornclaw, Mace of the Grovewarden', weapon: 'mace' }, two: { name: 'Moonbough, Greatmaul of the Grovewarden', weapon: 'mace' } } },
 };
-/** Whether an item is a piece of a class's set. */
-export const isSetPiece = (it: Item | undefined, cls: ClassId): boolean => !!it && EPIC_SETS[cls].pieces[it.kind]?.name === it.name;
+/** Whether an item is a piece of a class's set (`cls`: that class's). */
+export const isSetPiece = (it: Item | undefined, cls?: ClassId): boolean => !!it && (cls ? [cls] : CLASSES).some(c => EPIC_SETS[c].pieces[it.kind]?.name === it.name);
 /** The class (bracket) an item counts as when filling in sets: an epic its own, above every other. */
 export const heldBracket = (it: Item) => it.rarity === 'epic' ? EPIC.bracket : bracketOf(it.level);
 /** The epic pieces of a class's set still to find: those it doesn't hold (`have`: haveOf), less any in `skip`. */
 export const epicsLeft = (cls: ClassId, have: Partial<Record<ItemKind, number>> = {}, skip: ItemKind[] = []): ItemKind[] =>
   (Object.keys(EPIC_SETS[cls].pieces) as ItemKind[]).filter(k => (have[k] ?? -1) < EPIC.bracket && !skip.includes(k));
-/** A piece of a class's epic set: item level 30, `EPIC.budget` × a green's points in its main attribute and Stamina
+/** A piece of a class's epic set: item level 60, `EPIC.budget` × a green's points in its main attribute and Stamina
  *  (60/40), a weapon's or armour's base of the level. */
 export function epicItem(cls: ClassId, kind: ItemKind, id: number): Item {
   const p = EPIC_SETS[cls].pieces[kind]!, level = EPIC.level, material: ArmourType | undefined = ARMOUR_KINDS.includes(kind) ? ARMOUR_OF[cls] : undefined;
