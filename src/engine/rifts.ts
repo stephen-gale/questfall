@@ -3,8 +3,9 @@
 // it, and once he's down it takes you on to a different zone, for as long as you like (sim.ts runs it; the numbers are
 // RIFT in tuning.ts). This file finds where, in a zone, you step out and where the rift is.
 import { rand } from './rng';
+import type { SetTier } from './loot';
 import { inTown } from './town';
-import { CAPTAIN, PASSIVE, PLAYER, RIFT, isBoss, type EnemyType } from './tuning';
+import { CAPTAIN, PASSIVE, PLAYER, RIFT, RIFT_LOOT, isBoss, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { CELL, standable, type Zone } from './world';
 
@@ -72,6 +73,11 @@ export function riftSpot(z: Zone, seed: number): RiftSpot {
   return { at: { ...z.flight.land }, face: 0, gate: { ...lair }, slots: 0 };
 }
 
+/** The set a rift this hard gives pieces of, and how often its guardian leaves one (RIFT_LOOT). */
+export const riftSet = (tier: number): { set: SetTier; chance: number } => {
+  const L = RIFT_LOOT, set = tier >= L.from[1] ? 1 : 0;
+  return { set, chance: Math.min(L.most, L.set[set] + L.setStep * (tier - L.from[set])) };
+};
 /** How many times the health of a mob outside a tier's have, and how many times as hard they hit. */
 const grown = ([a, b]: readonly [number, number], tier: number) => a ** (Math.min(tier, RIFT.steep) - 1) * b ** Math.max(0, tier - RIFT.steep);
 export const riftHealth = (tier: number) => grown(RIFT.hp, tier);

@@ -34,7 +34,7 @@ import { BuildingPortrait, Face, Portrait, TargetFace } from './ui/portrait';
 import { GearIcons } from './ui/gearIcons';
 import { checkAchievements, formatTime, freezeStats, getAccountStats, getStats, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
 import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type CategoryId } from './ui/achievements';
-import { riftBlow, riftHealth } from './engine/rifts';
+import { riftBlow, riftHealth, riftSet } from './engine/rifts';
 import type { Input, Rift, State } from './engine/types';
 import { buzz, groundOf, hushAudio, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
 import { Controls, HOLD_MS } from './ui/input';
@@ -1613,9 +1613,9 @@ async function start() {
     let tier = Math.max(1, Math.min(RIFT.tiers, r?.tier ?? profile.riftTier ?? 1));
     const more = (n: number) => Math.round((n - 1) * 20) * 5, pct = (n: number) => `${Math.round(n * 100)}%`;
     const about = () => {
-      const sets = ([0, 1] as const).filter(n => tier >= L.from[n]).map(n => `<li class="epic">${esc(SETS[n][profile.cls].name)}<span>${pct(Math.min(L.most[n], L.set[n] + L.setStep * (tier - L.from[n])))}</span></li>`);
+      const { set, chance } = riftSet(tier);
       return `<p class="foes">${tier > 1 ? `Enemies +${more(riftHealth(tier))}% health, +${more(riftBlow(tier))}% damage` : ''}</p>`
-        + `<h3>The guardian drops</h3><ul class="riftloot"><li class="blue">${L.drops.filter(d => tier >= d).length > 1 ? `${L.drops.filter(d => tier >= d).length} rares` : 'A rare'}<span>${pct(L.epic + L.epicStep * (tier - 1))} epic</span></li>${sets.reverse().join('')}</ul>`;
+        + `<h3>The guardian drops</h3><ul class="riftloot"><li class="blue">${L.drops.filter(d => tier >= d).length > 1 ? `${L.drops.filter(d => tier >= d).length} rares` : 'A rare'}<span>${pct(L.epic + L.epicStep * (tier - 1))} epic</span></li><li class="epic">${esc(SETS[set][profile.cls].name)}<span>${pct(chance)}</span></li></ul>`;
     };
     paused = true;
     questCard.innerHTML = `<div class="card quest rift"><button class="x" aria-label="Close">×</button><h2>Nether Rift</h2>`
