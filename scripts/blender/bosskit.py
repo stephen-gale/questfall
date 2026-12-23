@@ -48,16 +48,27 @@ def shell(part, sw, fn, nu, nv, th, bones, ur=(0.0, 1.0), vr=(0.0, 1.0)):
     part.add(verts, faces, fuv, ws)
 
 
-def pauldron(part, sw, c, r, tilt, spread, bones, flare=0.0, squash=1.0, arc=108, n=(8, 3)):
-    """One lame over the left shoulder: a quarter dome about c, tipped outward by `tilt` degrees, its hem `spread` degrees
-    down from the crown and turned up by `flare`."""
+def lame(c, r, tilt, spread, flare=0.0, squash=1.0, arc=108):
+    """The outer face of a lame over the left shoulder, as fn(a, b): see pauldron()."""
     R = Matrix.Rotation(math.radians(tilt), 3, 'Y')
     def fn(a, b):
         el = math.radians(84 - spread * (1 - b)); az = math.radians(-arc + 2 * arc * a); out = (1 - b)
         q = V(math.cos(el) * math.cos(az) * 1.12, math.cos(el) * math.sin(az), math.sin(el) * squash) * r
         q += V(0.5 * math.cos(az), 0.35 * math.sin(az), 0.75) * flare * out ** 2.4 * (0.35 + 0.65 * max(0, math.cos(az)))
         return V(*c) + R @ q
-    shell(part, sw, fn, n[0], n[1], 0.028, bones)
+    return fn
+
+
+def pauldron(part, sw, c, r, tilt, spread, bones, flare=0.0, squash=1.0, arc=108, n=(8, 3)):
+    """One lame over the left shoulder: a quarter dome about c, tipped outward by `tilt` degrees, its hem `spread` degrees
+    down from the crown and turned up by `flare`."""
+    shell(part, sw, lame(c, r, tilt, spread, flare, squash, arc), n[0], n[1], 0.028, bones)
+
+
+def tufts(part, sw, at, n, L, w, bones, t=0.05, jitter=0.25):
+    """A fringe of fur: at(k) for k in 0..1 -> (root, which way it hangs, across), every other tuft shorter."""
+    for i in range(n):
+        q, d, x = at((i + 0.5) / n); K.blade_geo(part, sw, q, V(*d), V(*x), L * (1 - jitter * (i % 2)), w, t=t, bones=bones, profile=(0.9, 1.0, 0.8, 0.45, 0.0))
 
 
 def cuff(part, sw, a, b, ra, rb, bones, sides=10, bulge=0.0, n=3, up=(0, 0, 1)):
