@@ -104,7 +104,7 @@ export interface Lamp { x: number; z: number; r: number; colour: number; kind: '
 const lamp = (r: number, colour: number, kind: Lamp['kind'] = 'fire') => ({ r, colour, kind });
 const WARM = 0xffa04c;
 const KINDS: Record<string, { r: number; colour: number; kind: Lamp['kind'] }> = {
-  torch: lamp(6, WARM), lm_firepit: lamp(8, 0xff9038), lm_fire_plume: lamp(8, 0xff7020), lm_totem_circle: lamp(7, 0xff9038), hw_lantern: lamp(4.5, WARM), mk_lantern: lamp(5, WARM), hw_post_lantern: lamp(6, WARM),
+  torch: lamp(6, WARM), lm_firepit: lamp(8, 0xff9038), lm_fire_plume: lamp(8, 0xff7020), lm_totem_circle: lamp(7, 0xff9038), lm_dark_portal: lamp(9, 0x60ff60), lm_gnomeregan_gate: lamp(6, 0x80ff50), lm_darnassus_gate: lamp(8, 0xb090ff), lm_orgrimmar_gate: lamp(8, 0xff9038), lm_zulgurub_gate: lamp(8, 0xff9038), lm_lordaeron: lamp(6, 0x60d060), lm_greymane_wall: lamp(8, WARM), hw_lantern: lamp(4.5, WARM), mk_lantern: lamp(5, WARM), hw_post_lantern: lamp(6, WARM),
   gy_lamp: lamp(6, 0x70ffb0), hw_skull_candle: lamp(4, WARM), hw_candles: lamp(4, WARM), hw_candle_melted: lamp(4, WARM), mk_candles: lamp(4, WARM), sw_mush_4: lamp(4.5, 0x60ffb0),
 };
 /** The lamp a piece of scenery gives, if it gives one: lights and fires, and the windows of the buildings people live in. */
