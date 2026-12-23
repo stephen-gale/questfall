@@ -10,6 +10,7 @@ export interface ZoneRare {
   model?: string; // its body, if not its kind's (an ogre lord in iron: scripts/blender/rares.py)
   ghost?: true; // a spirit: drawn a little see-through
   mane?: number; // a lion's mane, if not its own brown
+  size?: number; // how much bigger than its kind, where WoW's is a giant one (a beetle as big as a horse)
 }
 export { ZONE_RARES };
 
@@ -59,7 +60,7 @@ export const RARE_MOVES: { of: EnemyType[]; moves: GuardianMove[] }[] = [
   { of: ['bear', 'plaguebear'], moves: [
     { kind: 'nova', name: 'Ground Slam', look: 'earth', every: 12, time: 1.5, radius: 4.5, hit: 1.4 },
     { kind: 'heal', name: 'Regrowth', look: 'venom', every: 25, time: 3, below: 0.5, share: 0.08 }] },
-  { of: ['lion', 'lioness'], moves: [
+  { of: ['lion', 'lioness', 'tiger', 'panther'], moves: [
     { kind: 'charge', name: 'Leap', look: 'blood', every: 11, time: 0.7, from: 5, hit: 1.2 },
     { kind: 'nova', name: 'Mighty Roar', look: 'storm', every: 14, time: 1.5, radius: 4.5, hit: 1.3 }] },
   { of: ['vulture'], moves: [
@@ -79,7 +80,7 @@ export const RARE_MOVES: { of: EnemyType[]; moves: GuardianMove[] }[] = [
   { of: ['minion', 'brute', 'skelmage'], moves: [
     { kind: 'charge', name: 'Death March', look: 'blood', every: 13, time: 0.9, from: 5, hit: 1.1 },
     { kind: 'nova', name: 'Reaping Arc', look: 'blood', every: 11, time: 1.4, radius: 4, hit: 1.5 }] },
-  { of: ['banshee'], moves: [
+  { of: ['banshee', 'apparition', 'voidwalker'], moves: [
     { kind: 'bolt', name: 'Heartache', look: 'frost', every: 9, time: 1.7, hit: 1.2, shot: 'shadow', speed: 12 },
     { kind: 'nova', name: 'Death Wail', look: 'frost', every: 13, time: 1.6, radius: 4.8, hit: 1.4 }] },
   { of: ['rockelemental'], moves: [
@@ -112,7 +113,7 @@ export const RARE_MOVES: { of: EnemyType[]; moves: GuardianMove[] }[] = [
   { of: ['goblin'], moves: [
     { kind: 'charge', name: 'Rocket Boost', look: 'fire', every: 11, time: 0.8, from: 5, hit: 1.2 },
     { kind: 'nova', name: 'Goblin Dynamite', look: 'fire', every: 13, time: 1.7, radius: 4.5, hit: 1.5 }] },
-  { of: ['centaur'], moves: [
+  { of: ['centaur', 'centaurbrute'], moves: [
     { kind: 'charge', name: 'Trample', look: 'earth', every: 11, time: 0.9, from: 5, hit: 1.3 },
     { kind: 'nova', name: 'Great Cleave', look: 'blood', every: 12, time: 1.4, radius: 4.5, hit: 1.4 }] },
   { of: ['gnoll', 'gnollbrute'], moves: [
@@ -121,7 +122,7 @@ export const RARE_MOVES: { of: EnemyType[]; moves: GuardianMove[] }[] = [
   { of: ['quilboar'], moves: [
     { kind: 'charge', name: 'Tusk Rush', look: 'earth', every: 12, time: 0.9, from: 5, hit: 1.2 },
     { kind: 'nova', name: 'Bursting Quills', look: 'blood', every: 12, time: 1.5, radius: 4.5, hit: 1.4 }] },
-  { of: ['orc'], moves: [
+  { of: ['orc', 'felguard'], moves: [
     { kind: 'charge', name: 'Warpath', look: 'fire', every: 12, time: 0.9, from: 5, hit: 1.2 },
     { kind: 'nova', name: 'Great Cleave', look: 'fire', every: 11, time: 1.4, radius: 4.2, hit: 1.5 }] },
   { of: ['foresttroll', 'foresttrollaxe', 'sandtroll', 'icetroll', 'mosscannibal'], moves: [
@@ -139,7 +140,7 @@ export const RARE_MOVES: { of: EnemyType[]; moves: GuardianMove[] }[] = [
   { of: ['waterelemental'], moves: [
     { kind: 'bolt', name: 'Pressure Jet', look: 'water', every: 9, time: 1.7, hit: 1.2, shot: 'waterbolt', speed: 13 },
     { kind: 'nova', name: 'Undertow', look: 'water', every: 12, time: 1.6, radius: 4.8, hit: 1.4 }] },
-  { of: ['makrura'], moves: [
+  { of: ['makrura', 'crab'], moves: [
     { kind: 'nova', name: 'Shearing Claw', look: 'water', every: 11, time: 1.4, radius: 4.2, hit: 1.5 },
     { kind: 'heal', name: 'Harden Shell', look: 'water', every: 25, time: 3, below: 0.5, share: 0.08 }] },
   { of: ['imp'], moves: [
@@ -151,16 +152,16 @@ export const RARE_MOVES: { of: EnemyType[]; moves: GuardianMove[] }[] = [
   { of: ['trollhexer', 'foresttrollhexer', 'sandtrollhexer'], moves: [
     { kind: 'bolt', name: 'Hex Bolt', look: 'venom', every: 9, time: 1.7, hit: 1.2, shot: 'hex', speed: 12 },
     { kind: 'heal', name: 'Healing Ward', look: 'venom', every: 25, time: 3, below: 0.5, share: 0.08 }] },
-  { of: ['nagacaster', 'valkyr', 'airelemental'], moves: [
+  { of: ['nagacaster', 'valkyr', 'airelemental', 'taurencaster', 'centaurcaster', 'gnollmystic', 'nightelfdruid'], moves: [
     { kind: 'bolt', name: 'Lightning Bolt', look: 'storm', every: 9, time: 1.7, hit: 1.2, shot: 'lightning', speed: 15 },
     { kind: 'nova', name: 'Whirling Gust', look: 'storm', every: 12, time: 1.5, radius: 4.5, hit: 1.4 }] },
   { of: ['earthcaller'], moves: [
     { kind: 'bolt', name: 'Rock Shard', look: 'earth', every: 9, time: 1.7, hit: 1.2, shot: 'rock', speed: 12 },
     { kind: 'nova', name: 'Earth Spike', look: 'earth', every: 12, time: 1.5, radius: 4.5, hit: 1.4 }] },
-  { of: ['necromancer', 'duskdoomsayer', 'worgencaster'], moves: [
+  { of: ['necromancer', 'duskdoomsayer', 'worgencaster', 'orccaster'], moves: [
     { kind: 'bolt', name: 'Shadow Bolt', look: 'blood', every: 8, time: 1.7, hit: 1.2, shot: 'shadow', speed: 13 },
     { kind: 'nova', name: 'Curse of Agony', look: 'blood', every: 12, time: 1.5, radius: 4.5, hit: 1.4 }] },
-  { of: ['inquisitor', 'firebinder', 'succubus'], moves: [
+  { of: ['inquisitor', 'firebinder', 'succubus', 'banditmage'], moves: [
     { kind: 'bolt', name: 'Fire Blast', look: 'fire', every: 8, time: 1.7, hit: 1.2, shot: 'fireball', speed: 13 },
     { kind: 'nova', name: 'Flamestrike', look: 'fire', every: 12, time: 1.5, radius: 4.5, hit: 1.4 }] },
   { of: ['wyrmkin'], moves: [
@@ -172,27 +173,57 @@ export const RARE_MOVES: { of: EnemyType[]; moves: GuardianMove[] }[] = [
   { of: ['golemling', 'infernal'], moves: [
     { kind: 'nova', name: 'Inferno', look: 'fire', every: 12, time: 1.5, radius: 4.5, hit: 1.4 },
     { kind: 'bolt', name: 'Hurl Flame', look: 'fire', every: 9, time: 1.7, hit: 1.2, shot: 'fireball', speed: 12 }] },
-  { of: ['crusader', 'footpad', 'woodbandit', 'ironguard', 'gnome', 'vrykul', 'vrykulmaiden', 'lostone', 'tauren', 'worgen'], moves: [
+  { of: ['crusader', 'footpad', 'woodbandit', 'ironguard', 'gnome', 'vrykul', 'vrykulmaiden', 'lostone', 'tauren', 'worgen', 'buccaneer', 'nightelf', 'deathstalker'], moves: [
     { kind: 'charge', name: 'Rush', look: 'blood', every: 12, time: 0.8, from: 5, hit: 1.2 },
     { kind: 'nova', name: 'Cleave', look: 'blood', every: 12, time: 1.5, radius: 4.5, hit: 1.4 }] },
-  { of: ['bat', 'owl', 'hippogryph', 'wyvern'], moves: [
+  { of: ['bat', 'owl', 'hippogryph', 'wyvern', 'chimaera'], moves: [
     { kind: 'charge', name: 'Dive', look: 'storm', every: 12, time: 0.8, from: 5, hit: 1.2 },
     { kind: 'nova', name: 'Wing Buffet', look: 'storm', every: 12, time: 1.5, radius: 4.5, hit: 1.4 }] },
-  { of: ['strider', 'zhevra', 'mammoth', 'rhino'], moves: [
+  { of: ['strider', 'zhevra', 'mammoth', 'rhino', 'kodo'], moves: [
     { kind: 'charge', name: 'Trample', look: 'earth', every: 12, time: 0.8, from: 5, hit: 1.2 },
     { kind: 'nova', name: 'Stomp', look: 'earth', every: 12, time: 1.5, radius: 4.5, hit: 1.4 }] },
   { of: ['frostsaber'], moves: [
     { kind: 'charge', name: 'Pounce', look: 'blood', every: 12, time: 0.8, from: 5, hit: 1.2 },
     { kind: 'enrage', name: 'Feral Rage', look: 'blood', below: 0.4, hit: 1.3 }] },
-  { of: ['borer'], moves: [
+  { of: ['borer', 'jormungar'], moves: [
     { kind: 'nova', name: 'Burrowing Quake', look: 'earth', every: 12, time: 1.5, radius: 4.5, hit: 1.4 },
     { kind: 'bolt', name: 'Acid Spit', look: 'venom', every: 9, time: 1.7, hit: 1.2, shot: 'hex', speed: 11 }] },
-  { of: ['giant', 'wargolem'], moves: [
+  { of: ['giant', 'wargolem', 'harvestgolem', 'harvestwatcher', 'gnomestrider'], moves: [
     { kind: 'nova', name: 'Ground Slam', look: 'earth', every: 12, time: 1.5, radius: 4.5, hit: 1.4 },
     { kind: 'charge', name: 'Lumbering Charge', look: 'earth', every: 12, time: 0.8, from: 5, hit: 1.2 }] },
   { of: ['bogbeast', 'fencreeper'], moves: [
     { kind: 'nova', name: 'Entangling Roots', look: 'venom', every: 12, time: 1.5, radius: 4.5, hit: 1.4 },
     { kind: 'heal', name: 'Regrowth', look: 'venom', every: 25, time: 3, below: 0.5, share: 0.08 }] },
+  { of: ['drake', 'blackdrake'], moves: [
+    { kind: 'bolt', name: 'Fireball', look: 'fire', every: 9, time: 1.7, hit: 1.2, shot: 'fireball', speed: 12 },
+    { kind: 'nova', name: 'Flame Breath', look: 'fire', every: 12, time: 1.6, radius: 5, hit: 1.4 }] },
+  { of: ['crocolisk', 'threshadon'], moves: [
+    { kind: 'charge', name: 'Lunge', look: 'water', every: 12, time: 0.8, from: 5, hit: 1.2 },
+    { kind: 'nova', name: 'Death Roll', look: 'water', every: 12, time: 1.5, radius: 4.5, hit: 1.5 }] },
+  { of: ['plaguehound'], moves: [
+    { kind: 'charge', name: 'Plagued Bite', look: 'venom', every: 11, time: 0.7, from: 5, hit: 1.2 },
+    { kind: 'enrage', name: 'Bloodscent', look: 'blood', below: 0.4, hit: 1.3 }] },
+  { of: ['windserpent'], moves: [
+    { kind: 'bolt', name: 'Lightning Breath', look: 'storm', every: 9, time: 1.7, hit: 1.2, shot: 'lightning', speed: 15 },
+    { kind: 'charge', name: 'Dive', look: 'storm', every: 12, time: 0.8, from: 5, hit: 1.2 }] },
+  { of: ['serpent'], moves: [
+    { kind: 'bolt', name: 'Venom Spit', look: 'venom', every: 9, time: 1.7, hit: 1.2, shot: 'hex', speed: 12 },
+    { kind: 'nova', name: 'Coil Lash', look: 'venom', every: 12, time: 1.5, radius: 4.5, hit: 1.4 }] },
+  { of: ['scarab'], moves: [
+    { kind: 'charge', name: 'Horn Toss', look: 'earth', every: 12, time: 0.9, from: 5, hit: 1.3 },
+    { kind: 'heal', name: 'Carapace', look: 'earth', every: 25, time: 3, below: 0.5, share: 0.08 }] },
+  { of: ['trex'], moves: [
+    { kind: 'nova', name: 'Crushing Stomp', look: 'earth', every: 12, time: 1.6, radius: 5.2, hit: 1.5 },
+    { kind: 'enrage', name: 'Primal Roar', look: 'blood', below: 0.4, hit: 1.3 }] },
+  { of: ['plaguebrewer'], moves: [
+    { kind: 'bolt', name: 'Vile Flask', look: 'venom', every: 8, time: 1.7, hit: 1.2, shot: 'hex', speed: 12 },
+    { kind: 'nova', name: 'Plague Cloud', look: 'venom', every: 12, time: 1.6, radius: 4.8, hit: 1.4 }] },
+  { of: ['treant', 'treantcaster'], moves: [
+    { kind: 'bolt', name: 'Thorn Volley', look: 'venom', every: 9, time: 1.7, hit: 1.2, shot: 'hex', speed: 11 },
+    { kind: 'nova', name: 'Entangling Roots', look: 'earth', every: 12, time: 1.6, radius: 4.8, hit: 1.4 }] },
+  { of: ['faerie'], moves: [
+    { kind: 'bolt', name: 'Arcane Bolt', look: 'storm', every: 8, time: 1.6, hit: 1.2, shot: 'moonfire', speed: 14 },
+    { kind: 'nova', name: 'Mana Flare', look: 'storm', every: 12, time: 1.5, radius: 4.5, hit: 1.4 }] },
 ];
 const MOVES = new Map(RARE_MOVES.flatMap(m => m.of.map(t => [t, m.moves] as const)));
 export const rareMoves = (t: EnemyType): GuardianMove[] | undefined => MOVES.get(t);

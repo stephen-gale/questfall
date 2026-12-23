@@ -6,7 +6,8 @@
     python3 scripts/rares/coats.py list                  (writes src/engine/rareList.ts and the table in docs/rares.md)
 
 A part is a set of texels of the body's atlas (PARTS: by hue in degrees, saturation and value; the first part that fits
-has it), and takes the one colour given: that for its middling texels, its shading kept either side of it.
+has it), and takes the one colour given: that for its middling texels, its shading kept either side of it. `spots=` dapples the fur.
+A number at a row's end (`x1.2`) draws it that much bigger than its kind.
 """
 import re
 import sys
@@ -77,7 +78,7 @@ PARTS = {
     'mosscannibal': {'moss': [p(70, 110, (.4, 1)), p(40, 47, (.55, 1), (.8, 1))], 'cloth': [p(350, 17, (.5, 1))], 'skin': [p(28, 50, (.18, .45), (.3, .85))]},
     'mossflayer': {'moss': [p(70, 110, (.4, 1)), p(40, 47, (.55, 1), (.8, 1))], 'cloth': [p(350, 17, (.5, 1))], 'skin': [p(28, 50, (.18, .45), (.3, .85))]},
     'murloc': {'skin': [p(75, 190, (.3, 1))], 'fin': [p(340, 25, (.72, 1))]},
-    'tideseer': {'skin': [p(195, 222, (.5, 1))], 'fin': [p(36, 56, (.7, 1))], 'hand': [p(85, 125, (.4, 1))]},
+    'tideseer': {'skin': [p(165, 222, (.5, 1))], 'fin': [p(36, 56, (.7, 1))], 'hand': [p(85, 125, (.4, 1))]},
     'naga': NAGA,
     'nagacaster': {'hair': [p(275, 300, (.4, 1)), p(255, 274, (.6, 1))], 'hide': [p(125, 222, (.2, 1))]},
     'necromancer': {'robe': [p(262, 290, (.45, 1))], 'pale': [p(236, 262, (.02, .4))]},
@@ -123,8 +124,46 @@ PARTS = {
     'wyvern': {'wing': [p(350, 14, (.2, .5), (.35, 1))], 'mane': [p(0, 22, v=(.04, .35))], 'fur': [p(23, 42, (.3, 1))]},
     'yeti': {'horn': [p(22, 45, (.3, 1))], 'skin': [p(205, 235, (.33, 1))], 'fur': [p(s=(0, .33), v=(.12, 1))]},
     'zhevra': {'coat': [p(20, 60, (.05, .35), (.45, 1))], 'stripe': [p(v=(0, .55))]},
+    'apparition': {'mist': [p(165, 215, (.1, 1), (.05, 1))]},
+    'akumei': {'belly': [p(30, 60, (.05, .4), (.5, 1))], 'hide': [p(180, 225, (.15, 1))]},
+    'azrethok': {'wing': [p(245, 285, (.4, 1))], 'plate': [p(220, 300, (.05, .4)), p(180, 205, (.4, 1)), p(38, 50, (.5, 1))], 'skin': [p(0, 20, (.6, 1))]},
+    'banditmage': {'cloth': [p(340, 9, (.6, 1)), p(320, 339, (.5, 1))], 'dark': [p(225, 345, (.04, .4), (0, .45)), p(10, 32, (.35, .8), (0, .45))], 'gold': [p(33, 50, (.5, 1), (.45, 1))], 'pale': [p(16, 30, (.05, .33), (.2, .7))]},
+    'buccaneer': {'shirt': [p(28, 56, (.03, .4), (.45, 1)), p(170, 210, (0, .14), (.7, 1))], 'cloth': [p(340, 9, (.6, 1)), p(320, 339, (.5, 1))], 'dark': [p(200, 345, (.04, .4), (0, .45))], 'leather': [p(14, 34, (.35, 1), (0, .45))]},
+    'centaurbrute': {'cloth': [p(345, 9, (.55, 1))], 'coat': [p(320, 344, (.1, .6)), p(10, 24, (.2, .34), (0, .4)), p(s=(0, .1), v=(.2, 1))], 'skin': [p(10, 30, (.4, .75), (.3, 1))]},
+    'centaurcaster': {'cloth': [p(205, 235, (.5, 1)), p(345, 12, (.55, 1))], 'coat': [p(320, 344, (.1, .6)), p(10, 24, (.2, .34), (0, .5)), p(s=(0, .1), v=(.2, 1))], 'skin': [p(10, 30, (.35, .75), (.3, 1))]},
+    'chimaera': {'membrane': [p(23, 46, (.5, 1), (.55, 1))], 'dark': [p(200, 260)], 'fur': [p(340, 34, (.4, 1))]},
+    'crab': {'shell': [p(200, 245, (.4, 1))], 'pale': [p(215, 275, (.1, .4), (.3, 1))]},
+    'crocolisk': {'green': [p(88, 140, (.15, 1), (.25, 1))], 'belly': [p(38, 58, (.12, 1), (.42, 1))], 'hide': [p(30, 160, (.08, 1))]},
+    'deathstalker': {'cloth': [p(262, 335, (.12, 1))], 'skin': [p(70, 130, (.08, .4), (.3, 1))], 'steel': [p(200, 235, (.04, .2), (.2, 1))]},
+    'drake': {'wing': [p(16, 42, (.15, .6), (.45, 1))], 'dark': [p(340, 15, (.4, 1), (0, .2))], 'hide': [p(340, 40, (.35, 1))]},
+    'faerie': {'wing': [p(325, 22, (.5, 1), (.45, 1))], 'edge': [p(230, 275, (.4, 1))], 'body': [p(130, 200, (.3, 1))]},
+    'felguard': {'skin': [p(210, 240, (.4, 1))], 'cloth': [p(345, 12, (.55, 1))], 'gold': [p(33, 50, (.45, 1), (.4, 1))], 'plate': [p(320, 350, (.1, .4), (0, .5)), p(s=(0, .09), v=(.12, .75))]},
+    'gnollmystic': {'cloth': [p(200, 230, (.4, 1))], 'fur': [p(18, 45, (.45, 1), (.12, 1))]},
+    'gnomestrider': {'gold': [p(20, 45, (.55, 1))], 'red': [p(345, 19, (.6, 1))], 'steel': [p(170, 260, (0, .4), (.15, 1)), p(s=(0, .06), v=(.3, 1))]},
+    'harvestgolem': {'cloth': [p(50, 110, (.2, .75))], 'straw': [p(34, 49, (.5, 1), (.45, 1))], 'wood': [p(10, 33, (.45, 1))], 'steel': [p(s=(0, .15), v=(.12, 1)), p(195, 215, (.2, .6))]},
+    'harvestwatcher': {'cloth': [p(335, 14, (.35, 1))], 'straw': [p(34, 49, (.5, 1), (.45, 1))], 'wood': [p(15, 33, (.45, 1))], 'steel': [p(s=(0, .15), v=(.12, 1)), p(195, 215, (.2, .6))]},
+    'kodo': {'hide': [p(16, 40, (.3, 1))]},
+    'nightelf': {'skin': [p(255, 272, (.35, .56), (.6, 1))], 'mail': [p(200, 240, (.05, .3), (.2, 1))], 'cloth': [p(250, 285, (.4, 1), (0, .65))]},
+    'nightelfdruid': {'hair': [p(80, 130, (.4, 1))], 'skin': [p(245, 275, (.2, .6), (.6, 1))], 'robe': [p(18, 40, (.5, 1), (0, .6))]},
+    'orccaster': {'skin': [p(75, 105, (.35, 1))], 'robe': [p(330, 10, (.55, 1))]},
+    'plaguebear': {'sore': [p(340, 12, (.35, 1))], 'fur': [p(270, 339, (.05, .4))]},
+    'plaguebrewer': {'robe': [p(105, 165, (.08, 1), (0, .7))], 'skin': [p(75, 104, (.08, .4), (.3, 1))]},
+    'plaguehound': {'spine': [p(30, 70, (.02, .5), (.55, 1)), p(90, 160, (.25, 1))], 'hide': [p(s=(0, .2), v=(.1, .7))]},
+    'rivendere': {'cloth': [p(215, 262, (.42, 1), (0, .6))], 'plate': [p(200, 280, (.02, .41), (.12, 1))]},
+    'scarab': {'spot': [p(345, 15, (.8, 1), (.7, 1))], 'dark': [p(340, 20, (.4, 1), (.05, .7))], 'shell': [p(120, 230, (.1, 1))]},
+    'serpent': {'frill': [p(3, 35, (.65, 1), (.2, 1))], 'belly': [p(28, 55, (.15, .64), (.25, 1))], 'hide': [p(140, 200, (.2, 1))]},
+    'taurencaster': {'red': [p(0, 14, (.6, 1))], 'cloth': [p(90, 125, (.4, 1))], 'fur': [p(240, 290, (.08, 1))]},
+    'threshadon': {'belly': [p(20, 48, (.25, .7), (.2, 1))], 'skin': [p(150, 200, (.3, 1))]},
+    'treant': {'bark': [p(35, 60, (.3, 1))]},
+    'treantcaster': {'leaf': [p(280, 330, (.35, 1)), p(90, 140, (.4, 1))], 'bark': [p(20, 45, (.25, .7))]},
+    'trex': {'belly': [p(28, 50, (.12, .6), (.4, 1))], 'body': [p(8, 27, (.6, 1))]},
+    'voidwalker': {'body': [p(225, 270, (.4, 1))]},
+    'windserpent': {'scale': [p(78, 170, (.35, 1))], 'belly': [p(35, 77, (.3, 1), (.25, 1))]},
     'zombie': {'cloth': [p(340, 14, (.45, 1)), p(195, 260, (.2, 1))], 'skin': [p(50, 190, (.08, 1))]},
 }
+
+# (A tint with markings of its own, which its parts are picked from: its atlas goes in <dir> under its kind's name.)
+OWN = {'plaguebear'}
 
 
 def slug(name):
@@ -132,7 +171,7 @@ def slug(name):
 
 
 def rows():
-    """(zone, camp's kind, its own kind, our name, WoW's name, how it looks, {part: colour}, ghost, model if not its kind's) for every rare."""
+    """(zone, camp's kind, its own kind, our name, WoW's name, how it looks, {part: colour}, ghost, model if not its kind's, size) for every rare."""
     zone, out = '', []
     for line in (HERE / 'rares.txt').read_text().splitlines():
         if line.startswith('['):
@@ -141,7 +180,8 @@ def rows():
             kind, name, wow, look, coat, *more = [c.strip() for c in line.split('|')]
             kind, _, model = kind.partition('=')
             of, _, body = kind.partition('>')
-            out.append((zone, of, body or of, name, wow, look, dict(c.split('=') for c in coat.split()), more == ['ghost'], model))
+            size = next((c[1:] for c in coat.split() if re.fullmatch(r'x[\d.]+', c)), '')
+            out.append((zone, of, body or of, name, wow, look, dict(c.split('=') for c in coat.split() if '=' in c), more == ['ghost'], model, size))
     return out
 
 
@@ -180,7 +220,26 @@ def coat(src, body, colours):
         t = np.clip(level / max(np.quantile(level, .65), .05) / 2, 0, 1)[:, None]
         light = np.minimum(mid * 1.7 + 8, 255)
         a[..., :3][m] = np.where(t < .5, mid * (.12 + .88 * t * 2), mid + (light - mid) * (t * 2 - 1))
+    if 'spots' in colours:
+        a = dappled(a, PARTS[body]['fur'], h, s, v, colours['spots'])
     return Image.fromarray(a.round().clip(0, 255).astype('uint8')).convert('RGB' if im.mode == 'RGB' else 'RGBA')
+
+
+def dappled(a, sets, h, s, v, colour):
+    """A cheetah's spots over the fur: one to a square of a loose grid, each a little out of place and round."""
+    fur = np.zeros(h.shape, bool)
+    for h0, h1, (s0, s1), (v0, v1) in sets:
+        fur |= (h >= h0) & (h <= h1) & (s >= s0) & (s <= s1) & (v >= v0) & (v <= v1)
+    step, rng = h.shape[0] / 26, np.random.default_rng(7)
+    y, x = np.mgrid[:h.shape[0], :h.shape[1]]
+    far = np.full(h.shape, 9.)
+    for j in range(26):
+        for i in range(26):
+            cy, cx, r = (j + rng.uniform(.25, .75)) * step, (i + rng.uniform(.25, .75)) * step, step * rng.uniform(.24, .36)
+            far = np.minimum(far, np.hypot(y - cy, x - cx) / r)
+    ink = np.clip((1.15 - far) / .3, 0, 1)[..., None] * fur[..., None] * .9
+    a[..., :3] = a[..., :3] * (1 - ink) + np.array([int(colour[i:i + 2], 16) for i in (0, 2, 4)]) * ink
+    return a
 
 
 def write_table():
@@ -188,14 +247,14 @@ def write_table():
     f = ROOT / 'docs' / 'rares.md'
     text, mark = f.read_text(), '<!-- the table: made by scripts/rares/coats.py list -->'
     out = [mark, '', '| Zone | Rare | WoW\'s | In place of | Body | From its picture |', '|---|---|---|---|---|---|']
-    out += [f"| {zone} | {name} | {wow} | {of} | {model or body} | {look} |" for zone, of, body, name, wow, look, _coat, _ghost, model in rows()]
+    out += [f"| {zone} | {name} | {wow} | {of} | {model or body} | {look} |" for zone, of, body, name, wow, look, _coat, _ghost, model, _size in rows()]
     f.write_text(text[:text.index(mark)] + '\n'.join(out) + '\n')
 
 
 def write_list():
     zones = {}
-    for zone, of, body, name, _wow, _look, colours, ghost, model in rows():
-        row = [f"of: '{of}'"] + ([f"as: '{body}'"] if body != of else []) + [f'name: {name!r}' if "'" not in name else f'name: "{name}"'] + (['ghost: true'] if ghost else []) + ([f"model: '{model}'"] if model else []) + ([f"mane: 0x{colours['mane']}"] if body == 'lion' and 'mane' in colours else [])
+    for zone, of, body, name, _wow, _look, colours, ghost, model, size in rows():
+        row = [f"of: '{of}'"] + ([f"as: '{body}'"] if body != of else []) + [f'name: {name!r}' if "'" not in name else f'name: "{name}"'] + (['ghost: true'] if ghost else []) + ([f"model: '{model}'"] if model else []) + ([f"mane: 0x{colours['mane']}"] if body == 'lion' and 'mane' in colours else []) + ([f'size: {size}'] if size else [])
         zones.setdefault(zone, []).append('{ ' + ', '.join(row) + ' }')
     out = ["// Made by scripts/rares/coats.py from scripts/rares/rares.txt: change that and make it again.",
            "import type { ZoneRare } from './rares';", '', 'export const ZONE_RARES: Record<string, ZoneRare[]> = {']
@@ -211,10 +270,10 @@ if __name__ == '__main__':
         write_table()
     else:
         folder, only, of = Path(sys.argv[1]), sys.argv[2:], sources()
-        for _zone, _of, body, name, _wow, _look, colours, _ghost, model in rows():
+        for _zone, _of, body, name, _wow, _look, colours, _ghost, model, _size in rows():
             if only and slug(name) not in only:
                 continue
-            base = model.removeprefix('rare') or of.get(body, body)  # (a rare's own body keeps its kind's atlas)
-            wrong = set(colours) - set(PARTS[base]) - {'mane'}  # (a lion's mane has an atlas of its own: tinted in the game)
+            base = model.removeprefix('rare') or (body if body in OWN else of.get(body, body))  # (a rare's own body keeps its kind's atlas)
+            wrong = set(colours) - set(PARTS[base]) - {'mane', 'spots'}  # (a lion's mane has an atlas of its own: tinted in the game)
             assert not wrong, (name, base, wrong)
             coat(folder / f'{base}.webp', base, colours).save(OUT / f'r-{slug(name)}.webp', quality=72, method=6)
