@@ -13,9 +13,9 @@ export const TOWN_SCALE = 4;
 /** How much bigger than the pack has them the buildings are drawn (houses, tavern, smithy, church, market, mill, the
  *  trainers' halls; not the walls, towers or clutter): Steve, 2026-12-17, "scale the buildings up". */
 export const BUILDING = 1.3;
-/** The city's walls: a rectangle WIDE (x) by DEEP (z), in 8 m sections (12 along the north and south, 8 along the sides;
- *  grown from 64 × 48 with the buildings, 2026-12-17). */
-export const TOWN = { wide: 96, deep: 64, seg: 8 };
+/** The city's walls: a rectangle WIDE (x) by DEEP (z), in 8 m sections (14 along the north and south, 8 along the sides;
+ *  grown from 64 × 48 with the buildings, 2026-12-17, and from 96 wide for room round the Shaman's circle, 2026-12-23). */
+export const TOWN = { wide: 112, deep: 64, seg: 8 };
 /** How far CITY_PLAN's metres are stretched to fit the bigger buildings (about the square, plan (-4, 4), where the gates' streets cross). */
 const CITY_STRETCH = { x: 1.4, z: 4 / 3 };
 
@@ -83,7 +83,7 @@ const HAMLETS = ['Alder Rest', 'Bramblegate', 'Cinderfold', 'Deepwatch', 'Embers
   'Wayfarer\'s Rest', 'Wolfsbane Post', 'Yew Hollow'];
 
 /** Each building's footprint (a radius, in m, at TOWN_SCALE: how much room it wants and what you bump into). */
-const SIZE: Record<string, number> = Object.fromEntries(Object.entries({ home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 3.5, hall: 2.8, grove: 3.4, totems: 3.3 }).map(([k, v]) => [k, v * BUILDING]));
+const SIZE: Record<string, number> = Object.fromEntries(Object.entries({ home_a: 2.0, home_b: 2.3, tavern: 2.9, blacksmith: 2.9, church: 2.5, market: 3.8, well: 1.5, windmill: 2.4, lumbermill: 3.0, barracks: 4.7, archery: 5.2, sanctum: 3.5, hall: 2.8, grove: 3.4, totems: 2.3 }).map(([k, v]) => [k, v * BUILDING]));
 /** The homes' and the tavern's footprints (half across, half deep, the door on the front), solid as invisible posts down
  *  the long way (`solid` in layTown), not just a circle round the middle. */
 const FOOT: Record<string, [number, number]> = { home_a: [1.8 * BUILDING, 1.8 * BUILDING], home_b: [2.0 * BUILDING, 2.0 * BUILDING], tavern: [2.6 * BUILDING, 2.6 * BUILDING] };
@@ -113,9 +113,9 @@ const DOOR = { s: 0, n: Math.PI, e: Math.PI / 2, w: -Math.PI / 2 } as const;
  *  gate in the middle of the north wall (Steve 2026-12-17), the street along the garrison's front, a lane down each side
  *  and a street along the south. */
 const CITY_STREETS: [[number, number], [number, number]][] = [
-  [[-4, 4], [-4, -23]], [[-29, -7], [26, -7]], [[-9, 0.5], [1, 0.5]], [[-9, 3], [1, 3]], [[-9, 5.5], [1, 5.5]], [[-9, 8], [1, 8]], // (the square: its market in the middle)
-  [[-20, -7], [-20, 15]], [[16, -7], [16, 15]], [[-29, 15], [29, 15]],
-  [[-29, 4], [-9, 4]], [[1, 4], [29, 4]], // (the street across, either side of the square: its gates walled up, Steve 2026-12-18)
+  [[-4, 4], [-4, -23]], [[-32, -7], [31, -7]], [[-9, 0.5], [1, 0.5]], [[-9, 3], [1, 3]], [[-9, 5.5], [1, 5.5]], [[-9, 8], [1, 8]], // (the square: its market in the middle)
+  [[-20, -7], [-20, 15]], [[16, -7], [16, 15]], [[-33, 15], [33, 15]],
+  [[-33, 4], [-9, 4]], [[1, 4], [33, 4]], // (the street across, either side of the square: its gates walled up, Steve 2026-12-18)
 ];
 /** The city, building by building (Steve, 2026-12-16: hand-built, one city for everyone). In plan metres (see
  *  CITY_STREETS) and the way each door faces. North (the top): the garrison either side of the avenue on to the north
@@ -125,20 +125,20 @@ const CITY_STREETS: [[number, number], [number, number]][] = [
  *  houses facing their streets. */
 const CITY_PLAN: [string, number, number, keyof typeof DOOR][] = [
   // The garrison.
-  ['t_sanctum_colour', 24, -15, 's'], ['t_barracks_colour', -18, -15.5, 's'], ['t_archery_colour', 10, -16.5, 's'],
+  ['t_sanctum_colour', 25, -15, 's'], ['t_barracks_colour', -18, -15.5, 's'], ['t_archery_colour', 10, -16.5, 's'],
   ['t_weaponrack', -21, -9.6, 's'], ['t_weaponrack', -15, -9.6, 's'], ['t_target', 7, -9.6, 's'], ['t_target', 10, -9.6, 's'], ['t_target', 13, -9.6, 's'],
-  ['t_catapult_colour', 30, -19.5, 'n'], ['t_catapult_colour', 30, -12, 'n'], ['t_hall_dark', -27.5, -18, 's'],
+  ['t_catapult_colour', 34, -19.5, 'n'], ['t_catapult_colour', 34, -12, 'n'], ['t_hall_dark', -33, -18, 's'],
   ['tree_b', -10.5, -14, 's'], ['tree_a', -10.5, -19.5, 's'], ['tree_a', 1.5, -12.5, 's'], ['tree_b', 2, -18.5, 's'],
   // Between the garrison street and the gates' street.
   ['t_well_colour', -13, -1.5, 's'], ['tree_b', -16, -4, 's'], ['tree_a', -10, -4.5, 's'], ['t_tavern_colour', 4, -1.5, 's'], ['t_blacksmith_colour', 12, -1.5, 's'],
-  ['t_lumbermill_colour', 22.5, -1.5, 's'], ['t_home_a_colour', 28.2, -1.5, 's'], ['t_home_b_colour', -25.5, -4, 'e'], ['t_home_a_colour', -25.5, 1, 'e'],
+  ['t_lumbermill_colour', 22.5, -1.5, 's'], ['t_home_a_colour', 29.5, -1.5, 's'], ['t_home_b_colour', -26.5, -4, 'e'], ['t_home_a_colour', -26.5, 1, 'e'],
   // The market in the square, its stalls facing the flight master and the board (Steve 2026-12-21: the first thing you
   // reach back from a zone).
   ['t_market_colour', -4, 4, 's'],
   // South of the gates' street: the church on the square, the Tree Shrine by the west wall, a row of houses, the Stormstone Circle by the east.
-  ['t_church_colour', -13, 8.8, 'n'], ['t_grove_oak', -25, 10, 'e'], ['tree_a', -8.5, 10.6, 's'], ['tree_b', 0.5, 10.6, 's'],
+  ['t_church_colour', -13, 8.8, 'n'], ['t_grove_oak', -26.5, 10, 'e'], ['tree_a', -8.5, 10.6, 's'], ['tree_b', 0.5, 10.6, 's'],
   ['t_home_a_colour', 5.2, 8.2, 'n'], ['t_home_b_colour', 10.6, 8.2, 'n'],
-  ['t_home_b_colour', 19.2, 8.2, 'n'], ['t_home_a_colour', 23.6, 8.2, 'n'], ['t_totems_stone', 29, 9.6, 's'],
+  ['t_home_b_colour', 20.4, 8.2, 'n'], ['t_home_a_colour', 25.4, 8.2, 'n'], ['t_totems_stone', 31.4, 10.6, 's'],
   ['tree_a', 13.5, 11.5, 's'], ['tree_b', -17, 12, 's'],
   // Along the south street.
   ['t_home_b_colour', -27, 19.4, 'n'], ['t_home_a_colour', -21.6, 19.4, 'n'], ['t_home_b_colour', -16.2, 19.4, 'n'], ['t_home_a_colour', -10.8, 19.4, 'n'],
@@ -254,8 +254,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   const inner = shown.map(g => ({ x: g.at.x - SIDE_OUT[g.side].x * 3, z: g.at.z - SIDE_OUT[g.side].z * 3 }));
   // (The city's north gate joins the main avenue instead: CITY_STREETS.)
   const streets: [Vec, Vec][] = shown.map((g, k) => [g.at, inner[k]] as [Vec, Vec]).concat(inner.filter((_, k) => !(city && shown[k].side === 'n')).map(p => [p, c] as [Vec, Vec]));
-  // (A big town: lanes across it too, a quarter of the way in from each side, so its blocks fill with houses.)
-  if (big > 8) for (const f of [-0.25, 0.25]) {
+  // (A big town, bar the city, which has CITY_STREETS: lanes across it too, a quarter of the way in from each side, so its blocks fill with houses.)
+  if (!city && big > 8) for (const f of [-0.25, 0.25]) {
     streets.push([{ x: x0 + 6, z: c.z + deep * f }, { x: x1 - 6, z: c.z + deep * f }], [{ x: c.x + wide * f, z: z0 + 6 }, { x: c.x + wide * f, z: z1 - 6 }]);
   }
   const g0 = gates[0], inset = shut ? 10 : 4.5, start = { x: g0.at.x - SIDE_OUT[g0.side].x * inset, z: g0.at.z - SIDE_OUT[g0.side].z * inset };
@@ -386,7 +386,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   }
   for (let n = 0; n < (2 + Math.floor(r() * 2)) * (big >= 3 ? 2 : 1) - (city ? 0 : 1); n++) {
     // (The city's: between its north gate and the ends of the street across it, where the east and west gates were.)
-    const ends = city ? [...inner, cityAt(mid, -29, 4), cityAt(mid, 29, 4)] : inner;
+    const ends = city ? [...inner, cityAt(mid, -33, 4), cityAt(mid, 33, 4)] : inner;
     const from = ends[Math.floor(r() * ends.length)], other = ends.length > 1 ? ends.filter(p => p !== from)[Math.floor(r() * (ends.length - 1))] : null;
     const walk = city && other ? [from, ...round(c, ring, from, other), other] : other ? [from, c, other] : [from, c];
     folk.push({ kind: pick(FOLK), at: walk[0], face: 0, walk });
@@ -397,7 +397,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   // 2026-12-17), on the gate's side of him where there's room, a flag of the town's colour behind him.
   const gate = g0.at;
   // (Of the spots near the gate with room for him and, ROOST.gap from him, his gryphon's bed, the pair nearest the gate.)
-  const clear = (p: Vec, rr: number, by: number) => room(p, rr) && Math.abs(p.x - mid.x) <= wide / 2 - 5 && Math.abs(p.z - mid.z) <= deep / 2 - 5
+  const clear = (p: Vec, rr: number, by: number) => room(p, rr) && Math.abs(p.x - mid.x) <= wide / 2 - 5 && Math.abs(p.z - mid.z) <= deep / 2 - (city ? 5.4 : 5) // (the city's: room for his flag behind him, clear of the wall)
     && folk.every(f => f.walk || Math.hypot(f.at.x - p.x, f.at.z - p.z) >= by);
   const toGate = (p: Vec) => Math.hypot(p.x - gate.x, p.z - gate.z);
   let fat = null as Vec | null, nest = null as Vec | null, score = Infinity;

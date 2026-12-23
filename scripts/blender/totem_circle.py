@@ -1,6 +1,6 @@
 # The Stormstone Circle, where the Shaman learns their talents in the city (Steve, 2026-12-23: totems are Shaman lore, the
-# Tree Shrine the Druid's): a ring of rough standing stones with storm runes, four carved stone totems in an arc round a
-# fire, one for each element (earth, fire, water, air), each with a gryphon's beaked face: dwarves' work, not the Horde's.
+# Tree Shrine the Druid's; then "make it smaller", no grander than the other classes' halls): four small carved stone totems in an arc round a
+# fire, three rough standing stones behind them, one for each element (earth, fire, water, air), each with a gryphon's beaked face: dwarves' work, not the Horde's.
 #
 #   python scripts/blender/totem_circle.py <out dir>
 import sys, os, math
@@ -26,22 +26,20 @@ k = Kit('lm_totem_circle', seed=2312)
 R = k.r
 
 # The ground: worn soil, flagstones round the fire and out to the street (-Y, the game's front).
-k.ball(3.5, (0, 0, 0), scale=(1, 1, 0.045), paint=SOIL, sub=3)
-for ring, n in ((1.35, 8), (2.1, 12)):
-    for i in range(n):
-        a = (i + 0.5 * (ring > 2)) / n * math.tau
-        k.box((ring * math.tau / n * 0.86, 0.62, 0.1), (math.cos(a) * ring, math.sin(a) * ring, 0.11), rot=(0, 0, math.degrees(a) + 90 + R.uniform(-5, 5)), paint=FLAG, bevel=0.03, jitter=0.02)
-for y in (-2.85, -3.4):
-    for x in (-0.45, 0.45): k.box((0.8, 0.48, 0.1), (x, y, 0.05), rot=(0, 0, R.uniform(-6, 6)), paint=FLAG, bevel=0.03, jitter=0.02)
+k.ball(2.5, (0, 0, 0), scale=(1, 1, 0.045), paint=SOIL, sub=3)
+for deg, d in ((-90, 1.15), (-62, 1.75), (-118, 1.7), (-90, 2.05), (-20, 1.3), (200, 1.3)):
+    a = math.radians(deg)
+    k.box((0.72, 0.5, 0.1), (math.cos(a) * d, math.sin(a) * d, 0.07), rot=(0, 0, R.uniform(-14, 14)), paint=FLAG, bevel=0.03, jitter=0.03)
 
-# The standing stones, tallest at the back, each with a forked storm rune on its inner face.
-for deg, h in ((198, 1.9), (150, 2.9), (90, 4.1), (30, 2.8), (-18, 2.0)):
+# The standing stones, tallest at the back, the middle one with a forked storm rune on its inner face.
+for deg, h in ((142, 1.5), (90, 2.3), (38, 1.4)):
     a = math.radians(deg); s = k.mark()
-    k.box((1.05, 0.6, h), (0, 0, -0.1), rot=(R.uniform(-3, 3), R.uniform(-3, 3), 0), paint=STONE, taper=0.68, bevel=0.09, jitter=0.05)
-    z, y = h * 0.52, -0.31
-    for p in ([(0.12, y, z + 0.5), (-0.1, y - 0.01, z + 0.12), (0.1, y - 0.01, z + 0.06), (-0.12, y - 0.03, z - 0.42)], [(0.1, y - 0.01, z + 0.06), (0.22, y - 0.02, z - 0.2)]):
-        k.tube(p, 0.035, STORM, n=4)
-    k.group(s, (math.cos(a) * 3.15, math.sin(a) * 3.15, 0), (0, 0, deg - 90))
+    k.box((0.8, 0.5, h), (0, 0, -0.1), rot=(R.uniform(-3, 3), R.uniform(-3, 3), 0), paint=STONE, taper=0.68, bevel=0.09, jitter=0.05)
+    z, y = h * 0.6, -0.25
+    if deg == 90:
+        for p in ([(0.12, y, z + 0.5), (-0.1, y - 0.01, z + 0.12), (0.1, y - 0.01, z + 0.06), (-0.12, y - 0.03, z - 0.42)], [(0.1, y - 0.01, z + 0.06), (0.22, y - 0.02, z - 0.2)]):
+            k.tube(p, 0.035, STORM, n=4)
+    k.group(s, (math.cos(a) * 2.1, math.sin(a) * 2.1, 0), (0, 0, deg - 90))
 
 def face(z, w, glow):
     """A gryphon's face on a block's front: heavy brow, lit eyes, a hooked gold beak, ear tufts at the sides."""
@@ -58,12 +56,12 @@ def totem(deg, d, glow, top, h=0.0):
     k.box((0.78, 0.78, 0.72 + h), (0, 0, 0.3), paint=CARVED, taper=0.92, bevel=0.05)
     z = 0.42 + h / 2  # (the element's knot: a lit diamond, dwarf-carved)
     k.tube([(0, -0.41, z), (-0.2, -0.41, z + 0.24), (0, -0.41, z + 0.48), (0.2, -0.41, z + 0.24), (0, -0.41, z)], 0.032, glow, n=4)
-    k.box((0.92, 0.92, 0.14), (0, 0, 1.02 + h), paint=GOLD, bevel=0.03)
+    k.box((0.88, 0.88, 0.14), (0, 0, 1.02 + h), paint=CARVED_D, bevel=0.03)
     k.box((0.86, 0.8, 0.74), (0, 0, 1.16 + h), paint=CARVED, taper=0.94, bevel=0.06)
     face(1.2 + h, 0.8, glow)
     k.box((0.98, 0.94, 0.16), (0, 0, 1.9 + h), paint=CARVED_D, bevel=0.04)
     top(2.06 + h)
-    k.group(s, (math.cos(a) * d, math.sin(a) * d, 0.08), (0, 0, (deg - 90) * 0.55))
+    k.group(s, (math.cos(a) * d, math.sin(a) * d, 0.05), (0, 0, (deg - 90) * 0.55), 0.7)
 
 def earth(z):
     k.rock(0.4, (0, 0, z + 0.1), paint=STONE)
@@ -73,7 +71,7 @@ def earth(z):
         k.cyl(0.17, 0, h * 0.35, (x + math.sin(r[1]) * h * 0.64, y - math.sin(r[0]) * h * 0.64, z + h * 0.64), rot=(ty, tx, 0), n=5, paint=EARTH)
 
 def fire(z):
-    k.cyl(0.28, 0.48, 0.28, (0, 0, z), n=8, paint=GOLD)
+    k.cyl(0.28, 0.46, 0.26, (0, 0, z), n=8, paint=CARVED_D)
     for i in range(6):
         a = i / 6 * math.tau; o = 0.2 if i else 0
         k.tube([(math.cos(a) * o, math.sin(a) * o, z + 0.2), (math.cos(a) * o * 1.5, math.sin(a) * o * 1.5, z + 0.5), (math.cos(a) * o * 0.7, math.sin(a) * o * 0.7, z + (1.1 if not i else 0.75))], [0.16, 0.13, 0.01], FLAME, n=6)
@@ -89,15 +87,16 @@ def air(z):
     k.cyl(0.07, 0, 0.2, (0, -0.22, z + 0.68), rot=(100, 0, 0), n=5, paint=GOLD)
     for sx in (-1, 1):
         for i in range(5):  # (wings raised, feather by feather)
-            t = math.radians(18 + i * 19); L = 1.15 - i * 0.13
+            t = math.radians(18 + i * 19); L = 0.9 - i * 0.1
             k.tube([(sx * 0.12, 0.05, z + 0.36), (sx * (0.12 + math.sin(t) * L * 0.6), 0.09, z + 0.36 + math.cos(t) * L * 0.6), (sx * (0.12 + math.sin(t) * L), 0.03, z + 0.36 + math.cos(t) * L)], [0.09, 0.12, 0.015], AIR, n=5)
 
-totem(166, 2.35, EARTH, earth)
-totem(116, 2.25, FLAME, fire, 0.45)
-totem(64, 2.25, WATER, water, 0.45)
-totem(14, 2.35, STORM, air)
+totem(172, 1.65, EARTH, earth)
+totem(120, 1.5, FLAME, fire, 0.25)
+totem(60, 1.5, WATER, water, 0.25)
+totem(8, 1.65, STORM, air)
 
 # The fire in the middle: a ring of stones, logs leant together, flames.
+s = k.mark()
 for i in range(9):
     a = i / 9 * math.tau
     k.rock(0.2, (math.cos(a) * 0.72, math.sin(a) * 0.72, 0.18), paint=STONE)
@@ -107,4 +106,5 @@ for i in range(5):
 for i in range(6):
     a = i / 6 * math.tau; o = 0.22 if i else 0
     k.tube([(math.cos(a) * o, math.sin(a) * o, 0.2), (math.cos(a) * o * 1.3, math.sin(a) * o * 1.3, 0.6), (math.cos(a) * o * 0.4, math.sin(a) * o * 0.4, 1.35 if not i else 0.95)], [0.18, 0.15, 0.01], FLAME, n=6)
+k.group(s, (0, -0.1, 0), scale=0.6)
 k.export(OUT)

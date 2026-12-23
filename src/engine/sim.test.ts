@@ -395,7 +395,7 @@ describe('the world', () => {
       const ws = zoneSeed(seed * 31, 'town'), z = zone(ws), t = z.town!;
       expect(z.kind).toBe('town'); expect(z.camps).toHaveLength(0);
       names.add(t.name); colours.add(t.colour);
-      expect([t.wide, t.deep]).toEqual([96, 64]); // (grown with its buildings, 2026-12-17)
+      expect([t.wide, t.deep]).toEqual([112, 64]); // (grown with its buildings, 2026-12-17; wider, 2026-12-23)
       // Inside the walls, on open ground, the flight master beside you, buildings in sight (within 14 m).
       expect(inTown(t, z.start, -4)).toBe(true);
       for (const g of t.gates) expect(t.pieces.some(p => (g.side === 'n' ? p.kind === 'lm_city_gate' : p.kind === 't_gate_shut') && Math.hypot(p.x - g.at.x, p.z - g.at.z) < 0.5) || g.side === 's').toBe(true); // (a shut gate on each side but the grand north one)
@@ -496,7 +496,7 @@ describe('the world', () => {
       expect(t.folk.filter(f => f.giver !== undefined || f.kind === 'folk_guard_human')).toHaveLength(0); // (the warden's gone: the board gives every quest)
       // Its zone is just the walls and the forest round them (on the maps; no scenery past what you'd see).
       const z = zone(zoneSeed(seed, 'town'));
-      expect(z.bounds!.x1 - z.bounds!.x0).toBeLessThan(140); expect(inTown(t, { x: (z.bounds!.x0 + z.bounds!.x1) / 2, z: (z.bounds!.z0 + z.bounds!.z1) / 2 })).toBe(true);
+      expect(z.bounds!.x1 - z.bounds!.x0).toBeLessThan(156); expect(inTown(t, { x: (z.bounds!.x0 + z.bounds!.x1) / 2, z: (z.bounds!.z0 + z.bounds!.z1) / 2 })).toBe(true);
       expect(cellProps(zoneSeed(seed, 'town'), Math.floor((z.bounds!.x1 + 60) / 4), Math.floor(t.z / 4))).toHaveLength(0);
     }
   });
