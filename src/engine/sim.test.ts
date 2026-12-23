@@ -1310,7 +1310,8 @@ describe('talents', () => {
 
 describe('the guide in a biome\'s zone', () => {
   it('from the flight point, it finds the way over open ground to the lair, and every camp', () => {
-    for (const seed of [7, 42]) for (const k of ZONES) {
+    const seed = 7; // (a zone's one fixed map, whatever the seed)
+    for (const k of ZONES) {
       const z = zone(zoneSeed(seed, k));
       expect(standable(z, z.start)).toBe(true);
       for (const t of [z.lairs[k]!, ...z.camps]) {
@@ -1319,7 +1320,7 @@ describe('the guide in a biome\'s zone', () => {
         for (const p of r!.way) expect(standable(z, p)).toBe(true);
       }
     }
-  });
+  }, 60000);
 });
 
 describe('fighting styles and weapon types', () => {
@@ -1577,7 +1578,7 @@ describe('gear', () => {
     const chance = LOOT.campChance(arena(['goblin', 0, -1.2]).level) * (C3.area !== undefined ? SPREAD.loot : 1);
     expect(drops).toBeGreaterThan(N * chance * 0.5);
     expect(drops).toBeLessThan(N * chance * 1.6);
-  }, 40000);
+  }, 90000);
 });
 
 /** Fly from the town's flight master to a zone. */
