@@ -30,7 +30,7 @@ const KEY = 'laststand-gfx';
 // A tablet (a touch screen whose short side is 600 CSS px or more: Steve's Galaxy Tab A8, a much weaker chip than his
 // phone's) grows less ground cover by default (Steve 2026-12-20, "really laggy compared to my phone"): saved before `v` 4
 // on one, it's dropped once to that.
-const TABLET = typeof screen !== 'undefined' && Math.min(screen.width, screen.height) >= 600 && matchMedia('(pointer: coarse)').matches;
+export const TABLET = typeof screen !== 'undefined' && Math.min(screen.width, screen.height) >= 600 && matchMedia('(pointer: coarse)').matches;
 export const GFX_DEFAULT: Gfx = { shadows: 'off', shadowDist: 'normal', res: 'auto', fps: 60, cover: TABLET ? 'medium' : 'full', particles: true, outline: false, aa: false };
 export const GFX: Gfx = (() => {
   try {

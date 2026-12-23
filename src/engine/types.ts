@@ -96,6 +96,7 @@ export interface Enemy {
   onPet?: boolean; // the Hunter's pet bit it (Growl): it fights the pet till the pet falls
   slot?: number; // a camp's: which of its camp's enemies it is (CampDef.enemies), so that one alone comes back once it's killed
   loot?: QuestId[]; // dead: quest items its body holds, one per quest, till you loot it (CORPSE: one Loot takes every body near)
+  thrown?: { air: number; high: number }; // dead: sent flying by the blow (THROW): s in the air (from its fall, `t` 0), and how high, m
   coin?: number; // dead: copper in its pockets (MONEY.coin), till you loot it
   items?: Item[]; // dead: gear its body holds (a rare's blue, an epic, its camp's green), till you loot it with room in your bag
 }

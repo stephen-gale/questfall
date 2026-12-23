@@ -36,6 +36,19 @@ describe('combat', () => {
     expect(away.events.some(x => x.type === 'swing')).toBe(false); expect(away.s.player.auto).toBe(true);
   });
 
+  it('a hard killing blow throws a light mob a few metres, the way it was struck, and it lies where it lands; a boss stays put', () => {
+    const fell = (type: EnemyType) => {
+      const s = sure(arena([type, 0, -1.6])), e = s.enemies[0]; e.hp = 1; e.cd = 99; s.level = e.level = 60; s.player.rage = 100;
+      let r = run(s, 1, press('heroic')), n = 0;
+      while (r.s.enemies[0]?.state !== 'dead' && n++ < secs(6)) r = run(r.s, 1, { strike: true });
+      return run(r.s, secs(2)).s.enemies[0];
+    };
+    const g = fell('goblin'), from = { x: O.x, z: O.z - 1.6 }, far = Math.hypot(g.pos.x - from.x, g.pos.z - from.z);
+    expect(g.thrown).toBeDefined(); expect(far).toBeGreaterThan(2); expect(far).toBeLessThan(7); expect(g.pos.z).toBeLessThan(from.z);
+    expect(Math.hypot(g.knock.x, g.knock.z)).toBeLessThan(0.1);
+    expect(fell('chieftain').thrown).toBeUndefined();
+  });
+
   it('tapping an enemy makes it your target and turns auto attack on at it', () => {
     const s = sure(arena(['goblin', 0, -1.4], ['goblin', 1.1, -1.1])); s.enemies.forEach(e => { e.cd = 99; e.hp = 999; });
     let r = run(s, secs(0.5), k => ({ strike: k === 0 }));
