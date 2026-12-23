@@ -73,6 +73,7 @@ export const BLOB_MAT = (() => {
 export function blobMesh(r: number) {
   const m = new THREE.Mesh(new THREE.CircleGeometry(r * 2, 24), BLOB_MAT);
   m.rotation.x = -Math.PI / 2; m.position.y = 0.015; m.renderOrder = 2; // (after the paving and dirt sheets, renderOrder -0.5, or they hide it)
+  m.geometry.computeBoundingSphere(); m.geometry.boundingSphere!.radius += 10; // (the hills lift it in the shader: it blinked out near the screen's edge)
   return m;
 }
 

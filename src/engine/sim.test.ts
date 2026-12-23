@@ -3020,6 +3020,10 @@ describe('moves for packs (ARPG: Steve 2026-12-20, "do all, as long as classes s
       expect(hit.size, cls).toBe(1 + ARPG.burst.targets);
     }
   });
+  it('a ranged mob on the very spot you stand on leaves everyone somewhere (no divide by nothing)', () => {
+    const r = run(arena(['necromancer', 0, 0]), 10).s;
+    for (const v of [r.player.pos, r.enemies[0].pos]) expect(Number.isFinite(v.x) && Number.isFinite(v.z)).toBe(true);
+  });
   it('Frost Nova and its twins deal a little damage', () => {
     const s = ranged('mage', 14, ['brute', 0, -3], ['goblin', 1, -4]);
     const r = run(s, 1, press('nova'));

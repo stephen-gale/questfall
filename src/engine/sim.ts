@@ -2187,7 +2187,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
   // Whom it's after: you, or the Hunter's pet once it has bitten it (Growl), till the pet falls.
   const pet = e.onPet ? petUp(s) : null;
   if (e.onPet && !pet) e.onPet = false;
-  const to = sub(pet ? pet.pos : p.pos, e.pos), dist = len(to), face = angleOf(to);
+  const to = sub(pet ? pet.pos : p.pos, e.pos), dist = len(to) || 0.01, face = angleOf(to);
   const touch = d.radius + (pet ? PET_FAMILIES[pet.family].radius : PLAYER.radius);
   // You're inside a city's or settlement's walls: whatever was after you gives up (WoW's evade), drops your pet too,
   // and walks home healing; nothing out there takes you on till you come out again.

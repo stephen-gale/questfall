@@ -555,7 +555,8 @@ function chunkMesh(seed: number, z: Zone, ci: number, cj: number): THREE.Mesh | 
   g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3, true));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setAttribute('aSG', new THREE.BufferAttribute(sg, 2, true));
-  g.computeBoundingSphere();
+  // (The hills lift it in the shader, by up to 10 m: without room for that, grass on a rise went missing at the screen's edge.)
+  g.computeBoundingSphere(); g.boundingSphere!.center.y += 4; g.boundingSphere!.radius += 5;
   const mesh = new THREE.Mesh(g, coverMaterial());
   mesh.receiveShadow = true; mesh.castShadow = false; mesh.name = 'cover';
   return mesh;
