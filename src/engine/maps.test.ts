@@ -155,6 +155,16 @@ describe.each(ZONES)('%s', k => {
       if (n <= 1) expect(Math.min(...ends.map(p => Math.hypot(p.x - (x + 0.5) * CELL, p.z - (y + 0.5) * CELL))), c).toBeLessThan(26);
     }
   });
+  test('no mob is the other side of a wall from the spots its kind keeps to', () => {
+    // (Gnomeregan's sentries had one in the room next door: the arrow led there and back, 14 minutes of it.)
+    const rounds = m.pockets.map(p => p[3].map(([hx, hy]) => {
+      const cx = hx + d.box.cx0, cz = hy + d.box.cz0, far = new Map([[`${cx},${cz}`, 0]]);
+      for (const c of far.keys()) { const [x, y] = c.split(',').map(Number), w = far.get(c)! + CELL; if (w <= SPREAD.walk) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const n = `${x + dx},${y + dy}`; if (!far.has(n) && d.open.has(n) && !d.lava.has(n)) far.set(n, w); } }
+      return { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL, far };
+    }));
+    // (The cove's sea folk aside: their spots are moved out into the shallows as it's laid out, `coveDressing`.)
+    for (const c of z.camps) if (c.area !== undefined && !c.boss && !(m.look === 'cove' && ['tentacle', 'naga', 'waterelemental'].includes(m.pockets[c.area][0]))) expect(rounds[c.area].some(h => (h.far.get(key(c)) ?? Infinity) <= Math.hypot(h.x - c.x, h.z - c.z) * SPREAD.round + 2 * CELL), `${c.enemies[0]} ${Math.round(c.x)},${Math.round(c.z)}`).toBe(true);
+  });
   test('its mobs: off the roads and out of the settlement, murlocs by water, enough for its quests', () => {
     for (const c of z.camps) expect(d.road!.has(key(c)), `${c.enemies[0]} ${Math.round(c.x)},${Math.round(c.z)}`).toBe(false);
     for (const c of z.camps) if (BY_WATER.includes(c.enemies[0])) { const [x, y] = key(c).split(',').map(Number); let wet = false; for (let dx = -6; dx <= 6; dx++) for (let dy = -6; dy <= 6; dy++) if (d.water.has(`${x + dx},${y + dy}`) || d.deep.has(`${x + dx},${y + dy}`)) wet = true; expect(wet, c.enemies[0]).toBe(true); }
