@@ -1973,13 +1973,13 @@ Spirit (regen) are the same for both.
 
 The Warrior's gear: Greens (uncommon) and blues (rare) for now; no prefixes, epics or set bonuses yet. An item
 has a kind (an armour piece, a one-handed weapon, a shield or a two-handed weapon), an item level, a **class** by its
-item level, a base, and suffixes. Item levels: from two below the quest level (yours, within the zone's band) up to five above that, at most 30 (`rollItem` in loot.ts).
+item level, a base, and suffixes. Item levels: from two below the quest level (yours, within the zone's band) up to five above that, at most 60 (`rollItem` in loot.ts).
 
 **Slots:** six armour pieces (helm, shoulders, chest, gloves, leggings, boots), always worn, and the weapon slots of
 the three fighting styles: **main hand**, **off hand**, **shield** and **two-handed**. A one-handed weapon goes in
 either hand. Only the style in use counts its weapons (armour always counts).
 
-**Classes**, a new one every five item levels, each with its own look on the warrior (below) and its own name:
+**Classes**, a new one every ten item levels, each with its own look on the warrior (below) and its own name:
 
 | Class | Item levels |
 |---|---|
@@ -1996,9 +1996,9 @@ Names: the class, then the piece: Helm, Pauldrons, Breastplate, Gauntlets, Legpl
 Sword, Axe or Mace; two-handed Greatsword, Greataxe, Maul or Spear (spears are two-handed only). A green adds its
 suffix ("Crimson Vigil Breastplate of the Bear").
 
-**Bases:** armour pieces and shields have **armour** = share × 8 × 1.5^((item level − 1) / 6), rounded; shares: chest
+**Bases:** armour pieces and shields have **armour** = share × 8 × 1.5^((pace(item level) − 1) / 6), rounded; shares: chest
 1, leggings 0.8, helm and shoulders 0.6, gloves and boots 0.5, shield 1.2 (counted only in the weapon and shield
-style). Weapons have a **damage** rating = 10 × 1.5^((item level − 1) / 6). Everything you deal is multiplied by the
+style). Weapons have a **damage** rating = 10 × 1.5^((pace(item level) − 1) / 6). Everything you deal is multiplied by the
 square root of your weapon's rating over the rating of a weapon of your level (between ×0.6 and ×1.3; dual wield
 averages the two blades), so an old weapon falls behind as you level and a new class is a real upgrade. With no main
 hand weapon he fights with his own sword (rating 10) and shield.
@@ -2006,7 +2006,7 @@ hand weapon he fights with his own sword (rating 10) and shield.
 **Armour** cuts a hit by armour / (armour + 128 × 1.5^((attacker level − 1) / 6)): a full set of your level's armour
 takes off about a fifth.
 
-**Suffixes** give attributes: an item has `1 + round(0.6 × item level)` points (one-handed weapons and shields ×1.3,
+**Suffixes** give attributes: an item has `1 + round(0.6 × pace(item level))` points (one-handed weapons and shields ×1.3,
 two-handed weapons ×2.6, so every style's weapons add up to the same), split between the suffix's attributes (35–65%
 to the first). One pool for armour and weapons:
 
@@ -2062,12 +2062,12 @@ Steve, 2026-12-15: each class has **one epic (purple) set**, the best there is, 
 | Mage | Regalia of the Starweaver | circlet, mantle, robe, gloves, leggings, slippers, Astralis (staff), Heart of the Starweaver (orb) |
 | Rogue | Shadowveil Garb | hood, shoulderpads, jerkin, gloves, breeches, boots, Nightsting (dagger) |
 
-- Item level **30**, fixed stats: **2×** a green's points (`EPIC.budget`), 60% your main attribute and 40% Stamina; the
+- Item level **60**, fixed stats: **2×** a green's points (`EPIC.budget`), 60% your main attribute and 40% Stamina; the
   level's armour or weapon rating.
 - **Only at level 60** (Diablo III-style, Steve): **any kill** has a **0.4%** chance (`EPIC.kill`), a **rare elite 10%**
   (`EPIC.rare`), and a quest **offered at level 60** has a **5%** chance (`EPIC.quest`) that one of its three rewards is the
   piece, shown on its card from the start. About 150 kills and 8 quests an hour make that roughly **one piece an hour**,
-  a full set in about 8 to 10 hours at 30.
+  a full set in about 8 to 10 hours at 60.
 - **Never twice:** a piece you hold (worn, in the bag or picked up this run; or lying on the ground or in a body, or on a quest's
   card) is out of the pool, as the first set's pieces are (`epicsLeft`, `heldBracket`: an epic counts as a class above
   every other). Sold, it goes back in the pool.

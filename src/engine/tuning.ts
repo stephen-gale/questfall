@@ -84,6 +84,8 @@ export const PASS = { edge: 0, half: 7 };
  *  takes to climb and come down (m; for the drawing: the engine is flat). */
 export const FLIGHT = { speed: 34, past: 30, alt: 26, climb: 70 };
 
+/** The highest level, for characters, mobs and gear alike. */
+export const MAX_LEVEL = 60;
 /** Levels go to 60 as WoW's (Steve 2026-12-17, the zones at WoW's own levels): everything that grows with level grows at
  *  the pace it did when the cap was 30, so level 60 is as strong as 30 was and every two levels are one of then
  *  (`pace`: 1 at level 1, 30 at 60). Ability, style and other unlock levels were moved to 2L − 2 (Rend 6 → 10), but
