@@ -3,14 +3,15 @@
 // token linked, the game uploads when you pause, leave the app, finish a quest or a run, or change your character, and
 // when opened it loads the GitHub copy if that's newer than this device's. "Newer" is a save counter that goes up with
 // every save, so a wrong clock on one device can't decide it.
+import { POOL_KEY, poolFrom } from './companionPool';
 import { AuthError, getFile, getToken, putFile } from './github';
 
 export const FILE = 'progress.json';
 /** The browser keys that make up a save. */
-const KEYS = { character: 'laststand-character', stats: 'laststand-stats', run: 'laststand-run', roster: 'laststand-roster', account: 'laststand-account' } as const;
+const KEYS = { character: 'laststand-character', stats: 'laststand-stats', run: 'laststand-run', roster: 'laststand-roster', account: 'laststand-account', companions: POOL_KEY } as const;
 const REV = 'laststand-save-rev', SAVED_AT = 'laststand-saved-at', PUSHED_AT = 'laststand-pushed-at';
 
-export interface Bundle { v: 1; rev: number; savedAt: string; character: string | null; stats: string | null; run: string | null; /** The other characters. */ roster?: string | null; /** Account-wide stats. */ account?: string | null }
+export interface Bundle { v: 1; rev: number; savedAt: string; character: string | null; stats: string | null; run: string | null; /** The other characters. */ roster?: string | null; /** Account-wide stats. */ account?: string | null; /** The companions every character shares. */ companions?: string | null }
 
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string | null) => {
@@ -22,7 +23,7 @@ export const lastPushedAt = () => read(PUSHED_AT);
 
 /** This device's save, as one bundle. */
 export const localBundle = (): Bundle => ({ v: 1, rev: localRev(), savedAt: read(SAVED_AT) ?? new Date(0).toISOString(),
-  character: read(KEYS.character), stats: read(KEYS.stats), run: read(KEYS.run), roster: read(KEYS.roster), account: read(KEYS.account) });
+  character: read(KEYS.character), stats: read(KEYS.stats), run: read(KEYS.run), roster: read(KEYS.roster), account: read(KEYS.account), companions: read(KEYS.companions) });
 
 /** A bundle from GitHub's copy, or null if it isn't one. */
 export function parseBundle(text: string): Bundle | null {
@@ -30,7 +31,7 @@ export function parseBundle(text: string): Bundle | null {
     const b = JSON.parse(text) as Bundle;
     if (b?.v !== 1 || typeof b.savedAt !== 'string') return null;
     const str = (x: unknown) => (typeof x === 'string' ? x : null);
-    return { v: 1, rev: typeof b.rev === 'number' ? b.rev : 0, savedAt: b.savedAt, character: str(b.character), stats: str(b.stats), run: str(b.run), roster: str(b.roster), account: str(b.account) };
+    return { v: 1, rev: typeof b.rev === 'number' ? b.rev : 0, savedAt: b.savedAt, character: str(b.character), stats: str(b.stats), run: str(b.run), roster: str(b.roster), account: str(b.account), companions: str(b.companions) };
   } catch { return null; }
 }
 
@@ -39,6 +40,7 @@ export function applyBundle(b: Bundle) {
   write(KEYS.character, b.character); write(KEYS.stats, b.stats); write(KEYS.run, b.run);
   if (b.roster !== undefined) write(KEYS.roster, b.roster);
   if (b.account) write(KEYS.account, b.account); // (an older save without one keeps this device's)
+  poolFrom(b.companions); // (joined to this device's: none is ever lost)
   write(SAVED_AT, b.savedAt); write(REV, String(b.rev));
 }
 

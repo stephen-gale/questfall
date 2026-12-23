@@ -76,6 +76,36 @@ def panel(part, pts, w, th, pid, bone, taper=0.0):
     fs += [tuple(range(6)), tuple(n * 6 - 1 - j for j in range(6))]; part.add(vs, fs, pid, gs, bn)
 
 
+def skirt(tree, z, L, r1, pid, n=30, rows=7, off=0.02):
+    """Cloth hung from the waist, inside and out: L long, r1 across at the hem; weighted between the hips and both legs."""
+    vs, fs, gs, bn = [], [], [], []
+    base = []
+    for k in range(n):
+        a = 2 * math.pi * k / n; q = V((math.sin(a), -math.cos(a), 0)); loc, _ = K.hit(tree, V((0, 0, z)) + q * 0.6, -q); base.append((a, q, (loc - V((0, 0, z))).length + off if loc else 0.26))
+    for under in (0, 1):
+        for j in range(rows):
+            t = j / (rows - 1)
+            for a, q, r in base:
+                fold = 1 + 0.05 * t * math.sin(a * 7) + 0.03 * t * math.sin(a * 3 + 1)
+                rr = (r + (r1 - r) * t ** 0.55) * fold - 0.02 * under
+                vs.append(V((q.x * rr, q.y * rr, z - L * t))); gs.append(1 - t)
+                s = 'l' if q.x > 0 else 'r'
+                bn.append((t, s, abs(q.x)))
+    for under in (0, 1):
+        o = under * n * rows
+        for j in range(rows - 1):
+            for k in range(n): fs.append((o + j * n + k, o + j * n + (k + 1) % n, o + (j + 1) * n + (k + 1) % n, o + (j + 1) * n + k))
+    o = n * rows
+    for j in (0, rows - 1):
+        for k in range(n): fs.append((j * n + k, j * n + (k + 1) % n, o + j * n + (k + 1) % n, o + j * n + k))
+    p = K.Part('skirt'); p.add(vs, fs, pid, gs, None); ob = p.build()
+    for i, (t, s, ax) in enumerate(bn):       # hips at the top, the nearer thigh and shin further down, both legs at the middle
+        w_leg = min(0.8, t * 1.3); lo = ss(0.55, 0.95, t) * 0.45; near = 0.5 + 0.5 * min(1, ax * 1.8); other = 'r' if s == 'l' else 'l'
+        for g, w in (('hips', 1 - w_leg), (f'upperleg.{s}', w_leg * near * (1 - lo)), (f'upperleg.{other}', w_leg * (1 - near) * (1 - lo)), (f'lowerleg.{s}', w_leg * near * lo), (f'lowerleg.{other}', w_leg * (1 - near) * lo)):
+            if w > 0.001: (ob.vertex_groups.get(g) or ob.vertex_groups.new(name=g)).add([i], w, 'REPLACE')
+    return ob
+
+
 def slot(side='r'):
     """Points in the hand's slot, y along the haft."""
     M = K.rig.matrix_world @ K.rig.data.bones[f'handslot.{side}'].matrix_local; return lambda x, y, z: M @ V((x, y, z))
@@ -116,8 +146,32 @@ class Brush:
         return col
 
 
-def finish(form, parts, painter, glow=(), strength=0.6, lit=None):
+def grow(parts, bone, pivot, k, move=(0, 0, 0)):
+    """One bone's flesh and all it wears scaled about a point (as far as each corner follows that bone), then moved."""
+    k, move = V(k), V(move)
+    for o in parts:
+        g = o.vertex_groups.get(bone)
+        if not g: continue
+        for v in o.data.vertices:
+            w = next((q.weight for q in v.groups if q.group == g.index), 0)
+            if w: d = v.co - pivot; v.co += (V((d.x * (k.x - 1), d.y * (k.y - 1), d.z * (k.z - 1))) + move) * w
+
+
+def reshape(parts, fn):
+    """The finished body and its bones bent alike: fn(point) gives where each goes."""
+    for o in parts:
+        for v in o.data.vertices: v.co = fn(v.co.copy())
+    def eb(bones):
+        new = [(b, fn(b.head.copy()), fn(b.tail.copy())) for b in bones]
+        for b in bones: b.use_connect = False
+        for b, h, t in new: b.head, b.tail = h, t
+    edit(eb)
+
+
+def finish(form, parts, painter, glow=(), strength=0.6, lit=None, warp=None):
+    """(warp: called on the parts once painted, for a last change of proportions; see `reshape`.)"""
     K.save_tex(painter(Brush(K.bake(parts))), f'{K.OUT}/{form}_texture.png')
+    if warp: warp(parts)
     kinds = {'': ([i for i in range(1, 16) if i not in glow], 0, None)}
     if glow: kinds['_glow'] = (list(glow), strength, None)
     K.materials(form, parts, f'{K.OUT}/{form}_texture.png', kinds); K.strip_attrs(parts)

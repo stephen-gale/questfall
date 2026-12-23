@@ -7,7 +7,8 @@ import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
 import type { RaceId } from './races';
 import type { Loadouts } from './loadout';
-import { COMPANION_WAS, isCompanion, type CompanionId } from '../engine/companions';
+import { COMPANION_WAS, type CompanionId } from '../engine/companions';
+import { companionsIn, pool, rosterCompanions } from './companionPool';
 import { FIRST_MOUNT, isMount, mountDef, mountNow, mountPrice, type MountId } from '../engine/mounts';
 
 const KEY = 'laststand-character';
@@ -84,7 +85,7 @@ export interface Profile {
   skills?: string[]; // fighting styles, the quiver's (or orb's) slot and demons bought at the trainer (`skillsFor`; Steve 2026-12-21)
   loadouts?: Loadouts; // which skills are on the buttons (src/ui/loadout.ts; none: the first learnt)
   seenSkills?: AbilityId[]; // learnt with every button taken, and offered a place since
-  pets?: CompanionId[]; // the companions collected (src/engine/companions.ts)
+  pets?: CompanionId[]; // the companions collected, by any character (companionPool.ts; here, as they were when this one was last played)
   petOut?: CompanionId | null; // the one following you
   rides?: boolean; // riding bought from the trainer (characters already at MOUNT_LEVEL before: theirs already)
   swiftRides?: boolean; // Journeyman Riding bought: swift mounts may be
@@ -106,7 +107,9 @@ const fresh = (cls: ClassId = 'knight'): Profile => ({ cls, cap60: true, xpScale
 export function loadProfile(): Profile {
   let json: string | null = null;
   try { json = localStorage.getItem(KEY); } catch { /* storage unavailable */ }
-  return parseProfile(json);
+  const p = parseProfile(json);
+  p.pets = pool([...p.pets!, ...rosterCompanions()]); // (every character's)
+  return p;
 }
 /** A character as stored (this one's, or one waiting in the roster: the character select shows them all). */
 export function parseProfile(json: string | null): Profile {
@@ -143,8 +146,8 @@ export function parseProfile(json: string | null): Profile {
       }
       delete p.dots4;
     }
-    const now = (id: string) => (COMPANION_WAS[id] ?? id) as CompanionId; // (the first line-up's names)
-    p.pets = [...new Set((p.pets ?? []).map(now).filter(isCompanion))]; p.petOut &&= now(p.petOut); if (p.petOut && !p.pets.includes(p.petOut)) p.petOut = null;
+    p.pets = companionsIn(p.pets); p.petOut &&= COMPANION_WAS[p.petOut] ?? p.petOut; // (the first line-up's names)
+    if (p.petOut && !p.pets.includes(p.petOut)) p.petOut = null;
     p.gold = Math.max(0, Math.floor(p.gold ?? 0)); p.bags = Math.max(0, Math.min(BAG.bags.length, p.bags ?? 0));
     // Gear from before plate: the weapon slot is the main hand, and every item in today's terms.
     const worn = p.worn as Record<string, unknown>, out: Profile['worn'] = {};
@@ -284,10 +287,10 @@ export function spend(p: Profile, c: number): boolean {
 
 
 
-/** A companion found, yours; out with you at once if none is. False if you had it. */
+/** A companion found, every character's; out with you at once if none is. False if you had it. */
 export function addCompanion(p: Profile, id: CompanionId): boolean {
   if (p.pets?.includes(id)) return false;
-  p.pets = [...(p.pets ?? []), id]; p.petOut ||= id; saveProfile(p);
+  p.pets = pool([...(p.pets ?? []), id]); p.petOut ||= id; saveProfile(p);
   return true;
 }
 
