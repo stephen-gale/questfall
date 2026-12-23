@@ -36,7 +36,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   "Talents" (the building no longer glows: Steve found it looked on fire). Talents aren't on the Character screen at all, and no red dot shows for a point to spend.
   With the first point a card explains talents (once per character, after the ding's other cards): what they do, and that
   they're spent at the class's trainer (named) back in the city, shown as that building from your own city, turning slowly.
-- **Riding** (from **level 40**, once **Apprentice Riding** is bought from the class's trainer for **2 gold**, `MONEY.riding`, a Brown Horse with it): run for **3 s** (moving, not fighting, not hurt) and
+- **Riding** (from **level 40**, once **Apprentice Riding** is bought from the class's trainer for **1 gold 50 silver**, `MONEY.riding`, and a mount from any market): run for **3 s** (moving, not fighting, not hurt) and
   you're instantly on your mount, **60% faster**, or **100%** on a swift one (Mounts, below). You stay up standing still; fighting, any ability, or
   being hurt, puts you straight back on foot (and stopping before you're up starts
   the count again). Nothing else changes its speed (`MOUNT` in tuning.ts). No timer takes it away.
@@ -2624,11 +2624,11 @@ All in `CHEST` (`src/engine/tuning.ts`).
 
 ## Mounts
 
-46 of them, in six kinds (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`), each bought once on the **Mounts** tab at any market and kept for good. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Any class or race may ride any of them.
+46 of them, in six kinds (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`), each bought once on the **Mounts** tab at any market and kept for good. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
 
 | | Needs | A mount costs | Speed |
 |---|---|---|---|
-| **Ordinary** (28) | Apprentice Riding: level 40, 2 gold, a Brown Horse with it | 50 silver | +60% |
+| **Ordinary** (28) | Apprentice Riding: level 40, 1 gold 50 silver | 50 silver | +60% |
 | **Swift** (18) | Journeyman Riding: level 60, 15 gold | 3 gold | +100% |
 
 | Kind | Ordinary | Swift |
@@ -2651,7 +2651,7 @@ All vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; 
 | Wolf | A red seat on a pelt, no bridle | An iron mask, tusks, a spiked collar, bound shins |
 | Raptor | A leather saddle, reins in a loop | A hide mask with a fan of feathers, plates down to the tail, thigh guards |
 
- The speed is the mount's, so an ordinary one is still 60% once you can ride swift ones. A character who could already ride has the Brown Horse. The Hunter's or Warlock's pet keeps up with whichever you're on.
+ The speed is the mount's, so an ordinary one is still 60% once you can ride swift ones. A character who could ride before there was a choice has the Brown Horse. The Hunter's or Warlock's pet keeps up with whichever you're on.
 
 ## Companions
 
