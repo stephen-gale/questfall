@@ -557,8 +557,13 @@ zones). Greens drop from two below the quest level up to five above that.
   quest's chance, on every kill while you need more, even with bodies still holding some lying about; once the quest
   is done or given up, its spares leave every body), and a body with quest items in it glitters gold and lies there till you loot it. Within **4.5 m** of one, a pouch button (**Loot**) shows in the
   pop-ups' row with Overpower and Execute (after them, all in a row when they're up); tapping it, or tapping a glittering body, loots **every** such body within **14 m** at once (AoE
-  loot), each item floating up from its body. Looted bodies, and bodies with nothing in them, sink away **4 s** later
-  (`CORPSE` in `src/engine/tuning.ts`). Slay quests count their kills as they fall, with no looting.
+  loot), each item floating up from its body. Looted bodies, and bodies with nothing in them, are done with **4 s** later
+  (`CORPSE` in `src/engine/tuning.ts`), and lie where they are.
+  **Bodies thrown and left lying** (Steve, 2026-12-23): a heavy blow or a crit that kills sends the body flying about
+  **3.4 m** (light mobs further, heavy ones less; bosses and the heaviest never leave the ground) and up to about 1.2 m
+  up, on its back away from the blow, down half a second later (`THROW`). Bodies stay till their mob comes back, you're
+  60 m off or in another zone, or more than **20** lie about (12 on a tablet), when the oldest sinks away (`BODIES` in
+  `src/ui/view.ts`). Slay quests count their kills as they fall, with no looting.
   **Questfall** (Steve, 2026-12-20): nothing waits in a body. Grey junk and copper go straight into your bag and purse
   at the kill (junk into the body only with the bag full), a collect quest's item counts at the kill like a slay
   quest's, and a green, blue or epic lands on the ground in its coloured beam, lying **1.2 s** (`ARPG.lie`) before

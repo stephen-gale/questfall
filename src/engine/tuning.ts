@@ -132,8 +132,13 @@ export const WANDER = { radius: 7, near: 0.35, speed: 1.1, wait: 2.5, waitMore: 
 export const SPREAD = { quest: 1.25, count: 10, gap: 18, reach: 30, lair: 18, link: 5, wander: 4, loot: 0.3, rare: 0.3 };
 export const CAMP = { wake: 50, sleep: 65, /* (Last Stand: the high camera sees ~35 m round you; was 90, 110) */ aggro: 7.5, leash: 22, respawn: 60, jitter: 0.25, rise: 1.2 }; // (wake: far off, out in the haze, so camps are already standing there when they come into view; Steve 2026-12-17 wanted mobs seen from further: 48 → 90 m) // respawn: s after it was killed that each enemy comes back on its own spot, wherever you are (Steve, 2026-12-17: by time, not distance), give or take `jitter` of it; one coming back in sight rises out of the ground over `rise` s
 /** Bodies (Steve, 2026-12-17, as WoW): one with quest items in it lies till you loot it; Loot within `reach` of one takes
- *  every such body within `aoe` (AoE loot). A body with nothing in it (or looted) sinks away after `fade` s. */
+ *  every such body within `aoe` (AoE loot). A body with nothing in it (or looted) is done with after `fade` s: the
+ *  screen keeps it lying there (view.ts BODIES). */
 export const CORPSE = { reach: 4.5, aoe: 14, fade: 4 };
+/** Thrown by the blow that kills it (Steve, 2026-12-23): a heavy blow or a crit sends the dead flying about `dist` m (by
+ *  how light it is: its `knockScale`, nothing under `least` leaves the ground), up to `high` m up, down again `air` s
+ *  later, fanned out by up to `fan` rad, then skidding on with `skid` of its speed. */
+export const THROW = { dist: 3.4, high: 1.2, air: 0.5, least: 0.25, most: 1.6, fan: 0.35, skid: 0.35 };
 /** Treasure chests (Steve, 2026-12-18): each wild zone has `spots` set places one may stand (chests.ts). Once one's
  *  opened (Loot within `reach`, or tap it), after `cooldown` s (give or take `jitter` of it, wherever you are) there's
  *  `chance` of a fresh one at another of its spots, else another wait. In it one item: a green, or a blue by `blue`. */

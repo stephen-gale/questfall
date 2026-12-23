@@ -3,7 +3,7 @@
 import { clone } from './clone';
 import { rand } from './rng';
 import {
-  ABILITIES, AIM_RANGE, ALONE, ARMED, ARPG, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  ABILITIES, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP,
  FLIGHT_BOLT, flightOf,
@@ -2191,6 +2191,18 @@ function addRage(s: State, amount: number) {
   s.player.rage = Math.min(m.rageMax, s.player.rage + amount * m.rageGain);
 }
 
+/** The dead sent flying by a hard blow (THROW), on their backs away from it. Not a boss, nor what's rooted or too heavy. */
+function hurl(e: Enemy, dir: Vec, kind: HitKind) {
+  const d = ENEMIES[e.type];
+  if (kind === 'bleed' || kind === 'thorns' || kind === 'pet' || len(dir) < 0.01 || isBoss(e.type) || d.rooted || d.knockScale < THROW.least) return;
+  // (How far and which way differ by id, not the dice, so a pack scatters and nothing else in the game changes.)
+  const light = Math.sqrt(Math.min(THROW.most, d.knockScale)), a = angleOf(dir) + ((e.id * 0.618) % 1 * 2 - 1) * THROW.fan;
+  const air = THROW.air * (0.7 + 0.3 * light), v = THROW.dist * light * (0.8 + (e.id * 0.382) % 1 * 0.4) / air;
+  e.thrown = { air, high: THROW.high * light };
+  e.knock = { x: Math.sin(a) * v, z: Math.cos(a) * v };
+  e.facing = a + Math.PI;
+}
+
 function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number, heavy: boolean, kind: HitKind, hitstop: number, ev: GameEvent[], extra: HitExtra = {}) {
   const d = ENEMIES[e.type], m = mods(s);
   aggroCamp(s, e.camp);
@@ -2213,6 +2225,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   if (e.hp <= 0) {
     e.hp = 0; e.state = 'dead'; e.t = 0; e.token = false;
     e.knock = { x: e.knock.x * 1.6, z: e.knock.z * 1.6 };
+    if (heavy || crit) hurl(e, dir, kind);
     ev.push({ type: 'kill', id: e.id, pos: { ...e.pos } });
     if (s.cls === 'warlock') leapOn(s, e, ev);
     if (s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + s.player.maxHp * ARPG.heal); // (Last Stand: life back on every kill)
@@ -2423,7 +2436,8 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
   const d = ENEMIES[e.type], p = s.player;
   // Knockback slides and fades.
   e.pos = { x: e.pos.x + e.knock.x * TICK, z: e.pos.z + e.knock.z * TICK };
-  const fade = Math.pow(0.0015, TICK);
+  const up = e.thrown && e.t < e.thrown.air; // (in the air nothing slows it; down, it skids)
+  const fade = up ? (e.t + TICK >= e.thrown!.air ? THROW.skid : 1) : Math.pow(0.0015, TICK);
   e.knock = { x: e.knock.x * fade, z: e.knock.z * fade };
   collide(s.worldSeed, e.pos, d.radius);
   // Slowed: everything it does runs at a little over half speed.
