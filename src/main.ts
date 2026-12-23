@@ -1435,9 +1435,8 @@ async function start() {
         <div class="cols">${ARMOUR_SLOTS.map(sl => { const got = looksFor(profile, sl);
           return `<div class="colrow"><small>${SLOT_NAMES[sl]} <b>${got.length} / ${names.length}</b></small><div>${names.map((n, b) => `<span class="slot colitem${got.includes(b) ? '' : ' missing'}" aria-label="${esc(n)}${got.includes(b) ? '' : ' (not collected)'}">${itemIcon(look(sl, b), 44)}</span>`).join('')}</div></div>`; }).join('')}</div>` },
       { id: 'companions', name: 'Companions', have: (profile.pets ?? []).length, all: COMPANION_IDS.length,
-        // (under how each is got: companions.ts)
-        body: () => COMPANION_FROM.map(([by, name]) => `<h3 class="mounthead"><b>${name}</b></h3><div class="comps">${COMPANION_IDS.filter(id => COMPANIONS[id].from.by === by).map(id => { const got = !!profile.pets?.includes(id);
-          return `<button class="comp${got ? '' : ' missing'}${profile.petOut === id ? ' out' : ''}" data-comp="${id}" aria-label="${esc(COMPANIONS[id].name)}${got ? '' : ' (not collected)'}">${companionIcon(id)}</button>`; }).join('')}</div>`).join(''),
+        body: () => `<div class="comps">${COMPANION_IDS.map(id => { const got = !!profile.pets?.includes(id);
+          return `<button class="comp${got ? '' : ' missing'}${profile.petOut === id ? ' out' : ''}" data-comp="${id}" aria-label="${esc(COMPANIONS[id].name)}${got ? '' : ' (not collected)'}">${companionIcon(id)}</button>`; }).join('')}</div>`,
         wire: () => overlay.querySelectorAll<HTMLElement>('[data-comp]').forEach(el => el.addEventListener('click', () => {
           const id = el.dataset.comp as CompanionId, got = !!profile.pets?.includes(id), out = profile.petOut === id;
           const box = tip(el, `<div class="comptip${got ? '' : ' missing'}">${companionIcon(id)}<h3>${esc(COMPANIONS[id].name)}</h3></div>${got ? '' : `<p class="what compfrom">${companionFrom(id)}</p>`}${got ? `<button class="cgo${out ? ' alt' : ''}">${out ? 'Dismiss' : 'Summon'}</button>` : ''}`);
@@ -1466,25 +1465,18 @@ async function start() {
     box.querySelector('.cgo')?.addEventListener('click', () => { profile.mount = id; saveProfile(profile); state.mount = id; sfx.equip(); again(); });
     box.querySelector('.cbuy')?.addEventListener('click', () => { if (!buyMount(profile, id)) return; state.mount = id; sfx.sell(); showBanner(mountDef(id).name, 'New mount'); again(); });
   }));
-  const COMPANION_FROM = [['drop', 'Rare drops'], ['achievement', 'Achievements'], ['rift', 'Nether Rifts']] as const;
   /** How a companion's come by, in a few words. */
   const companionFrom = (id: CompanionId): string => {
-    const c = COMPANIONS[id], f = c.from;
-    if (f.by === 'drop') return `Drops from ${c.who}${f.zones ? ` in ${f.zones.map(z => BIOME_LABEL[z]).join(' and ')}` : ''}`;
-    if (f.by === 'rift') return `Complete Nether Rift ${ROMAN[f.tier]}`;
-    const a = ACHIEVEMENTS.find(x => x.id === f.id)!; return `Achievement: ${a.name} (${a.line.charAt(0).toLowerCase()}${a.line.slice(1)})`;
+    const c = COMPANIONS[id];
+    return `Drops from ${c.who}${c.zones ? ` in ${c.zones.map(z => BIOME_LABEL[z]).join(' and ')}` : ''}`;
   };
-  /** One joins you (found or earned): out at once if none is. */
-  const newCompanion = (id: CompanionId, show = true) => {
+  /** One found joins you: out at once if none is. */
+  const newCompanion = (id: CompanionId) => {
     if (!addCompanion(profile, id)) return;
     state.pets = [...profile.pets!]; view.companionOut = profile.petOut ?? null;
-    if (!show) return;
-    const by = COMPANIONS[id].from.by; // (after the banner of what brought it: the achievement's, the rift's)
-    setTimeout(() => { sfx.learn(); showBanner(COMPANIONS[id].name, 'New companion'); }, by === 'achievement' ? 5200 : by === 'rift' ? 4600 : 0);
+    sfx.learn(); showBanner(COMPANIONS[id].name, 'New companion');
     setTimeout(keepRun, 0);
   };
-  /** The companions earned achievements bring. */
-  const earnedCompanions = (show = true) => { for (const id of COMPANION_IDS) { const f = COMPANIONS[id].from; if (f.by === 'achievement' && getStats().earned[f.id]) newCompanion(id, show); } };
   const sendOut = (id: CompanionId | null) => { profile.petOut = id; saveProfile(profile); view.companionOut = id; };
   let colTab = 'looks';
   const collectionsScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
@@ -2191,7 +2183,7 @@ async function start() {
   };
   onSync(() => {});
   checkAchievements(profile.level, profile.worn, profile.bags); // (those already reached by what was counted before: earned quietly)
-  earnedCompanions(false); view.companionOut = profile.petOut ?? null;
+  view.companionOut = profile.petOut ?? null;
   // A world set aside by the error card's Back to Kingsreach is given back once, on the next build (which may have fixed it).
   try {
     const broken = localStorage.getItem('laststand-run-broken'), was = JSON.parse(localStorage.getItem('laststand-crash') ?? 'null') as { build?: string } | null;
@@ -2503,7 +2495,7 @@ async function start() {
           acc -= TICK;
           view.impacts(prev, state);
           track(r.events, prev);
-          if (r.events.length) for (const a of checkAchievements(state.level, profile.worn, profile.bags)) { achieved(a); earnedCompanions(); }
+          if (r.events.length) for (const a of checkAchievements(state.level, profile.worn, profile.bags)) achieved(a);
           // An attack made (an ability, or a swing of auto attack) ends auto-run (Steve 2026-12-18), as stopping to fight does.
           if (controls.autoRun && r.events.some(e => e.type === 'ability' || e.type === 'swing' || (e.type === 'shot' && e.mine))) controls.setAutoRun(false); // (a ranged class's shots too)
           const fx = view.handle(r.events, state);

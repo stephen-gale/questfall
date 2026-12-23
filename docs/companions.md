@@ -2,7 +2,7 @@
 
 Every companion of vanilla, The Burning Crusade and Wrath of the Lich King, as warcraft.wiki.gg had them on 2026-12-23, by how WoW gives them out (163; ours in **bold**). Questfall's are chosen from these; how each is got here is in `docs/mechanics.md`, Companions. The pictures, which are Blizzard's, aren't kept in this repo.
 
-A new companion should be one of these, whose grown kind we have: a very rare drop from it, or, if WoW gave it as a gift or sold it in its shop, for an achievement or a rift. None is sold (Steve 2026-12-23). Still wanting a model: Outland's Nether Ray Fry, Tiny Sporebat, Mana Wyrmling, dragonhawks, moths and Firefly; Northrend's Pengu. The Curious Wolvar Pup and Oracle Hatchling have models (the wolvar and the gorlocs).
+A new companion should be one of these, whose grown kind we have: a very rare drop from it, the one way any is got (Steve 2026-12-23). Still wanting a model: Outland's Nether Ray Fry, Tiny Sporebat, Mana Wyrmling, dragonhawks, moths and Firefly; Northrend's Pengu. The Curious Wolvar Pup and Oracle Hatchling have models (the wolvar and the gorlocs).
 
 ## Vanilla (54)
 

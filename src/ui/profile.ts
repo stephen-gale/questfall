@@ -281,7 +281,7 @@ export function spend(p: Profile, c: number): boolean {
 
 
 
-/** A companion yours (found or earned); out with you at once if none is. False if you had it. */
+/** A companion found, yours; out with you at once if none is. False if you had it. */
 export function addCompanion(p: Profile, id: CompanionId): boolean {
   if (p.pets?.includes(id)) return false;
   p.pets = [...(p.pets ?? []), id]; p.petOut ||= id; saveProfile(p);
