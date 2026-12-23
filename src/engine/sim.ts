@@ -19,8 +19,8 @@ import { holds, BASE_OF, LOOT, isCaster, epicItem, epicsLeft, heldBracket, setTi
 import { along, detour, route } from './nav';
 import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
 import { BIOME_LABEL } from './names';
+import { FAR } from './maps/continents';
 import { lookOf, MAPS, OPPOSITE, WORLD_AT } from './maps';
-import { RAID_IDS } from './maps/zones';
 import { placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
 import { riftBlow, riftHealth, riftSet, riftSpot, riftWorth } from './rifts';
@@ -278,7 +278,7 @@ export function fixCounts(s: State) {
 const wakeOf = (s: State) => s.wake ?? CAMP.wake, sleepOf = (s: State) => wakeOf(s) + CAMP.sleep - CAMP.wake;
 /** The bottom of the mobs' band just now: your level and the difficulty's. */
 /** The bottom of the mobs' band where you are: the zone's own levels (ZONE_LEVEL), whatever yours. */
-export const baseOf = (s: State) => mobBase(s.bounty ? s.level + BOUNTY.scale : levelOf(hereKind(s)), s.difficulty); // (Last Stand: the mobs your level wherever you go, Steve 2026-12-20)
+export const baseOf = (s: State) => mobBase(s.bounty && !(hereKind(s) in FAR) ? s.level + BOUNTY.scale : levelOf(hereKind(s)), s.difficulty); // (Last Stand: the mobs your level wherever you go, Steve 2026-12-20; another continent's always FAR_LEVEL, 2026-12-23)
 /** The level of a quest handed in here: yours, within the zone's band. */
 export const questLevelOf = (s: State) => questLevel(baseOf(s), s.level);
 /** The level of a quest from zone `k` (the tracker's, by each quest's name). */
@@ -412,7 +412,7 @@ export function stockBoard(s: State) {
   let tries = 0;
   const first = opening(s), fits = (id: QuestId) => { const q = questDef(s, id); return BOUNTY.kinds.includes(q.kind) && (!first || killQuest(q) && q.from.every(t => grows(t))); };
   while (s.givers.length < BOUNTY.board && tries++ < 40) {
-    const free = ZONES.filter(k => !s.givers.some(g => g.where === k) && (s.level >= MAX_LEVEL || !(RAID_IDS as string[]).includes(k)) && /* (the raids from 60) */ zoneQuests(s, k).length >= GIVER_SPOTS);
+    const free = ZONES.filter(k => !s.givers.some(g => g.where === k) && (s.level >= MAX_LEVEL || levelOf(k) < MAX_LEVEL) && /* (the raids and the other continents from 60) */ zoneQuests(s, k).length >= GIVER_SPOTS);
     if (!free.length) break;
     let r: number; [r, s.seed] = rand(s.seed);
     const k = free[Math.floor(r * free.length)], seed = zoneSeed(s.townSeed, k);
@@ -444,7 +444,7 @@ export function tidyBounties(s: State) {
 /** Three new bounties up on the board, one objective each in three zones, for you to take there (Steve 2026-12-20:
  *  "3 quests then 1 turn in for 1 reward"; "the player should pick them up from the board themselves"). */
 function newBounties(s: State) {
-  s.givers = []; stockBoard(s);
+  s.givers = []; s.zoneQuests = []; s.hereQuests = []; stockBoard(s); // (a fresh set: what the last ones asked isn't held against them, or Elwin Forest, the quests' first zone, ran out and never gave a boss again)
 }
 /** Whether the three are all done, to hand in at the board. */
 export const bountiesReady = (s: State) => s.givers.some(g => g.status === 'done' && !isErrand(g.quest)) && s.givers.every(g => (g.status === 'done' && !isErrand(g.quest)) || g.status === 'turned');
@@ -512,8 +512,11 @@ export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?:
   if (!left.length) return null;
   // At your level (RAMP, Steve 2026-12-18: "based on my current level"): the hardest tier whose mobs are no higher than
   // you, those at or below it, if any (else the easiest left); the other sort (fights or things) if only it has any.
-  const tierOf = new Map(left.map(q => [q.id, questTier(q, seed ?? zoneSeed(s.townSeed, k))]));
-  const base = mobBase(levelOf(k), s.difficulty), aim = Array.from({ length: RAMP.tiers }, (_, t) => t).filter(t => campLevel(base, t) <= s.level).pop() ?? 0;
+  // At the top level every camp in every zone is yours (Steve's backlog, 2026-12-18: "questing opens up across every
+  // zone again"): the board draws on all of a zone's quests alike, whatever tier or level they were for on the way up.
+  const every = !!s.bounty && s.level >= MAX_LEVEL;
+  const tierOf = new Map(left.map(q => [q.id, every ? 0 : questTier(q, seed ?? zoneSeed(s.townSeed, k))]));
+  const base = mobBase(levelOf(k), s.difficulty), aim = every ? 0 : Array.from({ length: RAMP.tiers }, (_, t) => t).filter(t => campLevel(base, t) <= s.level).pop() ?? 0;
   const easy = (l: QuestDef[]) => l.some(q => tierOf.get(q.id)! <= aim);
   // Never two quests on the same mobs in a row (Steve 2026-12-19: "slay kobolds then next loot candle sticks from them
   // ... feels like you're re doing the same quest"): not on the mobs of the giver's quest before (or, after an errand,
@@ -529,7 +532,7 @@ export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?:
   const cap = Math.max(aim, Math.min(...left.map(q => tierOf.get(q.id)!)));
   left = left.filter(q => tierOf.get(q.id)! <= cap);
   if (left.some(q => tierOf.get(q.id)! >= aim)) left = left.filter(q => tierOf.get(q.id)! >= aim); // (none of the camps you've outgrown while there's work at yours)
-  const ramp = (q: QuestDef) => RAMP.below ** (cap - tierOf.get(q.id)!);
+  const ramp = (q: QuestDef) => every && q.kind === 'boss' ? RAMP.boss : RAMP.below ** (cap - tierOf.get(q.id)!);
   const kin = (q: QuestDef) => chain.near && q.from.some(e => chain.near!.includes(e)) ? CHAIN.local : 1;
   [r, s.seed] = rand(s.seed);
   return left[pickWeighted(left.map(q => freshness(s.recent.quests.indexOf(q.id), FRESH.questFloor) * kin(q) * ramp(q)), r)].id;
