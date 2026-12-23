@@ -90,6 +90,7 @@ export interface Enemy {
   lockT?: number; // interrupted: s till it can cast again (it fights in melee meanwhile)
   named?: string; // a Wanted quest's outlaw (QuestDef.outlaw, WANTED): his own name; tougher, at his landmark with a guard
   torch?: true; // holds a lit torch (drawn in his off hand)
+  weak?: true; // one of the opening's swarm (OPENING)
   rare?: string; // a rare elite (RARE): its own name; tougher, a silver frame, always a blue, likelier an epic
   fought?: Vec; // where you stood when you last hurt its camp: it gives up the chase only once you're CAMP.leash past it (so kiting it, hitting as you go, is fine)
   onPet?: boolean; // the Hunter's pet bit it (Growl): it fights the pet till the pet falls
@@ -113,7 +114,7 @@ export interface Pet {
 export type Phase = 'fight' | 'dead' | 'ghost'; // (a run goes on, quest after quest, until you quit: fallen ('dead'), you release your spirit and run back to your corpse as a ghost, as WoW)
 
 /** A camp sleeps until you come near, wakes (its enemies rise), and once cleared comes back after a while. */
-export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string }; down?: Record<number, number> } // rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies); down: its killed enemies by slot, and seconds till each comes back (CAMP.respawn, wherever you are)
+export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string }; down?: Record<number, number>; swarm?: true } // swarm: a new character's first pack, big and easy (OPENING); rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies); down: its killed enemies by slot, and seconds till each comes back (CAMP.respawn, wherever you are)
 
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
 export interface Recent { zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldenshire, Elwin Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
@@ -142,6 +143,7 @@ export interface State {
   streak?: number; // killed in the fight you're in (STREAK): gone once nothing is fighting you
   givers: Giver[]; // the quest givers whose quests matter: the quest zone's three, the zone you're in's three, and any whose quest you've taken (how many of its items or kills you have)
   globes?: { id: number; pos: Vec }[]; // Last Stand's health globes lying about (ARPG.globe)
+  opened?: true; // the opening's swarm met (OPENING)
   sets?: number; // Last Stand: sets of three bounties handed in
   bounty?: boolean; // Last Stand's bounties (BOUNTY): a wild zone's three quests are taken as you arrive, each paid as it's done, and a cache once all three are
   questZone: ZoneKind; // the bonus zone (the flight master says): its quests pay QUEST.bonus × XP. Its three givers all done, it moves to another zone

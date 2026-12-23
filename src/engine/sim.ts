@@ -3,7 +3,7 @@
 import { clone } from './clone';
 import { rand } from './rng';
 import {
-  ABILITIES, AIM_RANGE, ARMED, ARPG, PACK_MIX, VARIANTS, BOUNTY, FURY, STREAK, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  ABILITIES, AIM_RANGE, ARMED, ARPG, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, STREAK, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, MOUNT, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP,
  FLIGHT_BOLT, flightOf,
@@ -192,6 +192,7 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   keep(() => { if (old.crumb === null || isZone(old.crumb)) s.crumb = old.crumb; });
   keep(() => { const t = old.track; if (t && Number.isInteger(t.k) && isQuest(t.quest)) s.track = { k: t.k, quest: t.quest }; });
   keep(() => { s.quests = num(old.quests, s.quests); s.kills = num(old.kills, s.kills); s.xpRun = num(old.xpRun, s.xpRun); if (old.killsBy && typeof old.killsBy === 'object') s.killsBy = { ...old.killsBy }; });
+  keep(() => { if (old.sets) s.sets = num(old.sets, 0); if (old.opened) s.opened = true; });
   keep(() => { if (Array.isArray(old.found)) s.found = [...old.found]; });
   keep(() => { if (old.chests && typeof old.chests === 'object') s.chests = Object.fromEntries(Object.entries(old.chests).filter(([k]) => isZone(k))); });
   keep(() => { if (old.place === null || typeof old.place === 'string') s.place = old.place; });
@@ -233,7 +234,7 @@ function intro(s: State) {
 }
 
 /** Whether a quest's mobs stand alone, not in packs (most of its kinds: packSize). */
-const loneQuest = (q: QuestDef) => q.from.filter(t => packSize(t) === 1).length > q.from.length / 2;
+const loneQuest = (q: QuestDef) => q.from.filter(t => packSize(t, 1) === 1).length > q.from.length / 2;
 /** How many a quest asks at your level: slay and loot by QUEST.ramp (never more than its own count, times BOUNTY.more on
  *  the board), and QUEST.lone of that where the mobs stand alone (Steve 2026-12-23); the rest eased below EASY.below. */
 function needNow(s: State, q: QuestDef) {
@@ -359,6 +360,22 @@ function arrive(s: State) {
   if (here !== s.questZone) s.hereQuests = [];
   if (!s.bounty) stock(s, here, here === s.questZone ? undefined : s.worldSeed); // (Last Stand: bounties come from the board in the city)
   layOut(s);
+  if (opening(s)) swarm(s);
+}
+/** Whether this is a new character still on their first quest (OPENING). */
+const opening = (s: State) => !!s.bounty && s.level === 1 && !s.sets && !s.opened;
+/** The nearest pack of the quest here is the opening's swarm: the one the quest arrow leads to. */
+function swarm(s: State) {
+  const z = zone(s.worldSeed), from = s.givers.filter(g => g.status === 'taken' && g.where === hereKind(s)).flatMap(g => { const q = questDef(s, g.quest); return killQuest(q) ? q.from : []; });
+  const all = z.camps.filter(d => !d.boss && d.enemies.length === 1 && from.includes(d.enemies[0]) && grows(d.enemies[0]));
+  const close = all.filter(d => !ENEMIES[d.enemies[0]].ranged), near = close.length ? close : all; // (those who come to you, if there are any: not a ring of casters)
+  if (!near.length) return;
+  const to = route(z, s.player.pos, near)?.target ?? near[0], def = near.find(d => d.x === to.x && d.z === to.z) ?? near[0];
+  const c = s.camps.find(c => c.id === def.id);
+  if (!c) return;
+  c.swarm = true; delete c.rare;
+  const by = new Set(z.camps.filter(d => d !== def && !d.boss && Math.hypot(d.x - def.x, d.z - def.z) < OPENING.clear).map(d => d.id));
+  for (const o of s.camps) if (by.has(o.id)) { o.status = 'cleared'; o.timer = OPENING.later; o.down = Object.fromEntries(z.camps.find(d => d.id === o.id)!.enemies.map((_, k) => [k, OPENING.later])); }
 }
 
 /** Last Stand: the zone's bounty taken (a fighting one, BOUNTY.kinds; another drawn in place of an errand or a gathering). */
@@ -379,6 +396,7 @@ function takeBounty(s: State, k: ZoneKind) {
  *  each ONE objective in a zone of its own (a fighting one: BOUNTY.kinds). */
 export function stockBoard(s: State) {
   let tries = 0;
+  const first = opening(s), fits = (id: QuestId) => { const q = questDef(s, id); return BOUNTY.kinds.includes(q.kind) && (!first || killQuest(q) && q.from.every(t => grows(t))); };
   while (s.givers.length < BOUNTY.board && tries++ < 40) {
     const free = ZONES.filter(k => !s.givers.some(g => g.where === k) && zoneQuests(s, k).length >= GIVER_SPOTS);
     if (!free.length) break;
@@ -386,11 +404,11 @@ export function stockBoard(s: State) {
     const k = free[Math.floor(r * free.length)], seed = zoneSeed(s.townSeed, k);
     stock(s, k, seed);
     // (Only fighting ones: another drawn in place of an errand or a gathering; then the zone's first kept, alone.)
-    for (const g of s.givers) if (g.where === k && g.status === 'offer') for (let n = 0; n < BOUNTY.tries && !BOUNTY.kinds.includes(questDef(s, g.quest).kind); n++) { const q = freshQuest(s, k, seed); if (!q) break; usedIn(s, k).push(q); g.quest = q; }
+    for (const g of s.givers) if (g.where === k && g.status === 'offer') for (let n = 0; n < BOUNTY.tries && !fits(g.quest); n++) { const q = freshQuest(s, k, seed); if (!q) break; usedIn(s, k).push(q); g.quest = q; }
     // (Never on the mobs of one on the board already, nor of the set before (Steve 2026-12-19: "slay kobolds then next loot
     // candle sticks from them"): if all of this zone's are, another zone's drawn instead, while there are tries left.)
     const known = [...s.givers.filter(g => g.where !== k).map(g => g.quest), ...s.recent.quests.slice(0, BOUNTY.board)], mobs = new Set(known.flatMap(id => QUESTS.find(q => q.id === id)?.from ?? []));
-    const fit = s.givers.filter(g => g.where === k && BOUNTY.kinds.includes(questDef(s, g.quest).kind));
+    const fit = s.givers.filter(g => g.where === k && fits(g.quest));
     const one = fit.find(g => !questDef(s, g.quest).from.some(e => mobs.has(e))) ?? (tries > BOUNTY.fresh ? fit[0] : undefined);
     s.givers = s.givers.filter(g => g.where !== k || g === one);
     if (one) delete one.rewards; // (no rewards to pick: an item falls out of the board)
@@ -2222,6 +2240,10 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     rollJunk(s, e, ev);
     rollCoin(s, e, ev);
     s.kills++;
+    if (e.weak) { // (the opening's swarm: once only; its last drops the copper for a third move)
+      s.opened = true;
+      if (!s.enemies.some(o => o !== e && o.weak && alive(o))) { if (camp) delete camp.swarm; ev.push({ type: 'coin', amount: OPENING.coin, pos: { ...e.pos } }); }
+    }
     s.killsBy[e.type] = (s.killsBy[e.type] ?? 0) + 1;
     const xp = Math.round(XP[e.type] * ARPG.kill * mobScale(e.level).xp * xpFor(e.level, s.level) * outgrownCut(s)); // (a zone outgrown: a fifth)
     if (xp > 0) gainXp(s, Math.max(1, xp), e.pos, ev); // (grey mobs give none)
@@ -2542,8 +2564,10 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
   }
 }
 
-/** How hard a mob hits beside others of its kind: a rare elite, an outlaw, a guardian enraged. */
-const might = (e: Enemy) => e.rare ? RARE.damage : e.named ? WANTED.damage : e.raging ? enrageOf(e) : 1;
+/** How hard a mob hits beside others of its kind: a rare elite, an outlaw, a guardian enraged; one of the opening's swarm
+ *  hardly at all, one of a pack grown bigger than the first a little softer (ARPG.ease). */
+const might = (s: State, e: Enemy) => e.rare ? RARE.damage : e.named ? WANTED.damage : e.raging ? enrageOf(e) : e.weak ? Math.min(OPENING.damage, OPENING.blow / ENEMIES[e.type].damage)
+  : e.camp > 0 && grows(e.type) ? (ARPG.pack[0][1] / packSize(e.type, s.level)) ** ARPG.ease : 1;
 const enrageOf = (e: Enemy) => { const m = movesOf(e.type)?.find(m => m.kind === 'enrage'); return m?.kind === 'enrage' ? m.hit : 1; };
 
 /** A guardian's signature moves (guardians.ts), between his blows: whether he began one. `gap`: m between his edge and yours
@@ -2611,7 +2635,7 @@ function rushing(s: State, e: Enemy, to: Vec, gap: number, ev: GameEvent[]): boo
 const HELPER = 0.6; // (a called-in helper's health beside its kind's: they fall fast to skills that hit a crowd)
 const RUSH = 14; // (m/s of a guardian's charge)
 /** What a mob's blow is worth against you, before your armour. */
-const blowOf = (s: State, e: Enemy) => ENEMIES[e.type].damage * mobScale(e.level).damage * might(e) * takenFrom(e.level, s.level);
+const blowOf = (s: State, e: Enemy) => ENEMIES[e.type].damage * mobScale(e.level).damage * might(s, e) * takenFrom(e.level, s.level);
 /** A guardian's move on you, for `share` of his blow: dodged or blocked as a shot would be, never parried. */
 function moveHits(s: State, e: Enemy, share: number, ev: GameEvent[]) {
   const p = s.player, m = mods(s);
@@ -2776,10 +2800,10 @@ function freshCamps(worldSeed: number, z: Zone): CampState[] {
 function spawnSlot(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent[], lying: boolean, rising = false) {
   // (Last Stand: each slot is a pack of ARPG.pack, the rest about the first; never a boss, a beast that leaves you be, or a rare.)
   // (Only those of the pack not standing already: one of it killed comes back alone.)
-  const n = c.rare?.slot === k ? 1 : packSize(def.enemies[k]), have = s.enemies.filter(e => e.camp === c.id && e.slot === k && alive(e)).length;
+  const n = c.rare?.slot === k ? 1 : c.swarm ? OPENING.pack : packSize(def.enemies[k], s.level), have = s.enemies.filter(e => e.camp === c.id && e.slot === k && alive(e)).length;
   // (Mixed packs, PACK_MIX: the first stands as the camp has it; the rest as any of its variants, or now and then all as
   // the first. A whole pack mixed has one of another kind at least; one coming back alone is any of them.)
-  const head = def.enemies[k], pool = mixOf(zone(s.worldSeed), head);
+  const head = def.enemies[k], pool = mixOf(zone(s.worldSeed), head).filter(t => !c.swarm || t === head || !ENEMIES[t].ranged);
   let same = pool.length < 2, r: number;
   if (!same && have === 0) { [r, s.seed] = rand(s.seed); same = r < PACK_MIX.same; }
   const kinds: EnemyType[] = [];
@@ -2805,16 +2829,21 @@ export function mixOf(z: Zone, t: EnemyType): EnemyType[] {
   }
   return got;
 }
-/** How many stand in a camp's slot of this kind (ARPG.pack; a boss, or a beast that leaves you be, alone). */
-export const packSize = (t: EnemyType) => (isBoss(t) || PASSIVE.includes(t) ? 1 : ARPG.pack);
+/** Whether a kind's packs grow with you: not a boss's or a beast's that leaves you be (alone), nor the heavies' (but for
+ *  one who only leads lesser kinds). */
+const grows = (t: EnemyType) => !isBoss(t) && !PASSIVE.includes(t) && (!ENEMIES[t].poise || VARIANTS.some(v => v.lead?.includes(t)));
+/** How many stand in a camp's slot of this kind at your level (ARPG.pack; a boss, or a beast that leaves you be, alone). */
+export const packSize = (t: EnemyType, level: number) => (isBoss(t) || PASSIVE.includes(t) ? 1 : grows(t) ? ARPG.pack.filter(([l]) => level >= l).at(-1)![1] : ARPG.pack[0][1]);
 function spawnOne(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent[], lying: boolean, rising: boolean, i: number, type = def.enemies[k]) {
   const a = (k / def.enemies.length) * Math.PI * 2 + 0.4 + i * 2.1;
   let r: number; [r, s.seed] = rand(s.seed);
-  const ring = isBoss(type) || def.area !== undefined ? (i ? 1.6 + r : 0) : 2.4 + r * 1.2 + i * 1.3; // (a lone wanderer stands on its own spot, its pack about it)
+  const ring = isBoss(type) || def.area !== undefined ? (i ? 1.6 + r + Math.floor((i - 1) / 3) * 1.3 : 0) : 2.4 + r * 1.2 + i * 1.3; // (a lone wanderer stands on its own spot, its pack about it, three to a ring)
   const home = { x: def.x + Math.sin(a) * ring, z: def.z + Math.cos(a) * ring };
-  const d = ENEMIES[type], level = campLevel(baseOf(s), s.bounty ? 0 : def.tier, !!d.poise), hp = Math.round(d.hp * mobScale(level).hp);
+  // (Not in the rock, the woods or a tent: round the ring to the first clear spot.)
+  if (i) { const z = zone(s.worldSeed); for (let j = 1; j < 9 && !standable(z, home); j++) { home.x = def.x + Math.sin(a + j * 0.7) * ring; home.z = def.z + Math.cos(a + j * 0.7) * ring; } if (!standable(z, home)) collide(s.worldSeed, home, ENEMIES[type].radius); }
+  const d = ENEMIES[type], level = campLevel(baseOf(s), s.bounty ? 0 : def.tier, !!d.poise), full = Math.round(d.hp * mobScale(level).hp), hp = c.swarm ? Math.min(OPENING.most, Math.ceil(full * OPENING.hp)) : full;
   const e: Enemy = { id: s.nextId++, type, level, camp: c.id, slot: k, home: { ...home }, pos: { ...home }, knock: { x: 0, z: 0 }, facing: r * 6.28,
-    hp, maxHp: hp, state: rising ? 'spawn' : lying && RISEN.includes(type) ? 'lying' : 'idle', t: rising ? CAMP.rise : 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 };
+    hp, maxHp: hp, state: rising ? 'spawn' : lying && RISEN.includes(type) ? 'lying' : 'idle', t: rising ? CAMP.rise : 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, ...(c.swarm ? { weak: true as const } : {}) };
   s.enemies.push(e);
   // Now and then one of them is a rare elite (RARE), decided already (rareFor) so the maps show it.
   if (c.rare?.slot === k && !i) {

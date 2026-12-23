@@ -96,3 +96,11 @@ describe('off hand', () => {
     expect(p.xp).toBe(1400); expect(parseProfile(JSON.stringify(p)).xp).toBe(1400);
   });
 });
+
+describe('the first damage over time at level 2 (Steve 2026-12-23)', () => {
+  it('a character from before keeps the rank they had bought, by its level, once only', () => {
+    const p = parseProfile(JSON.stringify({ cls: 'mage', cap60: true, level: 21, xp: 0, trained: ['fireblast', 'ignite'], ranks: { fireblast: 3, ignite: 3 } }));
+    expect(p.ranks).toEqual({ fireblast: 3, ignite: 4 }); // (third at 20, as it was)
+    expect(parseProfile(JSON.stringify(p)).ranks).toEqual({ fireblast: 3, ignite: 4 });
+  });
+});
