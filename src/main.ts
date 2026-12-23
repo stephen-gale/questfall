@@ -10,11 +10,11 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
-import { MAX_LEVEL, abilityFigure, withRank, rankGain, MOB, con, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
+import { MAX_LEVEL, abilityFigure, withRank, rankGain, MOB, con, questLevel, type QuestDef, CLASS_TALENTS, TREE_NAMES, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { BONUSES, setCount } from './engine/sets';
 import { SETS, setOf, setTier, sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { fitCamps, fixCounts, boardAt, riftAt, riftOpen, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
+import { chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, riftAt, riftOpen, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { lookOf } from './engine/maps';
@@ -422,7 +422,7 @@ async function start() {
     const sprung = SPRUNG.includes(CLS);
     const range = own ? own.aim === 'self' ? own.radius || own.ground ? 'Around you' : 'On you' : own.range ? `${own.range} m range` : isRanged(CLS) ? `${RANGED.range} m range` : 'Melee range' : base === 'rend' && CLS === 'paladin' ? 'At your feet' : base === 'charge' ? `${CHARGE.range} m range` : base === 'thunderclap' || (base === 'trap' && sprung) ? 'Around you'
       : base === 'trap' ? 'At your feet' : isRanged(CLS) ? `${RANGED.range} m range` : 'Melee range';
-    const cd = own ? (own.cooldown ?? 0) * (own.rage < 0 ? isRanged(CLS) ? m.concCd / ABILITIES.concussive.cooldown : m.chargeCd / CHARGE.cooldown : 1) : base === 'charge' ? m.chargeCd : base === 'concussive' ? m.concCd : base === 'thunderclap' ? ABILITIES.thunderclap.cooldown : base === 'trap' ? ABILITIES.trap.cooldown : 0;
+    const cd = m.cooldown(id), held = m.charges(id);
     const A = ABILITIES;
     const detail: Partial<Record<AbilityId, string>> = {
       charge: id === 'hammerjustice' ? `Thrown at an enemy up to ${CHARGE.range} m away: a ${secs(m.chargeStun)} sec stun.` : `Rushes an enemy up to ${CHARGE.range} m away: a ${secs(m.chargeStun)} sec stun to all within ${CHARGE.splash} m, and starts your attacks.`,
@@ -449,7 +449,7 @@ async function start() {
       : nextAt !== undefined && nextAt <= state.level ? `<p class="need">Rank ${rank + 1} waiting at the ${CLASS_UI[CLS].trainer.name}</p>` : '';
     return `<div class="head"><div class="ic">${iconFor(id, m.weapon)}</div><div><h3>${NAMES[id]}</h3><small>${MY_POPS.includes(id) ? 'Ability · pops up when usable' : 'Ability'}${ranked && rank ? ` · Rank ${rank}` : ''}</small></div></div>`
       + `<div class="row"><span>${costLine}</span><span>${range}</span></div>`
-      + `<div class="row"><span>Instant</span><span>${cd ? `${+cd.toFixed(1)} sec cooldown` : ''}</span></div>`
+      + `<div class="row"><span>${held > 1 ? `${held} charges` : 'Instant'}</span><span>${cd ? `${+cd.toFixed(1)} sec cooldown` : ''}</span></div>`
       + `<p class="what">${LEARN_LINE[id] ?? ''}.</p>${(d => d ? `<p class="num">${d}</p>` : '')(own ? skillDetail(own, unit) : id === 'consecration' ? groundText(IDENTITY.ground, unit) : id === 'garrote' ? `${detail.rend} Each fresh one deepens it, up to ${IDENTITY.stacks} times.` : detail[base])}${dmgLine(id, at?.rank)}${learned}`;
   };
   const groundText = (g: GroundDef, unit: string) => [g.damage ? `${pc(g.damage)} of ${unit} to everything within ${g.radius} m, ${g.ticks} times over ${secs(g.ticks * g.every)} sec` : '', g.heal ? `${pc(g.heal)} of your health back each time you're within ${g.radius} m${g.damage ? '' : `, ${g.ticks} times over ${secs(g.ticks * g.every)} sec`}` : '', g.slow ? 'slowing them' : ''].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase()) + '.';
@@ -636,6 +636,8 @@ async function start() {
   controls.onFirstTouch = unlockAudio;
   controls.onHold = (name, el) => { if (state.phase === 'fight' && !paused) showTip(abilityTip(name === 'big' ? BIG : name as AbilityId), el); };
   controls.onHoldEnd = hideTip;
+  controls.fighting = () => state.phase === 'fight' && !paused && (state.player.auto || state.enemies.some(e => e.state === 'chase' || e.state === 'windup'));
+  controls.canGo = id => controls.fighting() && !whyNot(id);
   controls.enemyAt = (x, y) => view.enemyAt(x, y);
   /** The tap that opened a building's screen (the trainer, the market) also fires a click once it's lifted, on whatever
    *  the screen put under the finger: that click dropped, so nothing on it opens by itself (Steve 2026-12-20). */
@@ -799,8 +801,7 @@ async function start() {
     const sk = skillOf(id);
     if (sk?.pet || sk?.petNext) if (!state.pet || state.pet.state === 'down') return 'You have no pet.';
     if (sk?.aim === 'self' && !sk.damage && !sk.next && !(p.cds?.[id])) { if (sk.heal && p.hp >= p.maxHp) return 'You are at full health.'; if (sk.guard && (p.shield ?? 0) >= Math.round(p.maxHp * sk.guard)) return 'Your shield still holds.'; }
-    const cd = sk ? sk.rage < 0 ? p.chargeCd : p.cds?.[id] ?? 0 : base === 'charge' || base === 'concussive' ? p.chargeCd : base === 'thunderclap' ? p.clapCd : base === 'trap' ? p.trapCd : 0;
-    if (cd > 0 || p.gcd > 0) return 'Ability is not ready yet.';
+    if (!chargesLeft(p, m, id) || p.gcd > 0) return 'Ability is not ready yet.';
     if (p.rage < m.cost(id)) return `Not enough ${RES[barOf(CLS, state.style)].toLowerCase()}`;
     if (base === 'charge' && CLS !== 'paladin' && tgt && Math.hypot(tgt.pos.x - p.pos.x, tgt.pos.z - p.pos.z) < CHARGE.min) return 'Target too close.';
     if (!inRangeFor(state, id)) return tgt ? 'Out of range.' : 'You have no target.';
@@ -1553,6 +1554,7 @@ async function start() {
     if (!TREE.some(x => x.id === picked)) picked = TREE[0].id;
     show(`<h1>Talents</h1>
       <small class="hint">${free} point${free === 1 ? '' : 's'} to spend${spend || !free ? '' : ` at the ${TRAINER[profile.cls]} in your city`}</small>
+      <div class="tier heads">${TREE_NAMES[CLS].map(n => `<span>${n}</span>`).join('')}</div>
       <div class="tree">${tiers.map(tier => {
         // A row of three. A new ability (one rank) is framed in gold. What can't be had yet is greyed out.
         return `<div class="tier${tierOpen(t, tier, profile.cls) ? '' : ' locked'}">${[0, 1, 2].map(col => {
@@ -1725,9 +1727,9 @@ async function start() {
   const trainFilter = { avail: true, unavail: true, known: false };
   let trainFilterOpen = false;
   /** Whether the trainer has anything for you: an ability (or riding) your level's up to and you can afford, or a talent point to spend. */
-  /** The first skill to buy is waiting, and there's the money for it: the Hearthstone glows till it's bought (Steve
+  /** One of a new character's first skills (to level 6) is waiting, and there's the money for it: the Hearthstone glows till it's bought (Steve
    *  2026-12-23: a third move within minutes). */
-  const firstSkill = () => !!state.bounty && !profile.trained?.some(id => ABILITIES[id].level > 1) && toTrain({ ...profile, level: state.level }).some(id => trainPrice(id) <= (profile.gold ?? 0));
+  const firstSkill = () => !!state.bounty && newMove(state) && toTrain({ ...profile, level: state.level }).some(id => !profile.trained?.includes(id) && trainPrice(id) <= (profile.gold ?? 0));
   const trainWorthIt = () => {
     const gold = profile.gold ?? 0;
     if (pointsAt(profile.level) - spent(profile.talents) > 0) return true;
@@ -2140,7 +2142,7 @@ async function start() {
       tgtKey = k;
       tface.show(`${e.type}|${coatOf(e)}`, () => enemyFigure(e.type, coatOf(e)), idleClip(e.type));
       tgtName.textContent = e.rare ?? e.named ?? ENEMY_NAMES[e.type];
-      targetEl.classList.toggle('elite', e.camp === 0 || isBoss(e.type) || !!e.rare);
+      targetEl.classList.toggle('elite', e.camp === 0 || isBoss(e.type) || !!e.rare || !!e.lead);
       targetEl.classList.toggle('rare', !!e.rare); // (a rare elite: the dragon in silver)
     }
     tgtQuest.hidden = !questMob(state, e); // (one you need for a quest: the quest sword over its portrait's top left, as by its health bar)
@@ -2220,7 +2222,7 @@ async function start() {
     const near = state.phase !== 'fight' ? [] : state.enemies
       .filter(e => up(e) && (e === tgt || (platesAll() && Math.hypot(e.pos.x - me.x, e.pos.z - me.z) < PLATES.range)))
       .map(e => ({ e, d: e === tgt ? -1 : Math.hypot(e.pos.x - me.x, e.pos.z - me.z) })).sort((x, y) => x.d - y.d).slice(0, PLATES.most);
-    const bare = (e: State['enemies'][number]) => near.length > PLATES.named && e !== tgt && !e.rare && !e.named;
+    const bare = (e: State['enemies'][number]) => near.length > PLATES.named && e !== tgt && !e.rare && !e.named && !e.lead;
     const shown: { e: State['enemies'][number]; at: { x: number; y: number } }[] = [];
     // Stacked as WoW's: nearest (your target first) where it stands, each further one lifted clear of those placed.
     const placed: { x: number; t: number; b: number }[] = [];
@@ -2248,7 +2250,7 @@ async function start() {
         pl.key = k; pl.nm.textContent = name;
         pl.lv.className = `lv ${c}`; pl.lv.innerHTML = c === 'skull' ? gameIcon('skull') : String(e.level);
         pl.el.classList.toggle('neutral', PASSIVE.includes(e.type));
-        pl.el.classList.toggle('elite', !e.rare && (e.camp === 0 || isBoss(e.type))); pl.el.classList.toggle('rare', !!e.rare);
+        pl.el.classList.toggle('elite', !e.rare && (!!e.lead || e.camp === 0 || isBoss(e.type))); pl.el.classList.toggle('rare', !!e.rare);
         pl.el.classList.toggle('tgt', e === tgt);
       }
       pl.nm.hidden = bare(e);
@@ -2618,10 +2620,12 @@ async function start() {
       b.classList.toggle('hidden', !known || (MY_POPS.includes(id) && !usable));
       if (!known) continue;
       const sk = skillOf(id);
-      const cd = sk ? (sk.rage < 0 ? p.chargeCd : p.cds?.[id] ?? 0) / (sk.cooldown ?? 1) : base === 'charge' ? p.chargeCd / m0.chargeCd : base === 'thunderclap' ? p.clapCd / ABILITIES.thunderclap.cooldown : base === 'concussive' ? p.chargeCd / m0.concCd : 0;
+      const full = m0.cooldown(id), left = chargesLeft(p, m0, id), most = m0.charges(id);
+      const cd = left || !full ? 0 : cooling(p, id) / full - (most - 1); // (with a charge left it's ready)
+      if (most > 1) b.dataset.n = String(left);
+      else if (sk?.next || sk?.petNext) b.dataset.n = String((sk.next ? p.boost?.id === id ? p.boost.n : 0 : state.pet?.boost?.n) || ''); // (blows left of it)
       const gcd = GCD ? p.gcd / GCD : 0;
       b.style.setProperty('--cd', String(Math.max(cd, gcd)));
-      if (sk?.next || sk?.petNext) b.dataset.n = String((sk.next ? p.boost?.id === id ? p.boost.n : 0 : state.pet?.boost?.n) || ''); // (blows left of it)
       b.classList.toggle('cooling', cd > 0 || gcd > 0);
       // Lit only with the rage and an enemy in range. Else (Steve 2026-12-18): grey with nothing in range; red when what
       // you're targeting is in range but you're short of rage (energy, mana).

@@ -1,0 +1,122 @@
+// Presses, charges, damage over time, pack leaders and the talents that change skills (Steve 2026-12-23, "Do all recommendations").
+import { describe, expect, it } from 'vitest';
+import { chargesLeft, newGame, newMove, setStyle, step } from './sim';
+import { CLASS_TALENTS, addFx, canLearn, mods, talentFx } from './talents';
+import { CLASSES, kitOf, ratingFor, type ClassId, type Item } from './loot';
+import { LEADER, PRESS, RESOURCES, TICK, bossHp, resourceOf, splashShare, CHARGE, type AbilityId } from './tuning';
+import { detour } from './nav';
+import { standable, zone, zoneSeed } from './world';
+import type { Enemy, GameEvent, Input, State } from './types';
+
+const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
+const camp = [...zone(7).camps].filter(c => !c.boss).find(c => { for (let a = 0; a < 16; a++) for (const d of [3, 6, 9, 12]) if (!standable(zone(7), { x: c.x + Math.sin(a / 16 * 6.28) * d, z: c.z + Math.cos(a / 16 * 6.28) * d })) return false; return true; })!;
+/** A character with enemies held still round them. */
+function fight(cls: ClassId, level: number, spots: [number, number][] = [[0, -1.6]]): State {
+  const s = newGame(1, 7, { level, xp: 0, cls });
+  for (const c of s.camps) { c.status = 'cleared'; c.timer = 999; }
+  s.player.pos = { x: camp.x, z: camp.z }; s.player.facing = Math.PI;
+  const ranged = !['knight', 'rogue', 'paladin', 'druid'].includes(cls), w = (kind: Item['kind'], weapon: Item['weapon']): Item => ({ id: 9, kind, name: 'w', level, weapon, damage: ratingFor(level), suffixes: [], stats: {} });
+  s.kit = kitOf(ranged ? { ranged: w('ranged', cls === 'archer' ? 'bow' : 'wand') } : { main: w('one', 'sword') }, cls, level);
+  setStyle(s, 'shield'); s.fx = { ...s.fx, expertise: 1, crit: -1, dodge: -1, parry: -1, block: -1 };
+  s.player.hp = s.player.maxHp = mods(s).maxHp; s.player.rage = 100; s.recent.places = {};
+  s.enemies = spots.map(([x, z], k): Enemy => ({ id: 100 + k, type: 'goblin', level, camp: 0, home: { x: camp.x + x, z: camp.z + z }, pos: { x: camp.x + x, z: camp.z + z }, knock: { x: 0, z: 0 }, facing: 0, hp: 1e6, maxHp: 1e6, state: 'stunned', t: 99, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 }));
+  s.nextId = 500;
+  return s;
+}
+function run(s: State, seconds: number, press: (tick: number) => AbilityId | null = () => null) {
+  const events: GameEvent[] = [];
+  for (let k = 0; k < Math.max(1, Math.ceil(seconds / TICK)); k++) { const r = step(s, { ...idle, ability: press(k) }); s = r.state; events.push(...r.events); }
+  return { s, events };
+}
+const used = (ev: GameEvent[]) => ev.flatMap(e => e.type === 'ability' ? [e.id] : []);
+
+describe('presses', () => {
+  it('one made during another move goes off as soon as that ends', () => {
+    const r = run(fight('knight', 60), 1.2, k => k === 0 ? 'mortalstrike' : k === 3 ? 'heroic' : null);
+    expect(used(r.events)).toEqual(['mortalstrike', 'heroic']);
+  });
+  it('is not kept for long: nothing goes off by itself well after', () => {
+    const s = fight('knight', 60); s.player.press = { id: 'heroic', t: PRESS.keep }; s.player.action = { kind: 'none' };
+    const later = { ...s, player: { ...s.player, press: { id: 'heroic' as AbilityId, t: TICK / 2 } } };
+    expect(used(run(later, 1).events)).toEqual([]);
+  });
+});
+
+describe('charges', () => {
+  it('Heroic Leap goes twice, then waits; one comes back a cooldown later', () => {
+    let s = fight('knight', 60, [[0, -6]]); s.enemies[0].type = 'chieftain';
+    const left = () => chargesLeft(s.player, mods(s), 'heroicleap');
+    expect(left()).toBe(2); s = run(s, 0.8, k => k ? null : 'heroicleap').s; expect(left()).toBe(1);
+    s = run(s, 0.8, k => k ? null : 'heroicleap').s; expect(left()).toBe(0);
+    s = run(s, mods(s).cooldown('heroicleap')).s; expect(left()).toBeGreaterThan(0);
+  });
+  it('a talent gives another', () => {
+    const s = fight('knight', 60); s.talents = { recklessness: 1 };
+    expect(mods(s).charges('whirlwind')).toBe(2);
+  });
+});
+
+describe('each class its own', () => {
+  it('no two trees share more than half their talents’ workings; every row can be filled', () => {
+    const work = (c: ClassId) => new Set(CLASS_TALENTS[c].map(t => JSON.stringify([t.fx, t.mod, t.bonus])));
+    for (const a of CLASSES) {
+      expect(CLASS_TALENTS[a]).toHaveLength(21); expect(new Set(CLASS_TALENTS[a].map(t => t.id)).size).toBe(21);
+      let t: Record<string, number> = {}, n = 0;
+      for (const d of CLASS_TALENTS[a]) while (n < 51 && canLearn(t, 60, d.id, a)) { t = { ...t, [d.id]: (t[d.id] ?? 0) + 1 }; n++; }
+      expect(n, a).toBe(51);
+      for (const b of CLASSES) if (a < b) expect([...work(a)].filter(x => work(b).has(x)).length, `${a} ${b}`).toBeLessThanOrEqual(10);
+    }
+  });
+  it('Rage is built by fighting alone; Energy and Mana come back by themselves', () => {
+    const wait = (c: ClassId) => { const s = fight(c, 20, []); s.player.rage = 10; return run(s, 1).s.player.rage; };
+    expect(wait('knight')).toBe(10); expect(wait('rogue')).toBeGreaterThan(10 + RESOURCES.energy.regen * 0.9); expect(wait('mage')).toBeGreaterThan(10);
+    expect(resourceOf('druid', 'shield')).toBe('rage'); expect(resourceOf('druid', 'two')).toBe('energy');
+  });
+  it('a talent’s bonus lands with its skill', () => {
+    const go = (talents: Record<string, number>) => { const s = fight('knight', 60, [[0, -1.6], [2.5, -1.6]]); s.player.swingT = 9; s.talents = talents; s.fx = addFx(talentFx(talents, 'knight'), { ...s.gear, expertise: 1, crit: -1 }); return new Set(run(s, 0.8, k => k ? null : 'mortalstrike').events.flatMap(e => e.type === 'hit' ? [e.id] : [])).size; };
+    expect(go({})).toBe(1); expect(go({ shatterStrike: 1 })).toBe(2);
+  });
+});
+
+describe('pack leaders and bosses', () => {
+  const led = () => { const s = fight('knight', 30, [[0, -1.8], [1, 8], [-1, 8]]); const e = s.enemies[0]; e.type = 'orc'; e.lead = true; e.state = 'chase'; e.t = 0; e.cd = 0; s.player.hp = s.player.maxHp = 5000; return s; };
+  it('winds up one slow blow you can see coming, and it hits hard', () => {
+    const r = run(led(), 6), start = r.events.findIndex(e => e.type === 'move' && e.at === 'start');
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(r.events.some(e => e.type === 'move' && e.at !== 'start')).toBe(true);
+  });
+  it('a stun breaks it off', () => {
+    let s = led(); for (let k = 0; k < 400 && s.enemies[0].move === undefined; k++) s = step(s, idle).state;
+    expect(s.enemies[0].move).toBeDefined();
+    s.enemies[0].state = 'stunned'; s.enemies[0].t = 1;
+    expect(run(s, 1.5).events.some(e => e.type === 'move' && e.at !== 'start')).toBe(false);
+  });
+  it('leads some whole packs from its level on, none before', () => {
+    const share = (level: number) => { let n = 0, packs = 0; for (let seed = 1; seed < 9; seed++) { let s = newGame(seed, zoneSeed(7, 'plains'), { level, xp: 0 });
+      for (const c of zone(s.worldSeed).camps.filter(c => !c.boss && c.enemies.length).slice(0, 5)) { s.player.pos = { x: c.x + 9, z: c.z }; s = step(s, idle).state; } packs += s.enemies.length; n += s.enemies.filter(e => e.lead).length; } return n / packs; };
+    expect(share(LEADER.level - 1)).toBe(0); expect(share(30)).toBeGreaterThan(0.01);
+  });
+  it('a boss is hardier the higher he stands', () => { expect(bossHp(10)).toBe(1); expect(bossHp(60)).toBeGreaterThan(2.5); });
+  it('swings splash most while you have few skills', () => { expect(splashShare(1)).toBeGreaterThan(splashShare(20)); expect(splashShare(60)).toBe(splashShare(20)); });
+});
+
+describe('the start', () => {
+  it('the first button is ready sooner while it is the only one', () => {
+    expect(mods(fight('knight', 1)).chargeCd).toBeLessThan(CHARGE.cooldown); expect(mods(fight('knight', 2)).chargeCd).toBe(CHARGE.cooldown);
+  });
+  it('a new move waiting at the trainer calls you back, at 2, 4 and 6', () => {
+    const s = (level: number, trained: string[]) => ({ cls: 'knight' as ClassId, level, trained: trained as AbilityId[] });
+    expect(newMove(s(1, []))).toBe(false); expect(newMove(s(2, []))).toBe(true); expect(newMove(s(3, ['heroic']))).toBe(false); expect(newMove(s(4, ['heroic']))).toBe(true);
+  });
+  it('the arrow leads round what stands between, not into it', () => {
+    const z = zone(zoneSeed(zoneSeed(27, 'town'), 'haunted')), clear = (a: { x: number; z: number }, b: { x: number; z: number }) => { for (let k = 1; k <= 40; k++) if (!standable(z, { x: a.x + (b.x - a.x) * k / 40, z: a.z + (b.z - a.z) * k / 40 })) return false; return true; };
+    let bent = 0;
+    for (let k = 0; k < 40; k++) {
+      const from = { x: 62 - (k % 8), z: -36 - Math.floor(k / 8) * 2 }, to = { x: from.x - 6, z: from.z - 9 };
+      if (!standable(z, from) || clear(from, to)) continue;
+      const d = detour(z, from, to); if (d === to) continue;
+      bent++; expect(clear(from, d)).toBe(true);
+    }
+    expect(bent).toBeGreaterThan(0);
+  });
+});

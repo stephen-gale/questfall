@@ -4,7 +4,7 @@
 // In the forest, anything in a chunk can walk straight to any path point in that chunk (ridges and the areas' walls
 // only run along chunk borders), and the paths join the chunks; inside an area, the way is a walk over its open cells,
 // and its passages join it to the trails that end at its mouths.
-import { CELL, CHUNKS, WORLD, dungeonAt, type Cave, type Zone } from './world';
+import { CELL, CHUNKS, WORLD, dungeonAt, standable, type Cave, type Zone } from './world';
 import type { Vec } from './types';
 
 interface Graph { pts: Vec[]; adj: [number, number][][]; byChunk: Map<string, number[]>; ends: Map<Cave, number[]> }
@@ -145,4 +145,28 @@ export function along(from: Vec, way: Vec[], ahead: number): Vec {
     left -= d; at = p;
   }
   return at;
+}
+
+/** Whether you can walk straight from one point to another. */
+const clear = (z: Zone, a: Vec, b: Vec) => { const n = Math.ceil(dist(a, b) / 0.5); for (let k = 1; k <= n; k++) if (!standable(z, { x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n })) return false; return true; };
+/** Where to head for `to`: itself if the way is open, else the furthest point in plain sight on the shortest way round
+ *  what's between (a lake's corner, a cliff). So the arrow never points into a wall. */
+export function detour(z: Zone, from: Vec, to: Vec): Vec {
+  if (clear(z, from, to)) return to;
+  const STEP = 1.5, R = 22, W = R * 2 + 1, at = (k: number): Vec => ({ x: from.x + (k % W - R) * STEP, z: from.z + (Math.floor(k / W) - R) * STEP });
+  const start = R * W + R, prev = new Int32Array(W * W).fill(-2), todo = [start];
+  prev[start] = -1;
+  let best = start;
+  for (let i = 0; i < todo.length; i++) {
+    const k = todo[i];
+    if (dist(at(k), to) < dist(at(best), to)) best = k;
+    if (dist(at(k), to) < STEP) break;
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const x = k % W + dx, y = Math.floor(k / W) + dz, n = y * W + x;
+      if (x < 0 || y < 0 || x >= W || y >= W || prev[n] !== -2 || !standable(z, at(n))) continue;
+      prev[n] = k; todo.push(n);
+    }
+  }
+  for (let k = best; k >= 0 && k !== start; k = prev[k]) if (clear(z, from, at(k))) return at(k);
+  return to;
 }

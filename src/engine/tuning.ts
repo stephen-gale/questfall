@@ -162,7 +162,7 @@ export const PLAYER = {
 export const AIM_RANGE = 4.5;
 
 export const CHARGE = {
-  cooldown: 5,
+  cooldown: 4, first: 0.6, // (first: at level 1, with nothing else to press, × this: Steve's new players)
   range: 14, // finds a target this far away
   min: 0, // and no nearer
   speed: 24,
@@ -340,8 +340,8 @@ export const TRAINED = (cls: keyof typeof CLASS_ABILITIES): AbilityId[] => [...C
 export const ABILITIES = {
   heroic: { name: 'Heroic Strike', level: 2, rank2: 8, rage: 15, bonus: 0.9 }, // + this many swings' damage
   charge: { name: 'Charge', level: 1, rage: -15 }, // gives rage (the resource builder, from level 1)
-  cleave: { name: 'Cleave', level: 8, rage: 20, bonus: 0.4, targets: 2, radius: 2.6 }, // the swing hits this many, each + bonus
-  rend: { name: 'Rend', level: 4, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // a bleed: each tick
+  cleave: { name: 'Cleave', level: 8, rage: 20, bonus: 0.4, targets: 4, radius: 2.8 }, // the swing hits this many, each + bonus
+  rend: { name: 'Rend', level: 4, rage: 10, ticks: 4, every: 1, damage: 0.4 }, // a bleed: each tick
   sunder: { name: 'Sunder Armour', level: 14, rage: 0, bonus: 0.15, time: 20 }, // a passive: Heroic Strike's target takes +bonus damage for `time` seconds
   overpower: { name: 'Overpower', level: 12, rage: 0, damage: 1.6, crit: 0.25 }, // after a target dodges or parries
   thunderclap: { name: 'Thunder Clap', level: 6, rage: 20, cooldown: 4, radius: 5, damage: 0.9, slow: 10 }, // slow: seconds of slowed attacks
@@ -349,9 +349,9 @@ export const ABILITIES = {
   // The Archer's (Focus for rage): all ranged (no melee moves or weapons). Shots are instant (no stopping), at her target
   // anywhere in Auto Shot's range; each `damage` is in normal shots (an ability's unit).
   arcane: { name: 'Arcane Shot', level: 2, rank2: 8, rage: 15, bonus: 0.9 }, // on her next Auto Shot (as Heroic Strike): + this many units
-  concussive: { name: 'Concussive Shot', level: 1, rage: -15, damage: 0.3, daze: 4, cooldown: 5 }, // as Charge: gives Focus, a light shot slowing everything the target does for `daze` s
+  concussive: { name: 'Concussive Shot', level: 1, rage: -15, damage: 0.3, daze: 4, cooldown: 4 }, // as Charge: gives Focus, a light shot slowing everything the target does for `daze` s
   multishot: { name: 'Multi-Shot', level: 16, rage: 20, share: 0.8, targets: 5, radius: 7 }, // on her next Auto Shot (as Cleave): an arrow each at her target and the nearest others round it, each `share` of the shot
-  sting: { name: 'Poison Sting', level: 4, rage: 10, ticks: 3, every: 3, damage: 0.4 }, // poison: each tick (as Rend)
+  sting: { name: 'Poison Sting', level: 4, rage: 10, ticks: 4, every: 1, damage: 0.4 }, // poison: each tick (as Rend)
   mark: { name: "Hunter's Mark", level: 14, rage: 0, bonus: 0.15, time: 20 }, // a passive, as Sunder Armour: Arcane Shot's target takes +bonus for `time` s
   pet: { name: 'Tame Beast', level: 10, rage: 0 }, // a passive: her pet (PET), tamed at the stable master in the city
   pierce: { name: 'Piercing Shots', level: 18, rage: 0, share: 0.5 }, // (the Mage's Wand Specialization works as it) a passive (as two-handed's splash): Auto Shot's arrow carries on into the next enemy for `share`
@@ -450,7 +450,7 @@ export const HAMMER = { speed: 24, recover: 0.35 };
 /** Out of a fight the Rogue is stealthed: camps notice her only this close (a share of CAMP.aggro). */
 export const STEALTH = 0.5;
 export const NORMAL_SWING = 43;
-export const ABILITY_SCALE: Record<Style, number> = { shield: 1, two: 1.3, dual: 0.85 };
+export const ABILITY_SCALE: Record<Style, number> = { shield: 1.3, two: 1.65, dual: 1.15 };
 /** The global cooldown: seconds after an instant ability before another. */
 export const GCD = 0; // (none, as Diablo's (Steve 2026-12-20): only each ability's own cooldown and resource; was 0.5, WoW's 1.2)
 /** An instant ability's animation (Rend, Overpower, Execute): the hit after `windup`. */
@@ -505,7 +505,22 @@ export const LEVEL_GAP = {
  *  hand half), every blow that lands on you (blocked too) `hit` and `taken` × the share of your health it took, and
  *  Charge gives its own; abilities spend it. It never drains (no time pressure: docs/design.md). (Steve 2026-12-21: it
  *  should go up after auto attacks and being hit: swing 3.2 → 5, `hit` new, so a pack's blows feed it.) */
-export const RAGE = { max: 100, swing: 5, taken: 40, hit: 2 };
+/** How each class's bar fills (Steve 2026-12-23, the review's "each class its own resource"). **Rage** comes only from
+ *  fighting and keeps. **Energy** and **Focus** come back fast by themselves, **Mana** slowly in a fight and quickly out of
+ *  one, so you go in full. `regen`: a second in a fight; `calm`: a second out of one; `fight`: the share of RAGE's gains
+ *  from swings landed and blows taken. */
+export type Resource = 'rage' | 'focus' | 'mana' | 'energy';
+export const RESOURCES: Record<Resource, { regen: number; calm: number; fight: number }> = {
+  rage: { regen: 0, calm: 0, fight: 1 },
+  energy: { regen: 7, calm: 25, fight: 0.3 },
+  focus: { regen: 5, calm: 20, fight: 0.5 },
+  mana: { regen: 6, calm: 15, fight: 0.5 },
+};
+export const resourceOf = (cls: ClassKey | undefined, style: Style): Resource => cls === 'rogue' || (cls === 'druid' && style === 'two') ? 'energy' : cls === 'archer' ? 'focus' : !cls || cls === 'knight' || cls === 'druid' ? 'rage' : 'mana';
+/** A press made while a move is still on its way is kept this long, s, and goes off as soon as it can: `after` s past the
+ *  blow before it landing. */
+export const PRESS = { keep: 0.6, after: 0.08 };
+export const RAGE = { max: 100, swing: 6.5, taken: 40, hit: 2 };
 
 /** Thunderclap, the rage ability: slam the ground, hitting and stunning everything around you (the Chieftain only
  *  takes the damage). */
@@ -1123,7 +1138,7 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = { ...MOBS, ...Object.fromEnt
  *  (`reach` further) for `share` of it; each kill gives back `heal` of your health; `gcd` is the global cooldown; a body by you gives up what's in it `loot` s
  *  after it falls (no Loot button). A kill drops a health globe by `globe` (at most `globeMax` lying about); walked within
  *  `globeReach` it heals `globeHeal` of your health. */
-export const ARPG = { pack: [[1, 3], [10, 4], [20, 5], [35, 6]] as [number, number][], ease: 0.5, hp: 0.45, damage: 0.55, xp: 4, kill: 2.5, swing: 0.6, splash: 6, share: 0.7, reach: 0.6, heal: 0.03, gcd: 0, loot: 0.5, lie: 2.3, // (lie: s from a green or better leaving a mob till it can be picked up: 1.25 in the air, the rest on the ground, its light seen (Steve 2026-12-20) and its name read)
+export const ARPG = { pack: [[1, 3], [10, 4], [20, 5], [35, 6]] as [number, number][], ease: 0.5, hp: 0.45, damage: 0.55, xp: 4, kill: 2.5, swing: 0.6, splash: 6, share: 0.35, early: 0.6, reach: 0.6, heal: 0.03, gcd: 0, loot: 0.5, lie: 2.3, // (lie: s from a green or better leaving a mob till it can be picked up: 1.25 in the air, the rest on the ground, its light seen (Steve 2026-12-20) and its name read)
  
   globe: 0.12, globeHeal: 0.2, globeReach: 1.8, globeMax: 12,
   /** Moves for packs (Steve 2026-12-20, "do all, as long as classes stay balanced and consistent"). `dot`: every class's
@@ -1133,7 +1148,7 @@ export const ARPG = { pack: [[1, 3], [10, 4], [20, 5], [35, 6]] as [number, numb
    *  their Improved talents (the other Multi-Shot twins: ABILITIES.multishot.targets). `burst`: an Auto Shot or wand bolt also hits the `targets` nearest others within
    *  `radius` m of where it lands for `share` (ranged's answer to the swings' `splash`). `control`: Frost Trap, Frost
    *  Nova, Psychic Scream, Howl of Terror and Earthbind Totem deal this many shots' damage to all they catch. */
-  dot: { spread: 2, radius: 6, ground: 4 }, area: 5, areaTalent: 1, burst: { targets: 6, radius: 3, share: 0.7 }, control: 0.5,
+  dot: { spread: 2, radius: 6, ground: 4 }, area: 5, areaTalent: 1, burst: { targets: 6, radius: 3 }, control: 0.5,
   /** Rain of Fire's fireballs (Steve 2026-12-23): the target's lands `first` s after the cast, each further enemy's `step` s
    *  after the last, none later than `last`. */
   rain: { first: 0.4, step: 0.06, last: 0.8 } };
@@ -1142,6 +1157,15 @@ export const ARPG = { pack: [[1, 3], [10, 4], [20, 5], [35, 6]] as [number, numb
  *  till their first hand-in at level 1 the board offers only quests on mobs that come in packs, and the nearest of them
  *  as they land is a swarm of `pack`, each with `hp` of its health (`most` at the most) and dealing `damage` of its damage (`blow` at
  *  the most), whatever kind it is; the packs within `clear` m come only `later` s after. There till they've killed one of it. The last of it to fall drops the copper for their second move (`coin`, MONEY.train at level 2). */
+/** What an auto attack does to the others it catches, as a share of the blow: a good deal at first, with few skills to
+ *  use, less by level 20, when hitting a crowd is what your skills are for (Steve 2026-12-23). */
+export const splashShare = (level: number) => ARPG.early + (ARPG.share - ARPG.early) * Math.max(0, Math.min(1, (level - 5) / 15));
+/** A pack's leader (Steve 2026-12-23): from `level`, this share of whole packs of three or more is led by a tougher one,
+ *  `hp` times as hardy and worth `xp` times as much. Now and then he winds up one great blow (LEADER_MOVES, guardians.ts),
+ *  a cast you can see: stun or interrupt him, take it on a shield, step out of the ring, or bear it. */
+export const LEADER = { level: 8, chance: 0.3, hp: 2.6, xp: 2, size: 1.14, first: 1.5 };
+/** A boss's health beside its base, growing past level 10 so he's a fight at every level. */
+export const bossHp = (level: number) => 1 + Math.max(0, level - 10) * 0.045;
 export const OPENING = { pack: 10, hp: 0.5, most: 32, damage: 0.35, blow: 3, coin: 10, clear: 20, later: 180 };
 
 /** Which flight a zone's dragonspawn are of, as WoW's (their colours, and the bolt the casters throw); the green where it isn't said. */

@@ -53,10 +53,10 @@ describe('the class sets', () => {
     expect(setCount(all, 'shield')).toBe(8); expect(setCount(all, 'two')).toBe(7);
     expect(setCount(kitOf(wear('paladin', 6), 'knight', 60), 'shield')).toBe(0);
   });
-  it('change skills a class’s suggested buttons use at 60: at 3 and 6 pieces the first set, at 2, 4 and 6 the bigger', () => {
+  it('change skills the class’s suggested sets take from: at 3 and 6 pieces the first set, at 2, 4 and 6 the bigger', () => {
     for (const cls of CLASSES) for (const tier of [0, 1] as const) {
       expect(BONUSES[tier][cls].map(b => b.at)).toEqual(tier ? [2, 4, 6] : [3, 6]);
-      for (const b of BONUSES[tier][cls]) { expect(CLASS_ABILITIES[cls], b.skill).toContain(b.skill); expect([SUGGESTED[cls].big, ...SUGGESTED[cls].slots.slice(0, 5)], `${cls} ${b.skill}`).toContain(b.skill); expect(b.line).toContain(ABILITIES[b.skill].name); }
+      for (const b of BONUSES[tier][cls]) { expect(CLASS_ABILITIES[cls], b.skill).toContain(b.skill); expect([SUGGESTED[cls].big, ...SUGGESTED[cls].slots], `${cls} ${b.skill}`).toContain(b.skill); expect(b.line).toContain(ABILITIES[b.skill].name); }
     }
   });
   for (const tier of [0, 1] as const) for (const cls of CLASSES) for (const b of BONUSES[tier][cls]) it(`${cls} ${b.at}: ${b.line}`, () => {

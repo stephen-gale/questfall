@@ -3,7 +3,8 @@
 // your thumb); swiping left or right above him turns the camera round him instead (he stays put): swipe right and the
 // view turns right (not dragged like a map, Steve 2026-12-18). The ability buttons are taps
 // (they go off as the thumb lifts); holding one (or Charge, without dragging) for HOLD_MS shows its tooltip instead, gone
-// as the thumb lifts, with nothing used. The next and previous target buttons act as they're touched. Keyboard for
+// as the thumb lifts, with nothing used. In a fight (Steve 2026-12-23) they go off as they're touched and go again as they're
+// ready while held, the big button too if the thumb stays put on it; no tooltips then. The next and previous target buttons act as they're touched. Keyboard for
 // testing on a computer (WASD move, J attack, 1–7 the abilities in ABILITY_IDS order, O the style button, Tab and
 // Shift+Tab the next and previous target, Num Lock auto-run). Auto-run (its own button, as WoW's Num Lock): on, he runs
 // on the way the camera looks till it's tapped off (or the big button's double-tapped), you drag the big button, or the
@@ -61,9 +62,13 @@ export class Controls {
   get lookingNow() { return this.looking; }
   private looking = false; private lookX = 0;
   // Strike's wheel: 'pending' until the thumb either lifts (a tap), stays put (a held combo) or drags (walking).
-  private wheel: { id: number; x: number; y: number; t: number; mode: 'pending' | 'tip' | 'move' } | null = null;
+  private wheel: { id: number; x: number; y: number; t: number; mode: 'pending' | 'tip' | 'again' | 'move' } | null = null;
   /** Holding a button: its timer till the tooltip shows, and whether it has. */
   private holdTimer = 0; private tipShown = false;
+  /** Whether you're in a fight (buttons act as they're touched, and repeat held), and whether a move could go now. */
+  fighting: () => boolean = () => false;
+  canGo: (id: AbilityId) => boolean = () => false;
+  private holding: { id: AbilityId; by: number } | null = null;
   /** Show a button's tooltip (held: `big` is Charge's, else the ability's id), and hide it. */
   onHold: (name: string, el: HTMLElement) => void = () => {};
   onHoldEnd: () => void = () => {};
@@ -98,14 +103,16 @@ export class Controls {
         el.setPointerCapture(e.pointerId);
         el.classList.add('down');
         if (name === 'next' || name === 'prev') { this.cycle = name === 'next' ? 1 : -1; return; } // (at once, no tooltip)
+        if (name !== 'style' && this.fighting()) { this.ability = name; this.holding = { id: name, by: e.pointerId }; return; }
         this.startHold(name, el);
       };
       // Lifted before the tooltip showed: a tap, so it goes off (a cancelled touch or a held one doesn't).
       const up = (tap: boolean) => {
         if (!el.classList.contains('down')) return;
         el.classList.remove('down');
-        const held = this.endHold();
-        if (tap && !held && name !== 'next' && name !== 'prev') { if (name === 'style') this.pressed.style = true; else this.ability = name; }
+        const held = this.endHold(), used = this.holding?.id === name;
+        if (used) this.holding = null;
+        if (tap && !held && !used && name !== 'next' && name !== 'prev') { if (name === 'style') this.pressed.style = true; else this.ability = name; }
       };
       el.addEventListener('pointerdown', down);
       el.addEventListener('pointerup', () => up(true));
@@ -204,7 +211,7 @@ export class Controls {
       el.classList.add('down');
       this.wheel = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), mode: 'pending' };
       const w = this.wheel;
-      this.startHold('big', el, () => { if (this.wheel === w && w.mode === 'pending') { w.mode = 'tip'; return true; } return false; });
+      this.startHold('big', el, () => { if (this.wheel !== w || w.mode !== 'pending') return false; w.mode = this.fighting() ? 'again' : 'tip'; return w.mode === 'tip'; });
     });
     el.addEventListener('pointermove', e => {
       const w = this.wheel;
@@ -323,7 +330,7 @@ export class Controls {
    *  to the background, so no lift or key-up will come). */
   private releaseAll() {
     this.keys.clear(); this.held.strike = false; this.release(); this.setAutoRun(false);
-    this.wheel = null; this.wheelMove = { x: 0, z: 0 }; this.endHold(); this.releasePad(); this.arrowTouch.clear(); this.lightArrows();
+    this.wheel = null; this.holding = null; this.wheelMove = { x: 0, z: 0 }; this.endHold(); this.releasePad(); this.arrowTouch.clear(); this.lightArrows();
     document.querySelectorAll('#buttons .down, #buttons .steer').forEach(el => el.classList.remove('down', 'steer'));
   }
 
@@ -343,6 +350,8 @@ export class Controls {
     // Auto-run, with no push of your own: straight up the screen, the way the camera looks.
     this.autoMoving = this.autoRun && x === 0 && z === 0;
     if (this.autoMoving) z = -1;
+    const again = this.holding?.id ?? (this.wheel?.mode === 'again' ? this.big : null);
+    if (!this.ability && again && this.canGo(again)) this.ability = again; // (held: again as soon as it's ready)
     const input: Input = {
       move: { x, z },
       strike: this.pressed.strike,
