@@ -59,7 +59,7 @@ const MARK: Record<MarkKind, { r: number; back: number; mobs: EnemyType[]; wet?:
   mill: { r: 13, back: 7, mobs: ['woodbandit', 'banditmage', 'footpad', 'shadowmage'] },
   tower: { r: 11, back: 6.5, mobs: ['ogre', 'ogremage'] },
   stones: { r: 11, back: 0, mobs: ['wolf'] },
-  dragon: { r: 13, back: 10, mobs: ['drake', 'drakonid', 'drakonidcaster', 'whelp', 'blackwhelp', 'blackdrake', 'blackdrakonid', 'blackflamecaller'] },
+  dragon: { r: 13, back: 10, mobs: ['dragonspawn', 'wyrmkin', 'scalebane', 'drake', 'drakonid', 'drakonidcaster', 'whelp', 'blackwhelp', 'blackdrake', 'blackdrakonid', 'blackflamecaller'] },
   forge: { r: 8, back: 6.5, mobs: ['ironguard', 'firebinder'] },
   wreck: { r: 12, back: 9, mobs: ['buccaneer', 'magus', 'crab'] }, // (the Redwake's since the old pirates went, 2026-12-17)
   chapel: { r: 11, back: 8.5, mobs: ['gravewarden', 'plaguebrewer', 'deathstalker'] }, // (the Deathless keep it since the ghosts went, 2026-12-17)

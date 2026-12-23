@@ -61,7 +61,7 @@ export const NODE = { scout: 12, reach: 3.2, alarm: 16, spare: 2, gap: 3.5, ring
 export const WANTED = { levels: 1, hp: 2.4, damage: 1.25, size: 1.1 };
 /** Rare elites (Steve, 2026-12-15): a camp waking has `chance` of one of its mobs (not a boss or his guards, nor a
  *  passive beast) being a rare: its own name, `levels` above the rest, `hp` × the health and `damage` × the blows,
- *  drawn `size` × bigger, a silver winged frame; it always drops a blue, and at level 30 is likelier to drop an epic (EPIC.rare). */
+ *  drawn `size` × bigger, a silver winged frame; it always drops a blue (or the odd epic), and at level 60 is likelier to drop a piece of your epic set (EPIC.rare). */
 export const RARE = { chance: 0.05, levels: 1, hp: 3, damage: 1.35, size: 1.2,
   names: ['Gorefang', 'Old Vicejaw', 'Ashmaw', 'Gnarlhide', 'Bloodscar', 'Thornclaw', 'Grimtusk', 'Mournhowl', 'Sludgeback', 'Ironjaw', 'Duskreaver', 'Rotbelly',
     'Scarhide', 'Blackmaw', 'Stonegrip', 'Venomspite', 'Ragehorn', 'Hollowgaze', 'Frostmane', 'Cinderjaw', 'Mirescale', 'Bonegnaw', 'Skullsplitter', 'Nightfang'] };
@@ -85,6 +85,8 @@ export const PASS = { edge: 0, half: 7 };
  *  takes to climb and come down (m; for the drawing: the engine is flat). */
 export const FLIGHT = { speed: 34, past: 30, alt: 26, climb: 70 };
 
+/** The highest level, for characters, mobs and gear alike. */
+export const MAX_LEVEL = 60;
 /** Levels go to 60 as WoW's (Steve 2026-12-17, the zones at WoW's own levels): everything that grows with level grows at
  *  the pace it did when the cap was 30, so level 60 is as strong as 30 was and every two levels are one of then
  *  (`pace`: 1 at level 1, 30 at 60). Ability, style and other unlock levels were moved to 2L − 2 (Rend 6 → 10), but
@@ -515,7 +517,7 @@ export const RAGE_ABILITIES: RageAbility[] = ['thunderclap'];
  * level meant for its run level (your level's power keeps pace with the run levels: talents.ts levelPower); one- and
  * two-hit kills are for going back to lower runs. The Chieftain and his guards have twice their old health, and the
  * big hits (Charge, Overpower, Thunderclap, Whirlwind) were raised to match. */
-export type EnemyType = GuardianId | 'sailback' | 'deadfurbolg' | 'frostsaber' | 'blackflamecaller' | 'blackdrakonid' | 'blackdrake' | 'blackwhelp' | 'shadowmage' | 'footpad' | 'jadeooze' | 'fencreeper' | 'plaguehound' | 'trogg' | 'troggcaster' | 'grub' | 'grubdevourer' | 'abomination' | 'abomspewer' | 'imp' | 'infernal' | 'imp' | 'plaguebear' | 'plagueboar' | 'pactwarlock' | 'pactenforcer' | 'chimaera' | 'treant' | 'treantcaster' | 'faerie' | 'shredder' | 'pterrordax' | 'owl' | 'chimaera' | 'nightwing' | 'windserpent' | 'skycoil' | 'deathstalker' | 'vulture' | 'roc' | 'goblincaster' | 'gravewarden' | 'plaguebrewer' | 'necromancer' | 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' | 'skelmage' | 'guard' | 'wolf' | 'hobgoblin' | 'rat' | 'spider' | 'spiderlurker' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'thornhulk' | 'prickling' | 'woodbandit' | 'banditmage' | 'ogre' | 'ogremage' | 'bat'
+export type EnemyType = GuardianId | 'dragonspawn' | 'wyrmkin' | 'scalebane' | 'sailback' | 'deadfurbolg' | 'frostsaber' | 'blackflamecaller' | 'blackdrakonid' | 'blackdrake' | 'blackwhelp' | 'shadowmage' | 'footpad' | 'jadeooze' | 'fencreeper' | 'plaguehound' | 'trogg' | 'troggcaster' | 'grub' | 'grubdevourer' | 'abomination' | 'abomspewer' | 'imp' | 'infernal' | 'imp' | 'plaguebear' | 'plagueboar' | 'pactwarlock' | 'pactenforcer' | 'chimaera' | 'treant' | 'treantcaster' | 'faerie' | 'shredder' | 'pterrordax' | 'owl' | 'chimaera' | 'nightwing' | 'windserpent' | 'skycoil' | 'deathstalker' | 'vulture' | 'roc' | 'goblincaster' | 'gravewarden' | 'plaguebrewer' | 'necromancer' | 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' | 'skelmage' | 'guard' | 'wolf' | 'hobgoblin' | 'rat' | 'spider' | 'spiderlurker' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'thornhulk' | 'prickling' | 'woodbandit' | 'banditmage' | 'ogre' | 'ogremage' | 'bat'
   | 'snowling' | 'canyonwolf' | 'silvermane' | 'boar' | 'raider' | 'yeti' | 'sporeking' | 'lich' | 'bogtyrant' | 'sandreaver' | 'rimefiend'
   | 'orc' | 'stag' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'tarooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith'
   | 'whelp' | 'drake' | 'golemling' | 'golem' | 'witch' | 'bull' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'wyrm' | 'hag' | 'thunderhoof' | 'witchdoctor'
@@ -937,6 +939,12 @@ const MOBS: Record<Exclude<EnemyType, GuardianId>, EnemyDef> = {
   // a two-handed maul brought down hard (the two-handed chop) that can't be stopped.
   gnollbrute: { hp: 280, radius: 0.55, speed: 3.0, windup: 1.15, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.0, damage: 19, arc: 1.8, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.3, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   drakonid: { hp: 300, radius: 0.6, speed: 2.9, windup: 1.15, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.2, damage: 19, arc: 2.0, poise: true, knockScale: 0.4, spawn: 0.6, hurt: 0.3, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
+  // The dragonspawn (scripts/blender/dragonspawn.py: three forms on one four-legged body, in their flight's colours by zone,
+  // FLIGHTS): the scimitar-armed warrior, the hooded caster, who keeps back and throws his flight's bolts, and the plated
+  // scalebane, slow and heavy.
+  dragonspawn: { hp: 240, radius: 0.85, speed: 3.4, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 2.4, damage: 17, arc: 1.7, poise: true, knockScale: 0.45, spawn: 0.6, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.15, clipImpact: 0.5, clipTo: 1.0 },
+  wyrmkin: { hp: 160, radius: 0.8, speed: 3.2, windup: 1.1, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 17, arc: 1, poise: false, knockScale: 0.6, spawn: 0.6, hurt: 0.35, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 9, range: 9 } },
+  scalebane: { hp: 320, radius: 0.95, speed: 2.9, windup: 1.2, active: 0.1, recover: 0.7, cooldown: 1.8, reach: 2.4, damage: 20, arc: 2.0, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.3, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   blackdrakonid: { hp: 300, radius: 0.6, speed: 2.9, windup: 1.15, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.2, damage: 19, arc: 2.0, poise: true, knockScale: 0.4, spawn: 0.6, hurt: 0.3, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   harpy: { hp: 120, radius: 0.45, speed: 3.9, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.5, damage: 10, arc: 1.8, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   // The jungle's dinosaurs (Quaternius's animated dinosaurs). Hunters, that come for you: velociraptors (quick, in
@@ -1089,6 +1097,12 @@ export const ARPG = { pack: 3, hp: 0.45, damage: 0.55, xp: 4, kill: 2.5, swing: 
    *  after the last, none later than `last`. */
   rain: { first: 0.4, step: 0.06, last: 0.8 } };
 
+/** Which flight a zone's dragonspawn are of, as WoW's (their colours, and the bolt the casters throw); the green where it isn't said. */
+export type Flight = 'green' | 'red' | 'blue' | 'black';
+export const FLIGHTS: Record<string, Flight> = { wetlands: 'red', cove: 'blue', snow: 'blue', peaks: 'black', dustwallow: 'black', badlands: 'black', upperblackrock: 'black', lowerblackrock: 'black' };
+export const flightOf = (zone: string): Flight => FLIGHTS[zone] ?? 'green';
+export const FLIGHT_BOLT = { green: 'lightning', red: 'fireball', blue: 'waterbolt', black: 'fireball' } as const;
+
 /** Mixed packs (Steve 2026-12-21: "lion packs should have a mix of male and female", and melee with casters): the rest
  *  of a pack stand as any of its kind's variants found in the zone, or now and then (`same`) all as the first. Each
  *  row a kind's variants; a `lead` (the heavies) only ever stands at a pack's head, where the camp puts it. */
@@ -1104,6 +1118,7 @@ export const VARIANTS: { kinds: EnemyType[]; lead?: EnemyType[] }[] = [
   { kinds: ['gnoll', 'gnollmystic'], lead: ['gnollbrute'] },
   { kinds: ['gnome', 'sparkwright', 'radguard'] },
   { kinds: ['drakonid', 'drakonidcaster'] },
+  { kinds: ['dragonspawn', 'wyrmkin'], lead: ['scalebane'] },
   { kinds: ['ironguard', 'firebinder'] },
   { kinds: ['orc', 'orccaster'] },
   { kinds: ['tauren', 'taurencaster'] },
@@ -1163,7 +1178,7 @@ export const CAST = { time: 2, pushback: 0.35 };
 export const SPELL_NAMES: Partial<Record<NonNullable<EnemyDef['ranged']>['shot'], string>> = {
   fireball: 'Fireball', shadow: 'Shadow Bolt', hex: 'Hex', lightning: 'Lightning Bolt', waterbolt: 'Frostbolt', moonfire: 'Moonfire', rock: 'Stone Bolt',
 };
-const SPELL_OWN: Partial<Record<EnemyType, string | null>> = { imp: 'Firebolt', whelp: null, blackwhelp: null, gunner: null, skycoil: null, abomspewer: null, plaguebrewer: null };
+const SPELL_OWN: Partial<Record<EnemyType, string | null>> = { imp: 'Firebolt', wyrmkin: 'Wyrm Bolt', whelp: null, blackwhelp: null, gunner: null, skycoil: null, abomspewer: null, plaguebrewer: null };
 /** The spell an enemy casts, if it's a caster (its cast bar's name), else undefined. */
 export const spellOf = (t: EnemyType): string | undefined => {
   const own = SPELL_OWN[t], shot = ENEMIES[t].ranged?.shot;
@@ -1175,6 +1190,7 @@ export const ENEMY_NAMES: Record<EnemyType, string> = {
   deadfurbolg: 'Rotpelt Furbolg',
   frostsaber: 'Icepelt Sabercat',
   blackflamecaller: 'Blackscale Flamecaller',
+  dragonspawn: 'Wyrmblood Warrior', wyrmkin: 'Wyrmblood Oracle', scalebane: 'Wyrmblood Scalebane',
   blackdrakonid: 'Blackscale Broodguard',
   blackdrake: 'Blackscale Drake',
   blackwhelp: 'Blackscale Whelp',
@@ -1211,7 +1227,7 @@ export const bossIn = (zone: string, look: Ground): { boss: EnemyType; escort: E
 /** How much slower a slowed enemy does everything. */
 export const SLOWED = 0.55;
 /** The enemies with a weapon in hand: they can parry your blows (every enemy can dodge). */
-export const ARMED: EnemyType[] = ['hogger', 'stitches', 'murkdeep', 'maggoteye', 'mutanus', 'icetroll', 'crusader', 'buccaneer', 'trogg', 'abomination', 'felguard', 'pactenforcer', 'shredder', 'dryad', 'dryadthorn', 'satyrrogue', 'furbolg', 'deathstalker', 'gravewarden', 'nightelf', 'goblin', 'minion', 'brute', 'chieftain', 'guard', 'bandit', 'woodbandit', 'ogre', 'raider', 'hobgoblin', 'sandreaver', 'orc', 'mirefin', 'tribal', 'witchdoctor', 'corsair', 'finback', 'jawbrute', 'drowned', 'redgale', 'naga', 'kobold', 'drakonid', 'ironguard', 'murloc', 'gnoll', 'gnollbrute', 'centaur', 'centaurbrute', 'quilboar', 'tauren', 'troll', 'foresttroll', 'sandtroll', 'gnome', 'radguard', 'footpad', 'blackdrakonid', 'deadfurbolg'];
+export const ARMED: EnemyType[] = ['dragonspawn', 'scalebane', 'hogger', 'stitches', 'murkdeep', 'maggoteye', 'mutanus', 'drakkisath', 'wyrmthalak', 'icetroll', 'crusader', 'buccaneer', 'trogg', 'abomination', 'felguard', 'pactenforcer', 'shredder', 'dryad', 'dryadthorn', 'satyrrogue', 'furbolg', 'deathstalker', 'gravewarden', 'nightelf', 'goblin', 'minion', 'brute', 'chieftain', 'guard', 'bandit', 'woodbandit', 'ogre', 'raider', 'hobgoblin', 'sandreaver', 'orc', 'mirefin', 'tribal', 'witchdoctor', 'corsair', 'finback', 'jawbrute', 'drowned', 'redgale', 'naga', 'kobold', 'drakonid', 'ironguard', 'murloc', 'gnoll', 'gnollbrute', 'centaur', 'centaurbrute', 'quilboar', 'tauren', 'troll', 'foresttroll', 'sandtroll', 'gnome', 'radguard', 'footpad', 'blackdrakonid', 'deadfurbolg'];
 
 /** Projectiles: how fast a reflected shot flies back, and how hard it hits. */
 export const SHOT = { reflectSpeed: 20, reflectDamage: 2.5, radius: 0.35, life: 3 };
@@ -1308,7 +1324,7 @@ export const COIN_FOLK = new Set<string>(['bandit', 'woodbandit', 'banditmage', 
   'murloc', 'tideseer', 'mirefin', 'kobold', 'rockcaller', 'trogg', 'troggcaster', 'gnome', 'sparkwright', 'radguard', 'ironguard', 'firebinder', 'orc', 'orccaster',
   'centaur', 'centaurcaster', 'centaurbrute', 'quilboar', 'earthcaller', 'tribal', 'witchdoctor', 'troll', 'trollaxe', 'trollhexer', 'foresttroll',
   'foresttrollaxe', 'foresttrollhexer', 'sandtroll', 'sandtrollhexer', 'icetroll', 'icetrollhexer', 'ogre', 'ogremage', 'tauren', 'taurencaster', 'naga',
-  'nightelf', 'satyr', 'satyrcaster', 'satyrrogue', 'chieftain', 'guard', 'drakonid', 'blackdrakonid', 'deathstalker', 'gravewarden', 'plaguebrewer', 'wanted', 'wantedguard']);
+  'dragonspawn', 'wyrmkin', 'scalebane', 'nightelf', 'satyr', 'satyrcaster', 'satyrrogue', 'chieftain', 'guard', 'drakonid', 'blackdrakonid', 'deathstalker', 'gravewarden', 'plaguebrewer', 'wanted', 'wantedguard']);
 /** The bags a merchant sells, one after another, each adding its slots to the inventory (it starts at BAG.base). */
 export const BAG = {
   base: 12, // (Steve 2026-12-18: the starting bag holds only 12, so there's reason to buy bigger; was 24)
@@ -1328,7 +1344,7 @@ export const BAG = {
  *  and its icon (src/ui/gameIcons.ts, `j_*`). The last rule catches everyone else (people: bandits, cultists, pirates). */
 export const JUNK: { match: RegExp; items: [string, string][] }[] = [
   { match: /imp|voidwalker|succubus|felguard|felhound|dreadlord|infernal|satyr/, items: [['Fel Ash', 'j_shard'], ['Chipped Horn', 'j_horn'], ['Smouldering Cinder', 'j_shard']] },
-  { match: /whelp|drake|wyrm|drakonid|sailback/, items: [['Scorched Scale', 'j_scale'], ['Broken Talon', 'j_claw'], ['Charred Horn', 'j_horn']] },
+  { match: /whelp|drake|wyrm|drakonid|dragonspawn|scalebane|sailback/, items: [['Scorched Scale', 'j_scale'], ['Broken Talon', 'j_claw'], ['Charred Horn', 'j_horn']] },
   { match: /owl|vulture|roc$|harpy|gryphon|hippogryph|pterrordax|bat$|nightwing|birb|strider|moonkin|chimaera|windserpent|skycoil|faerie/, items: [['Bent Feather', 'j_feather'], ['Hollow Bone', 'j_bone'], ['Ruffled Plume', 'j_feather']] },
   { match: /spider|scorpid|silithid|wasp|cryptfiend|grub|fencreeper|armabee/, items: [['Cracked Chitin', 'j_chitin'], ['Severed Leg', 'j_claw'], ['Broken Stinger', 'j_chitin']] },
   { match: /crab|makrura|turtle|finback|jawbrute|tentacle/, items: [['Cracked Shell', 'j_shell'], ['Briny Claw', 'j_claw'], ['Slimy Shell', 'j_shell']] },

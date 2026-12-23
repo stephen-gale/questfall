@@ -38,7 +38,7 @@ const KIND: Record<string, [VoiceFamily, number]> = Object.fromEntries([
   ...F('raptor', 'raptor velociraptor'),
   ...F('raptor', 'basilisk crocolisk turtle sailback', 0.75),
   ...F('trex', 'trex bogtyrant tyrantking'),
-  ...F('dragon', 'drake drakonid drakonidcaster chimaera blackdrake blackdrakonid blackflamecaller'),
+  ...F('dragon', 'dragonspawn wyrmkin scalebane drake drakonid drakonidcaster chimaera blackdrake blackdrakonid blackflamecaller'),
   ...F('dragon', 'whelp windserpent skycoil blackwhelp', 1.35),
   ...F('dragon', 'wyrm', 0.8),
   ...F('snake', 'snake serpent'),

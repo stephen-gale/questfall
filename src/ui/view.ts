@@ -12,7 +12,7 @@ import { bearing, inbound, zoneRect } from '../engine/sim';
 import { ARPG, FLIGHT, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesOf, type GuardianId, type MoveLook } from '../engine/guardians';
-import { AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
+import { flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
 import { CELL, campFire, cellProps, tarOf, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type ZoneKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import { QUESTS, con, killQuest, type Con } from '../engine/talents';
@@ -148,9 +148,14 @@ export function enemyFigure(type: EnemyType, coat = 0): Figure {
 /** Which coat an enemy wears, where its kind comes in several (the kodo herds: KODO_COATS): by its camp and its place
  *  in it. A herd's kodos stand in camps side by side, numbered in turn, so stepping 5 of the 6 coats a camp gives each of
  *  them a different one. */
-export const coatOf = (e: Enemy) => e.type === 'kodo' ? (e.camp * 5 + (e.slot ?? e.id)) % KODO_COATS.length : 0;
+export const coatOf = (e: Enemy) => e.type === 'kodo' ? (e.camp * 5 + (e.slot ?? e.id)) % KODO_COATS.length : DRAGONSPAWN.has(e.type) ? COLOURS.indexOf(flight) : 0;
+/** The dragonspawn wear their zone's flight's colours (tuning.ts FLIGHTS): the zone being drawn's, set as it's drawn. */
+const DRAGONSPAWN = new Set<EnemyType>(['dragonspawn', 'wyrmkin', 'scalebane']), COLOURS: Flight[] = ['green', 'red', 'blue', 'black'];
+let flight: Flight = 'green';
+export const setFlight = (zoneKind: string) => { flight = flightOf(zoneKind); };
 /** The model an enemy is drawn with, and how tall if not its own height. */
 export function enemyModel(type: EnemyType, coat = 0): [ModelKey, number?] {
+  if (DRAGONSPAWN.has(type)) return [(coat ? `${type}_${COLOURS[coat]}` : type) as ModelKey];
   if (type === 'kodo') return [KODO_COATS[coat % KODO_COATS.length]];
   return type === 'chieftain' ? ['brute', 3.6] : type === 'guard' ? ['brute', 2.8]
     : type === 'lich' ? ['skelmage', 4.2] : type === 'wyrm' ? ['blackwyrm', 8.0] : type === 'hag' ? ['witch', 3.6] : type === 'thunderhoof' ? ['bull', 3.4] : type === 'witchdoctor' ? ['tribal', 3.6] : type === 'matriarch' ? ['harpycaster', 3.9] : type === 'tyrantking' ? ['trex', 6.2] : type === 'nightwarden' ? ['nightelf', 3.8] : type === 'warlord' ? ['foresttroll', 3.8] : type === 'jadelord' ? ['satyr', 3.8] : isBoss(type) && !guardianOf(type) ? [type as ModelKey, 3.6] : [type as ModelKey];
@@ -301,6 +306,9 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId>, Ways> = {
   birb: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.1 },
   witchdoctor: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.75 },
   drakonid: { idle: '2H_Melee_Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
+  dragonspawn: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
+  wyrmkin: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
+  scalebane: { idle: '2H_Melee_Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.65 },
   blackdrakonid: { idle: '2H_Melee_Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   harpy: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   quilboar: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.05 },
@@ -1212,6 +1220,7 @@ export class View {
 
     this.drawPet(prev, cur, alpha, dt, realDt);
     const seen = new Set<number>(), wanted = questWanted(cur);
+    setFlight(zone(cur.worldSeed).kind);
     for (const e of cur.enemies) {
       seen.add(e.id);
       const v = this.enemies.get(e.id) ?? (enemyReady(e.type, coatOf(e)) ? this.addEnemy(e) : null);
@@ -1779,7 +1788,7 @@ export class View {
         case 'shieldUp': { const q = this.player.root.position; this.fx.ring(new THREE.Vector3(q.x, 0.1, q.z), 1.3, 0xffe890, 0.4, 0.3); sfx.equip(); break; }
         case 'shieldHit': if (e.left <= 0) { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.2, q.z), 'Shield broken', 'miss'); } else { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.0, q.z), 'Absorbed', 'miss'); } break;
         case 'throw': sfx.swing(1); break;
-        case 'skill': case 'falling': case 'ground': case 'jump': this.skillFx.event(e, p.pos); break;
+        case 'skill': case 'falling': case 'ground': case 'jump': case 'setBonus': this.skillFx.event(e, p.pos); break;
         case 'ability':
           this.skillFx.event(e, p.pos);
           if (this.cls === 'warlock' && ownMove(this.cls, e.id) === 'rainoffire') { // (and on the ground between them)
@@ -1807,7 +1816,7 @@ export class View {
         case 'chest': {
           // A treasure chest opened: its lid back, a burst of the item's colour, a chime.
           const c = LOOT_COLOURS[e.item.rarity ?? 'green'], at0 = this.chests.opened(c.beam) ?? at(e.pos.x, e.pos.z, 0);
-          if (e.item.rarity === 'blue') sfx.epicDrop(); else sfx.drop();
+          if (e.item.rarity === 'blue' || e.item.rarity === 'epic') sfx.epicDrop(); else sfx.drop();
           sfx.learn(); buzz([15, 25, 30]);
           this.fx.ring(at0.clone().setY(at0.y + 0.05), 1.8, c.trail, 0.6, 0.3);
           this.fx.sparksAt(at0.clone().setY(at0.y + 0.7), new THREE.Vector3(0, 2.2, 0), 26, c.trail);

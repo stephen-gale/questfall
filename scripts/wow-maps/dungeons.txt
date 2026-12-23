@@ -448,7 +448,7 @@ c 5 34,18 34,40
 c 5 46,22 38,17
 c 5 47,36 39,41
 r 89,29,7,8 whelp|The Chamber of the Dreamers|dreamgate
-r 89,42,6,5 drake|The Lair of the Green
+r 89,42,6,5 wyrmkin|The Lair of the Green
 c 5 89,35 89,40
 c 5 75,36 84,41
 c 5 75,22 80,18
@@ -456,7 +456,7 @@ r 82,17,5,5 mossflayer|Zolo's Corner|cauldron
 c 5 61,40 61,55
 r 61,58,8,5 trollhexer|Jammal'an's Door|trollaltar
 c 5 69,58 74,58
-r 80,58,7,7 drake|The Shade's Chamber|eggclutch
+r 80,58,7,7 scalebane|The Shade's Chamber|eggclutch
 c 5 53,58 44,60 38,62
 o 22,68,17,15 snake|The Pit of Refuse|sunken
 c 5 22,53 22,46
@@ -562,21 +562,21 @@ r 52,19,10,6 orccaster|Solakar's Watch
 r 52,34,12,6 orc|Goraluk's Forge|forge
 c 5 52,24 52,29
 c 5 62,20 70,20
-r 80,18,10,12 blackdrakonid|The Blackrock Stadium|arena
+r 80,18,10,12 dragonspawn|The Blackrock Stadium|arena
 c 5 80,30 80,34
-r 80,36,8,5 blackdrakonid|Rend's Balcony
-r 95,24,4,12 blackdrakonid|The East Walk
+r 80,36,8,5 wyrmkin|Rend's Balcony
+r 95,24,4,12 dragonspawn|The East Walk
 c 5 90,30 92,30
 c 5 80,40 80,46
 r 80,53,9,7 drakonid|The Furnace|slagpit
 c 5 72,54 60,56
 r 52,57,10,8 worg|The Beast's Lair|bonepit
 c 5 80,59 80,70
-r 78,77,9,7 blackdrakonid|The Hall of Blackhand|statue
+r 78,77,9,7 scalebane|The Hall of Blackhand|statue
 c 5 86,72 92,66
 r 92,62,6,6 blackdrake|The Spire Stair
 c 5 70,80 62,82
-r 48,84,14,9 blackdrakonid|Drakkisath's Hall|dragoncave
+r 48,84,14,9 scalebane|Drakkisath's Hall|dragoncave
 c 5 40,56 28,58
 r 20,60,8,7 orc|The Dragonspire Cells|treasure
 c 5 34,84 26,82

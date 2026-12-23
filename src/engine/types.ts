@@ -133,7 +133,7 @@ export interface State {
   trap?: Vec | null; // the Archer's Frost Trap, set and waiting
   /** Ground that burns, chills or heals (skills.ts, GroundDef), storms round you, and what's still falling (`land`: the
    *  skill lands as it comes down): ticks left, seconds to the next, a tick's damage before `out`. */
-  grounds?: { key: number; id: AbilityId; pos: Vec; n: number; t: number; every: number; radius: number; dmg: number; heal?: number; slow?: number; follow?: true; land?: true }[];
+  grounds?: { key: number; id: AbilityId; pos: Vec; n: number; t: number; every: number; radius: number; dmg: number; heal?: number; slow?: number; follow?: true; land?: true; set?: true }[]; // (set: the class set's second burst, on its way: sets.ts)
   petFamily?: PetFamily | null; // the Hunter's tamed beast (kept with the character), and the pet itself while it's out
   pet?: Pet | null;
   killsBy: Partial<Record<EnemyType, number>>; // this run's kills by type
@@ -216,6 +216,7 @@ export type GameEvent =
   | { type: 'skill'; id: SkillId; pos: Vec; radius?: number; to?: Vec[] } // a later skill landing (skills.ts): round `pos`, or on each of `to`
   | { type: 'falling'; id: SkillId; pos: Vec; radius: number } // one on its way down (SKILL_FALL)
   | { type: 'ground'; id: AbilityId; pos: Vec; radius: number } // a tick of burning ground, or a storm's
+  | { type: 'setBonus'; id: AbilityId; pos: Vec; radius: number; colour: number; pull?: true } // the class set's part in a skill (sets.ts)
   | { type: 'jump'; from: Vec; to: Vec } // the Warlock's curses leaping from the dead to the living
   | { type: 'swapStyle'; style: Style }
   | { type: 'overpower' }

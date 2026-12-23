@@ -24,7 +24,7 @@ export type GuardianMove = { name: string; look: MoveLook } & (
 export type MoveLook = 'earth' | 'frost' | 'fire' | 'storm' | 'venom' | 'blood' | 'water';
 
 export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fozruk' | 'mosh' | 'vagash' | 'margol' | 'arikara' | 'arrachea' | 'brumeran' | 'oakenscowl' | 'besseleth' | 'murkdeep' | 'edana'
-  | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar';
+  | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus';
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -200,6 +200,16 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Psychic Scream', look: 'storm', every: 13, time: 1.6, radius: 6, hit: 0.9 },
     { kind: 'enrage', name: 'Fury of the Legion', look: 'blood', below: 0.25, hit: 1.3 },
     { kind: 'call', name: 'Raise Dead', look: 'venom', at: [0.65, 0.35], type: 'zombie', n: 3 }] },
+  // Lower Blackrock Spire's Overlord Wyrmthalak: Sweeping Slam, his warders at half health, Frenzy.
+  wyrmthalak: { zone: 'lowerblackrock', name: 'Overlord Wyrmthalek', base: 'scalebane', escort: 'dragonspawn', def: { hp: 1450, damage: 30, radius: 1.3, reach: 3.2, windup: 1.25, speed: 2.8 }, moves: [
+    { kind: 'nova', name: 'Sweeping Slam', look: 'earth', every: 10, time: 1.5, radius: 5, hit: 1.3 },
+    { kind: 'enrage', name: 'Frenzy', look: 'blood', below: 0.3, hit: 1.3 },
+    { kind: 'call', name: 'Warders', look: 'fire', at: [0.65, 0.35], type: 'dragonspawn', n: 2 }] },
+  // The Swamp of Sorrows' Somnus: Corrosive Acid Breath, Wing Flap.
+  somnus: { zone: 'swamp', name: 'Somnis', base: 'wyrm', escort: 'whelp', def: { hp: 1450, damage: 30, radius: 1.5, reach: 3.9, windup: 1.5, speed: 2.7 }, moves: [
+    { kind: 'bolt', name: 'Acid Breath', look: 'venom', every: 9, time: 2, hit: 1.4, shot: 'hex', speed: 11 },
+    { kind: 'nova', name: 'Wing Flap', look: 'earth', every: 12, time: 1.6, radius: 6, hit: 1 },
+    { kind: 'call', name: 'Dreamers', look: 'venom', at: [0.65, 0.35], type: 'whelp', n: 3 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help
