@@ -65,6 +65,24 @@ A zone's **look** is whose ground, scenery, light and boss it has; zones sharing
 | [Winterspring Vale](zone-maps/winterspring.jpg) | `snow` | Winterspring | 53 | Everlooks | snow | w Fellwood |
 | [The Moonglade](zone-maps/moonglade.jpg) | `moonglade` | Moonglade | 55 | Night Haven | moonwood | s Fellwood |
 
+## Northrend
+
+Steve, 2026-12-23: "Do outland and northrend zones and mobs. Have them at level 60 too." The outdoor zones, from Wrath's own maps and
+spawns the same way (`WOW_SET=northrend`, `scripts/wow-maps/northrend/`; data in `src/engine/maps/northrend.ts`).
+
+| Zone | Code | WoW's | Level | Settlement | Look | Ways out |
+|---|---|---|---|---|---|---|
+| [Boreal Tundra](zone-maps/borean.jpg) | `borean` | Borean Tundra | 60 | Valiance Hold | barrens | e Dragonsblight, n Sholozar Basin |
+| [Howling Fjords](zone-maps/howlingfjord.jpg) | `howlingfjord` | Howling Fjord | 60 | Valguard | hinterlands | n Grizzled Hills |
+| [Dragonsblight](zone-maps/dragonblight.jpg) | `dragonblight` | Dragonblight | 60 | Wintergard Keep | snow | w Boreal Tundra, e Grizzled Hills, e Zul'Drakk, n Crystalsong Wood, w Winter's Grasp |
+| [Grizzled Hills](zone-maps/grizzly.jpg) | `grizzly` | Grizzly Hills | 60 | Amberpine Lodges | forest | w Dragonsblight, s Howling Fjords, n Zul'Drakk |
+| [Zul'Drakk](zone-maps/zuldrak.jpg) | `zuldrak` | Zul'Drak | 60 | The Argent Stands | snow | w Dragonsblight, s Grizzled Hills, w Crystalsong Wood |
+| [Sholozar Basin](zone-maps/sholazar.jpg) | `sholazar` | Sholazar Basin | 60 | Nesingwary's Base Camp | jungle | s Boreal Tundra |
+| [The Stormy Peaks](zone-maps/stormpeaks.jpg) | `stormpeaks` | The Storm Peaks | 60 | K-3 | snow | s Crystalsong Wood |
+| [Icecrowne](zone-maps/icecrown.jpg) | `icecrown` | Icecrown | 60 | The Argent Vanguards | snow | s Crystalsong Wood |
+| [Crystalsong Wood](zone-maps/crystalsong.jpg) | `crystalsong` | Crystalsong Forest | 60 | Dalaraan | moonwood | s Dragonsblight, e Zul'Drakk, n The Stormy Peaks, n Icecrowne |
+| [Winter's Grasp](zone-maps/wintergrasp.jpg) | `wintergrasp` | Wintergrasp | 60 | Valiance Camp | snow | e Dragonsblight |
+
 ## Dungeons
 
 Zones like the rest: quests are taken to them from the board and they're flown to. Corridors and large rooms, wide and

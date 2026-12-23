@@ -1,15 +1,18 @@
 // Continents beyond the first (Steve, 2026-12-23): their zones are zones like any other, reached by gryphon, but every one
 // is level FAR_LEVEL and only offers quests from there. To add a zone: its id in FarId, its row in FAR, and its id on the
 // END of FAR_ORDER (a zone's seed comes from its place there, so the order never changes once shipped).
+import { NORTHREND, type NorthrendId } from './northrend';
 import type { ZoneMap } from './types';
 
 /** A far zone's map, which continent it's on and where it lies in the world (WORLD_AT's scale: only for the gryphon's way). */
 export interface FarZone extends ZoneMap { continent: string; at: [number, number] }
 export const FAR_LEVEL = 60;
 
-export type FarId = never;
-export const FAR: Record<FarId, FarZone> = {};
-export const FAR_ORDER: FarId[] = [];
+export type FarId = NorthrendId;
+export const FAR: Record<FarId, FarZone> = { ...NORTHREND };
+export const FAR_ORDER: FarId[] = [
+  'borean', 'howlingfjord', 'dragonblight', 'grizzly', 'zuldrak', 'sholazar', 'stormpeaks', 'icecrown', 'crystalsong', 'wintergrasp',
+];
 
 /** Something for each far zone, by its id. */
 export const eachFar = <T>(f: (z: FarZone) => T) => Object.fromEntries(Object.entries<FarZone>(FAR).map(([k, z]) => [k, f(z)])) as Record<FarId, T>;

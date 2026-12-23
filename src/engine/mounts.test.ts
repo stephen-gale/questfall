@@ -1,5 +1,4 @@
 // Mounts (mounts.ts): how fast each goes, what riding and each one cost, and that every one can be had and drawn.
-import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FIRST_MOUNT, MOUNT_IDS, mountDef, mountPrice } from './mounts';
 import { mods } from './talents';
@@ -9,6 +8,7 @@ import { buyMount, buyRiding, buildOf, parseProfile } from '../ui/profile';
 
 const rider = (level: number, more: object = {}) => parseProfile(JSON.stringify({ cls: 'knight', cap60: true, level, rides: false, gold: 1e6, ...more }));
 
+const pictures = Object.keys(import.meta.glob('../../public/mounts/*.webp', { query: '?url' }));
 describe('mounts', () => {
   it('a swift mount goes twice as fast as on foot, an ordinary one 60% faster', () => {
     for (const [mount, k] of [['brownhorse', 1.6], ['swiftwhiteram', 2], [undefined, 1.6]] as const) {
@@ -48,7 +48,7 @@ describe('mounts', () => {
   });
   it('every one has its own name and its picture, and each kind comes both ordinary and swift', () => {
     expect(new Set(MOUNT_IDS.map(id => mountDef(id).name)).size).toBe(MOUNT_IDS.length);
-    for (const id of MOUNT_IDS) expect(existsSync(`public/mounts/${id}.webp`), id).toBe(true);
+    for (const id of MOUNT_IDS) expect(pictures.some(p => p.endsWith(`/${id}.webp`)), id).toBe(true);
     for (const k of new Set(MOUNT_IDS.map(id => mountDef(id).kind))) expect(new Set(MOUNT_IDS.filter(id => mountDef(id).kind === k).map(id => !!mountDef(id).swift)).size, k).toBe(2);
   });
 });
