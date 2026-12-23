@@ -16,7 +16,7 @@ export type CompanionId = 'bombaycat' | 'treefrog' | 'crimsonsnake' | 'dunmorogh
   | 'crimsonwhelp' | 'emeraldwhelp' | 'azurewhelp' | 'darkwhelp'
   | 'razormaw' | 'leaping' | 'deviate' | 'darting' | 'razzashi' | 'ravasaur' | 'gundrak'
   | 'worgpup' | 'smoulderweb' | 'spritedarter' | 'oozeling' | 'smoky' | 'crashin'
-  | 'sewerrat' | 'strandcrawler' | 'crawdad' | 'toothy' | 'cobra' | 'frostling'
+  | 'sewerrat' | 'strandcrawler' | 'crawdad' | 'toothy' | 'cobra' | 'frostling' | 'protowhelp'
   | 'murky' | 'hippogryph' | 'gryphon' | 'blizzardbear' | 'bananas' | 'windridercub' | 'goldenpig'
   | 'corehound' | 'spectraltiger' | 'frosty' | 'netherwhelp';
 
@@ -70,6 +70,7 @@ export const COMPANIONS: Record<CompanionId, CompanionDef> = {
   toothy: { name: 'Toothy', from: { by: 'chest', chance: COMPANION.chest } },
   cobra: { name: 'Cobra Hatchling', from: { by: 'chest', chance: COMPANION.chest } },
   frostling: { name: 'Frigid Frostling', from: { by: 'chest', chance: COMPANION.chest } },
+  protowhelp: { name: 'Proto-Drake Whelp', from: { by: 'chest', chance: COMPANION.chest } },
   // Gifts, the shop's and the card game's: one for each kind of achievement (CATEGORIES).
   murky: { name: 'Murky', from: { by: 'achievement', id: 'level30' } },
   hippogryph: { name: 'Hippogryph Hatchling', from: { by: 'achievement', id: 'discover200' } },

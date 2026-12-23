@@ -74,7 +74,9 @@ const furyEl = $('fury'), procs = $('procs'), swingBar = document.querySelector(
 /** The view: Diablo 3's, high and far back (the default), or behind him, WoW's third person (Steve's backlog, 2026-12-21);
  *  kept in the browser (Settings → Camera). (A new key: a browser may still hold the old setting's, from before the high view.) */
 const CAMERA_KEY = 'laststand-view';
-const cameraMode = (): 'behind' | 'top' => (localStorage.getItem(CAMERA_KEY) === 'behind' ? 'behind' : 'top');
+/** The view from behind, as an option in Settings: off for now (Steve 2026-12-23), may come back. */
+const BEHIND_VIEW: boolean = false;
+const cameraMode = (): 'behind' | 'top' => (BEHIND_VIEW && localStorage.getItem(CAMERA_KEY) === 'behind' ? 'behind' : 'top');
 /** Camera zoom, 70–160% (more is closer: the camera's distance is divided by it), in steps of 10; kept in the browser. */
 /** The mini map keeps north up, unless set to turn with the view (Settings → Mini map). */
 const MAP_KEY = 'laststand-mapnorth';
@@ -2046,7 +2048,7 @@ async function start() {
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
     const body: Record<SettingsPage, string> = {
       game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="slefty" class="alt">Buttons: ${lefty() ? 'Left-handed' : 'Right-handed'}</button>${profile.level < RIFT.level ? `<button id="srifts" class="alt">Nether Rifts: ${riftsAny() ? 'Any level' : `Level ${RIFT.level}`}</button>` : ''}`,
-      camera: `<button id="scam" class="alt">View: ${cameraMode() === 'behind' ? 'Behind you' : 'From above'}</button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div>`,
+      camera: `${BEHIND_VIEW ? `<button id="scam" class="alt">View: ${cameraMode() === 'behind' ? 'Behind you' : 'From above'}</button>` : ''}<div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div>`,
       ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
     };
@@ -2068,7 +2070,7 @@ async function start() {
       localStorage.setItem(PAD_KEY, next === 'arrows' ? 'arrows' : next === 'pad' ? '1' : '0'); fitPad();
     });
     on('smap', () => localStorage.setItem(MAP_KEY, mapNorth() ? '0' : '1'));
-    on('scam', () => { localStorage.setItem(CAMERA_KEY, cameraMode() === 'behind' ? 'top' : 'behind'); setView(); });
+    if (BEHIND_VIEW) on('scam', () => { localStorage.setItem(CAMERA_KEY, cameraMode() === 'behind' ? 'top' : 'behind'); setView(); });
     // Difficulty: Easy, Normal, Hard, round again; the run in progress takes it at once (the next camp to wake).
     on('sdiff', () => { profile.difficulty = ((profile.difficulty ?? NORMAL) + 1) % DIFFICULTY.length; saveProfile(profile); state.difficulty = profile.difficulty; prev = state; });
     $('back').addEventListener('click', () => settingsScreen(from));

@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false # (a running publish finishes, and only the newest one waiting follows: pushes close together kept cancelling each other)
 
 jobs:
   build:

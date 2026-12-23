@@ -123,7 +123,7 @@ start and its quests, XP, gear and coin are your level's too; `ZONE_LEVEL` only 
 and the order they're listed in. The **Difficulty** (in Settings, per character; tap to go round **Easy**, **Normal**,
 **Hard**; Normal to start) moves them all: **−2** on Easy, **+2** on Hard (never below 1; `mobBase`; at 60 there's no
 going higher, so Hard's ordinary mobs are Normal's). Changing it takes from the next camp. Mobs of levels 1–9 have 70% of the
-health and damage, and below level 6 quests ask half as many, to learn on. Settings → Gameplay shows the difficulty and,
+health and damage, the rest coming back a little each level to full at 15 (`EASY`), and below level 6 quests ask half as many, to learn on. Settings → Gameplay shows the difficulty and,
 under it, the mobs' level, in its colour against yours. Greens drop from two below the quest level up to five above that.
 
 **At level 60 the quest board opens right up** (Steve's backlog, 2026-12-18): on the way up it picks each zone's quests by how
@@ -293,6 +293,13 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Stained Glass | collect | 10 sapphire wings | Sapphire Hive Wasps (Sholozar Basin) | 60% | 260 |
   | Heart of Ice | collect | 4 frozen hearts | Frostborn Giants (Grizzled Hills, The Stormy Peaks, Winter's Grasp) | 70% | 260 |
   | Something Blue | collect | 6 glimmering cores | Icebound Elementals (Howling Fjords, Zul'Drakk, The Stormy Peaks, Crystalsong Wood, Winter's Grasp) | 60% | 260 |
+  | Ring Bearer | collect | 4 iron tusk rings | Magnaturs (Boreal Tundra, Dragonsblight) | 70% | 260 |
+  | Thick Skinned | collect | 8 chitin plates | Anub'arr Warriors (Boreal Tundra, Dragonsblight, Zul'Drakk, Icecrowne) | 60% | 260 |
+  | At the End of the Rope | collect | 8 frayed nooses | Vicious Gheists (Dragonsblight, Zul'Drakk, Icecrowne) | 65% | 260 |
+  | Light as a Feather | collect | 6 pale feathers | Valkyr Battle-Maidens (Howling Fjords, The Stormy Peaks, Icecrowne) | 60% | 260 |
+  | Tightening the Belt | collect | 10 belt teeth | Snowfell Wolvar (Howling Fjords, Dragonsblight, Sholozar Basin) | 60% | 260 |
+  | Shiny Things | collect | 8 humming pearls | Gorlok Oracles (Boreal Tundra, Sholozar Basin) | 60% | 260 |
+  | The First Dragons | collect | 6 ancient scales | Stormpeak Protodrakes (Howling Fjords, The Stormy Peaks, Icecrowne) | 60% | 260 |
   | Shell Company | collect | 5 giant scallop shells | Tidewrack Giants (Ferallas, Azhara, Tanaris) | 60% | 280 |
   | What the Swamp Keeps | collect | 7 bone charms | Mirebound Outcasts (Swamp of Sorrows) | 60% | 260 |
   | A Tall Order | collect | 5 giraffe tail tufts | the Barrens' Longshade Giraffes | 70% | 260 |
@@ -494,6 +501,13 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | The Buzz about the Hive | slay | slay 12 wasps | Sapphire Hive Wasps | every kill | 200 |
   | The Bigger They Are | slay | slay 5 frost giants | Frostborn Giants | every kill | 200 |
   | Break the Ice | slay | break 8 elementals | Icebound Elementals | every kill | 200 |
+  | Beneath Their Feet | slay | slay 5 magnaturs | Magnaturs | every kill | 200 |
+  | Under the Floor | slay | slay 9 nerubians | Anub'arr Warriors | every kill | 200 |
+  | Hop, Skip and Drop | slay | slay 12 gheists | Vicious Gheists | every kill | 200 |
+  | Not Chosen Today | slay | slay 7 valkyr | Valkyr Battle-Maidens | every kill | 200 |
+  | Badgered | slay | slay 12 wolvar | Snowfell Wolvar | every kill | 200 |
+  | Big Mouths | slay | slay 10 gorloks | Gorlok Oracles | every kill | 200 |
+  | Clip Their Wings | slay | slay 6 protodrakes | Stormpeak Protodrakes | every kill | 200 |
   | High Tide | slay | slay 5 sea giants | Tidewrack Giants | every kill | 220 |
   | No Way Home | slay | slay 10 outcasts | Mirebound Outcasts | every kill | 200 |
   | Heads Above | slay | slay 5 giraffes | the Barrens' Longshade Giraffes | every kill | 200 |
@@ -1012,7 +1026,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   come up to 26 m in over the rim): `edgeMountains` in `world.ts`. The forest is oaks, birches and pines (with the odd dead tree, mossy stump or fallen log) where
   you'd see them, and lighter pines deep in the woods, in open glades near the paths and camps (the odd tree within 3 m of them), thickening further off; trees and rocks block movement,
   bushes and grass don't.
-- **Camps:** a camp wakes when you come within **50 m**, or **80 m** in the view from behind, which sees further (`CAMP.wake`; `State.wake`, set by the UI from the view) (its enemies are simply standing there, no
+- **Camps:** a camp wakes when you come within **50 m**, or **80 m** in the view from behind (off for now), which sees further (`CAMP.wake`; `State.wake`, set by the UI from the view) (its enemies are simply standing there, no
   rising in, so they're already there when you see them; the crypt's dead lie on the floor instead). While they wait they
   **pace about their spot**, as in WoW: a slow walk (1.1 m/s) to a point 2.5–7 m from home (so a walk crosses the camp), a pause of 2.5–7.5 s,
   and again (a boss waits still in his lair). They notice you
@@ -2374,6 +2388,18 @@ blows as a guardian has. Where a camp has one of these kinds and others, the rar
 | `raretreant` | treant | Grandfather Blossom, The Blooming Elder, Evernight | Uproot, New Leaf |
 | `raregoblin` | goblin | Supervisor Boomsprocket, Rocketback Rix, Foreman Kaboom | Rocket Boost, Overpressure |
 | `rarecentaur` | centaur, centaurbrute | Khan Palehoof, Khan of the Two Banners, Warlord Gharrak | Trample, Great Cleave |
+| `raregnoll` | gnoll, gnollbrute | Alpha Redscruff, Jawcracker, Big Yellowtooth | Rending Sweep, Pack, to me! |
+| `rarequilboar` | quilboar | Bannerback Grunk, Captain Thorntusk, Old Goldhide | Tusk Rush, Bursting Quills |
+| `rareorc` | orc | Warlord Cinderjaw, Overlord Karnok, Emberhelm | Warpath, Ember Cleave |
+| `raretroll` | troll, trollaxe, foresttroll, foresttrollaxe, sandtroll | Zanzul the Masked, Jinrakka, Whitecrest Zulbo | Berserker Leap, Berserk |
+| `rareabomination` | abomination, abomspewer | Uncle Hooks, The Leftovers, Big Bluebelly | Bile Burst, Play Rough |
+| `rarecryptfiend` | cryptfiend | Overseer Azjolek, The Skull-Weaver, Goldmandible | Crypt Venom, Locust Swarm |
+| `raregargoyle` | gargoyle | Stillwatch, Mosswing the Patient, Old Rainspout | Stone Slumber, Falling Statue |
+| `rareshredder` | shredder | ZT:7, Prototype Bitey, The Lumbermaster 3000 | Full Throttle, Twin Saws |
+| `rarewaterelemental` | waterelemental | Duke Fathom, The Coral Regent, Lady Brinewake | Pressure Jet, Undertow |
+| `raremakrura` | makrura, makrurabrute | Clawlord Snipperax, Barnabrood, The Purple Pinch | Shearing Claw, Harden Shell |
+| `rareimp` | imp | Pilferin, King Nibs, Snickerwick | Stolen Spell, Friends! |
+| `raremoonkin` | moonkin | Moonhorn, Hootsworth the Wise, Silverbough | Moonfire, Falling Stars |
 
 ## Rival adventurers
 **Out of the game for now** (Steve, 2026-12-23): `RIVAL.on` in `tuning.ts` is false, which also hides the ranks and their
@@ -2620,14 +2646,14 @@ The ordinary ones wear a saddle, a cloth and a bridle; the swift ones stand a li
 
 Small creatures that follow you for show (`src/engine/companions.ts`): kept for good by the character, one out at a time, summoned or dismissed under Collections → Companions. They don't fight, can't be hurt and give nothing. The first you get comes out by itself. (Not the Hunter's or Warlock's pet, which can be out beside one.)
 
-All 44 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King, and how WoW gives one out settles how it's got here (`docs/companions.md` has all 163 of theirs):
+All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King, and how WoW gives one out settles how it's got here (`docs/companions.md` has all 163 of theirs):
 
 | In WoW | Here | Companions |
 |---|---|---|
 | Sold by a vendor | The market | From levels 1, 4, 8, 12, 16, 20, 24, 28, 32 and 40, for 2, 5, 10, 20, 40, 60, 80, 110, 150 and 250 silver: Bombay Cat, Tree Frog, Crimson Snake, Dun Morrogh Cub, Mullgore Hatchling, Durothar Scorpion, Great Horned Owl, Tirisfell Batling, Teldrasil Sproutling, Mechanopeep |
 | Dropped | A rare drop from its grown kind, 1.2% a kill, in its own zone | Whelps: Crimson Whelpling (The Wetlands), Emerald (Swamp of Sorrow, The Sunken Temple), Azure (Winterspring Vale), Dark (black whelps anywhere). Raptors: Razormaw Hatchling (The Wetlands), Leaping (The Barrens), Deviate (The Wailing Caves), Darting (Dustwallow Mire), Razzashi (Stranglethorne Vale), Ravasaur (Un'Gora Crater), Gundrak (Zul'Drakk). Lower Blackrock Spires: Worg Pup (worgs), Smoulderweb Hatchling (spiders). Sprite Darter Hatchling (faerie dragons anywhere), Disgusting Oozeling (oozes anywhere, 0.4%) |
 | Made by engineers | The same, from Gnomeragan's machines | Lil' Smoky, Crashin' Thrashin' Robot |
-| Fished up, or found inside something | Treasure chests: 5% hold one you haven't got, beside their item | Giant Sewer Rat, Strand Crawler, Magical Crawdad, Toothy, Cobra Hatchling, Frigid Frostling |
+| Fished up, or found inside something | Treasure chests: 5% hold one you haven't got, beside their item | Giant Sewer Rat, Strand Crawler, Magical Crawdad, Toothy, Cobra Hatchling, Frigid Frostling, Proto-Drake Whelp |
 | A gift, or the shop's or card game's | One for each kind of achievement | Murky (level 30), Hippogryph Hatchling (200 places discovered), Gryphon Hatchling (100 quests), Baby Blizzard Bear (10 bosses), Bananas (1,000 kills), Wind Rider Cub (100 camps cleared), Golden Pig (500 items picked up) |
 | The same, the grandest | Completing Nether Rift I, IV, VII and X (a harder one gives the easier ones' too) | Core Hound Pup, Spectral Tiger Cub, Frosty, Netherwhelp |
 
@@ -2774,6 +2800,13 @@ A rare elite or a boss of the kind is ten times as likely to leave one. None is 
 | Sapphire Hive Wasp | 110 | 10 | 0.7 s | 3 | The basin's Sapphire Hive: the desert's Stinger in deep blue and violet, bigger, always on the wing. A quick sting, 1.8 m |
 | Frostborn Giant | 780 | 32 | 1.45 s | 8 | The Stormy Peaks' frost giants, an elite: the mountain giant carved from blue ice, a beard of frost. Hostile; a slow overhead blow, 2.8 m. Always alone, never a pack |
 | Icebound Elemental | 330 | 20 | 1.25 s | 6 | Boulders of clear ice held in the air by a cyan light, as WoW's ice elementals: the Cragfist Elemental frozen. Shrug off blows as they swing; an overhead blow, 2.1 m |
+| Magnatur Alpha | 560 | 25 | 1.25 s | 7 | Northrend's mammoth-centaurs, an elite: an ogre's bare chest rising out of a shaggy blue-grey body on four pillar legs, two great tusks curling from the jaw, a pale mane, iron-spiked bracers, a boulder bound to a tree for a maul. Hostile; a heavy chop, 3 m. Always alone, never a pack |
+| Anub'arr Warrior | 260 | 17 | 0.95 s | 5 | The spider-folk of Azjol-Nerub, as WoW's nerubians: a plated abdomen slung between six long jointed legs, an upright armoured torso with two clawed arms, a crested head with mandibles and four green eyes. A rake of the claws, 2.3 m |
+| Vicious Gheist | 130 | 12 | 0.7 s | 3 | The Scourge's leapers, as WoW's geists: a gaunt crouched corpse in a sack hood with one torn eyehole, a hangman's noose trailing to its knees, bandaged arms, long claws. Quick, and hunts in packs; a swipe, 1.8 m |
+| Valkyr Battle-Maiden | 230 | 19 | 1.05 s | 6 | The Lich King's choosers of the slain, as WoW's Val'kyr: an armoured woman in a winged helm that hides her eyes, hovering on great pale feathered wings, cold fire round her hands and feet. Keep about 9 m away and hurl shadow. Hitting them interrupts the cast |
+| Snowfell Wolvar | 170 | 14 | 0.85 s | 4 | Northrend's wolverine-folk, as WoW's wolvar: squat and thick-armed, badger-striped, fangs bared, under vast stitched leather pauldrons, a belt of teeth and a bone-tipped spear. A thrust, 2.2 m |
+| Gorlok Oracle | 140 | 16 | 1.05 s | 4 | The frog-folk's bigger cousins, as WoW's gorlocs: nearly all mouth, round glowing eyes, long fin ears and whiskers, webbed claws on long arms, a lizard's tail. Keep about 9 m away and call lightning. Hitting them interrupts the cast |
+| Stormpeak Protodrake | 420 | 21 | 1.05 s | 6 | The first dragons, as WoW's proto-drakes: glacial blue, walking on the knuckles of its wings, slabs of armour down a thick low back, a blunt head with an underslung jaw bristling with tusks. Hostile; a bite, 2.9 m. Always alone, never a pack |
 | Tidewrack Giant | 700 | 31 | 1.4 s | 8 | The coasts' sea giants (Ferallas, Azhara, Tanaris), as WoW's Striders, an elite: blue-green and scaled, a long beard of kelp, finned ears, scallop shells for shoulder plates, an ochre sash hung with weed, a bronze-bound hammer. Hostile, unlike the mountain giants; same slow overhead blow, 2.8 m. Always alone, never a pack |
 | Mirebound Outcast | 175 | 14 | 0.95 s | 3 | The Swamp of Sorrows' broken people, as WoW's Lost Ones: stooping, pot-bellied and lavender, a long drooping face ending in feelers, lit yellow eyes under a leather hood with one horn, bandaged forearms, cloven feet, a spiked club brought down overhand |
 | Longshade Giraffe | 230 | 15 | 1.05 s | 4 | The Barrens' giraffes, as WoW's: patched orange on cream, white below the knee, two black horns swept back, a stiff mane down a neck as long as its legs; 4.3 m to the horns. Leaves you be till hit, then swings its head |
@@ -2922,7 +2955,7 @@ A rare elite or a boss of the kind is ten times as likely to leave one. None is 
 | Warlord Krom'zer | 1350 | 28 | 1.05 s | 60 | The Barrens's guardian. **Lance Charge** (from 6 m or further, 1.3×, every 10 s); **Trample** (4.5 m all round, 1.1× a blow, 1.4 s to come, every 12 s); **Battle Shout** (below 30% health: 1.25× as hard and as fast); **War Horn** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | Mug'thul | 1550 | 32 | 1.35 s | 60 | Alterrac Mountains's guardian. **Ground Slam** (5.5 m all round, 1.3× a blow, 1.7 s to come, every 11 s); **Crown of Will** (a 2 s cast, 1.3×, every 13 s); **Obey!** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | King Gordokk | 1550 | 34 | 1.4 s | 60 | Dire Mawl North's guardian. **Berserker Charge** (from 5.5 m or further, 1.2×, every 13 s); **War Stomp** (6 m all round, 1.2× a blow, 1.7 s to come, every 11 s); **Mortal Strike** (below 30% health: 1.3× as hard and as fast); **Guards!** (2 run in at 65%, 35% health). Blows can't be interrupted |
-| Taragamon the Hungerer | 1400 | 29 | 1.25 s | 60 | Ragefire Cavern's guardian. **Fire Nova** (5.5 m all round, 1.3× a blow, 1.6 s to come, every 10 s); **Uppercut** (from 5 m or further, 1.2×, every 13 s); **Feed Me** (3 run in at 70%, 35% health). Blows can't be interrupted |
+| Taragamon the Hungerer | 1250 | 25 | 1.25 s | 60 | Ragefire Cavern's guardian. **Fire Nova** (5.5 m all round, 1.3× a blow, 1.6 s to come, every 10 s); **Uppercut** (from 5 m or further, 1.2×, every 13 s); **Feed Me** (2 run in at 70%, 35% health). Blows can't be interrupted |
 | Helculer | 1150 | 24 | 1.1 s | 60 | Hillsbrand Foothills's guardian. **Shadow Bolt** (a 2 s cast, 1.5×, every 9 s); **The Rod's Gift** (below 50% health, a 2.8 s cast for 6% of it back, every 24 s); **Puppets** (3 run in at 70%, 35% health). Blows can't be interrupted |
 | Bloodmage Thalnus | 1100 | 23 | 1.1 s | 60 | Scarlet Abbey Graveyard's guardian. **Flame Spike** (5 m all round, 1.3× a blow, 1.7 s to come, every 11 s); **Shadow Bolt** (a 2 s cast, 1.5×, every 9 s); **Open Graves** (3 run in at 65%, 35% health). Blows can't be interrupted |
 | Chief Ukorz Sandscalpe | 1400 | 29 | 1.15 s | 60 | Zul'Farrag's guardian. **Wide Slash** (5 m all round, 1.3× a blow, 1.5 s to come, every 10 s); **Leap** (from 5 m or further, 1.1×, every 12 s); **Frenzy** (below 30% health: 1.3× as hard and as fast); **War Cry** (3 run in at 65%, 35% health). Blows can't be interrupted |

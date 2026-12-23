@@ -487,8 +487,10 @@ const AMB_VOLUME = 0.28, FIRE_NEAR = 16; // (halved 2026-12-17: Steve, still too
  *  front), a fire's crackle no louder than `fire`. Elsewhere only the harshest highs go. */
 const CALM = { level: 0.6, lp: 2200, fire: 0.08 }, WILD_LP = 8000;
 /** Grounds that borrow another's bed. The city and Elwin Forest had a countryside bed full of buzzing insects
- *  (Steve, 2026-12-17: "sounds like there's bees. Remove that sound"): both now have the forest's gentle wind in the leaves. */
-const AMB_OF: Partial<Record<Ground, string>> = { crypt: 'haunted', town: 'forest', plains: 'forest' };
+ *  (Steve, 2026-12-17: "sounds like there's bees. Remove that sound"): both now have the forest's gentle wind in the leaves.
+ *  A new ground needs a bed of its own or a row here, or it's silent (`audio.test.ts`). */
+const AMB_OF: Partial<Record<Ground, string>> = { crypt: 'haunted', town: 'forest', plains: 'forest',
+  hinterlands: 'forest', crater: 'jungle', barrens: 'canyons', plague: 'haunted', felwood: 'haunted' };
 /** Grounds that hear only the wind of their bed, everything above `lp` Hz gone: no birdsong in Elwin Forest or the
  *  city (Steve, 2026-12-17: "The birdsong in the first zone is annoying"). */
 const WIND_ONLY: Partial<Record<Ground, number>> = { plains: 600, town: 600 };
@@ -536,7 +538,7 @@ export function setAmbience(ground: Ground | null, near: { fire: number; church:
     if (!nextBells) nextBells = t + 60 + Math.random() * 60;
     else if (t > nextBells) { nextBells = t + 150 + Math.random() * 120; play('a_bells', Math.max(0.08, Math.min(0.3, 0.3 * (1 - near.church / 90))), { vary: 0, wet: 0.35, lp: 2500 }); }
   } else nextBells = 0;
-  if (key === 'haunted') {
+  if (ground === 'haunted' || ground === 'crypt') {
     if (!nextThunder) nextThunder = t + 15 + Math.random() * 20;
     else if (t > nextThunder) { nextThunder = t + 25 + Math.random() * 40; play('a_thunder', 0.3, { vary: 0.1, wet: 0.2 }); }
   } else nextThunder = 0;
