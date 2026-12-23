@@ -93,6 +93,8 @@ const KIND: Record<string, [VoiceFamily, number]> = Object.fromEntries([
   ...F('boar', 'plagueboar', 0.9),
   ...F('dog', 'plaguehound', 0.8),
   ...F('ooze', 'tarbeast bogbeast fencreeper', 0.7),
+  // The rival adventurers, by their people (rivals.ts).
+  ...F('orc', 'rival_orc'), ...F('troll', 'rival_troll'), ...F('orc', 'rival_tauren', 0.8), ...F('undead', 'rival_deathless', 1.1),
 ]);
 /** (The guardians speak as their kind, deeper.) */
 export const VOICE: Record<string, [VoiceFamily, number]> = { ...KIND, ...Object.fromEntries(GUARDIAN_IDS.map(g => { const [f, r] = KIND[GUARDIANS[g].base] ?? ['monster', 1]; return [g, [f, r * 0.8]]; })) };

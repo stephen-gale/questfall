@@ -239,7 +239,7 @@ float fbm(vec2 p, float w) { float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++)
 // the strokes' edges broken by noise so the tones step like a painted backdrop, not a blend.
 const RING_V = `attribute vec3 aCol; attribute float aTop; attribute float aSnow; varying vec3 vCol; varying vec3 vP; varying float vTop; varying float vSnow;
 void main() { vCol = aCol; vSnow = aSnow; vP = position; vTop = aTop; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const RING_F = `uniform float uFade; uniform float uKind; uniform float uSeed; uniform vec3 uSnow; varying vec3 vCol; varying vec3 vP; varying float vTop; varying float vSnow;
+const RING_F = `uniform vec3 uFoot; uniform float uFade; uniform float uKind; uniform float uSeed; uniform vec3 uSnow; varying vec3 vCol; varying vec3 vP; varying float vTop; varying float vSnow;
 ${NOISE}
 void main() {
   float az = (atan(vP.z, vP.x) / 6.2831853 + 0.5) * 1200.0 + uSeed, y = vP.y * 190.0, depth = (vTop - vP.y) * 57.3; // (° under the skyline)
@@ -253,6 +253,7 @@ void main() {
   // Snow: caps down from the peaks, their edge ragged along the gullies (a dusting on the crowns of a snowy wood).
   if (vSnow > 0.0) { float g = fbm(vec2(az * 0.9, y * 0.35), 1080.0) - 0.5; if (depth < vSnow * (1.0 + g * 1.4) + brk * 0.15) c = uSnow * (0.86 + 0.2 * t); }
   c *= 1.0 + 0.14 * (1.0 - smoothstep(0.0, 0.35 + brk * 0.2, depth)) * step(0.05, vTop); // (light catching the skyline)
+  c = mix(uFoot, c, smoothstep(${Math.tan(BELOW * DEG).toFixed(4)}, 0.0, vP.y)); // (its foot in the haze as it is now: between two zones' skies, each foot in its own haze left a dark band)
   gl_FragColor = vec4(c, uFade);
   #include <colorspace_fragment>
 }`;
@@ -305,6 +306,8 @@ export class Sky {
   private dome: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
   private rings: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[] = [];
   private key = '';
+  /** The haze the skylines stand in (view.ts: between two zones', a blend of both). */
+  readonly foot = { value: new THREE.Color() };
   private readonly u = {
     uHorizon: { value: new THREE.Color() }, uZenith: { value: new THREE.Color() }, uCloud: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() },
     uMoon: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3(-8, 26, 10) }, uMoonDir: { value: new THREE.Vector3() },
@@ -317,7 +320,7 @@ export class Sky {
     this.dome.frustumCulled = false;
     this.group.add(this.dome);
     for (let i = 0; i < 3; i++) {
-      const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ ...FADED, uniforms: { uFade: { value: 1 }, uKind: { value: 0 }, uSeed: { value: i * 37 }, uSnow: { value: new THREE.Color() } }, vertexShader: RING_V, fragmentShader: RING_F, side: THREE.DoubleSide, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
+      const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ ...FADED, uniforms: { uFoot: this.foot, uFade: { value: 1 }, uKind: { value: 0 }, uSeed: { value: i * 37 }, uSnow: { value: new THREE.Color() } }, vertexShader: RING_V, fragmentShader: RING_F, side: THREE.DoubleSide, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
       m.frustumCulled = false;
       this.rings.push(m); this.group.add(m);
     }
@@ -330,11 +333,11 @@ export class Sky {
 
   /** The zone's sky: its skyline (by the zone, the city its own) and colours (by its light: `fog` the haze colour
    *  before the grade, `horizon` after it, the zone's grade already applied). */
-  set(zoneKind: ZoneKind, light: DungeonKind, fog: THREE.Color, horizon: THREE.Color) {
-    const key = `${zoneKind}:${light}:${fog.getHex()}:${horizon.getHex()}`;
+  set(zoneKind: ZoneKind, light: DungeonKind, fog: THREE.Color, horizon: THREE.Color, cast: THREE.Color | null = null) {
+    const key = `${cast?.getHex()}:${zoneKind}:${light}:${fog.getHex()}:${horizon.getHex()}`;
     if (key === this.key) return;
     this.key = key;
-    const def = SKY[light], rings = zoneKind === 'town' ? CITY : def.rings, g = (hex: number) => gradeColour(new THREE.Color(hex));
+    const def = SKY[light], rings = zoneKind === 'town' ? CITY : def.rings, g = (hex: number) => { const c = gradeColour(new THREE.Color(hex)); return cast ? c.lerp(cast, 0.6) : c; };
     const u = this.u;
     u.uHorizon.value.copy(horizon); u.uZenith.value.copy(g(def.zenith)); u.uCloud.value.copy(g(def.cloud)); u.uGlow.value.copy(g(def.glow));
     u.uCover.value = def.cover; u.uShade.value = def.shade; u.uStars.value = def.stars ? 1 : 0; u.uMoonOn.value = def.moon ? 1 : 0;

@@ -2,6 +2,7 @@
 import type { ZoneId } from './maps/zones';
 import { eachFar, FAR_LEVEL } from './maps/continents';
 import { GUARDIANS, GUARDIAN_IDS, guardianIn, type GuardianId } from './guardians';
+import { RIVALS, RIVAL_TYPES, type RivalType } from './rivals';
 import { CLASS_SKILLS, SKILLS, skillOf, strikes, type SkillId } from './skills';
 
 export const TICK = 1 / 60;
@@ -65,6 +66,13 @@ export const WANTED = { levels: 1, hp: 2.4, damage: 1.25, size: 1.1 };
 export const RARE = { chance: 0.05, levels: 1, hp: 3, damage: 1.35, size: 1.2,
   names: ['Gorefang', 'Old Vicejaw', 'Ashmaw', 'Gnarlhide', 'Bloodscar', 'Thornclaw', 'Grimtusk', 'Mournhowl', 'Sludgeback', 'Ironjaw', 'Duskreaver', 'Rotbelly',
     'Scarhide', 'Blackmaw', 'Stonegrip', 'Venomspite', 'Ragehorn', 'Hollowgaze', 'Frostmane', 'Cinderjaw', 'Mirescale', 'Bonegnaw', 'Skullsplitter', 'Nightfang'] };
+/** Rival adventurers (rivals.ts, updateRival in sim.ts): from `level`, out in the wild zones (never a dungeon, raid or
+ *  rift), one comes for you after so many metres on foot or horse with nothing fighting you: `first` the first time,
+ *  `every` (from, to) after. He comes running from `ahead` m off, out of sight, once nothing stands within `clear` m of you
+ *  and you've `hp` of your health; turns on you within `near` m (a caster `far`), and gives up after `patience` s. If
+ *  you're fighting something else he holds back at `wait` m till you're done. Away from you or your corpse, he's gone past
+ *  `gone` m. He drops a green, a blue `blue` of the time; a rank gained, a blue as well. */
+export const RIVAL = { level: 10, first: 350, every: [1400, 2800] as const, ahead: 30, clear: 15, hp: 0.7, near: 6, far: 7.5, patience: 25, wait: 13, gone: 25, blue: 0.25, early: 0.8 };
 /** Exploring (src/engine/explore.ts): each of a zone's named places found gives this share of the XP your
  *  level takes, rounded but never under 1 (Steve: XP at every level), once a visit. Very small (Steve, 2026-12-17: walking out of
  *  the city took him to level 3 when it was a tenth of a quest's XP): a whole zone explored is about a fifth of a level. */
@@ -540,7 +548,7 @@ export const RAGE_ABILITIES: RageAbility[] = ['thunderclap'];
  * level meant for its run level (your level's power keeps pace with the run levels: talents.ts levelPower); one- and
  * two-hit kills are for going back to lower runs. The Chieftain and his guards have twice their old health, and the
  * big hits (Charge, Overpower, Thunderclap, Whirlwind) were raised to match. */
-export type EnemyType = GuardianId | 'dragonspawn' | 'wyrmkin' | 'scalebane' | 'sailback' | 'deadfurbolg' | 'frostsaber' | 'blackflamecaller' | 'blackdrakonid' | 'blackdrake' | 'blackwhelp' | 'shadowmage' | 'footpad' | 'jadeooze' | 'fencreeper' | 'plaguehound' | 'trogg' | 'troggcaster' | 'grub' | 'grubdevourer' | 'abomination' | 'abomspewer' | 'imp' | 'infernal' | 'imp' | 'plaguebear' | 'plagueboar' | 'pactwarlock' | 'pactenforcer' | 'chimaera' | 'treant' | 'treantcaster' | 'faerie' | 'shredder' | 'pterrordax' | 'owl' | 'chimaera' | 'nightwing' | 'windserpent' | 'skycoil' | 'deathstalker' | 'vulture' | 'roc' | 'goblincaster' | 'gravewarden' | 'plaguebrewer' | 'necromancer' | 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' | 'skelmage' | 'guard' | 'wolf' | 'hobgoblin' | 'rat' | 'spider' | 'spiderlurker' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'thornhulk' | 'prickling' | 'woodbandit' | 'banditmage' | 'ogre' | 'ogremage' | 'bat'
+export type EnemyType = GuardianId | RivalType | 'dragonspawn' | 'wyrmkin' | 'scalebane' | 'sailback' | 'deadfurbolg' | 'frostsaber' | 'blackflamecaller' | 'blackdrakonid' | 'blackdrake' | 'blackwhelp' | 'shadowmage' | 'footpad' | 'jadeooze' | 'fencreeper' | 'plaguehound' | 'trogg' | 'troggcaster' | 'grub' | 'grubdevourer' | 'abomination' | 'abomspewer' | 'imp' | 'infernal' | 'imp' | 'plaguebear' | 'plagueboar' | 'pactwarlock' | 'pactenforcer' | 'chimaera' | 'treant' | 'treantcaster' | 'faerie' | 'shredder' | 'pterrordax' | 'owl' | 'chimaera' | 'nightwing' | 'windserpent' | 'skycoil' | 'deathstalker' | 'vulture' | 'roc' | 'goblincaster' | 'gravewarden' | 'plaguebrewer' | 'necromancer' | 'goblin' | 'minion' | 'brute' | 'chieftain' | 'archer' | 'skelmage' | 'guard' | 'wolf' | 'hobgoblin' | 'rat' | 'spider' | 'spiderlurker' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'thornhulk' | 'prickling' | 'woodbandit' | 'banditmage' | 'ogre' | 'ogremage' | 'bat'
   | 'snowling' | 'canyonwolf' | 'silvermane' | 'boar' | 'raider' | 'yeti' | 'sporeking' | 'lich' | 'bogtyrant' | 'sandreaver' | 'rimefiend'
   | 'orc' | 'stag' | 'zhevra' | 'borer' | 'lasher' | 'gnometank' | 'gnomestrider' | 'gnomebot' | 'giraffe' | 'firehound' | 'arcaneelemental' | 'lostone' | 'earthen' | 'seagiant' | 'scarab' | 'threshadon' | 'wargolem' | 'wyvern' | 'duskzealot' | 'duskdoomsayer' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'tarooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith'
   | 'whelp' | 'drake' | 'golemling' | 'golem' | 'witch' | 'bull' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'wyrm' | 'hag' | 'thunderhoof' | 'witchdoctor'
@@ -577,7 +585,7 @@ export interface EnemyDef {
   bolt?: { shot: 'lightning'; speed: number; range: number };
 }
 
-const MOBS: Record<Exclude<EnemyType, GuardianId>, EnemyDef> = {
+const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType>, EnemyDef> = {
   // The carrion grubs (Steve, 2026-12-16; the Plaguelands' fat maggots, parked in the haunted woods till that zone
   // ships): slow crawlers that rear up and lunge with a bite of their mandibles. The Devourer is the bigger, tougher one.
   // The lashers, walking orchids: slow on their roots, the vines a wide sweep with a long reach.
@@ -1146,7 +1154,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId>, EnemyDef> = {
 };
 /** Every enemy: the mobs and bosses above, and the guardians (guardians.ts), each his mob's body and blow with numbers of
  *  his own, as hard to stop as any boss. */
-export const ENEMIES: Record<EnemyType, EnemyDef> = { ...MOBS, ...Object.fromEntries(GUARDIAN_IDS.map(g => {
+export const ENEMIES: Record<EnemyType, EnemyDef> = { ...MOBS, ...Object.fromEntries(RIVAL_TYPES.map(t => [t, RIVALS[t].def])) as Record<RivalType, EnemyDef>, ...Object.fromEntries(GUARDIAN_IDS.map(g => {
   const { base, def } = GUARDIANS[g], { ranged: _shot, bolt: _bolt, ...mob } = MOBS[base];
   return [g, { ...mob, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, recover: 0.8, cooldown: 1.4, ...def }];
 })) as Record<GuardianId, EnemyDef> };
@@ -1316,13 +1324,14 @@ export const CAST = { time: 2, pushback: 0.35 };
 export const SPELL_NAMES: Partial<Record<NonNullable<EnemyDef['ranged']>['shot'], string>> = {
   fireball: 'Fireball', shadow: 'Shadow Bolt', hex: 'Hex', lightning: 'Lightning Bolt', waterbolt: 'Frostbolt', moonfire: 'Moonfire', rock: 'Stone Bolt',
 };
-const SPELL_OWN: Partial<Record<EnemyType, string | null>> = { imp: 'Firebolt', wyrmkin: 'Wyrm Bolt', whelp: null, blackwhelp: null, gunner: null, skycoil: null, abomspewer: null, plaguebrewer: null };
+const SPELL_OWN: Partial<Record<EnemyType, string | null>> = { rivalpriest: 'Smite', imp: 'Firebolt', wyrmkin: 'Wyrm Bolt', whelp: null, blackwhelp: null, gunner: null, skycoil: null, abomspewer: null, plaguebrewer: null };
 /** The spell an enemy casts, if it's a caster (its cast bar's name), else undefined. */
 export const spellOf = (t: EnemyType): string | undefined => {
   const own = SPELL_OWN[t], shot = ENEMIES[t].ranged?.shot;
   return own === null ? undefined : own ?? (shot && SPELL_NAMES[shot]);
 };
 export const ENEMY_NAMES: Record<EnemyType, string> = {
+  ...Object.fromEntries(RIVAL_TYPES.map(t => [t, `Rival ${RIVALS[t].label}`])) as Record<RivalType, string>, // (each has a name of his own: Enemy.rival)
   ...Object.fromEntries(GUARDIAN_IDS.map(g => [g, GUARDIANS[g].name])) as Record<GuardianId, string>,
   sailback: 'Ridgesail Basker',
   deadfurbolg: 'Rotpelt Furbolg',
@@ -1366,7 +1375,7 @@ export const bossIn = (zone: string, look: Ground): { boss: EnemyType; escort: E
 /** How much slower a slowed enemy does everything. */
 export const SLOWED = 0.55;
 /** The enemies with a weapon in hand: they can parry your blows (every enemy can dodge). */
-export const ARMED: EnemyType[] = ['vrykul', 'vrykulmaiden', 'vargul', 'kvaldir', 'irondwarf', 'drakkari', 'thelzan', 'drakuru', 'blackknight', 'archaedus', 'rivendere', 'hexx', 'taragamon', 'helculer', 'thalnus', 'ukorz', 'thaurisson', 'tortheldrim', 'gathilzog', 'nekrosk', 'kromzer', 'mugthul', 'gordokk', 'thredd', 'caliph', 'nathanos', 'doane', 'whitemane', 'gandling', 'vancleeve', 'herod', 'drakkisath', 'dragonspawn', 'scalebane', 'hogger', 'stitches', 'murkdeep', 'maggoteye', 'mutanus', 'wyrmthalak', 'icetroll', 'crusader', 'buccaneer', 'trogg', 'abomination', 'felguard', 'lostone', 'earthen', 'seagiant', 'duskzealot', 'pactenforcer', 'shredder', 'dryad', 'dryadthorn', 'satyrrogue', 'furbolg', 'deathstalker', 'gravewarden', 'nightelf', 'goblin', 'minion', 'brute', 'chieftain', 'guard', 'bandit', 'woodbandit', 'ogre', 'raider', 'hobgoblin', 'sandreaver', 'orc', 'mirefin', 'tribal', 'witchdoctor', 'corsair', 'finback', 'jawbrute', 'drowned', 'redgale', 'naga', 'kobold', 'drakonid', 'ironguard', 'murloc', 'gnoll', 'gnollbrute', 'centaur', 'centaurbrute', 'quilboar', 'tauren', 'troll', 'foresttroll', 'sandtroll', 'gnome', 'radguard', 'footpad', 'blackdrakonid', 'deadfurbolg'];
+export const ARMED: EnemyType[] = ['vrykul', 'vrykulmaiden', 'vargul', 'kvaldir', 'irondwarf', 'drakkari', 'rivalwarrior', 'rivalrogue', 'thelzan', 'drakuru', 'blackknight', 'archaedus', 'rivendere', 'hexx', 'taragamon', 'helculer', 'thalnus', 'ukorz', 'thaurisson', 'tortheldrim', 'gathilzog', 'nekrosk', 'kromzer', 'mugthul', 'gordokk', 'thredd', 'caliph', 'nathanos', 'doane', 'whitemane', 'gandling', 'vancleeve', 'herod', 'drakkisath', 'dragonspawn', 'scalebane', 'hogger', 'stitches', 'murkdeep', 'maggoteye', 'mutanus', 'wyrmthalak', 'icetroll', 'crusader', 'buccaneer', 'trogg', 'abomination', 'felguard', 'lostone', 'earthen', 'seagiant', 'duskzealot', 'pactenforcer', 'shredder', 'dryad', 'dryadthorn', 'satyrrogue', 'furbolg', 'deathstalker', 'gravewarden', 'nightelf', 'goblin', 'minion', 'brute', 'chieftain', 'guard', 'bandit', 'woodbandit', 'ogre', 'raider', 'hobgoblin', 'sandreaver', 'orc', 'mirefin', 'tribal', 'witchdoctor', 'corsair', 'finback', 'jawbrute', 'drowned', 'redgale', 'naga', 'kobold', 'drakonid', 'ironguard', 'murloc', 'gnoll', 'gnollbrute', 'centaur', 'centaurbrute', 'quilboar', 'tauren', 'troll', 'foresttroll', 'sandtroll', 'gnome', 'radguard', 'footpad', 'blackdrakonid', 'deadfurbolg'];
 
 /** Projectiles: how fast a reflected shot flies back, and how hard it hits. */
 export const SHOT = { reflectSpeed: 20, reflectDamage: 2.5, radius: 0.35, life: 3 };
@@ -1458,7 +1467,7 @@ export const MONEY = {
   riding: 20000,
 };
 /** The folk who carry money (MONEY.coin): people of every kind, not beasts, spirits or the mindless dead. */
-export const COIN_FOLK = new Set<string>(['vrykul', 'vrykulmaiden', 'vrykulseer', 'irondwarf', 'ironrunner', 'drakkari', 'drakkarioracle', 'bandit', 'woodbandit', 'banditmage', 'footpad', 'shadowmage', 'crusader', 'inquisitor', 'duskzealot', 'duskdoomsayer', 'pactwarlock', 'pactenforcer',
+export const COIN_FOLK = new Set<string>(['vrykul', 'vrykulmaiden', 'vrykulseer', 'irondwarf', 'ironrunner', 'drakkari', 'drakkarioracle', ...RIVAL_TYPES, 'bandit', 'woodbandit', 'banditmage', 'footpad', 'shadowmage', 'crusader', 'inquisitor', 'duskzealot', 'duskdoomsayer', 'pactwarlock', 'pactenforcer',
   'necromancer', 'gnoll', 'gnollmystic', 'gnollbrute', 'goblin', 'goblincaster', 'hobgoblin', 'raider', 'corsair', 'buccaneer', 'gunner', 'jawbrute', 'magus',
   'murloc', 'tideseer', 'mirefin', 'kobold', 'rockcaller', 'trogg', 'troggcaster', 'gnome', 'sparkwright', 'radguard', 'ironguard', 'firebinder', 'orc', 'orccaster',
   'centaur', 'centaurcaster', 'centaurbrute', 'quilboar', 'earthcaller', 'tribal', 'witchdoctor', 'troll', 'trollaxe', 'trollhexer', 'foresttroll',

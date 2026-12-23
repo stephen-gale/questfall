@@ -2,7 +2,7 @@
 """The rift guardians' coats (docs/guardians.md): a mob's own atlas recoloured for the elite or boss who shares its body.
 
     node scripts/atlas.mjs <dir> abomination tiger ...     (each mob's atlas out of its GLB, as <dir>/<mob>.webp)
-    python3 scripts/guardian_tints.py <dir> [name ...]     (writes public/models/g-<name>.webp)
+    python3 scripts/guardian_tints.py <dir> [name ...]     (writes public/models/g-<name>.webp; azure, emerald, nether: the companions' whelp-<name>.webp)
 
 Each coat is a list of (which texels, the colours they take): the texels by hue (degrees), saturation and value, their
 shading kept, as a ramp from its darkest to its lightest colour. Colours are read off the Classic in-game pictures
@@ -318,6 +318,13 @@ COATS = {
         (dict(hue=(10, 60), sat=(.05, 1)), ['1c4c78', '4c8cbc', '8cc4e0', 'd8f4fc'], 1.1),
         (dict(val=(.08, 1)), ['0c1c44', '2c5c98', '78b4dc'], 1.4)]),
 }
+# The companions' whelpling coats (src/engine/companions.ts), the red whelp's hide and wings turned: written as whelp-<name>.webp.
+RED = dict(hue=(335, 42), sat=(.42, 1))
+WHELPS = {
+    'azure': [(RED, ['0a1236', '1c4490', '3f8ae0', 'a8e0ff'], 1.15)],
+    'emerald': [(RED, ['06240e', '14642a', '35ac46', 'b4f08a'], 1.15)],
+    'nether': [(RED, ['12062c', '4a1c96', '9a4af0', 'f0a8ff'], 1.2)],
+}
 
 
 def coat(src, rules):
@@ -341,7 +348,10 @@ def coat(src, rules):
 
 if __name__ == '__main__':
     folder, names = Path(sys.argv[1]), sys.argv[2:] or list(COATS)
-    for n in names:
+    for n in [n for n in names if n in WHELPS] or ([] if sys.argv[2:] else WHELPS):
+        coat(folder / 'whelp.webp', WHELPS[n]).save(OUT / f'whelp-{n}.webp', quality=88, method=6)
+        print(n, (OUT / f'whelp-{n}.webp').stat().st_size // 1024, 'KB')
+    for n in [n for n in names if n in COATS]:
         mob, rules = COATS[n]
         coat(folder / f'{mob}.webp', rules).save(OUT / f'g-{n}.webp', quality=88, method=6)
         print(n, (OUT / f'g-{n}.webp').stat().st_size // 1024, 'KB')

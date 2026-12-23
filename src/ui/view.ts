@@ -15,7 +15,10 @@ import type { ZoneExit } from '../engine/maps';
 import { bearing, inbound, zoneRect } from '../engine/sim';
 import { RIFT, ARPG, FLIGHT, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
+import { rareForm } from '../engine/rares';
 import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type MoveLook } from '../engine/guardians';
+import { isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type RivalType } from '../engine/rivals';
+import { rivalGear } from './rivalGear';
 import { LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
 import { CELL, campFire, cellProps, tarOf, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type ZoneKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
@@ -27,13 +30,16 @@ import { buzz, groundOf, missileOf, sfx } from './audio';
 import { Fx } from './fx';
 import { Meteors } from './meteors';
 import { SkillFx, skillColour } from './skillFx';
-import { updateLight, type Lamp } from './light';
+import { HAZE, updateLight, type Lamp } from './light';
+import { DARK, darkOf } from './halls';
 import { seaMat, wetSheet } from './water';
 import { shadeStrength } from './shade';
 import { fireMeshes, type Fire, type GroundGlow } from './fires';
 import { GLEAM } from './paint';
 import { skillOf, type SkillId } from '../engine/skills';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { Companion } from './companion';
+import type { CompanionId } from '../engine/companions';
 import { heightOf, KODO_COATS, attach, figureOf, flash, loop, makeFigure, makeProp, once, ready, request, runAndScrub, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
 import type { RaceId } from './races';
@@ -64,9 +70,12 @@ interface EnemyView {
   // debuffs: the icons over the bar, `order` in the order they went on (at most DEBUFFS_SHOWN) // quest: the sword by its level (one of the quest's mobs)
   /** Animation time saved up while it's far off (its animation is stepped less often there). */
   animDt: number;
+  /** Far off in the view from behind: drawn without its outline. */
+  plain?: boolean;
   flashT: number; last: string; lastPos: THREE.Vector2; deadT: number; spawnT: number; lain: boolean; // lain: was lying on the crypt floor (so it gets up rather than climbing out)
   /** Its own idle and death (its type's, or the Universal Animation Library's: scripts/ual.mjs), and how many blows it
    *  has struck and taken (its attacks and hit reactions take turns), and the attack it's striking with now. */
+  seen?: number; // (a rival Rogue's: how solid he's drawn)
   idle: string; death: string; blows: number; hits: number; atk: Clip | null;
   /** Gold glints twinkling over its body while there are quest items in it to loot (made the first time). */
   sparkle?: THREE.Group;
@@ -160,9 +169,10 @@ const TORCHBEARERS = new Set<EnemyType>(['woodbandit', 'bandit', 'footpad']);
 /** An enemy's figure, armed. The Chieftain is a brute twice as tall; his guards are brutes a little taller than usual,
  *  with their falchions. The Lich is a skeleton mage grown as tall; the other bosses their own (big) models, at that height
  *  too. The skeletons hold weapons built into their models; the archer is given his crossbow. */
-export function enemyFigure(type: EnemyType, coat = 0): Figure {
-  const [key, height] = enemyModel(type, coat);
+export function enemyFigure(type: EnemyType, coat = 0, rival?: Rival, level = 1, rare = false): Figure {
+  const [key, height] = enemyModel(type, coat, rare);
   const fig = makeFigure(key, height);
+  if (isRival(type)) { const g = rivalGear(rival ?? { cls: RIVALS[type].cls, race: RIVALS[type].races[0], name: '', rank: 0, seed: 1 }, level); dress(fig, g.worn, g.style, RIVALS[type].cls); }
   if (type === 'raider') attach(fig, 'Fist.R', makeProp('axe'));
   if (type === 'archer') attach(fig, 'handslot.r', makeProp('crossbow'));
   return fig;
@@ -170,7 +180,11 @@ export function enemyFigure(type: EnemyType, coat = 0): Figure {
 /** Which coat an enemy wears, where its kind comes in several (the kodo herds: KODO_COATS): by its camp and its place
  *  in it. A herd's kodos stand in camps side by side, numbered in turn, so stepping 5 of the 6 coats a camp gives each of
  *  them a different one. */
-export const coatOf = (e: Enemy) => e.type === 'kodo' ? (e.camp * 5 + (e.slot ?? e.id)) % KODO_COATS.length : DRAGONSPAWN.has(e.type) ? COLOURS.indexOf(flight) : ZONE_COATS[e.type]?.in[coatZone] ?? 0;
+export const coatOf = (e: Enemy) => e.rival ? RIVAL_RACES.indexOf(e.rival.race) : e.type === 'kodo' ? (e.camp * 5 + (e.slot ?? e.id)) % KODO_COATS.length : DRAGONSPAWN.has(e.type) ? COLOURS.indexOf(flight) : ZONE_COATS[e.type]?.in[coatZone] ?? 0;
+/** Whose voice it has: a rival's, his people's (voices.ts). */
+export const voiceOf = (e: Enemy) => e.rival ? `rival_${e.rival.race}` : e.type;
+/** The shape an enemy is drawn in: a rival Druid fights as a bear, and falls as himself. */
+export const shapeOf = (e: Enemy): EnemyType => e.type === 'rivaldruid' && e.state !== 'idle' && e.state !== 'home' && e.state !== 'dead' ? 'bear' : e.type;
 /** The dragonspawn wear their zone's flight's colours (tuning.ts FLIGHTS): the zone being drawn's, set as it's drawn. */
 const DRAGONSPAWN = new Set<EnemyType>(['dragonspawn', 'wyrmkin', 'scalebane']), COLOURS: Flight[] = ['green', 'red', 'blue', 'black'];
 let flight: Flight = 'green';
@@ -184,17 +198,20 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
 };
 let coatZone = '';
 export const setFlight = (kind: string) => { flight = flightOf(kind); coatZone = kind; };
-/** The model an enemy is drawn with, and how tall if not its own height. */
-export function enemyModel(type: EnemyType, coat = 0): [ModelKey, number?] {
+/** The model an enemy is drawn with, and how tall if not its own height. (`rare`: a rare elite, in its family's own form if
+ *  that has one, once it's in.) */
+export function enemyModel(type: EnemyType, coat = 0, rare = false): [ModelKey, number?] {
+  const form = rare ? rareForm(type) : undefined; if (form) return [form];
   if (DRAGONSPAWN.has(type)) return [(coat ? `${type}_${COLOURS[coat]}` : type) as ModelKey];
+  if (isRival(type)) return [figureOf(RIVALS[type].cls, RIVALS[type].races.includes(RIVAL_RACES[coat]) ? RIVAL_RACES[coat] : RIVALS[type].races[0])];
   const zc = ZONE_COATS[type]; if (zc) return [zc.coats[coat]];
   if (type === 'kodo') return [KODO_COATS[coat % KODO_COATS.length]];
   return type === 'chieftain' ? ['brute', 3.6] : type === 'guard' ? ['brute', 2.8]
     : type === 'lich' ? ['skelmage', 4.2] : type === 'wyrm' ? ['blackwyrm', 8.0] : type === 'hag' ? ['witch', 3.6] : type === 'thunderhoof' ? ['bull', 3.4] : type === 'witchdoctor' ? ['tribal', 3.6] : type === 'matriarch' ? ['harpycaster', 3.9] : type === 'tyrantking' ? ['trex', 6.2] : type === 'nightwarden' ? ['nightelf', 3.8] : type === 'warlord' ? ['foresttroll', 3.8] : type === 'jadelord' ? ['satyr', 3.8] : isBoss(type) && !guardianOf(type) ? [type as ModelKey, 3.6] : [type as ModelKey];
 }
 /** Is an enemy's model in, to draw it? If not, it's asked for (models.ts `request`), and it's drawn once it's in. */
-export function enemyReady(type: EnemyType, coat = 0): boolean {
-  const k = enemyModel(type, coat)[0];
+export function enemyReady(type: EnemyType, coat = 0, rare = false): boolean {
+  const k = enemyModel(type, coat, rare)[0];
   if (ready(k)) return true;
   void request([k]);
   return false;
@@ -209,7 +226,7 @@ const axes = (e: { at: Vec; land: Vec }) => { const dx = e.at.x - e.land.x, dz =
 const lightOf = (seed: number): DungeonKind => { const z = zone(seed); return z.kind === 'town' ? 'forest' : z.dungeons[0]?.kind ?? 'forest'; };
 
 type Ways = { idle: string; run: string; hurt: string; stun: string; death: string; spawn?: string; walk?: string; runScale: number };
-const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId>, Ways> = {
+const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType>, Ways> = {
   vrykul: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   vrykulmaiden: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.95 },
   vrykulseer: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
@@ -470,7 +487,7 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId>, Ways> = {
   brute: { idle: 'Idle_Combat', run: 'Walking_D_Skeletons', hurt: 'Hit_A', stun: 'Block_Hit', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1.2 },
 };
 /** (The guardians move as their kind, slower for their size.) */
-const CLIPS: Record<EnemyType, Ways> = { ...MOB_CLIPS, ...Object.fromEntries(GUARDIAN_IDS.map(g => { const c = MOB_CLIPS[GUARDIANS[g].base]; return [g, { ...c, idle: GUARDIANS[g].idle ?? c.idle, runScale: c.runScale * 0.75 }]; })) as Record<GuardianId, Ways> };
+const CLIPS: Record<EnemyType, Ways> = { ...MOB_CLIPS, ...Object.fromEntries(RIVAL_TYPES.map(t => [t, { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.1 }])) as Record<RivalType, Ways>, ...Object.fromEntries(GUARDIAN_IDS.map(g => { const c = MOB_CLIPS[GUARDIANS[g].base]; return [g, { ...c, idle: GUARDIANS[g].idle ?? c.idle, runScale: c.runScale * 0.75 }]; })) as Record<GuardianId, Ways> };
 /** What colour a guardian's signature moves are, by what they're made of. */
 const MOVE_COLOURS: Record<MoveLook, number> = { earth: 0xd8a860, frost: 0x9fd8ff, fire: 0xff8030, storm: 0xb8a0ff, venom: 0x90e040, blood: 0xff4030, water: 0x50b8f0 };
 
@@ -485,7 +502,7 @@ const MOVE_COLOURS: Record<MoveLook, number> = { earth: 0xd8a860, frost: 0x9fd8f
  *  - a critically damped spring (`spring`, 1/s) with a top speed (`most`, rad/s): it eases into a turn and out of it;
  *  - once he's stood still `settle` s it eases round behind the way he faces (so after stopping, or in a fight, you
  *    look the way he does without swiping), unless you've turned it by hand since he stopped. */
-const CAM_BEHIND = { back: 15, up: 8.5, ahead: 4, lookY: 1.4, fov: 56, start: 0.12, stop: 0.03, wait: 0.06, spring: 3.2, most: 3.2, heading: 6, settle: 0.5, follow: 10, pitchMin: 0.12, pitchMax: 1.3 };
+const CAM_BEHIND = { back: 15, up: 8.5, ahead: 4, lookY: 1.4, fov: 56, start: 0.12, stop: 0.03, wait: 0.06, spring: 3.2, most: 3.2, heading: 6, settle: 0.5, follow: 10, pitchMin: 0.12, pitchMax: 1.3, over: 3 };
 /** The top-down view's lens (vertical degrees). */
 /** Last Stand's camera, as Diablo 3's (Steve 2026-12-19: further out than Immortal's): high, far back, looking north. */
 // (Steve 2026-12-20: "a little isometric", seeing the sides and fronts of things: 45 degrees down, was 57.)
@@ -549,6 +566,9 @@ export class View {
    *  tiger in place of her own figure, its own clips for running, idling and every blow. */
   private lastDt = 0;
   private form: { fig: Figure; model: 'bear' | 'tiger' } | null = null;
+  /** The companion following you (companion.ts), and whose it is to be. */
+  companionOut: CompanionId | null = null;
+  private companion!: Companion;
   private pet: { fig: Figure; family: PetFamily; shadow: THREE.Mesh; lastPos: THREE.Vector2; biteT: number; down: boolean; flashT: number } | null = null;
   private enemies = new Map<number, EnemyView>();
   private camPos = new THREE.Vector3();
@@ -652,6 +672,7 @@ export class View {
     this.player.root.add(this.gryphon.root);
     loop(this.gryphon, 'Idle');
     this.playerShadow = this.blob(0.6);
+    this.companion = new Companion(this.scene, r => this.blob(r));
     // The Priest's Power Word: Shield: a faint golden bubble round her while it holds.
     this.bubble = new THREE.Mesh(new THREE.SphereGeometry(1.05, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffe890, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
     this.bubble.position.y = 0.95; this.bubble.visible = false; this.scene.add(this.bubble);
@@ -688,7 +709,7 @@ export class View {
     // With no shadows from the sun, the soft blob under each figure darkens to stand in for them.
     BLOB_MAT.opacity = q === 'off' ? BLOB.off : BLOB.on; shadeStrength(q === 'off' ? 1 : 0.4); // (and the scenery's: shade.ts)
     for (const b of this.bodies) showOutlines(b.fig.root);
-    for (const v of this.enemies.values()) showOutlines(v.fig.root); // (the mobs' outlines: gfx.ts STANDOUT)
+    for (const v of this.enemies.values()) { showOutlines(v.fig.root); v.plain = false; } // (the mobs' outlines: gfx.ts STANDOUT)
     const sz = this.renderer.getSize(new THREE.Vector2()); this.fitRatio(sz.x, sz.y); this.renderer.setSize(sz.x, sz.y, false);
     this.world?.cover.refresh();
     this.eye.again();
@@ -1180,7 +1201,7 @@ export class View {
   }
 
   private addEnemy(e: Enemy): EnemyView {
-    const fig = enemyFigure(e.type, coatOf(e));
+    const shape = shapeOf(e), fig = enemyFigure(shape, coatOf(e), e.rival, e.level, !!e.rare);
     if (e.lead) fig.body.scale.multiplyScalar(LEADER.size); // (a pack's leader)
     if (e.rare) fig.body.scale.multiplyScalar(RARE.size); // (a rare elite: drawn bigger)
     if (e.named) fig.body.scale.multiplyScalar(WANTED.size); // (a Wanted outlaw: a little bigger)
@@ -1240,11 +1261,11 @@ export class View {
     const slot = e.camp && e.slot !== undefined ? `${e.camp}|${e.slot}` : null;
     if (slot) for (const b of this.bodies) if (b.slot === slot) b.sinking = true; // (it's back: its old body goes)
     fig.root.rotation.order = 'YXZ'; // (so a thrown one leans back whichever way it faces)
-    const v: EnemyView = { slot, fig, type: e.type, shadow: this.blob(d.radius * 1.3), zone, zoneFill, stars, bar, barFill, flashT: 0, animDt: 0, last: '', lastPos: new THREE.Vector2(e.pos.x, e.pos.z), deadT: 0, spawnT: 0, lain: false, lvl, lvlKey: '', quest, debuffs, order: [],
+    const v: EnemyView = { slot, fig, type: shape, shadow: this.blob(d.radius * 1.3), zone, zoneFill, stars, bar, barFill, flashT: 0, animDt: 0, last: '', lastPos: new THREE.Vector2(e.pos.x, e.pos.z), deadT: 0, spawnT: 0, lain: false, lvl, lvlKey: '', quest, debuffs, order: [],
       // (Half of each kind stand about in the library's idle and half in their own, and half fall its way: by id, so a
       // mob keeps its ways while in sight.)
-      idle: CLIPS[e.type].idle === 'Idle' && e.id % 2 ? has(fig, 'UAL_Idle', 'Idle') : CLIPS[e.type].idle,
-      death: (e.id >> 1) % 2 ? has(fig, 'UAL_Death', CLIPS[e.type].death) : CLIPS[e.type].death, blows: 0, hits: 0, atk: null };
+      idle: CLIPS[shape].idle === 'Idle' && e.id % 2 ? has(fig, 'UAL_Idle', 'Idle') : CLIPS[shape].idle,
+      death: (e.id >> 1) % 2 ? has(fig, 'UAL_Death', CLIPS[shape].death) : CLIPS[shape].death, blows: 0, hits: 0, atk: null };
     this.enemies.set(e.id, v);
     return v;
   }
@@ -1316,11 +1337,15 @@ export class View {
     flash(this.player, this.playerFlash > 0 ? 0.9 : 0, 0xff2020);
 
     this.drawPet(prev, cur, alpha, dt, realDt);
+    this.companion.update(this.companionOut, cur, px, pz, dt);
+    this.rivalAhead(cur);
     const seen = new Set<number>(), wanted = questWanted(cur);
     setFlight(zone(cur.worldSeed).kind);
     for (const e of cur.enemies) {
       seen.add(e.id);
-      const v = this.enemies.get(e.id) ?? (enemyReady(e.type, coatOf(e)) ? this.addEnemy(e) : null);
+      const was = this.enemies.get(e.id), shape = shapeOf(e);
+      if (was && was.type !== shape && enemyReady(shape, coatOf(e))) { this.removeEnemy(was); this.enemies.delete(e.id); this.fx.ring(new THREE.Vector3(e.pos.x, heightAt(e.pos.x, e.pos.z) + 0.06, e.pos.z), 1.4, 0xff9a40, 0.4, 0.6, 0.3); } // (a rival Druid shifting)
+      const v = this.enemies.get(e.id) ?? (enemyReady(shape, coatOf(e), !!e.rare) ? this.addEnemy(e) : null);
       if (!v) continue; // (its model still on its way: drawn once it's in)
       const e0 = prev.enemies.find(x => x.id === e.id) ?? e;
       const x = lerp(e0.pos.x, e.pos.x, alpha), z = lerp(e0.pos.z, e.pos.z, alpha);
@@ -1328,16 +1353,18 @@ export class View {
       v.fig.root.rotation.y = lerpAngle(e0.facing, e.facing, alpha);
       v.shadow.position.set(x, 0.06, z);
       this.animateEnemy(v, e, x, z, dt);
+      if (e.rival) this.drawRival(v, e, cur);
       if (e.thrown) this.fling(v, e.thrown, e0.state === 'dead' ? lerp(e0.t, e.t, alpha) : 0, x, z);
       // (Far off, a mob's animation is stepped every second or fourth frame, with the time saved up, so the many more in
       // sight since the view went further cost little: at that size nobody sees the difference.)
       v.animDt += dt;
       const far = Math.hypot(x - this.camera.position.x, z - this.camera.position.z), every = far > 75 ? 4 : far > 45 ? 2 : 1;
+      { const plain = this.cameraMode === 'behind' && far > (v.plain ? 40 : 44); if (plain !== !!v.plain) { v.plain = plain; if (plain) v.fig.root.traverse(o => { if (o.userData.outline) o.visible = false; }); else showOutlines(v.fig.root); } } // (an outline there is finer than a pixel, and as dear as the mob)
       if (v.fig.root.visible && (this.frameN + e.id) % every === 0) { v.fig.mixer.update(v.animDt); v.animDt = 0; } // (off the screen, not at all: caught up as it comes on, below)
       v.flashT = Math.max(0, v.flashT - realDt);
       const shine = e.state === 'dead' && v.flashT <= 0 && (!!e.loot?.length || !!e.items?.length) && v.deadT >= 0.6; // (a body with loot in it glows, pulsing)
       flash(v.fig, v.flashT > 0 ? 0.55 : shine ? 0.32 + Math.sin(this.time * 3.5) * 0.14 : e.state === 'staggered' ? 0.25 + Math.sin(this.time * 18) * 0.15 : 0, shine ? this.lootColour(e) : e.state === 'staggered' && v.flashT <= 0 ? 0xffd040 : 0xffffff);
-      v.bar.visible = e.state !== 'dead' && e.state !== 'lying' && !this.plated.has(e.id); // (those with a nameplate show it instead: plateAt)
+      v.bar.visible = !(e.rival?.cls === 'rogue' && e.state === 'idle') && e.state !== 'dead' && e.state !== 'lying' && !this.plated.has(e.id); // (those with a nameplate show it instead: plateAt)
       v.barFill.scale.x = Math.max(0.001, e.hp / e.maxHp);
       // Debuffs on: added to the end of the row as they go on, dropped as they wear off.
       const left = new Map<Debuff, number>([['rend', e.poison ? 0 : e.bleed], ['sunder', e.sunderT], ['sting', e.poison ? e.bleed : 0], ['mark', e.markT ?? 0]]), had = v.had;
@@ -1372,6 +1399,7 @@ export class View {
     U.time.value = GLEAM.value = this.time; this.ambient.update(px, pz, this.camera, this.renderer.domElement.height);
     this.sky.update(this.camera, this.time, this.sunDir.subVectors(this.sun.position, this.sun.target.position)); if (this.sky2.group.visible) this.sky2.update(this.camera, this.time, this.sunDir);
     outlineFor(this.camera, this.renderer.domElement.clientHeight);
+    { const fog = this.scene.fog as THREE.Fog; HAZE.colour.value.copy(this.scene.background as THREE.Color); this.sky.foot.value.copy(HAZE.colour.value); this.sky2.foot.value.copy(HAZE.colour.value); HAZE.ends.value.set(fog.near, fog.far); }
     this.cullAll();
     this.renderer.render(this.scene, this.camera);
     this.adapt(realDt);
@@ -1603,7 +1631,7 @@ export class View {
   }
 
   private animateEnemy(v: EnemyView, e: Enemy, x: number, z: number, dt: number) {
-    const c = CLIPS[e.type], d = ENEMIES[e.type], f = v.fig;
+    const c = CLIPS[v.type], d = ENEMIES[e.type], f = v.fig;
     const moved = Math.hypot(x - v.lastPos.x, z - v.lastPos.y) / Math.max(dt, 1e-4);
     v.lastPos.set(x, z);
     v.zone.visible = e.state === 'windup' && e.move === undefined;
@@ -1644,10 +1672,10 @@ export class View {
         f.root.scale.setScalar(1);
         if (changed && e.state === 'windup') {
           // Every other blow, the library's own attack in place of its type's, where the model has one.
-          const alts = (UAL_ATTACKS[d.clipAttack] ?? []).filter(k => f.actions[k.clip]), n = v.blows++;
+          const alts = (UAL_ATTACKS[ENEMIES[v.type].clipAttack] ?? []).filter(k => f.actions[k.clip]), n = v.blows++;
           v.atk = alts.length && n % 2 ? alts[(n >> 1) % alts.length] : null;
         }
-        const k = v.atk ?? { clip: d.clipAttack, from: d.clipFrom, impact: d.clipImpact, to: d.clipTo };
+        const a = v.type === e.type ? d : ENEMIES[v.type], k = v.atk ?? { clip: a.clipAttack, from: a.clipFrom, impact: a.clipImpact, to: a.clipTo };
         const t = e.state === 'windup' ? (e.move !== undefined && e.windT ? d.windup * (1 - e.t / e.windT) : d.windup - e.t) : (e.state === 'strike' && e.move !== undefined && e.t > d.active) ? d.windup * 0.9 : e.state === 'strike' ? d.windup + (d.active - e.t) : d.windup + d.active + (d.recover - e.t);
         scrub(f, k.clip, clipTime(t, d.windup, d.active + d.recover, k.from, k.impact, k.to), 0.08);
         if (e.state === 'windup') {
@@ -1673,6 +1701,30 @@ export class View {
         else if (moved > 0.5) loop(f, c.run, 0.15, c.runScale * (e.state === 'idle' ? Math.max(0.45, Math.min(1, moved / ENEMIES[e.type].speed)) : 1)); else loop(f, v.idle, 0.2);
     }
   }
+
+  /** A rival adventurer: a Rogue all but unseen till he strikes, and any of them cheering over you if you fall to them. */
+  private drawRival(v: EnemyView, e: Enemy, s: State) {
+    if (e.rival!.cls === 'rogue') {
+      const a = e.state === 'idle' && s.phase === 'fight' ? 0.3 : 1;
+      if (v.seen !== a) {
+        v.seen = a; v.shadow.visible = a === 1;
+        v.fig.body.traverse(o => {
+          if (o.userData.outline) { o.visible = a === 1 && GFX.outline; return; }
+          const m = o as THREE.Mesh; if (!m.isMesh || o.userData.shell) return;
+          for (const x of Array.isArray(m.material) ? m.material : [m.material]) { x.userData.solid ??= !x.transparent; if (x.userData.solid) { x.transparent = a < 1; x.opacity = a; x.needsUpdate = true; } }
+        });
+      }
+    }
+    if (s.phase === 'dead' && e.state === 'idle') loop(v.fig, 'Cheer', 0.2);
+  }
+  /** The next rival's model fetched, and rounded out, before he's in sight (RIVAL.ahead). */
+  private rivalAhead(s: State) {
+    const n = s.rival; if (!n || n.m > 250) return;
+    const key = figureOf(n.who.cls, n.who.race);
+    if (this.rivalKey === key) return;
+    this.rivalKey = key; void request(n.who.cls === 'druid' ? [key, 'bear'] : [key]);
+  }
+  private rivalKey = '';
 
   /** The Hunter's pet: made when it's out (again if she tames another), running, biting, lying where it fell. */
   private drawPet(prev: State, cur: State, alpha: number, dt: number, realDt: number) {
@@ -1719,7 +1771,14 @@ export class View {
 
   /** 'behind': WoW's third person, the camera following behind him as he turns; 'top': the original high Diablo
    *  Immortal view, always looking north. A setting (Settings → Camera), so it's one tap back. */
-  cameraMode: 'behind' | 'top' = 'behind';
+  cameraMode: 'behind' | 'top' = 'top';
+  /** Take up a view (Settings → Camera); the one behind him starts squarely behind the way he faces. */
+  setCamera(mode: 'behind' | 'top') {
+    if (mode === this.cameraMode) return;
+    this.cameraMode = mode; this.camYaw = this.heading = this.player.root.rotation.y; this.yawVel = 0; this.turning = false; this.offT = 0; this.looked = false;
+    HAZE.on.value = mode === 'behind' ? 1 : 0; this.lightKey = ''; this.eye.small = mode === 'behind';
+    this.eye.again();
+  }
   /** How far out the camera sits: 1 as designed, less is closer (1 / Settings → Zoom). */
   zoom = 1;
   /** The way the camera looks (radians, as the engine's facing: 0 = +z), eased round behind him. */
@@ -1783,10 +1842,11 @@ export class View {
       const fx = Math.sin(this.camYaw), fz = Math.cos(this.camYaw);
       const z = this.zoom * (1 + 0.5 * this.alt / FLIGHT.alt), gh = this.camH = this.camH + (heightAt(this.camPos.x, this.camPos.z) + this.alt - this.camH) * k; // (rising and falling with the ground, eased; up with the gryphon, and further back)
       const far = Math.hypot(CAM_BEHIND.back, CAM_BEHIND.up), back = far * Math.cos(this.pitch), up = far * Math.sin(this.pitch);
-      this.camera.position.set(this.camPos.x - fx * back * z + s.x, gh + up * z + s.y, this.camPos.z - fz * back * z + s.z);
+      const cx = this.camPos.x - fx * back * z, cz = this.camPos.z - fz * back * z;
+      this.camera.position.set(cx + s.x, Math.max(gh + up * z, heightAt(cx, cz) + CAM_BEHIND.over) + s.y, cz + s.z); // (never in the hill behind him)
       this.camera.lookAt(this.camPos.x + fx * CAM_BEHIND.ahead, gh + CAM_BEHIND.lookY, this.camPos.z + fz * CAM_BEHIND.ahead);
       // Fade what stands between the camera and him.
-      SEE.on.value = 1; SEE.ring.value = 0; SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz);
+      SEE.on.value = 1; SEE.ring.value = 0; SEE.near.value = 1; SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz);
       return;
     }
     this.camYaw = Math.PI; // (looking north)
@@ -1795,7 +1855,7 @@ export class View {
     const gh = this.camH = this.camH + (heightAt(this.camPos.x, this.camPos.z) + this.alt - this.camH) * k;
     this.camera.position.set(this.camPos.x + s.x, gh + TOP.up * this.zoom + s.y, this.camPos.z + TOP.back * this.zoom + s.z);
     this.camera.lookAt(this.camPos.x + s.x * 0.5, gh, this.camPos.z + TOP.look);
-    SEE.on.value = 1; SEE.ring.value = this.alt > 1 || zoneKind(this.worldSeed) === 'town' ? 0 : SEE_RING.ring; /* (not up on the gryphon, nor in Kingsreach: no fights there, its roofs kept) */ SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz); // (canopies and roofs between the camera and him fade, as in the behind view)
+    SEE.near.value = 0; SEE.on.value = 1; SEE.ring.value = this.alt > 1 || zoneKind(this.worldSeed) === 'town' ? 0 : SEE_RING.ring; /* (not up on the gryphon, nor in Kingsreach: no fights there, its roofs kept) */ SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz); // (canopies and roofs between the camera and him fade, as in the behind view)
   }
 
   /** Turn events into feel: sound, buzz, sparks, flashes, shake, numbers. Returns hit-stop seconds wanted. */
@@ -1830,7 +1890,7 @@ export class View {
       if (!o || d(e) < d(o)) busy.set(e.camp, e);
     }
     for (const c of this.called) if (!busy.has(c)) this.called.delete(c);
-    for (const [c, e] of busy) if (!this.called.has(c)) { this.called.add(c); sfx.voice(e.type, 'a'); }
+    for (const [c, e] of busy) if (!this.called.has(c)) { this.called.add(c); sfx.voice(voiceOf(e), 'a'); }
   }
 
   handle(events: GameEvent[], s: State): { hitstop: number; slowmo: boolean } {
@@ -1869,7 +1929,7 @@ export class View {
         case 'petHurt': if (this.pet) this.pet.flashT = 0.08; break;
         case 'petDown': this.fx.text(at(s.pet?.pos.x ?? p.pos.x, s.pet?.pos.z ?? p.pos.z, 1.4), 'Your pet has fallen', ''); break;
         case 'globeTaken': { const w = new THREE.Vector3(e.pos.x, heightAt(e.pos.x, e.pos.z) + 0.5, e.pos.z); this.fx.ring(w.clone().setY(w.y - 0.4), 1.2, 0xff4050, 0.4, 0.25); this.fx.sparksAt(w, new THREE.Vector3(0, 1, 0), 12, 0xff8090); sfx.pickup(); buzz(15); this.fx.text(new THREE.Vector3(this.player.root.position.x, 0, this.player.root.position.z), `+${e.heal}`, 'heal'); break; }
-        case 'kill': { sfx.kill(); const k = s.enemies.find(x => x.id === e.id); if (k) sfx.voice(k.type, 'd'); break; }
+        case 'kill': { sfx.kill(); const k = s.enemies.find(x => x.id === e.id); if (k) sfx.voice(voiceOf(k), 'd'); break; }
         case 'charge': sfx.charge(); this.fx.smoke.puff(p.pos.x, p.pos.z, 0.5, 4, this.fx.rubble.dust(), { size: 0.8, alpha: 0.42 }); this.fx.ring(at(p.pos.x, p.pos.z), 0.9, 0xffffff, 0.25, 0.1, 0.5); break;
         case 'shot': if (e.mine && e.kind !== 'arrow' && e.kind !== 'spell' && e.kind !== 'hammer') break; sfx.cast(missileOf(e.kind, e.ability, this.cls)); break; // (a reflected shot makes no new sound)
         case 'shoot': this.shotAt = 0; break;
@@ -1981,7 +2041,7 @@ export class View {
           buzz(14);
           break;
         }
-        case 'questDone': sfx.questDone(); buzz([20, 30, 40]); this.fx.ding(at(p.pos.x, p.pos.z, 0)); break;
+        case 'questDone': sfx.questDone(); buzz([20, 30, 40]); this.fx.ding(at(p.pos.x, p.pos.z, 0)); this.companion.cheer(); break;
         case 'hearth': sfx.hearth(e.on); this.hearthGlow = e.on ? 0.001 : 0; break;
         case 'hearthed': sfx.hearthed(); buzz([20, 40, 20]); this.hearthGlow = 0; this.fx.ding(at(e.to.x, e.to.z, 0), 0x7fb8ff); this.fx.ring(at(e.to.x, e.to.z, 0.05), 2.2, 0x7fb8ff, 0.7, 0.3); break;
         case 'looted': {
@@ -2032,7 +2092,7 @@ export class View {
         case 'windup': {
           const k = s.enemies.find(x => x.id === e.id);
           if (k?.type === 'brute') sfx.windup();
-          if (k && Math.random() < 0.35) sfx.voice(k.type, 'x'); // (a grunt on some blows, not all)
+          if (k && Math.random() < 0.35) sfx.voice(voiceOf(k), 'x'); // (a grunt on some blows, not all)
           break;
         }
         case 'hurt': sfx.hurt(); buzz(e.crush ? [30, 20, 60] : 40); this.playerFlash = e.crush ? 0.25 : 0.15; this.fx.kick(e.crush ? 0.6 : 0.35); this.fx.text(at(p.pos.x, p.pos.z), e.crush ? `-${e.damage} (Crushing)` : `-${e.damage}`, 'hurt');
@@ -2054,7 +2114,8 @@ export class View {
         // A kill's XP comes up a little below the other pops over the mob (a quest item, say); a quest's over you, higher,
         // a moment later, so the two don't land on each other.
         case 'xp': if (e.quest) { const q = at(e.pos.x, e.pos.z, 1.6); setTimeout(() => this.fx.text(q, `+${e.amount} XP`, 'xpquest'), 350); } else this.fx.text(at(e.pos.x, e.pos.z, -0.5), `+${e.amount} XP`, 'xpgain'); break;
-        case 'levelUp': sfx.ding(); buzz([30, 40, 30, 40, 80]); this.fx.levelUp(at(p.pos.x, p.pos.z, 0)); this.cheer = true; break;
+        case 'companion': this.fx.ring(at(e.pos.x, e.pos.z, 0.1), 1.6, 0xffe08a, 0.5, 0.35); this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.7), new THREE.Vector3(0, 1, 0), 24, 0xffe9a8); this.companion.cheer(); break;
+        case 'levelUp': sfx.ding(); buzz([30, 40, 30, 40, 80]); this.fx.levelUp(at(p.pos.x, p.pos.z, 0)); this.cheer = true; this.companion.cheer(); break;
         case 'riftFull': buzz([60, 40, 160]); this.fx.kick(0.7); this.fx.ring(at(e.pos.x, e.pos.z), 5, 0x9a3cff, 1.1, 0.4); this.fx.scorch(e.pos.x, e.pos.z, 3, 0x9a3cff); break;
         case 'riftClear': this.rift.opening = true; this.fx.ring(at(e.pos.x, e.pos.z), 4, 0x60b0ff, 1, 0.35); this.fx.embers(e.pos.x, e.pos.z, 2.4, 24, 0x60b0ff); break;
         case 'bossRises': sfx.bossRises(); buzz([80, 60, 120]); this.fx.kick(0.6); this.fx.ring(at(e.pos.x, e.pos.z), 3, 0x8a2aff, 1, 0.3); break;
@@ -2064,7 +2125,7 @@ export class View {
           if (!k || !m) break;
           const c = MOVE_COLOURS[m.look], here = at(k.pos.x, k.pos.z);
           if (e.at === 'start') {
-            sfx.voice(k.type, 'x');
+            sfx.voice(voiceOf(k), 'x');
             if (m.kind === 'nova' || m.kind === 'charge') this.fx.text(here, m.name, 'miss');
             break;
           }
@@ -2187,7 +2248,8 @@ export class View {
   /** The light, haze, grade and sky of the zone you're in (`a`), blended by `t` into the zone next door's (`b`) across a
    *  seam at a pass, so walking over changes nothing at once. */
   private caveMode(a: DungeonKind, b: DungeonKind | null, t: number, seedA: number, seedB?: number, nether = false) {
-    const key = `${a}:${b}:${t.toFixed(2)}:${seedA}:${seedB}:${nether}`;
+    const dark = this.cameraMode === 'behind' && !b ? darkOf(zoneKind(seedA), View.LIGHT[a][0]) : null; // (under a roof: no sky)
+    const key = `${this.cameraMode}:${a}:${b}:${t.toFixed(2)}:${seedA}:${seedB}:${nether}`;
     if (key === this.lightKey) return;
     this.lightKey = key; this.under = null;
     const B = b ?? a, la = View.LIGHT[a], lb = View.LIGHT[B], mix = (i: number) => la[i] + (lb[i] - la[i]) * t;
@@ -2195,11 +2257,13 @@ export class View {
     const fog = this.scene.fog as THREE.Fog;
     // (Each sky built under its own zone's grade, then the grade, vignette, rim light and particles blended: gfx.ts.)
     if (b && seedB !== undefined) { applyLook(B); applyTone(zoneKind(seedB)); const f2 = new THREE.Color(lb[0]); this.sky2.set(zoneKind(seedB), B, f2, gradeColour(f2.clone())); }
-    applyLook(a); applyTone(zoneKind(seedA)); { const f1 = new THREE.Color(la[0]); this.sky.set(zoneKind(seedA), a, f1, gradeColour(f1.clone())); }
+    applyLook(a); applyTone(zoneKind(seedA)); { const f1 = new THREE.Color(la[0]); const h1 = gradeColour(f1.clone()), v = new THREE.Color(NETHER.fog); this.sky.set(zoneKind(seedA), a, nether ? f1.lerp(v, NETHER.mix) : f1, nether ? h1.lerp(v, NETHER.mix) : h1, nether ? v : null); } // (a rift's: as violet as its haze)
     if (b && seedB !== undefined) { applyLook(a, B, t); applyTone(zoneKind(seedA), zoneKind(seedB), t); }
     this.sky.fade(1, b ? 1 - t : 1); this.sky2.group.visible = !!b && t > 0.001; this.sky2.fade(t, t);
     this.ambient.setKind(t < 0.5 ? a : B);
     col(0, fog.color); gradeColour(col(0, this.scene.background as THREE.Color)); fog.near = mix(1) * SIGHT.k; fog.far = mix(2) * SIGHT.k;
+    this.sky.group.visible = !dark;
+    if (dark) { fog.color.copy(dark); gradeColour((this.scene.background as THREE.Color).copy(dark)); fog.near = DARK.near; fog.far = DARK.far; }
     this.haze.near = fog.near; this.haze.far = fog.far; this.haze.colour.copy(fog.color); this.mist = -1; // (the mist's put back on it below)
     this.hemi.intensity = mix(3); col(4, this.hemi.color); this.sun.intensity = mix(5); col(6, this.sun.color);
     if (nether) { // (in a rift: the zone under a violet sky)

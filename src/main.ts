@@ -26,7 +26,9 @@ import type { WildKind } from './engine/world';
 import { GUARDIANS } from './engine/guardians';
 import { RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
-import { bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
+import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
+import { companionIcon } from './ui/companion';
+import { addCompanion, buyCompanion, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, looksFor, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -45,7 +47,8 @@ import { IDENTITY, SKILLS, skillOf, type GroundDef, type Skill } from './engine/
 import { KODO_COATS, figureOf, loadModels, type ModelKey } from './ui/models';
 import { randomName } from './ui/famousNames';
 import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
-import { View, LOOT_COLOURS, coatOf, enemyFigure, enemyModel, enemyReady, idleClip, questMob } from './ui/view';
+import { rankName, rivalName, RIVALS, typeOfRival, type Rival } from './engine/rivals';
+import { View, shapeOf, LOOT_COLOURS, coatOf, enemyFigure, enemyModel, enemyReady, idleClip, questMob } from './ui/view';
 import { LIGHT, setNight } from './ui/light';
 import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStandout, saveGfx, type Gfx } from './ui/gfx';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
@@ -66,9 +69,10 @@ const buttonsEl = $('buttons'), frames = $('frames'), rageFill = $('ragefill'), 
 const questsEl = $('quests'), hearthBtn = $('hearth'), bagBtn = $('bagbtn'), autoRunBtn = $('autorun'), lootBtn = $('loot'), targetEl = $('target'), tgtFill = $('tgtfill'), tgtHp = $('tgthp'), tgtName = $('tgtname'), tgtLvl = $('tgtlvl'), castbar = $('castbar'), errEl = $('err'), questCard = $('questcard'), deathBox = $('deathbox');
 const bStyle = $('b-style'), bStrike = $('b-charge'), bPrev = $('b-tprev'), bNext = $('b-tnext'), tcycle = $('tcycle'); // (the big button: Charge)
 const furyEl = $('fury'), procs = $('procs'), swingBar = document.querySelector('#vitals .swing') as HTMLElement, swingFill = $('swingfill');
-/** Camera: behind him (WoW's third person) or the original top-down view; kept in the browser (Settings → Camera). */
-const CAMERA_KEY = 'laststand-camera';
-const cameraMode = (): 'behind' | 'top' => 'top'; // (Last Stand: Diablo 3's camera, high and far back, always; CAMERA_KEY kept for the old setting's sake)
+/** The view: Diablo 3's, high and far back (the default), or behind him, WoW's third person (Steve's backlog, 2026-12-21);
+ *  kept in the browser (Settings → Camera). (A new key: a browser may still hold the old setting's, from before the high view.) */
+const CAMERA_KEY = 'laststand-view';
+const cameraMode = (): 'behind' | 'top' => (localStorage.getItem(CAMERA_KEY) === 'behind' ? 'behind' : 'top');
 /** Camera zoom, 70–160% (more is closer: the camera's distance is divided by it), in steps of 10; kept in the browser. */
 /** The mini map keeps north up, unless set to turn with the view (Settings → Mini map). */
 const MAP_KEY = 'laststand-mapnorth';
@@ -95,11 +99,14 @@ const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const riftsAny = () => localStorage.getItem(RIFTS_KEY) === '1';
 const mapNorth = () => localStorage.getItem(MAP_KEY) !== '0';
 const ZOOM_KEY = 'laststand-zoom', ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
-const zoomLevel = () => { const z = Number(localStorage.getItem(ZOOM_KEY)); return z >= ZOOM.min && z <= ZOOM.max ? z : 1; };
+const zoomKey = () => (cameraMode() === 'behind' ? `${ZOOM_KEY}-behind` : ZOOM_KEY); // (each view keeps its own)
+const zoomLevel = () => { const z = Number(localStorage.getItem(zoomKey())); return z >= ZOOM.min && z <= ZOOM.max ? z : 1; };
 /** How far you can see (Settings → View distance): Normal (the original 100 m haze), Far (1.5×, the default) or
  *  Farthest (2×); and the frame-rate counter (Settings → Frame rate), to see what the distance costs on a phone. */
 /** Last Stand: the high camera sees only a patch round you, so the world is built and drawn only that far (no view-distance setting). */
 const TOP_SIGHT = 0.9;
+/** From behind you look out over the country, so more of it is built, and camps are already standing further off (m; the engine's `State.wake`). */
+const BEHIND = { sight: 1.2, wake: 80 };
 const FPS_KEY = 'laststand-fps', fpsEl = $('fps');
 /** Nameplates on every enemy nearby (the default) or only your target's (Settings → Interface → Nameplates). */
 const PLATES_KEY = 'laststand-plates', PLATES = { range: 24, most: 10, named: 4, broken: 1, wide: 112, above: 17, bare: 4, below: 7, cast: 22, debuffs: 18 }; // (named: with more plates than this up, only your target and the rares and outlaws keep their names, the rest stacked close as bare bars, so a big pack doesn't fill the screen (`bare`: its reach above); px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below, and its row of debuffs under that)
@@ -571,7 +578,12 @@ async function start() {
     const close = () => { learnEl.hidden = true; learnArt?.dispose(); learnArt = null; if (learnQueue.length) { learnOpen = false; paused = false; showLearned(); return; } learnOpen = false; paused = false; last = performance.now(); };
     learnEl.querySelector('.x')!.addEventListener('click', close); learnEl.querySelector('.ok')!.addEventListener('click', close);
   }
-  view.cameraMode = cameraMode(); view.zoom = 1 / zoomLevel(); view.setSight(TOP_SIGHT); fpsEl.hidden = !fpsOn();
+  /** The view chosen in Settings, put into effect. */
+  const setView = () => {
+    const behind = cameraMode() === 'behind';
+    view.setCamera(cameraMode()); view.zoom = 1 / zoomLevel(); view.setSight(behind ? BEHIND.sight : TOP_SIGHT);
+  };
+  setView(); fpsEl.hidden = !fpsOn();
   /** The stick pushes relative to the camera: up the screen is the way it looks (north, top-down). The camera's way is
    *  taken when the push starts and kept till you let go, so as the camera swings round behind him a held push keeps
    *  him running straight, never chasing the camera round in circles. */
@@ -732,7 +744,7 @@ async function start() {
     near.sort((a, b) => a[0] - b[0]); controls.setAutoRun(false); dropTapClick(); near[0][1]();
     return true;
   };
-  controls.lookAbove = () => (view.cameraMode === 'behind' ? view.overHead().y : -1); // (the top-down view doesn't turn)
+  controls.lookAbove = () => (view.cameraMode === 'behind' ? Infinity : -1); // (from behind, a drag anywhere off the button, or a tablet's joystick, turns the camera; the high view doesn't turn)
   controls.bigOnly = moveMode() === 'drag'; document.body.classList.toggle('bigonly', controls.bigOnly); // (Last Stand: the big button is the only stick)
   controls.lookAboveAuto = () => Infinity; // (auto-running: a drag anywhere steers, Steve 2026-12-19)
   controls.onLook = d => view.look(d);
@@ -1169,7 +1181,7 @@ async function start() {
     fixCounts(state); tidyBounties(state); // (an old save's Questfall quests gone: three bounties, one a zone)
     fitCamps(state); // (camps from an older layout started afresh)
     state.talents = { ...profile.talents }; state.rageAbility = profile.rageAbility ?? state.rageAbility;
-    state.cls = profile.cls; state.trained = [...(profile.trained ?? [])]; state.ranks = { ...profile.ranks }; state.rides = !!profile.rides; state.player.shotT ??= 0; state.difficulty = profile.difficulty ?? state.difficulty; // (changed in Settings on the home screen, after Change character)
+    state.cls = profile.cls; state.trained = [...(profile.trained ?? [])]; state.ranks = { ...profile.ranks }; state.rides = !!profile.rides; state.pets = [...(profile.pets ?? [])]; state.player.shotT ??= 0; state.difficulty = profile.difficulty ?? state.difficulty; // (changed in Settings on the home screen, after Change character)
     state.skills = [...(profile.skills ?? [])]; state.kit = kitOf(profile.worn, profile.cls, profile.level, state.skills); if (!stylesOf(state.kit, state.level, state.skills).includes(state.style)) state.style = 'shield';
     state.gear = gearFxOf(state.kit, state.style); state.fx = addFx(talentFx(state.talents, profile.cls), state.gear);
     const max = mods(state).maxHp; state.player.maxHp = max; state.player.hp = Math.min(max, state.player.hp);
@@ -1252,7 +1264,7 @@ async function start() {
       picked = r; session(PICK_KEY, r.id);
       const p = profileOf(r), race = raceOf(p);
       const fam = petShown(p), pet = fam ? { model: PET_FAMILIES[fam].model as ModelKey, height: PET_FAMILIES[fam].height, idle: idleClip(PET_FAMILIES[fam].model) } : undefined;
-      stage?.show(figureOf(p.cls, race), shownWorn(p), restStyle(p), CLASS_COLOUR[p.cls], race, p.cls, pet);
+      stage?.show(figureOf(p.cls, race), shownWorn(p), restStyle(p), CLASS_COLOUR[p.cls], race, p.cls, pet, p.petOut ?? undefined);
       const sel = overlay.querySelector<HTMLElement>('.charsel')!, sc = RACE_SCENE[race];
       sel.style.setProperty('--cc', CLASS_COLOUR[p.cls]); sel.style.setProperty('--sky', sc.sky[0]); sel.style.setProperty('--hz', sc.sky[1]);
       const name = $('selname'); name.textContent = nameOf(p); name.style.color = CLASS_COLOUR[p.cls];
@@ -1322,6 +1334,10 @@ async function start() {
   /** The Knight's styles, by the slot whose Equip button picks it (shield first: known from level 1). */
   const STYLE_OF: Partial<Record<GearSlot, Style>> = { shield: 'shield', two: 'two', off: 'dual' };
   const STYLE_USES: Record<ClassId, Record<Style, GearSlot[]>> = Object.fromEntries(CLASSES.map(c => [c, CLASS_UI[c].uses])) as Record<ClassId, Record<Style, GearSlot[]>>;
+  /** "Orc Warrior", for a rival. */
+  const rivalKind = (r: Rival) => `${RACE_NAMES[r.race]} ${RIVALS[typeOfRival(r)].label}`;
+  /** Your rank, by your Honourable Kills. */
+  const honours = () => profile.recent?.honour ?? 0, honourRank = () => rankName(honours());
   const characterScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     charFrom = from;
     statsBtn.classList.add('hidden');
@@ -1336,7 +1352,7 @@ async function start() {
     const armourCut = Math.round((1 - defence(s, s.level)) * 100);
     show(`<button id="chclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Character</h1>
       <div class="doll"><div class="col">${LEFT.map(sl => slot(sl)).join('')}</div>
-        <div class="figure"><canvas class="knight" id="doll3d"></canvas><b class="cname">${esc(nameOf(profile))}</b><b class="lvlline">Level ${s.level} ${RACE_NAMES[raceOf(profile)]} ${CLASS_NAMES[profile.cls]}</b>${xpBar()}</div>
+        <div class="figure"><canvas class="knight" id="doll3d"></canvas><b class="cname">${honourRank() ? `${honourRank()} ` : ''}${esc(nameOf(profile))}</b><b class="lvlline">Level ${s.level} ${RACE_NAMES[raceOf(profile)]} ${CLASS_NAMES[profile.cls]}</b>${honours() ? `<b class="lvlline honour">${honours()} Honourable Kill${honours() === 1 ? '' : 's'}</b>` : ''}${xpBar()}</div>
         <div class="col">${RIGHT.map(sl => slot(sl)).join('')}</div></div>
       <div class="wslots">${WEAPON_ROW[profile.cls].filter(sl => (sl !== 'two' || profile.level >= STYLE_LEVEL.two && sk().includes('two')) && (sl !== 'off' || profile.level >= styleLevel(profile.cls, 'dual') && sk().includes('dual')) && (sl !== 'quiver' || profile.level >= QUIVER_LEVEL && sk().includes('quiver')) || profile.worn[sl]).map(sl => { const st = isRanged(profile.cls) ? undefined : (profile.cls === 'rogue' || profile.cls === 'druid') && sl === 'main' ? 'shield' : profile.cls === 'paladin' && sl === 'main' ? undefined : STYLE_OF[sl], can = !!st && stylesOf(s.kit, s.level, sk()).includes(st);
         return `<div class="wstyle${STYLE_USES[profile.cls][style].includes(sl) ? ' on' : ''}"><small>${sl === 'quiver' ? CLASS_UI[profile.cls].quiver ?? SLOT_NAMES[sl] : profile.cls === 'druid' && (sl === 'main' || sl === 'two') ? styleName('druid', sl === 'main' ? 'shield' : 'two') : SLOT_NAMES[sl]}</small><div>${slot(sl, 52)}</div>${st ? `<button class="equip${st === style ? ' using' : ''}" data-style="${st}" ${can && st !== style ? '' : 'disabled'}>${st === style ? 'Equipped' : 'Equip'}</button>` : ''}</div>`; }).join('')}</div>
@@ -1348,7 +1364,7 @@ async function start() {
           <div><span>Damage taken</span><b>−${armourCut}%</b></div></div>
       </div>
       ${from === 'pause' ? '<button id="skbtn" class="wide alt">Skill loadout</button>' : ''}
-      <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(getStats().earned).earned} / ${ACHIEVEMENTS.length}</small></button><button id="colbtn" class="alt">Collections <small>${(profile.looks ?? []).length} / ${ARMOUR_SLOTS.length * BRACKETS_OF[profile.cls].length}</small></button></div>
+      <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(getStats().earned).earned} / ${ACHIEVEMENTS.length}</small></button><button id="colbtn" class="alt">Collections <small>${collections().reduce((t, c) => t + c.have, 0)} / ${collections().reduce((t, c) => t + c.all, 0)}</small></button></div>
       <button id="back">Back</button>`, true, refresh);
     $('skbtn')?.addEventListener('click', () => skillsScreen('character'));
     $('achbtn').addEventListener('click', () => achievementScreen(from));
@@ -1403,18 +1419,59 @@ async function start() {
   /** Achievements earned but not yet looked at (Steve, 2026-12-21): they and their category glow gold the next time
    *  Achievements is opened (the category opened), and the Character screen's Achievements button glows till then. */
   const unseenAch = new Set<string>();
-  /** Collections (Steve, 2026-12-18), beside Achievements: every transmog look there is for your class, the ones
-   *  you've collected in colour, the rest dark; more kinds of collection to come under it. */
-  const collectionsScreen = (from: 'home' | 'pause' = charFrom) => {
-    statsBtn.classList.add('hidden');
+  /** Collections (Steve, 2026-12-18), beside Achievements: a tab a kind (a new kind is another entry here), what you've
+   *  collected in colour, the rest dark. */
+  interface Collection { id: string; name: string; have: number; all: number; body: () => string; wire?: () => void }
+  const collections = (): Collection[] => {
     const mat = ARMOUR_OF[profile.cls], names = BRACKETS_OF[profile.cls];
     const look = (sl: GearSlot, b: number): Item => ({ id: 0, kind: sl as Item['kind'], name: `${names[b]} ${KIND_NAMES[sl as Item['kind']]}`, level: b * 5 + 1, suffixes: [], stats: {}, ...(mat !== 'plate' ? { material: mat } : {}) });
-    const have = (profile.looks ?? []).length, all = ARMOUR_SLOTS.length * names.length;
+    return [
+      // Every transmog look there is for your class.
+      { id: 'looks', name: 'Appearances', have: (profile.looks ?? []).length, all: ARMOUR_SLOTS.length * names.length, body: () => `<small class="hint">Every armour look you pick up is yours for good, even once the piece is sold. Wear them at the blacksmith in your city.</small>
+        <div class="cols">${ARMOUR_SLOTS.map(sl => { const got = looksFor(profile, sl);
+          return `<div class="colrow"><small>${SLOT_NAMES[sl]} <b>${got.length} / ${names.length}</b></small><div>${names.map((n, b) => `<span class="slot colitem${got.includes(b) ? '' : ' missing'}" aria-label="${esc(n)}${got.includes(b) ? '' : ' (not collected)'}">${itemIcon(look(sl, b), 44)}</span>`).join('')}</div></div>`; }).join('')}</div>` },
+      { id: 'companions', name: 'Companions', have: (profile.pets ?? []).length, all: COMPANION_IDS.length,
+        body: () => `<div class="comps">${COMPANION_IDS.map(id => { const got = !!profile.pets?.includes(id);
+          return `<button class="comp${got ? '' : ' missing'}${profile.petOut === id ? ' out' : ''}" data-comp="${id}" aria-label="${esc(COMPANIONS[id].name)}${got ? '' : ' (not collected)'}">${companionIcon(id)}</button>`; }).join('')}</div>`,
+        wire: () => overlay.querySelectorAll<HTMLElement>('[data-comp]').forEach(el => el.addEventListener('click', () => {
+          const id = el.dataset.comp as CompanionId, got = !!profile.pets?.includes(id), out = profile.petOut === id;
+          const box = tip(el, `<div class="comptip${got ? '' : ' missing'}">${companionIcon(id)}<h3>${esc(COMPANIONS[id].name)}</h3></div>${got ? '' : `<p class="what compfrom">${companionFrom(id)}</p>`}${got ? `<button class="cgo${out ? ' alt' : ''}">${out ? 'Dismiss' : 'Summon'}</button>` : ''}`);
+          sfx.pick();
+          box.querySelector('.cgo')?.addEventListener('click', () => { sendOut(out ? null : id); sfx.pick(); collectionsScreen(charFrom, true); });
+        })) },
+    ];
+  };
+  /** How a companion's come by, in a few words. */
+  const companionFrom = (id: CompanionId): string => {
+    const c = COMPANIONS[id], f = c.from;
+    if (f.by === 'market') return `Sold at the market from level ${f.level}, for ${money(f.price)}`;
+    if (f.by === 'drop') return `Drops from ${c.who}${f.zones ? ` in ${f.zones.map(z => BIOME_LABEL[z]).join(' and ')}` : ''}`;
+    if (f.by === 'chest') return 'Found in treasure chests';
+    if (f.by === 'rift') return `Complete Nether Rift ${ROMAN[f.tier]}`;
+    const a = ACHIEVEMENTS.find(x => x.id === f.id)!; return `Achievement: ${a.name} (${a.line.charAt(0).toLowerCase()}${a.line.slice(1)})`;
+  };
+  /** One joins you (found, earned or bought): out at once if none is. */
+  const newCompanion = (id: CompanionId, show = true) => {
+    if (!addCompanion(profile, id)) return;
+    state.pets = [...profile.pets!]; view.companionOut = profile.petOut ?? null;
+    if (!show) return;
+    const by = COMPANIONS[id].from.by; // (after the banner of what brought it: the achievement's, the chest's, the rift's)
+    setTimeout(() => { sfx.learn(); showBanner(COMPANIONS[id].name, 'New companion'); }, by === 'achievement' ? 5200 : by === 'rift' ? 4600 : by === 'chest' ? 2600 : 0);
+    setTimeout(keepRun, 0);
+  };
+  /** The companions earned achievements bring. */
+  const earnedCompanions = (show = true) => { for (const id of COMPANION_IDS) { const f = COMPANIONS[id].from; if (f.by === 'achievement' && getStats().earned[f.id]) newCompanion(id, show); } };
+  const sendOut = (id: CompanionId | null) => { profile.petOut = id; saveProfile(profile); view.companionOut = id; };
+  let colTab = 'looks';
+  const collectionsScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
+    statsBtn.classList.add('hidden');
+    const all = collections(), c = all.find(x => x.id === colTab) ?? all[0];
     show(`<button id="colclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Collections</h1>
-      <h2>Appearances <small>${have} / ${all}</small></h2><small class="hint">Every armour look you pick up is yours for good, even once the piece is sold. Wear them at the blacksmith in your city.</small>
-      <div class="cols">${ARMOUR_SLOTS.map(sl => { const got = looksFor(profile, sl);
-        return `<div class="colrow"><small>${SLOT_NAMES[sl]} <b>${got.length} / ${names.length}</b></small><div>${names.map((n, b) => `<span class="slot colitem${got.includes(b) ? '' : ' missing'}" aria-label="${esc(n)}${got.includes(b) ? '' : ' (not collected)'}">${itemIcon(look(sl, b), 44)}</span>`).join('')}</div></div>`; }).join('')}</div>
-      <button id="back">Back</button>`, true);
+      ${all.length > 1 ? `<div class="tabs shoptabs" style="grid-template-columns: repeat(${all.length}, 1fr)">${all.map(x => `<button class="${x === c ? 'on' : 'alt'}" data-col="${x.id}">${x.name}</button>`).join('')}</div>` : ''}
+      <h2>${c.name} <small>${c.have} / ${c.all}</small></h2>${c.body()}
+      <button id="back">Back</button>`, true, refresh);
+    overlay.querySelectorAll<HTMLElement>('[data-col]').forEach(el => el.addEventListener('click', () => { colTab = el.dataset.col!; collectionsScreen(from, true); }));
+    c.wire?.();
     $('colclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => characterScreen(from));
   };
@@ -1686,6 +1743,7 @@ async function start() {
     statsBtn.classList.add('hidden');
     if (!refresh) shopTab = 'sell';
     const nb = nextBag(profile), trash = trashOf(profile), all = trash.reduce((t, it) => t + sellPrice(it), 0);
+    const pets = COMPANION_IDS.flatMap(id => { const f = COMPANIONS[id].from; return f.by === 'market' && !profile.pets?.includes(id) ? [{ id, level: f.level, price: f.price }] : []; });
     const tab = (k: typeof shopTab, n: string) => `<button class="${shopTab === k ? 'on' : 'alt'}" data-tab="${k}">${n}</button>`;
     const sellTab = `<h2>Inventory <small>${profile.bag.length} / ${bagSize(profile)}</small></h2><small class="hint">Tap an item to sell it. What you wear isn't for sale.</small>
       ${profile.bag.length ? `<div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
@@ -1693,7 +1751,8 @@ async function start() {
         : '<small class="hint">Your bag is empty.</small>'}
       <button id="sellall" class="alt wide" ${trash.length ? '' : 'disabled'}>Sell trash${trash.length ? ` <small>${money(all)}</small>` : ''}</button>`;
     const buyTab = `<h2>Bags</h2>
-      ${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${bagImg((profile.bags ?? 0) + 1)}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price, profile.gold ?? 0)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag there is.</small>'}`;
+      ${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${bagImg((profile.bags ?? 0) + 1)}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price, profile.gold ?? 0)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag there is.</small>'}
+      ${pets.length ? `<h2>Companions</h2>${pets.map(({ id, level, price }) => `<div class="buyrow${profile.level < level ? ' dim' : ''}"><span class="bi">${companionIcon(id)}</span><span class="bt"><b>${COMPANIONS[id].name}</b><small>${profile.level < level ? `from level ${level}` : money(price, profile.gold ?? 0)}</small></span><button data-buypet="${id}" ${profile.level >= level && (profile.gold ?? 0) >= price ? '' : 'disabled'}>Buy</button></div>`).join('')}` : ''}`;
     show(`<button id="shclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Merchant</h1>
       <div class="purse"><small>Your money</small>${money(profile.gold ?? 0)}</div>
       <div class="tabs shoptabs">${tab('sell', 'Sell')}${tab('buy', 'Buy')}</div>
@@ -1714,6 +1773,12 @@ async function start() {
       if (got.length) { got.forEach(achieved); saveStats(); } else showBanner(nb.name, `+${nb.slots} inventory slots`);
       shopScreen(true);
     });
+    overlay.querySelectorAll<HTMLElement>('[data-buypet]').forEach(el => el.addEventListener('click', () => {
+      const id = el.dataset.buypet as CompanionId;
+      if (!buyCompanion(profile, id)) return;
+      state.pets = [...profile.pets!]; view.companionOut = profile.petOut ?? null;
+      sfx.sell(); showBanner(COMPANIONS[id].name, 'New companion'); shopScreen(true);
+    }));
     // Sell trash (Steve, 2026-12-20): everything but the upgrades goes, straight away (Steve, 2026-12-18: no "Are you sure?").
     $('sellall')?.addEventListener('click', () => { if (sellTrash(profile)) sfx.sell(); shopScreen(true); });
     $('shclose').addEventListener('click', () => $('back').click());
@@ -1951,13 +2016,13 @@ async function start() {
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
     const body: Record<SettingsPage, string> = {
       game: `<button id="sdiff" class="alt">Difficulty: ${DIFFICULTY[profile.difficulty ?? NORMAL].name}</button>${bandLine}<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="slefty" class="alt">Buttons: ${lefty() ? 'Left-handed' : 'Right-handed'}</button>${profile.level < RIFT.level ? `<button id="srifts" class="alt">Nether Rifts: ${riftsAny() ? 'Any level' : `Level ${RIFT.level}`}</button>` : ''}`,
-      camera: `<div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div>`,
+      camera: `<button id="scam" class="alt">View: ${cameraMode() === 'behind' ? 'Behind you' : 'From above'}</button><div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div>`,
       ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
     };
     show(`<h1>${TITLE[page]}</h1><div class="scroll">${body[page]}<button id="back">Back</button></div>`, false, again);
     const on = (id: string, f: () => void) => document.getElementById(id)?.addEventListener('click', () => { f(); again_(); });
-    const zoomBy = (d: number) => { const z = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, zoomLevel() + d)) * 10) / 10; localStorage.setItem(ZOOM_KEY, String(z)); view.zoom = 1 / z; };
+    const zoomBy = (d: number) => { const z = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, zoomLevel() + d)) * 10) / 10; localStorage.setItem(zoomKey(), String(z)); view.zoom = 1 / z; };
     on('zin', () => zoomBy(ZOOM.step)); on('zout', () => zoomBy(-ZOOM.step));
     on('smusic', () => setMusicSetting((musicSetting() + 1) % MUSIC_LEVELS.length));
     on('ssound', toggleMute);
@@ -1973,7 +2038,7 @@ async function start() {
       localStorage.setItem(PAD_KEY, next === 'arrows' ? 'arrows' : next === 'pad' ? '1' : '0'); fitPad();
     });
     on('smap', () => localStorage.setItem(MAP_KEY, mapNorth() ? '0' : '1'));
-    on('scam', () => { localStorage.setItem(CAMERA_KEY, cameraMode() === 'behind' ? 'top' : 'behind'); view.cameraMode = cameraMode(); });
+    on('scam', () => { localStorage.setItem(CAMERA_KEY, cameraMode() === 'behind' ? 'top' : 'behind'); setView(); });
     // Difficulty: Easy, Normal, Hard, round again; the run in progress takes it at once (the next camp to wake).
     on('sdiff', () => { profile.difficulty = ((profile.difficulty ?? NORMAL) + 1) % DIFFICULTY.length; saveProfile(profile); state.difficulty = profile.difficulty; prev = state; });
     $('back').addEventListener('click', () => settingsScreen(from));
@@ -2104,6 +2169,7 @@ async function start() {
   };
   onSync(() => {});
   checkAchievements(profile.level, profile.worn, profile.bags); // (those already reached by what was counted before: earned quietly)
+  earnedCompanions(false); view.companionOut = profile.petOut ?? null;
   // A world set aside by the error card's Back to Kingsreach is given back once, on the next build (which may have fixed it).
   try {
     const broken = localStorage.getItem('laststand-run-broken'), was = JSON.parse(localStorage.getItem('laststand-crash') ?? 'null') as { build?: string } | null;
@@ -2132,21 +2198,22 @@ async function start() {
   const tface = new TargetFace($('tgtcv') as HTMLCanvasElement);
   const tgtQuest = $('tgtquest'); tgtQuest.innerHTML = gameIcon('strike');
   let tgtKey = '';
+  const foeName = (e: State['enemies'][number]) => e.rival ? rivalName(e.rival) : e.rare ?? e.named ?? ENEMY_NAMES[e.type];
   const drawTarget = (e: State['enemies'][number] | undefined) => {
     targetEl.hidden = !e || state.phase !== 'fight';
     if (!e) return;
-    const k = `${e.id}|${e.type}`;
-    if (k !== tgtKey && enemyReady(e.type, coatOf(e))) { // (its portrait once its model's in)
+    const shape = shapeOf(e), k = `${e.id}|${shape}`;
+    if (k !== tgtKey && enemyReady(shape, coatOf(e), !!e.rare)) { // (its portrait once its model's in)
       tgtKey = k;
-      tface.show(`${e.type}|${coatOf(e)}`, () => enemyFigure(e.type, coatOf(e)), idleClip(e.type));
-      tgtName.textContent = e.rare ?? e.named ?? ENEMY_NAMES[e.type];
+      tface.show(`${shape}|${coatOf(e)}|${e.rival?.seed ?? ''}|${e.rare ? 1 : 0}`, () => enemyFigure(shape, coatOf(e), e.rival, e.level, !!e.rare), idleClip(shape));
+      tgtName.textContent = foeName(e);
       targetEl.classList.toggle('elite', e.camp === 0 || isBoss(e.type) || !!e.rare || !!e.lead);
       targetEl.classList.toggle('rare', !!e.rare); // (a rare elite: the dragon in silver)
     }
     tgtQuest.hidden = !questMob(state, e); // (one you need for a quest: the quest sword over its portrait's top left, as by its health bar)
     const c = con(e.level, state.level);
     tgtLvl.textContent = c === 'skull' ? '??' : String(e.level); tgtLvl.className = `con ${c}`;
-    tgtName.className = `${PASSIVE.includes(e.type) ? 'neutral' : `con ${c}`}${(e.rare ?? e.named ?? ENEMY_NAMES[e.type]).length > 13 ? ' long' : ''}`; // (its name in its level's colour, as the level: white in range, green below, red above; yellow for those that leave you be, as WoW's)
+    tgtName.className = `${PASSIVE.includes(e.type) ? 'neutral' : e.rival ? 'rival' : `con ${c}`}${foeName(e).length > 13 ? ' long' : ''}`; // (its name in its level's colour, as the level: white in range, green below, red above; yellow for those that leave you be, as WoW's; a rival's always red)
     tgtFill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
     tgtHp.textContent = `${Math.max(0, Math.ceil(e.hp))} / ${e.maxHp}`;
     // Its debuffs under its health, as over its bar (Rend, Sunder Armour; the Archer's Poison Sting, Hunter's Mark).
@@ -2218,9 +2285,9 @@ async function start() {
     for (const [id, t] of broken) if ((state.tick - t) * TICK > PLATES.broken) broken.delete(id);
     const up = (e: State['enemies'][number]) => e.state !== 'dead' && e.state !== 'lying' && e.state !== 'spawn';
     const near = state.phase !== 'fight' ? [] : state.enemies
-      .filter(e => up(e) && (e === tgt || (platesAll() && Math.hypot(e.pos.x - me.x, e.pos.z - me.z) < PLATES.range)))
+      .filter(e => up(e) && !(e.rival?.cls === 'rogue' && e.state === 'idle') && (e === tgt || (platesAll() && Math.hypot(e.pos.x - me.x, e.pos.z - me.z) < PLATES.range)))
       .map(e => ({ e, d: e === tgt ? -1 : Math.hypot(e.pos.x - me.x, e.pos.z - me.z) })).sort((x, y) => x.d - y.d).slice(0, PLATES.most);
-    const bare = (e: State['enemies'][number]) => near.length > PLATES.named && e !== tgt && !e.rare && !e.named && !e.lead;
+    const bare = (e: State['enemies'][number]) => near.length > PLATES.named && e !== tgt && !e.rare && !e.named && !e.lead && !e.rival;
     const shown: { e: State['enemies'][number]; at: { x: number; y: number } }[] = [];
     // Stacked as WoW's: nearest (your target first) where it stands, each further one lifted clear of those placed.
     const placed: { x: number; t: number; b: number }[] = [];
@@ -2243,11 +2310,11 @@ async function start() {
       const o = shown[i];
       pl.el.hidden = !o;
       if (!o) return;
-      const { e, at } = o, c = con(e.level, state.level), name = e.rare ?? e.named ?? ENEMY_NAMES[e.type], k = `${e.id}|${name}|${e.level}|${c}|${e === tgt}`;
+      const { e, at } = o, c = con(e.level, state.level), name = foeName(e), k = `${e.id}|${name}|${e.level}|${c}|${e === tgt}`;
       if (k !== pl.key) {
         pl.key = k; pl.nm.textContent = name;
         pl.lv.className = `lv ${c}`; pl.lv.innerHTML = c === 'skull' ? gameIcon('skull') : String(e.level);
-        pl.el.classList.toggle('neutral', PASSIVE.includes(e.type));
+        pl.el.classList.toggle('neutral', PASSIVE.includes(e.type)); pl.el.classList.toggle('rival', !!e.rival);
         pl.el.classList.toggle('elite', !e.rare && (!!e.lead || e.camp === 0 || isBoss(e.type))); pl.el.classList.toggle('rare', !!e.rare);
         pl.el.classList.toggle('tgt', e === tgt);
       }
@@ -2408,12 +2475,13 @@ async function start() {
           if (pendingRelease) { inp.release = true; pendingRelease = false; }
           if (pendingRevive) { inp.revive = true; pendingRevive = false; }
           if (pendingLoot) { inp.loot = true; pendingLoot = false; }
+          state.wake = cameraMode() === 'behind' ? BEHIND.wake : undefined;
           const r = step(state, inp);
           state = r.state;
           acc -= TICK;
           view.impacts(prev, state);
           track(r.events, prev);
-          if (r.events.length) for (const a of checkAchievements(state.level, profile.worn, profile.bags)) achieved(a);
+          if (r.events.length) for (const a of checkAchievements(state.level, profile.worn, profile.bags)) { achieved(a); earnedCompanions(); }
           // An attack made (an ability, or a swing of auto attack) ends auto-run (Steve 2026-12-18), as stopping to fight does.
           if (controls.autoRun && r.events.some(e => e.type === 'ability' || e.type === 'swing' || (e.type === 'shot' && e.mine))) controls.setAutoRun(false); // (a ranged class's shots too)
           const fx = view.handle(r.events, state);
@@ -2435,6 +2503,10 @@ async function start() {
               learnQueue.push(...learnedAt(e.level));
               if (!profile.talentCard && pointsAt(e.level) > 0) { const c = talentsCard(); if (c) learnQueue.push(c); } }
             if (e.type === 'chest') showBanner('Treasure chest', e.item.rarity === 'blue' || e.item.rarity === 'epic' ? `<span class="${e.item.rarity}">${esc(e.item.name)}</span>` : `<span style="color:#3ee03a">${esc(e.item.name)}</span>`);
+            if (e.type === 'companion') { newCompanion(e.id); feed(`<span class="blue">[${esc(COMPANIONS[e.id].name)}]</span>`); }
+            if (e.type === 'rival') { showBanner(esc(rivalName(e.who)), `<span class="nw">Level ${e.level} ${rivalKind(e.who)}<br>${FACTIONS.horde.name}</span>`); sfx.voice(`rival_${e.who.race}`, 'a'); }
+            if (e.type === 'honour') { profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); if (e.rank) showBanner(e.rank, `<span class="nw">Rank gained<br>${e.kills} Honourable Kill${e.kills === 1 ? '' : 's'}</span>`); else showBanner('Honourable Kill', esc(rivalName(e.who))); sfx.learn(); }
+            if (e.type === 'gloat') feed(`${esc(e.who.name)} laughs at you.`);
             if (e.type === 'tamed') { profile.pet = e.family; saveProfile(profile); sfx.learn(); showBanner(`${PET_FAMILIES[e.family].name} ${PET_FAMILIES[e.family].demon ? 'bound' : 'tamed'}`, PET_FAMILIES[e.family].trait); setTimeout(keepRun, 0); }
             if (e.type === 'release') { sfx.release(); setTimeout(keepRun, 0); }
             if (e.type === 'revive') { sfx.revive(); showBanner('Resurrected'); setTimeout(keepRun, 0); }
