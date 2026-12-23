@@ -10,13 +10,13 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
-import { MAX_LEVEL, abilityFigure, withRank, rankGain, MOB, con, zoneBand, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
+import { MAX_LEVEL, abilityFigure, withRank, rankGain, MOB, con, questLevel, type QuestDef, CLASS_TALENTS, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { sellPrice, ARMOUR_OF, ARMOUR_SLOTS, BRACKETS_OF, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
 import { fitCamps, fixCounts, boardAt, bountiesReady, isErrand, bountyZones, tidyBounties, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { drawWorldMap, worldMapAt } from './ui/worldMap';
-import { WORLD_SEED, ZONES, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
+import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './engine/names';
 import { MARK_NAMES } from './engine/landmarks';
 import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/story';
@@ -2085,25 +2085,12 @@ async function start() {
     pauseMenu();
   });
   function resumeGame() { overlay.classList.remove('on', 'page'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); setTimeout(keepRun, 0); }
-  /** The Guide (pause menu; Steve 2026-12-18): what level to be for each zone, lowest first: its mobs' levels (`zoneBand`, on your Difficulty), its
-   *  settlement under it; the zones for your level lit, the quests' zone marked. */
-  function guideScreen() {
-    const lv = state.level, rows = (Object.keys(ZONE_LEVEL) as (keyof typeof ZONE_LEVEL)[]).filter(k => (ZONES as string[]).includes(k))
-      .sort((a, b) => ZONE_LEVEL[a] - ZONE_LEVEL[b]).map(k => {
-        const { from, to } = zoneBand(k, state.difficulty), here = lv >= from && lv <= to, past = lv > to;
-        return `<div class="gz${here ? ' now' : past ? ' past' : ''}">${zoneIcon(k)}<span class="gzt"><b>${BIOME_LABEL[k]}</b><span>${SETTLEMENT_NAME[k]}${k === state.questZone ? ' · <em>your quests</em>' : ''}</span></span><span class="gzl">${from}–${to}</span></div>`;
-      }).join('');
-    show(`<h1>Guide</h1><h2 class="gh">Zone levels</h2><p class="gnote">The level to be for each zone's quests. You're level ${lv}.</p><div class="guide">${rows}</div><button id="back">Back</button>`, true);
-    $('back').addEventListener('click', pauseMenu);
-  }
   function pauseMenu() {
     show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><h1>Paused</h1>
-      <button id="pguide" class="alt">Guide</button>
       <button id="pstats" class="alt">Settings</button>
       <button id="quit" class="alt">Save and quit</button>
       <button id="resume">Close</button>`); // (Close at the foot, back to the game, as WoW's Return to Game; Steve 2026-12-17)
     $('mute').addEventListener('click', toggleMute);
-    $('pguide').addEventListener('click', guideScreen);
     $('pstats').addEventListener('click', () => settingsScreen('pause'));
     $('resume').addEventListener('click', resumeGame);
     // Quit: logging out, as WoW's. Nothing ends: the world's kept just as it is (where he is, his quests) and it's to

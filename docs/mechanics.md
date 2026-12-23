@@ -124,7 +124,7 @@ furthest at the top (heavies one more, within the band). The **Difficulty** (in 
 **Easy**, **Normal**, **Hard**; Normal to start) moves every zone's band: **−2** on Easy, as it is on Normal, **+2** on Hard
 (never below 1; `mobBase`). A quest's level is yours, kept within the band where it's handed in (`questLevel`), so a zone's
 quests go green, then grey, as you outgrow it. **A zone you've outgrown** (your level past the top of its band, as the
-Guide shows it) gives **a fifth** of the XP from its mobs and quests on top of that (`MOB.outgrown` 0.2, `outgrownXp`;
+`zoneBand` gives it) gives **a fifth** of the XP from its mobs and quests on top of that (`MOB.outgrown` 0.2, `outgrownXp`;
 Steve 2026-12-18: "heavily reduced"; not the city, discoveries or letters). A boss is 3 above his quest's level and his guards 2. Changing the
 difficulty takes from the next camp. Mobs of levels 1–9 have 70% of the health and damage, and below level 6 quests ask
 half as many, to learn on. Settings → Gameplay shows the difficulty and, under it, the band where you are ("Mobs here
@@ -174,7 +174,7 @@ zones). Greens drop from two below the quest level up to five above that.
   (each tier lower 0.3× as likely again). **Once every bonus zone giver has nothing more, the bonus moves**: a new zone is picked (never the one just done)
   with three new quests, and a **letter** (WoW's breadcrumb quests, Steve 2026-12-17) for that zone's settlement: a banner "A letter for [settlement] · [zone] · take it there for +N XP", and it stands at the top of the quest log ("A letter for [settlement] · [zone] · walk or fly there · +N XP"). **Walking into that settlement** (`updateCrumb`, `inTown`)
   delivers it: **0.35 × a quest's XP** (`CHAIN.crumb`), a banner "Letter delivered: [settlement]", and its flight path if you didn't know it yet.
-  **Reaching the next zone's level** (Steve 2026-12-18: the lowest of its levels in the Guide, `guideLevel`) sends the
+  **Reaching the next zone's level** (Steve 2026-12-18: the lowest of its levels, `guideLevel`) sends the
   letter at once (`moveOn`), whatever's left where the quests were: they move to the zone they've never been in that's just
   opened (the givers where you stand keep their offers, without the bonus).
   **A new character's start** (Steve 2026-12-18, as new humans in WoW start at the abbey; `intro` in `sim.ts`, `Build.intro`):
@@ -211,10 +211,8 @@ zones). Greens drop from two below the quest level up to five above that.
   any level once you've found its flight master** (Steve 2026-12-17: the flight master lists them all; a zone below your
   level is greyed with "Quests from level N" but still flown to; then "players need to talk to flight masters first to
   unlock them": see Flight paths): only its **quests wait on the level**, as WoW's do (`zoneLock`: your level against
-  `guideLevel`, the lowest of the zone's levels in the Guide: `ZONE_LEVEL` on your Difficulty; the quests' zone, or one you hold quests from, always counts as open). The old chain of 3 quests in the zone
-  before is gone; quests handed in are still counted per zone (`recent.done`, `questsIn`). **The Guide** (pause menu) lists each zone with the levels it's for (its mobs' levels, `zoneBand` on your Difficulty;
-  zones overlap, as WoW's), lowest first, the zones for your level lit. A level-up that reaches a zone's
-  level says "Quests now in <zone>". Quests only go to zones at your level or below (levels
+  `guideLevel`, the lowest of the zone's levels: `ZONE_LEVEL` on your Difficulty; the quests' zone, or one you hold quests from, always counts as open). The old chain of 3 quests in the zone
+  before is gone; quests handed in are still counted per zone (`recent.done`, `questsIn`). Quests only go to zones at your level or below (levels
   1–4: the starting zone's, over and over), and **a zone the quests have never been in for this character goes first**
   (`recent.been`, kept with the character; the earliest-opening first), so a zone newly opened is where they go next; once
   every open zone has had them, **offers lean towards the fresh** (`FRESH` in
