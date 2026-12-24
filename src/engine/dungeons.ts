@@ -310,7 +310,7 @@ export const dressOf = (zone: string | undefined): Dress | undefined => DRESS[zo
 
 const CELL = 4; // (world.ts's: scenery cells, in metres)
 /** How far (m) furniture keeps from the mobs' spots, from the boss's lair, and from the way in's camp. */
-const CLEAR = { camp: 3.2, lair: 14, chest: 3 };
+const CLEAR = { camp: 3.2, lair: 14, wall: 9, /* (nearer a boss along a built hall's walls, so a small lair isn't bare) */ chest: 3 };
 /** How full the rooms are: times the odds of something by a wall, and of something loose on the floor (`wild`: a cave's or a ruin's). */
 const FILL = { by: 1.5, bits: 1.7, wild: 2.6 };
 /** How big its rocks are drawn beside open ground and further in, and how tall a side wall and its pillars are (all of
@@ -406,7 +406,7 @@ function floorOf(dg: Cave, D: Dress, cx: number, cz: number, room: Room, i: numb
   if (D.bare || D.build === 'rock' || dg.water.has(`${cx},${cz}`)) return [];
   const edge = room.second === 'edge' && AROUND.some(([a, b]) => !dg.open.has(`${cx + a},${cz + b}`));
   const strip = room.second === 'strip' && i === 0, second = room.second === 'all' || edge || strip || (room.second === 'spots' && mod(cx, 4) === 0 && mod(cz, 4) === 0) || inlaid(D, plan, cx, cz, room);
-  const floor = `dg_${D.code}_floor`, kind = strip && DG_MODEL[`${floor}3`] ? `${floor}3` : second ? `${floor}2` : floor;
+  const floor = `dg_${D.code}_floor`, plain = strip && DG_MODEL[`${floor}3`] ? `${floor}3` : second ? `${floor}2` : floor, kind = room.kin && DG_MODEL[`${plain}_${room.kin}`] ? `${plain}_${room.kin}` : plain;
   return [{ kind, x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL, rot: 0, scale: 1, r: 0 }];
 }
 /** The floor alone (under a landmark). */
@@ -450,7 +450,7 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
     for (const [thing, p] of room.by ?? []) {
       if ((odds -= p * FILL.by) >= 0) continue;
       const deep = Math.min(1.5, (DG_MODEL[made(thing)]?.r ?? 1) * 0.72), at = { x: x + wall[0] * (H - deep) + (wall[1] ? (b - 0.5) * 1.2 : 0), z: zz + wall[1] * (H - deep) + (wall[0] ? (b - 0.5) * 1.2 : 0) };
-      if (!plan.spots(at.x, at.z)) out.push(...placed(made(thing), at.x, at.z, Math.atan2(-wall[0], -wall[1])));
+      if (!plan.spots(at.x, at.z, D.build === 'halls' ? CLEAR.wall : CLEAR.lair)) out.push(...placed(made(thing), at.x, at.z, Math.atan2(-wall[0], -wall[1])));
       return out;
     }
     return out;
