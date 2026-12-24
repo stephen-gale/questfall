@@ -30,14 +30,14 @@ const shared = <T extends string>(key: string, among: (ids: unknown) => T[], fie
     },
   };
 };
-/** The enchanting material every character finds and spends (ENCHANT): a number, not a list, so GitHub's copy takes its place (what was
- *  spent goes with the character it was spent on). Its key is its first name's. */
+/** The Arcanite every character finds and spends (ARCANITE): a number, not a list, so GitHub's copy takes its place (what was
+ *  spent goes with the character it was spent on). */
 const ARC = 'laststand-arcanite', whole = (v: unknown) => Math.max(0, Math.floor(Number(v) || 0));
 let held = 0; // (when storage is unavailable)
-export const enchantMat = {
+export const arcanite = {
   key: ARC,
   have: () => { try { return whole(localStorage.getItem(ARC)); } catch { return held; } },
-  add: (n: number) => { const v = whole(enchantMat.have() + n); held = v; try { localStorage.setItem(ARC, String(v)); } catch { /* storage unavailable */ } return v; },
+  add: (n: number) => { const v = whole(arcanite.have() + n); held = v; try { localStorage.setItem(ARC, String(v)); } catch { /* storage unavailable */ } return v; },
 };
 const each = (ids: unknown): string[] => Array.isArray(ids) ? [...new Set(ids.filter(id => typeof id === 'string'))] : [];
 

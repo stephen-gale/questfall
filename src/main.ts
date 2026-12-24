@@ -24,7 +24,7 @@ import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/st
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS } from './engine/guardians';
-import { ENCHANT, RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, SWIFT_LEVEL, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { ARCANITE, RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, SWIFT_LEVEL, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
@@ -59,7 +59,7 @@ import { CITY_NAME, GIVER_SPOTS } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
 import { checkToken, getToken, setToken } from './ui/github';
 import { RUN_VERSION, loadRun, saveRun, staleRun, type RunSave } from './ui/runSave';
-import { enchantMat } from './ui/sharedPool';
+import { arcanite } from './ui/sharedPool';
 import { accountLine, heroLine, hhmm, parseStats, purse } from './ui/dashboard';
 import { CharStage, RACE_SCENE } from './ui/charStage';
 import { activeId, characters, changeRace, deleteCharacter, dropTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter } from './ui/roster';
@@ -184,8 +184,8 @@ const CLOSE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 4.
  *  Buy row all show it (Steve, 2026-12-18). */
 // The target portrait's dragon frames (an elite's gold, a rare's silver), from public/ by their hashed addresses.
 for (const k of ['elite', 'rare']) document.documentElement.style.setProperty(`--dragon-${k}`, `url(${new URL(asset(`frames/${k}.webp`), location.href).href})`); // (whole: a var() url is read against the stylesheet)
-/** The enchanting material: how many, and its picture (named, unless there's no room). */
-const arcs = (n: number, named = true) => `<span class="arcs"><b>${n}</b><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M17 13c2-7 8-10 14-6-5-1-8 2-9 8z" fill="#5fd0e8" stroke="#1d3f94" stroke-width="1.2"/><path d="M16.8 4.3 18.2 11.7 23.3 11.8 21.5 16.5 27.7 20.8 20.3 22.2 20.2 27.3 15.5 25.5 11.2 31.7 9.8 24.3 4.7 24.2 6.5 19.5 0.3 15.2 7.7 13.8 7.8 8.7 12.5 10.5z" fill="#3f8fe0" stroke="#1d3f94" stroke-width="1.2" stroke-linejoin="round"/><path d="M16.2 7.2 17.6 12.7 21.3 13.1 20.3 16.8 24.8 20.2 19.3 21.6 18.9 25.3 15.2 24.3 11.8 28.8 10.4 23.3 6.7 22.9 7.7 19.2 3.2 15.8 8.7 14.4 9.1 10.7 12.8 11.7z" fill="#8fe6f2"/><circle cx="14" cy="18" r="5.6" fill="#fff"/></svg>${named ? ENCHANT.name : ''}</span>`;
+/** Arcanite: how many, and a bar of it (named, unless there's no room). */
+const arcs = (n: number, named = true) => `<span class="arcs"><b>${n}</b><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 23 13 4l15 3 1 7-9 14-15 1z" fill="#4a2412"/><path d="m24 9 4-2 1 7-9 14-1-6z" fill="#8a4a20"/><path d="m3 23 16-1 1 6-15 1z" fill="#6e3818"/><path d="M13 4 28 7l-9 15-16 1z" fill="#e0a64e"/><path d="M13 4 28 7l-1 1.5-13-2.5L4 22.5 3 23z" fill="#ffe7a0"/><path d="M10 19c-3-4 1-10 6-9s4 7 0 7-3-4 0-4" fill="none" stroke="#6a2f12" stroke-width="1.8" stroke-linecap="round"/></svg>${named ? 'Arcanite' : ''}</span>`;
 const bagImg = (tier: number) => `<img src="${asset(`bags/bag${Math.max(0, Math.min(BAG.bags.length, tier))}.webp`)}" alt="" draggable="false">`;
 const HEARTH_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hs" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#c9d2dc"/><stop offset=".6" stop-color="#7d8b9a"/><stop offset="1" stop-color="#3c4652"/></radialGradient><radialGradient id="hg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#d8f0ff"/><stop offset=".5" stop-color="#5fb0ff"/><stop offset="1" stop-color="#1e5fbf" stop-opacity="0"/></radialGradient></defs>`
   + `<path d="M32 6C46 6 56 16 57 31 58 47 47 58 32 58 17 58 6 47 7 31 8 16 18 6 32 6Z" fill="url(#hs)" stroke="#1b2028" stroke-width="3"/>`
@@ -569,11 +569,11 @@ async function start() {
     learnQueue.push(setCard(it));
     if (!learnOpen && !learnSoon) { learnSoon = true; setTimeout(() => { learnSoon = false; showLearned(); }, 1200); } // (once its name's floated up, or the loading screen's gone)
   };
-  /** The card that explains the enchanting material (Steve 2026-12-24): once per character, with the first found. */
-  const enchantCardDue = () => {
-    if (profile.hints?.includes('enchanter') || learnQueue.some(c => c.name === ENCHANT.name)) return;
-    learnQueue.push({ icon: '', name: ENCHANT.name, kind: 'Strengthen your gear', building: townOf(state).pieces.find(q => q.kind.startsWith('t_sanctum')), seen: () => { profile.hints = [...profile.hints ?? [], 'enchanter']; },
-      line: `Quests and rare elites out in the zones give ${ENCHANT.name}, shared by all your characters. The Enchanter in the <b>Wizard's Sanctum</b> in ${esc(CITY_NAME)} uses it to strengthen your gear slots. A slot stays strengthened whatever you wear in it.` });
+  /** The card that explains Arcanite (Steve 2026-12-24): once per character, with the first found. */
+  const arcaniteCardDue = () => {
+    if (profile.hints?.includes('arcanite') || learnQueue.some(c => c.name === 'Arcanite')) return;
+    learnQueue.push({ icon: '', name: 'Arcanite', kind: 'Strengthen your gear', building: townOf(state).pieces.find(q => q.kind.startsWith('t_blacksmith_')), seen: () => { profile.hints = [...profile.hints ?? [], 'arcanite']; },
+      line: `Quests and rare elites out in the zones give Arcanite, shared by all your characters. The <b>Blacksmith</b> in ${esc(CITY_NAME)} uses it to strengthen your gear slots. A slot stays strengthened whatever you wear in it.` });
     if (!learnOpen && !learnSoon) { learnSoon = true; setTimeout(() => { learnSoon = false; showLearned(); }, 2500); }
   };
   let learnOpen = false, learnSoon = false;
@@ -719,9 +719,6 @@ async function start() {
       // The blacksmith, in the city: the wardrobe (transmog).
       const sm = smithy();
       if (spot === null && sm && view.buildingAt(x, y, sm)) { useSmithy(); return true; }
-      // The Enchanter, in the city's Wizard's Sanctum (the Mage's own trainer's there too: a tab each).
-      const en = enchanter();
-      if (spot === null && en && view.buildingAt(x, y, en)) { useEnchanter(); return true; }
       // The merchant (the city's market, a settlement's market, tavern or smithy): sell what's in your bag.
       const mk = merchant();
       if (spot === null && mk && view.buildingAt(x, y, mk)) { useMarket(); return true; }
@@ -742,8 +739,7 @@ async function start() {
     else if (tq >= 0) { openQuest(tq, true); return; }
     paused = true; sfx.talk(); inRun = true; trainerScreen();
   };
-  const useSmithy = () => { paused = true; sfx.talk(); wardrobeScreen(); };
-  const useEnchanter = () => { paused = true; sfx.talk(); strengthScreen(); };
+  const useSmithy = () => { paused = true; sfx.talk(); if (profile.level >= ARCANITE.level) strengthScreen(); else wardrobeScreen(); };
   const useMarket = () => { if (state.bounty) pendingVisit = 'market'; paused = true; sfx.talk(); shopScreen(); };
   /** The big button pressed out of a fight beside a building, the board or the flight master (Steve 2026-12-21): the
    *  nearest one used, as tapping it would be, instead of a Charge. */
@@ -757,7 +753,7 @@ async function start() {
     const rf = riftAt(state); if (rf && d(rf) <= BOUNTY.reach) near.push([d(rf), openRift]);
     const fl = zone(state.worldSeed).flight?.at; if (fl && !state.rift?.on && d(fl) <= HEARTH.talk) near.push([d(fl), openFlight]);
     const inn = innNear(state); if (inn) near.push([off(inn), openInn]);
-    for (const [b, use] of [[trainer(), useTrainer], [smithy(), useSmithy], [trainer() === enchanter() ? null : enchanter(), useEnchanter], [merchant(), useMarket]] as const)
+    for (const [b, use] of [[trainer(), useTrainer], [smithy(), useSmithy], [merchant(), useMarket]] as const)
       if (b && off(b) <= USE.reach) near.push([off(b), use]);
     if (!near.length) return false;
     near.sort((a, b) => a[0] - b[0]); controls.setAutoRun(false); dropTapClick(); near[0][1]();
@@ -1615,7 +1611,7 @@ async function start() {
   const WEAPON_NAMES: Record<string, string> = { sword: 'Sword', axe: 'Axe', mace: 'Mace', spear: 'Polearm', bow: 'Bow', crossbow: 'Crossbow', staff: 'Staff', wand: 'Wand' };
   const ARMOUR_NAMES = { plate: 'Plate', leather: 'Leather', cloth: 'Cloth', mail: 'Mail' } as const;
   /** How much more of its attributes a strengthened slot gives (`more`: steps on). */
-  const morePct = (sl: StrengthSlot, more = 0) => `+${Math.round(ENCHANT.step * 100 * ((profile.strength?.[sl] ?? 0) + more))}%`;
+  const morePct = (sl: StrengthSlot, more = 0) => `+${Math.round(ARCANITE.step * 100 * ((profile.strength?.[sl] ?? 0) + more))}%`;
   /** What an item is: "Leather Helm", "One-handed Axe", "Ranged Crossbow". */
   const kindLine = (it: Item) => { const a = armourType(it); return a ? `${ARMOUR_NAMES[a]} ${KIND_NAMES[it.kind]}` : `${KIND_NAMES[it.kind]}${it.weapon ? ` ${WEAPON_NAMES[it.weapon]}` : ''}`; };
   /** The other class's: in red, whose it is. */
@@ -1743,7 +1739,7 @@ async function start() {
     const ready = bountiesReady(state), offers = state.givers.some(g => g.status === 'offer');
     const row = (g: Giver) => { const q = questDef(state, g.quest); return `<div class="bounty"><h3>${zoneIcon(g.where)} ${esc(q.name)}</h3><p class="where">${esc(BIOME_LABEL[g.where])}</p><p class="held${g.status === 'done' ? '' : ' open'}">${g.status === 'done' ? 'Complete' : g.status === 'offer' ? askLine(q, g) : goalLine(q, g.have, g)}</p></div>`; };
     questCard.innerHTML = `<div class="card quest board"><button class="x" aria-label="Close">×</button><h2>Quests</h2>`
-      + state.givers.filter(g => g.status === 'offer' || g.status === 'taken' || g.status === 'done').map(row).join('') + (state.level >= ENCHANT.level && !state.givers.every(g => isErrand(g.quest)) ? `<p class="arcpay">Reward ${arcs(ENCHANT.quests)}</p>` : '') + (ready ? '<button class="ok take">Hand in</button>' : offers ? '<button class="ok take">Accept</button>' : '') + '</div>';
+      + state.givers.filter(g => g.status === 'offer' || g.status === 'taken' || g.status === 'done').map(row).join('') + (state.level >= ARCANITE.level && !state.givers.every(g => isErrand(g.quest)) ? `<p class="arcpay">Reward ${arcs(ARCANITE.quests)}</p>` : '') + (ready ? '<button class="ok take">Hand in</button>' : offers ? '<button class="ok take">Accept</button>' : '') + '</div>';
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     questCard.querySelector('.take')?.addEventListener('click', () => { pendingBoard = 'town'; closeQuest(); });
@@ -1817,8 +1813,6 @@ async function start() {
   };
   /** The city's blacksmith (transmog), if you're in the city. */
   const smithy = () => { const z = zone(state.worldSeed); return z.kind === 'town' && z.town ? z.town.pieces.find(q => q.kind.startsWith('t_blacksmith_')) ?? null : null; };
-  /** The Enchanter's Wizard's Sanctum, if you're in the city and high enough to strengthen your gear. */
-  const enchanter = () => { const z = zone(state.worldSeed); return profile.level >= ENCHANT.level && z.kind === 'town' && z.town ? z.town.pieces.find(q => q.kind.startsWith('t_sanctum')) ?? null : null; };
   /** Where you can sell (Steve, 2026-12-17: items are sold at a shop, not from the menu): the market, the only place
    *  (Steve 2026-12-18; the city and every settlement has one). */
   const merchant = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_market_')) ?? null;
@@ -1930,7 +1924,7 @@ async function start() {
     const row = (r: Row) => `<div class="buyrow ${r.st}" data-row="${r.id}:${r.n}:${r.st}"><span class="bi">${r.icon}</span><span class="bt"><b>${r.name}</b><small>${r.rank ? `${r.rank} · ` : ''}${r.st === 'unavail' ? `Requires level ${r.level}` : `Level ${r.level}`}${r.st === 'known' ? '' : ` · ${money(r.price, gold)}`}</small>${r.st === 'unavail' ? '' : `<small class="does">${does(r)}</small>`}</span>${
       r.st === 'known' ? '<i class="knownmark">Known</i>' : `<button data-train="${r.id}" ${r.st === 'avail' && gold >= r.price ? '' : 'disabled'}>Train</button>`}</div>`;
     const tick = (k: keyof typeof trainFilter, label: string) => `<label class="ftick ${k}"><input type="checkbox" data-filt="${k}" ${f[k] ? 'checked' : ''}><span>${label}</span></label>`;
-    show(`<button id="trclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${esc(TRAINER[profile.cls].replace(/^\w/, c => c.toUpperCase()))}</h1>${sanctumTabs('trainer')}
+    show(`<button id="trclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${esc(TRAINER[profile.cls].replace(/^\w/, c => c.toUpperCase()))}</h1>
       ${CLS === 'archer' || CLS === 'warlock' ? `<button id="stable" class="wide alt">${CLS === 'archer' ? 'Stable master' : 'Summon demon'}</button>` : ''}
       <button id="skills" class="wide alt">Skill loadout</button>
       <button id="talents" class="wide ${freePoints() > 0 ? 'spend' : 'alt'}">Talents${freePoints() > 0 ? ` <small>${freePoints()} point${freePoints() === 1 ? '' : 's'} to spend</small>` : ''}</button>
@@ -1940,7 +1934,6 @@ async function start() {
       ${ready.length + buys.length > 1 ? `<button id="trainall" class="wide" ${ready.some(r => gold >= trainPrice(r.id, r.rank)) || buys.some(k => gold >= skillPrice(k.level)) ? '' : 'disabled'}>Train all <small>${money(readyCost, gold)}</small></button>` : ''}
       ${shown.length ? shown.map(row).join('') : `<p class="hint">${f.avail && !f.unavail && !f.known ? 'Nothing new to learn just now.' : 'Nothing to show.'}</p>`}
       <button id="back">Back</button>`, true, refresh);
-    wireSanctumTabs();
     $('tfilt').addEventListener('click', () => { trainFilterOpen = !trainFilterOpen; trainerScreen(true); });
     overlay.querySelectorAll<HTMLInputElement>('[data-filt]').forEach(c => c.addEventListener('change', () => { trainFilter[c.dataset.filt as keyof typeof trainFilter] = c.checked; trainerScreen(true); }));
     const learnt = (id: AbilityId) => { const r = rankOf(profile, id); return rankLevels(id).length > 1 && r > 1 ? `Rank ${r}` : 'Learned'; };
@@ -2033,24 +2026,23 @@ async function start() {
     $('skclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => { if (from === 'trainer') trainerScreen(); else if (from === 'character') characterScreen('pause'); else { overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0); } });
   };
-  /** The Mage's Sanctum from level 60 holds his trainer and the Enchanter both. */
-  const sanctumTabs = (on: 'trainer' | 'enchanter') => profile.cls !== 'mage' || profile.level < ENCHANT.level ? '' : `<div class="tabs shoptabs">${([['trainer', 'Training'], ['enchanter', 'Enchanter']] as const).map(([id, name]) => `<button class="${id === on ? 'on' : 'alt'}" data-sanctum="${id}">${name}</button>`).join('')}</div>`;
-  const wireSanctumTabs = () => overlay.querySelectorAll<HTMLElement>('[data-sanctum]').forEach(el => el.addEventListener('click', () => { if (el.dataset.sanctum === 'enchanter') { inRun = false; strengthScreen(true); } else { inRun = true; trainerScreen(true); } }));
   /** Transmog at the blacksmith (Steve, 2026-12-15; class sets only, 2026-12-23): the look of every piece of your sets'
    *  armour you've picked up is kept for good (sold or not); show any of a slot's over what's worn there, or its own.
    *  A row a set, a column a slot. Changes show at once, on the doll and in the game. */
-  /** Strengthening at the Enchanter's (Steve 2026-12-24, "Materials that strengthen your gear"): a row a gear slot, its steps
-   *  bought with the enchanting material (ENCHANT), for good, whatever's worn there. */
+  const smithTabs = (on: 'strength' | 'wardrobe') => profile.level < ARCANITE.level ? '' : `<div class="tabs shoptabs">${([['strength', 'Strengthen'], ['wardrobe', 'Wardrobe']] as const).map(([id, name]) => `<button class="${id === on ? 'on' : 'alt'}" data-smith="${id}">${name}</button>`).join('')}</div>`;
+  const wireSmithTabs = () => overlay.querySelectorAll<HTMLElement>('[data-smith]').forEach(el => el.addEventListener('click', () => { if (el.dataset.smith === 'strength') strengthScreen(true); else wardrobeScreen(true); }));
+  /** Strengthening at the blacksmith (Steve 2026-12-24, "Materials that strengthen your gear"): a row a gear slot, its steps
+   *  bought with Arcanite (ARCANITE), for good, whatever's worn there. */
   const strengthScreen = (refresh = false) => {
     statsBtn.classList.add('hidden');
-    const have = enchantMat.have(), steps = ENCHANT.cost.length, style = state.style;
+    const have = arcanite.have(), steps = ARCANITE.cost.length, style = state.style;
     const shows = (sl: StrengthSlot): GearSlot => sl === 'weapons' ? CLASS_UI[profile.cls].uses[style][0] : sl;
-    show(`<h1>Enchanter</h1>${sanctumTabs('enchanter')}<div class="purse">${arcs(have)}</div>
+    show(`<h1>Blacksmith</h1>${smithTabs('strength')}<div class="purse">${arcs(have)}</div>
       <div class="steps">${STRENGTH_SLOTS.map(sl => { const n = profile.strength?.[sl] ?? 0, cost = strengthCost(profile, sl), gs = shows(sl), it = profile.worn[gs];
-        return `<div class="buyrow"><span class="bi">${it ? itemIcon(it, 44) : slotIcon(gs, 44, isCaster(profile.cls))}</span><span class="bt"><b>${sl === 'weapons' ? 'Weapons' : SLOT_NAMES[sl]}</b><small>${n ? morePct(sl) : ''}${n && cost !== undefined ? ' → ' : ''}${cost !== undefined ? `<span class="plus">${morePct(sl, 1)}</span>` : ''} attributes</small><span class="pips" aria-label="${n} of ${steps}">${ENCHANT.cost.map((_, k) => `<i${k < n ? ' class="on"' : ''}></i>`).join('')}</span></span>${
-          cost === undefined ? '<em class="knownmark">Full</em>' : `<button data-strong="${sl}" aria-label="Strengthen for ${cost} ${ENCHANT.name}" ${have >= cost ? '' : 'disabled'}>${arcs(cost, false)}</button>`}</div>`; }).join('')}</div>
+        return `<div class="buyrow"><span class="bi">${it ? itemIcon(it, 44) : slotIcon(gs, 44, isCaster(profile.cls))}</span><span class="bt"><b>${sl === 'weapons' ? 'Weapons' : SLOT_NAMES[sl]}</b><small>${n ? morePct(sl) : ''}${n && cost !== undefined ? ' → ' : ''}${cost !== undefined ? `<span class="plus">${morePct(sl, 1)}</span>` : ''} attributes</small><span class="pips" aria-label="${n} of ${steps}">${ARCANITE.cost.map((_, k) => `<i${k < n ? ' class="on"' : ''}></i>`).join('')}</span></span>${
+          cost === undefined ? '<em class="knownmark">Full</em>' : `<button data-strong="${sl}" aria-label="Strengthen for ${cost} Arcanite" ${have >= cost ? '' : 'disabled'}>${arcs(cost, false)}</button>`}</div>`; }).join('')}</div>
       <button id="back" class="wide">Back</button>`, true, refresh);
-    wireSanctumTabs();
+    wireSmithTabs();
     overlay.querySelectorAll<HTMLElement>('[data-strong]').forEach(el => el.addEventListener('click', () => {
       if (!strengthen(profile, el.dataset.strong as StrengthSlot)) return;
       usedBuilding('strengthen'); applyGear(true); sfx.equip(); strengthScreen(true); setTimeout(keepRun, 0);
@@ -2064,11 +2056,12 @@ async function start() {
     const pick = (sl: GearSlot, b: SetTier | 'own', it: Item | undefined) => { const on = !!it && !!profile.worn[sl]; // (as WoW, only over something worn)
       return `<button class="slot mogpick${on && (profile.mog?.[sl] ?? 'own') === b ? ' sel' : ''}" data-mog="${sl}" data-b="${b}" ${on ? '' : 'disabled'} aria-label="${it ? esc(it.name) : SLOT_NAMES[sl]}">${it ? itemIcon(it, 44) : slotIcon(sl, 44, isCaster(profile.cls))}</button>`; };
     const row = (name: string, cells: string[]) => `<div class="mogrow"><small>${name}</small><div>${cells.join('')}</div></div>`;
-    show(`<h1>Wardrobe</h1><small class="hint">${have ? "Show any set armour you've found over what you wear. Looks are yours for good, even once the piece is sold." : `Set armour you find can be shown over what you wear. It drops from level ${EPIC.from}.`}</small>
+    show(`<h1>${profile.level >= ARCANITE.level ? 'Blacksmith' : 'Wardrobe'}</h1>${smithTabs('wardrobe')}<small class="hint">${have ? "Show any set armour you've found over what you wear. Looks are yours for good, even once the piece is sold." : `Set armour you find can be shown over what you wear. It drops from level ${EPIC.from}.`}</small>
       <div class="figure"><canvas class="knight" id="doll3d"></canvas></div>${have ? `<small class="hint">Looks collected: ${have} / ${ARMOUR_SLOTS.length * SETS.length}</small>
       <div class="mog">${row('Your gear', ARMOUR_SLOTS.map(sl => pick(sl, 'own', profile.worn[sl])))}${SETS.map((s, t) => { const tier = t as SetTier;
         return ARMOUR_SLOTS.some(sl => hasLook(profile, sl, tier)) ? row(esc(s[profile.cls].name), ARMOUR_SLOTS.map(sl => pick(sl, tier, hasLook(profile, sl, tier) ? setLook(sl, tier) : undefined))) : ''; }).join('')}</div>` : ''}
       <button id="back" class="alt">Back</button>`, true, refresh);
+    wireSmithTabs();
     portrait = new Portrait($('doll3d') as HTMLCanvasElement, figureOf(profile.cls, raceOf(profile)), shownWorn(profile), state.style, profile.cls);
     overlay.querySelectorAll<HTMLElement>('[data-mog]').forEach(el => el.addEventListener('click', () => {
       const sl = el.dataset.mog as GearSlot, b = el.dataset.b!;
@@ -2605,7 +2598,7 @@ async function start() {
             if (e.type === 'furyReady' && tipsOn() && !profile.hints?.includes('fury')) showHint('fury', `Auto attacks fill the ring on the big button. When it’s full, the next ${FURY.blows} do ${1 + FURY.bonus}× damage.`);
             if (e.type === 'interrupted') broken.set(e.id, state.tick);
             if (e.type === 'coin') { profile.gold = (profile.gold ?? 0) + e.amount; saveProfile(profile); feed(money(e.amount)); }
-            if (e.type === 'enchantMat') { enchantMat.add(e.amount); saveProfile(profile); feed(arcs(e.amount)); enchantCardDue(); setTimeout(keepRun, 0); }
+            if (e.type === 'arcanite') { arcanite.add(e.amount); saveProfile(profile); feed(arcs(e.amount)); arcaniteCardDue(); setTimeout(keepRun, 0); }
             if (e.type === 'pickup') feed(`<span class="${e.item.rarity ?? 'green'}">[${esc(e.item.name)}]</span>`);
             if (e.type === 'ability') { pressedUntil[e.id] = performance.now() + PRESS_SHOW_MS; abilityBtn[e.id]?.classList.remove('fresh', 'rankup'); } // (used before its glow has faded: it goes at once)
             if (e.type === 'hurt') { document.body.classList.remove('hurt'); void document.body.offsetWidth; document.body.classList.add('hurt'); }
@@ -2744,7 +2737,7 @@ async function start() {
     // to spend; Steve, 2026-12-18).
     // The tavern only till you've used it once; the blacksmith from your first set look till you've been to it (Steve 2026-12-23).
     placeBoard(); placeRift();
-    view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, profile.looks?.length && !profile.hints?.includes('wardrobe') ? smithy() : null, !profile.hints?.includes('strengthen') && canStrengthen(profile) ? enchanter() : null, shopWorthIt() ? merchant() : null, profile.hints?.includes('tavern') ? null : tavern()])].filter(b => !!b));
+    view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, (profile.looks?.length && !profile.hints?.includes('wardrobe')) || (!profile.hints?.includes('strengthen') && canStrengthen(profile)) ? smithy() : null, shopWorthIt() ? merchant() : null, profile.hints?.includes('tavern') ? null : tavern()])].filter(b => !!b));
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.
