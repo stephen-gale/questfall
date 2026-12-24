@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from citadelfolk import *
 from citadelfolk import FORMS as _C, tube, unpack
 from outhalls import visage, facepaint, trunk
+from herokit import Hero
 _C.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 
@@ -46,7 +47,7 @@ def tunic(m, pid, z0=-0.28, out=0.0, L=0.42, bone='chest'): N.girdle(m.bits, m.b
 
 
 def rogue(name, cut):
-    m = Man(KK, OUT, name, **MAN); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.12, brow=0.75, jaw=1.15, eye=(0.018, 0.008, 0.011)); hp = m.hp; crop(m, 0.4 if cut != 'defias' else 0.26); brows(m); ears(m)
+    m = Hero(KK, OUT, name, 'knight', 'human', dye=dict(hair=(rgb(44, 24, 12), rgb(150, 96, 56)))); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.12, brow=0.75, jaw=1.15, eye=(0.018, 0.008, 0.011)); hp = m.hp; crop(m, 0.4 if cut != 'defias' else 0.26); brows(m); ears(m)
     if cut != 'thief': mask(m)
     else: [tg(hp(0.03 * k, -0.165, -0.12), (0.12 * k, -0.25, -1), 0.13, 0.05, HAIR, part=m.hair, rings=5) for k in (-1, 0, 1)]; [tg(hp(0.012 * s, -0.175, -0.05), (0.8 * s, 0, -0.4), 0.075, 0.018, HAIR, rings=4) for s in (1, -1)]
     # the vest: laid over breast and back, laced down the front, a collar standing at the neck
@@ -127,7 +128,7 @@ def gown_(m, z1=0.06, r1=0.5, pid=CLOTH, w=0.05, folds=8, z0=0.1, r0=0.31):     
 
 @form
 def banditmage():
-    m = Man(KK, OUT, 'Banditmage', **ROBE); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.1, brow=0.75, jaw=1.1, eye=(0.018, 0.008, 0.011)); hp = m.hp; mane(m, 0.42, 0.08, n=11, a0=0.95, cap=(0.135, 0.145, 0.135)); brows(m); mask(m, 0.3, TUNIC)
+    m = Hero(KK, OUT, 'Banditmage', 'knight', 'human', dye=dict(hair=(rgb(140, 140, 150), rgb(248, 248, 250)))); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.1, brow=0.75, jaw=1.1, eye=(0.018, 0.008, 0.011)); hp = m.hp; mane(m, 0.42, 0.08, n=11, a0=0.95, cap=(0.135, 0.145, 0.135)); brows(m); mask(m, 0.3, TUNIC)
     # the cowl round his neck in folds, falling to a strip down the breast that carries on below the belt
     lathe(m, HD + V((0, 0.03, -0.17)), V((0, -0.1, 1)), [(0, 0.3), (0.08, 0.27), (0.15, 0.2), (0.24, 0.19), (0.24, 0.155), (0.1, 0.16)], CLOTH2, 'chest', 18); [ring(m.bits, HD + V((0, -0.02 - 0.02 * i, -0.06 - 0.055 * i)), V((0, -0.3, 1)), 0.2 + 0.03 * i, 0.05, 0.03, CLOTH2, 'chest', sides=18, bulge=0.02) for i in range(2)]
     f = m.front(0, CH.z - 0.1) or CH; N.panel(m.bits, [V((0, (m.front(0, z) or f).y - 0.03, z)) for z in np.linspace(HD.z - 0.12, HP.z + 0.12, 7)], 0.17, 0.03, CLOTH2, 'chest'); N.girdle(m.bits, m.btree, CH.z - 0.12, 0.004, 0.44, 0.022, CLOTH, 'chest', far=0.6)
@@ -140,7 +141,7 @@ def banditmage():
 
 @form
 def shadowmage():
-    m = Man(KK, OUT, 'Shadowmage', **{**WOMAN, 'lk': 0.42}); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.04, female=True, brow=0.4, jaw=0.85, eye=(0.022, 0.009, 0.012)); hp = m.hp; longhair(m, 0.42, 11); N.girdle(m.bits, m.btree, CH.z - 0.05, 0.0, 0.42, 0.02, CLOTH2, 'chest', far=0.45)
+    m = Hero(KK, OUT, 'Shadowmage', 'mage', 'human', dye=dict(hair=(rgb(12, 12, 16), rgb(84, 84, 98)))); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.04, female=True, brow=0.4, jaw=0.85, eye=(0.022, 0.009, 0.012)); hp = m.hp; longhair(m, 0.42, 11); N.girdle(m.bits, m.btree, CH.z - 0.05, 0.0, 0.42, 0.02, CLOTH2, 'chest', far=0.45)
     f = m.front(0, CH.z) or CH; Y = lambda x, z: (m.front(x, z) or f).y - 0.032      # the eye of the city on her breast, in gold cord
     for s in (1, -1): cord(m, [V((0.16 * s, Y(0.16 * s, CH.z - 0.0), CH.z - 0.0)), V((0.08 * s, Y(0.08 * s, CH.z + 0.06), CH.z + 0.06)), V((0, Y(0, CH.z + 0.075), CH.z + 0.075))], 0.013, TRIM, 'chest', n=9, sides=5); cord(m, [V((0.16 * s, Y(0.16 * s, CH.z), CH.z)), V((0.08 * s, Y(0.08 * s, CH.z - 0.055), CH.z - 0.055)), V((0, Y(0, CH.z - 0.065), CH.z - 0.065))], 0.013, TRIM, 'chest', n=9, sides=5); cord(m, [V((0.06 * s, Y(0.06 * s, CH.z - 0.08), CH.z - 0.08)), V((0.05 * s, Y(0.05 * s, CH.z - 0.2), CH.z - 0.2))], 0.013, TRIM, 'chest', n=5, sides=5); cord(m, [HD + V((0.15 * s, -0.06, -0.06)), V((0.12 * s, Y(0.12 * s, CH.z + 0.14), CH.z + 0.14)), V((0, Y(0, CH.z + 0.11), CH.z + 0.11))], 0.02, TRIM, 'chest', n=10, sides=5)
     cord(m, [V((0, Y(0, CH.z - 0.08), CH.z - 0.08)), V((0, Y(0, CH.z - 0.25), CH.z - 0.25))], 0.013, TRIM, 'chest', n=5, sides=5); m.ball(V((0, Y(0, CH.z), CH.z)), (0.032, 0.015, 0.032), TRIM, 'chest', g=1)
@@ -153,7 +154,7 @@ def shadowmage():
 
 @form
 def crusader():
-    m = plated('Crusader', **{**MAN, 'sh': 0.34, 'w': 1.02, 'ak': 0.95, 'lk': 0.84, 'leg': 2.8}); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.12, brow=0.8, jaw=1.2, eye=(0.018, 0.008, 0.011)); hp = m.hp; crop(m, 0.2, 7, 1.6); brows(m); ears(m)
+    m = Hero(KK, OUT, 'Crusader', 'knight', 'human', dye=dict(hair=(rgb(44, 24, 12), rgb(150, 96, 56)))); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.12, brow=0.8, jaw=1.2, eye=(0.018, 0.008, 0.011)); hp = m.hp; crop(m, 0.2, 7, 1.6); brows(m); ears(m)
     [tg(hp(0.024 * j, -0.13 + 0.008 * abs(j), -0.115), (0.1 * j, -0.35, -1), 0.17 - 0.02 * abs(j), 0.06, HAIR, part=m.hair, rings=5) for j in range(-3, 4)]; [m.ball(hp(0.1 * s, -0.06, -0.09), (0.035, 0.06, 0.06), HAIR, 'head', g=0.4) for s in (1, -1)]; [tg(hp(0.01 * s, -0.175, -0.045), (0.9 * s, 0.05, -0.5), 0.08, 0.024, HAIR, rings=4) for s in (1, -1)]
     collar(m, TRIM, 0.17, 0.08, 0.0); f = m.front(0, CH.z - 0.02) or CH; flame(m, V((0, f.y - 0.05, CH.z - 0.16)), 0.27, TUNIC, 'chest')
     for s, x in SIDES:
@@ -171,7 +172,7 @@ def flame(m, c, k, pid, bone):      # the Crusade's flame: a broad foot, five to
 
 @form
 def inquisitor():
-    m = Man(KK, OUT, 'Inquisitor', **{**ROBE, 'sh': 0.31, 'w': 0.96}); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.12, brow=0.75, jaw=1.15, eye=(0.02, 0.009, 0.012)); hp = m.hp; ears(m); brows(m)
+    m = Hero(KK, OUT, 'Inquisitor', 'knight', 'human', dye=dict(hair=(rgb(44, 24, 12), rgb(150, 96, 56)))); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.12, brow=0.75, jaw=1.15, eye=(0.02, 0.009, 0.012)); hp = m.hp; ears(m); brows(m)
     m.ball(hp(0, 0.03, 0.09), (0.143, 0.155, 0.125), HAIR, 'head', g=0.35, seg=16, rings=10); [tg(hp(0.028 * i, -0.09 + 0.055 * j, 0.17), (0.18 * i, -0.1 + 0.12 * j, 1), 0.13, 0.06, HAIR, part=m.hair, flat=0.7, rings=4, profile=lambda t: 1 - 0.5 * t ** 3) for i in range(-3, 4) for j in range(4)]      # hair stood up flat on top
     [ring(m.bits, hp(0.05 * s, -0.17, 0.02), V((0.25 * s, -1, 0)), 0.034, 0.016, 0.01, TRIM, 'head', sides=12) for s in (1, -1)]; ring(m.bits, hp(0, 0.0, 0.085), V((0, -0.1, 1)), 0.158, 0.035, 0.014, TRIM, 'head', sides=16)
     N.girdle(m.bits, m.btree, CH.z - 0.08, 0.0, 0.5, 0.028, CLOTH, 'chest', far=0.6); lathe(m, HD + V((0, 0.03, -0.16)), V((0, -0.12, 1)), [(0, 0.25), (0.06, 0.235), (0.13, 0.185), (0.24, 0.23), (0.24, 0.2), (0.1, 0.16)], METAL, 'chest', 18); f = m.front(0, CH.z) or CH; [cord(m, [V((-0.075, f.y - 0.035, z)), V((0, f.y - 0.055, z - 0.02)), V((0.075, f.y - 0.035, z))], 0.013, METAL, 'chest', n=7, sides=5) for z in CH.z + np.array((0.06, 0.0, -0.06))]
@@ -187,7 +188,7 @@ def inquisitor():
 
 @form
 def buccaneer():
-    m = Man(KK, OUT, 'Buccaneer', **{**MAN, 'ak': 0.8}); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.12, brow=0.8, jaw=1.2, eye=(0.018, 0.008, 0.011)); hp = m.hp; crop(m, 0.14, 7, 1.7); brows(m); ears(m)
+    m = Hero(KK, OUT, 'Buccaneer', 'knight', 'human', dye=dict(hair=(rgb(12, 12, 16), rgb(84, 84, 98)))); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.12, brow=0.8, jaw=1.2, eye=(0.018, 0.008, 0.011)); hp = m.hp; crop(m, 0.14, 7, 1.7); brows(m); ears(m)
     ring(m.bits, hp(0, 0.01, 0.095), V((0, -0.06, 1)), 0.156, 0.07, 0.018, TUNIC, 'head', sides=16); [tg(hp(0.05 + 0.03 * j, 0.15, 0.07), (0.3 + 0.4 * j, 0.6, -1), 0.24, 0.08, TUNIC, flat=0.3, rings=6) for j in (0, 1)]      # the raider's kerchief, knotted behind
     [cord(m, [HD + V((0.05 * s, 0.13, 0.02)), HD + V((0.17 * s, 0.02, 0.0)), HD + V((0.14 * s, -0.13, -0.09)), CH + V((0.1 * s, -0.24, 0.08)), CH + V((0.03 * s, -0.25, -0.14))], lambda t: 0.055 * (1 - 0.7 * t), CLOTH, 'chest', n=14, sides=6, flat=0.5) for s in (1, -1)]
     for s, x in SIDES: m.shell(s, x, (0.05, 0, 0.0), (0.18, 0.2, 0.13), CLOTH, 0.4); m.cuff(f'upperarm.{x}', 0.15, 1.05, 0.03, 0.07, CLOTH, th=0.03); c, d, r = m.on(f'lowerarm.{x}', 0.2); m.ball(c, (0.2, r + 0.07, r + 0.07), CLOTH, f'lowerarm.{x}', g=0.5); m.cuff(f'lowerarm.{x}', 0.42, 0.55, 0.05, 0.04, CLOTH, th=0.03); m.cuff(f'lowerarm.{x}', 0.55, 1.05, 0.04, 0.02, LEATHER, th=0.03); rings(m, f'lowerarm.{x}', (0.6,), 0.05, 0.05, 0.02, LEATHER, 13)
@@ -218,7 +219,7 @@ CROWNLESS = [(0.125 * math.sin(a), 0.03 - 0.12 * math.cos(a), 0.1, 0.8 * math.si
 
 @form
 def duskzealot():
-    m = Man(KK, OUT, 'Duskzealot', **{**WOMAN, 'leg': 3.3, 'lk': 0.82, 'sh': 0.24}); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.06, female=True, brow=0.5, jaw=0.9, eye=(0.026, 0.011, 0.014)); hp = m.hp; longears(m, 1.15); brows(m, HAIR, 0.16); mane(m, 0.16, 0.07, n=9, a0=1.3, cap=(0.13, 0.145, 0.14))
+    m = Hero(KK, OUT, 'Duskzealot', 'rogue', 'nightelf'); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.06, female=True, brow=0.5, jaw=0.9, eye=(0.026, 0.011, 0.014)); hp = m.hp; longears(m, 1.15); brows(m, HAIR, 0.16); mane(m, 0.16, 0.07, n=9, a0=1.3, cap=(0.13, 0.145, 0.14))
     for s in (1, -1): P = [hp(0.12 * s, 0.02, -0.08), CH + V((0.16 * s, -0.17, 0.16)), CH + V((0.13 * s, -0.24, -0.08))]; Q = [curve_(P, i / 8) for i in range(9)]; [m.ball(c, (0.05, 0.045, 0.055), HAIR, 'chest', g=0.6, seg=8, rings=6) for c in Q]; ring(m.bits, Q[7], V((0, 0, 1)), 0.055, 0.05, 0.015, TRIM, 'chest', sides=9)      # two plaits, bound
     for s, x in SIDES:
         u = bh(f'upperarm.{x}'); m.shell(s, x, (0.03, 0, 0.06), (0.16, 0.2, 0.11), CLOTH, 0.3, 0.6, bone='chest'); [cord(m, [u + V((-0.02 * s, dy, 0.1)), u + V((0.13 * s, dy * 1.2, 0.17)), u + V((L * s, dy * 1.4, 0.16 + 0.35 * L))], lambda t: 0.1 * (1 - 0.94 * t ** 1.5), CLOTH if j % 2 else TRIM, 'chest', n=9, sides=7, flat=0.45) for j, (dy, L) in enumerate(((-0.11, 0.3), (0.0, 0.38), (0.12, 0.3)))]
@@ -233,7 +234,7 @@ def duskzealot():
 
 @form
 def duskdoomsayer():
-    m = Man(KK, OUT, 'Duskdoomsayer', **{**DEAD, 'lk': 0.36, 'waist': 0.86}); tg, HP, SP, CH, HD = unpack(m); corpseface(m, 1.1); hp = m.hp; [tg(hp(0.02 * j, -0.1, -0.21), (0.2 * j, -0.2, -1), 0.16, 0.035, HAIR, rings=5) for j in (-1, 0, 1)]
+    m = Hero(KK, OUT, 'Duskdoomsayer', 'knight', 'deathless'); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); corpseface(m, 1.1); hp = m.hp; [tg(hp(0.02 * j, -0.1, -0.21), (0.2 * j, -0.2, -1), 0.16, 0.035, HAIR, rings=5) for j in (-1, 0, 1)]
     ring(m.bits, hp(0, 0.015, 0.1), V((0, -0.05, 1)), 0.15, 0.085, 0.022, CLOTH, 'head', sides=16); [ring(m.bits, hp(0, 0.015, 0.1 + dz), V((0, -0.05, 1)), 0.158, 0.018, 0.022, TRIM, 'head', sides=16) for dz in (-0.04, 0.045)]; [tg(hp(0.12 * s, 0.04, 0.06), (0.3 * s, 0.4, -1), 0.24, 0.05, HAIR, part=m.hair) for s in (1, -1)]
     f = m.front(0, CH.z) or CH; N.girdle(m.bits, m.btree, CH.z - 0.06, 0.0, 0.42, 0.022, TUNIC, 'chest', far=0.5); [tg(CH + V((0.035 * j, -0.2, 0.17)), (0.12 * j, -0.25, -1), 0.34 - 0.04 * abs(j), 0.055, TRIM, 'chest', flat=0.4) for j in range(-2, 3)]
     for s, x in SIDES:       # a shoulder of cloth set up on edge, framed in gold, a horn at each end
@@ -248,7 +249,7 @@ def duskdoomsayer():
 
 @form
 def pactwarlock():
-    m = Man(KK, OUT, 'Pactwarlock', **{**WOMAN, 'sh': 0.27, 'ak': 0.82, 'w': 0.88, 'lk': 0.42}); tg, HP, SP, CH, HD = unpack(m); orcface(m, 1.02, female=True); hoodcap(m, HAIR); m.ball(HD + V((0, 0.02, -0.05)), (0.2, 0.17, 0.09), HAIR, 'chest', g=0.4)
+    m = Hero(KK, OUT, 'Pactwarlock', 'mage', 'orc', dye=dict(hair=(rgb(12, 12, 16), rgb(84, 84, 98)))); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); orcface(m, 1.02, female=True); hoodcap(m, HAIR); m.ball(HD + V((0, 0.02, -0.05)), (0.2, 0.17, 0.09), HAIR, 'chest', g=0.4)
     N.girdle(m.bits, m.btree, CH.z - 0.1, 0.0, 0.34, 0.022, TUNIC, 'chest', far=0.45); [cord(m, [CH + V((0.13 * s, -0.2, 0.12)), (m.front(0, CH.z - 0.14) or CH) + V((0, -0.04, 0)), SP + V((0.12 * s, -0.17, 0.05))], 0.018, TRIM, 'chest', n=9, sides=5) for s in (1, -1)]
     for s, x in SIDES:
         u = bh(f'upperarm.{x}'); m.shell(s, x, (0.04, 0, 0.05), (0.17, 0.19, 0.1), TUNIC, 0.35, 0.5, bone='chest'); [cord(m, [u + V((0.02 * s, dy, 0.09)), u + V((0.16 * s, dy, 0.13)), u + V((L * s, dy * 1.2, z))], lambda t: 0.055 * (1 - 0.93 * t), TRIM, 'chest', n=8, sides=6) for dy, L, z in ((-0.12, 0.3, 0.26), (0.0, 0.34, 0.2), (0.12, 0.3, 0.26), (-0.04, 0.24, 0.32))]; rings(m, f'upperarm.{x}', (0.6,), 0.012, 0.1, 0.02, TUNIC, 12)
@@ -263,7 +264,7 @@ def pactwarlock():
 
 @form
 def pactenforcer():
-    m = Man(KK, OUT, 'Pactenforcer', leg=2.75, sh=0.4, arm=1.55, w=1.18, ak=1.08, lk=0.98, hk=1.25, fk=1.2, toes=0, fingers=3, waist=0.92, wide=1.5, hump=0.4, bend={'spine': 4, 'chest': 10, 'head': -13}); tg, HP, SP, CH, HD = unpack(m); orcface(m, 1.2, brow=1.0); hp = m.hp; [tg(hp(0.05 * s, -0.16, -0.12), (0.15 * s, -0.3, 1), 0.1, 0.028, BONE, rings=4) for s in (1, -1)]; [tg(hp(0.12 * s, 0.02, 0.0), (1 * s, 0.35, 0.55), 0.28, 0.08, HEAD, flat=0.35) for s in (1, -1)]
+    m = Hero(KK, OUT, 'Pactenforcer', 'knight', 'orc', dye=dict(hair=(rgb(12, 12, 16), rgb(84, 84, 98)))); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); orcface(m, 1.2, brow=1.0); hp = m.hp; [tg(hp(0.05 * s, -0.16, -0.12), (0.15 * s, -0.3, 1), 0.1, 0.028, BONE, rings=4) for s in (1, -1)]; [tg(hp(0.12 * s, 0.02, 0.0), (1 * s, 0.35, 0.55), 0.28, 0.08, HEAD, flat=0.35) for s in (1, -1)]
     ring(m.bits, hp(0, 0.09, 0.2), V((0, 0.4, 1)), 0.05, 0.06, 0.02, LEATHER, 'head', sides=10); [tg(hp(0.02 * j, 0.09, 0.22), (0.3 * j, 0.5, 1), 0.28, 0.06, HAIR, part=m.hair, bend=V((0, 0.4, -1)), bendk=1.6, rings=7) for j in (-2, -1, 0, 1, 2)]      # the topknot; the red beard to his breast
     [tg(hp(0.035 * j, -0.13 + 0.01 * abs(j), -0.13), (0.12 * j, -0.3, -1), 0.44 - 0.05 * abs(j), 0.085, HAIR, part=m.hair, rings=8, bend=V((0, 0.2, -1)), bendk=0.6) for j in range(-3, 4)]; [m.ball(hp(0.11 * s, -0.04, -0.09), (0.04, 0.07, 0.07), HAIR, 'head', g=0.4) for s in (1, -1)]
     N.girdle(m.bits, m.btree, SP.z + 0.08, 0.0, 0.3, 0.03, TUNIC, 'spine', far=0.7); [cord(m, [HD + V((0.17 * s, 0.05, -0.02)), CH + V((0.22 * s, -0.3, 0.1)), SP + V((0.12 * s, -0.27, 0.12))], lambda t: 0.09, TUNIC, 'chest', n=11, sides=7, flat=0.4) for s in (1, -1)]
@@ -279,7 +280,7 @@ def pactenforcer():
 
 @form
 def necromancer():
-    m = Man(KK, OUT, 'Necromancer', **{**WOMAN, 'lk': 0.42}); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.04, female=True, brow=0.4, jaw=0.85, eye=(0.024, 0.01, 0.013)); hp = m.hp; hoodcap(m, HAIR); lathe(m, hp(0, 0.06, -0.3), (0, 0, 1), [(0, 0.24), (0.1, 0.2), (0.2, 0.18)], HAIR, 'chest', 14)
+    m = Hero(KK, OUT, 'Necromancer', 'mage', 'human', dye=dict(hair=(rgb(12, 12, 16), rgb(84, 84, 98)))); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.04, female=True, brow=0.4, jaw=0.85, eye=(0.024, 0.01, 0.013)); hp = m.hp; hoodcap(m, HAIR); lathe(m, hp(0, 0.06, -0.3), (0, 0, 1), [(0, 0.24), (0.1, 0.2), (0.2, 0.18)], HAIR, 'chest', 14)
     [cord(m, [HD + V((0.12 * s, -0.02, -0.05)), CH + V((0.1 * s, -0.235, 0.08)), (m.front(0.06 * s, CH.z - 0.2) or CH) + V((0, -0.02, 0)), HP + V((0.06 * s, -0.24, 0.2))], lambda t: 0.055, CLOTH2, 'chest', n=14, sides=6, flat=0.4) for s in (1, -1)]
     for s, x in SIDES:       # a shoulder of blades, dark steel edged pale
         u = bh(f'upperarm.{x}'); m.shell(s, x, (0.04, 0, 0.05), (0.16, 0.19, 0.1), METAL, 0.35, 0.6, bone='chest'); [cord(m, [u + V((0.0, dy, 0.1)), u + V((0.15 * s, dy * 1.2, 0.14 + z)), u + V((0.3 * s, dy * 1.5, 0.12 + 2 * z))], lambda t: 0.08 * (1 - 0.94 * t ** 1.4), METAL, 'chest', n=8, sides=6, flat=0.4) for dy, z in ((-0.12, 0.04), (0.0, 0.09), (0.12, 0.05), (-0.06, -0.02))]
@@ -295,7 +296,7 @@ def necromancer():
 
 @form
 def deathstalker():
-    m = Man(KK, OUT, 'Deathstalker', **{**DEAD, 'w': 0.84, 'ak': 0.72, 'hump': 0.15, 'lk': 0.68}); tg, HP, SP, CH, HD = unpack(m); corpseface(m, 1.1); hp = m.hp; straggle(m, CROWNLESS[1:-1], 0.24); [tg(hp(0.02 * j, 0.0, 0.2), (0.4 * j, 0.7, 0.1), 0.2, 0.05, HAIR, part=m.hair, bend=V((0, 0, -1)), bendk=1.0) for j in (-1, 0, 1)]
+    m = Hero(KK, OUT, 'Deathstalker', 'knight', 'deathless'); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); corpseface(m, 1.1); hp = m.hp; straggle(m, CROWNLESS[1:-1], 0.24); [tg(hp(0.02 * j, 0.0, 0.2), (0.4 * j, 0.7, 0.1), 0.2, 0.05, HAIR, part=m.hair, bend=V((0, 0, -1)), bendk=1.0) for j in (-1, 0, 1)]
     N.girdle(m.bits, m.btree, CH.z - 0.06, 0.0, 0.34, 0.022, TUNIC, 'chest', far=0.5)
     for s, x in SIDES:
         cord(m, [HD + V((0.14 * s, 0.1, -0.03)), HD + V((0.17 * s, -0.03, 0.0)), (m.front(0.16 * s, CH.z + 0.1) or CH) + V((0, -0.035, 0)), (m.front(0.16 * s, CH.z - 0.05) or CH) + V((0, -0.02, 0))], lambda t: 0.06, TUNIC, 'chest', n=12, sides=6, flat=0.45); ring(m.bits, (m.front(0.16 * s, CH.z + 0.1) or CH) + V((0, -0.065, 0)), V((0, -1, 0.2)), 0.045, 0.02, 0.014, METAL, 'chest', sides=10); u = bh(f'upperarm.{x}'); tg(u + V((0.05 * s, 0.05, 0.1)), (0.8 * s, 0.4, 0.8), 0.14, 0.06, BONE, 'chest', rings=4)
@@ -311,7 +312,7 @@ def deathstalker():
 
 @form
 def plaguebrewer():
-    m = Man(KK, OUT, 'Plaguebrewer', **{**DEAD, 'lk': 0.36, 'hump': 0.5, 'waist': 0.86}); tg, HP, SP, CH, HD = unpack(m); corpseface(m, 1.1); hp = m.hp; straggle(m, CROWNLESS[2:-2], 0.4, 0.06); ring(m.bits, hp(0, 0.0, 0.05), V((0, 0.1, 1)), 0.152, 0.025, 0.012, LEATHER, 'head', sides=16); [cord(m, [hp(0.0, -0.165, 0.06), hp(0.06 * s, -0.16, 0.06), hp(0.13 * s, -0.08, 0.0)], 0.013, LEATHER, 'head', n=8, sides=5) for s in (1, -1)]; cord(m, [hp(0, -0.17, 0.05), hp(0, -0.09, 0.2), hp(0, 0.05, 0.22)], 0.013, LEATHER, 'head', n=9, sides=5)
+    m = Hero(KK, OUT, 'Plaguebrewer', 'knight', 'deathless'); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); corpseface(m, 1.1); hp = m.hp; straggle(m, CROWNLESS[2:-2], 0.4, 0.06); ring(m.bits, hp(0, 0.0, 0.05), V((0, 0.1, 1)), 0.152, 0.025, 0.012, LEATHER, 'head', sides=16); [cord(m, [hp(0.0, -0.165, 0.06), hp(0.06 * s, -0.16, 0.06), hp(0.13 * s, -0.08, 0.0)], 0.013, LEATHER, 'head', n=8, sides=5) for s in (1, -1)]; cord(m, [hp(0, -0.17, 0.05), hp(0, -0.09, 0.2), hp(0, 0.05, 0.22)], 0.013, LEATHER, 'head', n=9, sides=5)
     N.girdle(m.bits, m.btree, CH.z - 0.06, 0.0, 0.36, 0.022, CLOTH, 'chest', far=0.5); lathe(m, HD + V((0, 0.02, -0.12)), V((0, -0.2, 1)), [(0, 0.24), (0.1, 0.17), (0.14, 0.14)], CLOTH, 'chest', 16); [tg(CH + V((0.09 * j, -0.24 + 0.02 * abs(j), 0.02 - 0.02 * abs(j))), (0.1 * j, -0.15, -1), 0.12, 0.09, METAL, 'chest', flat=0.35, rings=4) for j in (-2, -1, 0, 1, 2)]
     for s, x in SIDES:
         u = bh(f'upperarm.{x}'); m.shell(s, x, (0.05, 0, 0.06), (0.2, 0.23, 0.14), FIN, 0.4, 0.6, bone='chest'); ring(m.bits, u + V((0.05 * s, 0, 0.08)), V((0.7 * s, 0, 1)), 0.21, 0.04, 0.025, METAL, 'chest', sides=16); [tg(u + V(((0.04 + 0.08 * i) * s, 0.09 * j, 0.19 - 0.05 * i)), ((0.25 + 0.35 * i) * s, 0.4 * j, 1), 0.2, 0.05, METAL, 'chest', rings=4) for i in range(3) for j in (-1, 0.0, 1)]

@@ -3,7 +3,7 @@
 // WoW's are. Opened as gear.html on the dev server by scripts/gear-shots.mjs. Not part of the game's build.
 import * as THREE from 'three';
 import { dress, ours } from './ui/gearLook';
-import { figureOf, freeFigure, loadModels, loop, makeFigure } from './ui/models';
+import { figureOf, freeFigure, loadModels, loop, makeFigure, request } from './ui/models';
 import type { RaceId } from './ui/races';
 import { propGroup } from './ui/world';
 import { epicItem, type ClassId, type GearSlot, type Item, type SetTier, type Style } from './engine/loot';
@@ -41,7 +41,7 @@ const lights = (scene: THREE.Scene, k = 1) => {
 
 export interface Hero { cls: ClassId; race?: RaceId; worn: Spec; style?: Style; yaw?: number; clip?: string; w?: number; h?: number; bg?: string }
 async function hero(o: Hero): Promise<string> {
-  await ready;
+  await ready; await request([figureOf(o.cls, o.race)]);
   const w = o.w ?? 420, h = o.h ?? 560, scene = new THREE.Scene(); lights(scene);
   if (o.bg) scene.background = new THREE.Color(o.bg);
   const f = makeFigure(figureOf(o.cls, o.race)), worn = wornOf(o.cls, o.worn), put = () => dress(f, worn, o.style ?? 'shield', o.cls);
@@ -118,7 +118,7 @@ async function weaponIcon(name: string, how: 'long' | 'pole' | 'shield' | 'bow' 
 }
 /** A piece of armour as it's worn, the rest of whoever wears it hidden. */
 async function armourIcons(cls: ClassId, worn: Spec, race?: RaceId): Promise<Record<string, string>> {
-  await ready;
+  await ready; await request([figureOf(cls, race)]);
   const f = makeFigure(figureOf(cls, race)), items = wornOf(cls, worn), put = () => dress(f, items, 'shield', cls), scene = new THREE.Scene(); lights(scene, 1.05);
   put(); await settle(); put(); await settle();
   loop(f, 'Idle', 0); f.mixer.update(0.3); scene.add(f.root);

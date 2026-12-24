@@ -28,19 +28,23 @@ MAIDEN, SEER, VARGUL, KVALDIR = (FORM == f for f in ('vrykulmaiden', 'vrykulseer
 WARRIOR = FORM == 'vrykul'
 LEGS, LEATHER, GEM, WOOD, METAL, FUR, SHIELD, ROBE, BONE, HEAD, HAIR, TRIM = 2, 3, 4, 6, 7, 8, 9, 10, 11, 13, 14, 12   # part ids (5 the eyes)
 R = random.Random(9)
-K.SHOULDER, K.ARM_K = (0.235, 1.12) if MAIDEN else (0.31, 1.22)
+TALL = WARRIOR or SEER      # these two stand on the bones every vrykul boss does: kinds.py's BODY['vrykul'], kept the same here
+K.SHOULDER, K.ARM_K = (0.235, 1.12) if MAIDEN else (0.36, 1.32) if TALL else (0.31, 1.22)
 rig = K.load(KK, OUT, 'Vrykul_Rig')
 B = K.blob
 
 # ---- The rest pose: legs half as long again, everything above them raised to match; the vargul stooped ----
-LEG = 2.3 if MAIDEN else 2.35
+LEG = 2.3 if MAIDEN else 3.0 if TALL else 2.35
 bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT'); eb = rig.data.edit_bones
 z0, z1 = eb['foot.l'].head.z, eb['upperleg.l'].head.z; lift = (z1 - z0) * (LEG - 1)
 for b in eb:
     n = b.name.split('.')[0]
+    if TALL and n in ('upperleg', 'lowerleg', 'foot', 'toes'):
+        for p in (b.head, b.tail): p.x *= 1.25
     if n in ('root', 'Rig') or 'foot' in n or 'toe' in n or 'heel' in n: continue
     for p in (b.head, b.tail): p.z = z0 + (p.z - z0) * LEG if n in ('upperleg', 'lowerleg', 'kneeIK') else p.z + lift
 bpy.ops.object.mode_set(mode='OBJECT'); bpy.context.view_layer.update()
+if TALL: N.stoop({'spine': 4, 'chest': 10, 'head': -12})
 if VARGUL or KVALDIR:
     rig.data.pose_position = 'POSE'
     def bend(n, deg): rig.pose.bones[n].rotation_quaternion = Quaternion(V((1, 0, 0)), math.radians(deg))
@@ -338,7 +342,7 @@ if MAIDEN:
     K.tongue(bits, hl(-0.14, 0.14, 0), hl(1, 0, 0) - hl(0, 0, 0), 0.28, 0.03, TRIM, 'hand.r', sides=6, rings=5, profile=lambda t: 1)
     plate([(-0.055, 0.14), (0.055, 0.14), (0.06, 0.5), (0.066, 0.8), (0.0, 1.0), (-0.066, 0.8), (-0.06, 0.5)], 0.022, METAL, lambda a, b: 0.9); round_shield(0.39)
 if SEER:
-    skirts.append(skirt(WZ + 0.03, WZ - 0.03, 0.45, ROBE, off=0.03)); waist(WZ + 0.02, 0.012, 0.1, 0.035, LEATHER)
+    skirts.append(skirt(WZ + 0.03, WZ - 0.03, 0.45, ROBE, off=0.055)); waist(WZ + 0.02, 0.012, 0.1, 0.035, LEATHER)
     K.ellipsoid(bits, front(WZ + 0.02) + V((0, -0.05, 0)), (0.075, 0.035, 0.075), TRIM, 'hips', seg=12, rings=7, g=0.9)
     # The robe's front panel, a strip of runes from the belt to the hem.
     vs, fs, gs = [], [], []

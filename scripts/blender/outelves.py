@@ -16,6 +16,8 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import outkit as O, elemkit as K, northkit as N
 from outkit import *
+from kinds import stand
+from herokit import Hero
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 KK, OUT, FORM = args[0], os.path.abspath(args[1]), args[2]
 one = lambda b: np.ones_like(b.pos)
@@ -25,7 +27,7 @@ def elfhead(m, hair, beard=False, blind=False, glow=True):
     def sculpt(hb):
         hb(0, 0.03, 0.05, 0.14, 0.88, 1.0, 1.05); hb(0, -0.05, -0.02, 0.105, 0.95, 0.95, 1.25); hb(0, -0.075, -0.115, 0.055, 1.0, 0.95, 0.9); hb(0, -0.13, 0.055, 0.05, 1.7, 0.7, 0.5); hb(0, -0.152, 0.0, 0.026, 0.8, 1.1, 1.9); hb(0, -0.168, -0.025, 0.019); hb(0, -0.13, -0.07, 0.026, 1.5, 0.8, 0.6)
         for s in (1, -1): hb(0.062 * s, -0.095, -0.015, 0.036, 1.1, 1, 0.9); hb(0.05 * s, -0.145, 0.026, 0.03, 1.15, 0.8, 0.75, neg=True)
-    m.head((0, -0.03, 0.19), sculpt, 1.2, voxel=0.0095, ratio=0.2, smooth=2); hp, tg = m.hp, m.tg
+    m.head((0, -0.03, 0.19), sculpt, 1.07, voxel=0.0095, ratio=0.2, smooth=2); hp, tg = m.hp, m.tg
     if not blind: m.eyes(0.05, 0.024, (0.024, 0.01, 0.013), -0.25)
     for s in (1, -1):
         tg(hp(0.115 * s, 0.0, 0.02), (1 * s, 0.35, 0.55), 0.44, 0.052, HEAD, flat=0.4, rings=8, bend=V((-0.1 * s, 0.3, 1)), bendk=0.5, profile=lambda t: 0.75 + 1.1 * t - 1.8 * t ** 2.0)
@@ -48,10 +50,10 @@ def gilt(b, base, z0, period, w=0.12): g = np.abs(np.mod((b.z - z0) / period, 1)
 
 
 def bloodelf(caster):
-    m = Man(KK, OUT, 'Bloodelf', leg=1.95, sh=0.235, arm=1.12, w=0.78, ak=0.66, lk=0.46 if caster else 0.68, hk=0.78, fk=0.88, waist=0.82, toes=0, body_ratio=0.09); tg = m.tg; CH, SP, HP, HD = m.CH, m.SP, m.HP, m.HD
+    m = stand('elfwoman' if caster else 'elf', 'Bloodelf'); tg = m.tg; CH, SP, HP, HD = m.CH, m.SP, m.HP, m.HD
     elfhead(m, 0.42 if caster else 0.36)
     if caster:
-        m.skirt(HP.z + 0.16, 0.05, 0.2, 0.4, CLOTH, wave=0.05, folds=9, legs=0.75, ry=0.95); m.belt(0.15, 0.09, METAL)
+        m.skirt(HP.z + 0.16, 0.05, 0.25, 0.46, CLOTH, wave=0.05, folds=9, legs=0.5, ry=1.0, n=30, rows=9); m.belt(0.15, 0.09, METAL)
         N.panel(m.bits, [(m.front(0, HP.z + 0.12) or HP) + V((0, -0.05, 0)), HP + V((0, -0.33, -0.3)), HP + V((0, -0.4, -0.62)), V((0, -0.44, 0.12))], 0.1, 0.012, FIN, 'hips', taper=-0.3)
         for s, x in SIDES:
             m.cuff(f'upperarm.{x}', 0.1, 1.0, 0.03, 0.04, CLOTH); m.cuff(f'lowerarm.{x}', 0.0, 1.0, 0.04, 0.14, CLOTH, sides=15); c, d, r = m.on(f'lowerarm.{x}', 0.97); ring(m.bits, c, d, r + 0.11, 0.05, 0.03, METAL, f'lowerarm.{x}', sides=15)
@@ -88,8 +90,8 @@ def bloodelf(caster):
 
 
 def demonhunter():
-    m = Man(KK, OUT, 'Demonhunter', leg=1.95, sh=0.27, arm=1.16, w=0.9, ak=0.82, lk=0.46, hk=0.85, fk=0.9, waist=0.74, body_ratio=0.1); tg = m.tg; CH, SP, HP, HD = m.CH, m.SP, m.HP, m.HD; elfhead(m, 0.55, blind=True)
-    m.skirt(HP.z + 0.1, 0.06, 0.21, 0.36, CLOTH, wave=0.045, folds=8, legs=0.8, ry=0.95); m.belt(0.1, 0.1, METAL); f = m.front(0, HP.z + 0.1) or HP; m.ball(f + V((0, -0.05, 0)), (0.07, 0.03, 0.06), GLOW, 'hips', g=1)
+    m = stand('elf', 'Demonhunter'); tg = m.tg; CH, SP, HP, HD = m.CH, m.SP, m.HP, m.HD; elfhead(m, 0.55, blind=True)
+    m.skirt(HP.z + 0.1, 0.06, 0.25, 0.46, CLOTH, wave=0.045, folds=8, legs=0.5, ry=1.0, n=30, rows=9); m.belt(0.1, 0.1, METAL); f = m.front(0, HP.z + 0.1) or HP; m.ball(f + V((0, -0.05, 0)), (0.07, 0.03, 0.06), GLOW, 'hips', g=1)
     N.panel(m.bits, [f + V((0, -0.045, -0.03)), HP + V((0, -0.31, -0.3)), HP + V((0, -0.37, -0.65)), V((0, -0.4, 0.12))], 0.11, 0.012, FIN, 'hips', taper=-0.35)
     for s, x in SIDES:
         m.cuff(f'lowerarm.{x}', 0.25, 0.95, 0.018, 0.03, LEATHER); [ring(m.bits, *m.on(f'lowerarm.{x}', t)[:2], m.on(f'lowerarm.{x}', t)[2] + 0.01, 0.03, 0.022, METAL, f'lowerarm.{x}') for t in (0.28, 0.92)]
@@ -105,7 +107,7 @@ def demonhunter():
 
 
 def felorc(caster):
-    m = Man(KK, OUT, 'Felorc', leg=1.5, sh=0.36, arm=1.28, w=1.12, ak=1.12, lk=0.62 if caster else 1.0, hk=1.05, fk=1.15, bend={'spine': 12, 'chest': 18, 'head': -26}, hump=0.8, wide=1.2, waist=0.85, fingers=3); tg = m.tg; CH, SP, HP, HD = m.CH, m.SP, m.HP, m.HD
+    m = Hero(KK, OUT, 'Felorc', 'knight', 'orc', dye=dict(hair=(rgb(12, 12, 16), rgb(84, 84, 98))), bare=True); m.w_ = 1.0; tg = m.tg; CH, SP, HP, HD = m.CH, m.SP, m.HP, m.HD
     def sculpt(hb):
         hb(0, 0.03, 0.06, 0.14, 0.95, 1.1, 0.9); hb(0, -0.1, -0.05, 0.12, 1.15, 1.0, 0.85); hb(0, -0.115, 0.05, 0.05, 2.0, 0.8, 0.6); hb(0, -0.19, -0.075, 0.07, 1.4, 0.8, 0.7); hb(0, -0.19, -0.01, 0.04, 1.35, 0.8, 0.8)
         for s in (1, -1): hb(0.065 * s, -0.165, 0.015, 0.032, 1.2, 0.8, 0.7, neg=True); hb(0.1 * s, -0.09, -0.03, 0.05)

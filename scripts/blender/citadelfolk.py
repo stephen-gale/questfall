@@ -26,6 +26,7 @@ from coliseumfolk import *
 from coliseumfolk import FORMS as _C, tube, unpack
 from naxxfolk import bones, fingers, skullhead, sockets
 from herokit import Hero
+from kinds import stand
 _C.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 def nolegs(m): [bpy.data.objects.remove(o) for o in m.legs]; m.legs = []; m.wtree = m.btree
@@ -262,7 +263,7 @@ def putricide():
 def jewel(m, p, k, bone, pid=GEM): p = V(p); m.bits.add([p + V(v) * k for v in ((0, -0.06, 0.13), (0.075, -0.03, 0), (0, -0.05, -0.15), (-0.075, -0.03, 0), (0, -0.09, 0.0), (0, 0.03, 0))], [(0, 4, 1), (1, 4, 2), (2, 4, 3), (3, 4, 0), (1, 5, 0), (2, 5, 1), (3, 5, 2), (0, 5, 3)], pid, [0.8, 0.4, 0.2, 0.6, 1, 0], bone)
 @form
 def bloodprince():
-    m = Man(KK, OUT, 'Bloodprince', leg=3.35, sh=0.32, arm=1.42, w=0.9, ak=0.74, lk=0.66, hk=0.95, fk=0.9, waist=0.74, toes=0, fingers=3, wide=1.1, bend={'chest': 3, 'head': -3}); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.12, brow=0.9, jaw=0.95, eye=(0.026, 0.01, 0.013)); hp = m.hp; longears(m, 1.0)
+    m = stand('elf', 'Bloodprince'); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.12, brow=0.9, jaw=0.95, eye=(0.026, 0.01, 0.013)); hp = m.hp; longears(m, 1.0)
     for k in range(4): tg(hp(-0.036 + 0.024 * k, -0.17, -0.055), (0, -0.1, -1), 0.05, 0.015, BONE, rings=3)
     # the crown: a band low on the brow, a jewelled plate rising from it, a long horn each side up and in at the tip
     ring(m.bits, hp(0, 0.01, 0.11), V((0, 0.12, 1)), 0.175, 0.07, 0.025, TRIM, 'head', sides=16); jewel(m, hp(0, -0.17, 0.19), 0.75, 'head')
