@@ -24,6 +24,7 @@ from gurubfolk import trollface, ears as trollears
 from outraids import orcface
 from tempestfolk import casque, plated, armour, longears, filigree
 from herokit import Hero
+from kinds import stand
 _U.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 def tube(m, P, r, pid, bone, n=14, **k): pipe(m, [curve_([V(p) for p in P], i / (n - 1)) for i in range(n)], r if callable(r) else (lambda t: r), pid, bone, **{'sides': 8, **k})
@@ -101,7 +102,7 @@ def jaraxxus():
 def twin(name, dark):
     def bones(eb):
         for s, x in SIDES: c = eb['chest'].head.copy(); a = eb.new(f'wing.{x}'); a.head = c + V((0.08 * s, 0.14, 0.2)); a.tail = c + V((0.7 * s, 0.3, 0.8)); a.parent = eb['chest']
-    m = Man(KK, OUT, name, leg=2.75, lift=0.5, sh=0.225, arm=1.3, w=0.8, ak=0.68, lk=0.8, hk=0.85, fk=0.8, female=True, more=trunk, toes=0, fingers=3, waist=0.84, body_ratio=0.1, bend={'chest': 2, 'head': -2}, bones=bones); tg, HP, SP, CH, HD = unpack(m)
+    m = stand('valkyr', name, bones=bones); tg, HP, SP, CH, HD = unpack(m)
     visage(m, 1.05, female=True, brow=0.6, jaw=0.85, eye=(0.02, 0.008, 0.011)); hp = m.hp
     # the helm: a bowl down over the eyes to the nose, a feathered wing at each temple
     lathe(m, hp(0, 0.02, 0.0), (0, 0.1, 1), [(0, 0.12), (0, 0.158), (0.12, 0.162), (0.22, 0.13), (0.29, 0.05), (0.3, 0)], METAL, 'head', 16); slab(m, [(hp(a, 0, 0).x, hp(0, 0, c).z) for a, c in ((-0.12, 0.08), (0.12, 0.08), (0.12, -0.01), (0.03, -0.005), (0, -0.06), (-0.03, -0.005), (-0.12, -0.01))], hp(0, -0.17, 0).y, hp(0, -0.08, 0).y, METAL, 'head', 0.9)

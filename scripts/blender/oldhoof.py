@@ -95,6 +95,7 @@ MANE = ((26, 14, 16), (72, 44, 44), (124, 86, 82))
 
 
 # ---- Centaurs ----
+BRUTE = dict(w=1.06, ak=0.98, hk=1.25, sh=0.4, waist=0.86)      # (Kromzer's too: one body, oldchiefs.py)
 TRUNK = dict(leg=4.05, sh=0.36, arm=1.5, w=0.94, ak=0.84, lk=0.5, hk=1.12, fk=0.5, waist=0.8, toes=0, fingers=3, spine=1.12, hump=0.25, bend={'spine': 2, 'chest': 7, 'head': -9}, bones=bonesof(HORSE))
 def ears_(m, k=0.3): [m.tg(m.hp(0.125 * s, 0.0, 0.02), (0.85 * s, 0.55, 0.5), k, 0.075, HEAD, flat=0.35, rings=6, profile=lambda t: 0.6 + 0.9 * t - 1.5 * t ** 2.2) for s in (1, -1)]
 @form
@@ -115,7 +116,7 @@ def centaur():
     m.paint(FORM, paint, strength=0.4)
 @form
 def centaurbrute():
-    q = HORSE; m = make('Centaurbrute', TRUNK, w=1.06, ak=0.98, hk=1.25, sh=0.4, waist=0.86); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.2, at=(0, -0.08, 0.17), brow=1.3, jaw=1.35, eye=(0.018, 0.007, 0.009), nose=1.5); hp = m.hp; ears_(m, 0.32); [m.ball(hp(0.02 * j, 0.04, 0.17), (0.05, 0.05, 0.035), HAIR, 'head') for j in (0,)]; tg(hp(0, 0.04, 0.17), (0, 0.5, 1), 0.3, 0.075, HAIR, part=m.hair, bend=V((0, 1, -0.7)), bendk=0.8, rings=7); ring(m.bits, hp(0, 0.055, 0.21), V((0, 0.5, 1)), 0.04, 0.05, 0.016, LEATHER, 'head', sides=9)
+    q = HORSE; m = make('Centaurbrute', TRUNK, **BRUTE); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.2, at=(0, -0.08, 0.17), brow=1.3, jaw=1.35, eye=(0.018, 0.007, 0.009), nose=1.5); hp = m.hp; ears_(m, 0.32); [m.ball(hp(0.02 * j, 0.04, 0.17), (0.05, 0.05, 0.035), HAIR, 'head') for j in (0,)]; tg(hp(0, 0.04, 0.17), (0, 0.5, 1), 0.3, 0.075, HAIR, part=m.hair, bend=V((0, 1, -0.7)), bendk=0.8, rings=7); ring(m.bits, hp(0, 0.055, 0.21), V((0, 0.5, 1)), 0.04, 0.05, 0.016, LEATHER, 'head', sides=9)
     [tg(hp(0.025 * j, -0.14, -0.17), (0.12 * j, -0.3, -1), 0.24 - 0.05 * abs(j), 0.05, HAIR, part=m.hair) for j in (-1, 0, 1)]; [tg(hp(0.02 * s, -0.17, -0.055), (0.7 * s, -0.15, -0.8), 0.12, 0.03, HAIR, part=m.hair) for s in (1, -1)]
     N.girdle(m.bits, m.btree, SP.z - 0.12, 0.0, CH.z - SP.z + 0.3, 0.03, LEATHER, 'chest', far=0.6); [m.band(SP.z - 0.02 + 0.12 * i, 0.05, METAL if i == 9 else LEATHER, 'spine', off=0.03, th=0.024) for i in range(2)]; m.belt(0.02, 0.12, FUR, th=0.045); [tg(p + d * 0.03, d * 0.4 + V((0, 0, -1)), 0.12, 0.05, METAL, 'hips', rings=3) for a in np.linspace(-1.2, 1.2, 7) for p, d in (m.at(a, HP.z + 0.1),) if p is not None]
     for s, x in SIDES:

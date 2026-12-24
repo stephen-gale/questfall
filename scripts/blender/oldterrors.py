@@ -69,14 +69,14 @@ elif FORM_ in ('kazzek', 'azrethok'):
         def coat(b, o, m):
             u = bh('upperarm.l'); bn = C3(b, ((120, 100, 80), (214, 196, 170), (252, 244, 228)), 3.0); dk = C3(b, ((18, 14, 18), (52, 42, 48), (104, 92, 96)), 3.0); pl = np.where((b.ax > 0.24) & (b.z > m.CH.z - 0.1), mix(bn, dk, ss(0.55, 0.66, 0.5 + 0.5 * np.sin(b.noise(3.0, 2, 4) * 34))), dk); web = mix(rgb(48, 12, 16), rgb(124, 34, 32), ss(0.0, 0.9, b.g)) * (0.75 + 0.35 * b.noise(5.0)) * b.occ
             return tawny(b, o, m, pl, MT(b, (112, 74, 32), (246, 206, 130)), web, b.horn(rgb(120, 70, 24), rgb(214, 156, 76), rgb(255, 224, 150)), mix(rgb(200, 60, 10), rgb(255, 200, 80), b.g))
-        doomguard_('Kazzek', straps, lambda b, o, m: over(b, coat(b, o, m), (40, b.horn(rgb(120, 66, 20), rgb(216, 150, 72), rgb(255, 220, 146)))), leg=2.75, head=1.05, wrist=(0.5, 0.45, 1.15), web=[(2.1, 0.25, 0.42), (2.3, 0.3, -0.2), (1.75, 0.3, -0.7), (0.95, 0.28, -1.0)], root=(0.02, 0.06, 0.05), gem=False, tall=False)
+        doomguard_('Kazzek', straps, lambda b, o, m: over(b, coat(b, o, m), (40, b.horn(rgb(120, 66, 20), rgb(216, 150, 72), rgb(255, 220, 146)))), head=1.05, wrist=(0.5, 0.45, 1.15), web=[(2.1, 0.25, 0.42), (2.3, 0.3, -0.2), (1.75, 0.3, -0.7), (0.95, 0.28, -1.0)], root=(0.02, 0.06, 0.05), gem=False, tall=False)
     @form
     def azrethok():
         def boss(m):
             hl = m.staff(-0.35, 0.72, 0.034, LEATHER); [ring(m.bits, hl(0, q, 0), hl(0, 1, 0) - hl(0, 0, 0), 0.034, 0.06, 0.022, METAL, 'hand.r', sides=9) for q in (-0.32, 0.3, 0.68)]; m.blade(hl, [(0.02, 0.12, 0.42), (0.02, 0.34, 0.26), (0.02, 0.46, 0.38), (0.02, 0.5, 0.56), (0.02, 0.46, 0.74), (0.02, 0.34, 0.86), (0.02, 0.12, 0.68)], FIN, th=0.035); m.tg(hl(-0.02, 0.55, 0), hl(-1, 0.2, 0) - hl(0, 0, 0), 0.26, 0.07, FIN, 'hand.r', rings=4)
         def coat(b, o, m):
             web = mix(rgb(44, 26, 26), rgb(120, 84, 80), ss(0.0, 0.9, b.g)) * (0.75 + 0.35 * b.noise(5.0)) * b.occ; gd = MT(b, (92, 78, 30), (234, 214, 128)); pl = C3(b, ((18, 16, 20), (52, 48, 56), (108, 102, 112)), 3.0); pl = mix(pl, gd, ss(0.6, 0.8, np.sin(b.noise(3.0, 2, 4) * 40)) * 0.3); return tawny(b, o, m, pl, gd, web, b.horn(rgb(16, 14, 18), rgb(54, 50, 56), rgb(128, 120, 126)), mix(rgb(20, 140, 40), rgb(160, 255, 140), ss(0.2, 0.9, b.up)) * one(b), ((66, 24, 10), (132, 60, 28), (190, 114, 64)))
-        doomguard_('Azrethok', boss, lambda b, o, m: over(b, coat(b, o, m), (40, b.horn(rgb(66, 26, 12), rgb(136, 66, 34), rgb(200, 120, 74)))), leg=2.75, head=1.12, wrist=(0.34, 0.45, 1.3), web=[(1.75, 0.25, 0.0), (1.7, 0.3, -0.55), (1.2, 0.3, -1.05), (0.55, 0.28, -1.3)], root=(0.02, 0.06, 0.0), tall=False)
+        doomguard_('Azrethok', boss, lambda b, o, m: over(b, coat(b, o, m), (40, b.horn(rgb(66, 26, 12), rgb(136, 66, 34), rgb(200, 120, 74)))), head=1.12, wrist=(0.34, 0.45, 1.3), web=[(1.75, 0.25, 0.0), (1.7, 0.3, -0.55), (1.2, 0.3, -1.05), (0.55, 0.28, -1.3)], root=(0.02, 0.06, 0.0), tall=False)
 elif FORM_ == 'thermaplugg':
     from ulduarbots import *
     from ulduarbots import FORMS as _F

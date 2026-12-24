@@ -18,7 +18,7 @@ def tube(m, P, r, pid, bone, n=14, **k): pipe(m, [curve_([V(p) for p in P], i / 
 
 @form
 def sathrovarr():
-    m = Man(KK, OUT, 'Sathrovarr', leg=3.7, sh=0.44, arm=1.65, w=1.2, ak=1.0, lk=1.0, hk=1.3, fk=0.8, waist=0.76, toes=0, fingers=4, wide=1.7, digi=1.0, hump=0.4, spine=1.1, bend={'spine': 3, 'chest': 7, 'head': -10}, body_ratio=0.075, bones=wingbones(1.1)); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('dreadlord', 'Sathrovarr', bones=wingbones(1.1)); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.2, at=(0, -0.06, 0.21), brow=1.1, jaw=0.9, eye=(0.026, 0.01, 0.013)); hp = m.hp; m.ball(hp(0, 0.03, 0.1), (0.13, 0.14, 0.13), HEAD, 'head', g=0.5, seg=14)
     for s in (1, -1):
         tg(hp(0.12 * s, 0.02, 0.02), (1.0 * s, 0.35, 0.7), 0.4, 0.07, HEAD, flat=0.35, rings=7)
