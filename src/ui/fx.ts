@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Comets, Rubble, Smoke } from './burst';
 import { Beams, Marks } from './marks';
 import { heightAt } from './terrain';
-import { ringMat, scorchMat, sparkTexture, sweepMat, tint } from './glow';
+import { bubbleMat, burnMat, ringMat, scorchMat, sparkTexture, sweepMat, tint, veinMat } from './glow';
 import { flashLight } from './light';
 
 interface Spark { pos: THREE.Vector3; vel: THREE.Vector3; life: number; max: number; colour: THREE.Color; float?: boolean; ember?: true }
@@ -49,7 +49,7 @@ export class Fx {
   /** Compile the effects' shaders up front (while loading), so the first hit or Thunderclap doesn't stall to do it. */
   warm(renderer: THREE.WebGLRenderer) {
     const tmp: { mesh: THREE.Mesh; m: THREE.Material; key: string }[] = [THREE.FrontSide, THREE.DoubleSide].map(side => { const { m, key } = this.basic(0xffffff, 0, side); const mesh = new THREE.Mesh(this.geo('warm', () => new THREE.PlaneGeometry(0.01, 0.01)), m); mesh.position.y = -50; this.scene.add(mesh); return { mesh, m, key }; });
-    for (const [key, make] of [['sweep', sweepMat], ['ringGlow', ringMat], ['scorch', scorchMat]] as const) { const m = this.mat(key, make), mesh = new THREE.Mesh(this.geo('warm', () => new THREE.PlaneGeometry(0.01, 0.01)), m); mesh.position.y = -50; this.scene.add(mesh); tmp.push({ mesh, m, key }); }
+    for (const [key, make] of [['sweep', sweepMat], ['ringGlow', ringMat], ['scorch', scorchMat], ['burn', burnMat], ['vein', veinMat], ['bubble', bubbleMat]] as const) { const m = this.mat(key, make), mesh = new THREE.Mesh(this.geo('warm', () => new THREE.PlaneGeometry(0.01, 0.01)), m); mesh.position.y = -50; this.scene.add(mesh); tmp.push({ mesh, m, key }); }
     const once = [this.smoke, this.rubble, this.comets, this.marks, this.beams].map(o => (o as unknown as { mesh: THREE.InstancedMesh }).mesh); for (const m of once) m.visible = true;
     renderer.compile(this.scene, this.camera);
     for (const m of once) m.visible = false;
