@@ -64,6 +64,7 @@ class North2(North):
         for i in range(-3, 4): self.box((0.11, 0.14, h * (0.9 - 0.12 * abs(i))), (i * w * 0.14, y - 0.16, 0), paint=SARE)
         for s in (-1, 1): self.fin([(s * w * 0.62, y - 0.3, 0), (s * w * 0.66, y - 0.35, h * 0.62), (0, y - 0.3, h * 1.14)], [w * 0.22] * 3, [0.4] * 3, SAR.trim); self.fin([(s * w * 0.95, y - 0.1, 0), (s * w * 1.02, y - 0.2, h * 0.8), (s * w * 1.35, y - 0.2, h * 1.5)], [w * 0.34, w * 0.3, 0.03], [0.7, 0.6, 0.03], SARE)
         self.ball(w * 0.12, (0, y - 0.4, h * 1.14), paint=glow, sub=1)
+    def hoop(self, r, z, w=0.08, at=(0, 0), n=24, paint=None): self.tube([(at[0] + math.cos(a) * r, at[1] + math.sin(a) * r, z) for a in (i / n * math.tau for i in range(n + 1))], w, paint or TGOLD, n=5, cap=False)
     # ---- the titans ----
     def tcol(self, x, y, z, h, r=0.34, st=TITAN): self.cyl(r * 0.92, r * 0.8, h, (x, y, z), n=8, paint=st.tones[2]); self.box((r * 2.4, r * 2.4, h * 0.09), (x, y, z), paint=TGOLD); self.box((r * 2.5, r * 2.5, h * 0.12), (x, y, z + h * 0.9), paint=TGOLD); self.cyl(r * 1.05, r * 1.05, h * 0.05, (x, y, z + h * 0.5), n=8, paint=TGOLD)
     def rotunda(self, x, y, r, z0, z1, n=8, dome=True, st=TITAN, glow=TITB, drum=True, d=0.55):
@@ -77,7 +78,7 @@ class North2(North):
         if dome: self.lathe([(r * 1.04, 0), (r * 0.98, r * d * 0.45), (r * 0.7, r * d * 0.82), (r * 0.3, r * d), (r * 0.12, r * d * 1.02), (r * 0.1, r * d * 1.3), (0.02, r * d * 1.34)], (x, y, z1), 16, TDOME); [self.fin([(x + math.cos(a) * r * 1.02, y + math.sin(a) * r * 1.02, z1 + 0.05), (x + math.cos(a) * r * 0.72, y + math.sin(a) * r * 0.72, z1 + r * d * 0.84), (x + math.cos(a) * r * 0.2, y + math.sin(a) * r * 0.2, z1 + r * d * 1.04)], [0.18] * 3, [0.14] * 3, TGOLD, side=(-math.sin(a), math.cos(a), 0)) for a in (i / 8 * math.tau + 0.39 for i in range(8))]
     def plinth(self, r, steps=3, rise=0.26, y=0, st=TITAN):
         for i in range(steps): self.cyl(r - 0.55 * i, r - 0.55 * i - 0.05, rise, (0, y, rise * i), n=20, paint=st.foot if i % 2 else st.tones[1])
-        self.ring(r - 0.55 * (steps - 1) - 0.1, rise * steps - 0.02, 0.16, (0, y), n=20, paint=TGOLD); return rise * steps
+        self.hoop(r - 0.55 * (steps - 1) - 0.05, rise * steps - 0.02, 0.07, (0, y)); return rise * steps
     def tlamp(self, x, y, h=1.5, glow=TITB, st=TITAN): self.box((0.6, 0.6, h * 0.3), (x, y, 0), paint=st.foot); self.cyl(0.18, 0.14, h * 0.7, (x, y, h * 0.3), n=6, paint=st.tones[2]); self.box((0.5, 0.5, 0.14), (x, y, h), paint=TGOLD); self.ball(0.26, (x, y, h + 0.36), paint=glow, sub=1)
     # ---- Zul'Drak ----
     def pagoda(self, x, y, r, h, tiers=3, st=ZULD):
@@ -367,7 +368,8 @@ def titanring():
     lit in the floor, a watcher's head above the way in."""
     k = North2('lm_titan_colonnade', 347, TITAN); st = k.st; Y = 1.4; z = k.plinth(5.8, 3, 0.36, Y); R = 4.3; N = 12
     for i in range(N): a = -math.pi / 2 + (i + 0.5) / N * math.tau; k.tcol(math.cos(a) * R, Y + math.sin(a) * R, z, 3.4, 0.38)
-    k.lathe([(R - 0.6, z + 3.4), (R + 0.6, z + 3.4), (R + 0.75, z + 3.9), (R + 0.6, z + 4.4), (R - 0.5, z + 4.4), (R - 0.6, z + 3.4)], (0, Y, 0), 24, st.tones[2]); [k.ring(R + q, z + h, 0.1, (0, Y), n=24, paint=TGOLD) for q, h in ((0.72, 3.78), (0.62, 4.4))]
+    # (The cornice: open to the sky, so a ring of blocks, not a lathe, which would cap it.)
+    ring = [(math.cos(i / 24 * math.tau), math.sin(i / 24 * math.tau)) for i in range(24)]; prof = [(R - 0.6, 3.4), (R + 0.6, 3.4), (R + 0.75, 3.9), (R + 0.6, 4.4), (R - 0.5, 4.4)]; k.mesh([(c * q, Y + s * q, z + h) for c, s in ring for q, h in prof], [[i * 5 + j, ((i + 1) % 24) * 5 + j, ((i + 1) % 24) * 5 + (j + 1) % 5, i * 5 + (j + 1) % 5] for i in range(24) for j in range(5)], st.tones[2]); [k.hoop(R + q, z + h, 0.07, (0, Y)) for q, h in ((0.74, 3.86), (0.6, 4.4), (-0.52, 4.4))]
     for i in range(24): a = i / 24 * math.tau; c, s = math.cos(a), math.sin(a); k.fin([(c * (R + 0.7), Y + s * (R + 0.7), z + 3.9), (c * (R + 0.8), Y + s * (R + 0.8), z + 4.2)], [0.34, 0.05], [0.1, 0.05], TGOLD, side=(-s, c, 0))
     k.lathe([(1.5, z), (1.3, z + 0.3), (0.4, z + 0.5), (0.35, z + 1.4)], (0, Y, 0), 12, st.trim); k.ball(0.62, (0, Y, z + 1.9), paint=TITB, sub=2); m = k.mark(); k.runering(0, 0, 2.7, TITB, 8); k.group(m, loc=(0, Y, z + 0.02))
     k.box((2.4, 1.0, 1.7), (0, Y - R - 0.3, z + 4.0), paint=st.trim); k.ball(0.62, (0, Y - R - 0.8, z + 4.9), scale=(0.9, 0.7, 1.2), paint=st.tones[2], sub=2); [k.ball(0.1, (s * 0.22, Y - R - 1.2, z + 5.05), paint=TITB, sub=1) for s in (-1, 1)]; k.box((0.9, 0.4, 0.6), (0, Y - R - 1.0, z + 4.15), paint=TGOLD, taper=1.2); k.stair(0, Y - 7.0, 3.0, 4, 0.27, 0.42); [k.tlamp(s * 2.4, Y - 6.6, 1.5) for s in (-1, 1)]; k.snowcap([(-6.2, -1.6, 0, 1.0), (6.2, -1.4, 0, 1.0), (-2.4, Y + 2.4, z, 0.6)]); return k
@@ -478,9 +480,9 @@ def silverspire(name, seed, cloth):
 def wgwatch():
     """A tower of Wintergrasp: a two-storey round titan tower, dark stone lipped in gold, a columned gallery above an arched one, a red
     banner down its face, ramps at its foot."""
-    ST = Stone('#5a5058', '#4e464c', '#685c64', '#7a6e74', '#40383e', '#282226'); k = North2('lm_winter_tower', 359, ST); st = k.st; Y = 1.8; k.cyl(3.8, 3.6, 0.5, (0, Y, 0), n=16, paint=st.foot); k.ring(3.7, 0.5, 0.2, (0, Y), n=16, paint=TGOLD); k.rotunda(0, Y, 2.8, 0.5, 4.2, 8, False, ST, VBLUE); k.cyl(3.3, 3.2, 0.3, (0, Y, 4.2), n=16, paint=st.trim); k.rotunda(0, Y, 2.0, 4.5, 7.4, 8, False, ST, VBLUE); k.cyl(2.6, 2.5, 0.3, (0, Y, 7.4), n=16, paint=TGOLD)
+    ST = Stone('#5a5058', '#4e464c', '#685c64', '#7a6e74', '#40383e', '#282226'); k = North2('lm_winter_tower', 359, ST); st = k.st; Y = 1.8; k.cyl(3.8, 3.6, 0.5, (0, Y, 0), n=16, paint=st.foot); k.hoop(3.65, 0.5, 0.08, (0, Y)); k.rotunda(0, Y, 2.8, 0.5, 4.2, 8, False, ST, VBLUE); k.cyl(3.3, 3.2, 0.3, (0, Y, 4.2), n=16, paint=st.trim); k.rotunda(0, Y, 2.0, 4.5, 7.4, 8, False, ST, VBLUE); k.cyl(2.6, 2.5, 0.3, (0, Y, 7.4), n=16, paint=st.tones[2]); k.hoop(2.55, 7.5, 0.08, (0, Y))
     [k.box((0.5, 0.4, 0.6), (math.cos(a) * 2.35, Y + math.sin(a) * 2.35, 7.7), rot=(0, 0, math.degrees(a) + 90), paint=st.trim) for a in (i / 10 * math.tau for i in range(10))]; k.brazier(0, Y, 1.0, 7.6, FIRE, FIRE_Y, IRON); k.fin([(0, Y - 3.35, 4.3), (0, Y - 3.4, 3.2), (0, Y - 3.35, 2.4)], [0.9, 0.9, 0.36], [0.06] * 3, REDCLOTH); k.box((2.0, 2.6, 0.2), (0, Y - 4.6, 0.12), rot=(9, 0, 0), paint=st.tones[2])
-    for s in (-1, 1): k.box((0.7, 3.4, 1.0), (s * 3.9, Y - 0.6, 0), rot=(0, 0, s * 12), paint=st.tones[1]); k.box((0.8, 3.5, 0.2), (s * 3.9, Y - 0.6, 0.95), rot=(0, 0, s * 12), paint=TGOLD); k.rock(0.6, (s * 4.8, -2.0, 0), paint=st.tones[0], sub=1)
+    for s in (-1, 1): k.box((0.7, 3.4, 1.0), (s * 3.9, Y - 0.6, 0), rot=(0, 0, s * 12), paint=st.tones[1]); k.box((0.8, 3.5, 0.2), (s * 3.9, Y - 0.6, 0.95), rot=(0, 0, s * 12), paint=st.trim); k.rock(0.6, (s * 4.8, -2.0, 0), paint=st.tones[0], sub=1)
     k.snowcap([(-4.4, 3.6, 0, 1.0), (4.6, 3.4, 0, 1.0), (-2.4, -3.0, 0, 0.8)]); return k
 
 def giantrocks():
