@@ -6,7 +6,12 @@ type Bit = [kind: string, scale: number];
 /** `rock`: its crags, round its edge and in its walls; `wall`: what grows among them; `trees`: a wood's, walked under (a zone
  *  without woods has them in its walls and alone in the open); `solid`: big things to walk round, and how often; `dress`: small
  *  things underfoot, and how often. */
-export interface Scenery { rock: Bit[]; wall: Bit[]; trees: Bit[]; solid: Bit[]; often: number; dress: Bit[]; dressing: number }
+export interface Scenery { rock: Bit[]; wall: Bit[]; trees: Bit[]; solid: Bit[]; often: number; dress: Bit[]; dressing: number;
+  /** One stand of trees or rocks to every so many cells square of open ground (4 if left out: `standOf` in world.ts). */
+  stands?: number;
+  /** What stands at the heart of one, where that isn't any of `solid`: the dry zones' outcrops. */
+  heart?: Bit[];
+}
 export const FAR_SCENERY: Partial<Record<FarId, Scenery>> = {
   hellfire: {
     rock: [['lm_frock_hell_a', 1.5], ['lm_frock_hell_b', 1.4], ['lm_frock_hell_a', 1.2]], wall: [['lm_frock_hell_b', 1], ['lm_frock_hell_a', 0.8]], trees: [['lm_ft_hellthorn', 1.3]],
@@ -35,12 +40,12 @@ export const FAR_SCENERY: Partial<Record<FarId, Scenery>> = {
   },
   netherstorm: {
     rock: [['lm_frock_nether_a', 1.5], ['lm_frock_nether_a', 1.2], ['lm_frock_nether_float', 1.2]], wall: [['lm_frock_nether_a', 0.9], ['lm_frock_nether_float', 1]], trees: [['lm_frock_nether_float', 1]],
-    solid: [['lm_frock_nether_float', 0.9], ['lm_frock_nether_a', 0.6], ['lm_fd_nethercrystal', 1.8]], often: 0.035,
+    solid: [['lm_frock_nether_float', 0.9], ['lm_frock_nether_a', 0.6], ['lm_fd_nethercrystal', 1.8]], often: 0.035, stands: 3,
     dress: [['lm_fd_nethercrystal', 0.8], ['lm_fd_nethercrystal', 0.5], ['lm_fd_netherpipe', 0.9], ['lm_frock_nether_a', 0.18], ['lm_frock_nether_a', 0.14]], dressing: 0.28,
   },
   shadowmoon: {
     rock: [['lm_frock_shadow_a', 1.5], ['lm_frock_shadow_a', 1.2], ['lm_frock_shadow_b', 1.6]], wall: [['lm_frock_shadow_b', 1.1], ['lm_frock_shadow_a', 0.9]], trees: [['lm_ft_charred', 1.3]],
-    solid: [['lm_frock_shadow_b', 0.8], ['lm_ft_charred', 1.3], ['lm_ft_charred', 1], ['lm_frock_shadow_a', 0.6]], often: 0.035,
+    solid: [['lm_frock_shadow_b', 0.8], ['lm_ft_charred', 1.3], ['lm_ft_charred', 1], ['lm_frock_shadow_a', 0.6]], often: 0.035, stands: 3,
     dress: [['lm_fd_felcrack', 1.1], ['lm_fd_felcrack', 0.8], ['lm_frock_shadow_a', 0.16], ['hw_bone_a', 1.3], ['hw_skull', 0.55], ['lm_frock_shadow_b', 0.25]], dressing: 0.3,
   },
   // Northrend's.
@@ -81,7 +86,7 @@ export const FAR_SCENERY: Partial<Record<FarId, Scenery>> = {
   },
   icecrown: {
     rock: [['lm_frock_crown', 1.6], ['lm_frock_crown', 1.3], ['lm_frock_saronite', 1.5]], wall: [['lm_frock_saronite', 1.1], ['lm_frock_crown', 0.9]], trees: [['lm_frock_saronite', 1.2]],
-    solid: [['lm_frock_saronite', 0.9], ['lm_frock_icesheet', 1.1], ['lm_frock_crown', 0.6], ['lm_frock_icesheet', 0.9]], often: 0.038,
+    solid: [['lm_frock_saronite', 0.9], ['lm_frock_icesheet', 1.1], ['lm_frock_crown', 0.6], ['lm_frock_icesheet', 0.9]], often: 0.038, stands: 3,
     dress: [['lm_fd_crownpike', 1.1], ['lm_fd_stormice', 0.9], ['lm_frock_icesheet', 0.35], ['hw_skull', 0.55], ['hw_bone_a', 1.3], ['lm_frock_crown', 0.14]], dressing: 0.26,
   },
   crystalsong: {
