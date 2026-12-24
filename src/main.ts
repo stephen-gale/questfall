@@ -2221,7 +2221,7 @@ async function start() {
   const settingsScreen = (from: 'home' | 'pause' = 'home') => {
     statsBtn.classList.add('hidden');
     const PAGES: [string, string][] = [['game', 'Gameplay'], ['camera', 'Camera'], ['ui', 'Interface'], ['sound', 'Sound']];
-    show(`${topBar('Settings')}<div class="scroll">${PAGES.map(([k, n]) => `<button class="alt" data-page="${k}">${n}</button>`).join('')}<button id="sgfx" class="alt">Graphics</button><button id="sgit" class="alt">Cloud save</button><button id="scredits" class="alt">Credits</button><button id="supdate" class="alt">Load latest version</button><button id="back">Back</button><div class="played-total">Total time played (all characters): <b>${hhmm(getAccountStats().timePlayed)}</b></div><div class="build">${location.pathname.replace(/\/$/, '').split('/').pop() || 'questfall'} · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div>`);
+    show(`${topBar('Settings')}<div class="scroll">${PAGES.map(([k, n]) => `<button class="alt" data-page="${k}">${n}</button>`).join('')}<button id="sgfx" class="alt">Graphics</button><button id="sgit" class="alt">Cloud save</button><button id="scredits" class="alt">Credits</button><button id="supdate" class="alt">Load latest version</button><button id="back" class="main">Back</button><div class="played-total">Total time played (all characters): <b>${hhmm(getAccountStats().timePlayed)}</b></div><div class="build">${location.pathname.replace(/\/$/, '').split('/').pop() || 'questfall'} · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div>`);
     for (const el of overlay.querySelectorAll<HTMLElement>('[data-page]')) el.addEventListener('click', () => settingsPage(el.dataset.page as SettingsPage, from));
     $('sgit').addEventListener('click', () => githubScreen(from));
     $('sgfx').addEventListener('click', () => graphicsScreen(from));
@@ -2242,7 +2242,7 @@ async function start() {
       ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
     };
-    show(`${topBar(TITLE[page])}<div class="scroll">${body[page]}<button id="back">Back</button></div>`, false, again);
+    show(`${topBar(TITLE[page])}<div class="scroll">${body[page]}<button id="back" class="main">Back</button></div>`, false, again);
     const on = (id: string, f: () => void) => document.getElementById(id)?.addEventListener('click', () => { f(); again_(); });
     const zoomBy = (d: number) => { const z = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, zoomLevel() + d)) * 10) / 10; localStorage.setItem(zoomKey(), String(z)); view.zoom = 1 / z; };
     on('zin', () => zoomBy(ZOOM.step)); on('zout', () => zoomBy(-ZOOM.step));
@@ -2275,7 +2275,7 @@ async function start() {
     const now = (k: keyof Gfx) => (GFX_CHOICES[k] as readonly (readonly [unknown, string])[]).find(c => c[0] === GFX[k])?.[1] ?? '';
     show(`${topBar('Graphics')}<div class="scroll">${keys.map(k => `<button id="g_${k}" class="alt"><span>${NAMES[k]}: ${now(k)}</span></button>`).join('')}
       <small class="hint">Lower settings run cooler and last longer on a phone. Anti-aliasing changes the next time the game starts.</small>
-      <button id="greset" class="alt">Reset to defaults</button><button id="back">Back</button></div>`, false, again);
+      <button id="greset" class="alt">Reset to defaults</button><button id="back" class="main">Back</button></div>`, false, again);
     for (const k of keys) $(`g_${k}`).addEventListener('click', () => {
       const cs = GFX_CHOICES[k] as readonly (readonly [unknown, string])[], i = cs.findIndex(c => c[0] === GFX[k]);
       (GFX as unknown as Record<string, unknown>)[k] = cs[(i + 1) % cs.length][0];
@@ -2293,7 +2293,7 @@ async function start() {
       ${who('Music', ['Tsorthan Grove: Shades of a Forest, Moonlit Lullaby for the Lost, Moonlit Clouds, The Forest of No Memory, Lanterns in the Hollowed Forest, Pale Season, Mevalian Winter, Kingdom of Icereach, Sleep & Snow, Shores of Imagination, The Winged Forest, Somber Temple, Temple of Harmony, Crystal Caverns, Eyes in the Shadows, Dark Ambient Drone, Dark Ambient Drone #2, Wastelands, Endless Void, The Chamber of Celestial Peace, Iridescent Deep, Eyes of the Ocean', 'Umplix: Ambience of a Fallen Age, Haunted Memories, Cathedral, Ancient Temple, The Seeing Pool, Dark Castle', 'congusbongus: Cathedral in the Forest, Ancient Caverns', 'SpringySpringo: Ambient/Loading Screen Music Pack', 'Spring Spring: Spring\'s Pastorales, Within the Abandoned Castle', 'The Oracle: Mists in the Elven Lands, Tell us Green Man', 'Wolfgang_: At Home (Orchestral)', 'Holizna: Quiet Village', 'Sen: A Dreamy Forest', '1khaled_khalil1: Among Mountains', 'Eldritch Grim: Lost in the Desert, Hidden Temple', 'NBJDLukasAbsolute: Merchants and Sea Salt', 'A_Thor: Mysterious Winds', 'TAD: Unexplored (Orchestra)', 'SkyleTheFrench: Forbidden Space', 'Synth-thetic: Beyond the Frozen Veil', 'HaelDB: Lost in the Meadows, Evil Temple Ambiance', 'christislord: Chant', 'qubodup: Dark Shrine', 'yd: Factory Ambiance', 'isaiah658: Village Ruins', 'Indieteur: The Plague', 'vitalezzz: The Ancient Legend (OpenGameArt, CC0)'])}
       ${who('Icons', [`game-icons.net by ${ICON_AUTHORS.map(a => a[0].toUpperCase() + a.slice(1)).join(', ')} (CC BY 3.0)`])}
       ${who('Fonts', ['Marcellus by Astigmatic, Metamorphous by Sorkin Type, Spectral by Production Type, Alegreya Sans by Huerta Tipográfica (SIL Open Font License)'])}
-      <button id="back">Back</button></div>`);
+      <button id="back" class="main">Back</button></div>`);
     wireBack(() => settingsScreen(from));
   };
   /** Saving to GitHub: link a token (this device only), save now, or load GitHub's copy. */
