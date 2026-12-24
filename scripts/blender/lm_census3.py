@@ -2,7 +2,7 @@
 # sweep through every Classic zone's named places found these still missing. Our own designs; each piece stands on the
 # ground at the origin, its front (where its camp stands) toward -Y.
 #
-#   Alderwood:  abbey (Northshire), mage tower (Azora)
+#   Alderwood:  mage tower (Azora)
 #   Highbough Wilds:    twin colossi (the Twin Colossals), dream gate (the Emerald portal trees)
 #   Mistvale:           great moon tree (Raynewood, Aessina's tree)
 #   Duskpine Forest:    dark spire (Karazhan from outside)
@@ -49,44 +49,7 @@ def spire(k, x, y, z, r, h, n, paint):
     k.cyl(r, 0.0, h, (x, y, z), n=n, paint=paint)
 
 
-# ---------------------------------------------------------------- Alderwood
-
-def abbey():
-    """Northshire in our own design: a long stone abbey with a steep slate roof, a square bell tower with a spire at its
-    west end, a tall arched door and a round window on the front, buttresses down its sides, a low wall and a cart."""
-    k = Kit('lm_abbey', seed=901)
-    L, W, H = 9.0, 5.0, 5.2
-    k.box((W, L, H), (0, 2.5, 0), paint=STONE, jitter=0.02)
-    for i in range(6):  # (the roof, stepped gable rows)
-        w = W + 0.6 - i * (W + 0.6) / 6
-        k.box((w, L + 0.4, 0.55), (0, 2.5, H + i * 0.55), paint=SLATE)
-    for s in (-1, 1):
-        for j in range(4):
-            k.box((0.6, 0.9, 3.6), (s * (W / 2 + 0.25), -0.6 + j * 2.4, 0), taper=0.7, paint=STONE_D)
-            k.box((0.2, 0.9, 1.6), (s * (W / 2 + 0.02), 0.6 + j * 2.4, 2.2), paint=Paint('#e8c060', dark=1.0, glow=('#ffb040', 0.4)))
-    # (Front: door, round window, bell tower beside it.)
-    k.box((1.6, 0.3, 2.6), (0, -2.05, 0), paint=WOOD_D, bevel=0.03)
-    k.cyl(0.8, 0.8, 0.3, (0, -2.05, 2.6), rot=(90, 0, 0), n=10, paint=WOOD_D)
-    k.cyl(0.9, 0.9, 0.25, (0, -2.1, 4.5), rot=(90, 0, 0), n=12, paint=Paint('#d070a0', dark=1.0, glow=('#c05080', 0.5)))
-    k.cyl(1.05, 1.05, 0.2, (0, -2.05, 4.5), rot=(90, 0, 0), n=12, paint=STONE_D)
-    tx = W / 2 + 1.3
-    k.box((2.6, 2.6, 9.0), (tx, -0.6, 0), paint=STONE, jitter=0.02)
-    k.box((2.9, 2.9, 0.4), (tx, -0.6, 9.0), paint=STONE_D)
-    for sx in (-1, 1):
-        k.box((0.5, 2.0, 1.4), (tx + sx * 1.32, -0.6, 7.0), paint=Paint('#1e1a18', dark=0.6))
-        k.box((2.0, 0.5, 1.4), (tx, -0.6 + sx * 1.32, 7.0), paint=Paint('#1e1a18', dark=0.6))
-    k.cyl(0.5, 0.45, 0.7, (tx, -0.6, 7.0), n=8, paint=BRONZE)
-    k.cyl(1.9, 0.0, 4.2, (tx, -0.6, 9.4), n=4, rot=(0, 0, 45), paint=SLATE)
-    k.cyl(0.05, 0.05, 1.0, (tx, -0.6, 13.6), n=4, paint=GOLD)
-    k.box((0.6, 0.08, 0.08), (tx, -0.6, 14.2), paint=GOLD)
-    # (Low wall in front, gap at the door, a cart.)
-    for x0, x1 in ((-6.5, -1.6), (1.6, 6.5)):
-        k.box((x1 - x0, 0.5, 0.9), ((x0 + x1) / 2, -4.8, 0), paint=STONE_D, jitter=0.05)
-    k.box((1.6, 2.4, 0.5), (-4.2, -2.6, 0.5), paint=WOOD)
-    for sy in (-1, 1): k.cyl(0.5, 0.5, 0.15, (-5.05, -2.6 + sy * 0.8, 0.5), rot=(0, 90, 0), n=10, paint=WOOD_D)
-    sack(k, -4.0, -2.2, 1.0); sack(k, -4.4, -3.0, 1.0)
-    k.export(OUT)
-
+# ---------------------------------------------------------------- Alderwood (its abbey: lm_abbey.py)
 
 def mage_tower():
     """Azora in our own design: a slender round tower of pale stone, a balcony ring near the top, a tall violet cone with a
@@ -560,7 +523,7 @@ def shark_arch():
     k.export(OUT)
 
 
-PIECES = {'abbey': abbey, 'magetower': mage_tower, 'colossi': twin_colossi, 'dreamgate': dream_gate, 'moontree': moon_tree,
+PIECES = {'magetower': mage_tower, 'colossi': twin_colossi, 'dreamgate': dream_gate, 'moontree': moon_tree,
           'darkspire': dark_spire, 'violetdome': violet_dome, 'digsite': dig_site, 'greatlift': great_lift,
           'racetrack': racetrack, 'herotomb': hero_tomb, 'necropolis': necropolis,
           'blackcrag': black_crag, 'ashpillar': ash_pillar, 'frozenlake': frozen_lake, 'hourglass': hourglass_cave,

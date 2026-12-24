@@ -438,7 +438,7 @@ quilboar>ironguard | Heggin Stonewhiskers | Heggin Stonewhisker | bronze, green 
 quilboar>ironguard | Malgin Barleybrow | Malgin Barleybrew | brown leathers, dark beard | plate=4c3024 gold=5c4028 ember=54301c
 lioness | Dishuu | Dishu | yellow, black spots | fur=d09434 pale=e4d8b8 spots=2c2018
 goblin>woodbandit | Foreman Grilles | Foreman Grills | orange waistcoat, brown trousers | cloth=c89c3c dark=6c4020 leather=c0641c plate=c8a02c
-quilboar>felguard | Rathorean | Rathorian | purple-brown plate, gold horns | skin=6c4034 cloth=742c30 gold=c08838 plate=6c3c40
+quilboar>felguard | Rathorean | Rathorian | purple-brown plate, gold horns | skin=563a30 cloth=4a2428 gold=c08838 plate=483a48
 hyena>ooze | Sludge Anomaley | Sludge Anomaly | dark teal | goo=1c4c4c bone=607c74
 crocolisk>hydra | Gesharahen | Gesharahan | pale green-white, purple fins and mouths | hide=94ac94 belly=6c3868
 turtle>hydra | Trigor the Lasher | Trigore the Lasher | crimson, tan belly | hide=a4302c belly=c89c6c

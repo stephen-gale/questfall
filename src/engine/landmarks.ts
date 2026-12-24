@@ -72,7 +72,7 @@ export const MARK_NAMES: Record<OwnMark, string> = {
 };
 /** Each landmark's ground (m: kept clear of the zone's own scenery), how far behind its camp it stands, and the mobs
  *  whose camp it would rather stand behind (any camp will do if none of theirs has room). */
-const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: boolean; alt?: boolean; front?: boolean }> = {
+const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: boolean; alt?: boolean; face?: number }> = {
   // Ferallas': the mill the Redmask outlaws have taken, the abandoned tower with an ogre's camp in its ruins (goblins
   // serving him), the ruined farmstead's squatters (goblins, then an orc warband), and the stones where wolves den.
   mill: { r: 13, back: 7, mobs: ['woodbandit', 'banditmage', 'footpad', 'shadowmage'] },
@@ -157,7 +157,7 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   gnollcamp: { r: 9, back: 5, mobs: ['gnoll', 'gnollmystic', 'gnollbrute'] }, // (the Riverpaw's, Redridge's)
   lakekeep: { r: 10, back: 7, mobs: ['gnoll', 'gnollbrute', 'gnollmystic'] }, // (Lakeshire and Stonewatch, Redridge folded in)
   orchard: { r: 11, back: 7, mobs: ['boar'] }, // (Elwynn's vineyards, Westfall's orchards: the boars among the windfalls; in the Old Dam's place, Steve 2026-12-17)
-  abbey: { r: 11, back: 8, mobs: ['wolf', 'boar'], front: true }, // (Northshire)
+  abbey: { r: 12, back: 8, mobs: ['wolf', 'boar'], face: -63 }, // (Northshire: its porch looks west-south-west, down the road, as on WoW's map)
   magetower: { r: 8, back: 6, mobs: ['banditmage', 'woodbandit', 'footpad', 'shadowmage'] }, // (Azora, Ilgalar's tower)
   greatruin: { r: 13, back: 9, mobs: ['ogre', 'ogremage'] }, // (Dire Maul's broken gate)
   ogrecamp: { r: 9, back: 6, mobs: ['ogre', 'ogremage'] }, // (the Gordunni's)
@@ -341,8 +341,8 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
  *  shelves have backs, and the camera looks from the south. */
 const isSet = (k: MarkKind): k is `dg_${string}` => k.startsWith('dg_');
 const SET_TURN = 0.35;
-/** Whether a landmark keeps its front to the camera (which looks north), whatever side its camp is on: set pieces, and any with `front` in MARK. */
-const fronted = (k: MarkKind) => isSet(k) || !!MARK[k as OwnMark]?.front;
+/** The way a landmark faces whatever is near it (`face` in MARK, degrees from south, east positive), if its WoW one's is known. */
+const turned = (k: MarkKind) => { const d = MARK[k as OwnMark]?.face; return d === undefined ? undefined : d * Math.PI / 180; };
 
 const CELL = 4; // (world.ts's: scenery cells, in metres)
 
@@ -423,7 +423,7 @@ export function placeMarksAt(seed: number, anchors: { kind: MarkKind; x: number;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const key = (cx: number, cz: number) => `${cx},${cz}`;
   return anchors.map(a => {
-    const R = markRadius(a.kind), m: Mark = { kind: a.kind, x: a.x, z: a.z, r: R, rot: square ? (isSet(a.kind) ? 0 : Math.round(a.rot / (Math.PI / 2)) * Math.PI / 2) : fronted(a.kind) ? Math.max(-SET_TURN, Math.min(SET_TURN, a.rot)) : a.rot };
+    const R = markRadius(a.kind), m: Mark = { kind: a.kind, x: a.x, z: a.z, r: R, rot: square ? (isSet(a.kind) ? 0 : Math.round(a.rot / (Math.PI / 2)) * Math.PI / 2) : isSet(a.kind) ? Math.max(-SET_TURN, Math.min(SET_TURN, a.rot)) : turned(a.kind) ?? a.rot };
     for (const p of markProps(m, r)) { const k = key(Math.floor(p.x / CELL), Math.floor(p.z / CELL)); cells.set(k, [...(cells.get(k) ?? []), p]); }
     for (let cx = Math.floor((a.x - R) / CELL); cx <= Math.floor((a.x + R) / CELL); cx++) for (let cz = Math.floor((a.z - R) / CELL); cz <= Math.floor((a.z + R) / CELL); cz++) {
       if (Math.hypot((cx + 0.5) * CELL - a.x, (cz + 0.5) * CELL - a.z) < R) clear.add(key(cx, cz));
@@ -878,8 +878,11 @@ export function markProps(m: Mark, r: () => number): Prop[] {
       ring(3, 7, m.r - 0.5, [['lm_haybale', 1], ['f_bush_2_a', 1.2], ['sack', 1]], 0.4, 1.3); break;
     }
     case 'abbey':
-      model('lm_abbey', [[0, -0.5, 2.6], [0, -3, 2.6], [0, -5.5, 2.6], [3.8, 0.6, 1.7], [-4.2, 2.6, 1.0], ...[-1, 1].flatMap(s => [2, 3.5, 5].map(x => [s * x, 4.8, 0.5] as [number, number, number]))]);
-      ring(4, 8, m.r - 0.5, [['f_bush_2_a', 1.2], ['hw_gravestone', HW * 1.2], ['mk_barrel', MK]], 0.4, 1.2); break;
+      // (Northshire's, rebuilt from WoW's pictures: the tower house, two long wings on the diagonals behind, two short ones and the porch in front; graves to the right of its doors, a stable at the back.)
+      model('lm_abbey', [[0, 0, 4.4], [0, 5.7, 1.9], ...both([4.6, 6.4, 8.2, 9.4].map(d => [d * 0.707, -d * 0.707, 2.1] as Block)), ...both([[3.7, 3.7, 2.4]]), ...both([[2.75, 8, 0.5]]), [4.6, 8.2, 1], [0, -9, 1.4],
+        [9.1, -0.3, 0.4], [9.25, 0.6, 0.4], [9.45, 1.5, 0.4], [9.6, 2.3, 0.4], [7.3, 3, 0.4], [8.1, 2.75, 0.4], [8.9, 2.5, 0.4]]);
+      for (const [a, d] of [[-1.25, 9.6], [-1.8, 9.2], [1.95, 9.6], [-2.85, 7.6]] as const) put('f_bush_2_a', a, d, 1.1 + r() * 0.3, 0.4, r() * 6.28);
+      put('mk_barrel', -0.62, 9.4, MK, 0.4); break;
     case 'magetower':
       model('lm_mage_tower', [[0, 0, 2.3]]);
       ring(4, 5, m.r - 0.5, [['f_bush_2_a', 1.2], ['rb_stone_l', 0.9]], 0.4, 1.2); break;

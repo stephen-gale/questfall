@@ -130,7 +130,7 @@ const CITY_STREETS: [[number, number], [number, number]][] = [
  *  CITY_STREETS) and the way each door faces. North (the top): the garrison either side of the avenue on to the north
  *  gate: the barracks and the archery range, the Wizard's Sanctum in the north-east corner with catapults by it, the
  *  Shadowed Hall tucked into the north-west one. Between the garrison street and the gates' street: the well, the tavern, the smithy, the
- *  lumber mill and houses, and the Meeting Stone in the square. South of it: the market and the church either side of the square, the Tree Shrine by the west wall, the Stormstone Circle by the east, and rows of
+ *  lumber mill and houses, and the Meeting Stone in the square. South of it: the market and the church either side of the square (the church's door to the south street and the camera, Steve 2026-12-24), the Tree Shrine by the west wall, the Stormstone Circle by the east, and rows of
  *  houses facing their streets. */
 const CITY_PLAN: [string, number, number, keyof typeof DOOR][] = [
   // The garrison.
@@ -148,7 +148,7 @@ const CITY_PLAN: [string, number, number, keyof typeof DOOR][] = [
   // 2026-12-24: "it stands on its own and looks intentional"): the dungeons are picked at it.
   ['t_meeting_stone', -4, 4, 's'], ['t_meeting_ring', -4, 4, 's'],
   // South of the gates' street: the church on the square, the Tree Shrine by the west wall, a row of houses, the Stormstone Circle by the east.
-  ['t_church_colour', -13, 8.8, 'n'], ['t_grove_oak', -26.5, 10, 'e'],
+  ['t_church_colour', -13, 8.8, 's'], ['t_grove_oak', -26.5, 10, 'e'],
   ['t_home_b_colour', 11.8, 8.2, 'n'],
   ['t_home_b_colour', 18.8, 8.2, 'n'], ['t_home_a_colour', 23.2, 8.2, 'n'], ['t_totems_stone', 32.2, 9.9, 's'],
   ['tree_a', 13.5, 11.5, 's'], ['tree_b', -17, 12, 's'], ['tree_b', -9.6, 12.4, 's'],
