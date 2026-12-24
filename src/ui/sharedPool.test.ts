@@ -61,6 +61,12 @@ describe('the mounts found are shared, not those bought', () => {
     expect(buyRiding(bea, true)).toBe(true); expect(bea.mount).toBe('deathcharger');
     expect(buyMount(bea, 'timberwolf')).toBe(true); newCharacter('rogue', 'Cat'); expect(loadProfile().mounts).toEqual(['deathcharger']);
   });
+  it('a mount its class taught stays its own; the same one found is every character\'s', () => {
+    store('laststand-character', { ...rider({ rides: false, swiftRides: false, mounts: [] }), cls: 'paladin' }); const p = loadProfile();
+    expect(buyRiding(p)).toBe(true); expect(loadProfile().mounts).toEqual(['warhorse']);
+    newCharacter('mage', 'Bea'); expect(loadProfile().mounts).toEqual([]);
+    addMount(loadProfile(), 'warhorse'); newCharacter('rogue', 'Cat'); expect(loadProfile().mounts).toEqual(['warhorse']);
+  });
   it('GitHub\'s copy carries them, and loading one never loses this device\'s', () => {
     addMount(loadProfile(), 'deathcharger'); const b = parseBundle(JSON.stringify(localBundle()))!;
     kept.clear(); addMount(loadProfile(), 'warwolf'); applyBundle(b);
