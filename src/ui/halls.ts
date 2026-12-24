@@ -5,7 +5,7 @@
 //
 // It costs less than what it replaces: the black was the zone's lit ground, drawn for every pixel of it.
 import * as THREE from 'three';
-import { MAPS, type HallStyle, type ZoneId } from '../engine/maps';
+import { MAPS, OPEN_AIR, type HallStyle, type ZoneId } from '../engine/maps';
 import { CELL, type Cave, type ZoneKind } from '../engine/world';
 import { U, effects } from './gfx';
 import { HAZE, HAZE_GLSL, type Lamp } from './light';
@@ -53,9 +53,6 @@ const OWN: Partial<Record<ZoneKind, Partial<(typeof HALL)[HallStyle]>>> = {
   eyeofeternity: { deep: 0x04081c, mist: 0x2c4490, stone: 0x4a5690, moon: 0 }, archavon: { mist: 0x5a4c34, stone: 0x6a5e48, moon: 0 },
   ulduar: { mist: 0x545050, stone: 0x6c6050, moon: 0 }, trialcrusader: { mist: 0x4c4238, moon: 0 }, icecrowncitadel: { mist: 0x28505c, moon: 0 },
 };
-/** The dungeons under the open sky: graveyards, ruins, streets and heights. Every other one is under a roof or the ground,
- *  so from behind him no sky shows past its walls, only the dark. */
-const OPEN_AIR = new Set<ZoneKind>(['scarletgraveyard', 'razorfenkraul', 'razorfendowns', 'zulfarak', 'diremauleast', 'diremaulwest', 'diremaulnorth', 'stratholmeliving', 'stratholmedead', 'ramparts', 'oldhillsbrad', 'blackmorass', 'oculus', 'culling', 'trialchampion', 'pitofsaron', 'zulgurub', 'zulaman', 'sunwell', 'eyeofeternity', 'rubysanctum', 'ahnruins', 'hyjalsummit']);
 /** The dark a roofed dungeon's far end goes into (null: not one), given its haze's colour. */
 export function darkOf(k: ZoneKind, fog: number): THREE.Color | null {
   const m = MAPS[k as ZoneId]; if (!m || !(m.dungeon || m.hall) || OPEN_AIR.has(k)) return null;

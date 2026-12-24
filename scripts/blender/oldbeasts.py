@@ -59,7 +59,7 @@ def hyena(m, k=1.45, at=(0, -0.32, -0.12)):
 def gcrest(m, L=0.36, k0=0.0):      # the mane from brow over nape and hump
     [m.tg(m.hp(0.022 * j, 0.02 + 0.045 * i, 0.15 - 0.012 * i), (0.22 * j, 0.55, 1), L * (0.55 + 0.1 * i), 0.07, HAIR, part=m.hair, flat=0.5, rings=5) for i in range(4) for j in (-1, 0, 1)]
     for i, (p, d) in enumerate(backline(m, 9, k0, 0.8)): [m.tg(p + V((0.045 * j, 0, -0.03)), d + V((0.22 * j, 0.5, 0.15)), L * (1 - 0.06 * i) * (1 - 0.2 * abs(j)), 0.095, HAIR, 'chest' if i < 7 else 'spine', part=m.hair, flat=0.5, rings=5) for j in (-1, 0, 1)]
-def gnoll_(name, kind, coat, big=1.0):
+def gnoll_(name, kind, coat, big=1.0, boss=None, over=None):      # boss, over: what a named one wears, and his colours over these (oldchiefs.py)
     m = make(name, {**GN, 'w': GN['w'] * big, 'ak': GN['ak'] * big}); m.digi_ = GN['digi']; tg, HP, SP, CH, HD = unpack(m); hyena(m); gcrest(m, 0.34 if kind != 'mystic' else 0.3); hp = m.hp; k = m.hs
     m.belt(0.06, 0.08, LEATHER, th=0.035); m.claws(0.13, 0.042, n=3, spread=0.13); m.toeclaws(0.12, 0.055, 3)
     for s, x in SIDES:
@@ -80,7 +80,8 @@ def gnoll_(name, kind, coat, big=1.0):
         hl = m.staff(-0.16, 0.55, 0.026, CORD, wob=0.02); m.ball(hl(0, 0.62, 0), (0.05, 0.05, 0.1), GLOW, 'hand.r', g=0.9); ring(m.bits, hl(0, 0.52, 0), hl(0, 1, 0) - hl(0, 0, 0), 0.03, 0.09, 0.02, LEATHER, 'hand.r')
     else:
         m.cuff('upperarm.r', 0.7, 0.95, 0.02, 0.02, LEATHER, th=0.02); cord(m, [(m.front(x_, CH.z - 0.06 + 0.06 * abs(x_)) or CH) + V((0, -0.02, 0)) for x_ in (-0.26, -0.13, 0, 0.13, 0.26)], 0.03, HIDE, 'chest')
-        if kind == 'gnoll':
+        if boss: boss(m)
+        elif kind == 'gnoll':
             m.shell(1, 'l', (0.03, 0, 0.03), (0.2, 0.23, 0.13), LEATHER, 0.3, 0.55); [tg(bh('upperarm.l') + V((-0.12 + 0.12 * i, 0.1 * j, 0.18 - 0.05 * i)), (0.1 + 0.4 * i, 0.4 * j, 1), 0.2, 0.06, TOOTH, 'upperarm.l') for i in range(3) for j in (-1, 1)]
             hl = m.staff(-0.17, 0.12, 0.032, LEATHER); m.blade(hl, [(-0.03, 0.13, 0.12), (-0.05, 0.16, 0.18), (-0.05, 0.15, 0.42), (-0.05, 0.19, 0.66), (-0.05, 0.13, 0.78), (0.01, 0.03, 0.9)], METAL, th=0.032)
         else:
@@ -97,7 +98,7 @@ def gnoll_(name, kind, coat, big=1.0):
         body = np.where(b.z < HP.z + 0.05, C3(b, q['breech']), f)
         return pal(b, m, body, hair=q['crest'], vest=C3(b, q['cloth']), hide=C3(b, q['breech']), legs=lg, head=hd, eye=q.get('eye', (255, 214, 60)), metal=q.get('metal', ((104, 100, 104), (236, 232, 226))), fur=fu, claw=((20, 18, 24), (52, 46, 54), (110, 102, 108)), leather=q.get('leather', ((44, 24, 14), (104, 62, 40), (164, 112, 78))), trim=C3(b, ((56, 34, 22), (132, 84, 56), (206, 156, 112)))) if False else \
             b.layer(body, ((LEGS, lg), (HEAD, hd), (HAIR, HR3(b, q['crest'])), (FUR, cr if kind == 'mystic' else mix(cr, fr, 0.5)), (CLOTH, C3(b, q['cloth'])), (HIDE, C3(b, q['breech'])), (CORD, C3(b, ((70, 48, 36), (138, 104, 82), (196, 164, 136)))), (LEATHER, C3(b, q.get('leather', ((44, 24, 14), (104, 62, 40), (164, 112, 78))))), (TRIM, C3(b, ((64, 40, 28), (146, 98, 68), (216, 170, 128)))), (METAL, MT(b, *q.get('metal', ((104, 100, 104), (236, 232, 226))))), (BONE, C3(b, ((120, 92, 56), (206, 176, 124), (248, 230, 190)))), (TOOTH, IV(b)), (CLAW, b.horn(rgb(20, 18, 24), rgb(56, 50, 58), rgb(120, 112, 118))), (NOSE, one_(b, 26, 18, 22)), (MOUTH, one_(b, 96, 20, 30)), (GLOW, mix(rgb(230, 130, 30), rgb(255, 230, 140), b.g)), (EYE, one_(b, *q.get('eye', (255, 214, 60))))))
-    m.paint(FORM, paint, glow=[EYE] + ([GLOW] if kind == 'mystic' else []), strength=0.5)
+    m.paint(FORM, (lambda b: over(b, paint(b))) if over else paint, glow=[EYE] + ([GLOW] if kind == 'mystic' else []), strength=0.5)
 
 @form
 def gnoll(): gnoll_('Gnoll', 'gnoll', dict(fur=((70, 40, 22), (152, 104, 66), (206, 162, 116)), pale=((112, 84, 62), (196, 168, 138), (238, 220, 194)), spot=(52, 26, 16), crest=((26, 12, 10), (74, 34, 24), (130, 72, 48)), cloth=((38, 42, 14), (88, 94, 40), (142, 146, 80)), breech=((52, 48, 24), (112, 104, 60), (166, 156, 104))))

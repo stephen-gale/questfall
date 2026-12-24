@@ -25,6 +25,9 @@ export const isRift = (k: ZoneKind) => k !== 'town' && !!MAPS[k].dungeon;
 export const isRaid = (k: ZoneKind) => k !== 'town' && !!MAPS[k].raid;
 /** Whether a zone is one quests are given for: every one that isn't a dungeon or raid. */
 export const hasQuests = (k: ZoneKind) => k !== 'town' && !isRift(k);
+/** The dungeons under the open sky: graveyards, ruins, streets and heights. Every other one is under a roof or the ground,
+ *  so no weather's heard in it, and from behind him no sky shows past its walls, only the dark. */
+export const OPEN_AIR = new Set<ZoneKind>(['scarletgraveyard', 'razorfenkraul', 'razorfendowns', 'zulfarak', 'diremauleast', 'diremaulwest', 'diremaulnorth', 'stratholmeliving', 'stratholmedead', 'ramparts', 'oldhillsbrad', 'blackmorass', 'oculus', 'culling', 'trialchampion', 'pitofsaron', 'zulgurub', 'zulaman', 'sunwell', 'eyeofeternity', 'rubysanctum', 'ahnruins', 'hyjalsummit']);
 /** Whose ground, scenery, light and mobs a zone has (many zones share a look: Westfall and Redridge Elwynn's). */
 export const lookOf = (k: ZoneKind): DungeonKind | 'town' => (k === 'town' ? 'town' : MAPS[k].look);
 

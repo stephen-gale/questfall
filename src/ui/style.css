@@ -108,7 +108,7 @@ button { font-family: var(--body); }
 .card.stone .sfilter .menu { position: absolute; top: 48px; right: 0; z-index: 3; min-width: 200px; padding: 4px 0; background: #f4e6c2; border: 1px solid #9a7a4a; border-radius: 5px; box-shadow: 0 6px 16px #0008; }
 .card.stone .sfilter label { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; font: 500 16px var(--body); color: #2e1c0a; cursor: pointer; }
 .card.stone .sfilter input { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; accent-color: #1f4f8f; }
-.card.stone .list.road { height: 440px; flex: 0 1 auto; } .card.stone .list .none { margin: 40px 0; }
+.card.stone .list.road { height: 440px; flex: 0 1 auto; } .card.stone .list .none { margin: 40px 0; } .card.stone .list.road:has(.none) { height: 150px; }
 .card.stone .top { display: flex; justify-content: center; align-items: center; gap: 16px; } #questcard .card.stone .top .tolore { margin: 10px 0 0; } #questcard .card.stone .go { flex: none; min-height: 48px; }
 .card.stone .left { margin: 12px 2px 0; } #questcard .card.stone .left p { display: flex; justify-content: space-between; margin: 0; padding: 4px 0; font: 500 15px var(--body); text-align: left; } #questcard .card.stone .left p.full { color: #6a5636; }
 body.menu #quests { display: none; }
@@ -327,7 +327,7 @@ body.firstmove:not(.menu):not(.tablet):not(.arrows) .btn.strike::after { content
 #questcard .ok:disabled { opacity: .45; }
 #questcard .bonus { color: #8a4a08; font-size: 13px; }
 #questcard .abandon { display: block; margin: 10px auto 0; min-height: 44px; padding: 0 16px; font: 16px var(--title); color: var(--btn-text); text-shadow: var(--outline);
-  border: 1px solid #0000; border-radius: 5px; background: var(--btn); box-shadow: var(--btn-edge), 0 3px 8px #0008; } /* (a full button: Steve 2026-12-19, faded it looked disabled) */
+  border: 1px solid #0000; border-radius: 5px; background: var(--btn-alt); box-shadow: var(--btn-edge), 0 3px 8px #0008; } /* (a full button: Steve 2026-12-19, faded it looked disabled) */
 #questcard .abandon.sure { color: #fff; background: linear-gradient(#8a2a18, #6a1e10 55%, #4a140a); }
 /* Make Active Quest: first of the options (Steve 2026-12-19), steel; the active one's to clear it. */
 #questcard .track { display: block; margin: 14px auto 10px; min-height: 44px; padding: 0 16px; font: 16px var(--title); color: var(--btn-text); text-shadow: var(--outline);
@@ -457,7 +457,7 @@ body.menu #clock { display: none; }
 #place { position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: 124px; max-width: calc(100vw - 236px);
   text-align: right; z-index: 3; pointer-events: none; }
 #subzone { overflow-wrap: break-word;
-  font: 600 12px/1.2 var(--ui-font, serif); color: #f4d68a; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+  font: 13px/1.2 var(--title); color: #f4d68a; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 body.menu #place { display: none; }
 /* Under it, a moment after each save: a turning ring and "Auto saving". */
 #saving { display: flex; justify-content: flex-end; align-items: center; gap: 5px; margin-top: 4px;
@@ -470,7 +470,7 @@ body.menu #place { display: none; }
 #worldmap { position: fixed; inset: 0; z-index: 30; background: #0b0a08f2; padding: calc(env(safe-area-inset-top) + 56px) 12px 24px; }
 #worldmap[hidden] { display: none; }
 #worldmap canvas { width: 100%; height: 100%; display: block; }
-#worldmap .ttl { position: absolute; top: calc(env(safe-area-inset-top) + 14px); left: 64px; right: 64px; text-align: center; font: 700 18px Georgia, serif; color: #f2d48a; text-shadow: 0 2px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#worldmap .ttl { position: absolute; top: calc(env(safe-area-inset-top) + 14px); left: 64px; right: 64px; text-align: center; font: 20px var(--title); color: #f2d48a; text-shadow: 0 2px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #worldmap { display: flex; flex-direction: column; }
 #worldmap canvas { flex: 1; min-height: 0; }
 /* World map (Back on the world map), and Close under it (Steve 2026-12-18), both full-width-ish for the thumb, in the game's button look. */
@@ -726,7 +726,7 @@ body.hurt::after { content: ""; position: fixed; inset: 0; pointer-events: none;
   color: var(--btn-text); background: var(--btn); border: 1px solid #0000; text-shadow: var(--outline);
   box-shadow: var(--btn-edge), 0 3px 8px #000a; transition: filter .12s, transform .08s; }
 #overlay button:active { transform: translateY(1px); filter: brightness(1.25); }
-#overlay button.alt { background: var(--btn-alt); }
+#overlay button.alt, #overlay #back:not(.corner) { background: var(--btn-alt); } /* (Back is always the dark one: red is for doing something) */
 /* The trainer's Talents button while points wait to be spent (Steve 2026-12-21): antique gold, dark ink. */
 #overlay button.spend { color: #2a1a06; text-shadow: 0 1px 0 #fff3; background: linear-gradient(#f0d488, #d2a94e 55%, #a27a2c);
   box-shadow: inset 0 0 0 1px #fff0c088, inset 0 -2px 4px #5a3c0e66, 0 0 12px #e8c87266, 0 3px 8px #000a; }
@@ -747,7 +747,7 @@ body.hurt::after { content: ""; position: fixed; inset: 0; pointer-events: none;
 /* Home, Stats and the end-of-run screens: an opaque backdrop, not the game behind. */
 body.menu #overlay { background: radial-gradient(ellipse at 50% 28%, #1e1c22 0%, #100f12 55%, #070709 100%); }
 /* Screens that scroll from the top (Character, Talents). */
-#overlay.page { background: #0b0a0cf6; align-content: start; overflow-y: auto; touch-action: pan-y; padding-top: calc(env(safe-area-inset-top) + 20px); padding-bottom: 30px; }
+#overlay.page { background: #0b0a0cf6; align-content: start; overflow: hidden auto; touch-action: pan-y; padding-top: calc(env(safe-area-inset-top) + 20px); padding-bottom: 30px; }
 /* Their title held on a dark band across the top, the page scrolling under it and the close button (Steve, 2026-12-18). */
 #overlay.page > h1 { position: sticky; top: calc(-1 * (env(safe-area-inset-top) + 20px)); z-index: 2; justify-self: stretch;
   margin: calc(-1 * (env(safe-area-inset-top) + 20px)) -20px 0; padding: calc(env(safe-area-inset-top) + 20px) 20px 12px;
@@ -806,7 +806,7 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 /* The weapon slots under the doll, by fighting style; the style in use lit in gold. */
 .wslots { display: flex; justify-content: center; gap: 8px; margin: 4px 0 2px; }
 .wstyle { display: grid; justify-items: center; gap: 4px; padding: 6px 6px 8px; border-radius: 10px; border: 1px solid #ffffff12; }
-.wstyle small { font-size: 11px; color: var(--muted, #9a8f80); white-space: nowrap; }
+.wstyle small { font-size: 12px; color: var(--muted, #9a8f80); white-space: nowrap; }
 .wstyle > div { display: flex; gap: 6px; }
 #overlay .wstyle button.slot { width: 52px; height: 52px; }
 #overlay .wstyle button.equip { min-width: 72px; height: 30px; padding: 0 8px; font: 700 12px var(--title); color: var(--btn-text); text-shadow: var(--outline); border: 1px solid #0000; border-radius: 4px; background: var(--btn); box-shadow: var(--btn-edge); }
@@ -896,6 +896,10 @@ body.ding::before { content: ''; position: fixed; inset: 0; pointer-events: none
   background: linear-gradient(90deg, transparent, #e8c872aa, transparent) top / 100% 1px no-repeat; text-shadow: 0 1px 2px #000d, 0 0 8px #000b; }
 @keyframes achEmb { 0% { transform: scale(.2) rotate(-25deg); } 100% { transform: none; } }
 
+/* Settings' buttons all one width, whatever's on them. */
+#overlay.sheet > .scroll > button { width: min(270px, 100%); }
+/* The pause and mute buttons don't show through behind a screen's own. */
+body:has(#overlay.on) :is(#pause, #gmute) { visibility: hidden; }
 /* Mute / unmute: a speaker button in the top-left corner of the home screen and the pause menu (Stats or Pause sit
    top right). */
 #overlay button.corner { position: fixed; top: calc(env(safe-area-inset-top) + 6px); left: 12px; min-width: 0; min-height: 0; width: 46px; height: 46px;
@@ -1047,6 +1051,7 @@ body.menu #guide { display: none; }
 
 /* Stats' tabs: Character and Account, side by side. */
 .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(320px, 92vw); }
+#overlay .tabs button small { display: block; font-size: 12px; } #overlay .tabs button.on small { color: inherit; }
 #overlay .tabs button { min-width: 0; min-height: 44px; font-size: 13px; }
 #overlay .tabs button.on { pointer-events: none; }
 .shoptabs { margin: 4px auto 8px; }
@@ -1141,7 +1146,7 @@ button.ach.open .achparts { display: grid; }
 #overlay .petpick { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; min-height: 96px; min-width: 0; width: auto; text-transform: none; letter-spacing: 0; }
 #overlay .petpick svg { width: 34px; height: 34px; fill: currentColor; }
 #overlay .petpick b { font-size: 14px; }
-#overlay .petpick small { font-size: 11px; line-height: 1.2; opacity: .85; white-space: normal; }
+#overlay .petpick small { font-size: 12px; line-height: 1.2; opacity: .85; white-space: normal; }
 #overlay .petpick.mine { box-shadow: 0 0 0 2px var(--gold); }
 
 /* The wardrobe (transmog, at the city's blacksmith): a row for each set with a look collected, a column for each armour slot. */
@@ -1303,6 +1308,8 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 #questcard .card h3 { margin: 0 0 4px; text-align: left; font: 16px var(--quest); color: #2a1404; }
 #questcard .card .ask { margin: 0 0 6px; text-align: left; font-size: 14px; }
 #questcard .card .ask + .where { text-align: left; margin: 0 0 10px; }
+#questcard .card.quest .prog, #questcard .card.quest h3 + .reward { text-align: left; font-size: 14px; }
+#questcard .card.log > :is(.track, .ok, .abandon) { display: block; width: 210px; margin: 10px auto 0; }
 /* Money: gold, silver and copper coins after each number (src/ui/money.ts) */
 .money { white-space: nowrap; }
 .money b { font-weight: 700; color: #fff; }
@@ -1313,7 +1320,8 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 .money .cs { background: radial-gradient(circle at 35% 30%, #ffffff, #c4c8ce 55%, #6a7078); }
 .money .cc { background: radial-gradient(circle at 35% 30%, #ffd2b0, #c0703a 55%, #6a3412); }
 .purse { display: flex; justify-content: center; align-items: center; gap: .5em; margin: .2em 0 .5em; font-size: 1.05em; }
-.purse small { color: #c8b896; }
+.money, .nb { white-space: nowrap; }
+#overlay .ftick.trash { max-width: 360px; }
 .sellp { color: #c8b896; }
 .buyrow { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin: 6px auto; width: 100%; max-width: 360px; box-sizing: border-box; border: 1px solid var(--edge); border-radius: 4px; background: #0008; text-align: left; }
 .buyrow .bi { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--edge); border-radius: 3px; background: radial-gradient(circle at 40% 30%, #2a2426, #0e0b0c); }
@@ -1364,6 +1372,7 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 .pdbox span { color: #e8c872; }
 .pdbox b { color: #fff; font-weight: 400; }
 .pdbox b.up { color: #3ee03a; }
+#overlay #skbtn { width: min(350px, 92vw); }
 .pdbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(350px, 92vw); }
 #overlay .pdbtns button { min-width: 0; display: grid; place-items: center; line-height: 1.1; }
 .colitem { display: inline-grid; place-items: center; }
@@ -1447,11 +1456,11 @@ body.bigonly #ghost span { font-size: 17px; }
 .card.board .bounty .held { color: #9fd08a; margin: 2px 0 0; font-size: 14px; }
 .card.board .bounty .held.open { color: inherit; }
 .card.board > .take { display: block; margin: 12px auto 0; }
-.card.board .bounty .where { margin: 0 0 6px 36px; font-size: 14px; opacity: 0.75; }
+.card.board .bounty .where { margin: 0 0 6px 36px; font-size: 14px; }
 .card.board { max-height: 80vh; overflow-y: auto; }
 
 /* The skills on your buttons (main.ts skillsScreen): the big one and four slots, then everything to choose from. */
-.skbar { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px auto 2px; position: sticky; top: 0; z-index: 3; padding: 8px 4px; background: linear-gradient(#0e0b0cf2 85%, #0e0b0c00); width: 100%; max-width: 360px; box-sizing: border-box; }
+.skbar { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px auto 2px; position: sticky; top: 48px; /* (under the title's band) */ z-index: 1; padding: 8px 4px; background: linear-gradient(#0e0b0cf2 85%, #0e0b0c00); width: 100%; max-width: 360px; box-sizing: border-box; }
 #overlay button.skslot { position: relative; flex: none; width: 58px; min-width: 0; height: 58px; min-height: 0; margin: 0; padding: 0; border-radius: 50%; overflow: hidden; border: 0; background: #0008; box-shadow: 0 0 0 2px #6a5a3a; }
 #overlay button.skslot.bigone { width: 76px; height: 76px; }
 #overlay button.skslot.pick, #overlay button.skrow.pick { box-shadow: 0 0 0 2px #ffe08a, 0 0 12px #e8c872; }
@@ -1479,7 +1488,7 @@ body.bigonly #ghost span { font-size: 17px; }
    same words on parchment at the Meeting Stone. */
 #overlay button.loreplace { min-width: 0; width: 100%; min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 5px 12px 5px 6px; text-align: left; background: #0f0d10; border: 1px solid #2e2830; box-shadow: none; }
 .loreplace b { flex: 1; font: 400 16px var(--title); color: var(--text); } .loreplace span { font: 400 14px var(--body); color: var(--muted); }
-#overlay.sheet > h1.loreh { padding: 0 64px 12px; } #overlay.sheet > button.corner { z-index: 3; }
+#overlay.sheet > h1.barh { padding: 0 64px 12px; } #overlay.sheet > button.corner { z-index: 3; }
 #overlay .loreplace.shut { opacity: 1; cursor: default; } .loreplace.shut .zi { filter: grayscale(1) brightness(.55); } .loreplace.shut b { color: var(--muted); } .loreplace small { display: block; font: 400 13px var(--body); }
 i.lock { flex: none; width: 24px; height: 24px; background: url('./img/lock.svg') center / contain no-repeat; opacity: .8; } .loreshut { display: grid; justify-items: center; gap: 8px; margin: 24px 0; font: 400 16px var(--body); } .loreshut .lock { width: 44px; height: 44px; }
 #overlay .zi { flex: none; width: 40px; height: 40px; border-radius: 5px; overflow: hidden; border: 1px solid #6b5434; background: #0c0a08; } #overlay .zi img { width: 100%; height: 100%; display: block; }
