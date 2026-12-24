@@ -78,8 +78,8 @@ def path(pts, radii, pid, bones, sides=8, flat=1.0, n0=X, g0=0.0, g1=1.0):
     fs += [tuple(range(sides))[::-1], tuple(range((n - 1) * sides, n * sides))]; bits.add(vs, fs, pid, gs, bn)
 for s in (1, -1):
     # the horns: black, ringed, up and swept back
-    pts = [hp(0.1, 0.09 * s, 0.17) + V((0.12 * s * t, 0.12 * t + 0.62 * t * t, 0.62 * t - 0.22 * t * t)) for t in (i / 9 for i in range(10))]
-    path(pts, [0.075 * (1 - 0.8 * i / 9) * (1.1 if i % 2 else 0.95) for i in range(9)] + [0.006], HORN, 'Head')
+    pts = [hp(0.12, 0.08 * s, 0.17) + V((0.26 * s * math.sin(t * 2.6), 0.25 * t + 1.05 * t * t, 0.75 * t - 0.62 * t * t)) for t in (i / 9 for i in range(10))]      # (long, back over the neck in one sweep)
+    path(pts, [0.095 * (1 - 0.8 * i / 9) * (1.1 if i % 2 else 0.95) for i in range(9)] + [0.006], HORN, 'Head')
     e0 = hp(-0.02, 0.17 * s, 0.08); ed = (X * s * 0.95 + V((0, 0.3, 0.22))).normalized()
     path([e0 + ed * (0.42 * t) for t in (i / 5 for i in range(6))], [0.05, 0.095, 0.11, 0.09, 0.05, 0.004], EAR, 'Head', flat=0.35, n0=V((0, 1, 0)))
     d = (X * s + HF * 0.2 + UP * 0.25).normalized(); loc, n = K.hit(ht, hp(0.34, 0.08 * s, 0.05) + d, -d)
@@ -94,7 +94,7 @@ for k in range(N):
     t = k / (N - 1) * (len(line) - 1); i = min(int(t), len(line) - 2); p = line[i].lerp(line[i + 1], t - i); d = V((0, 1, 0.25)).normalized()
     loc, _ = K.hit(bt_, p + d * 1.2, -d); loc = loc or p
     bone = min(('Neck1', 'Neck2', 'Neck3', 'Head', 'Torso3'), key=lambda n: K.dist_seg(loc, *K.seg(n)))
-    K.tongue(bits, loc - d * 0.06, d + V((0, 0, 0.35)), 0.27 + 0.05 * (k % 2), 0.1, MANE, bone, bend=V((0, 0.2, -1)), bendk=0.3, sides=6, rings=5, flat=0.55, profile=lambda t: 1 - t ** 2.4)
+    K.tongue(bits, loc - d * 0.06, d + V((0, 0, 0.35)), 0.5 + 0.1 * (k % 2), 0.15, MANE, bone, bend=V((0, 0.4, -1)), bendk=0.7, sides=6, rings=5, flat=0.55, profile=lambda t: 1 - t ** 2.4)
 # the tail: a thin dock and a white tuft
 TB = [f'Tail{i}' for i in range(1, 8)]; tp = [K.seg(b)[0] for b in TB] + [K.seg('Tail7')[1]]
 tp[0] = V((0, 1.45, 3.0)); path(tp, [0.09, 0.07, 0.055, 0.05, 0.12, 0.17, 0.12, 0.01], TAIL, TB + ['Tail7'], sides=7)
@@ -105,7 +105,7 @@ def paint(P):
     pid, g, pos, nrm, ao = P['pid'], P['grad'][..., None], P['pos'], P['nrm'], P['ao'][..., None]
     x, y, z = pos[..., 0:1], pos[..., 1:2], pos[..., 2:3]; up = nrm[..., 2:3]
     n1 = fbm(pos, 2.2, 3, 3)[..., None]; occ = 0.5 + 0.5 * ss(0.1, 0.95, ao)
-    cream, patch, deep, white = rgb(232, 200, 140), rgb(196, 98, 30), rgb(126, 52, 16), rgb(238, 226, 202)
+    cream, patch, deep, white = rgb(238, 200, 140), rgb(196, 84, 24), rgb(122, 44, 14), rgb(238, 226, 202)
     small = ss(3.6, 5.6, z)     # (patches smaller up the neck and down the legs)
     w = pos + (fbm(pos, 2.0, 2, 5)[..., None] - 0.5) * 0.15
     e = np.where(z > 4.3, cells(w * np.array([1, 1, 0.8], np.float32), 3.9, 3), np.where(z < 2.0, cells(w * np.array([1, 1, 0.8], np.float32), 4.2, 4), cells(w, 2.7, 2)))
@@ -118,7 +118,7 @@ def paint(P):
     face = mix(face, rgb(66, 34, 22), np.exp(-(((f - 0.34) / 0.13) ** 2 + ((u - 0.05) / 0.08) ** 2)) * ss(0.06, 0.12, np.abs(x)) * 0.8)
     col = np.where((pid == HEAD)[..., None], face, col) * occ
     st = 0.5 + 0.5 * np.sin(fbm(pos, 9.0, 2, 9)[..., None] * 30)
-    for k, c in ((MANE, mix(rgb(64, 30, 16), rgb(136, 70, 34), g * 0.7 + st * 0.3) * occ), (HORN, mix(rgb(52, 44, 46), rgb(20, 18, 24), g) * (0.8 + 0.5 * (np.sin(g * 9 * np.pi) > 0))), (HOOF, rgb(50, 42, 42) * (0.8 + 0.4 * st)),
+    for k, c in ((MANE, mix(rgb(84, 34, 14), rgb(176, 86, 36), g * 0.7 + st * 0.3) * occ), (HORN, mix(rgb(52, 44, 46), rgb(20, 18, 24), g) * (0.8 + 0.5 * (np.sin(g * 9 * np.pi) > 0))), (HOOF, rgb(50, 42, 42) * (0.8 + 0.4 * st)),
                  (EAR, mix(cream, deep, ss(0.6, 1, g)) * occ), (TAIL, mix(mix(cream, patch, st * 0.6), white, ss(0.5, 0.62, g)) * occ), (NOSE, rgb(40, 26, 24)), (EYE, mix(rgb(16, 10, 10), rgb(255, 255, 255), ss(0.86, 0.93, (nrm * np.array([0, -0.5, 0.86], np.float32)).sum(-1, keepdims=True))))):
         col = np.where((pid == k)[..., None], c * np.ones_like(col), col)
     return col

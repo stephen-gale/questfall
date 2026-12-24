@@ -679,7 +679,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType>, EnemyDef> = {
   hydra: { hp: 400, radius: 1.2, speed: 3.0, windup: 1.1, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 2.9, damage: 20, arc: 1.4, poise: true, knockScale: 0.25, spawn: 0.7, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
   // Kinds only a rare elite is, so far (scripts/blender/rarehounds.py, rarebugs.py, rarebeasts.py, rarefolk.py; docs/rares.md).
   corehound: { hp: 330, radius: 0.95, speed: 3.6, windup: 1.0, active: 0.1, recover: 0.65, cooldown: 1.4, reach: 2.4, damage: 20, arc: 1.5, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
-  silithidcolossus: { hp: 340, radius: 1.1, speed: 3.0, windup: 1.1, active: 0.1, recover: 0.75, cooldown: 1.6, reach: 2.5, damage: 21, arc: 1.5, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: 'Spider_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
+  silithidcolossus: { hp: 340, radius: 1.1, speed: 3.0, windup: 1.1, active: 0.1, recover: 0.75, cooldown: 1.6, reach: 2.5, damage: 21, arc: 1.5, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.4, clipTo: 0.83 },
   // The quillbacks' war boars (rarewar.py).
   warboar: { hp: 210, radius: 0.65, speed: 4.2, windup: 0.95, active: 0.08, recover: 0.65, cooldown: 1.35, reach: 1.8, damage: 15, arc: 1.2, poise: true, knockScale: 0.5, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   manawyrm: { hp: 130, radius: 0.55, speed: 4.0, windup: 0.8, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.8, damage: 12, arc: 1.2, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
@@ -1070,13 +1070,13 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType>, EnemyDef> = {
   // Crabs (scripts/blender/crab.py, a new body on Quaternius's spider rig): the pirate cove's Saltshell Crawler, as
   // the crawlers of Classic Westfall, Darkshore and Durotar. Tall on spindly legs, a big crusher claw and a long
   // cutter; the claws snap down together. Can't be interrupted.
-  crab: { hp: 190, radius: 0.55, speed: 3.5, windup: 0.9, active: 0.1, recover: 0.65, cooldown: 1.35, reach: 1.6, damage: 13, arc: 1.2, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.25, clipAttack: 'Crab_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
+  crab: { hp: 190, radius: 0.55, speed: 3.5, windup: 0.9, active: 0.1, recover: 0.65, cooldown: 1.35, reach: 1.6, damage: 13, arc: 1.2, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.4, clipTo: 0.83 },
   // Silithids (scripts/blender/silithid.py on Quaternius's spider rig, silithid_wasp.py on his wasp rig): the desert's
   // Sandhive, as the hives of Classic Silithus, Tanaris and Un'Goro. Burrowers ('silithid': domed and chunky, the old
   // world's tunnelers) swarm in threes and fours; an ambusher ('silithidreaver': high on long thin legs, scythes raised, a
   // slow, wide double cut that can't be interrupted) leads the bigger swarms; stingers hover over them and dart in.
   silithid: { hp: 150, radius: 0.5, speed: 3.9, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.7, damage: 11, arc: 1.4, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.3, clipAttack: 'Silithid_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
-  silithidreaver: { hp: 320, radius: 0.65, speed: 3.4, windup: 1.05, active: 0.1, recover: 0.75, cooldown: 1.5, reach: 2.1, damage: 19, arc: 1.7, poise: true, knockScale: 0.4, spawn: 0.6, hurt: 0.25, clipAttack: 'Reaver_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
+  silithidreaver: { hp: 320, radius: 0.65, speed: 3.4, windup: 1.05, active: 0.1, recover: 0.75, cooldown: 1.5, reach: 2.1, damage: 19, arc: 1.7, poise: true, knockScale: 0.4, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.4, clipTo: 0.83 },
   silithidwasp: { hp: 85, radius: 0.5, speed: 4.4, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.6, damage: 8, arc: 1.3, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Stinger_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   scorpid: { hp: 230, radius: 0.55, speed: 3.6, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.6, damage: 15, arc: 1.3, poise: true, knockScale: 0.55, spawn: 0.6, hurt: 0.25, clipAttack: 'Scorpid_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   // Worgs (scripts/blender/worg.py, a new body on Quaternius's wolf rig): the haunted woods' Shadowmaw Worg, as Classic
@@ -1386,7 +1386,7 @@ export const ARPG = { pack: [[1, 3], [10, 4], [20, 5], [35, 6]] as [number, numb
 /** What an auto attack does to the others it catches, as a share of the blow: a good deal at first, with few skills to
  *  use, less by level 20, when hitting a crowd is what your skills are for (Steve 2026-12-23). */
 export const splashShare = (level: number) => ARPG.early + (ARPG.share - ARPG.early) * Math.max(0, Math.min(1, (level - 5) / 15));
-/** A pack's leader (Steve 2026-12-23): from `level`, this share of whole packs of three or more is led by a tougher one,
+/** A pack's leader (Steve 2026-12-23; dungeons and raids only, 2026-12-24): from `level`, this share of whole packs of three or more is led by a tougher one,
  *  `hp` times as hardy and worth `xp` times as much. Now and then he winds up one great blow (LEADER_MOVES, guardians.ts),
  *  a cast you can see: stun or interrupt him, take it on a shield, step out of the ring, or bear it. */
 export const LEADER = { level: 8, chance: 0.3, hp: 2.6, xp: 2, size: 1.14, first: 1.5 };

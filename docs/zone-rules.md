@@ -79,6 +79,8 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
     WoW's mobs from ours; 2026-12-23).
     **No two kinds that look alike in one zone** (Steve 2026-12-23): kinds sharing a model may share a zone only if their
     colours tell them apart at a glance, side by side in game.
+    WoW's tables list a border's spawns in both its zones, so check a camp near an edge against the spawns nearest it, and set it by hand in
+    `PLACED` (`swap.py`). An open zone's only elites are its rare elites and named quest bosses: no pack leaders (2026-12-24).
 25. **Pockets, not scatter**: each kind lives in one named area round its landmark, as lone wanderers spread out, not
     packs (2026-12-16/18), never the other side of a wall from the rest (`SPREAD.round`, `maps.test.ts`). A third to a half of the map is quiet ground with only a few wildlife (2026-12-17).
 26. **Danger rises with distance from the settlement**: tier 0 beside it, up to 3 far out; the boss's lair far out

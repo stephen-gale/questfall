@@ -192,14 +192,14 @@ const MODELS = {
     src: mob('skeleton_warrior'),
     clips: ['Idle_Combat', 'Walking_D_Skeletons', '1H_Melee_Attack_Jump_Chop', 'Hit_A', 'Block_Hit', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons', 'Skeletons_Inactive_Floor_Pose', 'Skeletons_Awaken_Floor', 'Taunt'],
   },
-  // The wolves: Quaternius's wolf rebuilt WoW-style (hackles, claws, fangs; scripts/blender/wolf.py); the red canyons'
+  // The wolves: Quaternius's wolf rebuilt WoW-style (hackles, claws, fangs; scripts/blender/oldhounds.py); the red canyons'
   // Canyon Wolf is the same model in light brown, and the Silvermane Wolf in silver-white (TINTS in src/ui/models.ts).
   // The bear: a new smooth body grown on Quaternius's wolf rig, all its clips kept (scripts/blender/bear.py).
-  // The haunted woods' worgs (a new smooth body on the wolf's rig, scripts/blender/worg.py) and worgen (a new smooth body
-  // on KayKit's Barbarian rig, both roles from scripts/blender/worgen.py).
-  // The haunted woods' plaguehounds (a new smooth body on the wolf's rig, scripts/blender/plaguehound.py): the Plaguelands' darkhounds.
+  // The haunted woods' worgs (a new smooth body on the wolf's rig, scripts/blender/oldhounds.py) and worgen (a new body
+  // on KayKit's Barbarian rig, both roles from scripts/blender/oldfiends.py).
+  // The haunted woods' plaguehounds (a new smooth body on the wolf's rig, scripts/blender/oldhounds.py): the Plaguelands' darkhounds.
   plaguehound: { src: mob('plaguehound'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
-  // Moonwood's felhound (a new smooth body on the wolf's rig, scripts/blender/felhound.py): parked by the satyrs' fel circle.
+  // Moonwood's felhound (a new smooth body on the wolf's rig, scripts/blender/oldhounds.py): parked by the satyrs' fel circle.
   felhound: { src: mob('felhound'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   worg: { src: mob('worg'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   worgen: { src: mob('worgen'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
@@ -214,7 +214,7 @@ const MODELS = {
   // The Bound Voidwalker (a body of shadow on KayKit's Barbarian's rig, hunched, with a tail of smoke: scripts/blender/voidwalker.py).
   voidwalker: { src: mob('voidwalker'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   apparition: { src: mob('apparition'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
-  // The big cats: a new lean cat body on the wolf's rig (scripts/blender/bigcat.py), painted as the jungle's tiger; the
+  // The big cats: a new lean cat body on the wolf's rig (scripts/blender/oldprowl.py), painted as the jungle's tiger; the
   // panther's navy-black atlas (panther) is swapped in for the panthers (TINTS in src/ui/models.ts).
   // Moonwood's hippogryphs: a raptor's front on a stag's hindquarters, on the dragon kit's winged-quadruped rig
   // (scripts/blender/hippogryph.py) with its five clips.
@@ -222,9 +222,9 @@ const MODELS = {
   // The harvest golems (scripts/blender/harvestgolem.py, both from one build): the Thresher and the Scarewatch.
   harvestgolem: { src: mob('harvestgolem'), clips: ['Idle', 'Walking_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   harvestwatcher: { src: `${process.env.MOBS ?? 'mobs'}/harvestgolem/harvestwatcher.glb`, clips: ['Idle', 'Walking_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
-  // The wild plains' maned Sunhide Lion: the big cat with a mane and a tail tuft (scripts/blender/lion.py on bigcat.blend).
+  // The wild plains' maned Sunhide Lion: the big cat with a mane and a tail tuft (scripts/blender/oldprowl.py).
   lion: { src: mob('lion'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
-  // The Sunhide Huntress: the lions' body without the mane (lion.py writes both; the lions' own head, domed with upright ears).
+  // The Sunhide Huntress: the lions' body without the mane (oldprowl.py writes both; the lions' own head, domed with upright ears).
   lioness: { src: `${process.env.MOBS ?? 'mobs'}/lion/lioness.glb`, clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   // The wild plains' Sniggerjaw Hyena (scripts/blender/hyena.py): the big cats' road on the wolf's rig, lanky, spotted, crested.
   hyena: { src: mob('hyena'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
@@ -257,16 +257,16 @@ const MODELS = {
   makrurabrute: { src: `${process.env.MOBS ?? 'mobs'}/makrura/makrurabrute.glb`, clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The snapjaw turtle: a new body and spiked shell on the wolf rig (scripts/blender/turtle.py).
   turtle: { src: mob('turtle'), clips: ['Idle', 'Walk', 'Attack', 'Idle_HitReact_Left', 'Death'] },
-  // The crab: a new body on the spider rig (scripts/blender/crab.py).
-  crab: { src: mob('crab'), clips: ['Crab_Idle', 'Crab_Walk', 'Crab_Attack', 'Crab_Hit', 'Crab_Death'] },
+  // The crab: a body and rig of its own (scripts/blender/oldbugs.py).
+  crab: { src: mob('crab'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   // The scorpid: a new body and tail on the spider rig (scripts/blender/scorpid.py).
   // The crocolisk: a body, rig and clips of its own (scripts/blender/crocolisk.py, on the dragon kit).
   // The Ridgesail Basker: the crocolisk's road (scripts/blender/sailback.py, on the dragon kit).
   sailback: { src: mob('sailback'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   crocolisk: { src: mob('crocolisk'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
-  // The silithids: new bodies on the spider rig (scripts/blender/silithid.py drone|reaver) and the wasp rig (silithid_wasp.py).
+  // The silithids: the drone on the spider rig (scripts/blender/silithid.py drone), the reaver and colossus on their own (oldbugs.py), and the wasp rig (silithid_wasp.py).
   silithid: { src: mob('silithid'), clips: ['Silithid_Idle', 'Silithid_Walk', 'Silithid_Attack', 'Silithid_Hit', 'Silithid_Death'] },
-  silithidreaver: { src: mob('silithidreaver'), clips: ['Reaver_Idle', 'Reaver_Walk', 'Reaver_Attack', 'Reaver_Hit', 'Reaver_Death'] },
+  silithidreaver: { src: mob('silithidreaver'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   silithidwasp: { src: mob('silithidwasp'), clips: ['Stinger_Fly', 'Stinger_Attack', 'Stinger_Hit', 'Stinger_Death'] },
   scorpid: { src: mob('scorpid'), clips: ['Scorpid_Idle', 'Scorpid_Walk', 'Scorpid_Attack', 'Scorpid_Hit', 'Scorpid_Death'] },
   spider: { src: `${process.env.MOBS ?? 'mobs'}/spider/spider.glb`, clips: ['Spider_Idle', 'Spider_Walk', 'Spider_Attack', 'Spider_Jump', 'Spider_Death'] },
@@ -305,7 +305,7 @@ const MODELS = {
   // The Shardfall Infernal (scripts/blender/infernal.py: boulders held by fel fire on the Barbarian's rig; mobs/infernal on the models branch).
   infernal: { src: mob('infernal'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   witch: { src: raw('char__Witch.gltf'), clips: ['Idle', 'Run', 'Shoot_OneHanded', 'RecieveHit', 'Death'] },
-  // The wild plains' boars (scripts/blender/boar.py on the pack's bull; mobs/boar on the models branch).
+  // The wild plains' boars (scripts/blender/oldboars.py on the pack's bull; mobs/boar on the models branch).
   // (The haunted woods' Blightback Swine: the boar's plagued atlas, boar-plagued, swapped in (TINTS).)
   boar: { src: mob('boar'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'], tints: ['boar-plagued'] },
   bull: { src: animal('Bull'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
@@ -412,7 +412,7 @@ const MODELS = {
   grulloc: { src: mob('grulloc'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // Five of the rare elites' that no ordinary mob is (docs/rares.md): the core hound, Ahn'Qiraj's obsidian guardian and great silithid, the man'ari, the mana wyrm.
   corehound: { src: mob('corehound'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
-  silithidcolossus: { src: mob('silithidcolossus'), clips: ['Spider_Idle', 'Spider_Walk', 'Spider_Attack', 'Spider_Jump', 'Spider_Death'] },
+  silithidcolossus: { src: mob('silithidcolossus'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   manawyrm: { src: mob('manawyrm'), clips: ['Idle', 'Fly', 'Bite', 'Breath', 'Hit', 'Death'] },
   anubisath: { src: mob('anubisath'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   eredar: { src: mob('eredar'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
@@ -757,10 +757,10 @@ const MODELS = {
   // all three roles).
   // The succubus (the Shadowlash Temptress): KayKit's Rogue with bat wings, horns, hooves, a tail and a whip, the wings',
   // tail's and lash's motion keyed into her clips (scripts/blender/oldwilds.py).
-  // The felguard (the Felsworn Legionnaire): KayKit's Barbarian as a horned blue demon in blood-red plate, with back
-  // spines and a great glaive (scripts/blender/felguard.py).
+  // The felguard (the Felsworn Legionnaire): a horned blue demon in blood-red plate, with back
+  // spines and a great axe (scripts/blender/oldfiends.py).
   // The dreadlord (the Duskmantle Dreadlord): KayKit's Barbarian as a nathrezim, bat wings on new bones keyed into
-  // his clips, swept horns, dark teal plate, goat legs, long claws (scripts/blender/dreadlord.py).
+  // his clips, swept horns, dark teal plate, goat legs, long claws (scripts/blender/oldfiends.py).
   dreadlord: { src: mob('dreadlord'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   felguard: { src: mob('felguard'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   succubus: { src: mob('succubus'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] },
@@ -841,9 +841,9 @@ const MODELS = {
   theradris: { src: mob('theradris'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
   rivendere: { src: mob('rivendere'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossbrutes.py)
   hogger: { src: mob('hogger'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] },
-  drakonid: { src: mob('drakonid'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  drakonid: { src: mob('drakonid'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['drakonid-black'] },
   // The drakonids' caster, the same script with `caster`: a hood, a tabard and a staff with a burning orb.
-  drakonidcaster: { src: mob('drakonidcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  drakonidcaster: { src: mob('drakonidcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'], tints: ['drakonidcaster-black'] },
   // The Embervein dwarves (scripts/blender/oldkin.py).
   ironguard: { src: mob('ironguard'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   firebinder: { src: mob('firebinder'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },

@@ -4,7 +4,7 @@
 # so the Quaternius rig wins (see mobs/raptor/reference-brief.md on the models branch).
 #
 # What makes it a raptor of the old world rather than a museum velociraptor:
-# - stood up: the body tipped nose-up, the neck raised and the head levelled again, the tail lifted, made the rig's
+# - level: the body barely tipped, the neck reaching forward, the head and tail in line, made the rig's
 #   rest pose (so every clip plays upright, the bird-like stance);
 # - a big boxy head of its own on the Head bone (the pack's small head cut away): a heavy brow, a long deep snout with
 #   a curved ivory horn on the nose and a pair of short spikes at the back of the skull, a row of teeth on each jaw,
@@ -48,7 +48,7 @@ removed = bpy.data.collections.new('removed-original-parts'); scene.collection.c
 orig = body.copy(); orig.data = body.data.copy(); orig.name = 'Velociraptor_original'
 removed.objects.link(orig); removed.hide_render = removed.hide_viewport = True
 
-# ---- Stood up: tipped nose-up about the hips, the neck raised, the head levelled, the tail lifted; made the rest ----
+# ---- Level from snout to tail, as WoW's run (2026-12-24: he used to stand up on end); made the rest ----
 rig.animation_data.action = None
 for pb in rig.pose.bones:
     pb.location = (0, 0, 0); pb.rotation_quaternion = (1, 0, 0, 0); pb.scale = (1, 1, 1)
@@ -57,7 +57,7 @@ def turn(name, deg):
     pb = rig.pose.bones[name]; h = pb.head.copy()
     pb.matrix = Matrix.Translation(h) @ Matrix.Rotation(math.radians(deg), 4, 'X') @ Matrix.Translation(-h) @ pb.matrix
     bpy.context.view_layer.update()
-for n, d in (('Body', -14), ('Neck', -12), ('Head', 24), ('Tail1', 10)): turn(n, d)
+for n, d in (('Body', -5), ('Neck', 1), ('Head', 7), ('Tail1', 3)): turn(n, d)
 dg = bpy.context.evaluated_depsgraph_get()
 posed = bpy.data.meshes.new_from_object(body.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
 body.modifiers.clear(); old = body.data; body.data = posed; bpy.data.meshes.remove(old)
@@ -86,7 +86,7 @@ def V(*a): return Vector(a)
 # ---- The head's frame: from the Head bone's root, forward along it (levelled), up, and out to his left (+X) ----
 H0 = head('Head'); FWD = (tail('Head') - H0); FWD.z *= 0.3; FWD.normalize()
 UP = (V(0, 0, 1) - FWD * FWD.z).normalized(); SIDE = V(1, 0, 0)
-HK = 1.2  # (the whole head scaled up: the old world's raptors are big-headed)
+HK = 1.08
 def hp(s, x, z): return H0 + (FWD * s + SIDE * x + UP * z) * HK  # s along the head, x out, z up
 def mouth(s): return -0.24 - 0.035 * s
 

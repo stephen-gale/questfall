@@ -388,8 +388,8 @@ describe('zones', () => {
       Object.assign(s, { questZone: k, zoneQuests: [], givers: [], quests: 5, level: ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] });
       for (let n = 0; n < 3; n++) { const id = freshQuest(s, k)!; s.zoneQuests!.push(id); expect(questTier(qs.find(q => q.id === id)!, sd), `${k} ${id}`).toBe(0); }
     }
-    // (Higher: the camps of your level, back in a zone you've outgrown too (not level 1 boars).)
-    for (const [k, level, want] of [['plains', 12, 3]] as const) {
+    // (Higher: the camps of your level, back in a zone you've outgrown too (not level 1 boars): the hardest work Elwynn has, the boss aside, is a tier short of the top.)
+    for (const [k, level, want] of [['plains', 12, 2]] as const) {
       const sd = zoneSeed(s0.townSeed, k), qs = zoneQuests(s0, k, sd), s = structuredClone(s0);
       Object.assign(s, { questZone: k, zoneQuests: [], givers: [], quests: 5, level });
       for (let n = 0; n < 3; n++) { const id = freshQuest(s, k)!; s.zoneQuests!.push(id); const q = qs.find(x => x.id === id)!; if (killQuest(q)) expect(questTier(q, sd), `${k} ${level} ${id}`).toBeGreaterThanOrEqual(n < 2 ? want : want - 1); }

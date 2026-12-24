@@ -108,15 +108,15 @@ foresttroll>foresttrollhexer | Zalus Witherbark | Zalas Witherbark | red-brown r
 naga | Prince Nazjek | Prince Nazjak | deep teal, blue fins | hide=145c70 fin=0c3c5c belly=287c84
 footpad | Zinger | Singer | black robe and mask, two blades | cloth=24242c leather=241c1c dark=18181c plate=201c20
 spiderlurker>silithidwasp | Boras | Boros | purple-black, orange claws | body=c8642c dark=342040
-lioness>vulture | Ripwings | Ripwing | red and black | feather=9c1c1c ruff=48403c head=343034
+vulture | Ripwings | Ripwing | red and black | feather=9c1c1c ruff=48403c head=343034
 raptor>velociraptor | Saurax | Saurix | slate blue, violet bars | body=50647c stripe=443c64
 raptor>scarab=rarebeetle | Phalanacks | Phalanax | brown | shell=6c3818 dark=3c2010 plate=54301c spot=8c5424
 foresttroll | Nimor the Slayer | Nimar the Slayer | dark green skin, a brown crest | skin=38503c cloth=5c3c2c leather=4c3424
 shadowmage>banditmage | Darbel Montross | Darbel Montrose | dark hair, red and black robe | cloth=8c1c24 dark=241c24 gold=382830 pale=5c4c50
-wolf=raremastiff | Snuffels | Snuffles | grey-tan mastiff | fur=8c8074
+footpad>wolf=raremastiff | Snuffels | Snuffles | grey-tan mastiff | fur=8c8074
 spiderlurker | Zorne | Zorn | lime green and black | green=64a424 dark=1c2414 pale=84b43c
 spiderlurker=rareshalespider | Glints | Glint | grey-blue rock, yellow crystals | rock=6c7c84 warm=a88c54 gem=f8c830
-bear>boar=rarewarboar | Sweey | Swee | rust-brown, blue-steel plates | hide=9c5c2c dark=2c3444
+raptor>boar=rarewarboar | Sweey | Swee | rust-brown, blue-steel plates | hide=9c5c2c dark=2c3444
 raptor>vulture=rareeagle | Cackler | Cackle | white parrot-green, black beak | feather=b4c8b4 beak=202428
 
 [hillsbrad]
@@ -197,29 +197,29 @@ bat | Fangorr | Fangor | brown-grey, pink wings | all=946868
 crusader>footpad | Farmer Sollidan | Farmer Solliden | blue dungarees, brown hair | cloth=8c6c50 dark=30344c leather=3c4478 plate=5c5c70
 zombie>harvestgolem | Decrepit Harvestar | Decrepit Harvester | rusty iron | cloth=6c4424 wood=4c3424 straw=84602c steel=787470
 banshee>apparition | Fellicent's Shadow | Fellicent's Shade | glowing cyan | mist=30b0d8 | ghost
-plaguebear | Hibernas the Sleeper | Hibernus the Sleeper | mauve-brown, red sores | fur=806464 sore=9c2c28
+worg>plaguebear | Hibernas the Sleeper | Hibernus the Sleeper | mauve-brown, red sores | fur=806464 sore=9c2c28
 worg | Nighthowls | Nighthowl | near black | fur=342c38 pale=6c5858
 worg>plaguehound | Plagues | Plague | bone and brown, a straw mane | hide=847468 spine=b0801c
 minion>brute | The Condemned Ones | The Condemned One | bronze and white plate | plate=9c7440 bone=b0a890 cloth=605040
 
 [plague]
 ghoul | Foulmone | Foulmane | blue-black, spiked back | skin=30384c rag=1c2030 leather=20242c
-abomination | Putridous | Putridius | grey-green hide, violet entrails | skin=788470 guts=5c3088 plague=8c9c5c
+bogbeast>abomination | Putridous | Putridius | grey-green hide, violet entrails | skin=788470 guts=5c3088 plague=8c9c5c
 crusader | Crimson Executioner | Scarlet Executioner | white tabard, red hood and mail | red=a41c18 gold=c8a878 steel=dcd8d0
 crusader>inquisitor | Crimson High Clerist | Scarlet High Clerist | crimson robe, broad gold trim | red=8c1414 gold=d8a030 steel=d4c8b0
 crusader>inquisitor | Crimson Interrogator | Scarlet Interrogator | white and red robe | red=c03424 gold=dc9440 steel=e4dccc
 crusader | Crimson Judge | Scarlet Judge | red hood, orange-gold shoulders, white tabard | red=b4281c gold=dc8424 steel=dcd4c0
 crusader | Crimson Smith | Scarlet Smith | white tabard, dull red cloth, brown leather | red=782020 gold=a07c50 steel=d0ccc4
 ooze | Large Vile Slyme | Large Vile Slime | red-brown slime, a bone spine | goo=8c3018 bone=c89c70
-bat>owl | Alitt | Alit | tan and gold | all=b0843c
-grub>scarab=rarebeetle | Aphiss | Aphis | green | shell=344c2c dark=24301c plate=6c6c44 spot=54784c
+wolf>owl | Alitt | Alit | tan and gold | all=b0843c
+spider>scarab=rarebeetle | Aphiss | Aphis | green | shell=344c2c dark=24301c plate=6c6c44 spot=54784c
 banshee>voidwalker | Dreadwhispers | Dreadwhisper | pale grey shade | body=646470 | ghost
-plaguehound>boar | Hamhides | Hamhide | white-blue, a dark crest | hide=8ca0a4 light=b8c4c0 bristle=242c3c
-bat>vulture | Herress | Heress | yellow and black | feather=a08820 ruff=c0a848 head=6c6430
-shadowmage>necromancer | Lord Maldazzer | Lord Maldazzar | black and dark red | robe=482028 pale=302428
+wolf>boar | Hamhides | Hamhide | white-blue, a dark crest | hide=8ca0a4 light=b8c4c0 bristle=242c3c
+ghoul>vulture | Herress | Heress | yellow and black | feather=a08820 ruff=c0a848 head=6c6430
+minion>necromancer | Lord Maldazzer | Lord Maldazzar | black and dark red | robe=482028 pale=302428
 plaguebear | Manges | Mange | mauve-grey, red sores | fur=74605c sore=8c3430
 spiderlurker>silithidwasp | Mutilacks | Mutilax | violet-blue | body=5c40c8 dark=2c1c4c
-grub>borer | Parasitas | Parasitus | yellow, dark bands | all=a89020 dark=343c34
+spider>borer | Parasitas | Parasitus | yellow, dark bands | all=a89020 dark=343c34
 ghoul>bogbeast | The Husks | The Husk | dark green, red bark | body=2c4428 bark=6c2c24
 wolf>worg | Wargh | Warg | grey, a black mane | fur=54545c pale=909498
 wolf=raremastiff | Trakker | Tracker | dark brown mastiff | fur=6c4430
@@ -300,7 +300,7 @@ worg>vulture | Favoured of Isizet | Favored of Isiset | black and white | feathe
 worg>hyena | Jaxx the Rabbid | Jaxx the Rabid | rust | fur=8c3818 dark=3c1c14
 golemling>imp | Terrorsparks | Terrorspark | orange-red | skin=c04c18 gear=e08c2c
 rockelemental>giant | Volchann | Volchan | black rock, embers | stone=383030 moss=e05818
-blackdrakonid>blackdrake | Hematas | Hematos | black, orange wings | hide=342420 dark=241818 wing=a84818
+blackdrake | Hematas | Hematos | black, orange wings | hide=342420 dark=241818 wing=a84818
 scorpid>ravager | Azelysk | Azelisk | bright red, dark claws | shell=a42818 dark=501410
 scorpid>ravager | Venomspines | Venomspine | olive green | shell=646c28 dark=2c3014
 worg>netherray | Ornatt | Ornat | dark red shell, black fins | shell=241c20 dark=541410
@@ -319,7 +319,7 @@ fencreeper>velociraptor | Chupacabras | Chupacabros | green, black head | body=2
 panther>windserpent | Ioniss | Ionis | olive-brown | scale=50482c belly=6c5c40
 dragonspawn>drake | Jadde | Jade | dark green | hide=1c5c2c dark=143c1c wing=4c6024
 panther>tiger | Kasch | Kash | bright green, dark bars | fur=1c8418 white=6cb84c
-faerie>silithidwasp | Orlix the Swamplords | Orlix the Swamplord | magenta-violet | body=982c7c dark=341c3c
+fencreeper>silithidwasp | Orlix the Swamplords | Orlix the Swamplord | magenta-violet | body=982c7c dark=341c3c
 crab>strider | Seawings | Seawing | black-green | body=344428 limb=241c18 face=6c4c2c
 murloc>serpent | Shimmerscales | Shimmerscale | yellow belly, blue and red frill | hide=943434 belly=c0b048 frill=3c80a0
 panther>windserpent | Yukikoh | Yukiko | black-green, pale belly | scale=2c3020 belly=808c6c
@@ -385,9 +385,9 @@ furbolg | Oakpaws | Oakpaw | black fur, tan face, green cloth | fur=30241c light
 furbolg | Rorgash Jowl | Rorgish Jowl | lime green, teal ears | fur=74a430 light=a8c85c trim=1c5c5c
 satyr | Prince Rase | Prince Raze | white skin, magenta fur | skin=d8c4d0 fur=94184c
 worgen | Terrowolf Packlord | Terrowulf Packlord | pale grey fur, black mane, gold armour | fur=848494 cloth=c88c28 leather=c08824
-plaguebear>bear | Ursal'lok | Ursol'lok | blue-black, a tan muzzle | fur=2c3440 pale=a88c6c
+bear | Ursal'lok | Ursol'lok | blue-black, a tan muzzle | fur=2c3440 pale=a88c6c
 felguard>orc=azrethok | Akkrilas | Akkrilus | black and orange, gold plate, green fire | skin=70401c plate=a87c30 wing=3c4420
-goblin>plaguebrewer | Apothecary Falthas | Apothecary Falthis | black robe, bone-white skin | robe=20242c skin=b8b8b0
+pactwarlock>plaguebrewer | Apothecary Falthas | Apothecary Falthis | black robe, bone-white skin | robe=20242c skin=b8b8b0
 treant>bogbeast | Branch Snappar | Branch Snapper | black-green, dark bark | body=243428 bark=382824
 worgen>deathstalker | Darkslayer Mordenthul | Darkslayer Mordenthal | violet and black, grey skin | cloth=5c2c64 skin=707470 steel=505868
 
@@ -404,9 +404,9 @@ kobold>gorilla | Goldenbacks | Goldenback | white fur, orange face | fur=b0b0a4 
 basilisk>scarab=rarebeetle | Khep-Reh | Khep-Re | purple-brown, blue plates | shell=5c3c44 dark=402c34 plate=485070 spot=6c78a0
 harpy>faerie | Nal'tazar | Nal'taszar | teal, violet and red wings | body=28a08c wing=a83850 edge=4c2c78
 stag>owl | Quahl | Quall | ice blue | all=5cb0d4
-satyr>nightelf | Sentinel Amarasson | Sentinel Amarassan | violet and silver mail | cloth=6c4490 mail=9c90b0 skin=a07cb0
+panther>nightelf | Sentinel Amarasson | Sentinel Amarassan | violet and silver mail | cloth=6c4490 mail=9c90b0 skin=a07cb0
 wyvern>windserpent | Sparkwings | Sparkwing | blue | scale=2c5c84 belly=5490ac
-trogg>gnollbrute | Taskmaster Whipfangs | Taskmaster Whipfang | orange fur, blue-grey trousers | fur=c06824 cream=e0b890 cloth=4c5868
+kobold>gnollbrute | Taskmaster Whipfangs | Taskmaster Whipfang | orange fur, blue-grey trousers | fur=c06824 cream=e0b890 cloth=4c5868
 basilisk>velociraptor | Tenock | Tenok | violet and blue | body=6c348c stripe=3468a8
 stag>treant | Vengeful Ancients | Vengeful Ancient | orange bark, yellow leaves | bark=a85c28
 wyvern>silithidwasp | Voluxx | Volux | deep blue | body=2c2cc8 dark=1c1c54
@@ -438,7 +438,7 @@ quilboar>ironguard | Heggin Stonewhiskers | Heggin Stonewhisker | bronze, green 
 quilboar>ironguard | Malgin Barleybrow | Malgin Barleybrew | brown leathers, dark beard | plate=4c3024 gold=5c4028 ember=54301c
 lioness | Dishuu | Dishu | yellow, black spots | fur=d09434 pale=e4d8b8 spots=2c2018
 goblin>woodbandit | Foreman Grilles | Foreman Grills | orange waistcoat, brown trousers | cloth=c89c3c dark=6c4020 leather=c0641c plate=c8a02c
-succubus>felguard | Rathorean | Rathorian | purple-brown plate, gold horns | skin=6c4034 cloth=742c30 gold=c08838 plate=6c3c40
+quilboar>felguard | Rathorean | Rathorian | purple-brown plate, gold horns | skin=563a30 cloth=4a2428 gold=c08838 plate=483a48
 hyena>ooze | Sludge Anomaley | Sludge Anomaly | dark teal | goo=1c4c4c bone=607c74
 crocolisk>hydra | Gesharahen | Gesharahan | pale green-white, purple fins and mouths | hide=94ac94 belly=6c3868
 turtle>hydra | Trigor the Lasher | Trigore the Lasher | crimson, tan belly | hide=a4302c belly=c89c6c
@@ -464,7 +464,7 @@ kodo | Arra'chia | Arra'chea | dark brown-grey | hide=504434
 goblin>taurencaster | Doomsayer Wiserunnar | Doomsayer Wiserunner | grey-blue fur, red skirt | fur=5c6c78 cloth=6c2c28 red=7c342c
 goblin>ogre | Enforcer Emilgunds | Enforcer Emilgund | tan, blue bands | skin=c0a070 cloth=3454a0 leather=68502c
 gnoll>gnollbrute | Snarlsnoot | Snarlsnout | white and blue, bronze plate | fur=8ca0b0 cream=c8d0d0 cloth=906838
-centaur>centaurcaster | Stormherald Uktah | Stormherald Ukta | black coat, blonde hair, violet | coat=28242c skin=a88c78 cloth=54407c
+strider>centaurcaster | Stormherald Uktah | Stormherald Ukta | black coat, blonde hair, violet | coat=28242c skin=a88c78 cloth=54407c
 quilboar>earthcaller | Thornstarter Igleggs | Thornstarter Igleg | dark violet robe, brown quills | fur=6c5c60 cloth=30284c quill=70584c
 
 [thousandneedles]
@@ -543,7 +543,7 @@ turtle>waterelemental | Aquementas the Unchain'd | Aquementas the Unchained | pa
 ogre>vulture | Emberwings | Emberwing | black and orange | feather=5c3420 ruff=c06820 head=b04418
 buccaneer>goblin | Fronkle the Disturbd | Fronkle the Disturbed | green, pale blue shirt | skin=54842c cloth=a4c0d0 leather=705c40
 buccaneer>goblin | Kreg Keelhaul | Kregg Keelhaul | yellow-green, blue waistcoat | skin=8ca820 cloth=48486c leather=606068
-pterrordax>blackdrake | Occulas the Corrupted | Occulus the Corrupted | black, dark blue wings | hide=202430 dark=181c24 wing=2c4458
+vulture>blackdrake | Occulas the Corrupted | Occulus the Corrupted | black, dark blue wings | hide=202430 dark=181c24 wing=2c4458
 scorpid | Scorpitarr | Scorpitar | dark red and cream | shell=80303c pale=d8c0b0
 hyena | Slaverjaws | Slaverjaw | dark red, black crest | fur=742420 dark=2c2828
 sandtroll>gnome | Twisted Reflection of Narane | Twisted Reflection of Narain | violet shadow | skin=342048 cloth=502878 hair=241438 leather=301c40 | ghost
@@ -584,22 +584,22 @@ stag>hippogryph | Antilas | Antilos | lilac-white, blue legs | teal=6878b8 body=
 giant>chimaera | The Evalchar | The Evalcharr | yellow, pale membranes | fur=a89c34 membrane=c8c050 dark=5c5420
 banshee>apparition | Varo'than's Ghost | Varo'then's Ghost | ice blue | mist=48a4ec | ghost
 satyrcaster>bloodelfcaster | Magister Hawkehelm | Magister Hawkhelm | red and black robe, red hair | cloth=a01c1c
-thunderlizard>gnomestrider=rareclocksquirrel | N.U.T.S. | N.U.T.Z. | clockwork squirrel in white steel, red and gold | steel=b4bcc0 red=9c1c18 gold=c89c34
+hippogryph>gnomestrider=rareclocksquirrel | N.U.T.S. | N.U.T.Z. | clockwork squirrel in white steel, red and gold | steel=b4bcc0 red=9c1c18 gold=c89c34
 
 [felwood]
 satyr>satyrcaster | Alshir Banebreath | Alshirr Banebreath | green skin, golden brown fur | skin=789438 fur=8c5c18
 wolf | Death Howler | Death Howl | pure white | light=c0d0d0 dark=a0b8b8
 bogbeast | Dessecas | Dessecus | crimson body, black mane | bark=a01828 body=5c1420
 infernal | Immolatas | Immolatus | olive-green rock, yellow-green fire | rock=4c6024 fire=d0ec18
-bear | Mongriss | Mongress | golden | fur=bc8c3c pale=e4c47c
+plaguebear>bear | Mongriss | Mongress | golden | fur=bc8c3c pale=e4c47c
 owl | Olm the Wiser | Olm the Wise | pale spectral green | all=90c8a4
 deadfurbolg | Ragepaws | Ragepaw | black and tan, teal cloth | fur=2c241c light=c08838 trim=1c9480
 ooze | The Ongur | The Ongar | grey-green slime | goo=5c7c68 bone=94a884
 deadfurbolg>silithidwasp | Cidah | Cida | lime, red spots | body=6cc01c dark=6c6c18
 bogbeast>borer | Dilenna | Dilennaa | green | all=3c9c64 dark=1c4434
-stag>tiger | Duskcoats | Duskcoat | grey-green, pale stripes | fur=3c4c40 white=94a894
+wolf>tiger | Duskcoats | Duskcoat | grey-green, pale stripes | fur=3c4c40 white=94a894
 wolf>plaguehound | Fidoniss | Fidonis | pale green, a tan mane | hide=7c9c7c spine=a89868
-bear>plaguebear | Grimrott | Grimrot | sickly green | fur=88a850 sore=54702c
+plaguebear | Grimrott | Grimrot | sickly green | fur=88a850 sore=54702c
 wolf>worg | Grovepaws | Grovepaw | olive and cream | fur=7c7c44 pale=b8b884
 ooze>spider | Needles | Needle | black, red spines | body=34201c mark=b83018
 satyr>ravager | Spinecrawler | Spinecrawl | dark olive green | shell=3c5424 dark=1c2814
