@@ -25,6 +25,7 @@ from northhalls import *
 from northhalls import curve_, random_
 from outhalls import wings, flap
 from herokit import Hero
+from kinds import stand
 FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 def boots(m, pid, L=0.24, w=0.12, h=0.1):
@@ -40,7 +41,7 @@ def spikes(m, o, dirs, L, w, pid, bone): [m.tg(V(o) + V(d).normalized() * 0.02, 
 
 @form
 def ingvar():
-    m = warrior('Ingvar', leg=3.1, w=1.16, ak=1.16, lk=1.0, sh=0.4, bend={'spine': 8, 'chest': 16, 'head': -20}, toes=0); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('vrykul', 'Ingvar'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.22, at=(0, -0.1, 0.13), brow=0.8, jaw=1.2, eye=(0.028, 0.011, 0.012), nose=1.2); hp = m.hp; crop(m, 15, 0.85, 0.05, 2.2, e=0.12, drop=0.8)
     for s in (1, -1): rope(m, hp(0.05 * s, -0.16, -0.12), (0.12 * s, -0.35, -1), 0.62, 0.042); tg(hp(0.03 * s, -0.17, -0.05), (0.8 * s, -0.3, -0.6), 0.2, 0.036, HAIR, part=m.hair, bend=V((0, 0, -1)), bendk=0.9); rope(m, hp(0.12 * s, -0.04, 0.02), (0.3 * s, -0.2, -1), 0.74, 0.036)
     rope(m, hp(0, -0.17, -0.14), (0, -0.45, -1), 0.78, 0.05, n=7)
@@ -60,7 +61,7 @@ def ingvar():
 
 @form
 def ymiron():
-    m = warrior('Ymiron', leg=3.1, w=1.18, ak=1.2, lk=1.05, sh=0.4, toes=0, bend={'spine': 3, 'chest': 8, 'head': -10}); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('vrykul', 'Ymiron'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.22, at=(0, -0.08, 0.16), brow=0.85, jaw=1.2, eye=(0.026, 0.01, 0.012), nose=1.15); hp = m.hp
     # helm: a peaked bowl with a sunburst, cheek guards, a crest; the horns coiled out and round
     K.lathe(m.bits, hp(0, 0.02, 0.035), V((0, 0.05, 1)), [(0, 0.17), (0, 0.205), (0.1, 0.205), (0.18, 0.16), (0.25, 0.07), (0.28, 0.0)], PLATE, 'head', sides=14); tg(hp(0, -0.13, 0.13), (0, -0.25, 1), 0.3, 0.09, METAL, flat=0.4, rings=5); m.ball(hp(0, -0.17, 0.11), (0.06, 0.03, 0.06), METAL, 'head', g=1); [tg(hp(0.03 * k, -0.17, 0.12), (0.7 * k, -0.1, 1 - 0.2 * abs(k)), 0.13, 0.03, METAL, flat=0.5, rings=4) for k in (-2, -1, 1, 2)]
@@ -125,7 +126,7 @@ def wingbones(up=1.0):
 
 @form
 def malganis():
-    m = Man(KK, OUT, 'Malganis', leg=2.75, sh=0.34, arm=1.4, w=1.02, ak=0.9, lk=0.9, hk=1.15, fk=0.85, bend={'spine': 2, 'chest': 6, 'head': -8}, wide=1.45, waist=0.82, fingers=4, toes=0, digi=0.8, bones=wingbones(1.15)); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('dreadlord', 'Malganis', bones=wingbones(1.15)); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.2, at=(0, -0.06, 0.17), brow=0.8, jaw=1.0, eye=(0.028, 0.011, 0.012), nose=1.0); hp = m.hp; [tg(hp(0.12 * s, 0.0, 0.0), (1 * s, 0.35, 0.45), 0.24, 0.05, HEAD, flat=0.4) for s in (1, -1)]; [tg(hp(0.04 * k, -0.13, -0.14), (0.1 * k, -0.2, -1), 0.17, 0.035, HAIR, part=m.hair) for k in (-1, 0, 1)]; crop(m, 9, 0.45, 0.06, 1.5, e=0.08, drop=0.8)
     for s, x in SIDES:
         P = [hp(*p) for p in ((0.08 * s, -0.04, 0.15), (0.2 * s, -0.1, 0.24), (0.24 * s, -0.12, 0.4), (0.15 * s, -0.08, 0.6))]; pipe(m, [curve_(P, i / 12) for i in range(13)], lambda t: 0.062 * (1 - 0.9 * t), BONE, 'head'); wings(m, s, x, [(0.95, 0.1, -0.02), (1.35, 0.14, -0.75), (1.2, 0.16, -1.6), (0.65, 0.18, -2.3), (0.15, 0.2, -2.2)], (0.05, 0.08, -0.7), arm=PLATE, r=0.09, claw=METAL)
@@ -176,7 +177,7 @@ def trialknight():
 
 @form
 def tyrannus():
-    m = Man(KK, OUT, 'Tyrannus', leg=2.7, sh=0.4, arm=1.3, w=1.14, ak=1.0, lk=1.0, hk=1.2, fk=1.2, bend={'spine': 3, 'chest': 10, 'head': -12}, wide=1.5, waist=0.88, fingers=4, toes=4); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('vrykul', 'Tyrannus'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.2, at=(0, -0.06, 0.16), brow=0.8, eye=(0.032, 0.012, 0.013)); hp = m.hp; Z = lambda q: hp(0, 0, q).z
     # a crowned helm: brow plate rising to a spire with its stone, two horns closing up round it; a barred visor running down like a beard
     K.lathe(m.bits, hp(0, 0.02, 0.03), V((0, 0.04, 1)), [(0, 0.17), (0, 0.205), (0.12, 0.195), (0.22, 0.12), (0.28, 0.0)], METAL, 'head', sides=12); slab(m, sym([(0, Z(0.07)), (0.17, Z(0.09)), (0.19, Z(0.2)), (0.1, Z(0.27)), (0.045, Z(0.5)), (0, Z(0.66))]), hp(0, -0.19, 0).y, hp(0, -0.07, 0).y, METAL, 'head', 0.86, 0.8); tg(hp(0, -0.2, 0.26), (0, 0.06, 1), 0.3, 0.06, GLOW, sides=4, flat=0.6, profile=lambda t: 1 - abs(2 * t - 0.8) ** 1.5 * 0.9)

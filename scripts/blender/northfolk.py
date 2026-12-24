@@ -25,7 +25,7 @@ assert FORM in ('geist', 'valkyr', 'wolvar', 'gorloc')
 GEI, VAL, WOL, GOR = (FORM == f for f in ('geist', 'valkyr', 'wolvar', 'gorloc'))
 LEGS, HAIR, CLOTH, CLAW, METAL, LEATHER, HEAD, FUR, GLOW, BONE, WING, FIN, MOUTH = 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15    # part ids (1 the body, 5 the eyes)
 # leg length, how far the hips lift, shoulder, arm length, torso, arm, leg, hand, foot thickness
-P = {'geist': (1.4, 0, 0.25, 1.75, 0.74, 0.62, 0.6, 1.35, 1.15), 'valkyr': (1.9, 0.42, 0.225, 1.1, 0.72, 0.6, 0.74, 0.66, 0.8),
+P = {'geist': (1.4, 0, 0.25, 1.75, 0.74, 0.62, 0.6, 1.35, 1.15), 'valkyr': (2.4, 0.46, 0.225, 1.2, 0.76, 0.64, 0.77, 0.76, 0.8),
      'wolvar': (1.35, 0, 0.36, 1.35, 1.02, 1.05, 0.82, 1.15, 1.2), 'gorloc': (0.85, 0, 0.28, 1.6, 0.95, 0.72, 0.8, 1.15, 1.15)}[FORM]
 LEG, LIFT, K.SHOULDER, K.ARM_K, W, AK, LK, HK, FK = P
 rig = K.load(KK, OUT, 'Folk_Rig'); B = K.blob

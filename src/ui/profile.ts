@@ -1,4 +1,4 @@
-import { ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, SWIFT_LEVEL, MONEY, TWIN, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
+import { ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, MONEY, TWIN, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up), and the difficulty picked.
 import { QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, setOf, setTier, epicItem, pieceKey, sharedOut, matching, SETS, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from '../engine/loot';
@@ -9,7 +9,7 @@ import type { RaceId } from './races';
 import type { Loadouts } from './loadout';
 import { COMPANION_WAS, type CompanionId } from '../engine/companions';
 import { companionPool, mountPool } from './sharedPool';
-import { FIRST_MOUNT, isMount, mountDef, mountNow, mountPrice, type MountId } from '../engine/mounts';
+import { FIRST_MOUNT, classMount, isMount, ridingLevel, ridingPrice, mountDef, mountNow, mountPrice, type MountId } from '../engine/mounts';
 
 const KEY = 'laststand-character';
 /** How many items the inventory holds: BAG.base and every bag bought from a merchant (BAG.bags, in order). */
@@ -111,7 +111,7 @@ export function loadProfile(): Profile {
   try { json = localStorage.getItem(KEY); } catch { /* storage unavailable */ }
   const p = parseProfile(json);
   p.pets = companionPool.add([...p.pets!, ...companionPool.inRoster()]); // (every character's)
-  p.mounts = [...new Set([...p.mounts!, ...mountPool.add([...mountPool.among(p.mounts), ...mountPool.inRoster()])])]; // (its own, and every one found)
+  p.mounts = [...new Set([...p.mounts!, ...mountPool.add([...mountPool.foundBy(p), ...mountPool.inRoster()])])]; // (its own, and every one found)
   p.mount ??= p.mounts.find(id => canRide(p, id));
   return p;
 }
@@ -137,6 +137,8 @@ export function parseProfile(json: string | null): Profile {
     // Mounts (2026-12-23): whoever could ride before has the Brown Horse.
     if (p.mount) p.mount = mountNow(p.mount) as MountId;
     p.mounts = [...new Set((p.mounts ?? []).map(mountNow).filter(isMount))]; if (early && p.rides && !p.mounts.length) p.mounts = [FIRST_MOUNT];
+    // Paladins and Warlocks learn riding and a mount together (Steve 2026-12-24): whoever had paid for the riding before has the mount.
+    for (const swift of [false, true]) { const own = classMount(p.cls, swift); if (own && (swift ? p.rides && p.swiftRides : p.rides) && !p.mounts.includes(own)) p.mounts.push(own); }
     if (!p.mount || !p.mounts.includes(p.mount) || !canRide(p as Profile, p.mount)) p.mount = p.mounts.find(id => canRide(p as Profile, id));
     // Ranks (2026-12-18): characters from before have every rank of what they'd trained that their level allows.
     p.ranks ??= Object.fromEntries(p.trained.map(id => [id, ranksAt(id, p.level)]));
@@ -330,11 +332,15 @@ export function addCompanion(p: Profile, id: CompanionId): boolean {
 
 /** Whether you've both the riding and something to ride. */
 export const mounted = (p: Profile) => !!p.rides && !!p.mount;
-/** Riding, learnt from the trainer: Apprentice's, then Journeyman's, for the swift mounts. The mounts themselves are the market's (Steve 2026-12-23, as WoW). */
+/** Whether your level's up to a riding you haven't (Journeyman's only after Apprentice's). */
+export const canLearnRiding = (p: Profile, swift = false) => p.level >= ridingLevel(swift) && (swift ? !!p.rides && !p.swiftRides : !p.rides);
+/** Riding, learnt from the trainer: Apprentice's, then Journeyman's, for the swift mounts. The mounts themselves are the market's (Steve 2026-12-23, as WoW),
+ *  but a Paladin's and a Warlock's own come with it (`classMount`), ridden from now on. */
 export function buyRiding(p: Profile, swift = false): boolean {
-  if (swift ? !p.rides || p.swiftRides || p.level < SWIFT_LEVEL : p.rides || p.level < MOUNT_LEVEL) return false;
-  if (!spend(p, swift ? MONEY.swiftRiding : MONEY.riding)) return false;
+  if (!canLearnRiding(p, swift) || !spend(p, ridingPrice(p.cls, swift))) return false;
   if (swift) p.swiftRides = true; else { p.rides = true; p.mounts ??= []; }
+  const own = classMount(p.cls, swift);
+  if (own) { p.mounts = [...new Set([...(p.mounts ?? []), own])]; p.mount = own; }
   p.mount ??= p.mounts?.find(id => canRide(p, id)); // (one found before you could ride it)
   saveProfile(p); return true;
 }

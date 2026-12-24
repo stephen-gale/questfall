@@ -25,6 +25,8 @@ KK, OUT, FORM = args[0], os.path.abspath(args[1]), args[2]
 one = lambda b: np.ones_like(b.pos); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 def fit(L, w, tip=2.6): return dict(rings=9, flat=0.7, profile=lambda t: 1 - t ** tip)
+from kinds import stand
+from herokit import Hero
 
 
 def visage(m, k=1.2, female=False, at=(0, -0.03, 0.19), brow=0.5, jaw=1.0, eye=(0.024, 0.01, 0.013), nose=1.0):
@@ -49,7 +51,7 @@ def trunk(m, bl): [bl(m.HP.lerp(m.CH, t), r, 1.15, 0.85, 1) for t, r in ((0.1, 0
 
 @form
 def auchenai():
-    m = Man(KK, OUT, 'Auchenai', leg=2.3, sh=0.33, arm=1.35, w=1.02, ak=0.95, lk=0.5, hk=1.1, fk=1.0, bend={'spine': 3, 'chest': 8, 'head': -8}, fingers=3, toes=0, waist=0.95, hump=0.3); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('draenei', 'Auchenai'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.28, at=(0, -0.06, 0.16), brow=0.7, jaw=1.25, eye=(0.026, 0.01, 0.014), nose=1.15); hp = m.hp
     # the brow's plate, rising to two horns; feelers with their rings; long ears
     m.ball(hp(0, -0.06, 0.115), (0.158, 0.13, 0.12), BONE, 'head', rot((1, 0, 0), 0.35), 0.5); [tg(hp(0.03 * k, -0.17 + 0.02 * abs(k), 0.09), (0.15 * k, 0.35, 1), 0.17, 0.028, BONE, bend=V((0, 1, 0.3)), bendk=0.6, rings=5) for k in (-1, 0, 1)]
@@ -143,7 +145,7 @@ def wretched():
 
 @form
 def durnholde():
-    m = Man(KK, OUT, 'Durnholde', leg=2.4, sh=0.31, arm=1.32, w=0.96, ak=0.9, lk=0.84, hk=0.95, fk=1.0, toes=0, waist=0.95, fingers=0); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Durnholde', 'knight', 'human', dye=dict(hair=(rgb(44, 24, 12), rgb(150, 96, 56)))); m.w_ = 1.0; tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.12, at=(0, -0.03, 0.21), brow=0.6, jaw=1.2, eye=(0.017, 0.008, 0.011)); hp = m.hp; m.ball(hp(0, 0.03, 0.085), (0.145, 0.158, 0.15), HAIR, 'head', g=0.3, seg=16, rings=10)
     for k in range(13): a = 0.95 + (math.tau - 1.9) * k / 12; tg(hp(0.105 * math.sin(a), 0.03 - 0.1 * math.cos(a), 0.13), (0.3 * math.sin(a), 0.1 - 0.2 * math.cos(a), -0.7), 0.29, 0.06, HAIR, part=m.hair, bend=V((0, 0, -1)), bendk=1.2, **fit(0, 0))
     for k in range(6): u = (k - 2.5) / 2.5; tg(hp(0.05 * u, -0.1, 0.16), (0.9 * u, -0.25, 0.1), 0.18, 0.05, HAIR, part=m.hair, bend=V((0, 0, -1)), bendk=1.4, rings=6)
@@ -234,10 +236,10 @@ def flap(m, idle=5, run=12, hit=16, chop=24, fall=48):
     O.key('1H_Melee_Attack_Chop', lambda t: {f'wing.{x}': ((0, 1, 0), -s * chop * O.S(min(1, t * 1.2), 0.5)) for s, x in SIDES}); O.key('Death_A', lambda t: {f'wing.{x}': ((0, 1, 0), s * fall * float(ss(0.1, 0.8, t))) for s, x in SIDES})
 
 
-def doomguard_(name, boss=None, coat=None, leg=2.3, head=1.32, wrist=(0.62, 0.5, 1.0), web=None, root=(0.02, 0.06, -0.5), gem=True, tall=True):      # boss: what he holds in the blade's place; coat: his own colours over these; wrist, web, root: where his wings bend and end; gem: the stone in his breast; tall: the two horns between the great ones (oldterrors.py)
+def doomguard_(name, boss=None, coat=None, head=1.32, wrist=(0.62, 0.5, 1.0), web=None, root=(0.02, 0.06, -0.5), gem=True, tall=True):      # boss: what he holds in the blade's place; coat: his own colours over these; wrist, web, root: where his wings bend and end; gem: the stone in his breast; tall: the two horns between the great ones (oldterrors.py)
     def bones(eb):
         for s, x in SIDES: c = eb['chest'].head.copy(); a = eb.new(f'wing.{x}'); a.head = c + V((0.1 * s, 0.22, 0.18)); a.tail = c + V((wrist[0] * s, wrist[1], wrist[2])); a.parent = eb['chest']
-    m = Man(KK, OUT, name, leg=leg, sh=0.4, arm=1.45, w=1.15, ak=1.05, lk=1.05, hk=1.15, fk=0.8, bend={'spine': 10, 'chest': 20, 'head': -26}, hump=0.9, wide=1.75, fingers=3, toes=0, waist=0.85, bones=bones, digi=0.9); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('doomguard', name, bones=bones); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     def sculpt(hb):
         hb(0, 0.03, 0.06, 0.15, 0.95, 1.05, 0.95); hb(0, -0.09, -0.05, 0.12, 1.15, 1.0, 0.9); hb(0, -0.17, -0.09, 0.085, 1.35, 0.95, 0.75); hb(0, -0.17, -0.0, 0.04, 1.2, 0.9, 1.0)
         for s in (1, -1): hb(0.065 * s, -0.13, 0.06, 0.045, 1.5, 0.9, 0.7, rot=rot((0, 1, 0), 0.35 * s)); hb(0.09 * s, -0.09, -0.03, 0.05)

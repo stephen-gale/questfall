@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { asset } from './asset';
 import { loadGltf, type Figure } from './models';
 import { figureHeights, paintFigure } from './paint';
+import { buildOf, skin } from './physique';
 import type { ClassId, GearSlot, SetTier } from '../engine/loot';
 
 /** What each tier's files are called after the class (SETS in loot.ts: by tier). */
@@ -44,7 +45,7 @@ function fetchSet(set: string, race?: string): Promise<void> {
       const mat = m.material as THREE.MeshStandardMaterial;
       mat.map = map; if (/_glow$/.test(mat.name)) mat.emissiveIntensity = GLOW;
     });
-    figureHeights(g.scene);
+    figureHeights(g.scene); skin(g.scene, buildOf(race, !/^(knight|paladin)/.test(set))); // (cut for KayKit's figure: drawn to its wearer's)
     sets.set(key, g.scene);
   });
   p.catch(() => { asked.delete(key); atlases.delete(set); }); // (offline or a bad fetch: asked for again the next time it's put on)

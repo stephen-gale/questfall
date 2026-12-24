@@ -28,6 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from outhalls import *
 from outhalls import curve_, blade_
 from herokit import Hero
+from kinds import stand
 FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 PLATE = 17       # (outhalls' own is fur's id: these wear both)
@@ -63,13 +64,9 @@ def rune(m, pts, bone, pid=GLOW, r=0.014): pipe(m, [V(p) for p in pts], lambda t
 def tuskface(m, k=1.0): pass
 
 
-def warrior(name, **q):
-    a = dict(leg=3.0, sh=0.35, arm=1.32, w=1.06, ak=1.04, lk=0.9, hk=1.12, fk=1.1, bend={'spine': 4, 'chest': 10, 'head': -12}, wide=1.25, waist=0.86, fingers=4, toes=4); a.update(q); return Man(KK, OUT, name, **a)
-
-
 @form
 def ymirjar():
-    m = warrior('Ymirjar', bend={'spine': 8, 'chest': 16, 'head': -20}); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('vrykul', 'Ymirjar'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.2, at=(0, -0.1, 0.12), brow=0.75, jaw=1.2, eye=(0.026, 0.01, 0.012), nose=1.2); hp = m.hp
     for k in range(15): a = -2.3 + 4.6 * k / 14; tg(hp(0.115 * math.sin(a), 0.03 + 0.11 * math.cos(a), 0.12 + 0.02 * (k % 2)), (0.4 * math.sin(a), 0.22 * math.cos(a), -0.7), 0.66 - 0.1 * (k % 3), 0.04, HAIR, part=m.hair, bend=V((0, 0, -1)), bendk=1.0, rings=8, sides=5, profile=lambda t: 1 - 0.55 * t)
     for s in (1, -1): rope(m, hp(0.05 * s, -0.16, -0.12), (0.12 * s, -0.35, -1), 0.5, 0.036); tg(hp(0.03 * s, -0.17, -0.05), (0.8 * s, -0.3, -0.6), 0.16, 0.03, HAIR, part=m.hair, bend=V((0, 0, -1)), bendk=0.9)
@@ -91,7 +88,7 @@ def ymirjar():
 
 @form
 def ymirjarseer():
-    m = warrior('Ymirjarseer', lk=0.5, bend={'spine': 2, 'chest': 6, 'head': -8}, w=1.04, waist=0.9); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('vrykul', 'Ymirjarseer'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.18, at=(0, -0.07, 0.15), brow=0.85, jaw=1.15, eye=(0.024, 0.009, 0.011), nose=1.15); hp = m.hp; crop(m, 13, 0.75, 0.062, 2.0, e=0.08, drop=1.9)
     for k in range(7): u = (k - 3) / 3; tg(hp(0.1 * u, -0.13 + 0.05 * u * u, -0.1 + 0.03 * abs(u)), (0.25 * u, -0.4, -1), 0.58 - 0.2 * abs(u), 0.055, HAIR, part=m.hair, bend=V((-0.5 * u, 0.25, -1)), bendk=0.7, rings=7, flat=0.75, profile=LOCK)
     for s in (1, -1): tg(hp(0.02 * s, -0.17, -0.055), (0.7 * s, -0.4, -0.7), 0.22, 0.035, HAIR, part=m.hair, bend=V((0, 0, -1)), bendk=1.0); rope(m, hp(0.12 * s, -0.03, 0.02), (0.25 * s, -0.25, -1), 0.6, 0.034)
@@ -144,7 +141,7 @@ def ironbody(m, sjon=False):
 
 @form
 def ironvrykul():
-    m = warrior('Ironvrykul', leg=3.2, w=1.1, ak=1.1, bend={'spine': 2, 'chest': 6, 'head': -8}, toes=0, waist=0.84)
+    m = stand('vrykul', 'Ironvrykul')
     hl = m.staff(-0.2, 0.14, 0.028, LEATHER); m.ball(hl(0, -0.22, 0), 0.045, WING, 'hand.r'); m.ball(hl(0, 0.16, 0), (0.13, 0.045, 0.05), WING, 'hand.r')
     m.blade(hl, [(-0.06, 0.1, 0.17), (-0.05, 0.17, 0.3), (0.05, 0.27, 0.55), (0.07, 0.3, 0.75), (0.0, 0.26, 1.0), (-0.12, 0.14, 1.2), (-0.26, -0.2, 1.38)], WING, th=0.035)
     ironbody(m)
