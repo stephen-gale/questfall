@@ -20,7 +20,7 @@ import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKin
 import { isRift, lookOf } from './engine/maps';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './engine/names';
 import { markName } from './engine/landmarks';
-import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/story';
+import { WARDEN, contactOf, giverOf, questStory, slayLine, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS } from './engine/guardians';
@@ -885,7 +885,7 @@ async function start() {
   // Quests: three givers in town, each with a quest on offer (!); taken ones are listed on the right (a grey ? over the
   // giver till done, then a gold ? to hand it in). Tap a giver to see theirs: Accept, or Complete Quest.
   /** What a quest asks, and how far along it is. */
-  const askLine = (q: QuestDef, g?: Giver) => q.id === 'trainer' ? `Visit your trainer at the ${CLASS_UI[profile.cls].trainer.name} in ${CITY_NAME}` : q.kind === 'collect' || q.kind === 'gather' ? `Collect ${q.need} ${q.items.toLowerCase()}` : q.kind === 'slay' ? `Slay ${q.need} ${q.items.split(' ')[0].toLowerCase()}`
+  const askLine = (q: QuestDef, g?: Giver) => q.id === 'trainer' ? `Visit your trainer at the ${CLASS_UI[profile.cls].trainer.name} in ${CITY_NAME}` : q.kind === 'collect' || q.kind === 'gather' ? `Collect ${q.need} ${q.items.toLowerCase()}` : q.kind === 'slay' ? slayLine(q)
     : q.kind === 'use' ? `${(q.ask ?? q.name).replace('{n}', String(q.need))}${q.tool ? ` with the ${q.tool.toLowerCase()}` : ''}`
     : q.kind === 'deliver' ? `Take the ${q.item.toLowerCase()} to ${deliverTo(g)}` : q.kind === 'explore' ? `Scout ${scoutOf(q)}` : q.outlaw ? `Bring ${q.item}` : `Defeat ${q.items.replace(/^The /, 'the ')}`;
   /** The landmark an Explore quest sends you to (once taken: its spot is by it), or "the place marked on your map". */

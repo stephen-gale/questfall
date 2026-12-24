@@ -10,6 +10,8 @@
 #   python scripts/blender/lm_farmstead.py <out dir>
 import sys, os, math
 sys.path.insert(0, os.path.dirname(__file__))
+import propkit
+import bmesh
 from propkit import Kit, Paint
 
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
@@ -142,9 +144,14 @@ def field(name, seed, crop):
     Westfall"): dusty tan soil in low ridges, the crop thin and patchy on it, everything muted so it sits under the fight."""
     k = Kit(name, seed=seed)
     S = 3.96
-    k.box((S, S, 0.05), (0, 0, 0.07), paint=F_SOIL)  # (lifted clear of the ground: the hills bend it less than the terrain mesh)
     rows = 6
-    # (No ridges: on the game's low sun they striped the ground; the rows show in the crop alone.)
+    # (One sheet of dark earth in low ridges, as WoW's Westfall has them, lifted clear of the ground: a flat pale one looked
+    # like floorboards, and ridges on a slab of their own bent over the hills differently from it.)
+    bm = bmesh.new(); h = S / 2 + 0.02; n = rows * 2
+    v = [[bm.verts.new((-h + 2 * h * j / 6, -h + 2 * h * i / n, k.r.uniform(0.2, 0.25) if i % 2 else 0.1)) for i in range(n + 1)] for j in range(7)]
+    for j in range(6):
+        for i in range(n): bm.faces.new((v[j][i], v[j + 1][i], v[j + 1][i + 1], v[j][i + 1]))
+    bm.normal_update(); k._add(bm, F_EARTH)
     def sparse(paint, r0, h0, keep, n=7, cone=True):
         for i in range(rows):
             y = -S / 2 + S / rows * (i + 0.5)
@@ -152,15 +159,15 @@ def field(name, seed, crop):
                 if k.r.random() > keep: continue
                 x = -S / 2 + S / n * (j + 0.5) + k.r.uniform(-0.15, 0.15)
                 r, h = r0 * k.r.uniform(0.7, 1.2), h0 * k.r.uniform(0.6, 1.2)
-                if cone: k.cyl(r, r * 0.25, h, (x, y + k.r.uniform(-0.05, 0.05), 0.11), rot=(k.r.uniform(-12, 12), k.r.uniform(-12, 12), 0), n=4, paint=paint)
-                else: k.cyl(r, r * 0.6, h, (x, y, 0.11), n=5, paint=paint)
+                if cone: k.cyl(r, r * 0.25, h, (x, y + k.r.uniform(-0.05, 0.05), 0.17), rot=(k.r.uniform(-12, 12), k.r.uniform(-12, 12), 0), n=4, paint=paint)
+                else: k.cyl(r, r * 0.6, h, (x, y, 0.17), n=5, paint=paint)
     if crop == 'wheat': sparse(F_STRAW, 0.13, 0.42, 0.55)       # (thin dry wheat, gaps in the rows)
     elif crop == 'furrow': sparse(F_STRAW, 0.08, 0.14, 0.15)    # (ploughed, a little stubble)
     elif crop == 'cabbage': sparse(F_SPROUT, 0.1, 0.14, 0.45, cone=False)  # (dull sprouts)
     elif crop == 'pumpkin':
         sparse(F_VINE, 0.12, 0.08, 0.5, cone=False)
         for x, y in ((-1.1, -0.95), (0.8, 0.35)):
-            k.ball(0.2, (x + k.r.uniform(-0.1, 0.1), y, 0.18), scale=(1.15, 1.1, 0.75), paint=F_PUMPKIN, sub=1)
+            k.ball(0.2, (x + k.r.uniform(-0.1, 0.1), y, 0.26), scale=(1.15, 1.1, 0.75), paint=F_PUMPKIN, sub=1)
     k.export(OUT)
 
 
@@ -198,8 +205,7 @@ def hay_stack():
 BALE = Paint('#a08a54', top='#bca468', dark=0.55, blotch=0.4, var='#8e7c48', freq=1.6)
 TWINE = Paint('#5a4630', dark=0.7, smooth=True)
 
-F_SOIL = Paint('#ac9670', top='#b29c76', dark=1.0, blotch=0.25, freq=0.8)
-F_RIDGE = Paint('#c8b28a', top='#d0ba90', dark=1.0, blotch=0.25)
+F_EARTH = Paint('#5c4428', top='#6e5432', dark=0.85, blotch=0.4)
 F_STRAW = Paint('#8e7c52', top='#a69462', dark=0.45, blotch=0.3, var='#7e7448')
 F_SPROUT = Paint('#5e6438', top='#6e7444', dark=0.45, blotch=0.3)
 F_VINE = Paint('#585a34', top='#666840', dark=0.45, blotch=0.3)
