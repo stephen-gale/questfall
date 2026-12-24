@@ -37,7 +37,7 @@ import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
 import { BuildingPortrait, Face, Faces, Portrait, TargetFace } from './ui/portrait';
 import { GearIcons } from './ui/gearIcons';
 import { allEarned, checkAchievements, formatTime, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
-import { bossesIn, bossLore, placeLore } from './ui/lore';
+import { bossesIn, bossLore, loreOpen, placeLore } from './ui/lore';
 import { ACHIEVEMENTS, ACHIEVEMENT_POINTS, CATEGORIES, REGIONS, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
 import { ROAD, riftSpot, roadReached, stepOf, stepOpen, stepsOpen, type Step } from './engine/rifts';
 import type { Input, Rift, State } from './engine/types';
@@ -1616,13 +1616,18 @@ async function start() {
   };
   /** A place's lore, then its bosses', each with his picture (the Lore Library's page for it, and the Meeting Stone's). */
   const loreOf = (k: WildKind) => `<p class="lore">${esc(placeLore(k))}</p>${bossesIn(k).map(b => `<div class="loreboss"><img src="${asset(`bosses/${b}.webp`)}" alt="" loading="lazy"><h3>${esc(ENEMY_NAMES[b])}</h3><p>${esc(bossLore(b))}</p></div>`).join('')}`;
+  /** Whether his lore's open yet, and if not what opens it. */
+  const canRead = (k: WildKind) => (isRift(k) && riftsAny()) || loreOpen(state.level, state.recent, k);
+  const stepLock = (at: number) => state.level < ROAD[at].level ? `Level ${ROAD[at].level}` : `Defeat ${BIOME_LABEL[ROAD[at - 1].zone]} first`;
+  const loreLock = (k: WildKind) => isRift(k) ? stepLock(ROAD.findIndex(st => st.zone === k)) : 'Not visited';
   /** The Lore Library (Steve 2026-12-24: "info about each zone, dungeon, boss. Accessible from the pause menu"): every place by region, in
-   *  the order you come to them; tap one to read about it. `at`: the place just read, to go back to where it's listed. */
+   *  the order you come to them; tap one to read about it, once it's unlocked (`loreOpen`). `at`: the place just read, to go back to where it's listed. */
   const openLore = new Set<string>();
   const loreScreen = (at?: WildKind) => {
     statsBtn.classList.add('hidden');
-    show(`<h1>Lore Library</h1>${REGIONS.map(r => `<details class="achcat lorecat" data-region="${r.id}"${openLore.has(r.id) ? ' open' : ''}><summary><b>${esc(r.of.replace(/^the /, ''))}</b><span>${r.zones.length}</span></summary>
-      <div class="achlist">${(r.zones as WildKind[]).map(k => `<button class="loreplace" data-lore="${k}">${zoneIcon(k)}<b>${esc(BIOME_LABEL[k])}</b><span>Level ${ZONE_LEVEL[k]}</span></button>`).join('')}</div></details>`).join('')}
+    show(`<h1>Lore Library</h1>${REGIONS.map(r => `<details class="achcat lorecat" data-region="${r.id}"${openLore.has(r.id) ? ' open' : ''}><summary><b>${esc(r.of.replace(/^the /, ''))}</b><span>${(r.zones as WildKind[]).filter(canRead).length} / ${r.zones.length}</span></summary>
+      <div class="achlist">${(r.zones as WildKind[]).map(k => canRead(k) ? `<button class="loreplace" data-lore="${k}">${zoneIcon(k)}<b>${esc(BIOME_LABEL[k])}</b><span>Level ${ZONE_LEVEL[k]}</span></button>`
+        : `<button class="loreplace shut" disabled>${zoneIcon(k)}<b>${esc(BIOME_LABEL[k])}<small>${esc(loreLock(k))}</small></b><i class="lock" aria-label="Locked"></i></button>`).join('')}</div></details>`).join('')}
       <button id="back">Back</button>`, true);
     overlay.querySelectorAll<HTMLDetailsElement>('.lorecat').forEach(d => d.addEventListener('toggle', () => { if (d.open) openLore.add(d.dataset.region!); else openLore.delete(d.dataset.region!); }));
     overlay.querySelectorAll<HTMLElement>('[data-lore]').forEach(el => el.addEventListener('click', () => { sfx.pick(); lorePage(el.dataset.lore as WildKind); }));
@@ -1829,21 +1834,21 @@ async function start() {
       const st = ROAD[at], set = st.set, ok = open(st), one = face === 'dungeon', list = q('.list');
       q('.tens').hidden = face === 'all'; q('.which b').textContent = BIOME_LABEL[st.zone]; q('.which span').textContent = under(st);
       questCard.querySelectorAll<HTMLButtonElement>('[data-page]').forEach(b => { b.disabled = !ROAD[at + +b.dataset.page!]; });
-      q('.art').hidden = q('.tolore').hidden = !one; q('.art').classList.toggle('low', !ok);
+      q('.art').hidden = !one; q('.tolore').hidden = !one || !canRead(st.zone); q('.art').classList.toggle('low', !ok);
       q('.art').innerHTML = `<span class="zone">${zoneIcon(st.zone)}</span>${done.includes(st.id) ? tick : ''}`;
       const got = set === null ? null : setGot(set);
       q('.setline').hidden = !got || face === 'all' || face === 'lore'; q('.setline').innerHTML = got ? `${got.name}<span>${got.n}</span>` : '';
       // His tokens of the set, and what they buy (Steve 2026-12-24: "Trade X tokens for a set piece. So always progressing").
       const has = state.recent.tokens?.[set ?? -1] ?? 0, price = RIFT_LOOT.price, go = q<HTMLButtonElement>('.go');
       q('.tokens').hidden = set === null || face === 'all' || face === 'lore'; q('.tokens span').innerHTML = `${TOKEN}Tokens <b>${has} / ${price}</b>`; q('.tokens button').textContent = one ? 'Set pieces' : 'Back';
-      go.hidden = !one; go.disabled = !ok; go.textContent = ok ? 'Enter' : state.level < st.level ? `Level ${st.level}` : `Defeat ${BIOME_LABEL[ROAD[at - 1].zone]} first`;
+      go.hidden = !one; go.disabled = !ok; go.textContent = ok ? 'Enter' : stepLock(at);
       q('.all').hidden = face === 'pieces'; q('.all').textContent = one ? 'All dungeons' : 'Back';
       list.hidden = one; list.scrollTop = 0; list.innerHTML = '';
       if (face === 'all') {
         list.innerHTML = `<div class="zones">${ROAD.map((o, i) => `<button class="zone${open(o) ? '' : ' low'}" data-at="${i}">${zoneIcon(o.zone)}<span class="zt"><b>${esc(BIOME_LABEL[o.zone])}</b><span>${under(o)}</span></span>${done.includes(o.id) ? tick : ''}</button>`).join('')}</div>`;
         for (const b of list.querySelectorAll<HTMLElement>('[data-at]')) b.addEventListener('click', () => { at = +b.dataset.at!; face = 'dungeon'; show(); });
         requestAnimationFrame(() => list.querySelector(`[data-at="${at}"]`)?.scrollIntoView({ block: 'center' }));
-      } else if (face === 'lore') list.innerHTML = loreOf(st.zone);
+      } else if (face === 'lore') list.innerHTML = canRead(st.zone) ? loreOf(st.zone) : `<p class="loreshut"><i class="lock" aria-label="Locked"></i>${esc(stepLock(at))}</p>`;
       else if (face === 'pieces' && set !== null) {
         const kinds = Object.keys(SETS[set][profile.cls].pieces) as ItemKind[], full = profile.bag.length >= bagSize(profile);
         list.innerHTML = `<div class="rewards">${kinds.map(k => { const it = epicItem(profile.cls, k, 0, set); return `<button class="rw" data-piece="${k}" aria-label="${esc(it.name)}">${itemIcon(it, 38)}${gotPiece(k, set) ? '<i class="up">✓</i>' : ''}</button>`; }).join('')}</div><div class="rwinfo"></div><div class="foot"><button class="ok trade" disabled>${full ? 'Bag full' : `Trade ${price} tokens`}</button></div>`;
