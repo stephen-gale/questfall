@@ -309,6 +309,9 @@ export function outlineFor(cam: THREE.PerspectiveCamera, cssHeight: number) {
   const px = 2 * Math.tan(cam.fov * Math.PI / 360) / Math.max(1, cssHeight);
   OUTLINE_W.value = STANDOUT.outline * px; AIM_W.value = AIM.width * px;
 }
+/** A live build doesn't ask the graphics chip whether each new shader came out well: the asking makes the game stand still
+ *  until it's built, where otherwise the chip builds it alongside. */
+export const quickShaders = (r: THREE.WebGLRenderer) => { r.debug.checkShaderErrors = !import.meta.env.PROD; };
 /** A shell over each part of a figure that `wanted` lets through (sharing its geometry and bones). */
 function shells(body: THREE.Object3D, mat: THREE.Material, wanted: (m: THREE.Mesh, mats: THREE.Material[]) => boolean) {
   const add: [THREE.Object3D, THREE.Mesh][] = [];

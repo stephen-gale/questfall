@@ -276,12 +276,21 @@ export function figureHeights(scene: THREE.Object3D) {
   let lo = Infinity, hi = -Infinity;
   const all = meshes.map(m => {
     const pos = m.geometry.getAttribute('position'), out = new Float32Array(pos.count * 3);
+    // (A skinned part's points are placed by its bones: the KayKit figures' head, body and limbs are each their own. Each
+    // bone's whole move worked out once, not again for every point: a hero has 100,000 of them.)
     const skinned = (m as THREE.SkinnedMesh).isSkinnedMesh ? m as THREE.SkinnedMesh : null;
-    skinned?.skeleton.update();
+    const moves = skinned?.skeleton.bones.map((bone, n) => new THREE.Matrix4().multiplyMatrices(m.matrixWorld, skinned.bindMatrixInverse).multiply(bone.matrixWorld).multiply(skinned.skeleton.boneInverses[n]).multiply(skinned.bindMatrix).elements);
+    const si = m.geometry.getAttribute('skinIndex'), sw = m.geometry.getAttribute('skinWeight');
     for (let k = 0; k < pos.count; k++) {
-      // (A skinned part's points are placed by its bones: the KayKit figures' head, body and limbs are each their own.)
-      if (skinned) skinned.getVertexPosition(k, p); else p.fromBufferAttribute(pos, k);
-      p.applyMatrix4(m.matrixWorld); out.set([p.x, p.y, p.z], k * 3); lo = Math.min(lo, p.y); hi = Math.max(hi, p.y);
+      p.fromBufferAttribute(pos, k);
+      if (moves) {
+        const { x, y, z } = p; p.set(0, 0, 0);
+        for (let c = 0; c < 4; c++) {
+          const w = sw.getComponent(k, c), e = w && moves[si.getComponent(k, c)];
+          if (e) { p.x += w * (e[0] * x + e[4] * y + e[8] * z + e[12]); p.y += w * (e[1] * x + e[5] * y + e[9] * z + e[13]); p.z += w * (e[2] * x + e[6] * y + e[10] * z + e[14]); }
+        }
+      } else p.applyMatrix4(m.matrixWorld);
+      out[k * 3] = p.x; out[k * 3 + 1] = p.y; out[k * 3 + 2] = p.z; lo = Math.min(lo, p.y); hi = Math.max(hi, p.y);
     }
     return out;
   });

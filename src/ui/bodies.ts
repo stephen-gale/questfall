@@ -38,6 +38,26 @@ const sameLook = (a: THREE.MeshStandardMaterial, b: THREE.MeshStandardMaterial) 
   || a.type === b.type && a.name === b.name && a.map === b.map && a.color.equals(b.color) && a.emissive?.getHex() === b.emissive?.getHex() && a.emissiveMap === b.emissiveMap
   && a.transparent === b.transparent && a.opacity === b.opacity && a.side === b.side && a.vertexColors === b.vertexColors && a.customProgramCacheKey() === b.customProgramCacheKey();
 
+/** A loaded mob's parts of one material and the same bones joined into one, for good: a goblin came in 16 and a pack of
+ *  them took over 700 draws a frame (2026-12-24). */
+export function joinParts(scene: THREE.Object3D) {
+  scene.updateMatrixWorld(true);
+  const groups: { m: THREE.SkinnedMesh; by: THREE.Matrix4 }[][] = [];
+  scene.traverseVisible(o => {
+    const m = o as THREE.SkinnedMesh;
+    if (!m.isSkinnedMesh || Array.isArray(m.material) || m.children.length || Object.keys(m.geometry.morphAttributes).length) return;
+    let by: THREE.Matrix4 | null = null;
+    const g = groups.find(([a]) => a.m.material === m.material && a.m.parent === m.parent && a.m.matrix.equals(m.matrix) && sameParts(a.m.geometry, m.geometry) && (by = between(a.m, m)));
+    if (g) g.push({ m, by: by! }); else groups.push([{ m, by: new THREE.Matrix4() }]);
+  });
+  for (const g of groups) {
+    const geo = g.length > 1 && mergeGeometries(g.map(o => plain(o.m.geometry, o.by)));
+    if (!geo) continue;
+    g[0].m.geometry = geo;
+    for (const o of g.slice(1)) o.m.removeFromParent();
+  }
+}
+
 /** Lay a figure to rest as it's posed now: its skinned parts of one look joined into one draw, no shadow cast, and its
  *  bones worked out for the last time. */
 export function rest(root: THREE.Object3D) {

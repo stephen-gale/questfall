@@ -35,6 +35,12 @@ function assetHashes(): Plugin {
 
 export default defineConfig({
   base: './',
+  // three.js and the big tables that seldom change in files of their own, so a new version leaves them in the phone's cache.
+  build: { rolldownOptions: { output: { codeSplitting: { groups: [
+    { name: 'three', test: /node_modules[\\/]three/ },
+    { name: 'maps', test: /src[\\/]engine[\\/]maps[\\/](data|raids|northrend|outland|zones)/ },
+    { name: 'lore', test: /src[\\/]ui[\\/]lore[\\/]/ },
+  ] } } } },
   define: { __BUILT_AT__: JSON.stringify(BUILT_AT) },
   // version.txt: this build's time, so a game left open in the background can tell a newer one has been deployed.
   plugins: [assetHashes(), { name: 'version', apply: 'build', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.txt', source: BUILT_AT }); } }],

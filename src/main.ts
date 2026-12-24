@@ -50,11 +50,11 @@ import { hintDue, keepHints, loadHints, type HintId } from './ui/hints';
 import { SLOTS_HELD, loadoutOf, setFor, suggested, withSkill, type Loadout } from './ui/loadout';
 import { LOCAL_NAMES } from './ui/localNames';
 import { IDENTITY, SKILLS, skillOf, type GroundDef, type Skill } from './engine/skills';
-import { KODO_COATS, figureOf, loadModels, type ModelKey } from './ui/models';
+import { figureOf, loadModels, requestAhead, type ModelKey } from './ui/models';
 import { randomName } from './ui/famousNames';
 import { FACTIONS, HORDE_OPEN, RACE_BLURB, RACE_NAMES, factionOf, raceOf, racesFor, type Faction, type RaceId } from './ui/races';
 import { rankName, rivalName, RIVALS, typeOfRival, type Rival } from './engine/rivals';
-import { View, shapeOf, LOOT_COLOURS, coatOf, enemyFigure, enemyModel, enemyReady, idleClip, questMob } from './ui/view';
+import { View, shapeOf, LOOT_COLOURS, coatOf, enemyFigure, enemyModel, enemyReady, idleClip, mobModels, questMob, setFlight } from './ui/view';
 import { LIGHT, setNight } from './ui/light';
 import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStandout, saveGfx, type Gfx } from './ui/gfx';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
@@ -281,16 +281,16 @@ async function start() {
   const me = loadProfile(), hero = figureOf(me.cls, raceOf(me));
   const heroes = [hero, ...characters().map(r => figureOf(r.cls, r.race))]; // (every character's, for the character select's dais)
   // Only what's needed to start is waited for: the heroes, and the mobs about him where he left off (and the Druid's
-  // beasts, the pet); the rest come in the background (models.ts loadModels).
-  const run = loadRun(), here = run ? [...run.state.enemies.map(e => e.type), ...zone(run.state.worldSeed).camps.flatMap(c => c.enemies)] : [];
-  const need = [...new Set(here)].map(t => enemyModel(t)[0]);
-  if (here.includes('kodo')) need.push(...KODO_COATS);
+  // beasts, the pet); the rest of the zone's mobs come once he's in (View.stock).
+  const run = loadRun(), wakeAt = run ? run.state.worldSeed : me.townSeed ? zoneSeed(me.townSeed, 'town') : WORLD_SEED;
+  if (run) setFlight(zoneKind(wakeAt)); // (the coats his zone's mobs wear)
+  const need = run ? run.state.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), e.rare)[0]) : [];
   if (me.cls === 'druid') need.push('bear', 'tiger');
   if (run?.state.pet) need.push(PET_FAMILIES[run.state.pet.family].model as ModelKey);
   await loadModels(import.meta.env.BASE_URL, (d, t) => { $('load').style.width = `${d / t * 100}%`; }, [...new Set(heroes)], need); // (the heroes' races' models, if not Human's)
 
-  const view = new View(canvas, $('pops'), WORLD_SEED);
-  view.setClass(me.cls, raceOf(me)); // (the Knight, the Archer or the Mage, as their race)
+  if (run) requestAhead(mobModels(zone(wakeAt)));
+  const view = new View(canvas, $('pops'), wakeAt, me.cls, raceOf(me)); // (the zone he'll wake in, so it's built only once)
   const minimap = new MiniMap($('minimap') as HTMLCanvasElement), subzone = $('subzone');
   /** "Auto saving" under the place name, for SAVING.shown ms after each save that's shown (a save itself is instant). */
   let savingTimer = 0;

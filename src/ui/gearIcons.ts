@@ -4,6 +4,7 @@
 // only that piece shown, close up, by one small renderer of their own: its main colour from the piece's lower part,
 // the trim's from its top (a boot's cuff, a glove's). Redrawn each time his gear changes (and while textures load).
 import * as THREE from 'three';
+import { quickShaders } from './gfx';
 import { asset } from './asset';
 import { dress } from './gearLook';
 import { freeFigure, makeFigure, loop, type ModelKey } from './models';
@@ -52,7 +53,7 @@ export class GearIcons {
 
   constructor(private out: Record<GearIconKind, HTMLCanvasElement>) {
     this.gl.width = this.gl.height = S;
-    try { this.renderer = new THREE.WebGLRenderer({ canvas: this.gl, antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch { return; }
+    try { this.renderer = new THREE.WebGLRenderer({ canvas: this.gl, antialias: true, alpha: true, preserveDrawingBuffer: true }); quickShaders(this.renderer); } catch { return; }
     this.renderer.outputColorSpace = THREE.SRGBColorSpace; this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.55;
     this.renderer.clippingPlanes = [this.clip];
     // The ability icons' light: warm from the top, cool from under and behind.

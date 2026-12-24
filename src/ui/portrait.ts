@@ -4,6 +4,7 @@ import type { ClassId, GearSlot, Item, Style } from '../engine/loot';
 // background), made when the Character screen opens and thrown away when it closes. The game isn't drawing then, so a
 // second small renderer costs little.
 import * as THREE from 'three';
+import { quickShaders } from './gfx';
 import { loop, freeFigure, makeFigure, type ModelKey } from './models';
 import { propGroup } from './world';
 
@@ -34,7 +35,7 @@ export class Portrait {
   private last = performance.now();
 
   constructor(canvas: HTMLCanvasElement, key: ModelKey = 'knight', worn: Partial<Record<GearSlot, Item>> = {}, style: Style = 'shield', cls?: ClassId) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); quickShaders(this.renderer);
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -115,7 +116,7 @@ export class Face {
     // (A WebGL canvas shown as it is: copying it into a 2D one read it back from the GPU, stalling the game's frame.)
     this.gl = document.createElement('canvas'); this.gl.width = this.gl.height = 128;
     out.replaceWith(this.gl); this.gl.id = out.id;
-    try { this.renderer = new THREE.WebGLRenderer({ canvas: this.gl, antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch { return; }
+    try { this.renderer = new THREE.WebGLRenderer({ canvas: this.gl, antialias: true, alpha: true, preserveDrawingBuffer: true }); quickShaders(this.renderer); } catch { return; }
     this.gl.addEventListener('webglcontextrestored', () => { this.left = 2; }); // (drawn again after the phone drops it)
     this.renderer.outputColorSpace = THREE.SRGBColorSpace; this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.25;
     this.scene.add(new THREE.HemisphereLight(0xc8d4e8, 0x2a2016, 1.3));
@@ -155,7 +156,7 @@ export class Faces {
   private timer = 0;
 
   constructor(size: number) {
-    try { this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch { return; }
+    try { this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); quickShaders(this.renderer); } catch { return; }
     this.renderer.setSize(size, size, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace; this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.25;
     this.scene.add(new THREE.HemisphereLight(0xc8d4e8, 0x2a2016, 1.3));
@@ -221,7 +222,7 @@ export class TargetFace {
   constructor(out: HTMLCanvasElement) {
     this.gl.width = this.gl.height = 112;
     out.replaceWith(this.gl); this.gl.id = out.id; // (shown as it is: copying it into a 2D canvas read it back from the GPU, stalling the game's frame)
-    try { this.renderer = new THREE.WebGLRenderer({ canvas: this.gl, antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch { return; }
+    try { this.renderer = new THREE.WebGLRenderer({ canvas: this.gl, antialias: true, alpha: true, preserveDrawingBuffer: true }); quickShaders(this.renderer); } catch { return; }
     this.gl.addEventListener('webglcontextrestored', () => { this.left = 2; }); // (drawn again after the phone drops it)
     this.renderer.outputColorSpace = THREE.SRGBColorSpace; this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.2;
     this.scene.add(new THREE.HemisphereLight(0xc8d4e8, 0x2a2016, 1.4));
@@ -274,7 +275,7 @@ export class BuildingPortrait {
   private gone = false;
 
   constructor(canvas: HTMLCanvasElement, b: { kind: string; scale: number; sy?: number }) {
-    try { this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { return; }
+    try { this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); quickShaders(this.renderer); } catch { return; }
     const r = this.renderer;
     r.setPixelRatio(Math.min(devicePixelRatio, 2));
     r.outputColorSpace = THREE.SRGBColorSpace;
