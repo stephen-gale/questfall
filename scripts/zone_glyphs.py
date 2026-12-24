@@ -74,6 +74,22 @@ ZONES = {
   'bladesedge': 'delapouite/ogre',
   'netherstorm': 'lorc/rolling-energy',
   'shadowmoon': 'lorc/volcano',
+  'ramparts': 'lorc/castle',
+  'bloodfurnace': 'delapouite/furnace',
+  'shatteredhalls': 'lorc/spiked-armor',
+  'slavepens': 'lorc/manacles',
+  'underbog': 'lorc/spotted-mushroom',
+  'steamvault': 'delapouite/valve',
+  'manatombs': 'lorc/crystal-growth',
+  'auchenai': 'lorc/coffin',
+  'sethekk': 'lorc/bird-mask',
+  'shadowlab': 'lorc/sonic-shout',
+  'oldhillsbrad': 'lorc/hourglass',
+  'blackmorass': 'lorc/time-trap',
+  'mechanar': 'lorc/gears',
+  'botanica': 'lorc/vine-flower',
+  'arcatraz': 'delapouite/prisoner',
+  'magisters': 'lorc/sunrise',
 }
 
 def absolute(d):

@@ -182,7 +182,8 @@ export function enemyFigure(type: EnemyType, coat = 0, rival?: Rival, level = 1,
 /** Which coat an enemy wears, where its kind comes in several (the kodo herds: KODO_COATS): by its camp and its place
  *  in it. A herd's kodos stand in camps side by side, numbered in turn, so stepping 5 of the 6 coats a camp gives each of
  *  them a different one. */
-export const coatOf = (e: Enemy) => e.rival ? RIVAL_RACES.indexOf(e.rival.race) : e.type === 'kodo' ? (e.camp * 5 + (e.slot ?? e.id)) % KODO_COATS.length : DRAGONSPAWN.has(e.type) ? COLOURS.indexOf(flight) : ZONE_COATS[e.type]?.in[coatZone] ?? 0;
+export const coatOf = (e: Enemy) => e.rival ? RIVAL_RACES.indexOf(e.rival.race) : e.type === 'kodo' ? (e.camp * 5 + (e.slot ?? e.id)) % KODO_COATS.length : DRAGONSPAWN.has(e.type) ? COLOURS.indexOf(flight) : zoneCoat(e.type, e.id);
+const zoneCoat = (t: EnemyType, id: number) => { const c = ZONE_COATS[t]?.in[coatZone] ?? 0; return Array.isArray(c) ? c[id % c.length] : c; };
 /** Whose voice it has: a rival's, his people's (voices.ts). */
 export const voiceOf = (e: Enemy) => e.rival ? `rival_${e.rival.race}` : e.type;
 /** The shape an enemy is drawn in: a rival Druid fights as a bear, and falls as himself. */
@@ -191,7 +192,7 @@ export const shapeOf = (e: Enemy): EnemyType => e.type === 'rivaldruid' && e.sta
 const DRAGONSPAWN = new Set<EnemyType>(['dragonspawn', 'wyrmkin', 'scalebane']), COLOURS: Flight[] = ['green', 'red', 'blue', 'black'];
 let flight: Flight = 'green';
 /** The kinds that wear one coat a zone, as WoW's: the first is the model's own, worn wherever `in` names no other. */
-const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<string, number> }>> = {
+const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<string, number | number[]> }>> = { // (a list: several at once, by their number)
   // The spiders, each zone's in its own WoW colours (the first: the lime ones of Teldrassil and Stonetalon, the Night Web, the Sand Skitterers).
   spiderlurker: { coats: ['lurker_lime', 'lurker_grey', 'lurker_orange', 'lurker_red', 'rarebonespider'], in: { moonwood: 1, moonglade: 1, arathi: 1, redridge: 2, dustwallow: 2, lochmodan: 3, silverpine: 3, cove: 3, icecrown: 4 } }, // (Icecrown's Bone Spiders)
   spider: { coats: ['spider', 'spider_pale', 'spider_amber', 'spider_green', 'spider_glass', 'spider_ember'], in: { hinterlands: 1, deadwind: 1, plague: 1, wetlands: 2, silithus: 2, dustwallow: 3, searinggorge: 4, lowerblackrock: 4, zuldrak: 5 } },
@@ -206,6 +207,12 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   bloodelf: { coats: ['bloodelf', 'bloodelf_green'], in: { shadowmoon: 1 } }, // (the Eclipsion)
   bloodelfcaster: { coats: ['bloodelfcaster', 'bloodelfcaster_green'], in: { shadowmoon: 1 } }, // (the Eclipsion)
   netherdrake: { coats: ['netherdrake', 'netherdrake_black'], in: { shadowmoon: 1 } }, // (the Netherwing)
+  // Outland's dungeons': the Greater Bogstrocks; the Arcatraxx's Sentinels and the Sunblade's; the watchers; the frayers' three; the Nightmares.
+  bogstrok: { coats: ['bogstrok', 'bogstrok_red'], in: { slavepens: [0, 0, 1] } },
+  tempestgolem: { coats: ['tempestgolem', 'tempestgolem_orange', 'tempestgolem_green'], in: { arcatraz: 1, magisters: 2 } },
+  deathwatcher: { coats: ['deathwatcher', 'deathwatcher_violet', 'deathwatcher_tan'], in: { auchenai: 1, arcatraz: 2 } },
+  frayer: { coats: ['frayer', 'frayer_white', 'frayer_gold'], in: { botanica: [0, 1, 2] } },
+  proteanhorror: { coats: ['proteanhorror', 'proteanhorror_black'], in: { arcatraz: [0, 0, 1] } },
   borer: { coats: ['borer', 'borer_red', 'borer_teal', 'borer_green'], in: { ragefire: 1, sunkentemple: 2, desolace: 3 } }, // (Earthborers, Murk Worms, Rock Borers)
   threshadon: { coats: ['threshadon', 'threshadon_murk', 'threshadon_green'], in: { dustwallow: 1, lochmodan: 2 } }, // (the Murk Threshers, the Loch's)
   scarab: { coats: ['scarab', 'scarab_spire'], in: { lowerblackrock: 1 } }, // (the Spire Scarabs)
@@ -244,6 +251,23 @@ const lightOf = (seed: number): DungeonKind => { const z = zone(seed); return z.
 
 type Ways = { idle: string; run: string; hurt: string; stun: string; death: string; spawn?: string; walk?: string; runScale: number };
 const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType>, Ways> = {
+  auchenai: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
+  auchenaipriest: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
+  wretched: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
+  durnholde: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.95 },
+  shivarra: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
+  doomguard: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.8 },
+  tempestgolem: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.75 },
+  bogstrok: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
+  boglurker: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.8 },
+  fenray: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.9 },
+  underbat: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
+  frayer: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.9 },
+  proteanhorror: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.95 },
+  deathwatcher: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 },
+  warhound: { idle: 'Idle', run: 'Gallop', walk: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.95 },
+  infinite: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
+  infinitecaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   frostwyrm: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.55 },
   stormrevenant: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   stonerevenant: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.8 },

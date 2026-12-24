@@ -335,6 +335,17 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Blade and Switch | collect | 8 runeblade shards | Acheris Death Knights (%s) | 60% | 260 |
   | Round the Bend | collect | 6 frosthorn horns | Frosthorn Rams (%s) | 70% | 260 |
   | Feather in Your Cap | collect | 10 eagle feathers | Highcrag Eagles (the Stormy Peaks, Grizzled Hills, Howling Fjords, Sholozar Basin, the Borean coast) | 60% | 260 |
+  | Grave Robbing, Robbed | collect | 8 auchenay prayer beads | Auchenay (%s) | 60% | 260 |
+  | Crystal Habit | collect | 10 wretched crystals | Wretched Prowlers (%s) | 60% | 260 |
+  | Under Lock and Key | collect | 6 durnhold cell keys | Durnhold Sentries (%s) | 60% | 260 |
+  | Sands of Time | collect | 8 pinches of black sand | Infinity dragonkin (%s) | 60% | 260 |
+  | Off the Leash | collect | 6 spiked collars | Shatterhand Warhounds (%s) | 70% | 260 |
+  | In a Pinch | collect | 6 bogstrock claws | Coilfang Bogstrocks (%s) | 60% | 260 |
+  | Pick of the Bunch | collect | 8 frayer petals | Tempest Frayers (%s) | 60% | 260 |
+  | Peace and Quiet | collect | 5 tempestforge cores | Tempestforge Peacekeepers (%s) | 60% | 260 |
+  | Say Aah | collect | 8 horror teeth | Proteous Horrors (%s) | 60% | 260 |
+  | Night Light | collect | 6 ray lanterns | Murkfen Rays (%s) | 60% | 260 |
+  | Blind Luck | collect | 8 underbat hoods | Blindhood Underbats (%s) | 60% | 260 |
   | Shell Company | collect | 5 giant scallop shells | Tidewrack Giants (Ferallas, Azhara, Tanaris) | 60% | 280 |
   | What the Swamp Keeps | collect | 7 bone charms | Mirebound Outcasts (Swamp of Sorrows) | 60% | 260 |
   | A Tall Order | collect | 5 giraffe tail tufts | the Barrens' Longshade Giraffes | 70% | 260 |
@@ -569,6 +580,12 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Heads You Lose | slay | slay 5 hydras | Mirewater Hydras | every kill | 200 |
   | Loose Weather | slay | slay 10 revenants | revenants | every kill | 200 |
   | Knight School | slay | slay 10 death knights | Acheris Death Knights | every kill | 200 |
+  | Quiet as the Grave | slay | slay 10 auchenay | Auchenay | every kill | 200 |
+  | Out of Their Misery | slay | slay 12 wretched | Wretched Prowlers | every kill | 200 |
+  | History Lesson | slay | slay 10 durnhold guards | Durnhold Sentries | every kill | 200 |
+  | A Stitch in Time | slay | slay 9 infinity dragonkin | Infinity dragonkin | every kill | 200 |
+  | Shell Shocked | slay | slay 10 bogstrocks | Coilfang Bogstrocks | every kill | 200 |
+  | Weeding | slay | slay 10 frayers | Tempest Frayers | every kill | 200 |
   | High Tide | slay | slay 5 sea giants | Tidewrack Giants | every kill | 220 |
   | No Way Home | slay | slay 10 outcasts | Mirebound Outcasts | every kill | 200 |
   | Heads Above | slay | slay 5 giraffes | the Barrens' Longshade Giraffes | every kill | 200 |
@@ -3222,6 +3239,23 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Frosthorn Ram | 190 | 14 | 0.95 s | 4 | The rams of the fjord and the peaks, as WoW's Frosthorns: white and shaggy, with violet ringed horns curled right round and out past the jaw. Leave them be and they'll do the same; a butt, 2 m |
 | Agam'arr War Boar | 210 | 15 | 0.95 s | 4 | The quillbacks' boars in Razorfen Kraul, as WoW's Agam'ar: rust-brown, a blue-black crest, steel strapped over brow, back and haunches. A hooking toss of the tusks, 1.8 m. Can't be interrupted |
 | Highcrag Eagle | 130 | 11 | 0.75 s | 3 | Northrend's eagles, in each zone's colours: cream (the Storm Peaks' Stormcrests), brown with a white head (Grizzly Hills' Imperial Eagles, Howling Fjord), dark brown (Sholazar's Goretalon Rocs), black with oil (Borean Tundra's hawks). Always in the air; a snap of the beak, 1.7 m |
+| Auchenay Vindicator | 230 | 17 | 0.95 s | 5 | The draenei who stayed with their dead and lost their wits, as WoW's Auchenai: a broad blue man on hooves, a horned plate for a brow, feelers for a beard, a brown and gold robe with a blue front, a mace alight. Doesn't flinch; a chop, 2.1 m |
+| Auchenay Soulpriest | 165 | 18 | 1.05 s | 5 | The crypts' priests, as WoW's: a slight blue woman with ram's horns in a sky-blue robe edged white, a crystal staff, shadow about one hand. Keep about 9 m away and throw shadow. Hitting them interrupts the cast |
+| Wretched Prowler | 130 | 12 | 0.7 s | 4 | Blood elves starved of magic, as WoW's Wretched: chalk pale, gaunt, bent nearly to the floor, black claws, green crystals through the skin. Quick and frail; a claw, 1.6 m |
+| Durnhold Sentry | 200 | 15 | 0.85 s | 4 | Blackmoore's garrison, as WoW's Durnholde guards: a steel breastplate over mail, blue shoulders, steel boots, red whiskers. A sword cut, 2 m |
+| Sixblade Shivarra | 330 | 20 | 1 s | 6 | The Legion's priestesses of war, as WoW's shivarra: tall, blue, six arms with a blade in each, a towering crown with green fire in it. Wide cuts; 2.6 m |
+| Unchained Devastator | 330 | 22 | 1.1 s | 6 | Winged captains of the Legion, as WoW's doomguards: blue-black, on hooves, dark plate edged with gold, a green stone on the breast. Hits hard and doesn't flinch; a chop, 2.7 m |
+| Tempestforge Peacekeeper | 340 | 21 | 1.2 s | 6 | The naaru's guardians turned to Kael'thas's work, as WoW's: plates of carved stone held in the air round a star, winged shoulders, crystal elbows; blue in the keeps, orange in the Arcatraxx, green at the Terraces. Slow and hard to knock about; a blow, 2.6 m |
+| Coilfang Bogstrock | 240 | 16 | 0.95 s | 5 | The pens' crab-men, as WoW's bogstrok: pointed legs, one claw as big as the rest of them, spiny shoulders, orange feelers. Hard shells; a pinch, 2.1 m |
+| Underbogs Lurker | 260 | 17 | 1.1 s | 5 | The bog on its feet, as WoW's Underbog Lurkers: a hunched heap of root and moss with fungus grown over it. Slow; a blow, 2.3 m |
+| Murkfen Ray | 180 | 14 | 0.85 s | 4 | Dark blue rays that walk on the tips of their long arms, as WoW's fen rays: a tall hollow back, a yellow light through the belly, a gaping mouth between two sickles, a whip of a tail. A bite, 1.9 m |
+| Blindhood Underbat | 150 | 12 | 0.75 s | 4 | Eyeless green flyers, as WoW's Underbats: a long neck curled over a hood of skin lit pink and orange from inside, thin arms, two dangling legs. Always in the air; a bite, 1.8 m |
+| Tempest Frayer | 190 | 15 | 0.95 s | 5 | An orchid on the move, as WoW's frayers: three broad speckled petals round a horned throat, two thorny arms, roots like claws. A lash, 2.1 m |
+| Proteous Horror | 200 | 15 | 0.85 s | 5 | What the prison was built to hold, as WoW's Protean Horrors: a legless trunk dragged on two strong arms, three tails behind, a head that's all mouth under a crest of horn. A bite, 1.9 m |
+| Deathwatch Gazer | 320 | 20 | 1.1 s | 6 | A head and nothing else, as big as a cart, as WoW's Death Watchers: slabs of shell over the brow, one great eye among small ones, a wide grin of long teeth, tentacles hanging. Green, violet and tan. A bite, 2.4 m |
+| Shatterhand Warhound | 200 | 14 | 0.75 s | 4 | The fel orcs' hounds, as WoW's Warhounds: black and shaggy, a mask and collar of spiked bone, a red saddle. A bite, 1.8 m |
+| Infinity Saboteur | 210 | 16 | 0.9 s | 5 | Dragonkin from the wrong end of time, as WoW's Infinite flight: the dragonspawn in black scale split by pale lightning, dark steel for its gold. A cut, 2.2 m |
+| Infinity Chronomancer | 165 | 17 | 1.05 s | 5 | The Infinite flight's casters: the hooded wyrmkin in the same black. Keep about 9 m away and throw shadow bolts. Hitting them interrupts the cast |
 | Tidewrack Giant | 700 | 31 | 1.4 s | 8 | The coasts' sea giants (Ferallas, Azhara, Tanaris), as WoW's Striders, an elite: blue-green and scaled, a long beard of kelp, finned ears, scallop shells for shoulder plates, an ochre sash hung with weed, a bronze-bound hammer. Hostile, unlike the mountain giants; same slow overhead blow, 2.8 m. Always alone, never a pack |
 | Mirebound Outcast | 175 | 14 | 0.95 s | 3 | The Swamp of Sorrows' broken people, as WoW's Lost Ones: stooping, pot-bellied and lavender, a long drooping face ending in feelers, lit yellow eyes under a leather hood with one horn, bandaged forearms, cloven feet, a spiked club brought down overhand |
 | Longshade Giraffe | 230 | 15 | 1.05 s | 4 | The Barrens' giraffes, as WoW's: patched orange on cream, white below the knee, two black horns swept back, a stiff mane down a neck as long as its legs; 4.3 m to the horns. Leaves you be till hit, then swings its head |
@@ -3405,6 +3439,22 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Grullok | 1800 | 35 | 1.45 s | 60 | Blade's Edge's guardian: **Bone Crunch**, **Hurl Boulder**, **Grow**, **Feed Me!**. Blows can't be interrupted |
 | Dimensias the All-Devouring | 1700 | 34 | 1.35 s | 60 | Netherstorms's guardian: **Shadow Spiral**, **Shadow Vault**, **Feed on Them**, **Devour**. Blows can't be interrupted |
 | The Doomstrider | 1950 | 37 | 1.6 s | 60 | Shadowmoon Vale's guardian: **Overrun**, **Earthquake**, **Chain Lightning**, **Crush Armour**. Blows can't be interrupted |
+| Vazrudan the Herald | 1650 | 33 | 1.25 s | 60 | Hellfire Rampart's guardian: **Fireball**, **Cone of Fire**, **Bellowing Roar**, **To the Ramparts**. Blows can't be interrupted |
+| Keli'dun the Breaker | 1450 | 29 | 1.1 s | 60 | The Blood Furnaces's guardian: **Shadow Bolt Volley**, **Burning Nova**, **Channelers**. Blows can't be interrupted |
+| Warchief Kargoth Bladefist | 1700 | 34 | 1.05 s | 60 | The Shattered Hall's guardian: **Blade Dance**, **Bladefist**, **Bloodlust**, **Shatterhands**. Blows can't be interrupted |
+| Quagmirrun | 1650 | 33 | 1.4 s | 60 | The Slave Pen's guardian: **Acid Spray**, **Uppercut**, **Poison Volley**. Blows can't be interrupted |
+| The Blackened Stalker | 1500 | 30 | 1.15 s | 60 | The Underbogs's guardian: **Chain Lightning**, **Static Charge**, **Spore Striders**. Blows can't be interrupted |
+| Warlord Kalithrash | 1650 | 33 | 1.15 s | 60 | The Steam Vault's guardian: **Head Crack**, **Impale**, **Warlord's Rage**, **Coilfang Guard**. Blows can't be interrupted |
+| Nexus-Prince Shaffer | 1450 | 29 | 1.1 s | 60 | The Mana-Tomb's guardian: **Frostbolt**, **Frost Nova**, **Ethereal Beacon**. Blows can't be interrupted |
+| Exarch Maladar | 1550 | 30 | 1.15 s | 60 | The Auchenay Crypts's guardian: **Ribbon of Souls**, **Soul Scream**, **Stolen Soul**, **Avatar of the Martyred**. Blows can't be interrupted |
+| Talon King Ikkis | 1450 | 29 | 1.1 s | 60 | The Sethekk Hall's guardian: **Arcane Explosion**, **Arcane Volley**, **Sethekk Guard**. Blows can't be interrupted |
+| Murmer | 1900 | 36 | 1.5 s | 60 | The Shadow Labyrinths's guardian: **Sonic Boom**, **Murmer's Touch**, **Resonance**. Blows can't be interrupted |
+| The Epoch Hunter | 1550 | 31 | 1.2 s | 60 | Olde Hillsbrad's guardian: **Sand Breath**, **Wing Buffet**, **Infinity Defilers**. Blows can't be interrupted |
+| Aeonis | 1750 | 34 | 1.4 s | 60 | The Black Mire's guardian: **Sand Breath**, **Cleave**, **Time Stop**, **Rift Keepers**. Blows can't be interrupted |
+| Pathalion the Calculator | 1450 | 29 | 1.05 s | 60 | The Mechanarr's guardian: **Arcane Torrent**, **Mana Tap**, **Arcane Bolt**, **Nether Wraiths**. Blows can't be interrupted |
+| Warpsplintered | 1700 | 34 | 1.45 s | 60 | The Botanicum's guardian: **War Stomp**, **Arcane Volley**, **Saplings**, **Drink the Saplings**. Blows can't be interrupted |
+| Harbinger Skyrisse | 1650 | 32 | 1.2 s | 60 | The Arcatraxx's guardian: **Mind Rend**, **Fear**, **Illusions**. Blows can't be interrupted |
+| Kael'thos Sunstrider | 1700 | 33 | 1.05 s | 60 | The Magisters' Terraces's guardian: **Pyroblast**, **Flame Strike**, **Gravity Lapse**, **Sunblade Guard**. Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
 | The Tyrant King | 1450 | 34 | 1.45 s | 60 | Un'Gora Crater's boss: the oldest devilsaur in the crater, a Tyrant Devilsaur drawn 6.2 m tall, a slow sweeping bite (4 m); two velociraptors rise with him. Can't be interrupted |

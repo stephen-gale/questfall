@@ -5,7 +5,7 @@ K=[
  # the Legion and its works
  (r'fel reaver','felreaver'),(r'mo.arg|cyber-rage|over-smith|doomsmith|deathforge (technician|guardian|smith)|furnace guard|cataclysm overseer','moarg'),(r'gan.arg|artifact seeker|doomforge|deathforge attendant','ganarg'),
  (r'wrathguard|wrath (herald|bringer|corruptor)|wrathbringer|felguard|terrorguard|terrormaster|anger guard|forge camp legionnaire|legionnaire|fel soldier|fel handler|illidari (taskmaster|agonizer|overseer|jailor|painlasher)|mageslayer','felguard'),
- (r'wrathwalker|abyssal|infernal|flamebringer','infernal'),(r'felblade|doomguard|dreadcaller|eredar|dread','dreadlord'),
+ (r'wrathwalker|abyssal|infernal|flamebringer','infernal'),(r'doomguard','doomguard'),(r'eredar','eredar'),(r'felblade|dreadcaller|dread','dreadlord'),
  (r'terrorfiend|fear fiend|flesh beast|horror|fiendling|terror','terrorfiend'),(r'felhound|wrath hound|netherhound|hound of culuthas|mana seeker','felhound'),
  (r'sister of|mistress|maiden|deathwhisperer|temptress','succubus'),(r'imp$|fel spark|fel sprite|scorch imp','imp'),(r'satyr|shadowhoof','satyr'),(r'demon hunter|shadowstalker|illidari (shocktrooper|ravager)','demonhunter'),
  (r'infernal warbringer|shadow council|cabal|kil.sorrow|deathforge summoner|razaani x','pactwarlock'),
@@ -22,11 +22,11 @@ K=[
  (r'(ethereal|ethereum|zaxxis|bash.ir|razaani|unbound|nexus).*(nethermancer|arcanist|nullifier|nexus|archon|researcher)','etherealcaster'),(r'ethereal|ethereum|zaxxis|bash.ir|razaani|ethereum','ethereal'),
  (r'(ango.rosh|boulderfist|warmaul|gordunni|bladespire|bloodmaul|boulder.mok|dullgrom).*(shaman|mage|mystic|warlock|souleater|elementalist|geomancer|battlemage)','ogremage'),(r'ango.rosh|boulderfist|warmaul|gordunni|bladespire (brute|crusher|enforcer|cook)|bloodmaul|boulder.mok|dullgrom|crippler','ogre'),
  (r'(bloodscale|darkcrest|coilskar|coilfang).*(siren|sorceress|enchantress|wavecaller|oracle|emissary)','nagacaster'),(r'bloodscale|darkcrest|coilskar (?!cobra)|coilfang','naga'),
- (r'twilight|cryomancer','duskdoomsayer'),(r'wyrmcult|felsworn','pactenforcer'),(r'auchenai|lost spirit|unliving|ghostly|apparition|spirit$(?<!earth spirit)(?<!lake spirit)|disembodied|severed|tormented|ancestor|vengeful draenei|kirin.var','apparition'),(r'skeleton|broken skel|husk|withered corpse','brute'),
+ (r'auchenai (death-speaker|doomsayer|soulpriest|necromancer)','auchenaipriest'),(r'auchenai','auchenai'),(r'twilight|cryomancer','duskdoomsayer'),(r'wyrmcult|felsworn','pactenforcer'),(r'auchenai|lost spirit|unliving|ghostly|apparition|spirit$(?<!earth spirit)(?<!lake spirit)|disembodied|severed|tormented|ancestor|vengeful draenei|kirin.var','apparition'),(r'skeleton|broken skel|husk|withered corpse','brute'),
  # beasts
  (r'ravager|lashtail|daggermaw|razorfang|thornfang|quillfang|gore-scythe|razorthorn|rip-blade|flayer x','ravager'),(r'helboar|felboar|shard-hide','helboar'),(r'sporebat','sporebat'),(r'eel$|frenzy','EEL'),
  (r'fungal giant|bog lord|withered giant|marsh lurker|sporelok','fungalgiant'),(r'marshfang|marsh walker x','ravager'),(r'fen strider|marsh walker|lagoon walker|bog strider|fenclaw|fen walker','marshstrider'),
- (r'umbraglow|bogflare|fenglow|marshlight|stinger|needler','silithidwasp'),(r'hydra','hydra'),(r'bogstrok','makrura'),(r'threshalisk','threshadon'),(r'stomper|trampler','marshstrider'),
+ (r'umbraglow|bogflare|fenglow|marshlight|stinger|needler','silithidwasp'),(r'hydra','hydra'),(r'bogstrok','bogstrok'),(r'threshalisk','threshadon'),(r'stomper|trampler','marshstrider'),
  (r'clefthoof','clefthoof'),(r'talbuk','talbuk'),(r'elekk','elekk'),(r'windroc|bonelasher|carrion|vulture|buzzard','windroc'),(r'kaliri|swooper|raven$','windroc'),
  (r'warp (stalker|hunter|chaser)|blackwind warp|ridgespine','warpstalker'),(r'phase hunter|phase wyrm|nether beast|mana snapper','manawyrm'),(r'nether ray|aether ray|netherskate|netherwing ray','netherray'),(r'nether drake|netherwing drake|fey drake|netherwing','netherdrake'),(r'swiftwing','felhound'),
  (r'dreadfang|widow|lurker','spiderlurker'),(r'teromoth|silkwing|moth','moth'),(r'scorpid|pincer','scorpid'),(r'basilisk|petrifier|chomper|devourer|gazer','basilisk'),(r'crust burster|burster|tunneler|tunneller','borer'),
@@ -46,12 +46,12 @@ def kind(n,c):
             return k
     return None
 # How they stand in till they're built: a kind of ours that isn't in the game yet falls to the nearest that is.
-UNTIL=dict(warhound='worg',bogstrok='makrura',fenray='netherray',underbat='bat',boglurker='bogbeast',auchenai='broken',auchenaipriest='brokenseer',tempestgolem='colossus',frayer='lasher',proteanhorror='ooze',deathwatcher='voidwraith',shivarra='succubus',doomguard='felguard',wretched='bloodelf',infinite='dragonspawn',durnholde='crusader') # (stand-ins till each is built)
+UNTIL={} # (a kind not in the game yet, and the nearest of ours that stands in for it)
 EXTRA={}
 WOW=dict(hellfire='Hellfire Peninsula',zangarmarsh='Zangarmarsh',terokkar='Terokkar Forest',nagrand='Nagrand',bladesedge="Blade's Edge Mountains",netherstorm='Netherstorm',shadowmoon='Shadowmoon Valley')
 # What each zone is known for, placed first: the spawn tables' crowds would else push out the thinly spread beasts.
-ICON=dict(hellfire=['felorc','felorccaster','helboar','ravager','felguard','voidwalker','ganarg','windroc','arakkoa','colossus'],zangarmarsh=['sporebat','fungalgiant','marshstrider','naga','nagacaster','lostone','ogre','hydra','silithidwasp','makrura'],
- terokkar=['arakkoa','arakkoamage','warpstalker','worg','spiderlurker','bloodelfcaster','ethereal','moth','windroc','apparition'],nagrand=['talbuk','clefthoof','elekk','windroc','ogre','broken','brokenseer','voidwalker','rockelemental','waterelemental','pactwarlock'],
+ICON=dict(hellfire=['felorc','felorccaster','helboar','ravager','felguard','voidwalker','ganarg','windroc','arakkoa','colossus'],zangarmarsh=['sporebat','fungalgiant','marshstrider','naga','nagacaster','lostone','ogre','hydra','silithidwasp','bogstrok'],
+ terokkar=['arakkoa','arakkoamage','warpstalker','worg','spiderlurker','bloodelfcaster','ethereal','moth','windroc','auchenai','apparition'],nagrand=['talbuk','clefthoof','elekk','windroc','ogre','broken','brokenseer','voidwalker','rockelemental','waterelemental','pactwarlock'],
  bladesedge=['ogre','ogremage','rockflayer','arakkoa','netherray','netherdrake','felguard','ravager','moth','terrorfiend'],netherstorm=['manawyrm','bloodelf','terrorfiend','bloodelfcaster','ethereal','warpstalker','felhound','voidwraith','netherray','lasher','arcaneelemental','ganarg'],
  shadowmoon=['felorc','bloodelf','helboar','demonhunter','naga','broken','brokenseer','netherdrake','orc','sailback','rockflayer','felguard','infernal'])
 # Where each guardian waits (map %): the reaver's round, the bog, Skettis's lake, the ogres' hill, Gruul's sons' valley, Manaforge Ultris's heights, the Black Temple's gate.

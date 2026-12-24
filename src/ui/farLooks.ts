@@ -25,6 +25,18 @@ export const FAR_LOOK: Partial<Record<ZoneKind, FarLook>> = {
   // Terokkar Forest: teal-green gloom under pale trees.
   terokkar: { floor: ['#1c2e24', '#46684f'], road: '#7a7c66', light: [0x3a625c, 46, 102, 1.6, 0xd4f0e4, 2.5, 0xf0f6dc],
     sky: { zenith: 0x4a7c84, cloud: 0xb8d8d0, glow: 0xd8f0d0, land: 0x24483f }, map: { open: '#4e8070', shut: '#1a3a30' } },
+  // Hellfire Citadel's ramparts: dark purple-brown stone in an orange and violet dusk.
+  ramparts: { floor: ['#2c1e22', '#5c4244'], road: '#84685e', light: [0x4a2836, 46, 104, 1.6, 0xf4d4cc, 2.4, 0xffc090],
+    sky: { zenith: 0x1a0c20, cloud: 0x5c2838, glow: 0xff8c50, stars: true, land: 0x40202a }, map: { open: '#84545a', shut: '#321a22' } },
+  // The Slave Pens: violet-grey rock round teal water.
+  slavepens: { floor: ['#26283a', '#565a72'], road: '#74788a', light: [0x1c2c48, 44, 96, 1.7, 0xccd8ff, 2.0, 0xd0e4f0],
+    sky: { zenith: 0x0c1424, cloud: 0x28405c, glow: 0x60b8c8, land: 0x142438 }, water: [0x3090a0, 0x14506c, 0x062838, 0x1c2234, 0.9, 0.3, 0.6], map: { open: '#646a8c', shut: '#1c2036' } },
+  // The Underbog: brown mud and dark green under the mushrooms' light.
+  underbog: { floor: ['#26241a', '#56553a'], road: '#7c7656', light: [0x24342c, 44, 96, 1.65, 0xe0ecd0, 2.1, 0xf0e8c4],
+    sky: { zenith: 0x0c1810, cloud: 0x30482c, glow: 0x90c890, land: 0x18281a }, water: [0x3c8c80, 0x1c4c4c, 0x08221c, 0x241f14, 0.9, 0.3, 0.7], map: { open: '#6c6a48', shut: '#24261a' } },
+  // The Black Morass: olive swamp under a heavy sky.
+  blackmorass: { floor: ['#26281a', '#53562f'], road: '#7a7250', light: [0x3c4a34, 46, 100, 1.55, 0xe4ecd0, 2.4, 0xf4ecc0],
+    sky: { zenith: 0x34442c, cloud: 0x74805c, glow: 0xb8c880, land: 0x28321e }, water: [0x4c7c50, 0x28482c, 0x0c1c0c, 0x242616, 0.9, 0.3, 0.8], map: { open: '#686c40', shut: '#23281a' } },
   // Netherstorm: violet rock breaking up in the Twisting Nether.
   netherstorm: { floor: ['#2c2638', '#6a5e80'], road: '#94889e', light: [0x3c2a60, 50, 110, 1.7, 0xe6dcff, 2.2, 0xf4e4ff],
     sky: { zenith: 0x160a30, cloud: 0x5c2c80, glow: 0xe080ff, stars: true, land: 0x3a2660 }, map: { open: '#7c64ac', shut: '#2a1c48' } },

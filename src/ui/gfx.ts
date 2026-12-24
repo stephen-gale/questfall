@@ -166,6 +166,13 @@ const TONES: Partial<Record<ZoneKind, Tone>> = {
   bladesedge: { ground: [0.98, 0.86, 0.72], gain: [1.05, 0.98, 0.88], sat: 0.9 },
   netherstorm: { night: 0.35, bright: 1.2, gain: [0.95, 0.96, 1.12], sat: 0.95 },
   shadowmoon: { night: 0.45, bright: 1.3, gain: [0.98, 1.03, 0.97], sat: 0.85 },
+  // Outland's dungeons: Hellfire Citadel (open ramparts under a violet dusk, the furnace's green, the halls' red), Coilfang (violet-blue, warm murk, teal steam), Auchindoun (teal, violet-blue, violet, green), old Hillsbrad's autumn day, the Morass, Tempest Keep's violet, the Terrace's gold.
+  ramparts: { night: 0.45, bright: 1.15, ground: [0.92, 0.88, 0.95], gain: [1.02, 0.97, 1.0], sat: 0.62 }, bloodfurnace: { night: 0.8, bright: 1.1, gain: [0.95, 1.03, 1.0], sat: 0.85 }, shatteredhalls: { night: 0.7, gain: [1.06, 0.95, 0.92], sat: 0.72 },
+  slavepens: { night: 0.7, bright: 1.15, gain: [0.98, 0.99, 1.04], sat: 0.6 }, underbog: { night: 0.75, bright: 1.15, gain: [1.02, 1.0, 0.95], sat: 0.8 }, steamvault: { night: 0.6, gain: [0.97, 1.01, 1.03], sat: 0.8 },
+  manatombs: { night: 0.75, gain: [0.94, 1.02, 1.04], sat: 0.85 }, auchenai: { night: 0.75, gain: [0.98, 0.97, 1.06], sat: 0.66 }, sethekk: { night: 0.75, bright: 1.1, gain: [1.1, 0.95, 1.0], sat: 0.62 }, shadowlab: { night: 0.8, bright: 1.1, gain: [0.92, 1.08, 0.94], sat: 0.8 },
+  oldhillsbrad: { ground: [1.12, 0.95, 0.8], gain: [1.03, 1.0, 0.94], sat: 0.85 }, blackmorass: { night: 0.4, bright: 1.25, gain: [0.99, 1.02, 0.94], sat: 0.72 },
+  mechanar: { night: 0.5, bright: 1.1, gain: [1.0, 0.95, 1.06], sat: 0.7 }, botanica: { night: 0.4, bright: 1.1, gain: [1.0, 0.99, 1.02], sat: 0.8 }, arcatraz: { night: 0.65, bright: 1.1, gain: [1.08, 0.92, 1.04], sat: 0.72 },
+  magisters: { night: 0.35, gain: [1.04, 1.0, 0.95], sat: 0.88 },
   ragefire: { night: 0.9, gain: [1.08, 0.9, 0.82] },
   wailingcaverns: { bright: 1.1, night: 0.8, ground: [0.85, 1.2, 0.8], gain: [0.95, 1.08, 0.94] },
   shadowfang: { gain: [0.97, 0.95, 1.1] },

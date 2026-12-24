@@ -14,6 +14,9 @@ export const FAR: Record<FarId, FarZone> = { ...NORTHREND, ...OUTLAND };
 export const FAR_ORDER: FarId[] = [
   'borean', 'howlingfjord', 'dragonblight', 'grizzly', 'zuldrak', 'sholazar', 'stormpeaks', 'icecrown', 'crystalsong', 'wintergrasp',
   'hellfire', 'zangarmarsh', 'terokkar', 'nagrand', 'bladesedge', 'netherstorm', 'shadowmoon',
+  // Outland's dungeons (the Caverns of Time's two and the Magisters' Terrace with them).
+  'ramparts', 'bloodfurnace', 'shatteredhalls', 'slavepens', 'underbog', 'steamvault', 'manatombs', 'auchenai',
+  'sethekk', 'shadowlab', 'oldhillsbrad', 'blackmorass', 'mechanar', 'botanica', 'arcatraz', 'magisters',
 ];
 
 /** Something for each far zone, by its id. */

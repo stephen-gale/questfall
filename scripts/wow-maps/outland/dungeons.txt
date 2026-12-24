@@ -20,7 +20,7 @@ o 58,20,10,9.6 felorccaster|Omor's Platform|dg_hfr_felcircle
 c 6 73,61 66,68 61,74
 o 53,82,9,9 felorc|The Herald's Perch|dg_hfr_banner
 boss 53,83
-@bloodfurnace|The Blood Furnaces|Furnace Gate|peaks|blackrock|TheBloodFurnace|WoW's The Blood Furnace
+@bloodfurnace|The Blood Furnaces|Furnace Gate|peaks|tinker|TheBloodFurnace|WoW's The Blood Furnace
 camp 73,91
 c 5 74,91 84,90
 r 87,87,3.8,4.5 felorccaster|The Furnace Foot
@@ -188,7 +188,7 @@ o 114,44,7.4,6.4 nagacaster|The Distillery|dg_stv_distiller
 o 125,45,6,7 naga|Kalithrash's Hall
 c 6 118,44 124,44
 boss 126,44.5
-@manatombs|The Mana-Tomb|Ravaged Entry|haunted|temple|ManaTombs|WoW's Mana-Tombs
+@manatombs|The Mana-Tomb|Ravaged Entry|haunted|sunk|ManaTombs|WoW's Mana-Tombs
 camp 50,12
 c 6 50,14 50,26 60,28
 o 67,29,9,10.5 ethereal|The Ravaged Crypts|dg_mnt_sarcophagus
@@ -207,7 +207,7 @@ c 5 60,84.5 49,84.5 49,75
 r 49,66.5,7.4,7.5 etherealcaster|The Lower Twilight
 r 49,54,7.4,7.5 manawyrm|Hall of the Twilight|dg_mnt_portal
 boss 49,51
-@auchenai|The Auchenay Crypts|Crypt Stair|haunted|scourge|AuchenaiCrypts|WoW's Auchenai Crypts
+@auchenai|The Auchenay Crypts|Crypt Stair|haunted|elven|AuchenaiCrypts|WoW's Auchenai Crypts
 camp 66,79
 c 6 66,79 66,64
 r 66,56,8.4,7.4 auchenaipriest|Halls of the Hereafters|dg_auc_tombs
@@ -227,7 +227,7 @@ c 5 99,88 111,88 111,78
 r 111,65,8.4,11.5 minion|Crypt of Remembrances|dg_auc_dais
 r 111,51,6.4,5.4 auchenaipriest|Maladar's Rest
 boss 111,51
-@sethekk|The Sethekk Hall|Veil Steps|haunted|temple|SethekkHalls|WoW's Sethekk Halls
+@sethekk|The Sethekk Hall|Veil Steps|haunted|elven|SethekkHalls|WoW's Sethekk Halls
 camp 110,42
 c 5 110,41 110.5,27 98,27
 r 88.5,27,8,11 arakkoamage|Veil Sethek|dg_sth_nests
@@ -305,8 +305,8 @@ o 66,45,9,7.6 infinite|The First Rift|dg_bmo_rift
 o 84,45,9,8 panther|The Reed Isle
 c 10 72,30 84,34 92,34
 o 103,41,10,8 tarantula|The Eastern Isle|dg_bmo_trees
-o 66,60,9,7.4 infinite|The Second Rift|dg_bmo_rift
-o 87,62,10,7 infinite|The Third Rift|dg_bmo_rift
+o 66,60,9,7.4 infinite|The Second Rift
+o 87,62,10,7 infinite|The Third Rift
 o 104,63,8,6.4 crocolisk|The Far Banks
 o 47,75,9,5.6 crocolisk|The Lily Water
 c 10 92,46 98,54 104,60
@@ -333,7 +333,7 @@ w 57,68,3.4,3
 w 96,70,5,2.4
 w 44,70,6,2.4
 boss 72,75
-@mechanar|The Mechanarr|Gate of Gears|canyons|titan|TheMechanar|WoW's The Mechanar
+@mechanar|The Mechanarr|Gate of Gears|canyons|elven|TheMechanar|WoW's The Mechanar
 camp 74,88
 c 8 74,87 74,72
 c 6 66,69.5 82,69.5
@@ -379,7 +379,7 @@ o 51,82.5,8.6,6.6 proteanhorror|Laj's Basin|dg_bot_mutation
 c 5 51,76 51,53
 o 51,39,9.6,15 frayer|The Arboretum|dg_bot_tree
 boss 51,37
-@arcatraz|The Arcatraxx|Prison Lock|canyons|titan|TheArcatraz|WoW's The Arcatraz
+@arcatraz|The Arcatraxx|Prison Lock|canyons|elven|TheArcatraz|WoW's The Arcatraz
 f TheArcatraz 40,6
 camp 62,91
 c 5 62,90 62,76
@@ -410,7 +410,7 @@ c 5 49,29.5 66,29.5
 o 70,30,5.4,8 etherealcaster|The Lock Chamber
 r 84,30,11,7.4 doomguard|The Containment Heart|dg_arc_core
 boss 87,30
-@magisters|The Magisters' Terraces|Terrace Gate|plains|elven|MagistersTerrace1|WoW's Magisters' Terrace
+@magisters|The Magisters' Terraces|Terrace Gate|plains|scarlet|MagistersTerrace1|WoW's Magisters' Terrace
 f MagistersTerrace1 0,0
 camp 63,92
 c 5 63,90 63,66

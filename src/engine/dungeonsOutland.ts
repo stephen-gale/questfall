@@ -112,7 +112,8 @@ export const OUT_DRESS: Partial<Record<ZoneId, Dress>> = {
   blackmorass: {
     code: 'bmo', build: 'rock', solid: ['rock_a', 'rock_c', 'rock_a', 'rock_b'], bare: true, bits: [['reeds', 0.07], ['fern', 0.05], ['roots', 0.02], ['log', 0.01]],
     plain: { by: [['reeds', 0.2], ['roots', 0.08], ['fern', 0.12]] },
-    rooms: [[['The Reed Isle', 'The Lily Water', 'The Far Banks', 'The Sunken Loop'], { set: [['reeds', 2, 3, 1, 1, 'any']], by: [['reeds', 0.35], ['log', 0.06]] }]],
+    rooms: [[['The Second Rift', 'The Third Rift'], { set: [['rift', 9, 9, 4, 4, 'any']], by: [['reeds', 0.15], ['roots', 0.08]] }],
+      [['The Reed Isle', 'The Lily Water', 'The Far Banks', 'The Sunken Loop'], { set: [['reeds', 2, 3, 1, 1, 'any']], by: [['reeds', 0.35], ['log', 0.06]] }]],
   },
   // ---- Tempest Keep ----
   mechanar: {

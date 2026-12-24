@@ -132,3 +132,24 @@ never a maze, with no roads; the settlement is a camp of tents at the way in.
 | [Scholomanse](zone-maps/d_scholomance.jpg) | `crypt` | Scholomance | 58 | Caer Darrowe | crypt | The Reliquary, The Chamber of Summoning, The Great Ossuary, The Viewing Room, The Laboratory, Rattlegore's Hall, The Hall of the Damned, The Coven, Gandling's Study, Ras's Chapel, The Hatchery, The Shadow Vault |
 | [Strathholme Living Side](zone-maps/d_stratholmeliving.jpg) | `stratholmeliving` | Stratholme: Living Side | 58 | The King's Gate | plague | King's Square, Market Row, Festival Lane, The Burnt Street, Crusaders' Square, The Scarlet Bastion Gate, The Hall of Lights, The Hall of the High Command, Balnazzar's Chamber, The Elders' Square Gate |
 | [Strathholme Dead Side](zone-maps/d_stratholmedead.jpg) | `stratholmedead` | Stratholme: Undead Side | 58 | The Service Gate | haunted | Elders' Square, Nerub'enkan's Ziggurat, Baroness Anastari's Ziggurat, Slaughter Row, Maleki's Ziggurat, The Slaughter Gate, Slaughter Square, Rivendare's Hall |
+
+### Outland's dungeons
+
+| Dungeon | Code | WoW's | Level | Camp at its way in | Look | Landmarks |
+|---|---|---|---|---|---|---|
+| [Hellfire Rampart](zone-maps/d_ramparts.jpg) | `ramparts` | Hellfire Ramparts | 60 | Rampart Breach | peaks | The Rampart Yard, The Warhound Pens, The Beastmaster's Yard, Omor's Platform, The Herald's Perch |
+| [The Blood Furnaces](zone-maps/d_bloodfurnace.jpg) | `bloodfurnace` | The Blood Furnace | 60 | Furnace Gate | peaks | The Maker's Cells, The Prison Block, Broggok's Pit, Keli'dan's Ring |
+| [The Shattered Hall](zone-maps/d_shatteredhalls.jpg) | `shatteredhalls` | The Shattered Halls | 60 | Shattered Gate | peaks | Hall of the Father, Throne of the Damn'd, The Sewers, The Sparring Hall, The Warbringer's Ring, Hall of the Blades |
+| [The Slave Pen](zone-maps/d_slavepens.jpg) | `slavepens` | The Slave Pens | 60 | Coilfang Mouth | swamp | The First Pens, The Crystal Cave, The Waste Pens, Mennu's Pump, The Lower Works, Rokmar's Cleft, Quagmirran's Pool |
+| [The Underbogs](zone-maps/d_underbog.jpg) | `underbog` | The Underbog | 60 | Fungal Hollow | swamp | The Lurking Ground, Hungarfen's Glade, The Raised Bank, The Curving Stair, The Lykul Nests, The Stalker's Pool |
+| [The Steam Vault](zone-maps/d_steamvault.jpg) | `steamvault` | The Steamvault | 60 | Vault Gate | swamp | The Condenser Hall, Thespia's Font, The Dreghood Quarter, Steamrigger's Shop, The Distillery |
+| [The Mana-Tomb](zone-maps/d_manatombs.jpg) | `manatombs` | Mana-Tombs | 60 | Ravaged Entry | haunted | The Ravaged Crypts, The Smugglers' Crypt, Tavarok's Vault, The Stalkers' Rotunda, Hall of the Twilight |
+| [The Auchenay Crypts](zone-maps/d_auchenai.jpg) | `auchenai` | Auchenai Crypts | 60 | Crypt Stair | haunted | Halls of the Hereafters, The Phasing Hall, Shirrak's Watch, Chamber of the Restful, Crypt of Remembrances |
+| [The Sethekk Hall](zone-maps/d_sethekk.jpg) | `sethekk` | Sethekk Halls | 60 | Veil Steps | haunted | Veil Sethek, The Broken Rotunda, Syth's Circle, The Serpent Stair, Halls of the Silence, The Raven's Roost, Halls of the Mourning |
+| [The Shadow Labyrinths](zone-maps/d_shadowlab.jpg) | `shadowlab` | Shadow Labyrinth | 60 | Cabal Gate | haunted | The Arcanum, The Refectories, Blackheart's Stage, The Rubble Hall, Sanctum of the Shadows, The Screaming Halls, Murmur's Prison |
+| [Olde Hillsbrad](zone-maps/d_oldhillsbrad.jpg) | `oldhillsbrad` | Old Hillsbrad Foothills | 60 | Keeper's Cave | plains | The Azurelode Road, Southshores, Durnhold Keep, The Prisoners' Yard, The Armoury Court, Tarren Mills, The Mill Field |
+| [The Black Mire](zone-maps/d_blackmorass.jpg) | `blackmorass` | The Black Morass | 60 | Keeper's Steps | swamp | The North Isles, The First Rift, The Eastern Isle, The Dark Portals |
+| [The Mechanarr](zone-maps/d_mechanar.jpg) | `mechanar` | The Mechanar | 60 | Gate of Gears | canyons | The West Forge, The East Forge, The Gear Works, The Loading Floor, The Assembly Pits, Sepethrea's Study, The Calculator's Bridge |
+| [The Botanicum](zone-maps/d_botanica.jpg) | `botanica` | The Botanica | 60 | Glasshouse Door | canyons | The Peacekeepers' Court, The Falconry, The Seed Hall, The Nethervine Bower, Thorngrinn's Bed, The Splicing Room, Laj's Basin, The Arboretum |
+| [The Arcatraxx](zone-maps/d_arcatraz.jpg) | `arcatraz` | The Arcatraz | 60 | Prison Lock | canyons | The Butcher's Block, Stasis Block Trione, The Containment Hall, Stasis Block Maximum, The Empty Cells, The Containment Heart |
+| [The Magisters' Terraces](zone-maps/d_magisters.jpg) | `magisters` | Magisters' Terrace | 60 | Terrace Gate | plains | The Observing Balcony, The Assembly Chambers, Halls of the Theory, The Vexed Vault, The Sunblade Court, Observation Ground, The Grand Magister's Asylum |

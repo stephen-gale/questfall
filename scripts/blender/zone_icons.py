@@ -75,6 +75,22 @@ ZONE_ICONS = {
     'bladesedge':       ('#e07a30', '#2a1004', '#ffd8a8', '#a87a58', 0.08, None),  # ogre
     'netherstorm':      ('#a040e8', '#14042c', '#f4c8ff', '#f090ff', 0.6, None),  # the storm
     'shadowmoon':       ('#58a828', '#081404', '#d8ffa0', '#90f030', 0.4, None),  # the volcano
+    'ramparts':        ('#d8501c', '#240810', '#ffc890', '#8a6a70', 0.08, None),  # the ramparts
+    'bloodfurnace':    ('#50b030', '#081204', '#d0ffa0', '#7a7488', 0.12, None),  # furnace
+    'shatteredhalls':  ('#c02818', '#260404', '#ffb090', '#a08888', 0.08, None),  # spiked armour
+    'slavepens':       ('#3a88b0', '#081424', '#c0f0ff', '#a8a8c0', 0.08, None),  # manacles
+    'underbog':        ('#a07830', '#1a1406', '#ffe8a8', '#f09050', 0.2, None),  # mushroom
+    'steamvault':      ('#30b0a0', '#04201e', '#c0fff4', '#c88a50', 0.08, None),  # valve
+    'manatombs':       ('#3a78a8', '#061422', '#c8f0ff', '#c070f0', 0.5, None),  # crystals
+    'auchenai':        ('#6a60c8', '#0e0a24', '#dcd4ff', '#b0a8c0', 0.08, None),  # coffin
+    'sethekk':         ('#8a48b0', '#180826', '#f0d0ff', '#d0b070', 0.08, None),  # bird mask
+    'shadowlab':       ('#38907a', '#061a18', '#c0ffe8', '#a088d8', 0.3, None),  # the scream
+    'oldhillsbrad':    ('#c0a038', '#1e1804', '#fff0b0', '#d8b868', 0.08, None),  # hourglass
+    'blackmorass':     ('#788838', '#141a06', '#f0ffb0', '#a080f0', 0.4, None),  # the rift
+    'mechanar':        ('#a050c8', '#1a0828', '#f4d0ff', '#d8a860', 0.08, None),  # gears
+    'botanica':        ('#8a58b8', '#160a24', '#f0dcff', '#80c850', 0.08, None),  # vine flower
+    'arcatraz':        ('#c03878', '#240618', '#ffc8e0', '#9088c8', 0.08, None),  # prisoner
+    'magisters':       ('#e0a038', '#3a0c08', '#fff0b8', '#e8c050', 0.3, None),  # the sun
     'silithus':         ('#d8a840', '#2a1c04', '#fff0b0', '#9a7ab8', 0.08, None),  # scarab-beetle
     'moonglade':        ('#5ab0a0', '#06201e', '#c8fff0', '#e0f0f0', 0.08, None),  # stag-head
     'ragefire':         ('#f0601a', '#2c0804', '#ffc080', '#f09040', 0.5, None),  # fire-bowl

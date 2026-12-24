@@ -28,7 +28,8 @@ export type MoveLook = 'earth' | 'frost' | 'fire' | 'storm' | 'venom' | 'blood' 
 export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fozruk' | 'mosh' | 'vagash' | 'margol' | 'arikara' | 'arrachea' | 'brumeran' | 'oakenscowl' | 'besseleth' | 'murkdeep' | 'edana'
   | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus' | 'vancleeve' | 'herod' | 'arugal' | 'drakkisath' | 'thredd' | 'caliph' | 'nathanos' | 'doane' | 'whitemane' | 'gandling' | 'gathilzog' | 'nekrosk' | 'kromzer' | 'mugthul' | 'gordokk' | 'taragamon' | 'helculer' | 'thalnus' | 'ukorz' | 'charlgah' | 'thaurisson' | 'tortheldrim' | 'araj' | 'amnennar' | 'kazzek' | 'azrethok' | 'thermaplugg' | 'hexx' | 'omen' | 'akumei' | 'archaedus' | 'theradris' | 'rivendere'
   | 'crystalbark' | 'perobas' | 'thelzan' | 'ursoc' | 'drakuru' | 'krush' | 'timelost' | 'blackknight' | 'vyragosa' | 'archavon' // (Northrend's)
-  | 'felreaver' | 'boglash' | 'terokk' | 'durn' | 'grulloc' | 'dimensius' | 'doomwalker'; // (Outland's)
+  | 'felreaver' | 'boglash' | 'terokk' | 'durn' | 'grulloc' | 'dimensius' | 'doomwalker' // (Outland's)
+  | 'vazruden' | 'kelidan' | 'kargath' | 'quagmirran' | 'blackstalker' | 'kalithresh' | 'shaffar' | 'maladaar' | 'ikiss' | 'murmur' | 'epochhunter' | 'aeonus' | 'pathaleon' | 'warpsplinter' | 'skyriss' | 'kaelthas'; // (Outland's dungeons')
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -496,6 +497,94 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Earthquake', look: 'earth', every: 12, time: 2, radius: 7.5, hit: 1.2 },
     { kind: 'bolt', name: 'Chain Lightning', look: 'storm', every: 9, time: 1.8, hit: 1.4, shot: 'lightning', speed: 13 },
     { kind: 'enrage', name: 'Crush Armour', look: 'fire', below: 0.25, hit: 1.4 }] },
+  // Hellfire Ramparts' Vazruden the Herald, on Nazan's back.
+  vazruden: { zone: 'ramparts', name: 'Vazrudan the Herald', base: 'drake', escort: 'felorc', def: { hp: 1650, damage: 33, radius: 1.3, reach: 3.3, windup: 1.25, speed: 3.6 }, moves: [
+    { kind: 'bolt', name: 'Fireball', look: 'fire', every: 8, time: 1.8, hit: 1.4, shot: 'fireball', speed: 12 },
+    { kind: 'nova', name: 'Cone of Fire', look: 'fire', every: 12, time: 1.7, radius: 6, hit: 1.2 },
+    { kind: 'nova', name: 'Bellowing Roar', look: 'earth', every: 17, time: 1.6, radius: 5, hit: 1 },
+    { kind: 'call', name: 'To the Ramparts', look: 'fire', at: [0.65, 0.35], type: 'felorc', n: 3 }] },
+  // The Blood Furnace's Keli'dan the Breaker.
+  kelidan: { zone: 'bloodfurnace', name: 'Keli\'dun the Breaker', base: 'felorccaster', escort: 'felorccaster', def: { hp: 1450, damage: 29, radius: 0.7, reach: 1.8, windup: 1.1, speed: 3.1, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
+    { kind: 'bolt', name: 'Shadow Bolt Volley', look: 'storm', every: 8, time: 1.9, hit: 1.4, shot: 'shadow', speed: 11 },
+    { kind: 'nova', name: 'Burning Nova', look: 'fire', every: 15, time: 2.4, radius: 7, hit: 1.7 },
+    { kind: 'call', name: 'Channelers', look: 'venom', at: [0.7, 0.35], type: 'felorccaster', n: 3 }] },
+  // The Shattered Halls' Warchief Kargath Bladefist.
+  kargath: { zone: 'shatteredhalls', name: 'Warchief Kargoth Bladefist', base: 'felorc', escort: 'felorc', def: { hp: 1700, damage: 34, radius: 0.9, reach: 3, windup: 1.05, speed: 3.9, clipAttack: 'Dualwield_Melee_Attack_Slice' }, moves: [
+    { kind: 'nova', name: 'Blade Dance', look: 'blood', every: 11, time: 1.4, radius: 5.5, hit: 1.3 },
+    { kind: 'charge', name: 'Bladefist', look: 'blood', every: 12, time: 0.8, from: 5, hit: 1.2 },
+    { kind: 'enrage', name: 'Bloodlust', look: 'blood', below: 0.3, hit: 1.3 },
+    { kind: 'call', name: 'Shatterhands', look: 'blood', at: [0.65, 0.35], type: 'felorc', n: 3 }] },
+  // The Slave Pens' Quagmirran.
+  quagmirran: { zone: 'slavepens', name: 'Quagmirrun', base: 'fungalgiant', escort: 'bogstrok', def: { hp: 1650, damage: 33, radius: 1.4, reach: 3.4, windup: 1.4, speed: 2.6 }, moves: [
+    { kind: 'bolt', name: 'Acid Spray', look: 'venom', every: 8, time: 1.8, hit: 1.3, shot: 'hex', speed: 10 },
+    { kind: 'nova', name: 'Uppercut', look: 'earth', every: 11, time: 1.3, radius: 4.4, hit: 1.4 },
+    { kind: 'nova', name: 'Poison Volley', look: 'venom', every: 16, time: 1.9, radius: 6.5, hit: 1.1 }] },
+  // The Underbog's Black Stalker.
+  blackstalker: { zone: 'underbog', name: 'The Blackened Stalker', base: 'marshstrider', escort: 'fenray', def: { hp: 1500, damage: 30, radius: 1.2, reach: 3.2, windup: 1.15, speed: 3.6 }, moves: [
+    { kind: 'bolt', name: 'Chain Lightning', look: 'storm', every: 8, time: 1.8, hit: 1.4, shot: 'lightning', speed: 13 },
+    { kind: 'nova', name: 'Static Charge', look: 'storm', every: 12, time: 1.6, radius: 5.5, hit: 1.2 },
+    { kind: 'call', name: 'Spore Striders', look: 'venom', at: [0.65, 0.35], type: 'fenray', n: 3 }] },
+  // The Steamvault's Warlord Kalithresh.
+  kalithresh: { zone: 'steamvault', name: 'Warlord Kalithrash', base: 'naga', escort: 'naga', def: { hp: 1650, damage: 33, radius: 0.95, reach: 3.4, windup: 1.15, speed: 3.3 }, moves: [
+    { kind: 'nova', name: 'Head Crack', look: 'earth', every: 10, time: 1.4, radius: 4.4, hit: 1.4 },
+    { kind: 'charge', name: 'Impale', look: 'blood', every: 13, time: 0.8, from: 5, hit: 1.2 },
+    { kind: 'enrage', name: 'Warlord\'s Rage', look: 'water', below: 0.35, hit: 1.4 },
+    { kind: 'call', name: 'Coilfang Guard', look: 'water', at: [0.65, 0.35], type: 'naga', n: 3 }] },
+  // The Mana-Tombs' Nexus-Prince Shaffar.
+  shaffar: { zone: 'manatombs', name: 'Nexus-Prince Shaffer', base: 'etherealcaster', escort: 'ethereal', def: { hp: 1450, damage: 29, radius: 0.7, reach: 1.8, windup: 1.1, speed: 3.4, ranged: { shot: 'waterbolt', speed: 10, range: 5 } }, moves: [
+    { kind: 'bolt', name: 'Frostbolt', look: 'frost', every: 8, time: 1.8, hit: 1.4, shot: 'waterbolt', speed: 12 },
+    { kind: 'nova', name: 'Frost Nova', look: 'frost', every: 12, time: 1.6, radius: 6, hit: 1.2 },
+    { kind: 'call', name: 'Ethereal Beacon', look: 'storm', at: [0.75, 0.5, 0.25], type: 'etherealcaster', n: 2 }] },
+  // The Auchenai Crypts' Exarch Maladaar.
+  maladaar: { zone: 'auchenai', name: 'Exarch Maladar', base: 'auchenaipriest', escort: 'auchenai', def: { hp: 1550, damage: 30, radius: 0.8, reach: 1.9, windup: 1.15, speed: 3, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
+    { kind: 'bolt', name: 'Ribbon of Souls', look: 'storm', every: 8, time: 1.9, hit: 1.4, shot: 'shadow', speed: 11 },
+    { kind: 'nova', name: 'Soul Scream', look: 'frost', every: 13, time: 1.8, radius: 6.5, hit: 1.2 },
+    { kind: 'heal', name: 'Stolen Soul', look: 'frost', every: 26, time: 2.8, below: 0.5, share: 0.06 },
+    { kind: 'call', name: 'Avatar of the Martyred', look: 'frost', at: [0.4], type: 'auchenai', n: 3 }] },
+  // The Sethekk Halls' Talon King Ikiss.
+  ikiss: { zone: 'sethekk', name: 'Talon King Ikkis', base: 'arakkoamage', escort: 'arakkoa', def: { hp: 1450, damage: 29, radius: 0.7, reach: 1.8, windup: 1.1, speed: 3.5, ranged: { shot: 'lightning', speed: 10, range: 5 } }, moves: [
+    { kind: 'nova', name: 'Arcane Explosion', look: 'storm', every: 13, time: 2.4, radius: 7, hit: 1.7 },
+    { kind: 'bolt', name: 'Arcane Volley', look: 'storm', every: 8, time: 1.8, hit: 1.3, shot: 'lightning', speed: 12 },
+    { kind: 'call', name: 'Sethekk Guard', look: 'storm', at: [0.65, 0.35], type: 'arakkoa', n: 3 }] },
+  // The Shadow Labyrinth's Murmur.
+  murmur: { zone: 'shadowlab', name: 'Murmer', base: 'airelemental', escort: 'voidwraith', def: { hp: 1900, damage: 36, radius: 1.7, reach: 4, windup: 1.5, speed: 2.2 }, moves: [
+    { kind: 'nova', name: 'Sonic Boom', look: 'storm', every: 14, time: 2.6, radius: 7.5, hit: 1.8 },
+    { kind: 'bolt', name: 'Murmer\'s Touch', look: 'storm', every: 8, time: 1.8, hit: 1.3, shot: 'shadow', speed: 11 },
+    { kind: 'nova', name: 'Resonance', look: 'storm', every: 10, time: 1.4, radius: 5, hit: 1.1 }] },
+  // Old Hillsbrad's Epoch Hunter.
+  epochhunter: { zone: 'oldhillsbrad', name: 'The Epoch Hunter', base: 'drake', escort: 'infinite', def: { hp: 1550, damage: 31, radius: 1.2, reach: 3.2, windup: 1.2, speed: 3.8 }, moves: [
+    { kind: 'bolt', name: 'Sand Breath', look: 'earth', every: 8, time: 1.8, hit: 1.4, shot: 'shadow', speed: 12 },
+    { kind: 'nova', name: 'Wing Buffet', look: 'earth', every: 12, time: 1.5, radius: 5.5, hit: 1.2 },
+    { kind: 'call', name: 'Infinity Defilers', look: 'storm', at: [0.7, 0.35], type: 'infinite', n: 3 }] },
+  // The Black Morass's Aeonus.
+  aeonus: { zone: 'blackmorass', name: 'Aeonis', base: 'wyrm', escort: 'infinite', def: { hp: 1750, damage: 34, radius: 1.4, reach: 3.6, windup: 1.4, speed: 3 }, moves: [
+    { kind: 'bolt', name: 'Sand Breath', look: 'earth', every: 8, time: 1.8, hit: 1.4, shot: 'shadow', speed: 12 },
+    { kind: 'nova', name: 'Cleave', look: 'blood', every: 10, time: 1.3, radius: 5, hit: 1.3 },
+    { kind: 'nova', name: 'Time Stop', look: 'storm', every: 16, time: 2.2, radius: 7, hit: 1.2 },
+    { kind: 'call', name: 'Rift Keepers', look: 'storm', at: [0.65, 0.35], type: 'infinitecaster', n: 2 }] },
+  // The Mechanar's Pathaleon the Calculator.
+  pathaleon: { zone: 'mechanar', name: 'Pathalion the Calculator', base: 'bloodelfcaster', escort: 'bloodelf', def: { hp: 1450, damage: 29, radius: 0.65, reach: 1.8, windup: 1.05, speed: 3.5, ranged: { shot: 'fireball', speed: 10, range: 5 } }, moves: [
+    { kind: 'nova', name: 'Arcane Torrent', look: 'storm', every: 11, time: 1.6, radius: 6, hit: 1.2 },
+    { kind: 'heal', name: 'Mana Tap', look: 'storm', every: 26, time: 2.6, below: 0.5, share: 0.06 },
+    { kind: 'bolt', name: 'Arcane Bolt', look: 'storm', every: 8, time: 1.8, hit: 1.4, shot: 'shadow', speed: 12 },
+    { kind: 'call', name: 'Nether Wraiths', look: 'storm', at: [0.7, 0.35], type: 'voidwraith', n: 3 }] },
+  // The Botanica's Warp Splinter.
+  warpsplinter: { zone: 'botanica', name: 'Warpsplintered', base: 'treant', escort: 'frayer', def: { hp: 1700, damage: 34, radius: 1.4, reach: 3.6, windup: 1.45, speed: 2.5 }, moves: [
+    { kind: 'nova', name: 'War Stomp', look: 'earth', every: 10, time: 1.7, radius: 6, hit: 1.3 },
+    { kind: 'nova', name: 'Arcane Volley', look: 'storm', every: 14, time: 1.9, radius: 7, hit: 1.1 },
+    { kind: 'call', name: 'Saplings', look: 'venom', at: [0.7, 0.4], type: 'frayer', n: 3 },
+    { kind: 'heal', name: 'Drink the Saplings', look: 'venom', every: 28, time: 3, below: 0.45, share: 0.06 }] },
+  // The Arcatraz's Harbinger Skyriss.
+  skyriss: { zone: 'arcatraz', name: 'Harbinger Skyrisse', base: 'eredar', escort: 'proteanhorror', def: { hp: 1650, damage: 32, radius: 1, reach: 2.8, windup: 1.2, speed: 3.1 }, moves: [
+    { kind: 'bolt', name: 'Mind Rend', look: 'storm', every: 8, time: 1.9, hit: 1.5, shot: 'shadow', speed: 11 },
+    { kind: 'nova', name: 'Fear', look: 'storm', every: 13, time: 1.7, radius: 6, hit: 1.1 },
+    { kind: 'call', name: 'Illusions', look: 'storm', at: [0.66, 0.33], type: 'proteanhorror', n: 3 }] },
+  // The Magisters' Terrace's Kael'thas Sunstrider.
+  kaelthas: { zone: 'magisters', name: 'Kael\'thos Sunstrider', base: 'bloodelfcaster', escort: 'bloodelfcaster', def: { hp: 1700, damage: 33, radius: 0.7, reach: 1.8, windup: 1.05, speed: 3.5, ranged: { shot: 'fireball', speed: 11, range: 5 } }, moves: [
+    { kind: 'bolt', name: 'Pyroblast', look: 'fire', every: 10, time: 2.4, hit: 1.8, shot: 'fireball', speed: 12 },
+    { kind: 'nova', name: 'Flame Strike', look: 'fire', every: 12, time: 1.8, radius: 6, hit: 1.3 },
+    { kind: 'nova', name: 'Gravity Lapse', look: 'storm', every: 19, time: 2, radius: 7, hit: 1.1 },
+    { kind: 'call', name: 'Sunblade Guard', look: 'fire', at: [0.65, 0.35], type: 'bloodelf', n: 3 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help

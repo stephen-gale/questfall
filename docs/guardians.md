@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. In a Nether
 Rift he comes out by you once its bar is full, and ends it; outside one he is his zone's boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**76 of 76 are in the game.** Every zone has its guardian.
+**92 of 92 are in the game.** Every zone has its guardian.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
 
@@ -105,6 +105,22 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Netherstorms | Dimensius the All-Devouring | Dimensias the All-Devouring | stand-in body, its own to come | **In the game**: Shadow Spiral, Shadow Vault, Feed on Them, Devour |
 | Shadowmoon Vale | Doomwalker | The Doomstrider | stand-in body, its own to come | **In the game**: Overrun, Earthquake, Chain Lightning, Crush Armour |
 | Strathholme Dead Side | Baron Rivendare | Baron Rivendere | a body of his own | **In the game**: Ride Down, Unholy Aura, Shadow Bolt, Raise Dead |
+| Hellfire Rampart | Vazruden the Herald and Nazan | Vazrudan the Herald | his mount Nazan, a body of its own | **In the game**: Fireball, Cone of Fire, Bellowing Roar, To the Ramparts |
+| The Blood Furnaces | Keli'dan the Breaker | Keli'dun the Breaker | a body of his own | **In the game**: Shadow Bolt Volley, Burning Nova, Channelers |
+| The Shattered Hall | Warchief Kargath Bladefist | Warchief Kargoth Bladefist | a body of his own | **In the game**: Blade Dance, Bladefist, Bloodlust, Shatterhands |
+| The Slave Pen | Quagmirran | Quagmirrun | the marsh giant, recoloured and grown | **In the game**: Acid Spray, Uppercut, Poison Volley |
+| The Underbogs | The Black Stalker | The Blackened Stalker | the spore strider, recoloured and grown | **In the game**: Chain Lightning, Static Charge, Spore Striders |
+| The Steam Vault | Warlord Kalithresh | Warlord Kalithrash | a body of his own | **In the game**: Head Crack, Impale, Warlord's Rage, Coilfang Guard |
+| The Mana-Tomb | Nexus-Prince Shaffar | Nexus-Prince Shaffer | a body of his own | **In the game**: Frostbolt, Frost Nova, Ethereal Beacon |
+| The Auchenay Crypts | Exarch Maladaar | Exarch Maladar | a body of his own | **In the game**: Ribbon of Souls, Soul Scream, Stolen Soul, Avatar of the Martyred |
+| The Sethekk Hall | Talon King Ikiss | Talon King Ikkis | a body of his own | **In the game**: Arcane Explosion, Arcane Volley, Sethekk Guard |
+| The Shadow Labyrinths | Murmur | Murmer | a body of his own | **In the game**: Sonic Boom, Murmer's Touch, Resonance |
+| Olde Hillsbrad | Epoch Hunter | The Epoch Hunter | the drake, in the Infinite coat | **In the game**: Sand Breath, Wing Buffet, Infinity Defilers |
+| The Black Mire | Aeonus | Aeonis | the dragon, in the Infinite coat | **In the game**: Sand Breath, Cleave, Time Stop, Rift Keepers |
+| The Mechanarr | Pathaleon the Calculator | Pathalion the Calculator | a body of his own | **In the game**: Arcane Torrent, Mana Tap, Arcane Bolt, Nether Wraiths |
+| The Botanicum | Warp Splinter | Warpsplintered | a body of his own | **In the game**: War Stomp, Arcane Volley, Saplings, Drink the Saplings |
+| The Arcatraxx | Harbinger Skyriss | Harbinger Skyrisse | a body of his own | **In the game**: Mind Rend, Fear, Illusions |
+| The Magisters' Terraces | Kael'thas Sunstrider | Kael'thos Sunstrider | a body of his own | **In the game**: Pyroblast, Flame Strike, Gravity Lapse, Sunblade Guard |
 
 ## Adding one
 
@@ -184,3 +200,19 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Archaedus | Archaedas.png (Classic, in game, brightened to read it: the primary) |
 | Princess Theradris | Theradras.jpg, Theradras and Zaetar's Grave.jpg (Classic, in game: the primaries) |
 | Baron Rivendere | Baron Rivendare.jpg, Rivendare2.jpg, Baron Rivendare (Naxxramas).jpg (in game: the primaries) |
+| Vazrudan the Herald | Vazruden the Herald.jpg; Nazan.jpg |
+| Keli'dun the Breaker | Keli'dan the Breaker.jpg |
+| Warchief Kargoth Bladefist | Warchief Kargath Bladefist.jpg; Kargath Bladefist.jpg |
+| Quagmirrun | Quagmirran.jpg |
+| The Blackened Stalker | The Black Stalker.jpg |
+| Warlord Kalithrash | Warlord Kalithresh.jpg |
+| Nexus-Prince Shaffer | Nexus-Prince Shaffar.jpg |
+| Exarch Maladar | Exarch Maladaar.jpg |
+| Talon King Ikkis | Ikiss.jpg |
+| Murmer | Murmur.jpg |
+| The Epoch Hunter | Epoch Hunter.jpg |
+| Aeonis | Aeonus.jpg |
+| Pathalion the Calculator | Image of Pathaleon.jpg |
+| Warpsplintered | Warp Splinter.jpg |
+| Harbinger Skyrisse | Harbinger Skyriss.jpg |
+| Kael'thos Sunstrider | Kael'thas Sunstrider.jpg |
