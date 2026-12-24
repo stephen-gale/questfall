@@ -9,8 +9,8 @@ import type { Place } from '../engine/explore';
 import { GAME_ICONS } from './gameIcons';
 import { markTexture } from './folk';
 
-/** Something else worth going to: loot lying about (its rarity's colour), a quest giver or a flight master. */
-export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'flight'; colour: string; glyph?: string }
+/** Something else worth going to: loot lying about (its rarity's colour), a quest giver, a flight master or a rare elite. */
+export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'flight' | 'rare'; colour: string; glyph?: string }
 /** An objective: where to go (a quest giver's shows their ! or ? in place of the sword). */
 export type Goal = Vec & { glyph?: string };
 
@@ -116,6 +116,12 @@ export class MiniMap {
     // The quest's objectives: the gold sword (as by the quest's mobs' health bars), the three nearest only (the full map
     // has them all); if none is in the window, the nearest sits right on its edge with a pointer beyond it, the way to go.
     const c = Math.cos(turn), sn = Math.sin(turn), rim = r - 9 * S / 100;
+    // The nearest rare elite, if none is in the window: its star on the edge, the way to go (under the quest's mark, if they're the same way).
+    const rares = marks.filter(m => m.kind === 'rare').map(m => ({ m, d: Math.hypot(m.x - p.x, m.z - p.z) })).sort((a, b) => a.d - b.d);
+    if (rares.length && rares[0].d * PX * k >= rim) {
+      const { m, d } = rares[0], dx = (m.x - p.x) / d, dz = (m.z - p.z) / d, e = r - 9 * S / 100;
+      mark(g, r + (dx * c - dz * sn) * e, r + (dx * sn + dz * c) * e, 10 * S / 100, m);
+    }
     // Loot to pick up, givers and the like, where they're in the window.
     for (const m of marks) {
       const dx = m.x - p.x, dz = m.z - p.z, x = (dx * c - dz * sn) * PX * k, y = (dx * sn + dz * c) * PX * k;
@@ -220,6 +226,13 @@ export function mark(g: CanvasRenderingContext2D, x: number, y: number, size: nu
     for (const [a, l] of fs) { feather(a, l); g.fill(); }
     g.shadowColor = 'transparent'; g.strokeStyle = '#00000040'; g.lineWidth = Math.max(1, size * 0.05); // (the feathers parted by a faint line)
     for (const [a, l] of fs) { feather(a, l); g.fill(); g.stroke(); }
+    g.restore(); return;
+  }
+  if (m.kind === 'rare') { // (a silver star, darker towards its foot)
+    const R = size * 0.75, fill = g.createLinearGradient(0, -R, 0, R); fill.addColorStop(0, '#ffffff'); fill.addColorStop(0.45, m.colour); fill.addColorStop(1, '#8e9cb0');
+    g.save(); g.translate(x, y); g.beginPath();
+    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, l = i % 2 ? R * 0.45 : R; g.lineTo(Math.cos(a) * l, Math.sin(a) * l); }
+    g.closePath(); soft(g, size * 0.4); g.fillStyle = fill; g.fill(); g.fill();
     g.restore(); return;
   }
   const h = size / 2;

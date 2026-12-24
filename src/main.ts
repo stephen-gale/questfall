@@ -299,6 +299,7 @@ async function start() {
   const mapMarks = (): Mark[] => {
     const z = zone(state.worldSeed);
     return [
+      ...raresUp(state).map(r => ({ x: r.x, z: r.z, kind: 'rare' as const, colour: '#e6edf6' })), // (the rare elites: a silver star, Steve 2026-12-24)
       ...state.loot.filter(l => l.reward === undefined).map(l => ({ x: l.pos.x, z: l.pos.z, kind: 'loot' as const, colour: hex(LOOT_COLOURS[l.item.rarity ?? 'green'].beam) })),
       // The quest givers, as one mark (they stand close together): a gold ? if one has a quest done, else a gold ! if one
       // has a quest you can take, else a grey ? (yours, not yet done).
@@ -1045,7 +1046,7 @@ async function start() {
   const raresEl = $('rares');
   let raresKey = '', raresSeen = new Set<string>(), raresFolded = false;
   const drawRares = () => {
-    const names = state.player.flight ? [] : raresUp(state), fresh = names.filter(n => !raresSeen.has(n));
+    const names = state.player.flight ? [] : raresUp(state).map(r => r.name), fresh = names.filter(n => !raresSeen.has(n));
     if (fresh.length) raresFolded = false;
     const key = `${names.join('|')}|${raresFolded}`;
     if (key === raresKey) return;
