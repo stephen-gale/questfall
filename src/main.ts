@@ -10,7 +10,7 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
-import { MAX_LEVEL, campLevel, abilityFigure, withRank, rankGain, con, type QuestDef, CLASS_TALENTS, TREE_NAMES, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
+import { MAX_LEVEL, TALENT_LEVEL, campLevel, abilityFigure, withRank, rankGain, con, type QuestDef, CLASS_TALENTS, TREE_NAMES, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, pieceKey, TIER_NAMES, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
@@ -36,7 +36,7 @@ import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
 import { BuildingPortrait, Face, Faces, Portrait, TargetFace } from './ui/portrait';
 import { GearIcons } from './ui/gearIcons';
-import { allEarned, checkAchievements, formatTime, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
+import { allEarned, checkAchievements, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
 import { bossesIn, bossLore, loreOpen, placeLore } from './ui/lore';
 import { ACHIEVEMENTS, ACHIEVEMENT_POINTS, CATEGORIES, REGIONS, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
 import { completed, tallies, type Found } from './ui/dungeonLeft';
@@ -780,6 +780,7 @@ async function start() {
     (window as unknown as { __chests: unknown }).__chests = () => chestSpots(state.worldSeed); // (the zone's chest spots, for checks)
     (window as unknown as { __inn: unknown }).__inn = () => openInn(); // (the innkeeper's card, without walking to the tavern)
     (window as unknown as { __stone: unknown }).__stone = () => { state.player.pos = { ...stoneAt(state)! }; state.player.pos.z += 2.5; openStone(); }; // (the Meeting Stone's card, stood by it)
+    Object.assign(window, { __board: () => { const b = boardAt(state); if (b) state.player.pos = { x: b.x, z: b.z + 2.5 }; openBoard(); }, __flight: () => openFlight(), __smithy: () => useSmithy() }); // (the quest board's card, the flight master's and the wardrobe)
     (window as unknown as { __shop: unknown }).__shop = () => shopScreen(); // (the merchant's screen, without walking to the market)
     (window as unknown as { __trainer: unknown }).__trainer = () => { inRun = true; trainerScreen(); }; // (the class trainer's, likewise)
     window.__drop = () => { const p = state.player.pos, to = { x: p.x + 2, z: p.z - 3 }; state.loot.push({ id: 990, pos: to, item: { id: 990, kind: 'feet', name: 'Recruit\'s Sabatons of the Wolf', level: 3, armour: 4, suffixes: ['of the Wolf'], stats: { agi: 1, spi: 1 } } }); prev = state; view.launch(990, p.x - 2, p.z - 7, to.x, to.z); }; }
@@ -930,7 +931,7 @@ async function start() {
     paused = true;
     questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
       // (One to a row, full width; those a taken quest needs, or the city with one to hand in, first and edged gold.)
-      + '<div class="zones">' + (state.bounty && hereKind(state) === 'town' && !need.size ? '<p class="none">Take quests from the board first</p>' : '') + [...flights(state)].filter(k => !state.bounty || k === 'town' || need.has(k)).sort((a, b) => rank(b) - rank(a) || (ZONE_LEVEL[a as keyof typeof ZONE_LEVEL] ?? 0) - (ZONE_LEVEL[b as keyof typeof ZONE_LEVEL] ?? 0)).map(k => `<button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : cleared(k) ? '<span>Quest complete</span>' : need.has(k) ? `<span>${k === 'town' ? 'Talents' : [qz(k) ? `Bonus: ${QUEST.bonus}× quest XP` : '', yours(k) ? (state.bounty ? esc(questDef(state, state.givers.find(g => g.where === k && g.status === 'taken')?.quest ?? state.givers.find(g => g.where === k)!.quest).name) : `${yours(k)} of your quests`) : ''].filter(Boolean).join(' · ')}</span>` : k === 'town' ? `<span>${townOf(state).name}</span>` : ''}</span></button>`).join('')
+      + '<div class="zones">' + (state.bounty && hereKind(state) === 'town' && ![...need].some(k => k !== 'town') ? '<p class="none">Take quests from the board first</p>' : '') + [...flights(state)].filter(k => !state.bounty || k === 'town' || need.has(k)).sort((a, b) => rank(b) - rank(a) || (ZONE_LEVEL[a as keyof typeof ZONE_LEVEL] ?? 0) - (ZONE_LEVEL[b as keyof typeof ZONE_LEVEL] ?? 0)).map(k => `<button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : cleared(k) ? '<span>Quest complete</span>' : need.has(k) ? `<span>${k === 'town' ? 'Talents' : [qz(k) ? `Bonus: ${QUEST.bonus}× quest XP` : '', yours(k) ? (state.bounty ? esc(questDef(state, state.givers.find(g => g.where === k && g.status === 'taken')?.quest ?? state.givers.find(g => g.where === k)!.quest).name) : `${yours(k)} of your quests`) : ''].filter(Boolean).join(' · ')}</span>` : k === 'town' ? `<span>${townOf(state).name}</span>` : ''}</span></button>`).join('')
       // (The quests' zone, its flight master not found yet: walk there, Steve 2026-12-17.)
       + (!state.bounty && state.questZone !== hereKind(state) && !flights(state).includes(state.questZone) ? (() => { const hop = nextZone(hereKind(state), state.questZone); return `<div class="zone quest unfound">${zoneIcon(state.questZone)}<span class="zt"><b>${BIOME_LABEL[state.questZone]}</b><span>Flight path not found: walk there${hop && hop !== state.questZone ? `, by way of ${hop === 'town' ? townOf(state).name : BIOME_LABEL[hop]}` : ''}</span></span></div>`; })() : '')
       + '</div></div>'; // (no "New town": the city is one, hand-built, Steve 2026-12-16)
@@ -1443,7 +1444,7 @@ async function start() {
           <div><span>Crit</span><b>${Math.round(m.crit * 100)}%</b></div><div><span>Dodge</span><b>${(m.dodge * 100).toFixed(1)}%</b></div>${m.parry ? `<div><span>Parry</span><b>${(m.parry * 100).toFixed(1)}%</b></div>` : ''}${m.blockChance ? `<div><span>Block</span><b>${(m.blockChance * 100).toFixed(0)}%</b></div>` : ''}
           <div><span>Damage taken</span><b>${armourCut < 0 ? '+' : '−'}${Math.abs(armourCut)}%</b></div></div>
       </div>
-      ${from === 'pause' ? '<button id="skbtn" class="wide alt">Skill loadout</button>' : ''}
+      ${from === 'pause' ? '<button id="skbtn" class="alt">Skill loadout</button>' : ''}
       <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(allEarned()).earned} / ${ACHIEVEMENTS.length}</small></button><button id="colbtn" class="alt">Collections <small>${collections().reduce((t, c) => t + c.have, 0)} / ${collections().reduce((t, c) => t + c.all, 0)}</small></button></div>
       <button id="back">Back</button>`, true, refresh);
     $('skbtn')?.addEventListener('click', () => skillsScreen('character'));
@@ -1484,7 +1485,7 @@ async function start() {
       <label class="ftick trash"><input type="checkbox" id="autotrash" ${profile.leaveTrash ? '' : 'checked'}><span>Auto loot trash</span></label>
       <div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
         return `<button class="cell${profile.fresh?.includes(it.id) ? ' dot' : ''}" data-item="${it.id}" aria-label="${it.name}">${itemIcon(it, 52)}${stackNo(it)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}${'<span class="cell empty"></span>'.repeat(Math.max(0, bagSize(profile) - profile.bag.length))}</div>
-      <small class="hint">${nextBag(profile) ? 'Bigger bags are sold at the market.' : ''}</small>
+      ${nextBag(profile) ? `<small class="hint">Bigger bags are sold at the market.</small>` : ''}
       <button id="back">Back</button>`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-item]').forEach(el => el.addEventListener('click', () => itemTip(el, Number(el.dataset.item), () => bagScreen(from, true))));
     $('autotrash').addEventListener('change', e => { profile.leaveTrash = !(e.target as HTMLInputElement).checked; saveProfile(profile); sfx.pick(); });
@@ -1509,7 +1510,7 @@ async function start() {
   const collections = (): Collection[] => {
     return [
       // Every transmog look there is for your class: its sets' armour.
-      { id: 'looks', name: 'Appearances', have: (profile.looks ?? []).length, all: ARMOUR_SLOTS.length * SETS.length, body: () => `<small class="hint">The look of every piece of set armour you find is yours for good, even once the piece is sold. Wear them at the blacksmith in your city.</small>
+      { id: 'looks', name: 'Appearances', have: (profile.looks ?? []).length, all: ARMOUR_SLOTS.length * SETS.length, body: () => `<small class="hint">Looks are kept, even once the piece is sold. Wear them at the blacksmith in your city.</small>
         <div class="cols">${SETS.map((s, t) => { const tier = t as SetTier, got = ARMOUR_SLOTS.filter(sl => hasLook(profile, sl, tier));
           return `<div class="colrow"><small>${esc(s[profile.cls].name)} <b>${got.length} / ${ARMOUR_SLOTS.length}</b></small><div>${ARMOUR_SLOTS.map(sl => { const it = setLook(sl, tier); return `<span class="slot colitem${got.includes(sl) ? '' : ' missing'}" aria-label="${esc(it.name)}${got.includes(sl) ? '' : ' (not collected)'}">${itemIcon(it, 44)}</span>`; }).join('')}</div></div>`; }).join('')}</div>` },
       { id: 'companions', name: 'Companions', have: (profile.pets ?? []).length, all: COMPANION_IDS.length,
@@ -1577,8 +1578,8 @@ async function start() {
     statsBtn.classList.add('hidden');
     const all = collections(), c = all.find(x => x.id === colTab) ?? all[0];
     show(`<button id="colclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Collections</h1>
-      ${all.length > 1 ? `<div class="tabs shoptabs" style="grid-template-columns: repeat(${all.length}, 1fr)">${all.map(x => `<button class="${x === c ? 'on' : 'alt'}" data-col="${x.id}">${x.name}</button>`).join('')}</div>` : ''}
-      <h2>${c.name} <small>${c.have} / ${c.all}</small></h2>${c.body()}
+      ${all.length > 1 ? `<div class="tabs shoptabs" style="grid-template-columns: repeat(${all.length}, 1fr)">${all.map(x => `<button class="${x === c ? 'on' : 'alt'}" data-col="${x.id}">${x.name}<small>${x.have} / ${x.all}</small></button>`).join('')}</div>` : ''}
+      ${c.body()}
       <button id="back">Back</button>`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-col]').forEach(el => el.addEventListener('click', () => { colTab = el.dataset.col!; collectionsScreen(from, true); }));
     overlay.querySelectorAll<HTMLDetailsElement>('.own').forEach(d => d.addEventListener('toggle', () => { ownOpen[d.dataset.own!] = d.open; }));
@@ -1600,7 +1601,7 @@ async function start() {
         ${got ? '' : `<div class="achbar"><div><i style="width:${(n / a.goal) * 100}%"></i></div><span>${n.toLocaleString('en-GB')} / ${a.goal.toLocaleString('en-GB')}</span></div>${a.parts ? '<ul class="achparts"></ul>' : ''}`}</button>`;
     };
     show(`<button id="achclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1 class="achh">Achievements</h1>
-      <div class="played"><small>Time played</small><b>${formatTime(st.timePlayed)}</b></div>
+      <div class="played"><small>Time played</small><b>${hhmm(st.timePlayed)}</b></div>
       <p class="achall"><b>${pointsOf(earned).toLocaleString('en-GB')}</b> / ${ACHIEVEMENT_POINTS.toLocaleString('en-GB')} points · ${all.earned} / ${all.total} earned</p>
       ${CATEGORIES.map(c => { const t = tally(earned, c.id);
         return `<details class="achcat${fresh.has(c.id) ? ' glow' : ''}" data-cat="${c.id}"${openCats.has(c.id) ? ' open' : ''}><summary>${gameIcon(c.icon)}<b>${c.name}</b><span class="${t.earned === t.total ? 'all' : ''}">${t.earned} / ${t.total}</span></summary>
@@ -1627,23 +1628,23 @@ async function start() {
   /** The Lore Library (Steve 2026-12-24: "info about each zone, dungeon, boss. Accessible from the pause menu"): every place by region, in
    *  the order you come to them; tap one to read about it, once it's unlocked (`loreOpen`). `at`: the place just read, to go back to where it's listed. */
   const openLore = new Set<string>();
-  /** Back at the top too, held there with the title while the rest scrolls (Steve 2026-12-24: "Add back buttons at the top of lore library pages"). */
-  const loreTop = (title: string) => `<button id="loreback" class="corner" aria-label="Back">${BACK_ICON}</button><h1 class="loreh">${esc(title)}</h1>`;
-  const loreBack = (go: () => void) => { for (const id of ['loreback', 'back']) $(id).addEventListener('click', go); };
+  /** A title with Back beside it (the Lore Library's pages, Settings'), both held there while the rest scrolls (Steve 2026-12-24: "Add back buttons at the top of lore library pages"). */
+  const topBar = (title: string) => `<button id="topback" class="corner" aria-label="Back">${BACK_ICON}</button><h1 class="barh">${esc(title)}</h1>`;
+  const wireBack = (go: () => void) => { for (const id of ['topback', 'back']) $(id).addEventListener('click', go); };
   const loreScreen = (at?: WildKind) => {
     statsBtn.classList.add('hidden');
-    show(`${loreTop('Lore Library')}<div class="scroll">${REGIONS.map(r => `<details class="achcat lorecat" data-region="${r.id}"${openLore.has(r.id) ? ' open' : ''}><summary><b>${esc(r.of.replace(/^the /, ''))}</b><span>${(r.zones as WildKind[]).filter(canRead).length} / ${r.zones.length}</span></summary>
+    show(`${topBar('Lore Library')}<div class="scroll">${REGIONS.map(r => `<details class="achcat lorecat" data-region="${r.id}"${openLore.has(r.id) ? ' open' : ''}><summary><b>${esc(r.of.replace(/^the /, ''))}</b><span>${(r.zones as WildKind[]).filter(canRead).length} / ${r.zones.length}</span></summary>
       <div class="achlist">${(r.zones as WildKind[]).map(k => canRead(k) ? `<button class="loreplace" data-lore="${k}">${zoneIcon(k)}<b>${esc(BIOME_LABEL[k])}</b><span>Level ${ZONE_LEVEL[k]}</span></button>`
         : `<button class="loreplace shut" disabled>${zoneIcon(k)}<b>${esc(BIOME_LABEL[k])}<small>${esc(loreLock(k))}</small></b><i class="lock" aria-label="Locked"></i></button>`).join('')}</div></details>`).join('')}
       <button id="back">Back</button></div>`);
     overlay.querySelectorAll<HTMLDetailsElement>('.lorecat').forEach(d => d.addEventListener('toggle', () => { if (d.open) openLore.add(d.dataset.region!); else openLore.delete(d.dataset.region!); }));
     overlay.querySelectorAll<HTMLElement>('[data-lore]').forEach(el => el.addEventListener('click', () => { sfx.pick(); lorePage(el.dataset.lore as WildKind); }));
     if (at) overlay.querySelector(`[data-lore="${at}"]`)?.scrollIntoView({ block: 'center' });
-    loreBack(pauseMenu);
+    wireBack(pauseMenu);
   };
   const lorePage = (k: WildKind) => {
-    show(`${loreTop(BIOME_LABEL[k])}<div class="scroll"><div class="lorepage">${zoneIcon(k)}${loreOf(k)}</div><button id="back">Back</button></div>`);
-    loreBack(() => loreScreen(k));
+    show(`${topBar(BIOME_LABEL[k])}<div class="scroll"><div class="lorepage">${zoneIcon(k)}${loreOf(k)}</div><button id="back">Back</button></div>`);
+    wireBack(() => loreScreen(k));
   };
   /** An achievement earned mid-run: "Achievement earned", its name and what it was for in the banner (one after another if several come at once). */
   let achDue = false; // something's happened since they were last checked
@@ -1754,8 +1755,8 @@ async function start() {
     const t = profile.talents, free = pointsAt(profile.level) - spent(t), d = TREE.find(x => x.id === picked) ?? TREE[0];
     const tiers = [...new Set(TREE.map(x => x.tier))].sort((a, b) => a - b);
     if (!TREE.some(x => x.id === picked)) picked = TREE[0].id;
-    show(`<h1>Talents</h1>
-      <small class="hint">${free} point${free === 1 ? '' : 's'} to spend${spend || !free ? '' : ` at the ${TRAINER[profile.cls]} in your city`}</small>
+    show(`<button id="talclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Talents</h1>
+      <small class="hint">${profile.level < TALENT_LEVEL ? `First point at level ${TALENT_LEVEL}` : `${free} point${free === 1 ? '' : 's'} to spend${spend || !free ? '' : ` at the ${TRAINER[profile.cls]} in your city`}`}</small>
       <div class="tier heads">${TREE_NAMES[CLS].map(n => `<span>${n}</span>`).join('')}</div>
       <div class="tree">${tiers.map(tier => {
         // A row of three. A new ability (one rank) is framed in gold. What can't be had yet is greyed out.
@@ -1767,13 +1768,14 @@ async function start() {
       }).join('')}</div>`; }).join('')}</div>
       <div class="talinfo${refresh ? ' swap' : ''}"><b>${d.name}</b><span>${d.text}${d.max > 1 ? ' per rank' : ''}</span><small>Rank ${t[d.id] ?? 0} / ${d.max}</small></div>
       ${spend ? `<button id="learn" ${canLearn(t, profile.level, picked, profile.cls) ? '' : 'disabled'}>Learn</button>
-      <div class="row"><button id="reset" class="alt half" ${spent(t) ? '' : 'disabled'}>Reset</button><button id="back" class="alt half">Back</button></div>` : '<button id="back" class="alt">Back</button>'}`, true, refresh);
+      <div class="row"><button id="reset" class="alt half" ${spent(t) ? '' : 'disabled'}>Reset</button><button id="back" class="alt half">Back</button></div>` : '<button id="back">Back</button>'}`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-tal]').forEach(b => b.addEventListener('click', () => { picked = b.dataset.tal!; talentScreen(from, true); }));
     $('learn')?.addEventListener('click', () => {
       if (!canLearn(profile.talents, profile.level, picked, profile.cls)) return;
       profile.talents[picked] = (profile.talents[picked] ?? 0) + 1; saveProfile(profile); applyTalents(); sfx.learn(); talentScreen(from, true);
     });
     $('reset')?.addEventListener('click', () => { profile.talents = {}; saveProfile(profile); applyTalents(); talentScreen(from, true); });
+    $('talclose').addEventListener('click', () => $('back').click());
     // (Back to the Character screen it opens from; at the barracks, back to the game.)
     $('back').addEventListener('click', () => { if (from === 'trainer') trainerScreen(); else characterScreen(from); });
   };
@@ -1868,7 +1870,7 @@ async function start() {
       list.hidden = one; list.classList.toggle('road', face === 'all'); list.scrollTop = 0; list.innerHTML = '';
       if (face === 'all') {
         const is = listed(), near = is.find(i => i >= at) ?? is[is.length - 1];
-        list.innerHTML = is.length ? `<div class="zones">${is.map(i => { const o = ROAD[i]; return `<button class="zone${open(o) ? '' : ' low'}" data-at="${i}">${zoneIcon(o.zone)}<span class="zt"><b>${esc(BIOME_LABEL[o.zone])}</b><span>${under(o)}${full.has(o.id) ? ' · Completed' : ''}</span></span></button>`; }).join('')}</div>` : '<p class="none">Nothing to show.</p>';
+        list.innerHTML = is.length ? `<div class="zones">${is.map(i => { const o = ROAD[i]; return `<button class="zone${open(o) ? '' : ' low'}" data-at="${i}">${zoneIcon(o.zone)}<span class="zt"><b>${esc(BIOME_LABEL[o.zone])}</b><span>${under(o)}${full.has(o.id) ? ' · Completed' : ''}</span></span></button>`; }).join('')}</div>` : `<p class="none">${ROAD.some(open) ? 'Nothing left to do.' : `${esc(BIOME_LABEL[ROAD[0].zone])} opens at level ${ROAD[0].level}`}</p>`;
         for (const b of list.querySelectorAll<HTMLElement>('[data-at]')) b.addEventListener('click', () => { at = +b.dataset.at!; face = 'dungeon'; sfx.pick(); show(); });
         requestAnimationFrame(() => list.querySelector(`[data-at="${near}"]`)?.scrollIntoView({ block: 'center' }));
       } else if (face === 'lore') list.innerHTML = canRead(st.zone) ? loreOf(st.zone) : `<p class="loreshut"><i class="lock" aria-label="Locked"></i>${esc(stepLock(at))}</p>`;
@@ -1949,20 +1951,19 @@ async function start() {
     if (!refresh) shopTab = noMount() ? 'mounts' : 'sell';
     const nb = nextBag(profile), trash = trashOf(profile), all = trash.reduce((t, it) => t + sellPrice(it), 0);
     const tab = (k: typeof shopTab, n: string) => `<button class="${shopTab === k ? 'on' : 'alt'}" data-tab="${k}">${n}</button>`;
-    const sellTab = `<h2>Inventory <small>${profile.bag.length} / ${bagSize(profile)}</small></h2><small class="hint">Tap an item to sell it. What you wear isn't for sale.</small>
+    const sellTab = `<h2>Inventory <small>${profile.bag.length} / ${bagSize(profile)}</small></h2>${profile.bag.length ? '<small class="hint">Tap an item to sell it.</small>' : ''}
       ${profile.bag.length ? `<div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
         return `<button class="cell" data-sell="${it.id}" aria-label="${esc(it.name)}">${itemIcon(it, 52)}${stackNo(it)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
         : '<small class="hint">Your bag is empty.</small>'}
       <button id="sellall" class="alt wide" ${trash.length ? '' : 'disabled'}>Sell trash${trash.length ? ` <small>${money(all)}</small>` : ''}</button>`;
-    const buyTab = `<h2>Bags</h2>
-      ${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${bagImg((profile.bags ?? 0) + 1)}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price, profile.gold ?? 0)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag there is.</small>'}`;
+    const buyTab = `${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${bagImg((profile.bags ?? 0) + 1)}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price, profile.gold ?? 0)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag.</small>'}`;
     const forSale = FOR_SALE.filter(id => canRide(profile, id) && !profile.mounts?.includes(id));
     const mountsTab = `<div class="stall">${forSale.length ? mountGrids(forSale, swift => ` · ${money(swift ? MONEY.swiftMount : MONEY.mount, profile.gold ?? 0)} each`) : `<small class="hint">${profile.swiftRides ? 'You have every mount sold here.' : 'You have every mount you can ride.'}</small>`}</div>`;
     show(`<button id="shclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Merchant</h1>
-      <div class="purse"><small>Your money</small>${money(profile.gold ?? 0)}</div>
+      <div class="purse">${money(profile.gold ?? 0)}</div>
       <div class="tabs shoptabs" style="grid-template-columns: repeat(${profile.rides ? 3 : 2}, 1fr)">${tab('sell', 'Sell')}${tab('buy', 'Bags')}${profile.rides ? tab('mounts', 'Mounts') : ''}</div>
       ${shopTab === 'sell' ? sellTab : shopTab === 'buy' ? buyTab : mountsTab}
-      <button id="back" class="wide">Back</button>`, true, refresh);
+      <button id="back">Back</button>`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-tab]').forEach(el => el.addEventListener('click', () => { shopTab = el.dataset.tab as typeof shopTab; shopScreen(true); }));
     overlay.querySelectorAll<HTMLElement>('[data-sell]').forEach(el => el.addEventListener('click', () => {
       const id = Number(el.dataset.sell), it = profile.bag.find(i => i.id === id);
@@ -2039,17 +2040,17 @@ async function start() {
     const upLine = (id: AbilityId, n: number) => {
       const a = abilityFigure(state, id, n - 1), b = abilityFigure(state, id, n);
       const more = [a && b ? `+${b.amount - a.amount} damage` : `+${Math.round(rankGain(id, n) * 100)}% damage`, ...rankExtras(id, n)].join(', ');
-      return `<span class="plus">${more}</span>${a && b ? ` (${a.amount} → ${b.amount})` : ''}`;
+      return `<span class="plus">${more}</span>${a && b ? ` <span class="nb">(${a.amount} → ${b.amount})</span>` : ''}`;
     };
-    const row = (r: Row) => `<div class="buyrow ${r.st}" data-row="${r.id}:${r.n}:${r.st}"><span class="bi">${r.icon}</span><span class="bt"><b>${r.name}</b><small>${r.rank ? `${r.rank} · ` : ''}${r.st === 'unavail' ? `Requires level ${r.level}` : `Level ${r.level}`}${r.st === 'known' ? '' : ` · ${money(r.price, gold)}`}</small>${r.st === 'unavail' ? '' : `<small class="does">${does(r)}</small>`}</span>${
+    const row = (r: Row) => `<div class="buyrow ${r.st}" data-row="${r.id}:${r.n}:${r.st}"><span class="bi">${r.icon}</span><span class="bt"><b>${r.name}</b><small>${r.rank ? `${r.rank} · ` : ''}${`Level ${r.level}`}${r.st === 'known' ? '' : ` · ${money(r.price, gold)}`}</small>${r.st === 'unavail' ? '' : `<small class="does">${does(r)}</small>`}</span>${
       r.st === 'known' ? '<i class="knownmark">Known</i>' : `<button data-train="${r.id}" ${r.st === 'avail' && gold >= r.price ? '' : 'disabled'}>Train</button>`}</div>`;
     const tick = (k: keyof typeof trainFilter, label: string) => `<label class="ftick ${k}"><input type="checkbox" data-filt="${k}" ${f[k] ? 'checked' : ''}><span>${label}</span></label>`;
     show(`<button id="trclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${esc(TRAINER[profile.cls].replace(/^\w/, c => c.toUpperCase()))}</h1>
       ${CLS === 'archer' || CLS === 'warlock' ? `<button id="stable" class="wide alt">${CLS === 'archer' ? 'Stable master' : 'Summon demon'}</button>` : ''}
       <button id="skills" class="wide alt">Skill loadout</button>
       <button id="talents" class="wide ${freePoints() > 0 ? 'spend' : 'alt'}">Talents${freePoints() > 0 ? ` <small>${freePoints()} point${freePoints() === 1 ? '' : 's'} to spend</small>` : ''}</button>
-      <div class="purse"><small>Your money</small>${money(gold)}</div>
-      <div class="tfilter${trainFilterOpen ? ' open' : ''}"><button id="tfilt" class="alt" aria-expanded="${trainFilterOpen}">Filter <span class="caret">▾</span></button>
+      <div class="purse">${money(gold)}</div>
+      <div class="tfilter${trainFilterOpen ? ' open' : ''}"><button id="tfilt" class="alt" aria-expanded="${trainFilterOpen}">Filters <span class="caret">▾</span></button>
         <div class="tfmenu">${tick('avail', 'Available')}${tick('unavail', 'Unavailable')}${tick('known', 'Already known')}</div></div>
       ${ready.length + buys.length > 1 ? `<button id="trainall" class="wide" ${ready.some(r => gold >= trainPrice(r.id, r.rank)) || buys.some(k => gold >= skillPrice(k.level)) ? '' : 'disabled'}>Train all <small>${money(readyCost, gold)}</small></button>` : ''}
       ${shown.length ? shown.map(row).join('') : `<p class="hint">${f.avail && !f.unavail && !f.known ? 'Nothing new to learn just now.' : 'Nothing to show.'}</p>`}
@@ -2155,11 +2156,11 @@ async function start() {
     const pick = (sl: GearSlot, b: SetTier | 'own', it: Item | undefined) => { const on = !!it && !!profile.worn[sl]; // (as WoW, only over something worn)
       return `<button class="slot mogpick${on && (profile.mog?.[sl] ?? 'own') === b ? ' sel' : ''}" data-mog="${sl}" data-b="${b}" ${on ? '' : 'disabled'} aria-label="${it ? esc(it.name) : SLOT_NAMES[sl]}">${it ? itemIcon(it, 44) : slotIcon(sl, 44, isCaster(profile.cls))}</button>`; };
     const row = (name: string, cells: string[]) => `<div class="mogrow"><small>${name}</small><div>${cells.join('')}</div></div>`;
-    show(`<h1>Wardrobe</h1><small class="hint">${have ? "Show any set armour you've found over what you wear. Looks are yours for good, even once the piece is sold." : `Set armour you find can be shown over what you wear. It drops from level ${EPIC.from}.`}</small>
+    show(`<button id="waclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Wardrobe</h1><small class="hint">${have ? "Tap a look to wear it over your gear. Looks are kept, even once the piece is sold." : `Set armour you find can be shown over what you wear. It drops from level ${EPIC.from}.`}</small>
       <div class="figure"><canvas class="knight" id="doll3d"></canvas></div>${have ? `<small class="hint">Looks collected: ${have} / ${ARMOUR_SLOTS.length * SETS.length}</small>
       <div class="mog">${row('Your gear', ARMOUR_SLOTS.map(sl => pick(sl, 'own', profile.worn[sl])))}${SETS.map((s, t) => { const tier = t as SetTier;
         return ARMOUR_SLOTS.some(sl => hasLook(profile, sl, tier)) ? row(esc(s[profile.cls].name), ARMOUR_SLOTS.map(sl => pick(sl, tier, hasLook(profile, sl, tier) ? setLook(sl, tier) : undefined))) : ''; }).join('')}</div>` : ''}
-      <button id="back" class="alt">Back</button>`, true, refresh);
+      <button id="back">Back</button>`, true, refresh);
     portrait = new Portrait($('doll3d') as HTMLCanvasElement, figureOf(profile.cls, raceOf(profile)), shownWorn(profile), state.style, profile.cls);
     overlay.querySelectorAll<HTMLElement>('[data-mog]').forEach(el => el.addEventListener('click', () => {
       const sl = el.dataset.mog as GearSlot, b = el.dataset.b!;
@@ -2167,6 +2168,7 @@ async function start() {
       if (b === 'own') delete profile.mog[sl]; else profile.mog[sl] = Number(b) as SetTier;
       saveProfile(profile); sfx.equip(); view.dress(shownWorn(profile), state.style); wardrobeScreen(true);
     }));
+    $('waclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => { overlay.classList.remove('on', 'page'); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
   };
   /** The stable master (by the archery range, the Hunter's): tame a beast of any family she has slain one of, from
@@ -2177,14 +2179,15 @@ async function start() {
     const kills = getStats().kills, ready = demons || (profile.level >= lvl && rankOf(profile, 'pet') > 0), untrained = profile.level >= lvl && !ready;
     const slain = (f: PetFamily) => demons || PET_FAMILIES[f].from.some(t => (kills[t] ?? 0) > 0); // (his list has only the demons he holds)
     const mineOf = (f: PetFamily) => profile.pet === f || (demons && f === 'imp' && !(profile.pet && PET_FAMILIES[profile.pet]?.demon && demonHeld(profile, profile.pet))); // (the Warlock's Imp till he summons another)
-    show(`<h1>${demons ? 'Summon Demon' : 'Stable Master'}</h1>
-      <small class="hint">${demons ? 'Bind a demon to fight at your side' : ready ? 'Tame a beast you have slain one of: it fights at your side' : untrained ? `Train Tame Beast at the ${CLASS_UI[CLS].trainer.name}` : `Tame a beast from level ${lvl}`}</small>
+    show(`<button id="stclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${demons ? 'Summon demon' : 'Stable master'}</h1>
+      ${demons ? '' : `<small class="hint">${ready ? "Tame any beast you've slain" : untrained ? `Train Tame Beast at the ${CLASS_UI[CLS].trainer.name}` : `Tame a beast from level ${lvl}`}</small>`}
       <div class="stable">${(demons ? DEMON_IDS.filter(f => demonHeld(profile, f)) : PET_IDS).map(f => { const d = PET_FAMILIES[f], ok = ready && slain(f), mine = mineOf(f);
         return `<button class="petpick alt${mine ? ' mine' : ''}" data-pet="${f}" ${ok && !mine ? '' : 'disabled'}>${gameIcon(`pet_${f}`)}<b>${d.name}${mine ? ' <small class="gold">Yours</small>' : ''}</b><small>${ok || mine ? d.trait : `Slay a ${ENEMY_NAMES[d.from[0]]} first`}</small></button>`; }).join('')}</div>
-      <button id="back" class="alt">Back</button>`, true);
+      <button id="back">Back</button>`, true);
     for (const b of overlay.querySelectorAll<HTMLElement>('[data-pet]')) b.addEventListener('click', () => {
       pendingTame = b.dataset.pet as PetFamily; overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0);
     });
+    $('stclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => trainerScreen());
   };
   /** Settings' "Load latest version" (Steve 2026-12-19): the world saved, the service worker and its shell cache
@@ -2202,13 +2205,13 @@ async function start() {
   const settingsScreen = (from: 'home' | 'pause' = 'home') => {
     statsBtn.classList.add('hidden');
     const PAGES: [string, string][] = [['game', 'Gameplay'], ['camera', 'Camera'], ['ui', 'Interface'], ['sound', 'Sound']];
-    show(`<h1>Settings</h1><div class="scroll">${PAGES.map(([k, n]) => `<button class="alt" data-page="${k}">${n}</button>`).join('')}<button id="sgfx" class="alt">Graphics</button><button id="sgit" class="alt">Cloud save</button><button id="scredits" class="alt">Credits</button><button id="supdate" class="alt">Load latest version</button><button id="back">Back</button><div class="played-total">Total time played (all characters): <b>${formatTime(getAccountStats().timePlayed)}</b></div><div class="build">${location.pathname.replace(/\/$/, '').split('/').pop() || 'farstead'} · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div>`);
+    show(`${topBar('Settings')}<div class="scroll">${PAGES.map(([k, n]) => `<button class="alt" data-page="${k}">${n}</button>`).join('')}<button id="sgfx" class="alt">Graphics</button><button id="sgit" class="alt">Cloud save</button><button id="scredits" class="alt">Credits</button><button id="supdate" class="alt">Load latest version</button><button id="back">Back</button><div class="played-total">Total time played (all characters): <b>${hhmm(getAccountStats().timePlayed)}</b></div><div class="build">${location.pathname.replace(/\/$/, '').split('/').pop() || 'questfall'} · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div>`);
     for (const el of overlay.querySelectorAll<HTMLElement>('[data-page]')) el.addEventListener('click', () => settingsPage(el.dataset.page as SettingsPage, from));
     $('sgit').addEventListener('click', () => githubScreen(from));
     $('sgfx').addEventListener('click', () => graphicsScreen(from));
     $('scredits').addEventListener('click', () => creditsScreen(from));
     $('supdate').addEventListener('click', () => void loadLatest());
-    $('back').addEventListener('click', () => (from === 'pause' ? pauseMenu() : title()));
+    wireBack(() => (from === 'pause' ? pauseMenu() : title()));
   };
   type SettingsPage = 'game' | 'camera' | 'ui' | 'sound';
   const settingsPage = (page: SettingsPage, from: 'home' | 'pause', again = false) => {
@@ -2223,7 +2226,7 @@ async function start() {
       ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
     };
-    show(`<h1>${TITLE[page]}</h1><div class="scroll">${body[page]}<button id="back">Back</button></div>`, false, again);
+    show(`${topBar(TITLE[page])}<div class="scroll">${body[page]}<button id="back">Back</button></div>`, false, again);
     const on = (id: string, f: () => void) => document.getElementById(id)?.addEventListener('click', () => { f(); again_(); });
     const zoomBy = (d: number) => { const z = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, zoomLevel() + d)) * 10) / 10; localStorage.setItem(zoomKey(), String(z)); view.zoom = 1 / z; };
     on('zin', () => zoomBy(ZOOM.step)); on('zout', () => zoomBy(-ZOOM.step));
@@ -2245,7 +2248,7 @@ async function start() {
     if (BEHIND_VIEW) on('scam', () => { localStorage.setItem(CAMERA_KEY, cameraMode() === 'behind' ? 'top' : 'behind'); setView(); });
     // Difficulty: Easy, Normal, Hard, round again; the run in progress takes it at once (the next camp to wake).
     on('sdiff', () => { profile.difficulty = ((profile.difficulty ?? NORMAL) + 1) % DIFFICULTY.length; saveProfile(profile); state.difficulty = profile.difficulty; prev = state; });
-    $('back').addEventListener('click', () => settingsScreen(from));
+    wireBack(() => settingsScreen(from));
   };
   /** Graphics (gfx.ts): each setting a button that goes round its choices, in effect at once (anti-aliasing from the
    *  next launch); Reset puts them all back. */
@@ -2254,7 +2257,7 @@ async function start() {
     const NAMES: Record<keyof Gfx, string> = { shadows: 'Shadows', shadowDist: 'Shadow distance', res: 'Resolution', fps: 'Frame rate cap', cover: 'Ground cover', particles: 'Particles', outline: 'Mob outlines', aa: 'Anti-aliasing' };
     const keys = Object.keys(NAMES) as (keyof Gfx)[];
     const now = (k: keyof Gfx) => (GFX_CHOICES[k] as readonly (readonly [unknown, string])[]).find(c => c[0] === GFX[k])?.[1] ?? '';
-    show(`<h1>Graphics</h1><div class="scroll">${keys.map(k => `<button id="g_${k}" class="alt"><span>${NAMES[k]}: ${now(k)}</span></button>`).join('')}
+    show(`${topBar('Graphics')}<div class="scroll">${keys.map(k => `<button id="g_${k}" class="alt"><span>${NAMES[k]}: ${now(k)}</span></button>`).join('')}
       <small class="hint">Lower settings run cooler and last longer on a phone. Anti-aliasing changes the next time the game starts.</small>
       <button id="greset" class="alt">Reset to defaults</button><button id="back">Back</button></div>`, false, again);
     for (const k of keys) $(`g_${k}`).addEventListener('click', () => {
@@ -2263,30 +2266,30 @@ async function start() {
       saveGfx(); view.applyGfx(); graphicsScreen(from, true);
     });
     $('greset').addEventListener('click', () => { Object.assign(GFX, GFX_DEFAULT); saveGfx(); view.applyGfx(); graphicsScreen(from, true); });
-    $('back').addEventListener('click', () => settingsScreen(from));
+    wireBack(() => settingsScreen(from));
   };
   /** Credits: everyone whose work is in the game. */
   const creditsScreen = (from: 'home' | 'pause') => {
     const who = (title: string, lines: string[]) => `<div class="credit"><h2>${title}</h2>${lines.map(l => `<p>${l}</p>`).join('')}</div>`;
-    show(`<h1>Credits</h1>
+    show(`${topBar('Credits')}<div class="scroll">
       ${who('Models', ['KayKit by Kay Lousberg: Adventurers, Skeletons, Dungeon, Medieval Hexagon, Forest Nature, Resource Bits, Halloween Bits, Fantasy Weapons Bits (CC0)', 'Quaternius: goblin, Ultimate Animated Animals, Ultimate Animated Character Pack, Ultimate Monsters, Fantasy Props MegaKit, Ultimate Nature Pack, Easy Animated Enemy Pack, Nature Crops Pack, Animated Dinosaurs (CC0)'])}
       ${who('Sound', ['Kenney: Impact Sounds, RPG Audio', 'MedicineStorm: Medieval Weapon Sounds', 'StarNinjas, Almitory, EZduzziteh, qubodup, TinyWorlds, IgnasD, HaelDB, untamedpixels (OpenGameArt, CC0)'])}
       ${who('Music', ['Tsorthan Grove: Shades of a Forest, Moonlit Lullaby for the Lost, Moonlit Clouds, The Forest of No Memory, Lanterns in the Hollowed Forest, Pale Season, Mevalian Winter, Kingdom of Icereach, Sleep & Snow, Shores of Imagination, The Winged Forest, Somber Temple, Temple of Harmony', 'Umplix: Ambience of a Fallen Age, Haunted Memories', 'congusbongus: Cathedral in the Forest, Ancient Caverns, A Lurking Evil', 'Tozan: Caught in the Desert Plains', 'Yoiyami: Sunset Plains', 'SpringySpringo: Ambient/Loading Screen Music Pack', 'Spring Spring: Spring\'s Pastorales', 'The Oracle: Mists in the Elven Lands, Tell us Green Man', 'Wolfgang_: At Home (Orchestral)', 'Holizna: Quiet Village', 'Sen: A Dreamy Forest', '1khaled_khalil1: Among Mountains', 'Paul Wortmann: Dark Cavern Ambient', 'Eldritch Grim: Lost in the Desert, Hidden Temple', 'NBJDLukasAbsolute: Merchants and Sea Salt', 'A_Thor: Mysterious Winds', 'TAD: Unexplored (Orchestra) (OpenGameArt, CC0)'])}
       ${who('Icons', [`game-icons.net by ${ICON_AUTHORS.map(a => a[0].toUpperCase() + a.slice(1)).join(', ')} (CC BY 3.0)`])}
       ${who('Fonts', ['Marcellus by Astigmatic, Metamorphous by Sorkin Type, Spectral by Production Type, Alegreya Sans by Huerta Tipográfica (SIL Open Font License)'])}
-      <button id="back">Back</button>`, true);
-    $('back').addEventListener('click', () => settingsScreen(from));
+      <button id="back">Back</button></div>`);
+    wireBack(() => settingsScreen(from));
   };
   /** Saving to GitHub: link a token (this device only), save now, or load GitHub's copy. */
   const githubScreen = (from: 'home' | 'pause', note = '') => {
     statsBtn.classList.add('hidden');
     const at = lastPushedAt(), when = at ? new Date(at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
     const linked = !!getToken();
-    show(`<h1>Cloud save</h1>${linked
+    show(`${topBar('Cloud save')}<div class="scroll">${linked
       ? `<div class="statlist"><span>Last saved</span><b>${when || '—'}</b></div><button id="gsave">Save now</button><button id="gload" class="alt">Load from GitHub</button><button id="gunlink" class="alt">Unlink</button>`
       : `<input id="gtoken" type="password" placeholder="GitHub token" autocomplete="off"><button id="glink">Link</button>`}
-      ${note ? `<small class="hint">${note}</small>` : ''}<button id="back">Back</button>`);
-    $('back').addEventListener('click', () => settingsScreen(from));
+      ${note ? `<small class="hint">${note}</small>` : ''}<button id="back">Back</button></div>`);
+    wireBack(() => settingsScreen(from));
     const said: Record<SyncResult, string> = { saved: 'Saved', 'no-token': 'No token', 'bad-token': 'Token refused', failed: 'Couldn\'t reach GitHub' };
     if (!linked) {
       $('glink').addEventListener('click', async () => {
@@ -2317,7 +2320,7 @@ async function start() {
   const editCharacter = (r: ReturnType<typeof characters>[number], count: number, reload: () => void) => {
     const box = document.createElement('div'); box.className = 'confirm';
     const menu = () => {
-      box.innerHTML = `<div><h2>${esc(nameOf(r))}</h2><button id="ename">Change name</button><button id="erace">Change race</button>${count > 1 ? '<button id="edel" class="danger">Delete character</button>' : ''}<button id="eno" class="alt">Cancel</button></div>`;
+      box.innerHTML = `<div><h2>${esc(nameOf(r))}</h2><button id="ename" class="alt">Change name</button><button id="erace" class="alt">Change race</button>${count > 1 ? '<button id="edel" class="danger">Delete character</button>' : ''}<button id="eno" class="alt">Cancel</button></div>`;
       box.querySelector('#eno')!.addEventListener('click', () => box.remove());
       box.querySelector('#ename')!.addEventListener('click', () => { box.remove(); askName(nameOf(r), r.cls, raceOf(r), name => { if (r.active) { profile.name = name; saveProfile(profile); } else renameCharacter(r.id, name); title(true); }); });
       box.querySelector('#erace')!.addEventListener('click', () => { box.remove(); raceScreen(r.cls, r.race, race => {
@@ -2335,7 +2338,7 @@ async function start() {
   /** New character: pick a class (in alphabetical order, Steve 2026-12-15). */
   const classScreen = () => {
     const BLURB: Record<ClassId, string> = Object.fromEntries(CLASSES.map(c => [c, CLASS_UI[c].blurb])) as Record<ClassId, string>;
-    show(`<h1>New character</h1><div class="classes">${OPEN_CLASSES.filter(c => racesFor(c).length).sort((a, b) => CLASS_NAMES[a].localeCompare(CLASS_NAMES[b])).map(c => `<button class="classpick alt" data-cls="${c}">${gameIcon(`cls_${c}`)}<b>${CLASS_NAMES[c]}</b><small>${BLURB[c]}</small></button>`).join('')}</div><button id="back" class="alt">Back</button>`);
+    show(`<h1>New character</h1><div class="classes">${OPEN_CLASSES.filter(c => racesFor(c).length).sort((a, b) => CLASS_NAMES[a].localeCompare(CLASS_NAMES[b])).map(c => `<button class="classpick alt" data-cls="${c}">${gameIcon(`cls_${c}`)}<b>${CLASS_NAMES[c]}</b><small>${BLURB[c]}</small></button>`).join('')}</div><button id="back">Back</button>`, true);
     $('back').addEventListener('click', () => title());
     for (const el of overlay.querySelectorAll<HTMLElement>('.classpick')) el.addEventListener('click', () => raceScreen(el.dataset.cls as ClassId));
   };
@@ -2348,14 +2351,14 @@ async function start() {
     };
     const side = (f: Faction) => `<div class="side ${f}"><h2>${gameIcon(`faction_${f}`)}${FACTIONS[f].name}</h2>${FACTIONS[f].races.map(tile).join('')}</div>`;
     // (while the Horde is out of the game, no sides at all: the open races, two to a row, no emblems; Steve 2026-12-16)
-    show(`<h1>Choose a race</h1>${HORDE_OPEN ? `<div class="races">${side('alliance')}${side('horde')}</div>` : `<div class="races one">${FACTIONS.alliance.races.map(tile).join('')}</div>`}<button id="back" class="alt">Back</button>`);
+    show(`<h1>Choose a race</h1>${HORDE_OPEN ? `<div class="races">${side('alliance')}${side('horde')}</div>` : `<div class="races one">${FACTIONS.alliance.races.map(tile).join('')}</div>`}<button id="back">Back</button>`, true);
     $('back').addEventListener('click', () => pick ? title(true) : classScreen());
     for (const el of overlay.querySelectorAll<HTMLButtonElement>('.racepick:not(.no)')) el.addEventListener('click', () => pick ? pick(el.dataset.race as RaceId) : nameScreen(cls, el.dataset.race as RaceId));
   };
   /** New character, then: a name (a random one to start from; edit it, or roll another). */
   const nameScreen = (cls: ClassId, race: RaceId, name = randomName(cls, race)) => {
     show(`<h1>Name your ${race === 'human' ? '' : `${RACE_NAMES[race]} `}${CLASS_NAMES[cls]}</h1><div class="namerow"><input id="cname" maxlength="${NAME_MAX}" value="${esc(name)}" autocomplete="off" spellcheck="false" aria-label="Name"><button id="croll" class="alt" aria-label="Another name">${DICE_ICON}</button></div>
-      <button id="cmake">Create</button><button id="back" class="alt">Back</button>`, false, true);
+      <button id="cmake">Create</button><button id="back">Back</button>`, true, true);
     const input = $('cname') as HTMLInputElement;
     $('croll').addEventListener('click', () => { input.value = randomName(cls, race, input.value); });
     $('back').addEventListener('click', () => raceScreen(cls));
