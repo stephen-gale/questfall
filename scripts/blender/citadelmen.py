@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from citadelfolk import *
 from citadelfolk import FORMS as _C, tube, unpack, coated
 from outhalls import visage, facepaint
+from herokit import Hero
 from kinds import stand
 _C.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
@@ -153,7 +154,7 @@ def longhair(m, L, n=11): mane(m, L, 0.07, n=n, a0=1.05, cap=(0.125, 0.135, 0.12
 
 @form
 def bloodknight():
-    m = stand('elf', 'Bloodknight'); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.06, brow=0.9, jaw=1.0, eye=(0.024, 0.01, 0.013)); hp = m.hp; longears(m, 0.95); longhair(m, 0.75); armour(m, FIN, TRIM, LEATHER); boots(m, LEATHER, 0.6)
+    m = Hero(KK, OUT, 'Bloodknight', 'knight', 'bloodelf', dye=dict(skin=(rgb(84, 96, 106), rgb(220, 232, 232)), hair=(rgb(22, 14, 44), rgb(110, 92, 148))), light=(0.47, 0.92, 1.0)); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.06, brow=0.9, jaw=1.0, eye=(0.024, 0.01, 0.013)); hp = m.hp; longears(m, 0.95); longhair(m, 0.75); armour(m, FIN, TRIM, LEATHER); boots(m, LEATHER, 0.6)
     f = m.front(0, CH.z + 0.02) or CH; slab(m, sym([(0, CH.z - 0.2), (0.12, CH.z - 0.06), (0.22, CH.z + 0.12), (0, CH.z + 0.1)]), f.y - 0.07, f.y - 0.01, TRIM, 'chest', 0.86)
     for s, x in SIDES:       # bronze, tall by the neck, a lion's mouth on the point with fire in it
         u = bh(f'upperarm.{x}'); m.shell(s, x, (0.04, 0, 0.1), (0.23, 0.26, 0.16), TRIM, 0.3, 0.6, bone='chest'); m.shell(s, x, (0.13, 0, -0.03), (0.2, 0.22, 0.11), FIN, 0.7, 0.6); plaque(m, [(-0.2, 0.03), (-0.03, 0.03), (0.02, 0.3), (-0.08, 0.4), (-0.2, 0.3)], s, u.y - 0.18, u.y + 0.2, TRIM, 'chest', u); skullface(m, u + V((0.25 * s, -0.06, 0.12)), 0.1, (0.8 * s, -0.7, 0), 'chest', TRIM, GLOW, 2, 1); [tg(u + V((0.24 * s, 0.06 * j, 0.2)), (0.25 * s, 0, 1), 0.24, 0.07, GLOW, 'chest', rings=5) for j in (-1, 0, 1)]; ring(m.bits, u + V((-0.04 * s, -0.19, 0.12)), V((0.2 * s, -1, 0.1)), 0.07, 0.04, 0.03, METAL, 'chest', sides=12)
@@ -167,7 +168,7 @@ def bloodknight():
 
 @form
 def darkmage():
-    m = Man(KK, OUT, 'Darkmage', **LADY); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.04, female=True, brow=0.4, jaw=0.85, eye=(0.024, 0.01, 0.013)); hp = m.hp; longears(m, 0.95); longhair(m, 0.42, 10)
+    m = Hero(KK, OUT, 'Darkmage', 'mage', 'bloodelf', dye=dict(skin=(rgb(84, 96, 106), rgb(220, 232, 232)), hair=(rgb(56, 48, 84), rgb(184, 172, 208))), light=(0.43, 0.92, 1.0)); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.04, female=True, brow=0.4, jaw=0.85, eye=(0.024, 0.01, 0.013)); hp = m.hp; longears(m, 0.95); longhair(m, 0.42, 10)
     N.girdle(m.bits, m.btree, CH.z - 0.03, 0.0, 0.34, 0.022, CLOTH, 'chest', far=0.45); f = m.front(0, CH.z + 0.1) or CH; slab(m, sym([(0, f.z - 0.12), (0.13, f.z - 0.02), (0.17, f.z + 0.08), (0, f.z + 0.02)]), f.y - 0.05, f.y + 0.0, TRIM, 'chest', 0.86); jewel(m, f + V((0, -0.07, -0.02)), 0.55, 'chest')
     for s, x in SIDES:
         u = bh(f'upperarm.{x}'); m.shell(s, x, (0.03, 0, 0.07), (0.17, 0.2, 0.1), TRIM, 0.3, 0.6, bone='chest'); m.shell(s, x, (0.09, 0, -0.01), (0.15, 0.17, 0.08), FIN, 0.7, 0.6); [cord(m, [u + V((0.04 * s, 0.1 * j, 0.14)), u + V((0.2 * s, 0.12 * j, 0.22)), u + V((0.32 * s, 0.13 * j, 0.14))], lambda t: 0.04 * (1 - 0.8 * t), TRIM, 'chest', n=8, sides=6) for j in (-1, 0, 1)]; [tg(u + V((0.12 * s + 0.05 * s * j, 0.05 * j, 0.15)), (0.2 * s * j, 0.1 * j, 1), 0.22, 0.07, GLOW, 'chest', rings=5) for j in (-1, 0, 1)]
@@ -183,7 +184,7 @@ def darkmage():
 
 @form
 def tactician():
-    m = plated('Tactician', **{**ELF, 'leg': 3.3, 'wide': 1.25}); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.06, brow=0.9, jaw=1.0, eye=(0.024, 0.01, 0.013)); hp = m.hp; longears(m, 0.95); longhair(m, 0.32, 9)
+    m = Hero(KK, OUT, 'Tactician', 'knight', 'bloodelf', dye=dict(skin=(rgb(84, 96, 106), rgb(220, 232, 232)), hair=(rgb(130, 126, 144), rgb(255, 255, 255))), light=(0.47, 0.92, 1.0)); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.06, brow=0.9, jaw=1.0, eye=(0.024, 0.01, 0.013)); hp = m.hp; longears(m, 0.95); longhair(m, 0.32, 9)
     N.girdle(m.bits, m.btree, CH.z - 0.02, 0.0, 0.4, 0.03, CLOTH, 'chest', far=0.5); m.band(SP.z + 0.02, 0.24, FIN, 'spine', th=0.02); f = m.front(0, CH.z) or CH; [m.ball(V((0, f.y - 0.03, CH.z + 0.14 - 0.07 * i)), (0.05, 0.025, 0.03), BONE, 'chest', g=0.8) for i in range(5)]; [cord(m, [HD + V((0.06 * s, -0.12, -0.02)), CH + V((0.18 * s, -0.24, 0.08)), CH + V((0.09 * s, -0.26, -0.16))], 0.035, FIN, 'chest', n=9, sides=6) for s in (1, -1)]
     for s, x in SIDES:
         u = bh(f'upperarm.{x}'); m.shell(s, x, (0.04, 0, 0.08), (0.21, 0.24, 0.13), FIN, 0.3, 0.6, bone='chest'); m.shell(s, x, (0.13, 0, -0.03), (0.19, 0.21, 0.1), CLOTH, 0.7, 0.6)

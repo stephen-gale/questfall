@@ -8,12 +8,16 @@
  *  the test names everyone to be built again (scripts/kin.mjs). */
 export const WEARS: Record<string, string[]> = {
   knight: ['arugal', 'caliph', 'doane', 'herod', 'lichking', 'nothh', 'razuvius', 'romullo', 'shadearan', 'thredd', 'trialknight', 'vancleeve'],
+  knight_bloodelf: ['bloodelf', 'bloodknight', 'champpaladin', 'demonhunter', 'gathios', 'kaelthas', 'leotheras', 'pathaleon', 'sanguinar', 'tactician', 'telonicus', 'thaladred', 'valanar', 'veras', 'zerevor'],
   knight_deathless: ['gandling', 'heigann', 'helculer', 'marwyn', 'moroess', 'nathanos', 'putricide', 'teron'],
+  knight_draenei: ['auchenai', 'maladaar'],
   knight_dwarf: ['sjonnir', 'thaurisson'],
   knight_nightelf: ['tortheldrim'],
   knight_orc: ['blackhande', 'gathilzog', 'gorgrim', 'gurtogg', 'kargath', 'kelidan', 'nekrosk', 'overlord', 'saurfang'],
   knight_troll: ['akilzon', 'galdarah', 'halazzi', 'janalai', 'jindoo', 'malacrass', 'nalorakk', 'ukorz', 'zuljin'],
   mage: ['faerlinna', 'julianne', 'oldcrone', 'whitemane'],
+  mage_bloodelf: ['bloodelfcaster', 'capernian', 'darkmage', 'malande', 'solarian'],
+  mage_draenei: ['auchenaipriest'],
   mage_troll: ['arlokk', 'hexx'],
 };
 
@@ -23,10 +27,7 @@ export const RIDES: Record<string, string> = { zelliek: 'knight', rivendair: 'kn
 /** Everyone on the standard body of a kind that players can't be (scripts/blender/kinds.py builds the two-legged ones). */
 export const KIN: Record<string, string[]> = {
   arakkoa: ['arakkoamage', 'ikiss'],
-  auchenai: ['maladaar'],
   amnennar: ['araj'],
-  bloodelf: ['bloodknight', 'demonhunter', 'gathios', 'kaelthas', 'leotheras', 'pathaleon', 'sanguinar', 'telonicus', 'thaladred', 'valanar', 'veras', 'zerevor'],
-  bloodelfcaster: ['capernian', 'malande', 'solarian'],
   broken: ['akama', 'brokenseer'],
   centaur: ['kromzer'],
   corehound: ['chromaggos', 'magmadarr'],

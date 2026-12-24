@@ -270,7 +270,7 @@ def champpriest():
 
 @form
 def champpaladin():
-    m = plated('Champpaladin', leg=3.2, sh=0.28, w=0.86); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.05, brow=0.7, jaw=0.95, eye=(0.022, 0.009, 0.012)); hp = m.hp; longears(m, 0.9)
+    m = Hero(KK, OUT, 'Champpaladin', 'knight', 'bloodelf', dye=dict(hair=(rgb(110, 72, 20), rgb(252, 226, 140)))); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.05, brow=0.7, jaw=0.95, eye=(0.022, 0.009, 0.012)); hp = m.hp; longears(m, 0.9)
     lathe(m, hp(0, 0.02, 0.05), (0, 0.04, 1), [(0, 0.13), (0, 0.17), (0.1, 0.17), (0.2, 0.12), (0.26, 0.0)], TRIM, 'head', 14); ring(m.bits, hp(0, 0.015, 0.06), V((0, 0.04, 1)), 0.172, 0.05, 0.02, TRIM, 'head', sides=16); tg(hp(0, -0.12, 0.14), (0, 0.6, 1), 0.34, 0.1, TRIM, flat=0.3, bend=V((0, 1, 0)), bendk=0.8)
     for s in (1, -1): slab(m, [(hp(a * s, 0, 0).x, hp(0, 0, c).z) for a, c in ((0.075, 0.08), (0.16, 0.08), (0.14, -0.13), (0.06, -0.17), (0.09, -0.05))][::s], hp(0, -0.15, 0).y, hp(0, 0.0, 0).y, TRIM, 'head', 0.88); tg(hp(0.16 * s, -0.02, 0.1), (0.9 * s, 0.1, 0.8), 0.14, 0.05, METAL)
     mane(m, 0.3, 0.05, n=9, a0=1.7, cap=(0.12, 0.13, 0.12)); armour(m, FIN, TRIM, CLOTH)

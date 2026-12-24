@@ -23,12 +23,13 @@ class Hero(O.Man):
     """fig: knight (a man), rogue or mage (a woman); race: a playable one; dye: {swatch: (dark, light)}; bald: his hair off;
     keep: ids of the head's own pieces to keep (a beard laid as HAIR); grip: how big what he holds is; bare: his chest and arms
     smoothed of the clothes KayKit modelled on them; tuck: his face drawn in, under a closed helm;
-    pad: how big his shoulders' armour is beside what the script laid for a broader frame; beast: a head of the script's own sculpting (Zul'Aman's trolls, each wearing his god's)"""
-    def __init__(m, kk, out, name, fig='knight', race='human', dye=None, bald=False, keep=(), grip=0.85, bare=False, tuck=1.0, beast=False, pad=1.0, **_):
+    pad: how big his shoulders' armour is beside what the script laid for a broader frame; beast: a head of the script's own sculpting (Zul'Aman's trolls, each wearing his god's);
+    without: the race's own parts left off ('Hair' under a shut helm, 'Beard'...); light: his eyes' colour, when it isn't his race's"""
+    def __init__(m, kk, out, name, fig='knight', race='human', dye=None, bald=False, keep=(), grip=0.85, bare=False, tuck=1.0, beast=False, pad=1.0, without=(), light=None, **_):
         K.OUT = out; os.makedirs(out, exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True); K.scene = bpy.context.scene
         key = fig if race == 'human' else f'{fig}_{race}'; bpy.ops.import_scene.gltf(filepath=f'{SRC}/{key}/{key}.glb')
         m.rig = K.rig = next(o for o in bpy.data.objects if o.type == 'ARMATURE'); m.rig.name = f'{name}_Rig'; m.name, m.race, m.fig = name, race, fig
-        m.fk = m.lk = m.hk = 1.0; m.light = None; m.shin = {'dwarf': 0.66, 'gnome': 0.5}.get(race, 1.0); m.keep, m.grip, m.tuck, m.beast, m.pad = keep, grip, tuck, beast, pad
+        m.fk = m.lk = m.hk = 1.0; m.light = None; m.wash = 1.0; m.shin = {'dwarf': 0.66, 'gnome': 0.5}.get(race, 1.0); m.keep, m.grip, m.tuck, m.beast, m.pad = keep, grip, tuck, beast, pad
         if m.rig.animation_data:
             m.rig.animation_data.action = None
         for pb in m.rig.pose.bones: pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0); pb.scale = (1, 1, 1); pb.custom_shape = None
@@ -36,16 +37,19 @@ class Hero(O.Man):
         m.CH, m.SP, m.HP, m.HD = CH, SP, HP, HD = bh('chest'), bh('spine'), bh('hips'), bh('head'); mid = CH.lerp(HD, 0.5); m.up = (HD - CH).normalized(); f = m.up.cross(V((1, 0, 0))); m.fwd = f if f.y < 0 else -f; m.mid = mid
         P = {o.name.split('_', 1)[1].split('.')[0]: o for o in bpy.data.objects if o.type == 'MESH' and o.name.lower().startswith(('knight_', 'rogue_', 'mage_'))}
         own = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Race_')]      # (a dwarf's beard, an elf's ears)
+        for o in [o for o in own if any(o.name.startswith(f'Race_{w}') for w in without)]: own.remove(o); bpy.data.objects.remove(o)
+        limbs = [o for o in own if o.name.startswith(('Race_Hooves', 'Race_Tail'))]; own = [o for o in own if o not in limbs]      # (a draenei's, on his feet and hips)
         if own: P['Head'] = K.join([P['Head'], *own], 'Head')
         m.img = next(n.image for n in P['Body'].data.materials[0].node_tree.nodes if n.type == 'TEX_IMAGE'); m.dye(dye or {})
         want = {'Body', 'ArmLeft', 'ArmRight', 'LegLeft', 'LegRight', 'Head'}
         for o in list(bpy.data.objects):
-            if o.type == 'MESH' and o not in [P.get(w) for w in want]: bpy.data.objects.remove(o)
-        for w in want:
+            if o.type == 'MESH' and o not in limbs and o not in [P.get(w) for w in want]: bpy.data.objects.remove(o)
+        for i, o in enumerate(limbs): P[f'limb{i}'] = o
+        for w in (*want, *(f'limb{i}' for i in range(len(limbs)))):
             o = P[w]; o.data.transform(o.matrix_world); o.parent = None; o.matrix_world.identity(); [o.modifiers.remove(q) for q in list(o.modifiers)]; bpy.context.view_layer.update()
             uv = o.data.uv_layers; uv[0].name = 'orig'
             if bald and w == 'Head': m.shave(o)
-            lit = {i for i, q in enumerate(o.data.materials) if q and q.name.split('.')[0].endswith('_glow')}; pid = HEAD if w == 'Head' else LEGS if 'Leg' in w else 1
+            lit = {i for i, q in enumerate(o.data.materials) if q and q.name.split('.')[0].endswith('_glow')}; pid = HEAD if w == 'Head' or w.startswith('limb') else LEGS if 'Leg' in w else 1
             for a, v in (('pid', pid), ('grad', 0.5)):
                 q = o.data.attributes.new(a, 'FLOAT', 'POINT'); q.data.foreach_set('value', [float(v)] * len(o.data.vertices))
             if lit:      # (eyes that burn: the race's own light)
@@ -55,11 +59,12 @@ class Hero(O.Man):
                         for i in f.vertices: q[i].value = EYE
                 e = next(n for n in o.data.materials[min(lit)].node_tree.nodes if n.type in ('BSDF_PRINCIPLED', 'EMISSION')); m.light = np.array((e.inputs['Emission Color'] if e.type == 'BSDF_PRINCIPLED' else e.inputs[0]).default_value[:3], np.float32) ** (1 / 2.2)
             n = uv.new(name='UVMap'); uv.active = n; n.active_render = True
+        if light is not None: m.light = np.array(light, np.float32)
         m.body = K.join([P['Body'], P['ArmLeft'], P['ArmRight']], 'body'); m.legs = [P['LegLeft'], P['LegRight']]; m.headm = P['Head']; m.headm.name = 'head'
         if bare: m.strip()
         for o in (m.body, m.headm, *m.legs): u = o.data.uv_layers; u.active = u['UVMap']; u['UVMap'].active_render = True
         m.btree, m.wtree = K.surface([m.body]), K.surface([m.body] + m.legs); m.LT = {'l': K.surface([m.legs[0]]), 'r': K.surface([m.legs[1]])}
-        m.bits, m.hair, m.extra = Part('bits'), Part('hair'), []; m.head((0, -0.03, 0.19), None, 1.1)
+        m.bits, m.hair, m.extra = Part('bits'), Part('hair'), list(limbs); m.head((0, -0.03, 0.19), None, 1.1)
         c = m.cell('own' if race in ('orc', 'troll', 'tauren') else 'skin'); K.SKIN = c
         print('HERO', key, 'tris', K.tris(m.body) + sum(K.tris(o) for o in m.legs) + K.tris(m.headm), 'skin', [np.round(q * 255) for q in c])
     def on(m, bone, t):      # (a hero's shin bone is a stub: a greave runs from under his knee to his ankle)
@@ -75,7 +80,7 @@ class Hero(O.Man):
     def pixels(m): w, h = m.img.size; return np.array(m.img.pixels[:], np.float32).reshape(h, w, 4)
     def cell(m, name): p = m.pixels()[m.rect(name)][..., :3].reshape(-1, 3); q = p[np.argsort(p.sum(1))]; n = len(q); return q[: n // 6].mean(0), q[n // 3: 2 * n // 3].mean(0), q[-n // 6:].mean(0)
     def dye(m, D):
-        px = m.pixels(); own = m.race in ('orc', 'troll', 'tauren'); D = {q: v for k, v in D.items() for q in (('skin', 'own', 'ear') + (('nose',) if m.race == 'troll' else ()) if k == 'skin' and own else ('hair', 'beard', 'braid') if k == 'hair' and m.race == 'dwarf' else ('skin', 'ear') if k == 'skin' and m.race in ('nightelf', 'gnome') else (k,))}
+        px = m.pixels(); own = m.race in ('orc', 'troll', 'tauren'); D = {q: v for k, v in D.items() for q in (('skin', 'own', 'ear') + (('nose',) if m.race == 'troll' else ()) if k == 'skin' and own else ('hair', 'beard', 'braid') if k == 'hair' and m.race == 'dwarf' else ('skin', 'ear') if k == 'skin' and m.race in ('nightelf', 'gnome', 'draenei', 'bloodelf') else (k,))}
         for k, (d, l) in D.items():
             s = px[m.rect(k)]; t = s[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32); t = ((t - t.min()) / max(1e-4, t.max() - t.min()))[..., None]; s[..., :3] = K.mix(d, l, t)
         if D: im = bpy.data.images.new('dyed', *m.img.size); im.pixels = px.ravel(); im.update(); im.pack(); m.img = im
@@ -159,7 +164,8 @@ class Hero(O.Man):
                         v = p.verts[i]
                         if v[2] < top: p.verts[i] = (v[0], v[1], top - (top - v[2]) * (top - 0.02) / (top - lo))
         for q in m.extra:
-            for v in q.data.vertices: v.co.z = max(v.co.z, 0.02)
+            if not q.name.startswith('Race_'):
+                for v in q.data.vertices: v.co.z = max(v.co.z, 0.02)
         if m.pad != 1:
             U = {1: bh('upperarm.l'), -1: bh('upperarm.r')}
             for p in (m.bits, m.hair):
@@ -175,7 +181,7 @@ class Hero(O.Man):
             r = old(ps, **k); m.src = m.own(ps); return r
         K.bake = bake
         def both(b):
-            b.src = m.src; c = painter(b); c = c if m.beast else np.where(b.pid[..., None] == HEAD, m.src, c); return c if m.light is None else np.where(b.pid[..., None] == EYE, np.clip(m.light, 0, 1), c)
+            b.src = m.src; c = painter(b); c = c if m.beast else np.where(b.pid[..., None] == HEAD, np.clip(m.src * m.wash, 0, 1), c); return c if m.light is None else np.where(b.pid[..., None] == EYE, np.clip(m.light, 0, 1), c)
         if m.light is not None and EYE not in glow: glow, strength = [*glow, EYE], strength or 0.6
         N.finish(form, parts, both, glow=list(glow), strength=strength, warp=lambda ps: (m.warp(ps), [o.data.uv_layers.remove(o.data.uv_layers['orig']) for o in ps if 'orig' in o.data.uv_layers])); K.bake = old
     def own(m, parts):

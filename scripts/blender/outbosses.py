@@ -94,12 +94,9 @@ def kargath():
 
 @form
 def maladaar():
-    m = stand('draenei', 'Maladaar'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Maladaar', 'knight', 'draenei', dye=dict(skin=(rgb(90, 124, 196), rgb(226, 242, 255)))); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.12, at=(0, -0.06, 0.17), brow=0.7, jaw=1.1, eye=(0.026, 0.01, 0.014)); hp = m.hp
-    m.ball(hp(0, -0.05, 0.12), (0.15, 0.13, 0.13), BONE, 'head', rot((1, 0, 0), 0.25), 0.5); [tg(hp(0.05 * k, -0.12 + 0.02 * abs(k), 0.2), (0.25 * k, 0.1, 1), 0.2 - 0.04 * abs(k), 0.05, BONE, rings=5) for k in (-2, -1, 0, 1, 2)]
     for s, x in SIDES:
-        tg(hp(0.13 * s, 0.0, 0.02), (1 * s, 0.35, 0.6), 0.26, 0.045, HEAD, flat=0.4); [tg(hp(dx * s, dy, -0.12), (0.12 * s, -0.25, -1), L, 0.032, HEAD, bend=V((0.05 * s, 0.4, -1)), bendk=0.5, rings=8, profile=lambda t: 1 - 0.6 * t) for dx, dy, L in ((0.045, -0.14, 0.72), (0.1, -0.08, 0.62))]
-        tg(hp(0.12 * s, 0.06, -0.02), (0.3 * s, -0.25, -1), 0.52, 0.05, HAIR, part=m.hair, rings=7, bend=V((0, 0, -1)), bendk=0.8, profile=lambda t: 1 - 0.3 * t); ring(m.bits, hp(0.17 * s, -0.0, -0.28), V((0, 0, 1)), 0.05, 0.05, 0.03, METAL, 'head', sides=9)
         # the shoulders: stacked plates, a round boss, horns of flame that curl in on themselves
         u = bh(f'upperarm.{x}')
         for i, (ox, oz, q) in enumerate(((0.08, 0.1, 1.0), (0.22, 0.0, 0.95), (0.3, -0.12, 0.85))): m.shell(s, x, (ox, 0, oz), (0.25 * q, 0.3 * q, 0.14 * q), PLATE, 0.25 + 0.35 * i, 0.55, bone='chest')
@@ -107,7 +104,7 @@ def maladaar():
         for (dx, dy, dz), L, lean, w in (((0.3, 0.0, 0.16), 0.95, 0.42, 0.11), ((0.1, 0.05, 0.24), 0.55, 0.1, 0.08)):
             P = [u + V((dx * s, dy, dz)), u + V(((dx + lean * 0.8) * s, dy, dz + 0.3 * L)), u + V(((dx + lean * 0.75) * s, dy, dz + 0.62 * L)), u + V(((dx + lean * 0.25) * s, dy, dz + 0.8 * L)), u + V(((dx + lean * 0.45) * s, dy, dz + L))]; pipe(m, [curve_(P, i / 12) for i in range(13)], lambda t, w=w: w * (0.85 + 0.7 * t - 1.52 * t ** 1.8), FIN, 'chest', flat=0.3); q_ = curve_(P, 0.5); tg(q_, (1 * s, 0, 0.9), 0.24 * L + 0.08, w * 0.6, FIN, 'chest', flat=0.35, rings=5, bend=V((-0.6 * s, 0, 1)), bendk=1.0)
         m.cuff(f'upperarm.{x}', 0.6, 1.0, 0.03, 0.03, CLOTH); m.cuff(f'lowerarm.{x}', 0.1, 0.98, 0.04, 0.07, PLATE); [ring(m.bits, *m.on(f'lowerarm.{x}', t)[:2], m.on(f'lowerarm.{x}', t)[2] + o, 0.05, 0.025, METAL, f'lowerarm.{x}') for t, o in ((0.14, 0.035), (0.92, 0.06))]
-    m.skirt(HP.z + 0.24, 0.02, 0.26, 0.34, CLOTH, wave=0.03, folds=7, legs=0.7, ry=0.92); m.belt(0.2, 0.17, METAL, th=0.04); f = m.front(0, HP.z + 0.2) or HP; m.ball(f + V((0, -0.05, 0)), (0.09, 0.04, 0.055), GLOW, 'hips', g=1); hooves(m, 0.9)
+    m.skirt(HP.z + 0.24, 0.02, 0.26, 0.34, CLOTH, wave=0.03, folds=7, legs=0.7, ry=0.92); m.belt(0.2, 0.17, METAL, th=0.04); f = m.front(0, HP.z + 0.2) or HP; m.ball(f + V((0, -0.05, 0)), (0.09, 0.04, 0.055), GLOW, 'hips', g=1)
     def paint(b):
         L = lambda lo, mid, hi, s=4.0: b.hide(rgb(*lo), rgb(*mid), rgb(*hi), s) * (0.45 + 0.55 * b.occ); sk = L((90, 124, 196), (160, 194, 244), (226, 242, 255)); dk = L((18, 24, 82), (46, 60, 144), (104, 128, 210)); lt = b.metal(rgb(120, 146, 206), rgb(240, 250, 255)); tra = ss(0.35, 0.6, np.sin(b.noise(2.2, 2, 5) * 32))
         body = mix(dk, sk, np.clip(ss(0.03, 0.015, np.abs(b.ax - 0.1 - 0.3 * np.abs(b.z - SP.z - 0.2))) + ss(0.45, 0.5, b.ax), 0, 1)); body = np.where(b.z > HD.z - 0.02, sk, body); cl = mix(dk, lt, tra * 0.55 * ss(0.12, 0.45, np.abs(np.sin(b.z * 7))) + bands(b.z, (0.95, 0.7, 0.16)) * 0.8)
@@ -273,7 +270,7 @@ def skyriss():
 
 
 def elfrobe(name, k_hair, dark, crown):
-    m = stand('elf', name); tg = m.tg; HP, SP, CH, HD = m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, name, 'knight', 'bloodelf', dye=dict(hair=(rgb(110, 26, 12), rgb(250, 150, 80)) if dark else (rgb(180, 150, 90), rgb(255, 252, 226))), keep=(HAIR,)); tg = m.tg; HP, SP, CH, HD = m.HP, m.SP, m.CH, m.HD
     E.elfhead(m, k_hair * 0.6); hp = m.hp
     for s, x in SIDES:       # the hair hung long down each side of the breast, and down the back
         for j in range(3): tg(hp((0.09 + 0.025 * j) * s, -0.09 + 0.05 * j, 0.06 - 0.02 * j), (0.45 * s, -0.25, -0.8), k_hair, 0.066, HAIR, 'head', part=m.hair, bend=V((-0.12 * s, 0.05, -1)), bendk=1.0, rings=9, flat=0.6, profile=lambda t: 1 - t ** 2.6)

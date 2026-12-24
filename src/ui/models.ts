@@ -229,7 +229,7 @@ export function rareModel(kind: ModelKey, name: string, ghost = false, mane?: nu
   if (!RARE_KINDS.has(k)) { RARE_KINDS.set(k, kind); TINTS[k] = { from: TINTS[kind]?.from ?? kind, tex, ghost, mane }; }
   return k;
 }
-export const FOLK_HEIGHT: Record<string, number> = { dwarf: 1.6, gnome: 1.45, nightelf: 2.0, goblin: 1.5, highelf: 1.9, draenei: 2.15, broken: 2.0, orc: 1.95, troll: 2.1, tauren: 2.3, deathless: 1.85 };
+export const FOLK_HEIGHT: Record<string, number> = { dwarf: 1.6, gnome: 1.45, nightelf: 2.0, goblin: 1.5, highelf: 1.98, draenei: 2.2, broken: 2.0, orc: 1.95, troll: 2.1, tauren: 2.3, deathless: 1.85 };
 const folkLoads = new Map<FolkKey, Promise<void>>();
 /** Load the townsfolk models a town needs (each once). */
 export function loadFolk(_base: string, keys: FolkKey[]): Promise<void> {
