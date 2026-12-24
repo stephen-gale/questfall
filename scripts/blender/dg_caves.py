@@ -561,9 +561,9 @@ def runes(k, x, y, z, w, h, n=3, rot=0, p=RUNE):
         else: k.dia(0.3, X, 0, h * 0.5, p, 0.06)
     k.group(m, (x, y, z), (0, 0, rot))
 @model
-def uld_floor(k): k.floor('slabs', P('#7c8a78', dark=1, blotch=0.12, refine=False), P('#36423a', dark=1, blotch=0.05))
+def uld_floor(k): k.floor('slabs', P('#587e6c', dark=1, blotch=0.12, refine=False), P('#36423a', dark=1, blotch=0.05))
 @model
-def uld_floor2(k): k.floor('border', P('#7c8a78', dark=1, blotch=0.1), P('#3e5a4c', dark=1, blotch=0.05), 0.35)
+def uld_floor2(k): k.floor('border', P('#587e6c', dark=1, blotch=0.1), P('#3e5a4c', dark=1, blotch=0.05), 0.35)
 @model
 def uld_floor_dig(k): k.plane((4, 4), (0, 0, 0), paint=P('#7a4430', dark=1, blotch=0.4, refine=False), sub=3); [k.rock(k.u(0.1, 0.2), (k.u(-1.8, 1.8), k.u(-1.8, 1.8), 0), paint=DUG) for _ in range(3)]
 @model

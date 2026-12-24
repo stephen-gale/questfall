@@ -436,7 +436,7 @@ function courtsOf(z: Zone, dg: Cave, D: Dress, plan: Plan): Map<string, Prop[]> 
     if (D.build === 'halls' || (D.build === 'houses' && room.indoors)) {
       // (A border let into the floor, whole 4 m lengths of it, with the pillars and torches at its corners.)
       const n = Math.max(2, Math.ceil((m.r * 1.48 + 3) / 4)), a = n * 2, things = pool(room, 2), edge = `dg_${D.code}_inlay`;
-      if (DG_MODEL[edge]) {
+      if (DG_MODEL[edge] && room.second !== 'all' && !(room.kin && DG_MODEL[`dg_${D.code}_floor_${room.kin}`])) { // (only on the stone it's cut from, not a garden or a dig)
         const flat = (kind: string, x: number, y: number, rot: number) => { const k = `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`; if (dg.open.has(k) && !dg.water.has(k) && !dg.lava.has(k)) (out.get(k) ?? out.set(k, []).get(k)!).push({ kind, x, z: y, rot, scale: 1, r: 0 }); };
         for (const q of [-1, 1]) for (let i = 0; i < n; i++) { const t = -a + 2 + i * 4; flat(edge, m.x + t, m.z + q * a, 0); flat(edge, m.x + q * a, m.z + t, Math.PI / 2); }
         for (const q of [-1, 1]) for (const j of [-1, 1]) flat(`${edge}_c`, m.x + q * a, m.z + j * a, 0);
