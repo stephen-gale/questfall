@@ -444,6 +444,10 @@ export function tidyBounties(s: State) {
     if (g.status === 'turned' || g.where === 'town' || seen.has(g.where) || !QUESTS.some(q => q.id === g.quest && BOUNTY.kinds.includes(q.kind))) return false;
     seen.add(g.where); return true;
   });
+  // (One held in a dungeon, from before they had no quests, goes (Steve 2026-12-24): the rest of the set is enough to hand
+  // in. If nothing else is held and it's done, it stays till it's handed in, so its reward isn't lost.)
+  const left = s.givers.filter(g => g.where === 'town' || hasQuests(g.where)), earned = s.givers.filter(g => g.status === 'done');
+  s.givers = left.some(g => !isErrand(g.quest)) ? left : [...left, ...earned.filter(g => !left.includes(g))];
   if (s.givers.some(g => g.status !== 'offer')) s.givers = s.givers.filter(g => g.status !== 'offer'); // (a set half taken: the rest of it off the board)
   if (!s.givers.length) newBounties(s);
 }
