@@ -125,6 +125,9 @@ export type Phase = 'fight' | 'dead' | 'ghost'; // (a run goes on, quest after q
 /** A camp sleeps until you come near, wakes (its enemies rise), and once cleared comes back after a while. */
 export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string }; down?: Record<number, number>; swarm?: true } // swarm: a new character's first pack, big and easy (OPENING); rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies); down: its killed enemies by slot, and seconds till each comes back (CAMP.respawn, wherever you are)
 
+/** What was settled for a zone's rare elite, at which tick: the one standing and his camp, if there's one. */
+export interface RareRoll { tick: number; up?: { camp: number; name: string } }
+
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
 export interface Recent { honour?: number; /* Honourable Kills (rivals.ts), kept for good */ zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; rifts?: string[]; /* the steps of the road you've beaten (Step.id) */ tokens?: Record<string, number>; /* bosses' tokens not yet traded, by set (SetTier) */ road?: string; /* the furthest one open to a character from before the road ('' none) */ done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldenshire, Elwin Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
 
@@ -187,6 +190,7 @@ export interface State {
   place: string | null; // where you are, named as you walk in: an area's kind, 'town', or `forest:N` (a stretch of forest)
   /** Each wild zone's treasure chest (chests.ts, CHEST): at which of its spots one stands (-1: none just now), the spot
    *  the last one stood at, and seconds till the next might appear (counting wherever you are). */
+  rares?: Partial<Record<ZoneKind, RareRoll>>; // each zone's rare elite, as last settled (updateRare)
   chests?: Partial<Record<ZoneKind, { at: number; last: number; t: number }>>;
   corpse?: Vec | null; // fallen ('dead' or 'ghost'): where your body lies
 }
@@ -217,6 +221,7 @@ export interface Input {
   revive?: boolean; // a ghost by your corpse: Resurrect (back to life where you stand)
   bagRoom?: number; // how many items your bag has room for (gear looted from bodies past it stays in them)
   stacks?: string[]; // the greys (by name) with a stack in your bag that isn't full: another needs no room
+  raresGot?: Record<string, number>; // the rare elites slain, by any of the player's characters: the others turn up first
   noTrash?: boolean; // Auto loot trash off: greys are left behind
   loot?: boolean; // Loot pressed (or a body tapped): by a body with quest items in it, every such body near gives them up (CORPSE); else a quest's thing within reach is picked up or used (NODE)
 }
