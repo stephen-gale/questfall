@@ -1,4 +1,5 @@
 export type DungeonKindName = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle';
+import type { Mats, Works } from './professions';
 import type { CompanionId } from './companions';
 import type { MountId } from './mounts';
 import type { ZoneKind } from './world';
@@ -194,6 +195,9 @@ export interface State {
    *  the last one stood at, and seconds till the next might appear (counting wherever you are). */
   rares?: Partial<Record<ZoneKind, RareRoll>>; // each zone's rare elite, as last settled (updateRare)
   chests?: Partial<Record<ZoneKind, { at: number; last: number; t: number }>>;
+  /** Professions (professions.ts; off until PROFESSIONS.on): what the character has made, each zone's veins, herbs and
+   *  pools picked (which spot, seconds till it's back), and blows landed towards the next rally, or left of it (below 0). */
+  works?: Works; picked?: Partial<Record<ZoneKind, Record<number, number>>>; rally?: number;
   corpse?: Vec | null; // fallen ('dead' or 'ghost'): where your body lies
 }
 
@@ -229,6 +233,8 @@ export interface Input {
 }
 
 export type GameEvent =
+  | { type: 'mats'; got: Mats; from: 'quest' | 'mob' | 'ore' | 'herb' | 'fish'; pos: Vec; at?: number } // (professions: materials, straight to the store; `at`: which of the zone's spots)
+  | { type: 'proc'; what: 'burn' | 'drain' | 'rally'; id: number; pos: Vec } // (an enchantment going off)
   | { type: 'swing'; step: number; hand: 'main' | 'off'; with: 'auto' | 'heroic' | 'cleave' }
   | { type: 'globe'; id: number; pos: Vec } | { type: 'globeTaken'; id: number; heal: number; pos: Vec } // (Last Stand: a health globe dropped, and picked up)
   | { type: 'bountiesDone'; zone: ZoneKind } | { type: 'bountiesTaken'; zone: ZoneKind } | { type: 'bountiesUp' } // (Last Stand: a zone's three bounties all done: the cache)
