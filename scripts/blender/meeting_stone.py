@@ -1,6 +1,7 @@
 # The Meeting Stone in the city, where the dungeons are picked (Steve 2026-12-24: "check wow visual references"): a tall, rough,
-# violet-brown stone, broken in two uneven points at the top, wide at the foot, with a glowing orange curl and a shard of
-# light cut into its face, standing on pale flagstones. After WoW's of the old world (docs/design.md); our own mesh and paint.
+# blue-grey stone, broken in two uneven points at the top, wide at the foot, with a glowing blue curl and a shard of
+# light cut into its face, standing on pale flagstones. After WoW's of the old world (docs/design.md); our own mesh and paint,
+# blue where theirs is red (Steve: "red looks nefarious").
 #
 #   python scripts/blender/meeting_stone.py <out dir>   then: node scripts/landmarks.mjs <out dir>
 import sys, os, math
@@ -10,11 +11,11 @@ from mathutils import Vector, noise
 from propkit import Kit, Paint
 
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
-STONE = Paint('#64627a', top='#443450', dark=0.62, blotch=0.5, freq=1.1, edge=0.6)
-CRACK = Paint('#2c2838', dark=0.8, blotch=0.15, refine=False)
+STONE = Paint('#76859e', top='#5b7396', dark=0.62, blotch=0.5, freq=1.1, edge=0.6)
+CRACK = Paint('#36455c', dark=0.8, blotch=0.15, refine=False)
 FLAG = Paint('#a8a28e', top='#c4bea8', dark=0.75, blotch=0.25, var='#928e80', freq=0.9, refine=False)
-RUNE = Paint('#ff4c08', top='#ff6a14', dark=1.0, glow=('#ff4a08', 0.8), smooth=True, refine=False)
-EMBER = Paint('#a83a20', dark=1.0, glow=('#8a2008', 0.3), refine=False)
+RUNE = Paint('#0c6cf0', top='#2c9cff', dark=1.0, glow=('#0a60ff', 0.6), smooth=True, refine=False)
+EMBER = Paint('#2a78c8', dark=1.0, glow=('#1450a0', 0.3), refine=False)
 
 k = Kit('lm_meeting_stone', seed=911)
 R = k.r

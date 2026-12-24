@@ -306,7 +306,7 @@ async function start() {
       // (In the city, with a talent point to spend: the barracks or archery range, in orange, where they're learnt.)
       ...(trainer() && freePoints() > 0 ? [{ x: trainer()!.x, z: trainer()!.z, kind: 'giver' as const, colour: '#ff9a2a', glyph: '+' }] : []),
       ...(riftAt(state) && riftOpen(state, riftsAny()) ? [{ ...riftAt(state)!, kind: 'giver' as const, colour: '#c890ff', glyph: '◆' }] : []), // (the Nether Rift)
-      ...(stoneAt(state) ? [{ ...stoneAt(state)!, kind: 'giver' as const, colour: '#ff9a50', glyph: '◆' }] : []), // (the Meeting Stone)
+      ...(stoneAt(state) ? [{ ...stoneAt(state)!, kind: 'giver' as const, colour: '#5cb8ff', glyph: '◆' }] : []), // (the Meeting Stone)
       ...(state.rift?.on && state.rift.home ? [{ ...state.rift.home, kind: 'giver' as const, colour: '#7fc4ff', glyph: '◆' }] : []), // (in one, done: the portal home)
       { ...z.flight.at, kind: 'flight' as const, colour: knowsPath(state, hereKind(state)) ? '#ffd200' : FLIGHT_NEW[1] }, // (the flight master: green till you've learnt his flight path)
       // (A zone's passes out to its neighbours: a pale blue arrow at each mouth, pointing out.)
