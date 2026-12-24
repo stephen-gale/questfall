@@ -502,6 +502,30 @@ describe('the quests\' story (Steve, 2026-12-17)', () => {
     for (const q of QUESTS) { const w = questStory(q, c, 2); expect(w.tell + w.wait + w.done, q.id).not.toContain('{'); }
   });
 
+  it('no two quests share a title or their words, and none speaks of a land or a gang that isn\'t in every zone it\'s given in (Steve 2026-12-24)', async () => {
+    const { STORY } = await import('./story'), { MAPS, hasQuests } = await import('./maps'), { lookOf } = await import('./maps');
+    const s = newGame(3), given = new Map<QuestId, string[]>();
+    for (const k of ZONES) for (const q of hasQuests(k) ? zoneQuests(s, k) : []) given.set(q.id, [...(given.get(q.id) ?? []), k]);
+    const all = [...given.keys()], names = all.map(id => QUESTS.find(q => q.id === id)!.name), said = all.flatMap(id => STORY[id]!);
+    expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]); expect(said.filter((n, i) => said.indexOf(n) !== i)).toEqual([]);
+    const LAND: [RegExp, string[]][] = [[/\bsnow|frostbite/i, ['snow', 'hinterlands']], [/\bdunes?\b|\bsands\b/i, ['desert']], [/\bjungle/i, ['jungle', 'crater']], [/\bmarsh|\bmire\b|\bswamp/i, ['swamp']], [/\bmoonlit/i, ['moonwood']]];
+    const GANG: [RegExp, string[]][] = [[/Redmask/, ['woodbandit', 'banditmage']], [/Blackveil/, ['footpad', 'shadowmage']], [/tiger/i, ['tiger']], [/\btar\b/i, ['tarbeast']]];
+    const wrong: string[] = [];
+    for (const [id, zones] of given) {
+      const q = QUESTS.find(q => q.id === id)!, words = [q.name, q.items, ...STORY[id]!].join(' ');
+      if (q.in) continue; // (a guardian's is his own zone's)
+      for (const [w, looks] of LAND) if (w.test(words)) for (const k of zones) if (!looks.includes(lookOf(k as never))) wrong.push(`${id} in ${k}: ${w}`);
+      for (const [w, mobs] of GANG) if (w.test(words) && q.from.length) for (const k of zones) if (!MAPS[k as keyof typeof MAPS]!.pockets.some(p => mobs.includes(p[0]))) wrong.push(`${id} in ${k}: ${w}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('a slay quest names all of what it asks for: "Slay 10 wind serpents", not "Slay 10 wind"', async () => {
+    const { slayLine } = await import('./story'), line = (id: QuestId) => slayLine(QUESTS.find(q => q.id === id)!);
+    expect(line('chiefSerpents')).toBe('Slay 10 wind serpents'); expect(line('chiefBanshees')).toBe('Lay to rest 10 banshees'); expect(line('chiefTauren')).toBe('Slay 10 Blackmane');
+    for (const q of QUESTS.filter(q => q.kind === 'slay')) expect(slayLine(q), q.id).not.toMatch(/ (slain|felled|wrecked|uprooted|shattered|banished|broken|burned|rest)$/);
+  });
+
   it('no one in a settlement gives or takes quests: the board in the city does (Steve 2026-12-20)', () => {
     for (const k of ['plains', 'forest', 'swamp'] as const) expect(zone(zoneSeed(3, k)).town!.folk.filter(f => f.giver !== undefined)).toHaveLength(0);
   });
