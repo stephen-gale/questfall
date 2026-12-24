@@ -3,7 +3,7 @@
 # the Old God's saronite underneath. As dg_raids.py: `ulr_*`, walls and furniture first, then the set pieces.
 from dungeonkit import *
 from dg_outland import ring, star, around, at, horn
-from dg_halls import F
+from dg_halls import F, reg
 from dg_northrend import slab, orb, carpet
 from dg_ulduar import titan, keeper
 
@@ -47,10 +47,25 @@ def ulr_gate(k):   # the way into the city: two leaves of bronze twice as high a
     k.dais(9.0, 4.0, 0.6, 0, 0.8, USD, 2); [k.box((1.3, 1.5, 7.6), (s * 3.3, 1.4, 0.4), paint=US, taper=0.86) for s in (-1, 1)]; k.box((8.2, 1.6, 1.1), (0, 1.4, 7.4), paint=USD); k.dia(1.9, 0, 0.5, 8.0, UB, 0.6); k.dia(1.0, 0, 0.1, 8.0, UC, 0.3)
     for s in (-1, 1): k.box((2.6, 0.5, 6.8), (s * 1.35, 1.5, 0.6), paint=UB); [k.box((2.0, 0.14, 0.24), (s * 1.35, 1.2, 1.4 + i * 1.5), paint=UBD) for i in range(4)]; k.box((0.14, 0.12, 6.0), (s * 0.22, 1.2, 0.9), paint=UC); keeper(k, s * 4.6, -0.6, 4.6, US, USD, UC, 'hammer', rot=-12 * s)
     k.lamp(0, -1, 12, '#a0e4ff')
+# The Colossal Forge, after its picture (Colossal Forge.jpg): brown stone in fluted columns and bronze mouldings lit orange, long
+# windows of fire over the wall, burning basins, a floor of red-brown boards; and the great furnace itself, a hearth a giant could walk into.
+FS = P('#8c5a34', top='#dc9c5c', blotch=0.3, var='#7a4a2c', freq=0.7); FSD = P('#5a3420', top='#a06a3a', blotch=0.3); FGL = G('#ff7a1c', 0.6, '#b0481a')
+def flute(k, x, y, h, r, z=0): k.box((r * 2.9, r * 2.9, r * 1.1), (x, y, z), paint=FSD); k.cyl(r, r * 0.84, h, (x, y, z + r), n=10, paint=FS); k.cyl(r * 1.1, r * 1.25, r * 0.6, (x, y, z + h + r * 0.7), n=10, paint=UB); k.box((r * 2.8, r * 2.8, r * 0.6), (x, y, z + h + r * 1.2), paint=FSD)
+def basin(k, x=0, y=0, r=0.75): k.box((r * 1.9, r * 1.9, 0.35), (x, y, 0), paint=FSD); k.cyl(r * 0.7, r, 0.55, (x, y, 0.35), n=8, paint=FS); k.cyl(r * 1.06, r * 1.06, 0.12, (x, y, 0.84), n=8, paint=UB); k.flame(x, y, 0.9, r * 0.62, UO, FIRE2)
+def forge_wall(k): k.wall(FS, FSD, 3.7, 0.8); k.box((4.04, 0.16, 0.22), (0, -0.46, 1.05), paint=UB); k.box((4.04, 0.2, 0.2), (0, -0.46, 3.3), paint=UB)
+reg('ulr', wall_d=lambda k: (forge_wall(k), [(k.box((0.62, 0.1, 1.7), (x, -0.42, 1.35), paint=FSD), k.box((0.4, 0.14, 1.5), (x, -0.43, 1.42), paint=FGL)) for x in (-1.05, 0, 1.05)], k.lamp(0, -1.4, 5, '#ff8c40')),
+    wall_e=lambda k: (forge_wall(k), [k.cyl(0.24, 0.2, 2.1, (x, -0.62, 1.15), n=8, paint=FS) for x in (-1.3, 1.3)], k.box((1.9, 0.1, 1.5), (0, -0.42, 1.45), paint=FSD), [k.box((0.12, 0.16, 0.8), (-1.5 + i * 0.6, -0.5, 0.2), paint=FS, taper=0.7) for i in range(6)]),
+    low_forge=lambda k: (k.low(FS, FSD, 0.75), k.box((4.0, 0.7, 0.1), (0, 0, 0.72), paint=UB)), col_forge=lambda k: flute(k, 0, 0, 3.9, 0.52), torch_forge=lambda k: (basin(k), k.lamp(0, 0, 8, '#ff9040')), basin=lambda k: (basin(k, r=0.95), k.lamp(0, 0, 8, '#ff9040')),
+    floor_forge=lambda k: k.floor('planks', F('#6a4234', 0.14), F('#5c382c', 0.14)), floor2_forge=lambda k: k.floor('planks', F('#5e3a2e', 0.14), F('#523026', 0.14)))
 @model
-def ulr_forge(k):   # Ignis's: a basin of slag under a hood of bronze, chains and a trough of water beside
-    k.dais(8.0, 6.0, 0.7, 0, 0.6, USD, 2); k.cyl(2.5, 3.0, 1.3, (0, 0.8, 0.7), n=10, paint=UBD); k.cyl(2.5, 2.5, 0.14, (0, 0.8, 1.94), n=10, paint=LAVA); [k.box((0.8, 0.9, 5.6), (s * 3.2, 2.0, 0.4), paint=US, taper=0.8) for s in (-1, 1)]; k.cyl(3.2, 1.3, 1.8, (0, 1.6, 5.4), n=8, paint=UB); [k.chain((s * 2.2, 1.0, 5.6), (s * 1.5, 0.4, 2.2)) for s in (-1, 1)]; [k.flame(x, y, 2.0, 0.9, UO, FIRE2) for x, y in ((0, 0.8), (1.2, 1.2), (-1.1, 0.3))]
-    k.box((2.6, 1.2, 0.9), (-3.8, -1.8, 0), paint=USD); k.box((2.2, 0.8, 0.06), (-3.8, -1.8, 0.9), paint=G('#4090e0', 0.4)); k.box((1.5, 0.9, 0.8), (3.6, -1.8, 0), paint=USD); k.box((2.6, 0.9, 0.5), (3.6, -1.8, 0.8), paint=IRON); k.lamp(0, 0, 13, '#ff9048')
+def ulr_forge(k):   # the furnace: a hearth under a bronze arch, a keystone as big as a man, five round vents and five tall windows of fire over it
+    k.box((11.0, 3.2, 0.5), (0, 0.4, 0), paint=FSD)
+    for s in (-1, 1): k.box((2.4, 2.4, 3.4), (s * 3.1, 0.9, 0.4), paint=FS); k.box((2.6, 2.8, 0.9), (s * 3.1, 0.8, 0.4), paint=FSD); k.box((2.66, 2.84, 0.16), (s * 3.1, 0.8, 1.24), paint=UB); flute(k, s * 3.0, -0.75, 1.9, 0.36, 1.3); flute(k, s * 5.0, 0.6, 6.2, 0.6, 0.3); flute(k, s * 3.3, 0.0, 1.9, 0.32, 4.5)
+    k.box((3.9, 0.3, 3.4), (0, 1.9, 0.4), paint=BLACK); k.arch(0, -0.2, 4.0, 3.4, UB, UBD, 0.55, z=0.4); k.box((1.0, 0.7, 1.1), (0, -0.4, 3.2), paint=UB, taper=1.4)
+    k.box((8.6, 3.0, 0.7), (0, 0.6, 3.75), paint=FSD); k.box((8.9, 3.3, 0.2), (0, 0.6, 4.4), paint=UB)
+    k.box((6.6, 1.8, 3.0), (0, 1.0, 4.5), paint=FS); [k.cyl(0.3, 0.3, 0.12, (-2.2 + i * 1.1, 0.06, 4.95), rot=(90, 0, 0), n=8, paint=FGL) for i in range(5)]; k.box((6.8, 2.0, 0.16), (0, 0.98, 5.3), paint=UB)
+    [(k.box((0.72, 0.12, 1.7), (-2.4 + i * 1.2, 0.08, 5.5), paint=FSD), k.box((0.5, 0.16, 1.5), (-2.4 + i * 1.2, 0.05, 5.6), paint=FGL)) for i in range(5)]; k.box((7.4, 2.4, 0.5), (0, 0.9, 7.4), paint=FSD); k.box((7.6, 2.6, 0.14), (0, 0.9, 7.86), paint=UB)
+    k.box((3.4, 1.8, 0.3), (0, 0.9, 0.45), paint=LAVA); [k.flame(x, y, 0.6, r, UO, FIRE2) for x, y, r in ((-1.1, 0.7, 0.7), (0.1, 0.4, 0.95), (1.2, 0.8, 0.65), (-0.4, 1.2, 0.8))]; [basin(k, s * 6.6, -0.6) for s in (-1, 1)]; k.lamp(0, -2.5, 14, '#ff8a3c')
 @model
 def ulr_harpoon(k):   # the expedition's harpoon guns that bring Razorscale down
     k.dais(6.0, 5.0, 0.4, p=USD); k.cyl(1.1, 0.8, 1.4, (0, 0, 0.4), n=8, paint=UBD); m = k.mark(); k.box((1.1, 3.6, 0.7), (0, 0, 0), paint=WOOD); [k.box((2.2, 0.3, 0.4), (s * 1.2, -1.2, 0.2), rot=(0, 0, -24 * s), paint=IRON) for s in (-1, 1)]; k.cyl(0.14, 0.14, 5.0, (0, 1.4, 0.85), rot=(90, 0, 0), n=6, paint=STEEL); k.cyl(0.5, 0.0, 1.0, (0, -3.4, 0.85), rot=(90, 0, 0), n=4, paint=STEEL); k.group(m, (0, 0, 2.0), (-28, 0, 16))
@@ -103,3 +118,5 @@ def ulr_prison(k):   # Yogg-Saron's: four chains of titan steel run from bronze 
     k.disc(4.4, (0, 0, 0.06), paint=G('#48d0a0', 0.4, '#1c6054'), n=24); ring(k, 4.6, 0.2, 0.3, USD)
     for i, (x, y, r) in enumerate(around(4, 4.6, 0.785)): k.box((1.3, 1.3, 3.4), (x, y, 0), rot=(0, 0, r), paint=US, taper=0.75); k.cyl(0.8, 0.8, 0.3, (x, y, 3.4), n=8, paint=UB); k.ball(0.35, (x, y, 4.0), paint=UG, sub=2); k.chain((x * 0.9, y * 0.9, 3.0), (x * 0.25, y * 0.25, 0.2), UB, 0.16)
     [horn(k, [(x, y, 0), (x * 1.3, y * 1.2, 2.0), (x * 0.9, y * 1.4, 3.6), (x * 0.4, y * 1.2, 4.0)], 0.5, FLESH, 7) for x, y in ((0.9, 0.7), (-1.0, 0.3), (0.1, -1.0))]; k.lamp(0, 0, 13, '#60e8b0')
+# (XT's scrapyard: dark iron plates, bolted and mended with brown ones, from wall to wall)
+reg('ulr', floor_scrap=lambda k: k.floor('plates', F('#4a4c54', 0.25), F('#34363e', 0.2)), floor2_scrap=lambda k: k.floor('plates', F('#5a4a40', 0.25), F('#34363e', 0.2)))

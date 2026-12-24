@@ -1,5 +1,6 @@
 // Loads the GLB models once, then hands out animated copies: each with its own mixer, clip actions and materials
 // (so one enemy can flash white without the others).
+import type { People } from '../engine/peoples';
 import * as THREE from 'three';
 import { isCaster, type ClassId } from '../engine/loot';
 import type { RaceId } from './races';
@@ -211,7 +212,7 @@ export type FolkKey = RaceFolk | DressedFolk;
 /** The other Alliance races' heroes as quest givers (the races' figures without weapons: scripts/build-models.mjs). */
 type RaceFolk = `folk_${'knight' | 'rogue' | 'mage'}_${'dwarf' | 'gnome' | 'nightelf'}` | 'folk_mage_human';
 /** The townsfolk in medieval clothes (scripts/blender/townsfolk.py): an outfit on a race's figure. */
-type DressedFolk = `folk_${'man' | 'worker' | 'cook' | 'elder' | 'guard' | 'goodwife' | 'woman' | 'lady' | 'lass'}_${'human' | 'dwarf' | 'gnome' | 'nightelf'}`;
+type DressedFolk = `folk_${'man' | 'worker' | 'cook' | 'elder' | 'guard' | 'goodwife' | 'woman' | 'lady' | 'lass'}_${People}` | 'folk_guard_broken';
 /** How tall each race's townsfolk stand (m): their heroes' heights. */
 /** How tall a model stands in the game (m). */
 export const heightOf = (k: ModelKey) => HEIGHT[k];
@@ -224,7 +225,7 @@ export function rareModel(kind: ModelKey, name: string, ghost = false, mane?: nu
   if (!RARE_KINDS.has(k)) { RARE_KINDS.set(k, kind); TINTS[k] = { from: TINTS[kind]?.from ?? kind, tex, ghost, mane }; }
   return k;
 }
-export const FOLK_HEIGHT: Record<string, number> = { dwarf: 1.6, gnome: 1.45, nightelf: 2.0 };
+export const FOLK_HEIGHT: Record<string, number> = { dwarf: 1.6, gnome: 1.45, nightelf: 2.0, goblin: 1.5, highelf: 1.9, draenei: 2.15, broken: 2.0, orc: 1.95, troll: 2.1, tauren: 2.3, deathless: 1.85 };
 const folkLoads = new Map<FolkKey, Promise<void>>();
 /** Load the townsfolk models a town needs (each once). */
 export function loadFolk(_base: string, keys: FolkKey[]): Promise<void> {
@@ -386,7 +387,7 @@ export function makeFigure(key: ModelKey, height?: number): Figure {
   // Scale to height and stand on the floor (measured on this copy, the same way the healer game does). Characters are
   // measured before their head is shrunk, so the body keeps its size rather than growing to fill the height, then
   // stretched a little taller and slimmer (PROPORTIONS): athletic, not chunky.
-  const shape = CHARACTERS.includes(RARE_KINDS.get(key) ?? key) || key.startsWith('folk_'); // (the races' townsfolk are their heroes' figures: drawn the same way)
+  const shape = CHARACTERS.includes(RARE_KINDS.get(key) ?? key) || (key.startsWith('folk_') && key !== 'folk_guard_broken'); // (the races' townsfolk are their heroes' figures: drawn the same way)
   const want = height ?? HEIGHT[key];
   const root = new THREE.Group();
   let box = boxes.get(key);

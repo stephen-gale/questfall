@@ -812,7 +812,7 @@ export class WorldView {
       for (const [kind, g] of loaded) {
         const mine = list.filter(p => p.kind === kind);
         parts(kind, g).forEach((part, i) => {
-          const at = mine.map(p => new THREE.Matrix4().compose(new THREE.Vector3(p.x, (kind.startsWith('hall_') ? (kind.endsWith('floor_tile') ? 0.045 : 0) : kind.startsWith('dg_') ? (/_floor[23]?(_(ice|vat|red|deck|bare|frost))?$/.test(kind) ? 0.085 : level || kind.includes('_lair_') ? 0.09 : 0) : hall && kind.startsWith('lm_') ? 0.09 : LIFT[kind] ?? 0), p.z), q.setFromAxisAngle(up, p.rot), new THREE.Vector3(p.scale, p.scale * (p.sy ?? 1), p.scale)).multiply(part.matrix));
+          const at = mine.map(p => new THREE.Matrix4().compose(new THREE.Vector3(p.x, (kind.startsWith('hall_') ? (kind.endsWith('floor_tile') ? 0.045 : 0) : kind.startsWith('dg_') ? (/_floor[23]?(_(ice|forge|scrap|vat|red|deck|bare|frost))?$/.test(kind) ? 0.085 : level || kind.includes('_lair_') ? 0.09 : 0) : hall && kind.startsWith('lm_') ? 0.09 : LIFT[kind] ?? 0), p.z), q.setFromAxisAngle(up, p.rot), new THREE.Vector3(p.scale, p.scale * (p.sy ?? 1), p.scale)).multiply(part.matrix));
           // Only things taller than the knight's waist cast shadows (grass, bones, pebbles and tiles don't: the shadow
           // pass draws everything again, so small casters cost a lot for nothing you'd notice). Flat things receive them.
           if (!part.geometry.boundingBox) part.geometry.computeBoundingBox();

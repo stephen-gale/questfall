@@ -4,6 +4,7 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { hasQuests, MAPS, OPPOSITE, mapRows } from './maps';
 import { FAR, FAR_LEVEL, FAR_ORDER } from './maps/continents';
+import { PEOPLES } from './peoples';
 import { SETTLES } from './settlements';
 import { BY_WATER, CELL, WORLD, ZONES, cellProps, dungeonAt, standable, zone, zoneAreas, zoneKind, zoneSeed, type Zone, type ZoneKind } from './world';
 import { chestSpots } from './chests';
@@ -19,6 +20,7 @@ import { bossIn, CHEST, SPREAD, VARIANTS, ZONE_LEVEL } from './tuning';
 import { zoneQuests, fitCamps } from './sim';
 import { newGame, run, secs, take, there } from './testkit';
 
+const FIGURES = import.meta.glob('../../public/models/folk_*.glb');
 const key = (p: { x: number; z: number }) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
 const reach = (from: string, ok: (k: string) => boolean, diagonal = false) => {
   const seen = new Set([from]), todo = [from];
@@ -96,6 +98,13 @@ describe.each(ZONES)('%s', k => {
     expect(t.flight.roost && t.pieces.some(p => p.kind === 'lm_hay_roost')).toBe(true); // (the flight master's gryphon)
     expect(t.pieces.filter(p => m.dungeon ? /tent/.test(p.kind) : /^t_(home|tavern|blacksmith|church|lumbermill|windmill)_/.test(p.kind)).length).toBeGreaterThanOrEqual(4); // (a dungeon's: a camp of tents at its way in)
     expect(t.pieces.filter(p => p.kind.startsWith('t_market_'))).toHaveLength(1); expect(t.pieces.filter(p => p.kind.startsWith('t_tavern_'))).toHaveLength(0); // (the city's tavern is the only one: Steve 2026-12-20)
+    // (Its people are its WoW town's own, each with a model: Steve 2026-12-24.)
+    if (!m.dungeon) {
+      const own = PEOPLES[k].map(([p]) => p as string), of = (f: { kind: string }) => f.kind.split('_')[2].replace('broken', 'draenei');
+      expect(t.folk.filter(f => !own.includes(of(f)))).toEqual([]);
+      expect(t.folk.filter(f => of(f) === own[0]).length).toBeGreaterThanOrEqual(t.folk.length / 3);
+    }
+    expect(t.folk.filter(f => !(`../../public/models/${f.kind}.glb` in FIGURES))).toEqual([]);
     expect(t.folk.filter(f => f.giver !== undefined)).toHaveLength(0); // (nor quests: the board's in the city)
     if (WALLED[k]) expect(t.pieces.some(p => p.kind.startsWith('t_wall'))).toBe(true); else expect(t.pieces.some(p => p.kind.startsWith('t_wall') || p.kind.startsWith('t_tower'))).toBe(false);
     // (A gate for each pass, where the way to it leaves the settlement (Steve 2026-12-19).)

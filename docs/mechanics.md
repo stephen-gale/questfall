@@ -938,7 +938,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   (`CLEAR`), of chests and of the boss's lair. **No floor is left bare** (Steve 2026-12-24): a built hall's is set out in bays
   (`BAY`), a pillar at their corners and a group of the room's own furniture in most, square to the floor, never two clear ones side
   by side; a cave or an open ruin has heaps of its own things instead
-  (`heapProps`). **Each raid boss's room is as WoW's own looks** (Steve 2026-12-24; the census: `docs/boss-rooms.md`): the floor he
+  (`heapProps`). **Each raid boss's room, and each dungeon's last boss's, is as WoW's own looks** (Steve 2026-12-24; the census: `docs/boss-rooms.md`): the floor he
   stands on (`dg_<raid>_lair_<which>`) and what stands round it, `LAIRS` in `src/engine/lairs.ts`; nothing else within 14 m of him,
   and a boss with no row has the hall's plain floor. In every built hall or street the set pieces stand square to the floor too (`placeMarksAt`, `square`). Like the rest of a zone's scenery it's walked through. A hall with no
   `DRESS` row is built from the dungeon pack in its style's colours (`HALL_DRESS`, `world.ts`).
@@ -1016,8 +1016,9 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
     buckets by their doors (kept off the way in), and lumber, long crates and wheelbarrows by the walls. A **path** (worn
     to soil, narrower than the streets) runs from every building's door to the nearest street, in the city and the settlements. You bump into the walls, towers and
     buildings, not the clutter.
-  - **Townsfolk**, only for show (nothing in the game touches them; humans, dwarves, gnomes and Nightwood Elves in
-    medieval clothes, `folk_<outfit>_<race>` from `scripts/blender/townsfolk.py`: townsman, labourer, cook, robed elder,
+  - **Townsfolk**, only for show (nothing in the game touches them). Each settlement's are its WoW town's own peoples, guards and
+    flight master too (`PEOPLES` in `src/engine/peoples.ts`, counted in `docs/settlement-folk.md`); the city's are humans, dwarves,
+    gnomes and Nightwood Elves. (In medieval clothes, `folk_<outfit>_<race>` from `scripts/blender/townsfolk.py`: townsman, labourer, cook, robed elder,
     goodwife, townswoman, lady and lass, the guards in mail and the town's blue tabard; quest givers who'd wear it, such
     as wardens and sergeants, keep their class's gear; loaded behind the
     loading card ("Writing your adventure"), with its scenery, so nothing pops in): two guards inside a settlement's gate, either side of the street (the city has only its gate warden, at the north gate); someone at a few of the doors; two chatting

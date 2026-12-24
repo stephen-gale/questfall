@@ -66,10 +66,11 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   One made of a single model is a row in `SIGHTS`; what stands where is `scripts/wow-maps/marks.txt`, put into the zones by `marks.py`, the plans redrawn by `plans.py`.
 - **Northrend and Outland** (`src/engine/maps/continents.ts`): each zone has its own scenery (`FAR_SCENERY` in `src/engine/scenery.ts`; models `lm_farland.py`, `lm_northland.py`) and its own ground, light, sky and water (`FAR_LOOK` in `src/ui/farLooks.ts`) over its shared look.
 - **Settlements** differ by zone in colours and dressing only (`src/engine/settlements.ts`), on the same houses (Steve 2026-12-23).
+  Their people are their WoW town's own (Steve 2026-12-24): `PEOPLES` in `src/engine/peoples.ts`, the counts in `docs/settlement-folk.md`.
 - **Dungeon scenery** (Steve 2026-12-23): each dungeon has its own walls, floors, furniture and set pieces, `dg_<code>_*`: modelled in `scripts/blender/dg_*.py`
   (`dungeonkit.py <out> [prefix ...]`), made into the game's by `node scripts/dungeons.mjs <out> [prefix]` (one mesh a piece, what glows marked in its corners' alpha), and set out room by room by `DRESS` in
   `src/engine/dungeons.ts` (Outland's in `dungeonsOutland.ts`, Northrend's in `dungeonsNorthrend.ts`, the old world's raids' in `dungeonsRaids.ts`; a continent's own raids sit with its dungeons). A hall without a `DRESS` row falls back to `HALL_DRESS` (`world.ts`). Set pieces' places are in `scripts/wow-maps/dungeons.txt` (`remark.py` puts them in `data.ts`).
-- **Raid bosses' rooms** (Steve 2026-12-24): each from a picture of the real one, never made up: the census `docs/boss-rooms.md`, the floors
+- **Bosses' rooms** (raids', and dungeons' last bosses'; Steve 2026-12-24): each from a picture of the real one, never made up: the census `docs/boss-rooms.md`, the floors
   `scripts/blender/dg_lairs.py`, what stands round them `LAIRS` in `src/engine/lairs.ts`. A new raid's bosses need their rows in all three.
 - **Names are as close as possible to WoW's** (Steve 2026-12-23: "A small spelling or word change if needed"; this replaces the old rule
   against near-miss spellings): one fixed name a zone, and the same for its settlement and places (`BIOME_LABEL` and `SETTLEMENT_NAME` in

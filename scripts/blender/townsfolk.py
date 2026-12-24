@@ -38,13 +38,28 @@ DYES = {
     'dwarf':    dict(main=[0x8a3a20, 0x46586a, 0x6a4a2a, 0x7a6a3a], second=[0x5a4030, 0x3a3a3e, 0x8a7050, 0x6a2a1a]),
     'gnome':    dict(main=[0x3a7ab0, 0xc0702a, 0x7a3a8a, 0x4a8a5a], second=[0x5a4a3a, 0x2a4a6a, 0xa08a50, 0x6a2a4a]),
     'nightelf': dict(main=[0x5a3a8a, 0x2a6a6a, 0x4a6a3a, 0x7a2a5a], second=[0x3a2a4a, 0x2a3a4a, 0x6a5a7a, 0x3a4a2a]),
+    # (Steve, 2026-12-24: each settlement its own people; what they wear in WoW: docs/settlement-folk.md)
+    'goblin':   dict(main=[0x9a3a2a, 0x4a5a9a, 0x7a4a2a, 0x5a3a7a], second=[0x4a3a30, 0x3a3a44, 0x6a5030, 0x5a2a2a]),
+    'draenei':  dict(main=[0x6a3a8a, 0x2a4a9a, 0x8a2a3a, 0x8a7a5a], second=[0x4a2a4a, 0x3a3a5a, 0x5a4a3a, 0x2a4a5a]),
+    'highelf':  dict(main=[0x2a7a4a, 0x5a4a9a, 0x2a5a8a, 0x7a2a6a], second=[0x3a3a5a, 0x5a4a3a, 0x3a4a4a, 0x6a5a3a]),
+    'orc':      dict(main=[0x7a2a1a, 0x5a4030, 0x6a4a2a, 0x4a3a30], second=[0x3a2a20, 0x5a3a24, 0x4a4038, 0x2a2420]),
+    'troll':    dict(main=[0x8a4a1a, 0x7a2a2a, 0x2a6a5a, 0x8a7a3a], second=[0x4a3a24, 0x5a3a2a, 0x3a3a30, 0x6a4a2a]),
+    'tauren':   dict(main=[0xa87848, 0x8a5a34, 0x6a7a5a, 0xa85a34], second=[0x5a3a24, 0x7a5a3a, 0x4a3a30, 0x6a4430]),
+    'deathless': dict(main=[0x4a3a5a, 0x3a4a3a, 0x4a3030, 0x3a3a4a], second=[0x2a2a2e, 0x3a302a, 0x4a4a44, 0x2e2436]),
 }
+# The watch's tabard: the town's blue and gold for the Commonwealth's humans, each other people's own (cloth, trim).
+TABARDS = {'dwarf': (0x7a2a1a, 0xd8a83c), 'goblin': (0x6a4226, 0xc89a40), 'highelf': (0x2a5a9a, 0xd8dce4), 'orc': (0x8a1a14, 0x2a2420),
+           'tauren': (0x8a5a34, 0xd8ccae), 'deathless': (0x43305a, 0x9a94a8)}
+# Peoples whose ears, horns, crests or topknots no hat, hood, veil or helm goes over: they go bareheaded.
+NEW = ('goblin', 'draenei', 'highelf', 'orc', 'troll', 'tauren', 'deathless')
+BARE = ('goblin', 'draenei', 'highelf', 'orc', 'troll', 'tauren')
 LINEN, WOOL_WHITE, LEATHER_C, LEATHER_D, ROPE, GOLD, IRON, MAIL_C, BLUE = 0xd8ccae, 0xece6d8, 0x7a5232, 0x4a3020, 0xa8905a, 0xd8a83c, 0x8a8c90, 0x8a8a8e, 0x2a4a9a
 
 
 def palette(outfit):
     d = DYES.get(RACE, DYES['human'])
     k = sum(map(ord, outfit + RACE))  # (each outfit its own dyes, the same every build)
+    if RACE in NEW: k = dict(man=0, worker=1, cook=6, elder=3, guard=10, woman=1, lass=6, goodwife=7, lady=4)[outfit]  # (the outfits of a people all told apart)
     return dict(main=d['main'][k % len(d['main'])], second=d['second'][(k // 3) % len(d['second'])], alt=d['main'][(k + 2) % len(d['main'])])
 
 
@@ -94,7 +109,7 @@ def paint_atlas(p, skin):
         ring = np.clip(1 - np.abs(np.hypot(x2 % 1 - 0.5, y % 1 - 0.5) - 0.32) * 9, 0, 1)
         return m[None, None] * (0.45 + 0.3 * v + 0.5 * ring)
     K.paint(MAIL, mail)
-    b, g = hexc(BLUE), hexc(GOLD)
+    b, g = (hexc(c) for c in TABARDS.get(RACE, (BLUE, GOLD)))
     def tabard(u, v):  # the town's blue, a gold border, a gold stripe down the middle with a lion's crown on it
         x = np.abs(u - 0.5)
         on = (x > 0.43) | (v < 0.05) | (v > 0.95) | ((x < 0.06) & (v < 0.62)) | ((np.abs(v - 0.72) < 0.08) & (x < 0.16) & ((np.floor((u + 0.04) * 12.5) % 2 == 0) | (v < 0.72)))
@@ -148,6 +163,7 @@ def build(outfit, rig, mats):
     objs = {s: [] for s in ('head', 'chest', 'arms', 'legs', 'feet')}
     def P(slot, m=None): return Part(f'Folk_{slot}_{len(objs[slot])}', m or matte)
     def done(slot, part, mirror=False):
+        if slot == 'head' and RACE in BARE: return
         fit(part)
         objs[slot].append(part.build())
         if mirror: objs[slot].append(part.build(mirror=True))
@@ -277,6 +293,7 @@ def build(outfit, rig, mats):
         sleeves(MAIN, to=0.64); cuffs(MAIN, 0.13, 0.7, 0.12); hands(0.64)
         hose(MAIN_D); boots(DARK, cuff=None)
         hood(MAIN)
+        if RACE in BARE: collar(SECOND)
     elif outfit == 'guard':
         body(MAIL, m=metal); p = P('chest', metal); skirt(p, MAIL, WAIST + 0.02, 0.38, R, (0.35, 0.34)); done('chest', p)
         p = P('chest')  # the tabard, front and back, to above the knee
@@ -341,7 +358,7 @@ for outfit in OUTFITS:
     rig = load(SRC)
     BONES.clear(); BONES.update({b.name: rig.matrix_world @ b.head_local for b in rig.data.bones})
     FIT.clear(); FIT.update({'bend': {}, 'helm': [1.0, 0.0, 0.0]}, **(json.loads(rig['fit']) if 'fit' in rig else {}))
-    skin = skin_colour(rig)
+    skin = hexc(int(rig['skin'][1:], 16)) if RACE in BARE else skin_colour(rig)  # (no face where KayKit's was)
     name = f'folk_{outfit}_{RACE}'
     img = bpy.data.images.new(name, 512, 256)
     K.setup(rig, img, None)

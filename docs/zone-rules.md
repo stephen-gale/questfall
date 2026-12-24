@@ -34,6 +34,8 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
    givers and no inn: both are the city's alone (2026-12-20).
    Its look suits the zone (2026-12-23): a row in `SETTLES` (`src/engine/settlements.ts`) gives its paint, banners, big
    building, tents, palisade and what stands about it. The same houses everywhere, repainted: no other house models.
+   **Its people are its WoW town's** (Steve 2026-12-24): a row in `PEOPLES` (`src/engine/peoples.ts`), counted from WoW's spawns
+   (`docs/settlement-folk.md`). A new zone needs both.
 
 ### Roads
 9. **Roads stop only at a landmark, the lair, a pass or a gate. Never abruptly** (2026-12-19; `maps.test.ts`, "roads
