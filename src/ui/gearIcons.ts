@@ -47,6 +47,7 @@ export class GearIcons {
   private key = new THREE.DirectionalLight(0xffd8a8, 3.2);
   private rim = new THREE.DirectionalLight(0x8ab0ff, 2.4);
   private clip = new THREE.Plane();
+  private tall = 0; // how tall he is, measured once each time he's dressed (every corner of him posed: 60 ms on a desktop)
   private tries = 0; // frames left to redraw while his textures load
   /** Which painted piece each shows (by what he wears there, or his class's armour). */
   private make: Record<GearIconKind, Make> = { feet: 'plate', hands: 'plate' };
@@ -69,10 +70,10 @@ export class GearIcons {
     const f = makeFigure(key); dress(f, worn, style, cls);
     // Nothing in his hands (a sword or shield would hide the glove) and no quiver.
     const bare = () => { for (const n of ['handslotl', 'handslotr']) f.root.getObjectByName(n)?.traverse(o => { if (o.name !== n) o.visible = false; }); };
-    bare(); f.redressed = () => { bare(); if (this.fig === f) this.draw(); };
+    bare(); f.redressed = () => { this.tall = 0; bare(); if (this.fig === f) this.draw(); };
     loop(f, f.actions.Idle ? 'Idle' : 'Idle_Combat', 0); f.mixer.update(0.4);
     this.scene.add(f.root); f.root.updateMatrixWorld(true);
-    this.fig = f; this.tries = 90;
+    this.fig = f; this.tries = 90; this.tall = 0;
     for (const k of ['feet', 'hands'] as const) {
       const it = worn[k], t = (it && armourType(it)) ?? (cls ? ARMOUR_OF[cls] : 'plate');
       this.make[k] = t === 'mail' ? 'plate' : t;
@@ -135,7 +136,7 @@ export class GearIcons {
   private draw() {
     const f = this.fig, r = this.renderer;
     if (!f || !r) return;
-    const h = new THREE.Box3().setFromObject(f.root, true).getSize(new THREE.Vector3()).y || 1.8;
+    const h = this.tall ||= new THREE.Box3().setFromObject(f.root, true).getSize(new THREE.Vector3()).y || 1.8;
     const q = f.root.getWorldQuaternion(new THREE.Quaternion());
     for (const kind of Object.keys(FRAME) as GearIconKind[]) {
       const fr = FRAME[kind], bones = fr.bones.map(n => f.root.getObjectByName(n)).filter((b): b is THREE.Object3D => !!b);
