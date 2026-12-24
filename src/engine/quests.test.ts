@@ -280,7 +280,7 @@ describe('Arcanite (level 60)', () => {
   it('comes from a rare elite out in a zone at 60, not in a rift', () => {
     const slay = (level: number, rift = false) => {
       const s = sure(arena(['goblin', 0, -1.2])); s.level = level; s.enemies[0].rare = 'Gorefang'; s.enemies[0].hp = 1; s.fx = { ...s.fx, expertise: 1 };
-      if (rift) s.rift = { tier: 1, floor: 1, zone: 'forest', fill: 0, at: { ...s.player.pos }, face: 0, gate: { x: s.player.pos.x + 60, z: s.player.pos.z }, from: 0, seen: [], next: { zone: 'westfall', seed: 1 }, on: true };
+      if (rift) s.rift = { tier: 1, zone: 'forest', fill: 0, at: { ...s.player.pos }, face: 0, on: true };
       const r = run(s, secs(5), { strike: true }); expect(r.events.some(e => e.type === 'kill')).toBe(true); return paid(r.events);
     };
     expect(slay(60)).toBe(ARCANITE.rare); expect(slay(59)).toBe(0); expect(slay(60, true)).toBe(0);
