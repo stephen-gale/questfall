@@ -232,7 +232,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Wing Flap', look: 'earth', every: 12, time: 1.6, radius: 6, hit: 1 },
     { kind: 'call', name: 'Dreamers', look: 'venom', at: [0.65, 0.35], type: 'dragonspawn', n: 2 }] },
   // The Deadmines' Edwin VanCleef: Dual Wield, his Allies called in.
-  vancleeve: { zone: 'cave', name: 'Edwin VanCleeve', base: 'woodbandit', escort: 'woodbandit', def: { hp: 1350, damage: 23, radius: 0.55, reach: 2, windup: 0.85, speed: 4.0, clipAttack: 'Dualwield_Melee_Attack_Chop', clipImpact: 0.45 }, moves: [
+  vancleeve: { zone: 'cave', name: 'Edwin VanCleeve', base: 'woodbandit', escort: 'woodbandit', def: { hp: 1350, damage: 23, radius: 0.55, reach: 2.0, windup: 0.85, speed: 4.0, clipAttack: 'Dualwield_Melee_Attack_Chop', clipImpact: 0.45 }, moves: [
     { kind: 'nova', name: 'Whirling Cutlasses', look: 'blood', every: 10, time: 1.3, radius: 4, hit: 1.3 },
     { kind: 'charge', name: 'Lunge', look: 'blood', every: 12, time: 0.7, from: 4.5, hit: 1.2 },
     { kind: 'enrage', name: 'Cornered', look: 'blood', below: 0.3, hit: 1.25 },
@@ -244,7 +244,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'enrage', name: 'Frenzy', look: 'blood', below: 0.3, hit: 1.3 },
     { kind: 'call', name: 'Trainees', look: 'fire', at: [0.65, 0.35], type: 'crusader', n: 3 }] },
   // Shadowfang Keep's Archmage Arugal: Void Bolt, Thundershock, Arugal's Curse (his sons come).
-  arugal: { zone: 'shadowfang', name: 'Archmage Arugal', base: 'inquisitor', escort: 'worgen', def: { hp: 1100, damage: 23, radius: 0.55, reach: 1.8, windup: 1.1, speed: 3.0, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
+  arugal: { zone: 'shadowfang', name: 'Archmage Arugal', base: 'inquisitor', escort: 'worgen', def: { hp: 1100, damage: 23, radius: 0.55, reach: 1.9, windup: 1.1, speed: 3.0, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
     { kind: 'bolt', name: 'Void Bolt', look: 'storm', every: 9, time: 2, hit: 1.5, shot: 'shadow', speed: 11 },
     { kind: 'nova', name: 'Thundershock', look: 'storm', every: 12, time: 1.5, radius: 5, hit: 1.1 },
     { kind: 'call', name: 'Arugal\'s Curse', look: 'venom', at: [0.7, 0.35], type: 'worgen', n: 2 }] },
@@ -255,37 +255,37 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'enrage', name: 'Rage', look: 'blood', below: 0.3, hit: 1.3 },
     { kind: 'call', name: 'Elite Guard', look: 'fire', at: [0.65, 0.35], type: 'dragonspawn', n: 2 }] },
   // The Stockade's Bazil Thredd: Battle Shout, Smoke Bomb, the jailbreak he started.
-  thredd: { zone: 'stockade', name: 'Bazil Thredd', base: 'woodbandit', escort: 'woodbandit', def: { hp: 1300, damage: 24, radius: 0.55, reach: 2, windup: 0.9, speed: 3.9, clipAttack: 'Dualwield_Melee_Attack_Chop', clipImpact: 0.45 }, moves: [
+  thredd: { zone: 'stockade', name: 'Bazil Thredd', base: 'woodbandit', escort: 'woodbandit', def: { hp: 1300, damage: 24, radius: 0.55, reach: 2.0, windup: 0.9, speed: 3.9, clipAttack: 'Dualwield_Melee_Attack_Chop', clipImpact: 0.45 }, moves: [
     { kind: 'nova', name: 'Smoke Bomb', look: 'storm', every: 11, time: 1.4, radius: 4.5, hit: 1.1 },
     { kind: 'enrage', name: 'Battle Shout', look: 'blood', below: 0.35, hit: 1.25 },
     { kind: 'call', name: 'Jailbreak', look: 'blood', at: [0.7, 0.35], type: 'woodbandit', n: 3 }] },
   // Tanaris's Caliph Scorpidsting, leader of the Wastewander: poison, the sands, his bandits.
-  caliph: { zone: 'desert', name: 'Caliph Scorpidstinger', base: 'bandit', escort: 'bandit', def: { hp: 1400, damage: 25, radius: 0.55, reach: 2, windup: 0.9, speed: 4.0, clipAttack: 'Dualwield_Melee_Attack_Chop', clipImpact: 0.45 }, moves: [
+  caliph: { zone: 'desert', name: 'Caliph Scorpidstinger', base: 'bandit', escort: 'bandit', def: { hp: 1400, damage: 25, radius: 0.55, reach: 2.0, windup: 0.9, speed: 4.0, clipAttack: 'Dualwield_Melee_Attack_Chop', clipImpact: 0.45 }, moves: [
     { kind: 'charge', name: 'Sand Step', look: 'earth', every: 12, time: 0.7, from: 4.5, hit: 1.2 },
     { kind: 'bolt', name: 'Scorpid Venom', look: 'venom', every: 10, time: 1.8, hit: 1.3, shot: 'hex', speed: 11 },
     { kind: 'call', name: 'Bandits', look: 'earth', at: [0.7, 0.35], type: 'bandit', n: 3 }] },
   // Eastern Plaguelands' Nathanos Blightcaller: Multi-Shot's axe, Shadow Shot, his blighthounds.
-  nathanos: { zone: 'epl', name: 'Nathanus Blightcaller', base: 'gravewarden', escort: 'plaguehound', def: { hp: 1400, damage: 28, radius: 0.55, reach: 2, windup: 0.95, speed: 3.8, clipAttack: 'Dualwield_Melee_Attack_Chop', clipImpact: 0.45 }, moves: [
+  nathanos: { zone: 'epl', name: 'Nathanus Blightcaller', base: 'gravewarden', escort: 'plaguehound', def: { hp: 1400, damage: 28, radius: 0.55, reach: 2.0, windup: 0.95, speed: 3.8, clipAttack: 'Dualwield_Melee_Attack_Chop', clipImpact: 0.45 }, moves: [
     { kind: 'bolt', name: 'Thrown Axe', look: 'blood', every: 9, time: 1.6, hit: 1.4, shot: 'axe', speed: 12 },
     { kind: 'nova', name: 'Blight', look: 'venom', every: 12, time: 1.6, radius: 5, hit: 1.2 },
     { kind: 'call', name: 'Blighthounds', look: 'venom', at: [0.7, 0.35], type: 'plaguehound', n: 2 }] },
   // The Scarlet Library's Arcanist Doan: Arcane Explosion, Detonation, his guards.
-  doane: { zone: 'scarletlibrary', name: 'Arcanist Doane', base: 'inquisitor', escort: 'crusader', def: { hp: 1100, damage: 23, radius: 0.55, reach: 1.8, windup: 1.1, speed: 3.0, ranged: { shot: 'fireball', speed: 10, range: 5 } }, moves: [
+  doane: { zone: 'scarletlibrary', name: 'Arcanist Doane', base: 'inquisitor', escort: 'crusader', def: { hp: 1100, damage: 23, radius: 0.55, reach: 1.9, windup: 1.1, speed: 3.0, ranged: { shot: 'fireball', speed: 10, range: 5 } }, moves: [
     { kind: 'nova', name: 'Arcane Explosion', look: 'storm', every: 9, time: 1.3, radius: 4, hit: 1.0 },
     { kind: 'nova', name: 'Detonation', look: 'fire', every: 17, time: 2.6, radius: 7, hit: 1.8 },
     { kind: 'call', name: 'Guards', look: 'fire', at: [0.65, 0.35], type: 'crusader', n: 2 }] },
   // The Scarlet Cathedral's High Inquisitor Whitemane: Holy Smite, Heal, Arise, My Champion.
-  whitemane: { zone: 'scarletcathedral', name: 'High Inquisitor Whitemayne', base: 'inquisitor', escort: 'crusader', def: { hp: 1150, damage: 23, radius: 0.55, reach: 1.8, windup: 1.1, speed: 3.1, ranged: { shot: 'bolt', speed: 11, range: 5 } }, moves: [
+  whitemane: { zone: 'scarletcathedral', name: 'High Inquisitor Whitemayne', base: 'inquisitor', escort: 'crusader', def: { hp: 1150, damage: 23, radius: 0.55, reach: 1.9, windup: 1.1, speed: 3.1, ranged: { shot: 'bolt', speed: 11, range: 5 } }, moves: [
     { kind: 'bolt', name: 'Holy Smite', look: 'fire', every: 9, time: 2, hit: 1.5, shot: 'bolt', speed: 12 },
     { kind: 'heal', name: 'Heal', look: 'fire', every: 22, time: 2.8, below: 0.6, share: 0.06 },
     { kind: 'call', name: 'Arise, My Champion', look: 'fire', at: [0.65, 0.35], type: 'crusader', n: 2 }] },
   // Scholomance's Darkmaster Gandling: Arcane Missiles, Curse, and the pupils he raises.
-  gandling: { zone: 'crypt', name: 'Darkmaster Gandeling', base: 'necromancer', escort: 'minion', def: { hp: 1200, damage: 25, radius: 0.55, reach: 1.8, windup: 1.1, speed: 3.0, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
+  gandling: { zone: 'crypt', name: 'Darkmaster Gandeling', base: 'necromancer', escort: 'minion', def: { hp: 1200, damage: 25, radius: 0.55, reach: 1.9, windup: 1.1, speed: 3.0, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
     { kind: 'bolt', name: 'Shadow Bolt', look: 'storm', every: 9, time: 2, hit: 1.5, shot: 'shadow', speed: 11 },
     { kind: 'nova', name: 'Harsh Lesson', look: 'venom', every: 12, time: 1.6, radius: 5, hit: 1.2 },
     { kind: 'call', name: 'Rise!', look: 'venom', at: [0.7, 0.35], type: 'minion', n: 3 }] },
   // Redridge's Gath'Ilzogg: Shield Slam, Battle Stance, the keep's grunts.
-  gathilzog: { zone: 'redridge', name: 'Gath\'Ilzog', base: 'orc', escort: 'orc', def: { hp: 1400, damage: 26, radius: 0.6, reach: 2, windup: 1.05, speed: 3.4 }, moves: [
+  gathilzog: { zone: 'redridge', name: 'Gath\'Ilzog', base: 'orc', escort: 'orc', def: { hp: 1400, damage: 26, radius: 0.6, reach: 2.0, windup: 1.05, speed: 3.4 }, moves: [
     { kind: 'charge', name: 'Shield Rush', look: 'earth', every: 12, time: 0.8, from: 5, hit: 1.2 },
     { kind: 'nova', name: 'Sundering Blow', look: 'blood', every: 10, time: 1.4, radius: 4, hit: 1.3 },
     { kind: 'call', name: 'To the Keep!', look: 'blood', at: [0.7, 0.35], type: 'orc', n: 3 }] },
@@ -317,7 +317,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'charge', name: 'Uppercut', look: 'fire', every: 13, time: 0.9, from: 5, hit: 1.2 },
     { kind: 'call', name: 'Feed Me', look: 'fire', at: [0.7, 0.35], type: 'imp', n: 2 }] },
   // Hillsbrad's Helcular, raised by his own rod: Shadow Bolt, his puppets.
-  helculer: { zone: 'hillsbrad', name: 'Helculer', base: 'plaguebrewer', escort: 'minion', def: { hp: 1150, damage: 24, radius: 0.55, reach: 1.8, windup: 1.1, speed: 3.0, clipAttack: 'Spellcast_Shoot', ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
+  helculer: { zone: 'hillsbrad', name: 'Helculer', base: 'plaguebrewer', escort: 'minion', def: { hp: 1150, damage: 24, radius: 0.55, reach: 1.9, windup: 1.1, speed: 3.0, clipAttack: 'Spellcast_Shoot', ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
     { kind: 'bolt', name: 'Shadow Bolt', look: 'storm', every: 9, time: 2, hit: 1.5, shot: 'shadow', speed: 11 },
     { kind: 'heal', name: 'The Rod\'s Gift', look: 'blood', every: 24, time: 2.8, below: 0.5, share: 0.06 },
     { kind: 'call', name: 'Puppets', look: 'venom', at: [0.7, 0.35], type: 'minion', n: 3 }] },
@@ -339,13 +339,13 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Bramble Burst', look: 'earth', every: 13, time: 1.7, radius: 5, hit: 1.1 },
     { kind: 'call', name: 'Defend the Spire', look: 'earth', at: [0.65, 0.35], type: 'quilboar', n: 2 }] },
   // Blackrock Depths' Emperor Dagran Thaurissan: Hand of Thaurissan, Avatar of Flame, his guard.
-  thaurisson: { zone: 'blackrockdepths', name: 'Emperor Dagran Thaurisson', base: 'ironguard', escort: 'ironguard', def: { hp: 1500, damage: 31, radius: 0.6, reach: 2.1, windup: 1.2, speed: 2.9 }, moves: [
+  thaurisson: { zone: 'blackrockdepths', name: 'Emperor Dagran Thaurisson', base: 'ironguard', escort: 'ironguard', def: { hp: 1500, damage: 31, radius: 0.51, reach: 1.9, windup: 1.2, speed: 2.9 }, moves: [
     { kind: 'bolt', name: 'Hand of Thaurisson', look: 'fire', every: 9, time: 2, hit: 1.4, shot: 'fireball', speed: 11 },
     { kind: 'nova', name: 'Hammerfall', look: 'fire', every: 12, time: 1.7, radius: 5.5, hit: 1.3 },
     { kind: 'enrage', name: 'Avatar of Flame', look: 'fire', below: 0.35, hit: 1.3 },
     { kind: 'call', name: 'Imperial Guard', look: 'fire', at: [0.65, 0.35], type: 'ironguard', n: 3 }] },
   // Dire Maul West's Prince Tortheldrin: Whirlwind, Arcane Blast, Thrash, the shades of his people.
-  tortheldrim: { zone: 'diremaulwest', name: 'Prince Tortheldrim', base: 'nightelf', escort: 'apparition', def: { hp: 1400, damage: 30, radius: 0.55, reach: 2, windup: 0.9, speed: 4.0, clipAttack: 'Dualwield_Melee_Attack_Chop', clipImpact: 0.45 }, moves: [
+  tortheldrim: { zone: 'diremaulwest', name: 'Prince Tortheldrim', base: 'nightelf', escort: 'apparition', def: { hp: 1400, damage: 30, radius: 0.55, reach: 2.0, windup: 0.9, speed: 4.0, clipAttack: 'Dualwield_Melee_Attack_Chop', clipImpact: 0.45 }, moves: [
     { kind: 'nova', name: 'Whirlwind', look: 'storm', every: 10, time: 1.5, radius: 5, hit: 1.4 },
     { kind: 'bolt', name: 'Arcane Blast', look: 'storm', every: 11, time: 2, hit: 1.4, shot: 'moonfire', speed: 12 },
     { kind: 'enrage', name: 'Thrash', look: 'blood', below: 0.3, hit: 1.25 },
@@ -380,7 +380,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'bolt', name: 'Rocket', look: 'fire', every: 12, time: 2, hit: 1.4, shot: 'fireball', speed: 11 },
     { kind: 'call', name: 'Open the Vents', look: 'venom', at: [0.7, 0.35], type: 'gnome', n: 4 }] },
   // The Hinterlands' Vile Priestess Hexx: Hex, Shadow Word: Pain, Renew, her guard.
-  hexx: { zone: 'hinterlands', name: 'Vile Priestess Hex', base: 'foresttroll', escort: 'foresttroll', def: { hp: 1100, damage: 24, radius: 0.55, reach: 1.8, windup: 1.1, speed: 3.2, clipAttack: 'Spellcast_Shoot', ranged: { shot: 'hex', speed: 10, range: 5 } }, moves: [
+  hexx: { zone: 'hinterlands', name: 'Vile Priestess Hex', base: 'foresttroll', escort: 'foresttroll', def: { hp: 1100, damage: 24, radius: 0.55, reach: 1.9, windup: 1.1, speed: 3.2, clipAttack: 'Spellcast_Shoot', ranged: { shot: 'hex', speed: 10, range: 5 } }, moves: [
     { kind: 'bolt', name: 'Shadow Word: Pain', look: 'storm', every: 9, time: 2, hit: 1.5, shot: 'shadow', speed: 11 },
     { kind: 'heal', name: 'Greater Heal', look: 'venom', every: 24, time: 2.8, below: 0.6, share: 0.06 },
     { kind: 'call', name: 'Guard Me', look: 'venom', at: [0.65, 0.35], type: 'foresttroll', n: 2 }] },
@@ -518,12 +518,12 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Bellowing Roar', look: 'earth', every: 17, time: 1.6, radius: 5, hit: 1 },
     { kind: 'call', name: 'To the Ramparts', look: 'fire', at: [0.65, 0.35], type: 'felorc', n: 3 }] },
   // The Blood Furnace's Keli'dan the Breaker.
-  kelidan: { zone: 'bloodfurnace', name: 'Keli\'dun the Breaker', base: 'felorccaster', escort: 'felorccaster', def: { hp: 1450, damage: 29, radius: 0.7, reach: 1.8, windup: 1.1, speed: 3.1, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
+  kelidan: { zone: 'bloodfurnace', name: 'Keli\'dun the Breaker', base: 'felorccaster', escort: 'felorccaster', def: { hp: 1450, damage: 29, radius: 0.7, reach: 1.9, windup: 1.1, speed: 3.1, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
     { kind: 'bolt', name: 'Shadow Bolt Volley', look: 'storm', every: 8, time: 1.9, hit: 1.4, shot: 'shadow', speed: 11 },
     { kind: 'nova', name: 'Burning Nova', look: 'fire', every: 15, time: 2.4, radius: 7, hit: 1.7 },
     { kind: 'call', name: 'Channelers', look: 'venom', at: [0.7, 0.35], type: 'felorccaster', n: 3 }] },
   // The Shattered Halls' Warchief Kargath Bladefist.
-  kargath: { zone: 'shatteredhalls', name: 'Warchief Kargoth Bladefist', base: 'felorc', escort: 'felorc', def: { hp: 1700, damage: 34, radius: 0.9, reach: 3, windup: 1.05, speed: 3.9, clipAttack: 'Dualwield_Melee_Attack_Slice' }, moves: [
+  kargath: { zone: 'shatteredhalls', name: 'Warchief Kargoth Bladefist', base: 'felorc', escort: 'felorc', def: { hp: 1700, damage: 34, radius: 0.71, reach: 2.5, windup: 1.05, speed: 3.9, clipAttack: 'Dualwield_Melee_Attack_Slice' }, moves: [
     { kind: 'nova', name: 'Blade Dance', look: 'blood', every: 11, time: 1.4, radius: 5.5, hit: 1.3 },
     { kind: 'charge', name: 'Bladefist', look: 'blood', every: 12, time: 0.8, from: 5, hit: 1.2 },
     { kind: 'enrage', name: 'Bloodlust', look: 'blood', below: 0.3, hit: 1.3 },
@@ -648,13 +648,13 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Tail Sweep', look: 'earth', every: 11, time: 1.3, radius: 5, hit: 1.2 },
     { kind: 'call', name: 'Portal Guardians', look: 'storm', at: [0.7, 0.35], type: 'wyrmkin', n: 3 }] },
   // Gundrak's Gal'darah.
-  galdarah: { zone: 'gundrak', name: 'Gal\'darrah', base: 'drakkari', escort: 'drakkari', def: { hp: 1650, damage: 33, radius: 0.85, reach: 2.8, windup: 1.05, speed: 3.8 }, moves: [
+  galdarah: { zone: 'gundrak', name: 'Gal\'darrah', base: 'drakkari', escort: 'drakkari', def: { hp: 1650, damage: 33, radius: 0.68, reach: 2.6, windup: 1.05, speed: 3.8 }, moves: [
     { kind: 'charge', name: 'Stampede', look: 'earth', every: 12, time: 0.9, from: 5, hit: 1.4 },
     { kind: 'nova', name: 'Whirling Slash', look: 'blood', every: 11, time: 1.5, radius: 5, hit: 1.3 },
     { kind: 'enrage', name: 'Rhino\'s Blood', look: 'blood', below: 0.45, hit: 1.35 },
     { kind: 'call', name: 'Rhino Spirit', look: 'earth', at: [0.6], type: 'rhino', n: 1 }] },
   // The Halls of Stone's Sjonnir the Ironshaper.
-  sjonnir: { zone: 'hallsofstone', name: 'Sjonnirr the Ironshaper', base: 'irondwarf', escort: 'irondwarf', def: { hp: 1650, damage: 32, radius: 0.8, reach: 2.2, windup: 1.1, speed: 3.1 }, moves: [
+  sjonnir: { zone: 'hallsofstone', name: 'Sjonnirr the Ironshaper', base: 'irondwarf', escort: 'irondwarf', def: { hp: 1650, damage: 32, radius: 0.51, reach: 1.9, windup: 1.1, speed: 3.1 }, moves: [
     { kind: 'nova', name: 'Lightning Ring', look: 'storm', every: 13, time: 2, radius: 6.5, hit: 1.4 },
     { kind: 'bolt', name: 'Chain Lightning', look: 'storm', every: 8, time: 1.7, hit: 1.3, shot: 'lightning', speed: 13 },
     { kind: 'call', name: 'Forged Iron', look: 'earth', at: [0.75, 0.5, 0.25], type: 'irondwarf', n: 3 }] },
@@ -671,7 +671,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Sleep', look: 'storm', every: 18, time: 1.8, radius: 5, hit: 0.9 },
     { kind: 'heal', name: 'Vampiric Touch', look: 'blood', every: 28, time: 2.6, below: 0.5, share: 0.06 }] },
   // The Trial of the Champion's The Black Knight.
-  trialknight: { zone: 'trialchampion', name: 'The Blackest Knight', base: 'deathknight', escort: 'argent', def: { hp: 1600, damage: 32, radius: 0.8, reach: 2.7, windup: 1.05, speed: 3.6 }, moves: [
+  trialknight: { zone: 'trialchampion', name: 'The Blackest Knight', base: 'deathknight', escort: 'argent', def: { hp: 1600, damage: 32, radius: 0.6, reach: 2.3, windup: 1.05, speed: 3.6 }, moves: [
     { kind: 'nova', name: 'Icy Touch', look: 'frost', every: 10, time: 1.5, radius: 5, hit: 1.2 },
     { kind: 'bolt', name: 'Death\'s Respite', look: 'storm', every: 9, time: 1.7, hit: 1.3, shot: 'shadow', speed: 12 },
     { kind: 'heal', name: 'No Flesh Left', look: 'blood', every: 60, time: 2.6, below: 0.4, share: 0.12 },
@@ -689,7 +689,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'enrage', name: 'Unholy Power', look: 'venom', below: 0.4, hit: 1.4 },
     { kind: 'call', name: 'Fallen Warriors', look: 'frost', at: [0.66, 0.33], type: 'minion', n: 4 }] },
   // The Halls of Reflection's Marwyn.
-  marwyn: { zone: 'hallsofreflection', name: 'Marwynn', base: 'deathknight', escort: 'geist', def: { hp: 1600, damage: 32, radius: 0.8, reach: 2.6, windup: 1.05, speed: 3.6 }, moves: [
+  marwyn: { zone: 'hallsofreflection', name: 'Marwynn', base: 'deathknight', escort: 'geist', def: { hp: 1600, damage: 32, radius: 0.59, reach: 2.3, windup: 1.05, speed: 3.6 }, moves: [
     { kind: 'nova', name: 'Obliterate', look: 'frost', every: 9, time: 1.3, radius: 4.4, hit: 1.5 },
     { kind: 'nova', name: 'Well of Corruption', look: 'venom', every: 13, time: 2, radius: 6, hit: 1.2 },
     { kind: 'bolt', name: 'Shared Suffering', look: 'blood', every: 10, time: 1.8, hit: 1.3, shot: 'shadow', speed: 11 },
@@ -818,7 +818,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'enrage', name: 'Tiger Form', look: 'blood', below: 0.45, hit: 1.4 },
     { kind: 'call', name: 'Zulian Tigers', look: 'earth', at: [0.6, 0.3], type: 'tiger', n: 2 }] },
   // Zul'Gurub's High Priestess Arlokk.
-  arlokk: { zone: 'zulgurub', room: true, name: 'High Priestess Arlock', base: 'gurubashi', escort: 'panther', def: { hp: 1850, damage: 35, radius: 0.85, reach: 2.6, windup: 0.95, speed: 4 }, moves: [
+  arlokk: { zone: 'zulgurub', room: true, name: 'High Priestess Arlock', base: 'gurubashi', escort: 'panther', def: { hp: 1850, damage: 35, radius: 0.63, reach: 2.4, windup: 0.95, speed: 4 }, moves: [
     { kind: 'nova', name: 'Whirlwind', look: 'blood', every: 10, time: 1.4, radius: 5, hit: 1.4 },
     { kind: 'charge', name: 'Ravage', look: 'blood', every: 11, time: 0.8, from: 4, hit: 1.4 },
     { kind: 'call', name: 'Zulian Prowlers', look: 'storm', at: [0.8, 0.6, 0.4, 0.2], type: 'panther', n: 2 }] },
@@ -849,7 +849,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Massive Geyser', look: 'frost', every: 13, time: 2.2, radius: 6.5, hit: 1.5 },
     { kind: 'nova', name: 'Slam', look: 'earth', every: 10, time: 1.5, radius: 5.5, hit: 1.3 }] },
   // Zul'Gurub's Jin'do the Hexxer.
-  jindoo: { zone: 'zulgurub', room: true, name: 'Jin\'doo the Hexxer', base: 'hakkaripriest', escort: 'witheredmistress', def: { hp: 1900, damage: 34, radius: 0.9, reach: 2.7, windup: 1.1, speed: 3.1, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
+  jindoo: { zone: 'zulgurub', room: true, name: 'Jin\'doo the Hexxer', base: 'hakkaripriest', escort: 'witheredmistress', def: { hp: 1900, damage: 34, radius: 0.68, reach: 2.6, windup: 1.1, speed: 3.1, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
     { kind: 'bolt', name: 'Hex', look: 'storm', every: 8, time: 1.6, hit: 1.4, shot: 'shadow', speed: 12 },
     { kind: 'nova', name: 'Delusions of Jin\'doo', look: 'storm', every: 13, time: 1.9, radius: 6.5, hit: 1.2 },
     { kind: 'heal', name: 'Powerful Healing Ward', look: 'venom', every: 40, time: 2.6, below: 0.6, share: 0.08 },
@@ -961,7 +961,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Locust Swarm', look: 'venom', every: 17, time: 2.8, radius: 8, hit: 1.6 },
     { kind: 'call', name: 'Crypt Guards', look: 'storm', at: [0.75, 0.4], type: 'cryptfiend', n: 1 }] },
   // Naxxramas's Grand Widow Faerlina.
-  faerlinna: { zone: 'naxxramas', room: true, name: 'Grand Widow Faerlinna', base: 'naxcult', escort: 'naxcult', def: { hp: 1950, damage: 36, radius: 0.8, reach: 2.6, windup: 1, speed: 3.6, ranged: { shot: 'waterbolt', speed: 11, range: 6 } }, moves: [
+  faerlinna: { zone: 'naxxramas', room: true, name: 'Grand Widow Faerlinna', base: 'naxcult', escort: 'naxcult', def: { hp: 1950, damage: 36, radius: 0.6, reach: 2.3, windup: 1, speed: 3.6, ranged: { shot: 'waterbolt', speed: 11, range: 6 } }, moves: [
     { kind: 'bolt', name: 'Poison Bolt Volley', look: 'venom', every: 8, time: 1.5, hit: 1.3, shot: 'waterbolt', speed: 13 },
     { kind: 'nova', name: 'Rain of Fire', look: 'fire', every: 12, time: 2.1, radius: 6, hit: 1.4 },
     { kind: 'enrage', name: 'Frenzy', look: 'blood', below: 0.5, hit: 1.4 },
@@ -973,12 +973,12 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.3, hit: 1.45 },
     { kind: 'call', name: 'Spiderlings', look: 'venom', at: [0.8, 0.6, 0.4, 0.2], type: 'spiderlurker', n: 2 }] },
   // Naxxramas's Noth the Plaguebringer.
-  nothh: { zone: 'naxxramas', room: true, name: 'Nothh the Plaguebringer', base: 'naxcult', escort: 'minion', def: { hp: 1950, damage: 35, radius: 0.85, reach: 2.6, windup: 1.1, speed: 3.2, ranged: { shot: 'shadow', speed: 11, range: 6 } }, moves: [
+  nothh: { zone: 'naxxramas', room: true, name: 'Nothh the Plaguebringer', base: 'naxcult', escort: 'minion', def: { hp: 1950, damage: 35, radius: 0.6, reach: 2.3, windup: 1.1, speed: 3.2, ranged: { shot: 'shadow', speed: 11, range: 6 } }, moves: [
     { kind: 'nova', name: 'Curse of the Plaguebringer', look: 'venom', every: 12, time: 2, radius: 7, hit: 1.4 },
     { kind: 'nova', name: 'Cripple', look: 'storm', every: 9, time: 1.4, radius: 5, hit: 1.1 },
     { kind: 'call', name: 'Rise, My Soldiers!', look: 'storm', at: [0.8, 0.55, 0.3], type: 'minion', n: 4 }] },
   // Naxxramas's Heigan the Unclean.
-  heigann: { zone: 'naxxramas', room: true, name: 'Heigann the Unclean', base: 'naxcult', escort: 'grub', def: { hp: 1950, damage: 36, radius: 0.85, reach: 2.6, windup: 1.1, speed: 3.2, ranged: { shot: 'waterbolt', speed: 11, range: 6 } }, moves: [
+  heigann: { zone: 'naxxramas', room: true, name: 'Heigann the Unclean', base: 'naxcult', escort: 'grub', def: { hp: 1950, damage: 36, radius: 0.59, reach: 2.3, windup: 1.1, speed: 3.2, ranged: { shot: 'waterbolt', speed: 11, range: 6 } }, moves: [
     { kind: 'nova', name: 'Eruption', look: 'venom', every: 7, time: 1.6, radius: 6, hit: 1.4 },
     { kind: 'nova', name: 'Decrepit Fever', look: 'venom', every: 14, time: 1.8, radius: 7.5, hit: 1.2 },
     { kind: 'bolt', name: 'Spell Disruption', look: 'storm', every: 11, time: 1.5, hit: 1.2, shot: 'shadow', speed: 13 }] },
@@ -988,7 +988,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Inevitable Doom', look: 'venom', every: 17, time: 2.6, radius: 8, hit: 1.7 },
     { kind: 'call', name: 'Spores', look: 'venom', at: [0.8, 0.6, 0.4, 0.2], type: 'ooze', n: 1 }] },
   // Naxxramas's Instructor Razuvious.
-  razuvius: { zone: 'naxxramas', room: true, name: 'Instructor Razuvius', base: 'deathknight', escort: 'deathknight', def: { hp: 2100, damage: 42, radius: 0.8, reach: 2.8, windup: 1.15, speed: 3.4 }, moves: [
+  razuvius: { zone: 'naxxramas', room: true, name: 'Instructor Razuvius', base: 'deathknight', escort: 'deathknight', def: { hp: 2100, damage: 42, radius: 0.6, reach: 2.4, windup: 1.15, speed: 3.4 }, moves: [
     { kind: 'nova', name: 'Disrupting Shout', look: 'storm', every: 12, time: 2, radius: 7, hit: 1.4 },
     { kind: 'nova', name: 'Unbalancing Strike', look: 'earth', every: 9, time: 1.4, radius: 4.4, hit: 1.7 },
     { kind: 'bolt', name: 'Jagged Knife', look: 'blood', every: 10, time: 1.2, hit: 1.2, shot: 'axe', speed: 14 },
@@ -1004,12 +1004,12 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'charge', name: 'Trample', look: 'earth', every: 12, time: 0.9, from: 5, hit: 1.3 },
     { kind: 'nova', name: 'Mark of Korth\'azzar', look: 'fire', every: 15, time: 1.6, radius: 6, hit: 1.1 }] },
   // Naxxramas's Lady Blaumeux, of the Four Horsemen.
-  blaumeuxx: { zone: 'naxxramas', room: true, name: 'Lady Blaumeuxx', base: 'cavalier', escort: 'naxxknight', def: { hp: 1850, damage: 36, radius: 1.3, reach: 3, windup: 1.1, speed: 3.8, ranged: { shot: 'shadow', speed: 11, range: 6 } }, moves: [
+  blaumeuxx: { zone: 'naxxramas', room: true, name: 'Lady Blaumeuxx', base: 'cavalier', escort: 'naxxknight', def: { hp: 1850, damage: 36, radius: 1.3, reach: 3.0, windup: 1.1, speed: 3.8, ranged: { shot: 'shadow', speed: 11, range: 6 } }, moves: [
     { kind: 'nova', name: 'Void Zone', look: 'storm', every: 10, time: 2, radius: 5.5, hit: 1.6 },
     { kind: 'bolt', name: 'Shadow Bolt', look: 'storm', every: 7, time: 1.4, hit: 1.3, shot: 'shadow', speed: 13 },
     { kind: 'nova', name: 'Mark of Blaumeuxx', look: 'storm', every: 15, time: 1.6, radius: 6.5, hit: 1.1 }] },
   // Naxxramas's Sir Zeliek, of the Four Horsemen.
-  zelliek: { zone: 'naxxramas', room: true, name: 'Sir Zelliek', base: 'cavalier', escort: 'naxxknight', def: { hp: 1850, damage: 36, radius: 1.3, reach: 3, windup: 1.1, speed: 3.8, ranged: { shot: 'lightning', speed: 12, range: 6 } }, moves: [
+  zelliek: { zone: 'naxxramas', room: true, name: 'Sir Zelliek', base: 'cavalier', escort: 'naxxknight', def: { hp: 1850, damage: 36, radius: 1.3, reach: 3.0, windup: 1.1, speed: 3.8, ranged: { shot: 'lightning', speed: 12, range: 6 } }, moves: [
     { kind: 'nova', name: 'Holy Wrath', look: 'storm', every: 11, time: 1.8, radius: 6.5, hit: 1.5 },
     { kind: 'bolt', name: 'Holy Bolt', look: 'storm', every: 7, time: 1.4, hit: 1.3, shot: 'lightning', speed: 14 },
     { kind: 'nova', name: 'Mark of Zelliek', look: 'storm', every: 15, time: 1.6, radius: 6, hit: 1.1 }] },
@@ -1083,7 +1083,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Intangible Presence', look: 'storm', every: 16, time: 1.8, radius: 7, hit: 1.1 },
     { kind: 'call', name: 'From the Stalls', look: 'storm', at: [0.7, 0.35], type: 'spectralcharger', n: 1 }] },
   // Karazhan's Moroes.
-  moroess: { zone: 'karazhan', room: true, name: 'Moroess', base: 'phantomguest', escort: 'spectralpatron', def: { hp: 1950, damage: 37, radius: 0.7, reach: 2.4, windup: 0.9, speed: 3.9 }, moves: [
+  moroess: { zone: 'karazhan', room: true, name: 'Moroess', base: 'phantomguest', escort: 'spectralpatron', def: { hp: 1950, damage: 37, radius: 0.59, reach: 2.2, windup: 0.9, speed: 3.9 }, moves: [
     { kind: 'nova', name: 'Garrote', look: 'blood', every: 12, time: 1.3, radius: 4.4, hit: 1.8 },
     { kind: 'nova', name: 'Gouge', look: 'earth', every: 8, time: 1.0, radius: 3.8, hit: 1.2 },
     { kind: 'enrage', name: 'Frenzy', look: 'blood', below: 0.3, hit: 1.35 },
@@ -1099,12 +1099,12 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Terrifying Howl', look: 'storm', every: 14, time: 1.7, radius: 7, hit: 1.2 },
     { kind: 'nova', name: 'Wide Swipe', look: 'blood', every: 7, time: 1.1, radius: 4.6, hit: 1.4 }] },
   // Karazhan's Crone, of the Opera.
-  oldcrone: { zone: 'karazhan', room: true, name: 'The Crone', base: 'operaplayer', escort: 'operaplayer', def: { hp: 1950, damage: 36, radius: 0.8, reach: 2.6, windup: 1.1, speed: 3.3, clipAttack: 'Spellcast_Shoot', ranged: { shot: 'lightning', speed: 11, range: 7 } }, moves: [
+  oldcrone: { zone: 'karazhan', room: true, name: 'The Crone', base: 'operaplayer', escort: 'operaplayer', def: { hp: 1950, damage: 36, radius: 0.6, reach: 2.3, windup: 1.1, speed: 3.3, clipAttack: 'Spellcast_Shoot', ranged: { shot: 'lightning', speed: 11, range: 7 } }, moves: [
     { kind: 'bolt', name: 'Chain Lightning', look: 'storm', every: 7, time: 1.4, hit: 1.4, shot: 'lightning', speed: 14 },
     { kind: 'nova', name: 'Cyclone', look: 'storm', every: 12, time: 2, radius: 6, hit: 1.5 },
     { kind: 'call', name: 'Dorothea and Friends', look: 'storm', at: [0.8], type: 'operaplayer', n: 3 }] },
   // Karazhan's Romulo (and Julianne), of the Opera.
-  romullo: { zone: 'karazhan', room: true, name: 'Romullo and Julianna', base: 'operaplayer', escort: 'spectralpatron', def: { hp: 1950, damage: 37, radius: 0.7, reach: 2.5, windup: 0.95, speed: 3.9 }, moves: [
+  romullo: { zone: 'karazhan', room: true, name: 'Romullo and Julianna', base: 'operaplayer', escort: 'spectralpatron', def: { hp: 1950, damage: 37, radius: 0.6, reach: 2.3, windup: 0.95, speed: 3.9 }, moves: [
     { kind: 'nova', name: 'Backwards Lunge', look: 'blood', every: 9, time: 1.1, radius: 4.2, hit: 1.5 },
     { kind: 'nova', name: 'Poisoned Thrust', look: 'venom', every: 12, time: 1.3, radius: 4.6, hit: 1.3 },
     { kind: 'enrage', name: 'Daring', look: 'blood', below: 0.5, hit: 1.3 },
@@ -1116,7 +1116,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'enrage', name: 'Evocation', look: 'storm', below: 0.25, hit: 1.4 },
     { kind: 'call', name: 'Astral Flares', look: 'storm', at: [0.85, 0.65, 0.45, 0.25], type: 'manawyrm', n: 2 }] },
   // Karazhan's Shade of Aran.
-  shadearan: { zone: 'karazhan', room: true, name: 'The Shade of Arann', base: 'spectralpatron', escort: 'waterelemental', def: { hp: 2050, damage: 36, radius: 0.75, reach: 2.6, windup: 1.1, speed: 2.9, ranged: { shot: 'waterbolt', speed: 12, range: 5 } }, moves: [
+  shadearan: { zone: 'karazhan', room: true, name: 'The Shade of Arann', base: 'spectralpatron', escort: 'waterelemental', def: { hp: 2050, damage: 36, radius: 0.6, reach: 2.3, windup: 1.1, speed: 2.9, ranged: { shot: 'waterbolt', speed: 12, range: 5 } }, moves: [
     { kind: 'nova', name: 'Flame Wreath', look: 'fire', every: 15, time: 2.8, radius: 6.5, hit: 2 },
     { kind: 'nova', name: 'Arcane Explosion', look: 'storm', every: 19, time: 3, radius: 8.5, hit: 1.8 },
     { kind: 'bolt', name: 'Frostbolt', look: 'frost', every: 6, time: 1.4, hit: 1.3, shot: 'waterbolt', speed: 13 },
@@ -1134,7 +1134,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Netherburn', look: 'storm', every: 17, time: 1.6, radius: 6.5, hit: 1.1 },
     { kind: 'enrage', name: 'Nether-Infusion', look: 'storm', below: 0.25, hit: 1.4 }] },
   // Karazhan's Warchief Blackhand, king of the chessboard.
-  blackhande: { zone: 'karazhan', room: true, name: 'Warchief Blackhande', base: 'orc', escort: 'orc', def: { hp: 2200, damage: 41, radius: 1.1, reach: 3, windup: 1.1, speed: 3.3 }, moves: [
+  blackhande: { zone: 'karazhan', room: true, name: 'Warchief Blackhande', base: 'orc', escort: 'orc', def: { hp: 2200, damage: 41, radius: 0.71, reach: 2.5, windup: 1.1, speed: 3.3 }, moves: [
     { kind: 'nova', name: 'Vicious Strike', look: 'blood', every: 7, time: 1.2, radius: 4.8, hit: 1.6 },
     { kind: 'nova', name: 'Weapon Deflection', look: 'earth', every: 13, time: 1.6, radius: 6, hit: 1.2 },
     { kind: 'call', name: 'His Pawns', look: 'storm', at: [0.8, 0.55, 0.3], type: 'orc', n: 2 }] },
@@ -1315,13 +1315,13 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Broken Bonds', look: 'storm', every: 13, time: 1.8, radius: 6.5, hit: 1.3 },
     { kind: 'call', name: 'Ashtongue Defenders', look: 'earth', at: [0.75, 0.5, 0.25], type: 'broken', n: 2 }] },
   // Black Temple's Teron Gorefiend.
-  teron: { zone: 'blacktemple', room: true, name: 'Terron Gorefiend', base: 'naxxknight', escort: 'warhound', def: { hp: 2550, damage: 42, radius: 1.05, reach: 3.2, windup: 1.1, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+  teron: { zone: 'blacktemple', room: true, name: 'Terron Gorefiend', base: 'naxxknight', escort: 'warhound', def: { hp: 2550, damage: 42, radius: 0.59, reach: 2.4, windup: 1.1, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
     { kind: 'nova', name: 'Crushing Shadows', look: 'storm', every: 9, time: 1.5, radius: 6, hit: 1.5 },
     { kind: 'nova', name: 'Incinerate', look: 'fire', every: 12, time: 1.6, radius: 5.5, hit: 1.4 },
     { kind: 'nova', name: 'Shadow of Death', look: 'storm', every: 18, time: 2.8, radius: 8.5, hit: 1.8 },
     { kind: 'call', name: 'Shadowy Constructs', look: 'storm', at: [0.7, 0.4], type: 'banshee', n: 3 }] },
   // Black Temple's Gurtogg Bloodboil.
-  gurtogg: { zone: 'blacktemple', room: true, name: 'Gurtog Bloodboil', base: 'felorc', escort: 'felorc', def: { hp: 2700, damage: 44, radius: 1.5, reach: 3.7, windup: 1.25, speed: 3.2, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+  gurtogg: { zone: 'blacktemple', room: true, name: 'Gurtog Bloodboil', base: 'felorc', escort: 'felorc', def: { hp: 2700, damage: 44, radius: 0.71, reach: 2.7, windup: 1.25, speed: 3.2, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
     { kind: 'nova', name: 'Bloodboil', look: 'blood', every: 11, time: 1.8, radius: 7, hit: 1.4 },
     { kind: 'nova', name: 'Arcing Smash', look: 'blood', every: 7, time: 1.2, radius: 5, hit: 1.5 },
     { kind: 'enrage', name: 'Fel Rage', look: 'fire', below: 0.45, hit: 1.4 }] },
@@ -1361,32 +1361,32 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'enrage', name: 'The Demon Within', look: 'storm', below: 0.35, hit: 1.4 },
     { kind: 'call', name: 'Flames of Azzinoth', look: 'fire', at: [0.75, 0.5, 0.25], type: 'infernal', n: 1 }] },
   // Zul'Aman's Akil'zon.
-  akilzon: { zone: 'zulaman', room: true, name: 'Akil\'zonn', base: 'hakkaripriest', escort: 'hakkaripriest', def: { hp: 2300, damage: 39, radius: 1.1, reach: 3.2, windup: 1.1, speed: 3.8, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+  akilzon: { zone: 'zulaman', room: true, name: 'Akil\'zonn', base: 'hakkaripriest', escort: 'hakkaripriest', def: { hp: 2300, damage: 39, radius: 0.68, reach: 2.7, windup: 1.1, speed: 3.8, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
     { kind: 'nova', name: 'Gust of Wind', look: 'frost', every: 9, time: 1.4, radius: 5.5, hit: 1.4 },
     { kind: 'bolt', name: 'Call Lightning', look: 'storm', every: 6, time: 1.4, hit: 1.4, shot: 'lightning', speed: 15 },
     { kind: 'nova', name: 'Electrical Storm', look: 'storm', every: 17, time: 2.8, radius: 8.5, hit: 1.7 }] },
   // Zul'Aman's Nalorakk.
-  nalorakk: { zone: 'zulaman', room: true, name: 'Nalorrak', base: 'gurubashberserker', escort: 'warbear', def: { hp: 2500, damage: 42, radius: 1.3, reach: 3.4, windup: 1.15, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+  nalorakk: { zone: 'zulaman', room: true, name: 'Nalorrak', base: 'gurubashberserker', escort: 'warbear', def: { hp: 2500, damage: 42, radius: 0.68, reach: 2.8, windup: 1.15, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
     { kind: 'charge', name: 'Surge', look: 'earth', every: 11, time: 1.0, from: 5, hit: 1.6 },
     { kind: 'nova', name: 'Brutal Swipe', look: 'blood', every: 7, time: 1.2, radius: 5, hit: 1.5 },
     { kind: 'enrage', name: 'Shape of the Bear', look: 'earth', below: 0.45, hit: 1.4 }] },
   // Zul'Aman's Jan'alai.
-  janalai: { zone: 'zulaman', room: true, name: 'Jan\'allai', base: 'hakkaripriest', escort: 'dragonhawk', def: { hp: 2450, damage: 40, radius: 1.1, reach: 3.2, windup: 1.1, speed: 3.4, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+  janalai: { zone: 'zulaman', room: true, name: 'Jan\'allai', base: 'hakkaripriest', escort: 'dragonhawk', def: { hp: 2450, damage: 40, radius: 0.68, reach: 2.7, windup: 1.1, speed: 3.4, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
     { kind: 'bolt', name: 'Flame Breath', look: 'fire', every: 7, time: 1.4, hit: 1.5, shot: 'fireball', speed: 14 },
     { kind: 'nova', name: 'Fire Bombs', look: 'fire', every: 14, time: 2.4, radius: 8, hit: 1.6 },
     { kind: 'call', name: 'Hatch the Eggs', look: 'fire', at: [0.75, 0.5, 0.25], type: 'dragonhawk', n: 3 }] },
   // Zul'Aman's Halazzi.
-  halazzi: { zone: 'zulaman', room: true, name: 'Halazzii', base: 'gurubashberserker', escort: 'lynx', def: { hp: 2500, damage: 42, radius: 1.2, reach: 3.3, windup: 1, speed: 4, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+  halazzi: { zone: 'zulaman', room: true, name: 'Halazzii', base: 'gurubashberserker', escort: 'lynx', def: { hp: 2500, damage: 42, radius: 0.68, reach: 2.8, windup: 1, speed: 4, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
     { kind: 'nova', name: 'Saber Lash', look: 'blood', every: 7, time: 1.2, radius: 5, hit: 1.5 },
     { kind: 'nova', name: 'Earth Shock', look: 'earth', every: 12, time: 1.6, radius: 6, hit: 1.4 },
     { kind: 'call', name: 'Spirit of the Lynx', look: 'storm', at: [0.7, 0.4], type: 'lynx', n: 2 }] },
   // Zul'Aman's Hex Lord Malacrass.
-  malacrass: { zone: 'zulaman', room: true, name: 'Hex Lord Malacrasse', base: 'hakkaripriest', escort: 'gurubashi', def: { hp: 2600, damage: 41, radius: 1, reach: 3, windup: 1.1, speed: 3.3, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+  malacrass: { zone: 'zulaman', room: true, name: 'Hex Lord Malacrasse', base: 'hakkaripriest', escort: 'gurubashi', def: { hp: 2600, damage: 41, radius: 0.68, reach: 2.7, windup: 1.1, speed: 3.3, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
     { kind: 'bolt', name: 'Spirit Bolts', look: 'storm', every: 6, time: 1.4, hit: 1.4, shot: 'hex', speed: 14 },
     { kind: 'nova', name: 'Siphon Soul', look: 'venom', every: 12, time: 1.8, radius: 6.5, hit: 1.5 },
     { kind: 'nova', name: 'Drain Power', look: 'blood', every: 18, time: 2.4, radius: 8, hit: 1.5 }] },
   // Zul'Aman's Zul'jin.
-  zuljin: { zone: 'zulaman', name: 'Zul\'jinn', base: 'gurubashberserker', escort: 'gurubashaxe', def: { hp: 3300, damage: 45, radius: 1.2, reach: 3.4, windup: 1.05, speed: 3.8, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+  zuljin: { zone: 'zulaman', name: 'Zul\'jinn', base: 'gurubashberserker', escort: 'gurubashaxe', def: { hp: 3300, damage: 45, radius: 0.68, reach: 2.8, windup: 1.05, speed: 3.8, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
     { kind: 'nova', name: 'Whirlwind', look: 'blood', every: 8, time: 1.3, radius: 5.5, hit: 1.5 },
     { kind: 'nova', name: 'Creeping Paralysis', look: 'earth', every: 13, time: 1.8, radius: 6.5, hit: 1.4 },
     { kind: 'nova', name: 'Lightning Storm', look: 'storm', every: 17, time: 2.6, radius: 8.5, hit: 1.6 },
@@ -1615,7 +1615,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'call', name: 'Infernal Eruption', look: 'fire', at: [0.7, 0.35], type: 'infernal', n: 1 },
     { kind: 'nova', name: 'Fel Lightning', look: 'storm', every: 8, time: 1.5, radius: 6.5, hit: 1.4 }] },
   // the Trial of the Crusader's Gorgrim Shadowcleave, of the Horde's champions.
-  gorgrim: { zone: 'trialcrusader', room: true, name: 'Gorgrim Shadowcleeve', base: 'giant', escort: 'champwarrior', def: { hp: 2700, damage: 45, radius: 1, reach: 3.4, windup: 1, speed: 3.9, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+  gorgrim: { zone: 'trialcrusader', room: true, name: 'Gorgrim Shadowcleeve', base: 'giant', escort: 'champwarrior', def: { hp: 2700, damage: 45, radius: 0.71, reach: 2.6, windup: 1, speed: 3.9, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
     { kind: 'charge', name: 'Death Grip', look: 'frost', every: 8, time: 0.9, from: 5, hit: 1.4 },
     { kind: 'nova', name: 'Icebound Strike', look: 'frost', every: 9, time: 1.5, radius: 6, hit: 1.5 },
     { kind: 'bolt', name: 'Death Coil', look: 'storm', every: 6, time: 1.4, hit: 1.4, shot: 'shadow', speed: 14 },
@@ -1648,13 +1648,13 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Frostbolt Volley', look: 'frost', every: 9, time: 1.8, radius: 7, hit: 1.4 },
     { kind: 'call', name: 'Rise Up, Servants', look: 'storm', at: [0.7, 0.35], type: 'cultzealot', n: 2 }] },
   // Icecrown Citadel's High Overlord Saurfang, on his gunship.
-  overlord: { zone: 'icecrowncitadel', room: true, name: 'High Overlord Saurfeng', base: 'giant', escort: 'orc', def: { hp: 2900, damage: 45, radius: 1.1, reach: 3.8, windup: 1.05, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+  overlord: { zone: 'icecrowncitadel', room: true, name: 'High Overlord Saurfeng', base: 'giant', escort: 'orc', def: { hp: 2900, damage: 45, radius: 0.71, reach: 2.7, windup: 1.05, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
     { kind: 'charge', name: 'Cleaving Rush', look: 'earth', every: 9, time: 1.0, from: 5, hit: 1.5 },
     { kind: 'bolt', name: 'Rocket Artillery', look: 'fire', every: 7, time: 1.4, hit: 1.5, shot: 'fireball', speed: 13 },
     { kind: 'nova', name: 'Battle Fury', look: 'fire', every: 12, time: 1.9, radius: 7.5, hit: 1.5 },
     { kind: 'call', name: 'Reavers, Attack!', look: 'blood', at: [0.7, 0.35], type: 'orc', n: 2 }] },
   // Icecrown Citadel's Deathbringer Saurfang.
-  saurfang: { zone: 'icecrowncitadel', room: true, name: 'Deathbringer Saurfeng', base: 'giant', escort: 'fleshbeast', def: { hp: 3050, damage: 46, radius: 1.2, reach: 4, windup: 1.1, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+  saurfang: { zone: 'icecrowncitadel', room: true, name: 'Deathbringer Saurfeng', base: 'giant', escort: 'fleshbeast', def: { hp: 3050, damage: 46, radius: 0.71, reach: 2.8, windup: 1.1, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
     { kind: 'nova', name: 'Blood Nova', look: 'blood', every: 9, time: 1.7, radius: 7.5, hit: 1.5 },
     { kind: 'bolt', name: 'Boiling Blood', look: 'blood', every: 6, time: 1.4, hit: 1.4, shot: 'shadow', speed: 14 },
     { kind: 'charge', name: 'Rune of Blood', look: 'blood', every: 12, time: 1.0, from: 5, hit: 1.5 },
@@ -1671,7 +1671,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Ooze Flood', look: 'venom', every: 16, time: 2.6, radius: 9, hit: 1.6 },
     { kind: 'call', name: 'Sticky Oozes', look: 'venom', at: [0.7, 0.35], type: 'ooze', n: 2 }] },
   // Icecrown Citadel's Professor Putricide.
-  putricide: { zone: 'icecrowncitadel', room: true, name: 'Professor Putricyde', base: 'giant', escort: 'plaguegnome', def: { hp: 3150, damage: 46, radius: 1.1, reach: 3.8, windup: 1.1, speed: 3.4, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+  putricide: { zone: 'icecrowncitadel', room: true, name: 'Professor Putricyde', base: 'giant', escort: 'plaguegnome', def: { hp: 3150, damage: 46, radius: 0.59, reach: 2.6, windup: 1.1, speed: 3.4, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
     { kind: 'bolt', name: 'Malleable Goo', look: 'venom', every: 5, time: 1.4, hit: 1.5, shot: 'hex', speed: 13 },
     { kind: 'nova', name: 'Choking Gas Bomb', look: 'fire', every: 11, time: 2.0, radius: 8, hit: 1.6 },
     { kind: 'nova', name: 'Slime Puddle', look: 'venom', every: 8, time: 1.6, radius: 6.5, hit: 1.4 },
@@ -1709,7 +1709,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'bolt', name: 'Ice Tomb', look: 'frost', every: 6, time: 1.4, hit: 1.5, shot: 'waterbolt', speed: 13 },
     { kind: 'call', name: 'Frostwing Brood', look: 'frost', at: [0.7, 0.35], type: 'bonewhelp', n: 3 }] },
   // Icecrown Citadel's Lich King, on the Frozen Throne.
-  lichking: { zone: 'icecrowncitadel', name: 'The Lich King', base: 'giant', escort: 'valkyr', def: { hp: 4200, damage: 48, radius: 1.3, reach: 4.2, windup: 1.15, speed: 3.4, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+  lichking: { zone: 'icecrowncitadel', name: 'The Lich King', base: 'giant', escort: 'valkyr', def: { hp: 4200, damage: 48, radius: 0.6, reach: 2.7, windup: 1.15, speed: 3.4, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
     { kind: 'nova', name: 'Remorseless Winter', look: 'frost', every: 17, time: 2.8, radius: 8, hit: 1.7 },
     { kind: 'bolt', name: 'Soul Reaper', look: 'storm', every: 6, time: 1.4, hit: 1.5, shot: 'shadow', speed: 14 },
     { kind: 'nova', name: 'Defile', look: 'storm', every: 13, time: 2.1, radius: 6, hit: 1.6 },

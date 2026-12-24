@@ -25,6 +25,7 @@ from outhalls import wings, flap
 from northbosses import wingbones
 from outraids import orcface
 import outkit as O
+from herokit import Hero
 _T.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 def lathe(m, p, d, prof, pid, bone, n=14): K.lathe(m.bits, V(p), V(d), prof, pid, bone, sides=n)
@@ -97,7 +98,7 @@ def akama():
 
 @form
 def teron():
-    m = plated('Teron', sh=0.33, w=0.94, ak=0.8, lk=0.76, leg=3.3); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Teron', 'knight', 'deathless', dye=dict(skin=(rgb(28, 28, 36), rgb(112, 112, 124)), hair=(rgb(12, 12, 16), rgb(84, 84, 98)))); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.05, at=(0, -0.03, 0.2), brow=0.8, jaw=0.95, eye=(0.02, 0.009, 0.012)); hp = m.hp
     lathe(m, hp(0, 0.035, -0.16), (0, 0.06, 1), [(0, 0.2), (0.1, 0.175), (0.24, 0.17), (0.34, 0.135), (0.41, 0.07), (0.44, 0.0)], CLOTH, 'head', 18); [pipe(m, [curve_([hp(0.15 * s, -0.09, -0.12), hp(0.148 * s, -0.115, 0.08), hp(0.0, -0.11, 0.245)], i / 9) for i in range(10)], lambda t: 0.036, CLOTH, 'head', sides=7) for s in (1, -1)]
     m.ball(HD + V((0, 0.02, 0.0)), (0.23, 0.2, 0.12), CLOTH, 'chest', g=0.4); m.ball(hp(0, -0.075, 0.005), (0.085, 0.05, 0.12), HEAD, 'head', g=0.5) if 0 else None
@@ -117,13 +118,13 @@ def teron():
 
 @form
 def gurtogg():
-    m = Man(KK, OUT, 'Gurtogg', leg=2.5, sh=0.6, arm=1.75, w=1.45, ak=1.35, lk=1.35, hk=1.7, fk=1.4, waist=1.15, toes=0, fingers=3, wide=1.9, hump=1.6, belly=0.8, bend={'spine': 6, 'chest': 16, 'head': -20}, body_ratio=0.06); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Gurtogg', 'knight', 'orc', dye=dict(skin=(rgb(84, 16, 14), rgb(224, 92, 70)), hair=(rgb(70, 46, 20), rgb(222, 184, 120))), pad=0.5, grip=0.7); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     orcface(m, 1.75, at=(0, -0.3, 0.1), brow=1.2); hp = m.hp; m.ball(hp(0, -0.15, -0.1), (0.075, 0.03, 0.045), MOUTH, 'head', g=0); [tg(hp(0.018 * k, -0.175, -0.06), (0, -0.05, -1), 0.05, 0.014, BONE, rings=3) for k in range(-3, 4)]; [tg(hp(0.14 * s, 0.0, 0.03), (1 * s, 0.25, 0.4), 0.34, 0.09, HEAD, flat=0.35) for s in (1, -1)]
     [tg(hp(0.025 * k, 0.04, 0.17), (0.12 * k, 0.35, 1), 0.36, 0.07, HAIR, part=m.hair) for k in (-1, 0, 1)]; ring(m.bits, hp(0, 0.06, 0.19), V((0, 0.3, 1)), 0.06, 0.07, 0.03, METAL, 'head', sides=10)
-    lathe(m, HD + V((0, 0.02, -0.12)), (0, -0.3, 1), [(0, 0.44), (0.12, 0.4), (0.2, 0.36), (0.18, 0.26)], LEATHER, 'chest', 18)
+    lathe(m, HD + V((0, 0.02, -0.2)), (0, -0.15, 1), [(0, 0.44), (0.1, 0.38), (0.14, 0.32), (0.12, 0.24)], LEATHER, 'chest', 18)
     for s, x in SIDES:
         # a cask of tarred staves laid on its side over the shoulder, its lid outward, hooped and spiked
-        ax = V((1.0 * s, -0.1, -0.42)).normalized(); c0 = bh(f'upperarm.{x}') + V((-0.12 * s, -0.04, 0.24)); up = V((0.42 * s, 0, 1)).normalized(); fw = V((0, -1, 0))
+        ax = V((1.0 * s, -0.1, -0.42)).normalized(); c0 = bh(f'upperarm.{x}') + V((0.1 * s, 0.06, 0.1)); up = V((0.42 * s, 0, 1)).normalized(); fw = V((0, -1, 0))
         K.lathe(m.bits, c0, ax, [(0, 0.0), (0.0, 0.4), (0.12, 0.45), (0.36, 0.48), (0.6, 0.44), (0.72, 0.38), (0.72, 0.0)], PLATE, 'chest', sides=12)
         for t, r in ((0.03, 0.43), (0.7, 0.41)): ring(m.bits, c0 + ax * t, ax, r + 0.02, 0.1, 0.045, METAL, 'chest', sides=12)
         for t, a, L in ((0.05, 0.0, 0.36), (0.05, 0.9, 0.24), (0.05, -0.9, 0.24), (0.38, 0.35, 0.4), (0.38, -0.6, 0.3), (0.38, 1.25, 0.26), (0.7, 0.0, 0.34), (0.7, 0.8, 0.28), (0.7, -0.8, 0.28), (0.7, 1.6, 0.26)): w = up * math.cos(a) + fw * math.sin(a); tg(c0 + ax * t + w * (0.46 if t == 0.38 else 0.42), w + ax * (0.5 if t > 0.5 else 0.0), L, 0.075, METAL, 'chest', rings=4, sides=5)

@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from northhalls import *
 from northhalls import curve_, random_
 from outhalls import wings, flap
+from herokit import Hero
 FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 def boots(m, pid, L=0.24, w=0.12, h=0.1):
@@ -151,7 +152,7 @@ def plateman(m, x, s, spike=METAL):
 
 @form
 def trialknight():
-    m = Man(KK, OUT, 'Trialknight', leg=2.6, sh=0.36, arm=1.22, w=1.08, ak=0.95, lk=0.95, hk=1.15, fk=1.05, bend={'chest': 6, 'head': -6}, wide=1.3, waist=0.85, fingers=4, toes=0); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Trialknight', 'knight', dye=dict(skin=(rgb(50, 62, 80), rgb(176, 190, 210)), eyes=(rgb(255, 120, 50), rgb(255, 160, 90))), bald=True); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.18, at=(0, -0.05, 0.16), brow=0.9, jaw=1.1, eye=(0.028, 0.011, 0.012)); hp = m.hp
     # the helm: a dark dome, a fanged half-mask left open over a dead jaw, tall horns bent up
     K.lathe(m.bits, hp(0, 0.02, 0.02), V((0, 0.04, 1)), [(0, 0.17), (0, 0.205), (0.12, 0.195), (0.2, 0.13), (0.27, 0.0)], PLATE, 'head', sides=12); slab(m, sym([(0, hp(0, 0, 0.055).z), (0.13, hp(0, 0, 0.09).z), (0.15, hp(0, 0, 0.2).z), (0.05, hp(0, 0, 0.3).z), (0, hp(0, 0, 0.32).z)]), hp(0, -0.2, 0).y, hp(0, -0.05, 0).y, PLATE, 'head', 0.82, 0.8)
@@ -160,7 +161,7 @@ def trialknight():
     [tg(hp(0.022 * k, -0.18, -0.035), (0, -0.1, -1), 0.06, 0.017, BONE, rings=3) for k in (-2, -1, 0, 1, 2)]
     for s, x in SIDES:
         plateman(m, x, s); u = bh(f'upperarm.{x}'); [m.shell(s, x, (ox, 0, oz), (0.27 * q, 0.29 * q, 0.13 * q), PLATE, 0.2 + 0.3 * i, 0.5, bone='chest') for i, (ox, oz, q) in enumerate(((0.02, 0.1, 1.0), (0.15, 0.02, 1.05), (0.26, -0.08, 0.9)))]
-        m.ball(u + V((-0.03 * s, -0.24, 0.33)), (0.09, 0.09, 0.07), GLOW, 'chest', g=1); ring(m.bits, u + V((-0.03 * s, -0.27, 0.34)), V((0, -1, 0.4)), 0.095, 0.05, 0.03, PLATE, 'chest', sides=9); [tg(u + V((dx * s, dy, 0.2)), (0.9 * s, dy, 0.55), L, 0.08, METAL, 'chest', bend=V((-0.4 * s, 0, 1)), bendk=1.2, flat=0.6) for dx, dy, L in ((0.18, -0.12, 0.44), (0.24, 0.08, 0.4), (0.1, 0.2, 0.34))]
+        m.ball(u + V((0.17 * s, -0.27, 0.06)), (0.07, 0.05, 0.06), GLOW, f'upperarm.{x}', g=1); ring(m.bits, u + V((0.17 * s, -0.27, 0.06)), V((0, -1, 0.2)), 0.08, 0.05, 0.03, PLATE, f'upperarm.{x}', sides=9); [tg(u + V((dx * s, dy, 0.2)), (0.9 * s, dy, 0.55), L, 0.08, METAL, 'chest', bend=V((-0.4 * s, 0, 1)), bendk=1.2, flat=0.6) for dx, dy, L in ((0.18, -0.12, 0.44), (0.24, 0.08, 0.4), (0.1, 0.2, 0.34))]
         c, d, r = m.on(f'lowerarm.{x}', 0.3); skull(m, c + V((0, -r - 0.04, 0.02)), 0.075, f'lowerarm.{x}', PLATE); c, d, r = m.on(f'lowerleg.{x}', 0.0); [m.ball(c + V((0.04 * q, -r - 0.1, 0.07)), (0.022, 0.014, 0.014), GLOW, f'lowerleg.{x}', g=1) for q in (1, -1)]
     boots(m, PLATE, 0.24, 0.12, 0.1); [pipe(m, [V((0.0, 0, 0)) + (m.front(x_, z_) or CH) + V((0, -0.015, 0)) for x_, z_ in ((0.02 * s, CH.z - 0.25), (0.12 * s, CH.z - 0.14), (0.2 * s, CH.z + 0.02), (0.1 * s, CH.z + 0.1))], lambda t: 0.018, METAL, 'chest', sides=5) for s in (1, -1)]
     m.belt(0.1, 0.14, PLATE, th=0.055); f = m.front(0, HP.z + 0.1) or HP; skull(m, f + V((0, -0.06, 0.02)), 0.12, 'hips', BONE, horn=1.4)
@@ -197,7 +198,7 @@ def tyrannus():
 
 @form
 def marwyn():
-    m = Man(KK, OUT, 'Marwyn', leg=2.7, sh=0.34, arm=1.3, w=1.08, ak=0.98, lk=0.95, hk=1.1, fk=1.1, bend={'chest': 6, 'head': -6}, wide=1.5, waist=0.82, fingers=4, toes=0); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Marwyn', 'knight', 'deathless', dye=dict(skin=(rgb(20, 60, 90), rgb(150, 206, 220)), hair=(rgb(20, 60, 70), rgb(170, 220, 210))), keep=(HAIR,)); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.16, at=(0, -0.05, 0.16), brow=0.8, eye=(0.03, 0.011, 0.012)); hp = m.hp; Z = lambda q: hp(0, 0, q).z
     K.lathe(m.bits, hp(0, 0.02, 0.03), V((0, 0.04, 1)), [(0, 0.165), (0, 0.2), (0.12, 0.19), (0.2, 0.13), (0.25, 0.0)], PLATE, 'head', sides=12); slab(m, sym([(0, Z(0.05)), (0.15, Z(0.09)), (0.17, Z(0.17)), (0.05, Z(0.25)), (0, Z(0.36))]), hp(0, -0.19, 0).y, hp(0, -0.05, 0).y, PLATE, 'head', 0.84, 0.8); tg(hp(0, -0.17, 0.27), (0, -0.1, 1), 0.2, 0.05, WING, sides=4)
     for s in (1, -1): N.panel(m.bits, [hp(0.12 * s, -0.11, 0.06), hp(0.125 * s, -0.14, -0.06), hp(0.08 * s, -0.16, -0.2)], 0.045, 0.02, PLATE, 'head', taper=0.3); tg(hp(0.14 * s, 0.02, 0.12), (0.5 * s, 0.3, 1), 0.3, 0.07, PLATE, flat=0.4, bend=V((0, 0, 1)), bendk=0.6)
@@ -214,7 +215,7 @@ def marwyn():
 
 @form
 def galdarah():
-    m = Man(KK, OUT, 'Galdarah', leg=2.75, sh=0.36, arm=1.5, w=1.0, ak=0.9, lk=0.9, hk=1.35, fk=1.4, bend={'spine': 8, 'chest': 22, 'head': -26}, wide=1.4, waist=0.82, fingers=3, toes=2, hump=0.5); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Galdarah', 'knight', 'troll', dye=dict(skin=(rgb(12, 36, 96), rgb(124, 184, 240)), hair=(rgb(44, 8, 22), rgb(178, 80, 96)))); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     def sculpt(hb):
         hb(0, 0.03, 0.06, 0.13, 0.88, 1.15, 1.0); hb(0, -0.09, -0.04, 0.095, 1.0, 1.0, 1.15); hb(0, -0.12, 0.055, 0.045, 1.8, 0.8, 0.6); hb(0, -0.19, -0.0, 0.03, 0.8, 1.5, 1.2); hb(0, -0.25, -0.025, 0.026, 0.9, 1.3, 0.9); hb(0, -0.14, -0.13, 0.05, 1.2, 1.0, 0.9)
         for s in (1, -1): hb(0.055 * s, -0.15, 0.022, 0.028, 1.25, 0.9, 0.7, neg=True); hb(0.085 * s, -0.08, -0.03, 0.04)
