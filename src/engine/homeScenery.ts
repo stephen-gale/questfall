@@ -77,7 +77,7 @@ export const HOME_SCENERY: Partial<Record<string, HomeScenery>> = {
   },
   // Alterac: grey boulders, yellow and green pines, snow lying thin between.
   alterac: {
-    rock: [...crags('alterac'), ['sn_rock_1', 4.2]], wall: [['un_pine_1~pine', 2.3], ['un_pine_3~yellow', 2.2], ['sn_pine_2', 2], ['rock_b~alterac', 4]], trees: [...all(PINES, 'pine', 2.3), ['un_pine_3~yellow', 2.3]], solid: [['un_pine_1~pine', 2.2], ['un_pine_3~yellow', 2.2], ['sn_pine_1', 2], ...boulders('alterac', 2.6)], often: 0.075,
+    rock: [...crags('alterac'), ['sn_rock_1', 4.2]], wall: [['un_pine_1~pine', 2.3], ['un_pine_3~olivepine', 2.2], ['sn_pine_2', 2], ['rock_b~alterac', 4]], trees: [...all(PINES, 'pine', 2.3), ['un_pine_3~olivepine', 2.3]], solid: [['un_pine_1~pine', 2.2], ['un_pine_3~olivepine', 2.2], ['sn_pine_1', 2], ...boulders('alterac', 2.6)], often: 0.075,
     dress: [['rock_e~alterac', 0.6], ['sn_bush_1', 1.1], ['sn_stump', 1.6], ['sn_rock_2', 0.8]], dressing: 0.3,
   },
   // The Hinterlands: dark pines, tall and close, and orange boulders.
