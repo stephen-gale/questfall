@@ -137,12 +137,9 @@ HX, HY = 0.0, -0.03  # her head's centre (x, y)
 def build(c, rig, mats):
     metal, matte = mats['metal'], mats['matte']
     glow = mats.get('glow')
-    objs = {s: [] for s in ('head', 'shoulders', 'chest', 'hands', 'legs', 'feet')}
+    objs = {s: [] for s in SLOTS}
     def P(slot, m=None): return Part(f'Leather_{slot}_{len(objs[slot])}', m or matte)
-    def done(slot, part, mirror=False):
-        fit(part)
-        objs[slot].append(part.build())
-        if mirror: objs[slot].append(part.build(mirror=True))
+    def done(slot, part, mirror=False): lay(objs, slot, part, mirror)
     def sh(slot, src, keep, off, sw, axis='z', m=None):
         objs[slot].append(shell(src, keep, off, sw, m or matte, f'Leather_{slot}_{len(objs[slot])}', axis=axis))
     torso = lambda lo, hi: (lambda q: lo <= q.z <= hi)
@@ -218,13 +215,13 @@ def build(c, rig, mats):
         done('chest', p)
     def belt(sw=STRAP, frame=METAL, z=0.67, h=0.065, tail=True, plate=None):
         """A belt with a real buckle, its loose end tucked through and hanging."""
-        p = P('chest'); sheet(p, sw, HIPS, BD(0.322, 0.31, [(z + h / 2, 0.995), (z, 1.01), (z - h / 2, 1.005)], 0, 360, back=0.254), ns=20, thick=0.045)
+        p = P('waist'); sheet(p, sw, HIPS, BD(0.322, 0.31, [(z + h / 2, 0.995), (z, 1.01), (z - h / 2, 1.005)], 0, 360, back=0.254), ns=20, thick=0.045)
         if tail: sheet(p, sw, HIPS, Sheet((0.085, -0.31, 0), UP, FRONT, 0.03, 0.02, [(z, 1.0), (z - 0.1, 1.0), (z - 0.16, 0.7)], -80, 80), ns=3)
-        done('chest', p)
-        p = P('chest', metal)
+        done('waist', p)
+        p = P('waist', metal)
         if plate: sheet(p, plate, HIPS, BD(0.33, 0.322, [(z + 0.055, 0.98), (z, 1.03), (z - 0.055, 0.98)], -17, 17, keel=0.012, kw=17), ns=4)
         else: buckle(p, frame, (0, -0.33, z), FRONT, UP, 0.05, h * 0.62, HIPS)
-        done('chest', p)
+        done('waist', p)
     def baldric(sw=STRAP, frame=METAL, q=1):
         """A strap from one shoulder to the other hip, buckled on the breast."""
         F = lambda x, z, out=0.0: V(x, -(0.226 + 0.082 * ss(1.18, 0.92, z)) * math.sqrt(max(0.05, 1 - (x / 0.31) ** 2)) - 0.028 - out, z)

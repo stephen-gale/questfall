@@ -49,7 +49,7 @@ def dreadnaught(k, w):
         for q in (-1, 1): emblem(p, w.steel, G, 0.97, 33 * q, 0.12, 0.1, CHEST, w.rim, out=0.035, pts=((-0.9 * q, -0.9), (0.3 * q, -0.7), (1 * q, 0.6), (0.2 * q, 0.7), (-0.8 * q, 0.2)))
     k.gem('chest', w.ice_g, G.at(0, *G.row_at(1.09), 0.045), (0.06, 0.03, 0.055), CHEST)
     B = k.belt(w.blk, w.brim, h=0.085, m='metal')
-    with k.on('chest', 'metal') as p:
+    with k.on('waist', 'metal') as p:
         for a in (-40, 0, 40): emblem(p, w.purple, B, 0.68, a, 0.045, 0.04, HIPS, w.rim, out=0.03)
     k.tassets([w.steel, w.plate, w.plate], w.rim, seg=((3, 46), (50, 106), (110, 168)), L=0.24, m='metal')
     k.glove(w.blk, w.blk, w.brim, m='metal'); C2 = k.bracer(w.plate, w.rim, r=0.155, w=0.115, flare=1.16, m='metal', rim_w=0.034)
