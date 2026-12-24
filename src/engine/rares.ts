@@ -113,7 +113,7 @@ export const RARE_MOVES: { of: EnemyType[]; moves: GuardianMove[] }[] = [
   { of: ['goblin'], moves: [
     { kind: 'charge', name: 'Rocket Boost', look: 'fire', every: 11, time: 0.8, from: 5, hit: 1.2 },
     { kind: 'nova', name: 'Goblin Dynamite', look: 'fire', every: 13, time: 1.7, radius: 4.5, hit: 1.5 }] },
-  { of: ['centaur', 'centaurbrute'], moves: [
+  { of: ['centaur', 'centaurbrute', 'cavalier'], moves: [
     { kind: 'charge', name: 'Trample', look: 'earth', every: 11, time: 0.9, from: 5, hit: 1.3 },
     { kind: 'nova', name: 'Great Cleave', look: 'blood', every: 12, time: 1.4, radius: 4.5, hit: 1.4 }] },
   { of: ['gnoll', 'gnollbrute'], moves: [

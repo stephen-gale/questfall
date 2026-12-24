@@ -86,7 +86,7 @@ def taurencaster(): tauren_('Taurencaster', True)
 
 # ---- Quilboar ----
 QB = dict(leg=1.75, spine=1.12, sh=0.46, arm=1.75, w=1.3, ak=1.2, lk=1.12, hk=1.65, fk=1.25, waist=1.0, toes=0, fingers=3, wide=1.6, digi=0.5, hump=1.2, belly=0.7, bend={'spine': 8, 'chest': 20, 'head': -22})
-def quilboar_(name, caster):
+def quilboar_(name, caster, boss=None, coat=None):      # boss: what's built in the weapon's place; coat: his own colours laid over these (oldchiefs.py)
     q_ = {**QB, **(dict(lk=0.5, digi=0.0, wide=1.2) if caster else {})}; m = make(name, q_); m.digi_ = q_['digi']; tg, HP, SP, CH, HD = unpack(m); k = 1.5
     def sculpt(hb):      # a boar's: a long flat-ended snout hanging from a heavy brow
         hb(0, 0.05, 0.06, 0.14, 1.05, 1.0, 1.0); hb(0, -0.05, 0.0, 0.1, 1.1, 1.05, 1.0); hb(0, -0.13, -0.075, 0.078, 1.0, 1.15, 1.1); hb(0, -0.2, -0.15, 0.064, 1.0, 1.1, 1.15); hb(0, -0.1, -0.16, 0.064, 1.2, 1.2, 0.6)
@@ -113,14 +113,15 @@ def quilboar_(name, caster):
     else:
         skirt_(m, 0.58, 0.22, 0.33, wave=0.045); [tg(V((0.33 * math.sin(a), -0.33 * math.cos(a) * 0.95, HP.z + 0.17)), (0.45 * math.sin(a), -0.45 * math.cos(a), -1), 0.42 + 0.16 * (math.cos(a) > 0.7), 0.2, TEAL, 'hips', flat=0.2, rings=5, sides=8, profile=lambda t: 1.0 - 0.8 * t ** 2.5) for a in np.linspace(0, 6.28, 13)[:-1]]
         for s in (1, -1): f_ = m.front(0.15 * s, CH.z + 0.0) or CH; m.ball(f_ + V((0, 0.03, -0.01)), (0.17, 0.09, 0.15), CLOTH, 'chest', g=0.5); ring(m.bits, f_ + V((0, -0.055, -0.01)), V((0.15 * s, -1, 0.15)), 0.07, 0.03, 0.018, TRIM, 'chest', sides=14); cord(m, [HD + V((0.2 * s, 0.12, 0.05)), HD + V((0.24 * s, -0.08, 0.0)), f_ + V((0.02 * s, -0.04, 0.1))], 0.045, CLOTH, 'chest')
-        hl = m.staff(-0.5, 0.72, 0.035, LEATHER, wob=0.05); m.ball(hl(0, 0.82, 0), (0.1, 0.1, 0.12), GLOW, 'hand.r', g=0.8, seg=8, rings=6, lump=0.2, seed=2); [tg(hl(0, 0.66, 0), hl(0.7 * math.cos(a), 1, 0.7 * math.sin(a)) - hl(0, 0, 0), 0.28, 0.045, CLAW, 'hand.r', bend=hl(0, 1, 0) - hl(0, 0, 0), bendk=0.8) for a in (0, 1.57, 3.14, 4.71)]
+        if boss: boss(m)
+        else: hl = m.staff(-0.5, 0.72, 0.035, LEATHER, wob=0.05); m.ball(hl(0, 0.82, 0), (0.1, 0.1, 0.12), GLOW, 'hand.r', g=0.8, seg=8, rings=6, lump=0.2, seed=2); [tg(hl(0, 0.66, 0), hl(0.7 * math.cos(a), 1, 0.7 * math.sin(a)) - hl(0, 0, 0), 0.28, 0.045, CLAW, 'hand.r', bend=hl(0, 1, 0) - hl(0, 0, 0), bendk=0.8) for a in (0, 1.57, 3.14, 4.71)]
     sk_ = ((52, 42, 66), (120, 104, 136), (182, 164, 190)) if caster else ((54, 52, 58), (112, 108, 112), (168, 162, 160)); mark = (232, 180, 60) if caster else (92, 128, 190)
     def paint(b):
         s0 = muscle(b, m, C3(b, sk_, 3.5), rgb(*sk_[0]), 0.5); s0 = mix(s0, rgb(*sk_[2]) * b.occ, ss(0.28, 0.12, b.ax) * ss(0.2, 0.6, b.front) * (b.z < CH.z) * 0.55); st = ss(0.012, 0.004, np.abs(((b.ax * 9) % 1 - 0.5) * 0.11)) * ss(HP.z + 0.13, HP.z + 0.18, b.z) * ss(SP.z + 0.24, SP.z + 0.16, b.z) * (b.front > 0.2) * (b.ax < 0.3); u = bh('upperarm.l'); an = np.arctan2(b.z - u.z, b.y - u.y); sh_ = ss(0.62, 0.72, 0.5 + 0.5 * np.sin(an * 5 + b.ax * 24)) * ss(u.x - 0.05, u.x, b.ax) * ss(u.x + 0.34, u.x + 0.28, b.ax) * (b.up > -0.2); body = mix(s0, rgb(*mark) * b.occ, np.clip(st + sh_, 0, 1) * 0.8)
         body = np.where(b.z < HP.z + 0.08, C3(b, ((22, 14, 16), (58, 44, 44), (110, 90, 84))), body); body = mix(body, rgb(*sk_[0]) * b.occ, ss(bh('hand.l').x - 0.1, bh('hand.l').x + 0.1, b.ax) * 0.5); HC = m.HC; hd = facepaint(b, m, mix(s0, rgb(*sk_[2]) * b.occ, ss(HC.y - 0.1 * k, HC.y - 0.2 * k, b.y) * 0.5), rgb(*sk_[0]) * 0.7, rgb(*sk_[0])); wr = 0.5 + 0.5 * np.sin((b.z - b.y * 0.6) * 90); hd = mix(hd, rgb(*sk_[0]), wr * ss(HC.y - 0.1 * k, HC.y - 0.15 * k, b.y) * 0.3); hd = mix(hd, rgb(*sk_[0]) * 0.5, np.exp(-(((b.ax - 0.062 * k) / 0.045) ** 2 + ((b.z - HC.z - 0.036 * k) / 0.034) ** 2)) * (b.front > 0) * 0.8)
         rb = C3(b, ((20, 16, 18), (54, 46, 46), (104, 92, 84)), 3.0); gd = rgb(236, 184, 66) * b.occ; a = np.arctan2(b.x, -b.y); em = ss(0.03, 0.018, np.abs(np.abs(b.z - HP.z + 0.32 - 0.13 * np.cos(a * 9)) - 0.02)) * (np.abs(a) < 0.55) * (b.z < HP.z - 0.1) * (b.z > HP.z - 0.55) + ss(0.016, 0.006, np.abs(((b.ax * 5) % 1 - 0.5) * 0.2 - 0.05 * np.sin(an * 4))) * (b.ax > 0.36) * (b.z > HP.z + 0.3); cl = mix(rb, gd, np.clip(em, 0, 1) * 0.9) if caster else C3(b, ((22, 14, 16), (58, 44, 44), (110, 90, 84)))
         return b.layer(body, ((LEGS, np.where(b.z > bt('upperleg.l').z, C3(b, ((22, 14, 16), (58, 44, 44), (110, 90, 84))), s0)), (HEAD, hd), (NOSE, C3(b, ((92, 56, 62), (156, 112, 112), (204, 164, 160)))), (FUR, mix(s0, rgb(*sk_[2]), 0.35)), (HAIR, mix(HR3(b, ((14, 14, 24), (44, 46, 66), (112, 116, 146))) if not caster else HR3(b, ((22, 10, 16), (66, 42, 54), (138, 106, 120))), rgb(8, 8, 14), ss(0.8, 1.0, b.g) * 0.5)), (CLAW, b.horn(rgb(14, 14, 24), rgb(44, 44, 62), rgb(112, 112, 136))), (TOOTH, IV(b)), (CLOTH, cl), (TEAL, mix(C3(b, ((30, 26, 22), (84, 76, 62), (146, 134, 108))), gd, ss(0.016, 0.006, np.abs(b.g - 0.7) * 0.1) * 0.8)), (CORD, C3(b, ((44, 46, 30), (104, 106, 76), (162, 160, 122)))), (LEATHER, C3(b, ((48, 34, 22), (112, 84, 56), (170, 136, 96)))), (METAL, MT(b, (94, 104, 130), (220, 228, 244))), (TRIM, MT(b, (130, 88, 20), (250, 206, 96)) if caster else MT(b, (70, 78, 100), (180, 190, 214))), (MOUTH, one_(b, 40, 14, 20)), (GLOW, mix(rgb(230, 90, 10), rgb(255, 220, 110), b.noise(9.0, 2, 3))), (EYE, one_(b, 255, 170, 60))))
-    m.paint(FORM, paint, glow=[EYE] + ([GLOW] if caster else []), strength=0.55)
+    m.paint(FORM, (lambda b: coat(b, paint(b))) if coat else paint, glow=[EYE] + ([GLOW] if caster else []), strength=0.55)
 @form
 def quilboar(): quilboar_('Quilboar', False)
 @form
@@ -129,7 +130,7 @@ def earthcaller(): quilboar_('Earthcaller', True)
 
 # ---- Ogres ----
 OG = dict(leg=2.25, spine=1.35, sh=0.5, arm=1.72, w=1.5, ak=1.45, lk=1.55, hk=1.7, fk=1.75, waist=1.15, toes=4, fingers=4, wide=1.75, hump=0.7, belly=1.25, bend={'spine': 2, 'chest': 9, 'head': -8}, more=lambda m, bl: [bl(m.HP.lerp(m.CH, t) + V((0, -0.05, 0)), r, 1.15, 0.98, 1) for t, r in ((0.05, 0.33), (0.25, 0.4), (0.45, 0.41), (0.7, 0.35))] + [bl(m.HP.lerp(m.CH, 0.3) + V((0, -0.17, 0)), 0.43, 1.05, 0.95, 1.0)])
-def ogre_(name, sk, cloth, paint_, two, mail=None):
+def ogre_(name, sk, cloth, paint_, two, mail=None, boss=None, coat=None):
     m = make(name, OG); tg, HP, SP, CH, HD = unpack(m); k = 1.5 if not two else 1.25; X = (0.0,) if not two else (0.19, -0.19)
     def sculpt(hb):      # bald, small for him: a shelf of brow, a flat nose, a great underslung jaw
         for o in X:
@@ -148,7 +149,8 @@ def ogre_(name, sk, cloth, paint_, two, mail=None):
     m.toeclaws(0.03, 0.05, 4, HAIR); N.girdle(m.bits, m.btree, HP.z - 0.02, 0.0, 0.13, 0.045, CLOTH, 'hips', far=1.4, n=30); [N.girdle(m.bits, m.btree, HP.z + dz, 0.01, 0.035, 0.045, TRIM, 'hips', far=1.4, n=30) for dz in (-0.04, 0.085)]
     for sg in (1, -1):
         f = K.hit(m.btree, V((0, -4 * sg, HP.z + 0.1)), V((0, sg, 0)))[0] or HP; N.panel(m.bits, [f + V((0, -sg * (0.07 - 0.02 * t), 0.06 - 0.78 * t)) for t in np.linspace(0, 1, 7)], 0.27, 0.025, TRIM, 'hips', taper=0.1); N.panel(m.bits, [f + V((0, -sg * (0.085 - 0.02 * t), 0.06 - 0.72 * t)) for t in np.linspace(0, 1, 7)], 0.18, 0.025, CLOTH, 'hips', taper=0.1)
-    if mail:
+    if boss: boss(m)
+    elif mail:
         hl = m.staff(-0.3, 0.95, 0.044, CORD); m.blade(hl, [(-0.02, 0.12, 0.5), (-0.02, 0.42, 0.42), (-0.02, 0.36, 0.6), (-0.02, 0.44, 0.78), (-0.02, 0.38, 0.95), (-0.02, 0.1, 0.9)], METAL, th=0.045); tg(hl(-0.02, 0.7, 0), hl(-1, 0, 0) - hl(0, 0, 0), 0.24, 0.12, METAL, 'hand.r', rings=4)
     elif two:
         hl = m.staff(-0.75, 0.85, 0.042, CORD, wob=0.03); y = hl(0, 1, 0) - hl(0, 0, 0); m.ball(hl(0, 0.98, 0), (0.12, 0.12, 0.12), GLOW, 'hand.r', g=0.8, seg=12); [tg(hl(0, 0.78, 0), hl(0.8 * math.cos(a), 1, 0.8 * math.sin(a)) - hl(0, 0, 0), 0.36, 0.06, METAL, 'hand.r', bend=y, bendk=1.0) for a in (0, 1.57, 3.14, 4.71)]
@@ -161,7 +163,7 @@ def ogre_(name, sk, cloth, paint_, two, mail=None):
         u = bh('upperarm.l'); a = np.arctan2(z - u.z, b.y - u.y); w_ = ss(0.66, 0.74, 0.5 + 0.5 * np.sin(a * 2 + (b.ax - u.x) * 30)) * ss(u.x - 0.06, u.x, b.ax) * ss(u.x + 0.36, u.x + 0.3, b.ax) * (b.up > -0.4); body = mix(body, rgb(*paint_) * b.occ, w_ * 0.85); o = m.HC; hd = s0; fx = np.abs(b.x) if not two else np.abs(np.abs(b.x) - 0.19 * k); fz = b.z - o.z
         hd = mix(hd, rgb(*sk[0]) * 0.6, np.exp(-(((fx - 0.05 * k) / 0.036) ** 2 + ((fz - 0.012 * k) / 0.026) ** 2)) * (b.front > 0) * 0.85); hd = mix(hd, rgb(*sk[0]) * 0.5, ss(0.03, 0.01, np.abs(fz + 0.1 * k)) * ss(0.09, 0.07, fx) * (b.front > 0.1) * 0.8); hd = mix(hd, rgb(*paint_) * b.occ, ss(0.012, 0.006, np.abs(fx - 0.05 * k - 0.1 * (0.02 - fz))) * (fz < -0.0) * (fz > -0.075 * k) * (b.front > 0) * 0.9)
         return b.layer(body, ((LEGS, mix(s0, rgb(*sk[0]) * b.occ, ss(0.35, 0.1, b.z) * 0.45)), (HEAD, hd), (CLOTH, C3(b, cloth, 3.0) if not mail else MT(b, (30, 66, 96), (120, 172, 206))), (LEATHER, C3(b, ((70, 14, 6), (150, 44, 26), (208, 100, 70)))), (FUR, HR3(b, ((96, 84, 64), (176, 160, 130), (232, 220, 194)))), (TRIM, C3(b, ((120, 104, 80), (214, 200, 170), (250, 242, 222)))), (WOOD, mix(C3(b, ((60, 34, 18), (134, 88, 52), (192, 142, 94))), rgb(50, 28, 16), ss(0.03, 0.01, np.abs(((b.y * 9 + b.z * 9) % 1) - 0.5) * 0.2) * 0.5)), (METAL, MT(b, (80, 82, 92), (204, 208, 218))), (CORD, C3(b, ((54, 34, 22), (118, 78, 50), (178, 132, 90)))), (CLAW, IV(b)), (TOOTH, IV(b)), (HAIR, C3(b, ((60, 44, 34), (126, 100, 78), (190, 164, 136)))), (GLOW, mix(rgb(250, 110, 20), rgb(255, 236, 150), b.g)), (EYE, one_(b, 255, 90, 40) if not two else one_(b, 255, 220, 110))))
-    m.paint(FORM, paint, glow=[EYE] + ([GLOW] if two else []), strength=0.55)
+    m.paint(FORM, (lambda b: coat(b, paint(b))) if coat else paint, glow=[EYE] + ([GLOW] if two else []), strength=0.55)
 def ogremail(m, kind):      # a warlord's: domed plates chained over breasts and belly, fur at wrist and knee; a lord's: a breastplate, one great shoulder
     tg, HP, SP, CH, HD = unpack(m)
     def disc(f, d, r): lathe(m, f - d * 0.05, d, [(0, r * 1.12), (0.07, r * 1.12), (0.08, r), (0.13, r * 0.72), (0.17, r * 0.3), (0.175, 0)], CLOTH, 'spine' if r > 0.2 else 'chest', 18); ring(m.bits, f + d * 0.0, d, r * 1.05, 0.05, 0.03, LEATHER, 'spine' if r > 0.2 else 'chest', sides=18)

@@ -322,7 +322,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'heal', name: 'The Rod\'s Gift', look: 'blood', every: 24, time: 2.8, below: 0.5, share: 0.06 },
     { kind: 'call', name: 'Puppets', look: 'venom', at: [0.7, 0.35], type: 'minion', n: 3 }] },
   // The Scarlet Graveyard's Bloodmage Thalnos: Flame Spike, Shadow Bolt, the graves opening.
-  thalnus: { zone: 'scarletgraveyard', name: 'Bloodmage Thalnus', base: 'skelmage', escort: 'minion', def: { hp: 1100, damage: 23, radius: 0.55, reach: 1.8, windup: 1.1, speed: 3.0, ranged: { shot: 'fireball', speed: 10, range: 5 } }, moves: [
+  thalnus: { zone: 'scarletgraveyard', name: 'Bloodmage Thalnus', base: 'necromancer', escort: 'minion', def: { hp: 1100, damage: 23, radius: 0.55, reach: 1.8, windup: 1.1, speed: 3.0, ranged: { shot: 'fireball', speed: 10, range: 5 } }, moves: [
     { kind: 'nova', name: 'Flame Spike', look: 'fire', every: 11, time: 1.7, radius: 5, hit: 1.3 },
     { kind: 'bolt', name: 'Shadow Bolt', look: 'storm', every: 9, time: 2, hit: 1.5, shot: 'shadow', speed: 11 },
     { kind: 'call', name: 'Open Graves', look: 'venom', at: [0.65, 0.35], type: 'minion', n: 3 }] },
@@ -407,7 +407,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'bolt', name: 'Boulder', look: 'earth', every: 11, time: 2, hit: 1.5, shot: 'rock', speed: 11 },
     { kind: 'call', name: 'Mother\'s Children', look: 'earth', at: [0.65, 0.35], type: 'rockelemental', n: 2 }] },
   // Stratholme's Baron Rivendare: Shadow Bolt, Unholy Aura, Cleave, Raise Dead.
-  rivendere: { zone: 'stratholmedead', name: 'Baron Rivendere', base: 'gravewarden', escort: 'minion', def: { hp: 1600, damage: 33, radius: 0.9, reach: 2.8, windup: 1.15, speed: 3.9, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+  rivendere: { zone: 'stratholmedead', name: 'Baron Rivendere', base: 'cavalier', escort: 'minion', def: { hp: 1600, damage: 33, radius: 0.9, reach: 2.8, windup: 1.15, speed: 3.9 }, moves: [
     { kind: 'charge', name: 'Ride Down', look: 'storm', every: 11, time: 0.9, from: 5, hit: 1.3 },
     { kind: 'nova', name: 'Unholy Aura', look: 'venom', every: 12, time: 1.6, radius: 5.5, hit: 1.2 },
     { kind: 'bolt', name: 'Shadow Bolt', look: 'storm', every: 13, time: 2, hit: 1.4, shot: 'shadow', speed: 11 },

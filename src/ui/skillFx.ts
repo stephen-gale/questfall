@@ -5,11 +5,12 @@ import * as THREE from 'three';
 import { BONUSES } from '../engine/sets';
 import { SKILLS, SKILL_FALL, type Skill, type SkillId } from '../engine/skills';
 import type { GameEvent, State } from '../engine/types';
-import { buzz, sfx, type Missile } from './audio';
+import { buzz, sfx } from './audio';
 import type { Fx } from './fx';
 import { burnMat, tint, veinMat } from './glow';
 import { ARCHER_GLYPH } from './layout';
 import type { SkillLooks, Spot } from './skillLooks';
+import { SKILL_SOUNDS } from './skillSounds';
 import { propGroup } from './world';
 
 /** What falls for each: how many to a cast (or a storm's tick), how wide and long each is, and `one` for a single great one on the spot. */
@@ -20,16 +21,6 @@ const SKY: Partial<Record<SkillId, { n: number; wide: number; long: number; one?
   meteor: { n: 3, wide: 0.6, long: 0.7, one: 3.2, core: 0xffc060 },
   mindsear: { n: 6, wide: 0.45, long: 0.8, core: 0xf0d8ff },
   inferno: { n: 3, wide: 0.6, long: 0.7, one: 2.8, colour: 0x60e030, core: 0xe0ffa0 },
-};
-/** What each sounds like as it's cast, where it isn't a bow, a bolt or a blow (those have their own already), or lands. */
-const CASTS: Partial<Record<SkillId, Missile>> = {
-  volley: 'bow', bestialwrath: 'shadow', blizzard: 'frostbolt', flamestrike: 'fireBlast', meteor: 'pyroblast', mindsear: 'shadow', inferno: 'pyroblast', presence: 'missiles', manashield: 'arcaneBolt',
-  windfury: 'lightning', curseofagony: 'shadow', drainlife: 'shadow', powerinfusion: 'holy', magmatotem: 'fireBlast', healingstream: 'waterbolt',
-};
-const LANDS: Partial<Record<SkillId, 'blast' | 'thunderclap' | 'holy' | 'whirl' | Missile>> = {
-  whirlwind: 'whirl', heroicleap: 'thunderclap', intimidatingshout: 'hex', explosiveshot: 'fireBlast', coneofcold: 'frostbolt', flamestrike: 'fireBlast', meteor: 'thunderclap', inferno: 'thunderclap',
-  flashheal: 'holy', halo: 'holy', seedofcorruption: 'shadow', thunderstorm: 'lightning', healingwave: 'waterbolt', earthquake: 'thunderclap',
-  flashoflight: 'holy', divinestorm: 'whirl', avengersshield: 'hammer', avengingwrath: 'holy', thrash: 'whirl', killingspree: 'whirl', frenziedregeneration: 'moonfire', savageroar: 'hex',
 };
 /** Ground that cracks open rather than burns, and how dark it is between the cracks. */
 const BROKEN: Partial<Record<string, number>> = { consecration: 0, earthquake: 0.85 };
@@ -78,18 +69,19 @@ export class SkillFx {
 
   event(e: GameEvent, me: { x: number; z: number }) {
     switch (e.type) {
-      case 'ability': { const m = CASTS[e.id as SkillId]; if (m) sfx.cast(m); break; }
+      case 'ability': { const c = SKILL_SOUNDS[e.id as SkillId]?.cast; if (c) sfx.cue(c, 0.6); break; }
       case 'falling':
         this.fx.ring(v.set(e.pos.x, 0, e.pos.z), e.radius * 0.45, skillColour(e.id), SKILL_FALL, 0.12, 0.6);
         this.drop(e.id, e.pos, e.radius, 0.25);
         break;
       case 'ground': {
-        const colour = skillColour(e.id), k = SKILLS[e.id as SkillId] as Skill | undefined;
+        const colour = skillColour(e.id), k = SKILLS[e.id as SkillId] as Skill | undefined, tick = SKILL_SOUNDS[e.id as SkillId]?.tick;
+        if (tick) sfx.cue(tick, tick === 'p_whirlwind' ? 0.6 : 0.3);
         if (k?.ground?.follow) { // (Bladestorm, Berserk: round and round him)
           const a = Math.random() * Math.PI * 2;
           if (e.id === 'berserk') for (let n = 0; n < 4; n++) { const b = a + n * 1.57; this.looks.claws({ x: me.x + Math.sin(b) * e.radius * 0.5, z: me.z + Math.cos(b) * e.radius * 0.5, k: 1 }, 0xff5028, 1.3, -b + 0.4, 0xffe0c8); }
           else { for (const turn of [0, Math.PI]) this.fx.slash(v.set(me.x, 0, me.z), a + turn, 2.6, e.radius * 0.8, colour, (Math.random() - 0.5) * 0.3); this.fx.marks.add('gust', me.x, 0.35, me.z, e.radius * 0.75, e.id === 'bladestorm' ? 0xffa070 : 0xd8dce8, { life: 0.42, flat: true, spin: 9, turn: a }); if (e.id === 'bladestorm') this.fx.marks.add('gust', me.x, 1.5, me.z, e.radius * 0.5, 0xc8d0e0, { life: 0.42, flat: true, spin: 11, turn: a + 1 }); }
-          sfx.whirlwind(0); buzz(8);
+          buzz(8);
         } else if (e.id === 'earthquake') {
           this.fx.kick(0.25); buzz(12); const qx = e.pos.x + (Math.random() - 0.5) * e.radius, qz = e.pos.z + (Math.random() - 0.5) * e.radius; this.fx.scorch(qx, qz, e.radius * 0.5, colour); this.fx.rubble.ring(qx, qz, e.radius * 0.36, 0.85);
           for (let n = 0; n < 7; n++) { const a = Math.random() * 6.28, r = e.radius * Math.sqrt(Math.random()); this.fx.sparksAt(v.set(e.pos.x + Math.sin(a) * r, 0.2, e.pos.z + Math.cos(a) * r), UP, 3, colour); }
@@ -100,14 +92,15 @@ export class SkillFx {
       }
       case 'setBonus': // (the class set's part in a skill: sets.ts)
         this.fx.ring(v.set(e.pos.x, 0, e.pos.z), e.radius * 0.42, e.colour, 0.5, 0.3);
-        if (e.radius < 2) { this.rise(me, 0x90ff80); break; }
+        if (e.radius < 2) { sfx.cue('s_heal', 0.35); this.rise(me, 0x90ff80); break; }
+        sfx.cue('s_blast', 0.4);
         for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, x = Math.sin(a) * e.radius * 0.8, z = Math.cos(a) * e.radius * 0.8; if (e.pull) { if (k % 2) this.fx.streak(new THREE.Vector3(e.pos.x + x, 0.8, e.pos.z + z), new THREE.Vector3(e.pos.x + x * 0.2, 0.8, e.pos.z + z * 0.2), e.colour); } else this.fx.sparksAt(v.set(e.pos.x + x, 0.4, e.pos.z + z), UP, 2, e.colour); }
         this.fx.embers(e.pos.x, e.pos.z, e.radius * 0.8, 10, e.colour); this.fx.kick(0.3); buzz(22);
         break;
-      case 'jump': this.fx.streak(v.set(e.from.x, 1, e.from.z), new THREE.Vector3(e.to.x, 1, e.to.z), 0x90ff50); break;
+      case 'jump': sfx.cue('s_curse', 0.35); this.fx.streak(v.set(e.from.x, 1, e.from.z), new THREE.Vector3(e.to.x, 1, e.to.z), 0x90ff50); break;
       case 'skill': {
-        const k = look(e.id), big = (k.damage ?? 0) >= 2 || e.id === 'heroicleap', sound = LANDS[e.id];
-        if (sound === 'blast') sfx.blast(); else if (sound === 'thunderclap') sfx.thunderclap(); else if (sound === 'holy') sfx.holy(); else if (sound === 'whirl') sfx.whirlwind(0); else if (sound) sfx.land(sound);
+        const k = look(e.id), big = (k.damage ?? 0) >= 2 || e.id === 'heroicleap', sound = SKILL_SOUNDS[e.id].land;
+        if (sound) sfx.cue(sound);
         this.looks.land(e.id, this.spot(e.pos), e.radius, e.to?.map(this.spot));
         if (e.to || e.radius && !k.ground) { this.fx.kick(big ? 0.6 : 0.3); buzz(e.to ? 25 : big ? 40 : 22); } else if (big) { this.fx.kick(0.3); buzz(20); }
         if (k.next || k.petNext) buzz(15);
