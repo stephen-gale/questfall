@@ -204,8 +204,8 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   talbuk: { coats: ['talbuk', 'talbuk_tan'], in: { bladesedge: 1, netherstorm: 1 } },
   ravager: { coats: ['ravager', 'ravager_dark'], in: { bladesedge: 1 } },
   warpstalker: { coats: ['warpstalker', 'warpstalker_red'], in: { terokkar: 1 } }, // (the Forest Stalkers)
-  bloodelf: { coats: ['bloodelf', 'bloodelf_green'], in: { shadowmoon: 1 } }, // (the Eclipsion)
-  bloodelfcaster: { coats: ['bloodelfcaster', 'bloodelfcaster_green'], in: { shadowmoon: 1 } }, // (the Eclipsion)
+  bloodelf: { coats: ['bloodelf', 'bloodelf_green', 'bloodelf_crimson', 'bloodelf_bloodwarder'], in: { tempestkeep: [2, 3], shadowmoon: 1 } }, // (the Eclipsion)
+  bloodelfcaster: { coats: ['bloodelfcaster', 'bloodelfcaster_green', 'bloodelfcaster_novice', 'bloodelfcaster_scryer'], in: { tempestkeep: [2, 3], shadowmoon: 1 } }, // (the Eclipsion)
   netherdrake: { coats: ['netherdrake', 'netherdrake_black'], in: { shadowmoon: 1 } }, // (the Netherwing)
   // Outland's dungeons': the Greater Bogstrocks; the Arcatraxx's Sentinels and the Sunblade's; the watchers; the frayers' three; the Nightmares.
   bogstrok: { coats: ['bogstrok', 'bogstrok_red'], in: { slavepens: [0, 0, 1] } },
@@ -215,7 +215,7 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   proteanhorror: { coats: ['proteanhorror', 'proteanhorror_black'], in: { arcatraz: [0, 0, 1] } },
   // Northrend's dungeons': the Nexus's crystal keepers, Ahn'kahet's cave beasts, Volkhan's slag, the blue flight's drakes and whelps.
   treant: { coats: ['treant', 'treant_crystal'], in: { nexus: 1 } },
-  fungalgiant: { coats: ['fungalgiant', 'fungalgiant_cave'], in: { ahnkahet: 1 } },
+  fungalgiant: { coats: ['fungalgiant', 'fungalgiant_cave', 'fungalgiant_colossus'], in: { serpentshrine: 2, ahnkahet: 1 } },
   rockelemental: { coats: ['rockelemental', 'rockelemental_slag'], in: { hallsoflightning: 1 } },
   drake: { coats: ['drake', 'drake_azure'], in: { oculus: 1, crystalsong: 1 } },
   whelp: { coats: ['whelp', 'azurewhelp'], in: { oculus: 1, nexus: 1 } },
@@ -248,6 +248,17 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   operaplayer: { coats: ['strawman', 'tinhead', 'roarlion', 'dorothea'], in: { karazhan: [0, 1, 2, 3] } },
   phasehound: { coats: ['phasehound', 'dreadbeast'], in: { karazhan: [0, 1] } },
   fleshbeast: { coats: ['fleshbeast', 'fleshbeast_greater'], in: { karazhan: [0, 0, 1] } },
+  // Serpentshrine Cavern, the Eye and Hyjal Summit.
+  naga: { coats: ['naga', 'naga_shatterer', 'naga_serpentguard', 'naga_honor'], in: { serpentshrine: [1, 2, 3] } },
+  nagacaster: { coats: ['nagacaster', 'nagacaster_priestess', 'nagacaster_screamer', 'nagacaster_witch'], in: { serpentshrine: [1, 2, 3] } },
+  tideseer: { coats: ['tideseer', 'tideseer_depth', 'tideseer_shaman', 'tideseer_hydro'], in: { serpentshrine: [1, 2, 3] } },
+  broken: { coats: ['broken', 'broken_technician'], in: { serpentshrine: 1 } },
+  brokenseer: { coats: ['brokenseer', 'brokenseer_tidecaller'], in: { serpentshrine: 1 } },
+  boglurker: { coats: ['boglurker', 'boglurker_shrine'], in: { serpentshrine: 1 } },
+  marshstrider: { coats: ['marshstrider', 'marshstrider_coilfang'], in: { serpentshrine: 1 } },
+  dragonhawk: { coats: ['dragonhawk', 'dragonhawk_phoenix'], in: { tempestkeep: 1 } },
+  ghoul: { coats: ['ghoul', 'ghoul_hyjal'], in: { hyjalsummit: 1 } },
+  necromancer: { coats: ['necromancer', 'necromancer_shadowy'], in: { hyjalsummit: 1 } },
   clawtentacle: { coats: ['clawtentacle', 'clawtentacle_flesh'], in: { ahntemple: [0, 1] } },
   wargolem: { coats: ['wargolem', 'wargolem_iron', 'wargolem_stone', 'wargolem_black'], in: { blackrockdepths: 1, uldaman: 2, badlands: 2, darkshore: 2, lochmodan: 2, burningsteppes: 3, peaks: 3 } },
   lasher: { coats: ['lasher', 'lasher_green', 'lasher_gold'], in: { wailingcaverns: 1, maraudon: 2 } }, // (Deviate Lashers, Constrictor Vines)

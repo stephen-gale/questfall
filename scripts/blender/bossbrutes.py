@@ -31,6 +31,7 @@
 #   amnennar    Amnennar the Coldbringer (Razorfen Barrow), the same lich in colder cloth and light.
 #   kazzek      Lord Kazzek (the Blasted Land; as in Classic), a doomguard: dreadlord.blend grown brawny. Tawny red, chased
 #               white plate down his arms, long bound beards, black horns, great dark red wings.
+#   kazrogal    Kaz'roggal (Hyjal), kazzek's brother in arms: gold-skinned, a great black sword with fire down its middle.
 #   azrethok    Lord Azrethok (Desolance; as in Classic), a doomguard: orange, black and gold slabs of plate, tall horns, a
 #               green stone at his belt, violet wings.
 #   thermaplugg Mekgineer Thermaplugg (Gnomeragan): shredder.blend. A round machine of orange, red and steel with a porthole,
@@ -71,7 +72,7 @@ FORMS = {'gathilzog': ('Orc', ['Axe', 'Shield', 'Pauldron_L', 'WarCloth', 'Nails
          'tortheldrim': ('Sentinel', ['Belt', 'Bracer_L', 'Bracer_R', 'Breastplate', 'Pauldron_L', 'Pauldron_R', 'Glaive'], 'nightelf'),
          'hexx': ('Sentinel', ['Belt', 'Bracer_L', 'Bracer_R', 'Breastplate', 'Pauldron_L', 'Pauldron_R', 'Glaive'], 'nightelf'),
          'araj': ('Skeleton', ['Loincloth', 'Sword']), 'amnennar': ('Skeleton', ['Loincloth', 'Sword']),
-         'kazzek': ('Dreadlord', LORD), 'azrethok': ('Dreadlord', LORD),
+         'kazzek': ('Dreadlord', LORD), 'kazrogal': ('Dreadlord', LORD), 'azrethok': ('Dreadlord', LORD),
          'archaedus': ('Forsaken', ['Flask', 'FlaskNeck', 'Vials', 'Corks', 'Skirt', 'Jaw', 'Bones_L', 'Bones_R'], 'plaguebrewer'),
          'theradris': ('Ogre', OGRE + ['Loincloth']),
          'rivendere': ('Centaur', ['Axe', 'Topknot', 'Pauldron_L', 'Pauldron_R', 'Thorns', 'Band']),
@@ -540,7 +541,7 @@ if FORM in ('araj', 'amnennar'):
     ge = Part('Skeleton_Soul', gl); ball(ge, (3, 6), (0, 0.02, 1.5), (0.11, 0.08, 0.13), CB, rings=5, sides=8); ge.build(smooth=True)
 
 if KIN == 'Dreadlord':
-    KZ = FORM == 'kazzek'; SK_D, SK = (rgb(96, 34, 20), rgb(224, 128, 78)) if KZ else (rgb(110, 22, 10), rgb(236, 92, 44))
+    KZ = FORM in ('kazzek', 'kazrogal'); SK_D, SK = (rgb(92, 60, 22), rgb(226, 178, 92)) if FORM == 'kazrogal' else (rgb(96, 34, 20), rgb(224, 128, 78)) if KZ else (rgb(110, 22, 10), rgb(236, 92, 44))
     for sw in ((0, 0), (0, 1), (1, 0), (1, 1), (2, 7), (3, 0), (0, 3), (1, 2)): recolour(*sw, SK_D, SK, 0.04)
     paint((1, 0), two(SK_D * 1.2, SK * 0.96)); recolour(0, 4, SK_D, SK * 0.8); recolour(0, 5, SK_D * 0.8, SK * 0.85, 0.06); recolour(0, 7, rgb(12, 10, 12), rgb(52, 46, 52)); recolour(1, 4, rgb(14, 14, 20), rgb(92, 92, 108))
     paint((2, 2), lambda u, v: mix(rgb(44, 8, 14), rgb(158, 44, 42), ss(0.1, 0.9, u)) * blot(0.08) if KZ else mix(rgb(30, 14, 74), rgb(104, 62, 178), ss(0.1, 0.9, u)) * blot(0.08))
@@ -597,6 +598,14 @@ if KIN == 'Dreadlord':
     for sg in (-1, 1): B.shell(be, S_BLK if KZ else S_PLATE, lambda a, b, sg=sg: V((a - 0.5) * (0.12 + 0.24 * b), sg * (0.33 + 0.02 * (1 - b)), 0.3 + 0.38 * b), 4, 3, 0.03, {'hips': 1.0})
     if not KZ: ball(be, S_TIE, (0, -0.35, 0.69), (0.15, 0.05, 0.13), {'hips': 1.0}, rings=5, sides=10); ball(be, S_GEM, (0, -0.39, 0.69), (0.085, 0.05, 0.085), {'hips': 1.0}, rings=5, sides=8)
     be.build()
+    if FORM == 'kazrogal':      # the great sword: a broad black blade, steel at its edges, a run of coals down the middle, a barbed head
+        paint(S_GEM, metal(rgb(196, 40, 8), rgb(255, 150, 30), rgb(255, 232, 120))); recolour(*S_TIE, rgb(60, 62, 74), rgb(206, 212, 226)); finish()
+        we = P('BossSword'); WB = {'hand.r': 1.0}; S = SLOT['r']; hl = lambda x, y, z: S @ V(x, y, z); D, X = hl(0, 1, 0) - hl(0, 0, 0), hl(1, 0, 0) - hl(0, 0, 0)
+        tube(we, S_BLK, [hl(0, y, 0) for y in (-0.3, 0, 0.24)], [0.04, 0.036, 0.04], WB, sides=7); ball(we, S_TIE, hl(0, -0.33, 0), (0.06, 0.06, 0.06), WB, rings=4, sides=7); tube(we, S_TIE, [hl(x, 0.26, 0) for x in (-0.24, 0, 0.24)], [0.03, 0.06, 0.03], WB, sides=6)
+        for q in (-1, 1): blade_geo(we, S_TIE, hl(0.14 * q, 0.26, 0), D, X, 1.7, 0.18, t=0.05, bones=WB)
+        blade_geo(we, S_BLK, hl(0, 0.24, 0), D, X, 1.95, 0.4, t=0.09, bones=WB); blade_geo(we, S_TIE, hl(0, 1.7, 0), D, X, 0.7, 0.62, t=0.07, bones=WB)
+        for i in range(4): ball(we, S_GEM, hl(0, 0.5 + 0.34 * i, 0), (0.09, 0.07, 0.14), WB, rings=4, sides=7)
+        we.build()
     if not KZ:
         lg = P('Greave_L'); B.shell(lg, S_PLATE, lambda a, b: (lambda t: V(0.2 + math.sin(t) * 0.19, -0.03 - math.cos(t) * 0.24 - 0.05 * math.sin(math.pi * b), 0.32 + 0.3 * b + 0.08 * math.cos(t) * b))(math.radians(-85 + 170 * a)), 6, 3, 0.035, {'upperleg.l': 0.6, 'lowerleg.l': 0.4}); both(lg)
 

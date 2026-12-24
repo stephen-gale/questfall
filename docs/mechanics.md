@@ -3566,6 +3566,25 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Devourer of the Souls | 1650 | 32 | 1.25 s | 60 | The Forge of the Souls's guardian: **Phantom Blast**, **Wailing Souls**, **Well of Souls**, **Unleashed Souls**. Blows can't be interrupted |
 | Scourgelord Tyrannuss | 1700 | 34 | 1.1 s | 60 | The Pits of Saron's guardian: **Forceful Smash**, **Icy Blast**, **Unholy Power**, **Fallen Warriors**. Blows can't be interrupted |
 | Marwynn | 1600 | 32 | 1.05 s | 60 | The Hall of Reflections's guardian: **Obliterate**, **Well of Corruption**, **Shared Suffering**, **Those Who Failed**. Blows can't be interrupted |
+| Hydros the Unstable | 2300 | 39 | 1.15 s | 60 | One of Serpentshrine Caverns's bosses: **Water Tomb**, **Vile Sludge**, **Mark of Corruption**, **Spawn of Hydros**. Blows can't be interrupted |
+| The Lurker Beneath | 2450 | 40 | 1.3 s | 60 | One of Serpentshrine Caverns's bosses: **Spout**, **Whirl**, **Geyser**, **Coilfang Ambushers**. Blows can't be interrupted |
+| Leotheros the Blind | 2400 | 41 | 0.95 s | 60 | One of Serpentshrine Caverns's bosses: **Whirlwind**, **Chaos Blast**, **Insidious Whisper**, **The Demon Within**. Blows can't be interrupted |
+| Fathom-Lord Karathros | 2400 | 40 | 1.15 s | 60 | One of Serpentshrine Caverns's bosses: **Cataclysmic Bolt**, **Sear Nova**, **Blessing of the Tides**, **His Fathom-Guards**. Blows can't be interrupted |
+| Morogrimm Tidewalker | 2600 | 42 | 1.3 s | 60 | One of Serpentshrine Caverns's bosses: **Tidal Wave**, **Watery Grave**, **Earthquake**, **Tidewalkers**. Blows can't be interrupted |
+| Lady Vashje | 3200 | 43 | 1.15 s | 60 | Serpentshrine Caverns's guardian: **Shock Blast**, **Entangle**, **Forked Lightning**, **Static Charge**, **To Me, My Children**. Blows can't be interrupted |
+| Al'arr, the Phoenix God | 2500 | 40 | 1.1 s | 60 | One of The Tempest Keep's bosses: **Flame Quills**, **Flame Patch**, **Dive Bomb**, **Rebirth**, **Embers**. Blows can't be interrupted |
+| The Void Reaver | 2650 | 42 | 1.4 s | 60 | One of The Tempest Keep's bosses: **Pounding**, **Arcane Orb**, **Knock Away**. Blows can't be interrupted |
+| High Astromancer Solarien | 2300 | 39 | 1.1 s | 60 | One of The Tempest Keep's bosses: **Wrath of the Astromancer**, **Blinding Light**, **Arcane Missiles**, **Solarium Agents**. Blows can't be interrupted |
+| Thaladrid the Darkener | 1700 | 40 | 1.1 s | 60 | One of The Tempest Keep's bosses: **Psychic Blow**, **Rend**, **Fixed Gaze**. Blows can't be interrupted |
+| Lord Sanguinor | 1700 | 39 | 1 s | 60 | One of The Tempest Keep's bosses: **Bellowing Roar**, **Crimson Hammer**, **Blood for Blood**. Blows can't be interrupted |
+| Grand Astromancer Capernia | 1550 | 38 | 1.05 s | 60 | One of The Tempest Keep's bosses: **Conflagration**, **Arcane Burst**. Blows can't be interrupted |
+| Master Engineer Telonikus | 1750 | 39 | 1.05 s | 60 | One of The Tempest Keep's bosses: **Bomb**, **Remote Toy**, **Shrapnel**. Blows can't be interrupted |
+| Prince Kael'thos | 3300 | 43 | 1.1 s | 60 | The Tempest Keep's guardian: **Pyroblast**, **Flamestrike**, **Gravity Lapse**, **Power Beyond**, **Phoenix**. Blows can't be interrupted |
+| Rage Winterchille | 2350 | 39 | 1.15 s | 60 | One of Hyjal Summits's bosses: **Death & Decay**, **Frost Nova**, **Icebolt**, **The First Wave**. Blows can't be interrupted |
+| Anetherion | 2450 | 41 | 1.1 s | 60 | One of Hyjal Summits's bosses: **Carrion Swarm**, **Sleep**, **Vampiric Aura**, **Towering Infernal**. Blows can't be interrupted |
+| Kaz'roggal | 2550 | 43 | 1.2 s | 60 | One of Hyjal Summits's bosses: **Malevolent Cleave**, **War Stomp**, **Mark of Kaz'roggal**. Blows can't be interrupted |
+| Azgalorr | 2700 | 43 | 1.3 s | 60 | One of Hyjal Summits's bosses: **Rain of Fire**, **Howl of Azgalorr**, **Cleave**, **Doom**. Blows can't be interrupted |
+| Archimonde the Defiler | 3400 | 45 | 1.35 s | 60 | Hyjal Summits's guardian: **Finger of Death**, **Air Burst**, **Doomfire**, **Fear**, **The Burning Legion**. Blows can't be interrupted |
 | Hyakkis the Lurker | 1500 | 33 | 1 s | 60 | One of Karazahn's bosses: **Hyakkis's Web**, **Acidic Fangs**, **Coldmist Brood**. Blows can't be interrupted |
 | Shadikkith the Glider | 1500 | 33 | 0.95 s | 60 | One of Karazahn's bosses: **Sonic Burst**, **Dive**, **Wing Buffet**. Blows can't be interrupted |
 | Rokadd the Ravager | 1550 | 35 | 0.95 s | 60 | One of Karazahn's bosses: **Ravage**, **Pounce**, **The Pack**. Blows can't be interrupted |

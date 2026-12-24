@@ -55,6 +55,13 @@ export const FAR_LOOK: Partial<Record<ZoneKind, FarLook>> = {
   // The Temple of Ahn'Qiraj: brown sand under violet hive walls, orange light hanging in them.
   ahntemple: { floor: ['#2c2438', '#6e5442'], road: '#866850', light: [0x342454, 44, 100, 1.25, 0xe4e0f0, 1.35, 0xffe0c8],
     sky: { zenith: 0x140c28, cloud: 0x50286c, glow: 0xff9048, land: 0x2a1840 }, water: [0x40c0a0, 0x146858, 0x04201c, 0x50382c, 1, 0.3, 0.7], map: { open: '#86603f', shut: '#2a1e48' } },
+  // Serpentshrine: blue-green plates over the pools. The Eye: violet and gold. Hyjal: the burnt slopes under the World Tree.
+  serpentshrine: { floor: ['#28484c', '#4c7474'], road: '#5c8484', light: [0x1c4c58, 44, 102, 1.05, 0xe0f0f0, 1.0, 0xf0f8f0],
+    sky: { zenith: 0x06181c, cloud: 0x1c4850, glow: 0x50d8e0, land: 0x0c2428 }, water: [0x2c8c98, 0x144c60, 0x0a2c38, 0x2c5054, 1, 0.5, 0.8], map: { open: '#649090', shut: '#183034' } },
+  tempestkeep: { floor: ['#4c3c68', '#8070a0'], road: '#9080b0', light: [0x443060, 46, 105, 1.05, 0xece8f4, 1.05, 0xfff4e0],
+    sky: { zenith: 0x180c30, cloud: 0x503078, glow: 0xff9ce0, land: 0x20143c }, water: [0x7c50b0, 0x402070, 0x20103c, 0x54407c, 1, 0.5, 0.7], map: { open: '#8c7cb0', shut: '#302448' } },
+  hyjalsummit: { floor: ['#46543a', '#6c7850'], road: '#7c7058', light: [0x44504c, 48, 112, 1.1, 0xeef0e8, 1.15, 0xfff0dc],
+    sky: { zenith: 0x243040, cloud: 0x5c6460, glow: 0xffb070, land: 0x2c3828 }, water: [0x3c8ca8, 0x1c4c68, 0x10303c, 0x4c5c44, 1, 0.6, 0.8], map: { open: '#7c8860', shut: '#303c2c' } },
   // Karazhan: blue-violet flags under gold light. Gruul's Lair: red earth. Magtheridon's: iron and green.
   karazhan: { floor: ['#34325a', '#605c84'], road: '#706a90', light: [0x2c2c5c, 44, 100, 1.0, 0xe4e4f0, 0.95, 0xf8ecdc],
     sky: { zenith: 0x0c0c24, cloud: 0x30305c, glow: 0x7090ff, land: 0x18183c }, water: [0x70b0ff, 0x2c509c, 0x0c1c44, 0x3c3864, 1, 0.5, 0.7], map: { open: '#7470a0', shut: '#24223c' } },

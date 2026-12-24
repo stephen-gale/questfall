@@ -55,6 +55,7 @@
       "hillsbrad": {"print":"53bbc819ba","day":"2026-12-23","commit":"6056995","runs":1},
       "hinterlands": {"print":"0898e7a43c","day":"2026-12-23","commit":"07fb461","runs":1},
       "howlingfjord": {"print":"d9144158a9","day":"2026-12-23","commit":"6056995","runs":1},
+      "hyjalsummit": {"print":"0d15ed4391","day":"2026-12-24","commit":"c0009a54","runs":1},
       "icecrown": {"print":"6065f4f53b","day":"2026-12-23","commit":"6056995","runs":1},
       "jungle": {"print":"32fa422304","day":"2026-12-23","commit":"6056995","runs":1},
       "karazhan": {"print":"c8a871df51","day":"2026-12-24","commit":"8d93d1f3","runs":1},
@@ -90,6 +91,7 @@
       "scarletgraveyard": {"print":"dca11b74bc","day":"2026-12-23","commit":"6056995","runs":1},
       "scarletlibrary": {"print":"acd979fc32","day":"2026-12-23","commit":"6056995","runs":1},
       "searinggorge": {"print":"e013bd1c47","day":"2026-12-23","commit":"6056995","runs":1,"found":"never got to camp 1 orc at -44.6,269.0 from -47.2,259.6: 29.6 m short at -74.2,270.6 caugh; never got to camp 241 orccaster at -56.5,279.6 from -44.6,269.0: 15.8 m short at -45.0,268; never got to camp 243 orccaster at -27.4,267.4 from -56.5,279.6: 31.5 m short at -56.5,279; never got to camp 246 orc at 11.7,268.3 from -57.6,235.6: 21.0 m short at -8.8,263.7 caugh; never got to camp 283 spiderlurker at 23.8,61.7 from 11.7,268.3: 206.9 m short at 11.7,268"},
+      "serpentshrine": {"print":"c1f6422f0d","day":"2026-12-24","commit":"c0009a54","runs":1},
       "sethekk": {"print":"896fb19fb7","day":"2026-12-24","commit":"a945f871","runs":1},
       "shadowfang": {"print":"f45cb2a8da","day":"2026-12-23","commit":"6056995","runs":1},
       "shadowlab": {"print":"f04942e6ab","day":"2026-12-24","commit":"a945f871","runs":1},
@@ -108,6 +110,7 @@
       "sunkentemple": {"print":"380042bf2d","day":"2026-12-23","commit":"6056995","runs":1},
       "swamp": {"print":"4aa04a3e18","day":"2026-12-23","commit":"07fb461","runs":1},
       "teldrassil": {"print":"50c697e87c","day":"2026-12-23","commit":"07fb461","runs":1},
+      "tempestkeep": {"print":"fcde3b0448","day":"2026-12-24","commit":"c0009a54","runs":1},
       "terokkar": {"print":"f49ecfc95b","day":"2026-12-24","commit":"a945f871","runs":1},
       "thousandneedles": {"print":"c0e325f1d2","day":"2026-12-23","commit":"6056995","runs":1},
       "tirisfal": {"print":"6de5562d07","day":"2026-12-23","commit":"6056995","runs":1},
@@ -177,6 +180,7 @@
       "hillsbrad": {"print":"6a3bc5b810","day":"2026-12-23","commit":"6056995","runs":9},
       "hinterlands": {"print":"519a953a67","day":"2026-12-23","commit":"6056995","runs":9},
       "howlingfjord": {"print":"063d64f982","day":"2026-12-23","commit":"6056995","runs":9},
+      "hyjalsummit": {"print":"fef8c28f95","day":"2026-12-24","commit":"c0009a54","runs":5},
       "icecrown": {"print":"5385cfbd24","day":"2026-12-23","commit":"6056995","runs":9},
       "jungle": {"print":"35d177bbca","day":"2026-12-23","commit":"6056995","runs":9},
       "karazhan": {"print":"9fb16b50ad","day":"2026-12-24","commit":"8d93d1f3","runs":16},
@@ -207,6 +211,7 @@
       "scarletgraveyard": {"print":"a4ed291fc0","day":"2026-12-23","commit":"6056995","runs":9},
       "scarletlibrary": {"print":"21e89f5691","day":"2026-12-23","commit":"6056995","runs":9},
       "searinggorge": {"print":"c8ff5bb59b","day":"2026-12-23","commit":"6056995","runs":9},
+      "serpentshrine": {"print":"af9e631ba7","day":"2026-12-24","commit":"c0009a54","runs":6},
       "shadowfang": {"print":"4950fd98e7","day":"2026-12-23","commit":"6056995","runs":9},
       "shadowmoon": {"print":"bbe635206a","day":"2026-12-23","commit":"07fb461","runs":9},
       "sholazar": {"print":"8c5658bdb0","day":"2026-12-23","commit":"6056995","runs":9},
@@ -220,6 +225,7 @@
       "sunkentemple": {"print":"4ba06ca8d0","day":"2026-12-23","commit":"6056995","runs":9},
       "swamp": {"print":"ed1bffecf4","day":"2026-12-23","commit":"6056995","runs":9},
       "teldrassil": {"print":"20c0735274","day":"2026-12-23","commit":"6056995","runs":9},
+      "tempestkeep": {"print":"ba6708e8be","day":"2026-12-24","commit":"c0009a54","runs":8},
       "terokkar": {"print":"326efbb641","day":"2026-12-23","commit":"07fb461","runs":9},
       "thousandneedles": {"print":"a242dc9c75","day":"2026-12-23","commit":"6056995","runs":9},
       "tirisfal": {"print":"68bc0398b8","day":"2026-12-23","commit":"6056995","runs":9},
@@ -357,5 +363,5 @@
       "warlock": {"print":"98915dc685","day":"2026-12-23","commit":"6056995","runs":1}
     }
   },
-  "shared": {"play":{"print":"fc94eb07cc","day":"2026-12-24","commit":"8d93d1f3"},"screen":{"print":"e0bc636fe9","day":"2026-12-23","commit":"07fb461"}}
+  "shared": {"play":{"print":"fc94eb07cc","day":"2026-12-24","commit":"c0009a54"},"screen":{"print":"e0bc636fe9","day":"2026-12-23","commit":"07fb461"}}
 }

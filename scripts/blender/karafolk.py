@@ -3,7 +3,7 @@
 #   moroes      the steward: a lean dead man, black hair, a red coat with an orange frill, bare bone at elbow and knee, two burning knives.
 #   maiden      Virtue: a tall pale statue, silver curls, a green dress slit over gilt greaves, a gilt bodice.
 #   romulo      a white shirt with full sleeves, a red sash, dark breeches, blue boots, a rapier with a gilt cup.
-#   julianne    black hair, white sleeves, a violet bodice and gown, a curved knife. Coats: dorothee (white and blue), patron (yellow),
+#   julianne    black hair, white sleeves, a violet bodice and gown, a curved knife. Coats: dorothee (white and blue), patron (yellow), valet (white blouse, navy),
 #               hostess (violet and gilt).
 #   phantomman  a townsman in shirt and waistcoat. Coats: guest, attendant, valet.
 #   crone       a green witch: a crooked hat, a black gown, gilt shoulders, a burning broom.
@@ -120,6 +120,7 @@ def julianne():
     SKN = PALE; COATS = {'violet': dict(top=((30, 22, 52), (80, 62, 118), (136, 116, 176)), slv=((130, 120, 140), (222, 212, 220), (255, 250, 252)), sk=((26, 24, 70), (72, 66, 140), (124, 118, 198)), belt=((40, 10, 34), (112, 34, 84), (170, 84, 136)), hair=((10, 8, 12), (44, 34, 42), (100, 84, 94))),
         'dorothee': dict(top=((120, 124, 160), (220, 224, 244), (255, 255, 255)), slv=PALE, sk=((14, 20, 92), (52, 66, 178), (110, 128, 232)), belt=((44, 26, 14), (112, 74, 44), (164, 120, 80)), hair=((44, 16, 14), (108, 50, 40), (164, 96, 76))),
         'patron': dict(top=((140, 126, 116), (228, 218, 206), (255, 252, 246)), slv=PALE, sk=((120, 70, 6), (222, 160, 34), (255, 220, 100)), belt=((70, 40, 16), (150, 100, 50), (206, 160, 96)), hair=((120, 56, 16), (206, 122, 50), (250, 186, 104))),
+        'valet': dict(top=((130, 134, 156), (222, 224, 236), (255, 255, 255)), slv=PALE, sk=((8, 9, 24), (28, 32, 62), (62, 70, 112)), belt=((44, 34, 22), (108, 88, 56), (180, 146, 84)), hair=((50, 48, 66), (116, 112, 138), (178, 174, 200))),
         'hostess': dict(top=((26, 10, 52), (74, 32, 120), (130, 80, 184)), slv=((26, 10, 52), (74, 32, 120), (130, 80, 184)), sk=((26, 10, 52), (74, 32, 120), (130, 80, 184)), belt=((120, 70, 10), (226, 168, 48), (255, 226, 120)), hair=((130, 90, 40), (214, 172, 96), (255, 230, 160)))}
     def paint(b, C):
         sk = C3(b, SKN, 6.0); top, slv, skt, bel = (C3(b, C[k]) for k in ('top', 'slv', 'sk', 'belt')); neck = CH.z + 0.1 + 0.25 * np.abs(b.ax - 0.1); body = np.where(b.z > neck, sk, top); body = mix(body, slv, ss(0.018, 0.008, np.abs(b.z - neck)) * (b.ax < 0.22)); body = np.where(b.ax > 0.24, sk, body); host = C is COATS['hostess']

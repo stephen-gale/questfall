@@ -194,4 +194,42 @@ export const OUT_DRESS: Partial<Record<ZoneId, Dress>> = {
       [["The Pit Lord's Cell"], { second: 'edge', walls: 'abb', by: [['spikes', 0.12], ['chain', 0.12]] }],
     ],
   },
+  serpentshrine: {
+    code: 'ssc', build: 'halls', pillars: 7, bits: [['shroom', 0.008], ['coral', 0.006]],
+    plain: { second: 'strip', walls: 'abac', by: [['coral', 0.12], ['urn', 0.05]] },
+    rooms: [
+      [['The Pumping Deck'], { set: [['pump', 5, 5, 1, 1, 'any']], second: 'edge', walls: 'ab', by: [['pump', 0.08], ['net', 0.1]] }],
+      [['The Purifying Pools'], { set: [['shroom', 4, 4, 1, 1, 'any']], second: 'spots', walls: 'ba', by: [['shroom', 0.24], ['coral', 0.1]] }],
+      [['The South Platforms', 'The North Platforms', 'The Drowned Rail'], { second: 'spots', walls: 'aab', by: [['fish', 0.14], ['net', 0.1]] }],
+      [['The West Platform', 'The East Platform'], { second: 'edge', walls: 'ac', by: [['urn', 0.16], ['coral', 0.1]] }],
+      [['The Broken Bridge', "The Lurker's Pool"], { walls: 'bab', by: [['coral', 0.2], ['fish', 0.12]] }],
+      [["The Blind Man's Cell"], { second: 'edge', walls: 'cb', by: [['cage', 0.16], ['urn', 0.06]] }],
+      [["The Tidelord's Hall", 'Coilfang Throne'], { second: 'strip', walls: 'acc', by: [['urn', 0.18], ['coral', 0.08]] }],
+      [["Tidewalker's Tunnels"], { set: [['fish', 4, 4, 1, 1, 'any']], walls: 'bb', by: [['net', 0.18], ['fish', 0.14]] }],
+      [['The Broken Console'], { set: [['pump', 5, 5, 1, 1, 'any']], second: 'spots', walls: 'ab', by: [['cage', 0.12], ['shroom', 0.1]] }],
+    ],
+  },
+  tempestkeep: {
+    code: 'tk', build: 'halls', pillars: 7, bits: [['crystal', 0.004]],
+    plain: { second: 'strip', walls: 'abac', by: [['brazier', 0.06], ['drape', 0.08]] },
+    rooms: [
+      [["The Eye's Approach", 'The West Bridge', 'The East Bridge'], { second: 'strip', walls: 'aab', by: [['brazier', 0.12], ['drape', 0.1]] }],
+      [['The Phoenix Halls'], { set: [['brazier', 6, 6, 1, 1, 'any']], second: 'edge', walls: 'ab', by: [['brazier', 0.16], ['drape', 0.1]] }],
+      [['The Crucibles', "The Mechanics' Bay"], { set: [['parts', 4, 5, 1, 1, 'any']], second: 'spots', walls: 'bab', by: [['parts', 0.2], ['crystal', 0.08]] }],
+      [['The Solariums', 'The Star Gallery'], { set: [['globe', 5, 5, 1, 1, 'any']], second: 'edge', walls: 'ac', by: [['globe', 0.12], ['books', 0.16]] }],
+      [['The Tempest Bridges'], { second: 'strip', walls: 'ca', by: [['crystal', 0.14], ['drape', 0.12]] }],
+    ],
+  },
+  hyjalsummit: {
+    code: 'hyj', build: 'rock', solid: ['rock_a', 'rock_c', 'rock_a', 'rock_b'], bare: true, bits: [['fern', 0.05], ['grave', 0.004]],
+    plain: { by: [['fern', 0.14], ['stakes', 0.04]] },
+    rooms: [
+      [['The Alliance Bases'], { set: [['crates', 5, 5, 2, 2, 'any']], by: [['crates', 0.16], ['stakes', 0.12]] }],
+      [['The Broken Wall', 'The Last Barricade'], { set: [['stakes', 4, 5, 1, 2]], by: [['stakes', 0.18], ['grave', 0.08], ['fel', 0.04]] }],
+      [['The Horde Gate', 'The Horde Encampments', 'The Watchtowers'], { set: [['spikes', 5, 5, 1, 1, 'any']], by: [['spikes', 0.18], ['crates', 0.1], ['fel', 0.04]] }],
+      [['The Crossways', 'The Snowmelt'], { set: [['fel', 6, 6, 1, 1, 'any']], by: [['grave', 0.12], ['fel', 0.08], ['fern', 0.1]] }],
+      [['The Lower Pool', "The Elves' Village"], { by: [['fern', 0.24], ['wisp', 0.06]] }],
+      [['Nordrassill'], { set: [['wisp', 6, 6, 2, 2, 'any']], by: [['wisp', 0.14], ['fern', 0.16], ['fel', 0.04]] }],
+    ],
+  },
 };

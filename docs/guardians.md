@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. In a Nether
 Rift he comes out by you once its bar is full, and ends it; outside one he is his zone's boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**207 of 207 are in the game.** Every zone has its guardian.
+**226 of 226 are in the game.** Every zone has its guardian.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
 
@@ -236,6 +236,25 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Gruull's Lair | High King Maulgar | High King Maulgarr | a body of his own | **In the game**: Arcing Smash, Whirlwind, Flurry, Berserker Charge |
 | Gruull's Lair | Gruul the Dragonkiller | Gruull the Dragonkiller | the gronn's body in new colours | **In the game**: Shatter, Cave In, Hurtful Strike, Growth |
 | Magtheridonn's Lair | Magtheridon | Magtheridonn | a body of his own | **In the game**: Blast Nova, Quake, Cleave, The Walls Tremble, Burning Abyssals |
+| Serpentshrine Caverns | Hydross the Unstable | Hydros the Unstable | the water elemental's body in new colours | **In the game**: Water Tomb, Vile Sludge, Mark of Corruption, Spawn of Hydros |
+| Serpentshrine Caverns | The Lurker Below | The Lurker Beneath | a body of its own | **In the game**: Spout, Whirl, Geyser, Coilfang Ambushers |
+| Serpentshrine Caverns | Leotheras the Blind | Leotheros the Blind | a body of his own | **In the game**: Whirlwind, Chaos Blast, Insidious Whisper, The Demon Within |
+| Serpentshrine Caverns | Fathom-Lord Karathress | Fathom-Lord Karathros | Kalithresh's body, reworked | **In the game**: Cataclysmic Bolt, Sear Nova, Blessing of the Tides, His Fathom-Guards |
+| Serpentshrine Caverns | Morogrim Tidewalker | Morogrimm Tidewalker | the sea giant's body in new colours | **In the game**: Tidal Wave, Watery Grave, Earthquake, Tidewalkers |
+| Serpentshrine Caverns | Lady Vashj | Lady Vashje | a body of her own | **In the game**: Shock Blast, Entangle, Forked Lightning, Static Charge, To Me, My Children |
+| The Tempest Keep | Al'ar | Al'arr, the Phoenix God | a body of his own | **In the game**: Flame Quills, Flame Patch, Dive Bomb, Rebirth, Embers |
+| The Tempest Keep | Void Reaver | The Void Reaver | the Fel Reaver's body in new colours | **In the game**: Pounding, Arcane Orb, Knock Away |
+| The Tempest Keep | High Astromancer Solarian | High Astromancer Solarien | a body of her own | **In the game**: Wrath of the Astromancer, Blinding Light, Arcane Missiles, Solarium Agents |
+| The Tempest Keep | Thaladred the Darkener | Thaladrid the Darkener | a body of his own | **In the game**: Psychic Blow, Rend, Fixed Gaze |
+| The Tempest Keep | Lord Sanguinar | Lord Sanguinor | a body of his own | **In the game**: Bellowing Roar, Crimson Hammer, Blood for Blood |
+| The Tempest Keep | Grand Astromancer Capernian | Grand Astromancer Capernia | a body of her own | **In the game**: Conflagration, Arcane Burst |
+| The Tempest Keep | Master Engineer Telonicus | Master Engineer Telonikus | a body of his own | **In the game**: Bomb, Remote Toy, Shrapnel |
+| The Tempest Keep | Kael'thas Sunstrider | Prince Kael'thos | Kael'thos's body in new colours | **In the game**: Pyroblast, Flamestrike, Gravity Lapse, Power Beyond, Phoenix |
+| Hyjal Summits | Rage Winterchill | Rage Winterchille | Amnennar's body in new colours | **In the game**: Death & Decay, Frost Nova, Icebolt, The First Wave |
+| Hyjal Summits | Anetheron | Anetherion | the dreadlord's body in new colours | **In the game**: Carrion Swarm, Sleep, Vampiric Aura, Towering Infernal |
+| Hyjal Summits | Kaz'rogal | Kaz'roggal | Kazzak's body with a great sword | **In the game**: Malevolent Cleave, War Stomp, Mark of Kaz'roggal |
+| Hyjal Summits | Azgalor | Azgalorr | Magtheridon's body in new colours | **In the game**: Rain of Fire, Howl of Azgalorr, Cleave, Doom |
+| Hyjal Summits | Archimonde | Archimonde the Defiler | a body of his own | **In the game**: Finger of Death, Air Burst, Doomfire, Fear, The Burning Legion |
 <!--raids-->
 
 ## Adding one
@@ -348,6 +367,25 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Devourer of the Souls | Devourer of Souls.jpg |
 | Scourgelord Tyrannuss | Scourgelord Tyrannus.jpg |
 | Marwynn | Marwyn.jpg |
+| Hydros the Unstable | Hydross_the_Unstable.jpg |
+| The Lurker Beneath | Lurker_ig.jpg |
+| Leotheros the Blind | Leo_ig.jpg |
+| Fathom-Lord Karathros | Fathom_Lord_Karathress.jpg |
+| Morogrimm Tidewalker | Morogrim_Tidewalker.jpg |
+| Lady Vashje | Vashj_ig.jpg |
+| Al'arr, the Phoenix God | Alar_ig.jpg |
+| The Void Reaver | Void_Reaver.jpg |
+| High Astromancer Solarien | Solarian_ig.jpg |
+| Thaladrid the Darkener | Thaladred_the_Darkener.jpg |
+| Lord Sanguinor | Lord_Sanguinar.jpg |
+| Grand Astromancer Capernia | Grand_Astromancer_Capernian.jpg |
+| Master Engineer Telonikus | Master_Engineer_Telonicus.jpg |
+| Prince Kael'thos | Kael_thas_Sunstrider.jpg |
+| Rage Winterchille | Winterchill_ig.jpg |
+| Anetherion | Anetheron.jpg |
+| Kaz'roggal | Kazrogal_ig.jpg |
+| Azgalorr | Magth_ig.jpg |
+| Archimonde the Defiler | Archimonde_ig.jpg |
 | Hyakkis the Lurker | Hyakiss_the_Lurker.jpg |
 | Shadikkith the Glider | Shadikith_the_Glider.jpg |
 | Rokadd the Ravager | Rokad_the_Ravager.jpg |
