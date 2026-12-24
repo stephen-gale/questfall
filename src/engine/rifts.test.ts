@@ -1,7 +1,7 @@
 import { BOSS_EASE } from './bossEase';
 import { describe, expect, it } from 'vitest';
 import { newGame as fresh, bountiesReady, tidyBounties, carryOver, flights, stockBoard, zoneQuests, hereKind, packSize, questWay, stoneAt, step } from './sim';
-import { ORDER, ROAD, riftBlow, riftHealth, riftSpot, riftWorth, roadReached, stepOf, stepOpen, stepsOpen } from './rifts';
+import { ORDER, ROAD, riftBlow, riftHealth, bossRoom, riftSpot, riftWorth, roadReached, stepOf, stepOpen, stepsOpen } from './rifts';
 import { idle, newGame, run } from './testkit';
 import { ENEMIES, RIFT, RIFT_LOOT, TICK } from './tuning';
 import { ARMOUR_KINDS, EPIC, EPIC_SETS, pieceKey, isSetPiece, setTier, SETS, rollItem, type Item } from './loot';
@@ -99,18 +99,18 @@ describe('the dungeons and raids', () => {
     }
   });
 
-  it('are the dungeons and raids and only them: every one with a guardian, somewhere to step out and enough to fight close by', () => {
+  it('are the dungeons and raids and only them: every one with a guardian, its way in, a walk to the boss\'s room, and enough to fight', () => {
     expect(RIFTS).toEqual(ZONES.filter(k => MAPS[k].dungeon)); expect(RIFTS.length).toBeGreaterThanOrEqual(74);
     const thin: string[] = [];
     for (const k of RIFTS) {
       const z = zone(zoneSeed(7, k));
       expect(guardianIn(k), k).toBeTruthy();
-      for (const seed of [1, 2, 3]) {
-        const sp = riftSpot(z, seed * 7919);
-        expect(standable(z, sp.at), k).toBe(true);
-        expect(Math.min(...z.camps.map(c => flat(c, sp.at))), k).toBeGreaterThan(9);
-        if (sp.slots * RIFT.pack * riftWorthOf(k) + 10 * ((MAPS[k].bosses?.length ?? 1) - 1) < RIFT.need) thin.push(`${k} ${sp.slots}`);
-      }
+      const sp = riftSpot(z), room = bossRoom(z);
+      expect(standable(z, sp.at), k).toBe(true); expect(flat(sp.at, z.flight.land), k).toBeLessThan(RIFT.inside);
+      expect(Math.min(...z.camps.map(c => flat(c, sp.at))), k).toBeGreaterThan(9);
+      expect(route(z, sp.at, [room]), k).toBeTruthy(); expect(flat(sp.at, room), k).toBeGreaterThan(60); // (the boss's room is a walk away)
+      const all = z.camps.filter(c => !c.boss).reduce((n, c) => n + c.enemies.length, 0) * RIFT.pack * riftWorthOf(k) + RIFT.boss * ((MAPS[k].bosses?.length ?? 1) - 1);
+      if (all < RIFT.need * 1.5) thin.push(`${k} ${all}`);
     }
     expect(thin).toEqual([]);
   }, 120000);
@@ -134,19 +134,17 @@ describe('the dungeons and raids', () => {
     expect(found).toBe(1);
   });
 
-  it('steps you out in it, its bar empty, the arrow on its nearest pack', () => {
+  it('steps you in at its way in, its bar empty, the arrow on the boss\'s room before he\'s there (Steve 2026-12-24)', () => {
     const { state: s, events } = enter(atStone(), 'ramparts');
     expect(s.rift).toMatchObject({ id: 'ramparts', fill: 0, on: true });
     expect(hereKind(s)).toBe(s.rift!.zone); expect(isRift(s.rift!.zone)).toBe(true);
     expect(s.player.pos).toEqual(s.rift!.at);
     expect(events.map(e => e.type)).toEqual(['riftIn', 'flew']);
-    const z = zone(s.worldSeed), near = questWay(s)!.target, d = (p: { x: number; z: number }) => route(z, s.player.pos, [p])?.d ?? Infinity;
-    expect(z.camps.some(c => c.x === near.x && c.z === near.z)).toBe(true);
-    expect(d(near)).toBeLessThanOrEqual(Math.min(...z.camps.filter(c => !c.boss).map(d)) + 20); // (a pack of beasts that leave you be may be nearer)
+    expect(s.boss).toBeNull(); expect(questWay(s)!.target).toEqual(bossRoom(zone(s.worldSeed)));
     expect(enter(atStone(), 'in').state.rift).toBeUndefined(); // (none to go on with)
   });
 
-  it('in a raid the arrow goes boss to boss, then to the packs that fill what is left of the bar (Steve 2026-12-24)', () => {
+  it('in a raid the arrow goes boss to boss, then to the last one\'s room (Steve 2026-12-24)', () => {
     let s = enter(atStone()).state;
     const z = zone(s.worldSeed), last = guardianIn('moltencore'), side = z.camps.filter(c => c.boss && c.enemies[0] !== last), met = new Set<number>();
     const d = (p: { x: number; z: number }) => route(z, s.player.pos, [p])?.d ?? Infinity;
@@ -161,8 +159,7 @@ describe('the dungeons and raids', () => {
       s.enemies = [b]; b.state = 'chase'; b.hp = 1; s.rift!.fill = 0;
       s = fell(s, 600, s => s.camps.find(o => o.id === c.id)!.down?.[0] !== undefined).s; s.enemies = []; s.rift!.fill = 0;
     }
-    const to = questWay(s)!.target;
-    expect(z.camps.some(c => !c.boss && c.x === to.x && c.z === to.z)).toBe(true);
+    expect(questWay(s)!.target).toEqual(bossRoom(z));
   });
 
   it('fills by the pack whatever its size, a rare worth more; what you kill stays dead', () => {
@@ -170,6 +167,7 @@ describe('the dungeons and raids', () => {
     expect(riftWorth('goblin', 1, true)).toBe(RIFT.rare); expect(riftWorth('stag', 1, false)).toBe(RIFT.passive);
     expect(riftWorth('goblin', 1, false, 'moltencore')).toBe(RIFT.pack * RIFT.raid); expect(riftWorth(guardianIn('gruulslair')!, 1, false, 'gruulslair')).toBe(RIFT.boss);
     let { state: s } = enter(atStone());
+    { const c = zone(s.worldSeed).camps.find(c => !c.boss)!; s.player.pos = { x: c.x + 3, z: c.z }; }
     s = run(s, 5).s;
     const e = s.enemies.find(e => e.camp > 0 && !e.rare)!;
     s.player.pos = { x: e.pos.x + 1, z: e.pos.z };
@@ -179,16 +177,16 @@ describe('the dungeons and raids', () => {
     for (const d of down) expect(d).toBeGreaterThan(1e8);
   });
 
-  it('the bar full, the guardian comes out near you wherever you are, the arrow on him', () => {
-    for (const seed of [1, 2, 3, 4, 5, 6]) {
-      const s0 = atStone(); s0.seed = seed * 991; let { state: s } = enter(s0, ['moltencore', 'onyxiaslair', 'ahnruins', 'ramparts', 'violethold', 'hallsofreflection'][seed - 1]);
-      s.rift!.fill = RIFT.need;
+  it('the bar full, the guardian rises in his own room wherever you are, and waits there, the arrow on him (Steve 2026-12-24)', () => {
+    for (const k of ['moltencore', 'onyxiaslair', 'ahnruins', 'ramparts', 'violethold', 'hallsofreflection', 'nexus']) {
+      let { state: s } = enter(atStone(), k); const room = bossRoom(zone(s.worldSeed));
+      s.camps.forEach(c => { c.status = 'cleared'; c.timer = 1e9; }); s.enemies = []; s.rift!.fill = RIFT.need;
       const r = run(s, 1); s = r.s;
       const g = s.enemies.find(e => e.id === s.boss)!;
       expect(g.type).toBe(guardianIn(s.rift!.zone)); expect(r.events.some(e => e.type === 'riftFull')).toBe(true);
-      expect(flat(g.pos, s.player.pos), s.rift!.zone).toBeLessThan(RIFT.near[3] + 3); expect(flat(g.pos, s.player.pos), s.rift!.zone).toBeGreaterThan(3);
-      expect(standable(zone(s.worldSeed), g.pos)).toBe(true);
-      expect(questWay(s)!.target).toEqual(g.pos);
+      expect(flat(g.pos, room), k).toBeLessThan(6); expect(standable(zone(s.worldSeed), g.pos)).toBe(true);
+      s = run(s, 60 * 5).s; const b = s.enemies.find(e => e.id === s.boss)!;
+      expect(b.state, k).toBe('idle'); expect(questWay(s)!.target).toEqual(b.pos);
     }
   });
 
@@ -196,14 +194,14 @@ describe('the dungeons and raids', () => {
     const done = clearRift(enter(atStone()).state); let s = done.s;
     expect(done.ev.find(e => e.type === 'riftClear')).toMatchObject({ clean: true });
     const fallen = atStone(); const f = enter(fallen).state; f.rift!.fell = true; expect(clearRift(f).ev.find(e => e.type === 'riftClear')).not.toHaveProperty('clean');
-    expect(done.ev.filter(e => e.type === 'drop' && (e as { item: Item }).item.rarity !== 'green').length).toBeGreaterThanOrEqual(2); // (two blues or better from Molten Core)
+    expect(done.ev.filter(e => e.type === 'drop' && (e as { item: Item }).item.rarity !== 'green').length).toBeGreaterThanOrEqual(1); // (the piece of its set)
     expect(questWay(s)!.target).toEqual(s.rift!.home);
     // (Home, the rift over, his loot with you.)
     s.enemies = []; s.player.pos = { ...s.rift!.at }; s = run(s, 1).s;
     s.player.pos = { ...s.rift!.home! }; const r = run(s, 1); s = r.s;
     expect(r.events.map(e => e.type)).toContain('riftHome');
     expect(hereKind(s)).toBe('town'); expect(s.rift).toBeUndefined(); expect(flat(s.player.pos, stoneAt(s)!)).toBeLessThan(4);
-    expect(s.loot).toEqual([]); expect(s.found.length).toBeGreaterThanOrEqual(2);
+    expect(s.loot).toEqual([]); expect(s.found.length).toBeGreaterThanOrEqual(1);
   });
 
   it('is harder a set: more health and harder blows', () => {

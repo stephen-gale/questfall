@@ -24,10 +24,10 @@ for (let r = 0; r < N; r++) for (const c of CL) for (let z = 0; z < ZN.length; z
     if (!full) P.note('bar never filled', P.s.rift?.zone ?? '');
     if (P.s.boss !== null && P.s.rift?.on) {
       const id = P.s.boss, tb = P.ticks, db = P.deaths; let lowest = 1; row.guardian = P.s.enemies.find(e => e.id === id)?.type;
-      P.play(600, () => { const e = P.s.enemies.find(e => e.id === id); if (e) lowest = Math.min(lowest, e.hp / e.maxHp); return !!P.s.rift?.home || P.deaths > db + 3; }, undefined, e => true);
+      P.play(1800, () => { const e = P.s.enemies.find(e => e.id === id); if (e) lowest = Math.min(lowest, e.hp / e.maxHp); return !!P.s.rift?.home || P.deaths > db + 3; }, undefined, e => true);
       row.first = P.deaths === db && !!P.s.rift?.home; row.boss = { boss: row.guardian, t: Math.round((P.ticks - tb) * TICK), deaths: P.deaths - db, won: !!P.s.rift?.home, left: +lowest.toFixed(2) };
     }
-    if (P.s.rift?.home) { P.play(60, () => !P.foe()); const h = P.s.rift?.home; if (h) for (let i = 0; i < 6 / TICK && D(P.s.player.pos, h) < 4; i++) P.do({ move: { x: 1, z: 0 } }); P.play(60, () => zone(P.s.worldSeed).kind === 'town', () => P.s.rift?.home ?? null); if (zone(P.s.worldSeed).kind !== 'town') P.note('portal home did not take'); }
+    if (P.s.rift?.home) { P.play(60, () => !P.foe()); const h = P.s.rift?.home; if (h) for (let i = 0; i < 6 / TICK && D(P.s.player.pos, h) < 4; i++) P.do({ move: { x: Math.sin(i / 90 | 0), z: Math.cos(i / 90 | 0) } }); P.play(60, () => zone(P.s.worldSeed).kind === 'town', () => P.s.rift?.home ?? null); if (zone(P.s.worldSeed).kind !== 'town') P.note('portal home did not take'); }
     row.t = Math.round((P.ticks - t) * TICK);
   } catch (e: any) { row.error = String(e.stack ?? e).slice(0, 600); }
   Object.assign(row, { deaths: P.deaths, notes: P.notes.filter(x => !x.what.startsWith('=')), killers: P.killers, casts: P.casts });

@@ -2,7 +2,7 @@
 
 Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For zones, notable elite enemies will be the rift
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. Dungeons
-and raids are played from the Meeting Stone (Steve, 2026-12-24): its boss comes out by you once the bar is full, and ends it. An outdoor zone's is its boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
+and raids are played from the Meeting Stone (Steve, 2026-12-24): its boss rises in his own room once the bar is full, and ends it. An outdoor zone's is its boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
 **282 of 282 are in the game.** Every zone has its guardian.
 
