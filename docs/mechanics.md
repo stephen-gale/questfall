@@ -933,7 +933,10 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   rock, columns, floors, torches, furniture and a set piece at each named place, none shared between two dungeons
   (`dg_<code>_*`, `scripts/blender/dg_*.py`). What each room is furnished with is `DRESS` in `src/engine/dungeons.ts`: a room is
   the ground nearest its named place, laid out in rows, along its walls and loose on the floor, clear of the mobs' spots
-  (`CLEAR`), of chests and of the boss's lair. Like the rest of a zone's scenery it's walked through. A hall with no
+  (`CLEAR`), of chests and of the boss's lair. **No floor is left bare** (Steve 2026-12-24): a built hall's is set out in bays
+  (`BAY`), a pillar at their corners and a group of the room's own furniture in most, square to the floor, never two clear ones side
+  by side; a boss's floor is inlaid, eight lights in a ring round him; a cave or an open ruin has heaps of its own things instead
+  (`heapProps`). In every built hall or street the set pieces stand square to the floor too (`placeMarksAt`, `square`). Like the rest of a zone's scenery it's walked through. A hall with no
   `DRESS` row is built from the dungeon pack in its style's colours (`HALL_DRESS`, `world.ts`).
 - **Walking between zones** (Steve 2026-12-17: "entrances and exits to each zone walkable"): a plan's exits
   (`side slot zone`) are **passes** through the zone's rim, `EXIT.wide` (3) cells across from the middle of the slot's

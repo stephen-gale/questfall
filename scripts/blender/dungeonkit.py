@@ -12,7 +12,9 @@ from propkit import Kit, Paint
 
 MODELS = {}
 def model(f):
-    """Register a builder: `dg_<its name>`, called with its kit."""
+    """Register a builder: `dg_<its name>`, called with its kit. A room's furniture already of that name (`reg`'s) isn't lost
+    to it: it's kept as `<name>_bit`, which the rooms use (`madeOf` in dungeons.ts)."""
+    if f.__name__ in MODELS: MODELS[f.__name__ + '_bit'] = MODELS.pop(f.__name__)
     MODELS[f.__name__] = f
     return f
 
