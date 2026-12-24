@@ -214,6 +214,32 @@ function glyphMark(g: CanvasRenderingContext2D, x: number, y: number, size: numb
   g.restore();
 }
 
+/** A rare elite's mark: a star of cut silver, each point two facets lit from the top left, in a bevelled steel rim
+ *  (painted once a size, `px` across with its shadow). */
+const STAR_RAMP = [[92, 106, 132], [146, 160, 184], [208, 218, 233], [255, 255, 255]]; // (a facet's silver, turned from the light to full in it)
+const stars = new Map<number, HTMLCanvasElement>();
+function rareStar(px: number) {
+  let cv = stars.get(px);
+  if (cv) return cv;
+  cv = document.createElement('canvas'); cv.width = cv.height = px; stars.set(px, cv);
+  const g = cv.getContext('2d')!, R = px * 0.36;
+  const at = (i: number, k = 1) => { const a = i * Math.PI / 5 - Math.PI / 2, l = (i % 2 ? R * 0.46 : R) * k; return [Math.cos(a) * l, Math.sin(a) * l] as const; };
+  g.translate(px / 2, px / 2 + R * 0.05);
+  // The rim, bright along the top, with the star's soft shadow.
+  const rim = g.createLinearGradient(0, -R, 0, R); rim.addColorStop(0, '#c4cfe0'); rim.addColorStop(0.5, '#6f7e98'); rim.addColorStop(1, '#3c475c');
+  g.beginPath(); for (let i = 0; i < 10; i++) g.lineTo(...at(i, 1.15)); g.closePath();
+  g.save(); soft(g, px * 0.12); g.fillStyle = rim; g.fill(); g.restore();
+  // The facets, from the raised middle out to each edge.
+  for (let i = 0; i < 10; i++) {
+    const a = at(i), b = at(i + 1), nx = b[1] - a[1], ny = a[0] - b[0];
+    const lit = Math.max(0, Math.min(2.999, ((nx * -0.55 + ny * -0.84) / Math.hypot(nx, ny) + 1) * 1.5)), q = Math.floor(lit);
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(...a); g.lineTo(...b); g.closePath();
+    g.fillStyle = g.strokeStyle = `rgb(${STAR_RAMP[q].map((v, n) => Math.round(v + (STAR_RAMP[q + 1][n] - v) * (lit - q))).join()})`;
+    g.lineWidth = px * 0.006; g.fill(); g.stroke(); // (the hairline closes the seams)
+  }
+  return cv;
+}
+
 /** Loot: a cut gem in its rarity's colour (as the gem in its beam). */
 export function mark(g: CanvasRenderingContext2D, x: number, y: number, size: number, m: Mark) {
   if (m.kind === 'giver') { glyphMark(g, x, y, size * 1.9, m.glyph ?? '!', m.colour); return; }
@@ -228,13 +254,7 @@ export function mark(g: CanvasRenderingContext2D, x: number, y: number, size: nu
     for (const [a, l] of fs) { feather(a, l); g.fill(); g.stroke(); }
     g.restore(); return;
   }
-  if (m.kind === 'rare') { // (a silver star, darker towards its foot)
-    const R = size * 0.75, fill = g.createLinearGradient(0, -R, 0, R); fill.addColorStop(0, '#ffffff'); fill.addColorStop(0.45, m.colour); fill.addColorStop(1, '#8e9cb0');
-    g.save(); g.translate(x, y); g.beginPath();
-    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, l = i % 2 ? R * 0.45 : R; g.lineTo(Math.cos(a) * l, Math.sin(a) * l); }
-    g.closePath(); soft(g, size * 0.4); g.fillStyle = fill; g.fill(); g.fill();
-    g.restore(); return;
-  }
+  if (m.kind === 'rare') { const S = size * 2.35; g.imageSmoothingEnabled = true; g.drawImage(rareStar(Math.round(S)), x - S / 2, y - S / 2, S, S); return; }
   const h = size / 2;
   g.save(); g.translate(x, y); g.lineJoin = 'round';
   g.shadowColor = m.colour; g.shadowBlur = size * 0.6;
