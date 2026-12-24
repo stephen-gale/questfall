@@ -632,24 +632,24 @@ o 44,50,15,15 argent+champwarrior|The Crusaders' Coliseum|dg_tcr_star
 c 6 16,44 16,28
 r 16,21,9.5,8 argentpriest+argent|The Alliance's Stand|dg_tcr_alliance
 c 6 16,56 16,72
-r 16,79,9.5,8 argent|The Squires' Yard|dg_tcr_racks
+r 16,79,9.5,8 argent|The Argent Stand|dg_tcr_racks
 c 6 44,37 44,24
-r 44,19,12,9 snobold|The Beasts' Cages|dg_tcr_cages
+r 44,19,12,9 snobold|The Beasts' Gate|dg_tcr_cages
 b 40,17 gormok
 b 49,21 icehowl
 c 6 44,63 44,76
-r 44,81,12,9 snobold|The Wormpit|dg_tcr_pit
+r 44,81,12,9 snobold|The Worms' Gate|dg_tcr_pit
 b 39,79 dreadscale
 b 49,83 acidmaw
 c 6 57,50 68,50
-o 77,50,11,11 shivarra+infernal|The Warlock's Circle|dg_tcr_circle
+o 77,50,11,11 shivarra+infernal|The Summoning Circle|dg_tcr_circle
 b 77,48 jaraxxus
 c 6 54,19 68,19
 r 77,19,12,9.5 champwarrior+champwarlock+champpaladin|The Horde's Stand|dg_tcr_horde
 b 77,21 gorgrim
 c 6 77,28 77,41
 c 6 54,81 68,81
-r 77,81,12,9.5 champrogue+champpriest|The Hall of Light and Dark|dg_tcr_twins
+r 77,81,12,9.5 champrogue+champpriest|The Gates of Light and Dark|dg_tcr_twins
 b 72,80 fjola
 b 82,80 eydis
 c 6 77,72 77,59
@@ -658,7 +658,7 @@ f TheArgentColiseum1 0,0
 o 109,80,13,10 scarab+nerubian|The Icy Depths|dg_tcr_fall
 w 111,86,7,2.5
 c 7 109,72 109,48
-o 109,55,7.5,7 nerubian+scarab|The Burrowers' Throat|dg_tcr_burrow
-o 109,28,13.5,15 -|The Traitor King's Nest|dg_tcr_nest
+o 109,55,7.5,7 nerubian+scarab|The Frozen Ziggurat|dg_tcr_burrow
+o 109,28,13.5,15 -|The Traitor King's Lair|dg_tcr_nest
 boss 109,28
 last anubarakk

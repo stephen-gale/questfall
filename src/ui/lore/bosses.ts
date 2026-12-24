@@ -303,4 +303,13 @@ export const BOSS_LORE: Record<GuardianId, string> = {
   vezax: `A faceless general grown from the flesh of the prisoner below. Magic runs dry around him. He guards the last stair, and has nothing whatever to say.`,
   algalon: `The titans' observer, made out of stars. He came because {loken} died and that sets off an alarm. If he finds that the world is corrupted he will send the word to have it wiped clean and begun again. He has never once been wrong.`,
   yoggsaron: `The god of death. He is the prisoner, and he has run the prison for ages: every keeper, giant and dwarf inside has been dreaming his dreams. He has had a hand in the deaths of kings. He lies about most things, but he does know where you will die.`,
+  gormok: `A magnataur caught for the tournament, with snobolds riding on his back. They jump off on to whoever is nearest and hit them on the head. Nobody on the organising side has explained who caught him.`,
+  dreadscale: `One of a pair of worms from under the ice. This one burns. What he spits will set you alight, and the only thing that puts it out is his brother's poison.`,
+  acidmaw: `The other worm. His poison slows you until you can't move at all, and the only cure is to be on fire. The two of them were not chosen by accident.`,
+  icehowl: `The largest yeti anyone has ever got through a door. He throws everybody to the walls, picks one and charges. If you step aside he knocks himself out.`,
+  jaraxxus: `A lord of the Burning Legion. A gnome warlock by the name of Fizzlebang was asked to summon a doomguard and got him instead. The gnome was very pleased with himself for about four seconds.`,
+  gorgrim: `A death knight of the Horde, and the best of the champions it sent. The Alliance and the Horde could not sit in the same building without a fight, so the crusade gave them one. The Lich King enjoyed that very much.`,
+  fjola: `One of two val'kyr who came over to test you, and the twin who carries the light. Stand in her colour and the other's magic can't hurt you. If one is healed, both are.`,
+  eydis: `The twin who carries the dark. The sisters share one life between them, and neither has ever lost a fight, chiefly because they have never had one apart.`,
+  anubarakk: `Once king of {azjolnerub}, then the Lich King's servant, and already killed once down there by adventurers. He was raised again to wait under the coliseum. When the floor gave way he had the whole tournament's best fighters delivered to him.`,
 };

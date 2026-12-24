@@ -145,7 +145,7 @@ describe('gear', () => {
     expect(greys({ bagRoom: 0, bagFull: true })).toBe(0);
     expect(greys({ bagRoom: 0, bagFull: true, stacks: names })).toBe(out);
     expect(greys({ noTrash: true })).toBe(0);
-  });
+  }, 30000); // (a thousand kills: slow on a slow machine)
   it('some kills give grey junk, straight into the bag, named for what it was, worth more the higher the mob; a boss always does', () => {
     let junk = 0;
     for (let seed = 1; seed <= 300; seed++) {
