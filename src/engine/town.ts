@@ -4,6 +4,7 @@
 // wall, watchtowers along its walls, its south, east and west gates walled up, the north one open onto the road to Elwin Forest.
 // Every zone out in the wild has a small settlement where you land: a few houses and buildings inside a wall with a gate
 // open, and the flight master.
+import { settlers, type People } from './peoples';
 import type { Vec } from './types';
 import { rand } from './rng';
 import { OVERLOOK } from './tuning';
@@ -66,7 +67,7 @@ export interface Town {
 const OUTWARD = 5;
 const ROOST = { gap: 3, r: 1.5, solid: 1.3 };
 
-/** The townsfolk: Alliance folk (Steve, 2026-12-16), humans and as many dwarves, gnomes and Nightwood Elves, all in
+/** The city's townsfolk, and the dungeon camps' (the settlements' are their own peoples: peoples.ts): Alliance folk (Steve, 2026-12-16), humans and as many dwarves, gnomes and Nightwood Elves, all in
  *  medieval clothes (Steve, 2026-12-18: `folk_<outfit>_<race>`, scripts/blender/townsfolk.py). The races' heroes in their
  *  adventuring gear (`folk_<figure>_<race>`) are left to the quest givers who'd wear it (wardens, sergeants, sentinels). */
 export const FOLK = ['folk_cook_human', 'folk_elder_human', 'folk_lady_human', 'folk_worker_human', 'folk_goodwife_human', 'folk_man_human', 'folk_woman_human', 'folk_lass_human',
@@ -187,7 +188,7 @@ export function gateAt(c: Vec, side: Side, toward: Vec, wide = TOWN.wide, deep =
  *  `deep`. The city: only its grand north gate (the others walled up), barracks and an archery range by the
  *  north wall (where talents are learnt), watchtowers along the walls, more of everything, no quest givers. A settlement:
  *  its gates open, a well, a few homes and a building or two, and three quest givers about its square. */
-export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'city', looks?: string[], walled = true, settle?: Settle): Town {
+export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'city', looks?: string[], walled = true, settle?: Settle, peoples?: [People, number][]): Town {
   const shut = kind === 'city', city = kind === 'city', walls = city || walled;
   const pick = <T,>(list: T[]) => list[Math.min(list.length - 1, Math.floor(r() * list.length))];
   const picked = pick(['blue', 'red', 'green', 'yellow'] as const), hamlet = pick(kind === 'city' ? NAMES : HAMLETS);
@@ -384,32 +385,34 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   // The townsfolk: two guards inside the main gate (a settlement's: the city's gate warden stands at its north gate), either side of the street; someone at a few of the doors; two
   // chatting by the square; two or three walking the streets between the gates and the square.
   const folk: Town['folk'] = [];
+  // (A settlement's are its WoW town's own peoples: peoples.ts, Steve 2026-12-24.)
+  const crowd = peoples && settlers(peoples), someone = () => (crowd ? crowd.next(r()) : pick(FOLK));
   // (The tavern's door: where the Hearthstone brings you.)
   const tav = pieces.find(q => q.kind.startsWith('t_tavern_')), hearth = tav ? { x: tav.x + Math.sin(tav.rot) * (FOOT.tavern[1] + 1.8), z: tav.z + Math.cos(tav.rot) * (FOOT.tavern[1] + 1.8) } : { ...c };
   const o0 = SIDE_OUT[g0.side], al = { x: -o0.z, z: o0.x };
   for (const s of city ? [] : [-1, 1]) {
     const at = { x: g0.at.x - o0.x * 1.4 + al.x * 2.6 * s, z: g0.at.z - o0.z * 1.4 + al.z * 2.6 * s };
-    folk.push({ kind: 'folk_guard_human', at, face: Math.atan2(-o0.x, -o0.z) });
+    folk.push({ kind: crowd?.watch ?? 'folk_guard_human', at, face: Math.atan2(-o0.x, -o0.z) });
   }
   for (const p of pieces.filter(q => /^t_(home|tavern|blacksmith|church|lumbermill)/.test(q.kind))) {
     if (r() > 0.45) continue;
     const fk = p.kind.split('_').slice(1, -1).join('_'), rr = FOOT[fk]?.[1] ?? SIZE[fk] ?? 2, at = { x: p.x + Math.sin(p.rot) * (rr + 1.1), z: p.z + Math.cos(p.rot) * (rr + 1.1) };
     if (Math.hypot(at.x - start.x, at.z - start.z) < 2.5) continue;
-    folk.push({ kind: pick(FOLK), at, face: p.rot + (r() - 0.5) * 1.2 });
+    folk.push({ kind: someone(), at, face: p.rot + (r() - 0.5) * 1.2 });
   }
   // (The city's square has its market in the middle: the chatters stand clear of it, and the walkers go round it.)
   const ring = city ? SIZE.market + 1.6 : 0;
   const a = r() * 6.28, sq = { x: c.x + Math.cos(a) * (3.2 + ring), z: c.z + Math.sin(a) * (3.2 + ring) };
   for (const s of [-1, 1]) {
     const at = { x: sq.x + Math.cos(a + Math.PI / 2) * 0.8 * s, z: sq.z + Math.sin(a + Math.PI / 2) * 0.8 * s };
-    folk.push({ kind: pick(FOLK), at, face: Math.atan2(sq.x - at.x, sq.z - at.z) });
+    folk.push({ kind: someone(), at, face: Math.atan2(sq.x - at.x, sq.z - at.z) });
   }
   for (let n = 0; n < (2 + Math.floor(r() * 2)) * (big >= 3 ? 2 : 1) - (city ? 0 : 1); n++) {
     // (The city's: between its north gate and the ends of the street across it, where the east and west gates were.)
     const ends = city ? [...inner, cityAt(mid, -33, 4), cityAt(mid, 33, 4)] : inner;
     const from = ends[Math.floor(r() * ends.length)], other = ends.length > 1 ? ends.filter(p => p !== from)[Math.floor(r() * (ends.length - 1))] : null;
     const walk = city && other ? [from, ...round(c, ring, from, other), other] : other ? [from, c, other] : [from, c];
-    folk.push({ kind: pick(FOLK), at: walk[0], face: 0, walk });
+    folk.push({ kind: someone(), at: walk[0], face: 0, walk });
   }
   // The quest givers' spots (a settlement's): three about the square, a few steps apart, off the streets and clear of the
   // others, each facing the square. (Their own random numbers, from where the town is, so adding them changed nothing else.)
@@ -459,7 +462,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     pieces.push({ kind: 'lm_hay_roost', x: roost.at.x, z: roost.at.z, rot: roost.face, scale: 1, r: ROOST.solid });
   }
   pieces.push({ kind: `t_flag_${colour}`, x: fat.x - Math.sin(fface) * 1.1, z: fat.z - Math.cos(fface) * 1.1, rot: fface + Math.PI / 2, scale: S * 2.2, r: 0 });
-  folk.push({ kind: 'folk_man_human', at: fat, face: fface, flight: true });
+  folk.push({ kind: crowd?.flightMaster ?? 'folk_man_human', at: fat, face: fface, flight: true });
   let gs = (Math.round(c.x * 7919 + c.z * 104729) >>> 0) || 1;
   const gr = () => { let v: number; [v, gs] = rand(gs); return v; };
   const givers: Vec[] = [], standing = folk.filter(f => !f.walk).map(f => f.at);

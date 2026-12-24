@@ -8,6 +8,7 @@ import { rand } from './rng';
 import { VARIANTS, ROAD, SPREAD, WAY_IN, ZONE_LEVEL, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { SETTLES } from './settlements';
+import { PEOPLES } from './peoples';
 import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, WALLED, inTown, layTown, type Side, type Town } from './town';
 import { giverOf } from './story';
 import { QUESTS, killQuest } from './talents';
@@ -537,7 +538,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   const placedCamps = way?.size ? spread.map(c => c.tier > 0 && (byWay(c) || (c.lone && wild.has(c.area))) ? { ...c, tier: 0 } : c) : spread;
   // The settlement where you land (its gates toward its passes: Steve 2026-12-17), the flight master inside; a dungeon's,
   // a camp of tents at its way in.
-  const town = layTown(r, yard, L.gates.map(g => ({ side: g.side, toward: g.toward })), SETTLEMENT.wide, SETTLEMENT.deep, map.dungeon ? 'camp' : 'settlement', [0, 1, 2].map(k => giverOf(kind, k).look), !!WALLED[kind], SETTLES[kind]);
+  const town = layTown(r, yard, L.gates.map(g => ({ side: g.side, toward: g.toward })), SETTLEMENT.wide, SETTLEMENT.deep, map.dungeon ? 'camp' : 'settlement', [0, 1, 2].map(k => giverOf(kind, k).look), !!WALLED[kind], SETTLES[kind], PEOPLES[kind]);
   town.name = map.sett;
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(look));
   return { kind, name: map.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps: placedCamps, ruins: kind === 'forest' ? { x: lair.x, z: lair.z, r: RUINS_R } : { x: 1e5, z: 1e5, r: 0 }, dungeons: [cave], startIn: look, town,

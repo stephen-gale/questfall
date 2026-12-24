@@ -36,6 +36,8 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
    building, tents, palisade and what stands about it. The same houses everywhere, repainted: no other house models.
 
 ### Roads
+   **Its people are its WoW town's** (Steve 2026-12-24): a row in `PEOPLES` (`src/engine/peoples.ts`), counted from WoW's spawns
+   (`docs/settlement-folk.md`). A new zone needs both.
 9. **Roads stop only at a landmark, the lair, a pass or a gate. Never abruptly** (2026-12-19; `maps.test.ts`, "roads
    end only at a landmark ..."). No road may look as if it ends: check gates and bends in game.
 10. **Main roads run from the settlement's gates to every pass**, two cells wide, like WoW's roads from town to zone
