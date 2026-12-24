@@ -22,6 +22,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from naxxfolk import *
 from naxxfolk import FORMS as _F, seam, links, gauss, hornat, mane, beard, robed, shoes, wide_sleeves, skullat, slab, sym, curve_, visage, facepaint, trunk, hooves
+from herokit import Hero
 _F.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 TUNIC, BARE, GEM = 19, 20, 21
@@ -41,7 +42,7 @@ def coated(m, painter, coats, base, **q):
 
 @form
 def moroes():
-    m = Man(KK, OUT, 'Moroes', leg=3.0, sh=0.3, arm=1.45, w=0.92, ak=0.72, lk=0.62, hk=1.15, fk=1.3, waist=0.75, toes=3, fingers=3, wide=1.4, hump=0.45, bend={'spine': 6, 'chest': 14, 'head': -18}); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Moroes', 'knight', 'deathless', dye=dict(skin=(rgb(66, 56, 66), rgb(210, 200, 202)), hair=(rgb(12, 12, 16), rgb(84, 84, 98))), keep=(HAIR,)); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.12, at=(0, -0.08, 0.18), brow=0.85, jaw=1.1, eye=(0.02, 0.009, 0.012), nose=0.7); hp = m.hp; mane(m, 0.32, 0.07, n=11, a0=1.25, cap=(0.142, 0.158, 0.148)); beard(m, 0.1, 0.035, rows=2, wide=0.9); ears(m)
     [tg(hp(0.05 * k, -0.08, 0.17), (0.2 * k, 0.5, 0.45), 0.24, 0.055, HAIR, part=m.hair, bend=V((0, 0.6, -1)), bendk=0.9) for k in (-1.5, -0.5, 0.5, 1.5)]
     for s, x in SIDES:
@@ -96,7 +97,7 @@ def maiden():
 
 @form
 def romulo():
-    m = Man(KK, OUT, 'Romulo', leg=2.8, sh=0.33, arm=1.35, w=1.02, ak=0.85, lk=0.85, hk=1.05, fk=1.05, waist=0.8, toes=0, fingers=3, wide=1.25, bend={'chest': 4, 'head': -4}); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Romulo', 'knight', dye=dict(hair=(rgb(12, 12, 16), rgb(84, 84, 98)))); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.12, at=(0, -0.03, 0.2), brow=0.8, jaw=1.3, eye=(0.019, 0.009, 0.012)); hp = m.hp; ears(m); m.ball(hp(0, 0.035, 0.08), (0.148, 0.16, 0.15), HAIR, 'head', g=0.3, seg=16, rings=10); [tg(hp(0.035 * k, -0.1, 0.17), (0.15 * k, 0.55, 0.5), 0.22, 0.055, HAIR, part=m.hair, bend=V((0, 0.5, -1)), bendk=0.8) for k in (-2, -1, 0, 1, 2)]; [tg(hp(0.135 * s, -0.02, 0.05), (0, -0.1, -1), 0.14, 0.035, HAIR, part=m.hair) for s in (1, -1)]
     for s, x in SIDES:
         m.cuff(f'upperarm.{x}', 0.05, 1.02, 0.05, 0.085, CLOTH, sides=15); m.cuff(f'lowerarm.{x}', -0.02, 0.88, 0.085, 0.09, CLOTH, sides=15); c, d, r = m.on(f'lowerarm.{x}', 0.9); K.lathe(m.bits, c, d, [(-0.05, r + 0.08), (0.0, r + 0.02), (0.05, r + 0.03), (0.12, r + 0.09), (0.12, r + 0.02)], CLOTH, f'lowerarm.{x}', sides=15)
@@ -112,7 +113,7 @@ def romulo():
 
 @form
 def julianne():
-    m = Man(KK, OUT, 'Julianne', leg=2.8, sh=0.2, arm=1.25, w=0.78, ak=0.6, lk=0.4, hk=0.78, fk=0.8, waist=0.92, toes=0, female=True, more=trunk, bend={'spine': 2, 'chest': 4, 'head': -4}, body_ratio=0.1); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Julianne', 'mage', keep=(HAIR,)); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.05, female=True, brow=0.4, jaw=0.75, eye=(0.021, 0.009, 0.012)); hp = m.hp; mane(m, 0.4, 0.075, n=11, a0=0.85, cap=(0.142, 0.155, 0.145)); [tg(hp(0.04 * k, -0.09, 0.175), (0.55 * k, -0.35, -0.5), 0.17, 0.05, HAIR, part=m.hair, bend=V((0, 0, -1)), bendk=0.9) for k in (-1.4, -0.5, 0.5, 1.4)]
     for s, x in SIDES: m.cuff(f'upperarm.{x}', 0.0, 0.5, 0.03, 0.05, TUNIC, sides=13); m.cuff(f'upperarm.{x}', 0.45, 1.02, 0.03, 0.035, CLOTH + 18, sides=13); m.cuff(f'lowerarm.{x}', 0.0, 0.92, 0.035, 0.04, CLOTH + 18, sides=13)
     m.skirt(HP.z + 0.14, 0.05, 0.235, 0.39, CLOTH, wave=0.06, folds=10, legs=0.75, ry=0.95, n=28, rows=7); N.girdle(m.bits, m.btree, HP.z + 0.18, 0.0, 0.09, 0.03, FIN, 'hips', far=1.2); [tg((m.front(0.05, HP.z + 0.18) or HP) + V((0, -0.03, 0)), (0.15 * q, -0.12, -1), 0.5, 0.06, FIN, 'hips', flat=0.3) for q in (1, -1)]; shoes(m, k=0.75)
@@ -145,7 +146,7 @@ def phantomman():
 
 @form
 def crone():
-    m = Man(KK, OUT, 'Crone', leg=3.0, sh=0.22, arm=1.45, w=0.78, ak=0.62, lk=0.45, hk=1.0, fk=1.0, waist=0.9, toes=3, fingers=3, female=True, more=trunk, bend={'chest': 4, 'head': -4}, body_ratio=0.1); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Crone', 'mage', dye=dict(skin=(rgb(16, 84, 58), rgb(158, 244, 190)), hair=(rgb(12, 12, 16), rgb(84, 84, 98))), keep=(HAIR,)); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.1, female=True, at=(0, -0.05, 0.2), brow=0.75, jaw=0.95, eye=(0.022, 0.009, 0.013), nose=1.3); hp = m.hp; mane(m, 0.26, 0.055, n=10, a0=1.0, cap=(0.14, 0.152, 0.14))
     # the hat: a wide brim, a crown that leans back and crooks
     K.lathe(m.bits, hp(0, 0.02, 0.13), V((0, 0.15, 1)), [(0.02, 0.1), (-0.02, 0.29), (0.01, 0.3), (0.05, 0.16), (0.16, 0.13), (0.17, 0.12)], LEATHER, 'head', sides=20); P = [hp(0, 0.04, 0.24), hp(0.01, 0.06, 0.38), hp(0.03, 0.12, 0.5), hp(0.12, 0.16, 0.56)]; pipe(m, [curve_(P, i / 9) for i in range(10)], lambda t: 0.125 * (1 - 0.9 * t), LEATHER, 'head', sides=11); ring(m.bits, hp(0, 0.035, 0.2), V((0, 0.15, 1)), 0.135, 0.05, 0.02, TUNIC, 'head', sides=18)
@@ -225,7 +226,7 @@ def roar():
 
 @form
 def aran():
-    m = robed('Aran', leg=2.8, sh=0.3, w=0.94, hk=1.0); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Aran', 'knight', dye=dict(hair=(rgb(96, 92, 100), rgb(232, 228, 234))), keep=(HAIR,)); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.12, at=(0, -0.05, 0.18), brow=0.75, jaw=1.15, eye=(0.019, 0.009, 0.012), nose=1.1); hp = m.hp; ears(m); mane(m, 0.18, 0.06, n=10, a0=1.1, cap=(0.146, 0.158, 0.148)); beard(m, 0.1, 0.04, rows=2)
     for s in (1, -1):      # two braids to his breast, bound at the end
         P = [hp(0.11 * s, -0.07, -0.02), hp(0.13 * s, -0.12, -0.2), hp(0.11 * s, -0.17, -0.4), hp(0.1 * s, -0.19, -0.56)]; pipe(m, [curve_(P, i / 15) for i in range(16)], lambda t: 0.034 * (1 + 0.3 * math.sin(t * 28)), HAIR, 'head', sides=7); m.ball(P[-1], (0.035, 0.035, 0.045), TRIM, 'head', g=0.8)

@@ -23,6 +23,7 @@ from ulduarfolk import FORMS as _U
 from gurubfolk import trollface, ears as trollears
 from outraids import orcface
 from tempestfolk import casque, plated, armour, longears, filigree
+from herokit import Hero
 _U.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 def tube(m, P, r, pid, bone, n=14, **k): pipe(m, [curve_([V(p) for p in P], i / (n - 1)) for i in range(n)], r if callable(r) else (lambda t: r), pid, bone, **{'sides': 8, **k})
@@ -185,8 +186,8 @@ def horned(m, s, x, pid, tip, k=1.0):      # Gorgrim's shoulders: a dome, a tall
 
 @form
 def gorgrim():
-    m = plated('Gorgrim', leg=2.75, sh=0.4, arm=1.5, w=1.12, ak=1.0, lk=0.95, hk=1.15, fk=1.15, wide=1.45, waist=1.0, hump=0.3); tg, HP, SP, CH, HD = unpack(m); casque(m, 1.12, PLATE, (0.1, 0.02), 0.03); hp = m.hp
-    [m.ball(hp(0.055 * s, -0.17, 0.03), (0.026, 0.012, 0.012), EYE, 'head', g=1) for s in (1, -1)]; tg(hp(0, -0.12, 0.12), (0, 0.35, 1), 0.3, 0.09, TRIM, flat=0.4); slab(m, [(hp(a, 0, 0).x, hp(0, 0, c).z) for a, c in ((-0.1, -0.01), (0.1, -0.01), (0.08, -0.16), (0, -0.24), (-0.08, -0.16))], hp(0, -0.21, 0).y, hp(0, -0.12, 0).y, PLATE, 'head', 0.85)
+    m = Hero(KK, OUT, 'Gorgrim', 'knight', 'orc', tuck=0.86, keep=(EYE,), pad=0.8); tg, HP, SP, CH, HD = unpack(m); casque(m, 1.12, PLATE, (0.1, 0.02), 0.03); hp = m.hp
+    [m.ball(hp(0.06 * s, -0.215, 0.035), (0.032, 0.02, 0.014), EYE, 'head', g=1) for s in (1, -1)]; tg(hp(0, -0.12, 0.12), (0, 0.35, 1), 0.3, 0.09, TRIM, flat=0.4); slab(m, [(hp(a, 0, 0).x, hp(0, 0, c).z) for a, c in ((-0.1, -0.01), (0.1, -0.01), (0.08, -0.16), (0, -0.24), (-0.08, -0.16))], hp(0, -0.21, 0).y, hp(0, -0.12, 0).y, PLATE, 'head', 0.85)
     for s, x in SIDES: horned(m, s, x, PLATE, TRIM, 1.35)
     armour(m, PLATE, TRIM, LEATHER); boots(m, PLATE, 0.62); m.belt(0.07, 0.14, PLATE, th=0.06); f = m.front(0, HP.z + 0.07) or HP; m.ball(f + V((0, -0.08, 0)), (0.09, 0.03, 0.08), TRIM, 'hips', g=0.9); N.panel(m.bits, [f + V((0, -0.08 - 0.05 * t, -0.05 - 0.62 * t)) for t in np.linspace(0, 1, 6)], 0.24, 0.025, CLOTH, 'hips', taper=0.1); m.skirt(HP.z + 0.03, HP.z - 0.26, 0.3, 0.38, PLATE, wave=0.03, folds=6, legs=0.85, rows=4, gap=0.4)
     hl = m.staff(-0.5, 0.86, 0.036, LEATHER); m.blade(hl, [(0.03, 0.12, 0.34), (0.03, 0.38, 0.28), (0.03, 0.46, 0.55), (0.03, 0.4, 0.86), (0.03, 0.14, 0.76)], METAL, th=0.05); m.blade(hl, [(0.38, 0.45, 0.28), (0.46, 0.54, 0.55), (0.4, 0.46, 0.88)], GEM, th=0.02); tg(hl(-0.02, 0.6, 0), hl(-1, 0.75, 0) - hl(0, 0, 0), 0.26, 0.09, METAL, 'hand.r'); tg(hl(0, 0.84, 0), hl(0, 1, 0) - hl(0, 0, 0), 0.24, 0.05, METAL, 'hand.r')

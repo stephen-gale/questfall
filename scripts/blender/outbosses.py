@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from outhalls import *
 from outhalls import curve_, blade_
 import outelves as E
+from herokit import Hero
 FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 lit = lambda c, b: c / np.maximum(b.occ, 0.05)      # (a leg lit as its robe is, for where a stride pushes through)
@@ -42,7 +43,7 @@ def robefront(m, w, pid, z1=0.12, taper=-0.25):       # the robe's middle panel,
 
 @form
 def kelidan():
-    m = Man(KK, OUT, 'Kelidan', leg=2.4, sh=0.4, arm=1.4, w=1.12, ak=1.0, lk=0.42, hk=1.1, fk=1.25, bend={'spine': 6, 'chest': 12, 'head': -18}, hump=0.6, wide=1.3, waist=0.95, fingers=3); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Kelidan', 'knight', 'orc', dye=dict(skin=(rgb(84, 16, 14), rgb(224, 92, 70)), hair=(rgb(40, 8, 8), rgb(170, 70, 50))), pad=0.8); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     orchead(m, 1.25, at=(0, -0.13, 0.12), tusk=0.24); hp = m.hp
     [tg(hp(0, 0.03 + 0.04 * k, 0.17 - 0.02 * k), (0, 0.25 * k, 1), 0.24 - 0.04 * k, 0.04, HAIR, part=m.hair, rings=5) for k in range(3)]
     for s, x in SIDES:
@@ -64,7 +65,7 @@ def kelidan():
 
 @form
 def kargath():
-    m = Man(KK, OUT, 'Kargath', leg=2.75, sh=0.46, arm=1.35, w=1.15, ak=1.0, lk=0.95, hk=0.7, fk=1.15, bend={'spine': 4, 'chest': 8, 'head': -12}, hump=0.4, wide=1.55, waist=0.95, toes=0); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Kargath', 'knight', 'orc', dye=dict(skin=(rgb(84, 16, 14), rgb(224, 92, 70)), hair=(rgb(12, 12, 16), rgb(84, 84, 98))), pad=0.85); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     orchead(m, 1.12, at=(0, -0.13, 0.12), tusk=0.26); hp = m.hp; [tg(hp(0, 0.02 + 0.05 * k, 0.17 - 0.02 * k), (0, 0.3 * k + 0.1, 1), 0.22, 0.045, HAIR, part=m.hair, rings=5) for k in range(3)]
     for s, x in SIDES:
         # shoulders: two great plates, two horns like tusks rising from them past his head, a point hung low outside

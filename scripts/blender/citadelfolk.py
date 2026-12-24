@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from coliseumfolk import *
 from coliseumfolk import FORMS as _C, tube, unpack
 from naxxfolk import bones, fingers, skullhead, sockets
+from herokit import Hero
 _C.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 def nolegs(m): [bpy.data.objects.remove(o) for o in m.legs]; m.legs = []; m.wtree = m.btree
@@ -54,7 +55,7 @@ def petal(m, a, P, w0, w1, pid, tip, gem, bone, k=1.0):      # one stiff tail of
 
 @form
 def lichking():
-    m = plated('Lichking', leg=3.65, sh=0.42, arm=1.5, w=1.16, ak=1.05, lk=1.0, hk=1.2, fk=1.2, wide=1.5, waist=1.05, hump=0.35, bend={'chest': 5, 'head': -5}); tg, HP, SP, CH, HD = unpack(m); casque(m, 1.16, PLATE, (0.115, 0.022), 0.015); hp = m.hp
+    m = Hero(KK, OUT, 'Lichking', 'knight', tuck=0.86, bald=True, keep=(HAIR, EYE), pad=0.8); tg, HP, SP, CH, HD = unpack(m); casque(m, 1.16, PLATE, (0.115, 0.022), 0.015); hp = m.hp
     [m.ball(hp(0.055 * s, -0.175, 0.015), (0.034, 0.014, 0.014), EYE, 'head', rot((0, 1, 0), -0.25 * s), 1) for s in (1, -1)]
     # the crown: a ridged band, five blades standing off it, the middle the tallest, the back ones swept; cheeks down either side of a slit
     ring(m.bits, hp(0, 0.01, 0.12), V((0, -0.03, 1)), 0.2, 0.09, 0.035, TRIM, 'head', sides=16)
@@ -152,7 +153,7 @@ def deathwhisper():
 
 
 def orclord(name, old):
-    m = plated(name, leg=3.15, sh=0.43, arm=1.58, w=1.2, ak=1.12, lk=1.08, hk=1.35, fk=1.25, wide=1.6, waist=1.05, hump=0.4, bend={'spine': 3, 'chest': 8, 'head': -10}); tg, HP, SP, CH, HD = unpack(m); orcface(m, 1.22, brow=1.1); hp = m.hp; [tg(hp(0.05 * s, -0.16, -0.12), (0.15 * s, -0.3, 1), 0.11, 0.03, BONE, rings=4) for s in (1, -1)]; [tg(hp(0.12 * s, 0.02, 0.0), (1 * s, 0.35, 0.55), 0.3, 0.085, HEAD, flat=0.35) for s in (1, -1)]
+    m = Hero(KK, OUT, name, 'knight', 'orc', dye=dict(skin=(rgb(64, 44, 26), rgb(200, 156, 108)) if old else (rgb(112, 100, 116), rgb(240, 232, 238)), hair=(rgb(12, 12, 16), rgb(84, 84, 98)) if old else (rgb(140, 140, 150), rgb(248, 248, 250))), tuck=0.94 if old else 1.0, keep=(HAIR,), pad=0.55 if not old else 0.6, grip=0.6); tg, HP, SP, CH, HD = unpack(m); orcface(m, 1.22, brow=1.1); hp = m.hp; [tg(hp(0.05 * s, -0.16, -0.12), (0.15 * s, -0.3, 1), 0.11, 0.03, BONE, rings=4) for s in (1, -1)]; [tg(hp(0.12 * s, 0.02, 0.0), (1 * s, 0.35, 0.55), 0.3, 0.085, HEAD, flat=0.35) for s in (1, -1)]
     if old:       # the helm, down over the eyes to a point, two horns; the plaits, bound in leather; no face but the jaw
         lathe(m, hp(0, 0.03, -0.02), (0, -0.05, 1), [(0, 0.17), (0.06, 0.19), (0.18, 0.18), (0.26, 0.1), (0.3, 0)], METAL, 'head', 14); plaque(m, [(-0.16, 0.16), (0.16, 0.16), (0.15, -0.02), (0.06, -0.12), (0, -0.2), (-0.06, -0.12), (-0.15, -0.02)], 1, hp(0, -0.25, 0).y, hp(0, -0.12, 0).y, METAL, 'head', m.HC); plaque(m, [(0, 0.12), (0.07, 0.04), (0.04, -0.08), (0, -0.14), (-0.04, -0.08), (-0.07, 0.04)], 1, hp(0, -0.29, 0).y, hp(0, -0.24, 0).y, TRIM, 'head', m.HC); [m.ball(hp(0.065 * s, -0.255, 0.02), (0.028, 0.012, 0.012), EYE, 'head', rot((0, 1, 0), 0.4 * s), 1) for s in (1, -1)]
         for s in (1, -1): hornat(m, [hp(0.15 * s, 0, 0.1), hp(0.34 * s, -0.03, 0.12), hp(0.44 * s, -0.08, -0.02)], 0.08, pid=METAL); P = [hp(0.12 * s, -0.1, -0.12), CH + V((0.17 * s, -0.42, 0.0)), SP + V((0.17 * s, -0.42, 0.05)), HP + V((0.17 * s, -0.42, 0.05))]; Q = [curve_(P, i / 15) for i in range(16)]; [m.ball(c, (0.075, 0.065, 0.075), HAIR, 'head' if i < 3 else 'chest' if i < 9 else 'spine', g=0.6, seg=8, rings=6) for i, c in enumerate(Q)]; ring(m.bits, Q[12], V((0, 0, 1)), 0.075, 0.09, 0.025, LEATHER, 'spine', sides=9); [tg(Q[14] + V((0.03 * k, 0, 0)), (0.2 * k, 0, -1), 0.28, 0.06, HAIR, 'spine', part=m.hair) for k in (-1, 0, 1)]
@@ -234,7 +235,7 @@ def festergut(): heap('Festergut')
 
 @form
 def putricide():
-    m = Man(KK, OUT, 'Putricide', leg=2.9, sh=0.32, arm=1.6, w=0.92, ak=0.7, lk=0.62, hk=1.0, fk=1.35, wide=1.75, waist=0.8, hump=0.7, toes=3, fingers=0, bend={'spine': 14, 'chest': 26, 'head': -36}); tg, HP, SP, CH, HD = unpack(m)
+    m = Hero(KK, OUT, 'Putricide', 'knight', 'deathless', dye=dict(skin=(rgb(96, 116, 100), rgb(236, 244, 228)), hair=(rgb(50, 18, 44), rgb(186, 120, 160)))); tg, HP, SP, CH, HD = unpack(m)
     def sculpt(hb):
         hb(0, 0.03, 0.1, 0.135, 0.92, 1.05, 1.15); hb(0, -0.05, -0.01, 0.1, 1.0, 0.95, 1.0); hb(0, -0.12, 0.055, 0.045, 1.8, 0.7, 0.6); hb(0, -0.17, 0.0, 0.03, 0.9, 1.1, 1.7); hb(0, -0.1, -0.2, 0.065, 1.05, 0.9, 0.8)
         for s in (1, -1): hb(0.052 * s, -0.135, 0.025, 0.03, 1.1, 0.8, 0.8, neg=True); hb(0.07 * s, -0.06, -0.12, 0.035, 0.7, 1, 1.8)

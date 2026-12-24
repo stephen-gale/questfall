@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from templefolk import *
 from gurubfolk import trollface, ears as trollears, feather
 import bmesh
+from herokit import Hero
 FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 def amani(name, **q): return Man(KK, OUT, name, **{**dict(leg=3.1, sh=0.34, arm=1.5, w=0.96, ak=0.84, lk=0.78, hk=1.3, fk=1.45, waist=0.74, wide=1.45, toes=2, fingers=3, hump=0.5, bend={'spine': 5, 'chest': 12, 'head': -14}), **q})
@@ -28,7 +29,7 @@ DARK = ((24, 48, 40), (64, 104, 84), (118, 158, 128))
 
 @form
 def akilzon():
-    m = amani('Akilzon', leg=3.35, w=0.86, ak=0.7, lk=0.72, hk=1.15, fk=0.95, toes=0, hump=0.2, sh=0.32, bend={'chest': 5, 'head': -5}); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Akilzon', 'knight', 'troll', beast=True); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     def sculpt(hb): hb(0, 0.04, 0.06, 0.145, 0.95, 1.1, 1.0); hb(0, -0.07, 0.02, 0.095, 1.0, 1.1, 0.95); hb(0, 0.0, -0.1, 0.12, 1.05, 1.0, 1.0); [hb(0.062 * s, -0.105, 0.07, 0.034, 1.3, 1.1, 0.7) for s in (1, -1)]
     m.head((0, -0.06, 0.18), sculpt, 1.2); hp = m.hp
     tube(m, [hp(0, -0.08, 0.02), hp(0, -0.22, 0.035), hp(0, -0.315, -0.03), hp(0, -0.315, -0.13)], lambda t: 0.1 * (1 - 0.92 * t ** 2.0), PLATE, 'head', sides=9); tg(hp(0, -0.12, -0.055), (0, -1, -0.25), 0.18, 0.062, PLATE, flat=0.6)
@@ -68,7 +69,7 @@ def maw(m, hp, y, z, w, n=4, L=0.07, up=True):       # teeth either side of an o
 
 @form
 def nalorakk():
-    m = amani('Nalorakk', w=1.12, ak=1.0, lk=0.92, sh=0.38, arm=1.55, hump=1.1, leg=2.9, fk=1.6, bend={'spine': 10, 'chest': 20, 'head': -26}); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Nalorakk', 'knight', 'troll', beast=True); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     def sculpt(hb):
         hb(0, 0.05, 0.06, 0.17, 1.05, 1.1, 0.95); hb(0, -0.1, 0.03, 0.1, 1.0, 1.2, 0.8); hb(0, -0.2, 0.015, 0.07, 1.05, 1.1, 0.75); hb(0, -0.04, -0.12, 0.09, 1.1, 1.1, 0.8); hb(0, -0.14, -0.165, 0.058, 1.1, 1.4, 0.65)
         for s in (1, -1): hb(0.11 * s, -0.02, -0.02, 0.08, 0.9, 1, 1.2); hb(0.065 * s, -0.12, 0.1, 0.036, 1.3, 1, 0.7); hb(0.125 * s, 0.07, 0.19, 0.05, 1.1, 0.6, 1.2)
@@ -104,7 +105,7 @@ def nalorakk():
 
 @form
 def janalai():
-    m = amani('Janalai', w=1.1, sh=0.37, leg=2.75, ak=0.92, lk=0.95, fk=1.6, bend={'spine': 8, 'chest': 16, 'head': -18}, hump=0.8); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Janalai', 'knight', 'troll', beast=True); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     def sculpt(hb):
         hb(0, 0.04, 0.08, 0.16, 0.95, 1.15, 1.05); hb(0, 0.03, 0.22, 0.1, 0.85, 1.1, 1.0); hb(0, -0.1, 0.0, 0.1, 1.05, 1.1, 0.9); hb(0, -0.17, -0.06, 0.07, 0.95, 1.1, 1.0)
         for s in (1, -1): hb(0.075 * s, -0.11, 0.07, 0.042, 1.3, 1, 0.65); hb(0.095 * s, -0.04, -0.06, 0.06)
@@ -137,7 +138,7 @@ def janalai():
 
 @form
 def halazzi():
-    m = amani('Halazzi', w=1.06, ak=0.92, lk=0.86, sh=0.36, hump=0.9, bend={'spine': 8, 'chest': 16, 'head': -20}); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Halazzi', 'knight', 'troll', beast=True); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     def sculpt(hb):
         hb(0, 0.05, 0.05, 0.165, 1.1, 1.05, 1.0); hb(0, -0.09, 0.0, 0.1, 1.1, 1.0, 0.85); hb(0, -0.165, -0.02, 0.065, 1.2, 1.0, 0.8); hb(0, -0.12, 0.05, 0.045, 0.9, 1.6, 0.9); hb(0, -0.08, -0.15, 0.075, 1.05, 1.1, 0.7)
         for s in (1, -1): hb(0.045 * s, -0.18, -0.045, 0.042, 1.1, 0.9, 0.85); hb(0.12 * s, -0.02, -0.06, 0.08, 0.9, 1, 1.2); hb(0.07 * s, -0.12, 0.095, 0.036, 1.3, 1, 0.65)
@@ -168,7 +169,7 @@ def halazzi():
 
 @form
 def malacrass():
-    m = amani('Malacrass', w=0.96, sh=0.34, lk=0.7, hk=1.15, bend={'spine': 4, 'chest': 12, 'head': -14}); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Malacrass', 'knight', 'troll', dye=dict(skin=(rgb(56, 48, 20), rgb(186, 168, 102)), hair=(rgb(12, 12, 16), rgb(84, 84, 98)))); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     trollface(m, 1.22, (0, -0.1, 0.15)); hp = m.hp; trollears(m, 0.34, 0.06); m.eyes(0.055, 0.012, (0.024, 0.012, 0.013), -0.3)
     for s in (1, -1):
         tube(m, [hp(0.06 * s, -0.13, 0.05), hp(0.1 * s, -0.17, 0.2), hp(0.13 * s, -0.12, 0.42), hp(0.125 * s, -0.06, 0.66)], lambda t: 0.042 * (1 - 0.94 * t ** 1.4), BONE, 'head', sides=7); tg(hp(0.05 * s, -0.16, -0.13), (0.3 * s, -0.5, -0.8), 0.19, 0.036, BONE, bend=V((0, -0.2, 1)), bendk=1.4)
@@ -201,7 +202,7 @@ def malacrass():
 
 @form
 def zuljin():
-    m = amani('Zuljin', leg=3.5, w=0.96, ak=0.86, lk=0.78, fk=1.3, waist=0.72, bend={'spine': 4, 'chest': 8, 'head': -10}); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Zuljin', 'knight', 'troll', dye=dict(skin=(rgb(30, 78, 22), rgb(162, 224, 122)), hair=(rgb(130, 136, 146), rgb(255, 255, 255)))); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     # the left arm is gone, long ago and by his own hand: cut at the shoulder and closed, under the scarf
     cut = bh('upperarm.l').x + 0.09; bm = bmesh.new(); bm.from_mesh(m.body.data); bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(cut, 0, 0), plane_no=(1, 0, 0), clear_outer=True); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary]); bm.to_mesh(m.body.data); bm.free(); m.btree = K.surface([m.body]); m.wtree = K.surface([m.body] + m.legs)
     trollface(m, 1.16, (0, -0.08, 0.17)); hp = m.hp; trollears(m, 0.42, 0.07); m.eyes(0.055, 0.012, (0.024, 0.012, 0.013), -0.3)
