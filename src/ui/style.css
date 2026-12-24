@@ -262,12 +262,18 @@ body.menu #castbar { display: none; }
 #err.show { animation: errfade 1.6s ease-out forwards; }
 #fps { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 10px); font: 700 12px var(--body); color: #fff; background: #0008; padding: 2px 7px; border-radius: 9px; pointer-events: none; z-index: 4; }
 #fps[hidden] { display: none; }
-/* A new player's one-off hint: a parchment line over the buttons, held a while, then gone. */
-#hint { position: fixed; left: 16px; right: 16px; top: 27%; margin: 0 auto; max-width: 300px; padding: 9px 14px;
-  text-align: center; font: 15px/1.3 var(--body); color: #2a1a0a; background: linear-gradient(#f4e6c4, #dcc69a); border: 2px solid #8a6a32; border-radius: 8px;
-  box-shadow: 0 4px 14px #000a; opacity: 0; pointer-events: none; z-index: 4; }
+/* A new player's hint, over the frames (main.ts places it): the next thing to do, till it's done (`on`), or a word said once (`show`). */
+#hint { position: fixed; left: 50%; bottom: 36%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 40px); box-sizing: border-box; padding: 9px 16px;
+  text-align: center; text-wrap: balance; font: 17px/1.3 var(--body); color: #f3e3bd; background: #120e0adc; border: 1px solid #a8803c; border-radius: 4px;
+  box-shadow: 0 2px 10px #000a; opacity: 0; pointer-events: none; z-index: 4; }
 #hint.show { animation: hintfade 7s ease-out forwards; }
-@keyframes hintfade { 0% { opacity: 0; transform: translateY(8px); } 6%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+#hint.on { animation: hintin .4s ease-out forwards; }
+body.menu #hint { display: none; }
+@keyframes hintfade { 0% { opacity: 0; } 6%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hintin { from { opacity: 0; } to { opacity: 1; } }
+/* The button a hint names, ringed in gold. */
+body.hintbig .btn.strike::after, body.hinthome #hearth::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; border: 3px solid #ffc94a; box-shadow: 0 0 14px #ffb020; pointer-events: none; animation: hintring 1.1s ease-in-out infinite alternate; }
+@keyframes hintring { from { opacity: .45; } to { opacity: 1; } }
 /* A new player's ghost stick, just under his feet (main.ts places it): where to drag, a thumb sliding up in it and back, till they've run a little. */
 #ghost { position: fixed; width: 120px; display: none; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; z-index: 2; }
 body.firstmove #ghost { display: flex; }
@@ -320,6 +326,7 @@ body.firstmove:not(.menu):not(.tablet):not(.arrows) .btn.strike::after { content
 /* The flight master's list of zones: a row each (name, and what kind of place), those your quests need marked. */
 #questcard .card.flight { max-height: 86vh; overflow-y: auto; }
 #questcard .card.flight { width: min(340px, 92vw); }
+#questcard .card.flight .none { margin: 10px 0 4px; font-size: 16px; color: #5a3e1c; }
 #questcard .card.inn .ok { display: block; width: 100%; margin: 10px 0 0; } /* (the innkeeper's choices, one to a row) */
 #questcard .zones { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
 #questcard .zone { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; width: 100%; min-height: 48px; margin: 6px 0 0; padding: 6px 8px; border-radius: 4px;
@@ -413,21 +420,15 @@ body.menu #face { display: none; }
 :is(#learned, #questcard) .ok { width: 140px; height: 48px; font: 17px var(--title); color: var(--btn-text); text-shadow: var(--outline); border: 1px solid #0000; border-radius: 5px; background: var(--btn);
   box-shadow: var(--btn-edge), 0 3px 8px #0008; }
 :is(#learned, #questcard) .x { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; font-size: 26px; line-height: 1; color: #c9b48a; background: none; border: 0; }
-/* The welcome card (a new character's first moment): how to move, how to fight. */
+/* The reminder to take a quest. */
 #learned .welcome { width: min(320px, calc(100vw - 32px)); text-align: left; }
 #learned .welcome h2 { text-align: center; margin-bottom: 14px; }
 #learned .welcome .wtip { display: flex; gap: 12px; align-items: center; margin: 0 0 12px; }
 #learned .welcome .wtip b { font: 16px var(--title); color: var(--gold); }
 #learned .welcome .wtip p { margin: 2px 0 0; font-size: 14px; }
 #learned .welcome .tic { flex: none; width: 52px; height: 52px; }
-#learned .welcome .tic svg { width: 100%; height: 100%; }
-#learned .welcome .ring { fill: #0006; stroke: #e8dcc0aa; stroke-width: 2; }
-#learned .welcome .knob { fill: #e8dcc0cc; }
-#learned .welcome .bigic { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; box-shadow: var(--frame); }
-#learned .welcome .bigic > * { width: 100%; height: 100%; }
 #learned .welcome .bang { display: grid; place-items: center; width: 52px; height: 52px; font: 44px/1 var(--quest); color: #ffd200; text-shadow: 0 0 10px #ffb40088, 0 2px 4px #000c; }
 #learned .welcome .wtip p .gold { font: inherit; color: #ffd200; }
-#learned .welcome p.bye { margin: 4px 0 16px; text-align: center; color: #c9b48a; }
 #learned .welcome .ok { display: block; margin: 0 auto; }
 /* The mini map: top right, under the pause button; north up. */
 #minimap { position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: 8px; width: 104px; height: 104px; border-radius: 50%; z-index: 3; cursor: pointer;

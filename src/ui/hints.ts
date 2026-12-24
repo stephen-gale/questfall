@@ -1,0 +1,49 @@
+// New players' hints (Steve 2026-12-24, after Diablo Immortal's guide messages: "experienced players can ignore them and
+// not be interrupted but it's there for players that need them"): one line over the frames naming the next thing to do,
+// shown only once it's gone undone a few seconds (HINT in tuning.ts), never pausing, gone when it's done. What's been done
+// is kept for every character on the device, so a second character isn't told again; Settings → Gameplay → Reset hints
+// forgets it all.
+
+/** Every step taught, in the order a new character meets them ('mash' and 'fury' say theirs once, when they come up). */
+export const HINTS = ['move', 'body', 'big', 'train', 'handIn', 'board', 'fly', 'home', 'arrow', 'mash', 'fury'] as const;
+export type HintId = typeof HINTS[number];
+
+/** How things stand: what decides which hint is due. */
+export interface Now {
+  town: boolean; ghost: boolean;
+  /** Moved by dragging the big button: the ghost stick shows how, so no line does. */
+  stick: boolean;
+  /** Something's fighting you; and whether the big button would land if pressed. */
+  fighting: boolean; bigReady: boolean;
+  /** Quests on the board to take, taken and still to do, and all done, to hand in. */
+  offers: boolean; quests: boolean; handIn: boolean;
+  /** The quest arrow's showing, out where the quest is. */
+  arrow: boolean;
+  /** A new character's first skill is waiting at the trainer, and paid for. */
+  skill: boolean;
+}
+
+/** The hint due as things stand, if it hasn't been done yet. Only the first thing to do is ever named. */
+export function hintDue(n: Now, done: ReadonlySet<HintId>): HintId | null {
+  const next: HintId | null = n.ghost ? 'body'
+    : n.fighting ? (n.bigReady ? 'big' : null)
+      : !done.has('move') ? (n.stick ? null : 'move')
+        : n.town ? (n.skill ? 'train' : n.handIn ? 'handIn' : n.quests ? 'fly' : n.offers ? 'board' : null)
+          : n.handIn || n.skill ? 'home' : n.arrow ? 'arrow' : null;
+  return next && !done.has(next) ? next : null;
+}
+
+export const HINTS_KEY = 'laststand-hints';
+/** What's been done on this device. Till anything's kept there, a player with a character already past `veteran` has done it all, and
+ *  one below it what that character was shown when each kept their own. */
+export function loadHints(veteran: boolean, shown: readonly string[] = []): Set<HintId> {
+  const known = (ids: unknown) => new Set(HINTS.filter(h => Array.isArray(ids) && ids.includes(h)));
+  try {
+    const kept = localStorage.getItem(HINTS_KEY);
+    if (kept) return known(JSON.parse(kept));
+  } catch { /* storage unavailable or unreadable: as the first time */ }
+  return veteran ? new Set<HintId>(HINTS) : known(shown);
+}
+export function keepHints(done: ReadonlySet<HintId>) {
+  try { localStorage.setItem(HINTS_KEY, JSON.stringify([...done])); } catch { /* storage unavailable */ }
+}

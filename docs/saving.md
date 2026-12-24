@@ -15,6 +15,7 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 | The waypoint arrow, on or off (Settings → Waypoint arrow; off by default) | `warrior-guide` | `src/main.ts` |
 | The quest arrow round you, on or off (Settings → Quest arrow; on by default) | `questfall-quest-arrow` | `src/main.ts` |
 | Helper tips on or off: the bag-full reminder, the red lines for an ability not ready or short of its resource (Settings → Helper tips; on by default) | `laststand-tips` | `src/main.ts` |
+| The new players' hints already done, for every character on this device (Settings → Reset hints empties it; not part of the GitHub save) | `laststand-hints` | `src/ui/hints.ts` |
 | Lifetime stats (the character's), which feed its achievements, and the achievements it has earned (`earned`: id → when) | `warrior-stats` | `src/ui/stats.ts` |
 | Account-wide stats: every character's rolled up (counts summed, bests kept), kept after a character is deleted (first made from every character there is; its time played is shown at the foot of Settings); also the achievements every character shares (`earned`) and the highest level reached as each class; part of the GitHub save | `warrior-account` | `src/ui/stats.ts` |
 | The companions collected, shared by every character: a list only ever added to (loading GitHub's copy joins it to this device's), kept when a character is deleted; part of the GitHub save | `laststand-companions` | `src/ui/sharedPool.ts` |

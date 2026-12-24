@@ -1424,10 +1424,16 @@ block button, no parry window.
   right (as WoW's Attack button flashing).
 - **Pressed too soon** (as WoW's red errors at the top): "Ability is not ready yet." (cooling), "Not enough rage"
   (energy, mana, focus), "Target too close." (Charge), "Out of range." or "You have no target." (not for the big
-  button, whose double tap is auto-run's). **New players' hints** (Steve's kids, 2026-12-19; once each, kept on the
-  character as `hints`): the big button pressed 3 times in 6 s while cooling in a fight shows "Auto attack swings for
-  you. Use abilities as they light up." on a parchment line; and till he's run 4 s, a **ghost stick** sits just
-  under his feet ("Drag to move", a thumb sliding in it) with the big button ringed the same (`HINT` in `tuning.ts`).
+  button, whose double tap is auto-run's). **New players' hints** (Steve, 2026-12-24, after Diablo Immortal's; `src/ui/hints.ts`, `HINT` in
+  `tuning.ts`): one line over the frames naming the next thing to do, only once it's gone undone 4 s (1 s in a fight),
+  never pausing, gone when it's done: move (a **ghost stick** over the big button till he's run 4 s; a tablet's is a line),
+  tap the board to take quests, tap the flight master to fly to a quest, follow the gold arrow, press the big button when it lights
+  up (ringed in gold), the Hearthstone home with all the quests done or a first skill to learn (ringed), tap the
+  trainer's building (the gold arrow leads to it), hand in at the board, and as a ghost follow the arrow to your body.
+  Two are said once, for 7 s: the big button pressed 3 times in 6 s while cooling in a fight ("Auto attack swings for you.
+  Use abilities as they light up."), and the first full fury ring. What's been done counts for every character on the
+  device; one already at level 10 when hints came in is past them all. Settings → Gameplay: **Helper tips** off hides them,
+  **Reset hints** brings them all back. The flight master, with no quest taken, says to take quests from the board first.
 - **Movement** (Settings → Gameplay → Movement, `questfall-joystick`): **Drag** (a phone's default), **Joystick** (the
   tablet's fixed joystick, a tablet's default; smaller on a phone, `PAD_PHONE` in `layout.ts`, the bag, Hearthstone and
   Auto-run in its arc) or **Arrows** (Steve 2026-12-19, WoW's WASD): four arrow keys in an inverted T bottom left
