@@ -9,6 +9,7 @@ import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { statSync } from 'node:fs';
 import { readdirSync } from 'node:fs';
 import { addUal, isKayKit, ualFor } from './ual.mjs';
+import { save } from './pack.mjs';
 
 await MeshoptDecoder.ready; await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
@@ -26,6 +27,6 @@ for (const arg of all ? readdirSync('public/models').filter(f => f.endsWith('.gl
   addUal(doc, ual, clips);
   await doc.transform(resample(), prune());
   await doc.transform(meshopt({ encoder: MeshoptEncoder }));
-  await io.write(file, doc);
+  await save(file, doc);
   console.log(key.padEnd(16), `${(before / 1024).toFixed(0)} -> ${(statSync(file).size / 1024).toFixed(0)} KB`, clips.join(' '));
 }

@@ -69,6 +69,7 @@ export function shape(scene: THREE.Object3D, clips: THREE.AnimationClip[], b: Bu
   }
   skin(scene, b);
   for (const clip of clips) for (const t of clip.tracks) {
+    t.values = t.values.slice(); // (its own: tracks that hold the same keys share one array, which would be turned once for each)
     const m = /\.position$/.test(t.name) && move.get(t.name.slice(0, -9));
     if (m) for (let i = 0; i < t.values.length; i += 3) for (let j = 0; j < 3; j++) t.values[i + j] *= m[j];
     const lean = b.stoop && (t.name === 'spine.quaternion' ? b.stoop : t.name === 'head.quaternion' ? -b.stoop * 0.85 : 0);

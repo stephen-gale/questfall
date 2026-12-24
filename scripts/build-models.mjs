@@ -947,6 +947,7 @@ await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
 const only = process.argv.slice(8);
 import { existsSync, mkdirSync } from 'node:fs';
+import { packFile, save } from './pack.mjs';
 mkdirSync('public/models/props', { recursive: true });
 for (const [key, src] of Object.entries(PROPS)) {
   if (only.length && !only.includes(key) && !only.includes('props')) continue; // `props` builds all scenery
@@ -990,7 +991,7 @@ for (const [key, src] of Object.entries(PROPS)) {
   const big = key.startsWith('mk_'); // (the MegaKit's trim sheets)
   await doc.transform(prune(), dedup(), weld(), textureCompress({ encoder: sharp, targetFormat: 'webp', resize: big ? [256, 256] : [512, 512], lossless: !big, quality: 80 }), prune());
   await doc.transform(smoothNormals(creaseFor(key)), meshopt({ encoder: MeshoptEncoder })); // (faceting smoothed out: smooth.mjs)
-  await io.write(`public/models/props/${key}.glb`, doc);
+  await save(`public/models/props/${key}.glb`, doc);
   console.log('prop', key.padEnd(14), `${(statSync(`public/models/props/${key}.glb`).size / 1024).toFixed(0)} KB`);
 }
 // The heroes of the other races (scripts/blender/race.py: mobs/<class>_<race>), each as its Human's entry: the same
@@ -1109,14 +1110,14 @@ for (const [key, m] of Object.entries(MODELS)) {
     textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024], quality: 88, pattern: /^(plate|leather|cloth)_/ }), prune());
   await doc.transform(smoothNormals(creaseFor(m.like ?? key)), meshopt({ encoder: MeshoptEncoder })); // (faceting smoothed out: smooth.mjs)
   const out = `public/models/${key}.glb`;
-  await io.write(out, doc);
+  await save(out, doc);
   const size = statSync(out).size; total += size;
   console.log(key.padEnd(8), `${(size / 1024).toFixed(0)} KB`.padStart(7), [...kept.map(a => a.getName()), ...extra].join(' '));
   // A tribe's palette: the same model's atlas painted in other colours (<mob dir>/<name>_texture.png), as the game's
   // texture would be (512 px webp), swapped in for its material's map.
   for (const t of m.tints ?? []) {
     const png = m.src.replace(/[^/]+$/, `${t}_texture.png`), to = `public/models/${t}.webp`;
-    await sharp(png).resize(512, 512).webp(m.lossy ? { quality: 90 } : { lossless: true }).toFile(to);
+    await sharp(png).resize(512, 512).webp(m.lossy ? { quality: 90 } : { lossless: true }).toFile(to); await packFile(to);
     total += statSync(to).size;
     console.log(t.padEnd(8), `${(statSync(to).size / 1024).toFixed(0)} KB`.padStart(7), 'tint');
   }

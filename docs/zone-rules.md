@@ -60,6 +60,9 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
     collide (2026-12-18).
 18. **Scenery density and size like the WoW zone's, sized to our hero** (2026-12-19; `docs/environment.md`). The flat
     KayKit look, no textured packs. Frame rate comes first: prefer ground texture to geometry.
+    **Full, not packed** (Steve 2026-12-24): open ground is laid out in stands (`standOf`, `farProps` in `world.ts`), a tree or outcrop with lesser
+    things at its foot, one to every 16 m square (12 m in the dry and emptiest zones: `stands`, `heart` in a zone's scenery row), always with a clear way
+    between. The zone's own stones and growth gather round each landmark's edge. Logs, stumps and broken walls only now and then.
 
 ### Landmarks
 19. **At least 3 landmarks** (the map's `marks`; `maps.test.ts`), each reached by a road, under its WoW name (2026-12-23).
