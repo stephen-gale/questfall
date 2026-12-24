@@ -9,7 +9,7 @@ import { isRival, RIVAL_TYPES } from '../engine/rivals';
 import { GUARDIANS, GUARDIAN_IDS, guardianIn } from '../engine/guardians';
 import { RIVAL, BAG, BOSSES, ENEMY_NAMES, VARIANTS, type EnemyType } from '../engine/tuning';
 import { ZONES, type ZoneKind } from '../engine/world';
-import { MAPS, WORLD_AT } from '../engine/maps';
+import { MAPS, WORLD_AT, mapOf } from '../engine/maps';
 import { FAR, type FarZone } from '../engine/maps/continents';
 import { BIOME_LABEL } from '../engine/names';
 import { ZONE_RARES, rareType } from '../engine/rares';
@@ -175,9 +175,12 @@ function build(): Achievement[] {
   const slain = (p: Progress, b: EnemyType) => !!p.stats.kills[b];
   counts('bosses', 'bosses', [[10, 'Boss Hunter'], [50, 'Boss Breaker'], [250, 'Boss Crusher', 25], [1000, 'No One Left to Rule', 50]], n => `Defeat ${num(n)} bosses`, p => p.stats.bossesSlain);
   add('bosses', 'nemesis', 'We Meet Again', 'Defeat the same boss 10 times', 10, p => Math.max(0, ...GUARDIAN_IDS.map(b => p.stats.kills[b] ?? 0)));
-  for (const r of REGIONS) every('bosses', `bosses-in-${r.id}`, `Conqueror of ${r.of}`, `Defeat the boss of every ${r.each}`, r.zones.map(z => guardianIn(z)!).filter(Boolean), plain, slain, 25);
+  // (A raid has several, each in his own room: MAPS[z].bosses.)
+  const bossesOf = (z: ZoneKind): EnemyType[] => mapOf(z)?.bosses?.map(b => b[0]) ?? [guardianIn(z)!].filter(Boolean);
+  for (const r of REGIONS) { const raids = r.id === 'raids'; every('bosses', `bosses-in-${r.id}`, `Conqueror of ${r.of}`, `Defeat ${raids ? 'every' : 'the'} boss of every ${r.each}`, r.zones.flatMap(bossesOf), plain, slain, raids ? 100 : 25); }
+  for (const z of ZONES) if (bossesOf(z).length > 1) every('bosses', `cleared-${z}`, `${label(z)} Cleared`, `Defeat every boss of ${label(z)}`, bossesOf(z), plain, slain, 25);
   every('bosses', 'bosses-all', 'Bane of Bosses', 'Defeat every boss', GUARDIAN_IDS, plain, slain, 50);
-  for (const b of GUARDIAN_IDS) add('bosses', `boss-${b}`, `${plain(b)} Defeated`, `Defeat ${ENEMY_NAMES[b]} in ${label(GUARDIANS[b].zone as ZoneKind)}`, 1, p => slain(p, b) ? 1 : 0);
+  for (const b of GUARDIAN_IDS) add('bosses', `boss-${b}`, `${plain(b)} Defeated`, `Defeat ${ENEMY_NAMES[b]} in ${label(GUARDIANS[b].zone as ZoneKind)}`, 1, p => slain(p, b) ? 1 : 0, mapOf(GUARDIANS[b].zone as ZoneKind)?.raid && !GUARDIANS[b].room ? 25 : 10);
 
   // Rare elites (every character's together): how many, a zone's, a continent's, every one.
   const beaten = (p: Progress, name: string) => !!(p.account ?? p.stats).rares?.[name];

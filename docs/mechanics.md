@@ -2982,7 +2982,7 @@ The regions are the four continents' zones, the dungeons (Outland's and Northren
 | Character | Reach level 10, 20, 30, 40, 50 and 60; learn each riding. Shared: level 60 as each class; level 10, and 60, as every class |
 | Exploration | Discover 10, 50, 200 and 500 places; explore each zone, every zone of each region, and all of them |
 | Quests | Hand in 1, 10, 25, 50, 100, 250, 500, 1,000 and 2,500; the board's three together 10 and 100 times; one for every zone of each region, and of all; 25 in each zone |
-| Bosses | Defeat each zone's boss, every one of each region, and all; 10, 50, 250 and 1,000 bosses; the same one 10 times |
+| Bosses | Defeat each zone's boss (a raid's last is worth 25), every one of each raid (25), of each region (the raids' 100), and all; 10, 50, 250 and 1,000 bosses; the same one 10 times |
 | Rare Elites (shared) | Defeat 1, 10, 50, 100 and 250 different ones; every one of each zone that has two or more, of each region, and of all |
 | Nether Rifts | Complete 1, 5, 10 and each ten to 110; 10, 50, 100 and 500 of them; 10, 30, 60 and 100 without falling |
 | Slayer | Defeat 100, 1,000, 5,000, 10,000, 50,000 and 100,000 enemies; 100 of each family, and of all of them; 1,000 of each of the twelve big families; one of every kind of foe |
