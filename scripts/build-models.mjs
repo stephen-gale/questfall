@@ -390,6 +390,7 @@ const MODELS = {
   // Northrend's dungeons' lords (scripts/blender/northbosses.py; sjonnir: northhalls.py; anubarak, tharonja: northlords.py; the dragons: dragon.py).
   keristrasza: { src: mob('keristrasza'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   eregos: { src: mob('eregos'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  malygos: { src: mob('malygos'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   cyanigosa: { src: mob('cyanigosa'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   anubarak: { src: mob('anubarak'), clips: ['Idle', 'Walk', 'Attack', 'Hit', 'Death'] },
   tharonja: { src: mob('tharonja'), clips: ['Idle', 'Fly', 'Bite', 'Breath', 'Hit', 'Death'] },

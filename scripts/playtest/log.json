@@ -2,7 +2,7 @@
   "checks": {
     "walk": {
       "ahnkahet": {"print":"016e23b954","day":"2026-12-24","commit":"d81cfa1c","runs":1},
-      "ahnruins": {"print":"e1b6c14e55","day":"2026-12-24","commit":"c9e23c0a","runs":1},
+      "ahnruins": {"print":"e1b6c14e55","day":"2026-12-24","commit":"5a8a5bc8","runs":1},
       "ahntemple": {"print":"1172c57eae","day":"2026-12-24","commit":"c9e23c0a","runs":1},
       "alterac": {"print":"24d32aac68","day":"2026-12-23","commit":"6056995","runs":1,"found":"never got to camp 146 lioness at 11.6,241.3 from 7.9,225.2: 12.4 m short at -0.5,238.4 cau; never got to camp 148 lioness at 21.6,237.0 from 11.6,241.3: 10.9 m short at 11.6,241.3 ca; never got to camp 102 bear at 83.7,238.9 from 49.6,207.9: 9.0 m short at 92.2,236.1 caught; never got to camp 233 yeti at -43.5,231.2 from 83.7,238.9: 127.5 m short at 83.7,238.9 cau; never got to camp 4 yeti at -56.7,242.0 from -43.5,231.2: 42.1 m short at -14.8,237.5 caug; never got to mark overlook at -113.6,170.0 from -56.7,242.0: 92.4 m short at -56.3,242.5 c"},
       "arathi": {"print":"74f1e86cce","day":"2026-12-23","commit":"6056995","runs":1},
@@ -109,6 +109,7 @@
       "stratholmedead": {"print":"abbbbb3dd3","day":"2026-12-23","commit":"6056995","runs":1},
       "stratholmeliving": {"print":"8fadde6002","day":"2026-12-23","commit":"6056995","runs":1},
       "sunkentemple": {"print":"380042bf2d","day":"2026-12-23","commit":"6056995","runs":1},
+      "sunwell": {"print":"4dba4a299e","day":"2026-12-24","commit":"5a8a5bc8","runs":1},
       "swamp": {"print":"4aa04a3e18","day":"2026-12-23","commit":"07fb461","runs":1},
       "teldrassil": {"print":"50c697e87c","day":"2026-12-23","commit":"07fb461","runs":1},
       "tempestkeep": {"print":"fcde3b0448","day":"2026-12-24","commit":"c0009a54","runs":1},
@@ -127,9 +128,10 @@
       "wetlands": {"print":"45e6507392","day":"2026-12-23","commit":"07fb461","runs":1},
       "wintergrasp": {"print":"ee00a8c359","day":"2026-12-23","commit":"6056995","runs":1},
       "zangarmarsh": {"print":"ab4871f2e3","day":"2026-12-24","commit":"a945f871","runs":1},
+      "zulaman": {"print":"b1ce4f9929","day":"2026-12-24","commit":"5a8a5bc8","runs":1},
       "zuldrak": {"print":"785f2fb5a1","day":"2026-12-23","commit":"07fb461","runs":1},
       "zulfarak": {"print":"01c3fd9016","day":"2026-12-23","commit":"07fb461","runs":1},
-      "zulgurub": {"print":"224791679c","day":"2026-12-24","commit":"c9e23c0a","runs":1}
+      "zulgurub": {"print":"224791679c","day":"2026-12-24","commit":"5a8a5bc8","runs":1}
     },
     "play": {
       "ahnkahet": {"print":"4ed0d5968a","day":"2026-12-24","commit":"d81cfa1c","runs":3},

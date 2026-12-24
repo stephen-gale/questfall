@@ -91,9 +91,12 @@
   subdivided, horns, spikes, teeth and claws as cones, solid membranes; weights by distance to each part's bones. The
   texture is baked: position, normal, AO and each part's coordinates baked to images, then painted in numpy (spine
   stripe, belly plates, scale rows, veined membranes, horns pale to the tip). Glow eyes as `<Name>_glow`.
-- `whelp.py`, `drake.py`, `dragon.py <out>` (the dragon is the Ember Wyrm, model key `wyrm`; built from the drake's
-  joints, so build the drake first or keep them in step); a second arg gives a colour variant (whelp: black, green;
-  drake: black, blue), written as its own GLB on the models branch, not in the game.
+- **Their shapes are `dragonshape.py`** (Steve 2026-12-24: ours "look like fairytale dragons not wow dragons"), held against large
+  pictures of every flight's: `whelp()` hangs upright on its wings; `drake()` hovers, hunched, haunches dangling, a pine cone of a
+  tail; `great()` is reared in front, its back sloping to the haunches, a neck as thick as the body, a fan of pleats from jaw to
+  breast, wing arms ringed in folds of skin. What makes a fairytale's: a swan's neck, a small head, big round eyes, slim legs, flat wings.
+- `whelp.py`, `drake.py`, `dragon.py <out> [variant]`: each great dragon has his own horns, beard and tail (`dragon.py`'s variants). The
+  flights' other colours are painted with the body (`coats`: `<Name>-<coat>_texture.png`) and put in the game by `scripts/dragon_coats.py`.
 - `drakonid.py <KayKit Adventurers dir> <out> [black|blue]`: KayKit's Barbarian, its faces sorted into skin, leather
   and trim by the atlas swatch they were on, then baked and painted with the same kit; tail bones keyed into the six
   clips it plays; hunched rest pose. Mirrored parts must map `.l` to `.r` (KayKit's lower-case sides).

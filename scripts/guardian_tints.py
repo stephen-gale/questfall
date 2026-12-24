@@ -2,7 +2,7 @@
 """The rift guardians' coats (docs/guardians.md): a mob's own atlas recoloured for the elite or boss who shares its body.
 
     node scripts/atlas.mjs <dir> abomination tiger ...     (each mob's atlas out of its GLB, as <dir>/<mob>.webp)
-    python3 scripts/guardian_tints.py <dir> [name ...]     (writes public/models/g-<name>.webp; azure, emerald, nether: the companions' whelp-<name>.webp;
+    python3 scripts/guardian_tints.py <dir> [name ...]     (writes public/models/g-<name>.webp;
                                                             PETS: theirs too, pet-<name>.webp)
 
 Each coat is a list of (which texels, the colours they take): the texels by hue (degrees), saturation and value, their
@@ -179,7 +179,6 @@ COATS = {
     'geddonn': ('golemling', [(dict(hue=(0, 58), sat=(.55, 1)), ['8c2002', 'd84e06', 'f88010', 'ffb838'], .9), (dict(sat=(0, .55), val=(0, .75)), ['1c0c06', '6c3c14', 'c08838'], 1.1)]),
     'razorgorr': ('talonwing', [(dict(hue=(0, 30), sat=(.7, 1), val=(.3, 1)), ['3c0e08', '96280f', 'c84a1c', 'e07c40'], 1.0), (dict(val=(0, .3)), ['080504', '1e1410', '4c3428'], 2.2)]),
     'lashlayar': ('talonguard', [(dict(hue=(290, 345), sat=(.3, 1)), ['1c0812', '48142a', '782a46', 'a85a70'], 1.15), (dict(hue=(15, 50), sat=(.2, .7), val=(.4, 1)), ['281810', '5c3c28', '94684a', 'c89c78'], .95)]),
-    'firemawe': ('drake', [(dict(hue=(0, 60), sat=(0, .74), val=(.45, 1)), ['5c1004', 'a82808', 'd84410', 'f07428'], .85), (dict(hue=(35, 70), sat=(.2, .7)), ['3c1406', '8c3c14', 'c87034'], 1.0), (dict(sat=(.3, 1)), ['060405', '1a1012', '4a2420', 'a04028'], 1.15)]),
     # Northrend's dungeons' coats: the Nexus's crystal frayer and keeper, Azjol-Nerub's cave beast, Volkhan's slag, the Oculus's azure drakes, Krystallus's shardlings.
     'frayer_crystal': ('frayer', [
         (dict(hue=(70, 260), sat=(.08, 1), val=(0, .35)), ['06302c', '14746c', '3cb8a4'], 2.0), (dict(hue=(70, 260), sat=(.08, 1)), ['0c5c58', '38b4a4', 'a0f4dc', 'f0fffa'], 1.0)]),
@@ -188,7 +187,6 @@ COATS = {
         (dict(hue=(265, 340), sat=(.12, 1), val=(.45, 1)), ['3a140c', 'a8443c', 'e88074'], 1.0), (dict(hue=(265, 340), sat=(.12, 1)), ['3c1020', 'a04860', 'e08c98'], 1.8),
         (dict(hue=(200, 264), sat=(.1, 1)), ['241208', '6c4024', 'a87848', 'd0a878'], 1.1), (dict(hue=(150, 199), sat=(.1, .75)), ['2c1a0c', '7c5430', 'b88c58'], 1.2)]),
     'rockelemental_slag': ('rockelemental', [(dict(sat=(0, .42)), ['070608', '1c1a1e', '3c3a40', '7a7478'], .8), (dict(hue=(10, 60), sat=(.42, 1), val=(0, .5)), ['c03008', 'ff7020', 'ffb050'], 2.0)]),
-    'drake_azure': ('drake', [(dict(sat=(.18, 1)), ['04101c', '144a7c', '3c9cd8', 'b0ecff'], 1.1)]),
     'shardling': ('giant', [(dict(), ['140a06', '4c2814', '945028', 'e8a050'], 1.0)]),
     # Frostmourne's ghosts (the Halls of Reflection): the footman steel blue, the mage dark blue edged pale gold, the priest sea-green.
     'spectralfootman': ('crusader', [(dict(), ['06141e', '1c4a62', '5c9cb4', 'c8f4ff'], 1.1)]),
@@ -306,17 +304,8 @@ COATS = {
     'zalazane': ('trollhexer', [
         (dict(hue=(185, 215), sat=(.25, 1)), ['1c3c50', '4c88a8', '8cc0d8', 'cce6ee'], 1.05),
         (dict(hue=(345, 15), sat=(.5, 1)), ['240810', '6a1c1c', 'd83a18', 'ff7a38'], 1.1)]),
-    # Emberstrife: black-red scales, burning orange wings.
-    'emberstrife': ('wyrm', [
-        (dict(hue=(0, 25), sat=(.3, 1), val=(0, .5)), ['0a0203', '3a0c0a', '80200f'], 1.7),
-        (dict(hue=(5, 35), sat=(.6, 1), val=(.5, 1)), ['7a1c04', 'e05408', 'ff9a28', 'ffd070'], 1)]),
     # Deathclasp: crimson shell, bone white where it's worn.
     'deathclasp': ('scorpid', [(dict(hue=(255, 345)), ['140204', '560a10', '962420', 'd8a890'], .9)]),
-    # Azuregos: blue scales, white wings, a lilac belly.
-    'azuregos': ('wyrm', [
-        (dict(hue=(0, 28), sat=(.3, 1), val=(0, .5)), ['040a20', '1a3a98', '4478dc', '94bcf4'], 1.8),
-        (dict(hue=(5, 30), sat=(.6, 1), val=(.5, 1)), ['3c58a0', '9cb4e4', 'dce8fa', 'ffffff'], 1),
-        (dict(hue=(29, 60), sat=(.3, 1)), ['2c2c5c', '8484c0', 'ccc6ec'], 1.2)]),
     # Lord Banehollow: grey-mauve skin, black plate edged in gold, crimson wings.
     'banehollow': ('dreadlord', [
         (dict(hue=(265, 310), sat=(.5, 1)), ['24040e', '801238', 'd03c68'], 1.3),
@@ -333,16 +322,6 @@ COATS = {
     'mutanus': ('murloc', [
         (dict(hue=(75, 190), sat=(.3, 1)), ['2c3036', '6c7278', 'a6aaaa', 'd6d2ca'], 1),
         (dict(hue=(20, 74), sat=(.7, 1), val=(.5, 1)), ['5a0a08', 'c02018', 'f04a30'], 1)]),
-    # The Shade of Eranikus: a green dragon gone pale as mist.
-    'eranikus': ('wyrm', [
-        (dict(hue=(0, 28), sat=(.3, 1), val=(0, .5)), ['04180c', '14582e', '3ca060', '98e4a8'], 1.8),
-        (dict(hue=(5, 30), sat=(.6, 1), val=(.5, 1)), ['0c4424', '38a060', '88e4a0', 'd8ffdc'], 1),
-        (dict(hue=(29, 60), sat=(.3, 1)), ['1c3c20', '80b070', 'd8f0b0'], 1.2)]),
-    # Somnus: leaf-green scales, yellow wings with orange at their edges.
-    'somnus': ('wyrm', [
-        (dict(hue=(0, 28), sat=(.3, 1), val=(0, .5)), ['041206', '14481c', '34883a', '80c860'], 1.7),
-        (dict(hue=(5, 30), sat=(.6, 1), val=(.5, 1)), ['8a3a08', 'e08a20', 'fcd050', 'fff0a0'], 1),
-        (dict(hue=(29, 60), sat=(.3, 1)), ['3a3a10', '98983c', 'dcdc80'], 1.2)]),
     # Northrend's (Steve, 2026-12-23), after their Wrath pictures. Old Crystalbark: grey-brown bark, violet leaves and lilac crystal.
     'crystalbark': ('treant', [
         (dict(hue=(160, 210), sat=(.2, 1)), ['7a2a9c', 'd878f4', 'ffe0ff'], 1),
@@ -369,18 +348,14 @@ COATS = {
         (dict(hue=(345, 28), sat=(.5, 1), val=(.3, 1)), ['0c2004', '2c5c0c', '62981c', 'a4cc3c'], .95),
         (dict(hue=(28, 60), sat=(.1, .5), val=(.45, 1)), ['5c5c34', 'a8a870', 'dcdcac', 'f0f0d0'], .95)]),
     # The Time-Lost Proto-Drake: tarnished gold, dusky pink wings.
-    'timelost': ('drake', [
-        (dict(hue=(8, 45), sat=(0, .62), val=(.42, 1)), ['4c241c', 'a4684c', 'd09c78', 'ecc8a4'], 1),
-        (dict(hue=(340, 45), sat=(.4, 1)), ['1c1404', '7c5c0c', 'd0a01c', 'ffe060'], 1.6)]),
+    'timelost': ('protodrake', [
+        (dict(hue=(195, 260), sat=(0, .4), val=(.4, 1)), ['4c241c', 'a4684c', 'd09c78', 'ecc8a4'], 1),
+        (dict(hue=(150, 260), sat=(.1, 1)), ['1a1006', '5c4014', '9c7228', 'd8b060'], 1.2)]),
     # The Black Knight: black plate, red-lit.
     'blackknight': ('gravewarden', [
         (dict(hue=(255, 300), sat=(.2, 1)), ['08080c', '1e1e28', '3a3a48', '5c5c6c'], 1.3),
         (dict(hue=(80, 160)), ['16161c', '484854', '84848c'], .8),
         (dict(hue=(20, 60), sat=(.5, 1), val=(.5, 1)), ['5c0404', 'd81808', 'ff6030'], 1)]),
-    # Vyragosa: turquoise scales, cream wings.
-    'vyragosa': ('drake', [
-        (dict(hue=(8, 45), sat=(0, .62), val=(.42, 1)), ['7c6c48', 'c8b88c', 'ecdcb4', 'fff8e0'], 1),
-        (dict(hue=(340, 45), sat=(.4, 1)), ['04242c', '0c6c78', '28b4b8', '98f0e8'], 1.7)]),
     # Archavon: slate and frost-blue stone, no moss.
     'archavon': ('giant', [
         (dict(hue=(60, 110), sat=(.4, 1)), ['2c1c10', '6c5038', 'a88c68'], .9),
@@ -431,14 +406,6 @@ COATS = {
         (dict(hue=(10, 60), sat=(.05, 1)), ['1c4c78', '4c8cbc', '8cc4e0', 'd8f4fc'], 1.1),
         (dict(val=(.08, 1)), ['0c1c44', '2c5c98', '78b4dc'], 1.4)]),
 }
-# The companions' whelpling coats (src/engine/companions.ts), the red whelp's hide and wings turned: written as whelp-<name>.webp.
-RED = dict(hue=(335, 42), sat=(.42, 1))
-WHELPS = {
-    'azure': [(RED, ['0a1236', '1c4490', '3f8ae0', 'a8e0ff'], 1.15)],
-    'emerald': [(RED, ['06240e', '14642a', '35ac46', 'b4f08a'], 1.15)],
-    'nether': [(RED, ['04201c', '0c6a58', '2cc49c', 'b8ffe0'], 1.2)], # (the Netherwhelp's teal)
-}
-
 # The other companions' coats, each after its picture in the census of WoW's (docs/companions.md): pet-<name>.webp.
 HIDE, STRIPE, FUR = dict(hue=(230, 345), sat=(.12, 1)), dict(hue=(140, 229), sat=(.15, 1)), dict(hue=(5, 60), sat=(.15, 1))
 PETS = {
@@ -466,7 +433,6 @@ PETS = {
     'blizzardbear': ('bear', [(FUR, ['3c5478', '9cb8d8', 'e0f0fc', 'ffffff'], 1.4)]),
     'goldenpig': ('boar', [(dict(), ['4a2804', 'b87808', 'ffc820', 'fff4a0'], 1.35)]),
     'spectraltiger': ('tiger', [(dict(hue=(5, 45), sat=(.3, 1), val=(.3, 1)), ['144878', '48a0e0', 'a8e4ff', 'f0ffff'], 1.05), (dict(sat=(0, .35), val=(.4, 1)), ['7cc0e8', 'd0f4ff', 'ffffff'], 1), (dict(), ['0c2c64', '1c5098', '3478c0'], 1.5)]),
-    'frosty': ('whelp', [(dict(hue=(0, 60), sat=(.3, 1), val=(.62, 1)), ['1c5c84', '50b8e8', 'd8ffff'], 1), (RED, ['10141c', '3c4858', '7c90a4', 'd4e4ec'], 1.35)]),
 }
 
 
@@ -504,9 +470,6 @@ def coat(src, rules):
 
 if __name__ == '__main__':
     folder, names = Path(sys.argv[1]), sys.argv[2:] or list(COATS)
-    for n in [n for n in names if n in WHELPS] or ([] if sys.argv[2:] else WHELPS):
-        coat(folder / 'whelp.webp', WHELPS[n]).save(OUT / f'whelp-{n}.webp', quality=88, method=6)
-        print(n, (OUT / f'whelp-{n}.webp').stat().st_size // 1024, 'KB')
     for n in [n for n in names if n in PETS] or ([] if sys.argv[2:] else PETS):
         mob, rules = PETS[n]
         coat(folder / f'{mob}.webp', rules).save(OUT / f'pet-{n}.webp', quality=88, method=6)

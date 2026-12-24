@@ -12,7 +12,7 @@ import dragonkit as D, drake
 from dragonkit import V, build, standard_parts, rgb, cone, loft, Part, resample, keyed
 OUT = (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])[-2]
 R = random.Random(7)
-P = dict(drake.P); F = dict(drake.F)
+P = dict(drake.OLD_P); F = dict(drake.OLD_F)
 P['wing'] = [(0.26, -0.35, 1.5), (1.25, 0.1, 2.35), (2.1, -0.35, 3.05)]
 P['fingers'] = [(4.1, 0.1, 2.75), (3.9, 1.15, 1.9), (3.05, 1.95, 1.3), (1.95, 2.1, 1.1)]
 KNOT = lambda f, a, b: (a, a) if int(f * 58) % 2 else (b, b)       # vertebra, gap, vertebra
@@ -30,7 +30,7 @@ F['back_r'] = bone(0.13, (1.35, 0.95, 0.85, 0.8, 0.5)); F['front_r'] = bone(0.12
 F['claw'] = 0.15; F['spar_r'] = (0.1, 0.06)
 PAL = dict(main=rgb(196, 198, 180), light=rgb(238, 234, 208), dark=rgb(128, 140, 140), belly=rgb(196, 198, 178), belly_d=rgb(96, 110, 114), mem=rgb(96, 112, 124), mem_l=rgb(150, 176, 186), mem_d=rgb(40, 52, 68),
            horn=rgb(168, 160, 136), horn_d=rgb(92, 92, 88), horn_l=rgb(238, 230, 200), tooth=rgb(246, 240, 214), tooth_d=rgb(150, 150, 130), spike=rgb(196, 194, 172), spike_d=rgb(110, 122, 122), mouth=rgb(24, 40, 62))
-A = dict(drake.A, wing_spread=0, wing_fold=0.02, run_flap=34)
+A = dict(drake.OLD_A, wing_spread=0, wing_fold=0.02, run_flap=34)
 
 def parts(P):
     out = standard_parts(P, F); out = [o for o in out if o[0].name != 'Membrane']

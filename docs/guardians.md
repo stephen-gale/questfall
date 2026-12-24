@@ -44,7 +44,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | The Thousand Needles | Arikara | Arikora | windserpent, recoloured and grown | **In the game**: Lightning Bolt, Enrage, Call of the Winds |
 | Desolance | Lord Azrethoc | Lord Azrethok | a body of his own | **In the game**: Bellow, Rush, Enrage, The Coven's Gift |
 | Ferallas | Edana Hatetalon | Edanna Hatetalon | harpy, recoloured and grown | **In the game**: Chain Lightning, Lightning Cloud, Call the Flock |
-| Dustwallow Mire | Emberstrife | Emberstrive | dragon, recoloured and grown | **In the game**: Flame Breath, Tail Sweep, Enrage, Hatchlings |
+| Dustwallow Mire | Emberstrife | Emberstrive | drake, recoloured and grown | **In the game**: Flame Breath, Tail Sweep, Enrage, Hatchlings |
 | Tannaris | Caliph Scorpidsting | Caliph Scorpidstinger | a body of his own | **In the game**: Sand Step, Scorpid Venom, Bandits |
 | Un'Gora Crater | King Mosh | King Moshu | trex, recoloured and grown | **In the game**: Terrifying Roar, Trample, Enrage, Bellow |
 | Sillithus | Deathclasp | Deathclaspe | scorpid, recoloured and grown | **In the game**: Knock Away, Poison, From the Sand |
@@ -63,7 +63,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Grizzled Hills | Ursoc | Ursok | bear, recoloured and grown | **In the game**: Overwhelm, Barrelling Momentum, Roaring Cacophony, Blood Frenzy, Roar |
 | Zul'Drakk | Overlord Drakuru | Overlord Drakuro | mossflayer, recoloured and grown | **In the game**: Shadow Bolt, Blight Crystal, Rise, Drakkari!, Overlord |
 | Sholozar Basin | King Krush | King Krusch | trex, recoloured and grown | **In the game**: Rushing Charge, Tail Sweep, Ferocity, Bellow |
-| The Stormy Peaks | Time-Lost Proto-Drake | The Time-Lost Proto Dragon | drake, recoloured and grown | **In the game**: Time Shift, Time Lapse, Turn Back |
+| The Stormy Peaks | Time-Lost Proto-Drake | The Time-Lost Proto Dragon | protodrake, recoloured and grown | **In the game**: Time Shift, Time Lapse, Turn Back |
 | Icecrowne | The Black Knight | The Blackened Knight | gravewarden, recoloured and grown | **In the game**: Obliterate, Death Grip, Death and Decay, Army of the Dead |
 | Crystalsong Wood | Vyragosa | Vyragossa | drake, recoloured and grown | **In the game**: Frost Breath, Frost Cleave, Enrage, To Me! |
 | Winter's Grasp | Archavon the Stone Watcher | Archavan the Stone Watcher | giant, recoloured and grown | **In the game**: Stomp, Rock Shards, Crushing Leap, Berserk |

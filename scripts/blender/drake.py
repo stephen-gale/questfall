@@ -85,6 +85,15 @@ PALETTES = {
                   gold=rgb(206, 186, 226), gold_d=rgb(62, 54, 108), cloth=rgb(176, 44, 44), cloth_d=rgb(110, 22, 26), leather=rgb(92, 84, 124),
                   leather_d=rgb(36, 32, 58), wood=rgb(110, 90, 80), wood_d=rgb(50, 40, 40), steel=rgb(120, 214, 255), steel_d=rgb(40, 110, 220)),
 }
+# the Obsidian Sanctum's three of the twilight flight, the Ruby Sanctum's Saviana, Vyragosa of the blue
+PALETTES['twilight'] = dict(PALETTES['blue'], main=rgb(52, 34, 138), light=rgb(94, 72, 200), dark=rgb(18, 10, 58), belly=rgb(98, 112, 206), belly_d=rgb(48, 48, 130), mem=rgb(108, 58, 214), mem_l=rgb(92, 124, 255), mem_d=rgb(38, 18, 104), horn=rgb(158, 146, 196), horn_d=rgb(50, 38, 96), spike=rgb(120, 104, 232), spike_d=rgb(34, 22, 96), paw=rgb(104, 104, 190))
+PALETTES['saviana'] = dict(PALETTES['black'], main=rgb(60, 26, 22), light=rgb(150, 66, 34), dark=rgb(22, 10, 12), belly=rgb(240, 160, 74), mem=rgb(226, 78, 26), mem_l=rgb(244, 118, 46), mem_d=rgb(86, 22, 12), paw=rgb(228, 126, 66))
+PALETTES['green'] = dict(PALETTES['blue'], main=rgb(42, 132, 66), light=rgb(104, 190, 92), dark=rgb(14, 54, 38), belly=rgb(230, 178, 84), belly_d=rgb(150, 98, 40), mem=rgb(206, 178, 82), mem_l=rgb(240, 216, 130), mem_d=rgb(70, 96, 36), horn=rgb(216, 196, 150), horn_d=rgb(92, 76, 44), spike=rgb(232, 170, 74), spike_d=rgb(110, 74, 26), paw=rgb(196, 170, 70))
+PALETTES['emberstrife'] = dict(PALETTES['black'], main=rgb(40, 20, 20), light=rgb(112, 44, 30), dark=rgb(14, 8, 10), belly=rgb(226, 148, 72), belly_d=rgb(120, 56, 26), mem=rgb(238, 92, 24), mem_l=rgb(255, 150, 58), mem_d=rgb(96, 24, 10), paw=rgb(190, 104, 48))
+PALETTES['vyragosa'] = dict(PALETTES['blue'], main=rgb(24, 122, 142), light=rgb(92, 204, 206), dark=rgb(8, 44, 62), belly=rgb(240, 228, 190), belly_d=rgb(150, 140, 110), mem=rgb(232, 216, 170), mem_l=rgb(255, 246, 216), mem_d=rgb(70, 110, 116), spike=rgb(160, 236, 230), spike_d=rgb(14, 70, 84), paw=rgb(150, 206, 200))
+import dragonshape as S
+OLD_P, OLD_F = P, F      # (frostwyrm.py's bones are strung on these)
+P, F, _A = S.drake()
 if VARIANT == 'nether':       # the crest: horns fanned up and back off the skull, tall blades down the neck and shoulders
     F['horns'] = [((0.06, 0.07, 0.19), (-0.62, 0.12, 0.95), 0.085, (0.1, 0, 0.1)), ((0.0, 0.15, 0.14), (-0.85, 0.34, 0.62), 0.07, (0, 0, 0.1)), ((-0.02, 0.2, 0.04), (-0.8, 0.5, 0.2), 0.055, None),
                   ((0.02, 0.21, -0.06), (-0.5, 0.42, -0.2), 0.045, None), ((0.85, 0.0, 0.12), (0.05, 0.0, 0.26), 0.045, None)]
@@ -93,7 +102,10 @@ if VARIANT == 'nazan':
     F['horns'] = [((-0.02, 0.2, 0.04), (-0.8, 0.5, 0.2), 0.055, None), ((0.02, 0.21, -0.06), (-0.5, 0.42, -0.2), 0.045, None)]
     F['spikes'] = [(0.2 + 0.034 * i, 0.1, 0.05) for i in range(9)]; F['club'] = [(0.02, 0.75, 0.09, (-60, 0, 60, 180))]
 EYES = {'infinite': (0.75, 1.0, 0.95), 'nazan': (0.4, 0.85, 1.0), 'red': (1.0, 0.82, 0.18), 'black': (1.0, 0.55, 0.08), 'blue': (0.55, 0.95, 1.0), 'nether': (0.8, 1.0, 1.0)}
-A = dict(size=1.0, wing_spread=0, wing_fold=0.12, wing_sweep=0, run_flap=30, jaw_open=35, bite_flare=15, death_drop=0.5)
+A = _A
+for c_ in PALETTES.values(): c_.setdefault('gold', c_['belly']); c_.setdefault('gold_d', c_['belly_d']); c_.setdefault('paw', c_['light'] * 0.5 + c_['belly'] * 0.5); c_.setdefault('cloth', c_['paw']); c_.setdefault('cloth_d', c_['dark']); [c_.setdefault(k, c_['horn']) for k in ('leather', 'wood', 'steel')]; [c_.setdefault(k, c_['horn_d']) for k in ('leather_d', 'wood_d', 'steel_d')]
+OLD_A = dict(size=1.0, wing_spread=0, wing_fold=0.12, wing_sweep=0, run_flap=30, jaw_open=35, bite_flare=15, death_drop=0.5)
+def drake_parts(P): return standard_parts(P, F) + [(S.folds(P, 5, (0.27, 0.2)), True, 0)] + ([(S.cone_club(P, F), False, 0)] if not F['club'] else [])
 
 def nazan_parts(P):
     """Nazan's plate and his rider, on the drake's own parts."""
@@ -128,5 +140,5 @@ def nazan_parts(P):
 
 if __name__ == '__main__':
   name = 'Drake' if VARIANT == 'red' else f'Drake_{VARIANT}'
-  build(name, P, PALETTES[VARIANT], A, nazan_parts if VARIANT == 'nazan' else lambda P: standard_parts(P, F), OUT, opts=dict(plates=34, belly_from=0.42, belly_to=0.84),
+  build(name, P, PALETTES[VARIANT], A, nazan_parts if VARIANT == 'nazan' else drake_parts, OUT, opts=dict(plates=34, belly_from=0.46, belly_to=0.98, belly_w=(0.54, 0.64), coats={k: PALETTES[k] for k in ('black', 'blue', 'infinite', 'twilight', 'saviana', 'emberstrife', 'vyragosa')} if VARIANT == 'red' else None),
         eye_colour=EYES[VARIANT])
