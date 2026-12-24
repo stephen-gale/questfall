@@ -51,20 +51,12 @@ def trunk(m, bl): [bl(m.HP.lerp(m.CH, t), r, 1.15, 0.85, 1) for t, r in ((0.1, 0
 
 @form
 def auchenai():
-    m = stand('draenei', 'Auchenai'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Auchenai', 'knight', 'draenei'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.28, at=(0, -0.06, 0.16), brow=0.7, jaw=1.25, eye=(0.026, 0.01, 0.014), nose=1.15); hp = m.hp
-    # the brow's plate, rising to two horns; feelers with their rings; long ears
-    m.ball(hp(0, -0.06, 0.115), (0.158, 0.13, 0.12), BONE, 'head', rot((1, 0, 0), 0.35), 0.5); [tg(hp(0.03 * k, -0.17 + 0.02 * abs(k), 0.09), (0.15 * k, 0.35, 1), 0.17, 0.028, BONE, bend=V((0, 1, 0.3)), bendk=0.6, rings=5) for k in (-1, 0, 1)]
     for s, x in SIDES:
-        tg(hp(0.075 * s, -0.08, 0.13), (0.9 * s, 0.05, 0.6), 0.36, 0.08, BONE, bend=V((-0.3 * s, 0.1, 1)), bendk=1.0, rings=8, flat=0.55, profile=lambda t: 1 - t ** 1.6); tg(hp(0.13 * s, 0.0, 0.02), (1 * s, 0.45, 0.35), 0.24, 0.045, HEAD, flat=0.4, profile=lambda t: 0.8 + 0.8 * t - 1.6 * t ** 2)
-        for i, (dx, dy, L) in enumerate(((0.05, -0.13, 0.42), (0.1, -0.09, 0.34))):
-            p = hp(dx * s, dy, -0.12); d = V((0.1 * s, -0.32, -1)).normalized(); tg(p, d, L, 0.034, HEAD, bend=V((0.1 * s, 0.4, -1)), bendk=0.5, rings=8, profile=lambda t: 1 - 0.55 * t); ring(m.bits, p + d * L * 0.42, d, 0.03, 0.04, 0.014, METAL, 'head', sides=9)
-        for k in range(3): tg(hp((0.06 + 0.035 * k) * s, -0.1 + 0.05 * k, -0.13 + 0.03 * k), (0.25 * s, -0.25, -1), 0.24, 0.05, HAIR, part=m.hair, flat=0.6, rings=5)
-        tg(hp(0.03 * s, 0.06, 0.13), (0.3 * s, 1, 0.1), 0.38, 0.08, HAIR, part=m.hair, bend=V((0, 0, -1)), bendk=1.7, **fit(0, 0))
         m.cuff(f'lowerarm.{x}', 0.3, 0.98, 0.022, 0.03, LEATHER, th=0.03); [ring(m.bits, *m.on(f'lowerarm.{x}', t)[:2], m.on(f'lowerarm.{x}', t)[2] + 0.018, 0.03, 0.022, METAL, f'lowerarm.{x}') for t in (0.32, 0.95)]
     m.skirt(HP.z + 0.22, 0.1, 0.27, 0.4, CLOTH, wave=0.03, folds=8, legs=0.75, ry=0.92); m.belt(0.2, 0.2, WING, th=0.03); m.belt(0.31, 0.035, METAL, th=0.045); m.belt(0.09, 0.035, METAL, th=0.045)
-    a = K.hit(m.btree, V((0, 3, HP.z + 0.05)), V((0, -1, 0)))[0]; a and tg(a + V((0, 0.02, -0.02)), (0, 0.8, -1), 0.85, 0.085, HEAD, 'hips', bend=V((0, 0.8, 0.1)), bendk=0.8, rings=9)
-    hooves(m, 1.15); hl = m.staff(-0.2, 0.42, 0.027, LEATHER)
+    hl = m.staff(-0.2, 0.42, 0.027, LEATHER)
     blocks(m, 'hand.r', [(hl(0, 0.55, 0), (0.13, 0.13, 0.13), (0.8, 0.0, 0.0))], GLOW)
     for k in range(4): a = math.tau * k / 4; q = hl(0.1 * math.cos(a), 0.55, 0.1 * math.sin(a)); tg(q, q - hl(0, 0.55, 0), 0.1, 0.06, METAL, 'hand.r', sides=4, rings=3)
     ring(m.bits, hl(0, 0.42, 0), hl(0, 1, 0) - hl(0, 0, 0), 0.04, 0.05, 0.03, METAL, 'hand.r'); tg(hl(0, 0.64, 0), hl(0, 1, 0) - hl(0, 0, 0), 0.13, 0.05, METAL, 'hand.r', rings=4)
@@ -81,20 +73,13 @@ def auchenai():
 
 @form
 def auchenaipriest():
-    m = Man(KK, OUT, 'Auchenaipriest', leg=2.3, sh=0.2, arm=1.2, w=0.76, ak=0.62, lk=0.36, hk=0.75, fk=0.85, waist=0.95, toes=0, female=True, more=trunk, bend={'spine': 2, 'chest': 4, 'head': -4}, body_ratio=0.1); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Auchenaipriest', 'mage', 'draenei'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.12, female=True, brow=0.4, jaw=0.75); hp = m.hp
-    m.ball(hp(0, 0.045, 0.075), (0.15, 0.165, 0.155), HAIR, 'head', g=0.3, seg=16, rings=10)
     for s, x in SIDES:
-        # ram's horns: up off the temples, round and back to the cheeks
-        pts = [hp(*p) for p in ((0.085 * s, -0.05, 0.15), (0.16 * s, -0.03, 0.22), (0.24 * s, 0.05, 0.2), (0.27 * s, 0.09, 0.08), (0.24 * s, 0.03, -0.02), (0.22 * s, -0.05, -0.02))]; n = 14; P = [curve_(pts, i / (n - 1)) for i in range(n)]
-        pipe(m, P, lambda t: 0.046 * (1 - 0.8 * t) + 0.006, BONE, 'head')
-        tg(hp(0.115 * s, 0.0, 0.02), (1 * s, 0.4, 0.3), 0.2, 0.036, HEAD, flat=0.4); [tg(hp(0.1 * s, 0.02 + 0.03 * i, -0.06), (0.1 * s, -0.1 + 0.1 * i, -1), 0.3, 0.022, HEAD, rings=7, profile=lambda t: 1 - 0.5 * t) for i in range(2)]
         m.cuff(f'upperarm.{x}', 0.25, 1.0, 0.03, 0.045, CLOTH); m.cuff(f'lowerarm.{x}', 0.0, 0.95, 0.035, 0.12, CLOTH, sides=15); c, d, r = m.on(f'lowerarm.{x}', 0.92); ring(m.bits, c, d, r + 0.1, 0.045, 0.025, METAL, f'lowerarm.{x}', sides=15)
         m.shell(s, x, (0.02, 0, 0.03), (0.13, 0.15, 0.08), CLOTH, 0.35, 0.7); ring(m.bits, bh(f'upperarm.{x}') + V((0.07 * s, 0, 0.0)), V((1 * s, 0, 0.4)), 0.12, 0.03, 0.02, METAL, f'upperarm.{x}')
-    for k in range(9): a = 0.8 + (math.tau - 1.6) * k / 8; tg(hp(0.12 * math.sin(a), 0.06 - 0.06 * math.cos(a), 0.05), (0.15 * math.sin(a), 0.5, -0.7), 0.34, 0.055, HAIR, part=m.hair, bend=V((0, 0, -1)), bendk=1.2, **fit(0, 0))
     for k in range(9): a = 0.9 + (math.tau - 1.8) * k / 8; tg(HD + V((0.11 * math.sin(a), -0.11 * math.cos(a) + 0.02, -0.02)), (0.5 * math.sin(a), -0.5 * math.cos(a), 1), 0.17, 0.065, CLOTH, 'chest', flat=0.3, rings=5, profile=lambda t: 1 - t ** 3)
     m.skirt(HP.z + 0.14, 0.07, 0.2, 0.44, CLOTH, wave=0.045, folds=9, legs=0.75, ry=0.95); m.belt(0.16, 0.07, METAL)
-    a = K.hit(m.btree, V((0, 3, HP.z + 0.05)), V((0, -1, 0)))[0]; a and tg(a + V((0, 0.03, -0.25)), (0, 0.8, -1), 0.5, 0.04, HEAD, 'hips', bend=V((0, 0.8, 0.1)), bendk=0.8, rings=7); hooves(m, 0.85)
     hl = m.staff(-0.8, 0.85, 0.022, LEATHER); d = hl(0, 1, 0) - hl(0, 0, 0); ring(m.bits, hl(0, 0.84, 0), d, 0.02, 0.08, 0.04, METAL, 'hand.r'); tg(hl(0, 0.86, 0), d, 0.52, 0.09, GLOW, 'hand.r', sides=5, rings=5, profile=lambda t: (0.45 + 1.6 * t) if t < 0.35 else (1.0 - (t - 0.35) / 0.66)); [tg(hl(0.03 * math.cos(q), 0.88, 0.03 * math.sin(q)), d + (hl(math.cos(q), 0, math.sin(q)) - hl(0, 0, 0)) * 0.7, 0.18, 0.03, METAL, 'hand.r', bend=d, bendk=1.2) for q in (0, 1.57, 3.14, 4.71)]
     h = bt('hand.l') + V((0.08, 0, 0.02)); m.ball(h, 0.075, SHADE, 'hand.l', g=0.0); [tg(h, (0.5 + math.cos(q), 0.3 * math.sin(3 * q), math.sin(q)), 0.22, 0.045, SHADE, 'hand.l', rings=5, bend=V((math.sin(q), 0, -math.cos(q))), bendk=1.6) for q in np.linspace(0, math.tau, 8)[:-1]]
     SK = (rgb(40, 64, 128), rgb(96, 132, 206), rgb(168, 200, 246))

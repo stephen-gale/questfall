@@ -8,7 +8,9 @@
  *  the test names everyone to be built again (scripts/kin.mjs). */
 export const WEARS: Record<string, string[]> = {
   knight: ['arugal', 'bandit', 'banditmage', 'buccaneer', 'caliph', 'crusader', 'cultzealot', 'doane', 'durnholde', 'footpad', 'herod', 'inquisitor', 'lichking', 'naxcult', 'nothh', 'phantomman', 'razuvius', 'romullo', 'shadearan', 'thredd', 'trialknight', 'vancleeve', 'woodbandit'],
+  knight_bloodelf: ['bloodelf', 'bloodknight', 'champpaladin', 'demonhunter', 'gathios', 'kaelthas', 'leotheras', 'pathaleon', 'sanguinar', 'tactician', 'telonicus', 'thaladred', 'valanar', 'veras', 'zerevor'],
   knight_deathless: ['gravewarden', 'deathknight', 'deathstalker', 'duskdoomsayer', 'gandling', 'heigann', 'helculer', 'marwyn', 'moroess', 'nathanos', 'plaguebrewer', 'putricide', 'teron'],
+  knight_draenei: ['auchenai', 'maladaar'],
   knight_dwarf: ['firebinder', 'irondwarf', 'ironguard', 'ironrunner', 'sjonnir', 'thaurisson'],
   knight_gnome: ['gnome', 'plaguegnome', 'sparkwright'],
   knight_nightelf: ['tortheldrim'],
@@ -16,7 +18,9 @@ export const WEARS: Record<string, string[]> = {
   knight_tauren: ['naxxcaptain', 'champwarrior', 'tauren', 'taurencaster'],
   knight_troll: ['akilzon', 'champrogue', 'drakkari', 'drakkarioracle', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'galdarah', 'halazzi', 'icetroll', 'icetrollhexer', 'janalai', 'jindoo', 'malacrass', 'mosscannibal', 'mossflayer', 'nalorakk', 'sandtroll', 'troll', 'trollaxe', 'trollhexer', 'ukorz', 'zuljin'],
   mage: ['magus', 'argentpriest', 'cultadherent', 'faerlinna', 'julianne', 'necromancer', 'oldcrone', 'shadowmage', 'whitemane'],
+  mage_bloodelf: ['bloodelfcaster', 'capernian', 'darkmage', 'malande', 'solarian'],
   mage_deathless: ['champpriest'],
+  mage_draenei: ['auchenaipriest'],
   mage_nightelf: ['nightelfdruid'],
   mage_orc: ['hellchanneler', 'hellwarder', 'pactwarlock'],
   mage_troll: ['sandtrollhexer', 'arlokk', 'hexx', 'witheredmistress'],
@@ -30,10 +34,7 @@ export const RIDES: Record<string, string> = { zelliek: 'knight', rivendair: 'kn
 /** Everyone on the standard body of a kind that players can't be (scripts/blender/kinds.py builds the two-legged ones). */
 export const KIN: Record<string, string[]> = {
   arakkoa: ['arakkoamage', 'ikiss'],
-  auchenai: ['maladaar'],
   amnennar: ['araj'],
-  bloodelf: ['bloodknight', 'champpaladin', 'demonhunter', 'gathios', 'kaelthas', 'leotheras', 'pathaleon', 'sanguinar', 'tactician', 'telonicus', 'thaladred', 'valanar', 'veras', 'zerevor'],
-  bloodelfcaster: ['capernian', 'darkmage', 'malande', 'solarian'],
   broken: ['akama', 'brokenseer'],
   centaur: ['kromzer'],
   corehound: ['chromaggos', 'magmadarr'],
