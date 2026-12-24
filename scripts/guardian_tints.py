@@ -125,7 +125,7 @@ COATS = {
     'bloodelfcaster_novice': ('bloodelfcaster', [(dict(hue=(340, 25), sat=(.45, 1)), ['1c0c3c', '4c2c84', '8c6cc4'], 1.1), (dict(hue=(28, 60), sat=(.4, 1)), ['5c1c0c', 'b84c28', 'f09c60'], 1)]),
     'bloodelfcaster_scryer': ('bloodelfcaster', [(dict(hue=(340, 25), sat=(.45, 1)), ['141c40', '38488c', '8ca0dc'], 1.1), (dict(hue=(28, 60), sat=(.4, 1)), ['3c2c5c', '9080c0', 'e8dcff'], 1)]),
     'dragonhawk_phoenix': ('dragonhawk', [(dict(hue=(170, 262), sat=(.2, 1)), ['7c0414', 'e8242c', 'ff7c50', 'ffd0a0'], 1), (dict(hue=(263, 345), sat=(.2, 1)), ['3c0410', 'a01c30', 'f05c70'], 1)]),
-    'ghoul_hyjal': ('ghoul', [(dict(hue=(100, 190), sat=(.05, .5)), ['2c3438', '8ca4a4', 'dce8e0'], 1.1), (dict(hue=(340, 20), sat=(.5, 1)), ['3c0418', 'a01848', 'd84878'], 1)]),
+    'ghoul_hyjal': ('ghoul', [(dict(hue=(33, 200), sat=(0, .35)), ['2c3438', '8ca4a4', 'dce8e0'], 1.1), (dict(hue=(340, 20), sat=(.5, 1)), ['3c0418', 'a01848', 'd84878'], 1)]),
     'necromancer_shadowy': ('necromancer', [(dict(hue=(20, 45), sat=(.5, 1)), ['3c0404', 'b01814', 'f05038'], 1.5), (dict(hue=(46, 62), sat=(.3, 1)), ['3c1470', '7c40c8', 'c090ff'], 1)]),
     # Karazhan, Gruul's Lair: the two-headed council, the brutes, the tower's hounds, bats, spiders, drakes and the skeletal horses of its stables.
     'gruull': ('grulloc', [(dict(hue=(15, 50), sat=(.4, 1), val=(.2, 1)), ['3c0806', 'a02418', 'd84c34', 'f8a07c'], 1), (dict(hue=(230, 345), sat=(.05, 1)), ['0c0606', '30201c', '5c4034', '8c6850'], 1.5), (dict(hue=(345, 15), sat=(.3, 1)), ['140808', '3c2018', '6c4030', '9c6c50'], 1.3)]),
@@ -356,9 +356,9 @@ COATS = {
     'ursoc': ('bear', [(dict(hue=(8, 45), sat=(.2, 1)), ['1c0606', '5c1a14', '943428', 'c0644c'], 1.15)]),
     # Drakuru: teal skin, brown plate, an orange crest.
     'drakuru': ('mossflayer', [
-        (dict(hue=(8, 24), sat=(.55, 1), val=(.35, 1)), ['7a2008', 'd85c1c', 'ffa04c'], 1.3),
-        (dict(hue=(60, 130), sat=(.3, 1)), ['3c1c0c', '7c4424', 'b07848'], 1),
-        (dict(hue=(25, 59), sat=(.08, .5), val=(.2, .85)), ['04201e', '125048', '2c8878', '6cc0a8'], 1.1)]),
+        (dict(hue=(36, 56), sat=(0, .135), val=(.5, 1)), ['7a2008', 'd85c1c', 'ffa04c'], 1.3),
+        (dict(hue=(340, 34), sat=(.12, 1)), ['3c1c0c', '7c4424', 'b07848'], 1),
+        (dict(hue=(35, 130), sat=(.1, 1), val=(.1, 1)), ['04201e', '125048', '2c8878', '6cc0a8'], 1.1)]),
     # King Krush: leaf green, dark-striped, a pale belly.
     'krush': ('trex', [
         (dict(hue=(345, 28), sat=(.5, 1), val=(.3, 1)), ['0c2004', '2c5c0c', '62981c', 'a4cc3c'], .95),

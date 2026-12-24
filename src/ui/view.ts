@@ -537,7 +537,7 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType>, Ways> = {
   snake: { idle: 'Adder_Idle', run: 'Adder_Slither', hurt: 'Adder_Hit', stun: 'Adder_Hit', death: 'Adder_Death', runScale: 0.8 },
   serpent: { idle: 'Serpent_Idle', run: 'Serpent_Slither', hurt: 'Serpent_Hit', stun: 'Serpent_Hit', death: 'Serpent_Death', runScale: 0.8 },
   frog: { idle: 'Frog_Idle', run: 'Frog_Jump', hurt: 'Frog_Jump', stun: 'Frog_Idle', death: 'Frog_Death', runScale: 0.8 },
-  zombie: { idle: 'Idle', run: 'Walking_D_Skeletons', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
+  zombie: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   bandit: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   woodbandit: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   footpad: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },

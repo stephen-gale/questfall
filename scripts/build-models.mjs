@@ -740,10 +740,10 @@ const MODELS = {
     .map(([k, idle, hit]) => [k, { src: `${process.env.MOBS ?? 'mobs'}/dragonspawn/${k}.glb`, clips: [idle, 'Running_A', hit, 'Hit_A', 'Death_A'], tints: ['red', 'blue', 'black'].map(f => `${k}-${f}`) }])),
   // The Highbough Wilds' gnolls: KayKit's Barbarian rebuilt in Blender with a hyena's head, a mane and a hump, hunched
   // (scripts/blender/gnoll.py); the Spirithowler and Mauler built on him (gnoll_mystic.py, gnoll_brute.py).
-  // The Highbough Wilds' orc warbands (scripts/blender/orc.py and orc_caster.py): the Orc Grunt (axe and shield) and the Orc
+  // The Highbough Wilds' orc warbands (scripts/blender/oldkin.py): the Orc Grunt (axe and shield) and the Orc
   // Doomcaller (the warlock: robe, skull staff, shadow bolts).
   orc: { src: mob('orc'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
-  orccaster: { src: mob('orc_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  orccaster: { src: mob('orccaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // Moonwood's night elves: KayKit's Rogue (the Nightwood Sentinel) and hooded Rogue (the Nightwood Druid) rebuilt in Blender with
   // long ears, violet skin and their kit (scripts/blender/nightelf.py, nightelf_druid.py).
   nightelf: { src: mob('nightelf'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] },
@@ -780,18 +780,18 @@ const MODELS = {
   furbolg: { src: mob('furbolg'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   furbolgshaman: { src: mob('furbolgshaman'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The crypt's and the haunted woods' dead: the zombie (Mouldering Dead), KayKit's Barbarian with the Knight's bare head,
-  // rotted, and the Skeletons pack's shamble (scripts/blender/zombie.py); the ghoul (Gravegnaw Ghoul), the Barbarian
-  // rebuilt gaunt and hunched with a head of his own, an underbite, long claws (scripts/blender/ghoul.py).
-  zombie: { src: mob('zombie'), clips: ['Idle', 'Walking_D_Skeletons', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  // rotted, and the Skeletons pack's shamble (scripts/blender/oldkin.py); the ghoul (Gravegnaw Ghoul), the Barbarian
+  // rebuilt gaunt and hunched with a head of his own, an underbite, long claws (scripts/blender/oldkin.py).
+  zombie: { src: mob('zombie'), clips: ['Idle', 'Walking_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The abominations (scripts/blender/abomination.py, both from one build): the Gutstitch Butcher (cleaver, hook, a third
   // arm) and the Gutstitch Spewer (bile).
-  // The Mossrot Shambler (scripts/blender/mossflayer.py on the troll's build): a risen troll of the Mossrot tribe.
+  // The Mossrot Shambler (scripts/blender/oldtrolls.py): a risen troll of the Mossrot tribe.
   mossflayer: { src: mob('mossflayer'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   abomination: { src: mob('abomination'), clips: ['Idle', 'Walking_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   abomspewer: { src: `${process.env.MOBS ?? 'mobs'}/abomination/abomspewer.glb`, clips: ['Idle', 'Walking_A', 'Throw', 'Hit_A', 'Death_A'] },
   ghoul: { src: mob('ghoul'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   // The snowfields' leper gnomes: KayKit's Barbarian rebuilt in Blender, small and sickly green, with goggles, huge
-  // ears and a spanner (scripts/blender/gnome.py); the Sparkwright built on him (gnome_caster.py).
+  // ears and a spanner (scripts/blender/oldkin.py); the Sparkwright built on him.
   gnome: { src: mob('gnome'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   sparkwright: { src: mob('sparkwright'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   radguard: { src: mob('radguard'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] }, // (the radguard: gnome_defender.py)
@@ -844,9 +844,9 @@ const MODELS = {
   drakonid: { src: mob('drakonid'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The drakonids' caster, the same script with `caster`: a hood, a tabard and a staff with a burning orb.
   drakonidcaster: { src: mob('drakonidcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
-  // The Embervein dwarves (scripts/blender/dwarf.py on KayKit's Barbarian, and dwarf_caster.py on its .blend).
-  ironguard: { src: `${process.env.MOBS ?? 'mobs'}/dwarf/ironguard.glb`, clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
-  firebinder: { src: `${process.env.MOBS ?? 'mobs'}/dwarf/firebinder.glb`, clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // The Embervein dwarves (scripts/blender/oldkin.py).
+  ironguard: { src: mob('ironguard'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  firebinder: { src: mob('firebinder'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   harpy: { src: mob('harpy'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The pirate cove's naga: KayKit's Knight rebuilt in Blender on a serpent's tail, with fins, shell pauldrons and a
   // trident (scripts/blender/naga.py); the tail sways on bones of its own, keyed into these clips.
@@ -884,16 +884,25 @@ const MODELS = {
   // run on naga.blend); its orbs glow (a material whose name ends _glow).
   // The harpies' casters: the Harpy in storm violet with a crown of plumes and glowing sparks (scripts/blender/harpy_caster.py,
   // run on harpy.blend; the sparks and charm a material whose name ends _glow).
-  // The trolls: KayKit's Barbarian rig and clips, lanky and hunched, a troll's head of their own (scripts/blender/troll.py,
+  // The trolls: KayKit's Barbarian rig and clips, lanky and hunched, a troll's head of their own (scripts/blender/oldtrolls.py,
   // which writes all three roles from one body): the headhunter with a spear, the axe thrower, the witch doctor with a
   // mask and a staff whose charm glows. One atlas for all three; the forest and sand tribes' atlases are written beside
   // the models as webp and swapped in by the game (TINTS in src/ui/models.ts).
-  troll: { src: mob('troll'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Stab', 'Hit_A', 'Death_A'], tints: ['troll-forest', 'troll-sand', 'troll-moss', 'troll-ice'] },
-  trollaxe: { src: `${process.env.MOBS ?? 'mobs'}/troll/trollaxe.glb`, clips: ['Idle', 'Running_A', 'Throw', 'Hit_A', 'Death_A'] },
+  troll: { src: mob('troll'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  trollaxe: { src: mob('trollaxe'), clips: ['Idle', 'Running_A', 'Throw', 'Hit_A', 'Death_A'] },
   // The ogres (scripts/blender/ogre.py, both from one build): the Bruiser and the two-headed Twinmage.
   ogre: { src: mob('ogre'), clips: ['Idle', 'Walking_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   ogremage: { src: `${process.env.MOBS ?? 'mobs'}/ogre/ogremage.glb`, clips: ['Idle', 'Walking_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
-  trollhexer: { src: `${process.env.MOBS ?? 'mobs'}/troll/trollhexer.glb`, clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  trollhexer: { src: mob('trollhexer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // Each tribe a people of its own (scripts/blender/oldtrolls.py): forest, sand, ice and the risen woods' cannibals.
+  foresttroll: { src: mob('foresttroll'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  foresttrollaxe: { src: mob('foresttrollaxe'), clips: ['Idle', 'Running_A', 'Throw', 'Hit_A', 'Death_A'] },
+  foresttrollhexer: { src: mob('foresttrollhexer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  sandtroll: { src: mob('sandtroll'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  sandtrollhexer: { src: mob('sandtrollhexer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  icetroll: { src: mob('icetroll'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  icetrollhexer: { src: mob('icetrollhexer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  mosscannibal: { src: mob('mosscannibal'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   harpycaster: { src: mob('harpycaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   nagacaster: { src: mob('nagacaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The jungle's dinosaurs. They come out of FBX2glTF part metal and near black: matte, and coloured afresh by their

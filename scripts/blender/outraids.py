@@ -77,7 +77,7 @@ def malchezaar():
 
 def orcface(m, k=1.2, at=(0, -0.08, 0.18), female=False, brow=1.0):
     """An orc's head: a sloped brow, a flat nose, a great jaw with tusks standing up from it, long ears."""
-    j = 0.8 if female else 1.15
+    j = 0.8 if female is True else 1.15
     def sculpt(hb):
         hb(0, 0.03, 0.06, 0.13, 0.95, 1.05, 1.0); hb(0, -0.05, -0.03, 0.105, 1.05, 0.95, 1.0); hb(0, -0.115, 0.055, 0.04, 2.2, 0.8, 0.6 * brow); hb(0, -0.15, -0.01, 0.028, 1.3, 1, 1.0); hb(0, -0.09, -0.105, 0.075, 1.3 * j, 1.05, 0.75)
         for s in (1, -1): hb(0.052 * s, -0.14, 0.02, 0.026, 1.15, 0.8, 0.7, neg=True); hb(0.085 * s, -0.07, -0.02, 0.04)

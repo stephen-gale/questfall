@@ -82,7 +82,7 @@ export const KODO_COATS = ['kodo', 'kodo_ochre', 'kodo_slate', 'kodo_seafoam', '
 type KodoCoat = 'kodo_ochre' | 'kodo_slate' | 'kodo_seafoam' | 'kodo_violet' | 'kodo_umber';
 type TrollKey = 'icetroll' | 'icetrollhexer' | 'troll' | 'trollaxe' | 'trollhexer' | 'foresttroll' | 'foresttrollaxe' | 'foresttrollhexer' | 'sandtroll' | 'sandtrollhexer' | 'mosscannibal';
 /** Models that are another model in other colours: its GLB, its atlas swapped for models/<tex>.webp (painted on the
- *  same layout: scripts/blender/troll.py writes them, scripts/build-models.mjs converts them). */
+ *  same layout: its builder writes them, scripts/build-models.mjs converts them). */
 /** The mounts (scripts/blender/mounts.py): a model a kind, its other coats the same with its atlas swapped. Fetched only
  *  when one's ridden or looked at (src/ui/mounts.ts), never with the rest. */
 const MOUNT_COATS = {
@@ -144,14 +144,10 @@ const TINTS: Partial<Record<ModelKey, { from: ModelKey; tex: string; ghost?: boo
   plaguebear: { from: 'bear', tex: 'bear-plagued' }, // (the haunted woods' Blightfur Grizzly: the grizzly sickly mauve, sores, gashes)
   plagueboar: { from: 'boar', tex: 'boar-plagued' }, // (the haunted woods' Blightback Swine: the boar corpse-grey, ribs bare, sores)
   panther: { from: 'tiger', tex: 'panther' }, // (the jungle's Duskclaw Panther: the big cat in its panther coat)
-  foresttroll: { from: 'troll', tex: 'troll-forest' }, foresttrollaxe: { from: 'trollaxe', tex: 'troll-forest' }, foresttrollhexer: { from: 'trollhexer', tex: 'troll-forest' },
   kodo_ochre: { from: 'kodo', tex: 'kodo-ochre' }, kodo_slate: { from: 'kodo', tex: 'kodo-slate' }, kodo_seafoam: { from: 'kodo', tex: 'kodo-seafoam' }, kodo_violet: { from: 'kodo', tex: 'kodo-violet' }, kodo_umber: { from: 'kodo', tex: 'kodo-umber' },
   canyonwolf: { from: 'wolf', tex: 'wolf-canyon' }, // (the red canyons' Canyon Wolf: the Timber Wolf in light brown)
   silvermane: { from: 'wolf', tex: 'wolf-silvermane' }, // (the Hinterlands' Silvermane Wolf, in the plains' highlands for now: the Timber Wolf in silver-white)
   velociraptor: { from: 'raptor', tex: 'raptor-jungle' }, // (the jungle's: the raptor in green, rust stripes)
-  mosscannibal: { from: 'trollhexer', tex: 'troll-moss' }, // (the haunted woods' Mossrot Cannibal: the witch doctor yellow-green, crimson crest, rust cloth)
-  sandtroll: { from: 'troll', tex: 'troll-sand' }, sandtrollhexer: { from: 'trollhexer', tex: 'troll-sand' },
-  icetroll: { from: 'troll', tex: 'troll-ice' }, icetrollhexer: { from: 'trollhexer', tex: 'troll-ice' }, // (Winterspring Vale's Icetusk tribe: the trolls in deep cobalt, navy crests, plum cloth, frost-white trim)
   tarooze: { from: 'ooze', tex: 'ooze-tar' }, // (the swamp's Tar Ooze: the Bog Ooze black, banded silver)
   nightwing: { from: 'bat', tex: 'bat-pallid' }, // (the cave's Pallid Nightwings: the bat in ash grey and pale pink, drawn bigger)
   roc: { from: 'vulture', tex: 'vulture-roc' },
@@ -245,7 +241,7 @@ export function loadFolk(_base: string, keys: FolkKey[]): Promise<void> {
 
 /** Less chunky than the packs' own proportions: smaller heads, and bodies a little taller and slimmer. */
 export const PROPORTIONS = { head: 0.65, tall: 1.06, slim: 0.9 };
-const CHARACTERS: ModelKey[] = ['hexx', 'helculer', 'thaurisson', 'tortheldrim', 'gathilzog', 'nekrosk', 'thredd', 'caliph', 'nathanos', 'doane', 'whitemane', 'gandling', 'vancleeve', 'herod', 'arugal', 'magus', 'dreadlord', 'knight_dwarf', 'rogue_dwarf', 'mage_dwarf', 'knight_nightelf', 'rogue_nightelf', 'mage_nightelf', 'knight_deathless', 'rogue_deathless', 'mage_deathless', 'knight_orc', 'rogue_orc', 'mage_orc', 'knight_troll', 'rogue_troll', 'mage_troll', 'knight_gnome', 'rogue_gnome', 'mage_gnome', 'knight_tauren', 'rogue_tauren', 'mage_tauren', 'banshee', 'dryad', 'dryadthorn', 'satyr', 'satyrcaster', 'satyrrogue', 'succubus', 'gravewarden', 'knight', 'rogue', 'mage', 'harpy', 'harpycaster', 'nagacaster', 'zombie', 'centaur', 'nightelf', 'nightelfdruid', 'centaurcaster', 'centaurbrute']; // (the naga has a reptile's head of his own, not one to rescale; his caster, a siren, has the Rogue's)
+const CHARACTERS: ModelKey[] = ['hexx', 'helculer', 'thaurisson', 'tortheldrim', 'gathilzog', 'nekrosk', 'thredd', 'caliph', 'nathanos', 'doane', 'whitemane', 'gandling', 'vancleeve', 'herod', 'arugal', 'magus', 'dreadlord', 'knight_dwarf', 'rogue_dwarf', 'mage_dwarf', 'knight_nightelf', 'rogue_nightelf', 'mage_nightelf', 'knight_deathless', 'rogue_deathless', 'mage_deathless', 'knight_orc', 'rogue_orc', 'mage_orc', 'knight_troll', 'rogue_troll', 'mage_troll', 'knight_gnome', 'rogue_gnome', 'mage_gnome', 'knight_tauren', 'rogue_tauren', 'mage_tauren', 'banshee', 'dryad', 'dryadthorn', 'satyr', 'satyrcaster', 'satyrrogue', 'succubus', 'gravewarden', 'knight', 'rogue', 'mage', 'harpy', 'harpycaster', 'nagacaster', 'centaur', 'nightelf', 'nightelfdruid', 'centaurcaster', 'centaurbrute']; // (the naga has a reptile's head of his own, not one to rescale; his caster, a siren, has the Rogue's)
 
 /** Every model's GLB, loaded once (and its tinted copies made once their source and atlas are in). */
 const gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
