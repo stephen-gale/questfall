@@ -1,6 +1,6 @@
 // A Nether Rift's portal (Steve 2026-12-23: "like wow portals, not open doors with light", "eye catching enough to not be
 // missed"): a tall oval of swirling light with a burning white rim, as WoW's mages open, sparks drawn round it, its light
-// on everything near. Violet leads into a rift and on to its next floor, blue home; one you can't use yet is small and grey.
+// on everything near. Violet leads into a rift, blue home; one you can't use yet is small and grey.
 import * as THREE from 'three';
 import { moteMat, portalGroundMat, portalMat, portalTint, tint, type GlowMat } from './glow';
 

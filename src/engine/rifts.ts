@@ -1,7 +1,7 @@
-// Nether Rifts (Steve 2026-12-23): the end game at level 60. A rift is one zone after another, each a depth: you step out
-// among its mobs, fill the bar by killing them, the rift hidden near by breaks open, the zone's own guardian comes out of
-// it, and once he's down it takes you on to a different zone, for as long as you like (sim.ts runs it; the numbers are
-// RIFT in tuning.ts). This file finds where, in a zone, you step out and where the rift is.
+// Nether Rifts (Steve 2026-12-23, 2026-12-24): the end game at level 60. A rift is one dungeon (`isRift` in maps): you step
+// out among its mobs, fill the bar by killing enough of them, and the dungeon's own boss comes, its guardian; he's down,
+// and a portal takes you home (sim.ts runs it; the numbers are RIFT in tuning.ts). This file finds where in a dungeon you
+// step out.
 import { rand } from './rng';
 import type { SetTier } from './loot';
 import { inTown } from './town';
@@ -9,9 +9,8 @@ import { PASSIVE, PLAYER, RIFT, RIFT_LOOT, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { CELL, standable, type Zone } from './world';
 
-/** Where you step out in a zone and which way you face, and where its rift is. `slots`: the camps' packs within RIFT.reach
- *  m of walking. */
-export interface RiftSpot { at: Vec; face: number; gate: Vec; slots: number }
+/** Where you step out in a dungeon and which way you face. `slots`: the camps' packs within RIFT.reach m of walking. */
+export interface RiftSpot { at: Vec; face: number; slots: number }
 
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 const mid = (cx: number, cz: number): Vec => ({ x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL });
@@ -39,7 +38,7 @@ function walk(z: Zone, from: Vec, max: number): Map<string, number> {
 }
 
 /** Where a rift puts you in a zone, drawn from `seed`: the best of RIFT.tries places (more, till one has a bar's worth) for mobs to fight close by, clear of
- *  its camps and its settlement, with the rift RIFT.gate m of walking away on open ground. */
+ *  its camps and of the one at its way in. */
 export function riftSpot(z: Zone, seed: number): RiftSpot {
   let s = seed | 0; const r = () => { let v: number; [v, s] = rand(s); return v; };
   const camps = z.camps.filter(c => !c.boss && c.enemies.some(fightable));
@@ -58,19 +57,12 @@ export function riftSpot(z: Zone, seed: number): RiftSpot {
     const far = walk(z, at, RIFT.reach), near = camps.filter(c => far.has(cellOf(c).join(','))).map(c => ({ c, d: far.get(cellOf(c).join(','))! }));
     const slots = near.reduce((n, { c }) => n + c.enemies.filter(fightable).length, 0);
     if (best && slots <= best.slots) continue;
-    const spots = [...far].filter(([, d]) => d >= RIFT.gate[0] && d <= RIFT.gate[1]).map(([k]) => mid(...(k.split(',').map(Number) as [number, number]))).filter(p => outside(p));
-    const from = Math.floor(r() * spots.length), turned = [...spots.slice(from), ...spots.slice(0, from)];
-    // (Room for the biggest guardian to come out, clear of the camps; failing that, wherever he'd fit.)
-    const gate = turned.find(p => roomy(z, p, RIFT.room) && clear(p, RIFT.gateClear)) ?? turned.find(p => roomy(z, p, RIFT.room)) ?? turned.find(p => roomy(z, p, 1.6));
-    if (!gate) continue;
     // (Facing the nearest of them.)
-    const first = near.sort((a, b) => a.d - b.d)[0]?.c ?? gate;
-    best = { at, face: Math.atan2(first.x - at.x, first.z - at.z), gate, slots };
+    const first = near.sort((a, b) => a.d - b.d)[0]?.c ?? at;
+    best = { at, face: Math.atan2(first.x - at.x, first.z - at.z), slots };
   }
   if (best) return best;
-  // (Nowhere will do: by the flight master, the rift in the boss's lair.)
-  const lair = (z.lairs as Record<string, Vec | undefined>)[z.kind] ?? z.start;
-  return { at: { ...z.flight.land }, face: 0, gate: { ...lair }, slots: 0 };
+  return { at: { ...z.flight.land }, face: 0, slots: 0 }; // (nowhere will do: at its way in)
 }
 
 /** The set a rift this hard gives pieces of, and how often its guardian leaves one (RIFT_LOOT). */

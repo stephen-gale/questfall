@@ -5,6 +5,7 @@ import { type QuestId, killQuest, mods } from './talents';
 import type { } from './loot';
 import { ZONES, cellProps, collide, standable, zone, zoneSeed } from './world';
 import { CITY_NAME, SIDE_OUT, inTown } from './town';
+import { hasQuests } from './maps';
 import { GHOST, HEARTH, PASSIVE, ZONE_LEVEL, AWAKEN, CAMP, ENEMIES, MOUNT, MOUNT_LEVEL, PLAYER, SPREAD, type EnemyType } from './tuning';
 import type { Enemy, Giver, Input, State } from './types';
 import { newGame, idle, C3, CI, O, packed, arena, run, secs, land, sure, take, there, flyTo } from './testkit';
@@ -182,7 +183,9 @@ describe('the world', () => {
     expect(after[0].state).toBe('home');
     expect(after[0].hp).toBeGreaterThan(5);
     expect(after[1].state).toBe('idle');
-    s.player.pos = { x: g.x, z: g.z - 12 }; s.enemies[0].pos = { x: g.x, z: g.z - 14 };
+    // (Out through that gate, whichever side it's on.)
+    const l = Math.hypot(g.x - t.x, g.z - t.z), out = (m: number) => ({ x: g.x + (g.x - t.x) / l * m, z: g.z + (g.z - t.z) / l * m });
+    s.player.pos = out(12); s.enemies[0].pos = out(14); s.enemies[0].home = out(16); s.enemies[0].state = 'chase'; s.enemies.length = 1; // (its camp-mate, left in the town, would have the pair give up)
     expect(run(s, 30).s.enemies[0].state).not.toBe('home'); // (outside the walls it fights on)
   });
 
@@ -357,9 +360,9 @@ describe('zones', () => {
 
   it('the flight master flies you to any zone (only from beside him); you land by its own, its camps asleep, its name comes up; the Hearthstone (or a flight) brings you home', () => {
     const town = zoneSeed(5, 'town'), s = newGame(5, town, { level: 30 }); s.player.pos = { ...zone(s.worldSeed).flight.at, z: zone(s.worldSeed).flight.at.z + 12 };
-    expect(flights(s)).toHaveLength(ZONES.length); // (every zone, at any level: Steve 2026-12-20)
+    expect(flights(s)).toHaveLength(ZONES.filter(hasQuests).length); // (every zone, at any level: Steve 2026-12-20; the dungeons are rifts: 2026-12-24)
     expect(land(s, 'jungle').s.worldSeed).toBe(town); // (too far from him)
-    for (const k of ['jungle', 'cave', 'crypt'] as const) { // (the wild, and dungeons, reached only this way)
+    for (const k of ['jungle', 'haunted', 'moltencore'] as const) { // (the wild, and a raid, reached only this way)
       let r = flyTo(newGame(5, town, { level: 30 }), k);
       const z = zone(r.s.worldSeed);
       expect(z.kind).toBe(k); expect(r.events.some(e => e.type === 'flew' && e.to === k && e.name === z.name)).toBe(true);
@@ -380,7 +383,7 @@ describe('zones', () => {
   it('a giver\'s quests are of the camps at your level (RAMP, Steve: "based on my current level")', () => {
     const s0 = newGame(3, zoneSeed(3, 'town'));
     // (At a zone's entry level: its easiest camps, every zone; the other continents' is the level cap, where every camp is yours.)
-    for (const k of ZONES.filter(k => ZONE_LEVEL[k] < 60)) {
+    for (const k of ZONES.filter(k => hasQuests(k) && ZONE_LEVEL[k] < 60)) {
       const sd = zoneSeed(s0.townSeed, k), qs = zoneQuests(s0, k, sd), s = structuredClone(s0);
       Object.assign(s, { questZone: k, zoneQuests: [], givers: [], quests: 5, level: ZONE_LEVEL[k as keyof typeof ZONE_LEVEL] });
       for (let n = 0; n < 3; n++) { const id = freshQuest(s, k)!; s.zoneQuests!.push(id); expect(questTier(qs.find(q => q.id === id)!, sd), `${k} ${id}`).toBe(0); }
