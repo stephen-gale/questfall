@@ -432,6 +432,27 @@ function groundTexture(seed: number): THREE.Texture {
 /** How wide the city's paving is (m): its streets and the paths to its doors; the mask's pixels a metre; how soft its
  *  edge is (m: the stones give out one by one across it, not along a ruled line); the worn earth's reach past them. */
 const PAVE = { street: 3.6, lane: 1.6, px: 8, edge: 0.45, wander: 0.7 };
+/** `computeVertexNormals` for a sheet of ground, on its arrays themselves: the same sums in the same order, several times quicker. */
+function gridNormals(geo: THREE.BufferGeometry) {
+  const p = geo.getAttribute('position').array, ix = geo.index!.array, n = new Float32Array(p.length);
+  for (let t = 0; t < ix.length; t += 3) {
+    const a = ix[t] * 3, b = ix[t + 1] * 3, c = ix[t + 2] * 3;
+    const ux = p[c] - p[b], uy = p[c + 1] - p[b + 1], uz = p[c + 2] - p[b + 2], vx = p[a] - p[b], vy = p[a + 1] - p[b + 1], vz = p[a + 2] - p[b + 2];
+    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+    n[a] += x; n[a + 1] += y; n[a + 2] += z; n[b] += x; n[b + 1] += y; n[b + 2] += z; n[c] += x; n[c + 1] += y; n[c + 2] += z;
+  }
+  for (let k = 0; k < n.length; k += 3) { const l = Math.sqrt(n[k] * n[k] + n[k + 1] * n[k + 1] + n[k + 2] * n[k + 2]) || 1; n[k] /= l; n[k + 1] /= l; n[k + 2] /= l; }
+  geo.setAttribute('normal', new THREE.BufferAttribute(n, 3));
+}
+/** A mask's edges softened, all of it at once (each stroke and dab blurred as it was drawn froze the screen for seconds:
+ *  Steve 2026-12-24), as a texture. */
+function softened(c: HTMLCanvasElement, px: number): THREE.Texture {
+  const o = document.createElement('canvas'); o.width = c.width; o.height = c.height;
+  const g = o.getContext('2d')!;
+  g.fillStyle = '#000'; g.fillRect(0, 0, o.width, o.height);
+  g.filter = `blur(${px}px)`; g.drawImage(c, 0, 0);
+  return new THREE.CanvasTexture(o);
+}
 /** The city's cobbles (Steve, 2026-12-21: the paving cut off "abruptly to the grass so looks like a cheap DS game"): a
  *  sheet over the walls' ground, its stones the cobble tile repeated every 2.4 m, a soft mask where the streets, the
  *  square and the door paths are, wandering a little along their edges. Where the mask thins, the stones drop out one
@@ -442,7 +463,7 @@ function cobbleSheet(t: Town): THREE.Group {
   const c = document.createElement('canvas'); c.width = Math.round(W * P); c.height = Math.round(H * P);
   const g = c.getContext('2d')!;
   g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
-  g.filter = `blur(${PAVE.edge * P}px)`; g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = 'round';
+  g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = 'round';
   let s = (Math.round(t.x * 31 + t.z * 17) >>> 0) % 2147483646 + 1; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
   const at = (v: Vec) => [(v.x - x0) * P, (v.z - z0) * P] as const;
   const dab = (v: Vec, rad: number) => { const [x, y] = at(v); g.beginPath(); g.arc(x, y, rad * P, 0, Math.PI * 2); g.fill(); };
@@ -460,12 +481,12 @@ function cobbleSheet(t: Town): THREE.Group {
   // (Never a bite out of the middle of a street: drawn again, narrower, on top.)
   g.fillStyle = '#fff';
   for (const [a, b, w] of lines) { g.lineWidth = Math.max(0.4, w - 1.4) * P; g.beginPath(); g.moveTo(...at(a)); g.lineTo(...at(b)); g.stroke(); }
-  const mask = new THREE.CanvasTexture(c);
+  const mask = softened(c, PAVE.edge * P);
   const geo = new THREE.PlaneGeometry(W, H, Math.round(W / 2), Math.round(H / 2));
   geo.rotateX(-Math.PI / 2); geo.translate(t.x, 0, t.z);
   const gp = geo.getAttribute('position');
   for (let k = 0; k < gp.count; k++) gp.setY(k, heightAt(gp.getX(k), gp.getZ(k)) + 0.03);
-  geo.computeVertexNormals();
+  gridNormals(geo);
   // The worn earth: soil, darkened, where the mask has only begun, broken up by the stones' map at a larger scale.
   const earth = soilTile().clone(); earth.repeat.set(W / 3, H / 3); earth.needsUpdate = true;
   const ids = cobbleStones().clone(); ids.repeat.set(W / 2.4, H / 2.4); ids.needsUpdate = true;
@@ -507,7 +528,7 @@ function dirtSheet(t: Town, kind: string, zoneRoads?: Set<string>): THREE.Mesh {
   const c = document.createElement('canvas'); c.width = Math.round(W * P); c.height = Math.round(H * P);
   const g = c.getContext('2d')!;
   g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
-  g.filter = `blur(${0.35 * P}px)`; g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = 'round';
+  g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = 'round';
   let s = (Math.round(t.x * 31 + t.z * 17) >>> 0) % 2147483646 + 1; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
   const at = (v: Vec) => [(v.x - x0) * P, (v.z - z0) * P] as const;
   const dab = (v: Vec, rad: number) => { const [x, y] = at(v); g.beginPath(); g.arc(x, y, rad * P, 0, Math.PI * 2); g.fill(); };
@@ -537,7 +558,7 @@ function dirtSheet(t: Town, kind: string, zoneRoads?: Set<string>): THREE.Mesh {
   for (let k = 0; k < 10; k++) { const a = r() * 6.28; dab({ x: t.x + Math.cos(a) * DIRT.square * 0.9, z: t.z + Math.sin(a) * DIRT.square * 0.9 }, 0.8 + r() * 1.2); }
   g.fillStyle = '#000';
   for (let k = 0; k < 40; k++) { const a = r() * 6.28; dab({ x: t.x + Math.cos(a) * DIRT.square * 1.05, z: t.z + Math.sin(a) * DIRT.square * 1.05 }, 0.2 + r() * 0.3); }
-  const mask = new THREE.CanvasTexture(c);
+  const mask = softened(c, 0.35 * P);
   const earth = soilTile().clone(); earth.repeat.set(W / 3, H / 3); earth.needsUpdate = true;
   // (The soil tile is brown; tinted toward the zone's own road colour, so the desert's paths are sand and the
   // snowfields' slush.)
@@ -547,7 +568,7 @@ function dirtSheet(t: Town, kind: string, zoneRoads?: Set<string>): THREE.Mesh {
   geo.rotateX(-Math.PI / 2); geo.translate(t.x, 0, t.z);
   const gp = geo.getAttribute('position');
   for (let k = 0; k < gp.count; k++) gp.setY(k, heightAt(gp.getX(k), gp.getZ(k)) + 0.05);
-  geo.computeVertexNormals();
+  gridNormals(geo);
   const mat = new THREE.MeshLambertMaterial({ map: earth, color: tint, alphaMap: mask, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
   mat.onBeforeCompile = sh => effects(sh); mat.customProgramCacheKey = () => 'dirt'; // (its heights are in it already: lifted again, it hung over the hills past the walls)
   const mesh = new THREE.Mesh(geo, mat);
@@ -588,21 +609,29 @@ export class WorldView {
   private nb = false;
   private readonly grounds: THREE.Mesh[] = [];
 
-  constructor(scene: THREE.Scene, private seed: number) {
+  /** `steps`: left for the caller to `build` a step at a time (the zone ahead, while you play on). */
+  constructor(scene: THREE.Scene, private seed: number, steps = false) {
     scene.add(this.group);
     this.cover = new CoverView(seed);
     this.group.add(this.cover.group);
+    if (!steps) for (const _ of this.layGround()) { /* (all at once) */ }
+  }
+  /** Its ground, painted and laid, in steps short enough to fit between frames. */
+  *layGround(): Generator<void> {
+    const seed = this.seed;
     const mat = new THREE.MeshLambertMaterial({ map: groundTexture(seed) });
     // (Past the zone's own floor, its country goes on in its own colour: green hills stood behind the desert's rocks, seen from behind him.)
     const dg0 = zone(seed).dungeons[0], past = dg0 && (FAR_LOOK[dg0.zone]?.floor ?? FLOORS[dg0.kind]);
     paintGround(mat, past && new THREE.Color(past[0]).lerp(new THREE.Color(past[1]), 0.5)); // (painted grass and soil up close: ground.ts)
     // The ground, rolling (terrain.ts): a 2 m grid lifted here, with its normals, so the hills catch the light (its own
     // shader isn't lifted again: it doesn't hand on to the terrain's).
+    yield;
     const geo = new THREE.PlaneGeometry(GROUND.w, GROUND.h, Math.round(GROUND.w / 2), Math.round(GROUND.h / 2));
+    yield;
     geo.rotateX(-Math.PI / 2);
     const gp = geo.getAttribute('position');
     for (let k = 0; k < gp.count; k++) gp.setY(k, heightAt(gp.getX(k), gp.getZ(k)));
-    geo.computeVertexNormals();
+    gridNormals(geo);
     // (Drawn with the see-through things, first, so the zone next door's can be laid over it faded: `blend`.)
     mat.transparent = true;
     // (In tiles, those off the screen left out; and none where an area's floor covers it whole, or the ground there was
@@ -611,6 +640,7 @@ export class WorldView {
     this.ground(tiles(geo, Math.round(GROUND.w / 2), Math.round(GROUND.h / 2), 16, (x0, z0, x1, z1) => !zone(seed).dungeons[0]?.hall && !covered.some(c => x0 >= c[0] && z0 >= c[1] && x1 <= c[2] && z1 <= c[3])), mat, 0, 0, 0, -3, -1, new THREE.Vector2(1e6, 1e6));
     // The city's streets, its square and the paths to its doors paved with cobbles (a sheet over the ground there,
     // the stones repeating, a soft-edged mask saying where).
+    yield;
     const tz = zone(seed);
     if (tz.kind === 'town' && tz.town) this.group.add(cobbleSheet(tz.town));
     // (A settlement's streets, square and door paths: dirt; a hall's camp stands on its tiles.)
@@ -618,6 +648,7 @@ export class WorldView {
     // Underground floors: rough dark stone in the cave, cold grey flagstones under the crypt's tiles; black rock
     // elsewhere, with soft edges.
     for (const dg of zone(seed).dungeons) {
+      yield;
       // Each area's floor covers its box (and on past it, away from the forest and the other area on that side).
       const b = dg.box, X0 = b.cx0, X1 = b.cx1;
       const Z0 = b.cz0, Z1 = b.cz1;
@@ -657,17 +688,21 @@ export class WorldView {
       const g = c.getContext('2d')!;
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(small, 0, 0, c.width, c.height);
       let s2 = 5; const rr = () => { s2 = (s2 * 16807) % 2147483647; return s2 / 2147483647; };
-      for (let k = 0, n = Math.round(2200 * W * H / 1024); k < n; k++) { g.fillStyle = rr() < 0.5 ? '#00000022' : '#ffffff10'; g.fillRect(rr() * c.width, rr() * c.height, 1 + rr() * 3, 1 + rr() * 3); }
+      for (let k = 0, n = Math.round(2200 * W * H / 1024); k < n; k++) { if (k % 6000 === 5999) yield; g.fillStyle = rr() < 0.5 ? '#00000022' : '#ffffff10'; g.fillRect(rr() * c.width, rr() * c.height, 1 + rr() * 3, 1 + rr() * 3); }
+      yield;
       const tex = baked(c); tex.colorSpace = THREE.SRGBColorSpace;
+      yield;
       // (A 2 m grid, its heights baked in as the ground's are.)
       // (It reaches BLEND m past the box on every side, its edge's colours carried on, for the seam's blend; past the
       // box it's only drawn over a seam: `seamFade`.)
       const Wm = W * CELL, Hm = H * CELL;
       const fgeo = new THREE.PlaneGeometry(Wm + BLEND * 2, Hm + BLEND * 2, W * 2 + BLEND, H * 2 + BLEND); // (2 m squares: the hills baked into it, terrain.ts)
+      yield;
       fgeo.rotateX(-Math.PI / 2);
       { const fp = fgeo.getAttribute('position'), uv = fgeo.getAttribute('uv'), ox = (X0 + W / 2) * CELL, oz = (Z0 + H / 2) * CELL;
         for (let k = 0; k < fp.count; k++) { fp.setY(k, heightAt(fp.getX(k) + ox, fp.getZ(k) + oz)); uv.setXY(k, 0.5 + fp.getX(k) / Wm, 0.5 - fp.getZ(k) / Hm); }
-        fgeo.computeVertexNormals(); }
+        gridNormals(fgeo); }
+      yield;
       const fmat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.004 });
       grainFloor(fmat, dg.kind, FLOOR[dg.kind][1], road);
       // (over the forest's ground; the crypt's tiles are lifted over it, so they don't flicker against it)

@@ -990,13 +990,13 @@ export class View {
   /** Who's out in the zone with quests (by its landmarks), and their marks. */
   contacts(list: Contact[]) { this.folk.setContacts(list); }
   /** Someone out in the zone drawn near a point on the screen (their giver's index), if any. */
-  contactAt(x: number, y: number) { const c = this.renderer.domElement; return this.folk.contactAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
+  contactAt(x: number, y: number) { const c = this.box; return this.folk.contactAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
   /** A quest's thing in the world drawn near a point on the screen (its id), if any. */
-  nodeAt(x: number, y: number) { const c = this.renderer.domElement; return this.things.nodeAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
+  nodeAt(x: number, y: number) { const c = this.box; return this.things.nodeAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
   /** Whether the treasure chest is drawn near a point on the screen, for tapping it. */
-  chestAt(x: number, y: number) { const c = this.renderer.domElement; return this.chests.at(x, y, this.camera, c.clientWidth, c.clientHeight); }
+  chestAt(x: number, y: number) { const c = this.box; return this.chests.at(x, y, this.camera, c.clientWidth, c.clientHeight); }
   /** The quest giver drawn nearest a point on the screen, if any. */
-  giverAt(x: number, y: number) { const c = this.renderer.domElement; return this.folk.giverAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
+  giverAt(x: number, y: number) { const c = this.box; return this.folk.giverAt(x, y, this.camera, c.clientWidth, c.clientHeight); }
 
   /** Whether a point on the screen is on a building of the town (its footprint, drawn bigger than the pack has it, up to
    *  its roof): for tapping the barracks or the archery range. */
@@ -1009,7 +1009,7 @@ export class View {
 
   /** The enemy drawn nearest a point on the screen (within 56 px of its body), for tapping one to target it. */
   enemyAt(x: number, y: number): number | null {
-    const c = this.renderer.domElement;
+    const c = this.box;
     let best: number | null = null, bestD = 56;
     for (const [id, v] of this.enemies) {
       if (!v.bar.visible) continue; // (dead, lying)
@@ -1023,7 +1023,7 @@ export class View {
 
   /** Whether a body with quest items in it (sparkling) is drawn near a point on the screen, for tapping one to loot. */
   corpseAt(x: number, y: number): boolean {
-    const c = this.renderer.domElement;
+    const c = this.box;
     for (const v of this.enemies.values()) {
       if (!v.sparkle?.visible) continue;
       const p = v.sparkle.position.clone(); p.y += 0.4; p.project(this.camera);
@@ -1037,14 +1037,14 @@ export class View {
   underFeet(): { x: number; y: number } {
     const v = this.player.root.position.clone(); v.y += heightAt(v.x, v.z);
     v.project(this.camera);
-    const c = this.renderer.domElement;
+    const c = this.box;
     return { x: (v.x + 1) / 2 * c.clientWidth, y: (1 - v.y) / 2 * c.clientHeight };
   }
 
   overHead(): { x: number; y: number } {
     const v = this.player.root.position.clone(); v.y += VITALS_HEIGHT + heightAt(v.x, v.z);
     v.project(this.camera);
-    const c = this.renderer.domElement;
+    const c = this.box;
     return { x: (v.x + 1) / 2 * c.clientWidth, y: (1 - v.y) / 2 * c.clientHeight };
   }
 
@@ -1052,7 +1052,7 @@ export class View {
   underFoot(): { x: number; y: number } {
     const v = this.player.root.position.clone(); v.y = heightAt(v.x, v.z);
     v.project(this.camera);
-    const c = this.renderer.domElement;
+    const c = this.box;
     return { x: (v.x + 1) / 2 * c.clientWidth, y: (1 - v.y) / 2 * c.clientHeight };
   }
 
@@ -1148,7 +1148,7 @@ export class View {
     const hide = () => { if (!el.hidden) el.hidden = true; };
     if (!goal || dead || Math.hypot(goal.target.x - p.x, goal.target.z - p.z) < 12) return hide();
     const at = goal.at, d = Math.max(0.1, Math.hypot(at.x - p.x, at.z - p.z));
-    const w = this.renderer.domElement.clientWidth, h = this.renderer.domElement.clientHeight;
+    const { clientWidth: w, clientHeight: h } = this.box;
     const screen = (x: number, z: number) => { const v = new THREE.Vector3(x, 1 + heightAt(x, z), z).project(this.camera); return { x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h, behind: v.z > 1 }; };
     const me = screen(p.x, p.z), there = screen(goal.target.x, goal.target.z);
     const box = { l: GUIDE.side, r: w - GUIDE.side, t: GUIDE.top, b: h - GUIDE.bottom };
@@ -1175,7 +1175,7 @@ export class View {
     if (el.hidden === on) el.hidden = !on;
     if (!on) return;
     const dx = way!.at.x - p.x, dz = way!.at.z - p.z, l = Math.hypot(dx, dz) || 1;
-    const w = this.renderer.domElement.clientWidth, h = this.renderer.domElement.clientHeight;
+    const { clientWidth: w, clientHeight: h } = this.box;
     const screen = (x: number, z: number) => { const v = new THREE.Vector3(x, heightAt(x, z) + QUEST_ARROW.mid, z).project(this.camera); return { x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h }; };
     const me = screen(p.x, p.z), toward = screen(p.x + dx / l * 3, p.z + dz / l * 3);
     let sx = toward.x - me.x, sy = toward.y - me.y;
@@ -1195,7 +1195,7 @@ export class View {
     if (!v) return null;
     const p = v.bar.getWorldPosition(new THREE.Vector3()); p.y = p.y * share + heightAt(p.x, p.z); p.project(this.camera); // (the figures stand at 0: the ground's height is added in their shader)
     if (p.z > 1 || Math.abs(p.x) > 1.1 || Math.abs(p.y) > 1.1) return null;
-    const c = this.renderer.domElement;
+    const c = this.box;
     return { x: (p.x + 1) / 2 * c.clientWidth, y: (1 - p.y) / 2 * c.clientHeight };
   }
 
@@ -1206,7 +1206,7 @@ export class View {
     if (!g) return null;
     const { x, z } = g.position, p = new THREE.Vector3(x, heightAt(x, z) + 1, z).project(this.camera);
     if (p.z > 1 || Math.abs(p.x) > 1.05 || Math.abs(p.y) > 1.05) return null;
-    const c = this.renderer.domElement;
+    const c = this.box;
     return { x: (p.x + 1) / 2 * c.clientWidth, y: (1 - p.y) / 2 * c.clientHeight };
   }
 
@@ -1269,7 +1269,13 @@ export class View {
     this.renderer.setPixelRatio(this.ratio);
   }
 
+  /** The canvas's size on the page, kept: asked of the page itself every frame, it laid the whole page out again each time. */
+  private readonly box = { clientWidth: innerWidth, clientHeight: innerHeight };
+  private readonly boxed = new ResizeObserver(() => this.fitBox());
+  private fitBox() { const c = this.renderer.domElement; this.box.clientWidth = c.clientWidth; this.box.clientHeight = c.clientHeight; }
+
   resize(w: number, h: number) {
+    this.boxed.observe(this.renderer.domElement); this.fitBox();
     this.fitRatio(w, h);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
@@ -1376,17 +1382,25 @@ export class View {
         prepareTerrain(seed, z); // (its hills)
         later(() => {
           mine.at = at();
-          const w = withTerrain(seed, () => new WorldView(this.scene, seed)); // (its ground, built on its own hills)
+          const w = withTerrain(seed, () => new WorldView(this.scene, seed, true)), steps = w.layGround();
           this.scene.remove(w.group);
-          setup?.(w);
-          const [first, ...rest] = mine.at;
-          if (first) w.update(first.x, first.z); // (the scenery round where you'll come in)
-          mine.world = w;
-          // (The models of what stands along the rest of the way, loaded now so it builds at once.)
-          const kinds = new Set<string>();
-          for (const p of rest) for (let i = -6; i <= 6; i += 2) for (let j = -6; j <= 6; j += 2) for (const q of cellProps(seed, Math.floor(p.x / CELL) + i, Math.floor(p.z / CELL) + j)) if (!q.kind.startsWith('_')) kinds.add(q.kind);
-          for (const k of kinds) void loadProp(k);
-          requestAhead(mobModels(z, first)); // (and its mobs', the nearest first)
+          // (Its ground, on its own hills, a step at a time, a frame or two between: all at once it stopped the game for a moment.)
+          const on = () => setTimeout(() => {
+            if (!live()) { w.dispose(); return; }
+            if (!withTerrain(seed, () => steps.next()).done) { on(); return; }
+            setup?.(w);
+            const [first, ...rest] = mine.at;
+            if (first) w.update(first.x, first.z); // (the scenery round where you'll come in)
+            mine.world = w;
+            later(() => {
+              // (The models of what stands along the rest of the way, loaded now so it builds at once.)
+              const kinds = new Set<string>();
+              for (const p of rest) for (let i = -6; i <= 6; i += 2) for (let j = -6; j <= 6; j += 2) for (const q of cellProps(seed, Math.floor(p.x / CELL) + i, Math.floor(p.z / CELL) + j)) if (!q.kind.startsWith('_')) kinds.add(q.kind);
+              for (const k of kinds) void loadProp(k);
+              requestAhead(mobModels(z, first)); // (and its mobs', the nearest first)
+            });
+          }, 30);
+          on();
         });
       });
     });
@@ -1695,7 +1709,7 @@ export class View {
     updateLight(px, pz, this.lampsIn(), this.lightsMoving(), realDt, this.time);
     U.time.value = GLEAM.value = this.time; this.ambient.update(px, pz, this.camera, this.renderer.domElement.height);
     this.sky.update(this.camera, this.time, this.sunDir.subVectors(this.sun.position, this.sun.target.position)); if (this.sky2.group.visible) this.sky2.update(this.camera, this.time, this.sunDir);
-    outlineFor(this.camera, this.renderer.domElement.clientHeight);
+    outlineFor(this.camera, this.box.clientHeight);
     { const fog = this.scene.fog as THREE.Fog; HAZE.colour.value.copy(this.scene.background as THREE.Color); this.sky.foot.value.copy(HAZE.colour.value); this.sky2.foot.value.copy(HAZE.colour.value); HAZE.ends.value.set(fog.near, fog.far); }
     this.cullAll();
     this.renderer.render(this.scene, this.camera);

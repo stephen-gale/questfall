@@ -69,6 +69,8 @@ import { CharStage, RACE_SCENE } from './ui/charStage';
 import { activeId, characters, changeRace, deleteCharacter, dropTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter, untouched } from './ui/roster';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+/** An element's words, set only when they change: set every frame, even to the same, they have the whole page laid out again. */
+const write = (el: HTMLElement, to: string) => { if (el.textContent !== to) el.textContent = to; };
 const canvas = $<HTMLCanvasElement>('game');
 const overlay = $('overlay'), banner = $('banner');
 const buttonsEl = $('buttons'), frames = $('frames'), rageFill = $('ragefill'), hpFill = $('hpfill'), hpText = $('hptext'), lvl = $('lvl'), xpFill = $('xpfill');
@@ -1784,7 +1786,7 @@ async function start() {
       }).join('')}</div>`; }).join('')}</div>
       <div class="talinfo${refresh ? ' swap' : ''}"><b>${d.name}</b><span>${d.text}${d.max > 1 ? ' per rank' : ''}</span><small>Rank ${t[d.id] ?? 0} / ${d.max}</small></div>
       ${spend ? `<button id="learn" ${canLearn(t, profile.level, picked, profile.cls) ? '' : 'disabled'}>Learn</button>
-      <div class="row"><button id="reset" class="alt half" ${spent(t) ? '' : 'disabled'}>Reset</button><button id="back" class="alt half">Back</button></div>` : '<button id="back">Back</button>'}`, true, refresh);
+      <div class="row"><button id="reset" class="alt half" ${spent(t) ? '' : 'disabled'}>Reset</button><button id="back" class="half">Back</button></div>` : '<button id="back">Back</button>'}`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-tal]').forEach(b => b.addEventListener('click', () => { picked = b.dataset.tal!; talentScreen(from, true); }));
     $('learn')?.addEventListener('click', () => {
       if (!canLearn(profile.talents, profile.level, picked, profile.cls)) return;
@@ -2221,7 +2223,7 @@ async function start() {
   const settingsScreen = (from: 'home' | 'pause' = 'home') => {
     statsBtn.classList.add('hidden');
     const PAGES: [string, string][] = [['game', 'Gameplay'], ['camera', 'Camera'], ['ui', 'Interface'], ['sound', 'Sound']];
-    show(`${topBar('Settings')}<div class="scroll">${PAGES.map(([k, n]) => `<button class="alt" data-page="${k}">${n}</button>`).join('')}<button id="sgfx" class="alt">Graphics</button><button id="sgit" class="alt">Cloud save</button><button id="scredits" class="alt">Credits</button><button id="supdate" class="alt">Load latest version</button><button id="back" class="main">Back</button><div class="played-total">Total time played (all characters): <b>${hhmm(getAccountStats().timePlayed)}</b></div><div class="build">${location.pathname.replace(/\/$/, '').split('/').pop() || 'questfall'} · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div>`);
+    show(`${topBar('Settings')}<div class="scroll">${PAGES.map(([k, n]) => `<button class="alt" data-page="${k}">${n}</button>`).join('')}<button id="sgfx" class="alt">Graphics</button><button id="sgit" class="alt">Cloud save</button><button id="scredits" class="alt">Credits</button><button id="supdate" class="alt">Load latest version</button><button id="back">Back</button><div class="played-total">Total time played (all characters): <b>${hhmm(getAccountStats().timePlayed)}</b></div><div class="build">${location.pathname.replace(/\/$/, '').split('/').pop() || 'questfall'} · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div>`);
     for (const el of overlay.querySelectorAll<HTMLElement>('[data-page]')) el.addEventListener('click', () => settingsPage(el.dataset.page as SettingsPage, from));
     $('sgit').addEventListener('click', () => githubScreen(from));
     $('sgfx').addEventListener('click', () => graphicsScreen(from));
@@ -2242,7 +2244,7 @@ async function start() {
       ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
     };
-    show(`${topBar(TITLE[page])}<div class="scroll">${body[page]}<button id="back" class="main">Back</button></div>`, false, again);
+    show(`${topBar(TITLE[page])}<div class="scroll">${body[page]}<button id="back">Back</button></div>`, false, again);
     const on = (id: string, f: () => void) => document.getElementById(id)?.addEventListener('click', () => { f(); again_(); });
     const zoomBy = (d: number) => { const z = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, zoomLevel() + d)) * 10) / 10; localStorage.setItem(zoomKey(), String(z)); view.zoom = 1 / z; };
     on('zin', () => zoomBy(ZOOM.step)); on('zout', () => zoomBy(-ZOOM.step));
@@ -2275,7 +2277,7 @@ async function start() {
     const now = (k: keyof Gfx) => (GFX_CHOICES[k] as readonly (readonly [unknown, string])[]).find(c => c[0] === GFX[k])?.[1] ?? '';
     show(`${topBar('Graphics')}<div class="scroll">${keys.map(k => `<button id="g_${k}" class="alt"><span>${NAMES[k]}: ${now(k)}</span></button>`).join('')}
       <small class="hint">Lower settings run cooler and last longer on a phone. Anti-aliasing changes the next time the game starts.</small>
-      <button id="greset" class="alt">Reset to defaults</button><button id="back" class="main">Back</button></div>`, false, again);
+      <button id="greset" class="alt">Reset to defaults</button><button id="back">Back</button></div>`, false, again);
     for (const k of keys) $(`g_${k}`).addEventListener('click', () => {
       const cs = GFX_CHOICES[k] as readonly (readonly [unknown, string])[], i = cs.findIndex(c => c[0] === GFX[k]);
       (GFX as unknown as Record<string, unknown>)[k] = cs[(i + 1) % cs.length][0];
@@ -2293,7 +2295,7 @@ async function start() {
       ${who('Music', ['Tsorthan Grove: Shades of a Forest, Moonlit Lullaby for the Lost, Moonlit Clouds, The Forest of No Memory, Lanterns in the Hollowed Forest, Pale Season, Mevalian Winter, Kingdom of Icereach, Sleep & Snow, Shores of Imagination, The Winged Forest, Somber Temple, Temple of Harmony, Crystal Caverns, Eyes in the Shadows, Dark Ambient Drone, Dark Ambient Drone #2, Wastelands, Endless Void, The Chamber of Celestial Peace, Iridescent Deep, Eyes of the Ocean', 'Umplix: Ambience of a Fallen Age, Haunted Memories, Cathedral, Ancient Temple, The Seeing Pool, Dark Castle', 'congusbongus: Cathedral in the Forest, Ancient Caverns', 'SpringySpringo: Ambient/Loading Screen Music Pack', 'Spring Spring: Spring\'s Pastorales, Within the Abandoned Castle', 'The Oracle: Mists in the Elven Lands, Tell us Green Man', 'Wolfgang_: At Home (Orchestral)', 'Holizna: Quiet Village', 'Sen: A Dreamy Forest', '1khaled_khalil1: Among Mountains', 'Eldritch Grim: Lost in the Desert, Hidden Temple', 'NBJDLukasAbsolute: Merchants and Sea Salt', 'A_Thor: Mysterious Winds', 'TAD: Unexplored (Orchestra)', 'SkyleTheFrench: Forbidden Space', 'Synth-thetic: Beyond the Frozen Veil', 'HaelDB: Lost in the Meadows, Evil Temple Ambiance', 'christislord: Chant', 'qubodup: Dark Shrine', 'yd: Factory Ambiance', 'isaiah658: Village Ruins', 'Indieteur: The Plague', 'vitalezzz: The Ancient Legend (OpenGameArt, CC0)'])}
       ${who('Icons', [`game-icons.net by ${ICON_AUTHORS.map(a => a[0].toUpperCase() + a.slice(1)).join(', ')} (CC BY 3.0)`])}
       ${who('Fonts', ['Marcellus by Astigmatic, Metamorphous by Sorkin Type, Spectral by Production Type, Alegreya Sans by Huerta Tipográfica (SIL Open Font License)'])}
-      <button id="back" class="main">Back</button></div>`);
+      <button id="back">Back</button></div>`);
     wireBack(() => settingsScreen(from));
   };
   /** Saving to GitHub: link a token (this device only), save now, or load GitHub's copy. */
@@ -2442,10 +2444,10 @@ async function start() {
     }
     tgtQuest.hidden = !questMob(state, e); // (one you need for a quest: the quest sword over its portrait's top left, as by its health bar)
     const c = con(e.level, state.level);
-    tgtLvl.textContent = c === 'skull' ? '??' : String(e.level); tgtLvl.className = `con ${c}`;
+    write(tgtLvl, c === 'skull' ? '??' : String(e.level)); tgtLvl.className = `con ${c}`;
     tgtName.className = `${PASSIVE.includes(e.type) ? 'neutral' : e.rival ? 'rival' : `con ${c}`}${foeName(e).length > 13 ? ' long' : ''}`; // (its name in its level's colour, as the level: white in range, green below, red above; yellow for those that leave you be, as WoW's; a rival's always red)
     tgtFill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`;
-    tgtHp.textContent = `${Math.max(0, Math.ceil(e.hp))} / ${e.maxHp}`;
+    write(tgtHp, `${Math.max(0, Math.ceil(e.hp))} / ${e.maxHp}`);
     // Its debuffs under its health, as over its bar (Rend, Sunder Armour; the Archer's Poison Sting, Hunter's Mark).
     const db = view.debuffsOf(e.id), dk = `${db.join()}|${mods(state).weapon}`;
     if (dk !== tgtDebuffs) { tgtDebuffs = dk; $('tdebuffs').innerHTML = db.map(debuffIcon).join(''); } // (the Archer's and Mage's: their buttons' glyphs)
@@ -2671,6 +2673,11 @@ async function start() {
   let fpsN = 0, fpsT = performance.now();
   let budget = 0, lastNow = performance.now();
   let mapAt = 0; const MAP_EVERY = 66; // (ms between paintings of the minimap: 15 a second)
+  // Where the buttons' foot is, less how tall his frame is (px): asked of the page only when either has changed size (and
+  // twice a second, should anything else have moved them), not every frame, which laid the whole page out each time.
+  let foot = 0, footAt = -1e9;
+  const footSeen = new ResizeObserver(() => { footAt = -1e9; }); footSeen.observe(buttonsEl); footSeen.observe(frames); addEventListener('resize', () => { footAt = -1e9; });
+  const framesFoot = () => { const t = performance.now(); if (t - footAt > 500) { footAt = t; foot = buttonsEl.getBoundingClientRect().bottom - frames.offsetHeight; } return foot; };
   const frame = (now: number) => { if (!crashed) try { play(now); } catch (err) { crash(err); } };
   const play = (now: number) => {
     // The frame-rate cap (Settings → Graphics): skip screen refreshes until a frame's worth of time has gone by.
@@ -2844,7 +2851,7 @@ async function start() {
     setAmbience(scape, state.place === 'town', home ? { fire: Infinity, church: Infinity } : nearSounds(), home ? false : paused || state.phase !== 'fight', home); // (on the home screens, only a fire crackling softly)
     // HUD.
     const p = state.player, hp = Math.max(0, p.hp);
-    hpFill.style.width = `${hp / p.maxHp * 100}%`; hpText.textContent = `${Math.ceil(hp)} / ${p.maxHp}`;
+    hpFill.style.width = `${hp / p.maxHp * 100}%`; write(hpText, `${Math.ceil(hp)} / ${p.maxHp}`);
     hpFill.parentElement!.classList.toggle('low', hp < p.maxHp * 0.3);
     // The Hunter's pet: its family's icon and its health under hers (greyed while it's fallen).
     const pet = state.pet, pf = $('petframe');
@@ -2853,7 +2860,7 @@ async function start() {
       if (pf.dataset.fam !== pet.family) { pf.dataset.fam = pet.family; pf.querySelector('.pi')!.innerHTML = gameIcon(`pet_${pet.family}`); }
       $('petfill').style.width = `${Math.max(0, pet.hp) / pet.maxHp * 100}%`; pf.classList.toggle('down', pet.state === 'down');
     }
-    lvl.textContent = String(state.level); refreshFace(); $('pname').textContent = nameOf(profile);
+    write(lvl, String(state.level)); refreshFace(); write($('pname'), nameOf(profile));
     bagBtn.classList.toggle('dot', bagNews(profile)); $('face').classList.toggle('dot', wornNews(profile)); showBag(); // (something new in the bag: a dot on the bag; something gone on by itself: a dot on the portrait, Steve 2026-12-21)
     xpFill.style.width = `${state.xp / xpToNext(state.level) * 100}%`;
     // The quest log, and what each giver has over their head.
@@ -2936,7 +2943,7 @@ async function start() {
       if (most > 1) b.dataset.n = String(left);
       else if (sk?.next || sk?.petNext) b.dataset.n = String((sk.next ? p.boost?.id === id ? p.boost.n : 0 : state.pet?.boost?.n) || ''); // (blows left of it)
       const gcd = GCD ? p.gcd / GCD : 0;
-      b.style.setProperty('--cd', String(Math.max(cd, gcd)));
+      b.style.setProperty('--cd', String(Math.ceil(Math.max(cd, gcd) * 180) / 180)); // (in steps of 2°: painted afresh each time it moves)
       b.classList.toggle('cooling', cd > 0 || gcd > 0);
       // Lit only with the rage and an enemy in range. Else (Steve 2026-12-18): grey with nothing in range; red when what
       // you're targeting is in range but you're short of rage (energy, mana).
@@ -2957,7 +2964,7 @@ async function start() {
     for (const k of ['focus', 'mana', 'energy'] as const) rageFill.parentElement!.classList.toggle(k, bar === k);
     // Health and rage over his head.
     // (his frame and his target's: just above the ability fan's top button, Steve 2026-12-20)
-    const oh = view.overHead(), clear = buttonsEl.getBoundingClientRect().bottom - Math.max(fanTop, arcTop) - FRAMES_CLEAR - frames.offsetHeight; // (and over the joystick's arc on a tablet)
+    const oh = view.overHead(), clear = framesFoot() - Math.max(fanTop, arcTop) - FRAMES_CLEAR; // (and over the joystick's arc on a tablet)
     frames.style.transform = `translateY(${Math.round(clear)}px)`;
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
     drawTarget(tgt); drawDebuffPops(); drawPlates(tgt); drawLootNames(realDt);
