@@ -25,17 +25,21 @@ import { WARDEN, contactOf, giverOf, questStory, slayLine, type Person } from '.
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS } from './engine/guardians';
-import { RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, SWIFT_LEVEL, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { REPUTATION, RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
-import { KIND_ORDER, FOR_SALE, MOUNT_IDS, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
+import { KIND_ORDER, FOR_SALE, classMount, isClassMount, ridingLevel, ridingPrice, MOUNT_IDS, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
 import { mountIcon } from './ui/mounts';
 import { armsAt, bossItem } from './engine/bossLoot';
-import { addCompanion, openStacks, addMount, buyMount, buyRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
+import { addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon as iconOf, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
+import { CREST_AUTHORS } from './ui/crests';
+import { crest, repCard, repRows, standingName } from './ui/reputation';
+import { EXALTED, REPS, STANDINGS, repAt, repsOf, standingWith, titleOf, titleWorn, type RepId } from './engine/reputation';
+import { sideOf } from './engine/sides';
 import { BuildingPortrait, Face, Faces, Portrait, TargetFace } from './ui/portrait';
 import { GearIcons } from './ui/gearIcons';
 import { allEarned, checkAchievements, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
@@ -420,9 +424,11 @@ async function start() {
     // (No card for an ability, passive, fighting style, slot, demon or Riding to train (Steve, 2026-12-18, 2026-12-21): a new character's second quest sends them to the trainer.)
   ];
   /** The next thing a level will bring after `level`: its level and name. */
+  /** A riding's name at the trainer: a Paladin's and a Warlock's is the mount it comes with. */
+  const ridingName = (swift: boolean) => { const own = classMount(CLS, swift); return own ? mountDef(own).name : `${swift ? 'Journeyman' : 'Apprentice'} Riding`; };
   const nextLearned = (level: number) => {
     const all = [...[...MY_IDS, ...PASSIVES[CLS]].map(id => ({ level: ABILITIES[id].level, name: NAMES[id] })),
-      ...(isRanged(CLS) ? [{ level: QUIVER_LEVEL, name: CLS === 'archer' ? 'Quiver' : 'Off-hand orb' }] : (STYLES_OF[CLS] ?? []).filter(st => st !== 'shield').map(st => ({ level: styleLevel(CLS, st), name: styleName(CLS, st) }))), { level: MOUNT_LEVEL, name: 'Apprentice Riding' }, { level: SWIFT_LEVEL, name: 'Journeyman Riding' },
+      ...(isRanged(CLS) ? [{ level: QUIVER_LEVEL, name: CLS === 'archer' ? 'Quiver' : 'Off-hand orb' }] : (STYLES_OF[CLS] ?? []).filter(st => st !== 'shield').map(st => ({ level: styleLevel(CLS, st), name: styleName(CLS, st) }))), ...[false, true].map(swift => ({ level: ridingLevel(swift), name: ridingName(swift) })),
       ...(CLS === 'warlock' ? DEMON_IDS.map(f => ({ level: demonLevel(f), name: PET_FAMILIES[f].name })) : [])];
     return all.filter(a => a.level > level).sort((a, b) => a.level - b.level)[0];
   };
@@ -1436,6 +1442,8 @@ async function start() {
   const rivalKind = (r: Rival) => `${RACE_NAMES[r.race]} ${RIVALS[typeOfRival(r)].label}`;
   /** Your rank, by your Honourable Kills. */
   const honours = () => RIVAL.on ? profile.recent?.honour ?? 0 : 0, honourRank = () => rankName(honours());
+  /** The character's reputations: the world's own while in it, else as last kept. */
+  const recentNow = () => (charFrom === 'pause' ? state.recent : profile.recent), mySide = () => sideOf(charFrom === 'pause' ? state.townSeed : profile.townSeed ?? 0);
   const characterScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     charFrom = from;
     statsBtn.classList.add('hidden');
@@ -1450,7 +1458,7 @@ async function start() {
     const armourCut = Math.round((1 - defence(s, s.level) * m.taken) * 100);
     show(`<button id="chclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Character</h1>
       <div class="doll"><div class="col">${LEFT.map(sl => slot(sl)).join('')}</div>
-        <div class="figure"><canvas class="knight" id="doll3d"></canvas><b class="cname">${honourRank() ? `${honourRank()} ` : ''}${esc(nameOf(profile))}</b><b class="lvlline">Level ${s.level} ${RACE_NAMES[raceOf(profile)]} ${CLASS_NAMES[profile.cls]}</b>${honours() ? `<b class="lvlline honour">${honours()} Honourable Kill${honours() === 1 ? '' : 's'}</b>` : ''}${xpBar()}</div>
+        <div class="figure"><canvas class="knight" id="doll3d"></canvas><b class="cname">${honourRank() ? `${honourRank()} ` : ''}${esc(nameOf(profile))}</b>${titleWorn(recentNow(), profile.title) ? `<b class="lvlline reptitle">${titleWorn(recentNow(), profile.title)}</b>` : ''}<b class="lvlline">Level ${s.level} ${RACE_NAMES[raceOf(profile)]} ${CLASS_NAMES[profile.cls]}</b>${honours() ? `<b class="lvlline honour">${honours()} Honourable Kill${honours() === 1 ? '' : 's'}</b>` : ''}${xpBar()}</div>
         <div class="col">${RIGHT.map(sl => slot(sl)).join('')}</div></div>
       <div class="wslots">${WEAPON_ROW[profile.cls].filter(sl => (sl !== 'two' || profile.level >= STYLE_LEVEL.two && sk().includes('two')) && (sl !== 'off' || profile.level >= styleLevel(profile.cls, 'dual') && sk().includes('dual')) && (sl !== 'quiver' || profile.level >= QUIVER_LEVEL && sk().includes('quiver')) || profile.worn[sl]).map(sl => { const st = isRanged(profile.cls) ? undefined : (profile.cls === 'rogue' || profile.cls === 'druid') && sl === 'main' ? 'shield' : profile.cls === 'paladin' && sl === 'main' ? undefined : STYLE_OF[sl], can = !!st && stylesOf(s.kit, s.level, sk()).includes(st);
         return `<div class="wstyle${STYLE_USES[profile.cls][style].includes(sl) ? ' on' : ''}"><small>${sl === 'quiver' ? CLASS_UI[profile.cls].quiver ?? SLOT_NAMES[sl] : profile.cls === 'druid' && (sl === 'main' || sl === 'two') ? styleName('druid', sl === 'main' ? 'shield' : 'two') : SLOT_NAMES[sl]}</small><div>${slot(sl, 52)}</div>${st ? `<button class="equip${st === style ? ' using' : ''}" data-style="${st}" ${can && st !== style ? '' : 'disabled'}>${st === style ? 'Equipped' : 'Equip'}</button>` : ''}</div>`; }).join('')}</div>
@@ -1462,11 +1470,12 @@ async function start() {
           <div><span>Damage taken</span><b>${armourCut < 0 ? '+' : '−'}${Math.abs(armourCut)}%</b></div></div>
       </div>
       ${from === 'pause' ? '<button id="skbtn" class="alt">Skill loadout</button>' : ''}
-      <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(allEarned()).earned} / ${ACHIEVEMENTS.length}</small></button><button id="colbtn" class="alt">Collections <small>${collections().reduce((t, c) => t + c.have, 0)} / ${collections().reduce((t, c) => t + c.all, 0)}</small></button></div>
+      <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(allEarned()).earned} / ${ACHIEVEMENTS.length}</small></button><button id="colbtn" class="alt">Collections <small>${collections().reduce((t, c) => t + c.have, 0)} / ${collections().reduce((t, c) => t + c.all, 0)}</small></button>${REPUTATION.on ? `<button id="repbtn" class="alt">Reputation <small>${repsOf(mySide()).filter(id => standingWith(recentNow(), id) === EXALTED).length} / ${repsOf(mySide()).length} Exalted</small></button>` : ''}</div>
       <button id="back">Back</button>`, true, refresh);
     $('skbtn')?.addEventListener('click', () => skillsScreen('character'));
     $('achbtn').addEventListener('click', () => achievementScreen(from));
     $('colbtn').addEventListener('click', () => collectionsScreen(from));
+    $('repbtn')?.addEventListener('click', () => reputationScreen(from));
     portrait = new Portrait($('doll3d') as HTMLCanvasElement, dollKey === 'knight' ? figureOf(profile.cls, raceOf(profile)) : dollKey, shownWorn(profile), style, profile.cls);
     overlay.querySelectorAll<HTMLElement>('[data-worn]').forEach(el => el.addEventListener('click', () => wornTip(el, el.dataset.worn as GearSlot)));
     // Equip under a weapon: fight in its style (weapon and shield, two-handed, dual wield), now and in runs to come.
@@ -1550,7 +1559,7 @@ async function start() {
     return list.length ? `<details class="own" data-own="${key}"${ownOpen[key] ?? mine ? ' open' : ''}><summary><b>${mine ? 'Owned' : 'Not owned'}</b><span>${list.length}</span></summary>${grid(list, mine)}</details>` : '';
   }).join('');
   /** Mounts by sort (the ordinary ones, the swift, then the rare ones, never sold), and in each kind by kind. */
-  const MOUNT_SORTS = ['Ordinary', 'Swift', 'Rare'], sortOf = (id: MountId) => mountDef(id).from ? 'Rare' : mountDef(id).swift ? 'Swift' : 'Ordinary';
+  const MOUNT_SORTS = ['Ordinary', 'Swift', 'Rare'], sortOf = (id: MountId) => mountDef(id).from && !isClassMount(CLS, id) ? 'Rare' : mountDef(id).swift ? 'Swift' : 'Ordinary';
   const inSorts = (ids: readonly MountId[]) => [...ids].sort((a, b) => MOUNT_SORTS.indexOf(sortOf(a)) - MOUNT_SORTS.indexOf(sortOf(b)) || KIND_ORDER.indexOf(mountDef(a).kind) - KIND_ORDER.indexOf(mountDef(b).kind));
   const mountTile = (id: MountId) => { const got = !!profile.mounts?.includes(id);
     return `<button class="comp${got ? '' : ' missing'}${got && profile.mount === id ? ' out' : ''}" data-mount="${id}" aria-label="${esc(mountDef(id).name)}${got ? '' : ' (not collected)'}">${mountIcon(id)}</button>`; };
@@ -1560,14 +1569,14 @@ async function start() {
     return list.length ? `<h3 class="mounthead"><b>${sort}</b> <small>${sort === 'Rare' ? `Found at level ${RARE_MOUNT.level}` : `+${pc(mountPace(list[0]))} speed${head(sort === 'Swift')}`}</small></h3><div class="comps">${list.map(mountTile).join('')}</div>` : '';
   }).join('');
   /** The riding a mount needs, if you haven't it. */
-  const ridingFor = (id: MountId) => canRide(profile, id) ? '' : `<p class="what compfrom needs">Requires ${mountDef(id).swift ? 'Journeyman' : 'Apprentice'} Riding</p>`;
+  const ridingFor = (id: MountId) => canRide(profile, id) ? '' : `<p class="what compfrom needs">${isClassMount(CLS, id) ? `Learned at the ${CLASS_UI[CLS].trainer.name} from level ${ridingLevel(mountDef(id).swift)}` : `Requires ${ridingName(!!mountDef(id).swift)}`}</p>`;
   /** Tap one: its picture close to, then Ride it if it's yours, or (at the market) Buy it. */
   const wireMounts = (again: () => void, shop = false) => overlay.querySelectorAll<HTMLElement>('[data-mount]').forEach(el => el.addEventListener('click', () => {
     const id = el.dataset.mount as MountId, got = !!profile.mounts?.includes(id), on = profile.mount === id, price = mountPrice(id), gold = profile.gold ?? 0, from = mountDef(id).from;
     const box = tip(el, `<div class="comptip${got || shop ? '' : ' missing'}"><span class="pic">${mountIcon(id)}</span><h3>${esc(mountDef(id).name)}</h3>${from || got ? `<small>+${pc(mountPace(id))} speed</small>` : ''}</div>${
       got ? `${ridingFor(id)}<button class="cgo" ${on || !canRide(profile, id) ? 'disabled' : ''}>${on ? 'Riding' : 'Ride'}</button>`
       : shop ? `<button class="cbuy" ${gold >= price ? '' : 'disabled'}>Buy · ${money(price, gold)}</button>`
-      : `<p class="what compfrom">${from ? dropsFrom(from) : `Sold at the market for ${money(price)}`}</p>${ridingFor(id)}`}`);
+      : `${isClassMount(CLS, id) ? '' : `<p class="what compfrom">${from ? dropsFrom(from) : `Sold at the market for ${money(price)}`}</p>`}${ridingFor(id)}`}`);
     sfx.pick();
     box.querySelector('.cgo')?.addEventListener('click', () => { profile.mount = id; saveProfile(profile); state.mount = id; sfx.equip(); again(); });
     box.querySelector('.cbuy')?.addEventListener('click', () => { const first = noMount(); if (!buyMount(profile, id)) return; state.mount = id; state.mounts = [...profile.mounts!]; state.rides = true; sfx.sell(); showBanner(mountDef(id).name, first ? 'Run a moment to mount up' : 'New mount'); again(); });
@@ -1603,6 +1612,31 @@ async function start() {
     c.wire?.();
     $('colclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => characterScreen(from));
+  };
+  /** Reputation (Character → Reputation, while REPUTATION.on): those met, then those not, each with its bar; tap one for what earns
+   *  it and what's next, or, Exalted, its title. */
+  let repsNotMet = false;
+  const reputationScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
+    statsBtn.classList.add('hidden');
+    const r = recentNow(), side = mySide(), met = repRows(r, side, true), not = repRows(r, side, false);
+    show(`<button id="repclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Reputation</h1>
+      ${met.n ? `<div class="reps">${met.html}</div>` : ''}
+      ${not.n ? `<details class="own" id="repnot"${repsNotMet || !met.n ? ' open' : ''}><summary><b>Not yet met</b><span>${not.n}</span></summary><div class="reps">${not.html}</div></details>` : ''}
+      <button id="back">Back</button>`, true, refresh);
+    $('repnot')?.addEventListener('toggle', e => { repsNotMet = (e.target as HTMLDetailsElement).open; });
+    overlay.querySelectorAll<HTMLElement>('[data-rep]').forEach(el => el.addEventListener('click', () => {
+      const id = el.dataset.rep as RepId, on = profile.title === id, box = tip(el, repCard(r, id, side, on));
+      sfx.pick();
+      box.querySelector('.cgo')?.addEventListener('click', () => { if (on) delete profile.title; else profile.title = id; saveProfile(profile); sfx.equip(); reputationScreen(from, true); });
+    }));
+    $('repclose').addEventListener('click', () => $('back').click());
+    $('back').addEventListener('click', () => characterScreen(from));
+  };
+  /** New standings, one banner after another once whatever earned them has had its own. */
+  let standingsDue = 0;
+  const newStanding = (id: RepId, n: 0 | 1 | 2 | 3 | 4) => {
+    const at = Math.max(performance.now() + 4200, standingsDue, achUntil); standingsDue = at + 2600;
+    setTimeout(() => { showBanner(`${crest(id, 44)}<br>${esc(REPS[id].name)}`, `${standingName(n)}${n === EXALTED ? `<br>${esc(titleOf(id))}` : ''}`); sfx.learn(); }, at - performance.now());
   };
   const achievementScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     statsBtn.classList.add('hidden');
@@ -1665,12 +1699,14 @@ async function start() {
   };
   /** An achievement earned mid-run: "Achievement earned", its name and what it was for in the banner (one after another if several come at once). */
   let achDue = false; // something's happened since they were last checked
-  const achQueue: Achievement[] = []; let achBusy = false;
+  const achQueue: Achievement[] = []; let achBusy = false, achUntil = 0; // (till when the one showing has the banner)
   const achieved = (a: Achievement) => { unseenAch.add(a.id); achQueue.push(a); if (!achBusy) nextAchieved(); };
   const nextAchieved = () => {
+    const wait = standingsDue - performance.now(); // (new standings due have the banner first)
+    if (achQueue.length && wait > 0) { achBusy = true; setTimeout(nextAchieved, wait); return; }
     const a = achQueue.shift();
     if (!a) { achBusy = false; return; }
-    achBusy = true; showBanner(a.name, '', a); sfx.achievement();
+    achBusy = true; achUntil = performance.now() + 5200; showBanner(a.name, '', a); sfx.achievement();
     setTimeout(nextAchieved, 5200); // (Steve, 2026-12-20: held long enough to read, the trophy over it)
   };
   /** A tooltip over the Character screen, by the item tapped (above it if there's room, else below): tap outside to
@@ -1818,10 +1854,11 @@ async function start() {
     const mark = boardMesh.getObjectByName('mark') as THREE.Sprite, hand = bountiesReady(state); mark.visible = hand || state.givers.some(g => g.status === 'offer'); const tex = markTexture(hand ? '?' : '!'); if (mark.material.map !== tex) { mark.material.map = tex; markScale(mark, hand ? '?' : '!'); } mark.position.y = BOARD_AT.mark + Math.sin(performance.now() / 1000 * MARK.speed) * MARK.bob;
   };
   /** The board's card: each zone on it with its three bounties, and Take; those you hold, to fly to. */
+  const repLine = (k: ZoneKind) => { const id = REPUTATION.on && repAt(k, sideOf(state.townSeed)); return id ? ` · ${esc(REPS[id].name)}` : ''; }; // (whose quest it is)
   const openBoard = () => {
     paused = true;
     const ready = bountiesReady(state), offers = state.givers.some(g => g.status === 'offer');
-    const row = (g: Giver) => { const q = questDef(state, g.quest); return `<div class="bounty"><h3>${zoneIcon(g.where)} ${esc(q.name)}</h3><p class="where">${esc(BIOME_LABEL[g.where])}</p><p class="held${g.status === 'done' ? '' : ' open'}">${g.status === 'done' ? 'Complete' : g.status === 'offer' ? askLine(q, g) : goalLine(q, g.have, g)}</p></div>`; };
+    const row = (g: Giver) => { const q = questDef(state, g.quest); return `<div class="bounty"><h3>${zoneIcon(g.where)} ${esc(q.name)}</h3><p class="where">${esc(BIOME_LABEL[g.where])}${repLine(g.where)}</p><p class="held${g.status === 'done' ? '' : ' open'}">${g.status === 'done' ? 'Complete' : g.status === 'offer' ? askLine(q, g) : goalLine(q, g.have, g)}</p></div>`; };
     questCard.innerHTML = `<div class="card quest board"><button class="x" aria-label="Close">×</button><h2>Quests</h2>`
       + state.givers.filter(g => g.status === 'offer' || g.status === 'taken' || g.status === 'done').map(row).join('') + (ready ? '<button class="ok take">Hand in</button>' : offers ? '<button class="ok take">Accept</button>' : '') + '</div>';
     questCard.hidden = false; cardAt = performance.now();
@@ -1876,6 +1913,7 @@ async function start() {
       q('.art').innerHTML = `<span class="zone">${zoneIcon(st.zone)}</span>`;
       // What's left there (its set has a line of its own, below).
       q('.left').innerHTML = tallies(st, found).map(t => t.kind === 'set' ? '' : `<p${t.got >= t.of ? ' class="full"' : ''}>${LEFT_NAMES[t.kind][t.of === 1 ? 0 : 1]}<b>${t.got} / ${t.of}</b></p>`).join('');
+      const rep = REPUTATION.on ? repAt(st.zone, sideOf(state.townSeed)) : null; if (rep) q('.left').innerHTML += `<p>${esc(REPS[rep].name)}<b>${STANDINGS[standingWith(state.recent, rep)]}</b></p>`;
       // Its bosses' own weapons and shields your class can use, on a face of their own (finds, not part of Completed: another place's may be better by then).
       const arms = armsAt(bossesAt(st.zone), profile.cls), had = arms.filter(a => state.recent.arms?.includes(a.look));
       q('.toarms').hidden = !one || !arms.length; q('.toarms').innerHTML = `Bosses' weapons<b>${had.length} / ${arms.length}</b>`;
@@ -2015,8 +2053,8 @@ async function start() {
     $('back').addEventListener('click', () => { overlay.classList.remove('on', 'page'); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
   };
   /** Training (Steve, 2026-12-17): the class's trainer teaches each ability past level 1 once your level's up to it, for
-   *  coins (MONEY.train), and riding: Apprentice's from MOUNT_LEVEL, Journeyman's, for the swift mounts, from SWIFT_LEVEL (MONEY.riding, swiftRiding); talents are learnt here too. */
-  const applyTraining = () => { state.trained = [...(profile.trained ?? [])]; state.skills = [...(profile.skills ?? [])]; state.ranks = { ...profile.ranks }; state.rides = mounted(profile); state.mount = profile.mount; prev = state; };
+   *  coins (MONEY.train), and riding: Apprentice's from MOUNT_LEVEL, Journeyman's, for the swift mounts, from SWIFT_LEVEL (ridingPrice; a Paladin's and a Warlock's with a mount of their own, priced as an ability); talents are learnt here too. */
+  const applyTraining = () => { state.trained = [...(profile.trained ?? [])]; state.skills = [...(profile.skills ?? [])]; state.ranks = { ...profile.ranks }; state.rides = mounted(profile); state.mount = profile.mount; state.mounts = [...(profile.mounts ?? [])]; prev = state; };
   /** The trainer's filter (Steve, 2026-12-18), as WoW's: a drop-down of three ticks, what's ready to train (on at
    *  first), what's still above your level (red) and what you know already (grey). Kept while the game's open. */
   const trainFilter = { avail: true, unavail: true, known: false };
@@ -2028,8 +2066,7 @@ async function start() {
   const trainWorthIt = () => {
     const gold = profile.gold ?? 0;
     if (pointsAt(profile.level) - spent(profile.talents) > 0) return true;
-    if (!profile.rides && profile.level >= MOUNT_LEVEL && gold >= MONEY.riding) return true;
-    if (profile.rides && !profile.swiftRides && profile.level >= SWIFT_LEVEL && gold >= MONEY.swiftRiding) return true;
+    if ([false, true].some(swift => canLearnRiding(profile, swift) && gold >= ridingPrice(CLS, swift))) return true;
     return trainable(profile).some(r => gold >= trainPrice(r.id, r.rank)) || skillsToBuy(profile).some(k => gold >= skillPrice(k.level));
   };
   /** Press and hold `el` (TRAIN_HOLD ms, hardly moving): `fn`. */
@@ -2055,15 +2092,18 @@ async function start() {
     }
     // The fighting styles, slot and demons (Steve 2026-12-21: "nothing auto acquired"), as Riding: one rank each.
     for (const k of skillsFor(profile.cls)) rows.push({ ...skillLook(k.id), n: 1, level: k.level, price: skillPrice(k.level), id: `sk-${k.id}`, st: profile.skills?.includes(k.id) ? 'known' : k.level <= profile.level ? 'avail' : 'unavail' });
-    rows.push({ icon: gameIcon('riding'), name: 'Apprentice Riding', n: 1, level: MOUNT_LEVEL, price: MONEY.riding, id: 'riding', st: profile.rides ? 'known' : profile.level >= MOUNT_LEVEL ? 'avail' : 'unavail' });
-    if (profile.rides) rows.push({ icon: gameIcon('riding'), name: 'Journeyman Riding', n: 1, level: SWIFT_LEVEL, price: MONEY.swiftRiding, id: 'swiftriding', st: profile.swiftRides ? 'known' : profile.level >= SWIFT_LEVEL ? 'avail' : 'unavail' });
+    for (const swift of profile.rides ? [false, true] : [false]) {
+      const own = classMount(CLS, swift), level = ridingLevel(swift);
+      rows.push({ icon: own ? mountIcon(own) : gameIcon('riding'), name: ridingName(swift), n: 1, level, price: ridingPrice(CLS, swift), id: swift ? 'swiftriding' : 'riding', st: (swift ? profile.swiftRides : profile.rides) ? 'known' : profile.level >= level ? 'avail' : 'unavail' });
+    }
     const order = { avail: 0, unavail: 1, known: 2 };
     const shown = rows.filter(r => f[r.st]).sort((a, b) => order[a.st] - order[b.st] || a.level - b.level);
-    const ready = trainable(profile), buys = skillsToBuy(profile), readyCost = ready.reduce((t, r) => t + trainPrice(r.id, r.rank), 0) + buys.reduce((t, k) => t + skillPrice(k.level), 0);
+    const ready = trainable(profile), buys = skillsToBuy(profile), rides = [false, true].filter(swift => classMount(CLS, swift) && canLearnRiding(profile, swift)), readyCost = rides.reduce((t, swift) => t + ridingPrice(CLS, swift), 0) + ready.reduce((t, r) => t + trainPrice(r.id, r.rank), 0) + buys.reduce((t, k) => t + skillPrice(k.level), 0);
     // What each does (Steve 2026-12-18: "when purchasing an ability it needs to say what it does, and for an upgrade
     // show what extra it does compared to the previous rank, like gear comparisons do"): a new one's line, a new rank's
     // gain over the one before in green; tap the row for the whole tooltip.
-    const does = (r: Row) => r.id === 'riding' ? `Mounts, +${pc(MOUNT.speed)} speed: sold at the market` : r.id === 'swiftriding' ? `Swift mounts, +${pc(MOUNT.swift)} speed: sold at the market` : r.id.startsWith('sk-') ? skillLook(r.id.slice(3)).line
+    const classRide = (id: string) => id === 'riding' || id === 'swiftriding' ? classMount(CLS, id === 'swiftriding') : undefined;
+    const does = (r: Row) => classRide(r.id) ? `+${pc(r.id === 'swiftriding' ? MOUNT.swift : MOUNT.speed)} speed` : r.id === 'riding' ? `Mounts, +${pc(MOUNT.speed)} speed: sold at the market` : r.id === 'swiftriding' ? `Swift mounts, +${pc(MOUNT.swift)} speed: sold at the market` : r.id.startsWith('sk-') ? skillLook(r.id.slice(3)).line
       : r.st !== 'known' && r.n > 1 ? upLine(r.id as AbilityId, r.n)
       : `${LEARN_LINE[r.id] ?? ''}${(d => d ? ` · ${dmgText(d, r.id as AbilityId)}` : '')(abilityFigure(state, r.id as AbilityId, r.n))}`;
     const upLine = (id: AbilityId, n: number) => {
@@ -2081,7 +2121,7 @@ async function start() {
       <div class="purse">${money(gold)}</div>
       <div class="tfilter${trainFilterOpen ? ' open' : ''}"><button id="tfilt" class="alt" aria-expanded="${trainFilterOpen}">Filters <span class="caret">▾</span></button>
         <div class="tfmenu">${tick('avail', 'Available')}${tick('unavail', 'Unavailable')}${tick('known', 'Already known')}</div></div>
-      ${ready.length + buys.length > 1 ? `<button id="trainall" class="wide" ${ready.some(r => gold >= trainPrice(r.id, r.rank)) || buys.some(k => gold >= skillPrice(k.level)) ? '' : 'disabled'}>Train all <small>${money(readyCost, gold)}</small></button>` : ''}
+      ${ready.length + buys.length + rides.length > 1 ? `<button id="trainall" class="wide" ${ready.some(r => gold >= trainPrice(r.id, r.rank)) || buys.some(k => gold >= skillPrice(k.level)) || rides.some(swift => gold >= ridingPrice(CLS, swift)) ? '' : 'disabled'}>Train all <small>${money(readyCost, gold)}</small></button>` : ''}
       ${shown.length ? shown.map(row).join('') : `<p class="hint">${f.avail && !f.unavail && !f.known ? 'Nothing new to learn just now.' : 'Nothing to show.'}</p>`}
       ${fresh ? '<button id="skills" class="wide alt">Skill loadout</button>' : ''}<button id="back">Back</button>`, true, refresh);
     $('tfilt').addEventListener('click', () => { trainFilterOpen = !trainFilterOpen; trainerScreen(true); });
@@ -2094,14 +2134,14 @@ async function start() {
       const [id, n, st] = el.dataset.row!.split(':'), r = rows.find(x => x.id === id && x.n === +n && x.st === st)!;
       const body = id.startsWith('sk-') ? (l => `<div class="head"><div class="ic">${l.icon}</div><div><h3>${l.name}</h3></div></div><p class="what">${l.line}.</p>`)(skillLook(id.slice(3)))
         : id === 'riding' || id === 'swiftriding'
-        ? `<div class="head"><div class="ic">${gameIcon('riding')}</div><div><h3>${r.name}</h3><small>Skill</small></div></div><p class="what">${id === 'riding' ? `Lets you buy and ride mounts, ${pc(MOUNT.speed)} faster than on foot. Run a moment to mount up; fighting or being hurt puts you back on foot.` : `Lets you buy and ride swift mounts, ${pc(MOUNT.swift)} faster than on foot.`}</p>`
+        ? `<div class="head"><div class="ic">${r.icon}</div><div><h3>${r.name}</h3><small>${classRide(id) ? 'Mount' : 'Skill'}</small></div></div><p class="what">${classRide(id) ? `${pc(id === 'swiftriding' ? MOUNT.swift : MOUNT.speed)} faster than on foot. Run a moment to mount up; fighting or being hurt puts you back on foot.` : id === 'riding' ? `Lets you buy and ride mounts, ${pc(MOUNT.speed)} faster than on foot. Run a moment to mount up; fighting or being hurt puts you back on foot.` : `Lets you buy and ride swift mounts, ${pc(MOUNT.swift)} faster than on foot.`}</p>`
         : abilityTip(id as AbilityId, { rank: +n });
       const box = tip(el, `<div class="abtip">${body}</div>${st === 'known' ? '' : `<button class="ttrain" ${st === 'avail' && gold >= r.price ? '' : 'disabled'}>${st === 'unavail' ? `Requires level ${r.level}` : `Train · ${money(r.price, gold)}`}</button>`}`);
       box.querySelector('.ttrain')?.addEventListener('click', () => { closeTip(); overlay.querySelector<HTMLElement>(`[data-train="${id}"]`)?.click(); });
     }));
     overlay.querySelectorAll<HTMLElement>('[data-train]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.train!;
-      if (id === 'riding' || id === 'swiftriding') { if (!buyRiding(profile, id === 'swiftriding')) return; showBanner(rows.find(x => x.id === id)!.name, id === 'riding' ? noMount() ? 'Mounts are sold at the market' : 'Run a moment to mount up' : 'Swift mounts are sold at the market'); }
+      if (id === 'riding' || id === 'swiftriding') { if (!buyRiding(profile, id === 'swiftriding')) return; showBanner(rows.find(x => x.id === id)!.name, classRide(id) ? 'Run a moment to mount up' : id === 'riding' ? noMount() ? 'Mounts are sold at the market' : 'Run a moment to mount up' : 'Swift mounts are sold at the market'); }
       else if (id.startsWith('sk-')) { if (!buySkill(profile, id.slice(3))) return; showBanner(skillLook(id.slice(3)).name, 'Learned'); }
       else { if (!trainNext(profile, id as AbilityId)) return; showBanner(NAMES[id as AbilityId], learnt(id as AbilityId)); }
       saveProfile(profile); applyTraining(); sfx.learn(); trainerScreen(true);
@@ -2112,9 +2152,10 @@ async function start() {
       for (let r = trainable(profile)[0]; r && trainNext(profile, r.id); r = trainable(profile)[0]) got.push(r.id);
       const bought: string[] = [];
       for (const k of skillsToBuy(profile)) if (buySkill(profile, k.id)) bought.push(k.id);
-      const n = got.length + bought.length;
+      const mounts = [false, true].filter(swift => classMount(CLS, swift) && buyRiding(profile, swift)).map(ridingName); // (a Paladin's or Warlock's: priced as an ability)
+      const n = got.length + bought.length + mounts.length;
       if (!n) return;
-      showBanner(n > 1 ? 'Training' : got.length ? NAMES[got[0]] : skillLook(bought[0]).name, n > 1 ? `${n} learned` : got.length ? learnt(got[0]) : 'Learned');
+      showBanner(n > 1 ? 'Training' : got.length ? NAMES[got[0]] : bought.length ? skillLook(bought[0]).name : mounts[0], n > 1 ? `${n} learned` : got.length ? learnt(got[0]) : 'Learned');
       saveProfile(profile); applyTraining(); sfx.learn(); trainerScreen(true);
     });
     $('skills').addEventListener('click', () => skillsScreen('trainer'));
@@ -2304,7 +2345,7 @@ async function start() {
       ${who('Models', ['KayKit by Kay Lousberg: Adventurers, Skeletons, Dungeon, Medieval Hexagon, Forest Nature, Resource Bits, Halloween Bits, Fantasy Weapons Bits (CC0)', 'Quaternius: goblin, Ultimate Animated Animals, Ultimate Animated Character Pack, Ultimate Monsters, Fantasy Props MegaKit, Ultimate Nature Pack, Easy Animated Enemy Pack, Nature Crops Pack, Animated Dinosaurs (CC0)'])}
       ${who('Sound', ['Kenney: Impact Sounds, RPG Audio', 'MedicineStorm: Medieval Weapon Sounds', 'StarNinjas, Almitory, EZduzziteh, qubodup, TinyWorlds, IgnasD, HaelDB, untamedpixels (OpenGameArt, CC0)'])}
       ${who('Music', ['Tsorthan Grove: Shades of a Forest, Moonlit Lullaby for the Lost, Moonlit Clouds, The Forest of No Memory, Lanterns in the Hollowed Forest, Pale Season, Mevalian Winter, Kingdom of Icereach, Sleep & Snow, Shores of Imagination, The Winged Forest, Somber Temple, Temple of Harmony, Crystal Caverns, Eyes in the Shadows, Dark Ambient Drone, Dark Ambient Drone #2, Wastelands, Endless Void, The Chamber of Celestial Peace, Iridescent Deep, Eyes of the Ocean', 'Umplix: Ambience of a Fallen Age, Haunted Memories, Cathedral, Ancient Temple, The Seeing Pool, Dark Castle', 'congusbongus: Cathedral in the Forest, Ancient Caverns', 'SpringySpringo: Ambient/Loading Screen Music Pack', 'Spring Spring: Spring\'s Pastorales, Within the Abandoned Castle', 'The Oracle: Mists in the Elven Lands, Tell us Green Man', 'Wolfgang_: At Home (Orchestral)', 'Holizna: Quiet Village', 'Sen: A Dreamy Forest', '1khaled_khalil1: Among Mountains', 'Eldritch Grim: Lost in the Desert, Hidden Temple', 'NBJDLukasAbsolute: Merchants and Sea Salt', 'A_Thor: Mysterious Winds', 'TAD: Unexplored (Orchestra)', 'SkyleTheFrench: Forbidden Space', 'Synth-thetic: Beyond the Frozen Veil', 'HaelDB: Lost in the Meadows, Evil Temple Ambiance', 'christislord: Chant', 'qubodup: Dark Shrine', 'yd: Factory Ambiance', 'isaiah658: Village Ruins', 'Indieteur: The Plague', 'vitalezzz: The Ancient Legend (OpenGameArt, CC0)'])}
-      ${who('Icons', [`game-icons.net by ${ICON_AUTHORS.map(a => a[0].toUpperCase() + a.slice(1)).join(', ')} (CC BY 3.0)`])}
+      ${who('Icons', [`game-icons.net by ${[...new Set([...ICON_AUTHORS, ...CREST_AUTHORS])].sort().map(a => a[0].toUpperCase() + a.slice(1)).join(', ')} (CC BY 3.0)`])}
       ${who('Fonts', ['Marcellus by Astigmatic, Metamorphous by Sorkin Type, Spectral by Production Type, Alegreya Sans by Huerta Tipográfica (SIL Open Font License)'])}
       <button id="back">Back</button></div>`);
     wireBack(() => settingsScreen(from));
@@ -2762,6 +2803,8 @@ async function start() {
             if (e.type === 'companion') { newCompanion(e.id); feed(`<span class="blue">[${esc(COMPANIONS[e.id].name)}]</span>`); }
             if (e.type === 'rival') { showBanner(esc(rivalName(e.who)), `<span class="nw">Level ${e.level} ${rivalKind(e.who)}<br>${FACTIONS.horde.name}</span>`); sfx.voice(`rival_${e.who.race}`, 'a'); }
             if (e.type === 'honour') { profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); if (e.rank) showBanner(e.rank, `<span class="nw">Rank gained<br>${e.kills} Honourable Kill${e.kills === 1 ? '' : 's'}</span>`); else showBanner('Honourable Kill', esc(rivalName(e.who))); sfx.learn(); }
+            if (e.type === 'rep') { feed(`<span class="repline">+${e.points.toLocaleString('en-GB')} ${esc(REPS[e.id].name)}</span>`); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
+            if (e.type === 'standing') { newStanding(e.id, e.standing); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
             if (e.type === 'gloat') feed(`${esc(e.who.name)} laughs at you.`);
             if (e.type === 'tamed') { profile.pet = e.family; saveProfile(profile); sfx.voice(PET_FAMILIES[e.family].model, 'a'); showBanner(`${PET_FAMILIES[e.family].name} ${PET_FAMILIES[e.family].demon ? 'bound' : 'tamed'}`, PET_FAMILIES[e.family].trait); setTimeout(keepRun, 0); }
             if (e.type === 'release') { sfx.release(); setTimeout(keepRun, 0); }
