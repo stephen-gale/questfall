@@ -1,6 +1,6 @@
-// The companions shared by every character (companionPool.ts).
+// What every character shares (sharedPool.ts): the companions, and the mounts found.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { addCompanion, loadProfile, saveProfile } from './profile';
+import { addCompanion, addMount, buyMount, buyRiding, loadProfile, saveProfile } from './profile';
 import { applyBundle, localBundle, parseBundle } from './cloud';
 import { deleteCharacter, newCharacter, selectCharacter, activeId } from './roster';
 
@@ -40,5 +40,31 @@ describe('companions are shared', () => {
   it('opening the game doesn\'t count as a save, which would hide a newer one on GitHub', () => {
     saveProfile(loadProfile()); store('laststand-character', { cls: 'mage', pets: ['toothy'] }); const rev = kept.get('laststand-save-rev');
     loadProfile(); expect(kept.get('laststand-save-rev')).toBe(rev);
+  });
+});
+
+describe('the mounts found are shared, not those bought', () => {
+  const rider = (more = {}) => ({ cls: 'mage', level: 60, cap60: true, rides: true, swiftRides: true, gold: 1e6, ...more });
+  it('those each character had found before are joined; what each bought stays its own', () => {
+    store('laststand-character', rider({ mounts: ['blackram', 'warwolf'], mount: 'blackram' }));
+    store('laststand-roster', { active: 'a', chars: { b: { character: JSON.stringify(rider({ mounts: ['timberwolf', 'deathcharger'] })) }, c: { character: null } } });
+    const p = loadProfile();
+    expect([...p.mounts!].sort()).toEqual(['blackram', 'deathcharger', 'warwolf']); expect(p.mount).toBe('blackram');
+    expect(JSON.parse(kept.get('laststand-mounts')!).sort()).toEqual(['deathcharger', 'warwolf']);
+  });
+  it('one found is every character\'s, ridden once each has the riding, and outlives who found it', () => {
+    store('laststand-character', rider({ mounts: [] })); newCharacter('knight', 'Ann'); const ann = activeId()!;
+    addMount(loadProfile(), 'deathcharger');
+    newCharacter('mage', 'Bea'); deleteCharacter(ann);
+    const bea = loadProfile(); expect(bea.mounts).toEqual(['deathcharger']); expect(bea.mount).toBeUndefined(); expect(addMount(bea, 'deathcharger')).toBe(false);
+    Object.assign(bea, { level: 60, gold: 1e6 }); expect(buyRiding(bea)).toBe(true); expect(bea.mount).toBeUndefined();
+    expect(buyRiding(bea, true)).toBe(true); expect(bea.mount).toBe('deathcharger');
+    expect(buyMount(bea, 'timberwolf')).toBe(true); newCharacter('rogue', 'Cat'); expect(loadProfile().mounts).toEqual(['deathcharger']);
+  });
+  it('GitHub\'s copy carries them, and loading one never loses this device\'s', () => {
+    addMount(loadProfile(), 'deathcharger'); const b = parseBundle(JSON.stringify(localBundle()))!;
+    kept.clear(); addMount(loadProfile(), 'warwolf'); applyBundle(b);
+    expect([...loadProfile().mounts!].sort()).toEqual(['deathcharger', 'warwolf']);
+    applyBundle({ ...b, mounts: null }); expect(loadProfile().mounts).toContain('warwolf');
   });
 });
