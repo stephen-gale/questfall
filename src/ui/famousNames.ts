@@ -100,6 +100,7 @@ const FAMOUS: Record<RaceId, RaceNames> = {
     priest: "Ishanah Izmir Fallat Caedmos Zalduun Alathea Isel Viluaa Chellan Hama",
     paladin: 'Baatun Jol Kavaan Aurelon Maraad Nemuraan Othaar Hataaru Boros Adyen Nimaasus',
     shaman: 'Sulaa Hobahken Gurrag Tuluun Firmanvaar Vaaki Haferet Moala',
+    dreadknight: "Khalaar Oruvan Saadros Mehnuun Dravaan Tolmarus Ezenaar Vorhaan Kelduros Ashuun Naruvos", // (our own)
     he: 'Velen Maraad Nobundo Hatuun Maladaar Restalaan Arechron Vindaar Durzion Phadalus',
     she: 'Yrel Ishanah Naielle Iridi Duna Isel Hama Emony Miall Akida Jihi Haferet Kylanda Loraala Esonea Memri Furgu Chellan',
   },
@@ -110,6 +111,7 @@ const FAMOUS: Record<RaceId, RaceNames> = {
     priest: 'Arena Belestra Aldrae Lotheolan Ponaris Liadrin Kaerie',
     warlock: "Alamma Talionia Zanien Aleyda Voren'thal Kassandra",
     paladin: "Jesthenis Osselan Ithelis Bachi Vranesh Argaron Haeleth Solanar Drazial Astalor Adrenn Rommath",
+    dreadknight: "Caelthis Sorandiel Vaelissar Terendis Ildranas Morvaeth Saranthil Quelorin Aerendas Theradiel Lysanthor", // (our own)
     he: "Lor'themar Halduron Rommath Kael'thas Aethas Astalor Koltira Drazial Dar'khan Anasterian",
     she: 'Liadrin Valeera Alleria Sylvanas Vereesa Lynnore Addisyn Aleyah Claemora Farisa Jazmin Kaerie Kassandra Katsin Lynessa Alundra Tyri Kyria Tarae',
   },

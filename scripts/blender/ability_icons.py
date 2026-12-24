@@ -765,11 +765,16 @@ for row in [
     ('crusaderstrike', '#ffc850', GOLD, _slash), ('divineshield', '#fff4b0', '#ffe8a0', _halo, _burst), ('avengingwrath', '#ffd040', '#fff4d0', _burst),
     ('mangle', '#f08a40', '#8a5a3a', _slash), ('rip', '#e03028', BONE, _drops), ('frenziedregeneration', '#70d050', '#c04040', _burst), ('thrash', '#e85030', BONE, _slash),
     ('wildcharge', '#e0c060', '#8a5a3a', _slash), ('savageroar', '#e0a040', '#d09a50', _rings), ('berserk', '#ff5028', '#c89868', _burst),
+    # The Dread Knight's: bone, pitted iron and grave cloth, cold greens and greys.
+    ('gravegrip', '#8fae7a', BONE, _swirl), ('rimestrike', '#8ad4f0', '#d0f0ff', _frost), ('marrowcleave', '#c8b890', BONE, _slash), ('blightstrike', '#9ac840', '#a8b860', _drops),
+    ('gravechill', '#80c8d8', '#c8e8f0', _rings), ('grimanswer', '#b0b8a0', STEEL, _burst), ('reap', '#a83a3a', BONE, _slash), ('throttle', '#90a878', '#c8c0a8', _burst),
+    ('creepingrot', '#7a9a40', '#a8b080', _drops), ('thrall', '#8a9a78', BONE, _rings), ('gravehunger', '#b83040', '#e07070', _swirl), ('defiledground', '#90b048', '#b8b890', _rings),
+    ('boneward', '#d8ccb0', BONE, _halo), ('hoarblast', '#70c8e8', '#e8f8ff', _frost), ('runebreaker', '#60b8b0', STEEL, _halo), ('plaguebolt', '#88c030', '#c0d870', _swirl), ('barrowlegion', '#a0b088', BONE, _burst),
 ]: _skill(*row, tilt=180 if row[0] in ('whirlwind', 'gouge') else 0) # (their blades point up and to the left, as the rest)
 
 # Every icon faces up and to the left (Steve): the buttons sit bottom right, so they face the action, not away from it.
 # Scenes built moving right are mirrored once rendered.
-MIRROR = {'charge', 'cleave', 'frostbolt', 'missiles', 'wandspec', 'icelance', 'pyroblast', 'shadowbolt', 'pounce', 'hammerjustice', 'bestialwrath', 'savageroar', 'berserk', 'killcommand', 'ambush', 'devouringplague'}
+MIRROR = {'charge', 'cleave', 'frostbolt', 'missiles', 'wandspec', 'icelance', 'pyroblast', 'shadowbolt', 'pounce', 'hammerjustice', 'bestialwrath', 'savageroar', 'berserk', 'killcommand', 'ambush', 'devouringplague', 'rimestrike', 'runebreaker'}
 
 
 def mirror(path):

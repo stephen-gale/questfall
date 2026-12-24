@@ -383,7 +383,7 @@ async function start() {
     rend: 'Your target and two near it bleed', thunderclap: 'Hit and slow all around you', overpower: 'After a dodge or parry: a heavy blow',
     arcane: 'An instant, heavy shot', concussive: 'Slow your target and gain Focus', multishot: 'Shoot your target and four near it', sting: 'Your target and two near it are poisoned',
     mark: 'Arcane Shot makes its target take more damage', rapidfire: 'After a crit: another quick shot', pierce: 'Auto Shot carries on into the next enemy', pet: 'A beast at your side: tame one at the archery range', sunder: 'Heroic Strike makes its target take more damage', killshot: 'Finish a target under 20% health', trap: 'A trap that slows enemies\' attacks', quiver: 'Wear a quiver',
-    ...Object.fromEntries((['pummel', 'scatter', 'kick', 'rebuke', 'bash', 'counterspell', 'silence', 'spelllock', 'windshear'] as const).map(id => [id, 'Break off your target\'s spell'])),
+    ...Object.fromEntries((['pummel', 'scatter', 'kick', 'rebuke', 'bash', 'counterspell', 'silence', 'spelllock', 'windshear', 'throttle'] as const).map(id => [id, 'Break off your target\'s spell'])),
     execute: 'Finish a target under 20% health', two: 'Two-handed weapons', dual: 'A weapon in each hand', riding: 'Run a moment to mount up',
     // The Mage's
     fireblast: 'An instant blast of fire', frostbolt: 'Chill your target and gain Mana', missiles: 'Arcane bolts at your target and four near it', ignite: 'Your target and two near it burn',
@@ -404,6 +404,10 @@ async function start() {
     // The Paladin's
     hammerjustice: 'Throw a hammer that stuns, and gain Mana', judgement: 'A holy blow at once', sealcommand: 'A holy sweep at two enemies', consecration: 'The ground you stand on burns them and heals you',
     crusader: 'Judgement makes its target take more damage', reckoning: 'After a dodge or parry: a heavy blow', holywrath: 'Hit and slow all around you', hammerwrath: 'Finish a target under 20% health',
+    // The Dread Knight's
+    gravegrip: 'Drag an enemy to you and stun it', rimestrike: 'A cold, heavy blow at once', marrowcleave: 'Your next swing hits two', blightstrike: 'Your target and two near it sicken',
+    gravechill: 'Hit and slow all around you', grimanswer: 'After a dodge or parry: a heavy blow', reap: 'Finish a target under 20% health',
+    creepingrot: 'Rime Strike makes its target take more damage', thrall: 'A risen thrall that fights beside you',
     // The Shaman's
     frostshock: 'Freeze your target and gain Mana', lightningbolt: 'An instant bolt of lightning', chainlightning: 'Lightning leaps between enemies', flameshock: 'Your target and two near it burn',
     stormstrike: 'Lightning Bolt makes its target take more from everything', searing: 'A totem that throws fire at your foes', earthbind: 'A totem that slows enemies near it',
@@ -480,7 +484,7 @@ async function start() {
   /** What a later skill does, in numbers, from its makings (skills.ts). */
   const skillDetail = (k: Skill, unit: string) => {
     const out: string[] = [], who = k.radius ? k.targets ? `up to ${k.targets} enemies within ${k.radius} m` : `everything within ${k.radius} m` : 'your target';
-    if (k.damage) out.push(`${pc(k.damage)} of ${unit}${k.radius ? ` to ${who}` : ''}${k.perDot ? `, and ${pc(k.perDot)} more for each of your ${CLS === 'rogue' || CLS === 'druid' ? 'bleeds' : 'burns and curses'} on it` : ''}${k.fresh ? `, ${secs(1 + k.fresh)} times that above ${pc(0.9)} health` : ''}.`);
+    if (k.damage) out.push(`${pc(k.damage)} of ${unit}${k.radius ? ` to ${who}` : ''}${k.perDot ? `, and ${pc(k.perDot)} more for each of your ${CLS === 'rogue' || CLS === 'druid' ? 'bleeds' : CLS === 'dreadknight' ? 'sicknesses' : 'burns and curses'} on it` : ''}${k.fresh ? `, ${secs(1 + k.fresh)} times that above ${pc(0.9)} health` : ''}.`);
     if (k.dot) out.push(`${k.dot.ticks} hits over ${secs(k.dot.ticks * k.dot.every)} sec, each ${pc(k.dot.damage)} of ${unit}${k.dot.leech ? `, ${pc(k.dot.leech)} of it back as health` : ''}.`);
     if (k.ground) out.push(groundText(k.ground, unit));
     if (k.stun) out.push(`Stuns ${k.damage && k.radius ? 'them' : who} for ${secs(k.stun)} sec.`);

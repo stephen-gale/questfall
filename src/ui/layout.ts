@@ -33,7 +33,7 @@ export const ARCHER_GLYPH: Partial<Record<AbilityId, [string, string]>> = {
   claw: ['#e0a060', '#3a1a06'], pounce: ['#d8b070', '#2e2008'], swipe: ['#e08a40', '#3a1404'], rake: ['#e0402a', '#3a0806'],
   faeriefire: ['#e070ff', '#300840'], shred: ['#f0b060', '#3a1e04'], roar: ['#c0a070', '#2a1e0a'], bite: ['#ff5a3a', '#3a0a06'],
   // The Dread Knight's: frost, rot and dried blood
-  rimestrike: ['#8ad4f0', '#0a2432'], gravegrip: ['#9a6ad0', '#1c0c30'], marrowcleave: ['#d8ccb0', '#2a1614'], blightstrike: ['#9ac840', '#1a2408'], creepingrot: ['#7a9a40', '#161e0a'], thrall: ['#a8b890', '#1a1e18'],
+  rimestrike: ['#8ad4f0', '#0a2432'], gravegrip: ['#8fae7a', '#141e10'], marrowcleave: ['#d8ccb0', '#2a1614'], blightstrike: ['#9ac840', '#1a2408'], creepingrot: ['#7a9a40', '#161e0a'], thrall: ['#a8b890', '#1a1e18'],
   grimanswer: ['#c8d0dc', '#1c2028'], gravechill: ['#a8e0f0', '#12282e'], reap: ['#d84048', '#2c0a10'], throttle: ['#b89ad8', '#20142c'],
   gravehunger: ['#d04058', '#2c0a14'], defiledground: ['#8a9a38', '#1c2008'], boneward: ['#e8e0c8', '#28241c'], hoarblast: ['#90dcf8', '#0c2836'], runebreaker: ['#60c8f0', '#0c202c'], plaguebolt: ['#a0d048', '#1c280c'], barrowlegion: ['#a8b878', '#1c2014'],
   // The interrupts
@@ -63,6 +63,8 @@ export const PAINTED_ONE: ReadonlySet<AbilityId> = new Set<AbilityId>([
   'cheapshot', 'sinister', 'bladeflurry', 'garrote', 'expose', 'riposte', 'fanofknives', 'eviscerate',
   'bite', 'chainlightning', 'claw', 'consecration', 'corruption', 'crusader', 'deathcoil', 'demon', 'drainsoul', 'earthbind', 'earthshock', 'elemastery', 'faeriefire', 'flameshock', 'frostshock', 'hammerjustice', 'hammerwrath', 'holyfire', 'holynova', 'holywrath', 'howl', 'judgement', 'lightningbolt', 'mindblast', 'mindflay', 'pounce', 'psychicscream', 'pwshield', 'rainoffire', 'rake', 'reckoning', 'roar', 'sealcommand', 'searing', 'shadowbolt', 'shadowburn', 'shadowvuln', 'shred', 'smite', 'stormstrike', 'swipe', 'swpain', 'weaving',
   ...Object.keys(SKILLS) as SkillId[], // (the later skills)
+  'gravegrip', 'rimestrike', 'marrowcleave', 'blightstrike', 'gravechill', 'grimanswer', 'reap', 'throttle', 'creepingrot', 'thrall', // (the Dread Knight's)
+  'gravehunger', 'defiledground', 'boneward', 'hoarblast', 'runebreaker', 'plaguebolt', 'barrowlegion',
 ]);
 export const ABILITY_ICON = (id: AbilityId, weapon: Weapon = 'sword') => asset(`abilities/${PAINTED_ONE.has(id) ? id : `${id}_${ICON_WEAPONS.includes(weapon) ? weapon : 'sword'}`}.webp`);
 /** A small second glyph in a move's corner, saying what it does to its target (none now). */

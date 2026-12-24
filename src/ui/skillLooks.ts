@@ -139,7 +139,7 @@ const CAST: Partial<Record<AbilityId, Cast>> = {
   heroicleap: (l, me) => { l.fx.rubble.chips(me.x, me.z, 0.7, 5); },
   shadowstep: (l, _me, to) => { if (to) l.puff(to, 0x6a30c8, 0xd8b0ff, 1.3); },
   // The Dread Knight's.
-  gravegrip: (l, _me, to) => { if (to) { l.fx.beams.add('drain', l.chest(to), l.hand, 0x8a50d8, 0xe0c8ff, 0.45, 0.7); l.mark('void', to, 1.1, 0x8a50d8, { life: 0.4, grow: 0.3 }); } },
+  gravegrip: (l, _me, to) => { if (to) { l.fx.beams.add('drain', l.chest(to), l.hand, 0x7fa86a, 0xe4f0d0, 0.45, 0.7); l.mark('void', to, 1.1, 0x7fa86a, { life: 0.4, grow: 0.3 }); } },
   plaguebolt: (l, _me, to) => { if (to) l.fx.beams.add('ray', l.hand, l.chest(to), 0x8ab838, 0xe8ffb0, 0.3, 0.45); },
   // The Hunter's.
   rapidfire: (l, me) => l.star({ ...me, x: me.x }, 0xffd838, 0.6), killshot: (l, me) => l.star(me, 0xff4020, 0.8), aimedshot: (l, me) => l.star(me, GOLD, 0.8), chimerashot: (l, me) => l.star(me, 0x70e050, 0.9),
@@ -308,7 +308,7 @@ const LAND: Partial<Record<AbilityId, Land>> = {
   savageroar: (l, o) => { l.roar(o, 4, 0xff9030, 0xfff0c0); l.ready(0xffa040, 0xfff0c0); },
   // ---- the Dread Knight's ----
   rimestrike: (l, o) => { l.cut(o, FROST, 1.45, -0.6); l.mark('crystal', o, 0.9, 0x8adcff, { life: 0.5, delay: 0.05 }); },
-  gravegrip: (l, o) => { l.mark('void', o, 1.2, 0x8a50d8, { life: 0.5, grow: 0.3 }); l.star(o, 0xb088f0, 1); },
+  gravegrip: (l, o) => { l.mark('void', o, 1.2, 0x7fa86a, { life: 0.5, grow: 0.3 }); l.star(o, 0xb8d8a0, 1); },
   blightstrike: (l, o) => { l.cut(o, 0x9ac840, 1.35, 0.6, 0xf0ffc0); l.bubbles(o, 8, 0x8ab838); },
   gravechill: (l, o, r) => { l.ring(o, r, 0x90dcf4, 0.5, 0.35); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; l.fx.marks.add('crystal', o.x + Math.sin(a) * r * 0.65, 0.5, o.z + Math.cos(a) * r * 0.65, 0.8, 0x90dcf4, { core: WHITE, life: 0.55, delay: i * 0.015 }); } },
   grimanswer: (l, o) => { l.cut(o, STEEL, 1.6, -0.5); l.cut(o, 0x9070c8, 1.3, 0.7, WHITE, 0.08); },

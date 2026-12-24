@@ -47,7 +47,7 @@ export const CLASS_UI: Record<ClassId, ClassUi> = {
   shaman: { trainer: { piece: 't_totems_', name: 'Stormstone Circle' }, blurb: 'Ranged · storms and totems', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Clearcasting!', daze: 'Frozen', spell: 0x8ad0ff },
   druid: { trainer: { piece: 't_grove_', name: 'Tree Shrine' }, blurb: 'Melee · bear and cat', bar: 'rage', weapons: ['main', 'two'],
     uses: { shield: ['main'], two: ['two'], dual: ['main'] }, proc: 'Shred!', daze: 'Dazed' },
-  dreadknight: { trainer: { piece: 't_hall_', name: 'Shadowed Hall' }, blurb: 'Melee · sickness and a risen thrall', bar: 'dread', weapons: ['main', 'off', 'two'],
+  dreadknight: { trainer: { piece: 't_barrow_', name: 'Hollow Barrow' }, blurb: 'Melee · sickness and a risen thrall', bar: 'dread', weapons: ['main', 'off', 'two'],
     uses: { shield: ['main'], two: ['two'], dual: ['main', 'off'] }, proc: 'Grim Answer!', daze: 'Stunned' },
 };
 /** The class's bar in a style (the Druid's: Rage as a bear, Energy as a cat). */
