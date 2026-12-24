@@ -9,79 +9,79 @@ change if needed." And: "Make the wow dungeons as just other zones for our pool 
 So there are **40 zones and 26 dungeons**, each laid out from the WoW map it stands for. Raids aren't in.
 
 - **The plans** in `docs/zone-maps/` are our own drawings of each zone as the game has it, annotated: the settlement,
-  roads, landmarks by name, each mob pocket and its tier, chests, the lair and the ways out.
+  roads, landmarks by name, each mob pocket and its tier, chests and the lair.
 - **Blizzard's original maps** and the copies annotated over them are not in this public repository (Steve chose a
   private one): `stephen-gale/questfall-maps`. Compare against them before changing a zone's layout.
 - **The data** is `src/engine/maps/data.ts`, written by `scripts/wow-maps/` (its README says how to rebuild it), never by
   hand. `src/engine/maps/index.ts` (`layMap`) makes it walkable and lays the roads; `biomeZone` in `world.ts` peoples it.
 - **Checked** by `src/engine/maps.test.ts` for all of them: everything can be walked to, roads end only at somewhere, no
-  mob on a road, murlocs by water, enough of a quest's mobs in one place, ways between zones in pairs.
+  mob on a road, murlocs by water, enough of a quest's mobs in one place, its edge closed (no zone is walked out of: Steve 2026-12-24).
 
 A zone's **look** is whose ground, scenery, light and boss it has; zones sharing one are told apart by their own cast
 (`TONES` in `src/ui/gfx.ts`), layout, landmarks and mobs. The level is WoW's own (quests aren't held back by it).
 
 ## Zones
 
-| Zone | Code | WoW's | Level | Settlement | Look | Ways out |
-|---|---|---|---|---|---|---|
-| [Elwin Forest](zone-maps/elwynn.jpg) | `plains` | Elwynn Forest | 1 | Goldenshire | plains | w Westfell, e Redridge Hills, w the city |
-| [Duskwold](zone-maps/duskwood.jpg) | `haunted` | Duskwood | 18 | Darkenshire | haunted | w Westfell, n Redridge Hills, s Stranglethorne Vale, e Deadwinds Pass |
-| [Westfell](zone-maps/westfall.jpg) | `westfall` | Westfall | 10 | Sentinels' Hill | plains | e Elwin Forest, e Duskwold |
-| [Redridge Hills](zone-maps/redridge.jpg) | `redridge` | Redridge Mountains | 15 | Lakeshore | plains | w Elwin Forest, s Duskwold, n The Burning Steppe |
-| [Dun Morrogh](zone-maps/dunmorogh.jpg) | `dunmorogh` | Dun Morogh | 1 | Kharanas | snow | e Loch Modain |
-| [Loch Modain](zone-maps/lochmodan.jpg) | `lochmodan` | Loch Modan | 10 | Thelsamarr | hinterlands | s The Searing Gorges, s The Badlands, w Dun Morrogh, n The Wetlands |
-| [The Wetlands](zone-maps/wetlands.jpg) | `wetlands` | Wetlands | 20 | Menethill Harbour | swamp | s Loch Modain, n Arathy Highlands |
-| [Arathy Highlands](zone-maps/arathi.jpg) | `arathi` | Arathi Highlands | 30 | Refuge Point | hinterlands | s The Wetlands, w Hillsbrand Foothills |
-| [Hillsbrand Foothills](zone-maps/hillsbrad.jpg) | `hillsbrad` | Hillsbrad Foothills | 20 | Southshores | hinterlands | e Arathy Highlands, n Alterrac Mountains, w Silverpine Wood, e The Hinterland |
-| [Alterrac Mountains](zone-maps/alterac.jpg) | `alterac` | Alterac Mountains | 30 | Chillwind Camp | snow | s Hillsbrand Foothills, n West Plaguelands |
-| [The Hinterland](zone-maps/hinterlands.jpg) | `hinterlands` | The Hinterlands | 40 | Aerie Peaks | hinterlands | w Hillsbrand Foothills, n West Plaguelands |
-| [Silverpine Wood](zone-maps/silverpine.jpg) | `silverpine` | Silverpine Forest | 10 | The Sepulchre | haunted | e Hillsbrand Foothills, n Tirisfell Glades |
-| [Tirisfell Glades](zone-maps/tirisfal.jpg) | `tirisfal` | Tirisfal Glades | 1 | Brills | haunted | s Silverpine Wood, e West Plaguelands |
-| [West Plaguelands](zone-maps/wpl.jpg) | `plague` | Western Plaguelands | 51 | Chillwind Point | plague | s Alterrac Mountains, w Tirisfell Glades, e East Plaguelands, s The Hinterland |
-| [East Plaguelands](zone-maps/epl.jpg) | `epl` | Eastern Plaguelands | 53 | Light's Hope | plague | w West Plaguelands |
-| [The Badlands](zone-maps/badlands.jpg) | `badlands` | Badlands | 35 | Kargath Post | canyons | w The Searing Gorges, n Loch Modain |
-| [The Searing Gorges](zone-maps/searinggorge.jpg) | `searinggorge` | Searing Gorge | 43 | Thorium Post | peaks | s The Burning Steppe, n Loch Modain, e The Badlands |
-| [The Burning Steppe](zone-maps/burningsteppes.jpg) | `peaks` | Burning Steppes | 50 | Morgan's Vigils | peaks | s Redridge Hills, n The Searing Gorges |
-| [Swamp of Sorrow](zone-maps/swampofsorrows.jpg) | `swamp` | Swamp of Sorrows | 35 | Stonardh | swamp | w Deadwinds Pass, s The Blasted Land |
-| [The Blasted Land](zone-maps/blastedlands.jpg) | `blastedlands` | Blasted Lands | 45 | Nethergard Keep | canyons | n Swamp of Sorrow |
-| [Deadwinds Pass](zone-maps/deadwind.jpg) | `deadwind` | Deadwind Pass | 55 | Deadman's Cross | haunted | w Duskwold, e Swamp of Sorrow |
-| [Stranglethorne Vale](zone-maps/stranglethorn.jpg) | `jungle` | Stranglethorn Vale | 30 | Booty Cove | jungle | n Duskwold |
-| [Teldrasil](zone-maps/teldrassil.jpg) | `teldrassil` | Teldrassil | 1 | Dolanar | moonwood | s Darkshores |
-| [Darkshores](zone-maps/darkshore.jpg) | `darkshore` | Darkshore | 10 | Auberdeen | moonwood | n Teldrasil, s Ashen Vale |
-| [Ashen Vale](zone-maps/ashenvale.jpg) | `moonwood` | Ashenvale | 18 | Astranar | moonwood | n Darkshores, n Fellwood, e Azhara, s The Barrens, s Stonetalon Peaks |
-| [Stonetalon Peaks](zone-maps/stonetalon.jpg) | `canyons` | Stonetalon Mountains | 15 | Sun Rock Rest | canyons | n Ashen Vale, e The Barrens, s Desolance |
-| [The Barrens](zone-maps/barrens.jpg) | `barrens` | The Barrens | 10 | The Crossroad | barrens | n Ashen Vale, w Stonetalon Peaks, e Durothar, w Mullgore, e Dustwallow Mire, s The Thousand Needles |
-| [Durothar](zone-maps/durotar.jpg) | `durotar` | Durotar | 1 | Razor Hills | canyons | w The Barrens |
-| [Mullgore](zone-maps/mulgore.jpg) | `mulgore` | Mulgore | 1 | Bloodhoof Hamlet | plains | e The Barrens |
-| [The Thousand Needles](zone-maps/thousandneedles.jpg) | `thousandneedles` | Thousand Needles | 25 | Freewinds Post | canyons | n The Barrens, w Ferallas, s Tannaris |
-| [Desolance](zone-maps/desolace.jpg) | `desolace` | Desolace | 30 | Nijel's Camp | canyons | n Stonetalon Peaks, s Ferallas |
-| [Ferallas](zone-maps/feralas.jpg) | `forest` | Feralas | 40 | Camp Mojash | forest | n Desolance, e The Thousand Needles |
-| [Dustwallow Mire](zone-maps/dustwallow.jpg) | `dustwallow` | Dustwallow Marsh | 35 | Theramoor | swamp | w The Barrens |
-| [Tannaris](zone-maps/tanaris.jpg) | `desert` | Tanaris | 40 | Gadgetzahn | desert | n The Thousand Needles, w Un'Gora Crater |
-| [Un'Gora Crater](zone-maps/ungoro.jpg) | `crater` | Un'Goro Crater | 48 | Marshal's Refuges | crater | e Tannaris, w Sillithus |
-| [Sillithus](zone-maps/silithus.jpg) | `silithus` | Silithus | 55 | Cenarion Hall | desert | e Un'Gora Crater |
-| [Azhara](zone-maps/azshara.jpg) | `cove` | Azshara | 45 | Talrendis Camp | cove | w Ashen Vale |
-| [Fellwood](zone-maps/felwood.jpg) | `felwood` | Felwood | 48 | Emerald Refuge | felwood | n The Moonglade, e Winterspring Vale, s Ashen Vale |
-| [Winterspring Vale](zone-maps/winterspring.jpg) | `snow` | Winterspring | 53 | Everlooks | snow | w Fellwood |
-| [The Moonglade](zone-maps/moonglade.jpg) | `moonglade` | Moonglade | 55 | Night Haven | moonwood | s Fellwood |
+| Zone | Code | WoW's | Level | Settlement | Look |
+|---|---|---|---|---|---|
+| [Elwin Forest](zone-maps/elwynn.jpg) | `plains` | Elwynn Forest | 1 | Goldenshire | plains |
+| [Duskwold](zone-maps/duskwood.jpg) | `haunted` | Duskwood | 18 | Darkenshire | haunted |
+| [Westfell](zone-maps/westfall.jpg) | `westfall` | Westfall | 10 | Sentinels' Hill | plains |
+| [Redridge Hills](zone-maps/redridge.jpg) | `redridge` | Redridge Mountains | 15 | Lakeshore | plains |
+| [Dun Morrogh](zone-maps/dunmorogh.jpg) | `dunmorogh` | Dun Morogh | 1 | Kharanas | snow |
+| [Loch Modain](zone-maps/lochmodan.jpg) | `lochmodan` | Loch Modan | 10 | Thelsamarr | hinterlands |
+| [The Wetlands](zone-maps/wetlands.jpg) | `wetlands` | Wetlands | 20 | Menethill Harbour | swamp |
+| [Arathy Highlands](zone-maps/arathi.jpg) | `arathi` | Arathi Highlands | 30 | Refuge Point | hinterlands |
+| [Hillsbrand Foothills](zone-maps/hillsbrad.jpg) | `hillsbrad` | Hillsbrad Foothills | 20 | Southshores | hinterlands |
+| [Alterrac Mountains](zone-maps/alterac.jpg) | `alterac` | Alterac Mountains | 30 | Chillwind Camp | snow |
+| [The Hinterland](zone-maps/hinterlands.jpg) | `hinterlands` | The Hinterlands | 40 | Aerie Peaks | hinterlands |
+| [Silverpine Wood](zone-maps/silverpine.jpg) | `silverpine` | Silverpine Forest | 10 | The Sepulchre | haunted |
+| [Tirisfell Glades](zone-maps/tirisfal.jpg) | `tirisfal` | Tirisfal Glades | 1 | Brills | haunted |
+| [West Plaguelands](zone-maps/wpl.jpg) | `plague` | Western Plaguelands | 51 | Chillwind Point | plague |
+| [East Plaguelands](zone-maps/epl.jpg) | `epl` | Eastern Plaguelands | 53 | Light's Hope | plague |
+| [The Badlands](zone-maps/badlands.jpg) | `badlands` | Badlands | 35 | Kargath Post | canyons |
+| [The Searing Gorges](zone-maps/searinggorge.jpg) | `searinggorge` | Searing Gorge | 43 | Thorium Post | peaks |
+| [The Burning Steppe](zone-maps/burningsteppes.jpg) | `peaks` | Burning Steppes | 50 | Morgan's Vigils | peaks |
+| [Swamp of Sorrow](zone-maps/swampofsorrows.jpg) | `swamp` | Swamp of Sorrows | 35 | Stonardh | swamp |
+| [The Blasted Land](zone-maps/blastedlands.jpg) | `blastedlands` | Blasted Lands | 45 | Nethergard Keep | canyons |
+| [Deadwinds Pass](zone-maps/deadwind.jpg) | `deadwind` | Deadwind Pass | 55 | Deadman's Cross | haunted |
+| [Stranglethorne Vale](zone-maps/stranglethorn.jpg) | `jungle` | Stranglethorn Vale | 30 | Booty Cove | jungle |
+| [Teldrasil](zone-maps/teldrassil.jpg) | `teldrassil` | Teldrassil | 1 | Dolanar | moonwood |
+| [Darkshores](zone-maps/darkshore.jpg) | `darkshore` | Darkshore | 10 | Auberdeen | moonwood |
+| [Ashen Vale](zone-maps/ashenvale.jpg) | `moonwood` | Ashenvale | 18 | Astranar | moonwood |
+| [Stonetalon Peaks](zone-maps/stonetalon.jpg) | `canyons` | Stonetalon Mountains | 15 | Sun Rock Rest | canyons |
+| [The Barrens](zone-maps/barrens.jpg) | `barrens` | The Barrens | 10 | The Crossroad | barrens |
+| [Durothar](zone-maps/durotar.jpg) | `durotar` | Durotar | 1 | Razor Hills | canyons |
+| [Mullgore](zone-maps/mulgore.jpg) | `mulgore` | Mulgore | 1 | Bloodhoof Hamlet | plains |
+| [The Thousand Needles](zone-maps/thousandneedles.jpg) | `thousandneedles` | Thousand Needles | 25 | Freewinds Post | canyons |
+| [Desolance](zone-maps/desolace.jpg) | `desolace` | Desolace | 30 | Nijel's Camp | canyons |
+| [Ferallas](zone-maps/feralas.jpg) | `forest` | Feralas | 40 | Camp Mojash | forest |
+| [Dustwallow Mire](zone-maps/dustwallow.jpg) | `dustwallow` | Dustwallow Marsh | 35 | Theramoor | swamp |
+| [Tannaris](zone-maps/tanaris.jpg) | `desert` | Tanaris | 40 | Gadgetzahn | desert |
+| [Un'Gora Crater](zone-maps/ungoro.jpg) | `crater` | Un'Goro Crater | 48 | Marshal's Refuges | crater |
+| [Sillithus](zone-maps/silithus.jpg) | `silithus` | Silithus | 55 | Cenarion Hall | desert |
+| [Azhara](zone-maps/azshara.jpg) | `cove` | Azshara | 45 | Talrendis Camp | cove |
+| [Fellwood](zone-maps/felwood.jpg) | `felwood` | Felwood | 48 | Emerald Refuge | felwood |
+| [Winterspring Vale](zone-maps/winterspring.jpg) | `snow` | Winterspring | 53 | Everlooks | snow |
+| [The Moonglade](zone-maps/moonglade.jpg) | `moonglade` | Moonglade | 55 | Night Haven | moonwood |
 
 ## Northrend
 
 Steve, 2026-12-23: "Do outland and northrend zones and mobs. Have them at level 60 too." The outdoor zones, from Wrath's own maps and
 spawns the same way (`WOW_SET=northrend`, `scripts/wow-maps/northrend/`; data in `src/engine/maps/northrend.ts`).
 
-| Zone | Code | WoW's | Level | Settlement | Look | Ways out |
-|---|---|---|---|---|---|---|
-| [Boreal Tundra](zone-maps/borean.jpg) | `borean` | Borean Tundra | 60 | Valiance Hold | barrens | e Dragonsblight, n Sholozar Basin |
-| [Howling Fjords](zone-maps/howlingfjord.jpg) | `howlingfjord` | Howling Fjord | 60 | Valguard | hinterlands | n Grizzled Hills |
-| [Dragonsblight](zone-maps/dragonblight.jpg) | `dragonblight` | Dragonblight | 60 | Wintergard Keep | snow | w Boreal Tundra, e Grizzled Hills, e Zul'Drakk, n Crystalsong Wood, w Winter's Grasp |
-| [Grizzled Hills](zone-maps/grizzly.jpg) | `grizzly` | Grizzly Hills | 60 | Amberpine Lodges | forest | w Dragonsblight, s Howling Fjords, n Zul'Drakk |
-| [Zul'Drakk](zone-maps/zuldrak.jpg) | `zuldrak` | Zul'Drak | 60 | The Argent Stands | snow | w Dragonsblight, s Grizzled Hills, w Crystalsong Wood |
-| [Sholozar Basin](zone-maps/sholazar.jpg) | `sholazar` | Sholazar Basin | 60 | Nesingwary's Base Camp | jungle | s Boreal Tundra |
-| [The Stormy Peaks](zone-maps/stormpeaks.jpg) | `stormpeaks` | The Storm Peaks | 60 | K-3 | snow | s Crystalsong Wood |
-| [Icecrowne](zone-maps/icecrown.jpg) | `icecrown` | Icecrown | 60 | The Argent Vanguards | snow | s Crystalsong Wood |
-| [Crystalsong Wood](zone-maps/crystalsong.jpg) | `crystalsong` | Crystalsong Forest | 60 | Dalaraan | moonwood | s Dragonsblight, e Zul'Drakk, n The Stormy Peaks, n Icecrowne |
-| [Winter's Grasp](zone-maps/wintergrasp.jpg) | `wintergrasp` | Wintergrasp | 60 | Valiance Camp | snow | e Dragonsblight |
+| Zone | Code | WoW's | Level | Settlement | Look |
+|---|---|---|---|---|---|
+| [Boreal Tundra](zone-maps/borean.jpg) | `borean` | Borean Tundra | 60 | Valiance Hold | barrens |
+| [Howling Fjords](zone-maps/howlingfjord.jpg) | `howlingfjord` | Howling Fjord | 60 | Valguard | hinterlands |
+| [Dragonsblight](zone-maps/dragonblight.jpg) | `dragonblight` | Dragonblight | 60 | Wintergard Keep | snow |
+| [Grizzled Hills](zone-maps/grizzly.jpg) | `grizzly` | Grizzly Hills | 60 | Amberpine Lodges | forest |
+| [Zul'Drakk](zone-maps/zuldrak.jpg) | `zuldrak` | Zul'Drak | 60 | The Argent Stands | snow |
+| [Sholozar Basin](zone-maps/sholazar.jpg) | `sholazar` | Sholazar Basin | 60 | Nesingwary's Base Camp | jungle |
+| [The Stormy Peaks](zone-maps/stormpeaks.jpg) | `stormpeaks` | The Storm Peaks | 60 | K-3 | snow |
+| [Icecrowne](zone-maps/icecrown.jpg) | `icecrown` | Icecrown | 60 | The Argent Vanguards | snow |
+| [Crystalsong Wood](zone-maps/crystalsong.jpg) | `crystalsong` | Crystalsong Forest | 60 | Dalaraan | moonwood |
+| [Winter's Grasp](zone-maps/wintergrasp.jpg) | `wintergrasp` | Wintergrasp | 60 | Valiance Camp | snow |
 Each has its own trees, rocks, plants, ground, light and sky too (`src/engine/scenery.ts`, `src/ui/farLooks.ts`).
 
 ## Outland
@@ -89,15 +89,15 @@ Each has its own trees, rocks, plants, ground, light and sky too (`src/engine/sc
 Steve, 2026-12-23, the same way (`WOW_SET=outland`, `scripts/wow-maps/outland/`; data in `src/engine/maps/outland.ts`). Each has its own
 scenery over its look (`src/engine/scenery.ts`).
 
-| Zone | Code | WoW's | Level | Settlement | Look | Ways out |
-|---|---|---|---|---|---|---|
-| [Hellfire Peninsular](zone-maps/hellfire.jpg) | `hellfire` | Hellfire Peninsula | 60 | Honour Hold | canyons | w Zangermarsh, s Terokar Forest |
-| [Zangermarsh](zone-maps/zangarmarsh.jpg) | `zangarmarsh` | Zangarmarsh | 60 | Cenarion Refuges | swamp | e Hellfire Peninsular, n Blades Edge Mountains, s Terokar Forest, s Nagrande |
-| [Terokar Forest](zone-maps/terokkar.jpg) | `terokkar` | Terokkar Forest | 60 | Allerian Strongholds | forest | n Hellfire Peninsular, n Zangermarsh, w Nagrande, e Shadowmoon Vale |
-| [Nagrande](zone-maps/nagrand.jpg) | `nagrand` | Nagrand | 60 | Telaarr | plains | n Zangermarsh, e Terokar Forest |
-| [Blades Edge Mountains](zone-maps/bladesedge.jpg) | `bladesedge` | Blade's Edge Mountains | 60 | Sylvanarr | canyons | s Zangermarsh, e Netherstorms |
-| [Netherstorms](zone-maps/netherstorm.jpg) | `netherstorm` | Netherstorm | 60 | Area 51 | canyons | w Blades Edge Mountains |
-| [Shadowmoon Vale](zone-maps/shadowmoon.jpg) | `shadowmoon` | Shadowmoon Valley | 60 | Wildhammer Strongholds | peaks | w Terokar Forest |
+| Zone | Code | WoW's | Level | Settlement | Look |
+|---|---|---|---|---|---|
+| [Hellfire Peninsular](zone-maps/hellfire.jpg) | `hellfire` | Hellfire Peninsula | 60 | Honour Hold | canyons |
+| [Zangermarsh](zone-maps/zangarmarsh.jpg) | `zangarmarsh` | Zangarmarsh | 60 | Cenarion Refuges | swamp |
+| [Terokar Forest](zone-maps/terokkar.jpg) | `terokkar` | Terokkar Forest | 60 | Allerian Strongholds | forest |
+| [Nagrande](zone-maps/nagrand.jpg) | `nagrand` | Nagrand | 60 | Telaarr | plains |
+| [Blades Edge Mountains](zone-maps/bladesedge.jpg) | `bladesedge` | Blade's Edge Mountains | 60 | Sylvanarr | canyons |
+| [Netherstorms](zone-maps/netherstorm.jpg) | `netherstorm` | Netherstorm | 60 | Area 51 | canyons |
+| [Shadowmoon Vale](zone-maps/shadowmoon.jpg) | `shadowmoon` | Shadowmoon Valley | 60 | Wildhammer Strongholds | peaks |
 
 ## Dungeons
 

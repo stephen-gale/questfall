@@ -27,8 +27,8 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
 ### Settlement
 5. **Where the WoW zone's best-known town is** (2026-12-17, again 2026-12-19). A dungeon's is a camp of tents at its way in.
 6. **Walled only where its WoW town is** (`WALLED` in `town.ts`); otherwise just banners at its gates (2026-12-17).
-7. **A gate where each road to a pass leaves it**: on the side the way out really goes, not only the side the pass lies
-   toward (2026-12-19). Each gate's road runs straight out a few cells before it may turn (`GATE_ROAD`) (`maps.test.ts`,
+7. **One or two gates, where the roads to its farthest landmarks leave it** (`GATES`): on the side the way out really goes
+   (2026-12-19). Each gate's road runs straight out a few cells before it may turn (`GATE_ROAD`) (`maps.test.ts`,
    "every wild zone has a small settlement").
 8. Inside: a flight master and his gryphon, a market, at least four buildings. No quest
    givers and no inn: both are the city's alone (2026-12-20).
@@ -38,10 +38,10 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
    (`docs/settlement-folk.md`). A new zone needs both.
 
 ### Roads
-9. **Roads stop only at a landmark, the lair, a pass or a gate. Never abruptly** (2026-12-19; `maps.test.ts`, "roads
+9. **Roads stop only at a landmark, the lair or a gate. Never abruptly** (2026-12-19; `maps.test.ts`, "roads
    end only at a landmark ..."). No road may look as if it ends: check gates and bends in game.
-10. **Main roads run from the settlement's gates to every pass**, two cells wide, like WoW's roads from town to zone
-    exits; landmarks and the lair branch off them (2026-12-19). A dungeon has no roads: its halls are the way.
+10. **Main roads run from each gate to the farthest landmark that way**, two cells wide; the other landmarks and the lair
+    branch off them. A dungeon has no roads: its halls are the way.
 11. **Every gate's road runs on into the zone's roads** (`maps.test.ts`, "every settlement gate's path runs on into a
     road"), and the town's dirt path blends into the zone road past the gate rather than stopping at the flags.
 12. **No ring of roads round a settlement** (2026-12-19).
@@ -63,15 +63,13 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
 
 ### Landmarks
 19. **At least 3 landmarks** (the map's `marks`; `maps.test.ts`), each reached by a road, under its WoW name (2026-12-23).
-20. Landmarks sit where their WoW counterparts sit relative to the town and the exits, as closely as the grid allows
+20. Landmarks sit where their WoW counterparts sit relative to the town, as closely as the grid allows
     (2026-12-19).
 
-### Passes and the world map
-21. **Walkable passes to the neighbouring zones**, joined as the WoW zones are (links in
-    `docs/zone-maps.md`), in pairs on opposite sides (2026-12-17; `maps.test.ts`). No loading screen: the next zone
-    is drawn in place (2026-12-18).
-22. **The way in is easy**: mobs near the road in from an easier zone or the city are tier 0 (`WAY_IN`); roads out
-    toward harder zones keep their tiers (2026-12-18; `maps.test.ts`).
+### The edge
+21. **No zone is walked out of** (Steve 2026-12-24: "We don't need to allow players to walk between zones"): its edge is closed
+    all round, with no road, gap or empty corridor leading to it. You come and go by gryphon and Hearthstone.
+22. (Was: easy mobs along the way in from an easier zone. Gone with the passes; rule 26 keeps the ground by the settlement easy.)
 
 ### Mobs
 23. **Only mobs rebuilt WoW-style** (their `docs/mobs.csv` row is done) live in camps (2026-12-14).
@@ -106,4 +104,4 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
 
 ## Each zone
 
-The WoW zone, level, settlement, look, passes and landmarks of all 66 are in `docs/zone-maps.md`, with a drawn plan of each.
+The WoW zone, level, settlement, look and landmarks of all 66 are in `docs/zone-maps.md`, with a drawn plan of each.

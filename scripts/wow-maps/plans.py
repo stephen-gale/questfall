@@ -1,4 +1,4 @@
-"""The outdoor zones' plans in docs/zone-maps/ drawn again from src/engine/maps/data.ts as it stands (no $WOW_MAPS needed),
+"""The outdoor zones' plans in docs/zone-maps/ drawn again from src/engine/maps/ as it stands (no $WOW_MAPS needed),
 with draw.py's own pen: run it after marks.py.
     python3 scripts/wow-maps/plans.py [zone ...]"""
 import json,re,os,sys
@@ -14,7 +14,7 @@ NAMES={k:(a or b).replace("\\'","'") for k,a,b in re.findall(r"""\b(\w+): (?:'((
 def font(s):return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',s)
 def zones():
     Z={}
-    for part in re.split(r"\n  (?='?\w+'?: \{\n)",read(ROOT+'src/engine/maps/data.ts'))[1:]:
+    for part in re.split(r"\n  (?='?\w+'?: \{\n)",'\n'.join(read(ROOT+'src/engine/maps/%s.ts'%f) for f in ('data','northrend','outland')))[1:]:
         z=re.match(r"'?(\w+)",part).group(1);o={'zone':z}
         for k,v in re.findall(r'^    (\w+): (.*),$',part,re.M):
             try:o[k]=json.loads(v)
@@ -30,7 +30,6 @@ def plan(z):
     o['rows']=[list(r) for r in rows]
     o['pockets']=[dict(mob=m,tier=t,lone=l,x=mid(h)[0],y=mid(h)[1]) for m,t,l,h in o['pockets']]
     o['marks']=[dict(name=n,x=x,y=y) for n,_,x,y in o['marks']]
-    o['exits']=[dict(to=KEY.get(t,t),side=d,at=a) for t,d,a in o['exits']]
     # (every road is on the ground itself, so they're drawn with it)
     if o.get('grey'):o['look']+='grey'
     redrawn(o).save(ROOT+'docs/zone-maps/%s%s.jpg'%('d_' if o.get('dungeon') else '',KEY.get(z,z)),quality=85)

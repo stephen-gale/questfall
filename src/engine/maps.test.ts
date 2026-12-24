@@ -2,7 +2,7 @@
 // Each is laid out once and everything asked of it there: a zone's map is the same whatever the seed (the first test),
 // and laying one out is what takes the time, so a new rule for every zone belongs here rather than in a loop of its own.
 import { beforeAll, describe, expect, test } from 'vitest';
-import { hasQuests, MAPS, OPPOSITE, mapRows } from './maps';
+import { hasQuests, MAPS, mapRows } from './maps';
 import { FAR, FAR_LEVEL, FAR_ORDER } from './maps/continents';
 import { FLIERS, PEOPLES } from './peoples';
 import { SETTLES } from './settlements';
@@ -47,14 +47,6 @@ test('no zone holds a mob still drawn with its old model (Steve, 2026-12-23)', (
   const old = ['rat', 'mushnub', 'mushbrute', 'spikeooze', 'frog', 'wasp', 'mirefin', 'prickling', 'thornhulk', 'ghost', 'wraith', 'witch', 'tribal', 'birb', 'armabee', 'monkroose', 'snowling', 'raider', 'bull', 'corsair', 'gunner', 'drowned', 'tentacle', 'fox'];
   for (const k of ZONES) expect(lay(k).camps.flatMap(c => c.enemies).filter(t => old.includes(t)), k).toEqual([]);
 }, 40000); // (the first to ask for every zone, so it waits while they're all laid out)
-
-test('the ways between zones pair up, each on the opposite side (the city\'s aside)', () => {
-  for (const k of ZONES) for (const [to, side] of MAPS[k].exits) {
-    if (to === 'town') continue;
-    const back = MAPS[to].exits.find(e => e[0] === k);
-    expect(back, `${k} -> ${to}`).toBeTruthy(); expect(back![1], `${k} -> ${to}`).toBe(OPPOSITE[side]);
-  }
-});
 
 test('the city has no chests', () => { expect(chestSpots(zoneSeed(1, 'town'))).toEqual([]); });
 
@@ -110,20 +102,21 @@ describe.each(ZONES)('%s', k => {
     expect(t.folk.filter(f => !(`../../public/models/${f.kind}.glb` in FIGURES))).toEqual([]);
     expect(t.folk.filter(f => f.giver !== undefined)).toHaveLength(0); // (nor quests: the board's in the city)
     if (WALLED[k]) expect(t.pieces.some(p => p.kind.startsWith('t_wall'))).toBe(true); else expect(t.pieces.some(p => p.kind.startsWith('t_wall') || p.kind.startsWith('t_tower'))).toBe(false);
-    // (A gate for each pass, where the way to it leaves the settlement (Steve 2026-12-19).)
-    for (const e of z.exits ?? []) {
-      const seen = [...reach(key(e.land), c => d.road!.has(c), true)].map(c => c.split(',').map(Number));
-      expect(t.gates.some(g => seen.some(([x, y]) => Math.hypot((x + 0.5) * CELL - g.at.x, (y + 0.5) * CELL - g.at.z) < 8)), `-> ${e.to}`).toBe(true);
+    // (Every landmark's road comes in at a gate (Steve 2026-12-19).)
+    if (!m.dungeon) for (const e of z.marks!) {
+      const by = [...d.road!].find(c => { const [x, y] = c.split(',').map(Number); return Math.hypot((x + 0.5) * CELL - e.x, (y + 0.5) * CELL - e.z) < 26; })!;
+      const seen = [...reach(by, c => d.road!.has(c), true)].map(c => c.split(',').map(Number));
+      expect(t.gates.some(g => seen.some(([x, y]) => Math.hypot((x + 0.5) * CELL - g.at.x, (y + 0.5) * CELL - g.at.z) < 8)), `-> ${e.kind}`).toBe(true);
     }
     const s = newGame(1, zoneSeed(7, k)); s.enemies = []; s.camps.forEach(c => { c.status = 'cleared'; c.timer = 1e9; });
     s.player.pos = { ...t.start };
     expect(inTown(t, run(s, secs(4), { move: SIDE_OUT[t.gates[0].side] }).s.player.pos)).toBe(false);
     for (const c of z.camps) expect(inTown(t, c, 6)).toBe(false); // (no camp inside or right outside its walls)
   });
-  test('closed in by its rim, save at a pass', () => {
+  test('closed in by its rim: no zone is walked out of (Steve, 2026-12-24)', () => {
     for (let n = 0; n < 40; n++) {
       const f = n / 40, side = [{ x: WORLD.hw - 2, z: -WORLD.hh + f * 2 * WORLD.hh }, { x: -WORLD.hw + 2, z: -WORLD.hh + f * 2 * WORLD.hh }, { x: -WORLD.hw + f * 2 * WORLD.hw, z: -WORLD.hh + 2 }, { x: -WORLD.hw + f * 2 * WORLD.hw, z: WORLD.hh - 2 }];
-      for (const p of side) if (!z.exits?.some(e => Math.hypot(e.at.x - p.x, e.at.z - p.z) < 8)) expect(standable(z, p)).toBe(false);
+      for (const p of side) expect(standable(z, p)).toBe(false);
     }
   });
   test('its chests\' spots: on open ground and well apart', () => {
@@ -140,7 +133,7 @@ describe.each(ZONES)('%s', k => {
     expect(areas.size).toBeGreaterThanOrEqual(7); // (the Scarlet armoury the fewest)
     expect([...areas.values()].filter(a => a.length >= SPREAD.count - 3).length).toBeGreaterThanOrEqual(areas.size * 0.65); // (the cove's shallows are tight)
     for (const a of areas.values()) {
-      const tier = Math.max(...a.map(c => c.tier)); expect(a.every(c => c.tier === tier || c.tier === 0)).toBe(true); // (those by the way in to the zone the easiest: WAY_IN)
+      const tier = Math.max(...a.map(c => c.tier)); expect(a.every(c => c.tier === tier)).toBe(true);
       const near = a.map(c => Math.min(...a.filter(o => o !== c).map(o => Math.hypot(o.x - c.x, o.z - c.z))));
       expect(near.filter(n => n >= SPREAD.gap * 0.5).length).toBeGreaterThanOrEqual(a.length * (k === 'cove' || BY_WATER.includes(a[0].enemies[0]) ? 0.5 : 0.6)); // (the shore is tight)
     }
@@ -169,7 +162,7 @@ describe.each(ZONES)('%s', k => {
     for (const c of [...d.deep, ...d.lava]) expect(d.open.has(c)).toBe(false);
     for (const c of d.water) expect(d.open.has(c)).toBe(true);
     for (const c of d.road!) expect(seen.has(c)).toBe(true);
-    for (const p of [...z.camps, ...z.marks!, z.lairs[k]!, ...chestSpots(zoneSeed(7, k)), ...(z.exits ?? []).map(e => e.land)]) expect(seen.has(key(p)), `${Math.round(p.x)},${Math.round(p.z)}`).toBe(true);
+    for (const p of [...z.camps, ...z.marks!, z.lairs[k]!, ...chestSpots(zoneSeed(7, k))]) expect(seen.has(key(p)), `${Math.round(p.x)},${Math.round(p.z)}`).toBe(true);
     expect(chestSpots(zoneSeed(7, k))).toHaveLength(6);
     expect(placesOf(z).length).toBeGreaterThanOrEqual(5);
   });
@@ -193,7 +186,7 @@ describe.each(ZONES)('%s', k => {
     const gates = z.town!.gates; let left = [...road].filter(c => !all.has(c)), parts = 1;
     while (left.length) { const s = reach(left[0], c => road.has(c), true); left = left.filter(c => !s.has(c)); parts++; }
     expect(parts).toBeLessThanOrEqual(gates.length);
-    const ends = [...z.marks!, z.lairs[k]!, ...(z.exits ?? []).flatMap(e => [e.at, e.land]), ...gates.map(g => g.at)];
+    const ends = [...z.marks!, z.lairs[k]!, ...gates.map(g => g.at)];
     for (const c of road) {
       const [x, y] = c.split(',').map(Number); let n = 0;
       for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if ((dx || dy) && road.has(`${x + dx},${y + dy}`)) n++;

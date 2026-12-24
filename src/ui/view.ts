@@ -9,9 +9,8 @@ import * as THREE from 'three';
 import { ABILITY_ICON, ARCHER_GLYPH, PAINTED_ONE } from './layout';
 import { bothHands } from './ik';
 import { Portal } from './portal';
-import { heightAt, prepareTerrain, setSeam, setTerrain, withTerrain } from './terrain';
-import type { ZoneExit } from '../engine/maps';
-import { bearing, inbound, zoneRect } from '../engine/sim';
+import { heightAt, prepareTerrain, setTerrain, withTerrain } from './terrain';
+import { bearing, homeOf, inbound, zoneRect } from '../engine/sim';
 import { ARPG, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import { rareNamed } from '../engine/rares';
@@ -312,8 +311,6 @@ export function mobModels(z: Zone, from: Vec = z.start): ModelKey[] {
 const bossTop = (t: EnemyType, more = 0) => { const h = guardianOf(t) && heightOf(t as ModelKey); return h ? Math.max(2.2, h * 0.92) + more : undefined; };
 /** The clip an enemy stands about in. */
 export const idleClip = (type: EnemyType) => CLIPS[type].idle;
-/** A pass's way out (n, from its road inside to its mouth). */
-const axes = (e: { at: Vec; land: Vec }) => { const dx = e.at.x - e.land.x, dz = e.at.z - e.land.z, l = Math.hypot(dx, dz) || 1; return { n: { x: dx / l, z: dz / l } }; };
 /** A zone's light (View.LIGHT, LOOKS): a wild zone its biome's, the city the forest's. */
 const lightOf = (seed: number): DungeonKind => { const z = zone(seed); return z.kind === 'town' ? 'forest' : z.dungeons[0]?.kind ?? 'forest'; };
 
@@ -792,17 +789,11 @@ export class View {
   private flier: Beast = 'gryphon';
   private flying: Beast | null = null;
   private alt = 0;
-  /** The zone ahead, laid out and its ground built before you get there (over the pass you're walking to, or where the
-   *  gryphon's taking you), so going there is a swap with no loading screen. */
+  /** The zone ahead, laid out and its ground built before you get there (where the gryphon or the
+   *  Hearthstone's taking you), so going there is a swap with no loading screen. */
   private ahead: { seed: number; world: WorldView | null; at: Vec[] } | null = null;
-  /** The zone next door drawn in place past the seam at a pass, as you walk up to it (Steve 2026-12-17: "It needs to be
-   *  seamless ... the adjacent zone has already started loading as I walk up to it"): through our pass `exit` and its
-   *  way back `back`, its ground moved by `off` to meet ours mouth to mouth. */
-  private seam: { seed: number; exit: ZoneExit; back: ZoneExit; off: Vec } | null = null;
-  /** The sky of the zone next door, faded in over ours as you cross the seam (sky.ts). */
-  private sky2 = new Sky(1);
-  /** The zone's own haze (set by its light) and how thick the mist is now: thick in a pass between zones and out past a
-   *  zone's edge in the air, so one zone gives way to the next unseen. */
+  /** The zone's own haze (set by its light) and how thick the mist is now: thick out past a zone's
+   *  edge in the air, so one zone gives way to the next unseen. */
   private haze = { near: 48, far: 100, colour: new THREE.Color() };
   private mist = 0;
   private standY = 0;
@@ -881,7 +872,7 @@ export class View {
   private frameN = 0;
 
   constructor(canvas: HTMLCanvasElement, popLayer: HTMLElement, seed: number, cls: ClassId, race: RaceId) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: GFX.aa, stencil: true, powerPreference: 'high-performance' }); quickShaders(this.renderer); this.renderer.localClippingEnabled = true; // (each zone's ground cut at the seam to the next: world.ts) // (anti-aliasing: Settings → Graphics, from the next launch)
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: GFX.aa, stencil: true, powerPreference: 'high-performance' }); quickShaders(this.renderer);  // (each zone's ground cut at the seam to the next: world.ts) // (anti-aliasing: Settings → Graphics, from the next launch)
     this.renderer.setPixelRatio(this.ratio);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -905,7 +896,7 @@ export class View {
     this.scene.add(sun, sun.target);
     this.sun = sun;
     this.scene.add(this.ambient.points);
-    this.scene.add(this.sky.group, this.sky2.group); this.sky2.group.visible = false; // (the sky dome and the far skyline: sky.ts)
+    this.scene.add(this.sky.group); // (the sky dome and the far skyline: sky.ts)
     setTerrain(this.renderer, seed, zone(seed)); // (the hills: before the world's built on them)
     this.world = new WorldView(this.scene, seed);
     this.worldSeed = seed;
@@ -1301,7 +1292,7 @@ export class View {
   }
 
   /** The models this zone's mobs are drawn with fetched ahead of meeting them, and those of zones left behind let go, this
-   *  one's and the last one's kept (you may step back over the pass). */
+   *  one's and the last one's kept (you may fly back). */
   private stock(s: State) {
     const seed = s.worldSeed, here = mobModels(zone(seed), s.player.pos);
     requestAhead(here);
@@ -1313,31 +1304,16 @@ export class View {
     }, 3000); // (once what's on the screen has settled)
   }
   private stocked = { seed: 0, here: [] as ModelKey[], last: [] as ModelKey[] };
-  /** Into another zone (or the same one afresh). `shift`: walked through a pass or flown over the edge without a break,
+  /** Into another zone (or the same one afresh). `shift`: flown over the edge without a break,
    *  this far (m): the camera moves on with him, turned as it was. */
   reset(s: State, shift?: Vec) {
     // Each zone has its own map: rebuild the world when the seed changes (or take the one built ahead).
-    const across = shift && this.seam && this.seam.seed === s.worldSeed && this.ahead?.world ? this.seam : null;
-    if (across) {
-      // Over the seam on foot: the zone next door, drawn in place all along, is now the one you're in, and the one you
-      // left is drawn on past the seam behind you; every piece stays just where it was on screen.
-      const was = this.world, wasSeed = this.worldSeed, now = this.ahead!.world!;
-      setTerrain(this.renderer, s.worldSeed, zone(s.worldSeed));
-      now.place({ x: 0, z: 0 }); was.place({ x: -across.off.x, z: -across.off.z }); now.blend(false); was.blend(true);
-      this.world = now; this.worldSeed = s.worldSeed;
-      this.ahead = { seed: wasSeed, world: was, at: [] };
-      this.seam = { seed: wasSeed, exit: across.back, back: across.exit, off: { x: -across.off.x, z: -across.off.z } };
-      setSeam(wasSeed, across.back.at, axes(across.back).n, this.seam.off);
-      [this.sky, this.sky2] = [this.sky2, this.sky]; this.sky.layer(0); this.sky2.layer(1);
-      this.lightKey = '';
-      this.folk.reset(zone(s.worldSeed));
-    } else if (s.worldSeed !== this.worldSeed) {
-      this.dropSeam();
+    if (s.worldSeed !== this.worldSeed) {
       this.scene.remove(this.world.group); this.world.dispose();
       setTerrain(this.renderer, s.worldSeed, zone(s.worldSeed)); // (only the hills' map and phases change: no shader is built again)
       const ready = this.ahead?.seed === s.worldSeed ? this.ahead.world : null;
       this.world = ready ?? new WorldView(this.scene, s.worldSeed);
-      if (ready) { ready.setSeam(null); ready.place({ x: 0, z: 0 }); this.scene.add(ready.group); }
+      if (ready) this.scene.add(ready.group);
       else this.ahead?.world?.dispose();
       this.ahead = null;
       this.worldSeed = s.worldSeed;
@@ -1358,19 +1334,17 @@ export class View {
     this.stock(s);
     this.buildCaveBits(s);
     this.camPos.set(s.player.pos.x, 0, s.player.pos.z);
-    if (shift) { this.lastCam.x += shift.x; this.lastCam.z += shift.z; if (this.lastStep) { this.lastStep.x += shift.x; this.lastStep.z += shift.z; } return; } // (on without a break: running or flying on, the camera as it was)
+    if (shift) { this.lastCam.x += shift.x; this.lastCam.z += shift.z; if (this.lastStep) { this.lastStep.x += shift.x; this.lastStep.z += shift.z; } return; } // (on without a break: flying on, the camera as it was)
     loop(this.player, 'Idle', 0);
     // The camera straight round behind him, the way he faces (landing in a zone: at the settlement's gate).
     if (this.cameraMode === 'behind') { this.camYaw = this.heading = s.player.facing; this.yawVel = 0; this.turning = false; this.offT = 0; }
     this.lastCam.set(s.player.pos.x, 0, s.player.pos.z);
   }
 
-  /** Get the zone ahead ready a little at a time while you walk or fly on (its layout, its hills, its ground, then the
-   *  scenery round where you'll come in, and the models along the way), so crossing over is only a swap. `setup`: done
-   *  to its ground once it's built (the seam it's drawn to). */
-  private prepareAhead(seed: number, at: () => Vec[], setup?: (w: WorldView) => void) {
+  /** Get the zone ahead ready a little at a time while you fly on or cast (its layout, its hills, its ground, then the
+   *  scenery round where you'll come in, and the models along the way), so going over is only a swap. */
+  private prepareAhead(seed: number, at: () => Vec[]) {
     if (this.ahead?.seed === seed || seed === this.worldSeed) return;
-    this.dropSeam();
     if (this.ahead?.world) this.ahead.world.dispose();
     const mine = { seed, world: null as WorldView | null, at: [] as Vec[] };
     this.ahead = mine;
@@ -1388,7 +1362,6 @@ export class View {
           const on = () => setTimeout(() => {
             if (!live()) { w.dispose(); return; }
             if (!withTerrain(seed, () => steps.next()).done) { on(); return; }
-            setup?.(w);
             const [first, ...rest] = mine.at;
             if (first) w.update(first.x, first.z); // (the scenery round where you'll come in)
             mine.world = w;
@@ -1406,21 +1379,11 @@ export class View {
     });
   }
 
-  /** Stop drawing the zone next door past the seam (it's kept, ready, in case you come back). */
-  private dropSeam() {
-    if (!this.seam) return;
-    if (this.ahead?.world) this.scene.remove(this.ahead.world.group);
-    this.world.setSeam(null); setSeam(null); this.seam = null; this.lightKey = '';
-  }
-
-  /** What's ahead, each frame: the zone over the nearest pass, got ready once you're within `SEAM.ready` m of its mouth
-   *  and drawn in place past the seam within `SEAM.show` (so it's there, out to the haze, long before you see the edge);
-   *  or the one the gryphon's bound for. */
-  private lookAhead(s: State, px: number, pz: number) {
-    if (s.rift?.on) { this.dropSeam(); return; } // (a rift: nothing past it)
+  /** What's ahead, each frame: the zone the gryphon's bound for, or the one the Hearthstone's taking you to while it's
+   *  cast (Steve 2026-12-24: "Players do a quest and hearth away as it's quicker"). */
+  private lookAhead(s: State) {
     const f = s.player.flight;
     if (f) {
-      this.dropSeam();
       if (f.leg !== 0) return;
       const seed = zoneSeed(s.townSeed, f.to), from = zoneKind(s.worldSeed) as ZoneKind;
       this.prepareAhead(seed, () => {
@@ -1430,34 +1393,10 @@ export class View {
       });
       return;
     }
-    const z = zone(s.worldSeed), here = zoneKind(s.worldSeed) as ZoneKind;
-    let best: { e: ZoneExit; d: number } | null = null;
-    for (const e of z.exits ?? []) { const d = Math.hypot(e.at.x - px, e.at.z - pz); if (!best || d < best.d) best = { e, d }; }
-    const on = this.seam;
-    if (on && (!best || best.e !== on.exit || best.d > View.SEAM.hide)) this.dropSeam();
-    if (!best || best.d > View.SEAM.ready) return;
-    if (here === 'town' || best.e.to === 'town') { this.prepareAhead(zoneSeed(s.townSeed, best.e.to), () => { const b = zone(zoneSeed(s.townSeed, best!.e.to)).exits?.find(x => x.to === here); return b ? [b.land] : []; }); return; } // (the city's gate faces north, Elwynn's pass to it west: no seam to draw, a fade across)
-    const e = best.e, seed = zoneSeed(s.townSeed, e.to), owner = e.side === 'n' || e.side === 'w'; // (the mountains along the seam: the north or west pass's zone's)
-    const backOf = () => zone(seed).exits?.find(x => x.to === here);
-    this.prepareAhead(seed, () => { const b = backOf(); return b ? [b.at, b.land] : []; }, w => { const b = backOf(); if (b) w.setSeam({ at: b.at, n: axes(b).n, owner: !owner }); });
-    const nb = this.ahead?.seed === seed ? this.ahead.world : null;
-    if (this.seam || !nb || best.d > View.SEAM.show) return;
-    const back = backOf();
-    if (!back) return;
-    // (Drawn in place: its ground moved so its pass's mouth meets ours, ours cut at the seam, the hills past it its own.)
-    const off = { x: e.at.x - back.at.x, z: e.at.z - back.at.z };
-    this.seam = { seed, exit: e, back, off };
-    this.world.setSeam({ at: e.at, n: axes(e).n, owner });
-    nb.setSeam({ at: back.at, n: axes(back).n, owner: !owner }); nb.place(off); this.world.blend(false); nb.blend(true);
-    this.scene.add(nb.group);
-    setSeam(seed, e.at, axes(e).n, off);
-    this.lightKey = '';
+    if (s.player.hearthT > 0) { const seed = zoneSeed(s.townSeed, homeOf(s)); this.prepareAhead(seed, () => [zone(seed).flight.land]); }
   }
-  /** How near a pass's mouth (m) the zone beyond is got ready, drawn in place, and let go again. */
-  private static SEAM = { ready: 330, show: 260, hide: 290 };
 
-  /** How thick the mist is at a point: in the air out past the zone's edge (the clouds the gryphon flies through
-   *  between zones). On foot there's none: the zone next door is drawn in place. */
+  /** How thick the mist is: in the air out past the zone's edge, the clouds the gryphon flies through between zones. */
   private mistAt(s: State, px: number, pz: number) {
     const z = zone(s.worldSeed), smooth = (a: number, b: number, v: number) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
     if (s.player.flight) {
@@ -1584,21 +1523,18 @@ export class View {
     const jump = Math.hypot(p1.pos.x - p0.pos.x, p1.pos.z - p0.pos.z) > 8;
     const px = jump ? p1.pos.x : lerp(p0.pos.x, p1.pos.x, alpha), pz = jump ? p1.pos.z : lerp(p0.pos.z, p1.pos.z, alpha);
     if (jump || Math.hypot(this.camPos.x - px, this.camPos.z - pz) > 30) this.camPos.set(px, 0, pz);
-    // (Each zone its own light throughout, blended into the next one's across a seam at a pass.)
-    { const sm = this.seam, t = sm ? (() => { const n = axes(sm.exit).n, d = (px - sm.exit.at.x) * n.x + (pz - sm.exit.at.z) * n.z, u = Math.max(0, Math.min(1, (d + 45) / 90)); return u * u * (3 - 2 * u); })() : 0;
-      this.caveMode(lightOf(cur.worldSeed), sm ? lightOf(zoneSeed(cur.townSeed, sm.exit.to)) : null, t, cur.worldSeed, sm?.seed); }
-    if (this.seam && this.ahead?.world) this.ahead.world.update(px - this.seam.off.x, pz - this.seam.off.z);
-    { // (The mist in a pass or past the edge in the air: thicker and paler, its ends eased.)
+    this.caveMode(lightOf(cur.worldSeed), cur.worldSeed);
+    { // (The mist past the edge in the air: thicker and paler, its ends eased.)
       const m = this.mistAt(cur, px, pz);
       if (Math.abs(m - this.mist) > 0.004) {
         this.mist = m;
         const fog = this.scene.fog as THREE.Fog;
-        const to = cur.player.flight ? View.CLOUDS : View.MIST;
+        const to = View.CLOUDS;
         fog.near = this.haze.near + (to.near - this.haze.near) * m; fog.far = this.haze.far + (to.far - this.haze.far) * m;
         fog.color.copy(this.haze.colour).lerp(View.CLOUD, 0.55 * m);
       }
     }
-    this.lookAhead(cur, px, pz);
+    this.lookAhead(cur);
     // (On the gryphon: up and away from the flight master, level in the air, and down by the next.)
     { const f = p1.flight, smooth = (t: number) => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); };
       const goal = f ? FLIGHT.alt * smooth(f.leg === 0 ? f.d / FLIGHT.climb : Math.hypot(f.end.x - f.from.x, f.end.z - f.from.z) / FLIGHT.climb - f.d / FLIGHT.climb) : 0;
@@ -1708,15 +1644,14 @@ export class View {
     this.updateCamera(px, pz, this.player.root.rotation.y, realDt);
     updateLight(px, pz, this.lampsIn(), this.lightsMoving(), realDt, this.time);
     U.time.value = GLEAM.value = this.time; this.ambient.update(px, pz, this.camera, this.renderer.domElement.height);
-    this.sky.update(this.camera, this.time, this.sunDir.subVectors(this.sun.position, this.sun.target.position)); if (this.sky2.group.visible) this.sky2.update(this.camera, this.time, this.sunDir);
+    this.sky.update(this.camera, this.time, this.sunDir.subVectors(this.sun.position, this.sun.target.position));
     outlineFor(this.camera, this.box.clientHeight);
-    { const fog = this.scene.fog as THREE.Fog; HAZE.colour.value.copy(this.scene.background as THREE.Color); this.sky.foot.value.copy(HAZE.colour.value); this.sky2.foot.value.copy(HAZE.colour.value); HAZE.ends.value.set(fog.near, fog.far); }
+    { const fog = this.scene.fog as THREE.Fog; HAZE.colour.value.copy(this.scene.background as THREE.Color); this.sky.foot.value.copy(HAZE.colour.value); HAZE.ends.value.set(fog.near, fog.far); }
     this.cullAll();
     this.renderer.render(this.scene, this.camera);
     this.adapt(realDt);
   }
 
-  /** The lamps standing in the zone you're in, and past the seam in the one next door. */
   /** What carries its own light: ground that burns, what falls from the sky, and shots that glow. */
   private lightsMoving() {
     const out = [...this.skillFx.lights()], rift = this.rift.light();
@@ -1724,7 +1659,7 @@ export class View {
     for (const o of this.shots.values()) if (o.userData.glow !== undefined && !out.some(l => Math.abs(l.x - o.position.x) + Math.abs(l.z - o.position.z) < 2.5)) out.push({ x: o.position.x, z: o.position.z, r: 2 + 2.6 * ((o.userData.comet as Thrown | undefined)?.size ?? 0.9), colour: o.userData.glow as number }); // (a fan of them is one light)
     return out;
   }
-  private *lampsIn(): Generator<Lamp> { yield* this.world.lamps(); yield* this.poolLamps; if (this.seam && this.ahead?.world) yield* this.ahead.world.lamps(); }
+  private *lampsIn(): Generator<Lamp> { yield* this.world.lamps(); yield* this.poolLamps; }
 
   /** Leave out what's off the screen: mobs, townsfolk and scenery (the ground's tiles and the grass by three.js itself). */
   private cullAll() {
@@ -1736,7 +1671,6 @@ export class View {
     for (const b of this.bodies) this.eye.figure(b.fig.root, b.fig.reach * b.fig.body.userData.grown);
     this.folk.cull(this.eye);
     this.world.cull(this.eye);
-    if (this.seam && this.ahead?.world) this.ahead.world.cull(this.eye);
   }
 
   /** Fallen and released, as WoW: your body lies where it fell (its death's last frame) and you're a pale see-through
@@ -2646,32 +2580,24 @@ export class View {
   private lightKey = '';
   /** The colour of the clouds between zones (the mist turns toward it). */
   private static CLOUD = new THREE.Color(0xdde4ea);
-  /** The haze at its thickest (m): where it starts, and where nothing more is seen. */
-  private static MIST = { near: 4, far: 30 };
-  /** In the air: thinner, so he and his gryphon stay clear of it in the clouds. */
+  /** The haze at its thickest (m), where it starts and where nothing more is seen: thin enough that he and his gryphon stay clear of it in the clouds. */
   private static CLOUDS = { near: 10, far: 52 };
   private readonly sunDir = new THREE.Vector3();
-  /** The light, haze, grade and sky of the zone you're in (`a`), blended by `t` into the zone next door's (`b`) across a
-   *  seam at a pass, so walking over changes nothing at once. */
-  private caveMode(a: DungeonKind, b: DungeonKind | null, t: number, seedA: number, seedB?: number) {
-    const dark = this.cameraMode === 'behind' && !b ? darkOf(zoneKind(seedA), View.lightOf(a, seedA)[0]) : null; // (under a roof: no sky)
-    const key = `${this.cameraMode}:${a}:${b}:${t.toFixed(2)}:${seedA}:${seedB}`;
+  /** The light, haze, grade and sky of the zone you're in. */
+  private caveMode(look: DungeonKind, seed: number) {
+    const key = `${this.cameraMode}:${look}:${seed}`;
     if (key === this.lightKey) return;
     this.lightKey = key; this.under = null;
-    const B = b ?? a, la = View.lightOf(a, seedA), lb = View.lightOf(B, seedB ?? seedA), mix = (i: number) => la[i] + (lb[i] - la[i]) * t;
-    const col = (i: number, out: THREE.Color) => out.setHex(la[i]).lerp(new THREE.Color(lb[i]), t);
-    const fog = this.scene.fog as THREE.Fog;
-    // (Each sky built under its own zone's grade, then the grade, vignette, rim light and particles blended: gfx.ts.)
-    if (b && seedB !== undefined) { applyLook(B); applyTone(zoneKind(seedB)); const f2 = new THREE.Color(lb[0]); this.sky2.set(zoneKind(seedB), B, f2, gradeColour(f2.clone())); }
-    applyLook(a); applyTone(zoneKind(seedA)); { const f1 = new THREE.Color(la[0]); this.sky.set(zoneKind(seedA), a, f1, gradeColour(f1.clone())); }
-    if (b && seedB !== undefined) { applyLook(a, B, t); applyTone(zoneKind(seedA), zoneKind(seedB), t); }
-    this.sky.fade(1, b ? 1 - t : 1); this.sky2.group.visible = !!b && t > 0.001; this.sky2.fade(t, t);
-    this.ambient.setKind(t < 0.5 ? a : B);
-    col(0, fog.color); gradeColour(col(0, this.scene.background as THREE.Color)); fog.near = mix(1) * SIGHT.k; fog.far = mix(2) * SIGHT.k;
+    const kind = zoneKind(seed), l = View.lightOf(look, seed), dark = this.cameraMode === 'behind' ? darkOf(kind, l[0]) : null; // (under a roof: no sky)
+    const fog = this.scene.fog as THREE.Fog, back = this.scene.background as THREE.Color;
+    applyLook(look); applyTone(kind);
+    { const f = new THREE.Color(l[0]); this.sky.set(kind, look, f, gradeColour(f.clone())); }
+    this.ambient.setKind(look);
+    fog.color.setHex(l[0]); gradeColour(back.setHex(l[0])); fog.near = l[1] * SIGHT.k; fog.far = l[2] * SIGHT.k;
     this.sky.group.visible = !dark;
-    if (dark) { fog.color.copy(dark); gradeColour((this.scene.background as THREE.Color).copy(dark)); fog.near = DARK.near; fog.far = DARK.far; }
+    if (dark) { fog.color.copy(dark); gradeColour(back.copy(dark)); fog.near = DARK.near; fog.far = DARK.far; }
     this.haze.near = fog.near; this.haze.far = fog.far; this.haze.colour.copy(fog.color); this.mist = -1; // (the mist's put back on it below)
-    this.hemi.intensity = mix(3); col(4, this.hemi.color); this.sun.intensity = mix(5); col(6, this.sun.color);
+    this.hemi.intensity = l[3]; this.hemi.color.setHex(l[4]); this.sun.intensity = l[5]; this.sun.color.setHex(l[6]);
     if (this.lantern) this.lantern.visible = false;
   }
 

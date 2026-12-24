@@ -10,7 +10,7 @@ To change a zone by hand, edit the tables here and run the steps from `build2.py
 |---|---|
 | `parse.py`, `zones.py` | read the spawn tables (pfQuest's and cmangos's) and work out each map's scale |
 | `kinds.py` | which of our mobs a WoW creature is |
-| `base.py`, `layout.py`, `marks.txt` | each zone's name, settlement, look, passes and landmarks |
+| `base.py`, `layout.py`, `marks.txt` | each zone's name, settlement, look and landmarks |
 | `marks.py` | `marks.txt`'s landmarks put straight into `data.ts`, without the source maps: what stands at a place, new places, places gone; what stood in a lake goes to its shore |
 | `plans.py` | the outdoor plans drawn again from `data.ts`, without the source maps (after `marks.py`) |
 | `build.py`, `build2.py` | a zone's ground, roads, pockets and chests traced on to our cells |

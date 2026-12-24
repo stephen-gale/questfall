@@ -1,9 +1,8 @@
 // What a zone's map holds: the WoW zone or dungeon it's laid out from, on our 4 m cells (data.ts; docs/zone-maps.md).
 import type { MarkKind } from '../landmarks';
-import type { Side } from '../town';
 import type { EnemyType } from '../tuning';
 import type { GuardianId } from '../guardians';
-import type { DungeonKind, ZoneKind } from '../world';
+import type { DungeonKind } from '../world';
 
 /** How a dungeon's halls are built, where they're built at all (a cave's or a ruin's keep its look's own rock). */
 export type HallStyle = 'keep' | 'gaol' | 'tinker' | 'scarlet' | 'temple' | 'blackrock' | 'scourge' | 'sunk' | 'titan' | 'elven';
@@ -19,8 +18,6 @@ export interface ZoneMap {
   settle: [number, number]; lair: [number, number];
   /** A raid's bosses, each standing in his own room (the last of them in the lair). */
   bosses?: [GuardianId, number, number][];
-  /** The ways on foot to its neighbours: the side, and how far along it (cells). */
-  exits: [ZoneKind, Side, number][];
   /** Its named places: the landmark standing there ('': only the name). */
   marks: [string, MarkKind | '', number, number][];
   /** Its mobs' pockets: who, how hard (0 to 3), whether only a few lone ones, and the spots they're spread round. */

@@ -5,7 +5,7 @@
 // the pirate cove) is a zone as big as the forest. Only the zone you're in is laid out and drawn. Scenery is worked out cell by cell (a pure function of the zone's seed and the cell),
 // which is what lets the game load it lazily as you move.
 import { rand } from './rng';
-import { VARIANTS, ROAD, SPREAD, WAY_IN, ZONE_LEVEL, type EnemyType } from './tuning';
+import { VARIANTS, ROAD, SPREAD, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { SETTLES } from './settlements';
 import { FLIERS, PEOPLES, type Beast } from './peoples';
@@ -14,7 +14,7 @@ import { giverOf } from './story';
 import { QUESTS, killQuest } from './talents';
 import { dressOf, dungeonFloor, dungeonProps } from './dungeons';
 import { farmFields, markRadius, placeMarksAt, type Mark, type MarkKind } from './landmarks';
-import { layMap, MAPS, mapOf, OPPOSITE, type HallStyle, type ZoneExit, type ZoneId } from './maps';
+import { layMap, MAPS, mapOf, type HallStyle, type ZoneId } from './maps';
 import { HOME_SCENERY, type HomeScenery } from './homeScenery';
 import { FAR_SCENERY } from './scenery';
 import type { FarId } from './maps/continents';
@@ -87,8 +87,8 @@ export interface Zone {
   siteCells: Map<string, Prop[]>;
   /** A wild zone's landmarks (landmarks.ts), and the cells of their ground, which its own scattered scenery leaves to them. */
   marks?: Mark[]; siteClear?: Set<string>;
-  /** A zone's ways out on foot to its neighbours (its map's): walk into `at` and you're off to `to`. */
-  exits?: ZoneExit[];
+  /** The city's road out through its north gate, between the statues (only to look at: the gate is shut). */
+  avenue?: [Vec, Vec];
 }
 
 /** The looks a zone can have: its ground, scenery, light, music and mobs' tables. Each is named for the first zone that
@@ -240,34 +240,6 @@ export function nearRoad(road: Set<string> | undefined, p: Vec, clear = ROAD.cle
   for (let i = cx - n; i <= cx + n; i++) for (let j = cz - n; j <= cz + n; j++)
     if (within((i + 0.5) * CELL - p.x, (j + 0.5) * CELL - p.z, reach) && road.has(`${i},${j}`)) return true;
   return false;
-}
-/** Whether a zone opens below another (the city below them all): its pass is the way new arrivals come in. */
-export const easierThan = (a: ZoneKind, b: ZoneKind) => (a === 'town' ? 0 : ZONE_LEVEL[a as keyof typeof ZONE_LEVEL] ?? 0) < (b === 'town' ? 0 : ZONE_LEVEL[b as keyof typeof ZONE_LEVEL] ?? 0);
-/** The roads' cells from each pass in to the settlement's gates: the way through the zone from one neighbour to the
- *  next (walked back over the road from each pass's landing to the nearest gate). */
-export function wayIn(road: Set<string> | undefined, exits: { land: Vec; cells: string[] }[], gates: { at: Vec }[]): Set<string> {
-  const way = new Set<string>();
-  if (!road?.size) return way;
-  const cell = (p: Vec) => [Math.floor(p.x / CELL), Math.floor(p.z / CELL)] as const, back = new Map<string, string | null>(), queue: string[] = [];
-  for (const k of road) {
-    const [i, j] = k.split(',').map(Number);
-    if (gates.some(g => { const [gi, gj] = cell(g.at); return Math.max(Math.abs(gi - i), Math.abs(gj - j)) <= 3; })) { back.set(k, null); queue.push(k); }
-  }
-  for (let q = 0; q < queue.length; q++) {
-    const [i, j] = queue[q].split(',').map(Number);
-    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
-      const n = `${i + di},${j + dj}`;
-      if (road.has(n) && !back.has(n)) { back.set(n, queue[q]); queue.push(n); }
-    }
-  }
-  for (const e of exits) {
-    const [i, j] = cell(e.land);
-    let best: string | undefined, d = Infinity;
-    for (const k of back.keys()) { const [a, b] = k.split(',').map(Number), dd = Math.hypot(a - i, b - j); if (dd < d) { d = dd; best = k; } }
-    for (let k: string | null | undefined = best; k; k = back.get(k)) way.add(k);
-    for (const k of e.cells) if (road.has(k)) way.add(k);
-  }
-  return way;
 }
 /** Whether the walk from `a` to `b` keeps clear of the roads all the way (a mob pacing about its spot). */
 export function roadFree(road: Set<string> | undefined, a: Vec, b: Vec, clear = ROAD.clear): boolean {
@@ -486,7 +458,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   seed = zoneSeed(PLAN_SEED, kind);
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
-  const map = MAPS[kind], look = map.look, L = layMap(map, seed, markRadius), { lair, yard, exits } = L, key = (p: Vec) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
+  const map = MAPS[kind], look = map.look, L = layMap(map, seed, markRadius), { lair, yard } = L, key = (p: Vec) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
   const cave: Cave = { kind: look, zone: kind, name: map.name, box: L.box, start: yard, open: L.open, torches: [], water: L.water, lava: new Set([...L.lava, ...L.deep]), deep: L.deep, built: new Set(),
     road: L.road, places: L.places, chests: L.chests, ...(L.woods.size ? { woods: L.woods } : {}), ...(L.sea.length ? { sea: L.sea } : {}), ...(map.dungeon ? { dungeon: true } : {}), ...(map.hall ? { hall: map.hall } : {}) };
   if (map.grey) { const b = L.box; cave.alt = new Set(); for (let cx = b.cx0; cx <= b.cx1; cx++) for (let cz = b.cz0; cz <= b.cz1; cz++) cave.alt.add(`${cx},${cz}`); }
@@ -499,8 +471,6 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     if (!nearYard(yard, t)) cave.torches.push(t);
   }
   const camps: CampDef[] = L.camps.map((c, n) => ({ id: n + 1, x: c.x, z: c.z, cave: true, area: c.area, enemies: pocketMobs(c.mob, c.tier, c.lone, UNMIXED.has(kind)), tier: c.tier, ...(c.lone ? { lone: true } : {}) }));
-  // (The passes out: nothing stands in the way, from the road's landing out to the mouth.)
-  const nearPass = (p: Vec) => exits.some(e => Math.hypot(e.at.x - p.x, e.at.z - p.z) < 26 || Math.hypot(e.land.x - p.x, e.land.z - p.z) < 16);
   const siteCells = new Map<string, Prop[]>(), siteClear = new Set<string>();
   if (look === 'cove' && !map.dungeon) coveDressing(r, cave, camps, lair, siteCells);
   if (look === 'plains' && L.anchors.some(a => a.kind === 'farmstead')) cave.farm = farmCountry(seed, cave, camps, L.anchors);
@@ -516,7 +486,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   for (const area of new Set(camps.map(c => c.area))) {
     const mine = camps.filter(c => c.area === area);
     if (!mine[0].enemies.some(e => BY_WATER.includes(e)) || mine.some(c => cells.filter(q => cave.open.has(q.k) && Math.hypot(q.x - c.x, q.z - c.z) < SPREAD.reach).length > 12)) continue;
-    const free = cells.filter(q => cave.open.has(q.k) && !cave.water.has(q.k) && !cave.lava.has(q.k) && !cave.road?.has(q.k) && !siteClear.has(q.k) && !nearYard(yard, q) && !nearPass(q));
+    const free = cells.filter(q => cave.open.has(q.k) && !cave.water.has(q.k) && !cave.lava.has(q.k) && !cave.road?.has(q.k) && !siteClear.has(q.k) && !nearYard(yard, q));
     for (const c of mine) { const to = free.filter(q => mine.every(o => o === c || Math.hypot(o.x - q.x, o.z - q.z) > 3 * CELL)).reduce<Vec | null>((b, q) => (!b || Math.hypot(q.x - c.x, q.z - c.z) < Math.hypot(b.x - c.x, b.z - c.z) ? q : b), null); if (to) { c.x = to.x; c.z = to.z; } }
   }
   // How far each cell round a spot is on foot (m), out to SPREAD.walk (Infinity past it).
@@ -536,7 +506,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   // WoW's way (Steve, 2026-12-16): no packs; each pocket's spots become its kind's lone wanderers spread over it.
   const spread = spreadCamps(seed, camps, (p, home) => {
     const k = key(p), h = key(home);
-    if (!cave.open.has(k) || cave.lava.has(k) || cave.built.has(k) || nearRoad(cave.road, p) || siteClear.has(k) || nearYard(yard, p) || nearPass(p)) return false;
+    if (!cave.open.has(k) || cave.lava.has(k) || cave.built.has(k) || nearRoad(cave.road, p) || siteClear.has(k) || nearYard(yard, p)) return false;
     // (The same country as its spot: the shallows or dry ground, the farmland or not, so the naga keep to the water and
     // the harvest golems to the fields.)
     if (cave.water.has(k) !== cave.water.has(h) || !!cave.farm?.cells.has(k) !== !!cave.farm?.cells.has(h)) return false;
@@ -547,21 +517,13 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   });
   // (A raid's bosses, each alone in his own room.)
   for (const b of L.bosses) spread.push({ id: spread.length + 1, x: b.x, z: b.z, enemies: [b.boss], tier: 3, boss: true, cave: true });
-  // (The roads in are walked by those just come up to the zone's level (Steve, 2026-12-18: "level 16 spiders on the path
-  // to the town"; "just roads into the zones city to have easy mobs... roads out can be hard"): whoever stands near the
-  // road from a pass from an easier zone (or the city) to the settlement is of the easiest tier.)
-  const ways = exits.filter(e => easierThan(e.to, kind)), way = ways.length ? wayIn(cave.road, ways, L.gates) : undefined;
-  // (A quiet stretch's wildlife all of them, where any of it is by the way; a pocket's only those by it.)
-  const byWay = (c: CampDef) => !c.boss && !!way?.size && nearRoad(way, c, WAY_IN.reach);
-  const wild = new Set(spread.filter(c => c.lone && c.area !== undefined && byWay(c)).map(c => c.area));
-  const placedCamps = way?.size ? spread.map(c => c.tier > 0 && (byWay(c) || (c.lone && wild.has(c.area))) ? { ...c, tier: 0 } : c) : spread;
-  // The settlement where you land (its gates toward its passes: Steve 2026-12-17), the flight master inside; a dungeon's,
+  // The settlement where you land (its gates where its roads leave), the flight master inside; a dungeon's,
   // a camp of tents at its way in.
   const town = layTown(r, yard, L.gates.map(g => ({ side: g.side, toward: g.toward })), SETTLEMENT.wide, SETTLEMENT.deep, map.dungeon ? 'camp' : 'settlement', [0, 1, 2].map(k => giverOf(kind, k).look), !!WALLED[kind], SETTLES[kind], PEOPLES[kind], FLIERS[kind]);
   town.name = map.sett;
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(look));
-  return { kind, name: map.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps: placedCamps, ruins: kind === 'forest' ? { x: lair.x, z: lair.z, r: RUINS_R } : { x: 1e5, z: 1e5, r: 0 }, dungeons: [cave], startIn: look, town,
-    townCells: cellsOf(town), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], siteCells, marks, siteClear, ...(exits.length ? { exits } : {}) };
+  return { kind, name: map.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps: spread, ruins: kind === 'forest' ? { x: lair.x, z: lair.z, r: RUINS_R } : { x: 1e5, z: 1e5, r: 0 }, dungeons: [cave], startIn: look, town,
+    townCells: cellsOf(town), woods: [], lairs: { [kind]: lair }, woodOf: new Map(), chunks, ridges: [], siteCells, marks, siteClear };
 }
 
 /** A town's pieces, by cell. */
@@ -574,11 +536,11 @@ function cellsOf(town: Town): Map<string, Prop[]> {
 /** How much forest the city's zone shows round its walls on the maps (m); the scenery goes on CITY_SCENERY m further,
  *  as far as the camera sees from inside the walls, and stops there. */
 export const CITY_MARGIN = 16, CITY_SCENERY = 40;
-/** How far out of the city's north gate the road on to Elwin Forest begins. */
+/** How far out from the city's north gate its road is seen to run. */
 export const CITY_OUT = 26;
 
 /** Your city: a zone of its own, the big walled town in the middle of the grid with the forest thick all round it (its
- *  south, east and west gates walled up: you leave by the grand north gate or the flight master, near the south wall, where you land; its barracks and archery range by the north wall). */
+ *  south, east and west gates walled up and the grand north one shut: you leave by the flight master, near the south wall, where you land; its barracks and archery range by the north wall). */
 /** The city's own seed, whatever the character's town seed (its clutter, its townsfolk). */
 const CITY_SEED = 4242;
 function townZone(_seed: number): Zone {
@@ -586,17 +548,14 @@ function townZone(_seed: number): Zone {
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const c = { x: CELL / 2, z: CELL * 4 };
   // (The grand north gate in the middle of the north wall, at the head of the main avenue (Steve 2026-12-17: "centre
-  // top, not top left"): the road on to Elwin Forest.)
+  // top, not top left"), shut since no zone is walked out of (Steve 2026-12-24).)
   const town = layTown(r, c, [...(['s', 'e', 'w'] as Side[]).map(side => ({ side, toward: c })), { side: 'n' as Side, toward: { x: c.x + 4, z: c.z } }], TOWN.wide, TOWN.deep, 'city');
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill('forest'));
-  // (Its north gate is the road on to Elwin Forest, on foot: Steve 2026-12-17, "Have the city lead to the first zone",
-  // "Have the gate open north for the city, so you're progressing forwards".)
   const g0 = town.gates.find(g => g.side === 'n')!, out = SIDE_OUT[g0.side];
-  const exits: ZoneExit[] = [{ to: 'plains', side: g0.side, at: { x: g0.at.x + out.x * CITY_OUT, z: g0.at.z + out.z * CITY_OUT },
-    land: { x: g0.at.x - out.x * 6, z: g0.at.z - out.z * 6 }, face: Math.atan2(-out.x, -out.z), cells: [] }];
+  const avenue: [Vec, Vec] = [{ x: g0.at.x - out.x * 6, z: g0.at.z - out.z * 6 }, { x: g0.at.x + out.x * CITY_OUT, z: g0.at.z + out.z * CITY_OUT }];
   const M = CITY_MARGIN, bounds = { x0: town.x - town.wide / 2 - M, z0: town.z - town.deep / 2 - CITY_OUT - 8, x1: town.x + town.wide / 2 + M, z1: town.z + town.deep / 2 + M };
   return { kind: 'town', name: town.name, start: { ...town.flight.land }, flight: town.flight, startIn: 'forest', town, townCells: cellsOf(town), bounds, woods: [{ name: town.name }], woodOf: new Map(),
-    exits, lairs: {}, paths: [...town.streets.map(([a, b]) => [a, b] as [Vec, Vec]), [g0.at, exits[0].at]], camps: [], ruins: { x: 1e5, z: 1e5, r: 0 }, dungeons: [], chunks, ridges: [], siteCells: new Map() };
+    avenue, lairs: {}, paths: [...town.streets.map(([a, b]) => [a, b] as [Vec, Vec]), [g0.at, avenue[1]]], camps: [], ruins: { x: 1e5, z: 1e5, r: 0 }, dungeons: [], chunks, ridges: [], siteCells: new Map() };
 }
 
 /** The pirate cove's own: its tentacles' and naga's camps moved out into the shallows; the pirates' shacks behind some of their
@@ -763,7 +722,7 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   if (z.bounds && (x0 + CELL < z.bounds.x0 - CITY_SCENERY || x0 > z.bounds.x1 + CITY_SCENERY || z0 + CELL < z.bounds.z0 - CITY_SCENERY || z0 > z.bounds.z1 + CITY_SCENERY)) { propCache.set(key, out); return out; }
   // The city or settlement (and a strip round its walls): its own pieces only.
   // (And the city's road out of its north gate, between the statues: kept clear of the woods.)
-  const mid = { x: x0 + CELL / 2, z: z0 + CELL / 2 }, valley = z.kind === 'town' && z.exits?.some(e => segDist(mid, e.land, e.at) < GRAND.across + 4);
+  const mid = { x: x0 + CELL / 2, z: z0 + CELL / 2 }, valley = z.avenue && segDist(mid, ...z.avenue) < GRAND.across + 4;
   if (z.town && (valley || inTown(z.town, mid, 3))) { const c = [...paved(z, cx, cz), ...(z.townCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c; }
   const own = z.dungeons[0]?.dungeon ? dressOf(z.kind) : undefined; // (a dungeon with its own scenery: dungeons.ts)
   if (own && dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) { const c = [...dungeonProps(z, z.dungeons[0], own, cx, cz, rnd, !!z.siteClear?.has(`${cx},${cz}`)), ...(z.siteCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c; }
@@ -826,11 +785,10 @@ const RIM_ROCK: Partial<Record<DungeonKind, [string[], number, number]>> = {
   plague: [['pl_rock_b', 'pl_rock_c', 'pl_rock_d'], 8, 4], crater: [['cr_rock_a', 'cr_rock_b', 'cr_rock_d'], 8, 4], canyons: [['sv_rock_b', 'sv_rock_c', 'sv_rock_d'], 8, 4], barrens: [['bn_rock_b', 'bn_rock_c', 'bn_rock_d'], 7, 3],
   cave: [['rock_a', 'rock_b', 'rock_c', 'rock_d'], 8, 4], crypt: [['pl_rock_b', 'pl_rock_c', 'pl_rock_d'], 8, 4],
 };
-/** Past a zone's edge: mountains in its rock, thick along it and thinner behind, parted round each pass so its road runs
- *  on out of sight; none out on the sea, nor round a dungeon (only the dark). */
+/** Past a zone's edge: mountains in its rock, thick along it and thinner behind, none out on the sea, nor round a dungeon (only the dark). */
 function rimProps(z: Zone, p: Vec, rnd: () => number): Prop[] {
   const dg = z.dungeons[0], b = dg.box, d = boxDist(b, p), kind = dg.kind;
-  if (dg.dungeon || d > RIM || z.exits?.some(e => Math.hypot(e.at.x - p.x, e.at.z - p.z) < RIM)) return [];
+  if (dg.dungeon || d > RIM) return [];
   if (dg.sea?.some(s => (s === 'n' ? p.z < b.cz0 * CELL : s === 's' ? p.z > (b.cz1 + 1) * CELL : s === 'w' ? p.x < b.cx0 * CELL : p.x > (b.cx1 + 1) * CELL))) return [];
   if (rnd() >= (d < 5 ? 0.55 : 0.25)) return [];
   const far = FAR_SCENERY[dg.zone as FarId], home = HOME_SCENERY[dg.zone]?.rock.filter(b => isRock(b[0]));
@@ -1435,33 +1393,16 @@ export function obstaclesNear(seed: number, x: number, z: number): Prop[] {
 /** How far the hex mountains round a zone's edge spread, for their scale (the model is 0.96 across its middle; a
  *  little under, as its flat faces lie inside the circle). */
 const MOUNTAIN_R = 0.92;
-/** The mountains drawn round a wild zone's edge stand outside its box but spread in over its rim, and on a side whose
- *  pass faces east or south the ones drawn are the zone next door's (the view's seam keeps the north or west pass's
- *  zone's), which reach further in again, up to 26 m. Where they come down over open ground you could walk into the
- *  rock (Steve, 2026-12-18: "You shouldn't be able to run through the rocks at the edge of the map"), so a body near
- *  the edge is pushed out of every one that might be drawn there: this zone's own, and the next zone's past each pass
- *  it keeps. */
-function edgeMountains(seed: number, z: Zone, dg: Cave, v: Vec, r: number) {
-  const b = dg.box, reach = 28, to: Record<Side, number> = { w: v.x - b.cx0 * CELL, e: (b.cx1 + 1) * CELL - v.x, n: v.z - b.cz0 * CELL, s: (b.cz1 + 1) * CELL - v.z };
-  if (!z.exits || Math.min(to.w, to.e, to.n, to.s) > reach) return;
-  const near: { x: number; z: number; min: number }[] = [];
-  const gather = (zs: number, ox: number, oz: number, keep: (p: Prop) => boolean) => {
-    const cx = Math.floor((v.x - ox) / CELL), cz = Math.floor((v.z - oz) / CELL);
-    for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) for (const p of cellProps(zs, cx + i, cz + j)) {
-      if (p.r === 5 && p.kind.endsWith('mountain') && keep(p)) near.push({ x: p.x + ox, z: p.z + oz, min: p.scale * MOUNTAIN_R + r });
-    }
-  };
-  gather(seed, 0, 0, () => true);
-  const here = zoneKind(seed);
-  for (const e of z.exits) {
-    if ((e.side !== 'e' && e.side !== 's') || to[e.side] > reach) continue;
-    const ns = zoneSeed(seed, e.to), back = zone(ns).exits?.find(x => x.to === here);
-    if (!back || back.side !== OPPOSITE[e.side]) continue; // (no seam: view.ts)
-    const n = SIDE_OUT[back.side];
-    // (Only those the view keeps: past the seam's line, on this side of it, by up to 16 m.)
-    gather(ns, e.at.x - back.at.x, e.at.z - back.at.z, p => { const d = (p.x - back.at.x) * n.x + (p.z - back.at.z) * n.z; return d > 0 && d < 16; });
+/** The mountains drawn round a wild zone's edge stand outside its box but spread in over its rim. Where they come down
+ *  over open ground you could walk into the rock (Steve, 2026-12-18: "You shouldn't be able to run through the rocks at
+ *  the edge of the map"), so a body near the edge is pushed out of them. */
+function edgeMountains(seed: number, dg: Cave, v: Vec, r: number) {
+  const b = dg.box, reach = 28;
+  if (dg.dungeon || Math.min(v.x - b.cx0 * CELL, (b.cx1 + 1) * CELL - v.x, v.z - b.cz0 * CELL, (b.cz1 + 1) * CELL - v.z) > reach) return;
+  const near: { x: number; z: number; min: number }[] = [], cx = Math.floor(v.x / CELL), cz = Math.floor(v.z / CELL);
+  for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) for (const p of cellProps(seed, cx + i, cz + j)) {
+    if (p.r === 5 && p.kind.endsWith('mountain')) near.push({ x: p.x, z: p.z, min: p.scale * MOUNTAIN_R + r });
   }
-  zone(seed); // (the zone you're in kept as the newest)
   // (A few times over: where they crowd, out of one into the next.)
   for (let k = 0; k < 4 && near.length; k++) for (const m of near) {
     const dx = v.x - m.x, dz = v.z - m.z, d = Math.hypot(dx, dz);
@@ -1510,7 +1451,7 @@ export function collide(seed: number, v: Vec, r: number) {
     {
       // (Out of the edge's mountains first, but never pushed by them off open ground into the rock: kept to its cell.)
       const cx = Math.floor(v.x / CELL), cz = Math.floor(v.z / CELL), was = open.has(`${cx},${cz}`);
-      edgeMountains(seed, z, dg, v, r);
+      edgeMountains(seed, dg, v, r);
       if (was && !open.has(`${Math.floor(v.x / CELL)},${Math.floor(v.z / CELL)}`)) { v.x = Math.max(cx * CELL + 0.01, Math.min((cx + 1) * CELL - 0.01, v.x)); v.z = Math.max(cz * CELL + 0.01, Math.min((cz + 1) * CELL - 0.01, v.z)); }
     }
     const cx = Math.floor(v.x / CELL), cz = Math.floor(v.z / CELL);

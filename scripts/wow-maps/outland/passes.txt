@@ -1,8 +1,0 @@
-hellfire w 9,50 zangarmarsh e 86,52
-hellfire s 38,87 terokkar n 60,16
-zangarmarsh n 69,29 bladesedge s 52,81
-zangarmarsh s 80,88 terokkar n 33,6
-zangarmarsh s 22,69 nagrand n 34,16
-terokkar w 21,53 nagrand e 77,57
-terokkar e 70,50 shadowmoon w 18,27
-bladesedge e 81,28 netherstorm w 20,57
