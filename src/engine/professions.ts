@@ -109,28 +109,28 @@ export const LINES: Line[] = [
   // The weapon: a plain enchantment, or one that goes off now and then.
   L('striking', 'enchanting', 'weapon', ['dust', 'ore'], ['Minor Striking', 'Lesser Striking', 'Striking', 'Superior Striking', 'Major Striking', 'Superior Potency'], { might: 0.05 }, ['melee', 'hunter']),
   L('spellpower', 'enchanting', 'weapon', ['dust', 'gem'], ['Lesser Intellect', 'Winter\'s Might', 'Mighty Intellect', 'Spellpower', 'Major Spellpower', 'Mighty Spellpower'], { might: 0.05 }, ['caster']),
-  L('fiery', 'enchanting', 'weapon', ['dust', 'ore'], [0, 0, 'Fiery Weapon', 0, 'Sunfire', 'Icebreaker'], { burn: 0.6 }, undefined, `${pc(PROFESSIONS.burn)} chance to burn`),
+  L('fiery', 'enchanting', 'weapon', ['dust', 'ore'], [0, 0, 'Fiery Weapon', 0, 'Sunfire', 'Icebreaker'], { burn: 0.45 }, undefined, `${pc(PROFESSIONS.burn)} chance to burn`),
   L('lifesteal', 'enchanting', 'weapon', ['dust', 'herb'], [0, 0, 0, 'Lifestealing', 'Battlemaster', 'Lifeward'], { drain: 0.045 }, undefined, `${pc(PROFESSIONS.drain)} chance to heal`),
-  L('crusader', 'enchanting', 'weapon', ['dust', 'gem'], [0, 0, 0, 'Crusader', 'Mongoose', 'Berserking'], { rally: 0.32 }, undefined, `every ${PROFESSIONS.rally.every} blows, the next ${PROFESSIONS.rally.blows}`),
+  L('crusader', 'enchanting', 'weapon', ['dust', 'gem'], [0, 0, 0, 'Crusader', 'Mongoose', 'Berserking'], { rally: 0.25 }, undefined, `every ${PROFESSIONS.rally.every} blows, the next ${PROFESSIONS.rally.blows}`),
   // Its edge: a smith's stone, an enchanter's oil, an engineer's scope.
   L('stone', 'blacksmithing', 'edge', ['ore', 'cloth'], ['Rough Sharpening Stone', 'Heavy Sharpening Stone', 'Solid Sharpening Stone', 'Dense Sharpening Stone', 'Adamantite Sharpening Stone', 'Titanium Weapon Chain'], { crit: 0.02 }, ['melee']),
   L('oil', 'enchanting', 'edge', ['dust', 'herb'], ['Minor Wizard Oil', 'Lesser Wizard Oil', 'Wizard Oil', 'Brilliant Wizard Oil', 'Superior Wizard Oil', 'Exceptional Wizard Oil'], { crit: 0.02 }, ['caster']),
   L('scope', 'engineering', 'edge', ['ore', 'gem'], ['Crude Scope', 'Standard Scope', 'Deadly Scope', 'Sniper Scope', 'Khorium Scope', 'Heartseeker Scope'], { crit: 0.02 }, ['hunter']),
   // The armour, piece by piece.
-  L('goggles', 'engineering', 'head', ['ore', 'gem'], ['Flying Tiger Goggles', 'Green Tinted Goggles', 'Rose Colored Goggles', 'Master Engineer\'s Goggles', 'Deathblow X11 Goggles', 'Armored Titanium Goggles'], { crit: 0.012 }),
+  L('goggles', 'engineering', 'head', ['ore', 'gem'], ['Flying Tiger Goggles', 'Green Tinted Goggles', 'Rose Coloured Goggles', 'Master Engineer\'s Goggles', 'Deathblow X11 Goggles', 'Armoured Titanium Goggles'], { crit: 0.012 }),
   L('axe', 'inscription', 'shoulders', ['herb', 'dust'], [0, 0, 0, 'Lesser Inscription of the Axe', 'Greater Inscription of Vengeance', 'Master\'s Inscription of the Axe'], { might: 0.03 }, ['melee', 'hunter']),
   L('storm', 'inscription', 'shoulders', ['herb', 'dust'], [0, 0, 0, 'Lesser Inscription of the Storm', 'Greater Inscription of Discipline', 'Master\'s Inscription of the Storm'], { might: 0.03 }, ['caster']),
   L('pinnacle', 'inscription', 'shoulders', ['herb', 'dust'], [0, 0, 0, 'Lesser Inscription of the Pinnacle', 'Greater Inscription of Warding', 'Master\'s Inscription of the Pinnacle'], { vigour: 0.03 }),
   L('health', 'enchanting', 'chest', ['dust', 'cloth'], ['Minor Health', 'Lesser Health', 'Greater Health', 'Major Health', 'Exceptional Health', 'Super Health'], { vigour: 0.06 }),
   L('stats', 'enchanting', 'chest', ['dust', 'gem'], [0, 0, 'Minor Stats', 'Greater Stats', 'Exceptional Stats', 'Powerful Stats'], { might: 0.02, vigour: 0.03 }),
-  L('kit', 'leatherworking', 'kit', ['leather', 'cloth'], ['Light Armor Kit', 'Heavy Armor Kit', 'Thick Armor Kit', 'Rugged Armor Kit', 'Heavy Knothide Armor Kit', 'Heavy Borean Armor Kit'], { plating: 0.1 }),
+  L('kit', 'leatherworking', 'kit', ['leather', 'cloth'], ['Light Armour Kit', 'Heavy Armour Kit', 'Thick Armour Kit', 'Rugged Armour Kit', 'Heavy Knothide Armour Kit', 'Heavy Borean Armour Kit'], { plating: 0.1 }),
   L('bracer', 'enchanting', 'wrists', ['dust', 'leather'], ['Minor Stamina', 'Lesser Stamina', 'Stamina', 'Superior Stamina', 'Fortitude', 'Major Stamina'], { vigour: 0.03 }),
   L('strength', 'enchanting', 'hands', ['dust', 'ore'], [0, 'Strength', 'Greater Strength', 'Assault', 'Major Strength', 'Crusher'], { might: 0.02 }, ['melee']),
   L('agility', 'enchanting', 'hands', ['dust', 'leather'], [0, 'Agility', 'Greater Agility', 'Superior Agility', 'Major Agility', 'Crusher'], { might: 0.02 }, ['hunter']),
   L('blasting', 'enchanting', 'hands', ['dust', 'cloth'], [0, 'Frost Power', 'Fire Power', 'Shadow Power', 'Major Spellpower', 'Exceptional Spellpower'], { might: 0.02 }, ['caster']),
   L('buckle', 'blacksmithing', 'waist', ['ore', 'leather'], [0, 0, 0, 0, 0, 'Eternal Belt Buckle'], { vigour: 0.02 }),
-  L('cobra', 'leatherworking', 'legs', ['leather', 'gem'], [0, 0, 0, 'Cobrahide Leg Armor', 'Nethercobra Leg Armor', 'Icescale Leg Armor'], { might: 0.03 }, ['melee', 'hunter']),
-  L('cleft', 'leatherworking', 'legs', ['leather', 'ore'], [0, 0, 0, 'Clefthide Leg Armor', 'Nethercleft Leg Armor', 'Frosthide Leg Armor'], { vigour: 0.05 }, ['melee', 'hunter']),
+  L('cobra', 'leatherworking', 'legs', ['leather', 'gem'], [0, 0, 0, 'Cobrahide Leg Armour', 'Nethercobra Leg Armour', 'Icescale Leg Armour'], { might: 0.03 }, ['melee', 'hunter']),
+  L('cleft', 'leatherworking', 'legs', ['leather', 'ore'], [0, 0, 0, 'Clefthide Leg Armour', 'Nethercleft Leg Armour', 'Frosthide Leg Armour'], { vigour: 0.05 }, ['melee', 'hunter']),
   L('runic', 'tailoring', 'legs', ['cloth', 'dust'], [0, 0, 0, 'Mystic Spellthread', 'Runic Spellthread', 'Brilliant Spellthread'], { might: 0.03 }, ['caster']),
   L('golden', 'tailoring', 'legs', ['cloth', 'gem'], [0, 0, 0, 'Silver Spellthread', 'Golden Spellthread', 'Sapphire Spellthread'], { vigour: 0.05 }, ['caster']),
   L('boots', 'enchanting', 'feet', ['dust', 'leather'], ['Minor Stamina', 'Lesser Stamina', 'Stamina', 'Greater Stamina', 'Fortitude', 'Greater Fortitude'], { vigour: 0.03 }),
@@ -278,7 +278,7 @@ export function makeEpic(cls: ClassId, e: Epic, id: number): Item {
 }
 
 /** What disenchanting a piece gives (greys nothing), and what a Philosopher's Stone asks for one of another. */
-export const disenchant = (it: Item): Mats | null => it.kind === 'junk' || !it.rarity || it.rarity === 'poor' ? null : { [mat('dust', tierAt(it.level))]: PROFESSIONS.disenchant[it.rarity] };
+export const disenchant = (it: Item): Mats | null => it.kind === 'junk' || it.rarity === 'poor' ? null : { [mat('dust', tierAt(it.level))]: PROFESSIONS.disenchant[it.rarity ?? 'green'] };
 export function transmute(store: Mats, from: MatId, to: MatId): boolean {
   if (from === to || tierOf(from) !== tierOf(to) || kindOf(from) === 'rare' || kindOf(to) === 'rare' || (store[from] ?? 0) < PROFESSIONS.transmute) return false;
   pay(store, { mats: { [from]: PROFESSIONS.transmute }, coin: 0 }); store[to] = (store[to] ?? 0) + 1;

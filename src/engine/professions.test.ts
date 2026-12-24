@@ -44,7 +44,7 @@ describe('switched on', () => {
   });
   it('a quest pays its mobs\' kind on being handed in', () => {
     const q = QUESTS.find(x => x.kind === 'slay' && x.from.length && hasQuests(x.ground ?? 'forest'))!, s = take(newGame(1, undefined, { level: 20 }), q.id);
-    expect(questMats(s, s.givers[0])).toEqual({ [mat(leavings(q.from[0]), tierHere(s.givers[0].where, 20))]: PROFESSIONS.quest });
+    expect(questMats(s, s.givers[0])).toEqual({ [mat(leavings(q.from[0]), tierHere(s.givers[0].where, 20))]: PROFESSIONS.quest, [mat('gem', tierHere(s.givers[0].where, 20))]: PROFESSIONS.questGem });
   });
   it('mobs now and then leave one, never more often than said', () => {
     let got = 0; const most = 60;

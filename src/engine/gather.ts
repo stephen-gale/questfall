@@ -5,7 +5,7 @@ import { rand } from './rng';
 import { PROFESSIONS } from './tuning';
 import type { Vec } from './types';
 import { isRift } from './maps';
-import { CELL, nearRoad, obstaclesNear, tarOf, zone } from './world';
+import { CELL, cellProps, nearRoad, obstaclesNear, tarOf, zone } from './world';
 
 export type NodeKind = 'ore' | 'herb' | 'fish';
 export interface GatherSpot { kind: NodeKind; x: number; z: number }
@@ -26,6 +26,7 @@ export function gatherSpots(seed: number): GatherSpot[] {
   const land = (k: string, cx: number, cz: number, p: Vec) => {
     if (cave.lava.has(k) || cave.water.has(k) || cave.built.has(k) || z.siteClear?.has(k) || nearRoad(cave.road, p)) return false;
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (!cave.open.has(`${cx + i},${cz + j}`)) return false; // (out of the rock, so it can be walked up to)
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (cellProps(seed, cx + i, cz + j).some(o => !o.r && /log|stump|trunk/.test(o.kind) && Math.hypot(o.x - p.x, o.z - p.z) < 3.2)) return false; // (nor through a fallen log)
     return obstaclesNear(seed, p.x, p.z).every(o => Math.hypot(o.x - p.x, o.z - p.z) > o.r + 1.1);
   };
   /** Rock within a few cells: where a vein is found first. */

@@ -3351,10 +3351,10 @@ function rollMats(s: State, e: Enemy, ev: GameEvent[]) {
   if (big && s.level >= MAX_LEVEL) got[`rare${Math.max(4, tier) as 4 | 5 | 6}`] = PROFESSIONS.rare;
   ev.push({ type: 'mats', got, from: 'mob', pos: { ...e.pos } });
 }
-/** What a quest pays for professions: its mobs' kind (its first one's), from its own zone. */
+/** What a quest pays for professions: its mobs' kind (its first one's), from its own zone, and a gem or two (few come of veins alone). */
 export function questMats(s: State, g: Giver): Mats | null {
   const q = questDef(s, g.quest);
-  return PROFESSIONS.on && q.from?.length && hasQuests(g.where) ? { [mat(leavings(q.from[0]), tierHere(g.where, s.level))]: PROFESSIONS.quest } : null;
+  return PROFESSIONS.on && q.from?.length && hasQuests(g.where) ? { [mat(leavings(q.from[0]), tierHere(g.where, s.level))]: PROFESSIONS.quest, [mat('gem', tierHere(g.where, s.level))]: PROFESSIONS.questGem } : null;
 }
 /** Your enchantment going off on a blow landed: fire for a share of it again, a little health, or the fury of so many blows. */
 function procs(s: State, e: Enemy, damage: number, dir: Vec, ev: GameEvent[]) {

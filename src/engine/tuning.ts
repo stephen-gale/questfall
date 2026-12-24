@@ -73,7 +73,7 @@ export const RARE = { up: 1 / 3, hold: 1200, levels: 1, hp: 3, damage: 1.35, siz
 export const RIVAL = { on: false /* (out of the game for now, Steve 2026-12-23: true brings back the rivals, ranks and achievements) */, level: 10, first: 350, every: [1400, 2800] as const, ahead: 30, clear: 15, hp: 0.7, near: 6, far: 7.5, patience: 25, wait: 13, gone: 25, blue: 0.25, early: 0.8 };
 /** Professions (professions.ts, gather.ts; Steve 2026-12-24: "Build out professions but don't enable in game yet. Have them
  *  ready to go"). `on: true` brings them in; while off nothing is earned, shown or saved.
- *  Materials: a quest handed in pays `quest` of its mobs' kind; a kill has `kill` of the chance of one (a rare elite or a
+ *  Materials: a quest handed in pays `quest` of its mobs' kind and `questGem` gems; a kill has `kill` of the chance of one (a rare elite or a
  *  quest's boss `big`, and at 60 a rare material); a vein, herb or fishing pool gives `node`, `spots` of them out in a zone
  *  at least `gap` m apart, picked by coming within `reach` m (a pool's `cast`), and back after `back` s.
  *  A gatherer's ranks come at `gather` brought in, each adding `rankYield`. The tiers open at `levels`.
@@ -82,7 +82,7 @@ export const RIVAL = { on: false /* (out of the game for now, Steve 2026-12-23: 
 export const PROFESSIONS = {
   on: false as boolean,
   levels: [5, 15, 30, 45, 60, 60] as const,
-  quest: 6, kill: 0.12, big: 3, rare: 1,
+  quest: 6, questGem: 2, kill: 0.12, big: 3, rare: 1,
   node: [2, 4] as const, gem: 0.35, spots: { ore: 7, herb: 7, fish: 4 }, gap: 26, reach: 2.4, cast: 5, back: 600,
   gather: [40, 150, 400, 900, 2000] as const, rankYield: 0.1,
   cost: { main: [6, 8, 10, 14, 16, 20] as const, other: [2, 3, 3, 5, 5, 6] as const, coin: 0.5, forge: 1.25 },

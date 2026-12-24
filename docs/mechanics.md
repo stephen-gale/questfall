@@ -3123,6 +3123,121 @@ Every wild zone has 6 set spots where a treasure chest may stand (`chestSpots` i
 - Then the wait: 420 s, give or take 30%, counted wherever you are.
 All in `CHEST` (`src/engine/tuning.ts`).
 
+## Professions (built, switched off)
+
+Built and tested, and out of the game until `PROFESSIONS.on` is `true` (`src/engine/tuning.ts`): till then no material comes, nothing shows
+and nothing is saved. Rules `src/engine/professions.ts`, the spots `src/engine/gather.ts`, the screen `src/ui/professions.ts`; the census of
+WoW's `docs/professions.md`. To try them in a test build, open the game at `#autotest-professions`.
+
+- **Every character has all fourteen.** Nothing to choose or give up, no skill points and no ingredients to buy.
+- **Materials** are shared by all of a player's characters and take no bag space. The old world's four tiers go by your level (5, 15, 30, 45);
+  Outland's are tier 5 and Northrend's tier 6. They come from:
+  - a **quest** handed in: 6 of its mobs' kind and 2 gems, shown on the quest board and the quest;
+  - **mobs** in the zones: one of their kind from 12% of kills; a rare elite, Wanted outlaw or quest boss leaves 3, and at 60 one rare material;
+  - **veins, herbs and schools of fish**: up to 7, 7 and 4 in a zone, picked as you run by (2.4 m; fish 5 m), 2 to 4 each, a vein 35% of the time with a gem;
+    back after 10 minutes. Gold dots on the maps;
+  - **disenchanting** spare gear, one piece or all of it at once: 1 dust for a green, 3 for a blue, 8 for an epic.
+  - Dungeons and raids give none.
+- **Gathering ranks** come at 40, 150, 400, 900 and 2,000 gathered, each bringing in 10% more. A maker's rank is the best it has made.
+- **What's made goes on a place, not a piece**: new gear never needs it doing again. It's kept for good, never runs out, and
+  whatever has been made can be swapped back for nothing. The old world's can be made outright at the best tier your level allows; Outland's needs the
+  one before, and Northrend's needs Outland's. **Make all** makes the best of everything you can afford.
+- **Costs** by tier: 6, 8, 10, 14, 16, 20 of the main material, 2, 3, 3, 5, 5, 6 of the other, and coin.
+- **Gear**: below 60, a rare for any slot at your level (a quarter dearer); at 60, WoW's famous crafted epics, 30 and 15 materials and 3 rare ones each.
+- **Glyphs**: 12% more damage for a move, or 15% off the cooldown of one that does none; one set at level 15, two at 30, three at 50.
+- **Philosopher's Stone**: turns 3 of a material into 1 of another of its tier.
+- **Worth**: everything made is 21% more health and about a fifth more damage for every class, a little less than one tier of armour
+  (`scripts/playtest/crafts.ts`). A first hour's questing brings in about 330 materials.
+
+| Material | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Ore | Copper Ore | Iron Ore | Mithril Ore | Thorium Ore | Adamantite Ore | Saronite Ore |
+| Leather | Light Leather | Heavy Leather | Thick Leather | Rugged Leather | Knothide Leather | Borean Leather |
+| Cloth | Linen Cloth | Silk Cloth | Mageweave Cloth | Runecloth | Netherweave Cloth | Frostweave Cloth |
+| Herb | Peacebloom | Kingsblood | Sungrass | Dreamfoil | Terocone | Lichbloom |
+| Dust | Strange Dust | Vision Dust | Dream Dust | Illusion Dust | Arcane Dust | Infinite Dust |
+| Gem | Tigerseye | Moss Agate | Citrine | Star Ruby | Living Ruby | Cardinal Ruby |
+| Fish | Raw Brilliant Smallfish | Raw Bristle Whisker Catfish | Raw Mithril Head Trout | Raw Nightfin Snapper | Golden Darter | Dragonfin Angelfish |
+| Rare | – | – | – | Living Essence | Primal Might | Frozen Orb |
+
+What each makes, its best (tier 6) and its name at each tier; the lower tiers are worth 18%, 30%, 44%, 60% and 80% of it:
+
+| Goes on | Profession | For | Best | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|---|---|
+| Weapon | Enchanting | melee, Hunter | +5% damage | Minor Striking | Lesser Striking | Striking | Superior Striking | Major Striking | Superior Potency |
+| Weapon | Enchanting | casters | +5% damage | Lesser Intellect | Winter's Might | Mighty Intellect | Spellpower | Major Spellpower | Mighty Spellpower |
+| Weapon | Enchanting | all | 12% chance to burn for 45% of the blow | – | – | Fiery Weapon | – | Sunfire | Icebreaker |
+| Weapon | Enchanting | all | 6% chance to heal 4.5% of health | – | – | – | Lifestealing | Battlemaster | Lifeward |
+| Weapon | Enchanting | all | every 40 blows, heal 5% and 25% harder for 10 | – | – | – | Crusader | Mongoose | Berserking |
+| Edge | Blacksmithing | melee | +2% crit | Rough Sharpening Stone | Heavy Sharpening Stone | Solid Sharpening Stone | Dense Sharpening Stone | Adamantite Sharpening Stone | Titanium Weapon Chain |
+| Edge | Enchanting | casters | +2% crit | Minor Wizard Oil | Lesser Wizard Oil | Wizard Oil | Brilliant Wizard Oil | Superior Wizard Oil | Exceptional Wizard Oil |
+| Edge | Engineering | Hunter | +2% crit | Crude Scope | Standard Scope | Deadly Scope | Sniper Scope | Khorium Scope | Heartseeker Scope |
+| Goggles | Engineering | all | +1.2% crit | Flying Tiger Goggles | Green Tinted Goggles | Rose Coloured Goggles | Master Engineer's Goggles | Deathblow X11 Goggles | Armoured Titanium Goggles |
+| Shoulders | Inscription | melee, Hunter | +3% damage | – | – | – | Lesser Inscription of the Axe | Greater Inscription of Vengeance | Master's Inscription of the Axe |
+| Shoulders | Inscription | casters | +3% damage | – | – | – | Lesser Inscription of the Storm | Greater Inscription of Discipline | Master's Inscription of the Storm |
+| Shoulders | Inscription | all | +3% health | – | – | – | Lesser Inscription of the Pinnacle | Greater Inscription of Warding | Master's Inscription of the Pinnacle |
+| Chest | Enchanting | all | +6% health | Minor Health | Lesser Health | Greater Health | Major Health | Exceptional Health | Super Health |
+| Chest | Enchanting | all | +2% damage, +3% health | – | – | Minor Stats | Greater Stats | Exceptional Stats | Powerful Stats |
+| Armour kit | Leatherworking | all | +10% armour | Light Armour Kit | Heavy Armour Kit | Thick Armour Kit | Rugged Armour Kit | Heavy Knothide Armour Kit | Heavy Borean Armour Kit |
+| Wrists | Enchanting | all | +3% health | Minor Stamina | Lesser Stamina | Stamina | Superior Stamina | Fortitude | Major Stamina |
+| Hands | Enchanting | melee | +2% damage | – | Strength | Greater Strength | Assault | Major Strength | Crusher |
+| Hands | Enchanting | Hunter | +2% damage | – | Agility | Greater Agility | Superior Agility | Major Agility | Crusher |
+| Hands | Enchanting | casters | +2% damage | – | Frost Power | Fire Power | Shadow Power | Major Spellpower | Exceptional Spellpower |
+| Belt | Blacksmithing | all | +2% health | – | – | – | – | – | Eternal Belt Buckle |
+| Legs | Leatherworking | melee, Hunter | +3% damage | – | – | – | Cobrahide Leg Armour | Nethercobra Leg Armour | Icescale Leg Armour |
+| Legs | Leatherworking | melee, Hunter | +5% health | – | – | – | Clefthide Leg Armour | Nethercleft Leg Armour | Frosthide Leg Armour |
+| Legs | Tailoring | casters | +3% damage | – | – | – | Mystic Spellthread | Runic Spellthread | Brilliant Spellthread |
+| Legs | Tailoring | casters | +5% health | – | – | – | Silver Spellthread | Golden Spellthread | Sapphire Spellthread |
+| Feet | Enchanting | all | +3% health | Minor Stamina | Lesser Stamina | Stamina | Greater Stamina | Fortitude | Greater Fortitude |
+| Feet | Enchanting | all | +6% run speed, +1.2% health | – | – | Minor Speed | – | Cat's Swiftness | Tuskarr's Vitality |
+| Feet | Engineering | all | +10% run speed | – | – | Goblin Rocket Boots | – | Rocket Boots Xtreme | Nitro Boosts |
+| Red gem | Jewelcrafting | melee | +3% damage | Bold Tigerseye | Bold Moonstone | Bold Citrine | Bold Star Ruby | Bold Living Ruby | Bold Cardinal Ruby |
+| Red gem | Jewelcrafting | Hunter | +3% damage | Delicate Tigerseye | Delicate Moonstone | Delicate Citrine | Delicate Star Ruby | Delicate Living Ruby | Delicate Cardinal Ruby |
+| Red gem | Jewelcrafting | casters | +3% damage | Runed Tigerseye | Runed Moonstone | Runed Citrine | Runed Star Ruby | Runed Living Ruby | Runed Cardinal Ruby |
+| Yellow gem | Jewelcrafting | all | +1.8% crit | Smooth Malachite | Smooth Jade | Smooth Golden Pearl | Smooth Large Opal | Smooth Dawnstone | Smooth King's Amber |
+| Blue gem | Jewelcrafting | all | +4% health | Solid Shadowgem | Solid Moss Agate | Solid Aquamarine | Solid Blue Sapphire | Solid Star of Elune | Solid Majestic Zircon |
+| Meta gem | Jewelcrafting | all | +6% critical damage | – | – | – | – | Relentless Earthstorm Diamond | Relentless Earthsiege Diamond |
+| Meta gem | Jewelcrafting | all | +2% attack speed, +2% run speed | – | – | – | – | Swift Skyfire Diamond | Swift Skyflare Diamond |
+| Flask | Alchemy | melee, Hunter | +3% damage | Elixir of Lion's Strength | Elixir of Ogre's Strength | Elixir of Greater Agility | Elixir of the Mongoose | Flask of Relentless Assault | Flask of Endless Rage |
+| Flask | Alchemy | casters | +3% damage | Elixir of Wisdom | Elixir of Firepower | Arcane Elixir | Flask of Supreme Power | Flask of Blinding Light | Flask of the Frost Wyrm |
+| Flask | Alchemy | all | +5% health | Elixir of Minor Fortitude | Elixir of Fortitude | Elixir of Giants | Flask of the Titans | Flask of Fortification | Flask of Stoneblood |
+| Meal | Cooking | all | +3% health | Brilliant Smallfish | Bristle Whisker Catfish | Mithril Head Trout | Baked Salmon | Fisherman's Feast | Fish Feast |
+| Meal | Cooking | all | +3% attack speed, +5% resource regeneration | – | – | – | Nightfin Soup | Golden Fish Sticks | Firecracker Salmon |
+| Bandages | First Aid | all | +60% health regeneration | Linen Bandage | Silk Bandage | Mageweave Bandage | Runecloth Bandage | Netherweave Bandage | Frostweave Bandage |
+| Bag | Tailoring | all | 12 inventory slots | Linen Bag | Small Silk Pack | Mageweave Bag | Runecloth Bag | Netherweave Bag | Frostweave Bag |
+| Trinket | Alchemy | all | 3 of a material for 1 of another | – | – | Philosopher's Stone | – | – | – |
+
+| Epic | Era | For |
+|---|---|---|
+| Lionheart Helm | the old world | Warrior, Paladin |
+| Stronghold Gauntlets | the old world | Warrior, Paladin |
+| Nightfall | the old world | Warrior, Paladin |
+| Persuader | the old world | Rogue, Druid, Warrior, Paladin |
+| Breastplate of Kings | Outland | Warrior, Paladin |
+| Lionheart Champion | Outland | Warrior, Paladin |
+| Dragonstrike | Outland | Rogue, Druid, Warrior, Paladin |
+| Brilliant Titansteel Helm | Northrend | Warrior, Paladin |
+| Titansteel Destroyer | Northrend | Warrior, Paladin, Druid |
+| Titansteel Shield Wall | Northrend | Warrior, Paladin |
+| Titansteel Bonecrusher | Northrend | Warrior, Paladin |
+| Titansteel Shanker | Northrend | Rogue |
+| Titansteel Guardian | Northrend | Druid |
+| Blood Tiger Breastplate | the old world | Rogue, Druid, Hunter |
+| Primalstrike Vest | Outland | Rogue, Druid, Hunter |
+| Windripper Leggings | Northrend | Rogue, Druid, Hunter |
+| Black Dragonscale Breastplate | the old world | Shaman |
+| Netherstrike Breastplate | Outland | Shaman |
+| Stormhide Crown | Northrend | Shaman |
+| Robe of the Archmage | the old world | Mage |
+| Truefaith Vestments | the old world | Priest |
+| Robe of the Void | the old world | Warlock |
+| Spellfire Robe | Outland | Mage |
+| Primal Mooncloth Robe | Outland | Priest |
+| Frozen Shadoweave Robe | Outland | Warlock |
+| Spellweave Robe | Northrend | Mage |
+| Moonshroud Robe | Northrend | Priest |
+| Ebonweave Robe | Northrend | Warlock |
+
 ## Mounts
 
 69 of them (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`): 46 sold, in six kinds, and 23 rare ones found (below). Those sold are each bought once on the **Mounts** tab at any market and kept for good. The market shows only mounts you have the riding for: no Mounts tab before Apprentice Riding, no swift ones before Journeyman. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.

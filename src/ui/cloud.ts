@@ -8,10 +8,10 @@ import { AuthError, getFile, getToken, putFile } from './github';
 
 export const FILE = 'progress.json';
 /** The browser keys that make up a save. */
-const KEYS = { character: 'laststand-character', stats: 'laststand-stats', run: 'laststand-run', roster: 'laststand-roster', account: 'laststand-account', companions: companionPool.key, mounts: mountPool.key } as const;
+const KEYS = { character: 'laststand-character', stats: 'laststand-stats', run: 'laststand-run', roster: 'laststand-roster', account: 'laststand-account', companions: companionPool.key, mounts: mountPool.key, materials: 'laststand-materials' } as const;
 const REV = 'laststand-save-rev', SAVED_AT = 'laststand-saved-at', PUSHED_AT = 'laststand-pushed-at';
 
-export interface Bundle { v: 1; rev: number; savedAt: string; character: string | null; stats: string | null; run: string | null; /** The other characters. */ roster?: string | null; /** Account-wide stats. */ account?: string | null; /** The companions every character shares. */ companions?: string | null; /** And the mounts found. */ mounts?: string | null }
+export interface Bundle { v: 1; rev: number; savedAt: string; character: string | null; stats: string | null; run: string | null; /** The other characters. */ roster?: string | null; /** Account-wide stats. */ account?: string | null; /** The companions every character shares. */ companions?: string | null; /** And the mounts found. */ mounts?: string | null; /** The professions' materials (materials.ts). */ materials?: string | null }
 
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string | null) => {
@@ -23,7 +23,7 @@ export const lastPushedAt = () => read(PUSHED_AT);
 
 /** This device's save, as one bundle. */
 export const localBundle = (): Bundle => ({ v: 1, rev: localRev(), savedAt: read(SAVED_AT) ?? new Date(0).toISOString(),
-  character: read(KEYS.character), stats: read(KEYS.stats), run: read(KEYS.run), roster: read(KEYS.roster), account: read(KEYS.account), companions: read(KEYS.companions), mounts: read(KEYS.mounts) });
+  character: read(KEYS.character), stats: read(KEYS.stats), run: read(KEYS.run), roster: read(KEYS.roster), account: read(KEYS.account), companions: read(KEYS.companions), mounts: read(KEYS.mounts), materials: read(KEYS.materials) });
 
 /** A bundle from GitHub's copy, or null if it isn't one. */
 export function parseBundle(text: string): Bundle | null {
@@ -31,7 +31,7 @@ export function parseBundle(text: string): Bundle | null {
     const b = JSON.parse(text) as Bundle;
     if (b?.v !== 1 || typeof b.savedAt !== 'string') return null;
     const str = (x: unknown) => (typeof x === 'string' ? x : null);
-    return { v: 1, rev: typeof b.rev === 'number' ? b.rev : 0, savedAt: b.savedAt, character: str(b.character), stats: str(b.stats), run: str(b.run), roster: str(b.roster), account: str(b.account), companions: str(b.companions), mounts: str(b.mounts) };
+    return { v: 1, rev: typeof b.rev === 'number' ? b.rev : 0, savedAt: b.savedAt, character: str(b.character), stats: str(b.stats), run: str(b.run), roster: str(b.roster), account: str(b.account), companions: str(b.companions), mounts: str(b.mounts), materials: str(b.materials) };
   } catch { return null; }
 }
 
@@ -40,6 +40,7 @@ export function applyBundle(b: Bundle) {
   write(KEYS.character, b.character); write(KEYS.stats, b.stats); write(KEYS.run, b.run);
   if (b.roster !== undefined) write(KEYS.roster, b.roster);
   if (b.account) write(KEYS.account, b.account); // (an older save without one keeps this device's)
+  if (b.materials) write(KEYS.materials, b.materials); // (spent as well as found, so the newer copy's)
   companionPool.addFrom(b.companions); mountPool.addFrom(b.mounts); // (joined to this device's: none is ever lost)
   write(SAVED_AT, b.savedAt); write(REV, String(b.rev));
 }
