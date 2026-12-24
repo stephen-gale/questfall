@@ -36,7 +36,7 @@ def tube(p, ps, r, pid, bone, n=12, sides=8, g=None, flat=1.0):
 
 def cryptlord(LORD):
     K.adopt(f'{SRC}/cryptfiend/cryptfiend.glb', OUT, f'{FORM.title()}_Rig', 'cryptfiend_rig')
-    for a in bpy.data.actions: a.name = a.name.replace('Cryptfiend', FORM.title())
+    for a in bpy.data.actions: a.name = a.name.replace('Cryptfiend', 'Crusher')
     K.POS, K.AO_DIST = 0.13, 0.4; bits, limbs = Part('bits'), Part('limbs'); ball = lambda c, r, pid, bone='Body', q=None, g=0.5, seg=12, rings=8: K.ellipsoid(bits, V(c), r if isinstance(r, tuple) else (r, r, r), pid, bone, seg=seg, rings=rings, g=g, **({'rot': q} if q else {}))
     H_ = lambda p: (p[0], p[1] - (0.12 if LORD else 0), p[2] + (0.5 if LORD else 0))     # the lord rears: his face is up between the shields
     # the dome: tall and round, split down the back into two wing cases; the lesser shell behind
