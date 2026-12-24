@@ -312,6 +312,42 @@ def deathstalker():
 
 
 @form
+def magus():      # the Bloodsail Mage: long black hair, a black robe with a scarlet panel and gold edging, scarlet sleeves flared at the wrist, gold-edged shoulders
+    m = Hero(KK, OUT, 'Magus', 'mage', 'human', dye=dict(hair=(rgb(10, 10, 14), rgb(74, 72, 86))), keep=(HAIR,)); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.04, female=True, brow=0.4, jaw=0.85, eye=(0.022, 0.009, 0.012)); longhair(m, 0.42, 11)
+    N.girdle(m.bits, m.btree, CH.z - 0.05, 0.0, 0.42, 0.02, CLOTH2, 'chest', far=0.45)
+    for s in (1, -1): cord(m, [HD + V((0.12 * s, -0.04, -0.05)), (m.front(0.1 * s, CH.z + 0.08) or CH) + V((0, -0.035, 0)), (m.front(0.03 * s, CH.z - 0.16) or CH) + V((0, -0.035, 0))], lambda t: 0.024, TRIM, 'chest', n=12, sides=6, flat=0.5)
+    for s, x in SIDES:
+        u = bh(f'upperarm.{x}'); m.shell(s, x, (0.04, 0, 0.06), (0.17, 0.19, 0.09), CLOTH2, 0.4, bone='chest'); ring(m.bits, u + V((0.07 * s, 0, 0.05)), V((0.5 * s, 0, 1)), 0.185, 0.035, 0.022, TRIM, 'chest', sides=16)
+        [cord(m, [u + V((0.02 * s, dy, 0.1)), u + V((0.14 * s, dy * 1.1, 0.16)), u + V((0.25 * s, dy * 1.3, 0.26))], lambda t: 0.034 * (1 - 0.9 * t), TRIM, 'chest', n=7, sides=6) for dy in (-0.09, 0.09)]
+    sleeves(m, TUNIC, TRIM, 0.1, 0.018); m.belt(0.05, 0.14, TRIM, off=0.02, th=0.05); m.ball((m.front(0, HP.z + 0.12) or HP) + V((0, -0.08, 0)), (0.055, 0.02, 0.05), GEM, 'hips', g=1)
+    gown_(m, 0.05, 0.42, w=0.025, r0=0.25); shoes(m, LEATHER, 0.9)
+    hl = stave(m, -0.85, 0.75); m.ball(hl(0, 0.84, 0), 0.075, GEM, 'hand.r', g=1); [tg(hl(0.04 * math.cos(a), 0.74, 0.04 * math.sin(a)), hl(math.cos(a), 0.9, math.sin(a)) - hl(0, 0, 0), 0.17, 0.03, LEATHER, 'hand.r', rings=5, bend=hl(0, 1, 0) - hl(0, 0, 0), bendk=1.4) for a in (0.5, 2.6, 4.7)]
+    def paint(b):
+        bk = C3(b, ((18, 12, 14), (50, 38, 42), (100, 82, 86)), 3.0); rd = C3(b, ((84, 8, 10), (182, 28, 30), (238, 88, 72)), 3.0); gd = MT(b, (112, 64, 14), (250, 200, 92)); sk = flesh(b); hem = np.exp(-((b.z - 0.2) / 0.022) ** 2) + ss(0.12, 0.1, b.z)
+        body = np.where(b.ax > abs(bh('hand.l').x) - 0.04, sk, np.where(b.z > HD.z - 0.08, sk, np.where(b.ax > 0.24, rd, bk))); return b.layer(body, ((LEGS, bk), (HEAD, facepaint(b, m, sk, rgb(50, 34, 40), rgb(160, 50, 60))), (HAIR, HR3(b, ((12, 12, 16), (36, 34, 44), (86, 82, 100)))), (CLOTH, mix(mix(mix(bk, rd, ss(0.012, 0.0, b.ax - 0.1 - 0.06 * (HP.z - b.z)) * (b.y < 0)), gd, ss(0.014, 0.006, np.abs(b.ax - 0.1 - 0.06 * (HP.z - b.z))) * (b.y < 0)), gd, np.clip(hem, 0, 1) * 0.9)), (CLOTH2, mix(bk, rd, ss(0.1, 0.08, b.ax) * (b.y < 0) * (b.z < CH.z + 0.3))), (TUNIC, mix(rd, gd, np.clip(hem, 0, 1) * (b.z < HP.z) * 0.9)), (TRIM, gd), (LEATHER, C3(b, ((48, 28, 14), (112, 74, 42), (172, 126, 80)))), (GEM, mix(rgb(20, 150, 130), rgb(170, 255, 226), b.g)), (EYE, rgb(60, 50, 44) * one(b))))
+    m.paint(FORM, paint, glow=[GEM], strength=0.5)
+
+
+@form
+def gravewarden():      # the Deathguard: a violet hood, a grey shaggy mantle, spiked pale shoulders, scale mail, violet bracers and tabard, a cleaver
+    m = Hero(KK, OUT, 'Gravewarden', 'knight', 'deathless'); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); corpseface(m, 1.1); hoodcap(m, HOOD)
+    lathe(m, HD + V((0, 0.03, -0.24)), V((0, -0.08, 1)), [(0, 0.36), (0.09, 0.31), (0.17, 0.2)], FUR, 'chest', 20); [tg(HD + V((0.3 * math.sin(a), 0.03 - 0.25 * math.cos(a), -0.2)), (0.35 * math.sin(a), -0.35 * math.cos(a), -1), 0.2 + 0.08 * (i % 2), 0.11, FUR, 'chest', part=m.hair, flat=0.45, rings=5) for i, a in enumerate(np.linspace(0, math.tau, 15)[:-1])]
+    for s, x in SIDES:
+        u = bh(f'upperarm.{x}'); m.shell(s, x, (0.07, 0, 0.06), (0.2, 0.23, 0.13), METAL, 0.4, 0.65); m.shell(s, x, (0.15, 0, -0.03), (0.17, 0.2, 0.08), METAL, 0.6, 0.6); [tg(u + V(((0.05 + 0.1 * i) * s, 0.02, 0.17 - 0.05 * i)), ((0.15 + 0.5 * i) * s, 0, 1), 0.24 - 0.05 * i, 0.055, BONE, f'upperarm.{x}', rings=4) for i in (0, 1)]
+        m.cuff(f'upperarm.{x}', 0.4, 1.0, 0.02, 0.025, SCALE_, th=0.02); bared(m, f'lowerarm.{x}', -0.02, 0.3, 0.035); m.cuff(f'lowerarm.{x}', 0.35, 1.0, 0.055, 0.035, TUNIC, th=0.03); rings(m, f'lowerarm.{x}', (0.38, 0.62, 0.95), 0.06, 0.045, 0.02, LEATHER, 12)
+        bared(m, f'lowerleg.{x}', -0.04, 0.28, 0.04); m.cuff(f'upperleg.{x}', 0.1, 0.92, 0.025, 0.045, SCALE_, th=0.025, sides=13); m.cuff(f'lowerleg.{x}', 0.4, 1.0, 0.05, 0.03, TUNIC, th=0.03); rings(m, f'lowerleg.{x}', (0.42,), 0.06, 0.07, 0.022, METAL, 13)
+    m.claws(0.13, 0.05, n=3, spread=0.1, pid=BONE); m.toeclaws(0.13, 0.055, 4, pid=BONE); m.belt(0.03, 0.12, LEATHER, th=0.045); f = m.front(0, HP.z + 0.09) or HP; m.ball(f + V((0, -0.055, 0)), (0.07, 0.022, 0.06), METAL, 'hips', g=1); front_panel(m, TUNIC, 0.17, 0.42, off=0.26, z=0.03, taper=0.0)
+    hl = m.staff(-0.2, 0.62, 0.028, LEATHER); m.blade(hl, [(-0.05, 0.05, 0.36), (-0.06, 0.24, 0.38), (-0.06, 0.27, 0.56), (-0.05, 0.25, 0.76), (0.02, 0.2, 0.82)], METAL, th=0.035); m.ball(hl(0, 0.42, 0), 0.045, TRIM, 'hand.r')
+    def paint(b):
+        sk = C3(b, ((86, 112, 100), (176, 200, 184), (232, 244, 230)), 5.0); vi = C3(b, ((30, 16, 48), (82, 50, 116), (142, 104, 178)), 3.0); bone = C3(b, ((120, 92, 44), (204, 178, 118), (248, 234, 190))); a = np.arctan2(b.x, -b.y); st = MT(b, (70, 74, 96), (216, 218, 234))
+        sc = np.abs(np.mod(b.z * 13, 1) - np.abs(np.sin(a * 9 + math.pi * 0.5 * np.floor(b.z * 13)))); mail = mix(C3(b, ((40, 46, 62), (108, 118, 142), (184, 194, 214)), 3.0), rgb(26, 28, 42), ss(0.35, 0.05, sc) * 0.75)
+        body = np.where(b.z < SP.z + 0.06, vi, C3(b, ((70, 66, 72), (150, 146, 152), (214, 212, 216)))); body = np.where(b.z < HP.z + 0.06, mail, body); body = np.where((b.ax > 0.24) & (b.z > HP.z), mail, body); body = np.where((b.ax > abs(bh('lowerarm.l').x) - 0.03), bone * 0.85, body); body = np.where(b.ax > abs(bh('hand.l').x) - 0.04, C3(b, ((28, 20, 36), (66, 50, 80), (112, 92, 130))), body)
+        lg = np.where(b.z < bh('lowerleg.l').z - 0.02, bone * 0.85, mail); lg = np.where(b.z < 0.12, sk, lg)
+        return b.layer(body, ((LEGS, lg), (HEAD, facepaint(b, m, sk, rgb(40, 44, 40), rgb(90, 80, 90))), (HOOD, vi), (FUR, b.fur(rgb(92, 86, 96), rgb(176, 170, 180), rgb(238, 234, 240))), (SCALE_, mail), (TUNIC, vi), (LEATHER, C3(b, ((22, 18, 32), (56, 50, 74), (106, 98, 130)))), (TRIM, C3(b, ((70, 40, 20), (140, 88, 48), (200, 146, 92)))), (METAL, st), (BONE, bone), (MOUTH, rgb(50, 16, 24) * one(b)), (EYE, rgb(255, 244, 130) * one(b))))
+    m.paint(FORM, paint, glow=[EYE], strength=0.7)
+SCALE_ = 43
+
+@form
 def plaguebrewer():
     m = Hero(KK, OUT, 'Plaguebrewer', 'knight', 'deathless'); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); corpseface(m, 1.1); hp = m.hp; straggle(m, CROWNLESS[2:-2], 0.4, 0.06); ring(m.bits, hp(0, 0.0, 0.05), V((0, 0.1, 1)), 0.152, 0.025, 0.012, LEATHER, 'head', sides=16); [cord(m, [hp(0.0, -0.165, 0.06), hp(0.06 * s, -0.16, 0.06), hp(0.13 * s, -0.08, 0.0)], 0.013, LEATHER, 'head', n=8, sides=5) for s in (1, -1)]; cord(m, [hp(0, -0.17, 0.05), hp(0, -0.09, 0.2), hp(0, 0.05, 0.22)], 0.013, LEATHER, 'head', n=9, sides=5)
     N.girdle(m.bits, m.btree, CH.z - 0.06, 0.0, 0.36, 0.022, CLOTH, 'chest', far=0.5); lathe(m, HD + V((0, 0.02, -0.12)), V((0, -0.2, 1)), [(0, 0.24), (0.1, 0.17), (0.14, 0.14)], CLOTH, 'chest', 16); [tg(CH + V((0.09 * j, -0.24 + 0.02 * abs(j), 0.02 - 0.02 * abs(j))), (0.1 * j, -0.15, -1), 0.12, 0.09, METAL, 'chest', flat=0.35, rings=4) for j in (-2, -1, 0, 1, 2)]

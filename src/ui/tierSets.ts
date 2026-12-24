@@ -28,6 +28,14 @@ export const TIER_COVERS: Record<ClassId, Record<string, string>> = {
   shaman: { 2: 'e', 25: 'he', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'hen', 7: 'hen', 8: 'he', 9: 'hen', 10: 'hen' },
 };
 
+/** The same for the helms bosses leave that are models of their own (src/engine/bossArmour.ts, scripts/blender/iconic.py), by
+ *  their ids. Their files are <material>_<id>[_<race>], one piece each. */
+export const OWN_COVERS: Record<string, string> = {
+  raging_berserkers_helm: 'he', horned_viking_helmet: 'he', golem_skull_helm: 'he', helm_of_endless_rage: 'hen', thundering_greathelm: 'e', faceplate_of_the_impenetrable: 'hen',
+  crown_of_anasterrian: 'hen', broken_ram_skull_helm: 'hen', landsoules_horned_greathelm: 'hen', big_bad_wolfs_head: 'hen', maulgarrs_warhelm: 'he', steelspine_faceguard: 'hn',
+  blue_aspect_helm: 'e', cowl_of_defiance: 'hen', malefic_mask_of_the_shadows: 'hen', geistlordes_punishment_sack: 'hen', uni_mind_headdress: 'he',
+};
+
 /** How bright their gems, eyes and orbs burn (over the light on them): short of white, so each keeps its colour. */
 const GLOW = 0.5;
 const sets = new Map<string, THREE.Group>(), asked = new Map<string, Promise<void>>(), atlases = new Map<string, Promise<THREE.Texture>>();
@@ -44,7 +52,7 @@ function fetchSet(set: string, race?: string): Promise<void> {
       const mat = m.material as THREE.MeshStandardMaterial;
       mat.map = map; if (/_glow$/.test(mat.name)) mat.emissiveIntensity = GLOW;
     });
-    figureHeights(g.scene); skin(g.scene, buildOf(race, !/^(knight|paladin)/.test(set))); // (cut for KayKit's figure: drawn to its wearer's)
+    figureHeights(g.scene); skin(g.scene, buildOf(race, !/^(knight|paladin|plate_)/.test(set))); // (cut for KayKit's figure: drawn to its wearer's)
     sets.set(key, g.scene);
   });
   p.catch(() => { asked.delete(key); atlases.delete(set); }); // (offline or a bad fetch: asked for again the next time it's put on)
@@ -58,7 +66,7 @@ export function wearTiers(f: Figure, cls: ClassId | undefined, race: string | un
   const waiting = new Set<GearSlot>(), on = (f.body.userData.tierOn ??= {}) as Partial<Record<GearSlot, { id: string; parts: THREE.Object3D[] }>>;
   const loads = new Set<Promise<void>>();
   for (const slot of new Set([...Object.keys(on), ...Object.keys(want)] as GearSlot[])) {
-    const file = want[slot], set = cls && file ? `${cls}${file}` : undefined, id = set && (race ? `${set}_${race}` : set);
+    const file = want[slot], set = file?.[0] === '@' ? file.slice(1) : cls && file ? `${cls}${file}` : undefined, id = set && (race ? `${set}_${race}` : set);
     if (on[slot] && on[slot]!.id !== id) { for (const p of on[slot]!.parts) { p.removeFromParent(); (p as THREE.SkinnedMesh).skeleton.dispose(); } delete on[slot]; }
     if (!set || !id || on[slot]) continue;
     const from = sets.get(id);

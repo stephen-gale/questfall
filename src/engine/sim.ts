@@ -1106,9 +1106,9 @@ function loneEpic(s: State, set: SetTier): Item {
 }
 /** Where there's no set, what any boss leaves: a rare, now and then an epic. */
 const rareOrEpic = (s: State) => rollDrop(s, 1, false, rnd(s) < RIFT_LOOT.epic ? 0 : 0.999);
-/** One of a boss's own weapons or shields, for your class, `chance` of the time (null: not this time, or he has none for you). */
+/** One of a boss's own pieces, for your class, `chance` of the time (null: not this time, or he has none for you). */
 function ownArm(s: State, body: Enemy, chance: number): Item | null {
-  const cls = s.cls ?? 'knight', arms = armsFrom(body.type, cls), st = stepOf(s.rift?.id);
+  const cls = s.cls ?? 'knight', arms = armsFrom(body.type, cls, s.level), st = stepOf(s.rift?.id);
   if (!arms.length || !st || rnd(s) >= chance) return null;
   return bossItem(arms[Math.floor(rnd(s) * arms.length)], cls, s.nextId++, leaves(s) === null ? { ...st, set: null } : st);
 }

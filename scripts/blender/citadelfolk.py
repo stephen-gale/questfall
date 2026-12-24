@@ -263,7 +263,7 @@ def putricide():
 def jewel(m, p, k, bone, pid=GEM): p = V(p); m.bits.add([p + V(v) * k for v in ((0, -0.06, 0.13), (0.075, -0.03, 0), (0, -0.05, -0.15), (-0.075, -0.03, 0), (0, -0.09, 0.0), (0, 0.03, 0))], [(0, 4, 1), (1, 4, 2), (2, 4, 3), (3, 4, 0), (1, 5, 0), (2, 5, 1), (3, 5, 2), (0, 5, 3)], pid, [0.8, 0.4, 0.2, 0.6, 1, 0], bone)
 @form
 def bloodprince():
-    m = stand('elf', 'Bloodprince'); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.12, brow=0.9, jaw=0.95, eye=(0.026, 0.01, 0.013)); hp = m.hp; longears(m, 1.0)
+    m = Hero(KK, OUT, 'Bloodprince', 'knight', 'bloodelf', dye=dict(skin=(rgb(40, 50, 82), rgb(178, 196, 222)), hair=(rgb(90, 100, 150), rgb(236, 242, 255))), light=(0.93, 0.96, 1.0), bare=True); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.12, brow=0.9, jaw=0.95, eye=(0.026, 0.01, 0.013)); hp = m.hp; longears(m, 1.0)
     for k in range(4): tg(hp(-0.036 + 0.024 * k, -0.17, -0.055), (0, -0.1, -1), 0.05, 0.015, BONE, rings=3)
     # the crown: a band low on the brow, a jewelled plate rising from it, a long horn each side up and in at the tip
     ring(m.bits, hp(0, 0.01, 0.11), V((0, 0.12, 1)), 0.175, 0.07, 0.025, TRIM, 'head', sides=16); jewel(m, hp(0, -0.17, 0.19), 0.75, 'head')
@@ -281,6 +281,7 @@ def bloodprince():
     shoes(m, LEATHER, 1.15)
     COATS = {'valanar': (((40, 50, 82), (110, 126, 164), (178, 196, 222)), ((8, 24, 40), (26, 62, 92), (74, 128, 160)), ((14, 18, 30), (36, 46, 66), (80, 94, 118)), ((36, 60, 74), (130, 176, 190)), ((30, 190, 200), (200, 255, 250)), ((90, 100, 150), (170, 182, 222), (236, 242, 255))), 'keleseth': (((88, 70, 56), (174, 150, 126), (232, 214, 190)), ((66, 12, 12), (142, 34, 30), (206, 94, 76)), ((26, 14, 12), (62, 38, 32), (112, 80, 66)), ((60, 66, 24), (170, 178, 84)), ((230, 90, 10), (255, 214, 120)), ((110, 108, 112), (196, 194, 200), (250, 248, 250))), 'taldaram': (((62, 56, 96), (132, 128, 176), (198, 196, 228)), ((84, 32, 8), (172, 74, 26), (232, 146, 80)), ((30, 16, 16), (70, 40, 34), (122, 80, 66)), ((80, 50, 30), (206, 156, 100)), ((235, 90, 10), (255, 210, 120)), ((66, 60, 100), (128, 120, 170), (200, 194, 232)))}
     def paint(b, C):
+        m.wash = np.array(C[0][1], np.float32) / np.array(COATS['valanar'][0][1], np.float32)      # (each prince's own colour of skin)
         sk = muscle(b, m, C3(b, C[0], 4.0), rgb(*C[0][0]) * 0.7, 0.5); ro = C3(b, C[1], 3.0); dk = C3(b, C[2], 3.0); tr = MT(b, C[3][0], C[3][1]); return b.layer(sk, ((LEGS, dk), (HEAD, facepaint(b, m, sk, rgb(*C[0][0]) * 0.6, rgb(70, 30, 50))), (HAIR, HR3(b, C[5])), (CLOTH, dk), (FIN, ro), (TUNIC, mix(ro, tr, filigree(b, 5.0) * 0.6)), (PLATE, mix(MT(b, C[1][0], C[1][2]), tr, ss(0.12, 0.05, b.g) * 0.6)), (LEATHER, dk), (TRIM, tr), (FUR, C3(b, ((100, 92, 80), (176, 166, 150), (230, 222, 208)))), (BONE, rgb(240, 236, 220) * one(b)), (GEM, mix(rgb(*C[4][0]), rgb(*C[4][1]), b.g)), (MOUTH, rgb(10, 6, 14) * one(b)), (EYE, rgb(236, 246, 255) * one(b))))
     coated(m, lambda b, C: paint(b, C) * 0.92, COATS, 'valanar', glow=[EYE, GEM], strength=0.6)
 

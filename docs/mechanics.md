@@ -3022,13 +3022,14 @@ comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"
 - **Leaving:** the Hearthstone. It waits as you left it, bar and all, and so it does if you close the game; or start another (one at a time). No flying or walking out.
 - **Falling:** you run back from the way in; the bar is kept, the boss is whole again.
 
-### Bosses' own weapons and shields
+### Bosses' own loot
 
 Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic loot". Outland and Northrend the same day ("Yes do it for tbc and wotlk"). Nearly every boss of the dungeons and raids leaves WoW's best-known weapons and shields of his own (`src/engine/bossLoot.ts`, `bossLootFar.ts`), only ever ones your class can use, each with its own model and picture. In a dungeon where only the last boss stands, he leaves what the others there do in WoW. No legendaries. (What follows is Claude's.)
 
-- **How often** (`RIFT_LOOT`): half of the non-set pieces bosses leave are one of their own (`own`), the rest any epic (or rare, where there's no set).
+- **Armour** (Steve, 2026-12-24: "Names, plus the iconic pieces modelled"): 679 pieces of it, listed boss by boss in `docs/boss-armour.md`: WoW's names, on shapes the game has in their own colours, and fifty famous helms, shoulders and chests with models of their own.
+- **How often** (`RIFT_LOOT`): three quarters of the non-set pieces bosses leave are one of their own (`own`), the rest any epic (or rare, where there's no set).
 - **How good** (`bossItem`): a rare (1.5× a green's points) in the levelling dungeons, five levels above the dungeon's, and at Tier 0; past that an epic, its points between the set before the place's and its own. 60% go to your class's main attribute, the rest to Stamina.
-- **At the Meeting Stone**: Bosses' weapons on a place's page lists those your class can use, who leaves each, and ticks the ones you've had (`Recent.arms`). They don't count towards Completed.
+- **At the Meeting Stone**: Bosses' loot on a place's page lists those your class can use, who leaves each, and ticks the ones you've had (`Recent.arms`). They don't count towards Completed.
 
 | Boss | Leaves |
 | --- | --- |
@@ -3560,7 +3561,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Crimson Oath Crusader | 130 | 11 | 0.85 s | 4 | West Plaguelands' zealot crusaders (the Scarlet Crusade), in their own area and at the Crimson Bastion: bare-faced and red-bearded, red plate over black mail, a long white tabard with a red flame, a sword and a round red shield. Hitting it interrupts it |
 | Crimson Oath Inquisitor | 100 | 14 | 1 s | 4 | With the crusaders: a red robe, silver shoulders swept up to points, gold spectacles, a wand with a green stone; keeps about 9 m back and throws holy fire. Hitting it interrupts it |
 | Redwake Buccaneer | 110 | 10 | 0.8 s | 3 | Azhara's pirates (the Bloodsail), in their own area and at Redwake Landing: a spotted crimson headscarf, an eye patch, a white shirt, crimson sash and breeches, a cutlass. Hitting it interrupts it |
-| Redwake Magus | 95 | 13 | 1 s | 3 | With the buccaneers: a black robe with a crimson panel and gold, the headscarf, a driftwood staff with a sea-green orb; throws bolts of brine from about 9 m. Hitting it interrupts it |
+| Redwake Magus | 95 | 13 | 1 s | 3 | With the buccaneers, as WoW's Bloodsail Mages: long black hair, a black robe with a crimson panel and gold, crimson sleeves, a driftwood staff with a sea-green orb; throws bolts of brine from about 9 m. Hitting it interrupts it |
 | Redmask Firebrand | 90 | 13 | 1 s | 3 | The outlaws' renegade fire mages, with the cutthroats from the second tier on and at the mill: a black robe with a blue-grey cowl and panel, long pale hair, the red mask, a wooden stave; keep about 9 m back and throw fireballs. Hitting it interrupts it |
 | Blackveil Mystic | 90 | 13 | 1 s | 3 | The Blackveil's casters, as the Syndicate's shadow mages (2026-12-17): a grey-haired woman in a violet robe, the city's eye in gold on the breast, a wand with a green stone. |
 | Ogre Bruiser | 720 | 34 | 1.45 s | 10 | The forest's heaviest, worth two goblin bruisers: very slow, a huge, wide swing of an iron-bound maul; barely moved by knockback. Can't be interrupted |
@@ -3857,7 +3858,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Magma Behemoth | 460 | 26 | 1.4 s | 5 | The dragon peaks': floating slabs of basalt veined with lava, further in; a slow two-fisted slam, very hard to move. Can't be interrupted |
 | Shardfall Infernal | 420 | 24 | 1.3 s | 6 | Fellwood's, often by the Infernal Crater: a demon of separate grey boulders held together by fel fire, each stone glowing green where it faces the joint, a small skull sunk between huge shoulder stones under a crown of green flame, a Y of fel light down its chest; one alone at first, then beside the satyrs' hellcallers, two together further in. A slow two-fisted smash; can't be interrupted |
 | Hedge Witch | 115 | 14 | 1 s | 3 | The haunted woods': keeps about 9 m away and hurls fire |
-| Deathless Warden | 160 | 13 | 0.95 s | 3 | The haunted woods': the free risen dead, gaunt and rotting, in a blackened iron helm and heavy spiked pauldrons over a ragged lavender shawl and grey scale mail, bones breaking through at elbow and knee; a cleaver of an axe (1.6 m), in bands of three or more. Hitting it interrupts it |
+| Deathless Warden | 160 | 13 | 0.95 s | 3 | As WoW's Deathguards: the free risen dead in a violet hood, a shaggy grey mantle, pale spiked shoulders and scale mail, bones breaking through at elbow and knee; a cleaver (1.6 m), in bands of three or more. Hitting it interrupts it |
 | Blightsworn Necromancer | 120 | 15 | 1.05 s | 4 | A living cultist of the plague (after Classic's Cult of the Damned), among the Plaguelands' skeletons and zombies: a woman in a red hood and a gold gown, blades of dark steel at the shoulder, a spear in one hand and a ring of green fire in the other. She stands among the dead she raised (they lie in the ground, she doesn't), keeps about 9 m back and throws shadow bolts. Hitting it interrupts it |
 | Deathless Plaguebrewer | 115 | 15 | 1 s | 3 | The deathless's casters, in the later bands: stooped, in a straps-and-skullcap harness, spiked copper shoulders, a wide black robe with a violet panel, a flask in hand; keep about 9 m away and throw flasks of green plague. Hitting it interrupts it |
 | Deathless Nightblade | 125 | 11 | 0.75 s | 3 | The deathless's rogues, from the first bands on: blue-white and gaunt, bones bare at elbow and knee, a strapped grey vest and violet breeches, a cleaver in each hand; quick, a quick stab. Hitting it interrupts it |

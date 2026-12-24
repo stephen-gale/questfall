@@ -1973,9 +1973,9 @@ async function start() {
       // What's left there (its set has a line of its own, below).
       q('.left').innerHTML = tallies(st, found).map(t => t.kind === 'set' ? '' : `<p${t.got >= t.of ? ' class="full"' : ''}>${LEFT_NAMES[t.kind][t.of === 1 ? 0 : 1]}<b>${t.got} / ${t.of}</b></p>`).join('');
       const rep = REPUTATION.on ? repAt(st.zone, sideOf(state.townSeed)) : null; if (rep) q('.left').innerHTML += `<p>${esc(REPS[rep].name)}<b>${STANDINGS[standingWith(state.recent, rep)]}</b></p>`;
-      // Its bosses' own weapons and shields your class can use, on a face of their own (finds, not part of Completed: another place's may be better by then).
+      // Its bosses' own gear your class can use, on a face of their own (finds, not part of Completed: another place's may be better by then).
       const arms = armsAt(bossesAt(st.zone), profile.cls), had = arms.filter(a => state.recent.arms?.includes(a.look));
-      q('.toarms').hidden = !one || !arms.length; q('.toarms').innerHTML = `Bosses' weapons<b>${had.length} / ${arms.length}</b>`;
+      q('.toarms').hidden = !one || !arms.length; q('.toarms').innerHTML = `Bosses' loot<b>${had.length} / ${arms.length}</b>`;
       const got = set === null ? null : setGot(set);
       q('.setline').hidden = !got || face === 'all' || face === 'lore' || face === 'arms'; q('.setline').innerHTML = got ? `${got.name}<span>${got.n}</span>` : '';
       // His tokens of the set, and what they buy (Steve 2026-12-24: "Trade X tokens for a set piece. So always progressing").
