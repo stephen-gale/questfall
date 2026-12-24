@@ -176,6 +176,7 @@ function fatal(err: unknown) {
 /** A die (roll another name). */
 const DICE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.6"/><circle cx="15.5" cy="8.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="8.5" cy="15.5" r="1.6"/><circle cx="15.5" cy="15.5" r="1.6"/></svg>`;
 /** A close cross (top right of a screen). */
+const BACK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 3.6 17 5l-7 7 7 7-1.4 1.4L7.2 12z"/></svg>';
 const CLOSE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 4.2 12 10.6l6.4-6.4 1.4 1.4-6.4 6.4 6.4 6.4-1.4 1.4-6.4-6.4-6.4 6.4-1.4-1.4 6.4-6.4-6.4-6.4z"/></svg>`;
 /** The Hearthstone: a smooth grey-blue stone with a glowing rune on it (our own drawing). */
 /** Loot's pouch: a painted drawstring purse of worn, stitched leather tied with a gold cord, empty and slumped (Steve:
@@ -1624,20 +1625,23 @@ async function start() {
   /** The Lore Library (Steve 2026-12-24: "info about each zone, dungeon, boss. Accessible from the pause menu"): every place by region, in
    *  the order you come to them; tap one to read about it, once it's unlocked (`loreOpen`). `at`: the place just read, to go back to where it's listed. */
   const openLore = new Set<string>();
+  /** Back at the top too, held there with the title while the rest scrolls (Steve 2026-12-24: "Add back buttons at the top of lore library pages"). */
+  const loreTop = (title: string) => `<button id="loreback" class="corner" aria-label="Back">${BACK_ICON}</button><h1 class="loreh">${esc(title)}</h1>`;
+  const loreBack = (go: () => void) => { for (const id of ['loreback', 'back']) $(id).addEventListener('click', go); };
   const loreScreen = (at?: WildKind) => {
     statsBtn.classList.add('hidden');
-    show(`<h1>Lore Library</h1>${REGIONS.map(r => `<details class="achcat lorecat" data-region="${r.id}"${openLore.has(r.id) ? ' open' : ''}><summary><b>${esc(r.of.replace(/^the /, ''))}</b><span>${(r.zones as WildKind[]).filter(canRead).length} / ${r.zones.length}</span></summary>
+    show(`${loreTop('Lore Library')}<div class="scroll">${REGIONS.map(r => `<details class="achcat lorecat" data-region="${r.id}"${openLore.has(r.id) ? ' open' : ''}><summary><b>${esc(r.of.replace(/^the /, ''))}</b><span>${(r.zones as WildKind[]).filter(canRead).length} / ${r.zones.length}</span></summary>
       <div class="achlist">${(r.zones as WildKind[]).map(k => canRead(k) ? `<button class="loreplace" data-lore="${k}">${zoneIcon(k)}<b>${esc(BIOME_LABEL[k])}</b><span>Level ${ZONE_LEVEL[k]}</span></button>`
         : `<button class="loreplace shut" disabled>${zoneIcon(k)}<b>${esc(BIOME_LABEL[k])}<small>${esc(loreLock(k))}</small></b><i class="lock" aria-label="Locked"></i></button>`).join('')}</div></details>`).join('')}
-      <button id="back">Back</button>`, true);
+      <button id="back">Back</button></div>`);
     overlay.querySelectorAll<HTMLDetailsElement>('.lorecat').forEach(d => d.addEventListener('toggle', () => { if (d.open) openLore.add(d.dataset.region!); else openLore.delete(d.dataset.region!); }));
     overlay.querySelectorAll<HTMLElement>('[data-lore]').forEach(el => el.addEventListener('click', () => { sfx.pick(); lorePage(el.dataset.lore as WildKind); }));
     if (at) overlay.querySelector(`[data-lore="${at}"]`)?.scrollIntoView({ block: 'center' });
-    $('back').addEventListener('click', pauseMenu);
+    loreBack(pauseMenu);
   };
   const lorePage = (k: WildKind) => {
-    show(`<h1>${esc(BIOME_LABEL[k])}</h1><div class="lorepage">${zoneIcon(k)}${loreOf(k)}</div><button id="back">Back</button>`, true);
-    $('back').addEventListener('click', () => loreScreen(k));
+    show(`${loreTop(BIOME_LABEL[k])}<div class="scroll"><div class="lorepage">${zoneIcon(k)}${loreOf(k)}</div><button id="back">Back</button></div>`);
+    loreBack(() => loreScreen(k));
   };
   /** An achievement earned mid-run: "Achievement earned", its name and what it was for in the banner (one after another if several come at once). */
   let achDue = false; // something's happened since they were last checked
