@@ -232,7 +232,7 @@ export const NORTH_DRESS: Partial<Record<ZoneId, Dress>> = {
     ],
   },
   trialcrusader: {
-    code: 'tcr', build: 'halls', flags: true, pillars: 0, bits: [],
+    code: 'tcr', build: 'halls', pillars: 0, bits: [],
     plain: { walls: 'aga', by: [['snow', 0.2], ['flag', 0.12], ['knight', 0.08]] },
     rooms: [
       [["The Crusaders' Gate"], { walls: 'ag', set: [['flag', 4, 4, 1, 2]], by: [['knight', 0.2], ['snow', 0.2]] }],

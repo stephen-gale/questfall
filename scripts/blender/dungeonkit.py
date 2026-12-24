@@ -366,6 +366,10 @@ class DKit(Kit):
                 else: R += [(x, y, sx, sy * t), (x, y + sy * t, sx, sy * (1 - t))]
             paints = [shade(p, s) for s in (0.86, 0.95, 1.0, 1.06, 1.14)]
             for x, y, sx, sy in done: g = 0.034 if big < 1.5 else 0.028; sheet(sx - g * 2, sy - g * 2, x + sx / 2, y + sy / 2, 0.004, self.r.choice(paints))
+        elif kind == 'laid':  # stones on uneven ground (`blocks` places): their corners meet, so no sheet under them can show through; the joints lie on their edges
+            for i in (-1, 1):
+                for j in (-1, 1): sheet(2, 2, i, j, 0, shade(p, self.r.choice((0.86, 0.95, 1.0, 1.06, 1.14))))
+            for t in (-1, 1): sheet(2, 0.06, t, 0, 0.012, q); sheet(0.06, 2, 0, t, 0.012, q); sheet(2, 0.06, t, -2, 0.012, q); sheet(0.06, 2, -2, t, 0.012, q)
         elif kind == 'strip': sheet(2.5, 4, 0, 0, 0.014, p); [sheet(0.16, 4, s * 1.1, 0, 0.02, q) for s in (-1, 1)]
         elif kind == 'plates':
             sheet(4, 4, 0, 0, -0.01, q)

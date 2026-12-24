@@ -255,7 +255,7 @@ export const OUT_DRESS: Partial<Record<ZoneId, Dress>> = {
       [["The Eagle's Stair", "Akil'zonn's Platform"], { second: 'all', by: [['urns', 0.1], ['stele', 0.08], ['pine_b', 0.14]] }],
       [["Nalorrak's Temple"], { set: [['bones', 5, 5, 2, 2, 'any']], by: [['bones', 0.16], ['mat', 0.08], ['pine_b', 0.12]] }],
       [['The Drowned Temples', 'The Round Bridge'], { second: 'all', by: [['fern', 0.2], ['stele', 0.1], ['bowl', 0.05]] }],
-      [["Jan'allai's Hatchery"], { set: [['eggs', 5, 5, 1, 1, 'any']], second: 'strip', by: [['eggs', 0.28], ['bowl', 0.06]] }],
+      [["Jan'allai's Hatchery"], { set: [['eggs', 5, 5, 1, 1, 'any']], by: [['eggs', 0.28], ['bowl', 0.06]] }],
       [["Halazzii's Hall", 'The Lynx Runs'], { by: [['plum', 0.12], ['fern', 0.2], ['bones', 0.1]] }],
       [["The Hex Lord's Halls"], { set: [['bowl', 5, 5, 2, 2, 'any']], second: 'all', by: [['drums', 0.12], ['pikes', 0.12], ['urns', 0.12]] }],
       [["Zul'jinn's Court"], { set: [['mat', 6, 6, 2, 2, 'any']], second: 'all', by: [['pikes', 0.14], ['drums', 0.12], ['bowl', 0.08]] }],

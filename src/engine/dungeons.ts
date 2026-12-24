@@ -194,7 +194,7 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
     ],
   },
   zulfarak: {
-    code: 'zf', build: 'blocks', solid: ['block', 'block', 'block_b'], bare: true, bits: [['drift', 0.02], ['urns', 0.008]],
+    code: 'zf', build: 'blocks', solid: ['block', 'block', 'block_b'], bare: true, bits: [['urns', 0.008]],
     plain: { set: [['ruin', 6, 6, 2, 3, 'any'], ['skulls', 8, 7, 5, 1, 'any']], by: [['urns', 0.1], ['skulls', 0.05], ['ruin', 0.05]] },
     rooms: [
       [["The Chief's Ground", 'The Sacred Rise', "Ukorz's Court", "The Prisoners' Stair"], { set: [['col', 5, 5, 2, 2], ['urns', 6, 6, 4, 1, 'any']], by: [['urns', 0.14], ['skulls', 0.08]] }],
