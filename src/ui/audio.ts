@@ -383,6 +383,13 @@ export const sfx = {
   rare() { if (has('u_rare')) play('u_rare', 0.4, { vary: 0, wet: 0.3 }); },
   /** A dungeon's bar full: the dark gathering, and a drum. */
   gather() { if (has('u_gather')) play('u_gather', 0.6, { vary: 0, wet: 0.3 }); },
+  /** A vein struck, a herb picked or a school of fish netted. */
+  gathered(from: 'ore' | 'herb' | 'fish') {
+    if (from === 'ore') { play('stone', 0.9, { rate: 1.2, vary: 0.05, wet: 0.1 }); play('clash', 0.35, { rate: 1.5, delay: 0.02, wet: 0.2 }); play('stone', 0.5, { rate: 1.6, delay: 0.14 }); }
+    else if (from === 'herb') { play('step_leaves', 0.7, { rate: 1.1, wet: 0.05 }); play('cloth', 0.4, { rate: 1.3, delay: 0.06 }); }
+    else { play('step_mud', 0.9, { rate: 1.25, wet: 0.15 }); play('step_mud', 0.6, { rate: 1.6, delay: 0.12, wet: 0.15 }); }
+    if (has('u_pickup')) play('u_pickup', 0.35, { delay: 0.12, wet: 0 });
+  },
   /** A boss down: a gong, horns and a harp. */
   victory() { if (has('u_victory')) play('u_victory', 0.6, { vary: 0, wet: 0.3 }); else this.clear(); },
   /** The way home opening. */
