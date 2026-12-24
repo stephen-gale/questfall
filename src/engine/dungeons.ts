@@ -9,6 +9,7 @@
 //
 // Pure: no DOM; its randomness is the cell's own stream, handed in.
 import { DG_MODEL } from './dungeonModels';
+import { OUT_DRESS } from './dungeonsOutland';
 import type { ZoneId } from './maps';
 import type { Vec } from './types';
 import type { Cave, Prop, Zone } from './world';
@@ -43,6 +44,7 @@ export interface Dress {
 }
 
 export const DRESS: Partial<Record<ZoneId, Dress>> = {
+  ...OUT_DRESS,
   // ---- caves ----
   ragefire: {
     code: 'rfc', build: 'rock', solid: ['rock_a', 'rock_a', 'rock_b'], bits: [['cracks', 0.05], ['spikes', 0.05]],

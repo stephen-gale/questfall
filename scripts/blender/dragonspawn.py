@@ -484,7 +484,9 @@ FLIGHTS = {
     'red':   flight((186, 34, 26), (230, 78, 40), (92, 12, 14), (252, 176, 84), (196, 104, 40), (255, 214, 130), (36, 62, 104), (14, 26, 50), (44, 84, 140), (16, 34, 66), (120, 30, 30), (50, 10, 12)),
     'blue':  flight((38, 108, 190), (86, 160, 226), (14, 44, 108), (240, 240, 232), (170, 176, 186), (214, 238, 255), (176, 62, 30), (84, 24, 14), (172, 40, 34), (80, 14, 16), (226, 236, 248), (60, 100, 160)),
     'black': flight((58, 44, 42), (104, 78, 66), (24, 17, 18), (250, 158, 74), (184, 88, 34), (236, 204, 170), (170, 32, 24), (76, 10, 10), (176, 28, 28), (78, 8, 12), (246, 178, 84), (110, 50, 24)),
+    'infinite': flight((44, 46, 50), (74, 78, 80), (16, 17, 20), (104, 110, 108), (58, 62, 62), (206, 244, 240), (96, 100, 98), (30, 32, 34), (84, 88, 86), (36, 38, 40), (150, 158, 156), (60, 64, 66), (170, 176, 172), (56, 58, 58)),
 }
+FLIGHTS['infinite'].update(gold=rgb(132, 140, 146), gold_d=rgb(36, 40, 48))      # (their trim is dark steel)
 maps = dk.bake_maps(mesh, 1024)
 pos, nor = maps['pos'][..., :3], maps['nor'][..., :3]; reg = np.floor(maps['par'][..., 2] * 16).astype(int)
 u, v = maps['par'][..., 0], maps['par'][..., 1]; aov = maps['ao'][..., 0]
@@ -523,7 +525,11 @@ def paint_skin(PAL):
     pq = np.where(trunk | front.astype(bool), z * 13, y * 11); pv = pq % 1.0
     pl = mx(PAL['belly_d'], PAL['belly'], ss(0.0, 0.5, pv)) * (1 - 0.18 * ss(0.85, 1.0, pv))[..., None]
     pl = np.where((leg | arm)[..., None], mx(PAL['belly'], PAL['belly_d'], ss(0.2, 0.5, z) * 0.35), pl)
-    return mx(c, pl, bel)
+    c = mx(c, pl, bel)
+    if PAL is not FLIGHTS['infinite']: return c
+    # the infinite's: its limbs cracked with cold light, paler and paler to the claws
+    lim = np.clip((~trunk) * (~tail) * ss(0.85, 0.3, z) * (ax > 0.08) + arm * ss(0.4, 0.62, ax), 0, 1); w1 = np.sin(z * 31 + 3.2 * np.sin(y * 9 + x * 7)) + np.sin(y * 27 + 2.7 * np.sin(z * 11 + x * 13)) * 0.8 + np.sin(x * 29 + z * 8) * 0.5
+    return mx(mx(c, rgb(190, 246, 244), ss(0.24, 0.05, np.abs(w1)) * lim), rgb(196, 236, 240), np.clip(ss(0.2, 0.09, z) * (~trunk) * (~tail) + arm * ss(0.74, 0.86, ax), 0, 1) * 0.9)
 def paint_face(PAL):
     c = mx(PAL['main'], PAL['light'], ss(-0.25, 0.3, -y - 0.3) * 0.5); c = mx(c, PAL['dark'], ss(0.5, 0.95, nz) * 0.6)
     c = mx(c, PAL['mark'], ss(0.0, 0.03, -(np.abs(z - (HZ0 - 0.052)) - 0.012)) * ss(0.4, 0.8, np.abs(nx)) * (y < -0.22) * 0.55)      # the pale lip

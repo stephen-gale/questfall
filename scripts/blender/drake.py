@@ -4,7 +4,7 @@
 # rust, two horns swept back off the skull with a pair of cheek horns under them, a row of spikes down the neck and
 # back, and the tail ending in a spiked club. Glowing yellow eyes.
 #
-#   python scripts/blender/drake.py <out dir> [variant]      (variant: black, blue, nether; the default is red)
+#   python scripts/blender/drake.py <out dir> [variant]      (variant: black, blue, nether, infinite, nazan; the default is red)
 #
 # Writes <out>/drake.glb (Idle, Run, Bite, Hit, Death), <out>/drake.blend and <out>/Drake_texture.png.
 import sys, os
@@ -72,15 +72,61 @@ PALETTES = {
                    belly_d=rgb(70, 110, 160), mem=rgb(118, 78, 190), mem_l=rgb(196, 150, 240), mem_d=rgb(40, 24, 96),
                    horn=rgb(150, 220, 226), horn_d=rgb(50, 34, 104), horn_l=rgb(230, 255, 250), tooth=rgb(236, 250, 250),
                    tooth_d=rgb(150, 180, 200), spike=rgb(140, 236, 240), spike_d=rgb(60, 36, 130), mouth=rgb(60, 20, 80)),
+    # The Infinite flight's (the Caverns of Time): charcoal, white lightning in the cracks of hide and wing.
+    'infinite': dict(main=rgb(58, 62, 66), light=rgb(104, 110, 112), dark=rgb(22, 24, 30), belly=rgb(92, 98, 100),
+                     belly_d=rgb(44, 48, 54), mem=rgb(66, 72, 76), mem_l=rgb(112, 120, 122), mem_d=rgb(24, 26, 32),
+                     horn=rgb(150, 156, 154), horn_d=rgb(30, 32, 38), horn_l=rgb(236, 255, 250), tooth=rgb(236, 250, 246),
+                     tooth_d=rgb(150, 170, 170), spike=rgb(206, 250, 242), spike_d=rgb(40, 46, 52), mouth=rgb(70, 24, 90), crack=rgb(200, 255, 246)),
+    # Nazan (Hellfire Ramparts): a nether drake gone grey, in violet-silver plate, a blue crystal lance on his brow, Vazruden on his back.
+    'nazan': dict(main=rgb(146, 136, 128), light=rgb(196, 186, 172), dark=rgb(74, 66, 72), belly=rgb(196, 176, 190),
+                  belly_d=rgb(120, 100, 130), mem=rgb(150, 138, 124), mem_l=rgb(196, 184, 160), mem_d=rgb(70, 60, 60),
+                  horn=rgb(150, 210, 214), horn_d=rgb(70, 62, 110), horn_l=rgb(230, 255, 255), tooth=rgb(240, 246, 240),
+                  tooth_d=rgb(170, 170, 160), spike=rgb(180, 172, 160), spike_d=rgb(70, 62, 66), mouth=rgb(70, 30, 70),
+                  gold=rgb(206, 186, 226), gold_d=rgb(62, 54, 108), cloth=rgb(176, 44, 44), cloth_d=rgb(110, 22, 26), leather=rgb(92, 84, 124),
+                  leather_d=rgb(36, 32, 58), wood=rgb(110, 90, 80), wood_d=rgb(50, 40, 40), steel=rgb(120, 214, 255), steel_d=rgb(40, 110, 220)),
 }
 if VARIANT == 'nether':       # the crest: horns fanned up and back off the skull, tall blades down the neck and shoulders
     F['horns'] = [((0.06, 0.07, 0.19), (-0.62, 0.12, 0.95), 0.085, (0.1, 0, 0.1)), ((0.0, 0.15, 0.14), (-0.85, 0.34, 0.62), 0.07, (0, 0, 0.1)), ((-0.02, 0.2, 0.04), (-0.8, 0.5, 0.2), 0.055, None),
                   ((0.02, 0.21, -0.06), (-0.5, 0.42, -0.2), 0.045, None), ((0.85, 0.0, 0.12), (0.05, 0.0, 0.26), 0.045, None)]
     F['spikes'] = [(0.2 + 0.034 * i, 0.16 + 0.3 * max(0, 1 - abs(i - 17) / 9), 0.075) for i in range(23)]; F['club'] = [(0.03, 0.4, 0.05, (-50, 0, 50, 180)), (0.09, 0.3, 0.045, (-75, -25, 25, 75))]
-EYES = {'red': (1.0, 0.82, 0.18), 'black': (1.0, 0.55, 0.08), 'blue': (0.55, 0.95, 1.0), 'nether': (0.8, 1.0, 1.0)}
+if VARIANT == 'nazan':
+    F['horns'] = [((-0.02, 0.2, 0.04), (-0.8, 0.5, 0.2), 0.055, None), ((0.02, 0.21, -0.06), (-0.5, 0.42, -0.2), 0.045, None)]
+    F['spikes'] = [(0.2 + 0.034 * i, 0.1, 0.05) for i in range(9)]; F['club'] = [(0.02, 0.75, 0.09, (-60, 0, 60, 180))]
+EYES = {'infinite': (0.75, 1.0, 0.95), 'nazan': (0.4, 0.85, 1.0), 'red': (1.0, 0.82, 0.18), 'black': (1.0, 0.55, 0.08), 'blue': (0.55, 0.95, 1.0), 'nether': (0.8, 1.0, 1.0)}
 A = dict(size=1.0, wing_spread=0, wing_fold=0.12, wing_sweep=0, run_flap=30, jaw_open=35, bite_flare=15, death_drop=0.5)
+
+def nazan_parts(P):
+    """Nazan's plate and his rider, on the drake's own parts."""
+    from dragonkit import Part, loft, cone, V, R_GOLD, R_STEEL, R_CLOTH, R_LEATHER, R_HORN
+    out = standard_parts(P, F); one, two = Part('Plate', smooth=True), Part('Plates', smooth=True)
+    hb = V(P['neck'][-1]); hd = V(P['head_dir']).normalized(); up = V(0, hd.z, -hd.y); at = lambda f, x, h: hb + hd * (P['head_len'] * f) + V(1, 0, 0) * x + up * h
+    # the mask over his skull and snout, swept up behind in points, and the long blue lance standing forward from it
+    loft(one, [at(-0.1, 0, 0.1), at(0.15, 0, 0.13), at(0.5, 0, 0.1), at(0.85, 0, 0.06), at(1.1, 0, 0.02)], [(0.26, 0.2), (0.33, 0.24), (0.29, 0.2), (0.25, 0.17), (0.14, 0.1)], R_GOLD, ['head'], sides=8)
+    cone(one, at(0.85, 0, 0.08), at(2.75, 0, 0.02), 0.2, ['head'], region=R_STEEL, sides=6, n=5, flat=0.6)
+    for s in (1, -1):
+        cone(one, at(0.15, 0.2 * s, 0.2), at(-0.55, 0.34 * s, 0.85), 0.16, ['head'], region=R_GOLD, sides=5, bend=(0, 0, -0.12), flat=0.5); cone(one, at(0.4, 0.16 * s, 0.22), at(0.1, 0.26 * s, 0.62), 0.1, ['head'], region=R_GOLD, sides=5, flat=0.5); cone(one, at(0.05, 0.2 * s, 0.3), at(-0.3, 0.27 * s, 0.66), 0.07, ['head'], region=R_STEEL, sides=5, flat=0.7)
+    # rings of plate down the neck, a saddle, and plates on wing arms, haunches and shins
+    N_ = [V(q) for q in P['neck']]
+    for i in range(1, len(N_)): d = (N_[i] - N_[i - 1]).normalized(); c = N_[i - 1].lerp(N_[i], 0.5); r = 0.42 - 0.05 * i; loft(one, [c - d * 0.17, c + d * 0.02, c + d * 0.1], [(r + 0.1, r + 0.12), (r + 0.02, r + 0.04), (r - 0.08, r - 0.06)], R_GOLD if i % 2 else R_LEATHER, [f'neck_{i - 1}'], sides=10)
+    W = [V(q) for q in P['wing']]
+    for a, b, bone in ((W[0], W[1], 'wing1.L'), (W[1], W[2], 'wing2.L')): loft(two, [a.lerp(b, t) for t in (0.08, 0.3, 0.7, 0.95)], [(0.13, 0.13), (0.19, 0.18), (0.16, 0.15), (0.08, 0.08)], R_GOLD, [bone], sides=8)
+    cone(two, W[1], W[1] + V(-0.1, -0.35, 0.3), 0.1, ['wing2.L'], region=R_GOLD, sides=5)
+    for leg, bones in ((P['back_leg'], ('thigh.L', 'shin.L')), (P['front_leg'], ('upperarm.L', 'forearm.L'))):
+        L_ = [V(q) for q in leg]
+        for k, bone in enumerate(bones): q = 0.3 - 0.1 * k; loft(two, [L_[k].lerp(L_[k + 1], t) for t in (0.1, 0.4, 0.85, 1.0)], [(q, q), (q + 0.05, q + 0.05), (q - 0.04, q - 0.04), (q - 0.1, q - 0.1)], R_LEATHER if k else R_GOLD, [bone], sides=8)
+    # Vazruden: a fel orc in the same plate astride the shoulders
+    S = V(P['chest']) + V(0, 0.18, 0.5); B = ['chest']; g_ = 1.4; q = lambda x, y, z: S + V(x * g_, y * g_, z * g_)
+    loft(one, [q(0, 0.4, 0.0), q(0, 0.1, 0.08), q(0, -0.3, 0.0)], [(0.420, 0.168), (0.476, 0.224), (0.336, 0.140)], R_LEATHER, B, sides=8); loft(one, [q(0, 0.05, 0.1), q(0, 0.02, 0.38), q(0, -0.03, 0.66), q(0, -0.03, 0.8)], [(0.238, 0.210), (0.252, 0.210), (0.378, 0.252), (0.168, 0.140)], R_GOLD, B, sides=10, up=(0, -1, 0))
+    loft(one, [q(0, -0.05, 0.78), q(0, -0.09, 0.88), q(0, -0.09, 1.02), q(0, -0.06, 1.1)], [(0.112, 0.112), (0.175, 0.182), (0.161, 0.168), (0.056, 0.070)], R_CLOTH, B, sides=9, up=(0, -1, 0))
+    [cone(one, q(0.05 * s, -0.19, 0.86), q(0.08 * s, -0.25, 0.97), 0.02, B, region=R_HORN, sides=4, n=3) for s in (1, -1)]; [cone(one, q(0, -0.05 + 0.06 * k, 1.09 - 0.02 * k), q(0, 0.02 + 0.09 * k, 1.27 - 0.05 * k), 0.045, B, region=R_LEATHER, sides=4, n=3) for k in range(3)]
+    for s in (1, -1):
+        loft(one, [q(0.14 * s, 0.05, 0.14), q(0.42 * s, -0.12, 0.1), q(0.5 * s, 0.02, -0.28), q(0.5 * s, -0.12, -0.36)], [0.154, 0.161, 0.126, 0.070], R_LEATHER, B, sides=7); loft(one, [q(0.27 * s, -0.02, 0.62), q(0.4 * s, -0.08, 0.4), q(0.22 * s, -0.34, 0.32)], [0.112, 0.105, 0.084], R_GOLD, B, sides=7); loft(one, [q(0.17 * s, -0.02, 0.76), q(0.32 * s, -0.02, 0.76), q(0.46 * s, -0.02, 0.6)], [(0.140, 0.084), (0.238, 0.140), (0.168, 0.084)], R_GOLD, B, sides=8)
+        for a, h in ((0.2, 0.42), (0.32, 0.5), (0.42, 0.34)): cone(one, q(a * s, 0.0, 0.76 - 0.3 * max(0, a - 0.3)), q((a + 0.12) * s, 0.06, 0.76 + h), 0.075, B, region=R_GOLD, sides=5, bend=(0.06 * s, 0, 0), flat=0.6)
+    one.fixed = [{c[0]: 1.0} for c in one.cand]; two.fixed = [{c[0]: 1.0} for c in two.cand]
+    return out + [(one, False, 0), (two, True, 0)]
+
 
 if __name__ == '__main__':
   name = 'Drake' if VARIANT == 'red' else f'Drake_{VARIANT}'
-  build(name, P, PALETTES[VARIANT], A, lambda P: standard_parts(P, F), OUT, opts=dict(plates=34, belly_from=0.42, belly_to=0.84),
+  build(name, P, PALETTES[VARIANT], A, nazan_parts if VARIANT == 'nazan' else lambda P: standard_parts(P, F), OUT, opts=dict(plates=34, belly_from=0.42, belly_to=0.84),
         eye_colour=EYES[VARIANT])

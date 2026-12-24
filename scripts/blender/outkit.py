@@ -81,7 +81,7 @@ class Man:
         for s in (1, -1):
             loc = K.hit(m.htree, m.hp(x * s, -3, z), V((0, 1, 0)))[0]
             if loc: K.ellipsoid(m.bits, loc + V((0, 0.004, 0)), tuple(q * m.hs for q in r), pid, 'head', rot=rot((0, 1, 0), turn * s), seg=10, rings=6, g=1)
-    def tg(m, p, d, L, w, pid, bone='head', part=None, **k): K.tongue(part or m.bits, p, V(d), L, w, pid, bone, **{'sides': 6, 'rings': 6, **k})
+    def tg(m, p, d, L, w, pid, bone='head', part=None, **k): K.tongue(part or m.bits, V(p), V(d), L, w, pid, bone, **{'sides': 6, 'rings': 6, **k})
     def ball(m, c, r, pid, bone, turn=None, g=0.5, seg=12, rings=8, **k): K.ellipsoid(m.bits, V(c), r if isinstance(r, tuple) else (r, r, r), pid, bone, rot=turn, seg=seg, rings=rings, g=g, **k)
 
     # ---- What dresses it ----

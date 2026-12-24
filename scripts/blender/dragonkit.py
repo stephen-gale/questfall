@@ -478,12 +478,22 @@ def paint(maps, PAL, opts):
         col = np.where((reg == R_WOOD)[..., None], c, col)
         c = mx(PAL['steel_d'], PAL['steel'], ss(0.0, 1.0, s)) + (0.3 * ss(0.85, 1.0, round_))[..., None]
         col = np.where((reg == R_STEEL)[..., None], c, col)
+    if 'crack' in PAL:
+        # the Infinite's: lightning lying in cracks over hide and membranes, thin and forked (a ridge of noise, kept only in places)
+        def lump(k, seed):      # smooth noise in space: a few waves, each its own way
+            r = np.random.default_rng(seed); out_ = 0
+            for _ in range(7): d = r.normal(size=3); d /= np.linalg.norm(d); out_ = out_ + np.sin(pos[..., :3] @ (d * k * r.uniform(0.7, 1.5)).astype(np.float32) + r.uniform(0, 6.3))
+            return out_ / 7
+        w = lump(4.2, 11) + 0.35 * lump(11.0, 12); k = (1 - ss(0.0, 0.05, np.abs(w))) * ss(-0.2, 0.08, lump(1.7, 13)) * (is_skin | (reg == R_MEMBRANE) | (reg == R_SPAR))
+        crack_k = np.maximum(k, 0.35 * (1 - ss(0.0, 0.14, np.abs(w))) * ss(-0.15, 0.15, lump(1.7, 13)) * (is_skin | (reg == R_MEMBRANE)))
+    else: crack_k = None
     # -- painted light: tops lit, undersides shaded; occlusion in the creases; a light rim on the upper edges
     light = 0.78 + 0.3 * np.clip(nz, -1, 1)
     light = np.where((reg == R_MEMBRANE), 0.9 + 0.12 * np.abs(nz), light)
     occ = 0.42 + 0.58 * np.clip(aov, 0, 1) ** 1.2
     col = col * (light * occ)[..., None]
     col = col * blotch(H, W, rng, cells=(16, 16), amt=0.05)[..., None]
+    if crack_k is not None: col = mx(col, PAL['crack'], crack_k.astype(np.float32))
     return np.clip(col, 0, 1)
 
 def finish_material(name, col, res, out_dir):

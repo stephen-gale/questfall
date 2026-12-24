@@ -15,7 +15,7 @@ from mathutils import Vector
 import drake
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
-OUT = args[0]
+OUT = args[0]; VARIANT = args[1] if len(args) > 1 else ''      # ('infinite': Aeonus's coat)
 
 P = copy.deepcopy(drake.P)
 # a longer neck (each joint up the neck further from the chest) and the head with it
@@ -59,5 +59,6 @@ PAL = dict(main=rgb(70, 34, 32), light=rgb(120, 54, 42), dark=rgb(26, 14, 14), b
            tooth_d=rgb(200, 180, 130), spike=rgb(244, 140, 54), spike_d=rgb(50, 18, 14), mouth=rgb(150, 40, 10))
 A = dict(size=1.25, wing_spread=0, wing_fold=0.12, wing_sweep=0, run_flap=26, jaw_open=38, bite_flare=18, death_drop=0.6)
 
+if VARIANT == 'infinite': PAL = drake.PALETTES['infinite']
 build('Dragon', P, PAL, A, lambda P: standard_parts(P, F), OUT, opts=dict(plates=34, belly_from=0.42, belly_to=0.86),
       eye_colour=(1.0, 0.35, 0.05))

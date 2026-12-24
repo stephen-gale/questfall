@@ -1,0 +1,438 @@
+# Outland's dungeons, as ../dungeons.txt, but in hundredths of the map's height (150 across, 100 down). `f <map> <dx>,<dy>`:
+# what follows is on that floor, drawn moved on by so much, so that floors one above another lie side by side.
+@ramparts|Hellfire Rampart|Rampart Breach|peaks|blackrock|HellfireRamparts|WoW's Hellfire Ramparts
+camp 78,72
+c 6 77,70 73,67 76,64
+o 80,57,9,8.5 felorc|The Rampart Yard|dg_hfr_barricade
+o 80,46.5,7.5,3.6 felorccaster|The Broken Gallery
+c 6 78,49 79,53
+o 69,56,3.2,7 felorc|The West Parapet
+c 5 70,57 75,57
+c 6 86,51 91,46 97,45
+o 101,44,6,6 felorc|The Spiral Tower
+c 6 104,48 107,45
+r 111,32,12,10,32 warhound|The Warhound Pens|dg_hfr_kennel
+o 117,44,8,9 warhound|The Hound Runs
+o 102,54,10,6 felorc|The Beastmaster's Yard|dg_hfr_warmachine
+c 7 108,52 114,48
+c 6 74,52 66,38 62,30
+o 58,20,10,9.6 felorccaster|Omor's Platform|dg_hfr_felcircle
+c 6 73,61 66,68 61,74
+o 53,82,9,9 felorc|The Herald's Perch|dg_hfr_banner
+boss 53,83
+@bloodfurnace|The Blood Furnaces|Furnace Gate|peaks|blackrock|TheBloodFurnace|WoW's The Blood Furnace
+camp 73,91
+c 5 74,91 84,90
+r 87,87,3.8,4.5 felorccaster|The Furnace Foot
+c 7 87,85 87,62
+r 87,63.5,3.6,3.5 felorc|The Long Stair
+o 87,54,5,3.2 imp|The Stairhead
+c 5 85,54 77,49 73,44
+o 73,40,3.4,4.2 felorc|The Guard Post
+c 4 71,41.5 67,41.5
+r 61.5,41.5,6.6,5.2 moarg|The Maker's Cells|dg_bfu_maker
+c 4 56,41.5 51,43 48,44
+c 5 47,44 45.5,38 45.5,28 47,20
+c 4 48,20 55,21.5
+o 46,32,2.6,6 ganarg|The Bent Passage
+r 61.5,21.5,7,5.2 felorc|The Prison Block|dg_bfu_cells
+c 4 68,21.5 73,21.5
+r 80.5,18.5,10,4.2 deathwatcher|Broggok's Pit|dg_bfu_vats
+r 75.5,23,4.5,4 -|The Spillway
+c 5 87.5,21 86.5,27
+o 86.5,28.8,4,2.8 imp|The Summoning Step
+c 5 89,29 95,34 100,39
+o 101,41,3.6,5 felguard|The Legion Gate
+c 5 101,41 96,41
+o 88,41,9.4,9.4 felorccaster|Keli'dan's Ring|dg_bfu_pit
+boss 88,41
+@shatteredhalls|The Shattered Hall|Shattered Gate|peaks|blackrock|TheShatteredHalls|WoW's The Shattered Halls
+camp 92,93
+c 5 90,91 88,86 88,79 83,77
+r 78.5,77.3,3.8,4.6 felorc|Hall of the Father|dg_shh_statue
+c 4 75,77.3 55,77.3
+o 57.5,77.3,1.8,3 -|The Third Niche
+o 63,77.3,2.6,4.4 felorc|The Second Niche
+o 68,77.3,2.6,4.4 felorc|The First Niche
+r 51.5,77,3.8,4.6 felorccaster|The Acolytes' Hall
+c 4 51.5,73 51.5,66
+o 51.5,61.8,5.4,4.6 felorccaster|Throne of the Damn'd|dg_shh_throne
+c 3 56,61.5 63,62.5
+c 5 66,58.5 66,62 64,66 60,69 55,70
+o 64.5,65,2.8,4.2 jadeooze|The Sewers|dg_shh_sewer
+c 4 51.5,58 51.5,53 47,50.5 44.5,46.5
+r 44.5,41.5,4.6,4 felorc|The Scouts' Room
+c 5 44.5,38 44.5,17
+o 44.5,28,3,8 felorc|Gauntlet of Flames
+l 40.8,23,1.2,1.4
+l 48.2,25,1.2,1.4
+l 40.8,30,1.2,1.4
+l 48.2,31.5,1.2,1.4
+r 44.5,13.7,4.6,3.6 felorc|Porung's Post
+c 4 49,13.5 54,13.5
+r 63,13.5,12,3.6 felorc|The Sparring Hall|dg_shh_ring
+o 56,9,2.8,3.4 felorc|The North Pit
+o 68.5,18.5,2.8,3.4 felorc|The South Pit
+l 56,19.6,2.2,1.4
+l 68.5,7.4,2.2,1.4
+c 5 75,13.5 81,14.5 81,27
+o 81,20,2.8,3.4 warhound|The Hound Walk
+o 80.5,34,8,7.6 ogremage|The Warbringer's Ring|dg_shh_arena
+c 5 87,34 98,34 101.5,37 101.5,49
+o 101.3,40,2.8,4 felorc|The Warchief's Walk
+r 100.5,55,8,7 felorc|Hall of the Blades|dg_shh_blades
+boss 100.5,55
+@slavepens|The Slave Pen|Coilfang Mouth|swamp||TheSlavePens|WoW's The Slave Pens
+camp 36,12
+c 8 34,13 26,16
+o 23,21,6,6 bogstrok|The Dripping Way
+o 16,31,7,8 bogstrok|Bogstrok Shallows
+o 10,41,6,6 broken|The First Pens|dg_spn_cage
+w 21,27,1.6,6
+c 8 9,46 12,52 30,51
+o 34,49,7,6 naga|The Overseers' Turn
+o 45,34,10,9 bogstrok|The Crystal Cave|dg_spn_crystal
+o 44,51,8,5 nagacaster|The Mud Flats
+c 8 38,44 40,36
+w 43,61,7.5,6
+o 43,60,7.5,6.5 bogstrok|The Slave Pool
+c 8 48,42 56,40
+o 56,43,6,8 broken|The Waste Pens|dg_spn_pens
+o 57,54,6,5 naga|The Slavehandlers' Post
+c 7 62,48 72,48
+w 67,50,3.4,9
+w 80,49,3.6,9
+c 6 72,44 72,57
+o 73,27,6,11 nagacaster|Mennu's Pump|dg_spn_pump
+c 5 70,38 73,44
+c 6 63,40 62,22 58,13
+c 6 58,13 73,14 88,13
+o 73,13.5,5,2.8 naga|The Pumping Bridge
+c 6 73,56 73,72
+w 73,63,6,3.6
+o 73,79,13,5.5 naga|The Lower Works|dg_spn_pipes
+c 7 78,49 90,48
+o 86,37,4,9 fenray|Rokmar's Cleft|dg_spn_shells
+o 102,42,10,8 broken|The Far Pens
+w 101,62,9,10
+o 101,61,9.5,10.5 fenray|The Glowing Pool
+c 7 110,46 122,49 133,50
+c 7 133,50 136,56 137,60
+o 137,63,6.5,5 naga|Skar'thas's Watch
+o 127,65,5.5,5 broken|The Last Pens
+c 8 128,68 125,72
+w 122,79,6.4,9
+o 122,79,7.4,10 -|Quagmirran's Pool|dg_spn_quagmire
+boss 122,81
+@underbog|The Underbogs|Fungal Hollow|swamp||TheUnderbog|WoW's The Underbog
+camp 42,71
+c 6 43,71 48,69 48,61 53,58
+o 59,65,7.5,9 underbat|The Bat Roost
+o 70,71,8,6 boglurker|The Lurking Ground|dg_ubg_mushrooms
+o 80,65,6,8 underbat|The Hanging Gardens
+o 80,80,6,6 boglurker|The Shaded Dell
+o 81,92,5.5,5 underbat|The South Grotto
+c 6 84,92 88,88 94,88
+o 103,89,9.4,7 fungalgiant|Hungarfen's Glade|dg_ubg_shroomthrone
+c 5 105,83 105,77
+o 97,72,9,8 underbat|The Island
+o 97,59,11,6 fungalgiant|The Raised Bank|dg_ubg_stump
+c 7 99,68 104,62
+w 88,46,14,8
+w 113,65,5.6,14
+w 90,72,4,9
+c 5 107,57 109,50 111,46
+o 113,44,5,3 naga|The Wrathfin Gate
+c 6 117,44 123,41 122,36
+c 6 111,43 106,38 104,30 104,24
+o 107,38,3.6,6 broken|The Curving Stair|dg_ubg_cistern
+w 117,28,11,12
+o 117,28,11.5,12.5 hydra|Ghazan's Cistern
+c 6 104,24 107,17 118,13 128,13
+c 6 107,17 99,17 94,21
+o 93,21,5,4.4 fenray|The Ray Pools
+c 7 89,25 80,26 70,27
+o 77,26,7,5 sapphirewasp|The Lykul Nests|dg_ubg_hive
+o 62,27,5.5,7 broken|Musel'ik's Rest
+c 7 63,34 64,42
+o 65,46,6,5 fungalgiant|The Bog Lord's Crossing
+c 7 60,45 53,46 48,39 44,34
+o 37,36,5,4 fenray|The Stalker's Brood
+o 37,46,7,6 fenray|The Stalker's Pool|dg_ubg_eggs
+boss 37,46
+@steamvault|The Steam Vault|Vault Gate|swamp|sunk|TheSteamvault|WoW's The Steamvault
+camp 27,34
+c 6 27,33 27,27 41,27.5
+o 50,28,9,11.5 naga|The Condenser Hall|dg_stv_condenser
+o 58,16,9,5.4 naga|The North Works
+o 62,26,7,7 waterelemental|The Steam Pits
+w 78,31,7,8
+o 78,33,9,10 waterelemental|The Main Reservoir
+o 81,13.5,4.8,4.8 nagacaster|Thespia's Font|dg_stv_font
+c 5 81,18 80,23
+o 90,32,6.4,10 naga|The East Gantry
+c 7 72,41 88,46 96,43.5
+c 6 78,46 74,51
+o 73,55,6.4,5 broken|The Dreghood Quarter|dg_stv_boilers
+c 6 72,60 68,64
+o 60,66,8,5 gnome|The Leper Workshop
+w 86,55,2,6
+w 80,65,5,2.6
+w 63,73,8,2.2
+o 53,81,10.5,11 sparkwright|Steamrigger's Shop|dg_stv_workshop
+c 7 57,69 55,74
+o 88,52,5,7 waterelemental|The Outflow
+c 6 86,47 88,52
+c 6 96,43.5 107,43.5
+o 114,44,7.4,6.4 nagacaster|The Distillery|dg_stv_distiller
+o 125,45,6,7 naga|Kalithrash's Hall
+c 6 118,44 124,44
+boss 126,44.5
+@manatombs|The Mana-Tomb|Ravaged Entry|haunted|temple|ManaTombs|WoW's Mana-Tombs
+camp 50,12
+c 6 50,14 50,26 60,28
+o 67,29,9,10.5 ethereal|The Ravaged Crypts|dg_mnt_sarcophagus
+c 5 74,28.5 84,28.5
+r 91,28,8,11.5 etherealcaster|The Smugglers' Crypt|dg_mnt_beacon
+o 91,16,5,4.5 manawyrm|The Leeches' Alcove
+c 5 91,38 91,49
+o 91,54,9,6 etherealcaster|The Crescent Halls
+o 82,61,5,7 manawyrm|The Drained Bier
+c 7 83,66 88,70
+o 91,72,8.5,5.6 voidwraith|Tavarok's Vault|dg_mnt_crystal
+c 5 92,76 92,84.5 72,84.5
+o 80,85,7.4,7 ethereal|The Stalkers' Rotunda|dg_mnt_rotunda
+o 64,84.5,6.6,6.6 etherealcaster|The Binders' Rotunda
+c 5 60,84.5 49,84.5 49,75
+r 49,66.5,7.4,7.5 etherealcaster|The Lower Twilight
+r 49,54,7.4,7.5 manawyrm|Hall of the Twilight|dg_mnt_portal
+boss 49,51
+@auchenai|The Auchenay Crypts|Crypt Stair|haunted|scourge|AuchenaiCrypts|WoW's Auchenai Crypts
+camp 66,79
+c 6 66,79 66,64
+r 66,56,8.4,7.4 auchenaipriest|Halls of the Hereafters|dg_auc_tombs
+r 66,41,8.4,8 auchenai|The Upper Tombs
+c 6 66,34 66,28
+f AuchenaiCrypts1 27,5
+r 39,17,7.6,7 auchenai|The Fallen Stair
+c 5 47,17.6 63,17.6
+o 70,16,8.4,6 auchenai|The Phasing Hall|dg_auc_brazier
+c 7 70,20 70,65
+o 70,29,4.4,3.6 auchenaipriest|The Bridge Head
+o 70,46,3.4,5 auchenai|The Bridge of Souls
+r 70,70,6.4,7.4 deathwatcher|Shirrak's Watch|dg_auc_gate
+c 5 70,77 70,88 82,88
+r 90,87.5,9.4,6.4 brute|Chamber of the Restful|dg_auc_ossuary
+c 5 99,88 111,88 111,78
+r 111,65,8.4,11.5 minion|Crypt of Remembrances|dg_auc_dais
+r 111,51,6.4,5.4 auchenaipriest|Maladar's Rest
+boss 111,51
+@sethekk|The Sethekk Hall|Veil Steps|haunted|temple|SethekkHalls|WoW's Sethekk Halls
+camp 110,42
+c 5 110,41 110.5,27 98,27
+r 88.5,27,8,11 arakkoamage|Veil Sethek|dg_sth_nests
+c 5 89,38 89,45
+o 90,52,8.4,7.6 arakkoa|The Broken Rotunda|dg_sth_idol
+c 5 83,50 73.5,49 73,60
+o 72,67.5,8.4,6.6 arakkoamage|Syth's Circle|dg_sth_circle
+c 5 72.5,73 72.5,82
+r 73,88,7.6,8 windserpent|The Serpent Stair|dg_sth_cage
+f SethekkHalls1 -8,0
+c 5 76,90 66,88 50,88
+r 40,83,7,9 arakkoa|Halls of the Silence|dg_sth_stolen
+c 6 45,77 50,73 49.5,66
+r 48.5,54.5,8.4,10.5 eagle|The Raven's Roost|dg_sth_perch
+c 5 48.5,44 48.5,38
+r 49,27,9.6,10 arakkoa|Halls of the Mourning|dg_sth_throne
+boss 49,26
+@shadowlab|The Shadow Labyrinths|Cabal Gate|haunted|scourge|ShadowLabyrinth|WoW's Shadow Labyrinth
+camp 33,8
+c 5 33,9 33,14
+r 38,21,11,8 pactwarlock|The Acolytes' Vault
+c 5 28,22 23,24 20.5,30 23,37 29,39
+c 5 48,22 55,25 58,31 55,37 49,39
+r 39,40,11.5,8 pactenforcer|The Arcanum|dg_shl_cage
+c 6 39,47 39,54
+o 39,59,18,7.6 pactwarlock|The Refectories|dg_shl_tables
+o 39,71,8,7 felguard|Blackheart's Stage|dg_shl_stage
+c 5 39,77 39,88 51,88
+r 60,88,9.4,6 minion|The Rubble Hall|dg_shl_bonepile
+c 5 69,88 80,88 80,78
+r 80,69,7.4,9.6 minion|Sanctum of the Shadows|dg_shl_portal
+r 80,54,6.6,5.6 imp|Vorpil's Dais
+c 5 80,49 80,38.5 91,38.5
+r 101.5,38.5,12.5,6 shivarra|The Screaming Halls|dg_shl_pillar
+o 121,38.5,9.6,9.4 -|Murmur's Prison|dg_shl_seal
+boss 121,38.5
+@oldhillsbrad|Olde Hillsbrad|Keeper's Cave|plains||CoTHillsbradFoothills|WoW's Old Hillsbrad Foothills
+camp 40,50
+c 9 41,51 46,57 56,57 66,54
+o 44,58,9,6 bear|Hillsbrad Field
+o 57,56,7,6 lioness|The Azurelode Road|dg_ohb_cart
+c 8 54,58 53,72 51,82
+o 51,72,7,8 spiderlurker|The Moss Hollow
+o 53,86,8,5.5 durnholde|Southshores|dg_ohb_docks
+w 53,91,7,3
+c 9 66,54 77,60 90,66 102,70
+o 78,68,9,7 bear|Nethander Rise
+w 74,62,3.6,3
+w 68,68,3.6,3.6
+w 63,76,3,5
+o 86,60,8,6 lioness|The River Road
+o 68,76,8,7 turtle|The Lower River
+c 8 102,70 106,66
+o 111,62,11.4,9.4 durnholde|Durnhold Keep|dg_ohb_keep
+o 106,56,6,5 orc|The Prisoners' Yard|dg_ohb_cells
+o 116,67,6,4.4 durnholde|The Armoury Court|dg_ohb_barrels
+c 9 65,53 62.5,42 62.5,31
+o 60,41,6,9 lioness|The Hillside
+o 61,27,6,6 spiderlurker|The Mill Wood
+w 73,48,3,3.6
+o 73,47,7,6 turtle|The Mill Pond
+c 7 67,49 72,42
+c 8 62,31 71,31
+o 77,32,9,7.4 infinite|Tarren Mills|dg_ohb_mill
+o 79,41,6,5 infinite|The Mill Field|dg_ohb_hourglass
+c 7 77,38 74,44
+boss 77,32
+@blackmorass|The Black Mire|Keeper's Steps|swamp||CoTTheBlackMorass|WoW's The Black Morass
+camp 75,17
+c 10 75,18 74,26 67,30
+o 63,31,10,7 tarantula|The North Isles|dg_bmo_rootarch
+o 46,38,9,7 crocolisk|The Sunken Loop
+o 45,60,9,8 tarantula|The Fallen Rock
+o 66,45,9,7.6 infinite|The First Rift|dg_bmo_rift
+o 84,45,9,8 panther|The Reed Isle
+c 10 72,30 84,34 92,34
+o 103,41,10,8 tarantula|The Eastern Isle|dg_bmo_trees
+o 66,60,9,7.4 infinite|The Second Rift|dg_bmo_rift
+o 87,62,10,7 infinite|The Third Rift|dg_bmo_rift
+o 104,63,8,6.4 crocolisk|The Far Banks
+o 47,75,9,5.6 crocolisk|The Lily Water
+c 10 92,46 98,54 104,60
+c 10 46,44 45,54
+c 9 52,40 60,40
+c 9 53,62 60,64
+c 9 72,50 78,56
+c 9 66,51 66,55
+c 9 74,60 80,62
+c 9 76,45 73,45
+c 9 48,66 48,72
+c 10 54,76 64,74
+o 72,75,10,6.6 infinite|The Dark Portals|dg_bmo_portal
+c 10 84,68 78,73
+w 56,36,2.8,4
+w 74,35,5,2.4
+w 57,50,3.6,5
+w 38,50,3.4,8
+w 74,52,3,4.4
+w 90,42,3,6
+w 92,56,5,3
+w 74,66,5,2.4
+w 57,68,3.4,3
+w 96,70,5,2.4
+w 44,70,6,2.4
+boss 72,75
+@mechanar|The Mechanarr|Gate of Gears|canyons|titan|TheMechanar|WoW's The Mechanar
+camp 74,88
+c 8 74,87 74,72
+c 6 66,69.5 82,69.5
+c 5 62,70 61,62
+c 5 86,70 87,62
+r 61,58,9,6.6 bloodelf|The West Forge|dg_mec_anvil
+r 87,58,9,6.6 tempestgolem|The East Forge|dg_mec_cradle
+c 6 57,53 57,36
+c 6 91,53 91,36
+r 64,30,9.6,7 ganarg|The Gear Works|dg_mec_gears
+r 84,30,9.6,7 moarg|The Loading Floor|dg_mec_crates
+r 74,42,8,6.4 ganarg|The Assembly Pits|dg_mec_vat
+c 5 74,33 74,40
+f TheMechanar1 72,0
+c 5 20,28 45,28 58,26
+r 71,25,13,6.4 bloodelfcaster|Sepethrea's Study|dg_mec_orrery
+c 6 79,30 79,46 75,56 68,60 48,61
+o 77,50,4,4 bloodelf|The Long Gantry
+o 40,61,8,7.6 tempestgolem|The Calculator's Bridge|dg_mec_console
+boss 40,61
+@botanica|The Botanicum|Glasshouse Door|canyons|elven|TheBotanica|WoW's The Botanica
+camp 135,39
+c 6 134,40 127,47
+o 124,49,6.4,6 bloodelf|The Glass Porch
+c 5 119,49 100,49
+o 107,49,3,3 bloodelf|The Potting Walk
+r 92.5,49,7,6 tempestgolem|The Peacekeepers' Court|dg_bot_fountain
+c 5 86,49 79,49
+o 71,49,9.4,9.4 dragonhawk|The Falconry|dg_bot_perch
+c 5 71,41 71,33
+r 71,28,5.4,4.6 bloodelf|Sarannas's Post
+c 5 71,24 71.5,18 63,15.5
+r 51,15.5,12.5,5.4 frayer|The Seed Hall|dg_bot_pods
+c 5 40,15.5 31,17 30,23
+r 31,28,5.4,4.6 frayer|The Nursery Stair
+c 5 30.5,32 30.5,42
+o 29,49.5,7.4,8.4 satyr|The Nethervine Bower|dg_bot_vines
+o 16,48,8.4,10 satyr|Thorngrinn's Bed|dg_bot_flower
+c 6 14,56 19,66 23,74
+o 27,77.5,8,5.6 bloodelfcaster|The Splicing Room|dg_bot_tanks
+c 5 34,80 44,82
+o 51,82.5,8.6,6.6 proteanhorror|Laj's Basin|dg_bot_mutation
+c 5 51,76 51,53
+o 51,39,9.6,15 frayer|The Arboretum|dg_bot_tree
+boss 51,37
+@arcatraz|The Arcatraxx|Prison Lock|canyons|titan|TheArcatraz|WoW's The Arcatraz
+f TheArcatraz 40,6
+camp 62,91
+c 5 62,90 62,76
+o 62,66,8.4,9 proteanhorror|The Butcher's Block|dg_arc_stand
+c 5 62,57 62,45
+o 61,39,6.4,6 bloodelf|The Warders' Turn
+c 5 67,39 87,39
+r 93,31,8,10 proteanhorror|Stasis Block Trione|dg_arc_cells
+c 4 100,38 104.5,32 102,25
+o 101,28,3.4,4 deathwatcher|The Watchers' Curl
+c 5 86,28 48,28
+f TheArcatraz1 0,0
+o 77,33.5,12.5,9 voidwraith|The Containment Hall|dg_arc_field
+c 5 64,29.5 50,29
+o 43,29,6.6,7 eredar|The Soul-Eaters' Turn
+c 5 43,36 43,52
+o 43,41,5,3.6 tempestgolem|The Sentinels' Lock
+r 43,57,5.6,6 felguard|The Devastators' Post
+o 42.5,70,8.4,8 shivarra|Stasis Block Maximum|dg_arc_dais
+r 30,79,7,5.4,-28 satyr|The Scryer's Cell
+r 55,79,7,5.4,28 shivarra|The Doomsayer's Cell
+f TheArcatraz2 0,-46
+c 5 43,69 43,52
+r 43,58,6,8 succubus|The Empty Cells|dg_arc_pods
+c 5 43,51 43,38
+o 43,31,6.4,8 ethereal|The Third Turn
+c 5 49,29.5 66,29.5
+o 70,30,5.4,8 etherealcaster|The Lock Chamber
+r 84,30,11,7.4 doomguard|The Containment Heart|dg_arc_core
+boss 87,30
+@magisters|The Magisters' Terraces|Terrace Gate|plains|elven|MagistersTerrace1|WoW's Magisters' Terrace
+f MagistersTerrace1 0,0
+camp 63,92
+c 5 63,90 63,66
+o 63,85,5,2.6 bloodelf|The Terrace Door
+o 63,56,6.6,6 bloodelfcaster|The Observing Balcony|dg_mgt_orrery
+c 5 63,50 63,30
+o 63,42,3.6,3.6 bloodelf|The Upper Walk
+r 63,27.5,8.4,3.6 wretched|The Assembly Chambers|dg_mgt_crystal
+o 63,20.5,6,5 wretched|Selin's Font
+c 5 69,19.5 84,20 84.5,27.5 92,27.5
+r 106,27,13.6,4.6 manawyrm|Halls of the Theory|dg_mgt_books
+r 125,26.5,6.4,5.6 -|The Vexed Vault|dg_mgt_prism
+o 135,27,6,8 bloodelfcaster|The Solar Vigils
+c 5 125,31 125,92
+f MagistersTerrace 0,65
+r 125,36,3.2,11 tempestgolem|The Lower Library
+c 5 125,48 125,56 114,56
+o 100,56,11,8.6 bloodelf|The Sunblade Court|dg_mgt_fountain
+c 5 89,56 80,56
+r 64,56,15,8.4 bloodelfcaster|Observation Ground|dg_mgt_garden
+o 74,51,5,5 succubus|The Tormentors' Lawn
+o 52,56,6,7 dragonhawk|Delrissa's Garden
+c 5 49,56 40,51 21,50
+o 13,50,8.6,8.6 bloodelfcaster|The Grand Magister's Asylum|dg_mgt_throne
+boss 12,50

@@ -48,6 +48,15 @@ BLACK = ['060608', '24242c', '6c6c78']
 
 # name: (the mob whose atlas, [(texels, ramp, brightness gain)])
 COATS = {
+    # Outland's dungeons. Quagmirran: the bog lord in moss and mud, no violet; the Black Stalker: a strider gone black and lime.
+    'quagmirran': ('fungalgiant', [
+        (dict(hue=(265, 340), sat=(.12, 1)), ['14180c', '4a5226', '8c8f4c', 'c8c98c'], 1.1),
+        (dict(hue=(200, 264), sat=(.1, 1)), ['141c1c', '48605a', '86a091', 'c2d2b8'], 1),
+        (dict(hue=(150, 199), sat=(.1, .75)), ['10160e', '34442c', '5c6e46', '8c9c6a'], 1.1)]),
+    'blackstalker': ('marshstrider', [
+        (dict(hue=(150, 200), sat=(.2, 1), val=(0, .62)), ['08080c', '22242c', '4c5058'], 1.1),
+        (dict(hue=(150, 200), sat=(.2, 1), val=(.62, 1)), ['3a5a14', '86b428', 'c8f060'], .95),
+        (dict(hue=(330, 30), sat=(.2, 1)), ['4a0a50', 'b030c0', 'f090ff'], 1.2)]),
     # Stitches: the abomination in raw pink flesh, no plague green.
     'stitches': ('abomination', [
         (dict(hue=(75, 160), sat=(.45, 1)), ['3a0a10', '8a2430', 'c04a54'], .9),

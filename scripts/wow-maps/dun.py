@@ -1,23 +1,27 @@
-from paths import W,HERE
+from paths import W,HERE,SET,TAB
 """The dungeons, from our own plans of them (dungeons.txt, in % of the Atlas map) -> zones/<key>.json in the same shape as the outdoor ones."""
 from build2 import *
 from draw import *
 SUB={'druidx':'nightelfdruid','dragonx':'drake'}
 def loadd():
-    out={};k=None
-    for l in open(HERE+'dungeons.txt'):
+    out={};k=None;sh=(0,0)
+    mv=lambda t:tuple(v+(sh[i] if i<2 else 0) for i,v in enumerate(map(float,t.split(','))))
+    for l in open(TAB+'dungeons.txt'):
         l=l.rstrip('\n')
-        if not l:continue
+        if not l or l[0]=='#':continue
         if l[0]=='@':
-            k,n,s,look,style,img,src=l[1:].split('|');out[k]=dict(key=k,name=n,sett=s,look=look,style=style,img=img,src=src,rooms=[],cor=[],lava=[],water=[]);continue
+            k,n,s,look,style,img,src=l[1:].split('|');out[k]=dict(key=k,name=n,sett=s,look=look,style=style,img=img,src=src,rooms=[],cor=[],lava=[],water=[],floors=[(img,(0,0))]);sh=(0,0);continue
         t=l.split(' ',2);D_=out[k]
-        if t[0]=='camp':D_['camp']=tuple(map(float,t[1].split(',')))
-        elif t[0]=='boss':D_['boss']=tuple(map(float,t[1].split(',')))
-        elif t[0]=='c':D_['cor'].append((float(t[1]),[tuple(map(float,p.split(','))) for p in t[2].split()]))
-        elif t[0] in'lw':D_['lava' if t[0]=='l' else 'water'].append(tuple(map(float,t[1].split(','))))
+        if t[0]=='f': # (another floor's map, moved on by so much)
+            sh=mv0=tuple(map(float,t[2].split(',')));D_['floors']=[f for f in D_['floors'] if f[0]!=t[1]]+[(t[1],mv0)];continue
+        if t[0]=='camp':D_['camp']=mv(t[1])
+        elif t[0]=='boss':D_['boss']=mv(t[1])
+        elif t[0]=='c':D_['cor'].append((float(t[1]),[mv(p) for p in t[2].split()]))
+        elif t[0] in'lw':D_['lava' if t[0]=='l' else 'water'].append(mv(t[1]))
         else:
-            p=t[2].split('|');D_['rooms'].append(dict(sh=t[0],at=tuple(map(float,t[1].split(','))),mob=SUB.get(p[0],p[0]),name=p[1],mark=p[2] if len(p)>2 else '-'))
+            p=t[2].split('|');D_['rooms'].append(dict(sh=t[0],at=mv(t[1]),mob=SUB.get(p[0],p[0]),name=p[1],mark=p[2] if len(p)>2 else '-'))
     return out
+MR=defaultdict(lambda:5,MR) # (a set piece not built yet)
 DUN=loadd()
 OPEND=6600
 def geom(d):
@@ -125,12 +129,21 @@ def builddun(k):
     g=np.full((H,W),'#');g[ok]='.';g[water]='~';g[lava&~ok]='l'
     o=dict(key=k,w=W,h=H,look=d['look'],hall=d['style'].lstrip('~'),dungeon=1,rows=[''.join(r_) for r_ in g],settle=[round(sx,1),round(sy,1)],marks=[dict(name=n,kind=mk,x=round(x,1),y=round(y,1)) for n,mk,x,y in M],exits=[],lair=lair,pockets=PK,chests=CH,open=int(ok.sum()),name=d['name'],sett=d['sett'],S=S,g0=[geom(d)[0],geom(d)[1]])
     json.dump(o,open(OUTD+k+'.json','w'),default=float);return o
+def floors(d,f):
+    """Its floors' maps (W/dun/m_<map>.jpg, 150 across by 100 down) side by side as the plan has them, moved to start at 0,0."""
+    x0,y0,x1,y1=geom(d);x0-=8;y0-=8;x1+=8;y1+=8;im=Image.new('RGB',(int((x1-x0)*f),int((y1-y0)*f)),(70,50,28))
+    for n,(dx,dy) in d['floors']:
+        m=Image.open(W+'dun/m_%s.jpg'%n).convert('RGB').resize((int(150*f),int(100*f)),Image.LANCZOS);a=np.array(m.convert('L').resize((150,100)),float)
+        im.paste(m,(int((dx-x0)*f),int((dy-y0)*f)))
+    d['o']=(x0,y0);return im
 def annd(k):
     d=DUN[k];o=builddun(k);s=2.6
-    im=Image.open(W+'maps/dungeons/%s.png'%d['img']).convert('RGB').resize((int(512*s),int(512*s)),Image.LANCZOS);im=Image.blend(im,Image.new('RGB',im.size),.18);dr=ImageDraw.Draw(im,'RGBA')
-    f=512*s/100
-    for w,c in d['cor']:dr.line([(p[0]*f,p[1]*f) for p in c],fill=ICOL['road']+(190,),width=3)
-    px=lambda x:((x-14)/o['S']+o['g0'][0])*f;py=lambda y:((y-14)/o['S']+o['g0'][1])*f
+    if SET:im=floors(d,512*s/100)
+    else:im=Image.open(W+'maps/dungeons/%s.png'%d['img']).convert('RGB').resize((int(512*s),int(512*s)),Image.LANCZOS)
+    im=Image.blend(im,Image.new('RGB',im.size),.18);dr=ImageDraw.Draw(im,'RGBA')
+    f=512*s/100;ox,oy=d.get('o',(0,0))
+    for w,c in d['cor']:dr.line([((p[0]-ox)*f,(p[1]-oy)*f) for p in c],fill=ICOL['road']+(190,),width=3)
+    px=lambda x:((x-14)/o['S']+o['g0'][0]-ox)*f;py=lambda y:((y-14)/o['S']+o['g0'][1]-oy)*f
     notes(im,o,px,py,1.25);im=strip(im,1.3);legend(im,o,1.3,'from '+d['src'])
     im.save(A1+'d_'+k+'.jpg',quality=88);redrawn(o,dun=bool(d['style'].lstrip('~'))).save(A2+'d_'+k+'.jpg',quality=85)
     print(k,o['w'],o['h'],'open',o['open'],'S %.2f'%o['S'],'pock',len(o['pockets']),'marks',sum(m['kind']!='-' for m in o['marks']),'chests',len(o['chests']))

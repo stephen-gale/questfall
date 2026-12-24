@@ -74,8 +74,9 @@ def arakkoa(mage):
     m.paint(FORM, paint, glow=[EYE, GLOW])
 
 
-def ethereal(mage):
-    m = Man(KK, OUT, 'Ethereal', leg=1.85, sh=0.26, arm=1.15, w=0.8, ak=0.68, lk=0.66, hk=0.8, fk=0.85, waist=0.8, fingers=4, bend={'spine': 4, 'chest': 8, 'head': -8})
+def ethereal(mage, prince=False):
+    # (prince: Nexus-Prince Shaffar, broader, white light in bleached wraps, one great scrolled mantle over the left shoulder, an axe)
+    m = Man(KK, OUT, 'Ethereal', leg=2.35 if prince else 1.85, sh=0.26, arm=1.15, w=0.92 if prince else 0.8, ak=0.8 if prince else 0.68, lk=0.68 if prince else 0.66, hk=0.8, fk=0.85, waist=0.8, fingers=4, bend={'spine': 4, 'chest': 8, 'head': -8})
     def sculpt(hb): hb(0, 0.0, 0.04, 0.15, 0.95, 1.1, 1.15); hb(0, -0.05, -0.07, 0.11)
     m.head((0, -0.03, 0.17), sculpt, 1.0); hp, tg = m.hp, m.tg
     # the wrappings: bands round trunk, limbs and head, the light showing between
@@ -85,8 +86,12 @@ def ethereal(mage):
         m.cuff(f'lowerarm.{x}', 0.42, 0.98, 0.03, 0.045, METAL); m.cuff(f'lowerleg.{x}', 0.45, 0.98, 0.03, 0.02, METAL)
         cc, d, r = m.on(f'lowerarm.{x}', 0.5); tg(cc + V((0, 0.03, r + 0.02)), (0.2 * s, 0.3, 1), 0.16, 0.04, METAL, f'lowerarm.{x}', flat=0.5)
         m.ball(bh(f'lowerleg.{x}') + V((0, -0.11, 0)), (0.075, 0.05, 0.1), METAL, f'lowerleg.{x}', g=0.9)
-        for i, (ox, oz, q) in enumerate(((0.02, 0.05, 1.0), (0.12, 0.015, 0.85))): m.shell(s, x, (ox, 0, oz), (0.17 * q, 0.2 * q, 0.1 * q), METAL, 0.3 + 0.35 * i, 0.65 - 0.2 * i)
-        for k in (-1, 0, 1): tg(bh(f'upperarm.{x}') + V((0.05 * s, 0.09 * k, 0.16)), (0.8 * s, 0.4 * k, 0.8), 0.24, 0.055, METAL, f'upperarm.{x}', flat=0.5, bend=V((0, 0, 1)), bendk=0.6)
+        if prince:
+            q_ = 1.12 if s > 0 else 0.8; tg(bh(f'lowerleg.{x}') + V((0.03 * s, -0.12, -0.02)), (0.25 * s, -0.25, 1), 0.3, 0.075, METAL, f'lowerleg.{x}', flat=0.4)
+            for i, (ox, oz) in enumerate(((0.0, 0.07), (0.12, 0.02), (0.2, -0.08))[:3 if s > 0 else 2]): m.shell(s, x, (ox, 0, oz), (0.2 * q_, 0.23 * q_, 0.11 * q_), METAL, 0.25 + 0.3 * i, 0.6)
+            if s > 0: tg(bh(f'upperarm.{x}') + V((0.2, 0, 0.08)), (1, 0, 0.35), 0.42, 0.13, METAL, f'upperarm.{x}', flat=0.4, bend=V((0, 0, 1)), bendk=0.5)
+        for i, (ox, oz, q) in enumerate(() if prince else ((0.02, 0.05, 1.0), (0.12, 0.015, 0.85))): m.shell(s, x, (ox, 0, oz), (0.17 * q, 0.2 * q, 0.1 * q), METAL, 0.3 + 0.35 * i, 0.65 - 0.2 * i)
+        for k in () if prince else (-1, 0, 1): tg(bh(f'upperarm.{x}') + V((0.05 * s, 0.09 * k, 0.16)), (0.8 * s, 0.4 * k, 0.8), 0.24, 0.055, METAL, f'upperarm.{x}', flat=0.5, bend=V((0, 0, 1)), bendk=0.6)
         for k in range(3): tg(bt(f'upperarm.{x}') + V((0, 0.05, -0.02)), (0.2 * s * k, 0.4, -1), 0.26 + 0.05 * k, 0.03, CLOTH, f'upperarm.{x}', flat=0.3, rings=5, bend=V((0, 0.6, -0.4)), bendk=0.8)      # loose ends
     for i in range(6): m.band(m.SP.z - 0.02 + 0.095 * i, 0.066, CLOTH, 'spine' if i < 3 else 'chest', tilt=0.05 * (-1) ** i, th=0.018)
     for i, (z, r) in enumerate(((0.1, 0.168), (0.0, 0.172))): K.lathe(m.bits, hp(0, 0.0, z), V((0.12 * (-1) ** i, 0.2, 1)), [(0, r - 0.02), (0, r), (0.05, r), (0.05, r - 0.02), (0, r - 0.02)], CLOTH, 'head', sides=14, wob=lambda a, t: 1.04)
@@ -94,13 +99,15 @@ def ethereal(mage):
     # the high collar standing round the head
     n = 9
     for k in range(n):
-        a = -2.35 + 4.7 * k / (n - 1) + math.pi; q = V((math.sin(a), -math.cos(a), 0)); tg(m.HD + V((q.x * 0.19, q.y * 0.17 + 0.02, -0.02)), (q.x * 0.55, q.y * 0.45, 1), 0.3 + 0.06 * abs(math.cos(a / 2)), 0.085, METAL, 'chest', flat=0.35, rings=5, bend=V((-q.x, -q.y, 0.6)), bendk=0.4, profile=lambda t: 1 - t ** 3)
+        a = -2.35 + 4.7 * k / (n - 1) + math.pi; q = V((math.sin(a), -math.cos(a), 0)); tg(m.HD + V((q.x * 0.19, q.y * 0.17 + 0.02, -0.02)), (q.x * 0.55, q.y * 0.45, 1), (0.17 if prince else 0.3) + 0.06 * abs(math.cos(a / 2)), 0.085, METAL, 'chest', flat=0.35, rings=5, bend=V((-q.x, -q.y, 0.6)), bendk=0.4, profile=lambda t: 1 - t ** 3)
     m.belt(0.12, 0.09, METAL); f = m.front(0, m.HP.z + 0.12); f = f or m.HP; m.ball(f + V((0, -0.05, 0)), (0.06, 0.03, 0.06), GLOW, 'hips', g=1)
     if mage: m.skirt(m.HP.z + 0.12, 0.06, 0.23, 0.42, FUR, wave=0.03)
     else:
-        N.panel(m.bits, [f + V((0, -0.035, -0.02)), f + V((0, -0.08, -0.2)), f + V((0, -0.06, -0.42)), f + V((0, -0.05, -0.62))], 0.12, 0.012, FUR, 'hips', taper=0.35)
+        N.panel(m.bits, [f + V((0, -0.035, -0.02)), f + V((0, -0.08, -0.2)), f + V((0, -0.06, -0.42)), f + V((0, -0.05, -0.85 if prince else -0.62))], 0.14 if prince else 0.12, 0.012, FUR, 'hips', taper=0.35)
         bk = K.hit(m.btree, V((0, 3, m.HP.z + 0.1)), V((0, -1, 0)))[0] or V((0, 0.2, m.HP.z)); N.panel(m.bits, [bk + V((0, 0.03, 0)), bk + V((0, 0.09, -0.24)), bk + V((0, 0.07, -0.5))], 0.13, 0.012, FUR, 'hips', taper=0.3)
-    if mage:
+    if prince:       # his axe, two-bladed and scrolled, on a bound haft
+        hl = m.staff(-0.25, 0.75, 0.024, LEATHER); m.blade(hl, [(-0.05, 0.05, 0.5), (0.03, 0.2, 0.56), (0.05, 0.27, 0.68), (0.03, 0.2, 0.8), (-0.05, 0.05, 0.84)], METAL); m.blade(hl, [(-0.05, 0.05, 0.54), (-0.15, -0.03, 0.6), (-0.2, -0.05, 0.68), (-0.15, -0.03, 0.76), (-0.05, 0.05, 0.8)], METAL); m.blade(hl, [(-0.04, 0.04, 0.82), (-0.03, 0.03, 0.9), (0, 0, 1.0)], METAL)
+    elif mage:
         hl = m.staff(-0.85, 0.95, 0.024, LEATHER, wob=0.004); d = hl(0, 1, 0) - hl(0, 0, 0)
         for k in range(4): a = math.tau * k / 4; tg(hl(0.02 * math.cos(a), 0.9, 0.02 * math.sin(a)), d * 0.7 + (hl(math.cos(a), 0, math.sin(a)) - hl(0, 0, 0)) * 0.8, 0.3, 0.036, METAL, 'hand.r', bend=d, bendk=1.8)
         m.ball(hl(0, 1.1, 0), 0.085, GLOW, 'hand.r', g=1)
@@ -109,10 +116,13 @@ def ethereal(mage):
         for s, x in SIDES:
             hl = m.staff(-0.1, 0.1, 0.024, LEATHER, x); m.blade(hl, [(-0.03, 0.05, 0.1), (-0.06, 0.09, 0.2), (-0.02, 0.15, 0.36), (0.08, 0.2, 0.5), (0.22, 0.23, 0.6)], GLOW, x); m.blade(hl, [(-0.03, 0.05, -0.1), (-0.05, 0.08, -0.18), (0.0, 0.1, -0.28), (0.09, 0.1, -0.36)], GLOW, x)
     wrap, pl = ((rgb(20, 26, 48), rgb(64, 78, 112), rgb(118, 136, 168)), (rgb(26, 34, 66), rgb(108, 134, 176))) if not mage else ((rgb(34, 22, 34), rgb(92, 70, 88), rgb(148, 122, 136)), (rgb(56, 12, 22), rgb(158, 44, 54)))
+    if prince: wrap, pl = (rgb(60, 84, 92), rgb(150, 178, 182), rgb(222, 236, 232)), (rgb(110, 132, 122), rgb(240, 250, 244))
     def paint(b):
         light = mix(rgb(84, 34, 190), rgb(200, 150, 255), ss(0.2, 0.75, b.noise(5.0)) * 0.7 + 0.3 * ss(-0.5, 0.8, b.up)) if not mage else mix(rgb(24, 80, 200), rgb(140, 210, 255), ss(0.2, 0.75, b.noise(5.0)) * 0.7 + 0.3 * ss(-0.5, 0.8, b.up))
-        cl = b.hide(*wrap, 9.0) * (0.85 + 0.2 * b.strands(14.0, 5, (0.2, 0.2, 1), 40)) * b.occ; plate = b.metal(*pl); plate = mix(plate, rgb(214, 180, 104), ss(0.86, 0.96, b.g) * 0.7)
+        if prince: light = mix(rgb(60, 176, 214), rgb(214, 250, 255), ss(0.2, 0.75, b.noise(5.0)) * 0.7 + 0.3 * ss(-0.5, 0.8, b.up))
+        cl = b.hide(*wrap, 9.0) * (0.85 + 0.2 * b.strands(14.0, 5, (0.2, 0.2, 1), 40)) * b.occ; plate = b.metal(*pl); plate = mix(plate, rgb(214, 180, 104), ss(0.86, 0.96, b.g) * 0.7) if not prince else mix(plate, rgb(112, 124, 96) * b.occ, ss(0.35, 0.55, np.sin(b.noise(4.0, 2, 4) * 34)) * 0.7)
         kilt = b.hide(rgb(48, 16, 66), rgb(118, 48, 140), rgb(176, 96, 190), 7.0) * b.occ if not mage else b.hide(rgb(24, 16, 22), rgb(70, 52, 66), rgb(118, 92, 104), 7.0) * b.occ; kilt = mix(kilt, rgb(206, 166, 90), ss(0.035, 0.02, np.abs(b.g - 0.08)))
+        if prince: kilt = b.hide(rgb(30, 60, 66), rgb(86, 132, 136), rgb(150, 190, 188), 7.0) * b.occ
         fire = mix(rgb(255, 120, 40), rgb(255, 230, 150), b.g) if not mage else mix(rgb(80, 180, 255), rgb(220, 250, 255), b.g)
         return b.layer(light, ((CLOTH, cl), (METAL, plate), (FUR, kilt), (LEATHER, b.metal(rgb(40, 34, 50), rgb(120, 112, 136))), (GLOW, fire * one(b))))
     m.paint(FORM, paint, glow=[1, LEGS, HEAD, GLOW], strength=0.55)
@@ -206,5 +216,5 @@ def ganarg():
     m.paint(FORM, paint, glow=[EYE, GLOW])
 
 
-FORMS = {'arakkoa': lambda: arakkoa(False), 'arakkoamage': lambda: arakkoa(True), 'ethereal': lambda: ethereal(False), 'etherealcaster': lambda: ethereal(True), 'broken': lambda: broken(False), 'brokenseer': lambda: broken(True), 'ganarg': ganarg}
+FORMS = {'arakkoa': lambda: arakkoa(False), 'arakkoamage': lambda: arakkoa(True), 'shaffar': lambda: ethereal(False, True), 'ethereal': lambda: ethereal(False), 'etherealcaster': lambda: ethereal(True), 'broken': lambda: broken(False), 'brokenseer': lambda: broken(True), 'ganarg': ganarg}
 if __name__ == '__main__': FORMS[FORM]()

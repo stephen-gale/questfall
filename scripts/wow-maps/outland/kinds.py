@@ -46,7 +46,7 @@ def kind(n,c):
             return k
     return None
 # How they stand in till they're built: a kind of ours that isn't in the game yet falls to the nearest that is.
-UNTIL=dict(dragonhawk='windroc')
+UNTIL=dict(warhound='worg',bogstrok='makrura',fenray='netherray',underbat='bat',boglurker='bogbeast',auchenai='broken',auchenaipriest='brokenseer',tempestgolem='colossus',frayer='lasher',proteanhorror='ooze',deathwatcher='voidwraith',shivarra='succubus',doomguard='felguard',wretched='bloodelf',infinite='dragonspawn',durnholde='crusader') # (stand-ins till each is built)
 EXTRA={}
 WOW=dict(hellfire='Hellfire Peninsula',zangarmarsh='Zangarmarsh',terokkar='Terokkar Forest',nagrand='Nagrand',bladesedge="Blade's Edge Mountains",netherstorm='Netherstorm',shadowmoon='Shadowmoon Valley')
 # What each zone is known for, placed first: the spawn tables' crowds would else push out the thinly spread beasts.
@@ -57,4 +57,7 @@ ICON=dict(hellfire=['felorc','felorccaster','helboar','ravager','felguard','void
 # Where each guardian waits (map %): the reaver's round, the bog, Skettis's lake, the ogres' hill, Gruul's sons' valley, Manaforge Ultris's heights, the Black Temple's gate.
 LAIR=dict(hellfire=(62,36),zangarmarsh=(84,42),terokkar=(74,84),nagrand=(33,22),bladesedge=(62,20),netherstorm=(70,46),shadowmoon=(66,42))
 # Where each zone lies in the world (WORLD_AT's scale, src/engine/maps/index.ts): through the Dark Portal, east of the old continents.
-AT=dict(hellfire=(13,2),zangarmarsh=(11.8,1.8),terokkar=(12.2,3),nagrand=(11.2,3),bladesedge=(11.8,.7),netherstorm=(13,.3),shadowmoon=(13.3,3.4))
+AT=dict(hellfire=(13,2),zangarmarsh=(11.8,1.8),terokkar=(12.2,3),nagrand=(11.2,3),bladesedge=(11.8,.7),netherstorm=(13,.3),shadowmoon=(13.3,3.4),
+  # its dungeons (dungeons.txt), each by its way in
+  ramparts=(12.9,2),bloodfurnace=(13,2),shatteredhalls=(13,1.9),slavepens=(11.8,1.7),underbog=(11.9,1.7),steamvault=(11.8,1.6),manatombs=(12.2,3.3),auchenai=(12.1,3.4),sethekk=(12.3,3.4),shadowlab=(12.2,3.5),mechanar=(13.3,.4),botanica=(13.4,.3),arcatraz=(13.4,.5),
+  oldhillsbrad=(8.4,9.1),blackmorass=(8.5,9.2),magisters=(9.6,.2))

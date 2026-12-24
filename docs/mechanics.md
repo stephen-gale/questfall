@@ -3155,7 +3155,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Shoveltusk Stag | 260 | 16 | 0.95 s | 5 | The fjord's moose, as WoW's Shoveltusks: black and shaggy with pale hindquarters, a mask of bleached bone rising into broad antlers, two shovel-ended tusks. Leave you be until attacked; a toss of the head, 2.3 m |
 | Ironrune Guard | 280 | 17 | 1.1 s | 5 | The iron dwarves, as WoW's: broad as a door in black runed plate, iron-grey skin, a great silver beard. A hammer blow, 1.4 m |
 | Ironrune Stormcaller | 150 | 16 | 1.05 s | 4 | The iron dwarves' casters: the same broad iron body, brown-bearded, lightning in its fist. Keep about 9 m away and hurl lightning. Hitting them interrupts the cast |
-| Drakkar Warrior | 170 | 14 | 0.9 s | 4 | Zul'Drakk's ice trolls, as WoW's Drakkari: hulking and stooped, long heavy arms, vivid blue skin, a blue crest, tusks, bronze-banded armour and a two-handed axe. A chop, 2.3 m
+| Drakkar Warrior | 170 | 14 | 0.9 s | 4 | Zul'Drakk's ice trolls, as WoW's Drakkari: hulking and stooped, long heavy arms, vivid blue skin, a blue crest, tusks, purple and teal armour, a spiked mace and a shield. A chop, 2.3 m
 | Drakkar Oracle | 135 | 15 | 1.05 s | 4 | Zul'Drakk's troll seers: the Drakkari's hulking stoop in a pale robe, an orange crest, bronze bands. Keep about 9 m away and throw frost. Hitting them interrupts the cast |
 | Snowdrift Jormungr | 260 | 17 | 1 s | 5 | The snowfields' burrowing worms, as WoW's jormungar: an orange ribbed belly under violet plates, spines down the back, pale tusks round the maw. A lunge, 2.5 m
 | Sapphire Hive Wasp | 110 | 10 | 0.7 s | 3 | The basin's Sapphire Hive: the desert's Stinger in deep blue and violet, bigger, always on the wing. A quick sting, 1.8 m |
