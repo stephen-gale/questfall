@@ -370,10 +370,7 @@ COATS = {
         (dict(hue=(195, 260), sat=(0, .4), val=(.4, 1)), ['4c241c', 'a4684c', 'd09c78', 'ecc8a4'], 1),
         (dict(hue=(150, 260), sat=(.1, 1)), ['1a1006', '5c4014', '9c7228', 'd8b060'], 1.2)]),
     # The Black Knight: black plate, red-lit.
-    'blackknight': ('gravewarden', [
-        (dict(hue=(255, 300), sat=(.2, 1)), ['08080c', '1e1e28', '3a3a48', '5c5c6c'], 1.3),
-        (dict(hue=(80, 160)), ['16161c', '484854', '84848c'], .8),
-        (dict(hue=(20, 60), sat=(.5, 1), val=(.5, 1)), ['5c0404', 'd81808', 'ff6030'], 1)]),
+    'blackknight': ('trialknight', [(dict(hue=(345, 40), sat=(.6, 1), val=(.3, 1)), ['180404', '6c1010', 'b82c20', 'ff8060'], 1), (dict(sat=(0, .55)), ['08080c', '1e1e28', '3a3a48', '74748a'], 1.2)]),
     # Archavon: slate and frost-blue stone, no moss.
     'archavon': ('stonewatcher', []),  # (his own body, as in the Vault)
     # Outland's. Dimensius: void-violet, his bindings dark crimson and silver.

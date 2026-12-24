@@ -8,14 +8,14 @@
  *  the test names everyone to be built again (scripts/kin.mjs). */
 export const WEARS: Record<string, string[]> = {
   knight: ['arugal', 'bandit', 'banditmage', 'buccaneer', 'caliph', 'crusader', 'cultzealot', 'doane', 'durnholde', 'footpad', 'herod', 'inquisitor', 'lichking', 'naxcult', 'nothh', 'phantomman', 'razuvius', 'romullo', 'shadearan', 'thredd', 'trialknight', 'vancleeve', 'woodbandit'],
-  knight_deathless: ['deathknight', 'deathstalker', 'duskdoomsayer', 'gandling', 'heigann', 'helculer', 'marwyn', 'moroess', 'nathanos', 'plaguebrewer', 'putricide', 'teron'],
+  knight_deathless: ['gravewarden', 'deathknight', 'deathstalker', 'duskdoomsayer', 'gandling', 'heigann', 'helculer', 'marwyn', 'moroess', 'nathanos', 'plaguebrewer', 'putricide', 'teron'],
   knight_dwarf: ['firebinder', 'irondwarf', 'ironguard', 'ironrunner', 'sjonnir', 'thaurisson'],
   knight_gnome: ['gnome', 'plaguegnome', 'sparkwright'],
   knight_nightelf: ['tortheldrim'],
   knight_orc: ['blackhande', 'champwarlock', 'felorc', 'felorccaster', 'gathilzog', 'gorgrim', 'gurtogg', 'kargath', 'kelidan', 'nekrosk', 'orc', 'orccaster', 'overlord', 'pactenforcer', 'saurfang'],
-  knight_tauren: ['champwarrior', 'tauren', 'taurencaster'],
+  knight_tauren: ['naxxcaptain', 'champwarrior', 'tauren', 'taurencaster'],
   knight_troll: ['akilzon', 'champrogue', 'drakkari', 'drakkarioracle', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'galdarah', 'halazzi', 'icetroll', 'icetrollhexer', 'janalai', 'jindoo', 'malacrass', 'mosscannibal', 'mossflayer', 'nalorakk', 'sandtroll', 'troll', 'trollaxe', 'trollhexer', 'ukorz', 'zuljin'],
-  mage: ['argentpriest', 'cultadherent', 'faerlinna', 'julianne', 'necromancer', 'oldcrone', 'shadowmage', 'whitemane'],
+  mage: ['magus', 'argentpriest', 'cultadherent', 'faerlinna', 'julianne', 'necromancer', 'oldcrone', 'shadowmage', 'whitemane'],
   mage_deathless: ['champpriest'],
   mage_nightelf: ['nightelfdruid'],
   mage_orc: ['hellchanneler', 'hellwarder', 'pactwarlock'],
