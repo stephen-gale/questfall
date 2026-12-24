@@ -800,7 +800,7 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 .itemcard div { display: grid; gap: 3px; }
 .itemcard b { font-size: 16px; }
 .itemcard span { color: var(--muted); font-size: 13px; }
-/* The paper doll: three slots down each side of the warrior, level and XP under him. */
+/* The paper doll: four slots down each side of the warrior, level and XP under him. */
 .doll { display: grid; grid-template-columns: 64px 1fr 64px; gap: 10px; align-items: center; width: min(350px, 92vw); }
 .doll .col { display: grid; gap: 12px; }
 /* The weapon slots under the doll, by fighting style; the style in use lit in gold. */

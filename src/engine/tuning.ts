@@ -1524,9 +1524,9 @@ export const BOSS_CLASS: Partial<Record<import('./loot').ClassId, { dealt?: numb
  *  that much sweeter the right piece drops"), and Tier 0's places the same ("anything with a set piece should drop from the final boss. Other bosses a standalone
  *  epic"). Where there's no set, any boss a rare, or an epic `epic`
  *  of the time (Steve, later that day: "have bosses drop a rare with a chance of an epic"). `price` tokens are a piece you
- *  choose, at the Meeting Stone ("So always progressing"). `blue`: how much likelier the mobs' drops are blue, a step of `hard`; `coin`: how
+ *  choose, at the Meeting Stone ("So always progressing"; 4 since sets had bracers and belts, 5 before: about as many runs a set). `blue`: how much likelier the mobs' drops are blue, a step of `hard`; `coin`: how
  *  much more coin they carry, a step (both by `late` of a step past RIFT.late). */
-export const RIFT_LOOT = { price: 5, epic: 0.2, blue: 0.15, coin: 0.15, late: 0.4 };
+export const RIFT_LOOT = { price: 4, epic: 0.2, blue: 0.15, coin: 0.15, late: 0.4 };
 
 /** At most this many enemies swing at you at once; the rest circle, waiting their turn. */
 export const ATTACKERS = 7;

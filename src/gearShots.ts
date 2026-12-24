@@ -128,12 +128,12 @@ async function armourIcons(cls: ClassId, worn: Spec, race?: RaceId): Promise<Rec
     const setOn = [...own.keys()].some(m => { let on = false; for (let p: THREE.Object3D | null = m; p; p = p.parent) { if (!p.visible) return false; if (p.name.endsWith(`_${slot}`)) on = true; } return on; });
     for (const [m, mat] of own) {
       let set: string | undefined;
-      for (let p: THREE.Object3D | null = m; p && !set; p = p.parent) set = /_(head|shoulders|chest|hands|legs|feet)$/.exec(p.name)?.[1];
+      for (let p: THREE.Object3D | null = m; p && !set; p = p.parent) set = /_(head|shoulders|chest|wrists|hands|waist|legs|feet)$/.exec(p.name)?.[1];
       const cape = /_Cape$/.test(m.name) || /_Cape$/.test(m.parent?.name ?? '');
       m.material = set ? (set === slot ? mat : HIDDEN) : cape || (slot === 'shoulders' && setOn) ? HIDDEN : Array.isArray(mat) ? mat.map(x => (x === mats[slot] ? x : HIDDEN)) : mat === mats[slot] ? mat : HIDDEN;
     }
-    const yaw = { head: 0.55, shoulders: -0.35, chest: 0.35, hands: -0.9, legs: 0.35, feet: 0.7 }[slot as string] ?? 0.4, one = slot === 'shoulders' || slot === 'hands';
-    f.root.rotation.y = yaw; // (one glove and one shoulder, large; boots and leggings as a pair)
+    const yaw = { head: 0.55, shoulders: -0.35, chest: 0.35, wrists: -0.9, hands: -0.9, waist: 0.35, legs: 0.35, feet: 0.7 }[slot as string] ?? 0.4, one = slot === 'shoulders' || slot === 'hands' || slot === 'wrists';
+    f.root.rotation.y = yaw; // (one glove, bracer and shoulder, large; boots and leggings as a pair)
     frame(scene, f.root, one ? 0.84 : 0.92, new THREE.Vector3(0, 0.18, 1).normalize(), 0, one ? new THREE.Plane(new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw))) : undefined);
     out[slot] = paint();
   }

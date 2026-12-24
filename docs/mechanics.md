@@ -40,8 +40,8 @@ stats. Everything is saved in the browser (`warrior-character`).
   you're instantly on your mount, **60% faster**, or **100%** on a swift one (Mounts, below). You stay up standing still; fighting, any ability, or
   being hurt, puts you straight back on foot (and stopping before you're up starts
   the count again). Nothing else changes its speed (`MOUNT` in tuning.ts). No timer takes it away.
-- **Character** (home screen and pause menu): a paper doll with the six armour slots round the warrior (helm,
-  shoulders and chest on the left; gloves, leggings and boots on the right), level and XP under him, then one row of
+- **Character** (home screen and pause menu): a paper doll with the eight armour slots round the warrior (helm,
+  shoulders, chest and wrists on the left; waist, gloves, leggings and boots on the right), level and XP under him, then one row of
   weapon slots: **Main hand, Off hand, Two hand, Shield** (Two hand only from level 10 and Off hand from 16, when those
   styles are learned, unless something's already in them) (the main hand serves both weapon and shield and dual wield;
   the slots the style in use lit), then stats (health, damage bonus, crit, armour and what it takes off a hit from
@@ -141,7 +141,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
 - The home screen is a **dashboard** (`title` in `src/main.ts`, its figures in `src/ui/dashboard.ts`): a row for each character,
   the last played first, with their portrait and level, class icon, name in their class's colour (`CLASS_COLOUR` in
   `src/ui/classes.ts`), money (no copper past a gold, no silver past a hundred), achievement points, gear sets complete, how
-  many of the Meeting Stone's dungeons and raids beaten, and time played. A set is complete once all six of its armour pieces have been found (kept as transmog's
+  many of the Meeting Stone's dungeons and raids beaten, and time played. A set is complete once all eight of its armour pieces have been found (kept as transmog's
   looks are, even once sold), of the 13 a class has. Tap a row to pick; its cog changes name or race, or deletes; **+ New
   character** ends the list. Under them the **Account**: companions, mounts and rare elites (each kind once, whoever found or
   slew it), every character's achievement points together, gear sets of all nine classes' 117, and time played (deleted
@@ -802,7 +802,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   skull on the maps lead back to your body. Within **14 m** of it, **Resurrect** brings you back where you stand, with
   **half** your health (rage, Focus, Mana and Energy as they were); the Hunter's pet comes to your side. No timer, no
   spirit healer, no sickness (nothing may run out with time). Each fall counts towards Deaths.
-- **Greens:** a cleared camp gives one **20%** of the time up to level 10, **15%** after (`LOOT.campChance`) (camps no longer count towards anything else); **10%** of those are a **blue** instead (`LOOT.blueChance`; quests give greens). Wherever a blue would drop (a camp, a rare elite, a chest, the board's reward), **10%** of the time it's an **epic** instead (`LOOT.epicShare`).
+- **Greens:** a cleared camp gives one **24%** of the time up to level 10, **18%** after (`LOOT.campChance`) (camps no longer count towards anything else); **10%** of those are a **blue** instead (`LOOT.blueChance`; quests give greens). Wherever a blue would drop (a camp, a rare elite, a chest, the board's reward), **10%** of the time it's an **epic** instead (`LOOT.epicShare`).
   **Gear is looted, not dropped on the ground** (Steve, 2026-12-17): the green goes into the body of the last of the camp
   to fall, a rare elite's blue and an epic into the killer's own body, and you take them with **Loot** along with any
   quest items (AoE, as above). A body with loot in it glows, pulsing, under a soft halo with bright glints drifting up off it (Steve: "needs to be more obvious"), all tinted by the best in it (purple an epic, blue a blue, green a green, gold quest items, grey only greys). Each item looted floats up over your head in its rarity's colour, as WoW's (grey, green, blue, purple), several at once stacked (Steve).
@@ -2301,7 +2301,7 @@ Spirit (regen) are the same for both.
 An item has a kind (an armour piece, a one-handed weapon, a shield or a two-handed weapon), an item level, a **class** by its
 item level, a base, and suffixes. Item levels: from two below the quest level (yours, within the zone's band) up to five above that, at most 60 (`rollItem` in loot.ts).
 
-**Slots:** six armour pieces (helm, shoulders, chest, gloves, leggings, boots), always worn, and the weapon slots of
+**Slots:** eight armour pieces, WoW's (helm, shoulders, chest, bracers, gloves, belt, leggings, boots), always worn, and the weapon slots of
 the three fighting styles: **main hand**, **off hand**, **shield** and **two-handed**. A one-handed weapon goes in
 either hand. Only the style in use counts its weapons (armour always counts).
 
@@ -2318,12 +2318,12 @@ either hand. Only the style in use counts its weapons (armour always counts).
 
 (The Paladin's last class is his own, **Sunforged**, in place of Iron Vow: `PALADIN_BRACKETS`.)
 
-Names: the class, then the piece: Helm, Pauldrons, Breastplate, Gauntlets, Legplates, Sabatons, Shield; one-handed
+Names: the class, then the piece: Helm, Pauldrons, Breastplate, Vambraces, Gauntlets, Girdle, Legplates, Sabatons, Shield; one-handed
 Sword, Axe or Mace; two-handed Greatsword, Greataxe, Maul or Spear (spears are two-handed only). A green adds its
 suffix ("Crimson Vigil Breastplate of the Bear").
 
 **Bases:** armour pieces and shields have **armour** = share × 8 × 1.5^((pace(item level) − 1) / 6), rounded; shares: chest
-1, leggings 0.8, helm and shoulders 0.6, gloves and boots 0.5, shield 1.2 (counted only in the weapon and shield
+0.85, leggings 0.65, helm and shoulders 0.5, gloves, belt and boots 0.4, bracers 0.3 (4 for all eight, as WoW shares it out), shield 1.2 (counted only in the weapon and shield
 style). Weapons have a **damage** rating = 10 × 1.5^((pace(item level) − 1) / 6). Everything you deal is multiplied by the
 square root of your weapon's rating over the rating of a weapon of your level (between ×0.6 and ×1.3; dual wield
 averages the two blades), so an old weapon falls behind as you level and a new class is a real upgrade. With no main
@@ -2332,7 +2332,7 @@ hand weapon he fights with his own sword (rating 10) and shield.
 **Armour** cuts a hit by armour / (armour + 128 × 1.5^((attacker level − 1) / 6)): a full set of your level's armour
 takes off about a fifth.
 
-**Suffixes** give attributes: an item has `1 + round(0.6 × pace(item level))` points (one-handed weapons and shields ×1.3,
+**Suffixes** give attributes: an item has `1 + round(0.6 × pace(item level))` points (helm, chest and leggings ×0.9, shoulders, gloves, belt and boots ×0.7, bracers ×0.5: six items' worth for all eight; one-handed weapons and shields ×1.3,
 two-handed weapons ×2.6, so every style's weapons add up to the same), split between the suffix's attributes (35–65%
 to the first). One pool for armour and weapons:
 
@@ -2390,7 +2390,7 @@ although it can drop standalone epics"). Tier 0's pieces are blue, the others' p
 your skills** (`BONUSES` in `src/engine/sets.ts`; Steve 2026-12-23: "The change in abilities comes from set pieces").
 
 All go by WoW's own names, a letter or a word changed only where it can't be (Steve 2026-12-23): Cenarian for Cenarion and Stormsage for Stormrage, whose names are
-characters of WoW's. Tier 9's are named after characters too, so each has a letter changed (Wryn, Turalyan, VanCleaf, Malfurian, Khadgor, Velan, Kel'Thuzar, Nobunda; Windrunner is a family's). Tier 7 has WoW's Valorous before it, being Tier 3's sets again. WoW's Tier 2.5 has no gloves, nor most of Tiers 4 to 10 boots, so ours are named with the rest of their set. The weapons, which WoW's sets have none of, are named to match. Pieces saved under the old names are renamed as they load (`WERE`).
+characters of WoW's. Tier 9's are named after characters too, so each has a letter changed (Wryn, Turalyan, VanCleaf, Malfurian, Khadgor, Velan, Kel'Thuzar, Nobunda; Windrunner is a family's). Tier 7 has WoW's Valorous before it, being Tier 3's sets again. WoW's Tier 2.5 has no gloves, bracers or belt, nor Tiers 4, 5 and 7 to 10 bracers or belts, nor most of Tiers 4 to 10 boots, so ours are named with the rest of their set. The weapons, which WoW's sets have none of, are named to match. Pieces saved under the old names are renamed as they load (`WERE`).
 
 **Tier 0** (levels 50 to 60), 3 and 6 pieces; its look is the class's own of item levels 51 to 60 (Gear, below), its weapons a blue's:
 
@@ -2590,75 +2590,75 @@ brick red and orange for the Shaman (Five Thunders):
 
 | Class | Tier 0's pieces |
 |---|---|
-| Warrior | Helm of Valor, Spaulders of Valor, Breastplate of Valor, Gauntlets of Valor, Legplates of Valor, Boots of Valor, Blade of Valor, Shield of Valor, Greatsword of Valor |
-| Hunter | Beaststalker's Cap, Beaststalker's Mantle, Beaststalker's Tunic, Beaststalker's Gloves, Beaststalker's Pants, Beaststalker's Boots, Beaststalker's Bow, Beaststalker's Quiver |
-| Mage | Magister's Crown, Magister's Mantle, Magister's Robes, Magister's Gloves, Magister's Leggings, Magister's Boots, Magister's Staff, Magister's Orb |
-| Rogue | Shadowcraft Cap, Shadowcraft Spaulders, Shadowcraft Tunic, Shadowcraft Gloves, Shadowcraft Pants, Shadowcraft Boots, Shadowcraft Dagger |
-| Priest | Devout Crown, Devout Mantle, Devout Robe, Devout Gloves, Devout Skirt, Devout Sandals, Devout Staff, Devout Orb |
-| Warlock | Dreadmist Mask, Dreadmist Mantle, Dreadmist Robe, Dreadmist Wraps, Dreadmist Leggings, Dreadmist Sandals, Dreadmist Staff, Dreadmist Orb |
-| Paladin | Lightforge Helm, Lightforge Spaulders, Lightforge Breastplate, Lightforge Gauntlets, Lightforge Legplates, Lightforge Boots, Lightforge Mace, Lightforge Shield, Lightforge Maul |
-| Shaman | Coif of Elements, Pauldrons of Elements, Vest of Elements, Gauntlets of Elements, Kilt of Elements, Boots of Elements, Staff of Elements, Orb of Elements |
-| Druid | Wildheart Cowl, Wildheart Spaulders, Wildheart Vest, Wildheart Gloves, Wildheart Kilt, Wildheart Boots, Wildheart Mace, Wildheart Maul |
+| Warrior | Helm of Valor, Spaulders of Valor, Breastplate of Valor, Bracers of Valor, Gauntlets of Valor, Belt of Valor, Legplates of Valor, Boots of Valor, Blade of Valor, Shield of Valor, Greatsword of Valor |
+| Hunter | Beaststalker's Cap, Beaststalker's Mantle, Beaststalker's Tunic, Beaststalker's Bindings, Beaststalker's Gloves, Beaststalker's Belt, Beaststalker's Pants, Beaststalker's Boots, Beaststalker's Bow, Beaststalker's Quiver |
+| Mage | Magister's Crown, Magister's Mantle, Magister's Robes, Magister's Bindings, Magister's Gloves, Magister's Belt, Magister's Leggings, Magister's Boots, Magister's Staff, Magister's Orb |
+| Rogue | Shadowcraft Cap, Shadowcraft Spaulders, Shadowcraft Tunic, Shadowcraft Bracers, Shadowcraft Gloves, Shadowcraft Belt, Shadowcraft Pants, Shadowcraft Boots, Shadowcraft Dagger |
+| Priest | Devout Crown, Devout Mantle, Devout Robe, Devout Bracers, Devout Gloves, Devout Belt, Devout Skirt, Devout Sandals, Devout Staff, Devout Orb |
+| Warlock | Dreadmist Mask, Dreadmist Mantle, Dreadmist Robe, Dreadmist Bracers, Dreadmist Wraps, Dreadmist Belt, Dreadmist Leggings, Dreadmist Sandals, Dreadmist Staff, Dreadmist Orb |
+| Paladin | Lightforge Helm, Lightforge Spaulders, Lightforge Breastplate, Lightforge Bracers, Lightforge Gauntlets, Lightforge Belt, Lightforge Legplates, Lightforge Boots, Lightforge Mace, Lightforge Shield, Lightforge Maul |
+| Shaman | Coif of Elements, Pauldrons of Elements, Vest of Elements, Bindings of Elements, Gauntlets of Elements, Cord of Elements, Kilt of Elements, Boots of Elements, Staff of Elements, Orb of Elements |
+| Druid | Wildheart Cowl, Wildheart Spaulders, Wildheart Vest, Wildheart Bracers, Wildheart Gloves, Wildheart Belt, Wildheart Kilt, Wildheart Boots, Wildheart Mace, Wildheart Maul |
 
 | Class | Tier 0.5's pieces |
 |---|---|
-| Warrior | Helm of Heroism, Spaulders of Heroism, Breastplate of Heroism, Gauntlets of Heroism, Legplates of Heroism, Boots of Heroism, Blade of Heroism, Shield of Heroism, Greatsword of Heroism |
-| Hunter | Beastmaster's Cap, Beastmaster's Mantle, Beastmaster's Tunic, Beastmaster's Gloves, Beastmaster's Pants, Beastmaster's Boots, Beastmaster's Bow, Beastmaster's Quiver |
-| Mage | Sorcerer's Crown, Sorcerer's Mantle, Sorcerer's Robes, Sorcerer's Gloves, Sorcerer's Leggings, Sorcerer's Boots, Sorcerer's Staff, Sorcerer's Orb |
-| Rogue | Darkmantle Cap, Darkmantle Spaulders, Darkmantle Tunic, Darkmantle Gloves, Darkmantle Pants, Darkmantle Boots, Darkmantle Dagger |
-| Priest | Virtuous Crown, Virtuous Mantle, Virtuous Robe, Virtuous Gloves, Virtuous Skirt, Virtuous Sandals, Virtuous Staff, Virtuous Orb |
-| Warlock | Deathmist Mask, Deathmist Mantle, Deathmist Robe, Deathmist Wraps, Deathmist Leggings, Deathmist Sandals, Deathmist Staff, Deathmist Orb |
-| Paladin | Soulforge Helm, Soulforge Spaulders, Soulforge Breastplate, Soulforge Gauntlets, Soulforge Legplates, Soulforge Boots, Soulforge Mace, Soulforge Shield, Soulforge Maul |
-| Shaman | Coif of The Five Thunders, Pauldrons of The Five Thunders, Vest of The Five Thunders, Gauntlets of The Five Thunders, Kilt of The Five Thunders, Boots of The Five Thunders, Staff of The Five Thunders, Orb of The Five Thunders |
-| Druid | Feralheart Cowl, Feralheart Spaulders, Feralheart Vest, Feralheart Gloves, Feralheart Kilt, Feralheart Boots, Feralheart Mace, Feralheart Maul |
+| Warrior | Helm of Heroism, Spaulders of Heroism, Breastplate of Heroism, Bracers of Heroism, Gauntlets of Heroism, Belt of Heroism, Legplates of Heroism, Boots of Heroism, Blade of Heroism, Shield of Heroism, Greatsword of Heroism |
+| Hunter | Beastmaster's Cap, Beastmaster's Mantle, Beastmaster's Tunic, Beastmaster's Bindings, Beastmaster's Gloves, Beastmaster's Belt, Beastmaster's Pants, Beastmaster's Boots, Beastmaster's Bow, Beastmaster's Quiver |
+| Mage | Sorcerer's Crown, Sorcerer's Mantle, Sorcerer's Robes, Sorcerer's Bindings, Sorcerer's Gloves, Sorcerer's Belt, Sorcerer's Leggings, Sorcerer's Boots, Sorcerer's Staff, Sorcerer's Orb |
+| Rogue | Darkmantle Cap, Darkmantle Spaulders, Darkmantle Tunic, Darkmantle Bracers, Darkmantle Gloves, Darkmantle Belt, Darkmantle Pants, Darkmantle Boots, Darkmantle Dagger |
+| Priest | Virtuous Crown, Virtuous Mantle, Virtuous Robe, Virtuous Bracers, Virtuous Gloves, Virtuous Belt, Virtuous Skirt, Virtuous Sandals, Virtuous Staff, Virtuous Orb |
+| Warlock | Deathmist Mask, Deathmist Mantle, Deathmist Robe, Deathmist Bracers, Deathmist Wraps, Deathmist Belt, Deathmist Leggings, Deathmist Sandals, Deathmist Staff, Deathmist Orb |
+| Paladin | Soulforge Helm, Soulforge Spaulders, Soulforge Breastplate, Soulforge Bracers, Soulforge Gauntlets, Soulforge Belt, Soulforge Legplates, Soulforge Boots, Soulforge Mace, Soulforge Shield, Soulforge Maul |
+| Shaman | Coif of The Five Thunders, Pauldrons of The Five Thunders, Vest of The Five Thunders, Bindings of The Five Thunders, Gauntlets of The Five Thunders, Cord of The Five Thunders, Kilt of The Five Thunders, Boots of The Five Thunders, Staff of The Five Thunders, Orb of The Five Thunders |
+| Druid | Feralheart Cowl, Feralheart Spaulders, Feralheart Vest, Feralheart Bracers, Feralheart Gloves, Feralheart Belt, Feralheart Kilt, Feralheart Boots, Feralheart Mace, Feralheart Maul |
 
 | Class | Tier 1's pieces |
 |---|---|
-| Warrior | Helm of Might, Pauldrons of Might, Breastplate of Might, Gauntlets of Might, Legplates of Might, Sabatons of Might, Kingsbane, Blade of Might, Bulwark of Might, Ashfall, Warhammer of Might |
-| Hunter | Giantstalker's Helmet, Giantstalker's Epaulets, Giantstalker's Breastplate, Giantstalker's Gloves, Giantstalker's Leggings, Giantstalker's Boots, Thunderstring, Giantstalker's Bow, Giantstalker's Quiver |
-| Mage | Arcanist Crown, Arcanist Mantle, Arcanist Robes, Arcanist Gloves, Arcanist Leggings, Arcanist Boots, Astralis, Arcanist Staff, Arcanist Orb |
-| Rogue | Nightslayer Cover, Nightslayer Shoulder Pads, Nightslayer Chestpiece, Nightslayer Gloves, Nightslayer Pants, Nightslayer Boots, Nightsting, Nightslayer Dagger |
-| Priest | Circlet of Prophecy, Mantle of Prophecy, Robes of Prophecy, Gloves of Prophecy, Pants of Prophecy, Boots of Prophecy, Lightbinder, Staff of Prophecy, Orb of Prophecy |
-| Warlock | Felheart Horns, Felheart Shoulder Pads, Felheart Robes, Felheart Gloves, Felheart Pants, Felheart Slippers, Soulwick, Felheart Staff, Felheart Orb |
-| Paladin | Lawbringer Helm, Lawbringer Spaulders, Lawbringer Chestguard, Lawbringer Gauntlets, Lawbringer Legplates, Lawbringer Boots, Dawnmaul, Lawbringer Hammer, Aegis of the Lawbringer, Dawnforge, Lawbringer Greathammer |
-| Shaman | Earthfury Helmet, Earthfury Epaulets, Earthfury Vestments, Earthfury Gauntlets, Earthfury Legguards, Earthfury Boots, Stormroot, Earthfury Staff, Earthfury Orb |
-| Druid | Cenarian Helm, Cenarian Spaulders, Cenarian Vestments, Cenarian Gloves, Cenarian Leggings, Cenarian Boots, Thornclaw, Cenarian Mace, Moonbough, Cenarian Greatmaul |
+| Warrior | Helm of Might, Pauldrons of Might, Breastplate of Might, Bracers of Might, Gauntlets of Might, Belt of Might, Legplates of Might, Sabatons of Might, Kingsbane, Blade of Might, Bulwark of Might, Ashfall, Warhammer of Might |
+| Hunter | Giantstalker's Helmet, Giantstalker's Epaulets, Giantstalker's Breastplate, Giantstalker's Bracers, Giantstalker's Gloves, Giantstalker's Belt, Giantstalker's Leggings, Giantstalker's Boots, Thunderstring, Giantstalker's Bow, Giantstalker's Quiver |
+| Mage | Arcanist Crown, Arcanist Mantle, Arcanist Robes, Arcanist Bindings, Arcanist Gloves, Arcanist Belt, Arcanist Leggings, Arcanist Boots, Astralis, Arcanist Staff, Arcanist Orb |
+| Rogue | Nightslayer Cover, Nightslayer Shoulder Pads, Nightslayer Chestpiece, Nightslayer Bracelets, Nightslayer Gloves, Nightslayer Belt, Nightslayer Pants, Nightslayer Boots, Nightsting, Nightslayer Dagger |
+| Priest | Circlet of Prophecy, Mantle of Prophecy, Robes of Prophecy, Vambraces of Prophecy, Gloves of Prophecy, Girdle of Prophecy, Pants of Prophecy, Boots of Prophecy, Lightbinder, Staff of Prophecy, Orb of Prophecy |
+| Warlock | Felheart Horns, Felheart Shoulder Pads, Felheart Robes, Felheart Bracers, Felheart Gloves, Felheart Belt, Felheart Pants, Felheart Slippers, Soulwick, Felheart Staff, Felheart Orb |
+| Paladin | Lawbringer Helm, Lawbringer Spaulders, Lawbringer Chestguard, Lawbringer Bracers, Lawbringer Gauntlets, Lawbringer Belt, Lawbringer Legplates, Lawbringer Boots, Dawnmaul, Lawbringer Hammer, Aegis of the Lawbringer, Dawnforge, Lawbringer Greathammer |
+| Shaman | Earthfury Helmet, Earthfury Epaulets, Earthfury Vestments, Earthfury Bracers, Earthfury Gauntlets, Earthfury Belt, Earthfury Legguards, Earthfury Boots, Stormroot, Earthfury Staff, Earthfury Orb |
+| Druid | Cenarian Helm, Cenarian Spaulders, Cenarian Vestments, Cenarian Bracers, Cenarian Gloves, Cenarian Belt, Cenarian Leggings, Cenarian Boots, Thornclaw, Cenarian Mace, Moonbough, Cenarian Greatmaul |
 
 | Class | Tier 2's pieces |
 |---|---|
-| Warrior | Helm of Wrath, Pauldrons of Wrath, Breastplate of Wrath, Gauntlets of Wrath, Legplates of Wrath, Sabatons of Wrath, Blade of Wrath, Shield of Wrath, Warhammer of Wrath |
-| Hunter | Dragonstalker's Helm, Dragonstalker's Spaulders, Dragonstalker's Breastplate, Dragonstalker's Gauntlets, Dragonstalker's Legguards, Dragonstalker's Greaves, Dragonstalker's Bow, Dragonstalker's Quiver |
-| Mage | Netherwind Crown, Netherwind Mantle, Netherwind Robes, Netherwind Gloves, Netherwind Pants, Netherwind Boots, Netherwind Staff, Netherwind Orb |
-| Rogue | Bloodfang Hood, Bloodfang Spaulders, Bloodfang Chestpiece, Bloodfang Gloves, Bloodfang Pants, Bloodfang Boots, Bloodfang Dagger |
-| Priest | Halo of Transcendence, Pauldrons of Transcendence, Robes of Transcendence, Handguards of Transcendence, Leggings of Transcendence, Boots of Transcendence, Staff of Transcendence, Orb of Transcendence |
-| Warlock | Nemesis Skullcap, Nemesis Spaulders, Nemesis Robes, Nemesis Gloves, Nemesis Leggings, Nemesis Boots, Nemesis Staff, Nemesis Orb |
-| Paladin | Judgement Crown, Judgement Spaulders, Judgement Breastplate, Judgement Gauntlets, Judgement Legplates, Judgement Sabatons, Judgement Hammer, Judgement Shield, Judgement Greathammer |
-| Shaman | Helmet of Ten Storms, Epaulets of Ten Storms, Breastplate of Ten Storms, Gauntlets of Ten Storms, Legplates of Ten Storms, Greaves of Ten Storms, Staff of Ten Storms, Orb of Ten Storms |
-| Druid | Stormsage Cover, Stormsage Pauldrons, Stormsage Chestguard, Stormsage Handguards, Stormsage Legguards, Stormsage Boots, Stormsage Mace, Stormsage Greatmaul |
+| Warrior | Helm of Wrath, Pauldrons of Wrath, Breastplate of Wrath, Bracelets of Wrath, Gauntlets of Wrath, Waistband of Wrath, Legplates of Wrath, Sabatons of Wrath, Blade of Wrath, Shield of Wrath, Warhammer of Wrath |
+| Hunter | Dragonstalker's Helm, Dragonstalker's Spaulders, Dragonstalker's Breastplate, Dragonstalker's Bracers, Dragonstalker's Gauntlets, Dragonstalker's Belt, Dragonstalker's Legguards, Dragonstalker's Greaves, Dragonstalker's Bow, Dragonstalker's Quiver |
+| Mage | Netherwind Crown, Netherwind Mantle, Netherwind Robes, Netherwind Bindings, Netherwind Gloves, Netherwind Belt, Netherwind Pants, Netherwind Boots, Netherwind Staff, Netherwind Orb |
+| Rogue | Bloodfang Hood, Bloodfang Spaulders, Bloodfang Chestpiece, Bloodfang Bracers, Bloodfang Gloves, Bloodfang Belt, Bloodfang Pants, Bloodfang Boots, Bloodfang Dagger |
+| Priest | Halo of Transcendence, Pauldrons of Transcendence, Robes of Transcendence, Bindings of Transcendence, Handguards of Transcendence, Belt of Transcendence, Leggings of Transcendence, Boots of Transcendence, Staff of Transcendence, Orb of Transcendence |
+| Warlock | Nemesis Skullcap, Nemesis Spaulders, Nemesis Robes, Nemesis Bracers, Nemesis Gloves, Nemesis Belt, Nemesis Leggings, Nemesis Boots, Nemesis Staff, Nemesis Orb |
+| Paladin | Judgement Crown, Judgement Spaulders, Judgement Breastplate, Judgement Bindings, Judgement Gauntlets, Judgement Belt, Judgement Legplates, Judgement Sabatons, Judgement Hammer, Judgement Shield, Judgement Greathammer |
+| Shaman | Helmet of Ten Storms, Epaulets of Ten Storms, Breastplate of Ten Storms, Bracers of Ten Storms, Gauntlets of Ten Storms, Belt of Ten Storms, Legplates of Ten Storms, Greaves of Ten Storms, Staff of Ten Storms, Orb of Ten Storms |
+| Druid | Stormsage Cover, Stormsage Pauldrons, Stormsage Chestguard, Stormsage Bracers, Stormsage Handguards, Stormsage Belt, Stormsage Legguards, Stormsage Boots, Stormsage Mace, Stormsage Greatmaul |
 
 | Class | Tier 2.5's pieces |
 |---|---|
-| Warrior | Conqueror's Crown, Conqueror's Spaulders, Conqueror's Breastplate, Conqueror's Gauntlets, Conqueror's Legguards, Conqueror's Greaves, Conqueror's Blade, Conqueror's Shield, Conqueror's Warhammer |
-| Hunter | Striker's Diadem, Striker's Pauldrons, Striker's Hauberk, Striker's Gauntlets, Striker's Leggings, Striker's Footguards, Striker's Bow, Striker's Quiver |
-| Mage | Enigma Circlet, Enigma Shoulderpads, Enigma Robes, Enigma Gloves, Enigma Leggings, Enigma Boots, Enigma Staff, Enigma Orb |
-| Rogue | Deathdealer's Helm, Deathdealer's Spaulders, Deathdealer's Vest, Deathdealer's Gloves, Deathdealer's Leggings, Deathdealer's Boots, Deathdealer's Dagger |
-| Priest | Tiara of the Oracle, Mantle of the Oracle, Vestments of the Oracle, Gloves of the Oracle, Trousers of the Oracle, Footwraps of the Oracle, Staff of the Oracle, Orb of the Oracle |
-| Warlock | Doomcaller's Circlet, Doomcaller's Mantle, Doomcaller's Robes, Doomcaller's Gloves, Doomcaller's Trousers, Doomcaller's Footwraps, Doomcaller's Staff, Doomcaller's Orb |
-| Paladin | Avenger's Crown, Avenger's Pauldrons, Avenger's Breastplate, Avenger's Gauntlets, Avenger's Legguards, Avenger's Greaves, Avenger's Hammer, Avenger's Shield, Avenger's Greathammer |
-| Shaman | Stormcaller's Diadem, Stormcaller's Pauldrons, Stormcaller's Hauberk, Stormcaller's Gauntlets, Stormcaller's Leggings, Stormcaller's Footguards, Stormcaller's Staff, Stormcaller's Orb |
-| Druid | Genesis Helm, Genesis Shoulderpads, Genesis Vest, Genesis Gloves, Genesis Trousers, Genesis Boots, Genesis Mace, Genesis Greatmaul |
+| Warrior | Conqueror's Crown, Conqueror's Spaulders, Conqueror's Breastplate, Conqueror's Bracers, Conqueror's Gauntlets, Conqueror's Girdle, Conqueror's Legguards, Conqueror's Greaves, Conqueror's Blade, Conqueror's Shield, Conqueror's Warhammer |
+| Hunter | Striker's Diadem, Striker's Pauldrons, Striker's Hauberk, Striker's Bracers, Striker's Gauntlets, Striker's Belt, Striker's Leggings, Striker's Footguards, Striker's Bow, Striker's Quiver |
+| Mage | Enigma Circlet, Enigma Shoulderpads, Enigma Robes, Enigma Bindings, Enigma Gloves, Enigma Sash, Enigma Leggings, Enigma Boots, Enigma Staff, Enigma Orb |
+| Rogue | Deathdealer's Helm, Deathdealer's Spaulders, Deathdealer's Vest, Deathdealer's Bracers, Deathdealer's Gloves, Deathdealer's Belt, Deathdealer's Leggings, Deathdealer's Boots, Deathdealer's Dagger |
+| Priest | Tiara of the Oracle, Mantle of the Oracle, Vestments of the Oracle, Bindings of the Oracle, Gloves of the Oracle, Cord of the Oracle, Trousers of the Oracle, Footwraps of the Oracle, Staff of the Oracle, Orb of the Oracle |
+| Warlock | Doomcaller's Circlet, Doomcaller's Mantle, Doomcaller's Robes, Doomcaller's Bindings, Doomcaller's Gloves, Doomcaller's Cord, Doomcaller's Trousers, Doomcaller's Footwraps, Doomcaller's Staff, Doomcaller's Orb |
+| Paladin | Avenger's Crown, Avenger's Pauldrons, Avenger's Breastplate, Avenger's Bracers, Avenger's Gauntlets, Avenger's Girdle, Avenger's Legguards, Avenger's Greaves, Avenger's Hammer, Avenger's Shield, Avenger's Greathammer |
+| Shaman | Stormcaller's Diadem, Stormcaller's Pauldrons, Stormcaller's Hauberk, Stormcaller's Bracers, Stormcaller's Gauntlets, Stormcaller's Girdle, Stormcaller's Leggings, Stormcaller's Footguards, Stormcaller's Staff, Stormcaller's Orb |
+| Druid | Genesis Helm, Genesis Shoulderpads, Genesis Vest, Genesis Wristguards, Genesis Gloves, Genesis Waistguard, Genesis Trousers, Genesis Boots, Genesis Mace, Genesis Greatmaul |
 
 | Class | Tier 3's pieces |
 |---|---|
-| Warrior | Dreadnaught Helmet, Dreadnaught Pauldrons, Dreadnaught Breastplate, Dreadnaught Gauntlets, Dreadnaught Legplates, Dreadnaught Sabatons, Dreadnaught Blade, Dreadnaught Shield, Dreadnaught Warhammer |
-| Hunter | Cryptstalker Headpiece, Cryptstalker Spaulders, Cryptstalker Tunic, Cryptstalker Handguards, Cryptstalker Legguards, Cryptstalker Boots, Cryptstalker Bow, Cryptstalker Quiver |
-| Mage | Frostfire Circlet, Frostfire Shoulderpads, Frostfire Robe, Frostfire Gloves, Frostfire Leggings, Frostfire Sandals, Frostfire Staff, Frostfire Orb |
-| Rogue | Bonescythe Helmet, Bonescythe Pauldrons, Bonescythe Breastplate, Bonescythe Gauntlets, Bonescythe Legplates, Bonescythe Sabatons, Bonescythe Dagger |
-| Priest | Circlet of Faith, Shoulderpads of Faith, Robe of Faith, Gloves of Faith, Leggings of Faith, Sandals of Faith, Staff of Faith, Orb of Faith |
-| Warlock | Plagueheart Circlet, Plagueheart Shoulderpads, Plagueheart Robe, Plagueheart Gloves, Plagueheart Leggings, Plagueheart Sandals, Plagueheart Staff, Plagueheart Orb |
-| Paladin | Redemption Headpiece, Redemption Spaulders, Redemption Tunic, Redemption Handguards, Redemption Legguards, Redemption Boots, Redemption Hammer, Redemption Shield, Redemption Greathammer |
-| Shaman | Earthshatterer Headpiece, Earthshatterer Spaulders, Earthshatterer Tunic, Earthshatterer Handguards, Earthshatterer Legguards, Earthshatterer Boots, Earthshatterer Staff, Earthshatterer Orb |
-| Druid | Dreamwalker Headpiece, Dreamwalker Spaulders, Dreamwalker Tunic, Dreamwalker Handguards, Dreamwalker Legguards, Dreamwalker Boots, Dreamwalker Mace, Dreamwalker Greatmaul |
+| Warrior | Dreadnaught Helmet, Dreadnaught Pauldrons, Dreadnaught Breastplate, Dreadnaught Bracers, Dreadnaught Gauntlets, Dreadnaught Waistguard, Dreadnaught Legplates, Dreadnaught Sabatons, Dreadnaught Blade, Dreadnaught Shield, Dreadnaught Warhammer |
+| Hunter | Cryptstalker Headpiece, Cryptstalker Spaulders, Cryptstalker Tunic, Cryptstalker Wristguards, Cryptstalker Handguards, Cryptstalker Girdle, Cryptstalker Legguards, Cryptstalker Boots, Cryptstalker Bow, Cryptstalker Quiver |
+| Mage | Frostfire Circlet, Frostfire Shoulderpads, Frostfire Robe, Frostfire Bindings, Frostfire Gloves, Frostfire Belt, Frostfire Leggings, Frostfire Sandals, Frostfire Staff, Frostfire Orb |
+| Rogue | Bonescythe Helmet, Bonescythe Pauldrons, Bonescythe Breastplate, Bonescythe Bracers, Bonescythe Gauntlets, Bonescythe Waistguard, Bonescythe Legplates, Bonescythe Sabatons, Bonescythe Dagger |
+| Priest | Circlet of Faith, Shoulderpads of Faith, Robe of Faith, Bindings of Faith, Gloves of Faith, Belt of Faith, Leggings of Faith, Sandals of Faith, Staff of Faith, Orb of Faith |
+| Warlock | Plagueheart Circlet, Plagueheart Shoulderpads, Plagueheart Robe, Plagueheart Bindings, Plagueheart Gloves, Plagueheart Belt, Plagueheart Leggings, Plagueheart Sandals, Plagueheart Staff, Plagueheart Orb |
+| Paladin | Redemption Headpiece, Redemption Spaulders, Redemption Tunic, Redemption Wristguards, Redemption Handguards, Redemption Girdle, Redemption Legguards, Redemption Boots, Redemption Hammer, Redemption Shield, Redemption Greathammer |
+| Shaman | Earthshatterer Headpiece, Earthshatterer Spaulders, Earthshatterer Tunic, Earthshatterer Wristguards, Earthshatterer Handguards, Earthshatterer Girdle, Earthshatterer Legguards, Earthshatterer Boots, Earthshatterer Staff, Earthshatterer Orb |
+| Druid | Dreamwalker Headpiece, Dreamwalker Spaulders, Dreamwalker Tunic, Dreamwalker Wristguards, Dreamwalker Handguards, Dreamwalker Girdle, Dreamwalker Legguards, Dreamwalker Boots, Dreamwalker Mace, Dreamwalker Greatmaul |
 
 - Item level **60**, fixed stats: **1.5×** a green's points for Tier 0 (as any blue), **2.2×** for Tier 0.5, **3.1×** for Tier 1, **4.2×** for Tier 2, **5.6×** for Tier 2.5, **7.3×** for Tier 3, then **9.4×**, **12×**, **15×**, **18.7×**, **23.2×**, **28.8×** and **35.7×** for Tiers 4 to 10: each about 1.3× the damage and 1.2× the health of the last, so it's needed for what comes next (`EPIC.budget`). Chance to crit past 100%, as the last of them give, goes to a crit's damage instead,
   60% your main attribute and 40% Stamina; the level's armour or weapon rating. A piece found when its set gave less is
@@ -2827,7 +2827,7 @@ none lost.
 Each armour piece worn shows on the warrior in its class's colours: the knight's own plate with its metal recoloured
 (by class, from Recruit's to the last: worn rust-brown iron, dull iron, bright steel, blued steel, blackened steel,
 gold; under the plate sets below) and its cloth too (drab, green, red, royal blue, crimson, white). The arms split at the elbow
-(shoulders, gloves) and the legs at the knee (leggings, boots), so every piece shows on its own; an empty slot shows
+(shoulders, gloves; the bracers above the glove) and the legs at the knee (leggings, boots), so every piece shows on its own; an empty slot shows
 his own steel. He holds the weapons of the style in use (sword and shield: main hand and shield; two-handed; dual
 wield: a blade in each hand), a model for each class and weapon type (`src/ui/gearLook.ts`). In the run and on the paper doll.
 
@@ -3029,7 +3029,7 @@ comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"
 - **A raid's bosses** wait in their rooms on the way and can be left be (Steve, 2026-12-24: "Sub bosses should be optional... Sub bosses count for a large number of mobs"), each worth 25 of the bar, as much as eight packs in a raid with several (four in one with a couple), with 0.6× a guardian's health and blows and each leaves an epic of no set, as good as a piece of the set before (Steve, 2026-12-24: no token, "or it'd be too quickly and easy to farm the full set. However they should drop a non set epic"). In a raid with several, packs are worth 3 and rares 5, so there's more of it to see. Its last boss is its guardian (0.75× a dungeon's strength for his kind, being made harder).
 - **The boss** (`docs/guardians.md`) rises with his escort in his own room, where WoW has him (`bossRoom` in `rifts.ts`), as soon as the bar is full, and waits there for you. He's down, and it's over: a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
 - **Loot** (Steve, 2026-12-24: "Dungeons 1-59, final boss drops an epic. Sub bosses drop a rare. Dungeons 60+, final boss drops a token and set piece, sub bosses drop a non set epic"), every time. Tier 0's places, below 60, go by the second rule too ("Basically anything with a set piece should drop from the final boss. Other bosses a standalone" epic). Where there's no set, any boss leaves a rare, or an epic 20% of the time (Steve, later that day: "Dungeons with no set: have bosses drop a rare with a chance of an epic"). Only raids have other bosses so far. The mobs' own drops are 15% likelier to be blue, and carry 15% more coin, a step (6% past 10).
-- **Set pieces and tokens** (Steve, 2026-12-24: "Have it so bosses drop a random piece for the set. They will also drop a token. Trade X tokens for a set piece. So always progressing"): the boss of any place with a set always leaves one piece of it, any of your class's, whether you've had it or not ("Even pieces that have been got can drop again, like in wow. Makes it that much sweeter the right piece drops"), and a **token** of that set, straight to your purse (`State.recent.tokens`, the character's own; they take no room). **Five tokens** buy the piece of that set you choose, at the Meeting Stone: Set pieces on the set's page, where the ones you've found are ticked. It goes into your bag, so it needs room there. A token buys only its own set.
+- **Set pieces and tokens** (Steve, 2026-12-24: "Have it so bosses drop a random piece for the set. They will also drop a token. Trade X tokens for a set piece. So always progressing"): the boss of any place with a set always leaves one piece of it, any of your class's, whether you've had it or not ("Even pieces that have been got can drop again, like in wow. Makes it that much sweeter the right piece drops"), and a **token** of that set, straight to your purse (`State.recent.tokens`, the character's own; they take no room). **Four tokens** buy the piece of that set you choose, at the Meeting Stone: Set pieces on the set's page, where the ones you've found are ticked. It goes into your bag, so it needs room there. A token buys only its own set.
 - **Leaving:** the Hearthstone. It waits as you left it, bar and all, and so it does if you close the game; or start another (one at a time). No flying or walking out.
 - **Falling:** you run back from the way in; the bar is kept, the boss is whole again.
 

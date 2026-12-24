@@ -14,13 +14,13 @@ export const TINT: [string, string][] = [
 /** Grey junk's tint: dull, whatever its level. */
 const JUNK_TINT: [string, string] = ['#b4aca0', '#4a4440'];
 /** The icon for an item: its slot's shape, a weapon's by its type. */
-const iconKey = (it: Item) => (it.kind === 'junk' ? it.icon ?? 'j_cloth' : it.kind === 'one' ? (it.weapon === 'sword' ? 'weapon' : `one_${it.weapon}`) : it.kind === 'two' ? `two_${it.weapon}` : it.kind === 'ranged' ? `ranged_${it.weapon}` : it.material === 'leather' ? `l_${it.kind}` : it.material === 'cloth' ? `c_${it.kind}` : it.material === 'mail' ? `m_${it.kind}` : it.kind);
-const SLOT_ICON: Record<GearSlot, string> = { head: 'head', shoulders: 'shoulders', chest: 'chest', hands: 'hands', legs: 'legs', feet: 'feet', main: 'weapon', off: 'weapon', shield: 'shield', two: 'two_sword', ranged: 'ranged_bow', quiver: 'quiver' };
+const iconKey = (it: Item) => (it.kind === 'junk' ? it.icon ?? 'j_cloth' : it.kind === 'wrists' || it.kind === 'waist' ? it.kind : it.kind === 'one' ? (it.weapon === 'sword' ? 'weapon' : `one_${it.weapon}`) : it.kind === 'two' ? `two_${it.weapon}` : it.kind === 'ranged' ? `ranged_${it.weapon}` : it.material === 'leather' ? `l_${it.kind}` : it.material === 'cloth' ? `c_${it.kind}` : it.material === 'mail' ? `m_${it.kind}` : it.kind);
+const SLOT_ICON: Record<GearSlot, string> = { head: 'head', shoulders: 'shoulders', chest: 'chest', wrists: 'wrists', hands: 'hands', waist: 'waist', legs: 'legs', feet: 'feet', main: 'weapon', off: 'weapon', shield: 'shield', two: 'two_sword', ranged: 'ranged_bow', quiver: 'quiver' };
 
 /** Each icon's tint gets an id of its own: shared ids pointed every icon at the first one in the page, and when that
  *  one sat in something hidden (the closed quest card's rewards) the gradient wasn't drawn and the icons came out blank. */
 let nextGrad = 0;
-/** An item's picture: its file in public/item-icons/, and for armour which of the strip's six it is. `cls`: whose it is
+/** An item's picture: its file in public/item-icons/, and for armour which of the strip's pieces it is. `cls`: whose it is
  *  (the last class of armour looks different on each). */
 export function pictureOf(it: Item, cls?: ClassId): { file: string; at?: number } | undefined {
   if (it.kind === 'junk') return undefined;
@@ -38,7 +38,7 @@ export function itemIcon(it: Item, size = 56, cls?: ClassId): string {
   return `<span class="iicon ${it.rarity ?? 'green'}" style="width:${size}px;height:${size}px">
     <svg viewBox="0 0 512 512" style="fill:url(#${id})"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>${iconPath(iconKey(it))}</svg>${picture(pictureOf(it, cls))}</span>`;
 }
-const picture = (p: ReturnType<typeof pictureOf>) => (p ? `<em class="pic" style="background-image:url('${asset(`item-icons/${p.file}.webp`)}');${p.at === undefined ? '' : `background-size:600% 100%;background-position:${p.at * 20}% 0`}"></em>` : '');
+const picture = (p: ReturnType<typeof pictureOf>) => (p ? `<em class="pic" style="background-image:url('${asset(`item-icons/${p.file}.webp`)}');${p.at === undefined ? '' : `background-size:${ARMOUR_SLOTS.length * 100}% 100%;background-position:${p.at * 100 / (ARMOUR_SLOTS.length - 1)}% 0`}"></em>` : '');
 
 /** The Mage's empty slots: her cloth, a wand, an orb. */
 const MAGE_SLOT_ICON: Partial<Record<GearSlot, string>> = { head: 'c_head', shoulders: 'c_shoulders', chest: 'c_chest', hands: 'c_hands', legs: 'c_legs', feet: 'c_feet', ranged: 'ranged_wand', quiver: 'orb' };

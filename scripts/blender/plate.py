@@ -173,12 +173,9 @@ ART = {
 def build(c, rig, mats):
     metal, matte = mats['metal'], mats['matte']
     glow = mats.get('glow')
-    objs = {s: [] for s in ('head', 'shoulders', 'chest', 'hands', 'legs', 'feet')}
+    objs = {s: [] for s in SLOTS}
     def P(slot, m=None): return Part(f'Plate_{slot}_{len(objs[slot])}', m or metal)
-    def done(slot, part, mirror=False):
-        fit(part)
-        objs[slot].append(part.build())
-        if mirror: objs[slot].append(part.build(mirror=True))
+    def done(slot, part, mirror=False): lay(objs, slot, part, mirror)
     def sh(slot, src, keep, off, sw, m, axis='z'):
         objs[slot].append(shell(src, keep, off, sw, m, f'Plate_{slot}_{len(objs[slot])}', axis=axis))
     def both(slot, keep, off, sw, m, arms=False):
@@ -302,11 +299,11 @@ def build(c, rig, mats):
         done('feet', p, mirror=True)
 
     def belt(sw, h=0.06, buckle=None, gem=False):
-        p = P('chest'); sheet(p, RIM if sw == TRIM else sw, HIPS, Sheet((0, 0, 0), UP, FRONT, 0.325, 0.335, [(0.68 + h / 2, 1.0), (0.68, 1.03), (0.68 - h / 2, 1.0)], 0, 360, back=0.25), ns=16)
+        p = P('waist'); sheet(p, RIM if sw == TRIM else sw, HIPS, Sheet((0, 0, 0), UP, FRONT, 0.325, 0.335, [(0.68 + h / 2, 1.0), (0.68, 1.03), (0.68 - h / 2, 1.0)], 0, 360, back=0.25), ns=16)
         if buckle: box(p, buckle, (0, -0.35, 0.68), (0.06, 0.02, h * 0.75), HIPS); box(p, METAL_D, (0, -0.366, 0.68), (0.038, 0.012, h * 0.42), HIPS)
-        done('chest', p)
+        done('waist', p)
         if gem and glow:
-            p = P('chest', glow); ball(p, GEM, (0, -0.38, 0.68), (0.036, 0.025, 0.036), HIPS, rings=3, sides=6); done('chest', p)
+            p = P('waist', glow); ball(p, GEM, (0, -0.38, 0.68), (0.036, 0.025, 0.036), HIPS, rings=3, sides=6); done('waist', p)
 
     def gem(slot, at, r, bones, mirror=False):
         if not glow: return
@@ -321,7 +318,11 @@ def build(c, rig, mats):
         p = P('head', matte); band(p, TRIM, (hx, hy, 1.67), 0.425, 0.465, 0.05, HEAD); done('head', p)
         p = P('shoulders', matte); dome(p, LEATHER, S + V(0.02, 0, -0.05), (0.16, 0.15, 0.09), ua(), cover=0.5, side=V(1, 0, 0), axis=V(0.35, 0, 1)); done('shoulders', p, mirror=True)
         sh('chest', 'Knight_Body', torso(0.5, 1.27), 0.022, QUILT, matte)
-        p = P('chest', matte); band(p, LEATHER, (0, -0.005, 0.68), 0.29, 0.3, 0.05, HIPS, ns=14); done('chest', p)
+        p = P('waist', matte); band(p, LEATHER, (0, -0.005, 0.68), 0.318, 0.328, 0.055, HIPS, ns=16); done('waist', p)
+        p = P('waist'); box(p, TRIM, (0, -0.335, 0.68), (0.045, 0.018, 0.04), HIPS); box(p, DARK, (0, -0.35, 0.68), (0.026, 0.01, 0.021), HIPS); done('waist', p)
+        p = P('wrists', matte)  # strips of hide wound round the forearm
+        for i in range(3): sheet(p, LEATHER, la(), Sheet((0.545 + 0.052 * i, 0, 1.107), (-1, 0, 0), (0.25 * (-1) ** i, 0, 1), 0.12, 0.12, [(-0.03, 0.97), (0.03, 1.05)], 0, 360), ns=12, thick=0.014)
+        done('wrists', p, mirror=True)
         both('hands', in_arm(0.6, 0.98), 0.012, LEATHER, matte, arms=True)
         both('legs', in_leg(0.22, 0.53), 0.01, CLOTH, matte)
         p = P('legs', matte); dome(p, LEATHER, KNEE + V(0, -0.08, 0), (0.08, 0.06, 0.07), ll(), axis=V(0, -1, 0), cover=0.5); done('legs', p, mirror=True)

@@ -75,6 +75,7 @@ def bonescythe(k, w):
     F, G, B = trunk(k, w, waist=w.navy, wrim=w.rim, collar=w.navy, belt=w.navy, h=0.1, skirt=[w.boot, w.navy, w.boot], L=0.24)
     with k.on('chest', 'metal') as p:
         plaque(p, w.white, w.gold, [(-0.13, 0.17), (-0.04, 0.12), (0, 0.17), (0.04, 0.12), (0.13, 0.17), (0.05, 0.05), (0.03, -0.12), (0, -0.24), (-0.03, -0.12), (-0.05, 0.05)], G.at(0, *G.row_at(1.0), 0.03), (1, 0, 0), UP, SPINE, thick=0.035, rim_w=0.016)
+    with k.on('waist', 'metal') as p:
         for q in (-1, 1): jags(p, w.gold, B, 0.66, [(q * 18, 0.17), (q * 34, 0.22), (q * 52, 0.17)], 0.1, 0.08, HIPS, d=(-1, 0.15), t=0.03)
     badge(k, w, B, w.gold, w.eye_g, pts=HEX, r=(0.1, 0.075)); C, N = limbs(k, w, brac=w.boot, thigh=w.navy, knee=w.blue, greave=w.boot, toe=w.navy, r=0.148, flare=1.4, bflare=1.4, kk=1.15)
     with k.on('hands', 'metal', True) as p: jags(p, w.gold, C, 0.08, [(-35, 0.1), (0, 0.16), (35, 0.1)], 0.1, 0.05, la(), d=(1, 0.5), t=0.025)
@@ -176,7 +177,7 @@ def faith(k, w):
         for q in (-1, 1): spine_tube(p, w.gold, [G.at(3 * q, *G.row_at(1.1), 0.02), G.at(16 * q, *G.row_at(1.13), 0.03), G.at(27 * q, *G.row_at(1.05), 0.03), G.at(18 * q, *G.row_at(0.95), 0.03), G.at(4 * q, *G.row_at(0.9), 0.02)], [0.012, 0.02, 0.022, 0.018, 0.008], CHEST, sides=6)
         plaque(p, w.gold, w.rim, [(x * 0.15, y * 0.13) for x, y in ((-1, 0.5), (0, 0.8), (1, 0.5), (0.8, -0.4), (0, -1.1), (-0.8, -0.4))], (0, -0.4, 0.6), (1, 0, 0), (0, 0.08, 1), HIPS, thick=0.035, rim_w=0.022); ring(p, w.gold, (0, -0.435, 0.6), 0.05, 0.012, HIPS)
     k.gem('chest', w.light_g, G.at(0, *G.row_at(1.03), 0.04), (0.03, 0.02, 0.05), CHEST)
-    gown(k, w, w.robe, w.hem, front=w.front, fw=20, side=w.side, sa=40, sw=9, sleeve=w.teal, lining=w.dark, back=w.teal, wide=0.21, shoe=w.gold); k.cape(w.cape)
+    gown(k, w, w.robe, w.hem, front=w.front, fw=20, side=w.side, sa=40, sw=9, sleeve=w.teal, lining=w.dark, back=w.teal, wide=0.21, shoe=w.gold); k.cuff(w.gold, w.rim, m='metal'); k.cape(w.cape)
 
 
 # ═════════ Plagueheart: a black cowl with yellow eyes, rose-iron plates set with blood-red stones, horned shoulders ═════════
