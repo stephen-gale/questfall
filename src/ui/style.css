@@ -793,7 +793,7 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 .iicon svg { width: 70%; height: 70%; filter: drop-shadow(0 2px 1px #000a); }
 .iicon > * { grid-area: 1 / 1; }
 .iicon:has(.pic) svg { opacity: .3; }
-.iicon .pic { width: 100%; height: 100%; border-radius: 2px; background: center / cover no-repeat; box-shadow: inset 0 0 3px 1px #000a; }
+.iicon .pic { position: relative; width: 100%; height: 100%; border-radius: 2px; background: center / cover no-repeat; box-shadow: inset 0 0 3px 1px #000a; }
 .iicon.empty svg { fill: #e8dcc014; filter: none; }
 .itemcard { display: flex; gap: 12px; align-items: center; text-align: left; padding: 12px 14px; border-radius: 3px; background: var(--panel);
   border: 1px solid #2eae2a66; box-shadow: none; width: min(330px, 92vw); }
