@@ -276,7 +276,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Panther Pelts | collect | 8 panther pelts | the jungle's Duskclaw Panthers | 60% | 260 |
   | Grizzly Pelts | collect | 6 grizzly pelts | the snowfields' Highland Grizzlies | 60% | 260 |
   | Grub Ichor | collect | 8 vials of grub ichor | the Plaguelands' Charnel Grubs and Devourers | 60% | 260 |
-  | Blighted Pelts | collect | 6 blighted pelts | the Plaguelands' Blightfur Grizzlies | 60% | 260 |
+  | Blighted Pelts | collect | 6 blighted pelts | the Plaguelands' and Fellwood's Blightfur Grizzlies | 60% | 260 |
   | Plaguehound Fangs | collect | 8 plaguehound fangs | the Plaguelands' Runescar Plaguehounds | 55% | 260 |
   | Rotten Tusks | collect | 8 rotten tusks | the Plaguelands' Blightback Swine | 55% | 260 |
   | Yeti Furs | collect | 6 yeti furs | the snowfields' yetis | 60% | 260 |
@@ -530,7 +530,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Panther Hunt | slay | slay 10 panthers | the jungle's Duskclaw Panthers | every kill | 200 |
   | Bear Country | slay | slay 8 bears | the snowfields' Highland Grizzlies | every kill | 200 |
   | Crush the Brood | slay | slay 10 charnel grubs | the Plaguelands' Charnel Grubs and Devourers | every kill | 200 |
-  | Cull the Blighted | slay | slay 10 blighted beasts | the Plaguelands' Blightfur Grizzlies, Blightback Swine and Runescar Plaguehounds | every kill | 200 |
+  | Cull the Blighted | slay | slay 10 blighted beasts | the Plaguelands' and Fellwood's Blightfur Grizzlies, Blightback Swine and Runescar Plaguehounds | every kill | 200 |
   | Yeti Hunt | slay | slay 6 yetis | the snowfields' yetis | every kill | 200 |
   | Gnomes Gone Bad | slay | slay 12 leper gnomes | the snowfields' leper gnomes | every kill | 200 |
   | Repel Boarders | slay | slay 15 pirates | the pirate cove's crews (the Redwake buccaneers and magi; corsairs, finbacks, reef brutes) | every kill | 200 |
@@ -1548,7 +1548,7 @@ quests of up to 30 kills (`ARPG` in `tuning.ts`):
   none left). The **Paladin** takes 38% less, and his auto attacks hit twice as hard. The **Rogue** has 27% more chance to dodge,
   gets 7% of full health back with every blow dodged, and takes half of whatever a blow does past 11% of it.
   The **Druid** has 20% more health in Bear Form, and in Cat Form gets 3.5% of full health back with every crit.
-- **Pack leaders** (Steve 2026-12-23, `LEADER`): from level 8, three in ten whole packs of three or more come with a tougher one: ×2.6
+- **Pack leaders** (Steve 2026-12-23, `LEADER`), in dungeons and raids only (Steve 2026-12-24): from level 8, three in ten whole packs of three or more come with a tougher one: ×2.6
   health, ×2 XP, a little bigger, its frame an elite's. About every 9 s it winds up a **Crushing Blow** for 2.2 s, its cast bar up and a red
   ring filling round it (3.4 m), for three times its blow. Stun or interrupt it, step out, or take it on a shield. The rest of the pack
   hit as they did.
@@ -3200,7 +3200,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Mosscrest Gorilla | 240 | 15 | 0.85 s | 4 | The jungle's gorillas, in troops of two or three: a blue-black ape with a colossal hump of shoulders, the small head sunk low before it under a tall crest of fur, a bare grey face of heavy brow, broad flat nose and an underbite of two great tusks; huge long arms shaggy at the forearms, pale knuckled hands; a big swinging punch. Hitting it interrupts it |
 | Mosscrest Silverback | 400 | 24 | 1.2 s | 6 | The gorillas' elders, leading the later troops: bigger, charcoal with a silver saddle over the hump and back, a white crest, beard and sideburns; brings both fists down in a slow crushing smash and finishes it whatever you do (poise) |
 | Highland Grizzly | 260 | 16 | 0.85 s | 5 | The snowfields' bears, in pairs and threes: a great brown grizzly, hump-shouldered, snarling, quick for its bulk; a lunging bite. Hitting it interrupts it |
-| Blightfur Grizzly | 280 | 16 | 0.85 s | 5 | The Plaguelands' diseased bears, in pairs and threes: the grizzly in a sickly mauve-grey coat, crusted with blistered sores and raked down the flanks to the ribs, a little tougher; a lunging bite. Hitting it interrupts it |
+| Blightfur Grizzly | 280 | 16 | 0.85 s | 5 | The Plaguelands' diseased bears and Fellwood's Angerclaws, in pairs and threes: the grizzly in a sickly mauve-grey coat, crusted with blistered sores and raked down the flanks to the ribs, a little tougher; a lunging bite. Hitting it interrupts it |
 | Rimehorn Yeti | 380 | 22 | 1.25 s | 5 | The snowfields' heavy, in twos and threes: a hulking white-furred ape with a bare blue face, chest and hands, a white beard, long ridged horns swept out sideways; a slow two-fisted smash. Can't be interrupted |
 | Orc Grunt | 170 | 13 | 0.95 s | 3 | The forest's: hulking grey orcs, barefoot, in a harness of red straps, a great war axe, in warbands with the wolves they keep (the farmstead's squatters later on); an overhead chop (1.6 m). Hitting it interrupts it |
 | Orc Doomcaller | 125 | 15 | 1.05 s | 3 | The orcs' warlocks, one in each warband: grey, topknotted, a plaited beard, a crimson-collared plum robe, a bone-headed cane; keep about 9 m back and hurl shadow bolts. Hitting it interrupts it |

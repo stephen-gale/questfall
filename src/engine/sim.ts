@@ -3172,8 +3172,9 @@ function spawnSlot(s: State, c: CampState, def: CampDef, k: number, ev: GameEven
   }
   if (have === 0 && !same && kinds.length > 1 && kinds.every(t => t === head)) kinds[kinds.length - 1] = pool.find(t => t !== head)!;
   kinds.forEach((t, j) => spawnOne(s, c, def, k, ev, lying, rising, have + j, t));
-  // Now and then a whole pack comes with a leader (LEADER).
-  if (have === 0 && n >= 3 && s.level >= LEADER.level && !c.swarm) {
+  // Now and then a whole pack comes with a leader (LEADER), in the dungeons and raids alone: an open zone's only elites are
+  // its rares and its quests' named bosses (Steve 2026-12-24).
+  if (isRift(hereKind(s)) && have === 0 && n >= 3 && s.level >= LEADER.level && !c.swarm) {
     [r, s.seed] = rand(s.seed);
     const e = s.enemies[s.enemies.length - n];
     if (r < LEADER.chance && !e.rare && !ENEMIES[e.type].rooted) { e.lead = true; e.hp = e.maxHp = Math.round(e.maxHp * LEADER.hp); }

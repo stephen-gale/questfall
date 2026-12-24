@@ -36,7 +36,7 @@ function sets(go: () => State, n: number, mind = (_: State) => {}) {
 function fell(s: State, ticks: number, ok = (_: State) => false) {
   const ev: GameEvent[] = [];
   for (let k = 0; k < ticks && !ok(s); k++) {
-    s.player.hp = s.player.maxHp;
+    s.player.hp = s.player.maxHp = 1e6; // (however hard one blow lands on a knight with no gear)
     for (const e of s.enemies) if (e.state !== 'dead') { e.hp = Math.min(e.hp, 1); }
     const r = step(s, { ...idle, strike: k % 20 === 0 }); s = r.state; ev.push(...r.events);
   }

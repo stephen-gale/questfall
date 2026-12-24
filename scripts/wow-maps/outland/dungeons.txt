@@ -30,14 +30,14 @@ o 87,54,5,3.2 imp|The Stairhead
 c 5 85,54 77,49 73,44
 o 73,40,3.4,4.2 felorc|The Guard Post
 c 4 71,41.5 67,41.5
-r 61.5,41.5,6.6,5.2 moarg|The Maker's Cells|dg_bfu_maker
+r 61.5,41.5,6.6,5.2 felorc|The Maker's Cells|dg_bfu_maker
 c 4 56,41.5 51,43 48,44
 c 5 47,44 45.5,38 45.5,28 47,20
 c 4 48,20 55,21.5
-o 46,32,2.6,6 ganarg|The Bent Passage
+o 46,32,2.6,6 felorccaster|The Bent Passage
 r 61.5,21.5,7,5.2 felorc|The Prison Block|dg_bfu_cells
 c 4 68,21.5 73,21.5
-r 80.5,18.5,10,4.2 deathwatcher|Broggok's Pit|dg_bfu_vats
+r 80.5,18.5,10,4.2 felorc|Broggok's Pit|dg_bfu_vats
 r 75.5,23,4.5,4 -|The Spillway
 c 5 87.5,21 86.5,27
 o 86.5,28.8,4,2.8 imp|The Summoning Step
@@ -220,7 +220,7 @@ o 70,16,8.4,6 auchenai|The Phasing Hall|dg_auc_brazier
 c 7 70,20 70,65
 o 70,29,4.4,3.6 auchenaipriest|The Bridge Head
 o 70,46,3.4,5 auchenai|The Bridge of Souls
-r 70,70,6.4,7.4 deathwatcher|Shirrak's Watch|dg_auc_gate
+r 70,70,6.4,7.4 minion|Shirrak's Watch|dg_auc_gate
 c 5 70,77 70,88 82,88
 r 90,87.5,9.4,6.4 brute|Chamber of the Restful|dg_auc_ossuary
 c 5 99,88 111,88 111,78
@@ -362,7 +362,7 @@ c 5 119,49 100,49
 o 107,49,3,3 bloodelf|The Potting Walk
 r 92.5,49,7,6 tempestgolem|The Peacekeepers' Court|dg_bot_fountain
 c 5 86,49 79,49
-o 71,49,9.4,9.4 dragonhawk|The Falconry|dg_bot_perch
+o 71,49,9.4,9.4 eagle|The Falconry|dg_bot_perch
 c 5 71,41 71,33
 r 71,28,5.4,4.6 bloodelf|Sarannas's Post
 c 5 71,24 71.5,18 63,15.5

@@ -2371,10 +2371,14 @@ async function start() {
     face.tick(); gearIcons.tick();
   };
   // The target frame, top middle: what you've targeted (its portrait, level coloured by how it compares with yours,
-  // its name and health); a boss's and his escort's framed by a gold dragon, as WoW's elites.
+  // its name and health); an elite's framed by a gold dragon, as WoW's (isElite).
   const tface = new TargetFace($('tgtcv') as HTMLCanvasElement);
   const tgtQuest = $('tgtquest'); tgtQuest.innerHTML = gameIcon('strike');
   let tgtKey = '';
+  /** Whether it wears an elite's frame: a rare elite, a boss or a Wanted outlaw anywhere; a boss's escort and a pack's leader
+   *  in a dungeon or raid only (Steve 2026-12-24: "The only elites in open zones (not dungeons) should be the rare elites";
+   *  "Yes the name quest bosses can be elites"). */
+  const isElite = (e: State['enemies'][number]) => !!e.rare || !!e.named || e.id === state.boss || isBoss(e.type) || isRift(hereKind(state)) && (e.camp === 0 || !!e.lead);
   const foeName = (e: State['enemies'][number]) => e.rival ? rivalName(e.rival) : e.rare ?? e.named ?? LOCAL_NAMES[hereKind(state)]?.[e.type] ?? ENEMY_NAMES[e.type];
   const drawTarget = (e: State['enemies'][number] | undefined) => {
     targetEl.hidden = !e || state.phase !== 'fight';
@@ -2384,7 +2388,7 @@ async function start() {
       tgtKey = k;
       tface.show(`${shape}|${coatOf(e)}|${e.rival?.seed ?? ''}|${e.rare ?? ''}`, () => enemyFigure(shape, coatOf(e), e.rival, e.level, e.rare), idleClip(shape));
       tgtName.textContent = foeName(e);
-      targetEl.classList.toggle('elite', e.camp === 0 || isBoss(e.type) || !!e.rare || !!e.lead);
+      targetEl.classList.toggle('elite', isElite(e));
       targetEl.classList.toggle('rare', !!e.rare); // (a rare elite: the dragon in silver)
     }
     tgtQuest.hidden = !questMob(state, e); // (one you need for a quest: the quest sword over its portrait's top left, as by its health bar)
@@ -2492,7 +2496,7 @@ async function start() {
         pl.key = k; pl.nm.textContent = name;
         pl.lv.className = `lv ${c}`; pl.lv.innerHTML = c === 'skull' ? gameIcon('skull') : String(e.level);
         pl.el.classList.toggle('neutral', PASSIVE.includes(e.type)); pl.el.classList.toggle('rival', !!e.rival);
-        pl.el.classList.toggle('elite', !e.rare && (!!e.lead || e.camp === 0 || isBoss(e.type))); pl.el.classList.toggle('rare', !!e.rare);
+        pl.el.classList.toggle('elite', !e.rare && isElite(e)); pl.el.classList.toggle('rare', !!e.rare);
         pl.el.classList.toggle('tgt', e === tgt);
       }
       pl.nm.hidden = bare(e);
