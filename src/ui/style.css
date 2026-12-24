@@ -709,7 +709,7 @@ body.hurt::after { content: ""; position: fixed; inset: 0; pointer-events: none;
 .achcat.glow { border-color: #e2bd68; animation: rwglow 1.8s ease-in-out infinite alternate; }
 .achcat.glow > summary b { color: var(--gold); }
 #overlay button.ach.glow { border-color: #e2bd68; background: linear-gradient(#4a3a1c, #261d0e); animation: rwglow 1.8s ease-in-out infinite alternate; }
-#overlay :is(button.classpick, button.racepick, button.petpick, button.selcard) { color: var(--text); background: var(--panel); border: 1px solid #0000; text-shadow: none;
+#overlay :is(button.classpick, button.racepick, button.petpick) { color: var(--text); background: var(--panel); border: 1px solid #0000; text-shadow: none;
   box-shadow: inset 0 0 0 1px #6a6458, 0 3px 8px #000a; }
 #overlay button:disabled { opacity: .35; }
 #overlay .bar { width: 200px; height: 6px; border-radius: 1px; background: var(--trough); border: 0; box-shadow: var(--bezel); overflow: hidden; }
@@ -1108,8 +1108,40 @@ button.ach.open .achbar { display: flex; }
 #overlay button.slot.mogpick { width: 48px; height: 48px; border-radius: 4px; }
 #overlay button.slot.mogpick.sel { box-shadow: 0 0 0 2px #e8c872, 0 0 8px #e8c87288; }
 
-/* Home: the character select, as WoW's. The stage fills the top (the dais, the character on it, their name over its
-   foot), the characters in a strip of cards under it, Enter world at the bottom by the thumb. The backdrop is a dim hall
+/* Home: a dashboard. The characters' rows scroll; the account's figures and Enter world stay at the foot, by the thumb.
+   A row: portrait with the level on its rim, class icon, name and money, the cog, then its figures under them. */
+.dash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 14px); }
+#overlay .dashtitle { flex: none; margin: 0; height: 42px; font: 28px/42px var(--quest); color: var(--gold); text-shadow: var(--outline), 0 2px 8px #000; }
+.dashlist { flex: 1; min-height: 0; width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 8px; padding: 2px; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: none; }
+.dashlist::-webkit-scrollbar { display: none; }
+.dashrow { flex: none; display: grid; grid-template-columns: 64px minmax(0, 1fr) 44px; column-gap: 10px; align-items: center; padding: 6px 0 8px 8px; border-radius: 5px; cursor: pointer;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cc) 16%, #16151a), #121116 60%); box-shadow: inset 0 0 0 1px #4a463e; }
+.dashrow.on { background: linear-gradient(90deg, color-mix(in srgb, var(--cc) 26%, #2a2218), #1c1610 70%); box-shadow: inset 0 0 0 2px var(--gold); }
+#overlay button.dashface { grid-row: 1 / 3; position: relative; min-width: 0; min-height: 0; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #4a443c, #17151a 75%); box-shadow: 0 0 0 2px var(--cc); }
+.dashface canvas { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.dashface em { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); min-width: 28px; padding: 1px 5px; border-radius: 9px; font: 13px/16px var(--title); color: var(--gold); background: #0e0d11; box-shadow: 0 0 0 1px var(--cc); }
+.dashwho { display: flex; align-items: center; gap: 6px; min-width: 0; height: 40px; }
+.dashwho .clsicon { flex: none; width: 22px; height: 22px; fill: var(--cc); }
+.dashwho > b { flex: 1; min-width: 0; font: 18px var(--title); color: var(--cc); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dashwho .money { flex: none; font-size: 13px; }
+#overlay button.dashcog { min-width: 0; min-height: 0; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; background: none; border: 0; box-shadow: none; color: var(--muted); }
+.dashcog svg { width: 20px; height: 20px; fill: currentColor; }
+.dashfigs { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 6px 8px; }
+.dashrow .dashfigs { grid-column: 2 / 4; padding-right: 12px; grid-template-columns: 1fr 1fr 1.2fr auto; }
+.dashrow .dashfigs span:last-child { min-width: 66px; }
+.dashfigs span { display: grid; gap: 1px; justify-items: start; }
+#overlay .dashfigs small { font: 12px/14px var(--body); color: var(--muted); white-space: nowrap; }
+.dashfigs b { font: 15px/18px var(--title); color: var(--text); white-space: nowrap; }
+.dashfigs i { font-style: normal; color: var(--muted); }
+#overlay button.dashnew { flex: none; width: 100%; min-height: 46px; padding: 0; font-size: 15px; color: var(--gold); }
+.dashacct { flex: none; width: 100%; max-width: 560px; padding: 8px 14px 10px; border-radius: 5px; background: var(--panel); box-shadow: inset 0 0 0 1px #6a6458; }
+#overlay .dashacct h2 { margin: 0 0 6px; font: 15px/18px var(--title); color: var(--gold); text-align: left; }
+.dashacct .dashfigs { grid-template-columns: repeat(3, auto); }
+.dash #go { flex: none; }
+
+/* A character looked at from home, as WoW's character select. The stage fills the top (the dais, the character on it, their name over its
+   foot), Enter world at the bottom by the thumb. The backdrop is a dim hall
    with the picked class's colour as a haze behind the dais. */
 .charsel { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 12px;
   padding: calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 18px);
@@ -1119,26 +1151,10 @@ button.ach.open .achbar { display: flex; }
 .charsel::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#000a, #0000 22%, #0000 52%, #000a 68%, #000d 80%); }
 .selstage { position: relative; flex: 1; width: 100%; min-height: 0; }
 .selstage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#overlay .seltitle { position: absolute; top: 4px; left: 0; right: 0; margin: 0; font: 30px var(--quest); pointer-events: none;
-  color: var(--gold); text-shadow: var(--outline), 0 2px 8px #000; }
 .selwho { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 0 4px; display: grid; justify-items: center; gap: 2px; pointer-events: none;
   background: radial-gradient(ellipse 62% 70% at 50% 62%, #000c, #0008 55%, transparent 80%); }
-.selname { display: flex; align-items: center; gap: 6px; pointer-events: auto; }
 .selwho .cname { font: 700 26px var(--title); text-shadow: 0 2px 4px #000, 0 0 12px #000; }
 .selwho span { color: var(--text); font-size: 15px; text-shadow: 0 1px 3px #000; }
-#overlay .selwho small { color: #d8c79a; font-size: 13px; text-shadow: 0 1px 3px #000; }
-.selwho .edit { width: 44px; height: 44px; margin-right: -50px; display: grid; place-items: center; border-radius: 50%; color: var(--gold); cursor: pointer; }
-.selwho .edit svg { width: 22px; height: 22px; fill: currentColor; opacity: .8; }
-.selroster { display: flex; gap: 8px; width: 100%; padding: 4px 16px; overflow-x: auto; scroll-snap-type: x proximity; touch-action: pan-x; scrollbar-width: none; justify-content: safe center; }
-.selroster::-webkit-scrollbar { display: none; }
-#overlay button.selcard { flex: none; scroll-snap-align: center; min-width: 0; width: 88px; min-height: 0; height: 92px; padding: 6px 4px; display: grid; justify-items: center; align-content: center; gap: 3px;
-  text-transform: none; letter-spacing: 0; border-color: #4e4450; }
-#overlay button.selcard b { width: 100%; font: 700 13px var(--title); color: var(--cc); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#overlay button.selcard small { font: 600 11px var(--body); color: var(--muted); }
-#overlay button.selcard .clsicon { width: 30px; height: 30px; margin: 0; fill: var(--cc); }
-#overlay button.selcard.on { border-color: var(--gold); background: linear-gradient(#3e3224, #1a130c); box-shadow: 0 0 12px #e3c07a66, inset 0 0 14px #e3c07a22; }
-#overlay button.selnew { border-style: dashed; color: var(--gold); }
-#overlay button.selnew i { font: 400 34px var(--title); font-style: normal; line-height: 30px; }
 .charsel #go { flex: none; }
 .charsel button.corner { z-index: 2; }
 
@@ -1181,7 +1197,7 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 #tip p.num, .abtip p.num { color: #d8d0c0; font-size: 13px; }
 #tip p.need, .abtip p.need { color: #ff4040; font-size: 13px; }
 #tip p.dmg, .abtip p.dmg { color: #fff; font-size: 13px; font-weight: 700; }
-.charsel > .selroster, .charsel > #go { position: relative; }
+.charsel > #go { position: relative; }
 /* The card explaining talents: wider, the trainer's building turning in place of an icon. */
 #learned .card.talents { width: min(320px, 88vw); }
 #learned .card.talents canvas.hall, .card.quest canvas.hall { display: block; width: 100%; height: 170px; margin: 8px 0 2px;

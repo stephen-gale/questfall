@@ -93,6 +93,13 @@ export class Portrait {
   }
 }
 
+/** A hero's head and shoulders in the camera. */
+function frameHead(f: ReturnType<typeof makeFigure>, camera: THREE.PerspectiveCamera) {
+  const head = f.root.getObjectByName('Knight_Head') ?? f.root.getObjectByName('Mage_Head') ?? [f.root.getObjectByName('Rogue_Head_Hooded'), f.root.getObjectByName('Rogue_Head')].find(o => o?.visible) ?? null;
+  const box = new THREE.Box3().setFromObject(head ?? f.root, true), mid = box.getCenter(new THREE.Vector3()), h = box.getSize(new THREE.Vector3()).y || 1;
+  camera.position.set(mid.x + 0.25 * h, mid.y + 0.1 * h, mid.z + h * 3.6); camera.lookAt(mid.x, mid.y - 0.12 * h, mid.z);
+}
+
 /** The HUD's portrait: his head and shoulders as he's dressed, in a tiny view of its own: a still picture (Steve
  *  2026-12-20: "just have them static"), drawn again when he's dressed, a few times while his textures come in. */
 export class Face {
@@ -124,9 +131,7 @@ export class Face {
     f.root.rotation.y = 0.35; this.scene.add(f.root);
     loop(f, f.actions.Idle ? 'Idle' : 'Idle_Combat', 0); f.mixer.update(0.01); f.root.updateMatrixWorld(true);
     this.fig = f;
-    const head = f.root.getObjectByName('Knight_Head') ?? f.root.getObjectByName('Mage_Head') ?? [f.root.getObjectByName('Rogue_Head_Hooded'), f.root.getObjectByName('Rogue_Head')].find(o => o?.visible) ?? null;
-    const box = new THREE.Box3().setFromObject(head ?? f.root, true), mid = box.getCenter(new THREE.Vector3()), h = box.getSize(new THREE.Vector3()).y || 1;
-    this.camera.position.set(mid.x + 0.25 * h, mid.y + 0.1 * h, mid.z + h * 3.6); this.camera.lookAt(mid.x, mid.y - 0.12 * h, mid.z);
+    frameHead(f, this.camera);
     this.left = PORTRAIT.redraws; this.acc = 1; f.redressed = () => { this.left = 2; };
   }
 
@@ -137,6 +142,58 @@ export class Face {
     this.acc += dt; if (this.acc < PORTRAIT.every) return;
     this.acc = 0; this.left = ready(this.fig) ? Math.min(this.left - 1, 1) : this.left - 1;
     this.renderer.render(this.scene, this.camera);
+  }
+}
+
+/** The home screen's portraits: every character's head and shoulders as they're dressed, each a still picture on a canvas
+ *  of its own, all drawn by one renderer, drawn again while their textures and armour come in. Thrown away with the screen. */
+export class Faces {
+  private renderer: THREE.WebGLRenderer | null = null;
+  private camera = new THREE.PerspectiveCamera(24, 1, 0.05, 20);
+  private scene = new THREE.Scene();
+  private sitters: { out: CanvasRenderingContext2D; fig: ReturnType<typeof makeFigure>; left: number }[] = [];
+  private timer = 0;
+
+  constructor(size: number) {
+    try { this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch { return; }
+    this.renderer.setSize(size, size, false);
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace; this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.25;
+    this.scene.add(new THREE.HemisphereLight(0xc8d4e8, 0x2a2016, 1.3));
+    const key = new THREE.DirectionalLight(0xffd8a8, 2.8); key.position.set(2, 3, 4); this.scene.add(key);
+    const rim = new THREE.DirectionalLight(0x8ab0ff, 1.6); rim.position.set(-3, 2.5, -3); this.scene.add(rim);
+    this.timer = window.setInterval(() => this.draw(), PORTRAIT.every * 1000);
+  }
+
+  /** One more, drawn on `canvas`. */
+  add(canvas: HTMLCanvasElement, worn: Partial<Record<GearSlot, Item>>, style: Style, key: ModelKey, cls: ClassId) {
+    const out = canvas.getContext('2d');
+    if (!this.renderer || !out) return;
+    canvas.width = canvas.height = this.renderer.domElement.width;
+    const fig = makeFigure(key); dress(fig, worn, style, cls);
+    fig.root.rotation.y = 0.35;
+    loop(fig, fig.actions.Idle ? 'Idle' : 'Idle_Combat', 0); fig.mixer.update(0.01); fig.root.updateMatrixWorld(true);
+    const sitter = { out, fig, left: PORTRAIT.redraws };
+    fig.redressed = () => { sitter.left = Math.max(sitter.left, 2); };
+    this.sitters.push(sitter);
+  }
+
+  private draw() {
+    for (const s of this.sitters) {
+      if (s.left <= 0) continue;
+      s.left = ready(s.fig) ? Math.min(s.left - 1, 1) : s.left - 1;
+      this.scene.add(s.fig.root); frameHead(s.fig, this.camera);
+      this.renderer!.render(this.scene, this.camera);
+      this.scene.remove(s.fig.root);
+      const { width: w, height: h } = s.out.canvas;
+      s.out.clearRect(0, 0, w, h); s.out.drawImage(this.renderer!.domElement, 0, 0, w, h);
+    }
+  }
+
+  dispose() {
+    clearInterval(this.timer);
+    for (const s of this.sitters) { s.fig.redressed = undefined; freeFigure(s.fig.root); }
+    this.sitters = [];
+    this.renderer?.dispose(); this.renderer?.forceContextLoss();
   }
 }
 

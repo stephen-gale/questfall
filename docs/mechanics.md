@@ -136,10 +136,15 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   for good, as WoW's: where they are, their quests, the zones they've opened. Nothing ends it; **Save and quit** (pause menu:
   Settings, Save and quit, then Close at the foot to go back to the game) is logging out: everything's kept as it is and it's to the character select. (In the code
   the world in progress is still the `RunSave` in `src/ui/runSave.ts`.)
-- The home screen is a **character select**, as WoW's: the picked character on a dais (swipe to spin), their name in
-  their class's colour (`CLASS_COLOUR` in `src/ui/classes.ts`), level, race and class and where they are (the zone their
-  world is in, or their city); a strip of every character (tap to pick; the last card, **+ New**, makes one) and
-  **Enter world**. Behind the dais, their race's homeland (`RACE_SCENE` in `src/ui/charStage.ts`: scenery, sky, light,
+- The home screen is a **dashboard** (`title` in `src/main.ts`, its figures in `src/ui/dashboard.ts`): a row for each character,
+  the last played first, with their portrait and level, class icon, name in their class's colour (`CLASS_COLOUR` in
+  `src/ui/classes.ts`), money (no copper past a gold, no silver past a hundred), achievement points, gear sets complete, highest
+  rift completed and time played. A set is complete once all six of its armour pieces have been found (kept as transmog's
+  looks are, even once sold), of the 13 a class has. Tap a row to pick; its cog changes name or race, or deletes; **+ New
+  character** ends the list. Under them the **Account**: companions, mounts and rare elites (each kind once, whoever found or
+  slew it), every character's achievement points together, gear sets of all nine classes' 117, and time played (deleted
+  characters' too); and **Enter world**. Tapping a portrait shows that character on a dais (swipe to spin) with their pet and
+  companion. Behind the dais, their race's homeland (`RACE_SCENE` in `src/ui/charStage.ts`: scenery, sky, light,
   snow, fireflies or motes, and the ambience of the matching zone). (Settings top right; the Character screen is the portrait in the world). Picking only shows them; Enter world as
   another character swaps them in first (a reload, then straight in). Enter world carries on just where you were when you quit; a brand-new character starts in their
   town. A reload on the character select stays there (for that session). **Opening the game goes straight into the
