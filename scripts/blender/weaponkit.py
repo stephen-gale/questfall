@@ -3,7 +3,7 @@
 # draws however many colours it has. Every blade and plate has real thickness, a bright ground edge, a lit and a shaded
 # side; what's in a crease is darkened as it's built (`shade`), as a hand-painted texture would.
 import bpy, bmesh, math
-from mathutils import Vector as V, Matrix
+from mathutils import Vector as V, Matrix, Euler
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import tessellate_polygon
 from shapely.geometry import Polygon, Point
@@ -61,8 +61,13 @@ def move(o, x=0, z=0, s=1, rot=0):
     return [((a * c - b * n) * s + x, (a * n + b * c) * s + z) for a, b in o]
 def both(half):
     """The right half of a symmetrical outline, bottom to top, closed by its mirror."""
-    return list(half) + [(-x, z) for x, z in reversed(half) if abs(x) > 1e-4]
+    return list(half) + [(-q[0], *q[1:]) for q in reversed(half) if abs(q[0]) > 1e-4]
 
+
+def turned(rot):
+    """A matrix, or angles about X, Y and Z, or one about Z; none for no turn."""
+    if isinstance(rot, (int, float)): rot = (0, 0, rot)
+    return rot.to_3x3() if isinstance(rot, Matrix) else Euler(rot).to_matrix() if rot else Matrix.Identity(3)
 
 class W:
     def __init__(self): self.v = []; self.f = []; self.part = 0
@@ -239,7 +244,7 @@ class W:
 
     def box(self, c, h, col, edge=None, bev=0.12, rot=None):
         """A block with its corners taken off, the chamfers in the (lighter) edge's colour."""
-        c = V(c); R = rot or Matrix.Identity(3); co = C(col); e = C(edge) if edge else mix(co, (0xffffff, 'c'), 0.28); e = Col((*e[:3], co[3])) if not edge else e
+        c = V(c); R = turned(rot); co = C(col); e = C(edge) if edge else mix(co, (0xffffff, 'c'), 0.28); e = Col((*e[:3], co[3])) if not edge else e
         b = bev * min(h); vid = {}; verts = []
         for sx in (-1, 1):
             for sy in (-1, 1):
@@ -301,7 +306,7 @@ class W:
 
     def skull(self, c, s, col='bone', eye='soot', jaw=True, rot=None, fangs=False):
         """A skull facing -Y, s its half-height."""
-        c = V(c); R = rot or Matrix.Identity(3); b = len(self.v); m = lambda x, y, z: (x * s, y * s, z * s)
+        c = V(c); R = turned(rot); b = len(self.v); m = lambda x, y, z: (x * s, y * s, z * s)
         o = V((0, 0, 0)); k = C(col)
         def at(fn):
             i = len(self.v); fn()
