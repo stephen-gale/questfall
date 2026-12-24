@@ -850,8 +850,8 @@ async function start() {
    *  player hasn't done yet, there till they do it (`guide`, src/ui/hints.ts). */
   const hintEl = $('hint');
   const sayHint = (text: string, how: 'show' | 'on') => {
-    const f = $('face').getBoundingClientRect(); // (hidden as a ghost: then where the last one was, or the stylesheet's place)
-    hintEl.textContent = text; if (f.height) hintEl.style.bottom = `${innerHeight - f.top + HINT.above}px`;
+    const f = $('face').getBoundingClientRect(); // (off the top as a ghost on a tablet: then where the last one was, or the stylesheet's place)
+    hintEl.textContent = text; if (f.top > innerHeight / 3) hintEl.style.bottom = `${innerHeight - f.top + HINT.above}px`;
     hintEl.classList.remove('show', 'on'); void hintEl.offsetWidth; hintEl.classList.add(how);
   };
   const showHint = (key: HintId, text: string) => { did(key); sayHint(text, 'show'); };
