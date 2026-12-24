@@ -109,12 +109,12 @@ def trollhexer():
     m = Hero(KK, OUT, 'Trollhexer', 'knight', 'troll', dye=dict(skin=(rgb(52, 92, 126), rgb(182, 224, 240)), hair=(rgb(120, 20, 6), rgb(255, 140, 76))), bare=True); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); face(m, ear=0.4, tusk=0); mask(m, tusk=0.4); [tg(m.hp(0.09 * math.sin(a), 0.1 - 0.05 * math.cos(a), 0.08 - 0.12 * abs(math.sin(a * 0.5))), (0.9 * math.sin(a), 0.7, 0.1 - 0.6 * (i % 2)), 0.34, 0.075, HAIR, part=m.hair, flat=0.5, bend=V((0, 0, -1)), bendk=0.9) for i, a in enumerate(np.linspace(-2.4, 2.4, 13))]
     vest(m, CLOTH); [m.belt(dz, 0.06, LEATHER, off=0.01, th=0.04) for dz in (0.06, 0.14)]
     for s, x in SIDES: m.cuff(f'lowerarm.{x}', 0.5, 0.92, 0.03, 0.04, HIDE, th=0.02); [tg(c + V((math.sin(a) * r, 0, math.cos(a) * r)) if False else c + V((0, -math.sin(a) * r, math.cos(a) * r)), V((0.35 * s, -0.8 * math.sin(a), 0.8 * math.cos(a))), 0.12, 0.05, FUR, f'lowerarm.{x}', flat=0.5, rings=3) for t in (0.5, 0.92) for c, d, r in (m.on(f'lowerarm.{x}', t),) for a in np.linspace(0, 6.28, 10)[:-1]]; wraps(m, f'upperarm.{x}', 0.8, 0.95, 2, TRIM)
-    gown_(m, 0.42, 0.42, w=0.06, folds=6, r0=0.23); fringe(m, FUR, 0.56, 34, 0.4, w=0.11); shoes2(m); stave(m, -0.35, 0.5, 0.035); hl = N.slot('r'); m.blade(hl, [(-0.05, 0.05, 0.48), (-0.1, 0.12, 0.6), (-0.06, 0.13, 0.74), (0.0, 0.06, 0.86)], CORD, th=0.04)
+    gown_(m, 0.16, 0.42, w=0.06, folds=6, r0=0.23); fringe(m, FUR, 0.34, 34, 0.24, w=0.09); shoes2(m); stave(m, -0.35, 0.5, 0.035); hl = N.slot('r'); m.blade(hl, [(-0.05, 0.05, 0.48), (-0.1, 0.12, 0.6), (-0.06, 0.13, 0.74), (0.0, 0.06, 0.86)], CORD, th=0.04)
     def paint(b):
         sk = tskin(b, m, ((52, 92, 126), (112, 172, 204), (182, 224, 240))); rd = C3(b, ((90, 8, 14), (184, 32, 40), (238, 92, 88)), 3.0); ve = C3(b, ((52, 30, 20), (112, 74, 50), (168, 124, 92)), 3.0); return pal(b, m, sk, hair=((120, 20, 6), (226, 62, 24), (255, 140, 76)), vest=np.where(b.z < HP.z + 0.12, rd, ve), hide=C3(b, ((90, 32, 12), (178, 82, 36), (226, 138, 82))), legs=sk, head=skull(b, m, sk, rgb(20, 30, 50)), body=zones(b, m, sk, ve, rd))
     m.paint(FORM, paint, glow=[EYE], strength=0.4)
 def shoes2(m):      # bare two-toed feet under a skirt, the legs being gone
-    for s, x in SIDES: f = bh(f'foot.{x}'); m.ball((f.x, f.y - 0.05, 0.09), (0.12, 0.2, 0.1), HEAD, f'foot.{x}', g=0.6); [m.ball((f.x + 0.065 * j, f.y - 0.24, 0.07), (0.068, 0.12, 0.068), HEAD, f'toes.{x}', g=0.7) for j in (-1, 1)]; [m.ball((f.x + 0.065 * j, f.y - 0.33, 0.085), (0.04, 0.04, 0.035), CLAW, f'toes.{x}', g=0.7) for j in (-1, 1)]
+    for s, x in SIDES: f = bh(f'foot.{x}'); m.ball((f.x, f.y - 0.05, 0.09), (0.12, 0.2, 0.1), LEGS, f'foot.{x}', g=0.6); [m.ball((f.x + 0.065 * j, f.y - 0.24, 0.07), (0.068, 0.12, 0.068), LEGS, f'toes.{x}', g=0.7) for j in (-1, 1)]; [m.ball((f.x + 0.065 * j, f.y - 0.33, 0.085), (0.04, 0.04, 0.035), CLAW, f'toes.{x}', g=0.7) for j in (-1, 1)]
 
 
 @form
@@ -127,7 +127,7 @@ def foresttroll():
         m.cuff(f'lowerleg.{x}', 0.3, 0.95, 0.03, 0.03, LEATHER, th=0.03); k = bh(f'lowerleg.{x}'); m.ball(k + V((0, -0.13, 0.02)), (0.1, 0.05, 0.1), LEATHER, f'lowerleg.{x}', g=0.7)
     m.toeclaws(0.06, 0.06, 2); club(m)
     def paint(b):
-        sk = tskin(b, m, ((74, 104, 86), (146, 178, 152), (216, 232, 214)), (40, 60, 60)); dk = C3(b, ((20, 18, 22), (50, 46, 54), (100, 94, 104)), 3.0); lg = np.where(b.z < bt('lowerleg.l').z + 0.12, C3(b, ((50, 60, 110), (96, 110, 164), (152, 166, 208))), dk); return pal(b, m, sk, hair=((150, 158, 160), (218, 224, 226), (255, 255, 255)), vest=C3(b, ((28, 22, 44), (68, 58, 92), (120, 108, 150)), 3.0) * 0.8, hide=C3(b, ((60, 44, 10), (130, 106, 40), (186, 162, 88))), legs=lg, head=skull(b, m, sk, rgb(40, 50, 60), rgb(240, 244, 240)), body=zones(b, m, sk, dk, dk, 0.9), leather=((26, 22, 20), (68, 58, 52), (122, 108, 96)), metal=((110, 110, 90), (228, 226, 200)), claw=((90, 74, 60), (170, 150, 126), (220, 204, 180)))
+        sk = tskin(b, m, ((74, 104, 86), (146, 178, 152), (216, 232, 214)), (40, 60, 60)); dk = C3(b, ((20, 18, 22), (50, 46, 54), (100, 94, 104)), 3.0); lg = np.where(b.z < bt('lowerleg.l').z + 0.12, sk, dk); return pal(b, m, sk, hair=((150, 158, 160), (218, 224, 226), (255, 255, 255)), vest=C3(b, ((28, 22, 44), (68, 58, 92), (120, 108, 150)), 3.0) * 0.8, hide=C3(b, ((60, 44, 10), (130, 106, 40), (186, 162, 88))), legs=lg, head=skull(b, m, sk, rgb(40, 50, 60), rgb(240, 244, 240)), body=zones(b, m, sk, dk, dk, 0.9), leather=((26, 22, 20), (68, 58, 52), (122, 108, 96)), metal=((110, 110, 90), (228, 226, 200)), claw=((90, 74, 60), (170, 150, 126), (220, 204, 180)))
     m.paint(FORM, paint, glow=[EYE], strength=0.35)
 
 

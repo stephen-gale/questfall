@@ -171,7 +171,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Pierce Armour', look: 'blood', every: 11, time: 1.3, radius: 4, hit: 1.3 },
     { kind: 'call', name: 'Shrill Cry', look: 'storm', at: [0.7, 0.35], type: 'hippogryph', n: 2 }] },
   // Durotar's Zalazane: Healing Wave, Shrink, and the trolls he's hexed.
-  zalazane: { zone: 'durotar', name: 'Zalazain', base: 'trollhexer', escort: 'troll', def: { hp: 1100, damage: 22, radius: 0.55, reach: 1.8, windup: 1.1, speed: 3.0, ranged: { shot: 'hex', speed: 10, range: 5 } }, moves: [
+  zalazane: { zone: 'durotar', name: 'Zalazain', base: 'trollhexer', escort: 'troll', def: { hp: 1100, damage: 22, radius: 0.5, reach: 1.6, windup: 1.1, speed: 3.0, ranged: { shot: 'hex', speed: 10, range: 5 } }, moves: [
     { kind: 'bolt', name: 'Shrink', look: 'venom', every: 10, time: 1.8, hit: 1.3, shot: 'hex', speed: 10 },
     { kind: 'heal', name: 'Healing Wave', look: 'water', every: 25, time: 2.6, below: 0.6, share: 0.06 },
     { kind: 'call', name: 'Hexed Trolls', look: 'venom', at: [0.7, 0.35], type: 'troll', n: 3 }] },
@@ -436,7 +436,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'enrage', name: 'Blood Frenzy', look: 'blood', below: 0.3, hit: 1.3 },
     { kind: 'call', name: 'Roar', look: 'blood', at: [0.6], type: 'bear', n: 2 }] },
   // Zul'Drak's Overlord Drakuru.
-  drakuru: { zone: 'zuldrak', name: 'Overlord Drakuro', base: 'mossflayer', escort: 'zombie', def: { hp: 1500, damage: 31, radius: 0.8, reach: 2.4, windup: 1.1, speed: 3.3 }, moves: [
+  drakuru: { zone: 'zuldrak', name: 'Overlord Drakuro', base: 'mossflayer', escort: 'zombie', def: { hp: 1500, damage: 31, radius: 0.68, reach: 2, windup: 1.1, speed: 3.3 }, moves: [
     { kind: 'bolt', name: 'Shadow Bolt', look: 'venom', every: 9, time: 1.8, hit: 1.4, shot: 'shadow', speed: 11 },
     { kind: 'nova', name: 'Blight Crystal', look: 'venom', every: 12, time: 1.6, radius: 5.5, hit: 1.2 },
     { kind: 'call', name: 'Rise, Drakkari!', look: 'venom', at: [0.7, 0.35], type: 'zombie', n: 3 },
@@ -795,7 +795,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Bellowing Roar', look: 'blood', every: 17, time: 1.8, radius: 7.5, hit: 1.2 },
     { kind: 'call', name: 'Onyxean Whelps', look: 'fire', at: [0.65, 0.4], type: 'blackwhelp', n: 6 }] },
   // Zul'Gurub's High Priest Venoxis.
-  venoxis: { zone: 'zulgurub', room: true, name: 'High Priest Venoxiss', base: 'drakkarioracle', escort: 'serpent', def: { hp: 1800, damage: 33, radius: 0.9, reach: 2.7, windup: 1.1, speed: 3.2, ranged: { shot: 'waterbolt', speed: 10, range: 5 } }, moves: [
+  venoxis: { zone: 'zulgurub', room: true, name: 'High Priest Venoxiss', base: 'drakkarioracle', escort: 'serpent', def: { hp: 1800, damage: 33, radius: 0.67, reach: 2, windup: 1.1, speed: 3.2, ranged: { shot: 'waterbolt', speed: 10, range: 5 } }, moves: [
     { kind: 'nova', name: 'Holy Nova', look: 'venom', every: 11, time: 1.6, radius: 5.5, hit: 1.2 },
     { kind: 'bolt', name: 'Venom Spit', look: 'venom', every: 8, time: 1.6, hit: 1.3, shot: 'waterbolt', speed: 12 },
     { kind: 'enrage', name: 'Serpent Form', look: 'venom', below: 0.5, hit: 1.35 },
@@ -807,12 +807,12 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'heal', name: 'Great Heal', look: 'blood', every: 60, time: 3, below: 0.4, share: 0.12 },
     { kind: 'call', name: 'Bloodseeker Bats', look: 'blood', at: [0.75, 0.5, 0.25], type: 'bat', n: 4 }] },
   // Zul'Gurub's High Priestess Mar'li.
-  marlii: { zone: 'zulgurub', room: true, name: 'High Priestess Mar\'lii', base: 'drakkarioracle', escort: 'spiderlurker', def: { hp: 1750, damage: 33, radius: 0.9, reach: 2.7, windup: 1.1, speed: 3.2, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
+  marlii: { zone: 'zulgurub', room: true, name: 'High Priestess Mar\'lii', base: 'drakkarioracle', escort: 'spiderlurker', def: { hp: 1750, damage: 33, radius: 0.69, reach: 2.1, windup: 1.1, speed: 3.2, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
     { kind: 'bolt', name: 'Poison Volley', look: 'venom', every: 8, time: 1.6, hit: 1.3, shot: 'waterbolt', speed: 12 },
     { kind: 'nova', name: 'Enveloping Webs', look: 'frost', every: 13, time: 1.8, radius: 6, hit: 1.1 },
     { kind: 'call', name: 'Spawn of Mar\'lii', look: 'venom', at: [0.8, 0.55, 0.3], type: 'spiderlurker', n: 3 }] },
   // Zul'Gurub's High Priest Thekal.
-  thekall: { zone: 'zulgurub', room: true, name: 'High Priest Thekall', base: 'drakkarioracle', escort: 'tiger', def: { hp: 1900, damage: 35, radius: 0.9, reach: 2.8, windup: 1.05, speed: 3.6 }, moves: [
+  thekall: { zone: 'zulgurub', room: true, name: 'High Priest Thekall', base: 'drakkarioracle', escort: 'tiger', def: { hp: 1900, damage: 35, radius: 0.65, reach: 2, windup: 1.05, speed: 3.6 }, moves: [
     { kind: 'nova', name: 'Mortal Cleave', look: 'blood', every: 9, time: 1.3, radius: 4.6, hit: 1.5 },
     { kind: 'charge', name: 'Tiger\'s Pounce', look: 'earth', every: 12, time: 0.9, from: 5, hit: 1.4 },
     { kind: 'enrage', name: 'Tiger Form', look: 'blood', below: 0.45, hit: 1.4 },
@@ -834,12 +834,12 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Ground Tremor', look: 'earth', every: 11, time: 2, radius: 6, hit: 1.4 },
     { kind: 'nova', name: 'Entangling Roots', look: 'venom', every: 15, time: 1.6, radius: 5, hit: 1 }] },
   // Zul'Gurub's Hazza'rah, of the Edge of Madness.
-  hazzarah: { zone: 'zulgurub', room: true, name: 'Hazza\'rahh', base: 'drakkarioracle', escort: 'apparition', def: { hp: 1700, damage: 33, radius: 0.9, reach: 2.7, windup: 1.1, speed: 3.1, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
+  hazzarah: { zone: 'zulgurub', room: true, name: 'Hazza\'rahh', base: 'drakkarioracle', escort: 'apparition', def: { hp: 1700, damage: 33, radius: 0.69, reach: 2.1, windup: 1.1, speed: 3.1, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
     { kind: 'nova', name: 'Chain Burn', look: 'storm', every: 10, time: 1.7, radius: 6, hit: 1.3 },
     { kind: 'nova', name: 'Sleep', look: 'storm', every: 16, time: 1.6, radius: 5, hit: 0.9 },
     { kind: 'call', name: 'Nightmare Illusions', look: 'storm', at: [0.75, 0.45, 0.2], type: 'apparition', n: 3 }] },
   // Zul'Gurub's Renataki, of the Edge of Madness.
-  renatakki: { zone: 'zulgurub', room: true, name: 'Renatakki', base: 'gurubashi', escort: 'gurubashi', def: { hp: 1700, damage: 36, radius: 0.8, reach: 2.6, windup: 0.9, speed: 4 }, moves: [
+  renatakki: { zone: 'zulgurub', room: true, name: 'Renatakki', base: 'gurubashi', escort: 'gurubashi', def: { hp: 1700, damage: 36, radius: 0.62, reach: 2, windup: 0.9, speed: 4 }, moves: [
     { kind: 'charge', name: 'Ambush', look: 'blood', every: 10, time: 0.7, from: 4, hit: 1.6 },
     { kind: 'nova', name: 'Thousand Blades', look: 'earth', every: 11, time: 1.5, radius: 6.5, hit: 1.2 },
     { kind: 'enrage', name: 'Frenzy', look: 'blood', below: 0.4, hit: 1.35 }] },
@@ -1536,7 +1536,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'call', name: 'Rune of Summoning', look: 'storm', at: [0.7, 0.4], type: 'powerspark', n: 3 },
     { kind: 'nova', name: 'Shield of Runes', look: 'storm', every: 15, time: 1.7, radius: 6, hit: 1.3 }] },
   // Ulduar's Stormcaller Brundir.
-  brundir: { zone: 'ulduar', room: true, name: 'Stormcaller Brundur', base: 'irondwarf', escort: 'irondwarf', def: { hp: 2350, damage: 40, radius: 0.9, reach: 3, windup: 1.05, speed: 3.4, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+  brundir: { zone: 'ulduar', room: true, name: 'Stormcaller Brundur', base: 'irondwarf', escort: 'irondwarf', def: { hp: 2350, damage: 40, radius: 0.64, reach: 2.1, windup: 1.05, speed: 3.4, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
     { kind: 'nova', name: 'Overload', look: 'storm', every: 12, time: 2.4, radius: 8.5, hit: 1.7 },
     { kind: 'bolt', name: 'Chain Lightning', look: 'storm', every: 5, time: 1.4, hit: 1.4, shot: 'lightning', speed: 15 },
     { kind: 'nova', name: 'Lightning Whirl', look: 'storm', every: 9, time: 1.5, radius: 6, hit: 1.4 }] },

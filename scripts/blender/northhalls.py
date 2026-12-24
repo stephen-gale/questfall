@@ -332,7 +332,7 @@ def lady(m, bob):
 
 @form
 def argent():
-    m = Man(KK, OUT, 'Argent', leg=2.45, sh=0.24, arm=1.15, w=0.86, ak=0.76, lk=0.76, hk=0.85, fk=0.95, waist=0.78, female=True, toes=0, body_ratio=0.09, more=trunk); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD; lady(m, True)
+    m = Hero(KK, OUT, 'Argent', 'rogue', 'human', dye=dict(hair=(rgb(110, 26, 8), rgb(255, 150, 70)))); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD; lady(m, True)
     for s, x in SIDES:
         u = bh(f'upperarm.{x}'); [m.shell(s, x, (ox, 0, oz), (0.2 * q, 0.21 * q, 0.1 * q), METAL, 0.3 + 0.28 * i, 0.6) for i, (ox, oz, q) in enumerate(((0.02, 0.09, 1.0), (0.09, 0.05, 1.0), (0.15, 0.0, 0.92)))]
         m.cuff(f'lowerarm.{x}', 0.05, 0.98, 0.02, 0.05, METAL); [ring(m.bits, *m.on(f'lowerarm.{x}', t)[:2], m.on(f'lowerarm.{x}', t)[2] + o, 0.03, 0.02, WING, f'lowerarm.{x}') for t, o in ((0.08, 0.03), (0.95, 0.055))]; c, d, r = m.on(f'lowerarm.{x}', 0.0); m.ball(c + V((0, 0.02, 0)), (0.085, 0.085, 0.08), METAL, f'lowerarm.{x}', g=0.8)
@@ -354,7 +354,7 @@ def argent():
 
 @form
 def argentpriest():
-    m = Man(KK, OUT, 'Argentpriest', leg=2.45, sh=0.22, arm=1.12, w=0.8, ak=0.66, lk=0.5, hk=0.75, fk=0.85, waist=0.76, female=True, toes=0, body_ratio=0.09, more=trunk); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD; lady(m, False)
+    m = Hero(KK, OUT, 'Argentpriest', 'mage', 'human', dye=dict(hair=(rgb(12, 12, 16), rgb(84, 84, 98)), skin=(rgb(108, 66, 50), rgb(226, 178, 148)))); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD; lady(m, False)
     m.skirt(HP.z + 0.12, 0.05, 0.25, 0.46, CLOTH, wave=0.05, folds=9, legs=0.7, ry=0.97, flare=0.8); m.skirt(HP.z + 0.14, HP.z - 0.36, 0.265, 0.36, FIN, wave=0.03, folds=7, legs=0.35, ry=0.97, gap=0.42, name='over', flare=0.8); m.belt(0.14, 0.09, LEATHER, th=0.045); f = m.front(0, HP.z + 0.14) or HP; m.ball(f + V((0, -0.05, 0)), (0.065, 0.03, 0.06), METAL, 'hips', g=0.9)
     for s, x in SIDES:
         u = bh(f'upperarm.{x}'); m.shell(s, x, (0.02, 0, 0.05), (0.15, 0.17, 0.08), FIN, 0.35, 0.6); ring(m.bits, u + V((0.09 * s, 0, 0.0)), V((1 * s, 0, -0.3)), 0.12, 0.04, 0.03, METAL, f'upperarm.{x}')
