@@ -4,7 +4,8 @@
 // Journeyman Riding. Bought at a market (the rare ones found on the
 // right enemy at level 60), yours for good; you ride the one picked under Collections. Their looks are in
 // src/ui/mounts.ts.
-import { MOUNT, MONEY, SWIFT_LEVEL, type EnemyType } from './tuning';
+import { MOUNT, MONEY, MOUNT_LEVEL, SWIFT_LEVEL, type EnemyType } from './tuning';
+import type { ClassId } from './loot';
 import type { ZoneKind } from './world';
 import { rand } from './rng';
 
@@ -78,4 +79,12 @@ export const FIRST_MOUNT: MountId = 'brownhorse';
 
 /** How much faster than on foot a mount goes (a fraction); none picked: an ordinary one's. */
 export const mountPace = (id: string | null | undefined) => isMount(id) && mountDef(id).swift ? MOUNT.swift : MOUNT.speed;
+/** The two classes whose trainer teaches riding and a mount of their own together, ordinary then swift, as WoW's (Steve
+ *  2026-12-24), for what any ability of that level costs. */
+const CLASS_MOUNTS: Partial<Record<ClassId, readonly [MountId, MountId]>> = { paladin: ['warhorse', 'charger'], warlock: ['felsteed', 'dreadsteed'] };
+export const classMount = (cls: ClassId, swift = false): MountId | undefined => CLASS_MOUNTS[cls]?.[swift ? 1 : 0];
+/** Whether it's one of the class's own, taught rather than found. */
+export const isClassMount = (cls: ClassId | undefined, id: MountId) => !!cls && !!CLASS_MOUNTS[cls]?.includes(id);
+export const ridingLevel = (swift = false) => swift ? SWIFT_LEVEL : MOUNT_LEVEL;
+export const ridingPrice = (cls: ClassId, swift = false) => classMount(cls, swift) ? MONEY.train(ridingLevel(swift)) : swift ? MONEY.swiftRiding : MONEY.riding;
 export const mountPrice = (id: MountId) => mountDef(id).swift ? MONEY.swiftMount : MONEY.mount;

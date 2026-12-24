@@ -18,6 +18,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from northhalls import *
 from northhalls import curve_, random_
+from kinds import stand
 GEM = 21
 FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
@@ -259,7 +260,7 @@ def baltharus():
     def bones(eb):
         h = eb['hips'].head.copy(); par = eb['hips']
         for i in range(4): a = eb.new(f'tail_{i}'); a.head = h + V(TL[i]); a.tail = h + V(TL[i + 1]); a.parent = par; par = a
-    m = Man(KK, OUT, 'Baltharus', bones=bones, leg=2.75, sh=0.47, arm=1.5, w=1.32, ak=1.3, lk=1.08, hk=1.6, fk=1.75, bend={'spine': 8, 'chest': 14, 'head': -16}, wide=1.75, waist=0.95, hump=0.75, digi=1.5, fingers=4, toes=3); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('drakonid', 'Baltharus', bones=bones); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     # a dragon's face, short and broad: heavy brows, a blunt snout, a grin of teeth
     def sculpt(hb):
         hb(0, 0.02, 0.05, 0.14, 1.0, 1.15, 0.95); hb(0, -0.13, 0.0, 0.1, 1.05, 1.3, 0.8); hb(0, -0.26, -0.03, 0.075, 1.15, 1.0, 0.8); hb(0, -0.14, -0.115, 0.075, 1.1, 1.6, 0.5); hb(0, 0.06, -0.12, 0.13, 1, 1, 1.2)

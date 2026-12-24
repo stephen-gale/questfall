@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from naxxfolk import *
 from naxxfolk import FORMS as _F, seam, links, gauss, hornat, mane, beard, robed, shoes, wide_sleeves, skullat, slab, sym, curve_, visage, facepaint, trunk, hooves
 from herokit import Hero
+from kinds import stand
 _F.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 TUNIC, BARE, GEM = 19, 20, 21
@@ -251,7 +252,7 @@ def goatlegs(m, k=1.0, pid=FUR, rows=5, long_=0.24):      # a shaggy pelt from h
 
 @form
 def illhoof():
-    m = Man(KK, OUT, 'Illhoof', leg=3.2, sh=0.42, arm=1.65, w=1.12, ak=1.0, lk=1.05, hk=1.55, fk=0.7, waist=0.72, toes=0, fingers=3, wide=1.5, digi=1.0, hump=0.6, bend={'spine': 4, 'chest': 8, 'head': -12}); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('satyr', 'Illhoof'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.25, at=(0, -0.08, 0.16), brow=1.0, jaw=1.1, eye=(0.022, 0.009, 0.012), nose=1.1); hp = m.hp; mane(m, 0.24, 0.07, n=10, a0=1.1); beard(m, 0.3, 0.05, wide=0.8, rows=2)
     for s, x in SIDES:
         P = [hp(0.07 * s, -0.04, 0.17), hp(0.13 * s, -0.06, 0.29), hp(0.24 * s, 0.0, 0.33), hp(0.3 * s, 0.06, 0.24), hp(0.24 * s, 0.03, 0.17)]; pipe(m, [curve_(P, i / 19) for i in range(20)], lambda t: 0.055 * (1 - 0.8 * t ** 1.5) * (1 + 0.1 * math.sin(t * 60)), CLAW, 'head', sides=8); tg(hp(0.12 * s, 0.0, 0.0), (1.0 * s, 0.35, 0.25), 0.27, 0.075, HEAD, flat=0.35)

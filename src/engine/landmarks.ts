@@ -422,12 +422,12 @@ export const markName = (k: MarkKind): string => MARK_NAMES[k as OwnMark] ?? Obj
  *  scripts/blender/lm_human.py. */
 const DRESSED: Partial<Record<MarkKind, Record<string, string | string[]>>> = {
   tower: { all: 'lm_watchtower' },
-  watchpost: { redridge: 'lm_watchtower', epl: 'lm_watchtower', blastedlands: 'lm_watchtower', dustwallow: 'lm_watchtower' },
+  watchpost: { redridge: 'lm_watchtower', epl: 'lm_watchtower', blastedlands: 'lm_watchtower', dustwallow: 'lm_watchtower', howlingfjord: 'lm_watchtower', grizzly: 'lm_watchtower' },
   magetower: { all: 'lm_azora', redridge: 'lm_ilgalar' }, cursedtower: { darkshore: 'lm_ilgalar' },
   lakekeep: { all: 'lm_stonewatch' }, seafort: { all: 'lm_tiragarde', howlingfjord: 'lm_stonewatch' }, islekeep: { all: 'lm_fenris_keep' },
   highkeep: { all: 'lm_stromgarde' }, ruinkeep: { hillsbrad: 'lm_stromgarde' }, crusade: { all: 'lm_hearthglen' },
   minehead: { plains: 'lm_mine_house', westfall: 'lm_mine_house', hillsbrad: 'lm_mine_house_brown', silverpine: 'lm_mine_house_brown', lochmodan: 'lm_mine_house_brown' },
-  lighthouse: { westfall: 'lm_westfall_light' }, violetdome: { alterac: 'lm_dalaran_dome' },
+  lighthouse: { westfall: 'lm_westfall_light' }, violetdome: { alterac: 'lm_dalaran_dome', crystalsong: 'lm_dalaran_dome' },
   mill: { plains: 'lm_sawmill', redridge: 'lm_sawmill_red', hillsbrad: 'lm_pyrewood' }, loggingcamp: { plague: 'lm_sawmill_brown', grizzly: 'lm_sawmill_brown' },
   farmstead: { plains: 'lm_pumpkin_farm', westfall: ['lm_thatch_farm', 'lm_old_farm'], arathi: 'lm_red_farm', hillsbrad: 'lm_red_farm', borean: 'lm_red_farm', tirisfal: 'lm_grey_farm', plague: 'lm_grey_farm' },
   homestead: { westfall: 'lm_old_farm', haunted: 'lm_grey_farm', arathi: 'lm_red_farm' },
@@ -446,7 +446,7 @@ const DRESSED: Partial<Record<MarkKind, Record<string, string | string[]>>> = {
   trollruin: { hinterlands: 'lm_troll_faces', jungle: ['lm_troll_faces', 'lm_troll_terrace'] }, trollcamp: { all: 'lm_troll_huts' }, icetrolls: { all: 'lm_frostmane' },
   warcamp: { all: 'lm_orc_camp', wetlands: 'lm_tusk_camp', barrens: 'lm_tusk_camp', blastedlands: 'lm_ogre_mound', dustwallow: 'lm_ogre_mound' }, orchold: { all: 'lm_orc_stronghold', zuldrak: '' }, blackrock: { all: 'lm_blackrock_keep' },
   zeppelin: { jungle: 'lm_gromgol' }, ogrecamp: { all: 'lm_ogre_mound' }, hidehut: { desolace: 'lm_tusk_hut' }, taurencamp: { all: 'lm_taurajo' }, centaurcamp: { all: 'lm_centaur_yurts' },
-  dwarfgate: { all: 'lm_dun_garok', badlands: 'lm_angor_fortress', searinggorge: 'lm_angor_fortress' }, forge: { badlands: 'lm_angor_fortress', grizzly: 'lm_dun_garok' },
+  dwarfgate: { all: 'lm_dun_garok', badlands: 'lm_angor_fortress', searinggorge: 'lm_angor_fortress' }, forge: { badlands: 'lm_angor_fortress', grizzly: 'lm_dun_garok', stormpeaks: 'lm_nidavelir' },
   tunnelgate: { dunmorogh: 'lm_coldridge_gate', stormpeaks: 'lm_dun_snow' }, gnomeregan: { all: 'lm_gnome_tower' }, cabin: { dunmorogh: ['', 'lm_dwarf_lodge'] },
   // The haunted and ruined (lm_fallen.py).
   windmill: { all: 'lm_agamand_mill', westfall: 'lm_jansen_mill' }, manor: { all: 'lm_mistmantle', tirisfal: 'lm_coldhearth' }, mausoleum: { haunted: 'lm_tranquil_chapel' }, graveyard: { haunted: 'lm_raven_cemetery', tirisfal: 'lm_deathknell', plague: 'lm_raven_cemetery', deadwind: 'lm_raven_cemetery' },
@@ -456,7 +456,7 @@ const DRESSED: Partial<Record<MarkKind, Record<string, string | string[]>>> = {
   // The wild places and camps (lm_wild.py, lm_wild2.py).
   brambleden: { all: 'lm_quilboar_thorns' }, thornmaw: { all: 'lm_razorfen' }, roost: { all: 'lm_harpy_roost', darkshore: 'lm_harpy_roost_grey', cove: 'lm_harpy_roost_grey', canyons: 'lm_harpy_roost_grey', forest: 'lm_harpy_roost_grey' }, raptornest: { all: 'lm_raptor_den' },
   hive: { all: 'lm_silithid_hive', sholazar: '' }, twilightcamp: { all: 'lm_twilight_tents' }, hotsprings: { all: 'lm_geyser', snow: 'lm_geyser_ice', borean: 'lm_geyser_ice' }, banditcamp: { plains: 'lm_river_dock', jungle: 'lm_kurzen_camp' },
-  piratelanding: { all: 'lm_pirate_ship' }, racetrack: { all: 'lm_raceway' }, shadowhold: { felwood: 'lm_jaedenar', barrens: 'lm_dreadmist' }, jadesprings: { all: 'lm_jadefire_ruin' }, caravan: { deadwind: 'lm_wayside_camp', grizzly: 'lm_wayside_camp' }, idolhead: { all: 'lm_ballal_ring' },
+  piratelanding: { all: 'lm_pirate_ship' }, racetrack: { all: 'lm_raceway' }, shadowhold: { felwood: 'lm_jaedenar', barrens: 'lm_dreadmist', icecrown: 'lm_shadow_vault' }, jadesprings: { all: 'lm_jadefire_ruin' }, caravan: { deadwind: 'lm_wayside_camp', grizzly: 'lm_wayside_camp' }, idolhead: { all: 'lm_ballal_ring' },
   mountaingate: { all: 'lm_ironforge_gate' }, huntcamp: { jungle: 'lm_nesingwary_camp', sholazar: 'lm_nesingwary_camp', nagrand: 'lm_nesingwary_camp' }, koboldcamp: { plains: 'lm_jasper_mine', westfall: 'lm_jasper_mine' }, shrooms: { epl: 'lm_fungal_vale' }, plaguecamp: { epl: 'lm_noxious_glade' },
   stilthut: { swamp: 'lm_bog_camp' }, wreck: { dustwallow: 'lm_zeppelin_wreck', jungle: 'lm_bloodsail_beach' }, ruins: { forest: 'lm_isildien_ruin' }, yeticave: { all: 'lm_yeti_cave', dunmorogh: 'lm_grizzled_den', forest: 'lm_yeti_cave_bare' }, cauldron: { plague: 'lm_plague_stead', epl: 'lm_plague_stead' },
   earthgate: { all: 'lm_maraudon_giant' }, thunderbluff: { all: 'lm_thunder_bluff' }, orgrimmar: { all: 'lm_orgrimmar_gate' },
@@ -468,6 +468,13 @@ const DRESSED: Partial<Record<MarkKind, Record<string, string | string[]>>> = {
   felpool: { all: 'lm_aggonar_bones', shadowmoon: 'lm_fel_pits' }, fallenreaver: { all: 'lm_reaver_wreck' }, handofguldan: { all: 'lm_guldan_peak' }, altardamnation: { all: 'lm_damned_altar' }, felforge: { all: 'lm_deathforge_rift' }, maghar: { all: 'lm_maghar_halls', nagrand: 'lm_garadar' }, spikepost: { all: 'lm_bone_village' }, manakeep: { all: 'lm_kilsorrow_keep' },
   elftower: { all: 'lm_falcon_tower', terokkar: 'lm_firewing_tower' }, manaforge: { all: 'lm_nether_forge' }, tempestkeep: { all: 'lm_tempest_ship' }, ecodome: { all: 'lm_ecodome_garden' }, stormspire: { all: 'lm_storm_spire' }, etherealcamp: { all: 'lm_ethereal_landing' }, goblinfort: { all: 'lm_area_fifty' }, gyrobridge: { all: 'lm_gyro_span' },
   kirinvar: { all: 'lm_kirinvar_tower' }, minetent: { all: 'lm_nether_mine' }, apexis: { all: 'lm_crystal_spine', bladesedge: ['lm_ogrila', 'lm_crystal_spine'] }, redcrystal: { all: 'lm_fallen_shard' }, oshugun: { all: 'lm_oshugun_peak' }, ancestors: { all: 'lm_ancestor_stones' }, elementthrone: { all: 'lm_element_rock' }, floatkeep: { all: 'lm_shatter_keep' }, voidrift: { all: 'lm_void_ridge' },
+  // Northrend's (lm_northrend.py, lm_northrend2.py).
+  nexus: { all: 'lm_nexus_column' }, utgarde: { all: 'lm_utgarde_horns' }, wyrmrest: { all: 'lm_wyrmrest_tower' }, naxxramas: { all: 'lm_naxx_pyramid' }, ulduar: { all: 'lm_ulduar_city' }, icecrown: { all: 'lm_icecrown_crown' }, drakaltar: { all: 'lm_loa_spire' }, gundrak: { all: 'lm_gundrak_pagodas' }, warsonghold: { all: 'lm_warsong_keep' },
+  crystaltree: { all: ['lm_crystal_grove', 'lm_azure_front'] }, greattree: { all: 'lm_emerald_shrine', crystalsong: 'lm_crystalsong_oak' }, rubyshrine: { all: 'lm_ruby_tree' }, azureshrine: { all: 'lm_azure_rift' }, hourglass: { dragonblight: 'lm_bronze_hourglass' }, ashpillar: { dragonblight: 'lm_obsidian_lake' }, dragon: { dragonblight: 'lm_galakrond_bones', icecrown: 'lm_sindragosa_pit' },
+  pillarglimmer: { all: 'lm_glimmer_rock' }, pillarsun: { all: 'lm_sun_rock' }, pillarmoss: { all: 'lm_moss_rock' }, pillarsky: { all: 'lm_sky_rock' }, lifeblood: { all: 'lm_lifeblood_cleft' }, gorlochut: { all: 'lm_gorloc_leaves' }, wolvarcamp: { all: 'lm_wolvar_domes' }, grizzlemaw: { all: 'lm_grizzlemaw_stump' }, loglodge: { all: 'lm_log_towers' }, beastshrine: { all: ['lm_log_ring', 'lm_hollow_logs'] },
+  scourgewall: { all: 'lm_saronite_wall' }, wrathgate: { all: 'lm_angrathar' }, scourgespire: { borean: 'lm_enkilah_wall' }, spidernest: { dragonblight: 'lm_nerubian_spires', stormpeaks: 'lm_nerubian_spires' }, icespire: { borean: 'lm_coldarra_arch', dragonblight: 'lm_crystal_vice' }, vrykulred: { all: 'lm_vrykul_skorn', icecrown: 'lm_vrykul_snow' }, vrykulblue: { all: 'lm_vrykul_snow' }, greatlift: { howlingfjord: 'lm_vrykul_lift' },
+  titantemple: { all: 'lm_titan_colonnade' }, makerhall: { all: 'lm_maker_rotunda', wintergrasp: 'lm_winter_fortress' }, makerengine: { all: 'lm_engine_shaft' }, wgtower: { all: 'lm_winter_tower' }, siegeshop: { all: 'lm_goblin_works' }, tuskarrcamp: { all: 'lm_tuskarr_shore' }, taunkacamp: { all: 'lm_taunka_lodges' }, niffelem: { all: 'lm_niffelem_shards' }, icebattle: { all: 'lm_frozen_war' },
+  quelspire: { all: ['lm_windrunner_spire', 'lm_sunreaver_spire'] }, gnomedrill: { borean: 'lm_pump_deck' }, gnomewreck: { borean: 'lm_fizzcrank_strip' }, arena: { zuldrak: 'lm_anguish_ring', icecrown: 'lm_argent_pavilion' }, colossi: { howlingfjord: 'lm_giant_stones', grizzly: 'lm_giant_stones' },
 };
 DRESSED.burntvillage!.teldrassil = 'lm_elven_hall_violet'; DRESSED.lighthouse!.cove = 'lm_eldara_tower';
 /** How far a rebuilt landmark turns from the camera (radians): toward its camp, but never so far that its front is lost. */
@@ -556,6 +563,7 @@ const ROUND: Record<string, [string, number][]> = {
   lm_quilboar_thorns: DRY, lm_razorfen: DRY, lm_harpy_roost: DRY, lm_raptor_den: DRY, lm_dreadmist: DRY, lm_thunder_bluff: DRY, lm_orgrimmar_gate: DRY, lm_maraudon_giant: DRY, lm_silithid_hive: [['hw_skull', HW]], lm_twilight_tents: [['hw_skull', HW]], lm_raceway: [['sv_rock_e', 2]], lm_wayside_camp: BARE, lm_plague_stead: BARE, lm_fungal_vale: BARE, lm_noxious_glade: BARE, lm_zeppelin_wreck: BARE,
   lm_kurzen_camp: JUNGLE, lm_ballal_ring: JUNGLE, lm_nesingwary_camp: JUNGLE, lm_bloodsail_beach: JUNGLE, lm_geyser: [['lm_fern_low', 1.2], ['lm_tree_fern', 1.0]], lm_geyser_ice: SNOWY, lm_ironforge_gate: SNOWY, lm_yeti_cave: SNOWY, lm_grizzled_den: SNOWY, lm_pirate_ship: [['pk_rock_3', 1.6], ['lm_driftwood', 1]],
   lm_aggonar_bones: CRAG, lm_area_fifty: CRAG, lm_blade_thorns: CRAG, lm_bladespire_hold: CRAG, lm_broken_hamlet: MARSH, lm_coilfang_intake: MARSH, lm_crystal_spine: CRAG, lm_damned_altar: CRAG, lm_dark_temple: CRAG, lm_deathforge_rift: CRAG, lm_draenei_broken: CRAG, lm_ecodome_garden: CRAG, lm_ethereal_landing: CRAG, lm_falcon_tower: CRAG, lm_fallen_shard: CRAG, lm_fel_bastion: CRAG, lm_fel_pits: CRAG, lm_funggor_cave: MARSH, lm_gruul_maw: CRAG, lm_guldan_peak: CRAG, lm_gyro_span: CRAG, lm_hellfire_hold: CRAG, lm_kiljaeden_seat: CRAG, lm_kirinvar_tower: CRAG, lm_legion_forge: CRAG, lm_legion_hold: CRAG, lm_marsh_giants: MARSH, lm_mire_giants: MARSH, lm_naga_pump: MARSH, lm_naga_shrines: MARSH, lm_nether_forge: CRAG, lm_nether_mine: CRAG, lm_ogrila: CRAG, lm_reaver_wreck: CRAG, lm_shatter_keep: CRAG, lm_spawn_pods: MARSH, lm_sporeggar_huts: MARSH, lm_storm_spire: CRAG, lm_telredor: MARSH, lm_tempest_ship: CRAG, lm_twin_spire: MARSH, lm_void_ridge: CRAG, lm_zethgor: CRAG,
+  lm_angrathar: SNOWY, lm_anguish_ring: SNOWY, lm_argent_pavilion: SNOWY, lm_bronze_hourglass: CRAG, lm_coldarra_arch: SNOWY, lm_crystal_vice: SNOWY, lm_engine_shaft: CRAG, lm_enkilah_wall: SNOWY, lm_fizzcrank_strip: CRAG, lm_frozen_war: SNOWY, lm_galakrond_bones: SNOWY, lm_giant_stones: CRAG, lm_glimmer_rock: JUNGLE, lm_goblin_works: SNOWY, lm_gorloc_leaves: JUNGLE, lm_grizzlemaw_stump: SNOWY, lm_gundrak_pagodas: SNOWY, lm_hollow_logs: SNOWY, lm_icecrown_crown: SNOWY, lm_lifeblood_cleft: JUNGLE, lm_loa_spire: SNOWY, lm_log_ring: SNOWY, lm_maker_rotunda: SNOWY, lm_moss_rock: JUNGLE, lm_naxx_pyramid: SNOWY, lm_nexus_column: CRAG, lm_nidavelir: SNOWY, lm_niffelem_shards: SNOWY, lm_obsidian_lake: CRAG, lm_pump_deck: CRAG, lm_saronite_wall: SNOWY, lm_shadow_vault: SNOWY, lm_sindragosa_pit: SNOWY, lm_sky_rock: JUNGLE, lm_sun_rock: JUNGLE, lm_taunka_lodges: SNOWY, lm_titan_colonnade: SNOWY, lm_tuskarr_shore: SNOWY, lm_ulduar_city: SNOWY, lm_utgarde_horns: SNOWY, lm_vrykul_snow: SNOWY, lm_warsong_keep: CRAG, lm_winter_fortress: SNOWY, lm_winter_tower: SNOWY, lm_wolvar_domes: SNOWY, lm_wyrmrest_tower: SNOWY,
 };
 for (const k in SOLID) BUILT[k] = [SOLID[k], ROUND[k] ?? LEAFY];
 /** The landmarks that are one model and a little scenery round it: the model, where it's solid, and what grows or lies about. */
@@ -582,43 +590,6 @@ const SIGHTS: Partial<Record<MarkKind, [string, Block[], [string, number][]]>> =
   cabin: ['lm_mountain_cabin', [...row(-2.4, 2.4, -2, 2.7), ...row(-2.6, 2.6, 1, 0.9), [3.5, -3, 0.8], [-4.2, -0.8, 1], [-4, 3, 1]], [['rb_stone_l', 0.9]]],
   trollruin: ['lm_troll_ruin', [...row(-3.4, 3.4, -2, 3), ...both([[4.4, 0.6, 0.9]]), [6.2, 2.7, 1.2]], [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]]],
   overlook: ['lm_overlook', [[3.6, -4, 3], [0.6, -3, 3.3], [-2.6, -2.2, 3], [-5, -1, 2.8], ...row(-2, 4, 0.6, 0.9)], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
-  nexus: ['lm_nexus', [[0, 0, 4.6], ...both([[4.6, 0, 1.6], [3.4, 3.4, 1.4]])], [['rb_stone_l', 0.9]]],
-  utgarde: ['lm_utgarde', [...row(-4.6, 4.6, -2, 2.8), ...both([[7.4, -4, 3.2]])], [['rb_stone_l', 0.9]]],
-  wyrmrest: ['lm_wyrmrest', [[0, 0, 8.2]], [['rb_stone_l', 0.9]]],
-  naxxramas: ['lm_naxxramas', [[0, 5.4, 2.2], ...both([[4.4, 2.6, 0.8]])], [['rb_stone_l', 0.9]]],
-  ulduar: ['lm_ulduar', [...row(-11, 11, -1.6, 2.4), [0, 1.2, 2.2]], [['rb_stone_l', 0.9]]],
-  icecrown: ['lm_icecrown', [[0, 0, 7.4]], [['rb_stone_l', 0.9]]],
-  drakaltar: ['lm_drak_altar', [...row(-5.6, 5.6, -2, 3.4), ...row(-5.6, 5.6, 1.6, 1.6)], [['rb_stone_l', 0.9]]],
-  gundrak: ['lm_gundrak', [...row(-5.4, 5.4, -2.6, 3.6), [0, 3, 1.6], [0, 8, 2.2], ...both([[5.4, 3.6, 1.0]])], [['rb_stone_l', 0.9]]],
-  crystaltree: ['lm_crystal_tree', [[0, 0, 2.2]], [['mw_mush', 3], ['mw_flower', 3], ['mw_bush', 1.2]]],
-  greattree: ['lm_great_tree', [[0, -0.8, 2.8]], [['mw_mush', 3], ['mw_flower', 3], ['mw_bush', 1.2]]],
-  pillarglimmer: ['lm_pillar_glimmer', [[0, -0.6, 4.0], ...both([[2.9, 1.4, 1.2]])], [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]]],
-  pillarsun: ['lm_pillar_sun', [[0, -0.6, 4.0], ...both([[2.9, 1.4, 1.2]])], [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]]],
-  pillarmoss: ['lm_pillar_moss', [[0, -0.6, 4.0], ...both([[2.9, 1.4, 1.2]])], [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]]],
-  pillarsky: ['lm_pillar_sky', [[0, -0.6, 4.0], ...both([[2.9, 1.4, 1.2]])], [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]]],
-  lifeblood: ['lm_lifeblood', [...row(-4, 4, -1.8, 2.4), ...both([[2.4, 0.8, 1.3], [5, 1.6, 1.2]])], [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]]],
-  grizzlemaw: ['lm_grizzlemaw', [...arc(0, 0, 7.4, 7.4, -48, 228, 1.5)], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
-  scourgewall: ['lm_scourge_wall', [...row(-10.5, 10.5, -1.2, 1.9)], [['rb_stone_l', 0.9]]],
-  wrathgate: ['lm_wrathgate', [...row(-10.5, 10.5, -1.2, 1.9), ...both(row(4.4, 10, 3.2, 0.5))], [['rb_stone_l', 0.9]]],
-  gorlochut: ['lm_gorloc_huts', [...both([[4.2, -0.4, 2.7]]), [0.2, -4, 2.5]], [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]]],
-  vrykulred: ['lm_vrykul_red', [[-4.4, -0.6, 2.2], ...row(3.1, 3.3, -3, 2.5), [3.2, 0, 2.5], ...both(row(2.4, 6.8, 4, 0.4))], [['rb_stone_l', 0.9]]],
-  vrykulblue: ['lm_vrykul_blue', [[-4.4, -0.6, 2.2], ...row(3.1, 3.3, -3, 2.5), [3.2, 0, 2.5], ...both(row(2.4, 6.8, 4, 0.4))], [['rb_stone_l', 0.9]]],
-  titantemple: ['lm_titan_temple', [[0, -0.4, 6.4]], [['rb_stone_l', 0.9]]],
-  makerhall: ['lm_maker_hall', [...row(-4.4, 4.4, -0.6, 2.4), ...row(-6.4, 5.4, -4, 2.8)], [['rb_stone_l', 0.9]]],
-  makerengine: ['lm_maker_engine', [[0, 0, 7]], [['rb_stone_l', 0.9]]],
-  wgtower: ['lm_wg_tower', [[0, -0.6, 5.0], ...both([[6.4, -0.6, 1.5]]), [0, 5.6, 1.4]], [['rb_stone_l', 0.9]]],
-  siegeshop: ['lm_siege_shop', [...row(-3.6, 3.6, -1, 3.0), [5.6, 1, 0.8]], [['rb_stone_l', 0.9]]],
-  tuskarrcamp: ['lm_tuskarr', [...both([[4.5, -1.9, 2.7]]), [0, -5, 2.5], [0, 2.6, 1.6], [0, 5, 1.2], [3.4, 2.4, 0.9]], [['rb_stone_l', 0.9]]],
-  taunkacamp: ['lm_taunka', [...row(-2.8, 2.8, -2.6, 2.8), ...both([[5.2, -0.6, 1.0]]), [0, -6, 1], [0, 2.4, 0.8], ...both(row(2.6, 6, 3.8, 0.5))], [['rb_stone_l', 0.9]]],
-  warsonghold: ['lm_warsong', [[0, -2.4, 4.8], ...both(row(2.8, 7.4, 2.4, 1.1))], [['rb_stone_l', 0.9]]],
-  niffelem: ['lm_niffelem', [...both([[6, 0, 2.2], [8.6, -1.4, 2.2]]), [0, -3.4, 1.7]], [['rb_stone_l', 0.9]]],
-  wolvarcamp: ['lm_wolvar_den', [...both([[3.9, -0.8, 2.9]]), [0, -4.6, 2.5], [-1.4, 2.8, 0.6], [2.2, 3.2, 0.6]], [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]]],
-  beastshrine: ['lm_beast_shrine', [...arc(0, -0.6, 6, 6, -66, 246, 0.9), [0, -1.6, 1.8]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
-  azureshrine: ['lm_azure_shrine', [[0, 0, 3.2], ...arc(0, 0, 7, 7, -50, 230, 1.1)], [['rb_stone_l', 0.9]]],
-  rubyshrine: ['lm_ruby_shrine', [[0, -0.6, 1.9], ...both([[3.4, 3.3, 1]]), [4.6, -1.2, 1]], [['rb_stone_l', 0.9]]],
-  quelspire: ['lm_quel_spire', [[0, 0, 4.3]], [['mw_mush', 3], ['mw_flower', 3], ['mw_bush', 1.2]]],
-  loglodge: ['lm_log_lodge', [[-2.6, -1.4, 2.9], [4, -1.6, 2.9], [0.9, 1.4, 1], [-3.4, 3, 0.9], [7, -2.6, 0.7]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
-  icebattle: ['lm_ice_battle', [[-3.2, -0.2, 2.4], [3.4, -1.2, 2.3]], [['rb_stone_l', 0.9]]],
 };
 
 /** A landmark's pieces, round its middle, its front (rot) toward its camp and the flight point beyond. */

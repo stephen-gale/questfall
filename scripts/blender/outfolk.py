@@ -19,13 +19,14 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import outkit as O, elemkit as K, northkit as N
 from outkit import *
+from kinds import stand
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 KK, OUT, FORM = args[0], os.path.abspath(args[1]), args[2]
 one = lambda b: np.ones_like(b.pos)
 
 
 def arakkoa(mage):
-    m = Man(KK, OUT, 'Arakkoa', leg=1.3, sh=0.27, arm=1.3, w=0.92, ak=0.62, lk=0.6, hk=0.85, fk=0.9, bend={'spine': 20, 'chest': 26, 'head': -30}, hump=1.0)
+    m = stand('arakkoa', 'Arakkoa')
     def sculpt(hb):
         hb(0, 0.02, 0.05, 0.16, 0.95, 1.15, 1.0); hb(0, -0.12, 0.0, 0.1, 1, 1.2, 0.9); hb(0, 0.12, -0.05, 0.13)
         for s in (1, -1): hb(0.07 * s, -0.11, 0.075, 0.045, 1.3, 1.2, 0.7)
@@ -76,7 +77,7 @@ def arakkoa(mage):
 
 def ethereal(mage, prince=False):
     # (prince: Nexus-Prince Shaffar, broader, white light in bleached wraps, one great scrolled mantle over the left shoulder, an axe)
-    m = Man(KK, OUT, 'Ethereal', leg=2.35 if prince else 1.85, sh=0.26, arm=1.15, w=0.92 if prince else 0.8, ak=0.8 if prince else 0.68, lk=0.68 if prince else 0.66, hk=0.8, fk=0.85, waist=0.8, fingers=4, bend={'spine': 4, 'chest': 8, 'head': -8})
+    m = stand('ethereal', 'Ethereal')
     def sculpt(hb): hb(0, 0.0, 0.04, 0.15, 0.95, 1.1, 1.15); hb(0, -0.05, -0.07, 0.11)
     m.head((0, -0.03, 0.17), sculpt, 1.0); hp, tg = m.hp, m.tg
     # the wrappings: bands round trunk, limbs and head, the light showing between
@@ -129,7 +130,7 @@ def ethereal(mage, prince=False):
 
 
 def broken(seer):
-    m = Man(KK, OUT, 'Broken', leg=1.6, sh=0.33, arm=1.35, w=1.04, ak=1.05, lk=0.9, hk=1.15, fk=1.0, bend={'spine': 8, 'chest': 18, 'head': -20}, fingers=3, toes=2, digi=0.8, hump=0.7)
+    m = stand('broken', 'Broken')
     def sculpt(hb):
         hb(0, 0.03, 0.05, 0.165, 0.95, 1.1, 1.05); hb(0, -0.06, -0.08, 0.12, 1.0, 1.0, 1.0); hb(0, -0.18, 0.0, 0.03, 0.9, 1, 1.8); hb(0, -0.12, 0.15, 0.09, 1.1, 0.7, 1.2)
         for s in (1, -1): hb(0.065 * s, -0.16, 0.055, 0.042, 1.5, 0.9, 0.6, rot=rot((0, 1, 0), 0.25 * s)); hb(0.1 * s, -0.11, -0.05, 0.05); hb(0.07 * s, -0.19, 0.01, 0.033, neg=True, stiff=3)
