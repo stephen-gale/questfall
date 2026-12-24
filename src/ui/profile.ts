@@ -60,9 +60,8 @@ export interface Profile {
   rageAbility?: RageAbility; // which rage ability sits in the fourth slot (Whirlwind, the only one for now)
   trainerCard?: boolean; // the card saying abilities are learnt at the class's trainer has been shown (level 2)
   talentCard?: boolean; // the card explaining talents has been shown (with the first talent point, at level 10)
-  hints?: string[]; // one-off new-player hints already shown ('mash': auto attack; 'move': the ghost stick, once you've moved), and buildings used once, so no longer glowing ('wardrobe': the blacksmith, with a set look to show; 'tavern')
+  hints?: string[]; // buildings used once, so no longer glowing ('wardrobe': the blacksmith, with a set look to show; 'tavern')
   stoneOpen?: number; // how much of the road was open when the Meeting Stone was last looked at: it glows for more
-  welcomed?: boolean; // the welcome card (moving, attacking) has been shown: a new character's first moment in the world
   questNudged?: boolean; // the reminder to take a quest has been shown (walking out of a settlement with none taken)
   setCard?: boolean; // the card explaining set bonuses and transmog has been shown (with the first piece of a class set)
   upgrade?: boolean; // an item better than what's worn has gone in the bag since the Character screen was last open (the dot)

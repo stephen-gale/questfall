@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. Dungeons
 and raids are played from the Meeting Stone (Steve, 2026-12-24): its boss comes out by you once the bar is full, and ends it. An outdoor zone's is its boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**253 of 253 are in the game.** Every zone has its guardian.
+**266 of 266 are in the game.** Every zone has its guardian.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
 
@@ -282,6 +282,19 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | The Sunwell Plateaus | M'uru | M'uruu | a body of its own | **In the game**: Negative Energy, Darkness, Void Sentinels |
 | The Sunwell Plateaus | Entropius | Entropiuss | a body of its own | **In the game**: Singularity, Negative Energy, Collapse |
 | The Sunwell Plateaus | Kil'jaeden | Kil'jaedenn the Deceiver | a body of his own | **In the game**: Legion Lightning, Fire Bloom, Darkness of a Thousand Souls, Hands of the Deceiver |
+| The Obsidean Sanctum | Tenebron | Tenebrun | the drake's body in twilight colours | **In the game**: Shadow Breath, Shadow Fissure, Hatch the Clutch |
+| The Obsidean Sanctum | Shadron | Shadrun | the drake's body in twilight colours | **In the game**: Shadow Breath, Gift of Twilight, Shadow Fissure |
+| The Obsidean Sanctum | Vesperon | Vesperun | the drake's body in twilight colours | **In the game**: Twilight Torment, Shadow Breath, Shadow Fissure |
+| The Obsidean Sanctum | Sartharion | Sarthareon | a body of his own | **In the game**: Flame Breath, Flame Tsunami, Tail Lash, Berserk |
+| The Eye of Eternety | Malygos | Malygus the Spell-Weaver | a body of his own | **In the game**: Arcane Breath, Vortex, Surge of Power, Power Sparks |
+| Vault of Archavan | Koralon the Flame Watcher | Koralan the Flame Watcher | a body of his own | **In the game**: Burning Fury, Meteor Fists, Flaming Cinder |
+| Vault of Archavan | Emalon the Storm Watcher | Emalan the Storm Watcher | a body of his own | **In the game**: Lightning Nova, Chain Lightning, Overcharged Minions |
+| Vault of Archavan | Toravon the Ice Watcher | Toravan the Ice Watcher | a body of his own | **In the game**: Whiteout, Freezing Ground, Frozen Mallet |
+| Vault of Archavan | Archavon the Stone Watcher | Archavan the Stone Watcher | a body of his own | **In the game**: Crushing Leap, Stomp, Rock Shards, Berserk |
+| The Ruby Sanctem | Saviana Ragefire | Saviana Rageflame | the drake's body in her own colours | **In the game**: Flame Breath, Conflagration, Enrage |
+| The Ruby Sanctem | Baltharus the Warborn | Balthurus the Warborn | a body of his own | **In the game**: Blade Tempest, Repelling Wave, Cleave |
+| The Ruby Sanctem | General Zarithrian | General Zarithrion | General Drakkisath's body, as in WoW, under a banner of flames | **In the game**: Cleave Armour, Intimidating Roar, Onyx Flamecallers |
+| The Ruby Sanctem | Halion | Haleon the Twilight Destroyer | a body of his own | **In the game**: Dark Breath, Meteor Strike, Twilight Cutter, Tail Lash |
 <!--raids-->
 
 ## Adding one
@@ -394,6 +407,19 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Devourer of the Souls | Devourer of Souls.jpg |
 | Scourgelord Tyrannuss | Scourgelord Tyrannus.jpg |
 | Marwynn | Marwyn.jpg |
+| Tenebrun | Tenebron.jpg |
+| Shadrun | Tenebron.jpg |
+| Vesperun | Tenebron.jpg |
+| Sarthareon | Sartharion.jpg |
+| Malygus the Spell-Weaver | Malygos.jpg |
+| Koralan the Flame Watcher | Koralon_the_Flame_Watcher.jpg |
+| Emalan the Storm Watcher | Emalon_the_Storm_Watcher.jpg |
+| Toravan the Ice Watcher | Toravon_the_Ice_Watcher.jpg |
+| Archavan the Stone Watcher | Archavon_the_Stone_Watcher.jpg |
+| Saviana Rageflame | Saviana_Ragefire.jpg |
+| Balthurus the Warborn | Baltharus_the_Warborn.jpg |
+| General Zarithrion | General_Zarithrian.jpg |
+| Haleon the Twilight Destroyer | Halion.jpg |
 | Akil'zonn | Akilzon_ig.jpg |
 | Nalorrak | Nalorakk_ig.jpg |
 | Jan'allai | Janalai_ig.jpg |

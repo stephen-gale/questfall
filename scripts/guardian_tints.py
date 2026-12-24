@@ -54,6 +54,8 @@ BLACK = ['060608', '24242c', '6c6c78']
 COATS = {
     # Serpentshrine, the Eye, Hyjal: the Coilfang naga, Greyheart, Tidewalkers and lurkers; the Crimson Hand, the astromancers, the phoenix-hawks; the Scourge.
     # Zul'Aman's: the Amani, green under red and green crests; the Sunwell's: the Sunblade in black, the Shadowsword lit green, the Legion.
+    'zarithrian': ('drakkisath', [(dict(hue=(340, 14), sat=(.55, 1)), ['3a0c04', 'b8380c', 'f08a20', 'ffd060'], 1.35)]),  # (WoW's own reuse of Drakkisath's model: his banner of flames)
+    'frostwarder': ('stonerevenant', [(dict(), ['061028', '1a4078', '3c78b8', '86b8e4'], 0.95)]),
     'gurubashi_amani': ('drakkari', [(TROLL, ['142808', '406c28', '7ca44c', 'b8d084'], .72), (VIOLET, ['1c0404', '8c1410', 'e83820', 'ff7c50'], 1.5), (TEAL, ['1c1c3c', '444890', '8488c4'], 1.1)]),
     'gurubashaxe_amani': ('drakkari', [(TROLL, ['141c08', '58701c', '9cac3c', 'd4dc7c'], .72), (VIOLET, ['042008', '107c1c', '38d840', '98f880'], 1.5), (TEAL, ['082c34', '1c7480', '5cc0c0'], 1.15)]),
     'hakkaripriest_amani': ('drakkarioracle', [(TROLL, ['142808', '406c28', '7ca44c', 'b8d084'], .72), (CLOAK, ['200c24', '583068', '94589c', 'c08cc0'], .95), (RUST, ['08204c', '1864b4', '48b0f0'], 1), (GILT, ['4c2408', 'c06c1c', 'f8c058'], 1.1)]),
@@ -357,9 +359,7 @@ COATS = {
         (dict(hue=(80, 160)), ['16161c', '484854', '84848c'], .8),
         (dict(hue=(20, 60), sat=(.5, 1), val=(.5, 1)), ['5c0404', 'd81808', 'ff6030'], 1)]),
     # Archavon: slate and frost-blue stone, no moss.
-    'archavon': ('giant', [
-        (dict(hue=(60, 110), sat=(.4, 1)), ['2c1c10', '6c5038', 'a88c68'], .9),
-        (dict(val=(.12, 1)), ['0c1014', '38444c', '74868c', 'b4c4c4'], .95)]),
+    'archavon': ('stonewatcher', []),  # (his own body, as in the Vault)
     # Outland's. Dimensius: void-violet, his bindings dark crimson and silver.
     'dimensius': ('voidwalker', [
         (dict(hue=(190, 290), sat=(.15, 1)), ['04020c', '1a1040', '44289c', 'a884ff'], 1),

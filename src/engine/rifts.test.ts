@@ -1,3 +1,4 @@
+import { BOSS_EASE } from './bossEase';
 import { describe, expect, it } from 'vitest';
 import { newGame as fresh, carryOver, flights, stockBoard, zoneQuests, hereKind, packSize, questWay, stoneAt, step } from './sim';
 import { ORDER, ROAD, riftBlow, riftHealth, riftSpot, riftWorth, roadReached, stepOf, stepOpen, stepsOpen } from './rifts';
@@ -13,6 +14,8 @@ import type { GameEvent, State } from './types';
 import type { WildKind } from './world';
 
 const RIFTS = ZONES.filter(isRift);
+/** Whether a set before its own has no place yet (the Ruby Sanctum's, till Ulduar's in). */
+const waits = (k: string) => { const set = ORDER.findIndex(ps => ps.includes(k)); return ORDER.slice(0, Math.max(0, set)).some(ps => !ps.some(p => (ZONES as string[]).includes(p))); };
 const flat = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 /** A character of the city beside its Meeting Stone, all that its level allows open to it. */
 const atStone = (level = 60): State => { const s = newGame(5, zoneSeed(7, 'town'), { level }); s.player.pos = { ...stoneAt(s)! }; s.recent.road = ROAD[ROAD.length - 1].id; return s; };
@@ -52,7 +55,7 @@ function clearRift(s: State) {
 
 describe('the dungeons and raids', () => {
   it('are one road in WoW\'s order: the levelling dungeons, then each set\'s, harder a step at a time', () => {
-    expect(new Set(ROAD.map(st => st.id)).size).toBe(ROAD.length); expect([...new Set(ROAD.map(st => st.zone))].sort()).toEqual([...RIFTS].sort());
+    expect(new Set(ROAD.map(st => st.id)).size).toBe(ROAD.length); expect([...new Set(ROAD.map(st => st.zone))].sort()).toEqual(RIFTS.filter(k => !waits(k)).sort());
     const early = ROAD.filter(st => st.set === null); expect(early).toHaveLength(17); expect(ROAD.slice(0, 17)).toEqual(early); // (a new raid not in ORDER would come out here)
     for (let i = 1; i < ROAD.length; i++) { expect(ROAD[i].level, ROAD[i].id).toBeGreaterThanOrEqual(ROAD[i - 1].level); expect(ROAD[i].hard, ROAD[i].id).toBeGreaterThanOrEqual(ROAD[i - 1].hard); expect(ROAD[i].set ?? -1).toBeGreaterThanOrEqual(ROAD[i - 1].set ?? -1); }
     // (The late nine twice over, each to be picked for itself: Steve, "Tier 0 and tier 0.5 need to be selections".)
@@ -79,7 +82,7 @@ describe('the dungeons and raids', () => {
     const from = s0(20); from.recent.rifts = ['ragefire']; const r = dungeon(from, 'wailingcaverns'); let s = r.state;
     expect(s.rift).toMatchObject({ id: 'wailingcaverns', zone: 'wailingcaverns', on: true, fill: 0 }); expect(hereKind(s)).toBe('wailingcaverns');
     const hp = (id: string) => { let s = dungeon(atStone(), id).state; s.seed = 9; s.rift!.fill = RIFT.need; s = run(s, 1).s; return s.enemies.find(e => e.id === s.boss)!.maxHp; };
-    expect(hp('stratholmedead+') / hp('stratholmedead')).toBeCloseTo(riftHealth(stepOf('stratholmedead+')!.hard), 1);
+    expect(hp('stratholmedead+') / hp('stratholmedead')).toBeCloseTo(riftHealth(stepOf('stratholmedead+')!.hard) * BOSS_EASE['stratholmedead+'], 1);
     // (Home beside the stone; a blue the first time, a tick on the list, the next one open.)
     const done = clearRift(s); s = done.s; expect(s.recent.rifts).toEqual(['ragefire', 'wailingcaverns']); expect(done.ev.find(e => e.type === 'riftClear')).toMatchObject({ id: 'wailingcaverns' });
     expect(done.ev.some(e => e.type === 'drop' && e.item.rarity === 'blue')).toBe(true); expect(stepOpen(20, s.recent, ROAD[2].id)).toBe(true);
@@ -186,7 +189,7 @@ describe('the dungeons and raids', () => {
 
   it('is harder a set: more health and harder blows', () => {
     const boss = (id: string) => { const s0 = atStone(); s0.seed = 77; let { state: s } = enter(s0, id); s.rift!.fill = RIFT.need; s = run(s, 1).s; return s.enemies.find(e => e.id === s.boss)!.maxHp; };
-    expect(boss('naxxramas+') / boss('naxxramas')).toBeCloseTo(riftHealth(stepOf('naxxramas+')!.hard) / riftHealth(40), 1); expect(riftBlow(10)).toBeGreaterThan(3);
+    expect(boss('naxxramas+') / boss('naxxramas')).toBeCloseTo(riftHealth(stepOf('naxxramas+')!.hard) / riftHealth(40) * BOSS_EASE['naxxramas+'] / BOSS_EASE.naxxramas, 1); expect(riftBlow(10)).toBeGreaterThan(3);
   });
 
   it('always leaves a piece of its own set, any of them, had already or not, and a token of it (Steve 2026-12-24)', () => {

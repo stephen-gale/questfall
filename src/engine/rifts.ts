@@ -45,7 +45,7 @@ export const ROAD: readonly Step[] = [
   ...ORDER.flatMap((places, set) => places.map((k, i): Step => ({
     id: ORDER.slice(0, set).some(ps => ps.includes(k)) ? `${k}+` : k, zone: k as WildKind, set: set as SetTier,
     level: set === 0 ? ZONE_LEVEL[k as WildKind] : RIFT.level, hard: hardness(set, i, places.length),
-  }))).filter(st => (ZONES as string[]).includes(st.zone)),
+  }))).filter(st => (ZONES as string[]).includes(st.zone) && ORDER.slice(0, st.set!).every(ps => ps.some(k => (ZONES as string[]).includes(k)))), // (a set waits till each before it has a place: nobody could be dressed for it)
 ];
 const AT = new Map(ROAD.map((st, i) => [st.id, i]));
 export const stepOf = (id: string | undefined): Step | undefined => ROAD[AT.get(id ?? '') ?? -1];

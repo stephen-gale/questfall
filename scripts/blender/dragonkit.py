@@ -776,10 +776,13 @@ def standard_parts(P, F):
     er = F.get('eye_r', (0.045, 0.09, 0.05))  # (deep, long, high)
     ec = surf(ef, math.pi * eth)
     en = (ec - hpt(ef)); en = (en - hd * en.dot(hd)).normalized()
+    en = (en + hd * F.get('eye_front', 0.0)).normalized()                      # (turned to look ahead: seen from the front as from the side)
     ec = ec - en * er[0] * 0.45
+    ec = V(ec.x * F.get('eye_in', 1.0), ec.y, ec.z) + hd * (L * F.get('eye_out', 0.0))
     tilt = math.radians(F.get('eye_tilt', 14))
     ax_l = (hd * math.cos(tilt) + up * math.sin(tilt)).normalized()           # the eye's long axis: back end raised
     ax_l = -ax_l if ax_l.dot(hd) < 0 else ax_l
+    ax_l = (ax_l - en * ax_l.dot(en)).normalized()
     ax_h = en.cross(ax_l).normalized()
     if ax_h.dot(up) < 0: ax_h = -ax_h
     M = Matrix((en, ax_l, ax_h)).transposed()

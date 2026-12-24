@@ -171,4 +171,46 @@ export const NORTH_DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The First Ice Wall', 'The Second Ice Wall', 'The Third Ice Wall', 'The Narrow Way', 'The Last Climb', 'The Broken Ledge'], { set: [['drift', 4, 4, 1, 2, 'any']], walls: 'a', by: [['ice', 0.3], ['drift', 0.18], ['bones', 0.06]] }],
     ],
   },
+  // ---- The raids ----
+  obsidiansanctum: {
+    code: 'osa', build: 'rock', solid: ['rock_a', 'rock_c', 'rock_b', 'rock_a'], bits: [['stalag', 0.025], ['cracks', 0.02]],
+    plain: { by: [['stalag', 0.18], ['cracks', 0.06], ['vent', 0.04]] },
+    rooms: [
+      [["Shadrun's Aerie", 'The Hatching Shelf', 'The Smouldering Clutch'], { set: [['eggs', 4, 4, 1, 2, 'any']], by: [['eggs', 0.24], ['stalag', 0.12]] }],
+      [['The Cinder Ledge', 'The Ember Shelf', 'The Brimstone Walk'], { set: [['cracks', 4, 4, 1, 2, 'any']], by: [['vent', 0.14], ['stalag', 0.16], ['slab', 0.08]] }],
+      [["Tenebrun's Aerie", "Vesperun's Aerie"], { set: [['cracks', 5, 5, 2, 2, 'any']], by: [['eggs', 0.12], ['stalag', 0.2]] }],
+      [['The Molten Isle'], { set: [['cracks', 3, 3, 1, 1, 'any']], by: [['vent', 0.16], ['slab', 0.14], ['stalag', 0.08]] }],
+    ],
+  },
+  eyeofeternity: {
+    code: 'eye', build: 'halls', pillars: 7, bits: [],
+    plain: { second: 'strip', walls: 'aaba', by: [['fang', 0.08], ['shard', 0.06]] },
+    rooms: [
+      [['The Southern Spoke', 'The Western Spoke', 'The Northern Spoke', 'The Eastern Spoke'], { second: 'edge', walls: 'abac', by: [['fang', 0.14], ['plinth', 0.06]] }],
+      [['The Rune Disc', 'The Leyline Arc', 'The Nexus Arc', "The Scions' Disc"], { set: [['glyph', 5, 5, 2, 2]], walls: 'aac', by: [['plinth', 0.14], ['shard', 0.06]] }],
+      [['The Sparkfall', 'The Hollow Stars', 'The Star Drift', 'The Riven Light'], { set: [['shard', 5, 5, 1, 1, 'any']], walls: 'aca', by: [['shard', 0.18], ['mist', 0.1]] }],
+      [['The Eye'], { second: 'edge', walls: 'b', by: [['fang', 0.05]] }],
+    ],
+  },
+  archavon: {
+    code: 'vau', build: 'halls', pillars: 6, bits: [],
+    plain: { second: 'strip', walls: 'acab', by: [['urn', 0.06], ['plinth', 0.05]] },
+    rooms: [
+      [['The Door Wardens', 'The First Crossing', 'The Second Crossing'], { second: 'edge', walls: 'cab', by: [['plinth', 0.12], ['urn', 0.08]] }],
+      [['The Flame Gallery', "Koralan's Furnace"], { set: [['disc', 5, 5, 2, 2]], walls: 'aca', by: [['ember', 0.2], ['plinth', 0.08]] }],
+      [['The Storm Gallery', "Emalan's Chamber", 'The Long Gallery'], { set: [['disc', 5, 5, 2, 2]], walls: 'bca', by: [['coil', 0.16], ['urn', 0.05]] }],
+      [['The Frost Gallery', "Toravan's Chamber"], { set: [['disc', 5, 5, 2, 2]], walls: 'bcb', by: [['frost', 0.24]] }],
+      [["Archavan's Hall", 'The Last Gallery'], { set: [['disc', 5, 5, 2, 2]], walls: 'cac', by: [['rubble', 0.2], ['plinth', 0.06]] }],
+    ],
+  },
+  rubysanctum: {
+    code: 'rub', build: 'rock', solid: ['rock_a', 'rock_b', 'rock_a', 'rock_c'], bits: [['grass', 0.05], ['shrub', 0.025], ['redtree', 0.006]],
+    plain: { by: [['grass', 0.16], ['shrub', 0.12], ['rocks', 0.06]] },
+    rooms: [
+      [["The Vale's Gate", 'The Northern Meadow', 'The Red Thicket', 'The Great Tree'], { set: [['redtree', 6, 6, 2, 2, 'any']], by: [['redtree', 0.12], ['shrub', 0.2], ['grass', 0.14]] }],
+      [["Saviana's Pool", 'The Burnt Grove'], { set: [['ash', 5, 5, 1, 1, 'any']], by: [['gaunt', 0.14], ['ash', 0.1], ['shrub', 0.08]] }],
+      [['The Charscale Camp', "Zarithrion's Ridge"], { set: [['banner', 6, 6, 3, 3, 'any']], by: [['thorns', 0.16], ['gaunt', 0.08], ['banner', 0.04]] }],
+      [['The Scorched Ring'], { set: [['redtree', 7, 7, 1, 1, 'any'], ['ash', 5, 5, 3, 3, 'any']], by: [['ash', 0.12], ['thorns', 0.05]] }],
+    ],
+  },
 };

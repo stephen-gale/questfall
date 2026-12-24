@@ -53,4 +53,4 @@ EYES = {'red': (1.0, 0.85, 0.2), 'black': (0.4, 1.0, 0.3), 'green': (1.0, 0.95, 
 
 name = 'Whelp' if VARIANT == 'red' else f'Whelp_{VARIANT}'
 build(name, P, PALETTES[VARIANT], A, lambda P: standard_parts(P, F), OUT,
-      opts=dict(plates=26, belly_from=0.42, belly_to=0.97, belly_w=(0.5, 0.66), coats={k: v for k, v in PALETTES.items() if k != 'red'} if VARIANT == 'red' else {}, scale_rows=40, scale_cols=12), eye_colour=EYES.get(VARIANT, (0.8, 0.95, 1.0)))
+      opts=dict(eye_glow=0.5, plates=26, belly_from=0.42, belly_to=0.97, belly_w=(0.5, 0.66), coats={k: v for k, v in PALETTES.items() if k != 'red'} if VARIANT == 'red' else {}, scale_rows=40, scale_cols=12), eye_colour=EYES.get(VARIANT, (0.8, 0.95, 1.0)))

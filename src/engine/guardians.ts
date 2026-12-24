@@ -37,7 +37,8 @@ export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fo
   | 'hyakkis' | 'shadikkith' | 'rokadd' | 'attumenn' | 'moroess' | 'maidenvirtue' | 'bigbadwolf' | 'oldcrone' | 'romullo' | 'curattor' | 'shadearan' | 'illhooff' | 'netherspight' | 'blackhande' | 'nightbayne' | 'malchezzar' | 'kroshh' | 'olmm' | 'kigler' | 'blindeyes' | 'maulgarr' | 'gruull' | 'magtheridonn'
   | 'hydross' | 'lurkerbelow' | 'leotheras' | 'karathress' | 'morogrim' | 'vashj' | 'alar' | 'voidreaver' | 'solarian' | 'thaladred' | 'sanguinar' | 'capernian' | 'telonicus' | 'kaelthass' | 'winterchill' | 'anetheron' | 'kazrogal' | 'azgalor' | 'archimonde'
   | 'najentus' | 'supremus' | 'shadeakama' | 'teron' | 'gurtogg' | 'reliquary' | 'shahraz' | 'gathios' | 'zerevor' | 'malande' | 'veras' | 'illidan'
-  | 'akilzon' | 'nalorakk' | 'janalai' | 'halazzi' | 'malacrass' | 'zuljin' | 'kalecgos' | 'sathrovarr' | 'brutallus' | 'felmyst' | 'alythess' | 'sacrolash' | 'muru' | 'entropius' | 'kiljaeden'; // (the raids of the old world, each raid's bosses in their order, its last the last)
+  | 'akilzon' | 'nalorakk' | 'janalai' | 'halazzi' | 'malacrass' | 'zuljin' | 'kalecgos' | 'sathrovarr' | 'brutallus' | 'felmyst' | 'alythess' | 'sacrolash' | 'muru' | 'entropius' | 'kiljaeden'
+  | 'tenebron' | 'shadron' | 'vesperon' | 'sartharion' | 'malygos' | 'flamewatcher' | 'stormwatcher' | 'icewatcher' | 'stonewatcher' | 'saviana' | 'baltharus' | 'zarithrian' | 'halion'; // (the raids of the old world, each raid's bosses in their order, its last the last)
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -461,7 +462,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.3, hit: 1.25 },
     { kind: 'call', name: 'To Me!', look: 'frost', at: [0.65, 0.35], type: 'wyrmkin', n: 2 }] },
   // Wintergrasp's Archavon the Stone Watcher.
-  archavon: { zone: 'wintergrasp', name: 'Archavan the Stone Watcher', base: 'giant', escort: 'rockelemental', def: { hp: 1850, damage: 36, radius: 1.5, reach: 3.8, windup: 1.55, speed: 2.3 }, moves: [
+  archavon: { zone: 'wintergrasp', name: 'Archavan the Warder', base: 'giant', escort: 'rockelemental', def: { hp: 1850, damage: 36, radius: 1.5, reach: 3.8, windup: 1.55, speed: 2.3, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
     { kind: 'nova', name: 'Stomp', look: 'earth', every: 10, time: 1.8, radius: 6.5, hit: 1.3 },
     { kind: 'bolt', name: 'Rock Shards', look: 'earth', every: 8, time: 1.8, hit: 1.3, shot: 'rock', speed: 12 },
     { kind: 'charge', name: 'Crushing Leap', look: 'earth', every: 14, time: 1, from: 6, hit: 1.2 },
@@ -1432,6 +1433,75 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Fire Bloom', look: 'fire', every: 10, time: 1.8, radius: 6.5, hit: 1.5 },
     { kind: 'nova', name: 'Darkness of a Thousand Souls', look: 'storm', every: 20, time: 3.4, radius: 10, hit: 1.9 },
     { kind: 'call', name: 'Hands of the Deceiver', look: 'fire', at: [0.8, 0.5, 0.25], type: 'homunculus', n: 3 }] },
+  // the Obsidian Sanctum's Tenebron.
+  tenebron: { zone: 'obsidiansanctum', room: true, name: 'Tenebrun', base: 'drake', escort: 'whelp', def: { hp: 2350, damage: 40, radius: 1.5, reach: 3.8, windup: 1.2, speed: 3.6 }, moves: [
+    { kind: 'bolt', name: 'Shadow Breath', look: 'storm', every: 6, time: 1.4, hit: 1.5, shot: 'shadow', speed: 14 },
+    { kind: 'nova', name: 'Shadow Fissure', look: 'storm', every: 10, time: 1.7, radius: 6, hit: 1.5 },
+    { kind: 'call', name: 'Hatch the Clutch', look: 'storm', at: [0.75, 0.5, 0.25], type: 'whelp', n: 3 }] },
+  // the Obsidian Sanctum's Shadron.
+  shadron: { zone: 'obsidiansanctum', room: true, name: 'Shadrun', base: 'drake', escort: 'wyrmkin', def: { hp: 2400, damage: 41, radius: 1.5, reach: 3.8, windup: 1.2, speed: 3.6 }, moves: [
+    { kind: 'bolt', name: 'Shadow Breath', look: 'storm', every: 6, time: 1.4, hit: 1.5, shot: 'shadow', speed: 14 },
+    { kind: 'nova', name: 'Gift of Twilight', look: 'storm', every: 14, time: 2.2, radius: 7.5, hit: 1.6 },
+    { kind: 'nova', name: 'Shadow Fissure', look: 'storm', every: 9, time: 1.7, radius: 5.5, hit: 1.4 }] },
+  // the Obsidian Sanctum's Vesperon.
+  vesperon: { zone: 'obsidiansanctum', room: true, name: 'Vesperun', base: 'drake', escort: 'scalebane', def: { hp: 2450, damage: 42, radius: 1.5, reach: 3.8, windup: 1.15, speed: 3.7 }, moves: [
+    { kind: 'nova', name: 'Twilight Torment', look: 'storm', every: 11, time: 1.8, radius: 7, hit: 1.6 },
+    { kind: 'bolt', name: 'Shadow Breath', look: 'storm', every: 6, time: 1.4, hit: 1.5, shot: 'shadow', speed: 14 },
+    { kind: 'nova', name: 'Shadow Fissure', look: 'storm', every: 9, time: 1.7, radius: 5.5, hit: 1.4 }] },
+  // the Obsidian Sanctum's Sartharion.
+  sartharion: { zone: 'obsidiansanctum', name: 'Sarthareon', base: 'wyrm', escort: 'talonguard', def: { hp: 3500, damage: 46, radius: 2.2, reach: 4.8, windup: 1.3, speed: 3 }, moves: [
+    { kind: 'bolt', name: 'Flame Breath', look: 'fire', every: 6, time: 1.4, hit: 1.5, shot: 'fireball', speed: 14 },
+    { kind: 'nova', name: 'Flame Tsunami', look: 'fire', every: 14, time: 2.6, radius: 9.5, hit: 1.7 },
+    { kind: 'nova', name: 'Tail Lash', look: 'earth', every: 9, time: 1.5, radius: 6.5, hit: 1.4 },
+    { kind: 'enrage', name: 'Berserk', look: 'fire', below: 0.25, hit: 1.35 }] },
+  // the Eye of Eternity's Malygos.
+  malygos: { zone: 'eyeofeternity', name: 'Malygus the Spell-Weaver', base: 'wyrm', escort: 'powerspark', def: { hp: 3800, damage: 46, radius: 2.3, reach: 5, windup: 1.3, speed: 3.2 }, moves: [
+    { kind: 'bolt', name: 'Arcane Breath', look: 'storm', every: 6, time: 1.4, hit: 1.5, shot: 'lightning', speed: 15 },
+    { kind: 'nova', name: 'Vortex', look: 'frost', every: 15, time: 2.8, radius: 10, hit: 1.6 },
+    { kind: 'nova', name: 'Surge of Power', look: 'storm', every: 10, time: 1.8, radius: 6.5, hit: 1.5 },
+    { kind: 'call', name: 'Power Sparks', look: 'storm', at: [0.8, 0.55, 0.3], type: 'powerspark', n: 3 }] },
+  // the Vault of Archavon's Koralon the Flame Watcher.
+  flamewatcher: { zone: 'archavon', room: true, name: 'Koralan the Flame Watcher', base: 'giant', escort: 'flamerevenant', def: { hp: 2800, damage: 44, radius: 1.9, reach: 4.4, windup: 1.25, speed: 2.8, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Burning Fury', look: 'fire', every: 8, time: 1.5, radius: 6, hit: 1.5 },
+    { kind: 'nova', name: 'Meteor Fists', look: 'fire', every: 13, time: 1.9, radius: 7.5, hit: 1.6 },
+    { kind: 'bolt', name: 'Flaming Cinder', look: 'fire', every: 6, time: 1.4, hit: 1.4, shot: 'fireball', speed: 13 }] },
+  // the Vault of Archavon's Emalon the Storm Watcher.
+  stormwatcher: { zone: 'archavon', room: true, name: 'Emalan the Storm Watcher', base: 'giant', escort: 'stormrevenant', def: { hp: 2750, damage: 43, radius: 1.9, reach: 4.4, windup: 1.25, speed: 2.8, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Lightning Nova', look: 'storm', every: 11, time: 2.2, radius: 8, hit: 1.6 },
+    { kind: 'bolt', name: 'Chain Lightning', look: 'storm', every: 6, time: 1.3, hit: 1.4, shot: 'lightning', speed: 15 },
+    { kind: 'call', name: 'Overcharged Minions', look: 'storm', at: [0.7, 0.4], type: 'stormrevenant', n: 2 }] },
+  // the Vault of Archavon's Toravon the Ice Watcher.
+  icewatcher: { zone: 'archavon', room: true, name: 'Toravan the Ice Watcher', base: 'giant', escort: 'frostwarder', def: { hp: 2850, damage: 44, radius: 1.9, reach: 4.4, windup: 1.3, speed: 2.7, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Whiteout', look: 'frost', every: 12, time: 2.4, radius: 8.5, hit: 1.6 },
+    { kind: 'bolt', name: 'Freezing Ground', look: 'frost', every: 7, time: 1.4, hit: 1.4, shot: 'waterbolt', speed: 13 },
+    { kind: 'nova', name: 'Frozen Mallet', look: 'frost', every: 9, time: 1.5, radius: 5.5, hit: 1.5 }] },
+  // the Vault of Archavon's Archavon the Stone Watcher.
+  stonewatcher: { zone: 'archavon', name: 'Archavan the Stone Watcher', base: 'giant', escort: 'stonerevenant', def: { hp: 3500, damage: 46, radius: 2, reach: 4.5, windup: 1.35, speed: 2.8, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'charge', name: 'Crushing Leap', look: 'earth', every: 11, time: 1.1, from: 6, hit: 1.6 },
+    { kind: 'nova', name: 'Stomp', look: 'earth', every: 9, time: 1.6, radius: 7, hit: 1.5 },
+    { kind: 'bolt', name: 'Rock Shards', look: 'earth', every: 6, time: 1.4, hit: 1.4, shot: 'rock', speed: 14 },
+    { kind: 'enrage', name: 'Berserk', look: 'earth', below: 0.25, hit: 1.35 }] },
+  // the Ruby Sanctum's Saviana Ragefire.
+  saviana: { zone: 'rubysanctum', room: true, name: 'Saviana Rageflame', base: 'drake', escort: 'wyrmkin', def: { hp: 2550, damage: 43, radius: 1.5, reach: 3.8, windup: 1.15, speed: 3.7 }, moves: [
+    { kind: 'bolt', name: 'Flame Breath', look: 'fire', every: 6, time: 1.4, hit: 1.5, shot: 'fireball', speed: 14 },
+    { kind: 'nova', name: 'Conflagration', look: 'fire', every: 13, time: 2.2, radius: 8, hit: 1.6 },
+    { kind: 'enrage', name: 'Enrage', look: 'fire', below: 0.35, hit: 1.35 }] },
+  // the Ruby Sanctum's Baltharus the Warborn.
+  baltharus: { zone: 'rubysanctum', room: true, name: 'Balthurus the Warborn', base: 'drakonid', escort: 'talonguard', idle: 'Idle', def: { hp: 2600, damage: 44, radius: 1.3, reach: 3.5, windup: 1.05, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Blade Tempest', look: 'blood', every: 9, time: 1.4, radius: 6, hit: 1.5 },
+    { kind: 'nova', name: 'Repelling Wave', look: 'storm', every: 14, time: 1.8, radius: 7.5, hit: 1.3 },
+    { kind: 'charge', name: 'Cleave', look: 'earth', every: 11, time: 1.0, from: 5, hit: 1.5 }] },
+  // the Ruby Sanctum's General Zarithrian.
+  zarithrian: { zone: 'rubysanctum', room: true, name: 'General Zarithrion', base: 'dragonspawn', escort: 'talonwing', def: { hp: 2650, damage: 44, radius: 1.5, reach: 3.8, windup: 1.15, speed: 3.3 }, moves: [
+    { kind: 'nova', name: 'Cleave Armour', look: 'blood', every: 8, time: 1.4, radius: 5.5, hit: 1.5 },
+    { kind: 'nova', name: 'Intimidating Roar', look: 'earth', every: 15, time: 2, radius: 8, hit: 1.3 },
+    { kind: 'call', name: 'Onyx Flamecallers', look: 'fire', at: [0.75, 0.5, 0.25], type: 'wyrmkin', n: 2 }] },
+  // the Ruby Sanctum's Halion.
+  halion: { zone: 'rubysanctum', name: 'Haleon the Twilight Destroyer', base: 'wyrm', escort: 'talonguard', def: { hp: 3850, damage: 47, radius: 2.3, reach: 5, windup: 1.3, speed: 3.1 }, moves: [
+    { kind: 'bolt', name: 'Dark Breath', look: 'storm', every: 6, time: 1.4, hit: 1.5, shot: 'shadow', speed: 14 },
+    { kind: 'nova', name: 'Meteor Strike', look: 'fire', every: 13, time: 2.4, radius: 8.5, hit: 1.7 },
+    { kind: 'nova', name: 'Twilight Cutter', look: 'storm', every: 17, time: 3, radius: 10, hit: 1.7 },
+    { kind: 'nova', name: 'Tail Lash', look: 'earth', every: 9, time: 1.5, radius: 6.5, hit: 1.4 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help

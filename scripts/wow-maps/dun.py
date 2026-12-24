@@ -121,17 +121,18 @@ def builddun(k):
     dd=np.array([np.nan_to_num(wd[int(min(max(m[3],0),H-1)),int(min(max(m[2],0),W-1))],posinf=0) for m in M]);order=dd.argsort().argsort()/max(1,len(dd)-1)
     for i,r in enumerate(d['rooms']):
         if r['mob']=='-':continue
-        assert r['mob'] in NAMES,r['mob']
+        kinds=r['mob'].split('+') # (`a+b`: two bands share the room)
+        assert all(m in NAMES for m in kinds),r['mob']
         g=rm[i]&good
         if r['mob']=='murloc':g=rm[i]&good
         c=np.argwhere(g)
         if len(c)<8:print(k,'no room for pocket',r['name']);continue
         mid=c.mean(0);s0=c[np.argmin(np.hypot(c[:,0]-mid[0],c[:,1]-mid[1]))];sp=[(int(s0[1]),int(s0[0]))]
-        while len(sp)<5:
+        while len(sp)<5*len(kinds):
             q=np.min([np.hypot(c[:,1]-a,c[:,0]-b_) for a,b_ in sp],axis=0);j=int(np.argmax(np.where(nd.distance_transform_edt(g)[c[:,0],c[:,1]]>1,q,0)))
             if q[j]<3.5:break
             sp.append((int(c[j][1]),int(c[j][0])))
-        PK.append(dict(mob=r['mob'],x=sp[0][0],y=sp[0][1],_wow=r['name'],homes=sp,tier=min(3,int(order[i]*4))))
+        for n,m in enumerate(kinds):h=sp[n::len(kinds)];PK.append(dict(mob=m,x=h[0][0],y=h[0][1],_wow=r['name'],homes=h,tier=min(3,int(order[i]*4))))
     CH=[];cg=ok&~water&(nd.distance_transform_edt(ok)>=1.2)&(nd.distance_transform_edt(ok)<=3)&good
     c=np.argwhere(cg);rs=np.random.RandomState(seed)
     if len(c):

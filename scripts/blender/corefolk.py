@@ -8,6 +8,7 @@
 #   ragnaros     the Firelord: a giant of white fire from the waist up out of a smoking cone of rock, a crown of flame horns, black
 #                bands on his arms and breast, a great spiked hammer of gold.
 #   slaglord     the Core's bound stone: slabs hanging in the air, forearms in studded iron with fire between. (gharr, earth: his coats.)
+#   baltharus    the Ruby Sanctum's: the same build in orange gold, a great black sword.
 #   talonguard   Blackwing Lair's drakonid: a dragon stood up like a man on great clawed legs, in violet plate edged with bronze.
 #
 #   python scripts/blender/corefolk.py <KayKit Adventurers dir> <out dir> <form>
@@ -17,6 +18,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from northhalls import *
 from northhalls import curve_, random_
+GEM = 21
 FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 
@@ -246,6 +248,62 @@ def talonguard():
         return b.layer(body, ((LEGS, sk), (HEAD, hd), (BONE, hn), (HAIR, b.horn(rgb(20, 14, 18), rgb(66, 50, 52), rgb(126, 104, 98))), (PLATE, vi), (METAL, br), (CLOTH, cl), (LEATHER, b.metal(rgb(150, 66, 20), rgb(248, 150, 60))), (WING, b.metal(rgb(120, 112, 118), rgb(250, 244, 240))),
                               (CLAW, b.horn(rgb(60, 48, 46), rgb(190, 172, 152), rgb(248, 240, 224))), (GLOW, rgb(250, 242, 218) * np.ones_like(sk)), (EYE, rgb(255, 176, 50) * np.ones_like(sk))))
     m.paint(FORM, paint, strength=0.7)
+
+
+
+@form
+def baltharus():
+    # Baltharus the Warborn, of the Ruby Sanctum: a black drakonid, blue in the light, in a whole cuirass of orange gold; ram's horns swept back,
+    # white spikes off the shoulders, green fire at his bracers, a long striped fall at the hip, a great blade of black horn alight along its edge
+    TL = [(0, 0.14, 0.02), (0, 0.55, -0.22), (0, 1.0, -0.46), (0, 1.5, -0.62), (0, 2.05, -0.62)]
+    def bones(eb):
+        h = eb['hips'].head.copy(); par = eb['hips']
+        for i in range(4): a = eb.new(f'tail_{i}'); a.head = h + V(TL[i]); a.tail = h + V(TL[i + 1]); a.parent = par; par = a
+    m = Man(KK, OUT, 'Baltharus', bones=bones, leg=2.75, sh=0.47, arm=1.5, w=1.32, ak=1.3, lk=1.08, hk=1.6, fk=1.75, bend={'spine': 8, 'chest': 14, 'head': -16}, wide=1.75, waist=0.95, hump=0.75, digi=1.5, fingers=4, toes=3); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    # a dragon's face, short and broad: heavy brows, a blunt snout, a grin of teeth
+    def sculpt(hb):
+        hb(0, 0.02, 0.05, 0.14, 1.0, 1.15, 0.95); hb(0, -0.13, 0.0, 0.1, 1.05, 1.3, 0.8); hb(0, -0.26, -0.03, 0.075, 1.15, 1.0, 0.8); hb(0, -0.14, -0.115, 0.075, 1.1, 1.6, 0.5); hb(0, 0.06, -0.12, 0.13, 1, 1, 1.2)
+        for s in (1, -1): hb(0.075 * s, -0.12, 0.085, 0.045, 1.1, 1.5, 0.7); hb(0.065 * s, -0.19, 0.04, 0.03, 1.2, 1.1, 0.7, neg=True); hb(0.04 * s, -0.32, 0.0, 0.026); hb(0.1 * s, -0.03, -0.06, 0.065, 0.8, 1.2, 1.1)
+        hb(0, -0.24, -0.082, 0.05, 2.0, 1.6, 0.22, neg=True)
+    m.head((0, -0.16, 0.12), sculpt, 1.5); hp = m.hp; m.eyes(0.068, 0.047, (0.03, 0.016, 0.016), -0.45)
+    H = lambda P, r, bone, pid=BONE: pipe(m, [curve_([V(p) for p in P], i / 13) for i in range(14)], lambda t: r * (1 - 0.94 * t ** 1.6), pid, bone, sides=8)
+    for s, x in SIDES:
+        H([hp(*p) for p in ((0.08 * s, 0.0, 0.12), (0.17 * s, 0.05, 0.24), (0.24 * s, 0.14, 0.32), (0.27 * s, 0.16, 0.46))], 0.09, 'head')
+        for k in range(4): tg(hp(0.1 * s, 0.04, 0.09 - 0.065 * k), (0.9 * s, 0.75, 0.65 - 0.45 * k), 0.34 - 0.04 * k, 0.055, HEAD, flat=0.35, rings=5)       # fins of skin behind the cheek
+        for k in range(3): tg(hp(0.062 * s, -0.3 + 0.075 * k, -0.045), (0.1 * s, -0.05, -1), 0.075 + 0.03 * (k == 0), 0.018, GLOW, sides=4, rings=3); tg(hp(0.05 * s, -0.27 + 0.075 * k, -0.105), (0.1 * s, -0.05, 1), 0.06, 0.016, GLOW, sides=4, rings=3)
+        for k, L in enumerate((0.36, 0.46)): tg(hp((0.03 + 0.045 * k) * s, -0.22 + 0.09 * k, -0.14), (0.12 * s, 0.02, -1), L, 0.034, HAIR, bend=V((0.5 * s, -0.3, 0)), bendk=0.5, rings=7)
+        # shoulders: a broad violet lame edged in bronze over another, the left with a great horn standing off it
+        u = bh(f'upperarm.{x}')
+        for dz, dx, q, a in ((0.1, 0.12, 0.36, 0.55), (0.24, -0.02, 0.33, 0.25)):
+            m.shell(s, x, (dx, 0.0, dz - 0.04), (q * 1.06, q * 1.12, 0.12), METAL, a, 0.5); m.shell(s, x, (dx + 0.01, 0.0, dz), (q * 0.86, q * 0.92, 0.125), PLATE, a, 0.6)
+        H([u + V((0.1 * s, -0.02, 0.3)), u + V((0.26 * s, 0.0, 0.42)), u + V((0.36 * s, 0.02, 0.58)), u + V((0.32 * s, 0.02, 0.74))], 0.1, 'chest', GLOW); H([u + V((0.24 * s, 0.1, 0.16)), u + V((0.44 * s, 0.14, 0.24)), u + V((0.62 * s, 0.18, 0.4))], 0.08, 'chest', GLOW)
+        m.ball(bt(f'upperarm.{x}') + V((0, 0, 0.12)), (0.12, 0.13, 0.1), BONE, f'upperarm.{x}', g=0.7); m.cuff(f'upperarm.{x}', 0.62, 0.8, 0.03, 0.03, LEATHER)
+        m.cuff(f'lowerarm.{x}', 0.05, 0.92, 0.1, 0.06, PLATE, sides=10); m.cuff(f'lowerarm.{x}', 0.0, 0.14, 0.14, 0.13, METAL, sides=10); m.cuff(f'lowerarm.{x}', 0.84, 0.96, 0.09, 0.085, METAL, sides=10)
+        c, d, r = m.on(f'lowerarm.{x}', 0.4); [tg(c + V((0, -0.1 * k, r + 0.06)), (0.3 * s, -0.3 * k, 1), 0.2, 0.09, METAL, f'lowerarm.{x}', sides=4, rings=3) for k in (0, 1)]
+        c, d, r = m.on(f'lowerarm.{x}', 0.5); [m.ball(c + V((0, q * (r + 0.1), 0.05)), (0.075, 0.05, 0.075), GEM, f'lowerarm.{x}', g=1) for q in (-1, 1)]; [tg(c + V((0.1 * q * s, 0, r + 0.08)), (0.5 * s, 0.0, 1), 0.3, 0.06, GLOW, f'lowerarm.{x}', sides=5, rings=4) for q in (-1, 1)]
+        k = bh(f'lowerleg.{x}'); m.cuff(f'lowerleg.{x}', 0.12, 0.9, 0.06, 0.04, PLATE, th=0.04, sides=12); tg(k + V((0, -0.2, -0.3)), (0, -0.16, 1), 0.5, 0.17, METAL, f'lowerleg.{x}', flat=0.4, rings=5)
+        m.cuff(f'upperleg.{x}', 0.62, 0.8, 0.035, 0.035, LEATHER); c, d, r = m.on(f'lowerleg.{x}', 0.05); tg(c + V((0.05 * s, -r * 0.8, 0.02)), (0.1 * s, -1, -0.5), 0.17, 0.05, CLAW, f'lowerleg.{x}')
+    m.claws(0.2, 0.05, n=4, spread=0.13); m.toeclaws(0.34, 0.085)
+    # a harness of bronze over the breast; a violet sash and its long fall
+    m.band(CH.z + 0.06, 0.5, PLATE, 'chest', off=0.0, th=0.05, most=0.7); m.band(CH.z - 0.26, 0.24, PLATE, 'spine', off=0.0, th=0.05, most=0.7); [m.band(z, 0.05, METAL, bn, off=0.03, th=0.035, most=0.7) for z, bn in ((CH.z + 0.3, 'chest'), (CH.z - 0.16, 'chest'), (CH.z - 0.38, 'spine'))]
+    [m.ball((m.front(0.17 * s, CH.z + 0.08) or CH) + V((0, 0.0, 0)), (0.2, 0.09, 0.17), PLATE, 'chest', g=0.6) for s in (1, -1)]; q = m.front(0, CH.z + 0.22) or CH; m.ball(q + V((0, -0.07, 0)), (0.1, 0.03, 0.04), GEM, 'chest', g=1)
+    m.belt(0.06, 0.16, LEATHER, th=0.06); f = m.front(-0.2, HP.z + 0.05) or HP
+    slab(m, [(-0.36, HP.z + 0.08), (-0.4, 0.34), (-0.28, 0.24), (-0.12, 0.34), (-0.06, HP.z + 0.08)], f.y - 0.1, f.y - 0.05, CLOTH, 'hips'); slab(m, [(-0.17, HP.z + 0.06), (-0.13, 0.42), (0.14, 0.42), (0.17, HP.z + 0.06)], HP.y + 0.29, HP.y + 0.34, CLOTH, 'hips')
+    # the tail, spined to its tip
+    P = [curve_([HP + V((0, 0.0, 0.04))] + [HP + V(q) for q in TL], i / 19) for i in range(20)]; pipe(m, P, lambda t: 0.3 * (1 - t) ** 0.8 + 0.012, LEGS, ['hips'] + [f'tail_{i}' for i in range(4)], sides=12)
+    for i in range(3, 19): tg(P[i] + V((0, 0, 0.27 * (1 - i / 19) ** 0.8)), (0, 0.8, 1), 0.2 * (1 - 0.5 * i / 19), 0.06, BONE, f'tail_{min(3, i * 5 // 20)}', sides=4, rings=3)
+    for k in range(4): p = K.hit(m.btree, V((0, 4, CH.z + 0.2 - 0.2 * k)), V((0, -1, 0)))[0]; p and tg(p, (0, 1, 0.8), 0.26, 0.07, BONE, 'chest' if k < 2 else 'spine', sides=4, rings=3)
+    for c, a, k in (('Idle', 5, 1), ('Running_A', 12, 1), ('1H_Melee_Attack_Chop', 8, 1), ('Hit_A', 8, 0.5), ('Death_A', 5, 0.5)): O.key(c, lambda t, a=a, k=k: {f'tail_{i}': ((0, 0, 1), a * (0.5 + 0.25 * i) * O.S(t, k, -0.12 * i)) for i in range(4)})
+    hl = m.staff(-0.5, 0.3, 0.04, LEATHER); d = hl(0, 1, 0) - hl(0, 0, 0); [tg(hl(0, 0.3, 0), hl(0.6 * q, 1, 0) - hl(0, 0, 0), 0.34, 0.09, CLAW, 'hand.r', flat=0.6, rings=5) for q in (-1, 1)]; ring(m.bits, hl(0, -0.5, 0), d, 0.03, 0.08, 0.05, METAL, 'hand.r', sides=8)
+    m.blade(hl, [(-0.1, 0.1, 0.34), (-0.17, 0.17, 0.6), (-0.14, 0.15, 1.1), (-0.2, 0.2, 1.5), (0.0, 0.03, 2.0)], WING, th=0.045); m.blade(hl, [(-0.22, 0.22, 0.62), (-0.19, 0.19, 1.1), (-0.26, 0.26, 1.48), (0.0, 0.03, 2.1)], GEM, th=0.012)
+    def paint(b):
+        T = [rgb(18, 18, 36), rgb(56, 58, 92), rgb(116, 120, 164)]; sk = b.hide(*T, 5.0) * b.occ; sk = sk * (0.82 + 0.34 * b.noise(7.0, 2, 6))
+        saw = np.mod(b.z * 7.5 - 1.4 * b.ax, 1); bel = mix(rgb(84, 88, 128), rgb(44, 46, 80), ss(0.15, 1.0, saw)) * (0.45 + 0.55 * b.occ); body = mix(sk, bel, ss(0.36, 0.3, b.ax) * ss(0.0, 0.25, b.front) * ss(CH.z + 0.25, CH.z + 0.1, b.z))
+        hd = sk * 1.15; hd = mix(hd, rgb(104, 108, 150) * b.occ, ss(0.1, -0.5, b.up) * ss(m.HC.z, m.HC.z - 0.12, b.z) * 0.7); rn = mix(rgb(20, 24, 40), rgb(84, 104, 140), ss(0.05, 0.6, b.g)); hn = rn * (0.92 + 0.1 * ss(-0.5, 0.5, np.sin(b.g * 44))) * (0.55 + 0.45 * b.occ)
+        vi = b.metal(rgb(136, 58, 8), rgb(255, 178, 64)); vi = mix(vi, rgb(120, 50, 8) * b.occ, ss(0.03, 0.01, np.abs(np.sin(b.z * 11 + 2.4 * np.sin(b.ax * 8))) * 0.14) * 0.5); br = b.metal(rgb(166, 88, 20), rgb(255, 222, 130)); cl = np.where(np.mod(b.x * 14, 1) < 0.28, rgb(196, 84, 44) * b.occ, rgb(52, 56, 66) * (0.5 + 0.7 * b.occ))
+        return b.layer(body, ((LEGS, sk), (HEAD, hd), (BONE, hn), (HAIR, b.horn(rgb(20, 14, 18), rgb(66, 50, 52), rgb(126, 104, 98))), (PLATE, vi), (METAL, br), (CLOTH, cl), (LEATHER, b.metal(rgb(22, 26, 40), rgb(92, 104, 136))), (WING, b.metal(rgb(16, 18, 26), rgb(84, 92, 112))),
+                              (CLAW, b.horn(rgb(26, 32, 44), rgb(92, 108, 128), rgb(180, 198, 212))), (GLOW, rgb(250, 242, 218) * np.ones_like(sk)), (GEM, mix(rgb(40, 255, 160) * np.ones_like(sk), rgb(255, 60, 40) * np.ones_like(sk), ss(1.95, 2.0, np.abs(b.x)) * 1.0)), (EYE, rgb(255, 210, 60) * np.ones_like(sk))))
+    m.paint(FORM, paint, glow=[EYE, GEM], strength=0.7)
 
 
 @form

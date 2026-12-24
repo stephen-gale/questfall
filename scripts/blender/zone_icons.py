@@ -98,6 +98,10 @@ ZONE_ICONS = {
     'ahnruins':         ('#e08a34', '#2a0e06', '#ffe6b0', '#7a68c0', 0.1, None),  # scarab
     'ahntemple':        ('#6a38b0', '#0c0418', '#ffd8a0', '#ff9a40', 0.2, None),  # C'Thun's eye
     'naxxramas':        ('#4cb82c', '#0e0620', '#e0ffc0', '#a884d0', 0.12, None),  # the necropolis
+    'obsidiansanctum':  ('#5c2418', '#140808', '#ffb050', '#e8481c', 0.3, None),  # the sea of lava
+    'eyeofeternity':    ('#3c3478', '#0c0a20', '#a8d0ff', '#5078e0', 0.35, None),  # the rune disc
+    'archavon':         ('#6c7c64', '#1c2820', '#f0d890', '#a87838', 0.12, None),  # the vault
+    'rubysanctum':      ('#c86c94', '#2c3818', '#ff7048', '#a82418', 0.15, None),  # the great red tree
     'zulaman':          ('#3c8c8c', '#0c1c18', '#f8f0c8', '#c86428', 0.12, None),  # the eagle god
     'sunwell':          ('#e89838', '#4c1040', '#fff4b8', '#ffd860', 0.3, None),  # the Sunwell
     'blacktemple':      ('#3c9c34', '#081808', '#e4ffb8', '#7a3ca8', 0.12, None),  # Illidan's wings

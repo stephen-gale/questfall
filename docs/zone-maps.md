@@ -200,3 +200,12 @@ never a maze, with no roads; the settlement is a camp of tents at the way in.
 | [The Black Temple](zone-maps/d_blacktemple.jpg) | `blacktemple` | Black Temple | 60 | The Sewer Mouth | Karabor's Sewers, The Warlord's Pools, The Training Grounds, The Dragonmaw Pens, The Sanctuary of Shades, The Refectories, Gorefiend's Vigils, The Halls of Anguishes, The Shrine of Lost Soul, The Den of Mortal Delight, The Grand Promenades, The Chamber of Commands, The Temple Summits |
 | [Zul'Amann](zone-maps/d_zulaman.jpg) | `zulaman` | Zul'Aman | 60 | The Amani Pass | The Amani Gates, The Warlord's Yard, Akil'zonn's Platform, Nalorrak's Temple, The Drowned Temples, Jan'allai's Hatchery, Halazzii's Hall, The Hex Lord's Halls, Zul'jinn's Court |
 | [The Sunwell Plateaus](zone-maps/d_sunwell.jpg) | `sunwell` | Sunwell Plateau | 60 | The Shattered Sun's Landing | Apex Points, The Spectral Realms, Parhelion Plazas, The Den of Iniquities, The Dead Scars, The Witch's Sanctums, Terrace of the Suns, The Shrine of the Eclipses, The Sanguine Chambers, The Sunwell |
+
+### Northrend's raids
+
+| Raid | Code | WoW's | Level | Camp at its way in | Landmarks |
+|---|---|---|---|---|---|
+| [The Obsidean Sanctum](zone-maps/d_obsidiansanctum.jpg) | `obsidiansanctum` | The Obsidian Sanctum | 60 | The Black Landing | The Black Landing, Shadrun's Aerie, The Hatching Shelf, Tenebrun's Aerie, The Molten Isle |
+| [The Eye of Eternety](zone-maps/d_eyeofeternity.jpg) | `eyeofeternity` | The Eye of Eternity | 60 | The Rune Platform | The Rune Disc, The Western Spoke, The Northern Spoke, The Eastern Spoke, The Eye |
+| [Vault of Archavan](zone-maps/d_archavon.jpg) | `archavon` | Vault of Archavon | 60 | The Wintergrasp Door | The Door Wardens, The First Crossing, Koralan's Furnace, Emalan's Chamber, Toravan's Chamber, Archavan's Hall |
+| [The Ruby Sanctem](zone-maps/d_rubysanctum.jpg) | `rubysanctum` | The Ruby Sanctum | 60 | The Vale's Gate | The Vale's Gate, Saviana's Pool, The Great Tree, Zarithrion's Ridge, The Scorched Ring |

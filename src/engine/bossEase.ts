@@ -10,5 +10,5 @@ export const BOSS_EASE: Record<string, number> = {
   karazhan: 0.47, gruulslair: 0.75, magtheridonslair: 0.3, serpentshrine: 0.6, tempestkeep: 0.52, hyjalsummit: 0.59, blacktemple: 0.47, zulaman: 0.49,
   sunwell: 0.33, utgardekeep: 0.68, nexus: 0.6, azjolnerub: 0.68, ahnkahet: 0.73, draktharon: 0.42, violethold: 0.43, gundrak: 0.44,
   hallsofstone: 0.43, hallsoflightning: 0.54, oculus: 0.46, culling: 0.48, utgardepinnacle: 0.36, trialchampion: 0.49, forgeofsouls: 0.49, pitofsaron: 0.4,
-  hallsofreflection: 0.44, 'naxxramas+': 0.38,
+  hallsofreflection: 0.44, 'naxxramas+': 0.38, obsidiansanctum: 0.38, eyeofeternity: 0.37, archavon: 0.28,
 };

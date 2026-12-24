@@ -1424,10 +1424,16 @@ block button, no parry window.
   right (as WoW's Attack button flashing).
 - **Pressed too soon** (as WoW's red errors at the top): "Ability is not ready yet." (cooling), "Not enough rage"
   (energy, mana, focus), "Target too close." (Charge), "Out of range." or "You have no target." (not for the big
-  button, whose double tap is auto-run's). **New players' hints** (Steve's kids, 2026-12-19; once each, kept on the
-  character as `hints`): the big button pressed 3 times in 6 s while cooling in a fight shows "Auto attack swings for
-  you. Use abilities as they light up." on a parchment line; and till he's run 4 s, a **ghost stick** sits just
-  under his feet ("Drag to move", a thumb sliding in it) with the big button ringed the same (`HINT` in `tuning.ts`).
+  button, whose double tap is auto-run's). **New players' hints** (Steve, 2026-12-24, after Diablo Immortal's; `src/ui/hints.ts`, `HINT` in
+  `tuning.ts`): one line over the frames naming the next thing to do, only once it's gone undone 4 s (1 s in a fight),
+  never pausing, gone when it's done: move (a **ghost stick** over the big button till he's run 4 s; a tablet's is a line),
+  tap the board to take quests, tap the flight master to fly to a quest, follow the gold arrow, press the big button when it lights
+  up (ringed in gold), the Hearthstone home with all the quests done or a first skill to learn (ringed), tap the
+  trainer's building (the gold arrow leads to it), hand in at the board, and as a ghost follow the arrow to your body.
+  Two are said once, for 7 s: the big button pressed 3 times in 6 s while cooling in a fight ("Auto attack swings for you.
+  Use abilities as they light up."), and the first full fury ring. What's been done counts for every character on the
+  device; one already at level 10 when hints came in is past them all. Settings → Gameplay: **Helper tips** off hides them,
+  **Reset hints** brings them all back. The flight master, with no quest taken, says to take quests from the board first.
 - **Movement** (Settings → Gameplay → Movement, `questfall-joystick`): **Drag** (a phone's default), **Joystick** (the
   tablet's fixed joystick, a tablet's default; smaller on a phone, `PAD_PHONE` in `layout.ts`, the bag, Hearthstone and
   Auto-run in its arc) or **Arrows** (Steve 2026-12-19, WoW's WASD): four arrow keys in an inverted T bottom left
@@ -2630,7 +2636,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Shaman | Earthshatterer Headpiece, Earthshatterer Spaulders, Earthshatterer Tunic, Earthshatterer Handguards, Earthshatterer Legguards, Earthshatterer Boots, Earthshatterer Staff, Earthshatterer Orb |
 | Druid | Dreamwalker Headpiece, Dreamwalker Spaulders, Dreamwalker Tunic, Dreamwalker Handguards, Dreamwalker Legguards, Dreamwalker Boots, Dreamwalker Mace, Dreamwalker Greatmaul |
 
-- Item level **60**, fixed stats: **1.5×** a green's points for Tier 0 (as any blue), **2×** for Tier 0.5, **2.4×** for Tier 1, **2.9×** for Tier 2, **3.5×** for Tier 2.5, **4.2×** for Tier 3, then **5×**, **5.9×**, **6.9×**, **8×**, **9.2×**, **10.5×** and **12×** for Tiers 4 to 10 (`EPIC.budget`). Chance to crit past 100%, as the last of them give, goes to a crit's damage instead,
+- Item level **60**, fixed stats: **1.5×** a green's points for Tier 0 (as any blue), **2.2×** for Tier 0.5, **3.1×** for Tier 1, **4.2×** for Tier 2, **5.6×** for Tier 2.5, **7.3×** for Tier 3, then **9.4×**, **12×**, **15×**, **18.7×**, **23.2×**, **28.8×** and **35.7×** for Tiers 4 to 10: each about 1.3× the damage and 1.2× the health of the last, so it's needed for what comes next (`EPIC.budget`). Chance to crit past 100%, as the last of them give, goes to a crit's damage instead,
   60% your main attribute and 40% Stamina; the level's armour or weapon rating. A piece found when its set gave less is
   brought up as the character loads (`freshPiece`). A blue piece of Tier 0.5, from the hour that was the set of levels 50 to 60, is Tier 0's now.
 - **Where from:** Tier 0: every blue that drops for you from level 50 (mobs in zones of your level, rare elites, chests, bounty caches, dungeons' blues) is a piece you
@@ -2974,19 +2980,20 @@ comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"
 | Blackrock Deeps, Lower Blackrock Spires, Dire Mawl East, West and North, Upper Blackrock Spires, Scholomanse, Strathholme Living and Dead Side | 52 to 58 | Tier 0 | as outside | as outside |
 | The same nine again, picked for themselves ("Tier 0 and tier 0.5 need to be selections so players can get all tier 0") | 60 | Tier 0.5 | 1.25× to 3.1× | 1.4× to 4.7× |
 | The Moulten Core | 60 | Tier 1 | 3.3× | 4.9× |
-| Onyxia's Lair, Blackwing Lair | 60 | Tier 2 | 4.2× to 4.6× | 5.4× to 5.6× |
-| Zul'Gurub, the Ruins and the Temple of Ahn'Qiraj | 60 | Tier 2.5 | 5.4× to 6.1× | 6× to 6.3× |
-| Naxxramas | 60 | Tier 3 | 6.9× | 6.6× |
-| Outland's sixteen dungeons, Karazhan, Gruul's Lair, Magtheridon's Lair | 60 | Tier 4 | 8.2× to 9.4× | 7.3× to 7.9× |
-| Serpentshrine Cavern, the Eye | 60 | Tier 5 | 9.8× to 10.5× | 8.1× to 8.4× |
-| Hyjal, the Black Temple, Zul'Aman, the Sunwell | 60 | Tier 6 | 11.7× to 13× | 8.9× to 9.5× |
-| Northrend's sixteen dungeons, Naxxramas again, the Obsidian Sanctum, the Eye of Eternity, the Vault of Archavon | 60 | Tier 7 | 14× to 16× | 9.8× to 10.6× |
-| Ulduar | 60 | Tier 8 | 16.7× | 10.9× |
-| The Trial of the Crusader | 60 | Tier 9 | 20× | 12× |
-| Icecrown Citadel, the Ruby Sanctum | 60 | Tier 10 | 23.9× to 25.7× | 13.3× to 13.8× |
+| Onyxia's Lair, Blackwing Lair | 60 | Tier 2 | 4.8× to 5.6× | 5.9× to 6.3× |
+| Zul'Gurub, the Ruins and the Temple of Ahn'Qiraj | 60 | Tier 2.5 | 7× to 8.6× | 7× to 7.7× |
+| Naxxramas | 60 | Tier 3 | 10.3× | 8.4× |
+| Outland's sixteen dungeons, Karazhan, Gruul's Lair, Magtheridon's Lair | 60 | Tier 4 | 13.8× to 17.3× | 10.1× to 11.7× |
+| Serpentshrine Cavern, the Eye | 60 | Tier 5 | 18.6× to 20.9× | 12.2× to 13.2× |
+| Hyjal, the Black Temple, Zul'Aman, the Sunwell | 60 | Tier 6 | 25× to 29.8× | 14.7× to 16.5× |
+| Northrend's sixteen dungeons, Naxxramas again, the Obsidian Sanctum, the Eye of Eternity, the Vault of Archavon | 60 | Tier 7 | 33.6× to 42× | 17.8× to 20.6× |
+| Ulduar | 60 | Tier 8 | – | – |
+| The Trial of the Crusader | 60 | Tier 9 | – | – |
+| Icecrown Citadel, the Ruby Sanctum | 60 | Tier 10 | – | – |
 
-  A raid not in the game yet isn't on the road till it is.
-- **How hard** (`hard` in `ROAD`): each set's first place is made to be had in the whole of the set before, and the rest of its places are a little harder each. A step of `hard` to 5 has 1.25× the last's health and hits 1.4× as hard, each after 5 1.06× and 1.05×, each after 10 1.025× and 1.01×, each after 40 1.018× and 1.01×; a set is ten steps on from the last.
+  A raid not in the game yet isn't on the road till it is, and a set waits till each before it has a place: the Ruby Sanctum for Ulduar, the Trial and the Citadel.
+- **How hard** (`hard` in `ROAD`): each set's first place is made to be had in the whole of the set before, and the rest of its places are a little harder each. A step of `hard` to 5 has 1.25× the last's health and hits 1.4× as hard, each after 5 1.06× and 1.05×, each after 10 1.039× and 1.018×, each after 40 1.03× and 1.019×; a set is ten steps on from the last.
+- **The bosses are evened out** (`BOSS_EASE` in `src/engine/bossEase.ts`): their moves differ far more than their numbers, and each gates the next, so each place's last boss has his health and blows multiplied by a number of his own, measured with every class (`scripts/playtest/guardian.ts`). A bot that never dodges beats them about three times in five at one try in the whole of the set before, and under half the time in the set before that.
 - **The bar** takes 100 to fill: a whole pack is worth 6 whatever its size at your level (so about seventeen packs), a rare elite 10, a passive beast 1. Rares are three times as common. No timer. The golden arrow leads to the nearest pack still standing. You step out among its mobs, somewhere else each time. What you kill stays dead.
 - **A raid's bosses** wait in their rooms on the way, each worth 10 of the bar, with 0.6× a guardian's health and blows a token of the set and a 10% chance of a piece of it. In a raid with several, packs are worth 3 and rares 5, so there's more of it to see. Its last boss is its guardian (0.75× a dungeon's strength for his kind, being made harder).
 - **The boss** (`docs/guardians.md`) comes out with his escort 5 to 12 m from you as soon as the bar is full, and the arrow leads to him. He's down, and it's over: a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
@@ -3355,6 +3362,10 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Amani War Bear | 520 | 26 | 0.95 s | 8 | The Amani's black bears in war gear, as WoW's: a red shell and saddle, green shields, long tusks down both flanks, a masked brow, a brazier burning over the rump. A swipe, 2.5 m |
 | Doomfire Destroyer | 620 | 28 | 1.2 s | 9 | The Sunwell's Doomfire Destroyers, as WoW's: black rock split with fire, a burning face in the chest, fire at the shoulders. A two-handed smash, 3.4 m |
 | Shadowsword Guardian | 640 | 29 | 1.3 s | 9 | The Shrine's own fel reavers, as WoW's Shadowsword Guardians: black iron, a green furnace in the belly, drums for fists. A two-handed smash, 3.4 m |
+| Nexxus Lord | 320 | 21 | 0.95 s | 7 | Malygos's mages, as WoW's Nexus Lords: a three-pointed collar taller than her head, blue and copper, a grey skirt striped red and cream, a jagged sword of violet crystal. A chop, 2.4 m |
+| Scion of Eternety | 260 | 18 | 1.05 s | 7 | Malygos's men, as WoW's Scions of Eternity: the same high collar, barbed shoulders in blue and copper, a red beard in two bound braids, a steel staff alight with ice. Bolts of frost |
+| Powerspark | 140 | 16 | 0.8 s | 5 | Sparks off the ley lines, as WoW's Power Sparks: a knot of white light with blue streams wheeling round it. A lash, 1.8 m |
+| Frost Wardener | 320 | 20 | 1.15 s | 7 | Toravon's wardens, as WoW's Frost Warders: a stone revenant gone blue with ice. A swing, 2.2 m |
 | Fleshbeast | 430 | 24 | 1.1 s | 8 | What came through while nobody was minding the door, as WoW's Fleshbeasts: a hill of muscle on two long arms, a mouth from chin to brow, plates of bone up its back, tails for legs. Red, the Greater ones blue. A bite, 2.8 m |
 | Lair Brute | 480 | 26 | 1.15 s | 9 | Gruul's doormen, as WoW's Lair Brutes: an ogre the colour of a furnace, in brass plates and furs. A great chop, 2.9 m |
 | Hellfire Warden | 260 | 21 | 1.05 s | 7 | Magtheridon's gaolers, as WoW's Hellfire Warders: orc women in a red hood, a laced bodice and a long olive skirt, a mace of gold. Keeps about 9 m away and throws shadow. Hitting her interrupts the cast |
@@ -3533,7 +3544,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | The Time-Lost Proto Dragon | 1550 | 32 | 1.2 s | 60 | The Stormy Peaks's guardian. **Time Shift** (a 1.8 s cast, 1.4×, every 8 s); **Time Lapse** (6 m all round, 1.2× a blow, 1.6 s to come, every 12 s); **Turn Back** (below 45% health, a 3 s cast for 7% of it back, every 28 s). Blows can't be interrupted |
 | The Blackened Knight | 1650 | 34 | 1.15 s | 60 | Icecrowne's guardian. **Obliterate** (4.2 m all round, 1.4× a blow, 1.4 s to come, every 9 s); **Death Grip** (from 5 m or further, 1.1×, every 12 s); **Death and Decay** (6.5 m all round, 1.1× a blow, 1.9 s to come, every 16 s); **Army of the Dead** (4 run in at 65%, 35% health). Blows can't be interrupted |
 | Vyragossa | 1500 | 31 | 1.2 s | 60 | Crystalsong Wood's guardian. **Frost Breath** (a 1.8 s cast, 1.4×, every 8 s); **Frost Cleave** (5 m all round, 1.2× a blow, 1.4 s to come, every 11 s); **Enrage** (below 30%, 1.25× a blow and quicker); **To Me!** (2 run in at 65%, 35% health). Blows can't be interrupted |
-| Archavan the Stone Watcher | 1850 | 36 | 1.55 s | 60 | Winter's Grasp's guardian. **Stomp** (6.5 m all round, 1.3× a blow, 1.8 s to come, every 10 s); **Rock Shards** (a 1.8 s cast, 1.3×, every 8 s); **Crushing Leap** (from 6 m or further, 1.2×, every 14 s); **Berserk** (below 25%, 1.3× a blow and quicker). Blows can't be interrupted |
+| Archavan the Warder | 1850 | 36 | 1.55 s | 60 | Winter's Grasp's guardian. **Stomp** (6.5 m all round, 1.3× a blow, 1.8 s to come, every 10 s); **Rock Shards** (a 1.8 s cast, 1.3×, every 8 s); **Crushing Leap** (from 6 m or further, 1.2×, every 14 s); **Berserk** (below 25%, 1.3× a blow and quicker). Blows can't be interrupted |
 | Princess Theradris | 1550 | 31 | 1.35 s | 60 | Maraudan's guardian. **Dust Field** (6 m all round, 1.3× a blow, 1.7 s to come, every 10 s); **Boulder** (a 2 s cast, 1.5×, every 11 s); **Mother's Children** (2 run in at 65%, 35% health). Blows can't be interrupted |
 | Baron Rivendere | 1600 | 33 | 1.15 s | 60 | Strathholme Dead Side's guardian. **Ride Down** (from 5 m or further, 1.3×, every 11 s); **Unholy Aura** (5.5 m all round, 1.2× a blow, 1.6 s to come, every 12 s); **Shadow Bolt** (a 2 s cast, 1.4×, every 13 s); **Raise Dead** (4 run in at 65%, 35% health). Blows can't be interrupted |
 | The Fell Reaver | 1850 | 36 | 1.55 s | 60 | Hellfire Peninsular's guardian: **War Stomp**, **Belching Smog**, **Ground Tremor**, **Siren**. Blows can't be interrupted |
@@ -3575,6 +3586,19 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Devourer of the Souls | 1650 | 32 | 1.25 s | 60 | The Forge of the Souls's guardian: **Phantom Blast**, **Wailing Souls**, **Well of Souls**, **Unleashed Souls**. Blows can't be interrupted |
 | Scourgelord Tyrannuss | 1700 | 34 | 1.1 s | 60 | The Pits of Saron's guardian: **Forceful Smash**, **Icy Blast**, **Unholy Power**, **Fallen Warriors**. Blows can't be interrupted |
 | Marwynn | 1600 | 32 | 1.05 s | 60 | The Hall of Reflections's guardian: **Obliterate**, **Well of Corruption**, **Shared Suffering**, **Those Who Failed**. Blows can't be interrupted |
+| Tenebrun | 2350 | 40 | 1.2 s | 60 | One of The Obsidean Sanctum's bosses: **Shadow Breath**, **Shadow Fissure**, **Hatch the Clutch**. Blows can't be interrupted |
+| Shadrun | 2400 | 41 | 1.2 s | 60 | One of The Obsidean Sanctum's bosses: **Shadow Breath**, **Gift of Twilight**, **Shadow Fissure**. Blows can't be interrupted |
+| Vesperun | 2450 | 42 | 1.15 s | 60 | One of The Obsidean Sanctum's bosses: **Twilight Torment**, **Shadow Breath**, **Shadow Fissure**. Blows can't be interrupted |
+| Sarthareon | 3500 | 46 | 1.3 s | 60 | The Obsidean Sanctum's guardian: **Flame Breath**, **Flame Tsunami**, **Tail Lash**, **Berserk**. Blows can't be interrupted |
+| Malygus the Spell-Weaver | 3800 | 46 | 1.3 s | 60 | The Eye of Eternety's guardian: **Arcane Breath**, **Vortex**, **Surge of Power**, **Power Sparks**. Blows can't be interrupted |
+| Koralan the Flame Watcher | 2800 | 44 | 1.25 s | 60 | One of Vault of Archavan's bosses: **Burning Fury**, **Meteor Fists**, **Flaming Cinder**. Blows can't be interrupted |
+| Emalan the Storm Watcher | 2750 | 43 | 1.25 s | 60 | One of Vault of Archavan's bosses: **Lightning Nova**, **Chain Lightning**, **Overcharged Minions**. Blows can't be interrupted |
+| Toravan the Ice Watcher | 2850 | 44 | 1.3 s | 60 | One of Vault of Archavan's bosses: **Whiteout**, **Freezing Ground**, **Frozen Mallet**. Blows can't be interrupted |
+| Archavan the Stone Watcher | 3500 | 46 | 1.35 s | 60 | Vault of Archavan's guardian: **Crushing Leap**, **Stomp**, **Rock Shards**, **Berserk**. Blows can't be interrupted |
+| Saviana Rageflame | 2550 | 43 | 1.15 s | 60 | One of The Ruby Sanctem's bosses: **Flame Breath**, **Conflagration**, **Enrage**. Blows can't be interrupted |
+| Balthurus the Warborn | 2600 | 44 | 1.05 s | 60 | One of The Ruby Sanctem's bosses: **Blade Tempest**, **Repelling Wave**, **Cleave**. Blows can't be interrupted |
+| General Zarithrion | 2650 | 44 | 1.15 s | 60 | One of The Ruby Sanctem's bosses: **Cleave Armour**, **Intimidating Roar**, **Onyx Flamecallers**. Blows can't be interrupted |
+| Haleon the Twilight Destroyer | 3850 | 47 | 1.3 s | 60 | The Ruby Sanctem's guardian: **Dark Breath**, **Meteor Strike**, **Twilight Cutter**, **Tail Lash**. Blows can't be interrupted |
 | Akil'zonn | 2300 | 39 | 1.1 s | 60 | One of Zul'Amann's bosses: **Gust of Wind**, **Call Lightning**, **Electrical Storm**. Blows can't be interrupted |
 | Nalorrak | 2500 | 42 | 1.15 s | 60 | One of Zul'Amann's bosses: **Surge**, **Brutal Swipe**, **Shape of the Bear**. Blows can't be interrupted |
 | Jan'allai | 2450 | 40 | 1.1 s | 60 | One of Zul'Amann's bosses: **Flame Breath**, **Fire Bombs**, **Hatch the Eggs**. Blows can't be interrupted |

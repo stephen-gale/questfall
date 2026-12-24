@@ -2271,6 +2271,8 @@ function wayTo(s: State, targets: Vec[]): { at: Vec; target: Vec } | null {
   return { at: detour(z, p, along(p, r.way, 12)), target: { ...r.target } };
 }
 export const objective = (s: State) => wayTo(s, objectives(s));
+/** The way to your class trainer's door, in the city. */
+export const wayToTrainer = (s: State) => { const t = hereKind(s) === 'town' ? trainerOf(s) : null; return t && wayTo(s, [doorOf(t)]); };
 /** The way to the active quest's nearest objective (none while fallen: the way back to your body is the guide's). */
 export function questWay(s: State): { at: Vec; target: Vec } | null {
   const k = tracked(s);
