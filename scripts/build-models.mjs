@@ -20,6 +20,7 @@ import { creaseFor, smoothNormals } from './smooth.mjs';
 import sharp from 'sharp';
 import { statSync } from 'node:fs';
 import { addUal, isKayKit, ualFor } from './ual.mjs';
+import { HOOFED, bareHooves } from './hoofed.mjs';
 
 const [RAW, ADV, SKEL, HEX, DUN, FOREST] = process.argv.slice(2, 8);
 const raw = n => `${RAW}/${n}`;
@@ -1063,6 +1064,7 @@ for (const [key, m] of Object.entries(MODELS)) {
     }
     await doc.transform(unpartition());
   }
+  if (HOOFED.has(key.split('_')[1]) && m.sets) bareHooves(doc);
   // Quaternius's people ship with their skin left near black (to be set): a warm mid tone (the townsfolk get their
   // own tones in the game).
   for (const mat of root.listMaterials()) if (mat.getName() === 'Skin' && Math.max(...mat.getBaseColorFactor().slice(0, 3)) < 0.02) mat.setBaseColorFactor([0.7, 0.42, 0.25, 1]);

@@ -478,7 +478,7 @@ def draenei_after(rig, female):
         a = 2 * math.pi * i / 9; r = 0.088 * k
         blade_geo(p, S_EAR, (cx + math.sin(a) * r * 0.8, cy + 0.02 * k - math.cos(a) * r * 0.85, 0.235 * k), V(math.sin(a) * 0.35, -math.cos(a) * 0.35, -1), V(math.cos(a), math.sin(a), 0), 0.13 * k, 0.085 * k, t=0.03, bones=w, bend=V(0, 0, 0), profile=(0.8, 1.0, 0.8, 0.45, 0.0))
     t = K.Part('Race_Tail'); b0 = bh(rig, 'hips') + V(0, 0.17, 0.05); g = 0.62 if female else 1.0
-    way = ((0, 0.0), (0.14, -0.08), (0.25, -0.2), (0.34, -0.3), (0.48, -0.35), (0.62, -0.32)) if not female else ((0, 0.0), (0.1, -0.06), (0.17, -0.17), (0.24, -0.26), (0.34, -0.29))
+    way = ((0, 0.0), (0.14, -0.08), (0.25, -0.2), (0.36, -0.36), (0.52, -0.46), (0.74, -0.47)) if not female else ((0, 0.0), (0.1, -0.06), (0.17, -0.17), (0.26, -0.3), (0.42, -0.36))
     rad = (0.1, 0.095, 0.08, 0.06, 0.035, 0.0) if not female else (0.1, 0.09, 0.07, 0.045, 0.0)
     tube(t, S_SKIN, [tuple(b0 + V(0, y, z)) for y, z in way], [r * g for r in rad], {'hips': 1.0}, sides=8)
     return [p.build(smooth=True), p.build(mirror=True, smooth=True), t.build(smooth=True)]
@@ -490,19 +490,20 @@ def bloodelf_parts(rig, female):
     neck = bh(rig, 'head'); p = K.Part('Race_Ear_L')
     blade_geo(p, S_EAR, hp(neck, 0.47, 0.02, 0.38), V(0.52, 0.3, 1.0), V(-0.5, -0.7, 0.45), 1.12, 0.24, t=0.08, bend=V(-0.02, 0.1, 0.04), bones=HB, profile=(0.75, 1.0, 0.72, 0.36, 0.0))
     # (the brow: from over the eye out past the temple)
-    tube(p, S_HAIR, [hp(neck, *q) for q in ((0.86, -0.36, 0.88), (0.68, -0.42, 0.68), (0.46, -0.46, 0.53), (0.27, -0.5, 0.47))], [0.0, 0.018, 0.026, 0.03], HB, sides=5)
+    b = K.Part('Race_Brow_L')
+    tube(b, S_HAIR, [hp(neck, *q) for q in ((0.86, -0.36, 0.88), (0.68, -0.42, 0.68), (0.46, -0.46, 0.53), (0.27, -0.5, 0.47))], [0.0, 0.018, 0.026, 0.03], HB, sides=5)
     h = K.Part('Race_Hair')
     end = -0.85 if female else -0.7
     lock = lambda P, r: tube(h, S_HAIR, [hp(neck, *q) for q in P[::-1]], r[::-1], HB, sides=7, squash=(1, 0.6))      # (laid from its tip up: lit at the root, as the rest of the hair)
     for x in (-0.38, -0.2, 0.0, 0.2, 0.38):
         y = 0.47 - x * x
         P = [(x * 0.85, y - 0.1, 0.8), (x * 1.05, y + 0.02, 0.4), (x * 1.05, y + 0.04, 0.0), (x * 1.0, y + 0.1, -0.35), (x * 0.9, y + 0.14, end + 0.35 * abs(x))]
-        lock(P, [0.1, 0.15, 0.145, 0.11, 0.0])
+        lock(P, [0.0, 0.15, 0.145, 0.11, 0.0])
     for sx in (1, -1):
         P = [(sx * 0.3, -0.26, 0.86), (sx * 0.46, -0.3, 0.6), (sx * 0.5, -0.32, 0.2), (sx * 0.48, -0.42, -0.18), (sx * 0.42, -0.52, end + 0.1)] if not female else \
             [(sx * 0.32, -0.22, 0.86), (sx * 0.47, -0.25, 0.55), (sx * 0.5, -0.26, 0.2), (sx * 0.49, -0.36, -0.12), (sx * 0.44, -0.44, -0.45)]
-        lock(P, [0.05, 0.1, 0.1, 0.08, 0.0])
-    return [p.build(smooth=False), p.build(mirror=True, smooth=False), h.build(smooth=True)]
+        lock(P, [0.0, 0.1, 0.1, 0.08, 0.0])
+    return [p.build(smooth=False), p.build(mirror=True, smooth=False), b.build(smooth=True), b.build(mirror=True, smooth=True), h.build(smooth=True)]
 
 
 def shave(o, neck):

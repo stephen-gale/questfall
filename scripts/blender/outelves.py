@@ -107,7 +107,7 @@ def demonhunter():
 
 
 def felorc(caster):
-    m = Hero(KK, OUT, 'Felorc', 'knight', 'orc', dye=dict(hair=(rgb(12, 12, 16), rgb(84, 84, 98))), bare=True); m.w_ = 1.0; tg = m.tg; CH, SP, HP, HD = m.CH, m.SP, m.HP, m.HD
+    m = Hero(KK, OUT, 'Felorc', 'knight', 'orc', dye=dict(skin=(rgb(76, 12, 14), rgb(214, 92, 62)), hair=(rgb(12, 12, 16), rgb(84, 84, 98))), bare=True); m.w_ = 1.0; tg = m.tg; CH, SP, HP, HD = m.CH, m.SP, m.HP, m.HD
     def sculpt(hb):
         hb(0, 0.03, 0.06, 0.14, 0.95, 1.1, 0.9); hb(0, -0.1, -0.05, 0.12, 1.15, 1.0, 0.85); hb(0, -0.115, 0.05, 0.05, 2.0, 0.8, 0.6); hb(0, -0.19, -0.075, 0.07, 1.4, 0.8, 0.7); hb(0, -0.19, -0.01, 0.04, 1.35, 0.8, 0.8)
         for s in (1, -1): hb(0.065 * s, -0.165, 0.015, 0.032, 1.2, 0.8, 0.7, neg=True); hb(0.1 * s, -0.09, -0.03, 0.05)

@@ -76,7 +76,7 @@ function measure(id: EnemyType, f: Figure) {
   pose(f, c.idle, 0); out.held = two(held(f, h));
   const g = gait(f, id, read, h); out.gait = g;
   const own = out.blow as { move: number } | null, armed = out.held as number; g.lean = own ? two(Math.min(0.2, 0.04 + Math.max(0, 9 - own.move) * 0.03)) : 0;
-  if (armed >= 0 && armed <= 0.24 && (d.clipAttack === 'Spellcast_Shoot' ? !!own && own.move < 9.5 : d.clipAttack.startsWith('1H_Melee'))) g.bare = true; // (a harpy's own cast is all her wings) out.go = goAt(g, f.tall, d.speed); out.spd = d.speed;
+  if (armed >= 0 && armed <= 0.3 && (d.clipAttack === 'Spellcast_Shoot' ? !!own && own.move < 9.5 : d.clipAttack.startsWith('1H_Melee'))) g.bare = true; // (a harpy's own cast is all her wings) out.go = goAt(g, f.tall, d.speed); out.spd = d.speed;
   out.wind = d.windup; out.rec = two(d.active + d.recover);
   return out;
 }
