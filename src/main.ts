@@ -1509,32 +1509,40 @@ async function start() {
         <div class="cols">${SETS.map((s, t) => { const tier = t as SetTier, got = ARMOUR_SLOTS.filter(sl => hasLook(profile, sl, tier));
           return `<div class="colrow"><small>${esc(s[profile.cls].name)} <b>${got.length} / ${ARMOUR_SLOTS.length}</b></small><div>${ARMOUR_SLOTS.map(sl => { const it = setLook(sl, tier); return `<span class="slot colitem${got.includes(sl) ? '' : ' missing'}" aria-label="${esc(it.name)}${got.includes(sl) ? '' : ' (not collected)'}">${itemIcon(it, 44)}</span>`; }).join('')}</div></div>`; }).join('')}</div>` },
       { id: 'companions', name: 'Companions', have: (profile.pets ?? []).length, all: COMPANION_IDS.length,
-        body: () => `<div class="comps">${gotFirst(COMPANION_IDS, profile.pets).map(id => { const got = !!profile.pets?.includes(id);
-          return `<button class="comp${got ? '' : ' missing'}${profile.petOut === id ? ' out' : ''}" data-comp="${id}" aria-label="${esc(COMPANIONS[id].name)}${got ? '' : ' (not collected)'}">${companionIcon(id)}</button>`; }).join('')}</div>`,
+        body: () => ownedOrNot(COMPANION_IDS, profile.pets, ids => `<div class="comps">${ids.map(id => { const got = !!profile.pets?.includes(id);
+          return `<button class="comp${got ? '' : ' missing'}${profile.petOut === id ? ' out' : ''}" data-comp="${id}" aria-label="${esc(COMPANIONS[id].name)}${got ? '' : ' (not collected)'}">${companionIcon(id)}</button>`; }).join('')}</div>`),
         wire: () => overlay.querySelectorAll<HTMLElement>('[data-comp]').forEach(el => el.addEventListener('click', () => {
           const id = el.dataset.comp as CompanionId, got = !!profile.pets?.includes(id), out = profile.petOut === id;
           const box = tip(el, `<div class="comptip${got ? '' : ' missing'}"><span class="pic">${companionIcon(id)}</span><h3>${esc(COMPANIONS[id].name)}</h3></div>${got ? '' : `<p class="what compfrom">${companionFrom(id)}</p>`}${got ? `<button class="cgo${out ? ' alt' : ''}">${out ? 'Dismiss' : 'Summon'}</button>` : ''}`);
           sfx.pick();
           box.querySelector('.cgo')?.addEventListener('click', () => { sendOut(out ? null : id); sfx.pick(); collectionsScreen(charFrom, true); });
         })) },
-      { id: 'mounts', name: 'Mounts', have: (profile.mounts ?? []).length, all: MOUNT_IDS.length, body: () => mountGrids(MOUNT_IDS), wire: () => wireMounts(() => collectionsScreen(charFrom, true)) },
+      { id: 'mounts', name: 'Mounts', have: (profile.mounts ?? []).length, all: MOUNT_IDS.length, body: () => ownedOrNot(inSorts(MOUNT_IDS), profile.mounts, (ids, mine) => mine ? `<div class="comps">${ids.map(mountTile).join('')}</div>` : mountGrids(ids)), wire: () => wireMounts(() => collectionsScreen(charFrom, true)) },
     ];
   };
-  /** Those you have, then the rest, each in the order given (Steve 2026-12-24: "Unlocked go before locked"). */
-  const gotFirst = <T extends string>(ids: readonly T[], have: readonly string[] = []) => [...ids].sort((a, b) => +have.includes(b) - +have.includes(a));
-  /** Mounts to pick from (Collections, the market): the ordinary ones, then the swift, under how fast they go, then the rare ones, never sold; in each, those you have first, then kind by kind. */
-  const mountGrids = (ids: MountId[], head = (_swift: boolean) => '') => ['Ordinary', 'Swift', 'Rare'].map(sort => {
-    const swift = sort === 'Swift', kind = (id: MountId) => KIND_ORDER.indexOf(mountDef(id).kind);
-    const list = gotFirst(ids.filter(id => sort === (mountDef(id).from ? 'Rare' : mountDef(id).swift ? 'Swift' : 'Ordinary')).sort((a, b) => kind(a) - kind(b)), profile.mounts);
-    return list.length ? `<h3 class="mounthead"><b>${sort}</b> <small>${sort === 'Rare' ? `Found at level ${RARE_MOUNT.level}` : `+${pc(mountPace(list[0]))} speed${head(swift)}`}</small></h3><div class="comps">${list.map(id => { const got = !!profile.mounts?.includes(id);
-      return `<button class="comp${got ? '' : ' missing'}${got && profile.mount === id ? ' out' : ''}" data-mount="${id}" aria-label="${esc(mountDef(id).name)}${got ? '' : ' (not collected)'}">${mountIcon(id)}</button>`; }).join('')}</div>` : '';
+  /** What you own, then what you don't, a section each to open or shut (Steve 2026-12-24), in the order given; an empty one isn't shown. */
+  const ownOpen: Record<string, boolean> = {}; // (as left, a tab each, till the game's next loaded; Not owned starts shut)
+  const ownedOrNot = <T extends string>(ids: readonly T[], have: readonly string[] = [], grid: (ids: T[], mine: boolean) => string) => [true, false].map(mine => {
+    const list = ids.filter(id => have.includes(id) === mine);
+    const key = `${colTab}-${mine ? 'owned' : 'not'}`;
+    return list.length ? `<details class="own" data-own="${key}"${ownOpen[key] ?? mine ? ' open' : ''}><summary><b>${mine ? 'Owned' : 'Not owned'}</b><span>${list.length}</span></summary>${grid(list, mine)}</details>` : '';
+  }).join('');
+  /** Mounts by sort (the ordinary ones, the swift, then the rare ones, never sold), and in each kind by kind. */
+  const MOUNT_SORTS = ['Ordinary', 'Swift', 'Rare'], sortOf = (id: MountId) => mountDef(id).from ? 'Rare' : mountDef(id).swift ? 'Swift' : 'Ordinary';
+  const inSorts = (ids: readonly MountId[]) => [...ids].sort((a, b) => MOUNT_SORTS.indexOf(sortOf(a)) - MOUNT_SORTS.indexOf(sortOf(b)) || KIND_ORDER.indexOf(mountDef(a).kind) - KIND_ORDER.indexOf(mountDef(b).kind));
+  const mountTile = (id: MountId) => { const got = !!profile.mounts?.includes(id);
+    return `<button class="comp${got ? '' : ' missing'}${got && profile.mount === id ? ' out' : ''}" data-mount="${id}" aria-label="${esc(mountDef(id).name)}${got ? '' : ' (not collected)'}">${mountIcon(id)}</button>`; };
+  /** Mounts to get (Collections, the market), each sort under how fast it goes. */
+  const mountGrids = (ids: MountId[], head = (_swift: boolean) => '') => MOUNT_SORTS.map(sort => {
+    const list = inSorts(ids.filter(id => sortOf(id) === sort));
+    return list.length ? `<h3 class="mounthead"><b>${sort}</b> <small>${sort === 'Rare' ? `Found at level ${RARE_MOUNT.level}` : `+${pc(mountPace(list[0]))} speed${head(sort === 'Swift')}`}</small></h3><div class="comps">${list.map(mountTile).join('')}</div>` : '';
   }).join('');
   /** The riding a mount needs, if you haven't it. */
   const ridingFor = (id: MountId) => canRide(profile, id) ? '' : `<p class="what compfrom needs">Requires ${mountDef(id).swift ? 'Journeyman' : 'Apprentice'} Riding</p>`;
   /** Tap one: its picture close to, then Ride it if it's yours, or (at the market) Buy it. */
   const wireMounts = (again: () => void, shop = false) => overlay.querySelectorAll<HTMLElement>('[data-mount]').forEach(el => el.addEventListener('click', () => {
     const id = el.dataset.mount as MountId, got = !!profile.mounts?.includes(id), on = profile.mount === id, price = mountPrice(id), gold = profile.gold ?? 0, from = mountDef(id).from;
-    const box = tip(el, `<div class="comptip${got || shop ? '' : ' missing'}"><span class="pic">${mountIcon(id)}</span><h3>${esc(mountDef(id).name)}</h3>${from ? `<small>+${pc(mountPace(id))} speed</small>` : ''}</div>${
+    const box = tip(el, `<div class="comptip${got || shop ? '' : ' missing'}"><span class="pic">${mountIcon(id)}</span><h3>${esc(mountDef(id).name)}</h3>${from || got ? `<small>+${pc(mountPace(id))} speed</small>` : ''}</div>${
       got ? `${ridingFor(id)}<button class="cgo" ${on || !canRide(profile, id) ? 'disabled' : ''}>${on ? 'Riding' : 'Ride'}</button>`
       : shop ? `<button class="cbuy" ${gold >= price ? '' : 'disabled'}>Buy · ${money(price, gold)}</button>`
       : `<p class="what compfrom">${from ? dropsFrom(from) : `Sold at the market for ${money(price)}`}</p>${ridingFor(id)}`}`);
@@ -1569,6 +1577,7 @@ async function start() {
       <h2>${c.name} <small>${c.have} / ${c.all}</small></h2>${c.body()}
       <button id="back">Back</button>`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-col]').forEach(el => el.addEventListener('click', () => { colTab = el.dataset.col!; collectionsScreen(from, true); }));
+    overlay.querySelectorAll<HTMLDetailsElement>('.own').forEach(d => d.addEventListener('toggle', () => { ownOpen[d.dataset.own!] = d.open; }));
     c.wire?.();
     $('colclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => characterScreen(from));

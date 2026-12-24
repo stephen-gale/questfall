@@ -1078,15 +1078,15 @@ body.menu #guide { display: none; }
 #overlay .played b { font: 700 26px var(--title); color: var(--text); }
 #overlay .achall { font-size: 14px; }
 .achcat { width: min(353px, 100%); text-align: left; border: 1px solid #4e4450; border-radius: 3px; background: linear-gradient(#1d1a1f, #121014); }
-.achcat > summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; cursor: pointer;
+.achcat > summary, .own > summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; cursor: pointer;
   font: 700 15px var(--title); color: var(--text); }
-.achcat > summary::-webkit-details-marker { display: none; }
+.achcat > summary::-webkit-details-marker, .own > summary::-webkit-details-marker { display: none; }
 .achcat > summary .gi { width: 24px; height: 24px; fill: var(--gold); flex: none; }
-.achcat > summary b { flex: 1; font-weight: 700; }
-.achcat > summary span { font: 700 14px var(--body); letter-spacing: 0; color: var(--muted); }
+.achcat > summary b, .own > summary b { flex: 1; font-weight: 700; }
+.achcat > summary span, .own > summary span { font: 700 14px var(--body); letter-spacing: 0; color: var(--muted); }
 .achcat > summary span.all { color: var(--gold); }
-.achcat > summary::after { content: '▸'; color: var(--muted); transition: transform .15s; }
-.achcat[open] > summary::after { transform: rotate(90deg); }
+.achcat > summary::after, .own > summary::after { content: '▸'; color: var(--muted); transition: transform .15s; }
+.achcat[open] > summary::after, .own[open] > summary::after { transform: rotate(90deg); }
 .achlist { display: grid; gap: 6px; padding: 0 8px 10px; }
 #overlay button.ach { min-width: 0; min-height: 48px; width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; padding: 7px 10px;
   text-align: left; text-transform: none; letter-spacing: 0; background: #0f0d10; border: 1px solid #2e2830; box-shadow: none; }
@@ -1369,6 +1369,9 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 .comptip h3 { margin: 0; }
 .compfrom { margin: 0; text-align: center; }
 #overlay .tip .cgo, #overlay .tip .cbuy { width: 100%; }
+.own { width: min(350px, 92vw); text-align: left; }
+.own > summary { border: 1px solid #4e4450; border-radius: 3px; background: linear-gradient(#1d1a1f, #121014); }
+.own > summary + .comps { margin-top: 10px; }
 .mounthead { margin: 12px 0 8px; width: min(350px, 92vw); text-align: left; }
 .compfrom.needs { color: #e0412e; }
 .cols { display: grid; gap: 10px; width: min(350px, 92vw); text-align: left; }
