@@ -203,13 +203,13 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   talbuk: { coats: ['talbuk', 'talbuk_tan'], in: { bladesedge: 1, netherstorm: 1 } },
   ravager: { coats: ['ravager', 'ravager_dark'], in: { bladesedge: 1 } },
   warpstalker: { coats: ['warpstalker', 'warpstalker_red'], in: { terokkar: 1 } }, // (the Forest Stalkers)
-  bloodelf: { coats: ['bloodelf', 'bloodelf_green', 'bloodelf_crimson', 'bloodelf_bloodwarder'], in: { tempestkeep: [2, 3], shadowmoon: 1 } }, // (the Eclipsion)
-  bloodelfcaster: { coats: ['bloodelfcaster', 'bloodelfcaster_green', 'bloodelfcaster_novice', 'bloodelfcaster_scryer', 'bloodelfcaster_battlemage', 'bloodelfcaster_archon'], in: { blacktemple: [4, 5], tempestkeep: [2, 3], shadowmoon: 1 } }, // (the Eclipsion)
+  bloodelf: { coats: ['bloodelf', 'bloodelf_green', 'bloodelf_crimson', 'bloodelf_bloodwarder', 'bloodelf_sunblade', 'bloodelf_shadowsword'], in: { sunwell: [4, 5], tempestkeep: [2, 3], shadowmoon: 1 } }, // (the Eclipsion)
+  bloodelfcaster: { coats: ['bloodelfcaster', 'bloodelfcaster_green', 'bloodelfcaster_novice', 'bloodelfcaster_scryer', 'bloodelfcaster_battlemage', 'bloodelfcaster_archon', 'bloodelfcaster_sunblade', 'bloodelfcaster_shadowsword'], in: { sunwell: [6, 7], blacktemple: [4, 5], tempestkeep: [2, 3], shadowmoon: 1 } }, // (the Eclipsion)
   netherdrake: { coats: ['netherdrake', 'netherdrake_black'], in: { shadowmoon: 1 } }, // (the Netherwing)
   // Outland's dungeons': the Greater Bogstrocks; the Arcatraxx's Sentinels and the Sunblade's; the watchers; the frayers' three; the Nightmares.
   bogstrok: { coats: ['bogstrok', 'bogstrok_red'], in: { slavepens: [0, 0, 1] } },
   tempestgolem: { coats: ['tempestgolem', 'tempestgolem_orange', 'tempestgolem_green'], in: { arcatraz: 1, magisters: 2 } },
-  deathwatcher: { coats: ['deathwatcher', 'deathwatcher_violet', 'deathwatcher_tan'], in: { auchenai: 1, arcatraz: 2 } },
+  deathwatcher: { coats: ['deathwatcher', 'deathwatcher_violet', 'deathwatcher_tan', 'deathwatcher_chaos'], in: { sunwell: 3, auchenai: 1, arcatraz: 2 } },
   frayer: { coats: ['frayer', 'frayer_white', 'frayer_gold', 'frayer_crystal'], in: { botanica: [0, 1, 2], nexus: 3 } },
   proteanhorror: { coats: ['proteanhorror', 'proteanhorror_black'], in: { arcatraz: [0, 0, 1] } },
   // Northrend's dungeons': the Nexus's crystal keepers, Ahn'kahet's cave beasts, Volkhan's slag, the blue flight's drakes and whelps.
@@ -255,7 +255,7 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   brokenseer: { coats: ['brokenseer', 'brokenseer_tidecaller', 'brokenseer_ashtongue'], in: { blacktemple: 2, serpentshrine: 1 } },
   boglurker: { coats: ['boglurker', 'boglurker_shrine'], in: { serpentshrine: 1 } },
   marshstrider: { coats: ['marshstrider', 'marshstrider_coilfang'], in: { serpentshrine: 1 } },
-  dragonhawk: { coats: ['dragonhawk', 'dragonhawk_phoenix'], in: { tempestkeep: 1 } },
+  dragonhawk: { coats: ['dragonhawk', 'dragonhawk_phoenix', 'dragonhawk_sunblade'], in: { sunwell: 2, tempestkeep: 1 } },
   ghoul: { coats: ['ghoul', 'ghoul_hyjal'], in: { hyjalsummit: 1 } },
   necromancer: { coats: ['necromancer', 'necromancer_shadowy'], in: { hyjalsummit: 1 } },
   waterelemental: { coats: ['waterelemental', 'waterelemental_aqueous'], in: { blacktemple: 1 } },
@@ -264,6 +264,13 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   banshee: { coats: ['banshee', 'banshee_soul'], in: { blacktemple: 1 } },
   succubus: { coats: ['succubus', 'succubus_pain'], in: { blacktemple: [0, 1] } },
   satyrrogue: { coats: ['satyrrogue', 'satyrrogue_boneslicer', 'satyrrogue_defiler'], in: { blacktemple: [1, 2] } },
+  gurubashi: { coats: ['gurubashi', 'gurubashi_amani'], in: { zulaman: 1 } },
+  gurubashaxe: { coats: ['gurubashaxe', 'gurubashaxe_amani'], in: { zulaman: 1 } },
+  hakkaripriest: { coats: ['hakkaripriest', 'hakkaripriest_amani', 'hakkaripriest_flame'], in: { zulaman: [1, 2] } },
+  gurubashberserker: { coats: ['gurubashberserker', 'gurubashberserker_amani'], in: { zulaman: 1 } },
+  arcaneguard: { coats: ['arcaneguard', 'arcaneguard_sunblade'], in: { sunwell: 1 } },
+  corehound: { coats: ['corehound', 'corehound_cataclysm'], in: { sunwell: 1 } },
+  homunculus: { coats: ['homunculus', 'homunculus_volatile'], in: { sunwell: 1 } },
   clawtentacle: { coats: ['clawtentacle', 'clawtentacle_flesh'], in: { ahntemple: [0, 1] } },
   wargolem: { coats: ['wargolem', 'wargolem_iron', 'wargolem_stone', 'wargolem_black'], in: { blackrockdepths: 1, uldaman: 2, badlands: 2, darkshore: 2, lochmodan: 2, burningsteppes: 3, peaks: 3 } },
   lasher: { coats: ['lasher', 'lasher_green', 'lasher_gold'], in: { wailingcaverns: 1, maraudon: 2 } }, // (Deviate Lashers, Constrictor Vines)
@@ -309,6 +316,10 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType>, Ways> = {
   arcaneguard: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.65 },
   homunculus: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.1 },
   dragonturtle: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.9 },
+  lynx: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
+  warbear: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.5 },
+  doomfire: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
+  reaverguard: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
   fleshbeast: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.9 },
   lairbrute: { idle: '2H_Melee_Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
   hellwarder: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },

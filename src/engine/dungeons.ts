@@ -382,6 +382,7 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
     const v = rnd(), south = dz === 1;
     if (!(D.build === 'halls' || (D.build === 'houses' && room.indoors) || (D.build === 'blocks' && !dx))) continue;
     const low = south || (D.build === 'halls' && causeway(dx, dz)); // (a causeway's walls low on both sides, over the drop)
+    if (!low && !DG_MODEL[made('wall_a')]) continue; // (blocks with no wall of their own stand bare)
     out.push({ kind: made(low ? 'low' : `wall_${pick(v, [...(room.walls ?? (DG_MODEL[made('wall_c')] ? 'aabc' : 'aab'))])}`), x: x + dx * H, z: zz + dz * H, rot: Math.atan2(-dx, -dz), scale: 1, r: 0, ...(!low && dx ? { sy: SIZE.side } : {}) });
     if (!low && mod(dx ? cz : cx, 3) === 0) out.push({ kind: made('col'), x: x + dx * H + (dz ? H : 0), z: zz + dz * H + (dx ? H : 0), rot: 0, scale: 1, r: 0, ...(dx ? { sy: SIZE.post } : {}) });
   }

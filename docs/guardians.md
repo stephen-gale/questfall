@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. A dungeon
 is a Nether Rift (Steve, 2026-12-24): its boss comes out by you once the bar is full, and ends it. An outdoor zone's is its boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**238 of 238 are in the game.** Every zone has its guardian.
+**253 of 253 are in the game.** Every zone has its guardian.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
 
@@ -267,6 +267,21 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | The Black Temple | Lady Malande | Lady Malanda | a body of her own | **In the game**: Empowered Smite, Circle of Healing |
 | The Black Temple | Veras Darkshadow | Verras Darkshadow | a body of his own | **In the game**: Deadly Poison, Vanish |
 | The Black Temple | Illidan Stormrage | Illidann Stormrage | a body of his own | **In the game**: Shear, Flame Crash, Eye Blast, The Demon Within, Flames of Azzinoth |
+| Zul'Amann | Akil'zon | Akil'zonn | a body of his own | **In the game**: Gust of Wind, Call Lightning, Electrical Storm |
+| Zul'Amann | Nalorakk | Nalorrak | a body of his own | **In the game**: Surge, Brutal Swipe, Shape of the Bear |
+| Zul'Amann | Jan'alai | Jan'allai | a body of his own | **In the game**: Flame Breath, Fire Bombs, Hatch the Eggs |
+| Zul'Amann | Halazzi | Halazzii | a body of his own | **In the game**: Saber Lash, Earth Shock, Spirit of the Lynx |
+| Zul'Amann | Hex Lord Malacrass | Hex Lord Malacrasse | a body of his own | **In the game**: Spirit Bolts, Siphon Soul, Drain Power |
+| Zul'Amann | Zul'jin | Zul'jinn | a body of his own | **In the game**: Whirlwind, Creeping Paralysis, Lightning Storm, Shape of the Dragonhawk, Feather Vortex |
+| The Sunwell Plateaus | Kalecgos | Kalecgoss | a body of his own | **In the game**: Frost Breath, Arcane Buffet, Tail Lash |
+| The Sunwell Plateaus | Sathrovarr the Corruptor | Sathrovar the Corruptor | a body of his own | **In the game**: Curse of Boundless Agony, Shadow Bolt, Corrupting Strike |
+| The Sunwell Plateaus | Brutallus | Brutalluss | a body of his own | **In the game**: Meteor Slash, Burn, Stomp |
+| The Sunwell Plateaus | Felmyst | Felmist | the frostwyrm's body in new colours | **In the game**: Gas Nova, Fog of Corruption, Unyielding Dead |
+| The Sunwell Plateaus | Grand Warlock Alythess | Grand Warlock Alythes | a body of her own | **In the game**: Conflagration, Blaze |
+| The Sunwell Plateaus | Lady Sacrolash | Lady Sacrolashe | her sister's body in violet | **In the game**: Shadow Nova, Confounding Blow |
+| The Sunwell Plateaus | M'uru | M'uruu | a body of its own | **In the game**: Negative Energy, Darkness, Void Sentinels |
+| The Sunwell Plateaus | Entropius | Entropiuss | a body of its own | **In the game**: Singularity, Negative Energy, Collapse |
+| The Sunwell Plateaus | Kil'jaeden | Kil'jaedenn the Deceiver | a body of his own | **In the game**: Legion Lightning, Fire Bloom, Darkness of a Thousand Souls, Hands of the Deceiver |
 <!--raids-->
 
 ## Adding one
@@ -379,6 +394,21 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Devourer of the Souls | Devourer of Souls.jpg |
 | Scourgelord Tyrannuss | Scourgelord Tyrannus.jpg |
 | Marwynn | Marwyn.jpg |
+| Akil'zonn | Akilzon_ig.jpg |
+| Nalorrak | Nalorakk_ig.jpg |
+| Jan'allai | Janalai_ig.jpg |
+| Halazzii | Halazzi_ig.jpg |
+| Hex Lord Malacrasse | Malacrass_ig.jpg |
+| Zul'jinn | Zuljin_ig.jpg |
+| Kalecgoss | Kalecgos_ig.jpg |
+| Sathrovar the Corruptor | Sathrovarr_ig.jpg |
+| Brutalluss | Brutallus.jpg |
+| Felmist | Felmyst.jpg |
+| Grand Warlock Alythes | Grand_Warlock_Alythess.jpg |
+| Lady Sacrolashe | Lady_Sacrolash.jpg |
+| M'uruu | Muru_ig.jpg |
+| Entropiuss | Entropius.jpg |
+| Kil'jaedenn the Deceiver | Kiljaeden_ig.jpg |
 | High Warlord Naj'entos | Najentus_ig.jpg |
 | Supremos | Supremus_ig.jpg |
 | Shade of Akamma | Akama.jpg |

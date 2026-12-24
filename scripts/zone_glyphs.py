@@ -96,6 +96,7 @@ ZONES = {
   'zulgurub': 'delapouite/mayan-pyramid',
   'ahnruins': 'lorc/scarab-beetle',
   'ahntemple': 'lorc/sunken-eye',
+  'zulaman': 'delapouite/eagle-head', 'sunwell': 'lorc/sunbeams',
   'blacktemple': 'lorc/bat-wing',
   'serpentshrine': 'lorc/sea-serpent', 'tempestkeep': 'lorc/eclipse-flare', 'hyjalsummit': 'delapouite/tree-roots',
   'karazhan': 'delapouite/evil-tower', 'gruulslair': 'delapouite/ogre', 'magtheridonslair': 'lorc/horned-skull',

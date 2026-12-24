@@ -55,6 +55,12 @@ export const FAR_LOOK: Partial<Record<ZoneKind, FarLook>> = {
   // The Temple of Ahn'Qiraj: brown sand under violet hive walls, orange light hanging in them.
   ahntemple: { floor: ['#2c2438', '#6e5442'], road: '#866850', light: [0x342454, 44, 100, 1.25, 0xe4e0f0, 1.35, 0xffe0c8],
     sky: { zenith: 0x140c28, cloud: 0x50286c, glow: 0xff9048, land: 0x2a1840 }, water: [0x40c0a0, 0x146858, 0x04201c, 0x50382c, 1, 0.3, 0.7], map: { open: '#86603f', shut: '#2a1e48' } },
+  // Zul'Aman: northern moss and pine needles, blue shade, torchlight.
+  zulaman: { floor: ['#44502e', '#66703e'], road: '#7a6c50', light: [0x3c5058, 48, 112, 1.1, 0xe8f0ec, 1.15, 0xffecd0],
+    sky: { zenith: 0x3c6484, cloud: 0xa8b8b8, glow: 0xd8e0d0, land: 0x24382c }, water: [0x4c7c7c, 0x28504c, 0x122c2c, 0x384030, 1, 0.5, 0.7], map: { open: '#6e8054', shut: '#22301f' } },
+  // The Sunwell: pink paving and gold leaves under a violet evening.
+  sunwell: { floor: ['#8c7058', '#ac8c70'], road: '#a88468', light: [0x8c6478, 50, 116, 1.1, 0xfff0e4, 1.2, 0xffdcb0],
+    sky: { zenith: 0x6050a8, cloud: 0xe8a880, glow: 0xffd098, land: 0x584838 }, water: [0xe8c060, 0xb88430, 0x5c3c14, 0x705030, 1, 0.5, 0.7], map: { open: '#c0a07c', shut: '#3c2c28' } },
   // The Black Temple: slate gone green under black iron, fel light.
   blacktemple: { floor: ['#36423c', '#58685e'], road: '#5e6c60', light: [0x3c5048, 46, 106, 1.08, 0xe8f0e4, 1.05, 0xf4f4e4],
     sky: { zenith: 0x0c1814, cloud: 0x2c4838, glow: 0x80ff60, land: 0x16241c }, water: [0x3c9078, 0x1c5444, 0x0a241c, 0x2c4038, 1, 0.5, 0.7], map: { open: '#6c8074', shut: '#1c2a24' } },

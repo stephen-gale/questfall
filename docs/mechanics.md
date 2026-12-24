@@ -623,6 +623,9 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | An Axe to Grind | slay | break 6 unholy axes | Unholy Axes | every kill | 200 |
   | Break a Leg | slay | slay 8 opera players | Opera Players | every kill | 200 |
   | Turtle Neck | slay | slay 6 dragon turtles | Dragon turtles | every kill | 200 |
+  | Here, Kitty | slay | slay 8 Amani lynxes | Amani lynxes | every kill | 195 |
+  | Bear Necessities | slay | slay 6 war bears | War bears | every kill | 200 |
+  | Out With It | slay | slay 5 Doomfire Destroyers | Doomfire Destroyers | every kill | 205 |
   | Mind the Teeth | slay | slay 6 fleshbeasts | Fleshbeasts | every kill | 200 |
   | Doormen | slay | slay 6 lair brutes | Lair Brute | every kill | 200 |
   | High Tide | slay | slay 5 sea giants | Tidewrack Giants | every kill | 220 |
@@ -3364,6 +3367,10 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Arcane Protector | 460 | 25 | 1.2 s | 9 | The Menagerie's keepers, as WoW's Arcane Protectors: violet plates and boots with nothing between them but light, a shield of a chest, wings of stone at the shoulders. Slow; a fist, 2.9 m |
 | Homunculous | 170 | 16 | 0.7 s | 5 | Terestian's failures, as WoW's Homunculi: a hunched little demon, all ears and grin. Quick; a claw, 1.7 m |
 | Dragon Turtle | 470 | 25 | 1.2 s | 8 | The great turtles of the temple's cisterns, as WoW's Dragon Turtles: a shell of stacked slate over pale ribs, four pillars of orange scale, a tall neck white down the front, a crested beak. A bite, 3.1 m |
+| Amani Lynx | 330 | 20 | 0.75 s | 6 | The Amani's lynxes, as WoW's: sandy, white below, a rust ruff standing over the shoulders, long ears laid back, a white beard. A bite, 2 m |
+| Amani War Bear | 520 | 26 | 0.95 s | 8 | The Amani's black bears in war gear, as WoW's: a red shell and saddle, green shields, long tusks down both flanks, a masked brow, a brazier burning over the rump. A swipe, 2.5 m |
+| Doomfire Destroyer | 620 | 28 | 1.2 s | 9 | The Sunwell's Doomfire Destroyers, as WoW's: black rock split with fire, a burning face in the chest, fire at the shoulders. A two-handed smash, 3.4 m |
+| Shadowsword Guardian | 640 | 29 | 1.3 s | 9 | The Shrine's own fel reavers, as WoW's Shadowsword Guardians: black iron, a green furnace in the belly, drums for fists. A two-handed smash, 3.4 m |
 | Fleshbeast | 430 | 24 | 1.1 s | 8 | What came through while nobody was minding the door, as WoW's Fleshbeasts: a hill of muscle on two long arms, a mouth from chin to brow, plates of bone up its back, tails for legs. Red, the Greater ones blue. A bite, 2.8 m |
 | Lair Brute | 480 | 26 | 1.15 s | 9 | Gruul's doormen, as WoW's Lair Brutes: an ogre the colour of a furnace, in brass plates and furs. A great chop, 2.9 m |
 | Hellfire Warden | 260 | 21 | 1.05 s | 7 | Magtheridon's gaolers, as WoW's Hellfire Warders: orc women in a red hood, a laced bodice and a long olive skirt, a mace of gold. Keeps about 9 m away and throws shadow. Hitting her interrupts the cast |
@@ -3584,6 +3591,21 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Devourer of the Souls | 1650 | 32 | 1.25 s | 60 | The Forge of the Souls's guardian: **Phantom Blast**, **Wailing Souls**, **Well of Souls**, **Unleashed Souls**. Blows can't be interrupted |
 | Scourgelord Tyrannuss | 1700 | 34 | 1.1 s | 60 | The Pits of Saron's guardian: **Forceful Smash**, **Icy Blast**, **Unholy Power**, **Fallen Warriors**. Blows can't be interrupted |
 | Marwynn | 1600 | 32 | 1.05 s | 60 | The Hall of Reflections's guardian: **Obliterate**, **Well of Corruption**, **Shared Suffering**, **Those Who Failed**. Blows can't be interrupted |
+| Akil'zonn | 2300 | 39 | 1.1 s | 60 | One of Zul'Amann's bosses: **Gust of Wind**, **Call Lightning**, **Electrical Storm**. Blows can't be interrupted |
+| Nalorrak | 2500 | 42 | 1.15 s | 60 | One of Zul'Amann's bosses: **Surge**, **Brutal Swipe**, **Shape of the Bear**. Blows can't be interrupted |
+| Jan'allai | 2450 | 40 | 1.1 s | 60 | One of Zul'Amann's bosses: **Flame Breath**, **Fire Bombs**, **Hatch the Eggs**. Blows can't be interrupted |
+| Halazzii | 2500 | 42 | 1 s | 60 | One of Zul'Amann's bosses: **Saber Lash**, **Earth Shock**, **Spirit of the Lynx**. Blows can't be interrupted |
+| Hex Lord Malacrasse | 2600 | 41 | 1.1 s | 60 | One of Zul'Amann's bosses: **Spirit Bolts**, **Siphon Soul**, **Drain Power**. Blows can't be interrupted |
+| Zul'jinn | 3300 | 45 | 1.05 s | 60 | Zul'Amann's guardian: **Whirlwind**, **Creeping Paralysis**, **Lightning Storm**, **Shape of the Dragonhawk**, **Feather Vortex**. Blows can't be interrupted |
+| Kalecgoss | 2700 | 42 | 1.3 s | 60 | One of The Sunwell Plateaus's bosses: **Frost Breath**, **Arcane Buffet**, **Tail Lash**. Blows can't be interrupted |
+| Sathrovar the Corruptor | 2550 | 42 | 1.1 s | 60 | One of The Sunwell Plateaus's bosses: **Curse of Boundless Agony**, **Shadow Bolt**, **Corrupting Strike**. Blows can't be interrupted |
+| Brutalluss | 2900 | 46 | 1.25 s | 60 | One of The Sunwell Plateaus's bosses: **Meteor Slash**, **Burn**, **Stomp**. Blows can't be interrupted |
+| Felmist | 2850 | 43 | 1.3 s | 60 | One of The Sunwell Plateaus's bosses: **Gas Nova**, **Fog of Corruption**, **Unyielding Dead**. Blows can't be interrupted |
+| Grand Warlock Alythes | 2100 | 41 | 1.05 s | 60 | One of The Sunwell Plateaus's bosses: **Conflagration**, **Blaze**. Blows can't be interrupted |
+| Lady Sacrolashe | 2100 | 42 | 0.95 s | 60 | One of The Sunwell Plateaus's bosses: **Shadow Nova**, **Confounding Blow**. Blows can't be interrupted |
+| M'uruu | 2600 | 42 | 1.25 s | 60 | One of The Sunwell Plateaus's bosses: **Negative Energy**, **Darkness**, **Void Sentinels**. Blows can't be interrupted |
+| Entropiuss | 2600 | 44 | 1.15 s | 60 | One of The Sunwell Plateaus's bosses: **Singularity**, **Negative Energy**, **Collapse**. Blows can't be interrupted |
+| Kil'jaedenn the Deceiver | 3900 | 47 | 1.25 s | 60 | The Sunwell Plateaus's guardian: **Legion Lightning**, **Fire Bloom**, **Darkness of a Thousand Souls**, **Hands of the Deceiver**. Blows can't be interrupted |
 | High Warlord Naj'entos | 2450 | 41 | 1.15 s | 60 | One of The Black Temple's bosses: **Impaling Spine**, **Needle Spine**, **Tidal Burst**. Blows can't be interrupted |
 | Supremos | 2700 | 43 | 1.3 s | 60 | One of The Black Temple's bosses: **Hateful Strike**, **Molten Flame**, **Fixated**, **Volcano**. Blows can't be interrupted |
 | Shade of Akamma | 2400 | 40 | 1 s | 60 | One of The Black Temple's bosses: **Shadow Cleave**, **Broken Bonds**, **Ashtongue Defenders**. Blows can't be interrupted |

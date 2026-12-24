@@ -7,6 +7,7 @@
 #   maulgar      an ogre king: a crown of flesh horns, one roaring mouth, horned shoulders, a chain, red studded bracers and apron, a stone maul.
 #   warder       an orc woman in a red hood, laced leathers and a long skirt, a mace. channeler: a wide pale hat, violet robes, a long blade.
 #   fleshbeast   a hunched bag of muscle on two long arms, a mouth for a face under a fan of bone, tails for legs. Coat: greater (blue).
+#   brutallus    the same beast in green war plate: a long blade for each hand, green fire for a crown, no wings.
 #   magtheridon  a pit lord: four pillars for legs, a man's trunk before them, tusks, horns, small wings, a great double glaive.
 #                Coat: azgalor (red and black).
 #
@@ -14,7 +15,7 @@
 # writes <out>/<form>.glb, <form>.blend and <form>_texture.png, the coats as <form>-<coat>_texture.png. (Briefs: models branch.)
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-_beast = sys.argv[-1] in ('fleshbeast', 'magtheridon')
+_beast = sys.argv[-1] in ('fleshbeast', 'magtheridon', 'brutallus')
 FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 if not _beast:
@@ -152,6 +153,7 @@ def channeler(): orcwoman(True)
 
 
 def beasts():
+    FORM_ = sys.argv[-1]
     global FORMS
     from naxxbeasts import Own, curve, crawler, S, TAU, SIDES, X_, Y_, Z_, rad, rot, one, ss, K, N, V, rgb, MOUTH, EYE, CLAW, HIDE2, METAL, CLOTH, GEM, BONE, FLESH, PLATE, gauss, skullat, hoop, lathe, OUT, FORMS as _N
     import naxxbeasts as NB, numpy as np, math
@@ -176,7 +178,24 @@ def beasts():
         def every(p): K.save_tex(paint(p, PAL['greater']), f'{OUT}/fleshbeast-greater_texture.png'); return paint(p)
         o.paint(every, glow=(), strength=0); crawler(o, [('legf', 1, 0), ('toef', -0.5, 0.12), ('legb', -0.5, 0), ('toeb', 0.3, 0.02)], ['tail'], idle=2.5, swing=24, bob=0.06, fall=0.5, lie=0, roll=40, spread=14, rear=20, lunge=0.5, sway=3)
 
+    def brutal(o, s, x, H):
+        tg = o.tg; ARM_ = 31; a, b = V((1.42 * s, -0.86, 2.3)), V((1.5 * s, -1.4, 1.8)); d = (b - a).normalized(); e = V((0, 0, 1)) - d * d.z; e.normalize(); w = d.cross(e)
+        lathe(o, a.lerp(b, 0.3), d, [(0, 0.24), (0.0, 0.34), (0.5, 0.4), (0.62, 0.3), (0.62, 0.1)], PLATE, f'fore.{x}', 12)
+        pts = [(0.35, 0.3), (0.7, 0.46), (1.3, 0.5), (1.9, 0.34), (2.6, -0.12), (2.0, -0.12), (1.72, -0.3), (1.5, -0.14), (1.2, -0.38), (1.0, -0.18), (0.7, -0.36), (0.35, -0.24)]; R = [b + d * (q - 0.2) - e * k for q, k in pts]; c = sum(R, V((0, 0, 0))) / len(R); n = len(R); I = [c.lerp(r, 0.72) for r in R]; t = w * 0.07
+        o.bits.add(R + [i + t for i in I] + [i - t for i in I], [f for j in range(n) for f in ((j, (j + 1) % n, n + (j + 1) % n, n + j), ((j + 1) % n, j, 2 * n + j, 2 * n + (j + 1) % n))] + [tuple(range(n, 2 * n)), tuple(range(2 * n, 3 * n))[::-1]], METAL, [1.0] * n + [0.3] * 2 * n, f'fore.{x}')
+        for q in (0.15, 0.5): tg(b + d * q + w * 0.0 + e * 0.2, e * 1.0 - d * 0.4, 0.5, 0.17, ARM_, f'fore.{x}', flat=0.4)
+        u = V((0.86 * s, -0.8, 3.2)); [tg(u + V((dx * s, dy, 0.2)), (ex * s, ey, 1), L, 0.24, PLATE, 'chest' if dx < 0.2 else f'arm.{x}', flat=0.35, bend=V((s, 0, 0)), bendk=0.4) for dx, dy, ex, ey, L in ((-0.1, 0.1, 0.2, 0.1, 0.85), (0.2, 0.1, 0.8, 0.1, 0.9), (0.4, -0.1, 1.4, -0.1, 0.7))]; tg(u + V((0.02 * s, 0.1, 0.5)), (0.12 * s, 0, 1), 0.85, 0.15, GEM, 'chest', bend=V((s, 0, 0)), bendk=0.4)
+    def apron(o):       # his crown of green fire, a glowing gorget, the great shield of a belly plate, plate down his flanks
+        tg = o.tg; ARM_ = 31; H = V((0, -1.3, 3.4)); [tg(H + V((0.11 * (k - 2), 0.02 + 0.06 * (k % 2), 0.2)), (0.22 * (k - 2), 0.15, 1), 0.7 - 0.09 * abs(k - 2), 0.17, GEM, 'head', bend=V((0.4 * (-1) ** k, 0, 0.6)), bendk=0.6, rings=6) for k in range(5)]
+        hoop(o, H + V((0, 0.12, -0.3)), (0, -0.45, 1), 0.44, 0.16, 0.08, PLATE, 'chest', 18); hoop(o, H + V((0, 0.08, -0.42)), (0, -0.45, 1), 0.47, 0.05, 0.05, GEM, 'chest', 18)
+        for z, r in ((2.78, 0.7), (2.5, 0.72)): hoop(o, V((0, -0.82, z)), (0, -0.12, 1), r, 0.16, 0.06, CLOTH, 'chest', 20)
+        for pts, y, pid in (([(0, 0.95), (0.3, 1.1), (0.52, 1.5), (0.62, 2.1), (0.5, 2.5), (0.2, 2.4), (-0.2, 2.4), (-0.5, 2.5), (-0.62, 2.1), (-0.52, 1.5), (-0.3, 1.1)], -1.5, PLATE), ([(0, 1.15), (0.24, 1.4), (0.36, 1.95), (0.2, 2.25), (-0.2, 2.25), (-0.36, 1.95), (-0.24, 1.4)], -1.6, ARM_), ([(0, 1.35), (0.15, 1.6), (0.2, 1.95), (0, 2.1), (-0.2, 1.95), (-0.15, 1.6)], -1.66, PLATE)):
+            n = len(pts); y_ = lambda a, k: y + 0.5 * a * a + k; vs = [V((a, y_(a, 0.0), z)) for a, z in pts] + [V((a, y_(a, 0.14), z)) for a, z in pts]; o.bits.add(vs, [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(j, (j + 1) % n, n + (j + 1) % n, n + j) for j in range(n)], pid, [0.9] * n + [0.3] * n, 'hips')
+        for s in (1, -1): [tg((0.12 * s, -1.64, 1.2 + 0.36 * k), (0.8 * s, 0.35, 0.9), 0.62, 0.11, ARM_, 'hips', flat=0.5, bend=V((-s, 0, 1)), bendk=0.3) for k in range(3)]; [o.ball((0.72 * s, -0.1 + 0.52 * k, 1.95), (0.16, 0.34, 0.46), PLATE, 'hips', turn=rot(Y_, -0.25 * s), g=0.7) for k in range(4)]; [tg((0.8 * s, -0.1 + 0.52 * k, 1.7), (0.5 * s, 0, -1), 0.55, 0.2, CLOTH, 'hips', flat=0.3) for k in range(4)]
+        for i in range(6): q = K.hit(o.bt, V((0, 0.0 + 0.4 * i, 5)), V((0, 0, -1)))[0]; q and tg(q - V((0, 0, 0.05)), (0, 0.6, 1), 0.5 - 0.05 * i, 0.2, PLATE, 'hips' if i < 4 else 'tail', flat=0.5)
+
     def magtheridon():
+        BRUT = FORM_ == 'brutallus'      # (Brutallus: the same beast in green war plate, a blade for each hand, his crown alight, no wings)
         ARM_, HORN_, WEB, SKIN2 = 31, 29, 30, 28; LF, LB = ((0.62, -0.75, 1.7), (0.74, -0.95, 0.9), (0.76, -0.95, 0.0)), ((0.6, 1.2, 1.6), (0.76, 1.35, 0.85), (0.78, 1.3, 0.0))
         B = [('hips', (0, 1.0, 1.75), (0, -0.4, 1.85), 'root'), ('chest', (0, -0.6, 1.9), (0, -0.85, 3.2), 'hips'), ('head', (0, -1.0, 3.35), (0, -1.6, 3.4), 'chest'), ('tail', (0, 1.6, 1.6), (0, 3.3, 0.6), 'hips'), ('arm.*', (0.85, -0.8, 3.15), (1.42, -0.85, 2.35), 'chest'), ('fore.*', (1.42, -0.85, 2.35), (1.5, -1.45, 1.75), 'arm.*'), ('wing.*', (0.3, -0.35, 3.1), (1.0, 0.35, 3.8), 'chest')] + [q for n, L in (('f', LF), ('b', LB)) for q in ((f'leg{n}.*', L[0], L[1], 'hips'), (f'toe{n}.*', L[1], L[2], f'leg{n}.*'))]
         def flesh(bl, tb):
@@ -185,39 +204,45 @@ def beasts():
             for s in (1, -1):
                 bl((0.38 * s, -1.2, 2.88), 0.33, 1.15, 0.75, 0.85); bl((0.82 * s, -0.8, 3.12), 0.38); tb((0.9 * s, -0.8, 3.05), (1.42 * s, -0.85, 2.35), 0.29, 0.22, 7); tb((1.42 * s, -0.85, 2.35), (1.5 * s, -1.4, 1.8), 0.25, 0.18, 7); bl((1.5 * s, -1.55, 1.66), 0.22, 1.0, 1.15, 1.0)
                 bl((0.6 * s, -0.7, 1.55), 0.45, 0.9, 1.0, 1.15); tb((0.68 * s, -0.78, 1.3), (0.76 * s, -0.95, 0.6), 0.36, 0.27, 7); tb((0.76 * s, -0.95, 0.6), (0.78 * s, -0.98, 0.12), 0.27, 0.33, 5); bl((0.6 * s, 1.2, 1.45), 0.46, 0.9, 1.1, 1.15); tb((0.7 * s, 1.25, 1.2), (0.78 * s, 1.35, 0.6), 0.36, 0.26, 7); tb((0.78 * s, 1.35, 0.6), (0.8 * s, 1.27, 0.12), 0.27, 0.32, 5)
-        o = Own('magtheridon', B, flesh, soft=['hips', 'chest', 'head', 'tail'] + [f'{a}.{x}' for a in ('arm', 'fore') for x in 'LR'] + [f'{a}{n}.{x}' for a in ('leg', 'toe') for n in 'fb' for x in 'LR'], voxel=0.034, ratio=0.11, ao=0.4); tg = o.tg; bt_ = o.bt
+        if BRUT: B = [q for q in B if q[0] != 'wing.*']
+        o = Own(FORM_, B, flesh, soft=['hips', 'chest', 'head', 'tail'] + [f'{a}.{x}' for a in ('arm', 'fore') for x in 'LR'] + [f'{a}{n}.{x}' for a in ('leg', 'toe') for n in 'fb' for x in 'LR'], voxel=0.034, ratio=0.11, ao=0.4); tg = o.tg; bt_ = o.bt
         H = V((0, -1.3, 3.4))
         for s, x in SIDES:
             # brow horns swept up and out, tusks from the jaw, a ridge down the back of the head
-            o.path(curve([H + V((0.2 * s, 0.0, 0.16)), H + V((0.5 * s, 0.05, 0.36)), H + V((0.66 * s, 0.05, 0.74)), H + V((0.78 * s, 0.0, 1.15))], 14), [0.12 * (1 - 0.92 * (i / 13) ** 1.6) for i in range(14)], HORN_, 'head', sides=8); o.path(curve([H + V((0.2 * s, -0.2, -0.2)), H + V((0.42 * s, -0.5, -0.24)), H + V((0.44 * s, -0.8, 0.0)), H + V((0.32 * s, -0.95, 0.24))], 11), [0.09 * (1 - 0.92 * (i / 10) ** 1.6) for i in range(11)], HORN_, 'head', sides=7); o.ball(H + V((0.12 * s, -0.27, 0.06)), (0.05, 0.035, 0.03), EYE, 'head', g=1); tg(H + V((0.27 * s, 0.05, 0.02)), (1 * s, 0.4, 0.25), 0.32, 0.1, HIDE2, 'head', flat=0.4)
+            BRUT or o.path(curve([H + V((0.2 * s, 0.0, 0.16)), H + V((0.5 * s, 0.05, 0.36)), H + V((0.66 * s, 0.05, 0.74)), H + V((0.78 * s, 0.0, 1.15))], 14), [0.12 * (1 - 0.92 * (i / 13) ** 1.6) for i in range(14)], HORN_, 'head', sides=8); o.path(curve([H + V((0.2 * s, -0.2, -0.2)), H + V((0.42 * s, -0.5, -0.24)), H + V((0.44 * s, -0.8, 0.0)), H + V((0.32 * s, -0.95, 0.24))], 11), [0.09 * (1 - 0.92 * (i / 10) ** 1.6) for i in range(11)], HORN_, 'head', sides=7); o.ball(H + V((0.12 * s, -0.27, 0.06)), (0.05, 0.035, 0.03), EYE, 'head', g=1); tg(H + V((0.27 * s, 0.05, 0.02)), (1 * s, 0.4, 0.25), 0.32, 0.1, HIDE2, 'head', flat=0.4)
             # the shoulders: three deep plates, blades off each; a band on arm and wrist
             u = V((0.86 * s, -0.8, 3.2))
             for i in range(3): o.ball(u + V(((-0.08 + 0.2 * i) * s, 0, 0.14 - 0.12 * i)), (0.4 - 0.04 * i, 0.46 - 0.04 * i, 0.2), PLATE, 'chest' if i == 0 else f'arm.{x}', turn=rot(Y_, (0.3 + 0.3 * i) * s), g=0.75 - 0.15 * i, seg=14); [tg(u + V(((0.02 + 0.2 * i) * s, 0.24 * q, 0.26 - 0.12 * i)), (0.55 * s + 0.25 * i * s, 0.35 * q, 1 - 0.2 * i), 0.5 - 0.06 * i, 0.13, ARM_, 'chest' if i == 0 else f'arm.{x}', flat=0.4, bend=V((s, 0, 0)), bendk=0.3) for q in (-1, 1)]
             a_, b_ = V((1.42 * s, -0.86, 2.3)), V((1.5 * s, -1.4, 1.8)); lathe(o, a_.lerp(b_, 0.12), b_ - a_, [(0, 0.2), (0, 0.3), (0.55, 0.26), (0.55, 0.18)], PLATE, f'fore.{x}', 12); [hoop(o, a_.lerp(b_, t), b_ - a_, r, 0.09, 0.05, ARM_, f'fore.{x}', 12) for t, r in ((0.12, 0.29), (0.85, 0.25))]; hoop(o, V((1.18 * s, -0.83, 2.7)), (0.6 * s, 0, -0.75), 0.27, 0.12, 0.05, ARM_, f'arm.{x}', 12)
             for n, L in (('f', LF), ('b', LB)): [tg((L[2][0] * s + 0.19 * q, L[2][1] - 0.24 + 0.06 * abs(q), 0.1), (0.35 * q, -1, 0.02), 0.32, 0.13, CLAW, f'toe{n}.{x}', sides=7) for q in (-1, 0, 1)]
             lathe(o, (0.76 * s, -0.96, 0.95), (0.02 * s, -0.04, -1), [(0, 0.24), (-0.05, 0.36), (0.45, 0.34), (0.48, 0.25)], PLATE, f'toef.{x}', 12); tg((0.76 * s, -1.28, 0.8), (0, -0.3, 1), 0.4, 0.15, ARM_, f'toef.{x}', flat=0.4)
+            if BRUT:
+                brutal(o, s, x, H); continue
             # wings too small for him: three bone fingers and torn webs
             r_ = V((0.3 * s, -0.3, 3.1)); w_ = V((0.85 * s, 0.35, 4.0)); T = [V((1.75 * s, 0.75, 3.9)), V((1.6 * s, 0.95, 3.1)), V((1.1 * s, 0.9, 2.5))]; o.path([r_, r_.lerp(w_, 0.5) + V((0.12 * s, 0, 0)), w_], [0.12, 0.09, 0.08], HIDE2, f'wing.{x}', sides=7); [o.path(curve([w_, w_.lerp(t, 0.5) + V((0, 0.05, 0.12)), t], 6), [0.06, 0.055, 0.05, 0.04, 0.025, 0.005], HIDE2, f'wing.{x}', sides=5) for t in T]; tg(w_, (0.2 * s, -0.2, 1), 0.25, 0.06, CLAW, f'wing.{x}')
             for p_, q_ in zip([T[0], T[1], T[2]], [T[1], T[2], r_]): md = p_.lerp(q_, 0.5).lerp(w_, 0.22); vs = [w_, p_, md, q_]; o.bits.add([v + V((0, 0.012, 0)) for v in vs] + [v - V((0, 0.012, 0)) for v in vs], [(0, 1, 2), (0, 2, 3), (6, 5, 4), (7, 6, 4)], WEB, [0.2, 0.9, 0.9, 0.9] * 2, f'wing.{x}')
         o.ball(H + V((0, -0.26, -0.17)), (0.2, 0.1, 0.06), MOUTH, 'head', g=0); [tg(H + V((0.15 * u, -0.33 + 0.04 * u * u, -0.13)), (0, -0.05, -1), 0.1, 0.035, BONE, 'head') for u in np.linspace(-1, 1, 6)]
-        for i in range(11): y = -0.25 + 0.33 * i; q = K.hit(bt_, V((0, y, 5)), V((0, 0, -1)))[0]; q and tg(q - V((0, 0, 0.05)), (0, 0.5, 1), 0.42 - 0.03 * i, 0.15, HORN_, 'hips' if i < 6 else 'tail', flat=0.5)
+        for i in range(11 if not BRUT else 0): y = -0.25 + 0.33 * i; q = K.hit(bt_, V((0, y, 5)), V((0, 0, -1)))[0]; q and tg(q - V((0, 0, 0.05)), (0, 0.5, 1), 0.42 - 0.03 * i, 0.15, HORN_, 'hips' if i < 6 else 'tail', flat=0.5)
+        if BRUT: apron(o)
         # chains over the breast to a dark clasp at the belly; a broad girdle where the man meets the beast
-        o.ball((0, -1.36, 2.2), (0.5, 0.12, 0.56), ARM_, 'chest', g=0.8, seg=14); o.ball((0, -1.42, 2.2), (0.42, 0.13, 0.48), PLATE, 'chest', g=0.8, seg=14); [tg((0.13 * q, -1.54, 2.6), (0.05 * q, 0.02, -1), 0.72, 0.07, ARM_, 'chest', flat=0.4) for q in (-1, 1)]; [o.path(curve([(0.7 * s, -1.12, 3.2), (0.5 * s, -1.5, 2.95), (0.34 * s, -1.42, 2.6)], 12), [0.05 + 0.02 * (i % 2) for i in range(12)], ARM_, 'chest', sides=6) for s in (1, -1)]; hoop(o, V((0, -0.72, 1.98)), (0, -0.25, 1), 0.68, 0.2, 0.07, PLATE, 'hips', 22); [tg((0.28 * u, -1.36 + 0.12 * abs(u), 1.95), (0.15 * u, -0.2, -1), 0.72 - 0.12 * abs(u), 0.2, CLOTH, 'hips', flat=0.25, profile=lambda t: 1 - t ** 3) for u in (-1.5, -0.5, 0.5, 1.5)]
+        if not BRUT: o.ball((0, -1.36, 2.2), (0.5, 0.12, 0.56), ARM_, 'chest', g=0.8, seg=14); o.ball((0, -1.42, 2.2), (0.42, 0.13, 0.48), PLATE, 'chest', g=0.8, seg=14); [tg((0.13 * q, -1.54, 2.6), (0.05 * q, 0.02, -1), 0.72, 0.07, ARM_, 'chest', flat=0.4) for q in (-1, 1)]; [o.path(curve([(0.7 * s, -1.12, 3.2), (0.5 * s, -1.5, 2.95), (0.34 * s, -1.42, 2.6)], 12), [0.05 + 0.02 * (i % 2) for i in range(12)], ARM_, 'chest', sides=6) for s in (1, -1)]; hoop(o, V((0, -0.72, 1.98)), (0, -0.25, 1), 0.68, 0.2, 0.07, PLATE, 'hips', 22); [tg((0.28 * u, -1.36 + 0.12 * abs(u), 1.95), (0.15 * u, -0.2, -1), 0.72 - 0.12 * abs(u), 0.2, CLOTH, 'hips', flat=0.25, profile=lambda t: 1 - t ** 3) for u in (-1.5, -0.5, 0.5, 1.5)]
         # the glaive, in his right hand: a haft, a hooked blade at each end, green light in the steel
-        h = V((-1.5, -1.6, 1.66)); d = V((-0.35, -0.75, 0.55)).normalized(); e = d.cross(V((1, 0, 0))).normalized(); o.path([h - d * 1.0, h + d * 1.0], [0.06, 0.06], HIDE2, 'fore.R', sides=8)
-        for q in (1, -1):
+        h = V((-1.5, -1.6, 1.66)); d = V((-0.35, -0.75, 0.55)).normalized(); e = d.cross(V((1, 0, 0))).normalized(); BRUT or o.path([h - d * 1.0, h + d * 1.0], [0.06, 0.06], HIDE2, 'fore.R', sides=8)
+        for q in (1, -1) if not BRUT else ():
             pts = [(0.95, -0.12), (1.15, -0.34), (1.6, -0.36), (2.15, -0.1), (2.5, 0.28), (2.0, 0.2), (1.6, 0.2), (1.3, 0.3), (1.2, 0.12), (0.95, 0.12)]; R = [h + d * a * q * (1 if q > 0 else 0.8) + e * b_ * q for a, b_ in pts]; c = sum(R, V((0, 0, 0))) / len(R); n = len(R); I = [c.lerp(r, 0.7) for r in R]; w = d.cross(e) * 0.05; o.bits.add(R + [i + w for i in I] + [i - w for i in I], [f for j in range(n) for f in ((j, (j + 1) % n, n + (j + 1) % n, n + j), ((j + 1) % n, j, 2 * n + j, 2 * n + (j + 1) % n))] + [tuple(range(n, 2 * n)), tuple(range(2 * n, 3 * n))[::-1]], METAL, [1.0] * n + [0.3] * 2 * n, 'fore.R'); o.ball(h + d * 1.5 * q * (1 if q > 0 else 0.8), 0.09, GEM, 'fore.R', g=1)
-        PAL = {'pit': (((14, 54, 48), (52, 130, 100), (128, 198, 146)), ((84, 16, 10), (206, 58, 34)), ((104, 94, 96), (230, 220, 212)), (90, 255, 110), (212, 92, 88)), 'azgalor': (((52, 8, 10), (142, 36, 30), (206, 92, 66)), ((18, 14, 18), (86, 74, 84)), ((104, 66, 20), (232, 180, 84)), (255, 180, 60), (150, 40, 30))}
+        PAL = {'pit': (((14, 54, 48), (52, 130, 100), (128, 198, 146)), ((84, 16, 10), (206, 58, 34)), ((104, 94, 96), (230, 220, 212)), (90, 255, 110), (212, 92, 88)), 'brutallus': (((20, 28, 34), (58, 78, 84), (108, 132, 130)), ((8, 24, 20), (48, 88, 66)), ((52, 46, 60), (146, 134, 148)), (150, 255, 50), (90, 120, 60)), 'azgalor': (((52, 8, 10), (142, 36, 30), (206, 92, 66)), ((18, 14, 18), (86, 74, 84)), ((104, 66, 20), (232, 180, 84)), (255, 180, 60), (150, 40, 30))}
         def paint(p, C=PAL['pit']):
             sk, pl, tr, fi, wb = C; hd = p.hide(*(rgb(*c_) for c_ in sk), 1.8) * p.occ; hd = mix(hd, rgb(*sk[2]) * p.occ, ss(0.2, 0.7, p.front) * ss(1.0, 0.2, p.ax) * (p.y < -0.6) * 0.45); hd = mix(hd, rgb(*sk[0]) * 0.8, ss(0.55, 0.75, p.noise(1.3, 2, 4)) * 0.45); crk = ss(0.03, 0.012, np.abs(p.noise(2.2, 2, 8) - 0.5)); hd = mix(hd, rgb(*sk[0]) * 0.6, crk * 0.22); hd = mix(hd, rgb(*sk[0]) * 0.5, gauss(p.ax - 0.12, 0.08) * gauss(p.z - 3.46, 0.05) * ss(-1.4, -1.55, p.y))
             return p.layer(hd, ((HIDE2, hd * 0.8), (PLATE, p.metal(*(rgb(*c_) for c_ in pl))), (ARM_, p.metal(*(rgb(*c_) for c_ in tr))), (HORN_, p.horn(rgb(96, 76, 48), rgb(188, 166, 120), rgb(246, 236, 206))), (CLAW, p.horn(rgb(30, 28, 28), rgb(120, 110, 96), rgb(214, 204, 180))), (WEB, mix(rgb(*sk[0]), rgb(*wb), ss(0.15, 0.8, p.g)) * p.occ), (CLOTH, p.hide(rgb(20, 12, 16), rgb(70, 40, 44), rgb(120, 80, 76)) * p.occ), (METAL, mix(p.metal(rgb(50, 60, 62), rgb(206, 220, 214)), rgb(*fi), ss(0.45, 0.3, p.g) * 0.55)), (GEM, rgb(*fi) * one(p)), (MOUTH, rgb(60, 6, 10) * one(p)), (BONE, p.horn(rgb(150, 124, 80), rgb(232, 214, 170), rgb(255, 250, 226))), (EYE, np.minimum(rgb(*fi) + 0.15, 1) * one(p))))
-        def every(p): K.save_tex(paint(p, PAL['azgalor']), f'{OUT}/magtheridon-azgalor_texture.png'); return paint(p)
+        def every(p):
+            if BRUT: return paint(p, PAL['brutallus'])
+            K.save_tex(paint(p, PAL['azgalor']), f'{OUT}/magtheridon-azgalor_texture.png'); return paint(p)
         o.paint(every, glow=(EYE, GEM), strength=0.8); crawler(o, [('legf', 1, 0), ('toef', -0.5, 0.12), ('legb', -1, 0), ('toeb', 0.45, 0.12)], ['tail'], idle=1.2, swing=18, bob=0.06, fall=0.75, lie=0, roll=62, spread=10, rear=14, lunge=0.5, sway=2, tamp=8)
-        import outkit as OB; f_ = lambda a, b, t: float(ss(a, b, t))
-        OB.key('Bite', lambda t: {'arm.R': (X_, -95 * f_(0.0, 0.32, t) + 150 * f_(0.32, 0.47, t) - 55 * f_(0.58, 1, t)), 'fore.R': (X_, -30 * f_(0, 0.3, t) + 30 * f_(0.32, 0.47, t)), 'chest': (X_, -10 * f_(0, 0.3, t) + 26 * f_(0.32, 0.47, t) - 16 * f_(0.58, 1, t)), 'wing.L': (Z_, 20 * f_(0, 0.3, t) - 20 * f_(0.5, 1, t)), 'wing.R': (Z_, -20 * f_(0, 0.3, t) + 20 * f_(0.5, 1, t))}, 1)
-        OB.key('Idle', lambda t: {'arm.R': (X_, 4 * S(t)), 'arm.L': (X_, 5 * S(t, 1, 0.2)), 'chest': (X_, 2 * S(t, 1, 0.1)), 'wing.L': (Z_, 7 * S(t)), 'wing.R': (Z_, -7 * S(t))}); OB.key('Run', lambda t: {'arm.R': (X_, 12 * S(t)), 'arm.L': (X_, -20 * S(t)), 'chest': (X_, 6 + 3 * S(t, 2)), 'wing.L': (Z_, 10 * S(t, 2)), 'wing.R': (Z_, -10 * S(t, 2))}, 1)
+        import outkit as OB; f_ = lambda a, b, t: float(ss(a, b, t)); key_ = OB.key; keep = lambda D_: {n_: v_ for n_, v_ in D_.items() if not (BRUT and 'wing' in n_)}; OBk = lambda c_, fn, *a_: key_(c_, lambda t: keep(fn(t)), *a_)
+        OBk('Bite', lambda t: {'arm.R': (X_, -95 * f_(0.0, 0.32, t) + 150 * f_(0.32, 0.47, t) - 55 * f_(0.58, 1, t)), 'fore.R': (X_, -30 * f_(0, 0.3, t) + 30 * f_(0.32, 0.47, t)), 'chest': (X_, -10 * f_(0, 0.3, t) + 26 * f_(0.32, 0.47, t) - 16 * f_(0.58, 1, t)), 'wing.L': (Z_, 20 * f_(0, 0.3, t) - 20 * f_(0.5, 1, t)), 'wing.R': (Z_, -20 * f_(0, 0.3, t) + 20 * f_(0.5, 1, t))}, 1)
+        OBk('Idle', lambda t: {'arm.R': (X_, 4 * S(t)), 'arm.L': (X_, 5 * S(t, 1, 0.2)), 'chest': (X_, 2 * S(t, 1, 0.1)), 'wing.L': (Z_, 7 * S(t)), 'wing.R': (Z_, -7 * S(t))}); OBk('Run', lambda t: {'arm.R': (X_, 12 * S(t)), 'arm.L': (X_, -20 * S(t)), 'chest': (X_, 6 + 3 * S(t, 2)), 'wing.L': (Z_, 10 * S(t, 2)), 'wing.R': (Z_, -10 * S(t, 2))}, 1)
 
-    FORMS = {'fleshbeast': fleshbeast, 'magtheridon': magtheridon}; done = []; fin = N.finish; N.finish = lambda *a, **k: done.append((a, k)); FORMS[sys.argv[-1]](); N.finish = fin; [fin(*a, **k) for a, k in done]      # (the clips are keyed before the export)
+    FORMS = {'fleshbeast': fleshbeast, 'magtheridon': magtheridon, 'brutallus': magtheridon}; done = []; fin = N.finish; N.finish = lambda *a, **k: done.append((a, k)); FORMS[sys.argv[-1]](); N.finish = fin; [fin(*a, **k) for a, k in done]      # (the clips are keyed before the export)
 
 
 if __name__ == '__main__': beasts() if _beast else FORMS[sys.argv[-1]]()

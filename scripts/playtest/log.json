@@ -225,6 +225,7 @@
       "stratholmedead": {"print":"f59952b31e","day":"2026-12-23","commit":"6056995","runs":9},
       "stratholmeliving": {"print":"7b4f8ace7f","day":"2026-12-23","commit":"6056995","runs":9},
       "sunkentemple": {"print":"4ba06ca8d0","day":"2026-12-23","commit":"6056995","runs":9},
+      "sunwell": {"print":"0e1aade395","day":"2026-12-24","commit":"fd7e6a1e","runs":9},
       "swamp": {"print":"ed1bffecf4","day":"2026-12-23","commit":"6056995","runs":9},
       "teldrassil": {"print":"20c0735274","day":"2026-12-23","commit":"6056995","runs":9},
       "tempestkeep": {"print":"ba6708e8be","day":"2026-12-24","commit":"c0009a54","runs":8},
@@ -242,6 +243,7 @@
       "wetlands": {"print":"00edfc3643","day":"2026-12-23","commit":"6056995","runs":9},
       "wintergrasp": {"print":"625faacde4","day":"2026-12-23","commit":"6056995","runs":9},
       "zangarmarsh": {"print":"6cf20d4240","day":"2026-12-23","commit":"07fb461","runs":9},
+      "zulaman": {"print":"2d83d07de9","day":"2026-12-24","commit":"fd7e6a1e","runs":6},
       "zuldrak": {"print":"42e4bcdddf","day":"2026-12-23","commit":"6056995","runs":9},
       "zulfarak": {"print":"617a67335f","day":"2026-12-23","commit":"6056995","runs":9},
       "zulgurub": {"print":"7295ee9d01","day":"2026-12-24","commit":"c9e23c0a","runs":12}
@@ -425,5 +427,5 @@
       "warlock": {"print":"98915dc685","day":"2026-12-23","commit":"6056995","runs":1}
     }
   },
-  "shared": {"play":{"print":"d18988e722","day":"2026-12-24","commit":"6d3e29b6"},"screen":{"print":"e0bc636fe9","day":"2026-12-23","commit":"07fb461"}}
+  "shared": {"play":{"print":"c80dec5a62","day":"2026-12-24","commit":"fd7e6a1e"},"screen":{"print":"e0bc636fe9","day":"2026-12-23","commit":"07fb461"}}
 }

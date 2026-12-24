@@ -62,4 +62,4 @@ AT=dict(hellfire=(13,2),zangarmarsh=(11.8,1.8),terokkar=(12.2,3),nagrand=(11.2,3
   ramparts=(12.9,2),bloodfurnace=(13,2),shatteredhalls=(13,1.9),slavepens=(11.8,1.7),underbog=(11.9,1.7),steamvault=(11.8,1.6),manatombs=(12.2,3.3),auchenai=(12.1,3.4),sethekk=(12.3,3.4),shadowlab=(12.2,3.5),mechanar=(13.3,.4),botanica=(13.4,.3),arcatraz=(13.4,.5),
   oldhillsbrad=(8.4,9.1),blackmorass=(8.5,9.2),magisters=(9.6,.2),
   # its raids
-  karazhan=(9.6,10.1),gruulslair=(11.7,.8),magtheridonslair=(13,2.1),serpentshrine=(11.9,1.6),tempestkeep=(13.5,.4),hyjalsummit=(8.6,9.1),blacktemple=(14.2,4.6))
+  karazhan=(9.6,10.1),gruulslair=(11.7,.8),magtheridonslair=(13,2.1),serpentshrine=(11.9,1.6),tempestkeep=(13.5,.4),hyjalsummit=(8.6,9.1),blacktemple=(14.2,4.6),zulaman=(9.5,.6),sunwell=(9.7,.1))

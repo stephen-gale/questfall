@@ -247,4 +247,33 @@ export const OUT_DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The Temple Summits'], { second: 'edge', walls: 'ac', by: [['bones', 0.08], ['soul', 0.05]] }],
     ],
   },
+  zulaman: {
+    code: 'za', build: 'blocks', solid: ['block', 'block_c', 'block_b', 'block_c'], bits: [['fern', 0.05], ['pine', 0.012], ['stele', 0.005]],
+    plain: { by: [['fern', 0.16], ['pine', 0.12], ['stele', 0.05]] },
+    rooms: [
+      [['The Amani Gates', "The Warlord's Yard"], { set: [['bowl', 5, 5, 2, 2, 'any']], by: [['pikes', 0.12], ['drums', 0.1], ['pine', 0.1], ['urns', 0.08]] }],
+      [["The Eagle's Stair", "Akil'zonn's Platform"], { second: 'all', by: [['urns', 0.1], ['stele', 0.08], ['pine', 0.12]] }],
+      [["Nalorrak's Temple"], { set: [['bones', 5, 5, 2, 2, 'any']], by: [['bones', 0.16], ['mat', 0.08], ['pine', 0.1]] }],
+      [['The Drowned Temples', 'The Round Bridge'], { second: 'all', by: [['fern', 0.2], ['stele', 0.1], ['bowl', 0.05]] }],
+      [["Jan'allai's Hatchery"], { set: [['eggs', 5, 5, 1, 1, 'any']], second: 'strip', by: [['eggs', 0.28], ['bowl', 0.06]] }],
+      [["Halazzii's Hall", 'The Lynx Runs'], { by: [['plum', 0.12], ['fern', 0.2], ['bones', 0.1]] }],
+      [["The Hex Lord's Halls"], { set: [['bowl', 5, 5, 2, 2, 'any']], second: 'all', by: [['drums', 0.12], ['pikes', 0.12], ['urns', 0.12]] }],
+      [["Zul'jinn's Court"], { set: [['mat', 6, 6, 2, 2, 'any']], second: 'all', by: [['pikes', 0.14], ['drums', 0.12], ['bowl', 0.08]] }],
+    ],
+  },
+  sunwell: {
+    code: 'sw', build: 'halls', pillars: 7, bits: [],
+    plain: { second: 'strip', walls: 'aabac', by: [['planter', 0.08], ['poplar', 0.06], ['basin', 0.05]] },
+    rooms: [
+      [['Apex Points', 'The Dawn Watch', 'The Dusk Watch', 'The Eastern Round'], { second: 'strip', walls: 'abac', by: [['poplar', 0.12], ['basin', 0.1], ['planter', 0.1]] }],
+      [['Parhelion Plazas', 'Terrace of the Suns', "The Hounds' Garden", "The Protectors' Round"], { set: [['planter', 5, 5, 1, 2]], walls: 'abc', by: [['goldtree', 0.1], ['winetree', 0.08], ['basin', 0.1], ['poplar', 0.1]] }],
+      [['The Spectral Realms'], { second: 'all', set: [['void', 5, 5, 1, 1, 'any']], walls: 'eed', by: [['void', 0.16], ['urn', 0.06]] }],
+      [['The Broken Walk', 'The Den of Iniquities'], { set: [['felorb', 5, 5, 1, 1, 'any']], walls: 'aab', by: [['felorb', 0.12], ['wreck', 0.1]] }],
+      [['The Dead Scars'], { set: [['burnt', 5, 5, 1, 1, 'any']], walls: 'aa', by: [['burnt', 0.14], ['embers', 0.16], ['wreck', 0.1]] }],
+      [["The Witch's Sanctums"], { second: 'all', walls: 'dfe', by: [['urn', 0.14], ['shard', 0.08]] }],
+      [['The Shrine of the Eclipses', 'The Shadowsword Galleries', 'The Last Door'], { walls: 'dfde', second: 'all', by: [['void', 0.08], ['shard', 0.1], ['urn', 0.08]] }],
+      [['The Sanguine Chambers'], { second: 'all', set: [['shard', 4, 4, 1, 1, 'any']], walls: 'fdf', by: [['shard', 0.2]] }],
+      [['The Sunwell'], { second: 'all', walls: 'dfe', by: [['urn', 0.1]] }],
+    ],
+  },
 };

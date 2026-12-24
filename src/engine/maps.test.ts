@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { hasQuests, MAPS, OPPOSITE, mapRows } from './maps';
 import { FAR, FAR_LEVEL, FAR_ORDER } from './maps/continents';
 import { SETTLES } from './settlements';
-import { BY_WATER, CELL, WORLD, ZONES, dungeonAt, standable, zone, zoneAreas, zoneKind, zoneSeed, type Zone, type ZoneKind } from './world';
+import { BY_WATER, CELL, WORLD, ZONES, cellProps, dungeonAt, standable, zone, zoneAreas, zoneKind, zoneSeed, type Zone, type ZoneKind } from './world';
 import { chestSpots } from './chests';
 import { DG_MODEL } from './dungeonModels';
 import { DRESS } from './dungeons';
@@ -84,6 +84,9 @@ describe.each(ZONES)('%s', k => {
     const kinds = m.marks.map(x => x[1]).filter(Boolean) as string[];
     expect(kinds.filter(t => !t.startsWith(`dg_${dress.marks ?? dress.code}_`) || !DG_MODEL[t])).toEqual([]);
     expect(new Set(kinds).size).toBe(kinds.length);
+    // (one piece that isn't there leaves its whole stretch of the zone undrawn)
+    const laid = new Set([...z.dungeons[0].open].flatMap(c => { const [x, y] = c.split(',').map(Number); return cellProps(zoneSeed(7, k), x, y).map(p => p.kind); }));
+    expect([...laid].filter(t => t.startsWith('dg_') && !DG_MODEL[t])).toEqual([]);
   });
   test('its settlement, where you land: walled where its WoW town is, the flight master inside, gates toward its passes you can walk out of', () => {
     const t = z.town!;

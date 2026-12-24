@@ -53,6 +53,23 @@ BLACK = ['060608', '24242c', '6c6c78']
 # name: (the mob whose atlas, [(texels, ramp, brightness gain)])
 COATS = {
     # Serpentshrine, the Eye, Hyjal: the Coilfang naga, Greyheart, Tidewalkers and lurkers; the Crimson Hand, the astromancers, the phoenix-hawks; the Scourge.
+    # Zul'Aman's: the Amani, green under red and green crests; the Sunwell's: the Sunblade in black, the Shadowsword lit green, the Legion.
+    'gurubashi_amani': ('drakkari', [(TROLL, ['142808', '406c28', '7ca44c', 'b8d084'], .72), (VIOLET, ['1c0404', '8c1410', 'e83820', 'ff7c50'], 1.5), (TEAL, ['1c1c3c', '444890', '8488c4'], 1.1)]),
+    'gurubashaxe_amani': ('drakkari', [(TROLL, ['141c08', '58701c', '9cac3c', 'd4dc7c'], .72), (VIOLET, ['042008', '107c1c', '38d840', '98f880'], 1.5), (TEAL, ['082c34', '1c7480', '5cc0c0'], 1.15)]),
+    'hakkaripriest_amani': ('drakkarioracle', [(TROLL, ['142808', '406c28', '7ca44c', 'b8d084'], .72), (CLOAK, ['200c24', '583068', '94589c', 'c08cc0'], .95), (RUST, ['08204c', '1864b4', '48b0f0'], 1), (GILT, ['4c2408', 'c06c1c', 'f8c058'], 1.1)]),
+    'hakkaripriest_flame': ('drakkarioracle', [(TROLL, ['142808', '406c28', '7ca44c', 'b8d084'], .72), (CLOAK, ['280808', '781c18', 'b84430', 'e08c60'], .95), (RUST, ['280404', 'a01c10', 'f04c28'], 1), (GILT, ['4c3408', 'd09020', 'fce878'], 1.1)]),
+    'gurubashberserker_amani': ('diretroll', [(dict(hue=(290, 345), sat=(.3, 1)), ['200808', '9c2014', 'e06030'], 1), (dict(sat=(.02, .3), val=(.3, 1)), ['142808', '446c28', '80a84c', 'b8d080'], .72), (dict(hue=(345, 20), sat=(.5, 1)), ['0c1030', '2c3878', '5c70b8'], 1)]),
+    'bloodelf_sunblade': ('bloodelf', [(dict(hue=(340, 25), sat=(.45, 1)), ['080608', '241c20', '58484c'], 1.1), (dict(hue=(28, 60), sat=(.4, 1)), ['2c1008', '94441c', 'd89058'], 1)]),
+    'bloodelf_shadowsword': ('bloodelf', [(dict(hue=(340, 25), sat=(.45, 1)), ['1c0404', '5c1410', 'a03c24'], 1.1), (dict(hue=(28, 60), sat=(.4, 1)), ['0c3004', '4ca818', 'c0ff58'], 1.1)]),
+    'bloodelfcaster_sunblade': ('bloodelfcaster', [(dict(hue=(340, 25), sat=(.45, 1)), ['100406', '440c10', '901c1c'], 1.1), (dict(hue=(28, 60), sat=(.4, 1)), ['3c1c08', 'b05c20', 'f0a858'], 1)]),
+    'bloodelfcaster_shadowsword': ('bloodelfcaster', [(dict(hue=(340, 25), sat=(.45, 1)), ['100820', '38206c', '70509c'], 1.1), (dict(hue=(28, 60), sat=(.4, 1)), ['0c3004', '4ca818', 'c0ff58'], 1.1)]),
+    'arcaneguard_sunblade': ('arcaneguard', [(dict(sat=(.12, 1)), ['040804', '101c10', '2c5c20', '90e048'], 1), (dict(sat=(0, .12)), ['0c100c', '2c382c', '708068'], 1)]),
+    'dragonhawk_sunblade': ('dragonhawk', [(dict(hue=(340, 28), sat=(.3, 1)), ['200834', '6c2c8c', 'b060b8'], 1), (dict(hue=(28.01, 65), sat=(.3, 1)), ['0c3458', '2890a8', '90f0dc'], 1)]),
+    'corehound_cataclysm': ('corehound', [(dict(hue=(0, 40), sat=(.2, 1), val=(.05, .75)), ['140c1c', '40304c', '786484', 'a890a8'], 1)]),
+    'deathwatcher_chaos': ('deathwatcher', [(dict(sat=(.12, 1)), ['0c2420', '3c7468', '7cb49c', 'c0e4c8'], 1)]),
+    'reaverguard': ('felreaver', [(dict(hue=(62, 150), sat=(.35, 1), val=(.25, 1)), ['3c4808', 'b0c828', 'f0ff90'], 1), (dict(sat=(0, .34)), ['0c0c08', '2c2c20', '6c6440', 'b0a068'], 1.1)]),
+    'homunculus_volatile': ('homunculus', [(dict(sat=(.12, 1)), ['280404', '8c1c10', 'dc4c28', 'ff9858'], 1)]),
+    'felmyst': ('frostwyrm', [(dict(hue=(90, 230), sat=(.03, 1)), ['042018', '0c6450', '38b48c', 'a0f0c0'], 1.7), (dict(hue=(0, 89), sat=(.02, .4)), ['1c1c10', '5c5c3c', 'a8a478', 'e4e0b4'], 1)]),
     # The Black Temple's.
     'naga_coilskar': ('naga', [(dict(hue=(150, 215), sat=(.2, 1)), ['0c2430', '1c6c70', '6cc4a0'], 1), (dict(hue=(20, 55), sat=(.4, 1)), ['4c5404', 'b8b82c', 'f0ec84'], 1)]),
     'waterelemental_aqueous': ('waterelemental', [(dict(hue=(160, 215)), ['081404', '24480c', '5c8c1c', 'c8e070'], 1), (dict(hue=(25, 60), sat=(.4, 1)), ['0c2c18', '2c6c44', '80c090'], 1)]),

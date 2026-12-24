@@ -69,10 +69,12 @@ COATS = {'keristrasza': dict(pale, main=rgb(212, 84, 24), light=rgb(246, 140, 60
          'cyanigosa': dict(pale, main=rgb(28, 112, 178), light=rgb(80, 176, 220), dark=rgb(12, 40, 92), spike=rgb(238, 212, 164), spike_d=rgb(150, 112, 66)),
          # Blackrock's and the marsh's great dragons (briefs: mobs/raids-vanilla): Vaelastrasz the red, Nefarian and Onyxia of the black
          'vaelastrasz': dict(pale, main=rgb(150, 40, 22), light=rgb(206, 84, 44), dark=rgb(70, 14, 10), belly=rgb(196, 170, 104), belly_d=rgb(110, 84, 40), gold=rgb(252, 226, 150), gold_d=rgb(176, 142, 78), mem=rgb(240, 176, 34), mem_l=rgb(255, 222, 92), mem_d=rgb(150, 74, 16), horn=rgb(196, 130, 60), horn_d=rgb(84, 44, 20), horn_l=rgb(246, 206, 140), spike=rgb(232, 142, 60), spike_d=rgb(110, 44, 20), leather=rgb(226, 178, 84), leather_d=rgb(120, 76, 28)),
+         # the Sunwell's (brief: mobs/raids-outland): Kalecgos of the blue
+         'kalecgos': dict(pale, main=rgb(34, 72, 124), light=rgb(78, 128, 178), dark=rgb(14, 26, 62), belly=rgb(150, 142, 138), belly_d=rgb(84, 78, 84), gold=rgb(168, 158, 158), gold_d=rgb(96, 92, 104), mem=rgb(176, 176, 160), mem_l=rgb(214, 214, 198), mem_d=rgb(92, 96, 104), horn=rgb(52, 56, 88), horn_d=rgb(18, 20, 40), horn_l=rgb(120, 130, 170), leather=rgb(34, 44, 88), leather_d=rgb(14, 18, 44), steel=rgb(236, 246, 255), steel_d=rgb(130, 190, 236), spike=rgb(30, 44, 92), spike_d=rgb(12, 18, 44), cloth=rgb(74, 62, 128), cloth_d=rgb(30, 24, 66)),
          'nefarian': dict(pale, main=rgb(56, 36, 42), light=rgb(128, 74, 62), dark=rgb(16, 11, 17), belly=rgb(152, 124, 116), belly_d=rgb(76, 52, 56), gold=rgb(244, 186, 166), gold_d=rgb(160, 100, 96), mem=rgb(134, 100, 70), mem_l=rgb(190, 156, 104), mem_d=rgb(38, 24, 24), horn=rgb(206, 188, 160), horn_d=rgb(120, 98, 76), horn_l=rgb(248, 238, 214), spike=rgb(224, 150, 62), spike_d=rgb(70, 28, 18), leather=rgb(232, 158, 66), leather_d=rgb(92, 38, 20), wood=rgb(62, 50, 62), wood_d=rgb(18, 14, 20)),
          'onyxia': dict(pale, main=rgb(76, 54, 50), light=rgb(150, 110, 92), dark=rgb(22, 15, 20), belly=rgb(196, 146, 112), belly_d=rgb(112, 68, 56), gold=rgb(255, 176, 134), gold_d=rgb(172, 94, 78), mem=rgb(140, 84, 196), mem_l=rgb(196, 142, 238), mem_d=rgb(58, 28, 92), horn=rgb(172, 160, 184), horn_d=rgb(92, 80, 106), horn_l=rgb(216, 204, 226), spike=rgb(186, 134, 216), spike_d=rgb(74, 40, 104), leather=rgb(214, 162, 226), leather_d=rgb(96, 50, 126), wood=rgb(210, 104, 56), wood_d=rgb(104, 38, 26))}
 RAM = VARIANT in ('cyanigosa', 'nefarian', 'onyxia')       # horns curled as a ram's
-EYE_ = {'keristrasza': (1.0, 0.8, 0.3), 'eregos': (0.8, 1.0, 1.0), 'cyanigosa': (0.9, 0.7, 1.0), 'vaelastrasz': (1.0, 0.75, 0.2), 'nefarian': (1.0, 0.45, 0.2), 'onyxia': (1.0, 0.85, 0.2)}.get(VARIANT, (1.0, 0.35, 0.05))
+EYE_ = {'keristrasza': (1.0, 0.8, 0.3), 'eregos': (0.8, 1.0, 1.0), 'cyanigosa': (0.9, 0.7, 1.0), 'vaelastrasz': (1.0, 0.75, 0.2), 'nefarian': (1.0, 0.45, 0.2), 'onyxia': (1.0, 0.85, 0.2), 'kalecgos': (1.0, 0.35, 0.8)}.get(VARIANT, (1.0, 0.35, 0.05))
 if VARIANT in COATS:
     PAL = COATS[VARIANT]; F['club'] = [(0.06, 0.2, 0.05, (-60, 0, 60))]
     # a grown dragon of the flights: heavy limbs with great claws, the neck carried forward, the wing's arm standing tall over the back
@@ -95,7 +97,7 @@ if VARIANT in COATS:
     else: F['horns'] = []; F['spikes'] = [(0.3 + 0.036 * i, 0.12, 0.08) for i in range(14)]
 
 # Vaelastrasz, Nefarian and Onyxia: WoW's own great dragons are deep-chested, with a head a quarter of the body and heavy paws
-BIG = VARIANT in ('vaelastrasz', 'nefarian', 'onyxia'); HK = 1.45 if BIG else 1.0
+BIG = VARIANT in ('vaelastrasz', 'nefarian', 'onyxia', 'kalecgos'); HK = 1.45 if BIG else 1.0
 if BIG:
     hb0 = Vector(P['neck'][-1]); P['head_len'] *= HK; P['jaw'] = [tuple(hb0 + (Vector(q) - hb0) * HK) for q in P['jaw']]
     F['head_r'] = sc(F['head_r'], 1.34); F['jaw_r'] = sc(F['jaw_r'], 1.34); F['head_lift'] = [(f, v * HK) for f, v in F['head_lift']]; F['teeth'] = [(f, w * HK) for f, w in F['teeth']]; F['eye_r'] = tuple(q * 1.25 for q in F['eye_r'])
@@ -103,7 +105,7 @@ if BIG:
     F['trunk_r'] = [(f, (r[0] * (1 + 0.14 * k), r[1] * (1 + 0.24 * k))) for f, r in F['trunk_r'] for k in [max(0, 1 - abs(f - 0.62) / 0.3)]]
     for k in ('back_r', 'front_r'): F[k] = [(a * (1, 1, 1.15, 1.6, 1.8)[i], b * (1, 1, 1.15, 1.5, 1.6)[i]) for i, (a, b) in enumerate(F[k])]
     F['claw'] = 0.36; F['club'] = [(0.02 + 0.03 * i, 0.34, 0.11, (-90, -45, 0, 45, 90, 135, 180)) for i in range(4)] if VARIANT == 'vaelastrasz' else [(0.05, 0.75, 0.14, (-90, 90)), (0.1, 0.5, 0.12, (-90, 90)), (0.08, 0.4, 0.1, (0,))]
-    PAL.update(cloth=rgb(150, 58, 32) if VARIANT != 'vaelastrasz' else rgb(128, 40, 20), cloth_d=rgb(58, 18, 14))
+    PAL.update(cloth=rgb(150, 58, 32) if VARIANT != 'vaelastrasz' else rgb(128, 40, 20), cloth_d=rgb(58, 18, 14)) if VARIANT != 'kalecgos' else None
 
 
 def consort(P):
@@ -155,6 +157,12 @@ def consort(P):
             gem(jr.lerp(jt, 0.75) + V(0.08 * s, 0, -0.04), jr.lerp(jt, 0.7) + V(0.2 * s, 0.08, -0.5), 0.08, 'jaw')
             for leg, bone in ((P['front_leg'], 'forearm'), (P['back_leg'], 'shin')): k = V(leg[1]); k.x *= s; [gem(k + V(0, 0.08, 0.1 * j), k + V(0.14 * s * j, 0.5, 0.12 + 0.22 * j), 0.08, bone + ('.L' if s > 0 else '.R')) for j in (0, 1)]
         gem(at(0.95, 0, 0.08), at(1.5, 0, 0.34), 0.11, 'head'); gem(at(0.75, 0, 0.14), at(0.85, 0, 0.62), 0.09, 'head')
+    if VARIANT == 'kalecgos':       # white crystal at brow, cheek, chin and elbow, and a cluster for a tail club
+        gem = lambda a, b, r, bone: loft(one, [a, a.lerp(b, 0.35), b], [(r * 0.55, r * 0.55), (r, r), (0.008, 0.008)], R_STEEL, [bone], sides=5)
+        for s in (1, -1):
+            for a, b, r in (((0.2, 0.12, 0.2), (0.05, 0.3, 0.66), 0.06), ((0.0, 0.26, -0.02), (-0.35, 0.6, 0.02), 0.07), ((0.08, 0.24, -0.16), (-0.16, 0.5, -0.36), 0.06), ((0.42, 0.14, 0.16), (0.34, 0.24, 0.42), 0.045)): gem(at(a[0], a[1] * s, a[2]), at(b[0], b[1] * s, b[2]), r * HK, 'head')
+            for f, L in ((0.95, 0.5), (0.75, 0.42), (0.55, 0.3)): gem(jr.lerp(jt, f) + V(0.09 * s, 0, -0.05), jr.lerp(jt, f) + V(0.16 * s, 0.08, -0.05 - L), 0.1, 'jaw')
+            for leg, bone in ((P['front_leg'], 'forearm'), (P['back_leg'], 'shin')): k = V(leg[1]); k.x *= s; [gem(k + V(0, 0.08, 0.1 * j), k + V(0.14 * s * j, 0.55, 0.12 + 0.22 * j), 0.1, bone + ('.L' if s > 0 else '.R')) for j in (0, 1)]
     one.fixed = [{c[0]: 1.0} for c in one.cand]
     return out + [(one, False, 0)]
 

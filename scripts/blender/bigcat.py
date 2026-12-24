@@ -504,6 +504,10 @@ PALETTES = {
     'lioness': dict(back=rgb(150, 82, 34), coat=rgb(220, 140, 58), pale=rgb(240, 194, 128), white=rgb(248, 238, 218),
                   stripe=rgb(56, 30, 16), stripes=0.0, stripe_on_white=0.0, marks=0.9, nospot=True, ear_in=rgb(224, 176, 130), eye=rgb(236, 190, 64), nose=rgb(176, 100, 92),
                   claw=rgb(70, 58, 50), claw_tip=rgb(226, 222, 210)),
+    # Zul'Aman's lynx (scripts/blender/amanibeasts.py): sandy rose over a cream belly, face and paws, a rust back, amber-green eyes.
+    'lynx': dict(back=rgb(198, 122, 80), coat=rgb(222, 168, 130), pale=rgb(240, 208, 170), white=rgb(250, 242, 222),
+                  stripe=rgb(112, 52, 28), stripes=0.0, stripe_on_white=0.0, marks=0.8, nospot=True, ear_in=rgb(150, 96, 116), eye=rgb(190, 216, 60), nose=rgb(84, 74, 84),
+                  claw=rgb(58, 40, 40), claw_tip=rgb(150, 120, 116)),
 }
 # The sabres you ride (scripts/blender/mounts.py), after the night elves': the striped nightsabre deep violet, the
 # frostsabres white (striped, or spotted: `spots`), the mistsabre tawny grey, the stormsabre slate blue and spotted.

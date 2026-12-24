@@ -36,7 +36,8 @@ export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fo
   | 'anubrekhan' | 'faerlinna' | 'maexna' | 'nothh' | 'heigann' | 'lothebb' | 'razuvius' | 'gothikk' | 'korthaz' | 'blaumeuxx' | 'zelliek' | 'rivendair' | 'patchwerck' | 'grobulus' | 'glutt' | 'stalag' | 'feugenn' | 'thadius' | 'saphiron' | 'kelthuzadd'
   | 'hyakkis' | 'shadikkith' | 'rokadd' | 'attumenn' | 'moroess' | 'maidenvirtue' | 'bigbadwolf' | 'oldcrone' | 'romullo' | 'curattor' | 'shadearan' | 'illhooff' | 'netherspight' | 'blackhande' | 'nightbayne' | 'malchezzar' | 'kroshh' | 'olmm' | 'kigler' | 'blindeyes' | 'maulgarr' | 'gruull' | 'magtheridonn'
   | 'hydross' | 'lurkerbelow' | 'leotheras' | 'karathress' | 'morogrim' | 'vashj' | 'alar' | 'voidreaver' | 'solarian' | 'thaladred' | 'sanguinar' | 'capernian' | 'telonicus' | 'kaelthass' | 'winterchill' | 'anetheron' | 'kazrogal' | 'azgalor' | 'archimonde'
-  | 'najentus' | 'supremus' | 'shadeakama' | 'teron' | 'gurtogg' | 'reliquary' | 'shahraz' | 'gathios' | 'zerevor' | 'malande' | 'veras' | 'illidan'; // (the raids of the old world, each raid's bosses in their order, its last the last)
+  | 'najentus' | 'supremus' | 'shadeakama' | 'teron' | 'gurtogg' | 'reliquary' | 'shahraz' | 'gathios' | 'zerevor' | 'malande' | 'veras' | 'illidan'
+  | 'akilzon' | 'nalorakk' | 'janalai' | 'halazzi' | 'malacrass' | 'zuljin' | 'kalecgos' | 'sathrovarr' | 'brutallus' | 'felmyst' | 'alythess' | 'sacrolash' | 'muru' | 'entropius' | 'kiljaeden'; // (the raids of the old world, each raid's bosses in their order, its last the last)
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -1355,6 +1356,82 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Eye Blast', look: 'fire', every: 15, time: 2.4, radius: 8, hit: 1.7 },
     { kind: 'enrage', name: 'The Demon Within', look: 'storm', below: 0.35, hit: 1.4 },
     { kind: 'call', name: 'Flames of Azzinoth', look: 'fire', at: [0.75, 0.5, 0.25], type: 'infernal', n: 1 }] },
+  // Zul'Aman's Akil'zon.
+  akilzon: { zone: 'zulaman', room: true, name: 'Akil\'zonn', base: 'hakkaripriest', escort: 'hakkaripriest', def: { hp: 2300, damage: 39, radius: 1.1, reach: 3.2, windup: 1.1, speed: 3.8, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Gust of Wind', look: 'frost', every: 9, time: 1.4, radius: 5.5, hit: 1.4 },
+    { kind: 'bolt', name: 'Call Lightning', look: 'storm', every: 6, time: 1.4, hit: 1.4, shot: 'lightning', speed: 15 },
+    { kind: 'nova', name: 'Electrical Storm', look: 'storm', every: 17, time: 2.8, radius: 8.5, hit: 1.7 }] },
+  // Zul'Aman's Nalorakk.
+  nalorakk: { zone: 'zulaman', room: true, name: 'Nalorrak', base: 'gurubashberserker', escort: 'warbear', def: { hp: 2500, damage: 42, radius: 1.3, reach: 3.4, windup: 1.15, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'charge', name: 'Surge', look: 'earth', every: 11, time: 1.0, from: 5, hit: 1.6 },
+    { kind: 'nova', name: 'Brutal Swipe', look: 'blood', every: 7, time: 1.2, radius: 5, hit: 1.5 },
+    { kind: 'enrage', name: 'Shape of the Bear', look: 'earth', below: 0.45, hit: 1.4 }] },
+  // Zul'Aman's Jan'alai.
+  janalai: { zone: 'zulaman', room: true, name: 'Jan\'allai', base: 'hakkaripriest', escort: 'dragonhawk', def: { hp: 2450, damage: 40, radius: 1.1, reach: 3.2, windup: 1.1, speed: 3.4, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'bolt', name: 'Flame Breath', look: 'fire', every: 7, time: 1.4, hit: 1.5, shot: 'fireball', speed: 14 },
+    { kind: 'nova', name: 'Fire Bombs', look: 'fire', every: 14, time: 2.4, radius: 8, hit: 1.6 },
+    { kind: 'call', name: 'Hatch the Eggs', look: 'fire', at: [0.75, 0.5, 0.25], type: 'dragonhawk', n: 3 }] },
+  // Zul'Aman's Halazzi.
+  halazzi: { zone: 'zulaman', room: true, name: 'Halazzii', base: 'gurubashberserker', escort: 'lynx', def: { hp: 2500, damage: 42, radius: 1.2, reach: 3.3, windup: 1, speed: 4, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Saber Lash', look: 'blood', every: 7, time: 1.2, radius: 5, hit: 1.5 },
+    { kind: 'nova', name: 'Earth Shock', look: 'earth', every: 12, time: 1.6, radius: 6, hit: 1.4 },
+    { kind: 'call', name: 'Spirit of the Lynx', look: 'storm', at: [0.7, 0.4], type: 'lynx', n: 2 }] },
+  // Zul'Aman's Hex Lord Malacrass.
+  malacrass: { zone: 'zulaman', room: true, name: 'Hex Lord Malacrasse', base: 'hakkaripriest', escort: 'gurubashi', def: { hp: 2600, damage: 41, radius: 1, reach: 3, windup: 1.1, speed: 3.3, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'bolt', name: 'Spirit Bolts', look: 'storm', every: 6, time: 1.4, hit: 1.4, shot: 'hex', speed: 14 },
+    { kind: 'nova', name: 'Siphon Soul', look: 'venom', every: 12, time: 1.8, radius: 6.5, hit: 1.5 },
+    { kind: 'nova', name: 'Drain Power', look: 'blood', every: 18, time: 2.4, radius: 8, hit: 1.5 }] },
+  // Zul'Aman's Zul'jin.
+  zuljin: { zone: 'zulaman', name: 'Zul\'jinn', base: 'gurubashberserker', escort: 'gurubashaxe', def: { hp: 3300, damage: 45, radius: 1.2, reach: 3.4, windup: 1.05, speed: 3.8, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Whirlwind', look: 'blood', every: 8, time: 1.3, radius: 5.5, hit: 1.5 },
+    { kind: 'nova', name: 'Creeping Paralysis', look: 'earth', every: 13, time: 1.8, radius: 6.5, hit: 1.4 },
+    { kind: 'nova', name: 'Lightning Storm', look: 'storm', every: 17, time: 2.6, radius: 8.5, hit: 1.6 },
+    { kind: 'enrage', name: 'Shape of the Dragonhawk', look: 'fire', below: 0.35, hit: 1.4 },
+    { kind: 'call', name: 'Feather Vortex', look: 'storm', at: [0.6, 0.3], type: 'lynx', n: 2 }] },
+  // the Sunwell's Kalecgos.
+  kalecgos: { zone: 'sunwell', room: true, name: 'Kalecgoss', base: 'wyrm', escort: 'bloodelf', def: { hp: 2700, damage: 42, radius: 1.7, reach: 4.2, windup: 1.3, speed: 3.2 }, moves: [
+    { kind: 'bolt', name: 'Frost Breath', look: 'frost', every: 7, time: 1.5, hit: 1.5, shot: 'waterbolt', speed: 14 },
+    { kind: 'nova', name: 'Arcane Buffet', look: 'storm', every: 11, time: 1.6, radius: 6.5, hit: 1.4 },
+    { kind: 'nova', name: 'Tail Lash', look: 'frost', every: 15, time: 1.8, radius: 7.5, hit: 1.5 }] },
+  // the Sunwell's Sathrovarr the Corruptor.
+  sathrovarr: { zone: 'sunwell', room: true, name: 'Sathrovar the Corruptor', base: 'dreadlord', escort: 'homunculus', def: { hp: 2550, damage: 42, radius: 1.3, reach: 3.6, windup: 1.1, speed: 3.5, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Curse of Boundless Agony', look: 'venom', every: 9, time: 1.6, radius: 6, hit: 1.4 },
+    { kind: 'bolt', name: 'Shadow Bolt', look: 'storm', every: 6, time: 1.3, hit: 1.4, shot: 'shadow', speed: 14 },
+    { kind: 'nova', name: 'Corrupting Strike', look: 'storm', every: 14, time: 1.8, radius: 7, hit: 1.6 }] },
+  // the Sunwell's Brutallus.
+  brutallus: { zone: 'sunwell', room: true, name: 'Brutalluss', base: 'fleshbeast', escort: 'doomfire', def: { hp: 2900, damage: 46, radius: 2, reach: 4.5, windup: 1.25, speed: 3.2 }, moves: [
+    { kind: 'nova', name: 'Meteor Slash', look: 'fire', every: 7, time: 1.3, radius: 5.5, hit: 1.6 },
+    { kind: 'nova', name: 'Burn', look: 'fire', every: 12, time: 1.7, radius: 7, hit: 1.4 },
+    { kind: 'charge', name: 'Stomp', look: 'earth', every: 15, time: 1.1, from: 5, hit: 1.6 }] },
+  // the Sunwell's Felmyst.
+  felmyst: { zone: 'sunwell', room: true, name: 'Felmist', base: 'frostwyrm', escort: 'minion', def: { hp: 2850, damage: 43, radius: 2.2, reach: 4.8, windup: 1.3, speed: 3.3 }, moves: [
+    { kind: 'nova', name: 'Gas Nova', look: 'venom', every: 9, time: 1.8, radius: 7, hit: 1.4 },
+    { kind: 'nova', name: 'Fog of Corruption', look: 'venom', every: 16, time: 2.8, radius: 9, hit: 1.7 },
+    { kind: 'call', name: 'Unyielding Dead', look: 'venom', at: [0.75, 0.5, 0.25], type: 'minion', n: 4 }] },
+  // the Sunwell's Grand Warlock Alythess.
+  alythess: { zone: 'sunwell', room: true, name: 'Grand Warlock Alythes', base: 'bloodelfcaster', escort: 'eredar', def: { hp: 2100, damage: 41, radius: 0.85, reach: 2.6, windup: 1.05, speed: 3.3, ranged: { shot: 'fireball', speed: 12, range: 6 }, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Conflagration', look: 'fire', every: 9, time: 1.7, radius: 5.5, hit: 1.5 },
+    { kind: 'nova', name: 'Blaze', look: 'fire', every: 13, time: 1.9, radius: 6, hit: 1.4 }] },
+  // the Sunwell's Lady Sacrolash.
+  sacrolash: { zone: 'sunwell', room: true, name: 'Lady Sacrolashe', base: 'bloodelf', escort: 'shivarra', def: { hp: 2100, damage: 42, radius: 0.85, reach: 2.8, windup: 0.95, speed: 4, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Shadow Nova', look: 'storm', every: 9, time: 1.5, radius: 5.5, hit: 1.5 },
+    { kind: 'nova', name: 'Confounding Blow', look: 'storm', every: 14, time: 1.6, radius: 5, hit: 1.5 }] },
+  // the Sunwell's M'uru.
+  muru: { zone: 'sunwell', room: true, name: 'M\'uruu', base: 'deathwatcher', escort: 'voidwraith', def: { hp: 2600, damage: 42, radius: 1.7, reach: 4, windup: 1.25, speed: 2.6 }, moves: [
+    { kind: 'nova', name: 'Negative Energy', look: 'storm', every: 8, time: 1.5, radius: 6.5, hit: 1.4 },
+    { kind: 'nova', name: 'Darkness', look: 'storm', every: 15, time: 2.4, radius: 8, hit: 1.6 },
+    { kind: 'call', name: 'Void Sentinels', look: 'storm', at: [0.75, 0.5, 0.25], type: 'voidwraith', n: 2 }] },
+  // the Sunwell's Entropius.
+  entropius: { zone: 'sunwell', room: true, name: 'Entropiuss', base: 'voidwraith', escort: 'voidwraith', def: { hp: 2600, damage: 44, radius: 1.5, reach: 4, windup: 1.15, speed: 3.2, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Singularity', look: 'storm', every: 10, time: 2, radius: 7.5, hit: 1.6 },
+    { kind: 'bolt', name: 'Negative Energy', look: 'storm', every: 6, time: 1.3, hit: 1.4, shot: 'shadow', speed: 14 },
+    { kind: 'enrage', name: 'Collapse', look: 'storm', below: 0.3, hit: 1.4 }] },
+  // the Sunwell's Kil'jaeden.
+  kiljaeden: { zone: 'sunwell', name: 'Kil\'jaedenn the Deceiver', base: 'eredar', escort: 'homunculus', def: { hp: 3900, damage: 47, radius: 2.2, reach: 4.8, windup: 1.25, speed: 2.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'bolt', name: 'Legion Lightning', look: 'storm', every: 7, time: 1.4, hit: 1.4, shot: 'lightning', speed: 15 },
+    { kind: 'nova', name: 'Fire Bloom', look: 'fire', every: 10, time: 1.8, radius: 6.5, hit: 1.5 },
+    { kind: 'nova', name: 'Darkness of a Thousand Souls', look: 'storm', every: 20, time: 3.4, radius: 10, hit: 1.9 },
+    { kind: 'call', name: 'Hands of the Deceiver', look: 'fire', at: [0.8, 0.5, 0.25], type: 'homunculus', n: 3 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help
