@@ -3022,13 +3022,14 @@ comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"
 - **Leaving:** the Hearthstone. It waits as you left it, bar and all, and so it does if you close the game; or start another (one at a time). No flying or walking out.
 - **Falling:** you run back from the way in; the bar is kept, the boss is whole again.
 
-### Bosses' own weapons and shields
+### Bosses' own loot
 
 Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic loot". Outland and Northrend the same day ("Yes do it for tbc and wotlk"). Nearly every boss of the dungeons and raids leaves WoW's best-known weapons and shields of his own (`src/engine/bossLoot.ts`, `bossLootFar.ts`), only ever ones your class can use, each with its own model and picture. In a dungeon where only the last boss stands, he leaves what the others there do in WoW. No legendaries. (What follows is Claude's.)
 
-- **How often** (`RIFT_LOOT`): half of the non-set pieces bosses leave are one of their own (`own`), the rest any epic (or rare, where there's no set).
+- **Armour** (Steve, 2026-12-24: "Names, plus the iconic pieces modelled"): 679 pieces of it, listed boss by boss in `docs/boss-armour.md`: WoW's names, on shapes the game has in their own colours, and fifty famous helms, shoulders and chests with models of their own.
+- **How often** (`RIFT_LOOT`): three quarters of the non-set pieces bosses leave are one of their own (`own`), the rest any epic (or rare, where there's no set).
 - **How good** (`bossItem`): a rare (1.5× a green's points) in the levelling dungeons, five levels above the dungeon's, and at Tier 0; past that an epic, its points between the set before the place's and its own. 60% go to your class's main attribute, the rest to Stamina.
-- **At the Meeting Stone**: Bosses' weapons on a place's page lists those your class can use, who leaves each, and ticks the ones you've had (`Recent.arms`). They don't count towards Completed.
+- **At the Meeting Stone**: Bosses' loot on a place's page lists those your class can use, who leaves each, and ticks the ones you've had (`Recent.arms`). They don't count towards Completed.
 
 | Boss | Leaves |
 | --- | --- |

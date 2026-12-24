@@ -1,6 +1,6 @@
 // Bosses' own weapons, shields and armour (Steve 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses
 // classic loot"): WoW's best known from each, under its name (a letter changed where it's a person's), each its own model
-// (scripts/blender/weapons.py, weapons_bosses.py and weapons_far.py, from WoW's pictures). In a dungeon where only the last boss stands he
+// (scripts/blender/weapons.py, weapons_bosses.py and weapons_far.py, from WoW's pictures; armour: bossArmour.ts). In a dungeon where only the last boss stands he
 // leaves what the others there do in WoW. The old world's are here, Outland's and Northrend's in bossLootFar.ts. How often: RIFT_LOOT.own; how good: `bossItem`.
 import { ARMOUR_ROWS } from './bossArmour';
 import { FAR_ROWS, type ArmRow } from './bossLootFar';
