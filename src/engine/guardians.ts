@@ -1581,11 +1581,11 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Quantum Strike', look: 'frost', every: 8, time: 1.3, radius: 5.5, hit: 1.5 },
     { kind: 'call', name: 'Living Constellations', look: 'storm', at: [0.75, 0.5, 0.25], type: 'constellation', n: 2 }] },
   // Ulduar's Yogg-Saron.
-  yoggsaron: { zone: 'ulduar', name: 'Yogg-Saran', base: 'eyetentacle', escort: 'crushtentacle', def: { hp: 3950, damage: 46, radius: 2.6, reach: 5.6, windup: 1.4, speed: 0, ranged: { shot: 'shadow', speed: 12, range: 10 } }, moves: [
+  yoggsaron: { zone: 'ulduar', name: 'Yogg-Saran', base: 'eyetentacle', escort: 'faceless', def: { hp: 3950, damage: 46, radius: 2.6, reach: 5.6, windup: 1.4, speed: 0, ranged: { shot: 'shadow', speed: 12, range: 10 } }, moves: [
     { kind: 'nova', name: 'Lunatic Gaze', look: 'storm', every: 14, time: 2.8, radius: 10, hit: 1.7 },
-    { kind: 'nova', name: 'Death Ray', look: 'venom', every: 9, time: 2.0, radius: 7.5, hit: 1.5 },
-    { kind: 'call', name: 'Crusher Tentacles', look: 'venom', at: [0.8, 0.55, 0.3], type: 'crushtentacle', n: 2 },
-    { kind: 'nova', name: 'Deafening Roar', look: 'earth', every: 19, time: 2.4, radius: 11, hit: 1.4 }] },
+    { kind: 'bolt', name: 'Death Ray', look: 'venom', every: 7, time: 1.6, hit: 1.4, shot: 'shadow', speed: 13 },
+    { kind: 'call', name: 'Crusher Tentacles', look: 'venom', at: [0.8, 0.55, 0.3], type: 'crushtentacle', n: 1 },
+    { kind: 'nova', name: 'Deafening Roar', look: 'earth', every: 19, time: 2.4, radius: 7.5, hit: 1.4 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help

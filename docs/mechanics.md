@@ -3372,7 +3372,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Clockwork Fuse-Sapper | 210 | 17 | 0.95 s | 6 | Mimiron's gnomes of iron, as WoW's Clockwork Sappers: great lit eyes, a moustache, a split crest, light along their joints. A punch, 1.6 m |
 | Arachnapod Destroyer | 340 | 21 | 1.1 s | 8 | Mimiron's walkers, as WoW's Arachnopod Destroyers: a pot of orange iron on six jointed legs with yellow spikes for feet, a mechagnome in a tall cap on top. A stab with two feet, 2.6 m |
 | Boomer XP-550 | 150 | 18 | 0.8 s | 5 | Walking bombs, as WoW's Boomer XP-500s: a black bomb with a lit fuse on two iron boots, two lamps under it. A butt, 1.5 m |
-| Crushing Tentacle | 360 | 24 | 1.2 s | 8 | Yogg-Saron's arms, as WoW's Crusher Tentacles: a pale trunk out of the floor under teal scales, a burr of spines on its end. A slam, 3.6 m; rooted |
+| Crushing Tentacle | 270 | 24 | 1.2 s | 8 | Yogg-Saron's arms, as WoW's Crusher Tentacles: a pale trunk out of the floor under teal scales, a burr of spines on its end. A slam, 3.6 m; rooted |
 | Lively Constellation | 250 | 19 | 1 s | 7 | Algalon's stars, as WoW's Living Constellations: a blue star in a lattice of small ones joined by lines of light. Bolts of starlight |
 | Mangrove Entling | 350 | 21 | 1.2 s | 8 | Freya's trees, as WoW's Mangrove Ents: the old wood's treant in full yellow leaf at its boughs and wrists. A swing, 2.5 m |
 | Fleshbeast | 430 | 24 | 1.1 s | 8 | What came through while nobody was minding the door, as WoW's Fleshbeasts: a hill of muscle on two long arms, a mouth from chin to brow, plates of bone up its back, tails for legs. Red, the Greater ones blue. A bite, 2.8 m |
