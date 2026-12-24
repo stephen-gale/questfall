@@ -16,6 +16,7 @@ import { CLASS_UI } from './classes';
 import { rareNamed } from '../engine/rares';
 import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type GuardianMove, type MoveLook } from '../engine/guardians';
 import { foesOf, isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type RivalType } from '../engine/rivals';
+import { sideOf } from '../engine/sides';
 import { rivalGear } from './rivalGear';
 import { LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
 import { MAPS } from '../engine/maps';
@@ -1388,7 +1389,7 @@ export class View {
       if (f.leg !== 0) return;
       const seed = zoneSeed(s.townSeed, f.to), from = zoneKind(s.worldSeed) as ZoneKind;
       this.prepareAhead(seed, () => {
-        const w = inbound(zone(seed), bearing(from, f.to)), L = Math.hypot(w.end.x - w.from.x, w.end.z - w.from.z), pts: Vec[] = [];
+        const w = inbound(zone(seed), bearing(from, f.to, sideOf(s.townSeed))), L = Math.hypot(w.end.x - w.from.x, w.end.z - w.from.z), pts: Vec[] = [];
         for (let d = 0; d <= L; d += 40) pts.push({ x: w.from.x + (w.end.x - w.from.x) * d / L, z: w.from.z + (w.end.z - w.from.z) * d / L });
         return pts;
       });

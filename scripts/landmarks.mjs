@@ -6,6 +6,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, meshopt, prune, weld } from '@gltf-transform/functions';
 import { MeshoptEncoder } from 'meshoptimizer';
 import { readdirSync, statSync } from 'node:fs';
+import { save } from './pack.mjs';
 
 const dir = process.argv[2];
 await MeshoptEncoder.ready;
@@ -14,6 +15,6 @@ for (const f of readdirSync(dir).filter(f => /^(lm_|t_sanctum)/.test(f) && f.end
   const doc = await io.read(`${dir}/${f}`);
   await doc.transform(prune(), dedup(), weld(), meshopt({ encoder: MeshoptEncoder }));
   const out = `public/models/props/${f}`;
-  await io.write(out, doc);
+  await save(out, doc);
   console.log(f.padEnd(26), `${(statSync(out).size / 1024).toFixed(0)} KB`);
 }

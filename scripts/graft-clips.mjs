@@ -4,6 +4,7 @@
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { readFileSync } from 'node:fs';
+import { save } from './pack.mjs';
 
 const [body, from, out, clips, atlas, ghost] = process.argv.slice(2);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS), a = await io.read(body), b = await io.read(from), root = a.getRoot(), buffer = root.listBuffers()[0];
@@ -19,4 +20,4 @@ for (const src of b.getRoot().listAnimations().filter(x => clips.split(',').incl
 }
 if (atlas) for (const m of root.listMaterials()) m.getBaseColorTexture()?.setImage(readFileSync(atlas)).setMimeType('image/png');
 if (ghost) for (const m of root.listMaterials()) m.setName(`${m.getName()}_ghost`);
-await io.write(out, a);
+await save(out, a);

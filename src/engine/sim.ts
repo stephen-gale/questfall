@@ -1,5 +1,6 @@
 // The whole fight, as pure functions: step(state, input) advances one fixed tick and returns the new state plus what
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
+import { earn, repAt, repsFrom, type RepId } from './reputation';
 import { mountDrop, mountPace } from './mounts';
 import { companionDrop, type CompanionId } from './companions';
 import { clone } from './clone';
@@ -8,7 +9,7 @@ import {
   ABILITIES, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP,
- FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, RIVAL,
+ FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, RIVAL, REPUTATION,
   BOSS_CLASS,
 } from './tuning';
 import { GUARDIANS, guardianIn, movesFor } from './guardians';
@@ -24,7 +25,7 @@ import { holds, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, SETS, type
 import { segDist } from './world';
 import { along, detour, route, townWay, wayRound } from './nav';
 import { GIVER_SPOTS, doorOf, inTown, overlook, trainerPiece } from './town';
-import { sideOf } from './sides';
+import { sideOf, type Faction } from './sides';
 import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
 import { armOf, armsFrom, bossItem } from './bossLoot';
@@ -127,7 +128,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(z),
     level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), ...(build.mount ? { mount: build.mount } : {}), ...(build.skills ? { skills: [...build.skills] } : {}), ...(build.pets ? { pets: [...build.pets] } : {}), ...(build.mounts ? { mounts: [...build.mounts] } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], looks: [...(build.looks ?? [])], have: { ...build.have },
-    kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { ...(build.recent?.honour ? { honour: build.recent.honour } : {}), zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), rifts: (build.recent?.rifts ?? []).filter(id => stepOf(id)), ...(build.recent?.tokens ? { tokens: { ...build.recent.tokens } } : {}), ...(build.recent?.arms ? { arms: [...build.recent.arms] } : {}), ...(build.recent?.road !== undefined ? { road: build.recent.road } : {}), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as ZoneKind[]).filter(k => (ZONES as string[]).includes(k)), places: Object.fromEntries(Object.entries(build.recent?.places ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])), ...(build.recent?.home === 'town' || (ZONES as string[]).includes(build.recent?.home ?? '') ? { home: build.recent!.home } : {}) }, // (home: where the Hearthstone's set, kept with the character) // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
+    kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { ...(build.recent?.honour ? { honour: build.recent.honour } : {}), ...(build.recent?.reps ? { reps: repsFrom(build.recent.reps) } : {}), zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), rifts: (build.recent?.rifts ?? []).filter(id => stepOf(id)), ...(build.recent?.tokens ? { tokens: { ...build.recent.tokens } } : {}), ...(build.recent?.arms ? { arms: [...build.recent.arms] } : {}), ...(build.recent?.road !== undefined ? { road: build.recent.road } : {}), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as ZoneKind[]).filter(k => (ZONES as string[]).includes(k)), places: Object.fromEntries(Object.entries(build.recent?.places ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])), ...(build.recent?.home === 'town' || (ZONES as string[]).includes(build.recent?.home ?? '') ? { home: build.recent!.home } : {}) }, // (home: where the Hearthstone's set, kept with the character) // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
     place: z.kind === 'town' ? 'town' : null, ...(build.bounty ? { bounty: true } : {}) };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
   updatePet(s, []); // (her pet at her side from the start)
@@ -191,7 +192,7 @@ export function carryOver(fresh: State, old: Partial<State>): State {
     // (Where you stepped out is found afresh if it's laid out otherwise now; its bar kept.)
     const rz = zone(zoneSeed(s.townSeed, r.zone)), fine = (v?: Vec) => !!v && Number.isFinite(v.x) && Number.isFinite(v.z) && standable(rz, v), sp = fine(r.at) ? r : riftSpot(rz);
     s.rift = { id: st.id, zone: r.zone, fill: Math.max(0, Math.min(RIFT.need, num(r.fill, 0))), at: { ...sp.at }, face: num(sp.face, 0),
-      ...(r.on && hereKind(s) === r.zone ? { on: true as const } : {}), ...(r.fell ? { fell: true as const } : {}), ...(r.home ? { home: { ...(fine(r.home) ? r.home : sp.at) } } : {}) };
+      ...(r.on && hereKind(s) === r.zone ? { on: true as const } : {}), ...(r.fell ? { fell: true as const } : {}), ...(r.rep ? { rep: num(r.rep, 0) } : {}), ...(r.home ? { home: { ...(fine(r.home) ? r.home : sp.at) } } : {}) };
   });
   keep(() => { if (Array.isArray(old.found)) s.found = [...old.found]; });
   keep(() => { if (old.chests && typeof old.chests === 'object') s.chests = Object.fromEntries(Object.entries(old.chests).filter(([k]) => isZone(k))); });
@@ -758,6 +759,7 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
   const done = s.recent.done ??= {};
   done[g.where] = (done[g.where] ?? 0) + 1;
   gainXp(s, xp, s.player.pos, ev, true);
+  if (!isErrand(g.quest)) quested(s, g.where, ev);
   const reward = g.rewards?.[pick] ?? g.rewards?.[0];
   const give = (item?: Item) => bagFull ? dropItem(s, s.player.pos, ev, 0, false, s.level < LOOT.starterBelow, item, true) : take(s, item ?? rollDrop(s, 0, s.level < LOOT.starterBelow), ev);
   if (s.bounty) { /* (Last Stand: the item out of the board is its reward: handInBounty) */ } else if (reward) give(reward);
@@ -769,6 +771,33 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
     newQuests(s); s.crumb = s.questZone;
     ev.push({ type: 'questsMoved', to: s.questZone, xp: questXpOf(s, QUEST.xp * CHAIN.crumb, false) });
   }
+}
+
+/** Reputation (reputation.ts), while it's in the game: `points` with a faction, and what any new standing brings, at your feet. */
+function repute(s: State, id: RepId, points: number, ev: GameEvent[]) {
+  for (const standing of earn(s.recent, id, points)) {
+    ev.push({ type: 'standing', id, standing });
+    if (standing === 1) ev.push({ type: 'coin', amount: MONEY.quest(s.level) * REPUTATION.purse, pos: { ...s.player.pos } });
+    else {
+      const set = leaves(s), item = standing === 2 ? rollDrop(s, 1, false, 0.999) : s.rift?.on && set !== null ? loneEpic(s, set) : rollDrop(s, 1, false, 0);
+      dropItem(s, s.player.pos, ev, 0, false, false, item, true); Object.assign(s.loot[s.loot.length - 1], { lie: BOUNTY.lie, near: true }); // (seen lying there, then yours)
+    }
+  }
+}
+/** A quest for a zone handed in. */
+function quested(s: State, where: ZoneKind, ev: GameEvent[]) {
+  const id = REPUTATION.on ? repAt(where, sideOf(s.townSeed)) : null;
+  if (!id) return;
+  ev.push({ type: 'rep', id, points: REPUTATION.quest });
+  repute(s, id, REPUTATION.quest, ev);
+}
+/** A dungeon's kill: earned as it falls, told all together once the dungeon's done (`endRift`). */
+function reputeKill(s: State, e: Enemy, ev: GameEvent[]) {
+  const r = s.rift, id = REPUTATION.on && r?.on && !r.home && (e.camp > 0 || e.id === s.boss) ? repAt(r.zone, sideOf(s.townSeed)) : null;
+  if (!id) return;
+  const points = riftWorth(e.type, packSize(e.type, s.level), !!e.rare, r!.zone) * REPUTATION.kill;
+  r!.rep = (r!.rep ?? 0) + points;
+  repute(s, id, points, ev);
 }
 
 /** A giver's next quest, straight after one's handed in (up to CHAIN.steps from them), or nothing more ('turned'). */
@@ -1109,6 +1138,8 @@ function endRift(s: State, body: Enemy, ev: GameEvent[]) {
   r.home = spotBy(s, 1.2);
   const been = s.recent.rifts ??= [];
   if (!been.includes(r.id)) been.push(r.id);
+  const rep = REPUTATION.on ? repAt(r.zone, sideOf(s.townSeed)) : null;
+  if (rep) { ev.push({ type: 'rep', id: rep, points: Math.round((r.rep ?? 0) + REPUTATION.clear) }); delete r.rep; repute(s, rep, REPUTATION.clear, ev); }
   ev.push({ type: 'riftClear', pos: { ...r.home }, id: r.id, zone: r.zone, ...(r.fell ? {} : { clean: true }) });
 }
 /** Home through the portal, the rift done: what's on the ground comes with you as far as your bag has room. */
@@ -1273,8 +1304,9 @@ function toEdge(r: { x0: number; z0: number; x1: number; z1: number }, p: Vec, d
   return Math.max(0, Math.min(ax, az));
 }
 /** Which way a zone lies from another on the world map (WORLD_AT; north is −z). */
-export function bearing(from: ZoneKind, to: ZoneKind): Vec {
-  const a = WORLD_AT[from], b = WORLD_AT[to], d = { x: b[0] - a[0], z: b[1] - a[1] }, l = len(d);
+export function bearing(from: ZoneKind, to: ZoneKind, side: Faction = 'alliance'): Vec {
+  const at = (k: ZoneKind) => WORLD_AT[k === 'town' && side === 'horde' ? 'durotar' : k], a = at(from), b = at(to), // (Orgrimar's in Durotar's north)
+    d = { x: b[0] - a[0], z: b[1] - a[1] }, l = len(d);
   return l ? { x: d.x / l, z: d.z / l } : { x: 0, z: -1 };
 }
 
@@ -1283,7 +1315,7 @@ export function bearing(from: ZoneKind, to: ZoneKind): Vec {
 function fly(s: State, to: ZoneKind, ev: GameEvent[]) {
   const z = zone(s.worldSeed), p = s.player;
   if (s.rift?.on || !flights(s).includes(to) || len(sub(z.flight.at, p.pos)) > HEARTH.talk + 1 || s.phase !== 'fight' || p.flight) return;
-  const d = bearing(hereKind(s), to), from = { ...p.pos }, far = toEdge(zoneRect(z), from, d) + FLIGHT.past;
+  const d = bearing(hereKind(s), to, sideOf(s.townSeed)), from = { ...p.pos }, far = toEdge(zoneRect(z), from, d) + FLIGHT.past;
   p.flight = { to, leg: 0, from, end: { x: from.x + d.x * far, z: from.z + d.z * far }, d: 0 };
   p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null; p.hearthT = 0; p.action = { kind: 'none' }; p.mounted = false; p.facing = angleOf(d);
   ev.push({ type: 'takeoff', to });
@@ -2497,7 +2529,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
       s.opened = true;
       if (!s.enemies.some(o => o !== e && o.weak && alive(o))) { if (camp) delete camp.swarm; ev.push({ type: 'coin', amount: OPENING.coin, pos: { ...e.pos } }); }
     }
-    fillRift(s, e);
+    fillRift(s, e); reputeKill(s, e, ev);
     s.killsBy[e.type] = (s.killsBy[e.type] ?? 0) + 1;
     const xp = e.owner ? 0 : Math.round(XP[e.type] * (e.lead ? LEADER.xp : 1) * ARPG.kill * mobScale(e.level).xp * xpFor(e.level, s.level) * outgrownCut(s)); // (a zone outgrown: a fifth)
     if (xp > 0) gainXp(s, Math.max(1, xp), e.pos, ev); // (grey mobs give none)

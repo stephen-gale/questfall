@@ -1030,11 +1030,12 @@ body.menu #guide { display: none; }
 .races { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(352px, 94vw); }
 .races .side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .races.one { grid-template-columns: 1fr 1fr; }
-.races h2 { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; font: 700 14px var(--title); }
+.races h2 { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; font: 700 14px var(--title); white-space: nowrap; }
 .races h2 .gi { width: 20px; height: 20px; }
+#overlay .races h2 { font-size: 14px; }
 .races .alliance h2 { color: #8db4ff; } .races .alliance h2 svg { fill: #8db4ff; }
 .races .horde h2 { color: #ff8a70; } .races .horde h2 svg { fill: #ff8a70; }
-#overlay button.racepick { min-width: 0; min-height: 112px; display: grid; justify-items: center; align-content: center; gap: 3px; padding: 8px 6px; text-transform: none; letter-spacing: 0; }
+#overlay button.racepick { min-width: 0; min-height: 88px; flex: 1; display: grid; justify-items: center; align-content: center; gap: 3px; padding: 8px 6px; text-transform: none; letter-spacing: 0; }
 #overlay button.racepick .gi { width: 32px; height: 32px; margin: 0; }
 #overlay button.racepick.alliance .gi { fill: #6f9cf0; } #overlay button.racepick.horde .gi { fill: #e0604a; }
 .racepick b { font: 700 15px var(--title); color: var(--text); }
@@ -1399,6 +1400,15 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 .comptip h3 { margin: 0; }
 .compfrom { margin: 0; text-align: center; }
 #overlay .tip .cgo, #overlay .tip .cbuy { width: 100%; }
+.reps { display: grid; gap: 6px; width: min(350px, 92vw); } .own .reps { width: 100%; margin-top: 10px; }
+.reps .mounthead { margin: 8px 0 0; text-align: left; }
+#overlay button.rep { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; min-height: 56px; padding: 6px 10px; text-align: left; border: 1px solid #4e4450; border-radius: 3px; background: linear-gradient(#1d1a1f, #121014); box-shadow: none; }
+#overlay button.rep > span { flex: 1; min-width: 0; display: grid; gap: 4px; } #overlay button.rep b { font: 700 15px var(--body); letter-spacing: 0; color: var(--text); text-transform: none; }
+.crest { flex: none; display: block; } #banner .crest { display: inline-block; }
+.repbar { position: relative; display: block; width: 100%; height: 18px; border: 1px solid var(--bronze, #7a5c34); border-radius: 2px; background: #0a090b; overflow: hidden; }
+.repbar i { position: absolute; inset: 0 auto 0 0; background-image: linear-gradient(#0000 20%, #0008); } .repbar em { position: absolute; inset: 0; display: grid; place-items: center; font: 600 12px/1 var(--body); color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; letter-spacing: 0; text-transform: none; }
+.repline { color: #9fb4ff; }
+.comptip:has(.repbar) ~ .what b { color: var(--gold, #ffd36b); font-weight: 600; margin-right: 4px; }
 .own { width: min(350px, 92vw); text-align: left; }
 .own > summary { border: 1px solid #4e4450; border-radius: 3px; background: linear-gradient(#1d1a1f, #121014); }
 .own > summary + .comps { margin-top: 10px; }
