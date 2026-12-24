@@ -10,6 +10,7 @@ import { ZONE_RARES } from '../engine/rares';
 import { ARMOUR_SLOTS, CLASSES, SETS, epicItem, type Item } from '../engine/loot';
 import { COMPANION_IDS } from '../engine/companions';
 import { MOUNT_IDS } from '../engine/mounts';
+import { REP_MAX, repsOf } from '../engine/reputation';
 import type { GameEvent, State } from '../engine/types';
 
 const at = (over: Partial<Progress['stats']> = {}, level = 1): Progress => ({ stats: { ...emptyStats(), ...over }, level, worn: {} });
@@ -78,7 +79,8 @@ describe('achievements', () => {
     const stats = { ...emptyStats(), ...Object.fromEntries(['enemiesDefeated', 'bossesSlain', 'crits', 'damageDealt', 'itemsFound', 'dodges', 'campsCleared', 'quests', 'blues', 'discovered', 'dungeons', 'chests', 'coin', 'epics', 'boards', 'interrupts', 'furies', 'bigHit', 'atOnce', 'bestStreak'].map(k => [k, much])),
       kills: all(Object.keys(ENEMY_NAMES)), questZones: all(ZONES.filter(hasQuests)), riftZones: all(ROAD.map(st => st.id)), cleanZones: all(ZONES.filter(isRift)), explored: all(ZONES), rares: all(Object.values(ZONE_RARES).flat().map(r => r.name)), classes: all(CLASSES) };
     const worn = Object.fromEntries(ARMOUR_SLOTS.map((sl, i) => [sl, epicItem('knight', sl as Item['kind'], i, 3)]));
-    const p: Progress = { stats, account: stats, level: 60, worn, bags: 99, rides: true, swiftRides: true, pets: [...COMPANION_IDS], mounts: [...MOUNT_IDS], looks: SETS.flatMap((_, t) => ARMOUR_SLOTS.map(sl => `${sl}:t${t}`)) };
+    const p: Progress = { stats, account: stats, level: 60, worn, bags: 99, rides: true, swiftRides: true, pets: [...COMPANION_IDS], mounts: [...MOUNT_IDS], looks: SETS.flatMap((_, t) => ARMOUR_SLOTS.map(sl => `${sl}:t${t}`)),
+      reps: Object.fromEntries(repsOf('alliance').map(id => [id, REP_MAX])) };
     const got = new Set(newlyEarned(p));
     expect(ACHIEVEMENTS.filter(a => !got.has(a)).map(a => a.id)).toEqual([]);
     for (const a of ACHIEVEMENTS) if (a.parts) expect([a.id, a.parts(p).length, new Set(a.parts(p).map(x => x.name)).size]).toEqual([a.id, a.goal, a.goal]);

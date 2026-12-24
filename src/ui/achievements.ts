@@ -7,7 +7,7 @@
 // new zone has its achievements by being there.
 import { isRival, RIVAL_TYPES } from '../engine/rivals';
 import { GUARDIANS, GUARDIAN_IDS, guardianIn, type GuardianId } from '../engine/guardians';
-import { EXALTED, REP_IDS, REP_MAX, pointsWith, repOf, standingWith, titleOf, type RepId } from '../engine/reputation';
+import { EXALTED, REP_IDS, REP_MAX, pointsWith, repOf, standingWith, inWords, type RepId } from '../engine/reputation';
 import type { Recent } from '../engine/types';
 import { REPUTATION, RIVAL, BAG, BOSSES, ENEMY_NAMES, VARIANTS, ZONE_LEVEL, type EnemyType } from '../engine/tuning';
 import { ZONES, type ZoneKind } from '../engine/world';
@@ -251,7 +251,7 @@ function build(): Achievement[] {
   if (REPUTATION.on) {
     const both = REP_IDS.filter(id => !repOf(id).side), exalted = (p: Progress, id: RepId) => standingWith(p, id) === EXALTED;
     counts('character', 'exalted', [[1, 'Friends in High Places'], [5, 'Well Connected', 25], [10, 'Everybody\u2019s Friend', 25], [20, 'The Diplomatic Service', 50]], n => n === 1 ? 'Become Exalted with a faction' : `Become Exalted with ${n} factions`, p => REP_IDS.filter(id => exalted(p, id)).length);
-    for (const id of both) add('character', `exalted-${id}`, repOf(id).name, `Become Exalted with ${titleOf(id).slice(3)}`, REP_MAX, p => pointsWith(p, id), 25);
+    for (const id of both) add('character', `exalted-${id}`, repOf(id).name, `Become Exalted with ${inWords(id)}`, REP_MAX, p => pointsWith(p, id), 25);
   }
 
   // Loot.
