@@ -336,7 +336,7 @@
       "arathi": {"print":"22895842b8","day":"2026-12-24","commit":"e0532551","runs":1},
       "badlands": {"print":"d433acec03","day":"2026-12-23","commit":"6056995","runs":1},
       "barrens": {"print":"21ea7b30a7","day":"2026-12-24","commit":"e0532551","runs":1},
-      "blackfathom": {"print":"5b109ee589","day":"2026-12-23","commit":"6056995","runs":1},
+      "blackfathom": {"print":"d830e7fe7c","day":"2026-12-24","commit":"65a5d0f3","runs":1},
       "blackrockdepths": {"print":"679c7c244d","day":"2026-12-23","commit":"6056995","runs":1},
       "bladesedge": {"print":"05c73ec053","day":"2026-12-23","commit":"07fb461","runs":1},
       "blastedlands": {"print":"a113f7a684","day":"2026-12-23","commit":"6056995","runs":1},
@@ -359,6 +359,7 @@
       "durotar": {"print":"4a60296eb7","day":"2026-12-23","commit":"6056995","runs":1},
       "dustwallow": {"print":"088871531e","day":"2026-12-23","commit":"6056995","runs":1},
       "epl": {"print":"3c6558d515","day":"2026-12-23","commit":"6056995","runs":1},
+      "eyeofeternity": {"print":"483636502f","day":"2026-12-24","commit":"65a5d0f3","runs":1},
       "felwood": {"print":"d9c1b71c9a","day":"2026-12-24","commit":"e0532551","runs":1},
       "forest": {"print":"31b437c725","day":"2026-12-23","commit":"6056995","runs":1},
       "gnomeregan": {"print":"cd7fe5c069","day":"2026-12-23","commit":"6056995","runs":1},
@@ -406,7 +407,7 @@
       "terokkar": {"print":"79e7dda0b0","day":"2026-12-23","commit":"07fb461","runs":1},
       "thousandneedles": {"print":"04624aaf41","day":"2026-12-23","commit":"6056995","runs":1},
       "tirisfal": {"print":"b864c2f05a","day":"2026-12-23","commit":"6056995","runs":1},
-      "uldaman": {"print":"2c53d58a6b","day":"2026-12-23","commit":"6056995","runs":1},
+      "uldaman": {"print":"8aa7bec040","day":"2026-12-24","commit":"65a5d0f3","runs":1},
       "upperblackrock": {"print":"5e7e2f1ba6","day":"2026-12-23","commit":"6056995","runs":1},
       "wailingcaverns": {"print":"21d8586ee4","day":"2026-12-23","commit":"6056995","runs":1},
       "westfall": {"print":"b3f0759088","day":"2026-12-23","commit":"6056995","runs":1},
@@ -450,5 +451,5 @@
       "warlock": {"print":"98915dc685","day":"2026-12-23","commit":"6056995","runs":1}
     }
   },
-  "shared": {"play":{"print":"c80dec5a62","day":"2026-12-24","commit":"fd7e6a1e"},"screen":{"print":"e87cc24dea","day":"2026-12-24","commit":"e0532551"}}
+  "shared": {"play":{"print":"c80dec5a62","day":"2026-12-24","commit":"fd7e6a1e"},"screen":{"print":"09095885cf","day":"2026-12-24","commit":"65a5d0f3"}}
 }
