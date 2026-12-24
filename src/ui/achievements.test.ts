@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACHIEVEMENTS, BOSS_TYPES, CATEGORIES, FAMILIES, FOES, REGIONS, newlyEarned, progressOf, tally, type Progress } from './achievements';
+import { ACHIEVEMENTS, BOSS_TYPES, CATEGORIES, FAMILIES, FOES, IN_ORDER, REGIONS, newlyEarned, progressOf, tally, type Progress } from './achievements';
 import { emptyStats, track, getAccountStats, getStats, checkAchievements } from './stats';
 import { ENEMY_NAMES, type EnemyType } from '../engine/tuning';
 import { ZONES } from '../engine/world';
@@ -86,6 +86,11 @@ describe('achievements', () => {
   it('count a dungeon, and how far along the road', () => {
     const z = ZONES.find(z => isRift(z) && !MAPS[z].raid)!, p = at({ cleanZones: { [z]: 1 }, riftZones: { [z]: 1, [ROAD[30].id]: 1 }, dungeons: 1 });
     expect(['cleanrifts-in-dungeons', 'cleanrifts-all', 'dungeons1', 'road10'].map(id => progressOf(ACHIEVEMENTS.find(a => a.id === id)!, p))).toEqual([1, 1, 1, 2]);
+  });
+  it('come in the order you meet them: by level, then the raids, Outland and Northrend', () => {
+    expect([...IN_ORDER].sort()).toEqual([...ZONES].sort());
+    const at = (z: string) => ACHIEVEMENTS.findIndex(a => a.id === `explore-${z}`), order = ['plains', 'westfall', 'ragefire', 'shadowfang', 'desert', 'stratholmedead', 'moltencore', 'naxxramas', 'ramparts', 'karazhan', 'sunwell', 'utgardekeep', 'ulduar'].map(at);
+    expect(order).not.toContain(-1); expect(order).toEqual([...order].sort((a, b) => a - b));
   });
   it('share finds between characters: kept once, in the account\'s', () => {
     const got = checkAchievements(12, { cls: 'mage', worn: {}, pets: ['murky'] }).map(a => a.id);

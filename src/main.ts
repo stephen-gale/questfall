@@ -30,7 +30,7 @@ import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions
 import { companionIcon } from './ui/companion';
 import { FOR_SALE, MOUNT_IDS, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
 import { mountIcon } from './ui/mounts';
-import { addCompanion, addMount, buyMount, buyRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
+import { addCompanion, openStacks, addMount, buyMount, buyRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -1476,11 +1476,13 @@ async function start() {
     const t = profile.bags ?? 0, name = t ? BAG.bags[t - 1].name : BAG.start;
     show(`<button id="bagclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Inventory</h1>
       <div class="baghead"><span class="bagpic">${bagImg(t)}</span><span><b>${name}</b><small>${profile.bag.length} / ${bagSize(profile)} slots</small></span><div class="purse">${money(profile.gold ?? 0)}</div></div>
+      <label class="ftick trash"><input type="checkbox" id="autotrash" ${profile.leaveTrash ? '' : 'checked'}><span>Auto loot trash</span></label>
       <div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
-        return `<button class="cell${profile.fresh?.includes(it.id) ? ' dot' : ''}" data-item="${it.id}" aria-label="${it.name}">${itemIcon(it, 52)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}${'<span class="cell empty"></span>'.repeat(Math.max(0, bagSize(profile) - profile.bag.length))}</div>
+        return `<button class="cell${profile.fresh?.includes(it.id) ? ' dot' : ''}" data-item="${it.id}" aria-label="${it.name}">${itemIcon(it, 52)}${stackNo(it)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}${'<span class="cell empty"></span>'.repeat(Math.max(0, bagSize(profile) - profile.bag.length))}</div>
       <small class="hint">${nextBag(profile) ? 'Bigger bags are sold at the market.' : ''}</small>
       <button id="back">Back</button>`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-item]').forEach(el => el.addEventListener('click', () => itemTip(el, Number(el.dataset.item), () => bagScreen(from, true))));
+    $('autotrash').addEventListener('change', e => { profile.leaveTrash = !(e.target as HTMLInputElement).checked; saveProfile(profile); sfx.pick(); });
     $('bagclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => {
       // Leaving the bag: whatever was new in it has been seen, so the dot goes.
@@ -1585,7 +1587,7 @@ async function start() {
       <p class="achall"><b>${pointsOf(earned).toLocaleString('en-GB')}</b> / ${ACHIEVEMENT_POINTS.toLocaleString('en-GB')} points · ${all.earned} / ${all.total} earned</p>
       ${CATEGORIES.map(c => { const t = tally(earned, c.id);
         return `<details class="achcat${fresh.has(c.id) ? ' glow' : ''}" data-cat="${c.id}"${openCats.has(c.id) ? ' open' : ''}><summary>${gameIcon(c.icon)}<b>${c.name}</b><span class="${t.earned === t.total ? 'all' : ''}">${t.earned} / ${t.total}</span></summary>
-          <div class="achlist">${ACHIEVEMENTS.filter(a => a.cat === c.id).map(row).join('')}</div></details>`; }).join('')}
+          <div class="achlist">${ACHIEVEMENTS.filter(a => a.cat === c.id).sort((a, b) => (earned[b.id] ?? 0) - (earned[a.id] ?? 0)).map(row).join('')}</div></details>`; }).join('')}
       <button id="back">Back</button>`, true, refresh);
     unseenAch.clear(); // (seen now: they glow while this screen's up, not next time)
     overlay.querySelector('.ach.glow')?.scrollIntoView({ block: 'center' });
@@ -1629,6 +1631,8 @@ async function start() {
   const closeTip = () => { overlay.querySelectorAll('.tip, .tipcover').forEach(n => n.remove()); overlay.querySelectorAll('.sel').forEach(n => n.classList.remove('sel')); };
   const WEAPON_NAMES: Record<string, string> = { sword: 'Sword', axe: 'Axe', mace: 'Mace', spear: 'Polearm', bow: 'Bow', crossbow: 'Crossbow', staff: 'Staff', wand: 'Wand' };
   const ARMOUR_NAMES = { plate: 'Plate', leather: 'Leather', cloth: 'Cloth', mail: 'Mail' } as const;
+  /** How many are in a stack, in its slot's corner. */
+  const stackNo = (it: Item) => (it.count ?? 1) > 1 ? `<b class="stack">${it.count}</b>` : '';
   /** What an item is: "Leather Helm", "One-handed Axe", "Ranged Crossbow". */
   const kindLine = (it: Item) => { const a = armourType(it); return a ? `${ARMOUR_NAMES[a]} ${KIND_NAMES[it.kind]}` : `${KIND_NAMES[it.kind]}${it.weapon ? ` ${WEAPON_NAMES[it.weapon]}` : ''}`; };
   /** The other class's: in red, whose it is. */
@@ -1878,7 +1882,7 @@ async function start() {
     const tab = (k: typeof shopTab, n: string) => `<button class="${shopTab === k ? 'on' : 'alt'}" data-tab="${k}">${n}</button>`;
     const sellTab = `<h2>Inventory <small>${profile.bag.length} / ${bagSize(profile)}</small></h2><small class="hint">Tap an item to sell it. What you wear isn't for sale.</small>
       ${profile.bag.length ? `<div class="grid">${profile.bag.map(it => { const c = compare(profile, it);
-        return `<button class="cell" data-sell="${it.id}" aria-label="${esc(it.name)}">${itemIcon(it, 52)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
+        return `<button class="cell" data-sell="${it.id}" aria-label="${esc(it.name)}">${itemIcon(it, 52)}${stackNo(it)}${c === 'same' ? '' : `<i class="${c}">${c === 'up' ? '▲' : c === 'no' ? '✕' : '▼'}</i>`}</button>`; }).join('')}</div>`
         : '<small class="hint">Your bag is empty.</small>'}
       <button id="sellall" class="alt wide" ${trash.length ? '' : 'disabled'}>Sell trash${trash.length ? ` <small>${money(all)}</small>` : ''}</button>`;
     const buyTab = `<h2>Bags</h2>
@@ -2592,7 +2596,7 @@ async function start() {
           prev = state;
           const inp = toWorld(controls.read());
           if (ghosting() && (inp.move.x || inp.move.z) && (movedFor += TICK) >= HINT.moved) did('move'); // (the ghost stick, till you've run a little)
-          inp.bagFull = profile.bag.length >= bagSize(profile); inp.bagRoom = Math.max(0, bagSize(profile) - profile.bag.length); // (gear looted past it stays in the body) // (a quest's reward then lands at your feet, and loot stays on the ground)
+          inp.bagFull = profile.bag.length >= bagSize(profile); inp.bagRoom = Math.max(0, bagSize(profile) - profile.bag.length); inp.stacks = openStacks(profile); inp.noTrash = profile.leaveTrash; // (gear looted past it stays in the body) // (a quest's reward then lands at your feet, and loot stays on the ground)
           if (pendingTrack !== undefined) { inp.track = pendingTrack; pendingTrack = undefined; }
           if (pendingAbandon !== null) { inp.abandon = pendingAbandon; pendingAbandon = null; }
           if (pendingTalk !== null) { inp.talk = pendingTalk; inp.pick = pendingPick; pendingTalk = null; pendingPick = 0; }
@@ -2714,9 +2718,9 @@ async function start() {
             if (e.type === 'bagFull') bagFullTip();
             if (e.type === 'pickup') {
               setTimeout(keepRun, 0); // (so a closed app can't hand the same item over twice)
-              const where = addItem(profile, e.item);
+              const had = profile.bag.length, where = addItem(profile, e.item);
               if (where === 'lost') { runLost++; bagFullTip(); }
-              else if (profile.bag.length >= bagSize(profile)) bagFullTip(); // (just filled)
+              else if (profile.bag.length > had && profile.bag.length >= bagSize(profile)) bagFullTip(); // (just filled)
               setCardDue(e.item);
               if (where === 'worn') applyGear(true); // an empty slot: on it goes, working at once
             }
