@@ -820,7 +820,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   chunks is a **place** (`src/engine/explore.ts`), named after its landmark if it holds one (`MARK_NAMES` in
   `landmarks.ts`) or else after its design ("The Long Grass"; a design laid twice in a zone gets the way it lies from the
   zone's middle in front: "The Northern Long Grass"). Walking into a place (the settlement's too, the first time)
-  brings up "Discovered: [its name]" and gives **0.5% of the XP your level takes**, rounded but at least 1 (`DISCOVER`; 1 XP in the first five levels, about a fifth
+  brings up "Discovered: [its name]" and (but for the place you land) gives **0.5% of the XP your level takes**, rounded but at least 1 (`DISCOVER`; 1 XP in the first five levels, about a fifth
   of a level for a whole zone; Steve 2026-12-17: it was 0.1 × a quest's and walking out of the city reached level 3), **once, kept for good** per zone
   (`Recent.explored`, the character's; Steve 2026-12-17, as WoW's map). The zone map hides places not yet found under a
   soft grey fog; quest objectives, givers, the flight master and loot show on it all the same, and the mini map
@@ -1443,7 +1443,9 @@ block button, no parry window.
   never pausing, gone when it's done: move (a **ghost stick** over the big button till he's run 4 s; a tablet's is a line),
   tap the board to take quests, tap the flight master to fly to a quest, follow the gold arrow, press the big button when it lights
   up (ringed in gold), the Hearthstone home with all the quests done or a first skill to learn (ringed), tap the
-  trainer's building (the gold arrow leads to it), hand in at the board, and as a ghost follow the arrow to your body.
+  trainer's building, tap your bag when something in it is better than what you wear, hand in at the board, and as a ghost
+  follow the arrow to your body. The board, flight master and trainer's hints lead you there by the gold arrow first and only
+  say "tap" once you're near enough for a tap to work.
   Two are said once, for 7 s: the big button pressed 3 times in 6 s while cooling in a fight ("Auto attack swings for you.
   Use abilities as they light up."), and the first full fury ring. What's been done counts for every character on the
   device; one already at level 10 when hints came in is past them all. Settings → Gameplay: **Helper tips** off hides them,
@@ -1527,8 +1529,10 @@ quests of up to 30 kills (`ARPG` in `tuning.ts`):
   (`ARPG.ease`: by the square root of 3 over the pack's size, so six hit for 71% each).
 - **The first quest's big pack** (Steve 2026-12-23, `OPENING`): a new character's first quests are all to slay or loot
   mobs that go in packs, and landing for the first one finds its nearest camp holding **ten** to a slot, all fighting up
-  close, with half their health (32 at most), hitting for about a third (3 at most). Camps within 20 m stay empty for 3 minutes, so
-  nothing joins in. It pays 10c extra at the end, enough to train the second move. Once per character.
+  close, with half their health (32 at most), hitting for about a third (3 at most). Camps within 20 m of it, and within 18 m of
+  the way there, stay empty for 3 minutes, so it's the first fight and nothing joins in. Every one of the ten has the quest's
+  item, so the first pack is the first quest done, as level 2 calls you home. The first set's zones are WoW's own starting
+  zones (Elwin Forest, Dun Morrogh, Teldrasil, Tirisfal, Durothar, Mullgore: `ZONE_LEVEL` 1). It pays 10c extra at the end, enough to train the second move. Once per character.
 - **Mixed packs** (Steve 2026-12-21): the first of a pack is the kind its camp names; the others stand as any of
   that kind's variants found in the zone (`VARIANTS` in `tuning.ts`: lions and huntresses, warhoofs and windseers,
   tuskers and earthcallers, headhunters, axe throwers and witch doctors, ...), or, one pack in three, all as the first
