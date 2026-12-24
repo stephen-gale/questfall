@@ -247,9 +247,14 @@ export const forgeCost = (cls: ClassId, kind: ItemKind, level: number): Cost => 
 /** A blue of your level for a slot you choose (below 60, where the dungeons' sets begin); null if none comes of it. */
 export function forge(cls: ClassId, kind: ItemKind, level: number, seed: number, id: number): Item | null {
   if (level >= MAX_LEVEL || !CLASS_GEAR[cls].kinds.includes(kind)) return null;
-  let s = seed, it: Item;
-  for (let n = 0; n < 600; n++) { [it, s] = rollItem(s, Math.max(1, level - 2), id, 'blue', level, cls); if (it.kind === kind) return it; }
-  return null;
+  let s = seed, it: Item, any: Item | null = null;
+  for (let n = 0; n < 900; n++) {
+    [it, s] = rollItem(s, Math.max(1, level - 2), id, 'blue', level, cls);
+    if (it.kind !== kind) continue;
+    any ??= it;
+    if (Object.keys(it.stats).every(k => k === PRIMARY[cls] || k === 'sta') && it.stats[PRIMARY[cls]]) return it; // (made for you: nothing on it you've no use for)
+  }
+  return any;
 }
 
 /** The famous epics, WoW's own, at 60: each era's for each kind of armour, as good as a lone epic of its first raid. */

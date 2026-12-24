@@ -1,7 +1,7 @@
 // Professions (professions.ts, gather.ts): built, and off until PROFESSIONS.on.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { gatherSpots } from './gather';
-import { CLASSES, CLASS_GEAR, usable, type ClassId } from './loot';
+import { CLASSES, CLASS_GEAR, PRIMARY, usable, type ClassId } from './loot';
 import { hasQuests } from './maps';
 import { EPICS, LINES, MATS, MAT_KINDS, PLACES, PROFESSION_IDS, asMats, asWorks, bank, bestMakeable, covers, disenchant, epicCost, epicsFor, forge, forgeCost, leavings, lineCost, lineFx, lineLock, linesFor, makeEpic, makeGlyph, makeLine, makerOf, mat, matName, nextTier, noWorks, pay, ranksOf, setGlyph, tierHere, titleOf, transmute, worksFx, type Mats, type Works } from './professions';
 import { questMats, step } from './sim';
@@ -117,7 +117,7 @@ describe('switched on', () => {
 
   it('gear can be made for any slot at any level: a blue you can wear; the famous epics at 60', () => {
     for (const cls of CLASSES) for (const kind of CLASS_GEAR[cls].kinds) {
-      const it = forge(cls, kind, 40, 5, 9)!; expect(it, `${cls} ${kind}`).toBeTruthy(); expect(it.rarity).toBe('blue'); expect(usable(cls, it)).toBe(true); expect(Object.keys(forgeCost(cls, kind, 40).mats)).toHaveLength(2);
+      const it = forge(cls, kind, 40, 5, 9)!; expect(it, `${cls} ${kind}`).toBeTruthy(); expect(it.rarity).toBe('blue'); expect(usable(cls, it)).toBe(true); expect(Object.keys(it.stats).filter(k => k !== PRIMARY[cls] && k !== 'sta'), `${cls} ${kind}`).toEqual([]); expect(Object.keys(forgeCost(cls, kind, 40).mats)).toHaveLength(2);
     }
     expect(forge('knight', 'head', 60, 5, 9)).toBeNull();
     for (const cls of CLASSES) for (const t of [4, 5, 6]) expect(epicsFor(cls).some(e => e.tier === t), `${cls} ${t}`).toBe(true);
