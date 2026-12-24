@@ -77,8 +77,8 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - **Gear** (Steve 2026-12-24): weapons are our own, each after a WoW picture (`scripts/blender/weapons.py`, `weaponkit.py`; built with `GWEAPONS=`; which level holds which: `gearLook.ts`), and the bag's icons are pictures of the models
   (`public/item-icons/`): after changing a weapon or a set, run `node scripts/item-icons.mjs <name>` (`src/gearShots.ts`, which also draws a hero in anything, to check by eye).
   Armour has WoW's eight slots, bracers and belt too: every set on every race is made again on the players' bodies by `scripts/armour.sh` (after a change to a body or a set).
-- **Bosses' own weapons and shields** (Steve 2026-12-24; no legendaries yet): `src/engine/bossLoot.ts`, a row each (model `gw_<look>`, picture `w_<look>`, who leaves it), modelled in `scripts/blender/weapons_bosses.py`.
-  A new one needs its model, its picture, how it's drawn if it isn't a long blade (`HOW` in `scripts/item-icons.mjs`) and its row in `docs/mechanics.md`. The old world only so far.
+- **Bosses' own weapons and shields** (Steve 2026-12-24; no legendaries yet): `src/engine/bossLoot.ts` (Outland's and Northrend's in `bossLootFar.ts`), a row each (model `gw_<look>`, picture `w_<look>`, who leaves it), modelled in `scripts/blender/weapons_bosses.py` and `weapons_far.py`.
+  A new one needs its model, its picture, how it's drawn if it isn't a long blade (`HOW` in `scripts/item-icons.mjs`) and its row in `docs/mechanics.md`.
 - **Lore Library** (Steve 2026-12-24): `src/ui/lore/` has the story of every zone, dungeon, raid and boss (pause menu, and Lore at the Meeting Stone). A new one needs its words there, names written `{id}`, and a boss his picture (`scripts/companion_icons.py bosses <id>`).
 - **Rare elites** (`docs/rares.md`): WoW's own only, each in its own zone, in its picture's colours, under a near name. One line each in `scripts/rares/rares.txt`;
   `scripts/rares/coats.py` makes `src/engine/rareList.ts` and the coats (`public/models/r-*.webp`) from it. Moves by kind: `src/engine/rares.ts`.

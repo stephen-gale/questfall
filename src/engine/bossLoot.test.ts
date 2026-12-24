@@ -1,4 +1,4 @@
-// The old world's bosses' own weapons and shields (Steve 2026-12-24).
+// Bosses' own weapons and shields (Steve 2026-12-24).
 import { describe, expect, it } from 'vitest';
 import { BOSS_ARMS, armOf, armsAt, armsFrom, bossItem } from './bossLoot';
 import { GUARDIANS, guardianIn, type GuardianId } from './guardians';
@@ -16,7 +16,10 @@ const files = (g: Record<string, unknown>, end: string) => new Set(Object.keys(g
 const models = files(import.meta.glob('../../public/models/props/gw_*.glb', { query: '?url' }), '.glb');
 const pictures = files(import.meta.glob('../../public/item-icons/w_*.webp', { query: '?url' }), '.webp');
 const bossesOf = (k: WildKind) => mapOf(k)?.bosses?.map(b => b[0] as GuardianId) ?? [guardianIn(k)!];
-const old = ROAD.slice(0, ROAD.findIndex(s => s.zone === 'naxxramas') + 1);
+const old = ROAD.slice(0, ROAD.findIndex(s => s.zone === 'naxxramas') + 1), far = ROAD.slice(old.length);
+// (no weapon or shield was listed for these in WoW's own loot; they leave a set-less epic)
+const NONE = ['moamm', 'hyakkis', 'shadikkith', 'rokadd', 'bigbadwolf', 'hydross', 'voidreaver', 'thaladred', 'sanguinar', 'capernian', 'telonicus', 'shadeakama', 'gathios', 'zerevor', 'malande', 'veras',
+  'akilzon', 'nalorakk', 'janalai', 'halazzi', 'sathrovarr', 'shadron', 'tenebron', 'vesperon', 'flamewatcher', 'stormwatcher', 'icewatcher', 'stonewatcher', 'saviana', 'baltharus', 'zarithrian', 'halion'];
 
 describe('bosses\' own weapons and shields', () => {
   it('each has a boss, a model and a picture of its own, and is in docs/mechanics.md', () => {
@@ -32,14 +35,15 @@ describe('bosses\' own weapons and shields', () => {
     const pieces = new Set([EPIC_SETS, ...SETS].flatMap(s => Object.values(s).flatMap(c => Object.values(c.pieces).map(p => p!.name))));
     for (const n of names) expect(pieces.has(n), n).toBe(false);
   });
-  it('every old-world boss leaves something, and every class has plenty to find', () => {
-    const none = [...new Set(old.flatMap(st => bossesOf(st.zone)))].filter(b => !BOSS_ARMS.some(a => a.from.includes(b)));
-    expect(none).toEqual(['moamm']); // (Moam leaves none in WoW)
-    for (const cls of CLASSES) expect(new Set(old.flatMap(st => armsAt(bossesOf(st.zone), cls))).size, cls).toBeGreaterThan(15);
+  it('nearly every boss leaves something, and every class has plenty to find in each world', () => {
+    const none = [...new Set(ROAD.flatMap(st => bossesOf(st.zone)))].filter(b => !BOSS_ARMS.some(a => a.from.includes(b)));
+    expect(none).toEqual(NONE);
+    for (const st of ROAD) expect(bossesOf(st.zone).some(b => !none.includes(b)) || st.zone === 'archavon' || st.zone === 'rubysanctum', st.id).toBe(true);
+    for (const cls of CLASSES) for (const [w, road] of [['old', old], ['far', far]] as const) expect(new Set(road.flatMap(st => armsAt(bossesOf(st.zone), cls))).size, `${cls}, ${w}`).toBeGreaterThan(15);
   });
   it('is one your class can use, rare till Tier 0.5 and epic past it, never a set\'s nor as good', () => {
     for (const cls of CLASSES) {
-      for (const st of old) for (const a of armsAt(bossesOf(st.zone), cls)) {
+      for (const st of ROAD) for (const a of armsAt(bossesOf(st.zone), cls)) {
         const item = bossItem(a, cls, 7, st);
         expect(usable(cls, item), `${cls}: ${a.name}`).toBe(true); expect(item.rarity).toBe(st.set ? 'epic' : 'blue');
         expect(isSetPiece(item)).toBe(false); expect(armOf(item)).toBe(a); expect(upgradeItem({ ...item })!.stats).toEqual(item.stats);
@@ -66,7 +70,7 @@ describe('bosses\' own weapons and shields', () => {
       }
       return own / n;
     };
-    const place = fell('cave', 40), end = fell('blackwinglair', 40);
-    expect(Math.abs(place - RIFT_LOOT.own)).toBeLessThan(0.25); expect(Math.abs(end - RIFT_LOOT.own)).toBeLessThan(0.25);
+    const place = fell('cave', 40), end = fell('blackwinglair', 40), far = fell('blacktemple', 40);
+    expect(Math.abs(place - RIFT_LOOT.own)).toBeLessThan(0.25); expect(Math.abs(end - RIFT_LOOT.own)).toBeLessThan(0.25); expect(Math.abs(far - RIFT_LOOT.own)).toBeLessThan(0.25);
   });
 });

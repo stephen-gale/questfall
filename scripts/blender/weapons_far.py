@@ -487,14 +487,14 @@ def pillar_ferocity(w):  # Pillar of Ferocity: a thorned green vine of a staff f
 def atonement(w):  # Hammer of Atonement: a lilac steel mace, its head a barrel of upright ribs
     w.haft(-0.24, 0.62, 0.034, 'violetsteel'); one(w, 'violet', 'navy', 'lilac'); H = 0.84; w.ball((0, 0, H), (0.13, 0.13, 0.2), 'violet', sides=8, top=C('purple')); around(8, lambda c, s, k: w.horn([(c * 0.05, s * 0.05, H - 0.22), (c * 0.19, s * 0.19, H - 0.1), (c * 0.2, s * 0.2, H + 0.08), (c * 0.07, s * 0.07, H + 0.22)], 0.038, 'lilac', 'white', n=4)); [w.band(z, r, 0.035, 'violetsteel', sides=10) for z, r in ((H - 0.08, .19), (H + 0.07, .19), (H - 0.23, .08), (H + 0.23, .07))]
 @weapon
-def hardened_heart(w):  # Bulwark of the hardened heart: two gold frames laid crooked over one another, a red cut stone in them
+def hardened_heart(w):  # Kaz'rogal's Hardened Heart: two gold frames laid crooked over one another, a red cut stone in them
     o = both([(0, 0.52), (0.26, 0.46), (0.4, 0.3), (0.38, -0.16), (0.24, -0.42), (0, -0.56)]); on = face(w, o, 'bronze', 'crimson', rim_w=0.12, depth=0.08, rim_edge='gold'); sq = lambda r, a: [(r * math.sin(a + k * math.pi / 2), 1.12 * r * math.cos(a + k * math.pi / 2)) for k in range(4)][::-1]
     lay(w, sq(0.5, 0.35), on, 'bronze', 'palegold', t=0.05, inset=0.05, inner='bronze', lift=0.03); lay(w, sq(0.46, -0.3), on, 'oldgold', 'palegold', t=0.05, inset=0.05, inner='gold', lift=0.05); lay(w, both([(0, 0.3), (0.19, 0.2), (0.24, 0), (0.17, -0.2), (0, -0.32)]), on, 'red', 'copper', t=0.09, inset=0.1, lift=0.05)
 @weapon
-def boundless_agony(w):  # Blade of Boundless Agony: the same thorned blade, longer, its edge a sickly green
+def boundless_agony(w):  # Boundless Agony: the same thorned blade, longer, its edge a sickly green
     thornblade(w, [(-0.05, 0.08, 1), (-0.08, 0.26), (-0.17, 0.36, 1), (-0.08, 0.44), (-0.12, 0.6, 1), (-0.03, 0.68), (0.12, 1.02, 1), (0.14, 0.66), (0.1, 0.34), (0.05, 0.08, 1)], 'moss', 'g_fel', 'dark')
 @weapon
-def antonidas_aegis(w):  # Antonidas's Aegis of Rapt Concentration: a gold kite of scrolls with a green stone and swept wings
+def antonidas_aegis(w):  # Antonidas' Aegis of Rapt Concentration: a gold kite of scrolls with a green stone and swept wings
     o = both([(0, 0.44), (0.14, 0.5), (0.36, 0.56), (0.3, 0.3), (0.42, 0.12), (0.34, -0.16), (0.22, -0.4), (0, -0.6)]); on = face(w, o, 'gold', 'moss', rim_w=0.14, depth=0.13, rim_edge='palegold'); w.gem((0, on(0, 0.02) - 0.03, 0.02), 0.12, 'g_green', 'palegold', back=False)
     for s in (1, -1): [lay(w, [(0.1 * s, a), (0.27 * s, b), (0.13 * s, a - 0.09)][::s], on, 'gold', 'palegold', t=0.035, inset=0.02) for a, b in ((0.3, 0.42), (0.16, 0.2), (-0.06, -0.12), (-0.18, -0.3))]
 @weapon
@@ -520,7 +520,7 @@ def rising_tide(w):  # Rising Tide: a square red axe-head, hooked at every corne
     axe_haft(w, 'crimson', 0.82, low=-0.26, a='leatherdark', b='soot', metal='redmetal', r=0.036); H = 0.68; P(w, [(-0.1, H + 0.1, 1), (-0.22, H + 0.24, 1), (0.02, H + 0.2), (0.24, H + 0.36, 1), (0.36, H + 0.26, 1), (0.31, H + 0.02), (0.38, H - 0.2, 1), (0.22, H - 0.34, 1), (0.02, H - 0.2), (-0.2, H - 0.22, 1), (-0.1, H - 0.08, 1)], 2, t=0.05, inset=0.05, col='redmetal', edge=(0xe08a80, 'm'), cut=lambda x, z: x > 0.26)
     lit(w, [(0.02, H, 1), (0.12, H + 0.09), (0.24, H, 1), (0.12, H - 0.09)], 'emberred', 0.05, 'red'); orb(w, H, 0.04, 'g_red', 'g_yellow', 0.13, -0.055); orb(w, H, 0.04, 'g_red', 'g_yellow', 0.13, 0.055)
 @weapon
-def maelstrom_fury(w):  # Maelstrom's Fury: a broad flame-gold blade in jaws of blue stone, white fire where they meet
+def maelstrom_fury(w):  # The Maelstrom's Fury: a broad flame-gold blade in jaws of blue stone, white fire where they meet
     P(w, [(-0.06, 0.12, 1), (-0.09, 0.36), (-0.04, 0.62), (0.1, 0.94, 1), (0.14, 0.6), (0.1, 0.3), (0.06, 0.12, 1)], 4, t=0.034, inset=0.045, col=(0xe8a040, 'm'), edge='g_yellow'); orb(w, 0.16, 0.055, 'g_yellow', 'g_white', y=-0.02); [w.spike((q * s, 0, 0.06), (0.5 * s, 0, 1), L, 0.045, 'blue', 'g_blue', sides=4) for s in (1, -1) for q, L in ((0.04, 0.26), (0.1, 0.17))]; w.box((0, 0, 0.05), (0.12, 0.05, 0.045), 'navy', 'blue', bev=0.4); shank(w, 'crimson', 'soot', 'navy')
 @weapon
 def legionkiller(w):  # Legionkiller: a riveted bronze engine of a crossbow with fel-green lenses
@@ -563,7 +563,7 @@ def zhardoom(w):  # Zhar'doom, Greatstaff of the Devourer: a horned devourer's h
 def heartless(w):  # Heartless: a broad teal-lit blade that ends in a curling wave, gold scales at its foot
     P(w, [(-0.07, 0.14, 1), (-0.1, 0.6), (-0.16, 0.92), (-0.08, 1.24), (0.16, 1.34, 1), (0.3, 1.2, 1), (0.14, 1.16), (0.16, 0.96), (0.13, 0.6), (0.1, 0.14, 1)], 4, t=0.034, inset=0.055, col=(0x3a9aa8, 'c'), edge='g_teal'); [P(w, [(-0.08, z, 1), (0.1, z, 1), (0.01, z + 0.17, 1)], 1, t=0.044 - 0.003 * k, inset=0.02, col='copper', edge='gold') for k, z in enumerate((0.12, 0.24, 0.36))]; hilt(w, 0.08, 0.17, 'gold', 'palegold', 0.06); one(w, 'red', 'crimson', 'gold')
 @weapon
-def amani_bow(w):  # Bow of the Amani: a red troll's mask in the middle, jointed bone arms with claws for its limbs
+def amani_bow(w):  # Ancient Amani Longbow: a red troll's mask in the middle, jointed bone arms with claws for its limbs
     q = limb(0.92, 0.36, 0.1); bow(w, q, [0.044, 0.034, 0.05, 0.034, 0.03, 0.046, 0.03, 0.022, 0.014], [C('rust'), C('emberred')], string='tan')
     for s in (1, -1): [w.ball((q[i][0] * s, q[i][1], 0), 0.052, 'emberred', sides=6, top=C('rust')) for i in (2, 5)]; [w.spike((q[8][0] * s, q[8][1], 0), (a * s, b, 0), 0.15, 0.026, 'bone', 'cloth') for a, b in ((1, 0.2), (0.7, -0.6), (0.3, 1))]; [w.spike((q[i][0] * s, q[i][1], 0), (0.3 * s, -1, 0), 0.12, 0.026, 'bone', 'cloth') for i in (2, 5)]
     w.box((0, -0.05, 0), (0.1, 0.06, 0.11), 'red', 'copper', bev=0.6); [w.ball((0.045 * s, -0.12, 0.03), 0.022, 'g_yellow', sides=6) for s in (1, -1)]; [w.horn([(0.04 * s, -0.11, -0.05), (0.1 * s, -0.2, -0.05), (0.09 * s, -0.27, 0.0)], 0.02, 'bone', 'cloth') for s in (1, -1)]; [w.feather((x, -0.08, 0.08), (x * 4, -0.6, 1), 0.2, 0.034, 'green', 'gold') for x in (-0.06, 0, 0.06)]
@@ -592,7 +592,7 @@ def reign_misery(w):  # Reign of Misery: a sheaf of grey blades bound like ribs,
     w.haft(-0.24, 0.6, 0.034, 'dark'); one(w, 'violet', 'soot', 'grey'); H = 0.8; orb(w, H, 0.07, 'g_violet', 'g_pink', tall=1.5); [P(w, [(x - 0.04, H - 0.2 + 0.05 * abs(k), 1), (x + 0.04, H - 0.2 + 0.05 * abs(k), 1), (x + 0.045, H + 0.12, 1), (x + 0.03 * k, H + 0.32 - 0.06 * abs(k), 1), (x - 0.045, H + 0.1, 1)], 1, t=0.05, inset=0.024, col='grey', edge='steel', y=y) for k, x, y in ((-1, -0.13, 0), (0, 0, -0.08), (0, 0, 0.08), (1, 0.13, 0))]; [w.box((0, 0, H + q), (0.2, 0.11, 0.022), 'dark', 'violetsteel') for q in (-0.12, 0.04)]
     [w.spike((0.18 * s, 0, H + q), (s, 0, 0.4), 0.1, 0.03, 'grey', 'white') for s in (1, -1) for q in (-0.12, 0.04)]
 @weapon
-def torrents_staff(w):  # Staff of the Torrents: blue-grey, a curved claw over a red-white stone, a light at the foot
+def torrents_staff(w):  # Grand Magister's Staff of Torrents: blue-grey, a curved claw over a red-white stone, a light at the foot
     shaft(w, 'blued', 1.0, (-0.5, -0.24, 0.34, 0.66, 0.9), 'steel', 'navy', 'soot', foot=None); orb(w, 1.2, 0.09, 'g_blue', 'g_white'); w.horn([(0.0, 0, 0.98), (0.2, 0, 1.04), (0.24, 0, 1.28), (0.08, 0, 1.46), (-0.12, 0, 1.44)], 0.055, 'steel', 'white', n=5); w.horn([(0, 0, 0.98), (-0.16, 0, 1.04), (-0.19, 0, 1.2)], 0.045, 'steel', 'white'); w.horn([(0.2, 0, 1.12), (0.34, 0, 1.14), (0.38, 0, 1.3)], 0.034, 'redmetal', 'red'); orb(w, -0.88, 0.06, 'g_blue', 'g_white')
 @weapon
 def sword_breaker(w):  # Sword Breaker's Bulwark: a gold cross over red crystal panes, a blue spike at the top, a green stone
@@ -603,12 +603,12 @@ def archons_gavel(w):  # Archon's Gavel: a flanged golden head about a yellow le
     w.haft(-0.24, 0.6, 0.036, 'gold'); one(w, 'red', 'crimson', 'gold'); H = 0.82; around(4, lambda c, s, k: P(w, [(a, b, 1) for a, b in ((0.04, H - 0.2), (0.2, H - 0.18), (0.26, H - 0.02), (0.2, H + 0.06), (0.24, H + 0.2), (0.04, H + 0.16))] if k == 0 else turn([(a, b, 1) for a, b in ((0.04, H - 0.2), (0.2, H - 0.18), (0.26, H - 0.02), (0.2, H + 0.06), (0.24, H + 0.2), (0.04, H + 0.16))]), 1, t=0.05, inset=0.035, col='gold', edge='palegold', inner='tealdark') if k in (0, 2) else w.box((0, s * 0.12, H), (0.05, 0.08, 0.17), 'tealdark', 'gold', bev=0.4))
     w.ball((0, 0, H), (0.12, 0.13, 0.15), 'gold', sides=9); [orb(w, H, 0.07, 'g_yellow', 'g_white', y=0.14 * s) for s in (1, -1)]; w.spike((0, 0, H + 0.12), (0, 0, 1), 0.18, 0.06, 'gold', 'palegold')
 @weapon
-def quelthalas_bow(w):  # Quel'Thalas's bow: dark limbs breaking into tall golden wing-blades, a red-gold crest
+def quelthalas_bow(w):  # Golden Bow of Quel'Thalas: dark limbs breaking into tall golden wing-blades, a red-gold crest
     p = limb(0.95, 0.34, 0.12); bow(w, p, [0.05, 0.056, 0.05, 0.044, 0.04, 0.034, 0.03, 0.022, 0.012], ['bark', 'bronze'], string='g_yellow')
     for s in (1, -1): [w.horn([(p[i][0] * s, p[i][1], 0), ((p[i][0] + 0.09) * s, p[i][1] - 0.14, 0), ((p[i][0] + 0.02) * s, p[i][1] - L, 0)], 0.036, 'gold', 'palegold', n=4) for i, L in ((3, 0.24), (6, 0.36))]
     w.box((0, -0.05, 0), (0.08, 0.06, 0.08), 'redmetal', 'gold', bev=0.6); w.gem((0, -0.06, 0.09), 0.04, 'gemred', 'gold', back=False); [w.feather((0.05 * s, -0.08, 0), (0.7 * s, -1, 0), 0.2, 0.04, 'red', 'gold') for s in (1, -1)]
 @weapon
-def exsanguination(w):  # Fang of Exsanguination: the same white blade, its gold sheath scrolled finer over a black grip
+def exsanguination(w):  # Shiv of Exsanguination: the same white blade, its gold sheath scrolled finer over a black grip
     dragonfang(w, 'palestone', 'white', 'gold', 'gemred', 'dark'); vein(w, [(-0.03, 0.14), (0.05, 0.22), (0.0, 0.32), (0.08, 0.38)], 'bark', 0.042, 0.009)
 @weapon
 def angelic_aegis(w):  # Aegis of Angelic Fortune: green and gold, a red-gold keep of spires rising from it
@@ -635,14 +635,14 @@ def sanctification(w):  # Hammer of Sanctification: a sheaf of ivory plates flam
 def sunflare(w):  # Sunflare: a tongue of living flame, a red stone in green leaves for its cross
     P(w, [(-0.045, 0.12, 1), (-0.09, 0.28), (-0.05, 0.44), (-0.08, 0.58), (0.02, 0.74), (0.18, 0.98, 1), (0.14, 0.7), (0.17, 0.56, 1), (0.1, 0.4), (0.13, 0.26, 1), (0.05, 0.12, 1)], 4, t=0.036, inset=0.05, col='g_red', edge='g_fire', inner='g_yellow', inner_w=0.014); w.ball((0, 0, 0.07), (0.07, 0.06, 0.065), 'red', sides=9, top=C('gemred')); [w.horn([(0.05 * s, 0, 0.06), (0.15 * s, 0, 0.02), (0.18 * s, 0, 0.13)], 0.03, 'green', 'gold') for s in (1, -1)]; shank(w, 'crimson', 'soot', 'gold')
 @weapon
-def monolithic_cleaver(w):  # Monolithic Cleaver: four square stone blades about a leather-bound post
+def monolithic_cleaver(w):  # Ingvar's Monolithic Cleaver: four square stone blades about a leather-bound post
     axe_haft(w, 'dark', 1.26, a='leatherdark', b='soot', metal='tealdark'); H = 1.04; two(lambda s, f: P(w, f([(0.03, H + 0.13, 1), (0.22, H + 0.13), (0.3, H + 0.34, 1), (0.52, H + 0.24, 1), (0.52, H - 0.22, 1), (0.3, H - 0.34, 1), (0.22, H - 0.12), (0.03, H - 0.12, 1)]), 1, t=0.06, inset=0.06, col='stonelight', edge='white', cut=lambda x, z: abs(x) > 0.4)); w.box((0, 0, H), (0.1, 0.09, 0.2), 'bark', 'copper', bev=0.3); [w.box((0.16 * s, 0, H), (0.03, 0.075, 0.13), 'bark', 'copper') for s in (1, -1)]; w.box((0, 0, H + 0.26), (0.06, 0.06, 0.08), 'stonelight', 'white', bev=0.4)
 def twin_staff(w, wood, metal, hot, top, tilt=0.8): # (four staves share it in WoW: a thorned black knot of iron at each end, a light in it)
     shaft(w, wood, 1.0, (-0.24, 0.32), metal, 'leatherdark', 'soot', foot=None)
     for z, d, k in ((1.0, 1, 1.0), (-0.84, -1, 0.85)):
         w.band(z, 0.08 * k, 0.1, metal, sides=8); orb(w, z + 0.2 * d * k, 0.07 * k, hot, top); around(4, lambda c, s, j: w.horn([(c * 0.05, s * 0.05, z), (c * 0.15 * k, s * 0.15 * k, z + 0.1 * d * k), (c * 0.13 * k, s * 0.13 * k, z + 0.34 * d * k)], 0.055 * k, metal, wood, n=4)); around(4, lambda c, s, j: w.spike((c * 0.1 * k, s * 0.1 * k, z + 0.08 * d * k), (c, s, tilt * d), 0.13 * k, 0.034 * k, metal, 'grey'), 0.0)
 @weapon
-def feral_staff(w):  # Feral staff: black iron, thorned knots at both ends, a green light in each
+def feral_staff(w):  # Enraged Feral Staff: black iron, thorned knots at both ends, a green light in each
     twin_staff(w, 'dark', 'tealdark', 'g_green', 'g_teal')
 @weapon
 def sanlayn_wand(w):  # Wand of the San'layn: violet crystal faces in a black and green sheath, tapering to a lit point
@@ -653,32 +653,32 @@ def orc_shiv(w, blade, edge, bind, eye): # (two daggers share it in WoW: a broad
 def betrayal_dagger(w):  # Dagger of Betrayal: a hooked knife of dull gold on brown leather
     orc_shiv(w, 'oldgold', 'palegold', 'leather', 'gemred')
 @weapon
-def glacier_vileblade(w):  # Vileblade: a dark leaf split down the middle, pale-lipped, a gold knob at its foot
+def glacier_vileblade(w):  # Glacier Sharpened Vileblade: a dark leaf split down the middle, pale-lipped, a gold knob at its foot
     two(lambda s, f: P(w, f([(0.014, 0.1, 1), (0.09, 0.12), (0.14, 0.34), (0.1, 0.6), (0.014, 0.92, 1), (0.045, 0.6), (0.05, 0.36), (0.014, 0.2, 1)]), 3, t=0.034, inset=0.026, col='bark', edge='bone')); P(w, both([(0, 0.2, 1), (0.03, 0.36), (0.026, 0.6), (0, 0.8, 1)]), 2, t=0.012, inset=0.01, col='tealdark', edge='g_teal'); w.ball((0, 0, 0.08), (0.06, 0.06, 0.05), 'gold', sides=8, top=C('palegold')); [w.horn([(0.04 * s, 0, 0.08), (0.13 * s, 0, 0.06), (0.16 * s, 0, -0.04)], 0.03, 'tealdark', 'teal') for s in (1, -1)]; shank(w, 'tealdark', 'soot', 'gold')
 
 # ── Utgarde Keep, the Nexus, Azjol-Nerub, Ahn'kahet ──────────────────────────────────────────────────────────────────
 @weapon
-def unrequited_mace(w):  # Mace of Unrequited Love: blue ice bursting out of a grey rock
+def unrequited_mace(w):  # War Mace of Unrequited Love: blue ice bursting out of a grey rock
     w.haft(-0.24, 0.62, 0.036, 'dark'); one(w, 'navy', 'soot', 'grey'); H = 0.78; w.ball((0, 0, H - 0.04), (0.13, 0.12, 0.13), 'stonedark', sides=7, rings=5, top=C('stone')); [w.crystal((x * 0.05, y * 0.05, H), (x, y, z), L, r, (0x8ac0e0, 'c'), 'g_white', sides=5) for x, y, z, L, r in ((0.1, 0, 1, 0.4, .085), (0.8, 0.2, 1, 0.32, .07), (-0.7, -0.3, 1, 0.3, .07), (0.2, 0.9, 0.8, 0.24, .06), (-0.1, -0.9, 0.8, 0.24, .06))]; [w.spike((x * 0.08, y * 0.08, H - 0.06), (x, y, -0.1), 0.17, 0.05, 'stone', 'stonelight', sides=4) for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1))]
 @weapon
 def noble_bulwark(w):  # Bulwark of the Noble Protector: a squared blue-steel shield under a white stone lintel, a hawk's brow on it
     o = [(-0.34, 0.46), (0.34, 0.46), (0.38, 0.2), (0.3, -0.34), (0.14, -0.52), (-0.14, -0.52), (-0.3, -0.34), (-0.38, 0.2)]; on = face(w, o, 'grey', 'blued', rim_w=0.1, depth=0.1, rim_edge='steel'); lay(w, both([(0, 0.5), (0.4, 0.56), (0.42, 0.34), (0.3, 0.3), (0, 0.34)]), on, 'stonelight', 'white', t=0.07, inset=0.03); [w.box((0.24 * s, -0.06, 0.55), (0.06, 0.07, 0.05), 'leather', 'tan') for s in (1, -1)]
     lay(w, both([(0, 0.12), (0.12, 0.2), (0.28, 0.24), (0.24, 0.02), (0.1, -0.06), (0, -0.2)]), on, 'steel', 'ice', t=0.05, inset=0.03); lay(w, both([(0, -0.18), (0.17, -0.06), (0.15, -0.28), (0, -0.42)]), on, 'blued', 'steel', t=0.04, inset=0.025)
 @weapon
-def fallen_monarch(w):  # Wand of the fallen monarch: a rose-red crystal in a thorny gold-green cup, red motes
+def fallen_monarch(w):  # Rod of the Fallen Monarch: a rose-red crystal in a thorny gold-green cup, red motes
     rod(w, 'moss', 'soot', 'oldgold', 'moss', 0.32); w.crystal((0, 0, 0.36), (0.12, 0, 1), 0.56, 0.12, 'g_pink', 'g_red', sides=6); around(5, lambda c, s, k: w.horn([(c * 0.03, s * 0.03, 0.28), (c * 0.14, s * 0.14, 0.36), (c * 0.15, s * 0.15, 0.52)], 0.034, 'moss', 'gold')); [orb(w, z, r, 'g_red', 'g_pink', x) for x, z, r in ((0.2, 0.72, .024), (-0.14, 0.66, .02), (0.17, 0.52, .016))]
 @weapon
-def crypt_blade(w):  # Blade of the crypt keeper: a brown hooked bone blade, a red ringed disc where it leaves the grip
+def crypt_blade(w):  # Crypt Lord's Deft Blade: a brown hooked bone blade, a red ringed disc where it leaves the grip
     P(w, [(-0.06, 0.12, 1), (-0.1, 0.4), (-0.12, 0.7), (-0.02, 0.98), (0.2, 1.22, 1), (0.14, 0.94), (0.12, 0.7), (0.2, 0.56, 1), (0.13, 0.4), (0.09, 0.12, 1)], 4, t=0.036, inset=0.04, col=(0x8a6450, 'm'), edge='bone', inner='bark', inner_w=0.016); w.band(0.12, 0.09, 0.08, 'bonedark', sides=12, axis='y'); [w.ball((0, 0.045 * s, 0.12), (0.055, 0.02, 0.055), 'red', sides=8, top=C('gemred')) for s in (1, -1)]; w.horn([(0, 0, 0.1), (-0.14, 0, 0.08), (-0.17, 0, -0.02)], 0.034, 'bonedark', 'bone'); one(w, 'leather', 'leatherdark', 'bonedark')
 @weapon
 def cobweb_machete(w):  # Cobweb Machete: a short white-steel hatchet of a blade from a dark plated grip, blue inlay
     P(w, [(-0.05, 0.2, 1), (-0.055, 0.5, 1), (-0.13, 0.62, 1), (0.04, 0.84, 1), (0.17, 0.8, 1), (0.1, 0.5), (0.08, 0.2, 1)], 2, t=0.032, inset=0.04, col='steel', edge='white'); w.box((0.015, 0, 0.16), (0.085, 0.045, 0.12), 'bark', 'copper', bev=0.3); lit(w, [(-0.03, 0.12, 1), (0.0, 0.2, 1), (0.04, 0.17, 1), (0.05, 0.25, 1), (0.01, 0.23, 1)], 'g_blue', 0.048); w.spike((0.1, 0, 0.1), (1, 0, 0.3), 0.11, 0.034, 'steel', 'white'); shank(w, 'leather', 'soot', 'dark')
 @weapon
-def web_staff(w):  # Staff of the Web Winding: black iron, crescents and spurs strung with pale web, a cobwebbed foot
+def web_staff(w):  # Life-Staff of the Web Lair: black iron, crescents and spurs strung with pale web, a cobwebbed foot
     shaft(w, 'dark', 1.0, (-0.24, 0.34, 0.6, 0.9), 'grey', 'navy', 'soot', foot=None); H = 1.2; w.ball((0, 0, H - 0.1), (0.07, 0.06, 0.11), 'dark', sides=8, top=C('grey')); two(lambda s, f: (P(w, f([(0.04, H - 0.14, 1), (0.2, H - 0.12), (0.34, H + 0.08), (0.26, H + 0.36, 1), (0.22, H + 0.12), (0.13, H - 0.02), (0.04, H - 0.04, 1)]), 3, t=0.034, inset=0.03, col='grey', edge='ice'), w.horn([(0.03 * s, 0, H - 0.02), (0.1 * s, 0, H + 0.16), (0.04 * s, 0, H + 0.4)], 0.034, 'grey', 'ice'), [w.tube([(0.05 * s, 0, H + 0.02), (x * s, 0, H + z)], 0.007, 'g_white', sides=4) for x, z in ((0.27, 0.0), (0.27, 0.14), (0.25, 0.28))], vein(w, [(0.13 * s, H + 0.0), (0.12 * s, H + 0.09), (0.13 * s, H + 0.17)], 'g_white', 0.0, 0.006)))
     around(3, lambda c, s, k: w.horn([(0, 0, -0.82), (c * 0.14, s * 0.14, -0.88), (c * 0.08, s * 0.08, -1.06)], 0.034, 'grey', 'ice')); orb(w, -0.92, 0.05, 'g_blue', 'g_white')
 @weapon
-def ahnkahet_wand(w):  # Wand of Ahnkahet: a plain steel spike of a wand, green stone claws round a white light
+def ahnkahet_wand(w):  # Wand of Ahn'kahet: a plain steel spike of a wand, green stone claws round a white light
     rod(w, 'dark', 'soot', 'steel', 'grey', 0.4); orb(w, 0.54, 0.065, 'g_white', 'g_white'); w.spike((0, 0, 0.56), (0, 0, 1), 0.32, 0.05, 'steel', 'white'); around(4, lambda c, s, k: w.horn([(c * 0.03, s * 0.03, 0.36), (c * 0.13, s * 0.13, 0.46), (c * 0.1, s * 0.1, 0.64)], 0.036, 'moss', 'g_green'), 0.0)
 @weapon
 def sinister_claws(w):  # Staff of Sinister Claws: a dark red pole, black claws shut on a dark red crystal, smoke-violet
@@ -688,27 +688,27 @@ def titanium_bow(w):  # Titanium Compound Bow: pale steel limbs that end in hook
     p = limb(0.95, 0.36, 0.14); bow(w, p, [0.05, 0.056, 0.05, 0.046, 0.04, 0.036, 0.04, 0.034, 0.02], ['bronze', 'stonelight'], string='steel'); [w.horn([(p[i][0] * s, p[i][1], 0), ((p[i][0] + 0.05) * s, p[i][1] - 0.13, 0), ((p[i][0] + 0.17) * s, p[i][1] - 0.15, 0)], 0.036, 'stonelight', 'white') for s in (1, -1) for i in (4, 7)]; w.box((0, -0.03, 0), (0.09, 0.06, 0.05), 'bronze', 'gold', bev=0.5); w.gem((0, -0.02, 0.055), 0.026, 'gemred', 'gold', back=False); grip(w, 0.045, 'leather', 'soot')
 # ── Drak'Tharon Keep, the Violet Hold ────────────────────────────────────────────────────────────────────────────────
 @weapon
-def skullbow(w):  # Skull crossbow: a great beast's skull for a prow, rib arms
+def skullbow(w):  # Amanitar Skullbow: a great beast's skull for a prow, rib arms
     p = xbow(w, 'bark', 'bonedark', 'bone', wood_edge='bonedark', cols=[C('bonedark'), C('boneold')], half=0.48, sweep=0.16); y = p[0][1]; w.ball((0, y + 0.06, 0.07), (0.11, 0.17, 0.09), 'boneold', sides=9, rings=6, top=C('bone')); w.ball((0, y - 0.12, 0.05), (0.075, 0.12, 0.055), 'boneold', sides=8, top=C('bone')); [w.ball((0.075 * s, y + 0.0, 0.1), 0.03, 'soot', sides=6) for s in (1, -1)]; [w.spike((x, y - q, 0.02), (x, -0.2, -1), 0.08, 0.018, 'bone', 'cloth') for x in (-0.055, 0.055) for q in (0.08, 0.14, 0.2)]
 @weapon
 def tharonja_aegis(w):  # Tharon'ja's Aegis: a long black shell of a shield ribbed in gold, a teal eye at its brow
     o = both([(0, 0.56), (0.18, 0.52), (0.34, 0.36), (0.32, 0.02), (0.36, -0.2), (0.22, -0.44), (0, -0.6)]); on = face(w, o, 'dark', 'black', rim_w=0.08, depth=0.16, rim_edge='gold'); [spine_(w, on, x, 0.2 - abs(x) * 0.4, x * 0.5, -0.5 + abs(x) * 0.5, 0.03, 'dark', 'gold') for x in (-0.27, -0.16, -0.05, 0.05, 0.16, 0.27)]; w.band(0.32, 0.11, 0.05, 'palegold', sides=14, axis='y', y=on(0, 0.32) - 0.02, fat=1.15); w.ball((0, on(0, 0.32) - 0.03, 0.32), (0.09, 0.04, 0.09), 'g_teal', sides=10, top=C('g_blue')); [w.gem((0.2 * s, on(0.2, 0.3) - 0.03, 0.3), 0.03, 'g_teal', 'gold', back=False) for s in (1, -1)]
 @weapon
-def mojo_crusher(w):  # Mojo Crusher: a black pole crowned with a thick burst of blue ice shards
+def mojo_crusher(w):  # Mojo Masked Crusher: a black pole crowned with a thick burst of blue ice shards
     axe_haft(w, 'dark', 0.98, a='soot', b='leatherdark', metal='grey'); H = 1.06; w.ball((0, 0, H), 0.12, 'navy', sides=8, top=C('blue'))
     for off, z, u, L in ((0.0, -0.06, -0.1, 0.26), (0.4, 0.0, 0.5, 0.32), (0.0, 0.05, 1.2, 0.34)): around(6, lambda a, b, k: w.crystal((a * 0.07, b * 0.07, H + z), (a, b, u), L, 0.075, (0x3a6ac0, 'c'), 'g_blue', sides=5), off)
     w.crystal((0, 0, H + 0.06), (0, 0, 1), 0.36, 0.08, (0x3a6ac0, 'c'), 'g_blue', sides=5)
 @weapon
-def stone_gavel(w):  # Stone Gavel: a great block of grey crystal-stone in a bronze collar
+def stone_gavel(w):  # Summoner's Stone Gavel: a great block of grey crystal-stone in a bronze collar
     w.haft(-0.24, 0.6, 0.038, 'bronze'); one(w, 'leather', 'leatherdark', 'bronze'); H = 0.8; w.box((0.1, 0, H), (0.18, 0.15, 0.15), 'stone', 'palestone', bev=0.45); w.box((-0.1, 0, H), (0.07, 0.12, 0.12), 'bronze', 'gold', bev=0.4); w.box((-0.2, 0, H), (0.05, 0.08, 0.08), 'stone', 'palestone', bev=0.5); [w.box((-0.03, 0, H + q), (0.05, 0.165, 0.03), 'bronze', 'gold') for q in (-0.13, 0.13)]; w.band(0.6, 0.055, 0.09, 'bronze')
 @weapon
-def lich_blade(w):  # Blade of the Lich: a pale blue sword bent sharp back on itself like a broken wing
+def lich_blade(w):  # Cursed Lich Blade: a pale blue sword bent sharp back on itself like a broken wing
     P(w, [(-0.045, 0.12, 1), (-0.06, 0.5), (-0.1, 0.84), (-0.02, 1.0), (0.12, 1.1), (0.36, 1.34, 1), (0.3, 1.04), (0.16, 0.86), (0.09, 0.66), (0.07, 0.4), (0.06, 0.12, 1)], 3, t=0.03, inset=0.045, col=(0x9ac0dc, 'm'), edge='white', inner='steel', inner_w=0.014); vein(w, [(0, 0.16), (-0.01, 0.5)], 'g_blue', 0.032, 0.014); hilt(w, 0.07, 0.17, 'gold', 'palegold', 0.09); one(w, 'navy', 'soot', 'gold')
 @weapon
 def jailers_baton(w):  # Jailer's Baton: bright brass knots at both ends of a dark pole, a warm light in each
     twin_staff(w, 'bark', 'brass', 'g_yellow', 'g_white')
 @weapon
-def corroded_pike(w):  # Corroded Pike: a verdigris double hook about a slim spear, gold thorns
+def corroded_pike(w):  # Saliva Corroded Pike: a verdigris double hook about a slim spear, gold thorns
     axe_haft(w, 'bronze', 1.06, a='leatherdark', b='moss', metal='oldgold', low=-0.9); H = 1.12; w.blade([(H - 0.04, .04), (H + 0.16, .07), (H + 0.68, 0)], 'moss', 'palegold', t=0.034); two(lambda s, f: (P(w, f([(0.03, H + 0.1, 1), (0.16, H + 0.12), (0.26, H + 0.3, 1), (0.36, H + 0.06), (0.26, H - 0.2), (0.1, H - 0.36, 1), (0.17, H - 0.14), (0.12, H - 0.02), (0.03, H, 1)]), 3, t=0.034, inset=0.036, col='green', edge='gold'), w.horn([(0.02 * s, 0, H - 0.12), (0.12 * s, 0, H - 0.2), (0.14 * s, 0, H - 0.34)], 0.028, 'gold', 'palegold'))); w.gem((0, -0.045, H + 0.04), 0.036, 'gemgreen', 'gold')
 @weapon
 def riot_shield(w):  # Riot Shield: a tall slab of bound planks and iron straps, squared off
@@ -719,16 +719,16 @@ def the_key(w):  # The Key: an axe like an old jailer's key, a bitted green-grey
 
 # ── Gundrak, the Halls of Stone, the Halls of Lightning, the Oculus ──────────────────────────────────────────────────
 @weapon
-def wildstaff(w):  # Wild staff: dark green iron knots, a white-green light at each end
+def wildstaff(w):  # Witch Doctor's Wildstaff: dark green iron knots, a white-green light at each end
     twin_staff(w, 'moss', 'dark', 'g_green', 'g_white', 1.6)
 @weapon
 def sseratus_wand(w):  # Wand of Sseratus: a horned white beast's skull on a red rod, a crest of violet quills
     rod(w, 'red', 'crimson', 'leather', 'rust', 0.42); w.ball((-0.03, 0, 0.54), (0.1, 0.08, 0.085), 'bone', sides=9, rings=6, top=C('white')); w.ball((-0.15, 0, 0.5), (0.09, 0.055, 0.045), 'bone', sides=7); [w.ball((-0.06, 0.07 * s, 0.56), 0.022, 'g_blue', sides=6) for s in (1, -1)]; [w.horn([(-0.17, 0.04 * s, 0.48), (-0.26, 0.05 * s, 0.5), (-0.28, 0.05 * s, 0.6)], 0.018, 'bone', 'cloth') for s in (1, -1)]; [w.feather((0.0 + 0.02 * k, 0, 0.6 - 0.02 * k), (-0.3 + 0.35 * k, 0, 1), 0.27, 0.05, 'violet', 'g_violet') for k in range(5)]; [w.feather((0.02 * s, 0, 0.34), (0.5 * s, 0, -1), 0.2, 0.034, 'red', 'copper') for s in (1, -1)]
 @weapon
-def drakkari_bow(w):  # Drakkari bow: stepped blocks of grey-gold stone, notched like a temple stair
+def drakkari_bow(w):  # Drakkari Hunting Bow: stepped blocks of grey-gold stone, notched like a temple stair
     p = limb(0.95, 0.38, 0.06); bow(w, p, [0.05, 0.054, 0.05, 0.05, 0.044, 0.044, 0.036, 0.034, 0.02], ['stone', 'oldgold'], squash=0.8, string='ice'); [w.box((p[i][0] * s, p[i][1] - 0.03, 0), (0.06, 0.06, 0.05), c, e, bev=0.2, rot=(0, 0, r * s)) for s in (1, -1) for i, c, e, r in ((2, 'stone', 'palestone', -0.1), (4, 'oldgold', 'palegold', 0.4), (6, 'stone', 'palestone', 0.7))]; [w.spike((p[i][0] * s, p[i][1] - 0.08, 0), (0.6 * s, -1, 0), 0.13, 0.034, 'oldgold', 'palegold') for s in (1, -1) for i in (4, 6)]; w.gem((0, -0.02, 0.05), 0.03, 'g_blue', 'gold', back=False); grip(w, 0.045, 'tealdark', 'soot')
 @weapon
-def fleshshaper(w):  # Fleshshaper: a whole tusk, bronze-bound and tufted at the root, brown at the point
+def fleshshaper(w):  # The Fleshshaper: a whole tusk, bronze-bound and tufted at the root, brown at the point
     q = smooth([(0, 0.06), (-0.03, 0.26), (0.02, 0.5), (0.16, 0.72), (0.28, 0.82)], 3); w.tube([(x, 0, z) for x, z in q], [0.075 * (1 - (i / (len(q) - 1)) ** 1.5) + 0.004 for i in range(len(q))], [C('bone') if i < len(q) * 0.66 else C('copper') for i in range(len(q))], sides=8); [w.band(z, 0.085, 0.03, 'gold', sides=9, at=(x, 0)) for z, x in ((0.08, 0), (0.2, -0.02))]; w.box((-0.01, 0, 0.14), (0.08, 0.075, 0.03), 'tealdark', 'teal', bev=0.4); [w.feather((0.05 * s, 0, 0.04), (s, 0, -0.5), 0.13, 0.034, 'fur', 'tan') for s in (1, -1)]; shank(w, 'leather', 'leatherdark', 'bronze')
 @weapon
 def hammer_grief(w):  # Hammer of Grief: a violet square block, a gold many-pointed star bursting from its face
@@ -737,22 +737,22 @@ def hammer_grief(w):  # Hammer of Grief: a violet square block, a gold many-poin
 def measuring_rod(w):  # Ancient Measuring Rod: a hollow brass tube, ringed, wider at its open end
     w.tube([(0, 0, -0.26), (0, 0, -0.1), (0, 0, 0.3), (0, 0, 0.62), (0, 0, 0.76)], [0.04, 0.042, 0.05, 0.072, 0.09], 'bronze', sides=12); [w.band(z, r, h, c, sides=12) for z, r, h, c in ((-0.24, 0.05, 0.04, 'copper'), (0.14, 0.056, 0.04, 'stonelight'), (0.3, 0.062, 0.05, 'copper'), (0.46, 0.07, 0.04, 'stonelight'), (0.6, 0.082, 0.05, 'copper'), (0.76, 0.1, 0.05, 'orange'))]; w.ball((0, 0, 0.785), (0.07, 0.07, 0.008), 'soot', sides=12); w.wrap(-0.18, 0.08, 0.05, 'leather', 'leatherdark', turns=5)
 @weapon
-def colossal_cleaver(w):  # Colossal cleaver: two vast plain half-moons on a stout lashed pole, a skull between
+def colossal_cleaver(w):  # Colossal Skull-Clad Cleaver: two vast plain half-moons on a stout lashed pole, a skull between
     axe_haft(w, 'wood', 1.24, a='red', b='leather', metal='grey', r=0.046); H = 1.02; [crescent(w, 0.05, H, 0.46, 'steel', 'white', reach=0.5, s=s, neck=0.13) for s in (1, -1)]; w.skull((0, -0.09, H + 0.02), 0.11, 'bone', 'soot'); w.wrap(H - 0.36, H - 0.18, 0.055, 'red', 'crimson', turns=4); w.spike((0, 0, 1.24), (0, 0, 1), 0.2, 0.05, 'grey', 'white')
 @weapon
-def lightning_staff(w):  # Lightning staff of the giants: near-black iron knots at both ends, blue lightning in each
+def lightning_staff(w):  # Lightning Giant Staff: near-black iron knots at both ends, blue lightning in each
     twin_staff(w, 'navy', 'blued', 'g_blue', 'g_white', 1.2)
 @weapon
-def belgaristrasz(w):  # Dagger of Belgaristrasz: the same hooked knife in red-gold, carved, on a crimson grip
+def belgaristrasz(w):  # Lifeblade of Belgaristrasz: the same hooked knife in red-gold, carved, on a crimson grip
     orc_shiv(w, 'copper', 'palegold', 'crimson', 'g_fire')
 @weapon
-def interrogator(w):  # Interrogator: a dark iron cleaver of a sword with a flared, square-cut end
+def interrogator(w):  # The Interrogator: a dark iron cleaver of a sword with a flared, square-cut end
     P(w, [(-0.07, 0.12, 1), (-0.075, 0.86), (-0.13, 1.06), (-0.2, 1.18, 1), (0.02, 1.13), (0.24, 1.2, 1), (0.16, 1.04), (0.09, 0.86), (0.08, 0.12, 1)], 3, t=0.036, inset=0.035, col='dark', edge='steel', inner='black', inner_w=0.016); P(w, both([(0, 0.02, 1), (0.1, 0.03, 1), (0.2, 0.1, 1), (0.14, 0.18, 1), (0.05, 0.16), (0, 0.32, 1)]), 1, t=0.05, inset=0.022, col='violetsteel', edge='grey'); runes(w, (0.44, 0.58, 0.72), 'grey', y=0.04, s=0.03); one(w, 'leatherdark', 'soot', 'violetsteel')
 @weapon
-def cloud_waraxe(w):  # Cloud waraxe: a tall flat fan of dark bronze panels, gold-ribbed, three lobes below
+def cloud_waraxe(w):  # Cloudstrider's Waraxe: a tall flat fan of dark bronze panels, gold-ribbed, three lobes below
     axe_haft(w, 'bronze', 0.86, low=-0.26, a='leatherdark', b='soot', metal='oldgold', r=0.036); H = 0.66; P(w, [(0.03, H + 0.14, 1), (0.14, H + 0.2), (0.22, H + 0.38, 1), (0.38, H + 0.26, 1), (0.38, H - 0.26, 1), (0.22, H - 0.38, 1), (0.14, H - 0.2), (0.03, H - 0.12, 1)], 1, t=0.04, inset=0.04, col='dark', edge='palegold', cut=lambda x, z: x > 0.3); [lit(w, [(0.08, H + a, 1), (0.31, H + b, 1), (0.31, H + b - 0.024, 1), (0.08, H + a - 0.024, 1)], 'gold', 0.038, 'palegold') for a, b in ((0.1, 0.22), (0.012, 0.012), (-0.08, -0.2))]; [w.ball((-0.1, 0, H + z), (0.07, 0.034, 0.055), 'oldgold', sides=8, top=C('palegold')) for z in (0.11, 0, -0.11)]
 @weapon
-def leekas_shield(w):  # Leeka's shield: a black round shell of long ribs under a gold brow, blue between
+def leekas_shield(w):  # Leeka's Shield: a black round shell of long ribs under a gold brow, blue between
     o = both([(0, 0.5), (0.26, 0.44), (0.42, 0.24), (0.42, -0.06), (0.28, -0.36), (0, -0.54)]); on = face(w, o, 'dark', 'tealdark', rim_w=0.07, depth=0.16, rim_edge='grey'); [spine_(w, on, x, 0.24, x * 0.35, -0.46, 0.03, 'dark', 'steel') for x in (-0.36, -0.24, -0.12, 0, 0.12, 0.24, 0.36)]; P(w, both([(0, 0.46, 1), (0.16, 0.52), (0.4, 0.36, 1), (0.4, 0.12, 1), (0.24, 0.22), (0.1, 0.06, 1), (0, 0.16, 1)]), 2, t=0.05, inset=0.03, col='gold', edge='palegold', y=-0.17); [w.gem((0.2 * s, -0.215, 0.32), 0.034, 'g_blue', None, back=False) for s in (1, -1)]
 @weapon
 def dreadlords_blade(w):  # Dreadlord's Blade: a skull for a hilt between two great curving horns, a moss-gold blade, violet thorns
@@ -760,7 +760,7 @@ def dreadlords_blade(w):  # Dreadlord's Blade: a skull for a hilt between two gr
 
 # ── Utgarde Pinnacle, the Culling of Stratholme, the Trial, the Forge, the Pit, the Halls ────────────────────────────
 @weapon
-def lordaeron_crest(w):  # Crest of Lordaeron: a tall orange-gold frame of eight sides, a black field, a long plain boss
+def lordaeron_crest(w):  # Royal Crest of Lordaeron: a tall orange-gold frame of eight sides, a black field, a long plain boss
     o = both([(0, 0.6), (0.2, 0.52), (0.34, 0.36), (0.32, 0), (0.34, -0.36), (0.2, -0.52), (0, -0.6)]); on = face(w, o, 'copper', 'black', rim_w=0.13, depth=0.1, rim_edge='orange'); lay(w, both([(0, 0.4), (0.1, 0.32), (0.13, 0.1), (0.08, -0.26), (0, -0.4)]), on, 'copper', 'gold', t=0.06, inset=0.03, inner='boneold'); [w.spike((0.31 * s, -0.03, z), (s, 0, z * 1.4), 0.12, 0.034, 'copper', 'orange') for s in (1, -1) for z in (0.4, 0.02, -0.4)]; [lay(w, [(0.24 * s, 0.24), (0.27 * s, 0), (0.24 * s, -0.24), (0.19 * s, 0)][::s], on, 'copper', 'orange', t=0.035, inset=0.02) for s in (1, -1)]
 @weapon
 def trophy_bow(w):  # Trophy Gatherer: dark teal wood, a long-jawed beast's skull at the grip, trophies hung on it
@@ -772,7 +772,7 @@ def spectral_kris(w):  # Spectral Kris: silver-violet in waves, a round boss at 
 def peacekeeper(w):  # Peacekeeper Blade: a white saw-edged blade with a violet back plate and teal pins
     P(w, [(-0.07, 0.14, 1), (-0.09, 0.9), (-0.02, 1.32, 1)] + [q for k in range(6) for q in ((0.1, 1.14 - 0.17 * k, 1), (0.15, 1.08 - 0.17 * k, 1))] + [(0.08, 0.14, 1)], 1, t=0.03, inset=0.03, col='steel', edge='white'); P(w, [(-0.1, 0.3, 1), (-0.13, 0.8), (-0.09, 1.06, 1), (-0.03, 0.8), (-0.03, 0.3, 1)], 2, t=0.042, inset=0.025, col='purple', edge='gold'); lit(w, [(0.0, 0.18, 1), (0.02, 0.5, 1), (0.05, 0.5, 1), (0.04, 0.18, 1)], 'g_teal', 0.03); w.box((0, 0, 0.09), (0.13, 0.055, 0.05), 'purple', 'gold', bev=0.4); one(w, 'red', 'crimson', 'violetsteel')
 @weapon
-def battlestar(w):  # Battlestar: a bronze hammer-head like a coiled shell, a bolted round face, green inlay
+def battlestar(w):  # Aledar's Battlestar: a bronze hammer-head like a coiled shell, a bolted round face, green inlay
     w.haft(-0.24, 0.8, 0.036, 'moss'); one(w, 'leather', 'leatherdark', 'bronze'); H = 0.82; w.ball((-0.03, 0, H + 0.02), (0.18, 0.13, 0.17), 'bronze', sides=10, rings=7, top=C('gold')); w.band(H - 0.03, 0.11, 0.1, 'gold', sides=10, at=(0.18, 0), axis='x'); w.band(H - 0.03, 0.09, 0.05, 'palegold', sides=10, at=(0.25, 0), axis='x'); P(w, [(-0.24, H - 0.04, 1), (-0.2, H + 0.18), (0.0, H + 0.27), (0.13, H + 0.2, 1), (0.0, H + 0.19), (-0.12, H + 0.13), (-0.15, H - 0.02, 1)], 3, t=0.06, inset=0.016, col='bone', edge='cloth'); vein(w, [(-0.1, H - 0.06), (-0.04, H + 0.06), (0.03, H - 0.04), (0.07, H + 0.08)], 'moss', 0.13, 0.014)
 @weapon
 def marrowstrike(w):  # Marrowstrike: a long hooked blade of violet and bone, barbed along the back, a hook at the foot
@@ -806,7 +806,7 @@ def rimefang_claw(w):  # Rimefang's Claw: scrolled gold filigree about a segment
 def surgeons_needle(w):  # Surgeon's Needle: a slim jointed white blade between ribs of gold and violet
     w.blade([(0.14, .04), (0.5, .036), (0.7, .046), (0.98, 0)], 'white', 'white', core='palestone', t=0.028); [P(w, both([(0, z, 1), (0.035, z + 0.01), (0.12 - 0.02 * k, z + 0.1, 1), (0.04, z + 0.1), (0, z + 0.15, 1)]), 1, t=0.036, inset=0.018, col='copper', edge='gold') for k, z in enumerate((0.12, 0.27, 0.42))]; [w.gem((0, -0.04, z), 0.02, 'g_violet', None) for z in (0.19, 0.34, 0.49)]; [w.horn([(0.03 * s, 0, 0.08), (0.15 * s, 0, 0.1), (0.13 * s, 0, 0.24)], 0.03, 'purple', 'gold') for s in (1, -1)]; shank(w, 'violet', 'soot', 'copper'); w.spike((0, 0, -0.25), (0, 0, -1), 0.08, 0.03, 'purple', 'gold')
 @weapon
-def citadel_door(w):  # Citadel's door: a blue-grey skull-faced slab, great horns and spikes of ice on it
+def citadel_door(w):  # Splintered Door of the Citadel: a blue-grey skull-faced slab, great horns and spikes of ice on it
     o = both([(0, 0.5), (0.3, 0.52), (0.4, 0.3), (0.36, -0.1), (0.24, -0.44), (0, -0.56)]); on = face(w, o, 'blued', 'stonedark', rim_w=0.1, depth=0.12, rim_edge='ice'); w.skull((0, on(0, 0) - 0.07, 0.0), 0.2, 'ice', 'g_blue'); [w.spike((x, -0.08, z), (x * 1.6, -0.7, z * 1.6), 0.3, 0.055, 'steel', 'white') for x, z in ((0.28, 0.3), (-0.28, 0.3), (0.26, -0.18), (-0.26, -0.18))]; w.spike((0, -0.1, 0.36), (0, -0.7, 0.8), 0.3, 0.055, 'steel', 'white')
 @weapon
 def orca_harpoon(w):  # Orca-Hunter's Harpoon: a brass whaling harpoon, geared and barbed, a crook at the foot
@@ -867,13 +867,13 @@ def titan_disc(w, a0, a1, field, rim, m_edge, hot, n=7, twin=False): # (titans' 
     for b0, b1 in R: w.plate(arc(0, 0, 0.52, b0, b1, 16) + arc(0, 0, 0.32, b1, b0, 12), t=0.04, inset=0.03, col=rim, edge=m_edge, inner='bark', inner_w=0.018, y=-0.07); [w.ball((0.42 * math.cos(q), -0.115, 0.42 * math.sin(q)), 0.03, hot, sides=7) for q in [math.radians(b0 + (b1 - b0) * (k + 0.5) / n) for k in range(n)]]
     w.band(0, 0.13, 0.05, m_edge, sides=14, axis='y', y=-0.1); w.ball((0, -0.12, 0), (0.12, 0.05, 0.12), hot, sides=12, top=C('g_white'))
 @weapon
-def spellshield(w):  # Spellshield: two broken halves of a dark bronze ring, teal rivets, a green light at the middle
+def spellshield(w):  # Pulsing Spellshield: two broken halves of a dark bronze ring, teal rivets, a green light at the middle
     titan_disc(w, -65, 65, 'dark', 'bronze', 'gold', 'g_teal', 4, True)
 @weapon
-def twisted_visage(w):  # Staff of the Twisted Visage: a red-brown ring set with red stones, a red orb in blue mist
+def twisted_visage(w):  # Twisted Visage: a red-brown ring set with red stones, a red orb in blue mist
     titan_ring(w, 'moss', 'copper', 'gold', 'gemred', 'g_red', 'g_blue')
 @weapon
-def nightblade(w):  # Nightblade: gold, square-shouldered, a line of light down its middle, a stone-grey hilt
+def nightblade(w):  # Rune-Etched Nightblade: gold, square-shouldered, a line of light down its middle, a stone-grey hilt
     P(w, both([(0, 0.16, 1), (0.11, 0.18, 1), (0.13, 0.7), (0.15, 0.96, 1), (0, 1.32, 1)]), 2, t=0.036, inset=0.05, col='gold', edge='palegold', inner='oldgold', inner_w=0.022); lit(w, both([(0, 0.2, 1), (0.02, 0.3), (0.018, 0.9), (0, 1.12, 1)]), 'g_yellow', 0.036); w.ball((0, 0, 0.1), (0.13, 0.06, 0.075), 'bonedark', sides=8, top=C('boneold')); [w.spike((0.1 * s, 0, 0.1), (s, 0, 0.8), 0.13, 0.036, 'bonedark', 'boneold') for s in (1, -1)]; one(w, 'leather', 'leatherdark', 'bonedark')
 @weapon
 def stormtip(w):  # Stormtip: violet-blue steel, a stone caught in the middle where the blade narrows, lightning on it
@@ -885,7 +885,7 @@ def claw_staff(w, wood, claw, tip, orb_, foot, lean=0.0): # (four staves share i
 def rapture(w):  # Rapture: green-brown claws, a red orb
     claw_staff(w, 'moss', 'bark', 'gold', 'g_red', 'g_green')
 @weapon
-def algalon_bulwark(w):  # Bulwark of Algalan: a face of bronze in starlight, coils of blue flame for hair
+def algalon_bulwark(w):  # Bulwark of Algalon: a face of bronze in starlight, coils of blue flame for hair
     o = both([(0, 0.54), (0.2, 0.5), (0.36, 0.3), (0.36, -0.04), (0.24, -0.38), (0, -0.56)]); on = face(w, o, 'blued', 'navy', rim_w=0.08, depth=0.1, rim_edge='g_blue'); w.ball((0, -0.1, -0.04), (0.2, 0.1, 0.3), (0xb88a6a, 'c'), sides=12, rings=9, top=C((0xe0b490, 'c'))); [w.gem((0.08 * s, -0.19, 0.03), 0.03, 'g_blue', None, back=False) for s in (1, -1)]; w.spike((0, -0.18, 0.06), (0, -0.25, -1), 0.14, 0.03, (0xd0a080, 'c'), (0xe0b490, 'c')); w.box((0, -0.185, -0.17), (0.06, 0.012, 0.01), 'bark', 'bark'); [w.box((0.08 * s, -0.185, 0.085), (0.05, 0.015, 0.014), 'bark', 'copper', rot=(0, 0.25 * s, 0)) for s in (1, -1)]
     [w.tube([(0.2 * s, -0.1, 0.3), (0.32 * s, -0.09, 0.16), (0.3 * s, -0.09, -0.04), (0.2 * s, -0.12, 0.0), (0.22 * s, -0.13, 0.08)], [0.05, 0.055, 0.05, 0.035, 0.015], 'g_blue', sides=6) for s in (1, -1)]; [w.spike((x, -0.06, 0.42), (x * 1.2, 0, 1), 0.24, 0.05, 'g_blue', 'g_white') for x in (-0.24, -0.1, 0.04, 0.18)]
 @weapon
@@ -895,28 +895,32 @@ def constellus(w):  # Constellus: a titan's maul in little, stepped bronze about
 def dreambinder(w):  # Dreambinder: darker claws, a blue orb in blue mist
     claw_staff(w, 'bark', 'dark', 'copper', 'g_blue', 'g_teal', 0.03)
 @weapon
-def withering_dreams(w):  # Staff of withering dreams: red-brown claws, a green orb
+def withering_dreams(w):  # Spire of Withering Dreams: red-brown claws, a green orb
     claw_staff(w, 'bark', 'copper', 'orange', 'g_green', 'g_green')
 @weapon
 def sirens_cry(w):  # Siren's Cry: squared bronze plates like a stone mask, teal eyes on stalks at both ends
     p = limb(0.95, 0.34, 0.1); bow(w, p, [0.045, 0.05, 0.048, 0.044, 0.04, 0.034, 0.03, 0.024, 0.016], ['bronze', 'bark'], string='g_teal'); w.box((0, -0.06, 0), (0.09, 0.09, 0.05), 'bronze', 'gold', bev=0.5); w.gem((0, -0.06, 0.055), 0.05, 'g_teal', 'gold', back=False)
     for s in (1, -1): [w.box((p[i][0] * s, p[i][1] - 0.01, 0), (0.05, 0.055, 0.045), 'oldgold', 'palegold', bev=0.5, rot=(0, 0, 0.3 * s)) for i in (3, 6)]; w.ball((p[8][0] * s, p[8][1], 0), 0.05, 'bronze', sides=8, top=C('gold')); w.ball((p[8][0] * s, p[8][1], 0.03), 0.034, 'g_teal', sides=7); [w.spike((p[i][0] * s, p[i][1] - 0.04, 0), (0.3 * s, -1, 0), 0.12, 0.028, 'tealdark', 'g_teal') for i in (3, 6)]
+def titan_mace(w, col, edge, rim, stone, hot): # (two maces share it in WoW: a squared plate of titan's bronze with horned corners, toothed rings about a green stone, teal light at its edges)
+    w.haft(-0.24, 0.62, 0.036, 'dark'); one(w, 'purple', 'soot', 'bronze'); H = 0.84; P(w, both([(0, H - 0.2, 1), (0.13, H - 0.22, 1), (0.24, H - 0.15, 1), (0.2, H), (0.27, H + 0.2, 1), (0.13, H + 0.19), (0, H + 0.24, 1)]), 2, t=0.1, inset=0.04, col=col, edge=edge)
+    for s in (1, -1): w.band(H, 0.12, 0.035, rim, sides=14, axis='y', y=0.11 * s, fat=1.12); [w.box((0.15 * math.cos(a), 0.11 * s, H + 0.15 * math.sin(a)), (0.018, 0.02, 0.012), 'bark', 'copper', rot=(0, -a, 0)) for a in [k * math.pi / 6 for k in range(12)]]; w.ball((0, 0.125 * s, H), (0.07, 0.035, 0.07), stone, sides=10, top=C(hot)); [w.ball((x, 0.1 * s, H + z), 0.02, 'g_teal', sides=6) for x, z in ((0.17, -0.12), (-0.17, -0.12))]
+    [w.crystal((0.2 * s, 0, H + z), (s, 0, z * 2), 0.11, 0.03, 'g_teal', 'g_white') for s in (1, -1) for z in (-0.08, 0.1)]; w.band(0.62, 0.05, 0.08, rim)
 @weapon
-def stonerender(w):  # Stonerender: a dark bronze gear of a mace, a green light within its rings
-    w.haft(-0.24, 0.6, 0.036, 'dark'); one(w, 'leather', 'leatherdark', 'bronze'); H = 0.82; w.band(H, 0.17, 0.2, 'bronze', sides=12, axis='y', fat=1.08); around(8, lambda c, s, k: w.box((c * 0.2, 0, H + s * 0.2), (0.045, 0.09, 0.045), 'bark', 'copper', bev=0.3, rot=(0, -k * math.pi / 4, 0)), 0.0); [(w.band(H, 0.1, 0.04, 'gold', sides=12, axis='y', y=0.11 * s), w.ball((0, 0.12 * s, H), (0.075, 0.03, 0.075), 'g_green', sides=10, top=C('g_teal'))) for s in (1, -1)]
+def stonerender(w):  # Stonerender: the titans' squared mace in dark, coppery bronze, a paler light
+    titan_mace(w, 'bark', 'copper', 'bronze', 'tealdark', 'g_teal')
 @weapon
-def lifebinder(w):  # Lifebinder: pale brown claws, an orange orb
+def lifebinder(w):  # The Lifebinder: pale brown claws, an orange orb
     claw_staff(w, 'wood', 'leather', 'palegold', 'g_fire', 'g_green')
 def sun_staff(w, wood, orb_, hot, foot): # (two staves share it in WoW: a toothed golden sun round an orb)
     shaft(w, wood, 0.98, (-0.24, 0.34, 0.62, 0.84), 'gold', 'leather', 'leatherdark', foot=None); H = 1.22; ring_(w, H, 0.17, 0.045, 'gold', n=16); [w.spike((0.2 * math.cos(a), 0, H + 0.2 * math.sin(a)), (math.cos(a), 0, math.sin(a)), 0.2 if k % 2 == 0 else 0.1, 0.05, 'oldgold', 'palegold', sides=4) for k, a in [(k, math.pi / 2 + k * math.pi / 4) for k in range(8)]]; orb(w, H, 0.12, orb_, hot); w.band(-0.84, 0.07, 0.08, 'gold'); orb(w, -0.92, 0.055, foot, 'g_white')
 @weapon
-def unraveling(w):  # Staff of the unraveling: a golden toothed sun about a blazing blue orb
+def unraveling(w):  # Unraveling Reach: a golden toothed sun about a blazing blue orb
     sun_staff(w, 'blued', 'g_blue', 'g_white', 'g_blue')
 @weapon
 def vulmir(w):  # Vulmir, the Northern Tempest: a blue-grey hammer banded like a column, a red light in its socket
     w.haft(-0.24, 0.8, 0.036, 'blued'); one(w, 'navy', 'soot', 'steel'); H = 0.82; [w.band(H, r, h, c, sides=10, at=(x, 0), axis='x', fat=1.12) for x, r, h, c in ((0, .1, .3, 'blued'), (-0.13, .13, .05, 'steel'), (-0.2, .1, .08, 'blued'), (0.13, .13, .05, 'steel'), (0.21, .16, .1, 'blued'), (0.28, .13, .05, 'steel'))]; w.box((0, 0, H), (0.07, 0.11, 0.13), 'steel', 'ice', bev=0.4); [orb(w, H, 0.055, 'g_red', 'g_fire', y=0.11 * s) for s in (1, -1)]; [w.spike((-0.24, 0, H), (-1, 0, 0), 0.13, 0.055, 'steel', 'ice')]; w.crystal((0, 0, H + 0.12), (0, 0, 1), 0.14, 0.04, 'g_blue', 'g_white')
 @weapon
-def northern_barrier(w):  # The Northern Barrier: a riveted dark ring, frost creeping out of the stone inside it
+def northern_barrier(w):  # Northern Barrier: a riveted dark ring, frost creeping out of the stone inside it
     titan_disc(w, 0, 345, 'stonedark', 'bronze', 'steel', 'g_blue', 12); [w.crystal((0.1 * math.cos(a), -0.1, 0.1 * math.sin(a)), (math.cos(a), -0.4, math.sin(a)), 0.2, 0.034, 'g_blue', 'g_white', sides=4) for a in (0.3, 1.2, 2.3, 3.5, 4.4, 5.5)]
 @weapon
 def endless_winter(w):  # Staff of Endless Winter: the golden sun again on green bronze, a rust-red orb
@@ -947,16 +951,16 @@ def touch_madness(w):  # Touch of Madness: two plain grey half-moons cut with a 
     axe_haft(w, 'dark', 0.84, low=-0.26, a='tealdark', b='soot', metal='steel', r=0.036); H = 0.66; [crescent(w, 0.09, H, 0.32, 'grey', 'steel', reach=0.3, s=s, neck=0.12) for s in (1, -1)]; [vein(w, [(0.24 * s, H + 0.2), (0.28 * s, H), (0.24 * s, H - 0.2)], 'g_teal', 0.034, 0.009) for s in (1, -1)]; w.band(H, 0.085, 0.13, 'bark', sides=10, axis='y'); [w.ball((0, 0.07 * s, H), (0.05, 0.025, 0.05), 'g_teal', sides=8) for s in (1, -1)]; [w.box((0.08 * s, 0, H), (0.04, 0.05, 0.1), 'copper', 'gold', bev=0.4) for s in (1, -1)]; [w.tube([(0, 0.05, H + 0.1), (0.1 * s, 0.05, H + 0.24), (0.04 * s, 0.05, H + 0.32)], 0.012, 'tealdark', sides=5) for s in (1, -1)]
 # ── The Trial of the Crusader ────────────────────────────────────────────────────────────────────────────────────────
 @weapon
-def unbroken_covenant(w):  # Blade of the unbroken covenant: a pale blue disc with a golden hand on it, a blade of squared steel links
+def unbroken_covenant(w):  # Blade of the Unbroken Covenant: a pale blue disc with a golden hand on it, a blade of squared steel links
     [P(w, both([(0, z, 1), (0.11, z + 0.02, 1), (0.13, z + 0.16, 1), (0.07, z + 0.22, 1), (0, z + 0.2, 1)]), 1, t=0.032, inset=0.03, col='steel', edge='palegold') for z in (0.28, 0.5, 0.72)]; P(w, both([(0, 0.94, 1), (0.11, 0.96, 1), (0.1, 1.1), (0, 1.36, 1)]), 2, t=0.032, inset=0.034, col='steel', edge='white'); w.haft(0.2, 1.0, 0.024, 'blued'); w.band(0.14, 0.12, 0.07, 'ice', sides=14, axis='y', fat=1.1); [w.ball((0, 0.04 * s, 0.14), (0.1, 0.012, 0.1), 'blue', sides=12) for s in (1, -1)]; [w.box((x, y, 0.17 - abs(x + 0.005)), (0.011, 0.012, 0.045), 'gold', 'palegold') for x in (-0.045, -0.015, 0.015, 0.045) for y in (-0.055, 0.055)]; [w.box((0, y, 0.1), (0.045, 0.012, 0.03), 'gold', 'palegold') for y in (-0.055, 0.055)]; one(w, 'navy', 'blue', 'gold')
 @weapon
-def tears_vanquished(w):  # Tears of the Vanquished: a flame-shaped trident of dull gold and bone
+def tears_vanquished(w):  # Hellion Glaive: a flame-shaped trident of dull gold and bone
     axe_haft(w, 'bark', 1.04, a='leather', b='leatherdark', metal='copper', low=-0.9); H = 1.06; w.blade([(H, .05), (H + 0.2, .08), (H + 0.76, 0)], 'copper', 'palegold', t=0.036); [w.horn([(0.03 * s, 0, H + 0.04), (0.22 * s, 0, H + 0.08), (0.2 * s, 0, H + 0.32), (0.34 * s, 0, H + 0.52)], 0.06, 'copper', 'bone', n=5) for s in (1, -1)]; [w.horn([(0.03 * s, 0, H), (0.15 * s, 0, H - 0.08), (0.14 * s, 0, H - 0.24)], 0.04, 'rust', 'bone') for s in (1, -1)]; w.ball((0, 0, H + 0.03), (0.08, 0.07, 0.09), 'copper', sides=8, top=C('gold')); w.gem((0, -0.07, H + 0.04), 0.034, 'g_fire', 'gold')
 @weapon
 def orcish_deathblade(w):  # Orcish Deathblade: a long red blade fretted with black, a bone lip down its back
     P(w, [(-0.06, 0.1, 1), (-0.08, 0.4), (-0.12, 0.62, 1), (-0.05, 0.7), (-0.02, 1.0, 1), (0.09, 0.8), (0.1, 0.44), (0.06, 0.1, 1)], 3, t=0.032, inset=0.04, col='redmetal', edge='boneold', inner='crimson', inner_w=0.014); vein(w, [(0.0, 0.2), (0.03, 0.32), (-0.03, 0.44), (0.03, 0.56), (-0.01, 0.7)], 'soot', 0.032, 0.012); w.gem((0, -0.04, 0.07), 0.034, 'g_red', 'dark'); hilt(w, 0.05, 0.13, 'dark', 'boneold', 0.07); shank(w, 'crimson', 'soot', 'dark')
 @weapon
-def lionhead(w):  # The Lion's Maw: a gold lion's head breathing out a blue rune-cut blade
+def lionhead(w):  # Lionhead Slasher: a gold lion's head breathing out a blue rune-cut blade
     axe_haft(w, 'blue', 0.86, low=-0.26, a='navy', b='soot', metal='gold', r=0.036); H = 0.68; P(w, [(0.08, H + 0.1, 1), (0.2, H + 0.14), (0.34, H + 0.34, 1), (0.38, H), (0.34, H - 0.34, 1), (0.2, H - 0.16), (0.08, H - 0.1, 1)], 3, t=0.04, inset=0.05, col='blue', edge='ice', cut=lambda x, z: x > 0.26); [w.ball((0.27 + 0.02 * (k % 2), y, H + 0.18 - 0.09 * k), 0.013, 'gold', sides=5) for k in range(5) for y in (-0.042, 0.042)]; w.ball((0.0, 0, H), (0.11, 0.11, 0.14), 'gold', sides=10, rings=7, top=C('palegold')); w.ball((0.12, 0, H - 0.03), (0.08, 0.075, 0.07), 'palegold', sides=8); [w.ball((0.1, 0.075 * s, H + 0.05), 0.017, 'g_blue', sides=6) for s in (1, -1)]; [w.horn([(-0.03, 0.04 * math.sin(a), H + 0.09 * math.cos(a)), (-0.14, 0.06 * math.sin(a), H + 0.17 * math.cos(a)), (-0.23, 0.05 * math.sin(a), H + 0.15 * math.cos(a) - 0.04)], 0.04, 'gold', 'oldgold') for a in (0, 0.9, 1.9, 2.9, 4.0, 5.2)]
 @weapon
 def deathshead_bow(w):  # Death's Head Crossbow: brown iron, a skull with ember eyes, claws at the ends of its arms
@@ -968,7 +972,7 @@ def justicebringer(w):  # Justicebringer: blue steel half-moons rimmed in light,
 def bastion_purity(w):  # Bastion of Purity: a tall gold-orange shield of blue-studded scrolls, points left and right
     o = both([(0, 0.56), (0.18, 0.5), (0.3, 0.3), (0.28, 0.12), (0.46, 0.0), (0.28, -0.14), (0.26, -0.4), (0, -0.6)]); on = face(w, o, 'copper', 'blue', rim_w=0.1, depth=0.1, rim_edge='gold'); P(w, both([(0, 0.44, 1), (0.13, 0.34), (0.16, 0.0), (0.12, -0.32), (0, -0.46, 1)]), 2, t=0.03, inset=0.03, col='orange', edge='gold', inner='copper', inner_w=0.016, y=-0.12); [w.gem((0, -0.155, z), r, 'gemblue', 'palegold', back=False) for z, r in ((0.24, .036), (0, .06), (-0.24, .036))]; [w.gem((x * s, on(x, z) - 0.02, z), 0.026, 'gemblue', 'gold', back=False) for s in (1, -1) for x, z in ((0.2, 0.3), (0.33, 0.0), (0.2, -0.3))]; w.band(0, 0.1, 0.025, 'palegold', sides=14, axis='y', y=-0.155, fat=1.12)
 @weapon
-def icefall(w):  # Icefall Dagger: a gold-hafted wing of a guard, violet stones, a blade of blue and gold
+def icefall(w):  # Icefall Blade: a gold-hafted wing of a guard, violet stones, a blade of blue and gold
     P(w, [(-0.06, 0.1, 1), (-0.07, 0.5), (0.02, 0.94, 1), (0.1, 0.62), (0.08, 0.1, 1)], 3, t=0.032, inset=0.045, col='steel', edge='palegold', inner='blue', inner_w=0.018); P(w, both([(0, 0.02, 1), (0.08, 0.02), (0.17, 0.16), (0.14, 0.36, 1), (0.08, 0.2), (0, 0.26, 1)]), 2, t=0.045, inset=0.026, col='gold', edge='palegold'); [w.gem((x, -0.05, z), 0.02, 'gemblue' if x else 'g_violet', None) for x, z in ((-0.1, 0.16), (0, 0.13), (0.1, 0.16))]; shank(w, 'blue', 'navy', 'gold')
 @weapon
 def reckoning(w):  # Reckoning: a blade of two broad golden bars, a sun-face between them, pale light around it
@@ -996,7 +1000,7 @@ def ice(w, at, d, L, r): w.crystal(at, d, L, r, (0x6ab4d8, 'c'), 'g_white', side
 def misery_end(w):  # Misery's End: a cut block of white light on a gold-ringed collar, a dark blue haft
     w.haft(-0.24, 0.78, 0.036, 'navy'); one(w, 'leatherdark', 'soot', 'gold'); H = 0.8; w.band(H, 0.1, 0.2, 'gold', sides=8, axis='x', at=(-0.06, 0)); [w.band(H, 0.125, 0.04, 'oldgold', sides=8, at=(x, 0), axis='x') for x in (-0.14, -0.05)]; w.band(H, 0.16, 0.16, 'steel', sides=8, at=(0.1, 0), axis='x', fat=1.12); w.band(H, 0.12, 0.08, 'g_white', sides=8, at=(0.21, 0), axis='x', fat=1.1); w.spike((-0.16, 0, H), (-1, 0, 0), 0.12, 0.08, 'gold', 'palegold', sides=6)
 @weapon
-def bone_splitter(w):  # Bone splitter: a ragged fan of blued iron spikes, blue light at the root, lit along its edge
+def bone_splitter(w):  # Bone Warden's Splitter: a ragged fan of blued iron spikes, blue light at the root, lit along its edge
     axe_haft(w, 'blued', 0.84, low=-0.26, a='violet', b='soot', metal='steel', r=0.036); H = 0.66; P(w, [(0.03, H + 0.1, 1), (0.12, H + 0.16, 1), (0.16, H + 0.42, 1), (0.21, H + 0.2, 1), (0.36, H + 0.34, 1), (0.28, H + 0.1, 1), (0.42, H + 0.08, 1), (0.28, H - 0.05, 1), (0.4, H - 0.2, 1), (0.21, H - 0.15, 1), (0.2, H - 0.36, 1), (0.1, H - 0.14, 1), (0.03, H - 0.1, 1)], 1, t=0.044, inset=0.034, col='blued', edge='palegold'); [orb(w, H, 0.06, 'g_blue', 'g_white', 0.1, y) for y in (-0.04, 0.04)]; [w.horn([(-0.03, 0, H + 0.06 * s), (-0.16, 0, H + 0.12 * s), (-0.2, 0, H + 0.26 * s)], 0.045, 'blued', 'steel') for s in (1, -1)]
 @weapon
 def bryntroll(w):  # Bryntroll, the Bone Arbiter: a whole ribcage of bone for a blade, teal cold pouring through it
@@ -1047,12 +1051,12 @@ def gutbuster(w):  # Gutbuster: a dark iron ball of copper-tipped spikes, blue l
     for x, y, z in [(a, b * G, 0) for a in (1, -1) for b in (1, -1)] + [(0, a, b * G) for a in (1, -1) for b in (1, -1)] + [(b * G, 0, a) for a in (1, -1) for b in (1, -1)]: d = V((x, y, z)).normalized(); w.spike(tuple(d * 0.15 + V((0, 0, H))), tuple(d), 0.13, 0.05, 'copper', 'palestone', sides=5)
     [w.ball((0.165 * math.cos(a) * math.cos(b), 0.165 * math.sin(a) * math.cos(b), H + 0.165 * math.sin(b)), 0.036, 'g_blue', sides=6) for a, b in ((-1.57, 0), (1.57, 0), (-1.0, 0.7), (-2.1, -0.7), (1.0, -0.7), (2.1, 0.7), (0, 0), (3.14, 0))]; w.skull((0, -0.05, 0.6), 0.07, 'gold', 'soot')
 @weapon
-def distant_land(w):  # Staff of the distant land: the same toothed jaw in blue ice, a blue orb
+def distant_land(w):  # Distant Land: the same toothed jaw in blue ice, a blue orb
     eye_staff(w, 'bark', 'blued', 'ice', 'g_blue', 'g_white')
 def frost_fork(w, col, edge, mid, core, metal): # (two daggers share it in WoW: a hooded blue blade, forked, white horns out at its sides)
     P(w, both([(0, 0.62, 1), (0.03, 0.98, 1), (0.1, 0.8), (0.07, 0.56), (0.1, 0.36), (0.07, 0.1, 1), (0, 0.1, 1)]), 3, t=0.036, inset=0.032, col=col, edge=edge, inner=mid, inner_w=0.012); [w.horn([(0.05 * s, 0, 0.2), (0.17 * s, 0, 0.28), (0.24 * s, 0, 0.48)], 0.036, metal, 'white') for s in (1, -1)]; [w.horn([(0.04 * s, 0, 0.1), (0.14 * s, 0, 0.08), (0.19 * s, 0, -0.04)], 0.03, metal, 'white') for s in (1, -1)]; [orb(w, 0.3, 0.04, core, 'g_white', y=0.036 * s) for s in (1, -1)]; vein(w, [(0, 0.38), (0.0, 0.58)], core, 0.038, 0.014); shank(w, 'navy', 'soot', metal)
 @weapon
-def scalpel(w):  # Scalpel: deep blue, silver horns
+def scalpel(w):  # Flesh-Carving Scalpel: deep blue, silver horns
     frost_fork(w, 'navy', 'g_blue', 'blue', 'g_blue', 'steel')
 @weapon
 def rigormortis(w):  # Rigormortis: two hooked grey blades one above the other on a black spine, a blue light in each
@@ -1061,7 +1065,7 @@ def frost_spear(w, blade, edge, core, metal, sash): # (two polearms share it in 
     axe_haft(w, 'dark', 1.02, a='navy', b='soot', metal=metal, low=-0.86); H = 1.02; P(w, both([(0, H - 0.06, 1), (0.09, H), (0.26, H - 0.06, 1), (0.2, H + 0.16), (0.27, H + 0.36, 1), (0.13, H + 0.34), (0.1, H + 0.56), (0, H + 0.84, 1)]), 2, t=0.036, inset=0.045, col=blade, edge=edge, inner='blued', inner_w=0.016); [orb(w, H + 0.14, 0.07, core, 'g_white', y=0.03 * s) for s in (1, -1)]; [w.spike((0.02 * s, 0, -0.84), (0.6 * s, 0, -1), 0.24, 0.04, metal, edge) for s in (1, -1)]; w.spike((0, 0, -0.86), (0, 0, -1), 0.26, 0.04, core, 'g_white')
     if sash: [w.feather((0.05 * s, 0, H - 0.08), (0.3 * s, 0, -1), 0.27, 0.036, sash, 'violet') for s in (1, -1)]
 @weapon
-def greatspear(w):  # Icecrown greatspear: pale steel with a violet light, violet ribbons
+def greatspear(w):  # Hersir's Greatspear: pale steel with a violet light, violet ribbons
     frost_spear(w, 'steel', 'white', 'g_violet', 'steel', 'purple')
 @weapon
 def soulbreaker(w):  # Soulbreaker: a crescent-shouldered blade of blue scales, fraying at the root, amber along its edge
@@ -1076,14 +1080,14 @@ def oxheart(w):  # Oxheart: an ox's horned skull in blue and copper steel for a 
     axe_haft(w, 'blued', 0.98, a='leather', b='leatherdark', metal='steel'); H = 1.14; w.skull((0, -0.03, H), 0.2, 'steel', 'g_blue'); w.box((0, 0.06, H), (0.14, 0.1, 0.18), 'blued', 'ice', bev=0.5); [w.horn([(0.11 * s, 0, H + 0.08), (0.32 * s, 0, H + 0.1), (0.38 * s, 0, H + 0.34)], 0.065, 'copper', 'palegold', n=5) for s in (1, -1)]; [w.horn([(0.1 * s, 0, H - 0.06), (0.24 * s, 0, H - 0.1), (0.28 * s, 0, H + 0.02)], 0.045, 'blued', 'ice') for s in (1, -1)]; [w.spike((x, 0, H + 0.15), (x * 2, 0, 1), L, 0.045, 'blued', 'g_blue') for x, L in ((-0.08, 0.22), (0, 0.34), (0.08, 0.22))]
 @weapon
 def nightmare_ender(w):  # Nightmare Ender: the same hatted skull in orange horn, teal claws and a chain
-    hag_wand(w, 'copper', 'tan', 'orange', 'g_teal', 'g_teal'); [w.band(z, 0.034, 0.02, 'copper', sides=6, at=(0.07 + 0.012 * (k % 2), 0)) for k, z in enumerate((0.3, 0.24, 0.18))]; w.crystal((0.07, 0, 0.14), (0, 0, -1), 0.12, 0.026, 'g_teal', 'g_white')
+    hag_wand(w, 'copper', 'tan', 'orange', 'g_teal', 'g_teal'); w.tube([(0.1, 0, 0.65), (0.14, 0, 0.45), (0.1, 0, 0.2)], 0.01, 'copper', sides=5); w.crystal((0.1, 0, 0.2), (0, 0, -1), 0.12, 0.026, 'g_teal', 'g_white')
 def aether(w, wood, metal, edge, core, foot): # (two staves share it in WoW: one great hooked spearhead of scaled steel, a light in its bend)
     shaft(w, wood, 0.96, (-0.5, -0.24, 0.34, 0.6, 0.84), metal, 'navy', 'soot', foot=None); H = 1.0; P(w, [(-0.03, H - 0.06, 1), (-0.16, H + 0.12), (-0.12, H + 0.36), (0.08, H + 0.7, 1), (0.1, H + 0.42), (0.02, H + 0.26), (0.06, H + 0.1), (0.24, H + 0.04, 1), (0.12, H - 0.04), (0.04, H - 0.08, 1)], 4, t=0.05, inset=0.04, col=metal, edge=edge); orb(w, H + 0.15, 0.075, core, 'g_white', 0.12); [w.spike((-0.14, 0, H + z), (-1, 0, 0.5), 0.13, 0.03, metal, edge) for z in (0.1, 0.24, 0.38)]; w.spike((0, 0, -0.84), (0, 0, -1), 0.24, 0.055, metal, edge); orb(w, -0.82, 0.055, core, 'g_white')
 @weapon
-def aether_staff(w):  # Aether staff: deep blue scales, gold at the edge, blue light
+def aether_staff(w):  # Sister Svalna's Aether Staff: deep blue scales, gold at the edge, blue light
     aether(w, 'navy', 'blue', 'palegold', 'g_blue', 'g_blue')
 @weapon
-def blue_pavise(w):  # Pale pavise: a slate slab, a swirl of pale ice turning about a lit boss
+def blue_pavise(w):  # Lost Pavise of the Blue Flight: a slate slab, a swirl of pale ice turning about a lit boss
     o = both([(0, 0.54), (0.26, 0.5), (0.38, 0.28), (0.36, -0.2), (0.22, -0.48), (0, -0.56)]); on = face(w, o, 'blued', 'stonedark', rim_w=0.09, depth=0.09, rim_edge='steel'); [P(w, [(r * math.cos(a0 + t), r * math.sin(a0 + t), f) for r, t, f in ((0.08, 0.0, 1), (0.2, 0.3, 0), (0.34, 0.9, 0), (0.44, 1.5, 1), (0.28, 1.2, 0), (0.12, 1.0, 1))], 3, t=0.034, inset=0.03, col='ice', edge='white', y=-0.12) for a0 in (0.4, 2.5, 4.6)]; w.ball((0, -0.14, 0), (0.12, 0.06, 0.12), 'g_blue', sides=12, top=C('g_white'))
 @weapon
 def bloodsipper(w):  # Bloodsipper: the forked blue blade again in black and pale teal
@@ -1095,7 +1099,7 @@ def glacial_wall(w):  # Icecrown Glacial Wall: a brown-black slab roofed with sp
 def dying_light(w):  # Dying Light: the hooked spearhead in rust and red leather, an ember light
     aether(w, 'bark', 'rust', 'steel', 'g_fire', 'g_fire')
 @weapon
-def blade_agony(w):  # Blade of agony: a broad dark blade outlined in burning rose, a face in its crosspiece
+def blade_agony(w):  # Bloodsurge, Kel'Thuzad's Blade of Agony: a broad dark blade outlined in burning rose, a face in its crosspiece
     P(w, [(-0.08, 0.16, 1), (-0.11, 0.6), (-0.15, 0.96, 1), (0.02, 1.36, 1), (0.15, 1.1), (0.12, 0.6), (0.09, 0.16, 1)], 3, t=0.036, inset=0.05, col='dark', edge=(0xf0709a, 'g'), inner='tealdark', inner_w=0.014); vein(w, [(0, 0.26), (0.02, 0.6), (0.0, 1.04)], 'g_pink', 0.038, 0.014); w.skull((0, -0.03, 0.12), 0.075, 'boneold', 'g_green'); hilt(w, 0.09, 0.21, 'moss', 'g_green', 0.12, 0.045); one(w, 'leather', 'moss', 'moss')
 @weapon
 def falinrush(w):  # Fal'inrush, Defender of Quel'thalas: a snarling grey-red dragon's head for a prow, embers in its throat
@@ -1118,3 +1122,10 @@ def archus(w):  # Archus, Greatstaff of Antonidas: a blue-black hunched dragon o
 @weapon
 def heavens_fall(w):  # Heaven's Fall, Kryss of a Thousand Lies: a fraying blue-violet back, one clean pale curved edge
     P(w, [(-0.05, 0.1, 1), (-0.14, 0.2, 1), (-0.08, 0.28), (-0.15, 0.4, 1), (-0.08, 0.46), (-0.12, 0.6, 1), (-0.03, 0.64), (0.02, 0.78, 1), (0.05, 0.3), (0.05, 0.1, 1)], 1, t=0.042, inset=0.035, col='violetsteel', edge='g_blue', inner='blued', inner_w=0.012); P(w, [(0.02, 0.24, 1), (0.03, 0.6), (0.08, 0.98, 1), (0.17, 0.74), (0.19, 0.46), (0.13, 0.2, 1), (0.09, 0.28, 1)], 3, t=0.03, inset=0.04, col='steel', edge='white'); [lit(w, [(x, z, 1), (x + 0.025, z + 0.05, 1), (x + 0.045, z, 1), (x + 0.02, z - 0.03, 1)], 'g_blue', 0.042) for x, z in ((-0.05, 0.2), (-0.05, 0.36), (-0.04, 0.52))]; hilt(w, 0.06, 0.13, 'violetsteel', 'g_blue', -0.06); shank(w, 'violet', 'soot', 'violetsteel')
+@weapon
+def soul_cleaver(w):  # Soul Cleaver: one great pale curved blade with a lip bitten out of it, a gold-scrolled neck, a red stone at the top, a dark scaled haft
+    axe_haft(w, 'dark', 1.24, a='tealdark', b='purple', metal='gold'); H = 1.0; P(w, [(0.05, H + 0.2, 1), (0.2, H + 0.24), (0.52, H + 0.42, 1), (0.5, H + 0.2), (0.42, H + 0.12, 1), (0.52, H - 0.04), (0.42, H - 0.36), (0.14, H - 0.6, 1), (0.2, H - 0.34), (0.16, H - 0.14), (0.05, H - 0.08, 1)], 4, t=0.036, inset=0.06, col='steel', edge='white', cut=lambda x, z: x > 0.3)
+    P(w, [(-0.08, H + 0.3, 1), (0.08, H + 0.3, 1), (0.2, H + 0.2), (0.26, H + 0.06), (0.14, H - 0.02), (0.08, H - 0.2, 1), (-0.08, H - 0.2, 1)], 2, t=0.06, inset=0.03, col='oldgold', edge='palegold', inner='bark', inner_w=0.016); w.gem((0, -0.075, H + 0.2), 0.05, 'g_red', 'gold'); w.spike((0, 0, H + 0.28), (0, 0, 1), 0.18, 0.06, 'gold', 'palegold'); [w.spike((-0.06, 0, H + 0.22 - 0.12 * k), (-1, 0, 0.5), 0.15, 0.04, 'tealdark', 'g_green') for k in range(4)]; w.wrap(0.5, 0.76, 0.052, 'tealdark', 'purple', turns=5)
+@weapon
+def pulse_baton(w):  # Pulse Baton: the titans' squared mace in bright bronze and gold
+    titan_mace(w, 'bronze', 'gold', 'gold', 'gemgreen', 'g_green')
