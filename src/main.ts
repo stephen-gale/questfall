@@ -38,7 +38,7 @@ import { itemIcon as iconOf, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
 import { CREST_AUTHORS } from './ui/crests';
 import { crest, repCard, repRows, standingName } from './ui/reputation';
-import { EXALTED, REPS, STANDINGS, repAt, repsOf, standingWith, titleOf, type RepId } from './engine/reputation';
+import { EXALTED, REPS, STANDINGS, repAt, repsOf, standingWith, type RepId } from './engine/reputation';
 import { sideOf } from './engine/sides';
 import { BuildingPortrait, Face, Faces, Portrait, TargetFace } from './ui/portrait';
 import { GearIcons } from './ui/gearIcons';
@@ -1635,21 +1635,18 @@ async function start() {
     $('colclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => characterScreen(from));
   };
-  /** Reputation (Character → Reputation, while REPUTATION.on): those met, then those not, each with its bar; tap one for what earns
-   *  it and what's next, or, Exalted, its title. */
+  /** Reputation (Character → Reputation, while REPUTATION.on): those met, then those not, each with its bar; tap one for what earns it. */
   let repsNotMet = false;
-  const reputationScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
+  const reputationScreen = (from: 'home' | 'pause' = charFrom) => {
     statsBtn.classList.add('hidden');
     const r = recentNow(), side = mySide(), met = repRows(r, side, true), not = repRows(r, side, false);
     show(`<button id="repclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Reputation</h1>
       ${met.n ? `<div class="reps">${met.html}</div>` : ''}
       ${not.n ? `<details class="own" id="repnot"${repsNotMet || !met.n ? ' open' : ''}><summary><b>Not yet met</b><span>${not.n}</span></summary><div class="reps">${not.html}</div></details>` : ''}
-      <button id="back">Back</button>`, true, refresh);
+      <button id="back">Back</button>`, true);
     $('repnot')?.addEventListener('toggle', e => { repsNotMet = (e.target as HTMLDetailsElement).open; });
     overlay.querySelectorAll<HTMLElement>('[data-rep]').forEach(el => el.addEventListener('click', () => {
-      const id = el.dataset.rep as RepId, on = profile.title === id, box = tip(el, repCard(r, id, side, on));
-      sfx.pick();
-      box.querySelector('.cgo')?.addEventListener('click', () => { if (on) delete profile.title; else profile.title = id; saveProfile(profile); sfx.equip(); reputationScreen(from, true); });
+      tip(el, repCard(r, el.dataset.rep as RepId, side)); sfx.pick();
     }));
     $('repclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => characterScreen(from));
@@ -1658,7 +1655,7 @@ async function start() {
   let standingsDue = 0;
   const newStanding = (id: RepId, n: 0 | 1 | 2 | 3 | 4) => {
     const at = Math.max(performance.now() + 4200, standingsDue, achUntil); standingsDue = at + 2600;
-    setTimeout(() => { showBanner(`${crest(id, 44)}<br>${esc(REPS[id].name)}`, `${standingName(n)}${n === EXALTED ? `<br>${esc(titleOf(id))}` : ''}`); sfx.learn(); }, at - performance.now());
+    setTimeout(() => { showBanner(`${crest(id, 44)}<br>${esc(REPS[id].name)}`, standingName(n)); sfx.learn(); }, at - performance.now());
   };
   const achievementScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     statsBtn.classList.add('hidden');

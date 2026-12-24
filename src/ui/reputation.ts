@@ -1,5 +1,5 @@
 // What reputations look like (src/engine/reputation.ts): each faction's crest, its bar, and the Reputation screen's rows.
-import { EXALTED, REPS, STANDINGS, placesOfRep, pointsWith, repOf, repsOf, standingWith, titleOf, within, type Era, type RepId, type Standing } from '../engine/reputation';
+import { EXALTED, REPS, STANDINGS, placesOfRep, pointsWith, repOf, repsOf, standingWith, within, type Era, type RepId, type Standing } from '../engine/reputation';
 import { hasQuests } from '../engine/maps';
 import { BIOME_LABEL } from '../engine/names';
 import type { Faction } from '../engine/sides';
@@ -27,11 +27,8 @@ export const repRows = (r: Known, side: Faction, met: boolean): { n: number; htm
     return of.length ? `<h3 class="mounthead"><b>${ERA_NAMES[era]}</b></h3>${of.map(id => `<button class="rep" data-rep="${id}">${crest(id, 36)}<span><b>${REPS[id].name}</b>${repBar(r, id)}</span></button>`).join('')}` : '';
   }).join('') };
 };
-/** What the next standing brings. */
-const BRINGS: Record<Exclude<Standing, 0>, string> = { 1: 'a purse of coins', 2: 'a rare item', 3: 'an epic item', 4: 'an epic item and a title' };
-/** A faction, close to: what earns its reputation, and what's next (or its title to wear). */
-export const repCard = (r: Known, id: RepId, side: Faction, wearing: boolean): string => {
-  const n = standingWith(r, id), places = placesOfRep(id, side), list = (ks: typeof places, of: string) => ks.length ? `<p class="what"><b>${of}</b> ${ks.map(k => BIOME_LABEL[k]).join(', ')}</p>` : '';
-  return `<div class="comptip">${crest(id, 72)}<h3>${REPS[id].name}</h3>${repBar(r, id)}</div>${list(places.filter(hasQuests), 'Quests')}${list(places.filter(k => !hasQuests(k)), 'Dungeons')}`
-    + (n < EXALTED ? `<p class="what"><b>${STANDINGS[n + 1]}</b> ${BRINGS[(n + 1) as 1]}</p>` : `<button class="cgo${wearing ? ' alt' : ''}">${wearing ? 'Remove title' : `Wear “${titleOf(id)}”`}</button>`);
+/** A faction, close to: what earns its reputation. */
+export const repCard = (r: Known, id: RepId, side: Faction): string => {
+  const places = placesOfRep(id, side), list = (ks: typeof places, of: string) => ks.length ? `<p class="what"><b>${of}</b> ${ks.map(k => BIOME_LABEL[k]).join(', ')}</p>` : '';
+  return `<div class="comptip">${crest(id, 72)}<h3>${REPS[id].name}</h3>${repBar(r, id)}</div>${list(places.filter(hasQuests), 'Quests')}${list(places.filter(k => !hasQuests(k)), 'Dungeons')}`;
 };
