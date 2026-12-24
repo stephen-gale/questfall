@@ -12,7 +12,7 @@ import { ARMOUR_SLOTS, EPIC_SETS, armourType, bracketOf, isSetPiece, setOf as cl
 import { armOf } from '../engine/bossLoot';
 import type { Figure } from './models';
 import { propGroup } from './world';
-import { TIER_COVERS, tierFile, wearTiers } from './tierSets';
+import { TIER_COVERS, hangShared, tierFile, wearTiers, type SharedSet } from './tierSets';
 
 // ── Armour ───────────────────────────────────────────────────────────────────────────────────────────────────────
 /** The knight's parts by slot: the helmet, the body (and cape, in the chest's cloth), and the arms and legs split in
@@ -314,7 +314,20 @@ export function setOf(worn: Partial<Record<GearSlot, Item>>, kind: 'plate' | 'le
   }
   return out;
 }
-/** Show the set pieces worn (<kind><N>_<slot>: every class's pieces are in the model, hidden but the ones worn; built
+/** The files of the sets a character has on, for fetching ahead of him: the shared ones and his class's tiers'. */
+export function setsWorn(worn: Partial<Record<GearSlot, Item>>, cls: ClassId): { shared: SharedSet[]; tiers: string[] } {
+  const shared = new Set<SharedSet>(), tiers = new Set<string>();
+  for (const kind of ['plate', 'leather', 'cloth'] as const) {
+    const set = setOf(worn, kind, cls), own = CLASS_SETS[kind][cls]?.own;
+    if (!CLASS_SETS[kind][cls]) continue; // (another class's kind of armour isn't drawn)
+    for (const [slot, n] of Object.entries(set) as [GearSlot, number][]) {
+      const t = setTier(worn[slot]), tier = (t === undefined ? n === own : classSet(worn[slot]) === cls) ? tierFile(cls, slot, t) : undefined;
+      if (tier) tiers.add(cls + tier); else shared.add(`${kind}${n}`);
+    }
+  }
+  return { shared: [...shared], tiers: [...tiers] };
+}
+/** Show the set pieces worn (<kind><N>_<slot>, each set a file of its own, hung on him as it's first worn: tierSets.ts; built
  *  by scripts/blender/plate.py, leather.py and cloth.py). */
 function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Record<GearSlot, number>>, worn: Partial<Record<GearSlot, Item>>) {
   // (Tiers 2 to 3 come from files of their own: until one's in, the heroes' own Tier 1 stands in for it.)
@@ -324,15 +337,23 @@ function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Re
     const t = setTier(worn[slot]);
     if (cls && set[slot] !== undefined && (t === undefined ? set[slot] === own : classSet(worn[slot]) === cls)) want[slot] = tierFile(cls, slot, t);
   }
-  const waiting = wearTiers(f, cls, raceSkin(f).race, want, () => { if (f.body.userData.wearing === wearing) { dress(f, wearing.worn, wearing.style); f.redressed?.(); } });
+  const again = () => { if (f.body.userData.wearing === wearing) { dress(f, wearing.worn, wearing.style); f.redressed?.(); } };
+  const waiting = wearTiers(f, cls, raceSkin(f).race, want, again);
   const tier = want.head !== undefined && !waiting.has('head') ? want.head : undefined;
   f.body.userData.tierHelm = tier === undefined ? undefined : TIER_COVERS[cls!][tier] ?? '';
-  for (const slot of ARMOUR_SLOTS) for (let n = 0; n < SETS; n++) {
-    const o = f.body.getObjectByName(`${kind}${n}_${slot}`);
-    if (!o) continue;
-    o.visible = set[slot] === n && (want[slot] === undefined || waiting.has(slot));
-    if (o.visible) coat(f, o, setTier(worn[slot]) === 1 ? classSet(worn[slot]) : undefined);
+  // (A shared set not in yet: what's on that slot stays till it is, or the body's own armour in its colours if there's nothing.)
+  const on = (f.body.userData.setOn ??= {}) as Partial<Record<GearSlot, number>>, late = new Set<Promise<void>>();
+  for (const slot of ARMOUR_SLOTS) {
+    const bySelf = want[slot] !== undefined && !waiting.has(slot); // (its tier's own piece is on)
+    const wait = set[slot] !== undefined && !bySelf ? hangShared(f, `${kind}${set[slot]!}`, slot, raceSkin(f).race) : null;
+    if (wait) { late.add(wait); if (on[slot] === undefined) delete set[slot]; else set[slot] = on[slot]; }
+    const n = bySelf ? undefined : set[slot];
+    if (on[slot] !== undefined && on[slot] !== n) { const o = f.body.getObjectByName(`${kind}${on[slot]}_${slot}`); if (o) o.visible = false; }
+    on[slot] = n;
+    const o = n === undefined ? undefined : f.body.getObjectByName(`${kind}${n}_${slot}`);
+    if (o) { o.visible = true; coat(f, o, setTier(worn[slot]) === 1 ? classSet(worn[slot]) : undefined); }
   }
+  if (late.size) void Promise.all(late).then(again, () => { /* (offline: what he had on stays) */ });
 }
 /** A class's Tier 0.5 set's atlas: its Tier 0 look repainted in WoW's Tier 0.5 colours (scripts/tier05.py), fetched as it's first worn. */
 const coats = new Map<ClassId, THREE.Texture>();
@@ -409,9 +430,6 @@ function noseless(g: THREE.BufferGeometry): THREE.BufferGeometry {
   noNose.set(g, out);
   return out;
 }
-/** How many sets of each kind a model can hold (a shared one per class, then the classes' own). */
-export const SETS = 18;
-
 /** The Archer: leather on the Rogue (only leather goes on; anything else is ignored), each piece its class's own set
  *  over the recoloured body (a headband, a cap or a hood for a helm), her bow (in
  *  her left hand) or crossbow (her right) always in hand, her quiver on her back. The Rogue (the class) is the same

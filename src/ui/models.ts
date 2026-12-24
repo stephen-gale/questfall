@@ -289,8 +289,8 @@ function loadOne(k: ModelKey): Promise<void> {
   }) : gltfLoader.loadAsync(asset(`models/${k}.glb`)).then(g => {
     // The head's size is ours to set (PROPORTIONS), so drop the clips' scale keys for the head bone.
     for (const clip of g.animations) clip.tracks = clip.tracks.filter(tr => !/^head\.scale$/i.test(tr.name));
-    // (The Warrior's plate sets, the Hunter's leather and the Mage's cloth, every class's in the model: hidden until worn, src/ui/gearLook.ts; and the mounts' tack: mounts.ts.)
-    g.scene.traverse(o => { if (/^(plate|leather|cloth)\d_|^tack_/.test(o.name)) o.visible = false; });
+    // (The mounts' tack, both sides' in the model: mounts.ts.)
+    g.scene.traverse(o => { if (/^tack_/.test(o.name)) o.visible = false; });
     figureHeights(g.scene); // (for the painted grain and shading: paint.ts)
     if (!HERO.test(k) && !/^mount/.test(k)) joinParts(g.scene); // (a hero's parts are put on and off, and a mount's tack)
     build(k, g);

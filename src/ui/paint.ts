@@ -294,6 +294,7 @@ export function figureHeights(scene: THREE.Object3D) {
     }
     return out;
   });
+  if (scene.userData.span) [lo, hi] = scene.userData.span as [number, number]; // (a hero and his armour sets, each in a file of its own: laid out as if all on him, scripts/wear.mjs)
   const h = Math.max(hi - lo, 1e-3);
   meshes.forEach((m, n) => {
     if (m.geometry.getAttribute('paintY')) return; // (shared with a model done already)
