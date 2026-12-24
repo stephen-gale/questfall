@@ -551,3 +551,75 @@ o 49.5,53,11.5,11.5 -|The Scorched Ring|dg_rub_ring
 boss 49.5,53
 last halion
 w 19,47,3.2,6
+@ulduar|Ulduan|The Expedition's Base Camp|cave|titan|Ulduar|WoW's Ulduar
+f Ulduar -58.7,94.2,1.5,.55
+camp 72.5,96
+c 7 72.5,94 72.5,80
+r 72.5,78,10,6.5 irondwarf+bomberbot|The Iron Concourse|dg_ulr_tower
+c 7 72.5,76 72.5,60
+r 72.5,60,9,6 runeconstruct+irondwarf|The Broken Towers|dg_ulr_wreck
+c 7 72.5,58 72.5,14
+r 72.5,41,11,8 -|The Formation Ground
+b 72.5,41 leviathan
+c 6 72.5,31 57,31
+o 57,31,9,8.5 flamerevenant+irondwarf|The Colossal Forges|dg_ulr_forge
+b 56,32 ignis
+c 6 72.5,28 85,28
+o 85,28,8.5,8.5 irondwarf+ironvrykul|Razorscail's Aerie|dg_ulr_harpoon
+b 86,29 razorscale
+r 72.5,12,11,8.5 compactbot+bomberbot|The Scrapyards|dg_ulr_scrap
+b 72.5,11 xt
+f Ulduar1 0,41.8,.9,.6
+c 7 55.6,90 55.6,75
+o 55.6,75,7,6 runeconstruct+irondwarf|The Antechambers|dg_ulr_gate
+c 6 55.6,75 55.6,40
+r 55.6,54,6,5 irondwarf+runeconstruct|The Titans' Stair
+o 55.6,33,10,8 titankeeper+runeconstruct|The Observation Rings|dg_ulr_ring
+c 6 50,31 37,29 23,32 23,46
+r 36,29,5,4.5 ironvrykul|The Iron Gallery
+r 23,56,9.5,10 ironvrykul+irondwarf|The Assembly of Irons|dg_ulr_council
+b 23,51 molgeim
+b 18,60 brundir
+b 27,60 steelbreaker
+c 6 23,68 23,80
+o 23,83,6.5,5.5 runeconstruct|The Archivem|dg_ulr_archive
+c 6 61,31 80,30 97,36 110,44
+r 81,30,5,4.5 titankeeper|The Planetarium Walk
+o 119,46,11.5,11 constellation|The Celestial Planetariam|dg_ulr_orrery
+b 119,46 algalon
+c 6 55.6,26 55.6,14
+o 55.6,13,9,6 -|The Shattered Walk|dg_ulr_bridge
+b 55.6,11 kologarn
+f Ulduar2 -30.5,-13.1,1.05,.66
+c 6 76.7,98 76.7,66
+o 76.7,65,9.5,8.5 titankeeper+runeconstruct|The Keepers' Hall
+c 6 76.7,60 76.7,30
+o 76.7,45,7.5,5.5 panther|Auriya's Walk
+b 76.7,44 auriaya
+o 80,20,14,10 leafent+lasher+frayer|The Conservatory of Lives|dg_ulr_garden
+b 84,18 freya
+c 6 82,60 92,52 104,45
+o 113,42,9.5,9 ironvrykul+irondwarf|The Clash of Thunders|dg_ulr_arena
+b 113,43 thorim
+c 6 84,67 98,71
+o 107,73,9.5,9 iceelemental+jormungar|The Halls of Winters|dg_ulr_frost
+b 107,74 hodir
+c 6 69,68 48,74
+o 47,75,7.5,6 titankeeper|The Hall of Memory
+c 6 71,60 58,54 44,48
+r 44,48,6.5,5 mechagnome+bomberbot|The Corridors of Ingenuities
+c 6 44,48 40,34 40,26
+o 40,22,10.5,9.5 arachnobot+mechagnome|The Spark of Imaginations|dg_ulr_lab
+b 40,22 mimiron
+f Ulduar3 46,69.6,.9,.8
+c 6 6,4 25,24 40,37 46,58
+o 45,64,7.5,6.5 duskzealot+faceless|The Descent into Madnesses|dg_ulr_saronite
+c 6 48,66 60,70 70,64
+o 60,71,5,4.5 duskdoomsayer+duskzealot|The Twilit Stair
+o 79,62,10.5,10 faceless+duskdoomsayer|The Saronite Cavern
+b 80,62 vezax
+c 6 86,54 94,46
+o 105,38,13,11.5 -|The Prison of Yogg-Saran|dg_ulr_prison
+boss 105,38
+last yoggsaron
+w 105,30,7,2.5

@@ -213,4 +213,19 @@ export const NORTH_DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The Scorched Ring'], { set: [['redtree', 7, 7, 1, 1, 'any'], ['ash', 5, 5, 3, 3, 'any']], by: [['ash', 0.12], ['thorns', 0.05]] }],
     ],
   },
+  ulduar: {
+    code: 'ulr', build: 'halls', pillars: 6, bits: [],
+    plain: { second: 'strip', walls: 'abac', by: [['stele', 0.06], ['coil', 0.04]] },
+    rooms: [
+      [['The Iron Concourse', 'The Broken Towers', 'The Formation Ground'], { second: 'edge', walls: 'aba', by: [['scrapheap', 0.12], ['rubble', 0.1]] }],
+      [['The Colossal Forges', "Razorscail's Aerie"], { set: [['anvil', 5, 5, 2, 2]], second: 'spots', walls: 'bba', by: [['tools', 0.16], ['gears', 0.1]] }],
+      [['The Scrapyards', 'The Corridors of Ingenuities', 'The Spark of Imaginations'], { set: [['bench', 5, 5, 2, 2]], second: 'spots', walls: 'bab', by: [['scrapheap', 0.2], ['gears', 0.14]] }],
+      [['The Antechambers', "The Titans' Stair", 'The Observation Rings', 'The Iron Gallery', 'The Archivem', 'The Planetarium Walk', 'The Hall of Memory'], { second: 'strip', walls: 'aca', by: [['stele', 0.14], ['coil', 0.06]] }],
+      [['The Assembly of Irons', 'The Clash of Thunders'], { set: [['coil', 7, 7, 3, 3]], second: 'edge', walls: 'cac', by: [['stele', 0.1]] }],
+      [["The Keepers' Hall", "Auriya's Walk", 'The Conservatory of Lives'], { set: [['bloom', 4, 4, 1, 1, 'any']], second: 'spots', walls: 'aac', by: [['fern', 0.3], ['bloom', 0.14]] }],
+      [['The Halls of Winters'], { set: [['drift', 5, 5, 1, 1, 'any']], walls: 'aba', by: [['icicle', 0.26], ['drift', 0.16]] }],
+      [['The Celestial Planetariam', 'The Shattered Walk'], { second: 'edge', walls: 'cac', by: [['crystals', 0.02], ['stele', 0.06]] }],
+      [['The Descent into Madnesses', 'The Twilit Stair', 'The Saronite Cavern', 'The Prison of Yogg-Saran'], { set: [['tendril', 6, 6, 2, 2, 'any']], walls: 'aab', by: [['saron', 0.24], ['tendril', 0.1]] }],
+    ],
+  },
 };

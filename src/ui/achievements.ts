@@ -102,6 +102,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'blacktemple', name: 'Shell Company', plural: 'Temple beasts', types: ['dragonturtle'] },
   { id: 'sunwellwatch', name: 'Lights Out', plural: 'Sunwell guards', types: ['doomfire', 'reaverguard'] },
   { id: 'eternity', name: 'Eye Strain', plural: 'mages and sparks of the Eye', types: ['nexuslord', 'eternityscion', 'powerspark'] },
+  { id: 'ulduar', name: 'Maker\'s Marks', plural: 'keepers, machines, stars and tentacles of Ulduan', types: ['titankeeper', 'compactbot', 'mechagnome', 'arachnobot', 'bomberbot', 'crushtentacle', 'constellation', 'leafent'] },
   { id: 'magtheridonn', name: 'Prison Visitor', plural: 'servants of Gruull and Magtheridonn', types: ['gronnpriest', 'lairbrute', 'hellwarder', 'hellchanneler'] },
   { id: 'golems', name: 'Scrap Dealer', plural: 'harvest golems', types: ['harvestgolem', 'harvestwatcher'] },
   { id: 'dinosaurs', name: 'Extinction Event', plural: 'dinosaurs', types: ['ruinsdweller', 'velociraptor', 'trex', 'pterrordax', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'] },

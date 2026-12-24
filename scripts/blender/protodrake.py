@@ -3,7 +3,9 @@
 # under overlapping slabs of armour, a blunt heavy head with an underslung jaw bristling with tusks, horns raked back
 # off the cheeks, long hooked wing blades and a stubby club of a tail. Glacial blue; the Time-Lost one is bronze.
 #
-#   python scripts/blender/protodrake.py <out dir> protodrake
+# `razorscale` is Ulduar's Razorscale, the same beast in slate violet, cold light in its hide's seams.
+#
+#   python scripts/blender/protodrake.py <out dir> protodrake|razorscale
 # writes <out>/protodrake.glb (Idle, Run, Bite, Hit, Death), protodrake.blend and protodrake_texture.png.
 import bpy, sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -36,6 +38,7 @@ F = dict(
     claw=0.17, spar_r=(0.15, 0.06), membrane_th=0.03, sag=0.34)
 PAL = dict(main=rgb(34, 104, 158), light=rgb(96, 176, 214), dark=rgb(14, 36, 78), belly=rgb(206, 220, 214), belly_d=rgb(110, 140, 160), mem=rgb(150, 168, 188), mem_l=rgb(208, 220, 226), mem_d=rgb(46, 70, 110),
            horn=rgb(214, 226, 222), horn_d=rgb(44, 74, 104), horn_l=rgb(250, 255, 250), tooth=rgb(250, 248, 228), tooth_d=rgb(196, 180, 140), spike=rgb(150, 226, 236), spike_d=rgb(26, 74, 122), mouth=rgb(70, 16, 34))
+if args[-1] == 'razorscale': PAL.update(main=rgb(76, 52, 88), light=rgb(140, 112, 156), dark=rgb(16, 12, 26), belly=rgb(84, 78, 104), belly_d=rgb(36, 32, 52), mem=rgb(38, 48, 86), mem_l=rgb(74, 92, 142), mem_d=rgb(18, 18, 40), horn=rgb(122, 112, 138), horn_d=rgb(24, 20, 36), horn_l=rgb(190, 184, 206), spike=rgb(92, 78, 112), spike_d=rgb(22, 18, 34), mouth=rgb(30, 60, 96))
 A = dict(size=1.0, wing_spread=0, wing_fold=0.0, wing_sweep=0, run_flap=0, wing_walk=24, jaw_open=42, bite_flare=9, death_drop=0.62)
 
 def parts(P):
@@ -60,4 +63,4 @@ def parts(P):
     for k in (-1, 0, 1): cone(plates, W[2] + V((0.1 * k, 0, -0.12)), W[2] + V((0.16 * k, -0.42, -0.28)), 0.075, ['wing2.L'], region=D.R_HORN, sides=5, n=4, bend=V((0, 0, 0.08)))
     plates.fixed = [{c[0]: 1.0} for c in plates.cand]
     return out + [(arm, False, 0), (spikes, False, 0), (plates, True, 0)]
-build('Protodrake', P, PAL, A, parts, OUT, opts=dict(plates=26, belly_from=0.4, belly_to=0.86), eye_colour=(1.0, 0.8, 0.2))
+build(args[-1].capitalize(), P, PAL, A, parts, OUT, opts=dict(plates=26, belly_from=0.4, belly_to=0.86), eye_colour=(0.4, 0.8, 1.0) if args[-1] == 'razorscale' else (1.0, 0.8, 0.2))

@@ -3383,6 +3383,14 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Scion of Eternety | 260 | 18 | 1.05 s | 7 | Malygos's men, as WoW's Scions of Eternity: the same high collar, barbed shoulders in blue and copper, a red beard in two bound braids, a steel staff alight with ice. Bolts of frost |
 | Powerspark | 140 | 16 | 0.8 s | 5 | Sparks off the ley lines, as WoW's Power Sparks: a knot of white light with blue streams wheeling round it. A lash, 1.8 m |
 | Frost Wardener | 320 | 20 | 1.15 s | 7 | Toravon's wardens, as WoW's Frost Warders: a stone revenant gone blue with ice. A swing, 2.2 m |
+| Storm-Tempered Keeper | 360 | 22 | 1.2 s | 8 | Ulduar's stone wardens, as WoW's Storm Tempered Keepers: a giant of veined grey stone in a dark mail cowl, blue eyes, a long mail apron. A blow of the fist, 2.6 m |
+| XD-175 Compacterbot | 330 | 21 | 1.15 s | 7 | The scrapyard's walkers, as WoW's XD-175 Compactobots: two headlamps, brass shells for shoulders, a bowl of a belly, a wrecking ball and a drill. A swing of the ball, 2.5 m |
+| Clockwork Fuse-Sapper | 210 | 17 | 0.95 s | 6 | Mimiron's gnomes of iron, as WoW's Clockwork Sappers: great lit eyes, a moustache, a split crest, light along their joints. A punch, 1.6 m |
+| Arachnapod Destroyer | 340 | 21 | 1.1 s | 8 | Mimiron's walkers, as WoW's Arachnopod Destroyers: a pot of orange iron on six jointed legs with yellow spikes for feet, a mechagnome in a tall cap on top. A stab with two feet, 2.6 m |
+| Boomer XP-550 | 150 | 18 | 0.8 s | 5 | Walking bombs, as WoW's Boomer XP-500s: a black bomb with a lit fuse on two iron boots, two lamps under it. A butt, 1.5 m |
+| Crushing Tentacle | 360 | 24 | 1.2 s | 8 | Yogg-Saron's arms, as WoW's Crusher Tentacles: a pale trunk out of the floor under teal scales, a burr of spines on its end. A slam, 3.6 m; rooted |
+| Lively Constellation | 250 | 19 | 1 s | 7 | Algalon's stars, as WoW's Living Constellations: a blue star in a lattice of small ones joined by lines of light. Bolts of starlight |
+| Mangrove Entling | 350 | 21 | 1.2 s | 8 | Freya's trees, as WoW's Mangrove Ents: the old wood's treant in full yellow leaf at its boughs and wrists. A swing, 2.5 m |
 | Fleshbeast | 430 | 24 | 1.1 s | 8 | What came through while nobody was minding the door, as WoW's Fleshbeasts: a hill of muscle on two long arms, a mouth from chin to brow, plates of bone up its back, tails for legs. Red, the Greater ones blue. A bite, 2.8 m |
 | Lair Brute | 480 | 26 | 1.15 s | 9 | Gruul's doormen, as WoW's Lair Brutes: an ogre the colour of a furnace, in brass plates and furs. A great chop, 2.9 m |
 | Hellfire Warden | 260 | 21 | 1.05 s | 7 | Magtheridon's gaolers, as WoW's Hellfire Warders: orc women in a red hood, a laced bodice and a long olive skirt, a mace of gold. Keeps about 9 m away and throws shadow. Hitting her interrupts the cast |
@@ -3603,6 +3611,22 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Devourer of the Souls | 1650 | 32 | 1.25 s | 60 | The Forge of the Souls's guardian: **Phantom Blast**, **Wailing Souls**, **Well of Souls**, **Unleashed Souls**. Blows can't be interrupted |
 | Scourgelord Tyrannuss | 1700 | 34 | 1.1 s | 60 | The Pits of Saron's guardian: **Forceful Smash**, **Icy Blast**, **Unholy Power**, **Fallen Warriors**. Blows can't be interrupted |
 | Marwynn | 1600 | 32 | 1.05 s | 60 | The Hall of Reflections's guardian: **Obliterate**, **Well of Corruption**, **Shared Suffering**, **Those Who Failed**. Blows can't be interrupted |
+| Flame Leviathon | 2700 | 42 | 1.2 s | 60 | One of Ulduan's bosses: **Flame Vents**, **Battering Ram**, **Missile Barrage**. Blows can't be interrupted |
+| Ignus the Furnace Master | 2750 | 43 | 1.3 s | 60 | One of Ulduan's bosses: **Flame Jets**, **Scorch**, **Activate Constructs**. Blows can't be interrupted |
+| Razorscail | 2700 | 43 | 1.15 s | 60 | One of Ulduan's bosses: **Flame Breath**, **Devouring Flame**, **Wing Buffet**. Blows can't be interrupted |
+| XT-002 Deconstructer | 2850 | 44 | 1.35 s | 60 | One of Ulduan's bosses: **Tympanic Tantrum**, **Gravity Bomb**, **New Toys**. Blows can't be interrupted |
+| Steelbreacher | 2600 | 43 | 1.25 s | 60 | One of Ulduan's bosses: **High Voltage**, **Fusion Punch**, **Static Disruption**. Blows can't be interrupted |
+| Runemaster Molgeym | 2450 | 41 | 1.1 s | 60 | One of Ulduan's bosses: **Rune of Death**, **Rune of Summoning**, **Shield of Runes**. Blows can't be interrupted |
+| Stormcaller Brundur | 2350 | 40 | 1.05 s | 60 | One of Ulduan's bosses: **Overload**, **Chain Lightning**, **Lightning Whirl**. Blows can't be interrupted |
+| Kolagarn | 2900 | 45 | 1.4 s | 60 | One of Ulduan's bosses: **Shockwave**, **Focused Eyebeam**, **Stone Rubble**. Blows can't be interrupted |
+| Auriya | 2700 | 42 | 1.05 s | 60 | One of Ulduan's bosses: **Terrifying Screech**, **Sonic Screech**, **Guardian Swarm**. Blows can't be interrupted |
+| Hodur | 2850 | 44 | 1.35 s | 60 | One of Ulduan's bosses: **Flash Freeze**, **Icicle**, **Frozen Blows**. Blows can't be interrupted |
+| Thorum | 2900 | 45 | 1.2 s | 60 | One of Ulduan's bosses: **Chain Lightning**, **Unbalancing Strike**, **Lightning Charge**. Blows can't be interrupted |
+| Freyja | 2800 | 42 | 1.1 s | 60 | One of Ulduan's bosses: **Sunbeam**, **Nature's Fury**, **Allies of Nature**. Blows can't be interrupted |
+| Mimeron | 3000 | 45 | 1.25 s | 60 | One of Ulduan's bosses: **Shock Blast**, **Plasma Blast**, **Laser Barrage**, **Assault Bots**. Blows can't be interrupted |
+| General Vezaks | 3050 | 46 | 1.25 s | 60 | One of Ulduan's bosses: **Shadow Crash**, **Surge of Darkness**, **Searing Flames**. Blows can't be interrupted |
+| Algalan the Observer | 3500 | 46 | 1.2 s | 60 | One of Ulduan's bosses: **Big Bang**, **Cosmic Smash**, **Quantum Strike**, **Living Constellations**. Blows can't be interrupted |
+| Yogg-Saran | 3950 | 46 | 1.4 s | 60 | Ulduan's guardian: **Lunatic Gaze**, **Death Ray**, **Crusher Tentacles**, **Deafening Roar**. Blows can't be interrupted |
 | Tenebrun | 2350 | 40 | 1.2 s | 60 | One of The Obsidean Sanctum's bosses: **Shadow Breath**, **Shadow Fissure**, **Hatch the Clutch**. Blows can't be interrupted |
 | Shadrun | 2400 | 41 | 1.2 s | 60 | One of The Obsidean Sanctum's bosses: **Shadow Breath**, **Gift of Twilight**, **Shadow Fissure**. Blows can't be interrupted |
 | Vesperun | 2450 | 42 | 1.15 s | 60 | One of The Obsidean Sanctum's bosses: **Twilight Torment**, **Shadow Breath**, **Shadow Fissure**. Blows can't be interrupted |

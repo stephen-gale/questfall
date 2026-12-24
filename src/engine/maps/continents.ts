@@ -26,7 +26,7 @@ export const FAR_ORDER: FarId[] = [
   // Outland's.
   'karazhan', 'gruulslair', 'magtheridonslair', 'serpentshrine', 'tempestkeep', 'hyjalsummit', 'blacktemple', 'zulaman', 'sunwell',
   // Northrend's.
-  'obsidiansanctum', 'eyeofeternity', 'archavon', 'rubysanctum',
+  'obsidiansanctum', 'eyeofeternity', 'archavon', 'rubysanctum', 'ulduar',
 ];
 
 /** Something for each far zone, by its id. */

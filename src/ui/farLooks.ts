@@ -55,6 +55,9 @@ export const FAR_LOOK: Partial<Record<ZoneKind, FarLook>> = {
   // The Temple of Ahn'Qiraj: brown sand under violet hive walls, orange light hanging in them.
   ahntemple: { floor: ['#2c2438', '#6e5442'], road: '#866850', light: [0x342454, 44, 100, 1.25, 0xe4e0f0, 1.35, 0xffe0c8],
     sky: { zenith: 0x140c28, cloud: 0x50286c, glow: 0xff9048, land: 0x2a1840 }, water: [0x40c0a0, 0x146858, 0x04201c, 0x50382c, 1, 0.3, 0.7], map: { open: '#86603f', shut: '#2a1e48' } },
+  // Ulduar: blue-grey stone and bright bronze under the storm peaks' cold light.
+  ulduar: { floor: ['#48525e', '#6a7684'], road: '#7c7c7c', light: [0x46566c, 50, 116, 1.15, 0xeef4ff, 1.25, 0xe0ecff],
+    sky: { zenith: 0x182034, cloud: 0x3c5068, glow: 0x78a0c8, land: 0x182028 }, water: [0x50d8b0, 0x1c7c68, 0x0c3c38, 0x243c3c, 1, 0.5, 0.7], map: { open: '#808c9c', shut: '#1c2430' } },
   // The Obsidian Sanctum: brown-black rock, lit from under by lava.
   obsidiansanctum: { floor: ['#40322e', '#5c4a42'], road: '#6c564a', light: [0x5c4440, 50, 112, 1.1, 0xfff0e4, 1.15, 0xffd0a4],
     sky: { zenith: 0x1c1014, cloud: 0x4c2820, glow: 0xb84820, land: 0x1c1212 }, water: [0xff6a20, 0xc83408, 0x64140c, 0x3c1c14, 1, 0.5, 0.7], map: { open: '#74584a', shut: '#241818' } },

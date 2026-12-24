@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. A dungeon
 and raid is played as a Nether Rift, or from the Meeting Stone (Steve, 2026-12-24): its boss comes out by you once the bar is full, and ends it. An outdoor zone's is its boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**266 of 266 are in the game.** Every zone has its guardian.
+**282 of 282 are in the game.** Every zone has its guardian.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
 
@@ -295,6 +295,22 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | The Ruby Sanctem | Baltharus the Warborn | Balthurus the Warborn | a body of his own | **In the game**: Blade Tempest, Repelling Wave, Cleave |
 | The Ruby Sanctem | General Zarithrian | General Zarithrion | General Drakkisath's body, as in WoW, under a banner of flames | **In the game**: Cleave Armour, Intimidating Roar, Onyx Flamecallers |
 | The Ruby Sanctem | Halion | Haleon the Twilight Destroyer | a body of his own | **In the game**: Dark Breath, Meteor Strike, Twilight Cutter, Tail Lash |
+| Ulduan | Flame Leviathan | Flame Leviathon | a body of his own | **In the game**: Flame Vents, Battering Ram, Missile Barrage |
+| Ulduan | Ignis the Furnace Master | Ignus the Furnace Master | Koralon's body, as in WoW, in black iron | **In the game**: Flame Jets, Scorch, Activate Constructs |
+| Ulduan | Razorscale | Razorscail | the proto-drake's body in slate violet | **In the game**: Flame Breath, Devouring Flame, Wing Buffet |
+| Ulduan | XT-002 Deconstructor | XT-002 Deconstructer | a body of his own | **In the game**: Tympanic Tantrum, Gravity Bomb, New Toys |
+| Ulduan | Steelbreaker | Steelbreacher | Emalon's body, as in WoW, in blue iron | **In the game**: High Voltage, Fusion Punch, Static Disruption |
+| Ulduan | Runemaster Molgeim | Runemaster Molgeym | the iron vrykul's body | **In the game**: Rune of Death, Rune of Summoning, Shield of Runes |
+| Ulduan | Stormcaller Brundir | Stormcaller Brundur | the iron dwarf's body | **In the game**: Overload, Chain Lightning, Lightning Whirl |
+| Ulduan | Kologarn | Kolagarn | a body of his own | **In the game**: Shockwave, Focused Eyebeam, Stone Rubble |
+| Ulduan | Auriaya | Auriya | a body of his own | **In the game**: Terrifying Screech, Sonic Screech, Guardian Swarm |
+| Ulduan | Hodir | Hodur | a body of his own | **In the game**: Flash Freeze, Icicle, Frozen Blows |
+| Ulduan | Thorim | Thorum | a body of his own | **In the game**: Chain Lightning, Unbalancing Strike, Lightning Charge |
+| Ulduan | Freya | Freyja | a body of his own | **In the game**: Sunbeam, Nature's Fury, Allies of Nature |
+| Ulduan | Mimiron | Mimeron | a body of his own | **In the game**: Shock Blast, Plasma Blast, Laser Barrage, Assault Bots |
+| Ulduan | General Vezax | General Vezaks | a body of his own | **In the game**: Shadow Crash, Surge of Darkness, Searing Flames |
+| Ulduan | Algalon the Observer | Algalan the Observer | a body of his own | **In the game**: Big Bang, Cosmic Smash, Quantum Strike, Living Constellations |
+| Ulduan | Yogg-Saron | Yogg-Saran | a body of his own | **In the game**: Lunatic Gaze, Death Ray, Crusher Tentacles, Deafening Roar |
 <!--raids-->
 
 ## Adding one
@@ -407,6 +423,22 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Devourer of the Souls | Devourer of Souls.jpg |
 | Scourgelord Tyrannuss | Scourgelord Tyrannus.jpg |
 | Marwynn | Marwyn.jpg |
+| Flame Leviathon | u_levi.jpg |
+| Ignus the Furnace Master | Ignis_the_Furnace_Master.jpg |
+| Razorscail | Razorscale.jpg |
+| XT-002 Deconstructer | XT_002_Deconstructor.jpg |
+| Steelbreacher | Steelbreaker.jpg |
+| Runemaster Molgeym | Runemaster_Molgeim.jpg |
+| Stormcaller Brundur | Stormcaller_Brundir.jpg |
+| Kolagarn | Kologarn.jpg |
+| Auriya | Auriaya.jpg |
+| Hodur | Hodir.jpg |
+| Thorum | Thorim.jpg |
+| Freyja | Freya.jpg |
+| Mimeron | Mimiron.jpg |
+| General Vezaks | General_Vezax.jpg |
+| Algalan the Observer | Algalon_the_Observer.jpg |
+| Yogg-Saran | Yogg-Saron.jpg |
 | Tenebrun | Tenebron.jpg |
 | Shadrun | Tenebron.jpg |
 | Vesperun | Tenebron.jpg |

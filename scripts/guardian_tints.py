@@ -55,6 +55,12 @@ COATS = {
     # Serpentshrine, the Eye, Hyjal: the Coilfang naga, Greyheart, Tidewalkers and lurkers; the Crimson Hand, the astromancers, the phoenix-hawks; the Scourge.
     # Zul'Aman's: the Amani, green under red and green crests; the Sunwell's: the Sunblade in black, the Shadowsword lit green, the Legion.
     'zarithrian': ('drakkisath', [(dict(hue=(340, 14), sat=(.55, 1)), ['3a0c04', 'b8380c', 'f08a20', 'ffd060'], 1.35)]),  # (WoW's own reuse of Drakkisath's model: his banner of flames)
+    # Ulduar: Ignis is Koralon's model gone blacker, Steelbreaker Emalon's in blue iron; Molgeim and Brundir are iron with bronze about them.
+    'ignis': ('flamewatcher', [(dict(sat=(0, .3)), ['0c0a0c', '30282a', '5c4e4a', '948478'], 0.95), (dict(hue=(0, 60), sat=(.3, 1)), ['140a08', '40241a', '74462e', 'b07c50'], 0.85)]),
+    'steelbreaker': ('stormwatcher', [(dict(), ['0c0c10', '34343c', '66666c', 'a8a8a4'], 1.05)]),
+    'molgeim': ('ironvrykul', [(dict(sat=(0, .35)), ['14100e', '4a3c32', '847062', 'c4b09c'], 1), (dict(hue=(15, 60), sat=(.35, 1)), ['1c0c08', '502818', '885038', 'c09070'], 1)]),
+    'brundir': ('irondwarf', [(dict(sat=(0, .35)), ['101214', '3a3e42', '6c7074', 'b0b4b0'], 1.05), (dict(hue=(15, 60), sat=(.35, 1)), ['3c3c34', '74746a', 'a8a89a', 'dcdccc'], 1.1)]),
+    'faceless_horror': ('faceless', [(dict(hue=(60, 180), sat=(.12, 1)), ['140c2c', '40306c', '7460a8', 'b8a8dc'], 1.05)]),
     'frostwarder': ('stonerevenant', [(dict(), ['061028', '1a4078', '3c78b8', '86b8e4'], 0.95)]),
     'gurubashi_amani': ('drakkari', [(TROLL, ['142808', '406c28', '7ca44c', 'b8d084'], .72), (VIOLET, ['1c0404', '8c1410', 'e83820', 'ff7c50'], 1.5), (TEAL, ['1c1c3c', '444890', '8488c4'], 1.1)]),
     'gurubashaxe_amani': ('drakkari', [(TROLL, ['141c08', '58701c', '9cac3c', 'd4dc7c'], .72), (VIOLET, ['042008', '107c1c', '38d840', '98f880'], 1.5), (TEAL, ['082c34', '1c7480', '5cc0c0'], 1.15)]),

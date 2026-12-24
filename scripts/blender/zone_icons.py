@@ -98,6 +98,7 @@ ZONE_ICONS = {
     'ahnruins':         ('#e08a34', '#2a0e06', '#ffe6b0', '#7a68c0', 0.1, None),  # scarab
     'ahntemple':        ('#6a38b0', '#0c0418', '#ffd8a0', '#ff9a40', 0.2, None),  # C'Thun's eye
     'naxxramas':        ('#4cb82c', '#0e0620', '#e0ffc0', '#a884d0', 0.12, None),  # the necropolis
+    'ulduar':           ('#4c6484', '#141c2c', '#ffdc80', '#b87c28', 0.2, None),  # the titans' city
     'obsidiansanctum':  ('#5c2418', '#140808', '#ffb050', '#e8481c', 0.3, None),  # the sea of lava
     'eyeofeternity':    ('#3c3478', '#0c0a20', '#a8d0ff', '#5078e0', 0.35, None),  # the rune disc
     'archavon':         ('#6c7c64', '#1c2820', '#f0d890', '#a87838', 0.12, None),  # the vault

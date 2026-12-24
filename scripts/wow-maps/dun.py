@@ -5,16 +5,17 @@ from build2 import *
 from draw import *
 SUB={'druidx':'nightelfdruid','dragonx':'drake'}
 def loadd():
-    out={};k=None;sh=(0,0)
-    mv=lambda t:tuple(v+(sh[i] if i<2 else 0) for i,v in enumerate(map(float,t.split(','))))
+    out={};k=None;sh=(0,0);sc=(1,1)
+    mv=lambda t:tuple(v*sc[i]+sh[i] if i<2 else v for i,v in enumerate(map(float,t.split(','))))
     for l in open(TAB+'dungeons.txt'):
         l=l.rstrip('\n')
         if not l or l[0]=='#':continue
         if l[0]=='@':
-            k,n,s,look,style,img,src=l[1:].split('|');out[k]=dict(key=k,name=n,sett=s,look=look,style=style,img=img,src=src,rooms=[],cor=[],lava=[],water=[],floors=[(img,(0,0))]);sh=(0,0);continue
+            k,n,s,look,style,img,src=l[1:].split('|');out[k]=dict(key=k,name=n,sett=s,look=look,style=style,img=img,src=src,rooms=[],cor=[],lava=[],water=[],floors=[(img,(0,0),(1,1))]);sh=(0,0);sc=(1,1);continue
         t=l.split(' ',2);D_=out[k]
-        if t[0]=='f': # (another floor's map, moved on by so much)
-            sh=mv0=tuple(map(float,t[2].split(',')));D_['floors']=[f for f in D_['floors'] if f[0]!=t[1]]+[(t[1],mv0)];continue
+        if t[0]=='f': # (another floor's map, moved on by so much, and drawn in to so much of its size across and down: its places, not its rooms' sizes)
+            q=tuple(map(float,t[2].split(',')));sh=q[:2];sc=q[2:] or (1,1);D_['floors']=[f for f in D_['floors'] if f[0]!=t[1]]+[(t[1],sh,sc)];continue
+        if t[0]=='wide':D_['wide']=float(t[1]);continue # (a raid too big for the usual size of map)
         if t[0]=='last':D_['last']=t[1];continue
         if t[0]=='camp':D_['camp']=mv(t[1])
         elif t[0]=='boss':D_['boss']=mv(t[1])
@@ -51,7 +52,7 @@ def rast(d,S,shapes=None):
     return walk,ell(d['lava']),ell(d['water']),X,Y,W,H,poly
 def builddun(k):
     d=DUN[k];x0,y0,x1,y1=geom(d)
-    lim=172-28;S=min(1.9,lim/(x1-x0),lim/(y1-y0))
+    lim=d.get('wide',172)-28;S=min(1.9,lim/(x1-x0),lim/(y1-y0))
     while True:
         walk,lava,water,X,Y,W,H,poly=rast(d,S);a=walk.sum()-lava.sum()
         if a<OPEND*1.15 or S<1:break
@@ -149,8 +150,8 @@ def builddun(k):
 def floors(d,f):
     """Its floors' maps (W/dun/m_<map>.jpg, 150 across by 100 down) side by side as the plan has them, moved to start at 0,0."""
     x0,y0,x1,y1=geom(d);x0-=8;y0-=8;x1+=8;y1+=8;im=Image.new('RGB',(int((x1-x0)*f),int((y1-y0)*f)),(70,50,28))
-    for n,(dx,dy) in d['floors']:
-        m=Image.open(W+'dun/m_%s.jpg'%n).convert('RGB').resize((int(150*f),int(100*f)),Image.LANCZOS);a=np.array(m.convert('L').resize((150,100)),float)
+    for n,(dx,dy),(fx,fy) in d['floors']:
+        m=Image.open(W+'dun/m_%s.jpg'%n).convert('RGB').resize((int(150*f*fx),int(100*f*fy)),Image.LANCZOS);a=np.array(m.convert('L').resize((150,100)),float)
         im.paste(m,(int((dx-x0)*f),int((dy-y0)*f)))
     d['o']=(x0,y0);return im
 def annd(k):

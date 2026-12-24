@@ -38,7 +38,8 @@ export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fo
   | 'hydross' | 'lurkerbelow' | 'leotheras' | 'karathress' | 'morogrim' | 'vashj' | 'alar' | 'voidreaver' | 'solarian' | 'thaladred' | 'sanguinar' | 'capernian' | 'telonicus' | 'kaelthass' | 'winterchill' | 'anetheron' | 'kazrogal' | 'azgalor' | 'archimonde'
   | 'najentus' | 'supremus' | 'shadeakama' | 'teron' | 'gurtogg' | 'reliquary' | 'shahraz' | 'gathios' | 'zerevor' | 'malande' | 'veras' | 'illidan'
   | 'akilzon' | 'nalorakk' | 'janalai' | 'halazzi' | 'malacrass' | 'zuljin' | 'kalecgos' | 'sathrovarr' | 'brutallus' | 'felmyst' | 'alythess' | 'sacrolash' | 'muru' | 'entropius' | 'kiljaeden'
-  | 'tenebron' | 'shadron' | 'vesperon' | 'sartharion' | 'malygos' | 'flamewatcher' | 'stormwatcher' | 'icewatcher' | 'stonewatcher' | 'saviana' | 'baltharus' | 'zarithrian' | 'halion'; // (the raids of the old world, each raid's bosses in their order, its last the last)
+  | 'tenebron' | 'shadron' | 'vesperon' | 'sartharion' | 'malygos' | 'flamewatcher' | 'stormwatcher' | 'icewatcher' | 'stonewatcher' | 'saviana' | 'baltharus' | 'zarithrian' | 'halion'
+  | 'leviathan' | 'ignis' | 'razorscale' | 'xt' | 'steelbreaker' | 'molgeim' | 'brundir' | 'kologarn' | 'auriaya' | 'hodir' | 'thorim' | 'freya' | 'mimiron' | 'vezax' | 'algalon' | 'yoggsaron'; // (the raids of the old world, each raid's bosses in their order, its last the last)
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -1502,6 +1503,89 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Meteor Strike', look: 'fire', every: 13, time: 2.4, radius: 8.5, hit: 1.7 },
     { kind: 'nova', name: 'Twilight Cutter', look: 'storm', every: 17, time: 3, radius: 10, hit: 1.7 },
     { kind: 'nova', name: 'Tail Lash', look: 'earth', every: 9, time: 1.5, radius: 6.5, hit: 1.4 }] },
+  // Ulduar's Flame Leviathan.
+  leviathan: { zone: 'ulduar', room: true, name: 'Flame Leviathon', base: 'protodrake', escort: 'bomberbot', def: { hp: 2700, damage: 42, radius: 2.2, reach: 4.6, windup: 1.2, speed: 3.4 }, moves: [
+    { kind: 'nova', name: 'Flame Vents', look: 'fire', every: 9, time: 1.7, radius: 7.5, hit: 1.5 },
+    { kind: 'charge', name: 'Battering Ram', look: 'earth', every: 11, time: 1.1, from: 6, hit: 1.6 },
+    { kind: 'bolt', name: 'Missile Barrage', look: 'fire', every: 6, time: 1.4, hit: 1.4, shot: 'fireball', speed: 14 }] },
+  // Ulduar's Ignis the Furnace Master.
+  ignis: { zone: 'ulduar', room: true, name: 'Ignus the Furnace Master', base: 'giant', escort: 'flamerevenant', def: { hp: 2750, damage: 43, radius: 1.9, reach: 4.4, windup: 1.3, speed: 2.7, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Flame Jets', look: 'fire', every: 10, time: 2.0, radius: 8, hit: 1.5 },
+    { kind: 'nova', name: 'Scorch', look: 'fire', every: 7, time: 1.4, radius: 5.5, hit: 1.4 },
+    { kind: 'call', name: 'Activate Constructs', look: 'fire', at: [0.75, 0.5, 0.25], type: 'runeconstruct', n: 2 }] },
+  // Ulduar's Razorscale.
+  razorscale: { zone: 'ulduar', room: true, name: 'Razorscail', base: 'protodrake', escort: 'irondwarf', def: { hp: 2700, damage: 43, radius: 1.7, reach: 4, windup: 1.15, speed: 3.6 }, moves: [
+    { kind: 'bolt', name: 'Flame Breath', look: 'fire', every: 6, time: 1.4, hit: 1.5, shot: 'fireball', speed: 14 },
+    { kind: 'nova', name: 'Devouring Flame', look: 'fire', every: 11, time: 1.9, radius: 7, hit: 1.5 },
+    { kind: 'nova', name: 'Wing Buffet', look: 'earth', every: 15, time: 1.6, radius: 8, hit: 1.3 }] },
+  // Ulduar's XT-002 Deconstructor.
+  xt: { zone: 'ulduar', room: true, name: 'XT-002 Deconstructer', base: 'giant', escort: 'compactbot', def: { hp: 2850, damage: 44, radius: 2.1, reach: 4.6, windup: 1.35, speed: 2.8, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Tympanic Tantrum', look: 'earth', every: 15, time: 2.6, radius: 10, hit: 1.5 },
+    { kind: 'bolt', name: 'Gravity Bomb', look: 'storm', every: 7, time: 1.4, hit: 1.4, shot: 'shadow', speed: 11 },
+    { kind: 'call', name: 'New Toys', look: 'storm', at: [0.75, 0.5, 0.25], type: 'bomberbot', n: 3 }] },
+  // Ulduar's Steelbreaker.
+  steelbreaker: { zone: 'ulduar', room: true, name: 'Steelbreacher', base: 'giant', escort: 'ironvrykul', def: { hp: 2600, damage: 43, radius: 1.7, reach: 4.2, windup: 1.25, speed: 2.9, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'High Voltage', look: 'storm', every: 8, time: 1.6, radius: 6.5, hit: 1.4 },
+    { kind: 'charge', name: 'Fusion Punch', look: 'storm', every: 10, time: 1.0, from: 5, hit: 1.7 },
+    { kind: 'nova', name: 'Static Disruption', look: 'storm', every: 14, time: 2.0, radius: 8, hit: 1.4 }] },
+  // Ulduar's Runemaster Molgeim.
+  molgeim: { zone: 'ulduar', room: true, name: 'Runemaster Molgeym', base: 'ironvrykul', escort: 'runeconstruct', def: { hp: 2450, damage: 41, radius: 1.2, reach: 3.5, windup: 1.1, speed: 3.4, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Rune of Death', look: 'venom', every: 10, time: 1.9, radius: 7, hit: 1.6 },
+    { kind: 'call', name: 'Rune of Summoning', look: 'storm', at: [0.7, 0.4], type: 'powerspark', n: 3 },
+    { kind: 'nova', name: 'Shield of Runes', look: 'storm', every: 15, time: 1.7, radius: 6, hit: 1.3 }] },
+  // Ulduar's Stormcaller Brundir.
+  brundir: { zone: 'ulduar', room: true, name: 'Stormcaller Brundur', base: 'irondwarf', escort: 'irondwarf', def: { hp: 2350, damage: 40, radius: 0.9, reach: 3, windup: 1.05, speed: 3.4, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Overload', look: 'storm', every: 12, time: 2.4, radius: 8.5, hit: 1.7 },
+    { kind: 'bolt', name: 'Chain Lightning', look: 'storm', every: 5, time: 1.4, hit: 1.4, shot: 'lightning', speed: 15 },
+    { kind: 'nova', name: 'Lightning Whirl', look: 'storm', every: 9, time: 1.5, radius: 6, hit: 1.4 }] },
+  // Ulduar's Kologarn.
+  kologarn: { zone: 'ulduar', room: true, name: 'Kolagarn', base: 'giant', escort: 'stonerevenant', def: { hp: 2900, damage: 45, radius: 2.4, reach: 5.4, windup: 1.4, speed: 0, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Shockwave', look: 'earth', every: 12, time: 2.2, radius: 9, hit: 1.5 },
+    { kind: 'bolt', name: 'Focused Eyebeam', look: 'frost', every: 5, time: 1.4, hit: 1.4, shot: 'lightning', speed: 16 },
+    { kind: 'bolt', name: 'Stone Rubble', look: 'earth', every: 8, time: 1.4, hit: 1.5, shot: 'rock', speed: 13 }] },
+  // Ulduar's Auriaya.
+  auriaya: { zone: 'ulduar', room: true, name: 'Auriya', base: 'vrykulmaiden', escort: 'panther', def: { hp: 2700, damage: 42, radius: 1.3, reach: 3.6, windup: 1.05, speed: 3.9, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Terrifying Screech', look: 'storm', every: 15, time: 2.0, radius: 9, hit: 1.3 },
+    { kind: 'nova', name: 'Sonic Screech', look: 'storm', every: 8, time: 1.6, radius: 6.5, hit: 1.5 },
+    { kind: 'call', name: 'Guardian Swarm', look: 'storm', at: [0.8, 0.5, 0.25], type: 'panther', n: 3 }] },
+  // Ulduar's Hodir.
+  hodir: { zone: 'ulduar', room: true, name: 'Hodur', base: 'giant', escort: 'iceelemental', def: { hp: 2850, damage: 44, radius: 2, reach: 4.6, windup: 1.35, speed: 2.7, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Flash Freeze', look: 'frost', every: 16, time: 3.0, radius: 10, hit: 1.7 },
+    { kind: 'bolt', name: 'Icicle', look: 'frost', every: 5, time: 1.4, hit: 1.4, shot: 'waterbolt', speed: 13 },
+    { kind: 'nova', name: 'Frozen Blows', look: 'frost', every: 9, time: 1.5, radius: 6, hit: 1.5 }] },
+  // Ulduar's Thorim.
+  thorim: { zone: 'ulduar', room: true, name: 'Thorum', base: 'giant', escort: 'ironvrykul', def: { hp: 2900, damage: 45, radius: 1.9, reach: 4.6, windup: 1.2, speed: 3.1, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'bolt', name: 'Chain Lightning', look: 'storm', every: 6, time: 1.4, hit: 1.5, shot: 'lightning', speed: 15 },
+    { kind: 'nova', name: 'Unbalancing Strike', look: 'earth', every: 8, time: 1.4, radius: 5.5, hit: 1.6 },
+    { kind: 'nova', name: 'Lightning Charge', look: 'storm', every: 14, time: 2.4, radius: 9, hit: 1.6 }] },
+  // Ulduar's Freya.
+  freya: { zone: 'ulduar', room: true, name: 'Freyja', base: 'vrykulmaiden', escort: 'leafent', def: { hp: 2800, damage: 42, radius: 1.4, reach: 4, windup: 1.1, speed: 3.3, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'bolt', name: 'Sunbeam', look: 'fire', every: 6, time: 1.4, hit: 1.4, shot: 'lightning', speed: 14 },
+    { kind: 'nova', name: 'Nature\'s Fury', look: 'venom', every: 12, time: 2.2, radius: 8, hit: 1.6 },
+    { kind: 'call', name: 'Allies of Nature', look: 'venom', at: [0.8, 0.6, 0.4, 0.2], type: 'lasher', n: 3 }] },
+  // Ulduar's Mimiron.
+  mimiron: { zone: 'ulduar', room: true, name: 'Mimeron', base: 'protodrake', escort: 'arachnobot', def: { hp: 3000, damage: 45, radius: 2.2, reach: 4.8, windup: 1.25, speed: 3 }, moves: [
+    { kind: 'nova', name: 'Shock Blast', look: 'storm', every: 14, time: 2.8, radius: 9.5, hit: 1.8 },
+    { kind: 'bolt', name: 'Plasma Blast', look: 'fire', every: 6, time: 1.4, hit: 1.5, shot: 'fireball', speed: 14 },
+    { kind: 'nova', name: 'Laser Barrage', look: 'frost', every: 10, time: 2.0, radius: 7.5, hit: 1.5 },
+    { kind: 'call', name: 'Assault Bots', look: 'storm', at: [0.7, 0.45, 0.2], type: 'bomberbot', n: 3 }] },
+  // Ulduar's General Vezax.
+  vezax: { zone: 'ulduar', room: true, name: 'General Vezaks', base: 'faceless', escort: 'faceless', def: { hp: 3050, damage: 46, radius: 1.8, reach: 4.4, windup: 1.25, speed: 3, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'bolt', name: 'Shadow Crash', look: 'storm', every: 6, time: 1.4, hit: 1.5, shot: 'shadow', speed: 12 },
+    { kind: 'nova', name: 'Surge of Darkness', look: 'blood', every: 12, time: 1.8, radius: 6.5, hit: 1.7 },
+    { kind: 'nova', name: 'Searing Flames', look: 'fire', every: 9, time: 2.0, radius: 7.5, hit: 1.4 }] },
+  // Ulduar's Algalon the Observer.
+  algalon: { zone: 'ulduar', room: true, name: 'Algalan the Observer', base: 'vrykulmaiden', escort: 'constellation', def: { hp: 3500, damage: 46, radius: 1.7, reach: 4.6, windup: 1.2, speed: 3.2, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Big Bang', look: 'storm', every: 18, time: 3.4, radius: 11, hit: 1.9 },
+    { kind: 'bolt', name: 'Cosmic Smash', look: 'storm', every: 6, time: 1.4, hit: 1.6, shot: 'lightning', speed: 12 },
+    { kind: 'nova', name: 'Quantum Strike', look: 'frost', every: 8, time: 1.3, radius: 5.5, hit: 1.5 },
+    { kind: 'call', name: 'Living Constellations', look: 'storm', at: [0.75, 0.5, 0.25], type: 'constellation', n: 2 }] },
+  // Ulduar's Yogg-Saron.
+  yoggsaron: { zone: 'ulduar', name: 'Yogg-Saran', base: 'eyetentacle', escort: 'crushtentacle', def: { hp: 3950, damage: 46, radius: 2.6, reach: 5.6, windup: 1.4, speed: 0, ranged: { shot: 'shadow', speed: 12, range: 10 } }, moves: [
+    { kind: 'nova', name: 'Lunatic Gaze', look: 'storm', every: 14, time: 2.8, radius: 10, hit: 1.7 },
+    { kind: 'nova', name: 'Death Ray', look: 'venom', every: 9, time: 2.0, radius: 7.5, hit: 1.5 },
+    { kind: 'call', name: 'Crusher Tentacles', look: 'venom', at: [0.8, 0.55, 0.3], type: 'crushtentacle', n: 2 },
+    { kind: 'nova', name: 'Deafening Roar', look: 'earth', every: 19, time: 2.4, radius: 11, hit: 1.4 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help

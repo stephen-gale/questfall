@@ -96,6 +96,7 @@ ZONES = {
   'zulgurub': 'delapouite/mayan-pyramid',
   'ahnruins': 'lorc/scarab-beetle',
   'ahntemple': 'lorc/sunken-eye',
+  'ulduar': 'delapouite/observatory',
   'obsidiansanctum': 'lorc/double-dragon', 'eyeofeternity': 'lorc/vortex', 'archavon': 'delapouite/rock-golem', 'rubysanctum': 'lorc/burning-tree',
   'zulaman': 'delapouite/eagle-head', 'sunwell': 'lorc/sunbeams',
   'blacktemple': 'lorc/bat-wing',

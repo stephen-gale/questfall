@@ -88,4 +88,4 @@ AT=dict(borean=(4.5,-2),howlingfjord=(7.7,-1),dragonblight=(6.3,-2),grizzly=(7.6
   utgardekeep=(7.8,-1),utgardepinnacle=(7.8,-1.1),nexus=(4.3,-2.1),oculus=(4.3,-2.2),azjolnerub=(6,-2),ahnkahet=(6,-2.1),draktharon=(7.4,-2.4),violethold=(6.4,-3.1),
   gundrak=(7.6,-3.1),hallsofstone=(6.9,-4.5),hallsoflightning=(7,-4.5),culling=(12.6,-1),trialchampion=(6.2,-4.4),forgeofsouls=(5.8,-3.7),pitofsaron=(5.7,-3.7),hallsofreflection=(5.75,-3.6),
   # (the raids)
-  obsidiansanctum=(6.35,-2.05),eyeofeternity=(4.3,-2.3),archavon=(5.7,-2.9),rubysanctum=(6.4,-2.05))
+  obsidiansanctum=(6.35,-2.05),eyeofeternity=(4.3,-2.3),archavon=(5.7,-2.9),rubysanctum=(6.4,-2.05),ulduar=(6.95,-4.6))
