@@ -1,3 +1,4 @@
+// @ts-expect-error (the game has no Node types; only this test reads files)
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ENEMIES } from '../engine/tuning';
@@ -13,7 +14,7 @@ describe('mobs', () => {
       const row = new RegExp(`\\n  ${id}: (\\{ idle: .*?\\})`).exec(view)?.[1];
       if (guardians.has(id) || !row) continue;
       const from = new RegExp(`\\b${id}: \\{ from: '(\\w+)'`).exec(models)?.[1] ?? id;
-      let b: Buffer;
+      let b;
       try { b = readFileSync(new URL(`../../public/models/${from}.glb`, import.meta.url)); } catch { continue; } // (one of the first bosses, drawn on another's model)
       const have = (JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()).animations as { name: string }[]).map(a => a.name);
       const need = [...row.matchAll(/(?:idle|run|hurt|stun|death|spawn): '(\w+)'/g)].map(m => m[1]).concat(def.clipAttack);
