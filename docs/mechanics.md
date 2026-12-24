@@ -1900,7 +1900,7 @@ Melee, in plate, Strength: a two-hander, or a blade in each hand (one blade unti
 rank of that level trained, greens of it in every slot, a two-handed sword, 5 gold and every talent point to spend. They wake at **the Waking Barrow** in Deadwinds Pass
 (a landmark of our own, beside Morgan's Plot) and have three quests of their own, one after another, told by the hill, each paid out there with an item at their feet:
 **Back to Sleep** (30 of the restless dead), **Grave Robbers** (9 stolen grave goods from the ogres) and the **Deadwind Twinmage**. Then a visit to their trainer at the
-**Hollow Barrow**, a burial mound in the city's north-east corner, and after that the board, as everybody. Played by a bot: about four minutes, to level 58.
+**Hollow Barrow**, a burial mound in Kingsreach's north-east corner and in Orgrimar's Valley of Wisdom, and after that the board, as everybody. Played by a bot: about four minutes, to level 58.
 
 He works as the Warrior does move for move (`TWIN`), with four things of his own (`IDENTITY`, `RESOURCES`):
 

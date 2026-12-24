@@ -50,7 +50,7 @@ const SPOTS: Spot[] = [
   // The Valley of Honor.
   ['t_barracks_org', 42, -31.4, S], ['t_archery_org', 28.8, -27.4, 0.2], ['lm_org_ring', 53, -19.6, S], ['t_home_a_org', 55.6, -29.6, -0.4], ['lm_org_banner', 35.4, -26.4, S], ['lm_org_banner', 48.8, -27.4, S], ['lm_org_spikes', 33, -11.4, 0.2], ['lm_org_spikes', 54.4, -11.8, -0.6],
   // The Valley of Wisdom.
-  ['t_barrow_org', -55, -23, 0.3, 1.25], ['t_hold_org', -41, -28.8, S], ['t_grove_org', -26.4, -25, -0.1], ['lm_org_mannoroth', -31.4, -11.6, S], ['lm_org_bonfire', -51, -17.6, S], ['lm_org_bonfire', -33.6, -19.8, S], ['lm_org_banner', -47.8, -20.6, S], ['lm_org_watch', -57, -26, 0.5], ['lm_org_lantern', -20.6, -14.8, S],
+  ['t_barrow_org', -55, -23, 0.3, 1.25], ['t_hold_org', -41, -28.8, S], ['t_grove_org', -26.4, -25, -0.1], ['lm_org_mannoroth', -31.4, -11.6, S], ['lm_org_bonfire', -48.6, -13.6, S], ['lm_org_bonfire', -33.6, -19.8, S], ['lm_org_banner', -47.8, -20.6, S], ['lm_org_watch', -57, -26, 0.5], ['lm_org_lantern', -20.6, -14.8, S],
 ];
 /** Small things about the place, nothing to bump into. */
 const BITS: Spot[] = [
