@@ -1488,7 +1488,7 @@ async function start() {
       : `<p class="what compfrom">${from ? dropsFrom(from) : `Sold at the market for ${money(price)}`}</p>${ridingFor(id)}`}`);
     sfx.pick();
     box.querySelector('.cgo')?.addEventListener('click', () => { profile.mount = id; saveProfile(profile); state.mount = id; sfx.equip(); again(); });
-    box.querySelector('.cbuy')?.addEventListener('click', () => { if (!buyMount(profile, id)) return; state.mount = id; state.mounts = [...profile.mounts!]; state.rides = true; sfx.sell(); showBanner(mountDef(id).name, profile.mounts?.length === 1 ? 'Run a moment to mount up' : 'New mount'); again(); });
+    box.querySelector('.cbuy')?.addEventListener('click', () => { const first = noMount(); if (!buyMount(profile, id)) return; state.mount = id; state.mounts = [...profile.mounts!]; state.rides = true; sfx.sell(); showBanner(mountDef(id).name, first ? 'Run a moment to mount up' : 'New mount'); again(); });
   }));
   /** How a companion's come by, in a few words. */
   const dropsFrom = (c: { who: string; zones?: ZoneKind[] }) => `Drops from ${c.who}${c.zones ? ` in ${c.zones.map(z => BIOME_LABEL[z]).join(' and ')}` : ''}`;
@@ -1917,7 +1917,7 @@ async function start() {
     }));
     overlay.querySelectorAll<HTMLElement>('[data-train]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.train!;
-      if (id === 'riding' || id === 'swiftriding') { if (!buyRiding(profile, id === 'swiftriding')) return; showBanner(rows.find(x => x.id === id)!.name, id === 'riding' ? 'Mounts are sold at the market' : 'Swift mounts are sold at the market'); }
+      if (id === 'riding' || id === 'swiftriding') { if (!buyRiding(profile, id === 'swiftriding')) return; showBanner(rows.find(x => x.id === id)!.name, id === 'riding' ? noMount() ? 'Mounts are sold at the market' : 'Run a moment to mount up' : 'Swift mounts are sold at the market'); }
       else if (id.startsWith('sk-')) { if (!buySkill(profile, id.slice(3))) return; showBanner(skillLook(id.slice(3)).name, 'Learned'); }
       else { if (!trainNext(profile, id as AbilityId)) return; showBanner(NAMES[id as AbilityId], learnt(id as AbilityId)); }
       saveProfile(profile); applyTraining(); sfx.learn(); trainerScreen(true);

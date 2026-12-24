@@ -2989,7 +2989,7 @@ All vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; 
 | Wolf | A red seat on a pelt, no bridle | An iron mask, tusks, a spiked collar, bound shins |
 | Raptor | A leather saddle, reins in a loop | A hide mask with a fan of feathers, plates down to the tail, thigh guards |
 
-**Rare mounts** (Steve 2026-12-23: "Have the other rare mounts to be drops from their appropriate mobs at level 60"): vanilla's that no shop sold. From level 60 every kill of the enemy named has a **0.1%** chance of each of its mounts you haven't (`RARE_MOUNT`); Baron Rivendere's is **2%**. One is yours at once and for good, never found twice, and can be ridden once you've the riding for its speed. Guardians' helpers and rivals drop none. Collections → Mounts lists them under Rare and says what each drops from.
+**Rare mounts** (Steve 2026-12-23: "Have the other rare mounts to be drops from their appropriate mobs at level 60"): vanilla's that no shop sold. From level 60 every kill of the enemy named has a **0.1%** chance of each of its mounts you haven't (`RARE_MOUNT`); Baron Rivendere's is **2%**. One is yours at once and for good, never found twice, shared by all your characters (those bought at the market aren't), and can be ridden once you've the riding for its speed. Guardians' helpers and rivals drop none. Collections → Mounts lists them under Rare and says what each drops from.
 
 | Mount | Speed | Drops from | Where |
 |---|---|---|---|

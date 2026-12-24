@@ -1,9 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { emptyStats, rollUp } from './stats';
+import { emptyStats, getAccountStats, getStats, rollUp, track } from './stats';
+import { ACHIEVEMENTS, pointsOf, worth } from './achievements';
+import type { GameEvent, State } from '../engine/types';
 
 describe('account stats', () => {
   it('roll every character up: counts summed, bests kept', () => {
     const a = rollUp(rollUp(emptyStats(), { timePlayed: 60, enemiesDefeated: 5, bestLevel: 7, fastestRun: 300, kills: { wolf: 3 }, zones: { cave: 1 } }), { timePlayed: 30, enemiesDefeated: 2, bestLevel: 4, fastestRun: 200, kills: { wolf: 1, rat: 1 }, zones: { cave: 2, swamp: 1 } });
     expect([a.timePlayed, a.enemiesDefeated, a.bestLevel, a.fastestRun, a.kills, a.zones]).toEqual([90, 7, 7, 200, { wolf: 4, rat: 1 }, { cave: 3, swamp: 1 }]);
+  });
+  it('keep the hardest rift and the rare elites by name, for the character and the account', () => {
+    const s = { enemies: [{ id: 1, type: 'wolf', rare: 'Bushytail' }, { id: 2, type: 'wolf' }], givers: [] } as unknown as State;
+    const pos = { x: 0, z: 0 }, ev: GameEvent[] = [{ type: 'kill', id: 1, pos }, { type: 'kill', id: 2, pos }, { type: 'riftClear', pos, tier: 7 }, { type: 'riftClear', pos, tier: 3 }];
+    track(ev, s);
+    for (const st of [getStats(), getAccountStats()]) { expect(st.bestRift).toBe(7); expect(st.rares).toEqual({ Bushytail: 1 }); }
+    const a = rollUp(rollUp(emptyStats(), { bestRift: 4, rares: { Fenras: 1 } }), { bestRift: 9, rares: { Fenras: 2 } });
+    expect([a.bestRift, a.rares]).toEqual([9, { Fenras: 3 }]);
+  });
+  it('add up the points of what is earned', () => {
+    const [a, b] = ACHIEVEMENTS;
+    expect(pointsOf({ [a.id]: 1, [b.id]: 2, gone: 3 })).toBe(worth(a) + worth(b));
   });
 });

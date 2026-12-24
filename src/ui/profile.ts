@@ -8,7 +8,7 @@ import { markSaved } from './cloud';
 import type { RaceId } from './races';
 import type { Loadouts } from './loadout';
 import { COMPANION_WAS, type CompanionId } from '../engine/companions';
-import { companionsIn, pool, rosterCompanions } from './companionPool';
+import { companionPool, mountPool } from './sharedPool';
 import { FIRST_MOUNT, isMount, mountDef, mountNow, mountPrice, type MountId } from '../engine/mounts';
 
 const KEY = 'laststand-character';
@@ -85,11 +85,11 @@ export interface Profile {
   skills?: string[]; // fighting styles, the quiver's (or orb's) slot and demons bought at the trainer (`skillsFor`; Steve 2026-12-21)
   loadouts?: Loadouts; // which skills are on the buttons (src/ui/loadout.ts; none: the first learnt)
   seenSkills?: AbilityId[]; // learnt with every button taken, and offered a place since
-  pets?: CompanionId[]; // the companions collected, by any character (companionPool.ts; here, as they were when this one was last played)
+  pets?: CompanionId[]; // the companions collected, by any character (sharedPool.ts; here, as they were when this one was last played)
   petOut?: CompanionId | null; // the one following you
   rides?: boolean; // riding bought from the trainer (characters already at MOUNT_LEVEL before: theirs already)
   swiftRides?: boolean; // Journeyman Riding bought: swift mounts may be
-  mounts?: MountId[]; // the mounts bought (src/engine/mounts.ts)
+  mounts?: MountId[]; // the mounts it bought, and those any character found (src/engine/mounts.ts, sharedPool.ts)
   mount?: MountId; // the one ridden
 }
 
@@ -108,7 +108,9 @@ export function loadProfile(): Profile {
   let json: string | null = null;
   try { json = localStorage.getItem(KEY); } catch { /* storage unavailable */ }
   const p = parseProfile(json);
-  p.pets = pool([...p.pets!, ...rosterCompanions()]); // (every character's)
+  p.pets = companionPool.add([...p.pets!, ...companionPool.inRoster()]); // (every character's)
+  p.mounts = [...new Set([...p.mounts!, ...mountPool.add([...mountPool.among(p.mounts), ...mountPool.inRoster()])])]; // (its own, and every one found)
+  p.mount ??= p.mounts.find(id => canRide(p, id));
   return p;
 }
 /** A character as stored (this one's, or one waiting in the roster: the character select shows them all). */
@@ -146,7 +148,7 @@ export function parseProfile(json: string | null): Profile {
       }
       delete p.dots4;
     }
-    p.pets = companionsIn(p.pets); p.petOut &&= COMPANION_WAS[p.petOut] ?? p.petOut; // (the first line-up's names)
+    p.pets = companionPool.among(p.pets); p.petOut &&= COMPANION_WAS[p.petOut] ?? p.petOut; // (the first line-up's names)
     if (p.petOut && !p.pets.includes(p.petOut)) p.petOut = null;
     p.gold = Math.max(0, Math.floor(p.gold ?? 0)); p.bags = Math.max(0, Math.min(BAG.bags.length, p.bags ?? 0));
     // Gear from before plate: the weapon slot is the main hand, and every item in today's terms.
@@ -290,7 +292,7 @@ export function spend(p: Profile, c: number): boolean {
 /** A companion found, every character's; out with you at once if none is. False if you had it. */
 export function addCompanion(p: Profile, id: CompanionId): boolean {
   if (p.pets?.includes(id)) return false;
-  p.pets = pool([...(p.pets ?? []), id]); p.petOut ||= id; saveProfile(p);
+  p.pets = companionPool.add([...(p.pets ?? []), id]); p.petOut ||= id; saveProfile(p);
   return true;
 }
 
@@ -306,10 +308,10 @@ export function buyRiding(p: Profile, swift = false): boolean {
 }
 /** Whether you've the riding a mount needs. */
 export const canRide = (p: Profile, id: MountId) => mountDef(id).swift ? !!p.rides && !!p.swiftRides : !!p.rides;
-/** A rare mount found, yours; ridden from now on if you can and had none. False if you had it. */
+/** A rare mount found, every character's; ridden from now on if you can and had none. False if you had it. */
 export function addMount(p: Profile, id: MountId): boolean {
   if (p.mounts?.includes(id)) return false;
-  p.mounts = [...(p.mounts ?? []), id]; if (canRide(p, id)) p.mount ??= id; saveProfile(p); return true;
+  p.mounts = [...(p.mounts ?? []), id]; mountPool.add([id]); if (canRide(p, id)) p.mount ??= id; saveProfile(p); return true;
 }
 /** Buy a mount at the market: you're on it from now on. */
 export function buyMount(p: Profile, id: MountId): boolean {
