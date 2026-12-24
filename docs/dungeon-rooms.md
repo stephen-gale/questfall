@@ -20,7 +20,7 @@ raids' `dg_yonder_raids.py` (each read after the files that first modelled the p
 | Wailing Caverns | Cavern of Mists, Crag of the Everliving, Screaming Gully, Winding Chasm | brown rock, teal water, great green ferns, small white and red mushrooms | the glowing teal mushrooms out, ferns in, water deeper teal |
 | The Deadmines | Goblin Foundry, Ironclad Cove, Mast Room | brown timbers, lamps, the foundry, a teal cove | light by place; close already |
 | Shadowfang Keep | Shadowfang Keep courtyard, dining hall, Springvale room | grey-violet cobbles, yellow torchlight, rust banners, straw | purple runner and banners now rust, straw yellow, window patches out |
-| Blackfathom Deeps | Aku'mai's Lair, Moonshrine Ruins, Pool of Ask'ar | blue-green dark, carved elven blocks, green fluted pillars | a little darker; fitted |
+| Blackfathom Deeps | Aku'mai's Lair, Moonshrine Ruins, Pool of Ask'ar | blue-green dark, carved elven blocks, green fluted pillars | light patches as if from windows out; a dark blue cave |
 | The Stockade | Stockade healing area, resting area, entrance | tan block walls, warm torches, barrels by the walls | window patches and mats out, barrels and crates in, warm |
 | Gnomeregan | Clean Zone, Dormitory, Engineering Labs, Clockwerk Run | blue steel, orange-bronze beams, stained brown floor | bronze columns, brown floor, teal haze |
 | Razorfen Kraul | (Razorfen Downs and the Barrens show the same ground) | bare red-brown dirt under vast thorn vines | the yellow meadow out: bare dirt, arching thorns |

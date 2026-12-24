@@ -21,6 +21,7 @@ const HALL: Record<HallStyle, { deep: number; mist: number; stone: number; moon?
 /** Where a dungeon's own light isn't its style's (Steve, 2026-12-24: each to match its WoW self; the census: docs/dungeon-rooms.md):
  *  no moon in a cellar without a window, and a warm dark where it's lit by torches. */
 const OWN: Partial<Record<ZoneKind, Partial<(typeof HALL)[HallStyle]>>> = {
+  blackfathom: { deep: 0x04080e, mist: 0x2c4a68, stone: 0x3e4c5a, moon: 0 },
   shadowfang: { mist: 0x3c4458, moon: 0 },
   stockade: { deep: 0x0c0804, mist: 0x4a3420, stone: 0x6e5a44, moon: 0 },
   gnomeregan: { deep: 0x041012, mist: 0x2c6468, stone: 0x5e4a3a },

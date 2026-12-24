@@ -196,7 +196,7 @@ const TONES: Partial<Record<ZoneKind, Tone>> = {
   ragefire: { night: 0.85, bright: 1.1, gain: [1.0, 0.99, 0.92], dim: [1.4, 1.0, 0.66] },
   wailingcaverns: { bright: 1.1, night: 0.75, ground: [1.12, 0.98, 0.86], gain: [1.02, 0.99, 0.95], dim: [0.98, 1.08, 0.92] },
   shadowfang: { bright: 1.1, gain: [1.04, 0.99, 0.95], dim: [1.45, 1.04, 0.76] },
-  blackfathom: { night: 0.8, ground: [0.7, 0.95, 1.1], gain: [0.82, 0.96, 1.08] },
+  blackfathom: { night: 0.8, ground: [0.62, 0.82, 0.95], gain: [0.66, 0.78, 0.92], dim: [0.62, 0.85, 1.15] },
   stockade: { bright: 1.1, gain: [1.06, 1, 0.92], dim: [1.5, 1.05, 0.62] },
   gnomeregan: { bright: 1.15, gain: [1.02, 1.02, 0.96], dim: [1.0, 1.14, 0.78] },
   scarletlibrary: { night: 0.7, gain: [1.06, 0.99, 0.92], dim: [1.45, 1.02, 0.66] }, scarletarmoury: { night: 0.7, gain: [1.06, 0.98, 0.92], dim: [1.45, 1.02, 0.66] }, scarletcathedral: { night: 0.6, gain: [1.06, 0.99, 0.92], dim: [1.4, 1.02, 0.7] },
