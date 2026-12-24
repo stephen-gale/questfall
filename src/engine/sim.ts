@@ -1,5 +1,6 @@
 // The whole fight, as pure functions: step(state, input) advances one fixed tick and returns the new state plus what
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
+import { WAKING } from './risen';
 import { sideOf } from './sides';
 import { earn, repAt, repsFrom, type RepId } from './reputation';
 import { mountDrop, mountPace } from './mounts';
@@ -137,6 +138,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   [, s.seed] = rand(keep); // (as the one quest drawn at the start used to)
   if (build.intro && level === 1 && !build.xp && !knowsPath(s, s.questZone)) intro(s);
   if (s.bounty) { s.givers = []; tidyBounties(s); }
+  if (build.risen) wake(s);
   return s;
 }
 
@@ -182,6 +184,7 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   keep(() => { if (old.crumb === null || isZone(old.crumb)) s.crumb = old.crumb; });
   keep(() => { const t = old.track; if (t && Number.isInteger(t.k) && isQuest(t.quest)) s.track = { k: t.k, quest: t.quest }; });
   keep(() => { s.quests = num(old.quests, s.quests); s.kills = num(old.kills, s.kills); s.xpRun = num(old.xpRun, s.xpRun); if (old.killsBy && typeof old.killsBy === 'object') s.killsBy = { ...old.killsBy }; });
+  keep(() => { if (typeof old.risen === 'number' && old.risen >= 0 && old.risen < WAKING.quests.length) s.risen = Math.floor(old.risen); });
   keep(() => { if (old.sets) s.sets = num(old.sets, 0); if (old.opened) s.opened = true; });
   keep(() => {
     const r = old.rift;
@@ -230,6 +233,33 @@ function intro(s: State) {
   const d = sub(c, at), l = len(d) || 1, p = view ? { ...view.at } : { x: at.x + d.x / l * 3, z: at.z + d.z / l * 3 };
   collide(s.worldSeed, p, PLAYER.radius);
   s.player.pos = p; s.player.facing = view ? view.face : angleOf(sub(at, p));
+}
+
+/** The Dread Knight's start (risen.ts): at the door of the hill they were buried in, the first of their quests in hand. */
+function wake(s: State) {
+  travel(s, WAKING.zone, []);
+  const m = zone(s.worldSeed).marks?.find(o => o.kind === WAKING.mark);
+  if (m) {
+    const p = { x: m.x + Math.sin(m.rot) * WAKING.door, z: m.z + Math.cos(m.rot) * WAKING.door };
+    collide(s.worldSeed, p, PLAYER.radius); s.player.pos = p; s.player.facing = m.rot;
+  }
+  s.risen = 0; risenQuest(s);
+}
+/** The quest of the Dread Knight's first that `risen` says, taken; past the last, the visit to the trainer. */
+function risenQuest(s: State) {
+  const quest = WAKING.quests[s.risen!];
+  if (!quest) { delete s.risen; s.sets = Math.max(1, s.sets ?? 0); s.givers = [{ quest: 'trainer', have: 1, status: 'done', at: 0, where: 'town', step: 1, risen: true }]; return; }
+  s.givers = [{ quest, have: 0, status: 'taken', at: 0, where: WAKING.zone, step: s.risen! + 1, risen: true }];
+  takeQuest(s, s.givers[0]);
+}
+/** One of them done: its pay there and then, something for them at their feet, and the next. */
+function riseOn(s: State, ev: GameEvent[], bagFull = false) {
+  if (s.givers[0]?.status !== 'done') return;
+  handIn(s, ev, 0, 0, bagFull);
+  dropItem(s, { ...s.player.pos }, ev, BOUNTY.blue, false, false, undefined, true); Object.assign(s.loot[s.loot.length - 1], { lie: BOUNTY.lie, near: true });
+  s.risen!++; const step = s.risen!;
+  risenQuest(s); layOut(s);
+  ev.push({ type: 'risen', step });
 }
 
 /** Whether a quest's mobs stand alone, not in packs (most of its kinds: packSize). */
@@ -1404,6 +1434,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
     visited(s, ev, input.visit);
   }
   if (s.phase === 'fight') scout(s, ev);
+  if (s.risen !== undefined && s.phase === 'fight') riseOn(s, ev, input.bagFull);
   if (input.loot && s.phase === 'fight') loot(s, ev, input.bagRoom ?? (input.bagFull ? 0 : Infinity));
   for (const e of s.enemies) updateEnemy(s, e, ev);
   updateShots(s, ev);

@@ -357,6 +357,8 @@ export const STORY: Partial<Record<QuestId, [string, string]>> = {
   guardian_theradris: ['Theradris is a daughter of the Stonemother herself, and she buried the keeper she loved under those caverns and sat down on the grave. Nothing\'s grown right since. Move her, {name}, if a mountain can be moved.', 'There\'s green coming up already. I\'d nearly forgotten what it looked like.'],
   guardian_rivendere: ['Baron Rivendere had the finest stables in the city, and when he sold us all to the dead he took his favourite horse along. He still rides out from the slaughterhouse every night. Unhorse him, {name}.', 'And the horse? Ah. Well. It was a kindness, I suppose, by then.'],
   // A new character's: the Marshal sends them to their trainer; back in the city, the gate warden sends them on to Goldenshire.
+  barrowdead: ['You were laid here with your sword on your chest, before there was a tower in this valley or a road to it. Tonight something woke the whole hill. The others got up with nothing behind their eyes. You got up with your name, {name}. Put them back.', 'Quiet again.'],
+  barrowgoods: ['The ogres did it. They broke the seal on your door and carried off everything that shone, and the dead got up to look for it. Take it back.', 'All of it, and one ring they never sold. It still fits.'],
   letter: ['Back from your trainer, {name}? Good. Goldenshire still needs every {class} it can get, and the Marshal will have more work for you. The gryphon master by the south wall will fly you there.', 'Back already, {name}! The Marshal will be glad to see you.'],
   trainer: ['Your trainer in Kingsreach will teach you more, {name}. Go and see them.', ''],
   // Last Stand's errands in the city between bounties.
@@ -832,14 +834,22 @@ const WAIT: Record<QuestDef['kind'], string> = {
   gather: 'Not all of them yet? Keep looking, they\'re out there.', use: 'Not done yet? Off you go, {name}.', deliver: '', explore: 'Seen it yet? It\'s marked on your map.', wanted: 'Still breathing, is he? The bounty stands.',
 };
 
-export interface StoryContext { name: string; cls: string; zone: string; settlement: string; to?: string; mark?: string }
+/** What the hill says to its Dread Knight, where another giver would speak otherwise (risen.ts). */
+export const RISEN_STORY: Partial<Record<QuestId, [string, string]>> = {
+  guardian_twinmage: ['There were words over your door. An ogre with two heads read them aloud, because one head dared the other. He\'s at the end of the valley, sounding out the second line. Don\'t let him finish it.', 'He\'d got as far as your name.'],
+  trainer: ['There\'s another hill like yours, under {city}. They built the walls round it and never asked who was inside. Your Hearthstone will take you. Go in, {name}. Somebody has kept a light burning.', ''],
+};
+/** Who speaks to them: nobody they can see. */
+export const HILL = { name: 'The Waking Barrow' };
+
+export interface StoryContext { city?: string; name: string; cls: string; zone: string; settlement: string; to?: string; mark?: string }
 const fill = (t: string, c: StoryContext) => t.replace(/\{(\w+)\}/g, (all, k: string) => (k === 'class' ? c.cls : c[k as keyof StoryContext]) ?? all); // ({class}: the class's name)
 
 /** What a quest's giver says: offering it (`tell`, with a word first if it's a later step of their chain: `step`),
  *  while it isn't done (`wait`), and on its handing in (`done`). */
-export function questStory(q: QuestDef, c: StoryContext, step = 1): { tell: string; wait: string; done: string } {
-  const [tell, done] = STORY[q.id] ?? [`${q.name}: see what you can do, {name}.`, 'Well done, {name}.'];
-  const onward = step > 1 && q.kind !== 'deliver' ? `${ONWARD[(step + q.id.length) % ONWARD.length]} ` : '';
+export function questStory(q: QuestDef, c: StoryContext, step = 1, risen = false): { tell: string; wait: string; done: string } {
+  const [tell, done] = (risen ? RISEN_STORY[q.id] : undefined) ?? STORY[q.id] ?? [`${q.name}: see what you can do, {name}.`, 'Well done, {name}.'];
+  const onward = step > 1 && !risen && q.kind !== 'deliver' ? `${ONWARD[(step + q.id.length) % ONWARD.length]} ` : '';
   return { tell: fill(onward + tell, c), wait: fill(WAIT[q.kind], c), done: fill(done, c) };
 }
 

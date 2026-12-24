@@ -2,6 +2,7 @@
 // `laststand-run`); the others wait in `laststand-roster` as `{ active, chars: { id: { character, stats, run, created } } }`.
 // New, select and delete swap saves between them; the caller reloads the game afterwards so everything starts from the
 // character now in play.
+import { WAKING } from '../engine/risen';
 import { markSaved } from './cloud';
 import { raceOf, type RaceId } from './races';
 import { CLASSES, type ClassId } from '../engine/loot';
@@ -88,7 +89,7 @@ export function untouched(): boolean {
 }
 /** Start a new level-1 character of a class and race (the current one is kept): stored as just its class, race and name
  *  till it's first loaded (profile.ts gives it its class's starting gear). */
-export function newCharacter(cls: ClassId = 'knight', name?: string, race: RaceId = 'human') { const r = load(); if (!untouched()) stash(r); bring(r, null); write(LIVE.character, JSON.stringify({ cls, name, ...(race === 'human' ? {} : { race }) })); save(r); }
+export function newCharacter(cls: ClassId = 'knight', name?: string, race: RaceId = 'human') { const r = load(); if (!untouched()) stash(r); bring(r, null); write(LIVE.character, JSON.stringify({ cls, name, ...(race === 'human' ? {} : { race }), ...(cls === 'dreadknight' ? { level: WAKING.level, cap60: true, slots8: true, asleep: true } : {}) })); save(r); }
 
 /** Change a character waiting in the roster (the one in play is changed through its profile). */
 function amend(id: string, change: (p: Record<string, unknown>) => void) {
@@ -96,6 +97,8 @@ function amend(id: string, change: (p: Record<string, unknown>) => void) {
   if (!c) return;
   try { const p = JSON.parse(c.character ?? '{}') as Record<string, unknown>; change(p); c.character = JSON.stringify(p); save(r); } catch { /* left as it was */ }
 }
+/** Whether a class can be made yet: a Dread Knight once any character has reached the level they wake at. */
+export const canMake = (cls: ClassId) => cls !== 'dreadknight' || characters().some(c => c.level >= WAKING.level);
 export const renameCharacter = (id: string, name: string) => amend(id, p => { p.name = name; });
 /** A new race for a character in the roster (Human stored as none, as newCharacter does). */
 export const changeRace = (id: string, race: RaceId) => amend(id, p => { if (race === 'human') delete p.race; else p.race = race; });

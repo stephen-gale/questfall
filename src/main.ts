@@ -21,7 +21,8 @@ import { isRift } from './engine/maps';
 import { scapeOf } from './ui/soundscape';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './engine/names';
 import { markName } from './engine/landmarks';
-import { WARDEN, contactOf, giverOf, questStory, slayLine, type Person } from './engine/story';
+import { WAKING } from './engine/risen';
+import { HILL, WARDEN, contactOf, giverOf, questStory, slayLine, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS } from './engine/guardians';
@@ -71,7 +72,7 @@ import { checkToken, getToken, setToken } from './ui/github';
 import { RUN_VERSION, loadRun, saveRun, staleRun, type RunSave } from './ui/runSave';
 import { accountLine, heroLine, hhmm, parseStats, purse } from './ui/dashboard';
 import { CharStage, RACE_SCENE } from './ui/charStage';
-import { activeId, characters, changeRace, deleteCharacter, dropTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter, untouched } from './ui/roster';
+import { activeId, canMake, characters, changeRace, deleteCharacter, dropTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter, untouched } from './ui/roster';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 /** An element's words, set only when they change: set every frame, even to the same, they have the whole page laid out again. */
@@ -920,7 +921,7 @@ async function start() {
     return m ? markName(m.kind).replace(/^The /, 'the ') : 'the place marked on your map';
   };
   /** Who a giver is (as they stand now: one of their settlement's three, or someone out at a landmark). */
-  const personOf = (g: Giver, k: number): Person => { const m = awayAt(g); return g.where === 'town' ? WARDEN : m ? contactOf(g.where, m) : giverOf(g.where as WildKind, g.at ?? k); };
+  const personOf = (g: Giver, k: number): Person => { const m = awayAt(g); return g.risen ? { ...HILL, look: '' } : g.where === 'town' ? WARDEN : m ? contactOf(g.where, m) : giverOf(g.where as WildKind, g.at ?? k); };
   /** The zone a quest is about: its giver's (the city gate warden's letter: the zone it's for, the quests'). */
   const aboutZone = (g?: Giver): ZoneKind => !g ? state.questZone : g.quest === 'trainer' ? 'town' : g.where === 'town' ? state.questZone : g.where; // (the trainer's visit: the city)
   /** Where an errand goes: whoever's at its landmark (once taken), or "someone out in the zone" (on offer). */
@@ -929,7 +930,7 @@ async function start() {
   const storyOf = (g: Giver) => {
     const q = questDef(state, g.quest), w = aboutZone(g) as WildKind;
     return questStory(q, { name: nameOf(profile), cls: CLASS_NAMES[profile.cls] ?? 'adventurer', zone: BIOME_LABEL[w], settlement: SETTLEMENT_NAME[w] ?? 'the settlement',
-      to: g.dest ? contactOf(g.where, g.dest).name : 'our scout', mark: g.dest ? markName(g.dest).replace(/^The /, 'the ') : 'the landmark' }, g.step ?? 1);
+      to: g.dest ? contactOf(g.where, g.dest).name : 'our scout', mark: g.dest ? markName(g.dest).replace(/^The /, 'the ') : 'the landmark', city: CITY_NAME }, g.step ?? 1, !!g.risen);
   };
   // (The count is its own span, so the quest log can make it pop as it ticks up.)
   const goalLine = (q: QuestDef, have: number, g?: Giver) => q.id === 'trainer' || q.id === 'talents' ? `Visit the ${CLASS_UI[profile.cls].trainer.name}` : q.id === 'market' ? 'Visit the market' : q.kind === 'deliver' ? `Deliver to ${g?.dest ? contactOf(g.where, g.dest).name : 'them'}` : q.kind === 'boss' ? `${q.item} slain: <i class="n">${have}</i>/1` : `${q.items}: <i class="n">${Math.min(have, q.need)}</i>/${q.need}`;
@@ -970,11 +971,13 @@ async function start() {
   questCard.addEventListener('click', e => { if (performance.now() - cardAt < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
   let questArt: BuildingPortrait | null = null;
   const closeQuest = () => { questCard.hidden = true; questArt?.dispose(); questArt = null; paused = false; last = performance.now(); };
+  /** The hill's next words to its Dread Knight (risen.ts), once nothing's fighting them and no screen's up. */
+  const hillSpeaks = () => { if (!state.givers[0]?.risen) return; if (paused || fighting() || state.phase !== 'fight') setTimeout(hillSpeaks, 700); else openQuest(0, false, true); };
   /** A quest's card: what it asks (and how far along, if taken) and its rewards, a choice of items shown from the start
    *  under "Reward options:", none picked (tap one to see it); handing it in, "Choose your reward:", tap the one you
    *  want first, WoW-style; by its giver, Accept or Complete Quest. */
   let pendingPick = 0;
-  const openQuest = (k: number, byGiver: boolean) => {
+  const openQuest = (k: number, byGiver: boolean, told = false) => { // (told: the hill's next words to its Dread Knight, brought up by themselves)
     const g = state.givers[k], q = questDef(state, g.quest), rewards = g.rewards ?? [];
     const act = byGiver && g.status === 'offer' ? 'Accept' : byGiver && g.status === 'done' ? 'Complete Quest' : '';
     const choose = act === 'Complete Quest' && rewards.length > 1;
@@ -988,16 +991,16 @@ async function start() {
     // (WoW's: who's speaking, what they say (offering it, waiting on it, or taking it back), then its objectives.)
     const who = personOf(g, k), said = storyOf(g), words = byGiver && g.status === 'done' ? said.done : byGiver && g.status === 'taken' ? said.wait || said.tell : said.tell;
     const errandDone = q.kind === 'deliver' && g.status === 'done';
-    const kind = turnin ? '<p class="kind band">✔ Quest Complete</p>' : `<p class="kind">${g.status === 'offer' ? 'New Quest' : g.status === 'done' && !errandDone ? 'Quest complete' : 'Quest'}${(g.step ?? 1) > 1 ? ` · part ${g.step}` : ''}</p>`;
+    const kind = turnin ? '<p class="kind band">✔ Quest Complete</p>' : `<p class="kind">${g.status === 'offer' ? 'New Quest' : g.status === 'done' && !errandDone ? 'Quest complete' : told ? 'New Quest' : 'Quest'}${(g.step ?? 1) > 1 ? ` · part ${g.step}` : ''}</p>`;
     questCard.innerHTML = `<div class="card quest ${turnin ? `turnin${choose ? '' : ' picked'}` : g.status === 'offer' ? 'offer' : 'log'}"><button class="x" aria-label="Close">×</button>${kind}<h2>${q.name}</h2>${q.outlaw && !turnin ? `<div class="wanted"><b>Wanted</b><span>${esc(q.outlaw.name)}</span></div>` : ''}`
       + `<p class="who">${esc(byGiver || g.status === 'offer' ? who.name : giverName(g, k))}</p><p class="story">${esc(words)}</p>${q.id === 'trainer' ? '<canvas class="hall"></canvas>' : ''}`
       + (turnin ? '' : `<h3>Quest Objectives</h3><p class="ask">${askLine(q, g)}</p><p class="where">${whereLine(aboutZone(g))}</p>${g.status !== 'offer' && !errandDone ? `<p class="prog${g.status === 'done' ? ' done' : ''}">${goalLine(q, g.have, g)}</p>` : ''}`)
       + `<h3>Rewards</h3>`
       + (rewards.length ? `<p class="rwlabel">${label}</p><div class="rewards">${tiles}</div><div class="rwinfo">${choose ? '<p class="hint">Tap the reward you want</p>' : ''}</div>` : '')
       + `<p class="reward">${rewards.length ? 'You will also receive' : 'You will receive'}: <b>${giverXp(state, g)} XP</b>${rewards.length || g.quest === 'letter' ? '' : ' and an item'}${g.where === state.questZone ? ` <span class="bonus">(${QUEST.bonus}× bonus zone)</span>` : ''}</p>`
-      + (!byGiver && (g.status === 'taken' || g.status === 'done') ? `<button class="track${tracked(state) === k ? ' on' : ''}">${tracked(state) === k ? 'Clear Active Quest' : 'Make Active Quest'}</button>` : '') // (at the top of the options: Steve 2026-12-19)
+      + (!byGiver && !told && (g.status === 'taken' || g.status === 'done') ? `<button class="track${tracked(state) === k ? ' on' : ''}">${tracked(state) === k ? 'Clear Active Quest' : 'Make Active Quest'}</button>` : '') // (at the top of the options: Steve 2026-12-19)
       + (act === 'Accept' ? `<div class="acts"><button class="ok">Accept</button><button class="decline">Decline</button></div>` : `<button class="ok"${choose ? ' disabled' : ''}>${act || 'OK'}</button>`)
-      + (!byGiver && (g.status === 'taken' || g.status === 'done') ? '<button class="abandon">Abandon Quest</button>' : '') + '</div>';
+      + (!byGiver && !g.risen && (g.status === 'taken' || g.status === 'done') ? '<button class="abandon">Abandon Quest</button>' : '') + '</div>';
     questCard.hidden = false; cardAt = performance.now();
     // (The visit to your trainer: their building drawn, so you know it when you see it.)
     questArt?.dispose(); questArt = null;
@@ -1308,7 +1311,8 @@ async function start() {
     trackRunStart();
     overlay.classList.remove('on', 'page'); document.body.classList.remove('menu'); pauseBtn.classList.remove('hidden'); paused = false;
     // The town you're setting out from.
-    showBanner(placeNow(), hereKind(state) === 'town' ? 'Town' : SETTLEMENT_NAME[hereKind(state) as WildKind] ?? '');
+    if (profile.asleep) { delete profile.asleep; saveProfile(profile); keepRun(false); openQuest(0, false, true); }
+    else showBanner(placeNow(), hereKind(state) === 'town' ? 'Town' : SETTLEMENT_NAME[hereKind(state) as WildKind] ?? '');
     setCardDue();
   };
   let runLost = 0; // greens left behind this run because the bag was full
@@ -2414,7 +2418,7 @@ async function start() {
     const BLURB: Record<ClassId, string> = Object.fromEntries(CLASSES.map(c => [c, CLASS_UI[c].blurb])) as Record<ClassId, string>;
     const first = untouched(); // (a first-time player: the first screen there is)
     if (first) { document.body.classList.add('menu'); controls.setAutoRun(false); }
-    show(`${first ? `<button id="hset" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button><h1 class="dashtitle">Questfall</h1><h2>Choose a class</h2>` : '<h1>New character</h1>'}<div class="classes">${OPEN_CLASSES.filter(c => racesFor(c).length).sort((a, b) => CLASS_NAMES[a].localeCompare(CLASS_NAMES[b])).map(c => `<button class="classpick alt" data-cls="${c}">${gameIcon(`cls_${c}`)}<b>${CLASS_NAMES[c]}</b><small>${BLURB[c]}</small></button>`).join('')}</div>${first ? '' : '<button id="back">Back</button>'}`, !first);
+    show(`${first ? `<button id="hset" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button><h1 class="dashtitle">Questfall</h1><h2>Choose a class</h2>` : '<h1>New character</h1>'}<div class="classes">${OPEN_CLASSES.filter(c => racesFor(c).length && (!first || canMake(c))).sort((a, b) => CLASS_NAMES[a].localeCompare(CLASS_NAMES[b])).map(c => `<button class="classpick alt${canMake(c) ? '' : ' no'}" data-cls="${c}"${canMake(c) ? '' : ' disabled'}>${gameIcon(`cls_${c}`)}<b>${CLASS_NAMES[c]}</b><small>${canMake(c) ? BLURB[c] : `Reach level ${WAKING.level} with any character`}</small></button>`).join('')}</div>${first ? '' : '<button id="back">Back</button>'}`, !first);
     $(first ? 'hset' : 'back').addEventListener('click', () => first ? settingsScreen() : title());
     for (const el of overlay.querySelectorAll<HTMLElement>('.classpick')) el.addEventListener('click', () => raceScreen(el.dataset.cls as ClassId));
   };
@@ -2826,6 +2830,7 @@ async function start() {
               if (g?.status === 'offer' && !state.bounty) setTimeout(() => showBanner('More work', `${questDef(state, g.quest).name} · from the same giver`), 2200);
             }
             // (All three handed in: the quests have moved on; the flight master knows where.)
+            if (e.type === 'risen') setTimeout(hillSpeaks, 2600);
             if (e.type === 'bountiesUp') showBanner('New quests', 'On the board');
             if (e.type === 'bountiesTaken') { showBanner('Quests taken'); for (const g of state.givers) if (g.status === 'taken') unfold(g.where); }
             if (e.type === 'bountiesDone') { setTimeout(() => { { const er = state.givers.find(g => isErrand(g.quest)); showBanner('Quests complete', er ? goalLine(questDef(state, er.quest), 1, er) : 'New ones on the board'); } document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }, 1800); }
