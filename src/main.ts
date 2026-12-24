@@ -1824,8 +1824,9 @@ async function start() {
   /** What's been done and found, for what's left in a dungeon. */
   const foundNow = (): Found => ({ cls: profile.cls, recent: state.recent, kills: getStats().kills, rares: getAccountStats().rares, pets: profile.pets, mounts: profile.mounts, piece: gotPiece });
   const LEFT_NAMES = { bosses: ['Boss', 'Bosses'], places: ['Place', 'Places'], rares: ['Rare elite', 'Rare elites'], pets: ['Companion', 'Companions'], mounts: ['Mount', 'Mounts'] };
-  /** The Meeting Stone's filter (Steve 2026-12-24): what's open to you, what isn't yet, and leaving out those with nothing left to do. Kept while the game's open. */
-  const stoneFilter = { avail: true, unavail: false, hide: true };
+  /** The Meeting Stone's filters (Steve 2026-12-24: "a filters button. In there are 2 checkboxes - show unavailable and show completed"): what's
+   *  open to you with something left to do is always listed. Kept while the game's open. */
+  const stoneFilter = { unavail: false, done: false };
   /** The Meeting Stone's card (Steve 2026-12-24: "a Meeting Stone in the city to open the dungeon selection screen"): the list of dungeons
    *  and raids ("default on the dungeon list"), filtered, at the last you ran or the furthest you've reached; tap one for what's left there, its set and
    *  tokens, and Enter, the arrows stepping along those listed. Its other faces: its lore, and that set's pieces to trade for. */
@@ -1837,14 +1838,14 @@ async function start() {
     if (at < 0) at = furthest;
     const under = (st: Step) => st.set === null ? `Level ${st.level}` : `Tier ${TIER_NAMES[st.set]}`;
     const found = foundNow(), full = new Set(ROAD.filter(st => completed(st, found)).map(st => st.id)); // (nothing's found while the card's up)
-    const listed = () => ROAD.map((_, i) => i).filter(i => (open(ROAD[i]) ? stoneFilter.avail : stoneFilter.unavail) && !(stoneFilter.hide && full.has(ROAD[i].id)));
+    const listed = () => ROAD.map((_, i) => i).filter(i => (stoneFilter.unavail || open(ROAD[i])) && (stoneFilter.done || !full.has(ROAD[i].id)));
     /** The one listed before or after this. */
     const beside = (by: number) => by < 0 ? listed().filter(i => i < at).pop() : listed().find(i => i > at);
     paused = true;
     questCard.innerHTML = `<div class="card quest rift stone"><button class="x" aria-label="Close">×</button><h2>Meeting Stone</h2>`
       + (r ? `<p class="deep"><b>${esc(BIOME_LABEL[r.zone])}</b><span>${r.id.endsWith('+') ? `Tier ${TIER_NAMES[stepOf(r.id)!.set!]} · ` : ''}${Math.floor(r.fill / RIFT.need * 100)}%</span></p><button class="ok in">Continue</button>` : '')
       + '<div class="tens"><button data-page="-1" aria-label="Earlier">‹</button><div class="which"><b></b><span></span></div><button data-page="1" aria-label="Later">›</button></div>'
-      + `<div class="sfilter">${([['avail', 'Available'], ['unavail', 'Unavailable'], ['hide', 'Hide completed']] as const).map(([k, name]) => `<button data-filt="${k}" aria-pressed="${stoneFilter[k]}">${name}</button>`).join('')}</div>`
+      + `<div class="sfilter"><button class="alt" aria-expanded="false">Filters <span class="caret">▾</span></button><div class="menu" hidden>${([['unavail', 'Show unavailable'], ['done', 'Show completed']] as const).map(([k, name]) => `<label><input type="checkbox" data-filt="${k}" ${stoneFilter[k] ? 'checked' : ''}><span>${name}</span></label>`).join('')}</div></div>`
       + '<div class="top"><div class="art"></div><button class="alt tolore">Lore</button></div><div class="left"></div><h3 class="setline"></h3><div class="tokens"><span></span><button class="alt"></button></div><div class="list"></div><button class="ok go"></button><button class="all again">Start again</button><button class="all back">Back</button></div>';
     const q = <T extends HTMLElement>(sel: string) => questCard.querySelector<T>(sel)!;
     const show = () => {
@@ -1893,7 +1894,10 @@ async function start() {
     q('.tokens button').addEventListener('click', () => { face = face === 'pieces' ? 'dungeon' : 'pieces'; show(); });
     q('.tolore').addEventListener('click', () => { face = 'lore'; sfx.pick(); show(); });
     q('.back').addEventListener('click', () => { face = face === 'dungeon' ? 'all' : 'dungeon'; show(); });
-    questCard.querySelectorAll<HTMLElement>('[data-filt]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.filt as keyof typeof stoneFilter; stoneFilter[k] = !stoneFilter[k]; b.setAttribute('aria-pressed', `${stoneFilter[k]}`); sfx.pick(); show(); }));
+    const filters = q('.sfilter button'), menu = q('.sfilter .menu'), fold = (shut: boolean) => { menu.hidden = shut; filters.setAttribute('aria-expanded', `${!shut}`); };
+    filters.addEventListener('click', () => fold(!menu.hidden));
+    q('.stone').addEventListener('click', e => { if (!menu.hidden && !(e.target as HTMLElement).closest('.sfilter')) { fold(true); e.stopPropagation(); } }, true); // (a tap outside only shuts it)
+    questCard.querySelectorAll<HTMLInputElement>('[data-filt]').forEach(c => c.addEventListener('change', () => { stoneFilter[c.dataset.filt as keyof typeof stoneFilter] = c.checked; sfx.pick(); show(); }));
     questCard.querySelectorAll<HTMLElement>('[data-page]').forEach(b => b.addEventListener('click', () => { at = beside(+b.dataset.page!) ?? at; if (ROAD[at].set === null && face === 'pieces') face = 'dungeon'; show(); }));
     sfx.talk();
   };
