@@ -1510,7 +1510,7 @@ async function start() {
           return `<button class="comp${got ? '' : ' missing'}${profile.petOut === id ? ' out' : ''}" data-comp="${id}" aria-label="${esc(COMPANIONS[id].name)}${got ? '' : ' (not collected)'}">${companionIcon(id)}</button>`; }).join('')}</div>`,
         wire: () => overlay.querySelectorAll<HTMLElement>('[data-comp]').forEach(el => el.addEventListener('click', () => {
           const id = el.dataset.comp as CompanionId, got = !!profile.pets?.includes(id), out = profile.petOut === id;
-          const box = tip(el, `<div class="comptip${got ? '' : ' missing'}">${companionIcon(id)}<h3>${esc(COMPANIONS[id].name)}</h3></div>${got ? '' : `<p class="what compfrom">${companionFrom(id)}</p>`}${got ? `<button class="cgo${out ? ' alt' : ''}">${out ? 'Dismiss' : 'Summon'}</button>` : ''}`);
+          const box = tip(el, `<div class="comptip${got ? '' : ' missing'}"><span class="pic">${companionIcon(id)}</span><h3>${esc(COMPANIONS[id].name)}</h3></div>${got ? '' : `<p class="what compfrom">${companionFrom(id)}</p>`}${got ? `<button class="cgo${out ? ' alt' : ''}">${out ? 'Dismiss' : 'Summon'}</button>` : ''}`);
           sfx.pick();
           box.querySelector('.cgo')?.addEventListener('click', () => { sendOut(out ? null : id); sfx.pick(); collectionsScreen(charFrom, true); });
         })) },
@@ -1528,7 +1528,7 @@ async function start() {
   /** Tap one: its picture close to, then Ride it if it's yours, or (at the market) Buy it. */
   const wireMounts = (again: () => void, shop = false) => overlay.querySelectorAll<HTMLElement>('[data-mount]').forEach(el => el.addEventListener('click', () => {
     const id = el.dataset.mount as MountId, got = !!profile.mounts?.includes(id), on = profile.mount === id, price = mountPrice(id), gold = profile.gold ?? 0, from = mountDef(id).from;
-    const box = tip(el, `<div class="comptip${got || shop ? '' : ' missing'}">${mountIcon(id)}<h3>${esc(mountDef(id).name)}</h3>${from ? `<small>+${pc(mountPace(id))} speed</small>` : ''}</div>${
+    const box = tip(el, `<div class="comptip${got || shop ? '' : ' missing'}"><span class="pic">${mountIcon(id)}</span><h3>${esc(mountDef(id).name)}</h3>${from ? `<small>+${pc(mountPace(id))} speed</small>` : ''}</div>${
       got ? `${ridingFor(id)}<button class="cgo" ${on || !canRide(profile, id) ? 'disabled' : ''}>${on ? 'Riding' : 'Ride'}</button>`
       : shop ? `${ridingFor(id)}<button class="cbuy" ${canRide(profile, id) && gold >= price ? '' : 'disabled'}>Buy · ${money(price, gold)}</button>`
       : `<p class="what compfrom">${from ? dropsFrom(from) : `Sold at the market for ${money(price)}`}</p>${ridingFor(id)}`}`);

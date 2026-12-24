@@ -1,6 +1,6 @@
 import { BOSS_EASE } from './bossEase';
 import { describe, expect, it } from 'vitest';
-import { newGame as fresh, carryOver, flights, stockBoard, zoneQuests, hereKind, packSize, questWay, stoneAt, step } from './sim';
+import { newGame as fresh, bountiesReady, tidyBounties, carryOver, flights, stockBoard, zoneQuests, hereKind, packSize, questWay, stoneAt, step } from './sim';
 import { ORDER, ROAD, riftBlow, riftHealth, riftSpot, riftWorth, roadReached, stepOf, stepOpen, stepsOpen } from './rifts';
 import { idle, newGame, run } from './testkit';
 import { ENEMIES, RIFT, RIFT_LOOT, TICK } from './tuning';
@@ -11,7 +11,7 @@ import { route } from './nav';
 import { ZONES, standable, zone, zoneSeed } from './world';
 import { hasQuests, isRift, MAPS } from './maps';
 import type { GameEvent, State } from './types';
-import type { WildKind } from './world';
+import type { WildKind, ZoneKind } from './world';
 
 const RIFTS = ZONES.filter(isRift);
 /** Whether a set before its own has no place yet (the Ruby Sanctum's, till Ulduar's in). */
@@ -263,6 +263,18 @@ describe('the dungeons and raids', () => {
     const { id: _, ...old } = s.rift!; expect(over({ ...s, rift: { ...old, tier: 7 } as never }).rift).toMatchObject({ id: 'naxxramas', fill: 55 }); // (from when it had a rift's number)
     const held = (status: 'taken' | 'done') => over({ ...s, rift: undefined, givers: [{ quest: s.givers[0]?.quest ?? 'chiefBoars', have: 0, status, at: 0, where: RIFTS[0], step: 1 }] }).givers.filter(g => isRift(g.where) && g.status === status);
     expect(held('taken')).toEqual([]); expect(held('done')).toHaveLength(1); // (one done already is still handed in)
+  });
+  it('a quest still held in a dungeon goes as the character is loaded, whatever version saved it; the rest of the set hands in without it', () => {
+    const s = fresh(5, zoneSeed(7, 'town'), { level: 25, xp: 0, bounty: true });
+    const held = (where: ZoneKind, status: 'taken' | 'done') => ({ quest: 'chiefCorsairs' as const, have: status === 'done' ? 25 : 3, need: 25, status, at: 0, where, step: 1 });
+    const tidied = (...givers: State['givers']) => { const t: State = { ...s, givers }; tidyBounties(t); return t; };
+    for (const status of ['taken', 'done'] as const) {
+      const t = tidied(held('cave', status), held('forest', 'done'), held('plains', 'done'));
+      expect(t.givers.map(g => g.where)).toEqual(['forest', 'plains']); expect(bountiesReady(t)).toBe(true);
+    }
+    const alone = tidied(held('cave', 'taken'));
+    expect(alone.givers).toHaveLength(3); expect(alone.givers.every(g => g.status === 'offer' && !isRift(g.where))).toBe(true); // (three new ones on the board)
+    expect(bountiesReady(tidied(held('cave', 'done')))).toBe(true); // (all that's held, and done: still handed in)
   });
   it('a pack of every kind is one the bar knows', () => { for (const t of Object.keys(ENEMIES) as (keyof typeof ENEMIES)[]) expect(riftWorth(t, packSize(t, 60), false)).toBeGreaterThan(0); });
 });
