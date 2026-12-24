@@ -7,8 +7,9 @@ import { SKILLS, SKILL_FALL, type Skill, type SkillId } from '../engine/skills';
 import type { GameEvent, State } from '../engine/types';
 import { buzz, sfx, type Missile } from './audio';
 import type { Fx } from './fx';
-import { burnMat, tint } from './glow';
+import { burnMat, tint, veinMat } from './glow';
 import { ARCHER_GLYPH } from './layout';
+import type { SkillLooks, Spot } from './skillLooks';
 import { propGroup } from './world';
 
 /** What falls for each: how many to a cast (or a storm's tick), how wide and long each is, and `one` for a single great one on the spot. */
@@ -30,6 +31,8 @@ const LANDS: Partial<Record<SkillId, 'blast' | 'thunderclap' | 'holy' | 'whirl' 
   flashheal: 'holy', halo: 'holy', seedofcorruption: 'shadow', thunderstorm: 'lightning', healingwave: 'waterbolt', earthquake: 'thunderclap',
   flashoflight: 'holy', divinestorm: 'whirl', avengersshield: 'hammer', avengingwrath: 'holy', thrash: 'whirl', killingspree: 'whirl', frenziedregeneration: 'moonfire', savageroar: 'hex',
 };
+/** Ground that cracks open rather than burns, and how dark it is between the cracks. */
+const BROKEN: Partial<Record<string, number>> = { consecration: 0, earthquake: 0.85 };
 const TOTEMS: readonly string[] = ['magmatotem', 'healingstream'];
 const look = (id: SkillId) => SKILLS[id] as Skill;
 /** A skill's colour, by its button's. */
@@ -47,7 +50,8 @@ export class SkillFx {
   private m4 = new THREE.Matrix4(); private p = new THREE.Vector3(); private s = new THREE.Vector3(); private q = new THREE.Quaternion(); private turn = new THREE.Euler();
   private patchGeo = (() => { const g = new THREE.PlaneGeometry(2, 2, 8, 8); g.rotateX(-Math.PI / 2); g.computeBoundingSphere(); g.boundingSphere!.radius += 10; return g; })(); // (cut up small, to lie on the hills)
 
-  constructor(private scene: THREE.Scene, private fx: Fx) {
+  /** `looks`: how each is drawn (skillLooks.ts); `spot`: whoever stands where something lands, to go with them as they move. */
+  constructor(private scene: THREE.Scene, private fx: Fx, private looks: SkillLooks, private spot: (p: { x: number; z: number }) => Spot) {
     // (The great rock in a Meteor; the fire round it, and all the smaller ones, are comets: burst.ts.)
     this.core = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.4, 1), new THREE.MeshLambertMaterial({ color: 0x4a3830, emissive: 0x1c0600, flatShading: true }), FALLS.great);
     this.core.count = 0; this.core.visible = false; this.core.frustumCulled = false; scene.add(this.core);
@@ -83,12 +87,14 @@ export class SkillFx {
         const colour = skillColour(e.id), k = SKILLS[e.id as SkillId] as Skill | undefined;
         if (k?.ground?.follow) { // (Bladestorm, Berserk: round and round him)
           const a = Math.random() * Math.PI * 2;
-          for (const turn of [0, Math.PI]) this.fx.slash(v.set(me.x, 0, me.z), a + turn, 2.6, e.radius * 0.8, colour, (Math.random() - 0.5) * 0.3);
+          if (e.id === 'berserk') for (let n = 0; n < 4; n++) { const b = a + n * 1.57; this.looks.claws({ x: me.x + Math.sin(b) * e.radius * 0.5, z: me.z + Math.cos(b) * e.radius * 0.5, k: 1 }, 0xff5028, 1.3, -b + 0.4, 0xffe0c8); }
+          else { for (const turn of [0, Math.PI]) this.fx.slash(v.set(me.x, 0, me.z), a + turn, 2.6, e.radius * 0.8, colour, (Math.random() - 0.5) * 0.3); this.fx.marks.add('gust', me.x, 0.35, me.z, e.radius * 0.75, e.id === 'bladestorm' ? 0xffa070 : 0xd8dce8, { life: 0.42, flat: true, spin: 9, turn: a }); if (e.id === 'bladestorm') this.fx.marks.add('gust', me.x, 1.5, me.z, e.radius * 0.5, 0xc8d0e0, { life: 0.42, flat: true, spin: 11, turn: a + 1 }); }
           sfx.whirlwind(0); buzz(8);
         } else if (e.id === 'earthquake') {
           this.fx.kick(0.25); buzz(12); const qx = e.pos.x + (Math.random() - 0.5) * e.radius, qz = e.pos.z + (Math.random() - 0.5) * e.radius; this.fx.scorch(qx, qz, e.radius * 0.5, colour); this.fx.rubble.ring(qx, qz, e.radius * 0.36, 0.85);
           for (let n = 0; n < 7; n++) { const a = Math.random() * 6.28, r = e.radius * Math.sqrt(Math.random()); this.fx.sparksAt(v.set(e.pos.x + Math.sin(a) * r, 0.2, e.pos.z + Math.cos(a) * r), UP, 3, colour); }
-        } else if (TOTEMS.includes(e.id)) this.fx.ring(v.set(e.pos.x, 0, e.pos.z), e.radius * 0.42, colour, 0.5, 0.14, 0.7);
+        } else if (e.id === 'consecration') this.fx.marks.add('sun', e.pos.x, 0.15, e.pos.z, e.radius * 0.8, 0xffa226, { flat: true, life: 0.6, alpha: 0.6 });
+        else if (TOTEMS.includes(e.id)) this.fx.ring(v.set(e.pos.x, 0, e.pos.z), e.radius * 0.42, colour, 0.5, 0.14, 0.7);
         else this.drop(e.id as SkillId, e.pos, e.radius, 0.5, false);
         break;
       }
@@ -100,38 +106,19 @@ export class SkillFx {
         break;
       case 'jump': this.fx.streak(v.set(e.from.x, 1, e.from.z), new THREE.Vector3(e.to.x, 1, e.to.z), 0x90ff50); break;
       case 'skill': {
-        const k = look(e.id), colour = skillColour(e.id), big = (k.damage ?? 0) >= 2 || e.id === 'heroicleap', sound = LANDS[e.id];
+        const k = look(e.id), big = (k.damage ?? 0) >= 2 || e.id === 'heroicleap', sound = LANDS[e.id];
         if (sound === 'blast') sfx.blast(); else if (sound === 'thunderclap') sfx.thunderclap(); else if (sound === 'holy') sfx.holy(); else if (sound === 'whirl') sfx.whirlwind(0); else if (sound) sfx.land(sound);
-        if (e.to) { // (from one to the next)
-          let from = new THREE.Vector3(me.x, 1.1, me.z);
-          for (const o of e.to) {
-            const to = new THREE.Vector3(o.x, 1.1, o.z);
-            if (e.id === 'killingspree') this.fx.slash(to, Math.random() * 6.28, 2.4, 1.6, colour, (Math.random() - 0.5) * 1.2);
-            this.fx.streak(from, to, colour); from = to;
-          }
-          this.fx.kick(0.3); buzz(25);
-        } else if (e.radius && !k.ground) {
-          if (k.fall || !k.damage || k.move || k.aim === 'target') this.fx.ring(v.set(e.pos.x, 0, e.pos.z), e.radius * 0.42, colour, 0.45, 0.35);
-          else for (const turn of [0, 2.1, 4.2]) this.fx.slash(v.set(e.pos.x, 0, e.pos.z), turn + Math.random(), 2.4, e.radius * 0.85, colour);
-          this.fx.sparksAt(v.set(e.pos.x, 0.5, e.pos.z), UP, big ? 26 : 16, colour);
-          if (big || k.fall || e.id === 'explosiveshot') this.fx.scorch(e.pos.x, e.pos.z, e.radius * 0.8, colour); else this.fx.embers(e.pos.x, e.pos.z, e.radius * 0.8, 10, colour);
-          if (e.id === 'heroicleap') this.fx.rubble.ring(e.pos.x, e.pos.z, e.radius * 0.62, 1.1); else if (e.id === 'coneofcold') this.fx.rubble.ring(e.pos.x, e.pos.z, e.radius * 0.5, 0.9, true);
-          this.fx.kick(big ? 0.6 : 0.3); buzz(big ? 40 : 22);
-        } else if (k.damage || k.dot || k.stun) {
-          this.fx.ring(v.set(e.pos.x, 0, e.pos.z), big ? 1.6 : 1, colour, 0.35, big ? 0.24 : 0.14);
-          this.fx.sparksAt(v.set(e.pos.x, 1.1, e.pos.z), UP, big ? 18 : 8, colour);
-          if (big) { this.fx.kick(0.3); buzz(20); this.fx.scorch(e.pos.x, e.pos.z, 1.7, colour); }
-        }
-        if (k.heal && !k.ground) this.rise(me, 0x90ff80);
-        if (k.next || k.petNext) { this.rise(me, colour, 18); this.fx.ring(v.set(me.x, 0, me.z), 1.3, colour, 0.5, 0.2); buzz(15); }
+        this.looks.land(e.id, this.spot(e.pos), e.radius, e.to?.map(this.spot));
+        if (e.to || e.radius && !k.ground) { this.fx.kick(big ? 0.6 : 0.3); buzz(e.to ? 25 : big ? 40 : 22); } else if (big) { this.fx.kick(0.3); buzz(20); }
+        if (k.next || k.petNext) buzz(15);
         break;
       }
     }
   }
 
   private patch(id: string, radius: number, colour = skillColour(id)): Patch {
-    const group = new THREE.Group(), burn = burnMat(), o = new THREE.Mesh(this.patchGeo, burn);
-    tint(burn, colour); burn.uniforms.a.value = 0; o.position.y = 0.05; o.scale.setScalar(radius); o.renderOrder = 1; group.add(o);
+    const group = new THREE.Group(), broken = BROKEN[id], burn = broken === undefined ? burnMat() : veinMat(), o = new THREE.Mesh(this.patchGeo, burn);
+    tint(burn, broken === undefined ? colour : id === 'earthquake' ? 0xff8a30 : 0xff9c20); if (broken !== undefined) burn.uniforms.dark.value = broken; burn.uniforms.a.value = 0; o.position.y = 0.05; o.scale.setScalar(radius); o.renderOrder = 1; group.add(o);
     if (TOTEMS.includes(id)) void propGroup('lm_totem').then(m => { m.scale.setScalar(0.42); group.add(m); });
     this.scene.add(group);
     return { group, burn, at: group.position, r: radius, colour, seen: true };
@@ -151,7 +138,7 @@ export class SkillFx {
       let o = this.patches.get(g.key);
       if (!o) this.patches.set(g.key, o = this.patch(g.id, g.radius, BONUSES.flatMap(b => b[s.cls]).find(b => b.skill === g.id && b.ground)?.colour));
       o.seen = true; o.at.set(g.pos.x, 0, g.pos.z);
-      const a = o.burn.uniforms.a; a.value += ((TOTEMS.includes(g.id) ? 0.4 : 0.9) - a.value) * Math.min(1, dt * 8);
+      const a = o.burn.uniforms.a; a.value += ((TOTEMS.includes(g.id) ? 0.4 : g.id === 'volley' ? 0.45 : 0.9) - a.value) * Math.min(1, dt * 8);
       if (Math.random() < dt * 9) this.fx.embers(g.pos.x, g.pos.z, g.radius * 0.9, 1, o.colour);
     }
     for (const [key, o] of this.patches) {

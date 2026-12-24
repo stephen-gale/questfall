@@ -771,6 +771,13 @@ async function start() {
     return { fire, church };
   };
   if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; (window as unknown as { __skills: unknown }).__skills = SKILLS; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __gfx: unknown }).__gfx = { U, applyLook, LOOKS, STANDOUT, applyStandout, LIGHT, setNight }; (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind) => { if (isRift(k)) { /* (a dungeon: by way of the city) */ state.worldSeed = zoneSeed(state.townSeed, 'town'); const sp = riftSpot(zone(zoneSeed(state.townSeed, k))); state.rift = { id: k, zone: k, fill: 0, at: sp.at, face: sp.face }; state.player.pos = { ...stoneAt(state)! }; prev = state; pendingRift = 'in'; return; } state.player.pos = { ...zone(state.worldSeed).flight.at }; if (k !== 'town' && !knowsPath(state, k)) (state.recent.paths ??= []).push(k as never); if (!zoneOpen(state, k)) { state.level = Math.max(state.level, ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]); (state.recent.been ??= []).push(k as never); } /* (a zone not open yet: up to its level, and counted as been in) */ prev = state; pendingFly = k; skipFlight = !location.hash.includes('fly'); }; /* (#autotest: straight there, as before the gryphon flew in real time; #autotest-fly to ride it) */ (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
+    // A move of your class's used at once, learnt or not, with its bar full and its cooldowns clear (and the list of them), to see how each looks.
+    (window as unknown as { __cast: unknown }).__cast = (id: AbilityId) => {
+      if (state.trained && !state.trained.includes(id)) state.trained.push(id);
+      const p = state.player; p.rage = 100; p.gcd = p.chargeCd = p.clapCd = p.trapCd = 0; p.cds = {}; p.overpowerT = p.rapidT = 5; p.action = { kind: 'none' }; prev = state;
+      (controls as unknown as { ability: AbilityId }).ability = id;
+    };
+    (window as unknown as { __moves: unknown }).__moves = MY_IDS;
     // A green dropping 6 m ahead of the warrior, to see its flight.
     window.__doll = (k: string) => { dollKey = k as ModelKey; characterScreen(); };
     (window as unknown as { __char: unknown }).__char = () => characterScreen(); // (the home screen has no Character button now)

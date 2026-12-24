@@ -1,6 +1,7 @@
 // Screen effects: sparks, slash arcs, ground rings, floating damage numbers and camera shake.
 import * as THREE from 'three';
 import { Comets, Rubble, Smoke } from './burst';
+import { Beams, Marks } from './marks';
 import { heightAt } from './terrain';
 import { ringMat, scorchMat, sparkTexture, sweepMat, tint } from './glow';
 import { flashLight } from './light';
@@ -30,6 +31,8 @@ export class Fx {
   private trauma = 0;
   /** What a blow throws about, and spells in flight: burst.ts. */
   readonly smoke: Smoke; readonly rubble: Rubble; readonly comets: Comets;
+  /** The shapes moves strike with, and what runs from one to another: marks.ts. */
+  readonly marks: Marks; readonly beams: Beams;
   shake = new THREE.Vector3();
   private m4 = new THREE.Matrix4(); private v3 = new THREE.Vector3(); private s3 = new THREE.Vector3(); private c3 = new THREE.Color();
   private up = new THREE.Vector3(0, 1, 0); private along = new THREE.Vector3(); private side = new THREE.Vector3(); private eye = new THREE.Vector3();
@@ -40,14 +43,14 @@ export class Fx {
     this.sparkMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX_SPARKS * 3), 3);
     this.sparkMesh.count = 0; this.sparkMesh.frustumCulled = false;
     this.scene.add(this.sparkMesh);
-    this.smoke = new Smoke(scene, camera); this.rubble = new Rubble(scene, this.smoke); this.comets = new Comets(scene, camera);
+    this.smoke = new Smoke(scene, camera); this.rubble = new Rubble(scene, this.smoke); this.comets = new Comets(scene, camera); this.marks = new Marks(scene, camera); this.beams = new Beams(scene, camera);
   }
 
   /** Compile the effects' shaders up front (while loading), so the first hit or Thunderclap doesn't stall to do it. */
   warm(renderer: THREE.WebGLRenderer) {
     const tmp: { mesh: THREE.Mesh; m: THREE.Material; key: string }[] = [THREE.FrontSide, THREE.DoubleSide].map(side => { const { m, key } = this.basic(0xffffff, 0, side); const mesh = new THREE.Mesh(this.geo('warm', () => new THREE.PlaneGeometry(0.01, 0.01)), m); mesh.position.y = -50; this.scene.add(mesh); return { mesh, m, key }; });
     for (const [key, make] of [['sweep', sweepMat], ['ringGlow', ringMat], ['scorch', scorchMat]] as const) { const m = this.mat(key, make), mesh = new THREE.Mesh(this.geo('warm', () => new THREE.PlaneGeometry(0.01, 0.01)), m); mesh.position.y = -50; this.scene.add(mesh); tmp.push({ mesh, m, key }); }
-    const once = [this.smoke, this.rubble, this.comets].map(o => (o as unknown as { mesh: THREE.InstancedMesh }).mesh); for (const m of once) m.visible = true;
+    const once = [this.smoke, this.rubble, this.comets, this.marks, this.beams].map(o => (o as unknown as { mesh: THREE.InstancedMesh }).mesh); for (const m of once) m.visible = true;
     renderer.compile(this.scene, this.camera);
     for (const m of once) m.visible = false;
     for (const { mesh, m, key } of tmp) { this.scene.remove(mesh); this.done(key, m); }
@@ -322,7 +325,7 @@ export class Fx {
       if (g.life <= 0) { this.scene.remove(g.mesh); this.done(g.key, g.mat); }
     }
     this.glows = this.glows.filter(g => g.life > 0);
-    this.rubble.update(dt); this.smoke.update(dt); this.comets.update(dt);
+    this.rubble.update(dt); this.smoke.update(dt); this.comets.update(dt); this.marks.update(dt); this.beams.update(dt);
     this.trauma = Math.max(0, this.trauma - dt * 1.8);
     const a = this.trauma * this.trauma * 0.35, t = performance.now() / 1000;
     this.shake.set(Math.sin(t * 61) * a, Math.sin(t * 47 + 1) * a * 0.6, Math.sin(t * 53 + 2) * a);

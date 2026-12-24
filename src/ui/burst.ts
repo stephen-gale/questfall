@@ -169,24 +169,46 @@ attribute vec2 aLook; varying vec2 vUv; varying vec3 vC; varying float vA; void 
 // ---- comets ----
 
 const COMETS = 72;
-/** Spells in flight and what falls from the sky: a white-hot head in its own colour and a tail of flame. Put in anew each frame. */
+/** What a spell in flight is made of: a burning head and its tail, a shard of ice, an orb of shadow (dark at its heart), a
+ *  ball of light, a crackling spark, a thin dart, a lump of molten rock, or the streak behind an arrow. */
+const MADE = ['fire', 'ice', 'shadow', 'holy', 'spark', 'dart', 'lava', 'arrow'] as const;
+export type Made = typeof MADE[number];
+/** Spells in flight and what falls from the sky: a white-hot head in its own colour and a tail of flame (or what else it's made of). Put in anew each frame. */
 export class Comets {
-  private mesh: THREE.InstancedMesh; private core: THREE.InstancedBufferAttribute; private mat: THREE.ShaderMaterial;
+  private mesh: THREE.InstancedMesh; private core: THREE.InstancedBufferAttribute; private made: THREE.InstancedBufferAttribute; private mat: THREE.ShaderMaterial;
   private n = 0; private m4 = new THREE.Matrix4(); private c = new THREE.Color();
   private eye = new THREE.Vector3(); private side = new THREE.Vector3(); private along = new THREE.Vector3(); private at = new THREE.Vector3();
   constructor(scene: THREE.Scene, private camera: THREE.Camera) {
     // (Across -1 to 1; along from the head's front, 1, back to its tail.)
-    const g = new THREE.PlaneGeometry(2, 1); this.core = new THREE.InstancedBufferAttribute(new Float32Array(COMETS * 4), 4); g.setAttribute('aCore', this.core);
+    const g = new THREE.PlaneGeometry(2, 1); this.core = new THREE.InstancedBufferAttribute(new Float32Array(COMETS * 4), 4); g.setAttribute('aCore', this.core); this.made = new THREE.InstancedBufferAttribute(new Float32Array(COMETS), 1); g.setAttribute('aMade', this.made);
     this.mat = new THREE.ShaderMaterial({
       uniforms: { t: { value: 0 } },
       vertexShader: `#include <common>
-attribute vec4 aCore; varying vec2 vP; varying vec3 vC, vK; varying float vS; void main() { vP = vec2(position.x, (0.5 - position.y) * aCore.w - 1.0); vC = instanceColor; vK = aCore.rgb; vS = float(gl_InstanceID) * 7.3; vec3 transformed = position;
+attribute vec4 aCore; attribute float aMade; varying vec2 vP; varying vec3 vC, vK; varying float vS, vM, vT; void main() { vM = aMade; vT = aCore.w - 1.0; vP = vec2(position.x, (0.5 - position.y) * aCore.w - 1.0); vC = instanceColor; vK = aCore.rgb; vS = float(gl_InstanceID) * 7.3; vec3 transformed = position;
 #include <project_vertex>
 }`, // (vP.y: how far back along it, in heads: 0 the head's middle)
-      fragmentShader: `uniform float t; varying vec2 vP; varying vec3 vC, vK; varying float vS;
+      fragmentShader: `uniform float t; varying vec2 vP; varying vec3 vC, vK; varying float vS, vM, vT;
 float gH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float gN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(gH(i), gH(i + vec2(1.0, 0.0)), f.x), mix(gH(i + vec2(0.0, 1.0)), gH(i + vec2(1.0, 1.0)), f.x), f.y); }
 void main() {
+  int made = int(vM + 0.5);
+  if (made > 0) {
+    vec2 p = vP; float back = max(0.0, p.y), r = length(p), n = gN(vec2(p.x * 3.0 + vS, p.y * 1.4 - t * 10.0)), b = 0.0, h = 0.0, k = 0.8, go = clamp(back / vT, 0.0, 1.0);
+    if (made == 1) { // (its point at the front, two long faces, frost trailing off it)
+      float w = p.y < -0.1 ? (p.y + 1.0) * 0.5 : 0.45 * (1.0 - smoothstep(-0.1, 1.9, p.y)), m = smoothstep(w + 0.03, w - 0.05, abs(p.x)) * step(-1.0, p.y) * step(p.y, 1.9), mist = smoothstep(0.75 - go * 0.3, 0.0, abs(p.x) + (n - 0.5) * 0.6) * (1.0 - go) * smoothstep(0.6, 1.6, p.y);
+      b = m * (p.x > 0.0 ? 1.1 : 0.6) + mist * 0.55 + smoothstep(1.0, 0.0, r) * 0.25; h = m * max(smoothstep(0.09, 0.0, abs(p.x)), smoothstep(0.1, 0.0, abs(w - abs(p.x))) * 0.7); k = 0.95; }
+    else if (made == 2) { // (a dark heart ringed with its colour, wisps streaming back)
+      float ang = atan(p.x, p.y), rim = smoothstep(0.95, 0.7, r + (n - 0.5) * 0.25) * smoothstep(0.25, 0.68, r), wisp = smoothstep(0.75 * (1.0 - go * 0.7), 0.05, abs(p.x + sin(p.y * 2.2 - t * 14.0) * 0.22 * go)) * (1.0 - go) * smoothstep(0.25, 0.75, n) * step(0.0, p.y);
+      b = max(rim * (0.8 + 0.4 * sin(ang * 3.0 + t * 12.0)), wisp * 0.9); h = rim * smoothstep(0.6, 1.0, sin(ang * 3.0 + t * 12.0)) * 0.7; k = 0.8; float dark = smoothstep(0.62, 0.4, r); gl_FragColor = vec4(vC * b * (1.0 - dark * 0.7) + vK * h * (1.0 - dark), clamp(max(b * k, dark * 0.95), 0.0, 1.0)); return; }
+    else if (made == 3) { // (a white-gold ball, four rays, a smooth tail)
+      float ray = max(smoothstep(0.12, 0.0, abs(p.x)) , smoothstep(0.12, 0.0, abs(p.y))) * smoothstep(1.0, 0.2, r), tail = smoothstep(0.55 * (1.0 - go), 0.0, abs(p.x)) * (1.0 - go) * step(0.0, p.y);
+      b = max(smoothstep(0.85, 0.2, r), max(ray, tail * 0.85)); h = max(smoothstep(0.5, 0.15, r), max(ray * 0.7, tail * tail * 0.5)); k = 0.65; }
+    else if (made == 4) { float f = floor(t * 24.0) + vS, z = (gN(vec2(p.y * 2.3, f)) - 0.5) * 1.5 * min(1.0, back + 0.2), d1 = abs(p.x - z); b = max(smoothstep(0.8, 0.2, r) * 0.9, (smoothstep(0.26, 0.05, d1) + exp(-d1 * 5.0) * 0.3) * (1.0 - go) * step(0.0, p.y)); h = max(smoothstep(0.42, 0.1, r), smoothstep(0.12, 0.02, d1) * (1.0 - go) * step(0.0, p.y)); k = 0.6; } // (lightning)
+    else if (made == 5) { float w = 0.4 * smoothstep(-1.0, -0.2, p.y) * (1.0 - go), m = smoothstep(w, w * 0.2, abs(p.x)); b = m + smoothstep(0.9, 0.0, r) * 0.35; h = m * smoothstep(0.3, 0.0, abs(p.x)) * (1.0 - go); k = 0.75; } // (a dart of the arcane)
+    else if (made == 6) { float R = r + (gN(p * 3.0 + vS) - 0.5) * 0.35, rock = smoothstep(0.8, 0.72, R), crack = smoothstep(0.1, 0.0, abs(gN(p * 3.6 + vS * 2.0) - 0.5)); float fl = smoothstep(0.9 * (1.0 - go * 0.8), 0.1, abs(p.x) + (n - 0.5) * 0.5) * (1.0 - go) * step(-0.2, p.y); vec3 c = mix(vC * fl * (0.6 + n), mix(vec3(0.16, 0.08, 0.05), vK, crack), rock) + vC * 0.5 * smoothstep(1.0, 0.7, R) * (1.0 - rock); gl_FragColor = vec4(c, clamp(max(rock, fl * 0.75), 0.0, 1.0)); return; } // (molten rock)
+    else { float w = 0.34 * (1.0 - go), m = smoothstep(w, 0.0, abs(p.x)) * smoothstep(-0.9, 0.0, p.y) * (1.0 - go); b = m; h = m * m * 0.8 * (1.0 - go); k = 0.6; } // (an arrow's streak)
+    gl_FragColor = vec4(mix(vC * b, vK, clamp(h, 0.0, 1.0)), clamp(max(b * k, h * 0.9), 0.0, 1.0)); return;
+  }
   float back = max(0.0, vP.y), d = length(vec2(vP.x, min(0.0, vP.y))), n = gN(vec2(vP.x * 2.6 + vS, vP.y * 1.1 - t * 9.0)) * 0.65 + gN(vec2(vP.x * 5.5 - vS, vP.y * 2.4 - t * 15.0)) * 0.35;
   float wide = max(0.08, 0.8 - back * 0.135), x = (d + (n - 0.5) * (0.25 + back * 0.22)) / wide;
   float flame = (1.0 - smoothstep(0.35, 1.0, x)) * (1.0 - smoothstep(1.5, 5.6, back + n * 1.6)), hot = 1.0 - smoothstep(0.1, 0.52, length(vP * vec2(1.0, 0.8)) + (n - 0.5) * 0.18);
@@ -199,18 +221,18 @@ void main() {
     this.mesh.count = 0; this.mesh.visible = false; this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; scene.add(this.mesh);
   }
   /** One this frame: its head's middle, which way it's going, its head's radius, and how long its tail is (in heads). */
-  put(pos: THREE.Vector3, dir: THREE.Vector3, size: number, colour: number, core: number, tail = 5) {
+  put(pos: THREE.Vector3, dir: THREE.Vector3, size: number, colour: number, core: number, tail = 5, made: Made = 'fire') {
     if (this.n >= COMETS) return;
     const n = this.n++, long = tail + 1;
     this.along.copy(dir).normalize(); this.eye.copy(this.camera.position).sub(pos).normalize(); this.side.crossVectors(this.along, this.eye).normalize(); this.eye.crossVectors(this.side, this.along);
     this.at.copy(pos).addScaledVector(this.along, size - long * size / 2);
     this.m4.makeBasis(this.side.multiplyScalar(size), this.along.multiplyScalar(long * size), this.eye).setPosition(this.at);
-    this.mesh.setMatrixAt(n, this.m4); this.mesh.setColorAt(n, raw(colour, this.c)); raw(core, this.c); this.core.setXYZW(n, this.c.r, this.c.g, this.c.b, long);
+    this.mesh.setMatrixAt(n, this.m4); this.mesh.setColorAt(n, raw(colour, this.c)); raw(core, this.c); this.core.setXYZW(n, this.c.r, this.c.g, this.c.b, long); this.made.setX(n, MADE.indexOf(made));
   }
   /** Drawn, and ready for the next frame's. */
   update(dt: number) {
     this.mat.uniforms.t.value = (this.mat.uniforms.t.value + dt) % 100; this.mesh.count = this.n; this.mesh.visible = this.n > 0;
-    if (this.n) { this.mesh.instanceMatrix.needsUpdate = true; this.mesh.instanceColor!.needsUpdate = true; this.core.needsUpdate = true; }
+    if (this.n) { this.mesh.instanceMatrix.needsUpdate = true; this.mesh.instanceColor!.needsUpdate = true; this.core.needsUpdate = true; this.made.needsUpdate = true; }
     this.n = 0;
   }
 }

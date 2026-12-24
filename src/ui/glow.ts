@@ -40,7 +40,7 @@ export const ringMat = () => make(`void main() {
   float line = smoothstep(0.62, 0.8, vUv.y) * smoothstep(1.0, 0.86, vUv.y), glow = pow(vUv.y, 2.2) * smoothstep(1.0, 0.8, vUv.y);
   float streak = 0.55 + 0.75 * gN(vec2(vUv.x * 46.0, vUv.y * 2.0 - t * 5.0));
   float k = a * (1.0 - t * t);
-  gl_FragColor = vec4((c * (glow * 0.6 * streak + line * 0.9) + vec3(1.0, 0.97, 0.9) * line * line * 0.45 * (1.0 - t)) * k, glow * 0.4 * k); }`);
+  gl_FragColor = vec4((c * (glow * 0.6 * streak + line * 0.9) + vec3(1.0, 0.97, 0.9) * line * line * 0.45 * (1.0 - t)) * k, max(glow * 0.4, line * 0.6) * k); }`);
 
 /** Cracks spreading from the middle (red) and how scorched it is (green), drawn once. */
 let crackTex: THREE.DataTexture | null = null;
@@ -79,6 +79,24 @@ export const burnMat = () => make(`void main() {
   float in1 = 1.0 - smoothstep(0.86, 1.0, d + (n - 0.5) * 0.16), rim = smoothstep(0.72, 0.9, d) * in1;
   float lick = smoothstep(0.42, 0.68, n) * in1;
   gl_FragColor = vec4((c * (0.18 * in1 + lick * 0.7 + rim * 0.45) + vec3(1.0, 0.95, 0.8) * smoothstep(0.62, 0.78, n) * in1 * 0.4) * a, (0.3 * in1 + lick * 0.3) * a); }`);
+
+/** Ground broken open or hallowed: its cracks glow in the skill's colour, the light running out along them. `dark`: how black the ground between. */
+export const veinMat = () => make(`uniform sampler2D map; uniform float dark; void main() {
+  vec4 m = texture2D(map, vUv); vec2 p = (vUv - 0.5) * 2.0; float d = length(p), in1 = 1.0 - smoothstep(0.8, 1.0, d), wave = 0.6 + 0.4 * sin(d * 9.0 - t * 5.0), n = gN(p * 4.0 + vec2(t * 0.5, -t * 0.4));
+  float rim = smoothstep(0.9, 0.955, d) * smoothstep(1.0, 0.965, d), crack = min(1.0, max(m.r, texture2D(map, fract(vUv * 1.7 + 0.31)).r * smoothstep(0.25, 0.6, d)) * 2.0) * in1;
+  gl_FragColor = vec4((c * (crack * wave * 1.15 + rim * (0.35 + 0.5 * n) + in1 * (0.1 + 0.16 * n) * (1.0 - dark)) + vec3(1.0, 0.95, 0.8) * smoothstep(0.55, 1.0, crack) * wave * 0.7) * a, clamp(max(in1 * dark * (0.35 + m.g * 0.65), max(crack * 0.6, in1 * 0.22 * (1.0 - dark))), 0.0, 1.0) * a); }`, { map: { value: cracks() }, dark: { value: 0 } });
+/** A shield of light round someone: clear in the middle, bright at its edge, a net of light turning over it; `hit` (1 to 0) flares it. */
+export const bubbleMat = () => new THREE.ShaderMaterial({ uniforms: { c: { value: raw(0xffe890) }, t: { value: 0 }, a: { value: 0 }, hit: { value: 0 } },
+  vertexShader: `#include <common>
+varying vec3 vN, vV, vP; void main() { vP = position; vec3 transformed = position;
+#include <project_vertex>
+  vN = normalize(normalMatrix * normal); vV = normalize(-mvPosition.xyz); }`,
+  fragmentShader: `uniform vec3 c; uniform float t, a, hit; varying vec3 vN, vV, vP;\n${NOISE}\nvoid main() {
+  float f = 1.0 - max(0.0, dot(normalize(vN), normalize(vV))), rim = pow(f, 2.6), ang = atan(vP.x, vP.z) * 2.0 + t * 0.35, n = gN(vec2(ang * 2.2, vP.y * 4.0 - t * 0.5));
+  float net = smoothstep(0.07, 0.0, abs(n - 0.5)) * 0.32, gleam = smoothstep(0.35, 0.0, length(vN.xy - vec2(-0.45, 0.5))) * 0.45;
+  float k = (rim * 0.95 + net * (0.35 + f) + 0.07 + hit * (0.35 + net * 1.6)) * a;
+  gl_FragColor = vec4(c * k + vec3(1.0) * (rim * rim * 0.55 + gleam + hit * net) * a, clamp(k * 0.45, 0.0, 1.0)); }`,
+  transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
 
 /** A soft streak, for sparks: bright in the middle, gone at the edges. */
 export function sparkTexture() {

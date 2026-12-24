@@ -12,7 +12,7 @@ import { Portal } from './portal';
 import { heightAt, prepareTerrain, setSeam, setTerrain, withTerrain } from './terrain';
 import type { ZoneExit } from '../engine/maps';
 import { bearing, inbound, zoneRect } from '../engine/sim';
-import { ARPG, FLIGHT, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
+import { ARPG, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import { rareNamed } from '../engine/rares';
 import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type MoveLook } from '../engine/guardians';
@@ -29,7 +29,9 @@ import type { Enemy, GameEvent, Shot, State, Vec } from '../engine/types';
 import { buzz, groundOf, missileOf, sfx } from './audio';
 import { Fx } from './fx';
 import { Meteors } from './meteors';
-import { SkillFx, skillColour } from './skillFx';
+import { SkillFx } from './skillFx';
+import { SkillLooks, thrownLook, type Thrown, type Spot } from './skillLooks';
+import { bubbleMat, tint } from './glow';
 import { HAZE, updateLight, type Lamp } from './light';
 import { DARK, darkOf } from './halls';
 import { seaMat, wetSheet } from './water';
@@ -65,6 +67,7 @@ function clipTime(t: number, windup: number, rest: number, from: number, impact:
 }
 
 interface EnemyView {
+  k: number; // how big it is for what lands on it (1: a man): skillLooks.ts
   fig: Figure; type: EnemyType; shadow: THREE.Mesh;
   zone: THREE.Group; zoneFill: THREE.Mesh;
   nova?: { ring: THREE.Group; fill: THREE.Mesh; move: number }; // a guardian's area move: the ground it will take, filling as it winds up
@@ -113,33 +116,6 @@ const BODIES = { most: TABLET ? 12 : 20, far: 60, sink: 0.8, gone: 1.4 };
 const FLUNG = { lean: 0.7, bounce: 0.14, bounceT: 0.2 };
 /** The size of a mob's level by its health bar (m). */
 const LEVEL_TAG = 0.75;
-/** The Mage's bolts, by the Archer move each spell works as (Shoot: none): glow, core and size. */
-type SpellLook = Partial<Record<NonNullable<Shot['ability']> | 'shoot', [number, number, number]>>;
-/** The casters' spells: [glow, core, size], by the Hunter's move each works as (and 'shoot', the wand's bolt). */
-const SPELL_LOOKS: Partial<Record<ClassId, SpellLook>> = {
-  mage: {
-    shoot: [0x9a5aff, 0xf0e0ff, 0.6], // Shoot: an arcane bolt from her wand or staff
-    arcane: [0xff6a10, 0xfff0a0, 1.1], // Fire Blast
-    multishot: [0xb060ff, 0xf4e0ff, 0.7], // Arcane Missiles
-    concussive: [0x40a8ff, 0xe8f8ff, 0.9], // Frostbolt
-    sting: [0xff4a10, 0xffd080, 0.7], // Ignite
-    rapidfire: [0x60c8ff, 0xf0ffff, 1.2], // Ice Lance
-    killshot: [0xff4a10, 0xffe0a0, 1.7], // Pyroblast
-  },
-  priest: { // holy gold and shadow violet
-    shoot: [0xffe070, 0xfffff0, 0.6], arcane: [0x8a40e0, 0xf0d8ff, 1.1], multishot: [0xffd040, 0xfffff0, 0.7], concussive: [0x6a28c0, 0xe0c8ff, 0.9],
-    sting: [0x5a1aa0, 0xd8b0ff, 0.7], rapidfire: [0xffe060, 0xffffff, 1.2], killshot: [0xff9a20, 0xfff4c0, 1.6],
-  },
-  warlock: { // fel shadow and hellfire
-    shoot: [0x9a40e0, 0xe8c8ff, 0.6], arcane: [0x7020c0, 0xe0b0ff, 1.2], multishot: [0xff6a10, 0xffd080, 0.8], concussive: [0x40a020, 0xd0ffb0, 0.9],
-    sting: [0x60a020, 0xd8ffa0, 0.7], rapidfire: [0x5010a0, 0xff9040, 1.2], killshot: [0x8a30e0, 0xf0d0ff, 1.6],
-  },
-  shaman: { // storm blue, frost and flame
-    shoot: [0x5aa0ff, 0xf0f8ff, 0.6], arcane: [0x6a8cff, 0xf8fcff, 1.0], multishot: [0x7ab0ff, 0xffffff, 0.8], concussive: [0x60d0ff, 0xe8ffff, 0.9],
-    sting: [0xff6a10, 0xffd080, 0.7], rapidfire: [0xa08040, 0xf0e0a0, 1.1], killshot: [0x4a8cff, 0xffffff, 1.7],
-  },
-};
-const SPELL_LOOK: SpellLook = SPELL_LOOKS.mage!;
 /** The four debuffs' places over a bar, by the base classes' moves (Rend, Sunder Armour, Poison Sting, Hunter's Mark):
  *  each class shows its own twin's icon there (the Mage's Ignite for Poison Sting, the Rogue's Garrote for Rend…). */
 type Debuff = 'rend' | 'sunder' | 'sting' | 'mark' | SkillId; // (and a later skill's burn or bleed, by its own name)
@@ -856,7 +832,7 @@ export class View {
   private lastStep: { x: number; z: number; walked: number } | null = null; // footsteps: where he last was and how far he's walked since
   private shots = new Map<number, THREE.Object3D>();
   private meteors!: Meteors;
-  private skillFx!: SkillFx;
+  private skillFx!: SkillFx; private looks!: SkillLooks;
   private bang: THREE.Sprite;
   /** The active quest's golden arrow head, round him on the side the way there leaves (questArrow). */
   private qArrow = document.getElementById('qarrow')!;
@@ -908,7 +884,7 @@ export class View {
     void document.fonts?.ready.then(() => { this.tags.clear(); for (const v of this.enemies.values()) v.lvlKey = ''; });
     this.fx = new Fx(this.scene, this.camera, popLayer);
     this.meteors = new Meteors(this.fx);
-    this.skillFx = new SkillFx(this.scene, this.fx);
+    this.looks = new SkillLooks(this.fx, () => this.player.root.position); this.skillFx = new SkillFx(this.scene, this.fx, this.looks, this.spot);
     this.fx.warm(this.renderer);
     this.player = makeFigure('knight');
     this.scene.add(this.player.root);
@@ -919,8 +895,8 @@ export class View {
     loop(this.gryphon, 'Idle');
     this.playerShadow = this.blob(0.6);
     this.companion = new Companion(this.scene, r => this.blob(r));
-    // The Priest's Power Word: Shield: a faint golden bubble round her while it holds.
-    this.bubble = new THREE.Mesh(new THREE.SphereGeometry(1.05, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffe890, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
+    // A shield (Power Word: Shield, Mana Shield, Divine Shield): a bubble of light round you while it holds, flaring as it's struck.
+    this.bubble = new THREE.Mesh(new THREE.SphereGeometry(1.05, 20, 14), bubbleMat()); this.bubble.renderOrder = 5;
     this.bubble.position.y = 0.95; this.bubble.visible = false; this.scene.add(this.bubble);
     loop(this.player, 'Idle');
     this.trail = new SwordTrail(this.player.body.getObjectByName('1H_Sword')!); // (still tracks the hand when another weapon is shown)
@@ -1058,7 +1034,20 @@ export class View {
    *  a red skull for one 10+ levels above you. */
   /** The debuffs' icons: each ability's own button icon (the same file, so it always matches), in a dark red frame, as
    *  WoW shows a debuff. */
-  private bubble!: THREE.Mesh;
+  private bubble!: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
+  private drawShield(left: number, x: number, z: number, dt: number) {
+    const u = this.bubble.material.uniforms; u.t.value = this.time; u.hit.value = Math.max(0, u.hit.value - dt * 3.5);
+    u.a.value = left > 0 ? Math.min(1, u.a.value + dt * 5) : Math.max(0, u.a.value - dt * 4); // (broken, it bursts outward)
+    this.bubble.visible = u.a.value > 0; if (!this.bubble.visible) return;
+    this.bubble.position.set(x, 0.95 + this.alt, z); this.bubble.scale.setScalar(left > 0 ? 1 + 0.02 * Math.sin(this.time * 2.4) : 1 + (1 - u.a.value) * 0.5);
+    tint(this.bubble.material, this.cls === 'mage' ? 0x9a60ff : this.cls === 'paladin' ? 0xffae30 : 0xffd878);
+  }
+  /** Whoever stands (nearest) at `p`, for what lands there: how big, and where as they move. */
+  private spot = (p: { x: number; z: number }): Spot => {
+    let best: EnemyView | undefined, d = 1.6;
+    for (const v of this.enemies.values()) { const r = v.fig.root.position, h = Math.hypot(r.x - p.x, r.z - p.z); if (h < d) { d = h; best = v; } }
+    const root = best?.fig.root; return { x: p.x, z: p.z, k: best?.k ?? 1, ...(root ? { at: () => root.position } : {}) };
+  };
   private debuffImg = new Map<AbilityId, HTMLImageElement>();
   private debuffMats = new Map<AbilityId, THREE.MeshBasicMaterial>();
   private debuffMat(id: AbilityId) {
@@ -1506,7 +1495,8 @@ export class View {
     const slot = e.camp && e.slot !== undefined ? `${e.camp}|${e.slot}` : null;
     if (slot) for (const b of this.bodies) if (b.slot === slot) b.sinking = true; // (it's back: its old body goes)
     fig.root.rotation.order = 'YXZ'; // (so a thrown one leans back whichever way it faces)
-    const v: EnemyView = { slot, fig, type: shape, shadow: this.blob(d.radius * 1.3), zone, zoneFill, stars, bar, barFill, flashT: 0, animDt: 0, last: '', lastPos: new THREE.Vector2(e.pos.x, e.pos.z), deadT: 0, spawnT: 0, lain: false, lvl, lvlKey: '', quest, debuffs, order: [],
+    const [mk, mh] = enemyModel(shape, coatOf(e), e.rare), k = Math.min(2.6, Math.max(0.7, (mh ?? heightOf(mk) ?? 1.9) * (fig.body.userData.grown as number) / 1.9));
+    const v: EnemyView = { k, slot, fig, type: shape, shadow: this.blob(d.radius * 1.3), zone, zoneFill, stars, bar, barFill, flashT: 0, animDt: 0, last: '', lastPos: new THREE.Vector2(e.pos.x, e.pos.z), deadT: 0, spawnT: 0, lain: false, lvl, lvlKey: '', quest, debuffs, order: [],
       // (Half of each kind stand about in the library's idle and half in their own, and half fall its way: by id, so a
       // mob keeps its ways while in sight.)
       idle: CLIPS[shape].idle === 'Idle' && e.id % 2 ? has(fig, 'UAL_Idle', 'Idle') : CLIPS[shape].idle,
@@ -1544,7 +1534,7 @@ export class View {
       this.alt += (goal - this.alt) * (1 - Math.exp(-realDt * 6)); if (!f && this.alt < 0.02) this.alt = 0; }
     this.drawCave(px, pz, realDt);
     this.player.root.position.set(px, this.alt, pz);
-    this.bubble.visible = (p1.shield ?? 0) > 0; if (this.bubble.visible) { this.bubble.position.set(px, 0.95, pz); (this.bubble.material as THREE.MeshBasicMaterial).opacity = 0.12 + 0.05 * Math.sin(this.time * 3); }
+    this.drawShield(p1.shield ?? 0, px, pz, realDt);
     this.player.root.rotation.y = lerpAngle(p0.facing, p1.facing, alpha);
     this.playerShadow.position.set(px, 0.06, pz);
     // Footsteps: one every 1.4 m walked (not while charging).
@@ -1573,7 +1563,7 @@ export class View {
       : a.kind === 'ability' ? a.t > STRIKE.windup * 0.4 && a.t < STRIKE.windup + STRIKE.recover * 0.5
       : a.kind === 'clap' ? a.t > THUNDERCLAP.windup * 0.4 && a.t < THUNDERCLAP.windup + 0.08 : false;
     this.trail.update(realDt, swinging, a.kind === 'ability' || a.kind === 'clap' ? 1 : a.kind === 'swing' && a.with !== 'auto' ? 0.6 : 0,
-      a.kind === 'swing' && a.with === 'heroic' ? 0xff2a18 : a.kind === 'swing' && a.with === 'cleave' ? 0x3cff70 : null); // (Heroic Strike red, Cleave green)
+      a.kind === 'swing' && a.with !== 'auto' ? this.cls === 'paladin' ? 0xffb830 : this.cls !== 'knight' ? 0xd0dcf0 : a.with === 'heroic' ? 0xff2a18 : 0x3cff70 : null); // (Heroic Strike red, Cleave green; the Paladin's gold, the Rogue's steel)
     this.drawLoot(cur, realDt);
     this.drawHearth(px, pz, realDt);
     if (cur.player.furyN && cur.phase === 'fight' && Math.random() < realDt * 9) this.fx.embers(px, pz, 0.6, 2, FURY_FIRE); // (the fury burning)
@@ -1581,6 +1571,7 @@ export class View {
     this.playerFlash = Math.max(0, this.playerFlash - realDt);
     flash(this.player, this.playerFlash > 0 ? 0.9 : 0, 0xff2020);
 
+    this.looks.begin(); this.looks.aura(cur, px, pz, realDt);
     this.drawPet(prev, cur, alpha, dt, realDt);
     this.companion.update(this.companionOut, cur, px, pz, dt);
     this.rivalAhead(cur);
@@ -1607,8 +1598,10 @@ export class View {
       { const plain = this.cameraMode === 'behind' && far > (v.plain ? 40 : 44); if (plain !== !!v.plain) { v.plain = plain; if (plain) v.fig.root.traverse(o => { if (o.userData.outline) o.visible = false; }); else showOutlines(v.fig.root); } } // (an outline there is finer than a pixel, and as dear as the mob)
       if (v.fig.root.visible && (this.frameN + e.id) % every === 0) { v.fig.mixer.update(v.animDt); v.animDt = 0; } // (off the screen, not at all: caught up as it comes on, below)
       v.flashT = Math.max(0, v.flashT - realDt);
+      if (v.fig.root.visible) this.looks.wears(e, x, z, v.k, this.cls, realDt);
+      const chilled = e.slow > 0 && e.state !== 'dead' && CHILLS.has(this.cls);
       const shine = e.state === 'dead' && v.flashT <= 0 && (!!e.loot?.length || !!e.items?.length) && v.deadT >= 0.6; // (a body with loot in it glows, pulsing)
-      flash(v.fig, v.flashT > 0 ? 0.55 : shine ? 0.32 + Math.sin(this.time * 3.5) * 0.14 : e.state === 'staggered' ? 0.25 + Math.sin(this.time * 18) * 0.15 : 0, shine ? this.lootColour(e) : e.state === 'staggered' && v.flashT <= 0 ? 0xffd040 : 0xffffff);
+      flash(v.fig, v.flashT > 0 ? 0.55 : shine ? 0.32 + Math.sin(this.time * 3.5) * 0.14 : e.state === 'staggered' ? 0.25 + Math.sin(this.time * 18) * 0.15 : chilled ? 0.22 : 0, shine ? this.lootColour(e) : e.state === 'staggered' && v.flashT <= 0 ? 0xffd040 : chilled && v.flashT <= 0 ? 0x3090ff : 0xffffff);
       v.bar.visible = !(e.rival?.cls === 'rogue' && e.state === 'idle') && e.state !== 'dead' && e.state !== 'lying' && !this.plated.has(e.id); // (those with a nameplate show it instead: plateAt)
       v.barFill.scale.x = Math.max(0.001, e.hp / e.maxHp);
       // Debuffs on: added to the end of the row as they go on, dropped as they wear off.
@@ -1655,7 +1648,7 @@ export class View {
   private lightsMoving() {
     const out = [...this.skillFx.lights()], rift = this.rift.light();
     if (rift) out.push(rift);
-    for (const o of this.shots.values()) if (o.userData.glow !== undefined) out.push({ x: o.position.x, z: o.position.z, r: 4.5, colour: o.userData.glow as number });
+    for (const o of this.shots.values()) if (o.userData.glow !== undefined && !out.some(l => Math.abs(l.x - o.position.x) + Math.abs(l.z - o.position.z) < 2.5)) out.push({ x: o.position.x, z: o.position.z, r: 2 + 2.6 * ((o.userData.comet as Thrown | undefined)?.size ?? 0.9), colour: o.userData.glow as number }); // (a fan of them is one light)
     return out;
   }
   private *lampsIn(): Generator<Lamp> { yield* this.world.lamps(); yield* this.poolLamps; if (this.seam && this.ahead?.world) yield* this.ahead.world.lamps(); }
@@ -2033,7 +2026,7 @@ export class View {
     }
     f.mixer.update(dt);
     v.flashT = Math.max(0, v.flashT - realDt);
-    flash(f, v.flashT > 0 ? 0.5 : 0, 0xff3020);
+    flash(f, v.flashT > 0 ? 0.5 : pt.boost ? 0.26 + 0.08 * Math.sin(this.time * 6) : 0, 0xff3020); // (Bestial Wrath: red with it)
   }
 
   /** 'behind': WoW's third person, the camera following behind him as he turns; 'top': the original high Diablo
@@ -2185,7 +2178,7 @@ export class View {
           // smaller for a bleed's tick; a crit the same colour, much bigger, slammed in then held before it rises.
           const auto = (e.kind === 'strike' && !isCaster(this.cls)) || e.kind === 'thorns';
           this.fx.text(where, String(e.damage), e.fury ? `dmg fury${e.hitstop ? ' big' : ''}` : `dmg${auto ? '' : ' yel'}${e.kind === 'bleed' ? ' dot' : ''}${e.crit ? ' crit' : ''}`, v?.bar);
-          if (e.kind === 'charge') { this.fx.ring(at(p.pos.x, p.pos.z), 1.6, 0xffe0a0, 0.35, 0.18); this.fx.smoke.puff(p.pos.x, p.pos.z, 0.8, 5, this.fx.rubble.dust(), { size: 0.85, out: 1.4, alpha: 0.45 }); this.fx.rubble.chips(p.pos.x, p.pos.z, 0.7, 6); if (this.cls !== 'paladin') sfx.chargeHit(); } // (Hammer of Justice: its landing is the hammer's own sound)
+          if (e.kind === 'charge') { this.looks.land(ownMove(this.cls, 'charge'), this.spot(e.pos)); if (this.cls !== 'paladin') { this.fx.smoke.puff(p.pos.x, p.pos.z, 0.8, 5, this.fx.rubble.dust(), { size: 0.85, out: 1.4, alpha: 0.45 }); this.fx.rubble.chips(p.pos.x, p.pos.z, 0.7, 6); sfx.chargeHit(); } } // (Hammer of Justice: its landing is the hammer's own sound)
           else if (e.kind !== 'strike' || !isCaster(this.cls)) sfx.hit(e.heavy, e.kind === 'strike' && this.cls === 'archer' ? 0.6 : 1); // (a spell's landing is its own sound; an arrow's bites softer)
           this.fx.kick(e.kind === 'overpower' ? 0.75 : e.heavy ? 0.4 : 0.18);
           buzz(e.kind === 'overpower' ? 45 : e.heavy ? 22 : 10);
@@ -2201,8 +2194,10 @@ export class View {
         case 'shot': if (e.mine && e.kind !== 'arrow' && e.kind !== 'spell' && e.kind !== 'hammer') break; sfx.cast(missileOf(e.kind, e.ability, this.cls)); break; // (a reflected shot makes no new sound)
         case 'shoot': this.shotAt = 0; break;
         case 'shotHit': sfx.land(missileOf(e.kind, e.ability, this.cls));
+          if (e.ability && skillOf(e.ability)) break; // (its 'skill' shows it)
           if (this.cls === 'warlock' && e.ability === 'multishot') { this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.5), new THREE.Vector3(0, 0.9, 0), 12, 0xff5a10); this.fx.ring(at(e.pos.x, e.pos.z), 1.1, 0xff3a08, 0.35, 0.45); this.fx.scorch(e.pos.x, e.pos.z, 1.2, 0xff6a18); break; } // (a fireball bursting on it)
-          this.fx.sparksAt(at(e.pos.x, e.pos.z, 1.1), new THREE.Vector3(0, 0.5, 0), 8, e.kind === 'spell' ? 0xffb070 : e.kind === 'fireball' ? 0xff8a30 : e.kind === 'waterbolt' ? 0x70e0ff : e.kind === 'lightning' ? 0xc8f4ff : e.kind === 'rock' ? 0xb0a070 : e.kind === 'hex' ? 0x80ff60 : e.kind === 'shadow' ? 0xb070ff : e.kind === 'moonfire' ? 0xffb0f0 : 0xfff0c0); break;
+          if (e.ability && this.looks.land(ownMove(this.cls, e.ability), this.spot(e.pos))) break;
+          this.fx.sparksAt(at(e.pos.x, e.pos.z, 1.1), new THREE.Vector3(0, 0.5, 0), 8, e.kind === 'spell' ? thrownLook(this.cls, undefined).colour : e.kind === 'fireball' ? 0xff8a30 : e.kind === 'waterbolt' ? 0x70e0ff : e.kind === 'lightning' ? 0xc8f4ff : e.kind === 'rock' ? 0xb0a070 : e.kind === 'hex' ? 0x80ff60 : e.kind === 'shadow' ? 0xb070ff : e.kind === 'moonfire' ? 0xffb0f0 : 0xfff0c0); break;
         case 'miss': {
           // Your blow missed, resisted, dodged or parried: the word over it, and a clink for a parry.
           const v = this.enemies.get(e.id);
@@ -2236,16 +2231,19 @@ export class View {
         case 'daze': { const v = this.enemies.get(e.id); this.fx.text(at(e.pos.x, e.pos.z, 0.3), CLASS_UI[this.cls].daze, 'parry'); if (v) v.flashT = 0.06; break; }
         case 'trap': // Frost Trap springs: a cold ring out to its reach and a flurry of frost
           sfx.blocked(); buzz(20); this.trapMesh.visible = false;
+          if (this.looks.land(ownMove(this.cls, 'trap'), { x: e.pos.x, z: e.pos.z, k: 1 }, e.radius)) break;
           this.fx.ring(at(e.pos.x, e.pos.z), e.radius, CLASS_UI[this.cls].spell && this.cls !== 'mage' ? CLASS_UI[this.cls].spell! : 0x8ad8ff, 0.5, 0.35);
           if (this.cls === 'mage' || this.cls === 'archer') this.fx.rubble.ring(e.pos.x, e.pos.z, e.radius * 0.6, 0.9, true);
           this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.4), new THREE.Vector3(0, 0.8, 0), 22, CLASS_UI[this.cls].spell && this.cls !== 'mage' ? CLASS_UI[this.cls].spell! : 0xc8f0ff);
           break;
-        case 'shieldUp': { const q = this.player.root.position; this.fx.ring(new THREE.Vector3(q.x, 0.1, q.z), 1.3, 0xffe890, 0.4, 0.3); sfx.equip(); break; }
-        case 'shieldHit': if (e.left <= 0) { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.2, q.z), 'Shield broken', 'miss'); } else { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.0, q.z), 'Absorbed', 'miss'); } break;
+        case 'shieldUp': { const q = this.player.root.position; this.fx.ring(new THREE.Vector3(q.x, 0.1, q.z), 1.3, this.cls === 'mage' ? 0xa070ff : 0xffe890, 0.4, 0.3); sfx.equip(); break; }
+        case 'shieldHit': this.bubble.material.uniforms.hit.value = 1; if (e.left <= 0) { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.2, q.z), 'Shield broken', 'miss'); } else { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.0, q.z), 'Absorbed', 'miss'); } break;
         case 'throw': sfx.swing(1); break;
         case 'skill': case 'falling': case 'ground': case 'jump': case 'setBonus': this.skillFx.event(e, p.pos); break;
         case 'ability':
           this.skillFx.event(e, p.pos);
+          { const id = ownMove(this.cls, e.id), base = TWIN[id] ?? id, flying = s.shots.filter(sh => sh.mine && sh.ability === base && Math.hypot(sh.pos.x - p.pos.x, sh.pos.z - p.pos.z) < 2).map(sh => s.enemies.find(x => x.id === sh.target)).filter(x => !!x).map(x => this.spot(x.pos)); // (whom it's on its way to)
+            const t = s.enemies.find(x => x.id === p.target); this.looks.cast(id, t ? this.spot(t.pos) : flying[0] ?? null, flying); }
           if (this.cls === 'warlock' && ownMove(this.cls, e.id) === 'rainoffire') { // (and on the ground between them)
             const falling = s.shots.filter(sh => sh.fall !== undefined), c = falling.find(sh => sh.target === p.target) ?? falling[0];
             if (c) this.meteors.rain(c.pos, ARPG.area, falling.length);
@@ -2255,6 +2253,7 @@ export class View {
           // (the Mage's: Shatter's burst in frost)
           const c = CLASS_UI[this.cls].spell ?? 0xffe0a0;
           sfx.blast(); buzz(35); this.fx.kick(0.5);
+          if (this.cls === 'paladin') { this.fx.ring(at(e.pos.x, e.pos.z), e.radius * 0.42, 0xffa226, 0.5, 0.35); break; } // (Consecration: the hallowed ground shows it)
           this.fx.ring(at(e.pos.x, e.pos.z), e.radius, c, 0.5, 0.35); this.fx.scorch(e.pos.x, e.pos.z, e.radius * 0.7, c);
           this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.4), new THREE.Vector3(0, 0.8, 0), 18, c);
           break;
@@ -2337,6 +2336,7 @@ export class View {
           // The slam: a crack of thunder, a bright shockwave out to its full reach, dust and sparks, a big shake.
           sfx.thunderclap(); buzz([40, 30, 60]); this.fx.kick(0.85);
           const c = at(e.pos.x, e.pos.z, 0);
+          if (this.looks.land(ownMove(this.cls, 'thunderclap'), { x: e.pos.x, z: e.pos.z, k: 1 }, e.radius)) break;
           this.fx.ring(c, e.radius, 0xbfe0ff, 0.5, 0.45);
           this.fx.ring(c, e.radius * 0.65, 0xffffff, 0.4, 0.3);
           this.fx.ring(c, 1.2, 0xfff2c0, 0.3, 0.25);
@@ -2351,7 +2351,7 @@ export class View {
           const k = s.enemies.find(x => x.id === e.id);
           if (!k || !e.by) break;
           sfx.parry(); buzz(25); this.fx.kick(0.25);
-          this.fx.sparksAt(at(k.pos.x, k.pos.z, 1.6), new THREE.Vector3(0, 0.5, 0), 14, 0xd8c8ff);
+          this.looks.land(e.by, this.spot(k.pos)); this.fx.sparksAt(at(k.pos.x, k.pos.z, 1.6), new THREE.Vector3(0, 0.5, 0), 14, 0xd8c8ff);
           this.fx.text(at(k.pos.x, k.pos.z, 0.3), 'Interrupted', 'miss');
           break;
         }
@@ -2428,26 +2428,27 @@ export class View {
       o.rotation.y = Math.atan2(sh.vel.x, sh.vel.z);
       if (sh.kind === 'axe' || sh.kind === 'hammer') o.children[0].rotation.x += dt * 16; // (a thrown axe tumbles end over end)
       else if (sh.kind !== 'spear') o.rotation.z += dt * 8; // (a thrown spear flies point first)
-      const comet = o.userData.comet as [size: number, colour: number, core: number] | undefined;
-      if (comet) this.fx.comets.put(o.position, new THREE.Vector3(sh.vel.x, 0, sh.vel.z), ...comet, 5); // (a burning head and its tail: burst.ts)
-      if (Math.random() < (comet ? 0.35 : 0.6)) this.fx.sparksAt(o.position.clone(), new THREE.Vector3(-sh.vel.x, 0, -sh.vel.z).normalize().multiplyScalar(0.2), 1,
-        sh.kind === 'spell' ? skillOf(sh.ability ?? '') ? skillColour(sh.ability!) : (SPELL_LOOKS[this.cls] ?? SPELL_LOOK)[sh.ability ?? 'shoot']?.[0] ?? 0xc890ff : sh.kind === 'hammer' ? 0xffe080 : sh.kind === 'fireball' ? 0xffa040 : sh.kind === 'waterbolt' ? 0x90ecff : sh.kind === 'lightning' ? 0xd8f8ff : sh.kind === 'rock' ? 0xa8e070 : sh.kind === 'hex' ? 0x90ff70 : sh.kind === 'shadow' ? 0xc080ff : sh.kind === 'moonfire' ? 0xffc0f4 : sh.kind === 'axe' ? 0xd0d0d0 : sh.kind === 'spear' ? 0xc8e070 : 0xfff0c0);
+      const comet = o.userData.comet as Thrown | undefined;
+      if (comet) this.fx.comets.put(o.position, new THREE.Vector3(sh.vel.x, 0, sh.vel.z), comet.size, comet.colour, comet.core, comet.tail, comet.made); // (a burning head and its tail: burst.ts)
+      if (Math.random() < (comet ? comet.made === 'arrow' ? 0.2 : 0.35 : 0.6)) this.fx.sparksAt(o.position.clone(), new THREE.Vector3(-sh.vel.x, 0, -sh.vel.z).normalize().multiplyScalar(0.2), 1,
+        comet ? comet.colour : sh.kind === 'hammer' ? 0xffe080 : sh.kind === 'fireball' ? 0xffa040 : sh.kind === 'waterbolt' ? 0x90ecff : sh.kind === 'lightning' ? 0xd8f8ff : sh.kind === 'rock' ? 0xa8e070 : sh.kind === 'hex' ? 0x90ff70 : sh.kind === 'shadow' ? 0xc080ff : sh.kind === 'moonfire' ? 0xffc0f4 : sh.kind === 'axe' ? 0xd0d0d0 : sh.kind === 'spear' ? 0xc8e070 : 0xfff0c0);
     }
     for (const [id, o] of this.shots) if (!seen.has(id)) { this.scene.remove(o); this.shots.delete(id); }
   }
 
   /** One of the fury's shots: bigger, in a ball of fire. */
   private makeFurious(o: THREE.Object3D) {
-    o.userData.comet = [((o.userData.comet as number[] | undefined)?.[0] ?? 0.5) * 1.5, FURY_FIRE, 0xffe9b0]; o.scale.multiplyScalar(1.6); o.userData.glow = FURY_FIRE;
+    o.userData.comet = { made: 'fire', size: ((o.userData.comet as Thrown | undefined)?.size ?? 0.5) * 1.5, colour: FURY_FIRE, core: 0xffe9b0, tail: 5 } satisfies Thrown; o.scale.multiplyScalar(1.6); o.userData.glow = FURY_FIRE;
   }
   private makeShot(sh: Shot): THREE.Object3D {
-    if (sh.kind === 'spell') { // (the Mage's: Shoot's arcane bolt, or her spell's, by the Archer move it works as)
-      const look = SPELL_LOOKS[this.cls] ?? SPELL_LOOK, sk = skillOf(sh.ability ?? ''), [colour, core, size] = sk ? [skillColour(sh.ability!), 0xffffff, (sk.damage ?? 0) >= 2 ? 1.6 : 1.1] : look[sh.ability ?? 'shoot'] ?? look.shoot!, g = new THREE.Group(); g.userData.glow = colour; g.userData.comet = [0.6 * size, colour, core];
+    if (sh.kind === 'spell') { // (a caster's: the wand's bolt, or a spell's own look: skillLooks.ts)
+      const g = new THREE.Group(), look = thrownLook(this.cls, sh.ability && ownMove(this.cls, sh.ability)); g.userData.glow = look.colour; g.userData.comet = look;
       return g;
     }
     if (sh.kind === 'bolt' || sh.kind === 'arrow') {
       const g = new THREE.Group(), arrow = makeProp('arrow');
       arrow.scale.setScalar(1.6); arrow.rotation.x = Math.PI / 2; g.add(arrow);
+      if (sh.mine && sh.kind === 'arrow') { const look = thrownLook('archer', sh.ability); g.userData.comet = look; if (sh.ability) g.userData.glow = look.colour; } // (its streak)
       if (sh.mine && sh.kind === 'bolt') g.add(new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd040, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false })));
       return g;
     }
@@ -2477,7 +2478,7 @@ export class View {
       return g;
     }
     const [colour, core] = sh.kind === 'waterbolt' ? [0x1a78e0, 0x8fe0ff] : sh.kind === 'hex' ? [0x40c020, 0xd0ff90] : sh.kind === 'shadow' ? [0x6a20d0, 0xe0b0ff] : sh.kind === 'moonfire' ? [0xd040c0, 0xfff0ff] : sh.kind === 'lightning' ? [0x7a6cff, 0xf0fcff] : [0xff7a20, 0xffe080]; // (seawater, a troll witch doctor's green hex, an orc doomcaller's violet shadow bolt, a harpy stormcaller's lightning, or fire)
-    const g = new THREE.Group(); g.userData.glow = colour; g.userData.comet = [0.62, colour, core];
+    const g = new THREE.Group(); g.userData.glow = colour; g.userData.comet = { made: sh.kind === 'shadow' ? 'shadow' : sh.kind === 'lightning' ? 'spark' : 'fire', size: 0.62, colour, core, tail: 5 } satisfies Thrown;
     return g;
   }
 
@@ -2766,19 +2767,21 @@ export class View {
     }
   }
 
-  /** Overpower's and Execute's shockwave the moment they land (the sword trail covers every swing). */
+  /** A melee class's own blows, the moment they land (the later skills' are their 'skill' events; the sword trail covers every swing). */
   impacts(prev: State, cur: State) {
-    const a = cur.player.action, b = prev.player.action, pos = new THREE.Vector3(cur.player.pos.x, 0, cur.player.pos.z);
-    if (a.kind === 'ability' && a.id !== 'rend' && a.id !== 'sunder' && a.hit && !(b.kind === 'ability' && b.hit)) this.fx.ring(pos, 1.5, a.id === 'execute' ? 0xff5040 : 0xffc040, 0.35, 0.16);
-    // Heroic Strike: red streaks slashing down; Cleave: a wide green sweep across, as the swing lands.
-    if (a.kind === 'swing' && a.hit && !(b.kind === 'swing' && b.hit && b.t <= a.t)) {
-      const f = cur.player.facing, ahead = pos.clone().add(new THREE.Vector3(Math.sin(f), 0, Math.cos(f)).multiplyScalar(1.1));
-      if (a.with === 'heroic') for (const k of [-0.4, 0, 0.4]) this.fx.slash(ahead.clone().add(new THREE.Vector3(Math.cos(f) * k, 0, -Math.sin(f) * k)), f, 1.3, 1.9, 0xff2a18, Math.PI / 2);
-      if (a.with === 'cleave') for (const r of [2.3, 2.9, 3.4]) this.fx.slash(pos, f, 2.8, r, 0x3cff70);
+    const a = cur.player.action, b = prev.player.action, p = cur.player, who = (id: number | null) => cur.enemies.find(e => e.id === id);
+    if (a.kind === 'ability' && !a.skill && a.hit && !(b.kind === 'ability' && b.hit)) { const t = who(a.target); if (t) this.looks.land(ownMove(this.cls, a.id), this.spot(t.pos)); }
+    // Heroic Strike's twins on whom they're aimed at; Cleave's a wide sweep across, in its own colour and shape.
+    if (a.kind === 'swing' && a.with !== 'auto' && a.hit && !(b.kind === 'swing' && b.hit && b.t <= a.t)) {
+      const f = p.facing, pos = new THREE.Vector3(p.pos.x, 0, p.pos.z), t = who(p.target), ahead = { x: p.pos.x + Math.sin(f) * 1.5, z: p.pos.z + Math.cos(f) * 1.5 };
+      if (a.with === 'heroic') this.looks.land(ownMove(this.cls, 'heroic'), this.spot(t && Math.hypot(t.pos.x - p.pos.x, t.pos.z - p.pos.z) < 5 ? t.pos : ahead));
+      else this.looks.sweep(ownMove(this.cls, 'cleave'), pos, f, cur.enemies.filter(e => e.state !== 'dead' && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) < 3.6 && Math.cos(Math.atan2(e.pos.x - p.pos.x, e.pos.z - p.pos.z) - f) > 0).slice(0, 5).map(e => this.spot(e.pos)));
     }
   }
 }
 
+/** Whose slows are frost: what they slow is tinged blue. */
+const CHILLS = new Set<ClassId>(['mage', 'shaman', 'archer']);
 /** The fury's fire. */
 const FURY_FIRE = 0xff7a1e;
 
