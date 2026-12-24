@@ -38,12 +38,13 @@ import { itemIcon as iconOf, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
 import { CREST_AUTHORS } from './ui/crests';
 import { crest, repCard, repRows, standingName } from './ui/reputation';
-import { EXALTED, REPS, STANDINGS, repAt, repsOf, standingWith, titleOf, titleWorn, type RepId } from './engine/reputation';
+import { EXALTED, REPS, STANDINGS, repAt, repsOf, standingWith, titleOf, type RepId } from './engine/reputation';
 import { sideOf } from './engine/sides';
 import { BuildingPortrait, Face, Faces, Portrait, TargetFace } from './ui/portrait';
 import { GearIcons } from './ui/gearIcons';
 import { allEarned, checkAchievements, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
 import { bossesIn, bossLore, loreOpen, placeLore } from './ui/lore';
+import { titleFor, titlesFor, withTitle } from './ui/titles';
 import { ACHIEVEMENTS, ACHIEVEMENT_POINTS, CATEGORIES, REGIONS, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
 import { bossesAt, completed, tallies, type Found } from './ui/dungeonLeft';
 import { ROAD, riftSpot, roadReached, stepOf, stepOpen, stepsOpen, type Step } from './engine/rifts';
@@ -811,7 +812,7 @@ async function start() {
   };
   const showBanner = (text: string, sub = '', ach?: Achievement) => {
     banner.innerHTML = ach
-      ? `<i class="emb">${gameIcon('trophy')}</i><small class="kind">Achievement earned · ${worth(ach)} points</small><span class="t">${ach.name}</span><span class="what">${ach.line}</span>`
+      ? `<i class="emb">${gameIcon('trophy')}</i><small class="kind">Achievement earned · ${worth(ach)} points</small><span class="t">${ach.name}</span><span class="what">${ach.line}</span>${titleFor(ach.id, profile.cls) ? `<span class="wtitle">Title: ${titleFor(ach.id, profile.cls)!.text}</span>` : ''}`
       : `<span class="t">${text}</span>${sub ? `<small>${sub}</small>` : ''}`;
     banner.classList.toggle('levelup', !!sub && !ach); banner.classList.toggle('ach', !!ach);
     banner.classList.remove('show'); void banner.offsetWidth; banner.classList.add('show');
@@ -1377,7 +1378,7 @@ async function start() {
     show(`<div class="charsel" style="--cc:${CLASS_COLOUR[p.cls]};--sky:${sc.sky[0]};--hz:${sc.sky[1]}">
       <button id="back" class="corner right" aria-label="Close">${CLOSE_ICON}</button>
       <div class="selstage"><canvas id="selcv"></canvas>
-        <div class="selwho"><b class="cname" style="color:${CLASS_COLOUR[p.cls]}">${esc(nameOf(p))}</b><span>Level ${p.level} ${RACE_NAMES[race]} ${CLASS_NAMES[p.cls]}</span></div></div>
+        <div class="selwho">${withTitle(`<b class="cname" style="color:${CLASS_COLOUR[p.cls]}">${esc(nameOf(p))}</b>`, p.title, p.cls)}<span>Level ${p.level} ${RACE_NAMES[race]} ${CLASS_NAMES[p.cls]}</span></div></div>
       <button id="go" class="start">Enter world</button></div>`);
     stage = new CharStage($('selcv') as HTMLCanvasElement);
     const fam = petShown(p), pet = fam ? { model: PET_FAMILIES[fam].model as ModelKey, height: PET_FAMILIES[fam].height, idle: idleClip(PET_FAMILIES[fam].model) } : undefined;
@@ -1444,6 +1445,12 @@ async function start() {
   const honours = () => RIVAL.on ? profile.recent?.honour ?? 0 : 0, honourRank = () => rankName(honours());
   /** The character's reputations: the world's own while in it, else as last kept. */
   const recentNow = () => (charFrom === 'pause' ? state.recent : profile.recent), mySide = () => sideOf(charFrom === 'pause' ? state.townSeed : profile.townSeed ?? 0);
+  /** The name and the title worn (which stands in for a rank by Honourable Kills), tapped to pick one, once there's one to pick. */
+  const nameBlock = () => {
+    const worn = titleFor(profile.title, profile.cls), any = titlesFor(profile.cls).some(t => allEarned()[t.id]);
+    const name = `<b class="cname">${!worn && honourRank() ? `${honourRank()} ` : ''}${esc(nameOf(profile))}</b>`;
+    return any ? `<button id="titlebtn">${worn ? withTitle(name, profile.title, profile.cls) : `${name}<b class="ctitle none">Choose a title</b>`}</button>` : name;
+  };
   const characterScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     charFrom = from;
     statsBtn.classList.add('hidden');
@@ -1458,7 +1465,7 @@ async function start() {
     const armourCut = Math.round((1 - defence(s, s.level) * m.taken) * 100);
     show(`<button id="chclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Character</h1>
       <div class="doll"><div class="col">${LEFT.map(sl => slot(sl)).join('')}</div>
-        <div class="figure"><canvas class="knight" id="doll3d"></canvas><b class="cname">${honourRank() ? `${honourRank()} ` : ''}${esc(nameOf(profile))}</b>${titleWorn(recentNow(), profile.title) ? `<b class="lvlline reptitle">${titleWorn(recentNow(), profile.title)}</b>` : ''}<b class="lvlline">Level ${s.level} ${RACE_NAMES[raceOf(profile)]} ${CLASS_NAMES[profile.cls]}</b>${honours() ? `<b class="lvlline honour">${honours()} Honourable Kill${honours() === 1 ? '' : 's'}</b>` : ''}${xpBar()}</div>
+        <div class="figure"><canvas class="knight" id="doll3d"></canvas>${nameBlock()}<b class="lvlline">Level ${s.level} ${RACE_NAMES[raceOf(profile)]} ${CLASS_NAMES[profile.cls]}</b>${honours() ? `<b class="lvlline honour">${honours()} Honourable Kill${honours() === 1 ? '' : 's'}</b>` : ''}${xpBar()}</div>
         <div class="col">${RIGHT.map(sl => slot(sl)).join('')}</div></div>
       <div class="wslots">${WEAPON_ROW[profile.cls].filter(sl => (sl !== 'two' || profile.level >= STYLE_LEVEL.two && sk().includes('two')) && (sl !== 'off' || profile.level >= styleLevel(profile.cls, 'dual') && sk().includes('dual')) && (sl !== 'quiver' || profile.level >= QUIVER_LEVEL && sk().includes('quiver')) || profile.worn[sl]).map(sl => { const st = isRanged(profile.cls) ? undefined : (profile.cls === 'rogue' || profile.cls === 'druid') && sl === 'main' ? 'shield' : profile.cls === 'paladin' && sl === 'main' ? undefined : STYLE_OF[sl], can = !!st && stylesOf(s.kit, s.level, sk()).includes(st);
         return `<div class="wstyle${STYLE_USES[profile.cls][style].includes(sl) ? ' on' : ''}"><small>${sl === 'quiver' ? CLASS_UI[profile.cls].quiver ?? SLOT_NAMES[sl] : profile.cls === 'druid' && (sl === 'main' || sl === 'two') ? styleName('druid', sl === 'main' ? 'shield' : 'two') : SLOT_NAMES[sl]}</small><div>${slot(sl, 52)}</div>${st ? `<button class="equip${st === style ? ' using' : ''}" data-style="${st}" ${can && st !== style ? '' : 'disabled'}>${st === style ? 'Equipped' : 'Equip'}</button>` : ''}</div>`; }).join('')}</div>
@@ -1475,6 +1482,7 @@ async function start() {
     $('skbtn')?.addEventListener('click', () => skillsScreen('character'));
     $('achbtn').addEventListener('click', () => achievementScreen(from));
     $('colbtn').addEventListener('click', () => collectionsScreen(from));
+    $('titlebtn')?.addEventListener('click', () => { colTab = 'titles'; collectionsScreen(from); });
     $('repbtn')?.addEventListener('click', () => reputationScreen(from));
     portrait = new Portrait($('doll3d') as HTMLCanvasElement, dollKey === 'knight' ? figureOf(profile.cls, raceOf(profile)) : dollKey, shownWorn(profile), style, profile.cls);
     overlay.querySelectorAll<HTMLElement>('[data-worn]').forEach(el => el.addEventListener('click', () => wornTip(el, el.dataset.worn as GearSlot)));
@@ -1534,6 +1542,7 @@ async function start() {
    *  collected in colour, the rest dark. */
   interface Collection { id: string; name: string; have: number; all: number; body: () => string; wire?: () => void }
   const collections = (): Collection[] => {
+    const titles = titlesFor(profile.cls), earned = allEarned();
     return [
       // Every transmog look there is for your class: its sets' armour.
       { id: 'looks', name: 'Appearances', have: (profile.looks ?? []).length, all: ARMOUR_SLOTS.length * SETS.length, body: () => `<small class="hint">Looks are kept, even once the piece is sold. Wear them at the blacksmith in your city.</small>
@@ -1549,14 +1558,27 @@ async function start() {
           box.querySelector('.cgo')?.addEventListener('click', () => { sendOut(out ? null : id); sfx.pick(); collectionsScreen(charFrom, true); });
         })) },
       { id: 'mounts', name: 'Mounts', have: (profile.mounts ?? []).length, all: MOUNT_IDS.length, body: () => ownedOrNot(inSorts(MOUNT_IDS), profile.mounts, (ids, mine) => mine ? `<div class="comps">${ids.map(mountTile).join('')}</div>` : mountGrids(ids)), wire: () => wireMounts(() => collectionsScreen(charFrom, true)) },
+      // Titles (Steve 2026-12-24), each from an achievement: tap one earned to wear it, or the one worn to take it off.
+      { id: 'titles', name: 'Titles', have: titles.filter(t => earned[t.id]).length, all: titles.length,
+        body: () => {
+          const p = progress(charFrom === 'pause' ? state.level : profile.level, profile);
+          return ownedOrNot(titles.map(t => t.id), Object.keys(earned), ids => `<div class="achlist titles">${ids.map(id => {
+            const a = ACHIEVEMENTS.find(x => x.id === id)!, got = !!earned[id], on = got && profile.title === id;
+            return `<button class="ach${got ? ' got' : ''}${on ? ' worn' : ''}" ${got ? `data-title="${id}" aria-pressed="${on}"` : 'disabled'}><span><b>${titleFor(id, profile.cls)!.text}</b><small>${a.line}</small></span><i>${on ? 'Worn' : got ? '' : `${Math.floor(progressOf(a, p) / a.goal * 100)}%`}</i></button>`; }).join('')}</div>`, ['Earned', 'Not earned']);
+        },
+        wire: () => overlay.querySelectorAll<HTMLElement>('[data-title]').forEach(el => el.addEventListener('click', () => {
+          const id = el.dataset.title!;
+          if (profile.title === id) delete profile.title; else profile.title = id;
+          saveProfile(profile); sfx.equip(); collectionsScreen(charFrom, true);
+        })) },
     ];
   };
   /** What you own, then what you don't, a section each to open or shut (Steve 2026-12-24), in the order given; an empty one isn't shown. */
   const ownOpen: Record<string, boolean> = {}; // (as left, a tab each, till the game's next loaded; Not owned starts shut)
-  const ownedOrNot = <T extends string>(ids: readonly T[], have: readonly string[] = [], grid: (ids: T[], mine: boolean) => string) => [true, false].map(mine => {
+  const ownedOrNot = <T extends string>(ids: readonly T[], have: readonly string[] = [], grid: (ids: T[], mine: boolean) => string, called = ['Owned', 'Not owned']) => [true, false].map(mine => {
     const list = ids.filter(id => have.includes(id) === mine);
     const key = `${colTab}-${mine ? 'owned' : 'not'}`;
-    return list.length ? `<details class="own" data-own="${key}"${ownOpen[key] ?? mine ? ' open' : ''}><summary><b>${mine ? 'Owned' : 'Not owned'}</b><span>${list.length}</span></summary>${grid(list, mine)}</details>` : '';
+    return list.length ? `<details class="own" data-own="${key}"${ownOpen[key] ?? mine ? ' open' : ''}><summary><b>${called[mine ? 0 : 1]}</b><span>${list.length}</span></summary>${grid(list, mine)}</details>` : '';
   }).join('');
   /** Mounts by sort (the ordinary ones, the swift, then the rare ones, never sold), and in each kind by kind. */
   const MOUNT_SORTS = ['Ordinary', 'Swift', 'Rare'], sortOf = (id: MountId) => mountDef(id).from && !isClassMount(CLS, id) ? 'Rare' : mountDef(id).swift ? 'Swift' : 'Ordinary';
@@ -1604,7 +1626,7 @@ async function start() {
     statsBtn.classList.add('hidden');
     const all = collections(), c = all.find(x => x.id === colTab) ?? all[0];
     show(`<button id="colclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Collections</h1>
-      ${all.length > 1 ? `<div class="tabs shoptabs" style="grid-template-columns: repeat(${all.length}, 1fr)">${all.map(x => `<button class="${x === c ? 'on' : 'alt'}" data-col="${x.id}">${x.name}<small>${x.have} / ${x.all}</small></button>`).join('')}</div>` : ''}
+      ${all.length > 1 ? `<div class="tabs shoptabs${all.length > 3 ? ' four' : ''}" style="grid-template-columns: repeat(${all.length}, 1fr)">${all.map(x => `<button class="${x === c ? 'on' : 'alt'}" data-col="${x.id}">${x.name}<small>${x.have} / ${x.all}</small></button>`).join('')}</div>` : ''}
       ${c.body()}
       <button id="back">Back</button>`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-col]').forEach(el => el.addEventListener('click', () => { colTab = el.dataset.col!; collectionsScreen(from, true); }));
@@ -1648,7 +1670,7 @@ async function start() {
     const date = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     const row = (a: Achievement) => {
       const got = earned[a.id], n = progressOf(a, p);
-      return `<button class="ach${got ? ' got' : ''}${unseenAch.has(a.id) ? ' glow' : ''}" data-ach="${a.id}"><span><b>${a.name}</b><small>${a.line}</small></span><i><em>${worth(a)}</em>${got ? date(got) : n ? Math.floor((n / a.goal) * 100) + '%' : ''}</i>
+      return `<button class="ach${got ? ' got' : ''}${unseenAch.has(a.id) ? ' glow' : ''}" data-ach="${a.id}"><span><b>${a.name}</b><small>${a.line}</small>${titleFor(a.id, profile.cls) ? `<small class="ttl">Title: ${titleFor(a.id, profile.cls)!.text}</small>` : ''}</span><i><em>${worth(a)}</em>${got ? date(got) : n ? Math.floor((n / a.goal) * 100) + '%' : ''}</i>
         ${got ? '' : `<div class="achbar"><div><i style="width:${(n / a.goal) * 100}%"></i></div><span>${n.toLocaleString('en-GB')} / ${a.goal.toLocaleString('en-GB')}</span></div>${a.parts ? '<ul class="achparts"></ul>' : ''}`}</button>`;
     };
     show(`<button id="achclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1 class="achh">Achievements</h1>
