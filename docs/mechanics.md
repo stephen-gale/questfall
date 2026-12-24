@@ -962,7 +962,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   `applyLook(a, b, t)`, a second `Sky` faded in). The same rule holds from either side, so crossing only hands the two
   over: nothing on screen changes. Every shader is the same in every zone (the hills' phases uniforms), so no zone change
   rebuilds them. The zone's name comes up, "Entering". Passes pair up on opposite sides (tested), each can be walked out of from its
-  landing (tested); camps keep clear of them. The minimap shows each mouth as a pale blue arrow, and near
+  landing (tested); camps keep clear of them. The maps don't mark them (Steve 2026-12-24); near
   one the label under it reads "Road to <zone>". The links are WoW's
   own (the table in `docs/zone-maps.md`); the continents are joined by gryphon only. The city's
   grand north gate stands open (Steve 2026-12-17: "Have the city lead to the first zone", "Have the gate open north for
