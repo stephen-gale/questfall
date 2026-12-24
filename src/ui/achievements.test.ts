@@ -74,7 +74,7 @@ describe('achievements', () => {
     for (const g of GUARDIAN_IDS) expect(ZONES as string[], g).toContain(GUARDIANS[g].zone);
   });
   it('can each be earned: a character with everything has them all', () => {
-    const much = 1e10, all = (ks: readonly string[]) => Object.fromEntries(ks.map(k => [k, much]));
+    const much = 1e11, all = (ks: readonly string[]) => Object.fromEntries(ks.map(k => [k, much]));
     const stats = { ...emptyStats(), ...Object.fromEntries(['enemiesDefeated', 'bossesSlain', 'crits', 'damageDealt', 'itemsFound', 'dodges', 'campsCleared', 'quests', 'blues', 'discovered', 'dungeons', 'chests', 'coin', 'epics', 'boards', 'interrupts', 'furies', 'bigHit', 'atOnce', 'bestStreak'].map(k => [k, much])),
       kills: all(Object.keys(ENEMY_NAMES)), questZones: all(ZONES.filter(hasQuests)), riftZones: all(ROAD.map(st => st.id)), cleanZones: all(ZONES.filter(isRift)), explored: all(ZONES), rares: all(Object.values(ZONE_RARES).flat().map(r => r.name)), classes: all(CLASSES) };
     const worn = Object.fromEntries(ARMOUR_SLOTS.map((sl, i) => [sl, epicItem('knight', sl as Item['kind'], i, 3)]));

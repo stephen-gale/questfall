@@ -204,8 +204,8 @@ function build(): Achievement[] {
   // Dungeons and raids: how far along the road, how many, then every place of each region without falling. (Completing each is
   // defeating its boss, counted there.)
   const passed = (p: Progress) => ROAD.filter(st => st.id in (p.stats.riftZones ?? {})).length;
-  for (const n of [10, 20, 30, 40, 50, 60, 70, 80]) if (n < ROAD.length) add('rifts', `road${n}`, `${n} Down the Road`, `Defeat ${n} different dungeons and raids at the Meeting Stone`, n, passed, n < 30 ? 10 : n < 60 ? 25 : 50);
-  every('rifts', 'road-all', 'The End of the Road', 'Defeat every dungeon and raid at the Meeting Stone, Tier 0.5 and all', ROAD.map(st => st.id), id => label(stepOf(id)!.zone) + (id.endsWith('+') ? ` (Tier ${TIER_NAMES[stepOf(id)!.set!]})` : ''), (p, id) => id in (p.stats.riftZones ?? {}), 100);
+  for (const n of [10, 20, 30, 40, 50, 60, 70, 80]) if (n < ROAD.length) add('rifts', `road${n}`, `${n} Down the Road`, `Complete ${n} different dungeons and raids at the Meeting Stone`, n, passed, n < 30 ? 10 : n < 60 ? 25 : 50);
+  every('rifts', 'road-all', 'The End of the Road', 'Complete every dungeon and raid at the Meeting Stone, Tier 0.5 and all', ROAD.map(st => st.id), id => label(stepOf(id)!.zone) + (id.endsWith('+') ? ` (Tier ${TIER_NAMES[stepOf(id)!.set!]})` : ''), (p, id) => id in (p.stats.riftZones ?? {}), 100);
   counts('rifts', 'dungeons', [[1, 'Gather Your Party'], [10, 'Dungeon Delver'], [50, 'Dungeon Crawler'], [200, 'Set in Stone', 25], [500, 'Part of the Furniture', 50]], n => n === 1 ? 'Complete a dungeon' : `Complete ${n} dungeons and raids`, p => p.stats.dungeons ?? 0);
   const unscathed = (p: Progress, z: ZoneKind) => z in (p.stats.cleanZones ?? {});
   for (const r of REGIONS) if (r.zones.some(isRift)) every('rifts', `cleanrifts-in-${r.id}`, `Unscathed in ${r.of}`, `Complete every ${r.each} without falling`, r.zones.filter(isRift), label, unscathed, 50);
@@ -222,8 +222,8 @@ function build(): Achievement[] {
   }
 
   // Combat (the total damage first: earned long before the crits and dodges, Steve 2026-12-21).
-  counts('combat', 'damage', [[100000, 'Heavy Hitter'], [1000000, 'Million'], [100000000, 'Hundred Million', 25], [1000000000, 'Billion', 50]], n => `Deal ${num(n)} damage`, p => p.stats.damageDealt);
-  counts('combat', 'bighit', [[100, 'That Hurt'], [1000, 'Four Figures'], [10000, 'Bone Breaker'], [40000, 'One Punch', 25]], n => `Deal ${num(n)} damage in one hit`, p => p.stats.bigHit ?? 0);
+  counts('combat', 'damage', [[100000, 'Heavy Hitter'], [1000000, 'Million'], [100000000, 'Hundred Million', 25], [1000000000, 'Billion', 50], [10000000000, 'Ten Billion', 50]], n => `Deal ${num(n)} damage`, p => p.stats.damageDealt);
+  counts('combat', 'bighit', [[100, 'That Hurt'], [1000, 'Four Figures'], [10000, 'Bone Breaker'], [40000, 'One Punch', 25], [150000, 'Overkill', 50]], n => `Deal ${num(n)} damage in one hit`, p => p.stats.bigHit ?? 0);
   counts('combat', 'atonce', [[5, 'Five at Once'], [10, 'Massacre'], [15, 'Clean Sweep', 25]], n => `Defeat ${n} enemies within two seconds`, p => p.stats.atOnce ?? 0);
   counts('combat', 'streak', [[250, 'Still Standing'], [1000, 'Hard to Kill', 25], [5000, 'Living Legend', 50]], n => `Defeat ${num(n)} enemies in a row without falling`, p => p.stats.bestStreak ?? 0);
   counts('combat', 'crits', [[100, 'Sharp Eye'], [1000, 'Deadly'], [25000, 'Surgical', 25]], n => `Land ${num(n)} critical hits`, p => p.stats.crits);
