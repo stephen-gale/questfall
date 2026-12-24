@@ -16,8 +16,9 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 | The quest arrow round you, on or off (Settings → Quest arrow; on by default) | `questfall-quest-arrow` | `src/main.ts` |
 | Helper tips on or off: the bag-full reminder, the red lines for an ability not ready or short of its resource (Settings → Helper tips; on by default) | `laststand-tips` | `src/main.ts` |
 | Lifetime stats (the character's), which feed its achievements, and the achievements it has earned (`earned`: id → when) | `warrior-stats` | `src/ui/stats.ts` |
-| Account-wide stats: every character's rolled up (counts summed, bests kept), kept after a character is deleted (first made from every character there is; its time played is shown at the foot of Settings); part of the GitHub save | `warrior-account` | `src/ui/stats.ts` |
-| The companions collected, shared by every character: a list only ever added to (loading GitHub's copy joins it to this device's), kept when a character is deleted; part of the GitHub save | `laststand-companions` | `src/ui/companionPool.ts` |
+| Account-wide stats: every character's rolled up (counts summed, bests kept), kept after a character is deleted (first made from every character there is; its time played is shown at the foot of Settings); also the achievements every character shares (`earned`) and the highest level reached as each class; part of the GitHub save | `warrior-account` | `src/ui/stats.ts` |
+| The companions collected, shared by every character: a list only ever added to (loading GitHub's copy joins it to this device's), kept when a character is deleted; part of the GitHub save | `laststand-companions` | `src/ui/sharedPool.ts` |
+| The rare mounts found, shared the same way (those bought stay each character's) | `laststand-mounts` | `src/ui/sharedPool.ts` |
 | The run in progress (the engine's whole state, run time, greens left behind, and whose run it is: the roster id) | `warrior-run` | `src/ui/runSave.ts` |
 | The last error that stopped the game (message, stack, build), and a world in progress set aside by **Back to Kingsreach** on the error card (`fatal` in `src/main.ts`; given back once by the next build). A saved world whose camps aren't its zone's any more has them started afresh as it loads (`fitCamps` in `src/engine/sim.ts`) | `laststand-crash`, `laststand-run-broken` | `src/main.ts` |
 | The other characters (each one's character, stats and run in progress): `{ active, chars }` | `warrior-roster` | `src/ui/roster.ts` |
@@ -66,10 +67,9 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 ## Characters
 
 The character being played lives in `warrior-character`, `warrior-stats` and `warrior-run`; the others wait in
-`warrior-roster`. Home is the character select: a card for each (class, name, level), by last played (the one in play first, then each by when it was put away, `left` in the roster; the test character always last), the one picked edged in gold (kept
+`warrior-roster`. Home is a dashboard: a row for each, by last played (the one in play first, then each by when it was put away, `left` in the roster; the test character always last), the one picked edged in gold (kept
 for the session in `questfall-pick`; Enter world as another sets `questfall-enter`, swaps them in, reloads and goes
-straight in). The run's save also holds `where` (the place it was left in) and the profile `city` (their city's name),
-for the line under the name. **+ New** puts the current one away and starts a level-1; the **cog** by the name offers **Change name** and **Delete character**, which asks again first (the last character can't be deleted). Deleting the character
+straight in). The run's save also holds `where` (the place it was left in), for the loading screen. **+ New character** puts the current one away and starts a level-1; the **cog** on a row offers **Change name** and **Delete character**, which asks again first (the last character can't be deleted). Deleting the character
 in play brings in the oldest other, or a new level-1 if it was the only one. Each swap reloads the game. The roster is
 part of the GitHub save bundle.
 

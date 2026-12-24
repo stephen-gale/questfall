@@ -1014,7 +1014,7 @@ function riftNext(s: State, seen: ZoneKind[]): Rift['next'] {
 function openFloor(s: State, tier: number, was?: Rift) {
   const seen = was ? (allSeen(was.seen) ? was.seen.slice(-1) : was.seen) : [], at = was?.next ?? riftNext(s, seen);
   const sp = riftSpot(zone(zoneSeed(s.townSeed, at.zone)), at.seed), been = [...seen, at.zone], fill = was?.fill ?? 0;
-  s.rift = { tier, floor: (was?.floor ?? 0) + 1, zone: at.zone, fill, from: fill, at: sp.at, face: sp.face, gate: sp.gate, seen: been, next: riftNext(s, been) };
+  s.rift = { tier, floor: (was?.floor ?? 0) + 1, zone: at.zone, fill, from: fill, at: sp.at, face: sp.face, gate: sp.gate, seen: been, next: riftNext(s, been), ...(was?.fell ? { fell: true } : {}) };
 }
 /** Through the portal to where it leads. */
 function stepIn(s: State, ev: GameEvent[]) {
@@ -1072,7 +1072,7 @@ function endRift(s: State, body: Enemy, ev: GameEvent[]) {
   const { set, chance } = riftSet(t), left = epicsLeft(s.cls ?? 'knight', s.have, about.filter(i => setTier(i) === set).map(i => i.kind), set);
   if (left.length && rnd(s) < chance) intoBody(s, body, epicItem(s.cls ?? 'knight', left[Math.floor(rnd(s) * left.length)], s.nextId++, set), ev);
   r.home = spotBy(s, 1.2);
-  ev.push({ type: 'riftClear', pos: { ...r.home }, tier: t });
+  ev.push({ type: 'riftClear', pos: { ...r.home }, tier: t, ...(r.fell ? {} : { clean: true }) });
 }
 /** Home through the portal, the rift done: what's on the ground comes with you as far as your bag has room. */
 function leaveRift(s: State, ev: GameEvent[]) {
@@ -1416,6 +1416,7 @@ function die(s: State, ev: GameEvent[]) {
     if (e.camp === 0) e.hp = e.maxHp;
   }
   s.shots = s.shots.filter(sh => sh.mine);
+  if (s.rift?.on) s.rift.fell = true;
   ev.push({ type: 'die', pos: { ...s.corpse } });
 }
 

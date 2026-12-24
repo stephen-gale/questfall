@@ -138,6 +138,7 @@ export interface Rift {
   next: { zone: ZoneKind; seed: number }; // where the portal leads (known from the start, so the UI can get it ready)
   on?: true;
   home?: Vec; // its guardian down, the rift over: the portal back to the city
+  fell?: true; // you've fallen in it
   armed?: true; // (and you've been clear of that since, so stepping in is meant)
 }
 
@@ -302,7 +303,7 @@ export type GameEvent =
   | { type: 'daze'; id: number; pos: Vec } // Concussive Shot slows its target
   | { type: 'riftIn'; floor: number; zone: ZoneKind } // stepped through a portal on to a floor (before its 'flew')
   | { type: 'riftFull'; pos: Vec } // the bar full: the guardian comes, here
-  | { type: 'riftClear'; pos: Vec; tier: number } // its guardian down, the rift over: a portal home opens here
+  | { type: 'riftClear'; pos: Vec; tier: number; clean?: true } // its guardian down, the rift over: a portal home opens here (clean: you never fell in it)
   | { type: 'riftHome' } // stepped into that (before its 'flew')
   | { type: 'bossRises'; id: number; pos: Vec }
   | { type: 'move'; id: number; move: number; at: 'start' | 'land'; pos: Vec } // a guardian's signature move begins, or lands (a heal, a call and an enrage only land)

@@ -1,14 +1,14 @@
 import { ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, SWIFT_LEVEL, MONEY, TWIN, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up), and the difficulty picked.
-import { QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, bracketOf, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, setOf, setTier, type ClassId, type GearSlot, type Item, type Stat, type Style } from '../engine/loot';
+import { QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, setOf, setTier, epicItem, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from '../engine/loot';
 import { DIFFICULTY, MAX_LEVEL, NORMAL, validTalents, type Build, type Talents } from '../engine/talents';
 import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
 import type { RaceId } from './races';
 import type { Loadouts } from './loadout';
 import { COMPANION_WAS, type CompanionId } from '../engine/companions';
-import { companionsIn, pool, rosterCompanions } from './companionPool';
+import { companionPool, mountPool } from './sharedPool';
 import { FIRST_MOUNT, isMount, mountDef, mountNow, mountPrice, type MountId } from '../engine/mounts';
 
 const KEY = 'laststand-character';
@@ -60,10 +60,10 @@ export interface Profile {
   rageAbility?: RageAbility; // which rage ability sits in the fourth slot (Whirlwind, the only one for now)
   trainerCard?: boolean; // the card saying abilities are learnt at the class's trainer has been shown (level 2)
   talentCard?: boolean; // the card explaining talents has been shown (with the first talent point, at level 10)
-  hints?: string[]; // one-off new-player hints already shown ('mash': auto attack; 'move': the ghost stick, once you've moved), and buildings used once, so no longer glowing ('smithy', 'tavern')
+  hints?: string[]; // one-off new-player hints already shown ('mash': auto attack; 'move': the ghost stick, once you've moved), and buildings used once, so no longer glowing ('wardrobe': the blacksmith, with a set look to show; 'tavern')
   welcomed?: boolean; // the welcome card (moving, attacking) has been shown: a new character's first moment in the world
   questNudged?: boolean; // the reminder to take a quest has been shown (walking out of a settlement with none taken)
-  mogCard?: boolean; // the card explaining transmog has been shown (coming into the city after a talent point's been spent)
+  setCard?: boolean; // the card explaining set bonuses and transmog has been shown (with the first piece of a class set)
   upgrade?: boolean; // an item better than what's worn has gone in the bag since the Character screen was last open (the dot)
   fresh?: number[]; // items put on by themselves (into an empty slot) since the Character screen was last open: a dot on each, and on the portrait
   riftTier?: number; // how hard a Nether Rift they last picked
@@ -71,8 +71,8 @@ export interface Profile {
   name?: string; // the character's name (chosen when made; editable by the cog on the character select)
   recent?: Recent; // the zones flown to and quests taken lately, most recent first (quest offers lean away from them)
   pet?: PetFamily | null; // the Hunter's tamed beast (from level 10; tamed at the stable master by the archery range)
-  looks?: string[]; // transmog: the armour looks collected (`slot:class`, LOOK_KEY), kept for good even once the item's sold
-  mog?: Partial<Record<GearSlot, number>>; // transmog: the class (bracket) of look shown in each armour slot over what's worn
+  looks?: string[]; // transmog: the class sets' armour looks collected (`slot:tN`, lookKey), kept for good even once the item's sold
+  mog?: Partial<Record<GearSlot, SetTier>>; // transmog: the class set (its tier) whose look is shown in each armour slot over what's worn
   townSeed?: number; // their town's seed (kept from run to run till "Go to new town"; none yet: one's made at the first run)
   city?: string; // their city's name (learnt on setting out from it): where the character select says they are with no run to go back to
   gold?: number; // money, in copper (MONEY): from selling at merchants and from quests
@@ -85,11 +85,11 @@ export interface Profile {
   skills?: string[]; // fighting styles, the quiver's (or orb's) slot and demons bought at the trainer (`skillsFor`; Steve 2026-12-21)
   loadouts?: Loadouts; // which skills are on the buttons (src/ui/loadout.ts; none: the first learnt)
   seenSkills?: AbilityId[]; // learnt with every button taken, and offered a place since
-  pets?: CompanionId[]; // the companions collected, by any character (companionPool.ts; here, as they were when this one was last played)
+  pets?: CompanionId[]; // the companions collected, by any character (sharedPool.ts; here, as they were when this one was last played)
   petOut?: CompanionId | null; // the one following you
   rides?: boolean; // riding bought from the trainer (characters already at MOUNT_LEVEL before: theirs already)
   swiftRides?: boolean; // Journeyman Riding bought: swift mounts may be
-  mounts?: MountId[]; // the mounts bought (src/engine/mounts.ts)
+  mounts?: MountId[]; // the mounts it bought, and those any character found (src/engine/mounts.ts, sharedPool.ts)
   mount?: MountId; // the one ridden
 }
 
@@ -108,7 +108,9 @@ export function loadProfile(): Profile {
   let json: string | null = null;
   try { json = localStorage.getItem(KEY); } catch { /* storage unavailable */ }
   const p = parseProfile(json);
-  p.pets = pool([...p.pets!, ...rosterCompanions()]); // (every character's)
+  p.pets = companionPool.add([...p.pets!, ...companionPool.inRoster()]); // (every character's)
+  p.mounts = [...new Set([...p.mounts!, ...mountPool.add([...mountPool.among(p.mounts), ...mountPool.inRoster()])])]; // (its own, and every one found)
+  p.mount ??= p.mounts.find(id => canRide(p, id));
   return p;
 }
 /** A character as stored (this one's, or one waiting in the roster: the character select shows them all). */
@@ -146,7 +148,7 @@ export function parseProfile(json: string | null): Profile {
       }
       delete p.dots4;
     }
-    p.pets = companionsIn(p.pets); p.petOut &&= COMPANION_WAS[p.petOut] ?? p.petOut; // (the first line-up's names)
+    p.pets = companionPool.among(p.pets); p.petOut &&= COMPANION_WAS[p.petOut] ?? p.petOut; // (the first line-up's names)
     if (p.petOut && !p.pets.includes(p.petOut)) p.petOut = null;
     p.gold = Math.max(0, Math.floor(p.gold ?? 0)); p.bags = Math.max(0, Math.min(BAG.bags.length, p.bags ?? 0));
     // Gear from before plate: the weapon slot is the main hand, and every item in today's terms.
@@ -157,7 +159,8 @@ export function parseProfile(json: string | null): Profile {
     for (const [k, it] of Object.entries(out)) if (it && !handsOf(p.cls, it.kind, 99).includes(k as GearSlot)) { delete out[k as GearSlot]; off.push(it); }
     p.worn = out;
     p.bag = [...p.bag.map(v => upgradeItem(v as unknown as Record<string, unknown>)).filter((x): x is Item => !!x), ...off];
-    for (const it of [...Object.values(p.worn), ...p.bag]) if (it) learnLook(p, it); // (looks held before transmog came in)
+    if (p.looks?.some(k => !/:t\d+$/.test(k))) { p.looks = p.looks.filter(k => /:t\d+$/.test(k)); delete p.mog; } // (from when any armour's look could be worn: a class of gear's, not a set's)
+    for (const it of [...Object.values(p.worn), ...p.bag]) if (it) learnLook(p, it);
     return p;
   } catch { return fresh(); }
 }
@@ -289,7 +292,7 @@ export function spend(p: Profile, c: number): boolean {
 /** A companion found, every character's; out with you at once if none is. False if you had it. */
 export function addCompanion(p: Profile, id: CompanionId): boolean {
   if (p.pets?.includes(id)) return false;
-  p.pets = pool([...(p.pets ?? []), id]); p.petOut ||= id; saveProfile(p);
+  p.pets = companionPool.add([...(p.pets ?? []), id]); p.petOut ||= id; saveProfile(p);
   return true;
 }
 
@@ -305,10 +308,10 @@ export function buyRiding(p: Profile, swift = false): boolean {
 }
 /** Whether you've the riding a mount needs. */
 export const canRide = (p: Profile, id: MountId) => mountDef(id).swift ? !!p.rides && !!p.swiftRides : !!p.rides;
-/** A rare mount found, yours; ridden from now on if you can and had none. False if you had it. */
+/** A rare mount found, every character's; ridden from now on if you can and had none. False if you had it. */
 export function addMount(p: Profile, id: MountId): boolean {
   if (p.mounts?.includes(id)) return false;
-  p.mounts = [...(p.mounts ?? []), id]; if (canRide(p, id)) p.mount ??= id; saveProfile(p); return true;
+  p.mounts = [...(p.mounts ?? []), id]; mountPool.add([id]); if (canRide(p, id)) p.mount ??= id; saveProfile(p); return true;
 }
 /** Buy a mount at the market: you're on it from now on. */
 export function buyMount(p: Profile, id: MountId): boolean {
@@ -316,25 +319,27 @@ export function buyMount(p: Profile, id: MountId): boolean {
   p.mounts = [...(p.mounts ?? []), id]; p.mount = id; saveProfile(p); return true;
 }
 
-// Transmog (Steve, 2026-12-15): every armour look you pick up is collected for good, even if the item is sold; at the
-// city's blacksmith you can show any collected look of a slot over what's worn there.
-/** A look's key: the slot and the class (bracket) of the set it's from. */
-export const lookKey = (slot: GearSlot, b: number) => `${slot}:${b}`;
-/** Collect an item's look: armour of your own class's kind (plate, leather or cloth). An epic shows as the top class. */
+// Transmog (Steve, 2026-12-15; only class sets' pieces since 2026-12-23): the look of every armour piece of your class's
+// sets you pick up is collected for good, even if the item is sold; at the city's blacksmith you can show any collected
+// look of a slot over what's worn there.
+/** A look's key: the slot and the tier of the set it's from (SETS). */
+export const lookKey = (slot: GearSlot, tier: SetTier) => `${slot}:t${tier}`;
+/** Collect an item's look, if it's armour of one of your class's sets. */
 export function learnLook(p: Profile, it: Item) {
-  if (!ARMOUR_SLOTS.includes(it.kind as GearSlot) || !usable(p.cls, it)) return false;
-  const k = lookKey(it.kind as GearSlot, Math.min(5, bracketOf(it.level)));
+  const tier = setTier(it);
+  if (tier === undefined || setOf(it) !== p.cls || !ARMOUR_SLOTS.includes(it.kind as GearSlot)) return false;
+  const k = lookKey(it.kind as GearSlot, tier);
   if ((p.looks ??= []).includes(k)) return false;
   p.looks.push(k); return true;
 }
-/** The classes of look collected for a slot, lowest first. */
-export const looksFor = (p: Profile, slot: GearSlot) => (p.looks ?? []).filter(k => k.startsWith(`${slot}:`)).map(k => Number(k.split(':')[1])).sort((a, b) => a - b);
-/** What's worn as it's shown: each armour slot with a look picked shows that class's look (as WoW, only over something worn). */
+/** Whether a slot's look from a set (by tier) is collected. */
+export const hasLook = (p: Profile, slot: GearSlot, tier: SetTier) => !!p.looks?.includes(lookKey(slot, tier));
+/** What's worn as it's shown: each armour slot with a look picked shows that set's piece (as WoW, only over something worn). */
 export function shownWorn(p: Profile): Profile['worn'] {
   const out = { ...p.worn };
   for (const sl of ARMOUR_SLOTS) {
-    const it = out[sl], b = p.mog?.[sl];
-    if (it && b !== undefined && armourType(it) && looksFor(p, sl).includes(b)) out[sl] = { ...it, level: b * 5 + 1 };
+    const it = out[sl], tier = p.mog?.[sl];
+    if (it && tier !== undefined && armourType(it) && hasLook(p, sl, tier)) out[sl] = epicItem(p.cls, sl as Item['kind'], it.id, tier);
   }
   return out;
 }

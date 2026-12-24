@@ -37,8 +37,8 @@ export const newcomer = mine === null;
 export const isStale = () => { const now = activeId(); return !!(mine && now && now !== mine); };
 const save = (r: Roster) => { mine = r.active; write(ROSTER_KEY, JSON.stringify(r)); markSaved(true); };
 
-/** What a character row shows (and, for the character select's stage, how they're stored: their character and run). */
-export interface CharacterRow { id: string; active: boolean; character: string | null; run: string | null; cls: ClassId; race: RaceId; name: string | null; level: number; itemLevel: number | null; played: number }
+/** What a character row shows (and how they're stored: their character, stats and run). */
+export interface CharacterRow { id: string; active: boolean; character: string | null; stats: string | null; run: string | null; cls: ClassId; race: RaceId; name: string | null; level: number; itemLevel: number | null; played: number }
 
 function summary(id: string, active: boolean, character: string | null, stats: string | null, run: string | null): CharacterRow {
   let level = 1, itemLevel: number | null = null, played = 0, cls: CharacterRow['cls'] = 'knight', name: string | null = null, race: RaceId = 'human';
@@ -49,7 +49,7 @@ function summary(id: string, active: boolean, character: string | null, stats: s
     if (items.length) itemLevel = Math.round(items.reduce((a, it) => a + it.level, 0) / items.length);
   } catch { /* defaults */ }
   try { played = (JSON.parse(stats ?? '{}') as { timePlayed?: number }).timePlayed ?? 0; } catch { /* none */ }
-  return { id, active, character, run, cls, race, name, level, itemLevel, played };
+  return { id, active, character, stats, run, cls, race, name, level, itemLevel, played };
 }
 
 /** When a stored character was last played: put away (`left`), or, from before that was kept, made. */

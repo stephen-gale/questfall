@@ -139,7 +139,8 @@ describe('Nether Rifts', () => {
 
   it('ends when he falls: his loot, then a portal home', () => {
     const done = clearRift(enter(atRift(), 4).state); let s = done.s;
-    expect(done.ev.some(e => e.type === 'riftClear')).toBe(true);
+    expect(done.ev.find(e => e.type === 'riftClear')).toMatchObject({ clean: true });
+    const fallen = atRift(); const f = enter(fallen, 4).state; f.rift!.fell = true; expect(clearRift(f).ev.find(e => e.type === 'riftClear')).not.toHaveProperty('clean');
     expect(done.ev.filter(e => e.type === 'drop' && (e as { item: Item }).item.rarity !== 'green').length).toBeGreaterThanOrEqual(2); // (two blues or better from IV)
     expect(questWay(s)!.target).toEqual(s.rift!.home);
     // (Home, the rift over, his loot with you.)

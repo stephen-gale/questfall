@@ -136,10 +136,15 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   for good, as WoW's: where they are, their quests, the zones they've opened. Nothing ends it; **Save and quit** (pause menu:
   Settings, Save and quit, then Close at the foot to go back to the game) is logging out: everything's kept as it is and it's to the character select. (In the code
   the world in progress is still the `RunSave` in `src/ui/runSave.ts`.)
-- The home screen is a **character select**, as WoW's: the picked character on a dais (swipe to spin), their name in
-  their class's colour (`CLASS_COLOUR` in `src/ui/classes.ts`), level, race and class and where they are (the zone their
-  world is in, or their city); a strip of every character (tap to pick; the last card, **+ New**, makes one) and
-  **Enter world**. Behind the dais, their race's homeland (`RACE_SCENE` in `src/ui/charStage.ts`: scenery, sky, light,
+- The home screen is a **dashboard** (`title` in `src/main.ts`, its figures in `src/ui/dashboard.ts`): a row for each character,
+  the last played first, with their portrait and level, class icon, name in their class's colour (`CLASS_COLOUR` in
+  `src/ui/classes.ts`), money (no copper past a gold, no silver past a hundred), achievement points, gear sets complete, highest
+  rift completed and time played. A set is complete once all six of its armour pieces have been found (kept as transmog's
+  looks are, even once sold), of the 13 a class has. Tap a row to pick; its cog changes name or race, or deletes; **+ New
+  character** ends the list. Under them the **Account**: companions, mounts and rare elites (each kind once, whoever found or
+  slew it), every character's achievement points together, gear sets of all nine classes' 117, and time played (deleted
+  characters' too); and **Enter world**. Tapping a portrait shows that character on a dais (swipe to spin) with their pet and
+  companion. Behind the dais, their race's homeland (`RACE_SCENE` in `src/ui/charStage.ts`: scenery, sky, light,
   snow, fireflies or motes, and the ambience of the matching zone). (Settings top right; the Character screen is the portrait in the world). Picking only shows them; Enter world as
   another character swaps them in first (a reload, then straight in). Enter world carries on just where you were when you quit; a brand-new character starts in their
   town. A reload on the character select stays there (for that session). **Opening the game goes straight into the
@@ -2577,16 +2582,18 @@ brick red and orange for the Shaman (Five Thunders):
   banner ("[name] · Epic!"), the golden flash and a sound of its own (`sfx.epicDrop`); its name floats up in purple as you loot it.
 
 ## Transmog (the wardrobe)
-A card explains it once per character (Steve, 2026-12-17; `mogCard` on the character): the first time they come into
-their city (flown, hearthed or setting out) after spending a talent point, so never on the visit they spent it.
-Steve, 2026-12-15: every armour piece of your own kind (plate, leather or cloth) you pick up **collects its look for good**
-(`looks` on the character: the slot and its class, Recruit's to Champion's; an epic counts as the top class), even once
-it's sold or discarded; what's worn and in the bag count too. **Tap the city's blacksmith** (every city has one: the
-Wizard's Sanctum never takes its place) for the **Wardrobe**: the doll, "Looks collected: N / 36", and for each armour
-slot its own look and every look collected for it; tap one and it shows over what's worn there (`mog`), on the doll and
-in the game at once. Only how it looks: the stats are the piece's own. As WoW, a look shows only over something worn in
-that slot. Looks are **each character's own** (Steve): they're kept on the character, so another character, even of the
-same class, starts with none.
+Class sets only (Steve, 2026-12-23): every piece of **your class's set armour** (any tier) you pick up **collects its look
+for good** (`looks` on the character: the slot and the set's tier), even once it's sold or discarded; what's worn and in
+the bag count too. Other armour, and the sets' weapons, shields, quivers and orbs, have no look to collect.
+- **The first set piece** you find (a weapon too) brings a card, once per character (`setCard`): that set's name and
+  bonuses, and that the city's Blacksmith transmogs. A character already holding one gets it as they next come into the world.
+- **The Blacksmith lights up** from the first look collected till you've opened the Wardrobe with one (`hints`: `wardrobe`); not before, and not again.
+- **The Wardrobe** (tap the city's blacksmith; every city has one: the Wizard's Sanctum never takes its place): the doll,
+  "Looks collected: N / 78", your own gear's row, then a row for each set you've a look from, a column a slot. Tap one and
+  it shows over what's worn there (`mog`), on the doll and in the game at once; your own gear's puts it back. Only how it
+  looks: the stats are the piece's own. As WoW, a look shows only over something worn in that slot.
+- Looks are **each character's own** (Steve): another character, even of the same class, starts with none. Those saved
+  when any armour's look could be worn are dropped as the character loads, and any picked with them.
 
 **Loot pools** (Steve, 2026-12-15): nothing a class can't use ever drops for it (no plate for the Mage, no bow for the
 Warrior): camp drops, rare elites' blues, quest rewards, epics and starting gear all come from the class's own tables
@@ -2930,21 +2937,22 @@ runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.t
 - **Falling:** you run back from where you stepped out; the bar is kept, the guardian is whole again.
 
 ## Achievements
-Each character earns its own (Character → **Achievements**, under Talents; they replaced the Stats screen). They give
-no points: each category shows how many of its achievements are earned, time played is at the top, and tapping one not
-yet earned shows a bar of how far along it is (an earned one shows the date). An earned one is announced in the banner
-mid-run. Progress comes from the character's lifetime stats (`src/ui/stats.ts`), so kills, bosses, crits,
-items and levels counted before achievements came in count towards them. Defined in `src/ui/achievements.ts`.
+Character → **Achievements**. Each is worth points (10 unless said; harder ones 25, 50 or 100), and an earned one is announced in the banner. Most are the character's own. Those marked **shared** are earned once for every character, from what all of them have found: companions, rare mounts, rare elites and levelling every class.
+Tapping one not yet earned shows how far along it is, and, where it asks for all of something (a continent's zones, a zone's rare elites, a set's pieces), each of them with what's left first. Progress comes from the lifetime stats (`src/ui/stats.ts`) and what the character has, so what was counted before an achievement came in counts towards it. Defined in `src/ui/achievements.ts`.
+The regions are the four continents' zones, the dungeons (Outland's and Northrend's apart) and the raids, all read from the zones there are: a new zone, dungeon or raid gets its explore, quest, boss and rare elite achievements by itself, and a region with nothing in it yet isn't shown. A raid is a zone whose map says `raid`. Old bosses and foes that are in no zone any more aren't asked for.
 
 | Category | Achievements |
 |---|---|
-| Character | Reach level 5, 10, 15, 20, 25 and 30 |
-| Exploration | Discover 10, 50 and 200 places; explore each wild zone (every place of it, kept over visits: "Explore [zone]") and all of them ("Seasoned Explorer") (flying to each zone went, 2026-12-15) |
-| Quests | Hand in 1, 10, 25, 50, 100 and 250 quests; a quest for every zone; 25 quests in each zone ("Friend of the [zone]") |
-| Bosses | Defeat each of the 11 bosses, all of them, 10 and 50 bosses |
-| Slayer | Defeat 100, 1,000, 5,000 and 10,000 enemies; 100 of each family (beasts, vermin, goblins and kobolds, quillbacks, bandits and raiders, undead, monsters, elementals and oozes, sea folk, dragonkin, gnolls, leper gnomes, harvest golems, dinosaurs, rival adventurers); one of every kind of foe |
-| Combat | deal 100,000 and 1,000,000 damage; 100 and 1,000 critical hits; dodge 100 and 1,000 blows; clear 10, 100 and 500 camps; 1, 10 and 50 Honourable Kills |
-| Loot | Pick up 10, 100 and 500 items; 1, 10 and 50 rare (blue) items; wear blue or epic armour in all six armour slots; buy each bag (Linen Pouch, Woollen Satchel, Traveller's Pack, Silk Haversack: one each) |
+| Character | Reach level 10, 20, 30, 40, 50 and 60; learn each riding. Shared: level 60 as each class; level 10, and 60, as every class |
+| Exploration | Discover 10, 50, 200 and 500 places; explore each zone, every zone of each region, and all of them |
+| Quests | Hand in 1, 10, 25, 50, 100, 250, 500, 1,000 and 2,500; the board's three together 10 and 100 times; one for every zone of each region, and of all; 25 in each zone |
+| Bosses | Defeat each zone's boss, every one of each region, and all; 10, 50, 250 and 1,000 bosses; the same one 10 times |
+| Rare Elites (shared) | Defeat 1, 10, 50, 100 and 250 different ones; every one of each zone that has two or more, of each region, and of all |
+| Nether Rifts | Complete 1, 5, 10 and each ten to 110; 10, 50, 100 and 500 of them; 10, 30, 60 and 100 without falling |
+| Slayer | Defeat 100, 1,000, 5,000, 10,000, 50,000 and 100,000 enemies; 100 of each family, and of all of them; 1,000 of each of the twelve big families; one of every kind of foe |
+| Combat | Deal 100,000, a million, a hundred million and a billion damage; 100, 1,000, 10,000 and 40,000 in one hit; defeat 5, 10 and 15 within two seconds, and 250, 1,000 and 5,000 in a row without falling; 100, 1,000 and 25,000 critical hits; dodge 100 and 1,000 blows; interrupt 10 and 100 spells; fill the fury ring 10 and 250 times; clear 10, 100, 500 and 2,500 camps |
+| Loot | Pick up 10, 100, 500 and 2,500 items, 1, 10, 50 and 250 blues, 1, 10 and 100 epics; open 1, 25 and 100 chests; earn 1, 25 and 250 gold from quests and bodies; buy each bag; wear blue or better, epic, or one class set in all six armour slots |
+| Collections | Find each of your class's 13 sets, and all; own 1, 10 and 25 mounts, one of each kind sold, and all sold. Shared: find 1, 5, 15, 30 and all 45 companions; 1, 5 and all 23 rare mounts; the five Qiraji Battle Tanks |
 
 ## Treasure chests
 Every wild zone has 6 set spots where a treasure chest may stand (`chestSpots` in `src/engine/chests.ts`: open ground at the middle of a mob area, so it's guarded, kept off the roads, water, landmarks, the boss's lair, passes and the settlement, at least 45 m apart). At most one chest stands in a zone at a time (`State.chests`, kept with the character).
@@ -2982,7 +2990,7 @@ All vanilla's own, matched to them one by one (Steve 2026-12-23: a full census; 
 | Wolf | A red seat on a pelt, no bridle | An iron mask, tusks, a spiked collar, bound shins |
 | Raptor | A leather saddle, reins in a loop | A hide mask with a fan of feathers, plates down to the tail, thigh guards |
 
-**Rare mounts** (Steve 2026-12-23: "Have the other rare mounts to be drops from their appropriate mobs at level 60"): vanilla's that no shop sold. From level 60 every kill of the enemy named has a **0.1%** chance of each of its mounts you haven't (`RARE_MOUNT`); Baron Rivendere's is **2%**. One is yours at once and for good, never found twice, and can be ridden once you've the riding for its speed. Guardians' helpers and rivals drop none. Collections → Mounts lists them under Rare and says what each drops from.
+**Rare mounts** (Steve 2026-12-23: "Have the other rare mounts to be drops from their appropriate mobs at level 60"): vanilla's that no shop sold. From level 60 every kill of the enemy named has a **0.1%** chance of each of its mounts you haven't (`RARE_MOUNT`); Baron Rivendere's is **2%**. One is yours at once and for good, never found twice, shared by all your characters (those bought at the market aren't), and can be ridden once you've the riding for its speed. Guardians' helpers and rivals drop none. Collections → Mounts lists them under Rare and says what each drops from.
 
 | Mount | Speed | Drops from | Where |
 |---|---|---|---|

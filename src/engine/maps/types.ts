@@ -13,7 +13,7 @@ export interface ZoneMap {
   /** Its size in cells (both even: it's centred on the origin). */
   w: number; h: number;
   /** Whose ground, scenery, light and mobs' tables it uses; `grey`: all of it the look's second country (Desolace's). */
-  look: DungeonKind; grey?: boolean; dungeon?: boolean; hall?: HallStyle;
+  look: DungeonKind; grey?: boolean; dungeon?: boolean; raid?: boolean; hall?: HallStyle;
   /** The settlement's middle and the boss's lair, in cells from the north-west corner. */
   settle: [number, number]; lair: [number, number];
   /** The ways on foot to its neighbours: the side, and how far along it (cells). */
