@@ -2673,8 +2673,9 @@ the zone it's from, in its picture's colours, its name a letter or a word off Wo
 once a camp is cleared, one that isn't about may be in it when it comes back. In a Nether Rift each is about three times as often.
 
 A rare is **1 level** above the rest, with **3×** the health and **1.35×** the blows, a third bigger than its kind, with a **silver** winged
-frame on its portrait (as WoW's rares; bosses' are gold), and moves between its blows as a guardian has, by its kind. No banner or map mark gives it
-away (Steve, 2026-12-18): you come upon it. It **always drops a blue** (one in ten an epic instead).
+frame on its portrait (as WoW's rares; bosses' are gold), and moves between its blows as a guardian has, by its kind. The rares alive in the zone
+are named down the left edge of the screen, for as long as they're there (Steve, 2026-12-24); a tap folds the names away till another turns up. No map
+mark says where (Steve, 2026-12-18): you hunt for it. It **always drops a blue** (one in ten an epic instead).
 
 | Kind | Moves |
 |---|---|
