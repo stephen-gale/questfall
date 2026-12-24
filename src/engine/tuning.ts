@@ -1386,7 +1386,7 @@ export const ARPG = { pack: [[1, 3], [10, 4], [20, 5], [35, 6]] as [number, numb
 /** What an auto attack does to the others it catches, as a share of the blow: a good deal at first, with few skills to
  *  use, less by level 20, when hitting a crowd is what your skills are for (Steve 2026-12-23). */
 export const splashShare = (level: number) => ARPG.early + (ARPG.share - ARPG.early) * Math.max(0, Math.min(1, (level - 5) / 15));
-/** A pack's leader (Steve 2026-12-23): from `level`, this share of whole packs of three or more is led by a tougher one,
+/** A pack's leader (Steve 2026-12-23; dungeons and raids only, 2026-12-24): from `level`, this share of whole packs of three or more is led by a tougher one,
  *  `hp` times as hardy and worth `xp` times as much. Now and then he winds up one great blow (LEADER_MOVES, guardians.ts),
  *  a cast you can see: stun or interrupt him, take it on a shield, step out of the ring, or bear it. */
 export const LEADER = { level: 8, chance: 0.3, hp: 2.6, xp: 2, size: 1.14, first: 1.5 };

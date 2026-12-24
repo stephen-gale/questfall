@@ -1,6 +1,6 @@
 import { BOSS_EASE } from './bossEase';
 import { describe, expect, it } from 'vitest';
-import { newGame as fresh, bountiesReady, tidyBounties, carryOver, flights, stockBoard, zoneQuests, hereKind, packSize, questWay, stoneAt, step } from './sim';
+import { newGame as fresh, boardAt, bountiesReady, tidyBounties, carryOver, flights, stockBoard, zoneQuests, hereKind, packSize, questWay, stoneAt, step } from './sim';
 import { ORDER, ROAD, riftBlow, riftHealth, bossRoom, riftSpot, riftWorth, roadReached, stepOf, stepOpen, stepsOpen } from './rifts';
 import { idle, newGame, run } from './testkit';
 import { ENEMIES, RIFT, RIFT_LOOT, TICK } from './tuning';
@@ -36,7 +36,7 @@ function sets(go: () => State, n: number, mind = (_: State) => {}) {
 function fell(s: State, ticks: number, ok = (_: State) => false) {
   const ev: GameEvent[] = [];
   for (let k = 0; k < ticks && !ok(s); k++) {
-    s.player.hp = s.player.maxHp;
+    s.player.hp = s.player.maxHp = 1e6; // (however hard one blow lands on a knight with no gear)
     for (const e of s.enemies) if (e.state !== 'dead') { e.hp = Math.min(e.hp, 1); }
     const r = step(s, { ...idle, strike: k % 20 === 0 }); s = r.state; ev.push(...r.events);
   }
@@ -91,11 +91,12 @@ describe('the dungeons and raids', () => {
     const away = atStone(); away.player.pos.x += 30; expect(enter(away).state.rift).toBeUndefined();
   });
 
-  it('the Meeting Stone stands clear in the city, beside the quest board', () => {
+  it('the Meeting Stone stands on its own in the middle of the square, where the streets meet, open all round', () => {
     for (const seed of [5, 7, 99]) {
-      const s = newGame(5, zoneSeed(seed, 'town'), { level: 60 }), at = stoneAt(s)!, z = zone(s.worldSeed), ps = z.town!.pieces.filter(q => q.kind !== 't_meeting_stone');
-      expect(Math.min(...ps.map(q => flat(q, at) - (q.r || 0)))).toBeGreaterThan(1.3);
-      expect(standable(z, { x: at.x, z: at.z + 2.6 })).toBe(true); expect(standable(z, { x: at.x + 2.2, z: at.z + 1.5 })).toBe(true); expect(standable(z, { x: at.x - 2.2, z: at.z + 1.5 })).toBe(true); // (its back to the plots, as the board's)
+      const s = newGame(5, zoneSeed(seed, 'town'), { level: 60 }), at = stoneAt(s)!, z = zone(s.worldSeed), t = z.town!, solid = t.pieces.filter(q => q.r > 0 && q.kind !== 't_meeting_stone' && q.kind !== '_wall');
+      expect(at.x).toBeCloseTo(t.gates[0].at.x); expect(Math.min(...solid.map(q => flat(q, at) - q.r))).toBeGreaterThan(7);
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; expect(standable(z, { x: at.x + Math.sin(a) * 3.8, z: at.z + Math.cos(a) * 3.8 }), `${seed} ${k}`).toBe(true); } // (3.8: where a dungeon's portal home leaves you)
+      expect(boardAt(s)!.x).toBeCloseTo(at.x); expect(route(z, t.flight.land, [{ x: at.x, z: at.z + 3.8 }])).toBeTruthy();
     }
   });
 

@@ -98,6 +98,7 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   t_grove_oak: { file: 'lm_tree_shrine' }, // (the Druid's Tree Shrine: scripts/blender/tree_shrine.py)
   t_totems_stone: { file: 'lm_totem_circle' }, // (the Shaman's Stormstone Circle: scripts/blender/totem_circle.py)
   t_meeting_stone: { file: 'lm_meeting_stone' }, // (the Meeting Stone: scripts/blender/meeting_stone.py)
+  t_meeting_ring: { file: 'lm_meeting_ring' }, // (the paving and waystones round it: scripts/blender/meeting_ring.py)
   t_hall_dark: { file: 'hw_crypt', mul: [0.42, 0.34, 0.55] }, // (the city's Shadowed Hall, where the Warlock trains: the crypt, small and violet-dark, in a corner)
   gy_lamp: { file: 'hw_post_lantern', mul: [0.7, 1.15, 0.95] }, // (the graveyard's lamps: a ghostly green, not the haunted woods' violet)
   sv_pebble: { file: 'rock_e', mul: SANDSTONE },
@@ -822,7 +823,7 @@ export class WorldView {
           if (kind.startsWith('hall_') && kind.endsWith('floor_tile')) levelTile(part.geometry);
           const name = `${kind}|${i}`;
           let pool = this.pools.get(name);
-          if (!pool) this.pools.set(name, pool = new Pool(part.geometry, part.material, kind, this.group, { cast: false, receive: kind.endsWith('floor_tile') || /^dg_.*_floor/.test(kind) || kind.startsWith('rubble') }));
+          if (!pool) this.pools.set(name, pool = new Pool(part.geometry, part.material, kind, this.group, { cast: false, receive: kind.endsWith('floor_tile') || /^dg_.*_floor/.test(kind) || kind.startsWith('rubble') || kind === 't_meeting_ring' }));
           if (/^dg_.*_floor/.test(kind)) pool.order = -3.2; // (before the ground at -3, which is then never worked out under it)
           pool.fades = !!part.material.userData.ring;
           pool.add(key, at, tall > SHADOW_HEIGHT && !kind.startsWith('f_grass') && !kind.endsWith('floor_tile'));

@@ -276,7 +276,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Panther Pelts | collect | 8 panther pelts | the jungle's Duskclaw Panthers | 60% | 260 |
   | Grizzly Pelts | collect | 6 grizzly pelts | the snowfields' Highland Grizzlies | 60% | 260 |
   | Grub Ichor | collect | 8 vials of grub ichor | the Plaguelands' Charnel Grubs and Devourers | 60% | 260 |
-  | Blighted Pelts | collect | 6 blighted pelts | the Plaguelands' Blightfur Grizzlies | 60% | 260 |
+  | Blighted Pelts | collect | 6 blighted pelts | the Plaguelands' and Fellwood's Blightfur Grizzlies | 60% | 260 |
   | Plaguehound Fangs | collect | 8 plaguehound fangs | the Plaguelands' Runescar Plaguehounds | 55% | 260 |
   | Rotten Tusks | collect | 8 rotten tusks | the Plaguelands' Blightback Swine | 55% | 260 |
   | Yeti Furs | collect | 6 yeti furs | the snowfields' yetis | 60% | 260 |
@@ -530,7 +530,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Panther Hunt | slay | slay 10 panthers | the jungle's Duskclaw Panthers | every kill | 200 |
   | Bear Country | slay | slay 8 bears | the snowfields' Highland Grizzlies | every kill | 200 |
   | Crush the Brood | slay | slay 10 charnel grubs | the Plaguelands' Charnel Grubs and Devourers | every kill | 200 |
-  | Cull the Blighted | slay | slay 10 blighted beasts | the Plaguelands' Blightfur Grizzlies, Blightback Swine and Runescar Plaguehounds | every kill | 200 |
+  | Cull the Blighted | slay | slay 10 blighted beasts | the Plaguelands' and Fellwood's Blightfur Grizzlies, Blightback Swine and Runescar Plaguehounds | every kill | 200 |
   | Yeti Hunt | slay | slay 6 yetis | the snowfields' yetis | every kill | 200 |
   | Gnomes Gone Bad | slay | slay 12 leper gnomes | the snowfields' leper gnomes | every kill | 200 |
   | Repel Boarders | slay | slay 15 pirates | the pirate cove's crews (the Redwake buccaneers and magi; corsairs, finbacks, reef brutes) | every kill | 200 |
@@ -1030,6 +1030,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   before) behind a camp at least 40 m from the flight point, on ground with room for it (shallows allowed only for the
   sunken temple), clear of the lair, the other camps and each other. A camp of the landmark's own people is
   chosen if one has room, any other if not; the camp keeps its mobs. The landmark faces its camp and the flight point;
+  one with `front` in `MARK` (the Abbey) keeps its front to the camera instead, turned at most 20° toward its camp;
   its ground is kept clear of the zone's own scattered scenery; big pieces collide through invisible `_block` circles.
   - **Dragon peaks:** a dragon's skeleton (13 m; drakes, drakonids or whelps), with obsidian spires and basalt round it;
     the Embervein forge (8 m; ironguard and firebinders): hearth, chimney, anvil, trough, bellows, slag.
@@ -1548,7 +1549,7 @@ quests of up to 30 kills (`ARPG` in `tuning.ts`):
   none left). The **Paladin** takes 38% less, and his auto attacks hit twice as hard. The **Rogue** has 27% more chance to dodge,
   gets 7% of full health back with every blow dodged, and takes half of whatever a blow does past 11% of it.
   The **Druid** has 20% more health in Bear Form, and in Cat Form gets 3.5% of full health back with every crit.
-- **Pack leaders** (Steve 2026-12-23, `LEADER`): from level 8, three in ten whole packs of three or more come with a tougher one: ×2.6
+- **Pack leaders** (Steve 2026-12-23, `LEADER`), in dungeons and raids only (Steve 2026-12-24): from level 8, three in ten whole packs of three or more come with a tougher one: ×2.6
   health, ×2 XP, a little bigger, its frame an elite's. About every 9 s it winds up a **Crushing Blow** for 2.2 s, its cast bar up and a red
   ring filling round it (3.4 m), for three times its blow. Stun or interrupt it, step out, or take it on a shield. The rest of the pack
   hit as they did.
@@ -2979,7 +2980,7 @@ each dungeon and raid also following wow sequencing"). There are no Nether Rifts
 comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"). No quests in them. The road: `ORDER` and `ROAD` in
 `src/engine/rifts.ts` (the code still says rift); how it runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.ts`; the portal home: `src/ui/portal.ts`.
 
-- **The Meeting Stone** stands by the quest board in Kingsreach, blue, not WoW's red (Steve: "Red looks nefarious"). The arrows step along the road a dungeon at a time, its name over the tier it leaves, opened on the last you ran (at first, the furthest you've reached); beaten ones are ticked. **All dungeons** lists the road, to jump to one. **Lore** tells of the place and its bosses (below, The Lore Library); the arrows still step along the road there.
+- **The Meeting Stone** stands alone in the middle of Kingsreach's square, where the streets meet, on a round of brick with four waystones (`MEETING` in `town.ts`; the market is just off the square, by the landing), blue, not WoW's red (Steve: "Red looks nefarious"). The arrows step along the road a dungeon at a time, its name over the tier it leaves, opened on the last you ran (at first, the furthest you've reached); beaten ones are ticked. **All dungeons** lists the road, to jump to one. **Lore** tells of the place and its bosses (below, The Lore Library); the arrows still step along the road there.
   It **glows** when something has opened since you last looked (`stepsOpen`; "Meeting stones should glow when a new dungeon becomes available").
 - **A step opens** at its level, once the one before it has been beaten. A character from before the road keeps what was open to it: by its level every one of the old world's dungeons, and the places as hard as its best rift (`roadReached`). Settings → Gameplay → Dungeons opens them all, for trying them.
 
@@ -3013,7 +3014,7 @@ comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"
 - **Falling:** you run back from the way in; the bar is kept, the boss is whole again.
 
 ## The Lore Library
-Pause menu → **Lore Library** (Steve, 2026-12-24: "I want a Lore Library where it has info about each zone, dungeon, boss. Accessible from the pause menu"): every zone, dungeon and raid by region, in the order you come to them, each with its story and those of its bosses, with their pictures. Each opens as you unlock it ("Open as you unlock them, not beat"; `loreOpen`): a zone's once you've been there, a dungeon's or raid's, all its bosses included, once it's open at the Meeting Stone; the rest are listed with a lock and what opens them. The Meeting Stone's **Lore** button shows the same for the dungeon picked, once it's open.
+Pause menu → **Lore Library** (Steve, 2026-12-24: "I want a Lore Library where it has info about each zone, dungeon, boss. Accessible from the pause menu"): every zone, dungeon and raid by region, in the order you come to them, each with its story and those of its bosses, with their pictures. Each opens as you unlock it ("Open as you unlock them, not beat"; `loreOpen`): a zone's once you've been there, a dungeon's or raid's, all its bosses included, once it's open at the Meeting Stone; the rest are listed with a lock and what opens them. Back is at the top of every page as well as the foot, held there with the title. The Meeting Stone's **Lore** button shows the same for the dungeon picked, once it's open.
 The words are our own, on WoW's story: `src/ui/lore/places.ts` and `bosses.ts`. Names in them are written `{id}`, a zone's, a boss's or one of `PEOPLE`'s (`index.ts`), so they keep to the game's. A new zone or boss needs its words there (the types ask for them) and a boss his picture: `python3 -I scripts/companion_icons.py bosses <id>` into `public/bosses/`.
 
 ## Achievements
@@ -3200,7 +3201,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Mosscrest Gorilla | 240 | 15 | 0.85 s | 4 | The jungle's gorillas, in troops of two or three: a blue-black ape with a colossal hump of shoulders, the small head sunk low before it under a tall crest of fur, a bare grey face of heavy brow, broad flat nose and an underbite of two great tusks; huge long arms shaggy at the forearms, pale knuckled hands; a big swinging punch. Hitting it interrupts it |
 | Mosscrest Silverback | 400 | 24 | 1.2 s | 6 | The gorillas' elders, leading the later troops: bigger, charcoal with a silver saddle over the hump and back, a white crest, beard and sideburns; brings both fists down in a slow crushing smash and finishes it whatever you do (poise) |
 | Highland Grizzly | 260 | 16 | 0.85 s | 5 | The snowfields' bears, in pairs and threes: a great brown grizzly, hump-shouldered, snarling, quick for its bulk; a lunging bite. Hitting it interrupts it |
-| Blightfur Grizzly | 280 | 16 | 0.85 s | 5 | The Plaguelands' diseased bears, in pairs and threes: the grizzly in a sickly mauve-grey coat, crusted with blistered sores and raked down the flanks to the ribs, a little tougher; a lunging bite. Hitting it interrupts it |
+| Blightfur Grizzly | 280 | 16 | 0.85 s | 5 | The Plaguelands' diseased bears and Fellwood's Angerclaws, in pairs and threes: the grizzly in a sickly mauve-grey coat, crusted with blistered sores and raked down the flanks to the ribs, a little tougher; a lunging bite. Hitting it interrupts it |
 | Rimehorn Yeti | 380 | 22 | 1.25 s | 5 | The snowfields' heavy, in twos and threes: a hulking white-furred ape with a bare blue face, chest and hands, a white beard, long ridged horns swept out sideways; a slow two-fisted smash. Can't be interrupted |
 | Orc Grunt | 170 | 13 | 0.95 s | 3 | The forest's: hulking grey orcs, barefoot, in a harness of red straps, a great war axe, in warbands with the wolves they keep (the farmstead's squatters later on); an overhead chop (1.6 m). Hitting it interrupts it |
 | Orc Doomcaller | 125 | 15 | 1.05 s | 3 | The orcs' warlocks, one in each warband: grey, topknotted, a plaited beard, a crimson-collared plum robe, a bone-headed cane; keep about 9 m back and hurl shadow bolts. Hitting it interrupts it |

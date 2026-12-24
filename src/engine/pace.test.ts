@@ -5,7 +5,7 @@ import { CLASS_TALENTS, addFx, canLearn, mods, talentFx } from './talents';
 import { CLASSES, kitOf, ratingFor, type ClassId, type Item } from './loot';
 import { LEADER, PRESS, RESOURCES, TICK, bossHp, resourceOf, splashShare, CHARGE, type AbilityId } from './tuning';
 import { detour } from './nav';
-import { standable, zone, zoneSeed } from './world';
+import { standable, zone, zoneSeed, type ZoneKind } from './world';
 import type { Enemy, GameEvent, Input, State } from './types';
 
 const idle: Input = { move: { x: 0, z: 0 }, strike: false, ability: null };
@@ -91,10 +91,10 @@ describe('pack leaders and bosses', () => {
     s.enemies[0].state = 'stunned'; s.enemies[0].t = 1;
     expect(run(s, 1.5).events.some(e => e.type === 'move' && e.at !== 'start')).toBe(false);
   });
-  it('leads some whole packs from its level on, none before', () => {
-    const share = (level: number) => { let n = 0, packs = 0; for (let seed = 1; seed < 9; seed++) { let s = newGame(seed, zoneSeed(7, 'plains'), { level, xp: 0 });
+  it('leads some whole packs from its level on, none before, and only in a dungeon (Steve 2026-12-24)', () => {
+    const share = (level: number, k: ZoneKind = 'stockade') => { let n = 0, packs = 0; for (let seed = 1; seed < 9; seed++) { let s = newGame(seed, zoneSeed(7, k), { level, xp: 0 });
       for (const c of zone(s.worldSeed).camps.filter(c => !c.boss && c.enemies.length).slice(0, 5)) { s.player.pos = { x: c.x + 9, z: c.z }; s = step(s, idle).state; } packs += s.enemies.length; n += s.enemies.filter(e => e.lead).length; } return n / packs; };
-    expect(share(LEADER.level - 1)).toBe(0); expect(share(30)).toBeGreaterThan(0.01);
+    expect(share(LEADER.level - 1)).toBe(0); expect(share(30)).toBeGreaterThan(0.01); expect(share(30, 'plains')).toBe(0);
   });
   it('a boss is hardier the higher he stands', () => { expect(bossHp(10)).toBe(1); expect(bossHp(60)).toBeGreaterThan(2.5); });
   it('swings splash most while you have few skills', () => { expect(splashShare(1)).toBeGreaterThan(splashShare(20)); expect(splashShare(60)).toBe(splashShare(20)); });

@@ -463,11 +463,11 @@ export const boardZones = (s: State): ZoneKind[] => s.givers.filter(g => g.statu
 /** The zones whose bounties you hold (the flight master lists them first). */
 export const bountyZones = (s: State): ZoneKind[] => s.givers.filter(g => (g.status === 'taken' || g.status === 'done') && !isErrand(g.quest)).map(g => g.where);
 
-/** Where the bounty board stands in the city (Steve 2026-12-20): just north of the street above the flight master. */
+/** Where the bounty board stands in the city (Steve 2026-12-20): just north of the street above the flight master, square before the Meeting Stone. */
 export function boardAt(s: State): Vec | null {
   const z = zone(s.worldSeed); if (z.kind !== 'town' || !z.town) return null;
   const f = z.flight.at, st = z.town.streets.filter(([a, b]) => Math.abs(a.z - b.z) < 0.5 && a.z < f.z && Math.min(a.x, b.x) <= f.x && Math.max(a.x, b.x) >= f.x).sort((p, q) => q[0].z - p[0].z)[0];
-  return { x: f.x, z: (st ? st[0].z : f.z - 8) - BOUNTY.back };
+  return { x: z.town.pieces.find(q => q.kind === 't_meeting_stone')?.x ?? f.x, z: (st ? st[0].z : f.z - 8) - BOUNTY.back };
 }
 /** The three bounties done, handed in together at the board (Steve 2026-12-20): their XP and coin, and ONE item falling
  *  out of the board onto the ground beside it, a green or (rarer) a blue, its light the colour of it; no rewards to pick.
@@ -1119,7 +1119,7 @@ function leaveRift(s: State, ev: GameEvent[]) {
   s.loot = s.loot.filter(l => { if (leftBehind(l.item) || !stow(l.item)) return true; take(s, l.item, ev, l.id); return false; });
   ev.push({ type: 'riftHome' });
   travel(s, 'town', ev);
-  const by = stoneAt(s), at = by && { x: by.x, z: by.z + 2.8 };
+  const by = stoneAt(s), at = by && { x: by.x, z: by.z + 3.8 };
   if (at) { s.player.pos = { ...at }; if (s.pet) { s.pet.pos = followSpot(s.player); s.pet.target = null; } }
 }
 
@@ -3172,8 +3172,9 @@ function spawnSlot(s: State, c: CampState, def: CampDef, k: number, ev: GameEven
   }
   if (have === 0 && !same && kinds.length > 1 && kinds.every(t => t === head)) kinds[kinds.length - 1] = pool.find(t => t !== head)!;
   kinds.forEach((t, j) => spawnOne(s, c, def, k, ev, lying, rising, have + j, t));
-  // Now and then a whole pack comes with a leader (LEADER).
-  if (have === 0 && n >= 3 && s.level >= LEADER.level && !c.swarm) {
+  // Now and then a whole pack comes with a leader (LEADER), in the dungeons and raids alone: an open zone's only elites are
+  // its rares and its quests' named bosses (Steve 2026-12-24).
+  if (isRift(hereKind(s)) && have === 0 && n >= 3 && s.level >= LEADER.level && !c.swarm) {
     [r, s.seed] = rand(s.seed);
     const e = s.enemies[s.enemies.length - n];
     if (r < LEADER.chance && !e.rare && !ENEMIES[e.type].rooted) { e.lead = true; e.hp = e.maxHp = Math.round(e.maxHp * LEADER.hp); }
