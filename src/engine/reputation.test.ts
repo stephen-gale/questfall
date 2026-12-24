@@ -90,7 +90,7 @@ describe('reputations', () => {
 
   it('Exalted gives a title to wear', () => {
     const r = { reps: { shatteredsun: REP_MAX, hodir: 5 } };
-    expect(standingWith(r, 'shatteredsun')).toBe(4); expect(titleWorn(r, 'shatteredsun')).toBe('of the Shattered Sun'); expect(titleOf('kingsreach')).toBe('of Kingsreach');
+    expect(standingWith(r, 'shatteredsun')).toBe(4); expect(titleWorn(r, 'shatteredsun')).toBe('of the Shattered Sun'); expect(titleOf('kingsreach')).toBe('of Kingsreach'); expect(titleOf('argentdawn')).toBe('of the Order of the Argent Dawn');
     expect(titleWorn(r, 'hodir')).toBe(''); expect(titleWorn(r, undefined)).toBe('');
     REPUTATION.on = false; expect(titleWorn(r, 'shatteredsun')).toBe('');
   });

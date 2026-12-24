@@ -1,7 +1,7 @@
 // Lifetime stats, kept in the browser: the character's (`laststand-stats`) and the account's (`laststand-account`, every
 // character rolled up, kept after one is deleted). They feed the character's achievements (src/ui/achievements.ts),
 // which replaced the Stats screen; which achievements are earned, and when, is kept here too (`earned`).
-import type { GameEvent, State } from '../engine/types';
+import type { GameEvent, Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
 import { newlyEarned, type Achievement, type Progress } from './achievements';
 
@@ -184,8 +184,8 @@ export function track(events: GameEvent[], s: State) {
 }
 
 /** What the achievements are read from, for the character in play. */
-export type Has = Pick<Progress, 'worn' | 'bags' | 'rides' | 'swiftRides' | 'looks' | 'pets' | 'mounts'> & { cls?: string };
-export const progress = (level: number, p: Has): Progress => ({ stats, account, level, worn: p.worn, bags: p.bags, rides: p.rides, swiftRides: p.swiftRides, looks: p.looks, pets: p.pets, mounts: p.mounts });
+export type Has = Pick<Progress, 'worn' | 'bags' | 'rides' | 'swiftRides' | 'looks' | 'pets' | 'mounts'> & { cls?: string; recent?: Pick<Recent, 'reps'> };
+export const progress = (level: number, p: Has): Progress => ({ stats, account, level, worn: p.worn, bags: p.bags, rides: p.rides, swiftRides: p.swiftRides, looks: p.looks, pets: p.pets, mounts: p.mounts, reps: p.recent?.reps });
 /** Every achievement the character in play has: its own, and those every character shares. */
 export const allEarned = (): Record<string, number> => ({ ...account.earned, ...stats.earned });
 

@@ -118,6 +118,8 @@ export function earn(r: Reps, id: RepId, points: number): Standing[] {
 /** What a save holds, as it's read: factions there are, and points that are points. */
 export const repsFrom = (reps: Reps['reps']): NonNullable<Reps['reps']> => Object.fromEntries(Object.entries(reps ?? {}).filter(([id, n]) => isRep(id) && Number.isFinite(n) && n > 0).map(([id, n]) => [id, Math.min(REP_MAX, n)]));
 /** The title an exalted friend may wear after their name, as WoW's own ("of Stormwind", "of the Shattered Sun"). */
-export const titleOf = (id: RepId) => `of ${REPS[id].name.replace(/^The /, 'the ')}`;
+export const titleOf = (id: RepId) => { const { name } = REPS[id]; return `of ${name.startsWith('The ') ? `t${name.slice(1)}` : FOLKS.test(name) ? `the ${name}` : name}`; };
+/** Those named for who they are, not where, that take "the" in a sentence. */
+const FOLKS = /^(Order|Circle)|(Exiles|Guards|Company|Brotherhood|Flight|Clans|Tor|dralarr)$/;
 /** The title worn: only one earned, and only while reputations are in the game. */
 export const titleWorn = (r: Reps | undefined, id: unknown): string => REPUTATION.on && isRep(id) && standingWith(r, id) === EXALTED ? titleOf(id) : '';

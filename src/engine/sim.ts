@@ -1,5 +1,6 @@
 // The whole fight, as pure functions: step(state, input) advances one fixed tick and returns the new state plus what
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
+import { sideOf } from './sides';
 import { earn, repAt, repsFrom, type RepId } from './reputation';
 import { mountDrop, mountPace } from './mounts';
 import { companionDrop, type CompanionId } from './companions';
