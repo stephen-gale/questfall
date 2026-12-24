@@ -93,6 +93,9 @@ const FOOT: Record<string, [number, number]> = { home_a: [1.8 * BUILDING, 1.8 * 
 const SANCTUM_SCALE = 0.8;
 /** The Shadowed Hall's (the Halloween pack's crypt, dark): just bigger than a house (Steve, 2026-12-16), about 4.5 by 6 m and 6 m tall. */
 const HALL_SCALE = 0.75;
+/** The Meeting Stone in the city's square: how big it's drawn, how wide it's solid (its flags, m), and how far out the
+ *  waystones round it stand (scripts/blender/meeting_ring.py). */
+export const MEETING = { scale: 1.35, solid: 2.4, stones: 4.85 };
 /** Buildings drawn bigger than the pack has them (its barracks and archery range are made to fit one hex, as small as a
  *  cottage): how much bigger, and a little taller again so they don't look squat. */
 const GROW: Record<string, number> = { barracks: 1.6, archery: 1.6 };
@@ -119,7 +122,7 @@ const DOOR = { s: 0, n: Math.PI, e: Math.PI / 2, w: -Math.PI / 2 } as const;
  *  gate in the middle of the north wall (Steve 2026-12-17), the street along the garrison's front, a lane down each side
  *  and a street along the south. */
 const CITY_STREETS: [[number, number], [number, number]][] = [
-  [[-4, 4], [-4, -23]], [[-32, -7], [31, -7]], [[-9, 0.5], [1, 0.5]], [[-9, 3], [1, 3]], [[-9, 5.5], [1, 5.5]], [[-9, 8], [1, 8]], // (the square: its market in the middle)
+  [[-4, 4], [-4, -23]], [[-32, -7], [31, -7]], [[-9, 0.5], [1, 0.5]], [[-9, 3], [1, 3]], [[-9, 5.5], [1, 5.5]], [[-9, 8], [1, 8]], // (the square: the Meeting Stone in the middle)
   [[-20, -7], [-20, 15]], [[16, -7], [16, 15]], [[-33, 15], [33, 15]],
   [[-33, 4], [-9, 4]], [[1, 4], [33, 4]], // (the street across, either side of the square: its gates walled up, Steve 2026-12-18)
 ];
@@ -127,7 +130,7 @@ const CITY_STREETS: [[number, number], [number, number]][] = [
  *  CITY_STREETS) and the way each door faces. North (the top): the garrison either side of the avenue on to the north
  *  gate: the barracks and the archery range, the Wizard's Sanctum in the north-east corner with catapults by it, the
  *  Shadowed Hall tucked into the north-west one. Between the garrison street and the gates' street: the well, the tavern, the smithy, the
- *  lumber mill and houses, and the market in the square. South of it: the church by the square, its door to the south street and the camera (Steve 2026-12-24), the Tree Shrine by the west wall, the Stormstone Circle by the east, and rows of
+ *  lumber mill and houses, and the Meeting Stone in the square. South of it: the market and the church either side of the square (the church's door to the south street and the camera, Steve 2026-12-24), the Tree Shrine by the west wall, the Stormstone Circle by the east, and rows of
  *  houses facing their streets. */
 const CITY_PLAN: [string, number, number, keyof typeof DOOR][] = [
   // The garrison.
@@ -138,16 +141,17 @@ const CITY_PLAN: [string, number, number, keyof typeof DOOR][] = [
   // Between the garrison street and the gates' street.
   ['t_well_colour', -13, -1.5, 's'], ['tree_b', -16, -4, 's'], ['tree_a', -10, -4.5, 's'], ['t_tavern_colour', 4, -1.5, 's'], ['t_blacksmith_colour', 12, -1.5, 's'],
   ['t_lumbermill_colour', 22.5, -1.5, 's'], ['t_home_a_colour', 29.5, -1.5, 's'], ['t_home_b_colour', -26.5, -4, 'e'], ['t_home_a_colour', -26.5, 1, 'e'],
-  // The market in the square, its stalls facing the flight master and the board (Steve 2026-12-21: the first thing you
-  // reach back from a zone).
-  ['t_market_colour', -4, 4, 's'],
-  // The Meeting Stone, by the quest board (Steve 2026-12-24): the dungeons are picked at it.
-  ['t_meeting_stone', -9.3, 12.6, 's'],
+  // The market just off the square, its stalls facing the flight master (Steve 2026-12-21: the first thing you reach back
+  // from a zone).
+  ['t_market_colour', 5.4, 9.9, 's'],
+  // The Meeting Stone, in the middle of the square where the streets meet, in a round of paving of its own (Steve
+  // 2026-12-24: "it stands on its own and looks intentional"): the dungeons are picked at it.
+  ['t_meeting_stone', -4, 4, 's'], ['t_meeting_ring', -4, 4, 's'],
   // South of the gates' street: the church on the square, the Tree Shrine by the west wall, a row of houses, the Stormstone Circle by the east.
-  ['t_church_colour', -13, 8.8, 's'], ['t_grove_oak', -26.5, 10, 'e'], ['tree_b', 0.5, 10.6, 's'],
-  ['t_home_a_colour', 5.2, 8.2, 'n'], ['t_home_b_colour', 10.6, 8.2, 'n'],
+  ['t_church_colour', -13, 8.8, 's'], ['t_grove_oak', -26.5, 10, 'e'],
+  ['t_home_b_colour', 11.8, 8.2, 'n'],
   ['t_home_b_colour', 18.8, 8.2, 'n'], ['t_home_a_colour', 23.2, 8.2, 'n'], ['t_totems_stone', 32.2, 9.9, 's'],
-  ['tree_a', 13.5, 11.5, 's'], ['tree_b', -17, 12, 's'],
+  ['tree_a', 13.5, 11.5, 's'], ['tree_b', -17, 12, 's'], ['tree_b', -9.6, 12.4, 's'],
   // Along the south street.
   ['t_home_b_colour', -27, 19.4, 'n'], ['t_home_a_colour', -21.6, 19.4, 'n'], ['t_home_b_colour', -16.2, 19.4, 'n'], ['t_home_a_colour', -10.8, 19.4, 'n'],
   ['t_home_a_colour', 1.4, 19.4, 'n'], ['t_home_b_colour', 6.8, 19.4, 'n'], ['t_home_a_colour', 12.2, 19.4, 'n'],
@@ -340,8 +344,13 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     for (const [a, b] of CITY_STREETS) streets.push([at(a[0], a[1]), at(b[0], b[1])]);
     for (const [kind, dx, dz, door] of CITY_PLAN) {
       const p = at(dx, dz), rot = -DOOR[door], k = kind.replace(/^t_/, '').replace(/_(colour|dark|oak|stone)$/, '');
-      const rr = SIZE[k] ?? (kind.startsWith('tree') ? 0.7 : kind === 't_catapult' ? 1.6 : k === 'meeting' ? 1.3 : 0.5);
-      const scale = SIZE[k] ? (k === 'sanctum' ? SANCTUM_SCALE : k === 'hall' ? HALL_SCALE : k === 'grove' || k === 'totems' ? 1 : S * (GROW[k] ?? 1)) * BUILDING : k === 'meeting' ? 1 : S * (GROW[k] ?? 1);
+      const rr = SIZE[k] ?? (kind.startsWith('tree') ? 0.7 : kind === 't_catapult' ? 1.6 : k === 'meeting' ? MEETING.solid : 0.5);
+      const scale = SIZE[k] ? (k === 'sanctum' ? SANCTUM_SCALE : k === 'hall' ? HALL_SCALE : k === 'grove' || k === 'totems' ? 1 : S * (GROW[k] ?? 1)) * BUILDING : k === 'meeting' ? MEETING.scale : k === 'meeting_ring' ? 1 : S * (GROW[k] ?? 1);
+      if (k === 'meeting_ring') { // (its paving to walk on; only its four waystones to bump into)
+        pieces.push({ kind, ...p, rot, scale, r: 0 });
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) pieces.push({ kind: '_wall', x: p.x + sx * MEETING.stones * Math.SQRT1_2, z: p.z + sz * MEETING.stones * Math.SQRT1_2, rot: 0, scale: 1, r: 0.4 });
+        continue;
+      }
       if (rr > 0.6) placed.push({ ...p, rr });
       pieces.push({ kind: kind.replace('_colour', `_${colour}`), ...p, rot, scale, r: FOOT[k] ? 0 : SIZE[k] ? rr * 0.85 : kind === 't_target' || kind === 't_weaponrack' ? 0.5 : rr, ...(GROW[k] ? { sy: GROW_TALL } : {}) });
       solid(k, p, rot);
@@ -400,8 +409,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     if (Math.hypot(at.x - start.x, at.z - start.z) < 2.5) continue;
     folk.push({ kind: someone(), at, face: p.rot + (r() - 0.5) * 1.2 });
   }
-  // (The city's square has its market in the middle: the chatters stand clear of it, and the walkers go round it.)
-  const ring = city ? SIZE.market + 1.6 : 0;
+  // (The city's square has the Meeting Stone in the middle: the chatters stand clear of it, and the walkers go round it.)
+  const ring = city ? MEETING.stones + 1.7 : 0;
   const a = r() * 6.28, sq = { x: c.x + Math.cos(a) * (3.2 + ring), z: c.z + Math.sin(a) * (3.2 + ring) };
   for (const s of [-1, 1]) {
     const at = { x: sq.x + Math.cos(a + Math.PI / 2) * 0.8 * s, z: sq.z + Math.sin(a + Math.PI / 2) * 0.8 * s };

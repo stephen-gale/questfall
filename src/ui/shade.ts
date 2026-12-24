@@ -50,7 +50,7 @@ function footOf(kind: string, parts: Part[]) {
   }
   return f;
 }
-const NONE = /grass|fern|flower|tuft|reed|floor_tile|rubble|grave_|dirt|pebble|web|bone|lily|weed|mountain|cliff|crater|lake|oasis|springs|pit$|dune|bridge|jetty|dock|rug|ribcage/;
+const NONE = /grass|fern|flower|tuft|reed|floor_tile|rubble|grave_|dirt|pebble|web|bone|lily|weed|mountain|cliff|crater|lake|oasis|springs|pit$|dune|bridge|jetty|dock|rug|ribcage|meeting_ring/;
 const LEAFY = /tree|oak|pine|palm|birch|willow|acacia|orchard|mangrove|fern_tree|bamboo/;
 /** The shadows of a chunk's scenery, by which of the three they are. */
 export function shadesOf(kinds: { kind: string; parts: Part[]; props: Prop[] }[]): Map<Shade, THREE.Matrix4[]> {
@@ -58,7 +58,7 @@ export function shadesOf(kinds: { kind: string; parts: Part[]; props: Prop[] }[]
   const crowns: [number, number][] = []; // (in a thicket one crown's shadow stands for its neighbours': laid over each other they'd go black)
   for (const { kind, parts, props } of kinds) {
     if (NONE.test(kind) || kind.startsWith('hall_') || (kind.startsWith('dg_') && /_(floor|wall|low|block|rock|thorn|torch|cracks|puddle|pool|slime|drift|planks|rails|straw|bedroll|furs|ruin)/.test(kind))) continue; // (nor a dungeon's walls, or what lies flat)
-    const f = footOf(kind, parts), shape: Shade = /^t_(?!.*(tree|oak))|^wall|hw_crypt|house|shack|tent|crate|fence|gate/.test(kind) ? 'box' : LEAFY.test(kind) && !/dead|bare|stump|log/.test(kind) ? 'leaf' : 'round';
+    const f = footOf(kind, parts), shape: Shade = /^t_(?!.*(tree|oak|meeting))|^wall|hw_crypt|house|shack|tent|crate|fence|gate/.test(kind) ? 'box' : LEAFY.test(kind) && !/dead|bare|stump|log/.test(kind) ? 'leaf' : 'round';
     for (const p of props) {
       const h = f.h * p.scale * (p.sy ?? 1); if (h < 0.5) continue;
       const bare = /dead|bare/.test(kind), grow = shape === 'leaf' ? 0.95 : bare ? 0.45 : 1.18, pad = shape === 'leaf' ? 0 : Math.min(1, 0.25 + h * 0.1);

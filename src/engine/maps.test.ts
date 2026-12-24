@@ -225,3 +225,9 @@ describe.each(ZONES)('%s', k => {
 test('every zone has a settlement style of its own', () => {
   for (const k of Object.keys(MAPS)) expect(SETTLES[k], k).toBeTruthy();
 });
+
+// Steve 2026-12-24: "Why are there blighted grizzlies in ashenvale?" WoW's sick beasts keep to the lands that made them sick.
+test('the plague\'s beasts live only where WoW has them', () => {
+  const HOME: [string, string[]][] = [['plaguebear', ['plague', 'epl', 'felwood']], ['plaguehound', ['haunted', 'tirisfal', 'silverpine', 'plague', 'epl', 'icecrown']], ['deadfurbolg', ['felwood']]];
+  for (const [mob, homes] of HOME) expect(Object.keys(MAPS).filter(k => hasQuests(k as ZoneKind) && !homes.includes(k) && MAPS[k as keyof typeof MAPS]!.pockets.some(p => p[0] === mob)), mob).toEqual([]);
+});
