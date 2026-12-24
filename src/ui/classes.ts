@@ -2,6 +2,8 @@
 // learns its talents in the city, its bar's colour, its weapon slots and how they make its styles, and the words its
 // procs and slows show. The engine's side is in src/engine/loot.ts (BASE_OF, CLASS_GEAR) and tuning.ts (TWIN).
 import { ABILITIES, CLASS_ABILITIES, type AbilityId } from '../engine/tuning';
+import type { Faction } from '../engine/sides';
+import { trainerPiece } from '../engine/town';
 import type { ClassId, GearSlot, Style } from '../engine/loot';
 
 /** A class's first eight, in its twin's order (Heroic Strike, Charge, Cleave, Rend, Thunder Clap, Overpower,
@@ -54,3 +56,10 @@ export const CLASS_COLOUR: Record<ClassId, string> = {
   knight: '#c69b6d', archer: '#aad372', mage: '#3fc7eb', rogue: '#fff468', priest: '#f4f4f4', paladin: '#f48cba', warlock: '#8788ee', druid: '#ff7c0a', shaman: '#3a8cf0',
 };
 export const barOf = (c: ClassId, style: Style) => (c === 'druid' && style === 'two' ? 'energy' : CLASS_UI[c].bar);
+
+/** The Blood Pact's trainers' halls, in Orgrimar (which building: trainerPiece, town.ts). */
+const PACT_HALLS: Record<ClassId, string> = {
+  knight: 'Hall of the Braves', archer: "Hunters' Hall", mage: 'Darkbriar Lodge', rogue: 'Shadowswift Den', priest: 'Spirit Lodge', warlock: 'Darkfire Enclave', paladin: 'Grommosh Hold', shaman: 'Grommosh Hold', druid: "Elders' Lodge",
+};
+/** Where a class learns, in its side's city: the building's piece (what it starts with) and what it's called. */
+export const hallOf = (cls: ClassId, side: Faction) => (side === 'horde' ? { piece: trainerPiece(cls, side), name: PACT_HALLS[cls] } : CLASS_UI[cls].trainer);

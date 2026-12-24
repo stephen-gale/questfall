@@ -4,19 +4,20 @@
 import { FAR_LOOK } from './farLooks';
 import { CELL, WORLD, type Zone, tarOf } from '../engine/world';
 import { inTown } from '../engine/town';
+import { outOf } from '../engine/orgrimar';
 import type { Vec } from '../engine/types';
 import type { Place } from '../engine/explore';
 import { GAME_ICONS } from './gameIcons';
 import { markTexture } from './folk';
 
 /** Something else worth going to: loot lying about (its rarity's colour), a quest giver, a flight master or a rare elite. */
-export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'flight' | 'rare'; colour: string; glyph?: string }
+export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'flight' | 'rare' | 'gather'; colour: string; glyph?: string }
 /** An objective: where to go (a quest giver's shows their ! or ? in place of the sword). */
 export type Goal = Vec & { glyph?: string };
 
 const PX = 2; // map pixels a metre
 const SPAN = 126; // metres from the middle to the window's edge (zoomed out: most of the world at a glance)
-const FOREST = '#24361f', TOWN = '#b3a78c', WALL = '#4a4236';
+const FOREST = '#24361f', TOWN = '#b3a78c', WALL = '#4a4236', CANYON = { open: '#c98a5c', edge: '#4e2414', rock: '#7c3e24' };
 export const AREA: Record<string, { open: string; shut: string }> = {
   forest: { open: '#5e7a3c', shut: '#24361f' },
   cave: { open: '#77746c', shut: '#26241f' },
@@ -88,8 +89,10 @@ export class MiniMap {
       // (Deep water, and lava.)
       for (const k of d.lava) { const [cx, cz] = k.split(',').map(Number), [px, py] = at(cx * CELL, cz * CELL); g.fillStyle = d.deep.has(k) ? '#2a6a88' : d.kind === 'felwood' || d.zone === 'shadowmoon' ? '#5cc83a' : '#d8601e'; g.fillRect(px, py, CELL * PX + 0.5, CELL * PX + 0.5); }
     }
-    // The town, walled.
+    // The town, walled (Orgrimar: its valleys, the rock dark between them).
     const t = z.town;
+    if (t?.canyon) for (let x = -t.wide / 2 - 2; x < t.wide / 2 + 2; x += 0.5) for (let zz = -t.deep / 2 - 2; zz < t.deep / 2 + 2; zz += 0.5) { const [px, py] = at(t.x + x, t.z + zz), d = outOf(x, zz); g.fillStyle = d < 0 ? CANYON.open : d < 1 ? CANYON.edge : CANYON.rock; g.fillRect(px, py, PX / 2 + 0.5, PX / 2 + 0.5); }
+    if (t?.canyon) return;
     if (t) for (let x = t.x - t.wide / 2 - 2; x < t.x + t.wide / 2 + 2; x += 1) for (let zz = t.z - t.deep / 2 - 2; zz < t.z + t.deep / 2 + 2; zz += 1) if (inTown(t, { x, z: zz })) { const [px, py] = at(x, zz); g.fillStyle = TOWN; g.fillRect(px, py, PX + 0.5, PX + 0.5); }
     g.strokeStyle = WALL; g.lineWidth = 2;
     if (t) for (let x = t.x - t.wide / 2 - 2; x < t.x + t.wide / 2 + 2; x += 1) for (let zz = t.z - t.deep / 2 - 2; zz < t.z + t.deep / 2 + 2; zz += 1) {
@@ -257,6 +260,7 @@ export function mark(g: CanvasRenderingContext2D, x: number, y: number, size: nu
     for (const [a, l] of fs) { feather(a, l); g.fill(); g.stroke(); }
     g.restore(); return;
   }
+  if (m.kind === 'gather') { g.fillStyle = m.colour; g.strokeStyle = '#20160a'; g.lineWidth = Math.max(1, size * 0.12); g.beginPath(); g.arc(x, y, size * 0.36, 0, Math.PI * 2); g.fill(); g.stroke(); return; } // (as WoW's: a small gold dot)
   if (m.kind === 'rare') { const S = size * 2.35; g.imageSmoothingEnabled = true; g.drawImage(rareStar(Math.round(S)), x - S / 2, y - S / 2, S, S); return; }
   const h = size / 2;
   g.save(); g.translate(x, y); g.lineJoin = 'round';

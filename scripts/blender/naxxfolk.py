@@ -81,7 +81,7 @@ def wide_sleeves(m, pid=CLOTH, r=0.13, trim=TRIM):
 
 @form
 def naxcult():
-    m = robed('Naxcult'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Naxcult', 'knight', 'human', dye=dict(hair=(rgb(70, 28, 10), rgb(238, 98, 36))), bald=True, keep=(HAIR,)); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.12, at=(0, -0.03, 0.2), brow=0.6, jaw=1.15, eye=(0.018, 0.009, 0.011)); hp = m.hp; beard(m, 0.14, 0.045, rows=2)
     for s, x in SIDES:
         m.ball(hp(0.135 * s, 0.0, 0.0), (0.02, 0.035, 0.05), HEAD, 'head'); [tg(hp(0.13 * s, 0.03 + 0.03 * k, 0.07), (0.1 * s, 0.2, -1), 0.15, 0.04, HAIR, part=m.hair, flat=0.5) for k in range(3)]; m.shell(s, x, (0.04, 0, 0.02), (0.14, 0.17, 0.07), PLATE, 0.4, 0.7); m.cuff(f'lowerarm.{x}', 0.35, 1.0, 0.025, 0.045, PLATE, sides=14); ring(m.bits, *m.on(f'lowerarm.{x}', 0.36)[:2], m.on(f'lowerarm.{x}', 0.36)[2] + 0.03, 0.035, 0.02, TRIM, f'lowerarm.{x}', sides=14)

@@ -7,8 +7,11 @@
 import { rand } from './rng';
 import { VARIANTS, ROAD, SPREAD, type EnemyType } from './tuning';
 import type { Vec } from './types';
-import { SETTLES } from './settlements';
-import { FLIERS, PEOPLES, type Beast } from './peoples';
+import { mapFor, PACT_TOWNS } from './maps/pact';
+import { settleOf } from './settlements';
+import { flierOf, peoplesOf, type Beast } from './peoples';
+import { layOrgrimar } from './orgrimar';
+import { cityName, sideOf } from './sides';
 import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, WALLED, inTown, layTown, type Side, type Town } from './town';
 import { giverOf } from './story';
 import { QUESTS, killQuest } from './talents';
@@ -455,10 +458,11 @@ export const campMates = (mobs: readonly EnemyType[]): EnemyType[] => {
 
 /** A wild zone, laid out from its map (maps/index.ts), with its settlement, landmarks and mobs. */
 function biomeZone(seed: number, kind: WildKind): Zone {
+  const side = sideOf(seed); // (whose town he lands at: maps/pact.ts)
   seed = zoneSeed(PLAN_SEED, kind);
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
-  const map = MAPS[kind], look = map.look, L = layMap(map, seed, markRadius), { lair, yard } = L, key = (p: Vec) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
+  const map = mapFor(kind, side), look = map.look, L = layMap(map, seed, markRadius), { lair, yard } = L, key = (p: Vec) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
   const cave: Cave = { kind: look, zone: kind, name: map.name, box: L.box, start: yard, open: L.open, torches: [], water: L.water, lava: new Set([...L.lava, ...L.deep]), deep: L.deep, built: new Set(),
     road: L.road, places: L.places, chests: L.chests, ...(L.woods.size ? { woods: L.woods } : {}), ...(L.sea.length ? { sea: L.sea } : {}), ...(map.dungeon ? { dungeon: true } : {}), ...(map.hall ? { hall: map.hall } : {}) };
   if (map.grey) { const b = L.box; cave.alt = new Set(); for (let cx = b.cx0; cx <= b.cx1; cx++) for (let cz = b.cz0; cz <= b.cz1; cz++) cave.alt.add(`${cx},${cz}`); }
@@ -519,7 +523,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   for (const b of L.bosses) spread.push({ id: spread.length + 1, x: b.x, z: b.z, enemies: [b.boss], tier: 3, boss: true, cave: true });
   // The settlement where you land (its gates where its roads leave), the flight master inside; a dungeon's,
   // a camp of tents at its way in.
-  const town = layTown(r, yard, L.gates.map(g => ({ side: g.side, toward: g.toward })), SETTLEMENT.wide, SETTLEMENT.deep, map.dungeon ? 'camp' : 'settlement', [0, 1, 2].map(k => giverOf(kind, k).look), !!WALLED[kind], SETTLES[kind], PEOPLES[kind], FLIERS[kind]);
+  const town = layTown(r, yard, L.gates.map(g => ({ side: g.side, toward: g.toward })), SETTLEMENT.wide, SETTLEMENT.deep, map.dungeon ? 'camp' : 'settlement', [0, 1, 2].map(k => giverOf(kind, k, side).look), side === 'horde' && PACT_TOWNS[kind] ? !!settleOf(kind, side)?.stakes : !!WALLED[kind], settleOf(kind, side), peoplesOf(kind, side), flierOf(kind, side));
   town.name = map.sett;
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(look));
   return { kind, name: map.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps: spread, ruins: kind === 'forest' ? { x: lair.x, z: lair.z, r: RUINS_R } : { x: 1e5, z: 1e5, r: 0 }, dungeons: [cave], startIn: look, town,
@@ -543,7 +547,8 @@ export const CITY_OUT = 26;
  *  south, east and west gates walled up and the grand north one shut: you leave by the flight master, near the south wall, where you land; its barracks and archery range by the north wall). */
 /** The city's own seed, whatever the character's town seed (its clutter, its townsfolk). */
 const CITY_SEED = 4242;
-function townZone(_seed: number): Zone {
+function townZone(seed: number): Zone {
+  if (sideOf(seed) === 'horde') return canyonZone(seed);
   let s = CITY_SEED; // (one city for everyone, whatever its seed: Steve, 2026-12-16)
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const c = { x: CELL / 2, z: CELL * 4 };
@@ -557,6 +562,15 @@ function townZone(_seed: number): Zone {
   return { kind: 'town', name: town.name, start: { ...town.flight.land }, flight: town.flight, startIn: 'forest', town, townCells: cellsOf(town), bounds, woods: [{ name: town.name }], woodOf: new Map(),
     avenue, lairs: {}, paths: [...town.streets.map(([a, b]) => [a, b] as [Vec, Vec]), [g0.at, avenue[1]]], camps: [], ruins: { x: 1e5, z: 1e5, r: 0 }, dungeons: [], chunks, ridges: [], siteCells: new Map() };
 }
+
+/** Orgrimar: the Blood Pact's city, a canyon rather than walls (orgrimar.ts), its rock standing all round as far as the camera sees. */
+function canyonZone(seed: number): Zone {
+  const town = layOrgrimar({ x: 0, z: 0 }, cityName(seed)), M = 4;
+  return { kind: 'town', name: town.name, start: { ...town.flight.land }, flight: town.flight, startIn: 'forest', town, townCells: cellsOf(town), bounds: { x0: town.x - town.wide / 2 - M, z0: town.z - town.deep / 2 - M, x1: town.x + town.wide / 2 + M, z1: town.z + town.deep / 2 + M },
+    woods: [{ name: town.name }], woodOf: new Map(), lairs: {}, paths: town.streets.map(([a, b]) => [a, b]), camps: [], ruins: { x: 1e5, z: 1e5, r: 0 }, dungeons: [], chunks: Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill('forest')), ridges: [], siteCells: new Map() };
+}
+/** Whose country a zone's light, sky, ground and sounds are: its own, but Orgrimar's is Durotar's. */
+export const sceneKind = (seed: number): ZoneKind => { const k = zoneKind(seed); return k === 'town' && sideOf(seed) === 'horde' ? 'durotar' : k; };
 
 /** The pirate cove's own: its tentacles' and naga's camps moved out into the shallows; the pirates' shacks behind some of their
  *  camps (each takes its cell: solid), with a cannon, barrels and chests about them; jetties running out from the shore
@@ -719,6 +733,7 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   const z = zone(seed), rnd = cellRng(seed, cx, cz), out: Prop[] = [];
   const x0 = cx * CELL, z0 = cz * CELL;
   // (The city's zone: nothing past what you can see from inside its walls.)
+  if (z.town?.canyon) { const c = z.townCells.get(`${cx},${cz}`) ?? []; propCache.set(key, c); return c; }
   if (z.bounds && (x0 + CELL < z.bounds.x0 - CITY_SCENERY || x0 > z.bounds.x1 + CITY_SCENERY || z0 + CELL < z.bounds.z0 - CITY_SCENERY || z0 > z.bounds.z1 + CITY_SCENERY)) { propCache.set(key, out); return out; }
   // The city or settlement (and a strip round its walls): its own pieces only.
   // (And the city's road out of its north gate, between the statues: kept clear of the woods.)

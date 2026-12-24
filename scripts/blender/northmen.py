@@ -1,6 +1,7 @@
 # Northrend's big men on KayKit's Barbarian rig (elemkit.py: the rig, part builders, bake and export; northkit.py: bands,
 # ruffs, skirts and brushes), so they play the Adventurers' own clips. One muscled body, five builds of it:
 #
+#   (these four moved to northkin.py, on the players' bodies)
 #   drakkari        the ice trolls of Zul'Drak: WoW's great hunched forest-troll males, arms to the knee, a long tusked
 #                   face thrust forward, a high blue crest, violet scale bracers and shin guards, a spiked mace and shield.
 #   drakkarioracle  their seers: a tan robe cut in golden zigzags, bare blue arms, an ember crest.

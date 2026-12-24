@@ -7,14 +7,21 @@
  *  kin.test.ts holds each to its body's bones, and to the version of it that it was built from (kin.json): change a body, and
  *  the test names everyone to be built again (scripts/kin.mjs). */
 export const WEARS: Record<string, string[]> = {
-  knight: ['arugal', 'caliph', 'doane', 'herod', 'lichking', 'nothh', 'razuvius', 'romullo', 'shadearan', 'thredd', 'trialknight', 'vancleeve'],
-  knight_deathless: ['gandling', 'heigann', 'helculer', 'marwyn', 'moroess', 'nathanos', 'putricide', 'teron'],
-  knight_dwarf: ['sjonnir', 'thaurisson'],
+  knight: ['arugal', 'bandit', 'banditmage', 'buccaneer', 'caliph', 'crusader', 'cultzealot', 'doane', 'durnholde', 'footpad', 'herod', 'inquisitor', 'lichking', 'naxcult', 'nothh', 'phantomman', 'razuvius', 'romullo', 'shadearan', 'thredd', 'trialknight', 'vancleeve', 'woodbandit'],
+  knight_deathless: ['deathknight', 'deathstalker', 'duskdoomsayer', 'gandling', 'heigann', 'helculer', 'marwyn', 'moroess', 'nathanos', 'plaguebrewer', 'putricide', 'teron'],
+  knight_dwarf: ['firebinder', 'irondwarf', 'ironguard', 'ironrunner', 'sjonnir', 'thaurisson'],
+  knight_gnome: ['gnome', 'plaguegnome', 'sparkwright'],
   knight_nightelf: ['tortheldrim'],
-  knight_orc: ['blackhande', 'gathilzog', 'gorgrim', 'gurtogg', 'kargath', 'kelidan', 'nekrosk', 'overlord', 'saurfang'],
-  knight_troll: ['akilzon', 'galdarah', 'halazzi', 'janalai', 'jindoo', 'malacrass', 'nalorakk', 'ukorz', 'zuljin'],
-  mage: ['faerlinna', 'julianne', 'oldcrone', 'whitemane'],
-  mage_troll: ['arlokk', 'hexx'],
+  knight_orc: ['blackhande', 'champwarlock', 'felorc', 'felorccaster', 'gathilzog', 'gorgrim', 'gurtogg', 'kargath', 'kelidan', 'nekrosk', 'orc', 'orccaster', 'overlord', 'pactenforcer', 'saurfang'],
+  knight_tauren: ['champwarrior', 'tauren', 'taurencaster'],
+  knight_troll: ['akilzon', 'champrogue', 'drakkari', 'drakkarioracle', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'galdarah', 'halazzi', 'icetroll', 'icetrollhexer', 'janalai', 'jindoo', 'malacrass', 'mosscannibal', 'mossflayer', 'nalorakk', 'sandtroll', 'troll', 'trollaxe', 'trollhexer', 'ukorz', 'zuljin'],
+  mage: ['argentpriest', 'cultadherent', 'faerlinna', 'julianne', 'necromancer', 'oldcrone', 'shadowmage', 'whitemane'],
+  mage_deathless: ['champpriest'],
+  mage_nightelf: ['nightelfdruid'],
+  mage_orc: ['hellchanneler', 'hellwarder', 'pactwarlock'],
+  mage_troll: ['sandtrollhexer', 'arlokk', 'hexx', 'witheredmistress'],
+  rogue: ['argent'],
+  rogue_nightelf: ['duskzealot', 'nightelf'],
 };
 
 /** Those sat on a mount, on a rig of the beast's own: the player's figure in the saddle (herokit.py's `seated`). */
@@ -25,8 +32,8 @@ export const KIN: Record<string, string[]> = {
   arakkoa: ['arakkoamage', 'ikiss'],
   auchenai: ['maladaar'],
   amnennar: ['araj'],
-  bloodelf: ['bloodknight', 'demonhunter', 'gathios', 'kaelthas', 'leotheras', 'pathaleon', 'sanguinar', 'telonicus', 'thaladred', 'valanar', 'veras', 'zerevor'],
-  bloodelfcaster: ['capernian', 'malande', 'solarian'],
+  bloodelf: ['bloodknight', 'champpaladin', 'demonhunter', 'gathios', 'kaelthas', 'leotheras', 'pathaleon', 'sanguinar', 'tactician', 'telonicus', 'thaladred', 'valanar', 'veras', 'zerevor'],
+  bloodelfcaster: ['capernian', 'darkmage', 'malande', 'solarian'],
   broken: ['akama', 'brokenseer'],
   centaur: ['kromzer'],
   corehound: ['chromaggos', 'magmadarr'],

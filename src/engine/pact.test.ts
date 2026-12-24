@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+import { hasQuests, MAPS, type ZoneId } from './maps';
+import { mapFor, PACT_TOWNS, questsFor } from './maps/pact';
+import { CLASSES } from './loot';
+import { markRadius } from './landmarks';
+import { outOf } from './orgrimar';
+import { seedFor, sideOf } from './sides';
+import { boardAt, carryOver, newGame, stockBoard, trainerOf, zoneQuests } from './sim';
+import { doorOf, SETTLEMENT } from './town';
+import { standable, zone, ZONES, zoneSeed, type WildKind } from './world';
+
+const HOME = seedFor(1234, 'horde'), city = zone(zoneSeed(HOME, 'town')), at = (k: WildKind) => zone(zoneSeed(HOME, k));
+/** Everywhere he can walk to from where he lands (half-metre steps). */
+function walked(z: typeof city, reach: number) {
+  const key = (x: number, y: number) => `${x},${y}`, o = z.start, seen = new Set([key(0, 0)]), todo: [number, number][] = [[0, 0]];
+  for (const [x, y] of todo) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const n: [number, number] = [x + dx, y + dy], k = key(...n);
+    if (seen.has(k) || Math.hypot(...n) > reach * 2 || !standable(z, { x: o.x + n[0] / 2, z: o.z + n[1] / 2 })) continue;
+    seen.add(k); todo.push(n);
+  }
+  return (p: { x: number; z: number }, near: number) => todo.some(([x, y]) => Math.hypot(o.x + x / 2 - p.x, o.z + y / 2 - p.z) <= near);
+}
+
+describe('Orgrimar', () => {
+  const t = city.town!, there = walked(city, 140);
+  it('is where the Blood Pact lives', () => { expect(sideOf(HOME)).toBe('horde'); expect(city.name).toBe('Orgrimar'); expect(t.canyon).toBe(true); });
+  it("has every class's trainer, the board, the stone, the market, the smithy, the inn and the flight master, each to be walked to", () => {
+    for (const cls of CLASSES) { const s = newGame(1, zoneSeed(HOME, 'town'), { level: 10, xp: 0, cls }), hall = trainerOf(s); expect(hall, cls).toBeTruthy(); expect(there(doorOf(hall!), 2.2), cls).toBe(true); expect(there(boardAt(s)!, 3.2)).toBe(true); }
+    for (const k of ['t_meeting_stone', 't_market_', 't_blacksmith_', 't_tavern_']) { const p = t.pieces.find(q => q.kind.startsWith(k))!; expect(p, k).toBeTruthy(); expect(there(k === 't_meeting_stone' ? p : doorOf(p), 3.6), k).toBe(true); }
+    expect(there(t.flight.at, 2.5)).toBe(true);
+  });
+  it('keeps everyone and everything inside the canyon', () => {
+    for (const f of t.folk) for (const p of [f.at, ...(f.walk ?? [])]) expect(outOf(p.x, p.z), `${f.kind} ${p.x},${p.z}`).toBeLessThan(0);
+    for (const [a, b] of t.streets) for (const p of [a, b]) expect(outOf(p.x, p.z)).toBeLessThan(1.5);
+  });
+});
+
+describe("the Blood Pact's towns", () => {
+  const theirs = Object.keys(PACT_TOWNS) as ZoneId[];
+  it('stand clear of every landmark and lair, on named places that exist', () => {
+    for (const k of theirs) {
+      const m = mapFor(k, 'horde'), a = PACT_TOWNS[k]!.at;
+      if (typeof a === 'string') expect(MAPS[k].marks.some(q => q[0] === a), `${k} ${a}`).toBe(true);
+      const far = (x: number, y: number, r: number) => Math.max((Math.abs(x - m.settle[0]) * 4 - r) - SETTLEMENT.wide / 2, (Math.abs(y - m.settle[1]) * 4 - r) - SETTLEMENT.deep / 2);
+      for (const [name, kind, x, y] of m.marks) if (kind) expect(far(x, y, markRadius(kind)), `${k}: ${name}`).toBeGreaterThan(-1);
+      expect(far(...m.lair, 12), `${k}: lair`).toBeGreaterThan(-1);
+      expect(m.settle[0], k).toBeGreaterThan(8); expect(m.settle[1], k).toBeGreaterThan(6); expect(m.w - m.settle[0], k).toBeGreaterThan(8); expect(m.h - m.settle[1], k).toBeGreaterThan(6);
+    }
+  });
+  it('are laid out with a way in, a market, his flight master and his own people', () => {
+    for (const k of theirs) {
+      const z = at(k as WildKind), t = z.town!;
+      expect(t.name).toBe(mapFor(k, 'horde').sett); expect(z.camps.length, k).toBeGreaterThan(20); expect(standable(z, z.start), k).toBe(true);
+      expect(['wyvern', 'bat'], k).toContain(t.flight.beast); expect(t.pieces.some(p => p.kind.startsWith('t_market_')), k).toBe(true); expect(t.gates.length, k).toBeGreaterThan(0);
+      for (const f of t.folk) expect(f.kind, k).toMatch(/_(orc|troll|tauren|deathless)$/);
+      expect(z.camps.every(c => Math.abs(c.x - t.x) > t.wide / 2 || Math.abs(c.z - t.z) > t.deep / 2), k).toBe(true);
+    }
+  });
+  it("gives quests in every zone but the Commonwealth's own country, and a new character's three in his", () => {
+    const s = newGame(1, zoneSeed(HOME, 'town'), { level: 1, xp: 0, bounty: true });
+    for (const k of ZONES) if (hasQuests(k)) { if (questsFor(k, 'horde')) expect(zoneQuests(s, k).length, k).toBeGreaterThanOrEqual(3); else expect(zoneQuests(s, k)).toEqual([]); }
+    for (let n = 0; n < 12; n++) { s.givers = []; s.seed = 100 + n; stockBoard(s); expect(new Set(s.givers.map(g => g.where))).toEqual(new Set(['durotar', 'mulgore', 'tirisfal'])); }
+  });
+});
+
+it('sets a character moved to the other side down afresh', () => {
+  const was = newGame(1, zoneSeed(1234, 'town'), { level: 20, xp: 0 }); was.player.pos = { x: was.player.pos.x + 3, z: was.player.pos.z };
+  const now = carryOver(newGame(1, zoneSeed(HOME, 'town'), { level: 20, xp: 0 }), was);
+  expect(now.player.pos).toEqual(city.start);
+});
