@@ -938,7 +938,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   (`CLEAR`), of chests and of the boss's lair. **No floor is left bare** (Steve 2026-12-24): a built hall's is set out in bays
   (`BAY`), a pillar at their corners and a group of the room's own furniture in most, square to the floor, never two clear ones side
   by side; a cave or an open ruin has heaps of its own things instead
-  (`heapProps`). **Each raid boss's room is as WoW's own looks** (Steve 2026-12-24; the census: `docs/boss-rooms.md`): the floor he
+  (`heapProps`). **Each raid boss's room, and each dungeon's last boss's, is as WoW's own looks** (Steve 2026-12-24; the census: `docs/boss-rooms.md`): the floor he
   stands on (`dg_<raid>_lair_<which>`) and what stands round it, `LAIRS` in `src/engine/lairs.ts`; nothing else within 14 m of him,
   and a boss with no row has the hall's plain floor. In every built hall or street the set pieces stand square to the floor too (`placeMarksAt`, `square`). Like the rest of a zone's scenery it's walked through. A hall with no
   `DRESS` row is built from the dungeon pack in its style's colours (`HALL_DRESS`, `world.ts`).

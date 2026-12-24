@@ -562,7 +562,7 @@ c 7 72.5,58 72.5,14
 r 72.5,41,11,8 -|The Formation Ground
 b 72.5,41 leviathan
 c 6 72.5,31 57,31
-o 57,31,9,8.5 flamerevenant+irondwarf|The Colossal Forges|dg_ulr_forge
+o 57,31,9,8.5 flamerevenant+irondwarf|The Colossal Forges|dg_ulr_forge|ignis
 b 56,32 ignis
 c 6 72.5,28 85,28
 o 85,28,8.5,8.5 irondwarf+ironvrykul|Razorscail's Aerie|dg_ulr_harpoon
