@@ -14,11 +14,11 @@ Jasper Mine|koboldcamp|61.5,52
 @westfall|Westfell|Sentinels' Hill|plains
 Moonbrooke|burntvillage|44,68
 Saldane's Farm|farmstead|55,31
-Furlbrow's Pumpkin Patch|orchard|51,21
+Furlbrow's Pumpkin Patch|homestead|51,21
 Jangolod Mine|minehead|44.5,24
 Gold Coast Quarries|koboldcamp|31,45
 The Westfell Lighthouse|lighthouse|33,82
-Alexton Farmstead|mill|Alexston Farmstead
+Alexton Farmstead|windmill|Alexston Farmstead
 The Jansen Steading|windmill|The Jansen Stead
 The Dead Acres|barn|The Dead Acre
 The Molson Farm|farmstead|The Molsen Farm
@@ -33,7 +33,7 @@ The Rotting Orchards|orchard|The Rotting Orchard
 Brightwood Groves|wraithstones|Brightwood Grove
 The Yorgen Farm|barn|The Yorgen Farmstead
 Raven Hill Graveyard|graveyard|Raven Hill Cemetery
-Addle's Steading|witchhut|22,69
+Addle's Steading|homestead|22,69
 The Darkened Banks|boatlanding|The Darkened Bank
 Twilight Groves|dreamgate|47,37
 Manor Mistmantel|manor|Manor Mistmantle
@@ -45,8 +45,8 @@ Stonewatch Fall|waterfall|Stonewatch Falls
 Redridge Canyon|gnollcamp|Redridge Canyons
 Alther's Watermill|mill|Alther's Mill
 Render's Encampment|warcamp|40.5,18
-Render's Vale|koboldcamp|Render's Valley
-Galardel Valley|crystals|79,38
+Render's Vale|warcamp|Render's Valley
+Galardel Valley|stones|79,38
 Lakeridge Road|caravan|Lakeridge Highway
 Three Corner|watchpost|Three Corners
 Tower of Ilgalahr|magetower|75,50
@@ -87,7 +87,7 @@ The Dragonmaw Gate|dragoncave|Dragonmaw Gates
 Whelgar's Dig|digsite|Whelgar's Excavation Site
 Dun Moder|dwarfgate|Dun Modr
 Ironbeard's Grave|herotomb|Ironbeard's Tomb
-Direforge Hills|forge|Direforge Hill
+Direforge Hills|warcamp|Direforge Hill
 Raptor Ridges|raptornest|70,37
 Black Channel Marshes|oozepit|Black Channel Marsh
 Mosshide Fens|gnollcamp|Mosshide Fen
@@ -96,18 +96,18 @@ Bluegill Marshes|stilthut|Bluegill Marsh
 @arathi|Arathy Highlands|Refuge Point|hinterlands
 Northfold Manse|farmstead|Northfold Manor
 Go'Shek's Farm|barn|Go'Shek Farm
-Dabyrie's Farm|orchard|Dabyrie's Farmstead
+Dabyrie's Farm|homestead|Dabyrie's Farmstead
 Boulderfist Halls|ogrecamp|Boulderfist Hall
 Witherbark Hamlet|trollcamp|Witherbark Village
 Hammerfell|orchold|75,37
 Stromgard Keep|highkeep|25,63
 Faldir's Bay|piratelanding|33,80
-The East Binding Circle|stones|Circle of East Binding
+The East Binding Circle|stonecircle|Circle of East Binding
 The West Binding Circle|stonecircle|25,30
-The Inner Binding Circle|crystals|Circle of Inner Binding
-The Outer Binding Circle|wraithstones|52,51
+The Inner Binding Circle|stonecircle|Circle of Inner Binding
+The Outer Binding Circle|stonecircle|52,51
 Thoradin's Walls|longwall|20,36
-Boulder'gorr|spidernest|Boulder'gor
+Boulder'gorr|ogrecamp|Boulder'gor
 Thandol Bridge|thandol|45,85
 @hillsbrad|Hillsbrand Foothills|Southshores|hinterlands
 Darrow Hills|huntcamp|Darrow Hill
@@ -128,12 +128,12 @@ Ruins of Alterrac|snowruins|40,54
 Crushridge Fortress|ogrecamp|Crushridge Hold
 The Upland|stones|The Uplands
 Gavin's Naze|overlook|Gavin's Naze
-Sofera's Naze|watchpost|Sofera's Naze
+Sofera's Naze|banditcamp|Sofera's Naze
 The Misty Shores|sunken|30,42
 Dandred's Folds|barn|Dandred's Fold
 Growless Caves|yeticave|Growless Cave
-The Headlands|huntcamp|The Headland
-Corrahn's Daggers|wolfden|Corrahn's Dagger
+The Headlands|banditcamp|The Headland
+Corrahn's Daggers|banditcamp|Corrahn's Dagger
 Gallows Corner|graveyard|51,60
 @silverpine|Silverpine Wood|The Sepulchre|haunted
 Fenris Isles|islekeep|61,20
@@ -202,7 +202,7 @@ Tyr's Hold|crusade|84,81
 The Marris Farm|cauldron|27,73
 The Fungal Vales|shrooms|44,56
 @hinterlands|The Hinterland|Aerie Peaks|hinterlands
-The Overlook Cliff|dinonest|78,64
+The Overlook Cliff|overlook|78,64
 Quel'Danil Hall|sentineltower|32,46
 Skulk Rocks|oozepit|58,42
 Shadra'Aloor|spidernest|36,70
@@ -211,9 +211,9 @@ The Altar of Zuul|trollaltar|49,65
 Seradaan|dreamgate|63,24
 Plaguemist Ravines|bonepit|Plaguemist Ravine
 Valorwind Mere|boatlanding|42,58
-Agol'wathaa|ruins|51,40
+Agol'wathaa|trollruin|51,40
 Hiri'wathaa|trollcamp|31,58
-The Creeping Ruins|stones|52,52
+The Creeping Ruins|trollruin|52,52
 Shaol'wathaa|ziggurat|70,50
 The Gryphon Aerie|aerie|11,45
 @badlands|The Badlands|Kargath Post|canyons
@@ -222,13 +222,13 @@ Angor Hold|forge|43,32
 Lethlor Ravines|dragoncave|77,56
 Camp Kosch|digsite|66,24
 Camp Bof|ogrecamp|60,72
-Camp Cag|banditcamp|13,78
-Agmond's Rest|caravan|49,70
-Hammertoe's Dig|crystals|55,37
+Camp Cag|ogrecamp|13,78
+Agmond's Rest|digsite|49,70
+Hammertoe's Dig|digsite|55,37
 Valley of Fang|wolfden|45,54
 The Dustbowls|overlook|The Dustbowl
 The Makers' Terrace|dwarfgate|45,11
-Dustwind Gulches|eggclutch|66,46
+Dustwind Gulches|roost|66,46
 Mirage Flat|statue|31,72
 @searinggorge|The Searing Gorges|Thorium Post|peaks
 The Great Cauldron|slagpit|50,50
@@ -256,12 +256,12 @@ Pool of Tear|sunken|68,50
 Fallow Sanctuaries|stilthut|62,23
 Misty Vale|oozepit|14,34
 Misty Reed Strands|jetty|90,50
-The Harbourage|barn|27,33
+The Harbourage|hidehut|27,33
 Itharius's Caves|dragoncave|14,65
 The Sorrowmurks|mangrove|82,45
 Splinterspear Junctions|watchpost|21,52
-Stagalbogs|spidernest|66,77
-The Shifting Mires|burntinn|44,38
+Stagalbogs|stilthut|66,77
+The Shifting Mires|mangrove|44,38
 @blastedlands|The Blasted Land|Nethergard Keep|canyons
 The Dark Gate|darkportal|58,55
 The Tainted Scars|infernalcrater|39,64
@@ -300,19 +300,19 @@ The Vise|ogrecamp|58,63
 Karazahn|darkspire|45,72
 Morgan's Plot|graveyard|40,76
 The Master's Cellar|wraithstones|52,72
-Ariden's Camp|burntinn|52,38
-Grosh'gok Compound|barn|61,69
+Ariden's Camp|caravan|52,38
+Grosh'gok Compound|ogrecamp|61,69
 @teldrassil|Teldrasil|Dolanar|moonwood
 Shadowglens|moontree|60,38
 Lake Al'Ametha|elfpool|50,71
 Starbreeze Hamlet|burntvillage|66,57
 Gnarlpine Den|furbolgden|44,76
 The Oracle Glades|moonwell|38.5,34
-Wellspring Mere|roost|46,34
-Pools of Arlithrian|corruptwell|41,66
+Wellspring Mere|waterfall|46,34
+Pools of Arlithrian|elfpool|41,66
 Ban'ethil Hollows|barrow|46,57
-Fel Rocks|webnest|54,51
-The Cleft|crystals|51,42
+Fel Rocks|barrow|54,51
+The Cleft|-|51,42
 Darnasus Gate|darnassus|30,56
 @darkshore|Darkshores|Auberdeen|moonwood
 Ruins of Mathystrah|starfallruins|59,17
@@ -353,11 +353,11 @@ Morlos'Arane|corruptwell|56,86
 Ruins of Constellus|starfallruins|39,68
 Jadefire Runs|jadesprings|42,18
 Deadwood Hamlet|furbolgden|48,90
-Felpaw Hamlet|gnollcamp|62,11
+Felpaw Hamlet|furbolgden|62,11
 Jaedenarr|shadowhold|38,59
 Bloodvenom Fall|oozepit|43,50
 Shatter Scar Vales|infernalcrater|42,38
-Irontree Wood|spidernest|50,23
+Irontree Wood|-|50,23
 Jadefire Glens|felcircle|40,83
 Talonbranch Glades|sentineltower|62,24
 @ashenvale|Ashen Vale|Astranar|moonwood
@@ -366,7 +366,7 @@ The Zoram Strands|searuins|13,24
 The Shrine of Aessinna|moontree|22,53
 Fire Scar Shrines|felcircle|26,62
 The Ruins of Stardusk|starfallruins|32,65
-The Howling Vales|barrow|57,39
+The Howling Vales|moontree|57,39
 Mystral Mere|elfpool|52,70
 Fallen Sky Mere|infernalcrater|67,82
 Iris Mere|moonwell|47,49
@@ -375,9 +375,9 @@ Night Runs|webnest|72,56
 Satyrnar|corruptwell|80,48
 Felfire Hills|demonportal|82,76
 Warsong Logging Camp|loggingcamp|89,58
-Bough Shadows|stones|92,38
+Bough Shadows|dreamgate|92,38
 Thistlefur Hamlet|furbolgden|37,36
-Dor'danil Barrow Dens|spidernest|74,73
+Dor'danil Barrow Dens|barrow|74,73
 @azshara|Azhara|Talrendis Camp|cove
 Legash Camp|jadesprings|55,20
 Temple of Arkkoranh|sunken|77,41
@@ -396,7 +396,7 @@ Ursolan's Ruin|roost|47,28
 Ruins of Eldarathe|searuins|37,53
 Timbermaw Hollow|furbolgden|39,34
 @durotar|Durothar|Razor Hills|canyons
-Valley of Trial|barrow|43,68
+Valley of Trial|warcamp|43,68
 Kolkar Crags|centaurcamp|48,79
 Sen'jin Hamlet|trollcamp|55,74
 Thunder Ridges|greattotem|41,25
@@ -415,7 +415,7 @@ The Charred Vales|roost|32,66
 Stonetalon Summit|elflodge|37,12
 The Grimtotem Post|greattotem|75,87
 Malaka'jinn|trollcamp|73,93
-Boulderslide Ravines|digsite|62,90
+Boulderslide Ravines|koboldcamp|62,90
 Sishir Canyons|spidernest|54,74
 Camp Aparache|taurencamp|79,91
 Cragpool Mere|waterfall|64,43
@@ -427,9 +427,9 @@ Thunder Axe Hold|orchold|55,28
 Mannoroc Covens|felcircle|52,80
 The Sargeron|corruptwell|74,21
 Magram Hamlet|centaurcamp|70,74
-Gelkis Hamlet|barrow|38,87
-Valley of Spear|arena|35,56
-Kolkar Hamlet|warcamp|73,48
+Gelkis Hamlet|centaurcamp|38,87
+Valley of Spear|centaurcamp|35,56
+Kolkar Hamlet|centaurcamp|73,48
 Ethel Rethorr|searuins|39,30
 Shadowprey Hamlet|jetty|24,70
 Shadowbreak Ravines|demonportal|78,78
@@ -445,15 +445,15 @@ Dreadmist Peaks|shadowhold|48,19
 Northwatch Fort|seafort|61,54
 The Forgotten Pool|waterhole|45,23
 The Lushwater Oasis|wailingcave|47,38
-The Stagnant Oases|tarpit|55,43
+The Stagnant Oases|waterhole|55,43
 Field of the Giants|beastbones|46,71
 The Merchants' Coast|wreck|63,45
 Ratchett|jetty|62,38
 The Raptor Grounds|raptornest|57,53
 Bramble Scar|brambleden|51,56
-Thorn Hills|barrow|57,28
-Agama'gorr|centaurcamp|43,47
-Blackthorn Ridges|bonepit|42,79
+Thorn Hills|brambleden|57,28
+Agama'gorr|brambleden|43,47
+Blackthorn Ridges|brambleden|42,79
 Honour's Stand|sentineltower|38,29
 The Mor'shan Ramparts|warcamp|48,8
 Grol'dom Farmstead|farmstead|55.5,19
@@ -462,7 +462,7 @@ Razorfen Down|thornmaw|49,94
 @mulgore|Mullgore|Bloodhoof Hamlet|plains
 Red Cloud Mesas|taurencamp|45,76
 The Ravaged Caravans|caravan|53,48
-The Red Rocks|kodograve|59,22
+The Red Rocks|greattotem|59,22
 The Venture Company Mine|minehead|61,48
 Winterhoof Well|taurenwell|54,66
 Thunderhorn Well|taurenwell|44.5,46
@@ -501,7 +501,7 @@ Ruins of Isildian|ruins|60,67
 Dire Mawl Gate|greatruin|59.5,45
 Ruins of Ravenwinds|searuins|40,12
 Dream Boughs|dreamgate|51,11
-Woodpaw Hills|tower|72,54
+Woodpaw Hills|gnollcamp|72,54
 @thousandneedles|The Thousand Needles|Freewinds Post|canyons
 Darkcloud Pinnacles|greattotem|35,36
 Windbreak Canyons|hive|62,55
@@ -509,28 +509,28 @@ The Shimmering Flat|racetrack|78,70
 Camp E'thokk|centaurcamp|18,22
 Splithoof Crags|barrow|46,41
 Highperches|roost|12,35
-The Screeching Canyons|crystals|28,49
+The Screeching Canyons|roost|28,49
 The Great Lifts|greatlift|32,23
 Tahonda Ruin|kodograve|70,86
 Whitereach Camp|huntcamp|22,33
-Roguefeather Dens|spidernest|37,45
+Roguefeather Dens|roost|37,45
 @tanaris|Tannaris|Gadgetzahn|desert
 Noonshade Ruin|ruins|60,25
 The Broken Pillars|stones|53,46
 The Cavern of Time|hourglass|64,50
 Southbreak Shores|treasure|63,59
-The Abyssal Sand|statue|46,43
+The Abyssal Sand|beastbones|46,43
 Steamwheedle Docks|jetty|67,22
 Zul'Farak Gate|trollaltar|38,20
 Sandsorrow Watchtower|banditcamp|40,28
-Thistleshrub Vale|shrooms|31,64
+Thistleshrub Vale|-|31,64
 The Gaping Chasms|scarabgate|55,69
 The Noxious Lairs|hive|35,46
 Dunemaul Camp|ogrecamp|42,57
 Eastmoon Ruin|ruins|47,65
-Waterspring Fields|caravan|60,38
+Waterspring Fields|waterhole|60,38
 Valley of the Watcher|watchers|37,78
-Southmoon Ruin|idolhead|40,72
+Southmoon Ruin|ruins|40,72
 Lost Rigger Bay|piratelanding|72,46
 @ungoro|Un'Gora Crater|Marshal's Refuges|crater
 Fire Plume Ridges|fireplume|50,48
@@ -539,18 +539,18 @@ Terror Runs|dinonest|37,70
 The Slithering Scars|hive|50,78
 Golakka Springs|hotsprings|31,48
 The Marshland|shrooms|69,62
-Ironstone Plateaus|scarabgate|73,36
+Ironstone Plateaus|overlook|73,36
 The Eastern Pylon|pylon|77,50
 The Western Pylon|pylon|24,57
 @silithus|Sillithus|Cenarion Hall|desert
 The Scarab Walls|scarabgate|30,92
 Southwind Hamlet|ruins|62,51
 Hive'Ashii|hive|46,24
-Hive'Zorra|barrow|27,56
-Hive'Regall|bonepit|56,76
+Hive'Zorra|hive|27,56
+Hive'Regall|hive|56,76
 The Crystal Vales|crystals|24,17
 Staghelm's Point|sentineltower|69,24
 Twilight Base Camp|twilightcamp|28,33
 Bronzebeard's Camp|digsite|41,88
 Bones of Grakkarondh|beastbones|50,59
-Ortell's Hideaway|hourglass|33,76
+Ortell's Hideaway|twilightcamp|33,76
