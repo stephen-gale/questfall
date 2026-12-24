@@ -1087,8 +1087,7 @@ const leaves = (s: State): SetTier | null => s.level >= EPIC.from ? stepOf(s.rif
 /** Its guardian down: what he leaves (RIFT_LOOT), and the portal home. */
 function endRift(s: State, body: Enemy, ev: GameEvent[]) {
   const r = s.rift!, set = leaves(s);
-  if (!set) intoBody(s, body, rollDrop(s, 1, false, 0), ev); // (below 60: an epic; Tier 0's places leave its pieces too)
-  if (set !== null) { setPiece(s, body, set, ev); giveToken(s, body, set, ev); }
+  if (set !== null) { setPiece(s, body, set, ev); giveToken(s, body, set, ev); } else intoBody(s, body, rollDrop(s, 1, false, 0), ev); // (no set there: an epic)
   r.home = spotBy(s, 1.2);
   const been = s.recent.rifts ??= [];
   if (!been.includes(r.id)) been.push(r.id);
@@ -2536,7 +2535,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
       if (s.rift?.on) endRift(s, e, ev);
     } else if (isBoss(e.type) && e.camp > 0) { // (a raid's, in his room)
       bossFell(s, e, ev);
-      if (s.rift?.on) { const set = leaves(s); intoBody(s, e, set ? loneEpic(s, set) : rollDrop(s, 1, false, 0.999), ev); }
+      if (s.rift?.on) { const set = leaves(s); intoBody(s, e, set !== null ? loneEpic(s, set) : rollDrop(s, 1, false, 0.999), ev); }
     }
     return;
   }

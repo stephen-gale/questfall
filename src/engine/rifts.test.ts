@@ -201,7 +201,7 @@ describe('the dungeons and raids', () => {
     }
     // (Below 60 an epic of no set, every time; at 60 the piece and the token, no more.)
     const low = sets(() => dungeon(atStone(), 'ragefire').state, 5); expect(low.filter(isSetPiece)).toEqual([]); expect(low.filter(i => i.rarity === 'epic').length).toBe(5);
-    expect(sets(() => dungeon(atStone(), 'moltencore').state, 3).filter(i => i.rarity === 'epic' && !isSetPiece(i))).toEqual([]);
+    for (const id of ['crypt', 'crypt+', 'moltencore']) expect(sets(() => dungeon(atStone(), id).state, 3, s => { for (const c of s.camps) c.status = 'cleared'; }).filter(i => i.rarity === 'epic' && !isSetPiece(i))).toEqual([]);
     const done = clearRift(enter(atStone(), 'crypt+').state); expect(done.ev.filter(e => e.type === 'token')).toMatchObject([{ set: 1, n: 1 }]); expect(done.s.recent.tokens).toEqual({ 1: 1 });
     expect(clearRift(dungeon(atStone(), 'ragefire').state).s.recent.tokens).toBeUndefined();
   }, 60000);
