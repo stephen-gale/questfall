@@ -12,7 +12,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
 import { MAX_LEVEL, campLevel, abilityFigure, withRank, rankGain, con, type QuestDef, CLASS_TALENTS, TREE_NAMES, addFx, canLearn, defence, talentFx, mods, pointsAt, DIFFICULTY, NORMAL, mobBase, spent, tierOpen, xpToNext } from './engine/talents';
 import { BONUSES, setCount } from './engine/sets';
-import { ARMOUR_KINDS, pieceKey, type ItemKind, STRENGTH_SLOTS, strengthOf, strengthSlot, type StrengthSlot, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
+import { ARMOUR_KINDS, pieceKey, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
 import { raresUp, baseOf, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, riftAt, riftOpen, stoneAt, dungeonOpen, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
@@ -24,13 +24,13 @@ import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/st
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS } from './engine/guardians';
-import { ARCANITE, RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, SWIFT_LEVEL, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, SWIFT_LEVEL, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
 import { FOR_SALE, MOUNT_IDS, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
 import { mountIcon } from './ui/mounts';
-import { canStrengthen, strengthCost, strengthen, addCompanion, addMount, buyMount, buyRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
+import { addCompanion, addMount, buyMount, buyRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -59,7 +59,6 @@ import { CITY_NAME, GIVER_SPOTS } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
 import { checkToken, getToken, setToken } from './ui/github';
 import { RUN_VERSION, loadRun, saveRun, staleRun, type RunSave } from './ui/runSave';
-import { arcanite } from './ui/sharedPool';
 import { accountLine, heroLine, hhmm, parseStats, purse } from './ui/dashboard';
 import { CharStage, RACE_SCENE } from './ui/charStage';
 import { activeId, characters, changeRace, deleteCharacter, dropTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter } from './ui/roster';
@@ -184,8 +183,6 @@ const CLOSE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 4.
  *  Buy row all show it (Steve, 2026-12-18). */
 // The target portrait's dragon frames (an elite's gold, a rare's silver), from public/ by their hashed addresses.
 for (const k of ['elite', 'rare']) document.documentElement.style.setProperty(`--dragon-${k}`, `url(${new URL(asset(`frames/${k}.webp`), location.href).href})`); // (whole: a var() url is read against the stylesheet)
-/** Arcanite: how many, and a bar of it (named, unless there's no room). */
-const arcs = (n: number, named = true) => `<span class="arcs"><b>${n}</b><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 23 13 4l15 3 1 7-9 14-15 1z" fill="#4a2412"/><path d="m24 9 4-2 1 7-9 14-1-6z" fill="#8a4a20"/><path d="m3 23 16-1 1 6-15 1z" fill="#6e3818"/><path d="M13 4 28 7l-9 15-16 1z" fill="#e0a64e"/><path d="M13 4 28 7l-1 1.5-13-2.5L4 22.5 3 23z" fill="#ffe7a0"/><path d="M10 19c-3-4 1-10 6-9s4 7 0 7-3-4 0-4" fill="none" stroke="#6a2f12" stroke-width="1.8" stroke-linecap="round"/></svg>${named ? 'Arcanite' : ''}</span>`;
 const bagImg = (tier: number) => `<img src="${asset(`bags/bag${Math.max(0, Math.min(BAG.bags.length, tier))}.webp`)}" alt="" draggable="false">`;
 const HEARTH_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hs" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#c9d2dc"/><stop offset=".6" stop-color="#7d8b9a"/><stop offset="1" stop-color="#3c4652"/></radialGradient><radialGradient id="hg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#d8f0ff"/><stop offset=".5" stop-color="#5fb0ff"/><stop offset="1" stop-color="#1e5fbf" stop-opacity="0"/></radialGradient></defs>`
   + `<path d="M32 6C46 6 56 16 57 31 58 47 47 58 32 58 17 58 6 47 7 31 8 16 18 6 32 6Z" fill="url(#hs)" stroke="#1b2028" stroke-width="3"/>`
@@ -570,13 +567,6 @@ async function start() {
     learnQueue.push(setCard(it));
     if (!learnOpen && !learnSoon) { learnSoon = true; setTimeout(() => { learnSoon = false; showLearned(); }, 1200); } // (once its name's floated up, or the loading screen's gone)
   };
-  /** The card that explains Arcanite (Steve 2026-12-24): once per character, with the first found. */
-  const arcaniteCardDue = () => {
-    if (profile.hints?.includes('arcanite') || learnQueue.some(c => c.name === 'Arcanite')) return;
-    learnQueue.push({ icon: '', name: 'Arcanite', kind: 'Strengthen your gear', building: townOf(state).pieces.find(q => q.kind.startsWith('t_blacksmith_')), seen: () => { profile.hints = [...profile.hints ?? [], 'arcanite']; },
-      line: `Quests and rare elites out in the zones give Arcanite, shared by all your characters. The <b>Blacksmith</b> in ${esc(CITY_NAME)} uses it to strengthen your gear slots. A slot stays strengthened whatever you wear in it.` });
-    if (!learnOpen && !learnSoon) { learnSoon = true; setTimeout(() => { learnSoon = false; showLearned(); }, 2500); }
-  };
   let learnOpen = false, learnSoon = false;
   const learnEl = $('learned');
   /** Pause and show the next thing learned; × or OK carries on (or shows the next). */
@@ -734,7 +724,7 @@ async function start() {
     return true;
   };
   /** The tavern glows till it's been used once, the blacksmith from the first set look collected till it's been used with one (Steve 2026-12-23); kept with the character. */
-  const usedBuilding = (id: 'wardrobe' | 'tavern' | 'strengthen') => { if (!profile.hints?.includes(id)) { profile.hints = [...profile.hints ?? [], id]; saveProfile(profile); } };
+  const usedBuilding = (id: 'wardrobe' | 'tavern') => { if (!profile.hints?.includes(id)) { profile.hints = [...profile.hints ?? [], id]; saveProfile(profile); } };
   // What a building does when it's used (tapped, or the big button pressed beside it).
   const useTrainer = () => {
     // (Sent here by Goldenshire's Marshal: the quest handed in first, then the trainer's screen.)
@@ -743,7 +733,7 @@ async function start() {
     else if (tq >= 0) { openQuest(tq, true); return; }
     paused = true; sfx.talk(); inRun = true; trainerScreen();
   };
-  const useSmithy = () => { paused = true; sfx.talk(); if (profile.level >= ARCANITE.level) strengthScreen(); else wardrobeScreen(); };
+  const useSmithy = () => { if (profile.looks?.length) usedBuilding('wardrobe'); paused = true; sfx.talk(); wardrobeScreen(); };
   const useMarket = () => { if (state.bounty) pendingVisit = 'market'; paused = true; sfx.talk(); shopScreen(); };
   /** The big button pressed out of a fight beside a building, the board or the flight master (Steve 2026-12-21): the
    *  nearest one used, as tapping it would be, instead of a Charge. */
@@ -1220,7 +1210,7 @@ async function start() {
     fitCamps(state); // (camps from an older layout started afresh)
     state.looks = [...(profile.looks ?? [])]; state.talents = { ...profile.talents }; state.rageAbility = profile.rageAbility ?? state.rageAbility;
     state.cls = profile.cls; state.trained = [...(profile.trained ?? [])]; state.ranks = { ...profile.ranks }; state.rides = mounted(profile); state.mount = profile.mount; state.pets = [...(profile.pets ?? [])]; state.mounts = [...(profile.mounts ?? [])]; state.player.shotT ??= 0; state.difficulty = profile.difficulty ?? state.difficulty; // (changed in Settings on the home screen, after Change character)
-    state.skills = [...(profile.skills ?? [])]; state.kit = kitOf(profile.worn, profile.cls, profile.level, state.skills, profile.strength); if (!stylesOf(state.kit, state.level, state.skills).includes(state.style)) state.style = 'shield';
+    state.skills = [...(profile.skills ?? [])]; state.kit = kitOf(profile.worn, profile.cls, profile.level, state.skills); if (!stylesOf(state.kit, state.level, state.skills).includes(state.style)) state.style = 'shield';
     state.gear = gearFxOf(state.kit, state.style); state.fx = addFx(talentFx(state.talents, profile.cls), state.gear);
     const max = mods(state).maxHp; state.player.maxHp = max; state.player.hp = Math.min(max, state.player.hp);
     prev = state; view.reset(state); view.dress(shownWorn(profile), state.style);
@@ -1380,7 +1370,7 @@ async function start() {
   /** Gear changed mid-run: the run picks it up straight away. */
   const applyGear = (live = charFrom === 'pause') => {
     if (!live) return;
-    state.kit = kitOf(profile.worn, profile.cls, profile.level, profile.skills ?? [], profile.strength);
+    state.kit = kitOf(profile.worn, profile.cls, profile.level, profile.skills ?? []);
     if (!stylesOf(state.kit, state.level).includes(state.style)) state.style = 'shield';
     state.gear = gearFxOf(state.kit, state.style);
     view.dress(shownWorn(profile), state.style);
@@ -1408,8 +1398,7 @@ async function start() {
     // Gear's attributes, from what's worn (armour, and the weapons of the style in use).
     const tot: Record<Stat, number> = { str: 0, sta: 0, agi: 0, spi: 0, int: 0 };
     const counted = [...ARMOUR_SLOTS, ...STYLE_USES[profile.cls][style]];
-    for (const sl of counted) { const it = profile.worn[sl]; if (it && usable(profile.cls, it)) for (const [k, v] of Object.entries(it.stats)) tot[k as Stat] += v as number * strengthOf(profile.strength, sl); }
-    for (const k of Object.keys(tot) as Stat[]) tot[k] = Math.round(tot[k]);
+    for (const sl of counted) { const it = profile.worn[sl]; if (it && usable(profile.cls, it)) for (const [k, v] of Object.entries(it.stats)) tot[k as Stat] += v as number; }
     const slot = (sl: GearSlot, size = 60) => { const it = profile.worn[sl]; return `<button class="slot${it && profile.fresh?.includes(it.id) ? ' dot' : ''}" ${it ? `data-worn="${sl}"` : 'disabled'} aria-label="${SLOT_NAMES[sl]}">${it ? itemIcon(it, size) : slotIcon(sl, size, isCaster(profile.cls))}</button>`; };
     // Armour against a mob of your own level, as the share of a hit it takes off.
     const armourCut = Math.round((1 - defence(s, s.level) * m.taken) * 100);
@@ -1617,8 +1606,6 @@ async function start() {
   const closeTip = () => { overlay.querySelectorAll('.tip, .tipcover').forEach(n => n.remove()); overlay.querySelectorAll('.sel').forEach(n => n.classList.remove('sel')); };
   const WEAPON_NAMES: Record<string, string> = { sword: 'Sword', axe: 'Axe', mace: 'Mace', spear: 'Polearm', bow: 'Bow', crossbow: 'Crossbow', staff: 'Staff', wand: 'Wand' };
   const ARMOUR_NAMES = { plate: 'Plate', leather: 'Leather', cloth: 'Cloth', mail: 'Mail' } as const;
-  /** How much more of its attributes a strengthened slot gives (`more`: steps on). */
-  const morePct = (sl: StrengthSlot, more = 0) => `+${Math.round(ARCANITE.step * 100 * ((profile.strength?.[sl] ?? 0) + more))}%`;
   /** What an item is: "Leather Helm", "One-handed Axe", "Ranged Crossbow". */
   const kindLine = (it: Item) => { const a = armourType(it); return a ? `${ARMOUR_NAMES[a]} ${KIND_NAMES[it.kind]}` : `${KIND_NAMES[it.kind]}${it.weapon ? ` ${WEAPON_NAMES[it.weapon]}` : ''}`; };
   /** The other class's: in red, whose it is. */
@@ -1636,7 +1623,7 @@ async function start() {
     : `<div class="itemcard ${it.rarity ?? 'green'}">${itemIcon(it, 56)}<div>${green(it)}<span>${kindLine(it)} · item level ${it.level}</span>${notMine(it)}${baseLine(it) ? `<span class="base">${baseLine(it)}</span>` : ''}<span>${statLine(it)}</span>${setLines(it)}${price ? `<span class="sellp">Sell price ${money(sellPrice(it))}</span>` : ''}</div></div>`;
   const wornTip = (el: HTMLElement, sl: GearSlot) => {
     const it = profile.worn[sl];
-    if (it) tip(el, `<small class="hint">Equipped · ${SLOT_NAMES[sl]}</small>${itemCard(it)}${strengthOf(profile.strength, sl) > 1 ? `<small class="strline">Strengthened: ${morePct(strengthSlot(sl))} attributes</small>` : ''}`);
+    if (it) tip(el, `<small class="hint">Equipped · ${SLOT_NAMES[sl]}</small>${itemCard(it)}`);
   };
   /** How a bag item changes your stats against one worn item (or none). */
   const diffLines = (it: Item, cur: Item | null | undefined) => {
@@ -1746,7 +1733,7 @@ async function start() {
     const ready = bountiesReady(state), offers = state.givers.some(g => g.status === 'offer');
     const row = (g: Giver) => { const q = questDef(state, g.quest); return `<div class="bounty"><h3>${zoneIcon(g.where)} ${esc(q.name)}</h3><p class="where">${esc(BIOME_LABEL[g.where])}</p><p class="held${g.status === 'done' ? '' : ' open'}">${g.status === 'done' ? 'Complete' : g.status === 'offer' ? askLine(q, g) : goalLine(q, g.have, g)}</p></div>`; };
     questCard.innerHTML = `<div class="card quest board"><button class="x" aria-label="Close">×</button><h2>Quests</h2>`
-      + state.givers.filter(g => g.status === 'offer' || g.status === 'taken' || g.status === 'done').map(row).join('') + (state.level >= ARCANITE.level && !state.givers.every(g => isErrand(g.quest)) ? `<p class="arcpay">Reward ${arcs(ARCANITE.quests)}</p>` : '') + (ready ? '<button class="ok take">Hand in</button>' : offers ? '<button class="ok take">Accept</button>' : '') + '</div>';
+      + state.givers.filter(g => g.status === 'offer' || g.status === 'taken' || g.status === 'done').map(row).join('') + (ready ? '<button class="ok take">Hand in</button>' : offers ? '<button class="ok take">Accept</button>' : '') + '</div>';
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     questCard.querySelector('.take')?.addEventListener('click', () => { pendingBoard = 'town'; closeQuest(); });
@@ -2071,39 +2058,17 @@ async function start() {
   /** Transmog at the blacksmith (Steve, 2026-12-15; class sets only, 2026-12-23): the look of every piece of your sets'
    *  armour you've picked up is kept for good (sold or not); show any of a slot's over what's worn there, or its own.
    *  A row a set, a column a slot. Changes show at once, on the doll and in the game. */
-  const smithTabs = (on: 'strength' | 'wardrobe') => profile.level < ARCANITE.level ? '' : `<div class="tabs shoptabs">${([['strength', 'Strengthen'], ['wardrobe', 'Wardrobe']] as const).map(([id, name]) => `<button class="${id === on ? 'on' : 'alt'}" data-smith="${id}">${name}</button>`).join('')}</div>`;
-  const wireSmithTabs = () => overlay.querySelectorAll<HTMLElement>('[data-smith]').forEach(el => el.addEventListener('click', () => { if (el.dataset.smith === 'strength') strengthScreen(true); else wardrobeScreen(true); }));
-  /** Strengthening at the blacksmith (Steve 2026-12-24, "Materials that strengthen your gear"): a row a gear slot, its steps
-   *  bought with Arcanite (ARCANITE), for good, whatever's worn there. */
-  const strengthScreen = (refresh = false) => {
-    statsBtn.classList.add('hidden');
-    const have = arcanite.have(), steps = ARCANITE.cost.length, style = state.style;
-    const shows = (sl: StrengthSlot): GearSlot => sl === 'weapons' ? CLASS_UI[profile.cls].uses[style][0] : sl;
-    show(`<h1>Blacksmith</h1>${smithTabs('strength')}<div class="purse">${arcs(have)}</div>
-      <div class="steps">${STRENGTH_SLOTS.map(sl => { const n = profile.strength?.[sl] ?? 0, cost = strengthCost(profile, sl), gs = shows(sl), it = profile.worn[gs];
-        return `<div class="buyrow"><span class="bi">${it ? itemIcon(it, 44) : slotIcon(gs, 44, isCaster(profile.cls))}</span><span class="bt"><b>${sl === 'weapons' ? 'Weapons' : SLOT_NAMES[sl]}</b><small>${n ? morePct(sl) : ''}${n && cost !== undefined ? ' → ' : ''}${cost !== undefined ? `<span class="plus">${morePct(sl, 1)}</span>` : ''} attributes</small><span class="pips" aria-label="${n} of ${steps}">${ARCANITE.cost.map((_, k) => `<i${k < n ? ' class="on"' : ''}></i>`).join('')}</span></span>${
-          cost === undefined ? '<em class="knownmark">Full</em>' : `<button data-strong="${sl}" aria-label="Strengthen for ${cost} Arcanite" ${have >= cost ? '' : 'disabled'}>${arcs(cost, false)}</button>`}</div>`; }).join('')}</div>
-      <button id="back" class="wide">Back</button>`, true, refresh);
-    wireSmithTabs();
-    overlay.querySelectorAll<HTMLElement>('[data-strong]').forEach(el => el.addEventListener('click', () => {
-      if (!strengthen(profile, el.dataset.strong as StrengthSlot)) return;
-      usedBuilding('strengthen'); applyGear(true); sfx.equip(); strengthScreen(true); setTimeout(keepRun, 0);
-    }));
-    $('back').addEventListener('click', () => { overlay.classList.remove('on', 'page'); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
-  };
   const wardrobeScreen = (refresh = false) => {
     statsBtn.classList.add('hidden');
-    if (profile.looks?.length) usedBuilding('wardrobe');
     const have = profile.looks?.length ?? 0;
     const pick = (sl: GearSlot, b: SetTier | 'own', it: Item | undefined) => { const on = !!it && !!profile.worn[sl]; // (as WoW, only over something worn)
       return `<button class="slot mogpick${on && (profile.mog?.[sl] ?? 'own') === b ? ' sel' : ''}" data-mog="${sl}" data-b="${b}" ${on ? '' : 'disabled'} aria-label="${it ? esc(it.name) : SLOT_NAMES[sl]}">${it ? itemIcon(it, 44) : slotIcon(sl, 44, isCaster(profile.cls))}</button>`; };
     const row = (name: string, cells: string[]) => `<div class="mogrow"><small>${name}</small><div>${cells.join('')}</div></div>`;
-    show(`<h1>${profile.level >= ARCANITE.level ? 'Blacksmith' : 'Wardrobe'}</h1>${smithTabs('wardrobe')}<small class="hint">${have ? "Show any set armour you've found over what you wear. Looks are yours for good, even once the piece is sold." : `Set armour you find can be shown over what you wear. It drops from level ${EPIC.from}.`}</small>
+    show(`<h1>Wardrobe</h1><small class="hint">${have ? "Show any set armour you've found over what you wear. Looks are yours for good, even once the piece is sold." : `Set armour you find can be shown over what you wear. It drops from level ${EPIC.from}.`}</small>
       <div class="figure"><canvas class="knight" id="doll3d"></canvas></div>${have ? `<small class="hint">Looks collected: ${have} / ${ARMOUR_SLOTS.length * SETS.length}</small>
       <div class="mog">${row('Your gear', ARMOUR_SLOTS.map(sl => pick(sl, 'own', profile.worn[sl])))}${SETS.map((s, t) => { const tier = t as SetTier;
         return ARMOUR_SLOTS.some(sl => hasLook(profile, sl, tier)) ? row(esc(s[profile.cls].name), ARMOUR_SLOTS.map(sl => pick(sl, tier, hasLook(profile, sl, tier) ? setLook(sl, tier) : undefined))) : ''; }).join('')}</div>` : ''}
       <button id="back" class="alt">Back</button>`, true, refresh);
-    wireSmithTabs();
     portrait = new Portrait($('doll3d') as HTMLCanvasElement, figureOf(profile.cls, raceOf(profile)), shownWorn(profile), state.style, profile.cls);
     overlay.querySelectorAll<HTMLElement>('[data-mog]').forEach(el => el.addEventListener('click', () => {
       const sl = el.dataset.mog as GearSlot, b = el.dataset.b!;
@@ -2640,7 +2605,6 @@ async function start() {
             if (e.type === 'furyReady' && tipsOn() && !profile.hints?.includes('fury')) showHint('fury', `Auto attacks fill the ring on the big button. When it’s full, the next ${FURY.blows} do ${1 + FURY.bonus}× damage.`);
             if (e.type === 'interrupted') broken.set(e.id, state.tick);
             if (e.type === 'coin') { profile.gold = (profile.gold ?? 0) + e.amount; saveProfile(profile); feed(money(e.amount)); }
-            if (e.type === 'arcanite') { arcanite.add(e.amount); saveProfile(profile); feed(arcs(e.amount)); arcaniteCardDue(); setTimeout(keepRun, 0); }
             if (e.type === 'pickup') feed(`<span class="${e.item.rarity ?? 'green'}">[${esc(e.item.name)}]</span>`);
             if (e.type === 'ability') { pressedUntil[e.id] = performance.now() + PRESS_SHOW_MS; abilityBtn[e.id]?.classList.remove('fresh', 'rankup'); } // (used before its glow has faded: it goes at once)
             if (e.type === 'hurt') { document.body.classList.remove('hurt'); void document.body.offsetWidth; document.body.classList.add('hurt'); }
@@ -2779,7 +2743,7 @@ async function start() {
     // to spend; Steve, 2026-12-18).
     // The tavern only till you've used it once; the blacksmith from your first set look till you've been to it (Steve 2026-12-23).
     placeBoard(); placeRift();
-    view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, (profile.looks?.length && !profile.hints?.includes('wardrobe')) || (!profile.hints?.includes('strengthen') && canStrengthen(profile)) ? smithy() : null, shopWorthIt() ? merchant() : null, profile.hints?.includes('tavern') ? null : tavern()])].filter(b => !!b));
+    view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, profile.looks?.length && !profile.hints?.includes('wardrobe') ? smithy() : null, shopWorthIt() ? merchant() : null, profile.hints?.includes('tavern') ? null : tavern()])].filter(b => !!b));
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.
