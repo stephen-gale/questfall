@@ -1068,17 +1068,20 @@ async function start() {
       + (raresFolded ? '' : names.map(n => `<span${fresh.includes(n) ? ' class="new"' : ''}>${esc(n)}</span>`).join(''));
   };
   raresEl.addEventListener('click', () => { raresFolded = !raresFolded; drawRares(); });
-  // Each zone's name hides its quests (−) to see more of the world, and brings them back (+); kept on this device. Too
+  // Tapping a zone's name hides its quests to see more of the world, and brings them back, as a new quest there does; kept on this device. Too
   // many to fit: the list scrolls, its cut edges fading out.
   const qList = $('qlist');
   const qFolds = new Set<ZoneKind>((() => { try { const v = JSON.parse(localStorage.getItem('laststand-quests-folded') ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })());
+  const keepFolds = () => localStorage.setItem('laststand-quests-folded', JSON.stringify([...qFolds]));
+  /** A quest taken in a zone folded away: opened again, so its objective is seen. */
+  const unfold = (z: ZoneKind) => { if (qFolds.delete(z)) { keepFolds(); questsKey = ''; } };
   qList.addEventListener('click', e => {
     const h = (e.target as HTMLElement).closest<HTMLElement>('[data-fold]');
     if (!h) return;
     const z = h.dataset.fold as ZoneKind, on = !qFolds.has(z);
     if (on) qFolds.add(z); else qFolds.delete(z);
-    localStorage.setItem('laststand-quests-folded', JSON.stringify([...qFolds]));
-    h.parentElement!.classList.toggle('folded', on); h.querySelector('i')!.textContent = on ? '+' : '−';
+    keepFolds();
+    h.parentElement!.classList.toggle('folded', on);
     qFade();
   });
   const qFade = () => {
@@ -2708,7 +2711,7 @@ async function start() {
             }
             // (All three handed in: the quests have moved on; the flight master knows where.)
             if (e.type === 'bountiesUp') showBanner('New quests', 'On the board');
-            if (e.type === 'bountiesTaken') showBanner('Quests taken');
+            if (e.type === 'bountiesTaken') { showBanner('Quests taken'); for (const g of state.givers) if (g.status === 'taken') unfold(g.where); }
             if (e.type === 'bountiesDone') { setTimeout(() => { { const er = state.givers.find(g => isErrand(g.quest)); showBanner('Quests complete', er ? goalLine(questDef(state, er.quest), 1, er) : 'New ones on the board'); } document.body.classList.remove('ding'); void document.body.offsetWidth; document.body.classList.add('ding'); }, 1800); }
             if (e.type === 'questsMoved' && !state.bounty) setTimeout(() => showBanner(`A letter for ${SETTLEMENT_NAME[e.to as WildKind] ?? BIOME_LABEL[e.to]}`, `${BIOME_LABEL[e.to]} · take it there for +${e.xp} XP`), 2200);
             if (e.type === 'crumb') { setTimeout(() => showBanner(`Letter delivered: ${e.name}`, `+${e.xp} XP · ${QUEST.bonus}× quest XP in ${BIOME_LABEL[e.to]}`), 2600); setTimeout(keepRun, 0); }
@@ -2716,7 +2719,7 @@ async function start() {
             if (e.type === 'flightPath') { showBanner(`${e.name} flight path discovered`); sfx.learn(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
             if (e.type === 'discover') { showBanner(`Discovered: ${e.name}`, `+${e.xp} XP`); sfx.learn(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
             if (e.type === 'explored') setTimeout(() => showBanner(`${BIOME_LABEL[e.zone]} explored`, 'Every place found'), 2200);
-            if (e.type === 'questAccept') { const q = questDef(state, e.id), g = state.givers[e.giver]; profile.recent = structuredClone(state.recent); saveProfile(profile); showBanner(q.name, `${askLine(q, g)} · ${BIOME_LABEL[aboutZone(g)]}`); setTimeout(keepRun, 0); }
+            if (e.type === 'questAccept') { const q = questDef(state, e.id), g = state.givers[e.giver]; unfold(g.where); profile.recent = structuredClone(state.recent); saveProfile(profile); showBanner(q.name, `${askLine(q, g)} · ${BIOME_LABEL[aboutZone(g)]}`); setTimeout(keepRun, 0); }
             if (e.type === 'questLogFull') showErr(`Your quest log is full (${QUEST.log})`);
             if (e.type === 'questAbandon') { showBanner('Quest abandoned', questDef(state, e.id).name); setTimeout(keepRun, 0); }
             if (e.type === 'questReady') { const q = questDef(state, e.id); showBanner(q.kind === 'boss' ? `${bossName(lastBoss)} slain!` : q.name, 'Objectives complete'); }

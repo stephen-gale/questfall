@@ -144,11 +144,12 @@ describe('the dungeons and raids', () => {
     expect(enter(atStone(), 'in').state.rift).toBeUndefined(); // (none to go on with)
   });
 
-  it('in a raid the arrow goes boss to boss, then to the last one\'s room (Steve 2026-12-24)', () => {
+  it('in a raid the arrow goes boss to boss while there\'s bar to fill, then to the last one, the rest left be if you like (Steve 2026-12-24)', () => {
     let s = enter(atStone()).state;
     const z = zone(s.worldSeed), last = guardianIn('moltencore'), side = z.camps.filter(c => c.boss && c.enemies[0] !== last), met = new Set<number>();
     const d = (p: { x: number; z: number }) => route(z, s.player.pos, [p])?.d ?? Infinity;
     expect(side.length).toBe(MAPS.moltencore.bosses!.length - 1);
+    { const f = structuredClone(s); f.rift!.fill = RIFT.need; expect(questWay(f)!.target).toEqual(bossRoom(z)); const g = run(f, 1).s; expect(g.boss).not.toBeNull(); expect(flat(questWay(g)!.target, bossRoom(z))).toBeLessThan(6); }
     for (let n = 0; n < side.length; n++) {
       const to = questWay(s)!.target, c = side.find(c => !met.has(c.id) && flat(c, to) < 0.01)!;
       expect(c, `${n}`).toBeTruthy(); met.add(c.id);
