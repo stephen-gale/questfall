@@ -61,13 +61,11 @@ export interface Profile {
   trainerCard?: boolean; // the card saying abilities are learnt at the class's trainer has been shown (level 2)
   talentCard?: boolean; // the card explaining talents has been shown (with the first talent point, at level 10)
   hints?: string[]; // buildings used once, so no longer glowing ('wardrobe': the blacksmith, with a set look to show; 'tavern')
-  stoneSeen?: number; // the newest thing at the Meeting Stone (stoneNewest) when last opened: it glows for a newer
+  stoneOpen?: number; // how much of the road was open when the Meeting Stone was last looked at: it glows for more
   questNudged?: boolean; // the reminder to take a quest has been shown (walking out of a settlement with none taken)
   setCard?: boolean; // the card explaining set bonuses and transmog has been shown (with the first piece of a class set)
   upgrade?: boolean; // an item better than what's worn has gone in the bag since the Character screen was last open (the dot)
   fresh?: number[]; // items put on by themselves (into an empty slot) since the Character screen was last open: a dot on each, and on the portrait
-  riftTier?: number; // how hard a Nether Rift they last picked, as they were numbered till 2026-12-24 (9 more)
-  riftPick?: number; // and since
   style?: Style; // the fighting style last used (a run starts in it if its weapons are still worn)
   name?: string; // the character's name (chosen when made; editable by the cog on the character select)
   recent?: Recent; // the zones flown to and quests taken lately, most recent first (quest offers lean away from them)

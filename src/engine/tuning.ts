@@ -1485,26 +1485,29 @@ export const VARIANTS: { kinds: EnemyType[]; lead?: EnemyType[] }[] = [
  *  each a blue by `blue` (Steve 2026-12-19: as a WoW boss, about two pieces), and `xp` × a quest's XP. */
 export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[], cache: 1, blue: 0.25, xp: 1, tries: 8, fresh: 30, board: 3, scale: 0, back: 3.2, reach: 4, drop: 3.2, lie: 2.3, more: { slay: 3, collect: 1.5 } as Record<string, number> }; // (fresh: zones tried for a quest on mobs neither on the board nor in the set before; more: a bounty's count times this, by kind, Steve 2026-12-20: Diablo's are kill 30-odd) // (cache: items out of the board per bounty handed in, green or (blue) blue (Steve 2026-12-20); board: bounties held or on the board at once; back: the board north of the street above the flight master; reach: how near to hand in; drop: how far east of it (and a metre in front) the item lands; lie: s it lies there, its light seen, before it can be picked up; scale: the mobs' base over your level, so Normal's are your level, heavies a level up (was 2: level 9 met red 12s, Steve 2026-12-20): mobBase)
 
-/** Nether Rifts (rifts.ts; Steve 2026-12-23: as Diablo 3's; 2026-12-24: each a dungeon), from `level`: a bar to fill by
- *  killing (`need`), the dungeon's boss coming out near you once it's full, and with him the rift is done. The bar: a whole
+/** Dungeons and raids (rifts.ts; Steve 2026-12-24), Tier 0.5's and on from `level`: a bar to fill by
+ *  killing (`need`), the dungeon's boss coming out near you once it's full, and with him it's done. The bar: a whole
  *  pack is worth `pack`, a rare elite `rare` (`rares` times as common in there), a beast that leaves you be `passive`.
  *  In a raid with several bosses each is worth `raid` of that, and each of its bosses, waiting in their rooms, `boss`: they've `side` of a guardian's health and blows, and its last `last` (they were made for the zones' quests, harder than the dungeons' bosses).
- *  Nothing killed in a rift comes back (`gone` s). You step into a portal within `step` m.
- *  There are `tiers` rift numbers, picked before going in. How hard (hardOf in rifts.ts: the late dungeons at 60 are 1 to 9, Rift 1 is 10): each tier's mobs have `hp` × the last's health and hit `hit` × as hard,
- *  up to tier `steep` (meant to be too much in Tier 0, the rares, and to be had in Tier 0.5), then the second of each a tier (10 to be had in the whole of that set, Steve 2026-12-23: 10 is where the next one is),
- *  and past `late` the third: a new set every ten (Steve 2026-12-23), 20 to be had in 10's, 30 in 20's and 40 in 30's;
- *  past `far` the fourth, as Outland's and Northrend's sets (50 to 110) make you stronger more slowly.
+ *  Nothing killed in there comes back (`gone` s). You step into a portal within `step` m.
+ *  How hard (Step.hard in rifts.ts): Tier 0.5's from `half`, `halfTo` harder by its last; then ten a set, up to `within` of them by its last place. Each step's mobs have `hp` × the last's health and hit `hit` × as hard,
+ *  up to `steep` (meant to be too much in Tier 0, the rares, and to be had in Tier 0.5), then the second of each a step (10 to be had in the whole of that set),
+ *  and past `late` the third: 20 to be had in Tier 1, 30 in Tier 2 and so on;
+ *  past `far` the fourth, as Outland's and Northrend's sets make you stronger more slowly.
  *  Where you step out: `clear` m off any camp, `town` off the settlement, the best of `tries` places for mobs within
  *  `reach` m of walking. The guardian comes out `near` m off you; the portal home has to be `away` m clear of you before it
- *  takes you. In the city the rift stands by the Wizard's Sanctum, `tap` m its reach. */
-export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, raid: 0.5, boss: 10, side: 0.6, last: 0.75, rares: 3, tiers: 110, hp: [1.25, 1.06, 1.025, 1.018] as const, hit: [1.4, 1.05, 1.01, 1.01] as const, steep: 5, late: 10, far: 40, gone: 1e9, tries: 10, reach: 100, clear: 13, town: 45, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5, beside: 5.5 };
-/** What a rift's guardian leaves, better the harder it was: always `drops` blues (another at each of these tiers), each an
- *  epic that stands alone `epic` of the time, `epicStep` likelier a tier; and a piece of a set you don't hold: Tier 1 from the
- *  first rift number in `from`, and the next set from each of the rest, `most` of the time (`lesser` from a raid's other bosses).
- *  The Meeting Stone's late dungeons leave Tier 0.5 at 60, `set` of the time in the first and `setStep` more each after, to `most`.
- *  The other dungeons leave a blue the first time, and `again` of the time after. `blue`: how much likelier a rift's other drops are blue,
- *  a tier; `coin`: how much more coin its mobs carry, a tier (these and the epics by `late` of a tier past RIFT.late). */
-export const RIFT_LOOT = { drops: [1, 4, 8], epic: 0.1, epicStep: 0.03, from: [1, 11, 21, 31, 41, 51, 61, 71, 81, 91, 101], set: 0.25, setStep: 0.05, most: 0.5, lesser: 0.1, again: 0.35, blue: 0.15, coin: 0.15, late: 0.4 };
+ *  takes you. `tap` m: the Meeting Stone's reach. */
+export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, raid: 0.5, boss: 10, side: 0.6, last: 0.75, rares: 3, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, tries: 10, reach: 100, clear: 13, town: 45, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
+/** The classes against a dungeon's or raid's bosses: how many times as hard each hits them (its pet and bleeds too), and is hit by them.
+ *  The boss's escort and helpers count as him. Each gates the next, and alone, Mage and Hunter fell twice as often as the rest while a Priest couldn't. */
+export const BOSS_CLASS: Partial<Record<import('./loot').ClassId, { dealt?: number; taken?: number }>> = { mage: { dealt: 1.5, taken: 0.65 }, archer: { dealt: 1.35, taken: 0.85 }, shaman: { dealt: 1.2, taken: 0.75 }, warlock: { dealt: 1.1, taken: 0.9 }, priest: { dealt: 0.8, taken: 1.4 } };
+/** What a dungeon's bosses leave (Steve 2026-12-24: "Dungeons 1-59, final boss drops an epic. Sub bosses drop a rare. Dungeons 60+, final boss
+ *  drops a token and set piece, sub bosses drop a non set epic"), always: the piece any of its set's, had already or not ("like in wow. Makes it
+ *  that much sweeter the right piece drops"), and Tier 0's places the same ("anything with a set piece should drop from the final boss. Other bosses a standalone
+ *  epic"). `price` tokens are a piece you
+ *  choose, at the Meeting Stone ("So always progressing"). `blue`: how much likelier the mobs' drops are blue, a step of `hard`; `coin`: how
+ *  much more coin they carry, a step (both by `late` of a step past RIFT.late). */
+export const RIFT_LOOT = { price: 5, blue: 0.15, coin: 0.15, late: 0.4 };
 
 /** At most this many enemies swing at you at once; the rest circle, waiting their turn. */
 export const ATTACKERS = 7;

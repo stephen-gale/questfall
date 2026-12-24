@@ -19,11 +19,11 @@ import type { HallStyle, ZoneMap } from './types';
 export { MAPS, type HallStyle, type ZoneId, type ZoneMap };
 /** A zone's map (none for the city). */
 export const mapOf = (k: ZoneKind): ZoneMap | undefined => (k === 'town' ? undefined : MAPS[k]);
-/** The zones that are Nether Rifts and nothing else (Steve 2026-12-24: "quests will always be zones and dungeons will always be
- *  rifts"): every dungeon and raid, got into from the city's Meeting Stone or its rift (LADDER in rifts.ts says which). */
+/** The zones that are dungeons or raids and nothing else (Steve 2026-12-24: "quests will always be zones and dungeons will always be
+ *  rifts"): every dungeon and raid, got into from the city's Meeting Stone (ROAD in rifts.ts). */
 export const isRift = (k: ZoneKind) => k !== 'town' && !!MAPS[k].dungeon;
 export const isRaid = (k: ZoneKind) => k !== 'town' && !!MAPS[k].raid;
-/** Whether a zone is one quests are given for: every one that isn't a rift. */
+/** Whether a zone is one quests are given for: every one that isn't a dungeon or raid. */
 export const hasQuests = (k: ZoneKind) => k !== 'town' && !isRift(k);
 /** Whose ground, scenery, light and mobs a zone has (many zones share a look: Westfall and Redridge Elwynn's). */
 export const lookOf = (k: ZoneKind): DungeonKind | 'town' => (k === 'town' ? 'town' : MAPS[k].look);

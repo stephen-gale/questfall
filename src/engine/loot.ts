@@ -319,10 +319,10 @@ const DROPS: Record<ClassId, [ItemKind, number][]> = {
 
 /** The class sets, thirteen a class, one piece of each kind it wears, item level 60, fixed stats (`budget` × a green's points,
  *  by set) and bonuses for wearing enough of one (sets.ts). WoW's Tier 0 is the set of levels 50 to 60 (Steve 2026-12-23):
- *  its pieces are the blues that drop from level `from` (rollItem). The rest are epics, only from Nether Rifts' guardians, a set
- *  every ten rifts: Tier 1 from Rift 1, 2 from 11, 2.5 from 21, 3 from 31, then Outland's (4 to 6) from 41 and Northrend's (7 to 10) from 71 to 110 (RIFT_LOOT); Tier 0.5 from the Meeting Stone's late dungeons at 60. A piece you hold (worn, in the bag
+ *  its pieces are the blues that drop from level `from` (rollItem). The rest are epics, only from the bosses at the Meeting Stone from level 60, a set
+ *  after a set along the road of dungeons and raids (ORDER in rifts.ts). A piece you hold (worn, in the bag
  *  or picked up this run) is out of the pool, so none drops twice. `bracket`: the class each counts as, above the greens'. */
-export const EPIC = { level: 60, from: 50, budget: [1.5, 2, 2.4, 2.9, 3.5, 4.2, 5, 5.9, 6.9, 8, 9.2, 10.5, 12], bracket: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18] };
+export const EPIC = { level: 60, from: 50, budget: [1.5, 2.2, 3.1, 4.2, 5.6, 7.3, 9.4, 12, 15, 18.7, 23.2, 28.8, 35.7], bracket: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18] };
 interface SetDef { name: string; pieces: Partial<Record<ItemKind, { name: string; weapon?: WeaponType }>> }
 /** A set: its armour's names (head, shoulders, chest, hands, legs, feet) and the rest of it. */
 const suit = (name: string, armour: [string, string, string, string, string, string], rest: SetDef['pieces']): SetDef =>
@@ -432,7 +432,7 @@ export const heldBracket = (it: Item) => { const p = pieceOf(it); return p ? EPI
 export const pieceKey = (kind: string, tier: SetTier) => `${kind}:t${tier}`;
 /** The pieces of a class's set still to find: those it doesn't hold (`have`: haveOf), nor better, less any in `skip`; and, with
  *  `looks` (every armour piece ever found), those never found, however good what you wear now (Steve 2026-12-24: "a reason to
- *  replay earlier rift levels - to collect missing set pieces"). */
+ *  replay earlier rift levels - to collect missing set pieces", rifts then). */
 export const epicsLeft = (cls: ClassId, have: Partial<Record<ItemKind, number>> = {}, skip: ItemKind[] = [], tier: SetTier = 2, looks?: string[]): ItemKind[] =>
   (Object.keys(SETS[tier][cls].pieces) as ItemKind[]).filter(k => ((have[k] ?? -1) < EPIC.bracket[tier] || (!!looks && ARMOUR_KINDS.includes(k) && !looks.includes(pieceKey(k, tier)))) && !skip.includes(k));
 /** A set piece as it's made now: one saved under its set's old name, or found when its set gave less, brought up. (For an hour

@@ -3,6 +3,7 @@
 import { ARMOUR_SLOTS, CLASSES, SETS, type ClassId, type SetTier } from '../engine/loot';
 import { COMPANION_IDS } from '../engine/companions';
 import { MOUNT_IDS } from '../engine/mounts';
+import { ROAD, stepOf } from '../engine/rifts';
 import { ZONE_RARES } from '../engine/rares';
 import { pointsOf } from './achievements';
 import { hasLook, type Profile } from './profile';
@@ -22,7 +23,7 @@ export const setsDone = (p: Profile): SetTier[] => TIERS.filter(t => ARMOUR_SLOT
 
 /** A character's line. */
 export const heroLine = ({ profile, stats }: Hero) => ({
-  points: pointsOf(stats.earned), sets: setsDone(profile).length, setsAll: SETS.length, rift: stats.bestRift ?? 0, played: stats.timePlayed,
+  points: pointsOf(stats.earned), sets: setsDone(profile).length, setsAll: SETS.length, dungeons: [(profile.recent?.rifts ?? []).filter(stepOf).length, ROAD.length] as [number, number], played: stats.timePlayed,
 });
 
 /** The account's: what's collected by anyone, once each. Time and rares are the account's own, so a deleted character's still count. */

@@ -32,13 +32,13 @@ export interface Stats {
   blues: number; // rare items picked up
   discovered?: number; // places discovered (once a visit each: explore.ts)
   explored?: Record<string, number>; // visits to each zone in which every place was found
-  bestRift?: number; // the hardest Nether Rift completed
+  bestRift?: number; // the hardest Nether Rift completed, when there were such (till 2026-12-24)
   rares?: Record<string, number>; // rare elites defeated, by name
-  rifts?: number; // Nether Rifts completed
+  rifts?: number; // Nether Rifts completed, then
   dungeons?: number; // dungeons of the Meeting Stone's completed
   rungs?: number; // which numbering of the rifts these are by (RUNGS)
-  cleanRift?: number; // the hardest completed without falling
-  riftZones?: Record<string, number>; cleanZones?: Record<string, number>; // the hardest completed in each dungeon, and without falling
+  cleanRift?: number; // the hardest completed without falling, then
+  riftZones?: Record<string, number>; cleanZones?: Record<string, number>; // the steps of the road (rifts.ts) beaten, and without falling: what's kept is that they're in it
   chests?: number; // treasure chests opened
   coin?: number; // copper from quests and bodies
   epics?: number; // epic items picked up
@@ -53,8 +53,8 @@ export interface Stats {
 }
 
 const KEY = 'laststand-stats';
-/** The rifts' numbering: 2 since 2026-12-24, when what was Rift 10 became Rift 1 (the first nine the Meeting Stone's dungeons now). */
-const RUNGS = 2;
+/** The rifts' numbering: 2 since 2026-12-24, when what was Rift 10 became Rift 1 (the first nine the Meeting Stone's dungeons now); 3 since later that day, when they went and what was counted as rifts joined the dungeons. */
+const RUNGS = 3;
 export const emptyStats = (): Stats => ({ timePlayed: 0, enemiesDefeated: 0, runs: 0, runsCompleted: 0, fastestRun: 0, deaths: 0, bossesSlain: 0, bestLevel: 1, mostKillsInRun: 0,
   longestRun: 0, parries: 0, overpowers: 0, charges: 0, crits: 0, damageDealt: 0, damageTaken: 0, kills: {}, itemsFound: 0,
   dodges: 0, campsCleared: 0, quests: 0, questZones: {}, zones: {}, blues: 0, earned: {}, rungs: RUNGS });
@@ -67,12 +67,12 @@ export function migrateStats<T extends Partial<Stats>>(s: T): T {
     const o = s[m];
     if (o && was in o) { o[now] = (o[now] ?? 0) + o[was]; delete o[was]; }
   }
-  if (s.rungs !== RUNGS) {
+  if ((s.rungs ?? 1) < 2) {
     const now = (n: number) => Math.max(0, n - 9);
     for (const k of ['bestRift', 'cleanRift'] as const) if (s[k]) s[k] = now(s[k]!);
     for (const m of ['riftZones', 'cleanZones'] as const) if (s[m]) s[m] = Object.fromEntries(Object.entries(s[m]!).map(([k, v]) => [k, now(v)]));
-    s.rungs = RUNGS;
   }
+  if (s.rungs !== RUNGS) { if (s.rifts) s.dungeons = (s.dungeons ?? 0) + s.rifts; s.rungs = RUNGS; } // (all dungeons now)
   const e = s.earned;
   if (e && `zonequests-${was}` in e) { e[`zonequests-${now}`] ??= e[`zonequests-${was}`]; delete e[`zonequests-${was}`]; }
   return s;
@@ -155,9 +155,8 @@ export function track(events: GameEvent[], s: State) {
       case 'charge': st.charges++; break;
       case 'bossDown': st.bossesSlain++; break;
       case 'riftClear':
-        if (e.tier) { st.rifts = (st.rifts ?? 0) + 1; st.bestRift = Math.max(st.bestRift ?? 0, e.tier); } else st.dungeons = (st.dungeons ?? 0) + 1; // (0: the Meeting Stone's)
-        for (const m of e.clean ? ['riftZones', 'cleanZones'] as const : ['riftZones'] as const) (st[m] ??= {})[e.zone] = Math.max(st[m]![e.zone] ?? 0, e.tier);
-        if (e.clean && e.tier) st.cleanRift = Math.max(st.cleanRift ?? 0, e.tier);
+        st.dungeons = (st.dungeons ?? 0) + 1; (st.riftZones ??= {})[e.id] = 1;
+        if (e.clean) { st.cleanZones ??= {}; st.cleanZones[e.id] = 1; st.cleanZones[e.zone] = 1; } // (its harder time counts for the place)
         break;
       case 'die': st.streak = 0; break;
       case 'chest': st.chests = (st.chests ?? 0) + 1; break;

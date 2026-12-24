@@ -9,6 +9,7 @@ import { isRival, RIVAL_TYPES } from '../engine/rivals';
 import { GUARDIANS, GUARDIAN_IDS, guardianIn } from '../engine/guardians';
 import { RIVAL, BAG, BOSSES, ENEMY_NAMES, VARIANTS, type EnemyType } from '../engine/tuning';
 import { ZONES, type ZoneKind } from '../engine/world';
+import { ROAD, stepOf } from '../engine/rifts';
 import { MAPS, WORLD_AT, hasQuests, isRift, mapOf } from '../engine/maps';
 import { FAR, type FarZone } from '../engine/maps/continents';
 import { BIOME_LABEL } from '../engine/names';
@@ -40,7 +41,7 @@ export const CATEGORIES: { id: CategoryId; name: string; icon: string }[] = [
   { id: 'quests', name: 'Quests', icon: 'waypoint' },
   { id: 'bosses', name: 'Bosses', icon: 'skull' },
   { id: 'rares', name: 'Rare Elites', icon: 'execute' },
-  { id: 'rifts', name: 'Dungeons and Rifts', icon: 'orb' },
+  { id: 'rifts', name: 'Dungeons and Raids', icon: 'orb' },
   { id: 'slayer', name: 'Slayer', icon: 'weapon' },
   { id: 'combat', name: 'Combat', icon: 'heroic' },
   { id: 'loot', name: 'Loot', icon: 'chest' },
@@ -175,7 +176,7 @@ function build(): Achievement[] {
   const helped = (p: Progress, z: ZoneKind) => !!p.stats.questZones[z];
   counts('quests', 'quests', [[1, 'Odd Jobs'], [10, '10 Quests'], [25, '25 Quests'], [50, '50 Quests'], [100, '100 Quests'], [250, '250 Quests'], [500, '500 Quests', 25], [1000, '1,000 Quests', 25], [2500, '2,500 Quests', 50]], n => n === 1 ? 'Hand in a quest' : `Hand in ${num(n)} quests`, p => p.stats.quests);
   counts('quests', 'boards', [[10, 'Clean Slate'], [100, 'Board of Honour', 25]], n => `Hand in all three of the board\u2019s quests together ${n} times`, p => p.stats.boards ?? 0);
-  // (Only where quests are given: the dungeons are rifts, Steve 2026-12-24.)
+  // (Only where quests are given: never the dungeons, Steve 2026-12-24.)
   const questing = ZONES.filter(hasQuests);
   for (const r of REGIONS) if (r.zones.some(hasQuests)) every('quests', `quests-in-${r.id}`, `Hero of ${r.of}`, `Hand in a quest for every ${r.each}`, r.zones.filter(hasQuests), label, helped, 25);
   every('quests', 'quests-zones', 'Known Everywhere', 'Hand in a quest for every zone', questing, label, helped, 50);
@@ -201,14 +202,12 @@ function build(): Achievement[] {
   every('rares', 'rares-all', 'The Rarest of Them All', 'Defeat every rare elite', named, n => n, beaten, 100, true);
   for (const z of ZONES) { const names = raresOf(z); if (names.length > 1) every('rares', `rares-${z}`, `Rares of ${label(z)}`, `Defeat every rare elite of ${label(z)}`, names, n => n, beaten, undefined, true); }
 
-  // Nether Rifts: how hard, how many, and without falling.
-  for (const n of [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110]) add('rifts', `rift${n}`, `Nether Rift ${n}`, n === 1 ? 'Complete a Nether Rift' : n === 110 ? 'Complete Nether Rift 110' : `Complete Nether Rift ${n} or harder`, n, p => p.stats.bestRift ?? 0, n < 30 ? 10 : n < 70 ? 25 : n < 110 ? 50 : 100);
-  counts('rifts', 'rifts', [[10, 'Riftwalker'], [50, 'Rift Raider'], [100, 'At Home in the Nether', 25], [500, 'Netherborn', 50]], n => `Complete ${n} Nether Rifts`, p => p.stats.rifts ?? 0);
-  counts('rifts', 'cleanrift', [[10, 'Sure Footing'], [30, 'Iron Nerve', 25], [60, 'Unbroken', 25], [100, 'Deathless', 50]], n => `Complete Nether Rift ${n} or harder without falling`, p => p.stats.cleanRift ?? 0);
-  // The Meeting Stone's dungeons, then every place of each region without falling. (Completing each is defeating its boss, counted
-  // there. Each has its own rift numbers, or none, `LADDER` in rifts.ts, so nothing asks for one at a given number: it's kept as
-  // 0 for the Meeting Stone's, hence `in`.)
-  counts('rifts', 'dungeons', [[1, 'Gather Your Party'], [10, 'Dungeon Delver'], [50, 'Dungeon Crawler'], [200, 'Set in Stone', 25]], n => n === 1 ? 'Complete a dungeon from the Meeting Stone' : `Complete ${n} dungeons from the Meeting Stone`, p => p.stats.dungeons ?? 0);
+  // Dungeons and raids: how far along the road, how many, then every place of each region without falling. (Completing each is
+  // defeating its boss, counted there.)
+  const passed = (p: Progress) => ROAD.filter(st => st.id in (p.stats.riftZones ?? {})).length;
+  for (const n of [10, 20, 30, 40, 50, 60, 70, 80]) if (n < ROAD.length) add('rifts', `road${n}`, `${n} Down the Road`, `Complete ${n} different dungeons and raids at the Meeting Stone`, n, passed, n < 30 ? 10 : n < 60 ? 25 : 50);
+  every('rifts', 'road-all', 'The End of the Road', 'Complete every dungeon and raid at the Meeting Stone, Tier 0.5 and all', ROAD.map(st => st.id), id => label(stepOf(id)!.zone) + (id.endsWith('+') ? ` (Tier ${TIER_NAMES[stepOf(id)!.set!]})` : ''), (p, id) => id in (p.stats.riftZones ?? {}), 100);
+  counts('rifts', 'dungeons', [[1, 'Gather Your Party'], [10, 'Dungeon Delver'], [50, 'Dungeon Crawler'], [200, 'Set in Stone', 25], [500, 'Part of the Furniture', 50]], n => n === 1 ? 'Complete a dungeon' : `Complete ${n} dungeons and raids`, p => p.stats.dungeons ?? 0);
   const unscathed = (p: Progress, z: ZoneKind) => z in (p.stats.cleanZones ?? {});
   for (const r of REGIONS) if (r.zones.some(isRift)) every('rifts', `cleanrifts-in-${r.id}`, `Unscathed in ${r.of}`, `Complete every ${r.each} without falling`, r.zones.filter(isRift), label, unscathed, 50);
   every('rifts', 'cleanrifts-all', 'Dungeon Master', 'Complete every dungeon and raid without falling', ZONES.filter(isRift), label, unscathed, 100);
@@ -224,8 +223,8 @@ function build(): Achievement[] {
   }
 
   // Combat (the total damage first: earned long before the crits and dodges, Steve 2026-12-21).
-  counts('combat', 'damage', [[100000, 'Heavy Hitter'], [1000000, 'Million'], [100000000, 'Hundred Million', 25], [1000000000, 'Billion', 50]], n => `Deal ${num(n)} damage`, p => p.stats.damageDealt);
-  counts('combat', 'bighit', [[100, 'That Hurt'], [1000, 'Four Figures'], [10000, 'Bone Breaker'], [40000, 'One Punch', 25]], n => `Deal ${num(n)} damage in one hit`, p => p.stats.bigHit ?? 0);
+  counts('combat', 'damage', [[100000, 'Heavy Hitter'], [1000000, 'Million'], [100000000, 'Hundred Million', 25], [1000000000, 'Billion', 50], [10000000000, 'Ten Billion', 50]], n => `Deal ${num(n)} damage`, p => p.stats.damageDealt);
+  counts('combat', 'bighit', [[100, 'That Hurt'], [1000, 'Four Figures'], [10000, 'Bone Breaker'], [40000, 'One Punch', 25], [150000, 'Overkill', 50]], n => `Deal ${num(n)} damage in one hit`, p => p.stats.bigHit ?? 0);
   counts('combat', 'atonce', [[5, 'Five at Once'], [10, 'Massacre'], [15, 'Clean Sweep', 25]], n => `Defeat ${n} enemies within two seconds`, p => p.stats.atOnce ?? 0);
   counts('combat', 'streak', [[250, 'Still Standing'], [1000, 'Hard to Kill', 25], [5000, 'Living Legend', 50]], n => `Defeat ${num(n)} enemies in a row without falling`, p => p.stats.bestStreak ?? 0);
   counts('combat', 'crits', [[100, 'Sharp Eye'], [1000, 'Deadly'], [25000, 'Surgical', 25]], n => `Land ${num(n)} critical hits`, p => p.stats.crits);
