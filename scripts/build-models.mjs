@@ -460,6 +460,18 @@ const MODELS = {
   centrifuge: { src: mob('centrifuge'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   crusher: { src: mob('crusher'), clips: ['Idle', 'Walk', 'Attack', 'Hit', 'Death'] },
   ruinsdweller: { src: mob('ruinsdweller'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] }, // (outdens.py)
+  // The Molten Core's and Blackwing Lair's (scripts/blender/corefolk.py; talonwing: dragonspawn.py).
+  flamewaker: { src: mob('flamewaker'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Spellcast_Shoot', 'Hit_A', 'Death_A'], tints: ['flamewaker-lucifron', 'flamewaker-gehennas', 'flamewaker-shazzrah', 'flamewaker-sulfuron', 'flamewaker-majordomo'] },
+  moltengiant: { src: mob('moltengiant'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['moltengiant-golemagg'] },
+  slaglord: { src: mob('slaglord'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['slaglord-gharr'] },
+  talonguard: { src: mob('talonguard'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  talonwing: { src: mob('talonwing'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  ragnarros: { src: mob('ragnaros'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  magmadarr: { src: mob('magmadar'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
+  chromaggos: { src: mob('chromaggus'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
+  vaelastrass: { src: mob('vaelastrasz'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  nefarion: { src: mob('nefarian'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  onyxea: { src: mob('onyxia'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   // The Earthen and the sea giants (scripts/blender/hulk.py; mobs/earthen and mobs/seagiant on the models branch).
   earthen: { src: mob('earthen'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   seagiant: { src: mob('seagiant'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },

@@ -173,6 +173,8 @@ const TONES: Partial<Record<ZoneKind, Tone>> = {
   oldhillsbrad: { ground: [1.12, 0.95, 0.8], gain: [1.03, 1.0, 0.94], sat: 0.85 }, blackmorass: { night: 0.4, bright: 1.25, gain: [0.99, 1.02, 0.94], sat: 0.72 },
   mechanar: { night: 0.5, bright: 1.1, gain: [1.0, 0.95, 1.06], sat: 0.7 }, botanica: { night: 0.4, bright: 1.1, gain: [1.0, 0.99, 1.02], sat: 0.8 }, arcatraz: { night: 0.65, bright: 1.1, gain: [1.08, 0.92, 1.04], sat: 0.72 },
   magisters: { night: 0.35, gain: [1.04, 1.0, 0.95], sat: 0.88 },
+  // The old world's raids: the Molten Core by its own lava, Blackwing Lair's red lamps in the dark, Onyxia's charred cave.
+  moltencore: { night: 0.7, bright: 1.15, gain: [1.03, 0.96, 0.92], sat: 0.72 }, blackwinglair: { night: 0.5, gain: [1.04, 0.98, 0.93], sat: 0.85 }, onyxiaslair: { night: 0.55, bright: 1.05, gain: [1.04, 0.98, 0.92], sat: 0.85 },
   // Northrend's dungeons: Utgarde's firelit stone and its cold crown, the Nexus's blue ice, the Oculus over the violet void, the nerubians' teal and green dark, the Drakkari's brown and green, the Hold's violet, Ulduar's steel (blue, then gold), Stratholme in the smoke, the Tournament's bright day, Icecrown's violet, grey and steel blue.
   utgardekeep: { night: 0.65, bright: 1.1, gain: [1.05, 0.99, 0.94], sat: 0.8 }, utgardepinnacle: { night: 0.4, bright: 1.05, gain: [1.0, 1.0, 1.03], sat: 0.8 },
   nexus: { night: 0.35, bright: 1.0, gain: [0.96, 0.99, 1.07], sat: 0.82 }, oculus: { night: 0.4, bright: 1.1, gain: [0.98, 0.98, 1.07], sat: 0.8 },

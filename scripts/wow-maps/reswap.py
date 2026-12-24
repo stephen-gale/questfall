@@ -6,7 +6,7 @@ HERE=os.path.dirname(os.path.abspath(__file__))+'/'
 sys.path.insert(0,HERE)
 from swap import swapped
 ID=eval(re.search(r'^ID=(dict\(.*\))$',open(HERE+'pack.py').read(),re.M).group(1))
-for name in ('data','northrend','outland'):
+for name in ('data','northrend','outland','raids'):
     f=HERE+'../../src/engine/maps/%s.ts'%name
     if not os.path.exists(f):continue
     L=open(f).read().split('\n');at=None

@@ -5,6 +5,7 @@ import { castName, casting, newGame, step, zoneQuests } from './sim';
 import { ENEMIES, TICK, bossIn, isBoss, type EnemyType } from './tuning';
 import { RARE_MOVES } from './rares';
 import { QUESTS } from './talents';
+import { MAPS } from './maps';
 import { placesOf } from './explore';
 import { zone } from './world';
 import type { Enemy, GameEvent, Input, State } from './types';
@@ -31,11 +32,14 @@ const which = (id: GuardianId, kind: string) => GUARDIANS[id].moves.findIndex(m 
 
 describe('the guardians', () => {
   it('one to a zone, each its zone\'s only boss quest, a boss with moves of his own', () => {
-    expect(new Set(GUARDIAN_IDS.map(g => GUARDIANS[g].zone)).size).toBe(GUARDIAN_IDS.length);
+    const chiefs = GUARDIAN_IDS.filter(g => !GUARDIANS[g].room);
+    expect(new Set(chiefs.map(g => GUARDIANS[g].zone)).size).toBe(chiefs.length);
     const s = newGame(1);
     for (const g of GUARDIAN_IDS) {
       expect(isBoss(g)).toBe(true); expect(ENEMIES[g].poise).toBe(true); expect(GUARDIANS[g].moves.length).toBeGreaterThan(1);
+      if (GUARDIANS[g].room) { expect(MAPS[GUARDIANS[g].zone].bosses!.map(b => b[0])).toContain(g); expect(QUESTS.filter(q => q.id === `guardian_${g}`)).toHaveLength(1); continue; } // (one of a raid's bosses, each with a quest of his own)
       expect(bossIn(GUARDIANS[g].zone, 'forest').boss).toBe(g);
+      if (MAPS[GUARDIANS[g].zone].bosses) continue;
       expect(zoneQuests(s, GUARDIANS[g].zone).filter(q => q.kind === 'boss').map(q => q.id)).toEqual([`guardian_${g}`]);
       expect(QUESTS.filter(q => q.in === GUARDIANS[g].zone)).toHaveLength(1);
     }

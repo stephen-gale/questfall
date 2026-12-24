@@ -1,4 +1,5 @@
 from paths import W,HERE,SET,TAB
+import paths
 """The dungeons, from our own plans of them (dungeons.txt, in % of the Atlas map) -> zones/<key>.json in the same shape as the outdoor ones."""
 from build2 import *
 from draw import *
@@ -14,8 +15,10 @@ def loadd():
         t=l.split(' ',2);D_=out[k]
         if t[0]=='f': # (another floor's map, moved on by so much)
             sh=mv0=tuple(map(float,t[2].split(',')));D_['floors']=[f for f in D_['floors'] if f[0]!=t[1]]+[(t[1],mv0)];continue
+        if t[0]=='last':D_['last']=t[1];continue
         if t[0]=='camp':D_['camp']=mv(t[1])
         elif t[0]=='boss':D_['boss']=mv(t[1])
+        elif t[0]=='b':D_.setdefault('bosses',[]).append((t[2],)+mv(t[1])) # (a raid's boss, in his own room)
         elif t[0]=='c':D_['cor'].append((float(t[1]),[mv(p) for p in t[2].split()]))
         elif t[0] in'lw':D_['lava' if t[0]=='l' else 'water'].append(mv(t[1]))
         else:
@@ -102,7 +105,19 @@ def builddun(k):
     for n,mk,x,y in M:
         if mk!='-':di=np.where(np.hypot(xx+.5-x,yy+.5-y)<MR[mk]/4+2.5,1e8+di,di)
     i=np.unravel_index(np.argmin(di),di.shape);lair=(int(i[1]),int(i[0]))
+    BS=[]
+    for n,x,y in d.get('bosses',[]): # (each on the nearest open ground, off the set pieces and the others)
+        q=np.where(c&(dl>=2),np.hypot(xx+.5-X(x),yy+.5-Y(y)),1e9)
+        for _,mk,mx,my in M:
+            if mk!='-':q=np.where(np.hypot(xx+.5-mx,yy+.5-my)<MR[mk]/4+2.5,1e8+q,q)
+        for o_ in BS:q=np.where(np.hypot(xx+.5-o_[1],yy+.5-o_[2])<4,1e8+q,q)
+        i=np.unravel_index(np.argmin(q),q.shape)
+        if q[i]>4:print(k,'boss moved',n,round(q[i],1))
+        BS.append((n,int(i[1]),int(i[0])))
+    if 'last' in d: # (a raid)
+        BS.append((d['last'],)+lair)
     PK=[];good=ok&~water&~keep&(np.hypot(xx+.5-lair[0],yy+.5-lair[1])>4)&~((abs(xx+.5-sx)<11)&(abs(yy+.5-sy)<9))
+    for _,x,y in BS:good&=np.hypot(xx+.5-x,yy+.5-y)>4
     dd=np.array([np.nan_to_num(wd[int(min(max(m[3],0),H-1)),int(min(max(m[2],0),W-1))],posinf=0) for m in M]);order=dd.argsort().argsort()/max(1,len(dd)-1)
     for i,r in enumerate(d['rooms']):
         if r['mob']=='-':continue
@@ -128,6 +143,7 @@ def builddun(k):
         CH=[(int(b_),int(a)) for a,b_ in far]
     g=np.full((H,W),'#');g[ok]='.';g[water]='~';g[lava&~ok]='l'
     o=dict(key=k,w=W,h=H,look=d['look'],hall=d['style'].lstrip('~'),dungeon=1,rows=[''.join(r_) for r_ in g],settle=[round(sx,1),round(sy,1)],marks=[dict(name=n,kind=mk,x=round(x,1),y=round(y,1)) for n,mk,x,y in M],exits=[],lair=lair,pockets=PK,chests=CH,open=int(ok.sum()),name=d['name'],sett=d['sett'],S=S,g0=[geom(d)[0],geom(d)[1]])
+    if BS:o['bosses']=BS
     json.dump(o,open(OUTD+k+'.json','w'),default=float);return o
 def floors(d,f):
     """Its floors' maps (W/dun/m_<map>.jpg, 150 across by 100 down) side by side as the plan has them, moved to start at 0,0."""
@@ -138,7 +154,7 @@ def floors(d,f):
     d['o']=(x0,y0);return im
 def annd(k):
     d=DUN[k];o=builddun(k);s=2.6
-    if SET:im=floors(d,512*s/100)
+    if paths.SET:im=floors(d,512*s/100)
     else:im=Image.open(W+'maps/dungeons/%s.png'%d['img']).convert('RGB').resize((int(512*s),int(512*s)),Image.LANCZOS)
     im=Image.blend(im,Image.new('RGB',im.size),.18);dr=ImageDraw.Draw(im,'RGBA')
     f=512*s/100;ox,oy=d.get('o',(0,0))

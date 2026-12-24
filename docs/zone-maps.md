@@ -174,3 +174,11 @@ never a maze, with no roads; the settlement is a camp of tents at the way in.
 | [The Forge of the Souls](zone-maps/d_forgeofsouls.jpg) | `forgeofsouls` | The Forge of Souls | 60 | The Frozen Halls | crypt | The Watchmen's Bend, The Animators' Rise, The Soul Grinder, Bronjahm's Isle, The Lost Ledge, The Devourer's Door |
 | [The Pits of Saron](zone-maps/d_pitofsaron.jpg) | `pitofsaron` | Pit of Saron | 60 | The Pit Mouth | snow | The Slavers' Gate, The Slave Diggings, The Ore Heaps, The Crystal Rise, Garfrost's Forge, Krick's Hollow, The Icicle Tunnel, The Scourgelord's Ledge |
 | [The Hall of Reflections](zone-maps/d_hallsofreflection.jpg) | `hallsofreflection` | Halls of Reflection | 60 | Frostmourne's Door | crypt | Frostmourne's Hall, The Frostsworn Hall, The Hall of Portraits, The Frosted Gate, The First Ice Wall, The Broken Ledge |
+
+### The old world's raids
+
+| Raid | Code | WoW's | Level | Camp at its way in | Landmarks |
+|---|---|---|---|---|---|
+| [The Moulten Core](zone-maps/d_moltencore.jpg) | `moltencore` | Molten Core | 60 | Lothoss's Rift | The Giants' Cavern, Gehennash's Post, Gharr's Hollow, Shazrah's Point, Magmadarr's Cavern, Golemmag's Hall, Executis's Chamber, Ragnarros's Lair |
+| [Blackwings' Lair](zone-maps/d_blackwinglair.jpg) | `blackwinglair` | Blackwing Lair | 60 | The Orb of Commands | The Hatching Hall, Vaelastrass's Chamber, The Halls of Strifes, The Technicians' Hall, The Crimson Laboratories, Chromaggos's Pen, Nefarion's Terrace |
+| [Onyxea's Lair](zone-maps/d_onyxiaslair.jpg) | `onyxiaslair` | Onyxia's Lair | 60 | The Wyrmbogg Mouth | The Warders' Tunnel, The Bone Hollow, The Broodmother's Nest |

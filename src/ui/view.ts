@@ -257,6 +257,12 @@ const lightOf = (seed: number): DungeonKind => { const z = zone(seed); return z.
 
 type Ways = { idle: string; run: string; hurt: string; stun: string; death: string; spawn?: string; walk?: string; runScale: number };
 const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType>, Ways> = {
+  flamewaker: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
+  flamepriest: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
+  moltengiant: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.65 },
+  slaglord: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.75 },
+  talonguard: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
+  talonwing: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
   shardling: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.8 },
   spectralfootman: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.95 },
   phantommage: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
@@ -2642,6 +2648,6 @@ export class View {
 const FURY_FIRE = 0xff7a1e;
 
 /** The kinds of mob the quests you have on here ask for (none while the Chieftain's up: he alone). */
-export const questWanted = (s: State): string[] => s.boss === null ? s.givers.filter(g => g.status === 'taken' && g.where === zone(s.worldSeed).kind).flatMap(g => { const q = QUESTS.find(o => o.id === g.quest); return q && killQuest(q) ? q.from : []; }) : []; // (only quests whose mobs you kill or loot: not the camp mobs by a gather or use quest's things, Steve 2026-12-18)
+export const questWanted = (s: State): string[] => s.boss === null ? s.givers.filter(g => g.status === 'taken' && g.where === zone(s.worldSeed).kind).flatMap(g => { const q = QUESTS.find(o => o.id === g.quest); return q && (killQuest(q) || q.kind === 'boss') ? q.from : []; }) : []; // (only quests whose mobs you kill or loot: not the camp mobs by a gather or use quest's things, Steve 2026-12-18)
 /** A mob you need to defeat for a quest: marked with the quest sword by its health bar and on its target portrait. */
 export const questMob = (s: State, e: Enemy, wanted = questWanted(s)) => wanted.includes(e.type) || e.id === s.boss || !!e.named; // (a Wanted quest's outlaw: there only while it's on)

@@ -30,7 +30,8 @@ export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fo
   | 'crystalbark' | 'perobas' | 'thelzan' | 'ursoc' | 'drakuru' | 'krush' | 'timelost' | 'blackknight' | 'vyragosa' | 'archavon' // (Northrend's)
   | 'felreaver' | 'boglash' | 'terokk' | 'durn' | 'grulloc' | 'dimensius' | 'doomwalker' // (Outland's)
   | 'vazruden' | 'kelidan' | 'kargath' | 'quagmirran' | 'blackstalker' | 'kalithresh' | 'shaffar' | 'maladaar' | 'ikiss' | 'murmur' | 'epochhunter' | 'aeonus' | 'pathaleon' | 'warpsplinter' | 'skyriss' | 'kaelthas' // (Outland's dungeons')
-  | 'ingvar' | 'ymiron' | 'keristrasza' | 'eregos' | 'anubarak' | 'volazj' | 'tharonja' | 'cyanigosa' | 'galdarah' | 'sjonnir' | 'loken' | 'malganis' | 'trialknight' | 'devourer' | 'tyrannus' | 'marwyn'; // (Northrend's dungeons')
+  | 'ingvar' | 'ymiron' | 'keristrasza' | 'eregos' | 'anubarak' | 'volazj' | 'tharonja' | 'cyanigosa' | 'galdarah' | 'sjonnir' | 'loken' | 'malganis' | 'trialknight' | 'devourer' | 'tyrannus' | 'marwyn' // (Northrend's dungeons')
+  | 'lucifronn' | 'magmadarr' | 'gehennash' | 'gharr' | 'geddonn' | 'shazrah' | 'sulfuronn' | 'golemmag' | 'executis' | 'ragnarros' | 'razorgorr' | 'vaelastrass' | 'lashlayar' | 'firemawe' | 'ebonrocc' | 'flamegorr' | 'chromaggos' | 'nefarion' | 'onyxea'; // (the raids of the old world, each raid's bosses in their order, its last the last)
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -39,6 +40,8 @@ export interface Guardian {
   escort: EnemyType;
   def: Pick<EnemyDef, 'hp' | 'damage' | 'radius' | 'reach' | 'windup'> & Partial<EnemyDef>;
   moves: GuardianMove[];
+  /** One of a raid's lesser bosses: he waits in his own room (`ZoneMap.bosses`), and the raid's last is its guardian. */
+  room?: true;
   /** How he stands, where his weapon asks for other than his kind's way (a clip). */
   idle?: string;
 }
@@ -681,6 +684,106 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Well of Corruption', look: 'venom', every: 13, time: 2, radius: 6, hit: 1.2 },
     { kind: 'bolt', name: 'Shared Suffering', look: 'blood', every: 10, time: 1.8, hit: 1.3, shot: 'shadow', speed: 11 },
     { kind: 'call', name: 'Those Who Failed', look: 'frost', at: [0.75, 0.5, 0.25], type: 'geist', n: 3 }] },
+  // The Molten Core's Lucifron.
+  lucifronn: { zone: 'moltencore', room: true, name: 'Lucifronn', base: 'flamewaker', escort: 'flamepriest', def: { hp: 1750, damage: 33, radius: 1, reach: 2.9, windup: 1.15, speed: 3 }, moves: [
+    { kind: 'nova', name: 'Impending Doom', look: 'storm', every: 12, time: 2.2, radius: 6, hit: 1.4 },
+    { kind: 'bolt', name: 'Shadow Shock', look: 'storm', every: 8, time: 1.6, hit: 1.3, shot: 'shadow', speed: 12 },
+    { kind: 'call', name: 'Flamewalker Protectors', look: 'fire', at: [0.7], type: 'flamewaker', n: 2 }] },
+  // The Molten Core's Magmadar.
+  magmadarr: { zone: 'moltencore', room: true, name: 'Magmadarr', base: 'corehound', escort: 'corehound', def: { hp: 2000, damage: 35, radius: 1.5, reach: 3.3, windup: 1.15, speed: 3.6 }, moves: [
+    { kind: 'bolt', name: 'Lava Breath', look: 'fire', every: 8, time: 1.7, hit: 1.4, shot: 'fireball', speed: 12 },
+    { kind: 'nova', name: 'Panic', look: 'blood', every: 15, time: 1.7, radius: 6.5, hit: 1 },
+    { kind: 'enrage', name: 'Frenzy', look: 'fire', below: 0.5, hit: 1.3 }] },
+  // The Molten Core's Gehennas.
+  gehennash: { zone: 'moltencore', room: true, name: 'Gehennash', base: 'flamewaker', escort: 'flamewaker', def: { hp: 1750, damage: 33, radius: 1, reach: 2.9, windup: 1.15, speed: 3 }, moves: [
+    { kind: 'nova', name: 'Rain of Fire', look: 'fire', every: 11, time: 2, radius: 6, hit: 1.4 },
+    { kind: 'bolt', name: 'Shadow Bolt', look: 'storm', every: 8, time: 1.6, hit: 1.3, shot: 'shadow', speed: 12 },
+    { kind: 'call', name: 'Flamewalkers', look: 'fire', at: [0.6], type: 'flamewaker', n: 2 }] },
+  // The Molten Core's Garr.
+  gharr: { zone: 'moltencore', room: true, name: 'Gharr', base: 'slaglord', escort: 'slaglord', def: { hp: 2000, damage: 34, radius: 1.3, reach: 3.1, windup: 1.3, speed: 2.6 }, moves: [
+    { kind: 'nova', name: 'Antimagic Pulse', look: 'earth', every: 13, time: 2, radius: 6.5, hit: 1.2 },
+    { kind: 'nova', name: 'Stone Slam', look: 'earth', every: 9, time: 1.5, radius: 4.8, hit: 1.5 },
+    { kind: 'call', name: 'The Firesworn', look: 'fire', at: [0.8, 0.5, 0.25], type: 'slaglord', n: 2 }] },
+  // The Molten Core's Baron Geddon.
+  geddonn: { zone: 'moltencore', room: true, name: 'Baron Geddonn', base: 'golemling', escort: 'golemling', def: { hp: 1850, damage: 34, radius: 1.1, reach: 2.9, windup: 1.15, speed: 3.3 }, moves: [
+    { kind: 'nova', name: 'Inferno', look: 'fire', every: 13, time: 2.6, radius: 7.5, hit: 1.7 },
+    { kind: 'bolt', name: 'Living Bomb', look: 'fire', every: 9, time: 1.8, hit: 1.4, shot: 'fireball', speed: 10 },
+    { kind: 'enrage', name: 'Armageddon', look: 'fire', below: 0.2, hit: 1.5 }] },
+  // The Molten Core's Shazzrah.
+  shazrah: { zone: 'moltencore', room: true, name: 'Shazrah', base: 'flamewaker', escort: 'flamepriest', def: { hp: 1700, damage: 32, radius: 1, reach: 2.9, windup: 1.1, speed: 3.2 }, moves: [
+    { kind: 'nova', name: 'Arcane Explosion', look: 'storm', every: 8, time: 1.3, radius: 5.5, hit: 1.2 },
+    { kind: 'charge', name: 'Gate', look: 'storm', every: 13, time: 0.8, from: 5, hit: 1.2 },
+    { kind: 'bolt', name: 'Counterspell', look: 'storm', every: 10, time: 1.5, hit: 1.2, shot: 'lightning', speed: 13 }] },
+  // The Molten Core's Sulfuron Harbinger.
+  sulfuronn: { zone: 'moltencore', room: true, name: 'Sulfuronn Harbinger', base: 'flamewaker', escort: 'flamepriest', def: { hp: 1800, damage: 33, radius: 1, reach: 3, windup: 1.1, speed: 3.2 }, moves: [
+    { kind: 'bolt', name: 'Flame Spear', look: 'fire', every: 8, time: 1.6, hit: 1.4, shot: 'fireball', speed: 14 },
+    { kind: 'nova', name: 'Demoralising Shout', look: 'blood', every: 14, time: 1.6, radius: 6.5, hit: 1 },
+    { kind: 'heal', name: 'Dark Mending', look: 'fire', every: 60, time: 3, below: 0.4, share: 0.12 },
+    { kind: 'call', name: 'Flamewalker Priests', look: 'fire', at: [0.75, 0.4], type: 'flamepriest', n: 2 }] },
+  // The Molten Core's Golemagg the Incinerator.
+  golemmag: { zone: 'moltencore', room: true, name: 'Golemmag the Incinerator', base: 'moltengiant', escort: 'corehound', def: { hp: 2100, damage: 36, radius: 1.5, reach: 3.5, windup: 1.35, speed: 2.5 }, moves: [
+    { kind: 'bolt', name: 'Pyroblast', look: 'fire', every: 8, time: 2, hit: 1.6, shot: 'fireball', speed: 9 },
+    { kind: 'nova', name: 'Earthquake', look: 'earth', every: 12, time: 2, radius: 6.5, hit: 1.4 },
+    { kind: 'call', name: 'Core Ragers', look: 'fire', at: [0.6], type: 'corehound', n: 2 }] },
+  // The Molten Core's Majordomo Executus.
+  executis: { zone: 'moltencore', room: true, name: 'Majordomo Executis', base: 'flamewaker', escort: 'flamewaker', def: { hp: 1950, damage: 34, radius: 1.05, reach: 3.1, windup: 1.1, speed: 3.2 }, moves: [
+    { kind: 'nova', name: 'Aegis of the Firelord', look: 'fire', every: 12, time: 1.8, radius: 6, hit: 1.3 },
+    { kind: 'bolt', name: 'Blast Wave', look: 'fire', every: 9, time: 1.6, hit: 1.4, shot: 'fireball', speed: 12 },
+    { kind: 'call', name: 'Flamewalker Elites', look: 'fire', at: [0.75, 0.5, 0.25], type: 'flamewaker', n: 2 }] },
+  // The Molten Core's Ragnaros.
+  ragnarros: { zone: 'moltencore', name: 'Ragnarros the Firelord', base: 'flamewaker', escort: 'golemling', def: { hp: 2800, damage: 40, radius: 1.8, reach: 4.4, windup: 1.4, speed: 1.6 }, moves: [
+    { kind: 'nova', name: 'Wrath of Ragnarros', look: 'fire', every: 11, time: 2.2, radius: 6, hit: 1.7 },
+    { kind: 'nova', name: 'Magma Blast', look: 'fire', every: 17, time: 2.8, radius: 8, hit: 1.6 },
+    { kind: 'bolt', name: 'Elemental Fire', look: 'fire', every: 8, time: 1.7, hit: 1.4, shot: 'fireball', speed: 13 },
+    { kind: 'call', name: 'Sons of Flame', look: 'fire', at: [0.66, 0.33], type: 'golemling', n: 4 }] },
+  // Blackwing Lair's Razorgore the Untamed.
+  razorgorr: { zone: 'blackwinglair', room: true, name: 'Razorgorr the Untamed', base: 'talonwing', escort: 'orc', def: { hp: 1900, damage: 34, radius: 1.3, reach: 3.1, windup: 1.15, speed: 3.2 }, moves: [
+    { kind: 'nova', name: 'War Stomp', look: 'earth', every: 11, time: 1.6, radius: 5.5, hit: 1.3 },
+    { kind: 'bolt', name: 'Fireball Volley', look: 'fire', every: 8, time: 1.7, hit: 1.3, shot: 'fireball', speed: 12 },
+    { kind: 'call', name: 'The Hatchery Guard', look: 'blood', at: [0.7, 0.35], type: 'orc', n: 3 }] },
+  // Blackwing Lair's Vaelastrasz the Corrupt.
+  vaelastrass: { zone: 'blackwinglair', room: true, name: 'Vaelastrass the Corrupt', base: 'wyrm', escort: 'dragonspawn', def: { hp: 2100, damage: 35, radius: 1.6, reach: 3.9, windup: 1.35, speed: 2.7 }, moves: [
+    { kind: 'bolt', name: 'Flame Breath', look: 'fire', every: 8, time: 1.8, hit: 1.5, shot: 'fireball', speed: 12 },
+    { kind: 'nova', name: 'Burning Adrenaline', look: 'fire', every: 14, time: 2.6, radius: 7.5, hit: 1.7 },
+    { kind: 'nova', name: 'Tail Sweep', look: 'earth', every: 11, time: 1.3, radius: 5.5, hit: 1.2 }] },
+  // Blackwing Lair's Broodlord Lashlayer.
+  lashlayar: { zone: 'blackwinglair', room: true, name: 'Broodlord Lashlayar', base: 'talonguard', escort: 'talonguard', def: { hp: 1950, damage: 36, radius: 1.05, reach: 3.1, windup: 1.1, speed: 3.3 }, moves: [
+    { kind: 'nova', name: 'Blast Wave', look: 'fire', every: 11, time: 1.6, radius: 5.5, hit: 1.3 },
+    { kind: 'nova', name: 'Mortal Strike', look: 'blood', every: 9, time: 1.3, radius: 4.4, hit: 1.6 },
+    { kind: 'nova', name: 'Knock Away', look: 'earth', every: 15, time: 1.4, radius: 5, hit: 1.1 }] },
+  // Blackwing Lair's Firemaw.
+  firemawe: { zone: 'blackwinglair', room: true, name: 'Firemawe', base: 'blackdrake', escort: 'blackwhelp', def: { hp: 1800, damage: 33, radius: 1.3, reach: 3.3, windup: 1.25, speed: 3 }, moves: [
+    { kind: 'bolt', name: 'Shadow Flame', look: 'storm', every: 9, time: 1.8, hit: 1.5, shot: 'shadow', speed: 12 },
+    { kind: 'nova', name: 'Flame Buffet', look: 'fire', every: 7, time: 1.3, radius: 5, hit: 1.1 },
+    { kind: 'nova', name: 'Wing Buffet', look: 'earth', every: 13, time: 1.6, radius: 6, hit: 1.2 }] },
+  // Blackwing Lair's Ebonroc.
+  ebonrocc: { zone: 'blackwinglair', room: true, name: 'Ebonrocc', base: 'blackdrake', escort: 'blackwhelp', def: { hp: 1800, damage: 33, radius: 1.3, reach: 3.3, windup: 1.25, speed: 3 }, moves: [
+    { kind: 'bolt', name: 'Shadow Flame', look: 'storm', every: 9, time: 1.8, hit: 1.5, shot: 'shadow', speed: 12 },
+    { kind: 'heal', name: 'Shadow of Ebonrocc', look: 'blood', every: 26, time: 2.4, below: 0.6, share: 0.06 },
+    { kind: 'nova', name: 'Wing Buffet', look: 'earth', every: 13, time: 1.6, radius: 6, hit: 1.2 }] },
+  // Blackwing Lair's Flamegor.
+  flamegorr: { zone: 'blackwinglair', room: true, name: 'Flamegorr', base: 'blackdrake', escort: 'blackwhelp', def: { hp: 1850, damage: 34, radius: 1.3, reach: 3.3, windup: 1.2, speed: 3.2 }, moves: [
+    { kind: 'bolt', name: 'Shadow Flame', look: 'storm', every: 9, time: 1.8, hit: 1.5, shot: 'shadow', speed: 12 },
+    { kind: 'nova', name: 'Fire Nova', look: 'fire', every: 10, time: 1.7, radius: 6.5, hit: 1.3 },
+    { kind: 'enrage', name: 'Frenzy', look: 'blood', below: 0.5, hit: 1.4 }] },
+  // Blackwing Lair's Chromaggus.
+  chromaggos: { zone: 'blackwinglair', room: true, name: 'Chromaggos', base: 'corehound', escort: 'whelp', def: { hp: 2200, damage: 36, radius: 1.5, reach: 3.4, windup: 1.15, speed: 3.5 }, moves: [
+    { kind: 'bolt', name: 'Incinerate', look: 'fire', every: 8, time: 1.7, hit: 1.4, shot: 'fireball', speed: 12 },
+    { kind: 'nova', name: 'Frost Burn', look: 'frost', every: 12, time: 2, radius: 6.5, hit: 1.3 },
+    { kind: 'nova', name: 'Corrosive Acid', look: 'venom', every: 16, time: 1.8, radius: 6, hit: 1.2 },
+    { kind: 'enrage', name: 'Frenzy', look: 'blood', below: 0.35, hit: 1.35 }] },
+  // Blackwing Lair's Nefarian.
+  nefarion: { zone: 'blackwinglair', name: 'Nefarion', base: 'wyrm', escort: 'minion', def: { hp: 2800, damage: 40, radius: 1.7, reach: 4.2, windup: 1.35, speed: 2.9 }, moves: [
+    { kind: 'bolt', name: 'Shadow Flame', look: 'storm', every: 8, time: 1.8, hit: 1.6, shot: 'shadow', speed: 13 },
+    { kind: 'nova', name: 'Bellowing Roar', look: 'blood', every: 15, time: 1.8, radius: 7.5, hit: 1.2 },
+    { kind: 'nova', name: 'Veil of Shadow', look: 'storm', every: 11, time: 1.6, radius: 6, hit: 1.2 },
+    { kind: 'call', name: 'The Bone Constructs', look: 'storm', at: [0.66, 0.33, 0.2], type: 'minion', n: 4 }] },
+  // Onyxia's Lair's Onyxia.
+  onyxea: { zone: 'onyxiaslair', name: 'Onyxea', base: 'wyrm', escort: 'blackwhelp', def: { hp: 2700, damage: 39, radius: 1.7, reach: 4.2, windup: 1.35, speed: 3 }, moves: [
+    { kind: 'bolt', name: 'Deep Breath', look: 'fire', every: 14, time: 2.6, hit: 1.9, shot: 'fireball', speed: 15 },
+    { kind: 'nova', name: 'Wing Buffet', look: 'earth', every: 10, time: 1.5, radius: 6, hit: 1.2 },
+    { kind: 'nova', name: 'Bellowing Roar', look: 'blood', every: 17, time: 1.8, radius: 7.5, hit: 1.2 },
+    { kind: 'call', name: 'Onyxean Whelps', look: 'fire', at: [0.65, 0.4], type: 'blackwhelp', n: 6 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help
@@ -700,4 +803,4 @@ export const LEADER_MOVES: GuardianMove[] = [{ kind: 'nova', name: 'Crushing Blo
 export const movesFor = (e: { type: EnemyType; lead?: true; rare?: string; rival?: Rival }): GuardianMove[] | undefined => (e.rare ? rareMoves(e.type) : undefined) ?? (e.lead ? LEADER_MOVES : e.rival && isRival(e.type) ? rivalMoves(e.type, e.rival.race) : movesOf(e.type));
 export const movesOf = (t: EnemyType): GuardianMove[] | undefined => guardianOf(t)?.moves ?? OLD_BOSSES[t];
 /** A zone's guardian, if he's built. */
-export const guardianIn = (k: string): GuardianId | undefined => GUARDIAN_IDS.find(g => GUARDIANS[g].zone === k);
+export const guardianIn = (k: string): GuardianId | undefined => GUARDIAN_IDS.find(g => GUARDIANS[g].zone === k && !GUARDIANS[g].room);

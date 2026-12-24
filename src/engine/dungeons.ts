@@ -11,6 +11,7 @@
 import { DG_MODEL } from './dungeonModels';
 import { NORTH_DRESS } from './dungeonsNorthrend';
 import { OUT_DRESS } from './dungeonsOutland';
+import { RAID_DRESS } from './dungeonsRaids';
 import type { ZoneId } from './maps';
 import type { Vec } from './types';
 import type { Cave, Prop, Zone } from './world';
@@ -47,7 +48,7 @@ export interface Dress {
 }
 
 export const DRESS: Partial<Record<ZoneId, Dress>> = {
-  ...OUT_DRESS, ...NORTH_DRESS,
+  ...OUT_DRESS, ...NORTH_DRESS, ...RAID_DRESS,
   // ---- caves ----
   ragefire: {
     code: 'rfc', build: 'rock', solid: ['rock_a', 'rock_a', 'rock_b'], bits: [['cracks', 0.05], ['spikes', 0.05]],
@@ -324,13 +325,13 @@ function planOf(z: Zone, dg: Cave, D: Dress): Plan {
   const had = plans.get(z);
   if (had) return had;
   const places = (dg.places ?? []).slice(1).map(p => ({ cx: Math.floor(p.x / CELL), cz: Math.floor(p.z / CELL), room: D.rooms.find(([names]) => names.includes(p.name))?.[1] ?? D.plain })); // (the first is the camp at its way in)
-  const near = new Map<string, Vec[]>(), lair = Object.values(z.lairs)[0], key = (x: number, zz: number) => `${Math.floor(x / 8)},${Math.floor(zz / 8)}`;
+  const near = new Map<string, Vec[]>(), lairs = [...Object.values(z.lairs), ...z.camps.filter(c => c.boss)], key = (x: number, zz: number) => `${Math.floor(x / 8)},${Math.floor(zz / 8)}`;
   for (const c of z.camps) (near.get(key(c.x, c.z)) ?? near.set(key(c.x, c.z), []).get(key(c.x, c.z))!).push(c);
   const plan: Plan = {
     at: (cx, cz) => { let b = places[0], bd = Infinity; for (const p of places) { const d = Math.hypot(p.cx - cx, p.cz - cz); if (d < bd) { bd = d; b = p; } } return b ? { room: b.room, i: cx - b.cx, j: cz - b.cz } : { room: D.plain, i: cx, j: cz }; },
     /** Whether something standing there would be in anybody's way. */
     spots: (x, zz) => {
-      if (lair && Math.hypot(lair.x - x, lair.z - zz) < CLEAR.lair) return true;
+      if (lairs.some(l => Math.hypot(l.x - x, l.z - zz) < CLEAR.lair)) return true;
       if (dg.chests?.some(c => Math.hypot(c.x - x, c.z - zz) < CLEAR.chest)) return true;
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (near.get(key(x + i * 8, zz + j * 8))?.some(c => Math.hypot(c.x - x, c.z - zz) < CLEAR.camp)) return true;
       return false;

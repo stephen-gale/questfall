@@ -37,6 +37,15 @@ export const FAR_LOOK: Partial<Record<ZoneKind, FarLook>> = {
   // The Black Morass: olive swamp under a heavy sky.
   blackmorass: { floor: ['#26281a', '#53562f'], road: '#7a7250', light: [0x3c4a34, 46, 100, 1.55, 0xe4ecd0, 2.4, 0xf4ecc0],
     sky: { zenith: 0x34442c, cloud: 0x74805c, glow: 0xb8c880, land: 0x28321e }, water: [0x4c7c50, 0x28482c, 0x0c1c0c, 0x242616, 0.9, 0.3, 0.8], map: { open: '#686c40', shut: '#23281a' } },
+  // The Molten Core: black-violet rock in the red light of its own lava.
+  moltencore: { floor: ['#1e1418', '#4a3434'], road: '#6a4a40', light: [0x4a1810, 44, 100, 1.25, 0xe8d8dc, 1.35, 0xffc8a8],
+    sky: { zenith: 0x180608, cloud: 0x5a1c10, glow: 0xff6a28, land: 0x30100c }, map: { open: '#7a4a3c', shut: '#24100e' } },
+  // Blackwing Lair: brown flags by red lamps, the dark blue above.
+  blackwinglair: { floor: ['#241c1c', '#5a463a'], road: '#76604e', light: [0x2c2226, 44, 98, 1.25, 0xe8e2e4, 1.4, 0xffd8b8],
+    sky: { zenith: 0x10101c, cloud: 0x4a2420, glow: 0xff7a38, stars: true, land: 0x221818 }, map: { open: '#7a6250', shut: '#241c1c' } },
+  // Onyxia's Lair: scorched brown rock over lava.
+  onyxiaslair: { floor: ['#241c18', '#5c4838'], road: '#765e48', light: [0x40241a, 44, 98, 1.25, 0xece4e0, 1.45, 0xffd8b4],
+    sky: { zenith: 0x140c0c, cloud: 0x50281a, glow: 0xff8a40, land: 0x281812 }, map: { open: '#7c6248', shut: '#281c16' } },
   // Utgarde Keep and its Pinnacle: near-black flags by the fires, then snow-dusted blue-grey stone under the peaks.
   utgardekeep: { floor: ['#23242a', '#4c4a4c'], road: '#6c625a', light: [0x2c2a30, 44, 96, 1.6, 0xf0e4d8, 2.0, 0xffd0a0],
     sky: { zenith: 0x141420, cloud: 0x3c3a44, glow: 0xffa060, land: 0x1c1c24 }, map: { open: '#646068', shut: '#1e1e26' } },

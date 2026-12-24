@@ -1,6 +1,8 @@
 from paths import W,TAB,SET
 import pickle,numpy as np
-D=pickle.load(open(W+'d%s.pkl'%(SET and '_'+SET),'rb'))
+import os
+P=W+'d%s.pkl'%(SET and '_'+SET)
+D=pickle.load(open(P,'rb')) if os.path.exists(P) or not SET else {} # (the raids' plans need no spawns)
 Z=dict(alterac=36,arathi=45,ashenvale=331,azshara=16,badlands=3,barrens=17,blastedlands=4,burningsteppes=46,darkshore=148,deadwind=41,desolace=405,dunmorogh=1,durotar=14,duskwood=10,dustwallow=15,epl=139,elwynn=12,felwood=361,feralas=357,hillsbrad=267,hinterlands=47,lochmodan=38,moonglade=493,mulgore=215,redridge=44,searinggorge=51,silithus=1377,silverpine=130,stonetalon=406,stranglethorn=33,swampofsorrows=8,tanaris=440,teldrassil=141,thousandneedles=400,tirisfal=85,ungoro=490,wpl=28,westfall=40,wetlands=11,winterspring=618)
 KAL={'ashenvale','azshara','barrens','darkshore','desolace','durotar','dustwallow','felwood','feralas','moonglade','mulgore','silithus','stonetalon','tanaris','teldrassil','thousandneedles','ungoro','winterspring'}
 TABLES={} # (each zone's rectangle and walkable country, where they're set down rather than worked out: Northrend's)

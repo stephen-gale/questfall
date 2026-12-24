@@ -11,6 +11,7 @@ import type { EnemyType } from '../tuning';
 import type { Vec } from '../types';
 import type { DungeonKind, ZoneKind } from '../world';
 import type { MarkKind } from '../landmarks';
+import type { GuardianId } from '../guardians';
 import { eachFar } from './continents';
 import { MAPS, type ZoneId } from './zones';
 import type { HallStyle, ZoneMap } from './types';
@@ -62,6 +63,8 @@ export interface MapLayout {
   places: { name: string; x: number; z: number }[];
   chests: Vec[];
   lair: Vec; yard: Vec;
+  /** A raid's bosses, where they stand. */
+  bosses: { boss: GuardianId; x: number; z: number }[];
   gates: { side: Side; toward: Vec; at: Vec }[];
   exits: ZoneExit[];
 }
@@ -86,6 +89,8 @@ const LETTER: Record<string, number> = { '#': ROCK, '.': OPEN, '=': OPEN, '~': O
 const COST = { traced: 0.35, rock: 0.6, water: 3, woods: 4, wander: 0.75 };
 /** How far (cells) a gate's road runs straight out before it may turn. */
 const GATE_ROAD = 3;
+/** Open ground round each of a raid's bosses, cells. */
+const BOSS_ROOM = 3.5;
 /** How far an area cut off from the rest is moved to be reached, cells. */
 const LOST = 24;
 
@@ -141,7 +146,9 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   const yard: Vec = { x: Math.round(map.settle[0] + ox) * C, z: Math.round(map.settle[1] + oz) * C };
   { const i = at(yard), cx = i % W, cy = Math.floor(i / W), hw = SETTLEMENT.wide / 2 / C + 1, hd = SETTLEMENT.deep / 2 / C + 1; for (let y = cy - hd; y < cy + hd; y++) for (let x = cx - hw; x < cx + hw; x++) { dig(x, y, true); if (!rim(x, y)) traced[y * W + x] = 0; } }
   const lair = vec(map.lair), marks = map.marks.map(([name, kind, x, y]) => ({ name, kind, ...vec([x, y]) }));
+  const bosses = (map.bosses ?? []).map(([boss, x, y]) => ({ boss, ...vec([x, y]) }));
   clear(lair, lairR);
+  for (const b of bosses) clear(b, BOSS_ROOM);
   for (const m of marks) clear(m, m.kind ? markR(m.kind) / C + 1 : 1.5);
   const camps = map.pockets.flatMap(([mob, tier, lone, homes], area) => homes.map(([x, y]) => ({ ...vec([x + 0.5, y + 0.5]), area, mob, tier, lone: !!lone })));
   for (const c of camps) clear(c, 1);
@@ -163,7 +170,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   const start = at(yard), seen = new Uint8Array(n), todo = [start]; seen[start] = 1;
   const flood = () => { while (todo.length) { const i = todo.pop()!, x = i % W; for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < n && !seen[j] && ground[j] === OPEN) { seen[j] = 1; todo.push(j); } } };
   flood();
-  for (const p of [...exits.map(e => e.land), lair, ...marks.filter(m => m.kind)]) {
+  for (const p of [...exits.map(e => e.land), lair, ...bosses, ...marks.filter(m => m.kind)]) {
     const i = at(p); if (i < 0 || seen[i]) continue;
     const px = i % W, py = Math.floor(i / W); let best = -1, bd = Infinity;
     for (let j = 0; j < n; j++) if (seen[j]) { const d = Math.hypot(j % W - px, Math.floor(j / W) - py); if (d < bd) { bd = d; best = j; } }
@@ -240,7 +247,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
     box: { cx0: ox, cx1: ox + W - 1, cz0: oz, cz1: oz + H - 1 },
     open: set(i => ground[i] === OPEN), road: set(i => !!road[i] && ground[i] === OPEN), water: set(i => ground[i] === OPEN && !!wet[i]),
     lava: set(i => ground[i] === LAVA), deep: set(i => ground[i] === DEEP), woods: wooded ? set(i => ground[i] === WOODS && !rim(i % W, Math.floor(i / W))) : new Set(),
-    sea: (['n', 's', 'e', 'w'] as Side[]).filter(edge), camps: alive, exits, gates, lair, yard,
+    sea: (['n', 's', 'e', 'w'] as Side[]).filter(edge), camps: alive, exits, gates, lair, yard, bosses,
     // (Each landmark faces its nearest mobs, or the settlement if none are near.)
     anchors: marks.flatMap(m => {
       if (!m.kind) return [];

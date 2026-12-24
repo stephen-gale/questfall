@@ -16,7 +16,7 @@ import { ZONE_RARES } from './rares';
 import { killQuest, QUESTS } from './talents';
 import { SIDE_OUT, WALLED, inTown } from './town';
 import { bossIn, CHEST, SPREAD, VARIANTS, ZONE_LEVEL } from './tuning';
-import { zoneQuests } from './sim';
+import { zoneQuests, fitCamps } from './sim';
 import { newGame, run, secs, take, there } from './testkit';
 
 const key = (p: { x: number; z: number }) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
@@ -138,6 +138,11 @@ describe.each(ZONES)('%s', k => {
     const s = there(take(newGame(1, 7), q.id, 0, k), k);
     s.player.pos = { ...z.lairs[k]! };
     const r = run(s, 2).s;
+    if (m.bosses) { // (a raid's bosses are always in, each in his own room, the last in the lair)
+      expect(new Set(m.bosses.map(b => b[0])).size).toBe(m.bosses.length); expect(m.bosses.map(b => b[0])).toContain(who.boss);
+      expect(z.camps.filter(c => c.boss).map(c => c.enemies[0]).sort()).toEqual(m.bosses.map(b => b[0]).sort());
+      fitCamps(s); expect(run(s, 40).s.enemies.some(e => e.type === who.boss)).toBe(true); return;
+    }
     expect(r.enemies.find(e => e.id === r.boss)!.type).toBe(who.boss);
     expect(r.enemies.filter(e => e.type === who.escort && e.camp === 0)).toHaveLength(2);
     expect(Math.hypot(z.lairs[k]!.x - z.start.x, z.lairs[k]!.z - z.start.z)).toBeGreaterThan(100);

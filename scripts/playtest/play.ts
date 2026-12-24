@@ -16,9 +16,9 @@ for (const { c, k, zi, ci } of todo) {
     const s = character(c, level, style, 100 + zi * 9 + ci + 1000 * +(E.SEED ?? 0), 'town', E.HOW ?? (raid ? 'blue' : 'green')); P = new Play(s);
     if (E.DODGE === '0') P.dodge = false;
     // Which quests: one of the zone's fights, a different one for each class, and its boss.
-    const all = zoneQuests(s, k as any), fights = all.filter(q => killQuest(q) || q.kind === 'wanted'), boss = all.find(q => q.kind === 'boss');
+    const all = zoneQuests(s, k as any), fights = all.filter(q => killQuest(q) || q.kind === 'wanted'), bosses = all.filter(q => q.kind === 'boss'), boss = bosses[+(E.BOSS ?? ci) % Math.max(1, bosses.length)]; // (a raid has several: BOSS picks one)
     row.offers = [fights.length, boss?.id];
-    const q = fights.length ? fights[(ci + zi) % fights.length] : undefined;
+    const q = fights.length && E.ONLY !== 'boss' ? fights[(ci + zi) % fights.length] : undefined;
     s.quests = 9; s.sets = 3; s.givers = [q, boss].filter(Boolean).map((x, at) => ({ quest: x!.id, have: 0, status: 'offer', at, where: k, step: 1 })) as any;
     // Taken at the board, walked to the flight master by the arrow, flown.
     const b = boardAt(s)!; const walk = (to: any, near: number, secs: number) => { for (let i = 0; i < secs / TICK && D(to, P!.s.player.pos) > near; i++) P!.toward(to, i); return D(to, P!.s.player.pos) <= near; };
@@ -45,7 +45,7 @@ for (const { c, k, zi, ci } of todo) {
       return { boss: type, ok, fight: +(t * TICK).toFixed(0), deaths: P!.deaths - d, left: ok ? 0 : +lowest.toFixed(2), t: Math.round((P!.ticks - start) * TICK) };
     };
     if (boss) {
-      const type = boss.in ? Object.keys(GUARDIANS).find(g => (GUARDIANS as any)[g].zone === k && !(GUARDIANS as any)[g].captain)! : boss.from[0];
+      const type = boss.from[0];
       row.boss = bossFight(type, undefined as any, () => st(boss.id) !== 'taken');
     }
     if (raid) { row.captains = []; for (const def of zone(P.s.worldSeed).camps.filter(x => x.boss)) { let down = false; const typ = def.enemies[0];

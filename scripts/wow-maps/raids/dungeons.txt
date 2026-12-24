@@ -1,0 +1,112 @@
+# The old world's raids, written as ../outland/dungeons.txt is: hundredths of the map's height (150 across, 100 down).
+# `b x,y <guardian>`: one of its bosses, in his own room; `last <guardian>`: the one who waits at `boss x,y`, the raid's last.
+@moltencore|The Moulten Core|Lothoss's Rift|peaks||MoltenCore|WoW's Molten Core
+camp 39,23
+c 7 43,26 48,21 52,16 60,13
+o 69,21,9.5,9 moltengiant|The Giants' Cavern|dg_mc_arch
+l 62,21,5.5,2.6
+c 9 66,28 61,33 57,39
+o 61,33,6,6 slaglord|The Annihilators' Slope
+c 8 57,39 53,47
+o 50.5,48.5,6,5.5 flamewaker|Gehennash's Post|dg_mc_rune
+c 8 52,52 53,59
+o 54,58,4.5,5 moltengiant|The West Shelf
+o 46,69,8,8.5 slaglord|Gharr's Hollow|dg_mc_stones
+b 46,70 gharr
+b 49.5,48.7 gehennash
+c 6 53,71 62,72 71,71
+o 78.5,75,7,6.5 golemling|Geddonn's Flats
+o 81,84,6,6.5 golemling|Shazrah's Point|dg_mc_vent
+b 78,76 geddonn
+b 82,84.5 shazrah
+c 6 83,72 91,69 99,66
+c 6 57,60 62,65 72,68 84,66
+c 6 84,66 90,60 91,52
+l 66,45,5.5,13
+l 64,81,6,4.5
+l 94,79,4,5
+c 7 75,29 80,31 86,31 91,36
+o 89,34,5,4.5 imp|The Imps' Bridge
+c 6 91,38 95,41 98,36
+o 98,35,5,6 flamepriest|Lucifronn's Pass
+b 98,38 lucifronn
+c 7 100,30 103,25
+o 103.5,22.5,5.5,8 corehound|Magmadarr's Cavern|dg_mc_den
+b 104.5,18.5 magmadarr
+c 7 99,66 103,59
+r 102.5,54,5.5,8 corehound|Golemmag's Hall|dg_mc_forge
+b 102.5,56 golemmag
+c 6 104,48 110,49 116,54 119,60
+o 116,54,4.5,4.5 moltengiant|The High Road
+c 6 102,65 107,68 110,74
+r 117,81,9,5.5,20 flamepriest|Sulfuronn's Post
+b 123,83 sulfuronn
+c 6 111,74 114,66 117,60
+o 126,66.5,7,7.5 flamewaker|Executis's Chamber|dg_mc_cache
+b 126,66 executis
+c 6 119,60 122,62
+o 83.5,53.5,9.5,9.5 -|Ragnarros's Lair|dg_mc_ragnaros
+l 77,58,3,3
+l 90,48,2.6,3
+boss 83.5,51
+last ragnarros
+@blackwinglair|Blackwings' Lair|The Orb of Commands|crypt|blackrock|BlackwingLair2|WoW's Blackwing Lair
+camp 60,49
+c 6 60,46 64,43
+r 69,38,8,12,-33 whelp|The Hatching Hall|dg_bwl_orb
+b 71,43 razorgorr
+c 6 59,37 53,37 49,35
+r 46,24,9.5,7.5,-33 dragonspawn|Vaelastrass's Chamber|dg_bwl_chains
+b 51,21 vaelastrass
+c 6 38,29 36,36
+f BlackwingLair1 -4,8
+r 45,50,7,9,-33 orc|The Broken Garrison
+c 5 36,28 40,38
+c 7 48,58 52,62
+r 57,70,9,11.5,-33 whelp|The Halls of Strifes|dg_bwl_device
+c 6 64,76 70,76
+r 79,70,7,10,-33 whelp|The Whelps' Hall
+f BlackwingLair2 0,8
+r 76,63,7,6.5,-33 talonguard|Lashlayer's Landing
+b 75,62 lashlayar
+c 5 84,64 95,72 95,90 88,99
+f BlackwingLair3 54,48
+r 32,54,11,5.5,-33 goblincaster|The Technicians' Hall|dg_bwl_vats
+c 5 41,50 46,49 50,45
+r 56,40,9,11,-33 orccaster|The Crimson Laboratories|dg_bwl_table
+b 53,37 firemawe
+b 61,47 ebonrocc
+c 7 62,52 65,57
+o 70,62,8,7.5 talonwing|The Wyrmguards' Hall
+b 74,66 flamegorr
+c 6 64,66 60,71
+r 58.5,72,4.5,4.5,-33 -|Chromaggos's Pen|dg_bwl_pen
+b 58.5,72 chromaggos
+c 5 76,57 82,53
+r 81,54,5,3.5,-33 talonguard|The Last Stair
+c 5 83,56 88,64 93,67
+r 104,71,12,15,-33 scalebane|Nefarion's Terrace|dg_bwl_throne
+boss 107,74
+last nefarion
+@onyxiaslair|Onyxea's Lair|The Wyrmbogg Mouth|peaks||OnyxiasLair|WoW's Onyxia's Lair
+camp 50,20
+c 6 54,20 60,21
+o 66,21,6,3.5 scalebane|The Entrance Cave
+o 68,15,7,3.5 blackwhelp|The Upper Den
+c 5 73,21 73,16
+c 5 60,20 61,16
+o 58,28,4.5,5 scalebane|The Bend
+c 5 60,31 65,36 65,44
+r 65.5,46,3.5,8 scalebane|The Warders' Tunnel|dg_ony_gate
+c 5 66,52 69,60 76,70 81,78
+o 73,66,5,6,40 dragonspawn|The Long Fall
+c 6 81,78 87,83
+o 97,87,9,8 scalebane|The Bone Hollow|dg_ony_bones
+c 5 100,80 102,70 101,58
+o 101,38,12.5,18 -|The Broodmother's Nest|dg_ony_nest
+c 4 88,41 84,44 85,52 88,58
+o 92,62,5.5,4 blackwhelp|The West Hatchery
+c 4 114,41 118,44 117,52 114,58
+o 110,62,5.5,4 blackwhelp|The East Hatchery
+boss 101,31
+last onyxea

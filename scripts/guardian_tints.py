@@ -48,6 +48,11 @@ BLACK = ['060608', '24242c', '6c6c78']
 
 # name: (the mob whose atlas, [(texels, ramp, brightness gain)])
 COATS = {
+    # The old world's raids: Baron Geddon white-hot, Razorgore's orange wings, Broodlord's paler plate, the three black drakes of Blackwing Lair, Onyxia's warders in red plate.
+    'geddonn': ('golemling', [(dict(hue=(0, 58), sat=(.55, 1)), ['8c2002', 'd84e06', 'f88010', 'ffb838'], .9), (dict(sat=(0, .55), val=(0, .75)), ['1c0c06', '6c3c14', 'c08838'], 1.1)]),
+    'razorgorr': ('talonwing', [(dict(hue=(0, 30), sat=(.7, 1), val=(.3, 1)), ['3c0e08', '96280f', 'c84a1c', 'e07c40'], 1.0), (dict(val=(0, .3)), ['080504', '1e1410', '4c3428'], 2.2)]),
+    'lashlayar': ('talonguard', [(dict(hue=(290, 345), sat=(.3, 1)), ['1c0812', '48142a', '782a46', 'a85a70'], 1.15), (dict(hue=(15, 50), sat=(.2, .7), val=(.4, 1)), ['281810', '5c3c28', '94684a', 'c89c78'], .95)]),
+    'firemawe': ('drake', [(dict(hue=(0, 60), sat=(0, .74), val=(.45, 1)), ['5c1004', 'a82808', 'd84410', 'f07428'], .85), (dict(hue=(35, 70), sat=(.2, .7)), ['3c1406', '8c3c14', 'c87034'], 1.0), (dict(sat=(.3, 1)), ['060405', '1a1012', '4a2420', 'a04028'], 1.15)]),
     # Northrend's dungeons' coats: the Nexus's crystal frayer and keeper, Azjol-Nerub's cave beast, Volkhan's slag, the Oculus's azure drakes, Krystallus's shardlings.
     'frayer_crystal': ('frayer', [
         (dict(hue=(70, 260), sat=(.08, 1), val=(0, .35)), ['06302c', '14746c', '3cb8a4'], 2.0), (dict(hue=(70, 260), sat=(.08, 1)), ['0c5c58', '38b4a4', 'a0f4dc', 'f0fffa'], 1.0)]),

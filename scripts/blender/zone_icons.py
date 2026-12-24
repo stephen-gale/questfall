@@ -91,6 +91,9 @@ ZONE_ICONS = {
     'botanica':        ('#8a58b8', '#160a24', '#f0dcff', '#80c850', 0.08, None),  # vine flower
     'arcatraz':        ('#c03878', '#240618', '#ffc8e0', '#9088c8', 0.08, None),  # prisoner
     'magisters':       ('#e0a038', '#3a0c08', '#fff0b8', '#e8c050', 0.3, None),  # the sun
+    'moltencore':       ('#f05a18', '#280604', '#ffd890', '#ffa030', 0.35, None),  # a man of fire
+    'blackwinglair':    ('#c8481c', '#100608', '#ffc890', '#6a5a78', 0.05, None),  # dragon's head
+    'onyxiaslair':      ('#d87828', '#1c0c06', '#ffe0b0', '#9a82a8', 0.05, None),  # eggs
     'utgardekeep':      ('#b85a24', '#1a0a06', '#ffd8a8', '#a8a4ac', 0.08, None),  # helm
     'utgardepinnacle':  ('#5a80b0', '#0a1424', '#dcecff', '#e0b858', 0.08, None),  # longhouse
     'nexus':            ('#3a88e0', '#061a3c', '#d0f0ff', '#b0d8ff', 0.08, None),  # ice crystals

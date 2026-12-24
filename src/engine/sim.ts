@@ -971,11 +971,14 @@ function spawnBoss(s: State, ev: GameEvent[], { boss, escort }: { boss: EnemyTyp
   }
 }
 
+/** Whether you're in a raid: its bosses each stand in their own room, quest or no, till they fall (and are back when you next come in). */
+const raidHere = (s: State) => hereKind(s) !== 'town' && !!MAPS[hereKind(s) as WildKind].bosses;
+
 /** A boss quest: its boss rises in his lair as you come within sight of it, and (if you leave him be) sinks back once
  *  you're well away, to rise again when you return, whole. */
 function updateLair(s: State, ev: GameEvent[]) {
   const g = s.givers.find(g => g.status === 'taken' && g.where === hereKind(s) && questDef(s, g.quest).kind === 'boss');
-  if (!g || s.phase !== 'fight' || s.rift?.on) return;
+  if (!g || s.phase !== 'fight' || s.rift?.on || raidHere(s)) return; // (a raid's bosses are always in)
   const q = questDef(s, g.quest), lair = zone(s.worldSeed).lairs[hereKind(s)];
   if (!lair) return; // (his ground is another zone)
   const dist = len(sub(lair, s.player.pos));
@@ -2211,7 +2214,7 @@ function riftGoals(s: State): Vec[] {
  *  find or use, or its mobs (with `mobs`, each one out; and the camps they keep to). */
 function takenGoals(s: State, z: Zone, g: Giver, mobs: boolean): Vec[] {
   const q = questDef(s, g.quest);
-  if (q.kind === 'boss') return [z.lairs[z.kind]!];
+  if (q.kind === 'boss') { const room = z.camps.find(c => c.boss && c.enemies[0] === q.from[0]); return [room ? { x: room.x, z: room.z } : z.lairs[z.kind]!]; }
   if (q.kind === 'wanted') { const o = s.enemies.find(e => e.named === q.outlaw!.name && (alive(e) || lootable(e))), at = o ? o.pos : outlawSpot(s, q); return at && g.have < 1 ? [{ ...at }] : []; }
   if (q.kind === 'gather' || q.kind === 'use' || q.kind === 'explore') return s.nodes?.seed === s.worldSeed ? s.nodes.list.filter(n => n.quest === q.id && !n.done).map(n => ({ ...n.pos })) : [];
   return [
@@ -2465,7 +2468,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     if (s.bounty && !PASSIVE.includes(e.type)) { let g: number; [g, s.seed] = rand(s.seed); const gl = (s.globes ??= []); if (g < ARPG.globe && gl.length < ARPG.globeMax) { const id = s.nextId++; gl.push({ id, pos: { ...e.pos } }); ev.push({ type: 'globe', id, pos: { ...e.pos } }); } } // (a health globe)
     // It comes back on its own spot a while later, wherever you are (CAMP.respawn).
     const camp = e.camp && e.slot !== undefined ? s.camps.find(o => o.id === e.camp) : undefined;
-    if (camp && !s.enemies.some(o => o !== e && o.camp === e.camp && o.slot === e.slot && alive(o))) { let j: number; [j, s.seed] = rand(s.seed); (camp.down ??= {})[e.slot!] = s.rift?.on ? RIFT.gone : CAMP.respawn * (1 + (j * 2 - 1) * CAMP.jitter); } // (a pack's slot once the last of it falls)
+    if (camp && !s.enemies.some(o => o !== e && o.camp === e.camp && o.slot === e.slot && alive(o))) { let j: number; [j, s.seed] = rand(s.seed); (camp.down ??= {})[e.slot!] = s.rift?.on || isBoss(e.type) ? RIFT.gone : CAMP.respawn * (1 + (j * 2 - 1) * CAMP.jitter); } // (a pack's slot once the last of it falls)
     if (e.rare) { // (a rare elite: always a blue, or the odd epic; and gone from the maps)
       intoBody(s, e, rollDrop(s, 1), ev);
       const c = s.camps.find(o => o.id === e.camp); if (c) delete c.rare;
@@ -2505,11 +2508,9 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     // A boss: a strong mob like any other (his quest, handed in, gives the reward).
     if (isBoss(e.type) && e.id === s.boss) {
       s.boss = null;
-      ev.push({ type: 'bossDown', pos: { ...e.pos }, boss: e.type });
+      bossFell(s, e, ev);
       if (s.rift?.on) endRift(s, e, ev);
-      const g = s.givers.find(g => g.status === 'taken' && g.where === hereKind(s) && questDef(s, g.quest).kind === 'boss');
-      if (g) { g.have = 1; questReady(s, g, ev); }
-    }
+    } else if (isBoss(e.type) && e.camp > 0) bossFell(s, e, ev); // (a raid's, in his room)
     return;
   }
   // A stagger (a mace's finisher, Overpower's) holds it still, poise or not; bosses only take the damage.
@@ -2524,6 +2525,13 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   if (e.state === 'windup' || e.state === 'strike') return; // (Last Stand: a blow never breaks a wind-up off, or quick swings would hold every mob still)
   e.state = 'hurt'; e.t = d.hurt * (heavy ? 1.6 : 1);
   if (d.poise) e.t = d.hurt;
+}
+
+/** A boss down: the quest for him, if you have it, is done. */
+function bossFell(s: State, e: Enemy, ev: GameEvent[]) {
+  ev.push({ type: 'bossDown', pos: { ...e.pos }, boss: e.type });
+  const g = s.givers.find(g => g.status === 'taken' && g.where === hereKind(s) && questDef(s, g.quest).kind === 'boss');
+  if (g && (!raidHere(s) || questDef(s, g.quest).from.includes(e.type))) { g.have = 1; questReady(s, g, ev); }
 }
 
 /** The Warlock's curses and burns leaving a dying enemy for the nearest one fighting him (IDENTITY.jump) that hasn't them. */
@@ -3124,7 +3132,7 @@ function spawnOne(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent
   // (Not in the rock, the woods or a tent: round the ring to the first clear spot.)
   if (i) { const z = zone(s.worldSeed); for (let j = 1; j < 9 && !standable(z, home); j++) { home.x = def.x + Math.sin(a + j * 0.7) * ring; home.z = def.z + Math.cos(a + j * 0.7) * ring; } if (!standable(z, home)) collide(s.worldSeed, home, ENEMIES[type].radius); }
   if (!isBoss(type)) collide(s.worldSeed, home, Math.min(0.5, ENEMIES[type].radius)); // (nor inside the mountains round the zone's edge, where no one can follow)
-  const d = ENEMIES[type], level = campLevel(baseOf(s), s.bounty ? 0 : def.tier, !!d.poise), full = Math.round(d.hp * mobScale(level).hp * riftHp(s)), hp = c.swarm ? Math.min(OPENING.most, Math.ceil(full * OPENING.hp)) : full;
+  const d = ENEMIES[type], level = isBoss(type) ? bossLevel(questLevelOf(s)) : campLevel(baseOf(s), s.bounty ? 0 : def.tier, !!d.poise), full = Math.round(d.hp * mobScale(level).hp * (isBoss(type) ? bossHp(level) : 1) * riftHp(s)), hp = c.swarm ? Math.min(OPENING.most, Math.ceil(full * OPENING.hp)) : full;
   const e: Enemy = { id: s.nextId++, type, level, camp: c.id, slot: k, home: { ...home }, pos: { ...home }, knock: { x: 0, z: 0 }, facing: r * 6.28,
     hp, maxHp: hp, state: rising ? 'spawn' : lying && RISEN.includes(type) ? 'lying' : 'idle', t: rising ? CAMP.rise : 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, ...(c.swarm ? { weak: true as const } : {}) };
   s.enemies.push(e);
@@ -3142,6 +3150,7 @@ function updateCamps(s: State, ev: GameEvent[]) {
   for (const c of s.camps) {
     const def = defs.get(c.id);
     if (!def) continue; // (not this zone's: fitCamps puts that right on loading)
+    if (s.rift?.on && def.boss && def.enemies[0] === guardianIn(z.kind)) continue; // (a raid's last boss is the rift's guardian: not in till the bar's full)
     const dist = Math.hypot(p.pos.x - def.x, p.pos.z - def.z);
     const mine = living.get(c.id) ?? [];
     const ground = def.cave ? dungeonAt(z, def)?.kind : undefined, lying = ground === 'crypt' || ground === 'haunted' || ground === 'plague'; // the graveyard's dead lie in the ground till you come close (its spirits and the living drift about)
@@ -3164,7 +3173,7 @@ function updateCamps(s: State, ev: GameEvent[]) {
       if (!mine.length) {
         // Every one of them down (each on its way back: any without a time yet, gets one).
         c.down ??= {};
-        def.enemies.forEach((_, k) => { c.down![k] ??= s.rift?.on ? RIFT.gone : CAMP.respawn; });
+        def.enemies.forEach((t, k) => { c.down![k] ??= s.rift?.on || isBoss(t) ? RIFT.gone : CAMP.respawn; });
         c.status = 'cleared'; c.timer = Math.max(...Object.values(c.down));
         // (Its next rare elite, if it has one, is decided now: the maps show it once it's back.)
         const rare = rareBack(s, z, def, s.rift?.on ? RIFT.rares : 1);

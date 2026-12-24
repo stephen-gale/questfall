@@ -40,7 +40,7 @@ export const SOUTH = WORLD.hh - 16;
 
 /** The folk who keep a fire in the middle of their camp (Steve 2026-12-15: "campfires for mobs to sit around"); beasts,
  *  the dead and spirits don't. */
-const FIRE_KIN = new Set<EnemyType>(['flamerevenant', 'vrykul', 'drakkari', 'orc', 'orccaster', 'ogre', 'ogremage', 'hobgoblin', 'gnoll', 'gnollbrute', 'gnollmystic', 'quilboar', 'troll',
+const FIRE_KIN = new Set<EnemyType>(['flamewaker', 'flamepriest', 'moltengiant', 'slaglord', 'flamerevenant', 'vrykul', 'drakkari', 'orc', 'orccaster', 'ogre', 'ogremage', 'hobgoblin', 'gnoll', 'gnollbrute', 'gnollmystic', 'quilboar', 'troll',
   'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'sandtroll', 'sandtrollhexer', 'bandit', 'banditmage', 'woodbandit', 'kobold', 'goblin',
   'goblincaster', 'tauren', 'taurencaster', 'trogg', 'troggcaster', 'mosscannibal', 'mossflayer', 'ironguard', 'firebinder', 'corsair', 'gunner',
   'tribal', 'raider', 'duskzealot', 'duskdoomsayer', 'pactwarlock', 'pactenforcer', 'centaur', 'centaurbrute', 'centaurcaster', 'witchdoctor', 'icetroll', 'icetrollhexer', 'crusader', 'inquisitor', 'buccaneer', 'magus'] as EnemyType[]);
@@ -521,8 +521,10 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     if (home.enemies.some(e => BY_WATER.includes(e)) && !shore.has(k)) return false;
     // (Nor through a wall: a spot close by in a straight line but a long way round on foot is another room's.)
     if (onFoot(home, p) > Math.hypot(home.x - p.x, home.z - p.z) * SPREAD.round + 2 * CELL) return false;
-    return Math.hypot(lair.x - p.x, lair.z - p.z) > SPREAD.lair;
+    return [lair, ...L.bosses].every(b => Math.hypot(b.x - p.x, b.z - p.z) > SPREAD.lair);
   });
+  // (A raid's bosses, each alone in his own room.)
+  for (const b of L.bosses) spread.push({ id: spread.length + 1, x: b.x, z: b.z, enemies: [b.boss], tier: 3, boss: true, cave: true });
   // (The roads in are walked by those just come up to the zone's level (Steve, 2026-12-18: "level 16 spiders on the path
   // to the town"; "just roads into the zones city to have easy mobs... roads out can be hard"): whoever stands near the
   // road from a pass from an easier zone (or the city) to the settlement is of the easiest tier.)

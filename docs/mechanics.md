@@ -355,6 +355,8 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Going Round in Circles | collect | 5 centrifuge rings | Centrifuge Constructs (%s) | 60% | 260 |
   | What Eck Left | collect | 6 dweller fins | Ruin Dwellers | 60% | 260 |
   | A Bit of Krystallus | collect | 8 amber chips | Crystal Shardlings | 60% | 260 |
+  | Sealed with a Hiss | collect | 8 flamewalker seals | Flamewalkers | 60% | 260 |
+  | Still Warm | collect | 10 lumps of hot slag | Magma Annihilators | 65% | 260 |
   | Shell Company | collect | 5 giant scallop shells | Tidewrack Giants (Ferallas, Azhara, Tanaris) | 60% | 280 |
   | What the Swamp Keeps | collect | 7 bone charms | Mirebound Outcasts (Swamp of Sorrows) | 60% | 260 |
   | A Tall Order | collect | 5 giraffe tail tufts | the Barrens' Longshade Giraffes | 70% | 260 |
@@ -601,6 +603,8 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Best of Ten | slay | bested 10 champions | Argent champions | every kill | 200 |
   | Reaping What They Sow | slay | slay 9 soulguards | Soulguard Reavers | every kill | 200 |
   | The Whole Shift | slay | rest 10 phantoms laid to | Phantoms | every kill | 200 |
+  | Mind Your Head | slay | break 6 moulten giants | Moulten Giants | every kill | 200 |
+  | Changing of the Guard | slay | break 10 deathtalons | Deathtalons | every kill | 200 |
   | High Tide | slay | slay 5 sea giants | Tidewrack Giants | every kill | 220 |
   | No Way Home | slay | slay 10 outcasts | Mirebound Outcasts | every kill | 200 |
   | Heads Above | slay | slay 5 giraffes | the Barrens' Longshade Giraffes | every kill | 200 |
@@ -3289,6 +3293,12 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Phantom Magus | 160 | 17 | 1.05 s | 6 | A mage the sword took, as WoW's Phantom Mages: long hair, a dark robe edged pale gold, blue light through it. Keeps about 9 m away and throws frost. Hitting it interrupts the cast |
 | Ghostly Confessor | 170 | 17 | 1.05 s | 6 | A priest of Quel'Thalas the sword took, as WoW's Ghostly Priests: an elf in sea-green, long-robed, see-through. Keeps about 9 m away and throws shadow. Hitting it interrupts the cast |
 | Crystal Shardling | 260 | 18 | 1.05 s | 6 | What broke off Krystallus, as WoW's Crystalline Shardlings: a stone man half a giant's height, dark brown with an orange glint. A blow, 2.2 m |
+| Flamewalker Protector | 300 | 20 | 0.95 s | 7 | Ragnaros's own guard, as WoW's Flamewakers: a serpent's tail for legs, fire-yellow scales over violet belly plates, tall banded horns and spines all down the arms and back, a short blade. A chop, 2.3 m |
+| Flamewalker Priest | 230 | 20 | 1.05 s | 7 | The Flamewakers' priests: the same serpent, orange-red over dark grey. Keeps about 9 m away and throws fire. Hitting it interrupts the cast |
+| Moulten Giant | 480 | 25 | 1.25 s | 9 | The mountain's walkers, as WoW's Molten Giants: black rock over a body of lava, great shoulders and fists, a small head sunk between them, the cracks burning. A blow of both fists, 3 m |
+| Magma Annihilator | 330 | 21 | 1.05 s | 7 | As WoW's Lava Annihilators and Firesworn: hewn blocks of dark stone hung in the air in a man's shape, red-hot where they nearly meet, banded wrists. A blow, 2.4 m |
+| Deathtalon Wyrmguard | 340 | 21 | 1 s | 8 | Nefarian's household guard, as WoW's Death Talon Wyrmguards: a black drakonid upright on great clawed feet, crowned with horns, in violet plate edged with bronze, a long tail behind, a broad curved blade. A chop, 2.5 m |
+| Deathtalon Captain | 380 | 22 | 1.1 s | 8 | The Death Talons' winged dragonspawn, as WoW's Death Talon Captains: four-legged, black-scaled, orange wings held high, a horned helm and a heavy blade. A chop, 2.5 m |
 | Tidewrack Giant | 700 | 31 | 1.4 s | 8 | The coasts' sea giants (Ferallas, Azhara, Tanaris), as WoW's Striders, an elite: blue-green and scaled, a long beard of kelp, finned ears, scallop shells for shoulder plates, an ochre sash hung with weed, a bronze-bound hammer. Hostile, unlike the mountain giants; same slow overhead blow, 2.8 m. Always alone, never a pack |
 | Mirebound Outcast | 175 | 14 | 0.95 s | 3 | The Swamp of Sorrows' broken people, as WoW's Lost Ones: stooping, pot-bellied and lavender, a long drooping face ending in feelers, lit yellow eyes under a leather hood with one horn, bandaged forearms, cloven feet, a spiked club brought down overhand |
 | Longshade Giraffe | 230 | 15 | 1.05 s | 4 | The Barrens' giraffes, as WoW's: patched orange on cream, white below the knee, two black horns swept back, a stiff mane down a neck as long as its legs; 4.3 m to the horns. Leaves you be till hit, then swings its head |
@@ -3504,6 +3514,25 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Devourer of the Souls | 1650 | 32 | 1.25 s | 60 | The Forge of the Souls's guardian: **Phantom Blast**, **Wailing Souls**, **Well of Souls**, **Unleashed Souls**. Blows can't be interrupted |
 | Scourgelord Tyrannuss | 1700 | 34 | 1.1 s | 60 | The Pits of Saron's guardian: **Forceful Smash**, **Icy Blast**, **Unholy Power**, **Fallen Warriors**. Blows can't be interrupted |
 | Marwynn | 1600 | 32 | 1.05 s | 60 | The Hall of Reflections's guardian: **Obliterate**, **Well of Corruption**, **Shared Suffering**, **Those Who Failed**. Blows can't be interrupted |
+| Lucifronn | 1750 | 33 | 1.15 s | 60 | One of The Moulten Core's bosses: **Impending Doom**, **Shadow Shock**, **Flamewalker Protectors**. Blows can't be interrupted |
+| Magmadarr | 2000 | 35 | 1.15 s | 60 | One of The Moulten Core's bosses: **Lava Breath**, **Panic**, **Frenzy**. Blows can't be interrupted |
+| Gehennash | 1750 | 33 | 1.15 s | 60 | One of The Moulten Core's bosses: **Rain of Fire**, **Shadow Bolt**, **Flamewalkers**. Blows can't be interrupted |
+| Gharr | 2000 | 34 | 1.3 s | 60 | One of The Moulten Core's bosses: **Antimagic Pulse**, **Stone Slam**, **The Firesworn**. Blows can't be interrupted |
+| Baron Geddonn | 1850 | 34 | 1.15 s | 60 | One of The Moulten Core's bosses: **Inferno**, **Living Bomb**, **Armageddon**. Blows can't be interrupted |
+| Shazrah | 1700 | 32 | 1.1 s | 60 | One of The Moulten Core's bosses: **Arcane Explosion**, **Gate**, **Counterspell**. Blows can't be interrupted |
+| Sulfuronn Harbinger | 1800 | 33 | 1.1 s | 60 | One of The Moulten Core's bosses: **Flame Spear**, **Demoralising Shout**, **Dark Mending**, **Flamewalker Priests**. Blows can't be interrupted |
+| Golemmag the Incinerator | 2100 | 36 | 1.35 s | 60 | One of The Moulten Core's bosses: **Pyroblast**, **Earthquake**, **Core Ragers**. Blows can't be interrupted |
+| Majordomo Executis | 1950 | 34 | 1.1 s | 60 | One of The Moulten Core's bosses: **Aegis of the Firelord**, **Blast Wave**, **Flamewalker Elites**. Blows can't be interrupted |
+| Ragnarros the Firelord | 2800 | 40 | 1.4 s | 60 | The Moulten Core's guardian: **Wrath of Ragnarros**, **Magma Blast**, **Elemental Fire**, **Sons of Flame**. Blows can't be interrupted |
+| Razorgorr the Untamed | 1900 | 34 | 1.15 s | 60 | One of Blackwings' Lair's bosses: **War Stomp**, **Fireball Volley**, **The Hatchery Guard**. Blows can't be interrupted |
+| Vaelastrass the Corrupt | 2100 | 35 | 1.35 s | 60 | One of Blackwings' Lair's bosses: **Flame Breath**, **Burning Adrenaline**, **Tail Sweep**. Blows can't be interrupted |
+| Broodlord Lashlayar | 1950 | 36 | 1.1 s | 60 | One of Blackwings' Lair's bosses: **Blast Wave**, **Mortal Strike**, **Knock Away**. Blows can't be interrupted |
+| Firemawe | 1800 | 33 | 1.25 s | 60 | One of Blackwings' Lair's bosses: **Shadow Flame**, **Flame Buffet**, **Wing Buffet**. Blows can't be interrupted |
+| Ebonrocc | 1800 | 33 | 1.25 s | 60 | One of Blackwings' Lair's bosses: **Shadow Flame**, **Shadow of Ebonrocc**, **Wing Buffet**. Blows can't be interrupted |
+| Flamegorr | 1850 | 34 | 1.2 s | 60 | One of Blackwings' Lair's bosses: **Shadow Flame**, **Fire Nova**, **Frenzy**. Blows can't be interrupted |
+| Chromaggos | 2200 | 36 | 1.15 s | 60 | One of Blackwings' Lair's bosses: **Incinerate**, **Frost Burn**, **Corrosive Acid**, **Frenzy**. Blows can't be interrupted |
+| Nefarion | 2800 | 40 | 1.35 s | 60 | Blackwings' Lair's guardian: **Shadow Flame**, **Bellowing Roar**, **Veil of Shadow**, **The Bone Constructs**. Blows can't be interrupted |
+| Onyxea | 2700 | 39 | 1.35 s | 60 | Onyxea's Lair's guardian: **Deep Breath**, **Wing Buffet**, **Bellowing Roar**, **Onyxean Whelps**. Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
 | The Tyrant King | 1450 | 34 | 1.45 s | 60 | Un'Gora Crater's boss: the oldest devilsaur in the crater, a Tyrant Devilsaur drawn 6.2 m tall, a slow sweeping bite (4 m); two velociraptors rise with him. Can't be interrupted |

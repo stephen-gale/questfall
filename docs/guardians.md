@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. In a Nether
 Rift he comes out by you once its bar is full, and ends it; outside one he is his zone's boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**108 of 108 are in the game.** Every zone has its guardian.
+**134 of 134 are in the game.** Every zone has its guardian.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
 
@@ -138,6 +138,33 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | The Pits of Saron | Scourgelord Tyrannus | Scourgelord Tyrannuss | a body of his own | **In the game**: Forceful Smash, Icy Blast, Unholy Power, Fallen Warriors |
 | The Hall of Reflections | Marwyn | Marwynn | a body of his own | **In the game**: Obliterate, Well of Corruption, Shared Suffering, Those Who Failed |
 
+## Raids
+
+Each of a raid's bosses waits in a room of his own and stays down till you next come in; each has a boss quest of his own, and the last is the raid's guardian in a Nether Rift.
+
+| Raid | WoW's | Ours | Body | Status |
+|---|---|---|---|---|
+| The Moulten Core | Lucifron | Lucifronn | flamewaker in his own coat, grown | **In the game**: Impending Doom, Shadow Shock, Flamewalker Protectors |
+| The Moulten Core | Magmadar | Magmadarr | a body of his own | **In the game**: Lava Breath, Panic, Frenzy |
+| The Moulten Core | Gehennas | Gehennash | flamewaker in his own coat, grown | **In the game**: Rain of Fire, Shadow Bolt, Flamewalkers |
+| The Moulten Core | Garr | Gharr | slaglord (Magma Annihilator), grown | **In the game**: Antimagic Pulse, Stone Slam, The Firesworn |
+| The Moulten Core | Baron Geddon | Baron Geddonn | fire elemental, recoloured and grown | **In the game**: Inferno, Living Bomb, Armageddon |
+| The Moulten Core | Shazzrah | Shazrah | flamewaker in his own coat, grown | **In the game**: Arcane Explosion, Gate, Counterspell |
+| The Moulten Core | Sulfuron Harbinger | Sulfuronn Harbinger | flamewaker in his own coat, grown | **In the game**: Flame Spear, Demoralising Shout, Dark Mending, Flamewalker Priests |
+| The Moulten Core | Golemagg the Incinerator | Golemmag the Incinerator | moulten giant, grown | **In the game**: Pyroblast, Earthquake, Core Ragers |
+| The Moulten Core | Majordomo Executus | Majordomo Executis | flamewaker in his own coat, grown | **In the game**: Aegis of the Firelord, Blast Wave, Flamewalker Elites |
+| The Moulten Core | Ragnaros | Ragnarros the Firelord | a body of his own | **In the game**: Wrath of Ragnarros, Magma Blast, Elemental Fire, Sons of Flame |
+| Blackwings' Lair | Razorgore the Untamed | Razorgorr the Untamed | dragonspawn (talonwing), recoloured and grown | **In the game**: War Stomp, Fireball Volley, The Hatchery Guard |
+| Blackwings' Lair | Vaelastrasz the Corrupt | Vaelastrass the Corrupt | a body of his own | **In the game**: Flame Breath, Burning Adrenaline, Tail Sweep |
+| Blackwings' Lair | Broodlord Lashlayer | Broodlord Lashlayar | drakonid (talonguard), recoloured and grown | **In the game**: Blast Wave, Mortal Strike, Knock Away |
+| Blackwings' Lair | Firemaw | Firemawe | drake, recoloured and grown | **In the game**: Shadow Flame, Flame Buffet, Wing Buffet |
+| Blackwings' Lair | Ebonroc | Ebonrocc | drake, recoloured and grown | **In the game**: Shadow Flame, Shadow of Ebonrocc, Wing Buffet |
+| Blackwings' Lair | Flamegor | Flamegorr | drake, recoloured and grown | **In the game**: Shadow Flame, Fire Nova, Frenzy |
+| Blackwings' Lair | Chromaggus | Chromaggos | a body of his own | **In the game**: Incinerate, Frost Burn, Corrosive Acid, Frenzy |
+| Blackwings' Lair | Nefarian | Nefarion | a body of his own | **In the game**: Shadow Flame, Bellowing Roar, Veil of Shadow, The Bone Constructs |
+| Onyxea's Lair | Onyxia | Onyxea | a body of her own | **In the game**: Deep Breath, Wing Buffet, Bellowing Roar, Onyxean Whelps |
+<!--raids-->
+
 ## Adding one
 
 1. His pictures first: Classic in-game images of that one character (warcraft.wiki.gg), listed below. Never commit them.
@@ -248,3 +275,22 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Devourer of the Souls | Devourer of Souls.jpg |
 | Scourgelord Tyrannuss | Scourgelord Tyrannus.jpg |
 | Marwynn | Marwyn.jpg |
+| Lucifronn | Lucifron.jpg |
+| Magmadarr | Magmadar.jpg |
+| Gehennash | Gehennas.jpg |
+| Gharr | Garr.jpg |
+| Baron Geddonn | Baron_Geddon.jpg |
+| Shazrah | Shazzrah.jpg |
+| Sulfuronn Harbinger | Sulfuron_Harbinger.jpg |
+| Golemmag the Incinerator | Golemagg_the_Incinerator.jpg |
+| Majordomo Executis | Majordomo_Executus.jpg |
+| Ragnarros the Firelord | Ragnaros.jpg |
+| Razorgorr the Untamed | Razorgore_the_Untamed.jpg |
+| Vaelastrass the Corrupt | Vaelastrasz_the_Corrupt.jpg |
+| Broodlord Lashlayar | Broodlord_Lashlayer.jpg |
+| Firemawe | Firemaw.jpg |
+| Ebonrocc | Ebonroc.jpg |
+| Flamegorr | Flamegor.jpg |
+| Chromaggos | Chromaggus.jpg |
+| Nefarion | Nefarian.jpg |
+| Onyxea | Onyxia.jpg |
