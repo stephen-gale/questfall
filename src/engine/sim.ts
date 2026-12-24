@@ -2240,14 +2240,14 @@ export function objectives(s: State, mobs = true): Vec[] {
 }
 
 /** Where a dungeon's or raid's arrow leads (Steve 2026-12-24: to the next boss, or where he'll spawn if he's not there):
- *  the nearest of a raid's bosses still standing (where he is, once he's awake), then the last's room, up or not; and
- *  he's down, home. */
+ *  the nearest of a raid's other bosses (where he is, once he's awake) while there's bar to fill; full, or none of them
+ *  left, straight to the last's room, up or not (the others needn't be fought); and he's down, home. */
 function riftGoals(s: State): Vec[] {
   const r = s.rift!, z = zone(s.worldSeed), boss = s.boss === null ? undefined : s.enemies.find(e => e.id === s.boss && alive(e));
   if (r.home) return [{ ...r.home }];
   const last = guardianIn(r.zone), state = new Map(s.camps.map(c => [c.id, c]));
   const left = z.camps.filter(c => c.boss && c.enemies[0] !== last && state.get(c.id)?.status !== 'cleared' && state.get(c.id)?.down?.[0] === undefined);
-  if (left.length) return left.map(c => { const e = s.enemies.find(e => e.camp === c.id && e.slot === 0 && alive(e)); return e ? { ...e.pos } : { x: c.x, z: c.z }; });
+  if (left.length && r.fill < RIFT.need) return left.map(c => { const e = s.enemies.find(e => e.camp === c.id && e.slot === 0 && alive(e)); return e ? { ...e.pos } : { x: c.x, z: c.z }; });
   return [boss ? { ...boss.pos } : bossRoom(z)];
 }
 
