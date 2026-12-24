@@ -1,0 +1,37 @@
+// What's left to do in a dungeon or raid, and when it's completed (dungeonLeft.ts).
+import { describe, expect, it } from 'vitest';
+import { completed, tallies, type Found } from './dungeonLeft';
+import { ROAD, stepOf } from '../engine/rifts';
+import { mapOf } from '../engine/maps';
+import { ZONE_RARES } from '../engine/rares';
+import { COMPANION_IDS } from '../engine/companions';
+import { MOUNT_IDS } from '../engine/mounts';
+
+const none = (): Found => ({ cls: 'knight', recent: {}, kills: {}, piece: () => false });
+/** Everything there is, done and found. */
+const all = (): Found => ({
+  cls: 'knight', recent: { rifts: ROAD.map(s => s.id), places: Object.fromEntries(ROAD.map(s => [s.zone, [...Array(mapOf(s.zone)!.marks.length + 1).keys()]])) },
+  kills: Object.fromEntries(ROAD.flatMap(s => mapOf(s.zone)!.bosses?.map(b => [b[0], 1]) ?? [])), rares: Object.fromEntries(Object.values(ZONE_RARES).flat().map(r => [r.name, 1])),
+  pets: COMPANION_IDS, mounts: MOUNT_IDS, piece: () => true,
+});
+const kinds = (id: string) => Object.fromEntries(tallies(stepOf(id)!, none()).map(t => [t.kind, t.of]));
+
+describe("what's left in a dungeon", () => {
+  it('every one starts with something to do and can be completed', () => {
+    for (const st of ROAD) { expect(completed(st, none()), st.id).toBe(false); expect(completed(st, all()), st.id).toBe(true); }
+  });
+  it('counts only what a place has: no set before Tier 0, a companion or mount only where it drops nowhere else', () => {
+    expect(kinds('ragefire')).toEqual({ bosses: 1, places: 11 });
+    expect(kinds('gnomeregan').pets).toBe(3); // (Lil' Smoky's, the Mechanopeep and Crashin' Thrashin' Robot)
+    expect(kinds('stockade').mounts).toBeUndefined(); expect(kinds('stratholmedead').mounts).toBe(1);
+    expect(kinds('blackrockdepths').set).toBeGreaterThan(0); expect(kinds('icecrowncitadel').bosses).toBeGreaterThan(5);
+  });
+  it('one thing missing leaves it uncompleted: a set piece, a place, a raid\'s boss, or its second time round', () => {
+    const mc = stepOf('moltencore')!;
+    expect(completed(mc, { ...all(), piece: k => k !== 'head' })).toBe(false);
+    const f = all(); f.recent.places!.moltencore!.pop(); expect(completed(mc, f)).toBe(false);
+    expect(completed(mc, { ...all(), kills: {} })).toBe(false);
+    const once = all(); once.recent.rifts = ['crypt'];
+    expect(completed(stepOf('crypt')!, once)).toBe(true); expect(completed(stepOf('crypt+')!, once)).toBe(false);
+  });
+});

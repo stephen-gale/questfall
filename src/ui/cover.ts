@@ -469,7 +469,7 @@ const turf = (dark: string, light: string, perCell: number, tall: number, rest: 
   pieces: { grass: v => grass(v, 10, 0.46, dark, light), tall: v => grass(v + 9, 14, 0.7, dark, light, 0.28), ...rest }, weights: { grass: 5, tall, ...weights }, perCell, cluster });
 const stones = (dark: string, light: string) => (v: number) => pebbles(v, 3, 0.1, dark, light), sticks = (dark: string, light: string) => (v: number) => twigs(v, 4, 0.42, dark, light);
 Object.assign(COVER, {
-  blackfathom: COVER.cove!, scarletgraveyard: COVER.haunted!, stratholmedead: COVER.haunted!, // (dungeons that keep their look's)
+  blackfathom: COVER.cove!, scarletgraveyard: COVER.haunted!, razorfenkraul: { pieces: { stones: v => pebbles(v, 4, 0.1, '#3a2218', '#7a5038'), roots: v => twigs(v, 4, 0.5, '#3a2a1c', '#6a4e34') }, weights: { stones: 2, roots: 0.8 }, perCell: 3 }, // (dungeons that keep their look's, and the Kraul's bare red dirt)
   westfall: turf('#7a5a1c', '#e8c25a', 9, 4, { stones: stones('#7a6a50', '#b0a080'), weed: v => flowers(v, 3, 0.24, '#d8b040', '#8a5a18', '#6a5a24') }, { stones: 0.5, weed: 0.4 }, ['weed']),
   redridge: turf('#4e5420', '#a8a848', 8, 1.8, { stones: stones('#6a3420', '#b87a54'), sticks: sticks('#4a2a1c', '#8a6040') }, { stones: 1.6, sticks: 0.4 }),
   mulgore: turf('#76802e', '#dcd878', 11, 5, { yellow: v => flowers(v, 4, 0.28, '#f6d430', '#d08a18', '#6a7a2a'), white: v => flowers(v, 4, 0.26, '#fafaf0', '#f0c830', '#6a7a2a') }, { yellow: 0.6, white: 0.5 }, ['yellow', 'white']),

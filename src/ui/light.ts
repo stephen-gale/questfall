@@ -39,11 +39,12 @@ export const HAZE_GLSL = '\n#ifndef HAZE_ON\n#define HAZE_ON\nuniform float uHaz
 const WIDE = { reach: 2, lift: 0.4 };
 
 /** How much night there is (0 day .. 1), and how much brighter than usual it's all lit (for zones whose ground is dark to
- *  start with): a zone's, or between two at a seam. */
-export function setNight(n: number, bright = 1) {
+ *  start with): a zone's, or between two at a seam. `dim`: the unlit world's own cast (a torchlit hall's dark is brown, not
+ *  the night's blue). */
+export function setNight(n: number, bright = 1, dim: readonly number[] = [1, 1, 1]) {
   night = n;
   const f = (p: readonly number[]) => p[0] + (p[1] - p[0]) * n, v = (p: readonly number[][], out: THREE.Vector3) => out.set(f([p[0][0], p[1][0]]), f([p[0][1], p[1][1]]), f([p[0][2], p[1][2]]));
-  v(LIGHT.amb, L.amb.value).multiplyScalar(bright); v(LIGHT.key, L.key.value).multiplyScalar(bright);
+  v(LIGHT.amb, L.amb.value).multiplyScalar(bright); L.amb.value.x *= dim[0]; L.amb.value.y *= dim[1]; L.amb.value.z *= dim[2]; v(LIGHT.key, L.key.value).multiplyScalar(bright);
   if (HAZE.on.value) L.amb.value.lerp(L.key.value, WIDE.lift);
   L.hero.value.z = f(LIGHT.reach) * (HAZE.on.value ? WIDE.reach : 1); L.hero.value.w = f(LIGHT.patch);
   L.tune.value.set(LIGHT.figure, LIGHT.grey, LIGHT.mist);

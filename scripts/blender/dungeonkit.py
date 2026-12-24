@@ -20,7 +20,7 @@ def model(f):
 
 def P(base, top=None, soft=False, **k):
     k.setdefault('dark', 0.55); k.setdefault('blotch', 0.28)
-    p = Paint(base, top=top, **k); p.soft = soft
+    p = Paint(base, top=top, **k); p.soft = soft; p.hex = base
     return p
 def G(c, k=0.6, base=None):
     """A light of its own: fire, lava, runes. (Past about 1 it burns out to white in the game.)"""
@@ -31,10 +31,14 @@ def flat(p):
     """The same paint left uncut: for bars and boards by the dozen, too thin to show a gradient."""
     p = copy.copy(p); p.refine = False; return p
 
+def shade(p, s, warm=0.0):
+    """The same paint a touch darker or lighter."""
+    c = [int(p.hex[i:i + 2], 16) for i in (1, 3, 5)]; return P('#%02x%02x%02x' % tuple(max(0, min(255, int(v * s + w))) for v, w in zip(c, (warm, 0, -warm))), dark=1, blotch=0.1, refine=False)
+
 BLACK = P('#0c0a0a', dark=1.0, blotch=0)
 IRON = P('#33302e', top='#5a5650', up=0.3, var='#4a3426'); STEEL = P('#626a72', top='#98a2ac', up=0.35); GOLD = P('#8a6420', top='#d8a83c', up=0.4); BRASS = P('#7a5a28', top='#b88c48', up=0.35, var='#58604a')
 WOOD = P('#5a3e26', top='#7c5a38', blotch=0.35, var='#46301e'); WOOD_D = P('#36261c', top='#54402e', blotch=0.35, var='#2a1e18'); WOOD_L = P('#7e6040', top='#a28258', blotch=0.35)
-BONE = P('#b8aa88', top='#e2d8ba', smooth=True, dark=0.6); STRAW = P('#8e7434', top='#c0a050', blotch=0.5, freq=3, soft=True); ROPE = P('#8a7450', dark=0.7, soft=True); MEAT = P('#7a2a22', top='#a84a38', soft=True)
+BONE = P('#b8aa88', top='#e2d8ba', smooth=True, dark=0.6); STRAW = P('#7a5a1e', top='#a88030', blotch=0.5, freq=3, soft=True); ROPE = P('#8a7450', dark=0.7, soft=True); MEAT = P('#7a2a22', top='#a84a38', soft=True)
 PAPER = P('#c8b890', top='#e4d8b4', dark=0.8, soft=True); WAX = P('#d8ccaa', dark=0.8); FIRE = G('#ff8a20', 0.9); FIRE2 = G('#ffc850', 0.9); LAVA = G('#ff4a08', 0.8); LAVA2 = G('#ff9a20', 0.8)
 FEL = G('#58e020', 0.6); VIOLET = G('#9a48f0', 0.65); ARCANE = G('#4a90ff', 0.65); GHOST = G('#50e0a0', 0.6); FROST = G('#80d0ff', 0.55); MOON = G('#a0c8ff', 0.5)
 RED = P('#7a1c1a', top='#a82c26', dark=0.6, blotch=0.15); WEB = P('#c4c4c0', dark=0.85, blotch=0.1, soft=True); BOOKS = ['#6a2420', '#24405a', '#3a5a2e', '#7a5a24', '#4a2a52', '#5a3a24']
@@ -352,6 +356,21 @@ class DKit(Kit):
         elif kind == 'planks':
             for i in range(6): c = P(['#6a4a2e', '#5c4028', '#70502f', '#523824'][i % 4], dark=1, blotch=0.12, refine=False) if not q else (p if i % 2 else q); sheet(3.98, 0.64, 0, -1.667 + i * 0.667, 0.005, c)
             sheet(4, 4, 0, 0, -0.01, BLACK)
+        elif kind in ('flags', 'cobbles', 'slabs'):  # stones of all sizes, each its own shade, in joints of `q` (its cells are laid turned about: `flags` in dungeons.ts)
+            sheet(4, 4, 0, 0, -0.012, q); big = dict(flags=2.3, cobbles=1.45, slabs=3.0)[kind]; R = [(-2.0, -2.0, 4.0, 4.0)]; done = []
+            while R:
+                x, y, sx, sy = R.pop()
+                if max(sx, sy) <= big * self.u(0.8, 1.1): done.append((x, y, sx, sy)); continue
+                t = self.u(0.38, 0.62)
+                if sx >= sy: R += [(x, y, sx * t, sy), (x + sx * t, y, sx * (1 - t), sy)]
+                else: R += [(x, y, sx, sy * t), (x, y + sy * t, sx, sy * (1 - t))]
+            paints = [shade(p, s) for s in (0.86, 0.95, 1.0, 1.06, 1.14)]
+            for x, y, sx, sy in done: g = 0.034 if big < 1.5 else 0.028; sheet(sx - g * 2, sy - g * 2, x + sx / 2, y + sy / 2, 0.004, self.r.choice(paints))
+        elif kind == 'laid':  # stones on uneven ground (`blocks` places): their corners meet, so no sheet under them can show through; the joints lie on their edges
+            for i in (-1, 1):
+                for j in (-1, 1): sheet(2, 2, i, j, 0, shade(p, self.r.choice((0.86, 0.95, 1.0, 1.06, 1.14))))
+            for t in (-1, 1): sheet(2, 0.06, t, 0, 0.012, q); sheet(0.06, 2, 0, t, 0.012, q); sheet(2, 0.06, t, -2, 0.012, q); sheet(0.06, 2, -2, t, 0.012, q)
+        elif kind == 'strip': sheet(2.5, 4, 0, 0, 0.014, p); [sheet(0.16, 4, s * 1.1, 0, 0.02, q) for s in (-1, 1)]
         elif kind == 'plates':
             sheet(4, 4, 0, 0, -0.01, q)
             for i in (-1, 1):
