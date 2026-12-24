@@ -501,15 +501,15 @@ export function setProgress(items: (Item | undefined)[], cls: ClassId, level: nu
 /** `charLevel`: two-handed weapons only drop once you can use them (two-handed is learned at level 10). `cls`: whose
  *  run it is: every drop is made for that class. `have`: the best class of each kind you hold (haveOf): kinds missing
  *  in the dropping item's class come `LOOT.missing` times as often. From level EPIC.from a blue is a piece of the class's Tier 0
- *  you don't hold, till you've all of them. */
-export function rollItem(seed: number, base: number, id: number, rarity: Rarity = 'green', charLevel = 99, cls: ClassId = 'knight', have?: Partial<Record<ItemKind, number>>, starter = false): [Item, number] {
+ *  you don't hold, then (`looks`: every armour piece ever found) one never found though you wear better, till you've had all of them. */
+export function rollItem(seed: number, base: number, id: number, rarity: Rarity = 'green', charLevel = 99, cls: ClassId = 'knight', have?: Partial<Record<ItemKind, number>>, starter = false, looks?: string[]): [Item, number] {
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const pick = <T>(xs: T[]) => xs[Math.floor(r() * xs.length)];
   const forCls = cls;
   const rolled = Math.min(MAX_LEVEL, Math.max(1, base) + Math.floor(r() * 6)); // (from the bottom of the mobs' band: mobBase)
   if (rarity === 'blue' && charLevel >= EPIC.from && bracketOf(base + 5) === bracketOf(EPIC.level)) {
-    const left = epicsLeft(cls, have, [], 0);
+    const need = epicsLeft(cls, have, [], 0), left = need.length ? need : epicsLeft(cls, have, [], 0, looks);
     if (left.length) return [epicItem(cls, pick(left), id, 0), s];
   }
   const level = starter ? Math.min(rolled, LOOT.starterBelow - 1) : rolled; // (`starter`: a Recruit's piece, one you're missing if any)

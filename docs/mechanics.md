@@ -2263,7 +2263,7 @@ Spirit (regen) are the same for both.
 | Tier | What it is | From |
 |---|---|---|
 | Uncommon (green) | one suffix | level 1 |
-| Rare (blue) | two suffixes, a name of its own, 1.5× a green's points; from level 50 a piece of Tier 0 while you lack any | level 1 |
+| Rare (blue) | two suffixes, a name of its own, 1.5× a green's points; from level 50 a piece of Tier 0 while there's any you've yet to find | level 1 |
 | Epic (purple) | a better rare: two suffixes, 1.75× a green's points; no effect on skills (Standalone epics, below) | level 1 |
 | Set piece (blue for Tier 0, purple above) | one of your class's thirteen sets; enough worn change your skills (Class sets, below) | level 50; from Tier 0.5 level 60, dungeons and Nether Rifts |
 | Legendary (orange) | not in the game: WoW had only a handful, so few, and later | end game |
@@ -2634,9 +2634,9 @@ brick red and orange for the Shaman (Five Thunders):
   60% your main attribute and 40% Stamina; the level's armour or weapon rating. A piece found when its set gave less is
   brought up as the character loads (`freshPiece`). A blue piece of Tier 0.5, from the hour that was the set of levels 50 to 60, is Tier 0's now.
 - **Where from:** Tier 0: every blue that drops for you from level 50 (mobs in zones of your level, rare elites, chests, bounty caches, rifts' blues) is a piece you
-  don't hold, till you've the whole set; then blues are any again (`EPIC.from`, `rollItem`). Quests' own rewards stay green. The rest: the bosses of the late dungeons at 60, of raids and of rifts only (Dungeons and Nether Rifts, below).
+  don't hold, then an armour piece you've never found, however good what you wear (Steve 2026-12-24: "ensure players can go back and collect all sets"), till you've had the whole set; then blues are any again (`EPIC.from`, `rollItem`). Quests' own rewards stay green. The rest: the bosses of the late dungeons at 60, of raids and of rifts only (Dungeons and Nether Rifts, below).
 - **Never twice:** a piece you hold (worn, in the bag or picked up this run, or lying on the ground) is out of its set's pool,
-  and a higher tier's keeps the lower ones' of its kind out too (`epicsLeft`, `heldBracket`). Sold, it goes back in. **Sell trash** keeps your class's set pieces till you've one of a higher set in its place.
+  and a higher tier's keeps the lower ones' of its kind out too (`epicsLeft`, `heldBracket`), but for armour never found, which every tier's bosses still leave (`State.looks`). Sold, it goes back in. **Sell trash** keeps your class's set pieces till you've one of a higher set in its place.
 - It goes into the body like any other item, the body glittering purple, with a
   banner ("[name] · Epic!"), the golden flash and a sound of its own (`sfx.epicDrop`); its name floats up in purple as you loot it.
 

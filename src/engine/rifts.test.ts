@@ -3,7 +3,7 @@ import { newGame as fresh, carryOver, flights, stockBoard, zoneQuests, hereKind,
 import { hardOf, LADDER, LATE, placesAt, riftBlow, riftHealth, riftSet, riftSpot, riftWorth, STONE } from './rifts';
 import { idle, newGame, run } from './testkit';
 import { ENEMIES, RIFT, TICK, ZONE_LEVEL } from './tuning';
-import { ARMOUR_KINDS, EPIC, EPIC_SETS, pieceKey, setTier, SETS, type Item } from './loot';
+import { ARMOUR_KINDS, EPIC, EPIC_SETS, pieceKey, setTier, SETS, rollItem, type Item } from './loot';
 import { guardianIn } from './guardians';
 import { rareNamed, rareType } from './rares';
 import { doorOf } from './town';
@@ -215,6 +215,14 @@ describe('Nether Rifts', () => {
     expect(high(() => enter(atRift(), 1).state, 10, s => { s.have = { ...best }; s.looks = [...looks]; })).toEqual([]);
     const old = high(() => enter(atRift(), 1).state, 16, s => { s.have = { ...best }; s.looks = []; }); expect(old.length).toBeGreaterThan(1); expect(old.every(i => ARMOUR_KINDS.includes(i.kind))).toBe(true);
   }, 60000);
+
+  it('any blue from level 50 is a Tier 0 piece you lack, then one never found though you wear better (Steve 2026-12-24: "ensure players can go back and collect all sets")', () => {
+    const best = Object.fromEntries(Object.keys(SETS[0].knight.pieces).map(k => [k, EPIC.bracket[12]])), all = Object.keys(SETS[0].knight.pieces).filter(k => ARMOUR_KINDS.includes(k as never)).map(k => pieceKey(k, 0));
+    const blue = (have: typeof best, looks: string[], seed = 5) => rollItem(seed, 55, 1, 'blue', 60, 'knight', have, false, looks)[0];
+    for (const miss of all) { const it = blue(best, all.filter(k => k !== miss)); expect(pieceKey(it.kind, setTier(it)!)).toBe(miss); }
+    expect(setTier(blue(best, all))).toBeUndefined();
+    for (let n = 1; n < 20; n++) expect(blue({ ...best, legs: 0 }, [], n).kind).toBe('legs');
+  });
 
   it('a raid\'s other bosses wait in their rooms, fill the bar and may leave a piece; the last comes when it\'s full', () => {
     let s = enter(atRift(), 1).state; const z = zone(s.worldSeed), rooms = z.camps.filter(c => c.boss), last = guardianIn('moltencore');
