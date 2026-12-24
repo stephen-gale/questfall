@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { boardAt, carryOver, newGame as fresh, stoneAt, step } from './sim';
-import { NO_ONES, REP_IDS, REP_MAX, STANDINGS, earn, repAt, repOf, repsFrom, repsOf, standingAt, standingWith, titleOf, titleWorn, within, type RepId } from './reputation';
+import { NO_ONES, REP_IDS, REP_MAX, STANDINGS, earn, repAt, repOf, repsFrom, repsOf, standingAt, inWords, within, type RepId } from './reputation';
 import { hasQuests } from './maps';
 import { ZONES, zone, zoneSeed } from './world';
 import { BOUNTY, REPUTATION, RIFT } from './tuning';
@@ -35,8 +35,6 @@ function cleared(s: State) {
 const told = (ev: GameEvent[]) => ev.flatMap(e => e.type === 'rep' ? [e] : []), rises = (ev: GameEvent[]) => ev.flatMap(e => e.type === 'standing' ? [e] : []);
 
 describe('reputations', () => {
-  it('are out of the game for now', () => { expect(was).toBe(false); });
-
   it('every zone, dungeon and raid is one faction\'s, or known to be no one\'s', () => {
     for (const side of ['alliance', 'horde'] as const) for (const k of ZONES) {
       const id = repAt(k, side);
@@ -64,12 +62,10 @@ describe('reputations', () => {
     expect(Object.values(s.recent.reps!).reduce((a, b) => a + b, 0)).toBe(BOUNTY.board * REPUTATION.quest);
   });
 
-  it('a new standing brings its own: a purse, a rare, then epics', () => {
+  it('a new standing is told, and brings nothing with it (Steve: achievements only)', () => {
     const near = (n: number) => handedIn(Object.fromEntries(REP_IDS.map(id => [id, REPUTATION.steps[n] - 1])));
-    const loot = (r: ReturnType<typeof near>) => r.events.flatMap(e => e.type === 'drop' ? [e.item.rarity] : []);
-    const friendly = near(1); expect(rises(friendly.events).every(e => e.standing === 1)).toBe(true); expect(friendly.events.some(e => e.type === 'coin')).toBe(true); expect(loot(friendly)).toHaveLength(BOUNTY.cache);
-    const rare = near(2); expect(loot(rare).filter(x => x === 'blue').length).toBeGreaterThanOrEqual(rises(rare.events).length);
-    for (const n of [3, 4]) { const r = near(n); expect(loot(r).filter(x => x === 'epic').length).toBeGreaterThanOrEqual(rises(r.events).length); expect(rises(r.events)[0].standing).toBe(n); }
+    const given = (r: ReturnType<typeof near>) => r.events.filter(e => e.type === 'drop' || e.type === 'coin').length, plain = given(handedIn());
+    for (const n of [1, 2, 3, 4]) { const r = near(n); expect(rises(r.events).length).toBeGreaterThan(0); expect(rises(r.events).every(e => e.standing === n)).toBe(true); expect(given(r)).toBe(plain); }
   });
 
   it('a dungeon earns it by its kills and by being completed, about as much as three quests', () => {
@@ -88,17 +84,12 @@ describe('reputations', () => {
     expect(zone(old.worldSeed).kind).toBe('stratholmedead');
   });
 
-  it('Exalted gives a title to wear', () => {
-    const r = { reps: { shatteredsun: REP_MAX, hodir: 5 } };
-    expect(standingWith(r, 'shatteredsun')).toBe(4); expect(titleWorn(r, 'shatteredsun')).toBe('of the Shattered Sun'); expect(titleOf('kingsreach')).toBe('of Kingsreach'); expect(titleOf('argentdawn')).toBe('of the Order of the Argent Dawn');
-    expect(titleWorn(r, 'hodir')).toBe(''); expect(titleWorn(r, undefined)).toBe('');
-    REPUTATION.on = false; expect(titleWorn(r, 'shatteredsun')).toBe('');
-  });
+  it('are named as a sentence would', () => { expect((['shatteredsun', 'kingsreach', 'argentdawn'] as const).map(inWords)).toEqual(['the Shattered Sun', 'Kingsreach', 'the Order of the Argent Dawn']); });
 
   it('switched off, nothing is earned, told or given, and the game\'s other rolls come out the same', () => {
     REPUTATION.on = false;
     const quests = handedIn(); expect(quests.s.recent.reps).toBeUndefined(); expect([...told(quests.events), ...rises(quests.events)]).toEqual([]);
     const r = cleared(inDungeon('stratholmedead')); expect(r.s.recent.reps).toEqual({}); expect(told(r.ev)).toEqual([]);
-    REPUTATION.on = true; expect(handedIn().s.seed).toBe(quests.s.seed); // (nor when on, short of a new standing)
+    REPUTATION.on = true; expect(handedIn().s.seed).toBe(quests.s.seed); // (nor when on)
   });
 });
