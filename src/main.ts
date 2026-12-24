@@ -2038,9 +2038,9 @@ async function start() {
     const have = arcanite.have(), steps = ARCANITE.cost.length, style = state.style;
     const shows = (sl: StrengthSlot): GearSlot => sl === 'weapons' ? CLASS_UI[profile.cls].uses[style][0] : sl;
     show(`<h1>Blacksmith</h1>${smithTabs('strength')}<div class="purse">${arcs(have)}</div>
-      ${STRENGTH_SLOTS.map(sl => { const n = profile.strength?.[sl] ?? 0, cost = strengthCost(profile, sl), gs = shows(sl), it = profile.worn[gs];
+      <div class="steps">${STRENGTH_SLOTS.map(sl => { const n = profile.strength?.[sl] ?? 0, cost = strengthCost(profile, sl), gs = shows(sl), it = profile.worn[gs];
         return `<div class="buyrow"><span class="bi">${it ? itemIcon(it, 44) : slotIcon(gs, 44, isCaster(profile.cls))}</span><span class="bt"><b>${sl === 'weapons' ? 'Weapons' : SLOT_NAMES[sl]}</b><small>${n ? morePct(sl) : ''}${n && cost !== undefined ? ' → ' : ''}${cost !== undefined ? `<span class="plus">${morePct(sl, 1)}</span>` : ''} attributes</small><span class="pips" aria-label="${n} of ${steps}">${ARCANITE.cost.map((_, k) => `<i${k < n ? ' class="on"' : ''}></i>`).join('')}</span></span>${
-          cost === undefined ? '<em class="knownmark">Full</em>' : `<button data-strong="${sl}" aria-label="Strengthen for ${cost} Arcanite" ${have >= cost ? '' : 'disabled'}>${arcs(cost, false)}</button>`}</div>`; }).join('')}
+          cost === undefined ? '<em class="knownmark">Full</em>' : `<button data-strong="${sl}" aria-label="Strengthen for ${cost} Arcanite" ${have >= cost ? '' : 'disabled'}>${arcs(cost, false)}</button>`}</div>`; }).join('')}</div>
       <button id="back" class="wide">Back</button>`, true, refresh);
     wireSmithTabs();
     overlay.querySelectorAll<HTMLElement>('[data-strong]').forEach(el => el.addEventListener('click', () => {

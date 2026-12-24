@@ -1455,3 +1455,6 @@ body.bigonly #ghost span { font-size: 17px; }
 .pips i.on { background: #ffb347; box-shadow: 0 0 5px #b0601c; }
 .buyrow .bt .plus { color: #3ee03a; }
 .pop.arcanite { color: #ffcf7a; font-size: 15px; font-weight: 700; animation-duration: 1.8s; }
+.arcpay .arcs { color: #7a3a10; } /* (on the board's parchment) */
+.steps { display: grid; gap: 7px; width: 100%; }
+.steps .buyrow { margin: 0 auto; padding: 6px 10px; }
