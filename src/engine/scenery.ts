@@ -62,7 +62,7 @@ export const FAR_SCENERY: Partial<Record<FarId, Scenery>> = {
   dragonblight: {
     rock: [['lm_frock_blight', 1.6], ['lm_frock_blight', 1.3]], wall: [['lm_frock_blight', 0.9], ['lm_ft_blightpine', 1.1]], trees: [['lm_ft_blightpine', 1.4], ['lm_ft_blight', 1.3], ['lm_ft_blightpine', 1.2]],
     solid: [['lm_ft_blight', 1.3], ['lm_ft_blight', 1], ['lm_fd_dragonrib', 1.3], ['lm_frock_blight', 0.6], ['lm_fd_dragonrib', 1]], often: 0.036,
-    dress: [['lm_fd_dragonclaw', 1.1], ['lm_fd_dragonclaw', 0.8], ['hw_bone_a', 1.4], ['hw_ribcage', 1.7], ['lm_frock_blight', 0.16], ['sn_bush_1', 1.2]], dressing: 0.26,
+    dress: [['lm_fd_dragonclaw', 1.1], ['lm_fd_dragonclaw', 0.8], ['hw_bone_a', 1.4], ['hw_ribcage', 1.7], ['lm_frock_blight', 0.16], ['lm_fd_dragonclaw', 0.6]], dressing: 0.26,
   },
   grizzly: {
     rock: [['lm_frock_grizzly', 1.6], ['lm_ft_grizzly_b', 1.2], ['lm_frock_grizzly', 1.3]], wall: [['lm_ft_grizzly_b', 1.1], ['lm_frock_grizzly', 0.8], ['lm_ft_grizzly_a', 0.9]], trees: [['lm_ft_grizzly_a', 1.25], ['lm_ft_grizzly_b', 1.3], ['lm_ft_grizamber', 1.3]],
@@ -82,7 +82,7 @@ export const FAR_SCENERY: Partial<Record<FarId, Scenery>> = {
   stormpeaks: {
     rock: [['lm_frock_storm', 1.6], ['lm_frock_storm', 1.3], ['lm_frock_storm', 1.8]], wall: [['lm_frock_storm', 0.9], ['lm_ft_storm', 1.2], ['lm_frock_stormice', 1]], trees: [['lm_ft_storm', 1.4], ['lm_ft_storm', 1.7]],
     solid: [['lm_frock_storm', 0.6], ['lm_ft_storm', 1.4], ['lm_frock_stormice', 0.9], ['lm_ft_storm', 1.1]], often: 0.036,
-    dress: [['lm_fd_stormice', 1.1], ['lm_fd_stormice', 0.8], ['lm_frock_storm', 0.14], ['lm_frock_storm', 0.18], ['sn_bush_1', 1.2]], dressing: 0.24,
+    dress: [['lm_fd_stormice', 1.1], ['lm_fd_stormice', 0.8], ['lm_frock_storm', 0.14], ['lm_frock_storm', 0.18], ['lm_fd_stormice', 0.6]], dressing: 0.24,
   },
   icecrown: {
     rock: [['lm_frock_crown', 1.6], ['lm_frock_crown', 1.3], ['lm_frock_saronite', 1.5]], wall: [['lm_frock_saronite', 1.1], ['lm_frock_crown', 0.9]], trees: [['lm_frock_saronite', 1.2]],
@@ -97,6 +97,6 @@ export const FAR_SCENERY: Partial<Record<FarId, Scenery>> = {
   wintergrasp: {
     rock: [['lm_frock_grasp', 1.5], ['lm_frock_grasp', 1.2]], wall: [['lm_ft_grasp', 1], ['lm_frock_grasp', 0.8]], trees: [['lm_ft_grasp', 1.2], ['lm_ft_blightpine', 1.3]],
     solid: [['lm_ft_grasp', 1.3], ['lm_ft_grasp', 1], ['lm_frock_grasp', 0.6], ['lm_fd_siege', 1.4]], often: 0.038,
-    dress: [['lm_fd_siege', 0.8], ['lm_frock_grasp', 0.16], ['hw_bone_a', 1.3], ['sn_bush_1', 1.3], ['hw_ribcage', 1.6]], dressing: 0.24,
+    dress: [['lm_fd_siege', 0.8], ['lm_frock_grasp', 0.16], ['hw_bone_a', 1.3], ['lm_frock_grasp', 0.22], ['hw_ribcage', 1.6]], dressing: 0.24,
   },
 };
