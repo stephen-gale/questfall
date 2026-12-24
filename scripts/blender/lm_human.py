@@ -400,5 +400,6 @@ ALL = {
     'farm_red': lambda: farm('lm_red_farm', RED_R, RED_R), 'stromgarde': lambda: islekeep('lm_stromgarde', GREY),
     'saldean': saldean, 'village': lambda: village('lm_moonbrook', THATCH_R, OLDWOOD), 'village_grey': lambda: village('lm_pyrewood', DARK_R, PLASTER, ruined=True), 'dalaran': dalaran,
 }
-for n, f in ALL.items():
-    if not WANT or n in WANT: f().export(OUT)
+if __name__ == '__main__':
+    for n, f in ALL.items():
+        if not WANT or n in WANT: f().export(OUT)

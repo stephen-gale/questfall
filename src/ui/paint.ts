@@ -186,10 +186,10 @@ export function paintRole(kind: string, file: string): Role {
     return /^dg_(rfc|wc|dm|mar)_(rock|falls|landslide)/.test(kind) ? 'rock' : /_(col|thorn|bones|ribs|bones|web|cocoon|crystal|eggs|orange|purple)/.test(kind) ? 'plain' : 'built';
   }
   if (/^t_/.test(kind)) return /oak|tree/.test(kind) ? 'plant' : 'built'; // (the town's own: its archery range isn't an arch of rock)
-  if (/logging|lumber|gate|^wall/.test(k)) return 'built';
+  if (/logging|lumber|gate|^wall|_farm$|furbolg_logs|raven_hill|plague_arch/.test(k)) return 'built';
   if (/crystal|shards|ice_spire|bone|skull|skeleton|ribcage|_glow|egg/.test(k)) return 'plain';
   if (/tree|pine|oak|palm|bush|(^|_)fern|_dead|grass|reed|bamboo|birch|willow|cactus|flower|vine|mush|shroom|seaweed|mangrove|stump|log|clover|plant|petal|wispy|orchard|tuft|acacia|wheat|cabbage|pumpkin|hay|bramble|web/.test(k)) return /shrine/.test(k) ? 'built' : 'plant';
-  if (/rock|cliff|mountain|hill|boulder|basalt|obsidian|crag|pebble|cave|arch|stone_circle|wraith_stones|ash_pillar|fire_plume|steam_vent|springs|frozen_lake|_pit|oasis|watering_hole|crater|sandstone|dune|^rb_(copper|gold|iron|silver|stone)/.test(k)) return /hive_arch|moonarch/.test(k) ? 'built' : 'rock';
+  if (/rock|cliff|mountain|hill|boulder|basalt|obsidian|crag|pebble|cave|arch|stone_circle|binding_circle|wraith_stones|ash_pillar|fire_plume|steam_vent|springs|frozen_lake|_pit|oasis|watering_hole|crater|sandstone|dune|^rb_(copper|gold|iron|silver|stone)/.test(k)) return /hive_arch|moonarch/.test(k) ? 'built' : 'rock';
   if (/^(t_|lm_|wall|ruin|pillar|column|fence|tent|barrier|banner|flag|crate|barrel|chest|sack|lumber|weaponrack|torch|floor_tile|rubble|hw_(fence|gate|grave|crypt|coffin|marker|post|lantern)|mk_|rb_(logs|planks|pallet)|pk_(house|dock|ship|barrel|chest|bucket|cannon))/.test(kind)) return 'built';
   return 'auto';
 }

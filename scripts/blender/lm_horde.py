@@ -191,7 +191,7 @@ def frostmane():
     for x, y in ((2.0, 3.0), (4.2, 2.2), (1.6, 0.9), (3.8, 0.0)): k.tube([(x, y, 0), (x, y, 1.5)], 0.17, TUSK, n=6)
     for i in range(6): k.tube([(1.55 - i * 0.17, 0.3 - i * 0.42, 1.2 - i * 0.21), (3.45 - i * 0.17, -0.55 - i * 0.42, 1.2 - i * 0.21)], 0.13, TUSK if i % 2 else POST, n=6)
     m = k.mark(); k.cyl(0.85, 0.85, 1.7, (0, 0.85, 0.95), rot=(90, 0, 0), n=14, paint=HIDE_D); [k.cyl(0.94, 0.94, 0.16, (0, y, 0.95), rot=(90, 0, 0), n=14, paint=TUSK) for y in (0.9, -0.7)]; [k.box((0.2, 1.8, 0.5), (s * 0.6, 0, 0), paint=POST) for s in (-1, 1)]; k.group(m, rot=(0, 0, 68)); k.group(m, loc=(5.6, -2.4, 0))
-    k.cage(-0.7, -4.6, 1.0, 8); k.cage(1.6, -4.8, 0.85, -12); k.fire(-1.4, -1.4, 0.8, False); k.torch(-1.6, 0.9); k.cyl(3.4, 3.2, 0.05, (-0.4, -2.4, 0), n=16, paint=EARTH, jitter=0.2)
+    k.cage(-0.7, -4.6, 1.0, 8); k.cage(1.6, -4.8, 0.85, -12); k.fire(-1.4, -1.4, 0.8, False); k.torch(-1.6, 0.9)
     for x, y, r in ((-5.6, -1.4, 1.2), (6.0, 1.2, 1.1), (0.2, 4.6, 1.5), (-5.8, 4.2, 1.2)): k.ball(r, (x, y, 0), scale=(1.4, 1.1, 0.35), paint=SNOW, sub=2, jitter=0.08)
     return k
 
