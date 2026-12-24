@@ -1293,6 +1293,9 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
 ## Older mobs made again (2026-12-23 on)
 - Steve: every existing mob held against a **large** picture of its own, front view too, and rebuilt where it strayed. The bodies are now
   `outkit.py`'s `Man` in WoW's proportions, no longer KayKit's figures; the sections above on the rebuilt ones are history.
+- **Newer** (2026-12-24, one body for each kind): every one of a playable race, ordinary or boss, stands on the players' own figure (`Hero` in `herokit.py`),
+  shaped to WoW's proportions as it loads (`src/ui/physique.ts`); kinds players can't be share one build each (`kinds.py`). `Man` is only for the rest.
+  Northrend's trolls and iron dwarves moved from `northmen.py` to `northkin.py`.
 - `oldfolk.py`: bandits, Crimson Oath, buccaneer, Duskhammer, Ebonpact, necromancer, Deathless. `oldtrolls.py`: the twelve trolls, each
   tribe its own bodies (the `troll-*` tint atlases are gone). `oldkin.py`: ghoul, zombie, orcs, dwarves, gnomes.
 - `oldwilds.py`: satyrs, succubus, naga siren, banshee, Sentinel, druid, harpies (their arm and leg turns in each clip are keyed afresh by `rekey`).

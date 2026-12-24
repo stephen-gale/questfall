@@ -52,6 +52,8 @@ import type { RaceId } from './races';
 import { Folk, type Contact, type GiverMark } from './folk';
 import { QuestThings } from './questThings';
 import { Chests } from './chests';
+import { GatherNodes } from './gatherNodes';
+import { tierHere } from '../engine/professions';
 import { Usable, type UsablePiece } from './usable';
 import { Eye } from './cull';
 import { rest } from './bodies';
@@ -777,6 +779,7 @@ export class View {
   readonly rift: Portal;
   private things: QuestThings;
   private chests: Chests;
+  private nodes: GatherNodes;
   /** The buildings you can use (your trainer, the smith, the merchant), glowing softly: usable.ts. */
   private usable: Usable;
   private worldSeed: number;
@@ -907,6 +910,7 @@ export class View {
     this.rift = new Portal(this.scene);
     this.things = new QuestThings(this.scene, this.glowTex);
     this.chests = new Chests(this.scene, this.glowTex);
+    this.nodes = new GatherNodes(this.scene, this.glowTex);
     this.usable = new Usable(this.scene);
     // The guide arrow: a golden chevron at the edge of the screen, on the side where the target is.
     this.arrow = document.getElementById('guide')!;
@@ -1302,7 +1306,7 @@ export class View {
     setTimeout(() => {
       if (this.worldSeed !== seed) return;
       letGo([...here, ...this.stocked.last, ...this.ahead ? mobModels(zone(this.ahead.seed)) : [], ...s.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), e.rare)[0])]);
-      letGoProps(new Set([...this.world.kinds, ...this.ahead?.world?.kinds ?? []]));
+      letGoProps(new Set([...this.world.kinds, ...this.ahead?.world?.kinds ?? [], ...this.nodes.kinds]));
     }, 3000); // (once what's on the screen has settled)
   }
   private stocked = { seed: 0, here: [] as ModelKey[], last: [] as ModelKey[] };
@@ -1567,6 +1571,7 @@ export class View {
     this.folk.update(dt, { x: px, z: pz }, this.time);
     this.things.sync(cur, this.time);
     this.chests.sync(cur, this.time, dt);
+    this.nodes.sync(cur, this.time, dt);
     this.usable.update(this.time, px, pz);
     // The swoosh follows the blade from just before the hit through the follow-through (the Warrior's sword only).
     const a = p1.action;
@@ -2340,6 +2345,23 @@ export class View {
           this.fx.ring(at0.clone().setY(at0.y + 0.05), 1.8, c.trail, 0.6, 0.3);
           this.fx.sparksAt(at0.clone().setY(at0.y + 0.7), new THREE.Vector3(0, 2.2, 0), 26, c.trail);
           this.fx.sparksAt(at0.clone().setY(at0.y + 0.7), new THREE.Vector3(0, 1.6, 0), 14, 0xffd860);
+          break;
+        }
+        case 'mats': {
+          // A vein, herb or pool picked as you pass: a burst in its colour, and what came of it over your head.
+          if (e.from === 'quest' || e.from === 'mob') break;
+          const o = at(e.pos.x, e.pos.z, heightAt(e.pos.x, e.pos.z)), c = GatherNodes.shine(e.from, tierHere(zoneKind(s.worldSeed), s.level));
+          sfx.gathered(e.from); buzz([12, 30, 18]);
+          this.fx.ring(o.clone().setY(o.y + 0.06), e.from === 'fish' ? 2 : 1.4, c, 0.5, 0.22, 0.7);
+          this.fx.sparksAt(o.clone().setY(o.y + 0.7), new THREE.Vector3(0, 1.8, 0), 18, c);
+          break;
+        }
+        case 'proc': {
+          // An enchantment going off: fire off the blow, life drawn to you, or a gold light as the fury comes on.
+          const o = at(e.pos.x, e.pos.z, heightAt(e.pos.x, e.pos.z)), [c, r] = e.what === 'burn' ? [0xff8a30, 0.9] : e.what === 'drain' ? [0x60e070, 1.1] : [0xffd860, 1.7];
+          this.fx.sparksAt(o.clone().setY(o.y + 1), new THREE.Vector3(0, 1.4, 0), e.what === 'rally' ? 22 : 10, c);
+          this.fx.ring(o.clone().setY(o.y + 0.06), r, c, 0.4, 0.2, 0.6);
+          if (e.what === 'rally') sfx.holy();
           break;
         }
         case 'bodyDrop': if (e.item.rarity === 'epic') sfx.epicDrop(); else sfx.drop(); break; // (into the body: its glitter shows it)

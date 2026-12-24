@@ -341,7 +341,7 @@ function parts(kind: string, g: GLTF) {
     if (painted) { material = material.clone(); paintDetail(material, role); }
     const dungeon = kind.startsWith('dg_');
     if (dungeon) glowing(material);
-    seeThrough(material, role !== 'built' || (dungeon && /_(block|col|wall)/.test(kind))); // (the ring cuts trees and rocks, not roofs and walls: a building half cut away looks broken)
+    seeThrough(material, role !== 'built' && !kind.startsWith('gn_') || (dungeon && /_(block|col|wall)/.test(kind))); // (the ring cuts trees and rocks, not roofs and walls: a building half cut away looks broken; nor what's there to gather)
     if (painted) { const own = `see-paint-${role}${dungeon ? '-glow' : ''}${material.userData.ring ? '-ring' : ''}`; material.customProgramCacheKey = () => own; }
     const wind = windOf(al?.file ?? kind); // (trees, bushes and grass sway: gfx.ts)
     if (wind) windy(material, wind);

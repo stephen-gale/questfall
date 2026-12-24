@@ -76,6 +76,26 @@ export const REPUTATION = { on: true, steps: [0, 3000, 9000, 21000, 42000], ques
  *  you're fighting something else he holds back at `wait` m till you're done. Away from you or your corpse, he's gone past
  *  `gone` m. He drops a green, a blue `blue` of the time; a rank gained, a blue as well. */
 export const RIVAL = { on: false /* (out of the game for now, Steve 2026-12-23: true brings back the rivals, ranks and achievements) */, level: 10, first: 350, every: [1400, 2800] as const, ahead: 30, clear: 15, hp: 0.7, near: 6, far: 7.5, patience: 25, wait: 13, gone: 25, blue: 0.25, early: 0.8 };
+/** Professions (professions.ts, gather.ts; Steve 2026-12-24: "Build out professions but don't enable in game yet. Have them
+ *  ready to go"). `on: true` brings them in; while off nothing is earned, shown or saved.
+ *  Materials: a quest handed in pays `quest` of its mobs' kind and `questGem` gems; a kill has `kill` of the chance of one (a rare elite or a
+ *  quest's boss `big`, and at 60 a rare material); a vein, herb or fishing pool gives `node`, `spots` of them out in a zone
+ *  at least `gap` m apart, picked by coming within `reach` m (a pool's `cast`), and back after `back` s.
+ *  A gatherer's ranks come at `gather` brought in, each adding `rankYield`. The tiers open at `levels`.
+ *  What's made costs `cost`; what it's worth: LINES in professions.ts, but for what goes off on a blow: `burn` and `drain`
+ *  its chance, and `rally` (after `every` blows landed, the next `blows` hit harder: counted, never timed). */
+export const PROFESSIONS = {
+  on: false as boolean,
+  levels: [5, 15, 30, 45, 60, 60] as const,
+  quest: 6, questGem: 2, kill: 0.12, big: 3, rare: 1,
+  node: [2, 4] as const, gem: 0.35, spots: { ore: 7, herb: 7, fish: 4 }, gap: 26, reach: 2.4, cast: 5, back: 600,
+  gather: [40, 150, 400, 900, 2000] as const, rankYield: 0.1,
+  cost: { main: [6, 8, 10, 14, 16, 20] as const, other: [2, 3, 3, 5, 5, 6] as const, coin: 0.5, forge: 1.25 },
+  epic: { main: 30, other: 15, rare: 3, coin: 4, budget: [3.1, 9.4, 18.7] as const },
+  glyphs: [15, 30, 50] as const, glyph: { damage: 0.12, cooldown: 0.15 },
+  disenchant: { green: 1, blue: 3, epic: 8 }, transmute: 3, bag: 2,
+  burn: 0.12, drain: 0.06, rally: { every: 40, blows: 10, heal: 0.05 },
+};
 /** Exploring (src/engine/explore.ts): each of a zone's named places found gives this share of the XP your
  *  level takes, rounded but never under 1 (Steve: XP at every level), once a visit. Very small (Steve, 2026-12-17: walking out of
  *  the city took him to level 3 when it was a tenth of a quest's XP): a whole zone explored is about a fifth of a level. */
@@ -1750,6 +1770,21 @@ export const JUNK: { match: RegExp; items: [string, string][] }[] = [
   { match: /skel|zombie|ghoul|ghost|wraith|banshee|apparition|lich|abom|necro|grave|deathstalker|drowned|geist|valkyr|vargul|kvaldir|mossflayer|mosscannibal|deadfurbolg|gargoyle|plague|minion|brute|chieftain|^archer$|^guard$/, items: [['Bone Fragments', 'j_bone'], ['Rotten Rag', 'j_cloth'], ['Cracked Skull', 'j_bone']] },
   { match: /threshadon|wyvern|wolf|helboar|clefthoof|talbuk|elekk|warpstalker|hydra|netherdrake|magnataur|wolvar|mammoth|rhino$|shoveltusk|worg|hyena|lion|tiger|panther|saber|bear|boar|fox|gorilla|silverback|yeti|kodo|bull|stag|zhevra|giraffe|thunderhoof|monkroose|furbolg|rat$|owlbeast|matriarch|tyrantking|hound/, items: [['Broken Fang', 'j_fang'], ['Ragged Pelt', 'j_hide'], ['Cracked Claw', 'j_claw'], ['Torn Hide', 'j_hide']] },
   { match: /./, items: [['Torn Cloth Scrap', 'j_cloth'], ['Tarnished Earring', 'j_trinket'], ['Cracked Vial', 'j_vial'], ['Frayed Rag', 'j_cloth']] },
+];
+
+/** The kind of material a mob leaves (professions.ts), by its family: beasts leather, folk cloth, stone, fire and machines ore,
+ *  plants and the fey herbs, spirits, demons and dragons dust, the sea's folk fish. The first that fits. */
+export const JUNK_KINDS: { match: RegExp; mat: 'ore' | 'leather' | 'cloth' | 'herb' | 'dust' | 'fish' }[] = [
+  { match: /gnometank|gnomestrider|gnomebot|shredder|harvest|sparkwright|radguard|compactbot|mechagnome|arachnobot|bomberbot/, mat: 'ore' },
+  { match: /imp$|impling|voidwalker|succubus|felguard|felhound|dreadlord|infernal|satyr|doomguard/, mat: 'dust' },
+  { match: /whelp|drake|wyrm|drakonid|dragonspawn|scalebane|faerie/, mat: 'dust' },
+  { match: /crab|makrura|turtle|murloc|naga|finback|jawbrute|tentacle|gorloc|tuskarr|threshadon|crocolisk|hydra|kvaldir/, mat: 'fish' },
+  { match: /treant|lasher|thornhulk|prickling|mush|spore|dryad|bogbeast|ooze|bogtyrant|leafent|moonkin/, mat: 'herb' },
+  { match: /elemental|golem|giant|earthen|rockcaller|earthcaller|rimefiend|redgale|snowling|trogg|kobold|constellation|titankeeper/, mat: 'ore' },
+  { match: /ghost|wraith|banshee|apparition|lich|necro|geist|valkyr|spectral|phantom|skelmage|warlock|mage|cult|caster|oracle|hexer/, mat: 'dust' },
+  { match: /spider|scorpid|silithid|scarab|wasp|cryptfiend|grub|borer|ravager|moth|netherray|nerubian|jormungar|fencreeper|armabee|serpent|snake|frog/, mat: 'herb' },
+  { match: /owl|eagle|vulture|roc$|gryphon|hippogryph|pterrordax|bat$|nightwing|birb|strider|chimaera|windserpent|skycoil|raptor|rex|saurus|tops|basilisk|lizard|tarbeast|sailback|wyvern|wolf|helboar|clefthoof|talbuk|elekk|warpstalker|magnataur|mammoth|rhino|shoveltusk|worg|hyena|lion|tiger|panther|saber|bear|boar|fox|gorilla|silverback|yeti|kodo|bull|stag|zhevra|giraffe|thunderhoof|monkroose|furbolg|rat$|matriarch|tyrantking|hound|centaur|quilboar/, mat: 'leather' },
+  { match: /./, mat: 'cloth' },
 ];
 
 /** New players' one-off hints (Steve's kids, 2026-12-19): the big button pressed `mashes` times within `mashWithin` ms

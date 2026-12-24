@@ -1063,6 +1063,7 @@ body.menu #guide { display: none; }
 #overlay .tabs button { min-width: 0; min-height: 44px; font-size: 13px; }
 #overlay .tabs button.on { pointer-events: none; }
 .shoptabs { margin: 4px auto 8px; }
+.tabs.four { width: min(350px, 92vw); gap: 6px; } #overlay .tabs.four button { padding: 0 2px; }
 
 /* Settings: which copy of the game this is and when it was built (to tell an old cached one from the latest). */
 #overlay .played-total { margin-top: 14px; font-size: 13px; color: var(--muted, #9a8f7a); text-align: center; }
@@ -1072,6 +1073,15 @@ body.menu #guide { display: none; }
 /* Names: on the home screen, the Character screen and the Change character rows; typed in when a character's made. */
 .cname { font: 700 22px var(--title); color: var(--gold); text-transform: none; }
 .figure b.cname { font-size: 20px; }
+/* The title worn, over or under the name (titles.ts); on the Character screen the two are a button, to pick another. */
+.ctitle { font: 15px/1.15 var(--title); color: #e9dcc0; text-align: center; text-wrap: balance; }
+.ctitle.none { font: 13px var(--body); color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.selwho .ctitle { font-size: 17px; text-shadow: 0 1px 3px #000; }
+#overlay button#titlebtn { min-width: 0; min-height: 44px; width: 100%; padding: 0; display: grid; justify-items: center; align-content: center; gap: 2px; background: none; border: 0; box-shadow: none; }
+#overlay button.ach small.ttl { color: #e9dcc0; }
+.achlist.titles { padding: 10px 0 0; } #overlay .titles button.ach:disabled { opacity: 1; filter: none; }
+#overlay .titles button.ach.worn { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); } #overlay .titles button.ach.worn > i { color: var(--gold); }
+#banner .wtitle { display: block; margin-top: 6px; font: 17px var(--title); color: #ffe3a0; text-shadow: 0 1px 2px #000, 0 0 4px #000d, 0 0 10px #000c; }
 .figure .setprog { font-family: var(--body); font-size: 13px; color: var(--muted); }
 .figure .setprog b { color: var(--gold); }
 .figure .setprog.full b { color: #1eff00; }
@@ -1519,3 +1529,33 @@ i.lock { flex: none; width: 24px; height: 24px; background: url('./img/lock.svg'
 .loreboss h3 { margin: 0 0 4px; font: 400 19px/1.2 var(--title); color: var(--gold); text-align: left; } .loreboss p { margin: 0; }
 #questcard .card.stone .loreboss h3 { margin: 0 0 4px; font-size: 19px; color: #14386e; text-align: left; } #questcard .card.stone :is(.lore, .loreboss p) { margin: 0; text-align: left; }
 #questcard .card.stone .tolore { display: block; width: auto; min-width: 116px; min-height: 44px; margin: 10px auto 0; padding: 0 12px; font: 14px var(--title); color: var(--btn-text); background: var(--btn-alt); border: 0; border-radius: 5px; box-shadow: var(--btn-edge); text-shadow: var(--outline); }
+
+/* Professions: a row for each thing to make, its cost as small pictures, red where you're short. */
+.craft { display: block; object-fit: contain; border-radius: 3px; }
+.cost { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 13px; color: #e8dcc0; }
+.cost > span { display: inline-flex; align-items: center; gap: 3px; } .cost > span.short { color: #ff5a46; }
+.mat { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; } .mat + .mat { margin-left: 8px; }
+#overlay .tabs.proftabs { grid-template-columns: repeat(5, 1fr); gap: 4px; width: min(370px, 94vw); }
+#overlay .tabs.proftabs button { padding: 0 2px; font-size: 12px; letter-spacing: 0; }
+.prow .bt b { line-height: 1.15; } .prow .bt .epic { color: #c06aff; } .prow .bt .blue { color: #4aa3ff; }
+#overlay .prow .bt small.place { font-size: 12px; order: -1; } .prow .caret { font-style: normal; color: var(--gold); }
+.prow .does i { font-style: normal; color: #a89878; }
+#overlay .prow button { flex: 0 0 76px; width: 76px; }
+.prow.best { border-color: #c9a062; } .prow[data-place], .prow[data-look] { cursor: pointer; }
+.lock { color: #e0604a !important; }
+.tip .phead { margin: 0; }
+.tip .pick { display: flex; align-items: center; gap: 10px; } .tip .pick + .pick { border-top: 1px solid #ffffff14; padding-top: 10px; }
+.tip .pick .bi { flex: none; width: 44px; height: 44px; } .tip .pick .bi > * { width: 44px; height: 44px; }
+.tip .pick .bt { flex: 1; display: grid; gap: 2px; } .tip .pick .does { color: #e8c872; font-size: 12px; line-height: 1.25; }
+#overlay .tip .pick button { flex: 0 0 68px; width: 68px; min-width: 0; margin: 0; padding: 0 4px; } .tip .pick em { flex: 0 0 68px; text-align: center; font-style: normal; font-size: 13px; color: #8fd07a; }
+.gset { display: flex; gap: 10px; justify-content: center; }
+.gslot { width: 56px; height: 56px; display: grid; place-items: center; border: 1px solid var(--edge); border-radius: 50%; overflow: hidden; background: #0008; } .gslot.has { border-color: #c9a062; }
+.gslot small { font-size: 12px; text-align: center; color: #a89878; } .gslot > :not(small) { width: 56px; height: 56px; }
+.costhead { display: flex; gap: 10px; align-items: center; margin: 0; font-size: 14px; }
+.mats { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; width: min(364px, 94vw); }
+#overlay .mcell { width: 100%; min-width: 0; aspect-ratio: 1; min-height: 44px; height: auto; padding: 0; margin: 0; position: relative; } .mcell .craft { width: 100%; height: 100%; } .mcell.none .craft { filter: grayscale(1) brightness(.45); } .mcell.none .stack { color: #8a8274; }
+.mathead { display: flex; align-items: center; gap: 10px; } .mathead h3 { margin: 0; }
+.trans { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; } .trans small { flex: 1 0 100%; } #overlay .trans .cell { width: 46px; min-width: 0; height: 46px; padding: 0; margin: 0; position: relative; } .trans .cell .craft { width: 100%; height: 100%; }
+.pbar { position: relative; display: block; height: 16px; border: 1px solid #000; border-radius: 3px; background: #1a1614; overflow: hidden; } .pbar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#3a6ad0, #22408a); } .pbar b { position: relative; display: block; text-align: center; font-size: 12px; line-height: 14px; color: #fff; }
+.pays { margin: 4px 0 0; font-size: 14px; } .tdust .mat { margin-left: 6px; }
+.plist { display: grid; justify-items: center; gap: 10px; width: 100%; } .plist .buyrow { margin: 0 auto; }

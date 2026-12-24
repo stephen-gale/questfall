@@ -11,7 +11,7 @@ import { GAME_ICONS } from './gameIcons';
 import { markTexture } from './folk';
 
 /** Something else worth going to: loot lying about (its rarity's colour), a quest giver, a flight master or a rare elite. */
-export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'flight' | 'rare'; colour: string; glyph?: string }
+export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'flight' | 'rare' | 'gather'; colour: string; glyph?: string }
 /** An objective: where to go (a quest giver's shows their ! or ? in place of the sword). */
 export type Goal = Vec & { glyph?: string };
 
@@ -260,6 +260,7 @@ export function mark(g: CanvasRenderingContext2D, x: number, y: number, size: nu
     for (const [a, l] of fs) { feather(a, l); g.fill(); g.stroke(); }
     g.restore(); return;
   }
+  if (m.kind === 'gather') { g.fillStyle = m.colour; g.strokeStyle = '#20160a'; g.lineWidth = Math.max(1, size * 0.12); g.beginPath(); g.arc(x, y, size * 0.36, 0, Math.PI * 2); g.fill(); g.stroke(); return; } // (as WoW's: a small gold dot)
   if (m.kind === 'rare') { const S = size * 2.35; g.imageSmoothingEnabled = true; g.drawImage(rareStar(Math.round(S)), x - S / 2, y - S / 2, S, S); return; }
   const h = size / 2;
   g.save(); g.translate(x, y); g.lineJoin = 'round';
