@@ -273,13 +273,15 @@ const MODELS = {
   spiderlurker: { src: `${process.env.MOBS ?? 'mobs'}/spider/spiderlurker.glb`, clips: ['Spider_Idle', 'Spider_Walk', 'Spider_Attack', 'Spider_Jump', 'Spider_Death'] },
   tarantula: { src: `${process.env.MOBS ?? 'mobs'}/rares/raretarantula.glb`, clips: ['Spider_Idle', 'Spider_Walk', 'Spider_Attack', 'Spider_Jump', 'Spider_Death'] }, // (rarebugs.py tarantula)
   // From Quaternius's Ultimate Monsters: the desert's cactus creatures.
-  // The forest's outlaws: the Redmask Cutthroat and Firebrand (scripts/blender/human.py, human_caster.py; the desert's
-  // Dune Bandits are the cutthroat in sand colours, human-sand).
-  woodbandit: { src: mob('human'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['human-sand'] },
-  banditmage: { src: mob('human_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
-  crusader: { src: mob('crusader'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] }, // (scripts/blender/crusade.py)
+  // People of the old world (scripts/blender/oldfolk.py): the Redmask, Blackveil and Dune bandits here, their kin further down.
+  woodbandit: { src: mob('woodbandit'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  footpad: { src: mob('footpad'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  bandit: { src: mob('bandit'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  banditmage: { src: mob('banditmage'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  shadowmage: { src: mob('shadowmage'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  crusader: { src: mob('crusader'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   inquisitor: { src: mob('inquisitor'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
-  buccaneer: { src: mob('buccaneer'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] }, // (scripts/blender/pirate.py)
+  buccaneer: { src: mob('buccaneer'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   magus: { src: mob('magus'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   ogre: { src: raw('big__Orc.gltf'), clips: ['Idle', 'Walk', 'Weapon', 'HitReact', 'Death'] },
   thornhulk: { src: raw('big__Cactoro.gltf'), clips: ['Idle', 'Walk', 'Punch', 'HitReact', 'Death'] },
@@ -770,10 +772,10 @@ const MODELS = {
   imp: { src: mob('imp'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   satyrcaster: { src: mob('satyrcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The Duskhammer (scripts/blender/duskhammer.py on the Redmask's human.blend; mobs/dusk_zealot and dusk_doomsayer on the models branch).
-  duskzealot: { src: mob('dusk_zealot'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
-  duskdoomsayer: { src: mob('dusk_doomsayer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
-  pactwarlock: { src: mob('pact_warlock'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
-  pactenforcer: { src: mob('pact_enforcer'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  duskzealot: { src: mob('duskzealot'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  duskdoomsayer: { src: mob('duskdoomsayer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  pactwarlock: { src: mob('pactwarlock'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  pactenforcer: { src: mob('pactenforcer'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   satyrrogue: { src: mob('satyrrogue'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
   furbolg: { src: mob('furbolg'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   furbolgshaman: { src: mob('furbolgshaman'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
@@ -799,8 +801,8 @@ const MODELS = {
   // the warden (the Knight, helmed, a cleaver), the plaguebrewer (the Mage's robe let down, a hood, vials, a flask to throw)
   // and the deathstalker (the Rogue, hooded, two daggers). Their eyes, vials and flask glow (materials whose names end _glow).
   gravewarden: { src: `${process.env.MOBS ?? 'mobs'}/forsaken/gravewarden.glb`, clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
-  deathstalker: { src: `${process.env.MOBS ?? 'mobs'}/forsaken/deathstalker.glb`, clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
-  plaguebrewer: { src: `${process.env.MOBS ?? 'mobs'}/forsaken/plaguebrewer.glb`, clips: ['Idle', 'Running_A', 'Throw', 'Hit_A', 'Death_A'] },
+  deathstalker: { src: mob('deathstalker'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
+  plaguebrewer: { src: mob('plaguebrewer'), clips: ['Idle', 'Running_A', 'Throw', 'Hit_A', 'Death_A'] },
   // The Blightsworn Necromancer (scripts/blender/necromancer.py): the Mage in a black robe to the ground, a tall pointed hat,
   // the Knight's head, a high collar, spiked pauldrons and a staff with a glowing green crystal (necromancer_glow).
   necromancer: { src: mob('necromancer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },

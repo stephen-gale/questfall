@@ -538,7 +538,7 @@ silithid>silithidreaver | Haarka the Ravenos | Haarka the Ravenous | black, turq
 sandtroll>sandtrollhexer | Jin'Zalleh the Sandbringer | Jin'Zallah the Sandbringer | grey-brown skin, olive and gold robe, red crest | skin=6c6050 cloth=a83418 robe=807024 leather=5c4018
 sandtroll | Warleader Krazzilek | Warleader Krazzilak | grey skin, orange crest, brown leathers | skin=88807c cloth=d0581c
 hyena | Murderous Blusterpaw | Murderous Blisterpaw | tan, a red-brown spotted back, dark legs | fur=a07450 dark=40281c
-buccaneer | Andre Firebeards | Andre Firebeard | purple shirt, blue trousers, red beard | cloth=74501c dark=343c5c leather=a0441c shirt=6c3484
+buccaneer | Andre Firebeards | Andre Firebeard | purple shirt, blue trousers, red beard | cloth=343c5c dark=54402c leather=402c1c shirt=6c3484
 turtle>waterelemental | Aquementas the Unchain'd | Aquementas the Unchained | pale turquoise | water=58c0c4
 ogre>vulture | Emberwings | Emberwing | black and orange | feather=5c3420 ruff=c06820 head=b04418
 buccaneer>goblin | Fronkle the Disturbd | Fronkle the Disturbed | green, pale blue shirt | skin=54842c cloth=a4c0d0 leather=705c40

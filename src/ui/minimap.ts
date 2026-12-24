@@ -201,13 +201,13 @@ function questMark(g: CanvasRenderingContext2D, x: number, y: number, size: numb
   g.restore();
 }
 
-/** A quest giver's ! or ? (gold; grey for a quest of theirs not yet done); a pass's arrow or the trainer's +. */
+/** A quest giver's ! or ? (gold; grey for a quest of theirs not yet done); the trainer's +, the Meeting Stone's ◆. */
 function glyphMark(g: CanvasRenderingContext2D, x: number, y: number, size: number, glyph: string, colour = '#ffd200') {
   if (glyph === '!' || glyph === '?') { // (the same mark as over the board, dot and all, without its glow)
     const img = markTexture(glyph === '!' ? '!' : colour === '#ffd200' ? '?' : 'grey?').image as HTMLCanvasElement, w = size * 0.95, h = w * 1.5;
     g.drawImage(img, x - w / 2, y - h * 0.47, w, h); return;
   }
-  // (anything else, the passes' arrows and the trainer's +, in its own colour from the font)
+  // (anything else, the trainer's + and the like, in its own colour from the font)
   g.save(); g.font = `900 ${size}px "Arial Black", Impact, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.lineJoin = 'round'; g.lineWidth = size * 0.1; g.strokeStyle = colour;
   soft(g, size * 0.25); g.fillStyle = colour; for (let i = 0; i < 2; i++) { g.strokeText(glyph, x, y); g.fillText(glyph, x, y); }
