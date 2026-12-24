@@ -98,11 +98,19 @@ export class Play {
     }
   }
   hostile = (e: any) => !['dead', 'idle', 'home', 'lying', 'spawn'].includes(e.state);
+  /** Whether one not fighting yet is in the same room, or not far round to it: what lies behind a wall is left till the way leads there
+   *  (going for it, 14 m off through the wall, took you out of its reach and back again for ever). Kept a second. */
+  nears = new Map<number, [number, boolean]>();
+  near(e: any): boolean {
+    const was = this.nears.get(e.id); if (was && was[0] > this.ticks) return was[1];
+    const at = this.s.player.pos, g = detour(this.z, at, e.pos), ok = D(g, e.pos) < 0.01 || (route(this.z, at, [e.pos])?.d ?? 99) < 20;
+    this.nears.set(e.id, [this.ticks + 60, ok]); return ok;
+  }
   /** Who's being fought: whoever is after you, nearest first. */
   foe(want?: (e: any) => boolean) {
     const p = this.s.player, near = (l: any[]) => l.sort((a, b) => D(a.pos, p.pos) - D(b.pos, p.pos))[0];
     const at = this.s.enemies.filter(e => this.hostile(e) && D(e.pos, p.pos) < 24 && !(this.ignore.get(e.id)! > this.ticks));
-    return near(at) ?? (want ? near(this.s.enemies.filter(e => e.state !== 'dead' && e.state !== 'home' && e.state !== 'spawn' && want(e) && D(e.pos, p.pos) < 14 && !(this.ignore.get(e.id)! > this.ticks))) : undefined);
+    return near(at) ?? (want ? near(this.s.enemies.filter(e => e.state !== 'dead' && e.state !== 'home' && e.state !== 'spawn' && want(e) && D(e.pos, p.pos) < 14 && !(this.ignore.get(e.id)! > this.ticks) && this.near(e))) : undefined);
   }
   /** One tick of fighting one of them. */
   fight(e: any) {

@@ -37,6 +37,7 @@ export const HOME_SCENERY: Partial<Record<string, HomeScenery>> = {
   },
   // Redridge: red-orange earth and rock, olive-gold trees.
   redridge: {
+    heart: [...all(OAKS, 'olivegold', 2), ...crags('redridge', 1.2)],
     rock: crags('redridge'), wall: [...all(OAKS, 'olivegold', 1.9), ...boulders('redridge', 3)], trees: [...all(OAKS, 'olivegold', 2.1), ['un_oak_5~rust', 2]], solid: [...all(OAKS, 'olivegold', 2), ...boulders('redridge')], often: 0.055, thick: 0.5,
     dress: [...tuft('olivegold'), ['rock_e~redridge', 0.6], ['un_stump~brown', 1.6]], dressing: 0.42, fence: ['lm_fence_rail', 0.3],
   },
@@ -47,6 +48,7 @@ export const HOME_SCENERY: Partial<Record<string, HomeScenery>> = {
   },
   // Deadwind Pass: grey-blue rock and gnarled grey trees, hardly a blade of grass.
   deadwind: {
+    stands: 3, heart: [...crags('deadwind', 1.3), ...all(BARE, 'ashen', 2.1)],
     rock: crags('deadwind', 3), wall: [...boulders('deadwind', 3.6), ['un_dead_1~ashen', 2]], trees: all(BARE, 'ashen', 2.2), solid: [...all(BARE, 'ashen', 2.1), ...boulders('deadwind')], often: 0.05, thick: 0.3,
     dress: [['rock_e~deadwind', 0.6], ['rock_e~deadwind', 0.7], ...BONES], dressing: 0.28,
   },
@@ -67,6 +69,7 @@ export const HOME_SCENERY: Partial<Record<string, HomeScenery>> = {
   },
   // Arathi: open golden-green moor, grey boulders, a few round pale trees, old dry-stone walls.
   arathi: {
+    heart: [...all(OAKS, 'light', 1.9), ...crags('arathi', 1.2), ['lm_hillock', 1.2], ['lm_drystone', 1]],
     rock: crags('arathi'), wall: [...boulders('arathi', 3.6), ['un_oak_1~light', 1.9]], trees: all(OAKS, 'light', 2), solid: [...boulders('arathi', 2.6), ...all(OAKS, 'light', 1.9), ['lm_hillock', 1.2], ['lm_drystone', 1]], often: 0.035, thick: 0.35,
     dress: [...tuft('moor'), ['f_grass_1_a~moor', 1.7], ['rock_e~arathi', 0.6], ['lm_drystone', 1]], dressing: 0.45,
   },
@@ -107,16 +110,19 @@ export const HOME_SCENERY: Partial<Record<string, HomeScenery>> = {
   },
   // The Badlands: red rock and orange boulders, dead trees with their arms up.
   badlands: {
+    stands: 3, heart: [...crags('badland', 1.3), ...boulders('badland', 6.5), ['un_dead_1~brown', 1.9]],
     rock: [['sv_cliff_2~badland', 1], ['sv_cliff_3~badland', 1], ...boulders('badland', 5.4)], wall: boulders('badland', 3.4), trees: all(BARE, 'brown', 2), solid: [...boulders('badland', 2.6), ...all(BARE, 'brown', 1.9)], often: 0.04,
     dress: [['rock_e~badland', 0.6], ['sv_tuft', 1.9], ['sv_grass_b', 1.8], ...BONES], dressing: 0.3,
   },
   // The Searing Gorge: burnt brown rock and burnt trees.
   searinggorge: {
+    stands: 3, heart: [...crags('searing', 1.3), ...boulders('searing', 6.5), ['un_dead_1~black', 2]],
     rock: boulders('searing', 5.6), wall: [...boulders('searing', 3.6), ['un_dead_1~black', 2]], trees: all(BARE, 'black', 2), solid: [...boulders('searing', 2.8), ...all(BARE, 'black', 2)], often: 0.05,
     dress: [['rock_e~searing', 0.6], ['rb_stone_l', 1.4], ...BONES], dressing: 0.28,
   },
   // The Burning Steppes: black rock, spikes of burnt trees.
   peaks: {
+    stands: 3, heart: [...crags('steppe', 1.3), ['lm_obsidian_b', 0.8], ['lm_basalt', 0.4], ...all(BARE, 'black', 2.1)],
     rock: [...boulders('steppe', 5.6), ['lm_basalt', 1.3], ['lm_obsidian_a', 1.2]], wall: [...boulders('steppe', 3.6), ['un_dead_2~black', 2]], trees: all(BARE, 'black', 2), solid: [...boulders('steppe', 2.8), ...all(BARE, 'black', 2.1), ...all(BARE, 'black', 1.9), ['lm_obsidian_b', 0.8]], often: 0.055,
     dress: [['rock_e~steppe', 0.8], ['lm_obsidian_b', 0.4], ...BONES], dressing: 0.3,
   },
@@ -127,6 +133,7 @@ export const HOME_SCENERY: Partial<Record<string, HomeScenery>> = {
   },
   // The Blasted Lands: red earth and rock, hardly a tree.
   blastedlands: {
+    stands: 3, heart: [...crags('blasted', 1.4), ...boulders('blasted', 6.5), ['un_dead_1~black', 1.9]],
     rock: [['sv_cliff_2~blasted', 1], ['sv_cliff_4~blasted', 1], ...boulders('blasted', 5.4)], wall: boulders('blasted', 3.6), trees: all(BARE, 'black', 1.9), solid: [...boulders('blasted', 2.8), ...boulders('blasted', 2.2), ['un_dead_1~black', 1.9]], often: 0.04,
     dress: [['rock_e~blasted', 0.6], ['rock_e~blasted', 0.7], ...BONES], dressing: 0.28,
   },
@@ -153,6 +160,7 @@ export const HOME_SCENERY: Partial<Record<string, HomeScenery>> = {
   },
   // Durotar: orange-red earth, rounded rocks, flat acacias, cacti.
   durotar: {
+    stands: 3, heart: [...crags('durotar', 1.2), ...boulders('durotar', 6.5), ['sv_acacia', 2], ['sv_acacia_b', 2], ['ds_cactus_3', 1.7], ['ds_cactus_4', 1.7]],
     rock: [['sv_cliff_2~durotar', 1], ['sv_cliff_3~durotar', 1], ...boulders('durotar', 5.4)], wall: [...boulders('durotar', 3.6), ['ds_cactus_4', 1.6]], trees: [['sv_acacia', 2]], solid: [...boulders('durotar', 2.6), ['sv_acacia', 2], ['sv_acacia_b', 2], ['ds_cactus_3', 1.6], ['ds_cactus_4', 1.6], ['ds_cactus_2', 1.6]], often: 0.045,
     dress: [['rock_e~durotar', 0.6], ['sv_tuft', 1.9], ['sv_grass_b', 1.8], ['ds_cactus_1', 1.2], ...BONES], dressing: 0.3,
   },
@@ -163,6 +171,7 @@ export const HOME_SCENERY: Partial<Record<string, HomeScenery>> = {
   },
   // Thousand Needles: tan mesas on cracked pale ground.
   thousandneedles: {
+    stands: 3, heart: [...crags('needles', 1.4), ...boulders('needles', 6.5), ['un_dead_1~brown', 1.8], ['ds_cactus_4', 1.6]],
     rock: [['sv_cliff_2~needles', 1.1], ['sv_cliff_3~needles', 1.1], ['sv_cliff_4~needles', 1.1], ['rock_c~needles', 6]], wall: boulders('needles', 3.6), trees: all(BARE, 'brown', 1.9), solid: [...boulders('needles', 2.8), ['un_dead_1~brown', 1.8], ['ds_cactus_4', 1.5]], often: 0.032,
     dress: [['rock_e~needles', 0.6], ['sv_tuft', 1.8], ...BONES], dressing: 0.24,
   },
@@ -173,11 +182,13 @@ export const HOME_SCENERY: Partial<Record<string, HomeScenery>> = {
   },
   // Tanaris: pale cream sand and rock, cacti, the odd palm.
   desert: {
+    stands: 3, heart: [...crags('sand', 1.2), ...boulders('sand', 6.5), ['ds_cactus_3', 1.8], ['ds_cactus_4', 1.9], ['pk_palm_1', 1.9]],
     rock: boulders('sand', 5.6), wall: [...boulders('sand', 3.6), ['ds_cactus_4', 1.7], ['ds_cactus_3', 1.7]], trees: [['pk_palm_1', 2]], solid: [...boulders('sand', 2.8), ['ds_cactus_3', 1.7], ['ds_cactus_4', 1.8], ['ds_cactus_2', 1.6], ['pk_palm_1', 1.9]], often: 0.036,
     dress: [['rock_e~sand', 0.6], ['ds_cactus_1', 1.2], ['ds_cactus_5', 1.2], ['ds_grass_3', 1.6], ['ds_grass_4', 1.6], ...BONES], dressing: 0.2,
   },
   // Silithus: tan-brown waste, purple and amber crystal, the hives' spikes.
   silithus: {
+    stands: 3, heart: [...crags('silithus', 1.2), ...boulders('silithus', 6.5), ['lm_hive_spike', 1.5], ['lm_hive_arch', 1], ['lm_shards_a', 1]],
     rock: [...boulders('silithus', 5.6), ['lm_hive_spike', 2]], wall: [...boulders('silithus', 3.6), ['lm_hive_spike', 1.6]], trees: [['lm_hive_spike', 1.6]], solid: [...boulders('silithus', 2.8), ['lm_hive_spike', 1.4], ['lm_hive_arch', 1], ['lm_shards_a', 1], ['lm_red_crystal', 0.8]], often: 0.04,
     dress: [['rock_e~silithus', 0.6], ['lm_shards_b', 0.4], ['lm_hive_spike', 0.45], ['ds_grass_3', 1.6], ...BONES], dressing: 0.24,
   },
