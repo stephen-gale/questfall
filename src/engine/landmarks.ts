@@ -415,12 +415,12 @@ export const markName = (k: MarkKind): string => MARK_NAMES[k as OwnMark] ?? Obj
 
 /** A zone's landmarks, each where its map puts it, facing its camp: their pieces and their
  *  cleared ground, as `placeMarks` lays them. */
-export function placeMarksAt(seed: number, anchors: { kind: MarkKind; x: number; z: number; rot: number }[], cells: Map<string, Prop[]>, clear: Set<string>): Mark[] {
+export function placeMarksAt(seed: number, anchors: { kind: MarkKind; x: number; z: number; rot: number }[], cells: Map<string, Prop[]>, clear: Set<string>, square = false): Mark[] {
   let s = (seed ^ 0x2c1b3c6d) >>> 0;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const key = (cx: number, cz: number) => `${cx},${cz}`;
   return anchors.map(a => {
-    const R = markRadius(a.kind), m: Mark = { kind: a.kind, x: a.x, z: a.z, r: R, rot: isSet(a.kind) ? Math.max(-SET_TURN, Math.min(SET_TURN, a.rot)) : a.rot };
+    const R = markRadius(a.kind), m: Mark = { kind: a.kind, x: a.x, z: a.z, r: R, rot: square ? (isSet(a.kind) ? 0 : Math.round(a.rot / (Math.PI / 2)) * Math.PI / 2) : isSet(a.kind) ? Math.max(-SET_TURN, Math.min(SET_TURN, a.rot)) : a.rot };
     for (const p of markProps(m, r)) { const k = key(Math.floor(p.x / CELL), Math.floor(p.z / CELL)); cells.set(k, [...(cells.get(k) ?? []), p]); }
     for (let cx = Math.floor((a.x - R) / CELL); cx <= Math.floor((a.x + R) / CELL); cx++) for (let cz = Math.floor((a.z - R) / CELL); cz <= Math.floor((a.z + R) / CELL); cz++) {
       if (Math.hypot((cx + 0.5) * CELL - a.x, (cz + 0.5) * CELL - a.z) < R) clear.add(key(cx, cz));

@@ -935,7 +935,10 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   rock, columns, floors, torches, furniture and a set piece at each named place, none shared between two dungeons
   (`dg_<code>_*`, `scripts/blender/dg_*.py`). What each room is furnished with is `DRESS` in `src/engine/dungeons.ts`: a room is
   the ground nearest its named place, laid out in rows, along its walls and loose on the floor, clear of the mobs' spots
-  (`CLEAR`), of chests and of the boss's lair. Like the rest of a zone's scenery it's walked through. A hall with no
+  (`CLEAR`), of chests and of the boss's lair. **No floor is left bare** (Steve 2026-12-24): a built hall's is set out in bays
+  (`BAY`), a pillar at their corners and a group of the room's own furniture in most, square to the floor, never two clear ones side
+  by side; a boss's floor is inlaid, eight lights in a ring round him; a cave or an open ruin has heaps of its own things instead
+  (`heapProps`). In every built hall or street the set pieces stand square to the floor too (`placeMarksAt`, `square`). Like the rest of a zone's scenery it's walked through. A hall with no
   `DRESS` row is built from the dungeon pack in its style's colours (`HALL_DRESS`, `world.ts`).
 - **Walking between zones** (Steve 2026-12-17: "entrances and exits to each zone walkable"): a plan's exits
   (`side slot zone`) are **passes** through the zone's rim, `EXIT.wide` (3) cells across from the middle of the slot's
@@ -3009,7 +3012,7 @@ comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"
 Character → **Achievements**. Each is worth points (10 unless said; harder ones 25, 50 or 100), and an earned one is announced in the banner. Most are the character's own. Those marked **shared** are earned once for every character, from what all of them have found: companions, rare mounts, rare elites and levelling every class.
 Tapping one not yet earned shows how far along it is, and, where it asks for all of something (a continent's zones, a zone's rare elites, a set's pieces), each of them with what's left first. Progress comes from the lifetime stats (`src/ui/stats.ts`) and what the character has, so what was counted before an achievement came in counts towards it. Defined in `src/ui/achievements.ts`.
 The regions are the four continents' zones, the dungeons (Outland's and Northrend's apart) and the raids, all read from the zones there are: a new zone, dungeon or raid gets its explore, quest, boss and rare elite achievements by itself, and a region with nothing in it yet isn't shown. A raid is a zone whose map says `raid`. Old bosses and foes that are in no zone any more aren't asked for.
-In each category those earned come first, the newest at the top. The rest are in the order you come to them (Steve 2026-12-24): the old world's zones and dungeons by level, its raids, then Outland's and Northrend's zones, dungeons and raids (`IN_ORDER`).
+In each category those earned come first, then the rest, both in the same set order (Steve 2026-12-24: "There should be a defined order that is followed"), the one you come to them in: the old world's zones and dungeons by level, its raids, then Outland's and Northrend's zones, dungeons and raids (`IN_ORDER`).
 
 | Category | Achievements |
 |---|---|
@@ -3088,7 +3091,7 @@ The speed is the mount's, so an ordinary one is still 60% once you can ride swif
 
 ## Companions
 
-Small creatures that follow you for show (`src/engine/companions.ts`): kept for good and shared by all your characters, each with its own one out at a time, summoned or dismissed under Collections → Companions, where those not found yet show only as black silhouettes (mounts too). They don't fight, can't be hurt and give nothing. The first you get comes out by itself. (Not the Hunter's or Warlock's pet, which can be out beside one.)
+Small creatures that follow you for show (`src/engine/companions.ts`): kept for good and shared by all your characters, each with its own one out at a time, summoned or dismissed under Collections → Companions, where those not found yet show only as dark silhouettes under a padlock (mounts too). They don't fight, can't be hurt and give nothing. The first you get comes out by itself. (Not the Hunter's or Warlock's pet, which can be out beside one.)
 
 All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (`docs/companions.md` has all 163 of theirs), and all are got the same way: 1 kill in 400 of its own mob leaves it, until you have it.
 
