@@ -726,7 +726,7 @@ body.hurt::after { content: ""; position: fixed; inset: 0; pointer-events: none;
   color: var(--btn-text); background: var(--btn); border: 1px solid #0000; text-shadow: var(--outline);
   box-shadow: var(--btn-edge), 0 3px 8px #000a; transition: filter .12s, transform .08s; }
 #overlay button:active { transform: translateY(1px); filter: brightness(1.25); }
-#overlay button.alt, #overlay #back:not(.corner, .main) { background: var(--btn-alt); } /* (Back is dark: red is the page's main action, which on Settings and its pages is Back: Steve 2026-12-24) */
+#overlay button.alt { background: var(--btn-alt); } /* (a page's large Back is red, the way back into the action: Steve 2026-12-24) */
 /* The trainer's Talents button while points wait to be spent (Steve 2026-12-21): antique gold, dark ink. */
 #overlay button.spend { color: #2a1a06; text-shadow: 0 1px 0 #fff3; background: linear-gradient(#f0d488, #d2a94e 55%, #a27a2c);
   box-shadow: inset 0 0 0 1px #fff0c088, inset 0 -2px 4px #5a3c0e66, 0 0 12px #e8c87266, 0 3px 8px #000a; }
