@@ -27,6 +27,7 @@ export const TINTS: Record<string, Tint> = {
   sick: { leaf: [0.085, 0.082, 0.034], wood: [0.14, 0.11, 0.08], mul: [1.45, 1.1, 0.5] },
   marsh: { leaf: [0.095, 0.105, 0.036], wood: [0.15, 0.11, 0.08], mul: [0.95, 0.95, 0.6] },
   moss: { leaf: [0.1, 0.115, 0.04], wood: [0.11, 0.085, 0.055] },
+  mire: { mul: [0.55, 0.42, 0.4] },
   reed: { mul: [1.5, 1.0, 0.45] },
   shore: { leaf: [0.105, 0.135, 0.08], wood: [0.33, 0.31, 0.27] },
   teal: { leaf: [0.026, 0.12, 0.1], wood: [0.1, 0.09, 0.1] },
@@ -46,5 +47,5 @@ export const TINTS: Record<string, Tint> = {
   silverpine: { mul: [0.6, 0.7, 0.66] }, tirisfal: { mul: [1.1, 0.74, 0.48] }, blight: { mul: [0.8, 0.76, 0.58] }, scourge: { mul: [1.0, 0.64, 0.42] }, badland: { mul: [1.5, 0.76, 0.44] },
   searing: { mul: [0.62, 0.45, 0.35] }, steppe: { mul: [0.36, 0.3, 0.28] }, blasted: { mul: [1.15, 0.5, 0.36] }, teldrassil: { mul: [0.62, 0.68, 0.6] }, darkshore: { mul: [0.68, 0.74, 0.76] },
   moonglade: { mul: [0.52, 0.68, 0.68] }, durotar: { mul: [1.5, 0.72, 0.42] }, cream: { mul: [1.4, 1.24, 0.96] }, needles: { mul: [1.45, 1.08, 0.74] }, sand: { mul: [1.5, 1.26, 0.92] },
-  silithus: { mul: [1.05, 0.82, 0.58] }, azshara: { mul: [0.9, 0.78, 0.66] },
+  silithus: { mul: [1.05, 0.82, 0.58] }, azshara: { mul: [0.9, 0.78, 0.66] }, ungoro: { mul: [0.8, 0.62, 0.52] },
 };

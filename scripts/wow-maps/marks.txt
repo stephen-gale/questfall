@@ -202,7 +202,7 @@ Tyr's Hold|crusade|84,81
 The Marris Farm|cauldron|27,73
 The Fungal Vales|shrooms|44,56
 @hinterlands|The Hinterland|Aerie Peaks|hinterlands
-The Overlook Cliff|overlook|78,64
+The Overlook Cliff|crag|78,64
 Quel'Danil Hall|sentineltower|32,46
 Skulk Rocks|oozepit|58,42
 Shadra'Aloor|spidernest|36,70
@@ -539,7 +539,7 @@ Terror Runs|dinonest|37,70
 The Slithering Scars|hive|50,78
 Golakka Springs|hotsprings|31,48
 The Marshland|shrooms|69,62
-Ironstone Plateaus|overlook|73,36
+Ironstone Plateaus|crag|73,36
 The Eastern Pylon|pylon|77,50
 The Western Pylon|pylon|24,57
 @silithus|Sillithus|Cenarion Hall|desert

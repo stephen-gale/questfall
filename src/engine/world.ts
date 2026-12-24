@@ -722,6 +722,17 @@ const pick = <T,>(r: number, list: T[]) => list[Math.min(list.length - 1, Math.f
 
 const propCache = new Map<string, Prop[]>();
 
+/** Trees taken out from round a landmark and from between it and the camera (which looks from the south; further for the great
+ *  woods' tall trees), so no canopy hides it. Only where you can walk: a wall's trees stay. */
+const unhide = (z: Zone, cx: number, cz: number, l: Prop[]) => {
+  const dg = z.dungeons[0], k = `${cx},${cz}`;
+  if (!z.marks?.length || !dg || dg.dungeon || (!dg.open.has(k) && !dg.woods?.has(k))) return l;
+  return l.filter(p => { const tall = p.kind.startsWith('tall_'); return !(tall || TREE_KIND.test(p.kind)) || !z.marks!.some(m => Math.abs(p.x - m.x) < m.r + (tall ? 5 : 3) && p.z > m.z - m.r - 1 && p.z < m.z + m.r + (tall ? 20 : 10)); });
+};
+/** A landmark's piece in its zone's own colours: bare crags in its stone, the marshes' mangroves dulled. */
+const markLook = (z: Zone, p: Prop): Prop => p.kind === 'lm_crag_b' ? { ...p, kind: `lm_crag_b~${z.kind === 'crater' ? 'ungoro' : 'hinter'}` }
+  : p.kind === 'lm_mangrove' && HOME_SCENERY[z.kind] ? { ...p, kind: 'lm_mangrove~mire' } : p;
+
 /** The scenery in one cell: trees thicken with distance from open ground, rocks and bushes scatter, camps get tents
  *  and crates, the ruins get walls and pillars, and mountains ring the edge of the zone. */
 export function cellProps(seed: number, cx: number, cz: number): Prop[] {
@@ -740,7 +751,7 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   if (own && dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) { const c = [...dungeonProps(z, z.dungeons[0], own, cx, cz, rnd, !!z.siteClear?.has(`${cx},${cz}`)), ...(z.siteCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c; }
   if (dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) {
     const k = `${cx},${cz}`, mark = z.siteClear?.has(k) && dungeonAt(z, { x: x0 + 2, z: z0 + 2 })!.open.has(k); // (a landmark's ground: its pieces only)
-    const c = [...(mark ? paved(z, cx, cz) : grow(dungeonAt(z, { x: x0 + 2, z: z0 + 2 }), cx, cz, fitLow(caveProps(z, cx, cz, rnd)))), ...(z.siteCells.get(k) ?? [])]; propCache.set(key, c); return c;
+    const c = [...(mark ? paved(z, cx, cz) : unhide(z, cx, cz, grow(dungeonAt(z, { x: x0 + 2, z: z0 + 2 }), cx, cz, fitLow(caveProps(z, cx, cz, rnd))))), ...(z.siteCells.get(k) ?? []).map(p => markLook(z, p))]; propCache.set(key, c); return c;
   }
   if (z.kind !== 'town') { const c = rimProps(z, mid, rnd); propCache.set(key, c); return c; }
   // The city: the forest round its walls.
