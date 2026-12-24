@@ -21,6 +21,10 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - Textures: the models' flat colours get hand-painted detail in the shader (`src/ui/paint.ts`: scenery by what it's made of, figures and gear by their shape at rest; ground tiles in `src/ui/ground.ts`). Steve wants the flat KayKit look kept: no textured packs (Medieval Village, Stylized Nature, Modular Men were rolled back as clashing).
 - Every number that shapes the feel lives in `src/engine/tuning.ts`. Attack animations are scrubbed to the combat
   timings (`clipFrom` / `clipImpact` / `clipTo`), so changing a wind-up never desyncs the animation.
+- **How bodies move** (Steve 2026-12-24's review): a model's GLB holds a few clips; every other move a KayKit-rig figure makes comes from `public/models/moves.glb`
+  (`scripts/moves.mjs`), fitted to its own stance by `moveOf` (`src/ui/moves.ts`). When each clip's blow lands is `BEATS` there, measured. How each kind walks, runs, lies dead and
+  fights bare-handed is `src/ui/gaits.ts`, **written by** `GAITS=1 node scripts/clipAudit.mjs <ids>`: run it for a new or rebuilt mob, and look at its sheet (`OUT=`). What the player's body does for
+  each skill: `src/ui/skillMoves.ts` (a new skill needs its row); `__cast(id)` under `#autotest` presses any skill.
 - Feel first: hits need hit-stop, flash, sparks, sound, shake and a buzz; enemy attacks need a readable wind-up.
 - Steve plays on an Android phone in portrait, one-handed: design for 393 × 744 first, tap targets at least 44 px,
   every control reachable by one thumb: a Diablo Immortal-style cluster in the bottom-right corner (big Strike, ability

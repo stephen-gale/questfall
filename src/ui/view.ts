@@ -15,7 +15,7 @@ import { bearing, inbound, zoneRect } from '../engine/sim';
 import { ARPG, FLIGHT, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import { rareNamed } from '../engine/rares';
-import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type MoveLook } from '../engine/guardians';
+import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type GuardianMove, type MoveLook } from '../engine/guardians';
 import { isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type RivalType } from '../engine/rivals';
 import { rivalGear } from './rivalGear';
 import { LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
@@ -53,6 +53,8 @@ import { rest } from './bodies';
 import { SEE, SEE_RING, SIGHT, WorldView, loadProp, propGroup } from './world';
 import { Sky } from './sky';
 import { FAR_LOOK } from './farLooks';
+import { actOf, beastActOf, RECOIL, STORM, stormOf, type Act } from './skillMoves';
+import { blowOf, dipAt, gaitOf, goAt, moveOf, onBeat, turnsOf, type Gait } from './moves';
 import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, TABLET, U, applyLook, aimAt, applyTone, blobMesh, gradeColour, markMob, outline, outlineFor, showOutlines } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -79,6 +81,9 @@ interface EnemyView {
    *  has struck and taken (its attacks and hit reactions take turns), and the attack it's striking with now. */
   seen?: number; // (a rival Rogue's: how solid he's drawn)
   idle: string; death: string; blows: number; hits: number; atk: Clip | null;
+  /** How it covers the ground (moves.ts), how fast it's been going (m/s, smoothed), how far its body's lifted (m), and how
+   *  long since it roared (its pack called, its rage up). */
+  gait: Gait | null; pace: number; lift: number; footing: number; roarT: number;
   /** Gold glints twinkling over its body while there are quest items in it to loot (made the first time). */
   sparkle?: THREE.Group;
   /** Which of its camp's it is, so its body goes as it comes back. */
@@ -90,6 +95,19 @@ interface EnemyView {
 /** A body left lying (bodies.ts). */
 interface Body { fig: Figure; slot: string | null; sinking: boolean }
 
+/** How long the throw at a spell's end takes (s); how far a guardian leans back into a great move and down with it, and how
+ *  far a stunned one sways (rad); how long a roar lasts (s). */
+/** How fast a hero's run is played at his own pace. (His feet would keep to the ground at 0.76, but that looks heavy.) */
+const HERO_RUN = 0.9;
+const CAST_LAST = 0.32, GREAT = { back: 0.13, down: 0.12 }, DAZED = 0.07, ROAR = 1.3;
+/** A guardian's great move, by what it is and how he fights: thrown down on the ground all round him, cast, or his own blow. */
+function greatBlow(f: Figure, own: string, kind: GuardianMove['kind']): Clip | null {
+  const spell = own === 'Spellcast_Shoot', clip = kind === 'heal' || (kind === 'nova' && spell) ? 'Spellcast_Raise' : kind === 'bolt' ? 'Spellcast_Shoot'
+    : kind === 'nova' ? own.startsWith('2H') ? '2H_Melee_Attack_Spin' : '1H_Melee_Attack_Jump_Chop' : null;
+  return clip && moveOf(f, clip) ? onBeat({ clip, from: 0, impact: 0, to: 0 }) : null;
+}
+/** The clip a figure walks in: its kind's, its own, or the shared one. */
+export const walkOf = (f: Figure, c: Ways) => c.walk ?? (f.actions.Walk ? 'Walk' : f.actions.Running_A || f.actions.Running_C ? 'Walking_A' : c.run);
 /** A model's clip, or its type's own if the model hasn't that one. */
 const has = (f: Figure, clip: string, or: string) => f.actions[clip] ? clip : or;
 /** The hit reactions a figure takes turns through: its own, then the library's two. */
@@ -309,7 +327,7 @@ const axes = (e: { at: Vec; land: Vec }) => { const dx = e.at.x - e.land.x, dz =
 /** A zone's light (View.LIGHT, LOOKS): a wild zone its biome's, the city the forest's. */
 const lightOf = (seed: number): DungeonKind => { const z = zone(seed); return z.kind === 'town' ? 'forest' : z.dungeons[0]?.kind ?? 'forest'; };
 
-type Ways = { idle: string; run: string; hurt: string; stun: string; death: string; spawn?: string; walk?: string; runScale: number };
+export type Ways = { idle: string; run: string; hurt: string; stun: string; death: string; spawn?: string; walk?: string; runScale: number };
 const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType>, Ways> = {
   gronnpriest: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
   phantomguest: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
@@ -732,7 +750,7 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType>, Ways> = {
   brute: { idle: 'Idle_Combat', run: 'Walking_D_Skeletons', hurt: 'Hit_A', stun: 'Block_Hit', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1.2 },
 };
 /** (The guardians move as their kind, slower for their size.) */
-const CLIPS: Record<EnemyType, Ways> = { ...MOB_CLIPS, ...Object.fromEntries(RIVAL_TYPES.map(t => [t, { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.1 }])) as Record<RivalType, Ways>, ...Object.fromEntries(GUARDIAN_IDS.map(g => { const c = MOB_CLIPS[GUARDIANS[g].base]; return [g, { ...c, idle: GUARDIANS[g].idle ?? c.idle, runScale: c.runScale * 0.75 }]; })) as Record<GuardianId, Ways> };
+export const CLIPS: Record<EnemyType, Ways> = { ...MOB_CLIPS, ...Object.fromEntries(RIVAL_TYPES.map(t => [t, { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.1 }])) as Record<RivalType, Ways>, ...Object.fromEntries(GUARDIAN_IDS.map(g => { const c = MOB_CLIPS[GUARDIANS[g].base]; return [g, { ...c, idle: GUARDIANS[g].idle ?? c.idle, runScale: c.runScale * 0.75 }]; })) as Record<GuardianId, Ways> };
 /** What colour a guardian's signature moves are, by what they're made of. */
 const MOVE_COLOURS: Record<MoveLook, number> = { earth: 0xd8a860, frost: 0x9fd8ff, fire: 0xff8030, storm: 0xb8a0ff, venom: 0x90e040, blood: 0xff4030, water: 0x50b8f0 };
 
@@ -819,11 +837,15 @@ export class View {
   /** The companion following you (companion.ts), and whose it is to be. */
   companionOut: CompanionId | null = null;
   private companion!: Companion;
-  private pet: { fig: Figure; family: PetFamily; shadow: THREE.Mesh; lastPos: THREE.Vector2; biteT: number; down: boolean; flashT: number } | null = null;
+  private pet: { fig: Figure; family: PetFamily; shadow: THREE.Mesh; lastPos: THREE.Vector2; biteT: number; down: boolean; flashT: number; type: EnemyType; pace: number; gait: Gait | null; foot: number } | null = null;
   private enemies = new Map<number, EnemyView>();
   private camPos = new THREE.Vector3();
   private playerFlash = 0;
   private cheer = false;
+  /** The last skill used (its class's own), and how long ago; how long a storm of blades has still to spin; whether hers is a bow. */
+  private act: { id: AbilityId; t: number } | null = null;
+  private storm = 0;
+  private bow = true;
   private dead = false;
   /** How the hero fell (its own death or the Universal Animation Library's), so its corpse lies the same way; how many blows
    *  he's taken (his hit reactions take turns). */
@@ -1298,7 +1320,7 @@ export class View {
     this.enemies.clear();
     for (const b of this.bodies) this.dropBody(b);
     this.bodies = [];
-    this.cheer = false; this.dead = false;
+    this.cheer = false; this.dead = false; this.act = null; this.storm = 0;
     for (const o of this.shots.values()) this.scene.remove(o);
     this.shots.clear();
     for (const g of this.beams.values()) this.scene.remove(g);
@@ -1418,6 +1440,7 @@ export class View {
     fig.root.remove(v.stars, v.bar);
     flash(fig, 0);
     fig.mixer.update(10); // (to the end of its fall, if that was off the screen)
+    if (v.gait) fig.body.position.y = v.footing + v.gait[v.death === 'UAL_Death' ? 'lie2' : 'lie'] * fig.tall;
     p.y = 0; fig.root.rotation.x = 0; fig.root.visible = true;
     rest(fig.root);
     this.bodies.push({ fig, slot: v.slot, sinking: false });
@@ -1510,7 +1533,7 @@ export class View {
       // (Half of each kind stand about in the library's idle and half in their own, and half fall its way: by id, so a
       // mob keeps its ways while in sight.)
       idle: CLIPS[shape].idle === 'Idle' && e.id % 2 ? has(fig, 'UAL_Idle', 'Idle') : CLIPS[shape].idle,
-      death: (e.id >> 1) % 2 ? has(fig, 'UAL_Death', CLIPS[shape].death) : CLIPS[shape].death, blows: 0, hits: 0, atk: null };
+      death: (e.id >> 1) % 2 ? has(fig, 'UAL_Death', CLIPS[shape].death) : CLIPS[shape].death, blows: 0, hits: 0, atk: null, gait: gaitOf(shape), pace: 0, lift: 0, footing: fig.body.position.y, roarT: 9 };
     this.enemies.set(e.id, v);
     return v;
   }
@@ -1561,6 +1584,8 @@ export class View {
     this.player.mixer.update(dt);
     if (this.steed?.fig.root.visible) { this.steed.fig.mixer.update(dt); sit(this.steed, this.player, this.player.root); }
     if (this.shotAt >= 0) this.shotAt += dt;
+    if (this.act) this.act.t += dt;
+    this.storm = Math.max(0, this.storm - dt);
     const tr = cur.trap; this.trapMesh.visible = !!tr; if (tr) { this.trapMesh.position.set(tr.x, 0.06, tr.z); this.trapMesh.rotation.y += dt * 0.6; }
     if (cur.style === 'two' && !p1.mounted) bothHands(this.player.root); // (both hands on a two-handed weapon)
     this.folk.update(dt, { x: px, z: pz }, this.time);
@@ -1729,6 +1754,8 @@ export class View {
 
   private animatePlayer(s: State) {
     const p = s.player, a = p.action, f = this.player;
+    // A leap at someone: up as it starts, down as it reaches them, however far off they were.
+    const aloft = (high: number) => { if (a.kind !== 'charge') return 0; const e = s.enemies.find(o => o.id === a.target); return high * Math.min(1, a.t * 9, e ? Math.max(0, Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) - ENEMIES[e.type].radius - 0.8) / 2.5 : 1); };
     if (s.phase !== 'dead') this.dead = false;
     // The Druid in a form: the beast in her place (back to herself on a mount).
     const want = s.cls === 'druid' && !p.mounted ? (s.style === 'two' ? 'tiger' : 'bear') : null;
@@ -1741,16 +1768,27 @@ export class View {
     }
     if (this.form) {
       const g = this.form.fig, c = CLIPS[want!], d = ENEMIES[want!], speed = Math.hypot(p.vel.x, p.vel.z);
-      g.root.position.y = 0;
-      if (s.phase === 'dead') { if (!this.dead) { this.dead = true; once(g, c.death, 0.1); } }
-      else if ((a.kind === 'swing' || a.kind === 'ability' || a.kind === 'clap') && speed <= 0.6) { // (on the run, the beast just runs)
+      g.root.position.y = 0; g.body.rotation.set(0, 0, 0);
+      const act = this.act && beastActOf(this.act.id), u = act && this.act!.t < act.time ? this.act!.t / act.time : -1; // (the move it's in the middle of, 0 to 1)
+      if (s.phase === 'dead') { if (!this.dead) { this.dead = true; once(g, c.death, 0.1); } g.mixer.update(this.lastDt); return; }
+      if (speed <= 0.6 && (a.kind === 'swing' || a.kind === 'ability' || a.kind === 'clap')) { // (on the run, the beast just runs)
         const w = a.kind === 'swing' ? SWING : a.kind === 'clap' ? THUNDERCLAP : STRIKE;
         scrub(g, d.clipAttack, clipTime(a.t, w.windup, w.recover, d.clipFrom, d.clipImpact, d.clipTo), 0.05);
-      } else if (a.kind === 'charge' || speed > 0.6) loop(g, c.run, 0.15, c.runScale * Math.max(0.7, speed / 5));
+      } else if (speed <= 0.6 && this.storm > 0) loop(g, d.clipAttack, 0.05, 1.6);
+      else if (speed <= 0.6 && act?.bites && u >= 0) scrub(g, d.clipAttack, d.clipFrom + (d.clipTo - d.clipFrom) * u, 0.05);
+      else if (a.kind === 'charge' || speed > 0.6) loop(g, c.run, 0.15, c.runScale * Math.max(0.7, speed / 5));
       else loop(g, c.idle, 0.2);
+      // (What its one bite can't say, its body does: round on its heel, up on its hind legs, off the ground.)
+      const arc = u >= 0 ? Math.sin(Math.PI * u) : 0;
+      if (this.storm > 0) g.body.rotation.y = -this.storm * STORM.rate * 0.6 * Math.PI * 2;
+      else if (u >= 0 && act!.turns) g.body.rotation.y = act!.turns * Math.PI * 2 * u * u * (3 - 2 * u);
+      g.body.rotation.x = -(act?.rears ?? 0) * arc;
+      const up = Math.sin((act?.rears ?? 0) * arc) * g.tall * 0.3; // (its hind feet kept on the ground)
+      g.root.position.y = up + (a.kind === 'charge' ? aloft(act?.springs ?? 0) : act?.bites ? (act.springs ?? 0) * arc : 0);
       g.mixer.update(this.lastDt);
       return;
     }
+    f.body.rotation.set(0, 0, 0);
     this.saddle(s);
     // On the flight master's gryphon (or his people's own beast): sat on its back, its wings beating (slower and spread as it glides).
     this.gryphon.root.visible = !!p.flight;
@@ -1783,47 +1821,59 @@ export class View {
     if (s.phase === 'dead') { if (!this.dead) { this.dead = true; this.fall = Math.random() < 0.5 ? has(f, 'UAL_Death', 'Death_A') : 'Death_A'; once(f, this.fall, 0.1); } return; }
     // The Hearthstone's cast: hands raised, a spell gathering (Steve 2026-12-18), till it's done or stopped.
     if (p.hearthT > 0 && f.actions.Spellcast_Long) { loop(f, 'Spellcast_Long', 0.2); return; }
-    // The Archer: her bow out while she shoots, or has a target out of reach and stands to shoot it.
-    // The Archer: standing with a target, she shoots (the clip from each arrow loosed) or holds aim; moving, she runs
-    // (her arrows fly all the same).
-    // The Mage the same way: the cast from each bolt, or standing ready.
-    if (isCaster(s.cls) && p.auto && p.target !== null && a.kind === 'none' && Math.hypot(p.vel.x, p.vel.z) < 0.6) {
-      if (this.shotAt >= 0 && this.shotAt < 0.7) { scrub(f, 'Spellcast_Shoot', 0.15 + this.shotAt * 1.1, 0.06); return; }
-      loop(f, 'Idle', 0.15); return;
-    }
-    if (s.cls === 'archer' && p.auto && p.target !== null && a.kind === 'none' && Math.hypot(p.vel.x, p.vel.z) < 0.6) {
-      if (this.shotAt >= 0 && this.shotAt < 0.75) { scrub(f, '2H_Ranged_Shoot', 0.3 + this.shotAt, 0.06); return; }
-      loop(f, '2H_Ranged_Aiming', 0.15); return;
-    }
-    // Swings and instant abilities: stood still, the whole body; on the run (they never root him), the upper body
-    // only, his legs running on under it.
-    // (Backing off on the arrows: the run played backwards.)
-    const run = Math.hypot(p.vel.x, p.vel.z), back = p.vel.x * Math.sin(p.facing) + p.vel.z * Math.cos(p.facing) < -0.3 ? -1 : 1, play = (clip: string, time: number, fade: number) =>
-      run > 0.6 ? runAndScrub(f, 'Running_A', back * Math.max(0.7, run / 5.6 * 1.15), clip, time, fade) : scrub(f, clip, time, fade);
+    // Everything done with the hands is the whole body's stood still, and on the run (nothing roots him) the upper body's
+    // only, his legs running on under it. (Backing off on the arrows: the run played backwards.)
+    const run = Math.hypot(p.vel.x, p.vel.z), back = p.vel.x * Math.sin(p.facing) + p.vel.z * Math.cos(p.facing) < -0.3 ? -1 : 1, legs = back * Math.max(0.6, run / 5.6 * HERO_RUN), play = (clip: string, time: number, fade: number) =>
+      run > 0.6 ? runAndScrub(f, 'Running_A', legs, clip, time, fade) : scrub(f, clip, time, fade);
+    // A storm of blades: his weapon held out, round and round, wherever he walks.
+    if (this.storm > 0 && a.kind !== 'charge') { const [clip, at] = STORM.pose[s.style]; play(clip, at, 0.08); f.body.rotation.y = -this.storm * STORM.rate * Math.PI * 2; return; }
+    const act = this.act && actOf(s.cls ?? 'knight', this.act.id, s.style), at = this.act?.t ?? 0;
+    const perform = (k: Act, time: number, u: number, eased = false) => { // (`u`: how far through it is, 0 to 1)
+      play(k.clip, time, 0.05);
+      if (k.turns) f.body.rotation.y = -k.turns * Math.PI * 2 * (eased ? u : u * u * (3 - 2 * u));
+      if (k.lean) f.body.rotation.x = k.lean * Math.sin(Math.PI * Math.min(1, u * 1.6));
+    };
     if (a.kind === 'swing') {
       // Auto attack's swings take turns through the style's (the off hand its own); Heroic Strike and Cleave theirs.
-      const c = SWING_CLIPS[s.style], k = a.hand === 'off' ? c.off ?? c.main[0] : a.with === 'heroic' ? c.heroic : a.with === 'cleave' ? c.cleave : c.main[a.n % c.main.length];
+      const c = SWING_CLIPS[s.style], k = a.hand === 'off' ? c.off ?? onBeat(c.main[0]) : onBeat(a.with === 'heroic' ? c.heroic : a.with === 'cleave' ? c.cleave : c.main[a.n % c.main.length]);
       play(k.clip, clipTime(a.t, SWING.windup, SWING.recover, k.from, k.impact, k.to), 0.05);
       return;
     }
-    if (a.kind === 'ability') {
-      const k = ABILITY_CLIPS[a.id][s.style];
-      play(k.clip, clipTime(a.t, STRIKE.windup, STRIKE.recover, k.from, k.impact, k.to), 0.04);
+    if (a.kind === 'ability' || a.kind === 'clap') {
+      const w = a.kind === 'clap' ? THUNDERCLAP : STRIKE, k: Act = act ?? { ...onBeat(ABILITY_CLIPS[a.kind === 'clap' ? 'execute' : a.id][s.style]), time: 0 };
+      perform(k, clipTime(a.t, w.windup, w.recover, k.from, k.impact, k.to), Math.min(1, a.t / (w.windup + w.recover)));
       return;
     }
-    if (a.kind === 'clap') {
-      const c = THUNDERCLAP;
-      if (s.cls === 'rogue') { play('Dualwield_Melee_Attack_Slice', clipTime(a.t, c.windup, c.recover, 0.2, 0.55, 1.0), 0.04); return; } // (Fan of Knives: a sweep of both blades; her figure has no two-handed clips)
-      play(c.clip, clipTime(a.t, c.windup, c.recover, c.clipFrom, c.clipImpact, c.clipTo), 0.04);
+    const leaps = this.act?.id === 'heroicleap' && at < 1.2;
+    if (a.kind === 'charge') {
+      if (leaps) { scrub(f, '1H_Melee_Attack_Jump_Chop', Math.min(0.62, 0.3 + a.t), 0.05); f.body.position.y += aloft(1.2); } // (off the ground, coming down on them)
+      else runAndScrub(f, 'Running_A', 2.2, 'Blocking', 0.4, 0.05); // (head down behind his guard, at a sprint)
       return;
     }
-    if (a.kind === 'charge') { scrub(f, 'Blocking', 0.4, 0.05); return; }
-    if (a.kind === 'dash') { scrub(f, has(f, 'Dodge_Backward', 'Blocking'), Math.min(1, a.t / a.dur) * 0.4, 0.04); return; }
-    if (a.kind === 'recover') { scrub(f, 'Block_Attack', 0.35 + a.t * 2, 0.04); return; }
+    if (a.kind === 'dash') { scrub(f, 'Dodge_Backward', Math.min(1, a.t / a.dur) * 0.37, 0.04); return; }
+    if (a.kind === 'recover' && leaps) { scrub(f, '1H_Melee_Attack_Jump_Chop', 0.72 + a.t * 1.4, 0.03); return; }
+    if (a.kind === 'recover' && this.act?.id !== 'hammerjustice') { scrub(f, 'Block_Attack', 0.35 + a.t * 2, 0.04); return; }
+    // A skill the engine gives no time of its own (a bolt loosed as it's pressed, a heal, a kick at a caster).
+    // (It has done its work as it's pressed: all but at its blow already, and quickest at the start.)
+    if (act && at < act.time) { const go = at / act.time, from = act.slow ? act.from : Math.max(act.from, act.impact - 0.08); perform(act, from + (act.to - from) * go, 1 - (1 - go) ** 2, true); return; }
+    // The Hunter: standing with a target she holds her aim, and draws again after each arrow. On the run she looses all
+    // the same, and draws as she goes. (A crossbow: held to the shoulder, kicking at each bolt.)
+    const fights = p.auto && p.target !== null, shot = this.shotAt >= 0 ? this.shotAt : 9;
+    if (s.cls === 'archer' && fights && (run < 0.6 || shot < 0.7)) {
+      const kick = this.act && Math.abs(at - shot) < 0.05 ? RECOIL[this.act.id] ?? 0 : 0;
+      if (kick && shot < 0.5) f.body.rotation.x = -kick * Math.sin(Math.PI * shot / 0.5);
+      if (!this.bow) { if (shot < 0.75) play('2H_Ranged_Shoot', 0.12 + shot, 0.05); else loop(f, '2H_Ranged_Aiming', 0.15); }
+      else if (shot < 0.28) play('Bow_Release', shot * 1.6, 0.04);
+      else if (shot < 0.8) play('Bow_Draw', 0.5 + (shot - 0.28) * 1.55, 0.1);
+      else loop(f, 'Bow_Aim', 0.12);
+      return;
+    }
+    // The casters the same way: the cast from each bolt, or standing ready.
+    if (isCaster(s.cls) && fights && shot < 0.6) { play('Spellcast_Shoot', 0.16 + shot * 1.1, 0.05); f.body.rotation.x = 0.08 * Math.sin(Math.PI * shot / 0.6); return; }
     if (this.cheer && Math.hypot(p.vel.x, p.vel.z) < 0.2 && p.action.kind === 'none') { this.cheer = false; once(f, 'Cheer', 0.2); return; }
     if (f.current === f.actions.Cheer && f.actions.Cheer.isRunning() && Math.hypot(p.vel.x, p.vel.z) < 0.2) return;
     const speed = Math.hypot(p.vel.x, p.vel.z);
-    if (speed > 0.6) loop(f, 'Running_A', 0.12, back * Math.max(0.7, speed / 5.6 * 1.15));
+    if (speed > 0.6) loop(f, 'Running_A', 0.12, legs);
     else if (f.current && /^(Hit_A|UAL_Hit_)/.test(f.current.getClip().name) && f.current.isRunning()) return;
     else loop(f, s.style === 'two' ? '2H_Melee_Idle' : 'Idle', 0.18); // (two-handed: the weapon held ready)
   }
@@ -1907,6 +1957,7 @@ export class View {
     if (v.stars.visible) v.stars.rotation.y += dt * 6;
     const changed = v.last !== e.state;
     v.last = e.state;
+    f.body.rotation.x = f.body.rotation.z = 0;
     switch (e.state) {
       case 'lying':
         // Lying among the bones, still as the rest of them.
@@ -1937,14 +1988,25 @@ export class View {
       }
       case 'windup': case 'strike': case 'recover': {
         f.root.scale.setScalar(1);
+        const m = e.move !== undefined ? movesFor(e)?.[e.move] : undefined, own = ENEMIES[v.type].clipAttack, his = blowOf(v.type);
         if (changed && e.state === 'windup') {
-          // Every other blow, the library's own attack in place of its type's, where the model has one.
-          const alts = (UAL_ATTACKS[ENEMIES[v.type].clipAttack] ?? []).filter(k => f.actions[k.clip]), n = v.blows++;
-          v.atk = alts.length && n % 2 ? alts[(n >> 1) % alts.length] : null;
+          // His blows take turns: his own, the library's and the shared ones for what he holds. A guardian's great moves have ways of their own.
+          const alts = [...(UAL_ATTACKS[his.clip] ?? []).filter(k => f.actions[k.clip]), ...turnsOf(v.type).filter(k => moveOf(f, k)).map(clip => onBeat({ clip, from: 0, impact: 0, to: 0 }))], n = v.blows++;
+          v.atk = m ? greatBlow(f, own, m.kind) : alts.length && n % 2 ? alts[(n >> 1) % alts.length] : null;
         }
-        const a = v.type === e.type ? d : ENEMIES[v.type], k = v.atk ?? { clip: a.clipAttack, from: a.clipFrom, impact: a.clipImpact, to: a.clipTo };
-        const t = e.state === 'windup' ? (e.move !== undefined && e.windT ? d.windup * (1 - e.t / e.windT) : d.windup - e.t) : (e.state === 'strike' && e.move !== undefined && e.t > d.active) ? d.windup * 0.9 : e.state === 'strike' ? d.windup + (d.active - e.t) : d.windup + d.active + (d.recover - e.t);
-        scrub(f, k.clip, clipTime(t, d.windup, d.active + d.recover, k.from, k.impact, k.to), 0.08);
+        if (m?.kind === 'charge' && e.state === 'strike' && e.t > d.active) { this.stride(v, d.speed * 2.4); break; } // (running you down)
+        const k = v.atk ?? his;
+        // (A long spell: hands working it, the bolt thrown as it ends.)
+        const casts = k.clip === 'Spellcast_Shoot' || k.clip === 'Spellcast_Raise' || own === 'Spellcast_Shoot', last = casts ? Math.min(d.windup, k.clip === 'Throw' ? CAST_LAST * 1.5 : CAST_LAST) : d.windup;
+        if (e.state === 'windup' && casts && e.t > last && moveOf(f, 'Spellcasting')) loop(f, 'Spellcasting', 0.2);
+        else {
+          const t = e.state === 'windup' ? (casts ? last - e.t : e.windT && m ? last * (1 - e.t / e.windT) : last - e.t) : e.state === 'strike' ? last + Math.max(0, d.active - e.t) : last + d.active + (d.recover - e.t);
+          scrub(f, k.clip, clipTime(Math.max(0, t), last, d.active + d.recover, k.from, k.impact, k.to), casts ? 0.12 : 0.08);
+        }
+        // (His weight thrown into it: back, then down with the blow.)
+        const lean = v.gait?.lean ?? 0;
+        if (!m) f.body.rotation.x = e.state === 'windup' ? -lean * 0.7 * Math.min(1, Math.max(0, 1 - Math.max(0, e.t - 0.06) / Math.min(last, d.windup)) * 1.8) : lean * (e.state === 'strike' ? 1 : (e.t / d.recover) ** 2);
+        else f.body.rotation.x = e.state === 'windup' ? -GREAT.back * Math.min(1, (1 - e.t / (e.windT ?? 1)) * 1.6) : GREAT.down * Math.max(0, e.state === 'strike' ? 1 : e.t / d.recover); // (leaning back into it, and down with it)
         if (e.state === 'windup') {
           v.zone.position.set(x, 0.03, z);
           v.zone.rotation.y = e.facing;
@@ -1953,10 +2015,16 @@ export class View {
         break;
       }
       case 'hurt': if (changed) once(f, hurtClip(f, c.hurt, v.hits++), 0.04, 1.4); break;
-      case 'stunned': case 'staggered': if (changed) once(f, c.stun, 0.05, 0.7); break;
+      case 'stunned': case 'staggered':
+        // Knocked back, then swaying on its feet till it comes round.
+        if (changed) once(f, c.stun, 0.05, 0.9);
+        else if (f.current && !f.current.isRunning() || f.current === f.actions[v.idle]) loop(f, v.idle, 0.25, 0.6);
+        f.body.rotation.z = Math.sin(this.time * 3.1) * DAZED; f.body.rotation.x = DAZED + Math.sin(this.time * 2.3) * DAZED * 0.6;
+        break;
       case 'dead':
         if (changed) { once(f, v.death, 0.05, (e.type === 'goblin' ? 1.6 : 1.3) * (v.death === 'UAL_Death' ? 1.6 : 1)); v.deadT = 0; } // (the library's fall is long: quickened)
         v.deadT += dt;
+        { const a = f.actions[v.death], u = a ? Math.min(1, a.time / a.getClip().duration) : 0; v.lift = (v.gait ? v.gait[v.death === 'UAL_Death' ? 'lie2' : 'lie'] : 0) * f.tall * u * u; } // (down onto the ground, not into it or above it)
         this.drawSparkle(v, e, x, z);
         if (!f.actions[c.death]) { v.shadow.visible = false; f.root.position.y = -v.deadT * 2.2; break; } // (a tentacle sinks back under the water)
         v.shadow.visible = v.deadT < 2.5; // (then it lies there: layBody)
@@ -1964,9 +2032,23 @@ export class View {
       default:
         f.root.scale.setScalar(1);
         // (Pacing about camp at a walk: the run slowed to match, not a sprint on the spot.)
-        if (moved > 0.5 && e.state === 'idle' && c.walk) loop(f, c.walk, 0.2, 1); // (a grazer pacing about walks)
-        else if (moved > 0.5) loop(f, c.run, 0.15, c.runScale * (e.state === 'idle' ? Math.max(0.45, Math.min(1, moved / ENEMIES[e.type].speed)) : 1)); else loop(f, v.idle, 0.2);
+        v.roarT += dt;
+        if (moved > 0.5) this.stride(v, moved, c);
+        else if (v.roarT < ROAR && moveOf(f, 'Taunt')) scrub(f, 'Taunt', v.roarT / ROAR * moveOf(f, 'Taunt')!.getClip().duration, 0.12);
+        else loop(f, v.idle, 0.2);
     }
+    if (e.state !== 'dead') { const run = f.current === f.actions[c.run] ? f.current : null, up = run && v.gait?.dips ? dipAt(v.gait, run.time / run.getClip().duration) * f.tall : 0; v.lift += (up - v.lift) * Math.min(1, dt * 14); }
+    f.body.position.y = v.footing + v.lift;
+  }
+
+  /** Going at `speed` m/s: its run, or its walk where that suits the pace, played so its feet hold the ground. */
+  private stride(v: { fig: Figure; pace: number; gait: Gait | null; type: EnemyType }, speed: number, c = CLIPS[v.type]) {
+    const f = v.fig;
+    v.pace = v.pace ? v.pace + (speed - v.pace) * 0.12 : speed;
+    const go = v.gait && goAt(v.gait, f.tall, v.pace);
+    if (!go) { loop(f, c.run, 0.15, c.runScale * Math.max(0.45, Math.min(1.6, speed / ENEMIES[v.type].speed))); return; }
+    const clip = go.way === 'run' ? c.run : go.way === 'jog' ? 'Jogging' : walkOf(f, c);
+    loop(f, clip, 0.2, Math.max(go.rate, go.way === 'run' ? Math.min(0.6, c.runScale) : 0)); // (never so slow a run that it floats)
   }
 
   /** A rival adventurer: a Rogue all but unseen till he strikes, and any of them cheering over you if you fall to them. */
@@ -2004,8 +2086,8 @@ export class View {
       void propGroup('lm_totem').then(m => { m.scale.setScalar(0.42); body.add(m); });
       const glow = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
       glow.position.y = 1.5; body.add(glow);
-      const fig: Figure = { root, body, mixer: new THREE.AnimationMixer(body), actions: {}, current: null, materials: [], reach: 3 };
-      this.pet = { fig, family: pt.family, shadow: this.blob(fam.radius * 1.4), lastPos: new THREE.Vector2(pt.pos.x, pt.pos.z), biteT: 9, down: false, flashT: 0 };
+      const fig: Figure = { root, body, key: 'tentacle', tall: 2, mixer: new THREE.AnimationMixer(body), actions: {}, current: null, materials: [], reach: 3 };
+      this.pet = { fig, family: pt.family, shadow: this.blob(fam.radius * 1.4), lastPos: new THREE.Vector2(pt.pos.x, pt.pos.z), biteT: 9, down: false, flashT: 0, type: fam.model, pace: 0, gait: gaitOf(fam.model), foot: fig.body.position.y };
     }
     if (this.pet && fam.totem) { const r = this.pet.fig.root; r.position.set(pt.pos.x, 0, pt.pos.z); r.rotation.y = pt.facing; this.pet.shadow.position.set(pt.pos.x, 0.06, pt.pos.z); return; }
     if (!this.pet && !enemyReady(fam.model)) return; // (its model still on its way)
@@ -2013,7 +2095,7 @@ export class View {
       const fig = makeFigure(fam.model as ModelKey, fam.height);
       this.scene.add(fig.root);
       const shadow = this.blob(fam.radius * 1.1);
-      this.pet = { fig, family: pt.family, shadow, lastPos: new THREE.Vector2(pt.pos.x, pt.pos.z), biteT: 9, down: false, flashT: 0 };
+      this.pet = { fig, family: pt.family, shadow, lastPos: new THREE.Vector2(pt.pos.x, pt.pos.z), biteT: 9, down: false, flashT: 0, type: fam.model, pace: 0, gait: gaitOf(fam.model), foot: fig.body.position.y };
     }
     const v = this.pet, f = v.fig, p0 = prev.pet ?? pt, jump = Math.hypot(pt.pos.x - p0.pos.x, pt.pos.z - p0.pos.z) > 8;
     const x = jump ? pt.pos.x : lerp(p0.pos.x, pt.pos.x, alpha), z = jump ? pt.pos.z : lerp(p0.pos.z, pt.pos.z, alpha);
@@ -2021,15 +2103,15 @@ export class View {
     v.shadow.position.set(x, 0.06, z);
     const moved = Math.hypot(x - v.lastPos.x, z - v.lastPos.y) / Math.max(dt, 1e-4);
     v.lastPos.set(x, z);
-    const c = CLIPS[fam.model], d = ENEMIES[fam.model];
+    const c = CLIPS[fam.model];
     v.biteT += dt;
-    if (pt.state === 'down') { if (!v.down) once(f, c.death, 0.05, 1.3); v.down = true; }
+    if (pt.state === 'down') { if (!v.down) once(f, c.death, 0.05, 1.3); v.down = true; f.body.position.y += (v.foot + (v.gait?.lie ?? 0) * f.tall - f.body.position.y) * Math.min(1, dt * 5); }
     else {
-      v.down = false;
-      const clip = f.actions[d.clipAttack]?.getClip().duration ?? 0.6, len = Math.max(0.3, (d.clipTo - d.clipFrom) || clip);
-      if (v.biteT < len) scrub(f, d.clipAttack, Math.min(clip - 0.01, (d.clipFrom || 0) + v.biteT), 0.06);
-      else if (moved > 0.5) loop(f, c.run, 0.15, c.runScale * Math.min(1.6, Math.max(0.6, moved / 6)));
-      else loop(f, c.idle, 0.2);
+      v.down = false; f.body.position.y = v.foot;
+      const k = blowOf(fam.model), from = Math.max(k.from, k.impact - 0.08); // (it has bitten already: all but at its teeth)
+      if (v.biteT < Math.max(0.3, k.to - from)) scrub(f, k.clip, from + v.biteT, 0.06);
+      else if (moved > 0.5) this.stride(v, moved, c);
+      else { v.pace = 0; loop(f, c.idle, 0.2); }
     }
     f.mixer.update(dt);
     v.flashT = Math.max(0, v.flashT - realDt);
@@ -2128,7 +2210,7 @@ export class View {
   /** Turn events into feel: sound, buzz, sparks, flashes, shake, numbers. Returns hit-stop seconds wanted. */
   /** Show the weapon he has on in his hand. */
   /** What's worn, on the warrior, holding the weapons of the style he's fighting in. */
-  dress(worn: Partial<Record<GearSlot, Item>>, style: Style) { dress(this.player, worn, style, this.cls); }
+  dress(worn: Partial<Record<GearSlot, Item>>, style: Style) { this.bow = worn.ranged?.weapon !== 'crossbow'; dress(this.player, worn, style, this.cls); }
   /** The character's class: the Knight's figure, or the Rogue for the Archer (once, as the game starts). */
   setClass(cls: ClassId, race: RaceId = 'human') {
     if (cls === this.cls && race === this.race) return;
@@ -2245,6 +2327,9 @@ export class View {
         case 'throw': sfx.swing(1); break;
         case 'skill': case 'falling': case 'ground': case 'jump': case 'setBonus': this.skillFx.event(e, p.pos); break;
         case 'ability':
+          this.act = { id: ownMove(this.cls, e.id), t: 0 };
+          if (e.id === 'volley' || e.id === 'scatter') this.shotAt = 0; // (loosed all the same, though no arrow of hers is followed)
+          this.storm = Math.max(this.storm, stormOf(e.id));
           this.skillFx.event(e, p.pos);
           if (this.cls === 'warlock' && ownMove(this.cls, e.id) === 'rainoffire') { // (and on the ground between them)
             const falling = s.shots.filter(sh => sh.fall !== undefined), c = falling.find(sh => sh.target === p.target) ?? falling[0];
@@ -2403,7 +2488,7 @@ export class View {
             if (m.look === 'storm') for (let n = 0; n < 6; n++) { const a = n / 6 * Math.PI * 2; this.fx.bolt(at(k.pos.x, k.pos.z, 2.6), at(k.pos.x + Math.sin(a) * m.radius * 0.8, k.pos.z + Math.cos(a) * m.radius * 0.8, 0.1)); }
           } else if (m.kind === 'charge') { sfx.blast(); this.fx.kick(0.5); this.fx.ring(at(k.pos.x, k.pos.z, 0), 2.2, c, 0.35, 0.3); }
           else if (m.kind === 'heal') { this.fx.ring(at(k.pos.x, k.pos.z, 0), 2, 0x80ff70, 0.6, 0.2); this.fx.embers(k.pos.x, k.pos.z, 1.6, 18, 0x80ff70); }
-          else if (m.kind === 'call' || m.kind === 'enrage') { sfx.bossRises(); buzz([40, 40, 60]); this.fx.kick(0.4); this.fx.ring(at(k.pos.x, k.pos.z, 0), 3, c, 0.7, 0.3); this.fx.text(here, m.name, 'miss'); }
+          else if (m.kind === 'call' || m.kind === 'enrage') { const v = this.enemies.get(k.id); if (v) v.roarT = 0; sfx.bossRises(); buzz([40, 40, 60]); this.fx.kick(0.4); this.fx.ring(at(k.pos.x, k.pos.z, 0), 3, c, 0.7, 0.3); this.fx.text(here, m.name, 'miss'); }
           break;
         }
         case 'bossDown': this.fx.kick(0.8); this.fx.ring(at(e.pos.x, e.pos.z), 3.5, 0xffd040, 0.9, 0.35); break;
