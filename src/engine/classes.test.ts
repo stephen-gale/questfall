@@ -444,9 +444,9 @@ describe('the Rogue', () => {
   });
 });
 
-describe('the Death Knight', () => {
+describe('the Dread Knight', () => {
   const sword = (id: number, level: number, kind: 'one' | 'two' = 'one'): Item => ({ id, kind, name: 's', level, weapon: 'sword', damage: ratingFor(level), suffixes: [], stats: {} });
-  const knight = (level: number, ...placed: [EnemyType, number, number][]) => { const s = at(level, ...placed); s.cls = 'deathknight'; s.kit = kitOf({ two: sword(9, level, 'two') }, 'deathknight'); setStyle(s, level >= 20 ? 'two' : 'shield'); return s; };
+  const knight = (level: number, ...placed: [EnemyType, number, number][]) => { const s = at(level, ...placed); s.cls = 'dreadknight'; s.kit = kitOf({ two: sword(9, level, 'two') }, 'dreadknight'); setStyle(s, level >= 20 ? 'two' : 'shield'); return s; };
   const gap = (s: State) => Math.hypot(s.enemies[0].pos.x - s.player.pos.x, s.enemies[0].pos.z - s.player.pos.z);
   it('Grave Grip drags an enemy to him, stunned, and gives Dread; he stays put, and a boss does too', () => {
     const s = knight(4, ['brute', 0, -9]); s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.player.rage = 0;
@@ -461,7 +461,7 @@ describe('the Death Knight', () => {
     const r = run(s, secs(4), press('rimestrike')); expect(r.s.pet?.family).toBe('thrall'); expect(r.events.some(e => e.type === 'petBite')).toBe(true);
   });
   it('plate, two-handers or two blades, never a shield', () => {
-    expect(usable('deathknight', { id: 1, kind: 'shield', name: 'h', level: 1, suffixes: [], stats: {} })).toBe(false);
-    expect(stylesOf(kitOf({ main: sword(1, 40), off: sword(2, 40), two: sword(3, 40, 'two') }, 'deathknight'), 40)).toEqual(expect.arrayContaining(['two', 'dual']));
+    expect(usable('dreadknight', { id: 1, kind: 'shield', name: 'h', level: 1, suffixes: [], stats: {} })).toBe(false);
+    expect(stylesOf(kitOf({ main: sword(1, 40), off: sword(2, 40), two: sword(3, 40, 'two') }, 'dreadknight'), 40)).toEqual(expect.arrayContaining(['two', 'dual']));
   });
 });

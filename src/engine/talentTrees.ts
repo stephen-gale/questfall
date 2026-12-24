@@ -24,7 +24,7 @@ const ground = (skill: AbilityId, colour: number, g: Partial<GroundDef> = {}) =>
 export const TREE_NAMES: Record<ClassId, [string, string, string]> = {
   knight: ['Arms', 'Fury', 'Protection'], archer: ['Marksmanship', 'Beast Mastery', 'Survival'], mage: ['Fire', 'Arcane', 'Frost'],
   rogue: ['Assassination', 'Combat', 'Subtlety'], priest: ['Shadow', 'Holy', 'Discipline'], warlock: ['Affliction', 'Destruction', 'Demonology'],
-  paladin: ['Retribution', 'Holy', 'Protection'], shaman: ['Elemental', 'Enhancement', 'Restoration'], druid: ['Cat', 'Bear', 'Wild'], deathknight: ['Marrow', 'Rime', 'Rot'],
+  paladin: ['Retribution', 'Holy', 'Protection'], shaman: ['Elemental', 'Enhancement', 'Restoration'], druid: ['Cat', 'Bear', 'Wild'], dreadknight: ['Marrow', 'Rime', 'Rot'],
 };
 
 /** The Warrior's: hard single blows, quick swings and rage, or standing his ground. */
@@ -252,8 +252,8 @@ export const DRUID_TALENTS = tree([
   ['leaderOfThePack', 'Leader of the Pack', 'Mangle heals 3% of your health', 1, on('mangle', { heal: 0.03 })],
 ]);
 
-/** The Death Knight's: blood that keeps him standing, frost and quick blades, or sickness and his thrall. */
-export const DEATHKNIGHT_TALENTS = tree([
+/** The Dread Knight's: blood that keeps him standing, frost and quick blades, or sickness and his thrall. */
+export const DREADKNIGHT_TALENTS = tree([
   ['deepMarrow', 'Deep Marrow', '+8 max health', 5, { hp: 8 }],
   ['bitterRime', 'Bitter Rime', 'Rime Strike deals 10% more', 3, on('rimestrike', { damage: 0.1 })],
   ['virulence', 'Slow Poisoning', 'Blight Strike deals 15% more', 3, on('blightstrike', { damage: 0.15 })],
@@ -277,4 +277,4 @@ export const DEATHKNIGHT_TALENTS = tree([
   ['outbreak', 'Outbreak', 'Blight Strike takes hold of everything near your target', 1, spread('blightstrike', VENOM)],
 ]);
 
-export const CLASS_TALENTS: Record<ClassId, Talent[]> = { knight: TALENTS, archer: ARCHER_TALENTS, mage: MAGE_TALENTS, rogue: ROGUE_TALENTS, priest: PRIEST_TALENTS, warlock: WARLOCK_TALENTS, paladin: PALADIN_TALENTS, shaman: SHAMAN_TALENTS, druid: DRUID_TALENTS, deathknight: DEATHKNIGHT_TALENTS };
+export const CLASS_TALENTS: Record<ClassId, Talent[]> = { knight: TALENTS, archer: ARCHER_TALENTS, mage: MAGE_TALENTS, rogue: ROGUE_TALENTS, priest: PRIEST_TALENTS, warlock: WARLOCK_TALENTS, paladin: PALADIN_TALENTS, shaman: SHAMAN_TALENTS, druid: DRUID_TALENTS, dreadknight: DREADKNIGHT_TALENTS };

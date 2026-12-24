@@ -420,7 +420,7 @@ body.menu #face { display: none; }
 .rage.focus i { background: var(--bar-focus); } /* (the Hunter's Focus: WoW's orange) */
 .rage.mana i { background: var(--bar-mana); } /* (Mana: WoW's blue) */
 .rage.energy i { background: var(--bar-energy); } /* (the Rogue's Energy: WoW's yellow) */
-.rage.dread i { background: var(--bar-dread); } /* (the Death Knight's Dread: cold grey-blue) */
+.rage.dread i { background: var(--bar-dread); } /* (the Dread Knight's Dread: cold grey-blue) */
 .xp { height: 3px; border-radius: 1px; background: #0d0b0c; overflow: hidden; }
 .xp i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .3s; }
 /* Pause (and Stats on the home screen): a dark square with a bronze edge, top right. */

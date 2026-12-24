@@ -32,7 +32,7 @@ export const ARCHER_GLYPH: Partial<Record<AbilityId, [string, string]>> = {
   // The Druid's: claws and the wild, Faerie Fire's violet
   claw: ['#e0a060', '#3a1a06'], pounce: ['#d8b070', '#2e2008'], swipe: ['#e08a40', '#3a1404'], rake: ['#e0402a', '#3a0806'],
   faeriefire: ['#e070ff', '#300840'], shred: ['#f0b060', '#3a1e04'], roar: ['#c0a070', '#2a1e0a'], bite: ['#ff5a3a', '#3a0a06'],
-  // The Death Knight's: frost, rot and dried blood
+  // The Dread Knight's: frost, rot and dried blood
   rimestrike: ['#8ad4f0', '#0a2432'], gravegrip: ['#9a6ad0', '#1c0c30'], marrowcleave: ['#d8ccb0', '#2a1614'], blightstrike: ['#9ac840', '#1a2408'], creepingrot: ['#7a9a40', '#161e0a'], thrall: ['#a8b890', '#1a1e18'],
   grimanswer: ['#c8d0dc', '#1c2028'], gravechill: ['#a8e0f0', '#12282e'], reap: ['#d84048', '#2c0a10'], throttle: ['#b89ad8', '#20142c'],
   gravehunger: ['#d04058', '#2c0a14'], defiledground: ['#8a9a38', '#1c2008'], boneward: ['#e8e0c8', '#28241c'], hoarblast: ['#90dcf8', '#0c2836'], runebreaker: ['#60c8f0', '#0c202c'], plaguebolt: ['#a0d048', '#1c280c'], barrowlegion: ['#a8b878', '#1c2014'],

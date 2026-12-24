@@ -251,7 +251,7 @@ export type AbilityId = 'heroic' | 'charge' | 'cleave' | 'rend' | 'sunder' | 'th
   | 'hammerjustice' | 'judgement' | 'sealcommand' | 'consecration' | 'crusader' | 'reckoning' | 'holywrath' | 'hammerwrath' // (the Paladin's)
   | 'frostshock' | 'lightningbolt' | 'chainlightning' | 'flameshock' | 'stormstrike' | 'searing' | 'earthbind' | 'earthshock' | 'elemastery' // (the Shaman's)
   | 'pounce' | 'claw' | 'swipe' | 'rake' | 'faeriefire' | 'shred' | 'roar' | 'bite' // (the Druid's)
-  | 'gravegrip' | 'rimestrike' | 'marrowcleave' | 'blightstrike' | 'gravechill' | 'grimanswer' | 'reap' | 'throttle' | 'creepingrot' | 'thrall' // (the Death Knight's)
+  | 'gravegrip' | 'rimestrike' | 'marrowcleave' | 'blightstrike' | 'gravechill' | 'grimanswer' | 'reap' | 'throttle' | 'creepingrot' | 'thrall' // (the Dread Knight's)
   | SkillId // (each class's later skills, made of parts: skills.ts)
   | 'pummel' | 'scatter' | 'kick' | 'rebuke' | 'bash' | 'counterspell' | 'silence' | 'spelllock' | 'windshear'; // (the interrupts: Pummel and Scatter Shot, and their twins)
 export const ABILITY_IDS: AbilityId[] = ['heroic', 'charge', 'cleave', 'rend', 'thunderclap', 'overpower', 'execute', 'pummel']; // (the buttons; Sunder Armour is a passive, below)
@@ -268,11 +268,11 @@ export const WARLOCK_IDS: AbilityId[] = ['shadowbolt', 'deathcoil', 'rainoffire'
 export const SHAMAN_IDS: AbilityId[] = ['lightningbolt', 'frostshock', 'chainlightning', 'flameshock', 'earthbind', 'earthshock', 'elemastery', 'windshear'];
 export const PALADIN_IDS: AbilityId[] = ['judgement', 'hammerjustice', 'sealcommand', 'consecration', 'holywrath', 'reckoning', 'hammerwrath', 'rebuke'];
 export const DRUID_IDS: AbilityId[] = ['claw', 'pounce', 'swipe', 'rake', 'roar', 'shred', 'bite', 'bash'];
-/** The Death Knight's: the Warrior's twins, but Grave Grip drags its target to him. */
-export const DEATHKNIGHT_IDS: AbilityId[] = ['rimestrike', 'gravegrip', 'marrowcleave', 'blightstrike', 'gravechill', 'grimanswer', 'reap', 'throttle'];
+/** The Dread Knight's: the Warrior's twins, but Grave Grip drags its target to him. */
+export const DREADKNIGHT_IDS: AbilityId[] = ['rimestrike', 'gravegrip', 'marrowcleave', 'blightstrike', 'gravechill', 'grimanswer', 'reap', 'throttle'];
 /** Every class's first eight, whose places say what they do: the spender, the builder, the multi-target move, the DoT,
  *  the area control, then the three that pop up (a proc, the finisher, the interrupt). */
-export const CLASS_CORE = { knight: ABILITY_IDS, archer: ARCHER_IDS, mage: MAGE_IDS, rogue: ROGUE_IDS, priest: PRIEST_IDS, warlock: WARLOCK_IDS, paladin: PALADIN_IDS, shaman: SHAMAN_IDS, druid: DRUID_IDS, deathknight: DEATHKNIGHT_IDS } as const;
+export const CLASS_CORE = { knight: ABILITY_IDS, archer: ARCHER_IDS, mage: MAGE_IDS, rogue: ROGUE_IDS, priest: PRIEST_IDS, warlock: WARLOCK_IDS, paladin: PALADIN_IDS, shaman: SHAMAN_IDS, druid: DRUID_IDS, dreadknight: DREADKNIGHT_IDS } as const;
 /** Everything with a button a class can learn: those eight, then its later skills (skills.ts). Which of them are on the
  *  buttons is the player's to choose (src/ui/loadout.ts). */
 export const CLASS_ABILITIES = Object.fromEntries(Object.entries(CLASS_CORE).map(([c, ids]) => [c, [...ids, ...CLASS_SKILLS[c as keyof typeof CLASS_CORE]]])) as Record<keyof typeof CLASS_CORE, AbilityId[]>;
@@ -291,7 +291,7 @@ export const TWIN: Partial<Record<AbilityId, AbilityId>> = {
   frostshock: 'concussive', lightningbolt: 'arcane', chainlightning: 'multishot', flameshock: 'sting', stormstrike: 'mark', searing: 'pet', earthbind: 'trap', earthshock: 'rapidfire', elemastery: 'killshot',
   // The Paladin's and Druid's on the Warrior's (Hammer of Justice thrown, not a rush: Steve).
   hammerjustice: 'charge', judgement: 'heroic', sealcommand: 'cleave', consecration: 'rend', crusader: 'sunder', reckoning: 'overpower', holywrath: 'thunderclap', hammerwrath: 'execute',
-  // The Death Knight's on the Warrior's, his thrall the pet.
+  // The Dread Knight's on the Warrior's, his thrall the pet.
   gravegrip: 'charge', rimestrike: 'heroic', marrowcleave: 'cleave', blightstrike: 'rend', creepingrot: 'sunder', grimanswer: 'overpower', gravechill: 'thunderclap', reap: 'execute', throttle: 'pummel', thrall: 'pet',
   // The interrupts: the melee classes' as Pummel, the casters' as the Hunter's Scatter Shot.
   kick: 'pummel', rebuke: 'pummel', bash: 'pummel', counterspell: 'scatter', silence: 'scatter', spelllock: 'scatter', windshear: 'scatter',
@@ -331,7 +331,7 @@ export const MAGE_OF: Partial<Record<AbilityId, AbilityId>> = Object.fromEntries
  *  Beast (the Hunter's pet, in Piercing Shots' old place; the Mage's Wand Specialization still works as Piercing Shots). */
 export const PASSIVES = {
   knight: ['sunder'] as AbilityId[], archer: ['mark', 'pet'] as AbilityId[], mage: ['weakness', 'wandspec'] as AbilityId[], rogue: ['expose'] as AbilityId[],
-  priest: ['weaving', 'pwshield'] as AbilityId[], warlock: ['shadowvuln', 'demon'] as AbilityId[], paladin: ['crusader'] as AbilityId[], shaman: ['stormstrike', 'searing'] as AbilityId[], druid: ['faeriefire'] as AbilityId[], deathknight: ['creepingrot', 'thrall'] as AbilityId[],
+  priest: ['weaving', 'pwshield'] as AbilityId[], warlock: ['shadowvuln', 'demon'] as AbilityId[], paladin: ['crusader'] as AbilityId[], shaman: ['stormstrike', 'searing'] as AbilityId[], druid: ['faeriefire'] as AbilityId[], dreadknight: ['creepingrot', 'thrall'] as AbilityId[],
 } as const;
 /** The passives are bought at the class trainer like any ability (Steve 2026-12-21: "nothing auto acquired"), all but
  *  Summon Demon, the Warlock's from level 1 as Charge is the Warrior's. */
@@ -429,7 +429,7 @@ export const ABILITIES = {
   shred: { name: 'Shred', level: 26, rage: 0 }, // as Overpower
   roar: { name: 'Demoralizing Roar', level: 12, rage: 20 }, // as Thunder Clap
   bite: { name: 'Ferocious Bite', level: 22, rage: 0 }, // as Execute
-  // The Death Knight's (Dread; each as its Warrior twin).
+  // The Dread Knight's (Dread; each as its Warrior twin).
   gravegrip: { name: 'Grave Grip', level: 1, rage: -15 }, // as Charge, but the enemy comes to him
   rimestrike: { name: 'Rime Strike', level: 2, rage: 15 }, // as Heroic Strike
   marrowcleave: { name: 'Marrow Cleave', level: 8, rage: 20 }, // as Cleave
@@ -527,12 +527,12 @@ export const LEVEL_GAP = {
 export type Resource = 'dread' | 'rage' | 'focus' | 'mana' | 'energy';
 export const RESOURCES: Record<Resource, { regen: number; calm: number; fight: number }> = {
   rage: { regen: 0, calm: 0, fight: 1 },
-  dread: { regen: 0, calm: 0, fight: 1.1 }, // (the Death Knight's: only from fighting, a little faster than Rage)
+  dread: { regen: 0, calm: 0, fight: 1.1 }, // (the Dread Knight's: only from fighting, a little faster than Rage)
   energy: { regen: 7, calm: 25, fight: 0.3 },
   focus: { regen: 5, calm: 20, fight: 0.5 },
   mana: { regen: 6, calm: 15, fight: 0.5 },
 };
-export const resourceOf = (cls: ClassKey | undefined, style: Style): Resource => cls === 'deathknight' ? 'dread' : cls === 'rogue' || (cls === 'druid' && style === 'two') ? 'energy' : cls === 'archer' ? 'focus' : !cls || cls === 'knight' || cls === 'druid' ? 'rage' : 'mana';
+export const resourceOf = (cls: ClassKey | undefined, style: Style): Resource => cls === 'dreadknight' ? 'dread' : cls === 'rogue' || (cls === 'druid' && style === 'two') ? 'energy' : cls === 'archer' ? 'focus' : !cls || cls === 'knight' || cls === 'druid' ? 'rage' : 'mana';
 /** Grave Grip: how fast what it drags comes, as a knock (it slides and fades), and how near him it stops, m. */
 export const GRIP = { pull: 4.9, stop: 1.4, recover: 0.35 };
 /** A press made while a move is still on its way is kept this long, s, and goes off as soon as it can: `after` s past the
@@ -1683,7 +1683,7 @@ export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; f
   // The Shaman's Searing Totem: planted where he fights (it never moves; out of a fight it's at his side again), throwing
   // fire at his target within its reach; nothing fights it. Drawn as the red canyons' totem.
   searing: { name: 'Searing Totem', model: 'golemling', from: [], height: 1, radius: 0.35, hp: 1, damage: 1.25, speed: 0, taken: 1, trait: 'Planted where he fights, it throws fire at his target', ranged: 12, totem: true },
-  // The Death Knight's thrall: a ghoul raised to fight beside him, up again after each fight.
+  // The Dread Knight's thrall: a ghoul raised to fight beside him, up again after each fight.
   thrall: { name: 'Thrall', model: 'ghoul', from: [], height: 1.7, radius: 0.45, hp: 0.9, damage: 0.9, speed: 1.2, taken: 1, trait: 'Risen to fight at his side', raised: true },
   voidwalker: { name: 'Voidwalker', model: 'voidwalker', from: [], height: 2.0, radius: 0.55, hp: 1.6, damage: 0.65, speed: 0.95, taken: 0.75, trait: 'The tank: takes less, and its threat draws everything near its target', demon: true, level: 10 },
   succubus: { name: 'Succubus', model: 'succubus', from: [], height: 1.9, radius: 0.45, hp: 0.85, damage: 1.35, speed: 1.1, taken: 1, trait: 'Lash of Pain hits hardest; her first lash on each foe seduces it, holding it still', demon: true, level: 20 },

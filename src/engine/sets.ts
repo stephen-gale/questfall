@@ -72,7 +72,7 @@ export const SET_BONUSES: Record<ClassId, readonly SetBonus[]> = {
     { at: 4, skill: 'mangle', colour: 0x70d050, line: 'Mangle heals you', heal: 0.05 },
     { at: 6, skill: 'thrash', colour: 0x70d050, line: 'Thrash leaves the ground thick with thorns', ground: { ...FIRE, radius: 4 } },
   ],
-  deathknight: [
+  dreadknight: [
     { at: 2, skill: 'blightstrike', colour: 0x90d040, line: 'Blight Strike takes hold of everything near your target', burst: { radius: 5, spread: true } },
     { at: 4, skill: 'runebreaker', colour: 0x60c0ff, line: 'Runebreaker heals you', heal: 0.05 },
     { at: 6, skill: 'plaguebolt', colour: 0x90d040, line: 'Plague Bolt fouls the ground', ground: { ...FIRE, radius: 4 } },
@@ -116,7 +116,7 @@ export const ZERO_BONUSES: Record<ClassId, readonly SetBonus[]> = {
     { at: 3, skill: 'claw', colour: 0xe03030, line: 'Claw heals you', heal: 0.05 },
     { at: 6, skill: 'swipe', colour: 0x70d050, line: 'Swipe drags enemies in to you', burst: { radius: 7, damage: 0.3, pull: true } },
   ],
-  deathknight: [
+  dreadknight: [
     { at: 3, skill: 'rimestrike', colour: 0x80d8ff, line: 'Rime Strike heals you', heal: 0.05 },
     { at: 6, skill: 'marrowcleave', colour: 0xd8d0b8, line: 'Marrow Cleave drags enemies in to you', burst: { radius: 7, damage: 0.3, pull: true } },
   ],
@@ -159,7 +159,7 @@ export const FIRST_BONUSES: Record<ClassId, readonly SetBonus[]> = {
     { at: 3, skill: 'wildcharge', colour: 0x70d050, line: 'Wild Charge bursts over everything where you land', burst: { radius: 4, damage: 0.6 } },
     { at: 6, skill: 'berserk', colour: 0xffa040, line: 'Berserk drags enemies in to you', burst: { radius: 8, damage: 0.3, pull: true } },
   ],
-  deathknight: [
+  dreadknight: [
     { at: 3, skill: 'hoarblast', colour: 0x80d8ff, line: 'Hoarblast leaves the ground frozen', ground: FIRE },
     { at: 6, skill: 'barrowlegion', colour: 0x90d040, line: 'Barrow Legion drags enemies in to you', burst: { radius: 8, damage: 0.3, pull: true } },
   ],
@@ -211,7 +211,7 @@ export const WRATH_BONUSES: Record<ClassId, readonly SetBonus[]> = {
     { at: 4, skill: 'swipe', colour: 0x70d050, line: 'Swipe heals you', heal: 0.06 },
     { at: 6, skill: 'wildcharge', colour: 0x70d050, line: 'Wild Charge leaves the ground thick with thorns', ground: { ...FIRE, radius: 4, damage: 0.35 } },
   ],
-  deathknight: [
+  dreadknight: [
     { at: 2, skill: 'rimestrike', colour: 0x80d8ff, line: 'Rime Strike bursts over everything near your target', burst: { radius: 5, damage: 0.8 } },
     { at: 4, skill: 'gravehunger', colour: 0xc02840, line: 'Grave Hunger strikes twice', burst: { radius: 4, damage: 0.9, again: 0.5 } },
     { at: 6, skill: 'hoarblast', colour: 0x80d8ff, line: 'Hoarblast drags enemies in to your target', burst: { radius: 8, damage: 0.6, pull: true } },
@@ -255,7 +255,7 @@ export const QIRAJI_BONUSES: Record<ClassId, readonly SetBonus[]> = {
     { at: 3, skill: 'thrash', colour: 0x70d050, line: 'Thrash drags enemies in to you', burst: { radius: 8, damage: 0.6, pull: true } },
     { at: 5, skill: 'mangle', colour: 0xe03030, line: 'Mangle bursts over everything near your target', burst: { radius: 5, damage: 1.0 } },
   ],
-  deathknight: [
+  dreadknight: [
     { at: 3, skill: 'blightstrike', colour: 0x90d040, line: 'Blight Strike heals you', heal: 0.05 },
     { at: 5, skill: 'runebreaker', colour: 0x60c0ff, line: 'Runebreaker bursts over everything near your target', burst: { radius: 5, damage: 1.2 } },
   ],
@@ -307,7 +307,7 @@ export const NAXX_BONUSES: Record<ClassId, readonly SetBonus[]> = {
     { at: 4, skill: 'swipe', colour: 0xe03030, line: 'Swipe strikes twice', burst: { radius: 5, damage: 1.0, again: 0.5 } },
     { at: 6, skill: 'berserk', colour: 0xffa040, line: 'Berserk erupts all round you', burst: { radius: 7, damage: 2.2 } },
   ],
-  deathknight: [
+  dreadknight: [
     { at: 2, skill: 'blightstrike', colour: 0x90d040, line: 'Blight Strike fouls the ground', ground: FIRE },
     { at: 4, skill: 'marrowcleave', colour: 0xd8d0b8, line: 'Marrow Cleave strikes twice', burst: { radius: 5, damage: 0.8, again: 0.5 } },
     { at: 6, skill: 'barrowlegion', colour: 0x90d040, line: 'Barrow Legion erupts all round you', burst: { radius: 6, damage: 1.8 } },

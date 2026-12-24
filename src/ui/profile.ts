@@ -270,7 +270,7 @@ export const STAT_WORTH: Record<ClassId, Record<Stat, number>> = {
   shaman: { int: 1, sta: 0.5, agi: 0, spi: 0.25, str: 0 },
   paladin: { str: 1, sta: 0.5, agi: 0.3, spi: 0.25, int: 0 },
   druid: { agi: 1, sta: 0.5, str: 0, spi: 0.25, int: 0 },
-  deathknight: { str: 1, sta: 0.5, agi: 0.3, spi: 0.25, int: 0 },
+  dreadknight: { str: 1, sta: 0.5, agi: 0.3, spi: 0.25, int: 0 },
 };
 /** An item's worth to a class: its level (armour and damage go with it) plus its attributes, weighted. */
 export const worth = (cls: ClassId, it: Item) => it.level + (Object.entries(it.stats) as [Stat, number][]).reduce((t, [k, v]) => t + STAT_WORTH[cls][k] * v, 0);

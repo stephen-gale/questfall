@@ -1879,7 +1879,7 @@ Races: Human or Dwarf. He learns his talents at the **church** in the city.
 | Divine Shield | 42 | 30 | A shield of 30% of your health, till broken. 18 s cooldown |
 | Avenging Wrath | 50 | 30 | Heals 30% of your health; your next 15 auto attacks hit 100% harder. 18 s cooldown |
 
-## Death Knight
+## Dread Knight
 Melee, in plate, Strength: a two-hander, or a blade in each hand (one blade until level 20); never a shield, so no block. Not open to new characters yet (`OPEN_CLASSES`).
 He works as the Warrior does move for move (`TWIN`), with four things of his own (`IDENTITY`, `RESOURCES`):
 
@@ -2237,7 +2237,7 @@ talent names, working on that class's own moves. They cost a point each, one a l
 | Pulverize | 7 | Swipe bursts over everything around you | 1 | Bear |
 | Leader of the Pack | 7 | Mangle heals 3% of your health | 1 | Wild |
 
-### The Death Knight's talents
+### The Dread Knight's talents
 
 | Talent | Row | Effect per rank | Max | Way |
 |---|---|---|---|---|
@@ -2424,7 +2424,7 @@ characters of WoW's. Tier 9's are named after characters too, so each has a lett
 | Paladin | Lightforge Armour | Judgement heals you | Divine Storm strikes twice |
 | Shaman | The Elements | Lightning Bolt strikes twice | Lava Burst drags enemies in to your target |
 | Druid | Wildheart Raiment | Claw heals you | Swipe drags enemies in to you |
-| Death Knight | Barrowguard Plate | Rime Strike heals you | Marrow Cleave drags enemies in to you |
+| Dread Knight | Barrowguard Plate | Rime Strike heals you | Marrow Cleave drags enemies in to you |
 
 **Tier 0.5** (the last nine dungeons at level 60), 3 and 6 pieces. As in WoW it is its class's Tier 0 look in other colours, taken from
 WoW's set (`scripts/tier05.py`, `public/models/coats/`): blue and gold for the Warrior (Heroism), silver and plum for the Paladin
@@ -2443,7 +2443,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Soulforge Armour | Crusader Strike bursts over everything near your target | Avenging Wrath erupts all round you |
 | Shaman | The Five Thunders | Thunderstorm strikes twice | Earthquake drags enemies in to its middle |
 | Druid | Feralheart Raiment | Wild Charge bursts over everything where you land | Berserk drags enemies in to you |
-| Death Knight | Hollowguard Plate | Hoarblast leaves the ground frozen | Barrow Legion drags enemies in to you |
+| Dread Knight | Hollowguard Plate | Hoarblast leaves the ground frozen | Barrow Legion drags enemies in to you |
 
 **Tier 1** (Molten Core), 2, 4 and 6 pieces:
 
@@ -2458,7 +2458,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Lawbringer Armour | Consecration erupts as it is laid | Avenger's Shield leaves the ground burning | Divine Storm drags enemies in to you |
 | Shaman | The Earthfury | Flame Shock takes hold of everything near your target | Lava Burst leaves the ground molten | Magma Totem erupts as it is planted |
 | Druid | Cenarian Raiment | Rake takes hold of everything near your target | Mangle heals you | Thrash leaves the ground thick with thorns |
-| Death Knight | Cinderwake Plate | Blight Strike takes hold of everything near your target | Runebreaker heals you | Plague Bolt fouls the ground |
+| Dread Knight | Cinderwake Plate | Blight Strike takes hold of everything near your target | Runebreaker heals you | Plague Bolt fouls the ground |
 
 **Tier 2** (Onyxia's Lair and Blackwing Lair), 2, 4 and 6 pieces:
 
@@ -2473,7 +2473,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Judgement Armour | Judgement bursts over everything near your target | Exorcism leaves the ground burning | Divine Storm heals you |
 | Shaman | The Ten Storms | Lightning Bolt bursts over everything near your target | Flame Shock bursts over everything near your target | Earthquake bursts as it begins |
 | Druid | Stormsage Raiment | Claw bursts over everything near your target | Swipe heals you | Wild Charge leaves the ground thick with thorns |
-| Death Knight | Winterbone Plate | Rime Strike bursts over everything near your target | Grave Hunger strikes twice | Hoarblast drags enemies in to your target |
+| Dread Knight | Winterbone Plate | Rime Strike bursts over everything near your target | Grave Hunger strikes twice | Hoarblast drags enemies in to your target |
 
 **Tier 2.5** (Zul'Gurub and Ahn'Qiraj), 3 and 5 pieces, as WoW's:
 
@@ -2488,7 +2488,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Avenger's Battlegear | Avenger's Shield bursts over everything near your target | Consecration drags enemies in to you |
 | Shaman | Stormcaller's Garb | Thunderstorm drags enemies in to you | Flame Shock leaves the ground burning |
 | Druid | Genesis Raiment | Thrash drags enemies in to you | Mangle bursts over everything near your target |
-| Death Knight | Gravetide Plate | Blight Strike heals you | Runebreaker bursts over everything near your target |
+| Dread Knight | Gravetide Plate | Blight Strike heals you | Runebreaker bursts over everything near your target |
 
 **Tier 3** (Naxxramas), 2, 4 and 6 pieces:
 
@@ -2503,7 +2503,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Redemption Armour | Seal of Command bursts over everything near your target | Crusader Strike leaves the ground burning | Avenging Wrath erupts twice |
 | Shaman | The Earthshatterer | Magma Totem drags enemies in to it | Lava Burst bursts over everything near your target | Earthquake strikes twice |
 | Druid | Dreamwalker Raiment | Rake leaves the ground thick with thorns | Swipe strikes twice | Berserk erupts all round you |
-| Death Knight | Paleiron Plate | Blight Strike fouls the ground | Marrow Cleave strikes twice | Barrow Legion erupts all round you |
+| Dread Knight | Paleiron Plate | Blight Strike fouls the ground | Marrow Cleave strikes twice | Barrow Legion erupts all round you |
 
 **Tier 4** (Outland's dungeons, Karazhan, Gruul's and Magtheridon's lairs), 2, 4 and 6 pieces:
 
@@ -2518,7 +2518,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Justicar Battlegear | Judgement strikes twice | Exorcism bursts over everything near your target | Divine Storm erupts all round you |
 | Shaman | Cyclone Regalia | Lightning Bolt heals you | Flame Shock heals you | Thunderstorm erupts all round you |
 | Druid | Malorne Harness | Claw strikes twice | Mangle drags enemies in to your target | Thrash heals you |
-| Death Knight | Thornhelm Plate | Rime Strike strikes twice | Grave Hunger bursts over everything near your target | Hoarblast heals you |
+| Dread Knight | Thornhelm Plate | Rime Strike strikes twice | Grave Hunger bursts over everything near your target | Hoarblast heals you |
 
 **Tier 5** (Serpentshrine and the Eye), 2, 4 and 6 pieces:
 
@@ -2533,7 +2533,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Crystalforge Battlegear | Crusader Strike heals you | Avenger's Shield drags enemies in to your target | Consecration heals you |
 | Shaman | Cataclysm Regalia | Flame Shock strikes twice | Lava Burst heals you | Earthquake heals you |
 | Druid | Nordrassil Harness | Rake bursts over everything near your target | Swipe leaves the ground thick with thorns | Wild Charge drags enemies in to where you land |
-| Death Knight | Mournsteel Plate | Blight Strike bursts over everything near your target | Marrow Cleave leaves the ground burning | Runebreaker drags enemies in to your target |
+| Dread Knight | Mournsteel Plate | Blight Strike bursts over everything near your target | Marrow Cleave leaves the ground burning | Runebreaker drags enemies in to your target |
 
 **Tier 6** (Hyjal, the Black Temple, Zul'Aman and the Sunwell), 2, 4 and 6 pieces:
 
@@ -2548,7 +2548,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Lightbringer Battlegear | Judgement leaves the ground burning | Exorcism heals you | Avenging Wrath drags enemies in to you |
 | Shaman | Skyshatter Regalia | Lightning Bolt leaves the ground crackling | Magma Totem strikes twice | Thunderstorm heals you |
 | Druid | Thunderheart Harness | Claw leaves the ground thick with thorns | Mangle leaves the ground thick with thorns | Berserk heals you |
-| Death Knight | Duskwarden Plate | Rime Strike leaves the ground frozen | Runebreaker bursts over everything near your target | Barrow Legion heals you |
+| Dread Knight | Duskwarden Plate | Rime Strike leaves the ground frozen | Runebreaker bursts over everything near your target | Barrow Legion heals you |
 
 **Tier 7** (Northrend's dungeons and first raids), 2, 4 and 6 pieces:
 
@@ -2563,7 +2563,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Valorous Redemption Battlegear | Crusader Strike strikes twice | Seal of Command heals you | Divine Storm leaves the ground burning |
 | Shaman | Valorous Earthshatter Garb | Flame Shock drags enemies in to your target | Lava Burst strikes twice | Thunderstorm leaves the ground crackling |
 | Druid | Valorous Dreamwalker Battlegear | Rake heals you | Thrash strikes twice | Wild Charge strikes twice |
-| Death Knight | Rimewarden Plate | Blight Strike heals you | Plague Bolt strikes twice | Hoarblast drags enemies in to its middle |
+| Dread Knight | Rimewarden Plate | Blight Strike heals you | Plague Bolt strikes twice | Hoarblast drags enemies in to its middle |
 
 **Tier 8** (Ulduar), 2, 4 and 6 pieces:
 
@@ -2578,7 +2578,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Aegis Battlegear | Judgement drags enemies in to your target | Avenger's Shield strikes twice | Consecration strikes twice |
 | Shaman | Worldbreaker Garb | Lightning Bolt drags enemies in to your target | Magma Totem drags enemies in to its middle and heals you | Earthquake drags enemies in to its middle and strikes twice |
 | Druid | Nightsong Battlegear | Claw drags enemies in to your target | Swipe erupts all round you | Berserk strikes twice |
-| Death Knight | Blackrune Plate | Rime Strike drags enemies in to your target | Grave Hunger drags enemies in to your target and strikes twice | Barrow Legion strikes twice |
+| Dread Knight | Blackrune Plate | Rime Strike drags enemies in to your target | Grave Hunger drags enemies in to your target and strikes twice | Barrow Legion strikes twice |
 
 **Tier 9** (the Trial of the Crusader), 2, 4 and 6 pieces:
 
@@ -2593,7 +2593,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Turalyan's Battlegear | Crusader Strike drags enemies in to your target | Exorcism drags enemies in to your target | Avenging Wrath heals you |
 | Shaman | Nobunda's Regalia | Flame Shock takes hold of everything near your target and heals you | Magma Totem heals you | Lava Burst drags enemies in to your target and leaves the ground molten |
 | Druid | Malfurian's Battlegear | Rake takes hold of everything near your target and heals you | Mangle strikes twice | Thrash drags enemies in to you and strikes twice |
-| Death Knight | Nightfallen Plate | Blight Strike takes hold of everything near your target and heals you | Runebreaker strikes twice | Hoarblast drags enemies in to its middle and strikes twice |
+| Dread Knight | Nightfallen Plate | Blight Strike takes hold of everything near your target and heals you | Runebreaker strikes twice | Hoarblast drags enemies in to its middle and strikes twice |
 
 **Tier 10** (Icecrown Citadel), 2, 4 and 6 pieces:
 
@@ -2608,7 +2608,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Lightsworn Battlegear | Judgement strikes twice and leaves the ground burning | Avenger's Shield drags enemies in to your target and leaves the ground burning | Divine Storm drags enemies in to you and strikes twice |
 | Shaman | Frost Witch's Regalia | Lightning Bolt strikes twice and leaves the ground crackling | Thunderstorm drags enemies in to you and strikes twice | Earthquake drags enemies in to its middle and heals you |
 | Druid | Lasherweave Battlegear | Claw strikes twice and leaves the ground thick with thorns | Swipe drags enemies in to you and strikes twice | Berserk drags enemies in to you and strikes twice |
-| Death Knight | Lastwatch Plate | Rime Strike strikes twice and leaves the ground frozen | Plague Bolt drags enemies in to your target and strikes twice | Barrow Legion drags enemies in to you and strikes twice |
+| Dread Knight | Lastwatch Plate | Rime Strike strikes twice and leaves the ground frozen | Plague Bolt drags enemies in to your target and strikes twice | Barrow Legion drags enemies in to you and strikes twice |
 
 - **What counts:** the armour, a bow, staff, quiver or orb, and the weapons of the style in use. Only your own class's
   set. Each set counts its own pieces, so some of both can both work. An item's card names its set, how many you
@@ -2631,7 +2631,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Lightforge Helm, Lightforge Spaulders, Lightforge Breastplate, Lightforge Bracers, Lightforge Gauntlets, Lightforge Belt, Lightforge Legplates, Lightforge Boots, Lightforge Mace, Lightforge Shield, Lightforge Maul |
 | Shaman | Coif of Elements, Pauldrons of Elements, Vest of Elements, Bindings of Elements, Gauntlets of Elements, Cord of Elements, Kilt of Elements, Boots of Elements, Staff of Elements, Orb of Elements |
 | Druid | Wildheart Cowl, Wildheart Spaulders, Wildheart Vest, Wildheart Bracers, Wildheart Gloves, Wildheart Belt, Wildheart Kilt, Wildheart Boots, Wildheart Mace, Wildheart Maul |
-| Death Knight | Barrowguard Greathelm, Barrowguard Pauldrons, Barrowguard Breastplate, Barrowguard Vambraces, Barrowguard Gauntlets, Barrowguard Girdle, Barrowguard Legguards, Barrowguard Sabatons, Barrowguard Blade, Barrowguard Greatsword |
+| Dread Knight | Barrowguard Greathelm, Barrowguard Pauldrons, Barrowguard Breastplate, Barrowguard Vambraces, Barrowguard Gauntlets, Barrowguard Girdle, Barrowguard Legguards, Barrowguard Sabatons, Barrowguard Blade, Barrowguard Greatsword |
 
 | Class | Tier 0.5's pieces |
 |---|---|
@@ -2644,7 +2644,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Soulforge Helm, Soulforge Spaulders, Soulforge Breastplate, Soulforge Bracers, Soulforge Gauntlets, Soulforge Belt, Soulforge Legplates, Soulforge Boots, Soulforge Mace, Soulforge Shield, Soulforge Maul |
 | Shaman | Coif of The Five Thunders, Pauldrons of The Five Thunders, Vest of The Five Thunders, Bindings of The Five Thunders, Gauntlets of The Five Thunders, Cord of The Five Thunders, Kilt of The Five Thunders, Boots of The Five Thunders, Staff of The Five Thunders, Orb of The Five Thunders |
 | Druid | Feralheart Cowl, Feralheart Spaulders, Feralheart Vest, Feralheart Bracers, Feralheart Gloves, Feralheart Belt, Feralheart Kilt, Feralheart Boots, Feralheart Mace, Feralheart Maul |
-| Death Knight | Hollowguard Greathelm, Hollowguard Pauldrons, Hollowguard Breastplate, Hollowguard Vambraces, Hollowguard Gauntlets, Hollowguard Girdle, Hollowguard Legguards, Hollowguard Sabatons, Hollowguard Blade, Hollowguard Greatsword |
+| Dread Knight | Hollowguard Greathelm, Hollowguard Pauldrons, Hollowguard Breastplate, Hollowguard Vambraces, Hollowguard Gauntlets, Hollowguard Girdle, Hollowguard Legguards, Hollowguard Sabatons, Hollowguard Blade, Hollowguard Greatsword |
 
 | Class | Tier 1's pieces |
 |---|---|
@@ -2657,7 +2657,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Lawbringer Helm, Lawbringer Spaulders, Lawbringer Chestguard, Lawbringer Bracers, Lawbringer Gauntlets, Lawbringer Belt, Lawbringer Legplates, Lawbringer Boots, Dawnmaul, Lawbringer Hammer, Aegis of the Lawbringer, Dawnforge, Lawbringer Greathammer |
 | Shaman | Earthfury Helmet, Earthfury Epaulets, Earthfury Vestments, Earthfury Bracers, Earthfury Gauntlets, Earthfury Belt, Earthfury Legguards, Earthfury Boots, Stormroot, Earthfury Staff, Earthfury Orb |
 | Druid | Cenarian Helm, Cenarian Spaulders, Cenarian Vestments, Cenarian Bracers, Cenarian Gloves, Cenarian Belt, Cenarian Leggings, Cenarian Boots, Thornclaw, Cenarian Mace, Moonbough, Cenarian Greatmaul |
-| Death Knight | Cinderwake Greathelm, Cinderwake Pauldrons, Cinderwake Breastplate, Cinderwake Vambraces, Cinderwake Gauntlets, Cinderwake Girdle, Cinderwake Legguards, Cinderwake Sabatons, Cinderwake Blade, Cinderwake Greatsword |
+| Dread Knight | Cinderwake Greathelm, Cinderwake Pauldrons, Cinderwake Breastplate, Cinderwake Vambraces, Cinderwake Gauntlets, Cinderwake Girdle, Cinderwake Legguards, Cinderwake Sabatons, Cinderwake Blade, Cinderwake Greatsword |
 
 | Class | Tier 2's pieces |
 |---|---|
@@ -2670,7 +2670,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Judgement Crown, Judgement Spaulders, Judgement Breastplate, Judgement Bindings, Judgement Gauntlets, Judgement Belt, Judgement Legplates, Judgement Sabatons, Judgement Hammer, Judgement Shield, Judgement Greathammer |
 | Shaman | Helmet of Ten Storms, Epaulets of Ten Storms, Breastplate of Ten Storms, Bracers of Ten Storms, Gauntlets of Ten Storms, Belt of Ten Storms, Legplates of Ten Storms, Greaves of Ten Storms, Staff of Ten Storms, Orb of Ten Storms |
 | Druid | Stormsage Cover, Stormsage Pauldrons, Stormsage Chestguard, Stormsage Bracers, Stormsage Handguards, Stormsage Belt, Stormsage Legguards, Stormsage Boots, Stormsage Mace, Stormsage Greatmaul |
-| Death Knight | Winterbone Greathelm, Winterbone Pauldrons, Winterbone Breastplate, Winterbone Vambraces, Winterbone Gauntlets, Winterbone Girdle, Winterbone Legguards, Winterbone Sabatons, Winterbone Blade, Winterbone Greatsword |
+| Dread Knight | Winterbone Greathelm, Winterbone Pauldrons, Winterbone Breastplate, Winterbone Vambraces, Winterbone Gauntlets, Winterbone Girdle, Winterbone Legguards, Winterbone Sabatons, Winterbone Blade, Winterbone Greatsword |
 
 | Class | Tier 2.5's pieces |
 |---|---|
@@ -2683,7 +2683,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Avenger's Crown, Avenger's Pauldrons, Avenger's Breastplate, Avenger's Bracers, Avenger's Gauntlets, Avenger's Girdle, Avenger's Legguards, Avenger's Greaves, Avenger's Hammer, Avenger's Shield, Avenger's Greathammer |
 | Shaman | Stormcaller's Diadem, Stormcaller's Pauldrons, Stormcaller's Hauberk, Stormcaller's Bracers, Stormcaller's Gauntlets, Stormcaller's Girdle, Stormcaller's Leggings, Stormcaller's Footguards, Stormcaller's Staff, Stormcaller's Orb |
 | Druid | Genesis Helm, Genesis Shoulderpads, Genesis Vest, Genesis Wristguards, Genesis Gloves, Genesis Waistguard, Genesis Trousers, Genesis Boots, Genesis Mace, Genesis Greatmaul |
-| Death Knight | Gravetide Greathelm, Gravetide Pauldrons, Gravetide Breastplate, Gravetide Vambraces, Gravetide Gauntlets, Gravetide Girdle, Gravetide Legguards, Gravetide Sabatons, Gravetide Blade, Gravetide Greatsword |
+| Dread Knight | Gravetide Greathelm, Gravetide Pauldrons, Gravetide Breastplate, Gravetide Vambraces, Gravetide Gauntlets, Gravetide Girdle, Gravetide Legguards, Gravetide Sabatons, Gravetide Blade, Gravetide Greatsword |
 
 | Class | Tier 3's pieces |
 |---|---|
@@ -2696,7 +2696,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Paladin | Redemption Headpiece, Redemption Spaulders, Redemption Tunic, Redemption Wristguards, Redemption Handguards, Redemption Girdle, Redemption Legguards, Redemption Boots, Redemption Hammer, Redemption Shield, Redemption Greathammer |
 | Shaman | Earthshatterer Headpiece, Earthshatterer Spaulders, Earthshatterer Tunic, Earthshatterer Wristguards, Earthshatterer Handguards, Earthshatterer Girdle, Earthshatterer Legguards, Earthshatterer Boots, Earthshatterer Staff, Earthshatterer Orb |
 | Druid | Dreamwalker Headpiece, Dreamwalker Spaulders, Dreamwalker Tunic, Dreamwalker Wristguards, Dreamwalker Handguards, Dreamwalker Girdle, Dreamwalker Legguards, Dreamwalker Boots, Dreamwalker Mace, Dreamwalker Greatmaul |
-| Death Knight | Paleiron Greathelm, Paleiron Pauldrons, Paleiron Breastplate, Paleiron Vambraces, Paleiron Gauntlets, Paleiron Girdle, Paleiron Legguards, Paleiron Sabatons, Paleiron Blade, Paleiron Greatsword |
+| Dread Knight | Paleiron Greathelm, Paleiron Pauldrons, Paleiron Breastplate, Paleiron Vambraces, Paleiron Gauntlets, Paleiron Girdle, Paleiron Legguards, Paleiron Sabatons, Paleiron Blade, Paleiron Greatsword |
 
 - Item level **60**, fixed stats: **1.5×** a green's points for Tier 0 (as any blue), **2.2×** for Tier 0.5, **3.1×** for Tier 1, **4.2×** for Tier 2, **5.6×** for Tier 2.5, **7.3×** for Tier 3, then **9.4×**, **12×**, **15×**, **18.7×**, **23.2×**, **28.8×** and **35.7×** for Tiers 4 to 10: each about 1.3× the damage and 1.2× the health of the last, so it's needed for what comes next (`EPIC.budget`). Chance to crit past 100%, as the last of them give, goes to a crit's damage instead,
   60% your main attribute and 40% Stamina; the level's armour or weapon rating. A piece found when its set gave less is
