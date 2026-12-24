@@ -5,7 +5,7 @@
 # <models> holds mobs/<knight|rogue|mage|rogue_hooded>[_<race>]/ (the bodies) and universal_animation/. python3.11 needs bpy.
 # Then: node scripts/item-icons.mjs (the bag's pictures), node scripts/kin.mjs (who stands on a changed body), npm test.
 set -e
-M=$(realpath "$1"); mkdir -p "$2"; W=$(realpath "$2"); FOREST=$(realpath "$3"); RACES=${4:-h deathless dwarf gnome nightelf orc tauren troll}
+M=$(realpath "$1"); mkdir -p "$2"; W=$(realpath "$2"); FOREST=$(realpath "$3"); RACES=${4:-h bloodelf deathless draenei dwarf gnome nightelf orc tauren troll}
 cd "$(dirname "$0")/.."; export M W PREVIEW=0
 suffix() { [ "$1" = h ] || echo "_$1"; }
 job() { # <kind> <race> [set ...]

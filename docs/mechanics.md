@@ -1854,7 +1854,7 @@ Nightwood Elf (and the cattle-folk once there are some). She learns her talents 
 The sixth class, **the Warrior's twin move for move** under Classic WoW's paladin spells (`TWIN`), holy gold. **Plate**,
 **Strength**, a one-handed **mace or sword and a shield**, or a **two-hander** from level 20 (**no dual wield**: a one-hander goes in the main hand only, the Character screen offers no off hand for it, and one worn there in an old save goes back to the bag (`handsOf` in `loot.ts`); the same for the Druid); his
 rage is **Mana** (a blue bar that comes back by itself). Drawn as the Warrior's figure.
-Races: Human or Dwarf. He learns his talents at the **church** in the city.
+Races: Human, Dwarf, Draenei or Blood Elf. He learns his talents at the **church** in the city.
 
 - **Hammer of Justice is thrown** (Steve: "paladins don't rush around"): Charge's damage, stun and Mana, but he stays
   where he is and a golden hammer flies to the target at 24 m/s (close up too); it lands as Charge does, everything
@@ -1884,8 +1884,8 @@ The ninth class, **the Hunter's twin move for move** under Classic WoW's element
 flame and earth. **Mail** (80% of plate's armour; its classes Ringmail, Chainmail, Scalemail, Banded, Wyrmscale,
 Stormcaller's), a **staff** (he starts with a Gnarled Staff; Shoot as the Mage's, a bolt of lightning), **Intellect**,
 a blue **Mana** bar filled by fighting; the off-hand orb from 16. Drawn as the Mage's figure for now, in mail
-sets of his own (Cloth and mail sets). Races: Dwarf, Orc, Troll or Oxkin. He learns his talents at the
-**Stormstone Circle** in the city, by the east wall (standing stones and four carved totems, one per element, round a fire, on a plot of its own away from the houses); a new Shaman is a dwarf until the Horde's races are back.
+sets of his own (Cloth and mail sets). Races: Dwarf, Draenei, Orc, Troll or Oxkin. He learns his talents at the
+**Stormstone Circle** in the city, by the east wall (standing stones and four carved totems, one per element, round a fire, on a plot of its own away from the houses); a new Shaman is a dwarf or a draenei until the Horde's races are back.
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
@@ -2788,24 +2788,14 @@ Timed standing still in everything he does, each class with green gear: 5 to 20 
 none lost.
 
 ## Reputations
-**Out of the game for now** (Steve, 2026-12-24: "don't enable yet"): `REPUTATION.on` in `tuning.ts` is false, which also hides the
-Reputation screen, titles and achievements. The factions, their crests and their places: `docs/reputations.md`. As built (`src/engine/reputation.ts`):
+WoW's factions, and how well each thinks of you (Character, Reputation). The factions, their crests and their places: `docs/reputations.md`;
+the code: `src/engine/reputation.ts`, `REPUTATION` in `tuning.ts`.
 
 - **Whose:** every zone, dungeon and raid (but Zul'Aman) is one of WoW's factions', 42 to a Commonwealth character. It's named under a quest on the board and on a dungeon's page at the Meeting Stone.
 - **Earning:** a quest handed in gives **500**. A dungeon's or raid's kills give **8** for each point they fill of its bar, and completing it **500**
   more, told together at the end; so a dungeon is worth about three quests. Points are each character's own, never fall, and stop at 42,000.
-- **Standings**, WoW's own steps, each bringing something once:
-
-| Standing | From | Brings |
-|---|---|---|
-| Neutral | 0 | |
-| Friendly | 3,000 | a purse of five quests' coin |
-| Honoured | 9,000 | a rare item |
-| Revered | 21,000 | an epic item |
-| Exalted | 42,000 | an epic item, and a title |
-
-- What it brings lands at your feet, for your class and level (in a raid, an epic of its own tier). There's nothing to hand in, buy or collect.
-- **Titles** ("of the Shattered Sun") are put on and taken off on the faction's page, and stand under your name on the Character screen.
+- **Standings**, WoW's own steps: Neutral from 0, Friendly 3,000, Honoured 9,000, Revered 21,000, Exalted 42,000. They bring achievements
+  and nothing else (Steve, 2026-12-24): no coin, items or titles, and nothing to hand in or buy.
 - **Achievements:** Exalted with 1, 5, 10 and 20 factions, and one for each faction both sides know.
 
 ## Gear you can see
