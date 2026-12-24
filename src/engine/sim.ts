@@ -2226,14 +2226,19 @@ export function objectives(s: State, mobs = true): Vec[] {
   return out;
 }
 
-/** Where a rift's arrow leads: the nearest of its packs still standing; the bar full, its guardian; and he's down, home. */
+/** Where a dungeon's or raid's arrow leads (Steve 2026-12-24: to the next boss): the nearest of a raid's bosses still
+ *  standing (where he is, once he's awake); none left, or a dungeon with only its last, the nearest pack, to fill the bar
+ *  that brings him; the bar full, him; and he's down, home. */
 function riftGoals(s: State): Vec[] {
   const r = s.rift!, boss = s.boss === null ? undefined : s.enemies.find(e => e.id === s.boss && alive(e));
   if (r.home) return [{ ...r.home }];
   if (boss) return [{ ...boss.pos }];
   if (r.fill >= RIFT.need) return [];
-  const gone = new Set(s.camps.filter(c => c.status === 'cleared').map(c => c.id));
-  return zone(s.worldSeed).camps.filter(c => !gone.has(c.id) && c.enemies[0] !== guardianIn(r.zone) && c.enemies.some(t => !PASSIVE.includes(t))).map(c => ({ x: c.x, z: c.z }));
+  const last = guardianIn(r.zone), state = new Map(s.camps.map(c => [c.id, c]));
+  const left = zone(s.worldSeed).camps.filter(c => state.get(c.id)?.status !== 'cleared' && c.enemies[0] !== last);
+  const bosses = left.filter(c => c.boss && state.get(c.id)?.down?.[0] === undefined);
+  if (bosses.length) return bosses.map(c => { const e = s.enemies.find(e => e.camp === c.id && e.slot === 0 && alive(e)); return e ? { ...e.pos } : { x: c.x, z: c.z }; });
+  return left.filter(c => !c.boss && c.enemies.some(t => !PASSIVE.includes(t))).map(c => ({ x: c.x, z: c.z }));
 }
 
 /** Where a taken quest's objectives are in the zone you're in (it's this zone's): its boss or outlaw, its things to

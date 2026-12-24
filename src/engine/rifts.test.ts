@@ -146,6 +146,25 @@ describe('the dungeons and raids', () => {
     expect(enter(atStone(), 'in').state.rift).toBeUndefined(); // (none to go on with)
   });
 
+  it('in a raid the arrow goes boss to boss, then to the packs that fill what is left of the bar (Steve 2026-12-24)', () => {
+    let s = enter(atStone()).state;
+    const z = zone(s.worldSeed), last = guardianIn('moltencore'), side = z.camps.filter(c => c.boss && c.enemies[0] !== last), met = new Set<number>();
+    const d = (p: { x: number; z: number }) => route(z, s.player.pos, [p])?.d ?? Infinity;
+    expect(side.length).toBe(MAPS.moltencore.bosses!.length - 1);
+    for (let n = 0; n < side.length; n++) {
+      const to = questWay(s)!.target, c = side.find(c => !met.has(c.id) && flat(c, to) < 0.01)!;
+      expect(c, `${n}`).toBeTruthy(); met.add(c.id);
+      expect(d(c)).toBeLessThanOrEqual(Math.min(...side.filter(c => !met.has(c.id)).map(d)) + 1);
+      s.player.pos = { x: c.x + 3, z: c.z }; s.player.hp = s.player.maxHp = 1e6; s = run(s, 1).s;
+      const b = s.enemies.find(e => e.camp === c.id && e.slot === 0)!;
+      b.pos = { x: c.x + 1, z: c.z }; expect(questWay(s)!.target).toEqual(b.pos); // (where he is, not where he stood)
+      s.enemies = [b]; b.state = 'chase'; b.hp = 1; s.rift!.fill = 0;
+      s = fell(s, 600, s => s.camps.find(o => o.id === c.id)!.down?.[0] !== undefined).s; s.enemies = []; s.rift!.fill = 0;
+    }
+    const to = questWay(s)!.target;
+    expect(z.camps.some(c => !c.boss && c.x === to.x && c.z === to.z)).toBe(true);
+  });
+
   it('fills by the pack whatever its size, a rare worth more; what you kill stays dead', () => {
     expect(riftWorth('goblin', 6, false) * 6).toBe(RIFT.pack); expect(riftWorth('goblin', 3, false) * 3).toBe(RIFT.pack);
     expect(riftWorth('goblin', 1, true)).toBe(RIFT.rare); expect(riftWorth('stag', 1, false)).toBe(RIFT.passive);
