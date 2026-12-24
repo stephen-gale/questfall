@@ -18,7 +18,7 @@ export const FAR_SETS: readonly Record<ClassId, FarSet>[] = [
     priest: ['Incarnate Regalia', '* of the Incarnate', 'Soul-Collar', 'Soul-Mantle', 'Shroud', 'Cuffs', 'Gloves', 'Cord', 'Leggings', 'Treads'],
     warlock: ['Voidheart Raiment', 'Voidheart *', 'Crown', 'Mantle', 'Robe', 'Bracers', 'Gloves', 'Cord', 'Leggings', 'Boots'],
     shaman: ['Cyclone Regalia', 'Cyclone *', 'Faceguard', 'Shoulderguards', 'Chestguard', 'Bracers', 'Handguards', 'Girdle', 'Legguards', 'Treads'],
-    dreadknight: ['Thornhelm Plate', 'Thornhelm *', 'Greathelm', 'Pauldrons', 'Breastplate', 'Vambraces', 'Gauntlets', 'Girdle', 'Legguards', 'Sabatons'],
+    dreadknight: ['Ogreskull Boneplate Battlegear', 'Ogreskull Boneplate *', 'Greathelm', 'Pauldrons', 'Breastplate', 'Bracers', 'Gauntlets', 'Girdle', 'Greaves', 'Sabatons'],
   },
   { // Tier 5
     knight: ['Destroyer Battlegear', 'Destroyer *', 'Battle-Helm', 'Shoulderblades', 'Breastplate', 'Bracers', 'Gauntlets', 'Belt', 'Greaves', 'Sabatons'],
@@ -30,7 +30,7 @@ export const FAR_SETS: readonly Record<ClassId, FarSet>[] = [
     priest: ['Avatar Regalia', '* of the Avatar', 'Hood', 'Wings', 'Shroud', 'Cuffs', 'Handguards', 'Cord', 'Leggings', 'Treads'],
     warlock: ['Corruptor Raiment', '* of the Corruptor', 'Hood', 'Mantle', 'Robe', 'Bracers', 'Gloves', 'Cord', 'Leggings', 'Boots'],
     shaman: ['Cataclysm Regalia', 'Cataclysm *', 'Headpiece', 'Shoulderpads', 'Chestpiece', 'Bracers', 'Handgrips', 'Girdle', 'Leggings', 'Treads'],
-    dreadknight: ['Mournsteel Plate', 'Mournsteel *', 'Greathelm', 'Pauldrons', 'Breastplate', 'Vambraces', 'Gauntlets', 'Girdle', 'Legguards', 'Sabatons'],
+    dreadknight: ['Battleplate of the All-Consuming Maw', '* of the All-Consuming Maw', 'Helmet', 'Pauldrons', 'Breastplate', 'Bracers', 'Gauntlets', 'Girdle', 'Greaves', 'Sabatons'],
   },
   { // Tier 6
     knight: ['Onslaught Battlegear', 'Onslaught *', 'Battle-Helm', 'Shoulderblades', 'Breastplate', 'Bracers', 'Gauntlets', 'Belt', 'Greaves', 'Treads'],
@@ -42,7 +42,7 @@ export const FAR_SETS: readonly Record<ClassId, FarSet>[] = [
     priest: ['Absolution Regalia', '* of Absolution', 'Hood', 'Shoulderpads', 'Shroud', 'Bracers', 'Handguards', 'Cord', 'Leggings', 'Treads'],
     warlock: ['Malefic Raiment', '* of the Malefic', 'Hood', 'Mantle', 'Robe', 'Bracers', 'Gloves', 'Belt', 'Leggings', 'Boots'],
     shaman: ['Skyshatter Regalia', 'Skyshatter *', 'Headguard', 'Mantle', 'Breastplate', 'Bands', 'Gauntlets', 'Cord', 'Legguards', 'Treads'],
-    dreadknight: ['Duskwarden Plate', 'Duskwarden *', 'Greathelm', 'Pauldrons', 'Breastplate', 'Vambraces', 'Gauntlets', 'Girdle', 'Legguards', 'Sabatons'],
+    dreadknight: ['Demongaze Armour', 'Demongaze *', 'Helm', 'Pauldrons', 'Chestplate', 'Bracers', 'Gauntlets', 'Girdle', 'Legplates', 'Sabatons'],
   },
   { // Tier 7 (WoW's 25-man names: the sets are Tier 3's again)
     knight: ['Valorous Dreadnaught Battlegear', 'Valorous Dreadnaught *', 'Helmet', 'Shoulderplates', 'Battleplate', 'Bracers', 'Gauntlets', 'Belt', 'Legplates', 'Sabatons'],
@@ -54,7 +54,7 @@ export const FAR_SETS: readonly Record<ClassId, FarSet>[] = [
     priest: ['Valorous Garb of Faith', 'Valorous * of Faith', 'Circlet', 'Mantle', 'Raiments', 'Cuffs', 'Handwraps', 'Cord', 'Pants', 'Treads'],
     warlock: ['Valorous Plagueheart Garb', 'Valorous Plagueheart *', 'Circlet', 'Shoulderpads', 'Robe', 'Bracers', 'Gloves', 'Cord', 'Leggings', 'Boots'],
     shaman: ['Valorous Earthshatter Garb', 'Valorous Earthshatter *', 'Helm', 'Shoulderpads', 'Hauberk', 'Bracers', 'Gloves', 'Girdle', 'Kilt', 'Treads'],
-    dreadknight: ['Rimewarden Plate', 'Rimewarden *', 'Greathelm', 'Pauldrons', 'Breastplate', 'Vambraces', 'Gauntlets', 'Girdle', 'Legguards', 'Sabatons'],
+    dreadknight: ['Scourgeborne Battlegear', 'Scourgeborne *', 'Helmet', 'Pauldrons', 'Battleplate', 'Bracers', 'Gauntlets', 'Girdle', 'Legplates', 'Sabatons'],
   },
   { // Tier 8
     knight: ['Siegebreaker Battlegear', 'Siegebreaker *', 'Helmet', 'Shoulderplates', 'Battleplate', 'Bracers', 'Gauntlets', 'Belt', 'Legplates', 'Sabatons'],
@@ -66,7 +66,7 @@ export const FAR_SETS: readonly Record<ClassId, FarSet>[] = [
     priest: ['Sanctification Garb', '* of Sanctification', 'Circlet', 'Mantle', 'Raiments', 'Cuffs', 'Handwraps', 'Cord', 'Pants', 'Treads'],
     warlock: ['Deathbringer Garb', 'Deathbringer *', 'Hood', 'Shoulderpads', 'Robe', 'Bracers', 'Gloves', 'Cord', 'Leggings', 'Boots'],
     shaman: ['Worldbreaker Garb', 'Worldbreaker *', 'Helm', 'Shoulderpads', 'Hauberk', 'Bracers', 'Gloves', 'Girdle', 'Kilt', 'Treads'],
-    dreadknight: ['Blackrune Plate', 'Blackrune *', 'Greathelm', 'Pauldrons', 'Breastplate', 'Vambraces', 'Gauntlets', 'Girdle', 'Legguards', 'Sabatons'],
+    dreadknight: ['Darkruned Battlegear', 'Darkruned *', 'Helmet', 'Pauldrons', 'Battleplate', 'Bracers', 'Gauntlets', 'Girdle', 'Legplates', 'Sabatons'],
   },
   { // Tier 9
     knight: ["Wryn's Battlegear", "Wryn's * of Triumph", 'Helmet', 'Shoulderplates', 'Battleplate', 'Bracers', 'Gauntlets', 'Belt', 'Legplates', 'Sabatons'],
@@ -78,7 +78,7 @@ export const FAR_SETS: readonly Record<ClassId, FarSet>[] = [
     priest: ["Velan's Regalia", "Velan's * of Triumph", 'Circlet', 'Mantle', 'Raiments', 'Cuffs', 'Handwraps', 'Cord', 'Pants', 'Treads'],
     warlock: ["Kel'Thuzar's Regalia", "Kel'Thuzar's * of Triumph", 'Hood', 'Shoulderpads', 'Robe', 'Bracers', 'Gloves', 'Cord', 'Leggings', 'Boots'],
     shaman: ["Nobunda's Regalia", "Nobunda's * of Triumph", 'Helm', 'Shoulderpads', 'Hauberk', 'Bracers', 'Gloves', 'Girdle', 'Kilt', 'Treads'],
-    dreadknight: ['Nightfallen Plate', 'Nightfallen *', 'Greathelm', 'Pauldrons', 'Breastplate', 'Vambraces', 'Gauntlets', 'Girdle', 'Legguards', 'Sabatons'],
+    dreadknight: ["Thassarion's Battlegear", "Thassarion's *", 'Helmet', 'Pauldrons', 'Battleplate', 'Bracers', 'Gauntlets', 'Girdle', 'Legplates', 'Sabatons'],
   },
   { // Tier 10
     knight: ["Ymirjar Lord's Battlegear", "Ymirjar Lord's *", 'Helmet', 'Shoulderplates', 'Battleplate', 'Bracers', 'Gauntlets', 'Belt', 'Legplates', 'Sabatons'],
@@ -90,7 +90,7 @@ export const FAR_SETS: readonly Record<ClassId, FarSet>[] = [
     priest: ["Crimson Acolyte's Regalia", 'Crimson Acolyte *', 'Cowl', 'Mantle', 'Raiments', 'Cuffs', 'Handwraps', 'Cord', 'Pants', 'Treads'],
     warlock: ["Dark Coven's Regalia", 'Dark Coven *', 'Hood', 'Shoulderpads', 'Robe', 'Bracers', 'Gloves', 'Cord', 'Leggings', 'Boots'],
     shaman: ["Frost Witch's Regalia", "Frost Witch's *", 'Helm', 'Shoulderpads', 'Hauberk', 'Bracers', 'Gloves', 'Girdle', 'Kilt', 'Treads'],
-    dreadknight: ['Lastwatch Plate', 'Lastwatch *', 'Greathelm', 'Pauldrons', 'Breastplate', 'Vambraces', 'Gauntlets', 'Girdle', 'Legguards', 'Sabatons'],
+    dreadknight: ["Scourgelord's Battlegear", "Scourgelord's *", 'Helmet', 'Pauldrons', 'Battleplate', 'Bracers', 'Gauntlets', 'Girdle', 'Legplates', 'Sabatons'],
   },
 ];
 

@@ -172,6 +172,8 @@ const EPIC_LOOK: Record<string, string> = {
   Nightsting: 'nightsting', Thunderstring: 'thunderstring', Thornclaw: 'thornclaw', Moonbough: 'moonbough',
   Astralis: 'astralis', Lightbinder: 'lightbinder', Soulwick: 'soulwick', Stormroot: 'stormroot',
 };
+/** The Dread Knight's sets' weapons, in one hand and in two: Tiers 0 and 0.5's, then all the rest's (scripts/blender/weapons_dread.py). */
+const RUNEBLADES = [['runed_soulsaber', 'runed_soulblade'], ['ramskull_runeblade', 'ebon_greatsword']] as const;
 /** A rare (blue) or epic one of the last two classes is drawn bigger: the super-sized look is kept for the end game's. */
 const RARE_SIZE = 1.12;
 /** Shields beside his own round shield's size (a buckler): drawn bigger, as WoW's cover the forearm. */
@@ -182,7 +184,7 @@ export function lookOf(it: Item): { key: string; scale: number } {
   if (arm) return { key: `gw_${arm.look}`, scale: b >= 4 ? RARE_SIZE : 1 };
   const w = it.weapon ?? 'sword';
   const cls = classSet(it), tier = setTier(it) ?? 0, twin = cls && tier > 2 ? EPIC_SETS[cls].pieces[it.kind]?.name : it.name; // (Tiers 2 to 10 share Tier 1's weapons, WoW's having none)
-  const epic = isSetPiece(it) && twin ? EPIC_LOOK[twin.split(/[ ,]/)[0]] : undefined;
+  const epic = isSetPiece(it) && twin ? cls === 'dreadknight' ? RUNEBLADES[tier < 2 ? 0 : 1][it.kind === 'two' ? 1 : 0] : EPIC_LOOK[twin.split(/[ ,]/)[0]] : undefined;
   const looks = epic ? g(epic) : (it.kind === 'shield' ? SHIELDS : it.kind === 'two' ? (TWO[w] ?? TWO.sword!) : it.kind === 'ranged' ? (RANGED[w] ?? RANGED.bow!) : (ONE[w] ?? ONE.sword!))[b];
   const [key, scale] = looks[Math.abs(it.id) % looks.length];
   return { key, scale: scale * ((it.rarity === 'blue' || it.rarity === 'epic') && b >= 4 ? RARE_SIZE : 1) };

@@ -25,7 +25,7 @@ rm -f "$W"/log.*
 for r in $RACES; do
   for k in plate leather cloth; do echo "$k $r"; done
   own plate | xargs echo knight "$r"; own leather | xargs echo rogue "$r"; own 'cloth|mail' | xargs -n 14 echo mage "$r"
-  sets knight paladin | xargs -n 10 echo knight "$r"
+  { sets knight paladin; echo dreadknight0 dreadknight05 dreadknight1; sets dreadknight; } | xargs -n 10 echo knight "$r" # (every set of the Dread Knight's is his own: dread.py)
   sets rogue archer druid | xargs -n 10 echo rogue "$r"
   sets mage priest warlock shaman | xargs -n 10 echo mage "$r"
 done | xargs -P 4 -I{} bash -c 'job {}'
