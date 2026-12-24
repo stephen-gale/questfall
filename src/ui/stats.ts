@@ -184,8 +184,8 @@ export function track(events: GameEvent[], s: State) {
 }
 
 /** What the achievements are read from, for the character in play. */
-export type Has = Pick<Progress, 'worn' | 'bags' | 'rides' | 'swiftRides' | 'looks' | 'pets' | 'mounts'> & { cls?: string; recent?: Pick<Recent, 'reps'> };
-export const progress = (level: number, p: Has): Progress => ({ stats, account, level, worn: p.worn, bags: p.bags, rides: p.rides, swiftRides: p.swiftRides, looks: p.looks, pets: p.pets, mounts: p.mounts, reps: p.recent?.reps });
+export type Has = Pick<Progress, 'worn' | 'bags' | 'rides' | 'swiftRides' | 'looks' | 'pets' | 'mounts' | 'cls'> & { recent?: Pick<Recent, 'reps'> };
+export const progress = (level: number, p: Has): Progress => ({ stats, account, level, worn: p.worn, bags: p.bags, rides: p.rides, swiftRides: p.swiftRides, looks: p.looks, pets: p.pets, mounts: p.mounts, cls: p.cls, reps: p.recent?.reps });
 /** Every achievement the character in play has: its own, and those every character shares. */
 export const allEarned = (): Record<string, number> => ({ ...account.earned, ...stats.earned });
 

@@ -70,7 +70,7 @@ the titans' halls to the Explorers, the Culling to the Timekeepers. Zul'Aman is 
 
 ## Left out
 
-- Those you must choose between in WoW (the Aldor or the Scryers, the Oracles or the Frenzyheart): a choice that shuts something off. The Oracles are in alone.
+- Those you must choose between in WoW (the Aldor or the Scryers, the Oracles or the Frenzyheart), as choosing shuts something off. The Oracles are in alone.
 - Those WoW earns by one long chore: Wintersaber Trainers, Ravenholdt, the Sha'tari Skyguard, the Kalu'ak.
 - Enemies' (the Bloodsail Buccaneers, the Syndicate), the Silver Covenant, and the Exodar and Silvermoon, whose lands aren't in the game.
 - The four goblin towns are one company, and battlegrounds' factions are earned in the lands they're fought over.

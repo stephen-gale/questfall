@@ -20,6 +20,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from oldfolk import *
 from oldfolk import FORMS as _C, gown_, boots, laces, buckle, shield, stave
+from herokit import Hero
 _C.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 
@@ -62,7 +63,7 @@ def club(m):
 def hatchet(m, k=1.0, side='r'):
     hl = m.staff(-0.2, 0.62, 0.028, LEATHER, side=side); m.blade(hl, [(0.0, 0.1 * k, 0.36), (0.0, 0.3 * k, 0.28), (0.0, 0.34 * k, 0.48), (0.0, 0.3 * k, 0.7), (0.0, 0.08 * k, 0.6)], METAL, side=side, th=0.03); m.blade(hl, [(-0.05, 0.0, 0.42), (-0.2 * k, 0.0, 0.48), (-0.05, 0.0, 0.56)], METAL, side=side, th=0.03); [ring(m.bits, hl(0, y, 0), hl(0, 1, 0) - hl(0, 0, 0), 0.03, 0.05, 0.014, CORD, f'hand.{side}', sides=9) for y in (0.32, 0.62)]
 CORD = 34
-def tskin(b, m, c, deep=(20, 30, 50)): return muscle(b, m, C3(b, c, 4.0), rgb(*deep), 0.55)
+def tskin(b, m, c, deep=(20, 30, 50)): q = getattr(K, 'SKIN', None); return muscle(b, m, b.hide(*q) if q else C3(b, c, 4.0), rgb(*deep), 0.55)      # (a player's figure (herokit.py): his own, dyed to his tribe's)
 def skull(b, m, sk, dark, paint=None):      # the face: sockets dark; a stripe of war paint if any
     hd = facepaint(b, m, sk, dark, dark * 1.4); HC, k = m.HC, m.hs
     if paint is not None: hd = mix(hd, paint, ss(0.075 * k, 0.05 * k, np.abs(b.z - HC.z + 0.03 * k)) * ss(0.02, 0.05, b.ax) * ss(0.1, 0.4, b.front) * 0.75)
@@ -77,7 +78,7 @@ def shins(b, sk, cl, z): return np.where(b.z < z, sk, cl)
 
 @form
 def troll():
-    m = make('Troll', LEAN); tg, HP, SP, CH, HD = unpack(m); face(m); crest(m, 0.46); vest(m, CLOTH); m.belt(0.05, 0.08, LEATHER, th=0.035); cord(m, [(m.front(-0.07, CH.z - 0.1) or CH) + V((0, -0.03, 0)), (m.front(0, CH.z - 0.13) or CH) + V((0, -0.05, 0)), (m.front(0.07, CH.z - 0.1) or CH) + V((0, -0.03, 0))], 0.013, TRIM, 'chest', n=6, sides=5)
+    m = Hero(KK, OUT, 'Troll', 'knight', 'troll', dye=dict(skin=(rgb(34, 66, 112), rgb(150, 198, 232)), hair=(rgb(92, 8, 6), rgb(250, 92, 64))), bare=True); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); face(m); crest(m, 0.46); vest(m, CLOTH); m.belt(0.05, 0.08, LEATHER, th=0.035); cord(m, [(m.front(-0.07, CH.z - 0.1) or CH) + V((0, -0.03, 0)), (m.front(0, CH.z - 0.13) or CH) + V((0, -0.05, 0)), (m.front(0.07, CH.z - 0.1) or CH) + V((0, -0.03, 0))], 0.013, TRIM, 'chest', n=6, sides=5)
     for s, x in SIDES: wraps(m, f'lowerarm.{x}', 0.5, 0.95, 4, LEATHER); wraps(m, f'lowerleg.{x}', 0.55, 0.92, 4, LEATHER); c, d, r = m.on(f'upperleg.{x}', 0.75); ring(m.bits, c, d, r + 0.006, 0.09, 0.02, TEAL, f'upperleg.{x}', sides=13)
     tatters(m, HIDE, 0.18); m.toeclaws(0.05, 0.05, 2); club(m); shield(m, [(-0.26, 0.4), (0.26, 0.4), (0.33, 0.22), (0.33, -0.22), (0.26, -0.4), (-0.26, -0.4), (-0.33, -0.22), (-0.33, 0.22)], WOOD, TRIM, boss=False)
     def paint(b):
@@ -88,7 +89,7 @@ WOOD = 35
 
 @form
 def trollaxe():
-    m = make('Trollaxe', LEAN); tg, HP, SP, CH, HD = unpack(m); face(m, tusk=0.16); stalk(m); vest(m, CLOTH); m.belt(0.05, 0.09, LEATHER, th=0.035)
+    m = Hero(KK, OUT, 'Trollaxe', 'knight', 'troll', dye=dict(skin=(rgb(46, 76, 118), rgb(172, 208, 236)), hair=(rgb(60, 6, 8), rgb(226, 72, 56))), bare=True); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); face(m, tusk=0.16); stalk(m); vest(m, CLOTH); m.belt(0.05, 0.09, LEATHER, th=0.035)
     for s, x in SIDES: m.cuff(f'lowerarm.{x}', 0.45, 1.0, 0.03, 0.03, CLOTH, th=0.02); rings(m, f'lowerarm.{x}', (0.48, 0.95), 0.03, 0.035, 0.016, TRIM, 12); wraps(m, f'upperarm.{x}', 0.72, 1.0, 3, LEATHER)
     m.cuff('lowerleg.r', 0.35, 0.95, 0.025, 0.02, CLOTH, th=0.02); m.cuff('lowerleg.l', 0.35, 0.95, 0.025, 0.02, CLOTH, th=0.02); tatters(m, HIDE, 0.12); m.toeclaws(0.05, 0.05, 2); hatchet(m)
     def paint(b):
@@ -105,7 +106,7 @@ def fringe(m, pid, z=0.36, n=26, L=0.3, r=None, w=0.06):      # a hem of fur or 
 
 @form
 def trollhexer():
-    m = make('Trollhexer', {**LEAN, 'lk': 0.42}); tg, HP, SP, CH, HD = unpack(m); face(m, ear=0.4, tusk=0); mask(m, tusk=0.4); [tg(m.hp(0.09 * math.sin(a), 0.1 - 0.05 * math.cos(a), 0.08 - 0.12 * abs(math.sin(a * 0.5))), (0.9 * math.sin(a), 0.7, 0.1 - 0.6 * (i % 2)), 0.34, 0.075, HAIR, part=m.hair, flat=0.5, bend=V((0, 0, -1)), bendk=0.9) for i, a in enumerate(np.linspace(-2.4, 2.4, 13))]
+    m = Hero(KK, OUT, 'Trollhexer', 'knight', 'troll', dye=dict(skin=(rgb(52, 92, 126), rgb(182, 224, 240)), hair=(rgb(120, 20, 6), rgb(255, 140, 76))), bare=True); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); face(m, ear=0.4, tusk=0); mask(m, tusk=0.4); [tg(m.hp(0.09 * math.sin(a), 0.1 - 0.05 * math.cos(a), 0.08 - 0.12 * abs(math.sin(a * 0.5))), (0.9 * math.sin(a), 0.7, 0.1 - 0.6 * (i % 2)), 0.34, 0.075, HAIR, part=m.hair, flat=0.5, bend=V((0, 0, -1)), bendk=0.9) for i, a in enumerate(np.linspace(-2.4, 2.4, 13))]
     vest(m, CLOTH); [m.belt(dz, 0.06, LEATHER, off=0.01, th=0.04) for dz in (0.06, 0.14)]
     for s, x in SIDES: m.cuff(f'lowerarm.{x}', 0.5, 0.92, 0.03, 0.04, HIDE, th=0.02); [tg(c + V((math.sin(a) * r, 0, math.cos(a) * r)) if False else c + V((0, -math.sin(a) * r, math.cos(a) * r)), V((0.35 * s, -0.8 * math.sin(a), 0.8 * math.cos(a))), 0.12, 0.05, FUR, f'lowerarm.{x}', flat=0.5, rings=3) for t in (0.5, 0.92) for c, d, r in (m.on(f'lowerarm.{x}', t),) for a in np.linspace(0, 6.28, 10)[:-1]]; wraps(m, f'upperarm.{x}', 0.8, 0.95, 2, TRIM)
     gown_(m, 0.42, 0.42, w=0.06, folds=6, r0=0.23); fringe(m, FUR, 0.56, 34, 0.4, w=0.11); shoes2(m); stave(m, -0.35, 0.5, 0.035); hl = N.slot('r'); m.blade(hl, [(-0.05, 0.05, 0.48), (-0.1, 0.12, 0.6), (-0.06, 0.13, 0.74), (0.0, 0.06, 0.86)], CORD, th=0.04)
@@ -118,7 +119,7 @@ def shoes2(m):      # bare two-toed feet under a skirt, the legs being gone
 
 @form
 def foresttroll():
-    m = make('Foresttroll', BROAD); tg, HP, SP, CH, HD = unpack(m); face(m, 1.15, tusk=0.14, ear=0.34, up=0.9); beard(m, 0.24, 5); vest(m, CLOTH); buckle(m, 0.05, 0.1)
+    m = Hero(KK, OUT, 'Foresttroll', 'knight', 'troll', dye=dict(skin=(rgb(74, 104, 86), rgb(216, 232, 214)), hair=(rgb(150, 158, 160), rgb(255, 255, 255))), bare=True); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); face(m, 1.15, tusk=0.14, ear=0.34, up=0.9); beard(m, 0.24, 5); vest(m, CLOTH); buckle(m, 0.05, 0.1)
     [m.ball(p + q * 0.012, (0.024, 0.024, 0.024), METAL, 'chest', g=1, seg=7, rings=5) for z in (CH.z + 0.06, CH.z - 0.08, CH.z - 0.2) for a in (-0.75, -0.5, 0.5, 0.75) for p, q in (m.at(a, z),) if p is not None]
     for s, x in SIDES:
         m.cuff(f'lowerarm.{x}', 0.2, 0.85, 0.04, 0.05, LEATHER, th=0.03); rings(m, f'lowerarm.{x}', (0.24, 0.8), 0.05, 0.07, 0.022, CLOTH, 13); [m.ball(c + V((0, -r - 0.07, 0)), (0.05, 0.02, 0.05), METAL, f'lowerarm.{x}', g=1) for c, d, r in (m.on(f'lowerarm.{x}', 0.52),)]; h = bh(f'hand.{x}'); m.cuff(f'hand.{x}', -0.1, 0.55, 0.015, 0.015, HIDE, th=0.02)
@@ -132,7 +133,7 @@ def foresttroll():
 
 @form
 def foresttrollaxe():
-    m = make('Foresttrollaxe', BROAD); tg, HP, SP, CH, HD = unpack(m); face(m, 1.15, tusk=0.24, ear=0.36, up=0.9); crest(m, 0.26, 9, 0.05); vest(m, CLOTH); buckle(m, 0.05, 0.1); [m.belt(dz, 0.05, LEATHER, th=0.03) for dz in (0.17, 0.24)]
+    m = Hero(KK, OUT, 'Foresttrollaxe', 'knight', 'troll', dye=dict(skin=(rgb(78, 96, 20), rgb(222, 226, 128)), hair=(rgb(4, 40, 30), rgb(70, 170, 130))), bare=True); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); face(m, 1.15, tusk=0.24, ear=0.36, up=0.9); crest(m, 0.26, 9, 0.05); vest(m, CLOTH); buckle(m, 0.05, 0.1); [m.belt(dz, 0.05, LEATHER, th=0.03) for dz in (0.17, 0.24)]
     for s, x in SIDES:
         u = bh(f'upperarm.{x}'); pauldron(m, s, x, TEAL, CLOTH)
         m.cuff(f'lowerarm.{x}', 0.1, 0.95, 0.04, 0.05, LEATHER, th=0.03); [m.ball(c + V((0, -r - 0.07, 0)), (0.045, 0.02, 0.055), METAL, f'lowerarm.{x}', g=1) for t in (0.3, 0.7) for c, d, r in (m.on(f'lowerarm.{x}', t),)]; m.cuff(f'lowerleg.{x}', 0.05, 0.95, 0.045, 0.045, LEATHER, th=0.03); rings(m, f'lowerleg.{x}', (0.1, 0.5, 0.9), 0.05, 0.05, 0.024, HIDE, 13)
@@ -144,7 +145,7 @@ def foresttrollaxe():
 
 @form
 def foresttrollhexer():
-    m = make('Foresttrollhexer', {**BROAD, 'lk': 0.5}); tg, HP, SP, CH, HD = unpack(m); face(m, 1.15, ear=0.34, tusk=0); mask(m, HAIR); [tg(m.hp(0.1 * s, -0.16, -0.08), (0.9 * s, -0.2, -0.3 - 0.3 * j), 0.18, 0.05, HAIR, part=m.hair, flat=0.5, rings=4) for s in (1, -1) for j in range(3)]
+    m = Hero(KK, OUT, 'Foresttrollhexer', 'knight', 'troll', dye=dict(skin=(rgb(62, 96, 18), rgb(206, 226, 124)), hair=(rgb(14, 70, 6), rgb(140, 226, 84))), bare=True); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); face(m, 1.15, ear=0.34, tusk=0); mask(m, HAIR); [tg(m.hp(0.1 * s, -0.16, -0.08), (0.9 * s, -0.2, -0.3 - 0.3 * j), 0.18, 0.05, HAIR, part=m.hair, flat=0.5, rings=4) for s in (1, -1) for j in range(3)]
     lathe(m, HD + V((0, 0.0, -0.16)), V((0, -0.3, 1)), [(0, 0.34), (0.1, 0.29), (0.13, 0.25), (0.05, 0.27)], CLOTH, 'chest', 18); [tg(HD + V((0.27 * math.sin(a), -0.02 - 0.27 * math.cos(a), -0.17 + 0.06 * (1 - math.cos(a)) - 0.05)), (0.5 * math.sin(a), -0.6 * math.cos(a), -0.6), 0.12, 0.04, BONE, 'chest', rings=4) for a in np.linspace(-1.3, 1.3, 9)]
     for s, x in SIDES: m.cuff(f'lowerarm.{x}', 0.2, 0.9, 0.04, 0.05, LEATHER, th=0.03); rings(m, f'lowerarm.{x}', (0.24, 0.86), 0.05, 0.05, 0.02, TRIM, 13); [m.ball(c + V((0, -r - 0.07, 0)), (0.025, 0.02, 0.03), BONE, f'lowerarm.{x}', g=1) for t in (0.4, 0.55, 0.7) for c, d, r in (m.on(f'lowerarm.{x}', t),)]; [tg(m.on(f'upperarm.{x}', 0.75)[0] + V((0.03 * j, -m.on(f'upperarm.{x}', 0.75)[2] - 0.01, 0.05)), (0.1 * j, -0.3, -1), 0.13, 0.04, BONE2, f'upperarm.{x}', flat=0.4, rings=4) for j in (-1, 0, 1)]; wraps(m, f'upperarm.{x}', 0.72, 0.8, 2, TEAL)
     [m.belt(dz, 0.07, LEATHER, off=0.01, th=0.045) for dz in (0.06, 0.15)]; gown_(m, 0.1, 0.72, w=0.05, folds=7, r0=0.3); shoes2(m); stave(m, -0.35, 0.5, 0.035); hl = N.slot('r'); m.blade(hl, [(-0.05, 0.05, 0.48), (-0.1, 0.12, 0.6), (-0.06, 0.13, 0.74), (0.0, 0.06, 0.86)], CORD, th=0.04)
@@ -156,7 +157,7 @@ def foresttrollhexer():
 
 @form
 def sandtroll():
-    m = make('Sandtroll', LEAN); tg, HP, SP, CH, HD = unpack(m); face(m, tusk=0, ear=0.36); hp = m.hp; m.ball(hp(0, 0.03, 0.06), (0.135, 0.15, 0.13), CLOTH, 'head', g=0.4, seg=16, rings=10); m.ball(hp(0, -0.1, -0.13), (0.13, 0.145, 0.1), CLOTH, 'head', g=0.5, seg=14); m.tg(hp(0, -0.12, -0.09), (0, -1, -0.25), 0.15, 0.13, CLOTH, sides=10, rings=6); ring(m.bits, hp(0, 0.02, -0.03), V((0, 0.2, 1)), 0.14, 0.09, 0.02, CLOTH, 'head', sides=16); lathe(m, HD + V((0, -0.05, -0.14)), V((0, -0.35, 1)), [(0, 0.24), (0.08, 0.21), (0.16, 0.16)], CLOTH, 'chest', 14); 0
+    m = Hero(KK, OUT, 'Sandtroll', 'knight', 'troll', dye=dict(skin=(rgb(96, 62, 48), rgb(226, 192, 170)), hair=(rgb(14, 14, 20), rgb(90, 90, 108))), bare=True); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); face(m, tusk=0, ear=0.36); hp = m.hp; m.ball(hp(0, 0.03, 0.06), (0.135, 0.15, 0.13), CLOTH, 'head', g=0.4, seg=16, rings=10); m.ball(hp(0, -0.1, -0.13), (0.13, 0.145, 0.1), CLOTH, 'head', g=0.5, seg=14); m.tg(hp(0, -0.12, -0.09), (0, -1, -0.25), 0.15, 0.13, CLOTH, sides=10, rings=6); ring(m.bits, hp(0, 0.02, -0.03), V((0, 0.2, 1)), 0.14, 0.09, 0.02, CLOTH, 'head', sides=16); lathe(m, HD + V((0, -0.05, -0.14)), V((0, -0.35, 1)), [(0, 0.24), (0.08, 0.21), (0.16, 0.16)], CLOTH, 'chest', 14); 0
     for s, x in SIDES:       # shoulders of dark leather, wide as his arms are long, tipped with brass
         u = bh(f'upperarm.{x}'); m.shell(s, x, (0.03, 0, 0.06), (0.24, 0.24, 0.12), HIDE, 0.3, 0.6, bone='chest'); slab(m, [(u.x + a * s, u.z + c) for a, c in ((-0.18, 0.1), (0.26, -0.1), (0.42, -0.06), (0.32, 0.16), (-0.12, 0.3))][::s], u.y - 0.2, u.y + 0.2, HIDE, 'chest', 0.86); tg(u + V((0.3 * s, 0, 0.0)), (1 * s, 0, 0.05), 0.24, 0.12, TRIM, 'chest', flat=0.6, rings=5); cord(m, [HD + V((0.08 * s, -0.16, -0.06)), (m.front(0.12 * s, CH.z) or CH) + V((0, -0.02, 0)), (m.front(0.16 * s, SP.z + 0.1) or CH) + V((0, -0.02, 0))], 0.04, HIDE, 'chest', n=10, sides=6, flat=0.5)
         wraps(m, f'lowerarm.{x}', 0.4, 0.95, 5, CLOTH); [m.ball(c + V((0, -r - 0.045, 0)), 0.024, TRIM, f'lowerarm.{x}', g=1, seg=7, rings=5) for t in (0.6, 0.75) for c, d, r in (m.on(f'lowerarm.{x}', t),)]; wraps(m, f'upperarm.{x}', 0.86, 0.96, 1, HIDE); c, d, r = m.on(f'upperleg.{x}', 0.6); ring(m.bits, c, d + V((0.2 * s, 0, 0.2)), r + 0.012, 0.05, 0.018, LEATHER, f'upperleg.{x}', sides=13)
@@ -169,7 +170,7 @@ def sandtroll():
 
 @form
 def sandtrollhexer():
-    m = make('Sandtrollhexer', {**LADY, 'leg': 3.15, 'arm': 1.5, 'toes': 2, 'fk': 1.2, 'hk': 1.0, 'lk': 0.42}); tg, HP, SP, CH, HD = unpack(m); face(m, 1.05, (0, -0.06, 0.18), female=True, tusk=0.07, ear=0.26, up=0.35); hp = m.hp; m.ball(hp(0, 0.045, 0.075), (0.122, 0.145, 0.12), HAIR, 'head', g=0.3, seg=14); ring(m.bits, hp(0, 0.0, 0.085), V((0, -0.12, 1)), 0.142, 0.065, 0.018, TEAL, 'head', sides=16); [ring(m.bits, hp(0.16 * s, 0.06, -0.05), V((1, 0, 0)), 0.035, 0.014, 0.008, TRIM, 'head', sides=10) for s in (1, -1)]
+    m = Hero(KK, OUT, 'Sandtrollhexer', 'mage', 'troll', dye=dict(skin=(rgb(92, 88, 66), rgb(226, 220, 192)), hair=(rgb(14, 16, 60), rgb(96, 104, 180))), bare=True); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); face(m, 1.05, (0, -0.06, 0.18), female=True, tusk=0.07, ear=0.26, up=0.35); hp = m.hp; m.ball(hp(0, 0.045, 0.075), (0.122, 0.145, 0.12), HAIR, 'head', g=0.3, seg=14); ring(m.bits, hp(0, 0.0, 0.085), V((0, -0.12, 1)), 0.142, 0.065, 0.018, TEAL, 'head', sides=16); [ring(m.bits, hp(0.16 * s, 0.06, -0.05), V((1, 0, 0)), 0.035, 0.014, 0.008, TRIM, 'head', sides=10) for s in (1, -1)]
     for s in (1, -1): P = [hp(0.11 * s, 0.05, -0.05), CH + V((0.18 * s, -0.12, 0.2)), CH + V((0.17 * s, -0.22, -0.04)), SP + V((0.16 * s, -0.2, 0.14))]; Q = [curve_(P, i / 10) for i in range(11)]; [m.ball(c, (0.045, 0.042, 0.055), HAIR, 'chest', g=0.6, seg=8, rings=6) for c in Q]; [ring(m.bits, Q[i], V((0, 0, 1)), 0.048, 0.05, 0.016, CORD, 'chest', sides=9) for i in (5, 9)]
     vest(m, CLOTH); cord(m, [(m.front(-0.05, CH.z - 0.14) or CH) + V((0, -0.03, 0)), (m.front(0.05, CH.z - 0.14) or CH) + V((0, -0.03, 0))], 0.014, TRIM, 'chest', n=4, sides=5); buckle(m, 0.05, 0.1)
     for s, x in SIDES: m.cuff(f'lowerarm.{x}', 0.45, 1.02, 0.02, 0.02, HIDE, th=0.02); rings(m, f'lowerarm.{x}', (0.45,), 0.025, 0.05, 0.02, CORD, 12); wraps(m, f'upperarm.{x}', 0.62, 0.72, 2, CLOTH); h = bh(f'hand.{x}'); m.cuff(f'hand.{x}', -0.2, 0.7, 0.012, 0.012, HIDE, th=0.015)
@@ -183,7 +184,7 @@ def sandtrollhexer():
 def frosty(b, m): return tskin(b, m, ((10, 42, 116), (38, 106, 198), (116, 184, 246)), (10, 20, 90))
 @form
 def icetroll():
-    m = make('Icetroll', BROAD); tg, HP, SP, CH, HD = unpack(m); face(m, 1.15, tusk=0.3, ear=0.38, up=0.8); crest(m, 0.52, 11, 0.08); beard(m, 0.12, 3); vest(m, CLOTH); m.belt(0.05, 0.08, LEATHER, th=0.04); m.ball((m.front(0, HP.z + 0.09) or HP) + V((0, -0.045, 0)), (0.08, 0.02, 0.03), BONE, 'hips', g=1)
+    m = Hero(KK, OUT, 'Icetroll', 'knight', 'troll', dye=dict(skin=(rgb(10, 42, 116), rgb(116, 184, 246)), hair=(rgb(6, 14, 70), rgb(84, 126, 232))), bare=True); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); face(m, 1.15, tusk=0.3, ear=0.38, up=0.8); crest(m, 0.52, 11, 0.08); beard(m, 0.12, 3); vest(m, CLOTH); m.belt(0.05, 0.08, LEATHER, th=0.04); m.ball((m.front(0, HP.z + 0.09) or HP) + V((0, -0.045, 0)), (0.08, 0.02, 0.03), BONE, 'hips', g=1)
     for s, x in SIDES: m.cuff(f'lowerarm.{x}', 0.35, 1.0, 0.035, 0.035, LEATHER, th=0.03); rings(m, f'lowerarm.{x}', (0.4, 0.62), 0.04, 0.06, 0.02, HIDE, 13); [m.ball(c + V((0, -r - 0.065, 0)), 0.03, TEAL, f'lowerarm.{x}', g=1, seg=8, rings=5) for c, d, r in (m.on(f'lowerarm.{x}', 0.8),)]; [tg(m.on(f'upperarm.{x}', 0.8)[0] + V((0.04 * j, -m.on(f'upperarm.{x}', 0.8)[2] - 0.01, 0.06)), (0.1 * j, -0.3, -1), 0.14, 0.045, BONE, f'upperarm.{x}', flat=0.4, rings=4) for j in (-1, 0, 1)]; wraps(m, f'upperarm.{x}', 0.76, 0.8, 1, TEAL)
     wraps(m, 'lowerleg.l', 0.2, 0.9, 6, LEATHER); tatters(m, HIDE, 0.1); [m.tg(p + V((0, -0.004, 0)), (0.6 * (-1) ** i, -0.05, 0.4), 0.08, 0.016, CORD, f"upperleg.{'l' if s > 0 else 'r'}", rings=3) for s in (1, -1) for i in range(5) for p in (m.front(bh('upperleg.l').x * s * (1 + 0.1 * i), HP.z - 0.14 - 0.06 * i, m.wtree),) if p]; m.toeclaws(0.06, 0.06, 2); hatchet(m, 1.1)
     def paint(b):
@@ -193,7 +194,7 @@ def icetroll():
 
 @form
 def icetrollhexer():
-    m = make('Icetrollhexer', {**BROAD, 'lk': 0.5}); tg, HP, SP, CH, HD = unpack(m); face(m, 1.15, tusk=0.28, ear=0.4, up=0.7); crest(m, 0.56, 13, 0.09); [tg(m.hp(0.12 * s, 0.03, 0.05), (0.2 * s, -0.1, -1), 0.42, 0.06, HAIR, part=m.hair, flat=0.55, rings=7) for s in (1, -1)]; [m.belt(dz, 0.07, LEATHER, off=0.01, th=0.045) for dz in (0.06, 0.15)]; vest(m, CLOTH)
+    m = Hero(KK, OUT, 'Icetrollhexer', 'knight', 'troll', dye=dict(skin=(rgb(10, 42, 116), rgb(116, 184, 246)), hair=(rgb(6, 14, 70), rgb(84, 126, 232))), bare=True); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); face(m, 1.15, tusk=0.28, ear=0.4, up=0.7); crest(m, 0.56, 13, 0.09); [tg(m.hp(0.12 * s, 0.03, 0.05), (0.2 * s, -0.1, -1), 0.42, 0.06, HAIR, part=m.hair, flat=0.55, rings=7) for s in (1, -1)]; [m.belt(dz, 0.07, LEATHER, off=0.01, th=0.045) for dz in (0.06, 0.15)]; vest(m, CLOTH)
     teeth = lambda bone, t, n, out: [tg(c + V((0, -math.sin(a) * (r + out), math.cos(a) * (r + out))), (0.9 * (1 if c.x > 0 else -1), 0, 0), 0.09, 0.055, TEAL, bone, flat=0.35, rings=3) for c, d, r in (m.on(bone, t),) for a in np.linspace(0, 6.28, n + 1)[:-1]]
     for s, x in SIDES: m.cuff(f'lowerarm.{x}', 0.4, 0.95, 0.03, 0.035, LEATHER, th=0.03); rings(m, f'lowerarm.{x}', (0.42, 0.93), 0.035, 0.04, 0.022, CORD, 13); teeth(f'lowerarm.{x}', 0.5, 9, 0.045); wraps(m, f'upperarm.{x}', 0.7, 0.82, 2, LEATHER); teeth(f'upperarm.{x}', 0.72, 9, 0.03)
     [tg(HD + V((0.24 * math.sin(a), -0.05 - 0.24 * math.cos(a), -0.12)), (0.4 * math.sin(a), -0.4 * math.cos(a), -1), 0.13, 0.07, TEAL, 'chest', flat=0.35, rings=3) for a in np.linspace(-1.2, 1.2, 7)]; tg(CH + V((0, -0.32, 0.0)), (0, -0.2, -1), 0.13, 0.06, HAIR, 'chest', rings=4)
@@ -206,7 +207,7 @@ def icetrollhexer():
 
 @form
 def mossflayer():
-    m = make('Mossflayer', BROAD); tg, HP, SP, CH, HD = unpack(m); face(m, 1.15, tusk=0.1, ear=0.36, up=0.8); crest(m, 0.22, 7, 0.05); beard(m, 0.14, 5); vest(m, CLOTH); m.belt(0.12, 0.1, BONE2, th=0.045)
+    m = Hero(KK, OUT, 'Mossflayer', 'knight', 'troll', dye=dict(skin=(rgb(110, 98, 72), rgb(246, 236, 208)), hair=(rgb(150, 144, 128), rgb(255, 255, 246))), bare=True); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); face(m, 1.15, tusk=0.1, ear=0.36, up=0.8); crest(m, 0.22, 7, 0.05); beard(m, 0.14, 5); vest(m, CLOTH); m.belt(0.12, 0.1, BONE2, th=0.045)
     for s, x in SIDES: wraps(m, f'upperleg.{x}', 0.15, 0.92, 7, BONE2, 0.0, 0.085); wraps(m, f'lowerleg.{x}', 0.05, 0.6, 5, BONE2, 0.0, 0.085); wraps(m, f'upperarm.{x}', 0.45, 0.95, 4, BONE2, 0.0, 0.08); m.cuff(f'lowerarm.{x}', 0.3, 0.72, 0.035, 0.035, LEATHER, th=0.03); rings(m, f'lowerarm.{x}', (0.36, 0.66), 0.04, 0.03, 0.02, TRIM, 13); wraps(m, f'lowerarm.{x}', 0.82, 1.0, 2, CLOTH)
     pauldron(m, 1, 'l', CLOTH, LEATHER); u = bh('upperarm.l'); [tg(u + V((0.1 + 0.2 * math.cos(a) * 0.6, 0.26 * math.sin(a), 0.03)), (0.9 * math.cos(a), 0.5 * math.sin(a), -0.7), 0.18, 0.07, FUR, 'chest', flat=0.5, rings=4) for a in np.linspace(-1.7, 1.7, 13)]; [m.belt(dz, 0.07, BONE2, th=0.02) for dz in (0.0, 0.2, 0.27)]; m.claws(0.09, 0.05, n=3); m.toeclaws(0.07, 0.06, 2)
     def paint(b):
@@ -216,7 +217,7 @@ def mossflayer():
 
 @form
 def mosscannibal():
-    m = make('Mosscannibal', BROAD); tg, HP, SP, CH, HD = unpack(m); face(m, 1.15, tusk=0.14, ear=0.36, up=0.9); crest(m, 0.48, 11, 0.08); vest(m, HIDE); [m.belt(dz, 0.08, LEATHER, th=0.045) for dz in (0.06, 0.16)]
+    m = Hero(KK, OUT, 'Mosscannibal', 'knight', 'troll', dye=dict(skin=(rgb(44, 66, 12), rgb(176, 200, 88)), hair=(rgb(96, 6, 8), rgb(255, 96, 76))), bare=True); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); face(m, 1.15, tusk=0.14, ear=0.36, up=0.9); crest(m, 0.48, 11, 0.08); vest(m, HIDE); [m.belt(dz, 0.08, LEATHER, th=0.045) for dz in (0.06, 0.16)]
     for s, x in SIDES:
         u = bh(f'upperarm.{x}'); pauldron(m, s, x, CLOTH, LEATHER, 1.05); [tg(u + V((s * (0.1 + 0.16 * math.cos(a)), 0.28 * math.sin(a), 0.03)), (0.9 * s * math.cos(a), 0.5 * math.sin(a), -0.6), 0.2, 0.08, FUR, 'chest', flat=0.5, rings=4) for a in np.linspace(-1.8, 1.8, 14)]
         for bone, a0, a1 in ((f'lowerarm.{x}', 0.1, 0.8), (f'lowerleg.{x}', 0.25, 0.85)): m.cuff(bone, a0, a1, 0.04, 0.04, TEAL, th=0.03); c, d, r = m.on(bone, a0); up = V((1, 0, 0)) if 'arm' in bone else V((0, 0, 1)); [tg(c + (V((0, -math.sin(q), math.cos(q))) if 'arm' in bone else V((math.sin(q), -math.cos(q), 0))) * (r + 0.02), (V((-0.6 * s, -math.sin(q), math.cos(q))) if 'arm' in bone else V((math.sin(q), -math.cos(q), 0.6))), 0.15, 0.075, FUR, bone, flat=0.5, rings=3) for q in np.linspace(0, 6.28, 12)[:-1]]
