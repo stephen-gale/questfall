@@ -1382,7 +1382,7 @@ export const ARPG = { pack: [[1, 3], [10, 4], [20, 5], [35, 6]] as [number, numb
 /** A new character's first quest (Steve 2026-12-23, the Diablo Immortal review: "one big easy pack in the first quest"):
  *  till their first hand-in at level 1 the board offers only quests on mobs that come in packs, and the nearest of them
  *  as they land is a swarm of `pack`, each with `hp` of its health (`most` at the most) and dealing `damage` of its damage (`blow` at
- *  the most), whatever kind it is; the packs within `clear` m come only `later` s after. There till they've killed one of it. The last of it to fall drops the copper for their second move (`coin`, MONEY.train at level 2). */
+ *  the most), whatever kind it is; the packs within `clear` m of it, and within `road` m of the way there, come only `later` s after. Those quests are in zones of WoW's level `zones` (its starting zones), and each of the swarm has the quest's item. There till they've killed one of it. The last of it to fall drops the copper for their second move (`coin`, MONEY.train at level 2). */
 /** What an auto attack does to the others it catches, as a share of the blow: a good deal at first, with few skills to
  *  use, less by level 20, when hitting a crowd is what your skills are for (Steve 2026-12-23). */
 export const splashShare = (level: number) => ARPG.early + (ARPG.share - ARPG.early) * Math.max(0, Math.min(1, (level - 5) / 15));
@@ -1392,7 +1392,7 @@ export const splashShare = (level: number) => ARPG.early + (ARPG.share - ARPG.ea
 export const LEADER = { level: 8, chance: 0.3, hp: 2.6, xp: 2, size: 1.14, first: 1.5 };
 /** A boss's health beside its base, growing past level 10 so he's a fight at every level. */
 export const bossHp = (level: number) => 1 + Math.max(0, level - 10) * 0.045;
-export const OPENING = { pack: 10, hp: 0.5, most: 32, damage: 0.35, blow: 3, coin: 10, clear: 20, later: 180 };
+export const OPENING = { pack: 10, hp: 0.5, most: 32, damage: 0.35, blow: 3, coin: 10, clear: 20, road: 18, later: 180, zones: 1 };
 
 /** Which flight a zone's dragonspawn are of, as WoW's (their colours, and the bolt the casters throw); the green where it isn't said. */
 export type Flight = 'green' | 'red' | 'blue' | 'black';
@@ -1760,7 +1760,7 @@ export const JUNK: { match: RegExp; items: [string, string][] }[] = [
  *  while it's cooling in a fight says auto attack does the hitting; the ghost stick shows till you've run `moved` s.
  *  The next thing to do is named once it's gone undone `wait` s (in a fight, `fight` s), `above` px over the frames
  *  (Steve 2026-12-24); a player with a character of level `veteran` when hints came in is past them all. */
-export const HINT = { mashes: 3, mashWithin: 6000, moved: 4, wait: 4, fight: 1, above: 14, veteran: 10 };
+export const HINT = { mashes: 3, mashWithin: 6000, moved: 4, wait: 4, fight: 1, above: 14, veteran: 10, sight: 14 };
 /** Two taps of the big button within this many ms: auto-run on or off, out of a fight (Steve 2026-12-19). */
 export const DOUBLE_TAP = 320;
 /** Auto-running with the big button the only stick (Steve 2026-12-20): a drag anywhere steers it and it keeps on; a quick

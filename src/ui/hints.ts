@@ -5,7 +5,7 @@
 // forgets it all.
 
 /** Every step taught, in the order a new character meets them ('mash' and 'fury' say theirs once, when they come up). */
-export const HINTS = ['move', 'body', 'big', 'train', 'handIn', 'board', 'fly', 'home', 'arrow', 'mash', 'fury'] as const;
+export const HINTS = ['move', 'body', 'big', 'train', 'handIn', 'board', 'fly', 'home', 'gear', 'arrow', 'mash', 'fury'] as const;
 export type HintId = typeof HINTS[number];
 
 /** How things stand: what decides which hint is due. */
@@ -21,13 +21,17 @@ export interface Now {
   arrow: boolean;
   /** A new character's first skill is waiting at the trainer, and paid for. */
   skill: boolean;
+  /** Something in the bag is better than what's worn. */
+  gear: boolean;
 }
 
 /** The hint due as things stand, if it hasn't been done yet. Only the first thing to do is ever named. */
 export function hintDue(n: Now, done: ReadonlySet<HintId>): HintId | null {
+  const gear = n.gear && !done.has('gear'); // (between the rest, never in a fight)
   const next: HintId | null = n.ghost ? 'body'
     : n.fighting ? (n.bigReady ? 'big' : null)
       : !done.has('move') ? (n.stick ? null : 'move')
+        : gear ? 'gear'
         : n.town ? (n.skill ? 'train' : n.handIn ? 'handIn' : n.quests ? 'fly' : n.offers ? 'board' : null)
           : n.handIn || n.skill ? 'home' : n.arrow ? 'arrow' : null;
   return next && !done.has(next) ? next : null;

@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const DIST = path.join(__dirname, '../../dist');
 const T = { js: 'text/javascript', html: 'text/html', css: 'text/css', webp: 'image/webp', json: 'application/json' };
-const srv = http.createServer((q, r) => { let f = path.join(DIST, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[f.split('.').pop()] || 'application/octet-stream' }); r.end(d); }); }).listen(0);
+const srv = http.createServer((q, r) => { if (q.url === '/blank') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(); } let f = path.join(DIST, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[f.split('.').pop()] || 'application/octet-stream' }); r.end(d); }); }).listen(0);
 const [part, of] = (process.env.PART ?? '0/1').split('/').map(Number), out = process.env.OUT ?? '/tmp/screen.jsonl', CLS = process.env.CLS;
 const zones = (process.env.Z ?? '').trim().split(/[\s,]+/).filter((_, i) => i % of === part);
 (async () => {
@@ -12,18 +12,19 @@ const zones = (process.env.Z ?? '').trim().split(/[\s,]+/).filter((_, i) => i % 
   p.on('pageerror', e => add('PAGE ' + (e.stack || e.message).slice(0, 500))); p.on('console', m => { if (m.type() === 'error' || /THREE\.|not found|missing|undefined/i.test(m.text())) add(m.type() + ' ' + m.text().slice(0, 300)); }); p.on('response', r => { if (r.status() >= 400) add(r.status() + ' ' + r.url().replace(/^http:..[^/]*/, '')); });
   await p.goto(`http://127.0.0.1:${srv.address().port}/#autotest`); await p.waitForTimeout(1200);
   const start = async cls => {
-    await p.evaluate(cls => { localStorage.clear(); localStorage.setItem('laststand-character', JSON.stringify({ cls, level: 60, cap60: true, xp: 0, xpScale: 10, talents: {}, name: 'Test', worn: {}, bag: [], nextItem: 20, gold: 99999, welcomed: true, trainerCard: true, talentCard: true, hints: ['move', 'mash'] })); }, cls);
-    await p.reload(); await p.waitForSelector('#go', { timeout: 90000 }); await p.waitForTimeout(700); await p.click('#go'); await p.waitForTimeout(3000);
+    await p.goto(`http://127.0.0.1:${srv.address().port}/blank`); // (off the game first, as leaving saves its run; then to the home screen, or it goes straight into the world)
+    await p.evaluate(cls => { localStorage.clear(); sessionStorage.setItem('laststand-home', '1'); localStorage.setItem('laststand-character', JSON.stringify({ cls, level: 60, cap60: true, xp: 0, xpScale: 10, talents: {}, name: 'Test', worn: {}, bag: [], nextItem: 20, gold: 99999, welcomed: true, trainerCard: true, talentCard: true, hints: ['move', 'mash'] })); }, cls);
+    await p.goto(`http://127.0.0.1:${srv.address().port}/#autotest`); await p.waitForSelector('#go', { timeout: 90000 }); await p.waitForTimeout(700); await p.click('#go'); await p.waitForTimeout(3000);
   };
   const cls = CLS ? CLS.split(',') : null;
   if (cls) for (const k of cls) { // each class: every skill it has, cast in a fight
     errs = []; await start(k); await p.evaluate("__fly('plains')"); await p.waitForTimeout(5000);
-    await p.evaluate(() => { window.__cast = new Set(); });
+    await p.evaluate(() => { window.__casts = new Set(); });
     await p.evaluate(() => { const c = __zone().camps.filter(c => !c.boss && c.enemies.length)[6]; __tp(c.x + 3, c.z); }); await p.waitForTimeout(1500);
     let n = 0;
-    for (const id of await p.evaluate(() => [...document.querySelectorAll('#buttons .ab')].map(e => e.id))) { n++; await p.evaluate(id => { __set(s => { s.player.hp = s.player.maxHp = 1e6; s.player.cds = {}; s.player.rage = 100; s.player.gcd = 0; s.player.chargeCd = 0; for (const e of s.enemies) { if (e.state !== 'dead') e.hp = e.maxHp = 1e6; } }); const el = document.getElementById(id); if (el) { const q = el.getBoundingClientRect(); for (const t of ['pointerdown', 'pointerup']) el.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 5, clientX: q.x + 9, clientY: q.y + 9 })); } }, id); for (let w = 0; w < 7; w++) { await p.waitForTimeout(100); await p.evaluate(() => { const q = __game().player; const a = q.action; if (a && a.kind !== 'idle' && a.kind !== 'none') __cast.add(a.id ?? a.ability ?? a.kind); for (const [k, v] of Object.entries(q.cds ?? {})) if (v > 0) __cast.add(k); if (q.chargeCd > 0) __cast.add('charge'); }); } }
+    for (const id of await p.evaluate(() => [...document.querySelectorAll('#buttons .ab')].map(e => e.id))) { n++; await p.evaluate(id => { __set(s => { s.player.hp = s.player.maxHp = 1e6; s.player.cds = {}; s.player.rage = 100; s.player.gcd = 0; s.player.chargeCd = 0; for (const e of s.enemies) { if (e.state !== 'dead') e.hp = e.maxHp = 1e6; } }); const el = document.getElementById(id); if (el) { const q = el.getBoundingClientRect(); for (const t of ['pointerdown', 'pointerup']) el.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 5, clientX: q.x + 9, clientY: q.y + 9 })); } }, id); for (let w = 0; w < 7; w++) { await p.waitForTimeout(100); await p.evaluate(() => { const q = __game().player; const a = q.action; if (a && a.kind !== 'idle' && a.kind !== 'none') __casts.add(a.id ?? a.ability ?? a.kind); for (const [k, v] of Object.entries(q.cds ?? {})) if (v > 0) __casts.add(k); if (q.chargeCd > 0) __casts.add('charge'); }); } }
     await p.screenshot({ path: `shots/cls-${k}.png` });
-    fs.appendFileSync(out, JSON.stringify({ c: k, buttons: n, cast: await p.evaluate(() => [...__cast]), errs }) + '\n');
+    fs.appendFileSync(out, JSON.stringify({ c: k, buttons: n, cast: await p.evaluate(() => [...__casts]), errs }) + '\n');
   }
   else { await start('knight'); await p.evaluate(b => { window.__bossOf = b; }, JSON.parse(fs.readFileSync('/tmp/playtest/boss.json', 'utf8')));
   for (const k of zones) {

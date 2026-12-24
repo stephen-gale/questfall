@@ -22,7 +22,7 @@ import numpy as np
 from mathutils import Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
-from gnollkit import Part, V, tube, ball, swatch_uv, blade_geo
+from gnollkit import Part, V, tube, ball, swatch_uv, blade_geo, WEDGE
 from armourkit import *
 from platekit import Sheet, sheet, worn, value
 from leatherkit import *
@@ -41,7 +41,7 @@ PAL = [
     dict(leather=0x3e4438, accent=0xb02a22, accent2=0x2c302a, cloth=0x3a3c36, fur=0x6a6050, metal=0x9a9a98, scale=0x3e4438, leaf=0x6a8a3a, cape=0x6a2420, glow=None),   # Redmask
     dict(leather=0x6a3a8c, accent=0xd0a440, accent2=0x4a2468, cloth=0x6a3a8c, fur=0x7a5e44, metal=0xd0a440, scale=0x6a3a8c, leaf=0x6a8a3a, cape=0x4a2468, glow=None),   # Serpentcoil
     dict(leather=0x9a7230, accent=0x4a3418, accent2=0xe8dcc0, cloth=0x7a5a2a, fur=0x7a5a3a, metal=0xa08868, scale=0xa8782e, leaf=0x6a8a3a, cape=0x5a3c1c, glow=None),   # Tyranthide
-    dict(leather=0x26242c, accent=0x7c808a, accent2=0x4a4c56, cloth=0x2e2c34, fur=0x5a5660, metal=0xb4b8c0, scale=0x3a3842, leaf=0x6a8a3a, cape=0x2c2a34, glow=0xff3a2a), # Ossuary
+    dict(leather=0x26242c, accent=0xa2a8b4, accent2=0x4a4c56, cloth=0x2e2c34, fur=0x5a5660, metal=0x8b97a8, scale=0x3a3842, leaf=0x6a8a3a, cape=0x2c2a34, glow=0xff3a2a), # Ossuary
     dict(leather=0x55505e, accent=0x2a2830, accent2=0x7a7488, cloth=0x3a3640, fur=0x6a6670, metal=0xa8a8b4, scale=0x55505e, leaf=0x6a8a3a, cape=0x2e2a38, glow=0x5aff7a), # Nightstitch
     dict(leather=0x8a6a26, accent=0x4e5a26, accent2=0xd0a440, cloth=0x6a5422, fur=0xeee8dc, metal=0xd0a440, scale=0x9a7a2c, leaf=0x6a8a3a, cape=0x4e5a26, glow=0x6aff8a), # Wildtracker
     dict(leather=0x5c3c7c, accent=0x221a28, accent2=0xd0a440, cloth=0x5c3c7c, fur=0x3a2a44, metal=0xd0a440, scale=0x5c3c7c, leaf=0x3a9a98, cape=0x2a6a70, glow=0x9af0ff), # Feathermantle
@@ -85,8 +85,8 @@ def paint_atlas(p):
     K.paint(CAPE, panel(woven(p.get('cape', shade(l, 0.8)), 45, folds=3), thread, stitch=24, under=0.05))
     base, gold = hide(l, 51), hexc(a)
     def swirl(u, v):  # the hide coiled with gold: wavy serpentine bands, sunk in it
-        w = np.sin(u * math.pi * 6 + np.sin(v * math.pi * 4) * 1.6) * 0.5 + 0.5
-        m = (np.abs(w - 0.5) < 0.09) * 1.0
+        w = np.sin(u * math.pi * 4 + np.sin(v * math.pi * 3) * 2.2) * 0.5 + 0.5
+        m = (np.abs(w - 0.5) < 0.15) * 1.0
         sh = np.roll(np.roll(m, -2, 0), 2, 1)
         return base(u, v) * (1 - 0.6 * np.clip(sh - m, 0, 1)) * (1 - m) + gold[None, None] * m * (0.7 + 0.5 * v + 0.3 * (value(u, v, 20, 9, 52) - 0.5))
     K.paint(SWIRL, swirl)
@@ -365,15 +365,16 @@ def build(c, rig, mats):
         for i, r in enumerate((0.235, 0.18, 0.12)):
             sheet(p, PLATE, ua(), Sheet(q + ax.normalized() * 0.036 * i, ax, FRONT, r, r * 0.97, [(r * 0.4, 0.5), (r * 0.28, 0.82), (r * 0.02, 1.04)], 0, 360), ns=14, rim=METAL, rim_w=0.022, rim_h=0.012, cap=(r * 0.46 if i == 2 else None))
         done('shoulders', p, mirror=True)
-        p = P('shoulders')
-        for y in (-0.13, -0.045, 0.045, 0.13): tube(p, BONE, [S + V(0.0, y, 0.11), S + V(0.1, y * 1.15, 0.2), S + V(0.22, y * 1.25, 0.2), S + V(0.29, y * 1.3, 0.12)], [0.028, 0.026, 0.02, 0.0], ua(), sides=5)
+        p = P('shoulders', metal)  # its edge drawn out in blunt steel points, front, side and back
+        for y, dx, L in ((-0.15, 0.45, 0.2), (0.0, 1.0, 0.26), (0.15, 0.45, 0.2)): blade_geo(p, PLATE, S + V(0.12 * dx + 0.03, y, 0.05), V(dx, y * 5, 0.42), V(-y * 5, dx, 0), L, 0.22, t=0.07, bend=V(0, 0, 0.05), bones=ua(), profile=WEDGE)
         done('shoulders', p, mirror=True)
         jerkin(LEATHER_D, front=STRIPE, back=STRIPE, rim=EDGE_D, laced=False, open_=5, yoke=PANEL_D)
-        p = P('chest')  # ribs of bone sewn down the breast, a spine between them
-        for i in range(4):
-            z = 1.0 - 0.062 * i; F = BD(0.3, 0.306, [(1.17, 0.76), (1.08, 0.88), (0.97, 0.98), (0.74, 1.0)], 0, 90)
-            for s in (-1, 1): tube(p, BONE, [F.at(s * a, *F.row_at(z - 0.03 * math.sin(math.radians(a * 2))), 0.012) for a in (6, 24, 44, 62)], [0.017, 0.02, 0.016, 0.004], SPINE, sides=5)
-            ball(p, BONE, F.at(0, *F.row_at(z), 0.012), (0.024, 0.02, 0.026), SPINE, rings=3, sides=6)
+        p = P('chest', metal)  # a steel ring at the breast, straps running from it to the shoulders and the belt
+        F = BD(0.3, 0.306, [(1.17, 0.76), (1.08, 0.88), (0.97, 0.98), (0.74, 1.0)], 0, 90)
+        ring = [F.at(math.degrees(0.27 * math.cos(t)), *F.row_at(0.97 + 0.078 * math.sin(t)), 0.016) for t in np.linspace(0, 2 * math.pi, 17)]
+        tube(p, METAL, ring, [0.013] * 17, CHEST, sides=6)
+        for sx in (-1, 1): tube(p, PLATE, [F.at(sx * a, *F.row_at(z), 0.012) for a, z in ((11, 1.03), (24, 1.1), (36, 1.16))], [0.016] * 3, CHEST, sides=5, squash=(1, 0.6))
+        tube(p, PLATE, [F.at(0, *F.row_at(z), 0.012) for z in (0.89, 0.81, 0.74)], [0.016] * 3, SPINE, sides=5, squash=(1, 0.6))
         done('chest', p)
         flaps(STRIPE, EDGE_D, n=3, L=0.2, gap=14); belt(STRAP, plate=PLATE)
         gem('chest', (0, -0.348, 0.67), (0.034, 0.02, 0.034), HIPS)
