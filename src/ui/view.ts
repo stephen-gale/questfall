@@ -15,10 +15,12 @@ import { ARPG, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../eng
 import { CLASS_UI } from './classes';
 import { rareNamed } from '../engine/rares';
 import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type GuardianMove, type MoveLook } from '../engine/guardians';
-import { isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type RivalType } from '../engine/rivals';
+import { foesOf, isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type RivalType } from '../engine/rivals';
+import { sideOf } from '../engine/sides';
 import { rivalGear } from './rivalGear';
 import { LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
-import { CELL, campFire, cellProps, tarOf, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type Zone, type ZoneKind } from '../engine/world';
+import { MAPS } from '../engine/maps';
+import { CELL, campFire, cellProps, tarOf, sceneKind, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type Zone, type ZoneKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import type { Beast } from '../engine/peoples';
 import { QUESTS, con, killQuest, type Con } from '../engine/talents';
@@ -50,6 +52,8 @@ import type { RaceId } from './races';
 import { Folk, type Contact, type GiverMark } from './folk';
 import { QuestThings } from './questThings';
 import { Chests } from './chests';
+import { GatherNodes } from './gatherNodes';
+import { tierHere } from '../engine/professions';
 import { Usable, type UsablePiece } from './usable';
 import { Eye } from './cull';
 import { rest } from './bodies';
@@ -282,7 +286,7 @@ export function enemyModel(type: EnemyType, coat = 0, rare?: string): [ModelKey,
   const r = rare ? rareNamed(rare) : undefined;
   if (r) { const [kind, height] = r.model ? [r.model as ModelKey] : enemyModel(type), h = height ?? heightOf(kind); return [rareModel(kind, r.name, r.ghost, r.mane), h && h * (r.size ?? 1)]; }
   if (DRAGONSPAWN.has(type)) return [(coat ? `${type}_${COLOURS[coat]}` : type) as ModelKey];
-  if (isRival(type)) return [figureOf(RIVALS[type].cls, RIVALS[type].races.includes(RIVAL_RACES[coat]) ? RIVAL_RACES[coat] : RIVALS[type].races[0])];
+  if (isRival(type)) return [figureOf(RIVALS[type].cls, [...foesOf(type, 'alliance'), ...foesOf(type, 'horde')].includes(RIVAL_RACES[coat]) ? RIVAL_RACES[coat] : RIVALS[type].races[0])];
   const zc = ZONE_COATS[type]; if (zc) return [zc.coats[coat]];
   if (type === 'kodo') return [KODO_COATS[coat % KODO_COATS.length]];
   return type === 'chieftain' ? ['brute', 3.6] : type === 'guard' ? ['brute', 2.8]
@@ -312,7 +316,7 @@ const bossTop = (t: EnemyType, more = 0) => { const h = guardianOf(t) && heightO
 /** The clip an enemy stands about in. */
 export const idleClip = (type: EnemyType) => CLIPS[type].idle;
 /** A zone's light (View.LIGHT, LOOKS): a wild zone its biome's, the city the forest's. */
-const lightOf = (seed: number): DungeonKind => { const z = zone(seed); return z.kind === 'town' ? 'forest' : z.dungeons[0]?.kind ?? 'forest'; };
+const lightOf = (seed: number): DungeonKind => { const z = zone(seed); return z.kind === 'town' ? (z.town?.canyon ? MAPS.durotar.look : 'forest') : z.dungeons[0]?.kind ?? 'forest'; };
 
 export type Ways = { idle: string; run: string; hurt: string; stun: string; death: string; spawn?: string; walk?: string; runScale: number };
 const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType>, Ways> = {
@@ -775,6 +779,7 @@ export class View {
   readonly rift: Portal;
   private things: QuestThings;
   private chests: Chests;
+  private nodes: GatherNodes;
   /** The buildings you can use (your trainer, the smith, the merchant), glowing softly: usable.ts. */
   private usable: Usable;
   private worldSeed: number;
@@ -905,6 +910,7 @@ export class View {
     this.rift = new Portal(this.scene);
     this.things = new QuestThings(this.scene, this.glowTex);
     this.chests = new Chests(this.scene, this.glowTex);
+    this.nodes = new GatherNodes(this.scene, this.glowTex);
     this.usable = new Usable(this.scene);
     // The guide arrow: a golden chevron at the edge of the screen, on the side where the target is.
     this.arrow = document.getElementById('guide')!;
@@ -1300,7 +1306,7 @@ export class View {
     setTimeout(() => {
       if (this.worldSeed !== seed) return;
       letGo([...here, ...this.stocked.last, ...this.ahead ? mobModels(zone(this.ahead.seed)) : [], ...s.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), e.rare)[0])]);
-      letGoProps(new Set([...this.world.kinds, ...this.ahead?.world?.kinds ?? []]));
+      letGoProps(new Set([...this.world.kinds, ...this.ahead?.world?.kinds ?? [], ...this.nodes.kinds]));
     }, 3000); // (once what's on the screen has settled)
   }
   private stocked = { seed: 0, here: [] as ModelKey[], last: [] as ModelKey[] };
@@ -1387,7 +1393,7 @@ export class View {
       if (f.leg !== 0) return;
       const seed = zoneSeed(s.townSeed, f.to), from = zoneKind(s.worldSeed) as ZoneKind;
       this.prepareAhead(seed, () => {
-        const w = inbound(zone(seed), bearing(from, f.to)), L = Math.hypot(w.end.x - w.from.x, w.end.z - w.from.z), pts: Vec[] = [];
+        const w = inbound(zone(seed), bearing(from, f.to, sideOf(s.townSeed))), L = Math.hypot(w.end.x - w.from.x, w.end.z - w.from.z), pts: Vec[] = [];
         for (let d = 0; d <= L; d += 40) pts.push({ x: w.from.x + (w.end.x - w.from.x) * d / L, z: w.from.z + (w.end.z - w.from.z) * d / L });
         return pts;
       });
@@ -1565,6 +1571,7 @@ export class View {
     this.folk.update(dt, { x: px, z: pz }, this.time);
     this.things.sync(cur, this.time);
     this.chests.sync(cur, this.time, dt);
+    this.nodes.sync(cur, this.time, dt);
     this.usable.update(this.time, px, pz);
     // The swoosh follows the blade from just before the hit through the follow-through (the Warrior's sword only).
     const a = p1.action;
@@ -2341,6 +2348,23 @@ export class View {
           this.fx.sparksAt(at0.clone().setY(at0.y + 0.7), new THREE.Vector3(0, 1.6, 0), 14, 0xffd860);
           break;
         }
+        case 'mats': {
+          // A vein, herb or pool picked as you pass: a burst in its colour, and what came of it over your head.
+          if (e.from === 'quest' || e.from === 'mob') break;
+          const o = at(e.pos.x, e.pos.z, heightAt(e.pos.x, e.pos.z)), c = GatherNodes.shine(e.from, tierHere(zoneKind(s.worldSeed), s.level));
+          sfx.gathered(e.from); buzz([12, 30, 18]);
+          this.fx.ring(o.clone().setY(o.y + 0.06), e.from === 'fish' ? 2 : 1.4, c, 0.5, 0.22, 0.7);
+          this.fx.sparksAt(o.clone().setY(o.y + 0.7), new THREE.Vector3(0, 1.8, 0), 18, c);
+          break;
+        }
+        case 'proc': {
+          // An enchantment going off: fire off the blow, life drawn to you, or a gold light as the fury comes on.
+          const o = at(e.pos.x, e.pos.z, heightAt(e.pos.x, e.pos.z)), [c, r] = e.what === 'burn' ? [0xff8a30, 0.9] : e.what === 'drain' ? [0x60e070, 1.1] : [0xffd860, 1.7];
+          this.fx.sparksAt(o.clone().setY(o.y + 1), new THREE.Vector3(0, 1.4, 0), e.what === 'rally' ? 22 : 10, c);
+          this.fx.ring(o.clone().setY(o.y + 0.06), r, c, 0.4, 0.2, 0.6);
+          if (e.what === 'rally') sfx.holy();
+          break;
+        }
         case 'bodyDrop': if (e.item.rarity === 'epic') sfx.epicDrop(); else sfx.drop(); break; // (into the body: its glitter shows it)
         case 'drop': if (e.item.rarity === 'epic') sfx.epicDrop(); else sfx.drop(); this.launch(e.id, e.from.x, e.from.z, e.pos.x, e.pos.z, e.item.rarity); break;
         case 'pickup': {
@@ -2577,7 +2601,7 @@ export class View {
     plague: [0x9c9a58, 40, 92, 1.5, 0xe8e4c0, 2.2, 0xf4eca0], // daylight through a sickly yellow-green plague fog
     barrens: [0xd2bc88, 54, 120, 1.5, 0xfff0d0, 3.1, 0xffe0a8], // the savanna: a high, hot sun through a pale golden haze
   };
-  private static lightOf(look: DungeonKind, seed: number) { return FAR_LOOK[zoneKind(seed)]?.light ?? View.LIGHT[look]; }
+  private static lightOf(look: DungeonKind, seed: number) { return FAR_LOOK[sceneKind(seed)]?.light ?? View.LIGHT[look]; }
   private lightKey = '';
   /** The colour of the clouds between zones (the mist turns toward it). */
   private static CLOUD = new THREE.Color(0xdde4ea);
@@ -2589,7 +2613,7 @@ export class View {
     const key = `${this.cameraMode}:${look}:${seed}`;
     if (key === this.lightKey) return;
     this.lightKey = key; this.under = null;
-    const kind = zoneKind(seed), l = View.lightOf(look, seed), dark = this.cameraMode === 'behind' ? darkOf(kind, l[0]) : null; // (under a roof: no sky)
+    const kind = sceneKind(seed), l = View.lightOf(look, seed), dark = this.cameraMode === 'behind' ? darkOf(kind, l[0]) : null; // (under a roof: no sky)
     const fog = this.scene.fog as THREE.Fog, back = this.scene.background as THREE.Color;
     applyLook(look); applyTone(kind);
     { const f = new THREE.Color(l[0]); this.sky.set(kind, look, f, gradeColour(f.clone())); }

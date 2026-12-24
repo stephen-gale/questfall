@@ -4,6 +4,8 @@
 import type { MarkKind } from './landmarks';
 import type { QuestDef, QuestId } from './talents';
 import type { WildKind } from './world';
+import { peoplesOf } from './peoples';
+import { CITY_NAMES, type Faction } from './sides';
 
 /** Someone who gives quests: their name (title first) and the figure they're drawn as (a townsfolk model). */
 export interface Person { name: string; look: string }
@@ -32,7 +34,7 @@ export const GIVERS: Partial<Record<WildKind, [Person, Person, Person]>> = {
 export const WARDEN: Person = { name: 'Gate Warden Hollis Brand', look: 'folk_guard_human' };
 
 /** A settlement's giver at a spot (one made up for a zone with none listed). */
-export const giverOf = (zone: WildKind, spot: number): Person => GIVERS[zone]?.[spot % 3] ?? contactOf(zone, `giver${spot}`);
+export const giverOf = (zone: WildKind, spot: number, side: Faction = 'alliance'): Person => (side === 'alliance' && GIVERS[zone]?.[spot % 3]) || contactOf(zone, `giver${spot}`, side);
 
 const hash = (t: string) => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const OUT_TITLES = ['Scout', 'Ranger', 'Outrider', 'Sergeant', 'Forager', 'Watchman', 'Prospector', 'Pathfinder', 'Tracker', 'Surveyor'];
@@ -41,11 +43,30 @@ const HERS = ['Adela', 'Brienne', 'Corra', 'Delia', 'Edda', 'Fenna', 'Gwyn', 'He
 const SURNAMES = ['Ashcombe', 'Barrow', 'Coldwater', 'Dunlow', 'Elmsworth', 'Fairweather', 'Greaves', 'Hartley', 'Ironside', 'Kettering', 'Larkspur', 'Marlowe', 'Northwood', 'Oakhart', 'Pennick', 'Quarry', 'Rook', 'Stanmore', 'Thorne', 'Whitlock'];
 const HIS_LOOKS = ['folk_man_human', 'folk_worker_human', 'folk_worker_dwarf', 'folk_man_dwarf'], HER_LOOKS = ['folk_woman_human', 'folk_lass_human', 'folk_goodwife_human', 'folk_woman_dwarf'];
 /** Whoever's out at a landmark of a zone (a delivery's someone, and the quests they give): always the same one there. */
-export function contactOf(zone: string, mark: MarkKind | string): Person {
+export function contactOf(zone: string, mark: MarkKind | string, side: Faction = 'alliance'): Person {
+  if (side === 'horde') return pactContact(zone, mark);
   const h = hash(`${zone}:${mark}`), mage = mark === 'magetower', her = mage || h % 2 === 0; // (the Mage's Tower's: a magus in robes, staff in hand)
   const first = (her ? HERS : HIS)[(h >>> 3) % 20], last = SURNAMES[(h >>> 9) % 20], title = mage ? 'Magus' : OUT_TITLES[(h >>> 15) % OUT_TITLES.length];
   return { name: `${title} ${first} ${last}`, look: mage ? 'folk_mage_human' : (her ? HER_LOOKS : HIS_LOOKS)[(h >>> 20) % 4] };
 }
+
+/** The Blood Pact's: one of the peoples of its town there. */
+const PACT_TITLES = ['Scout', 'Outrider', 'Grunt', 'Hunter', 'Farseer', 'Pathfinder', 'Tracker', 'Sergeant', 'Forager', 'Overseer'];
+const PACT_FOLK: Record<string, { names: string[]; looks: string[] }> = {
+  orc: { names: ['Karga', 'Drazmok', 'Urgha', 'Mokrash', 'Garzha', 'Thurgan', 'Nargosh', 'Zelka'], looks: ['folk_man_orc', 'folk_woman_orc', 'folk_worker_orc', 'folk_goodwife_orc'] },
+  troll: { names: ["Zan'tiki", 'Jambuli', "Vol'rasha", 'Tikani', "Rok'zali", 'Mazinga', "Kez'ula", 'Shadri'], looks: ['folk_man_troll', 'folk_woman_troll', 'folk_worker_troll'] },
+  tauren: { names: ['Ahote Plainwalker', 'Nahimana Skyhorn', 'Tarhe Stonehoof', 'Winona Rainmane', 'Kuruk Longstride', 'Halona Wildmane', 'Sahale Hawkwind', 'Ayita Cloudmane'], looks: ['folk_man_tauren', 'folk_woman_tauren', 'folk_elder_tauren', 'folk_goodwife_tauren'] },
+  deathless: { names: ['Mortimer Vane', 'Agatha Hollow', 'Silas Cragmire', 'Lenora Pall', 'Ezra Morrow', 'Drusilla Fenwick', 'Ambrose Tallow', 'Wilhelmina Bleake'], looks: ['folk_man_deathless', 'folk_lady_deathless', 'folk_elder_deathless', 'folk_goodwife_deathless'] },
+};
+function pactContact(zone: string, mark: string): Person {
+  const h = hash(`${zone}:${mark}`), peoples = peoplesOf(zone, 'horde')?.map(([p]) => PACT_FOLK[p]).filter(Boolean) ?? [], who = peoples.length ? peoples[(h >>> 3) % peoples.length] : PACT_FOLK.orc;
+  return { name: `${PACT_TITLES[(h >>> 15) % PACT_TITLES.length]} ${who.names[(h >>> 9) % who.names.length]}`, look: who.looks[(h >>> 20) % who.looks.length] };
+}
+/** The city's gate warden, a side's. */
+export const wardenOf = (side: Faction): Person => (side === 'horde' ? { name: 'Gatekeeper Mokrash', look: 'folk_guard_orc' } : WARDEN);
+/** A quest's words as a side's own people would say them: its city, its first town and its flyers. */
+const PACT_WORDS: [RegExp, string][] = [[/Kingsreach/g, CITY_NAMES.horde], [/Goldenshire/g, 'Razor Hills'], [/gryphon master/g, 'wyvern master'], [/our gryphons/g, 'our wyverns']];
+export const inWordsOf = (text: string, side: Faction) => (side === 'horde' ? PACT_WORDS.reduce((t, [a, b]) => t.replace(a, b), text) : text);
 
 /** What each quest's giver says offering it (`tell`) and on its handing in (`done`). Placeholders: {name} (you), {class},
  *  {zone}, {settlement}; an errand's {to} (whom it's for) and {mark} (where they are). */

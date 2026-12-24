@@ -2,6 +2,7 @@
 // astranaar it should be all night elves"): its WoW town's own peoples, counted from WoW's spawns round its inn or flight
 // master. The counts, and the pictures the figures were made from: docs/settlement-folk.md. The city keeps its mix (FOLK,
 // town.ts), as do the dungeons' camps, which are nobody's town.
+import type { Faction } from './sides';
 export type People = 'human' | 'dwarf' | 'gnome' | 'nightelf' | 'highelf' | 'draenei' | 'goblin' | 'orc' | 'troll' | 'tauren' | 'deathless';
 
 /** Each people's townsfolk (`folk_<outfit>_<people>`, scripts/blender/townsfolk.py). */
@@ -49,6 +50,16 @@ export const PEOPLES: Record<string, [People, number][]> = {
   bladesedge: [['nightelf', 6], ['dwarf', 1]], netherstorm: [['goblin', 1]], shadowmoon: [['dwarf', 1]],
 };
 
+/** The Blood Pact's own towns' peoples, where a zone has one of theirs besides (maps/pact.ts), and its scouts in the Commonwealth's country. */
+const PACT_PEOPLES: Record<string, [People, number][]> = {
+  ...of([['deathless', 1]], ['hillsbrad', 'plague', 'howlingfjord', 'haunted']), ...of([['orc', 5], ['troll', 1]], ['arathi', 'alterac', 'peaks', 'moonwood', 'cove', 'jungle', 'dragonblight', 'wintergrasp', 'shadowmoon', 'bladesedge', 'nagrand', 'terokkar', 'dustwallow', 'wetlands', 'deadwind', 'blastedlands']),
+  ...of([['troll', 1]], ['hinterlands', 'zangarmarsh']), desolace: [['troll', 4], ['tauren', 3]], felwood: [['orc', 3], ['tauren', 1]], borean: [['orc', 8], ['tauren', 2], ['deathless', 1]], grizzly: [['orc', 5], ['tauren', 3]], hellfire: [['orc', 8], ['troll', 2], ['tauren', 1]],
+  ...of([['orc', 2], ['troll', 1], ['deathless', 1]], ['plains', 'westfall', 'redridge', 'dunmorogh', 'lochmodan']), ...of([['tauren', 1], ['orc', 1]], ['teldrassil', 'darkshore']),
+};
+function of(who: [People, number][], zones: string[]) { return Object.fromEntries(zones.map(z => [z, who])); }
+/** Who lives in a zone's settlement, as a side finds it. */
+export const peoplesOf = (k: string, side: Faction) => (side === 'horde' && PACT_PEOPLES[k]) || PEOPLES[k];
+
 /** What a flight master keeps: its roost (`lm_roost_<beast>`) and his banner (`lm_flag_<beast>`) are its own. */
 export type Beast = 'gryphon' | 'hippogryph' | 'wyvern' | 'bat';
 /** Each settlement's flight master and beast (Steve, 2026-12-24: "Review how the flight masters looks. Look at visual
@@ -61,6 +72,14 @@ export const FLIERS: Record<string, [figure: string, beast: Beast]> = {
   ...on('wyvern', { flyer_orc: ['badlands', 'swamp', 'barrens', 'durotar'], flyer_tauren: ['canyons', 'mulgore'], flywoman_tauren: ['thousandneedles', 'forest'] }),
   ...on('bat', { flyer_deathless: ['silverpine', 'tirisfal'] }),
 };
+/** And the Blood Pact's: its towns' own, and in the neutral towns the one who flies its side (WoW's have one for each). */
+const PACT_FLIERS: Record<string, [figure: string, beast: Beast]> = {
+  ...on('bat', { flyer_deathless: ['hillsbrad', 'plague', 'epl', 'howlingfjord', 'haunted', 'plains', 'westfall', 'redridge'] }),
+  ...on('wyvern', { flyer_orc: ['arathi', 'alterac', 'hinterlands', 'peaks', 'moonwood', 'cove', 'jungle', 'dragonblight', 'wintergrasp', 'shadowmoon', 'bladesedge', 'nagrand', 'terokkar', 'zangarmarsh', 'dustwallow', 'felwood', 'borean', 'hellfire', 'wetlands', 'deadwind', 'blastedlands', 'dunmorogh', 'lochmodan', 'desert', 'silithus', 'searinggorge', 'snow'],
+    flyer_tauren: ['desolace', 'moonglade', 'teldrassil', 'darkshore'], flywoman_tauren: ['grizzly'] }),
+};
+/** A zone's flight master and beast, as a side finds them. */
+export const flierOf = (k: string, side: Faction) => (side === 'horde' && PACT_FLIERS[k]) || FLIERS[k];
 function on(beast: Beast, who: Record<string, string[]>): Record<string, [string, Beast]> {
   return Object.fromEntries(Object.entries(who).flatMap(([f, zones]) => zones.map(z => [z, [`folk_${f}`, beast]])));
 }

@@ -123,6 +123,7 @@ const KINDS: Record<string, { r: number; colour: number; kind: Lamp['kind'] }> =
   lm_dream_portal: lamp(9, 0x40e0b0), lm_masters_glaive: lamp(9, 0x70d8ff), lm_furbolg_logs: lamp(6, WARM),
   lm_altar_zul: lamp(7, 0xff9038), lm_altar_sand: lamp(7, 0xff9038), lm_troll_faces: lamp(6, 0xff9038), lm_troll_huts: lamp(6, 0xff9038), lm_frostmane: lamp(7, 0xff9038), lm_orc_camp: lamp(7, 0xff9038), lm_tusk_camp: lamp(7, 0xff9038), lm_orc_stronghold: lamp(8, 0xff9038),
   lm_blackrock_keep: lamp(9, 0xff7020), lm_gromgol: lamp(7, 0xff9038), lm_tusk_hut: lamp(5, 0xff9038), lm_ogre_mound: lamp(6, 0xff9038), lm_taurajo: lamp(7, 0xff9038), lm_centaur_yurts: lamp(7, 0xff9038),
+  lm_org_lantern: lamp(5, WARM), lm_org_bonfire: lamp(9, 0xff9038), lm_org_coldfire: lamp(8, 0x9a60ff), lm_org_chasm: lamp(8, 0xff6020), lm_org_skytower: lamp(8, WARM, 'window'), lm_org_watch: lamp(4, WARM, 'window'),
   lm_dun_garok: lamp(8, WARM, 'window'), lm_angor_fortress: lamp(8, WARM, 'window'), lm_dun_snow: lamp(8, WARM, 'window'), lm_coldridge_gate: lamp(6, WARM), lm_gnome_tower: lamp(8, 0xffc860, 'window'), lm_dwarf_lodge: lamp(6, WARM),
   lm_agamand_mill: lamp(6, WARM, 'window'), lm_jansen_mill: lamp(6, WARM, 'window'), lm_mistmantle: lamp(7, WARM, 'window'), lm_coldhearth: lamp(6, WARM, 'window'), lm_tranquil_chapel: lamp(7, WARM), lm_raven_cemetery: lamp(7, WARM), lm_deathknell: lamp(8, 0x90d060), lm_raven_hill: lamp(7, WARM, 'window'), lm_shady_rest: lamp(6, WARM), lm_rotten_farm: lamp(6, WARM, 'window'), lm_ambermill: lamp(8, 0xb080ff, 'window'), lm_shadowfang: lamp(8, WARM, 'window'), lm_karazhan: lamp(8, 0x60e090, 'window'), lm_necropolis_float: lamp(9, 0x80f040), lm_plague_arch: lamp(7, 0x80f040), lm_binding_circle: lamp(6, 0x50e0b0),
   lm_quilboar_thorns: lamp(6, 0xff9038), lm_razorfen: lamp(7, 0xff9038), lm_twilight_tents: lamp(7, 0xff9038), lm_river_dock: lamp(7, WARM, 'window'), lm_kurzen_camp: lamp(7, WARM), lm_pirate_ship: lamp(7, WARM), lm_jaedenar: lamp(9, 0x80f040), lm_dreadmist: lamp(8, 0xff9038), lm_wayside_camp: lamp(7, 0xff9038), lm_ballal_ring: lamp(7, 0xff9038), lm_ironforge_gate: lamp(8, 0xff9038), lm_nesingwary_camp: lamp(7, 0xff9038),
@@ -150,6 +151,7 @@ export function lampOf(p: { kind: string; x: number; z: number; rot: number; sca
   // (A dungeon's piece: its brightest light only, so a room keeps to a few.)
   if (own) { const [x, z, r, colour] = own.reduce((a, b) => (b[2] > a[2] ? b : a)), c = Math.cos(p.rot), s = Math.sin(p.rot); return { x: p.x + (x * c + z * s) * p.scale, z: p.z + (z * c - x * s) * p.scale, r, colour, kind: 'fire' }; }
   if (k) return { x: p.x, z: p.z, ...k, ...(zone === 'haunted' && p.kind === 'hw_post_lantern' ? { colour: 0xb8a0ff } : {}) }; // (the haunted woods' lanterns burn violet)
+  if (p.kind === 't_den_org' || p.kind === 't_hall_org') return { x: p.x + Math.sin(p.rot) * 3, z: p.z + Math.cos(p.rot) * 3, ...lamp(9, 0x9a60ff) };
   if (/^t_(home|tavern|church|market|blacksmith|barracks|hall|sanctum|lodge)/.test(p.kind)) return { x: p.x + Math.sin(p.rot) * 3, z: p.z + Math.cos(p.rot) * 3, ...lamp(6.5, WARM, 'window') };
   return null;
 }

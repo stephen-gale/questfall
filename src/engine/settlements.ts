@@ -3,6 +3,8 @@
 // repainted in the zone's own colours (`SETTLE_PAINT`, drawn over the pack's palette in src/ui/world.ts), the buildings a
 // place of its kind would have, and what stands about between them, taken from the zone's own scenery.
 
+import type { Faction } from './sides';
+
 /** Colours for a style's roofs (and awnings), plaster, stone and timber: the pack's own where left out. */
 export interface Paint { roof: number; plaster?: number; stone?: number; wood?: number }
 export const SETTLE_PAINT = {
@@ -55,7 +57,8 @@ const DRESS: Record<SettleStyle, Bit[]> = {
 
 /** A zone's settlement: its style, its banners' colour, the big building it's sure to have, how many hide tents stand
  *  among its houses, and whether its wall (WALLED, town.ts) is a palisade of stakes. */
-export interface Settle { style: SettleStyle; banner: 'blue' | 'red' | 'green' | 'yellow'; big?: 'church' | 'lumbermill' | 'windmill' | 'blacksmith'; tents?: number; stakes?: boolean }
+export interface Settle { style: SettleStyle; banner: 'blue' | 'red' | 'green' | 'yellow'; big?: 'church' | 'lumbermill' | 'windmill' | 'blacksmith'; tents?: number; stakes?: boolean; /** Whose huts stand for its houses (Orgrimar's: orgrimar.ts), where it isn't built of the pack's. */ huts?: Huts }
+export type Huts = 'orc' | 'tauren' | 'troll'
 const s = (style: SettleStyle, banner: Settle['banner'], big?: Settle['big'], tents = 0, stakes = false): Settle => ({ style, banner, big, tents, stakes });
 /** Each settlement after its WoW town (a dungeon's camp after the country round its way in). */
 export const SETTLES: Record<string, Settle> = {
@@ -88,6 +91,21 @@ export const SETTLES: Record<string, Settle> = {
   sunkentemple: s('marsh', 'green'), blackrockdepths: s('ember', 'yellow'), lowerblackrock: s('ember', 'red'), upperblackrock: s('ember', 'blue'), diremauleast: s('wood', 'green'), diremaulwest: s('wood', 'blue'), diremaulnorth: s('wood', 'yellow'),
   crypt: s('blight', 'green'), stratholmeliving: s('blight', 'red'), stratholmedead: s('blight', 'yellow'),
 };
+/** Which zones' towns are huts, for everyone: WoW's orcs' and tauren's (the Deathless live in the old human houses, as WoW's do). */
+const HUTS: Record<string, Huts> = { badlands: 'orc', swamp: 'orc', durotar: 'orc', barrens: 'orc', canyons: 'orc', mulgore: 'tauren', thousandneedles: 'tauren', forest: 'tauren' };
+for (const [k, huts] of Object.entries(HUTS)) SETTLES[k].huts = huts;
+/** The Blood Pact's own towns (maps/pact.ts): in the style of the country round them, its scouts' camps mostly tents. */
+const hut = (style: SettleStyle, huts: Huts = 'orc', tents = 1, stakes = false): Settle => ({ ...s(style, 'red', 'blacksmith', tents, stakes), huts });
+const scouts = (style: SettleStyle, stakes = false): Settle => ({ ...s(style, 'red', 'blacksmith', 4, stakes), huts: 'orc' });
+const PACT_SETTLES: Record<string, Settle> = {
+  hillsbrad: s('gloom', 'green', 'church'), plague: s('blight', 'green', 'church'), howlingfjord: s('gloom', 'green', 'windmill'),
+  arathi: hut('clay', 'orc', 1, true), alterac: hut('snowy'), hinterlands: hut('palm', 'troll', 2), peaks: hut('ember', 'orc', 2), moonwood: hut('wood', 'orc', 1, true), desolace: hut('palm', 'tauren', 2), dustwallow: hut('marsh', 'orc', 1, true), cove: hut('clay', 'orc', 2), felwood: hut('jade'), jungle: hut('palm', 'orc', 1, true),
+  borean: hut('snowy', 'orc', 0, true), dragonblight: hut('snowy', 'orc', 1, true), grizzly: hut('wood', 'orc', 1, true), wintergrasp: hut('snowy', 'orc', 2, true),
+  hellfire: hut('ember', 'orc', 0, true), zangarmarsh: hut('marsh', 'troll', 2), terokkar: hut('wood', 'orc', 1, true), nagrand: hut('hide', 'orc', 1), bladesedge: hut('clay', 'orc', 1, true), shadowmoon: hut('ember', 'orc', 1, true),
+  plains: scouts('farm'), westfall: scouts('straw'), redridge: scouts('lake'), haunted: scouts('gloom'), dunmorogh: scouts('snowy'), lochmodan: scouts('highland'), wetlands: scouts('marsh', true), teldrassil: scouts('elven'), darkshore: scouts('elven'), deadwind: scouts('gloom'), blastedlands: scouts('ember', true),
+};
+/** A zone's settlement, as a side finds it. */
+export const settleOf = (k: string, side: Faction): Settle | undefined => (side === 'horde' && PACT_SETTLES[k]) || SETTLES[k];
 /** What stands about a settlement of this style. */
 export const settleBits = (style: SettleStyle) => DRESS[style];
 /** A building repainted in a settlement's style (`t_home_a_snowy`): the pack's own it's painted over, and the style. */

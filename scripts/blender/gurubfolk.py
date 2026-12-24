@@ -161,7 +161,7 @@ WOOD_ = LEATHER
 
 @form
 def withered():
-    m = Man(KK, OUT, 'Withered', leg=2.7, sh=0.25, arm=1.42, w=0.84, ak=0.68, lk=0.78, hk=0.95, fk=1.15, waist=0.74, female=True, toes=2, fingers=3, bend={'spine': 3, 'chest': 6, 'head': -4}, more=trunk); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Withered', 'mage', 'troll', dye=dict(hair=(rgb(130, 126, 144), rgb(250, 250, 252)), skin=(rgb(74, 96, 92), rgb(196, 216, 206))), keep=(HAIR,), bald=True); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     trollface(m, 1.08, (0, -0.05, 0.16), True); hp = m.hp; ears(m, 0.34, 0.055); m.eyes(0.052, 0.008, (0.022, 0.01, 0.012), -0.2)
     for s in (1, -1): tg(hp(0.05 * s, -0.12, -0.135), (0.5 * s, -0.6, 0.3), 0.12, 0.022, BONE, bend=V((0, 0, 1)), bendk=0.8)
     K.ellipsoid(m.hair, hp(0, 0.06, 0.09), (0.15, 0.16, 0.13), HAIR, 'head', seg=14, rings=9, g=0.6); m.ball(hp(0, 0.12, 0.23), (0.07, 0.07, 0.08), HAIR, 'head', g=0.7)

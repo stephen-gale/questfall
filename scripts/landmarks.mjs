@@ -11,7 +11,7 @@ import { save } from './pack.mjs';
 const dir = process.argv[2];
 await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
-for (const f of readdirSync(dir).filter(f => /^(lm_|t_sanctum)/.test(f) && f.endsWith('.glb')).sort()) {
+for (const f of readdirSync(dir).filter(f => /^(lm_|gn_|t_sanctum)/.test(f) && f.endsWith('.glb')).sort()) {
   const doc = await io.read(`${dir}/${f}`);
   await doc.transform(prune(), dedup(), weld(), meshopt({ encoder: MeshoptEncoder }));
   const out = `public/models/props/${f}`;

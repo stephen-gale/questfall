@@ -41,8 +41,7 @@ export const RACES_FOR: Record<ClassId, readonly RaceId[]> = {
   druid: ['nightelf', 'tauren'],
   dreadknight: RACES,
 };
-/** The races a new character may be for now: the Alliance's (Steve, 2026-12-16: the Horde out of the game until its
- *  towns are built; characters made as Horde races before keep them). */
+/** The Commonwealth's (all a new character may be if `HORDE_OPEN` is off). */
 export const ALLIANCE: readonly RaceId[] = FACTIONS.alliance.races;
-/** The races a class may pick on the New character screen (vanilla's, less the Horde's while it's out). */
+/** The races a class may pick on the New character screen (WoW's). */
 export const racesFor = (cls: ClassId): readonly RaceId[] => RACES_FOR[cls].filter(r => HORDE_OPEN || ALLIANCE.includes(r));

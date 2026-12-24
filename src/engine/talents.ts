@@ -11,6 +11,7 @@ import { GUARDIANS, GUARDIAN_IDS, type GuardianId } from './guardians';
 import { RIVAL_TYPES, type RivalType } from './rivals';
 import type { Recent, State } from './types';
 import type { DungeonKind } from './world';
+import { glyphMod, worksFx, type Works } from './professions';
 import type { ZoneId } from './maps/zones';
 import { CLASS_BASE_STATS, CLASS_STAT_FX, OWN_RATING, PRIMARY, isRanged, levelFx, levelScale, ratingFor, type ClassId, type ItemKind, type Kit, type Style } from './loot';
 
@@ -64,6 +65,11 @@ export interface Effects {
   guard?: number; // +fraction to what Power Word: Shield holds
   pet?: number; // +fraction pet, demon or totem damage
   petHp?: number; // and its health
+  // What professions make (professions.ts): shares of all you deal, all your health and all your armour, and what goes off on a blow
+  might?: number; vigour?: number; plating?: number;
+  burn?: number; // PROFESSIONS.burn of your blows burn for this share again
+  drain?: number; // PROFESSIONS.drain of them heal this share of your health
+  rally?: number; // every PROFESSIONS.rally.every of them, the next few hit this much harder
 }
 export type Effect = keyof Effects;
 
@@ -133,7 +139,7 @@ export const talentFx = (t: Talents, cls: ClassId = 'knight'): Effects =>
   addFx(...Object.entries(t).map(([id, r]) => { const d = talent(id, cls); return d ? Object.fromEntries(Object.entries(d.fx).map(([k, v]) => [k, v * r])) : {}; }));
 
 /** What the character brings into a run: level, XP, talents and gear's effects. */
-export interface Build { bounty?: boolean; risen?: boolean; looks?: string[]; intro?: boolean; trained?: AbilityId[]; ranks?: Partial<Record<AbilityId, number>>; rides?: boolean; mount?: string; mounts?: string[]; pets?: string[]; skills?: string[]; level: number; xp: number; difficulty?: number; recent?: Recent; rageAbility?: RageAbility; talents?: Talents; kit?: Kit; style?: Style; cls?: ClassId; pet?: PetFamily | null; have?: Partial<Record<ItemKind, number>> }
+export interface Build { works?: Works; bounty?: boolean; risen?: boolean; looks?: string[]; intro?: boolean; trained?: AbilityId[]; ranks?: Partial<Record<AbilityId, number>>; rides?: boolean; mount?: string; mounts?: string[]; pets?: string[]; skills?: string[]; level: number; xp: number; difficulty?: number; recent?: Recent; rageAbility?: RageAbility; talents?: Talents; kit?: Kit; style?: Style; cls?: ClassId; pet?: PetFamily | null; have?: Partial<Record<ItemKind, number>> }
 
 /** XP for each kill, and how much each character level takes. */
 export const XP: Record<EnemyType, number> = { thedamned: 7, throneservant: 7, cultzealot: 6, cultadherent: 6, plaguegnome: 5, pusthorror: 10, bloodknight: 7, darkmage: 7, tactician: 7, bonewhelp: 5, snobold: 5, champwarrior: 8, champwarlock: 7, champpaladin: 7, champrogue: 7, champpriest: 7, titankeeper: 8, compactbot: 7, mechagnome: 6, arachnobot: 8, bomberbot: 5, crushtentacle: 8, constellation: 7, leafent: 8, nexuslord: 7, eternityscion: 7, powerspark: 5, frostwarder: 7, lynx: 6, warbear: 8, doomfire: 9, reaverguard: 9, dragonturtle: 8, gronnpriest: 8, phantomguest: 6, spectralpatron: 6, operaplayer: 7, spectralcharger: 6, phasehound: 6, arcaneguard: 9, homunculus: 5, fleshbeast: 8, lairbrute: 9, hellwarder: 7, hellchanneler: 8, naxcult: 7, patchgolem: 8, livingmonstrosity: 8, necroknight: 8, naxxcaptain: 8, naxxknight: 7, bonyconstruct: 6, unholyaxe: 7, cavalier: 8, witheredmistress: 7, gurubashi: 7, gurubashaxe: 7, hakkaripriest: 7, gurubashberserker: 8, sonofhakkar: 7, qirajiwarrior: 8, swarmguard: 7, mindslayer: 8, obsidian: 9, eyetentacle: 6, clawtentacle: 6, flamewaker: 7, flamepriest: 7, moltengiant: 9, slaglord: 7, talonguard: 8, talonwing: 8, shardling: 6, spectralfootman: 6, phantommage: 6, ghostlypriest: 6, ruinsdweller: 6, ymirjar: 6, ymirjarseer: 6, ironvrykul: 6, runeconstruct: 6, irongiant: 8, crusher: 8, faceless: 7, diretroll: 6, fleshgiant: 7, argent: 5, argentpriest: 5, soulreaper: 6, centrifuge: 6, auchenai: 5, auchenaipriest: 5, wretched: 4, durnholde: 4, shivarra: 6, doomguard: 6, tempestgolem: 6, bogstrok: 5, boglurker: 5, fenray: 4, underbat: 4, frayer: 5, proteanhorror: 5, deathwatcher: 6, warhound: 4, infinite: 5, infinitecaster: 5, warboar: 4, frostwyrm: 7, stormrevenant: 5, stonerevenant: 5, flamerevenant: 5, waterrevenant: 5, deathknight: 5, ram: 4, eagle: 3, corehound: 6, silithidcolossus: 6, manawyrm: 4, anubisath: 6, eredar: 6, dragonhawk: 4, felorc: 5, felorccaster: 5, bloodelf: 4, bloodelfcaster: 4, demonhunter: 6, arakkoa: 4, arakkoamage: 4, ethereal: 4, etherealcaster: 4, broken: 4, brokenseer: 4, ganarg: 3, moarg: 6, terrorfiend: 6, voidwraith: 5, rockflayer: 5, fungalgiant: 6, colossus: 7, ravager: 4, helboar: 4, clefthoof: 6, talbuk: 4, elekk: 6, windroc: 3, warpstalker: 4, netherray: 4, netherdrake: 6, sporebat: 3, marshstrider: 5, moth: 3, hydra: 6, magnataur: 7, nerubian: 5, geist: 3, valkyr: 6, wolvar: 4, gorloc: 4, protodrake: 6, vrykul: 5, vrykulmaiden: 4, vrykulseer: 4, vargul: 5, kvaldir: 5, mammoth: 6, rhino: 6, shoveltusk: 5, irondwarf: 5, ironrunner: 4, drakkari: 4, drakkarioracle: 4, jormungar: 5, sapphirewasp: 3, frostgiant: 8, iceelemental: 6, ...Object.fromEntries(RIVAL_TYPES.map(t => [t, 16])) as Record<RivalType, number>, gnometank: 5, gnomestrider: 3, gnomebot: 5, giraffe: 4, firehound: 3, arcaneelemental: 4, lostone: 3, earthen: 4, seagiant: 8, scarab: 3, threshadon: 5, duskzealot: 3, duskdoomsayer: 3, wyvern: 5, wargolem: 6, dragonspawn: 5, wyrmkin: 4, scalebane: 6, ...Object.fromEntries(GUARDIAN_IDS.map(g => [g, 60])) as Record<GuardianId, number>, sailback: 4, deadfurbolg: 4, frostsaber: 4, blackflamecaller: 4, blackdrakonid: 5, blackdrake: 5, blackwhelp: 3, shadowmage: 3, footpad: 2, jadeooze: 3, fencreeper: 4, cryptfiend: 6, mossflayer: 4, mosscannibal: 3, plaguehound: 4, trogg: 3, troggcaster: 3, dreadlord: 9, grub: 3, grubdevourer: 5, abomination: 6, abomspewer: 6, imp: 3, voidwalker: 5, gargoyle: 4, tarbeast: 4, bogbeast: 7, plaguebear: 5, plagueboar: 2, pactwarlock: 4, pactenforcer: 5, treant: 6, treantcaster: 6, faerie: 3, shredder: 7, pterrordax: 3, owl: 3, chimaera: 6, lion: 4, lioness: 3, hyena: 3, harvestgolem: 4, harvestwatcher: 6, windserpent: 3, skycoil: 6, vulture: 2, roc: 5, boar: 2, gnome: 2, sparkwright: 3, radguard: 3, gravewarden: 3, plaguebrewer: 3, necromancer: 4, deathstalker: 3, nightelf: 4, nightwarden: 60, jadelord: 62, nightelfdruid: 4, bear: 5, panther: 3, gryphon: 5, tiger: 4, hippogryph: 5, worg: 4, felhound: 5, worgen: 4, worgencaster: 4, banshee: 4, apparition: 4, scorpid: 4, serpent: 5, silithid: 3, silithidreaver: 6, silithidwasp: 2, crab: 3, turtle: 5, makrura: 3, makrurabrute: 5, crocolisk: 4, basilisk: 4, kodo: 6, thunderlizard: 5, furbolg: 4, furbolgshaman: 4, satyr: 4, satyrcaster: 4, satyrrogue: 4, succubus: 4, felguard: 6, dryad: 4, dryadthorn: 4, moonkin: 5, moonkincaster: 4, owlbeast: 7, goblin: 2, minion: 2, brute: 5, chieftain: 60, archer: 2, skelmage: 3, guard: 10, wolf: 2, hobgoblin: 5, goblincaster: 3, rat: 1, spider: 4, spiderlurker: 5, tarantula: 5, wasp: 2, snake: 4, frog: 1, zombie: 3, bandit: 2, woodbandit: 2, banditmage: 3, ogre: 10, ogremage: 8, bat: 2, nightwing: 5, prickling: 1, thornhulk: 5, snowling: 1, canyonwolf: 2, silvermane: 2, raider: 2, yeti: 5, sporeking: 60, lich: 60, bogtyrant: 60, sandreaver: 60, rimefiend: 60, orc: 3, stag: 4, zhevra: 4, borer: 4, lasher: 4, fox: 1, raptor: 2, ooze: 3, spikeooze: 2, tarooze: 4, mushnub: 1, mushbrute: 5, mirefin: 2, ghost: 2, wraith: 4, whelp: 3, drake: 5, golemling: 2, golem: 5, airelemental: 4, waterelemental: 4, rockelemental: 5, infernal: 6, giant: 9, witch: 3, bull: 5, strider: 2, armabee: 2, tribal: 2, monkroose: 5, birb: 1, wyrm: 60, hag: 60, thunderhoof: 60, witchdoctor: 60, harpy: 2, velociraptor: 2, trex: 8, triceratops: 5, stegosaurus: 5, parasaurolophus: 2, apatosaurus: 10, corsair: 2, finback: 2, jawbrute: 5, drowned: 2, gunner: 3, tentacle: 4, redgale: 60, naga: 3, kobold: 2, murloc: 2, tideseer: 3, rockcaller: 3, quilboar: 3, earthcaller: 3, nagacaster: 3, harpycaster: 3, drakonid: 5, drakonidcaster: 4, ironguard: 5, firebinder: 4, orccaster: 3, gnoll: 2, gnollmystic: 3, gnollbrute: 5, centaur: 5, ghoul: 3, centaurcaster: 4, centaurbrute: 7, troll: 3, trollaxe: 3, trollhexer: 3, foresttroll: 3, foresttrollaxe: 3, sandtroll: 3, sandtrollhexer: 3, matriarch: 60, tyrantking: 60, foresttrollhexer: 3, warlord: 60, tauren: 4, taurencaster: 4, gorilla: 4, silverback: 6, icetroll: 3, icetrollhexer: 3, crusader: 4, inquisitor: 4, buccaneer: 3, magus: 3 }; // (little: the quest gives most of a run's XP)
@@ -779,14 +785,22 @@ export const QUESTS: QuestDef[] = [
  *  back). (The arrow at the screen edge always points to the nearest of them.) */
 
 /** What your talents do to one of your moves (Talent.mod), every rank added up. */
-export function skillMod(s: Pick<State, 'talents' | 'cls'>, own: AbilityId) {
+export function skillMod(s: Pick<State, 'talents' | 'cls' | 'works'>, own: AbilityId) {
   const out = { damage: 0, cooldown: 0, charges: 0, heal: 0 };
   for (const [id, n] of Object.entries(s.talents ?? {})) {
     const d = n ? MODS[s.cls ?? 'knight'].get(id) : undefined;
     if (d?.skills.includes(own)) for (const k of ['damage', 'cooldown', 'charges', 'heal'] as const) out[k] += (d[k] ?? 0) * n;
   }
+  const g = glyphMod(s.works, own, COOLS(own));
+  if (g) { out.damage += g.damage; out.cooldown += g.cooldown; }
   return out;
 }
+/** A move that waits on a cooldown (a glyph shortens it), or doesn't (a glyph makes it hit harder). */
+export const COOLS = (own: AbilityId) => { const k = skillOf(own); return k ? !k.damage && !k.dot && !k.ground && !!k.cooldown : (TWIN[own] ?? own) === 'trap'; };
+/** The moves a glyph can be made for: all but the interrupt. */
+export const glyphable = (cls: ClassId) => CLASS_ABILITIES[cls].filter(id => !['pummel', 'scatter'].includes(TWIN[id] ?? id));
+/** Everything on you at once: talents, gear, and what your professions have made. */
+export const allFx = (s: Pick<State, 'talents' | 'cls' | 'gear' | 'works'>): Effects => addFx(talentFx(s.talents, s.cls ?? 'knight'), s.gear, worksFx(s.works));
 const MODS = Object.fromEntries(Object.entries(CLASS_TALENTS).map(([c, t]) => [c, new Map(t.filter(x => x.mod).map(x => [x.id, x.mod!]))])) as Record<ClassId, Map<string, NonNullable<Talent['mod']>>>;
 /** What your talents add as a skill of yours lands (Talent.bonus). */
 export const talentBonuses = (s: State, skill: AbilityId) => CLASS_TALENTS[s.cls ?? 'knight'].filter(t => t.bonus?.skill === skill && (s.talents?.[t.id] ?? 0) > 0).map(t => t.bonus!);
@@ -809,7 +823,7 @@ export const mods = (s: State) => {
     style, weapon, off: kit?.off,
     /** Everything you deal is multiplied by `out` (gear and level, the weapon's damage against your level's);
      *  everything you take by `taken`. */
-    out: (1 + f(s, 'damage') + lv(s, 'damage')) * levelPower(s.level, s.cls ?? 'knight') * weaponFactor(kit?.rating ?? OWN_RATING, s.level)
+    out: (1 + f(s, 'might')) * (1 + f(s, 'damage') + lv(s, 'damage')) * levelPower(s.level, s.cls ?? 'knight') * weaponFactor(kit?.rating ?? OWN_RATING, s.level)
       * ((s.player?.rage ?? 0) >= (RAGE.max + f(s, 'rageMax')) / 2 ? 1 + f(s, 'rageDamage') : 1) * STYLE_RISK[style].dealt,
     taken: STYLE_RISK[style].taken * (close === 'knight' && s.player ? 1 - IDENTITY.close.grit - (IDENTITY.close.hurt - IDENTITY.close.grit) * (1 - clamp01(1, s.player.hp / s.player.maxHp)) : close === 'paladin' ? 1 - IDENTITY.close.faith : close === 'dreadknight' ? 1 - IDENTITY.close.pall : 1),
     speed,
@@ -866,7 +880,7 @@ export const mods = (s: State) => {
     multiTargets: ABILITIES.multishot.targets + f(s, 'multishot'),
     rapidfire: ABILITIES.rapidfire.damage * (1 + f(s, 'rapidfire')), barrage: f(s, 'barrage') > 0,
     trapStun: f(s, 'trapStun'), trapHeal: f(s, 'trapHeal'),
-    maxHp: Math.round((PLAYER.hp + f(s, 'hp') + lv(s, 'hp')) * (close === 'druid' && style === 'shield' ? 1 + IDENTITY.close.hide : 1)),
+    maxHp: Math.round((PLAYER.hp + f(s, 'hp') + lv(s, 'hp')) * (1 + f(s, 'vigour')) * (close === 'druid' && style === 'shield' ? 1 + IDENTITY.close.hide : 1)),
     crit: Math.min(1, f(s, 'crit') + lv(s, 'crit')), critMult: 2 + f(s, 'critDamage') + Math.max(0, f(s, 'crit') + lv(s, 'crit') - 1), // (chance past certain goes to a crit's damage: the late sets')
     leech: f(s, 'leech'),
     cleaveTargets: ABILITIES.cleave.targets + f(s, 'cleave') + (s.cls === 'druid' && style === 'shield' ? IDENTITY.bear : 0),
@@ -883,7 +897,8 @@ export const mods = (s: State) => {
     blockReduce: DEFENCE.blockReduce,
     overpower: ABILITIES.overpower.damage * (1 + f(s, 'overpower')),
     /** Gear's armour (against an attacker's level). */
-    armour: f(s, 'armour'),
+    armour: f(s, 'armour') * (1 + f(s, 'plating')),
+    burn: f(s, 'burn'), drain: f(s, 'drain'), rally: f(s, 'rally'),
     sweep: f(s, 'sweep') > 0,
     thorns: f(s, 'thorns'),
     rageGain: 1 + f(s, 'rageGain'),

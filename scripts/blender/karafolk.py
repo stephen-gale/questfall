@@ -133,7 +133,7 @@ def julianne():
 
 @form
 def phantomman():
-    m = Man(KK, OUT, 'Phantomman', leg=2.6, sh=0.31, arm=1.3, w=1.0, ak=0.85, lk=0.85, hk=1.0, fk=1.0, waist=0.9, toes=0, fingers=3, wide=1.2, belly=0.5, bend={'chest': 4, 'head': -4}); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Phantomman', 'knight', 'human', dye=dict(hair=(rgb(56, 30, 14), rgb(196, 144, 88)))); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.12, at=(0, -0.03, 0.2), brow=0.7, jaw=1.2, eye=(0.019, 0.009, 0.012)); hp = m.hp; ears(m); mane(m, 0.24, 0.07, n=11, a0=1.05, cap=(0.148, 0.16, 0.15)); beard(m, 0.09, 0.04, rows=2, wide=1.1)
     for s, x in SIDES:
         m.cuff(f'upperarm.{x}', 0.0, 1.0, 0.025, 0.045, CLOTH, sides=14); m.cuff(f'lowerarm.{x}', 0.0, 0.88, 0.04, 0.05, CLOTH, sides=14); c, d, r = m.on(f'lowerarm.{x}', 0.88); ring(m.bits, c, d, r + 0.03, 0.09, 0.028, TUNIC, f'lowerarm.{x}', sides=14); m.cuff(f'lowerleg.{x}', 0.3, 1.0, 0.035, 0.025, LEATHER, sides=14); c, d, r = m.on(f'lowerleg.{x}', 0.3); ring(m.bits, c, d, r + 0.04, 0.08, 0.03, LEATHER, f'lowerleg.{x}', sides=14)
