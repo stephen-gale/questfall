@@ -10,6 +10,7 @@ import type { ClassId, Item, ItemKind, Kit, Style, SetTier } from './loot';
 import type { Effects, Talents } from './talents';
 import type { SkillId } from './skills';
 import type { Rival } from './rivals';
+import type { RepId, Standing } from './reputation';
 import type { EnemyType, PetFamily } from './tuning';
 
 export interface Vec { x: number; z: number }
@@ -130,7 +131,7 @@ export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'
 export interface RareRoll { tick: number; up?: { camp: number; name: string } }
 
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
-export interface Recent { honour?: number; /* Honourable Kills (rivals.ts), kept for good */ zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; rifts?: string[]; /* the steps of the road you've beaten (Step.id) */ arms?: string[]; /* the bosses' own weapons and shields you've had (BossArm.look) */ tokens?: Record<string, number>; /* bosses' tokens not yet traded, by set (SetTier) */ road?: string; /* the furthest one open to a character from before the road ('' none) */ done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldenshire, Elwin Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
+export interface Recent { honour?: number; /* Honourable Kills (rivals.ts), kept for good */ reps?: Partial<Record<RepId, number>>; /* points with each faction (reputation.ts), kept for good */ zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; rifts?: string[]; /* the steps of the road you've beaten (Step.id) */ arms?: string[]; /* the bosses' own weapons and shields you've had (BossArm.look) */ tokens?: Record<string, number>; /* bosses' tokens not yet traded, by set (SetTier) */ road?: string; /* the furthest one open to a character from before the road ('' none) */ done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldenshire, Elwin Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
 
 /** Your dungeon or raid (rifts.ts), kept till its boss is down or you start another: which step of the road, how full its bar
  *  (RIFT.need) and where you stepped out. `on`: you're in it (else it waits as you left it while you're in the city). */
@@ -139,6 +140,7 @@ export interface Rift {
   on?: true;
   home?: Vec; // its boss down, the dungeon over: the portal back to the city
   fell?: true; // you've fallen in it
+  rep?: number; // the reputation it's earned so far (REPUTATION), told once it's done
   armed?: true; // (and you've been clear of that since, so stepping in is meant)
 }
 
@@ -289,6 +291,8 @@ export type GameEvent =
   | { type: 'questsMoved'; to: ZoneKind; xp: number } // (xp: the breadcrumb's, paid on reaching it)
   | { type: 'crumb'; to: ZoneKind; xp: number; name: string } // the breadcrumb's letter delivered: you've reached the settlement of the zone the quests moved to (name)
   | { type: 'rival'; id: number; who: Rival; level: number } // a rival adventurer comes for you
+  | { type: 'rep'; id: RepId; points: number } // reputation earned with a faction (reputation.ts), by a quest or a whole dungeon
+  | { type: 'standing'; id: RepId; standing: Standing } // a new standing with one
   | { type: 'honour'; kills: number; who: Rival; rank?: string } // an Honourable Kill (all told), and the rank it brought
   | { type: 'gloat'; who: Rival } // you fell to a rival
   | { type: 'rare'; id: number; name: string } // a rare elite among a camp waking

@@ -13,6 +13,7 @@ import { unweld, weld } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { readdirSync, statSync } from 'node:fs';
 import { join, basename } from 'node:path';
+import { save } from './pack.mjs';
 
 /** The crease angle for a model, in degrees: organic scenery (trees, bushes, grass, cacti, rocks) rounds right off;
  * everything else keeps edges sharper than this. */
@@ -108,7 +109,7 @@ if (process.argv[1] && basename(process.argv[1]) === 'smooth.mjs') {
     const key = basename(f, '.glb'), before = statSync(f).size;
     const doc = await io.read(f);
     await doc.transform(smoothNormals(creaseFor(key)));
-    await io.write(f, doc);
+    await save(f, doc);
     console.log(key.padEnd(24), `${(before / 1024).toFixed(0)} → ${(statSync(f).size / 1024).toFixed(0)} KB`);
   }
 }
