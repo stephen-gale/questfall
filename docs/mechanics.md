@@ -1880,11 +1880,18 @@ Races: Human, Dwarf, Draenei or Blood Elf. He learns his talents at the **church
 | Avenging Wrath | 50 | 30 | Heals 30% of your health; your next 15 auto attacks hit 100% harder. 18 s cooldown |
 
 ## Dread Knight
-Melee, in plate, Strength: a two-hander, or a blade in each hand (one blade until level 20); never a shield, so no block. Not open to new characters yet (`OPEN_CLASSES`).
+Melee, in plate, Strength: a two-hander, or a blade in each hand (one blade until level 20); never a shield, so no block. Open to every race.
+
+**Waking** (`src/engine/risen.ts`): made only once any character has reached level 55 (`canMake`, `roster.ts`), and starts there, with every ability and
+rank of that level trained, greens of it in every slot, a two-handed sword, 5 gold and every talent point to spend. They wake at **the Waking Barrow** in Deadwinds Pass
+(a landmark of our own, beside Morgan's Plot) and have three quests of their own, one after another, told by the hill, each paid out there with an item at their feet:
+**Back to Sleep** (30 of the restless dead), **Grave Robbers** (9 stolen grave goods from the ogres) and the **Deadwind Twinmage**. Then a visit to their trainer at the
+**Hollow Barrow**, a burial mound in the city's north-east corner, and after that the board, as everybody. Played by a bot: about four minutes, to level 58.
+
 He works as the Warrior does move for move (`TWIN`), with four things of his own (`IDENTITY`, `RESOURCES`):
 
 - **Dread**, his bar, comes only from fighting and his builders, as Rage does, 10% faster, and keeps.
-- **Sickness:** his auto attacks and next-blow moves land 8% harder for each damage over time of his on whom they strike.
+- **Sickness:** his auto attacks and next-blow moves land 13% harder for each damage over time of his on whom they strike.
 - **His thrall**, a ghoul, fights beside him from level 10.
 - Up close, from level 10, he takes 25% less.
 

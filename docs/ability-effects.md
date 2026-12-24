@@ -188,3 +188,25 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 | Wild Charge | gold claw marks and dust | none found: from its icon and how it is described |
 | Savage Roar | orange waves, orange arcs round the Druid till the last blow | Savage Roar TCG.jpg |
 | Berserk | claw marks in every direction, again and again | Berserk Elemental Reforged.png |
+
+## Dread Knight
+
+Our own class: no pictures to match.
+
+| Ability | Ours |
+|---|---|
+| Grave Grip | a pale green rope of light from the hand, a whirl where it takes hold, dust where the enemy stood |
+| Rime Strike | an ice-blue cut and frost |
+| Marrow Cleave | a wide bone-white sweep |
+| Blight Strike | a sickly green cut; green drips while it lasts |
+| Grave Chill | a ring of frost and ice crystals |
+| Grim Answer | a pale violet cut |
+| Reaping Blow | a heavy dark red cut |
+| Throttle | a flash; the spell's circle cracks |
+| Grave Hunger | a red cut, red motes drawn back |
+| Defiled Ground | fouled green ground with skulls rising |
+| Bone Ward | a bone-white bubble and rings till broken |
+| Hoarblast | a burst of ice on the target |
+| Runebreaker | an ice-blue cut and a rune ring |
+| Plague Bolt | a green whirl, green drips after |
+| Barrow Legion | stones and shades thrown up round them, bone-white rings |
