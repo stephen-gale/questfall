@@ -69,6 +69,8 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - **Dungeon scenery** (Steve 2026-12-23): each dungeon has its own walls, floors, furniture and set pieces, `dg_<code>_*`: modelled in `scripts/blender/dg_*.py`
   (`dungeonkit.py <out> [prefix ...]`), made into the game's by `node scripts/dungeons.mjs <out> [prefix]` (one mesh a piece, what glows marked in its corners' alpha), and set out room by room by `DRESS` in
   `src/engine/dungeons.ts` (Outland's in `dungeonsOutland.ts`, Northrend's in `dungeonsNorthrend.ts`, the old world's raids' in `dungeonsRaids.ts`; a continent's own raids sit with its dungeons). A hall without a `DRESS` row falls back to `HALL_DRESS` (`world.ts`). Set pieces' places are in `scripts/wow-maps/dungeons.txt` (`remark.py` puts them in `data.ts`).
+- **Raid bosses' rooms** (Steve 2026-12-24): each from a picture of the real one, never made up: the census `docs/boss-rooms.md`, the floors
+  `scripts/blender/dg_lairs.py`, what stands round them `LAIRS` in `src/engine/lairs.ts`. A new raid's bosses need their rows in all three.
 - **Names are as close as possible to WoW's** (Steve 2026-12-23: "A small spelling or word change if needed"; this replaces the old rule
   against near-miss spellings): one fixed name a zone, and the same for its settlement and places (`BIOME_LABEL` and `SETTLEMENT_NAME` in
   `src/engine/names.ts`, places in `scripts/wow-maps/`).

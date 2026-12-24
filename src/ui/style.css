@@ -51,6 +51,7 @@ button { font-family: var(--body); }
 #quests .zhead { display: flex; justify-content: flex-end; align-items: center; gap: 7px; min-height: 44px; margin: -10px 0 -10px; padding: 0 8px; border: 0; background: none; cursor: pointer; }
 #quests .zhead b { min-width: 0; font: 12px var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #d8d0c0; text-shadow: var(--outline), 0 0 6px #000; }
 #quests .qzone.folded .zq { display: none; }
+#quests .qzone.folded:last-child .zhead { margin-bottom: 0; } /* (its tap target within the list: past its end, the list would scroll with nothing cut) */
 #quests .zq { display: grid; gap: 4px; }
 /* Too many to fit above the buttons: the list scrolls, fading out where it's cut. */
 #qlist { display: grid; gap: 8px; padding-top: 4px; max-height: calc(100dvh - env(safe-area-inset-top) - 120px - 36px - 330px); /* (main.ts qFit: down to the buttons under it) */ overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
@@ -1465,6 +1466,8 @@ body.bigonly #ghost span { font-size: 17px; }
    same words on parchment at the Meeting Stone. */
 #overlay button.loreplace { min-width: 0; width: 100%; min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 5px 12px 5px 6px; text-align: left; background: #0f0d10; border: 1px solid #2e2830; box-shadow: none; }
 .loreplace b { flex: 1; font: 400 16px var(--title); color: var(--text); } .loreplace span { font: 400 14px var(--body); color: var(--muted); }
+#overlay .loreplace.shut { opacity: 1; cursor: default; } .loreplace.shut .zi { filter: grayscale(1) brightness(.55); } .loreplace.shut b { color: var(--muted); } .loreplace small { display: block; font: 400 13px var(--body); }
+i.lock { flex: none; width: 24px; height: 24px; background: url('./img/lock.svg') center / contain no-repeat; opacity: .8; } .loreshut { display: grid; justify-items: center; gap: 8px; margin: 24px 0; font: 400 16px var(--body); } .loreshut .lock { width: 44px; height: 44px; }
 #overlay .zi { flex: none; width: 40px; height: 40px; border-radius: 5px; overflow: hidden; border: 1px solid #6b5434; background: #0c0a08; } #overlay .zi img { width: 100%; height: 100%; display: block; }
 .lorepage { width: min(353px, 100%); display: grid; justify-items: center; } #overlay .lorepage > .zi { width: 96px; height: 96px; border-radius: 8px; }
 .lore, .loreboss p { font: 400 16px/1.45 var(--body); text-align: left; }

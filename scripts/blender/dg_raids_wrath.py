@@ -33,7 +33,7 @@ reg('osa',
     rock_a=lambda k: (k.heap(OB, 2.4, 3.6), spire(k, 0.5, 0.4, 4.6, 1.1, OB), spire(k, -1.1, 0.2, 3.4, 0.9, OBD)), rock_b=lambda k: (k.heap(OBL, 2.3, 2.9, 6), seam(k, [(0.9, -1.9, 0.1), (0.4, -1.95, 1.0), (0.9, -1.6, 1.9), (0.6, -1.0, 2.6)], 0.17)), rock_c=lambda k: (k.heap(OBD, 2.4, 3.2), spire(k, -0.4, 0.2, 4.0, 1.2, OB)),
     floor=lambda k: k.floor('plain', F('#4c3c36', 0.35)), floor2=lambda k: (k.floor('plain', F('#4c3c36', 0.35)), crk(k, 0.04, 1.8, 4, 0.13)),
     torch=lambda k: (k.cyl(0.6, 0.35, 0.7, n=7, paint=OBD, jitter=0.12), k.flame(0, 0, 0.6, 0.38, LAV, LAVL), k.lamp(0, 0, 6, '#ff7830')),
-    stalag=lambda k: (spire(k, 0, 0, 2.4, 0.6, OB), spire(k, 0.8, 0.25, 1.3, 0.4, OBL, 8)), cracks=lambda k: crk(k, 0.05, 1.8, 5), eggs=lambda k: (tegg(k, 0, 0, 1.3), tegg(k, 0.8, 0.3, 0.95, 10, 60), tegg(k, -0.7, 0.35, 0.85, 12, 210)),
+    stalag=lambda k: (spire(k, 0, 0, 2.4, 0.6, OB), spire(k, 0.8, 0.25, 1.3, 0.4, OBL, 8)), cracks=lambda k: k.fissure(1.8, LAVA), eggs=lambda k: (tegg(k, 0, 0, 1.3), tegg(k, 0.8, 0.3, 0.95, 10, 60), tegg(k, -0.7, 0.35, 0.85, 12, 210)),
     slab=lambda k: (k.cyl(1.5, 1.3, 0.35, n=9, paint=OBL, jitter=0.12), k.rock(0.5, (0.7, 0.4, 0.3), paint=OBD)), vent=lambda k: ([k.rock(0.5, (x, y, 0), paint=OBD) for x, y, _ in around(6, 0.75)], k.disc(0.7, (0, 0, 0.18), n=10, paint=LAV), k.disc(0.35, (0, 0, 0.2), n=8, paint=LAVL), k.lamp(0, 0, 4, '#ff6a20')))
 @model
 def osa_arrival(k):   # where you come in: a ring of blue light on the rock between two fangs
@@ -69,10 +69,9 @@ reg('eye', wall_a=erail, wall_b=lambda k: (erail(k), prong(k, 0, 0.1, 5.4)), wal
     shard=lambda k: (k.cluster(0, 0, 0.95, BLU, 5, VIO), k.lamp(0, 0, 4, '#80a0ff')), plinth=lambda k: (k.cyl(0.8, 0.65, 0.4, n=8, paint=EID), k.cyl(0.42, 0.36, 1.1, (0, 0, 0.4), n=8, paint=EI), k.ball(0.38, (0, 0, 2.1), paint=BLU, sub=2), ring(k, 0.6, 2.1, 0.06, EB, n=16)), glyph=lambda k: (k.disc(1.3, (0, 0, 0.03), n=18, paint=EID), ring(k, 1.15, 0.05, 0.07, BLU, n=22), ring(k, 0.45, 0.05, 0.05, BLU, n=14), [k.disc(0.13, (x, y, 0.06), n=6, paint=BLUL) for x, y, _ in around(5, 0.8)]),
     fang=lambda k: (k.box((0.9, 0.9, 0.5), paint=EID), horn(k, [(0, 0, 0.4), (0, 0.5, 1.4), (0, 0.1, 2.6), (0, -0.4, 3.0)], 0.32, EI, 5)), mist=lambda k: (k.ball(0.4, (0, 0, 1.0), paint=VIOL, sub=2), ring(k, 0.75, 1.0, 0.06, VIO, n=16), k.lamp(0, 0, 4, '#c090ff')))
 @model
-def eye_dial(k):   # the platform's own floor: a ring of blue, and in it the four-petalled dial Malygos circles
-    k.cyl(6.0, 6.3, 0.25, n=36, paint=EBD); k.disc(5.6, (0, 0, 0.27), n=34, paint=EB); ring(k, 5.1, 0.28, 0.3, G('#5a90d8', 0.35), n=40); ring(k, 3.1, 0.29, 0.14, G('#5a90d8', 0.35), n=32)
-    for i in range(4): m = k.mark(); k.tube([(2.95, 0, 0.29), (1.5, 0.55, 0.29), (0.55, 1.5, 0.29), (0, 2.95, 0.29)], 0.1, EBD, n=3); k.tube([(0, 0, 0.3), (0, 2.9, 0.3)], 0.06, EBD, n=3); k.group(m, (0, 0, 0), (0, 0, i * 90))
-    k.lamp(0, 0, 12, '#90b8ff')
+def eye_dial(k):   # the way back out: an arch of dark iron with the blue light turning in it, up three steps (the platform's floor: dg_lairs.py)
+    k.dais(5.6, 4.0, 0.75, 0, 0.6, EBD, 3); k.arch(0, 0.9, 3.4, 4.6, EBD, EB, t=0.75, n=9, z=0.75); k.cyl(1.5, 1.5, 0.14, (0, 1.0, 3.0), rot=(90, 0, 0), n=24, paint=G('#5a90d8', 0.45)); [k.tube([(math.cos(a + t * 0.5) * (1.4 - t * 0.3), 0.8, 3.0 + math.sin(a + t * 0.5) * (1.4 - t * 0.3)) for t in range(5)], [0.05, 0.12, 0.12, 0.08, 0.02], G('#a8d0ff', 0.6), n=3) for a in (i * 1.2566 for i in range(5))]
+    [k.crystal(s * 3.4, -0.4, 1.8, 0.35, G('#5a90d8', 0.45)) for s in (-1, 1)]; k.lamp(0, -0.6, 10, '#90b8ff')
 @model
 def eye_crown(k):   # the platform's rim: a drum of dark iron cut with runes, six prongs curling in over it
     [k.cyl(r, r2, h, (0, 0, z), n=24, paint=p) for r, r2, h, z, p in ((3.8, 3.4, 0.9, 0, EID), (3.4, 3.4, 0.7, 0.9, EI), (3.5, 3.9, 0.35, 1.6, EID))]; k.disc(3.2, (0, 0, 1.96), n=22, paint=EB); ring(k, 2.5, 1.98, 0.14, BLU, n=26); [at(k, x, y, d + 90, lambda: rune(k, 0, -0.06, 1.24, 0.8, i)) for i, (x, y, d) in enumerate(around(14, 3.46))]

@@ -366,6 +366,11 @@ class DKit(Kit):
             elif kind == 'diamond': sheet(1.5, 1.5, 0, 0, 0.012, q, 45); sheet(1.0, 1.0, 0, 0, 0.018, p, 45); sheet(0.5, 0.5, 0, 0, 0.022, q, 45)
             elif kind == 'runner': sheet(2.5, 4, 0, 0, 0.012, q); [sheet(0.14, 4, s * 1.05, 0, 0.018, w) for s in (-1, 1)]  # (a carpet or an inlay up the middle, `w` its edging's paint)
             elif kind == 'round': self.cyl(1.5, 1.5, 0.012, n=20, paint=q); self.cyl(1.2, 1.2, 0.018, n=20, paint=p); self.cyl(0.5, 0.5, 0.022, n=12, paint=q)
+    def fissure(self, R, p, w=0.15, z=0.04, x=0, y=0):
+        """One crooked crack in the ground with a fork or two, `R` to either end (a star of them reads as a starfish)."""
+        ys = [self.u(-0.22, 0.22) * R for _ in range(7)]; pts = [(x + (-1 + i / 3) * R, y + ys[i], z) for i in range(7)]
+        self.tube(pts, [w * q for q in (0.1, 0.6, 1, 0.85, 1, 0.55, 0.08)], p, n=4, flat=(1, 0.3))
+        for i, s in ((2, 1), (4, -1)): a = pts[i]; self.tube([a, (a[0] + 0.2 * R, a[1] + s * 0.28 * R, z), (a[0] + 0.55 * R, a[1] + s * 0.42 * R, z)], [w * 0.7, w * 0.5, 0.02], p, n=4, flat=(1, 0.3))
     def heap(self, p, r=2.3, h=2.6, n=5, moss=None):
         """Rock enough to fill a cell and stand over it."""
         self.rock(r, (0, 0, 0), paint=p, scale=(1.05, 1.0, h / r * 0.75), rough=0.45, sink=0.1, sub=2)

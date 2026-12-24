@@ -5,6 +5,7 @@ from dungeonkit import *
 # ==== Ragefire Cavern: black basalt split by lava, and the Searing Blade's altars in it ====
 BAS = P('#2e2624', top='#54443c', blotch=0.45, var='#3c2018', freq=0.8); BAS_D = P('#1e1816', top='#3a2e2a', blotch=0.4); ORC = P('#5a3a24', top='#7a5434', var='#3e2618'); HIDE = P('#6a4a30', top='#927050', blotch=0.4, freq=2, soft=True)
 def cracks(k, r0, r1, n, z=0.0):
+    if r0 < 0.3: k.fissure(r1, LAVA, z=z + 0.04); return
     for i in range(n):
         a = i / n * 6.28 + k.u(-0.2, 0.2); q = [(math.cos(a + k.u(-0.12, 0.12)) * d, math.sin(a + k.u(-0.12, 0.12)) * d, z + 0.04) for d in (r0, (r0 * 2 + r1) / 3, (r0 + r1 * 2) / 3, r1)]; k.tube(q, [0.16, 0.13, 0.1, 0.02], LAVA, n=4, flat=(1, 0.3))
 @model
