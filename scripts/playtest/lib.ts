@@ -8,6 +8,7 @@ import { popsOf } from '../../src/ui/classes';
 import { CELL, standable, zone, zoneSeed, type ZoneKind } from '../../src/engine/world';
 import { GUARDIANS } from '../../src/engine/guardians';
 import { route, along, detour, townWay } from '../../src/engine/nav';
+import { seedFor } from '../../src/engine/sides';
 import type { State, GameEvent, Vec } from '../../src/engine/types';
 
 const gears: any = {};
@@ -25,8 +26,10 @@ export function tal(cls: ClassId, level: number) { const t: any = {}; let pts = 
   return t; }
 export const STYLES: Record<string, string[]> = { knight: ['shield', 'two', 'dual'], rogue: ['shield', 'dual'], paladin: ['shield', 'two'], druid: ['shield', 'two'] };
 export function styleFor(cls: ClassId, level: number, k: number) { const l = (STYLES[cls] ?? ['shield']).filter(s => s === 'shield' || (cls === 'druid' ? level >= 20 : s === 'two' ? level >= 20 : level >= (cls === 'rogue' ? 20 : 30))); return l[k % l.length]; }
+/** Whose side they play: SIDE=horde for a Blood Pact character, from Orgrimar. */
+export const SIDE = process.env.SIDE === 'horde' ? 'horde' as const : 'alliance' as const;
 export function character(cls: ClassId, level: number, style: string, seed: number, at: ZoneKind = 'town', how = 'green') {
-  const s = newGame(seed, zoneSeed(7, at), { level, xp: 0, cls, bounty: true, opened: true, talents: tal(cls, level), kit: gear(cls, level, style, how), ...(cls === 'archer' && level >= 10 ? { pet: 'wolf' } : {}) } as any);
+  const s = newGame(seed, zoneSeed(seedFor(7, SIDE), at), { level, xp: 0, cls, bounty: true, opened: true, talents: tal(cls, level), kit: gear(cls, level, style, how), ...(cls === 'archer' && level >= 10 ? { pet: 'wolf' } : {}) } as any);
   s.opened = true; setStyle(s, style as any); s.player.hp = s.player.maxHp = mods(s).maxHp; s.player.rage = 0; return s;
 }
 /** What a player coming to a step of the road (rifts.ts) would wear: the set the places before leave, by its place in EPIC.budget; blues while levelling, and Tier 0.5 as it's found. */

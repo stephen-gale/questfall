@@ -2,7 +2,7 @@
 // chests, but he lands at the Blood Pact's own town there, where WoW's Horde has it (Hammerfell, Tarrens Mill, Grom'gol...),
 // and the Commonwealth's town is one more place on the map, as his is to them. The ten zones whose town was the Horde's
 // already (Razor Hills, the Crossroad...) are the same for both, and so are the neutral towns, but for whose beast flies you
-// (`HORDE_FLIERS`, peoples.ts). In the Commonwealth's own country, where WoW's Horde has no town, he has a scouts' camp and no quests.
+// (`PACT_FLIERS`, peoples.ts). In the Commonwealth's own country, where WoW's Horde has no town, he has a scouts' camp and no quests.
 import type { MarkKind } from '../landmarks';
 import type { Faction } from '../sides';
 import { SETTLEMENT } from '../town';

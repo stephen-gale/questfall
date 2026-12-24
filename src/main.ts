@@ -2425,7 +2425,7 @@ async function start() {
       return `<button class="racepick alt ${f}${ok ? '' : ' no'}${r === now ? ' now' : ''}" data-race="${r}"${ok ? '' : ' disabled'}><b>${RACE_NAMES[r]}</b><small>${ok ? RACE_BLURB[r] : `Can't be a ${CLASS_NAMES[cls]}`}</small></button>`;
     };
     const side = (f: Faction) => `<div class="side ${f}"><h2>${gameIcon(`faction_${f}`)}${FACTIONS[f].name}</h2>${FACTIONS[f].races.map(tile).join('')}</div>`;
-    // (while the Horde is out of the game, no sides at all: the open races, two to a row, no emblems; Steve 2026-12-16)
+    // (a column a side; with `HORDE_OPEN` off no sides at all: the open races, two to a row)
     show(`<h1>Choose a race</h1>${HORDE_OPEN ? `<div class="races">${side('alliance')}${side('horde')}</div>` : `<div class="races one">${FACTIONS.alliance.races.map(tile).join('')}</div>`}<button id="back">Back</button>`, true);
     $('back').addEventListener('click', () => pick ? title(true) : classScreen());
     for (const el of overlay.querySelectorAll<HTMLButtonElement>('.racepick:not(.no)')) el.addEventListener('click', () => pick ? pick(el.dataset.race as RaceId) : nameScreen(cls, el.dataset.race as RaceId));

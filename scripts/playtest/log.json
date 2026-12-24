@@ -151,7 +151,7 @@
       "borean": {"print":"b8ae07b9e7","day":"2026-12-23","commit":"6056995","runs":9},
       "canyons": {"print":"d2ef5b100f","day":"2026-12-23","commit":"6056995","runs":9},
       "cave": {"print":"605f249ab3","day":"2026-12-23","commit":"6056995","runs":9},
-      "cove": {"print":"3c1ecc4882","day":"2026-12-23","commit":"6056995","runs":9},
+      "cove": {"print":"e17a3ca535","day":"2026-12-24","commit":"f8c7f9ed","runs":3},
       "crater": {"print":"7671f8b5bd","day":"2026-12-23","commit":"6056995","runs":9},
       "crypt": {"print":"c0a6b123cf","day":"2026-12-23","commit":"6056995","runs":9},
       "crystalsong": {"print":"c5c00d9b83","day":"2026-12-23","commit":"6056995","runs":9},
@@ -180,8 +180,8 @@
       "hallsofreflection": {"print":"49e22716de","day":"2026-12-24","commit":"d81cfa1c","runs":3},
       "hallsofstone": {"print":"71ac7c6fa8","day":"2026-12-24","commit":"d81cfa1c","runs":3},
       "haunted": {"print":"b56e6e4d61","day":"2026-12-23","commit":"6056995","runs":9},
-      "hellfire": {"print":"e2ac74ad72","day":"2026-12-23","commit":"07fb461","runs":9},
-      "hillsbrad": {"print":"6a3bc5b810","day":"2026-12-23","commit":"6056995","runs":9},
+      "hellfire": {"print":"4947c5de70","day":"2026-12-24","commit":"f8c7f9ed","runs":3},
+      "hillsbrad": {"print":"6d6e68770b","day":"2026-12-24","commit":"f8c7f9ed","runs":3},
       "hinterlands": {"print":"519a953a67","day":"2026-12-23","commit":"6056995","runs":9},
       "howlingfjord": {"print":"063d64f982","day":"2026-12-23","commit":"6056995","runs":9},
       "hyjalsummit": {"print":"fef8c28f95","day":"2026-12-24","commit":"c0009a54","runs":5},
@@ -455,5 +455,5 @@
       "warlock": {"print":"98915dc685","day":"2026-12-24","commit":"886af3b4","runs":1}
     }
   },
-  "shared": {"play":{"print":"c80dec5a62","day":"2026-12-24","commit":"fd7e6a1e"},"screen":{"print":"cc5ad72736","day":"2026-12-24","commit":"171c1559"}}
+  "shared": {"play":{"print":"01128c4d87","day":"2026-12-24","commit":"f8c7f9ed"},"screen":{"print":"cc5ad72736","day":"2026-12-24","commit":"171c1559"}}
 }

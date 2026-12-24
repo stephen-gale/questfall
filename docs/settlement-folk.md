@@ -91,3 +91,9 @@ rounder, as everyone in the game is, and wear our own medieval clothes, not WoW'
 
 Not used, though found: the pictures for Goblin (an icon), Vereesa Windrunner (a film still), High elf (a mounted archmage),
 Elementalist Sharvak (no draenei).
+
+## The Blood Pact's towns
+
+Who a Blood Pact character finds in the 34 towns that are its own (`PACT_PEOPLES`): the race WoW's town is known for. Deathless at Tarrens Mill, the
+Bulwark, Vengeance Landings and in Duskwood; trolls at Revantusk and Zabra'jinn; oxkin and trolls at Shadowprey; orcs, with a few of their allies,
+everywhere else. These are from WoW's pictures and town pages, not counted from spawns as the table above is.
