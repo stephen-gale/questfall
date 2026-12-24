@@ -70,7 +70,7 @@ def throneservant():
 
 @form
 def cultzealot():
-    m = plated('Cultzealot', leg=3.0, sh=0.36, arm=1.5, w=1.05, ak=0.95, lk=0.92, hk=1.15, fk=1.15, wide=1.35, waist=0.98, hump=0.25); tg, HP, SP, CH, HD = unpack(m); casque(m, 1.12, PLATE, (0.1, 0.03), 0.0); hp = m.hp
+    m = Hero(KK, OUT, 'Cultzealot', 'knight', 'human'); tg, HP, SP, CH, HD = unpack(m); casque(m, 1.12, PLATE, (0.1, 0.03), 0.0); hp = m.hp
     [m.ball(hp(0.055 * s, -0.175, 0.01), (0.03, 0.012, 0.013), EYE, 'head', rot((0, 1, 0), -0.3 * s), 1) for s in (1, -1)]; ring(m.bits, hp(0, 0.01, 0.1), V((0, 0, 1)), 0.2, 0.07, 0.03, TRIM, 'head', sides=16)
     # the crown: a jewel set upright in a cradle of two blades, a pair curling out and up beside it, horns forward from the cheek
     m.bits.add([hp(x, y, z) for x, y, z in ((0, -0.2, 0.13), (0.055, -0.17, 0.27), (0, -0.23, 0.27), (-0.055, -0.17, 0.27), (0, -0.12, 0.27), (0, -0.17, 0.5))], [(0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 1), (5, 2, 1), (5, 3, 2), (5, 4, 3), (5, 1, 4)], GEM, [0.2, 0.6, 1, 0.5, 0.4, 1], 'head')
@@ -90,7 +90,7 @@ def cultzealot():
 
 @form
 def cultadherent():
-    m = robed('Cultadherent', leg=2.7, sh=0.25, arm=1.36, w=0.8, ak=0.68, hk=0.85, waist=0.78); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.06, brow=0.6, jaw=0.9, eye=(0.022, 0.009, 0.012)); hp = m.hp
+    m = Hero(KK, OUT, 'Cultadherent', 'mage', 'human', dye=dict(hair=(rgb(12, 12, 16), rgb(84, 84, 98)), skin=(rgb(74, 96, 92), rgb(200, 220, 206)))); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.06, brow=0.6, jaw=0.9, eye=(0.022, 0.009, 0.012)); hp = m.hp
     lathe(m, hp(0, 0.06, -0.2), (0, 0.03, 1), [(0, 0.2), (0.1, 0.19), (0.26, 0.185), (0.38, 0.13), (0.46, 0.0)], CLOTH, 'head', 14); [tube(m, [hp(0.13 * s, -0.08, -0.2), hp(0.145 * s, -0.12, 0.02), hp(0.09 * s, -0.13, 0.18), hp(0.0, -0.12, 0.25)], 0.042, CLOTH, 'head', n=11, sides=7) for s in (1, -1)]
     m.ball(HD + V((0, 0.0, -0.04)), (0.26, 0.24, 0.14), CLOTH, 'chest', g=0.4); N.girdle(m.bits, m.btree, CH.z - 0.04, 0.0, 0.34, 0.03, CLOTH, 'chest', far=0.5); f = m.front(0, CH.z - 0.05) or CH; jewel(m, f + V((0, -0.06, 0.1)), 0.7, 'chest', TRIM)
     for s, x in SIDES: m.shell(s, x, (0.02, 0, 0.03), (0.18, 0.2, 0.11), CLOTH, 0.4); m.cuff(f'upperarm.{x}', 0.1, 1.0, 0.03, 0.05, CLOTH, th=0.03); m.cuff(f'lowerarm.{x}', 0.0, 0.92, 0.04, 0.16, CLOTH, th=0.03, sides=13); rings(m, f'lowerarm.{x}', (0.88,), 0.15, 0.04, 0.03, TRIM, 13)
@@ -105,7 +105,7 @@ def cultadherent():
 
 @form
 def plaguegnome():
-    m = Man(KK, OUT, 'Plaguegnome', leg=1.2, sh=0.3, arm=1.12, w=0.88, ak=0.8, lk=1.05, hk=1.15, fk=1.25, toes=0, fingers=3, wide=1.3, spine=0.9, waist=1.05, belly=0.6, bend={'chest': 8, 'head': -8}); tg, HP, SP, CH, HD = unpack(m)
+    m = Hero(KK, OUT, 'Plaguegnome', 'knight', 'gnome', dye=dict(hair=(rgb(130, 160, 186), rgb(255, 255, 255)), skin=(rgb(96, 116, 96), rgb(226, 240, 214))), bald=True, keep=(HAIR,)); tg, HP, SP, CH, HD = unpack(m)
     visage(m, 1.75, at=(0, -0.07, 0.26), brow=0.4, jaw=0.9, eye=(0.001, 0.001, 0.001)); hp = m.hp
     # the mask, down over nose and chin, a filter each side; the goggles, each as big as his fist
     m.ball(hp(0, -0.1, -0.07), (0.17, 0.15, 0.17), LEATHER, 'head', g=0.6); lathe(m, hp(0, -0.2, -0.1), (0, -1, -0.35), [(0, 0.12), (0.06, 0.1), (0.1, 0.1), (0.12, 0.06)], METAL, 'head', 12)

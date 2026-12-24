@@ -80,7 +80,7 @@ class Hero(O.Man):
     def pixels(m): w, h = m.img.size; return np.array(m.img.pixels[:], np.float32).reshape(h, w, 4)
     def cell(m, name): p = m.pixels()[m.rect(name)][..., :3].reshape(-1, 3); q = p[np.argsort(p.sum(1))]; n = len(q); return q[: n // 6].mean(0), q[n // 3: 2 * n // 3].mean(0), q[-n // 6:].mean(0)
     def dye(m, D):
-        px = m.pixels(); own = m.race in ('orc', 'troll', 'tauren'); D = {q: v for k, v in D.items() for q in (('skin', 'own', 'ear') + (('nose',) if m.race == 'troll' else ()) if k == 'skin' and own else ('hair', 'beard', 'braid') if k == 'hair' and m.race == 'dwarf' else ('skin', 'ear') if k == 'skin' and m.race in ('nightelf', 'gnome', 'draenei', 'bloodelf') else (k,))}
+        px = m.pixels(); own = m.race in ('orc', 'troll', 'tauren'); D = {q: v for k, v in D.items() for q in (('skin', 'own', 'ear') + (('nose',) if m.race == 'troll' else ()) if k == 'skin' and own else ('hair', 'beard', 'braid') if k == 'hair' and m.race in ('dwarf', 'gnome') else ('skin', 'ear') if k == 'skin' and m.race in ('nightelf', 'gnome', 'draenei', 'bloodelf') else (k,))}
         for k, (d, l) in D.items():
             s = px[m.rect(k)]; t = s[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32); t = ((t - t.min()) / max(1e-4, t.max() - t.min()))[..., None]; s[..., :3] = K.mix(d, l, t)
         if D: im = bpy.data.images.new('dyed', *m.img.size); im.pixels = px.ravel(); im.update(); im.pack(); m.img = im

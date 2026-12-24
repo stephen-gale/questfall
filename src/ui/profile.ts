@@ -1,4 +1,4 @@
-import { ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, MONEY, TWIN, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
+import { PROFESSIONS, ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, MONEY, TWIN, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up), and the difficulty picked.
 import { QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, setOf, setTier, epicItem, pieceKey, sharedOut, matching, SETS, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from '../engine/loot';
@@ -9,11 +9,12 @@ import type { RaceId } from './races';
 import type { Loadouts } from './loadout';
 import { COMPANION_WAS, type CompanionId } from '../engine/companions';
 import { companionPool, mountPool } from './sharedPool';
+import { asWorks, bagMore, type Works } from '../engine/professions';
 import { FIRST_MOUNT, classMount, isMount, ridingLevel, ridingPrice, mountDef, mountNow, mountPrice, type MountId } from '../engine/mounts';
 
 const KEY = 'laststand-character';
 /** How many items the inventory holds: BAG.base and every bag bought from a merchant (BAG.bags, in order). */
-export const bagSize = (p: Profile) => BAG.base + BAG.bags.slice(0, p.bags ?? 0).reduce((t, b) => t + b.slots, 0);
+export const bagSize = (p: Profile) => BAG.base + BAG.bags.slice(0, p.bags ?? 0).reduce((t, b) => t + b.slots, 0) + bagMore(p.works);
 /** The next bag a merchant has for you, if any. */
 export const nextBag = (p: Profile) => BAG.bags[p.bags ?? 0];
 /** The abilities this character's level allows that are still to be trained (MONEY.train), lowest first. */
@@ -69,7 +70,7 @@ export interface Profile {
   fresh?: number[]; // items put on by themselves (into an empty slot) since the Character screen was last open: a dot on each, and on the portrait
   style?: Style; // the fighting style last used (a run starts in it if its weapons are still worn)
   name?: string; // the character's name (chosen when made; editable by the cog on the character select)
-  title?: string; // the title worn after the name: the faction it's from (reputation.ts), shown only while Exalted with it
+  title?: string; // the title worn: its achievement's id (titles.ts)
   recent?: Recent; // the zones flown to and quests taken lately, most recent first (quest offers lean away from them)
   pet?: PetFamily | null; // the Hunter's tamed beast (from level 10; tamed at the stable master by the archery range)
   looks?: string[]; // transmog: the class sets' armour looks collected (`slot:tN`, lookKey), kept for good even once the item's sold
@@ -94,6 +95,7 @@ export interface Profile {
   swiftRides?: boolean; // Journeyman Riding bought: swift mounts may be
   mounts?: MountId[]; // the mounts it bought, and those any character found (src/engine/mounts.ts, sharedPool.ts)
   mount?: MountId; // the one ridden
+  works?: Works; // what professions have made for it (none while they're off: PROFESSIONS)
 }
 
 /** The longest a name may be. */
@@ -165,6 +167,7 @@ export function parseProfile(json: string | null): Profile {
     p.worn = out;
     p.bag = [...p.bag.map(v => upgradeItem(v as unknown as Record<string, unknown>)).filter((x): x is Item => !!x), ...off].reduce<Item[]>((bag, it) => { if (!stackUp(bag, it)) bag.push(it); return bag; }, []); // (greys from before stacks: stacked)
     if (p.looks?.some(k => !/:t\d+$/.test(k))) { p.looks = p.looks.filter(k => /:t\d+$/.test(k)); delete p.mog; } // (from when any armour's look could be worn: a class of gear's, not a set's)
+    if (p.works) p.works = asWorks(p.works, p.cls);
     if (!stored.slots8) withWrists(p);
     for (const it of [...Object.values(p.worn), ...p.bag]) if (it) learnLook(p, it);
     return p;
@@ -200,7 +203,7 @@ export const wornNews = (p: Profile) => !!p.fresh?.some(id => Object.values(p.wo
 export const worn = (p: Profile) => GEAR_SLOTS.map(s => p.worn[s]).filter((x): x is Item => !!x);
 
 /** What the character takes into a run. */
-export const buildOf = (p: Profile): Build => ({ bounty: true, cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level, p.skills ?? []), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: mounted(p), mount: p.mount, pets: [...(p.pets ?? [])], mounts: [...(p.mounts ?? [])], skills: [...(p.skills ?? [])], looks: [...(p.looks ?? [])], have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight') }); // (newGame keeps it to the abilities you can use)
+export const buildOf = (p: Profile): Build => ({ bounty: true, cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level, p.skills ?? []), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: mounted(p), mount: p.mount, pets: [...(p.pets ?? [])], mounts: [...(p.mounts ?? [])], skills: [...(p.skills ?? [])], looks: [...(p.looks ?? [])], have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight'), ...(PROFESSIONS.on && p.works ? { works: structuredClone(p.works) } : {}) }); // (newGame keeps it to the abilities you can use)
 
 /** A grey put on a stack of the same with room for it (BAG.stack); false if there's none. */
 function stackUp(bag: Item[], it: Item): boolean {

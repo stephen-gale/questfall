@@ -103,7 +103,7 @@ def greatbeard(m, L, wide, n=9):      # laid out in a fan over the breast, plait
 
 @form
 def ironguard():
-    m = Hero(KK, OUT, 'Ironguard', 'knight', 'dwarf', dye=dict(skin=(rgb(44, 40, 42), rgb(164, 158, 160)), hair=(rgb(110, 34, 6), rgb(240, 124, 44)))); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.3, at=(0, -0.09, 0.16), brow=0.9, jaw=1.1, eye=(0.024, 0.012, 0.014)); hp = m.hp
+    m = Hero(KK, OUT, 'Ironguard', 'knight', 'dwarf', dye=dict(skin=(rgb(44, 40, 42), rgb(164, 158, 160)), hair=(rgb(110, 34, 6), rgb(240, 124, 44))), tuck=0.84); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.3, at=(0, -0.09, 0.16), brow=0.9, jaw=1.1, eye=(0.024, 0.012, 0.014)); hp = m.hp
     ax = V((0, 0.05, 1)).normalized(); lathe(m, hp(0, 0.01, 0.045), ax, [(0, 0.2), (0.05, 0.208), (0.1, 0.205), (0.2, 0.18), (0.29, 0.125), (0.34, 0.06), (0.355, 0.0)], METAL, 'head', 20); ring(m.bits, hp(0, 0.01, 0.055), ax, 0.2, 0.06, 0.018, METAL, 'head', sides=20); slab(m, [(hp(0, 0, 0).x + a, hp(0, 0, 0).z + c) for a, c in ((-0.035, 0.09), (0.035, 0.09), (0.022, -0.05), (-0.022, -0.05))], hp(0, -0.215, 0).y, hp(0, -0.17, 0).y, METAL, 'head', 0.8)
     for s in (1, -1): N.panel(m.bits, [hp(0.12 * s, -0.085, 0.06), hp(0.12 * s, -0.095, -0.03), hp(0.1 * s, -0.105, -0.12)], 0.13, 0.03, METAL, 'head', taper=0.4)
     greatbeard(m, 0.66, 0.55, 9); [[m.ball(hp(0.19 * s, -0.05 - 0.01 * i, -0.12 - 0.06 * i), (0.045, 0.045, 0.045), HAIR, 'chest', g=0.6, seg=8, rings=6) for i in range(6)] for s in (1, -1)]
@@ -142,7 +142,7 @@ def shoes3(m, pid):
 
 @form
 def gnome():
-    m = Hero(KK, OUT, 'Gnome', 'knight', 'gnome', dye=dict(skin=(rgb(30, 78, 10), rgb(168, 218, 104))), bald=True, keep=(HAIR,)); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.7, at=(0, -0.06, 0.28), brow=0.7, jaw=1.1, eye=(0.022, 0.01, 0.015)); hp = m.hp; bigears(m); [m.ball(hp(0, -0.09 + 0.05 * i, 0.185 + 0.022 * i - 0.008 * i * i), (0.036, 0.045, 0.03), HAIR, 'head', g=0.3) for i in range(6)]; brows(m, HAIR, 0.05); [tg(hp(0.012 * j, -0.13, -0.17), (0.1 * j, -0.2, -1), 0.13, 0.04, HEAD, rings=4) for j in (-1, 0, 1)]
+    m = Hero(KK, OUT, 'Gnome', 'knight', 'gnome', dye=dict(skin=(rgb(30, 78, 10), rgb(168, 218, 104)), hair=(rgb(96, 88, 74), rgb(214, 206, 182))), bald=True, keep=(HAIR,)); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.7, at=(0, -0.06, 0.28), brow=0.7, jaw=1.1, eye=(0.022, 0.01, 0.015)); hp = m.hp; bigears(m); [m.ball(hp(0, -0.09 + 0.05 * i, 0.185 + 0.022 * i - 0.008 * i * i), (0.036, 0.045, 0.03), HAIR, 'head', g=0.3) for i in range(6)]; brows(m, HAIR, 0.05); [tg(hp(0.012 * j, -0.13, -0.17), (0.1 * j, -0.2, -1), 0.13, 0.04, HEAD, rings=4) for j in (-1, 0, 1)]
     N.girdle(m.bits, m.btree, SP.z + 0.02, 0.0, CH.z - SP.z + 0.18, 0.02, CLOTH, 'chest', far=0.5); m.belt(0.04, 0.07, TRIM, th=0.03)
     for s, x in SIDES: rings(m, f'upperarm.{x}', (0.75,), 0.015, 0.16, 0.03, CLOTH, 12); m.cuff(f'lowerarm.{x}', 0.4, 0.95, 0.025, 0.025, FIN, th=0.02); c, d, r = m.on(f'lowerleg.{x}', 0.45); m.ball(c, (r + 0.04, r + 0.04, 0.12), TUNIC, f'lowerleg.{x}', g=0.4)
     shoes3(m, FIN); hl = m.staff(-0.08, 0.06, 0.026, LEATHER); m.blade(hl, [(-0.08, 0.08, 0.05), (-0.055, 0.055, 0.08), (-0.05, 0.05, 0.34), (0, 0.004, 0.46)], METAL, th=0.025); shield(m, [(0.24 * math.cos(a), 0.28 * math.sin(a)) for a in np.linspace(0, 6.28, 9)[:-1]], METAL, METAL)
@@ -153,7 +153,7 @@ def gnome():
 
 @form
 def sparkwright():
-    m = Hero(KK, OUT, 'Sparkwright', 'knight', 'gnome', dye=dict(skin=(rgb(78, 92, 10), rgb(222, 232, 122))), bald=True, keep=(HAIR,)); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.7, at=(0, -0.06, 0.28), brow=0.7, jaw=1.1, eye=(0.022, 0.012, 0.017)); hp = m.hp; bigears(m, 0.125); m.ball(hp(0, 0.03, 0.12), (0.135, 0.15, 0.075), HAIR, 'head', g=0.35)
+    m = Hero(KK, OUT, 'Sparkwright', 'knight', 'gnome', dye=dict(skin=(rgb(78, 92, 10), rgb(222, 232, 122)), hair=(rgb(96, 88, 74), rgb(214, 206, 182))), bald=True, keep=(HAIR,)); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.7, at=(0, -0.06, 0.28), brow=0.7, jaw=1.1, eye=(0.022, 0.012, 0.017)); hp = m.hp; bigears(m, 0.125); m.ball(hp(0, 0.03, 0.12), (0.135, 0.15, 0.075), HAIR, 'head', g=0.35)
     for s in (1, -1): [tg(hp(0.055 * s + 0.02 * j, 0.0 + 0.03 * (j % 2), 0.17), (0.35 * s + 0.15 * j, -0.05, 1), 0.3 - 0.03 * abs(j), 0.075, HAIR, part=m.hair, flat=0.6, rings=6) for j in (-1, 0, 1, 2)]; tg(hp(0.01 * s, -0.175, -0.055), (1 * s, 0, -0.25), 0.2, 0.055, HAIR, part=m.hair, rings=7, bend=V((0, 0, 1)), bendk=0.6)
     ring(m.bits, hp(0, 0.0, 0.06), V((0, 0.05, 1)), 0.142, 0.05, 0.016, METAL, 'head', sides=16); d = V((-0.3, -1, 0.05)).normalized(); c = hp(-0.062, -0.13, 0.02); lathe(m, c, d, [(0, 0.1), (0.05, 0.12), (0.09, 0.115), (0.095, 0.08)], METAL, 'head', 14); m.ball(c + d * 0.085, (0.095, 0.04, 0.095), GLOW, 'head', d.to_track_quat('-Y', 'Z'), 1)
     N.girdle(m.bits, m.btree, SP.z + 0.02, 0.0, CH.z - SP.z + 0.16, 0.018, CLOTH, 'chest', far=0.5); m.belt(0.03, 0.12, LEATHER, th=0.04); f = m.front(0, HP.z + 0.09) or HP; m.ball(f + V((0, -0.05, 0)), (0.06, 0.018, 0.045), METAL, 'hips', g=1); m.ball(f + V((0, -0.06, 0)), (0.035, 0.016, 0.024), LEATHER, 'hips', g=0.2)
