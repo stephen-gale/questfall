@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from citadelfolk import *
 from citadelfolk import FORMS as _C, tube, unpack, coated
 from outhalls import visage, facepaint
+from kinds import stand
 _C.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 def wrap(m, bone, t0, t1, n, out=0.02, pid=FUR):      # a binding of cloth in turns
@@ -152,7 +153,7 @@ def longhair(m, L, n=11): mane(m, L, 0.07, n=n, a0=1.05, cap=(0.125, 0.135, 0.12
 
 @form
 def bloodknight():
-    m = plated('Bloodknight', **ELF); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.06, brow=0.9, jaw=1.0, eye=(0.024, 0.01, 0.013)); hp = m.hp; longears(m, 0.95); longhair(m, 0.75); armour(m, FIN, TRIM, LEATHER); boots(m, LEATHER, 0.6)
+    m = stand('elf', 'Bloodknight'); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.06, brow=0.9, jaw=1.0, eye=(0.024, 0.01, 0.013)); hp = m.hp; longears(m, 0.95); longhair(m, 0.75); armour(m, FIN, TRIM, LEATHER); boots(m, LEATHER, 0.6)
     f = m.front(0, CH.z + 0.02) or CH; slab(m, sym([(0, CH.z - 0.2), (0.12, CH.z - 0.06), (0.22, CH.z + 0.12), (0, CH.z + 0.1)]), f.y - 0.07, f.y - 0.01, TRIM, 'chest', 0.86)
     for s, x in SIDES:       # bronze, tall by the neck, a lion's mouth on the point with fire in it
         u = bh(f'upperarm.{x}'); m.shell(s, x, (0.04, 0, 0.1), (0.23, 0.26, 0.16), TRIM, 0.3, 0.6, bone='chest'); m.shell(s, x, (0.13, 0, -0.03), (0.2, 0.22, 0.11), FIN, 0.7, 0.6); plaque(m, [(-0.2, 0.03), (-0.03, 0.03), (0.02, 0.3), (-0.08, 0.4), (-0.2, 0.3)], s, u.y - 0.18, u.y + 0.2, TRIM, 'chest', u); skullface(m, u + V((0.25 * s, -0.06, 0.12)), 0.1, (0.8 * s, -0.7, 0), 'chest', TRIM, GLOW, 2, 1); [tg(u + V((0.24 * s, 0.06 * j, 0.2)), (0.25 * s, 0, 1), 0.24, 0.07, GLOW, 'chest', rings=5) for j in (-1, 0, 1)]; ring(m.bits, u + V((-0.04 * s, -0.19, 0.12)), V((0.2 * s, -1, 0.1)), 0.07, 0.04, 0.03, METAL, 'chest', sides=12)

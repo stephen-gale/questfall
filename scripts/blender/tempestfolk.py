@@ -18,6 +18,7 @@ from karafolk import *
 from karafolk import C3, HR3, MT, PALE, FAIR, TUNIC, BARE, GEM, FORMS as _K, coated, spikes, gauss, slab, sym, links, curve_, visage, facepaint, trunk, hooves, mane, beard, hornat, shoes, muscle, robed, wide_sleeves
 from outraids import block
 import outkit as O
+from kinds import stand
 FLESH = 27
 _K.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
@@ -70,7 +71,7 @@ def vashj():
 
 @form
 def leotheras():
-    m = Man(KK, OUT, 'Leotheras', leg=3.0, sh=0.32, arm=1.35, w=0.96, ak=0.8, lk=0.42, hk=0.95, fk=0.9, waist=0.78, toes=3, fingers=3, wide=1.25, bend={'chest': 4, 'head': -4}); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('elf', 'Leotheras'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.08, at=(0, -0.03, 0.2), brow=0.7, jaw=1.05, eye=(0.012, 0.005, 0.006), nose=0.9); hp = m.hp; longears(m); mane(m, 0.62, 0.065, n=13, a0=1.25, cap=(0.138, 0.152, 0.148)); tg(hp(0, 0.1, 0.18), (0, 0.8, 0.7), 0.12, 0.06, HAIR, part=m.hair)
     m.ball(hp(0, -0.02, 0.022), (0.142, 0.142, 0.036), LEATHER, 'head', g=0.3, seg=18); [tg(hp(0.05 * q, 0.16, 0.02), (0.3 * q, 0.6, -1), 0.26, 0.04, LEATHER, flat=0.25) for q in (-1, 1)]
     [pipe(m, [hp(0.12 * s, -0.09, 0.06), hp(0.145 * s, -0.13, -0.1), hp(0.13 * s, -0.17, -0.3), hp(0.1 * s, -0.2, -0.46)], lambda t: 0.034 * (1 - 0.8 * t), HAIR, 'head', sides=6, flat=0.5) for s in (1, -1)]
@@ -89,7 +90,7 @@ def leotheras():
 
 @form
 def solarian():
-    m = robed('Solarian', female=True, more=trunk, leg=3.3, sh=0.22, arm=1.4, w=0.8, ak=0.66, hk=0.85, waist=0.88, body_ratio=0.1); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('elfwoman', 'Solarian'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     def sculpt(hb): hb(0, 0.0, 0.03, 0.115, 0.95, 1.0, 1.25)
     m.head((0, -0.02, 0.2), sculpt, 1.05, ratio=0.2); hp = m.hp; m.ball(hp(0, -0.075, 0.02), (0.075, 0.062, 0.115), GLOW, 'head', g=0.7); K.lathe(m.bits, hp(0, 0.03, -0.14), V((0, -0.02, 1)), [(0, 0.14), (0.1, 0.135), (0.22, 0.14), (0.3, 0.11), (0.34, 0.0)], TUNIC, 'head', sides=16) if False else m.ball(hp(0, 0.045, 0.05), (0.145, 0.13, 0.18), TUNIC, 'head', g=0.5, seg=14)
     for s in (1, -1):      # the crest: horns up from brow and temple, a cheek piece down each side
@@ -108,7 +109,7 @@ def solarian():
 
 @form
 def capernian():
-    m = robed('Capernian', female=True, more=trunk, leg=3.0, sh=0.21, arm=1.35, w=0.78, ak=0.62, hk=0.82, waist=0.86, body_ratio=0.1); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('elfwoman', 'Capernian'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.05, female=True, brow=0.5, jaw=0.75, eye=(0.022, 0.009, 0.012)); hp = m.hp; longears(m, 0.95); mane(m, 0.4, 0.06, n=12, a0=0.95, cap=(0.14, 0.153, 0.145)); tg(hp(0, -0.1, 0.17), (0.6, -0.3, -0.5), 0.2, 0.06, HAIR, part=m.hair, bend=V((0, 0, -1)), bendk=0.8)
     for s, x in SIDES:
         u = bh(f'upperarm.{x}')
@@ -138,7 +139,7 @@ def armour(m, plate, trim, under, knee=0.13):      # breast, greaves, sabatons a
 
 @form
 def sanguinar():
-    m = plated('Sanguinar'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD; casque(m, 1.05, PLATE, (0.012, 0.09), -0.02); hp = m.hp; [m.ball(hp(0.055 * s, -0.152, 0.035), (0.026, 0.012, 0.012), EYE, 'head', g=1) for s in (1, -1)]; tg(hp(0, -0.13, 0.1), (0, 0.2, 1), 0.36, 0.08, FIN, flat=0.4); [tg(hp(0.05 * s, -0.15, -0.01), (0.03 * s, -0.05, -1), 0.17, 0.06, FIN, flat=0.35) for s in (1, -1)]
+    m = stand('elf', 'Sanguinar'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD; casque(m, 1.05, PLATE, (0.012, 0.09), -0.02); hp = m.hp; [m.ball(hp(0.055 * s, -0.152, 0.035), (0.026, 0.012, 0.012), EYE, 'head', g=1) for s in (1, -1)]; tg(hp(0, -0.13, 0.1), (0, 0.2, 1), 0.36, 0.08, FIN, flat=0.4); [tg(hp(0.05 * s, -0.15, -0.01), (0.03 * s, -0.05, -1), 0.17, 0.06, FIN, flat=0.35) for s in (1, -1)]
     for s, x in SIDES:
         # the two tall blades that stand by his helm, curling in at the top
         P = [HD + V((a * s, 0.1, z)) for a, z in ((0.2, -0.05), (0.42, 0.2), (0.4, 0.52), (0.2, 0.74))]; Q = [curve_(P, i / 11) for i in range(12)]; pipe(m, Q, lambda t: 0.1 * (1 - 0.92 * t ** 1.8), FIN, 'chest', sides=6, flat=0.4); pipe(m, [q + V((0.03 * s, 0.05, -0.02)) for q in Q], lambda t: 0.1 * (1 - 0.92 * t ** 1.8), PLATE, 'chest', sides=6, flat=0.4)
@@ -153,7 +154,7 @@ def sanguinar():
 
 @form
 def thaladred():
-    m = plated('Thaladred', sh=0.33, w=0.94, ak=0.82, lk=0.78, wide=1.2, leg=3.2); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD; casque(m, 1.1, PLATE, (0.09, 0.02), 0.035); hp = m.hp; [m.ball(hp(0.055 * s, -0.165, 0.035), (0.026, 0.012, 0.012), EYE, 'head', g=1) for s in (1, -1)]
+    m = stand('elf', 'Thaladred'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD; casque(m, 1.1, PLATE, (0.09, 0.02), 0.035); hp = m.hp; [m.ball(hp(0.055 * s, -0.165, 0.035), (0.026, 0.012, 0.012), EYE, 'head', g=1) for s in (1, -1)]
     [tg(hp(0.035 * k, -0.14, -0.03), (0.12 * k, -0.18, -1), 0.3 - 0.04 * abs(k), 0.06, TRIM, flat=0.4) for k in (-2, -1, 0, 1, 2)]; tg(hp(0, -0.15, 0.1), (0, 0.15, 1), 0.3, 0.08, TRIM, flat=0.4)
     for s, x in SIDES:
         hornat(m, [hp(0.12 * s, 0.0, 0.12), hp(0.34 * s, 0.02, 0.18), hp(0.42 * s, 0.0, 0.4), hp(0.28 * s, -0.02, 0.62)], 0.075, pid=CLAW); ring(m.bits, hp(0.17 * s, 0.0, 0.135), V((1 * s, 0, 0.25)), 0.075, 0.05, 0.02, TRIM, 'head', sides=10)
@@ -171,7 +172,7 @@ def thaladred():
 
 @form
 def telonicus():
-    m = plated('Telonicus', sh=0.31, w=0.88, lk=0.78); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD; casque(m, 1.05, PLATE, (0.085, 0.022), 0.03); hp = m.hp; [m.ball(hp(0.052 * s, -0.158, 0.03), (0.036, 0.014, 0.014), EYE, 'head', g=1) for s in (1, -1)]; tg(hp(0, -0.15, 0.0), (0, -0.12, -1), 0.24, 0.12, PLATE, flat=0.35)
+    m = stand('elf', 'Telonicus'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD; casque(m, 1.05, PLATE, (0.085, 0.022), 0.03); hp = m.hp; [m.ball(hp(0.052 * s, -0.158, 0.03), (0.036, 0.014, 0.014), EYE, 'head', g=1) for s in (1, -1)]; tg(hp(0, -0.15, 0.0), (0, -0.12, -1), 0.24, 0.12, PLATE, flat=0.35)
     for s in (1, -1): hornat(m, [hp(0.13 * s, 0.02, 0.1), hp(0.25 * s, 0.04, 0.18), hp(0.27 * s, 0.04, 0.34), hp(0.2 * s, 0.02, 0.46)], 0.05, pid=PLATE); tg(hp(0.08 * s, 0.02, 0.2), (0.25 * s, 0.35, 1), 0.2, 0.06, PLATE)
     for s, x in SIDES:
         u = bh(f'upperarm.{x}')
@@ -216,7 +217,7 @@ def karathress():
         h = eb['hips'].head.copy(); par = eb['hips']
         for i in range(6):
             a = eb.new(f'tail_{i}'); a.head = V((h.x + TL[i][0], h.y + TL[i][1], TL[i][2] / 1.05 * h.z)); a.tail = V((h.x + TL[i + 1][0], h.y + TL[i + 1][1], TL[i + 1][2] / 1.05 * h.z)); a.parent = par; par = a
-    m = Man(KK, OUT, 'Karathress', leg=2.0, sh=0.44, arm=1.4, w=1.1, ak=0.95, lk=0.3, hk=1.05, fk=0.3, bend={'spine': 6, 'chest': 14, 'head': -20}, hump=0.6, waist=0.95, fingers=3, toes=0, bones=bones); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('naga', 'Karathress', bones=bones); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     def sculpt(hb):
         hb(0, 0.02, 0.04, 0.15, 0.95, 1.1, 0.9); hb(0, -0.13, -0.0, 0.11, 1.05, 1.2, 0.75); hb(0, -0.25, -0.02, 0.085, 1.15, 1.1, 0.65); hb(0, -0.2, -0.1, 0.08, 1.15, 1.3, 0.45)
         for s in (1, -1): hb(0.07 * s, -0.09, 0.075, 0.045, 1.2, 1.3, 0.8)

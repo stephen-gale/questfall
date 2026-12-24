@@ -25,6 +25,7 @@ from outhalls import wings, flap
 from northbosses import wingbones
 from outraids import orcface
 import outkit as O
+from kinds import stand
 from herokit import Hero
 _T.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
@@ -38,7 +39,7 @@ def najentus():
     def bones(eb):
         h = eb['hips'].head.copy(); par = eb['hips']
         for i in range(6): a = eb.new(f'tail_{i}'); a.head = V((h.x + TL[i][0], h.y + TL[i][1], TL[i][2] / 1.05 * h.z)); a.tail = V((h.x + TL[i + 1][0], h.y + TL[i + 1][1], TL[i + 1][2] / 1.05 * h.z)); a.parent = par; par = a
-    m = Man(KK, OUT, 'Najentus', leg=2.0, sh=0.46, arm=1.55, w=1.15, ak=1.1, lk=0.3, hk=1.25, fk=0.3, bend={'spine': 6, 'chest': 12, 'head': -18}, hump=0.6, waist=0.95, fingers=3, toes=0, bones=bones); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('naga', 'Najentus', bones=bones); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     def sculpt(hb):
         hb(0, 0.02, 0.03, 0.14, 0.95, 1.05, 1.0); hb(0, -0.1, -0.03, 0.1, 1.1, 1.0, 0.9); hb(0, -0.17, -0.07, 0.07, 1.25, 1.0, 0.6)
         for s in (1, -1): hb(0.06 * s, -0.12, 0.05, 0.04, 1.3, 1, 0.6)
@@ -76,7 +77,7 @@ def najentus():
 
 @form
 def akama():
-    m = Man(KK, OUT, 'Akama', leg=1.6, sh=0.36, arm=1.45, w=1.05, ak=1.05, lk=0.95, hk=1.2, fk=0.8, bend={'spine': 9, 'chest': 20, 'head': -22}, fingers=3, toes=0, digi=0.8, hump=0.8); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('broken', 'Akama'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     def sculpt(hb):
         hb(0, 0.03, 0.06, 0.16, 0.92, 1.1, 1.05); hb(0, -0.06, -0.07, 0.115, 1.0, 1.0, 1.05); hb(0, -0.17, 0.0, 0.03, 1, 1, 1.7); hb(0, -0.1, 0.13, 0.08, 1.15, 0.7, 1.2)
         for s in (1, -1): hb(0.065 * s, -0.15, 0.06, 0.042, 1.5, 0.9, 0.6, rot=rot((0, 1, 0), 0.25 * s)); hb(0.07 * s, -0.19, 0.015, 0.033, neg=True, stiff=3)
@@ -145,7 +146,7 @@ def gurtogg():
 
 @form
 def gathios():
-    m = plated('Gathios', sh=0.31, w=0.9, lk=0.74); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD; visage(m, 1.05, brow=0.7, jaw=1.0, eye=(0.022, 0.009, 0.012)); hp = m.hp; longears(m); mane(m, 0.55, 0.065, n=13, a0=1.0, cap=(0.138, 0.152, 0.148)); [tg(hp(0.1 * s, -0.12, 0.02), (0.1 * s, -0.25, -1), 0.5, 0.05, HAIR, part=m.hair) for s in (1, -1)]
+    m = stand('elf', 'Gathios'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD; visage(m, 1.05, brow=0.7, jaw=1.0, eye=(0.022, 0.009, 0.012)); hp = m.hp; longears(m); mane(m, 0.55, 0.065, n=13, a0=1.0, cap=(0.138, 0.152, 0.148)); [tg(hp(0.1 * s, -0.12, 0.02), (0.1 * s, -0.25, -1), 0.5, 0.05, HAIR, part=m.hair) for s in (1, -1)]
     ring(m.bits, hp(0, 0.0, 0.33), V((0, 0, 1)), 0.115, 0.045, 0.02, GLOW, 'head', sides=16); [tg(hp(0.12 * math.sin(a), 0.12 * math.cos(a), 0.34), (0.3 * math.sin(a), 0.3 * math.cos(a), 1), 0.13, 0.04, GLOW, rings=3) for a in np.linspace(0, 6.28, 8)[:-1]]
     for s, x in SIDES:
         u = bh(f'upperarm.{x}'); [m.shell(s, x, (-0.03 + 0.1 * i, 0, 0.13 - 0.07 * i), (0.21 - 0.01 * i, 0.23, 0.09), TRIM, 0.2 + 0.3 * i, 0.65, bone='chest' if i < 1 else f'upperarm.{x}') for i in range(3)]; [tg(u + V((dx * s, dy, dz)), (ex * s, ey, ez), L, 0.09, TRIM, 'chest' if dz > 0.16 else f'upperarm.{x}', flat=0.4) for dx, dy, dz, ex, ey, ez, L in ((-0.04, 0.0, 0.2, 0.2, 0, 1, 0.4), (0.05, -0.1, 0.18, 0.6, -0.4, 1, 0.34), (0.05, 0.12, 0.18, 0.6, 0.4, 1, 0.34), (0.16, 0.0, 0.1, 1, 0, 0.6, 0.38), (0.2, 0.1, 0.03, 1, 0.3, 0.1, 0.32), (0.2, -0.1, 0.03, 1, -0.3, 0.1, 0.32))]
@@ -159,7 +160,7 @@ def gathios():
 
 @form
 def zerevor():
-    m = robed('Zerevor', more=trunk, leg=3.2, sh=0.25, arm=1.4, w=0.84, ak=0.7, hk=0.85, waist=0.92, body_ratio=0.1); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD; visage(m, 1.05, brow=0.6, jaw=0.95, eye=(0.022, 0.009, 0.012)); hp = m.hp; longears(m); mane(m, 0.3, 0.055, n=11, a0=1.1, cap=(0.138, 0.152, 0.13))
+    m = stand('elf', 'Zerevor'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD; visage(m, 1.05, brow=0.6, jaw=0.95, eye=(0.022, 0.009, 0.012)); hp = m.hp; longears(m); mane(m, 0.3, 0.055, n=11, a0=1.1, cap=(0.138, 0.152, 0.13))
     lathe(m, hp(0, 0.0, 0.08), (0, -0.05, 1), [(0, 0.12), (0, 0.16), (0.07, 0.165), (0.09, 0.13), (0.1, 0.0)], TRIM, 'head'); [tg(hp(0.12 * s, -0.04, 0.13), (0.45 * s, -0.05, 1), 0.44, 0.08, TRIM, flat=0.4, bend=V((-0.5 * s, 0, 1)), bendk=0.5) for s in (1, -1)]; tg(hp(0, -0.12, 0.12), (0, 0.12, 1), 0.52, 0.11, TRIM, flat=0.35); tg(hp(0, 0.1, 0.12), (0, 0.0, 1), 0.44, 0.1, CLOTH, flat=0.35); m.ball(hp(0, -0.16, 0.15), (0.03, 0.02, 0.045), GEM, 'head', g=1)
     for s, x in SIDES:
         u = bh(f'upperarm.{x}'); fl = lambda P: [(s * (abs(u.x) + a), u.z + b_) for a, b_ in P][::s]; slab(m, fl([(-0.12, 0.04), (-0.1, 0.18), (0.08, 0.2), (0.42, 0.32), (0.32, 0.1), (0.1, -0.03)]), -0.16, 0.16, TRIM, f'upperarm.{x}', 0.75); slab(m, fl([(-0.08, 0.14), (0.02, 0.27), (0.3, 0.46), (0.22, 0.24)]), -0.1, 0.1, METAL, f'upperarm.{x}', 0.7)
@@ -174,7 +175,7 @@ def zerevor():
 
 @form
 def malande():
-    m = robed('Malande', female=True, more=trunk, leg=3.1, sh=0.21, arm=1.35, w=0.78, ak=0.62, hk=0.8, waist=0.86, body_ratio=0.1); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD; visage(m, 1.03, female=True, brow=0.4, jaw=0.75, eye=(0.02, 0.008, 0.01)); hp = m.hp
+    m = stand('elfwoman', 'Malande'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD; visage(m, 1.03, female=True, brow=0.4, jaw=0.75, eye=(0.02, 0.008, 0.01)); hp = m.hp
     lathe(m, hp(0, 0.035, -0.14), (0, 0.04, 1), [(0, 0.17), (0.1, 0.165), (0.24, 0.168), (0.34, 0.14), (0.41, 0.07), (0.44, 0.0)], CLOTH, 'head', 18); tg(hp(0, -0.1, 0.26), (0, -0.55, -1), 0.26, 0.17, METAL, flat=0.4, rings=6, profile=lambda t: 0.9 + 0.3 * t - 1.2 * t ** 2.5); [tg(hp(0.11 * s, 0.0, 0.22), (0.4 * s, 0.1, 1), 0.2, 0.06, METAL, flat=0.4) for s in (1, -1)]; [pipe(m, [hp(0.15 * s, -0.08, -0.12), hp(0.152 * s, -0.1, 0.05), hp(0.1 * s, -0.11, 0.2)], lambda t: 0.03, CLOTH, 'head', sides=6) for s in (1, -1)]
     for s, x in SIDES:
         [m.shell(s, x, (-0.01 + 0.09 * i, 0, 0.09 - 0.05 * i), (0.17, 0.18, 0.08), CLOTH if i else METAL, 0.3 + 0.3 * i, 0.6) for i in range(2)]; spikes(m, x, s, [((0.02, 0.05, 0.12), (0.3, 0.2, 1), 0.24, 0.09), ((0.09, 0, 0.1), (0.8, 0, 0.8), 0.24, 0.09), ((0.14, 0.03, 0.03), (1, 0.1, 0.2), 0.2, 0.08)], METAL)
@@ -189,7 +190,7 @@ def malande():
 
 @form
 def veras():
-    m = Man(KK, OUT, 'Veras', leg=3.1, sh=0.28, arm=1.4, w=0.9, ak=0.74, lk=0.42, hk=0.9, fk=0.9, waist=0.8, toes=0, fingers=3, wide=1.2, bend={'chest': 4, 'head': -4}); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('elf', 'Veras'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.05, brow=0.7, jaw=1.0, eye=(0.022, 0.009, 0.012)); hp = m.hp; longears(m); mane(m, 0.3, 0.055, n=11, a0=1.4, cap=(0.138, 0.152, 0.148)); tg(hp(0, 0.06, 0.2), (0, 0.6, 1), 0.36, 0.09, HAIR, part=m.hair, bend=V((0, 0.8, -1)), bendk=1.1); beard(m, 0.14, 0.04, wide=0.7)
     for s, x in SIDES:
         u = bh(f'upperarm.{x}'); [m.shell(s, x, (0.0 + 0.1 * i, 0, 0.09 - 0.06 * i), (0.18, 0.19, 0.08), CLOTH if i else FIN, 0.3 + 0.3 * i, 0.6) for i in range(2)]; spikes(m, x, s, [((0.02, 0.0, 0.13), (0.4, 0.1, 1), 0.3, 0.09), ((0.1, 0.0, 0.09), (0.9, 0, 0.7), 0.3, 0.09)], TRIM)

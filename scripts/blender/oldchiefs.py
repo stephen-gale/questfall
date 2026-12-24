@@ -72,7 +72,7 @@ def nekrosk():
 
 @form
 def kromzer():
-    H = HF; q = H.HORSE; m = make('Kromzer', H.TRUNK, w=1.04, ak=0.94, hk=1.2, sh=0.39); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.18, at=(0, -0.07, 0.17), brow=1.3, jaw=1.35, eye=(0.018, 0.007, 0.009), nose=1.4); hp = m.hp; H.ears_(m, 0.3); ring(m.bits, hp(0, 0.0, 0.085), V((0, -0.05, 1)), 0.147, 0.05, 0.018, FUR, 'head', sides=16); [tg(hp(0.05 * j, -0.13, 0.1), (0.3 * j, -0.4, 1), 0.13, 0.04, METAL, rings=4) for j in (-1, 0, 1)]; [tg(hp(0.022 * j, -0.14, -0.17), (0.1 * j, -0.3, -1), 0.1, 0.045, HAIR, part=m.hair, rings=4) for j in (-1, 0, 1)]
+    H = HF; q = H.HORSE; m = make('Kromzer', H.TRUNK, **H.BRUTE); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.18, at=(0, -0.07, 0.17), brow=1.3, jaw=1.35, eye=(0.018, 0.007, 0.009), nose=1.4); hp = m.hp; H.ears_(m, 0.3); ring(m.bits, hp(0, 0.0, 0.085), V((0, -0.05, 1)), 0.147, 0.05, 0.018, FUR, 'head', sides=16); [tg(hp(0.05 * j, -0.13, 0.1), (0.3 * j, -0.4, 1), 0.13, 0.04, METAL, rings=4) for j in (-1, 0, 1)]; [tg(hp(0.022 * j, -0.14, -0.17), (0.1 * j, -0.3, -1), 0.1, 0.045, HAIR, part=m.hair, rings=4) for j in (-1, 0, 1)]
     N.girdle(m.bits, m.btree, SP.z - 0.1, 0.0, CH.z - SP.z + 0.14, 0.03, LEATHER, 'chest', far=0.55); [m.band(SP.z - 0.04 + 0.13 * i, 0.06, LEATHER, 'spine', off=0.035, th=0.03) for i in range(2)]; m.belt(0.03, 0.12, FUR, th=0.045); [m.ball(p + d * 0.06, (0.05, 0.05, 0.055), METAL, 'hips', g=0.9) for a in (-0.7, 0, 0.7) for p, d in (m.at(a, HP.z + 0.3),) if p is not None]
     for s, x in SIDES:
         pauldron(m, s, x, LEATHER, FUR, 0.98); u = bh(f'upperarm.{x}'); [tg(u + V((0.0 * s, 0.13 * i, 0.24)), (0.45 * s, 0.25 * i, 1), 0.3, 0.13, LEATHER, 'chest', flat=0.4, rings=5) for i in (-1, 0, 1)]

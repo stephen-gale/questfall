@@ -20,7 +20,9 @@ from oldfolk import FORMS as _C, gown_, boots, laces, buckle, stave, hoodcap, sl
 from karafolk import goatlegs, muscle
 from ulduarfolk import LADY
 from outhalls import hooves, wings
+from kinds import stand
 import bpy
+from herokit import Hero
 _C.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 QUILL, COVERT, SHANK, SCALE = 34, 35, 36, 37
@@ -49,9 +51,9 @@ def cups(m, pid, r=(0.112, 0.075, 0.1)): f = m.front(0, m.CH.z + 0.06) or m.CH; 
 
 
 # ---- Satyrs ----
-def satyr_(name, sk, fu, belt, cloth, face, horn=((40, 34, 66), (104, 94, 140), (178, 170, 208)), eye=(255, 220, 90), big=1.0):
+def satyr_(name, sk, fu, belt, cloth, face, horn=((40, 34, 66), (104, 94, 140), (178, 170, 208)), eye=(255, 220, 90)):
     TL = [(0, 0.14, 1.04), (-0.12, 0.42, 0.86), (-0.32, 0.55, 0.52), (-0.5, 0.7, 0.4), (-0.72, 0.8, 0.46)]
-    m = Man(KK, OUT, name, leg=3.4, sh=0.42, arm=1.62, w=1.1 * big, ak=0.98, lk=1.02, hk=1.5, fk=0.72, waist=0.74, toes=0, fingers=3, wide=1.5, digi=0.9, hump=0.5, bend={'spine': 4, 'chest': 8, 'head': -12}, bones=tailbones(TL)); m.w_ = 1.1; tg, HP, SP, CH, HD = unpack(m); hp = None
+    m = stand('satyr', name, bones=tailbones(TL)); m.w_ = 1.1; tg, HP, SP, CH, HD = unpack(m); hp = None
     visage(m, 1.2, at=(0, -0.08, 0.17), brow=1.05, jaw=1.0, eye=(0.024, 0.009, 0.013), nose=1.1); hp = m.hp
     mane(m, 0.42, 0.075, n=11, a0=1.1, cap=(0.134, 0.15, 0.14)); [tg(hp(0.045 * j, -0.13 + 0.012 * abs(j), -0.1 - 0.01 * i), (0.16 * j, -0.32 + 0.08 * i, -1), 0.56 - 0.1 * abs(j) - 0.1 * i, 0.085, HAIR, part=m.hair, flat=0.5, rings=7, bend=V((0, 0.3, -0.3)), bendk=0.4) for i in (0, 1) for j in (-2, -1, 0, 1, 2)]
     [tg(hp(0.03 * s, -0.16, -0.055), (0.8 * s, -0.2, -0.7), 0.16, 0.04, HAIR, part=m.hair, flat=0.6) for s in (1, -1)]
@@ -78,7 +80,7 @@ def satyr(): satyr_('Satyr', ((104, 12, 26), (204, 44, 62), (248, 116, 118)), ((
 @form
 def satyrcaster(): satyr_('Satyrcaster', ((70, 60, 96), (146, 136, 168), (206, 200, 222)), ((34, 12, 84), (88, 42, 178), (146, 96, 234)), ((62, 14, 10), (142, 44, 28), (204, 96, 66)), ((54, 46, 12), (122, 106, 34), (178, 162, 74)), (74, 54, 124))
 @form
-def satyrrogue(): satyr_('Satyrrogue', ((84, 64, 96), (164, 142, 172), (220, 204, 224)), ((94, 6, 50), (194, 18, 112), (246, 78, 168)), ((84, 60, 14), (178, 142, 40), (232, 204, 96)), ((66, 14, 6), (146, 48, 24), (204, 100, 62)), (130, 20, 74), big=0.96)
+def satyrrogue(): satyr_('Satyrrogue', ((84, 64, 96), (164, 142, 172), (220, 204, 224)), ((94, 6, 50), (194, 18, 112), (246, 78, 168)), ((84, 60, 14), (178, 142, 40), (232, 204, 96)), ((66, 14, 6), (146, 48, 24), (204, 100, 62)), (130, 20, 74))
 
 
 # ---- The succubus ----
@@ -163,7 +165,7 @@ def collar_(m, pid): K.lathe(m.bits, m.HD + V((0, 0, -0.06)), V((0, -0.1, 1)), [
 # ---- Night elves ----
 @form
 def nightelf():
-    m = lady('Nightelf', leg=3.4, arm=1.4, fk=0.86, w=0.77, lk=0.7); tg, HP, SP, CH, HD = unpack(m); elf(m, 1.06, ear=1.25); hp = m.hp; longhair(m, 0.4); [tg(hp(0.13 * s, -0.08, 0.03), (0.08 * s, -0.2, -1), 0.44, 0.06, HAIR, part=m.hair, flat=0.5, rings=7) for s in (1, -1)]
+    m = Hero(KK, OUT, 'Nightelf', 'rogue', 'nightelf'); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); elf(m, 1.06, ear=1.25); hp = m.hp; longhair(m, 0.4); [tg(hp(0.13 * s, -0.08, 0.03), (0.08 * s, -0.2, -1), 0.44, 0.06, HAIR, part=m.hair, flat=0.5, rings=7) for s in (1, -1)]
     m.ball(hp(0, -0.02, 0.065), (0.142, 0.148, 0.026), METAL, 'head', g=0.7, seg=18); tg(hp(0, -0.17, 0.05), (0, -0.05, 1), 0.13, 0.04, METAL, flat=0.4); [tg(hp(0.04 * s, -0.16, 0.06), (0.6 * s, 0.1, 1), 0.1, 0.03, METAL, flat=0.4) for s in (1, -1)]
     cups(m, METAL, (0.122, 0.085, 0.112)); N.girdle(m.bits, m.btree, CH.z - 0.2, 0.0, 0.2, 0.02, METAL, 'chest', far=0.4); [cord(m, [(m.front(0.03 * s, CH.z - 0.2) or CH) + V((0, -0.02, 0)), (m.front(0.12 * s, CH.z - 0.06) or CH) + V((0, -0.025, 0)), (m.front(0.19 * s, CH.z + 0.1) or CH) + V((0, -0.015, 0))], 0.018, TRIM, 'chest', n=9, sides=5) for s in (1, -1)]
     f = m.front(0, HP.z + 0.05) or HP; m.belt(0.03, 0.08, METAL, th=0.03); N.panel(m.bits, [f + V((0, -0.04, 0.05)), f + V((0, -0.05, -0.08)), f + V((0, -0.03, -0.2))], 0.16, 0.025, METAL, 'hips', taper=0.8)
@@ -180,7 +182,7 @@ def nightelf():
     m.paint(FORM, paint, strength=0.7)
 @form
 def nightelfdruid():
-    m = lady('Nightelfdruid', leg=3.1, arm=1.4, w=0.86); tg, HP, SP, CH, HD = unpack(m); elf(m, 1.06, ear=1.35); hp = m.hp; hoodcap(m, CLOTH, 0.16); m.ball(hp(0, -0.05, 0.12), (0.112, 0.09, 0.06), HAIR, 'head', g=0.5)
+    m = Hero(KK, OUT, 'Nightelfdruid', 'mage', 'nightelf', dye=dict(hair=(rgb(20, 60, 20), rgb(110, 170, 70))), keep=(HAIR,)); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); elf(m, 1.06, ear=1.35); hp = m.hp; hoodcap(m, CLOTH, 0.16); m.ball(hp(0, -0.05, 0.12), (0.112, 0.09, 0.06), HAIR, 'head', g=0.5)
     [tg(hp(0.1 * s + 0.02 * s * j, -0.11 + 0.025 * j, 0.02), (0.12 * s, -0.34 + 0.12 * j, -1), 0.8 - 0.08 * j, 0.075, HAIR, part=m.hair, flat=0.5, rings=9, bend=V((0, 0.35, -0.3)), bendk=0.45) for s in (1, -1) for j in (0, 1, 2)]
     gown_(m, 0.07, 0.42, CLOTH, 0.05, 9); sleeves(m, CLOTH, TRIM, 0.13); m.belt(0.03, 0.1, LEATHER, th=0.035); f = m.front(0, HP.z + 0.08) or HP; m.ball(f + V((0, -0.055, 0)), (0.05, 0.022, 0.05), GEM, 'hips', g=1)
     for s, x in SIDES:      # a leaf for each shoulder, two more behind it
