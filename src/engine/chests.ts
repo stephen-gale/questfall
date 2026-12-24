@@ -2,7 +2,7 @@
 // will be a cooldown and then it will spawn at another predetermined location. These will contain one green or blue
 // item"). Each wild zone has CHEST.spots set places, the same every visit (the zone's one fixed map): where its
 // WoW map has them (`ZoneMap.chests`), off the roads, the water, the landmarks, the boss's lair, the
-// passes and the settlement, kept well apart. Which of them has a chest just now is the character's (State.chests).
+// roads and the settlement, kept well apart. Which of them has a chest just now is the character's (State.chests).
 import { rand } from './rng';
 import { CHEST } from './tuning';
 import type { Vec } from './types';
@@ -25,7 +25,6 @@ export function chestSpots(seed: number): Vec[] {
     if (t && Math.abs(p.x - t.x) < t.wide / 2 + 14 && Math.abs(p.z - t.z) < t.deep / 2 + 14) return false;
     if ((z.marks ?? []).some(m => Math.hypot(m.x - p.x, m.z - p.z) < m.r + 4)) return false;
     if (lair && Math.hypot(lair.x - p.x, lair.z - p.z) < 16) return false;
-    if ((z.exits ?? []).some(e => Math.hypot(e.at.x - p.x, e.at.z - p.z) < 26 || Math.hypot(e.land.x - p.x, e.land.z - p.z) < 16)) return false;
     // (Room round it: nothing solid within reach, and every cell round it open, so it stands clear and can be walked up to.)
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (!cave.open.has(`${Math.floor(p.x / CELL) + i},${Math.floor(p.z / CELL) + j}`)) return false;
     return obstaclesNear(seed, p.x, p.z).every(o => Math.hypot(o.x - p.x, o.z - p.z) > o.r + 1.6);

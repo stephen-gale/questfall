@@ -93,5 +93,5 @@ def gown(k, w, robe, hem, rim=None, front=None, fw=16, side=None, sa=30, sw=12, 
     k.leg('legs', pants or w.under); k.boot(g, None, rim, sole=w.dark, toe=shoe or g, tip=tip); return C
 def badge(k, w, B, sw, gem=None, r=(0.08, 0.075), pts=DISC, z=0.68, m='metal'):
     """The belt's buckle, and a stone in it."""
-    with k.on('chest', m) as p: emblem(p, sw, B, z, 0, r[0], r[1], HIPS, w.rim, out=0.03, pts=pts)
-    if gem: k.gem('chest', gem, (0, -0.405, z), (r[0] * 0.45, 0.026, r[1] * 0.48), HIPS)
+    with k.on('waist', m) as p: emblem(p, sw, B, z, 0, r[0], r[1], HIPS, w.rim, out=0.03, pts=pts)
+    if gem: k.gem('waist', gem, (0, -0.405, z), (r[0] * 0.45, 0.026, r[1] * 0.48), HIPS)

@@ -965,6 +965,10 @@ def worn_bow(w):  # the Worn Shortbow: a bent brown stave, brass at the grip, a 
     p = limb(0.68, 0.24, 0.0); bow(w, p, [0.036, 0.038, 0.036, 0.034, 0.031, 0.027, 0.023, 0.018, 0.013], [mix((0x7a3e1c, 'c'), 'wood', k / 7) for k in range(8)], string='moss'); grip(w, 0.04, 'brass', 'oldgold', half=0.105, turns=4)
 
 
+# ── The old world's bosses' own (weapons_bosses.py) ───────────────────────────────────────────────────────────────────
+import weapons_bosses
+weapons_bosses.use(limb=limb, bow=bow, grip=grip, xbow=xbow, face=face, heater=heater, lay=lay); B.update(weapons_bosses.B)
+
 # ── Build ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 os.makedirs(OUT, exist_ok=True)
 for name, fn in B.items():

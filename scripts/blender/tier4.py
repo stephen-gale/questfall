@@ -179,7 +179,7 @@ def incarnate(k, w):
     k.gem('shoulders', w.glow_g, Q + V(0.142, -0.305, 0.06), (0.03, 0.02, 0.04), SHO, True, True)
     F, G, B = trunk(k, w, m='matte', breast=w.plum, back=w.plum, belt=w.gold, rows=((1.18, 0.78), (1.08, 0.92), (0.97, 1.0), (0.85, 0.98), (0.74, 0.99)), pouch=w.gold)
     with k.on('chest', 'metal') as p: emblem(p, w.throat, G, 1.1, 0, 0.12, 0.1, CHEST, w.rim, out=0.02, pts=((-1, 0.8), (-0.6, -0.4), (0, -1), (0.6, -0.4), (1, 0.8)))
-    badge(k, w, B, w.gold, w.glow_g, r=(0.1, 0.075), pts=HEX); gown(k, w, w.silk, w.hem, front=w.front, fw=22, sleeve=w.silk, lining=w.plum, brac=None, wide=0.21, shoe=w.under); k.cape(w.cape)
+    badge(k, w, B, w.gold, w.glow_g, r=(0.1, 0.075), pts=HEX); gown(k, w, w.silk, w.hem, front=w.front, fw=22, sleeve=w.silk, lining=w.plum, brac=None, wide=0.21, shoe=w.under); k.cuff(w.plum, w.rim); k.cape(w.cape)
 
 
 # ═════════ Voidheart: a hood with a face of blue fire, bronze talons clutching up from the shoulders, a vortex at the breast, thorned scrollwork on violet ═════════

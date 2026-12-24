@@ -20,7 +20,6 @@ def zone(k):
     if d.get('bosses'):o['raid']=True
     o['settle']=[n1(v) for v in d['settle']];o['lair']=[n1(v) for v in d['lair']]
     if d.get('bosses'):o['bosses']=d['bosses']
-    o['exits']=[[of(e['to']),e['side'],int(e['at'])] for e in d['exits']]
     o['marks']=[[m['name'],'' if m['kind']=='-' else m['kind'],n1(m['x']),n1(m['y'])] for m in d['marks']]
     mobs=swapped(k,[p['mob'] for p in d['pockets']])
     o['pockets']=[[m,p['tier'],1 if p.get('lone') else 0,[[int(round(a)) for a in h] for h in p['homes']]] for m,p in zip(mobs,d['pockets'])]

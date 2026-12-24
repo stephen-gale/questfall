@@ -1,6 +1,7 @@
 // Pictures of gear, drawn with the game's own models and light: a hero dressed in something (`hero`), and the painted
 // icons of the bag (`weaponIcon`, `armourIcon`), each a weapon or a piece of armour on a dark painted ground in its own colours, as
 // WoW's are. Opened as gear.html on the dev server by scripts/gear-shots.mjs. Not part of the game's build.
+import { BOSS_ARMS, bossItem } from './engine/bossLoot';
 import * as THREE from 'three';
 import { dress, ours } from './ui/gearLook';
 import { figureOf, freeFigure, loadModels, loop, makeFigure, request } from './ui/models';
@@ -15,12 +16,13 @@ renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.A
 const ready = loadModels(import.meta.env.BASE_URL, undefined, [figureOf('archer', 'dwarf'), figureOf('druid', 'nightelf'), figureOf('shaman', 'dwarf')]);
 
 /** A piece by a short name: `slot: [level, weapon or material, id]`, or `t<tier>` for the class's set piece. */
-type Spec = Partial<Record<GearSlot, [number, string?, number?] | `t${number}`>>;
+type Spec = Partial<Record<GearSlot, [number, string?, number?] | `t${number}` | `@${string}`>>; // (`@look`: a boss's own, bossLoot.ts)
 const KIND: Partial<Record<GearSlot, Item['kind']>> = { main: 'one', off: 'one' };
 function wornOf(cls: ClassId, spec: Spec): Partial<Record<GearSlot, Item>> {
   const worn: Partial<Record<GearSlot, Item>> = {};
   for (const [slot, s] of Object.entries(spec) as [GearSlot, [number, string?, number?] | string][]) {
     const kind = KIND[slot] ?? (slot as Item['kind']);
+    if (typeof s === 'string' && s[0] === '@') { worn[slot] = bossItem(BOSS_ARMS.find(a => a.look === s.slice(1))!, cls, 1, { level: 60, set: 2 }); continue; }
     if (typeof s === 'string') { worn[slot] = epicItem(cls, kind, 1, +s.slice(1) as SetTier); continue; }
     const it = { id: s[2] ?? 0, kind, name: 'x', level: s[0], rarity: 'green', suffixes: [], stats: {} } as unknown as Item;
     if (['main', 'off', 'two', 'ranged'].includes(slot)) it.weapon = s[1] as Item['weapon']; else if (s[1]) it.material = s[1] as Item['material'];
@@ -128,12 +130,12 @@ async function armourIcons(cls: ClassId, worn: Spec, race?: RaceId): Promise<Rec
     const setOn = [...own.keys()].some(m => { let on = false; for (let p: THREE.Object3D | null = m; p; p = p.parent) { if (!p.visible) return false; if (p.name.endsWith(`_${slot}`)) on = true; } return on; });
     for (const [m, mat] of own) {
       let set: string | undefined;
-      for (let p: THREE.Object3D | null = m; p && !set; p = p.parent) set = /_(head|shoulders|chest|hands|legs|feet)$/.exec(p.name)?.[1];
+      for (let p: THREE.Object3D | null = m; p && !set; p = p.parent) set = /_(head|shoulders|chest|wrists|hands|waist|legs|feet)$/.exec(p.name)?.[1];
       const cape = /_Cape$/.test(m.name) || /_Cape$/.test(m.parent?.name ?? '');
       m.material = set ? (set === slot ? mat : HIDDEN) : cape || (slot === 'shoulders' && setOn) ? HIDDEN : Array.isArray(mat) ? mat.map(x => (x === mats[slot] ? x : HIDDEN)) : mat === mats[slot] ? mat : HIDDEN;
     }
-    const yaw = { head: 0.55, shoulders: -0.35, chest: 0.35, hands: -0.9, legs: 0.35, feet: 0.7 }[slot as string] ?? 0.4, one = slot === 'shoulders' || slot === 'hands';
-    f.root.rotation.y = yaw; // (one glove and one shoulder, large; boots and leggings as a pair)
+    const yaw = { head: 0.55, shoulders: -0.35, chest: 0.35, wrists: -0.9, hands: -0.9, waist: 0.35, legs: 0.35, feet: 0.7 }[slot as string] ?? 0.4, one = slot === 'shoulders' || slot === 'hands' || slot === 'wrists';
+    f.root.rotation.y = yaw; // (one glove, bracer and shoulder, large; boots and leggings as a pair)
     frame(scene, f.root, one ? 0.84 : 0.92, new THREE.Vector3(0, 0.18, 1).normalize(), 0, one ? new THREE.Plane(new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw))) : undefined);
     out[slot] = paint();
   }

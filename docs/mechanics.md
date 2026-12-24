@@ -40,8 +40,8 @@ stats. Everything is saved in the browser (`warrior-character`).
   you're instantly on your mount, **60% faster**, or **100%** on a swift one (Mounts, below). You stay up standing still; fighting, any ability, or
   being hurt, puts you straight back on foot (and stopping before you're up starts
   the count again). Nothing else changes its speed (`MOUNT` in tuning.ts). No timer takes it away.
-- **Character** (home screen and pause menu): a paper doll with the six armour slots round the warrior (helm,
-  shoulders and chest on the left; gloves, leggings and boots on the right), level and XP under him, then one row of
+- **Character** (home screen and pause menu): a paper doll with the eight armour slots round the warrior (helm,
+  shoulders, chest and wrists on the left; waist, gloves, leggings and boots on the right), level and XP under him, then one row of
   weapon slots: **Main hand, Off hand, Two hand, Shield** (Two hand only from level 10 and Off hand from 16, when those
   styles are learned, unless something's already in them) (the main hand serves both weapon and shield and dual wield;
   the slots the style in use lit), then stats (health, damage bonus, crit, armour and what it takes off a hit from
@@ -141,7 +141,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
 - The home screen is a **dashboard** (`title` in `src/main.ts`, its figures in `src/ui/dashboard.ts`): a row for each character,
   the last played first, with their portrait and level, class icon, name in their class's colour (`CLASS_COLOUR` in
   `src/ui/classes.ts`), money (no copper past a gold, no silver past a hundred), achievement points, gear sets complete, how
-  many of the Meeting Stone's dungeons and raids beaten, and time played. A set is complete once all six of its armour pieces have been found (kept as transmog's
+  many of the Meeting Stone's dungeons and raids beaten, and time played. A set is complete once all eight of its armour pieces have been found (kept as transmog's
   looks are, even once sold), of the 13 a class has. Tap a row to pick; its cog changes name or race, or deletes; **+ New
   character** ends the list. Under them the **Account**: companions, mounts and rare elites (each kind once, whoever found or
   slew it), every character's achievement points together, gear sets of all nine classes' 117, and time played (deleted
@@ -802,7 +802,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   skull on the maps lead back to your body. Within **14 m** of it, **Resurrect** brings you back where you stand, with
   **half** your health (rage, Focus, Mana and Energy as they were); the Hunter's pet comes to your side. No timer, no
   spirit healer, no sickness (nothing may run out with time). Each fall counts towards Deaths.
-- **Greens:** a cleared camp gives one **20%** of the time up to level 10, **15%** after (`LOOT.campChance`) (camps no longer count towards anything else); **10%** of those are a **blue** instead (`LOOT.blueChance`; quests give greens). Wherever a blue would drop (a camp, a rare elite, a chest, the board's reward), **10%** of the time it's an **epic** instead (`LOOT.epicShare`).
+- **Greens:** a cleared camp gives one **24%** of the time up to level 20, **18%** after (`LOOT.campChance`) (camps no longer count towards anything else); **10%** of those are a **blue** instead (`LOOT.blueChance`; quests give greens). Wherever a blue would drop (a camp, a rare elite, a chest, the board's reward), **10%** of the time it's an **epic** instead (`LOOT.epicShare`).
   **Gear is looted, not dropped on the ground** (Steve, 2026-12-17): the green goes into the body of the last of the camp
   to fall, a rare elite's blue and an epic into the killer's own body, and you take them with **Loot** along with any
   quest items (AoE, as above). A body with loot in it glows, pulsing, under a soft halo with bright glints drifting up off it (Steve: "needs to be more obvious"), all tinted by the best in it (purple an epic, blue a blue, green a green, gold quest items, grey only greys). Each item looted floats up over your head in its rarity's colour, as WoW's (grey, green, blue, purple), several at once stacked (Steve).
@@ -817,8 +817,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
 - **The active quest** (Steve, 2026-12-19): tap a quest in the log, then **Make Active Quest** (first of its options; on the
   active one, Clear Active Quest). A golden arrow head round your character (`#qarrow`, `view.questArrow`) then points
   the way to its nearest objective (`questWay` in `sim.ts`): the nearest of its mobs out (or a camp of them), its boss,
-  outlaw or things to find or use; done, whoever takes it in; in another zone, the flight master (or the pass towards
-  it, its flight path not found). Same routing as the arrow above; hidden within 5 m, while flying and while fallen,
+  outlaw or things to find or use; done, whoever takes it in; in another zone, the flight master. Same routing as the arrow above; hidden within 5 m, while flying and while fallen,
   and switched off by Settings → Quest arrow (`questfall-quest-arrow`, on by default).
   Kept per character (`State.track`, the giver and the quest, so a follow-up from the same giver isn't tracked by
   mistake); the log marks it with a small gold arrow head.
@@ -897,15 +896,11 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   4 m, its WoW map's shape, with about twice the ground to walk the zones had before (some 11,000 open cells; a dungeon
   4,000 to 8,000). **Only the zone you're in is laid out in the view and drawn**; which zones have enough of a quest's mobs
   is judged from the maps themselves (`zoneAreas`).
-- **Flight paths** (Steve 2026-12-17, "Make the flightmaster change"): a zone's flight master flies you there only once
-  you've **found him**, walking up within `HEARTH.talk` (5 m) of him (`findPath` in `sim.ts`; event `flightPath`, the
-  banner "[settlement] flight path discovered"; till then his wing overhead and his mark on the maps are green, as WoW's,
-  gold once found), kept with the character for good
-  (`Recent.paths`; a character from before keeps the zones it had handed quests in). The city's is known from the start;
-  a new character walks out of its grand north gate to Elwin Forest. The Hearthstone still takes you to your home inn. While the
-  quests' zone isn't found yet, the flight master's list shows it at the foot, dashed, "Flight path not found: walk
-  there, by way of <the next zone>" (`nextZone`: the fewest passes), and with nothing else to do the maps and the arrow
-  lead to the pass on the way there instead of to him (`onward`).
+- **Between zones** you fly, or hearth home; **no zone is walked out of** (Steve 2026-12-24: "We don't need to allow players to walk
+  between zones. Especially if that will improve performance. Players do a quest and hearth away as it's quicker"). Every
+  zone's edge is closed all round, and the drawing has only the one zone in it. Every flight path is open from the start
+  (Steve 2026-12-20). The next zone is got ready on the way: during a flight, or while the Hearthstone is cast
+  (`lookAhead` in `view.ts`).
 - **The flight master**: one in your city, where you start (a gold **wing** over his head, a banner of
   his beast beside him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
   the city (with its name) and every zone out in the wild open at your level but the one you're in (by name; those not open yet greyed at the foot, what each waits on under its name, "Unlocks at level N" while you're below it, then "N more quests in <the zone before>"), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; the city the Alliance lion), the quest zone on top, a little taller; it (and the city, with a
@@ -929,16 +924,14 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   flat: walking, reach and range ignore the hills.
 - **Laid out from its map** (`layMap` in `src/engine/maps/index.ts`): the map gives rock, open ground, woods (walked
   through), shallows, deep water, lava and WoW's own roads, cell by cell, with the settlement, landmarks, mob pockets,
-  chests, the boss's lair and the ways out where they are in WoW. The game then clears ground round everything that
-  stands somewhere, cuts each way out through to the edge, joins up or closes whatever can't be walked to, sets the
-  settlement's gates where its roads leave, and lays the roads: from the gates to every way out, then a branch to each
-  landmark and the lair, along the map's own roads where it has them, two cells wide, so none stops short of somewhere.
+  chests, and the boss's lair where they are in WoW. The game then clears ground round everything that
+  stands somewhere, closes the edge, joins up or closes whatever can't be walked to, sets the
+  settlement's gates where its roads leave, and lays the roads: from each gate to its farthest landmark, then a branch to each
+  other one and the lair, along the map's own roads where it has them, two cells wide, so none stops short of somewhere.
   Roads cut through woods and cross water on a causeway. A side that's mostly deep water is open sea.
 - **Pockets**: a map's pocket of mobs is one kind (with its casters and leaders: `VARIANTS`), some `SPREAD.count` spread
   round the spots WoW's own spawns are thickest, at tier 0 (by the settlement) to 3 (far out); **quiet ground** has only
-  `LONE` (3) of a wildlife kind wandering. **The way in** (the road from each pass from an easier zone, or the city, to
-  the settlement's gates, `wayIn`) is the zone's easiest: every mob within `WAY_IN.reach` (30 m) of it is tier 0 (Steve
-  2026-12-18: "level 16 spiders on the path to the town").
+  `LONE` (3) of a wildlife kind wandering.
 - **Dungeons and raids** are entered at the Meeting Stone and no other way (Steve 2026-12-24; below, Dungeons and raids): no quests in them and no flights to them. A quest still held in one from before goes as the character is loaded, and the rest of the set hands in without it (if it is done and the only one held, it stays to be handed in).
   They're corridors and large rooms, wide and never a maze, no roads, a camp of tents at the way in. Built
   ones (`hall`) have walls, pillars and floors, caves rock. **Each has scenery of its own** (Steve 2026-12-23): walls or
@@ -952,40 +945,13 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   stands on (`dg_<raid>_lair_<which>`) and what stands round it, `LAIRS` in `src/engine/lairs.ts`; nothing else within 14 m of him,
   and a boss with no row has the hall's plain floor. In every built hall or street the set pieces stand square to the floor too (`placeMarksAt`, `square`). Like the rest of a zone's scenery it's walked through. A hall with no
   `DRESS` row is built from the dungeon pack in its style's colours (`HALL_DRESS`, `world.ts`).
-- **Walking between zones** (Steve 2026-12-17: "entrances and exits to each zone walkable"): a plan's exits
-  (`side slot zone`) are **passes** through the zone's rim, `EXIT.wide` (3) cells across from the middle of the slot's
-  edge out to the zone's box edge, the mountains outside parted round each mouth, the road run out to it. Walk over the
-  mouth's line on the edge (anywhere `PASS.half`, 7 m, either side of the road) and you're in the zone beyond (any zone,
-  any level: its quests wait on the level), **seamlessly** (Steve 2026-12-17/18: "remove loading screens between zones",
-  "It needs to be seamless ... the adjacent zone has already started loading as I walk up to it", for every pass): you go
-  on from just where you'd be were the two zones side by side mouth to mouth, facing the way you were, the camera as it
-  was (`walkOut` and `travel(..., from, out, across)` in `sim.ts`; event `flew` with `walked` and `shift`). The drawing:
-  within 330 m of a pass's mouth the zone beyond is got ready a step at a time (its layout, its hills, its ground and
-  scenery: `prepareAhead` in `view.ts`), and within 260 m it's **drawn in place** past the seam, its ground moved so its
-  pass meets ours (`lookAhead`): each zone draws only its own side of the line through the mouth (its scenery left out
-  past it, its ground cut by a clipping plane: `setSeam` and `place` in `world.ts`), but for the mountains along the edge,
-  kept by one side (the zone whose pass faces north or west); the two grounds blend across the line (Steve 2026-12-18: "a
-  gradient between the 2"): each goes on 10 m past it, and the zone next door's is laid over yours, faded from whole
-  10 m inside its side to gone 10 m inside yours (`BLEND`, `seamFade`, `blend` in `world.ts`); past the seam the hills are the other zone's (`setSeam` in
-  `terrain.ts`, a second hills map in every shader), the ground along every pass's line level on both sides; the light,
-  haze, grade, vignette and sky blend from one zone's to the other's over 45 m either side of the line (`caveMode`,
-  `applyLook(a, b, t)`, a second `Sky` faded in). The same rule holds from either side, so crossing only hands the two
-  over: nothing on screen changes. Every shader is the same in every zone (the hills' phases uniforms), so no zone change
-  rebuilds them. The zone's name comes up, "Entering". Passes pair up on opposite sides (tested), each can be walked out of from its
-  landing (tested); camps keep clear of them. The maps don't mark them (Steve 2026-12-24); near
-  one the label under it reads "Road to <zone>". The links are WoW's
-  own (the table in `docs/zone-maps.md`); the continents are joined by gryphon only. The city's
-  grand north gate stands open (Steve 2026-12-17: "Have the city lead to the first zone", "Have the gate open north for
-  the city, so you're progressing forwards", "Like stormwind, have a grander exit also"): a gatehouse of twin
-  blue-roofed towers (`lm_city_gate`, `scripts/blender/city_gate.py`, drawn ×`GRAND.scale` 1.12 over the wall's gate
-  section and its neighbours) in the middle of the north wall at the head of the main avenue (Steve 2026-12-17: "centre
-  top, not top left"; the Wizard's Sanctum moved to the north-east corner to clear the avenue), and three pairs of stone heroes
-  (`lm_hero_statue`) lining the road out (`GRAND` in `town.ts`); the road runs on to the city's pass (`townZone` in
-  `world.ts`, `CITY_OUT` 26 m past the gate, the woods kept off it) and on to Elwin Forest's west side, as Stormwind's
-  (the one pass whose sides aren't opposite, so the screen fades over it); walking back in lands you just inside the north gate.
+- **The city's gate**: a gatehouse of twin blue-roofed towers (`lm_city_gate`, `scripts/blender/city_gate.py`, drawn ×`GRAND.scale`
+  1.12 over the wall's gate section and its neighbours) in the middle of the north wall at the head of the main avenue
+  (Steve 2026-12-17: "Like stormwind, have a grander exit also"; "centre top, not top left"), its portcullis down since
+  2026-12-24, with three pairs of stone heroes (`lm_hero_statue`) lining the road beyond it (`GRAND` in `town.ts`; the road
+  `CITY_OUT`, 26 m, out of sight).
 - **Settlements:** every wild zone has a small one where you land (`layTown` in `src/engine/town.ts`, kind
-  `settlement`). Its **gates face its passes** (Steve, 2026-12-17: the way you walk in to find it): one in each wall a
-  pass lies toward (`gates` from `layMap`, the way out of each cut clear, the roads leaving from every gate). Only the
+  `settlement`). It has one or two **gates**, where the roads to its farthest landmarks leave it (`gates` from `layMap`). Only the
   fortified ones are **walled** (`WALLED`: the Reach, the Fen, Ferallas, the Expanse, Winterspring Vale, the Marches, as the
   Crossroads, Menethil, Feathermoon, Gadgetzan, Everlook and Light's Hope); the rest are open villages and camps, no
   walls or towers, banners where the gates would be (Steve: "Not every settlement needs walls and gates though. Match
@@ -1161,9 +1127,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
     odd Highborne ruin (a pale pointed arch among broken columns), under a deeper green haze.
 - Mountains ring the world's edge (not the south, behind the camera) and the areas' outer walls, leaving gaps where
   the trails come through. They're solid where they're drawn (Steve 2026-12-18: "You shouldn't be able to run through
-  the rocks at the edge of the map"): a body near a wild zone's edge is pushed out of every edge mountain that may be
-  drawn there, its own and, along a side whose pass faces east or south, the zone next door's that the seam keeps (they
-  come up to 26 m in over the rim): `edgeMountains` in `world.ts`. The forest is oaks, birches and pines (with the odd dead tree, mossy stump or fallen log) where
+  the rocks at the edge of the map"): a body near a wild zone's edge is pushed out of its edge mountains: `edgeMountains` in `world.ts`. The forest is oaks, birches and pines (with the odd dead tree, mossy stump or fallen log) where
   you'd see them, and lighter pines deep in the woods, in open glades near the paths and camps (the odd tree within 3 m of them), thickening further off; trees and rocks block movement,
   bushes and grass don't.
 - **Camps:** a camp wakes when you come within **50 m**, or **80 m** in the view from behind (off for now), which sees further (`CAMP.wake`; `State.wake`, set by the UI from the view) (its enemies are simply standing there, no
@@ -2301,7 +2265,7 @@ Spirit (regen) are the same for both.
 An item has a kind (an armour piece, a one-handed weapon, a shield or a two-handed weapon), an item level, a **class** by its
 item level, a base, and suffixes. Item levels: from two below the quest level (yours, within the zone's band) up to five above that, at most 60 (`rollItem` in loot.ts).
 
-**Slots:** six armour pieces (helm, shoulders, chest, gloves, leggings, boots), always worn, and the weapon slots of
+**Slots:** eight armour pieces, WoW's (helm, shoulders, chest, bracers, gloves, belt, leggings, boots), always worn, and the weapon slots of
 the three fighting styles: **main hand**, **off hand**, **shield** and **two-handed**. A one-handed weapon goes in
 either hand. Only the style in use counts its weapons (armour always counts).
 
@@ -2318,12 +2282,12 @@ either hand. Only the style in use counts its weapons (armour always counts).
 
 (The Paladin's last class is his own, **Sunforged**, in place of Iron Vow: `PALADIN_BRACKETS`.)
 
-Names: the class, then the piece: Helm, Pauldrons, Breastplate, Gauntlets, Legplates, Sabatons, Shield; one-handed
+Names: the class, then the piece: Helm, Pauldrons, Breastplate, Vambraces, Gauntlets, Girdle, Legplates, Sabatons, Shield; one-handed
 Sword, Axe or Mace; two-handed Greatsword, Greataxe, Maul or Spear (spears are two-handed only). A green adds its
 suffix ("Crimson Vigil Breastplate of the Bear").
 
 **Bases:** armour pieces and shields have **armour** = share × 8 × 1.5^((pace(item level) − 1) / 6), rounded; shares: chest
-1, leggings 0.8, helm and shoulders 0.6, gloves and boots 0.5, shield 1.2 (counted only in the weapon and shield
+0.85, leggings 0.65, helm and shoulders 0.5, gloves, belt and boots 0.4, bracers 0.3 (4 for all eight, as WoW shares it out), shield 1.2 (counted only in the weapon and shield
 style). Weapons have a **damage** rating = 10 × 1.5^((pace(item level) − 1) / 6). Everything you deal is multiplied by the
 square root of your weapon's rating over the rating of a weapon of your level (between ×0.6 and ×1.3; dual wield
 averages the two blades), so an old weapon falls behind as you level and a new class is a real upgrade. With no main
@@ -2332,7 +2296,7 @@ hand weapon he fights with his own sword (rating 10) and shield.
 **Armour** cuts a hit by armour / (armour + 128 × 1.5^((attacker level − 1) / 6)): a full set of your level's armour
 takes off about a fifth.
 
-**Suffixes** give attributes: an item has `1 + round(0.6 × pace(item level))` points (one-handed weapons and shields ×1.3,
+**Suffixes** give attributes: an item has `1 + round(0.6 × pace(item level))` points (helm, chest and leggings ×0.9, shoulders, gloves, belt and boots ×0.7, bracers ×0.5: six items' worth for all eight; one-handed weapons and shields ×1.3,
 two-handed weapons ×2.6, so every style's weapons add up to the same), split between the suffix's attributes (35–65%
 to the first). One pool for armour and weapons:
 
@@ -2390,7 +2354,7 @@ although it can drop standalone epics"). Tier 0's pieces are blue, the others' p
 your skills** (`BONUSES` in `src/engine/sets.ts`; Steve 2026-12-23: "The change in abilities comes from set pieces").
 
 All go by WoW's own names, a letter or a word changed only where it can't be (Steve 2026-12-23): Cenarian for Cenarion and Stormsage for Stormrage, whose names are
-characters of WoW's. Tier 9's are named after characters too, so each has a letter changed (Wryn, Turalyan, VanCleaf, Malfurian, Khadgor, Velan, Kel'Thuzar, Nobunda; Windrunner is a family's). Tier 7 has WoW's Valorous before it, being Tier 3's sets again. WoW's Tier 2.5 has no gloves, nor most of Tiers 4 to 10 boots, so ours are named with the rest of their set. The weapons, which WoW's sets have none of, are named to match. Pieces saved under the old names are renamed as they load (`WERE`).
+characters of WoW's. Tier 9's are named after characters too, so each has a letter changed (Wryn, Turalyan, VanCleaf, Malfurian, Khadgor, Velan, Kel'Thuzar, Nobunda; Windrunner is a family's). Tier 7 has WoW's Valorous before it, being Tier 3's sets again. WoW's Tier 2.5 has no gloves, bracers or belt, nor Tiers 4, 5 and 7 to 10 bracers or belts, nor most of Tiers 4 to 10 boots, so ours are named with the rest of their set. The weapons, which WoW's sets have none of, are named to match. Pieces saved under the old names are renamed as they load (`WERE`).
 
 **Tier 0** (levels 50 to 60), 3 and 6 pieces; its look is the class's own of item levels 51 to 60 (Gear, below), its weapons a blue's:
 
@@ -2590,75 +2554,75 @@ brick red and orange for the Shaman (Five Thunders):
 
 | Class | Tier 0's pieces |
 |---|---|
-| Warrior | Helm of Valor, Spaulders of Valor, Breastplate of Valor, Gauntlets of Valor, Legplates of Valor, Boots of Valor, Blade of Valor, Shield of Valor, Greatsword of Valor |
-| Hunter | Beaststalker's Cap, Beaststalker's Mantle, Beaststalker's Tunic, Beaststalker's Gloves, Beaststalker's Pants, Beaststalker's Boots, Beaststalker's Bow, Beaststalker's Quiver |
-| Mage | Magister's Crown, Magister's Mantle, Magister's Robes, Magister's Gloves, Magister's Leggings, Magister's Boots, Magister's Staff, Magister's Orb |
-| Rogue | Shadowcraft Cap, Shadowcraft Spaulders, Shadowcraft Tunic, Shadowcraft Gloves, Shadowcraft Pants, Shadowcraft Boots, Shadowcraft Dagger |
-| Priest | Devout Crown, Devout Mantle, Devout Robe, Devout Gloves, Devout Skirt, Devout Sandals, Devout Staff, Devout Orb |
-| Warlock | Dreadmist Mask, Dreadmist Mantle, Dreadmist Robe, Dreadmist Wraps, Dreadmist Leggings, Dreadmist Sandals, Dreadmist Staff, Dreadmist Orb |
-| Paladin | Lightforge Helm, Lightforge Spaulders, Lightforge Breastplate, Lightforge Gauntlets, Lightforge Legplates, Lightforge Boots, Lightforge Mace, Lightforge Shield, Lightforge Maul |
-| Shaman | Coif of Elements, Pauldrons of Elements, Vest of Elements, Gauntlets of Elements, Kilt of Elements, Boots of Elements, Staff of Elements, Orb of Elements |
-| Druid | Wildheart Cowl, Wildheart Spaulders, Wildheart Vest, Wildheart Gloves, Wildheart Kilt, Wildheart Boots, Wildheart Mace, Wildheart Maul |
+| Warrior | Helm of Valor, Spaulders of Valor, Breastplate of Valor, Bracers of Valor, Gauntlets of Valor, Belt of Valor, Legplates of Valor, Boots of Valor, Blade of Valor, Shield of Valor, Greatsword of Valor |
+| Hunter | Beaststalker's Cap, Beaststalker's Mantle, Beaststalker's Tunic, Beaststalker's Bindings, Beaststalker's Gloves, Beaststalker's Belt, Beaststalker's Pants, Beaststalker's Boots, Beaststalker's Bow, Beaststalker's Quiver |
+| Mage | Magister's Crown, Magister's Mantle, Magister's Robes, Magister's Bindings, Magister's Gloves, Magister's Belt, Magister's Leggings, Magister's Boots, Magister's Staff, Magister's Orb |
+| Rogue | Shadowcraft Cap, Shadowcraft Spaulders, Shadowcraft Tunic, Shadowcraft Bracers, Shadowcraft Gloves, Shadowcraft Belt, Shadowcraft Pants, Shadowcraft Boots, Shadowcraft Dagger |
+| Priest | Devout Crown, Devout Mantle, Devout Robe, Devout Bracers, Devout Gloves, Devout Belt, Devout Skirt, Devout Sandals, Devout Staff, Devout Orb |
+| Warlock | Dreadmist Mask, Dreadmist Mantle, Dreadmist Robe, Dreadmist Bracers, Dreadmist Wraps, Dreadmist Belt, Dreadmist Leggings, Dreadmist Sandals, Dreadmist Staff, Dreadmist Orb |
+| Paladin | Lightforge Helm, Lightforge Spaulders, Lightforge Breastplate, Lightforge Bracers, Lightforge Gauntlets, Lightforge Belt, Lightforge Legplates, Lightforge Boots, Lightforge Mace, Lightforge Shield, Lightforge Maul |
+| Shaman | Coif of Elements, Pauldrons of Elements, Vest of Elements, Bindings of Elements, Gauntlets of Elements, Cord of Elements, Kilt of Elements, Boots of Elements, Staff of Elements, Orb of Elements |
+| Druid | Wildheart Cowl, Wildheart Spaulders, Wildheart Vest, Wildheart Bracers, Wildheart Gloves, Wildheart Belt, Wildheart Kilt, Wildheart Boots, Wildheart Mace, Wildheart Maul |
 
 | Class | Tier 0.5's pieces |
 |---|---|
-| Warrior | Helm of Heroism, Spaulders of Heroism, Breastplate of Heroism, Gauntlets of Heroism, Legplates of Heroism, Boots of Heroism, Blade of Heroism, Shield of Heroism, Greatsword of Heroism |
-| Hunter | Beastmaster's Cap, Beastmaster's Mantle, Beastmaster's Tunic, Beastmaster's Gloves, Beastmaster's Pants, Beastmaster's Boots, Beastmaster's Bow, Beastmaster's Quiver |
-| Mage | Sorcerer's Crown, Sorcerer's Mantle, Sorcerer's Robes, Sorcerer's Gloves, Sorcerer's Leggings, Sorcerer's Boots, Sorcerer's Staff, Sorcerer's Orb |
-| Rogue | Darkmantle Cap, Darkmantle Spaulders, Darkmantle Tunic, Darkmantle Gloves, Darkmantle Pants, Darkmantle Boots, Darkmantle Dagger |
-| Priest | Virtuous Crown, Virtuous Mantle, Virtuous Robe, Virtuous Gloves, Virtuous Skirt, Virtuous Sandals, Virtuous Staff, Virtuous Orb |
-| Warlock | Deathmist Mask, Deathmist Mantle, Deathmist Robe, Deathmist Wraps, Deathmist Leggings, Deathmist Sandals, Deathmist Staff, Deathmist Orb |
-| Paladin | Soulforge Helm, Soulforge Spaulders, Soulforge Breastplate, Soulforge Gauntlets, Soulforge Legplates, Soulforge Boots, Soulforge Mace, Soulforge Shield, Soulforge Maul |
-| Shaman | Coif of The Five Thunders, Pauldrons of The Five Thunders, Vest of The Five Thunders, Gauntlets of The Five Thunders, Kilt of The Five Thunders, Boots of The Five Thunders, Staff of The Five Thunders, Orb of The Five Thunders |
-| Druid | Feralheart Cowl, Feralheart Spaulders, Feralheart Vest, Feralheart Gloves, Feralheart Kilt, Feralheart Boots, Feralheart Mace, Feralheart Maul |
+| Warrior | Helm of Heroism, Spaulders of Heroism, Breastplate of Heroism, Bracers of Heroism, Gauntlets of Heroism, Belt of Heroism, Legplates of Heroism, Boots of Heroism, Blade of Heroism, Shield of Heroism, Greatsword of Heroism |
+| Hunter | Beastmaster's Cap, Beastmaster's Mantle, Beastmaster's Tunic, Beastmaster's Bindings, Beastmaster's Gloves, Beastmaster's Belt, Beastmaster's Pants, Beastmaster's Boots, Beastmaster's Bow, Beastmaster's Quiver |
+| Mage | Sorcerer's Crown, Sorcerer's Mantle, Sorcerer's Robes, Sorcerer's Bindings, Sorcerer's Gloves, Sorcerer's Belt, Sorcerer's Leggings, Sorcerer's Boots, Sorcerer's Staff, Sorcerer's Orb |
+| Rogue | Darkmantle Cap, Darkmantle Spaulders, Darkmantle Tunic, Darkmantle Bracers, Darkmantle Gloves, Darkmantle Belt, Darkmantle Pants, Darkmantle Boots, Darkmantle Dagger |
+| Priest | Virtuous Crown, Virtuous Mantle, Virtuous Robe, Virtuous Bracers, Virtuous Gloves, Virtuous Belt, Virtuous Skirt, Virtuous Sandals, Virtuous Staff, Virtuous Orb |
+| Warlock | Deathmist Mask, Deathmist Mantle, Deathmist Robe, Deathmist Bracers, Deathmist Wraps, Deathmist Belt, Deathmist Leggings, Deathmist Sandals, Deathmist Staff, Deathmist Orb |
+| Paladin | Soulforge Helm, Soulforge Spaulders, Soulforge Breastplate, Soulforge Bracers, Soulforge Gauntlets, Soulforge Belt, Soulforge Legplates, Soulforge Boots, Soulforge Mace, Soulforge Shield, Soulforge Maul |
+| Shaman | Coif of The Five Thunders, Pauldrons of The Five Thunders, Vest of The Five Thunders, Bindings of The Five Thunders, Gauntlets of The Five Thunders, Cord of The Five Thunders, Kilt of The Five Thunders, Boots of The Five Thunders, Staff of The Five Thunders, Orb of The Five Thunders |
+| Druid | Feralheart Cowl, Feralheart Spaulders, Feralheart Vest, Feralheart Bracers, Feralheart Gloves, Feralheart Belt, Feralheart Kilt, Feralheart Boots, Feralheart Mace, Feralheart Maul |
 
 | Class | Tier 1's pieces |
 |---|---|
-| Warrior | Helm of Might, Pauldrons of Might, Breastplate of Might, Gauntlets of Might, Legplates of Might, Sabatons of Might, Kingsbane, Blade of Might, Bulwark of Might, Ashfall, Warhammer of Might |
-| Hunter | Giantstalker's Helmet, Giantstalker's Epaulets, Giantstalker's Breastplate, Giantstalker's Gloves, Giantstalker's Leggings, Giantstalker's Boots, Thunderstring, Giantstalker's Bow, Giantstalker's Quiver |
-| Mage | Arcanist Crown, Arcanist Mantle, Arcanist Robes, Arcanist Gloves, Arcanist Leggings, Arcanist Boots, Astralis, Arcanist Staff, Arcanist Orb |
-| Rogue | Nightslayer Cover, Nightslayer Shoulder Pads, Nightslayer Chestpiece, Nightslayer Gloves, Nightslayer Pants, Nightslayer Boots, Nightsting, Nightslayer Dagger |
-| Priest | Circlet of Prophecy, Mantle of Prophecy, Robes of Prophecy, Gloves of Prophecy, Pants of Prophecy, Boots of Prophecy, Lightbinder, Staff of Prophecy, Orb of Prophecy |
-| Warlock | Felheart Horns, Felheart Shoulder Pads, Felheart Robes, Felheart Gloves, Felheart Pants, Felheart Slippers, Soulwick, Felheart Staff, Felheart Orb |
-| Paladin | Lawbringer Helm, Lawbringer Spaulders, Lawbringer Chestguard, Lawbringer Gauntlets, Lawbringer Legplates, Lawbringer Boots, Dawnmaul, Lawbringer Hammer, Aegis of the Lawbringer, Dawnforge, Lawbringer Greathammer |
-| Shaman | Earthfury Helmet, Earthfury Epaulets, Earthfury Vestments, Earthfury Gauntlets, Earthfury Legguards, Earthfury Boots, Stormroot, Earthfury Staff, Earthfury Orb |
-| Druid | Cenarian Helm, Cenarian Spaulders, Cenarian Vestments, Cenarian Gloves, Cenarian Leggings, Cenarian Boots, Thornclaw, Cenarian Mace, Moonbough, Cenarian Greatmaul |
+| Warrior | Helm of Might, Pauldrons of Might, Breastplate of Might, Bracers of Might, Gauntlets of Might, Belt of Might, Legplates of Might, Sabatons of Might, Kingsbane, Blade of Might, Bulwark of Might, Ashfall, Warhammer of Might |
+| Hunter | Giantstalker's Helmet, Giantstalker's Epaulets, Giantstalker's Breastplate, Giantstalker's Bracers, Giantstalker's Gloves, Giantstalker's Belt, Giantstalker's Leggings, Giantstalker's Boots, Thunderstring, Giantstalker's Bow, Giantstalker's Quiver |
+| Mage | Arcanist Crown, Arcanist Mantle, Arcanist Robes, Arcanist Bindings, Arcanist Gloves, Arcanist Belt, Arcanist Leggings, Arcanist Boots, Astralis, Arcanist Staff, Arcanist Orb |
+| Rogue | Nightslayer Cover, Nightslayer Shoulder Pads, Nightslayer Chestpiece, Nightslayer Bracelets, Nightslayer Gloves, Nightslayer Belt, Nightslayer Pants, Nightslayer Boots, Nightsting, Nightslayer Dagger |
+| Priest | Circlet of Prophecy, Mantle of Prophecy, Robes of Prophecy, Vambraces of Prophecy, Gloves of Prophecy, Girdle of Prophecy, Pants of Prophecy, Boots of Prophecy, Lightbinder, Staff of Prophecy, Orb of Prophecy |
+| Warlock | Felheart Horns, Felheart Shoulder Pads, Felheart Robes, Felheart Bracers, Felheart Gloves, Felheart Belt, Felheart Pants, Felheart Slippers, Soulwick, Felheart Staff, Felheart Orb |
+| Paladin | Lawbringer Helm, Lawbringer Spaulders, Lawbringer Chestguard, Lawbringer Bracers, Lawbringer Gauntlets, Lawbringer Belt, Lawbringer Legplates, Lawbringer Boots, Dawnmaul, Lawbringer Hammer, Aegis of the Lawbringer, Dawnforge, Lawbringer Greathammer |
+| Shaman | Earthfury Helmet, Earthfury Epaulets, Earthfury Vestments, Earthfury Bracers, Earthfury Gauntlets, Earthfury Belt, Earthfury Legguards, Earthfury Boots, Stormroot, Earthfury Staff, Earthfury Orb |
+| Druid | Cenarian Helm, Cenarian Spaulders, Cenarian Vestments, Cenarian Bracers, Cenarian Gloves, Cenarian Belt, Cenarian Leggings, Cenarian Boots, Thornclaw, Cenarian Mace, Moonbough, Cenarian Greatmaul |
 
 | Class | Tier 2's pieces |
 |---|---|
-| Warrior | Helm of Wrath, Pauldrons of Wrath, Breastplate of Wrath, Gauntlets of Wrath, Legplates of Wrath, Sabatons of Wrath, Blade of Wrath, Shield of Wrath, Warhammer of Wrath |
-| Hunter | Dragonstalker's Helm, Dragonstalker's Spaulders, Dragonstalker's Breastplate, Dragonstalker's Gauntlets, Dragonstalker's Legguards, Dragonstalker's Greaves, Dragonstalker's Bow, Dragonstalker's Quiver |
-| Mage | Netherwind Crown, Netherwind Mantle, Netherwind Robes, Netherwind Gloves, Netherwind Pants, Netherwind Boots, Netherwind Staff, Netherwind Orb |
-| Rogue | Bloodfang Hood, Bloodfang Spaulders, Bloodfang Chestpiece, Bloodfang Gloves, Bloodfang Pants, Bloodfang Boots, Bloodfang Dagger |
-| Priest | Halo of Transcendence, Pauldrons of Transcendence, Robes of Transcendence, Handguards of Transcendence, Leggings of Transcendence, Boots of Transcendence, Staff of Transcendence, Orb of Transcendence |
-| Warlock | Nemesis Skullcap, Nemesis Spaulders, Nemesis Robes, Nemesis Gloves, Nemesis Leggings, Nemesis Boots, Nemesis Staff, Nemesis Orb |
-| Paladin | Judgement Crown, Judgement Spaulders, Judgement Breastplate, Judgement Gauntlets, Judgement Legplates, Judgement Sabatons, Judgement Hammer, Judgement Shield, Judgement Greathammer |
-| Shaman | Helmet of Ten Storms, Epaulets of Ten Storms, Breastplate of Ten Storms, Gauntlets of Ten Storms, Legplates of Ten Storms, Greaves of Ten Storms, Staff of Ten Storms, Orb of Ten Storms |
-| Druid | Stormsage Cover, Stormsage Pauldrons, Stormsage Chestguard, Stormsage Handguards, Stormsage Legguards, Stormsage Boots, Stormsage Mace, Stormsage Greatmaul |
+| Warrior | Helm of Wrath, Pauldrons of Wrath, Breastplate of Wrath, Bracelets of Wrath, Gauntlets of Wrath, Waistband of Wrath, Legplates of Wrath, Sabatons of Wrath, Blade of Wrath, Shield of Wrath, Warhammer of Wrath |
+| Hunter | Dragonstalker's Helm, Dragonstalker's Spaulders, Dragonstalker's Breastplate, Dragonstalker's Bracers, Dragonstalker's Gauntlets, Dragonstalker's Belt, Dragonstalker's Legguards, Dragonstalker's Greaves, Dragonstalker's Bow, Dragonstalker's Quiver |
+| Mage | Netherwind Crown, Netherwind Mantle, Netherwind Robes, Netherwind Bindings, Netherwind Gloves, Netherwind Belt, Netherwind Pants, Netherwind Boots, Netherwind Staff, Netherwind Orb |
+| Rogue | Bloodfang Hood, Bloodfang Spaulders, Bloodfang Chestpiece, Bloodfang Bracers, Bloodfang Gloves, Bloodfang Belt, Bloodfang Pants, Bloodfang Boots, Bloodfang Dagger |
+| Priest | Halo of Transcendence, Pauldrons of Transcendence, Robes of Transcendence, Bindings of Transcendence, Handguards of Transcendence, Belt of Transcendence, Leggings of Transcendence, Boots of Transcendence, Staff of Transcendence, Orb of Transcendence |
+| Warlock | Nemesis Skullcap, Nemesis Spaulders, Nemesis Robes, Nemesis Bracers, Nemesis Gloves, Nemesis Belt, Nemesis Leggings, Nemesis Boots, Nemesis Staff, Nemesis Orb |
+| Paladin | Judgement Crown, Judgement Spaulders, Judgement Breastplate, Judgement Bindings, Judgement Gauntlets, Judgement Belt, Judgement Legplates, Judgement Sabatons, Judgement Hammer, Judgement Shield, Judgement Greathammer |
+| Shaman | Helmet of Ten Storms, Epaulets of Ten Storms, Breastplate of Ten Storms, Bracers of Ten Storms, Gauntlets of Ten Storms, Belt of Ten Storms, Legplates of Ten Storms, Greaves of Ten Storms, Staff of Ten Storms, Orb of Ten Storms |
+| Druid | Stormsage Cover, Stormsage Pauldrons, Stormsage Chestguard, Stormsage Bracers, Stormsage Handguards, Stormsage Belt, Stormsage Legguards, Stormsage Boots, Stormsage Mace, Stormsage Greatmaul |
 
 | Class | Tier 2.5's pieces |
 |---|---|
-| Warrior | Conqueror's Crown, Conqueror's Spaulders, Conqueror's Breastplate, Conqueror's Gauntlets, Conqueror's Legguards, Conqueror's Greaves, Conqueror's Blade, Conqueror's Shield, Conqueror's Warhammer |
-| Hunter | Striker's Diadem, Striker's Pauldrons, Striker's Hauberk, Striker's Gauntlets, Striker's Leggings, Striker's Footguards, Striker's Bow, Striker's Quiver |
-| Mage | Enigma Circlet, Enigma Shoulderpads, Enigma Robes, Enigma Gloves, Enigma Leggings, Enigma Boots, Enigma Staff, Enigma Orb |
-| Rogue | Deathdealer's Helm, Deathdealer's Spaulders, Deathdealer's Vest, Deathdealer's Gloves, Deathdealer's Leggings, Deathdealer's Boots, Deathdealer's Dagger |
-| Priest | Tiara of the Oracle, Mantle of the Oracle, Vestments of the Oracle, Gloves of the Oracle, Trousers of the Oracle, Footwraps of the Oracle, Staff of the Oracle, Orb of the Oracle |
-| Warlock | Doomcaller's Circlet, Doomcaller's Mantle, Doomcaller's Robes, Doomcaller's Gloves, Doomcaller's Trousers, Doomcaller's Footwraps, Doomcaller's Staff, Doomcaller's Orb |
-| Paladin | Avenger's Crown, Avenger's Pauldrons, Avenger's Breastplate, Avenger's Gauntlets, Avenger's Legguards, Avenger's Greaves, Avenger's Hammer, Avenger's Shield, Avenger's Greathammer |
-| Shaman | Stormcaller's Diadem, Stormcaller's Pauldrons, Stormcaller's Hauberk, Stormcaller's Gauntlets, Stormcaller's Leggings, Stormcaller's Footguards, Stormcaller's Staff, Stormcaller's Orb |
-| Druid | Genesis Helm, Genesis Shoulderpads, Genesis Vest, Genesis Gloves, Genesis Trousers, Genesis Boots, Genesis Mace, Genesis Greatmaul |
+| Warrior | Conqueror's Crown, Conqueror's Spaulders, Conqueror's Breastplate, Conqueror's Bracers, Conqueror's Gauntlets, Conqueror's Girdle, Conqueror's Legguards, Conqueror's Greaves, Conqueror's Blade, Conqueror's Shield, Conqueror's Warhammer |
+| Hunter | Striker's Diadem, Striker's Pauldrons, Striker's Hauberk, Striker's Bracers, Striker's Gauntlets, Striker's Belt, Striker's Leggings, Striker's Footguards, Striker's Bow, Striker's Quiver |
+| Mage | Enigma Circlet, Enigma Shoulderpads, Enigma Robes, Enigma Bindings, Enigma Gloves, Enigma Sash, Enigma Leggings, Enigma Boots, Enigma Staff, Enigma Orb |
+| Rogue | Deathdealer's Helm, Deathdealer's Spaulders, Deathdealer's Vest, Deathdealer's Bracers, Deathdealer's Gloves, Deathdealer's Belt, Deathdealer's Leggings, Deathdealer's Boots, Deathdealer's Dagger |
+| Priest | Tiara of the Oracle, Mantle of the Oracle, Vestments of the Oracle, Bindings of the Oracle, Gloves of the Oracle, Cord of the Oracle, Trousers of the Oracle, Footwraps of the Oracle, Staff of the Oracle, Orb of the Oracle |
+| Warlock | Doomcaller's Circlet, Doomcaller's Mantle, Doomcaller's Robes, Doomcaller's Bindings, Doomcaller's Gloves, Doomcaller's Cord, Doomcaller's Trousers, Doomcaller's Footwraps, Doomcaller's Staff, Doomcaller's Orb |
+| Paladin | Avenger's Crown, Avenger's Pauldrons, Avenger's Breastplate, Avenger's Bracers, Avenger's Gauntlets, Avenger's Girdle, Avenger's Legguards, Avenger's Greaves, Avenger's Hammer, Avenger's Shield, Avenger's Greathammer |
+| Shaman | Stormcaller's Diadem, Stormcaller's Pauldrons, Stormcaller's Hauberk, Stormcaller's Bracers, Stormcaller's Gauntlets, Stormcaller's Girdle, Stormcaller's Leggings, Stormcaller's Footguards, Stormcaller's Staff, Stormcaller's Orb |
+| Druid | Genesis Helm, Genesis Shoulderpads, Genesis Vest, Genesis Wristguards, Genesis Gloves, Genesis Waistguard, Genesis Trousers, Genesis Boots, Genesis Mace, Genesis Greatmaul |
 
 | Class | Tier 3's pieces |
 |---|---|
-| Warrior | Dreadnaught Helmet, Dreadnaught Pauldrons, Dreadnaught Breastplate, Dreadnaught Gauntlets, Dreadnaught Legplates, Dreadnaught Sabatons, Dreadnaught Blade, Dreadnaught Shield, Dreadnaught Warhammer |
-| Hunter | Cryptstalker Headpiece, Cryptstalker Spaulders, Cryptstalker Tunic, Cryptstalker Handguards, Cryptstalker Legguards, Cryptstalker Boots, Cryptstalker Bow, Cryptstalker Quiver |
-| Mage | Frostfire Circlet, Frostfire Shoulderpads, Frostfire Robe, Frostfire Gloves, Frostfire Leggings, Frostfire Sandals, Frostfire Staff, Frostfire Orb |
-| Rogue | Bonescythe Helmet, Bonescythe Pauldrons, Bonescythe Breastplate, Bonescythe Gauntlets, Bonescythe Legplates, Bonescythe Sabatons, Bonescythe Dagger |
-| Priest | Circlet of Faith, Shoulderpads of Faith, Robe of Faith, Gloves of Faith, Leggings of Faith, Sandals of Faith, Staff of Faith, Orb of Faith |
-| Warlock | Plagueheart Circlet, Plagueheart Shoulderpads, Plagueheart Robe, Plagueheart Gloves, Plagueheart Leggings, Plagueheart Sandals, Plagueheart Staff, Plagueheart Orb |
-| Paladin | Redemption Headpiece, Redemption Spaulders, Redemption Tunic, Redemption Handguards, Redemption Legguards, Redemption Boots, Redemption Hammer, Redemption Shield, Redemption Greathammer |
-| Shaman | Earthshatterer Headpiece, Earthshatterer Spaulders, Earthshatterer Tunic, Earthshatterer Handguards, Earthshatterer Legguards, Earthshatterer Boots, Earthshatterer Staff, Earthshatterer Orb |
-| Druid | Dreamwalker Headpiece, Dreamwalker Spaulders, Dreamwalker Tunic, Dreamwalker Handguards, Dreamwalker Legguards, Dreamwalker Boots, Dreamwalker Mace, Dreamwalker Greatmaul |
+| Warrior | Dreadnaught Helmet, Dreadnaught Pauldrons, Dreadnaught Breastplate, Dreadnaught Bracers, Dreadnaught Gauntlets, Dreadnaught Waistguard, Dreadnaught Legplates, Dreadnaught Sabatons, Dreadnaught Blade, Dreadnaught Shield, Dreadnaught Warhammer |
+| Hunter | Cryptstalker Headpiece, Cryptstalker Spaulders, Cryptstalker Tunic, Cryptstalker Wristguards, Cryptstalker Handguards, Cryptstalker Girdle, Cryptstalker Legguards, Cryptstalker Boots, Cryptstalker Bow, Cryptstalker Quiver |
+| Mage | Frostfire Circlet, Frostfire Shoulderpads, Frostfire Robe, Frostfire Bindings, Frostfire Gloves, Frostfire Belt, Frostfire Leggings, Frostfire Sandals, Frostfire Staff, Frostfire Orb |
+| Rogue | Bonescythe Helmet, Bonescythe Pauldrons, Bonescythe Breastplate, Bonescythe Bracers, Bonescythe Gauntlets, Bonescythe Waistguard, Bonescythe Legplates, Bonescythe Sabatons, Bonescythe Dagger |
+| Priest | Circlet of Faith, Shoulderpads of Faith, Robe of Faith, Bindings of Faith, Gloves of Faith, Belt of Faith, Leggings of Faith, Sandals of Faith, Staff of Faith, Orb of Faith |
+| Warlock | Plagueheart Circlet, Plagueheart Shoulderpads, Plagueheart Robe, Plagueheart Bindings, Plagueheart Gloves, Plagueheart Belt, Plagueheart Leggings, Plagueheart Sandals, Plagueheart Staff, Plagueheart Orb |
+| Paladin | Redemption Headpiece, Redemption Spaulders, Redemption Tunic, Redemption Wristguards, Redemption Handguards, Redemption Girdle, Redemption Legguards, Redemption Boots, Redemption Hammer, Redemption Shield, Redemption Greathammer |
+| Shaman | Earthshatterer Headpiece, Earthshatterer Spaulders, Earthshatterer Tunic, Earthshatterer Wristguards, Earthshatterer Handguards, Earthshatterer Girdle, Earthshatterer Legguards, Earthshatterer Boots, Earthshatterer Staff, Earthshatterer Orb |
+| Druid | Dreamwalker Headpiece, Dreamwalker Spaulders, Dreamwalker Tunic, Dreamwalker Wristguards, Dreamwalker Handguards, Dreamwalker Girdle, Dreamwalker Legguards, Dreamwalker Boots, Dreamwalker Mace, Dreamwalker Greatmaul |
 
 - Item level **60**, fixed stats: **1.5×** a green's points for Tier 0 (as any blue), **2.2×** for Tier 0.5, **3.1×** for Tier 1, **4.2×** for Tier 2, **5.6×** for Tier 2.5, **7.3×** for Tier 3, then **9.4×**, **12×**, **15×**, **18.7×**, **23.2×**, **28.8×** and **35.7×** for Tiers 4 to 10: each about 1.3× the damage and 1.2× the health of the last, so it's needed for what comes next (`EPIC.budget`). Chance to crit past 100%, as the last of them give, goes to a crit's damage instead,
   60% your main attribute and 40% Stamina; the level's armour or weapon rating. A piece found when its set gave less is
@@ -2827,7 +2791,7 @@ none lost.
 Each armour piece worn shows on the warrior in its class's colours: the knight's own plate with its metal recoloured
 (by class, from Recruit's to the last: worn rust-brown iron, dull iron, bright steel, blued steel, blackened steel,
 gold; under the plate sets below) and its cloth too (drab, green, red, royal blue, crimson, white). The arms split at the elbow
-(shoulders, gloves) and the legs at the knee (leggings, boots), so every piece shows on its own; an empty slot shows
+(shoulders, gloves; the bracers above the glove) and the legs at the knee (leggings, boots), so every piece shows on its own; an empty slot shows
 his own steel. He holds the weapons of the style in use (sword and shield: main hand and shield; two-handed; dual
 wield: a blade in each hand), a model for each class and weapon type (`src/ui/gearLook.ts`). In the run and on the paper doll.
 
@@ -3028,10 +2992,106 @@ comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"
 - **The bar** takes 100 to fill: a whole pack is worth 6 whatever its size at your level (so about seventeen packs), a rare elite 10, a passive beast 1. No timer. You start at the way in (Steve, 2026-12-24: "so players are encouraged to make their way through the dungeons, not farm mobs at the start"). The golden arrow leads to the next boss: in a raid the nearest of those still standing while there's bar to fill; full, or none of them left, the last one's room, whether he's there yet or not. What you kill stays dead.
 - **A raid's bosses** wait in their rooms on the way and can be left be (Steve, 2026-12-24: "Sub bosses should be optional... Sub bosses count for a large number of mobs"), each worth 25 of the bar, as much as eight packs in a raid with several (four in one with a couple), with 0.6× a guardian's health and blows and each leaves an epic of no set, as good as a piece of the set before (Steve, 2026-12-24: no token, "or it'd be too quickly and easy to farm the full set. However they should drop a non set epic"). In a raid with several, packs are worth 3 and rares 5, so there's more of it to see. Its last boss is its guardian (0.75× a dungeon's strength for his kind, being made harder).
 - **The boss** (`docs/guardians.md`) rises with his escort in his own room, where WoW has him (`bossRoom` in `rifts.ts`), as soon as the bar is full, and waits there for you. He's down, and it's over: a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
-- **Loot** (Steve, 2026-12-24: "Dungeons 1-59, final boss drops an epic. Sub bosses drop a rare. Dungeons 60+, final boss drops a token and set piece, sub bosses drop a non set epic"), every time. Tier 0's places, below 60, go by the second rule too ("Basically anything with a set piece should drop from the final boss. Other bosses a standalone" epic). Where there's no set, any boss leaves a rare, or an epic 20% of the time (Steve, later that day: "Dungeons with no set: have bosses drop a rare with a chance of an epic"). Only raids have other bosses so far. The mobs' own drops are 15% likelier to be blue, and carry 15% more coin, a step (6% past 10).
-- **Set pieces and tokens** (Steve, 2026-12-24: "Have it so bosses drop a random piece for the set. They will also drop a token. Trade X tokens for a set piece. So always progressing"): the boss of any place with a set always leaves one piece of it, any of your class's, whether you've had it or not ("Even pieces that have been got can drop again, like in wow. Makes it that much sweeter the right piece drops"), and a **token** of that set, straight to your purse (`State.recent.tokens`, the character's own; they take no room). **Five tokens** buy the piece of that set you choose, at the Meeting Stone: Set pieces on the set's page, where the ones you've found are ticked. It goes into your bag, so it needs room there. A token buys only its own set.
+- **Loot** (Steve, 2026-12-24: "Dungeons 1-59, final boss drops an epic. Sub bosses drop a rare. Dungeons 60+, final boss drops a token and set piece, sub bosses drop a non set epic"), every time. The last boss of a place with a set leaves a piece of it, a token **and** a non-set piece (Steve, 22:12: "bosses should drop a set piece and a non set piece. So it could be a set helmet and a non piece sword"). Tier 0's places, below 60, go by the second rule too ("Basically anything with a set piece should drop from the final boss. Other bosses a standalone" epic). Where there's no set, any boss leaves a rare, or an epic 20% of the time (Steve, later that day: "Dungeons with no set: have bosses drop a rare with a chance of an epic"). Only raids have other bosses so far. The mobs' own drops are 15% likelier to be blue, and carry 15% more coin, a step (6% past 10).
+- **Set pieces and tokens** (Steve, 2026-12-24: "Have it so bosses drop a random piece for the set. They will also drop a token. Trade X tokens for a set piece. So always progressing"): the boss of any place with a set always leaves one piece of it, any of your class's, whether you've had it or not ("Even pieces that have been got can drop again, like in wow. Makes it that much sweeter the right piece drops"), and a **token** of that set, straight to your purse (`State.recent.tokens`, the character's own; they take no room). **Four tokens** buy the piece of that set you choose, at the Meeting Stone: Set pieces on the set's page, where the ones you've found are ticked. It goes into your bag, so it needs room there. A token buys only its own set.
 - **Leaving:** the Hearthstone. It waits as you left it, bar and all, and so it does if you close the game; or start another (one at a time). No flying or walking out.
 - **Falling:** you run back from the way in; the bar is kept, the boss is whole again.
+
+### Bosses' own weapons and shields
+
+Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic loot". Every boss of the old world's dungeons and raids leaves WoW's best-known weapons and shields of his own (`src/engine/bossLoot.ts`), only ever ones your class can use, each with its own model and picture. In a dungeon where only the last boss stands, he leaves what the others there do in WoW. No legendaries. (What follows is Claude's.)
+
+- **How often** (`RIFT_LOOT`): half of the non-set pieces bosses leave are one of their own (`own`), the rest any epic (or rare, where there's no set).
+- **How good** (`bossItem`): a rare (1.5× a green's points) in the levelling dungeons, five levels above the dungeon's, and at Tier 0; past that an epic, its points between the set before the place's and its own. 60% go to your class's main attribute, the rest to Stamina.
+- **At the Meeting Stone**: Bosses' weapons on a place's page lists those your class can use, who leaves each, and ticks the ones you've had (`Recent.arms`). They don't count towards Completed.
+
+| Boss | Leaves |
+| --- | --- |
+| Taragamon the Hungerer (Ragefire Cavern) | Cursed Felblade (one-handed sword) |
+| Mutanus the Devourer (The Wailing Caves) | Venomstrike (bow), Stinging Viper (one-handed mace), Living Root (staff), Kreshe's Back (shield) |
+| Edwin VanCleeve (The Dead Mines) | Cruel Barb (one-handed sword), Smite's Mighty Hammer (two-handed mace), Smite's Reaver (one-handed axe), Cookie's Tenderiser (one-handed mace), Emberstone Staff (staff), Buzzer Blade (dagger), Impaling Harpoon (spear) |
+| Archmage Arugal (Shadefang Keep) | Butcher's Cleaver (one-handed axe), Meteor Shard (dagger), Oddo's Ley Staff (staff), Arced War Axe (two-handed axe) |
+| Aku'mei (Blackfathom Depths) | Strike of the Hydra (two-handed sword), Rod of the Sleepwalker (staff), Bite of Serra'kiss (dagger), Fallenroot Longbow (bow) |
+| Bazil Thredd (The Stockades) | Prison Shank (dagger), Kamm's Walking Stick (staff) |
+| Bloodmage Thalnus (Scarlet Abbey Graveyard) | Morbid Dawn (two-handed sword), Necrotic Wand (wand) |
+| Mekgineer Thermaplugg (Gnomeragan) | Thermaplugg's Left Arm (two-handed axe), Thermaplugg's Central Core (shield), Hydrocane (staff), Electrocutioner Leg (one-handed sword), Manual Crowd Pummeller (two-handed mace) |
+| Charlgah Razorflank (Razorfen Krall) | Corpsemaker (two-handed axe), Nightstalker Bow (bow), Heart of Agamagan (shield), Swinetusk Shank (dagger), Death Prophet Spine (staff) |
+| Arcanist Doane (Scarlet Abbey Library) | Illusionary Rod (staff), Hypnotic Blade (dagger) |
+| Herod (Scarlet Abbey Armoury) | Ravager (two-handed axe) |
+| High Inquisitor Whitemayne (Scarlet Abbey Cathedral) | Hand of Righteousness (one-handed mace), Aegis of the Scarlet Commander (shield), Mograyne's Might (two-handed mace) |
+| Amnennar the Coldbringer (Razorfen Barrow) | Coldrage Dagger (dagger), X'caliboar (two-handed sword), Plaguerot Sprig (wand) |
+| Archaedus (Uldamon) | Stoneslayer (two-handed sword), Galgan's Firehammer (one-handed mace), Baelogg's Shortbow (bow), Olaf's All Purpose Shield (shield), Stone Keeper Spire (staff) |
+| Chief Ukorz Sandscalpe (Zul'Farrag) | Jang'thrazz the Protector (one-handed sword), Sang'thrazz the Deflector (one-handed sword), The Hand of Antu'sull (one-handed mace), Zum'raah's Vexing Cane (staff), Gahz'rila Fang (dagger) |
+| Princess Theradris (Maraudan) | Princess Theradris' Sceptre (two-handed mace), Blade of Eternal Darkness (dagger), Inventor's Focal Sword (one-handed sword), Gatorbite Axe (two-handed axe), Noxious Shooter (wand) |
+| Shade of Eranicus (The Sunken Temple) | Dragon's Call (one-handed sword), Spire of Hakkarr (staff), Dire Nail (dagger), Smouldering Claw (spear) |
+| Emperor Dagran Thaurisson (Blackrock Deeps) | Ironfoe (one-handed mace), Dreadforge Retaliator (two-handed axe), Houndmaster's Bow (bow), Kindling Stave (staff), Flarethorn (dagger) |
+| Overlord Wyrmthalek (Lower Blackrock Spires) | Blackcrow (crossbow), Fang of the Crystal Spider (dagger), Chillpike (spear), Bashguuder (one-handed mace), Trindlehaven Staff (staff), Relentless Scythe (two-handed sword) |
+| Alzzin the Wildshaper (Dire Mawl East) | Fiendish Machete (one-handed sword), Satyr's Bow (bow), Lethendris's Wand (wand) |
+| Prince Tortheldrim (Dire Mawl West) | Stoneshatter (crossbow), Stoneflower Staff (staff), Petrified Bark Shield (shield), Blade of the New Moon (dagger) |
+| King Gordokk (Dire Mawl North) | Barbarous Blade (two-handed sword), Mana Channelling Wand (wand), Monstrous Glaive (spear), Treant's Bane (two-handed axe) |
+| General Drakkisath (Upper Blackrock Spires) | Dal'Rhend's Sacred Charge (one-handed sword), Dal'Rhend's Tribal Guardian (one-handed sword), Felstriker (dagger), Blackhande Doomsaw (spear), Draconian Deflector (shield), Blackblade of Shahraam (two-handed sword) |
+| Darkmaster Gandeling (Scholomanse) | Headmaster's Charge (staff), Mirrah's Song (one-handed sword), Ancient Bone Bow (bow), Witchblade (dagger), Barovan Family Sword (two-handed sword) |
+| Balnazzer (Strathholme Living Side) | Skull's Ghastly Touch (wand), Demonshear (two-handed sword), Hammer of the Grand Crusader (two-handed mace), Gift of the Elven Magi (dagger) |
+| Baron Rivendere (Strathholme Dead Side) | Runeblade of Baron Rivendere (two-handed sword), Skullforge Reaver (one-handed sword), Slavedriver's Cane (staff), Screeching Bow (bow), Husk of Nerub'enkaan (shield), Bonescraper (dagger) |
+| Gharr (The Moulten Core) | Drillborer Disk (shield), Aurastone Hammer (one-handed mace), Brutality Blade (one-handed sword), Gutgore Ripper (dagger) |
+| Gehennash, Lucifronn (The Moulten Core) | Crimson Shocker (wand) |
+| Shazrah, Lucifronn, Gehennash (The Moulten Core) | Sorcerous Dagger (dagger) |
+| Baron Geddonn, Golemmag the Incinerator (The Moulten Core) | Obsidian Edged Blade (two-handed sword) |
+| Magmadarr (The Moulten Core) | Striker's Mark (bow), Earthshaker (two-handed mace) |
+| Golemmag the Incinerator (The Moulten Core) | Staff of Dominance (staff), Azuresong Mageblade (one-handed sword) |
+| Sulfuronn Harbinger (The Moulten Core) | Shadowstrike (spear) |
+| Majordomo Executis (The Moulten Core) | Core Hound Tooth (dagger), Finkel's Lava Dredger (two-handed mace) |
+| Ragnarros the Firelord (The Moulten Core) | Perdition's Blade (dagger), Bonereaver's Edge (two-handed sword), Spinal Reaper (two-handed axe), Malistarr's Defender (shield) |
+| Onyxea (Onyxea's Lair) | Deathbringer (one-handed axe), Vis'kagg the Bloodletter (one-handed sword) |
+| Razorgorr the Untamed (Blackwings' Lair) | Spineshatter (one-handed mace), The Untamed Blade (two-handed sword) |
+| Vaelastrass the Corrupt (Blackwings' Lair) | Dragonfang Blade (dagger), Red Dragonscale Protector (shield) |
+| Broodlord Lashlayar (Blackwings' Lair) | Heartstriker (bow), Maladathe, Runed Blade of the Black Flight (one-handed sword) |
+| Firemawe, Ebonrocc, Flamegorr (Blackwings' Lair) | Drake Talon Cleaver (two-handed axe), Shadow Wing Focus Staff (staff) |
+| Flamegorr (Blackwings' Lair) | Dragon's Touch (wand), Herald of Woe (two-handed mace) |
+| Chromaggos (Blackwings' Lair) | Ashjre'thull, Crossbow of Smiting (crossbow), Chromatically Tempered Sword (one-handed sword), Claw of Chromaggos (dagger), Elementium Reinforced Bulwark (shield) |
+| Nefarion (Blackwings' Lair) | Ashkandii, Greatsword of the Brotherhood (two-handed sword), Crul'shorukk, Edge of Chaos (one-handed axe), Lok'ameer il Romathis (one-handed mace), Staff of the Shadow Flame (staff) |
+| High Priest Venoxiss (Zul'Gurubb) | Fang of Venoxiss (dagger) |
+| High Priestess Jeklikk (Zul'Gurubb) | Jeklikk's Crusher (two-handed mace) |
+| Gahz'rankaa (Zul'Gurubb) | Nat Paggle's Fish Terminator (staff), Tiggule's Harpoon (spear) |
+| Jin'doo the Hexxer (Zul'Gurubb) | Jin'doo's Judgement (staff), Jin'doo's Hexxer (one-handed mace) |
+| High Priestess Arlock, High Priest Thekall (Zul'Gurubb) | Zulian Slicer (one-handed sword) |
+| Gri'lekk (Zul'Gurubb) | Gri'lekk's Carver (two-handed axe) |
+| Hazza'rahh (Zul'Gurubb) | Thoughtblighter (wand) |
+| Renatakki (Zul'Gurubb) | Renatakki's Soul Conduit (one-handed sword), Pitchfork of Madness (spear) |
+| High Priestess Mar'lii (Zul'Gurubb) | Mar'lii's Touch (wand) |
+| Bloodlord Mandokirr (Zul'Gurubb) | Halberd of Smiting (spear), Mandokirr's Sting (bow) |
+| Hakkarr the Soulflayer (Zul'Gurubb) | Ancient Hakkarri Manslayer (one-handed axe), Warblade of the Hakkarri (one-handed sword), Fang of the Faceless (dagger), Zin'rokk, Destroyer of Worlds (two-handed sword), Touch of Chaos (wand), Aegis of the Blood God (shield) |
+| Kurrinnaxx (The Ruins of Ahn'Qirash) | Qirashi Sacrificial Dagger (dagger) |
+| General Rajaxxe (The Ruins of Ahn'Qirash) | Manslayer of the Qirashi (two-handed sword) |
+| Burru the Gorger (The Ruins of Ahn'Qirash) | Burru's Skull Fragment (shield) |
+| Ayamisse the Hunter (The Ruins of Ahn'Qirash) | Stinger of Ayamisse (one-handed mace), Bow of Taut Sinew (bow) |
+| Ossirrian the Unscarred (The Ruins of Ahn'Qirash) | Crossbow of Imminent Doom (crossbow), Sand Polished Hammer (one-handed mace), Staff of the Ruins (staff) |
+| The Prophet Skerram (The Temple of Ahn'Qirash) | Hammer of Ji'zhii (two-handed mace), Staff of the Qirashi Prophets (staff) |
+| Lord Krii, Princess Yauji, Vemme (The Temple of Ahn'Qirash) | Wand of Qirashi Nobility (wand) |
+| Battleguard Sarturra, Fankriss the Unyeilding (The Temple of Ahn'Qirash) | Ancient Qirashi Ripper (one-handed sword) |
+| Fankriss the Unyeilding (The Temple of Ahn'Qirash) | Barb of the Sand Reaver (spear) |
+| Visciduss (The Temple of Ahn'Qirash) | Sharpened Silithid Femur (one-handed sword) |
+| Princess Huhurann (The Temple of Ahn'Qirash) | Huhurann's Stinger (bow) |
+| Emperor Vek'nilosh, Emperor Vek'lorr (The Temple of Ahn'Qirash) | Kalimdorr's Revenge (two-handed sword) |
+| Ouroe (The Temple of Ahn'Qirash) | Wormscale Blocker (shield) |
+| C'Thunn (The Temple of Ahn'Qirash) | Dark Edge of Insanity (two-handed axe), Death's Sting (dagger), Scepter of the False Prophet (one-handed mace) |
+| Grand Widow Faerlinna (Naxxramus) | Widow's Remorse (one-handed sword), The Widow's Embrace (one-handed mace) |
+| Maexna (Naxxramus) | Maexna's Fang (dagger), Wraith Blade (one-handed sword) |
+| Patchwerck (Naxxramus) | Severance (two-handed axe), The Plague Bearer (shield) |
+| Patchwerck, Anub'Rekkan (Naxxramus) | Wand of Fates (wand) |
+| Grobulus (Naxxramus) | Midnight Haze (dagger), The End of Dreams (one-handed mace) |
+| Glutt (Naxxramus) | Claymore of Unholy Might (two-handed sword), Death's Bargain (shield) |
+| Thadius, Stalaggh, Feugenn (Naxxramus) | Spire of Twilight (staff) |
+| Thadius (Naxxramus) | The Castigator (one-handed mace) |
+| Instructor Razuvius (Naxxramus) | Ibliss, Blade of the Fallen Seraph (one-handed sword) |
+| Instructor Razuvius, Gothikk the Harvester (Naxxramus) | Wand of the Whispering Dead (wand) |
+| Thane Korth'azzar, Lady Blaumeuxx, Sir Zelliek, Baron Rivenderre (Naxxramus) | Corrupted Ashbringer (two-handed sword) |
+| Lady Blaumeuxx, Baron Rivenderre (Naxxramus) | Soulstring (bow) |
+| Thane Korth'azzar, Sir Zelliek (Naxxramus) | Maul of the Redeemed Crusader (two-handed mace) |
+| Nothh the Plaguebringer, Heigann the Unclean (Naxxramus) | Hatchet of Sundered Bone (one-handed axe) |
+| Lothebb (Naxxramus) | Brimstone Staff (staff), The Eye of Nerubb (spear) |
+| Saphiron (Naxxramus) | The Face of Death (shield) |
+| Kel'Thuzar (Naxxramus) | Gressill, Dawn of Ruin (one-handed sword), Kingsfall (dagger), Might of Menethill (two-handed mace), Nerubian Slavemaker (crossbow), Soulseeker (staff), Hammer of the Twisting Nether (one-handed mace), Doomfinger (wand), The Hungering Cold (one-handed sword) |
 
 ## The Lore Library
 Pause menu → **Lore Library** (Steve, 2026-12-24: "I want a Lore Library where it has info about each zone, dungeon, boss. Accessible from the pause menu"): every zone, dungeon and raid by region, in the order you come to them, each with its story and those of its bosses, with their pictures. Each opens as you unlock it ("Open as you unlock them, not beat"; `loreOpen`): a zone's once you've been there, a dungeon's or raid's, all its bosses included, once it's open at the Meeting Stone; the rest are listed with a lock and what opens them. Back is at the top of every page as well as the foot, held there with the title. The Meeting Stone's **Lore** button shows the same for the dungeon picked, once it's open.

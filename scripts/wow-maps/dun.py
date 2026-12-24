@@ -145,7 +145,7 @@ def builddun(k):
             far.append(c[int(np.argmax(q))])
         CH=[(int(b_),int(a)) for a,b_ in far]
     g=np.full((H,W),'#');g[ok]='.';g[water]='~';g[lava&~ok]='l'
-    o=dict(key=k,w=W,h=H,look=d['look'],hall=d['style'].lstrip('~'),dungeon=1,rows=[''.join(r_) for r_ in g],settle=[round(sx,1),round(sy,1)],marks=[dict(name=n,kind=mk,x=round(x,1),y=round(y,1)) for n,mk,x,y in M],exits=[],lair=lair,pockets=PK,chests=CH,open=int(ok.sum()),name=d['name'],sett=d['sett'],S=S,g0=[geom(d)[0],geom(d)[1]])
+    o=dict(key=k,w=W,h=H,look=d['look'],hall=d['style'].lstrip('~'),dungeon=1,rows=[''.join(r_) for r_ in g],settle=[round(sx,1),round(sy,1)],marks=[dict(name=n,kind=mk,x=round(x,1),y=round(y,1)) for n,mk,x,y in M],lair=lair,pockets=PK,chests=CH,open=int(ok.sum()),name=d['name'],sett=d['sett'],S=S,g0=[geom(d)[0],geom(d)[1]])
     if BS:o['bosses']=BS
     json.dump(o,open(OUTD+k+'.json','w'),default=float);return o
 def floors(d,f):

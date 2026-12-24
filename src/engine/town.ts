@@ -1,7 +1,7 @@
 // The walled towns, built from KayKit's Medieval Hexagon pack. Your city, the one you set out from (four times the first
 // town's size), is a zone of its own, kept from run to run (its name, its roof colour, which buildings it has and where
 // come from its seed, which only "New town" changes), so you get to know it: barracks and an archery range by its north
-// wall, watchtowers along its walls, its south, east and west gates walled up, the north one open onto the road to Elwin Forest.
+// wall, watchtowers along its walls, its south, east and west gates walled up, the grand north one shut.
 // Every zone out in the wild has a small settlement where you land: a few houses and buildings inside a wall with a gate
 // open, and the flight master.
 import { FLIER, settlers, type Beast, type People } from './peoples';
@@ -219,7 +219,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       const gate = shown.find(g => g.side === side && Math.hypot(g.at.x - at.x, g.at.z - at.z) < 0.5);
       // (The south wall faces the camera: kept low, as the areas' south walls are, so it never hides the town; a gate in
       // it is a plain gap, so the way out shows from above.)
-      // (The city's north gate stands open: the road on to Elwin Forest, forwards, Steve 2026-12-17.)
+      // (The city's north gate is shut behind its portcullis: no zone is walked out of, Steve 2026-12-24.)
       const open = gate && (!shut || side === 'n');
       if (gate && side === 's' && !shut) continue;
       if (settle?.stakes && !gate) {
@@ -228,7 +228,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
         for (const f of [-seg / 4, seg / 4]) pieces.push({ kind: `t_wallstakes${own}`, x: (ns ? at.x + f : at.x) + Math.cos(rot) * S, z: (ns ? at.z : at.z + f) - Math.sin(rot) * S, rot, scale: S, r: 0, sy: side === 's' ? 0.8 : 1.6 });
       } else pieces.push({ kind: gate && !(shut && side === 's') ? (open ? `t_gate${own}` : 't_gate_shut') : `t_wall${own}`, ...at, rot: ns ? 0 : Math.PI / 2, scale: S, r: 0, ...(side === 's' ? { sy: 0.4 } : {}) });
       for (let f = -seg / 2; f <= seg / 2; f += 1.6) {
-        if (open && Math.abs(f) < 2.4) continue; // (the way through)
+        if (open && !city && Math.abs(f) < 2.4) continue; // (the way through)
         pieces.push({ kind: '_wall', x: ns ? at.x + f : at.x, z: ns ? at.z : at.z + f, rot: 0, scale: 1, r: 1 });
       }
     }

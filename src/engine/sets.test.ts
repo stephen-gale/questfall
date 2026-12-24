@@ -44,16 +44,16 @@ describe('the class sets', () => {
       for (let seed = 1; seed < 40; seed++) expect(setOf(rollItem(seed, 55, 1, 'epic', 60, cls)[0])).toBeUndefined();
     }
     // (Some of each: both counted, apart. One found when its set gave less is brought up.)
-    const first = wear('mage', 8, 1), both = kitOf({ ...first, head: epicItem('mage', 'head', 9), chest: epicItem('mage', 'chest', 10) }, 'mage', 60);
-    expect([setCount(both, 'shield', 1), setCount(both, 'shield', 2)]).toEqual([6, 2]);
+    const first = wear('mage', 10, 1), both = kitOf({ ...first, head: epicItem('mage', 'head', 9), chest: epicItem('mage', 'chest', 10) }, 'mage', 60);
+    expect([setCount(both, 'shield', 1), setCount(both, 'shield', 2)]).toEqual([8, 2]);
     // (A piece saved under its set's old name is the same piece under WoW's.)
     const was = { ...epicItem('rogue', 'one', 5), name: 'Nightsting, Fang of the Shadowveil' }; expect(freshPiece(was)).toEqual(epicItem('rogue', 'one', 5));
     expect(freshPiece({ ...epicItem('priest', 'legs', 6, 1), name: 'Hallowed Skirt' })).toEqual(epicItem('priest', 'legs', 6, 1));
     // (One from the hour Tier 0.5 was the blues' set: Tier 0's now.)
     const blue = epicItem('mage', 'chest', 4, 0); expect(blue.rarity).toBe('blue'); expect(freshPiece(blue)).toEqual(blue); expect(freshPiece({ ...epicItem('mage', 'chest', 4, 1), rarity: 'blue' })).toEqual(blue);
     const now = epicItem('mage', 'head', 9); expect(freshPiece({ ...now, stats: { int: 1 } })).toEqual(now); expect(now.stats.int!).toBeGreaterThan(first.head!.stats.int!);
-    const all = kitOf(wear('knight', 9), 'knight', 60);
-    expect(setCount(all, 'shield')).toBe(8); expect(setCount(all, 'two')).toBe(7);
+    const all = kitOf(wear('knight', 11), 'knight', 60);
+    expect(setCount(all, 'shield')).toBe(10); expect(setCount(all, 'two')).toBe(9);
     expect(setCount(kitOf(wear('paladin', 6), 'knight', 60), 'shield')).toBe(0);
   });
   it('change skills the class’s suggested sets take from: at the pieces each tier’s do', () => {

@@ -22,7 +22,7 @@ export type LeftKind = 'bosses' | 'places' | 'rares' | 'pets' | 'mounts' | 'set'
 export interface Tally { kind: LeftKind; got: number; of: number }
 
 /** A place's bosses, its last (its guardian) among them. */
-const bossesAt = (k: WildKind): GuardianId[] => mapOf(k)?.bosses?.map(b => b[0] as GuardianId) ?? [guardianIn(k)!];
+export const bossesAt = (k: WildKind): GuardianId[] => mapOf(k)?.bosses?.map(b => b[0] as GuardianId) ?? [guardianIn(k)!];
 /** Companions named for no zone whose mobs live in just one all the same. */
 const ONLY: Partial<Record<CompanionId, WildKind>> = { corehound: 'blackrockdepths', mechanopeep: 'gnomeregan', crashin: 'gnomeregan' };
 /** Whether a find is this place's own: what also drops elsewhere never holds a dungeon open. */

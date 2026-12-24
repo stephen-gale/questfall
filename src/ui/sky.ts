@@ -307,7 +307,7 @@ export class Sky {
   private dome: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
   private rings: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[] = [];
   private key = '';
-  /** The haze the skylines stand in (view.ts: between two zones', a blend of both). */
+  /** The haze the skylines stand in. */
   readonly foot = { value: new THREE.Color() };
   private readonly u = {
     uHorizon: { value: new THREE.Color() }, uZenith: { value: new THREE.Color() }, uCloud: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() },
@@ -315,8 +315,7 @@ export class Sky {
     uFade: { value: 1 }, uCover: { value: 0.4 }, uShade: { value: 0.2 }, uStars: { value: 0 }, uMoonOn: { value: 0 }, uTime: { value: 0 },
   };
 
-  /** `layer` 1: the zone next door's sky, drawn over ours (each part just after ours) and faded in as you cross. */
-  constructor(layer = 0) {
+  constructor() {
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: DOME_V, fragmentShader: DOME_F, side: THREE.BackSide, depthTest: false, depthWrite: false, fog: false, toneMapped: false, ...FADED }));
     this.dome.frustumCulled = false;
     this.group.add(this.dome);
@@ -325,13 +324,8 @@ export class Sky {
       m.frustumCulled = false;
       this.rings.push(m); this.group.add(m);
     }
-    this.layer(layer);
+    this.dome.renderOrder = -30; this.rings.forEach((m, i) => { m.renderOrder = -20 + i; });
   }
-  /** Which sky it is: 0 the zone you're in, 1 the zone next door's, drawn over it. */
-  layer(n: number) { this.dome.renderOrder = -30 + n; this.rings.forEach((m, i) => { m.renderOrder = -20 + i + n * 3; }); }
-  /** How much of it shows (its dome, its skyline). */
-  fade(dome: number, rings: number) { this.u.uFade.value = dome; for (const m of this.rings) m.material.uniforms.uFade.value = rings; }
-
   /** The zone's sky: its skyline (by the zone, the city its own) and colours (by its light: `fog` the haze colour
    *  before the grade, `horizon` after it, the zone's grade already applied). */
   set(zoneKind: ZoneKind, light: DungeonKind, fog: THREE.Color, horizon: THREE.Color) {

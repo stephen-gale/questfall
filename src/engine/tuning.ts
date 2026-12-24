@@ -81,11 +81,6 @@ export const DISCOVER = { xp: 0.005 };
  *  or taken is still possible, just much less likely, and each step further back counts for less. Weighted at random,
  *  never a round: what comes next can't be read off what came before. */
 export const FRESH = { zones: 5, quests: 8, zoneFloor: 0.15, questFloor: 0.1, regrow: 0.6 };
-/** Walking through a zone's pass into the zone beyond, with no break (Steve 2026-12-17: "remove loading
- *  screens between zones when running between them", "It needs to be seamless"): you're over once you're past the
- *  mouth's line on the zone's edge (`edge` m), anywhere across its `half` m either side of the road, and go on just where
- *  you'd be were the zones side by side mouth to mouth (as far over the line, as far across), facing the way you were. */
-export const PASS = { edge: 0, half: 7 };
 /** The flight master's gryphon (Steve 2026-12-17: "have gryphons fly you there in real time"): its speed (m/s), how far
  *  past a zone's edge it flies before the zone beyond comes in (in the clouds), and how high it flies and how far it
  *  takes to climb and come down (m; for the drawing: the engine is flat). */
@@ -107,8 +102,7 @@ export const LEVELLING = { from: 5, quests: 2.8 }; // (2.8, Steve 2026-12-20: ki
 export const XP_SCALE = 10;
 
 /** The level each zone's own mobs start at in WoW (Steve, 2026-12-17: "zones at WoW's own levels"). Here every zone is
- *  open from the start and its mobs are your level (BOUNTY.scale): this only says which of two neighbours is the easier
- *  (`easierThan`: the way in from it is kept to easy mobs) and the order they're listed in. */
+ *  open from the start and its mobs are your level (BOUNTY.scale): this only says the order they're listed in. */
 export const ZONE_LEVEL: Record<ZoneId, number> = {
   plains: 1, dunmorogh: 1, teldrassil: 1, tirisfal: 1, durotar: 1, mulgore: 1,
   westfall: 10, lochmodan: 10, darkshore: 10, silverpine: 10, barrens: 10, redridge: 15, canyons: 15, haunted: 18, moonwood: 18, wetlands: 20, hillsbrad: 20, thousandneedles: 25,
@@ -124,10 +118,6 @@ export const ZONE_LEVEL: Record<ZoneId, number> = {
 /** Paths are the player's (Steve, 2026-12-17): no mob stands, rises or paces within `clear` m of a road as drawn (each
  *  road cell a disc `r` × the 4 m cell across, round its middle). Only one chasing you, or going home after, crosses one. */
 export const ROAD = { r: 0.85, clear: 1.5 };
-/** The way in to a zone, from each pass from an easier zone (or the city) to the settlement (Steve, 2026-12-18: "just
- *  roads into the zones city to have easy mobs... roads out can be hard"): every mob within `reach` m of it is of the
- *  zone's easiest tier. */
-export const WAY_IN = { reach: 30 };
 export const WANDER = { radius: 7, near: 0.35, speed: 1.1, wait: 2.5, waitMore: 5 }; // (each walk goes to a spot `near`..1 × radius from home)
 /** WoW's mob areas (Steve, 2026-12-16): each kind wanders alone, `count` to an area (a map's pocket), at least `gap` m apart where
  *  there's room, within `reach` m of the area's camp spots; none within `lair` m of the boss's lair.
@@ -1524,9 +1514,10 @@ export const BOSS_CLASS: Partial<Record<import('./loot').ClassId, { dealt?: numb
  *  that much sweeter the right piece drops"), and Tier 0's places the same ("anything with a set piece should drop from the final boss. Other bosses a standalone
  *  epic"). Where there's no set, any boss a rare, or an epic `epic`
  *  of the time (Steve, later that day: "have bosses drop a rare with a chance of an epic"). `price` tokens are a piece you
- *  choose, at the Meeting Stone ("So always progressing"). `blue`: how much likelier the mobs' drops are blue, a step of `hard`; `coin`: how
- *  much more coin they carry, a step (both by `late` of a step past RIFT.late). */
-export const RIFT_LOOT = { price: 5, epic: 0.2, blue: 0.15, coin: 0.15, late: 0.4 };
+ *  choose, at the Meeting Stone ("So always progressing"; 4 since sets had bracers and belts, 5 before: about as many runs a set). `blue`: how much likelier the mobs' drops are blue, a step of `hard`; `coin`: how
+ *  much more coin they carry, a step (both by `late` of a step past RIFT.late). `own`: how often what a boss leaves is a weapon or shield of his
+ *  own (bossLoot.ts) if he has one for you (the last of a place with a set leaves that besides its piece). */
+export const RIFT_LOOT = { price: 4, epic: 0.2, blue: 0.15, coin: 0.15, late: 0.4, own: 0.5 };
 
 /** At most this many enemies swing at you at once; the rest circle, waiting their turn. */
 export const ATTACKERS = 7;
