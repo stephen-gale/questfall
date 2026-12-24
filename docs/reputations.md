@@ -1,8 +1,7 @@
 # Reputations
 
-Built 2026-12-24, **out of the game for now** (Steve: "build out a reputations feature but don't enable yet"). To bring it in: `REPUTATION.on = true`
-in `src/engine/tuning.ts`, nothing else. While it's false nothing is earned, saved or shown, and every roll of the dice comes out as before
-(`reputation.test.ts`). Points earned while it was on are kept if it's turned off again. The rules and numbers: `docs/mechanics.md`, Reputations.
+In the game since 2026-12-24 (Steve: "Switch on but remove the rewards except achievements"). `REPUTATION.on = false` in `src/engine/tuning.ts`
+takes all of it out again: nothing is then earned or shown, and points already earned are kept. The rules and numbers: `docs/mechanics.md`, Reputations.
 
 - **The factions and their places:** `REPS` in `src/engine/reputation.ts`. `repAt(zone, side)` says whose a place is, `standingWith(recent, id)` how
   well they think of you. **A new zone, dungeon or raid needs a faction there**: `reputation.test.ts` fails without one.
@@ -77,4 +76,4 @@ the titans' halls to the Explorers, the Culling to the Timekeepers. Zul'Aman is 
 
 ## If it grows
 
-Not built: a quartermaster's stock, tabards to wear, reputation mounts, recipes sold for standing (professions are out of the game too), and points for quests done before it was on.
+Not built: a quartermaster's stock, tabards to wear, reputation mounts, recipes sold for standing, and points for quests done before it was on. A purse, a rare, two epics and a title to wear came with the standings as first built; Steve took them out.

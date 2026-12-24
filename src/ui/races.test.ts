@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { OPEN_CLASSES } from '../engine/loot';
-import { ALLIANCE, FACTIONS, RACES, RACES_FOR, factionOf, racesFor, RACE_BLURB, RACE_NAMES, raceOf } from './races';
+import { FACTIONS, RACES, RACES_FOR, factionOf, racesFor, RACE_BLURB, RACE_NAMES, raceOf } from './races';
 
 describe('races', () => {
   it('reads a stored race, and anything else (or none) as Human', () => {
@@ -27,9 +27,7 @@ describe('races', () => {
     expect(RACES_FOR.druid).toContain('tauren');
     expect(RACES_FOR.rogue).not.toContain('tauren');
   });
-  it('offers only Alliance races while the Horde is out (a Shaman a dwarf)', () => {
-    for (const c of OPEN_CLASSES) for (const r of racesFor(c)) expect(ALLIANCE).toContain(r);
-    expect(racesFor('shaman')).toEqual(['dwarf']);
-    expect(racesFor('druid')).toEqual(['nightelf']);
+  it("offers both sides' races now the Blood Pact has its city (Steve 2026-12-24)", () => {
+    for (const c of OPEN_CLASSES) expect(racesFor(c)).toEqual(RACES_FOR[c]);
   });
 });

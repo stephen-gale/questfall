@@ -1,7 +1,7 @@
-// Reputations (Steve 2026-12-24: "build out a reputations feature but don't enable yet"): how well each of WoW's factions
-// thinks of you. Out of the game till REPUTATION.on (tuning.ts). Nothing to hand in, wear, buy or collect: a zone's quests and
-// a dungeon's mobs and bosses earn it with whoever's place it is, it never falls, and what a new standing brings lands at your
-// feet. Which factions there are, what each looks like in WoW and why each has the places it has: docs/reputations.md.
+// Reputations (Steve 2026-12-24): how well each of WoW's factions
+// thinks of you. REPUTATION.on (tuning.ts) false takes them out. Nothing to hand in, wear, buy or collect: a zone's quests and
+// a dungeon's mobs and bosses earn it with whoever's place it is, it never falls, and a new
+// standing brings only its achievements (Steve). Which factions there are, what each looks like in WoW and why each has the places it has: docs/reputations.md.
 import { REPUTATION } from './tuning';
 import type { Faction } from './sides';
 import type { Recent } from './types';
@@ -117,9 +117,7 @@ export function earn(r: Reps, id: RepId, points: number): Standing[] {
 }
 /** What a save holds, as it's read: factions there are, and points that are points. */
 export const repsFrom = (reps: Reps['reps']): NonNullable<Reps['reps']> => Object.fromEntries(Object.entries(reps ?? {}).filter(([id, n]) => isRep(id) && Number.isFinite(n) && n > 0).map(([id, n]) => [id, Math.min(REP_MAX, n)]));
-/** The title an exalted friend may wear after their name, as WoW's own ("of Stormwind", "of the Shattered Sun"). */
-export const titleOf = (id: RepId) => { const { name } = REPS[id]; return `of ${name.startsWith('The ') ? `t${name.slice(1)}` : FOLKS.test(name) ? `the ${name}` : name}`; };
 /** Those named for who they are, not where, that take "the" in a sentence. */
 const FOLKS = /^(Order|Circle)|(Exiles|Guards|Company|Brotherhood|Flight|Clans|Tor|dralarr)$/;
-/** The title worn: only one earned, and only while reputations are in the game. */
-export const titleWorn = (r: Reps | undefined, id: unknown): string => REPUTATION.on && isRep(id) && standingWith(r, id) === EXALTED ? titleOf(id) : '';
+/** A faction's name within a sentence. */
+export const inWords = (id: RepId) => { const { name } = REPS[id]; return name.startsWith('The ') ? `t${name.slice(1)}` : FOLKS.test(name) ? `the ${name}` : name; };

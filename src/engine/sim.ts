@@ -1,6 +1,5 @@
 // The whole fight, as pure functions: step(state, input) advances one fixed tick and returns the new state plus what
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
-import { sideOf } from './sides';
 import { earn, repAt, repsFrom, type RepId } from './reputation';
 import { mountDrop, mountPace } from './mounts';
 import { companionDrop, type CompanionId } from './companions';
@@ -12,6 +11,7 @@ import {
   RAMP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, RIVAL, REPUTATION,
   BOSS_CLASS,
+  PROFESSIONS,
 } from './tuning';
 import { GUARDIANS, guardianIn, movesFor } from './guardians';
 import { ZONE_RARES, rareNamed, rareType, type ZoneRare } from './rares';
@@ -20,16 +20,20 @@ import { IDENTITY, leaps, SKILL_FALL, SKILLS, skillOf, type GroundDef, type Skil
 import type { CampState, RareRoll, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, type MarkKind } from './landmarks';
-import { pointsAt, talentBonuses, TALENT_LEVEL, DIFFICULTY, EASY, NORMAL, crushing, glancing, hitTable, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
+import { gatherSpots } from './gather';
+import { leavings, mat, tierHere, type Mats } from './professions';
+import { allFx, pointsAt, talentBonuses, TALENT_LEVEL, DIFFICULTY, EASY, NORMAL, crushing, glancing, hitTable, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, validTalents, xpToNext, type Build } from './talents';
 import { SET_PULL, setBonusesOf, type SetBonus } from './sets';
 import { holds, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, SETS, type ItemKind, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { segDist } from './world';
 import { along, detour, route, townWay, wayRound } from './nav';
-import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
+import { GIVER_SPOTS, doorOf, inTown, overlook, trainerPiece } from './town';
+import { sideOf, type Faction } from './sides';
 import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
 import { armOf, armsFrom, bossItem } from './bossLoot';
 import { hasQuests, isRaid, isRift, lookOf, MAPS, WORLD_AT } from './maps';
+import { mapFor, questsFor } from './maps/pact';
 import { landingPlace, placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
 import { BOSS_EASE } from './bossEase';
@@ -126,7 +130,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const difficulty = DIFFICULTY[build.difficulty ?? NORMAL] ? build.difficulty ?? NORMAL : NORMAL, talents = validTalents(build.talents, level, cls);
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(z),
-    level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), ...(build.mount ? { mount: build.mount } : {}), ...(build.skills ? { skills: [...build.skills] } : {}), ...(build.pets ? { pets: [...build.pets] } : {}), ...(build.mounts ? { mounts: [...build.mounts] } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], looks: [...(build.looks ?? [])], have: { ...build.have },
+    level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: allFx({ talents, cls, gear, works: PROFESSIONS.on ? build.works : undefined }), kit, style, cls, ...(PROFESSIONS.on && build.works ? { works: structuredClone(build.works) } : {}), ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), ...(build.mount ? { mount: build.mount } : {}), ...(build.skills ? { skills: [...build.skills] } : {}), ...(build.pets ? { pets: [...build.pets] } : {}), ...(build.mounts ? { mounts: [...build.mounts] } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], looks: [...(build.looks ?? [])], have: { ...build.have },
     kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { ...(build.recent?.honour ? { honour: build.recent.honour } : {}), ...(build.recent?.reps ? { reps: repsFrom(build.recent.reps) } : {}), zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), rifts: (build.recent?.rifts ?? []).filter(id => stepOf(id)), ...(build.recent?.tokens ? { tokens: { ...build.recent.tokens } } : {}), ...(build.recent?.arms ? { arms: [...build.recent.arms] } : {}), ...(build.recent?.road !== undefined ? { road: build.recent.road } : {}), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as ZoneKind[]).filter(k => (ZONES as string[]).includes(k)), places: Object.fromEntries(Object.entries(build.recent?.places ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])), ...(build.recent?.home === 'town' || (ZONES as string[]).includes(build.recent?.home ?? '') ? { home: build.recent!.home } : {}) }, // (home: where the Hearthstone's set, kept with the character) // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
     place: z.kind === 'town' ? 'town' : null, ...(build.bounty ? { bounty: true } : {}) };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
@@ -154,7 +158,8 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   const keep = (f: () => void) => { try { f(); } catch { /* left at the fresh game's */ } };
   const p = old.player;
   keep(() => {
-    if (!p || p.flight) return; // (mid-flight: landed at the zone's flight point, as the fresh game is)
+    if (!p || p.flight || sideOf(old.townSeed ?? 0) !== sideOf(s.townSeed)) return; // (the other side's world: set down afresh)
+    // (mid-flight: landed at the zone's flight point, as the fresh game is)
     const at = { x: num(p.pos?.x, NaN), z: num(p.pos?.z, NaN) };
     if (Number.isNaN(at.x) || Number.isNaN(at.z)) return;
     collide(s.worldSeed, at, PLAYER.radius);
@@ -193,6 +198,7 @@ export function carryOver(fresh: State, old: Partial<State>): State {
       ...(r.on && hereKind(s) === r.zone ? { on: true as const } : {}), ...(r.fell ? { fell: true as const } : {}), ...(r.rep ? { rep: num(r.rep, 0) } : {}), ...(r.home ? { home: { ...(fine(r.home) ? r.home : sp.at) } } : {}) };
   });
   keep(() => { if (Array.isArray(old.found)) s.found = [...old.found]; });
+  keep(() => { if (PROFESSIONS.on && old.picked && typeof old.picked === 'object') s.picked = Object.fromEntries(Object.entries(old.picked).filter(([k]) => isZone(k))); });
   keep(() => { if (old.chests && typeof old.chests === 'object') s.chests = Object.fromEntries(Object.entries(old.chests).filter(([k]) => isZone(k))); });
   keep(() => { if (old.place === null || typeof old.place === 'string') s.place = old.place; });
   keep(() => { if (old.pet && s.pet && old.pet.family === s.pet.family) s.pet.hp = Math.max(1, Math.min(s.pet.maxHp, num(old.pet.hp, s.pet.hp))); });
@@ -278,9 +284,10 @@ const gearBase = (s: State) => Math.max(1, questLevelOf(s) - 2);
  *  (not those set aside, `off`). */
 export function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)): readonly QuestDef[] {
   if (!hasQuests(k) && k !== 'town') return []; // (a dungeon is a rift: no quests)
-  const hit = questsCache.get(k); // (the same for every seed: a zone's one fixed map)
+  const side = sideOf(seed); if (!questsFor(k, side)) return [];
+  const cache = questsCache[side], hit = cache.get(k); // (the same for every seed: a zone's one fixed map, a side)
   if (hit) return hit;
-  const mobs = zoneMobs(seed), areas = zoneAreas(seed), look = lookOf(k), marks = k === 'town' ? [] : MAPS[k].marks;
+  const mobs = zoneMobs(seed), areas = zoneAreas(seed), look = lookOf(k), marks = k === 'town' ? [] : mapFor(k, side).marks;
   // (A quest's `zones` are looks: Westfall's and Redridge's things are Elwynn's.)
   const has = (q: QuestDef) => ((q.zones as string[]).includes(look) || (q.zones as string[]).includes(k)) && !(q.not as string[] | undefined)?.includes(k);
   const out = QUESTS.filter(q => q.off ? false : q.kind === 'boss' ? (q.in ? q.in === k : q.ground === look && !guardianIn(k)) // (a zone's own guardian in place of its look's boss)
@@ -288,10 +295,10 @@ export function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)
     : killQuest(q) ? areas.some(a => a.filter(e => q.from.includes(e)).length >= q.need / q.chance)
     // (Things in the world: in the zones they're found in, round the camps of their mobs if they lie by camps.)
     : (!q.zones || has(q)) && (q.lie !== 'camps' || mobs.filter(e => q.from.includes(e)).length >= NODE.camps));
-  questsCache.set(k, out);
+  cache.set(k, out);
   return out;
 }
-const questsCache = new Map<ZoneKind, QuestDef[]>();
+const questsCache = { alliance: new Map<ZoneKind, QuestDef[]>(), horde: new Map<ZoneKind, QuestDef[]>() };
 
 /** How hard a quest in a zone is: the lowest camp tier you could do it at (its kills all from camps of that tier or
  *  below in one area, on average; things lying by camps, by that many of its mobs), a boss the top, an outlaw RAMP.wanted,
@@ -449,6 +456,7 @@ export const bountyZones = (s: State): ZoneKind[] => s.givers.filter(g => (g.sta
 /** Where the bounty board stands in the city (Steve 2026-12-20): just north of the street above the flight master, square before the Meeting Stone. */
 export function boardAt(s: State): Vec | null {
   const z = zone(s.worldSeed); if (z.kind !== 'town' || !z.town) return null;
+  if (z.town.board) return { ...z.town.board };
   const f = z.flight.at, st = z.town.streets.filter(([a, b]) => Math.abs(a.z - b.z) < 0.5 && a.z < f.z && Math.min(a.x, b.x) <= f.x && Math.max(a.x, b.x) >= f.x).sort((p, q) => q[0].z - p[0].z)[0];
   return { x: z.town.pieces.find(q => q.kind === 't_meeting_stone')?.x ?? f.x, z: (st ? st[0].z : f.z - 8) - BOUNTY.back };
 }
@@ -640,8 +648,8 @@ function pickWeighted(w: number[], r: number) {
 /** Something just done goes to the front of its recent list (once), the list kept to `max`. */
 const remember = <T>(l: T[], x: T, max: number) => { const k = l.indexOf(x); if (k >= 0) l.splice(k, 1); l.unshift(x); l.length = Math.min(l.length, max); };
 
-/** Your class's trainer's building in the city (TRAINER_PIECE). */
-export const trainerOf = (s: State) => townOf(s).pieces.find(q => q.kind.startsWith(TRAINER_PIECE[s.cls] ?? 't_barracks_')) ?? null;
+/** Your class's trainer's building in the city (trainerPiece). */
+export const trainerOf = (s: State) => townOf(s).pieces.find(q => q.kind.startsWith(trainerPiece(s.cls, sideOf(s.townSeed)))) ?? null;
 
 /** Where a quest giver stands: in their zone's settlement (only there, so only while you're in that zone). */
 export const giverAt = (s: State, k: number): Vec => { const g = s.givers[k], m = g && awayAt(g); return m ? contactAt(s.worldSeed, m) : zone(s.worldSeed).town?.givers[g?.at ?? k] ?? zone(s.worldSeed).flight.at; };
@@ -751,6 +759,7 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
   const g = s.givers[k], q = questDef(s, g.quest), xp = giverXp(s, g), bonus = g.where === s.questZone;
   s.quests++;
   ev.push({ type: 'questDone', id: q.id, xp, coin: MONEY.quest(questLevelOf(s)), giver: k, where: g.where });
+  const mats = questMats(s, g); if (mats) ev.push({ type: 'mats', got: mats, from: 'quest', pos: { ...s.player.pos } });
   // (Counted to the zone it was from: questsIn.)
   const done = s.recent.done ??= {};
   done[g.where] = (done[g.where] ?? 0) + 1;
@@ -769,16 +778,9 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
   }
 }
 
-/** Reputation (reputation.ts), while it's in the game: `points` with a faction, and what any new standing brings, at your feet. */
+/** Reputation (reputation.ts), while it's in the game: `points` with a faction, and any new standing told. */
 function repute(s: State, id: RepId, points: number, ev: GameEvent[]) {
-  for (const standing of earn(s.recent, id, points)) {
-    ev.push({ type: 'standing', id, standing });
-    if (standing === 1) ev.push({ type: 'coin', amount: MONEY.quest(s.level) * REPUTATION.purse, pos: { ...s.player.pos } });
-    else {
-      const set = leaves(s), item = standing === 2 ? rollDrop(s, 1, false, 0.999) : s.rift?.on && set !== null ? loneEpic(s, set) : rollDrop(s, 1, false, 0);
-      dropItem(s, s.player.pos, ev, 0, false, false, item, true); Object.assign(s.loot[s.loot.length - 1], { lie: BOUNTY.lie, near: true }); // (seen lying there, then yours)
-    }
-  }
+  for (const standing of earn(s.recent, id, points)) ev.push({ type: 'standing', id, standing });
 }
 /** A quest for a zone handed in. */
 function quested(s: State, where: ZoneKind, ev: GameEvent[]) {
@@ -1207,7 +1209,7 @@ function updateRival(s: State, ev: GameEvent[]) {
   }
   if (mine.length) go(); // (his pet goes with him)
   if (!rivalsHere(s) || s.phase !== 'fight') return;
-  if (!s.rival) s.rival = { m: s.recent.honour === undefined ? RIVAL.first : RIVAL.every[0], who: rollRival(s.seed ^ 0x5bd1e995, s.level)[0] }; // (his own numbers: he shifts nothing else's)
+  if (!s.rival) s.rival = { m: s.recent.honour === undefined ? RIVAL.first : RIVAL.every[0], who: rollRival(s.seed ^ 0x5bd1e995, s.level, undefined, sideOf(s.townSeed))[0] }; // (his own numbers: he shifts nothing else's)
   if (s.enemies.some(e => alive(e) && hostile(e))) return;
   s.rival.m -= len(p.vel) * TICK;
   if (s.rival.m > 0 || s.tick % 30 || p.hp < p.maxHp * RIVAL.hp || sheltered(s) || s.boss !== null || s.enemies.some(e => alive(e) && !PASSIVE.includes(e.type) && len(sub(e.pos, p.pos)) < RIVAL.clear)) return;
@@ -1220,7 +1222,7 @@ function updateRival(s: State, ev: GameEvent[]) {
   s.enemies.push({ id, type, level, camp: RIVAL_CAMP, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: angleOf(sub(p.pos, at)), hp, maxHp: hp,
     state: 'idle', t: RIVAL.patience, cd: 0, token: false, orbit: id % 2 ? 1 : -1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, rival: who });
   if (who.cls !== 'rogue') ev.push({ type: 'rival', id, who, level }); // (a Rogue isn't announced till he strikes: hunt)
-  const [next, seed] = rollRival(who.seed ^ s.tick, s.level, who), [r] = rand(seed);
+  const [next, seed] = rollRival(who.seed ^ s.tick, s.level, who, sideOf(s.townSeed)), [r] = rand(seed);
   s.rival = { m: RIVAL.every[0] + r * (RIVAL.every[1] - RIVAL.every[0]), who: next };
 }
 /** A rival on his way to you: at a run, till he's near enough to start on you (his ground from there: run far enough from it and he gives up). */
@@ -1238,7 +1240,7 @@ function honour(s: State, e: Enemy, ev: GameEvent[]) {
   const was = s.recent.honour ?? 0, kills = s.recent.honour = was + 1, up = rankAt(kills) > rankAt(was);
   intoBody(s, e, rollDrop(s, RIVAL.blue), ev);
   if (up) intoBody(s, e, rollDrop(s, 1), ev);
-  ev.push({ type: 'honour', kills, who: e.rival!, ...(up ? { rank: rankName(kills)! } : {}) });
+  ev.push({ type: 'honour', kills, who: e.rival!, ...(up ? { rank: rankName(kills, sideOf(s.townSeed))! } : {}) });
 }
 
 /** The Hearthstone's cast: a hit sets it back a little; when it's done, you're by the door of the inn it's set to
@@ -1300,8 +1302,9 @@ function toEdge(r: { x0: number; z0: number; x1: number; z1: number }, p: Vec, d
   return Math.max(0, Math.min(ax, az));
 }
 /** Which way a zone lies from another on the world map (WORLD_AT; north is −z). */
-export function bearing(from: ZoneKind, to: ZoneKind): Vec {
-  const a = WORLD_AT[from], b = WORLD_AT[to], d = { x: b[0] - a[0], z: b[1] - a[1] }, l = len(d);
+export function bearing(from: ZoneKind, to: ZoneKind, side: Faction = 'alliance'): Vec {
+  const at = (k: ZoneKind) => WORLD_AT[k === 'town' && side === 'horde' ? 'durotar' : k], a = at(from), b = at(to), // (Orgrimar's in Durotar's north)
+    d = { x: b[0] - a[0], z: b[1] - a[1] }, l = len(d);
   return l ? { x: d.x / l, z: d.z / l } : { x: 0, z: -1 };
 }
 
@@ -1310,7 +1313,7 @@ export function bearing(from: ZoneKind, to: ZoneKind): Vec {
 function fly(s: State, to: ZoneKind, ev: GameEvent[]) {
   const z = zone(s.worldSeed), p = s.player;
   if (s.rift?.on || !flights(s).includes(to) || len(sub(z.flight.at, p.pos)) > HEARTH.talk + 1 || s.phase !== 'fight' || p.flight) return;
-  const d = bearing(hereKind(s), to), from = { ...p.pos }, far = toEdge(zoneRect(z), from, d) + FLIGHT.past;
+  const d = bearing(hereKind(s), to, sideOf(s.townSeed)), from = { ...p.pos }, far = toEdge(zoneRect(z), from, d) + FLIGHT.past;
   p.flight = { to, leg: 0, from, end: { x: from.x + d.x * far, z: from.z + d.z * far }, d: 0 };
   p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null; p.hearthT = 0; p.action = { kind: 'none' }; p.mounted = false; p.facing = angleOf(d);
   ev.push({ type: 'takeoff', to });
@@ -1374,6 +1377,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   bagRoom = input.bagRoom ?? (input.bagFull ? 0 : Infinity); stacks = input.stacks ?? []; noTrash = !!input.noTrash; raresGot = input.raresGot ?? {};
   s.tick++;
   updateChests(s);
+  if (PROFESSIONS.on) { if (!s.player.flight) gather(s, ev); regrow(s); }
   if (s.phase !== 'fight') { fallen(s, input, ev); return { state: s, events: ev }; }
   if (s.player.flight) { flyOn(s, s.player.flight, ev); return { state: s, events: ev }; } // (on the gryphon: the world holds still under you)
   const p = s.player, hp0 = p.hp;
@@ -2325,7 +2329,7 @@ export function setStyle(s: State, style: State['style']) {
   const p = s.player, before = p.maxHp;
   s.style = style;
   s.gear = gearFxOf(s.kit, style);
-  s.fx = addFx(talentFx(s.talents, s.cls ?? 'knight'), s.gear);
+  s.fx = allFx(s);
   p.maxHp = mods(s).maxHp;
   p.hp = Math.max(1, Math.min(p.maxHp, Math.round(p.hp * p.maxHp / before)));
 }
@@ -2491,6 +2495,8 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   if (e.sunderT > 0) damage = Math.round(damage * (1 + ABILITIES.sunder.bonus));
   if ((e.markT ?? 0) > 0) damage = Math.round(damage * (1 + ABILITIES.mark.bonus)); // (Hunter's Mark: the same, the Archer's) // (Sunder Armour: everything hits it harder)
   if (kind !== 'thorns' && kind !== 'bleed' && kind !== 'pet' && m.leech) s.player.hp = Math.min(s.player.maxHp, s.player.hp + m.leech);
+  const mine = PROFESSIONS.on && kind !== 'thorns' && kind !== 'bleed' && kind !== 'pet';
+  if (mine && m.rally && (s.rally ?? 0) < 0) damage = Math.round(damage * (1 + m.rally));
   if (bossFight(s, e)) damage = Math.round(damage * (BOSS_CLASS[s.cls ?? 'knight']?.dealt ?? 1));
   if (s.cls === 'priest' && kind !== 'thorns' && kind !== 'bleed' && kind !== 'pet' && s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + Math.min(damage, e.hp) * IDENTITY.devotion);
   e.hp -= damage;
@@ -2517,6 +2523,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     }
     if (e.rival) honour(s, e, ev);
     if (!e.owner) { rollJunk(s, e, ev); rollCoin(s, e, ev); }
+    if (PROFESSIONS.on) rollMats(s, e, ev);
     if (!e.weak && !e.owner && !e.rival) foundPet(s, companionDrop(e.type, hereKind(s), s.pets ?? [], (s.seed ^ Math.imul(e.id + 13, 0xc2b2ae35)) | 0), e.pos, ev);
     if (!e.weak && !e.owner && !e.rival) foundMount(s, mountDrop(e.type, hereKind(s), s.level, s.mounts ?? [], (s.seed ^ Math.imul(e.id + 29, 0x9e3779b1)) | 0), e.pos, ev);
     s.kills++;
@@ -2558,6 +2565,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     }
     return;
   }
+  if (mine) { procs(s, e, damage, dir, ev); if (e.hp <= 0) return; }
   // A stagger (a mace's finisher, Overpower's) holds it still, poise or not; bosses only take the damage.
   const st = extra.stagger ?? 0;
   if (st && !isBoss(e.type) && e.state !== 'stunned' && !(e.state === 'staggered' && e.t > st)) { e.state = 'staggered'; e.t = st; e.token = false; return; }
@@ -3340,6 +3348,58 @@ const chestWait = (r: () => number) => CHEST.cooldown * (1 + (r() * 2 - 1) * CHE
 /** Treasure chests (Steve, 2026-12-18): every zone's wait counts down wherever you are; in the zone you're in, once it's
  *  run out there's CHEST.chance of a chest at one of its spots (chests.ts) other than the last one's, else another wait.
  *  A zone you come to for the first time rolls straight away. */
+/** Veins, herbs and pools picked coming back, wherever you are. */
+function regrow(s: State) {
+  for (const zone of Object.values(s.picked ?? {})) for (const at of Object.keys(zone!)) if ((zone![+at] -= TICK) <= 0) delete zone![+at];
+}
+/** A vein, herb or pool run up to: picked as you pass, as chests are opened (professions.ts), alive and out of a fight's way. */
+function gather(s: State, ev: GameEvent[]) {
+  const k = hereKind(s), p = s.player;
+  if (k === 'town' || s.phase !== 'fight' || p.hp <= 0 || s.tick % 6) return;
+  const spots = gatherSpots(s.worldSeed), down = s.picked?.[k];
+  const at = spots.findIndex((o, n) => down?.[n] === undefined && Math.hypot(o.x - p.pos.x, o.z - p.pos.z) <= (o.kind === 'fish' ? PROFESSIONS.cast : PROFESSIONS.reach));
+  if (at < 0) return;
+  const o = spots[at], tier = tierHere(k, s.level), [lo, hi] = PROFESSIONS.node, [n, gem] = ownRolls(s, at + 1, 0x27d4eb2f);
+  ((s.picked ??= {})[k] ??= {})[at] = PROFESSIONS.back;
+  const got: Mats = { [mat(o.kind, tier)]: lo + Math.floor(n * (hi - lo + 1)) };
+  if (o.kind === 'ore' && gem < PROFESSIONS.gem) got[mat('gem', tier)] = 1;
+  ev.push({ type: 'mats', got, from: o.kind, pos: { x: o.x, z: o.z }, at });
+}
+/** Two numbers of their own, so what professions roll changes nothing else's luck. */
+function ownRolls(s: State, n: number, salt: number): [number, number] {
+  const [a, seed] = rand((s.seed ^ Math.imul(n + s.tick, 0x9e3779b1) ^ salt) | 0), [b] = rand(seed);
+  return [a, b];
+}
+/** What a mob leaves for professions, straight to the store: now and then a piece of its kind's; a rare elite, a Wanted outlaw or a quest's boss
+ *  always some, and at 60 the rare one too. Nothing in a dungeon: that's the zones' (Steve: "Questing will be to get profession materials"). */
+function rollMats(s: State, e: Enemy, ev: GameEvent[]) {
+  const k = hereKind(s);
+  if (isRift(k) || e.weak || e.owner || e.rival) return;
+  const big = !!e.rare || !!e.named || isBoss(e.type), [r] = ownRolls(s, e.id, 0x165667b1);
+  if (!big && r >= PROFESSIONS.kill) return;
+  const tier = tierHere(k, s.level), got: Mats = { [mat(leavings(e.type), tier)]: big ? PROFESSIONS.big : 1 };
+  if (big && s.level >= MAX_LEVEL) got[`rare${Math.max(4, tier) as 4 | 5 | 6}`] = PROFESSIONS.rare;
+  ev.push({ type: 'mats', got, from: 'mob', pos: { ...e.pos } });
+}
+/** What a quest pays for professions: its mobs' kind (its first one's), from its own zone, and a gem or two (few come of veins alone). */
+export function questMats(s: State, g: Giver): Mats | null {
+  const q = questDef(s, g.quest);
+  return PROFESSIONS.on && q.from?.length && hasQuests(g.where) ? { [mat(leavings(q.from[0]), tierHere(g.where, s.level))]: PROFESSIONS.quest, [mat('gem', tierHere(g.where, s.level))]: PROFESSIONS.questGem } : null;
+}
+/** Your enchantment going off on a blow landed: fire for a share of it again, a little health, or the fury of so many blows. */
+function procs(s: State, e: Enemy, damage: number, dir: Vec, ev: GameEvent[]) {
+  const m = mods(s), p = s.player;
+  if (m.rally) {
+    const { every, blows, heal } = PROFESSIONS.rally, n = (s.rally ?? 0) + 1;
+    if (n >= every) { s.rally = -blows; p.hp = Math.min(p.maxHp, p.hp + p.maxHp * heal); ev.push({ type: 'proc', what: 'rally', id: e.id, pos: { ...p.pos } }); }
+    else s.rally = n;
+  }
+  if (!m.burn && !m.drain) return;
+  const [r] = ownRolls(s, e.id, 0x2545f491);
+  if (m.drain && r < PROFESSIONS.drain && p.hp > 0) { p.hp = Math.min(p.maxHp, p.hp + p.maxHp * m.drain); ev.push({ type: 'proc', what: 'drain', id: e.id, pos: { ...p.pos } }); }
+  if (m.burn && r < PROFESSIONS.burn) { ev.push({ type: 'proc', what: 'burn', id: e.id, pos: { ...e.pos } }); damageEnemy(s, e, Math.max(1, Math.round(damage * m.burn)), dir, 0, false, 'bleed', 0, ev); }
+}
+
 function updateChests(s: State) {
   const all = (s.chests ??= {});
   for (const c of Object.values(all)) if (c && c.at < 0 && c.t > 0) c.t -= TICK;

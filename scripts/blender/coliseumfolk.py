@@ -199,7 +199,7 @@ def gorgrim():
 
 @form
 def champwarrior():
-    m = Man(KK, OUT, 'Champwarrior', leg=2.75, sh=0.43, arm=1.62, w=1.16, ak=1.15, lk=1.1, hk=1.55, fk=1.0, wide=1.6, waist=1.05, belly=0.3, hump=0.9, fingers=3, toes=0, bend={'spine': 6, 'chest': 14, 'head': -18}, digi=0.5); tg, HP, SP, CH, HD = unpack(m)
+    m = Hero(KK, OUT, 'Champwarrior', 'knight', 'tauren', dye=dict(skin=(rgb(110, 104, 92), rgb(248, 246, 236)))); tg, HP, SP, CH, HD = unpack(m)
     def sculpt(hb): hb(0, 0.02, 0.05, 0.14, 1.05, 1.05, 1.0); hb(0, -0.12, -0.05, 0.11, 1.05, 1.2, 1.1); hb(0, -0.2, -0.12, 0.085, 1.25, 1, 0.9)
     m.head((0, -0.2, 0.14), sculpt, 1.35, ratio=0.18); hp = m.hp; m.eyes(0.075, 0.03, (0.024, 0.012, 0.013), -0.2)
     lathe(m, hp(0, 0.0, 0.055), (0, -0.12, 1), [(0, 0.12), (0, 0.19), (0.05, 0.2), (0.15, 0.17), (0.25, 0.08), (0.42, 0.0)], METAL, 'head', 12); m.ball(hp(0, -0.185, 0.13), (0.035, 0.02, 0.045), GEM, 'head', g=1); ring(m.bits, hp(0, 0, 0.065), V((0, -0.12, 1)), 0.195, 0.05, 0.03, PLATE, 'head', sides=14)
@@ -237,7 +237,7 @@ def gown(m, col, z1=0.05, r=0.5):
 
 @form
 def champwarlock():
-    m = robed('Champwarlock', leg=2.5, sh=0.36, arm=1.45, w=1.06, ak=0.95, hk=1.25, waist=1.0, hump=0.3); tg, HP, SP, CH, HD = unpack(m); orcface(m, 1.18); hp = m.hp
+    m = Hero(KK, OUT, 'Champwarlock', 'knight', 'orc'); tg, HP, SP, CH, HD = unpack(m); orcface(m, 1.18); hp = m.hp
     lathe(m, hp(0, 0.06, -0.14), (0, 0.02, 1), [(0, 0.2), (0.08, 0.19), (0.26, 0.18), (0.4, 0.1), (0.5, 0.0)], CLOTH, 'head', 14); [tube(m, [hp(0.13 * s, -0.1, -0.14), hp(0.15 * s, -0.12, 0.08), hp(0.0, -0.11, 0.28)], 0.04, CLOTH, 'head', n=9, sides=7) for s in (1, -1)]; tg(hp(0, -0.12, 0.24), (0, -0.2, 1), 0.2, 0.06, METAL)
     for s in (1, -1): hornat(m, [hp(0.17 * s, -0.08, -0.16), hp(0.25 * s, -0.12, 0.02), hp(0.21 * s, -0.12, 0.26)], 0.045, pid=METAL); [tg(hp(0.05 * s + 0.05 * s * i, -0.16, -0.17), (0.4 * s * i, -0.5, -0.9 + 0.3 * i), 0.15, 0.05, METAL, 'chest', rings=4) for i in range(3)]
     ring(m.bits, HD + V((0, 0, 0.0)), m.up, 0.2, 0.16, 0.05, CLOTH, 'chest', sides=16); N.girdle(m.bits, m.btree, CH.z - 0.02, 0.0, 0.36, 0.03, CLOTH, 'chest', far=0.6)
@@ -252,7 +252,7 @@ def champwarlock():
 
 @form
 def champpriest():
-    m = robed('Champpriest', leg=2.65, sh=0.28, arm=1.42, w=0.82, ak=0.66, hk=0.9, waist=0.8, fingers=0, hump=0.5, bend={'spine': 5, 'chest': 12, 'head': -14}); tg, HP, SP, CH, HD = unpack(m)
+    m = Hero(KK, OUT, 'Champpriest', 'mage', 'deathless'); tg, HP, SP, CH, HD = unpack(m)
     def sculpt(hb): hb(0, 0.02, 0.05, 0.13, 0.95, 1.05, 1.05); hb(0, -0.07, -0.04, 0.09, 0.95, 0.95, 1.4)
     m.head((0, -0.06, 0.17), sculpt, 1.1); hp = m.hp; [m.ball(hp(0.05 * s, -0.135, 0.02), (0.042, 0.02, 0.026), MOUTH, 'head', rot((0, 1, 0), 0.3 * s), 0) for s in (1, -1)]; [m.ball(hp(0.05 * s, -0.15, 0.02), (0.018, 0.01, 0.011), EYE, 'head', g=1) for s in (1, -1)]
     slab(m, [(hp(a, 0, 0).x, hp(0, 0, c).z) for a, c in ((-0.09, -0.04), (0, 0.0), (0.09, -0.04), (0.08, -0.2), (0.0, -0.32), (-0.08, -0.2))], hp(0, -0.21, 0).y, hp(0, -0.11, 0).y, METAL, 'head', 0.8)
@@ -270,7 +270,7 @@ def champpriest():
 
 @form
 def champpaladin():
-    m = plated('Champpaladin', leg=3.2, sh=0.28, w=0.86); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.05, brow=0.7, jaw=0.95, eye=(0.022, 0.009, 0.012)); hp = m.hp; longears(m, 0.9)
+    m = stand('elf', 'Champpaladin'); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.05, brow=0.7, jaw=0.95, eye=(0.022, 0.009, 0.012)); hp = m.hp; longears(m, 0.9)
     lathe(m, hp(0, 0.02, 0.05), (0, 0.04, 1), [(0, 0.13), (0, 0.17), (0.1, 0.17), (0.2, 0.12), (0.26, 0.0)], TRIM, 'head', 14); ring(m.bits, hp(0, 0.015, 0.06), V((0, 0.04, 1)), 0.172, 0.05, 0.02, TRIM, 'head', sides=16); tg(hp(0, -0.12, 0.14), (0, 0.6, 1), 0.34, 0.1, TRIM, flat=0.3, bend=V((0, 1, 0)), bendk=0.8)
     for s in (1, -1): slab(m, [(hp(a * s, 0, 0).x, hp(0, 0, c).z) for a, c in ((0.075, 0.08), (0.16, 0.08), (0.14, -0.13), (0.06, -0.17), (0.09, -0.05))][::s], hp(0, -0.15, 0).y, hp(0, 0.0, 0).y, TRIM, 'head', 0.88); tg(hp(0.16 * s, -0.02, 0.1), (0.9 * s, 0.1, 0.8), 0.14, 0.05, METAL)
     mane(m, 0.3, 0.05, n=9, a0=1.7, cap=(0.12, 0.13, 0.12)); armour(m, FIN, TRIM, CLOTH)
@@ -289,7 +289,7 @@ def champpaladin():
 
 @form
 def champrogue():
-    m = Man(KK, OUT, 'Champrogue', leg=3.2, sh=0.26, arm=1.42, w=0.8, ak=0.66, lk=0.7, hk=1.0, fk=1.3, waist=0.74, wide=1.3, toes=2, fingers=3, hump=0.4, bend={'spine': 4, 'chest': 10, 'head': -13}); tg, HP, SP, CH, HD = unpack(m)
+    m = Hero(KK, OUT, 'Champrogue', 'knight', 'troll', dye=dict(skin=(rgb(70, 66, 124), rgb(206, 202, 244))), bare=True); tg, HP, SP, CH, HD = unpack(m)
     trollface(m, 1.02, (0, -0.07, 0.17)); hp = m.hp; [tg(hp(0.12 * s, 0.03, 0.0), (0.9 * s, 0.35, 0.35), 0.26, 0.06, HEAD, flat=0.35) for s in (1, -1)]
     lathe(m, hp(0, 0.03, -0.1), (0, 0.02, 1), [(0, 0.15), (0, 0.175), (0.16, 0.18), (0.28, 0.13), (0.34, 0.05), (0.35, 0.0)], CLOTH, 'head', 14); m.ball(hp(0, -0.125, -0.005), (0.075, 0.05, 0.11), MOUTH, 'head', g=0); [m.ball(hp(0.045 * s, -0.17, 0.03), (0.022, 0.01, 0.011), EYE, 'head', rot((0, 1, 0), -0.3 * s), 1) for s in (1, -1)]
     for s in (1, -1): slab(m, [(hp(a * s, 0, 0).x, hp(0, 0, c).z) for a, c in ((0.05, 0.1), (0.16, 0.12), (0.17, -0.12), (0.06, -0.22), (0.075, -0.04))][::s], hp(0, -0.18, 0).y, hp(0, -0.02, 0).y, PLATE, 'head', 0.88); tg(hp(0.09 * s, -0.16, 0.1), (0.5 * s, -0.1, 0.6), 0.13, 0.05, METAL, flat=0.5)

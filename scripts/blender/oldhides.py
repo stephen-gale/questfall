@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from oldbeasts import *
 from oldbeasts import FORMS as _C, one_, IV, teeth, locks, backline, spots, make, pal, unpack, muscle, coated, tailbones, NOSE, TOOTH, STONE, QUILL_, GEAR
 from outhalls import hooves
+from herokit import Hero
 _C.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 COVER, CHARM, SPINE = 50, 51, 52
@@ -42,12 +43,8 @@ def bull(m, k, horn, horns):
     [tg(hp(0.115 * s, 0.0 + 0.04 * i, 0.08), (0.35 * s, -0.1 + 0.1 * i, -1), 0.4 * k, 0.05 * k, HAIR, part=m.hair, flat=0.55, rings=6) for s in (1, -1) for i in range(3)]; [tg(hp(0.026 * j, -0.13 + 0.05 * i, -0.215), (0.1 * j, 0.05, -1), (0.17 - 0.02 * abs(j)) * k, 0.045 * k, HAIR, part=m.hair, flat=0.55, rings=5) for i in (0, 1) for j in (-1.5, -0.5, 0.5, 1.5)]
     for i, (p, d) in enumerate(backline(m, 8, 0.0, 0.75)): [tg(p + V((0.06 * j, 0, -0.02)), V((0.3 * j, 0.9, 0.05 - 0.05 * i)), 0.34, 0.11, HAIR, 'chest', part=m.hair, flat=0.5, rings=5, bend=V((0, 0, -1)), bendk=0.8) for j in (-2, -1, 0, 1, 2)]
 def tauren_(name, caster):
-    TL = [(0, 0.17, 1.06), (0.02, 0.36, 0.86), (0.03, 0.42, 0.6), (0.03, 0.44, 0.38)]
-    q_ = {**TA, **(dict(lk=0.5, digi=0.0, wide=1.15) if caster else {})}; m = make(name, q_, bones=tailbones(TL)); m.digi_ = q_['digi']; tg, HP, SP, CH, HD = unpack(m)
+    m = Hero(KK, OUT, name, 'knight', 'tauren', dye=dict(skin=(rgb(22, 20, 24), rgb(112, 104, 110)), hair=(rgb(12, 10, 12), rgb(84, 78, 86))), bare=not caster); m.w_ = 1.0; m.digi_ = 0; tg, HP, SP, CH, HD = unpack(m)
     bull(m, 1.42, CLAW, ((0.1, 0.02, 0.12), (0.22, 0.02, 0.14), (0.35, -0.02, 0.13), (0.43, -0.1, 0.17), (0.46, -0.17, 0.26)) if caster else ((0.1, 0.03, 0.1), (0.22, 0.04, 0.09), (0.36, 0.0, 0.05), (0.43, -0.1, 0.08), (0.43, -0.2, 0.17)))
-    P = [HP + V((TL[i][0], TL[i][1], (TL[i][2] - 1) * HP.z)) for i in range(4)]
-    if not caster: pipe(m, [curve_(P, i / 11) for i in range(12)], lambda t: 0.045 * (1 - 0.4 * t), LEGS + 20, [f'tail_{i}' for i in range(3)], sides=7); [tg(P[-1] + V((0, 0, 0.05)), (0.35 * math.sin(a), 0.35 * math.cos(a), -1), 0.3, 0.075, HAIR, 'tail_2', part=m.hair) for a in np.linspace(0, 6.28, 6)[:-1]]
-    for c_, a, k_ in (('Idle', 7, 1), ('Running_A', 14, 1), ('Hit_A', 12, 0.5), ('Death_A', 5, 0.5)): O.key(c_, lambda t, a=a, k=k_: {f'tail_{i}': ((0, 1, 0), a * (0.5 + 0.3 * i) * O.S(t, k, -0.12 * i)) for i in range(3)})
     m.claws(0.07, 0.05, n=3, spread=0.14, pid=MOUTH + 40)
     if caster:
         skirt_(m, 0.6, 0.2, 0.32); m.belt(0.16, 0.13, LEATHER, th=0.045); f = m.front(0, HP.z + 0.2) or HP; m.ball(f + V((0, -0.06, 0)), (0.11, 0.03, 0.07), METAL, 'hips', g=0.8); hooves(m, 1.5, HEAD)

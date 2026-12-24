@@ -9,10 +9,11 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import outkit as O, elemkit as K, northkit as N
 from outkit import *
+from herokit import Hero
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 KK, OUT, FORM = args[0], os.path.abspath(args[1]), args[2]
 one = lambda b: np.ones_like(b.pos)
-m = Man(KK, OUT, 'Deathknight', leg=1.5, sh=0.34, arm=1.25, w=1.05, ak=1.0, lk=0.7, hk=1.0, fk=1.05, bend={'spine': 6, 'chest': 10, 'head': -10}, wide=1.15, waist=0.85, fingers=3, toes=0); tg = m.tg; CH, SP, HP, HD = m.CH, m.SP, m.HP, m.HD
+m = Hero(KK, OUT, 'Deathknight', 'knight', 'deathless'); tg = m.tg; CH, SP, HP, HD = m.CH, m.SP, m.HP, m.HD
 def sculpt(hb):       # the cowl: tall, peaked at the brow, deep and empty
     hb(0, 0.03, 0.06, 0.19, 0.95, 1.05, 1.15); hb(0, 0.0, 0.2, 0.11, 0.9, 1.1, 0.9); hb(0, -0.02, -0.1, 0.18, 1.1, 1.0, 0.8); hb(0, -0.22, -0.01, 0.14, 0.88, 1.3, 1.35, neg=True, stiff=4)
 m.head((0, -0.05, 0.2), sculpt, 1.3, voxel=0.012, ratio=0.16); hp = m.hp
