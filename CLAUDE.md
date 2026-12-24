@@ -63,6 +63,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - **Zone rules** (Steve 2026-12-19): every rule a wild zone's layout, roads, mobs and quests must keep, and each zone's WoW counterpart, settlement, passes and set pieces: `docs/zone-rules.md`. Read it before any zone change and check the change in game, not only on the map (roads stop only at landmarks, never abruptly).
 - Every wild zone, and any new one, needs **at least 3 landmarks** (Steve): set pieces placed by its map (`marks`, `src/engine/landmarks.ts`,
   models by `scripts/blender/lm_*.py`); `src/engine/maps.test.ts` fails if a zone has fewer or they don't fit.
+  One rebuilt from its WoW picture (Steve 2026-12-24) has its zone's own model: `DRESSED` (which, by zone) and `BUILT` (what's solid), human ones by `lm_human.py` on the kit `human.py`.
   One made of a single model is a row in `SIGHTS`; what stands where is `scripts/wow-maps/marks.txt`, put into the zones by `marks.py`, the plans redrawn by `plans.py`.
 - **The old world's zones** (Steve 2026-12-24) each have their own trees, rocks and grass, from pictures of the WoW zone: `HOME_SCENERY` (`src/engine/homeScenery.ts`), in the zone's colours by a tint on the model's name (`un_pine_1~silver`, `src/ui/tints.ts`), ground in `FAR_LOOK`, grass in `COVER`; the census: `docs/environment.md`.
 - **Northrend and Outland** (`src/engine/maps/continents.ts`): each zone has its own scenery (`FAR_SCENERY` in `src/engine/scenery.ts`; models `lm_farland.py`, `lm_northland.py`) and its own ground, light, sky and water (`FAR_LOOK` in `src/ui/farLooks.ts`) over its shared look.
@@ -71,6 +72,8 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - **Dungeon scenery** (Steve 2026-12-23): each dungeon has its own walls, floors, furniture and set pieces, `dg_<code>_*`: modelled in `scripts/blender/dg_*.py`
   (`dungeonkit.py <out> [prefix ...]`), made into the game's by `node scripts/dungeons.mjs <out> [prefix]` (one mesh a piece, what glows marked in its corners' alpha), and set out room by room by `DRESS` in
   `src/engine/dungeons.ts` (Outland's in `dungeonsOutland.ts`, Northrend's in `dungeonsNorthrend.ts`, the old world's raids' in `dungeonsRaids.ts`; a continent's own raids sit with its dungeons). A hall without a `DRESS` row falls back to `HALL_DRESS` (`world.ts`). Set pieces' places are in `scripts/wow-maps/dungeons.txt` (`remark.py` puts them in `data.ts`).
+- **Dungeons' and raids' rooms** (Steve 2026-12-24) are from pictures of the real ones, never made up: the census `docs/dungeon-rooms.md`; floors and furniture `dg_rooms.py`, `dg_yonder.py`,
+  `dg_yonder_raids.py` (read last, so they win); the dark's own colour `dim` (`TONES`, `gfx.ts`), mist and window light `OWN` (`halls.ts`: `moon: 0` where there are no windows).
 - **Bosses' rooms** (raids', and dungeons' last bosses'; Steve 2026-12-24): each from a picture of the real one, never made up: the census `docs/boss-rooms.md`, the floors
   `scripts/blender/dg_lairs.py`, what stands round them `LAIRS` in `src/engine/lairs.ts`. A new raid's bosses need their rows in all three.
 - **Names are as close as possible to WoW's** (Steve 2026-12-23: "A small spelling or word change if needed"; this replaces the old rule

@@ -33,7 +33,7 @@ type OwnMark = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine' | 'loo
   | 'mill' | 'tower' | 'stones'; // (Ferallas')
 /** What stands at a place: one of the landmarks below, or a dungeon's own set piece (dungeons.ts), known by its model. */
 export type MarkKind = OwnMark | `dg_${string}`;
-export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: number }
+export interface Mark { kind: MarkKind; x: number; z: number; r: number; rot: number; /** Its own zone's model (`DRESSED`). */ look?: string }
 
 /** Each landmark's name, as it comes up when you find it (discovery XP, DISCOVER in tuning.ts). */
 export const MARK_NAMES: Record<OwnMark, string> = {
@@ -157,7 +157,7 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   gnollcamp: { r: 9, back: 5, mobs: ['gnoll', 'gnollmystic', 'gnollbrute'] }, // (the Riverpaw's, Redridge's)
   lakekeep: { r: 10, back: 7, mobs: ['gnoll', 'gnollbrute', 'gnollmystic'] }, // (Lakeshire and Stonewatch, Redridge folded in)
   orchard: { r: 11, back: 7, mobs: ['boar'] }, // (Elwynn's vineyards, Westfall's orchards: the boars among the windfalls; in the Old Dam's place, Steve 2026-12-17)
-  abbey: { r: 11, back: 8, mobs: ['wolf', 'boar'], face: -65 }, // (Northshire: its porch looks west-south-west, down the road, as on WoW's map)
+  abbey: { r: 12, back: 8, mobs: ['wolf', 'boar'], face: -63 }, // (Northshire: its porch looks west-south-west, down the road, as on WoW's map)
   magetower: { r: 8, back: 6, mobs: ['banditmage', 'woodbandit', 'footpad', 'shadowmage'] }, // (Azora, Ilgalar's tower)
   greatruin: { r: 13, back: 9, mobs: ['ogre', 'ogremage'] }, // (Dire Maul's broken gate)
   ogrecamp: { r: 9, back: 6, mobs: ['ogre', 'ogremage'] }, // (the Gordunni's)
@@ -416,14 +416,37 @@ export const markRadius = (k: MarkKind): number => MARK[k as OwnMark]?.r ?? DG_M
 /** A landmark's name, as it's spoken of (a dungeon's set piece: its place's). */
 export const markName = (k: MarkKind): string => MARK_NAMES[k as OwnMark] ?? Object.values(MAPS).flatMap(m => m.marks).find(m => m[1] === k)?.[0] ?? 'the landmark';
 
+/** The landmarks rebuilt from WoW's pictures (Steve 2026-12-24), by what they are and whose zone they're in: the model drawn for each
+ *  (a list goes to the zone's own in turn, '' keeps the landmark's first model; `all` is any zone not named). Models:
+ *  scripts/blender/lm_human.py. */
+const DRESSED: Partial<Record<MarkKind, Record<string, string | string[]>>> = {
+  tower: { all: 'lm_watchtower' },
+  watchpost: { redridge: 'lm_watchtower', epl: 'lm_watchtower', blastedlands: 'lm_watchtower', dustwallow: 'lm_watchtower' },
+  magetower: { all: 'lm_azora', redridge: 'lm_ilgalar' }, cursedtower: { darkshore: 'lm_ilgalar' },
+  lakekeep: { all: 'lm_stonewatch' }, seafort: { all: 'lm_tiragarde', howlingfjord: 'lm_stonewatch' }, islekeep: { all: 'lm_fenris_keep' },
+  highkeep: { all: 'lm_stromgarde' }, ruinkeep: { hillsbrad: 'lm_stromgarde' }, crusade: { all: 'lm_hearthglen' },
+  minehead: { plains: 'lm_mine_house', westfall: 'lm_mine_house', hillsbrad: 'lm_mine_house_brown', silverpine: 'lm_mine_house_brown', lochmodan: 'lm_mine_house_brown' },
+  lighthouse: { westfall: 'lm_westfall_light' }, violetdome: { alterac: 'lm_dalaran_dome' },
+  mill: { plains: 'lm_sawmill', redridge: 'lm_sawmill_red', hillsbrad: 'lm_pyrewood' }, loggingcamp: { plague: 'lm_sawmill_brown', grizzly: 'lm_sawmill_brown' },
+  farmstead: { plains: 'lm_pumpkin_farm', westfall: ['lm_thatch_farm', 'lm_old_farm'], arathi: 'lm_red_farm', hillsbrad: 'lm_red_farm', borean: 'lm_red_farm', tirisfal: 'lm_grey_farm', plague: 'lm_grey_farm' },
+  homestead: { westfall: 'lm_old_farm', haunted: 'lm_grey_farm', arathi: 'lm_red_farm' },
+  barn: { all: 'lm_grey_farm', westfall: 'lm_old_farm', arathi: 'lm_red_farm', dunmorogh: '' },
+  burntvillage: { westfall: 'lm_moonbrook', alterac: 'lm_pyrewood', silverpine: 'lm_pyrewood', epl: 'lm_pyrewood' }, towngate: { plague: 'lm_pyrewood' },
+  stones: { all: 'lm_remembrance', desert: '' },
+};
+/** How far a rebuilt landmark turns from the camera (radians): toward its camp, but never so far that its front is lost. */
+const FRONT_TURN = 0.6;
 /** A zone's landmarks, each where its map puts it, facing its camp: their pieces and their
  *  cleared ground, as `placeMarks` lays them. */
-export function placeMarksAt(seed: number, anchors: { kind: MarkKind; x: number; z: number; rot: number }[], cells: Map<string, Prop[]>, clear: Set<string>, square = false): Mark[] {
+export function placeMarksAt(seed: number, anchors: { kind: MarkKind; x: number; z: number; rot: number }[], cells: Map<string, Prop[]>, clear: Set<string>, square = false, zone = ''): Mark[] {
   let s = (seed ^ 0x2c1b3c6d) >>> 0;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const key = (cx: number, cz: number) => `${cx},${cz}`;
+  const seen: Partial<Record<MarkKind, number>> = {};
   return anchors.map(a => {
-    const R = markRadius(a.kind), m: Mark = { kind: a.kind, x: a.x, z: a.z, r: R, rot: square ? (isSet(a.kind) ? 0 : Math.round(a.rot / (Math.PI / 2)) * Math.PI / 2) : isSet(a.kind) ? Math.max(-SET_TURN, Math.min(SET_TURN, a.rot)) : turned(a.kind) ?? a.rot };
+    const dress = DRESSED[a.kind], own = dress?.[zone] ?? dress?.all, nth = seen[a.kind] ?? 0, look = Array.isArray(own) ? own[nth % own.length] : own;
+    seen[a.kind] = nth + 1;
+    const R = markRadius(a.kind), m: Mark = { kind: a.kind, x: a.x, z: a.z, r: R, rot: square ? (isSet(a.kind) ? 0 : Math.round(a.rot / (Math.PI / 2)) * Math.PI / 2) : isSet(a.kind) ? Math.max(-SET_TURN, Math.min(SET_TURN, a.rot)) : turned(a.kind) ?? (look ? Math.max(-FRONT_TURN, Math.min(FRONT_TURN, a.rot)) : a.rot), ...(look ? { look } : {}) };
     for (const p of markProps(m, r)) { const k = key(Math.floor(p.x / CELL), Math.floor(p.z / CELL)); cells.set(k, [...(cells.get(k) ?? []), p]); }
     for (let cx = Math.floor((a.x - R) / CELL); cx <= Math.floor((a.x + R) / CELL); cx++) for (let cz = Math.floor((a.z - R) / CELL); cz <= Math.floor((a.z + R) / CELL); cz++) {
       if (Math.hypot((cx + 0.5) * CELL - a.x, (cz + 0.5) * CELL - a.z) < R) clear.add(key(cx, cz));
@@ -447,6 +470,30 @@ const arc = (x: number, z: number, rx: number, rz: number, a0: number, a1: numbe
 };
 /** Spots on the right, and the same on the left. */
 const both = (b: Block[]): Block[] => b.flatMap(([x, z, r]): Block[] => [[x, z, r], [-x, z, r]]);
+/** What's solid in each (its own frame, z toward its front), and what grows round it. */
+const FARM: Block[] = [[-4.6, -5.2, 2.4], [-3.8, -2.4, 2.3], [3.0, -4.4, 1.7], [5.0, -4.0, 1.7], [6.9, 6.2, 1.2]];
+const KEEP = (y: number): Block[] => [[0, -y - 0.6, 2.4], [0, 1.2 - y, 1.9], [-3.35, 1.1 - y, 1.6], [3.35, 0.9 - y, 1.6], [2.6, -2.4 - y, 1.3], [-1.2, -2 - y, 1.3]];
+const COTTAGES: Block[] = [[-6.3, -2, 1.7], [-4.5, -3.2, 1.7], [-1.1, -5.4, 1.7], [1.4, -5.4, 1.7], [4.8, -3, 1.6], [6.4, -1.8, 1.6], [0, 1, 1.9], [4.2, 2, 0.9], [-8.3, 0.6, 0.6]];
+const SAW: Block[] = [[-3, -1.6, 2.2], [0, -1.6, 2.2], [3, -1.6, 2.2], [-2.4, 2.4, 1.3], [1.0, 2.4, 1.3], [5.6, 3.4, 1.4], [-6.4, -0.6, 1.0], [-6.9, 3.6, 0.8], [3.6, 6.4, 0.7]];
+const MINE: Block[] = [[0.4, -3.6, 3.4], [-1.5, 0, 0.7], [-1.5, 1.6, 0.5], [2.3, 0, 0.7], [2.3, 1.6, 0.5], [0.4, 0, 1.4], [-3.6, 1.6, 1.4], [-4, -1.6, 1.9], [4.1, -2.2, 2.0], [3.6, 3.2, 0.8]];
+const LEAFY: [string, number][] = [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]], BARE: [string, number][] = [['rb_stone_l', 0.9], ['hw_dead_s', HW * 1.3]];
+const BUILT: Record<string, [blocks: Block[], ring: [string, number][]]> = {
+  lm_watchtower: [[[0, 0, 3.0], ...arc(0, 0, 4.7, 14, -52, 232, 0.55), ...both([[2.75, 5.6, 0.4], [2.75, 7.2, 0.4]])], LEAFY],
+  lm_azora: [[[0, 0, 3.3], [0, 3.4, 1.4], ...both([[1.75, 5.7, 0.4]])], LEAFY], lm_ilgalar: [[[0, 0, 3.3], [0, 3.4, 1.4], ...both([[1.75, 5.7, 0.4]])], LEAFY],
+  lm_stonewatch: [[...KEEP(1.6), [-7.3, 3, 1.5], [7.3, 3.4, 1.5], [6.9, -5.6, 1.45], [-6.9, -5.8, 1.45], ...both([[7.2, 1, 0.6], [7.1, -0.6, 0.6], [7, -2.2, 0.6], [7, -3.8, 0.6], [5.2, 3.9, 0.6], [4, 4.4, 0.6]]), ...row(-5, 5, -5.9, 0.6)], LEAFY],
+  lm_tiragarde: [[...KEEP(2.6), ...both([[5.4, 5.2, 1.95], [7.2, 3, 0.6], [7.7, 1.4, 0.6], [8.2, -0.1, 0.6], [8.4, -1.9, 1.2], [7.9, -3.6, 0.6], [7.2, -5, 0.6]]), ...row(-6.4, 6.4, -6.4, 0.6)], [['sv_rock_e', 2.4], ['sv_grass_b', 2.4]]],
+  lm_fenris_keep: [[...KEEP(1.6), [7.2, 2.6, 1.6], [7, -5.4, 1.45], [-7, -5.4, 1.45], ...both([[7, 0.6, 0.6], [7, -1, 0.6], [7, -2.6, 0.6], [7, -3.8, 0.6]]), ...row(-5.4, 5.4, -5.8, 0.6)], LEAFY],
+  lm_hearthglen: [[[-5, -1.6, 2.6], [-1.9, 3.4, 1.5], [4.9, 3.4, 1.5], [6.7, 2.7, 0.6], [7.8, 1.6, 0.6], [8, 0, 0.6], [8, -1.6, 0.6], [8, -3.2, 0.6], [8, -5.4, 1.3], [2.6, -2.2, 1.7], [3.2, -4.4, 1.7]], LEAFY],
+  lm_mine_house: [MINE, LEAFY], lm_mine_house_brown: [MINE, LEAFY],
+  lm_westfall_light: [[[0, -1.4, 2.4], [1.4, 1.5, 1.9], [-3.6, 0.6, 1.9], [4, -0.4, 1.9], [-2.4, -3.6, 1.8], [3.2, -3.4, 1.7]], [['pk_rock_3', 1.6], ['lm_driftwood', 1]]],
+  lm_dalaran_dome: [[[0, -1.6, 6.4], ...both([[6.6, 5.0, 1.5], [2.8, 7.4, 1.4]])], [['un_pine_2', 1.9], ['f_rock_3_b', 0.9]]],
+  lm_sawmill: [SAW, LEAFY], lm_sawmill_red: [SAW, LEAFY], lm_sawmill_brown: [SAW, LEAFY],
+  lm_pumpkin_farm: [FARM, LEAFY], lm_red_farm: [FARM, LEAFY], lm_old_farm: [FARM, LEAFY], lm_grey_farm: [FARM, BARE],
+  lm_thatch_farm: [[[-3.6, -2.6, 2.4], [-1, -2.6, 2.7], [1.6, -2.6, 2.7], [-3, 3.4, 0.9], [-7.3, 1.2, 0.8], [6.3, -0.6, 0.9], [7.1, 1.4, 0.7], [5.9, 3.2, 0.8]], LEAFY],
+  lm_moonbrook: [COTTAGES, LEAFY], lm_pyrewood: [COTTAGES, BARE],
+  lm_remembrance: [[[0, 0, 1.3], [-5.4, 0.6, 0.8], [-2.6, -2.9, 1.1], [-2.9, 3.2, 1.0], [3.4, -2.8, 1.1], [5.2, 0.8, 0.9], [5.9, -2.6, 0.6], [-5.6, -3, 0.7]], LEAFY],
+};
+BUILT.lm_stromgarde = BUILT.lm_fenris_keep;
 /** The landmarks that are one model and a little scenery round it: the model, where it's solid, and what grows or lies about. */
 const SIGHTS: Partial<Record<MarkKind, [string, Block[], [string, number][]]>> = {
   bulwark: ['lm_bulwark', [...both(row(2.2, 10.5, -1.2, 0.8)), ...both(row(2.6, 9.6, 2.1, 0.7)), ...both([[4.2, -3.3, 1.7]]), [8.2, 4.2, 1.1]], [['hw_dead_s', HW * 1.3], ['rubble_half', 0.6], ['hw_grave_broken', HW * 1.2]]],
@@ -454,10 +501,8 @@ const SIGHTS: Partial<Record<MarkKind, [string, Block[], [string, number][]]>> =
   orchold: ['lm_orc_hold', [[0, -2.2, 3.8], [-6.6, -0.6, 2.2], [6.4, -0.4, 1.8], [0, 4.2, 1.0], [-6.4, 3.3, 0.9], ...arc(0, -1, 9.2, 7, -28, 209, 0.7)], [['sv_rock_e', 2.4], ['sv_grass_b', 2.4]]],
   zeppelin: ['lm_zeppelin', [[4.6, -1.6, 2.7], [-3.4, -1, 2.4], ...row(-9, -5, 0.7, 0.5), ...row(7.8, 10.8, 0.6, 0.5), [1.5, 1.3, 0.8]], [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]]],
   blackrock: ['lm_blackrock_hold', [...row(-6, 6, -1, 2), ...row(-9, 9, -3.4, 3), ...both([[3, 2.6, 0.9], [7.4, 1.8, 0.7], [8.8, 1.8, 0.7]])], [['lm_obsidian_a', 0.8], ['lm_basalt', 0.7]]],
-  seafort: ['lm_sea_fort', [[0.8, -3, 3.8], [4.4, -5.2, 1.9], ...arc(0.8, -1.6, 8, 6, 200, 340, 1.0)], [['sv_rock_e', 2.4], ['sv_grass_b', 2.4]]],
   ruinkeep: ['lm_ruin_keep', [[1.6, -3, 4.1], ...row(-10, -3, -1.8, 0.9), ...row(6, 12, -0.8, 0.9), [-3.6, 2.6, 1.4], [1.2, 2.6, 1.4]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
   manor: ['lm_haunted_manor', [...both([[4.6, -1.4, 3.0]]), ...row(-3, 3, -2, 2), ...both(row(1.6, 8.5, 4, 0.4))], [['hw_dead_s', HW * 1.3], ['rubble_half', 0.6], ['hw_grave_broken', HW * 1.2]]],
-  islekeep: ['lm_isle_keep', [...both([[5, -1.2, 4.6]]), [0, -1.2, 7.2], [0, 6, 1.4]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
   magetown: ['lm_mage_town', [[-5.6, -1.4, 2.6], [5.8, -1, 2.6], [-0.8, -5.6, 3], [4, -5.8, 1.8], [0, -0.2, 0.9]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
   monastery: ['lm_scarlet_monastery', [...row(-10, 10, -2.4, 2.2), ...both([[3.9, -1.4, 1.9], [2.7, 2.6, 0.3]]), [0, 1.2, 2]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
   moonbridge: ['lm_moon_bridge', [...both([[3, 0, 3.7], [6.4, 0, 1.4], [7.4, 1.35, 0.4], [7.4, -1.35, 0.4]])], [['mw_mush', 3], ['mw_flower', 3], ['mw_bush', 1.2]]],
@@ -594,7 +639,9 @@ export function markProps(m: Mark, r: () => number): Prop[] {
     for (const [lx, lz, rad] of blocks) local(f + turn, lx, lz, rad);
   };
   if (isSet(m.kind)) return placed(m.kind, m.x, m.z, f);
-  if (m.kind === 'mill' || m.kind === 'tower' || m.kind === 'stones') return forestMark(m, r);
+  const built = m.look && BUILT[m.look];
+  if (built) { model(m.look!, built[0]); ring(4, m.r - 1.5, m.r - 0.3, built[1], 0.4, 1.0); return out; }
+  if (m.kind === 'mill' || m.kind === 'stones') return forestMark(m, r);
   const sight = SIGHTS[m.kind];
   if (sight) { model(sight[0], sight[1]); ring(4, m.r - 2, m.r - 0.5, sight[2], 0.4, 1.2); return out; }
   switch (m.kind) {
@@ -824,9 +871,6 @@ export function markProps(m: Mark, r: () => number): Prop[] {
     case 'twilightcamp':
       model('lm_twilight_camp', [[Math.cos(Math.PI * 0.25) * 4, -Math.sin(Math.PI * 0.25) * 4, 1.6], [Math.cos(Math.PI * 0.75) * 4, -Math.sin(Math.PI * 0.75) * 4, 1.6], [Math.cos(Math.PI * 1.5 + 0.3) * 4.4, -Math.sin(Math.PI * 1.5 + 0.3) * 4.4, 1.6], [0, -0.4, 0.5]]);
       ring(3, 6, m.r - 0.5, [['mk_barrel', MK], ['lm_hive_spike', 0.7]], 0.4, 1.0); break;
-    case 'highkeep':
-      model('lm_highkeep', [[0, -2.0, 2.6], ...[-1, 1].flatMap(s => [0, 1, 2, 3].map(j => [s * (3 + j * 1.6), -1.6, 0.8] as [number, number, number])), [-1.6, 4.5, 0.6], [1.6, 4.5, 0.6]]);
-      ring(4, 7.5, m.r - 0.5, [['un_pine_2', 1.9], ['rubble_half', 0.6], ['lm_drystone', 1]], 0.5, 1.2); break;
     case 'crag':
       for (const [x, zz, k, rad] of [[0, -3, 3.6, 3.4], [-4.6, -1.4, 2.7, 2.5], [4.4, -1.8, 2.4, 2.3], [-1.4, 1.2, 1.5, 1.4]] as const) { out.push({ kind: 'lm_crag_b', x: m.x + x * Math.cos(f) + zz * Math.sin(f), z: m.z - x * Math.sin(f) + zz * Math.cos(f), rot: r() * 6.28, scale: k, r: 0 }); local(f, x, zz, rad); }
       ring(4, 6.5, m.r - 0.5, [['f_rock_3_b', 1]], 0.4, 1.2); break;
@@ -864,9 +908,6 @@ export function markProps(m: Mark, r: () => number): Prop[] {
     case 'gnollcamp':
       model('lm_gnoll_camp', [[0, 0, 0.8], [-2.65, -2.43, 1.4], [2.63, -2.46, 1.4], ...[0, 1, 2, 3, 4].map(i => { const a = Math.PI * (0.15 + 0.7 * i / 4); return [Math.cos(a) * 5.4, -Math.sin(a) * 5.4, 0.6] as [number, number, number]; })]);
       ring(3, 6.5, m.r - 0.5, [['f_bush_2_a', 1.2], ['hw_bone_a', HW]], 0.4, 1.2); break;
-    case 'lakekeep':
-      model('lm_lake_keep', [[0, -4.2, 2.5], [-1.0, -1.9, 0.5], [1.0, -1.9, 0.5]]);
-      ring(3, 7.5, m.r - 0.5, [['f_bush_2_a', 1.2], ['sw_reed_3', 2.4], ['mk_barrel', MK]], 0.4, 1.2); break;
     case 'orchard': {
       // (The press shed at the back, its yard of crates and the handcart in front; apple trees in rows either side and
       // behind, none in front where the boars root.)
@@ -878,11 +919,11 @@ export function markProps(m: Mark, r: () => number): Prop[] {
       ring(3, 7, m.r - 0.5, [['lm_haybale', 1], ['f_bush_2_a', 1.2], ['sack', 1]], 0.4, 1.3); break;
     }
     case 'abbey':
-      model('lm_abbey', [[0, -0.5, 2.6], [0, -3, 2.6], [0, -5.5, 2.6], [3.8, 0.6, 1.7], [-4.2, 2.6, 1.0], ...[-1, 1].flatMap(s => [2, 3.5, 5].map(x => [s * x, 4.8, 0.5] as [number, number, number]))]);
-      ring(4, 8, m.r - 0.5, [['f_bush_2_a', 1.2], ['hw_gravestone', HW * 1.2], ['mk_barrel', MK]], 0.4, 1.2); break;
-    case 'magetower':
-      model('lm_mage_tower', [[0, 0, 2.3]]);
-      ring(4, 5, m.r - 0.5, [['f_bush_2_a', 1.2], ['rb_stone_l', 0.9]], 0.4, 1.2); break;
+      // (Northshire's, rebuilt from WoW's pictures: the tower house, two long wings on the diagonals behind, two short ones and the porch in front; graves to the right of its doors, a stable at the back.)
+      model('lm_abbey', [[0, 0, 4.4], [0, 5.7, 1.9], ...both([4.6, 6.4, 8.2, 9.4].map(d => [d * 0.707, -d * 0.707, 2.1] as Block)), ...both([[3.7, 3.7, 2.4]]), ...both([[2.75, 8, 0.5]]), [4.6, 8.2, 1], [0, -9, 1.4],
+        [9.1, -0.3, 0.4], [9.25, 0.6, 0.4], [9.45, 1.5, 0.4], [9.6, 2.3, 0.4], [7.3, 3, 0.4], [8.1, 2.75, 0.4], [8.9, 2.5, 0.4]]);
+      for (const [a, d] of [[-1.25, 9.6], [-1.8, 9.2], [1.95, 9.6], [-2.85, 7.6]] as const) put('f_bush_2_a', a, d, 1.1 + r() * 0.3, 0.4, r() * 6.28);
+      put('mk_barrel', -0.62, 9.4, MK, 0.4); break;
     case 'greatruin':
       model('lm_great_ruin', [...[-6, -3, 0, 3, 6].flatMap(x => [[x, -1.6, 1.8], [x, -4.2, 1.8]] as [number, number, number][])]);
       ring(4, 9, m.r - 0.5, [['rubble_half', 0.6], ['un_pine_2', 1.9], ['f_bush_2_a', 1.2]], 0.4, 1.2); break;
@@ -966,11 +1007,6 @@ export function markProps(m: Mark, r: () => number): Prop[] {
       // (The crag behind with the cave in it, a hut, the totem and the hide rack before it.)
       model('lm_ice_troll_den', [[0, -3.8, 4.2], [-3.6, -3.4, 2.2], [3.6, -3.4, 2.2], [-4.8, -1.6, 1.6], [4.8, -1.6, 1.6], [-4.6, 1.8, 1.8], [3.4, 2.4, 0.4], [5.4, -0.2, 0.6]]);
       ring(3, 7.5, m.r - 0.5, [['rb_stone_l', 0.9], ['hw_bone_a', HW]], 0.3, 1.0); break;
-    case 'crusade':
-      // (The tower at the back, the yard's walls round three sides, the gate open at the front, tents in the yard.)
-      model('lm_crusade_bastion', [[0, -3.2, 2.5], ...[-3.6, -2, 0, 2].map(z => [-5.4, z, 0.5] as [number, number, number]), ...[-3.6, -2, 0, 2].map(z => [5.4, z, 0.5] as [number, number, number]),
-        [-4.5, 2.2, 0.6], [-3.2, 2.2, 0.6], [-1.6, 2.2, 0.6], [1.6, 2.2, 0.6], [3.2, 2.2, 0.6], [4.5, 2.2, 0.6], [-3.4, -0.6, 1.4], [3.4, -0.8, 1.4]]);
-      ring(3, 7.5, m.r - 0.5, [['mk_barrel', MK], ['rb_stone_l', 0.9]], 0.3, 1.2); break;
     case 'piratelanding':
       model('lm_pirate_landing', [[0, -2.2, 1.4], [0, -4, 1.4], [-5.6, -0.6, 0.8], [3.4, 1.6, 0.8], [-2.4, -3.6, 0.2], [2.7, -3.3, 0.9], [4.2, -1.6, 0.6]]);
       ring(3, 7, m.r - 0.5, [['pk_barrel', 1.3], ['lm_driftwood', 1], ['pk_rock_3', 1.6]], 0.3, 1.2); break;
@@ -1055,16 +1091,6 @@ function forestMark(m: Mark, r: () => number): Prop[] {
     put('t_wheelbarrow', -1.1, 5.2, S, 0, r() * 6.28);
     put('lumber', 2.6, 6, 5, 0.5, r() * 6.28);
     for (let k = 0; k < 7; k++) put('un_stump', r() * 6.28, 8 + r() * 4, 2 * (0.9 + r() * 0.3), 0.5, r() * 6.28);
-  } else if (m.kind === 'tower') {
-    // The abandoned tower: tall and dark among its own fallen stones, a broken wall round it.
-    put(`t_tower_${colour}`, 0, 0, S * 1.25, 2.2, r() * 6.28);
-    for (let k = 0; k < 9; k++) {
-      const a = Math.PI * 0.35 + k / 8 * Math.PI * 1.3; // (open toward the front)
-      if (r() < 0.25) continue;
-      put(r() < 0.55 ? 'wall_broken' : 'rubble_half', a, 7 + r() * 0.8, k % 2 ? 0.75 : 0.75 * 0.8, 1.2, -(f + a));
-    }
-    for (let k = 0; k < 4; k++) put('rubble_half', r() * 6.28, 3.5 + r() * 2, 0.5, 0, r() * 6.28);
-    put('bones_sword', 0.6, 4, 0.6, 0, r() * 6.28);
   } else {
     // The standing stones: a ring of tall, narrow rocks (the Forest Nature Pack's tallest), open toward the front.
     for (let k = 0; k < 9; k++) {

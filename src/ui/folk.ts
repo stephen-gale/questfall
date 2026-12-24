@@ -4,10 +4,11 @@
 import * as THREE from 'three';
 import { blobMesh } from './gfx';
 import type { Town } from '../engine/town';
+import { FLIER, type Beast } from '../engine/peoples';
 import type { Zone } from '../engine/world';
 import { SIGHT } from './world';
 import type { Vec } from '../engine/types';
-import { FOLK_HEIGHT, loadFolk, loop, freeFigure, makeFigure, type Figure, type FolkKey } from './models';
+import { FOLK_HEIGHT, loadFolk, loop, freeFigure, makeFigure, request, type Figure, type FolkKey } from './models';
 import { heightAt } from './terrain';
 import type { Eye } from './cull';
 
@@ -16,13 +17,36 @@ export interface Contact { giver: number; at: Vec; look: string; mark: GiverMark
 
 /** How they move: walking pace, a pause at each end of a walk, how near you come before they look round. */
 const FOLK = { walk: 1.2, pause: 2.5, look: 6 };
-/** The flight master's gryphon: how tall it stands (a little under the wild plains' Wildcrest Gryphons) and how high
- *  above the ground its feet are (in the hay's bed). */
-const ROOST_GRYPHON = { height: 2.3, sink: 0.12 };
+/** The flight master's beast on its roost (scripts/blender/lm_flight.py): its model, how tall it stands, how high its feet
+ *  are (in the trough's hay, on top of the logs) and how far forward of the roost's middle. A bat hangs by them. */
+const ROOSTED: Record<Beast, { height: number; up: number; on: number; hung?: boolean }> = {
+  gryphon: { height: 2.3, up: 0.5, on: 0 }, hippogryph: { height: 2.5, up: 0.4, on: 0 }, wyvern: { height: 2.2, up: 1.62, on: 0 }, bat: { height: 2.0, up: 3.0, on: 0.75, hung: true },
+};
 /** The idles townsfolk may stand in besides their own (the races' figures have them: scripts/ual.mjs). */
 const IDLES = ['UAL_Idle', 'UAL_Idle_Talk'];
 /** Skin tones (linear colour), pale to dark. */
 const SKIN: [number, number, number][] = [[0.88, 0.6, 0.42], [0.8, 0.5, 0.32], [0.7, 0.42, 0.25], [0.52, 0.28, 0.15], [0.34, 0.17, 0.08], [0.2, 0.09, 0.04]];
+
+/** Which way each bone of a sleeping bat's wing points (out, up, forward, as it would be the right way up): elbows out,
+ *  wrists by its cheeks, the fingers drawn down round its body like a cloak. */
+const FOLDED: [string, number, number, number][] = [['wing1', 0.8, 0.1, -0.25], ['wing2', -0.12, 0.65, 0.6], ['finger0', -0.22, -1, 0.12], ['finger1', -0.12, -1, -0.05], ['finger2', 0, -1, -0.25], ['finger3', 0.1, -1, -0.45]];
+/** A bat hung up to sleep: turned upside down by its feet, its wings folded round it. */
+function foldWings(fig: Figure): () => void {
+  const held: { bone: THREE.Object3D; q: THREE.Quaternion }[] = [], base = new THREE.Quaternion(), now = new THREE.Quaternion(), up = new THREE.Quaternion(), turn = new THREE.Quaternion(), along = new THREE.Vector3(), to = new THREE.Vector3();
+  fig.root.updateMatrixWorld(true); fig.body.getWorldQuaternion(base);
+  for (const side of ['L', 'R']) for (const [name, x, y, z] of FOLDED) {
+    const bone = fig.body.getObjectByName(name + side);
+    if (!bone?.parent) continue;
+    // (Turned the shortest way from where it points, along its own length, to where it should.)
+    to.set(side === 'L' ? x : -x, y, z).normalize().applyQuaternion(base);
+    along.set(0, 1, 0).applyQuaternion(bone.getWorldQuaternion(now));
+    bone.quaternion.copy(bone.parent.getWorldQuaternion(up).invert().multiply(turn.setFromUnitVectors(along, to)).multiply(now));
+    bone.updateMatrixWorld(true);
+    held.push({ bone, q: bone.quaternion.clone() });
+  }
+  fig.body.rotation.z = Math.PI;
+  return () => { for (const h of held) h.bone.quaternion.copy(h.q); };
+}
 
 interface One { giver?: number; flight?: boolean; fig: Figure; at: Vec; face: number; walk?: Vec[]; leg: number; dir: 1 | -1; wait: number; yaw: number; stride: string; idle: string; animDt?: number }
 
@@ -106,8 +130,10 @@ export class Folk {
   /** The flight master's wing, and whether it's green (a flight path to learn). */
   private wing: THREE.Sprite | null = null;
   private flightNew = false;
-  /** The flight master's gryphon on its roost (if the town has one). */
+  /** The flight master's beast on its roost (if the town has one). */
   private mount: Figure | null = null;
+  /** Holds a hung bat's wings folded (its clips are all for the wing). */
+  private hung: (() => void) | null = null;
 
   /** Those out in the zone (drawn wherever you are, not only near the settlement). */
   readonly away = new THREE.Group();
@@ -163,23 +189,25 @@ export class Folk {
   get loaded() { return this.ready; }
 
   reset(z: Zone) {
-    const town: { x: number; z: number; folk: Town['folk'] } = z.town ?? { x: z.flight.at.x, z: z.flight.at.z, folk: [{ kind: 'folk_man_human', at: z.flight.at, face: z.flight.face, flight: true }] };
+    const town: { x: number; z: number; folk: Town['folk'] } = z.town ?? { x: z.flight.at.x, z: z.flight.at.z, folk: [{ kind: FLIER[0], at: z.flight.at, face: z.flight.face, flight: true }] };
     this.town = town; this.reach = z.town ? Math.hypot(z.town.wide, z.town.deep) / 2 : 0;
     for (const o of this.list) { this.group.remove(o.fig.root); freeFigure(o.fig.root); }
     for (const m of this.marks) this.group.remove(m);
     for (const w of this.group.children.filter(o => o.name === 'flight')) { this.group.remove(w); freeFigure(w); } // (the flight master's wing)
-    if (this.mount) { this.group.remove(this.mount.root); freeFigure(this.mount.root); this.mount = null; }
+    if (this.mount) { this.group.remove(this.mount.root); freeFigure(this.mount.root); this.mount = null; } this.hung = null;
     this.list = []; this.marks = []; this.wing = null;
-    // The flight master's gryphon, perched in its bed of hay beside him (Steve, 2026-12-17; the hay is the town's own
-    // piece, lm_hay_roost): the Wildcrest Gryphon's model, idling, its feet sunk a little in the hay. Not one of the folk:
-    // it doesn't turn to look at you or walk.
-    const roost = z.flight.roost;
-    if (roost) {
-      const fig = makeFigure('gryphon', ROOST_GRYPHON.height);
-      fig.root.position.set(roost.at.x, ROOST_GRYPHON.sink, roost.at.z); fig.root.rotation.y = roost.face;
+    // The flight master's beast on its roost beside him (Steve, 2026-12-17; each people's own, 2026-12-24: peoples.ts, the
+    // roost the town's own piece): idling, its feet in the hay or on the logs, or hung from them. Not one of the folk: it
+    // doesn't turn to look at you or walk.
+    const roost = z.flight.roost, beast = z.flight.beast ?? 'gryphon';
+    if (roost) void request([beast]).then(() => {
+      if (this.town !== town) return;
+      const fig = makeFigure(beast, ROOSTED[beast].height), r = ROOSTED[beast];
+      fig.root.position.set(roost.at.x + Math.sin(roost.face) * r.on, r.up, roost.at.z + Math.cos(roost.face) * r.on); fig.root.rotation.y = roost.face;
       loop(fig, 'Idle', 0); fig.mixer.update(Math.random() * 2);
+      this.hung = r.hung ? foldWings(fig) : null;
       this.group.add(fig.root); this.mount = fig;
-    }
+    });
     this.ready = loadFolk(import.meta.env.BASE_URL, [...town.folk.map(f => f.kind as FolkKey), 'folk_guard_human', 'folk_man_human']).then(() => {
       if (this.town !== town) return; // (another run started meanwhile)
       for (const f of town.folk) {
@@ -299,6 +327,6 @@ export class Folk {
       const every = d > 60 ? 4 : d > 35 ? 2 : 1; o.animDt = (o.animDt ?? 0) + dt;
       if (o.fig.root.visible && (this.frameN + k) % every === 0) { o.fig.mixer.update(o.animDt); o.animDt = 0; }
     }
-    if (this.mount?.root.visible) this.mount.mixer.update(dt);
+    if (this.mount?.root.visible) { this.mount.mixer.update(dt * (this.hung ? 0.25 : 1)); this.hung?.(); }
   }
 }

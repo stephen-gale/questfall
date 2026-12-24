@@ -151,7 +151,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   another character swaps them in first (a reload, then straight in). Enter world carries on just where you were when you quit; a brand-new character starts in their
   town. A reload on the character select stays there (for that session). **Opening the game goes straight into the
   world** as the character last played, where they were; only a first-time player starts on the character select.
-- A new character starts in **your town**, by its flight master just inside the south wall (its old gate walled up, as are the east and west ones: no banners, guards or street), the way on to Elwin Forest through the grand north gate (his gryphon beside him, perched in a bed of hay, as in every settlement, both facing the street), at full health, with your level, talents
+- A new character starts in **your town**, by its flight master just inside the south wall (its old gate walled up, as are the east and west ones: no banners, guards or street), the way on to Elwin Forest through the grand north gate (his gryphon beside him on its roost, both facing the street; each settlement's flight master is its WoW town's, with a gryphon, hippogryph, wyvern or bat: `docs/flight-masters.md`), at full health, with your level, talents
   and gear; its name comes up. The town is kept; **New town**, under a divider at the foot of the
   flight master's list, asks "You will leave [the town] forever. Continue?" and, on Continue, lays out a new one and
   flies you there (your quests carry on), kept from then on. Its south, east and west gates are walled up; the grand north gate is open onto the road to Elwin Forest (or the flight master flies you out to the zones).
@@ -256,10 +256,11 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Living Moss | collect | 6 clumps of living moss | Fellwood's Rotroot Flayers | 60% | 270 |
   | Sail Spines | collect | 8 sail spines | Un'Gora Crater's Ridgesail Baskers | 60% | 260 |
   | Pitch Globs | collect | 6 pitch globs | Un'Gora Crater's Blackpitch Lurkers | 60% | 270 |
+  | Root Cause | collect | 6 creeper roots | Sludgeroot Creepers (Silverpine Wood, Swamp of Sorrow, Tannaris) | 60% | 270 |
   | Crocolisk Teeth | collect | 8 crocolisk teeth | the swamp's Mirejaw Crocolisks | 60% | 260 |
   | Reefclaw Pincers | collect | 8 makrura pincers | the pirate cove's Reefclaw makrura (pinchers and shellbacks) | 55% | 260 |
   | Snapjaw Scutes | collect | 6 spiked scutes | the pirate cove's Shoalback Snapjaws | 60% | 260 |
-  | Sandhive Chitin | collect | 10 chitin shards | the desert's Sandhive silithids (drones, reavers, stingers) | 55% | 260 |
+  | Light Armour | collect | 10 chitin shards | the desert's Sandhive silithids (drones, reavers, stingers) | 55% | 260 |
   | Scorpid Venom | collect | 8 venom sacs | the desert's Sandsting Scorpids | 60% | 260 |
   | Worg Pelts | collect | 6 worg pelts | the haunted woods' Shadowmaw Worgs | 60% | 260 |
   | Fiend Carapace | collect | 8 carapace shards | the Plaguelands' Gravespinner Fiends | 60% | 260 |
@@ -270,6 +271,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Worgen Claws | collect | 8 worgen claws | the haunted woods' Grimhowl worgen (rippers and nightcallers) | 55% | 260 |
   | Duskplume Feathers | collect | 8 Duskplume feathers | Ferallas's Duskplume Hippogryphs | 60% | 260 |
   | Striped Pelts | collect | 8 striped pelts | the jungle's Thornstripe Tigers | 60% | 260 |
+  | Pale as Morning | collect | 8 sabercat pelts | Icepelt Sabercats (Dun Morrogh, Teldrasil, Darkshores, Winterspring Vale, The Moonglade) | 60% | 260 |
   | Silvermane Pelts | collect | 8 Silvermane pelts | the Hinterland' Silvermane Wolves | 50% | 260 |
   | Gryphon Quills | collect | 6 gryphon quills | the Hinterland' Wildcrest Gryphons | 60% | 260 |
   | Gorilla Fangs | collect | 8 gorilla fangs | the jungle's and Un'Gora Crater's Mosscrest gorillas and silverbacks | 60% | 260 |
@@ -307,54 +309,54 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Tightening the Belt | collect | 10 belt teeth | Snowfell Wolvar (Howling Fjords, Dragonsblight, Sholozar Basin) | 60% | 260 |
   | Shiny Things | collect | 8 humming pearls | Gorlok Oracles (Boreal Tundra, Sholozar Basin) | 60% | 260 |
   | The First Dragons | collect | 6 ancient scales | Stormpeak Protodrakes (Howling Fjords, The Stormy Peaks, Icecrowne) | 60% | 260 |
-  | Bad Blood | collect | 8 vials of red blood | Bonechewer orcs (%s) | 60% | 260 |
-  | Papers, Please | collect | 8 sunfury signets | Sunfury elves (%s) | 60% | 260 |
-  | Feathering the Nest | collect | 10 raven plumes | Arrakoa (%s) | 60% | 260 |
-  | That's a Wrap | collect | 8 enchanted bindings | Etherials (%s) | 60% | 260 |
-  | What Was Theirs | collect | 8 draenei prayer beads | Mirkblood Broken (%s) | 60% | 260 |
-  | Spare Parts | collect | 10 fel-stained cogs | Gan'argh Tinkers (%s) | 60% | 260 |
-  | Eyes Open | collect | 6 runed blindfolds | Illidarri Demon Hunters (%s) | 60% | 260 |
-  | Second Helpings | collect | 8 belly teeth | Terror Fiends (%s) | 60% | 260 |
-  | Dark Matter | collect | 8 shreds of the void | Void Wraiths (%s) | 60% | 260 |
-  | Crystal Clear | collect | 8 flayer crystals | Crystal Rockflayers (%s) | 60% | 260 |
-  | Fun Guy | collect | 5 spore sacs | Fungus Giants (%s) | 70% | 260 |
-  | Leg Work | collect | 8 ravager scythes | Quilfang Ravagers (%s) | 60% | 260 |
-  | Hot Pork | collect | 8 hellboar ribs | Hulking Hellboars (%s) | 60% | 260 |
-  | Thick as a Hide | collect | 5 clefthoof hides | Cleft-Hoof Bulls (%s) | 70% | 260 |
-  | On the Horns | collect | 8 talbuck horns | Talbuck Sires (%s) | 60% | 260 |
-  | Never Forget | collect | 5 elek tusks | Wild Eleks (%s) | 70% | 260 |
-  | Light Fingers | collect | 10 windroc feathers | Windroc Hunters (%s) | 60% | 260 |
-  | Now You See It | collect | 8 warp scales | Warpstalkers (%s) | 60% | 260 |
+  | Bad Blood | collect | 8 vials of red blood | Bonechewer orcs (Hellfire Peninsular, Terokar Forest, Shadowmoon Vale) | 60% | 260 |
+  | Papers, Please | collect | 8 sunfury signets | Sunfury elves (Terokar Forest, Netherstorms, Shadowmoon Vale) | 60% | 260 |
+  | Feathering the Nest | collect | 10 raven plumes | Arrakoa (Hellfire Peninsular, Terokar Forest, Blades Edge Mountains) | 60% | 260 |
+  | That's a Wrap | collect | 8 enchanted bindings | Etherials (Terokar Forest, Blades Edge Mountains, Netherstorms) | 60% | 260 |
+  | What Was Theirs | collect | 8 draenei prayer beads | Mirkblood Broken (Hellfire Peninsular, Nagrande, Shadowmoon Vale) | 60% | 260 |
+  | Spare Parts | collect | 10 fel-stained cogs | Gan'argh Tinkers (Hellfire Peninsular, Nagrande, Netherstorms, Shadowmoon Vale) | 60% | 260 |
+  | Eyes Open | collect | 6 runed blindfolds | Illidarri Demon Hunters (Shadowmoon Vale) | 60% | 260 |
+  | Second Helpings | collect | 8 belly teeth | Terror Fiends (Blades Edge Mountains, Netherstorms) | 60% | 260 |
+  | Dark Matter | collect | 8 shreds of the void | Void Wraiths (Netherstorms) | 60% | 260 |
+  | Crystal Clear | collect | 8 flayer crystals | Crystal Rockflayers (Hellfire Peninsular, Blades Edge Mountains, Shadowmoon Vale) | 60% | 260 |
+  | Fun Guy | collect | 5 spore sacs | Fungus Giants (Zangermarsh) | 70% | 260 |
+  | Leg Work | collect | 8 ravager scythes | Quilfang Ravagers (Hellfire Peninsular, Terokar Forest, Blades Edge Mountains) | 60% | 260 |
+  | Hot Pork | collect | 8 hellboar ribs | Hulking Hellboars (Hellfire Peninsular, Blades Edge Mountains, Shadowmoon Vale) | 60% | 260 |
+  | Thick as a Hide | collect | 5 clefthoof hides | Cleft-Hoof Bulls (Terokar Forest, Nagrande) | 70% | 260 |
+  | On the Horns | collect | 8 talbuck horns | Talbuck Sires (Nagrande) | 60% | 260 |
+  | Never Forget | collect | 5 elek tusks | Wild Eleks (Nagrande) | 70% | 260 |
+  | Light Fingers | collect | 10 windroc feathers | Windroc Hunters (Hellfire Peninsular, Terokar Forest, Nagrande) | 60% | 260 |
+  | Now You See It | collect | 8 warp scales | Warpstalkers (Terokar Forest, Netherstorms) | 60% | 260 |
   | Pigs in Plate | collect | 8 boar plates | Agam'arr War Boars (Razorfen Krall) | 60% | 260 |
   | Bottle the Glow | collect | 8 mana essences | Leyline Mana Wyrms (Netherstorms, Dragonsblight) | 60% | 260 |
-  | Bright Sparks | collect | 8 ray bulbs | Netherskate Rays (%s) | 60% | 260 |
-  | Scale of the Problem | collect | 6 nether scales | Nether-Wing Drakes (%s) | 60% | 260 |
-  | Dust to Dust | collect | 10 bright spores | Spore Bats (%s) | 65% | 260 |
-  | Tall Order | collect | 5 marshwalker sacs | Marshwalkers (%s) | 70% | 260 |
-  | To the Flame | collect | 10 teramoth silk | Royal Teramoths (%s) | 60% | 260 |
-  | Cold Comfort | collect | 5 frostbrood ribs | Frostbrood Wyrms (%s) | 70% | 260 |
-  | Empty Suits | collect | 8 revenant plates | revenants (%s) | 60% | 260 |
-  | Blade and Switch | collect | 8 runeblade shards | Acheris Death Knights (%s) | 60% | 260 |
-  | Round the Bend | collect | 6 frosthorn horns | Frosthorn Rams (%s) | 70% | 260 |
+  | Bright Sparks | collect | 8 ray bulbs | Netherskate Rays (Blades Edge Mountains, Netherstorms) | 60% | 260 |
+  | Scale of the Problem | collect | 6 nether scales | Nether-Wing Drakes (Blades Edge Mountains, Shadowmoon Vale) | 60% | 260 |
+  | Dust to Dust | collect | 10 bright spores | Spore Bats (Zangermarsh) | 65% | 260 |
+  | Water, Water | collect | 5 marshwalker sacs | Marshwalkers (Zangermarsh) | 70% | 260 |
+  | To the Flame | collect | 10 teramoth silk | Royal Teramoths (Terokar Forest, Blades Edge Mountains) | 60% | 260 |
+  | A Proper Burning | collect | 5 frostbrood ribs | Frostbrood Wyrms (Dragonsblight, Icecrowne) | 70% | 260 |
+  | Empty Suits | collect | 8 revenant plates | revenants (Sholozar Basin, The Stormy Peaks, Winter's Grasp) | 60% | 260 |
+  | Blade and Switch | collect | 8 runeblade shards | Acheris Death Knights (Icecrowne) | 60% | 260 |
+  | Round the Bend | collect | 6 frosthorn horns | Frosthorn Rams (Howling Fjords, Grizzled Hills, The Stormy Peaks) | 70% | 260 |
   | Feather in Your Cap | collect | 10 eagle feathers | Highcrag Eagles (the Stormy Peaks, Grizzled Hills, Howling Fjords, Sholozar Basin, the Borean coast) | 60% | 260 |
-  | Grave Robbing, Robbed | collect | 8 auchenay prayer beads | Auchenay (%s) | 60% | 260 |
-  | Crystal Habit | collect | 10 wretched crystals | Wretched Prowlers (%s) | 60% | 260 |
-  | Under Lock and Key | collect | 6 durnhold cell keys | Durnhold Sentries (%s) | 60% | 260 |
-  | Sands of Time | collect | 8 pinches of black sand | Infinity dragonkin (%s) | 60% | 260 |
-  | Off the Leash | collect | 6 spiked collars | Shatterhand Warhounds (%s) | 70% | 260 |
-  | In a Pinch | collect | 6 bogstrock claws | Coilfang Bogstrocks (%s) | 60% | 260 |
-  | Pick of the Bunch | collect | 8 frayer petals | Tempest Frayers (%s) | 60% | 260 |
-  | Peace and Quiet | collect | 5 tempestforge cores | Tempestforge Peacekeepers (%s) | 60% | 260 |
-  | Say Aah | collect | 8 horror teeth | Proteous Horrors (%s) | 60% | 260 |
-  | Night Light | collect | 6 ray lanterns | Murkfen Rays (%s) | 60% | 260 |
-  | Blind Luck | collect | 8 underbat hoods | Blindhood Underbats (%s) | 60% | 260 |
-  | Hats Off | collect | 6 ymirhar helms | Ymirhar Warriors (%s) | 60% | 260 |
-  | Reading Matter | collect | 8 rune shards | Unrelenting Runeconstructs (%s) | 60% | 260 |
-  | Riveting | collect | 10 titanium rivets | Titanium Siegebreakers (%s) | 60% | 260 |
-  | Long in the Tooth | collect | 6 dire tusks | Drakkar Earthbreakers (%s) | 60% | 260 |
-  | Fair Play | collect | 8 champion's favours | Argent champions (%s) | 60% | 260 |
-  | Loose Ends | collect | 6 soul chains | Soulguard Reavers (%s) | 60% | 260 |
-  | Going Round in Circles | collect | 5 centrifuge rings | Centrifuge Constructs (%s) | 60% | 260 |
+  | Grave Robbing, Robbed | collect | 8 auchenay prayer beads | Auchenay (Terokar Forest) | 60% | 260 |
+  | Crystal Habit | collect | 10 wretched crystals | Wretched Prowlers | 60% | 260 |
+  | Under Lock and Key | collect | 6 durnhold cell keys | Durnhold Sentries | 60% | 260 |
+  | Sands of Time | collect | 8 pinches of black sand | Infinity dragonkin | 60% | 260 |
+  | Off the Leash | collect | 6 spiked collars | Shatterhand Warhounds | 70% | 260 |
+  | In a Pinch | collect | 6 bogstrock claws | Coilfang Bogstrocks (Zangermarsh) | 60% | 260 |
+  | Pick of the Bunch | collect | 8 frayer petals | Tempest Frayers | 60% | 260 |
+  | Peace and Quiet | collect | 5 tempestforge cores | Tempestforge Peacekeepers | 60% | 260 |
+  | Say Aah | collect | 8 horror teeth | Proteous Horrors | 60% | 260 |
+  | Night Light | collect | 6 ray lanterns | Murkfen Rays (Zangermarsh) | 60% | 260 |
+  | Blind Luck | collect | 8 underbat hoods | Blindhood Underbats | 60% | 260 |
+  | Hats Off | collect | 6 ymirhar helms | Ymirhar Warriors | 60% | 260 |
+  | Reading Matter | collect | 8 rune shards | Unrelenting Runeconstructs | 60% | 260 |
+  | Riveting | collect | 10 titanium rivets | Titanium Siegebreakers | 60% | 260 |
+  | Long in the Tooth | collect | 6 dire tusks | Drakkar Earthbreakers | 60% | 260 |
+  | Fair Play | collect | 8 champion's favours | Argent champions | 60% | 260 |
+  | Loose Ends | collect | 6 soul chains | Soulguard Reavers | 60% | 260 |
+  | Going Round in Circles | collect | 5 centrifuge rings | Centrifuge Constructs | 60% | 260 |
   | What Eck Left | collect | 6 dweller fins | Ruin Dwellers | 60% | 260 |
   | A Bit of Krystallus | collect | 8 amber chips | Crystal Shardlings | 60% | 260 |
   | Sealed with a Hiss | collect | 8 flamewalker seals | Flamewalkers | 60% | 260 |
@@ -370,7 +372,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Under Lock and Key | collect | 8 wardens' keys | Hellfire Warden and Channellers | 60% | 260 |
   | Two Heads, One Prayer | collect | 7 knucklebone beads | Gronn Priests | 60% | 260 |
   | Shell Company | collect | 5 giant scallop shells | Tidewrack Giants (Ferallas, Azhara, Tanaris) | 60% | 280 |
-  | What the Swamp Keeps | collect | 7 bone charms | Mirebound Outcasts (Swamp of Sorrows) | 60% | 260 |
+  | What They Keep | collect | 7 bone charms | Mirebound Outcasts (Swamp of Sorrows) | 60% | 260 |
   | A Tall Order | collect | 5 giraffe tail tufts | the Barrens' Longshade Giraffes | 70% | 260 |
   | Hot Teeth | collect | 8 ember fangs | Cindermane Hounds (Blackrock Deeps) | 60% | 260 |
   | Loose Magic | collect | 6 ley crystals | Leyglow Remnants (Dire Mawl West) | 60% | 270 |
@@ -463,9 +465,9 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Clear the Webs | slay | slay 10 spiders | spiders of any kind | every kill | 200 |
   | The Hooded Ones | slay | slay 6 serpents | the swamp's Bogscale Serpents | every kill | 200 |
   | Cold Blood | slay | slay 8 adders | the swamp's Bogscale Adders | every kill | 200 |
-  | Sand and Steel | slay | slay 12 bandits | bandits (the desert's Dune Bandits, or the forest's Redmask cutthroats and firebrands) | every kill | 200 |
+  | Stand and Deliver | slay | slay 12 bandits | bandits (the desert's Dune Bandits, or the forest's Redmask cutthroats and firebrands) | every kill | 200 |
   | Raiders in the Snow | slay | slay 12 raiders | the snowfields' frost raiders | every kill | 200 |
-  | Break the Warband | slay | slay 6 goblin bruisers | goblin bruisers | every kill | 200 |
+  | Knuckle Down | slay | slay 6 goblin bruisers | goblin bruisers | every kill | 200 |
   | The Orcish Threat | slay | slay 10 orcs | orcs (the swamp's, the dragon peaks' and Ashen Vale's) | every kill | 200 |
   | Restless Spirits | slay | lay 10 spirits to rest | the haunted woods' ghosts and wraiths | every kill | 200 |
   | Snuff the Brood | slay | slay 10 whelps | the dragon peaks' whelps | every kill | 200 |
@@ -479,7 +481,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Hush the Night | slay | slay 10 owls | Moonwood's owls | every kill | 200 |
   | Wings in the Canopy | slay | slay 10 faerie dragons | Ferallas's faerie dragons (darters) | every kill | 200 |
   | Banish the Bound | slay | banish 10 Bound Voidwalkers | Fellwood's Bound Voidwalkers | every kill | 200 |
-  | The Restless Highborne | slay | slay 10 Starfallen Apparitions | Moonwood's Starfallen Apparitions | every kill | 200 |
+  | Restless Spirits | slay | slay 10 Starfallen Apparitions | Moonwood's Starfallen Apparitions | every kill | 200 |
   | Lords of the Dusk | slay | slay 4 Duskmantle Dreadlords | Fellwood's Duskmantle Dreadlords | every kill | 220 |
   | Stones from the Sky | slay | shatter 6 Shardfall Infernals | Fellwood's Shardfall Infernals | every kill | 200 |
   | Owlbeast Country | slay | slay 10 owlbeasts | the Hinterland' Highland Owlbeasts | every kill | 200 |
@@ -493,26 +495,27 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Break the Watch | slay | slay 12 night elves | Moonwood's night elves (sentinels and druids) | every kill | 200 |
   | Clip Their Wings | slay | slay 12 harpies | the red canyons' harpies (raiders and stormcallers) | every kill | 200 |
   | Clear the Skies | slay | slay 12 carrion birds | the desert's vultures and rocs | every kill | 200 |
-  | Clear the Roost | slay | slay 12 bats | the haunted woods' bats (Gloomfang Bats and Pallid Nightwings) | every kill | 200 |
+  | Not a Cloud | slay | slay 12 bats | the haunted woods' bats (Gloomfang Bats and Pallid Nightwings) | every kill | 200 |
   | Ogre Hunt | slay | slay 2 ogres | the forest's ogres (bruisers and twinmages) | every kill | 200 |
   | Still the Storm | slay | slay 8 Dustwhirl Elementals | the desert's Dustwhirl Elementals | every kill | 200 |
   | Ground the Serpents | slay | slay 10 wind serpents | the red canyons' Windfangs and Elder Skycoils | every kill | 200 |
   | Two Heads, No Mercy | slay | slay 8 chimaeras | Winterspring Vale's Cliffwing Chimaeras | every kill | 200 |
-  | Thunder on the Plains | slay | slay 8 thunder lizards | the Barrens' Stormback Thunder Lizards | every kill | 200 |
+  | The Thunder Herds | slay | slay 8 thunder lizards | the Barrens' Stormback Thunder Lizards | every kill | 200 |
   | The Kodo Herds | slay | slay 8 kodos | the red canyons' Ashback Kodos | every kill | 200 |
   | Two Heads, No Mercy | slay | slay 8 chimaeras | Winterspring Vale's Cliffwing Chimaeras | every kill | 200 |
   | Eyes of Stone | slay | slay 10 basilisks | the jungle's Crystalback Basilisks | every kill | 200 |
   | Felling the Mountain | slay | slay 5 giants | Azhara's Rimrock Giants | every kill | 220 |
-  | Weeding the Wood | slay | slay 6 moss flayers | Fellwood's Rotroot Flayers | every kill | 220 |
-  | Thinning the Herd | slay | slay 8 baskers | Un'Gora Crater's Ridgesail Baskers | every kill | 210 |
+  | Walking Compost | slay | slay 6 moss flayers | Fellwood's Rotroot Flayers | every kill | 220 |
+  | Sun Loungers | slay | slay 8 baskers | Un'Gora Crater's Ridgesail Baskers | every kill | 210 |
   | Out of the Pits | slay | slay 6 tar beasts | Un'Gora Crater's Blackpitch Lurkers | every kill | 220 |
-  | Scour the Mire | slay | slay 10 oozes | the swamp's Bog Oozes and Un'Gora Crater's Tar Oozes | every kill | 200 |
-  | Jaws of the Mire | slay | slay 10 crocolisks | the swamp's Mirejaw Crocolisks | every kill | 200 |
+  | The Undergrowth | slay | slay 6 creepers | Sludgeroot Creepers | every kill | 220 |
+  | Mopping Up | slay | slay 10 oozes | the swamp's Bog Oozes and Un'Gora Crater's Tar Oozes | every kill | 200 |
+  | Not a Log | slay | slay 10 crocolisks | the swamp's Mirejaw Crocolisks | every kill | 200 |
   | Clacking on the Shore | slay | slay 10 makrura | the pirate cove's Reefclaw makrura | every kill | 200 |
   | Shell Game | slay | slay 8 snapjaws | the pirate cove's Shoalback Snapjaws | every kill | 200 |
   | Break the Swarm | slay | slay 12 hive insects | the desert's Sandhive silithids | every kill | 200 |
-  | Sting of the Sands | slay | slay 10 scorpids | the desert's Sandsting Scorpids | every kill | 200 |
-  | Worg Hunt | slay | slay 8 worgs | the haunted woods' Shadowmaw Worgs | every kill | 200 |
+  | Shake Out Your Boots | slay | slay 10 scorpids | the desert's Sandsting Scorpids | every kill | 200 |
+  | Out After Dark | slay | slay 8 worgs | the haunted woods' Shadowmaw Worgs | every kill | 200 |
   | Cut the Threads | slay | slay 8 crypt fiends | the Plaguelands' Gravespinner Fiends | every kill | 200 |
   | Ground the Blightwings | slay | slay 10 gargoyles | the Plaguelands' Blightwing Gargoyles | every kill | 200 |
   | Hush the Wailing | slay | slay 10 banshees | the Plaguelands' Mournveil banshees | every kill | 200 |
@@ -522,24 +525,25 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | The Grimhowl Pack | slay | slay 10 worgen | the haunted woods' Grimhowl worgen | every kill | 200 |
   | Wings over the Treetops | slay | slay 10 hippogryphs | Ferallas's Duskplume Hippogryphs | every kill | 200 |
   | The Laughing Pack | slay | slay 12 hyenas | the Barrens' Sniggerjaw Hyenas | every kill | 200 |
-  | Thin the Pride | slay | slay 10 lions | the Barrens' Sunhide lions and huntresses | every kill | 200 |
+  | Pride Before a Fall | slay | slay 10 lions | the Barrens' Sunhide lions and huntresses | every kill | 200 |
   | Tiger Hunt | slay | slay 10 tigers | the jungle's Thornstripe Tigers | every kill | 200 |
+  | Sabre Rattling | slay | slay 10 sabercats | Icepelt Sabercats | every kill | 200 |
   | Howls in the Hills | slay | slay 10 silvermanes | the Hinterland' Silvermane Wolves | every kill | 200 |
-  | Clipped Wings | slay | slay 8 gryphons | the Hinterland' Wildcrest Gryphons | every kill | 200 |
-  | Gorilla Hunt | slay | slay 10 gorillas | the jungle's and Un'Gora Crater's Mosscrest gorillas and silverbacks | every kill | 200 |
-  | Panther Hunt | slay | slay 10 panthers | the jungle's Duskclaw Panthers | every kill | 200 |
+  | Mind Your Head | slay | slay 8 gryphons | the Hinterland' Wildcrest Gryphons | every kill | 200 |
+  | Chest Beaters | slay | slay 10 gorillas | the jungle's and Un'Gora Crater's Mosscrest gorillas and silverbacks | every kill | 200 |
+  | Not Fireflies | slay | slay 10 panthers | the jungle's Duskclaw Panthers | every kill | 200 |
   | Bear Country | slay | slay 8 bears | the snowfields' Highland Grizzlies | every kill | 200 |
   | Crush the Brood | slay | slay 10 charnel grubs | the Plaguelands' Charnel Grubs and Devourers | every kill | 200 |
   | Cull the Blighted | slay | slay 10 blighted beasts | the Plaguelands' and Fellwood's Blightfur Grizzlies, Blightback Swine and Runescar Plaguehounds | every kill | 200 |
-  | Yeti Hunt | slay | slay 6 yetis | the snowfields' yetis | every kill | 200 |
+  | Big Feet | slay | slay 6 yetis | the snowfields' yetis | every kill | 200 |
   | Gnomes Gone Bad | slay | slay 12 leper gnomes | the snowfields' leper gnomes | every kill | 200 |
   | Repel Boarders | slay | slay 15 pirates | the pirate cove's crews (the Redwake buccaneers and magi; corsairs, finbacks, reef brutes) | every kill | 200 |
-  | Break the Waves | slay | slay 8 Brinecrest Elementals | the pirate cove's Brinecrest Elementals | every kill | 200 |
+  | Only Water | slay | slay 8 Brinecrest Elementals | the pirate cove's Brinecrest Elementals | every kill | 200 |
   | Shell Shock | slay | slay 10 crawlers | the pirate cove's Saltshell Crawlers | every kill | 200 |
   | Turn the Tide | slay | slay 10 naga | the pirate cove's naga | every kill | 200 |
   | Zeal Unchecked | slay | slay 12 crusaders | the Crimson Oath (crusaders, inquisitors) | every kill | 200 |
   | Troll Trouble | slay | slay 12 trolls | trolls (Vinefang, Mossjaw, Dustmane or Icetusk) | every kill | 200 |
-  | Raptor Hunt | slay | slay 12 raptors | the Barrens' raptors | every kill | 200 |
+  | Feeding Time | slay | slay 12 raptors | the Barrens' raptors | every kill | 200 |
   | Douse the Forges | slay | slay 10 Embervein dwarves | the dragon peaks' dwarves | every kill | 200 |
   | Cinders to Ash | slay | slay 10 fire elementals | the dragon peaks' fire elementals | every kill | 200 |
   | Bristles and Tusks | slay | slay 12 quillbacks | the Barrens' quillbacks | every kill | 200 |
@@ -549,9 +553,9 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | The Deathless Watch | slay | slay 10 Deathless | the haunted woods' deathless | every kill | 200 |
   | Scrap the Scarecrows | slay | scrap 8 golems | Elwin Forest's harvest golems | every kill | 200 |
   | Hooves of War | slay | slay 8 centaurs | the Barrens' centaurs | every kill | 200 |
-  | Breaking the Stone | slay | slay 8 Cragfist Elementals | the red canyons' Cragfist Elementals | every kill | 200 |
+  | The Hill Complains | slay | slay 8 Cragfist Elementals | the red canyons' Cragfist Elementals | every kill | 200 |
   | Snuff the Candles | slay | slay 12 kobolds | Elwin Forest's kobolds | every kill | 200 |
-  | Gnolls in the Wood | slay | slay 12 gnolls | Ferallas' gnolls | every kill | 200 |
+  | Paws Off | slay | slay 12 gnolls | Ferallas' gnolls | every kill | 200 |
   | Silence the Bonecallers | slay | slay 8 mages | the crypt's skeleton mages | every kill | 200 |
   | Gnawing Hunger | slay | slay 12 ghouls | the crypt's ghouls | every kill | 200 |
   | Shadows of the Sentinels | slay | slay 12 sentinels | Moonwood's night elf sentinels | every kill | 200 |
@@ -576,7 +580,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Not Chosen Today | slay | slay 7 valkyr | Valkyr Battle-Maidens | every kill | 200 |
   | Badgered | slay | slay 12 wolvar | Snowfell Wolvar | every kill | 200 |
   | Big Mouths | slay | slay 10 gorloks | Gorlok Oracles | every kill | 200 |
-  | Clip Their Wings | slay | slay 6 protodrakes | Stormpeak Protodrakes | every kill | 200 |
+  | Counting Sheep | slay | slay 6 protodrakes | Stormpeak Protodrakes | every kill | 200 |
   | Seeing Red | slay | slay 12 fel orcs | Bonechewer orcs | every kill | 200 |
   | Lights Out | slay | slay 11 blood elves | Sunfury elves | every kill | 200 |
   | Out of the Trees | slay | slay 12 arakkoa | Arrakoa | every kill | 200 |
@@ -607,7 +611,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Out of Their Misery | slay | slay 12 wretched | Wretched Prowlers | every kill | 200 |
   | History Lesson | slay | slay 10 durnhold guards | Durnhold Sentries | every kill | 200 |
   | A Stitch in Time | slay | slay 9 infinity dragonkin | Infinity dragonkin | every kill | 200 |
-  | Shell Shocked | slay | slay 10 bogstrocks | Coilfang Bogstrocks | every kill | 200 |
+  | First Things First | slay | slay 10 bogstrocks | Coilfang Bogstrocks | every kill | 200 |
   | Weeding | slay | slay 10 frayers | Tempest Frayers | every kill | 200 |
   | A Good Death, Twice | slay | slay 10 ymirhar | Ymirhar | every kill | 200 |
   | Stone Deaf | slay | break 8 runeconstructs | Unrelenting Runeconstructs | every kill | 200 |
@@ -634,7 +638,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | No Way Home | slay | slay 10 outcasts | Mirebound Outcasts | every kill | 200 |
   | Heads Above | slay | slay 5 giraffes | the Barrens' Longshade Giraffes | every kill | 200 |
   | Call Off the Dogs | slay | slay 12 hounds | Cindermane Hounds | every kill | 200 |
-  | Lights Out in the Library | slay | slay 8 remnants | Leyglow Remnants | every kill | 210 |
+  | Bright and Angry | slay | slay 8 remnants | Leyglow Remnants | every kill | 210 |
   | Parked for Good | slay | wreck 6 crawlers | Gearspur Crawlers | every kill | 210 |
   | Off Duty | slay | wreck 10 sentries | Cogwing Sentries | every kill | 200 |
   | Out of Warranty | slay | wreck 7 enforcers | Nullbolt Enforcers | every kill | 210 |
@@ -643,7 +647,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Weeding | slay | slay 8 lashers | Thornpetal Lashers | every kill | 200 |
   | The Ground Moves | slay | slay 8 borers | Stonemaw Borers | every kill | 200 |
   | Stripes on the Plain | slay | slay 6 zhevras | the Barrens' Sunstripe Zhevras | every kill | 200 |
-  | The Moonlit Hunt | slay | slay 6 stags | Moonwood's Duskhorn Stags | every kill | 200 |
+  | The Young Trees | slay | slay 6 stags | Moonwood's Duskhorn Stags | every kill | 200 |
   | The Chieftain | boss | defeat him in his lair | the forest's ruins | — | 320 |
   | The Hollow King | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the cave's far chunk | — | 320 |
   | The Lich | boss | defeat him in his lair (the Plaguelands' boss since 2026-12-15; the crypt's is never offered) | the Plaguelands' lair, The Lich's Barrow | — | 320 |
@@ -664,8 +668,8 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Meadowbloom | gather | 8 meadowblooms | the open country: Ferallas, the Hinterland (not Elwin Forest: its first quests are fights, Steve 2026-12-19) | — | 240 |
   | Mirecaps | gather | 8 mirecaps | the open country: the Swamp of Sorrow, the crater, the jungle | — | 240 |
   | Gravemoss | gather | 8 tufts of gravemoss | the open country: Duskwold, the West Plaguelands, Fellwood | — | 240 |
-  | Sunthistle | gather | 8 sunthistles | the open country: Tannaris, the Barrens, the canyons | — | 240 |
-  | Frostbloom | gather | 8 frostblooms | the open country: Winterspring Vale, the Burning Steppe | — | 240 |
+  | Sunthistle | gather | 8 sunthistles | the open country of every dry zone: the deserts, the canyons, the Barrens, the Searing Gorges, the Burning Steppe, Shadowmoon Vale | — | 240 |
+  | Frostbloom | gather | 8 frostblooms | the open country of every snowy zone, and Boreal Tundra | — | 240 |
   | Starlit Lilies | gather | 8 starlit lilies | the open country: Ashen Vale | — | 240 |
   | Bloodvine | gather | 8 coils of bloodvine | the open country: the jungle, Azhara | — | 240 |
   | Washed Ashore | gather | 6 barrels of cargo | the open country: Azhara | — | 240 |
@@ -685,7 +689,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   in**; a later step of a giver's chain opens with a word on what came before. **Never the same mobs twice in a row**
   (Steve 2026-12-19: "slay kobolds then next loot candle sticks from them … feels like you're re doing the same quest"):
   a giver's follow-up is on other mobs than the quest before it (after an errand, than the one before that too), unless
-  nothing else is left at your level, and where there's a choice it isn't on the mobs another giver has on offer or
+  nothing else is left at your level (mobs that share a camp count as the same: `campMates`), and where there's a choice it isn't on the mobs another giver has on offer or
   under way (`freshQuest`).
   **Only WoW's own kinds of objective** (Steve, 2026-12-17: "Review real wow quest types and objectives and use those
   rather than making up your own. Don't use timed quests"): kill (`slay`), kill and loot (`collect`), gather objects
@@ -896,10 +900,10 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   quests' zone isn't found yet, the flight master's list shows it at the foot, dashed, "Flight path not found: walk
   there, by way of <the next zone>" (`nextZone`: the fewest passes), and with nothing else to do the maps and the arrow
   lead to the pass on the way there instead of to him (`onward`).
-- **The flight master**: one in your city, where you start (a gold **wing** over his head, a flag of the town's
-  colour behind him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
+- **The flight master**: one in your city, where you start (a gold **wing** over his head, a banner of
+  his beast beside him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
   the city (with its name) and every zone out in the wild open at your level but the one you're in (by name; those not open yet greyed at the foot, what each waits on under its name, "Unlocks at level N" while you're below it, then "N more quests in <the zone before>"), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; the city the Alliance lion), the quest zone on top, a little taller; it (and the city, with a
-  talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one and **his gryphon flies you there in real time** (Steve 2026-12-17: "have gryphons fly you there in real time, not just a loading screen"): up from beside him and out over the zone the way the other lies (`bearing`, from the zones' places on their continents), `FLIGHT.speed` (34 m/s), `FLIGHT.alt` (26 m) up, climbing and coming down over `FLIGHT.climb` (70 m); `FLIGHT.past` (30 m) out past the zone's edge, in the clouds (the mist, thinner in the air: 10 to 52 m), the zone you're bound for comes in under you without a break (the zones between are passed over in the clouds) and it flies on in over it and lands by its flight master (`fly`, `flyOn` and `inbound` in `sim.ts`; `Player.flight`, its leg 0 out, 1 in; events `takeoff`, `flew` with `shift`, `landed`). While you fly nothing about you stirs: no fights, no Hearthstone, nothing to steer (a flight across the map takes 10 to 20 s). You land beside its flight master, its camps asleep. Loot lying
+  talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one and **his beast (gryphon, hippogryph, wyvern or bat) flies you there in real time** (Steve 2026-12-17: "have gryphons fly you there in real time, not just a loading screen"): up from beside him and out over the zone the way the other lies (`bearing`, from the zones' places on their continents), `FLIGHT.speed` (34 m/s), `FLIGHT.alt` (26 m) up, climbing and coming down over `FLIGHT.climb` (70 m); `FLIGHT.past` (30 m) out past the zone's edge, in the clouds (the mist, thinner in the air: 10 to 52 m), the zone you're bound for comes in under you without a break (the zones between are passed over in the clouds) and it flies on in over it and lands by its flight master (`fly`, `flyOn` and `inbound` in `sim.ts`; `Player.flight`, its leg 0 out, 1 in; events `takeoff`, `flew` with `shift`, `landed`). While you fly nothing about you stirs: no fights, no Hearthstone, nothing to steer (a flight across the map takes 10 to 20 s). You land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind.
 - **The Hearthstone** brings you back to your home inn (Goldenshire's till you set another at a tavern), by its door.
 - **Place names** (`src/engine/names.ts`, from the maps), the same every visit: each zone's, its settlement's and its
@@ -1016,8 +1020,8 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
     buckets by their doors (kept off the way in), and lumber, long crates and wheelbarrows by the walls. A **path** (worn
     to soil, narrower than the streets) runs from every building's door to the nearest street, in the city and the settlements. You bump into the walls, towers and
     buildings, not the clutter.
-  - **Townsfolk**, only for show (nothing in the game touches them). Each settlement's are its WoW town's own peoples, guards and
-    flight master too (`PEOPLES` in `src/engine/peoples.ts`, counted in `docs/settlement-folk.md`); the city's are humans, dwarves,
+  - **Townsfolk**, only for show (nothing in the game touches them). Each settlement's are its WoW town's own peoples, guards
+    too (`PEOPLES` in `src/engine/peoples.ts`, counted in `docs/settlement-folk.md`), and its flight master WoW's own (`FLIERS`, `docs/flight-masters.md`); the city's are humans, dwarves,
     gnomes and Nightwood Elves. (In medieval clothes, `folk_<outfit>_<race>` from `scripts/blender/townsfolk.py`: townsman, labourer, cook, robed elder,
     goodwife, townswoman, lady and lass, the guards in mail and the town's blue tabard; quest givers who'd wear it, such
     as wardens and sergeants, keep their class's gear; loaded behind the
@@ -1031,6 +1035,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   sunken temple), clear of the lair, the other camps and each other. A camp of the landmark's own people is
   chosen if one has room, any other if not; the camp keeps its mobs. The landmark faces its camp and the flight point;
   one with `face` in `MARK` faces the way its WoW one does instead (the Abbey: west-south-west);
+  one with its zone's own model (`DRESSED`) turns at most 35° from the camera, so its front is seen;
   its ground is kept clear of the zone's own scattered scenery; big pieces collide through invisible `_block` circles.
   - **Dragon peaks:** a dragon's skeleton (13 m; drakes, drakonids or whelps), with obsidian spires and basalt round it;
     the Embervein forge (8 m; ironguard and firebinders): hearth, chimney, anvil, trough, bellows, slag.
@@ -2980,7 +2985,8 @@ each dungeon and raid also following wow sequencing"). There are no Nether Rifts
 comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"). No quests in them. The road: `ORDER` and `ROAD` in
 `src/engine/rifts.ts` (the code still says rift); how it runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.ts`; the portal home: `src/ui/portal.ts`.
 
-- **The Meeting Stone** stands alone in the middle of Kingsreach's square, where the streets meet, on a round of brick with four waystones (`MEETING` in `town.ts`; the market is just off the square, by the landing), blue, not WoW's red (Steve: "Red looks nefarious"). The arrows step along the road a dungeon at a time, its name over the tier it leaves, opened on the last you ran (at first, the furthest you've reached); beaten ones are ticked. **All dungeons** lists the road, to jump to one. **Lore** tells of the place and its bosses (below, The Lore Library); the arrows still step along the road there.
+- **The Meeting Stone** stands alone in the middle of Kingsreach's square, where the streets meet, on a round of brick with four waystones (`MEETING` in `town.ts`; the market is just off the square, by the landing), blue, not WoW's red (Steve: "Red looks nefarious"). It opens on the list of dungeons and raids (Steve, 2026-12-24), at the last you ran (at first, the furthest you've reached), each with the tier it leaves. It lists what's open to you with something left to do there; **Filters** has two ticks, both off at first, **Show unavailable** (those not open yet) and **Show completed**, which stay as set while the game's open. Tap one for what's left there, its set and tokens, its **Lore** (below, The Lore Library) and **Enter**; the arrows step along those listed. The one you're part way through has Continue in place of Enter, and Start again.
+  **Completed** is nothing left to do there (Steve: "all set pieces have been found from it, all locations in it have been explored etc"; `src/ui/dungeonLeft.ts`): its boss beaten, and each of a raid's; every place explored; every rare elite that roams it defeated; every companion and mount that drops only there found; and every piece of the set it leaves, for your class, wherever it was found. A place that comes twice has its boss to beat each time. Rare elites, companions and mounts count from any of your characters.
   It **glows** when something has opened since you last looked (`stepsOpen`; "Meeting stones should glow when a new dungeon becomes available").
 - **A step opens** at its level, once the one before it has been beaten. A character from before the road keeps what was open to it: by its level every one of the old world's dungeons, and the places as hard as its best rift (`roadReached`). Settings → Gameplay → Dungeons opens them all, for trying them.
 

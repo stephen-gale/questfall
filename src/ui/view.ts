@@ -21,6 +21,7 @@ import { rivalGear } from './rivalGear';
 import { LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
 import { CELL, campFire, cellProps, tarOf, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type ZoneKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
+import type { Beast } from '../engine/peoples';
 import { QUESTS, con, killQuest, type Con } from '../engine/talents';
 import { GAME_ICONS, ICON_TURN, TURN_MATRIX } from './gameIcons';
 import type { Rarity } from '../engine/loot';
@@ -777,6 +778,9 @@ export class View {
   /** The flight master's gryphon, under him while he flies (Steve 2026-12-17: "have gryphons fly you there in real
    *  time"); how high he's flying (m, eased up and down at each end of the flight). */
   private gryphon: Figure;
+  /** Which beast that is just now, and whose the flight under way is: the flight master's you took off from. */
+  private flier: Beast = 'gryphon';
+  private flying: Beast | null = null;
   private alt = 0;
   /** The zone ahead, laid out and its ground built before you get there (over the pass you're walking to, or where the
    *  gryphon's taking you), so going there is a swap with no loading screen. */
@@ -1697,8 +1701,23 @@ export class View {
     }
   }
 
-  /** Where he sits on the gryphon (m up and forward from where he'd stand). */
-  private static GRYPHON_SEAT = { y: 1.35, z: -0.05 };
+  /** Each beast he may fly on (peoples.ts, FLIERS): how big it's drawn, where he sits on it (m up and forward from where
+   *  he'd stand), its clip in the air and how fast that plays. */
+  private static FLIERS: Record<Beast, { height: number; y: number; z: number; clip: string; rate: number }> = {
+    gryphon: { height: 3.3, y: 1.35, z: -0.05, clip: 'Run', rate: 0.55 }, hippogryph: { height: 3.5, y: 1.35, z: -0.05, clip: 'Run', rate: 0.55 },
+    wyvern: { height: 3.3, y: 1.6, z: -0.05, clip: 'Run', rate: 0.55 }, bat: { height: 3.2, y: 1.35, z: -0.05, clip: 'Fly', rate: 0.8 },
+  };
+  /** The beast of the flight master you're flying from (after a reload in mid-air, the one you're bound for), swapped in
+   *  once its model's here: the gryphon till then. */
+  private saddle(s: State) {
+    const f = s.player.flight;
+    if (!f) { this.flying = null; return; }
+    this.flying ??= zone(f.leg === 0 ? s.worldSeed : zoneSeed(s.townSeed, f.to)).flight.beast ?? 'gryphon';
+    if (this.flying === this.flier) return;
+    if (!ready(this.flying)) { void request([this.flying]); return; }
+    const host = this.gryphon.root.parent; host?.remove(this.gryphon.root); freeFigure(this.gryphon.root);
+    this.flier = this.flying; this.gryphon = makeFigure(this.flier, View.FLIERS[this.flier].height); host?.add(this.gryphon.root);
+  }
   /** The gryphon's wings beating as it flies (its own clips are for the ground): each wing's bones swung up and down. */
   private flap() {
     const t = this.time * 3.2, beat = Math.sin(t), g = this.gryphon.body;
@@ -1732,16 +1751,18 @@ export class View {
       g.mixer.update(this.lastDt);
       return;
     }
-    // On the flight master's gryphon: sat on its back, its wings beating (slower and spread as it glides).
+    this.saddle(s);
+    // On the flight master's gryphon (or his people's own beast): sat on its back, its wings beating (slower and spread as it glides).
     this.gryphon.root.visible = !!p.flight;
     if (p.flight) {
       if (this.steed) this.steed.fig.root.visible = false;
-      f.body.position.set(0, this.standY + View.GRYPHON_SEAT.y, View.GRYPHON_SEAT.z);
+      const on = View.FLIERS[this.flier];
+      f.body.position.set(0, this.standY + on.y, on.z);
       this.playerShadow.scale.setScalar(2.2);
       loop(f, 'Sit_Chair_Pose', 0.08);
-      loop(this.gryphon, 'Run', 0.3, 0.55);
+      loop(this.gryphon, on.clip, 0.3, on.rate);
       this.gryphon.mixer.update(this.lastDt);
-      this.flap();
+      if (this.flier !== 'bat') this.flap(); // (a bat's clip is of it flying)
       return;
     }
     // Mounted: up in the saddle (sit, mounts.ts), your mount running (or standing) under you, your shadow grown to its.

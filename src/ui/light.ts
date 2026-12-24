@@ -39,11 +39,12 @@ export const HAZE_GLSL = '\n#ifndef HAZE_ON\n#define HAZE_ON\nuniform float uHaz
 const WIDE = { reach: 2, lift: 0.4 };
 
 /** How much night there is (0 day .. 1), and how much brighter than usual it's all lit (for zones whose ground is dark to
- *  start with): a zone's, or between two at a seam. */
-export function setNight(n: number, bright = 1) {
+ *  start with): a zone's, or between two at a seam. `dim`: the unlit world's own cast (a torchlit hall's dark is brown, not
+ *  the night's blue). */
+export function setNight(n: number, bright = 1, dim: readonly number[] = [1, 1, 1]) {
   night = n;
   const f = (p: readonly number[]) => p[0] + (p[1] - p[0]) * n, v = (p: readonly number[][], out: THREE.Vector3) => out.set(f([p[0][0], p[1][0]]), f([p[0][1], p[1][1]]), f([p[0][2], p[1][2]]));
-  v(LIGHT.amb, L.amb.value).multiplyScalar(bright); v(LIGHT.key, L.key.value).multiplyScalar(bright);
+  v(LIGHT.amb, L.amb.value).multiplyScalar(bright); L.amb.value.x *= dim[0]; L.amb.value.y *= dim[1]; L.amb.value.z *= dim[2]; v(LIGHT.key, L.key.value).multiplyScalar(bright);
   if (HAZE.on.value) L.amb.value.lerp(L.key.value, WIDE.lift);
   L.hero.value.z = f(LIGHT.reach) * (HAZE.on.value ? WIDE.reach : 1); L.hero.value.w = f(LIGHT.patch);
   L.tune.value.set(LIGHT.figure, LIGHT.grey, LIGHT.mist);
@@ -117,7 +118,8 @@ export interface Lamp { x: number; z: number; r: number; colour: number; kind: '
 const lamp = (r: number, colour: number, kind: Lamp['kind'] = 'fire') => ({ r, colour, kind });
 const WARM = 0xffa04c;
 const KINDS: Record<string, { r: number; colour: number; kind: Lamp['kind'] }> = {
-  torch: lamp(6, WARM), lm_firepit: lamp(8, 0xff9038), lm_fire_plume: lamp(8, 0xff7020), lm_totem_circle: lamp(7, 0xff9038), t_meeting_stone: lamp(7, 0x3c8cff), lm_dark_portal: lamp(9, 0x60ff60), lm_gnomeregan_gate: lamp(6, 0x80ff50), lm_darnassus_gate: lamp(8, 0xb090ff), lm_orgrimmar_gate: lamp(8, 0xff9038), lm_zulgurub_gate: lamp(8, 0xff9038), lm_lordaeron: lamp(6, 0x60d060), lm_greymane_wall: lamp(8, WARM), lm_bulwark: lamp(7, WARM), lm_haunted_manor: lamp(7, 0xb090ff), lm_isle_keep: lamp(6, WARM), lm_mage_town: lamp(8, 0x90c0ff), lm_scarlet_monastery: lamp(8, 0xff9038),
+  torch: lamp(6, WARM), lm_firepit: lamp(8, 0xff9038), lm_fire_plume: lamp(8, 0xff7020), lm_totem_circle: lamp(7, 0xff9038), t_meeting_stone: lamp(7, 0x3c8cff), lm_dark_portal: lamp(9, 0x60ff60), lm_gnomeregan_gate: lamp(6, 0x80ff50), lm_darnassus_gate: lamp(8, 0xb090ff), lm_orgrimmar_gate: lamp(8, 0xff9038), lm_zulgurub_gate: lamp(8, 0xff9038), lm_lordaeron: lamp(6, 0x60d060), lm_greymane_wall: lamp(8, WARM), lm_bulwark: lamp(7, WARM), lm_haunted_manor: lamp(7, 0xb090ff), lm_fenris_keep: lamp(6, WARM), lm_mage_town: lamp(8, 0x90c0ff), lm_scarlet_monastery: lamp(8, 0xff9038),
+  lm_westfall_light: lamp(9, 0xffd070), lm_azora: lamp(7, WARM, 'window'), lm_ilgalar: lamp(8, 0x9050ff), lm_dalaran_dome: lamp(10, 0x9070ff), lm_hearthglen: lamp(7, WARM, 'window'), lm_stonewatch: lamp(6, WARM, 'window'), lm_moonbrook: lamp(7, WARM, 'window'),
   lm_moon_bridge: lamp(8, 0xb090ff), lm_elf_lodge: lamp(8, 0xb090ff), lm_cursed_tower: lamp(8, 0x9050ff), lm_elf_pool: lamp(8, 0x90b0ff), lm_blackrock_hold: lamp(9, 0xff7020), lm_orc_hold: lamp(7, 0xff9038),
   lm_boat_landing: lamp(5, WARM), lm_troll_ruin: lamp(6, 0x60ff90), lm_tunnel_gate: lamp(6, WARM), hw_lantern: lamp(4.5, WARM), mk_lantern: lamp(5, WARM), hw_post_lantern: lamp(6, WARM),
   gy_lamp: lamp(6, 0x70ffb0), hw_skull_candle: lamp(4, WARM), hw_candles: lamp(4, WARM), hw_candle_melted: lamp(4, WARM), mk_candles: lamp(4, WARM), sw_mush_4: lamp(4.5, 0x60ffb0),

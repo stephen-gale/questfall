@@ -105,11 +105,11 @@ def zg_lair_web(k): blob(k, 9.5, F('#4c5a34', 0.4), jag=0.3); [k.tube([(0, 0, 0.
 # ==== Ahn'Qiraj ====
 SA, SB, SD = F('#a87c50', 0.3), F('#9a7048', 0.3), F('#7c5636', 0.3)
 @model
-def aqr_lair_sand(k): blob(k, 11.0, SB, 0.01, jag=0.2, edge=SA); plate(k, [(1.6, F('#4e3622', 0.2)), (3.6, SD), (6.0, SB)], 24, 0.03); [ring(k, r, 0.05, 0.16, P('#b48858', dark=0.9, blotch=0.3), n=28) for r in (3.6, 6.0, 8.2)]
+def aqr_lair_sand(k): blob(k, 11.0, F('#987680', 0.3), 0.01, jag=0.2, edge=F('#8a6870', 0.3)); plate(k, [(1.6, F('#40303a', 0.2)), (3.6, F('#7a5a62', 0.25)), (6.0, F('#987680', 0.3))], 24, 0.03); [ring(k, r, 0.05, 0.16, P('#ae8c94', dark=0.9, blotch=0.3), n=28) for r in (3.6, 6.0, 8.2)]
 @model
 def aqr_lair_flesh(k): blob(k, 10.6, F('#7c3e44', 0.4), jag=0.3, edge=F('#5c3038', 0.4)); veins(k, 16, 10, P('#a85a60', top='#d08488', dark=0.8), 0.24, 0.04)
 @model
-def aqr_lair_terrace(k): slabs(k, 18, 18, 2, lambda i, j, w, h: (F('#8a6c54', 0.2), F('#76604c', 0.2))[(i + j) % 2]); frame(k, 18, 18, 0.4, P('#5c5870', top='#84809c', dark=0.8)); frame(k, 7, 7, 0.3, P('#5c5870', top='#84809c', dark=0.8))
+def aqr_lair_terrace(k): slabs(k, 18, 18, 2, lambda i, j, w, h: (F('#7c6474', 0.2), F('#6c5666', 0.2))[(i + j) % 2]); frame(k, 18, 18, 0.4, P('#5c5870', top='#84809c', dark=0.8)); frame(k, 7, 7, 0.3, P('#5c5870', top='#84809c', dark=0.8))
 @model
 def aqt_lair_skeram(k): slabs(k, 18, 16, 2, lambda i, j, w, h: F_AQ[(i + 2 * j) % 3]); frame(k, 18, 16, 0.4, P('#5c4a34', top='#8c7450', dark=0.8)); star(k, 3.6, 0.05, 0.12, GOLDY, 6)
 F_AQ = [F('#8c6c48', 0.2), F('#7c603f', 0.2), F('#947450', 0.2)]

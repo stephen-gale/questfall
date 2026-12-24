@@ -122,8 +122,8 @@ export const LOOKS: Record<DungeonKind, Look> = {
 
 /** What sets a zone apart from the others with its look (Steve, 2026-12-23: "Even zones that are similar should be split
  *  out"), after the zone it stands for in WoW: Westfall Elwynn's fields gone gold, Desolace the canyons gone grey. `ground`
- *  multiplies the ground's colour, `gain` and `sat` the look's own grade over everything; `night` and `bright` stand in for the look's (light.ts). */
-interface Tone { rim?: number; ground?: [number, number, number]; gain?: [number, number, number]; sat?: number; night?: number; bright?: number }
+ *  multiplies the ground's colour, `gain` and `sat` the look's own grade over everything; `night` and `bright` stand in for the look's, `dim` is the cast of what no light reaches (light.ts). */
+interface Tone { rim?: number; ground?: [number, number, number]; gain?: [number, number, number]; sat?: number; night?: number; bright?: number; dim?: [number, number, number] }
 const TONES: Partial<Record<ZoneKind, Tone>> = {
   westfall: { gain: [1.04, 1, 0.9] },
   redridge: { gain: [1.03, 0.98, 0.94] },
@@ -167,48 +167,48 @@ const TONES: Partial<Record<ZoneKind, Tone>> = {
   netherstorm: { night: 0.35, bright: 1.2, gain: [0.95, 0.96, 1.12], sat: 0.95 },
   shadowmoon: { night: 0.45, bright: 1.3, gain: [0.98, 1.03, 0.97], sat: 0.85 },
   // Outland's dungeons: Hellfire Citadel (open ramparts under a violet dusk, the furnace's green, the halls' red), Coilfang (violet-blue, warm murk, teal steam), Auchindoun (teal, violet-blue, violet, green), old Hillsbrad's autumn day, the Morass, Tempest Keep's violet, the Terrace's gold.
-  ramparts: { night: 0.45, bright: 1.15, ground: [0.92, 0.88, 0.95], gain: [1.02, 0.97, 1.0], sat: 0.62 }, bloodfurnace: { night: 0.8, bright: 1.1, gain: [0.95, 1.03, 1.0], sat: 0.85 }, shatteredhalls: { night: 0.7, gain: [1.06, 0.95, 0.92], sat: 0.72 },
-  slavepens: { night: 0.7, bright: 1.15, gain: [0.98, 0.99, 1.04], sat: 0.6 }, underbog: { night: 0.75, bright: 1.15, gain: [1.02, 1.0, 0.95], sat: 0.8 }, steamvault: { night: 0.6, gain: [0.97, 1.01, 1.03], sat: 0.8 },
-  manatombs: { night: 0.75, gain: [0.94, 1.02, 1.04], sat: 0.85 }, auchenai: { night: 0.75, gain: [0.98, 0.97, 1.06], sat: 0.66 }, sethekk: { night: 0.75, bright: 1.1, gain: [1.1, 0.95, 1.0], sat: 0.62 }, shadowlab: { night: 0.8, bright: 1.1, gain: [0.92, 1.08, 0.94], sat: 0.8 },
-  oldhillsbrad: { ground: [1.12, 0.95, 0.8], gain: [1.03, 1.0, 0.94], sat: 0.85 }, blackmorass: { night: 0.4, bright: 1.25, gain: [0.99, 1.02, 0.94], sat: 0.72 },
-  mechanar: { night: 0.5, bright: 1.1, gain: [1.0, 0.95, 1.06], sat: 0.7 }, botanica: { night: 0.4, bright: 1.1, gain: [1.0, 0.99, 1.02], sat: 0.8 }, arcatraz: { night: 0.65, bright: 1.1, gain: [1.08, 0.92, 1.04], sat: 0.72 },
-  magisters: { night: 0.35, gain: [1.04, 1.0, 0.95], sat: 0.88 },
+  ramparts: { night: 0.6, bright: 1.15, gain: [1.03, 0.97, 0.98], sat: 0.9, dim: [1.2, 0.92, 0.98] }, bloodfurnace: { night: 0.8, bright: 1.15, gain: [0.97, 1.03, 0.99], sat: 0.95, dim: [0.86, 1.14, 0.95] }, shatteredhalls: { night: 0.75, bright: 1.1, gain: [1.05, 0.97, 0.92], sat: 0.95, dim: [1.6, 0.9, 0.66] },
+  slavepens: { night: 0.6, bright: 1.25, gain: [1.0, 1.0, 1.02], sat: 0.95, dim: [1.05, 1.02, 1.08] }, underbog: { night: 0.65, bright: 1.2, gain: [1.05, 0.98, 0.95], sat: 0.95, dim: [1.3, 0.95, 0.85] }, steamvault: { night: 0.65, bright: 1.1, gain: [0.97, 1.02, 1.01], sat: 0.95, dim: [0.8, 1.12, 1.02] },
+  manatombs: { night: 0.75, bright: 1.15, gain: [0.95, 1.02, 1.03], sat: 1.0, dim: [0.72, 1.12, 1.04] }, auchenai: { night: 0.7, bright: 1.15, gain: [1.0, 0.99, 1.03], sat: 0.95, dim: [0.95, 1.0, 1.0] }, sethekk: { night: 0.75, bright: 1.2, gain: [1.0, 0.98, 1.05], sat: 1.0, dim: [1.08, 0.92, 1.12] }, shadowlab: { night: 0.75, bright: 1.15, gain: [0.93, 1.06, 0.97], sat: 1.05, dim: [0.6, 1.3, 0.9] },
+  oldhillsbrad: { ground: [1.16, 0.95, 0.78], gain: [1.03, 1.0, 0.94], sat: 0.95 }, blackmorass: { night: 0.55, bright: 1.15, ground: [1.02, 0.92, 0.8], gain: [1.03, 1.0, 0.92], sat: 0.9, dim: [1.1, 1.0, 0.75] },
+  mechanar: { night: 0.55, bright: 1.15, gain: [0.99, 0.97, 1.06], sat: 1.05, dim: [1.05, 0.9, 1.25] }, botanica: { night: 0.5, bright: 1.15, gain: [1.0, 0.98, 1.04], sat: 1.05, dim: [1.08, 0.92, 1.22] }, arcatraz: { night: 0.65, bright: 1.15, gain: [1.02, 0.96, 1.05], sat: 1.05, dim: [1.12, 0.88, 1.24] },
+  magisters: { night: 0.3, bright: 1.05, gain: [1.05, 1.0, 0.93], sat: 0.98, dim: [1.3, 1.02, 0.72] },
   // The old world's raids: the Molten Core by its own lava, Blackwing Lair's red lamps in the dark, Onyxia's charred cave.
-  moltencore: { night: 0.7, bright: 1.15, gain: [1.03, 0.96, 0.92], sat: 0.72 }, blackwinglair: { night: 0.5, gain: [1.04, 0.98, 0.93], sat: 0.85 }, onyxiaslair: { night: 0.55, bright: 1.05, gain: [1.04, 0.98, 0.92], sat: 0.85 },
-  zulgurub: { gain: [0.99, 1.03, 0.94], sat: 0.9 }, ahnruins: { night: 0.15, gain: [1.02, 0.98, 0.96], sat: 0.85 }, ahntemple: { night: 0.55, bright: 1.05, gain: [1.0, 0.98, 1.03], sat: 0.72 },
-  icecrowncitadel: { rim: 0.45, night: 0.42, bright: 1.12, gain: [0.95, 1.0, 1.06], sat: 0.95 },
-  trialcrusader: { rim: 0.4, night: 0.3, bright: 1.0, gain: [0.99, 1.0, 1.02], sat: 0.92 },
-  ulduar: { rim: 0.4, night: 0.3, bright: 1.05, gain: [0.97, 1.0, 1.05], sat: 0.95 },
-  obsidiansanctum: { night: 0.4, bright: 1.05, gain: [1.05, 0.96, 0.92], sat: 1.0 }, eyeofeternity: { night: 0.5, bright: 1.1, gain: [0.95, 0.96, 1.08], sat: 1.0 }, archavon: { rim: 0.4, night: 0.3, bright: 1.05, gain: [0.98, 1.0, 0.96], sat: 0.95 }, rubysanctum: { rim: 0.6, night: 0.05, bright: 1.0, gain: [1.03, 0.98, 1.0], sat: 1.0 },
-  zulaman: { night: 0.15, bright: 1.25, gain: [0.95, 1.0, 1.03], sat: 0.9 }, sunwell: { night: 0.12, bright: 1.0, gain: [1.04, 0.99, 0.95], sat: 0.95 },
-  blacktemple: { rim: 0.4, night: 0.5, bright: 1.12, gain: [1.0, 0.97, 1.01], sat: 0.85 },
-  serpentshrine: { night: 0.55, bright: 1.15, gain: [1.05, 0.93, 1.13], sat: 0.66 }, tempestkeep: { night: 0.35, bright: 1.08, gain: [1.01, 0.97, 1.04], sat: 0.85 }, hyjalsummit: { night: 0.35, bright: 1.2, gain: [0.99, 1.02, 0.97], sat: 0.85 },
-  karazhan: { night: 0.5, bright: 1.05, gain: [0.99, 0.98, 1.05], sat: 0.9 }, gruulslair: { night: 0.3, gain: [1.04, 0.98, 0.94], sat: 0.88 }, magtheridonslair: { night: 0.5, bright: 1.05, gain: [0.96, 1.03, 0.99], sat: 0.88 },
-  naxxramas: { night: 0.55, bright: 1.05, gain: [1.02, 0.98, 1.03], sat: 0.82 }, // (violet stone, green slime, small yellow lanterns)
+  moltencore: { night: 0.7, bright: 1.2, gain: [1.04, 0.96, 0.9], sat: 0.95, dim: [1.7, 0.82, 0.55] }, blackwinglair: { night: 0.6, bright: 1.15, gain: [1.05, 0.98, 0.92], sat: 0.95, dim: [1.45, 0.95, 0.68] }, onyxiaslair: { night: 0.6, bright: 1.15, gain: [1.05, 0.98, 0.91], sat: 0.95, dim: [1.5, 0.95, 0.62] },
+  zulgurub: { gain: [0.99, 1.03, 0.94], sat: 0.98 }, ahnruins: { night: 0.15, bright: 1.0, gain: [1.05, 0.97, 0.98], sat: 0.98, dim: [1.25, 0.95, 1.05] }, ahntemple: { night: 0.55, bright: 1.15, gain: [1.03, 0.97, 1.0], sat: 0.98, dim: [1.25, 0.85, 1.15] },
+  icecrowncitadel: { rim: 0.45, night: 0.45, bright: 1.15, gain: [0.95, 1.02, 1.04], sat: 0.95, dim: [0.78, 1.06, 1.08] },
+  trialcrusader: { rim: 0.4, night: 0.35, bright: 1.05, gain: [1.03, 1.0, 0.96], sat: 0.95, dim: [1.12, 1.02, 0.9] },
+  ulduar: { rim: 0.4, night: 0.35, bright: 1.1, gain: [1.02, 1.0, 0.97], sat: 0.98, dim: [1.12, 1.02, 0.9] },
+  obsidiansanctum: { night: 0.45, bright: 1.1, gain: [1.05, 0.97, 0.92], sat: 1.0, dim: [1.45, 0.92, 0.66] }, eyeofeternity: { night: 0.5, bright: 1.15, gain: [0.94, 0.98, 1.08], sat: 0.88, dim: [0.8, 1.0, 1.2] }, archavon: { rim: 0.4, night: 0.35, bright: 1.1, gain: [1.04, 1.0, 0.92], sat: 0.98, dim: [1.18, 1.04, 0.78] }, rubysanctum: { rim: 0.6, night: 0.05, bright: 1.0, gain: [1.03, 0.98, 1.0], sat: 1.0 },
+  zulaman: { night: 0.15, bright: 1.2, gain: [1.02, 1.0, 0.96], sat: 0.95 }, sunwell: { night: 0.12, bright: 1.08, gain: [1.05, 1.0, 0.93], sat: 1.0, dim: [1.2, 1.0, 0.8] },
+  blacktemple: { rim: 0.4, night: 0.5, bright: 1.15, gain: [1.02, 0.98, 0.99], sat: 0.95, dim: [1.15, 0.98, 0.98] },
+  serpentshrine: { night: 0.55, bright: 1.15, gain: [1.06, 0.97, 0.95], sat: 1.0, dim: [1.3, 0.96, 0.92] }, tempestkeep: { night: 0.35, bright: 1.12, gain: [1.02, 0.97, 1.04], sat: 1.02, dim: [1.08, 0.92, 1.2] }, hyjalsummit: { night: 0.35, bright: 1.2, gain: [0.99, 1.02, 0.97], sat: 0.85 },
+  karazhan: { night: 0.5, bright: 1.1, gain: [1.01, 0.99, 1.02], sat: 0.95, dim: [1.05, 0.98, 1.08] }, gruulslair: { night: 0.4, bright: 1.1, gain: [1.03, 0.99, 0.95], sat: 0.85, dim: [1.22, 0.97, 0.82] }, magtheridonslair: { night: 0.5, bright: 1.12, gain: [0.97, 1.03, 0.99], sat: 0.95, dim: [0.88, 1.14, 1.0] },
+  naxxramas: { night: 0.55, bright: 1.12, gain: [1.02, 0.98, 1.03], sat: 0.95, dim: [1.05, 0.94, 1.12] }, // (violet stone, green slime, small yellow lanterns)
   // Northrend's dungeons: Utgarde's firelit stone and its cold crown, the Nexus's blue ice, the Oculus over the violet void, the nerubians' teal and green dark, the Drakkari's brown and green, the Hold's violet, Ulduar's steel (blue, then gold), Stratholme in the smoke, the Tournament's bright day, Icecrown's violet, grey and steel blue.
-  utgardekeep: { night: 0.65, bright: 1.1, gain: [1.05, 0.99, 0.94], sat: 0.8 }, utgardepinnacle: { night: 0.4, bright: 1.05, gain: [1.0, 1.0, 1.03], sat: 0.8 },
-  nexus: { night: 0.35, bright: 1.0, gain: [0.96, 0.99, 1.07], sat: 0.82 }, oculus: { night: 0.4, bright: 1.1, gain: [0.98, 0.98, 1.07], sat: 0.8 },
-  azjolnerub: { night: 0.75, bright: 1.2, gain: [0.94, 1.02, 1.05], sat: 0.85 }, ahnkahet: { night: 0.7, bright: 1.15, gain: [0.98, 1.03, 0.97], sat: 0.7 },
-  draktharon: { night: 0.45, bright: 1.05, gain: [1.02, 1.0, 0.96], sat: 0.66 }, gundrak: { night: 0.45, bright: 1.05, gain: [0.98, 1.03, 0.97], sat: 0.62 }, violethold: { night: 0.45, bright: 1.0, gain: [1.03, 0.97, 1.02], sat: 0.6 },
-  hallsofstone: { night: 0.45, bright: 1.05, gain: [0.98, 1.0, 1.04], sat: 0.75 }, hallsoflightning: { night: 0.45, bright: 1.05, gain: [1.02, 1.0, 0.97], sat: 0.75 },
-  culling: { night: 0.35, bright: 1.2, ground: [1.0, 0.92, 0.86], gain: [1.05, 0.99, 0.93], sat: 0.5 }, trialchampion: { bright: 0.95, ground: [1.1, 1.0, 0.84], gain: [1.05, 1.01, 0.94], sat: 0.95 },
-  forgeofsouls: { night: 0.7, bright: 1.15, gain: [0.98, 0.96, 1.07], sat: 0.58 }, pitofsaron: { night: 0.3, bright: 1.05, gain: [0.96, 1.0, 1.04], sat: 0.78 }, hallsofreflection: { night: 0.65, bright: 1.15, gain: [0.93, 0.99, 1.07], sat: 0.6 },
-  ragefire: { night: 0.9, gain: [1.08, 0.9, 0.82] },
-  wailingcaverns: { bright: 1.1, night: 0.8, ground: [0.85, 1.2, 0.8], gain: [0.95, 1.08, 0.94] },
-  shadowfang: { gain: [0.97, 0.95, 1.1] },
-  blackfathom: { night: 0.8, ground: [0.7, 0.95, 1.1], gain: [0.82, 0.96, 1.08] },
-  stockade: { gain: [1.06, 1, 0.9] },
-  gnomeregan: { gain: [0.94, 1.08, 0.88] },
-  scarletlibrary: { night: 0.7, gain: [1.12, 0.96, 0.9] }, scarletarmoury: { night: 0.7, gain: [1.12, 0.94, 0.88] }, scarletcathedral: { night: 0.6, gain: [1.14, 0.97, 0.88] },
-  razorfendowns: { night: 0.6, gain: [0.96, 0.98, 1.04], sat: 0.85 },
-  uldaman: { night: 0.9, gain: [1.06, 1, 0.88] },
-  maraudon: { night: 0.7, ground: [0.95, 0.95, 1.15], gain: [0.98, 0.95, 1.1] },
-  sunkentemple: { gain: [0.96, 1.02, 0.86], sat: 0.8 },
-  blackrockdepths: { gain: [1.2, 0.92, 0.78] }, lowerblackrock: { gain: [1.14, 0.95, 0.84] }, upperblackrock: { gain: [1.2, 0.9, 0.8] },
-  crypt: { gain: [0.94, 1.06, 0.96] },
-  stratholmeliving: { night: 0.7, ground: [1.1, 0.95, 0.85], gain: [1.1, 0.94, 0.86] }, stratholmedead: { gain: [0.92, 1.02, 1.0], sat: 0.8 },
-  diremauleast: { night: 0.3 },
-  scarletgraveyard: { night: 0.9 },
+  utgardekeep: { night: 0.75, bright: 1.15, gain: [1.05, 0.99, 0.92], sat: 0.95, dim: [1.45, 1.0, 0.66] }, utgardepinnacle: { night: 0.65, bright: 1.15, gain: [1.04, 0.98, 0.97], sat: 0.95, dim: [1.35, 0.95, 0.9] },
+  nexus: { night: 0.4, bright: 1.05, gain: [0.94, 0.99, 1.07], sat: 1.0, dim: [0.8, 1.0, 1.15] }, oculus: { night: 0.55, bright: 1.15, gain: [0.95, 0.98, 1.08], sat: 0.92, dim: [0.8, 0.95, 1.25] },
+  azjolnerub: { night: 0.75, bright: 1.2, gain: [0.95, 1.01, 1.04], sat: 1.0, dim: [0.8, 1.05, 1.1] }, ahnkahet: { night: 0.7, bright: 1.2, gain: [1.02, 0.96, 1.06], sat: 0.92, dim: [1.15, 0.82, 1.25] },
+  draktharon: { night: 0.7, bright: 1.15, gain: [1.04, 0.98, 0.98], sat: 0.95, dim: [1.15, 0.94, 1.0] }, gundrak: { night: 0.65, bright: 1.15, gain: [1.02, 0.96, 1.05], sat: 1.0, dim: [1.1, 0.88, 1.2] }, violethold: { night: 0.65, bright: 1.1, gain: [1.04, 0.97, 1.0], sat: 0.98, dim: [1.15, 0.88, 1.15] },
+  hallsofstone: { night: 0.6, bright: 1.15, gain: [1.02, 1.01, 0.94], sat: 0.98, dim: [1.0, 1.1, 0.85] }, hallsoflightning: { night: 0.6, bright: 1.15, gain: [1.04, 1.0, 0.92], sat: 1.0, dim: [1.2, 1.05, 0.74] },
+  culling: { night: 0.35, bright: 1.2, ground: [1.0, 0.92, 0.86], gain: [1.05, 0.99, 0.93], sat: 0.5 }, trialchampion: { night: 0.45, bright: 1.05, gain: [1.03, 1.0, 0.95], sat: 0.98, dim: [1.15, 1.02, 0.86] },
+  forgeofsouls: { night: 0.65, bright: 1.2, gain: [0.95, 1.03, 1.02], sat: 0.98, dim: [0.68, 1.12, 1.02] }, pitofsaron: { night: 0.5, bright: 1.15, gain: [0.94, 1.02, 1.03], sat: 1.0, dim: [0.7, 1.12, 1.08] }, hallsofreflection: { night: 0.65, bright: 1.2, gain: [0.93, 1.02, 1.05], sat: 1.0, dim: [0.66, 1.08, 1.12] },
+  ragefire: { night: 0.85, bright: 1.1, gain: [1.0, 0.99, 0.92], dim: [1.4, 1.0, 0.66] },
+  wailingcaverns: { bright: 1.1, night: 0.75, ground: [1.12, 0.98, 0.86], gain: [1.02, 0.99, 0.95], dim: [0.98, 1.08, 0.92] },
+  shadowfang: { bright: 1.1, gain: [1.04, 0.99, 0.95], dim: [1.45, 1.04, 0.76] },
+  blackfathom: { night: 0.8, ground: [0.62, 0.82, 0.95], gain: [0.66, 0.78, 0.92], dim: [0.62, 0.85, 1.15] },
+  stockade: { bright: 1.1, gain: [1.06, 1, 0.92], dim: [1.5, 1.05, 0.62] },
+  gnomeregan: { bright: 1.15, gain: [1.02, 1.02, 0.96], dim: [1.0, 1.14, 0.78] },
+  scarletlibrary: { night: 0.7, gain: [1.06, 0.99, 0.92], dim: [1.45, 1.02, 0.66] }, scarletarmoury: { night: 0.7, gain: [1.06, 0.98, 0.92], dim: [1.45, 1.02, 0.66] }, scarletcathedral: { night: 0.6, gain: [1.06, 0.99, 0.92], dim: [1.4, 1.02, 0.7] },
+  razorfendowns: { night: 0.7, bright: 1.1, gain: [0.94, 1.02, 0.98], sat: 0.95, dim: [0.75, 1.12, 1.02] },
+  uldaman: { night: 0.9, bright: 1.1, gain: [1.06, 1, 0.9], dim: [1.45, 0.98, 0.62] },
+  maraudon: { night: 0.7, gain: [0.98, 1, 1.02], dim: [1.0, 1.05, 0.95] },
+  sunkentemple: { bright: 1.1, gain: [1, 1.02, 0.96], sat: 0.95, dim: [1.15, 1.08, 0.8] },
+  blackrockdepths: { bright: 1.1, gain: [1.08, 0.97, 0.86], dim: [1.6, 0.94, 0.52] }, lowerblackrock: { gain: [1.06, 0.98, 0.9], dim: [1.55, 0.96, 0.58] }, upperblackrock: { gain: [1.08, 0.97, 0.88], dim: [1.55, 0.94, 0.56] },
+  crypt: { gain: [0.98, 1, 1], dim: [1.25, 0.95, 0.98] },
+  stratholmeliving: { night: 0.75, bright: 1.15, sat: 0.88, gain: [1.03, 0.98, 0.92], dim: [1.6, 0.9, 0.64] }, stratholmedead: { night: 0.75, bright: 1.35, sat: 0.95, gain: [1.05, 0.98, 0.93], dim: [1.6, 0.88, 0.68] },
+  diremauleast: { night: 0.45, gain: [1.02, 0.99, 0.96], sat: 0.85, dim: [1.1, 1.02, 0.86] }, diremaulwest: { night: 0.6, bright: 1.05, sat: 0.9, dim: [1.1, 1.0, 0.98] }, diremaulnorth: { night: 0.5, gain: [1.02, 0.99, 0.96], sat: 0.88, dim: [1.12, 1.0, 0.86] },
+  scarletgraveyard: { night: 0.75, dim: [1.05, 1.02, 0.95] },
 };
 /** The zone's tone over the look last applied (blended by `t` toward the zone next door's). */
 export function applyTone(a: ZoneKind, b: ZoneKind | null = null, t = 0) {
@@ -216,7 +216,7 @@ export function applyTone(a: ZoneKind, b: ZoneKind | null = null, t = 0) {
   const v = (x = one, y = one) => new THREE.Vector3(f(x[0], y[0]), f(x[1], y[1]), f(x[2], y[2]));
   U.groundTint.value.copy(v(p.ground, q.ground)); U.gradeGain.value.multiply(v(p.gain, q.gain)); U.gradeSat.value *= f(p.sat ?? 1, q.sat ?? 1); U.rim.value.multiplyScalar(f(p.rim ?? 1, q.rim ?? 1));
   const lit = (k: ZoneKind) => { const l = lookOf(k); return LOOKS[l === 'town' ? 'forest' : l]; }, L = lit(a), M = lit(b ?? a);
-  setNight(f(p.night ?? L.night, q.night ?? M.night), f(p.bright ?? L.bright, q.bright ?? M.bright));
+  const d = v(p.dim, q.dim); setNight(f(p.night ?? L.night, q.night ?? M.night), f(p.bright ?? L.bright, q.bright ?? M.bright), d.toArray());
 }
 
 // ---- the shared uniforms (every lifted shader holds the same objects, so setting them costs nothing) ----
