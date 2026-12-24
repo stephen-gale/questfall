@@ -1,16 +1,17 @@
 // The road of dungeons and raids (Steve 2026-12-24: "Scrap rifts and difficulty. They are chosen at the meeting stone. You can
 // advance to the next dungeon when the previous one is beat once"): every one is a step on it (ROAD), in WoW's order, each of
 // one difficulty, picked at the city's Meeting Stone. All are played the same (`isRift` in maps, State.rift): you step
-// out among its mobs, fill the bar by killing enough of them, and the dungeon's own boss comes, its guardian; he's down,
+// in at its way in, fill the bar by killing enough of its mobs, and its own boss, its guardian, rises in his room; he's down,
 // and a portal takes you home (sim.ts runs it; the numbers are RIFT in tuning.ts). (The code still calls it a rift.) This file
 // also finds where in a dungeon you step out.
-import { rand } from './rng';
 import { type SetTier } from './loot';
+import { guardianIn } from './guardians';
 import { isRift, MAPS } from './maps';
+import { route } from './nav';
 import { inTown } from './town';
 import { isBoss, PASSIVE, PLAYER, RIFT, RIFT_LOOT, ZONE_LEVEL, type EnemyType } from './tuning';
 import type { Vec } from './types';
-import { CELL, standable, ZONES, type WildKind, type Zone, type ZoneKind } from './world';
+import { standable, ZONES, type WildKind, type Zone, type ZoneKind } from './world';
 
 /** What leaves which set, in WoW's order (Steve 2026-12-24: "vanilla dungeons, vanilla raids, tbc dungeons, tbc raids, wotlk
  *  dungeons, wotlk raids"), after the levelling dungeons, which leave none. The late nine are in it twice, as is WoW's own
@@ -61,60 +62,25 @@ export const stepsOpen = (level: number, recent: { rifts?: string[]; road?: stri
  *  Nether Rift completed the places as hard. */
 export const roadReached = (level: number, bestRift = 0): string => ROAD.filter(st => st.level <= level && (st.hard <= 1 || (bestRift > 0 && st.hard <= bestRift + 9))).pop()?.id ?? '';
 
-/** Where you step out in a dungeon and which way you face. `slots`: the camps' packs within RIFT.reach m of walking. */
-export interface RiftSpot { at: Vec; face: number; slots: number }
+/** Where you step into a dungeon and which way you face. */
+export interface RiftSpot { at: Vec; face: number }
 
-const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
-const mid = (cx: number, cz: number): Vec => ({ x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL });
-const cellOf = (p: Vec) => [Math.floor(p.x / CELL), Math.floor(p.z / CELL)] as const;
 const fightable = (t: EnemyType) => !PASSIVE.includes(t);
 /** Open ground all round a spot, `r` m out. */
 const roomy = (z: Zone, p: Vec, r: number) => standable(z, p) && Array.from({ length: 8 }, (_, k) => k * Math.PI / 4).every(a => standable(z, { x: p.x + Math.sin(a) * r, z: p.z + Math.cos(a) * r }));
 
-/** How far (m) each cell is on foot from `from`, out to `max` m. */
-function walk(z: Zone, from: Vec, max: number): Map<string, number> {
-  const [sx, sz] = cellOf(from), far = new Map([[`${sx},${sz}`, 0]]);
-  let edge: [number, number][] = [[sx, sz]];
-  for (let d = CELL; d <= max && edge.length; d += CELL) {
-    const next: [number, number][] = [];
-    for (const [x, zz] of edge) for (const [dx, dz] of DIRS) {
-      const k = `${x + dx},${zz + dz}`;
-      if (far.has(k)) continue;
-      const a = mid(x, zz), b = mid(x + dx, zz + dz);
-      if (!standable(z, b) || !standable(z, { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 })) continue;
-      far.set(k, d); next.push([x + dx, zz + dz]);
-    }
-    edge = next;
-  }
-  return far;
+/** Where a dungeon's or raid's last boss rises, WoW's own spot for him (Steve 2026-12-24, so you make your way through). */
+export function bossRoom(z: Zone): Vec {
+  const last = guardianIn(z.kind), room = z.camps.find(c => c.boss && c.enemies[0] === last), l = room ?? z.lairs[z.kind] ?? z.flight.land;
+  return { x: l.x, z: l.z };
 }
-
-/** Where a rift puts you in a zone, drawn from `seed`: the best of RIFT.tries places (more, till one has a bar's worth) for mobs to fight close by, clear of
- *  its camps and of the one at its way in. */
-export function riftSpot(z: Zone, seed: number): RiftSpot {
-  let s = seed | 0; const r = () => { let v: number; [v, s] = rand(s); return v; };
-  const camps = z.camps.filter(c => !c.boss && c.enemies.some(fightable));
-  const clear = (p: Vec, m: number) => z.camps.every(c => Math.hypot(c.x - p.x, c.z - p.z) >= m);
-  const outside = (p: Vec) => !(z.town && (inTown(z.town, p) || Math.hypot(z.town.x - p.x, z.town.z - p.z) < RIFT.town));
-  let best: RiftSpot | null = null;
-  for (let n = 0; n < RIFT.tries * 6 && (n < RIFT.tries || !best || best.slots * RIFT.pack < RIFT.need); n++) {
-    // (By one of its camps, a little way off it: never out where nothing lives.)
-    const c = camps[Math.floor(r() * camps.length)], turn = r() * 6.28;
-    let at: Vec | null = null;
-    for (let k = 0; k < 24 && !at; k++) {
-      const d = RIFT.clear + 1 + (k >> 3) * 4, a = turn + k * 0.8, p = mid(...cellOf({ x: c.x + Math.sin(a) * d, z: c.z + Math.cos(a) * d }));
-      if (roomy(z, p, PLAYER.radius + 0.6) && clear(p, RIFT.clear) && outside(p)) at = p;
-    }
-    if (!at) continue;
-    const far = walk(z, at, RIFT.reach), near = camps.filter(c => far.has(cellOf(c).join(','))).map(c => ({ c, d: far.get(cellOf(c).join(','))! }));
-    const slots = near.reduce((n, { c }) => n + c.enemies.filter(fightable).length, 0);
-    if (best && slots <= best.slots) continue;
-    // (Facing the nearest of them.)
-    const first = near.sort((a, b) => a.d - b.d)[0]?.c ?? at;
-    best = { at, face: Math.atan2(first.x - at.x, first.z - at.z), slots };
-  }
-  if (best) return best;
-  return { at: { ...z.flight.land }, face: 0, slots: 0 }; // (nowhere will do: at its way in)
+/** Where you step into a dungeon: its way in, a little down the way to the boss, clear of the tents there and of its mobs. */
+export function riftSpot(z: Zone): RiftSpot {
+  const land = z.flight.land, way = route(z, land, [bossRoom(z)])?.way ?? [];
+  const outside = (p: Vec) => !(z.town && inTown(z.town, p, RIFT.tents));
+  const n = way.findIndex(p => outside(p) && roomy(z, p, PLAYER.radius + 0.6) && z.camps.every(c => Math.hypot(c.x - p.x, c.z - p.z) >= RIFT.clear));
+  const at = n >= 0 && Math.hypot(way[n].x - land.x, way[n].z - land.z) < RIFT.inside ? way[n] : land, on = way[Math.min(way.length - 1, Math.max(0, n) + 4)] ?? bossRoom(z);
+  return { at: { ...at }, face: Math.atan2(on.x - at.x, on.z - at.z) };
 }
 
 /** (`tier` in these: how hard it is, Step.hard.) How many times the health of a mob outside a tier's have, and how many times as hard they hit. */

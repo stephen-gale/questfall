@@ -1494,10 +1494,10 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
  *  up to `steep` (meant to be too much in Tier 0, the rares, and to be had in Tier 0.5), then the second of each a step (10 to be had in the whole of that set),
  *  and past `late` the third: 20 to be had in Tier 1, 30 in Tier 2 and so on;
  *  past `far` the fourth, as Outland's and Northrend's sets make you stronger more slowly.
- *  Where you step out: `clear` m off any camp, `town` off the settlement, the best of `tries` places for mobs within
- *  `reach` m of walking. The guardian comes out `near` m off you; the portal home has to be `away` m clear of you before it
+ *  Where you step in: `clear` m off any camp and `tents` off the tents at the way in, no more than `inside` m from where
+ *  you'd land. The portal home opens `near` m off you, and has to be `away` m clear of you before it
  *  takes you. `tap` m: the Meeting Stone's reach. */
-export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, raid: 0.5, boss: 10, side: 0.6, last: 0.75, rares: 3, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, tries: 10, reach: 100, clear: 13, town: 45, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
+export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, raid: 0.5, boss: 10, side: 0.6, last: 0.75, rares: 3, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
 /** The classes against a dungeon's or raid's bosses: how many times as hard each hits them (its pet and bleeds too), and is hit by them.
  *  The boss's escort and helpers count as him. Each gates the next, and alone, Mage and Hunter fell twice as often as the rest while a Priest couldn't. */
 export const BOSS_CLASS: Partial<Record<import('./loot').ClassId, { dealt?: number; taken?: number }>> = { mage: { dealt: 1.5, taken: 0.65 }, archer: { dealt: 1.35, taken: 0.85 }, shaman: { dealt: 1.2, taken: 0.75 }, warlock: { dealt: 1.1, taken: 0.9 }, priest: { dealt: 0.8, taken: 1.4 } };

@@ -1,5 +1,5 @@
 // One dungeon's or raid's last boss, one life, for weighing the classes: every class meets the same guardians (by seed), full of health.
-import { Play, bestFor, character, STYLES, TICK } from './lib';
+import { Play, bestFor, character, STYLES, TICK, zone, standable } from './lib';
 import { CLASSES, type ClassId } from '../../src/engine/loot';
 import { mods } from '../../src/engine/talents';
 import { stoneAt } from '../../src/engine/sim';
@@ -14,7 +14,7 @@ for (let r = 0; r < N; r++) for (const tier of T) for (const c of CL) for (const
   if (n++ % of !== part) continue;
   const s = character(c, 60, style, 900 + r * 17, 'town', E.HOW ?? less(bestFor(stepOf(tier)!))); s.player.pos = { ...stoneAt(s)! };
   const P = new Play(s), dealt: Record<string, number> = {}, taken: Record<string, number> = {}; let healed = 0;
-  P.do({ rift: { id: tier }, riftAny: true }); P.s.rift!.fill = 100; P.s.camps.forEach(c => { c.status = 'cleared' as typeof c.status; }); P.s.enemies = []; P.do({});
+  P.do({ rift: { id: tier }, riftAny: true }); P.s.rift!.fill = 100; P.s.camps.forEach(c => { c.status = 'cleared' as typeof c.status; }); P.s.enemies = []; P.do({}); { const b = P.s.enemies.find(e => e.id === P.s.boss)!, z = zone(P.s.worldSeed); for (let k = 0; k < 64; k++) { const d = 9 - (k >> 4) * 1.5, at = { x: b.pos.x + Math.sin(k * 0.39) * d, z: b.pos.z + Math.cos(k * 0.39) * d }; if (standable(z, at)) { P.s.player.pos = at; if (P.s.pet) P.s.pet.pos = { ...at }; break; } } } // (beside him: he rises in his own room)
   const id = P.s.boss!, boss = P.s.enemies.find(e => e.id === id)!, max = mods(P.s).maxHp, t0 = P.ticks; let low = 1;
   for (let k = 0; k < 240 / TICK && P.s.player.hp > 0 && !P.s.rift?.home; k++) {
     const hp = P.s.player.hp, foe = P.foe(e => e.id === id) ?? P.s.enemies.find(e => e.id === id && e.state !== 'dead');
