@@ -735,8 +735,8 @@ def imminent_doom(w):  # Crossbow of Imminent Doom: gilt limbs, blue-white steel
 @weapon
 def sand_hammer(w):  # Sand Polished Hammer: indigo stone blocks framed in cream
     axe_haft(w, 'wooddark', 1.0, a='navy', b='soot', metal='dark', r=0.044); H = 1.22; S = (0x4a4670, 'c'); T = 'cloth'
-    for s in (1, -1): w.box((0.24 * s, 0, H), (0.13, 0.17, 0.2), T, 'white', bev=0.15); w.box((0.24 * s, 0, H), (0.1, 0.182, 0.17), S, S, bev=0.1); w.box((0.29 * s, 0, H), (0.092, 0.14, 0.17), S, S, bev=0.1)
-    w.box((0, 0, H), (0.12, 0.11, 0.13), S, T, bev=0.25); [w.box((0, 0, z), (0.075, 0.07, 0.04), S, T, bev=0.4) for z in (1.0, 0.9)]
+    for s in (1, -1): w.box((0.165 * s, 0, H), (0.09, 0.118, 0.14), T, 'white', bev=0.15); w.box((0.165 * s, 0, H), (0.07, 0.126, 0.118), S, S, bev=0.1); w.box((0.2 * s, 0, H), (0.064, 0.098, 0.118), S, S, bev=0.1)
+    w.box((0, 0, H), (0.085, 0.078, 0.092), S, T, bev=0.25); [w.box((0, 0, z), (0.075, 0.07, 0.04), S, T, bev=0.4) for z in (1.0, 0.9)]
 @weapon
 def staff_ruins(w):  # Staff of the Ruins: violet chitin, three horned prongs about a lit crystal
     w.tube([(0, 0, -0.85), (0.01, 0, -0.3), (-0.01, 0, 0.3), (0, 0, 0.9)], [0.034, 0.036, 0.034, 0.045], [[C('violet') * k for k in (1.1, 0.75, 1.25, 0.8, 1.0, 0.7)]] * 3, sides=6); [w.ball((0, 0, z), (0.056, 0.056, 0.05), 'purple', sides=7, top=C('lilac')) for z in (-0.8, -0.62, 0.42, 0.62, 0.8)]; w.wrap(-0.16, 0.24, 0.042, 'teal', 'soot', turns=6); w.ball((0, 0, 0.98), (0.09, 0.09, 0.09), 'purple', sides=8, top=C('lilac'))
