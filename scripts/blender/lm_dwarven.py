@@ -127,5 +127,6 @@ def lodge():
 
 ALL = { 'keep': lambda: keep('lm_dun_garok', DWARF, ('#6e6a56', '#8e8a6c', '#5e5c48'), 90), 'keep_ash': lambda: keep('lm_angor_fortress', ASH, ('#7e4c34', '#a06844', '#6a3e2c'), 91), 'keep_snow': lambda: keep('lm_dun_snow', FROST, ('#666c78', '#8890a0', '#565c68'), 95, True),
     'tunnel': tunnel, 'gnome': gnome, 'lodge': lodge }
-for n, f in ALL.items():
-    if not WANT or n in WANT: f().export(OUT)
+if __name__ == '__main__':
+    for n, f in ALL.items():
+        if not WANT or n in WANT: f().export(OUT)

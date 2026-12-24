@@ -334,5 +334,6 @@ def yurts():
 ALL = { 'altar': lambda: altar('lm_altar_zul', TROLL, 71), 'altar_sand': lambda: altar('lm_altar_sand', SAND, 71, True), 'jintha': jintha, 'shaol': shaol, 'zulgurub': zulgurub, 'witherbark': lambda: witherbark('lm_troll_huts', HIDE_D, P('#a07c48', '#b48e58', 0.8, 0.25, var='#8a683a'), 75),
     'frostmane': frostmane, 'render': render, 'angerfang': angerfang, 'hold': lambda: hold('lm_orc_stronghold', BASALT, Roof('#54423c', '#463632', '#3c302c'), 80), 'blackrock': lambda: hold('lm_blackrock_keep', Stone('#5c4640', '#4e3a36', '#6a5048', '#785a50', '#3c2c2a', '#281e1c'), Roof('#4a3630', '#3e2c28', '#32241f'), 81, False),
     'gromgol': gromgol, 'kormek': kormek, 'ogre': ogre, 'taurajo': taurajo, 'yurts': yurts }
-for n, f in ALL.items():
-    if not WANT or n in WANT: f().export(OUT)
+if __name__ == '__main__':
+    for n, f in ALL.items():
+        if not WANT or n in WANT: f().export(OUT)

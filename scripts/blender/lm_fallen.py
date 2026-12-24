@@ -325,5 +325,6 @@ ALL = { 'agamand': lambda: agamand('lm_agamand_mill', P('#6e6660', '#827a72', 0.
     'mistmantle': mistmantle, 'coldhearth': coldhearth, 'tranquil': tranquil, 'ravenhill': ravenhill, 'deathknell': deathknell, 'ravenvillage': ravenvillage, 'shadyrest': shadyrest, 'orchard': orchard, 'ambermill': ambermill, 'alterac': alterac,
     'shadowfang': shadowfang, 'karazhan': karazhan, 'greymane': lambda: greatwall('lm_greymane_gate', 119, TAN, True), 'thoradin': lambda: greatwall('lm_thoradin_wall', 120, Stone('#807e78', '#716f6a', '#8e8c86', '#9c9a92', '#5e5c58', '#44433f'), False, True),
     'necropolis': necropolis, 'plaguearch': plaguearch, 'ironband': ironband, 'whelgar': whelgar, 'binding': binding }
-for n, f in ALL.items():
-    if not WANT or n in WANT: f().export(OUT)
+if __name__ == '__main__':
+    for n, f in ALL.items():
+        if not WANT or n in WANT: f().export(OUT)

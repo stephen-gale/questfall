@@ -409,5 +409,6 @@ def furbolg():
 ALL = { 'raynewood': raynewood, 'hall': lambda: hall('lm_elven_hall', SLATE_R), 'hall_violet': lambda: hall('lm_elven_hall_violet', VIOLET_R, 62), 'sentinel': sentinel, 'barrow': barrow,
     'well': lambda: well('lm_grove_well', WELL), 'well_dead': lambda: well('lm_tainted_well', TAINT, True), 'dream': dreamportal, 'mathystra': mathystra, 'eldarath': eldarath, 'eldara': eldara, 'diremaul': diremaul,
     'glaive': glaive, 'bashal': bashal, 'quel': quel, 'furbolg': furbolg }
-for n, f in ALL.items():
-    if not WANT or n in WANT: f().export(OUT)
+if __name__ == '__main__':
+    for n, f in ALL.items():
+        if not WANT or n in WANT: f().export(OUT)
