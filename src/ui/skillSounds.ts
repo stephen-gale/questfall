@@ -23,12 +23,15 @@ export const SKILL_SOUNDS: Record<SkillId, Sound> = {
   earthquake: { cast: 's_quake', tick: 's_quake' },
   flashoflight: { land: 's_heal' }, divinestorm: { cast: 'p_whirlwind', land: 's_light' }, avengersshield: { cast: 's_shieldThrow', land: 'p_block' }, exorcism: { cast: 'cast_holy', land: 's_light' }, crusaderstrike: { land: 'land_holy' },
   divineshield: { land: 's_ward' }, avengingwrath: { cast: 's_wings' },
+  gravehunger: { land: 's_drain' }, defiledground: { cast: 's_curse', tick: 'land_shadow' }, boneward: { land: 's_ward' }, hoarblast: { cast: 'cast_frostbolt', land: 's_freeze' }, runebreaker: { land: 'p_crit' }, plaguebolt: { cast: 's_curse', land: 's_poison' },
+  barrowlegion: { cast: 's_howl', tick: 'land_shadow' },
   mangle: { land: 's_bleed' }, rip: { land: 's_bleed' }, frenziedregeneration: { land: 's_regrow' }, thrash: { cast: 'p_whirlwind', land: 's_bleed' }, wildcharge: { land: 's_bleed' }, savageroar: { cast: 's_roar' }, berserk: { cast: 's_roar', tick: 'p_whirlwind' },
 };
 
 /** The first eight of each class that aren't only a blow or a shot: by its own name for each (`ownMove`). Charge and its
  *  kin, Thunder Clap's and Frost Trap's sound as they go off (view.ts); the rest as they're used. */
 export const MOVE_SOUNDS: Partial<Record<AbilityId, string>> = {
+  gravegrip: 's_curse', gravechill: 's_freeze', rimestrike: 's_steel', marrowcleave: 's_steel', blightstrike: 's_poison', reap: 'p_crit',
   charge: 'p_charge', cheapshot: 's_step', pounce: 's_leap',
   thunderclap: 'p_thunderclap', fanofknives: 's_fan', holywrath: 's_light', roar: 's_roar',
   trap: 's_freeze', nova: 's_freeze', psychicscream: 's_scream', howl: 's_howl', earthbind: 's_quake',

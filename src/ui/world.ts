@@ -105,6 +105,8 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   ...Object.fromEntries(Object.entries({ home_a: 'hut_a', home_b: 'hut_b', home_c: 'hut_c', home_d: 'tauren', home_e: 'lodge_spirit', tavern: 'inn', market: 'auction', blacksmith: 'smithy', barracks: 'brave', archery: 'hunters', hold: 'grommash', grove: 'tauren', sanctum: 'lodge_mage', church: 'lodge_spirit', den: 'den', hall: 'enclave' }).map(([k, f]) => [`t_${k}_org`, { file: `lm_org_${f}` }])),
   t_grove_oak: { file: 'lm_tree_shrine' }, // (the Druid's Tree Shrine: scripts/blender/tree_shrine.py)
   t_totems_stone: { file: 'lm_totem_circle' }, // (the Shaman's Stormstone Circle: scripts/blender/totem_circle.py)
+  t_barrow_mound: { file: 'lm_barrow_hall' }, // (the Dread Knight's Hollow Barrow: scripts/blender/barrow_hall.py)
+  t_barrow_org: { file: 'lm_barrow_hall' },
   t_meeting_stone: { file: 'lm_meeting_stone' }, // (the Meeting Stone: scripts/blender/meeting_stone.py)
   t_meeting_ring: { file: 'lm_meeting_ring' }, // (the paving and waystones round it: scripts/blender/meeting_ring.py)
   t_hall_dark: { file: 'hw_crypt', mul: [0.42, 0.34, 0.55] }, // (the city's Shadowed Hall, where the Warlock trains: the crypt, small and violet-dark, in a corner)

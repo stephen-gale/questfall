@@ -6,13 +6,14 @@ import type { RaceId } from './races';
 
 /** Who a class's figure is (`figureOf` in models.ts): the Knight's figure (Warrior, Paladin) is a man, the Rogue's (Hunter, Rogue, Druid) and the Mage's (Mage, Priest, Warlock, Shaman) women. */
 export type Sex = 'he' | 'she';
-export const sexOf = (cls: ClassId): Sex => cls === 'knight' || cls === 'paladin' ? 'he' : 'she';
+export const sexOf = (cls: ClassId): Sex => cls === 'knight' || cls === 'paladin' || cls === 'dreadknight' ? 'he' : 'she';
 
 /** By race, then class: men for the Warrior and Paladin, women for the rest, as their figures are. `he` and `she` are
  *  the race's other famous names, for a class with few of its own. */
 type RaceNames = Partial<Record<ClassId, string>> & Record<Sex, string>;
 const FAMOUS: Record<RaceId, RaceNames> = {
   human: {
+    dreadknight: "Corvane Aldwyr Mordane Hestric Osmere Radulf Tevrin Galdric Ravenor Brannock Severan Wulfram", // (our own)
     knight: 'Varian Genn Lothar Danath Darius Llane Garek Halford Keeshan Galen Aliden Korfax Jonathan Falrevere Tobias Herod Marcus Mardigan Falconcrest Barean',
     paladin: 'Uther Arthas Turalyon Tirion Bolvar Alexandros Darion Mograine Renault Taelan Gavinrad Saidan Tyrosus Gryan Maximillian Travard Grayson Eligor Leeroy Jorad Bridenbrad Zeliek',
     mage: "Jaina Aegwynn Modera Jandice Corla Callisto Angela Loania Celindra Hagatha Endora Noriko Kath'leen Balinda Ashe Elandra Myriam Surena",
@@ -23,6 +24,7 @@ const FAMOUS: Record<RaceId, RaceNames> = {
     she: 'Jaina Aegwynn Whitemane Calia Vanessa Tess Taelia Lorna Mia Katherine Brigitte Faerlina Marran Taretha Lucille Jandice',
   },
   dwarf: {
+    dreadknight: "Durgrim Kaldrek Brokmar Hargrund Skorvald Thrumli Bolrik Grimvek Ostrund Varnok Halgrom", // (our own)
     knight: "Magni Muradin Kurdran Thaelin Fargo Vanndar Angerforge Theldren Khardros Madoran Duggan Yorg Grumbol Grondel Stoutbeard Stonehearth",
     paladin: "Gidwin Orik Korth'azz Dalfors Brandur Baenan Koruth Azar Bromos Magnus Fraweth Beldruk Hereward Tunadil",
     archer: 'Yorla Noreen Cannary Briona Catherine',
@@ -33,6 +35,7 @@ const FAMOUS: Record<RaceId, RaceNames> = {
     she: 'Moira Mylra Modgud Laida Braggi Tabby Hilda Tiza Fanny Fenella Kristen Hegrid Aerin Coira Thelsia Grenda Elisa Aedh Khara Lestia',
   },
   nightelf: {
+    dreadknight: "Vaelorn Thessarin Caladrel Morvaine Ilthoras Senvaris Aedrion Naevoric Orlathil Duskaran Velisar", // (our own)
     knight: "Jarod Tortheldrin Mar'alith Valstann Benjari Randolph Lylandor Arminon Lelior Marius Endolar Lonadin Halsteth Yumanis",
     archer: "Shandris Tyrande Emmarel Lyalia Raene Alyssia Asha Kathrena Illyanna Alandien Namuria Kariel Glayvianna Jaelyne Ariana Isari Denalea Sandrya",
     rogue: 'Lynore Lonika Kyrai Mia Cyn Caelvana Zelena Elia Elariel Nihil Kippa',
@@ -42,6 +45,7 @@ const FAMOUS: Record<RaceId, RaceNames> = {
     she: "Tyrande Maiev Shandris Azshara Vashj Thisalee Delaryn Sira Cordana Arko'narin Marin Velinde Mirana Drelanim Shalis",
   },
   gnome: {
+    dreadknight: "Grimble Cogsworn Fizmort Nixwick Dreadle Tockley Mizzgrave Bolbin Quillory Snicket Wizzen", // (our own)
     knight: 'Linken Tread Miles Greywand Sprocket Ahbramis',
     mage: "Breanni Kinndy Lalla Turi Katy Tipsi Bloodrose Indus Cleary Weinhaus Scuttle Gimlet Raena Tari Midge Scrapsy M'ila Moni Rumi",
     rogue: 'Kelsey Moxie Trini Yili Linzi Bixie Kymba Annywn Lottie Syndee',
@@ -50,6 +54,7 @@ const FAMOUS: Record<RaceId, RaceNames> = {
     she: 'Kelsey Sapphronetta Addie Breanni Gila Moxie Fizzi Mittzi Kinndy Meridelle Linzy Emi Serena Rosey Trixy Tink Belbi',
   },
   deathless: {
+    dreadknight: "Mortrand Cadavane Harrowick Sallow Gravenor Edrik Pallick Wendrel Tombry Osric Vellmar", // (our own)
     knight: 'Leonid Derek Galen Garek Landen Marcus Valimar Darnell Barnabas Malor Molina Jerias Austil Walsh',
     mage: 'Mertle Ginselle Lyandra Aurora Stasia Vicky Volida Isabella Lux Larah Candice',
     rogue: 'Lilian Kiryn Eliza Rane Angela Ella Vera',
@@ -59,6 +64,7 @@ const FAMOUS: Record<RaceId, RaceNames> = {
     she: 'Sylvanas Lilian Calia Anya Velonara Delaryn Sira Jubeka Vellcinda Selina Kiryn Amalia Lyana Alina Clea Minerva',
   },
   orc: {
+    dreadknight: "Gorvash Drakmar Krugath Morzug Thragul Urdakh Vorgrim Skarnok Zugrath Harkul Brogmar", // (our own)
     knight: "Grommash Thrall Saurfang Doomhammer Orgrim Eitrigg Nazgrim Durotan Rehgar Nazgrel Kargath Dal'rend Ariok Lantresor Mankrik Blackhand Kilrogg Orkus Nekros Gorn",
     archer: "Shokia Tovra Nakeeta Suhrakka Bal'ra Rumelda Karga Mania",
     rogue: "Garona Draka Ka'la Kintara Masha Grelwaz Qwilla",
@@ -68,6 +74,7 @@ const FAMOUS: Record<RaceId, RaceNames> = {
     she: 'Draka Garona Zaela Zakgra Hagara Gorgonna Thura Usha Gryshka Olgra Breka Moraka Azuka Griselda',
   },
   troll: {
+    dreadknight: "Zekkaro Mojindo Tazumba Raj'koro Jinzari Vokandu Kez'tan Uzambi Hakando Zul'maro Taroka", // (our own)
     knight: "Zul'jin Volrath Zungam Ukorz Uru'zin Jintha Thresh'jin Ana'thek Nimar Kutube'sa Sandarr Ruuzlu Jo'zolo Heb'Jin",
     archer: "Ruj'kah Mutumba Vosh'gajin Zathra Patlaa Zan'ji Ortezza Sian'dur",
     mage: "Zen'tabra Xantili Tzadah Bo'ja Phloem Kulratha Juwanamana Ojin'ba Barafu Mijala Pakina Jakunda",
@@ -78,6 +85,7 @@ const FAMOUS: Record<RaceId, RaceNames> = {
     she: "Talanji Zul'jarra Arlokk Jeklik Mar'li Zen'tabra Loti Rakera Bwemba Kaja Tai'tasi Rata Khal'ak Zarama Lilaju Yamuna",
   },
   tauren: {
+    dreadknight: "Ashhorn Tornak Mahuto Greyhoof Takoda Bonemane Harukko Nahkeem Wohali Stonebrow Kuruk", // (our own)
     knight: 'Cairne Baine Gamon Trag Ironhoof Tagar Rau Grundig Arnak Kanati Narrhok Tuho Ahmo Gauros Hellak Karn',
     archer: 'Senani Tundra Fawne',
     druid: 'Choluna Matoclaw Bashana Hunaka Maybess Nita Crenna Cadi Muyani Mara Celadine Harene Adrine Winnoa Namida Tamila',
@@ -92,6 +100,7 @@ const FAMOUS: Record<RaceId, RaceNames> = {
     priest: "Ishanah Izmir Fallat Caedmos Zalduun Alathea Isel Viluaa Chellan Hama",
     paladin: 'Baatun Jol Kavaan Aurelon Maraad Nemuraan Othaar Hataaru Boros Adyen Nimaasus',
     shaman: 'Sulaa Hobahken Gurrag Tuluun Firmanvaar Vaaki Haferet Moala',
+    dreadknight: "Khalaar Oruvan Saadros Mehnuun Dravaan Tolmarus Ezenaar Vorhaan Kelduros Ashuun Naruvos", // (our own)
     he: 'Velen Maraad Nobundo Hatuun Maladaar Restalaan Arechron Vindaar Durzion Phadalus',
     she: 'Yrel Ishanah Naielle Iridi Duna Isel Hama Emony Miall Akida Jihi Haferet Kylanda Loraala Esonea Memri Furgu Chellan',
   },
@@ -102,6 +111,7 @@ const FAMOUS: Record<RaceId, RaceNames> = {
     priest: 'Arena Belestra Aldrae Lotheolan Ponaris Liadrin Kaerie',
     warlock: "Alamma Talionia Zanien Aleyda Voren'thal Kassandra",
     paladin: "Jesthenis Osselan Ithelis Bachi Vranesh Argaron Haeleth Solanar Drazial Astalor Adrenn Rommath",
+    dreadknight: "Caelthis Sorandiel Vaelissar Terendis Ildranas Morvaeth Saranthil Quelorin Aerendas Theradiel Lysanthor", // (our own)
     he: "Lor'themar Halduron Rommath Kael'thas Aethas Astalor Koltira Drazial Dar'khan Anasterian",
     she: 'Liadrin Valeera Alleria Sylvanas Vereesa Lynnore Addisyn Aleyah Claemora Farisa Jazmin Kaerie Kassandra Katsin Lynessa Alundra Tyri Kyria Tarae',
   },

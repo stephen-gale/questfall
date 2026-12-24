@@ -44,6 +44,7 @@ export const SUGGESTED: Record<ClassId, { big: AbilityId; slots: AbilityId[] }> 
   paladin: { big: 'crusaderstrike', slots: ['avengingwrath', 'divinestorm', 'exorcism', 'avengersshield', 'sealcommand', 'consecration', 'judgement', 'flashoflight'] },
   shaman: { big: 'thunderstorm', slots: ['earthquake', 'lavaburst', 'flameshock', 'chainlightning', 'magmatotem', 'lightningbolt', 'healingstream'] },
   druid: { big: 'wildcharge', slots: ['berserk', 'thrash', 'mangle', 'swipe', 'claw', 'rake', 'roar'] },
+  dreadknight: { big: 'runebreaker', slots: ['barrowlegion', 'hoarblast', 'gravehunger', 'plaguebolt', 'marrowcleave', 'rimestrike', 'blightstrike', 'defiledground'] },
 };
 /** The Druid's as a cat. */
 export const SUGGESTED_CAT = { big: 'wildcharge' as AbilityId, slots: ['berserk', 'mangle', 'rip', 'thrash', 'rake', 'swipe', 'claw'] as AbilityId[] };

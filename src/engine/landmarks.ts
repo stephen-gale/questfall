@@ -31,6 +31,7 @@ type OwnMark = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine' | 'loo
   | 'boatlanding' | 'elfpool' | 'waterfall' | 'homestead' | 'tunnelgate' | 'cabin' | 'trollruin' | 'overlook' | 'crag' // (for the smaller places, several zones each)
   | 'nexus' | 'utgarde' | 'wyrmrest' | 'naxxramas' | 'ulduar' | 'icecrown' | 'drakaltar' | 'gundrak' | 'crystaltree' | 'greattree' | 'pillarglimmer' | 'pillarsun' | 'pillarmoss' | 'pillarsky' | 'lifeblood' | 'grizzlemaw' | 'scourgewall' | 'wrathgate' | 'gorlochut' | 'vrykulred' | 'vrykulblue' | 'titantemple' | 'makerhall' | 'makerengine' | 'wgtower' | 'siegeshop' | 'tuskarrcamp' | 'taunkacamp' | 'warsonghold' | 'niffelem' | 'wolvarcamp' | 'beastshrine' | 'azureshrine' | 'rubyshrine' | 'quelspire' | 'loglodge' | 'icebattle' // (Northrend's, 2026-12-23)
   | 'hellfirecitadel' | 'felorctower' | 'felorchold' | 'forgecamp' | 'fallenreaver' | 'voidrift' | 'felpool' | 'felthrone' | 'draeneitemple' | 'draeneiruin' | 'draeneitomb' | 'elftower' | 'maghar' | 'redcrystal' | 'floatkeep' | 'spikepost' | 'sporeggar' | 'greatshrooms' | 'deadshrooms' | 'spawnglen' | 'shroomcave' | 'coilfang' | 'coilpump' | 'nagatemple' | 'brokenhuts' | 'shattrath' | 'auchindoun' | 'arakkoavillage' | 'greatoaks' | 'terokkrest' | 'halaa' | 'oshugun' | 'elementthrone' | 'ogrehall' | 'gruullair' | 'bladespires' | 'apexis' | 'bloodring' | 'ringoftrials' | 'ancestors' | 'manakeep' | 'etherealcamp' | 'manaforge' | 'tempestkeep' | 'ecodome' | 'stormspire' | 'kirinvar' | 'minetent' | 'goblinfort' | 'gyrobridge' | 'blacktemple' | 'handofguldan' | 'felforge' | 'altardamnation' // (Outland's, 2026-12-23)
+  | 'wakingbarrow' // (our own: where the Dread Knight wakes, risen.ts)
   | 'mill' | 'tower' | 'stones'; // (Ferallas')
 /** What stands at a place: one of the landmarks below, or a dungeon's own set piece (dungeons.ts), known by its model. */
 export type MarkKind = OwnMark | `dg_${string}`;
@@ -64,7 +65,7 @@ export const MARK_NAMES: Record<OwnMark, string> = {
   roost: 'The Harpy Roost', greattotem: 'The Great Totem', brambleden: 'The Bramble Den', wolfden: 'The Wolf Den', raptornest: 'The Raptor Nest', kodograve: 'The Kodo Graveyard',
   lordaeron: 'The Ruined Capital', thunderbluff: 'The High Mesa', orgrimmar: 'The Great Gate', darkportal: 'The Dark Gate', dam: 'The Stonewrought Weir', thandol: 'The Broken Span',
   greymane: 'The Greymane Walls', darnassus: 'The Temple Gate', gnomeregan: 'The Vault Door', zulgurub: 'The Masked Gate',
-  bulwark: 'The Barricade', longwall: 'The Broken Wall', orchold: 'The Orc Hold', zeppelin: 'The Airship Tower', blackrock: 'The Black Hold', seafort: 'The Sea Fort', ruinkeep: 'The Sacked Keep', manor: 'The Haunted Manor',
+  wakingbarrow: 'The Waking Barrow', bulwark: 'The Barricade', longwall: 'The Broken Wall', orchold: 'The Orc Hold', zeppelin: 'The Airship Tower', blackrock: 'The Black Hold', seafort: 'The Sea Fort', ruinkeep: 'The Sacked Keep', manor: 'The Haunted Manor',
   islekeep: 'The Island Keep', magetown: 'The Mages\' Hamlet', monastery: 'The Scarlet Abbey', moonbridge: 'The Moon Bridge', elflodge: 'The Elven Lodge', cursedtower: 'The Cursed Tower', fallenhero: 'The Fallen Monument', taurencamp: 'The Oxkin Camp',
   hidehut: 'The Hunter\'s Hut', watchers: 'The Stone Watchers', taurenwell: 'The Water Well', thornmaw: 'The Thorn Maw', wailingcave: 'The Wailing Cave', earthgate: 'The Earthen Gate', dwarfkings: 'The Dwarven Kings', boatlanding: 'The Boat Landing',
   elfpool: 'The Moonlit Pool', waterfall: 'The Waterfall', homestead: 'The Old Homestead', tunnelgate: 'The Tunnel Gate', cabin: 'The Mountain Cabin', trollruin: 'The Troll Ruin', overlook: 'The Overlook', crag: 'The Great Crag',
@@ -211,6 +212,7 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   darnassus: { r: 11.5, back: 8, mobs: ['nightelf', 'nightelfdruid'] }, // (Darnassus's gate)
   gnomeregan: { r: 12, back: 8, mobs: ['gnome', 'radguard', 'sparkwright'] }, // (Gnomeregan's door)
   zulgurub: { r: 13.5, back: 9, mobs: ['troll', 'trollaxe', 'trollhexer'] }, // (Zul'Gurub's gate)
+  wakingbarrow: { r: 8, back: 6, mobs: ['banshee', 'phantomguest', 'spectralpatron'] }, // (the Dread Knight's hill)
   bulwark: { r: 12, back: 8.5, mobs: ['zombie', 'minion', 'ghoul'] }, // (the Bulwark)
   longwall: { r: 14.5, back: 9, mobs: ['raptor', 'gryphon'] }, // (Thoradin's Wall)
   orchold: { r: 11, back: 7.5, mobs: ['orc', 'orccaster'] }, // (Hammerfall, Thunder Axe)
@@ -568,6 +570,7 @@ const ROUND: Record<string, [string, number][]> = {
 for (const k in SOLID) BUILT[k] = [SOLID[k], ROUND[k] ?? LEAFY];
 /** The landmarks that are one model and a little scenery round it: the model, where it's solid, and what grows or lies about. */
 const SIGHTS: Partial<Record<MarkKind, [string, Block[], [string, number][]]>> = {
+  wakingbarrow: ['lm_barrow_hall', [[0, -0.7, 3], ...both([[1.4, 1.9, 0.9], [2.4, 0.4, 1.2], [1.75, 3, 0.25]])], [['hw_dead_s', HW * 1.3], ['hw_grave_broken', HW * 1.2]]],
   bulwark: ['lm_bulwark', [...both(row(2.2, 10.5, -1.2, 0.8)), ...both(row(2.6, 9.6, 2.1, 0.7)), ...both([[4.2, -3.3, 1.7]]), [8.2, 4.2, 1.1]], [['hw_dead_s', HW * 1.3], ['rubble_half', 0.6], ['hw_grave_broken', HW * 1.2]]],
   longwall: ['lm_long_wall', [...row(-12, -3.6, -0.4, 1.8), ...row(4.2, 12, -0.4, 1.8), [12.2, -0.6, 2.7]], [['f_bush_2_a', 1.2], ['f_rock_3_b', 1]]],
   orchold: ['lm_orc_hold', [[0, -2.2, 3.8], [-6.6, -0.6, 2.2], [6.4, -0.4, 1.8], [0, 4.2, 1.0], [-6.4, 3.3, 0.9], ...arc(0, -1, 9.2, 7, -28, 209, 0.7)], [['sv_rock_e', 2.4], ['sv_grass_b', 2.4]]],

@@ -1,3 +1,4 @@
+import { WAKING, risenGear } from '../engine/risen';
 import { PROFESSIONS, ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, MONEY, TWIN, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up), and the difficulty picked.
@@ -83,6 +84,7 @@ export interface Profile {
   xpScale?: number; // the XP_SCALE its XP was saved at (none: 1, before XP was shown ten times bigger, 2026-12-20)
   dots4?: boolean; // saved in the hour the opening moves came sooner (2026-12-23): put right on loading
   slots8?: boolean; // gear with bracers and belts (2026-12-24: a character from before was given its own, `withWrists`)
+  asleep?: true; // a Dread Knight not yet played: they wake under their hill (risen.ts)
   cap60?: boolean; // levels on the 60 scale (2026-12-17: a character from before had its level and its gear's moved, `to60`)
   ranks?: Partial<Record<AbilityId, number>>; // the rank of each trained ability (none listed: rank 1; characters from before ranks: every rank their level allowed)
   trained?: AbilityId[]; // abilities trained at the class's trainer (characters from before: every one their level allowed)
@@ -107,7 +109,8 @@ export const nameOf = (p: { name?: string | null; cls: ClassId }) => p.name?.tri
 
 /** A level on the old 30 scale on the new 60 one (as strong: `pace` in tuning.ts). */
 export const to60 = (level: number) => Math.min(60, Math.ceil(1 + (level - 1) * 59 / 29));
-const fresh = (cls: ClassId = 'knight'): Profile => ({ cls, cap60: true, slots8: true, xpScale: XP_SCALE, level: 1, xp: 0, talents: {}, ranks: {}, worn: starterGear(cls), bag: [], nextItem: 3, difficulty: NORMAL }); // (a poor sword and shield, or dagger and bow)
+const fresh = (cls: ClassId = 'knight'): Profile => (cls === 'dreadknight' ? { ...anew(cls), level: WAKING.level, worn: risenGear(), nextItem: 20, gold: WAKING.gold, skills: skillsFor(cls).map(k => k.id), style: 'two' } : anew(cls)); // (the Dread Knight wakes at 55 in the gear they were buried in: risen.ts)
+const anew = (cls: ClassId): Profile => ({ cls, cap60: true, slots8: true, xpScale: XP_SCALE, level: 1, xp: 0, talents: {}, ranks: {}, worn: starterGear(cls), bag: [], nextItem: 3, difficulty: NORMAL }); // (a poor sword and shield, or dagger and bow)
 
 export function loadProfile(): Profile {
   let json: string | null = null;
@@ -127,7 +130,7 @@ export function parseProfile(json: string | null): Profile {
     // its level and its gear's moved onto the new scale (30 is 60), its XP into the new level from nothing.
     if (!stored.cap60) {
       if (stored.level && stored.level > 1) { p.level = to60(stored.level); p.xp = 0; }
-      for (const it of [...Object.values((p.worn ?? {}) as Record<string, { level?: number }>), ...((p.bag ?? []) as { level?: number }[])]) if (it && typeof it.level === 'number') it.level = to60(it.level);
+      for (const it of [...Object.values((stored.worn ?? {}) as Record<string, { level?: number }>), ...((stored.bag ?? []) as { level?: number }[])]) if (it && typeof it.level === 'number') it.level = to60(it.level);
       p.cap60 = true;
     }
     if ((stored.xpScale ?? 1) !== XP_SCALE) { p.xp = Math.round((p.xp ?? 0) * XP_SCALE / (stored.xpScale ?? 1)); p.xpScale = XP_SCALE; } // (as far into its level as before)
@@ -203,7 +206,7 @@ export const wornNews = (p: Profile) => !!p.fresh?.some(id => Object.values(p.wo
 export const worn = (p: Profile) => GEAR_SLOTS.map(s => p.worn[s]).filter((x): x is Item => !!x);
 
 /** What the character takes into a run. */
-export const buildOf = (p: Profile): Build => ({ bounty: true, cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level, p.skills ?? []), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: mounted(p), mount: p.mount, pets: [...(p.pets ?? [])], mounts: [...(p.mounts ?? [])], skills: [...(p.skills ?? [])], looks: [...(p.looks ?? [])], have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight'), ...(PROFESSIONS.on && p.works ? { works: structuredClone(p.works) } : {}) }); // (newGame keeps it to the abilities you can use)
+export const buildOf = (p: Profile): Build => ({ bounty: true, ...(p.asleep ? { risen: true } : {}), cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level, p.skills ?? []), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: mounted(p), mount: p.mount, pets: [...(p.pets ?? [])], mounts: [...(p.mounts ?? [])], skills: [...(p.skills ?? [])], looks: [...(p.looks ?? [])], have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight'), ...(PROFESSIONS.on && p.works ? { works: structuredClone(p.works) } : {}) }); // (newGame keeps it to the abilities you can use)
 
 /** A grey put on a stack of the same with room for it (BAG.stack); false if there's none. */
 function stackUp(bag: Item[], it: Item): boolean {
@@ -274,6 +277,7 @@ export const STAT_WORTH: Record<ClassId, Record<Stat, number>> = {
   shaman: { int: 1, sta: 0.5, agi: 0, spi: 0.25, str: 0 },
   paladin: { str: 1, sta: 0.5, agi: 0.3, spi: 0.25, int: 0 },
   druid: { agi: 1, sta: 0.5, str: 0, spi: 0.25, int: 0 },
+  dreadknight: { str: 1, sta: 0.5, agi: 0.3, spi: 0.25, int: 0 },
 };
 /** An item's worth to a class: its level (armour and damage go with it) plus its attributes, weighted. */
 export const worth = (cls: ClassId, it: Item) => it.level + (Object.entries(it.stats) as [Stat, number][]).reduce((t, [k, v]) => t + STAT_WORTH[cls][k] * v, 0);

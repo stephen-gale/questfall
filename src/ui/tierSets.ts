@@ -26,6 +26,7 @@ export const TIER_COVERS: Record<ClassId, Record<string, string>> = {
   priest: { 5: 'hen', 6: 'he', 8: 'hen', 9: 'hen', 10: 'he' },
   warlock: { 2: 'hen', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'hen', 7: 'hen', 8: 'hen', 9: 'hen', 10: 'hen' },
   shaman: { 2: 'e', 25: 'he', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'hen', 7: 'hen', 8: 'he', 9: 'hen', 10: 'hen' },
+  dreadknight: {},
 };
 
 /** The same for the helms bosses leave that are models of their own (src/engine/bossArmour.ts, scripts/blender/iconic.py), by

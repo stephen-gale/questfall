@@ -24,7 +24,7 @@ describe('gear comparison', () => {
     expect(compare({ cls: 'knight', level: 8, worn: { chest: worn }, bag: [] } as never, { ...next, armour: 12 })).toBe('up');
   });
   it("counts nothing for an attribute that isn't the class's: 1 of its own beats any amount", () => {
-    const OTHER = { mage: ['int', 'agi'], priest: ['int', 'agi'], warlock: ['int', 'agi'], shaman: ['int', 'agi'], archer: ['agi', 'str'], rogue: ['agi', 'str'], druid: ['agi', 'str'], knight: ['str', 'int'], paladin: ['str', 'int'] } as const;
+    const OTHER = { mage: ['int', 'agi'], priest: ['int', 'agi'], warlock: ['int', 'agi'], shaman: ['int', 'agi'], archer: ['agi', 'str'], rogue: ['agi', 'str'], druid: ['agi', 'str'], knight: ['str', 'int'], paladin: ['str', 'int'], dreadknight: ['str', 'int'] } as const;
     for (const cls of CLASSES) {
       const [own, other] = OTHER[cls], material = ARMOUR_OF[cls];
       const mine = { ...ring(10, { [own]: 1 }), material }, theirs = { ...ring(10, { [other]: 99 }), material };

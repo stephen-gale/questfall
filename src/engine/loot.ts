@@ -43,25 +43,25 @@ export const RANGED_TYPES: WeaponType[] = ['bow', 'crossbow', 'staff', 'wand'];
 
 // ── Classes ────────────────────────────────────────────────────────────────────────────────────────────────────────
 /** The three classes: the Knight (plate, Strength), the Archer (leather, Agility) and the Mage (cloth, Intellect). */
-export type ClassId = 'knight' | 'archer' | 'mage' | 'rogue' | 'priest' | 'warlock' | 'paladin' | 'shaman' | 'druid';
-export const CLASSES: ClassId[] = ['knight', 'archer', 'mage', 'rogue', 'priest', 'warlock', 'paladin', 'shaman', 'druid'];
+export type ClassId = 'knight' | 'archer' | 'mage' | 'rogue' | 'priest' | 'warlock' | 'paladin' | 'shaman' | 'druid' | 'dreadknight';
+export const CLASSES: ClassId[] = ['knight', 'archer', 'mage', 'rogue', 'priest', 'warlock', 'paladin', 'shaman', 'druid', 'dreadknight'];
 /** The classes a new character can be: the rest are being built (and the Shaman waits for an orc or troll to be). */
-export const OPEN_CLASSES: ClassId[] = ['knight', 'archer', 'mage', 'rogue', 'priest', 'paladin', 'warlock', 'druid', 'shaman'];
+export const OPEN_CLASSES: ClassId[] = ['knight', 'archer', 'mage', 'rogue', 'priest', 'paladin', 'warlock', 'druid', 'shaman', 'dreadknight'];
 /** The names shown (Steve, 2026-12-15: WoW's Warrior and Hunter); the ids stay knight and archer, so saves carry on. */
-export const CLASS_NAMES: Record<ClassId, string> = { knight: 'Warrior', archer: 'Hunter', mage: 'Mage', rogue: 'Rogue', priest: 'Priest', warlock: 'Warlock', paladin: 'Paladin', shaman: 'Shaman', druid: 'Druid' };
+export const CLASS_NAMES: Record<ClassId, string> = { knight: 'Warrior', archer: 'Hunter', mage: 'Mage', rogue: 'Rogue', priest: 'Priest', warlock: 'Warlock', paladin: 'Paladin', shaman: 'Shaman', druid: 'Druid', dreadknight: 'Dread Knight' };
 /** The machinery each class runs on: the Warrior's (melee: the Rogue, Paladin and Druid are his twins move for move) or
  *  the Hunter's (from range: the Mage, Priest, Warlock and Shaman are hers). Every move of a twin class works as its
  *  twin's (TWIN in tuning.ts), with the same numbers. */
-export const BASE_OF: Record<ClassId, 'knight' | 'archer'> = { knight: 'knight', archer: 'archer', mage: 'archer', rogue: 'knight', priest: 'archer', warlock: 'archer', paladin: 'knight', shaman: 'archer', druid: 'knight' };
+export const BASE_OF: Record<ClassId, 'knight' | 'archer'> = { knight: 'knight', archer: 'archer', mage: 'archer', rogue: 'knight', priest: 'archer', warlock: 'archer', paladin: 'knight', shaman: 'archer', druid: 'knight', dreadknight: 'knight' };
 /** Whether a class fights from range (the Archer's Auto Shot, the casters' Shoot: the same rules). */
 export const isRanged = (cls: ClassId | undefined) => BASE_OF[cls ?? 'knight'] === 'archer';
 /** The casters (Intellect, Mana, spells for shots): the Mage, Priest, Warlock and Shaman. */
 export const isCaster = (cls: ClassId | undefined) => isRanged(cls) && cls !== 'archer';
 /** Armour types: plate for the Knight, leather for the Archer, cloth for the Mage, mail for the Shaman. */
 export type ArmourType = 'plate' | 'leather' | 'cloth' | 'mail';
-export const ARMOUR_OF: Record<ClassId, ArmourType> = { knight: 'plate', archer: 'leather', mage: 'cloth', rogue: 'leather', priest: 'cloth', warlock: 'cloth', paladin: 'plate', shaman: 'mail', druid: 'leather' };
+export const ARMOUR_OF: Record<ClassId, ArmourType> = { knight: 'plate', archer: 'leather', mage: 'cloth', rogue: 'leather', priest: 'cloth', warlock: 'cloth', paladin: 'plate', shaman: 'mail', druid: 'leather', dreadknight: 'plate' };
 /** Classes with no shield to block with (one blade, or a beast's form). */
-export const NO_BLOCK: ClassId[] = ['rogue', 'druid'];
+export const NO_BLOCK: ClassId[] = ['rogue', 'druid', 'dreadknight'];
 /** What each class can use: its armour, its weapon types, shields and two-handers (the Knight), the ranged slot and a
  *  quiver (the Archer: no melee weapons at all). */
 export const CLASS_GEAR: Record<ClassId, { kinds: ItemKind[]; weapons: WeaponType[] }> = {
@@ -79,10 +79,12 @@ export const CLASS_GEAR: Record<ClassId, { kinds: ItemKind[]; weapons: WeaponTyp
   shaman: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'ranged', 'orb'], weapons: ['staff'] },
   // The Druid: leather, one-handed maces and daggers (Bear Form) and two-handed maces and polearms (Cat Form).
   druid: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'one', 'two'], weapons: ['mace', 'dagger', 'spear'] },
+  // The Dread Knight: plate, a great blade or one in each hand, never a shield.
+  dreadknight: { kinds: ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'one', 'two'], weapons: ['sword', 'axe', 'mace', 'spear'] },
 };
 /** The fighting styles a melee class can learn (the Warrior's three; the Rogue no two-handers; the Paladin never dual
  *  wields; the Druid's two styles are his forms, Bear and Cat). */
-export const STYLES_OF: Partial<Record<ClassId, Style[]>> = { knight: ['shield', 'two', 'dual'], rogue: ['shield', 'dual'], paladin: ['shield', 'two'], druid: ['shield', 'two'] };
+export const STYLES_OF: Partial<Record<ClassId, Style[]>> = { knight: ['shield', 'two', 'dual'], rogue: ['shield', 'dual'], paladin: ['shield', 'two'], druid: ['shield', 'two'], dreadknight: ['shield', 'two', 'dual'] };
 /** The level a class learns a fighting style (`STYLE_LEVEL`: the Warrior's two-handed at 20, dual wield at 30); the
  *  Rogue dual wields from 20 (Steve 2026-12-21: level 20 brings something really rewarding, and dual wield is). */
 export const styleLevel = (cls: ClassId | undefined, st: Style) => (cls === 'rogue' && st === 'dual' ? ROGUE_DUAL_LEVEL : STYLE_LEVEL[st]);
@@ -137,15 +139,16 @@ export const CLASS_STAT_FX: Record<ClassId, Record<Stat, Effects>> = {
   paladin: { str: { damage: 0.01, parry: 0.0005 }, sta: { hp: 2 }, agi: { crit: 0.002, dodge: 0.001 }, spi: { regen: 0.03 }, int: {} },
   shaman: { str: {}, sta: { hp: 2 }, agi: { damage: 0.002 }, spi: { regen: 0.03 }, int: { damage: 0.01, crit: 0.0015, dodge: 0.0008 } },
   druid: { str: { damage: 0.002 }, sta: { hp: 2 }, agi: { damage: 0.01, crit: 0.0015, dodge: 0.0008 }, spi: { regen: 0.03 }, int: {} },
+  dreadknight: { str: { damage: 0.01, parry: 0.0005 }, sta: { hp: 2 }, agi: { crit: 0.002, dodge: 0.001 }, spi: { regen: 0.03 }, int: {} },
 };
 /** The Knight's (kept as the default). */
 export const STAT_FX = CLASS_STAT_FX.knight;
 /** Each class's main attribute (the one that grows fastest and gives the damage). */
-export const PRIMARY: Record<ClassId, Stat> = { knight: 'str', archer: 'agi', mage: 'int', rogue: 'agi', priest: 'int', warlock: 'int', paladin: 'str', shaman: 'int', druid: 'agi' };
+export const PRIMARY: Record<ClassId, Stat> = { knight: 'str', archer: 'agi', mage: 'int', rogue: 'agi', priest: 'int', warlock: 'int', paladin: 'str', shaman: 'int', druid: 'agi', dreadknight: 'str' };
 /** Each class's other attribute (the one that grows by 1 a level): the Knight's Agility, the Archer's Strength, the
  *  Mage's Agility. */
 /** The attributes a class's Character screen shows, in order. */
-export const CLASS_STATS: Record<ClassId, Stat[]> = { knight: ['str', 'sta', 'agi', 'spi'], archer: ['str', 'sta', 'agi', 'spi'], mage: ['int', 'sta', 'agi', 'spi'], rogue: ['str', 'sta', 'agi', 'spi'], priest: ['int', 'sta', 'agi', 'spi'], warlock: ['int', 'sta', 'agi', 'spi'], paladin: ['str', 'sta', 'agi', 'spi'], shaman: ['int', 'sta', 'agi', 'spi'], druid: ['str', 'sta', 'agi', 'spi'] };
+export const CLASS_STATS: Record<ClassId, Stat[]> = { knight: ['str', 'sta', 'agi', 'spi'], archer: ['str', 'sta', 'agi', 'spi'], mage: ['int', 'sta', 'agi', 'spi'], rogue: ['str', 'sta', 'agi', 'spi'], priest: ['int', 'sta', 'agi', 'spi'], warlock: ['int', 'sta', 'agi', 'spi'], paladin: ['str', 'sta', 'agi', 'spi'], shaman: ['int', 'sta', 'agi', 'spi'], druid: ['str', 'sta', 'agi', 'spi'], dreadknight: ['str', 'sta', 'agi', 'spi'] };
 /** The character's own attributes from its level, by class: a value at level 1 and a gain per level. Only what's above
  *  the level-1 value has an effect. The main attribute grows by 3 a level, the other one by 1. */
 export const CLASS_BASE_STATS: Record<ClassId, Record<Stat, { at1: number; per: number }>> = {
@@ -158,6 +161,7 @@ export const CLASS_BASE_STATS: Record<ClassId, Record<Stat, { at1: number; per: 
   paladin: { str: { at1: 20, per: 3 }, sta: { at1: 20, per: 2 }, agi: { at1: 15, per: 1 }, spi: { at1: 15, per: 1 }, int: { at1: 10, per: 0 } },
   shaman: { str: { at1: 10, per: 0 }, sta: { at1: 20, per: 2 }, agi: { at1: 15, per: 1 }, spi: { at1: 15, per: 1 }, int: { at1: 20, per: 3 } },
   druid: { str: { at1: 15, per: 1 }, sta: { at1: 20, per: 2 }, agi: { at1: 20, per: 3 }, spi: { at1: 15, per: 1 }, int: { at1: 10, per: 0 } },
+  dreadknight: { str: { at1: 20, per: 3 }, sta: { at1: 20, per: 2 }, agi: { at1: 15, per: 1 }, spi: { at1: 15, per: 1 }, int: { at1: 10, per: 0 } },
 };
 export const BASE_STATS = CLASS_BASE_STATS.knight;
 export const baseStat = (stat: Stat, level: number, cls: ClassId = 'knight') => CLASS_BASE_STATS[cls][stat].at1 + CLASS_BASE_STATS[cls][stat].per * (pace(level) - 1);
@@ -193,6 +197,8 @@ export const MAGE_SUFFIXES: { name: string; stats: Stat[] }[] = [
 export const BRACKETS = ['Recruit\'s', 'Greenforged', 'Crimson Vigil', 'Highguard', 'Gravebone', 'Iron Vow'];
 /** The Paladin's: the Warrior's, but the last class his own (Sunforged, after WoW's Lightforge, as Iron Vow is after Valor). */
 export const PALADIN_BRACKETS = [...BRACKETS.slice(0, 5), 'Sunforged'];
+/** And the Dread Knight's his. */
+export const DREADKNIGHT_BRACKETS = [...BRACKETS.slice(0, 5), 'Barrowplate'];
 /** Leather's, and the Archer's weapons'. */
 export const LEATHER_BRACKETS = ['Scout\'s', 'Redmask', 'Serpentcoil', 'Tyranthide', 'Ossuary', 'Nightstitch'];
 /** The Hunter's and the Druid's leather: the shared sets, then each one's own Tier 0 at 26-30. */
@@ -221,12 +227,12 @@ export const ownerOf = (kind: ItemKind, weapon?: WeaponType, material?: ArmourTy
   material === 'mail' ? 'shaman' : material === 'leather' || weapon === 'bow' || weapon === 'crossbow' || kind === 'quiver' ? 'archer'
     : material === 'cloth' || weapon === 'staff' || weapon === 'wand' || kind === 'orb' ? 'mage' : 'knight';
 /** Each class's gear's classes (the words before the piece). */
-export const BRACKETS_OF: Record<ClassId, string[]> = { knight: BRACKETS, archer: HUNTER_BRACKETS, mage: CLOTH_BRACKETS, rogue: LEATHER_BRACKETS, priest: PRIEST_BRACKETS, warlock: WARLOCK_BRACKETS, paladin: PALADIN_BRACKETS, shaman: MAIL_BRACKETS, druid: DRUID_BRACKETS };
+export const BRACKETS_OF: Record<ClassId, string[]> = { knight: BRACKETS, archer: HUNTER_BRACKETS, mage: CLOTH_BRACKETS, rogue: LEATHER_BRACKETS, priest: PRIEST_BRACKETS, warlock: WARLOCK_BRACKETS, paladin: PALADIN_BRACKETS, shaman: MAIL_BRACKETS, druid: DRUID_BRACKETS, dreadknight: DREADKNIGHT_BRACKETS };
 /** Whose bracket names a piece takes: its owner's, but a Paladin's plate is his own (Sunforged), and a Rogue's or a
  *  Druid's leather theirs (Nightstitch, Feathermantle) where the Hunter's is Wildtracker, and a Priest's or a Warlock's
  *  cloth theirs (Faithful, Nightwhisper) where the Mage's is Spellwarden's. */
 const namer = (owner: ClassId, cls?: ClassId): ClassId =>
-  owner === 'knight' && cls === 'paladin' ? 'paladin' : owner === 'archer' && (cls === 'rogue' || cls === 'druid') ? cls
+  owner === 'knight' && (cls === 'paladin' || cls === 'dreadknight') ? cls : owner === 'archer' && (cls === 'rogue' || cls === 'druid') ? cls
     : owner === 'mage' && (cls === 'priest' || cls === 'warlock') ? cls : owner;
 /** A piece's plain name: its class (bracket), then the piece. `cls`, who it drops for: the Paladin's plate and weapons
  *  take his own last class's name (Sunforged) where the Warrior's are Iron Vow; likewise leather (namer). */
@@ -316,6 +322,7 @@ const DROPS: Record<ClassId, [ItemKind, number][]> = {
   paladin: [['head', 1], ['shoulders', 1], ['chest', 1], ['wrists', 1], ['hands', 1], ['waist', 1], ['legs', 1], ['feet', 1], ['one', 1.3], ['shield', 0.7], ['two', 1]],
   shaman: [['head', 1], ['shoulders', 1], ['chest', 1], ['wrists', 1], ['hands', 1], ['waist', 1], ['legs', 1], ['feet', 1], ['ranged', 1.8], ['orb', 1]],
   druid: [['head', 1], ['shoulders', 1], ['chest', 1], ['wrists', 1], ['hands', 1], ['waist', 1], ['legs', 1], ['feet', 1], ['one', 1.5], ['two', 1.5]],
+  dreadknight: [['head', 1], ['shoulders', 1], ['chest', 1], ['wrists', 1], ['hands', 1], ['waist', 1], ['legs', 1], ['feet', 1], ['one', 1.5], ['two', 1.3]],
 };
 
 /** The class sets, thirteen a class, one piece of each kind it wears, item level 60, fixed stats (`budget` × a green's points,
@@ -341,6 +348,7 @@ export const EPIC_SETS: Record<ClassId, SetDef> = {
   paladin: suit('Lawbringer Armour', ['Lawbringer Helm', 'Lawbringer Spaulders', 'Lawbringer Chestguard', 'Lawbringer Bracers', 'Lawbringer Gauntlets', 'Lawbringer Belt', 'Lawbringer Legplates', 'Lawbringer Boots'], { one: { name: 'Dawnmaul, Lawbringer Hammer', weapon: 'mace' }, shield: { name: 'Aegis of the Lawbringer' }, two: { name: 'Dawnforge, Lawbringer Greathammer', weapon: 'mace' } }),
   shaman: suit('The Earthfury', ['Earthfury Helmet', 'Earthfury Epaulets', 'Earthfury Vestments', 'Earthfury Bracers', 'Earthfury Gauntlets', 'Earthfury Belt', 'Earthfury Legguards', 'Earthfury Boots'], { ranged: { name: 'Stormroot, Earthfury Staff', weapon: 'staff' }, orb: { name: 'Earthfury Orb' } }),
   druid: suit('Cenarian Raiment', ['Cenarian Helm', 'Cenarian Spaulders', 'Cenarian Vestments', 'Cenarian Bracers', 'Cenarian Gloves', 'Cenarian Belt', 'Cenarian Leggings', 'Cenarian Boots'], { one: { name: 'Thornclaw, Cenarian Mace', weapon: 'mace' }, two: { name: 'Moonbough, Cenarian Greatmaul', weapon: 'mace' } }),
+  dreadknight: suit('Cinderwake Plate', ['Cinderwake Greathelm', 'Cinderwake Pauldrons', 'Cinderwake Breastplate', 'Cinderwake Vambraces', 'Cinderwake Gauntlets', 'Cinderwake Girdle', 'Cinderwake Legguards', 'Cinderwake Sabatons'], { one: { name: 'Cinderwake Blade', weapon: 'sword' }, two: { name: 'Cinderwake Greatsword', weapon: 'sword' } }),
 };
 /** Tier 0: */
 export const ZERO_SETS: Record<ClassId, SetDef> = {
@@ -353,6 +361,7 @@ export const ZERO_SETS: Record<ClassId, SetDef> = {
   paladin: suit('Lightforge Armour', ['Lightforge Helm', 'Lightforge Spaulders', 'Lightforge Breastplate', 'Lightforge Bracers', 'Lightforge Gauntlets', 'Lightforge Belt', 'Lightforge Legplates', 'Lightforge Boots'], { one: { name: 'Lightforge Mace', weapon: 'mace' }, shield: { name: 'Lightforge Shield' }, two: { name: 'Lightforge Maul', weapon: 'mace' } }),
   shaman: suit('The Elements', ['Coif of Elements', 'Pauldrons of Elements', 'Vest of Elements', 'Bindings of Elements', 'Gauntlets of Elements', 'Cord of Elements', 'Kilt of Elements', 'Boots of Elements'], { ranged: { name: 'Staff of Elements', weapon: 'staff' }, orb: { name: 'Orb of Elements' } }),
   druid: suit('Wildheart Raiment', ['Wildheart Cowl', 'Wildheart Spaulders', 'Wildheart Vest', 'Wildheart Bracers', 'Wildheart Gloves', 'Wildheart Belt', 'Wildheart Kilt', 'Wildheart Boots'], { one: { name: 'Wildheart Mace', weapon: 'mace' }, two: { name: 'Wildheart Maul', weapon: 'mace' } }),
+  dreadknight: suit('Barrowguard Plate', ['Barrowguard Greathelm', 'Barrowguard Pauldrons', 'Barrowguard Breastplate', 'Barrowguard Vambraces', 'Barrowguard Gauntlets', 'Barrowguard Girdle', 'Barrowguard Legguards', 'Barrowguard Sabatons'], { one: { name: 'Barrowguard Blade', weapon: 'sword' }, two: { name: 'Barrowguard Greatsword', weapon: 'sword' } }),
 };
 /** Tier 0.5: */
 export const FIRST_SETS: Record<ClassId, SetDef> = {
@@ -365,6 +374,7 @@ export const FIRST_SETS: Record<ClassId, SetDef> = {
   paladin: suit('Soulforge Armour', ['Soulforge Helm', 'Soulforge Spaulders', 'Soulforge Breastplate', 'Soulforge Bracers', 'Soulforge Gauntlets', 'Soulforge Belt', 'Soulforge Legplates', 'Soulforge Boots'], { one: { name: 'Soulforge Mace', weapon: 'mace' }, shield: { name: 'Soulforge Shield' }, two: { name: 'Soulforge Maul', weapon: 'mace' } }),
   shaman: suit('The Five Thunders', ['Coif of The Five Thunders', 'Pauldrons of The Five Thunders', 'Vest of The Five Thunders', 'Bindings of The Five Thunders', 'Gauntlets of The Five Thunders', 'Cord of The Five Thunders', 'Kilt of The Five Thunders', 'Boots of The Five Thunders'], { ranged: { name: 'Staff of The Five Thunders', weapon: 'staff' }, orb: { name: 'Orb of The Five Thunders' } }),
   druid: suit('Feralheart Raiment', ['Feralheart Cowl', 'Feralheart Spaulders', 'Feralheart Vest', 'Feralheart Bracers', 'Feralheart Gloves', 'Feralheart Belt', 'Feralheart Kilt', 'Feralheart Boots'], { one: { name: 'Feralheart Mace', weapon: 'mace' }, two: { name: 'Feralheart Maul', weapon: 'mace' } }),
+  dreadknight: suit('Hollowguard Plate', ['Hollowguard Greathelm', 'Hollowguard Pauldrons', 'Hollowguard Breastplate', 'Hollowguard Vambraces', 'Hollowguard Gauntlets', 'Hollowguard Girdle', 'Hollowguard Legguards', 'Hollowguard Sabatons'], { one: { name: 'Hollowguard Blade', weapon: 'sword' }, two: { name: 'Hollowguard Greatsword', weapon: 'sword' } }),
 };
 /** Tier 2: */
 export const WRATH_SETS: Record<ClassId, SetDef> = {
@@ -377,6 +387,7 @@ export const WRATH_SETS: Record<ClassId, SetDef> = {
   paladin: suit('Judgement Armour', ['Judgement Crown', 'Judgement Spaulders', 'Judgement Breastplate', 'Judgement Bindings', 'Judgement Gauntlets', 'Judgement Belt', 'Judgement Legplates', 'Judgement Sabatons'], { one: { name: 'Judgement Hammer', weapon: 'mace' }, shield: { name: 'Judgement Shield' }, two: { name: 'Judgement Greathammer', weapon: 'mace' } }),
   shaman: suit('The Ten Storms', ['Helmet of Ten Storms', 'Epaulets of Ten Storms', 'Breastplate of Ten Storms', 'Bracers of Ten Storms', 'Gauntlets of Ten Storms', 'Belt of Ten Storms', 'Legplates of Ten Storms', 'Greaves of Ten Storms'], { ranged: { name: 'Staff of Ten Storms', weapon: 'staff' }, orb: { name: 'Orb of Ten Storms' } }),
   druid: suit('Stormsage Raiment', ['Stormsage Cover', 'Stormsage Pauldrons', 'Stormsage Chestguard', 'Stormsage Bracers', 'Stormsage Handguards', 'Stormsage Belt', 'Stormsage Legguards', 'Stormsage Boots'], { one: { name: 'Stormsage Mace', weapon: 'mace' }, two: { name: 'Stormsage Greatmaul', weapon: 'mace' } }),
+  dreadknight: suit('Winterbone Plate', ['Winterbone Greathelm', 'Winterbone Pauldrons', 'Winterbone Breastplate', 'Winterbone Vambraces', 'Winterbone Gauntlets', 'Winterbone Girdle', 'Winterbone Legguards', 'Winterbone Sabatons'], { one: { name: 'Winterbone Blade', weapon: 'sword' }, two: { name: 'Winterbone Greatsword', weapon: 'sword' } }),
 };
 /** Tier 2.5 (WoW's have no gloves: ours named with the rest): */
 export const QIRAJI_SETS: Record<ClassId, SetDef> = {
@@ -389,6 +400,7 @@ export const QIRAJI_SETS: Record<ClassId, SetDef> = {
   paladin: suit("Avenger's Battlegear", ["Avenger's Crown", "Avenger's Pauldrons", "Avenger's Breastplate", "Avenger's Bracers", "Avenger's Gauntlets", "Avenger's Girdle", "Avenger's Legguards", "Avenger's Greaves"], { one: { name: "Avenger's Hammer", weapon: 'mace' }, shield: { name: "Avenger's Shield" }, two: { name: "Avenger's Greathammer", weapon: 'mace' } }),
   shaman: suit("Stormcaller's Garb", ["Stormcaller's Diadem", "Stormcaller's Pauldrons", "Stormcaller's Hauberk", "Stormcaller's Bracers", "Stormcaller's Gauntlets", "Stormcaller's Girdle", "Stormcaller's Leggings", "Stormcaller's Footguards"], { ranged: { name: "Stormcaller's Staff", weapon: 'staff' }, orb: { name: "Stormcaller's Orb" } }),
   druid: suit('Genesis Raiment', ['Genesis Helm', 'Genesis Shoulderpads', 'Genesis Vest', 'Genesis Wristguards', 'Genesis Gloves', 'Genesis Waistguard', 'Genesis Trousers', 'Genesis Boots'], { one: { name: 'Genesis Mace', weapon: 'mace' }, two: { name: 'Genesis Greatmaul', weapon: 'mace' } }),
+  dreadknight: suit('Gravetide Plate', ['Gravetide Greathelm', 'Gravetide Pauldrons', 'Gravetide Breastplate', 'Gravetide Vambraces', 'Gravetide Gauntlets', 'Gravetide Girdle', 'Gravetide Legguards', 'Gravetide Sabatons'], { one: { name: 'Gravetide Blade', weapon: 'sword' }, two: { name: 'Gravetide Greatsword', weapon: 'sword' } }),
 };
 /** Tier 3: */
 export const NAXX_SETS: Record<ClassId, SetDef> = {
@@ -401,12 +413,14 @@ export const NAXX_SETS: Record<ClassId, SetDef> = {
   paladin: suit('Redemption Armour', ['Redemption Headpiece', 'Redemption Spaulders', 'Redemption Tunic', 'Redemption Wristguards', 'Redemption Handguards', 'Redemption Girdle', 'Redemption Legguards', 'Redemption Boots'], { one: { name: 'Redemption Hammer', weapon: 'mace' }, shield: { name: 'Redemption Shield' }, two: { name: 'Redemption Greathammer', weapon: 'mace' } }),
   shaman: suit('The Earthshatterer', ['Earthshatterer Headpiece', 'Earthshatterer Spaulders', 'Earthshatterer Tunic', 'Earthshatterer Wristguards', 'Earthshatterer Handguards', 'Earthshatterer Girdle', 'Earthshatterer Legguards', 'Earthshatterer Boots'], { ranged: { name: 'Earthshatterer Staff', weapon: 'staff' }, orb: { name: 'Earthshatterer Orb' } }),
   druid: suit('Dreamwalker Raiment', ['Dreamwalker Headpiece', 'Dreamwalker Spaulders', 'Dreamwalker Tunic', 'Dreamwalker Wristguards', 'Dreamwalker Handguards', 'Dreamwalker Girdle', 'Dreamwalker Legguards', 'Dreamwalker Boots'], { one: { name: 'Dreamwalker Mace', weapon: 'mace' }, two: { name: 'Dreamwalker Greatmaul', weapon: 'mace' } }),
+  dreadknight: suit('Paleiron Plate', ['Paleiron Greathelm', 'Paleiron Pauldrons', 'Paleiron Breastplate', 'Paleiron Vambraces', 'Paleiron Gauntlets', 'Paleiron Girdle', 'Paleiron Legguards', 'Paleiron Sabatons'], { one: { name: 'Paleiron Blade', weapon: 'sword' }, two: { name: 'Paleiron Greatsword', weapon: 'sword' } }),
 };
 /** Tiers 4 to 10 (farSets.ts), their weapons, which WoW's sets have none of, called as their other pieces. */
 const ARMS: Record<ClassId, readonly (readonly [ItemKind, string, WeaponType?])[]> = {
   knight: [['one', 'Blade', 'sword'], ['shield', 'Shield'], ['two', 'Warhammer', 'mace']], paladin: [['one', 'Hammer', 'mace'], ['shield', 'Shield'], ['two', 'Greathammer', 'mace']],
   rogue: [['one', 'Dagger', 'dagger']], archer: [['ranged', 'Bow', 'bow'], ['quiver', 'Quiver']], druid: [['one', 'Mace', 'mace'], ['two', 'Greatmaul', 'mace']],
   mage: [['ranged', 'Staff', 'staff'], ['orb', 'Orb']], priest: [['ranged', 'Staff', 'staff'], ['orb', 'Orb']], warlock: [['ranged', 'Staff', 'staff'], ['orb', 'Orb']], shaman: [['ranged', 'Staff', 'staff'], ['orb', 'Orb']],
+  dreadknight: [['one', 'Blade', 'sword'], ['two', 'Greatsword', 'sword']],
 };
 const far = (sets: Record<ClassId, FarSet>) => Object.fromEntries(CLASSES.map(c => { const [name, as, ...eight] = sets[c], call = (s: string) => as.replace('*', s);
   return [c, suit(name, eight.map(call) as Eight, Object.fromEntries(ARMS[c].map(([k, n, w]) => [k, { name: call(n), ...(w ? { weapon: w } : {}) }])))]; })) as Record<ClassId, SetDef>;
@@ -491,6 +505,8 @@ export const starterGear = (cls: ClassId = 'knight'): Partial<Record<GearSlot, I
 } : cls === 'paladin' ? {
   main: { id: 1, kind: 'one', name: 'Worn Mace', level: 1, rarity: 'poor', weapon: 'mace', damage: ratingFor(1), suffixes: [], stats: {} },
   shield: { id: 2, kind: 'shield', name: 'Battered Buckler', level: 1, rarity: 'poor', armour: Math.round(armourFor('shield', 1) * 0.6), suffixes: [], stats: {} },
+} : cls === 'dreadknight' ? {
+  main: { id: 1, kind: 'one', name: 'Pitted Sword', level: 1, rarity: 'poor', weapon: 'sword', damage: ratingFor(1), suffixes: [], stats: {} },
 } : cls === 'druid' ? {
   main: { id: 1, kind: 'one', name: 'Worn Mace', level: 1, rarity: 'poor', weapon: 'mace', damage: ratingFor(1), suffixes: [], stats: {} },
 } : isCaster(cls) ? {

@@ -1,5 +1,6 @@
 // The whole fight, as pure functions: step(state, input) advances one fixed tick and returns the new state plus what
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
+import { WAKING } from './risen';
 import { earn, repAt, repsFrom, type RepId } from './reputation';
 import { mountDrop, mountPace } from './mounts';
 import { companionDrop, type CompanionId } from './companions';
@@ -7,7 +8,7 @@ import { clone } from './clone';
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
+  CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, RIVAL, REPUTATION,
   BOSS_CLASS,
@@ -141,6 +142,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   [, s.seed] = rand(keep); // (as the one quest drawn at the start used to)
   if (build.intro && level === 1 && !build.xp && !knowsPath(s, s.questZone)) intro(s);
   if (s.bounty) { s.givers = []; tidyBounties(s); }
+  if (build.risen) wake(s);
   return s;
 }
 
@@ -187,6 +189,7 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   keep(() => { if (old.crumb === null || isZone(old.crumb)) s.crumb = old.crumb; });
   keep(() => { const t = old.track; if (t && Number.isInteger(t.k) && isQuest(t.quest)) s.track = { k: t.k, quest: t.quest }; });
   keep(() => { s.quests = num(old.quests, s.quests); s.kills = num(old.kills, s.kills); s.xpRun = num(old.xpRun, s.xpRun); if (old.killsBy && typeof old.killsBy === 'object') s.killsBy = { ...old.killsBy }; });
+  keep(() => { if (typeof old.risen === 'number' && old.risen >= 0 && old.risen < WAKING.quests.length) s.risen = Math.floor(old.risen); });
   keep(() => { if (old.sets) s.sets = num(old.sets, 0); if (old.opened) s.opened = true; });
   keep(() => {
     const r = old.rift;
@@ -236,6 +239,33 @@ function intro(s: State) {
   const d = sub(c, at), l = len(d) || 1, p = view ? { ...view.at } : { x: at.x + d.x / l * 3, z: at.z + d.z / l * 3 };
   collide(s.worldSeed, p, PLAYER.radius);
   s.player.pos = p; s.player.facing = view ? view.face : angleOf(sub(at, p));
+}
+
+/** The Dread Knight's start (risen.ts): at the door of the hill they were buried in, the first of their quests in hand. */
+function wake(s: State) {
+  travel(s, WAKING.zone, []);
+  const m = zone(s.worldSeed).marks?.find(o => o.kind === WAKING.mark);
+  if (m) {
+    const p = { x: m.x + Math.sin(m.rot) * WAKING.door, z: m.z + Math.cos(m.rot) * WAKING.door };
+    collide(s.worldSeed, p, PLAYER.radius); s.player.pos = p; s.player.facing = m.rot;
+  }
+  s.risen = 0; risenQuest(s);
+}
+/** The quest of the Dread Knight's first that `risen` says, taken; past the last, the visit to the trainer. */
+function risenQuest(s: State) {
+  const quest = WAKING.quests[s.risen!];
+  if (!quest) { delete s.risen; s.sets = Math.max(1, s.sets ?? 0); s.givers = [{ quest: 'trainer', have: 1, status: 'done', at: 0, where: 'town', step: 1, risen: true }]; return; }
+  s.givers = [{ quest, have: 0, status: 'taken', at: 0, where: WAKING.zone, step: s.risen! + 1, risen: true }];
+  takeQuest(s, s.givers[0]);
+}
+/** One of them done: its pay there and then, something for them at their feet, and the next. */
+function riseOn(s: State, ev: GameEvent[], bagFull = false) {
+  if (s.givers[0]?.status !== 'done') return;
+  handIn(s, ev, 0, 0, bagFull);
+  dropItem(s, { ...s.player.pos }, ev, BOUNTY.blue, false, false, undefined, true); Object.assign(s.loot[s.loot.length - 1], { lie: BOUNTY.lie, near: true });
+  s.risen!++; const step = s.risen!;
+  risenQuest(s); layOut(s);
+  ev.push({ type: 'risen', step });
 }
 
 /** Whether a quest's mobs stand alone, not in packs (most of its kinds: packSize). */
@@ -1364,7 +1394,7 @@ export function inRangeFor(s: State, want: AbilityId): boolean {
     return d <= (id === 'scatter' ? RANGED.range : m.reach + PLAYER.radius + 0.5);
   }
   if (isRanged(s.cls)) return near(RANGED.range);
-  if (id === 'charge' && s.cls === 'paladin') return near(CHARGE.range); // (Hammer of Justice: thrown, close up too)
+  if (id === 'charge' && (s.cls === 'paladin' || s.cls === 'dreadknight')) return near(CHARGE.range); // (Hammer of Justice: thrown, close up too)
   if (id === 'charge') return near(CHARGE.range + (WEAPON_TYPES[m.weapon].reach ? 3 : 0), CHARGE.min);
   if (id === 'thunderclap') return near(ABILITIES.thunderclap.radius);
   return near(m.reach + PLAYER.radius + 0.5);
@@ -1408,6 +1438,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
     visited(s, ev, input.visit);
   }
   if (s.phase === 'fight') scout(s, ev);
+  if (s.risen !== undefined && s.phase === 'fight') riseOn(s, ev, input.bagFull);
   if (input.loot && s.phase === 'fight') loot(s, ev, input.bagRoom ?? (input.bagFull ? 0 : Infinity));
   for (const e of s.enemies) updateEnemy(s, e, ev);
   updateShots(s, ev);
@@ -1664,6 +1695,21 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
         attack(t);
         fire(s, { kind: 'hammer', mine: true, owner: 0, from: p.pos, dir: norm(sub(t.pos, p.pos)), speed: HAMMER.speed, damage: 0, ability: 'charge', target: t.id }, ev);
         ev.push({ type: 'throw' }, { type: 'ability', id });
+      }
+    }
+    else if (id === 'charge' && s.cls === 'dreadknight') {
+      // Grave Grip: Charge's numbers, but the enemy is dragged to him (a boss only feels the blow).
+      const t = tgt && len(sub(tgt.pos, p.pos)) <= CHARGE.range + ENEMIES[tgt.type].radius ? tgt : pickTarget(s, CHARGE.range, aim) ?? undefined;
+      if (!ready(s, mm, id) || !t) fail();
+      else {
+        p.chargeCd += mm.chargeCd; p.gcd = GCD; p.facing = angleOf(sub(t.pos, p.pos));
+        p.action = { kind: 'recover', t: 0, dur: GRIP.recover };
+        addRage(s, mm.chargeGain);
+        attack(t); aggroCamp(s, t.camp);
+        ev.push({ type: 'ability', id }, { type: 'grip', from: { ...t.pos }, target: t.id });
+        chargeImpact(s, p, ev, { ...t.pos });
+        const away = sub(t.pos, p.pos), gap = len(away) - GRIP.stop - ENEMIES[t.type].radius;
+        if (alive(t) && !isBoss(t.type) && gap > 0) { const v = norm(away); t.knock = { x: -v.x * gap * GRIP.pull, z: -v.z * gap * GRIP.pull }; }
       }
     }
     else if (id === 'charge') {
@@ -2361,7 +2407,7 @@ function avoided(s: State, e: Enemy, ev: GameEvent[]): boolean {
 /** An auto-attack swing landing (or Heroic Strike's or Cleave's in its place). */
 function autoHit(s: State, p: Player, e: Enemy, hand: 'main' | 'off', w: 'auto' | 'heroic' | 'cleave', ev: GameEvent[]) {
   const fury = w === 'auto' && (p.furyN ?? 0) > 0;
-  const m = mods(s), base = (hand === 'main' ? m.swingDamage : m.offDamage) * (w === 'auto' ? (boosted(p) + (fury ? FURY.bonus : 0)) * (s.cls === 'paladin' && s.level >= IDENTITY.close.level ? 1 + IDENTITY.close.zeal : 1) : 1), dir = norm(sub(e.pos, p.pos));
+  const m = mods(s), base = (hand === 'main' ? m.swingDamage : m.offDamage) * (w === 'auto' ? (boosted(p) + (fury ? FURY.bonus : 0)) * (s.cls === 'paladin' && s.level >= IDENTITY.close.level ? 1 + IDENTITY.close.zeal : 1) : 1) * (s.cls === 'dreadknight' ? 1 + IDENTITY.sickly * dotsOn(e) : 1), dir = norm(sub(e.pos, p.pos));
   // (Heroic Strike and Cleave were paid as they were used; their blows give no rage.)
   const kind = w;
   if (w === 'auto') stir(s, RAGE.swing * (hand === 'main' ? m.swingTime : m.offTime * 0.5) * m.speed);
@@ -2631,9 +2677,9 @@ const PET_SHOT = -1;
 
 /** Whether the Hunter has her pet out: tamed, once she's trained Tame Beast (the Shaman's totem likewise). */
 export const petOut = (s: State) => s.cls === 'archer' ? !!s.petFamily && !PET_FAMILIES[s.petFamily]?.demon && mods(s).knows('pet')
-  : s.cls === 'warlock' ? s.level >= ABILITIES.demon.level : s.cls === 'shaman' && mods(s).knows('searing');
+  : s.cls === 'dreadknight' ? mods(s).knows('thrall') : s.cls === 'warlock' ? s.level >= ABILITIES.demon.level : s.cls === 'shaman' && mods(s).knows('searing');
 /** Which pet is out: the Hunter's beast, or the Warlock's demon (his Imp till he summons another his level allows). */
-const familyOf = (s: State): PetFamily => s.cls === 'shaman' ? 'searing' : s.cls === 'warlock' && !(s.petFamily && PET_FAMILIES[s.petFamily]?.demon && s.level >= demonLevel(s.petFamily) && (demonLevel(s.petFamily) <= 1 || holds(s.skills, s.petFamily))) ? 'imp' : s.petFamily!;
+const familyOf = (s: State): PetFamily => s.cls === 'shaman' ? 'searing' : s.cls === 'dreadknight' ? 'thrall' : s.cls === 'warlock' && !(s.petFamily && PET_FAMILIES[s.petFamily]?.demon && s.level >= demonLevel(s.petFamily) && (demonLevel(s.petFamily) <= 1 || holds(s.skills, s.petFamily))) ? 'imp' : s.petFamily!;
 /** The pet, if it's out and on its feet. */
 const petUp = (s: State): Pet | null => (s.pet && s.pet.state !== 'down' && petOut(s) ? s.pet : null);
 /** Where it trots when it has nothing to bite: behind her, a little to her right. */
@@ -2707,7 +2753,7 @@ function bite(s: State, pet: Pet, e: Enemy, ev: GameEvent[]) {
   const caster = !!ENEMIES[e.type].ranged, lock = pet.family === 'felhound' && caster; // (the Felhunter's Spell Lock)
   const wild = pet.boost ? 1 + pet.boost.bonus : 1;
   if (pet.boost && --pet.boost.n <= 0) pet.boost = undefined;
-  const dmg = mm.shotDamage / mm.shotTime * PET.swing * PET.share * f.damage * mm.pet * (lock ? PET.spellLock : 1) * wild * ((e.markT ?? 0) > 0 ? 1 + IDENTITY.marked : 1), dir = norm(sub(e.pos, pet.pos));
+  const dmg = (isRanged(s.cls) ? mm.shotDamage / mm.shotTime : mm.swingDamage / mm.swingTime) * PET.swing * PET.share * f.damage * mm.pet * (lock ? PET.spellLock : 1) * wild * ((e.markT ?? 0) > 0 ? 1 + IDENTITY.marked : 1), dir = norm(sub(e.pos, pet.pos));
   ev.push({ type: 'petBite', target: e.id });
   if (f.ranged) { fire(s, { kind: 'fireball', mine: true, owner: PET_SHOT, from: pet.pos, dir, speed: PET.bolt, damage: dmg, target: e.id }, ev); return; } // (the Imp's firebolt: lands in updateShots)
   const first = !pet.charged.includes(e.id);
