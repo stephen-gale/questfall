@@ -204,7 +204,7 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   ravager: { coats: ['ravager', 'ravager_dark'], in: { bladesedge: 1 } },
   warpstalker: { coats: ['warpstalker', 'warpstalker_red'], in: { terokkar: 1 } }, // (the Forest Stalkers)
   bloodelf: { coats: ['bloodelf', 'bloodelf_green', 'bloodelf_crimson', 'bloodelf_bloodwarder'], in: { tempestkeep: [2, 3], shadowmoon: 1 } }, // (the Eclipsion)
-  bloodelfcaster: { coats: ['bloodelfcaster', 'bloodelfcaster_green', 'bloodelfcaster_novice', 'bloodelfcaster_scryer'], in: { tempestkeep: [2, 3], shadowmoon: 1 } }, // (the Eclipsion)
+  bloodelfcaster: { coats: ['bloodelfcaster', 'bloodelfcaster_green', 'bloodelfcaster_novice', 'bloodelfcaster_scryer', 'bloodelfcaster_battlemage', 'bloodelfcaster_archon'], in: { blacktemple: [4, 5], tempestkeep: [2, 3], shadowmoon: 1 } }, // (the Eclipsion)
   netherdrake: { coats: ['netherdrake', 'netherdrake_black'], in: { shadowmoon: 1 } }, // (the Netherwing)
   // Outland's dungeons': the Greater Bogstrocks; the Arcatraxx's Sentinels and the Sunblade's; the watchers; the frayers' three; the Nightmares.
   bogstrok: { coats: ['bogstrok', 'bogstrok_red'], in: { slavepens: [0, 0, 1] } },
@@ -248,16 +248,22 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   phasehound: { coats: ['phasehound', 'dreadbeast'], in: { karazhan: [0, 1] } },
   fleshbeast: { coats: ['fleshbeast', 'fleshbeast_greater'], in: { karazhan: [0, 0, 1] } },
   // Serpentshrine Cavern, the Eye and Hyjal Summit.
-  naga: { coats: ['naga', 'naga_shatterer', 'naga_serpentguard', 'naga_honor'], in: { serpentshrine: [1, 2, 3] } },
+  naga: { coats: ['naga', 'naga_shatterer', 'naga_serpentguard', 'naga_honor', 'naga_coilskar'], in: { blacktemple: 4, serpentshrine: [1, 2, 3] } },
   nagacaster: { coats: ['nagacaster', 'nagacaster_priestess', 'nagacaster_screamer', 'nagacaster_witch'], in: { serpentshrine: [1, 2, 3] } },
   tideseer: { coats: ['tideseer', 'tideseer_depth', 'tideseer_shaman', 'tideseer_hydro'], in: { serpentshrine: [1, 2, 3] } },
-  broken: { coats: ['broken', 'broken_technician'], in: { serpentshrine: 1 } },
-  brokenseer: { coats: ['brokenseer', 'brokenseer_tidecaller'], in: { serpentshrine: 1 } },
+  broken: { coats: ['broken', 'broken_technician', 'broken_ashtongue'], in: { blacktemple: 2, serpentshrine: 1 } },
+  brokenseer: { coats: ['brokenseer', 'brokenseer_tidecaller', 'brokenseer_ashtongue'], in: { blacktemple: 2, serpentshrine: 1 } },
   boglurker: { coats: ['boglurker', 'boglurker_shrine'], in: { serpentshrine: 1 } },
   marshstrider: { coats: ['marshstrider', 'marshstrider_coilfang'], in: { serpentshrine: 1 } },
   dragonhawk: { coats: ['dragonhawk', 'dragonhawk_phoenix'], in: { tempestkeep: 1 } },
   ghoul: { coats: ['ghoul', 'ghoul_hyjal'], in: { hyjalsummit: 1 } },
   necromancer: { coats: ['necromancer', 'necromancer_shadowy'], in: { hyjalsummit: 1 } },
+  waterelemental: { coats: ['waterelemental', 'waterelemental_aqueous'], in: { blacktemple: 1 } },
+  felorc: { coats: ['felorc', 'felorc_shadowmoon'], in: { blacktemple: [0, 1] } },
+  felorccaster: { coats: ['felorccaster', 'felorccaster_dragonmaw'], in: { blacktemple: [1, 0] } },
+  banshee: { coats: ['banshee', 'banshee_soul'], in: { blacktemple: 1 } },
+  succubus: { coats: ['succubus', 'succubus_pain'], in: { blacktemple: [0, 1] } },
+  satyrrogue: { coats: ['satyrrogue', 'satyrrogue_boneslicer', 'satyrrogue_defiler'], in: { blacktemple: [1, 2] } },
   clawtentacle: { coats: ['clawtentacle', 'clawtentacle_flesh'], in: { ahntemple: [0, 1] } },
   wargolem: { coats: ['wargolem', 'wargolem_iron', 'wargolem_stone', 'wargolem_black'], in: { blackrockdepths: 1, uldaman: 2, badlands: 2, darkshore: 2, lochmodan: 2, burningsteppes: 3, peaks: 3 } },
   lasher: { coats: ['lasher', 'lasher_green', 'lasher_gold'], in: { wailingcaverns: 1, maraudon: 2 } }, // (Deviate Lashers, Constrictor Vines)
@@ -302,6 +308,7 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType>, Ways> = {
   phasehound: { idle: 'Idle', run: 'Gallop', walk: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 1.0 },
   arcaneguard: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.65 },
   homunculus: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.1 },
+  dragonturtle: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.9 },
   fleshbeast: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.9 },
   lairbrute: { idle: '2H_Melee_Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
   hellwarder: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },

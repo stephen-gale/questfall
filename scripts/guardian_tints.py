@@ -53,6 +53,20 @@ BLACK = ['060608', '24242c', '6c6c78']
 # name: (the mob whose atlas, [(texels, ramp, brightness gain)])
 COATS = {
     # Serpentshrine, the Eye, Hyjal: the Coilfang naga, Greyheart, Tidewalkers and lurkers; the Crimson Hand, the astromancers, the phoenix-hawks; the Scourge.
+    # The Black Temple's.
+    'naga_coilskar': ('naga', [(dict(hue=(150, 215), sat=(.2, 1)), ['0c2430', '1c6c70', '6cc4a0'], 1), (dict(hue=(20, 55), sat=(.4, 1)), ['4c5404', 'b8b82c', 'f0ec84'], 1)]),
+    'waterelemental_aqueous': ('waterelemental', [(dict(hue=(160, 215)), ['081404', '24480c', '5c8c1c', 'c8e070'], 1), (dict(hue=(25, 60), sat=(.4, 1)), ['0c2c18', '2c6c44', '80c090'], 1)]),
+    'felorc_shadowmoon': ('felorc', [(dict(hue=(0, 22), sat=(.6, 1)), ['3c1008', '9c4020', 'dc8850'], 1.1), (dict(sat=(0, .2), val=(.12, .85)), ['240608', '7c1418', 'd04438'], 1.1), (dict(hue=(0, 45), sat=(.2, .6)), ['140c14', '342838', '70586c'], 1.2)]),
+    'felorccaster_dragonmaw': ('felorccaster', [(dict(hue=(240, 300), sat=(.25, 1)), ['141c0c', '3c4c24', '949c58'], 1.2)]),
+    'broken_ashtongue': ('broken', [(dict(hue=(0, 45), sat=(.25, 1)), ['3c0c10', 'a02c30', 'e8a860'], 1.1), (dict(hue=(225, 285), sat=(.15, 1)), ['2c3448', '7c8cb0', 'c8d4e8'], 1)]),
+    'brokenseer_ashtongue': ('brokenseer', [(dict(hue=(15, 50), sat=(.2, 1)), ['280c38', '743494', 'c488d8'], 1.1), (dict(hue=(225, 285), sat=(.15, 1)), ['2c3448', '7c8cb0', 'c8d4e8'], 1)]),
+    'banshee_soul': ('banshee', [(dict(hue=(190, 270)), ['0c3050', '3898d8', 'b0f0ff'], 1)]),
+    'succubus_pain': ('succubus', [(dict(hue=(255, 320), sat=(.2, 1), val=(.45, 1)), ['50343c', 'c4a09c', 'f8e4dc'], 1), (dict(hue=(160, 190), sat=(.3, 1)), ['3c0810', 'a02030', 'ec6c5c'], 1)]),
+    'satyrrogue_boneslicer': ('satyrrogue', [(dict(hue=(195, 235), sat=(.25, 1)), ['200838', '5c2ca0', 'a070e0'], 1)]),
+    'satyrrogue_defiler': ('satyrrogue', [(dict(hue=(195, 235), sat=(.25, 1)), ['300408', '9c1c1c', 'e86848'], 1)]),
+    'bloodelfcaster_battlemage': ('bloodelfcaster', [(dict(hue=(340, 25), sat=(.45, 1)), ['100c10', '30242c', '705864'], 1.1)]),
+    'bloodelfcaster_archon': ('bloodelfcaster', [(dict(hue=(340, 25), sat=(.45, 1)), ['5c5440', 'c8bc98', 'fffce8'], 1.1)]),
+    'shahraz': ('shivarra', [(dict(hue=(200, 231), sat=(.45, 1)), ['2c1c24', '7c6068', 'bc9ca0', 'e4ccc8'], 1.1), (dict(hue=(231, 262)), ['0c080c', '2a2024', '5a4a46'], 1.2), (dict(hue=(100, 150)), ['3a2c0c', 'a8883c', 'f4e4a0'], 1.1), (dict(hue=(36, 70), sat=(.3, 1)), ['4a2c08', 'b07c30', 'f0c46c'], 1.1), (dict(hue=(330, 35), sat=(.25, 1)), ['0c0608', '46121a', '8c2a24'], 1.15), (dict(hue=(75, 100), sat=(.3, 1), val=(.75, 1)), ['7a50c0', 'c8a8f0', 'f4ecff'], 1)]),
     'hydross': ('waterelemental', [(dict(hue=(160, 215)), ['04241f', '0c5e52', '229a86', '9ce8dc'], 1), (dict(hue=(25, 60), sat=(.4, 1)), ['3c3010', '8c7c2c', 'd4c464'], 1)]),
     'morogrim': ('seagiant', [(dict(hue=(165, 215)), ['140c44', '3a30b0', '6a68e0', 'a4acf8'], 1), (dict(hue=(62, 160)), ['24040c', '6c0c28', 'a82448'], 1.1), (dict(hue=(340, 24), sat=(.15, 1)), ['1c1838', '383470', '8c7838', 'd4b45c'], 1)]),
     'voidreaver': ('felreaver', [(dict(hue=(62, 150), sat=(.35, 1), val=(.25, 1)), ['1c1480', '4c48f0', 'a4a8ff'], 1), (dict(sat=(0, .34)), ['0c0a18', '342c54', '6c6494', 'a8a4cc'], 1.2)]),

@@ -622,6 +622,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Death Takes a Holiday | slay | down 10 death knights put | Death knights | every kill | 200 |
   | An Axe to Grind | slay | break 6 unholy axes | Unholy Axes | every kill | 200 |
   | Break a Leg | slay | slay 8 opera players | Opera Players | every kill | 200 |
+  | Turtle Neck | slay | slay 6 dragon turtles | Dragon turtles | every kill | 200 |
   | Mind the Teeth | slay | slay 6 fleshbeasts | Fleshbeasts | every kill | 200 |
   | Doormen | slay | slay 6 lair brutes | Lair Brute | every kill | 200 |
   | High Tide | slay | slay 5 sea giants | Tidewrack Giants | every kill | 220 |
@@ -3348,6 +3349,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Phase Hound | 240 | 20 | 0.8 s | 6 | The beasts got into the servants' quarters, as WoW's Phase Hounds and Dreadbeasts: a maned hound, slate blue, or pink with a teal mane. Fast; a bite, 2.1 m |
 | Arcane Protector | 460 | 25 | 1.2 s | 9 | The Menagerie's keepers, as WoW's Arcane Protectors: violet plates and boots with nothing between them but light, a shield of a chest, wings of stone at the shoulders. Slow; a fist, 2.9 m |
 | Homunculous | 170 | 16 | 0.7 s | 5 | Terestian's failures, as WoW's Homunculi: a hunched little demon, all ears and grin. Quick; a claw, 1.7 m |
+| Dragon Turtle | 470 | 25 | 1.2 s | 8 | The great turtles of the temple's cisterns, as WoW's Dragon Turtles: a shell of stacked slate over pale ribs, four pillars of orange scale, a tall neck white down the front, a crested beak. A bite, 3.1 m |
 | Fleshbeast | 430 | 24 | 1.1 s | 8 | What came through while nobody was minding the door, as WoW's Fleshbeasts: a hill of muscle on two long arms, a mouth from chin to brow, plates of bone up its back, tails for legs. Red, the Greater ones blue. A bite, 2.8 m |
 | Lair Brute | 480 | 26 | 1.15 s | 9 | Gruul's doormen, as WoW's Lair Brutes: an ogre the colour of a furnace, in brass plates and furs. A great chop, 2.9 m |
 | Hellfire Warden | 260 | 21 | 1.05 s | 7 | Magtheridon's gaolers, as WoW's Hellfire Warders: orc women in a red hood, a laced bodice and a long olive skirt, a mace of gold. Keeps about 9 m away and throws shadow. Hitting her interrupts the cast |
@@ -3568,6 +3570,18 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Devourer of the Souls | 1650 | 32 | 1.25 s | 60 | The Forge of the Souls's guardian: **Phantom Blast**, **Wailing Souls**, **Well of Souls**, **Unleashed Souls**. Blows can't be interrupted |
 | Scourgelord Tyrannuss | 1700 | 34 | 1.1 s | 60 | The Pits of Saron's guardian: **Forceful Smash**, **Icy Blast**, **Unholy Power**, **Fallen Warriors**. Blows can't be interrupted |
 | Marwynn | 1600 | 32 | 1.05 s | 60 | The Hall of Reflections's guardian: **Obliterate**, **Well of Corruption**, **Shared Suffering**, **Those Who Failed**. Blows can't be interrupted |
+| High Warlord Naj'entos | 2450 | 41 | 1.15 s | 60 | One of The Black Temple's bosses: **Impaling Spine**, **Needle Spine**, **Tidal Burst**. Blows can't be interrupted |
+| Supremos | 2700 | 43 | 1.3 s | 60 | One of The Black Temple's bosses: **Hateful Strike**, **Molten Flame**, **Fixated**, **Volcano**. Blows can't be interrupted |
+| Shade of Akamma | 2400 | 40 | 1 s | 60 | One of The Black Temple's bosses: **Shadow Cleave**, **Broken Bonds**, **Ashtongue Defenders**. Blows can't be interrupted |
+| Terron Gorefiend | 2550 | 42 | 1.1 s | 60 | One of The Black Temple's bosses: **Crushing Shadows**, **Incinerate**, **Shadow of Death**, **Shadowy Constructs**. Blows can't be interrupted |
+| Gurtog Bloodboil | 2700 | 44 | 1.25 s | 60 | One of The Black Temple's bosses: **Bloodboil**, **Arcing Smash**, **Fel Rage**. Blows can't be interrupted |
+| Reliquary of the Lost Soul | 2650 | 42 | 1.2 s | 60 | One of The Black Temple's bosses: **Aura of Suffering**, **Deaden**, **Soul Scream**, **Enslaved Souls**. Blows can't be interrupted |
+| Mother Shahrazz | 2600 | 43 | 1.05 s | 60 | One of The Black Temple's bosses: **Saber Lash**, **Fatal Attraction**, **Sinful Beam**, **Frenzy**. Blows can't be interrupted |
+| Gathyos the Shatterer | 1800 | 40 | 1.05 s | 60 | One of The Black Temple's bosses: **Consecration**, **Hammer of Justice**. Blows can't be interrupted |
+| High Nethermancer Zerevorr | 1600 | 39 | 1.05 s | 60 | One of The Black Temple's bosses: **Flamestrike**, **Blizzard**. Blows can't be interrupted |
+| Lady Malanda | 1600 | 38 | 1.05 s | 60 | One of The Black Temple's bosses: **Empowered Smite**, **Circle of Healing**. Blows can't be interrupted |
+| Verras Darkshadow | 1700 | 40 | 0.9 s | 60 | One of The Black Temple's bosses: **Deadly Poison**, **Vanish**. Blows can't be interrupted |
+| Illidann Stormrage | 3600 | 46 | 1.05 s | 60 | The Black Temple's guardian: **Shear**, **Flame Crash**, **Eye Blast**, **The Demon Within**, **Flames of Azzinoth**. Blows can't be interrupted |
 | Hydros the Unstable | 2300 | 39 | 1.15 s | 60 | One of Serpentshrine Caverns's bosses: **Water Tomb**, **Vile Sludge**, **Mark of Corruption**, **Spawn of Hydros**. Blows can't be interrupted |
 | The Lurker Beneath | 2450 | 40 | 1.3 s | 60 | One of Serpentshrine Caverns's bosses: **Spout**, **Whirl**, **Geyser**, **Coilfang Ambushers**. Blows can't be interrupted |
 | Leotheros the Blind | 2400 | 41 | 0.95 s | 60 | One of Serpentshrine Caverns's bosses: **Whirlwind**, **Chaos Blast**, **Insidious Whisper**, **The Demon Within**. Blows can't be interrupted |
