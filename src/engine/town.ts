@@ -6,7 +6,8 @@
 // open, and the flight master.
 import { FLIER, settlers, type Beast, type People } from './peoples';
 import { CITY_NAMES, type Faction } from './sides';
-import { orgDoor } from './orgrimar';
+import { MEETING } from './meeting';
+import { orgDoor, orgSolids } from './orgrimar';
 import type { Vec } from './types';
 import { rand } from './rng';
 import { OVERLOOK } from './tuning';
@@ -106,7 +107,6 @@ const SANCTUM_SCALE = 0.8;
 const HALL_SCALE = 0.75;
 /** The Meeting Stone in the city's square: how big it's drawn, how wide it's solid (its flags, m), and how far out the
  *  waystones round it stand (scripts/blender/meeting_ring.py). */
-export const MEETING = { scale: 1.35, solid: 2.4, stones: 4.85 };
 /** Buildings drawn bigger than the pack has them (its barracks and archery range are made to fit one hex, as small as a
  *  cottage): how much bigger, and a little taller again so they don't look squat. */
 const GROW: Record<string, number> = { barracks: 1.6, archery: 1.6 };
@@ -121,6 +121,8 @@ export const WALLED: Record<string, boolean> = { barrens: true, swamp: true, for
   dustwallow: true, wetlands: true, blastedlands: true, badlands: true, durotar: true,
   borean: true, howlingfjord: true, dragonblight: true, icecrown: true, wintergrasp: true,
   hellfire: true, terokkar: true, netherstorm: true, shadowmoon: true };
+/** The orcs' second houses, and how much room each hut takes (m). */
+const HUTS_B = ['home_b', 'home_c'], HUT_R: Record<string, number> = { home_a: 3, home_b: 3.1, home_c: 3.3, home_d: 3.9, home_e: 5, blacksmith: 4 };
 /** How many things stand about between a settlement's houses. */
 const SETTLE_BITS = 22;
 /** What's being laid out: your city, a wild zone's settlement, or the camp pitched at a dungeon's way in. */
@@ -331,8 +333,11 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       pieces.push({ kind: kd, x: p.x + Math.sin(b) * d, z: p.z + Math.cos(b) * d, rot: r() * 6.28, scale: S, r: 0 });
     }
   };
+  // (The orcs' and tauren's towns: Orgrimar's own huts for the pack's houses, at their own size. Their market's the pack's stall.)
+  const hutOf = (kind: string) => (!settle?.huts || !/^home|blacksmith/.test(kind) ? '' : settle.huts === 'troll' ? (kind === 'blacksmith' ? 'home_c' : 'home_e') : settle.huts === 'tauren' ? (kind === 'blacksmith' ? '' : 'home_d') : kind === 'home_b' ? HUTS_B[Math.floor(r() * HUTS_B.length)] : kind);
   const put = (kind: string, near: Vec | null, spread: number, tries = 60) => {
-    const rr = kind === 'tent' ? 1.7 : kind === 'hide' ? 2.5 : kind === 'fire' ? 0.8 : SIZE[kind];
+    const hut = hutOf(kind);
+    const rr = hut ? HUT_R[hut] : kind === 'tent' ? 1.7 : kind === 'hide' ? 2.5 : kind === 'fire' ? 0.8 : SIZE[kind];
     for (let k = 0; k < tries; k++) {
       const p = near ? { x: near.x + (r() - 0.5) * spread * 2, z: near.z + (r() - 0.5) * spread * 2 } : { x: x0 + r() * wide, z: z0 + r() * deep };
       if (!room(p, rr)) continue;
@@ -341,6 +346,13 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       const rot = Math.round(face(p) / (Math.PI / 2)) * (Math.PI / 2);
       if (kind === 'hide') { pieces.push({ kind: 'lm_hidetent', ...p, rot, scale: 1.1, r: 2.1 }); return true; }
       if (kind === 'tent' || kind === 'fire') { pieces.push(kind === 'tent' ? { kind: 't_tent', ...p, rot, scale: S * BUILDING, r: rr * 0.8 } : { kind: 'lm_firepit', ...p, rot: 0, scale: 1, r: 0 }); if (kind === 'tent') clutter(p, rot, rr); return true; }
+      if (hut) {
+        const cos = Math.cos(rot), sin = Math.sin(rot);
+        pieces.push({ kind: `t_${hut}_org`, ...p, rot, scale: 1, r: 0 });
+        for (const [x, z, rs] of orgSolids(`t_${hut}_org`)) pieces.push({ kind: '_wall', x: p.x + x * cos + z * sin, z: p.z - x * sin + z * cos, rot: 0, scale: 1, r: rs });
+        clutter(p, rot, rr);
+        return true;
+      }
       pieces.push({ kind: `t_${kind}_${paint}`, ...p, rot, scale: S * BUILDING * (GROW[kind] ?? 1), r: FOOT[kind] ? 0 : rr * 0.85, ...(GROW[kind] ? { sy: GROW_TALL } : {}) });
       solid(kind, p, rot);
       clutter(p, rot, rr);
@@ -385,9 +397,9 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   }
   // A path from each building's door to the nearest street (it faces it), so every door is reached by one.
   for (const q of pieces) {
-    const k = /^t_(home_a|home_b|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge|totems)(?:_|$)/.exec(q.kind)?.[1];
+    const k = /^t_(home_[a-e]|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge|totems)(?:_|$)/.exec(q.kind)?.[1];
     if (!k) continue;
-    const dd = FOOT[k] ? FOOT[k][1] : SIZE[k] - 0.4, door = { x: q.x + Math.sin(q.rot) * dd, z: q.z + Math.cos(q.rot) * dd };
+    const dd = orgDoor(q.kind) ?? (FOOT[k] ? FOOT[k][1] : SIZE[k] - 0.4), door = { x: q.x + Math.sin(q.rot) * dd, z: q.z + Math.cos(q.rot) * dd };
     let best = c, bd = Infinity;
     for (const [a, b] of streets) {
       const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((door.x - a.x) * dx + (door.z - a.z) * dz) / l2)) : 0;
@@ -416,7 +428,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   }
   for (const p of pieces.filter(q => /^t_(home|tavern|blacksmith|church|lumbermill)/.test(q.kind))) {
     if (r() > 0.45) continue;
-    const fk = p.kind.split('_').slice(1, -1).join('_'), rr = FOOT[fk]?.[1] ?? SIZE[fk] ?? 2, at = { x: p.x + Math.sin(p.rot) * (rr + 1.1), z: p.z + Math.cos(p.rot) * (rr + 1.1) };
+    const fk = p.kind.split('_').slice(1, -1).join('_'), rr = orgDoor(p.kind) ?? FOOT[fk]?.[1] ?? SIZE[fk] ?? 2, at = { x: p.x + Math.sin(p.rot) * (rr + 1.1), z: p.z + Math.cos(p.rot) * (rr + 1.1) };
     if (Math.hypot(at.x - start.x, at.z - start.z) < 2.5) continue;
     folk.push({ kind: someone(), at, face: p.rot + (r() - 0.5) * 1.2 });
   }

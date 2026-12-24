@@ -29,6 +29,7 @@ import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
 import { armOf, armsFrom, bossItem } from './bossLoot';
 import { hasQuests, isRaid, isRift, lookOf, MAPS, WORLD_AT } from './maps';
+import { mapFor, questsFor } from './maps/pact';
 import { landingPlace, placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
 import { BOSS_EASE } from './bossEase';
@@ -153,7 +154,8 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   const keep = (f: () => void) => { try { f(); } catch { /* left at the fresh game's */ } };
   const p = old.player;
   keep(() => {
-    if (!p || p.flight) return; // (mid-flight: landed at the zone's flight point, as the fresh game is)
+    if (!p || p.flight || sideOf(old.townSeed ?? 0) !== sideOf(s.townSeed)) return; // (the other side's world: set down afresh)
+    // (mid-flight: landed at the zone's flight point, as the fresh game is)
     const at = { x: num(p.pos?.x, NaN), z: num(p.pos?.z, NaN) };
     if (Number.isNaN(at.x) || Number.isNaN(at.z)) return;
     collide(s.worldSeed, at, PLAYER.radius);
@@ -277,9 +279,10 @@ const gearBase = (s: State) => Math.max(1, questLevelOf(s) - 2);
  *  (not those set aside, `off`). */
 export function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)): readonly QuestDef[] {
   if (!hasQuests(k) && k !== 'town') return []; // (a dungeon is a rift: no quests)
-  const hit = questsCache.get(k); // (the same for every seed: a zone's one fixed map)
+  const side = sideOf(seed); if (!questsFor(k, side)) return [];
+  const cache = questsCache[side], hit = cache.get(k); // (the same for every seed: a zone's one fixed map, a side)
   if (hit) return hit;
-  const mobs = zoneMobs(seed), areas = zoneAreas(seed), look = lookOf(k), marks = k === 'town' ? [] : MAPS[k].marks;
+  const mobs = zoneMobs(seed), areas = zoneAreas(seed), look = lookOf(k), marks = k === 'town' ? [] : mapFor(k, side).marks;
   // (A quest's `zones` are looks: Westfall's and Redridge's things are Elwynn's.)
   const has = (q: QuestDef) => ((q.zones as string[]).includes(look) || (q.zones as string[]).includes(k)) && !(q.not as string[] | undefined)?.includes(k);
   const out = QUESTS.filter(q => q.off ? false : q.kind === 'boss' ? (q.in ? q.in === k : q.ground === look && !guardianIn(k)) // (a zone's own guardian in place of its look's boss)
@@ -287,10 +290,10 @@ export function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)
     : killQuest(q) ? areas.some(a => a.filter(e => q.from.includes(e)).length >= q.need / q.chance)
     // (Things in the world: in the zones they're found in, round the camps of their mobs if they lie by camps.)
     : (!q.zones || has(q)) && (q.lie !== 'camps' || mobs.filter(e => q.from.includes(e)).length >= NODE.camps));
-  questsCache.set(k, out);
+  cache.set(k, out);
   return out;
 }
-const questsCache = new Map<ZoneKind, QuestDef[]>();
+const questsCache = { alliance: new Map<ZoneKind, QuestDef[]>(), horde: new Map<ZoneKind, QuestDef[]>() };
 
 /** How hard a quest in a zone is: the lowest camp tier you could do it at (its kills all from camps of that tier or
  *  below in one area, on average; things lying by camps, by that many of its mobs), a boss the top, an outlaw RAMP.wanted,
@@ -1177,7 +1180,7 @@ function updateRival(s: State, ev: GameEvent[]) {
   }
   if (mine.length) go(); // (his pet goes with him)
   if (!rivalsHere(s) || s.phase !== 'fight') return;
-  if (!s.rival) s.rival = { m: s.recent.honour === undefined ? RIVAL.first : RIVAL.every[0], who: rollRival(s.seed ^ 0x5bd1e995, s.level)[0] }; // (his own numbers: he shifts nothing else's)
+  if (!s.rival) s.rival = { m: s.recent.honour === undefined ? RIVAL.first : RIVAL.every[0], who: rollRival(s.seed ^ 0x5bd1e995, s.level, undefined, sideOf(s.townSeed))[0] }; // (his own numbers: he shifts nothing else's)
   if (s.enemies.some(e => alive(e) && hostile(e))) return;
   s.rival.m -= len(p.vel) * TICK;
   if (s.rival.m > 0 || s.tick % 30 || p.hp < p.maxHp * RIVAL.hp || sheltered(s) || s.boss !== null || s.enemies.some(e => alive(e) && !PASSIVE.includes(e.type) && len(sub(e.pos, p.pos)) < RIVAL.clear)) return;
@@ -1190,7 +1193,7 @@ function updateRival(s: State, ev: GameEvent[]) {
   s.enemies.push({ id, type, level, camp: RIVAL_CAMP, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: angleOf(sub(p.pos, at)), hp, maxHp: hp,
     state: 'idle', t: RIVAL.patience, cd: 0, token: false, orbit: id % 2 ? 1 : -1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, rival: who });
   if (who.cls !== 'rogue') ev.push({ type: 'rival', id, who, level }); // (a Rogue isn't announced till he strikes: hunt)
-  const [next, seed] = rollRival(who.seed ^ s.tick, s.level, who), [r] = rand(seed);
+  const [next, seed] = rollRival(who.seed ^ s.tick, s.level, who, sideOf(s.townSeed)), [r] = rand(seed);
   s.rival = { m: RIVAL.every[0] + r * (RIVAL.every[1] - RIVAL.every[0]), who: next };
 }
 /** A rival on his way to you: at a run, till he's near enough to start on you (his ground from there: run far enough from it and he gives up). */
@@ -1208,7 +1211,7 @@ function honour(s: State, e: Enemy, ev: GameEvent[]) {
   const was = s.recent.honour ?? 0, kills = s.recent.honour = was + 1, up = rankAt(kills) > rankAt(was);
   intoBody(s, e, rollDrop(s, RIVAL.blue), ev);
   if (up) intoBody(s, e, rollDrop(s, 1), ev);
-  ev.push({ type: 'honour', kills, who: e.rival!, ...(up ? { rank: rankName(kills)! } : {}) });
+  ev.push({ type: 'honour', kills, who: e.rival!, ...(up ? { rank: rankName(kills, sideOf(s.townSeed))! } : {}) });
 }
 
 /** The Hearthstone's cast: a hit sets it back a little; when it's done, you're by the door of the inn it's set to

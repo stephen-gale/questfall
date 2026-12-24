@@ -15,7 +15,7 @@ import { ARPG, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../eng
 import { CLASS_UI } from './classes';
 import { rareNamed } from '../engine/rares';
 import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type GuardianMove, type MoveLook } from '../engine/guardians';
-import { isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type RivalType } from '../engine/rivals';
+import { foesOf, isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type RivalType } from '../engine/rivals';
 import { rivalGear } from './rivalGear';
 import { LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
 import { MAPS } from '../engine/maps';
@@ -283,7 +283,7 @@ export function enemyModel(type: EnemyType, coat = 0, rare?: string): [ModelKey,
   const r = rare ? rareNamed(rare) : undefined;
   if (r) { const [kind, height] = r.model ? [r.model as ModelKey] : enemyModel(type), h = height ?? heightOf(kind); return [rareModel(kind, r.name, r.ghost, r.mane), h && h * (r.size ?? 1)]; }
   if (DRAGONSPAWN.has(type)) return [(coat ? `${type}_${COLOURS[coat]}` : type) as ModelKey];
-  if (isRival(type)) return [figureOf(RIVALS[type].cls, RIVALS[type].races.includes(RIVAL_RACES[coat]) ? RIVAL_RACES[coat] : RIVALS[type].races[0])];
+  if (isRival(type)) return [figureOf(RIVALS[type].cls, [...foesOf(type, 'alliance'), ...foesOf(type, 'horde')].includes(RIVAL_RACES[coat]) ? RIVAL_RACES[coat] : RIVALS[type].races[0])];
   const zc = ZONE_COATS[type]; if (zc) return [zc.coats[coat]];
   if (type === 'kodo') return [KODO_COATS[coat % KODO_COATS.length]];
   return type === 'chieftain' ? ['brute', 3.6] : type === 'guard' ? ['brute', 2.8]

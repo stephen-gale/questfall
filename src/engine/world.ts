@@ -7,8 +7,9 @@
 import { rand } from './rng';
 import { VARIANTS, ROAD, SPREAD, type EnemyType } from './tuning';
 import type { Vec } from './types';
-import { SETTLES } from './settlements';
-import { FLIERS, PEOPLES, type Beast } from './peoples';
+import { mapFor, PACT_TOWNS } from './maps/pact';
+import { settleOf } from './settlements';
+import { flierOf, peoplesOf, type Beast } from './peoples';
 import { layOrgrimar } from './orgrimar';
 import { cityName, sideOf } from './sides';
 import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, WALLED, inTown, layTown, type Side, type Town } from './town';
@@ -457,10 +458,11 @@ export const campMates = (mobs: readonly EnemyType[]): EnemyType[] => {
 
 /** A wild zone, laid out from its map (maps/index.ts), with its settlement, landmarks and mobs. */
 function biomeZone(seed: number, kind: WildKind): Zone {
+  const side = sideOf(seed); // (whose town he lands at: maps/pact.ts)
   seed = zoneSeed(PLAN_SEED, kind);
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
-  const map = MAPS[kind], look = map.look, L = layMap(map, seed, markRadius), { lair, yard } = L, key = (p: Vec) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
+  const map = mapFor(kind, side), look = map.look, L = layMap(map, seed, markRadius), { lair, yard } = L, key = (p: Vec) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
   const cave: Cave = { kind: look, zone: kind, name: map.name, box: L.box, start: yard, open: L.open, torches: [], water: L.water, lava: new Set([...L.lava, ...L.deep]), deep: L.deep, built: new Set(),
     road: L.road, places: L.places, chests: L.chests, ...(L.woods.size ? { woods: L.woods } : {}), ...(L.sea.length ? { sea: L.sea } : {}), ...(map.dungeon ? { dungeon: true } : {}), ...(map.hall ? { hall: map.hall } : {}) };
   if (map.grey) { const b = L.box; cave.alt = new Set(); for (let cx = b.cx0; cx <= b.cx1; cx++) for (let cz = b.cz0; cz <= b.cz1; cz++) cave.alt.add(`${cx},${cz}`); }
@@ -521,7 +523,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   for (const b of L.bosses) spread.push({ id: spread.length + 1, x: b.x, z: b.z, enemies: [b.boss], tier: 3, boss: true, cave: true });
   // The settlement where you land (its gates where its roads leave), the flight master inside; a dungeon's,
   // a camp of tents at its way in.
-  const town = layTown(r, yard, L.gates.map(g => ({ side: g.side, toward: g.toward })), SETTLEMENT.wide, SETTLEMENT.deep, map.dungeon ? 'camp' : 'settlement', [0, 1, 2].map(k => giverOf(kind, k).look), !!WALLED[kind], SETTLES[kind], PEOPLES[kind], FLIERS[kind]);
+  const town = layTown(r, yard, L.gates.map(g => ({ side: g.side, toward: g.toward })), SETTLEMENT.wide, SETTLEMENT.deep, map.dungeon ? 'camp' : 'settlement', [0, 1, 2].map(k => giverOf(kind, k, side).look), side === 'horde' && PACT_TOWNS[kind] ? !!settleOf(kind, side)?.stakes : !!WALLED[kind], settleOf(kind, side), peoplesOf(kind, side), flierOf(kind, side));
   town.name = map.sett;
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(look));
   return { kind, name: map.name, start: { ...town.flight.land }, flight: town.flight, paths: town.streets.map(([a, b]) => [a, b]), camps: spread, ruins: kind === 'forest' ? { x: lair.x, z: lair.z, r: RUINS_R } : { x: 1e5, z: 1e5, r: 0 }, dungeons: [cave], startIn: look, town,

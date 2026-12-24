@@ -5,7 +5,8 @@
 // behind, the Drag winding up the east side to the Valley of Honor, and the Valley of Wisdom in the north-west.
 // Where you can walk is orgrimar.plan.json's `open` (round-ended strips), which the cliffs are cut from too.
 import PLAN from './orgrimar.plan.json';
-import { MEETING, type Town } from './town';
+import { MEETING } from './meeting';
+import type { Town } from './town';
 import type { Vec } from './types';
 
 type Piece = Town['pieces'][number];
@@ -16,6 +17,8 @@ const S = 0, E = Math.PI / 2, W = -Math.PI / 2;
  *  the building's own frame) and how far from its middle the door is. */
 const BUILT: Record<string, { solid: [number, number, number][]; door?: number }> = {
   t_home_a_org: { solid: [[0, 0, 2.8]], door: 2.9 }, t_home_b_org: { solid: [[0, 0, 2.9]], door: 3 }, t_home_c_org: { solid: [[0, 0, 3], [2.4, 3.8, 0.8]], door: 3.1 },
+  t_home_e_org: { solid: [[-1.6, 0, 3.4], [1.6, 0, 3.4], [-1.9, 4.9, 0.4], [1.9, 4.9, 0.4], [0, 3.6, 0.9]], door: 5 },
+  t_home_d_org: { solid: [[0, 0, 3.6], [3.3, 3.4, 0.9]], door: 3.7 },
   t_tavern_org: { solid: [[0, 0, 4.3], [-2.2, 4.6, 0.9], [3.5, 4.8, 0.8]], door: 4.4 }, t_market_org: { solid: [[0, 0, 4.4], [-3, 5.2, 0.8], [3, 5.2, 0.8], [1.8, 4.9, 0.7], [-1.9, 4.8, 0.6]], door: 5.2 },
   t_blacksmith_org: { solid: [[0, 0, 3.6], [-2.9, 4.4, 0.8]], door: 3.6 }, lm_org_skytower: { solid: [[0, 0, 5.4], [-3.6, 5.6, 0.6], [3.7, 5.5, 0.8]], door: 5.4 },
   t_barracks_org: { solid: [[0, 0, 4.4], [-4.2, 0.2, 2.4], [4.2, 0.2, 2.4], [0, 4, 1.7], [-2, 5.7, 0.4], [2, 5.7, 0.4]], door: 5.6 }, t_archery_org: { solid: [[0, 0, 4.7], [-4, 4.6, 0.7], [4, 4.6, 0.7]], door: 4.8 },
@@ -27,6 +30,8 @@ const BUILT: Record<string, { solid: [number, number, number][]; door?: number }
   lm_org_gate: { solid: [] }, lm_org_tusks: { solid: [[-3.2, 0, 0.7], [3.2, 0, 0.7]] }, lm_org_lantern: { solid: [[0, 0, 0.5]] }, lm_org_coldfire: { solid: [[0, 0, 0.4]] }, lm_org_bonfire: { solid: [[0, 0, 1.4]] },
   lm_org_banner: { solid: [[0, 0, 0.4]] }, lm_org_sign: { solid: [[-0.7, 0, 0.35], [0.7, 0, 0.35]] }, lm_org_spikes: { solid: [[-1, 0, 0.5], [0, 0, 0.5], [1, 0, 0.5]] }, lm_org_ring: { solid: [[-4, 0, 0.7], [4, 0, 0.7], [-3.6, -2.4, 0.7], [3.6, -2.4, 0.7], [-3.6, 2.4, 0.7], [3.6, 2.4, 0.7]] },
 };
+/** What's solid of one of its huts, wherever it stands (a settlement's too: town.ts), and how far out its door is. */
+export const orgSolids = (kind: string) => BUILT[kind]?.solid ?? [];
 /** How far in front of one of its buildings' middle its door is (doorOf, town.ts). */
 export const orgDoor = (kind: string): number | undefined => BUILT[kind]?.door;
 
