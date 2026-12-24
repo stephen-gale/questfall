@@ -67,7 +67,8 @@ def kind(n,c):
             return None if '(' in k else k
     return None
 # How they stand in till they're built, and after: a kind of ours that isn't in the game yet falls to the nearest that is.
-UNTIL=dict(vrykul='icetroll',vrykulmaiden='icetroll',vrykulseer='icetrollhexer',vargul='brute',kvaldir='apparition',valkyr='banshee',magnataur='ogre',mammoth='kodo',rhino='thunderlizard',shoveltusk='stag',
+UNTIL=dict(ymirjar='vrykul',ymirjarseer='vrykulseer',ironvrykul='vrykul',runeconstruct='earthen',irongiant='frostgiant',crusher='nerubian',faceless='nerubian',diretroll='drakkari',fleshgiant='abomination',argent='crusader',argentpriest='inquisitor',soulreaper='necromancer',centrifuge='tempestgolem',
+ vrykul='icetroll',vrykulmaiden='icetroll',vrykulseer='icetrollhexer',vargul='brute',kvaldir='apparition',valkyr='banshee',magnataur='ogre',mammoth='kodo',rhino='thunderlizard',shoveltusk='stag',
  jormungar='borer',sapphirewasp='silithidwasp',wolvar='gnoll',gorloc='murloc',nerubian='cryptfiend',geist='ghoul',protodrake='drake',drakkari='icetroll',drakkarioracle='icetrollhexer',irondwarf='ironguard',ironrunner='firebinder',frostgiant='giant',iceelemental='rockelemental')
 # What stands where the spawn tables are thin (Lake Wintergrasp's are its battle's): kind, x, y.
 EXTRA={'wintergrasp':[('iceelemental',28,28),('iceelemental',32,36),('waterelemental',40,52),('waterelemental',48,75),('golemling',82,70),('golemling',78,76),('treant',22,64),('treant',27,72),('arcaneelemental',57,20),('arcaneelemental',64,24),

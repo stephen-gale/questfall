@@ -1,0 +1,437 @@
+# Northrend's dungeons, written as ../outland/dungeons.txt is: hundredths of the map's height (150 across, 100 down).
+# `f <map> <dx>,<dy>`: what follows is on that floor, drawn moved on by so much, so that floors one above another lie side by side.
+@utgardekeep|Utgard Keep|Utgard Portcullis|snow|keep|UtgardeKeep|WoW's Utgarde Keep
+camp 104,77
+c 6 104,74 101,64 97,57
+r 95,51,7,6 vrykul|The Keep Crossing|dg_utk_prow
+c 6 94,46 91,41
+o 90,30,13,13 vrykul|The Furnace of Hate|dg_utk_furnace
+c 6 78,28 68,29
+r 52,31,16.5,8.5,-15 protodrake|The Dragonflayer Pens|dg_utk_pens
+c 5 37,38 38,50
+o 43,62,11,10.5 vrykulseer|The Reavers' Hall|dg_utk_frosttomb
+c 5 34,71 31,77
+o 35,83,6.5,6.5 ghoul|The Frozen Tunnel
+o 45,86,6,4.6 geist|The Broken Tunnel
+c 5 50,86 60,83
+r 70,81,10.5,5.6,-13 vrykul|The Njorn Stair|dg_utk_banquet
+f UtgardeKeep1 22,86
+c 5 50,1 48,30 55,48
+r 58,57,8,8.5,-14 vrykulseer|The Upper Stair
+c 5 64,66 65,73
+o 65,79,6,6 geist|The Fallen Gallery
+c 5 70,86 79,81
+o 89,64,11,10 vrykul|Skarvald's Hall|dg_utk_throne
+c 5 86,54 83,46
+r 81,42,7.5,5,-14 worg|The Worg Post
+c 5 78,36 76,32
+r 74,21,8.5,9,-14 vrykul|The Nidvar Stair
+f UtgardeKeep2 62,74
+c 5 43,36 60,31
+c 6 58,31 73,27 79,35 81,49
+o 73,28.5,5,4 protodrake|The Drake Walk
+o 81,49,5,4.5 vrykul|Tyr's Terrace
+c 5 82,50 101,42
+o 108.5,37.5,9,9 -|Ingvar's Rest|dg_utk_dragongate
+boss 109,38
+@utgardepinnacle|Utgard Pinnacle|Pinnacle Door|snow|keep|UtgardePinnacle1|WoW's Utgarde Pinnacle
+f UtgardePinnacle 78,-26
+camp 71,18
+c 5 74,18 82,19
+r 84,20,4.5,7 ymirjar|The Upper Landing
+c 5 84,27 84,33
+r 85,43,9,12 ymirjarseer|The Ruined Court|dg_utp_ruin
+c 6 76,44 62,44
+c 5 62,44 58,52 61,60
+r 47,69,10,8.5 ymirjar|The Observance Hall|dg_utp_altar
+c 5 54,76 54,86 62,87
+r 68,87.5,5.5,4.5 abomination|The Lower Landing
+c 5 68,84 68,78
+r 68,74,4.5,8 worg|The Hunters' Stair
+f UtgardePinnacle1 0,0
+c 5 146,64 132,88 95,86
+r 91.5,77.5,7.5,10.5 -|The Trophy Hall|dg_utp_trophies
+c 5 90,68 95,65 102,68
+o 102.5,52,3.6,17 ymirjar|The Eagle's Eye|dg_utp_ballista
+c 5 103,36 95,36
+r 92,36,3.5,6 ymirjarseer|The Necromancers' Turn
+c 4 90,36 83,36
+r 81,35,4.5,4.5 ymirjarseer|The Grey Stair
+c 5 81,31 81,24 74,22
+r 67,27.5,8,13 brute|The King's Hoard|dg_utp_hoard
+c 4.5 59,36 51,36
+o 50.5,52,4.4,16 vrykul|The Raven's Watch|dg_utp_ravens
+c 5 52,67 59,69
+r 65,70,7,5.5 vrykulseer|The Fanatics' Hall
+c 5 66,64 66,60
+r 65,53,8.5,9 -|Ymiron's Seat|dg_utp_ships
+boss 65,51
+@nexus|The Nexxus|Coldarra Tunnel|snow||TheNexus|WoW's The Nexus
+camp 53.5,90
+c 6 53.5,86 53.5,76
+r 53.5,79,4,5 -|The Lower Lens
+c 5 53.5,75 40,67.5
+o 39,67,4,4 wyrmkin|The West Lens
+c 5 36,66 31,60 28,51 31,37 38,33
+o 28.5,50,5,5 shadowmage|The Hall of Stasis|dg_nex_stasis
+o 40,39.5,4.5,4.5 shadowmage|Telestra's Circle|dg_nex_orrery
+r 41,28,4.5,6 shadowmage|The Librarium|dg_nex_books
+c 5 42,24 47,21.5 56,21.5
+o 57,21.5,4.5,4.5 wyrmkin|The Magus Ring
+c 5 61,21.5 69,21.5
+o 69,21.5,4.5,4.5 arcaneelemental|The Broken Ring
+c 6 73,21.5 78,22
+r 77,17,6.5,9 arcaneelemental|The Rift|dg_nex_rift
+c 6 80,22 88,22
+o 92,21.5,6.5,5 arcaneelemental|The Anomaly's Nest
+c 6 78,28 80,44
+o 80,31,6,4 whelp|The Wyrmling Shelf
+o 80,47,5,5 frayer|The Singing Path
+o 92,51,8,4.5 frayer|The Singing Grove|dg_nex_crystaltree
+o 80,57,4.6,6 treant|The Keepers' Stand
+c 5 98,52 98,60 92,65
+o 90,64.5,6.5,4.5 treant|The Tenders' Dell
+o 84,73,6,5.5 frayer|Ormorok's Hollow|dg_nex_spikes
+c 5 83,67 78,66 70,67.5
+c 6 70,67.5 60,67.5
+r 54,67,7,7,45 -|The Axis of Alignment|dg_nex_axis
+c 4 47,67.5 42,67.5
+boss 54,67
+@oculus|The Occulus|Ring of Variance|canyons|elven|Nexus81|WoW's The Oculus
+camp 90,49
+c 7 91,47 96,38 95,27 90,17 82,12 74,11 65,12 57,17 51,26 50,36 52,43 56,50
+o 95,31,5,5 whelp|The Whelps' Walk
+o 74,12,8,4.5 wyrmkin|The Ring of Variance|dg_ocu_rings
+o 50,34,4.6,7 whelp|The Inquisitors' Walk
+o 55,48,4.6,5 dragonspawn|The Broken End
+c 5 57,51 66,63 71,69
+o 73,76,12,11 dragonspawn|The Interrogator's Floor|dg_ocu_cages
+f Nexus82 5,85
+c 5 68,2 69,10
+o 40,78,8.5,8.5 centrifuge|The West Ring|dg_ocu_core
+c 5 48,74 57,68
+c 6.5 58,68 56,60 58,51 65,46 73,44 82,46 88,53 90,61 87,70 82,75
+o 57,58,4.4,6 shadowmage|The Conjurers' Arc
+o 74,45.5,7,4 shadowmage|The Ring of Acceleration|dg_ocu_orrery
+o 88,60,4.4,6 centrifuge|The Construct Arc
+c 5 73,43 69,32 69,27
+o 69,19,9.5,9.5 drake|The Cloudstrider's Ring|dg_ocu_lens
+c 5 90,65 100,71
+o 110,75,8.5,8.5 centrifuge|The East Ring
+f Nexus83 72,18
+c 5 46,135 66,112 73,66
+o 74,48,17,17 -|The Ring of Alignment|dg_ocu_eye
+boss 74,47
+@azjolnerub|Azjol-Nerab|The Old Tunnel|crypt||AzjolNerub|WoW's Azjol-Nerub
+camp 131,75
+c 6 131,72 128,62 126,51 118,49
+r 112,48.5,3.5,4 spiderlurker|The Web Door
+c 5 108,48.5 99,48.5
+o 93,48,7,6.5 nerubian|The Gatewatcher's Bridge|dg_azn_gate
+c 5 86,48.5 78,48.5
+o 71,49,8,7 nerubian|The Shadow Steps|dg_azn_pillars
+c 5 63,49 56,49
+o 50,39,7,8 nerubian|The Webspinners' Shelf|dg_azn_cocoons
+o 47,60,9,8 scarab|The Swarm Pools
+o 31,49,11,14 nerubian|The Brood Pit|dg_azn_eggs
+c 6 31,62 26,74
+f AzjolNerub1 -36,60
+c 8 62,16 72,12 82,14 92,26
+o 71,14,9,5 scarab|The Swarmers' Stair
+c 7 92,24 95,34 88,44
+c 7 62,14 50,28 58,44
+o 52,28,7,6 crusher|The Crushers' Landing
+o 70,58,13,13 spiderlurker|Hadronox's Lair|dg_azn_greatweb
+o 88,66,9,12 cryptfiend|The Lower Web
+c 6 97,58 112,58 128,58
+r 114,58,6,4 crusher|The Buried Way
+f AzjolNerub2 48,66
+c 6 44,53 58,45
+o 53,45,8,12 -|The Gilded Gate|dg_azn_gilded
+r 71,45,7.5,14 -|The Crypt Lord's Hall|dg_azn_throne
+c 5 45,40 36,38 32,48
+o 31,49,6,7 nerubian|The Brood Keepers' Bend
+boss 72,45
+@ahnkahet|Ahn'kahat|The Old Kingdom Gate|crypt|temple|Ahnkahet|WoW's Ahn'kahet: The Old Kingdom
+camp 133,79
+c 5 132,77 128,68 121,62
+r 118,56,8,6 spiderlurker|The Crawlers' Stair
+c 5 119,51 119,48
+r 117,44,8.5,4.5 nerubian|The Hall of the Conquered Kings|dg_ahk_kings
+c 5 123,41 122,35 118,32
+r 117,32,6.5,5.5 scarab|The Swarm Hall
+c 4.5 115,28 116,20 119,13
+o 119,11,4,4 nerubian|The Watch Niche
+c 5 111,31 108,33
+r 106,31,5.6,8,-30 scarab|Nadox's Nursery|dg_ahk_nursery
+c 5 109,43 104,43
+o 101,43,5,4.5 nerubian|The Spinners' Turn
+c 5 98,40 94,38
+o 88,36,8.5,8 geist|The Plundered Yard|dg_ahk_sarcophagi
+c 4 80,30 77,31
+o 75.5,31,4,4 scarab|The West Niche
+c 5 91,43 94,49
+o 94.5,50,6.5,6.5 fleshgiant|The Befouled Terrace|dg_ahk_orb
+c 5 88,52 82,53
+o 81,54,5,5 duskdoomsayer|The Twilight Landing
+c 5 79,58 78,64
+r 90,63.5,4.5,7,30 duskzealot|The Bound Way
+c 5 83,57 88,62
+o 73,71,7.5,8 duskzealot|The Desecrated Altar|dg_ahk_altar
+c 6 91,69 98,69
+o 99,74,10,11 fungalgiant|Amanitar's Hollow|dg_ahk_caps
+c 5 76,53 66,51 57,51
+o 63,51,4.5,5 faceless|The Whispering Door
+r 40,51,11,11.5 -|The Herald's Hall|dg_ahk_whisper
+boss 34,51
+@draktharon|Drak'Tharun Keep|The Keep Steps|jungle|temple|DrakTharonKeep|WoW's Drak'Tharon Keep
+camp 41,81
+c 5 43,81 50,80 56,88
+c 6 55,88 66,87 72,80 72,42
+r 72,68,4.5,9 drakkari|The Hall of Departure|dg_dtk_idol
+r 72,49,4.5,8 mossflayer|The Fallen Hall
+c 5 71,42 66,36 65,31
+r 65,21,6,7 drakkari|The Hall of Return|dg_dtk_mask
+c 5 73,41 80,36
+r 86,32,7.5,7 ghoul|The Warlord's Steps|dg_dtk_pyre
+c 5 86,25 86,20
+r 86,18,7.5,4.5 abomination|The Warlord's Terrace
+c 5 93,17 97,17
+o 100,20,6.5,7.5 spiderlurker|The Recluse Nest|dg_dtk_webs
+c 5 97,28 99,38
+r 105,47,7,10 brute|The Temple of the Forgotten|dg_dtk_summoning
+c 5 99,55 94,54
+o 87,53,7,7 bat|The Aviary|dg_dtk_perch
+c 6 83,60 84,74
+o 91,82,12.5,10 velociraptor|The Raptor Pens|dg_dtk_nest
+f DrakTharonKeep1 78,20
+c 5 34,30 35,68 42,73 60,73 55,66 55,30
+o 53,57,5,6 mossflayer|The Riders' Balcony
+o 53,38,5,6 drakkarioracle|The Overlook
+c 5 56,28 74,28 82,24
+r 79,24,6,3 mossflayer|The Dead Guard
+c 5 85,22 84,15 80,14
+o 71,14,8,8 -|The Prophet's Dais|dg_dtk_serpents
+boss 71,12
+@violethold|The Violet Holds|The Violet Door|town|gaol|VioletHold|WoW's The Violet Hold
+camp 68,94
+c 9 68,90 68,80
+o 68,86,16,6 wyrmkin|The Guards' Post|dg_vlh_desk
+o 73,58,19,17 dragonspawn|The Prison Floor|dg_vlh_eye
+o 52,60,9,14 wyrmkin|The West Tiers
+c 6 46,60 42,60
+c 6 42,75 37,62 38,46 45,33
+r 38,60,5,7 voidwalker|The Void Cell|dg_vlh_voidcell
+o 55,34,9,5.5 dragonspawn|The Fallen Arch|dg_vlh_rubble
+c 6 60,28 75,26 88,32 97,42
+r 78,25,8,4.5 waterelemental|The Water Cell|dg_vlh_watercell
+c 6 98,42 101,52
+r 101,54,5.5,6 arakkoa|The Arakkoa Cell|dg_vlh_cells
+c 7 96,55 88,57
+c 6 92,60 94,70
+r 95,72,6,5 firehound|The Hound Cell
+c 6 90,72 84,68
+boss 72,56
+@gundrak|Gundrakk|The Gundrakk Gate|jungle|temple|Gundrak1|WoW's Gundrak
+camp 96,20
+c 5 96,24 89,32
+r 88,37,5.5,5.5 drakkari|The East Post
+c 5 88,42 88,46
+r 87,48,6,5 snake|The Den of Sseratus|dg_gdk_snake
+c 5 88,53 86,59 84,66
+o 85,69,9,9 snake|The Viper Banks
+w 92,78,6,6
+c 6 80,71 72,72
+o 69,65,5,6 waterelemental|The Tomb of the Ancients|dg_gdk_colossus
+c 6 66,72 58,76 52,80
+o 54,79,10,4 drakkarioracle|The South Landing
+w 55,67,6.5,6
+o 48,67,4.5,7 drakkari|The West Bank
+c 5 47,62 44,63 40,64
+r 38,69,4.5,6 gorloc|Eck's Pool|dg_gdk_idol
+c 5 39,63 38,58
+r 38,54,5.5,5.5,-25 gorloc|The Ruined Hall
+c 5 52,62 52,54
+r 52,49,6,5.5 diretroll|The Cave of Mam'toth|dg_gdk_mammoth
+c 5 52,43 52,38
+r 52,37,5.5,5 drakkarioracle|The West Post
+c 5 57,49 63,48
+o 63,45,5,9 waterelemental|The West Channel
+o 75,45,5,9 waterelemental|The East Channel
+c 5 81,48 75,48
+c 5 63,48 75,48
+c 5 69,59 69,40
+c 6 69,38 69,30
+o 69,33,4.5,4.5 rhino|The Rhino Steps
+r 68,20,10,9 -|The Ritual Chamber of Akali|dg_gdk_rhino
+boss 69,22
+@hallsofstone|The Hall of Stones|The Stone Gate|dunmorogh|titan|Ulduar77|WoW's Halls of Stone
+camp 50,36
+c 5 53,36 58,36
+r 60,36,6,4 irondwarf|The Outer Post
+c 5 66,36 68,36
+o 75,36,8,7.5 ironrunner|The Round Hall|dg_hos_orb
+c 6 75,43 75,56
+r 75,52,5,7 irondwarf|The Hall of the High Father|dg_hos_keeper
+c 5 70,52 64,52
+o 55,51,8,4.6 rockelemental|The Crystalline Quarry|dg_hos_quarry
+o 49,65,6.5,9 rockelemental|The Shardling Pit
+o 59,63,5.5,8 -|Krystallus's Hollow|dg_hos_crystals
+c 5 46,56 46,52
+c 5 75,58 75,74
+r 75,66,4,5 runeconstruct|The Quiet Stair
+o 75,84,8,7.5 runeconstruct|The Hall of Repose|dg_hos_maiden
+c 5 80,53 96,53
+r 87,53,6,4 runeconstruct|The Construct Way
+o 102,52,6.5,6 runeconstruct|The Fork
+c 5 107,56 113,63 118,69
+r 114,65,5.5,4.5,35 irondwarf|The Broken Way
+o 127,75,7.5,7.5 ironrunner|The Tribunal of Ages|dg_hos_tribunal
+c 5 75,29 75,20
+r 75,23,3.6,4.5 irongiant|The Giants' Stair
+o 75,12.5,11,6 -|The Forge of Wills|dg_hos_forge
+boss 75,12
+@hallsoflightning|The Hall of Lightnings|The Storm Gate|dunmorogh|titan|HallsofLightning|WoW's Halls of Lightning
+camp 7,53
+c 6 9,53 48,53
+r 19,53,7,5 ironvrykul|The Entry Hall|dg_hol_guardian
+o 48,53,5,5 ironrunner|The West Dial
+c 5.5 49,51 65,36
+o 65,36,5.5,5.5 ironrunner|The Unyielding Garrison|dg_hol_dial
+c 5 65,33 65,24
+r 65,26,4,4 ironvrykul|The Tacticians' Post
+c 5.5 66,36 82,53
+c 5.5 48,55 48,71 82,71 82,55
+o 48,72,5,5 irondwarf|The South-West Dial
+o 82,72,5,5 ironvrykul|The South-East Dial
+o 82,53,5,5 ironvrykul|The East Dial
+c 6 86,53 98,53
+r 113,53,8,8 rockelemental|The Slag Pits|dg_hol_crucible
+c 6 121,53 131,53
+r 134,53,4,11 flamerevenant|The Iron Crucible
+f HallsofLightning1 30,72
+c 6 104,-8 100,20 76,21
+c 6 66,20 60,20
+o 57,20,5.5,5.5 waterelemental|Volkhan's Forge|dg_hol_anvil
+r 70,21,7,10 flamerevenant|The Steam Works
+c 6 69,31 69,55
+r 69,43,5,8 ironvrykul|The Hall of the Watchers|dg_hol_watchers
+c 6 70,56 84,56
+r 90,56,6.5,5.5 ironvrykul|The Vanguard Hall
+c 5 95,60 95,70
+o 92,76,8,6.5 stormrevenant|The Thundering Overlook|dg_hol_storm
+c 5 84,77 78,77
+o 65,77,14,11 runeconstruct|The Rune Hall|dg_hol_runes
+c 5 51,78 43,78
+o 29,77,13.5,11.5 irongiant|The Terrestrial Watchtower|dg_hol_globe
+c 5 29,66 29,60
+o 29,52,9,6.5 -|Loken's Stair|dg_hol_throne
+boss 29,50
+@culling|The Culling of Strathholme|King's Square Gate|plains||CoTStratholme1|WoW's The Culling of Stratholme
+camp 75,80
+c 7 75,76 75,68
+o 75,67,8,6 zombie|King's Square|dg_cul_fountain
+c 6 68,65 62,56 60,48
+o 62,54,5,5 zombie|The Grain Yard|dg_cul_grain
+c 6 60,48 56,44 50,46
+o 49,46,8,8 -|Crusaders' Square|dg_cul_cathedral
+c 6 62,46 72,41 79,44
+o 70,42,7,4 zombie|Market Row|dg_cul_market
+c 6 82,66 90,60 95,50 90,40 82,36
+o 92,54,5.5,7 ghoul|Festival Lane|dg_cul_festival
+c 6 88,40 86,32
+o 84,34,6,5 necromancer|Elders' Square|dg_cul_statue
+c 6 78,42 82,36
+c 6 60,46 60,34 58,26
+o 60,33,5,5 infinite|The Town Hall Steps
+c 6 58,26 64,18 74,14 88,9 96,8
+o 66,18,7,4.5 cryptfiend|The Burning Gate
+o 80,12,7,4.5 ghoul|The Gauntlet|dg_cul_barricade
+c 6 96,8 100,12 96,19 86,24
+o 91,20,6,4.5 abomination|The Slaughtered Square
+c 6 82,25 98,25
+r 99,26,5,5 -|The Scourge Gate|dg_cul_gate
+boss 99,26
+@trialchampion|The Trial of the Champions|The Tourney Gate|snow|scarlet|TheArgentColiseum|WoW's Trial of the Champion
+camp 42,54
+c 9 45,54 58,54
+r 51,54,5,6 argent|The Champions' Gate|dg_toc_gate
+o 76,54,21,21 argentpriest|The Coliseum Floor|dg_toc_star
+o 63,42,6,6 argent|The North-West Lists|dg_toc_lists
+o 63,66,6,6 argent|The South-West Lists|dg_toc_racks
+o 90,42,6,6 argentpriest|The Confessors' Ring|dg_toc_shrine
+o 90,66,6,6 argent|The South-East Lists
+c 5 76,34 76,29
+r 76,27,8,4 argentpriest|The Highlord's Stand|dg_toc_stand
+c 5 97,54 102,54
+r 105,54,4,8 argent|The Monks' Hall
+c 5 76,74 76,79
+r 76,81,8,4 argent|The Squires' Hall
+boss 78,53
+@forgeofsouls|The Forge of the Souls|The Frozen Halls|crypt|scourge|TheForgeofSouls|WoW's The Forge of Souls
+camp 98,89
+c 6 97,87 94,84
+c 7 89,85 98,82 105,74 107,66 103,57 98,54
+o 98,81,6.5,6.5 brute|The Watchmen's Bend|dg_fos_gate
+o 105,72,6,7 soulreaper|The Reapers' Walk
+o 102,60,6.5,7 necromancer|The Animators' Rise|dg_fos_lanterns
+c 5 97,57 88,60
+o 90,60,4.4,4 brute|The Sundered Bridge
+c 5 87,62 86,67 80,68
+o 80,61,8.5,7.5 voidwraith|The Soul Grinder|dg_fos_grinder
+o 86,69,6,5 skelmage|The Bonecasters' Isle
+c 5 78,60 72,56 66,54
+o 72,56,6,5 soulreaper|The Hanging Isle
+c 5 66,54 60,54 58,47 64,45
+o 63,50,8,7 necromancer|Bronjahm's Isle|dg_fos_well
+c 5 66,45 71,44
+c 6.5 71,44 72,37 67,29 60,26 56,24
+o 72,38,6,6.5 apparition|The Wardens' Walk
+o 59,26,7.5,5 soulreaper|The Lost Ledge|dg_fos_forge
+c 5 66,30 72,19 68,15
+r 64,11,6.5,5.5 -|The Devourer's Door|dg_fos_mirrors
+boss 64,12
+@pitofsaron|The Pits of Saron|The Pit Mouth|snow||PitofSaron|WoW's Pit of Saron
+camp 61,80
+c 7 61,76 61,70
+o 61,66,8,6 necromancer|The Slavers' Gate|dg_pos_gate
+o 63,58,8,5.5 minion|The Slave Diggings|dg_pos_diggings
+c 6 70,61 78,63
+o 78,63,7,5 brute|The Labourers' Cut
+o 70,49,9,6 gargoyle|The Ore Heaps|dg_pos_cart
+c 6 70,54 72,56
+o 85,55,9,7 gargoyle|The Crystal Rise|dg_pos_saronite
+c 6 90,57 96,54
+o 101,54,6.5,6 brute|Garfrost's Forge|dg_pos_forge
+c 6 84,49 83,42
+o 84,40,6,5 geist|The Ambush Ledge
+c 6 78,42 74,40
+o 71,41,6,5.5 fleshgiant|Krick's Hollow|dg_pos_cauldron
+c 5 78,36 76,31 84,30 90,27
+o 76,32,4.6,4 protodrake|The Iceborn Shelf
+o 92,24,5,4.5 skelmage|The Dead Column
+c 6 92,21 84,18 76,19
+o 83,18.5,6.5,4 brute|The Icicle Tunnel|dg_pos_icicles
+c 6 73,20 69,24
+o 66,26,8,7 -|The Scourgelord's Ledge|dg_pos_throne
+boss 66,25
+@hallsofreflection|The Hall of Reflections|Frostmourne's Door|crypt|scourge|HallsofReflection|WoW's Halls of Reflection
+camp 70,92
+c 7 68,90 63,83
+o 58,79,9.5,9.5 ghost|Frostmourne's Hall|dg_hor_altar
+r 53,87,4,4 ghost|The South Niche
+r 64,71,4,4 wraith|The North Niche
+c 7 53,74 40,63
+o 39,62,7,6.5 wraith|The Frostsworn Hall|dg_hor_fountain
+c 7 36,58 25,46
+r 30,52,6,5.5,45 apparition|The Hall of Portraits|dg_hor_statues
+c 7 22,43 17,34
+o 14,29,9.5,9 ghost|The Frosted Gate|dg_hor_mirror
+c 9 22,20 28,18 40,27 50,35 60,42 72,52 84,60 96,69 108,80
+o 35,23,10,7 ghoul|The First Ice Wall|dg_hor_icewall
+o 51,35,9.5,7.5 mossflayer|The Second Ice Wall
+o 66,47,8.5,7 abomination|The Third Ice Wall
+o 83,59,8,6 ghoul|The Narrow Way
+o 98,71,8,7 abomination|The Last Climb
+o 120,78,11,12 -|The Broken Ledge|dg_hor_ledge
+boss 121,78
