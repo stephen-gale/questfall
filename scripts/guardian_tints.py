@@ -44,10 +44,47 @@ def ramp(v, stops):
 LEG, CREAM, MAW, HOOK = dict(hue=(62, 130), sat=(.3, 1)), dict(hue=(20, 62), sat=(.04, 1)), dict(hue=(330, 20), sat=(.2, 1)), dict(hue=(230, 330), sat=(.1, 1))
 MARK, SHELL, FURRED = dict(hue=(335, 20), sat=(.5, 1)), dict(hue=(200, 320), val=(.02, 1)), dict(hue=(335, 32), sat=(.3, 1), val=(.13, 1))
 FEATHER, WYRM = dict(hue=(20, 60), sat=(0, .64)), dict(hue=(190, 235), sat=(.3, 1))
+TROLL, VIOLET, TEAL = dict(hue=(200, 228), sat=(.45, 1)), dict(hue=(229, 285), sat=(.2, 1)), dict(hue=(165, 199), sat=(.3, 1))
+SEA = ['0c2438', '2c6c8c', '64a8c0', 'b4e0e4']
+CLOAK, RUST, GILT = dict(hue=(24, 48), sat=(.12, .6), val=(.15, 1)), dict(hue=(340, 28), sat=(.5, 1)), dict(hue=(29, 60), sat=(.55, 1))
+HIVE, COMB, MINT = dict(hue=(320, 360), sat=(.2, 1)), dict(hue=(12, 50), sat=(.35, 1), val=(.3, 1)), dict(hue=(130, 175), sat=(.2, 1))
 BLACK = ['060608', '24242c', '6c6c78']
 
 # name: (the mob whose atlas, [(texels, ramp, brightness gain)])
 COATS = {
+    # Zul'Gurub's trolls, from the Drakkari's bodies: sea-blue skin, in blood red (Blood Drinkers), bronze (Axe Throwers), brown and yellow (Hakkari Priests).
+    'gurubashi': ('drakkari', [(TROLL, SEA, .68), (VIOLET, ['1c0404', '6c1410', 'b02c20', 'e06c48'], 1.5), (TEAL, ['3c1008', '9c3c18', 'e09048'], 1.1)]),
+    'gurubashaxe': ('drakkari', [(TROLL, SEA, .68), (VIOLET, ['1c1008', '5c3c1c', '986c34', 'd0a45c'], 1.6), (TEAL, ['482808', 'c08020', 'ffd060'], 1.15)]),
+    'hakkaripriest': ('drakkarioracle', [(TROLL, ['0c2830', '24707c', '58b0b0', 'a8e4d8'], .68), (CLOAK, ['1c1006', '4c3010', '7c5220', 'ac7c38'], .95), (RUST, ['280c08', '6c1c18', 'a03828'], 1), (GILT, ['4c3c08', 'c0a420', 'f8ec78'], 1.1)]),
+    'venoxis': ('drakkarioracle', [(TROLL, ['0c1c14', '2c5c3c', '5c9464', 'a4d49c'], .68), (CLOAK, ['060a08', '14261c', '2c4c30', '5c8848'], .95), (RUST, ['040605', '10201a', '2c5040'], 1), (GILT, ['1c4008', '64b41c', 'ccff60'], 1.1)]),
+    'marlii': ('drakkarioracle', [(TROLL, ['102428', '2c5c60', '5c9490', 'a4ccc0'], .68), (CLOAK, ['08060c', '1c1426', '382850', '64487c'], .95), (RUST, ['08060c', '241838', '503470'], 1), (GILT, ['2c3808', '88a01c', 'd4e44c'], 1.1)]),
+    'thekall': ('drakkarioracle', [(TROLL, ['142c3c', '40788c', '84b4c0', 'cce8e8'], .8), (CLOAK, ['240c04', '7c3808', 'd07018', 'f8a83c'], 1), (RUST, ['0c0604', '2c140c', '5c2c14'], 1), (GILT, ['501404', 'c03810', 'f88030'], 1.1)]),
+    'hazzarah': ('drakkarioracle', [(TROLL, ['142440', '40649c', '7ca0cc', 'c4dcf0'], .68), (CLOAK, ['0c0c20', '24244c', '444480', '7474b0'], .95), (RUST, ['300806', '901c14', 'd04c30'], 1.1), (GILT, ['4c2008', 'b8641c', 'f4b04c'], 1.1)]),
+    'renatakki': ('drakkari', [(TROLL, ['10244c', '386cb0', '70a4dc', 'c0e0fc'], .68), (VIOLET, ['06081c', '142050', '2c4490'], 1.3), (TEAL, ['3c0606', 'b01c14', 'f05c38'], 1.1)]),
+    'gurubashberserker': ('diretroll', [(dict(hue=(290, 345), sat=(.3, 1)), ['1c0c20', '542048', '843c6c'], 1), (dict(sat=(.02, .3), val=(.3, 1)), ['101c24', '34505c', '5c8090', '94b8c0'], .68), (dict(hue=(345, 20), sat=(.5, 1)), ['201008', '5c3818', '9c6c30'], 1)]),
+    'grilek': ('diretroll', [(dict(hue=(290, 345), sat=(.3, 1)), ['0c2008', '30601c', '6ca034'], 1), (dict(sat=(.02, .3), val=(.3, 1)), ['161c0e', '48563a', '7c8e60', 'bccc98'], .72)]),
+    'jeklikk': ('terrorfiend', [(dict(hue=(90, 150), sat=(.35, 1)), ['060c10', '16303a', '305c64', '64a49c'], 1.05), (dict(hue=(20, 60), sat=(.2, 1)), ['0c0a10', '2c2834', '64586c'], 1)]),
+    # Its serpents, raptors and winged serpents; Gahz'ranka.
+    'sonofhakkar': ('windserpent', [(dict(hue=(85, 170), sat=(.3, 1)), ['300404', '9c1010', 'e03020', 'ff8c60'], 1.4), (dict(hue=(35, 84), sat=(.2, 1)), ['3c1408', 'b08c60', 'e8dcac', 'fff8d8'], 1.05)]),
+    'soulflayer': ('windserpent', [(dict(hue=(85, 170), sat=(.3, 1)), ['060a18', '1c2c54', '3c5890', '88a8d4'], 1.35), (dict(hue=(35, 84), sat=(.2, 1)), ['0c1018', '3c4c68', '7488a8'], 1)]),
+    'serpent_razzashi': ('serpent', [(dict(hue=(140, 200), sat=(.2, 1)), ['101408', '3c4820', '6c7c3c', 'a4b068'], 1.6), (dict(hue=(0, 42), sat=(.7, 1)), ['200c06', '6c2c14', 'a85028', 'd88850'], 1)]),
+    'raptor_razzashi': ('raptor', [(dict(hue=(270, 330), sat=(.12, 1)), ['200406', '78181a', 'b8382c', 'e87c58'], 1), (dict(hue=(170, 269), sat=(.2, 1)), ['041c24', '146478', '48b0b4'], 1.1)]),
+    'gahzranka': ('akumei', [(dict(sat=(0, .2)), ['101c08', '486024', '90b04c', 'dcf09c'], 1.05), (dict(hue=(15, 50), sat=(.3, 1)), ['3c4818', 'a0b050', 'f0f4b0'], 1.1)]),
+    # Ahn'Qiraj: Ossirian blue and gold; Viscidus; the hives' colours, by the Ruins and the Temple.
+    'ossiriann': ('anubisath', [(dict(hue=(150, 215), val=(0, .5)), ['061c38', '105494', '2c90cc', '88dcf0'], 1.6), (dict(hue=(25, 60), sat=(.35, 1)), ['6c3c08', 'e0a020', 'fff080'], 1.15)]),
+    'viscidius': ('ooze', [(dict(hue=(80, 150), sat=(.4, 1)), ['04382c', '10906c', '40d0a0', 'a8f4dc'], .8), (dict(hue=(40, 79), sat=(.1, 1)), ['4c3c14', 'c4a858', 'fff0b8'], 1.1)]),
+    'ooze_flesh': ('ooze', [(dict(hue=(80, 150), sat=(.4, 1)), ['0a100c', '26382c', '4c6450', '88a084'], .95)]),
+    'reaver_green': ('silithidreaver', [(HIVE, ['041c18', '0c7c64', '28c89c', '9cf4d0'], 1), (dict(hue=(12, 45), sat=(.3, 1)), ['3c2814', '9c7848', 'dcc494'], 1)]),
+    'reaver_yellow': ('silithidreaver', [(HIVE, ['3c2804', 'b88c08', 'f0c81c', 'fff08c'], 1), (dict(hue=(12, 45), sat=(.3, 1)), ['3c1008', 'a03018', 'e07048'], 1)]),
+    'silithid_brown': ('silithid', [(COMB, ['200e0a', '643828', '9c6850', 'd4a890'], 1), (dict(hue=(200, 260), sat=(.3, 1)), ['0c0606', '241410', '442820'], 1)]),
+    'silithid_teal': ('silithid', [(COMB, ['04201c', '0c7468', '30b8a4', 'a0f0e0'], 1), (dict(hue=(200, 260), sat=(.3, 1)), ['040808', '101c1c', '243c38'], 1)]),
+    'silithid_red': ('silithid', [(COMB, ['28060a', '84182c', 'c43848', 'f08c84'], 1), (dict(hue=(200, 260), sat=(.3, 1)), ['0c0406', '240c10', '401820'], 1)]),
+    'wasp_white': ('silithidwasp', [(MINT, ['1c1c20', '74747c', 'b8b8bc', 'f4f4f4'], 1), (COMB, ['28343a', 'a8d0cc', 'ecfcf4'], 1.1)]),
+    'wasp_violet': ('silithidwasp', [(MINT, ['1c0420', '5c1450', '983078', 'd878ac'], 1)]),
+    'wasp_brown': ('silithidwasp', [(MINT, ['1c0e06', '5c3c20', '986c40', 'd0a878'], 1), (COMB, ['0c2c24', '509c80', 'b8ecd0'], 1.1)]),
+    'scorpid_grey': ('scorpid', [(dict(hue=(260, 330), sat=(.12, 1), val=(.7, 1)), ['3c3c3c', '6c7068', 'a8a89c', 'dcd8cc'], .95), (dict(hue=(240, 330), sat=(.12, 1)), ['200806', '902010', 'e04820'], 1.3)]),
+    'scarab_pink': ('scarab', [(dict(hue=(345, 20), sat=(.6, 1)), ['3c0428', '901464', 'd83ca0'], 1), (dict(hue=(150, 230)), ['16161e', '484858', '84849c', 'c4c4d8'], 1.3)]),
+    'grub_feeder': ('grub', [(dict(hue=(25, 60), sat=(.4, 1)), ['1c1010', '5c4440', '907470', 'c8aca0'], .95)]),
     # The old world's raids: Baron Geddon white-hot, Razorgore's orange wings, Broodlord's paler plate, the three black drakes of Blackwing Lair, Onyxia's warders in red plate.
     'geddonn': ('golemling', [(dict(hue=(0, 58), sat=(.55, 1)), ['8c2002', 'd84e06', 'f88010', 'ffb838'], .9), (dict(sat=(0, .55), val=(0, .75)), ['1c0c06', '6c3c14', 'c08838'], 1.1)]),
     'razorgorr': ('talonwing', [(dict(hue=(0, 30), sat=(.7, 1), val=(.3, 1)), ['3c0e08', '96280f', 'c84a1c', 'e07c40'], 1.0), (dict(val=(0, .3)), ['080504', '1e1410', '4c3428'], 2.2)]),

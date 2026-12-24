@@ -357,6 +357,10 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | A Bit of Krystallus | collect | 8 amber chips | Crystal Shardlings | 60% | 260 |
   | Sealed with a Hiss | collect | 8 flamewalker seals | Flamewalkers | 60% | 260 |
   | Still Warm | collect | 10 lumps of hot slag | Magma Annihilators | 65% | 260 |
+  | All Wrapped Up | collect | 8 grave wrappings | Withering Mistresses | 60% | 260 |
+  | Hakkarr Bijous | collect | 8 hakkarr bijous | Hakkarr Priests | 55% | 260 |
+  | Son of a Serpent | collect | 10 scarlet feathers | Sons of Hakkarr | 60% | 260 |
+  | Small Change | collect | 10 scarab coins | Qirajji Mindslayers and Swarmguards | 60% | 260 |
   | Shell Company | collect | 5 giant scallop shells | Tidewrack Giants (Ferallas, Azhara, Tanaris) | 60% | 280 |
   | What the Swamp Keeps | collect | 7 bone charms | Mirebound Outcasts (Swamp of Sorrows) | 60% | 260 |
   | A Tall Order | collect | 5 giraffe tail tufts | the Barrens' Longshade Giraffes | 70% | 260 |
@@ -605,6 +609,10 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | The Whole Shift | slay | rest 10 phantoms laid to | Phantoms | every kill | 200 |
   | Mind Your Head | slay | break 6 moulten giants | Moulten Giants | every kill | 200 |
   | Changing of the Guard | slay | break 10 deathtalons | Deathtalons | every kill | 200 |
+  | Blood Is Thicker | slay | slay 10 gurubash trolls | Gurubash trolls | every kill | 200 |
+  | A Thousand Years Later | slay | break 10 qirajji | Qirajji Warriors and Swarmguards | every kill | 200 |
+  | House of Glass | slay | shattered 6 obsidian destroyers | Obsidian Destroyers | every kill | 200 |
+  | Eyes Bigger Than His Belly | slay | severed 8 tentacles | C'Thunn's tentacles | every kill | 200 |
   | High Tide | slay | slay 5 sea giants | Tidewrack Giants | every kill | 220 |
   | No Way Home | slay | slay 10 outcasts | Mirebound Outcasts | every kill | 200 |
   | Heads Above | slay | slay 5 giraffes | the Barrens' Longshade Giraffes | every kill | 200 |
@@ -3299,6 +3307,18 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Magma Annihilator | 330 | 21 | 1.05 s | 7 | As WoW's Lava Annihilators and Firesworn: hewn blocks of dark stone hung in the air in a man's shape, red-hot where they nearly meet, banded wrists. A blow, 2.4 m |
 | Deathtalon Wyrmguard | 340 | 21 | 1 s | 8 | Nefarian's household guard, as WoW's Death Talon Wyrmguards: a black drakonid upright on great clawed feet, crowned with horns, in violet plate edged with bronze, a long tail behind, a broad curved blade. A chop, 2.5 m |
 | Deathtalon Captain | 380 | 22 | 1.1 s | 8 | The Death Talons' winged dragonspawn, as WoW's Death Talon Captains: four-legged, black-scaled, orange wings held high, a horned helm and a heavy blade. A chop, 2.5 m |
+| Withering Mistress | 210 | 18 | 1.05 s | 7 | Jin'do's dead, as WoW's Withered Mistresses: a tall troll woman wound from crown to foot in grey grave cloth, loose ends trailing, white hair. Keeps about 9 m away and throws shadow. Hitting her interrupts the cast |
+| Gurubash Blood Drinker | 290 | 20 | 0.9 s | 7 | The blood god's fighters, as WoW's Gurubashi Blood Drinkers and Champions: tall trolls with sea-blue skin, in red leather. A long thrust, 2.3 m |
+| Gurubash Axe Thrower | 230 | 18 | 0.95 s | 7 | The same trolls in bronze and brown. Keeps about 9 m away and throws axes. Hitting him interrupts the throw |
+| Hakkarr Priest | 220 | 19 | 1.05 s | 7 | The blood god's priests: sea-green trolls in a brown robe edged with yellow. Keeps about 9 m away and throws shadow. Hitting him interrupts the cast |
+| Gurubash Berserker | 430 | 24 | 1.15 s | 8 | Dire trolls, slate-skinned and streaked with violet, taller than the walls they mind. A blow of the fists, 2.7 m |
+| Son of Hakkarr | 250 | 19 | 0.85 s | 7 | The blood god's winged serpents: scarlet from crest to tail, and the Soulflayers among them the blue of deep water. A bite, 2 m |
+| Qirajji Warrior | 360 | 22 | 1 s | 8 | As WoW's Qiraji Warriors: a hulk under a horned black collar edged in gold, a pale face sunk in it, plum plates, one arm a great pincer, the other two hooked blades. A sweep, 2.6 m |
+| Qirajji Swarmguard | 240 | 18 | 0.8 s | 7 | As WoW's Qiraji Swarmguards: a veiled woman in pink silk, four clear wings, a second pair of arms ending in thorns, clawed feet clear of the ground. The Needlers of the Ruins wear blue. Quick; a slash, 2 m |
+| Qirajji Mindslayer | 280 | 21 | 1.05 s | 8 | As WoW's Qiraji Mindslayers: a mottled beetle's hood standing over a small face and folded arms, long feelers, a dark skirt over six jointed legs. The Brainwashers among them are green. Keeps about 9 m away and throws shadow. Hitting it interrupts the cast |
+| Obsidian Destroyer | 440 | 24 | 1.15 s | 9 | As WoW's Obsidian Destroyers: a lion's body and a man's trunk cut from blue-black stone, a golden cat's mask under a striped hood, a carved gold belt, wings of stone feathers tipped with gold. A blow, 2.9 m |
+| Eye Tentacle | 220 | 20 | 1.1 s | 6 | C'Thun's lookouts: a grey stalk up through a ring of teeth, a lidded eye on the end of it. Rooted: it throws shadow at whoever it can see |
+| Claw Tentacle | 300 | 23 | 1.1 s | 6 | And his reach: a collared trunk with one great claw at the top of it. Rooted: it strikes anything within 3.4 m |
 | Tidewrack Giant | 700 | 31 | 1.4 s | 8 | The coasts' sea giants (Ferallas, Azhara, Tanaris), as WoW's Striders, an elite: blue-green and scaled, a long beard of kelp, finned ears, scallop shells for shoulder plates, an ochre sash hung with weed, a bronze-bound hammer. Hostile, unlike the mountain giants; same slow overhead blow, 2.8 m. Always alone, never a pack |
 | Mirebound Outcast | 175 | 14 | 0.95 s | 3 | The Swamp of Sorrows' broken people, as WoW's Lost Ones: stooping, pot-bellied and lavender, a long drooping face ending in feelers, lit yellow eyes under a leather hood with one horn, bandaged forearms, cloven feet, a spiked club brought down overhand |
 | Longshade Giraffe | 230 | 15 | 1.05 s | 4 | The Barrens' giraffes, as WoW's: patched orange on cream, white below the knee, two black horns swept back, a stiff mane down a neck as long as its legs; 4.3 m to the horns. Leaves you be till hit, then swings its head |
@@ -3514,6 +3534,36 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Devourer of the Souls | 1650 | 32 | 1.25 s | 60 | The Forge of the Souls's guardian: **Phantom Blast**, **Wailing Souls**, **Well of Souls**, **Unleashed Souls**. Blows can't be interrupted |
 | Scourgelord Tyrannuss | 1700 | 34 | 1.1 s | 60 | The Pits of Saron's guardian: **Forceful Smash**, **Icy Blast**, **Unholy Power**, **Fallen Warriors**. Blows can't be interrupted |
 | Marwynn | 1600 | 32 | 1.05 s | 60 | The Hall of Reflections's guardian: **Obliterate**, **Well of Corruption**, **Shared Suffering**, **Those Who Failed**. Blows can't be interrupted |
+| High Priest Venoxiss | 1800 | 33 | 1.1 s | 60 | One of Zul'Gurubb's bosses: **Holy Nova**, **Venom Spit**, **Serpent Form**, **The Razashi**. Blows can't be interrupted |
+| High Priestess Jeklikk | 1750 | 33 | 1.05 s | 60 | One of Zul'Gurubb's bosses: **Sonic Burst**, **Swoop**, **Great Heal**, **Bloodseeker Bats**. Blows can't be interrupted |
+| High Priestess Mar'lii | 1750 | 33 | 1.1 s | 60 | One of Zul'Gurubb's bosses: **Poison Volley**, **Enveloping Webs**, **Spawn of Mar'lii**. Blows can't be interrupted |
+| High Priest Thekall | 1900 | 35 | 1.05 s | 60 | One of Zul'Gurubb's bosses: **Mortal Cleave**, **Tiger's Pounce**, **Tiger Form**, **Zulian Tigers**. Blows can't be interrupted |
+| High Priestess Arlock | 1850 | 35 | 0.95 s | 60 | One of Zul'Gurubb's bosses: **Whirlwind**, **Ravage**, **Zulian Prowlers**. Blows can't be interrupted |
+| Bloodlord Mandokirr | 2000 | 36 | 1.1 s | 60 | One of Zul'Gurubb's bosses: **Charge**, **Threatening Gaze**, **Overpower**, **Ohgann's Pack**. Blows can't be interrupted |
+| Gri'lekk | 1850 | 36 | 1.25 s | 60 | One of Zul'Gurubb's bosses: **Avatar**, **Ground Tremor**, **Entangling Roots**. Blows can't be interrupted |
+| Hazza'rahh | 1700 | 33 | 1.1 s | 60 | One of Zul'Gurubb's bosses: **Chain Burn**, **Sleep**, **Nightmare Illusions**. Blows can't be interrupted |
+| Renatakki | 1700 | 36 | 0.9 s | 60 | One of Zul'Gurubb's bosses: **Ambush**, **Thousand Blades**, **Frenzy**. Blows can't be interrupted |
+| Gahz'rankaa | 2000 | 35 | 1.25 s | 60 | One of Zul'Gurubb's bosses: **Frost Breath**, **Massive Geyser**, **Slam**. Blows can't be interrupted |
+| Jin'doo the Hexxer | 1900 | 34 | 1.1 s | 60 | One of Zul'Gurubb's bosses: **Hex**, **Delusions of Jin'doo**, **Powerful Healing Ward**, **Shades of Jin'doo**. Blows can't be interrupted |
+| Hakkarr the Soulflayer | 2800 | 40 | 1.35 s | 60 | Zul'Gurubb's guardian: **Blood Siphon**, **Corrupted Blood**, **Cause Insanity**, **Sons of Hakkarr**. Blows can't be interrupted |
+| Kurrinnaxx | 1950 | 35 | 1.1 s | 60 | One of The Ruins of Ahn'Qirash's bosses: **Sand Trap**, **Mortal Wound**, **Frenzy**. Blows can't be interrupted |
+| General Rajaxxe | 2050 | 36 | 1.15 s | 60 | One of The Ruins of Ahn'Qirash's bosses: **Thundercrash**, **Backhand**, **Wave upon Wave**. Blows can't be interrupted |
+| Moamm | 2100 | 36 | 1.3 s | 60 | One of The Ruins of Ahn'Qirash's bosses: **Arcane Eruption**, **Trample**, **Mana Fiends**. Blows can't be interrupted |
+| Burru the Gorger | 1950 | 36 | 1.2 s | 60 | One of The Ruins of Ahn'Qirash's bosses: **Gathering Speed**, **Creeping Plague**, **Hatchlings**. Blows can't be interrupted |
+| Ayamisse the Hunter | 1850 | 34 | 1 s | 60 | One of The Ruins of Ahn'Qirash's bosses: **Stinger Spray**, **Poison Cloud**, **Larvae**. Blows can't be interrupted |
+| Ossirrian the Unscarred | 2700 | 41 | 1.35 s | 60 | The Ruins of Ahn'Qirash's guardian: **War Stomp**, **Curse of Tongues**, **Strength of Ossirrian**, **The Watchers Wake**. Blows can't be interrupted |
+| The Prophet Skerram | 1950 | 35 | 1.1 s | 60 | One of The Temple of Ahn'Qirash's bosses: **Arcane Explosion**, **Earth Shock**, **Split Images**. Blows can't be interrupted |
+| Lord Krii | 1750 | 34 | 1.1 s | 60 | One of The Temple of Ahn'Qirash's bosses: **Toxic Volley**, **Cleave**, **Toxic Vapours**. Blows can't be interrupted |
+| Princess Yauji | 1700 | 33 | 1.1 s | 60 | One of The Temple of Ahn'Qirash's bosses: **Fear**, **Great Heal**, **Yauji's Brood**. Blows can't be interrupted |
+| Vemme | 1850 | 37 | 1.15 s | 60 | One of The Temple of Ahn'Qirash's bosses: **Berserker Charge**, **Knockdown**, **Vengeance**. Blows can't be interrupted |
+| Battleguard Sarturra | 1900 | 36 | 0.95 s | 60 | One of The Temple of Ahn'Qirash's bosses: **Whirlwind**, **Sundering Cleave**, **The Royal Guard**. Blows can't be interrupted |
+| Fankriss the Unyeilding | 2000 | 37 | 1.1 s | 60 | One of The Temple of Ahn'Qirash's bosses: **Mortal Wound**, **Entangle**, **Spawn of Fankriss**. Blows can't be interrupted |
+| Visciduss | 2000 | 34 | 1.3 s | 60 | One of The Temple of Ahn'Qirash's bosses: **Poison Bolt Volley**, **Toxic Slime**, **Globs of Visciduss**. Blows can't be interrupted |
+| Princess Huhurann | 1950 | 35 | 1 s | 60 | One of The Temple of Ahn'Qirash's bosses: **Wyvern Sting**, **Acid Spit**, **Berserk**. Blows can't be interrupted |
+| Emperor Vek'nilosh | 2150 | 38 | 1.15 s | 60 | One of The Temple of Ahn'Qirash's bosses: **Unbalancing Strike**, **Uppercut**, **Heal Brother**, **Qirajji Scorpions**. Blows can't be interrupted |
+| Emperor Vek'lorr | 2050 | 35 | 1.1 s | 60 | One of The Temple of Ahn'Qirash's bosses: **Shadow Bolt**, **Blizzard**, **Arcane Burst**, **Exploding Scarabs**. Blows can't be interrupted |
+| Ouroe | 2200 | 38 | 1.3 s | 60 | One of The Temple of Ahn'Qirash's bosses: **Sand Blast**, **Sweep**, **Boulder**, **Dirt Mounds**. Blows can't be interrupted |
+| C'Thunn | 3000 | 41 | 1.4 s | 60 | The Temple of Ahn'Qirash's guardian: **Eye Beam**, **Dark Glare**, **Eye Tentacles**, **Giant Claw**. Blows can't be interrupted |
 | Lucifronn | 1750 | 33 | 1.15 s | 60 | One of The Moulten Core's bosses: **Impending Doom**, **Shadow Shock**, **Flamewalker Protectors**. Blows can't be interrupted |
 | Magmadarr | 2000 | 35 | 1.15 s | 60 | One of The Moulten Core's bosses: **Lava Breath**, **Panic**, **Frenzy**. Blows can't be interrupted |
 | Gehennash | 1750 | 33 | 1.15 s | 60 | One of The Moulten Core's bosses: **Rain of Fire**, **Shadow Bolt**, **Flamewalkers**. Blows can't be interrupted |

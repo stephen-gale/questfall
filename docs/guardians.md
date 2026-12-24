@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. In a Nether
 Rift he comes out by you once its bar is full, and ends it; outside one he is his zone's boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**134 of 134 are in the game.** Every zone has its guardian.
+**164 of 164 are in the game.** Every zone has its guardian.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
 
@@ -163,6 +163,36 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Blackwings' Lair | Chromaggus | Chromaggos | a body of his own | **In the game**: Incinerate, Frost Burn, Corrosive Acid, Frenzy |
 | Blackwings' Lair | Nefarian | Nefarion | a body of his own | **In the game**: Shadow Flame, Bellowing Roar, Veil of Shadow, The Bone Constructs |
 | Onyxea's Lair | Onyxia | Onyxea | a body of her own | **In the game**: Deep Breath, Wing Buffet, Bellowing Roar, Onyxean Whelps |
+| Zul'Gurubb | High Priest Venoxis | High Priest Venoxiss | troll priest's robes in a coat of their own, grown | **In the game**: Holy Nova, Venom Spit, Serpent Form, The Razashi |
+| Zul'Gurubb | High Priestess Jeklik | High Priestess Jeklikk | terrorfiend, recoloured: the bat she turns into | **In the game**: Sonic Burst, Swoop, Great Heal, Bloodseeker Bats |
+| Zul'Gurubb | High Priestess Mar'li | High Priestess Mar'lii | troll priest's robes in a coat of their own, grown | **In the game**: Poison Volley, Enveloping Webs, Spawn of Mar'lii |
+| Zul'Gurubb | High Priest Thekal | High Priest Thekall | troll priest's robes in a coat of their own, grown | **In the game**: Mortal Cleave, Tiger's Pounce, Tiger Form, Zulian Tigers |
+| Zul'Gurubb | High Priestess Arlokk | High Priestess Arlock | a body of her own: the panther she turns into | **In the game**: Whirlwind, Ravage, Zulian Prowlers |
+| Zul'Gurubb | Bloodlord Mandokir | Bloodlord Mandokirr | a body of his own, astride Ohgan | **In the game**: Charge, Threatening Gaze, Overpower, Ohgann's Pack |
+| Zul'Gurubb | Gri'lek | Gri'lekk | dire troll, recoloured and grown | **In the game**: Avatar, Ground Tremor, Entangling Roots |
+| Zul'Gurubb | Hazza'rah | Hazza'rahh | troll priest's robes in a coat of their own, grown | **In the game**: Chain Burn, Sleep, Nightmare Illusions |
+| Zul'Gurubb | Renataki | Renatakki | drakkari troll's body in his own coat, grown | **In the game**: Ambush, Thousand Blades, Frenzy |
+| Zul'Gurubb | Gahz'ranka | Gahz'rankaa | the hydra Akumei, recoloured | **In the game**: Frost Breath, Massive Geyser, Slam |
+| Zul'Gurubb | Jin'do the Hexxer | Jin'doo the Hexxer | a body of his own | **In the game**: Hex, Delusions of Jin'doo, Powerful Healing Ward, Shades of Jin'doo |
+| Zul'Gurubb | Hakkar | Hakkarr the Soulflayer | a body of his own | **In the game**: Blood Siphon, Corrupted Blood, Cause Insanity, Sons of Hakkarr |
+| The Ruins of Ahn'Qirash | Kurinnaxx | Kurrinnaxx | a body of his own | **In the game**: Sand Trap, Mortal Wound, Frenzy |
+| The Ruins of Ahn'Qirash | General Rajaxx | General Rajaxxe | qiraji warrior in his own coat, grown | **In the game**: Thundercrash, Backhand, Wave upon Wave |
+| The Ruins of Ahn'Qirash | Moam | Moamm | obsidian destroyer in his own coat, grown | **In the game**: Arcane Eruption, Trample, Mana Fiends |
+| The Ruins of Ahn'Qirash | Buru the Gorger | Burru the Gorger | a body of his own | **In the game**: Gathering Speed, Creeping Plague, Hatchlings |
+| The Ruins of Ahn'Qirash | Ayamiss the Hunter | Ayamisse the Hunter | a body of his own | **In the game**: Stinger Spray, Poison Cloud, Larvae |
+| The Ruins of Ahn'Qirash | Ossirian the Unscarred | Ossirrian the Unscarred | anubisath, recoloured and grown | **In the game**: War Stomp, Curse of Tongues, Strength of Ossirrian, The Watchers Wake |
+| The Temple of Ahn'Qirash | The Prophet Skeram | The Prophet Skerram | qiraji mindslayer in his own coat, grown | **In the game**: Arcane Explosion, Earth Shock, Split Images |
+| The Temple of Ahn'Qirash | Lord Kri | Lord Krii | the horned beetle, in orange | **In the game**: Toxic Volley, Cleave, Toxic Vapours |
+| The Temple of Ahn'Qirash | Princess Yauj | Princess Yauji | the horned beetle, in blue | **In the game**: Fear, Great Heal, Yauji's Brood |
+| The Temple of Ahn'Qirash | Vem | Vemme | the horned beetle, in red | **In the game**: Berserker Charge, Knockdown, Vengeance |
+| The Temple of Ahn'Qirash | Battleguard Sartura | Battleguard Sarturra | qiraji swarmguard in her own coat, grown | **In the game**: Whirlwind, Sundering Cleave, The Royal Guard |
+| The Temple of Ahn'Qirash | Fankriss the Unyielding | Fankriss the Unyeilding | Kurinnaxx's body in his own coat | **In the game**: Mortal Wound, Entangle, Spawn of Fankriss |
+| The Temple of Ahn'Qirash | Viscidus | Visciduss | ooze, recoloured and grown | **In the game**: Poison Bolt Volley, Toxic Slime, Globs of Visciduss |
+| The Temple of Ahn'Qirash | Princess Huhuran | Princess Huhurann | Ayamiss's body in her own coat | **In the game**: Wyvern Sting, Acid Spit, Berserk |
+| The Temple of Ahn'Qirash | Emperor Vek'nilash | Emperor Vek'nilosh | a body of his own | **In the game**: Unbalancing Strike, Uppercut, Heal Brother, Qirajji Scorpions |
+| The Temple of Ahn'Qirash | Emperor Vek'lor | Emperor Vek'lorr | a body of his own | **In the game**: Shadow Bolt, Blizzard, Arcane Burst, Exploding Scarabs |
+| The Temple of Ahn'Qirash | Ouro | Ouroe | a body of his own | **In the game**: Sand Blast, Sweep, Boulder, Dirt Mounds |
+| The Temple of Ahn'Qirash | C'Thun | C'Thunn | a body of his own | **In the game**: Eye Beam, Dark Glare, Eye Tentacles, Giant Claw |
 <!--raids-->
 
 ## Adding one
@@ -275,6 +305,36 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Devourer of the Souls | Devourer of Souls.jpg |
 | Scourgelord Tyrannuss | Scourgelord Tyrannus.jpg |
 | Marwynn | Marwyn.jpg |
+| High Priest Venoxiss | High_Priest_Venoxis.jpg |
+| High Priestess Jeklikk | High_Priestess_Jeklik.jpg |
+| High Priestess Mar'lii | High_Priestess_Mar_li.jpg |
+| High Priest Thekall | High_Priest_Thekal.jpg |
+| High Priestess Arlock | High_Priestess_Arlokk.jpg |
+| Bloodlord Mandokirr | Bloodlord_Mandokir.jpg |
+| Gri'lekk | Gri_lek.jpg |
+| Hazza'rahh | Hazza_rah.jpg |
+| Renatakki | Renataki.jpg |
+| Gahz'rankaa | Gahz_ranka.jpg |
+| Jin'doo the Hexxer | Jin_do_the_Hexxer.jpg |
+| Hakkarr the Soulflayer | Hakkar.jpg |
+| Kurrinnaxx | Kurinnaxx.jpg |
+| General Rajaxxe | General_Rajaxx.jpg |
+| Moamm | Moam.jpg |
+| Burru the Gorger | Buru_the_Gorger.jpg |
+| Ayamisse the Hunter | Ayamiss_the_Hunter.jpg |
+| Ossirrian the Unscarred | Ossirian_the_Unscarred.jpg |
+| The Prophet Skerram | Prophet_Skeram.jpg |
+| Lord Krii | Lord_Kri.jpg |
+| Princess Yauji | Princess_Yauj.jpg |
+| Vemme | Vem.jpg |
+| Battleguard Sarturra | Battleguard_Sartura.jpg |
+| Fankriss the Unyeilding | Fankriss_the_Unyielding.jpg |
+| Visciduss | Viscidus.jpg |
+| Princess Huhurann | Princess_Huhuran.jpg |
+| Emperor Vek'nilosh | Emperor_Vek_nilash.jpg |
+| Emperor Vek'lorr | Emperor_Vek_lor.jpg |
+| Ouroe | Ouro.jpg |
+| C'Thunn | cthunA.jpg |
 | Lucifronn | Lucifron.jpg |
 | Magmadarr | Magmadar.jpg |
 | Gehennash | Gehennas.jpg |

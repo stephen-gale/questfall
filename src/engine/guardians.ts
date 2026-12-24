@@ -31,7 +31,8 @@ export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fo
   | 'felreaver' | 'boglash' | 'terokk' | 'durn' | 'grulloc' | 'dimensius' | 'doomwalker' // (Outland's)
   | 'vazruden' | 'kelidan' | 'kargath' | 'quagmirran' | 'blackstalker' | 'kalithresh' | 'shaffar' | 'maladaar' | 'ikiss' | 'murmur' | 'epochhunter' | 'aeonus' | 'pathaleon' | 'warpsplinter' | 'skyriss' | 'kaelthas' // (Outland's dungeons')
   | 'ingvar' | 'ymiron' | 'keristrasza' | 'eregos' | 'anubarak' | 'volazj' | 'tharonja' | 'cyanigosa' | 'galdarah' | 'sjonnir' | 'loken' | 'malganis' | 'trialknight' | 'devourer' | 'tyrannus' | 'marwyn' // (Northrend's dungeons')
-  | 'lucifronn' | 'magmadarr' | 'gehennash' | 'gharr' | 'geddonn' | 'shazrah' | 'sulfuronn' | 'golemmag' | 'executis' | 'ragnarros' | 'razorgorr' | 'vaelastrass' | 'lashlayar' | 'firemawe' | 'ebonrocc' | 'flamegorr' | 'chromaggos' | 'nefarion' | 'onyxea'; // (the raids of the old world, each raid's bosses in their order, its last the last)
+  | 'lucifronn' | 'magmadarr' | 'gehennash' | 'gharr' | 'geddonn' | 'shazrah' | 'sulfuronn' | 'golemmag' | 'executis' | 'ragnarros' | 'razorgorr' | 'vaelastrass' | 'lashlayar' | 'firemawe' | 'ebonrocc' | 'flamegorr' | 'chromaggos' | 'nefarion' | 'onyxea'
+  | 'venoxis' | 'jeklikk' | 'marlii' | 'thekall' | 'arlokk' | 'mandokirr' | 'grilek' | 'hazzarah' | 'renatakki' | 'gahzranka' | 'jindoo' | 'hakkarr' | 'kurinnax' | 'rajax' | 'moamm' | 'buruu' | 'ayamis' | 'ossiriann' | 'skeramm' | 'kryy' | 'yaujj' | 'vemm' | 'sarturra' | 'fankris' | 'viscidius' | 'huhurann' | 'veknilosh' | 'veklorr' | 'ourro' | 'cthunn'; // (the raids of the old world, each raid's bosses in their order, its last the last)
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -784,6 +785,167 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Wing Buffet', look: 'earth', every: 10, time: 1.5, radius: 6, hit: 1.2 },
     { kind: 'nova', name: 'Bellowing Roar', look: 'blood', every: 17, time: 1.8, radius: 7.5, hit: 1.2 },
     { kind: 'call', name: 'Onyxean Whelps', look: 'fire', at: [0.65, 0.4], type: 'blackwhelp', n: 6 }] },
+  // Zul'Gurub's High Priest Venoxis.
+  venoxis: { zone: 'zulgurub', room: true, name: 'High Priest Venoxiss', base: 'drakkarioracle', escort: 'serpent', def: { hp: 1800, damage: 33, radius: 0.9, reach: 2.7, windup: 1.1, speed: 3.2, ranged: { shot: 'waterbolt', speed: 10, range: 5 } }, moves: [
+    { kind: 'nova', name: 'Holy Nova', look: 'venom', every: 11, time: 1.6, radius: 5.5, hit: 1.2 },
+    { kind: 'bolt', name: 'Venom Spit', look: 'venom', every: 8, time: 1.6, hit: 1.3, shot: 'waterbolt', speed: 12 },
+    { kind: 'enrage', name: 'Serpent Form', look: 'venom', below: 0.5, hit: 1.35 },
+    { kind: 'call', name: 'The Razashi', look: 'venom', at: [0.7], type: 'serpent', n: 3 }] },
+  // Zul'Gurub's High Priestess Jeklik.
+  jeklikk: { zone: 'zulgurub', room: true, name: 'High Priestess Jeklikk', base: 'terrorfiend', escort: 'bat', def: { hp: 1750, damage: 33, radius: 1, reach: 2.8, windup: 1.05, speed: 3.7 }, moves: [
+    { kind: 'nova', name: 'Sonic Burst', look: 'storm', every: 10, time: 1.5, radius: 6, hit: 1.2 },
+    { kind: 'charge', name: 'Swoop', look: 'blood', every: 12, time: 0.9, from: 5, hit: 1.3 },
+    { kind: 'heal', name: 'Great Heal', look: 'blood', every: 60, time: 3, below: 0.4, share: 0.12 },
+    { kind: 'call', name: 'Bloodseeker Bats', look: 'blood', at: [0.75, 0.5, 0.25], type: 'bat', n: 4 }] },
+  // Zul'Gurub's High Priestess Mar'li.
+  marlii: { zone: 'zulgurub', room: true, name: 'High Priestess Mar\'lii', base: 'drakkarioracle', escort: 'spiderlurker', def: { hp: 1750, damage: 33, radius: 0.9, reach: 2.7, windup: 1.1, speed: 3.2, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
+    { kind: 'bolt', name: 'Poison Volley', look: 'venom', every: 8, time: 1.6, hit: 1.3, shot: 'waterbolt', speed: 12 },
+    { kind: 'nova', name: 'Enveloping Webs', look: 'frost', every: 13, time: 1.8, radius: 6, hit: 1.1 },
+    { kind: 'call', name: 'Spawn of Mar\'lii', look: 'venom', at: [0.8, 0.55, 0.3], type: 'spiderlurker', n: 3 }] },
+  // Zul'Gurub's High Priest Thekal.
+  thekall: { zone: 'zulgurub', room: true, name: 'High Priest Thekall', base: 'drakkarioracle', escort: 'tiger', def: { hp: 1900, damage: 35, radius: 0.9, reach: 2.8, windup: 1.05, speed: 3.6 }, moves: [
+    { kind: 'nova', name: 'Mortal Cleave', look: 'blood', every: 9, time: 1.3, radius: 4.6, hit: 1.5 },
+    { kind: 'charge', name: 'Tiger\'s Pounce', look: 'earth', every: 12, time: 0.9, from: 5, hit: 1.4 },
+    { kind: 'enrage', name: 'Tiger Form', look: 'blood', below: 0.45, hit: 1.4 },
+    { kind: 'call', name: 'Zulian Tigers', look: 'earth', at: [0.6, 0.3], type: 'tiger', n: 2 }] },
+  // Zul'Gurub's High Priestess Arlokk.
+  arlokk: { zone: 'zulgurub', room: true, name: 'High Priestess Arlock', base: 'gurubashi', escort: 'panther', def: { hp: 1850, damage: 35, radius: 0.85, reach: 2.6, windup: 0.95, speed: 4 }, moves: [
+    { kind: 'nova', name: 'Whirlwind', look: 'blood', every: 10, time: 1.4, radius: 5, hit: 1.4 },
+    { kind: 'charge', name: 'Ravage', look: 'blood', every: 11, time: 0.8, from: 4, hit: 1.4 },
+    { kind: 'call', name: 'Zulian Prowlers', look: 'storm', at: [0.8, 0.6, 0.4, 0.2], type: 'panther', n: 2 }] },
+  // Zul'Gurub's Bloodlord Mandokir.
+  mandokirr: { zone: 'zulgurub', room: true, name: 'Bloodlord Mandokirr', base: 'raptor', escort: 'raptor', def: { hp: 2000, damage: 36, radius: 1.3, reach: 3.2, windup: 1.1, speed: 3.8 }, moves: [
+    { kind: 'charge', name: 'Charge', look: 'earth', every: 11, time: 0.9, from: 5, hit: 1.4 },
+    { kind: 'nova', name: 'Threatening Gaze', look: 'blood', every: 15, time: 2.2, radius: 6.5, hit: 1.6 },
+    { kind: 'nova', name: 'Overpower', look: 'blood', every: 9, time: 1.3, radius: 4.6, hit: 1.4 },
+    { kind: 'call', name: 'Ohgann\'s Pack', look: 'blood', at: [0.6], type: 'raptor', n: 3 }] },
+  // Zul'Gurub's Gri'lek, of the Edge of Madness.
+  grilek: { zone: 'zulgurub', room: true, name: 'Gri\'lekk', base: 'gurubashberserker', escort: 'gurubashberserker', def: { hp: 1850, damage: 36, radius: 1.1, reach: 3, windup: 1.25, speed: 2.9 }, moves: [
+    { kind: 'enrage', name: 'Avatar', look: 'earth', below: 0.6, hit: 1.5 },
+    { kind: 'nova', name: 'Ground Tremor', look: 'earth', every: 11, time: 2, radius: 6, hit: 1.4 },
+    { kind: 'nova', name: 'Entangling Roots', look: 'venom', every: 15, time: 1.6, radius: 5, hit: 1 }] },
+  // Zul'Gurub's Hazza'rah, of the Edge of Madness.
+  hazzarah: { zone: 'zulgurub', room: true, name: 'Hazza\'rahh', base: 'drakkarioracle', escort: 'apparition', def: { hp: 1700, damage: 33, radius: 0.9, reach: 2.7, windup: 1.1, speed: 3.1, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
+    { kind: 'nova', name: 'Chain Burn', look: 'storm', every: 10, time: 1.7, radius: 6, hit: 1.3 },
+    { kind: 'nova', name: 'Sleep', look: 'storm', every: 16, time: 1.6, radius: 5, hit: 0.9 },
+    { kind: 'call', name: 'Nightmare Illusions', look: 'storm', at: [0.75, 0.45, 0.2], type: 'apparition', n: 3 }] },
+  // Zul'Gurub's Renataki, of the Edge of Madness.
+  renatakki: { zone: 'zulgurub', room: true, name: 'Renatakki', base: 'gurubashi', escort: 'gurubashi', def: { hp: 1700, damage: 36, radius: 0.8, reach: 2.6, windup: 0.9, speed: 4 }, moves: [
+    { kind: 'charge', name: 'Ambush', look: 'blood', every: 10, time: 0.7, from: 4, hit: 1.6 },
+    { kind: 'nova', name: 'Thousand Blades', look: 'earth', every: 11, time: 1.5, radius: 6.5, hit: 1.2 },
+    { kind: 'enrage', name: 'Frenzy', look: 'blood', below: 0.4, hit: 1.35 }] },
+  // Zul'Gurub's Gahz'ranka.
+  gahzranka: { zone: 'zulgurub', room: true, name: 'Gahz\'rankaa', base: 'hydra', escort: 'crocolisk', def: { hp: 2000, damage: 35, radius: 1.5, reach: 3.5, windup: 1.25, speed: 2.9 }, moves: [
+    { kind: 'bolt', name: 'Frost Breath', look: 'frost', every: 8, time: 1.8, hit: 1.4, shot: 'waterbolt', speed: 11 },
+    { kind: 'nova', name: 'Massive Geyser', look: 'frost', every: 13, time: 2.2, radius: 6.5, hit: 1.5 },
+    { kind: 'nova', name: 'Slam', look: 'earth', every: 10, time: 1.5, radius: 5.5, hit: 1.3 }] },
+  // Zul'Gurub's Jin'do the Hexxer.
+  jindoo: { zone: 'zulgurub', room: true, name: 'Jin\'doo the Hexxer', base: 'hakkaripriest', escort: 'witheredmistress', def: { hp: 1900, damage: 34, radius: 0.9, reach: 2.7, windup: 1.1, speed: 3.1, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
+    { kind: 'bolt', name: 'Hex', look: 'storm', every: 8, time: 1.6, hit: 1.4, shot: 'shadow', speed: 12 },
+    { kind: 'nova', name: 'Delusions of Jin\'doo', look: 'storm', every: 13, time: 1.9, radius: 6.5, hit: 1.2 },
+    { kind: 'heal', name: 'Powerful Healing Ward', look: 'venom', every: 40, time: 2.6, below: 0.6, share: 0.08 },
+    { kind: 'call', name: 'Shades of Jin\'doo', look: 'storm', at: [0.7, 0.4], type: 'apparition', n: 3 }] },
+  // Zul'Gurub's Hakkar.
+  hakkarr: { zone: 'zulgurub', name: 'Hakkarr the Soulflayer', base: 'gurubashi', escort: 'sonofhakkar', def: { hp: 2800, damage: 40, radius: 1.7, reach: 4.2, windup: 1.35, speed: 2.8 }, moves: [
+    { kind: 'heal', name: 'Blood Siphon', look: 'blood', every: 34, time: 3, below: 0.8, share: 0.06 },
+    { kind: 'nova', name: 'Corrupted Blood', look: 'blood', every: 9, time: 1.6, radius: 6, hit: 1.4 },
+    { kind: 'bolt', name: 'Cause Insanity', look: 'storm', every: 8, time: 1.7, hit: 1.4, shot: 'shadow', speed: 13 },
+    { kind: 'call', name: 'Sons of Hakkarr', look: 'blood', at: [0.66, 0.33], type: 'sonofhakkar', n: 3 }] },
+  // The Ruins of Ahn'Qiraj's Kurinnaxx.
+  kurinnax: { zone: 'ahnruins', room: true, name: 'Kurrinnaxx', base: 'ravager', escort: 'scarab', def: { hp: 1950, damage: 35, radius: 1.5, reach: 3.3, windup: 1.1, speed: 3.4 }, moves: [
+    { kind: 'nova', name: 'Sand Trap', look: 'earth', every: 11, time: 1.8, radius: 5.5, hit: 1.5 },
+    { kind: 'nova', name: 'Mortal Wound', look: 'blood', every: 9, time: 1.2, radius: 4.4, hit: 1.4 },
+    { kind: 'enrage', name: 'Frenzy', look: 'blood', below: 0.3, hit: 1.4 }] },
+  // The Ruins of Ahn'Qiraj's General Rajaxx.
+  rajax: { zone: 'ahnruins', room: true, name: 'General Rajaxxe', base: 'qirajiwarrior', escort: 'qirajiwarrior', def: { hp: 2050, damage: 36, radius: 1.2, reach: 3.2, windup: 1.15, speed: 3.2 }, moves: [
+    { kind: 'nova', name: 'Thundercrash', look: 'storm', every: 13, time: 2.2, radius: 7, hit: 1.6 },
+    { kind: 'nova', name: 'Backhand', look: 'earth', every: 9, time: 1.3, radius: 4.6, hit: 1.3 },
+    { kind: 'call', name: 'Wave upon Wave', look: 'earth', at: [0.85, 0.65, 0.45, 0.25], type: 'swarmguard', n: 2 }] },
+  // The Ruins of Ahn'Qiraj's Moam.
+  moamm: { zone: 'ahnruins', room: true, name: 'Moamm', base: 'obsidian', escort: 'obsidian', def: { hp: 2100, damage: 36, radius: 1.6, reach: 3.7, windup: 1.3, speed: 2.9 }, moves: [
+    { kind: 'nova', name: 'Arcane Eruption', look: 'storm', every: 16, time: 2.8, radius: 8, hit: 1.7 },
+    { kind: 'nova', name: 'Trample', look: 'earth', every: 9, time: 1.4, radius: 5, hit: 1.2 },
+    { kind: 'call', name: 'Mana Fiends', look: 'storm', at: [0.6, 0.3], type: 'arcaneelemental', n: 3 }] },
+  // The Ruins of Ahn'Qiraj's Buru the Gorger.
+  buruu: { zone: 'ahnruins', room: true, name: 'Burru the Gorger', base: 'ravager', escort: 'silithid', def: { hp: 1950, damage: 36, radius: 1.5, reach: 3.3, windup: 1.2, speed: 3.3 }, moves: [
+    { kind: 'charge', name: 'Gathering Speed', look: 'earth', every: 11, time: 1, from: 5, hit: 1.5 },
+    { kind: 'nova', name: 'Creeping Plague', look: 'venom', every: 13, time: 1.8, radius: 6, hit: 1.2 },
+    { kind: 'call', name: 'Hatchlings', look: 'venom', at: [0.75, 0.5, 0.25], type: 'silithid', n: 3 }] },
+  // The Ruins of Ahn'Qiraj's Ayamiss the Hunter.
+  ayamis: { zone: 'ahnruins', room: true, name: 'Ayamisse the Hunter', base: 'moth', escort: 'silithidwasp', def: { hp: 1850, damage: 34, radius: 1.2, reach: 3.1, windup: 1, speed: 3.8, ranged: { shot: 'waterbolt', speed: 11, range: 6 } }, moves: [
+    { kind: 'bolt', name: 'Stinger Spray', look: 'venom', every: 8, time: 1.5, hit: 1.4, shot: 'waterbolt', speed: 14 },
+    { kind: 'nova', name: 'Poison Cloud', look: 'venom', every: 13, time: 1.8, radius: 6, hit: 1.2 },
+    { kind: 'call', name: 'Larvae', look: 'venom', at: [0.7, 0.4], type: 'grub', n: 4 }] },
+  // The Ruins of Ahn'Qiraj's Ossirian the Unscarred.
+  ossiriann: { zone: 'ahnruins', name: 'Ossirrian the Unscarred', base: 'anubisath', escort: 'anubisath', def: { hp: 2700, damage: 41, radius: 1.6, reach: 4, windup: 1.35, speed: 3 }, moves: [
+    { kind: 'nova', name: 'War Stomp', look: 'earth', every: 11, time: 1.8, radius: 6.5, hit: 1.4 },
+    { kind: 'nova', name: 'Curse of Tongues', look: 'storm', every: 16, time: 1.8, radius: 6, hit: 1 },
+    { kind: 'enrage', name: 'Strength of Ossirrian', look: 'earth', below: 0.7, hit: 1.4 },
+    { kind: 'call', name: 'The Watchers Wake', look: 'earth', at: [0.5], type: 'anubisath', n: 1 }] },
+  // The Temple of Ahn'Qiraj's Prophet Skeram.
+  skeramm: { zone: 'ahntemple', room: true, name: 'The Prophet Skerram', base: 'mindslayer', escort: 'mindslayer', def: { hp: 1950, damage: 35, radius: 1.1, reach: 3, windup: 1.1, speed: 3.2, ranged: { shot: 'lightning', speed: 11, range: 6 } }, moves: [
+    { kind: 'nova', name: 'Arcane Explosion', look: 'storm', every: 8, time: 1.4, radius: 5.5, hit: 1.3 },
+    { kind: 'bolt', name: 'Earth Shock', look: 'earth', every: 9, time: 1.5, hit: 1.3, shot: 'lightning', speed: 13 },
+    { kind: 'call', name: 'Split Images', look: 'storm', at: [0.75, 0.5, 0.25], type: 'mindslayer', n: 2 }] },
+  // The Temple of Ahn'Qiraj's Lord Kri.
+  kryy: { zone: 'ahntemple', room: true, name: 'Lord Krii', base: 'ravager', escort: 'silithid', def: { hp: 1750, damage: 34, radius: 1.5, reach: 3.2, windup: 1.1, speed: 3.3 }, moves: [
+    { kind: 'nova', name: 'Toxic Volley', look: 'venom', every: 9, time: 1.6, radius: 6.5, hit: 1.2 },
+    { kind: 'nova', name: 'Cleave', look: 'blood', every: 8, time: 1.2, radius: 4.6, hit: 1.4 },
+    { kind: 'nova', name: 'Toxic Vapours', look: 'venom', every: 15, time: 2, radius: 5.5, hit: 1.4 }] },
+  // The Temple of Ahn'Qiraj's Princess Yauj.
+  yaujj: { zone: 'ahntemple', room: true, name: 'Princess Yauji', base: 'ravager', escort: 'scarab', def: { hp: 1700, damage: 33, radius: 1.5, reach: 3.2, windup: 1.1, speed: 3.4 }, moves: [
+    { kind: 'nova', name: 'Fear', look: 'storm', every: 14, time: 1.6, radius: 7, hit: 1 },
+    { kind: 'heal', name: 'Great Heal', look: 'venom', every: 40, time: 2.8, below: 0.6, share: 0.1 },
+    { kind: 'call', name: 'Yauji\'s Brood', look: 'venom', at: [0.4, 0.15], type: 'scarab', n: 5 }] },
+  // The Temple of Ahn'Qiraj's Vem.
+  vemm: { zone: 'ahntemple', room: true, name: 'Vemme', base: 'ravager', escort: 'silithid', def: { hp: 1850, damage: 37, radius: 1.5, reach: 3.2, windup: 1.15, speed: 3.5 }, moves: [
+    { kind: 'charge', name: 'Berserker Charge', look: 'earth', every: 9, time: 0.9, from: 4, hit: 1.5 },
+    { kind: 'nova', name: 'Knockdown', look: 'earth', every: 10, time: 1.4, radius: 5, hit: 1.3 },
+    { kind: 'enrage', name: 'Vengeance', look: 'blood', below: 0.3, hit: 1.4 }] },
+  // The Temple of Ahn'Qiraj's Battleguard Sartura.
+  sarturra: { zone: 'ahntemple', room: true, name: 'Battleguard Sarturra', base: 'swarmguard', escort: 'swarmguard', def: { hp: 1900, damage: 36, radius: 0.9, reach: 2.8, windup: 0.95, speed: 4 }, moves: [
+    { kind: 'nova', name: 'Whirlwind', look: 'blood', every: 8, time: 1.3, radius: 6, hit: 1.5 },
+    { kind: 'nova', name: 'Sundering Cleave', look: 'earth', every: 11, time: 1.2, radius: 4.6, hit: 1.2 },
+    { kind: 'call', name: 'The Royal Guard', look: 'blood', at: [0.8, 0.45], type: 'swarmguard', n: 3 }] },
+  // The Temple of Ahn'Qiraj's Fankriss the Unyielding.
+  fankris: { zone: 'ahntemple', room: true, name: 'Fankriss the Unyeilding', base: 'ravager', escort: 'silithid', def: { hp: 2000, damage: 37, radius: 1.5, reach: 3.4, windup: 1.1, speed: 3.3 }, moves: [
+    { kind: 'nova', name: 'Mortal Wound', look: 'blood', every: 8, time: 1.2, radius: 4.8, hit: 1.5 },
+    { kind: 'nova', name: 'Entangle', look: 'earth', every: 14, time: 1.7, radius: 6, hit: 1 },
+    { kind: 'call', name: 'Spawn of Fankriss', look: 'earth', at: [0.8, 0.6, 0.4, 0.2], type: 'jormungar', n: 1 }] },
+  // The Temple of Ahn'Qiraj's Viscidus.
+  viscidius: { zone: 'ahntemple', room: true, name: 'Visciduss', base: 'ooze', escort: 'ooze', def: { hp: 2000, damage: 34, radius: 1.5, reach: 3.2, windup: 1.3, speed: 2.4 }, moves: [
+    { kind: 'bolt', name: 'Poison Bolt Volley', look: 'venom', every: 7, time: 1.5, hit: 1.2, shot: 'waterbolt', speed: 12 },
+    { kind: 'nova', name: 'Toxic Slime', look: 'venom', every: 12, time: 2, radius: 6, hit: 1.4 },
+    { kind: 'call', name: 'Globs of Visciduss', look: 'venom', at: [0.7, 0.4, 0.15], type: 'ooze', n: 3 }] },
+  // The Temple of Ahn'Qiraj's Princess Huhuran.
+  huhurann: { zone: 'ahntemple', room: true, name: 'Princess Huhurann', base: 'moth', escort: 'silithidwasp', def: { hp: 1950, damage: 35, radius: 1.2, reach: 3.2, windup: 1, speed: 3.8, ranged: { shot: 'waterbolt', speed: 11, range: 6 } }, moves: [
+    { kind: 'bolt', name: 'Wyvern Sting', look: 'venom', every: 9, time: 1.5, hit: 1.3, shot: 'waterbolt', speed: 14 },
+    { kind: 'nova', name: 'Acid Spit', look: 'venom', every: 12, time: 1.6, radius: 5.5, hit: 1.3 },
+    { kind: 'enrage', name: 'Berserk', look: 'blood', below: 0.3, hit: 1.5 }] },
+  // The Temple of Ahn'Qiraj's Emperor Vek'nilash.
+  veknilosh: { zone: 'ahntemple', room: true, name: 'Emperor Vek\'nilosh', base: 'qirajiwarrior', escort: 'scorpid', def: { hp: 2150, damage: 38, radius: 1.2, reach: 3.6, windup: 1.15, speed: 3.4 }, moves: [
+    { kind: 'nova', name: 'Unbalancing Strike', look: 'earth', every: 9, time: 1.3, radius: 5, hit: 1.6 },
+    { kind: 'nova', name: 'Uppercut', look: 'earth', every: 13, time: 1.4, radius: 4.6, hit: 1.4 },
+    { kind: 'heal', name: 'Heal Brother', look: 'fire', every: 40, time: 2.6, below: 0.6, share: 0.08 },
+    { kind: 'call', name: 'Qirajji Scorpions', look: 'venom', at: [0.6, 0.3], type: 'scorpid', n: 3 }] },
+  // The Temple of Ahn'Qiraj's Emperor Vek'lor.
+  veklorr: { zone: 'ahntemple', room: true, name: 'Emperor Vek\'lorr', base: 'qirajiwarrior', escort: 'scarab', def: { hp: 2050, damage: 35, radius: 1.2, reach: 3.2, windup: 1.1, speed: 3.2, ranged: { shot: 'shadow', speed: 11, range: 7 } }, moves: [
+    { kind: 'bolt', name: 'Shadow Bolt', look: 'storm', every: 7, time: 1.6, hit: 1.5, shot: 'shadow', speed: 12 },
+    { kind: 'nova', name: 'Blizzard', look: 'frost', every: 12, time: 2.2, radius: 6.5, hit: 1.3 },
+    { kind: 'nova', name: 'Arcane Burst', look: 'storm', every: 10, time: 1.3, radius: 5, hit: 1.3 },
+    { kind: 'call', name: 'Exploding Scarabs', look: 'fire', at: [0.6, 0.3], type: 'scarab', n: 4 }] },
+  // The Temple of Ahn'Qiraj's Ouro.
+  ourro: { zone: 'ahntemple', room: true, name: 'Ouroe', base: 'clawtentacle', escort: 'scarab', def: { hp: 2200, damage: 38, radius: 1.6, reach: 4, windup: 1.3, speed: 0 }, moves: [
+    { kind: 'nova', name: 'Sand Blast', look: 'earth', every: 9, time: 1.8, radius: 6.5, hit: 1.5 },
+    { kind: 'nova', name: 'Sweep', look: 'earth', every: 12, time: 1.4, radius: 5.5, hit: 1.3 },
+    { kind: 'bolt', name: 'Boulder', look: 'earth', every: 8, time: 1.6, hit: 1.4, shot: 'rock', speed: 13 },
+    { kind: 'call', name: 'Dirt Mounds', look: 'earth', at: [0.6, 0.2], type: 'scarab', n: 5 }] },
+  // The Temple of Ahn'Qiraj's C'Thun.
+  cthunn: { zone: 'ahntemple', name: 'C\'Thunn', base: 'eyetentacle', escort: 'eyetentacle', def: { hp: 3000, damage: 41, radius: 2.4, reach: 5, windup: 1.4, speed: 0, ranged: { shot: 'shadow', speed: 12, range: 10 } }, moves: [
+    { kind: 'bolt', name: 'Eye Beam', look: 'venom', every: 6, time: 1.6, hit: 1.5, shot: 'shadow', speed: 14 },
+    { kind: 'nova', name: 'Dark Glare', look: 'blood', every: 15, time: 3, radius: 9, hit: 1.9 },
+    { kind: 'call', name: 'Eye Tentacles', look: 'storm', at: [0.8, 0.5, 0.2], type: 'eyetentacle', n: 3 },
+    { kind: 'nova', name: 'Giant Claw', look: 'storm', every: 11, time: 1.5, radius: 6, hit: 1.4 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help

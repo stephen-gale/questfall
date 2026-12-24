@@ -46,6 +46,15 @@ export const FAR_LOOK: Partial<Record<ZoneKind, FarLook>> = {
   // Onyxia's Lair: scorched brown rock over lava.
   onyxiaslair: { floor: ['#241c18', '#5c4838'], road: '#765e48', light: [0x40241a, 44, 98, 1.25, 0xece4e0, 1.45, 0xffd8b4],
     sky: { zenith: 0x140c0c, cloud: 0x50281a, glow: 0xff8a40, land: 0x281812 }, map: { open: '#7c6248', shut: '#281c16' } },
+  // Zul'Gurub: deep jungle in green haze, warm stone where the sun finds it.
+  zulgurub: { floor: ['#2e3a1c', '#5c6c34'], road: '#9a8054', light: [0x6c8c60, 46, 104, 1.3, 0xe8f0e4, 1.9, 0xfff0d0],
+    sky: { zenith: 0x4c8c8c, cloud: 0xd8e4c0, glow: 0xffe8a8, land: 0x3c5c38 }, water: [0x4c9c88, 0x1c5c54, 0x061814, 0x5a4c30, 1, 0.4, 0.6], map: { open: '#6c803c', shut: '#26381c' } },
+  // The Ruins of Ahn'Qiraj: pale sand and violet stone under an orange sky.
+  ahnruins: { floor: ['#544840', '#94765a'], road: '#a88c70', light: [0xa87858, 48, 108, 1.3, 0xf0e8e8, 1.85, 0xffe4c8],
+    sky: { zenith: 0x8c4428, cloud: 0xf0a048, glow: 0xffd070, land: 0x7a4c34 }, water: [0x6a8c80, 0x2c4c50, 0x0a1614, 0x6a5034, 1, 0.3, 0.6], map: { open: '#b08458', shut: '#4a3834' } },
+  // The Temple of Ahn'Qiraj: brown sand under violet hive walls, orange light hanging in them.
+  ahntemple: { floor: ['#2c2438', '#6e5442'], road: '#866850', light: [0x342454, 44, 100, 1.25, 0xe4e0f0, 1.35, 0xffe0c8],
+    sky: { zenith: 0x140c28, cloud: 0x50286c, glow: 0xff9048, land: 0x2a1840 }, water: [0x40c0a0, 0x146858, 0x04201c, 0x50382c, 1, 0.3, 0.7], map: { open: '#86603f', shut: '#2a1e48' } },
   // Utgarde Keep and its Pinnacle: near-black flags by the fires, then snow-dusted blue-grey stone under the peaks.
   utgardekeep: { floor: ['#23242a', '#4c4a4c'], road: '#6c625a', light: [0x2c2a30, 44, 96, 1.6, 0xf0e4d8, 2.0, 0xffd0a0],
     sky: { zenith: 0x141420, cloud: 0x3c3a44, glow: 0xffa060, land: 0x1c1c24 }, map: { open: '#646068', shut: '#1e1e26' } },

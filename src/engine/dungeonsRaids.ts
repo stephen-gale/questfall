@@ -39,4 +39,41 @@ export const RAID_DRESS: Partial<Record<ZoneId, Dress>> = {
       [["The Broodmother's Nest"], { set: [['cracks', 3, 3, 1, 1, 'any'], ['charred', 7, 6, 4, 2, 'any']], by: [['stalag', 0.24], ['bones', 0.08]] }],
     ],
   },
+  // ---- Stranglethorn and Silithus ----
+  zulgurub: {
+    code: 'zg', build: 'blocks', solid: ['block', 'block_c', 'block_b', 'block_c'], bare: true, bits: [['fern', 0.07], ['bamboo', 0.03], ['stele', 0.006]],
+    plain: { by: [['fern', 0.2], ['bamboo', 0.16], ['head', 0.04]] },
+    rooms: [
+      [['The Gurubash Gate', 'The Blood Stair', "Mandokirr's Domain"], { set: [['pikes', 5, 5, 2, 2, 'any']], by: [['head', 0.12], ['pikes', 0.1], ['fern', 0.12]] }],
+      [['The Altar of the Bloodgod'], { set: [['skulls', 5, 5, 3, 3]], second: 'all', by: [['pikes', 0.16], ['skulls', 0.1]] }],
+      [["The Devils' Terrace", "The Drummers' Rise"], { set: [['drums', 4, 4, 2, 2, 'any']], by: [['drums', 0.16], ['skulls', 0.12], ['fern', 0.08]] }],
+      [['The Temple of Bethek', "The Tiger's Den", 'The Coil'], { second: 'all', by: [['urns', 0.16], ['stele', 0.08], ['bamboo', 0.12]] }],
+      [['The Edge of Madnes'], { set: [['thorns', 4, 5, 1, 2, 'any']], by: [['thorns', 0.28], ['fern', 0.1]] }],
+      [["Mar'lis's Web"], { set: [['eggs', 4, 4, 1, 2, 'any']], by: [['eggs', 0.24], ['fern', 0.1]] }],
+      [['The Raptor Run', "Jekliks's Roost"], { by: [['fern', 0.2], ['skulls', 0.1], ['bamboo', 0.12]] }],
+    ],
+  },
+  ahnruins: {
+    code: 'aqr', build: 'blocks', solid: ['block', 'block', 'block_b', 'block', 'block_c'], bare: true, bits: [['drift', 0.05], ['rubble', 0.015]],
+    plain: { set: [['pillar', 6, 6, 2, 3, 'any']], by: [['drift', 0.18], ['rubble', 0.1]] },
+    rooms: [
+      [["The General's Terrace", 'The Scarab Terraces'], { second: 'strip', by: [['pillar', 0.14], ['rubble', 0.1]] }],
+      [["The Watchers' Terraces", 'The Dry Reservoir'], { set: [['shards', 5, 5, 2, 2, 'any']], by: [['shards', 0.14], ['pillar', 0.1], ['drift', 0.1]] }],
+      [['The Sand Trap'], { by: [['chitin', 0.18], ['drift', 0.2]] }],
+      [['The Hatcheries', 'The Combs', 'The Swarm Steps', 'The Flesh Nest'], { set: [['growth', 5, 5, 2, 2, 'any'], ['eggs', 6, 5, 4, 4, 'any']], by: [['growth', 0.24], ['chitin', 0.12], ['eggs', 0.08]] }],
+    ],
+  },
+  ahntemple: {
+    code: 'aqt', build: 'rock', solid: ['rock_a', 'rock_b', 'rock_a', 'rock_c'], bits: [['sand', 0.03], ['curl', 0.008]],
+    plain: { by: [['curl', 0.12], ['comb', 0.14], ['drops', 0.06]] },
+    rooms: [
+      [['The West Colonnade', "Skerram's Temple", 'The East Court', 'The Long Ascent', "The Emperors' Hall"], { set: [['pillar', 5, 5, 2, 2]], by: [['pillar', 0.16], ['block', 0.14]] }],
+      [["The Mindslayers' Cross"], { set: [['glyph', 4, 4, 2, 2]], by: [['curl', 0.2], ['comb', 0.1]] }],
+      [["Fankris's Nest", 'The Royal Cell', 'The Drone Tunnel'], { set: [['eggs', 4, 4, 1, 1, 'any']], by: [['eggs', 0.2], ['comb', 0.14]] }],
+      [['The Slime Vat', 'The Green Pool'], { set: [['slime', 4, 4, 1, 1, 'any']], by: [['slime', 0.14], ['comb', 0.14]] }],
+      [["Huhurans' Hive", "Sarturra's Hall", "The Crawlers' Bend"], { set: [['drops', 6, 6, 3, 3, 'any']], by: [['comb', 0.26], ['curl', 0.1]] }],
+      [['The Whispering Cave', 'The Chamber of the Eye'], { set: [['eyes', 5, 5, 2, 2, 'any']], by: [['eyes', 0.2], ['pillar', 0.08], ['curl', 0.1]] }],
+      [["The Worm's Pit"], { by: [['sand', 0.2], ['block', 0.14]] }],
+    ],
+  },
 };

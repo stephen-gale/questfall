@@ -194,7 +194,7 @@ let flight: Flight = 'green';
 /** The kinds that wear one coat a zone, as WoW's: the first is the model's own, worn wherever `in` names no other. */
 const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<string, number | number[]> }>> = { // (a list: several at once, by their number)
   // The spiders, each zone's in its own WoW colours (the first: the lime ones of Teldrassil and Stonetalon, the Night Web, the Sand Skitterers).
-  spiderlurker: { coats: ['lurker_lime', 'lurker_grey', 'lurker_orange', 'lurker_red', 'rarebonespider'], in: { moonwood: 1, moonglade: 1, arathi: 1, redridge: 2, dustwallow: 2, lochmodan: 3, silverpine: 3, cove: 3, icecrown: 4 } }, // (Icecrown's Bone Spiders)
+  spiderlurker: { coats: ['lurker_lime', 'lurker_grey', 'lurker_orange', 'lurker_red', 'rarebonespider'], in: { moonwood: 1, moonglade: 1, arathi: 1, redridge: 2, dustwallow: 2, lochmodan: 3, silverpine: 3, cove: 3, icecrown: 4, zulgurub: 4 } }, // (Icecrown's Bone Spiders, the Venombrood)
   spider: { coats: ['spider', 'spider_pale', 'spider_amber', 'spider_green', 'spider_glass', 'spider_ember'], in: { hinterlands: 1, deadwind: 1, plague: 1, wetlands: 2, silithus: 2, dustwallow: 3, searinggorge: 4, lowerblackrock: 4, zuldrak: 5 } },
   tarantula: { coats: ['tarantula', 'tarantula_orange', 'tarantula_lava'], in: { plains: 1, searinggorge: 2 } },
   kobold: { coats: ['kobold', 'kobold_snow'], in: { borean: 1, howlingfjord: 1, dragonblight: 1, grizzly: 1, zuldrak: 1, sholazar: 1, stormpeaks: 1, icecrown: 1, crystalsong: 1, wintergrasp: 1 } }, // (the snobolds)
@@ -221,7 +221,21 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   whelp: { coats: ['whelp', 'azurewhelp'], in: { oculus: 1, nexus: 1 } },
   borer: { coats: ['borer', 'borer_red', 'borer_teal', 'borer_green'], in: { ragefire: 1, sunkentemple: 2, desolace: 3 } }, // (Earthborers, Murk Worms, Rock Borers)
   threshadon: { coats: ['threshadon', 'threshadon_murk', 'threshadon_green'], in: { dustwallow: 1, lochmodan: 2 } }, // (the Murk Threshers, the Loch's)
-  scarab: { coats: ['scarab', 'scarab_spire'], in: { lowerblackrock: 1 } }, // (the Spire Scarabs)
+  scarab: { coats: ['scarab', 'scarab_spire', 'scarab_pink'], in: { lowerblackrock: 1, ahnruins: [2, 2, 0] } }, // (the Spire Scarabs, the Shriekers)
+  // The raids of the trolls and the qiraji: the Soulflayers, the Razzashi; the Ruins' hive, then the Temple's.
+  sonofhakkar: { coats: ['sonofhakkar', 'soulflayer'], in: { zulgurub: [0, 0, 1] } },
+  serpent: { coats: ['serpent', 'serpent_razzashi'], in: { zulgurub: 1 } },
+  raptor: { coats: ['raptor', 'raptor_razzashi'], in: { zulgurub: 1 } },
+  silithidreaver: { coats: ['silithidreaver', 'reaver_green', 'reaver_yellow'], in: { ahnruins: [1, 2] } },
+  silithid: { coats: ['silithid', 'silithid_brown', 'silithid_teal', 'silithid_red'], in: { ahnruins: [2, 3], ahntemple: [1, 1, 2] } },
+  silithidwasp: { coats: ['silithidwasp', 'wasp_white', 'wasp_violet', 'wasp_brown'], in: { ahnruins: [1, 1, 2], ahntemple: [3, 1] } },
+  scorpid: { coats: ['scorpid', 'scorpid_grey'], in: { ahntemple: [1, 1, 0] } },
+  grub: { coats: ['grub', 'grub_feeder'], in: { ahnruins: 1 } },
+  ooze: { coats: ['ooze', 'ooze_flesh', 'ooze_viscid'], in: { ahnruins: 1, ahntemple: 2 } },
+  qirajiwarrior: { coats: ['qirajiwarrior', 'qiraji_gladiator'], in: { ahnruins: [0, 0, 1] } },
+  swarmguard: { coats: ['swarmguard', 'swarmguard_needler'], in: { ahnruins: [1, 1, 0] } },
+  mindslayer: { coats: ['mindslayer', 'mindslayer_brainwasher'], in: { ahntemple: [0, 0, 1] } },
+  clawtentacle: { coats: ['clawtentacle', 'clawtentacle_flesh'], in: { ahntemple: [0, 1] } },
   wargolem: { coats: ['wargolem', 'wargolem_iron', 'wargolem_stone', 'wargolem_black'], in: { blackrockdepths: 1, uldaman: 2, badlands: 2, darkshore: 2, lochmodan: 2, burningsteppes: 3, peaks: 3 } },
   lasher: { coats: ['lasher', 'lasher_green', 'lasher_gold'], in: { wailingcaverns: 1, maraudon: 2 } }, // (Deviate Lashers, Constrictor Vines)
 };
@@ -257,6 +271,18 @@ const lightOf = (seed: number): DungeonKind => { const z = zone(seed); return z.
 
 type Ways = { idle: string; run: string; hurt: string; stun: string; death: string; spawn?: string; walk?: string; runScale: number };
 const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType>, Ways> = {
+  witheredmistress: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.8 },
+  gurubashi: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
+  gurubashaxe: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
+  hakkaripriest: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
+  gurubashberserker: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
+  sonofhakkar: { idle: 'Idle', run: 'Fly', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1 },
+  qirajiwarrior: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.8 },
+  swarmguard: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
+  mindslayer: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.8 },
+  obsidian: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
+  eyetentacle: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
+  clawtentacle: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
   flamewaker: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   flamepriest: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   moltengiant: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.65 },

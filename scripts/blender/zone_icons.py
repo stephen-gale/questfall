@@ -94,6 +94,9 @@ ZONE_ICONS = {
     'moltencore':       ('#f05a18', '#280604', '#ffd890', '#ffa030', 0.35, None),  # a man of fire
     'blackwinglair':    ('#c8481c', '#100608', '#ffc890', '#6a5a78', 0.05, None),  # dragon's head
     'onyxiaslair':      ('#d87828', '#1c0c06', '#ffe0b0', '#9a82a8', 0.05, None),  # eggs
+    'zulgurub':         ('#3a8a3c', '#06180a', '#eaffc0', '#d0a050', 0.1, None),  # stepped pyramid
+    'ahnruins':         ('#e08a34', '#2a0e06', '#ffe6b0', '#7a68c0', 0.1, None),  # scarab
+    'ahntemple':        ('#6a38b0', '#0c0418', '#ffd8a0', '#ff9a40', 0.2, None),  # C'Thun's eye
     'utgardekeep':      ('#b85a24', '#1a0a06', '#ffd8a8', '#a8a4ac', 0.08, None),  # helm
     'utgardepinnacle':  ('#5a80b0', '#0a1424', '#dcecff', '#e0b858', 0.08, None),  # longhouse
     'nexus':            ('#3a88e0', '#061a3c', '#d0f0ff', '#b0d8ff', 0.08, None),  # ice crystals
