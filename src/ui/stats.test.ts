@@ -23,6 +23,8 @@ describe('account stats', () => {
     expect([st.atOnce, st.streak]).toEqual([3, was + 4]);
     track([{ type: 'die', pos }, { type: 'riftClear', pos, zone: 'crypt', tier: 20 }, { type: 'riftClear', pos, zone: 'crypt', tier: 12, clean: true }, { type: 'coin', amount: 40, pos }, { type: 'hit', id: 1, damage: 99.6, pos, heavy: false, hitstop: 0, kind: 'strike', crit: false }] as GameEvent[], s(1400));
     expect([st.streak, st.bestStreak, st.bestRift, st.cleanRift, st.coin, st.bigHit]).toEqual([0, was + 4, 20, 12, 40, 100]);
+    expect([st.riftZones, st.cleanZones]).toEqual([{ crypt: 20 }, { crypt: 12 }]);
+    expect(rollUp(rollUp(emptyStats(), st), { riftZones: { crypt: 30 } }).riftZones).toEqual({ crypt: 30 });
   });
   it('add up the points of what is earned', () => {
     const [a, b] = ACHIEVEMENTS;

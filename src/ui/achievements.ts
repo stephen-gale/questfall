@@ -9,7 +9,7 @@ import { isRival, RIVAL_TYPES } from '../engine/rivals';
 import { GUARDIANS, GUARDIAN_IDS, guardianIn } from '../engine/guardians';
 import { RIVAL, BAG, BOSSES, ENEMY_NAMES, VARIANTS, type EnemyType } from '../engine/tuning';
 import { ZONES, type ZoneKind } from '../engine/world';
-import { MAPS, WORLD_AT, mapOf } from '../engine/maps';
+import { MAPS, WORLD_AT, hasQuests, isRift, mapOf } from '../engine/maps';
 import { FAR, type FarZone } from '../engine/maps/continents';
 import { BIOME_LABEL } from '../engine/names';
 import { ZONE_RARES, rareType } from '../engine/rares';
@@ -172,10 +172,12 @@ function build(): Achievement[] {
   const helped = (p: Progress, z: ZoneKind) => !!p.stats.questZones[z];
   counts('quests', 'quests', [[1, 'Odd Jobs'], [10, '10 Quests'], [25, '25 Quests'], [50, '50 Quests'], [100, '100 Quests'], [250, '250 Quests'], [500, '500 Quests', 25], [1000, '1,000 Quests', 25], [2500, '2,500 Quests', 50]], n => n === 1 ? 'Hand in a quest' : `Hand in ${num(n)} quests`, p => p.stats.quests);
   counts('quests', 'boards', [[10, 'Clean Slate'], [100, 'Board of Honour', 25]], n => `Hand in all three of the board\u2019s quests together ${n} times`, p => p.stats.boards ?? 0);
-  for (const r of REGIONS) every('quests', `quests-in-${r.id}`, `Hero of ${r.of}`, `Hand in a quest for every ${r.each}`, r.zones, label, helped, 25);
-  every('quests', 'quests-zones', 'Known Everywhere', 'Hand in a quest for every zone', ZONES, label, helped, 50);
+  // (Only where quests are given: the dungeons are rifts, Steve 2026-12-24.)
+  const questing = ZONES.filter(hasQuests);
+  for (const r of REGIONS) if (r.zones.some(hasQuests)) every('quests', `quests-in-${r.id}`, `Hero of ${r.of}`, `Hand in a quest for every ${r.each}`, r.zones.filter(hasQuests), label, helped, 25);
+  every('quests', 'quests-zones', 'Known Everywhere', 'Hand in a quest for every zone', questing, label, helped, 50);
   // (Steve, 2026-12-15: so many quests in each zone, in place of flying to each.)
-  for (const z of ZONES) add('quests', `zonequests-${z}`, `Friend of ${label(z)}`, `Hand in ${ZONE_QUESTS} quests in ${label(z)}`, ZONE_QUESTS, p => p.stats.questZones[z] ?? 0);
+  for (const z of questing) add('quests', `zonequests-${z}`, `Friend of ${label(z)}`, `Hand in ${ZONE_QUESTS} quests in ${label(z)}`, ZONE_QUESTS, p => p.stats.questZones[z] ?? 0);
 
   // Bosses: how many, a continent's, every one, then each.
   const slain = (p: Progress, b: EnemyType) => !!p.stats.kills[b];
@@ -200,6 +202,9 @@ function build(): Achievement[] {
   for (const n of [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110]) add('rifts', `rift${n}`, `Nether Rift ${n}`, n === 1 ? 'Complete a Nether Rift' : n === 110 ? 'Complete Nether Rift 110' : `Complete Nether Rift ${n} or harder`, n, p => p.stats.bestRift ?? 0, n < 30 ? 10 : n < 70 ? 25 : n < 110 ? 50 : 100);
   counts('rifts', 'rifts', [[10, 'Riftwalker'], [50, 'Rift Raider'], [100, 'At Home in the Nether', 25], [500, 'Netherborn', 50]], n => `Complete ${n} Nether Rifts`, p => p.stats.rifts ?? 0);
   counts('rifts', 'cleanrift', [[10, 'Sure Footing'], [30, 'Iron Nerve', 25], [60, 'Unbroken', 25], [100, 'Deathless', 50]], n => `Complete Nether Rift ${n} or harder without falling`, p => p.stats.cleanRift ?? 0);
+  // (Completing each dungeon is defeating its boss, counted there; here every one of them without falling, then the hard way.)
+  for (const r of REGIONS) if (r.zones.some(isRift)) every('rifts', `cleanrifts-in-${r.id}`, `Unscathed in ${r.of}`, `Complete a Nether Rift in every ${r.each} without falling`, r.zones.filter(isRift), label, (p, z) => !!p.stats.cleanZones?.[z], 50);
+  every('rifts', 'riftzones60', 'Dungeon Master', 'Complete Nether Rift 60 or harder in every dungeon', ZONES.filter(isRift), label, (p, z) => (p.stats.riftZones?.[z] ?? 0) >= 60, 100);
 
   // Slayer: enemies defeated, each family, and one of every kind.
   counts('slayer', 'kills', [[100, '100 Kills'], [1000, '1,000 Kills'], [5000, '5,000 Kills'], [10000, '10,000 Kills'], [50000, '50,000 Kills', 25], [100000, '100,000 Kills', 50]], n => `Defeat ${num(n)} enemies`, p => p.stats.enemiesDefeated);

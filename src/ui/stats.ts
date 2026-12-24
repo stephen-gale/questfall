@@ -36,6 +36,7 @@ export interface Stats {
   rares?: Record<string, number>; // rare elites defeated, by name
   rifts?: number; // Nether Rifts completed
   cleanRift?: number; // the hardest completed without falling
+  riftZones?: Record<string, number>; cleanZones?: Record<string, number>; // the hardest completed in each dungeon, and without falling
   chests?: number; // treasure chests opened
   coin?: number; // copper from quests and bodies
   epics?: number; // epic items picked up
@@ -84,6 +85,7 @@ export function rollUp(into: Stats, s: Partial<Stats>) {
   for (const k of ['rifts', 'chests', 'coin', 'epics', 'boards', 'interrupts', 'furies'] as const) if (s[k]) into[k] = (into[k] ?? 0) + s[k]!;
   for (const k of ['bestRift', 'cleanRift', 'bigHit', 'atOnce', 'bestStreak'] as const) if (s[k]) into[k] = Math.max(into[k] ?? 0, s[k]!);
   for (const [k, v] of Object.entries(s.rares ?? {})) (into.rares ??= {})[k] = (into.rares[k] ?? 0) + v;
+  for (const m of ['riftZones', 'cleanZones'] as const) for (const [k, v] of Object.entries(s[m] ?? {})) (into[m] ??= {})[k] = Math.max(into[m]![k] ?? 0, v);
   if (s.fastestRun) into.fastestRun = into.fastestRun ? Math.min(into.fastestRun, s.fastestRun) : s.fastestRun;
   for (const m of ['kills', 'questZones', 'zones'] as const) for (const [k, v] of Object.entries(s[m] ?? {})) into[m][k] = (into[m][k] ?? 0) + v;
   return into;
@@ -144,6 +146,7 @@ export function track(events: GameEvent[], s: State) {
       case 'bossDown': st.bossesSlain++; break;
       case 'riftClear':
         st.rifts = (st.rifts ?? 0) + 1; st.bestRift = Math.max(st.bestRift ?? 0, e.tier);
+        for (const m of e.clean ? ['riftZones', 'cleanZones'] as const : ['riftZones'] as const) (st[m] ??= {})[e.zone] = Math.max(st[m]![e.zone] ?? 0, e.tier);
         if (e.clean) st.cleanRift = Math.max(st.cleanRift ?? 0, e.tier);
         break;
       case 'die': st.streak = 0; break;

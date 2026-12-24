@@ -3003,10 +3003,10 @@ The regions are the four continents' zones, the dungeons (Outland's and Northren
 |---|---|
 | Character | Reach level 10, 20, 30, 40, 50 and 60; learn each riding. Shared: level 60 as each class; level 10, and 60, as every class |
 | Exploration | Discover 10, 50, 200 and 500 places; explore each zone, every zone of each region, and all of them |
-| Quests | Hand in 1, 10, 25, 50, 100, 250, 500, 1,000 and 2,500; the board's three together 10 and 100 times; one for every zone of each region, and of all; 25 in each zone |
+| Quests | Hand in 1, 10, 25, 50, 100, 250, 500, 1,000 and 2,500; the board's three together 10 and 100 times; one for every zone of each region that gives them (the dungeons, being rifts, don't), and of all; 25 in each |
 | Bosses | Defeat each zone's boss (a raid's last is worth 25), every one of each raid (25), of each region (the raids' 100), and all; 10, 50, 250 and 1,000 bosses; the same one 10 times |
 | Rare Elites (shared) | Defeat 1, 10, 50, 100 and 250 different ones; every one of each zone that has two or more, of each region, and of all |
-| Nether Rifts | Complete 1, 5, 10 and each ten to 110; 10, 50, 100 and 500 of them; 10, 30, 60 and 100 without falling |
+| Nether Rifts | Complete 1, 5, 10 and each ten to 110; 10, 50, 100 and 500 of them; 10, 30, 60 and 100 without falling; every dungeon of each of the three regions without falling (50); every dungeon at 60 or harder (100) |
 | Slayer | Defeat 100, 1,000, 5,000, 10,000, 50,000 and 100,000 enemies; 100 of each family, and of all of them; 1,000 of each of the twelve big families; one of every kind of foe |
 | Combat | Deal 100,000, a million, a hundred million and a billion damage; 100, 1,000, 10,000 and 40,000 in one hit; defeat 5, 10 and 15 within two seconds, and 250, 1,000 and 5,000 in a row without falling; 100, 1,000 and 25,000 critical hits; dodge 100 and 1,000 blows; interrupt 10 and 100 spells; fill the fury ring 10 and 250 times; clear 10, 100, 500 and 2,500 camps |
 | Loot | Pick up 10, 100, 500 and 2,500 items, 1, 10, 50 and 250 blues, 1, 10 and 100 epics; open 1, 25 and 100 chests; earn 1, 25 and 250 gold from quests and bodies; buy each bag; wear blue or better, epic, or one class set in all six armour slots |

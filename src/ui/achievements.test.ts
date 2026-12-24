@@ -3,7 +3,7 @@ import { ACHIEVEMENTS, BOSS_TYPES, CATEGORIES, FAMILIES, FOES, REGIONS, newlyEar
 import { emptyStats, track, getAccountStats, getStats, checkAchievements } from './stats';
 import { ENEMY_NAMES, type EnemyType } from '../engine/tuning';
 import { ZONES } from '../engine/world';
-import { MAPS } from '../engine/maps';
+import { MAPS, hasQuests, isRift } from '../engine/maps';
 import { GUARDIANS, GUARDIAN_IDS } from '../engine/guardians';
 import { ZONE_RARES } from '../engine/rares';
 import { ARMOUR_SLOTS, CLASSES, SETS, epicItem, type Item } from '../engine/loot';
@@ -36,7 +36,7 @@ describe('achievements', () => {
     expect(progressOf(ACHIEVEMENTS.find(a => a.id === 'kills100')!, p)).toBe(100);
   });
   it('count the zones flown to and the quests handed in for each', () => {
-    const half = Object.fromEntries(ZONES.slice(0, 5).map(z => [z, 1]));
+    const half = Object.fromEntries(ZONES.filter(hasQuests).slice(0, 5).map(z => [z, 1]));
     const p = at({ zones: half, questZones: half, quests: 5 });
     expect(ACHIEVEMENTS.some(a => a.id === 'zones-all' || a.id.startsWith('zone-'))).toBe(false); // (flying to each zone went, for quests in each)
     expect(progressOf(ACHIEVEMENTS.find(a => a.id === 'quests-zones')!, p)).toBe(5);
@@ -75,7 +75,7 @@ describe('achievements', () => {
   it('can each be earned: a character with everything has them all', () => {
     const much = 1e10, all = (ks: readonly string[]) => Object.fromEntries(ks.map(k => [k, much]));
     const stats = { ...emptyStats(), ...Object.fromEntries(['enemiesDefeated', 'bossesSlain', 'crits', 'damageDealt', 'itemsFound', 'dodges', 'campsCleared', 'quests', 'blues', 'discovered', 'bestRift', 'rifts', 'cleanRift', 'chests', 'coin', 'epics', 'boards', 'interrupts', 'furies', 'bigHit', 'atOnce', 'bestStreak'].map(k => [k, much])),
-      kills: all(Object.keys(ENEMY_NAMES)), questZones: all(ZONES), explored: all(ZONES), rares: all(Object.values(ZONE_RARES).flat().map(r => r.name)), classes: all(CLASSES) };
+      kills: all(Object.keys(ENEMY_NAMES)), questZones: all(ZONES.filter(hasQuests)), riftZones: all(ZONES.filter(isRift)), cleanZones: all(ZONES.filter(isRift)), explored: all(ZONES), rares: all(Object.values(ZONE_RARES).flat().map(r => r.name)), classes: all(CLASSES) };
     const worn = Object.fromEntries(ARMOUR_SLOTS.map((sl, i) => [sl, epicItem('knight', sl as Item['kind'], i, 3)]));
     const p: Progress = { stats, account: stats, level: 60, worn, bags: 99, rides: true, swiftRides: true, pets: [...COMPANION_IDS], mounts: [...MOUNT_IDS], looks: SETS.flatMap((_, t) => ARMOUR_SLOTS.map(sl => `${sl}:t${t}`)) };
     const got = new Set(newlyEarned(p));
