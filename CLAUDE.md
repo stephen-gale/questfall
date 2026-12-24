@@ -55,6 +55,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - **No stutters** (2026-12-24): in the frame loop never ask the page for a size (`clientWidth`, `getBoundingClientRect`...: kept in `View.box`, `framesFoot`), and set words only when they change (`write`, `main.ts`).
   A glow that pulses is painted once and its opacity moved (`glowing`, `style.css`), never an animated `box-shadow`. A canvas is blurred once, whole (`softened`, `world.ts`), never stroke by stroke.
   The zone ahead is built in steps (`layGround`): anything slow added there needs a `yield`.
+- **Shaders are built before they're seen** (2026-12-24, `src/ui/warm.ts`): the zone ahead, its scenery and mobs a few a frame, the rest behind the loading screen (`Warmer.now`). Scenery made with `Pool` and mobs come by themselves; a new kind of material made mid-play needs a sample in `now`.
 - **No zone is walked out of** (Steve 2026-12-24): you fly or hearth, each zone's edge is closed all round, and only one zone is ever drawn. The next is got ready on the flight or while the Hearthstone casts (`lookAhead`, `view.ts`).
 - **Light** (`src/ui/light.ts`): a pool of light round the player, cooler dimmer edges, patches of light, and lamps (`KINDS`: a new
   piece of scenery that burns or glows needs a row), worked out per vertex. A zone is in daylight unless its `LOOKS` entry (`gfx.ts`)
