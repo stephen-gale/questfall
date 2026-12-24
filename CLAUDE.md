@@ -53,6 +53,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - **No stutters** (2026-12-24): in the frame loop never ask the page for a size (`clientWidth`, `getBoundingClientRect`...: kept in `View.box`, `framesFoot`), and set words only when they change (`write`, `main.ts`).
   A glow that pulses is painted once and its opacity moved (`glowing`, `style.css`), never an animated `box-shadow`. A canvas is blurred once, whole (`softened`, `world.ts`), never stroke by stroke.
   The zone ahead is built in steps (`layGround`): anything slow added there needs a `yield`.
+- **No zone is walked out of** (Steve 2026-12-24): you fly or hearth, each zone's edge is closed all round, and only one zone is ever drawn. The next is got ready on the flight or while the Hearthstone casts (`lookAhead`, `view.ts`).
 - **Light** (`src/ui/light.ts`): a pool of light round the player, cooler dimmer edges, patches of light, and lamps (`KINDS`: a new
   piece of scenery that burns or glows needs a row), worked out per vertex. A zone is in daylight unless its `LOOKS` entry (`gfx.ts`)
   says how much `night` it has; `bright` lifts zones whose ground is dark. Every lit material gets it through `effects()`.
@@ -72,7 +73,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - **Lore Library** (Steve 2026-12-24): `src/ui/lore/` has the story of every zone, dungeon, raid and boss (pause menu, and Lore at the Meeting Stone). A new one needs its words there, names written `{id}`, and a boss his picture (`scripts/companion_icons.py bosses <id>`).
 - **Rare elites** (`docs/rares.md`): WoW's own only, each in its own zone, in its picture's colours, under a near name. One line each in `scripts/rares/rares.txt`;
   `scripts/rares/coats.py` makes `src/engine/rareList.ts` and the coats (`public/models/r-*.webp`) from it. Moves by kind: `src/engine/rares.ts`.
-- **Zone rules** (Steve 2026-12-19): every rule a wild zone's layout, roads, mobs and quests must keep, and each zone's WoW counterpart, settlement, passes and set pieces: `docs/zone-rules.md`. Read it before any zone change and check the change in game, not only on the map (roads stop only at landmarks, never abruptly).
+- **Zone rules** (Steve 2026-12-19): every rule a wild zone's layout, roads, mobs and quests must keep, and each zone's WoW counterpart, settlement and set pieces: `docs/zone-rules.md`. Read it before any zone change and check the change in game, not only on the map (roads stop only at landmarks, never abruptly).
 - Every wild zone, and any new one, needs **at least 3 landmarks** (Steve): set pieces placed by its map (`marks`, `src/engine/landmarks.ts`,
   models by `scripts/blender/lm_*.py`); `src/engine/maps.test.ts` fails if a zone has fewer or they don't fit.
   One rebuilt from its WoW picture (Steve 2026-12-24) has its zone's own model: `DRESSED` (which, by zone) and `BUILT` (what's solid), human ones by `lm_human.py` on the kit `human.py`, elven by `lm_elven.py`, trolls', orcs' and the like by `lm_horde.py`, dwarven and gnomish by `lm_dwarven.py`, haunted and ruined by `lm_fallen.py`, wild places and camps by `lm_wild.py` and `lm_wild2.py`; `solid.py` measures what's solid into `landmarkSolids.ts`.

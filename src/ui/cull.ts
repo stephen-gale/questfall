@@ -121,13 +121,13 @@ export class Pool {
     this.chunks.delete(chunk); this.total -= c.at.length / 16; this.stamp = -1; this.shown = '';
   }
   get empty() { return !this.total; }
-  /** Fill the mesh with the pieces in view (`off`: where the zone's ground is drawn from). */
-  cull(eye: Eye, off: { x: number; z: number }, near = 0) {
+  /** Fill the mesh with the pieces in view. */
+  cull(eye: Eye, near = 0) {
     if (this.stamp === eye.stamp) return;
     this.stamp = eye.stamp;
     const pick: [Float32Array, number][] = []; let key = '';
     for (const [name, { at, ball }] of this.chunks) for (let n = 0; n < ball.length / 4; n++) {
-      const x = ball[n * 4] + off.x, z = ball[n * 4 + 2] + off.z;
+      const x = ball[n * 4], z = ball[n * 4 + 2];
       // (Lifted by the hills under it in the shader: terrain.ts; and swayed a little by the wind.)
       if (eye.sees(x, ball[n * 4 + 1] + heightAt(x, z), z, ball[n * 4 + 3] + 0.6) && !eye.tiny(x, ball[n * 4 + 1], z, ball[n * 4 + 3]) && !(near && eye.within(x, ball[n * 4 + 1] + heightAt(x, z), z, near - ball[n * 4 + 3] - 0.6))) { pick.push([at, n]); key += `${name}/${n},`; }
     }

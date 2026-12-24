@@ -28,7 +28,7 @@ export const GIVERS: Partial<Record<WildKind, [Person, Person, Person]>> = {
   felwood: [{ name: 'Grovekeeper Elandor Fallowleaf', look: 'folk_elder_nightelf' }, { name: 'Warden Sylris Duskwhisper', look: 'folk_rogue_nightelf' }, { name: 'Herbalist Wynn Ashgrove', look: 'folk_elder_human' }],
 };
 
-/** The city's gate warden (town.ts HERALD), inside the grand north gate: a new character's first quest. */
+/** The city's gate warden (town.ts HERALD), by the grand north gate: a new character's first quest. */
 export const WARDEN: Person = { name: 'Gate Warden Hollis Brand', look: 'folk_guard_human' };
 
 /** A settlement's giver at a spot (one made up for a zone with none listed). */
@@ -357,7 +357,7 @@ export const STORY: Partial<Record<QuestId, [string, string]>> = {
   guardian_theradris: ['Theradris is a daughter of the Stonemother herself, and she buried the keeper she loved under those caverns and sat down on the grave. Nothing\'s grown right since. Move her, {name}, if a mountain can be moved.', 'There\'s green coming up already. I\'d nearly forgotten what it looked like.'],
   guardian_rivendere: ['Baron Rivendere had the finest stables in the city, and when he sold us all to the dead he took his favourite horse along. He still rides out from the slaughterhouse every night. Unhorse him, {name}.', 'And the horse? Ah. Well. It was a kindness, I suppose, by then.'],
   // A new character's: the Marshal sends them to their trainer; back in the city, the gate warden sends them on to Goldenshire.
-  letter: ['Back from your trainer, {name}? Good. Goldenshire still needs every {class} it can get, and the Marshal will have more work for you. Go out through the gate behind me and follow the road north; it\'s a fair walk, but you\'ll see the country. Or, if your feet are sore, the gryphon master by the south gate will fly you there now that you know the way.', 'Back already, {name}! The Marshal will be glad to see you.'],
+  letter: ['Back from your trainer, {name}? Good. Goldenshire still needs every {class} it can get, and the Marshal will have more work for you. The gryphon master by the south wall will fly you there.', 'Back already, {name}! The Marshal will be glad to see you.'],
   trainer: ['Your trainer in Kingsreach will teach you more, {name}. Go and see them.', ''],
   // Last Stand's errands in the city between bounties.
   talents: ['You\'ve a talent point to spend, {name}. Your trainer\'s in Kingsreach.', ''],

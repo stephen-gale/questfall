@@ -817,8 +817,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
 - **The active quest** (Steve, 2026-12-19): tap a quest in the log, then **Make Active Quest** (first of its options; on the
   active one, Clear Active Quest). A golden arrow head round your character (`#qarrow`, `view.questArrow`) then points
   the way to its nearest objective (`questWay` in `sim.ts`): the nearest of its mobs out (or a camp of them), its boss,
-  outlaw or things to find or use; done, whoever takes it in; in another zone, the flight master (or the pass towards
-  it, its flight path not found). Same routing as the arrow above; hidden within 5 m, while flying and while fallen,
+  outlaw or things to find or use; done, whoever takes it in; in another zone, the flight master. Same routing as the arrow above; hidden within 5 m, while flying and while fallen,
   and switched off by Settings → Quest arrow (`questfall-quest-arrow`, on by default).
   Kept per character (`State.track`, the giver and the quest, so a follow-up from the same giver isn't tracked by
   mistake); the log marks it with a small gold arrow head.
@@ -897,15 +896,11 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   4 m, its WoW map's shape, with about twice the ground to walk the zones had before (some 11,000 open cells; a dungeon
   4,000 to 8,000). **Only the zone you're in is laid out in the view and drawn**; which zones have enough of a quest's mobs
   is judged from the maps themselves (`zoneAreas`).
-- **Flight paths** (Steve 2026-12-17, "Make the flightmaster change"): a zone's flight master flies you there only once
-  you've **found him**, walking up within `HEARTH.talk` (5 m) of him (`findPath` in `sim.ts`; event `flightPath`, the
-  banner "[settlement] flight path discovered"; till then his wing overhead and his mark on the maps are green, as WoW's,
-  gold once found), kept with the character for good
-  (`Recent.paths`; a character from before keeps the zones it had handed quests in). The city's is known from the start;
-  a new character walks out of its grand north gate to Elwin Forest. The Hearthstone still takes you to your home inn. While the
-  quests' zone isn't found yet, the flight master's list shows it at the foot, dashed, "Flight path not found: walk
-  there, by way of <the next zone>" (`nextZone`: the fewest passes), and with nothing else to do the maps and the arrow
-  lead to the pass on the way there instead of to him (`onward`).
+- **Between zones** you fly, or hearth home; **no zone is walked out of** (Steve 2026-12-24: "We don't need to allow players to walk
+  between zones. Especially if that will improve performance. Players do a quest and hearth away as it's quicker"). Every
+  zone's edge is closed all round, and the drawing has only the one zone in it. Every flight path is open from the start
+  (Steve 2026-12-20). The next zone is got ready on the way: during a flight, or while the Hearthstone is cast
+  (`lookAhead` in `view.ts`).
 - **The flight master**: one in your city, where you start (a gold **wing** over his head, a banner of
   his beast beside him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
   the city (with its name) and every zone out in the wild open at your level but the one you're in (by name; those not open yet greyed at the foot, what each waits on under its name, "Unlocks at level N" while you're below it, then "N more quests in <the zone before>"), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; the city the Alliance lion), the quest zone on top, a little taller; it (and the city, with a
@@ -929,16 +924,14 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   flat: walking, reach and range ignore the hills.
 - **Laid out from its map** (`layMap` in `src/engine/maps/index.ts`): the map gives rock, open ground, woods (walked
   through), shallows, deep water, lava and WoW's own roads, cell by cell, with the settlement, landmarks, mob pockets,
-  chests, the boss's lair and the ways out where they are in WoW. The game then clears ground round everything that
-  stands somewhere, cuts each way out through to the edge, joins up or closes whatever can't be walked to, sets the
-  settlement's gates where its roads leave, and lays the roads: from the gates to every way out, then a branch to each
-  landmark and the lair, along the map's own roads where it has them, two cells wide, so none stops short of somewhere.
+  chests, and the boss's lair where they are in WoW. The game then clears ground round everything that
+  stands somewhere, closes the edge, joins up or closes whatever can't be walked to, sets the
+  settlement's gates where its roads leave, and lays the roads: from each gate to its farthest landmark, then a branch to each
+  other one and the lair, along the map's own roads where it has them, two cells wide, so none stops short of somewhere.
   Roads cut through woods and cross water on a causeway. A side that's mostly deep water is open sea.
 - **Pockets**: a map's pocket of mobs is one kind (with its casters and leaders: `VARIANTS`), some `SPREAD.count` spread
   round the spots WoW's own spawns are thickest, at tier 0 (by the settlement) to 3 (far out); **quiet ground** has only
-  `LONE` (3) of a wildlife kind wandering. **The way in** (the road from each pass from an easier zone, or the city, to
-  the settlement's gates, `wayIn`) is the zone's easiest: every mob within `WAY_IN.reach` (30 m) of it is tier 0 (Steve
-  2026-12-18: "level 16 spiders on the path to the town").
+  `LONE` (3) of a wildlife kind wandering.
 - **Dungeons and raids** are entered at the Meeting Stone and no other way (Steve 2026-12-24; below, Dungeons and raids): no quests in them and no flights to them. A quest still held in one from before goes as the character is loaded, and the rest of the set hands in without it (if it is done and the only one held, it stays to be handed in).
   They're corridors and large rooms, wide and never a maze, no roads, a camp of tents at the way in. Built
   ones (`hall`) have walls, pillars and floors, caves rock. **Each has scenery of its own** (Steve 2026-12-23): walls or
@@ -952,40 +945,13 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   stands on (`dg_<raid>_lair_<which>`) and what stands round it, `LAIRS` in `src/engine/lairs.ts`; nothing else within 14 m of him,
   and a boss with no row has the hall's plain floor. In every built hall or street the set pieces stand square to the floor too (`placeMarksAt`, `square`). Like the rest of a zone's scenery it's walked through. A hall with no
   `DRESS` row is built from the dungeon pack in its style's colours (`HALL_DRESS`, `world.ts`).
-- **Walking between zones** (Steve 2026-12-17: "entrances and exits to each zone walkable"): a plan's exits
-  (`side slot zone`) are **passes** through the zone's rim, `EXIT.wide` (3) cells across from the middle of the slot's
-  edge out to the zone's box edge, the mountains outside parted round each mouth, the road run out to it. Walk over the
-  mouth's line on the edge (anywhere `PASS.half`, 7 m, either side of the road) and you're in the zone beyond (any zone,
-  any level: its quests wait on the level), **seamlessly** (Steve 2026-12-17/18: "remove loading screens between zones",
-  "It needs to be seamless ... the adjacent zone has already started loading as I walk up to it", for every pass): you go
-  on from just where you'd be were the two zones side by side mouth to mouth, facing the way you were, the camera as it
-  was (`walkOut` and `travel(..., from, out, across)` in `sim.ts`; event `flew` with `walked` and `shift`). The drawing:
-  within 330 m of a pass's mouth the zone beyond is got ready a step at a time (its layout, its hills, its ground and
-  scenery: `prepareAhead` in `view.ts`), and within 260 m it's **drawn in place** past the seam, its ground moved so its
-  pass meets ours (`lookAhead`): each zone draws only its own side of the line through the mouth (its scenery left out
-  past it, its ground cut by a clipping plane: `setSeam` and `place` in `world.ts`), but for the mountains along the edge,
-  kept by one side (the zone whose pass faces north or west); the two grounds blend across the line (Steve 2026-12-18: "a
-  gradient between the 2"): each goes on 10 m past it, and the zone next door's is laid over yours, faded from whole
-  10 m inside its side to gone 10 m inside yours (`BLEND`, `seamFade`, `blend` in `world.ts`); past the seam the hills are the other zone's (`setSeam` in
-  `terrain.ts`, a second hills map in every shader), the ground along every pass's line level on both sides; the light,
-  haze, grade, vignette and sky blend from one zone's to the other's over 45 m either side of the line (`caveMode`,
-  `applyLook(a, b, t)`, a second `Sky` faded in). The same rule holds from either side, so crossing only hands the two
-  over: nothing on screen changes. Every shader is the same in every zone (the hills' phases uniforms), so no zone change
-  rebuilds them. The zone's name comes up, "Entering". Passes pair up on opposite sides (tested), each can be walked out of from its
-  landing (tested); camps keep clear of them. The maps don't mark them (Steve 2026-12-24); near
-  one the label under it reads "Road to <zone>". The links are WoW's
-  own (the table in `docs/zone-maps.md`); the continents are joined by gryphon only. The city's
-  grand north gate stands open (Steve 2026-12-17: "Have the city lead to the first zone", "Have the gate open north for
-  the city, so you're progressing forwards", "Like stormwind, have a grander exit also"): a gatehouse of twin
-  blue-roofed towers (`lm_city_gate`, `scripts/blender/city_gate.py`, drawn ×`GRAND.scale` 1.12 over the wall's gate
-  section and its neighbours) in the middle of the north wall at the head of the main avenue (Steve 2026-12-17: "centre
-  top, not top left"; the Wizard's Sanctum moved to the north-east corner to clear the avenue), and three pairs of stone heroes
-  (`lm_hero_statue`) lining the road out (`GRAND` in `town.ts`); the road runs on to the city's pass (`townZone` in
-  `world.ts`, `CITY_OUT` 26 m past the gate, the woods kept off it) and on to Elwin Forest's west side, as Stormwind's
-  (the one pass whose sides aren't opposite, so the screen fades over it); walking back in lands you just inside the north gate.
+- **The city's gate**: a gatehouse of twin blue-roofed towers (`lm_city_gate`, `scripts/blender/city_gate.py`, drawn ×`GRAND.scale`
+  1.12 over the wall's gate section and its neighbours) in the middle of the north wall at the head of the main avenue
+  (Steve 2026-12-17: "Like stormwind, have a grander exit also"; "centre top, not top left"), its portcullis down since
+  2026-12-24, with three pairs of stone heroes (`lm_hero_statue`) lining the road beyond it (`GRAND` in `town.ts`; the road
+  `CITY_OUT`, 26 m, out of sight).
 - **Settlements:** every wild zone has a small one where you land (`layTown` in `src/engine/town.ts`, kind
-  `settlement`). Its **gates face its passes** (Steve, 2026-12-17: the way you walk in to find it): one in each wall a
-  pass lies toward (`gates` from `layMap`, the way out of each cut clear, the roads leaving from every gate). Only the
+  `settlement`). It has one or two **gates**, where the roads to its farthest landmarks leave it (`gates` from `layMap`). Only the
   fortified ones are **walled** (`WALLED`: the Reach, the Fen, Ferallas, the Expanse, Winterspring Vale, the Marches, as the
   Crossroads, Menethil, Feathermoon, Gadgetzan, Everlook and Light's Hope); the rest are open villages and camps, no
   walls or towers, banners where the gates would be (Steve: "Not every settlement needs walls and gates though. Match
@@ -1161,9 +1127,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
     odd Highborne ruin (a pale pointed arch among broken columns), under a deeper green haze.
 - Mountains ring the world's edge (not the south, behind the camera) and the areas' outer walls, leaving gaps where
   the trails come through. They're solid where they're drawn (Steve 2026-12-18: "You shouldn't be able to run through
-  the rocks at the edge of the map"): a body near a wild zone's edge is pushed out of every edge mountain that may be
-  drawn there, its own and, along a side whose pass faces east or south, the zone next door's that the seam keeps (they
-  come up to 26 m in over the rim): `edgeMountains` in `world.ts`. The forest is oaks, birches and pines (with the odd dead tree, mossy stump or fallen log) where
+  the rocks at the edge of the map"): a body near a wild zone's edge is pushed out of its edge mountains: `edgeMountains` in `world.ts`. The forest is oaks, birches and pines (with the odd dead tree, mossy stump or fallen log) where
   you'd see them, and lighter pines deep in the woods, in open glades near the paths and camps (the odd tree within 3 m of them), thickening further off; trees and rocks block movement,
   bushes and grass don't.
 - **Camps:** a camp wakes when you come within **50 m**, or **80 m** in the view from behind (off for now), which sees further (`CAMP.wake`; `State.wake`, set by the UI from the view) (its enemies are simply standing there, no

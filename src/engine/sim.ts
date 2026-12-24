@@ -6,7 +6,7 @@ import { clone } from './clone';
 import { rand } from './rng';
 import {
   ABILITIES, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
-  CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
+  CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, RIVAL,
   BOSS_CLASS,
@@ -26,7 +26,7 @@ import { along, detour, route, townWay, wayRound } from './nav';
 import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
 import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
-import { hasQuests, isRaid, isRift, lookOf, MAPS, OPPOSITE, WORLD_AT } from './maps';
+import { hasQuests, isRaid, isRift, lookOf, MAPS, WORLD_AT } from './maps';
 import { landingPlace, placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
 import { BOSS_EASE } from './bossEase';
@@ -78,30 +78,8 @@ export const zoneOpen = (s: State, k: ZoneKind) => !zoneLock(s, k);
 export const flights = (s: State): ZoneKind[] => (['town', ...ZONES] as ZoneKind[]).filter(k => k !== hereKind(s) && (k === 'town' || hasQuests(k) && (!!s.bounty || knowsPath(s, k)))); // (Last Stand: every zone from the start; a dungeon is only a rift)
 /** Whether you've found a zone's flight master (the city's you know from the start). */
 export const knowsPath = (s: State, k: ZoneKind) => k === 'town' || !!s.bounty || !!s.recent.paths?.includes(k); // (Questfall's bounties: every flight path open from the start, Steve 2026-12-20)
-/** The zones joined on foot (their maps' passes, the city's north gate road): who's next door to whom. */
-const LINKS: Map<ZoneKind, ZoneKind[]> = (() => {
-  const m = new Map<ZoneKind, ZoneKind[]>(), add = (a: ZoneKind, b: ZoneKind) => { if (!(m.get(a) ?? []).includes(b)) m.set(a, [...(m.get(a) ?? []), b]); };
-  for (const k of ZONES) for (const [to] of MAPS[k].exits) { add(k, to); add(to, k); }
-  return m;
-})();
-/** The zone next door to walk into on the way from `from` to `to` (the fewest passes), or null if there's no way. */
-export function nextZone(from: ZoneKind, to: ZoneKind): ZoneKind | null {
-  if (from === to) return null;
-  const back = new Map<ZoneKind, ZoneKind>([[from, from]]), todo = [from];
-  while (todo.length) {
-    const k = todo.shift()!;
-    for (const n of LINKS.get(k) ?? []) if (!back.has(n)) { back.set(n, k); if (n === to) { let c = n; while (back.get(c) !== from) c = back.get(c)!; return c; } todo.push(n); }
-  }
-  return null;
-}
-/** Where to head when there's nothing more to do here: the flight master if he'll fly you to the quests' zone, else
- *  the pass on the way there on foot (its flight master not found yet). */
-function onward(s: State, z: Zone, to: ZoneKind = s.questZone): Vec {
-  const here = hereKind(s);
-  if (to === here || s.bounty || knowsPath(s, to)) return { ...z.flight.at }; // (Questfall's bounties: every zone flown to, Steve 2026-12-20)
-  const hop = nextZone(here, to), e = hop ? z.exits?.find(x => x.to === hop) : undefined;
-  return e ? { ...e.at } : { ...z.flight.at };
-}
+/** Where to head when there's nothing more to do here: the flight master. */
+const onward = (z: Zone): Vec => ({ ...z.flight.at });
 /** Walking up to a zone's flight master finds him: you can fly there from then on. */
 function findPath(s: State, ev: GameEvent[]) {
   if (s.tick % 6 || s.phase !== 'fight') return;
@@ -1238,11 +1216,10 @@ function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
   p.pos = to; p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null;
 }
 
-/** Off to another zone (flown from a flight master, hearthed home to the city, or walked through a pass): its camps
- *  asleep, whatever was about here is left behind (loot lying about comes with you), and you land by its flight master
- *  (or, walked over through a pass, just inside the mouth of the way back, as far across it as you were and facing on
- *  the way you were going, so you walk on without a break). Every zone is one fixed map (maps/). */
-function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind, out = 0, across = 0) {
+/** Off to another zone (flown from a flight master, or hearthed home to the city; never on foot: Steve 2026-12-24, "We
+ *  don't need to allow players to walk between zones"): its camps asleep, whatever was about here is left behind (loot
+ *  lying about comes with you), and you land by its flight master. Every zone is one fixed map (maps/). */
+function travel(s: State, to: ZoneKind, ev: GameEvent[]) {
   // Questfall (Steve 2026-12-20): what's on the ground waits there while you go to town (to sell and come back); off to
   // another wild zone, it comes with you as far as your bag has room.
   const here = hereKind(s);
@@ -1253,7 +1230,6 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind, out = 
   }
   else updateLoot(s, ev, true);
   if (s.globes) s.globes = []; // (a zone's globes stay in it)
-  const was = { ...s.player.pos };
   // (Every wild zone is one fixed map, its map's ( Steve 2026-12-17): the seed only names it.)
   s.worldSeed = zoneSeed(s.townSeed, to);
   if (s.rift?.on && s.rift.zone !== to) { if (s.rift.home) delete s.rift; else delete s.rift.on; } // (out of the rift: done, or it waits as it is)
@@ -1262,38 +1238,10 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind, out = 
   s.camps = freshCamps(z); rareStill(s, z); updateRare(s, z);
   s.enemies = []; s.shots = []; s.boss = null; s.trap = null; s.grounds = undefined; s.place = null;
   if (s.bounty && s.lying?.at === to) { s.loot = s.lying.loot; delete s.lying; } // (back for what you left)
-  // (Walked in through a pass from the zone next door: you arrive on the road just inside its way back.)
-  const back = from ? z.exits?.find(e => e.to === from) : undefined;
-  const side = !!back && !!from && zone(zoneSeed(s.townSeed, from)).exits?.find(e => e.to === to)?.side === OPPOSITE[back.side];
-  if (back && !side) { p.pos = { ...back.land }; p.facing = back.face; } // (its way back faces another way than you left by: just inside it, facing in)
-  else if (back) {
-    // (Just where you'd be if the two zones lay side by side, mouth to mouth: as far over the line, as far across the
-    // way, whose sides run opposite ways on the two sides of the edge.)
-    const { n, t } = passAxes(back);
-    p.pos = { x: back.at.x - n.x * out - t.x * across, z: back.at.z - n.z * out - t.z * across };
-    collide(s.worldSeed, p.pos, PLAYER.radius);
-  } else { p.pos = { ...z.flight.land }; p.facing = landFacing(z); }
+  p.pos = { ...z.flight.land }; p.facing = landFacing(z);
   p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null; p.hearthT = 0; p.action = { kind: 'none' };
   arrive(s);
-  ev.push({ type: 'flew', to, name: z.name, ...(back && side ? { walked: true, shift: sub(p.pos, was) } : {}) });
-}
-
-/** A pass's way out (n, from its road inside to its mouth) and across it (t). */
-function passAxes(e: { at: Vec; land: Vec }) {
-  const d = sub(e.at, e.land), l = len(d) || 1, n = { x: d.x / l, z: d.z / l };
-  return { n, t: { x: -n.z, z: n.x } };
-}
-
-/** Walking out of a zone through one of its passes (its map; Steve, 2026-12-17: "entrances and exits to each zone
- *  walkable", then "remove loading screens between zones when running between them"): cross the mouth's line on the
- *  zone's edge and you're in the zone beyond, at any level (its quests wait on the level, not the road), walking on
- *  from just inside its way back. */
-function walkOut(s: State, ev: GameEvent[]) {
-  const here = hereKind(s), p = s.player.pos;
-  for (const e of zone(s.worldSeed).exits ?? []) {
-    const { n, t } = passAxes(e), r = sub(p, e.at), out = r.x * n.x + r.z * n.z, across = r.x * t.x + r.z * t.z;
-    if (out > PASS.edge && out < 8 && Math.abs(across) < PASS.half) { if (s.rift?.on) { p.x -= n.x * out; p.z -= n.z * out; return; } /* (no walking out of a rift) */ travel(s, e.to, ev, here, out, across); return; }
-  }
+  ev.push({ type: 'flew', to, name: z.name });
 }
 
 /** A zone's ground as a box (m): the city's bounds, a wild zone's area. */
@@ -1388,7 +1336,6 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   const p = s.player, hp0 = p.hp;
   const n0 = ev.length;
   updatePlayer(s, p, input, ev);
-  walkOut(s, ev);
   if (hereKind(s) !== hereKind(prev)) return { state: s, events: ev }; // (walked out into the next zone: it starts next tick)
   findPath(s, ev);
   // A twin class's moves run as their Warrior's or Hunter's (TWIN); the buttons hear back under the class's own names.
@@ -2235,12 +2182,12 @@ export function objectives(s: State, mobs = true): Vec[] {
   // (Off to your class trainer: in the city, their building's door.)
   if (here === 'town' && s.givers.some(g => g.quest === 'trainer' && g.status === 'done')) { const t = trainerOf(s); if (t) out.push(doorOf(t)); }
   // (In the city, all there is to do is fly out: the flight master.)
-  if (!out.length && (s.bounty ? here === 'town' : !atQuests(s))) return [onward(s, z)];
+  if (!out.length && (s.bounty ? here === 'town' : !atQuests(s))) return [onward(z)];
   for (const g of s.givers) if (g.status === 'taken' && g.where === here) out.push(...takenGoals(s, z, g, mobs));
   // A quest done: back to its giver. Nothing taken (or nothing left to find): the givers with quests on offer.
   s.givers.forEach((g, k) => { if (g.status === 'done' && g.quest !== 'trainer' && giverHere(s, k)) out.push(giverAt(s, k)); });
   if (!out.length && questsOn(s) < QUEST.log) s.givers.forEach((g, k) => { if (g.status === 'offer' && giverHere(s, k)) out.push(giverAt(s, k)); });
-  if (!out.length) return [onward(s, z)]; // (nothing more here: fly on, or walk on to a zone whose flight master you've not found)
+  if (!out.length) return [onward(z)]; // (nothing more here: fly on)
   return out;
 }
 
@@ -2277,15 +2224,15 @@ export const tracked = (s: State): number | null => {
 
 /** Where the active quest leads (Steve 2026-12-19: a golden arrow head to the nearest mob or objective): its mobs,
  *  boss or things in its own zone; done, back to whoever takes it in; in another zone, the way there (the flight
- *  master, or the pass towards it). */
+ *  master). */
 export function questGoals(s: State, k: number): Vec[] {
   const g = s.givers[k];
   if (!g || (g.status !== 'taken' && g.status !== 'done')) return [];
   const z = zone(s.worldSeed), here = hereKind(s);
-  if (g.quest === 'trainer' || g.quest === 'talents') { const t = here === 'town' ? trainerOf(s) : null; return [t ? doorOf(t) : onward(s, z, 'town')]; }
-  if (g.quest === 'market') { const m = here === 'town' ? townOf(s).pieces.find(q => q.kind.startsWith('t_market_')) : null; return [m ? doorOf(m) : onward(s, z, 'town')]; }
-  if (s.bounty && g.status === 'done') { if (!bountiesReady(s)) return []; const b = boardAt(s); return [b ?? onward(s, z, 'town')]; } // (Last Stand: handed in at the board, all three at once)
-  if (g.where !== here) return [onward(s, z, g.where)];
+  if (g.quest === 'trainer' || g.quest === 'talents') { const t = here === 'town' ? trainerOf(s) : null; return [t ? doorOf(t) : onward(z)]; }
+  if (g.quest === 'market') { const m = here === 'town' ? townOf(s).pieces.find(q => q.kind.startsWith('t_market_')) : null; return [m ? doorOf(m) : onward(z)]; }
+  if (s.bounty && g.status === 'done') { if (!bountiesReady(s)) return []; const b = boardAt(s); return [b ?? onward(z)]; } // (Last Stand: handed in at the board, all three at once)
+  if (g.where !== here) return [onward(z)];
   if (g.status === 'done') return [giverAt(s, k)];
   const q = questDef(s, g.quest), boss = q.kind === 'boss' && s.boss !== null ? s.enemies.find(e => e.id === s.boss && alive(e)) : undefined;
   if (boss) return [{ ...boss.pos }];
