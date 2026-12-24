@@ -101,10 +101,13 @@ button { font-family: var(--body); }
 #questcard .card.stone .rewards { flex-wrap: wrap; gap: 6px; } #questcard .card.stone .rw { min-width: 0; width: 50px; height: 50px; padding: 0; } .card.stone .rwinfo { min-height: 96px; } #questcard .card.stone .foot { position: sticky; bottom: -1px; padding-top: 8px; background: #e6d3a3; } #questcard .card.stone .trade { display: block; margin: 0 auto; } #questcard .card.stone .trade:disabled { opacity: 1; filter: grayscale(.8) brightness(.75); }
 .card.rift .zone b { overflow: hidden; text-overflow: ellipsis; }
 .card.rift .zones { display: grid; gap: 6px; }
-/* The stone's filter, each lit while it's on; the list keeps its height whatever's in it. */
-.card.stone .sfilter { display: grid; grid-template-columns: auto auto auto; gap: 6px; margin: 10px 0 8px; }
-#questcard .card.stone .sfilter button { min-width: 0; min-height: 44px; margin: 0; padding: 0 4px; font: 500 14px/1.1 var(--body); color: #5a4426; background: none; border: 1px solid #9a7a4a; border-radius: 5px; box-shadow: none; text-shadow: none; letter-spacing: 0; text-transform: none; }
-#questcard .card.stone .sfilter button[aria-pressed="true"] { color: #fff; background: #1f4f8f; border-color: #14386e; }
+/* The stone's filters, dropped down over the list, which keeps its height whatever's in it. */
+.card.stone .sfilter { position: relative; display: flex; justify-content: flex-end; margin: 8px 0; }
+#questcard .card.stone .sfilter button { width: auto; min-width: 116px; min-height: 44px; margin: 0; padding: 0 12px; font: 14px var(--title); color: var(--btn-text); background: var(--btn-alt); border: 0; border-radius: 5px; box-shadow: var(--btn-edge); text-shadow: var(--outline); }
+.sfilter .caret { display: inline-block; transition: transform .15s; } .sfilter [aria-expanded="true"] .caret { transform: rotate(180deg); }
+.card.stone .sfilter .menu { position: absolute; top: 48px; right: 0; z-index: 3; min-width: 200px; padding: 4px 0; background: #f4e6c2; border: 1px solid #9a7a4a; border-radius: 5px; box-shadow: 0 6px 16px #0008; }
+.card.stone .sfilter label { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; font: 500 16px var(--body); color: #2e1c0a; cursor: pointer; }
+.card.stone .sfilter input { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; accent-color: #1f4f8f; }
 .card.stone .list.road { height: 440px; flex: 0 1 auto; } .card.stone .list .none { margin: 40px 0; }
 .card.stone .top { display: flex; justify-content: center; align-items: center; gap: 16px; } #questcard .card.stone .top .tolore { margin: 10px 0 0; } #questcard .card.stone .go { flex: none; min-height: 48px; }
 .card.stone .left { margin: 12px 2px 0; } #questcard .card.stone .left p { display: flex; justify-content: space-between; margin: 0; padding: 4px 0; font: 500 15px var(--body); text-align: left; } #questcard .card.stone .left p.full { color: #6a5636; }
