@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyStats, getAccountStats, getStats, rollUp, track } from './stats';
+import { emptyStats, getAccountStats, getStats, migrateStats, rollUp, track } from './stats';
 import { ACHIEVEMENTS, pointsOf, worth } from './achievements';
 import type { GameEvent, State } from '../engine/types';
 
@@ -29,5 +29,14 @@ describe('account stats', () => {
   it('add up the points of what is earned', () => {
     const [a, b] = ACHIEVEMENTS;
     expect(pointsOf({ [a.id]: 1, [b.id]: 2, gone: 3 })).toBe(worth(a) + worth(b));
+  });
+
+  it('bests by the rifts\' old numbers come down by nine, once; the Meeting Stone\'s dungeons count apart', () => {
+    const old = { bestRift: 14, cleanRift: 6, riftZones: { crypt: 14, nexus: 3 }, cleanZones: { crypt: 6 } }, now = migrateStats({ ...old });
+    expect(now).toMatchObject({ bestRift: 5, cleanRift: 0, riftZones: { crypt: 5, nexus: 0 }, cleanZones: { crypt: 0 } });
+    expect(migrateStats({ ...now })).toEqual(now); expect(migrateStats({ ...emptyStats(), bestRift: 7 }).bestRift).toBe(7);
+    const st = getStats(), was = [st.rifts, st.bestRift, st.dungeons ?? 0];
+    track([{ type: 'riftClear', pos: { x: 0, z: 0 }, tier: 0, zone: 'ragefire', clean: true }], { tick: 1, enemies: [] } as never);
+    expect([st.rifts, st.bestRift, st.dungeons]).toEqual([was[0], was[1], was[2]! + 1]); expect(st.riftZones!.ragefire).toBe(0);
   });
 });

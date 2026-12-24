@@ -15,7 +15,7 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
 
 ### Identity
 1. **One WoW zone or dungeon it stands for, and one for every one of them** (2026-12-23): even similar ones are split out,
-   dungeons are laid out as zones are, but are the Nether Rifts, with no quests (2026-12-24). **Laid out from that zone's WoW map** and kept in parity with it: settlement, roads,
+   dungeons are laid out as zones are, but are entered at the Meeting Stone or as Nether Rifts, raids too, with no quests (2026-12-24). **Laid out from that zone's WoW map** and kept in parity with it: settlement, roads,
    landmarks, mobs and chests where WoW has them (`docs/zone-maps.md`). Compare with the original (the private
    `questfall-maps` repository) before changing a layout. Blizzard's own images never go in this repository.
 2. **One fixed name**, the same every visit, and its settlement's too: **as close as possible to WoW's own, a small

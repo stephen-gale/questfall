@@ -2,7 +2,7 @@
 
 Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For zones, notable elite enemies will be the rift
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. A dungeon
-is a Nether Rift (Steve, 2026-12-24): its boss comes out by you once the bar is full, and ends it. An outdoor zone's is its boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
+and raid is played as a Nether Rift, or from the Meeting Stone (Steve, 2026-12-24): its boss comes out by you once the bar is full, and ends it. An outdoor zone's is its boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
 **253 of 253 are in the game.** Every zone has its guardian.
 
@@ -140,7 +140,7 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 
 ## Raids
 
-Each of a raid's bosses waits in a room of his own and stays down till you next come in; each has a boss quest of his own, and the last is the raid's guardian in a Nether Rift.
+Each of a raid's bosses waits in a room of his own and stays down till you next come in; the last is the raid's guardian, out once the bar is full. (Their boss quests are off since raids became rifts, 2026-12-24.)
 
 | Raid | WoW's | Ours | Body | Status |
 |---|---|---|---|---|

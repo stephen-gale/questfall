@@ -98,7 +98,7 @@ export const holds = (skills: readonly string[] | undefined, id: string) => !ski
 export const DRUID_FORMS: Partial<Record<Style, string>> = { shield: 'Bear Form', two: 'Cat Form' };
 /** An item's armour type (armour pieces only; items from before leather are plate). */
 export const armourType = (it: Item): ArmourType | undefined => (ARMOUR_KINDS.includes(it.kind) ? it.material ?? 'plate' : undefined);
-const ARMOUR_KINDS: ItemKind[] = ['head', 'shoulders', 'chest', 'hands', 'legs', 'feet'];
+export const ARMOUR_KINDS: ItemKind[] = ['head', 'shoulders', 'chest', 'hands', 'legs', 'feet'];
 /** The Archer's quiver slot (the Mage's off-hand orb) opens at level 16 (as the Knight's off hand); none drop before. */
 export const QUIVER_LEVEL = 30;
 /** Pieces that come later, as WoW's (Steve, 2026-12-18): no helms or shoulders drop (or are a quest's reward) before
@@ -320,7 +320,7 @@ const DROPS: Record<ClassId, [ItemKind, number][]> = {
 /** The class sets, thirteen a class, one piece of each kind it wears, item level 60, fixed stats (`budget` × a green's points,
  *  by set) and bonuses for wearing enough of one (sets.ts). WoW's Tier 0 is the set of levels 50 to 60 (Steve 2026-12-23):
  *  its pieces are the blues that drop from level `from` (rollItem). The rest are epics, only from Nether Rifts' guardians, a set
- *  every ten rifts: Tier 0.5 from Rift 1, 1 from 10, 2 from 20, 2.5 from 30, 3 from 40, then Outland's (4 to 6) from 50 and Northrend's (7 to 10) from 80 to 110 (RIFT_LOOT). A piece you hold (worn, in the bag
+ *  every ten rifts: Tier 1 from Rift 1, 2 from 11, 2.5 from 21, 3 from 31, then Outland's (4 to 6) from 41 and Northrend's (7 to 10) from 71 to 110 (RIFT_LOOT); Tier 0.5 from the Meeting Stone's late dungeons at 60. A piece you hold (worn, in the bag
  *  or picked up this run) is out of the pool, so none drops twice. `bracket`: the class each counts as, above the greens'. */
 export const EPIC = { level: 60, from: 50, budget: [1.5, 2, 2.4, 2.9, 3.5, 4.2, 5, 5.9, 6.9, 8, 9.2, 10.5, 12], bracket: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18] };
 interface SetDef { name: string; pieces: Partial<Record<ItemKind, { name: string; weapon?: WeaponType }>> }
@@ -428,9 +428,13 @@ export const setTier = (it: Item | undefined): SetTier | undefined => pieceOf(it
 export const isSetPiece = (it: Item) => !!pieceOf(it);
 /** The class (bracket) an item counts as when filling in sets: a class set's piece its own, above every other. */
 export const heldBracket = (it: Item) => { const p = pieceOf(it); return p ? EPIC.bracket[p.tier] : bracketOf(it.level); };
-/** The pieces of a class's set still to find: those it doesn't hold (`have`: haveOf), nor better, less any in `skip`. */
-export const epicsLeft = (cls: ClassId, have: Partial<Record<ItemKind, number>> = {}, skip: ItemKind[] = [], tier: SetTier = 2): ItemKind[] =>
-  (Object.keys(SETS[tier][cls].pieces) as ItemKind[]).filter(k => (have[k] ?? -1) < EPIC.bracket[tier] && !skip.includes(k));
+/** A set piece's key, as its look is collected under (profile.looks). */
+export const pieceKey = (kind: string, tier: SetTier) => `${kind}:t${tier}`;
+/** The pieces of a class's set still to find: those it doesn't hold (`have`: haveOf), nor better, less any in `skip`; and, with
+ *  `looks` (every armour piece ever found), those never found, however good what you wear now (Steve 2026-12-24: "a reason to
+ *  replay earlier rift levels - to collect missing set pieces"). */
+export const epicsLeft = (cls: ClassId, have: Partial<Record<ItemKind, number>> = {}, skip: ItemKind[] = [], tier: SetTier = 2, looks?: string[]): ItemKind[] =>
+  (Object.keys(SETS[tier][cls].pieces) as ItemKind[]).filter(k => ((have[k] ?? -1) < EPIC.bracket[tier] || (!!looks && ARMOUR_KINDS.includes(k) && !looks.includes(pieceKey(k, tier)))) && !skip.includes(k));
 /** A set piece as it's made now: one saved under its set's old name, or found when its set gave less, brought up. (For an hour
  *  Tier 0.5 was the blue set of levels 50 to 60: a blue piece of it is Tier 0's now.) */
 export const freshPiece = (it: Item): Item => {

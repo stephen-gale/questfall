@@ -1,7 +1,7 @@
 import { ARCANITE, ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, SWIFT_LEVEL, MONEY, TWIN, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up), and the difficulty picked.
-import { STRENGTH_SLOTS, QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, setOf, setTier, epicItem, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Strength, type StrengthSlot, type Style } from '../engine/loot';
+import { STRENGTH_SLOTS, QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, setOf, setTier, epicItem, pieceKey, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Strength, type StrengthSlot, type Style } from '../engine/loot';
 import { DIFFICULTY, MAX_LEVEL, NORMAL, validTalents, type Build, type Talents } from '../engine/talents';
 import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
@@ -66,7 +66,8 @@ export interface Profile {
   setCard?: boolean; // the card explaining set bonuses and transmog has been shown (with the first piece of a class set)
   upgrade?: boolean; // an item better than what's worn has gone in the bag since the Character screen was last open (the dot)
   fresh?: number[]; // items put on by themselves (into an empty slot) since the Character screen was last open: a dot on each, and on the portrait
-  riftTier?: number; // how hard a Nether Rift they last picked
+  riftTier?: number; // how hard a Nether Rift they last picked, as they were numbered till 2026-12-24 (9 more)
+  riftPick?: number; // and since
   style?: Style; // the fighting style last used (a run starts in it if its weapons are still worn)
   name?: string; // the character's name (chosen when made; editable by the cog on the character select)
   recent?: Recent; // the zones flown to and quests taken lately, most recent first (quest offers lean away from them)
@@ -178,7 +179,7 @@ export const wornNews = (p: Profile) => !!p.fresh?.some(id => Object.values(p.wo
 export const worn = (p: Profile) => GEAR_SLOTS.map(s => p.worn[s]).filter((x): x is Item => !!x);
 
 /** What the character takes into a run. */
-export const buildOf = (p: Profile): Build => ({ bounty: true, cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level, p.skills ?? [], p.strength), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: mounted(p), mount: p.mount, pets: [...(p.pets ?? [])], mounts: [...(p.mounts ?? [])], skills: [...(p.skills ?? [])], have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight') }); // (newGame keeps it to the abilities you can use)
+export const buildOf = (p: Profile): Build => ({ bounty: true, cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level, p.skills ?? [], p.strength), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: mounted(p), mount: p.mount, pets: [...(p.pets ?? [])], mounts: [...(p.mounts ?? [])], skills: [...(p.skills ?? [])], looks: [...(p.looks ?? [])], have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight') }); // (newGame keeps it to the abilities you can use)
 
 /** An item picked up (straight away, mid-run): armour, a shield, a two-handed or a ranged weapon goes on if its slot is
  *  empty and the class can use it; a one-handed weapon never does (main hand or off hand is yours to choose), so it,
@@ -335,7 +336,7 @@ export function buyMount(p: Profile, id: MountId): boolean {
 // sets you pick up is collected for good, even if the item is sold; at the city's blacksmith you can show any collected
 // look of a slot over what's worn there.
 /** A look's key: the slot and the tier of the set it's from (SETS). */
-export const lookKey = (slot: GearSlot, tier: SetTier) => `${slot}:t${tier}`;
+export const lookKey: (slot: GearSlot, tier: SetTier) => string = pieceKey;
 /** Collect an item's look, if it's armour of one of your class's sets. */
 export function learnLook(p: Profile, it: Item) {
   const tier = setTier(it);

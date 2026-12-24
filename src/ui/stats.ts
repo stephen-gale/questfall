@@ -35,6 +35,8 @@ export interface Stats {
   bestRift?: number; // the hardest Nether Rift completed
   rares?: Record<string, number>; // rare elites defeated, by name
   rifts?: number; // Nether Rifts completed
+  dungeons?: number; // dungeons of the Meeting Stone's completed
+  rungs?: number; // which numbering of the rifts these are by (RUNGS)
   cleanRift?: number; // the hardest completed without falling
   riftZones?: Record<string, number>; cleanZones?: Record<string, number>; // the hardest completed in each dungeon, and without falling
   chests?: number; // treasure chests opened
@@ -51,11 +53,13 @@ export interface Stats {
 }
 
 const KEY = 'laststand-stats';
+/** The rifts' numbering: 2 since 2026-12-24, when what was Rift 10 became Rift 1 (the first nine the Meeting Stone's dungeons now). */
+const RUNGS = 2;
 export const emptyStats = (): Stats => ({ timePlayed: 0, enemiesDefeated: 0, runs: 0, runsCompleted: 0, fastestRun: 0, deaths: 0, bossesSlain: 0, bestLevel: 1, mostKillsInRun: 0,
   longestRun: 0, parries: 0, overpowers: 0, charges: 0, crits: 0, damageDealt: 0, damageTaken: 0, kills: {}, itemsFound: 0,
-  dodges: 0, campsCleared: 0, quests: 0, questZones: {}, zones: {}, blues: 0, earned: {} });
+  dodges: 0, campsCleared: 0, quests: 0, questZones: {}, zones: {}, blues: 0, earned: {}, rungs: RUNGS });
 
-/** Saved stats as they stand now: the red canyons' code name was `savanna` till 2026-12-15 (now `canyons`), so its
+/** Saved stats as they stand now (call it before they're filled in from emptyStats): bests by the rifts' old numbers brought to the new; the red canyons' code name was `savanna` till 2026-12-15 (now `canyons`), so its
  *  flights, quests handed in and achievement move to the new key. */
 export function migrateStats<T extends Partial<Stats>>(s: T): T {
   const was = 'savanna', now = 'canyons';
@@ -63,13 +67,19 @@ export function migrateStats<T extends Partial<Stats>>(s: T): T {
     const o = s[m];
     if (o && was in o) { o[now] = (o[now] ?? 0) + o[was]; delete o[was]; }
   }
+  if (s.rungs !== RUNGS) {
+    const now = (n: number) => Math.max(0, n - 9);
+    for (const k of ['bestRift', 'cleanRift'] as const) if (s[k]) s[k] = now(s[k]!);
+    for (const m of ['riftZones', 'cleanZones'] as const) if (s[m]) s[m] = Object.fromEntries(Object.entries(s[m]!).map(([k, v]) => [k, now(v)]));
+    s.rungs = RUNGS;
+  }
   const e = s.earned;
   if (e && `zonequests-${was}` in e) { e[`zonequests-${now}`] ??= e[`zonequests-${was}`]; delete e[`zonequests-${was}`]; }
   return s;
 }
 
 export function loadStats(): Stats {
-  try { return migrateStats({ ...emptyStats(), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }); } catch { return emptyStats(); }
+  try { return { ...emptyStats(), ...migrateStats(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Stats>) }; } catch { return emptyStats(); }
 }
 
 /** Account-wide stats (`laststand-account`): every character's, rolled up and kept for good, even after a character is
@@ -82,7 +92,7 @@ export function rollUp(into: Stats, s: Partial<Stats>) {
   into.bestLevel = Math.max(into.bestLevel, s.bestLevel ?? 1);
   into.mostKillsInRun = Math.max(into.mostKillsInRun, s.mostKillsInRun ?? 0);
   into.longestRun = Math.max(into.longestRun, s.longestRun ?? 0);
-  for (const k of ['rifts', 'chests', 'coin', 'epics', 'boards', 'interrupts', 'furies'] as const) if (s[k]) into[k] = (into[k] ?? 0) + s[k]!;
+  for (const k of ['rifts', 'dungeons', 'chests', 'coin', 'epics', 'boards', 'interrupts', 'furies'] as const) if (s[k]) into[k] = (into[k] ?? 0) + s[k]!;
   for (const k of ['bestRift', 'cleanRift', 'bigHit', 'atOnce', 'bestStreak'] as const) if (s[k]) into[k] = Math.max(into[k] ?? 0, s[k]!);
   for (const [k, v] of Object.entries(s.rares ?? {})) (into.rares ??= {})[k] = (into.rares[k] ?? 0) + v;
   for (const m of ['riftZones', 'cleanZones'] as const) for (const [k, v] of Object.entries(s[m] ?? {})) (into[m] ??= {})[k] = Math.max(into[m]![k] ?? 0, v);
@@ -93,7 +103,7 @@ export function rollUp(into: Stats, s: Partial<Stats>) {
 function loadAccount(): Stats {
   try {
     const kept = localStorage.getItem(ACCOUNT_KEY);
-    if (kept) return migrateStats({ ...emptyStats(), ...JSON.parse(kept) });
+    if (kept) return { ...emptyStats(), ...migrateStats(JSON.parse(kept) as Partial<Stats>) };
     const a = rollUp(emptyStats(), loadStats());
     const roster = JSON.parse(localStorage.getItem('laststand-roster') ?? 'null') as { chars?: Record<string, { stats: string | null }> } | null;
     for (const c of Object.values(roster?.chars ?? {})) if (c.stats) rollUp(a, migrateStats(JSON.parse(c.stats) as Partial<Stats>));
@@ -145,9 +155,9 @@ export function track(events: GameEvent[], s: State) {
       case 'charge': st.charges++; break;
       case 'bossDown': st.bossesSlain++; break;
       case 'riftClear':
-        st.rifts = (st.rifts ?? 0) + 1; st.bestRift = Math.max(st.bestRift ?? 0, e.tier);
+        if (e.tier) { st.rifts = (st.rifts ?? 0) + 1; st.bestRift = Math.max(st.bestRift ?? 0, e.tier); } else st.dungeons = (st.dungeons ?? 0) + 1; // (0: the Meeting Stone's)
         for (const m of e.clean ? ['riftZones', 'cleanZones'] as const : ['riftZones'] as const) (st[m] ??= {})[e.zone] = Math.max(st[m]![e.zone] ?? 0, e.tier);
-        if (e.clean) st.cleanRift = Math.max(st.cleanRift ?? 0, e.tier);
+        if (e.clean && e.tier) st.cleanRift = Math.max(st.cleanRift ?? 0, e.tier);
         break;
       case 'die': st.streak = 0; break;
       case 'chest': st.chests = (st.chests ?? 0) + 1; break;

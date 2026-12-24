@@ -362,7 +362,7 @@ describe('zones', () => {
     const town = zoneSeed(5, 'town'), s = newGame(5, town, { level: 30 }); s.player.pos = { ...zone(s.worldSeed).flight.at, z: zone(s.worldSeed).flight.at.z + 12 };
     expect(flights(s)).toHaveLength(ZONES.filter(hasQuests).length); // (every zone, at any level: Steve 2026-12-20; the dungeons are rifts: 2026-12-24)
     expect(land(s, 'jungle').s.worldSeed).toBe(town); // (too far from him)
-    for (const k of ['jungle', 'haunted', 'moltencore'] as const) { // (the wild, and a raid, reached only this way)
+    for (const k of ['jungle', 'haunted'] as const) {
       let r = flyTo(newGame(5, town, { level: 30 }), k);
       const z = zone(r.s.worldSeed);
       expect(z.kind).toBe(k); expect(r.events.some(e => e.type === 'flew' && e.to === k && e.name === z.name)).toBe(true);

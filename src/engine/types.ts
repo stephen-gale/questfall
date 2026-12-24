@@ -126,9 +126,9 @@ export type Phase = 'fight' | 'dead' | 'ghost'; // (a run goes on, quest after q
 export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string }; down?: Record<number, number>; swarm?: true } // swarm: a new character's first pack, big and easy (OPENING); rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies); down: its killed enemies by slot, and seconds till each comes back (CAMP.respawn, wherever you are)
 
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
-export interface Recent { honour?: number; /* Honourable Kills (rivals.ts), kept for good */ zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; rifts?: ZoneKind[]; /* the dungeons whose rifts you've completed, none again till all have been */ done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldenshire, Elwin Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
+export interface Recent { honour?: number; /* Honourable Kills (rivals.ts), kept for good */ zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; rifts?: ZoneKind[]; /* the dungeons and raids you've completed */ done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldenshire, Elwin Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
 
-/** Your Nether Rift (rifts.ts), kept till its guardian is down or you start another: how hard, which dungeon, how full its bar
+/** Your dungeon (tier 0) or Nether Rift (rifts.ts), kept till its guardian is down or you start another: how hard, which dungeon, how full its bar
  *  (RIFT.need) and where you stepped out. `on`: you're in it (else it waits as you left it while you're in the city). */
 export interface Rift {
   tier: number; zone: ZoneKind; fill: number; at: Vec; face: number;
@@ -182,7 +182,7 @@ export interface State {
   boss: number | null; // the Chieftain's id while he's up (a Chieftain quest's kills are done)
   /** Items lying on the ground (walk over one to pick it up), and those picked up this run. */
   lying?: { at: ZoneKind; loot: State['loot'] }; // Questfall: a wild zone's loot left on the ground while you're in town (Steve 2026-12-20: to sell and come back for it)
-  loot: { id: number; pos: Vec; item: Item; reward?: number; full?: boolean; lie?: number; near?: boolean }[]; found: Item[]; have: Partial<Record<ItemKind, number>>; // have: the best class (bracket) of each kind of your own gear you hold, for drops to fill in (loot.ts, haveOf); reward: a quest's, seconds till it comes to you by itself; lie: seconds it lies before it can be picked up (a bounty's, its light seen); near: you've been by it as it lay, so it comes to you once it can be picked up
+  loot: { id: number; pos: Vec; item: Item; reward?: number; full?: boolean; lie?: number; near?: boolean }[]; found: Item[]; looks?: string[]; /* every armour piece of a set ever found (pieceKey) */ have: Partial<Record<ItemKind, number>>; // have: the best class (bracket) of each kind of your own gear you hold, for drops to fill in (loot.ts, haveOf); reward: a quest's, seconds till it comes to you by itself; lie: seconds it lies before it can be picked up (a bounty's, its light seen); near: you've been by it as it lay, so it comes to you once it can be picked up
   player: Player; enemies: Enemy[]; nextId: number;
   place: string | null; // where you are, named as you walk in: an area's kind, 'town', or `forest:N` (a stretch of forest)
   /** Each wild zone's treasure chest (chests.ts, CHEST): at which of its spots one stands (-1: none just now), the spot
@@ -206,7 +206,7 @@ export interface Input {
   bagFull?: boolean; // no room in your bag: a quest's reward is dropped at your feet, and items on the ground stay there
   board?: ZoneKind | null; // Last Stand: the three bounties handed in at the board in the city
   visit?: 'trainer' | 'market' | null; // Last Stand: you opened your trainer's building or the market (an errand there done)
-  rift?: 'in' | number | null; // stepping into the rift by the Wizard's Sanctum: on with yours, or a new one this hard (1 to RIFT.tiers)
+  rift?: 'in' | { tier: number; zone?: ZoneKind } | null; // into a dungeon by the Meeting Stone (tier 0) or a rift by the Wizard's Sanctum (1 to RIFT.tiers): on with yours, or a new one, in the place picked
   riftAny?: boolean; // (Settings: rifts open at any level, for trying them)
   hearth?: boolean; // the Hearthstone used this tick: back to the inn it's set to, after its cast
   setHome?: boolean; // a tavern's innkeeper asked (standing by the tavern): the Hearthstone set to this town's inn

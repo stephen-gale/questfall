@@ -140,8 +140,10 @@ const CITY_PLAN: [string, number, number, keyof typeof DOOR][] = [
   // The market in the square, its stalls facing the flight master and the board (Steve 2026-12-21: the first thing you
   // reach back from a zone).
   ['t_market_colour', -4, 4, 's'],
+  // The Meeting Stone, by the quest board (Steve 2026-12-24): the dungeons are picked at it.
+  ['t_meeting_stone', -9.3, 12.6, 's'],
   // South of the gates' street: the church on the square, the Tree Shrine by the west wall, a row of houses, the Stormstone Circle by the east.
-  ['t_church_colour', -13, 8.8, 'n'], ['t_grove_oak', -26.5, 10, 'e'], ['tree_a', -8.5, 10.6, 's'], ['tree_b', 0.5, 10.6, 's'],
+  ['t_church_colour', -13, 8.8, 'n'], ['t_grove_oak', -26.5, 10, 'e'], ['tree_b', 0.5, 10.6, 's'],
   ['t_home_a_colour', 5.2, 8.2, 'n'], ['t_home_b_colour', 10.6, 8.2, 'n'],
   ['t_home_b_colour', 18.8, 8.2, 'n'], ['t_home_a_colour', 23.2, 8.2, 'n'], ['t_totems_stone', 32.2, 9.9, 's'],
   ['tree_a', 13.5, 11.5, 's'], ['tree_b', -17, 12, 's'],
@@ -337,8 +339,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     for (const [a, b] of CITY_STREETS) streets.push([at(a[0], a[1]), at(b[0], b[1])]);
     for (const [kind, dx, dz, door] of CITY_PLAN) {
       const p = at(dx, dz), rot = -DOOR[door], k = kind.replace(/^t_/, '').replace(/_(colour|dark|oak|stone)$/, '');
-      const rr = SIZE[k] ?? (kind.startsWith('tree') ? 0.7 : kind === 't_catapult' ? 1.6 : 0.5);
-      const scale = SIZE[k] ? (k === 'sanctum' ? SANCTUM_SCALE : k === 'hall' ? HALL_SCALE : k === 'grove' || k === 'totems' ? 1 : S * (GROW[k] ?? 1)) * BUILDING : S * (GROW[k] ?? 1);
+      const rr = SIZE[k] ?? (kind.startsWith('tree') ? 0.7 : kind === 't_catapult' ? 1.6 : k === 'meeting' ? 1.3 : 0.5);
+      const scale = SIZE[k] ? (k === 'sanctum' ? SANCTUM_SCALE : k === 'hall' ? HALL_SCALE : k === 'grove' || k === 'totems' ? 1 : S * (GROW[k] ?? 1)) * BUILDING : k === 'meeting' ? 1 : S * (GROW[k] ?? 1);
       if (rr > 0.6) placed.push({ ...p, rr });
       pieces.push({ kind: kind.replace('_colour', `_${colour}`), ...p, rot, scale, r: FOOT[k] ? 0 : SIZE[k] ? rr * 0.85 : kind === 't_target' || kind === 't_weaponrack' ? 0.5 : rr, ...(GROW[k] ? { sy: GROW_TALL } : {}) });
       solid(k, p, rot);

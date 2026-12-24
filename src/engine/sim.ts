@@ -19,15 +19,15 @@ import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, type MarkKind } from './landmarks';
 import { pointsAt, talentBonuses, TALENT_LEVEL, DIFFICULTY, EASY, NORMAL, crushing, glancing, hitTable, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
 import { SET_PULL, setBonusesOf, type SetBonus } from './sets';
-import { holds, BASE_OF, LOOT, isCaster, epicItem, epicsLeft, heldBracket, setTier, type Item, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
+import { holds, BASE_OF, LOOT, isCaster, epicItem, epicsLeft, heldBracket, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, detour, route, townWay, wayRound } from './nav';
 import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
 import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
-import { hasQuests, isRift, lookOf, MAPS, OPPOSITE, WORLD_AT } from './maps';
+import { hasQuests, isRaid, isRift, lookOf, MAPS, OPPOSITE, WORLD_AT } from './maps';
 import { placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
-import { riftBlow, riftEpic, riftHealth, riftLootTier, riftSet, riftSpot, riftWorth } from './rifts';
+import { hardOf, placesAt, riftBlow, riftEpic, riftHealth, riftLootTier, riftSet, riftSpot, riftWorth, STONE } from './rifts';
 import { CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, zoneTiers, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type WildKind, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city. */
@@ -142,7 +142,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const difficulty = DIFFICULTY[build.difficulty ?? NORMAL] ? build.difficulty ?? NORMAL : NORMAL, talents = validTalents(build.talents, level, cls);
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(worldSeed, z),
-    level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), ...(build.mount ? { mount: build.mount } : {}), ...(build.skills ? { skills: [...build.skills] } : {}), ...(build.pets ? { pets: [...build.pets] } : {}), ...(build.mounts ? { mounts: [...build.mounts] } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], have: { ...build.have },
+    level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), ...(build.mount ? { mount: build.mount } : {}), ...(build.skills ? { skills: [...build.skills] } : {}), ...(build.pets ? { pets: [...build.pets] } : {}), ...(build.mounts ? { mounts: [...build.mounts] } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], looks: [...(build.looks ?? [])], have: { ...build.have },
     kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { ...(build.recent?.honour ? { honour: build.recent.honour } : {}), zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), rifts: (build.recent?.rifts ?? []).filter(k => (ZONES as string[]).includes(k)), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as ZoneKind[]).filter(k => (ZONES as string[]).includes(k)), places: Object.fromEntries(Object.entries(build.recent?.places ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])), ...(build.recent?.home === 'town' || (ZONES as string[]).includes(build.recent?.home ?? '') ? { home: build.recent!.home } : {}) }, // (home: where the Hearthstone's set, kept with the character) // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
     place: z.kind === 'town' ? 'town' : null, ...(build.bounty ? { bounty: true } : {}) };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
@@ -202,10 +202,12 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   keep(() => {
     const r = old.rift;
     // (One from before every rift was a dungeon: gone, a new one waiting.)
-    if (!r || !isZone(r.zone) || !isRift(r.zone) || !Number.isInteger(r.tier) || r.tier < 1 || r.tier > RIFT.tiers) return;
+    if (!r || !isZone(r.zone) || !isRift(r.zone) || !Number.isInteger(r.tier) || r.tier < 0 || r.tier > RIFT.tiers) return;
+    // (Its number since they were tied to places, 2026-12-24: a Meeting Stone dungeon has none; a rift whose number is another place's now is gone.)
+    const at = r.zone as WildKind, tier = STONE.includes(at) ? 0 : r.tier; if (tier ? !placesAt(tier).includes(at) : !STONE.includes(at)) return;
     // (Where you stepped out is found afresh if it's laid out otherwise now; its bar kept.)
     const rz = zone(zoneSeed(s.townSeed, r.zone)), fine = (v?: Vec) => !!v && Number.isFinite(v.x) && Number.isFinite(v.z) && standable(rz, v), sp = fine(r.at) ? r : riftSpot(rz, s.seed);
-    s.rift = { tier: r.tier, zone: r.zone, fill: Math.max(0, Math.min(RIFT.need, num(r.fill, 0))), at: { ...sp.at }, face: num(sp.face, 0),
+    s.rift = { tier, zone: r.zone, fill: Math.max(0, Math.min(RIFT.need, num(r.fill, 0))), at: { ...sp.at }, face: num(sp.face, 0),
       ...(r.on && hereKind(s) === r.zone ? { on: true as const } : {}), ...(r.fell ? { fell: true as const } : {}), ...(r.home ? { home: { ...(fine(r.home) ? r.home : sp.at) } } : {}) };
   });
   keep(() => { if (Array.isArray(old.found)) s.found = [...old.found]; });
@@ -594,7 +596,7 @@ function rollCoin(s: State, e: Enemy, ev: GameEvent[]) {
   [r, seed] = rand(seed);
   if (!big && r >= MONEY.coinChance) return;
   [r, seed] = rand(seed);
-  const coin = Math.max(1, Math.round(MONEY.coin(e.level) * (1 + (r * 2 - 1) * MONEY.coinSpread) * (big ? MONEY.junkBoss : 1) * (1 + RIFT_LOOT.coin * (riftLootTier(tierIn(s)) - 1))));
+  const coin = Math.max(1, Math.round(MONEY.coin(e.level) * (1 + (r * 2 - 1) * MONEY.coinSpread) * (big ? MONEY.junkBoss : 1) * (1 + RIFT_LOOT.coin * (riftLootTier(hardIn(s)) - 1))));
   if (s.bounty) ev.push({ type: 'coin', amount: coin, pos: { ...e.pos } }); else e.coin = coin; // (Questfall: straight into your purse)
 }
 
@@ -912,7 +914,7 @@ function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = fa
 function rollDrop(s: State, blueChance = 0, starter = false, b?: number): Item {
   let item: Item;
   if (b === undefined) [b, s.seed] = rand(s.seed);
-  if (s.rift?.on && blueChance < 1) blueChance *= 1 + RIFT_LOOT.blue * (riftLootTier(tierIn(s)) - 1);
+  if (s.rift?.on && blueChance < 1) blueChance *= 1 + RIFT_LOOT.blue * (riftLootTier(hardIn(s)) - 1);
   const have = { ...s.have }; for (const { item: i } of [...s.loot, ...(s.lying?.loot ?? [])]) if (setTier(i) !== undefined) have[i.kind] = Math.max(have[i.kind] ?? -1, heldBracket(i)); // (a set piece on the ground is as good as held)
   [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId++, b < blueChance * LOOT.epicShare ? 'epic' : b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', have, starter);
   return item;
@@ -922,6 +924,7 @@ function rollDrop(s: State, blueChance = 0, starter = false, b?: number): Item {
 function take(s: State, item: Item, ev: GameEvent[], id = item.id) {
   s.found.push(item);
   if (usable(s.cls ?? 'knight', item)) s.have[item.kind] = Math.max(s.have[item.kind] ?? -1, heldBracket(item));
+  const tier = setTier(item); if (tier !== undefined) (s.looks ??= []).push(pieceKey(item.kind, tier));
   ev.push({ type: 'pickup', id, item });
 }
 
@@ -951,7 +954,7 @@ function spawnBoss(s: State, ev: GameEvent[], { boss, escort }: { boss: EnemyTyp
   const z = zone(s.worldSeed);
   let at = { ...lair };
   for (let k = 0; k < 24 && !fits(z, at, ENEMIES[boss].radius); k++) at = { x: lair.x + Math.sin(k * 2.4) * (1 + k * 0.4), z: lair.z + Math.cos(k * 2.4) * (1 + k * 0.4) };
-  const d = ENEMIES[boss], level = bossLevel(questLevelOf(s)), hp = Math.round(d.hp * mobScale(level).hp * bossHp(level) * riftHp(s));
+  const d = ENEMIES[boss], level = bossLevel(questLevelOf(s)), hp = Math.round(d.hp * mobScale(level).hp * bossHp(level) * riftHp(s) * raidEase(s, true));
   const id = s.nextId++;
   s.enemies.push({ id, type: boss, level, camp: 0, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: Math.PI, hp, maxHp: hp,
     state: 'spawn', t: d.spawn, cd: 1, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
@@ -1003,13 +1006,21 @@ export function riftAt(s: State): Vec | null {
 }
 /** Whether rifts are open to this character. */
 export const riftOpen = (s: State, any = false) => any || s.level >= RIFT.level;
-/** How hard the rift you're in is (1 outside one), and what that does to its mobs' health and blows. */
-const tierIn = (s: State) => s.rift?.on ? s.rift.tier : 1;
-const riftHp = (s: State) => riftHealth(tierIn(s)), riftHit = (s: State) => riftBlow(tierIn(s));
-/** A new rift: a dungeon whose rift you haven't completed (all of them done: any), nor the one you're giving up for it. */
-function openRift(s: State, tier: number) {
-  const all = ZONES.filter(k => isRift(k) && k !== s.rift?.zone), left = all.filter(k => !s.recent.rifts?.includes(k)), from = left.length ? left : all;
-  const k = from[Math.floor(rnd(s) * from.length)], sp = riftSpot(zone(zoneSeed(s.townSeed, k)), Math.floor(rnd(s) * 1e9));
+/** Where the Meeting Stone stands in the city (null out in the wild). */
+export function stoneAt(s: State): Vec | null {
+  const z = zone(s.worldSeed), q = z.kind === 'town' ? z.town?.pieces.find(q => q.kind === 't_meeting_stone') : undefined;
+  return q ? { x: q.x, z: q.z } : null;
+}
+/** Whether one of its dungeons is open to this character: from its level. */
+export const dungeonOpen = (s: State, k: ZoneKind, any = false) => any || s.level >= levelOf(k);
+/** How hard the dungeon or rift you're in is (1 outside one), and what that does to its mobs' health and blows. */
+const hardIn = (s: State) => s.rift?.on ? hardOf(s.rift.tier, s.rift.zone, s.level) : 1;
+const riftHp = (s: State) => riftHealth(hardIn(s)), riftHit = (s: State) => riftBlow(hardIn(s));
+/** A raid's bosses in a rift: made to be beaten alone, its last (`last`) nearer a dungeon's boss at the same number, those on the way less still. */
+const raidEase = (s: State, last: boolean) => s.rift?.on && isRaid(s.rift.zone) ? last ? RIFT.last : RIFT.side : 1;
+/** A new one, in a place of its own: somewhere else in it each time. */
+function openRift(s: State, tier: number, k: ZoneKind) {
+  const sp = riftSpot(zone(zoneSeed(s.townSeed, k)), Math.floor(rnd(s) * 1e9));
   s.rift = { tier, zone: k, fill: 0, at: sp.at, face: sp.face };
 }
 /** Through the portal into it. */
@@ -1021,18 +1032,24 @@ function stepIn(s: State, ev: GameEvent[]) {
   s.player.pos = { ...r.at }; s.player.facing = r.face; // (among its mobs, not by its flight master)
   if (s.pet) { s.pet.pos = followSpot(s.player); s.pet.target = null; }
 }
-/** Into the rift in the city: on with yours where you left it, or a new one of a tier. */
-function enterRift(s: State, how: 'in' | number, any: boolean, ev: GameEvent[]) {
-  const at = riftAt(s);
-  if (!at || !riftOpen(s, any) || len(sub(at, s.player.pos)) > RIFT.tap + 1) return;
-  if (how !== 'in') openRift(s, Math.max(1, Math.min(RIFT.tiers, Math.floor(how) || 1)));
-  if (s.rift) stepIn(s, ev);
+/** In from the city, by the Meeting Stone for a dungeon (tier 0) or the rift for the rest: on with yours where you left it, or a new one. */
+function enterRift(s: State, how: NonNullable<Input['rift']>, any: boolean, ev: GameEvent[]) {
+  const tier = how === 'in' ? s.rift?.tier : Math.max(0, Math.min(RIFT.tiers, Math.floor(how.tier) || 0));
+  if (tier === undefined) return;
+  const at = tier ? riftAt(s) : stoneAt(s);
+  if (!at || len(sub(at, s.player.pos)) > RIFT.tap + 1) return;
+  if (how !== 'in') {
+    const places = tier ? placesAt(tier) : STONE.filter(k => dungeonOpen(s, k, any)), k = places.find(k => k === how.zone) ?? (tier ? places[0] : undefined);
+    if (!k || (tier && !riftOpen(s, any))) return;
+    openRift(s, tier, k);
+  } else if (tier && !riftOpen(s, any)) return;
+  stepIn(s, ev);
 }
 /** A kill in a rift: so much more of its bar. */
 function fillRift(s: State, e: Enemy) {
   const r = s.rift;
   if (!r?.on || r.fill >= RIFT.need || e.camp <= 0) return;
-  r.fill += riftWorth(e.type, packSize(e.type, s.level), !!e.rare);
+  r.fill += riftWorth(e.type, packSize(e.type, s.level), !!e.rare, r.zone);
   if (r.fill > RIFT.need - 0.01) r.fill = RIFT.need;
 }
 /** Open ground near you for something of radius `r` to come out on, with nothing between: out in front of you if it can be. */
@@ -1060,25 +1077,34 @@ function updateRift(s: State, ev: GameEvent[]) {
     spawnBoss(s, ev, { boss: g, escort: GUARDIANS[g].escort }, at);
   }
 }
+/** A piece of the place's set you've yet to find, `chance` of the time, into a boss's body: whether there was one. */
+function setPiece(s: State, body: Enemy, set: SetTier, chance: number, ev: GameEvent[]) {
+  const about = [...s.loot, ...(s.lying?.loot ?? [])].map(l => l.item);
+  const left = epicsLeft(s.cls ?? 'knight', s.have, about.filter(i => setTier(i) === set).map(i => i.kind), set, s.looks);
+  if (!left.length || rnd(s) >= chance) return false;
+  const fresh = left.filter(k => !s.looks?.includes(pieceKey(k, set))), from = fresh.length ? fresh : left; // (never found, before one found and since sold)
+  intoBody(s, body, epicItem(s.cls ?? 'knight', from[Math.floor(rnd(s) * from.length)], s.nextId++, set), ev);
+  return true;
+}
 /** Its guardian down: what he leaves (RIFT_LOOT), and the portal home. */
 function endRift(s: State, body: Enemy, ev: GameEvent[]) {
-  const r = s.rift!, t = r.tier, L = RIFT_LOOT;
-  for (const from of L.drops) if (t >= from) intoBody(s, body, rollDrop(s, 1, false, rnd(s) < riftEpic(t) ? 0 : 0.999), ev);
-  const about = [...s.loot, ...(s.lying?.loot ?? [])].map(l => l.item);
-  const { set, chance } = riftSet(t), left = epicsLeft(s.cls ?? 'knight', s.have, about.filter(i => setTier(i) === set).map(i => i.kind), set);
-  if (left.length && rnd(s) < chance) intoBody(s, body, epicItem(s.cls ?? 'knight', left[Math.floor(rnd(s) * left.length)], s.nextId++, set), ev);
+  const r = s.rift!, t = r.tier, L = RIFT_LOOT, hard = hardIn(s), sets = riftSet(t, r.zone, s.level);
+  if (sets && sets.set > 0) {
+    for (const from of L.drops) if (hard >= from) intoBody(s, body, rollDrop(s, 1, false, rnd(s) < riftEpic(hard) ? 0 : 0.999), ev);
+    setPiece(s, body, sets.set, sets.chance, ev);
+  } else if (!sets || !setPiece(s, body, sets.set, sets.chance, ev)) intoBody(s, body, rollDrop(s, s.recent.rifts?.includes(r.zone) ? L.again : 1), ev); // (a blue the first time)
   r.home = spotBy(s, 1.2);
   const been = s.recent.rifts ??= [];
   if (!been.includes(r.zone)) been.push(r.zone);
-  if (ZONES.every(k => !isRift(k) || been.includes(k))) s.recent.rifts = []; // (every one completed: round again)
   ev.push({ type: 'riftClear', pos: { ...r.home }, tier: t, zone: r.zone, ...(r.fell ? {} : { clean: true }) });
 }
 /** Home through the portal, the rift done: what's on the ground comes with you as far as your bag has room. */
 function leaveRift(s: State, ev: GameEvent[]) {
+  const stone = !s.rift!.tier;
   s.loot = s.loot.filter(l => { if (bagRoom <= 0) return true; bagRoom--; take(s, l.item, ev, l.id); return false; });
   ev.push({ type: 'riftHome' });
   travel(s, 'town', ev);
-  const at = riftAt(s);
+  const by = stone ? stoneAt(s) : riftAt(s), at = by && { x: by.x, z: by.z + (stone ? 2.8 : 0) };
   if (at) { s.player.pos = { ...at }; if (s.pet) { s.pet.pos = followSpot(s.player); s.pet.target = null; } }
 }
 
@@ -2206,7 +2232,7 @@ function riftGoals(s: State): Vec[] {
   if (boss) return [{ ...boss.pos }];
   if (r.fill >= RIFT.need) return [];
   const gone = new Set(s.camps.filter(c => c.status === 'cleared').map(c => c.id));
-  return zone(s.worldSeed).camps.filter(c => !c.boss && !gone.has(c.id) && c.enemies.some(t => !PASSIVE.includes(t))).map(c => ({ x: c.x, z: c.z }));
+  return zone(s.worldSeed).camps.filter(c => !gone.has(c.id) && c.enemies[0] !== guardianIn(r.zone) && c.enemies.some(t => !PASSIVE.includes(t))).map(c => ({ x: c.x, z: c.z }));
 }
 
 /** Where a taken quest's objectives are in the zone you're in (it's this zone's): its boss or outlaw, its things to
@@ -2511,7 +2537,11 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
       s.boss = null;
       bossFell(s, e, ev);
       if (s.rift?.on) endRift(s, e, ev);
-    } else if (isBoss(e.type) && e.camp > 0) bossFell(s, e, ev); // (a raid's, in his room)
+    } else if (isBoss(e.type) && e.camp > 0) { // (a raid's, in his room)
+      bossFell(s, e, ev);
+      const sets = s.rift?.on ? riftSet(s.rift.tier, s.rift.zone, s.level) : null;
+      if (sets) setPiece(s, e, sets.set, RIFT_LOOT.lesser, ev);
+    }
     return;
   }
   // A stagger (a mace's finisher, Overpower's) holds it still, poise or not; bosses only take the damage.
@@ -2891,7 +2921,7 @@ function rushing(s: State, e: Enemy, to: Vec, gap: number, ev: GameEvent[]): boo
 const HELPER = 0.6; // (a called-in helper's health beside its kind's: they fall fast to skills that hit a crowd)
 const RUSH = 14; // (m/s of a guardian's charge)
 /** What a mob's blow is worth against you, before your armour. */
-const blowOf = (s: State, e: Enemy) => ENEMIES[e.type].damage * mobScale(e.level).damage * might(s, e) * takenFrom(e.level, s.level) * riftHit(s);
+const blowOf = (s: State, e: Enemy) => ENEMIES[e.type].damage * mobScale(e.level).damage * might(s, e) * takenFrom(e.level, s.level) * riftHit(s) * (isBoss(e.type) ? raidEase(s, e.camp <= 0) : 1);
 /** A guardian's move on you, for `share` of his blow: dodged or blocked as a shot would be, never parried. */
 function moveHits(s: State, e: Enemy, share: number, ev: GameEvent[]) {
   const p = s.player, m = mods(s);
@@ -3143,7 +3173,7 @@ function spawnOne(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent
   // (Not in the rock, the woods or a tent: round the ring to the first clear spot.)
   if (i) { const z = zone(s.worldSeed); for (let j = 1; j < 9 && !standable(z, home); j++) { home.x = def.x + Math.sin(a + j * 0.7) * ring; home.z = def.z + Math.cos(a + j * 0.7) * ring; } if (!standable(z, home)) collide(s.worldSeed, home, ENEMIES[type].radius); }
   if (!isBoss(type)) collide(s.worldSeed, home, Math.min(0.5, ENEMIES[type].radius)); // (nor inside the mountains round the zone's edge, where no one can follow)
-  const d = ENEMIES[type], level = isBoss(type) ? bossLevel(questLevelOf(s)) : campLevel(baseOf(s), s.bounty ? 0 : def.tier, !!d.poise), full = Math.round(d.hp * mobScale(level).hp * (isBoss(type) ? bossHp(level) : 1) * riftHp(s)), hp = c.swarm ? Math.min(OPENING.most, Math.ceil(full * OPENING.hp)) : full;
+  const d = ENEMIES[type], level = isBoss(type) ? bossLevel(questLevelOf(s)) : campLevel(baseOf(s), s.bounty ? 0 : def.tier, !!d.poise), full = Math.round(d.hp * mobScale(level).hp * (isBoss(type) ? bossHp(level) * raidEase(s, false) : 1) * riftHp(s)), hp = c.swarm ? Math.min(OPENING.most, Math.ceil(full * OPENING.hp)) : full;
   const e: Enemy = { id: s.nextId++, type, level, camp: c.id, slot: k, home: { ...home }, pos: { ...home }, knock: { x: 0, z: 0 }, facing: r * 6.28,
     hp, maxHp: hp, state: rising ? 'spawn' : lying && RISEN.includes(type) ? 'lying' : 'idle', t: rising ? CAMP.rise : 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, ...(c.swarm ? { weak: true as const } : {}) };
   s.enemies.push(e);

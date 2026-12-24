@@ -12,7 +12,7 @@ export interface Hero { profile: Profile; stats: Stats }
 
 /** Stats as stored for a character waiting in the roster. */
 export function parseStats(json: string | null): Stats {
-  try { return migrateStats({ ...emptyStats(), ...JSON.parse(json ?? '{}') }); } catch { return emptyStats(); }
+  try { return { ...emptyStats(), ...migrateStats(JSON.parse(json ?? '{}') as Partial<Stats>) }; } catch { return emptyStats(); }
 }
 
 const RARE_NAMES = [...new Set(Object.values(ZONE_RARES).flat().map(r => r.name))];

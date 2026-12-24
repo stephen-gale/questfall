@@ -129,7 +129,7 @@ under it, the mobs' level, in its colour against yours. Greens drop from two bel
 **At level 60 the quest board opens right up** (Steve's backlog, 2026-12-18): on the way up it picks each zone's quests by how
 far its camps are above or below you by `ZONE_LEVEL` (`RAMP`), which left a level 60 only the furthest camps' quests in most
 zones, some 600 of the 1,450 there are. At 60 any quest of any zone may come up, a boss 5 times as likely as
-another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays as it did: the class sets come only from Nether Rifts.
+another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays as it did: the class sets come only from dungeons and Nether Rifts.
 
 ## The world (no runs)
 - **There are no runs** (Steve 2026-12-17: "Remove the concept of a run"). Each character has one world that goes on
@@ -927,7 +927,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   `LONE` (3) of a wildlife kind wandering. **The way in** (the road from each pass from an easier zone, or the city, to
   the settlement's gates, `wayIn`) is the zone's easiest: every mob within `WAY_IN.reach` (30 m) of it is tier 0 (Steve
   2026-12-18: "level 16 spiders on the path to the town").
-- **Dungeons** are the Nether Rifts and nothing else (Steve 2026-12-24; below, Nether Rifts): no quests in them and no flights to them. The raids are still zones with quests.
+- **Dungeons and raids** are entered at the Meeting Stone or as Nether Rifts and no other way (Steve 2026-12-24; below, Dungeons and Nether Rifts): no quests in them and no flights to them.
   They're corridors and large rooms, wide and never a maze, no roads, a camp of tents at the way in. Built
   ones (`hall`) have walls, pillars and floors, caves rock. **Each has scenery of its own** (Steve 2026-12-23): walls or
   rock, columns, floors, torches, furniture and a set piece at each named place, none shared between two dungeons
@@ -2265,7 +2265,7 @@ Spirit (regen) are the same for both.
 | Uncommon (green) | one suffix | level 1 |
 | Rare (blue) | two suffixes, a name of its own, 1.5× a green's points; from level 50 a piece of Tier 0 while you lack any | level 1 |
 | Epic (purple) | a better rare: two suffixes, 1.75× a green's points; no effect on skills (Standalone epics, below) | level 1 |
-| Set piece (blue for Tier 0, purple above) | one of your class's thirteen sets; enough worn change your skills (Class sets, below) | level 50; from Tier 0.5 level 60, Nether Rifts |
+| Set piece (blue for Tier 0, purple above) | one of your class's thirteen sets; enough worn change your skills (Class sets, below) | level 50; from Tier 0.5 level 60, dungeons and Nether Rifts |
 | Legendary (orange) | not in the game: WoW had only a handful, so few, and later | end game |
 
 An item has a kind (an armour piece, a one-handed weapon, a shield or a two-handed weapon), an item level, a **class** by its
@@ -2353,8 +2353,8 @@ Steve 2026-12-23: "Standalone epics are just better rares", "Include standalone 
 can drop more than once (`isSetPiece` tells the two apart).
 
 ## Class sets (from level 50)
-Each class has **thirteen sets**, one piece in each for every kind it wears (`SETS` in `loot.ts`). WoW's **Tier 0 is the set of levels 50 to 60**; the rest come only from **Nether Rifts'
-guardians**, a new one every ten rifts: Tier 0.5 from Rift 1, Tier 1 from 10, Tier 2 from 20, Tier 2.5 from 30, Tier 3 from 40, then Outland's, Tier 4 from 50, 5 from 60 and 6 from 70, and Northrend's, Tier 7 from 80, 8 from 90, 9 from 100 and 10 from 110 (Steve 2026-12-23: "50-60: tier 0; Rift 1: tier 0.5; Rift 10: tier 1; Rift 20: tier 2; Rift 30: tier 2.5; Rift 40: tier 3", "Do a census of all
+Each class has **thirteen sets**, one piece in each for every kind it wears (`SETS` in `loot.ts`). WoW's **Tier 0 is the set of levels 50 to 60**; the rest come only from **the
+bosses of dungeons and raids**: Tier 0.5 at level 60 from the Meeting Stone's last nine dungeons, then a new one every ten Nether Rifts: Tier 1 from Rift 1, Tier 2 from 11, Tier 2.5 from 21, Tier 3 from 31, then Outland's, Tier 4 from 41, 5 from 51 and 6 from 61, and Northrend's, Tier 7 from 71, 8 from 81, 9 from 91 and 10 from 101 (Steve 2026-12-24: "tier 0 and 0.5 to be from 50-60 and tier 1 in rifts 1-10, tier 2 in rifts 11-20 etc"; "Do a census of all
 tiers from vanilla and build them", "Put them in the game every 10 rifts", "build armour tiers for outland and northrend, and add set bonuses", "No epic sets to come from questing,
 although it can drop standalone epics"). Tier 0's pieces are blue, the others' purple; what sets them apart is that **wearing enough of one changes
 your skills** (`BONUSES` in `src/engine/sets.ts`; Steve 2026-12-23: "The change in abilities comes from set pieces").
@@ -2376,7 +2376,7 @@ characters of WoW's. Tier 9's are named after characters too, so each has a lett
 | Shaman | The Elements | Lightning Bolt strikes twice | Lava Burst drags enemies in to your target |
 | Druid | Wildheart Raiment | Claw heals you | Swipe drags enemies in to you |
 
-**Tier 0.5** (from Rifts 1 to 9), 3 and 6 pieces. As in WoW it is its class's Tier 0 look in other colours, taken from
+**Tier 0.5** (the last nine dungeons at level 60), 3 and 6 pieces. As in WoW it is its class's Tier 0 look in other colours, taken from
 WoW's set (`scripts/tier05.py`, `public/models/coats/`): blue and gold for the Warrior (Heroism), silver and plum for the Paladin
 (Soulforge), midnight blue for the Rogue (Darkmantle), red and brown for the Hunter (Beastmaster), green and violet for the Druid
 (Feralheart), violet for the Mage (Sorcerer's), yellow and rose for the Priest (Virtuous), sea green and bone for the Warlock (Deathmist),
@@ -2394,7 +2394,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Shaman | The Five Thunders | Thunderstorm strikes twice | Earthquake drags enemies in to its middle |
 | Druid | Feralheart Raiment | Wild Charge bursts over everything where you land | Berserk drags enemies in to you |
 
-**Tier 1** (from Rifts 10 to 19), 2, 4 and 6 pieces:
+**Tier 1** (Rifts 1 to 10), 2, 4 and 6 pieces:
 
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
@@ -2408,7 +2408,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Shaman | The Earthfury | Flame Shock takes hold of everything near your target | Lava Burst leaves the ground molten | Magma Totem erupts as it is planted |
 | Druid | Cenarian Raiment | Rake takes hold of everything near your target | Mangle heals you | Thrash leaves the ground thick with thorns |
 
-**Tier 2** (from Rifts 20 to 29), 2, 4 and 6 pieces:
+**Tier 2** (Rifts 11 to 20), 2, 4 and 6 pieces:
 
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
@@ -2422,7 +2422,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Shaman | The Ten Storms | Lightning Bolt bursts over everything near your target | Flame Shock bursts over everything near your target | Earthquake bursts as it begins |
 | Druid | Stormsage Raiment | Claw bursts over everything near your target | Swipe heals you | Wild Charge leaves the ground thick with thorns |
 
-**Tier 2.5** (from Rifts 30 to 39), 3 and 5 pieces, as WoW's:
+**Tier 2.5** (Rifts 21 to 30), 3 and 5 pieces, as WoW's:
 
 | Class | Set | 3 pieces | 5 pieces |
 |---|---|---|---|
@@ -2436,7 +2436,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Shaman | Stormcaller's Garb | Thunderstorm drags enemies in to you | Flame Shock leaves the ground burning |
 | Druid | Genesis Raiment | Thrash drags enemies in to you | Mangle bursts over everything near your target |
 
-**Tier 3** (from Rift 40), 2, 4 and 6 pieces:
+**Tier 3** (Rifts 31 to 40), 2, 4 and 6 pieces:
 
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
@@ -2450,7 +2450,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Shaman | The Earthshatterer | Magma Totem drags enemies in to it | Lava Burst bursts over everything near your target | Earthquake strikes twice |
 | Druid | Dreamwalker Raiment | Rake leaves the ground thick with thorns | Swipe strikes twice | Berserk erupts all round you |
 
-**Tier 4** (from Rift 50), 2, 4 and 6 pieces:
+**Tier 4** (Rifts 41 to 50), 2, 4 and 6 pieces:
 
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
@@ -2464,7 +2464,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Shaman | Cyclone Regalia | Lightning Bolt heals you | Flame Shock heals you | Thunderstorm erupts all round you |
 | Druid | Malorne Harness | Claw strikes twice | Mangle drags enemies in to your target | Thrash heals you |
 
-**Tier 5** (from Rift 60), 2, 4 and 6 pieces:
+**Tier 5** (Rifts 51 to 60), 2, 4 and 6 pieces:
 
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
@@ -2478,7 +2478,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Shaman | Cataclysm Regalia | Flame Shock strikes twice | Lava Burst heals you | Earthquake heals you |
 | Druid | Nordrassil Harness | Rake bursts over everything near your target | Swipe leaves the ground thick with thorns | Wild Charge drags enemies in to where you land |
 
-**Tier 6** (from Rift 70), 2, 4 and 6 pieces:
+**Tier 6** (Rifts 61 to 70), 2, 4 and 6 pieces:
 
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
@@ -2492,7 +2492,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Shaman | Skyshatter Regalia | Lightning Bolt leaves the ground crackling | Magma Totem strikes twice | Thunderstorm heals you |
 | Druid | Thunderheart Harness | Claw leaves the ground thick with thorns | Mangle leaves the ground thick with thorns | Berserk heals you |
 
-**Tier 7** (from Rift 80), 2, 4 and 6 pieces:
+**Tier 7** (Rifts 71 to 80), 2, 4 and 6 pieces:
 
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
@@ -2506,7 +2506,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Shaman | Valorous Earthshatter Garb | Flame Shock drags enemies in to your target | Lava Burst strikes twice | Thunderstorm leaves the ground crackling |
 | Druid | Valorous Dreamwalker Battlegear | Rake heals you | Thrash strikes twice | Wild Charge strikes twice |
 
-**Tier 8** (from Rift 90), 2, 4 and 6 pieces:
+**Tier 8** (Rifts 81 to 90), 2, 4 and 6 pieces:
 
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
@@ -2520,7 +2520,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Shaman | Worldbreaker Garb | Lightning Bolt drags enemies in to your target | Magma Totem drags enemies in to its middle and heals you | Earthquake drags enemies in to its middle and strikes twice |
 | Druid | Nightsong Battlegear | Claw drags enemies in to your target | Swipe erupts all round you | Berserk strikes twice |
 
-**Tier 9** (from Rift 100), 2, 4 and 6 pieces:
+**Tier 9** (Rifts 91 to 100), 2, 4 and 6 pieces:
 
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
@@ -2534,7 +2534,7 @@ brick red and orange for the Shaman (Five Thunders):
 | Shaman | Nobunda's Regalia | Flame Shock takes hold of everything near your target and heals you | Magma Totem heals you | Lava Burst drags enemies in to your target and leaves the ground molten |
 | Druid | Malfurian's Battlegear | Rake takes hold of everything near your target and heals you | Mangle strikes twice | Thrash drags enemies in to you and strikes twice |
 
-**Tier 10** (from Rift 110), 2, 4 and 6 pieces:
+**Tier 10** (Rifts 101 to 110), 2, 4 and 6 pieces:
 
 | Class | Set | 2 pieces | 4 pieces | 6 pieces |
 |---|---|---|---|---|
@@ -2634,7 +2634,7 @@ brick red and orange for the Shaman (Five Thunders):
   60% your main attribute and 40% Stamina; the level's armour or weapon rating. A piece found when its set gave less is
   brought up as the character loads (`freshPiece`). A blue piece of Tier 0.5, from the hour that was the set of levels 50 to 60, is Tier 0's now.
 - **Where from:** Tier 0: every blue that drops for you from level 50 (mobs in zones of your level, rare elites, chests, bounty caches, rifts' blues) is a piece you
-  don't hold, till you've the whole set; then blues are any again (`EPIC.from`, `rollItem`). Quests' own rewards stay green. The rest: a rift's guardian only, how often by how hard the rift is (Nether Rifts, below).
+  don't hold, till you've the whole set; then blues are any again (`EPIC.from`, `rollItem`). Quests' own rewards stay green. The rest: the bosses of the late dungeons at 60, of raids and of rifts only (Dungeons and Nether Rifts, below).
 - **Never twice:** a piece you hold (worn, in the bag or picked up this run, or lying on the ground) is out of its set's pool,
   and a higher tier's keeps the lower ones' of its kind out too (`epicsLeft`, `heldBracket`). Sold, it goes back in. **Sell trash** keeps your class's set pieces till you've one of a higher set in its place.
 - It goes into the body like any other item, the body glittering purple, with a
@@ -2846,7 +2846,7 @@ Moonbough, Astralis (after Atiesh), Lightbinder (after Benediction), Soulwick an
 **Plate sets** (2026-12-15; remade 2026-12-17 after WoW's best-remembered sets, Steve): over those colours, every plate
 piece shows its class's own model, so each class looks different, piece by piece (our own low-poly sets, our own
 names, `scripts/blender/plate.py`, built into the Warrior's model and each race's). The last class and the epics are
-each class's own (`CLASS_SETS` in `src/ui/gearLook.ts`): Tier 0 looks in the last class, Tier 1 for Rift 10's; Tiers 2, 2.5 and 3 below).
+each class's own (`CLASS_SETS` in `src/ui/gearLook.ts`): Tier 0 looks in the last class, Tier 1 for Rifts 1 to 10; Tiers 2, 2.5 and 3 below).
 
 | Set | After (WoW) | Helm | Shoulders | Chest | Gloves | Leggings | Boots |
 |---|---|---|---|---|---|---|---|
@@ -2857,8 +2857,8 @@ each class's own (`CLASS_SETS` in `src/ui/gearLook.ts`): Tier 0 looks in the las
 | Gravebone (21–25) | Deathbone Guardian | dark hood-helm, a glowing ember slit | dark angular plates, bone spines | a sculpted ribcage, skull buckle | bone-clawed gauntlets | dark, spiked knees | dark pointed sabatons |
 | Iron Vow (Warrior, 26–30) | Battlegear of Valor | gunmetal helm, gold bands and wings, green gem | round gunmetal pauldrons, heavy gold rims, green gems | gunmetal, gold bands, green gems | heavy gold cuffs | big gold knee cops | gold-cuffed sabatons |
 | Sunforged (Paladin, 26–30) | Lightforge Armor | open gold crown-helm | two-tier gold pauldrons | gold cuirass over crimson, a crimson tabard with a gold sun | gold gauntlets | crimson, gold knees | gold sabatons |
-| Might (Warrior, Rift 10) | Battlegear of Might (Tier 1) | a crown of steel spikes round an open black helm, a jagged steel guard over the jaw | dark domes, a great steel horn banded in gold standing off each, a jagged rim | black iron over a blue and gold lattice, blue tassets, a black cape with a gold lozenge | black, gold bands | gold knees | steel-toed black sabatons |
-| Lawbringer (Paladin, Rift 10) | Lawbringer Armor (Tier 1) | closed gold helm, a slit for the eyes and one for the breath, tall gold fins | silver pauldrons, gold wings spread behind | silver plate with a shield at the breast, quilted white and gold skirts, a white cape with a gold sun | silver, gold cuffs | gold | silver sabatons |
+| Might (Warrior, Rifts 1–10) | Battlegear of Might (Tier 1) | a crown of steel spikes round an open black helm, a jagged steel guard over the jaw | dark domes, a great steel horn banded in gold standing off each, a jagged rim | black iron over a blue and gold lattice, blue tassets, a black cape with a gold lozenge | black, gold bands | gold knees | steel-toed black sabatons |
+| Lawbringer (Paladin, Rifts 1–10) | Lawbringer Armor (Tier 1) | closed gold helm, a slit for the eyes and one for the breath, tall gold fins | silver pauldrons, gold wings spread behind | silver plate with a shield at the breast, quilted white and gold skirts, a white cape with a gold sun | silver, gold cuffs | gold | silver sabatons |
 
 Since 2026-12-23 (Steve: "It looks smooth like a bowling ball") every set but Recruit's is built of overlapping sheets of
 metal, each with a thickness and a raised rim (`scripts/blender/platekit.py`): a helm of skull, brow, visor or cheeks, jaw
@@ -2890,9 +2890,9 @@ Wildtracker, Druid Feathermantle; `namer` in `src/engine/loot.ts`).
 | Nightstitch (Rogue, 26–30) | Shadowcraft (Tier 0) | violet-grey, a dark hood and mask, green gems |
 | Wildtracker (Hunter, 26–30) | Beaststalker (Tier 0) | gold-brown scale, a horned beast's skull for a helm, white fur |
 | Feathermantle (Druid, 26–30) | Wildheart (Tier 0) | a violet robe, teal feather mantles and crest |
-| Nightslayer (Rogue, Rift 10) | Nightslayer (Tier 1) | midnight steel cap with a fin, a blood-red mask, spiked round pauldrons, a steel skull over ribs at the breast, a red skull on the cape |
-| Giantstalker (Hunter, Rift 10) | Giantstalker (Tier 1) | a winged, spiked steel helm open at the face, tall gold-framed slab pauldrons, steel and gold lames, a white fur ruff and a beast's skull, chevroned tassets |
-| Cenarian (Druid, Rift 10) | Cenarion (Tier 1) | antlers and a wreath of leaves, mantles of leaves and branches, a laced tan robe with a skirt of leaves and white feathers |
+| Nightslayer (Rogue, Rifts 1–10) | Nightslayer (Tier 1) | midnight steel cap with a fin, a blood-red mask, spiked round pauldrons, a steel skull over ribs at the breast, a red skull on the cape |
+| Giantstalker (Hunter, Rifts 1–10) | Giantstalker (Tier 1) | a winged, spiked steel helm open at the face, tall gold-framed slab pauldrons, steel and gold lames, a white fur ruff and a beast's skull, chevroned tassets |
+| Cenarian (Druid, Rifts 1–10) | Cenarion (Tier 1) | antlers and a wreath of leaves, mantles of leaves and branches, a laced tan robe with a skirt of leaves and white feathers |
 
 Since 2026-12-23 (Steve, on the plate's remake: "Much better!") these are built of layers too (`scripts/blender/leatherkit.py`): panels
 with a thickness, piped and stitched along their edges, lapping over a softer layer; a laced jerkin with a yoke and a waist
@@ -2921,10 +2921,10 @@ classes (`MAIL_SETS` in `src/ui/gearLook.ts`), then his own Tier 0 and Tier 1.
 | Faithful (Priest, 51–60) | Devout (Tier 0) | a lavender robe, a tall mitre, stepped square mantles |
 | Nightwhisper (Warlock, 51–60) | Dreadmist (Tier 0) | a violet hood and mask crowned with spikes, glowing eyes, beasts' skulls on the shoulders |
 | Stormcaller's (Shaman, 51–60, mail) | The Elements (Tier 0) | blue mail, bronze, a horned cap, a forked totem standing off each shoulder |
-| Arcanist (Mage, Rift 10) | Arcanist (Tier 1) | a blue robe, violet and gold, an orange embroidered breast, a tall violet crown between two orange fins, fins fanned off the shoulders |
-| Prophecy (Priest, Rift 10) | Prophecy (Tier 1) | a white robe, red stole and chevroned front panel, great round gold-rimmed shoulders, two hooked red and gold panels standing above the head |
-| Felheart (Warlock, Rift 10) | Felheart (Tier 1) | a crimson robe over a black panel of skulls, a horned circlet, fel-green gems, skulled shoulders with banded horns |
-| Earthfury (Shaman, Rift 10, mail) | Earthfury (Tier 1) | violet cloth and gold straps over black rock veined with lava, a horned black cowl with burning eyes, shoulders of split rock, a skirt fringed with gold teeth |
+| Arcanist (Mage, Rifts 1–10) | Arcanist (Tier 1) | a blue robe, violet and gold, an orange embroidered breast, a tall violet crown between two orange fins, fins fanned off the shoulders |
+| Prophecy (Priest, Rifts 1–10) | Prophecy (Tier 1) | a white robe, red stole and chevroned front panel, great round gold-rimmed shoulders, two hooked red and gold panels standing above the head |
+| Felheart (Warlock, Rifts 1–10) | Felheart (Tier 1) | a crimson robe over a black panel of skulls, a horned circlet, fel-green gems, skulled shoulders with banded horns |
+| Earthfury (Shaman, Rifts 1–10, mail) | Earthfury (Tier 1) | violet cloth and gold straps over black rock veined with lava, a horned black cowl with burning eyes, shoulders of split rock, a skirt fringed with gold teeth |
 | Ringmail (Shaman, 1–10, mail) | early mail | dull rings over a padded coat, a strapped leather cap, bound shins |
 | Chainmail (Shaman, 11–20, mail) | the guards' chain | a bright steel hauberk and coif under a blue surcoat |
 | Scalemail (Shaman, 21–30, mail) | scale mail | bronze scales edged in gold, a pointed helm with cheek guards |
@@ -2969,47 +2969,62 @@ having strayed from WoW's: a bird of prey's head and tall feathered wings; a sli
 | Plagueheart (Warlock) | 3 | a dark hood barred in amber over goggles and green fangs, shoulders of glowing vials, amber and sea-green stripes |
 | Earthshatterer (Shaman) | 3 | an iron-red helm of upright horns with fire behind it, a molten orb ringed in spikes on each shoulder, lava runes round the hem |
 
-## Nether Rifts (level 60)
+## Dungeons and Nether Rifts
 
-The end game, after Diablo 3's rifts, and **every dungeon is one** (Steve, 2026-12-24: "Let's make the dungeons be the Rifts. You have
-to defeat enough of the mobs in the dungeon to summon the boss (rift guardian). So quests will always be zones and dungeons will always
-be rifts"; "No portals between rift floors. Just a bar to defeat enough of the mobs of that dungeon"). Where you step out:
-`src/engine/rifts.ts`; how it runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.ts`; the portals:
+**Every dungeon and raid is played the same way** (Steve, 2026-12-24: "Let's make the dungeons be the Rifts. You have to defeat enough of the
+mobs in the dungeon to summon the boss (rift guardian). So quests will always be zones and dungeons will always be rifts"; "No portals
+between rift floors. Just a bar to defeat enough of the mobs of that dungeon"), **in WoW's order** (Steve, 2026-12-24: "vanilla dungeons, vanilla raids,
+tbc dungeons, tbc raids, wotlk dungeons, wotlk raids. With each dungeon and raid also following wow sequencing"). The old world's
+dungeons are entered at the **Meeting Stone** as you level; the raids, and Outland's and Northrend's dungeons, are the **Nether Rifts**, at level 60. Which is
+where: `STONE`, `LATE` and `LADDER` in `src/engine/rifts.ts`; how it runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.ts`; the portals:
 `src/ui/portal.ts`. Which zones are rifts and which have quests: `isRift` and `hasQuests` (`src/engine/maps/index.ts`).
 
-- **Way in:** the portal beside the Wizard's Sanctum in Kingsreach, small and grey below level 60 (Settings → Gameplay → Nether Rifts opens it at any level, for trying it).
-- **How hard** is picked before going in, **Nether Rift 1 to 110**, all of them open from the start. Tier 1's mobs are as they are outside. Each tier to 5 has 1.25× the last's health and hits 1.4× as hard, each after 5 1.06× and 1.05×, each after 10 1.025× and 1.01×, each after 40 1.018× and 1.01× (5: 2.4× and 3.8×; 10: 3.3× and 4.9×; 20: 4.2× and 5.4×; 30: 5.4× and 6×; 40: 6.9× and 6.6×; 50: 8.2× and 7.3×; 80: 14.0× and 9.8×; 110: 23.9× and 13.3×). 5 is meant to be too much in Tier 0, 10 to need the whole of Tier 0.5, 20 of Tier 1, 30 of Tier 2, 40 of Tier 2.5, and so on up: 110 of Tier 9.
-- **Which dungeon** is drawn as you go in: one of the 58 whose rift you haven't completed (`Recent.rifts`, kept with the character), till you've completed them all, then round again; never the one you've just given up. Its own mobs, at your level, its own scenery, light and boss. You step out among its mobs, somewhere else each time. What you kill stays dead.
-- **The bar** takes 100 to fill: a whole pack is worth 6 whatever its size at your level (so about seventeen packs), a rare elite 10, a passive beast 1. Rares are three times as common in a rift. No timer. The golden arrow leads to the nearest pack still standing.
-- **The guardian** (the dungeon's boss, `docs/guardians.md`) comes out with his escort 5 to 12 m from you as soon as the bar is full, and the arrow leads to him. He's down, and the rift is over: a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
-- **His loot** (`RIFT_LOOT`), better the harder the rift:
+- **The Meeting Stone** (Steve, 2026-12-24: "I want a Meeting Stone in the city to open the dungeon selection screen. Depending on your level different dungeons will be available ... You can select the specific dungeon here") stands by the quest board in Kingsreach.
+  Its 26 dungeons are listed in the order of their levels (`ZONE_LEVEL`, `docs/zone-maps.md`), each open from its own, ticked once completed. Their mobs are as they are outside, at your level.
+  The boss leaves a **blue** the first time, and 35% of the time after.
+- **The last nine** of them (levels 52 to 58) leave a piece of **Tier 0** you've yet to find, every time, from level 50 to 59. At **level 60** they turn harder, each more than the one before, and leave **Tier 0.5** (as in WoW, where it's Tier 0 upgraded in the same dungeons):
 
-| Tier | Rares | Each an epic instead | Set piece |
-|---|---|---|---|
-| 1 | 1 | 10% | Tier 0.5, 25% |
-| 2 | 1 | 13% | Tier 0.5, 30% |
-| 3 | 1 | 16% | Tier 0.5, 35% |
-| 4 | 2 | 19% | Tier 0.5, 40% |
-| 5 | 2 | 22% | Tier 0.5, 45% |
-| 6 | 2 | 25% | Tier 0.5, 50% |
-| 7 | 2 | 28% | Tier 0.5, 50% |
-| 8 | 3 | 31% | Tier 0.5, 50% |
-| 9 | 3 | 34% | Tier 0.5, 50% |
-| 10 | 3 | 37% | Tier 1, 50% |
-| 20 | 3 | 49% | Tier 2, 50% |
-| 30 | 3 | 61% | Tier 2.5, 50% |
-| 40 | 3 | 73% | Tier 3, 50% |
-| 50 | 3 | 85% | Tier 4, 50% |
-| 60 | 3 | 97% | Tier 5, 50% |
-| 70 | 3 | 100% | Tier 6, 50% |
-| 80 | 3 | 100% | Tier 7, 50% |
-| 90 | 3 | 100% | Tier 8, 50% |
-| 100 | 3 | 100% | Tier 9, 50% |
-| 110 | 3 | 100% | Tier 10, 50% |
+| Dungeon | Opens at | Enemies' health at 60 | Rares | Each an epic instead | Tier 0.5 piece |
+|---|---|---|---|---|---|
+| Blackrock Deeps | 52 | +0% | 1 | 10% | 25% |
+| Lower Blackrock Spires | 55 | +25% | 1 | 13% | 30% |
+| Dire Mawl East | 55 | +55% | 1 | 16% | 35% |
+| Dire Mawl West | 57 | +95% | 2 | 19% | 40% |
+| Dire Mawl North | 57 | +145% | 2 | 22% | 45% |
+| Upper Blackrock Spires | 57 | +160% | 2 | 25% | 50% |
+| Scholomanse | 58 | +175% | 2 | 28% | 50% |
+| Strathholme Living Side | 58 | +190% | 3 | 31% | 50% |
+| Strathholme Dead Side | 58 | +210% | 3 | 34% | 50% |
 
-  One set piece a guardian at most (`riftSet`). Other drops in a rift are 15% likelier to be blue, and its mobs carry 15% more coin, a tier (6% past 10, and the epics' chance 1.2%: `RIFT_LOOT.late`).
-- **Leaving:** the Hearthstone. The rift waits as you left it, bar and all, and so it does if you close the game; or start a new one at any tier. No flying or walking out of a rift.
+- **The Nether Rifts' way in:** the portal beside the Wizard's Sanctum, small and grey below level 60 (Settings → Gameplay → Nether Rifts opens it, and every dungeon, at any level, for trying them).
+- **How hard** is picked before going in, **Nether Rift 1 to 110**, all of them open from the start, and with it where (your pick, if a number holds several places) and which set:
+
+| Rifts | Where | Tier |
+|---|---|---|
+| 1–10 | The Moulten Core | 1 |
+| 11–15, 16–20 | Onyxia's Lair, Blackwing Lair | 2 |
+| 21–23, 24–26, 27–30 | Zul'Gurub, the Ruins and the Temple of Ahn'Qiraj | 2.5 |
+| 31–40 | Naxxramas | 3 |
+| 41, 42, 43, 44, 45 | Outland's dungeons, three or four to a number in the order of their levels | 4 |
+| 46–47, 48–49, 50 | Karazhan, Gruul's Lair, Magtheridon's Lair | 4 |
+| 51–55, 56–60 | Serpentshrine Cavern, the Eye | 5 |
+| 61–63, 64–66, 67–68, 69–70 | Hyjal, the Black Temple, Zul'Aman, the Sunwell | 6 |
+| 71, 72, 73, 74, 75 | Northrend's dungeons, three or four to a number | 7 |
+| 76–77, 78, 79, 80 | Naxxramas again, the Obsidian Sanctum, the Eye of Eternity, the Vault of Archavon | 7 |
+| 81–90 | Ulduar | 8 |
+| 91–100 | The Trial of the Crusader | 9 |
+| 101–110 | Icecrown Citadel (and at 110 the Ruby Sanctum) | 10 |
+
+  A raid not in the game yet leaves its numbers to the last place before it that is.
+- **How much harder:** the late dungeons at 60 are steps 1 to 9 and Rift 1 is step 10 (`hardOf`). Step 1's mobs are as they are outside. Each step to 5 has 1.25× the last's health and hits 1.4× as hard, each after 5 1.06× and 1.05×, each after 10 1.025× and 1.01×, each after 40 1.018× and 1.01× (step 5: 2.4× and 3.8×; 10: 3.3× and 4.9×; 20: 4.2× and 5.4×; 40: 6.9× and 6.6×; 80: 14.0× and 9.8×; 110: 23.9× and 13.3×). Each ten rifts are meant to need the set of the ten before: Rift 1 the whole of Tier 0.5.
+- **The bar** takes 100 to fill: a whole pack is worth 6 whatever its size at your level (so about seventeen packs), a rare elite 10, a passive beast 1. Rares are three times as common. No timer. The golden arrow leads to the nearest pack still standing. You step out among its mobs, somewhere else each time. What you kill stays dead.
+- **A raid's bosses** wait in their rooms on the way, each worth 10 of the bar, with 0.6× a guardian's health and blows and a 10% chance of a piece of the set. In a raid with several, packs are worth 3 and rares 5, so there's more of it to see. Its last boss is its guardian (0.75× a dungeon's strength for his kind, being made harder).
+- **The guardian** (the place's boss, `docs/guardians.md`) comes out with his escort 5 to 12 m from you as soon as the bar is full, and the arrow leads to him. He's down, and it's over: a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
+- **A rift guardian's loot** (`RIFT_LOOT`): three blues, each an epic that stands alone 37% of the time at Rift 1 and 1.2% more a number (all of them from Rift 54), and 50% of the time a piece of that rift's set.
+  A set piece is one you've **never found**, however good what you wear is now, so earlier dungeons and rifts are worth going back to for what's missing (Steve, 2026-12-24); then any you no longer hold nor better. Other drops are 15% likelier to be blue, and mobs carry 15% more coin, a step (6% past step 10).
+- **Leaving:** the Hearthstone. It waits as you left it, bar and all, and so it does if you close the game; or start another (one at a time). No flying or walking out.
 - **Falling:** you run back from where you stepped out; the bar is kept, the guardian is whole again.
+- **Bests from before 2026-12-24:** what was Rift 10 is Rift 1 now, so a best rift was brought down by nine (`migrateStats`).
 
 ## Achievements
 Character → **Achievements**. Each is worth points (10 unless said; harder ones 25, 50 or 100), and an earned one is announced in the banner. Most are the character's own. Those marked **shared** are earned once for every character, from what all of them have found: companions, rare mounts, rare elites and levelling every class.

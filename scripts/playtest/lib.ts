@@ -30,8 +30,8 @@ export function character(cls: ClassId, level: number, style: string, seed: numb
   const s = newGame(seed, zoneSeed(7, at), { level, xp: 0, cls, bounty: true, opened: true, talents: tal(cls, level), kit: gear(cls, level, style, how), ...(cls === 'archer' && level >= 10 ? { pet: 'wolf' } : {}) } as any);
   s.opened = true; setStyle(s, style as any); s.player.hp = s.player.maxHp = mods(s).maxHp; s.player.rage = 0; return s;
 }
-/** What a player going into a rift of this tier would wear: the set the ten before gave, by its place in EPIC.budget; Tier 0 going into the first. */
-export const bestFor = (tier: number) => `set${tier < 5 ? 0 : tier <= 10 ? 1 : Math.ceil(tier / 10)}`;
+/** What a player going into a rift of this tier would wear: the set the ten before gave, by its place in EPIC.budget; Tier 0, and Tier 0.5 as it's found, in the Meeting Stone's dungeons at 60 (`hard`: hardOf). */
+export const bestFor = (hard: number) => `set${hard < 5 ? 0 : hard <= 10 ? 1 : Math.ceil(hard / 10)}`;
 const D = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.z - b.z);
 const bad = (n: unknown) => typeof n === 'number' && !Number.isFinite(n);
 export interface Note { t: number; what: string; at?: Vec; more?: string }
