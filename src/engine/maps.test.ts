@@ -70,6 +70,7 @@ describe.each(ZONES)('%s', k => {
     expect((d.box.cx1 - d.box.cx0 + 1) * CELL).toBeLessThanOrEqual(WORLD.hw * 2);
   });
   test('at least three landmarks (Steve), all placed', () => {
+    expect(d.places).toHaveLength(m.marks.length + 1); // (what's explored is counted by the map: dungeonLeft.ts)
     const kinds = m.marks.map(x => x[1]).filter(Boolean);
     expect(kinds.length).toBeGreaterThanOrEqual(3);
     expect(z.marks!.map(x => x.kind).sort()).toEqual([...kinds].sort());
