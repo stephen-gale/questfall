@@ -110,8 +110,8 @@ def teron():
     hl = m.staff(-0.3, 0.5, 0.028, LEATHER); d = (hl(0, 1, 0) - hl(0, 0, 0)).normalized(); m.ball(hl(0, 0.62, 0), 0.13, GLOW, 'hand.r', g=0.8)
     for k in range(5): a = 6.283 * k / 5; w = (hl(math.cos(a), 0, math.sin(a)) - hl(0, 0, 0)).normalized(); tg(hl(0, 0.42, 0) + w * 0.04, w * 0.9 + d * 0.8, 0.44, 0.07, METAL, 'hand.r', bend=d * 1.0 - w * 0.8, bendk=0.9, flat=0.5, rings=7); tg(hl(0, 0.52, 0) + w * 0.13, w + d * 0.2, 0.2, 0.05, METAL, 'hand.r', rings=4)
     def paint(b):
-        br = MT(b, (34, 22, 20), (150, 110, 88)); gd = MT(b, (86, 44, 26), (226, 150, 100)); rd = C3(b, ((62, 8, 8), (140, 32, 26), (206, 84, 62))); sk = C3(b, ((46, 48, 58), (118, 122, 134), (184, 190, 198)), 6.0); lt = C3(b, ((22, 14, 18), (64, 42, 42), (112, 82, 74)))
-        return b.layer(lt, ((LEGS, lt), (HEAD, facepaint(b, m, sk, rgb(26, 24, 34), rgb(80, 60, 70))), (CLOTH, rd), (PLATE, mix(br, gd, np.maximum(filigree(b, 5.0) * 0.6, ss(0.12, 0.05, b.g) * 0.6))), (METAL, gd), (FIN, mix(MT(b, (74, 22, 14), (206, 96, 66)), gd, ss(0.7, 1, b.g) * 0.5)), (LEATHER, lt), (GEM, mix(rgb(20, 60, 230), rgb(140, 200, 255), b.g)), (GLOW, mix(rgb(255, 80, 10), rgb(255, 230, 110), b.g)), (EYE, rgb(130, 190, 255) * one(b))))
+        br = MT(b, (34, 22, 20), (150, 110, 88)); gd = MT(b, (86, 44, 26), (226, 150, 100)); rd = C3(b, ((40, 6, 6), (100, 24, 20), (158, 62, 46))); sk = C3(b, ((46, 48, 58), (118, 122, 134), (184, 190, 198)), 6.0); lt = C3(b, ((22, 14, 18), (64, 42, 42), (112, 82, 74)))
+        return b.layer(lt, ((LEGS, lt), (HEAD, facepaint(b, m, sk, rgb(26, 24, 34), rgb(80, 60, 70))), (CLOTH, rd), (PLATE, mix(br, gd, np.maximum(filigree(b, 5.0) * 0.6, ss(0.12, 0.05, b.g) * 0.6))), (METAL, gd), (FIN, mix(MT(b, (54, 18, 12), (160, 74, 50)), gd, ss(0.7, 1, b.g) * 0.5)), (LEATHER, lt), (GEM, mix(rgb(20, 60, 230), rgb(140, 200, 255), b.g)), (GLOW, mix(rgb(255, 80, 10), rgb(255, 230, 110), b.g)), (EYE, rgb(130, 190, 255) * one(b))))
     m.paint(FORM, paint, glow=[EYE, GEM, GLOW], strength=0.6)
 
 
@@ -220,7 +220,7 @@ def illidan():
     hooves(m, 1.2); m.belt(0.1, 0.13, LEATHER, th=0.05); f = m.front(0, HP.z + 0.1) or HP; m.ball(f + V((0, -0.06, 0)), (0.1, 0.04, 0.085), TRIM, 'hips', g=0.9); N.panel(m.bits, [f + V((0, -0.07 - 0.06 * t, -0.04 - 0.62 * t)) for t in np.linspace(0, 1, 6)], 0.2, 0.025, TUNIC, 'hips', taper=0.15); [N.panel(m.bits, [p + q * (0.04 + 0.08 * t) + V((0, 0, -0.42 * t)) for t in np.linspace(0, 1, 5)], 0.17, 0.022, TUNIC, 'hips', taper=0.3) for p, q in (m.at(a, HP.z + 0.08) for a in (-1.5, 1.5, 3.1)) if p is not None]
     flap(m, idle=4, run=9, hit=12, chop=16, fall=40)
     def paint(b):
-        c = ((62, 50, 78), (140, 124, 158), (206, 194, 218)); sk = C3(b, c, 5.0); sk = muscle(b, m, sk, rgb(*c[0]), 0.5); w = (b.z > SP.z) & (b.z < HD.z) & (b.front > -0.1); u = b.z - CH.z
+        c = ((38, 32, 52), (92, 82, 112), (146, 134, 164)); sk = C3(b, c, 5.0); sk = muscle(b, m, sk, rgb(*c[0]), 0.5); w = (b.z > SP.z) & (b.z < HD.z) & (b.front > -0.1); u = b.z - CH.z
         ink = np.maximum(gauss(np.abs(b.ax - 0.13 - 0.1 * np.sin(u * 9 + 1.2)), 0.02) * w, gauss(np.abs(b.ax - 0.3 - 0.07 * np.sin(u * 14)), 0.018) * w); ink = np.maximum(ink, gauss(np.abs(np.mod(b.ax * 3.4 + 0.9 * u, 1) - 0.5), 0.07) * (b.ax > 0.42) * (b.ax < 0.95)); sk = mix(sk, rgb(70, 255, 60), np.clip(ink * 1.3, 0, 1) * 0.95)
         web = mix(rgb(30, 8, 22), rgb(140, 28, 54), ss(0.0, 0.9, b.g)) * (0.75 + 0.35 * b.noise(5.0)) * b.occ; tr = C3(b, ((34, 16, 20), (88, 46, 46), (140, 86, 76)), 3.5); gd = MT(b, (110, 66, 20), (244, 190, 92))
         return b.layer(sk, ((LEGS, np.where(b.z > bh('lowerleg.l').z - 0.18, tr, sk)), (HEAD, facepaint(b, m, sk, rgb(50, 36, 70), rgb(90, 60, 100))), (HAIR, HR3(b, ((8, 8, 18), (30, 28, 50), (84, 82, 120)))), (LEATHER, C3(b, ((24, 14, 18), (66, 42, 44), (116, 84, 78)))), (CLOTH, tr), (TUNIC, mix(C3(b, ((70, 30, 14), (156, 86, 40), (216, 150, 84))), gd, ss(0.1, 0.05, b.g) * 0.8)), (TRIM, gd), (FIN, b.fur(rgb(70, 56, 52), rgb(162, 144, 134), rgb(232, 220, 208))), (FUR, C3(b, ((40, 34, 48), (104, 94, 116), (170, 160, 182)))), (WING, web), (CLAW, b.horn(rgb(30, 26, 30), rgb(96, 86, 84), rgb(180, 168, 156))), (METAL, mix(MT(b, (24, 60, 40), (120, 200, 130)), rgb(90, 255, 80), 0.25)), (GEM, mix(rgb(40, 230, 40), rgb(190, 255, 130), b.g)), (EYE, rgb(130, 255, 90) * one(b))))
@@ -250,7 +250,7 @@ def supremus():
         mid = la.lerp(ha, 0.55); rock(mid, (0.36, 0.33, 0.31), f'lowerarm.{x}', seed=30 + s); [tg(mid + V((0.1 * k * s, 0.12, 0.2)), (-0.2 * s, 0.5, 1), 0.34, 0.13, PLATE, f'lowerarm.{x}', sides=5, rings=4) for k in (-1, 1)]; ring(m.bits, la.lerp(ha, 0.98), V((s, 0, 0)), 0.2, 0.1, 0.07, GLOW, f'lowerarm.{x}', sides=10)
         rock(ha.lerp(he, 0.6), (0.27, 0.31, 0.21), f'hand.{x}', PLATE, 34 + s); [tg(he + V((0.12 * s, 0.17 * (k - 1), -0.02)), (s, 0.1 * (k - 1), -0.45), 0.46, 0.15, CLAW, f'hand.{x}', sides=6, rings=5) for k in range(3)]; tg(ha.lerp(he, 0.6) + V((0, -0.28, -0.05)), (0.6 * s, -0.7, -0.4), 0.36, 0.13, CLAW, f'hand.{x}', sides=6, rings=5)
         rock(ul.lerp(ll, 0.5), (0.25, 0.27, 0.28), f'upperleg.{x}', seed=40 + s); tg(ll + V((0, 0, 0.12)), (0, 0, -1), 0.34, 0.14, GLOW, f'lowerleg.{x}', sides=6, rings=4, profile=lambda t: 1); rock(V((ll.x, ll.y + 0.02, ll.z * 0.5 + 0.06)), (0.32, 0.33, 0.34), f'lowerleg.{x}', PLATE, 44 + s); rock(V((f.x, f.y - 0.1, 0.13)), (0.33, 0.36, 0.17), f'foot.{x}', seed=48 + s); [tg((f.x + 0.19 * (k - 1), f.y - 0.36, 0.14), (0.12 * (k - 1), -1, -0.18), 0.34, 0.15, CLAW, f'toes.{x}', sides=6, rings=4) for k in range(3)]
-    COATS = {'supremus': (((8, 16, 28), (44, 66, 86), (116, 146, 160)), ((255, 170, 60), (140, 240, 236)), ((30, 170, 180), (255, 236, 170)), (190, 255, 250)), 'doomfire': (((16, 8, 8), (62, 40, 36), (120, 88, 76)), ((255, 90, 10), (255, 214, 70)), ((255, 90, 10), (255, 236, 120)), (255, 236, 90))}
+    COATS = {'supremus': (((4, 10, 18), (24, 42, 56), (72, 98, 110)), ((230, 150, 50), (70, 190, 190)), ((16, 120, 130), (240, 210, 130)), (190, 255, 250)), 'doomfire': (((16, 8, 8), (62, 40, 36), (120, 88, 76)), ((255, 90, 10), (255, 214, 70)), ((255, 90, 10), (255, 236, 120)), (255, 236, 90))}
     def paint(b, C):
         rk = b.hide(rgb(*C[0][0]), rgb(*C[0][1]), rgb(*C[0][2]), 2.6) * b.occ; v = np.maximum(ss(0.024, 0.008, np.abs(b.noise(2.3, 2, 8) - 0.5)), ss(0.014, 0.005, np.abs(b.noise(3.6, 2, 5) - 0.5)) * 0.8); lava = mix(rgb(*C[1][0]), rgb(*C[1][1]), b.noise(1.6, 2, 3)); st = mix(rk, lava, v); gl = mix(rgb(*C[1][0]), rgb(*C[1][1]), b.g); return b.layer(st, ((METAL, st), (PLATE, mix(rk * 0.9, lava, v * 0.7)), (CLAW, mix(rgb(*C[2][0]), rgb(*C[2][1]), ss(0.1, 0.9, b.g))), (GLOW, gl), (EYE, rgb(*C[3]) * one(b))))
     def every(b): K.save_tex(paint(b, COATS['doomfire']), f'{OUT}/{FORM}-doomfire_texture.png'); return paint(b, COATS['supremus'])
@@ -261,30 +261,31 @@ def reliquary():
     # a stone head with four faces hung in the middle of a wheel of ice: on its own rig, the wheel turned by `ring`
     import outfliers as OF; from outfliers import Own, merge, sm, rot; OF.OUT = OUT; done = []; fin = N.finish; N.finish = lambda *a, **k: done.append((a, k))      # (the clips are keyed before the export)
     C = V((0, 0, 1.95)); B = [('hips', C - V((0, 0, 0.3)), C, 'root'), ('head', C, C + V((0, 0, 0.6)), 'hips'), ('ring', C + V((0, 0.05, 0)), C + V((0, 0.6, 0)), 'hips')]
-    turn = lambda q, p: C + V((p[0] * math.cos(q) - p[1] * math.sin(q), p[0] * math.sin(q) + p[1] * math.cos(q), p[2])); Q = [math.pi / 2 * k + 0.5 for k in range(4)]
-    def flesh(bl, tb):
+    KH = 1.35; turn = lambda q, p: C + KH * V((p[0] * math.cos(q) - p[1] * math.sin(q), p[0] * math.sin(q) + p[1] * math.cos(q), p[2])); Q = [math.pi / 2 * k + 0.5 for k in range(4)]
+    def flesh(bl_, tb):
+        bl = lambda c, r, *a, **k: bl_(c, r * KH, *a, **k)
         bl(C, 0.5, 1.05, 1.05, 1.0)
         for q in Q:
             f = lambda *p: turn(q, p); r = rot((0, 0, 1), q)
             bl(f(0, -0.4, 0.3), 0.2, 1.7, 0.75, 0.9, rot=r); bl(f(0, -0.52, 0.17), 0.09, 2.9, 0.8, 0.75, rot=r); bl(f(0, -0.62, 0.0), 0.075, 0.95, 1.2, 1.9, rot=r); bl(f(0, -0.66, -0.07), 0.075, 1.35, 1, 0.8, rot=r); bl(f(0, -0.46, -0.42), 0.16, 1.35, 0.95, 0.9, rot=r)
             for s in (1, -1): bl(f(0.24 * s, -0.47, -0.06), 0.13, 1.1, 0.8, 0.95, rot=r); bl(f(0.15 * s, -0.6, 0.08), 0.085, 1.2, 0.9, 0.6, rot=r, neg=True, stiff=4)
             bl(f(0, -0.6, -0.25), 0.115, 1.7, 0.9, 0.85, rot=r, neg=True, stiff=4)
-    o = Own('reliquary', B, flesh, soft=['head'], pos=0.1, voxel=0.024, ratio=0.12, ao=0.4); tg = o.tg
+    o = Own('reliquary', B, flesh, soft=['head'], pos=0.1, voxel=0.03, ratio=0.12, ao=0.4); tg = o.tg
     for q in Q:
-        f = lambda *p: turn(q, p); r = rot((0, 0, 1), q); o.ball(f(0, -0.44, -0.25), (0.17, 0.1, 0.11), MOUTH, 'head', r, 0, 12, 8)
-        [tg(f(0.05 * k, -0.555 + 0.012 * k * k, -0.17 if j else -0.34), (0, 0, -1 if j else 1), 0.065, 0.034, BONE, 'head', rings=3, sides=5) for k in range(-3, 4) for j in (0, 1)]
-        for s in (1, -1): o.ball(f(0.15 * s, -0.5, 0.075), (0.062, 0.05, 0.03), EYE, 'head', r, 1, 10, 6)
+        f = lambda *p: turn(q, p); r = rot((0, 0, 1), q); o.ball(f(0, -0.44, -0.25), (0.23, 0.135, 0.15), MOUTH, 'head', r, 0, 12, 8)
+        [tg(f(0.05 * k, -0.555 + 0.012 * k * k, -0.17 if j else -0.34), (0, 0, -1 if j else 1), 0.088, 0.046, BONE, 'head', rings=3, sides=5) for k in range(-3, 4) for j in (0, 1)]
+        for s in (1, -1): o.ball(f(0.15 * s, -0.5, 0.075), (0.084, 0.068, 0.04), EYE, 'head', r, 1, 10, 6)
         for i in range(4):        # locks of stone hair where two faces meet
-            for j in range(3): p = f(0.44 + 0.03 * j, -0.44 + 0.07 * (j - 1), 0.46 - 0.24 * i); tg(p, (0.12 * (j - 1), 0.1, -1), 0.36, 0.085, HAIR, 'head', rings=5, sides=6, bend=turn(q, (1, -1, 0)) - C, bendk=0.5)
+            for j in range(3): p = f(0.44 + 0.03 * j, -0.44 + 0.07 * (j - 1), 0.46 - 0.24 * i); tg(p, (0.12 * (j - 1), 0.1, -1), 0.48, 0.115, HAIR, 'head', rings=5, sides=6, bend=turn(q, (1, -1, 0)) - C, bendk=0.5)
     rnd = np.random.default_rng(5); n = 17
     for k in range(n):
         a = math.tau * k / n + 0.1; y = 0.12 * (-1) ** k + 0.1; L = 1.5 + 0.28 * rnd.random() + 0.12 * (k % 3 == 0); w = 0.13 + 0.05 * (k % 3 == 0); d = V((math.cos(a), 0, math.sin(a))); e = V((-math.sin(a), 0, math.cos(a))); bd = 0.3 * (rnd.random() - 0.4)
-        P = [C + V((0, y, 0)) + d * (0.45 + (L - 0.45) * t) + e * bd * t * t + V((0, -0.22 * t * t * (1 if k % 2 else -0.4), 0)) for t in np.linspace(0, 1, 6)]; o.path(P, [w * 0.6, w * 0.8, w * 0.95, w, w * 1.02, w * 0.95], GEM, 'ring', sides=6)
+        P = [C + V((0, y, 0)) + d * (0.5 + (L * 0.95 - 0.5) * t) + e * bd * t * t + V((0, -0.22 * t * t * (1 if k % 2 else -0.4), 0)) for t in np.linspace(0, 1, 6)]; o.path(P, [w * 0.6, w * 0.8, w * 0.95, w, w * 1.02, w * 0.95], GEM, 'ring', sides=6)
         dd = (P[-1] - P[-2]).normalized(); K.lathe(o.bits, P[-1] - dd * 0.03, dd, [(0, w * 0.9), (0.02, w * 1.18), (0.16, w * 1.1), (0.3 + 0.1 * (k % 2), 0.0)], FIN, 'ring', sides=6)
-    for k in range(14): a = math.tau * k / 14; d = V((math.cos(a), 0, math.sin(a))); tg(C + V((0, 0.16, 0)) + d * 0.4, d, 0.62 + 0.14 * (k % 2), 0.2, GLOW, 'ring', rings=4, flat=0.4)
+    for k in range(14): a = math.tau * k / 14; d = V((math.cos(a), 0, math.sin(a))); tg(C + V((0, 0.16, 0)) + d * 0.55, d, 0.62 + 0.14 * (k % 2), 0.2, GLOW, 'ring', rings=4, flat=0.4)
     def paint(p):
-        st = p.hide(rgb(8, 16, 24), rgb(44, 74, 88), rgb(126, 164, 170), 5.0) * p.occ; st = mix(st, rgb(10, 20, 30), ss(0.62, 0.7, p.noise(9.0, 2, 6)) * 0.5); ice = mix(rgb(16, 66, 170), rgb(60, 170, 246), p.noise(5.0, 2, 3)); ice = mix(ice, rgb(190, 240, 255), ss(0.6, 0.66, p.noise(12.0, 2, 5)) * 0.6)
-        return p.layer(st, ((HAIR, mix(rgb(16, 32, 42), rgb(110, 160, 166), p.g)), (MOUTH, rgb(4, 8, 12) * one(p)), (BONE, p.horn(rgb(50, 90, 100), rgb(140, 180, 180), rgb(210, 236, 232))), (GEM, ice), (FIN, mix(p.metal(rgb(44, 66, 84), rgb(206, 232, 236)), rgb(110, 210, 255), ss(0.6, 0.2, p.g) * 0.5)), (GLOW, mix(rgb(70, 190, 255), rgb(214, 246, 255), p.g) * one(p)), (EYE, rgb(130, 230, 255) * one(p))))
+        st = p.hide(rgb(4, 9, 14), rgb(20, 38, 48), rgb(66, 96, 104), 5.0) * p.occ; st = mix(st, rgb(10, 20, 30), ss(0.62, 0.7, p.noise(9.0, 2, 6)) * 0.5); ice = mix(rgb(8, 40, 130), rgb(28, 116, 214), p.noise(5.0, 2, 3)); ice = mix(ice, rgb(110, 200, 250), ss(0.6, 0.66, p.noise(12.0, 2, 5)) * 0.5)
+        return p.layer(st, ((HAIR, mix(rgb(8, 18, 24), rgb(56, 92, 98), p.g)), (MOUTH, rgb(4, 8, 12) * one(p)), (BONE, p.horn(rgb(50, 90, 100), rgb(140, 180, 180), rgb(210, 236, 232))), (GEM, ice), (FIN, mix(p.metal(rgb(44, 66, 84), rgb(206, 232, 236)), rgb(110, 210, 255), ss(0.6, 0.2, p.g) * 0.5)), (GLOW, mix(rgb(70, 190, 255), rgb(214, 246, 255), p.g) * one(p)), (EYE, rgb(130, 230, 255) * one(p))))
     o.paint(paint, glow=(GLOW, EYE, GEM), strength=0.5)
     spin = lambda t, k=1, off=0.0: {'ring': ([((0, 1, 0), math.radians(360.0 / n * 2 * t * k + off))], None)}
     idle = lambda t: merge(spin(t), {'hips': ([], (0, 0, 0.07 * math.sin(math.tau * t))), 'head': ([((0, 0, 1), math.radians(90 * t))], None)})
