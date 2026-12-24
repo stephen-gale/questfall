@@ -493,7 +493,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   const siteCells = new Map<string, Prop[]>(), siteClear = new Set<string>();
   if (look === 'cove' && !map.dungeon) coveDressing(r, cave, camps, lair, siteCells);
   if (look === 'plains' && L.anchors.some(a => a.kind === 'farmstead')) cave.farm = farmCountry(seed, cave, camps, L.anchors);
-  const marks = placeMarksAt(seed, L.anchors, siteCells, siteClear, !!map.dungeon && dressOf(kind)?.build !== 'rock'); // (on a built floor, square to it: Steve, 2026-12-24)
+  const marks = placeMarksAt(seed, L.anchors, siteCells, siteClear, !!map.dungeon && dressOf(kind)?.build !== 'rock', kind); // (on a built floor, square to it: Steve, 2026-12-24)
   // (The Hinterlands' great crag, round the gryphons' aerie.)
   const aerie = marks.find(m => m.kind === 'aerie');
   if (aerie) cave.peak = { x: aerie.x, z: aerie.z, r: 46 };
