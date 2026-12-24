@@ -39,6 +39,7 @@ export default defineConfig({
   build: { rolldownOptions: { output: { codeSplitting: { groups: [
     { name: 'three', test: /node_modules[\\/]three/ },
     { name: 'maps', test: /src[\\/]engine[\\/]maps[\\/](data|raids|northrend|outland|zones)/ },
+    { name: 'crests', test: /src[\\/]ui[\\/]crests/ },
     { name: 'lore', test: /src[\\/]ui[\\/]lore[\\/]/ },
   ] } } } },
   define: { __BUILT_AT__: JSON.stringify(BUILT_AT) },

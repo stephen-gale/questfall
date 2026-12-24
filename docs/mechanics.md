@@ -2787,6 +2787,27 @@ mob stands within **15 m** of you and you've **70%** of your health, and a banne
 Timed standing still in everything he does, each class with green gear: 5 to 20 s at level 10, 6 to 42 s at 24, 7 to 34 s at 60, and
 none lost.
 
+## Reputations
+**Out of the game for now** (Steve, 2026-12-24: "don't enable yet"): `REPUTATION.on` in `tuning.ts` is false, which also hides the
+Reputation screen, titles and achievements. The factions, their crests and their places: `docs/reputations.md`. As built (`src/engine/reputation.ts`):
+
+- **Whose:** every zone, dungeon and raid (but Zul'Aman) is one of WoW's factions', 42 to a Commonwealth character. It's named under a quest on the board and on a dungeon's page at the Meeting Stone.
+- **Earning:** a quest handed in gives **500**. A dungeon's or raid's kills give **8** for each point they fill of its bar, and completing it **500**
+  more, told together at the end; so a dungeon is worth about three quests. Points are each character's own, never fall, and stop at 42,000.
+- **Standings**, WoW's own steps, each bringing something once:
+
+| Standing | From | Brings |
+|---|---|---|
+| Neutral | 0 | |
+| Friendly | 3,000 | a purse of five quests' coin |
+| Honoured | 9,000 | a rare item |
+| Revered | 21,000 | an epic item |
+| Exalted | 42,000 | an epic item, and a title |
+
+- What it brings lands at your feet, for your class and level (in a raid, an epic of its own tier). There's nothing to hand in, buy or collect.
+- **Titles** ("of the Shattered Sun") are put on and taken off on the faction's page, and stand under your name on the Character screen.
+- **Achievements:** Exalted with 1, 5, 10 and 20 factions, and one for each faction both sides know.
+
 ## Gear you can see
 Each armour piece worn shows on the warrior in its class's colours: the knight's own plate with its metal recoloured
 (by class, from Recruit's to the last: worn rust-brown iron, dull iron, bright steel, blued steel, blackened steel,
