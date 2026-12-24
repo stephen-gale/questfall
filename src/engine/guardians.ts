@@ -33,7 +33,8 @@ export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fo
   | 'ingvar' | 'ymiron' | 'keristrasza' | 'eregos' | 'anubarak' | 'volazj' | 'tharonja' | 'cyanigosa' | 'galdarah' | 'sjonnir' | 'loken' | 'malganis' | 'trialknight' | 'devourer' | 'tyrannus' | 'marwyn' // (Northrend's dungeons')
   | 'lucifronn' | 'magmadarr' | 'gehennash' | 'gharr' | 'geddonn' | 'shazrah' | 'sulfuronn' | 'golemmag' | 'executis' | 'ragnarros' | 'razorgorr' | 'vaelastrass' | 'lashlayar' | 'firemawe' | 'ebonrocc' | 'flamegorr' | 'chromaggos' | 'nefarion' | 'onyxea'
   | 'venoxis' | 'jeklikk' | 'marlii' | 'thekall' | 'arlokk' | 'mandokirr' | 'grilek' | 'hazzarah' | 'renatakki' | 'gahzranka' | 'jindoo' | 'hakkarr' | 'kurinnax' | 'rajax' | 'moamm' | 'buruu' | 'ayamis' | 'ossiriann' | 'skeramm' | 'kryy' | 'yaujj' | 'vemm' | 'sarturra' | 'fankris' | 'viscidius' | 'huhurann' | 'veknilosh' | 'veklorr' | 'ourro' | 'cthunn'
-  | 'anubrekhan' | 'faerlinna' | 'maexna' | 'nothh' | 'heigann' | 'lothebb' | 'razuvius' | 'gothikk' | 'korthaz' | 'blaumeuxx' | 'zelliek' | 'rivendair' | 'patchwerck' | 'grobulus' | 'glutt' | 'stalag' | 'feugenn' | 'thadius' | 'saphiron' | 'kelthuzadd'; // (the raids of the old world, each raid's bosses in their order, its last the last)
+  | 'anubrekhan' | 'faerlinna' | 'maexna' | 'nothh' | 'heigann' | 'lothebb' | 'razuvius' | 'gothikk' | 'korthaz' | 'blaumeuxx' | 'zelliek' | 'rivendair' | 'patchwerck' | 'grobulus' | 'glutt' | 'stalag' | 'feugenn' | 'thadius' | 'saphiron' | 'kelthuzadd'
+  | 'hyakkis' | 'shadikkith' | 'rokadd' | 'attumenn' | 'moroess' | 'maidenvirtue' | 'bigbadwolf' | 'oldcrone' | 'romullo' | 'curattor' | 'shadearan' | 'illhooff' | 'netherspight' | 'blackhande' | 'nightbayne' | 'malchezzar' | 'kroshh' | 'olmm' | 'kigler' | 'blindeyes' | 'maulgarr' | 'gruull' | 'magtheridonn'; // (the raids of the old world, each raid's bosses in their order, its last the last)
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -1053,6 +1054,132 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Shadow Fissure', look: 'storm', every: 12, time: 2.4, radius: 6, hit: 1.9 },
     { kind: 'nova', name: 'Frost Blast', look: 'frost', every: 11, time: 1.8, radius: 7, hit: 1.5 },
     { kind: 'call', name: 'Soldiers of the Frozen Wastes', look: 'frost', at: [0.85, 0.6, 0.35], type: 'minion', n: 4 }] },
+  // Karazhan's Hyakiss the Lurker.
+  hyakkis: { zone: 'karazhan', room: true, name: 'Hyakkis the Lurker', base: 'spider', escort: 'spider', def: { hp: 1500, damage: 33, radius: 1.3, reach: 2.9, windup: 1, speed: 4.2 }, moves: [
+    { kind: 'nova', name: 'Hyakkis\'s Web', look: 'frost', every: 13, time: 1.8, radius: 6, hit: 1.2 },
+    { kind: 'nova', name: 'Acidic Fangs', look: 'venom', every: 8, time: 1.3, radius: 4.4, hit: 1.4 },
+    { kind: 'call', name: 'Coldmist Brood', look: 'frost', at: [0.7, 0.35], type: 'spider', n: 3 }] },
+  // Karazhan's Shadikith the Glider.
+  shadikkith: { zone: 'karazhan', room: true, name: 'Shadikkith the Glider', base: 'bat', escort: 'bat', def: { hp: 1500, damage: 33, radius: 1.1, reach: 2.8, windup: 0.95, speed: 4.6 }, moves: [
+    { kind: 'nova', name: 'Sonic Burst', look: 'storm', every: 11, time: 1.6, radius: 6.5, hit: 1.3 },
+    { kind: 'charge', name: 'Dive', look: 'blood', every: 9, time: 0.8, from: 5, hit: 1.4 },
+    { kind: 'nova', name: 'Wing Buffet', look: 'storm', every: 14, time: 1.4, radius: 5, hit: 1.2 }] },
+  // Karazhan's Rokad the Ravager.
+  rokadd: { zone: 'karazhan', room: true, name: 'Rokadd the Ravager', base: 'phasehound', escort: 'phasehound', def: { hp: 1550, damage: 35, radius: 1.2, reach: 3, windup: 0.95, speed: 4.6 }, moves: [
+    { kind: 'nova', name: 'Ravage', look: 'blood', every: 7, time: 1.1, radius: 4.2, hit: 1.6 },
+    { kind: 'charge', name: 'Pounce', look: 'blood', every: 10, time: 0.8, from: 5, hit: 1.3 },
+    { kind: 'call', name: 'The Pack', look: 'storm', at: [0.6], type: 'phasehound', n: 2 }] },
+  // Karazhan's Attumen the Huntsman, on Midnight.
+  attumenn: { zone: 'karazhan', room: true, name: 'Attumenn the Huntsman', base: 'cavalier', escort: 'spectralcharger', def: { hp: 2100, damage: 38, radius: 1.3, reach: 3.3, windup: 1.05, speed: 4.2 }, moves: [
+    { kind: 'nova', name: 'Shadow Cleave', look: 'storm', every: 8, time: 1.3, radius: 5, hit: 1.5 },
+    { kind: 'charge', name: 'Berserker Charge', look: 'blood', every: 11, time: 0.9, from: 5, hit: 1.4 },
+    { kind: 'nova', name: 'Intangible Presence', look: 'storm', every: 16, time: 1.8, radius: 7, hit: 1.1 },
+    { kind: 'call', name: 'From the Stalls', look: 'storm', at: [0.7, 0.35], type: 'spectralcharger', n: 1 }] },
+  // Karazhan's Moroes.
+  moroess: { zone: 'karazhan', room: true, name: 'Moroess', base: 'phantomguest', escort: 'spectralpatron', def: { hp: 1950, damage: 37, radius: 0.7, reach: 2.4, windup: 0.9, speed: 3.9 }, moves: [
+    { kind: 'nova', name: 'Garrote', look: 'blood', every: 12, time: 1.3, radius: 4.4, hit: 1.8 },
+    { kind: 'nova', name: 'Gouge', look: 'earth', every: 8, time: 1.0, radius: 3.8, hit: 1.2 },
+    { kind: 'enrage', name: 'Frenzy', look: 'blood', below: 0.3, hit: 1.35 },
+    { kind: 'call', name: 'His Dinner Guests', look: 'storm', at: [0.85], type: 'phantomguest', n: 4 }] },
+  // Karazhan's Maiden of Virtue.
+  maidenvirtue: { zone: 'karazhan', room: true, name: 'Maiden of Virtues', base: 'arcaneguard', escort: 'spectralpatron', def: { hp: 2150, damage: 37, radius: 1.1, reach: 3, windup: 1.15, speed: 3, clipAttack: '1H_Melee_Attack_Chop', ranged: { shot: 'lightning', speed: 12, range: 6 } }, moves: [
+    { kind: 'nova', name: 'Repentance', look: 'storm', every: 17, time: 2.6, radius: 8, hit: 1.4 },
+    { kind: 'nova', name: 'Holy Ground', look: 'storm', every: 7, time: 1.4, radius: 5, hit: 1.2 },
+    { kind: 'bolt', name: 'Holy Wrath', look: 'storm', every: 10, time: 1.5, hit: 1.4, shot: 'lightning', speed: 14 }] },
+  // Karazhan's Big Bad Wolf, of the Opera.
+  bigbadwolf: { zone: 'karazhan', room: true, name: 'The Big Bad Wolf', base: 'worgen', escort: 'operaplayer', def: { hp: 2050, damage: 39, radius: 1.1, reach: 3, windup: 1, speed: 4.4 }, moves: [
+    { kind: 'charge', name: 'Run Away, Little One', look: 'blood', every: 10, time: 0.8, from: 4, hit: 1.7 },
+    { kind: 'nova', name: 'Terrifying Howl', look: 'storm', every: 14, time: 1.7, radius: 7, hit: 1.2 },
+    { kind: 'nova', name: 'Wide Swipe', look: 'blood', every: 7, time: 1.1, radius: 4.6, hit: 1.4 }] },
+  // Karazhan's Crone, of the Opera.
+  oldcrone: { zone: 'karazhan', room: true, name: 'The Crone', base: 'operaplayer', escort: 'operaplayer', def: { hp: 1950, damage: 36, radius: 0.8, reach: 2.6, windup: 1.1, speed: 3.3, clipAttack: 'Spellcast_Shoot', ranged: { shot: 'lightning', speed: 11, range: 7 } }, moves: [
+    { kind: 'bolt', name: 'Chain Lightning', look: 'storm', every: 7, time: 1.4, hit: 1.4, shot: 'lightning', speed: 14 },
+    { kind: 'nova', name: 'Cyclone', look: 'storm', every: 12, time: 2, radius: 6, hit: 1.5 },
+    { kind: 'call', name: 'Dorothea and Friends', look: 'storm', at: [0.8], type: 'operaplayer', n: 3 }] },
+  // Karazhan's Romulo (and Julianne), of the Opera.
+  romullo: { zone: 'karazhan', room: true, name: 'Romullo and Julianna', base: 'operaplayer', escort: 'spectralpatron', def: { hp: 1950, damage: 37, radius: 0.7, reach: 2.5, windup: 0.95, speed: 3.9 }, moves: [
+    { kind: 'nova', name: 'Backwards Lunge', look: 'blood', every: 9, time: 1.1, radius: 4.2, hit: 1.5 },
+    { kind: 'nova', name: 'Poisoned Thrust', look: 'venom', every: 12, time: 1.3, radius: 4.6, hit: 1.3 },
+    { kind: 'enrage', name: 'Daring', look: 'blood', below: 0.5, hit: 1.3 },
+    { kind: 'call', name: 'What Light Through Yonder Window', look: 'storm', at: [0.6], type: 'spectralpatron', n: 2 }] },
+  // Karazhan's Curator.
+  curattor: { zone: 'karazhan', room: true, name: 'The Curator', base: 'arcaneguard', escort: 'manawyrm', def: { hp: 2350, damage: 39, radius: 1.5, reach: 3.6, windup: 1.25, speed: 2.7 }, moves: [
+    { kind: 'nova', name: 'Hateful Bolt', look: 'storm', every: 8, time: 1.3, radius: 5, hit: 1.6 },
+    { kind: 'nova', name: 'Arcane Infusion', look: 'storm', every: 16, time: 2.4, radius: 7.5, hit: 1.4 },
+    { kind: 'enrage', name: 'Evocation', look: 'storm', below: 0.25, hit: 1.4 },
+    { kind: 'call', name: 'Astral Flares', look: 'storm', at: [0.85, 0.65, 0.45, 0.25], type: 'manawyrm', n: 2 }] },
+  // Karazhan's Shade of Aran.
+  shadearan: { zone: 'karazhan', room: true, name: 'The Shade of Arann', base: 'spectralpatron', escort: 'waterelemental', def: { hp: 2050, damage: 36, radius: 0.75, reach: 2.6, windup: 1.1, speed: 2.9, ranged: { shot: 'waterbolt', speed: 12, range: 5 } }, moves: [
+    { kind: 'nova', name: 'Flame Wreath', look: 'fire', every: 15, time: 2.8, radius: 6.5, hit: 2 },
+    { kind: 'nova', name: 'Arcane Explosion', look: 'storm', every: 19, time: 3, radius: 8.5, hit: 1.8 },
+    { kind: 'bolt', name: 'Frostbolt', look: 'frost', every: 6, time: 1.4, hit: 1.3, shot: 'waterbolt', speed: 13 },
+    { kind: 'nova', name: 'Circular Blizzard', look: 'frost', every: 11, time: 2, radius: 6, hit: 1.3 },
+    { kind: 'call', name: 'Conjured Elementals', look: 'frost', at: [0.4], type: 'waterelemental', n: 2 }] },
+  // Karazhan's Terestian Illhoof.
+  illhooff: { zone: 'karazhan', room: true, name: 'Terestian Illhooff', base: 'homunculus', escort: 'homunculus', def: { hp: 2050, damage: 37, radius: 1, reach: 2.9, windup: 1.1, speed: 3.3, ranged: { shot: 'shadow', speed: 11, range: 6 } }, moves: [
+    { kind: 'bolt', name: 'Shadow Bolt', look: 'storm', every: 7, time: 1.4, hit: 1.4, shot: 'shadow', speed: 13 },
+    { kind: 'nova', name: 'Sacrifice', look: 'fire', every: 15, time: 2.4, radius: 6, hit: 1.6 },
+    { kind: 'call', name: 'Kilrekk and Friends', look: 'fire', at: [0.85, 0.6, 0.35], type: 'homunculus', n: 3 }] },
+  // Karazhan's Netherspite.
+  netherspight: { zone: 'karazhan', room: true, name: 'Netherspight', base: 'netherdrake', escort: 'manawyrm', def: { hp: 2350, damage: 39, radius: 2, reach: 4.2, windup: 1.25, speed: 3.3 }, moves: [
+    { kind: 'nova', name: 'Netherbreath', look: 'storm', every: 13, time: 2.3, radius: 8, hit: 1.7 },
+    { kind: 'nova', name: 'Void Zone', look: 'storm', every: 9, time: 1.8, radius: 5.5, hit: 1.4 },
+    { kind: 'nova', name: 'Netherburn', look: 'storm', every: 17, time: 1.6, radius: 6.5, hit: 1.1 },
+    { kind: 'enrage', name: 'Nether-Infusion', look: 'storm', below: 0.25, hit: 1.4 }] },
+  // Karazhan's Warchief Blackhand, king of the chessboard.
+  blackhande: { zone: 'karazhan', room: true, name: 'Warchief Blackhande', base: 'orc', escort: 'orc', def: { hp: 2200, damage: 41, radius: 1.1, reach: 3, windup: 1.1, speed: 3.3 }, moves: [
+    { kind: 'nova', name: 'Vicious Strike', look: 'blood', every: 7, time: 1.2, radius: 4.8, hit: 1.6 },
+    { kind: 'nova', name: 'Weapon Deflection', look: 'earth', every: 13, time: 1.6, radius: 6, hit: 1.2 },
+    { kind: 'call', name: 'His Pawns', look: 'storm', at: [0.8, 0.55, 0.3], type: 'orc', n: 2 }] },
+  // Karazhan's Nightbane.
+  nightbayne: { zone: 'karazhan', room: true, name: 'Nightbayne', base: 'frostwyrm', escort: 'minion', def: { hp: 2500, damage: 41, radius: 2.3, reach: 4.6, windup: 1.3, speed: 3.3, ranged: { shot: 'fireball', speed: 12, range: 7 } }, moves: [
+    { kind: 'nova', name: 'Charred Earth', look: 'fire', every: 9, time: 1.9, radius: 5.5, hit: 1.6 },
+    { kind: 'nova', name: 'Bellowing Roar', look: 'storm', every: 17, time: 2.4, radius: 8, hit: 1.2 },
+    { kind: 'bolt', name: 'Smoking Blast', look: 'fire', every: 7, time: 1.5, hit: 1.4, shot: 'fireball', speed: 13 },
+    { kind: 'call', name: 'Rain of Bones', look: 'storm', at: [0.75, 0.5, 0.25], type: 'minion', n: 3 }] },
+  // Karazhan's Prince Malchezaar.
+  malchezzar: { zone: 'karazhan', name: 'Prince Malchezzar', base: 'operaplayer', escort: 'infernal', def: { hp: 2900, damage: 42, radius: 1.4, reach: 3.7, windup: 1.2, speed: 3.4 }, moves: [
+    { kind: 'nova', name: 'Enfeeble', look: 'storm', every: 15, time: 2.4, radius: 7, hit: 1.6 },
+    { kind: 'nova', name: 'Shadow Nova', look: 'storm', every: 10, time: 1.8, radius: 6.5, hit: 1.4 },
+    { kind: 'enrage', name: 'Gorehowl', look: 'blood', below: 0.35, hit: 1.4 },
+    { kind: 'call', name: 'All Realities', look: 'fire', at: [0.85, 0.65, 0.45, 0.25], type: 'infernal', n: 1 }] },
+  // Gruul's Lair's Krosh Firehand.
+  kroshh: { zone: 'gruulslair', room: true, name: 'Kroshh Firehand', base: 'ogremage', escort: 'lairbrute', def: { hp: 1750, damage: 36, radius: 1.1, reach: 3, windup: 1.15, speed: 3, ranged: { shot: 'fireball', speed: 12, range: 5 } }, moves: [
+    { kind: 'bolt', name: 'Greater Fireball', look: 'fire', every: 6, time: 1.6, hit: 1.6, shot: 'fireball', speed: 12 },
+    { kind: 'nova', name: 'Blast Wave', look: 'fire', every: 10, time: 1.5, radius: 6, hit: 1.5 }] },
+  // Gruul's Lair's Olm the Summoner.
+  olmm: { zone: 'gruulslair', room: true, name: 'Olmm the Summoner', base: 'ogremage', escort: 'felhound', def: { hp: 1700, damage: 35, radius: 1.1, reach: 3, windup: 1.15, speed: 3, ranged: { shot: 'shadow', speed: 11, range: 6 } }, moves: [
+    { kind: 'bolt', name: 'Death Coil', look: 'storm', every: 9, time: 1.5, hit: 1.5, shot: 'shadow', speed: 13 },
+    { kind: 'nova', name: 'Dark Decay', look: 'venom', every: 13, time: 1.8, radius: 6, hit: 1.3 },
+    { kind: 'call', name: 'Wild Fel Stalker', look: 'venom', at: [0.75, 0.4], type: 'felhound', n: 1 }] },
+  // Gruul's Lair's Kiggler the Crazed.
+  kigler: { zone: 'gruulslair', room: true, name: 'Kigler the Crazed', base: 'ogremage', escort: 'lairbrute', def: { hp: 1650, damage: 35, radius: 1.1, reach: 3, windup: 1.1, speed: 3.2, ranged: { shot: 'lightning', speed: 13, range: 5 } }, moves: [
+    { kind: 'bolt', name: 'Lightning Bolt', look: 'storm', every: 6, time: 1.4, hit: 1.4, shot: 'lightning', speed: 14 },
+    { kind: 'nova', name: 'Greater Polymorph', look: 'storm', every: 14, time: 2, radius: 6, hit: 1.1 },
+    { kind: 'nova', name: 'Arcane Explosion', look: 'storm', every: 9, time: 1.6, radius: 5.5, hit: 1.5 }] },
+  // Gruul's Lair's Blindeye the Seer.
+  blindeyes: { zone: 'gruulslair', room: true, name: 'Blindeyes the Seer', base: 'ogremage', escort: 'lairbrute', def: { hp: 1650, damage: 34, radius: 1.1, reach: 3, windup: 1.15, speed: 3 }, moves: [
+    { kind: 'heal', name: 'Prayer of Healing', look: 'storm', every: 30, time: 2.6, below: 0.6, share: 0.08 },
+    { kind: 'nova', name: 'Greater Power Word: Shield', look: 'storm', every: 12, time: 1.6, radius: 5, hit: 1.2 }] },
+  // Gruul's Lair's High King Maulgar.
+  maulgarr: { zone: 'gruulslair', room: true, name: 'High King Maulgarr', base: 'operaplayer', escort: 'lairbrute', def: { hp: 2300, damage: 42, radius: 1.3, reach: 3.4, windup: 1.2, speed: 3.2 }, moves: [
+    { kind: 'nova', name: 'Arcing Smash', look: 'blood', every: 7, time: 1.2, radius: 5, hit: 1.6 },
+    { kind: 'nova', name: 'Whirlwind', look: 'blood', every: 13, time: 2.2, radius: 6.5, hit: 1.5 },
+    { kind: 'enrage', name: 'Flurry', look: 'blood', below: 0.5, hit: 1.35 },
+    { kind: 'charge', name: 'Berserker Charge', look: 'blood', every: 11, time: 0.9, from: 5, hit: 1.4 }] },
+  // Gruul's Lair's Gruul the Dragonkiller.
+  gruull: { zone: 'gruulslair', name: 'Gruull the Dragonkiller', base: 'giant', escort: 'lairbrute', def: { hp: 3000, damage: 43, radius: 2, reach: 4.4, windup: 1.35, speed: 3, clipAttack: '2H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Shatter', look: 'earth', every: 16, time: 2.8, radius: 9, hit: 1.8 },
+    { kind: 'nova', name: 'Cave In', look: 'earth', every: 9, time: 1.8, radius: 5.5, hit: 1.5 },
+    { kind: 'nova', name: 'Hurtful Strike', look: 'blood', every: 7, time: 1.2, radius: 5, hit: 1.5 },
+    { kind: 'enrage', name: 'Growth', look: 'blood', below: 0.5, hit: 1.4 }] },
+  // Magtheridon's Lair's Magtheridon.
+  magtheridonn: { zone: 'magtheridonslair', name: 'Magtheridonn', base: 'fleshbeast', escort: 'infernal', def: { hp: 3100, damage: 43, radius: 2.5, reach: 4.8, windup: 1.35, speed: 3 }, moves: [
+    { kind: 'nova', name: 'Blast Nova', look: 'fire', every: 19, time: 3.2, radius: 9.5, hit: 2 },
+    { kind: 'nova', name: 'Quake', look: 'earth', every: 11, time: 1.8, radius: 7, hit: 1.2 },
+    { kind: 'nova', name: 'Cleave', look: 'blood', every: 7, time: 1.2, radius: 5.4, hit: 1.5 },
+    { kind: 'enrage', name: 'The Walls Tremble', look: 'earth', below: 0.3, hit: 1.4 },
+    { kind: 'call', name: 'Burning Abyssals', look: 'fire', at: [0.8, 0.55], type: 'infernal', n: 1 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help

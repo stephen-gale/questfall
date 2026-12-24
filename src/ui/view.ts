@@ -195,7 +195,7 @@ let flight: Flight = 'green';
 const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<string, number | number[]> }>> = { // (a list: several at once, by their number)
   // The spiders, each zone's in its own WoW colours (the first: the lime ones of Teldrassil and Stonetalon, the Night Web, the Sand Skitterers).
   spiderlurker: { coats: ['lurker_lime', 'lurker_grey', 'lurker_orange', 'lurker_red', 'rarebonespider', 'lurker_violet'], in: { moonwood: 1, moonglade: 1, arathi: 1, redridge: 2, dustwallow: 2, lochmodan: 3, silverpine: 3, cove: 3, icecrown: 4, zulgurub: 4, naxxramas: [5, 1] } }, // (Icecrown's Bone Spiders, the Venombrood)
-  spider: { coats: ['spider', 'spider_pale', 'spider_amber', 'spider_green', 'spider_glass', 'spider_ember'], in: { hinterlands: 1, deadwind: 1, plague: 1, wetlands: 2, silithus: 2, dustwallow: 3, searinggorge: 4, lowerblackrock: 4, zuldrak: 5 } },
+  spider: { coats: ['spider', 'spider_pale', 'spider_amber', 'spider_green', 'spider_glass', 'spider_ember', 'spider_coldmist'], in: { karazhan: 6, hinterlands: 1, deadwind: 1, plague: 1, wetlands: 2, silithus: 2, dustwallow: 3, searinggorge: 4, lowerblackrock: 4, zuldrak: 5 } },
   tarantula: { coats: ['tarantula', 'tarantula_orange', 'tarantula_lava'], in: { plains: 1, searinggorge: 2 } },
   kobold: { coats: ['kobold', 'kobold_snow'], in: { borean: 1, howlingfjord: 1, dragonblight: 1, grizzly: 1, zuldrak: 1, sholazar: 1, stormpeaks: 1, icecrown: 1, crystalsong: 1, wintergrasp: 1 } }, // (the snobolds)
   eagle: { coats: ['eagle_imperial', 'eagle_goretalon', 'eagle', 'eagle_oiled'], in: { sholazar: 1, stormpeaks: 2, borean: 3 } }, // (Imperial Eagles and Fjord Hawk Matriarchs, Goretalon Rocs, Stormcrest Eagles, Oil-covered Hawks)
@@ -239,9 +239,15 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   cryptfiend: { coats: ['cryptfiend', 'cryptfiend_teal', 'cryptfiend_red'], in: { naxxramas: [1, 2] } },
   fleshgiant: { coats: ['fleshgiant', 'fleshgiant_stitched'], in: { naxxramas: 1 } },
   gargoyle: { coats: ['gargoyle', 'gargoyle_stoneskin'], in: { naxxramas: 1 } },
-  bat: { coats: ['bat', 'bat_frenzied'], in: { naxxramas: 1 } },
+  bat: { coats: ['bat', 'bat_frenzied', 'bat_shadow'], in: { naxxramas: 1, karazhan: 2 } },
   naxcult: { coats: ['naxcult', 'naxcult_acolyte'], in: { naxxramas: [0, 1] } },
   patchgolem: { coats: ['patchgolem', 'patchgolem_retcher'], in: { naxxramas: [0, 1] } },
+  // Karazhan: the guests and those who wait on them, the ladies and the hostesses, the Opera's company, its hounds, the Greater Fleshbeasts.
+  phantomguest: { coats: ['phantomguest', 'phantomguest_attendant', 'phantomguest_valet'], in: { karazhan: [0, 1, 2] } },
+  spectralpatron: { coats: ['spectralpatron', 'spectralpatron_hostess'], in: { karazhan: [0, 1] } },
+  operaplayer: { coats: ['strawman', 'tinhead', 'roarlion', 'dorothea'], in: { karazhan: [0, 1, 2, 3] } },
+  phasehound: { coats: ['phasehound', 'dreadbeast'], in: { karazhan: [0, 1] } },
+  fleshbeast: { coats: ['fleshbeast', 'fleshbeast_greater'], in: { karazhan: [0, 0, 1] } },
   clawtentacle: { coats: ['clawtentacle', 'clawtentacle_flesh'], in: { ahntemple: [0, 1] } },
   wargolem: { coats: ['wargolem', 'wargolem_iron', 'wargolem_stone', 'wargolem_black'], in: { blackrockdepths: 1, uldaman: 2, badlands: 2, darkshore: 2, lochmodan: 2, burningsteppes: 3, peaks: 3 } },
   lasher: { coats: ['lasher', 'lasher_green', 'lasher_gold'], in: { wailingcaverns: 1, maraudon: 2 } }, // (Deviate Lashers, Constrictor Vines)
@@ -278,6 +284,18 @@ const lightOf = (seed: number): DungeonKind => { const z = zone(seed); return z.
 
 type Ways = { idle: string; run: string; hurt: string; stun: string; death: string; spawn?: string; walk?: string; runScale: number };
 const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType>, Ways> = {
+  gronnpriest: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
+  phantomguest: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
+  spectralpatron: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
+  operaplayer: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
+  spectralcharger: { idle: 'Idle', run: 'Gallop', walk: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 1.0 },
+  phasehound: { idle: 'Idle', run: 'Gallop', walk: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 1.0 },
+  arcaneguard: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.65 },
+  homunculus: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.1 },
+  fleshbeast: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.9 },
+  lairbrute: { idle: '2H_Melee_Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
+  hellwarder: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
+  hellchanneler: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   naxcult: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.95 },
   patchgolem: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
   livingmonstrosity: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.8 },

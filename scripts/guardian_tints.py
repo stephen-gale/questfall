@@ -52,6 +52,25 @@ BLACK = ['060608', '24242c', '6c6c78']
 
 # name: (the mob whose atlas, [(texels, ramp, brightness gain)])
 COATS = {
+    # Karazhan, Gruul's Lair: the two-headed council, the brutes, the tower's hounds, bats, spiders, drakes and the skeletal horses of its stables.
+    'gruull': ('grulloc', [(dict(hue=(15, 50), sat=(.4, 1), val=(.2, 1)), ['3c0806', 'a02418', 'd84c34', 'f8a07c'], 1), (dict(hue=(230, 345), sat=(.05, 1)), ['0c0606', '30201c', '5c4034', '8c6850'], 1.5), (dict(hue=(345, 15), sat=(.3, 1)), ['140808', '3c2018', '6c4030', '9c6c50'], 1.3)]),
+    'kroshh': ('ogremage', [(dict(hue=(195, 245), sat=(.2, 1)), ['300604', '8c1c10', 'd03c24', 'f47c54'], 1), (dict(hue=(345, 12), sat=(.4, 1)), ['140a0a', '382020', '644038'], 1.1), (dict(hue=(20, 50), sat=(.5, 1)), ['48281c', '94705c', 'd8c0a8'], 1)]),
+    'olmm': ('ogremage', [(dict(hue=(195, 245), sat=(.2, 1)), ['120c10', '3a2c34', '64505a', '94808a'], 1), (dict(hue=(345, 12), sat=(.4, 1)), ['2c0430', '7c1080', 'c43cc0'], 1.1)]),
+    'kigler': ('ogremage', [(dict(hue=(195, 245), sat=(.2, .62)), ['5c90d0', 'a4ccf4', 'dcf0ff', 'ffffff'], 1.1), (dict(hue=(195, 245), sat=(.2, 1)), ['102c6c', '2c64b4', '5894dc', 'a4d0f8'], 1.05), (dict(hue=(345, 12), sat=(.4, 1)), ['0c2410', '205c2c', '4c9850'], 1.1)]),
+    'blindeyes': ('ogremage', [(dict(hue=(195, 245), sat=(.2, 1)), ['6c3c20', 'c08858', 'f0c490', 'ffecc8'], 1.05)]),
+    'gronnpriest': ('ogremage', [(dict(hue=(195, 245), sat=(.2, 1)), ['5c2c0c', 'a8642c', 'd89848', 'f8cc88'], 1.1), (dict(hue=(345, 12), sat=(.4, 1)), ['0c0414', '2c1040', '8c2cb0'], 1)]),
+    'lairbrute': ('gordokk', [(dict(hue=(8, 30), sat=(.2, .56), val=(.45, 1)), ['8c1c0c', 'c8401c', 'ec7834', 'ffb060'], 1), (dict(hue=(345, 7), sat=(.5, 1)), ['4c2c08', 'a87420', 'f0c058', 'fff0b0'], 1.2)]),
+    'phasehound': ('firehound', [(dict(hue=(20, 60), sat=(.6, 1)), ['1c1828', '4c4660', '8c84a0', 'c4bcd4'], .9), (dict(hue=(340, 20), sat=(.6, 1)), ['303850', '7480a8', 'a8b4d8', 'dce4fc'], 1.25)]),
+    'dreadbeast': ('firehound', [(dict(hue=(20, 60), sat=(.6, 1)), ['04181c', '10444c', '2c7880', '64b0b0'], .9), (dict(hue=(340, 20), sat=(.6, 1)), ['3c2444', '8c5c94', 'c494c8', 'f0ccec'], 1.25)]),
+    'rokadd': ('firehound', [(dict(hue=(20, 60), sat=(.6, 1)), ['a03804', 'e07c04', 'f8bc10', 'ffd830'], 1), (dict(hue=(340, 20), sat=(.6, 1)), ['30040c', '8c1418', 'c83028', 'e86848'], 1.1)]),
+    'bigbadwolf': ('worgen', [(dict(hue=(200, 250), sat=(.2, 1)), ['08080c', '24242c', '54545e', 'a09ca0'], 1.2), (dict(hue=(255, 300), sat=(.35, 1), val=(0, .7)), ['3c1c04', '94581c', 'd8984c'], 1.7)]),
+    'nightbayne': ('frostwyrm', [(dict(hue=(195, 240), sat=(.22, 1)), ['240800', '8c3404', 'e88018', 'ffd060'], 1.7), (dict(sat=(0, 1)), ['060404', '1c1614', '443832', '8c7460'], 1.1)]),
+    'netherspight': ('netherdrake', [(dict(hue=(236, 290), sat=(.2, 1)), ['082c4c', '1c7c9c', '58c8d8', 'b8fcff'], 1.2), (dict(hue=(140, 235), sat=(.1, 1)), ['0c2054', '2c64ac', '68acdc', 'c8f4ff'], 1.3)]),
+    'spider_coldmist': ('spider', [(MARK, ['4c94c8', 'a4e4ff', 'ffffff'], 1.2), (SHELL, ['103c70', '2c84c8', '64c0f0', 'd0f8ff'], 1.9), (dict(val=(.02, 1)), ['1c4c80', '4c9cd4', 'a0dcf8'], 1.4)]),
+    'hyakkis': ('spider', [(MARK, ['684751', '886872', '9e8b92'], 1.2), (SHELL, ['251e1b', '514539', '726354', '928479'], 1.9), (dict(val=(.02, 1)), ['2f2420', '5b4c42', '85766a'], 1.4)]),
+    'bat_shadow': ('bat', [(dict(hue=(340, 30), sat=(.45, 1)), ['040408', '14121c', '2c2838', '585068'], 1.7), (dict(sat=(0, .45)), ['040406', '18161e', '3c3848'], 1)]),
+    'shadikkith': ('bat', [(dict(hue=(340, 30), sat=(.45, 1)), ['3c2444', '94708c', 'd8acc0', 'ffe4ec'], 1.7), (dict(sat=(0, .45)), ['241c2c', '6c6078', 'bcb0c8'], 1.1)]),
+    'spectralcharger': ('mount_bones', [(dict(hue=(215, 245), sat=(.5, 1)), ['1c0830', '4c2874', '8c5cb8'], 1), (dict(hue=(15, 60), sat=(.45, 1)), ['20281c', '586850', '98a88c'], 1), (dict(hue=(15, 60), sat=(.05, .449)), ['4c5450', '98a49c', 'e0ece0'], 1)]),
     # Naxxramas: Anub'Rekhan in royal blue and salmon, Loatheb straw and tan, Sapphiron deep blue; its crypt fiends, bats, spiders and dead.
     'anubrekhan': ('anubarak', [(dict(hue=(80, 225), sat=(.2, 1)), ['04061c', '16206c', '3040bc', '6c8cf0'], 1.7), (dict(hue=(20, 79), sat=(.12, 1)), ['3c1408', '984424', 'e08050', 'ffc498'], 1.15)]),
     'lothebb': ('boglurker', [(dict(hue=(40, 130), sat=(.25, 1)), ['1c1004', '5c4014', '9c7430', 'd8b468'], 1.5), (dict(hue=(321, 350), sat=(.2, .62)), ['2c1808', '7c5028', 'ac7c48', 'd0a470'], .8), (dict(hue=(290, 350), sat=(.4, 1)), ['3c0810', '902430', 'd8542c', 'ffa050'], 1.15)]),

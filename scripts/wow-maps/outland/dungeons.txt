@@ -436,3 +436,109 @@ o 52,56,6,7 dragonhawk|Delrissa's Garden
 c 5 49,56 40,51 21,50
 o 13,50,8.6,8.6 bloodelfcaster|The Grand Magister's Asylum|dg_mgt_throne
 boss 12,50
+
+@karazhan|Karazahn|The Tower's Gate|crypt|elven|Karazhan3|WoW's Karazhan
+f Karazhan3 0,0
+camp 62,94
+c 6 62,92 62,80
+r 62,71,9.5,7.5 phantomguest|The Grand Ballrooms|dg_kz_ballroom
+c 6 54,71 48,71
+r 40,71,8.5,9 spectralpatron|The Banqueting Hall|dg_kz_banquet
+c 5 33,71 28,71
+o 26.5,71,3.6,3.6 -|Moroess's Table
+b 26,71 moroess
+c 5 40,64 38,57 32,55
+r 27,55,6,5 spider|The Servant's Quarters|dg_kz_scullery
+b 25,54 hyakkis
+c 5 27,51 27,44
+o 27,40,5,5 bat|The Scullery
+b 27,39 shadikkith
+c 5 22,55 14,55
+o 11,55,5,5 phasehound|The Guardhouses
+b 10,54 rokadd
+c 5 11,59 11,72
+o 11.5,80,9,9 spectralcharger|The Livery Stable|dg_kz_stalls
+b 11.5,81 attumenn
+c 5 70,71 80,71
+r 86,71,7,4.6 spectralpatron|The Guest Chamber
+c 5 92,71 98,71
+o 103,71,6.5,6.5 -|The Maiden's Rest|dg_kz_shrine
+b 103,71 maidenvirtue
+c 6 62,64 62,57
+o 62,50,9.5,8 phantomguest|The Opera Halls|dg_kz_stage
+b 59,49 bigbadwolf
+c 5 70,50 77,50
+r 82,50,6,5.5 operaplayer|Behind the Curtain|dg_kz_backstage
+b 83,51 oldcrone
+c 4 82,45 82,41
+r 82,37.5,6,4 operaplayer|The Balconies
+b 82,37 romullo
+c 5 88,50 96,53 106,53
+o 113,53,6,4.6 fleshbeast|The Broken Stairs
+c 5 118,54 125,58
+o 131,63,8.5,8.5 arcaneelemental|The Master's Terraces|dg_kz_terrace
+b 132,64 nightbayne
+c 5 114,49 117,43
+r 118,35,5.5,9.5 arcaneguard|The Menageries|dg_kz_display
+b 118,31 curattor
+c 5 118,26 118,20 112,17
+o 106,17,7,6.5 manawyrm|The Guardian's Libraries|dg_kz_books
+c 5 104,23 101,27
+o 99,30,5.5,5 -|The Study of Arann|dg_kz_circle
+b 99,30 shadearan
+c 5 112,14 123,11
+o 131,13,8,7.5 fleshbeast|The Celestial Watches|dg_kz_telescope
+b 131,13 netherspight
+c 5 99,17 91,16
+r 85,15,6,6 homunculus|The Repositories|dg_kz_summon
+b 85,14 illhooff
+c 5 79,16 73,19
+r 63,22,9,9 orc|The Gamesman's Halls|dg_kz_chess
+b 63,17 blackhande
+c 5 54,20 47,16
+o 41,14,6,6 fleshbeast|Medivhe's Chambers|dg_kz_bed
+c 5 35,14 28,15
+o 16,18,11,11 infernal|The Netherspace|dg_kz_rift
+boss 16,17
+last malchezzar
+
+@gruulslair|Gruull's Lair|The Lair's Mouth|canyons|elven|GruulsLair|WoW's Gruul's Lair
+f GruulsLair 0,0
+camp 126,79
+c 7 124,78 112,74 104,68 97,63
+o 109,71,7.5,6 lairbrute|The Doormen's Camp|dg_grl_huts
+o 84,57,12,11 lairbrute|High King's Court|dg_grl_throne
+b 84,54 maulgarr
+b 78,62 kroshh
+b 91,61 olmm
+b 76,53 kigler
+b 92,53 blindeyes
+c 7 74,64 62,70 48,69 38,60 34,46
+o 55,70,8,6.5 gronnpriest|The Dragon's Spire|dg_grl_dragon
+o 40,60,6.5,6 lairbrute|The Long Climb
+o 97,70,5.5,5 gronnpriest|The Priests' Hearth
+o 69,71,5,4.5 lairbrute|The Boulder Walk
+o 47,71,5,4.5 lairbrute|The Lower Climb
+o 30,31,14,12.5 -|The Dragonkiller's Den|dg_grl_den
+boss 30,31
+last gruull
+
+@magtheridonslair|Magtheridonn's Lair|The Lair Gate|canyons|elven|MagtheridonsLair|WoW's Magtheridon's Lair
+f MagtheridonsLair 0,0
+camp 75,8
+c 7 75,10 75,22
+o 75,20,8,6.5 hellwarder|The Upper Gate|dg_mag_gate
+c 8 75,26 75,50
+r 75,38,6,5 hellwarder|The Long Stair
+o 75,49,7,4 hellwarder|The Lower Landing
+c 6 70,48 58,54 50,63
+c 6 80,48 92,54 100,63
+o 59,53,5.5,5 hellwarder|The West Walk
+o 91,53,5.5,5 hellwarder|The East Walk
+o 49,66,7,7 felhound|The Blood Press|dg_mag_press
+o 101,66,7,7 infernal|The Warding Cubes|dg_mag_cube
+o 75,71,16,16 hellchanneler|The Pit Lord's Cell|dg_mag_grille
+c 6 52,71 62,71
+c 6 98,71 88,71
+boss 75,72
+last magtheridonn

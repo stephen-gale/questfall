@@ -98,6 +98,9 @@ ZONE_ICONS = {
     'ahnruins':         ('#e08a34', '#2a0e06', '#ffe6b0', '#7a68c0', 0.1, None),  # scarab
     'ahntemple':        ('#6a38b0', '#0c0418', '#ffd8a0', '#ff9a40', 0.2, None),  # C'Thun's eye
     'naxxramas':        ('#4cb82c', '#0e0620', '#e0ffc0', '#a884d0', 0.12, None),  # the necropolis
+    'karazhan':         ('#3c4cb0', '#0c0c28', '#fff0b0', '#e0a040', 0.12, None),  # Medivh's tower
+    'gruulslair':       ('#c0502c', '#2c0c08', '#ffe0c0', '#d88858', 0.12, None),  # the gronn
+    'magtheridonslair': ('#1c9c64', '#04201c', '#d8ffe0', '#e05840', 0.12, None),  # the pit lord
     'utgardekeep':      ('#b85a24', '#1a0a06', '#ffd8a8', '#a8a4ac', 0.08, None),  # helm
     'utgardepinnacle':  ('#5a80b0', '#0a1424', '#dcecff', '#e0b858', 0.08, None),  # longhouse
     'nexus':            ('#3a88e0', '#061a3c', '#d0f0ff', '#b0d8ff', 0.08, None),  # ice crystals

@@ -60,4 +60,6 @@ LAIR=dict(hellfire=(62,36),zangarmarsh=(84,42),terokkar=(74,84),nagrand=(33,22),
 AT=dict(hellfire=(13,2),zangarmarsh=(11.8,1.8),terokkar=(12.2,3),nagrand=(11.2,3),bladesedge=(11.8,.7),netherstorm=(13,.3),shadowmoon=(13.3,3.4),
   # its dungeons (dungeons.txt), each by its way in
   ramparts=(12.9,2),bloodfurnace=(13,2),shatteredhalls=(13,1.9),slavepens=(11.8,1.7),underbog=(11.9,1.7),steamvault=(11.8,1.6),manatombs=(12.2,3.3),auchenai=(12.1,3.4),sethekk=(12.3,3.4),shadowlab=(12.2,3.5),mechanar=(13.3,.4),botanica=(13.4,.3),arcatraz=(13.4,.5),
-  oldhillsbrad=(8.4,9.1),blackmorass=(8.5,9.2),magisters=(9.6,.2))
+  oldhillsbrad=(8.4,9.1),blackmorass=(8.5,9.2),magisters=(9.6,.2),
+  # its raids
+  karazhan=(9.6,10.1),gruulslair=(11.7,.8),magtheridonslair=(13,2.1))

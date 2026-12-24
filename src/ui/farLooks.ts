@@ -55,6 +55,13 @@ export const FAR_LOOK: Partial<Record<ZoneKind, FarLook>> = {
   // The Temple of Ahn'Qiraj: brown sand under violet hive walls, orange light hanging in them.
   ahntemple: { floor: ['#2c2438', '#6e5442'], road: '#866850', light: [0x342454, 44, 100, 1.25, 0xe4e0f0, 1.35, 0xffe0c8],
     sky: { zenith: 0x140c28, cloud: 0x50286c, glow: 0xff9048, land: 0x2a1840 }, water: [0x40c0a0, 0x146858, 0x04201c, 0x50382c, 1, 0.3, 0.7], map: { open: '#86603f', shut: '#2a1e48' } },
+  // Karazhan: blue-violet flags under gold light. Gruul's Lair: red earth. Magtheridon's: iron and green.
+  karazhan: { floor: ['#34325a', '#605c84'], road: '#706a90', light: [0x2c2c5c, 44, 100, 1.0, 0xe4e4f0, 0.95, 0xf8ecdc],
+    sky: { zenith: 0x0c0c24, cloud: 0x30305c, glow: 0x7090ff, land: 0x18183c }, water: [0x70b0ff, 0x2c509c, 0x0c1c44, 0x3c3864, 1, 0.5, 0.7], map: { open: '#7470a0', shut: '#24223c' } },
+  gruulslair: { floor: ['#4c3026', '#7c5442'], road: '#8a6450', light: [0x5c3428, 46, 105, 0.92, 0xe8e8f0, 0.95, 0xf4f0ec],
+    sky: { zenith: 0x2c1410, cloud: 0x5c3020, glow: 0xff9050, land: 0x2c1810 }, water: [0xc06840, 0x6c3020, 0x2c140c, 0x5c3c30, 1, 0.5, 0.7], map: { open: '#94705c', shut: '#3c2820' } },
+  magtheridonslair: { floor: ['#26302f', '#4c5c58'], road: '#5c6c68', light: [0x1c3c34, 46, 105, 1.0, 0xe0ece8, 1.0, 0xf4f8f0],
+    sky: { zenith: 0x081814, cloud: 0x1c443a, glow: 0x50ff80, land: 0x102420 }, water: [0x60ff90, 0x20803c, 0x082c14, 0x2c3c38, 1, 0.5, 0.7], map: { open: '#647870', shut: '#1c2826' } },
   // Naxxramas: violet flags and brown brick, the slime's green under everything.
   naxxramas: { floor: ['#2c2438', '#5a4a62'], road: '#74584c', light: [0x3a2c54, 44, 100, 1.05, 0xe0dcec, 1.15, 0xffe8d0],
     sky: { zenith: 0x140c24, cloud: 0x3c2458, glow: 0x70e030, land: 0x1c1430 }, water: [0x70e820, 0x2c7a10, 0x0a2404, 0x4c3428, 1, 0.5, 0.7], map: { open: '#76607c', shut: '#241a34' } },

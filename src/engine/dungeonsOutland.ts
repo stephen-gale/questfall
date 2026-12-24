@@ -155,4 +155,43 @@ export const OUT_DRESS: Partial<Record<ZoneId, Dress>> = {
       [["The Grand Magister's Asylum"], { second: 'strip', walls: 'bbc', by: [['urn', 0.12], ['planter', 0.1]] }],
     ],
   },
+  // ---- Outland's raids ----
+  karazhan: {
+    code: 'kz', build: 'halls', pillars: 6, bits: [['web', 0.003]],
+    plain: { second: 'strip', walls: 'abac', by: [['bust', 0.07], ['chairs', 0.04]] },
+    rooms: [
+      [['The Grand Ballrooms'], { second: 'edge', walls: 'aab', by: [['bust', 0.14], ['chairs', 0.08]] }],
+      [['The Banqueting Hall', "Moroess's Table"], { set: [['feast', 5, 5, 1, 2]], second: 'edge', walls: 'ab', by: [['bust', 0.1]] }],
+      [["The Servant's Quarters", 'The Scullery', 'The Guardhouses'], { set: [['web', 5, 5, 1, 1, 'any']], walls: 'bbc', by: [['web', 0.14], ['barrel', 0.14]] }],
+      [['The Livery Stable'], { set: [['hay', 4, 4, 1, 1, 'any']], walls: 'b', by: [['hay', 0.22], ['barrel', 0.1]] }],
+      [['The Guest Chamber', "The Maiden's Rest"], { second: 'strip', walls: 'aac', by: [['bust', 0.18], ['chairs', 0.05]] }],
+      [['The Opera Halls'], { set: [['pew', 3, 3, 1, 2]], second: 'strip', walls: 'ab', by: [['chairs', 0.08]] }],
+      [['Behind the Curtain', 'The Balconies'], { set: [['pew', 4, 4, 1, 2]], walls: 'bb', by: [['barrel', 0.16], ['chairs', 0.08]] }],
+      [['The Broken Stairs', "The Master's Terraces"], { walls: 'ba', by: [['shard', 0.08], ['barrel', 0.05]] }],
+      [['The Menageries'], { second: 'edge', walls: 'ac', by: [['orb', 0.16], ['crystal', 0.08]] }],
+      [["The Guardian's Libraries", 'The Study of Arann', 'The Repositories'], { set: [['books', 4, 4, 1, 2]], second: 'strip', walls: 'c', by: [['books', 0.2], ['orb', 0.06]] }],
+      [['The Celestial Watches', "Medivhe's Chambers"], { second: 'edge', walls: 'ac', by: [['orb', 0.14], ['books', 0.08]] }],
+      [["The Gamesman's Halls"], { second: 'edge', walls: 'ab', by: [['bust', 0.18]] }],
+      [['The Netherspace'], { set: [['shard', 4, 4, 1, 1, 'any']], second: 'spots', walls: 'ba', by: [['crystal', 0.14], ['shard', 0.18]] }],
+    ],
+  },
+  gruulslair: {
+    code: 'grl', build: 'halls', pillars: 7, bits: [['bones', 0.012]],
+    plain: { second: 'spots', walls: 'abab', by: [['thorns', 0.16], ['bones', 0.08]] },
+    rooms: [
+      [["The Doormen's Camp", "The Priests' Hearth"], { set: [['spit', 5, 5, 1, 1, 'any']], walls: 'abc', by: [['crates', 0.16], ['bones', 0.08]] }],
+      [["High King's Court"], { second: 'spots', walls: 'cab', by: [['thorns', 0.12], ['crates', 0.08]] }],
+      [["The Dragon's Spire", 'The Long Climb', 'The Boulder Walk', 'The Lower Climb', "The Dragonkiller's Den"], { set: [['rib', 5, 5, 1, 1, 'any']], second: 'spots', walls: 'ab', by: [['thorns', 0.2], ['bones', 0.12]] }],
+    ],
+  },
+  magtheridonslair: {
+    code: 'mag', build: 'halls', pillars: 6, bits: [['chain', 0.006]],
+    plain: { second: 'strip', walls: 'abac', by: [['spikes', 0.1], ['chain', 0.05]] },
+    rooms: [
+      [['The Upper Gate', 'The Long Stair', 'The Lower Landing', 'The West Walk', 'The East Walk'], { second: 'strip', walls: 'ac', by: [['spikes', 0.12], ['crate', 0.06]] }],
+      [['The Blood Press'], { set: [['pool', 4, 4, 1, 1, 'any']], second: 'spots', walls: 'ab', by: [['crate', 0.16], ['cage', 0.1]] }],
+      [['The Warding Cubes'], { second: 'edge', walls: 'ab', by: [['cage', 0.14], ['chain', 0.1]] }],
+      [["The Pit Lord's Cell"], { second: 'edge', walls: 'abb', by: [['spikes', 0.12], ['chain', 0.12]] }],
+    ],
+  },
 };

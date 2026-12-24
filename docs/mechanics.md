@@ -363,6 +363,10 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Small Change | collect | 10 scarab coins | Qirajji Mindslayers and Swarmguards | 60% | 260 |
   | A Stitch in Time | collect | 8 spools of gut thread | Patchwork Golems and Living Monstrosities | 60% | 260 |
   | Terms and Conditions | collect | 8 signed vows | Naxxramus Cultists | 55% | 260 |
+  | Last Dance | collect | 10 dance cards | Phantom Guests and Spectral Patrons | 55% | 260 |
+  | Some Assembly Required | collect | 6 violet cores | Arcane Protectors | 60% | 260 |
+  | Under Lock and Key | collect | 8 wardens' keys | Hellfire Warden and Channellers | 60% | 260 |
+  | Two Heads, One Prayer | collect | 7 knucklebone beads | Gronn Priests | 60% | 260 |
   | Shell Company | collect | 5 giant scallop shells | Tidewrack Giants (Ferallas, Azhara, Tanaris) | 60% | 280 |
   | What the Swamp Keeps | collect | 7 bone charms | Mirebound Outcasts (Swamp of Sorrows) | 60% | 260 |
   | A Tall Order | collect | 5 giraffe tail tufts | the Barrens' Longshade Giraffes | 70% | 260 |
@@ -617,6 +621,9 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Eyes Bigger Than His Belly | slay | severed 8 tentacles | C'Thunn's tentacles | every kill | 200 |
   | Death Takes a Holiday | slay | down 10 death knights put | Death knights | every kill | 200 |
   | An Axe to Grind | slay | break 6 unholy axes | Unholy Axes | every kill | 200 |
+  | Break a Leg | slay | slay 8 opera players | Opera Players | every kill | 200 |
+  | Mind the Teeth | slay | slay 6 fleshbeasts | Fleshbeasts | every kill | 200 |
+  | Doormen | slay | slay 6 lair brutes | Lair Brute | every kill | 200 |
   | High Tide | slay | slay 5 sea giants | Tidewrack Giants | every kill | 220 |
   | No Way Home | slay | slay 10 outcasts | Mirebound Outcasts | every kill | 200 |
   | Heads Above | slay | slay 5 giraffes | the Barrens' Longshade Giraffes | every kill | 200 |
@@ -3332,6 +3339,18 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Bony Construct | 200 | 18 | 0.75 s | 6 | As WoW's Bony Constructs: ribs and long shins the yellow of old teeth, horns on the shoulders, a blade bound on where each hand was. Quick; a stab, 1.9 m |
 | Unholy Axe | 230 | 20 | 0.9 s | 7 | As WoW's Unholy Axes: a great runed axe that swings itself, a two-pronged spike at its head and fire at its back. A chop, 2.3 m |
 | Death Knight Cavalier | 360 | 22 | 0.95 s | 8 | As WoW's Death Knight Cavaliers: a horned knight on a black charger, a pale crest down its neck, its feet burning white. Fast; a cut from the saddle, 2.8 m |
+| Phantom Guest | 230 | 18 | 0.9 s | 6 | Medivh's last party, still going, as WoW's Phantom Guests: gentlemen in tailcoats and breeches you can see through, and among them the Attendants and Valets who wait on them. A blow, 2 m |
+| Spectral Patron | 200 | 18 | 1.05 s | 6 | The ladies of the tower, as WoW's Spectral Patrons and Wanton Hostesses: ball gowns to the floor and hair pinned up, all of it see-through. Keeps about 9 m away and throws shadow. Hitting her interrupts the cast |
+| Opera Player | 250 | 20 | 0.95 s | 7 | The company of the tower's Opera, as WoW's: the Strawman, the Tinhead, Roar the lion and Dorothea, waiting behind the scenes for their cue. A blow, 2.1 m |
+| Spectral Charger | 250 | 20 | 0.95 s | 6 | Out of the tower's stables, as WoW's Spectral Chargers and Stallions: the bones of a horse in rotted purple tack. Fast; a kick, 2.2 m |
+| Phase Hound | 240 | 20 | 0.8 s | 6 | The beasts got into the servants' quarters, as WoW's Phase Hounds and Dreadbeasts: a maned hound, slate blue, or pink with a teal mane. Fast; a bite, 2.1 m |
+| Arcane Protector | 460 | 25 | 1.2 s | 9 | The Menagerie's keepers, as WoW's Arcane Protectors: violet plates and boots with nothing between them but light, a shield of a chest, wings of stone at the shoulders. Slow; a fist, 2.9 m |
+| Homunculous | 170 | 16 | 0.7 s | 5 | Terestian's failures, as WoW's Homunculi: a hunched little demon, all ears and grin. Quick; a claw, 1.7 m |
+| Fleshbeast | 430 | 24 | 1.1 s | 8 | What came through while nobody was minding the door, as WoW's Fleshbeasts: a hill of muscle on two long arms, a mouth from chin to brow, plates of bone up its back, tails for legs. Red, the Greater ones blue. A bite, 2.8 m |
+| Lair Brute | 480 | 26 | 1.15 s | 9 | Gruul's doormen, as WoW's Lair Brutes: an ogre the colour of a furnace, in brass plates and furs. A great chop, 2.9 m |
+| Hellfire Warden | 260 | 21 | 1.05 s | 7 | Magtheridon's gaolers, as WoW's Hellfire Warders: orc women in a red hood, a laced bodice and a long olive skirt, a mace of gold. Keeps about 9 m away and throws shadow. Hitting her interrupts the cast |
+| Hellfire Channeller | 300 | 23 | 1.05 s | 8 | The five who keep him under, as WoW's Hellfire Channelers: orc women under a wide pale hat, in violet robes hung with red, a long blade at hand. Keeps about 9 m away and throws shadow. Hitting her interrupts the cast |
+| Gronn Priest | 330 | 23 | 1.05 s | 8 | They pray to him, as WoW's Gronn-Priests: a two-headed ogre, orange, in black and violet cloth. Keeps about 9 m away and throws shadow. Hitting him interrupts the cast |
 | Tidewrack Giant | 700 | 31 | 1.4 s | 8 | The coasts' sea giants (Ferallas, Azhara, Tanaris), as WoW's Striders, an elite: blue-green and scaled, a long beard of kelp, finned ears, scallop shells for shoulder plates, an ochre sash hung with weed, a bronze-bound hammer. Hostile, unlike the mountain giants; same slow overhead blow, 2.8 m. Always alone, never a pack |
 | Mirebound Outcast | 175 | 14 | 0.95 s | 3 | The Swamp of Sorrows' broken people, as WoW's Lost Ones: stooping, pot-bellied and lavender, a long drooping face ending in feelers, lit yellow eyes under a leather hood with one horn, bandaged forearms, cloven feet, a spiked club brought down overhand |
 | Longshade Giraffe | 230 | 15 | 1.05 s | 4 | The Barrens' giraffes, as WoW's: patched orange on cream, white below the knee, two black horns swept back, a stiff mane down a neck as long as its legs; 4.3 m to the horns. Leaves you be till hit, then swings its head |
@@ -3547,6 +3566,29 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Devourer of the Souls | 1650 | 32 | 1.25 s | 60 | The Forge of the Souls's guardian: **Phantom Blast**, **Wailing Souls**, **Well of Souls**, **Unleashed Souls**. Blows can't be interrupted |
 | Scourgelord Tyrannuss | 1700 | 34 | 1.1 s | 60 | The Pits of Saron's guardian: **Forceful Smash**, **Icy Blast**, **Unholy Power**, **Fallen Warriors**. Blows can't be interrupted |
 | Marwynn | 1600 | 32 | 1.05 s | 60 | The Hall of Reflections's guardian: **Obliterate**, **Well of Corruption**, **Shared Suffering**, **Those Who Failed**. Blows can't be interrupted |
+| Hyakkis the Lurker | 1500 | 33 | 1 s | 60 | One of Karazahn's bosses: **Hyakkis's Web**, **Acidic Fangs**, **Coldmist Brood**. Blows can't be interrupted |
+| Shadikkith the Glider | 1500 | 33 | 0.95 s | 60 | One of Karazahn's bosses: **Sonic Burst**, **Dive**, **Wing Buffet**. Blows can't be interrupted |
+| Rokadd the Ravager | 1550 | 35 | 0.95 s | 60 | One of Karazahn's bosses: **Ravage**, **Pounce**, **The Pack**. Blows can't be interrupted |
+| Attumenn the Huntsman | 2100 | 38 | 1.05 s | 60 | One of Karazahn's bosses: **Shadow Cleave**, **Berserker Charge**, **Intangible Presence**, **From the Stalls**. Blows can't be interrupted |
+| Moroess | 1950 | 37 | 0.9 s | 60 | One of Karazahn's bosses: **Garrote**, **Gouge**, **Frenzy**, **His Dinner Guests**. Blows can't be interrupted |
+| Maiden of Virtues | 2150 | 37 | 1.15 s | 60 | One of Karazahn's bosses: **Repentance**, **Holy Ground**, **Holy Wrath**. Blows can't be interrupted |
+| The Big Bad Wolf | 2050 | 39 | 1 s | 60 | One of Karazahn's bosses: **Run Away, Little One**, **Terrifying Howl**, **Wide Swipe**. Blows can't be interrupted |
+| The Crone | 1950 | 36 | 1.1 s | 60 | One of Karazahn's bosses: **Chain Lightning**, **Cyclone**, **Dorothea and Friends**. Blows can't be interrupted |
+| Romullo and Julianna | 1950 | 37 | 0.95 s | 60 | One of Karazahn's bosses: **Backwards Lunge**, **Poisoned Thrust**, **Daring**, **What Light Through Yonder Window**. Blows can't be interrupted |
+| The Curator | 2350 | 39 | 1.25 s | 60 | One of Karazahn's bosses: **Hateful Bolt**, **Arcane Infusion**, **Evocation**, **Astral Flares**. Blows can't be interrupted |
+| The Shade of Arann | 2050 | 36 | 1.1 s | 60 | One of Karazahn's bosses: **Flame Wreath**, **Arcane Explosion**, **Frostbolt**, **Circular Blizzard**, **Conjured Elementals**. Blows can't be interrupted |
+| Terestian Illhooff | 2050 | 37 | 1.1 s | 60 | One of Karazahn's bosses: **Shadow Bolt**, **Sacrifice**, **Kilrekk and Friends**. Blows can't be interrupted |
+| Netherspight | 2350 | 39 | 1.25 s | 60 | One of Karazahn's bosses: **Netherbreath**, **Void Zone**, **Netherburn**, **Nether-Infusion**. Blows can't be interrupted |
+| Warchief Blackhande | 2200 | 41 | 1.1 s | 60 | One of Karazahn's bosses: **Vicious Strike**, **Weapon Deflection**, **His Pawns**. Blows can't be interrupted |
+| Nightbayne | 2500 | 41 | 1.3 s | 60 | One of Karazahn's bosses: **Charred Earth**, **Bellowing Roar**, **Smoking Blast**, **Rain of Bones**. Blows can't be interrupted |
+| Prince Malchezzar | 2900 | 42 | 1.2 s | 60 | Karazahn's guardian: **Enfeeble**, **Shadow Nova**, **Gorehowl**, **All Realities**. Blows can't be interrupted |
+| Kroshh Firehand | 1750 | 36 | 1.15 s | 60 | One of Gruull's Lair's bosses: **Greater Fireball**, **Blast Wave**. Blows can't be interrupted |
+| Olmm the Summoner | 1700 | 35 | 1.15 s | 60 | One of Gruull's Lair's bosses: **Death Coil**, **Dark Decay**, **Wild Fel Stalker**. Blows can't be interrupted |
+| Kigler the Crazed | 1650 | 35 | 1.1 s | 60 | One of Gruull's Lair's bosses: **Lightning Bolt**, **Greater Polymorph**, **Arcane Explosion**. Blows can't be interrupted |
+| Blindeyes the Seer | 1650 | 34 | 1.15 s | 60 | One of Gruull's Lair's bosses: **Prayer of Healing**, **Greater Power Word: Shield**. Blows can't be interrupted |
+| High King Maulgarr | 2300 | 42 | 1.2 s | 60 | One of Gruull's Lair's bosses: **Arcing Smash**, **Whirlwind**, **Flurry**, **Berserker Charge**. Blows can't be interrupted |
+| Gruull the Dragonkiller | 3000 | 43 | 1.35 s | 60 | Gruull's Lair's guardian: **Shatter**, **Cave In**, **Hurtful Strike**, **Growth**. Blows can't be interrupted |
+| Magtheridonn | 3100 | 43 | 1.35 s | 60 | Magtheridonn's Lair's guardian: **Blast Nova**, **Quake**, **Cleave**, **The Walls Tremble**, **Burning Abyssals**. Blows can't be interrupted |
 | Anub'Rekkan | 2150 | 38 | 1.15 s | 60 | One of Naxxramus's bosses: **Impale**, **Locust Swarm**, **Crypt Guards**. Blows can't be interrupted |
 | Grand Widow Faerlinna | 1950 | 36 | 1 s | 60 | One of Naxxramus's bosses: **Poison Bolt Volley**, **Rain of Fire**, **Frenzy**, **Her Worshippers**. Blows can't be interrupted |
 | Maexna | 2150 | 38 | 1.1 s | 60 | One of Naxxramus's bosses: **Web Spray**, **Necrotic Poison**, **Enrage**, **Spiderlings**. Blows can't be interrupted |

@@ -186,3 +186,11 @@ never a maze, with no roads; the settlement is a camp of tents at the way in.
 | [The Ruins of Ahn'Qirash](zone-maps/d_ahnruins.jpg) | `ahnruins` | Ruins of Ahn'Qiraj | 60 | Scarab Gate | The Scarab Terraces, The Sand Trap, The General's Terrace, The Dry Reservoir, The Watchers' Terraces, The Hatcheries, The Flesh Nest |
 | [The Temple of Ahn'Qirash](zone-maps/d_ahntemple.jpg) | `ahntemple` | Temple of Ahn'Qiraj | 60 | The Scarab Door | Skerram's Temple, The East Court, The Royal Cell, Sarturra's Hall, Fankris's Nest, The Slime Vat, Huhurans' Hive, The Worm's Pit, The Emperors' Hall, The Chamber of the Eye |
 | [Naxxramus](zone-maps/d_naxxramas.jpg) | `naxxramas` | Naxxramas | 60 | The Lower Necropoliss | The Arachnid Quarters, Anub'Rekkan's Vault, The Worshippers' Chapel, The Arachnid Ring, Maexna's Nest, The Construct Quarters, Patchwerck's Hall, The Operating Floor, Grobulus's Vat, Glutt's Grate, The Halls of Reanimations, The Military Quarters, The Training Yard, The Hall of Axes, Gothikk's Gate, The Military Ring, The Horsemen's Chapel, The Plague Quarters, Noth's Balcony, The Rotting Garden, Heigann's Dance Floor, Lothebb's Chamber, Saphiron's Lair, Kel'Thuzar's Chamber |
+
+### Outland's raids
+
+| Raid | Code | WoW's | Level | Camp at its way in | Landmarks |
+|---|---|---|---|---|---|
+| [Karazahn](zone-maps/d_karazhan.jpg) | `karazhan` | Karazhan | 60 | The Tower's Gate | The Grand Ballrooms, The Banqueting Hall, The Servant's Quarters, The Livery Stable, The Maiden's Rest, The Opera Halls, Behind the Curtain, The Master's Terraces, The Menageries, The Guardian's Libraries, The Study of Arann, The Celestial Watches, The Repositories, The Gamesman's Halls, Medivhe's Chambers, The Netherspace |
+| [Gruull's Lair](zone-maps/d_gruulslair.jpg) | `gruulslair` | Gruul's Lair | 60 | The Lair's Mouth | The Doormen's Camp, High King's Court, The Dragon's Spire, The Dragonkiller's Den |
+| [Magtheridonn's Lair](zone-maps/d_magtheridonslair.jpg) | `magtheridonslair` | Magtheridon's Lair | 60 | The Lair Gate | The Upper Gate, The Blood Press, The Warding Cubes, The Pit Lord's Cell |

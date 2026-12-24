@@ -45,6 +45,7 @@
       "forgeofsouls": {"print":"c8f5acbef3","day":"2026-12-24","commit":"d81cfa1c","runs":1},
       "gnomeregan": {"print":"6a771d49ad","day":"2026-12-23","commit":"07fb461","runs":1},
       "grizzly": {"print":"ad704e3afd","day":"2026-12-23","commit":"6056995","runs":1},
+      "gruulslair": {"print":"62a03906da","day":"2026-12-24","commit":"8d93d1f3","runs":1},
       "gundrak": {"print":"802119ed2d","day":"2026-12-24","commit":"d81cfa1c","runs":1},
       "hallsoflightning": {"print":"e9005be5f0","day":"2026-12-24","commit":"d81cfa1c","runs":1},
       "hallsofreflection": {"print":"be069d1717","day":"2026-12-24","commit":"d81cfa1c","runs":1},
@@ -56,9 +57,11 @@
       "howlingfjord": {"print":"d9144158a9","day":"2026-12-23","commit":"6056995","runs":1},
       "icecrown": {"print":"6065f4f53b","day":"2026-12-23","commit":"6056995","runs":1},
       "jungle": {"print":"32fa422304","day":"2026-12-23","commit":"6056995","runs":1},
+      "karazhan": {"print":"c8a871df51","day":"2026-12-24","commit":"8d93d1f3","runs":1},
       "lochmodan": {"print":"e1c01dc83f","day":"2026-12-23","commit":"6056995","runs":1},
       "lowerblackrock": {"print":"d83bdeae51","day":"2026-12-23","commit":"07fb461","runs":1},
       "magisters": {"print":"265a4afc6c","day":"2026-12-24","commit":"a945f871","runs":1},
+      "magtheridonslair": {"print":"96678e7d48","day":"2026-12-24","commit":"8d93d1f3","runs":1},
       "manatombs": {"print":"c749967437","day":"2026-12-24","commit":"a945f871","runs":1},
       "maraudon": {"print":"0ac570990d","day":"2026-12-23","commit":"6056995","runs":1},
       "mechanar": {"print":"02ab7cd98f","day":"2026-12-24","commit":"a945f871","runs":1},
@@ -164,6 +167,7 @@
       "forgeofsouls": {"print":"c73d4eeadc","day":"2026-12-24","commit":"d81cfa1c","runs":3},
       "gnomeregan": {"print":"ad2fe87712","day":"2026-12-23","commit":"6056995","runs":9},
       "grizzly": {"print":"b80e8398c8","day":"2026-12-23","commit":"6056995","runs":9},
+      "gruulslair": {"print":"fa305a9a80","day":"2026-12-24","commit":"8d93d1f3","runs":6},
       "gundrak": {"print":"706cc5a196","day":"2026-12-24","commit":"d81cfa1c","runs":3},
       "hallsoflightning": {"print":"941986dd91","day":"2026-12-24","commit":"d81cfa1c","runs":3},
       "hallsofreflection": {"print":"49e22716de","day":"2026-12-24","commit":"d81cfa1c","runs":3},
@@ -175,8 +179,10 @@
       "howlingfjord": {"print":"063d64f982","day":"2026-12-23","commit":"6056995","runs":9},
       "icecrown": {"print":"5385cfbd24","day":"2026-12-23","commit":"6056995","runs":9},
       "jungle": {"print":"35d177bbca","day":"2026-12-23","commit":"6056995","runs":9},
+      "karazhan": {"print":"9fb16b50ad","day":"2026-12-24","commit":"8d93d1f3","runs":16},
       "lochmodan": {"print":"d215659c06","day":"2026-12-23","commit":"6056995","runs":9},
       "lowerblackrock": {"print":"cbeb39dbb9","day":"2026-12-23","commit":"6056995","runs":9},
+      "magtheridonslair": {"print":"8dd571f6e9","day":"2026-12-24","commit":"8d93d1f3","runs":1},
       "maraudon": {"print":"5c16e61717","day":"2026-12-23","commit":"6056995","runs":9},
       "moltencore": {"print":"b5a9a85f68","day":"2026-12-24","commit":"0c3bfaf2","runs":30},
       "moonglade": {"print":"5cd710b0b9","day":"2026-12-23","commit":"6056995","runs":9},
@@ -351,5 +357,5 @@
       "warlock": {"print":"98915dc685","day":"2026-12-23","commit":"6056995","runs":1}
     }
   },
-  "shared": {"play":{"print":"12f55b88af","day":"2026-12-24","commit":"67aa00cc"},"screen":{"print":"e0bc636fe9","day":"2026-12-23","commit":"07fb461"}}
+  "shared": {"play":{"print":"fc94eb07cc","day":"2026-12-24","commit":"8d93d1f3"},"screen":{"print":"e0bc636fe9","day":"2026-12-23","commit":"07fb461"}}
 }

@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. In a Nether
 Rift he comes out by you once its bar is full, and ends it; outside one he is his zone's boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**184 of 184 are in the game.** Every zone has its guardian.
+**207 of 207 are in the game.** Every zone has its guardian.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
 
@@ -213,6 +213,29 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Naxxramus | Thaddius | Thadius | a body of his own | **In the game**: Polarity Shift, Chain Lightning, Berserk |
 | Naxxramus | Sapphiron | Saphiron | the frost wyrm in deep blue | **In the game**: Frost Breath, Blizzard, Life Drain, Icebolt |
 | Naxxramus | Kel'Thuzad | Kel'Thuzar | a body of his own | **In the game**: Frostbolt, Shadow Fissure, Frost Blast, Soldiers of the Frozen Wastes |
+| Karazahn | Hyakiss the Lurker | Hyakkis the Lurker | the spider's body in new colours | **In the game**: Hyakkis's Web, Acidic Fangs, Coldmist Brood |
+| Karazahn | Shadikith the Glider | Shadikkith the Glider | the bat's body in new colours | **In the game**: Sonic Burst, Dive, Wing Buffet |
+| Karazahn | Rokad the Ravager | Rokadd the Ravager | the firehound's body in new colours | **In the game**: Ravage, Pounce, The Pack |
+| Karazahn | Attumen the Huntsman | Attumenn the Huntsman | a body of his own, on Midnight | **In the game**: Shadow Cleave, Berserker Charge, Intangible Presence, From the Stalls |
+| Karazahn | Moroes | Moroess | a body of his own | **In the game**: Garrote, Gouge, Frenzy, His Dinner Guests |
+| Karazahn | Maiden of Virtue | Maiden of Virtues | a body of her own | **In the game**: Repentance, Holy Ground, Holy Wrath |
+| Karazahn | The Big Bad Wolf | The Big Bad Wolf | the worgen's body in new colours | **In the game**: Run Away, Little One, Terrifying Howl, Wide Swipe |
+| Karazahn | The Crone | The Crone | a body of her own | **In the game**: Chain Lightning, Cyclone, Dorothea and Friends |
+| Karazahn | Romulo and Julianne | Romullo and Julianna | a body of his own | **In the game**: Backwards Lunge, Poisoned Thrust, Daring, What Light Through Yonder Window |
+| Karazahn | The Curator | The Curator | the Arcane Protector's body in new colours | **In the game**: Hateful Bolt, Arcane Infusion, Evocation, Astral Flares |
+| Karazahn | Shade of Aran | The Shade of Arann | a body of his own | **In the game**: Flame Wreath, Arcane Explosion, Frostbolt, Circular Blizzard, Conjured Elementals |
+| Karazahn | Terestian Illhoof | Terestian Illhooff | a body of his own | **In the game**: Shadow Bolt, Sacrifice, Kilrekk and Friends |
+| Karazahn | Netherspite | Netherspight | the netherdrake's body in new colours | **In the game**: Netherbreath, Void Zone, Netherburn, Nether-Infusion |
+| Karazahn | Warchief Blackhand | Warchief Blackhande | a body of his own | **In the game**: Vicious Strike, Weapon Deflection, His Pawns |
+| Karazahn | Nightbane | Nightbayne | the frostwyrm's body in new colours | **In the game**: Charred Earth, Bellowing Roar, Smoking Blast, Rain of Bones |
+| Karazahn | Prince Malchezaar | Prince Malchezzar | a body of his own | **In the game**: Enfeeble, Shadow Nova, Gorehowl, All Realities |
+| Gruull's Lair | Krosh Firehand | Kroshh Firehand | the twinmage's body in new colours | **In the game**: Greater Fireball, Blast Wave |
+| Gruull's Lair | Olm the Summoner | Olmm the Summoner | the twinmage's body in new colours | **In the game**: Death Coil, Dark Decay, Wild Fel Stalker |
+| Gruull's Lair | Kiggler the Crazed | Kigler the Crazed | the twinmage's body in new colours | **In the game**: Lightning Bolt, Greater Polymorph, Arcane Explosion |
+| Gruull's Lair | Blindeye the Seer | Blindeyes the Seer | the twinmage's body in new colours | **In the game**: Prayer of Healing, Greater Power Word: Shield |
+| Gruull's Lair | High King Maulgar | High King Maulgarr | a body of his own | **In the game**: Arcing Smash, Whirlwind, Flurry, Berserker Charge |
+| Gruull's Lair | Gruul the Dragonkiller | Gruull the Dragonkiller | the gronn's body in new colours | **In the game**: Shatter, Cave In, Hurtful Strike, Growth |
+| Magtheridonn's Lair | Magtheridon | Magtheridonn | a body of his own | **In the game**: Blast Nova, Quake, Cleave, The Walls Tremble, Burning Abyssals |
 <!--raids-->
 
 ## Adding one
@@ -325,6 +348,29 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Devourer of the Souls | Devourer of Souls.jpg |
 | Scourgelord Tyrannuss | Scourgelord Tyrannus.jpg |
 | Marwynn | Marwyn.jpg |
+| Hyakkis the Lurker | Hyakiss_the_Lurker.jpg |
+| Shadikkith the Glider | Shadikith_the_Glider.jpg |
+| Rokadd the Ravager | Rokad_the_Ravager.jpg |
+| Attumenn the Huntsman | Attumen_the_Huntsman.jpg |
+| Moroess | Moroes.jpg |
+| Maiden of Virtues | Maiden_of_Virtue.jpg |
+| The Big Bad Wolf | The_Big_Bad_Wolf.jpg |
+| The Crone | The_Crone.jpg |
+| Romullo and Julianna | Romulo.jpg |
+| The Curator | Curator_ig.jpg |
+| The Shade of Arann | Shade_of_Aran.jpg |
+| Terestian Illhooff | Terestian_Illhoof.jpg |
+| Netherspight | Netherspite.jpg |
+| Warchief Blackhande | Warchief_Blackhand.jpg |
+| Nightbayne | Nightbane.jpg |
+| Prince Malchezzar | Malchezaar.jpg |
+| Kroshh Firehand | Krosh_Firehand.jpg |
+| Olmm the Summoner | Olm_the_Summoner.jpg |
+| Kigler the Crazed | Kiggler_the_Crazed.jpg |
+| Blindeyes the Seer | Blindeye_the_Seer.jpg |
+| High King Maulgarr | High_King_Maulgar.jpg |
+| Gruull the Dragonkiller | Gruul_ig.jpg |
+| Magtheridonn | Magth_ig.jpg |
 | Anub'Rekkan | Anub_Rekhan.jpg |
 | Grand Widow Faerlinna | Grand_Widow_Faerlina.jpg |
 | Maexna | Maexxna.jpg |
