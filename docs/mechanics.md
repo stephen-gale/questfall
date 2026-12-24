@@ -2970,7 +2970,7 @@ each dungeon and raid also following wow sequencing"). There are no Nether Rifts
 comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"). No quests in them. The road: `ORDER` and `ROAD` in
 `src/engine/rifts.ts` (the code still says rift); how it runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.ts`; the portal home: `src/ui/portal.ts`.
 
-- **The Meeting Stone** stands by the quest board in Kingsreach, blue, not WoW's red (Steve: "Red looks nefarious"). The arrows step along the road a dungeon at a time, its name over the tier it leaves, opened at the furthest you've reached; beaten ones are ticked. **All dungeons** lists the road, to jump to one.
+- **The Meeting Stone** stands by the quest board in Kingsreach, blue, not WoW's red (Steve: "Red looks nefarious"). The arrows step along the road a dungeon at a time, its name over the tier it leaves, opened on the last you ran (at first, the furthest you've reached); beaten ones are ticked. **All dungeons** lists the road, to jump to one.
   It **glows** when something has opened since you last looked (`stepsOpen`; "Meeting stones should glow when a new dungeon becomes available").
 - **A step opens** at its level, once the one before it has been beaten. A character from before the road keeps what was open to it: by its level every one of the old world's dungeons, and the places as hard as its best rift (`roadReached`). Settings → Gameplay → Dungeons opens them all, for trying them.
 

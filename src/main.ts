@@ -38,7 +38,7 @@ import { BuildingPortrait, Face, Faces, Portrait, TargetFace } from './ui/portra
 import { GearIcons } from './ui/gearIcons';
 import { allEarned, checkAchievements, formatTime, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
 import { ACHIEVEMENTS, ACHIEVEMENT_POINTS, CATEGORIES, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
-import { ROAD, riftHealth, riftSpot, roadReached, stepOf, stepOpen, stepsOpen, type Step } from './engine/rifts';
+import { ROAD, riftSpot, roadReached, stepOf, stepOpen, stepsOpen, type Step } from './engine/rifts';
 import type { Input, Rift, State } from './engine/types';
 import { buzz, groundOf, hushAudio, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
 import { Controls, HOLD_MS } from './ui/input';
@@ -1762,7 +1762,6 @@ async function start() {
     questCard.querySelector('.take')?.addEventListener('click', () => { pendingBoard = 'town'; closeQuest(); });
     sfx.talk();
   };
-  const more = (n: number) => Math.round((n - 1) * 20) * 5;
   /** Whether a piece of a set of yours has been found (a weapon: whether you hold it, or better). */
   const gotPiece = (k: ItemKind, set: SetTier) => ARMOUR_KINDS.includes(k) ? !!state.looks?.includes(pieceKey(k, set)) : (state.have[k] ?? -1) >= EPIC.bracket[set];
   /** A class set of yours: its name, and how many of its pieces you've found. */
@@ -1775,13 +1774,13 @@ async function start() {
   /** Whether something's opened at the Meeting Stone since you last looked. */
   const stoneFresh = () => stepsOpen(state.level, state.recent) > (profile.stoneOpen ?? 0);
   /** The Meeting Stone's card (Steve 2026-12-24: "a Meeting Stone in the city to open the dungeon selection screen"): the arrows step
-   *  along the road of dungeons and raids, from the furthest you've reached ("Use the dungeon name as the main selector label, with the
+   *  along the road of dungeons and raids, from the last you ran, or the furthest you've reached ("Use the dungeon name as the main selector label, with the
    *  tier it drops underneath as a subheading"), with its set and tokens; its other faces, that set's pieces to trade for and the whole list. */
   const openStone = () => {
     if (stoneFresh()) { profile.stoneOpen = stepsOpen(state.level, state.recent); saveProfile(profile); }
     const r = state.rift, done = state.recent.rifts ?? [], open = (st: Step) => riftsAny() || stepOpen(state.level, state.recent, st.id);
     const furthest = ROAD.reduce((at, st, i) => stepOpen(state.level, state.recent, st.id) ? i : at, 0);
-    let face: 'dungeon' | 'pieces' | 'all' = 'dungeon', at = r && !r.home ? ROAD.findIndex(st => st.id === r.id) : furthest;
+    let face: 'dungeon' | 'pieces' | 'all' = 'dungeon', at = ROAD.findIndex(st => st.id === (r && !r.home ? r.id : profile.stoneLast)); // (Steve: "default selected on the previous one ran")
     if (at < 0) at = furthest;
     const under = (st: Step) => st.set === null ? `Level ${st.level}` : `Tier ${TIER_NAMES[st.set]}`, tick = '<i class="tick" aria-label="Completed">✓</i>';
     paused = true;
@@ -1795,7 +1794,7 @@ async function start() {
       q('.tens').hidden = face === 'all'; q('.which b').textContent = BIOME_LABEL[st.zone]; q('.which span').textContent = under(st);
       questCard.querySelectorAll<HTMLButtonElement>('[data-page]').forEach(b => { b.disabled = !ROAD[at + +b.dataset.page!]; });
       q('.art').hidden = !one; q('.art').classList.toggle('low', !ok);
-      q('.art').innerHTML = `<span class="zone">${zoneIcon(st.zone)}</span>${st.hard > 1 ? `<span>Enemies +${more(riftHealth(st.hard))}%</span>` : ''}${done.includes(st.id) ? tick : ''}`;
+      q('.art').innerHTML = `<span class="zone">${zoneIcon(st.zone)}</span>${done.includes(st.id) ? tick : ''}`;
       const got = set === null ? null : setGot(set);
       q('.setline').hidden = !got || face === 'all'; q('.setline').innerHTML = got ? `${got.name}<span>${got.n}</span>` : '';
       // His tokens of the set, and what they buy (Steve 2026-12-24: "Trade X tokens for a set piece. So always progressing").
@@ -1824,7 +1823,7 @@ async function start() {
     questCard.hidden = false; cardAt = performance.now();
     q('.x').addEventListener('click', closeQuest);
     questCard.querySelector('.in')?.addEventListener('click', () => { pendingRift = 'in'; closeQuest(); });
-    q('.go').addEventListener('click', () => { pendingRift = { id: ROAD[at].id }; closeQuest(); });
+    q('.go').addEventListener('click', () => { profile.stoneLast = ROAD[at].id; saveProfile(profile); pendingRift = { id: ROAD[at].id }; closeQuest(); });
     q('.tokens button').addEventListener('click', () => { face = face === 'pieces' ? 'dungeon' : 'pieces'; show(); });
     q('.all').addEventListener('click', () => { face = face === 'all' ? 'dungeon' : 'all'; show(); });
     questCard.querySelectorAll<HTMLElement>('[data-page]').forEach(b => b.addEventListener('click', () => { at += +b.dataset.page!; if (ROAD[at].set === null) face = 'dungeon'; show(); }));
