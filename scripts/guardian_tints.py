@@ -61,6 +61,8 @@ COATS = {
     'molgeim': ('ironvrykul', [(dict(sat=(0, .35)), ['14100e', '4a3c32', '847062', 'c4b09c'], 1), (dict(hue=(15, 60), sat=(.35, 1)), ['1c0c08', '502818', '885038', 'c09070'], 1)]),
     'brundir': ('irondwarf', [(dict(sat=(0, .35)), ['101214', '3a3e42', '6c7074', 'b0b4b0'], 1.05), (dict(hue=(15, 60), sat=(.35, 1)), ['3c3c34', '74746a', 'a8a89a', 'dcdccc'], 1.1)]),
     'faceless_horror': ('faceless', [(dict(hue=(60, 180), sat=(.12, 1)), ['140c2c', '40306c', '7460a8', 'b8a8dc'], 1.05)]),
+    # Icecrown Citadel: Svalna, colder and brighter than the Val'kyr she leads.
+    'svalna': ('valkyr', [(dict(hue=(170, 260), sat=(.1, 1)), ['0c2c3c', '2c7c9c', '70c8e0', 'd8f8ff'], 1.1)]),
     # The Trial of the Crusader: Dreadscale all ember, Acidmaw all bile, the traitor king paler for his second death.
     'dreadscale': ('jormungar', [(dict(hue=(230, 340)), ['140818', '40204c', '6c3c6c', 'b07898'], 1), (dict(hue=(0, 60)), ['200c06', '5c2810', '9c4c20', 'd48448'], 1), (dict(hue=(180, 229)), ['1c3454', '4c7ca4', '88b8d8', 'd0ecfc'], 1)]),
     'acidmaw': ('jormungar', [(dict(hue=(230, 340)), ['0c1808', '26401c', '4c7034', '94b464'], 1), (dict(hue=(0, 60)), ['1c1408', '4c3c1c', '80683c', 'bca870'], 1), (dict(hue=(180, 229)), ['4c3818', '9c7c3c', 'd8b86c', 'fff0b8'], 1.05)]),

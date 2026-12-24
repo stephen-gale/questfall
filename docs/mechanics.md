@@ -3394,6 +3394,16 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Dawnblade Champion | 290 | 20 | 0.9 s | 7 | The Horde's paladins, as WoW's Malithas Brightblade: an elf in red and gold plate with a crested helm. A blade of green light, 2.2 m |
 | Shadowstrike Champion | 230 | 19 | 0.75 s | 7 | The Horde's rogues, as WoW's Maz'dinah: a troll in black and red leather, a spiked helm, shoulders tipped with yellow light. Two knives, 1.9 m |
 | Gravemender Champion | 210 | 19 | 1.05 s | 7 | The Horde's priests, as WoW's Caiphus the Stern: a dead man in a long blue and orange robe, a bone mask and a horned hood, long pale claws. Bolts of shadow |
+| Damned Soldier | 300 | 20 | 1 s | 7 | The spire's rank and file, as WoW's The Damned: a big armoured skeleton with blue fire in it. It holds the lower halls |
+| Servant of the Throne-Hall | 320 | 21 | 1.1 s | 7 | The gate's guards, as WoW's Servant of the Throne: a skeleton in runed grey plate, long spikes on the shoulders, a teal cloth from the belt. Its bare hands, 2.2 m |
+| Deathspeaker Zealott | 230 | 18 | 0.85 s | 6 | Lady Deathwisper's faithful, as WoW's Deathspeaker Zealot. A blade, 1.9 m |
+| Cult Adherant | 200 | 18 | 1.05 s | 6 | Lady Deathwisper's casters, as WoW's Cult Adherent: a violet robe and hood, a clawed staff. Bolts of shadow |
+| Plagueworks Scientist | 170 | 17 | 1 s | 5 | Professor Putricyde's staff, as WoW's Plague Scientist: a leper gnome with a shock of white hair, great green goggles and a pack of pipes. Throws plague |
+| Pustulent Horror | 520 | 26 | 1.3 s | 10 | What the Plagueworks makes, as WoW's Pustulating Horror: a slab of flesh swollen with green pustules. Its fists, 3.2 m |
+| Darkfallen Bloodknight | 310 | 21 | 0.95 s | 7 | The blood queen's guards, as WoW's Darkfallen Blood Knight: a pale elf in burning gold and red plate over a long mail skirt. A blade with fire in it, 2.2 m |
+| Darkfallen Archmagus | 220 | 20 | 1.05 s | 7 | The blood queen's mages, as WoW's Darkfallen Archmage: an elf in black and scarlet, a stole of red plates down the front. Fireballs |
+| Darkfallen Tactitian | 240 | 20 | 0.75 s | 7 | The blood queen's knives, as WoW's Darkfallen Tactician: an elf in brown leather, spikes standing off the shoulders. Two lit daggers, 1.9 m |
+| Frostwyng Whelp | 170 | 17 | 0.85 s | 5 | Sindragossa's young, as WoW's Frostwing Whelp: a whelp's bones with a cold light in the ribs and eyes. Spits frost |
 | Fleshbeast | 430 | 24 | 1.1 s | 8 | What came through while nobody was minding the door, as WoW's Fleshbeasts: a hill of muscle on two long arms, a mouth from chin to brow, plates of bone up its back, tails for legs. Red, the Greater ones blue. A bite, 2.8 m |
 | Lair Brute | 480 | 26 | 1.15 s | 9 | Gruul's doormen, as WoW's Lair Brutes: an ogre the colour of a furnace, in brass plates and furs. A great chop, 2.9 m |
 | Hellfire Warden | 260 | 21 | 1.05 s | 7 | Magtheridon's gaolers, as WoW's Hellfire Warders: orc women in a red hood, a laced bodice and a long olive skirt, a mace of gold. Keeps about 9 m away and throws shadow. Hitting her interrupts the cast |
@@ -3614,6 +3624,20 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Devourer of the Souls | 1650 | 32 | 1.25 s | 60 | The Forge of the Souls's guardian: **Phantom Blast**, **Wailing Souls**, **Well of Souls**, **Unleashed Souls**. Blows can't be interrupted |
 | Scourgelord Tyrannuss | 1700 | 34 | 1.1 s | 60 | The Pits of Saron's guardian: **Forceful Smash**, **Icy Blast**, **Unholy Power**, **Fallen Warriors**. Blows can't be interrupted |
 | Marwynn | 1600 | 32 | 1.05 s | 60 | The Hall of Reflections's guardian: **Obliterate**, **Well of Corruption**, **Shared Suffering**, **Those Who Failed**. Blows can't be interrupted |
+| Lord Marrowgarr | 3000 | 45 | 1.25 s | 60 | One of The Icecrown Citadell's bosses: **Bone Storm**, **Coldflame**, **Bone Spike Graveyard**. Blows can't be interrupted |
+| Lady Deathwisper | 2850 | 44 | 1.15 s | 60 | One of The Icecrown Citadell's bosses: **Shadow Bolt**, **Death and Decay**, **Frostbolt Volley**, **Rise Up, Servants**. Blows can't be interrupted |
+| High Overlord Saurfeng | 2900 | 45 | 1.05 s | 60 | One of The Icecrown Citadell's bosses: **Cleaving Rush**, **Rocket Artillery**, **Battle Fury**, **Reavers, Attack!**. Blows can't be interrupted |
+| Deathbringer Saurfeng | 3050 | 46 | 1.1 s | 60 | One of The Icecrown Citadell's bosses: **Blood Nova**, **Boiling Blood**, **Rune of Blood**, **Call Blood Beasts**. Blows can't be interrupted |
+| Festergutt | 3050 | 45 | 1.25 s | 60 | One of The Icecrown Citadell's bosses: **Pungent Blight**, **Gaseous Blight**, **Vile Gas**. Blows can't be interrupted |
+| Rotfayce | 3050 | 45 | 1.25 s | 60 | One of The Icecrown Citadell's bosses: **Slime Spray**, **Mutated Infection**, **Ooze Flood**, **Sticky Oozes**. Blows can't be interrupted |
+| Professor Putricyde | 3150 | 46 | 1.1 s | 60 | One of The Icecrown Citadell's bosses: **Malleable Goo**, **Choking Gas Bomb**, **Slime Puddle**, **Unstable Experiment**. Blows can't be interrupted |
+| Prince Valanarr | 2750 | 43 | 1.05 s | 60 | One of The Icecrown Citadell's bosses: **Kinetic Bomb**, **Empowered Shock Vortex**, **Invocation of Blood**. Blows can't be interrupted |
+| Prince Kelseth | 2650 | 43 | 1.05 s | 60 | One of The Icecrown Citadell's bosses: **Shadow Lance**, **Shadow Resonance**, **Dark Nucleus**. Blows can't be interrupted |
+| Prince Taldarim | 2700 | 43 | 1.05 s | 60 | One of The Icecrown Citadell's bosses: **Conjure Flame**, **Glittering Sparks**, **Vampire's Step**. Blows can't be interrupted |
+| Blood-Queen Lana'thell | 3200 | 46 | 1.1 s | 60 | One of The Icecrown Citadell's bosses: **Bloodbolt Whirl**, **Twilit Bloodbolt**, **Swarming Shadows**, **Vampiric Bite**. Blows can't be interrupted |
+| Sister Svalnar | 2750 | 43 | 1.1 s | 60 | One of The Icecrown Citadell's bosses: **Impaling Spear**, **Caress of Death**, **Rise, Champions**. Blows can't be interrupted |
+| Sindragossa | 3500 | 47 | 1.3 s | 60 | One of The Icecrown Citadell's bosses: **Frost Breath**, **Blistering Cold**, **Ice Tomb**, **Frostwing Brood**. Blows can't be interrupted |
+| The Lich King | 4200 | 48 | 1.15 s | 60 | The Icecrown Citadell's guardian: **Remorseless Winter**, **Soul Reaper**, **Defile**, **Summon Val'kyr**. Blows can't be interrupted |
 | Gormuk the Impaler | 2750 | 43 | 1.2 s | 60 | One of The Trial of the Crusaders's bosses: **Impale**, **Staggering Stomp**, **Rising Anger**. Blows can't be interrupted |
 | Dreadscayle | 2550 | 42 | 1.1 s | 60 | One of The Trial of the Crusaders's bosses: **Molten Spew**, **Fire Spit**, **Burning Bile**. Blows can't be interrupted |
 | Acidmaugh | 2550 | 42 | 1.1 s | 60 | One of The Trial of the Crusaders's bosses: **Acidic Spew**, **Acid Spit**, **Paralytic Toxin**. Blows can't be interrupted |

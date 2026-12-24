@@ -98,6 +98,16 @@ A boss with no row of his own in `LAIRS` fights on his hall's plain floor: most 
 | | Yogg-Saron | seen: Yogg-Saron Blizzard com.jpg | a green cavern round a pit | the same |
 | Ruby Sanctum | Halion | seen: Halion.jpg, Rs02 to Rs05.jpg | a ring in scorched ground, red trees | the same (not looked at in game yet: the raid is still shut) |
 | | Saviana, Baltharus, Zarithrian | seen: Saviana Ragefire.jpg, General Zarithrian.jpg | red woodland | red woodland |
+| Icecrown Citadel | Lord Marrowgar | seen: Icecrown Citadel entrance.jpg, Icecrown Citadel Interior.jpg | the Spire: dark blue steel, kneeling giants, a great round inlay | the same |
+| | Lady Deathwhisper | seen: Oratory of the Damned.jpg | violet glass over an altar, statues, a round inlay | the same |
+| | High Overlord Saurfang | seen: Orgrim's Hammer ICC.jpg, Skybreaker deck.jpg | a gunship's plank deck, an iron grating, a cabin with lit windows, the envelope over it | the same |
+| | Deathbringer Saurfang | seen: Deathbringer's Rise.jpg | a teal-lit terrace before a spiked door | the same |
+| | Festergut, Rotface | seen: Plagueworks - Festergut.jpg, Plagueworks - Rotface.jpg | vats of orange and of green, bone posts, blue slabs with an inlay | the same |
+| | Putricide | seen: Putricide's Laboratory of Alchemical Horrors and Fun.jpg | two great flasks, green glass, tables of phials | the same |
+| | The Blood Princes | seen: Crimson Hall.jpg, Crimson Hall 01.jpg | plum floor with a round of rounds, red banners, candles | the same |
+| | Lana'thel | seen: Blood-Queen Lana'thel (tactics).jpg | red windows over a round dais | the same |
+| | Svalna, Sindragosa | seen: Frostwing Halls.jpg, Sindragosa (tactics).jpg | frosted steel, ribs of ice, a round inlay | the same |
+| | The Lich King | seen: Frozen Throne WoW.jpg, Icecrown Citadel - Frozen Throne Platform.jpg | a round of dark ice ringed with iron blades, the throne up its steps | the same |
 
 ## The dungeons' last bosses
 

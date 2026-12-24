@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. Dungeons
 and raids are played from the Meeting Stone (Steve, 2026-12-24): its boss rises in his own room once the bar is full, and ends it. An outdoor zone's is its boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**291 of 291 are in the game.** Every zone has its guardian.
+**305 of 305 are in the game.** Every zone has its guardian.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
 
@@ -320,6 +320,20 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | The Trial of the Crusaders | Fjola Lightbane | Fjola Lightbain | a body of his own | **In the game**: Light Vortex, Surge of Light, Twin Spike |
 | The Trial of the Crusaders | Eydis Darkbane | Eydis Darkbain | her sister's body in the dark, her own sword | **In the game**: Dark Vortex, Surge of Darkness, Twin Spike |
 | The Trial of the Crusaders | Anub'arak | Anub'arakk the Traitor | Anub'arrak's body, as in WoW, in a paler shell | **In the game**: Impale, Leeching Swarm, Freezing Slash, Nerubian Burrowers |
+| The Icecrown Citadell | Lord Marrowgar | Lord Marrowgarr | a body of his own | **In the game**: Bone Storm, Coldflame, Bone Spike Graveyard |
+| The Icecrown Citadell | Lady Deathwhisper | Lady Deathwisper | a body of her own | **In the game**: Shadow Bolt, Death and Decay, Frostbolt Volley, Rise Up, Servants |
+| The Icecrown Citadell | High Overlord Saurfang | High Overlord Saurfeng | a body of his own | **In the game**: Cleaving Rush, Rocket Artillery, Battle Fury, Reavers, Attack! |
+| The Icecrown Citadell | Deathbringer Saurfang | Deathbringer Saurfeng | a body of his own | **In the game**: Blood Nova, Boiling Blood, Rune of Blood, Call Blood Beasts |
+| The Icecrown Citadell | Festergut | Festergutt | a body of his own | **In the game**: Pungent Blight, Gaseous Blight, Vile Gas |
+| The Icecrown Citadell | Rotface | Rotfayce | Festergut's body in his own colours, as in WoW | **In the game**: Slime Spray, Mutated Infection, Ooze Flood, Sticky Oozes |
+| The Icecrown Citadell | Professor Putricide | Professor Putricyde | a body of his own | **In the game**: Malleable Goo, Choking Gas Bomb, Slime Puddle, Unstable Experiment |
+| The Icecrown Citadell | Prince Valanar | Prince Valanarr | the Blood Prince's body | **In the game**: Kinetic Bomb, Empowered Shock Vortex, Invocation of Blood |
+| The Icecrown Citadell | Prince Keleseth | Prince Kelseth | the Blood Prince's body, in his own colours | **In the game**: Shadow Lance, Shadow Resonance, Dark Nucleus |
+| The Icecrown Citadell | Prince Taldaram | Prince Taldarim | the Blood Prince's body, in his own colours | **In the game**: Conjure Flame, Glittering Sparks, Vampire's Step |
+| The Icecrown Citadell | Blood-Queen Lana'thel | Blood-Queen Lana'thell | a body of her own | **In the game**: Bloodbolt Whirl, Twilit Bloodbolt, Swarming Shadows, Vampiric Bite |
+| The Icecrown Citadell | Sister Svalna | Sister Svalnar | the val'kyr's body, in her own colours | **In the game**: Impaling Spear, Caress of Death, Rise, Champions |
+| The Icecrown Citadell | Sindragosa | Sindragossa | a body of her own | **In the game**: Frost Breath, Blistering Cold, Ice Tomb, Frostwing Brood |
+| The Icecrown Citadell | The Lich King | The Lich King | a body of his own | **In the game**: Remorseless Winter, Soul Reaper, Defile, Summon Val'kyr |
 <!--raids-->
 
 ## Adding one
@@ -432,6 +446,20 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Devourer of the Souls | Devourer of Souls.jpg |
 | Scourgelord Tyrannuss | Scourgelord Tyrannus.jpg |
 | Marwynn | Marwyn.jpg |
+| Lord Marrowgarr | Lord_Marrowgar.jpg |
+| Lady Deathwisper | Lady_Deathwhisper.jpg |
+| High Overlord Saurfeng | Saurfang_ICC.jpg |
+| Deathbringer Saurfeng | Deathbringer_Saurfang.jpg |
+| Festergutt | Festergut.jpg |
+| Rotfayce | Rotface.jpg |
+| Professor Putricyde | Professor_Putricide.jpg |
+| Prince Valanarr | Prince_Valanar.jpg |
+| Prince Kelseth | Prince_Keleseth.jpg |
+| Prince Taldarim | Prince_Taldaram.jpg |
+| Blood-Queen Lana'thell | Blood_Queen_Lana_thel__tactics_.jpg |
+| Sister Svalnar | Sister_Svalna.jpg |
+| Sindragossa | Sindragosa__tactics_.jpg |
+| The Lich King | Lich_King_HoR.jpg |
 | Gormuk the Impaler | Gormok_the_Impaler.jpg |
 | Dreadscayle | Dreadscale.jpg |
 | Acidmaugh | Acidmaw.jpg |
