@@ -35,7 +35,8 @@ export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fo
   | 'venoxis' | 'jeklikk' | 'marlii' | 'thekall' | 'arlokk' | 'mandokirr' | 'grilek' | 'hazzarah' | 'renatakki' | 'gahzranka' | 'jindoo' | 'hakkarr' | 'kurinnax' | 'rajax' | 'moamm' | 'buruu' | 'ayamis' | 'ossiriann' | 'skeramm' | 'kryy' | 'yaujj' | 'vemm' | 'sarturra' | 'fankris' | 'viscidius' | 'huhurann' | 'veknilosh' | 'veklorr' | 'ourro' | 'cthunn'
   | 'anubrekhan' | 'faerlinna' | 'maexna' | 'nothh' | 'heigann' | 'lothebb' | 'razuvius' | 'gothikk' | 'korthaz' | 'blaumeuxx' | 'zelliek' | 'rivendair' | 'patchwerck' | 'grobulus' | 'glutt' | 'stalag' | 'feugenn' | 'thadius' | 'saphiron' | 'kelthuzadd'
   | 'hyakkis' | 'shadikkith' | 'rokadd' | 'attumenn' | 'moroess' | 'maidenvirtue' | 'bigbadwolf' | 'oldcrone' | 'romullo' | 'curattor' | 'shadearan' | 'illhooff' | 'netherspight' | 'blackhande' | 'nightbayne' | 'malchezzar' | 'kroshh' | 'olmm' | 'kigler' | 'blindeyes' | 'maulgarr' | 'gruull' | 'magtheridonn'
-  | 'hydross' | 'lurkerbelow' | 'leotheras' | 'karathress' | 'morogrim' | 'vashj' | 'alar' | 'voidreaver' | 'solarian' | 'thaladred' | 'sanguinar' | 'capernian' | 'telonicus' | 'kaelthass' | 'winterchill' | 'anetheron' | 'kazrogal' | 'azgalor' | 'archimonde'; // (the raids of the old world, each raid's bosses in their order, its last the last)
+  | 'hydross' | 'lurkerbelow' | 'leotheras' | 'karathress' | 'morogrim' | 'vashj' | 'alar' | 'voidreaver' | 'solarian' | 'thaladred' | 'sanguinar' | 'capernian' | 'telonicus' | 'kaelthass' | 'winterchill' | 'anetheron' | 'kazrogal' | 'azgalor' | 'archimonde'
+  | 'najentus' | 'supremus' | 'shadeakama' | 'teron' | 'gurtogg' | 'reliquary' | 'shahraz' | 'gathios' | 'zerevor' | 'malande' | 'veras' | 'illidan'; // (the raids of the old world, each raid's bosses in their order, its last the last)
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -1292,6 +1293,68 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Doomfire', look: 'fire', every: 7, time: 1.6, radius: 5, hit: 1.4 },
     { kind: 'nova', name: 'Fear', look: 'storm', every: 17, time: 2, radius: 8.5, hit: 1.1 },
     { kind: 'call', name: 'The Burning Legion', look: 'fire', at: [0.8, 0.55, 0.3], type: 'doomguard', n: 1 }] },
+  // Black Temple's High Warlord Naj'entus.
+  najentus: { zone: 'blacktemple', room: true, name: 'High Warlord Naj\'entos', base: 'naga', escort: 'naga', def: { hp: 2450, damage: 41, radius: 1.4, reach: 3.7, windup: 1.15, speed: 3.4, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'bolt', name: 'Impaling Spine', look: 'blood', every: 8, time: 1.5, hit: 1.6, shot: 'waterbolt', speed: 14 },
+    { kind: 'nova', name: 'Needle Spine', look: 'venom', every: 11, time: 1.6, radius: 6, hit: 1.4 },
+    { kind: 'nova', name: 'Tidal Burst', look: 'frost', every: 17, time: 2.6, radius: 8.5, hit: 1.6 }] },
+  // Black Temple's Supremus.
+  supremus: { zone: 'blacktemple', room: true, name: 'Supremos', base: 'infernal', escort: 'felorc', def: { hp: 2700, damage: 43, radius: 2.1, reach: 4.6, windup: 1.3, speed: 2.8 }, moves: [
+    { kind: 'nova', name: 'Hateful Strike', look: 'earth', every: 7, time: 1.2, radius: 5.2, hit: 1.6 },
+    { kind: 'nova', name: 'Molten Flame', look: 'fire', every: 10, time: 1.9, radius: 6.5, hit: 1.4 },
+    { kind: 'charge', name: 'Fixated', look: 'earth', every: 14, time: 1.1, from: 5, hit: 1.6 },
+    { kind: 'nova', name: 'Volcano', look: 'fire', every: 16, time: 2.4, radius: 8, hit: 1.5 }] },
+  // Black Temple's Shade of Akama.
+  shadeakama: { zone: 'blacktemple', room: true, name: 'Shade of Akamma', base: 'broken', escort: 'broken', def: { hp: 2400, damage: 40, radius: 1, reach: 3, windup: 1, speed: 3.8, clipAttack: 'Dualwield_Melee_Attack_Slice' }, moves: [
+    { kind: 'nova', name: 'Shadow Cleave', look: 'storm', every: 8, time: 1.2, radius: 5, hit: 1.5 },
+    { kind: 'nova', name: 'Broken Bonds', look: 'storm', every: 13, time: 1.8, radius: 6.5, hit: 1.3 },
+    { kind: 'call', name: 'Ashtongue Defenders', look: 'earth', at: [0.75, 0.5, 0.25], type: 'broken', n: 2 }] },
+  // Black Temple's Teron Gorefiend.
+  teron: { zone: 'blacktemple', room: true, name: 'Terron Gorefiend', base: 'naxxknight', escort: 'warhound', def: { hp: 2550, damage: 42, radius: 1.05, reach: 3.2, windup: 1.1, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Crushing Shadows', look: 'storm', every: 9, time: 1.5, radius: 6, hit: 1.5 },
+    { kind: 'nova', name: 'Incinerate', look: 'fire', every: 12, time: 1.6, radius: 5.5, hit: 1.4 },
+    { kind: 'nova', name: 'Shadow of Death', look: 'storm', every: 18, time: 2.8, radius: 8.5, hit: 1.8 },
+    { kind: 'call', name: 'Shadowy Constructs', look: 'storm', at: [0.7, 0.4], type: 'banshee', n: 3 }] },
+  // Black Temple's Gurtogg Bloodboil.
+  gurtogg: { zone: 'blacktemple', room: true, name: 'Gurtog Bloodboil', base: 'felorc', escort: 'felorc', def: { hp: 2700, damage: 44, radius: 1.5, reach: 3.7, windup: 1.25, speed: 3.2, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Bloodboil', look: 'blood', every: 11, time: 1.8, radius: 7, hit: 1.4 },
+    { kind: 'nova', name: 'Arcing Smash', look: 'blood', every: 7, time: 1.2, radius: 5, hit: 1.5 },
+    { kind: 'enrage', name: 'Fel Rage', look: 'fire', below: 0.45, hit: 1.4 }] },
+  // Black Temple's Reliquary of Souls.
+  reliquary: { zone: 'blacktemple', room: true, name: 'Reliquary of the Lost Soul', base: 'deathwatcher', escort: 'banshee', def: { hp: 2650, damage: 42, radius: 1.7, reach: 4, windup: 1.2, speed: 2.6 }, moves: [
+    { kind: 'nova', name: 'Aura of Suffering', look: 'blood', every: 10, time: 1.7, radius: 6.5, hit: 1.4 },
+    { kind: 'nova', name: 'Deaden', look: 'frost', every: 13, time: 1.6, radius: 6, hit: 1.3 },
+    { kind: 'nova', name: 'Soul Scream', look: 'storm', every: 17, time: 2.4, radius: 8.5, hit: 1.6 },
+    { kind: 'call', name: 'Enslaved Souls', look: 'storm', at: [0.75, 0.5, 0.25], type: 'banshee', n: 3 }] },
+  // Black Temple's Mother Shahraz.
+  shahraz: { zone: 'blacktemple', room: true, name: 'Mother Shahrazz', base: 'shivarra', escort: 'succubus', def: { hp: 2600, damage: 43, radius: 1.1, reach: 3.6, windup: 1.05, speed: 3.6 }, moves: [
+    { kind: 'nova', name: 'Saber Lash', look: 'blood', every: 7, time: 1.2, radius: 5, hit: 1.5 },
+    { kind: 'nova', name: 'Fatal Attraction', look: 'storm', every: 14, time: 2.2, radius: 7.5, hit: 1.5 },
+    { kind: 'bolt', name: 'Sinful Beam', look: 'storm', every: 6, time: 1.4, hit: 1.4, shot: 'shadow', speed: 14 },
+    { kind: 'enrage', name: 'Frenzy', look: 'blood', below: 0.2, hit: 1.4 }] },
+  // Black Temple's Gathios the Shatterer.
+  gathios: { zone: 'blacktemple', room: true, name: 'Gathyos the Shatterer', base: 'bloodelf', escort: 'bloodelf', def: { hp: 1800, damage: 40, radius: 0.85, reach: 2.8, windup: 1.05, speed: 3.5, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Consecration', look: 'fire', every: 9, time: 1.5, radius: 5.5, hit: 1.4 },
+    { kind: 'nova', name: 'Hammer of Justice', look: 'fire', every: 13, time: 1.4, radius: 4.8, hit: 1.5 }] },
+  // Black Temple's High Nethermancer Zerevor.
+  zerevor: { zone: 'blacktemple', room: true, name: 'High Nethermancer Zerevorr', base: 'bloodelfcaster', escort: 'bloodelfcaster', def: { hp: 1600, damage: 39, radius: 0.75, reach: 2.5, windup: 1.05, speed: 3.2, ranged: { shot: 'fireball', speed: 12, range: 6 } }, moves: [
+    { kind: 'nova', name: 'Flamestrike', look: 'fire', every: 8, time: 1.7, radius: 5.5, hit: 1.5 },
+    { kind: 'nova', name: 'Blizzard', look: 'frost', every: 12, time: 2, radius: 6, hit: 1.4 }] },
+  // Black Temple's Lady Malande.
+  malande: { zone: 'blacktemple', room: true, name: 'Lady Malanda', base: 'bloodelfcaster', escort: 'bloodelfcaster', def: { hp: 1600, damage: 38, radius: 0.75, reach: 2.5, windup: 1.05, speed: 3.3, ranged: { shot: 'shadow', speed: 12, range: 6 } }, moves: [
+    { kind: 'nova', name: 'Empowered Smite', look: 'fire', every: 8, time: 1.5, radius: 5.2, hit: 1.5 },
+    { kind: 'nova', name: 'Circle of Healing', look: 'fire', every: 14, time: 1.8, radius: 6, hit: 1.2 }] },
+  // Black Temple's Veras Darkshadow.
+  veras: { zone: 'blacktemple', room: true, name: 'Verras Darkshadow', base: 'bloodelf', escort: 'bloodelf', def: { hp: 1700, damage: 40, radius: 0.8, reach: 2.6, windup: 0.9, speed: 4.3, clipAttack: 'Dualwield_Melee_Attack_Slice' }, moves: [
+    { kind: 'nova', name: 'Deadly Poison', look: 'venom', every: 9, time: 1.3, radius: 5, hit: 1.5 },
+    { kind: 'charge', name: 'Vanish', look: 'storm', every: 12, time: 0.9, from: 5, hit: 1.6 }] },
+  // Black Temple's Illidan Stormrage.
+  illidan: { zone: 'blacktemple', name: 'Illidann Stormrage', base: 'felguard', escort: 'succubus', def: { hp: 3600, damage: 46, radius: 1.4, reach: 3.9, windup: 1.05, speed: 3.8, clipAttack: 'Dualwield_Melee_Attack_Slice' }, idle: 'Idle', moves: [
+    { kind: 'nova', name: 'Shear', look: 'blood', every: 7, time: 1.2, radius: 5.2, hit: 1.5 },
+    { kind: 'nova', name: 'Flame Crash', look: 'fire', every: 10, time: 1.7, radius: 6, hit: 1.5 },
+    { kind: 'nova', name: 'Eye Blast', look: 'fire', every: 15, time: 2.4, radius: 8, hit: 1.7 },
+    { kind: 'enrage', name: 'The Demon Within', look: 'storm', below: 0.35, hit: 1.4 },
+    { kind: 'call', name: 'Flames of Azzinoth', look: 'fire', at: [0.75, 0.5, 0.25], type: 'infernal', n: 1 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help

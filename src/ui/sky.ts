@@ -334,12 +334,12 @@ export class Sky {
 
   /** The zone's sky: its skyline (by the zone, the city its own) and colours (by its light: `fog` the haze colour
    *  before the grade, `horizon` after it, the zone's grade already applied). */
-  set(zoneKind: ZoneKind, light: DungeonKind, fog: THREE.Color, horizon: THREE.Color, cast: THREE.Color | null = null) {
-    const key = `${cast?.getHex()}:${zoneKind}:${light}:${fog.getHex()}:${horizon.getHex()}`;
+  set(zoneKind: ZoneKind, light: DungeonKind, fog: THREE.Color, horizon: THREE.Color) {
+    const key = `${zoneKind}:${light}:${fog.getHex()}:${horizon.getHex()}`;
     if (key === this.key) return;
     this.key = key;
     const far = FAR_LOOK[zoneKind]?.sky, def: SkyDef = { ...SKY[light], ...(far && { zenith: far.zenith, cloud: far.cloud, glow: far.glow, stars: far.stars, moon: far.moon }) };
-    const land = far?.land, rings = zoneKind === 'town' ? CITY : land !== undefined ? def.rings.map(r => ({ ...r, land })) : def.rings, g = (hex: number) => { const c = gradeColour(new THREE.Color(hex)); return cast ? c.lerp(cast, 0.6) : c; };
+    const land = far?.land, rings = zoneKind === 'town' ? CITY : land !== undefined ? def.rings.map(r => ({ ...r, land })) : def.rings, g = (hex: number) => gradeColour(new THREE.Color(hex));
     const u = this.u;
     u.uHorizon.value.copy(horizon); u.uZenith.value.copy(g(def.zenith)); u.uCloud.value.copy(g(def.cloud)); u.uGlow.value.copy(g(def.glow));
     u.uCover.value = def.cover; u.uShade.value = def.shade; u.uStars.value = def.stars ? 1 : 0; u.uMoonOn.value = def.moon ? 1 : 0;

@@ -622,6 +622,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Death Takes a Holiday | slay | down 10 death knights put | Death knights | every kill | 200 |
   | An Axe to Grind | slay | break 6 unholy axes | Unholy Axes | every kill | 200 |
   | Break a Leg | slay | slay 8 opera players | Opera Players | every kill | 200 |
+  | Turtle Neck | slay | slay 6 dragon turtles | Dragon turtles | every kill | 200 |
   | Mind the Teeth | slay | slay 6 fleshbeasts | Fleshbeasts | every kill | 200 |
   | Doormen | slay | slay 6 lair brutes | Lair Brute | every kill | 200 |
   | High Tide | slay | slay 5 sea giants | Tidewrack Giants | every kill | 220 |
@@ -923,8 +924,8 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   `LONE` (3) of a wildlife kind wandering. **The way in** (the road from each pass from an easier zone, or the city, to
   the settlement's gates, `wayIn`) is the zone's easiest: every mob within `WAY_IN.reach` (30 m) of it is tier 0 (Steve
   2026-12-18: "level 16 spiders on the path to the town").
-- **Dungeons** (Steve 2026-12-23: "Make the wow dungeons as just other zones for our pool of zones when quests are taken"):
-  corridors and large rooms, wide and never a maze, no roads, a camp of tents at the way in, reached by gryphon only. Built
+- **Dungeons** are the Nether Rifts and nothing else (Steve 2026-12-24; below, Nether Rifts): no quests in them and no flights to them. The raids are still zones with quests.
+  They're corridors and large rooms, wide and never a maze, no roads, a camp of tents at the way in. Built
   ones (`hall`) have walls, pillars and floors, caves rock. **Each has scenery of its own** (Steve 2026-12-23): walls or
   rock, columns, floors, torches, furniture and a set piece at each named place, none shared between two dungeons
   (`dg_<code>_*`, `scripts/blender/dg_*.py`). What each room is furnished with is `DRESS` in `src/engine/dungeons.ts`: a room is
@@ -953,7 +954,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   rebuilds them. The zone's name comes up, "Entering". Passes pair up on opposite sides (tested), each can be walked out of from its
   landing (tested); camps keep clear of them. The minimap shows each mouth as a pale blue arrow, and near
   one the label under it reads "Road to <zone>". The links are WoW's
-  own (the table in `docs/zone-maps.md`); the two continents, and the dungeons, are joined by gryphon only. The city's
+  own (the table in `docs/zone-maps.md`); the continents are joined by gryphon only. The city's
   grand north gate stands open (Steve 2026-12-17: "Have the city lead to the first zone", "Have the gate open north for
   the city, so you're progressing forwards", "Like stormwind, have a grander exit also"): a gatehouse of twin
   blue-roofed towers (`lm_city_gate`, `scripts/blender/city_gate.py`, drawn ×`GRAND.scale` 1.12 over the wall's gate
@@ -2967,16 +2968,17 @@ having strayed from WoW's: a bird of prey's head and tall feathered wings; a sli
 
 ## Nether Rifts (level 60)
 
-The end game, as Diablo 3's rifts (Steve, 2026-12-23: "each rift ended when the boss was defeated ... The player would keep
-going through floors until the boss appeared"). Where you step out and where the portals are: `src/engine/rifts.ts`; how it
-runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.ts`; the portals: `src/ui/portal.ts`.
+The end game, after Diablo 3's rifts, and **every dungeon is one** (Steve, 2026-12-24: "Let's make the dungeons be the Rifts. You have
+to defeat enough of the mobs in the dungeon to summon the boss (rift guardian). So quests will always be zones and dungeons will always
+be rifts"; "No portals between rift floors. Just a bar to defeat enough of the mobs of that dungeon"). Where you step out:
+`src/engine/rifts.ts`; how it runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.ts`; the portals:
+`src/ui/portal.ts`. Which zones are rifts and which have quests: `isRift` and `hasQuests` (`src/engine/maps/index.ts`).
 
 - **Way in:** the portal beside the Wizard's Sanctum in Kingsreach, small and grey below level 60 (Settings → Gameplay → Nether Rifts opens it at any level, for trying it).
 - **How hard** is picked before going in, **Nether Rift 1 to 110**, all of them open from the start. Tier 1's mobs are as they are outside. Each tier to 5 has 1.25× the last's health and hits 1.4× as hard, each after 5 1.06× and 1.05×, each after 10 1.025× and 1.01×, each after 40 1.018× and 1.01× (5: 2.4× and 3.8×; 10: 3.3× and 4.9×; 20: 4.2× and 5.4×; 30: 5.4× and 6×; 40: 6.9× and 6.6×; 50: 8.2× and 7.3×; 80: 14.0× and 9.8×; 110: 23.9× and 13.3×). 5 is meant to be too much in Tier 0, 10 to need the whole of Tier 0.5, 20 of Tier 1, 30 of Tier 2, 40 of Tier 2.5, and so on up: 110 of Tier 9.
-- **A floor** is one zone, any of the 66, under a violet sky, with its own mobs at your level. None comes up again in a rift, nor one you hold a quest in. You step out among its mobs, away from its settlement. What you kill stays dead.
-- **The bar** is one for the whole rift, 100 to fill: a whole pack is worth 6 whatever its size at your level, a rare elite 10, a passive beast 1. Rares are three times as common in a rift. No timer.
-- **The portal on**, violet, 32 to 60 m of walking from where you stepped out, is open from the start and marked on the map. Once a floor has given 34 of the bar the golden arrow leads to it: about three floors a rift.
-- **The guardian** (the zone's own, `docs/guardians.md`) comes out with his escort 5 to 12 m from you as soon as the bar is full, whatever floor you're on, and the portal on closes. He's down, and the rift is over: a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
+- **Which dungeon** is drawn as you go in: one of the 58 whose rift you haven't completed (`Recent.rifts`, kept with the character), till you've completed them all, then round again; never the one you've just given up. Its own mobs, at your level, its own scenery, light and boss. You step out among its mobs, somewhere else each time. What you kill stays dead.
+- **The bar** takes 100 to fill: a whole pack is worth 6 whatever its size at your level (so about seventeen packs), a rare elite 10, a passive beast 1. Rares are three times as common in a rift. No timer. The golden arrow leads to the nearest pack still standing.
+- **The guardian** (the dungeon's boss, `docs/guardians.md`) comes out with his escort 5 to 12 m from you as soon as the bar is full, and the arrow leads to him. He's down, and the rift is over: a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
 - **His loot** (`RIFT_LOOT`), better the harder the rift:
 
 | Tier | Rares | Each an epic instead | Set piece |
@@ -3361,6 +3363,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Phase Hound | 240 | 20 | 0.8 s | 6 | The beasts got into the servants' quarters, as WoW's Phase Hounds and Dreadbeasts: a maned hound, slate blue, or pink with a teal mane. Fast; a bite, 2.1 m |
 | Arcane Protector | 460 | 25 | 1.2 s | 9 | The Menagerie's keepers, as WoW's Arcane Protectors: violet plates and boots with nothing between them but light, a shield of a chest, wings of stone at the shoulders. Slow; a fist, 2.9 m |
 | Homunculous | 170 | 16 | 0.7 s | 5 | Terestian's failures, as WoW's Homunculi: a hunched little demon, all ears and grin. Quick; a claw, 1.7 m |
+| Dragon Turtle | 470 | 25 | 1.2 s | 8 | The great turtles of the temple's cisterns, as WoW's Dragon Turtles: a shell of stacked slate over pale ribs, four pillars of orange scale, a tall neck white down the front, a crested beak. A bite, 3.1 m |
 | Fleshbeast | 430 | 24 | 1.1 s | 8 | What came through while nobody was minding the door, as WoW's Fleshbeasts: a hill of muscle on two long arms, a mouth from chin to brow, plates of bone up its back, tails for legs. Red, the Greater ones blue. A bite, 2.8 m |
 | Lair Brute | 480 | 26 | 1.15 s | 9 | Gruul's doormen, as WoW's Lair Brutes: an ogre the colour of a furnace, in brass plates and furs. A great chop, 2.9 m |
 | Hellfire Warden | 260 | 21 | 1.05 s | 7 | Magtheridon's gaolers, as WoW's Hellfire Warders: orc women in a red hood, a laced bodice and a long olive skirt, a mace of gold. Keeps about 9 m away and throws shadow. Hitting her interrupts the cast |
@@ -3581,6 +3584,18 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Devourer of the Souls | 1650 | 32 | 1.25 s | 60 | The Forge of the Souls's guardian: **Phantom Blast**, **Wailing Souls**, **Well of Souls**, **Unleashed Souls**. Blows can't be interrupted |
 | Scourgelord Tyrannuss | 1700 | 34 | 1.1 s | 60 | The Pits of Saron's guardian: **Forceful Smash**, **Icy Blast**, **Unholy Power**, **Fallen Warriors**. Blows can't be interrupted |
 | Marwynn | 1600 | 32 | 1.05 s | 60 | The Hall of Reflections's guardian: **Obliterate**, **Well of Corruption**, **Shared Suffering**, **Those Who Failed**. Blows can't be interrupted |
+| High Warlord Naj'entos | 2450 | 41 | 1.15 s | 60 | One of The Black Temple's bosses: **Impaling Spine**, **Needle Spine**, **Tidal Burst**. Blows can't be interrupted |
+| Supremos | 2700 | 43 | 1.3 s | 60 | One of The Black Temple's bosses: **Hateful Strike**, **Molten Flame**, **Fixated**, **Volcano**. Blows can't be interrupted |
+| Shade of Akamma | 2400 | 40 | 1 s | 60 | One of The Black Temple's bosses: **Shadow Cleave**, **Broken Bonds**, **Ashtongue Defenders**. Blows can't be interrupted |
+| Terron Gorefiend | 2550 | 42 | 1.1 s | 60 | One of The Black Temple's bosses: **Crushing Shadows**, **Incinerate**, **Shadow of Death**, **Shadowy Constructs**. Blows can't be interrupted |
+| Gurtog Bloodboil | 2700 | 44 | 1.25 s | 60 | One of The Black Temple's bosses: **Bloodboil**, **Arcing Smash**, **Fel Rage**. Blows can't be interrupted |
+| Reliquary of the Lost Soul | 2650 | 42 | 1.2 s | 60 | One of The Black Temple's bosses: **Aura of Suffering**, **Deaden**, **Soul Scream**, **Enslaved Souls**. Blows can't be interrupted |
+| Mother Shahrazz | 2600 | 43 | 1.05 s | 60 | One of The Black Temple's bosses: **Saber Lash**, **Fatal Attraction**, **Sinful Beam**, **Frenzy**. Blows can't be interrupted |
+| Gathyos the Shatterer | 1800 | 40 | 1.05 s | 60 | One of The Black Temple's bosses: **Consecration**, **Hammer of Justice**. Blows can't be interrupted |
+| High Nethermancer Zerevorr | 1600 | 39 | 1.05 s | 60 | One of The Black Temple's bosses: **Flamestrike**, **Blizzard**. Blows can't be interrupted |
+| Lady Malanda | 1600 | 38 | 1.05 s | 60 | One of The Black Temple's bosses: **Empowered Smite**, **Circle of Healing**. Blows can't be interrupted |
+| Verras Darkshadow | 1700 | 40 | 0.9 s | 60 | One of The Black Temple's bosses: **Deadly Poison**, **Vanish**. Blows can't be interrupted |
+| Illidann Stormrage | 3600 | 46 | 1.05 s | 60 | The Black Temple's guardian: **Shear**, **Flame Crash**, **Eye Blast**, **The Demon Within**, **Flames of Azzinoth**. Blows can't be interrupted |
 | Hydros the Unstable | 2300 | 39 | 1.15 s | 60 | One of Serpentshrine Caverns's bosses: **Water Tomb**, **Vile Sludge**, **Mark of Corruption**, **Spawn of Hydros**. Blows can't be interrupted |
 | The Lurker Beneath | 2450 | 40 | 1.3 s | 60 | One of Serpentshrine Caverns's bosses: **Spout**, **Whirl**, **Geyser**, **Coilfang Ambushers**. Blows can't be interrupted |
 | Leotheros the Blind | 2400 | 41 | 0.95 s | 60 | One of Serpentshrine Caverns's bosses: **Whirlwind**, **Chaos Blast**, **Insidious Whisper**, **The Demon Within**. Blows can't be interrupted |

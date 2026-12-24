@@ -176,6 +176,7 @@ const TONES: Partial<Record<ZoneKind, Tone>> = {
   // The old world's raids: the Molten Core by its own lava, Blackwing Lair's red lamps in the dark, Onyxia's charred cave.
   moltencore: { night: 0.7, bright: 1.15, gain: [1.03, 0.96, 0.92], sat: 0.72 }, blackwinglair: { night: 0.5, gain: [1.04, 0.98, 0.93], sat: 0.85 }, onyxiaslair: { night: 0.55, bright: 1.05, gain: [1.04, 0.98, 0.92], sat: 0.85 },
   zulgurub: { gain: [0.99, 1.03, 0.94], sat: 0.9 }, ahnruins: { night: 0.15, gain: [1.02, 0.98, 0.96], sat: 0.85 }, ahntemple: { night: 0.55, bright: 1.05, gain: [1.0, 0.98, 1.03], sat: 0.72 },
+  blacktemple: { night: 0.5, bright: 1.12, gain: [1.0, 0.97, 1.01], sat: 0.85 },
   serpentshrine: { night: 0.55, bright: 1.15, gain: [1.05, 0.93, 1.13], sat: 0.66 }, tempestkeep: { night: 0.35, bright: 1.08, gain: [1.01, 0.97, 1.04], sat: 0.85 }, hyjalsummit: { night: 0.35, bright: 1.2, gain: [0.99, 1.02, 0.97], sat: 0.85 },
   karazhan: { night: 0.5, bright: 1.05, gain: [0.99, 0.98, 1.05], sat: 0.9 }, gruulslair: { night: 0.3, gain: [1.04, 0.98, 0.94], sat: 0.88 }, magtheridonslair: { night: 0.5, bright: 1.05, gain: [0.96, 1.03, 0.99], sat: 0.88 },
   naxxramas: { night: 0.55, bright: 1.05, gain: [1.02, 0.98, 1.03], sat: 0.82 }, // (violet stone, green slime, small yellow lanterns)
@@ -211,15 +212,6 @@ export function applyTone(a: ZoneKind, b: ZoneKind | null = null, t = 0) {
   U.groundTint.value.copy(v(p.ground, q.ground)); U.gradeGain.value.multiply(v(p.gain, q.gain)); U.gradeSat.value *= f(p.sat ?? 1, q.sat ?? 1);
   const lit = (k: ZoneKind) => { const l = lookOf(k); return LOOKS[l === 'town' ? 'forest' : l]; }, L = lit(a), M = lit(b ?? a);
   setNight(f(p.night ?? L.night, q.night ?? M.night), f(p.bright ?? L.bright, q.bright ?? M.bright));
-}
-
-/** A rift's cast over whatever zone it has put you in: the Twisting Nether's violet, the zone still itself under it. */
-export const NETHER = { gain: [1.05, 0.94, 1.14] as const, lift: [0.018, 0.004, 0.04] as const, sat: 0.95, rim: [0.4, 0.26, 0.6] as const, night: 0.5, bright: 1.15, fog: 0x4a2a78, mix: 0.55, sun: 0xd4bcff, sunMix: 0.4, vig: '#1c0638', vigAlpha: 0.6 };
-export function applyNether(k: ZoneKind) {
-  const N = NETHER; U.gradeGain.value.multiply(new THREE.Vector3(...N.gain)); U.gradeLift.value.add(new THREE.Vector3(...N.lift)); U.gradeSat.value *= N.sat; U.rim.value.set(...N.rim);
-  const l = lookOf(k), L = LOOKS[l === 'town' ? 'forest' : l], p = TONES[k] ?? {}, dark = p.night ?? L.night;
-  setNight(Math.min(dark, N.night), (p.bright ?? L.bright) * (dark > N.night ? N.bright : 1)); // (the darkest zones a little lighter, so the violet doesn't hide the mobs)
-  if (vigEl) { vigEl.style.setProperty('--vig', N.vig + Math.round(N.vigAlpha * 255).toString(16).padStart(2, '0')); vigEl.style.setProperty('--vig-from', '48%'); }
 }
 
 // ---- the shared uniforms (every lifted shader holds the same objects, so setting them costs nothing) ----

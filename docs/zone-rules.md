@@ -15,7 +15,7 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
 
 ### Identity
 1. **One WoW zone or dungeon it stands for, and one for every one of them** (2026-12-23): even similar ones are split out,
-   dungeons are zones like the rest. **Laid out from that zone's WoW map** and kept in parity with it: settlement, roads,
+   dungeons are laid out as zones are, but are the Nether Rifts, with no quests (2026-12-24). **Laid out from that zone's WoW map** and kept in parity with it: settlement, roads,
    landmarks, mobs and chests where WoW has them (`docs/zone-maps.md`). Compare with the original (the private
    `questfall-maps` repository) before changing a layout. Blizzard's own images never go in this repository.
 2. **One fixed name**, the same every visit, and its settlement's too: **as close as possible to WoW's own, a small
@@ -85,7 +85,7 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
 29. Respawns are by time, not distance (2026-12-17).
 
 ### Quests
-30. **Every zone and dungeon is in the pool quests are taken from** (2026-12-23): three at a time from the board in the
+30. **Every zone is in the pool quests are taken from, and no dungeon** (2026-12-24, `hasQuests`; the raids still are): three at a time from the board in the
     city, each in a different zone (2026-12-20).
 31. **At your level**, wherever the quest is (2026-12-20).
 32. **Only WoW's own kinds of objective**, and only fighting ones: slay, collect from bodies, Wanted, a boss at his lair.

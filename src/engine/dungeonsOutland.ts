@@ -232,4 +232,19 @@ export const OUT_DRESS: Partial<Record<ZoneId, Dress>> = {
       [['Nordrassill'], { set: [['wisp', 6, 6, 2, 2, 'any']], by: [['wisp', 0.14], ['fern', 0.16], ['fel', 0.04]] }],
     ],
   },
+  blacktemple: {
+    code: 'bt', build: 'halls', pillars: 7, bits: [['bones', 0.004]],
+    plain: { second: 'strip', walls: 'abac', by: [['urn', 0.06], ['bones', 0.05]] },
+    rooms: [
+      [["Karabor's Sewers", 'The Drowned Cistern', "The Warlord's Pools"], { set: [['pipe', 5, 5, 1, 1, 'any']], second: 'edge', walls: 'ac', by: [['pipe', 0.16], ['bones', 0.06]] }],
+      [['The Training Grounds'], { set: [['dummy', 4, 4, 1, 1, 'any']], second: 'edge', walls: 'cca', by: [['dummy', 0.1], ['rack', 0.14], ['anvil', 0.08]] }],
+      [['The Dragonmaw Pens'], { set: [['cage', 5, 5, 1, 1, 'any']], walls: 'ca', by: [['cage', 0.16], ['bones', 0.12]] }],
+      [['The Sanctuary of Shades', 'The Refectories'], { second: 'spots', walls: 'ab', by: [['crystal', 0.12], ['urn', 0.1]] }],
+      [["Gorefiend's Vigils", 'The Shrine of Lost Soul'], { set: [['soul', 5, 5, 1, 1, 'any']], second: 'spots', walls: 'ac', by: [['soul', 0.14], ['bones', 0.12]] }],
+      [['The Halls of Anguishes'], { second: 'strip', walls: 'cac', by: [['rack', 0.16], ['cage', 0.1], ['bones', 0.1]] }],
+      [['The Den of Mortal Delight'], { set: [['cushion', 5, 5, 1, 1, 'any']], second: 'strip', walls: 'bb', by: [['drape', 0.2], ['cushion', 0.12], ['urn', 0.08]] }],
+      [['The Grand Promenades', 'The Chamber of Commands'], { second: 'strip', walls: 'bab', by: [['drape', 0.12], ['urn', 0.1], ['crystal', 0.06]] }],
+      [['The Temple Summits'], { second: 'edge', walls: 'ac', by: [['bones', 0.08], ['soul', 0.05]] }],
+    ],
+  },
 };

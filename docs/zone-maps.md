@@ -4,7 +4,7 @@ Steve (2026-12-23): "Gather the map of each wow vanilla zone and dungeon ... Eve
 out now ... create a copy of the map annotated with the location of the main settlement, roads, landmarks, where mobs
 camps are, chests are ... Questfall zones will be made 2x the current size ... build a zone for each of them in
 Questfall. For the naming I now want them to be as close as possible to the wow original. A small spelling or word
-change if needed." And: "Make the wow dungeons as just other zones for our pool of zones when quests are taken."
+change if needed." And: "Make the wow dungeons as just other zones for our pool of zones when quests are taken." (Since 2026-12-24 the dungeons are the Nether Rifts instead: no quests in them.)
 
 So there are **40 zones and 26 dungeons**, each laid out from the WoW map it stands for. Raids aren't in.
 
@@ -197,3 +197,4 @@ never a maze, with no roads; the settlement is a camp of tents at the way in.
 | [Serpentshrine Caverns](zone-maps/d_serpentshrine.jpg) | `serpentshrine` | Serpentshrine Cavern | 60 | The Lower Lift | The Pumping Deck, The Purifying Pools, The Lurker's Pool, The Blind Man's Cell, The Tidelord's Hall, Tidewalker's Tunnels, The Broken Console, Coilfang Throne |
 | [The Tempest Keep](zone-maps/d_tempestkeep.jpg) | `tempestkeep` | Tempest Keep, the Eye | 60 | The Keep's Landing | The Eye's Approach, The Phoenix Halls, The Crucibles, The Solariums, The Mechanics' Bay, The Star Gallery, The Tempest Bridges |
 | [Hyjal Summits](zone-maps/d_hyjalsummit.jpg) | `hyjalsummit` | Hyjal Summit, the Battle for Mount Hyjal | 60 | The Keeper's Pass | The Alliance Bases, The Broken Wall, The Lower Pool, The Horde Gate, The Horde Encampments, The Watchtowers, The Last Barricade, The Elves' Village, Nordrassill |
+| [The Black Temple](zone-maps/d_blacktemple.jpg) | `blacktemple` | Black Temple | 60 | The Sewer Mouth | Karabor's Sewers, The Warlord's Pools, The Training Grounds, The Dragonmaw Pens, The Sanctuary of Shades, The Refectories, Gorefiend's Vigils, The Halls of Anguishes, The Shrine of Lost Soul, The Den of Mortal Delight, The Grand Promenades, The Chamber of Commands, The Temple Summits |

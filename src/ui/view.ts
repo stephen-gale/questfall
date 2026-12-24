@@ -9,11 +9,10 @@ import * as THREE from 'three';
 import { ABILITY_ICON, ARCHER_GLYPH, PAINTED_ONE } from './layout';
 import { bothHands } from './ik';
 import { Portal } from './portal';
-import { riftSpot } from '../engine/rifts';
 import { heightAt, prepareTerrain, setSeam, setTerrain, withTerrain } from './terrain';
 import type { ZoneExit } from '../engine/maps';
 import { bearing, inbound, zoneRect } from '../engine/sim';
-import { RIFT, ARPG, FLIGHT, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
+import { ARPG, FLIGHT, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import { rareNamed } from '../engine/rares';
 import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type MoveLook } from '../engine/guardians';
@@ -53,7 +52,7 @@ import { rest } from './bodies';
 import { SEE, SEE_RING, SIGHT, WorldView, loadProp, propGroup } from './world';
 import { Sky } from './sky';
 import { FAR_LOOK } from './farLooks';
-import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, TABLET, U, NETHER, applyLook, applyNether, aimAt, applyTone, blobMesh, gradeColour, markMob, outline, outlineFor, showOutlines } from './gfx';
+import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, TABLET, U, applyLook, aimAt, applyTone, blobMesh, gradeColour, markMob, outline, outlineFor, showOutlines } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerpAngle = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
@@ -205,7 +204,7 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   ravager: { coats: ['ravager', 'ravager_dark'], in: { bladesedge: 1 } },
   warpstalker: { coats: ['warpstalker', 'warpstalker_red'], in: { terokkar: 1 } }, // (the Forest Stalkers)
   bloodelf: { coats: ['bloodelf', 'bloodelf_green', 'bloodelf_crimson', 'bloodelf_bloodwarder'], in: { tempestkeep: [2, 3], shadowmoon: 1 } }, // (the Eclipsion)
-  bloodelfcaster: { coats: ['bloodelfcaster', 'bloodelfcaster_green', 'bloodelfcaster_novice', 'bloodelfcaster_scryer'], in: { tempestkeep: [2, 3], shadowmoon: 1 } }, // (the Eclipsion)
+  bloodelfcaster: { coats: ['bloodelfcaster', 'bloodelfcaster_green', 'bloodelfcaster_novice', 'bloodelfcaster_scryer', 'bloodelfcaster_battlemage', 'bloodelfcaster_archon'], in: { blacktemple: [4, 5], tempestkeep: [2, 3], shadowmoon: 1 } }, // (the Eclipsion)
   netherdrake: { coats: ['netherdrake', 'netherdrake_black'], in: { shadowmoon: 1 } }, // (the Netherwing)
   // Outland's dungeons': the Greater Bogstrocks; the Arcatraxx's Sentinels and the Sunblade's; the watchers; the frayers' three; the Nightmares.
   bogstrok: { coats: ['bogstrok', 'bogstrok_red'], in: { slavepens: [0, 0, 1] } },
@@ -249,16 +248,22 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   phasehound: { coats: ['phasehound', 'dreadbeast'], in: { karazhan: [0, 1] } },
   fleshbeast: { coats: ['fleshbeast', 'fleshbeast_greater'], in: { karazhan: [0, 0, 1] } },
   // Serpentshrine Cavern, the Eye and Hyjal Summit.
-  naga: { coats: ['naga', 'naga_shatterer', 'naga_serpentguard', 'naga_honor'], in: { serpentshrine: [1, 2, 3] } },
+  naga: { coats: ['naga', 'naga_shatterer', 'naga_serpentguard', 'naga_honor', 'naga_coilskar'], in: { blacktemple: 4, serpentshrine: [1, 2, 3] } },
   nagacaster: { coats: ['nagacaster', 'nagacaster_priestess', 'nagacaster_screamer', 'nagacaster_witch'], in: { serpentshrine: [1, 2, 3] } },
   tideseer: { coats: ['tideseer', 'tideseer_depth', 'tideseer_shaman', 'tideseer_hydro'], in: { serpentshrine: [1, 2, 3] } },
-  broken: { coats: ['broken', 'broken_technician'], in: { serpentshrine: 1 } },
-  brokenseer: { coats: ['brokenseer', 'brokenseer_tidecaller'], in: { serpentshrine: 1 } },
+  broken: { coats: ['broken', 'broken_technician', 'broken_ashtongue'], in: { blacktemple: 2, serpentshrine: 1 } },
+  brokenseer: { coats: ['brokenseer', 'brokenseer_tidecaller', 'brokenseer_ashtongue'], in: { blacktemple: 2, serpentshrine: 1 } },
   boglurker: { coats: ['boglurker', 'boglurker_shrine'], in: { serpentshrine: 1 } },
   marshstrider: { coats: ['marshstrider', 'marshstrider_coilfang'], in: { serpentshrine: 1 } },
   dragonhawk: { coats: ['dragonhawk', 'dragonhawk_phoenix'], in: { tempestkeep: 1 } },
   ghoul: { coats: ['ghoul', 'ghoul_hyjal'], in: { hyjalsummit: 1 } },
   necromancer: { coats: ['necromancer', 'necromancer_shadowy'], in: { hyjalsummit: 1 } },
+  waterelemental: { coats: ['waterelemental', 'waterelemental_aqueous'], in: { blacktemple: 1 } },
+  felorc: { coats: ['felorc', 'felorc_shadowmoon'], in: { blacktemple: [0, 1] } },
+  felorccaster: { coats: ['felorccaster', 'felorccaster_dragonmaw'], in: { blacktemple: [1, 0] } },
+  banshee: { coats: ['banshee', 'banshee_soul'], in: { blacktemple: 1 } },
+  succubus: { coats: ['succubus', 'succubus_pain'], in: { blacktemple: [0, 1] } },
+  satyrrogue: { coats: ['satyrrogue', 'satyrrogue_boneslicer', 'satyrrogue_defiler'], in: { blacktemple: [1, 2] } },
   clawtentacle: { coats: ['clawtentacle', 'clawtentacle_flesh'], in: { ahntemple: [0, 1] } },
   wargolem: { coats: ['wargolem', 'wargolem_iron', 'wargolem_stone', 'wargolem_black'], in: { blackrockdepths: 1, uldaman: 2, badlands: 2, darkshore: 2, lochmodan: 2, burningsteppes: 3, peaks: 3 } },
   lasher: { coats: ['lasher', 'lasher_green', 'lasher_gold'], in: { wailingcaverns: 1, maraudon: 2 } }, // (Deviate Lashers, Constrictor Vines)
@@ -303,6 +308,7 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType>, Ways> = {
   phasehound: { idle: 'Idle', run: 'Gallop', walk: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 1.0 },
   arcaneguard: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.65 },
   homunculus: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.1 },
+  dragonturtle: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.9 },
   fleshbeast: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.9 },
   lairbrute: { idle: '2H_Melee_Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
   hellwarder: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
@@ -1306,8 +1312,7 @@ export class View {
    *  and drawn in place past the seam within `SEAM.show` (so it's there, out to the haze, long before you see the edge);
    *  or the one the gryphon's bound for. */
   private lookAhead(s: State, px: number, pz: number) {
-    // (In a rift: the zone its portal leads to, where you'll step out; never the neighbours.)
-    if (s.rift?.on) { this.dropSeam(); const n = s.rift.next; if (s.rift.fill < RIFT.need) { const seed = zoneSeed(s.townSeed, n.zone); this.prepareAhead(seed, () => [riftSpot(zone(seed), n.seed).at]); } return; }
+    if (s.rift?.on) { this.dropSeam(); return; } // (a rift: nothing past it)
     const f = s.player.flight;
     if (f) {
       this.dropSeam();
@@ -1474,7 +1479,7 @@ export class View {
     if (jump || Math.hypot(this.camPos.x - px, this.camPos.z - pz) > 30) this.camPos.set(px, 0, pz);
     // (Each zone its own light throughout, blended into the next one's across a seam at a pass.)
     { const sm = this.seam, t = sm ? (() => { const n = axes(sm.exit).n, d = (px - sm.exit.at.x) * n.x + (pz - sm.exit.at.z) * n.z, u = Math.max(0, Math.min(1, (d + 45) / 90)); return u * u * (3 - 2 * u); })() : 0;
-      this.caveMode(lightOf(cur.worldSeed), sm ? lightOf(zoneSeed(cur.townSeed, sm.exit.to)) : null, t, cur.worldSeed, sm?.seed, !!cur.rift?.on); }
+      this.caveMode(lightOf(cur.worldSeed), sm ? lightOf(zoneSeed(cur.townSeed, sm.exit.to)) : null, t, cur.worldSeed, sm?.seed); }
     if (this.seam && this.ahead?.world) this.ahead.world.update(px - this.seam.off.x, pz - this.seam.off.z);
     { // (The mist in a pass or past the edge in the air: thicker and paler, its ends eased.)
       const m = this.mistAt(cur, px, pz);
@@ -2448,9 +2453,9 @@ export class View {
   private readonly sunDir = new THREE.Vector3();
   /** The light, haze, grade and sky of the zone you're in (`a`), blended by `t` into the zone next door's (`b`) across a
    *  seam at a pass, so walking over changes nothing at once. */
-  private caveMode(a: DungeonKind, b: DungeonKind | null, t: number, seedA: number, seedB?: number, nether = false) {
+  private caveMode(a: DungeonKind, b: DungeonKind | null, t: number, seedA: number, seedB?: number) {
     const dark = this.cameraMode === 'behind' && !b ? darkOf(zoneKind(seedA), View.lightOf(a, seedA)[0]) : null; // (under a roof: no sky)
-    const key = `${this.cameraMode}:${a}:${b}:${t.toFixed(2)}:${seedA}:${seedB}:${nether}`;
+    const key = `${this.cameraMode}:${a}:${b}:${t.toFixed(2)}:${seedA}:${seedB}`;
     if (key === this.lightKey) return;
     this.lightKey = key; this.under = null;
     const B = b ?? a, la = View.lightOf(a, seedA), lb = View.lightOf(B, seedB ?? seedA), mix = (i: number) => la[i] + (lb[i] - la[i]) * t;
@@ -2458,7 +2463,7 @@ export class View {
     const fog = this.scene.fog as THREE.Fog;
     // (Each sky built under its own zone's grade, then the grade, vignette, rim light and particles blended: gfx.ts.)
     if (b && seedB !== undefined) { applyLook(B); applyTone(zoneKind(seedB)); const f2 = new THREE.Color(lb[0]); this.sky2.set(zoneKind(seedB), B, f2, gradeColour(f2.clone())); }
-    applyLook(a); applyTone(zoneKind(seedA)); { const f1 = new THREE.Color(la[0]); const h1 = gradeColour(f1.clone()), v = new THREE.Color(NETHER.fog); this.sky.set(zoneKind(seedA), a, nether ? f1.lerp(v, NETHER.mix) : f1, nether ? h1.lerp(v, NETHER.mix) : h1, nether ? v : null); } // (a rift's: as violet as its haze)
+    applyLook(a); applyTone(zoneKind(seedA)); { const f1 = new THREE.Color(la[0]); this.sky.set(zoneKind(seedA), a, f1, gradeColour(f1.clone())); }
     if (b && seedB !== undefined) { applyLook(a, B, t); applyTone(zoneKind(seedA), zoneKind(seedB), t); }
     this.sky.fade(1, b ? 1 - t : 1); this.sky2.group.visible = !!b && t > 0.001; this.sky2.fade(t, t);
     this.ambient.setKind(t < 0.5 ? a : B);
@@ -2467,11 +2472,6 @@ export class View {
     if (dark) { fog.color.copy(dark); gradeColour((this.scene.background as THREE.Color).copy(dark)); fog.near = DARK.near; fog.far = DARK.far; }
     this.haze.near = fog.near; this.haze.far = fog.far; this.haze.colour.copy(fog.color); this.mist = -1; // (the mist's put back on it below)
     this.hemi.intensity = mix(3); col(4, this.hemi.color); this.sun.intensity = mix(5); col(6, this.sun.color);
-    if (nether) { // (in a rift: the zone under a violet sky)
-      applyNether(zoneKind(seedA)); const v = new THREE.Color(NETHER.fog);
-      fog.color.lerp(v, NETHER.mix); (this.scene.background as THREE.Color).lerp(v, NETHER.mix); this.haze.colour.copy(fog.color);
-      this.sun.color.lerp(v.setHex(NETHER.sun), NETHER.sunMix); this.hemi.color.lerp(v, NETHER.sunMix);
-    }
     if (this.lantern) this.lantern.visible = false;
   }
 

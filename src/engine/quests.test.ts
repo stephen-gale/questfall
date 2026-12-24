@@ -110,19 +110,19 @@ describe('a run', () => {
 
   it("Questfall: a mob's grey goes straight into the bag, a green or better lies on the ground in its light, quest items count at the kill", () => {
     const s = sure(arena(['goblin', 0, -1.2]));
-    s.enemies[0].rare = 'Gorefang'; // (a rare: always a blue and a grey)
+    s.enemies[0].rare = 'Gorefang'; // (a rare: always a blue or better, and a grey)
     take(s, 'ears'); s.givers[0].have = 0;
     let r = kill(s);
     const picked = r.events.filter(e => e.type === 'pickup').map(e => e.type === 'pickup' ? e.item.rarity : '');
     expect(picked).toContain('poor');
-    expect(r.events.some(e => e.type === 'drop' && e.item.rarity === 'blue')).toBe(true); // (on the ground, its light seen; walked over, it's picked up)
+    expect(r.events.some(e => e.type === 'drop' && (e.item.rarity === 'blue' || e.item.rarity === 'epic'))).toBe(true); // (on the ground, its light seen; walked over, it's picked up)
     expect(r.events.some(e => e.type === 'bodyDrop')).toBe(false);
     expect(r.s.enemies.flatMap(e => e.items ?? [])).toHaveLength(0);
     expect(r.s.enemies.some(e => e.loot?.length || e.coin)).toBe(false);
     if (r.events.some(e => e.type === 'questItem')) expect(r.s.givers[0].have).toBe(1); // (no looting to do)
-    const blue = r.s.loot.find(l => l.item.rarity === 'blue');
+    const blue = r.s.loot.find(l => l.item.rarity === 'blue' || l.item.rarity === 'epic');
     if (blue) { r.s.player.pos = { ...blue.pos }; r = run(r.s, secs(ARPG.lie + 0.2)); }
-    expect(r.s.found.some(i => i.rarity === 'blue')).toBe(true);
+    expect(r.s.found.some(i => i.rarity === 'blue' || i.rarity === 'epic')).toBe(true);
   });
 
   it('Questfall: with the bag full, a grey lies on the ground till you leave the zone (a trip to town keeps it); a body from before gives up what it holds, wherever you are', () => {

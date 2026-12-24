@@ -98,6 +98,7 @@ ZONE_ICONS = {
     'ahnruins':         ('#e08a34', '#2a0e06', '#ffe6b0', '#7a68c0', 0.1, None),  # scarab
     'ahntemple':        ('#6a38b0', '#0c0418', '#ffd8a0', '#ff9a40', 0.2, None),  # C'Thun's eye
     'naxxramas':        ('#4cb82c', '#0e0620', '#e0ffc0', '#a884d0', 0.12, None),  # the necropolis
+    'blacktemple':      ('#3c9c34', '#081808', '#e4ffb8', '#7a3ca8', 0.12, None),  # Illidan's wings
     'serpentshrine':    ('#1c90a0', '#041c28', '#d8fff8', '#50c0b8', 0.12, None),  # Vashj's serpents
     'tempestkeep':      ('#a048c8', '#200c38', '#fff0c0', '#f0a040', 0.12, None),  # the phoenix's sun
     'hyjalsummit':      ('#4c9048', '#0c2014', '#f0ffd8', '#a08050', 0.12, None),  # the World Tree

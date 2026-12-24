@@ -55,6 +55,9 @@ export const FAR_LOOK: Partial<Record<ZoneKind, FarLook>> = {
   // The Temple of Ahn'Qiraj: brown sand under violet hive walls, orange light hanging in them.
   ahntemple: { floor: ['#2c2438', '#6e5442'], road: '#866850', light: [0x342454, 44, 100, 1.25, 0xe4e0f0, 1.35, 0xffe0c8],
     sky: { zenith: 0x140c28, cloud: 0x50286c, glow: 0xff9048, land: 0x2a1840 }, water: [0x40c0a0, 0x146858, 0x04201c, 0x50382c, 1, 0.3, 0.7], map: { open: '#86603f', shut: '#2a1e48' } },
+  // The Black Temple: slate gone green under black iron, fel light.
+  blacktemple: { floor: ['#36423c', '#58685e'], road: '#5e6c60', light: [0x3c5048, 46, 106, 1.08, 0xe8f0e4, 1.05, 0xf4f4e4],
+    sky: { zenith: 0x0c1814, cloud: 0x2c4838, glow: 0x80ff60, land: 0x16241c }, water: [0x3c9078, 0x1c5444, 0x0a241c, 0x2c4038, 1, 0.5, 0.7], map: { open: '#6c8074', shut: '#1c2a24' } },
   // Serpentshrine: blue-green plates over the pools. The Eye: violet and gold. Hyjal: the burnt slopes under the World Tree.
   serpentshrine: { floor: ['#28484c', '#4c7474'], road: '#5c8484', light: [0x1c4c58, 44, 102, 1.05, 0xe0f0f0, 1.0, 0xf0f8f0],
     sky: { zenith: 0x06181c, cloud: 0x1c4850, glow: 0x50d8e0, land: 0x0c2428 }, water: [0x2c8c98, 0x144c60, 0x0a2c38, 0x2c5054, 1, 0.5, 0.8], map: { open: '#649090', shut: '#183034' } },
