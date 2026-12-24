@@ -174,7 +174,13 @@ const GROWN = /^(un_(oak|birch|pine|dead|willow)|mw_(oak|pine|willow)|hw_(dead_[
  *  knee or shin, flowers about his ankle, a fern to his waist (Steve 2026-12-19: "the grass looks quite tall compared to
  *  our character"). The ground cover is sized the same way (ui/cover.ts SIZE). */
 const LOW_FIT: [RegExp, number][] = [[/(^|_)(grass|flower)(_|$)/, 0.55], [/^lm_fern_low$/, 0.65], [/^sw_mush_[34]$/, 0.6], [/^sw_reed_[23]$/, 0.7]];
-const fitLow = (props: Prop[]): Prop[] => props.map(q => { const f = LOW_FIT.find(([re]) => re.test(q.kind)); return f ? { ...q, scale: q.scale * f[1] } : q; });
+/** The forest pack's loose stones are cubes: the hexagon pack's flat ones stand in for them, as big. (`_pebble`s are the same, in a
+ *  zone's own stone: ui/world.ts.) */
+const CUBES: Record<string, [string, number]> = { f_rock_2_b: ['rock_e', 1.5], f_rock_2_d: ['rock_d', 5] };
+const fitLow = (props: Prop[]): Prop[] => props.map(q0 => {
+  const c = CUBES[q0.kind], q = c ? { ...q0, kind: c[0], scale: q0.scale * c[1] } : q0.kind.endsWith('_pebble') ? { ...q0, scale: q0.scale * 1.5 } : q0;
+   const f = LOW_FIT.find(([re]) => re.test(q.kind)); return f ? { ...q, scale: q.scale * f[1] } : q;
+});
 function grow(dg: Cave | undefined, cx: number, cz: number, props: Prop[]): Prop[] {
   const g = dg && TREE_GROW[dg.kind];
   if (!g) return props;
@@ -722,6 +728,17 @@ const pick = <T,>(r: number, list: T[]) => list[Math.min(list.length - 1, Math.f
 
 const propCache = new Map<string, Prop[]>();
 
+/** Trees taken out from round a landmark and from between it and the camera (which looks from the south; further for the great
+ *  woods' tall trees), so no canopy hides it. Only where you can walk: a wall's trees stay. */
+const unhide = (z: Zone, cx: number, cz: number, l: Prop[]) => {
+  const dg = z.dungeons[0], k = `${cx},${cz}`;
+  if (!z.marks?.length || !dg || dg.dungeon || (!dg.open.has(k) && !dg.woods?.has(k))) return l;
+  return l.filter(p => { const tall = p.kind.startsWith('tall_'); return !(tall || TREE_KIND.test(p.kind)) || !z.marks!.some(m => Math.abs(p.x - m.x) < m.r + (tall ? 5 : 3) && p.z > m.z - m.r - 1 && p.z < m.z + m.r + (tall ? 20 : 10)); });
+};
+/** A landmark's piece in its zone's own colours: bare crags in its stone, the marshes' mangroves dulled. */
+const markLook = (z: Zone, p: Prop): Prop => p.kind === 'lm_crag_b' ? { ...p, kind: `lm_crag_b~${z.kind === 'crater' ? 'ungoro' : 'hinter'}` }
+  : p.kind === 'lm_mangrove' && HOME_SCENERY[z.kind] ? { ...p, kind: 'lm_mangrove~mire' } : p;
+
 /** The scenery in one cell: trees thicken with distance from open ground, rocks and bushes scatter, camps get tents
  *  and crates, the ruins get walls and pillars, and mountains ring the edge of the zone. */
 export function cellProps(seed: number, cx: number, cz: number): Prop[] {
@@ -740,7 +757,7 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   if (own && dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) { const c = [...dungeonProps(z, z.dungeons[0], own, cx, cz, rnd, !!z.siteClear?.has(`${cx},${cz}`)), ...(z.siteCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c; }
   if (dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) {
     const k = `${cx},${cz}`, mark = z.siteClear?.has(k) && dungeonAt(z, { x: x0 + 2, z: z0 + 2 })!.open.has(k); // (a landmark's ground: its pieces only)
-    const c = [...(mark ? paved(z, cx, cz) : grow(dungeonAt(z, { x: x0 + 2, z: z0 + 2 }), cx, cz, fitLow(caveProps(z, cx, cz, rnd)))), ...(z.siteCells.get(k) ?? [])]; propCache.set(key, c); return c;
+    const c = [...(mark ? paved(z, cx, cz) : unhide(z, cx, cz, grow(dungeonAt(z, { x: x0 + 2, z: z0 + 2 }), cx, cz, fitLow(caveProps(z, cx, cz, rnd))))), ...(z.siteCells.get(k) ?? []).map(p => markLook(z, p))]; propCache.set(key, c); return c;
   }
   if (z.kind !== 'town') { const c = rimProps(z, mid, rnd); propCache.set(key, c); return c; }
   // The city: the forest round its walls.

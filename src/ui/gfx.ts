@@ -137,6 +137,7 @@ const TONES: Partial<Record<ZoneKind, Tone>> = {
   blastedlands: { gain: [1.08, 0.92, 0.88] },
   durotar: { gain: [1.03, 0.98, 0.92] },
   thousandneedles: { gain: [1.04, 1.04, 1.0], sat: 0.85 },
+  felwood: { gain: [1.12, 0.94, 0.98] },
   desolace: { ground: [0.92, 0.95, 0.98], gain: [0.96, 0.98, 1.02], sat: 0.5 },
   searinggorge: { night: 0.4, gain: [0.98, 0.95, 0.95], sat: 0.8 },
   wetlands: { bright: 1.1, gain: [1.02, 1.08, 0.95], sat: 1.12 },

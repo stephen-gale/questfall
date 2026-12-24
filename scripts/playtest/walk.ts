@@ -18,7 +18,7 @@ ZN.forEach((k, i) => {
       left.sort((a, b) => D(a, p) - D(b, p)); const g = left.shift()!, near = g.r ?? 2, from = { ...p };
       if (D(p, g) <= near) continue;
       const r = route(z, p, [g]), f = (v: any) => `${v.x.toFixed(1)},${v.z.toFixed(1)}`; if (!r) { row.bad.push(`no way to ${g.n} at ${f(g)} from ${f(p)}${standable(z, g) ? '' : ' (not on open ground)'}`); continue; }
-      walked += r.d; const lim = (r.d * 1.4 + 40) / step; let last = { ...p }, caught = '', to: any = null;
+      walked += r.d; const lim = (Math.max(r.d, wayRound(z, seed, p, [g])?.d ?? 0) * 1.4 + 40) / step; /* (the way round the edge's mountains, not the straight one) */ let last = { ...p }, caught = '', to: any = null;
       for (let n = 0; n < lim && D(p, g) > near; n++) {
         if (n % 6 === 0) { const w = wayRound(z, seed, p, [g]); to = w ? detour(z, p, along(p, w.way, 12)) : g; }
         const l = D(to, p) || 1, m = Math.min(step, l); p = { x: p.x + (to.x - p.x) / l * m, z: p.z + (to.z - p.z) / l * m }; collide(seed, p, PLAYER.radius);

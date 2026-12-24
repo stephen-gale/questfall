@@ -104,9 +104,15 @@ project's files, `scenery-review/`), and those that strayed have their own row n
 | Azshara | orange grass under red, orange and gold conifers, bare black trees, grey-brown rock | orange grass above a cold sea |
 | Winterspring | tall snowy pines with violet in their shadows | its look's |
 
-Fair as they were, so left alone: the Barrens, Stranglethorn, Ashenvale, Feralas, Felwood, Un'Goro and Desolace's dressing.
+Seven kept their scenery, since the looks they lend others were made for them and they already fit their pictures: the Barrens,
+Stranglethorn, Ashenvale, Feralas, Felwood, Un'Goro and Desolace (kept in Classic's grey; most of the wiki's pictures are of the
+Cataclysm's green one). Three of them have ground of their own now: Ashenvale's blue-green, Felwood's brown, Un'Goro's deep green.
+Outland's seven zones and Northrend's ten were set beside their pictures the same way (the wiki's Shadowmoon Valley is mostly Draenor's:
+ours is Outland's): only Sholazar (too lime) and the ferns of Grizzly Hills and Howling Fjord (too yellow) strayed. The forest
+pack's cube-shaped stones are gone from every zone (`CUBES` in world.ts).
 
 **Landmarks** that weren't what stands there in WoW were changed for what is (56, in `scripts/wow-maps/marks.txt`): centaur
 villages in Desolace, thorn dens for the Barrens' quilboar, harpy roosts, ogre camps, the Arathi circles, silithid hives, troll ruins in
-the Hinterlands, bandit camps in Alterac, the digs in the Badlands. Three places with nothing of ours like them have no set piece
+the Hinterlands, bandit camps in Alterac, the digs in the Badlands. The Overlook Cliffs and Ironstone Plateau are bare crags in their zone's
+stone (`crag`). No tree stands over a landmark or between it and the camera (`unhide` in world.ts). Three places with nothing of ours like them have no set piece
 (the Cleft, Thistleshrub Valley, Irontree Woods).
