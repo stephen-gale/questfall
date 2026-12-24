@@ -31,6 +31,9 @@ export const TIER_COVERS: Record<ClassId, Record<string, string>> = {
 /** The same for the helms bosses leave that are models of their own (src/engine/bossArmour.ts, scripts/blender/iconic.py), by
  *  their ids. Their files are <material>_<id>[_<race>], one piece each. */
 export const OWN_COVERS: Record<string, string> = {
+  raging_berserkers_helm: 'he', horned_viking_helmet: 'he', golem_skull_helm: 'he', helm_of_endless_rage: 'hen', thundering_greathelm: 'e', faceplate_of_the_impenetrable: 'hen',
+  crown_of_anasterrian: 'hen', broken_ram_skull_helm: 'hen', landsoules_horned_greathelm: 'hen', big_bad_wolfs_head: 'hen', maulgarrs_warhelm: 'he', steelspine_faceguard: 'hn',
+  blue_aspect_helm: 'e', cowl_of_defiance: 'hen', malefic_mask_of_the_shadows: 'hen', geistlordes_punishment_sack: 'hen', uni_mind_headdress: 'he',
 };
 
 /** How bright their gems, eyes and orbs burn (over the light on them): short of white, so each keeps its colour. */
