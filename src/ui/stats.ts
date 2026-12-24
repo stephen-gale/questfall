@@ -221,9 +221,3 @@ export function trackDeath() {
   for (const st of both()) st.deaths++;
   dirty = true; saveStats();
 }
-
-/** "1 h 23 m", "12 m 05 s", "45 s". */
-export function formatTime(sec: number) {
-  const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = Math.floor(sec % 60);
-  return h ? `${h} h ${m} m` : m ? `${m} m ${String(s).padStart(2, '0')} s` : `${s} s`;
-}

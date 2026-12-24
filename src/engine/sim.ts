@@ -30,7 +30,7 @@ import { placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
 import { BOSS_EASE } from './bossEase';
 import { riftBlow, riftHealth, riftLootTier, riftSpot, riftWorth, bossRoom, stepOf, stepOpen } from './rifts';
-import { watchFacing, CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, zoneTiers, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type WildKind, type ZoneKind, type CampDef, type Zone } from './world';
+import { watchFacing, campMates, CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, zoneTiers, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type WildKind, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city. */
 export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
@@ -300,7 +300,7 @@ export function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)
   if (hit) return hit;
   const mobs = zoneMobs(seed), areas = zoneAreas(seed), look = lookOf(k), marks = k === 'town' ? [] : MAPS[k].marks;
   // (A quest's `zones` are looks: Westfall's and Redridge's things are Elwynn's.)
-  const has = (q: QuestDef) => (q.zones as string[]).includes(look);
+  const has = (q: QuestDef) => ((q.zones as string[]).includes(look) || (q.zones as string[]).includes(k)) && !(q.not as string[] | undefined)?.includes(k);
   const out = QUESTS.filter(q => q.off ? false : q.kind === 'boss' ? (q.in ? q.in === k : q.ground === look && !guardianIn(k)) // (a zone's own guardian in place of its look's boss)
     : q.kind === 'wanted' ? has(q) && marks.some(m => m[1] === q.outlaw!.mark)
     : killQuest(q) ? areas.some(a => a.filter(e => q.from.includes(e)).length >= q.need / q.chance)
@@ -532,7 +532,8 @@ export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?:
   // ... feels like you're re doing the same quest"): not on the mobs of the giver's quest before (or, after an errand,
   // the one before that), while anything else is left; and, where there's still a choice, not on the mobs another
   // giver has on offer or under way, so the board doesn't hand out the same mobs twice at once.
-  const mobsOf = (l: (QuestDef | undefined)[]) => new Set(l.flatMap(q => q?.from ?? []));
+  // (Mobs that share a camp count as the same: skeleton mages after skeletons is the same graveyard again.)
+  const mobsOf = (l: (QuestDef | undefined)[]) => new Set(l.flatMap(q => campMates(q?.from ?? [])));
   const prior = mobsOf([chain.prev, chain.prev?.kind === 'deliver' ? chain.before : undefined]);
   const busy = mobsOf(s.givers.filter(g => g.status !== 'turned' && g.where === k).map(g => QUESTS.find(q => q.id === g.quest)));
   for (const fl of [prior, busy]) { const other = left.filter(q => !q.from.some(e => fl.has(e))); if (other.length && (easy(other) || !easy(left))) left = other; } // (never at the cost of quests at your level)
