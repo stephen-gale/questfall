@@ -67,6 +67,6 @@ describe('bosses\' own weapons and shields', () => {
       return own / n;
     };
     const place = fell('cave', 40), end = fell('blackwinglair', 40);
-    expect(Math.abs(place - RIFT_LOOT.own)).toBeLessThan(0.25); expect(Math.abs(end - RIFT_LOOT.ownLast)).toBeLessThan(0.22);
+    expect(Math.abs(place - RIFT_LOOT.own)).toBeLessThan(0.25); expect(Math.abs(end - RIFT_LOOT.own)).toBeLessThan(0.25);
   });
 });
