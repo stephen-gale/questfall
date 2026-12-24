@@ -6,15 +6,16 @@ import { asset } from './asset';
 import { loadGltf, type Figure } from './models';
 import { figureHeights, paintFigure } from './paint';
 import { buildOf, skin } from './physique';
-import type { ClassId, GearSlot, SetTier } from '../engine/loot';
+import { ARMOUR_SLOTS, type ClassId, type GearSlot, type SetTier } from '../engine/loot';
 
 /** What each tier's files are called after the class (SETS in loot.ts: by tier). */
 const FILE: Partial<Record<SetTier, string>> = { 3: '2', 4: '25', 5: '3', 6: '4', 7: '5', 8: '6', 9: '7', 10: '8', 11: '9', 12: '10' };
-/** The classes whose Tier 0 and 0.5 have helms and shoulders here too, in place of the heroes' own (scripts/blender/tier0.py). */
-const FIRST: Partial<Record<ClassId, readonly GearSlot[]>> = { druid: ['head', 'shoulders'], priest: ['head', 'shoulders'] };
+/** The classes whose Tier 0 and 0.5 have helms and shoulders here too, in place of the heroes' own (scripts/blender/tier0.py); the Dread
+ *  Knight's sets are all here, his Tier 1 too (dread.py). */
+const FIRST: Partial<Record<ClassId, readonly GearSlot[]>> = { druid: ['head', 'shoulders'], priest: ['head', 'shoulders'], dreadknight: ARMOUR_SLOTS };
 /** The file a piece of a class's set is in, if it has one: `tier` undefined for gear that shares the class's Tier 0 look. */
 export const tierFile = (cls: ClassId, slot: GearSlot, tier: SetTier | undefined): string | undefined =>
-  (tier ?? 0) > 1 ? FILE[tier!] : FIRST[cls]?.includes(slot) ? (tier ? '05' : '0') : undefined;
+  cls === 'dreadknight' && tier === 2 ? '1' : (tier ?? 0) > 1 ? FILE[tier!] : FIRST[cls]?.includes(slot) ? (tier ? '05' : '0') : undefined;
 /** What each one's helm covers, as COVERS in gearLook.ts: `h` a race's beard and hair, `e` its ears, `n` its nose. */
 export const TIER_COVERS: Record<ClassId, Record<string, string>> = {
   knight: { 2: 'hen', 25: 'en', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'hen', 7: 'hen', 8: 'he', 9: 'hen', 10: 'hen' },
@@ -26,7 +27,7 @@ export const TIER_COVERS: Record<ClassId, Record<string, string>> = {
   priest: { 5: 'hen', 6: 'he', 8: 'hen', 9: 'hen', 10: 'he' },
   warlock: { 2: 'hen', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'hen', 7: 'hen', 8: 'hen', 9: 'hen', 10: 'hen' },
   shaman: { 2: 'e', 25: 'he', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'hen', 7: 'hen', 8: 'he', 9: 'hen', 10: 'hen' },
-  dreadknight: {},
+  dreadknight: { '0': 'h', '05': 'hen', 1: 'hen', 2: 'hen', 25: 'hen', 3: 'hen', 4: 'hen', 5: 'hen', 6: 'h', 7: 'hen', 8: 'hen', 9: 'he', 10: 'hen' },
 };
 
 /** The same for the helms bosses leave that are models of their own (src/engine/bossArmour.ts, scripts/blender/iconic.py), by
@@ -53,7 +54,7 @@ function fetchSet(set: string, race?: string): Promise<void> {
       const mat = m.material as THREE.MeshStandardMaterial;
       mat.map = map; if (/_glow$/.test(mat.name)) mat.emissiveIntensity = GLOW;
     });
-    figureHeights(g.scene); skin(g.scene, buildOf(race, !/^(knight|paladin|plate_)/.test(set))); // (cut for KayKit's figure: drawn to its wearer's)
+    figureHeights(g.scene); skin(g.scene, buildOf(race, !/^(knight|paladin|dreadknight|plate_)/.test(set))); // (cut for KayKit's figure: drawn to its wearer's)
     sets.set(key, g.scene);
   });
   p.catch(() => { asked.delete(key); atlases.delete(set); }); // (offline or a bad fetch: asked for again the next time it's put on)

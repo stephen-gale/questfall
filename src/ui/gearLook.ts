@@ -269,7 +269,7 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   if (helm) helm.visible = !!worn.head && set.head === undefined;
   wearFace(f, 'plate', set.head, set.head === undefined && !!worn.head); // (his own helmet is a closed one)
   if (!raceSkin(f).race) blackHair(f.body.getObjectByName('Knight_Head') as THREE.Mesh | undefined); // (a race's hair is painted its own colour)
-  if (cape) cape.visible = !!worn.chest && set.chest !== 0 && set.chest !== 7 && set.chest !== 8; // (the Tier 1 chests have capes of their own)
+  if (cape) cape.visible = !!worn.chest && set.chest !== 0 && set.chest !== 7 && set.chest !== 8 && !(set.chest === 5 && classOf(f, worn) === 'dreadknight'); // (the Tier 1 chests have capes of their own, and all the Dread Knight's)
   // His own pieces mark where things go (three.js loads 'handslot.r' as 'handslotr'); the off-hand and two-handed
   // swords are only markers.
   const sword = f.body.getObjectByName('1H_Sword'), shield = f.body.getObjectByName('Round_Shield');
@@ -290,7 +290,7 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
  *  each class wears its own Tier 0 look (`own`), its Tier 0.5 set the same repainted (coatOf), as WoW's Tier 0.5, and its Tier 1 set its own look (`epic`). A class with none
  *  listed shows the bracket's shared set. */
 export const CLASS_SETS: Record<'plate' | 'leather' | 'cloth', Partial<Record<ClassId, { own: number; epic: number }>>> = {
-  plate: { knight: { own: 5, epic: 7 }, paladin: { own: 6, epic: 8 } },
+  plate: { knight: { own: 5, epic: 7 }, paladin: { own: 6, epic: 8 }, dreadknight: { own: 5, epic: 7 } }, // (the Dread Knight's: only till his own have been fetched, tierSets.ts)
   leather: { rogue: { own: 5, epic: 8 }, archer: { own: 6, epic: 9 }, druid: { own: 7, epic: 10 } },
   cloth: { mage: { own: 5, epic: 9 }, priest: { own: 6, epic: 10 }, warlock: { own: 7, epic: 11 }, shaman: { own: 8, epic: 12 } }, // (the Shaman's mail: drawn on the cloth body)
 };
@@ -335,7 +335,7 @@ function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Re
     if (!o) continue;
     o.visible = set[slot] === n && (want[slot] === undefined || waiting.has(slot));
     if (!o.visible) continue;
-    const skin = SKINS[armOf(worn[slot]!)?.skin ?? ''], first = setTier(worn[slot]) === 1 ? classSet(worn[slot]) : undefined;
+    const skin = SKINS[armOf(worn[slot]!)?.skin ?? ''], first = setTier(worn[slot]) === 1 && cls !== 'dreadknight' ? classSet(worn[slot]) : undefined;
     coat(f, o, skin ? (map, piece) => repainted(armOf(worn[slot]!)!.skin!, map, piece, skin[1]) : first && (map => coatOf(first, map)));
   }
 }
