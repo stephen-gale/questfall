@@ -968,6 +968,8 @@ def worn_bow(w):  # the Worn Shortbow: a bent brown stave, brass at the grip, a 
 # ── The old world's bosses' own (weapons_bosses.py) ───────────────────────────────────────────────────────────────────
 import weapons_bosses
 weapons_bosses.use(limb=limb, bow=bow, grip=grip, xbow=xbow, face=face, heater=heater, lay=lay); B.update(weapons_bosses.B)
+import weapons_far # (Outland's and Northrend's)
+weapons_far.use(limb=limb, bow=bow, grip=grip, xbow=xbow, face=face, heater=heater, lay=lay); B.update(weapons_far.B)
 
 # ── Build ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 os.makedirs(OUT, exist_ok=True)

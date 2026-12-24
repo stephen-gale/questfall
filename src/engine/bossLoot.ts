@@ -1,15 +1,15 @@
-// The old world's bosses' own weapons and shields (Steve 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses
+// Bosses' own weapons and shields (Steve 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses
 // classic loot"): WoW's best known from each, under its name (a letter changed where it's a person's), each its own model
-// (scripts/blender/weapons.py and weapons_bosses.py, from WoW's pictures). In a dungeon where only the last boss stands he
-// leaves what the others there do in WoW. How often: RIFT_LOOT.own; how good: `bossItem`.
+// (scripts/blender/weapons.py, weapons_bosses.py and weapons_far.py, from WoW's pictures). In a dungeon where only the last boss stands he
+// leaves what the others there do in WoW. The old world's are here, Outland's and Northrend's in bossLootFar.ts. How often: RIFT_LOOT.own; how good: `bossItem`.
+import { FAR_ROWS, type ArmRow } from './bossLootFar';
 import type { GuardianId } from './guardians';
 import { CLASS_GEAR, EPIC, LOOT, PRIMARY, armourFor, ratingFor, type ClassId, type Item, type ItemKind, type WeaponType } from './loot';
 import type { Step } from './rifts';
 
 export interface BossArm { look: string; name: string; kind: ItemKind; weapon?: WeaponType; from: readonly string[] }
-type Row = readonly [look: string, name: string, kind: string, from: string];
 /** Its model (gw_<look>) and picture (w_<look>), its name, what it is, and who leaves it. */
-const ROWS: readonly Row[] = [
+const ROWS: readonly ArmRow[] = [
   // Ragefire Cavern
   ['cursed_felblade', 'Cursed Felblade', 'one sword', 'taragamon'],
   // The Wailing Caves
@@ -257,7 +257,7 @@ const ROWS: readonly Row[] = [
   ['doomfinger', 'Doomfinger', 'ranged wand', 'kelthuzadd'],
   ['hungering_cold', 'The Hungering Cold', 'one sword', 'kelthuzadd'],
 ];
-export const BOSS_ARMS: readonly BossArm[] = ROWS.map(([look, name, what, from]) => {
+export const BOSS_ARMS: readonly BossArm[] = [...ROWS, ...FAR_ROWS].map(([look, name, what, from]) => {
   const [kind, weapon] = what.split(' ');
   return { look, name, kind: kind as ItemKind, ...(weapon ? { weapon: weapon as WeaponType } : {}), from: from.split(' ') };
 });
