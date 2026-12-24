@@ -276,7 +276,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Panther Pelts | collect | 8 panther pelts | the jungle's Duskclaw Panthers | 60% | 260 |
   | Grizzly Pelts | collect | 6 grizzly pelts | the snowfields' Highland Grizzlies | 60% | 260 |
   | Grub Ichor | collect | 8 vials of grub ichor | the Plaguelands' Charnel Grubs and Devourers | 60% | 260 |
-  | Blighted Pelts | collect | 6 blighted pelts | the Plaguelands' Blightfur Grizzlies | 60% | 260 |
+  | Blighted Pelts | collect | 6 blighted pelts | the Plaguelands' and Fellwood's Blightfur Grizzlies | 60% | 260 |
   | Plaguehound Fangs | collect | 8 plaguehound fangs | the Plaguelands' Runescar Plaguehounds | 55% | 260 |
   | Rotten Tusks | collect | 8 rotten tusks | the Plaguelands' Blightback Swine | 55% | 260 |
   | Yeti Furs | collect | 6 yeti furs | the snowfields' yetis | 60% | 260 |
@@ -530,7 +530,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Panther Hunt | slay | slay 10 panthers | the jungle's Duskclaw Panthers | every kill | 200 |
   | Bear Country | slay | slay 8 bears | the snowfields' Highland Grizzlies | every kill | 200 |
   | Crush the Brood | slay | slay 10 charnel grubs | the Plaguelands' Charnel Grubs and Devourers | every kill | 200 |
-  | Cull the Blighted | slay | slay 10 blighted beasts | the Plaguelands' Blightfur Grizzlies, Blightback Swine and Runescar Plaguehounds | every kill | 200 |
+  | Cull the Blighted | slay | slay 10 blighted beasts | the Plaguelands' and Fellwood's Blightfur Grizzlies, Blightback Swine and Runescar Plaguehounds | every kill | 200 |
   | Yeti Hunt | slay | slay 6 yetis | the snowfields' yetis | every kill | 200 |
   | Gnomes Gone Bad | slay | slay 12 leper gnomes | the snowfields' leper gnomes | every kill | 200 |
   | Repel Boarders | slay | slay 15 pirates | the pirate cove's crews (the Redwake buccaneers and magi; corsairs, finbacks, reef brutes) | every kill | 200 |
@@ -1030,6 +1030,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   before) behind a camp at least 40 m from the flight point, on ground with room for it (shallows allowed only for the
   sunken temple), clear of the lair, the other camps and each other. A camp of the landmark's own people is
   chosen if one has room, any other if not; the camp keeps its mobs. The landmark faces its camp and the flight point;
+  one with `front` in `MARK` (the Abbey) keeps its front to the camera instead, turned at most 20° toward its camp;
   its ground is kept clear of the zone's own scattered scenery; big pieces collide through invisible `_block` circles.
   - **Dragon peaks:** a dragon's skeleton (13 m; drakes, drakonids or whelps), with obsidian spires and basalt round it;
     the Embervein forge (8 m; ironguard and firebinders): hearth, chimney, anvil, trough, bellows, slag.
@@ -1548,7 +1549,7 @@ quests of up to 30 kills (`ARPG` in `tuning.ts`):
   none left). The **Paladin** takes 38% less, and his auto attacks hit twice as hard. The **Rogue** has 27% more chance to dodge,
   gets 7% of full health back with every blow dodged, and takes half of whatever a blow does past 11% of it.
   The **Druid** has 20% more health in Bear Form, and in Cat Form gets 3.5% of full health back with every crit.
-- **Pack leaders** (Steve 2026-12-23, `LEADER`): from level 8, three in ten whole packs of three or more come with a tougher one: ×2.6
+- **Pack leaders** (Steve 2026-12-23, `LEADER`), in dungeons and raids only (Steve 2026-12-24): from level 8, three in ten whole packs of three or more come with a tougher one: ×2.6
   health, ×2 XP, a little bigger, its frame an elite's. About every 9 s it winds up a **Crushing Blow** for 2.2 s, its cast bar up and a red
   ring filling round it (3.4 m), for three times its blow. Stun or interrupt it, step out, or take it on a shield. The rest of the pack
   hit as they did.
@@ -2979,7 +2980,7 @@ each dungeon and raid also following wow sequencing"). There are no Nether Rifts
 comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"). No quests in them. The road: `ORDER` and `ROAD` in
 `src/engine/rifts.ts` (the code still says rift); how it runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.ts`; the portal home: `src/ui/portal.ts`.
 
-- **The Meeting Stone** stands by the quest board in Kingsreach, blue, not WoW's red (Steve: "Red looks nefarious"). The arrows step along the road a dungeon at a time, its name over the tier it leaves, opened on the last you ran (at first, the furthest you've reached); beaten ones are ticked. **All dungeons** lists the road, to jump to one. **Lore** tells of the place and its bosses (below, The Lore Library); the arrows still step along the road there.
+- **The Meeting Stone** stands alone in the middle of Kingsreach's square, where the streets meet, on a round of brick with four waystones (`MEETING` in `town.ts`; the market is just off the square, by the landing), blue, not WoW's red (Steve: "Red looks nefarious"). The arrows step along the road a dungeon at a time, its name over the tier it leaves, opened on the last you ran (at first, the furthest you've reached); beaten ones are ticked. **All dungeons** lists the road, to jump to one. **Lore** tells of the place and its bosses (below, The Lore Library); the arrows still step along the road there.
   It **glows** when something has opened since you last looked (`stepsOpen`; "Meeting stones should glow when a new dungeon becomes available").
 - **A step opens** at its level, once the one before it has been beaten. A character from before the road keeps what was open to it: by its level every one of the old world's dungeons, and the places as hard as its best rift (`roadReached`). Settings → Gameplay → Dungeons opens them all, for trying them.
 
@@ -3013,7 +3014,7 @@ comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"
 - **Falling:** you run back from the way in; the bar is kept, the boss is whole again.
 
 ## The Lore Library
-Pause menu → **Lore Library** (Steve, 2026-12-24: "I want a Lore Library where it has info about each zone, dungeon, boss. Accessible from the pause menu"): every zone, dungeon and raid by region, in the order you come to them, each with its story and those of its bosses, with their pictures. Each opens as you unlock it ("Open as you unlock them, not beat"; `loreOpen`): a zone's once you've been there, a dungeon's or raid's, all its bosses included, once it's open at the Meeting Stone; the rest are listed with a lock and what opens them. The Meeting Stone's **Lore** button shows the same for the dungeon picked, once it's open.
+Pause menu → **Lore Library** (Steve, 2026-12-24: "I want a Lore Library where it has info about each zone, dungeon, boss. Accessible from the pause menu"): every zone, dungeon and raid by region, in the order you come to them, each with its story and those of its bosses, with their pictures. Each opens as you unlock it ("Open as you unlock them, not beat"; `loreOpen`): a zone's once you've been there, a dungeon's or raid's, all its bosses included, once it's open at the Meeting Stone; the rest are listed with a lock and what opens them. Back is at the top of every page as well as the foot, held there with the title. The Meeting Stone's **Lore** button shows the same for the dungeon picked, once it's open.
 The words are our own, on WoW's story: `src/ui/lore/places.ts` and `bosses.ts`. Names in them are written `{id}`, a zone's, a boss's or one of `PEOPLE`'s (`index.ts`), so they keep to the game's. A new zone or boss needs its words there (the types ask for them) and a boss his picture: `python3 -I scripts/companion_icons.py bosses <id>` into `public/bosses/`.
 
 ## Achievements
@@ -3200,20 +3201,20 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Mosscrest Gorilla | 240 | 15 | 0.85 s | 4 | The jungle's gorillas, in troops of two or three: a blue-black ape with a colossal hump of shoulders, the small head sunk low before it under a tall crest of fur, a bare grey face of heavy brow, broad flat nose and an underbite of two great tusks; huge long arms shaggy at the forearms, pale knuckled hands; a big swinging punch. Hitting it interrupts it |
 | Mosscrest Silverback | 400 | 24 | 1.2 s | 6 | The gorillas' elders, leading the later troops: bigger, charcoal with a silver saddle over the hump and back, a white crest, beard and sideburns; brings both fists down in a slow crushing smash and finishes it whatever you do (poise) |
 | Highland Grizzly | 260 | 16 | 0.85 s | 5 | The snowfields' bears, in pairs and threes: a great brown grizzly, hump-shouldered, snarling, quick for its bulk; a lunging bite. Hitting it interrupts it |
-| Blightfur Grizzly | 280 | 16 | 0.85 s | 5 | The Plaguelands' diseased bears, in pairs and threes: the grizzly in a sickly mauve-grey coat, crusted with blistered sores and raked down the flanks to the ribs, a little tougher; a lunging bite. Hitting it interrupts it |
+| Blightfur Grizzly | 280 | 16 | 0.85 s | 5 | The Plaguelands' diseased bears and Fellwood's Angerclaws, in pairs and threes: the grizzly in a sickly mauve-grey coat, crusted with blistered sores and raked down the flanks to the ribs, a little tougher; a lunging bite. Hitting it interrupts it |
 | Rimehorn Yeti | 380 | 22 | 1.25 s | 5 | The snowfields' heavy, in twos and threes: a hulking white-furred ape with a bare blue face, chest and hands, a white beard, long ridged horns swept out sideways; a slow two-fisted smash. Can't be interrupted |
 | Orc Grunt | 170 | 13 | 0.95 s | 3 | The forest's: hulking grey orcs, barefoot, in a harness of red straps, a great war axe, in warbands with the wolves they keep (the farmstead's squatters later on); an overhead chop (1.6 m). Hitting it interrupts it |
 | Orc Doomcaller | 125 | 15 | 1.05 s | 3 | The orcs' warlocks, one in each warband: grey, topknotted, a plaited beard, a crimson-collared plum robe, a bone-headed cane; keep about 9 m back and hurl shadow bolts. Hitting it interrupts it |
 | Leper Gnome Scrapper | 80 | 8 | 0.75 s | 2 | The snowfields': small, sickly green gnomes, all but bald, in olive cloth, a short blade and a scrap of a shield, in gangs; quick and frail, an overhead chop (1.3 m). Hitting it interrupts it |
 | Leper Gnome Sparkwright | 85 | 12 | 1 s | 3 | The leper gnomes' engineers, in the later gangs: two tufts of hair, one great yellow lens, white vest and black braces; keep about 9 m back and throw crackling sparks. Hitting it interrupts it |
 | Leper Gnome Radguard | 170 | 11 | 0.95 s | 3 | The leper gnomes' armoured ones, from the second gang on: sealed in padded red rad suits under a round diving-bell helmet with a glowing green window; tougher and slower, a short sword's diagonal slash (1.4 m). Hitting it interrupts it |
-| Gnoll Scavenger | 110 | 10 | 0.85 s | 2 | The forest's: hunched hyena-men with a crude cleaver, in packs of their own; an overhead chop (1.5 m). Hitting it interrupts it |
+| Gnoll Scavenger | 110 | 10 | 0.85 s | 2 | The forest's: hunched, spotted hyena-men in ragged olive breeches with a crude cleaver, in packs of their own; an overhead chop (1.5 m). Hitting it interrupts it |
 | Gnoll Spirithowler | 95 | 13 | 1 s | 3 | The gnolls' shamans, in the later packs: hooded and feathered, keep about 9 m back and call down bolts of lightning. Hitting it interrupts it |
-| Gnoll Mauler | 280 | 19 | 1.15 s | 5 | The gnolls' brutes, leading the later packs: bigger, in spiked iron, a two-handed maul brought down hard (2 m). Can't be interrupted |
+| Gnoll Mauler | 280 | 19 | 1.15 s | 5 | The gnolls' brutes, leading the later packs: bigger, in blue breeches and one steel shoulder, a two-handed iron maul brought down hard (2 m). Can't be interrupted |
 | Nightwood Sentinel | 150 | 12 | 0.85 s | 4 | Moonwood's night elves, in patrols and war bands: quick, silver breastplate and shoulders, violet leggings, a two-bladed glaive swept down across (1.8 m). Hitting it interrupts it |
 | Nightwood Druid | 110 | 14 | 1 s | 4 | The night elves' casters, in brown hooded robes with long green hair and a leafy staff, with the sentinels: keep about 9 m back and call down bolts of lightning. Hitting it interrupts it |
-| Moonkin Thrasher | 240 | 15 | 0.95 s | 5 | Moonwood's moonkin, in roosts: great pear-shaped owlbeasts on short legs, brown with a cream belly of scaled feathers, an owl's face, a hooked yellow beak and tall antlers; wings hung with long white-tipped feathers, raking with the talons of both hands (2.9 m to the antler tips). Hitting it interrupts it |
-| Highland Owlbeast | 360 | 20 | 1.05 s | 7 | The Hinterland' owlbeasts: the moonkin's body drawn bigger (3.4 m to the antler tips) in the Hinterlands' red and black, as Classic's Primitive and Vicious Owlbeasts: a blue-black mantle, face and antlers, flame-red arms and legs, a gold-to-orange belly, bone-white charms. A heavier, slower two-talon rake; hits barely shift it. Hitting it interrupts it |
+| Moonkin Thrasher | 240 | 15 | 0.95 s | 5 | Moonwood's moonkin, in roosts: great pear-shaped owlbeasts on short legs, tan with a dark mantle hung with skulls, a cream belly of scaled feathers, a hooked yellow beak and tall antlers; wings hung with long white-tipped feathers, raking with the talons of both hands (3.1 m to the antler tips). Hitting it interrupts it |
+| Highland Owlbeast | 360 | 20 | 1.05 s | 7 | The Hinterland' owlbeasts: the moonkin's body drawn bigger (3.6 m to the antler tips) in the Hinterlands' red and black, as Classic's Primitive and Vicious Owlbeasts: a blue-black mantle, face and antlers, flame-red arms and legs, a gold-to-orange belly, bone-white charms. A heavier, slower two-talon rake; hits barely shift it. Hitting it interrupts it |
 | Moonkin Starcaller | 150 | 15 | 1.05 s | 4 | The moonkin's oracles, blue and pale cyan with teal antlers and glowing charms, a moon orb in each hand, in the later roosts: keep about 9 m away and call down moonfire. Hitting it interrupts it |
 | Shadehorn Ravager | 150 | 12 | 0.8 s | 4 | Fellwood's Shadehorn satyrs, in covens: red, a brown pelt over the shoulders and goat legs, a beard to the breastbone, ringed horns swept back, great clawed hands, raking with both (2.8 m to the horn tips). Hitting it interrupts it |
 | Cackling Imp | 80 | 11 | 0.85 s | 3 | Small pale-grey demons with long ridged horns swept back, broad ears and a grin of little teeth, their legs wreathed in yellow fire and a flame in one hand; in Fellwood's later covens, by the satyrs' fel circle (a hellcaller with them, or a pack on their own): keep about 9 m away and throw firebolts. Hitting it interrupts it |
@@ -3228,8 +3229,8 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Ebonpact Warlock | 115 | 15 | 1.05 s | 4 | The Ebonpact's warlocks (our Shadow Council), in Fellwood, often by the Fel Circle: orc women in a brown hood, a dark bodice, blades of gold at the shoulder and a yellow and orange robe, a claw-headed wand in hand: keep about 9 m away and hurl shadow bolts. Hitting it interrupts it |
 | Ebonpact Enforcer | 150 | 12 | 0.85 s | 5 | The Ebonpact's heavies: orcs with a red topknot and a beard to the breast, great shoulders of quilted hide, rust-red breeches and black boots, swinging a mace. Hitting it interrupts it |
 | Shadehorn Nightstalker | 125 | 11 | 0.75 s | 4 | The satyrs' rogues, white in a magenta pelt, in the later covens: quick, stabbing with the claws of both hands. Hitting it interrupts it |
-| Furbolg Ravager | 230 | 15 | 1 s | 4 | Moonwood's furbolgs, in dens: hunched brown bear-folk with teal-and-orange feathers behind the ears, a claw necklace and a spiked wooden club, brought down overhead (1.9 m). Hitting it interrupts it |
-| Rotpelt Furbolg | 230 | 15 | 1 s | 4 | Fellwood's corrupted furbolgs, as Felwood's Deadwood tribe (2026-12-17): the Ravager in dark grey-brown fur with fel-green trim (`furbolg-deadwood`). |
+| Furbolg Ravager | 230 | 15 | 1 s | 4 | Moonwood's furbolgs, in dens: great shaggy brown bear-folk, the head low between the shoulders, blue feathers behind the ears, a necklace of teeth and a stone-headed club, brought down overhead (1.9 m). Hitting it interrupts it |
+| Rotpelt Furbolg | 230 | 15 | 1 s | 4 | Fellwood's corrupted furbolgs, as Felwood's Deadwood tribe (2026-12-17): the Ravager in olive fur with orange feathers (`furbolg-deadwood`). |
 | Furbolg Totemcaller | 140 | 14 | 1.05 s | 4 | The furbolgs' shamans, a crest of feathers and a totem staff with a green crystal, in the later dens: keep about 9 m away and hurl lightning. Hitting it interrupts it |
 | Stillwater Thresher | 300 | 18 | 1.05 s | 5 | The long-necked swimmers of Darkshore (teal, an orange crest), Dustwallow (olive, a rust crest) and Loch Modan (green, a violet crest), as WoW's threshers and threshadons, come up on the shore on four webbed legs: the neck draws back, jaws wide, and whips down 2.4 m in front of them. Can't be interrupted |
 | Tombshell Scarab | 140 | 11 | 0.85 s | 3 | Zul'Farrag's, Dire Mawl North's (black, red flames) and Lower Blackrock Spires' (yellow, blue) beetles, as WoW's Scarabs, Carrion Swarmers and Spire Scarabs: a high domed shell in two wing cases, six bladed legs, hooked jaws. Rears up and stamps both front legs down, 1.6 m |
@@ -3496,13 +3497,13 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Reef Brute | 390 | 22 | 1.25 s | 5 | The pirate cove's heavy: a hulking shark-man with a cleaver, leading the later crews. Can't be interrupted |
 | Drowned Sailor | 120 | 9 | 0.9 s | 2 | The pirate cove's: skeletons with daggers. Hitting it interrupts it |
 | Headless Gunner | 110 | 14 | 1 s | 3 | The pirate cove's: a headless skeleton that keeps about 9 m away and lobs lit bombs |
-| Blackmane Hornbreaker | 300 | 20 | 1.15 s | 4 | The red canyons': hulking, hunched bull-folk (Classic's Grimtotem) with charcoal fur, a bone-white painted face, great horns and a painted totem maul, in twos to fives; a huge overhead two-handed slam (2.1 m). Can't be interrupted |
-| Blackmane Spiritcaller | 170 | 16 | 1.05 s | 4 | The red canyons' tauren shamans, in green robes with a horned-skull staff, in the later Blackmane bands: keep about 9 m away and hurl lightning. Hitting it interrupts it |
+| Blackmane Hornbreaker | 300 | 20 | 1.15 s | 4 | The red canyons': hulking, hunched bull-folk (Classic's Grimtotem) with charcoal fur, a bone-white painted face, great horns and a stone maul, in twos to fives; a huge overhead two-handed slam (2.1 m). Can't be interrupted |
+| Blackmane Spiritcaller | 170 | 16 | 1.05 s | 4 | The red canyons' tauren shamans, in banded violet robes with a red woven panel and a wand, in the later Blackmane bands: keep about 9 m away and hurl lightning. Hitting it interrupts it |
 | Quillback Tusker | 120 | 11 | 0.9 s | 3 | The red canyons': hunched boar-folk brutes with a crest of quills, tusks and a thorn club, in war bands of three to six; an overhead club chop (1.5 m). Hitting it interrupts it |
-| Quillback Earthcaller | 110 | 14 | 1 s | 3 | The red canyons' quillback casters, in red robes, in the later war bands: keep about 9 m away and hurl glowing rocks. Hitting it interrupts it |
-| Gravelback Skullbasher | 130 | 12 | 0.95 s | 3 | The cave's troggs: hunched, scrawny, long-armed brutes in tan hide crusted with stone shards (a crest down the skull, growths on shoulders, elbows and calves), a hooked nose and an underbite of jagged teeth, a stone-studded club; in bands of three to six; an overhead club chop (1.6 m) |
+| Quillback Earthcaller | 110 | 14 | 1 s | 3 | The red canyons' quillback casters, in black robes worked in gold, in the later war bands: keep about 9 m away and hurl glowing rocks. Hitting it interrupts it |
+| Gravelback Skullbasher | 130 | 12 | 0.95 s | 3 | The cave's troggs: squat, brown, long-armed brutes with knuckles near the ground, a great hooked face, dark hair down the back, stones in the shoulders, a leather loincloth and a stone club; in bands of three to six; an overhead club chop (1.6 m) |
 | Gravelback Geomancer | 105 | 13 | 1 s | 3 | The troggs' earth-casters, slate-blue with white stone, a hide mantle and a rough stone in the fist, in the later trogg bands: keep about 9 m away and hurl rocks. Hitting it interrupts it |
-| Kobold Digger | 85 | 8 | 0.85 s | 2 | The cave's: small, hunched, pink-skinned rat-folk with a candle on a tin cap and a pickaxe, quick, in gangs of three to six; an overhead pick chop (1.35 m). Hitting it interrupts it |
+| Kobold Digger | 85 | 8 | 0.85 s | 2 | The cave's: small, hunched, pink-skinned rat-folk with a candle on the head, whiskers, a red shirt, a pack on the back and a pickaxe, quick, in gangs of three to six; an overhead pick chop (1.35 m). Hitting it interrupts it |
 | Cragfist Elemental | 330 | 20 | 1.25 s | 5 | The cave's living stone: floating slabs of sandstone, a little head crowned with a flame, great stone forearms banded with glowing runes; in ones to threes further in, a slow overhead slam. Can't be interrupted |
 | Kobold Rockcaller | 90 | 12 | 1 s | 3 | The cave's kobold casters, in the later kobold gangs: keep about 9 m away and hurl glowing rocks. Hitting it interrupts it |
 | Brinecrest Elemental | 240 | 15 | 0.95 s | 4 | The pirate cove's water elementals, in the shallows: a heavy-shouldered body of sea water on a spout, crests breaking off it, gold bracers; in twos and threes, a hard punch. Can't be interrupted |

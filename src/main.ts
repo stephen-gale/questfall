@@ -176,6 +176,7 @@ function fatal(err: unknown) {
 /** A die (roll another name). */
 const DICE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.6"/><circle cx="15.5" cy="8.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="8.5" cy="15.5" r="1.6"/><circle cx="15.5" cy="15.5" r="1.6"/></svg>`;
 /** A close cross (top right of a screen). */
+const BACK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 3.6 17 5l-7 7 7 7-1.4 1.4L7.2 12z"/></svg>';
 const CLOSE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 4.2 12 10.6l6.4-6.4 1.4 1.4-6.4 6.4 6.4 6.4-1.4 1.4-6.4-6.4-6.4 6.4-1.4-1.4 6.4-6.4-6.4-6.4z"/></svg>`;
 /** The Hearthstone: a smooth grey-blue stone with a glowing rune on it (our own drawing). */
 /** Loot's pouch: a painted drawstring purse of worn, stitched leather tied with a gold cord, empty and slumped (Steve:
@@ -662,7 +663,7 @@ async function start() {
       if (Math.hypot(sx - x, sy - y) < BOARD_AT.tap) { if (Math.hypot(bd.x - state.player.pos.x, bd.z - state.player.pos.z) > BOUNTY.reach) showErr('You are too far away!'); else openBoard(); return true; } }
     // The Meeting Stone: the dungeons.
     const st = stoneAt(state);
-    if (st && view.buildingAt(x, y, { ...st, r: 0.9 })) { if (Math.hypot(st.x - state.player.pos.x, st.z - state.player.pos.z) > RIFT.tap) showErr('You are too far away!'); else openStone(); return true; }
+    if (st && view.buildingAt(x, y, { ...st, r: 1.2 })) { if (Math.hypot(st.x - state.player.pos.x, st.z - state.player.pos.z) > RIFT.tap) showErr('You are too far away!'); else openStone(); return true; }
     // A body with quest items in it (sparkling): looted, with every such body near, if you're by one.
     if (view.corpseAt(x, y)) { if (canLoot(state)) pendingLoot = true; else showErr('You are too far away!'); return true; }
     // A treasure chest: opened, if you're by it.
@@ -730,7 +731,7 @@ async function start() {
     const near: [number, () => void][] = [], d = (q: { x: number; z: number }) => Math.hypot(q.x - p.pos.x, q.z - p.pos.z);
     const off = (b: { x: number; z: number; r: number }) => Math.max(0, d(b) - (b.r || 2)); // (a building: how far from its walls)
     const bd = boardSpot(); if (bd && d(bd) <= BOUNTY.reach) near.push([d(bd), openBoard]);
-    const st = stoneAt(state); if (st && d(st) <= BOUNTY.reach) near.push([d(st), openStone]);
+    const st = stoneAt(state); if (st && d(st) <= RIFT.tap) near.push([d(st), openStone]);
     const fl = zone(state.worldSeed).flight?.at; if (fl && !state.rift?.on && d(fl) <= HEARTH.talk) near.push([d(fl), openFlight]);
     const inn = innNear(state); if (inn) near.push([off(inn), openInn]);
     for (const [b, use] of [[trainer(), useTrainer], [smithy(), useSmithy], [merchant(), useMarket]] as const)
@@ -1624,20 +1625,23 @@ async function start() {
   /** The Lore Library (Steve 2026-12-24: "info about each zone, dungeon, boss. Accessible from the pause menu"): every place by region, in
    *  the order you come to them; tap one to read about it, once it's unlocked (`loreOpen`). `at`: the place just read, to go back to where it's listed. */
   const openLore = new Set<string>();
+  /** Back at the top too, held there with the title while the rest scrolls (Steve 2026-12-24: "Add back buttons at the top of lore library pages"). */
+  const loreTop = (title: string) => `<button id="loreback" class="corner" aria-label="Back">${BACK_ICON}</button><h1 class="loreh">${esc(title)}</h1>`;
+  const loreBack = (go: () => void) => { for (const id of ['loreback', 'back']) $(id).addEventListener('click', go); };
   const loreScreen = (at?: WildKind) => {
     statsBtn.classList.add('hidden');
-    show(`<h1>Lore Library</h1>${REGIONS.map(r => `<details class="achcat lorecat" data-region="${r.id}"${openLore.has(r.id) ? ' open' : ''}><summary><b>${esc(r.of.replace(/^the /, ''))}</b><span>${(r.zones as WildKind[]).filter(canRead).length} / ${r.zones.length}</span></summary>
+    show(`${loreTop('Lore Library')}<div class="scroll">${REGIONS.map(r => `<details class="achcat lorecat" data-region="${r.id}"${openLore.has(r.id) ? ' open' : ''}><summary><b>${esc(r.of.replace(/^the /, ''))}</b><span>${(r.zones as WildKind[]).filter(canRead).length} / ${r.zones.length}</span></summary>
       <div class="achlist">${(r.zones as WildKind[]).map(k => canRead(k) ? `<button class="loreplace" data-lore="${k}">${zoneIcon(k)}<b>${esc(BIOME_LABEL[k])}</b><span>Level ${ZONE_LEVEL[k]}</span></button>`
         : `<button class="loreplace shut" disabled>${zoneIcon(k)}<b>${esc(BIOME_LABEL[k])}<small>${esc(loreLock(k))}</small></b><i class="lock" aria-label="Locked"></i></button>`).join('')}</div></details>`).join('')}
-      <button id="back">Back</button>`, true);
+      <button id="back">Back</button></div>`);
     overlay.querySelectorAll<HTMLDetailsElement>('.lorecat').forEach(d => d.addEventListener('toggle', () => { if (d.open) openLore.add(d.dataset.region!); else openLore.delete(d.dataset.region!); }));
     overlay.querySelectorAll<HTMLElement>('[data-lore]').forEach(el => el.addEventListener('click', () => { sfx.pick(); lorePage(el.dataset.lore as WildKind); }));
     if (at) overlay.querySelector(`[data-lore="${at}"]`)?.scrollIntoView({ block: 'center' });
-    $('back').addEventListener('click', pauseMenu);
+    loreBack(pauseMenu);
   };
   const lorePage = (k: WildKind) => {
-    show(`<h1>${esc(BIOME_LABEL[k])}</h1><div class="lorepage">${zoneIcon(k)}${loreOf(k)}</div><button id="back">Back</button>`, true);
-    $('back').addEventListener('click', () => loreScreen(k));
+    show(`${loreTop(BIOME_LABEL[k])}<div class="scroll"><div class="lorepage">${zoneIcon(k)}${loreOf(k)}</div><button id="back">Back</button></div>`);
+    loreBack(() => loreScreen(k));
   };
   /** An achievement earned mid-run: "Achievement earned", its name and what it was for in the banner (one after another if several come at once). */
   let achDue = false; // something's happened since they were last checked
@@ -2371,10 +2375,14 @@ async function start() {
     face.tick(); gearIcons.tick();
   };
   // The target frame, top middle: what you've targeted (its portrait, level coloured by how it compares with yours,
-  // its name and health); a boss's and his escort's framed by a gold dragon, as WoW's elites.
+  // its name and health); an elite's framed by a gold dragon, as WoW's (isElite).
   const tface = new TargetFace($('tgtcv') as HTMLCanvasElement);
   const tgtQuest = $('tgtquest'); tgtQuest.innerHTML = gameIcon('strike');
   let tgtKey = '';
+  /** Whether it wears an elite's frame: a rare elite, a boss or a Wanted outlaw anywhere; a boss's escort and a pack's leader
+   *  in a dungeon or raid only (Steve 2026-12-24: "The only elites in open zones (not dungeons) should be the rare elites";
+   *  "Yes the name quest bosses can be elites"). */
+  const isElite = (e: State['enemies'][number]) => !!e.rare || !!e.named || e.id === state.boss || isBoss(e.type) || isRift(hereKind(state)) && (e.camp === 0 || !!e.lead);
   const foeName = (e: State['enemies'][number]) => e.rival ? rivalName(e.rival) : e.rare ?? e.named ?? LOCAL_NAMES[hereKind(state)]?.[e.type] ?? ENEMY_NAMES[e.type];
   const drawTarget = (e: State['enemies'][number] | undefined) => {
     targetEl.hidden = !e || state.phase !== 'fight';
@@ -2384,7 +2392,7 @@ async function start() {
       tgtKey = k;
       tface.show(`${shape}|${coatOf(e)}|${e.rival?.seed ?? ''}|${e.rare ?? ''}`, () => enemyFigure(shape, coatOf(e), e.rival, e.level, e.rare), idleClip(shape));
       tgtName.textContent = foeName(e);
-      targetEl.classList.toggle('elite', e.camp === 0 || isBoss(e.type) || !!e.rare || !!e.lead);
+      targetEl.classList.toggle('elite', isElite(e));
       targetEl.classList.toggle('rare', !!e.rare); // (a rare elite: the dragon in silver)
     }
     tgtQuest.hidden = !questMob(state, e); // (one you need for a quest: the quest sword over its portrait's top left, as by its health bar)
@@ -2492,7 +2500,7 @@ async function start() {
         pl.key = k; pl.nm.textContent = name;
         pl.lv.className = `lv ${c}`; pl.lv.innerHTML = c === 'skull' ? gameIcon('skull') : String(e.level);
         pl.el.classList.toggle('neutral', PASSIVE.includes(e.type)); pl.el.classList.toggle('rival', !!e.rival);
-        pl.el.classList.toggle('elite', !e.rare && (!!e.lead || e.camp === 0 || isBoss(e.type))); pl.el.classList.toggle('rare', !!e.rare);
+        pl.el.classList.toggle('elite', !e.rare && isElite(e)); pl.el.classList.toggle('rare', !!e.rare);
         pl.el.classList.toggle('tgt', e === tgt);
       }
       pl.nm.hidden = bare(e);

@@ -738,7 +738,7 @@ const MODELS = {
   // flights' colours swapped in (TINTS in src/ui/models.ts).
   ...Object.fromEntries([['dragonspawn', 'Idle', '1H_Melee_Attack_Chop'], ['wyrmkin', 'Idle', 'Spellcast_Shoot'], ['scalebane', '2H_Melee_Idle', '2H_Melee_Attack_Chop']]
     .map(([k, idle, hit]) => [k, { src: `${process.env.MOBS ?? 'mobs'}/dragonspawn/${k}.glb`, clips: [idle, 'Running_A', hit, 'Hit_A', 'Death_A'], tints: ['red', 'blue', 'black'].map(f => `${k}-${f}`) }])),
-  // The Highbough Wilds' gnolls: KayKit's Barbarian rebuilt in Blender with a hyena's head, a mane and a hump, hunched
+  // The Highbough Wilds' gnolls (scripts/blender/oldbeasts.py): with a hyena's head, a mane and a hump, hunched
   // (scripts/blender/gnoll.py); the Spirithowler and Mauler built on him (gnoll_mystic.py, gnoll_brute.py).
   // The Highbough Wilds' orc warbands (scripts/blender/oldkin.py): the Orc Grunt (axe and shield) and the Orc
   // Doomcaller (the warlock: robe, skull staff, shadow bolts).
@@ -748,7 +748,7 @@ const MODELS = {
   // long ears, violet skin and their kit (scripts/blender/oldwilds.py).
   nightelf: { src: mob('nightelf'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] },
   nightelfdruid: { src: mob('nightelfdruid'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
-  // Moonwood's furbolgs: hunched bear-folk on KayKit's Barbarian, a club for the Ravager, a totem staff with a green
+  // Moonwood's furbolgs: hunched bear-folk (oldbeasts.py), a club for the Ravager, a totem staff with a green
   // crystal for the Totemcaller (scripts/blender/furbolg.py builds both).
   // Moonwood's Grovewild dryads: KayKit's Rogue from the waist up on a fawn's body (scripts/blender/oldhoof.py); the
   // Thornguard is hers in moss green (g-dryadthorn, scripts/guardian_tints.py).
@@ -765,9 +765,9 @@ const MODELS = {
   felguard: { src: mob('felguard'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   succubus: { src: mob('succubus'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] },
   satyr: { src: mob('satyr'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
-  // The moonkin: a smooth new body on KayKit's Barbarian rig (scripts/blender/moonkin.py), both roles from one script.
-  moonkin: { src: `${process.env.MOBS ?? 'mobs'}/moonkin/moonkin.glb`, clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'], tints: ['moonkin-owlbeast'] }, // (and the Highland Owlbeast's red-and-black atlas)
-  moonkincaster: { src: `${process.env.MOBS ?? 'mobs'}/moonkin/moonkincaster.glb`, clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // The moonkin: scripts/blender/oldhides.py, both roles from one script.
+  moonkin: { src: mob('moonkin'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'], tints: ['moonkin-owlbeast'] }, // (and the Highland Owlbeast's red-and-black atlas)
+  moonkincaster: { src: mob('moonkincaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The Cackling Imp: the Barbarian's rig, a head, horns, ears, claws, a fur kilt, a tail and fire of its own (scripts/blender/imp.py).
   imp: { src: mob('imp'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   satyrcaster: { src: mob('satyrcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
@@ -777,7 +777,7 @@ const MODELS = {
   pactwarlock: { src: mob('pactwarlock'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   pactenforcer: { src: mob('pactenforcer'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   satyrrogue: { src: mob('satyrrogue'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
-  furbolg: { src: mob('furbolg'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  furbolg: { src: mob('furbolg'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['furbolg-deadwood'] },
   furbolgshaman: { src: mob('furbolgshaman'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The crypt's and the haunted woods' dead: the zombie (Mouldering Dead), KayKit's Barbarian with the Knight's bare head,
   // rotted, and the Skeletons pack's shamble (scripts/blender/oldkin.py); the ghoul (Gravegnaw Ghoul), the Barbarian
@@ -796,7 +796,7 @@ const MODELS = {
   sparkwright: { src: mob('sparkwright'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   radguard: { src: mob('radguard'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] }, // (the radguard: gnome_defender.py)
   gnoll: { src: mob('gnoll'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
-  gnollmystic: { src: mob('gnoll_mystic'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  gnollmystic: { src: mob('gnollmystic'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The haunted woods' deathless: the risen dead on KayKit's rig, one script for all three (scripts/blender/forsaken.py):
   // the warden (the Knight, helmed, a cleaver), the plaguebrewer (the Mage's robe let down, a hood, vials, a flask to throw)
   // and the deathstalker (the Rogue, hooded, two daggers). Their eyes, vials and flask glow (materials whose names end _glow).
@@ -806,7 +806,7 @@ const MODELS = {
   // The Blightsworn Necromancer (scripts/blender/necromancer.py): the Mage in a black robe to the ground, a tall pointed hat,
   // the Knight's head, a high collar, spiked pauldrons and a staff with a glowing green crystal (necromancer_glow).
   necromancer: { src: mob('necromancer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
-  gnollbrute: { src: mob('gnoll_brute'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  gnollbrute: { src: mob('gnollbrute'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   vancleeve: { src: mob('vancleeve'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossmen.py)
   herod: { src: mob('herod'), clips: ['2H_Melee_Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossmen.py)
   arugal: { src: mob('arugal'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A', 'Cheer'] }, // (scripts/blender/bossmen.py)
@@ -850,10 +850,10 @@ const MODELS = {
   harpy: { src: mob('harpy'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The pirate cove's naga: KayKit's Knight rebuilt in Blender on a serpent's tail, with fins, shell pauldrons and a
   // trident (scripts/blender/naga.py); the tail sways on bones of its own, keyed into these clips.
-  // The swamp's murlocs: KayKit's Rogue rig under a frog-fish body of their own, hunched, with a fishing spear
+  // The swamp's murlocs: hunched frog-fish folk (oldhides.py), with a fishing spear
   // (scripts/blender/murloc.py); their caster, the Tideseer, built on it with a clam-topped staff (murloc_caster.py).
   murloc: { src: mob('murloc'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
-  tideseer: { src: mob('murloc_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  tideseer: { src: mob('tideseer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The wild plains' centaurs: KayKit's Barbarian from the waist up on a horse's body of its own, its legs on new bones
   // keyed into these clips (scripts/blender/oldhoof.py).
   centaur: { src: mob('centaur'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
@@ -861,20 +861,20 @@ const MODELS = {
   centaurcaster: { src: mob('centaurcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // Their brute, the ironhoof: red cap, cuirass, peytral and shin plates and a great warhammer (oldhoof.py).
   centaurbrute: { src: mob('centaurbrute'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
-  // The cave's kobolds: KayKit's Rogue rebuilt in Blender with a rat's head, a candle on it, a tail and a pickaxe,
-  // hunched (scripts/blender/kobold.py).
+  // The cave's kobolds: a rat's head, a candle on it, a tail and a pickaxe,
+  // hunched (scripts/blender/oldbeasts.py).
   kobold: { src: mob('kobold'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
-  // The kobolds' caster, built on the kobold (scripts/blender/kobold_geomancer.py): a staff with a glowing crystal.
-  // The cave's troggs (scripts/blender/trogg.py) and their geomancer built on him (trogg_caster.py).
+  // The kobolds' caster (oldbeasts.py): a staff with a glowing crystal.
+  // The cave's troggs and their geomancer (scripts/blender/oldbeasts.py).
   trogg: { src: mob('trogg'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   troggcaster: { src: mob('troggcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
-  rockcaller: { src: mob('kobold_geomancer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
-  // The wild plains' quillbacks: KayKit's Barbarian rebuilt in Blender as a hunched boar-folk brute with a crest of
-  // quills, tusks, hooves and a thorn club (scripts/blender/quilboar.py), and their earthcaller in a red robe with a
-  // glowing staff, built on him (scripts/blender/quilboar_caster.py).
+  rockcaller: { src: mob('rockcaller'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // The wild plains' quillbacks: a hunched boar-folk brute with a crest of
+  // quills, tusks, hooves and a thorn club (scripts/blender/oldhides.py), and their earthcaller in a black robe worked in gold with a
+  // burning torch.
   // The Blackmane tauren (Classic's hostile Grimtotem): charcoal-furred bull-folk with a bone-white painted face, great
-  // horns, dreadlocks and a painted totem maul (scripts/blender/tauren.py), and their spiritcaller in a green robe with a
-  // horned-skull staff and a storm orb, built on him (scripts/blender/tauren_caster.py).
+  // horns, dreadlocks and a painted totem maul (scripts/blender/oldhides.py), and their spiritcaller in a
+  // banded violet robe with a wand.
   tauren: { src: mob('tauren'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   taurencaster: { src: mob('taurencaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   quilboar: { src: mob('quilboar'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
@@ -890,9 +890,9 @@ const MODELS = {
   // the models as webp and swapped in by the game (TINTS in src/ui/models.ts).
   troll: { src: mob('troll'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   trollaxe: { src: mob('trollaxe'), clips: ['Idle', 'Running_A', 'Throw', 'Hit_A', 'Death_A'] },
-  // The ogres (scripts/blender/ogre.py, both from one build): the Bruiser and the two-headed Twinmage.
+  // The ogres (scripts/blender/oldhides.py): the Bruiser and the two-headed Twinmage.
   ogre: { src: mob('ogre'), clips: ['Idle', 'Walking_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
-  ogremage: { src: `${process.env.MOBS ?? 'mobs'}/ogre/ogremage.glb`, clips: ['Idle', 'Walking_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  ogremage: { src: mob('ogremage'), clips: ['Idle', 'Walking_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   trollhexer: { src: mob('trollhexer'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // Each tribe a people of its own (scripts/blender/oldtrolls.py): forest, sand, ice and the risen woods' cannibals.
   foresttroll: { src: mob('foresttroll'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
@@ -1017,12 +1017,12 @@ const TOWNSFOLK = { human: ['man', 'worker', 'cook', 'elder', 'guard', 'goodwife
   goblin: ['man', 'worker', 'cook', 'guard', 'woman', 'lass', 'goodwife'], draenei: ['man', 'elder', 'lady', 'woman', 'goodwife'], highelf: ['man', 'elder', 'guard', 'lady', 'woman'],
   orc: ['man', 'worker', 'guard', 'woman', 'goodwife'], troll: ['man', 'worker', 'woman'], tauren: ['man', 'elder', 'guard', 'woman', 'goodwife'], deathless: ['man', 'elder', 'guard', 'lady', 'goodwife'] };
 MODELS.folk_guard_broken = { src: mob('broken'), clips: ['Idle', 'Walking_A'] }; // (Telaar's watchers)
-// The rare elites' bodies (scripts/blender/rares.py): each built as the mob it's of, with its clips. Only rareogre and rarehyena are
-// in the game of that file's; the rest are kept aside (docs/rares.md). The second lot, all in the game, are new models
+// The rare elites' bodies (scripts/blender/rares.py): each built as the mob it's of, with its clips. Only rarehyena is
+// in the game of that file's (rareogre and rareogrelord are oldhides.py's); the rest are kept aside (docs/rares.md). The second lot, all in the game, are new models
 // (rarehounds.py, rarebugs.py, rarebeasts.py, rarewar.py, rarefolk.py).
 const RARES = { rarecrocolisk: 'crocolisk', rarebasilisk: 'basilisk', rarecrab: 'crab', rareturtle: 'turtle', rarespider: 'spiderlurker', rareraptor: 'raptor', raregorilla: 'gorilla', rareyeti: 'yeti', rarehyena: 'hyena', rarescorpid: 'scorpid', rareooze: 'ooze', rarethunderlizard: 'thunderlizard',
   rarewolf: 'wolf', rareboar: 'boar', rarebear: 'bear', rarelion: 'lion', rarevulture: 'vulture', raremurloc: 'murloc', rarekobold: 'kobold', raretrogg: 'trogg', rarezombie: 'zombie', rareskeleton: 'minion', rarebanshee: 'banshee', rareelemental: 'rockelemental',
-  raresatyr: 'satyr', rarefurbolg: 'furbolg', rarenaga: 'naga', rareharpy: 'harpy', rareghoul: 'ghoul', rareogre: 'ogre', rareworg: 'worg', rarefelhound: 'felhound', raresilithid: 'silithid', raretreant: 'treant', raregoblin: 'goblin', rarecentaur: 'centaur',
+  raresatyr: 'satyr', rarefurbolg: 'furbolg', rarenaga: 'naga', rareharpy: 'harpy', rareghoul: 'ghoul', rareogre: 'ogre', rareogrelord: 'ogre', rareworg: 'worg', rarefelhound: 'felhound', raresilithid: 'silithid', raretreant: 'treant', raregoblin: 'goblin', rarecentaur: 'centaur',
   raregnoll: 'gnoll', rarequilboar: 'quilboar', rareorc: 'orc', raretroll: 'troll', rareabomination: 'abomination', rarecryptfiend: 'cryptfiend', raregargoyle: 'gargoyle', rareshredder: 'shredder', rarewaterelemental: 'waterelemental', raremakrura: 'makrura', rareimp: 'imp', raremoonkin: 'moonkin',
   rarefox: 'wolf', raremastiff: 'wolf', rareshalespider: 'spiderlurker', rarebonespider: 'spiderlurker', rarebeetle: 'scarab', rareskelraptor: 'raptor', rareeagle: 'vulture', rarewarboar: 'boar', rarefelsteed: 'zhevra', raremonkey: 'gorilla', rarecarvedone: 'treant', rarerammachine: 'wargolem', rareclocksquirrel: 'gnomestrider', rareclockrabbit: 'gnometank' };
 for (const [key, like] of Object.entries(RARES)) MODELS[key] = { ...MODELS[like], src: `${process.env.MOBS ?? 'mobs'}/rares/${key}.glb`, tints: undefined, like };

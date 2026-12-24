@@ -170,7 +170,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | wetlands | Two-Toe | Two-Toes | murloc | tideseer | pale orange, purple crest, red hands |
 | wetlands | Sarletooth | Sarltooth | raptor | rareskelraptor | a raptor's skeleton, blue-white |
 | arathi | Foulbellow | Foulbelly | ogre | rareogre | blue-grey skin, steel plate, red belt |
-| arathi | Kovurk | Kovork | ogre | rareogre | yellow-tan skin, dark brown leather |
+| arathi | Kovurk | Kovork | ogre | rareogrelord | yellow-tan skin, dark brown leather |
 | arathi | Moluk the Crusher | Molok the Crusher | ogre | ogre | cream skin, a bloodied apron |
 | arathi | Ruul Onestane | Ruul Onestone | ogre | ogre | dark brown skin, fire in both fists |
 | arathi | Geomancer Flintdigger | Geomancer Flintdagger | kobold | rockcaller | navy robe, violet-pink snout |
@@ -178,15 +178,15 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | arathi | Prince Nazjek | Prince Nazjak | naga | naga | deep teal, blue fins |
 | arathi | Zinger | Singer | footpad | footpad | black robe and mask, two blades |
 | arathi | Boras | Boros | spiderlurker | silithidwasp | purple-black, orange claws |
-| arathi | Ripwings | Ripwing | lioness | vulture | red and black |
+| arathi | Ripwings | Ripwing | vulture | vulture | red and black |
 | arathi | Saurax | Saurix | raptor | velociraptor | slate blue, violet bars |
 | arathi | Phalanacks | Phalanax | raptor | rarebeetle | brown |
 | arathi | Nimor the Slayer | Nimar the Slayer | foresttroll | foresttroll | dark green skin, a brown crest |
 | arathi | Darbel Montross | Darbel Montrose | shadowmage | banditmage | dark hair, red and black robe |
-| arathi | Snuffels | Snuffles | wolf | raremastiff | grey-tan mastiff |
+| arathi | Snuffels | Snuffles | footpad | raremastiff | grey-tan mastiff |
 | arathi | Zorne | Zorn | spiderlurker | spiderlurker | lime green and black |
 | arathi | Glints | Glint | spiderlurker | rareshalespider | grey-blue rock, yellow crystals |
-| arathi | Sweey | Swee | bear | rarewarboar | rust-brown, blue-steel plates |
+| arathi | Sweey | Swee | raptor | rarewarboar | rust-brown, blue-steel plates |
 | arathi | Cackler | Cackle | raptor | rareeagle | white parrot-green, black beak |
 | hillsbrad | Big Samres | Big Samras | bear | plaguebear | mauve-pink hide, black sores |
 | hillsbrad | Creepthass | Creepthess | spiderlurker | spiderlurker | thick pale grey legs, black claws |
@@ -257,27 +257,27 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | tirisfal | Farmer Sollidan | Farmer Solliden | crusader | footpad | blue dungarees, brown hair |
 | tirisfal | Decrepit Harvestar | Decrepit Harvester | zombie | harvestgolem | rusty iron |
 | tirisfal | Fellicent's Shadow | Fellicent's Shade | banshee | apparition | glowing cyan |
-| tirisfal | Hibernas the Sleeper | Hibernus the Sleeper | plaguebear | plaguebear | mauve-brown, red sores |
+| tirisfal | Hibernas the Sleeper | Hibernus the Sleeper | worg | plaguebear | mauve-brown, red sores |
 | tirisfal | Nighthowls | Nighthowl | worg | worg | near black |
 | tirisfal | Plagues | Plague | worg | plaguehound | bone and brown, a straw mane |
 | tirisfal | The Condemned Ones | The Condemned One | minion | brute | bronze and white plate |
 | plague | Foulmone | Foulmane | ghoul | ghoul | blue-black, spiked back |
-| plague | Putridous | Putridius | abomination | abomination | grey-green hide, violet entrails |
+| plague | Putridous | Putridius | bogbeast | abomination | grey-green hide, violet entrails |
 | plague | Crimson Executioner | Scarlet Executioner | crusader | crusader | white tabard, red hood and mail |
 | plague | Crimson High Clerist | Scarlet High Clerist | crusader | inquisitor | crimson robe, broad gold trim |
 | plague | Crimson Interrogator | Scarlet Interrogator | crusader | inquisitor | white and red robe |
 | plague | Crimson Judge | Scarlet Judge | crusader | crusader | red hood, orange-gold shoulders, white tabard |
 | plague | Crimson Smith | Scarlet Smith | crusader | crusader | white tabard, dull red cloth, brown leather |
 | plague | Large Vile Slyme | Large Vile Slime | ooze | ooze | red-brown slime, a bone spine |
-| plague | Alitt | Alit | bat | owl | tan and gold |
-| plague | Aphiss | Aphis | grub | rarebeetle | green |
+| plague | Alitt | Alit | wolf | owl | tan and gold |
+| plague | Aphiss | Aphis | spider | rarebeetle | green |
 | plague | Dreadwhispers | Dreadwhisper | banshee | voidwalker | pale grey shade |
-| plague | Hamhides | Hamhide | plaguehound | boar | white-blue, a dark crest |
-| plague | Herress | Heress | bat | vulture | yellow and black |
-| plague | Lord Maldazzer | Lord Maldazzar | shadowmage | necromancer | black and dark red |
+| plague | Hamhides | Hamhide | wolf | boar | white-blue, a dark crest |
+| plague | Herress | Heress | ghoul | vulture | yellow and black |
+| plague | Lord Maldazzer | Lord Maldazzar | minion | necromancer | black and dark red |
 | plague | Manges | Mange | plaguebear | plaguebear | mauve-grey, red sores |
 | plague | Mutilacks | Mutilax | spiderlurker | silithidwasp | violet-blue |
-| plague | Parasitas | Parasitus | grub | borer | yellow, dark bands |
+| plague | Parasitas | Parasitus | spider | borer | yellow, dark bands |
 | plague | The Husks | The Husk | ghoul | bogbeast | dark green, red bark |
 | plague | Wargh | Warg | wolf | worg | grey, a black mane |
 | plague | Trakker | Tracker | wolf | raremastiff | dark brown mastiff |
@@ -350,7 +350,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | peaks | Jaxx the Rabbid | Jaxx the Rabid | worg | hyena | rust |
 | peaks | Terrorsparks | Terrorspark | golemling | imp | orange-red |
 | peaks | Volchann | Volchan | rockelemental | giant | black rock, embers |
-| peaks | Hematas | Hematos | blackdrakonid | blackdrake | black, orange wings |
+| peaks | Hematas | Hematos | blackdrake | blackdrake | black, orange wings |
 | peaks | Azelysk | Azelisk | scorpid | ravager | bright red, dark claws |
 | peaks | Venomspines | Venomspine | scorpid | ravager | olive green |
 | peaks | Ornatt | Ornat | worg | netherray | dark red shell, black fins |
@@ -367,7 +367,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | swamp | Ioniss | Ionis | panther | windserpent | olive-brown |
 | swamp | Jadde | Jade | dragonspawn | drake | dark green |
 | swamp | Kasch | Kash | panther | tiger | bright green, dark bars |
-| swamp | Orlix the Swamplords | Orlix the Swamplord | faerie | silithidwasp | magenta-violet |
+| swamp | Orlix the Swamplords | Orlix the Swamplord | fencreeper | silithidwasp | magenta-violet |
 | swamp | Seawings | Seawing | crab | strider | black-green |
 | swamp | Shimmerscales | Shimmerscale | murloc | serpent | yellow belly, blue and red frill |
 | swamp | Yukikoh | Yukiko | panther | windserpent | black-green, pale belly |
@@ -393,7 +393,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | jungle | Tsul'Kala | Tsul'Kalu | gorilla | gorilla | bright blue all over |
 | jungle | Lord Sakrassis | Lord Sakrasis | naga | naga | teal, violet and blue fins |
 | jungle | Mosh'Ogg Cleaver | Mosh'Ogg Butcher | ogre | ogre | yellow-tan skin, a bloodied white loincloth, blue tattoo |
-| jungle | Rolock | Roloch | ogre | rareogre | orange-tan skin, steel and leather plate |
+| jungle | Rolock | Roloch | ogre | ogre | pale grey-green skin, red bands and cloth |
 | jungle | Scalebelly | Scale Belly | basilisk | basilisk | teal-blue hide, violet crest and spots |
 | jungle | Verifanix | Verifonix | goblin | goblin | bright green skin, a yellow vest |
 | jungle | Enigma Warden | Enigma Ward | tiger | wargolem | grey stone, violet glow |
@@ -423,9 +423,9 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | moonwood | Rorgash Jowl | Rorgish Jowl | furbolg | furbolg | lime green, teal ears |
 | moonwood | Prince Rase | Prince Raze | satyr | satyr | white skin, magenta fur |
 | moonwood | Terrowolf Packlord | Terrowulf Packlord | worgen | worgen | pale grey fur, black mane, gold armour |
-| moonwood | Ursal'lok | Ursol'lok | plaguebear | bear | blue-black, a tan muzzle |
+| moonwood | Ursal'lok | Ursol'lok | bear | bear | blue-black, a tan muzzle |
 | moonwood | Akkrilas | Akkrilus | felguard | azrethok | black and orange, gold plate, green fire |
-| moonwood | Apothecary Falthas | Apothecary Falthis | goblin | plaguebrewer | black robe, bone-white skin |
+| moonwood | Apothecary Falthas | Apothecary Falthis | pactwarlock | plaguebrewer | black robe, bone-white skin |
 | moonwood | Branch Snappar | Branch Snapper | treant | bogbeast | black-green, dark bark |
 | moonwood | Darkslayer Mordenthul | Darkslayer Mordenthal | worgen | deathstalker | violet and black, grey skin |
 | canyons | Pridewing Patriark | Pridewing Patriarch | wyvern | wyvern | grey-white fur, maroon mane and wings |
@@ -440,9 +440,9 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | canyons | Khep-Reh | Khep-Re | basilisk | rarebeetle | purple-brown, blue plates |
 | canyons | Nal'tazar | Nal'taszar | harpy | faerie | teal, violet and red wings |
 | canyons | Quahl | Quall | stag | owl | ice blue |
-| canyons | Sentinel Amarasson | Sentinel Amarassan | satyr | nightelf | violet and silver mail |
+| canyons | Sentinel Amarasson | Sentinel Amarassan | panther | nightelf | violet and silver mail |
 | canyons | Sparkwings | Sparkwing | wyvern | windserpent | blue |
-| canyons | Taskmaster Whipfangs | Taskmaster Whipfang | trogg | gnollbrute | orange fur, blue-grey trousers |
+| canyons | Taskmaster Whipfangs | Taskmaster Whipfang | kobold | gnollbrute | orange fur, blue-grey trousers |
 | canyons | Tenock | Tenok | basilisk | velociraptor | violet and blue |
 | canyons | Vengeful Ancients | Vengeful Ancient | stag | treant | orange bark, yellow leaves |
 | canyons | Voluxx | Volux | wyvern | silithidwasp | deep blue |
@@ -472,7 +472,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | barrens | Malgin Barleybrow | Malgin Barleybrew | quilboar | ironguard | brown leathers, dark beard |
 | barrens | Dishuu | Dishu | lioness | lioness | yellow, black spots |
 | barrens | Foreman Grilles | Foreman Grills | goblin | woodbandit | orange waistcoat, brown trousers |
-| barrens | Rathorean | Rathorian | succubus | felguard | purple-brown plate, gold horns |
+| barrens | Rathorean | Rathorian | quilboar | felguard | purple-brown plate, gold horns |
 | barrens | Sludge Anomaley | Sludge Anomaly | hyena | ooze | dark teal |
 | barrens | Gesharahen | Gesharahan | crocolisk | hydra | pale green-white, purple fins and mouths |
 | barrens | Trigor the Lasher | Trigore the Lasher | turtle | hydra | crimson, tan belly |
@@ -494,7 +494,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | mulgore | Doomsayer Wiserunnar | Doomsayer Wiserunner | goblin | taurencaster | grey-blue fur, red skirt |
 | mulgore | Enforcer Emilgunds | Enforcer Emilgund | goblin | ogre | tan, blue bands |
 | mulgore | Snarlsnoot | Snarlsnout | gnoll | gnollbrute | white and blue, bronze plate |
-| mulgore | Stormherald Uktah | Stormherald Ukta | centaur | centaurcaster | black coat, blonde hair, violet |
+| mulgore | Stormherald Uktah | Stormherald Ukta | strider | centaurcaster | black coat, blonde hair, violet |
 | mulgore | Thornstarter Igleggs | Thornstarter Igleg | quilboar | earthcaller | dark violet robe, brown quills |
 | thousandneedles | Achellias the Banished | Achellios the Banished | centaur | centaur | brown horse, white skin and mane, blue belt |
 | thousandneedles | Gibblesnick | Gibblesnik | kobold | kobold | pink snout and arms, yellow pack, orange fur |
@@ -553,7 +553,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | dustwallow | Scruffs | Scruff | raptor | rarewarboar | dark brown, tan plates with teal marks |
 | dustwallow | Herronis | Heronis | turtle | rareeagle | pale cream, brown-tipped |
 | desert | Cyclock the Mad | Cyclok the Mad | ogre | ogremage | two heads, blue-grey skin, red clothes |
-| desert | Omgorn the Last | Omgorn the Lost | ogre | rareogre | pale tan skin, brown and steel plate |
+| desert | Omgorn the Last | Omgorn the Lost | ogre | rareogrelord | pale tan skin, brown and steel plate |
 | desert | Haarka the Ravenos | Haarka the Ravenous | silithid | silithidreaver | black, turquoise bands |
 | desert | Jin'Zalleh the Sandbringer | Jin'Zallah the Sandbringer | sandtroll | sandtrollhexer | grey-brown skin, olive and gold robe, red crest |
 | desert | Warleader Krazzilek | Warleader Krazzilak | sandtroll | sandtroll | grey skin, brown leathers |
@@ -563,7 +563,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | desert | Emberwings | Emberwing | ogre | vulture | black and orange |
 | desert | Fronkle the Disturbd | Fronkle the Disturbed | buccaneer | goblin | green, pale blue shirt |
 | desert | Kreg Keelhaul | Kregg Keelhaul | buccaneer | goblin | yellow-green, blue waistcoat |
-| desert | Occulas the Corrupted | Occulus the Corrupted | pterrordax | blackdrake | black, dark blue wings |
+| desert | Occulas the Corrupted | Occulus the Corrupted | vulture | blackdrake | black, dark blue wings |
 | desert | Scorpitarr | Scorpitar | scorpid | scorpid | dark red and cream |
 | desert | Slaverjaws | Slaverjaw | hyena | hyena | dark red, black crest |
 | desert | Twisted Reflection of Narane | Twisted Reflection of Narain | sandtroll | gnome | violet shadow |
@@ -598,20 +598,20 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | cove | The Evalchar | The Evalcharr | giant | chimaera | yellow, pale membranes |
 | cove | Varo'than's Ghost | Varo'then's Ghost | banshee | apparition | ice blue |
 | cove | Magister Hawkehelm | Magister Hawkhelm | satyrcaster | bloodelfcaster | red and black robe, red hair |
-| cove | N.U.T.S. | N.U.T.Z. | thunderlizard | rareclocksquirrel | clockwork squirrel in white steel, red and gold |
+| cove | N.U.T.S. | N.U.T.Z. | hippogryph | rareclocksquirrel | clockwork squirrel in white steel, red and gold |
 | felwood | Alshir Banebreath | Alshirr Banebreath | satyr | satyrcaster | green skin, golden brown fur |
 | felwood | Death Howler | Death Howl | wolf | wolf | pure white |
 | felwood | Dessecas | Dessecus | bogbeast | bogbeast | crimson body, black mane |
 | felwood | Immolatas | Immolatus | infernal | infernal | olive-green rock, yellow-green fire |
-| felwood | Mongriss | Mongress | bear | bear | golden |
+| felwood | Mongriss | Mongress | plaguebear | bear | golden |
 | felwood | Olm the Wiser | Olm the Wise | owl | owl | pale spectral green |
 | felwood | Ragepaws | Ragepaw | deadfurbolg | deadfurbolg | black and tan, teal cloth |
 | felwood | The Ongur | The Ongar | ooze | ooze | grey-green slime |
 | felwood | Cidah | Cida | deadfurbolg | silithidwasp | lime, red spots |
 | felwood | Dilenna | Dilennaa | bogbeast | borer | green |
-| felwood | Duskcoats | Duskcoat | stag | tiger | grey-green, pale stripes |
+| felwood | Duskcoats | Duskcoat | wolf | tiger | grey-green, pale stripes |
 | felwood | Fidoniss | Fidonis | wolf | plaguehound | pale green, a tan mane |
-| felwood | Grimrott | Grimrot | bear | plaguebear | sickly green |
+| felwood | Grimrott | Grimrot | plaguebear | plaguebear | sickly green |
 | felwood | Grovepaws | Grovepaw | wolf | worg | olive and cream |
 | felwood | Needles | Needle | ooze | spider | black, red spines |
 | felwood | Spinecrawler | Spinecrawl | satyr | ravager | dark olive green |
