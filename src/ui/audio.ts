@@ -6,8 +6,11 @@ let ctx: AudioContext | null = null;
 let master: GainNode;
 let reverb: GainNode; // send to the reverb
 let noise: AudioBuffer;
+import { SKILL_SOUNDS } from './skillSounds';
 import { VOICE } from './voices';
+import { TRACKS, type Bed, type Ground, type Music, type Scape } from './soundscape';
 import { asset } from './asset';
+import type { SkillId } from '../engine/skills';
 
 const VOLUME = 0.6;
 
@@ -47,10 +50,7 @@ const SAMPLES: Record<string, string[]> = {
   step_stone: n('step_stone', 6), step_sand: n('step_sand', 6), step_leaves: n('step_leaves', 2), step_gravel: n('step_gravel', 4),
   step_mud: n('step_mud', 5), step_snow: n('step_snow', 7), step_concrete: n('step_concrete', 5),
 };
-/** What's underfoot: the footsteps for each kind of ground (with a second, quieter layer of some). */
-export type Ground = 'town' | 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'plague' | 'hinterlands' | 'barrens' | 'felwood';
-/** The ground of a place (`State.place`: an area's kind, 'town', or `forest:N`). */
-export const groundOf = (place: string | null): Ground => !place || place.startsWith('forest') ? 'forest' : place as Ground;
+/** The footsteps for each kind of ground (with a second, quieter layer of some). */
 const STEPS: Record<Ground, [string, number, string?, number?]> = {
   // (Levels matched by ear-ish: each set's loudness measured and brought to about the grass's.)
   town: ['step_stone', 0.06], forest: ['step', 0.36, 'step_leaves', 0.06], cave: ['step_gravel', 0.24, 'step_stone', 0.05],
@@ -60,18 +60,23 @@ const STEPS: Record<Ground, [string, number, string?, number?]> = {
 const buffers: Record<string, AudioBuffer[]> = {};
 let voices = 0;
 
+/** The recordings' rate once decoded: what they hold up to, and a third less memory on a phone than at its own 48 kHz. */
+const RATE = 32000;
+let decoder: OfflineAudioContext | null = null;
+const decode = (b: ArrayBuffer) => (decoder ??= new OfflineAudioContext(1, 1, RATE)).decodeAudioData(b);
+
 /** Load the recordings (in the background; until they arrive, only the synthesised layers play). */
 function loadSamples(c: AudioContext) {
   const base = (f: string) => asset(`sounds/${f}`);
   for (const [key, files] of Object.entries(SAMPLES)) {
     buffers[key] = [];
     for (const f of files) {
-      fetch(base(`${f}.ogg`)).then(r => r.arrayBuffer()).then(b => c.decodeAudioData(b)).then(buf => { buffers[key].push(buf); }).catch(() => {});
+      fetch(base(`${f}.ogg`)).then(r => r.arrayBuffer()).then(decode).then(buf => { buffers[key].push(buf); }).catch(() => {});
     }
   }
   // The premium recordings (scripts/build-sfx.py): one sprite, each cue's takes cut back out of it by sfx.json.
   Promise.all([fetch(base('sfx.json')).then(r => r.json() as Promise<Record<string, [number, number][]>>),
-    fetch(base('sfx.ogg')).then(r => r.arrayBuffer()).then(b => c.decodeAudioData(b))]).then(([index, sprite]) => {
+    fetch(base('sfx.ogg')).then(r => r.arrayBuffer()).then(decode)]).then(([index, sprite]) => {
     const data = sprite.getChannelData(0), sr = sprite.sampleRate;
     const cut = new Map<string, AudioBuffer>(); // (aliases share their takes)
     for (const [cue, takes] of Object.entries(index)) {
@@ -91,7 +96,7 @@ function loadSamples(c: AudioContext) {
  *  than a sword hit). Each cue's loudest 0.4 s in sfx.ogg was measured and brought down to its kind's level: casts to
  *  -21 dB, landings to -20 (the big fire ones -18), the bigger warrior moves to about -19.5 (Thunder Clap -17), all
  *  as loud as a sword hit's -22 or near it. Re-measure after rebuilding the sprite. */
-const TRIM: Record<string, number> = { cast_arcaneBolt: 0.62, cast_fireBlast: 0.45, cast_fireball: 0.45, cast_frostbolt: 0.37, cast_hammer: 0.41, cast_hex: 0.73, cast_holy: 0.44, cast_iceLance: 0.41, cast_ignite: 0.39, cast_lightning: 0.35, cast_missiles: 0.49, cast_moonfire: 0.44, cast_pyroblast: 0.51, cast_rock: 0.62, cast_shadow: 0.42, cast_waterbolt: 0.36, land_arcaneBolt: 0.80, land_arcaneShot: 0.80, land_fireBlast: 0.35, land_fireball: 0.35, land_hammer: 0.45, land_hex: 0.52, land_ignite: 0.64, land_missiles: 0.55, land_pyroblast: 0.52, land_shadow: 0.74, land_waterbolt: 0.46, p_block: 0.88, p_charge: 0.50, p_hammerJustice: 0.47, p_parry: 0.84, p_swingHeavy: 0.46, p_thunderclap: 0.61, p_whirlwind: 0.83 };
+const TRIM: Record<string, number> = { cast_arcaneBolt: 0.62, cast_frostbolt: 0.37, cast_hammer: 0.41, cast_hex: 0.73, cast_holy: 0.44, cast_iceLance: 0.41, cast_lightning: 0.35, cast_missiles: 0.49, cast_moonfire: 0.44, cast_rock: 0.62, cast_shadow: 0.42, cast_waterbolt: 0.36, land_arcaneBolt: 0.80, land_arcaneShot: 0.80, land_fireBlast: 0.35, land_fireball: 0.35, land_hammer: 0.45, land_ignite: 0.64, land_missiles: 0.55, land_pyroblast: 0.52, land_shadow: 0.74, land_waterbolt: 0.46, p_block: 0.88, p_charge: 0.50, p_hammerJustice: 0.47, p_parry: 0.84, p_swingHeavy: 0.46, p_thunderclap: 0.61, p_whirlwind: 0.83 };
 
 /** Play one of a sound's recordings: `vol`, slightly varied pitch, `wet` of it to the reverb, `lp` (Hz) to soften it. */
 function play(key: string, vol: number, { rate = 1, vary = 0.06, wet = 0.15, delay = 0, lp = 0 } = {}) {
@@ -167,21 +172,17 @@ function tone(type: OscillatorType, from: number, to: number, dur: number, vol: 
  *  and spells. Each has a cast and a landing; until its recordings are in, the old synthesised sound stands in. */
 export type Missile = 'arcaneBolt' | 'fireBlast' | 'frostbolt' | 'missiles' | 'ignite' | 'iceLance' | 'pyroblast'
   | 'bow' | 'arcaneShot' | 'killShot' | 'throw' | 'fireball' | 'waterbolt' | 'lightning' | 'shadow' | 'hex' | 'moonfire' | 'rock'
-  | 'holy' | 'hammer';
+  | 'holy' | 'hammer' | 'chain' | 'drain' | 'curse' | 'explosive';
 /** The casters' spells, by the Hunter ability each is the twin of ('' is the auto attack's bolt). */
 const SPELLS: Record<string, Record<string, Missile>> = {
   mage: { '': 'arcaneBolt', arcane: 'fireBlast', concussive: 'frostbolt', multishot: 'missiles', sting: 'ignite', rapidfire: 'iceLance', killshot: 'pyroblast' },
-  priest: { '': 'holy', arcane: 'shadow', concussive: 'shadow', multishot: 'holy', sting: 'shadow', rapidfire: 'holy', killshot: 'holy' },
-  warlock: { '': 'shadow', arcane: 'shadow', concussive: 'shadow', multishot: 'fireBlast', sting: 'shadow', rapidfire: 'shadow', killshot: 'shadow' },
-  shaman: { '': 'lightning', arcane: 'lightning', concussive: 'frostbolt', multishot: 'lightning', sting: 'ignite', rapidfire: 'rock', killshot: 'pyroblast' },
-};
-/** The later skills' shots (skills.ts), where they aren't their class's bolt or bow. */
-const SKILL_SHOTS: Record<string, Missile> = {
-  aimedshot: 'killShot', chimerashot: 'killShot', explosiveshot: 'fireBlast', blink: 'missiles', penance: 'holy', immolate: 'ignite', chaosbolt: 'pyroblast', soulfire: 'pyroblast', lavaburst: 'pyroblast',
+  priest: { '': 'holy', arcane: 'shadow', concussive: 'holy', multishot: 'holy', sting: 'curse', rapidfire: 'drain', killshot: 'holy' },
+  warlock: { '': 'shadow', arcane: 'shadow', concussive: 'shadow', multishot: 'fireBlast', sting: 'curse', rapidfire: 'shadow', killshot: 'drain' },
+  shaman: { '': 'lightning', arcane: 'lightning', concussive: 'frostbolt', multishot: 'chain', sting: 'ignite', rapidfire: 'rock', killshot: 'chain' },
 };
 /** A shot's sound, from its kind and ability (see `Shot` in the engine), and for the casters' spells, whose they are. */
 export function missileOf(kind: string, ability?: string, cls = 'mage'): Missile {
-  if (ability && SKILL_SHOTS[ability]) return SKILL_SHOTS[ability];
+  const shot = SKILL_SOUNDS[ability as SkillId]?.shot; if (shot) return shot;
   if (kind === 'spell') { const t = SPELLS[cls] ?? SPELLS.mage; return t[ability ?? ''] ?? t['']; }
   if (kind === 'arrow') return ability === 'arcane' ? 'arcaneShot' : ability === 'killshot' ? 'killShot' : 'bow';
   if (kind === 'bolt' || kind === 'axe' || kind === 'spear') return 'throw';
@@ -191,12 +192,20 @@ export function missileOf(kind: string, ability?: string, cls = 'mage'): Missile
 const has = (key: string) => !!buffers[key]?.length;
 /** Each missile's recorded cast and landing: [sound, volume] layers (sounds in SAMPLES, `cast_<missile>` and
  *  `land_<missile>`, when they're there). */
-const castOf = (m: Missile) => `cast_${m}`, landOf = (m: Missile) => `land_${m}`;
+const CAST: Partial<Record<Missile, string>> = { chain: 'cast_lightning', drain: 's_drain', curse: 'cast_shadow', explosive: 'cast_bow' };
+const LAND: Partial<Record<Missile, string>> = { chain: 's_chain', drain: 'land_shadow', curse: 's_curse', explosive: 'land_fireBlast' };
+export const castOf = (m: Missile) => CAST[m] ?? `cast_${m}`, landOf = (m: Missile) => LAND[m] ?? `land_${m}`;
+/** When each cue last played: the same one again at once (a volley's arrows, a shield raised by the skill that says so
+ *  too) is one sound, not a louder one. */
+const cueAt: Record<string, number> = {}, CUE_GAP = 0.07;
+const fresh = (key: string, gap = CUE_GAP) => { const t = ctx?.currentTime ?? 0; if (t - (cueAt[key] ?? -9) < gap) return false; cueAt[key] = t; return true; };
 
 let voiceAt = 0; // (when the last mob voice started: at most one every VOICE_GAP s, so a fight isn't a choir)
 const VOICE_GAP = 0.45;
 
 export const sfx = {
+  /** One of the sprite's cues by name (skillSounds.ts; the ones levelled as they're built). */
+  cue(key: string, vol = 0.7, { rate = 1, delay = 0, wet = 0.15 } = {}) { if (has(key) && fresh(key)) play(key, vol, { rate, delay, wet, vary: 0.05 }); },
   /** A mob's voice: `a` its camp spotting you, `x` winding up a blow, `d` dying. The ones it lacks fall back on
    *  another (a death on its call pitched down); families with none of a kind stay quiet for it. */
   voice(type: string, kind: 'a' | 'x' | 'd') {
@@ -237,9 +246,9 @@ export const sfx = {
   overpower() { if (has('u_scrape')) play('u_scrape', 0.45, { rate: 1.1, wet: 0.1 }); else burst('bandpass', 380, 1600, 0.2, 0.25, 1); play('draw', 2); },
   hurt() { play('punch', 1.1, { rate: 0.75 }); play('cloth', 0.5); },
   /** A footstep on whatever's underfoot (the view calls this as the warrior walks). */
-  step(ground: Ground) {
+  step(ground: Ground, echo = false) {
     const [a, va, b, vb] = STEPS[ground];
-    play(a, va, { vary: 0.1, wet: ground === 'cave' || ground === 'crypt' ? 0.2 : 0.04, lp: ground === 'town' ? 1800 : 0 }); // (the city's cobbles a soft scuff, not a clack: Steve)
+    play(a, va, { vary: 0.1, wet: echo ? 0.2 : 0.04, lp: ground === 'town' ? 1800 : 0 }); // (the city's cobbles a soft scuff, not a clack: Steve)
     if (b) play(b, vb!, { vary: 0.12, wet: 0.03 });
   },
   /** Hooves: a clop on the ground, with the ground's own footstep under it. */
@@ -259,8 +268,6 @@ export const sfx = {
   coin() { play('coins', 0.45, { rate: 1.15, vary: 0.06 }); },
   sell() { if (has('u_sell')) { play('u_sell', 0.7, { wet: 0 }); return; } play('coins', 0.8); play('leather', 1); },
   learn() { play(has('u_learn') ? 'u_learn' : 'book', 0.6, { wet: 0 }); if (!has('u_learn')) tone('triangle', 660, 990, 0.12, 0.08, 0.05); },
-  /** The parry window opening: a short bright tick. */
-  cue() { tone('sine', 1320, 1320, 0.06, 0.12); },
   /** A skeleton brute winding up: its blade dragged back, low (recorded; a rising tone until the sprite loads). */
   windup() { if (has('u_scrape')) play('u_scrape', 0.35, { rate: 0.8, wet: 0.15, lp: 3000 }); else tone('sine', 220, 330, 0.25, 0.06); },
   /** Level-up: our own fanfare in the spirit of WoW's: a deep boom, a swelling brass-and-choir major chord that
@@ -305,7 +312,7 @@ export const sfx = {
   fireball() { burst('lowpass', 600, 1800, 0.4, 0.35); },
   /** Thunderclap: the slam on stone and wood, a crack, and a long rumble. */
   thunderclap() {
-    if (has('p_thunderclap')) { play('p_thunderclap', 1.0, { vary: 0.04, wet: 0.35 }); burst('lowpass', 700, 50, 1.0, 0.25); return; }
+    if (has('p_thunderclap')) { play('p_thunderclap', 1.0, { vary: 0.04, wet: 0.35 }); return; }
     play('stone', 1.4, { rate: 0.7, wet: 0.4 }); play('wood', 1.1, { rate: 0.6, wet: 0.3 }); play('punchHeavy', 1.1, { rate: 0.6 });
     burst('lowpass', 900, 50, 1.0, 0.45); // the rumble after
   },
@@ -355,15 +362,36 @@ export const sfx = {
     burst('bandpass', 400, 3000, 0.7, 0.3, 1.2); [784, 1047, 1319, 1568].forEach((f, k) => tone('sine', f, f, 0.7, 0.06, 0.05 + k * 0.05)); },
   /** A projectile let go: its own recording, else the old twang or whoosh. */
   cast(m: Missile) {
-    if (has(castOf(m))) { play(castOf(m), 0.6, { vary: 0.05, wet: 0.12 }); return; }
+    if (has(castOf(m))) { if (fresh(castOf(m), m === 'drain' ? 0.9 : CUE_GAP)) play(castOf(m), 0.6, { vary: 0.05, wet: 0.12 }); return; }
     if (m === 'bow' || m === 'arcaneShot' || m === 'killShot' || m === 'throw' || m === 'hammer') this.twang(); else this.fireball();
   },
   /** A projectile landing (only recorded: the sparks carry it until then). */
-  land(m: Missile) { if (has(landOf(m))) play(landOf(m), 0.7, { vary: 0.05, wet: 0.15 }); },
+  land(m: Missile) { if (has(landOf(m)) && fresh(landOf(m))) play(landOf(m), 0.7, { vary: 0.05, wet: 0.15 }); },
   /** A holy chime (a quest's blessing). */
   holy() {
     if (has('u_shrine')) { play('u_shrine', 0.7, { vary: 0, wet: 0.3 }); return; }
     [523, 659, 784, 1047].forEach((f, k) => tone('sine', f, f, 0.6, 0.12, k * 0.07)); burst('bandpass', 800, 3000, 0.6, 0.2, 2); },
+  /** A health globe taken: a wet gulp and a breath of air, not coins. */
+  globe() { if (has('u_globe')) play('u_globe', 0.5, { wet: 0.05 }); else this.pickup(); },
+  /** A chest: its lid thrown back. */
+  chest() { if (has('u_chest')) play('u_chest', 0.55, { vary: 0.04, wet: 0.2 }); else play('wood', 0.6, { rate: 0.8 }); },
+  /** Somewhere new found (a place, a flight path, a whole zone explored: `big`). */
+  discover(big = false) { if (has('u_discover')) play('u_discover', big ? 0.5 : 0.35, { vary: 0, wet: 0.25 }); else this.learn(); },
+  /** A companion or a mount found: chimes and a harp. */
+  found() { if (has('u_found')) play('u_found', 0.55, { vary: 0, wet: 0.25 }); else this.learn(); },
+  /** A rare elite about: a far horn, and a growl under it. */
+  rare() { if (has('u_rare')) play('u_rare', 0.4, { vary: 0, wet: 0.3 }); },
+  /** A dungeon's bar full: the dark gathering, and a drum. */
+  gather() { if (has('u_gather')) play('u_gather', 0.6, { vary: 0, wet: 0.3 }); },
+  /** A boss down: a gong, horns and a harp. */
+  victory() { if (has('u_victory')) play('u_victory', 0.6, { vary: 0, wet: 0.3 }); else this.clear(); },
+  /** The way home opening. */
+  portal() { if (has('u_portal')) play('u_portal', 0.4, { vary: 0, wet: 0.3 }); },
+  /** Up on the gryphon, and down again. */
+  takeoff() { if (has('u_takeoff')) play('u_takeoff', 0.45, { vary: 0.03, wet: 0.1, lp: 4000 }); },
+  landed() { play('body', 0.35, { rate: 0.8 }); play('leather', 0.6, { delay: 0.05 }); },
+  /** No room in the bag: the strap pulled tight. */
+  bagFull() { play('belt', 0.6, { rate: 0.8, wet: 0 }); play('leather', 0.7, { rate: 0.8, delay: 0.06, wet: 0 }); },
   drop() { if (has('u_drop')) { play('u_drop', 0.5, { vary: 0.08, wet: 0.1 }); return; } tone('sine', 880, 1320, 0.25, 0.12); tone('triangle', 1320, 1760, 0.3, 0.08, 0.08); },
   /** An epic (the BiS set) dropping: a deep boom, a bright rising swell and magic bells ringing out (recorded; the
    *  synthesised one stands in until it loads). */
@@ -375,11 +403,11 @@ export const sfx = {
   },
   /** Picking up an item: leather and a jingle, and a little chime. */
   pickup() { if (has('u_pickup')) { play('u_pickup', 0.55, { wet: 0 }); play('leather', 0.9); return; } play('leather', 1.4); play('coins', 0.3, { delay: 0.04 }); tone('triangle', 990, 1320, 0.15, 0.06, 0.06); },
-  blast() { play('stone', 1.2, { rate: 0.8, wet: 0.3 }); burst('lowpass', 900, 60, 0.6, 0.35); },
+  blast() { if (has('s_blast')) { this.cue('s_blast', 0.8, { wet: 0.2 }); return; } play('stone', 1.2, { rate: 0.8, wet: 0.3 }); burst('lowpass', 900, 60, 0.6, 0.35); },
   /** The fury full: a blade drawn bright over a rush of fire. */
-  furyReady() { if (has('u_scrape')) play('u_scrape', 0.4, { rate: 1.25, wet: 0.2 }); play('draw', 1.4, { rate: 0.9 }); burst('lowpass', 300, 1500, 0.5, 0.3); },
+  furyReady() { if (has('s_fury')) { this.cue('s_fury', 0.8, { wet: 0.2 }); return; } if (has('u_scrape')) play('u_scrape', 0.4, { rate: 1.25, wet: 0.2 }); play('draw', 1.4, { rate: 0.9 }); burst('lowpass', 300, 1500, 0.5, 0.3); },
   /** One of its blows: the hit's own sound with a deep thud and a burst of fire under it. */
-  furyBlow() { play('punchHeavy', 1.1, { rate: 0.62, wet: 0.15 }); play('stone', 0.6, { rate: 0.7, wet: 0.2 }); burst('lowpass', 1300, 90, 0.4, 0.3); },
+  furyBlow() { if (has('s_furyBlow')) { this.cue('s_furyBlow', 0.85); return; } play('punchHeavy', 1.1, { rate: 0.62, wet: 0.15 }); play('stone', 0.6, { rate: 0.7, wet: 0.2 }); burst('lowpass', 1300, 90, 0.4, 0.3); },
   /** Another character picked on the character select: they step up to the dais, a soft shuffle of cloth and gear with
    *  a low, warm note under it (Steve, 2026-12-17: not the menu beep). */
   select() { play('cloth', 0.4, { wet: 0.1, lp: 3500 }); play('armour', 0.1, { delay: 0.06, wet: 0.1, lp: 3000 }); if (has('u_click')) return; /* (recorded set loaded: no tones) */ tone('sine', 392, 392, 0.7, 0.035, 0.02); tone('sine', 587, 587, 0.6, 0.02, 0.06); },
@@ -434,24 +462,17 @@ export function setMusicSetting(i: number) {
   musicLevel = i; try { localStorage.setItem(MUSIC_KEY, String(i)); } catch { /* private mode */ }
   if (!MUSIC_LEVELS[i].k && track) { const old = track; track = null; fadeOut(old, 1.5); }
 }
-/** How many pieces a ground has (music_<key>.ogg, then music_<key>_2.ogg and so on). */
-const TRACKS: Partial<Record<Ground, number>> = {
-  town: 2, plains: 3, forest: 3, moonwood: 3, cave: 2, crypt: 2, haunted: 3, swamp: 2, desert: 2, snow: 3, peaks: 2,
-  jungle: 2, cove: 2, canyons: 2, hinterlands: 2, felwood: 2, crater: 3,
-};
-/** The grounds still without their own borrow a neighbour's. */
-const BORROW: Partial<Record<Ground, Ground>> = { plague: 'crypt', barrens: 'desert' };
 const nextTrack: Partial<Record<string, number>> = {};
-let musicKey: Ground | null = null, musicAt = 0;
+let musicKey: Music | null = null, musicAt = 0;
 const between = ([a, b]: [number, number]) => a + Math.random() * (b - a);
 function fadeOut(old: NonNullable<typeof track>, fade: number) {
   const t = ctx!.currentTime;
   old.gain.gain.cancelScheduledValues(t); old.gain.gain.setValueAtTime(old.gain.gain.value, t); old.gain.gain.linearRampToValueAtTime(0, t + fade);
   setTimeout(() => { old.el.pause(); old.el.src = ''; old.gain.disconnect(); }, fade * 1000 + 200);
 }
-function startTrack(key: Ground) {
+function startTrack(key: Music) {
   if (!ctx || !musicGain) return;
-  const n = TRACKS[key] ?? 1, k = (nextTrack[key] ??= Math.floor(Math.random() * n)) % n;
+  const n = TRACKS[key], k = (nextTrack[key] ??= Math.floor(Math.random() * n)) % n;
   nextTrack[key] = k + 1;
   const el = new Audio(asset(`sounds/music_${key}${k ? `_${k + 1}` : ''}.ogg`));
   el.crossOrigin = 'anonymous';
@@ -464,13 +485,13 @@ function startTrack(key: Ground) {
   void el.play().catch(done);
   track = mine;
 }
-/** Each frame: the ground you're on (null: no music, as on the home screens) and whether it's hushed. */
-export function setMusic(ground: Ground | null, ducked = false) {
+/** Each frame: the music of where you are (soundscape.ts; null: none, as on the home screens) and whether it's hushed. */
+export function setMusic(key: Music | null, ducked = false) {
   if (!ctx) return;
   if (!musicGain) { musicGain = ctx.createGain(); musicGain.gain.value = 0; musicGain.connect(master); }
   const level = MUSIC_LEVELS[musicLevel].k;
   musicGain.gain.setTargetAtTime(MUSIC_VOLUME * level * (ducked ? 0.35 : 1), ctx.currentTime, 0.3);
-  const key = ground ? BORROW[ground] ?? ground : null, t = ctx.currentTime;
+  const t = ctx.currentTime;
   if (key !== musicKey) {
     musicKey = key; musicAt = t + between(MUSIC_FIRST);
     if (track) { const old = track; track = null; fadeOut(old, 4); }
@@ -478,27 +499,21 @@ export function setMusic(ground: Ground | null, ducked = false) {
   if (key && !track && level && !ducked && t > musicAt) startTrack(key);
 }
 
-/** Ambience (scripts/build-sfx.py): a looping bed for each kind of ground under the music (amb_<ground>.ogg, loaded when
- *  first wanted), a camp's fire crackling louder as you near it, the abbey's bells now and then in the city (louder by
- *  the church), and thunder rolling over the haunted woods' storm. */
+/** Ambience (scripts/build-sfx.py): a looping bed under the music (amb_<bed>.ogg, loaded when first wanted; soundscape.ts
+ *  says which is whose), a camp's fire crackling louder as you near it, the abbey's bells now and then in a town with a
+ *  church (louder by it), and the odd sound far off: thunder over the haunted woods, water dripping in a cave. */
 const AMB_VOLUME = 0.28, FIRE_NEAR = 16; // (halved 2026-12-17: Steve, still too loud)
 /** Calm places (the city and the home screens; Steve, 2026-12-17: "everything calmer and more subtle"): the ambience
  *  at `level` of its usual loudness, its highs rolled off above `lp` Hz (no buzzing insects or snapping fire up
  *  front), a fire's crackle no louder than `fire`. Elsewhere only the harshest highs go. */
 const CALM = { level: 0.6, lp: 2200, fire: 0.08 }, WILD_LP = 8000;
-/** Grounds that borrow another's bed. The city and Elwin Forest had a countryside bed full of buzzing insects
- *  (Steve, 2026-12-17: "sounds like there's bees. Remove that sound"): both now have the forest's gentle wind in the leaves.
- *  A new ground needs a bed of its own or a row here, or it's silent (`audio.test.ts`). */
-const AMB_OF: Partial<Record<Ground, string>> = { crypt: 'haunted', town: 'forest', plains: 'forest',
-  hinterlands: 'forest', crater: 'jungle', barrens: 'canyons', plague: 'haunted', felwood: 'haunted' };
-/** Grounds that hear only the wind of their bed, everything above `lp` Hz gone: no birdsong in Elwin Forest or the
- *  city (Steve, 2026-12-17: "The birdsong in the first zone is annoying"). */
-const WIND_ONLY: Partial<Record<Ground, number>> = { plains: 600, town: 600 };
-const beds: Record<string, Promise<AudioBuffer | null>> = {};
-const bedOf = (key: string) => beds[key] ??= fetch(asset(`sounds/amb_${key}.ogg`)).then(r => r.arrayBuffer()).then(b => ctx!.decodeAudioData(b)).catch(() => null);
-type Loop = { key: string; gain: GainNode; src?: AudioBufferSourceNode; dead?: boolean };
-let ambGain: GainNode | null = null, ambLp: BiquadFilterNode | null = null, bed: Loop | null = null, fire: Loop | null = null, nextBells = 0, nextThunder = 0;
-function loop(key: string, into: GainNode, fadeIn: number, level = 1): Loop {
+const beds: Partial<Record<Bed | 'fire', Promise<AudioBuffer | null>>> = {};
+const bedOf = (key: Bed | 'fire') => beds[key] ??= fetch(asset(`sounds/amb_${key}.ogg`)).then(r => r.arrayBuffer()).then(decode).catch(() => null);
+type Loop = { key: Bed | 'fire'; gain: GainNode; src?: AudioBufferSourceNode; dead?: boolean };
+let ambGain: GainNode | null = null, ambLp: BiquadFilterNode | null = null, bed: Loop | null = null, fire: Loop | null = null, nextBells = 0;
+/** When each of the place's far-off sounds is next due. */
+let farOf: Scape['far'], farAt: number[] = [];
+function loop(key: Bed | 'fire', into: GainNode, fadeIn: number, level = 1): Loop {
   const t = ctx!.currentTime, gain = ctx!.createGain(); gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(level, t + fadeIn); gain.connect(into);
   const l: Loop = { key, gain };
   void bedOf(key).then(buf => {
@@ -513,19 +528,19 @@ function stop(l: Loop, fade: number) {
   const t = ctx!.currentTime; l.gain.gain.cancelScheduledValues(t); l.gain.gain.setValueAtTime(l.gain.gain.value, t); l.gain.gain.linearRampToValueAtTime(0, t + fade);
   setTimeout(() => { try { l.src?.stop(); } catch { /* (never started) */ } l.gain.disconnect(); }, fade * 1000 + 200);
 }
-/** Each frame: the ground you're on (null: none), how far the nearest camp fire and church are (Infinity: none),
- *  whether it's hushed (paused or fallen), and whether it's a home screen: there only a fire crackling softly, no
+/** Each frame: what the place sounds like (null: nothing), whether you're in its town, how far the nearest camp fire and
+ *  church are (Infinity: none), whether it's hushed (paused or fallen), and whether it's a home screen: there only a fire crackling softly, no
  *  birdsong or wind (Steve, 2026-12-17), whatever the homeland. */
-export function setAmbience(ground: Ground | null, near: { fire: number; church: number }, ducked = false, menu = false) {
+export function setAmbience(scape: Scape | null, town: boolean, near: { fire: number; church: number }, ducked = false, menu = false) {
   if (!ctx) return;
   if (!ambGain || !ambLp) {
     ambLp = ctx.createBiquadFilter(); ambLp.type = 'lowpass'; ambLp.frequency.value = WILD_LP; ambLp.Q.value = 0.7; ambLp.connect(master);
     ambGain = ctx.createGain(); ambGain.gain.value = AMB_VOLUME; ambGain.connect(ambLp);
   }
   const t = ctx.currentTime;
-  const key = menu ? 'fire' : ground ? AMB_OF[ground] ?? ground : null, calm = menu || ground === 'town';
+  const key = menu ? 'fire' : scape?.bed ?? null, calm = menu || town;
   ambGain.gain.setTargetAtTime(AMB_VOLUME * (ducked ? 0.35 : 1) * (calm ? CALM.level : 1), t, 0.3);
-  ambLp.frequency.setTargetAtTime(!menu && ground && WIND_ONLY[ground] || (calm ? CALM.lp : WILD_LP), t, 0.3);
+  ambLp.frequency.setTargetAtTime(!menu && scape?.lp || (calm ? CALM.lp : WILD_LP), t, 0.3);
   if ((bed?.key ?? null) !== key) { if (bed) stop(bed, 2.5); bed = key ? loop(key, ambGain, 3) : null; }
   if (!key || menu) { if (fire) { stop(fire, 1); fire = null; } return; }
   // The fire: started on first coming near one, its level following the nearest.
@@ -533,15 +548,13 @@ export function setAmbience(ground: Ground | null, near: { fire: number; church:
   if (!fire && f > 0) fire = loop('fire', ambGain, 0.5, 0);
   if (fire) fire.gain.gain.setTargetAtTime(Math.min(f * f * 0.8, calm ? CALM.fire : Infinity), t, 0.25);
   if (ducked) return;
-  if (ground === 'town') {
+  if (town && near.church < Infinity) {
     // (Now and then, far off: a soft toll every few minutes, never loud even by the church.)
     if (!nextBells) nextBells = t + 60 + Math.random() * 60;
     else if (t > nextBells) { nextBells = t + 150 + Math.random() * 120; play('a_bells', Math.max(0.08, Math.min(0.3, 0.3 * (1 - near.church / 90))), { vary: 0, wet: 0.35, lp: 2500 }); }
   } else nextBells = 0;
-  if (ground === 'haunted' || ground === 'crypt') {
-    if (!nextThunder) nextThunder = t + 15 + Math.random() * 20;
-    else if (t > nextThunder) { nextThunder = t + 25 + Math.random() * 40; play('a_thunder', 0.3, { vary: 0.1, wet: 0.2 }); }
-  } else nextThunder = 0;
+  if (farOf !== scape?.far) { farOf = scape?.far; farAt = (farOf ?? []).map(f => t + between(f.every)); }
+  if (!town) farOf?.forEach((f, k) => { if (t > farAt[k]) { farAt[k] = t + between(f.every); play(f.cue, f.vol, { vary: 0.1, wet: 0.35 }); } });
 }
 
 /** Short buzzes on Android (ignored where unsupported). */

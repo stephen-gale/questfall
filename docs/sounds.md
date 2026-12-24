@@ -17,6 +17,10 @@ other) is `docs/sound-libraries.tsv`; this page is the curated part.
   quest item/accept/ready/hand-in, level-up, Hearthstone cast, buttons, camp cleared and achievements, Release Spirit,
   Resurrect, flights, Overpower and the brute's wind-up all have `u_*` cues (the synth stays as the fallback). To add a sound: add a cue
   to `CUES`, rebuild, play it in `sfx` with a fallback, bump `VERSION` in `public/sw.js`.
+- **Abilities** (2026-12-24): `src/ui/skillSounds.ts` says what each plays as it's cast, lands and ticks: `SKILL_SOUNDS`
+  every later skill, `MOVE_SOUNDS` the first eight of each class by its own name for them. The cues are `s_*`
+  (`sfx.cue(key, volume)`). A new skill needs its row there. The world's events (a place found, a boss down, a rare elite
+  about, a chest, a health globe, a companion, the gryphon) have `u_*` cues and an `sfx` function each.
 - **Sonniss #GameAudioGDC** (chosen 2026-12-15): professional libraries, free, royalty-free in games, no credit
   needed (licence: sonniss.com/gdc-bundle-license). They may NOT be handed on as loose sound files, so the sources live
   only in the private repo `stephen-gale/questfall-sound-src` (Ogg, the zips' folder layout, `listing.tsv`), never in
@@ -61,8 +65,9 @@ moonfire, rock). Mobs share a voice family, pitched and layered to tell them apa
 third of them), `_d` dying). The camp's call is the nearest of it, once each time it turns on you (`campCalls` in
 view.ts); at most one voice every 0.45 s. No hurt sounds yet. Families from the fetched libraries: orc, troll, small,
 murloc, man, woman, undead, ghost, dog, worgen, cat, bear, boar, herd, raptor, trex, dragon, snake, bird, pterro, bat, bug,
-rock, air, water, fire, ooze, tree, saw (shredder chainsaw), mech, monster (anything unlisted). A new mob: add its type
-to `VOICE`. The table below is the wish list for richer families (most libraries fetched hold only a few files).
+rock, air, water, fire, ooze, tree, saw (shredder chainsaw), mech, monster (anything unlisted), and since 2026-12-24 horse, goat,
+demon, demoness, bones (skeletons, who'd groaned like zombies), wasp, frog, sea, robot, arcane, ice and horror (tentacles, the faceless).
+Every family has all three kinds. A new mob: add its type to `VOICE` (`audio.test.ts` fails without). The table below is the wish list for richer families (most libraries fetched hold only a few files).
 
 | Family | Mobs (type ids) | Library (bundle) |
 |---|---|---|
@@ -89,22 +94,32 @@ to `VOICE`. The table below is the wish list for richer families (most libraries
 
 ## Ambience (Steve, 2026-12-15)
 
-**Levels (2026-12-17):** `TRIM` in `src/ui/audio.ts` brings each recorded spell and big move down to about a sword
-hit's loudness (measured from `sfx.ogg`; re-measure after rebuilding the sprite). Steve wants everything subtle.
+**What plays where** is one table, `src/ui/soundscape.ts` (2026-12-24): each place's bed of ambience, music, footsteps and
+far-off sounds (dripping water, chains, falling stones, steam, whispers, chimes, a church's toll, thunder). A zone goes
+by its look (`LOOK`), a dungeon or raid by who built its halls (`HALL`), and `PLACES` holds the ones that differ. **A new
+zone, dungeon or raid is heard at once by its look or halls; give it a row in `PLACES` if that's wrong for it.**
+`audio.test.ts` fails if a bed, a piece of music or a cue is missing or unused, or if somewhere under a roof has weather.
 
-**In the game (2026-12-16):** `setAmbience` in `src/ui/audio.ts`, called each frame from main.ts with the ground and
-how far the nearest camp fire and church are. Each kind of ground loops a 30 s bed (`public/sounds/amb_<ground>.ogg`,
-32 kHz mono, cut and cross-faded by `AMBIENCE` in `scripts/build-sfx.py`; loaded when first needed;
-a ground without one borrows another's, `AMB_OF`, checked by `audio.test.ts`); `amb_fire.ogg`
-crackles louder within 16 m of a camp fire; the abbey bells (`a_bells`) toll softly and far off every 2½-4½ minutes in the
-city; all ambience halved again on 2026-12-17 (Steve: still too loud; `AMB_VOLUME` 0.28); the city and the home screens
-are kept calmer still (`CALM`: ambience at 60% of that with the highs rolled off
-above 2.2 kHz, a fire's crackle kept faint, the city's footsteps a soft scuff; Steve, 2026-12-17); thunder (`a_thunder`) rolls over the haunted woods' rain every half minute or so. Camps of fire-keeping folk
-(`FIRE_KIN`, `campFire` in world.ts: orcs, trolls, bandits, gnolls, goblins, ogres...) have a fire pit in the middle
-(`lm_firepit`, no collision) that the view lights with a flickering flame. Beds: Ferallas
-deciduous forest (JSE, borrowed by the city and Elwin Forest: their countryside insects buzzed like bees, Steve
-2026-12-17), Moonwood owls and crickets, haunted woods a rainstorm with an evil drone under it, cave trickle,
-swamp insects and water, jungle night, desert wind, snow blizzard, peaks volcanic rumble and wind, cove waves, canyons howling wind. The table below lists more to fetch.
+**The beds** (`AMBIENCE` in `scripts/build-sfx.py`, `public/sounds/amb_<bed>.ogg`: 30 s loops, 32 kHz mono, loaded when
+first needed). Zones: forest, moonwood, haunted, swamp, jungle, crater, desert, snow, peaks, cove, canyons, fields,
+highlands, savanna, plague, felwood, nether. Dungeons: cave, crypt, scarlet, scourge, gaol, keep, blackrock, tinker,
+titan, elven, sunk, hive. And the camp fire (`amb_fire`), louder within 16 m of one (`FIRE_KIN`, `campFire` in world.ts).
+Rebuild some with `build-sfx.py SRC CC0 desert snow`, or only the sprite with `nobeds`.
+
+**Levels are for a phone (2026-12-24).** A phone's speaker plays next to nothing below 300 Hz, so sounds levelled as a
+whole came out wildly uneven on one: the crypt's music and two of the sword's six swings were silent, the desert's bed
+nearly so, the jungle's insects loudest of all. Everything new is measured above 300 Hz, weighted as the ear is: beds at
+-26.5 dB (`BED_PHONE`), music at -23 LUFS (`PHONE` in `build-music.py`), and the sprite's cues by `LEVEL` (voices -16,
+abilities -20). The older cues keep their `TRIM` in `src/ui/audio.ts`; don't give a levelled one a `TRIM` too. In a bed,
+what stands out (an owl, a clang) is eased back, as it comes round every half minute.
+
+**Steve's taste:** calm and subtle; no birdsong, crickets or flies (2026-12-17: the countryside bed "sounds like there's
+bees"; `Amb_Countryside_Day_Flying_Insects_Birds` never again), so only Ashenvale's forest keeps its far birds, and the
+city hears only the wind under them (`lp`). `AMB_VOLUME` is 0.28 after two halvings. The city, settlements and home
+screens are calmer still (`CALM`), the city's footsteps a soft scuff, and the bells (`a_bells`) toll far off every
+2½-4½ minutes in a town with a church.
+
+The table below lists more to fetch.
 
 | Where | Library (bundle) |
 |---|---|
@@ -121,8 +136,9 @@ swamp insects and water, jungle night, desert wind, snow blizzard, peaks volcani
 ## Music (Steve, 2026-12-17)
 WoW-like: slow, soft, drum-free pieces played now and then with long silences between, quiet enough to pass for
 ambience. CC0 from OpenGameArt via the zuujis-cc0 mirrors (`github.com/zuujis-cc0/opengameart-music[-N]`), listed by
-zone in `scripts/build-music.py` (credits in `public/sounds/CREDITS.md`). Never WoW's own tracks (Blizzard's; the repo
-and site are public). A new zone gets two or three pieces there and a count in `TRACKS` in `src/ui/audio.ts` (or a
-`BORROW` entry). West Plaguelands and the Barrens still borrow the crypt's and the desert's. Un'Gora Crater has its
-own hushed temple pieces (Steve 2026-12-21: the jungle's Tozan pair sounded too modern; he wants it mysterious), and the jungle's were swapped
-for The Oracle's Tell us Green Man and A_Thor's Mysterious Winds. Picked by mood and spectrogram, not by ear: swap any Steve doesn't like.
+key in `scripts/build-music.py` (credits in `public/sounds/CREDITS.md`). Never WoW's own tracks (Blizzard's; the repo
+and site are public). `TRACKS` in `src/ui/soundscape.ts` counts each key's pieces, and its tables say which place plays
+which. Since 2026-12-24 dungeons and raids have their own by who built them (scarlet: a chant and a cathedral; scourge,
+blackrock, titan, elven, sunk, tinker, keep), as do the Plaguelands, the Barrens and Outland (nether).
+Picked by mood, spectrogram and measurement (no steady beat, few hits a second), not by ear: swap any Steve doesn't like.
+Turned down by him as synthy or too modern: Yoiyami's Sunset Plains kin, Tozan's (all now out), Kothari's Forest Glade.
