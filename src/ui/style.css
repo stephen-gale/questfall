@@ -1455,3 +1455,17 @@ body.bigonly #ghost span { font-size: 17px; }
 .btn[data-n]:not([data-n=""])::after { content: attr(data-n); position: absolute; right: 5px; bottom: 5px; z-index: 3; min-width: 20px; height: 20px; border-radius: 10px; display: grid; place-items: center; font: 700 14px/1 var(--body); color: #ffe08a; background: #0b0a0cee; border: 1px solid #c9a862; box-sizing: border-box; pointer-events: none; }
 .btn.strike[data-n]:not([data-n=""])::after { right: 10px; bottom: 10px; }
 #banner small .nw { white-space: nowrap; }
+
+/* The Lore Library (pause menu): the regions folded as the achievements' categories are, their places inside; a place's page, and the
+   same words on parchment at the Meeting Stone. */
+#overlay button.loreplace { min-width: 0; width: 100%; min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 5px 12px 5px 6px; text-align: left; background: #0f0d10; border: 1px solid #2e2830; box-shadow: none; }
+.loreplace b { flex: 1; font: 400 16px var(--title); color: var(--text); } .loreplace span { font: 400 14px var(--body); color: var(--muted); }
+#overlay .zi { flex: none; width: 40px; height: 40px; border-radius: 5px; overflow: hidden; border: 1px solid #6b5434; background: #0c0a08; } #overlay .zi img { width: 100%; height: 100%; display: block; }
+.lorepage { width: min(353px, 100%); display: grid; justify-items: center; } #overlay .lorepage > .zi { width: 96px; height: 96px; border-radius: 8px; }
+.lore, .loreboss p { font: 400 16px/1.45 var(--body); text-align: left; }
+#overlay .lorepage :is(.lore, .loreboss p) { color: var(--text); max-width: none; } #overlay .lorepage .lore { margin: 16px 0 6px; }
+.loreboss { width: 100%; margin-top: 16px; text-align: left; } .loreboss::after { content: ''; display: block; clear: both; }
+.loreboss img { float: left; width: 96px; height: 96px; margin: 0 12px 4px 0; }
+.loreboss h3 { margin: 0 0 4px; font: 400 19px/1.2 var(--title); color: var(--gold); text-align: left; } .loreboss p { margin: 0; }
+#questcard .card.stone .loreboss h3 { margin: 0 0 4px; font-size: 19px; color: #14386e; text-align: left; } #questcard .card.stone :is(.lore, .loreboss p) { margin: 0; text-align: left; }
+#questcard .card.stone .tolore { display: block; width: auto; min-width: 116px; min-height: 44px; margin: 10px auto 0; padding: 0 12px; font: 14px var(--title); color: var(--btn-text); background: var(--btn-alt); border: 0; border-radius: 5px; box-shadow: var(--btn-edge); text-shadow: var(--outline); }
