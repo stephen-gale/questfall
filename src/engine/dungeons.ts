@@ -458,6 +458,7 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
   // ---- a boss's floor: lights in a ring round him ----
   const boss = D.build === 'halls' ? plan.boss(x, zz) : undefined;
   if (boss) {
+    if (DG_MODEL[made('medal')] && Math.floor(boss.x / CELL) === cx && Math.floor(boss.z / CELL) === cz) out.push({ kind: own('medal'), x: boss.x, z: boss.z, rot: 0, scale: 1, r: 0 }); // (the great inlay in the middle of his floor, where WoW's has one)
     for (let n = 0; n < BAY.ring; n++) {
       const t = (n + 0.5) / BAY.ring * Math.PI * 2, bx = boss.x + Math.sin(t) * BAY.out, bz = boss.z + Math.cos(t) * BAY.out;
       if (Math.floor(bx / CELL) === cx && Math.floor(bz / CELL) === cz && AROUND.every(([p, q]) => has(cx + p, cz + q)) && !plan.spots(bx, bz, BAY.out - 1)) out.push(...placed(own('torch'), bx, bz, 0));

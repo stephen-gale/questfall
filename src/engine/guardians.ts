@@ -40,7 +40,8 @@ export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fo
   | 'akilzon' | 'nalorakk' | 'janalai' | 'halazzi' | 'malacrass' | 'zuljin' | 'kalecgos' | 'sathrovarr' | 'brutallus' | 'felmyst' | 'alythess' | 'sacrolash' | 'muru' | 'entropius' | 'kiljaeden'
   | 'tenebron' | 'shadron' | 'vesperon' | 'sartharion' | 'malygos' | 'flamewatcher' | 'stormwatcher' | 'icewatcher' | 'stonewatcher' | 'saviana' | 'baltharus' | 'zarithrian' | 'halion'
   | 'leviathan' | 'ignis' | 'razorscale' | 'xt' | 'steelbreaker' | 'molgeim' | 'brundir' | 'kologarn' | 'auriaya' | 'hodir' | 'thorim' | 'freya' | 'mimiron' | 'vezax' | 'algalon' | 'yoggsaron'
-  | 'gormok' | 'dreadscale' | 'acidmaw' | 'icehowl' | 'jaraxxus' | 'gorgrim' | 'fjola' | 'eydis' | 'anubarakk'; // (the raids of the old world, each raid's bosses in their order, its last the last)
+  | 'gormok' | 'dreadscale' | 'acidmaw' | 'icehowl' | 'jaraxxus' | 'gorgrim' | 'fjola' | 'eydis' | 'anubarakk'
+  | 'marrowgar' | 'deathwhisper' | 'overlord' | 'saurfang' | 'festergut' | 'rotface' | 'putricide' | 'valanar' | 'keleseth' | 'taldaram' | 'lanathel' | 'svalna' | 'sindragosa' | 'lichking'; // (the raids of the old world, each raid's bosses in their order, its last the last)
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -1635,6 +1636,84 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Leeching Swarm', look: 'venom', every: 14, time: 2.6, radius: 9.5, hit: 1.6 },
     { kind: 'nova', name: 'Freezing Slash', look: 'frost', every: 8, time: 1.4, radius: 6, hit: 1.6 },
     { kind: 'call', name: 'Nerubian Burrowers', look: 'earth', at: [0.8, 0.55, 0.3], type: 'scarab', n: 2 }] },
+  // Icecrown Citadel's Lord Marrowgar.
+  marrowgar: { zone: 'icecrowncitadel', room: true, name: 'Lord Marrowgarr', base: 'giant', escort: 'thedamned', def: { hp: 3000, damage: 45, radius: 1.9, reach: 4.6, windup: 1.25, speed: 3.2, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Bone Storm', look: 'earth', every: 16, time: 2.6, radius: 9.5, hit: 1.6 },
+    { kind: 'bolt', name: 'Coldflame', look: 'frost', every: 6, time: 1.4, hit: 1.4, shot: 'waterbolt', speed: 13 },
+    { kind: 'call', name: 'Bone Spike Graveyard', look: 'earth', at: [0.75, 0.5, 0.25], type: 'thedamned', n: 2 }] },
+  // Icecrown Citadel's Lady Deathwhisper.
+  deathwhisper: { zone: 'icecrowncitadel', room: true, name: 'Lady Deathwisper', base: 'giant', escort: 'cultadherent', def: { hp: 2850, damage: 44, radius: 1.2, reach: 3.8, windup: 1.15, speed: 3.1, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'bolt', name: 'Shadow Bolt', look: 'storm', every: 5, time: 1.4, hit: 1.4, shot: 'shadow', speed: 14 },
+    { kind: 'nova', name: 'Death and Decay', look: 'venom', every: 12, time: 2.2, radius: 8.5, hit: 1.6 },
+    { kind: 'nova', name: 'Frostbolt Volley', look: 'frost', every: 9, time: 1.8, radius: 7, hit: 1.4 },
+    { kind: 'call', name: 'Rise Up, Servants', look: 'storm', at: [0.7, 0.35], type: 'cultzealot', n: 2 }] },
+  // Icecrown Citadel's High Overlord Saurfang, on his gunship.
+  overlord: { zone: 'icecrowncitadel', room: true, name: 'High Overlord Saurfeng', base: 'giant', escort: 'orc', def: { hp: 2900, damage: 45, radius: 1.1, reach: 3.8, windup: 1.05, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'charge', name: 'Cleaving Rush', look: 'earth', every: 9, time: 1.0, from: 5, hit: 1.5 },
+    { kind: 'bolt', name: 'Rocket Artillery', look: 'fire', every: 7, time: 1.4, hit: 1.5, shot: 'fireball', speed: 13 },
+    { kind: 'nova', name: 'Battle Fury', look: 'fire', every: 12, time: 1.9, radius: 7.5, hit: 1.5 },
+    { kind: 'call', name: 'Reavers, Attack!', look: 'blood', at: [0.7, 0.35], type: 'orc', n: 2 }] },
+  // Icecrown Citadel's Deathbringer Saurfang.
+  saurfang: { zone: 'icecrowncitadel', room: true, name: 'Deathbringer Saurfeng', base: 'giant', escort: 'fleshbeast', def: { hp: 3050, damage: 46, radius: 1.2, reach: 4, windup: 1.1, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Blood Nova', look: 'blood', every: 9, time: 1.7, radius: 7.5, hit: 1.5 },
+    { kind: 'bolt', name: 'Boiling Blood', look: 'blood', every: 6, time: 1.4, hit: 1.4, shot: 'shadow', speed: 14 },
+    { kind: 'charge', name: 'Rune of Blood', look: 'blood', every: 12, time: 1.0, from: 5, hit: 1.5 },
+    { kind: 'call', name: 'Call Blood Beasts', look: 'blood', at: [0.8, 0.55, 0.3], type: 'fleshbeast', n: 2 }] },
+  // Icecrown Citadel's Festergut.
+  festergut: { zone: 'icecrowncitadel', room: true, name: 'Festergutt', base: 'giant', escort: 'pusthorror', def: { hp: 3050, damage: 45, radius: 1.8, reach: 4.4, windup: 1.25, speed: 2.9, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Pungent Blight', look: 'fire', every: 17, time: 2.8, radius: 9.5, hit: 1.7 },
+    { kind: 'nova', name: 'Gaseous Blight', look: 'venom', every: 9, time: 1.7, radius: 7, hit: 1.4 },
+    { kind: 'bolt', name: 'Vile Gas', look: 'fire', every: 6, time: 1.4, hit: 1.4, shot: 'hex', speed: 13 }] },
+  // Icecrown Citadel's Rotface.
+  rotface: { zone: 'icecrowncitadel', room: true, name: 'Rotfayce', base: 'giant', escort: 'plaguegnome', def: { hp: 3050, damage: 45, radius: 1.8, reach: 4.4, windup: 1.25, speed: 2.9, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Slime Spray', look: 'venom', every: 10, time: 1.8, radius: 7.5, hit: 1.5 },
+    { kind: 'bolt', name: 'Mutated Infection', look: 'venom', every: 6, time: 1.4, hit: 1.4, shot: 'hex', speed: 13 },
+    { kind: 'nova', name: 'Ooze Flood', look: 'venom', every: 16, time: 2.6, radius: 9, hit: 1.6 },
+    { kind: 'call', name: 'Sticky Oozes', look: 'venom', at: [0.7, 0.35], type: 'ooze', n: 2 }] },
+  // Icecrown Citadel's Professor Putricide.
+  putricide: { zone: 'icecrowncitadel', room: true, name: 'Professor Putricyde', base: 'giant', escort: 'plaguegnome', def: { hp: 3150, damage: 46, radius: 1.1, reach: 3.8, windup: 1.1, speed: 3.4, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'bolt', name: 'Malleable Goo', look: 'venom', every: 5, time: 1.4, hit: 1.5, shot: 'hex', speed: 13 },
+    { kind: 'nova', name: 'Choking Gas Bomb', look: 'fire', every: 11, time: 2.0, radius: 8, hit: 1.6 },
+    { kind: 'nova', name: 'Slime Puddle', look: 'venom', every: 8, time: 1.6, radius: 6.5, hit: 1.4 },
+    { kind: 'call', name: 'Unstable Experiment', look: 'venom', at: [0.8, 0.55, 0.3], type: 'ooze', n: 2 }] },
+  // Icecrown Citadel's Prince Valanar.
+  valanar: { zone: 'icecrowncitadel', room: true, name: 'Prince Valanarr', base: 'giant', escort: 'bloodknight', def: { hp: 2750, damage: 43, radius: 1, reach: 3.6, windup: 1.05, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'bolt', name: 'Kinetic Bomb', look: 'earth', every: 6, time: 1.4, hit: 1.5, shot: 'lightning', speed: 13 },
+    { kind: 'nova', name: 'Empowered Shock Vortex', look: 'storm', every: 12, time: 2.2, radius: 8.5, hit: 1.6 },
+    { kind: 'charge', name: 'Invocation of Blood', look: 'blood', every: 10, time: 1.0, from: 5, hit: 1.4 }] },
+  // Icecrown Citadel's Prince Keleseth.
+  keleseth: { zone: 'icecrowncitadel', room: true, name: 'Prince Kelseth', base: 'giant', escort: 'darkmage', def: { hp: 2650, damage: 43, radius: 1, reach: 3.6, windup: 1.05, speed: 3.3, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'bolt', name: 'Shadow Lance', look: 'storm', every: 5, time: 1.4, hit: 1.4, shot: 'shadow', speed: 15 },
+    { kind: 'nova', name: 'Shadow Resonance', look: 'storm', every: 11, time: 2.0, radius: 8, hit: 1.5 },
+    { kind: 'bolt', name: 'Dark Nucleus', look: 'storm', every: 9, time: 1.4, hit: 1.6, shot: 'shadow', speed: 8 }] },
+  // Icecrown Citadel's Prince Taldaram.
+  taldaram: { zone: 'icecrowncitadel', room: true, name: 'Prince Taldarim', base: 'giant', escort: 'tactician', def: { hp: 2700, damage: 43, radius: 1, reach: 3.6, windup: 1.05, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'bolt', name: 'Conjure Flame', look: 'fire', every: 5, time: 1.4, hit: 1.4, shot: 'fireball', speed: 14 },
+    { kind: 'nova', name: 'Glittering Sparks', look: 'fire', every: 9, time: 1.7, radius: 7, hit: 1.5 },
+    { kind: 'charge', name: 'Vampire\'s Step', look: 'blood', every: 11, time: 1.0, from: 5, hit: 1.4 }] },
+  // Icecrown Citadel's Blood-Queen Lana'thel.
+  lanathel: { zone: 'icecrowncitadel', room: true, name: 'Blood-Queen Lana\'thell', base: 'giant', escort: 'darkmage', def: { hp: 3200, damage: 46, radius: 1.2, reach: 3.9, windup: 1.1, speed: 3.5, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Bloodbolt Whirl', look: 'blood', every: 15, time: 2.6, radius: 9.5, hit: 1.6 },
+    { kind: 'bolt', name: 'Twilit Bloodbolt', look: 'blood', every: 5, time: 1.4, hit: 1.4, shot: 'shadow', speed: 14 },
+    { kind: 'nova', name: 'Swarming Shadows', look: 'storm', every: 10, time: 1.8, radius: 7, hit: 1.5 },
+    { kind: 'charge', name: 'Vampiric Bite', look: 'blood', every: 12, time: 1.0, from: 5, hit: 1.5 }] },
+  // Icecrown Citadel's Sister Svalna.
+  svalna: { zone: 'icecrowncitadel', room: true, name: 'Sister Svalnar', base: 'valkyr', escort: 'ymirjar', def: { hp: 2750, damage: 43, radius: 1.1, reach: 3.7, windup: 1.1, speed: 3.6 }, moves: [
+    { kind: 'bolt', name: 'Impaling Spear', look: 'frost', every: 6, time: 1.4, hit: 1.5, shot: 'waterbolt', speed: 15 },
+    { kind: 'nova', name: 'Caress of Death', look: 'frost', every: 11, time: 2.0, radius: 8, hit: 1.6 },
+    { kind: 'call', name: 'Rise, Champions', look: 'frost', at: [0.65, 0.3], type: 'ymirjar', n: 2 }] },
+  // Icecrown Citadel's Sindragosa.
+  sindragosa: { zone: 'icecrowncitadel', room: true, name: 'Sindragossa', base: 'wyrm', escort: 'bonewhelp', def: { hp: 3500, damage: 47, radius: 2.3, reach: 5, windup: 1.3, speed: 3.2 }, moves: [
+    { kind: 'nova', name: 'Frost Breath', look: 'frost', every: 8, time: 1.7, radius: 7.5, hit: 1.5 },
+    { kind: 'nova', name: 'Blistering Cold', look: 'frost', every: 17, time: 2.8, radius: 9.5, hit: 1.7 },
+    { kind: 'bolt', name: 'Ice Tomb', look: 'frost', every: 6, time: 1.4, hit: 1.5, shot: 'waterbolt', speed: 13 },
+    { kind: 'call', name: 'Frostwing Brood', look: 'frost', at: [0.7, 0.35], type: 'bonewhelp', n: 3 }] },
+  // Icecrown Citadel's Lich King, on the Frozen Throne.
+  lichking: { zone: 'icecrowncitadel', name: 'The Lich King', base: 'giant', escort: 'valkyr', def: { hp: 4200, damage: 48, radius: 1.3, reach: 4.2, windup: 1.15, speed: 3.4, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'nova', name: 'Remorseless Winter', look: 'frost', every: 17, time: 2.8, radius: 8, hit: 1.7 },
+    { kind: 'bolt', name: 'Soul Reaper', look: 'storm', every: 6, time: 1.4, hit: 1.5, shot: 'shadow', speed: 14 },
+    { kind: 'nova', name: 'Defile', look: 'storm', every: 13, time: 2.1, radius: 6, hit: 1.6 },
+    { kind: 'call', name: 'Summon Val\'kyr', look: 'frost', at: [0.75, 0.5, 0.25], type: 'valkyr', n: 1 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help

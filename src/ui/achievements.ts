@@ -103,6 +103,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'blacktemple', name: 'Shell Company', plural: 'Temple beasts', types: ['dragonturtle'] },
   { id: 'sunwellwatch', name: 'Lights Out', plural: 'Sunwell guards', types: ['doomfire', 'reaverguard'] },
   { id: 'eternity', name: 'Eye Strain', plural: 'mages and sparks of the Eye', types: ['nexuslord', 'eternityscion', 'powerspark'] },
+  { id: 'citadel', name: 'Cold Reception', plural: 'dead, cultists and San\'layn of the Icecrown Citadell', types: ['thedamned', 'throneservant', 'cultzealot', 'cultadherent', 'plaguegnome', 'pusthorror', 'bloodknight', 'darkmage', 'tactician', 'bonewhelp'] },
   { id: 'tournament', name: 'Tournament Ladder', plural: 'snobolds and champions of the coliseum', types: ['snobold', 'champwarrior', 'champwarlock', 'champpaladin', 'champrogue', 'champpriest'] },
   { id: 'ulduar', name: 'Maker\'s Marks', plural: 'keepers, machines, stars and tentacles of Ulduan', types: ['titankeeper', 'compactbot', 'mechagnome', 'arachnobot', 'bomberbot', 'crushtentacle', 'constellation', 'leafent'] },
   { id: 'magtheridonn', name: 'Prison Visitor', plural: 'servants of Gruull and Magtheridonn', types: ['gronnpriest', 'lairbrute', 'hellwarder', 'hellchanneler'] },

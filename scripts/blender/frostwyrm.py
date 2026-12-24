@@ -4,13 +4,16 @@
 # their membrane left. Reference brief: mobs/frostwyrm/reference-brief.md (models branch).
 #
 #   python scripts/blender/frostwyrm.py <out dir> frostwyrm
-# writes <out>/frostwyrm.glb (Idle, Run, Bite, Hit, Death), frostwyrm.blend and frostwyrm_texture.png.
+#   python scripts/blender/frostwyrm.py <out dir> sindragosa     (the queen of them: bone gone brown and gold, great dark horns,
+#     wings strung from finger to finger with violet sinew, a violet mane; Icecrown Citadel)
+# writes <out>/<name>.glb (Idle, Run, Bite, Hit, Death), frostwyrm.blend and frostwyrm_texture.png.
 import bpy, sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector as Vec
 import dragonkit as D, drake
 from dragonkit import V, build, standard_parts, rgb, cone, loft, Part, resample, keyed
 OUT = (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])[-2]
+QUEEN = sys.argv[-1] == 'sindragosa'
 R = random.Random(7)
 P = dict(drake.OLD_P); F = dict(drake.OLD_F)
 P['wing'] = [(0.26, -0.35, 1.5), (1.25, 0.1, 2.35), (2.1, -0.35, 3.05)]
@@ -30,6 +33,10 @@ F['back_r'] = bone(0.13, (1.35, 0.95, 0.85, 0.8, 0.5)); F['front_r'] = bone(0.12
 F['claw'] = 0.15; F['spar_r'] = (0.1, 0.06)
 PAL = dict(main=rgb(196, 198, 180), light=rgb(238, 234, 208), dark=rgb(128, 140, 140), belly=rgb(196, 198, 178), belly_d=rgb(96, 110, 114), mem=rgb(96, 112, 124), mem_l=rgb(150, 176, 186), mem_d=rgb(40, 52, 68),
            horn=rgb(168, 160, 136), horn_d=rgb(92, 92, 88), horn_l=rgb(238, 230, 200), tooth=rgb(246, 240, 214), tooth_d=rgb(150, 150, 130), spike=rgb(196, 194, 172), spike_d=rgb(110, 122, 122), mouth=rgb(24, 40, 62))
+if QUEEN:
+    F['horns'] = [((0.05, 0.13, 0.16), (-0.62, 0.34, 1.15), 0.13, (0, 0, -0.3)), ((0.0, 0.2, 0.06), (-0.72, 0.66, 0.42), 0.11, (0, 0, -0.16)), ((0.05, 0.2, -0.08), (-0.42, 0.5, -0.2), 0.07, None), ((0.3, 0.08, 0.2), (0.1, 0.14, 0.52), 0.055, None), ((0.85, 0.0, 0.08), (0.78, 0.0, 0.32), 0.05, None), ((0.3, 0.1, -0.12), (0.2, 0.16, -0.42), 0.045, None)]
+    F['spikes'] = [(0.08 + 0.0345 * i, 0.2 + 0.26 * math.exp(-((i - 16) / 6) ** 2), 0.06) for i in range(26)]; F['club'] = [(0.02, 0.75, 0.07, (-50, 50)), (0.07, 0.5, 0.06, (-90, 0, 90))]
+    PAL.update(main=rgb(196, 164, 98), light=rgb(244, 220, 152), dark=rgb(110, 88, 54), belly=rgb(164, 136, 84), belly_d=rgb(76, 60, 42), mem=rgb(98, 52, 82), mem_l=rgb(146, 84, 118), mem_d=rgb(46, 24, 44), horn=rgb(58, 46, 46), horn_d=rgb(28, 22, 26), horn_l=rgb(120, 100, 88), spike=rgb(96, 78, 56), spike_d=rgb(44, 34, 30))
 A = dict(drake.OLD_A, wing_spread=0, wing_fold=0.02, run_flap=34)
 
 def parts(P):
@@ -52,6 +59,13 @@ def parts(P):
         for k in range(8):       # the rags: strips hung off the finger towards the next one
             u = 0.06 + 0.115 * k + R.uniform(-0.02, 0.02); r0 = W[2].lerp(t, u); to = (W[2].lerp(nx, u) - r0); L = R.uniform(0.4, 0.95) * (1.15 - 0.55 * u)
             if to.length > 1e-3: cone(rags, r0, r0 + to.normalized() * min(to.length * 0.95, L) + V(0, 0, -0.25 * L), 0.12 + 0.05 * R.random(), [b], region=D.R_MEMBRANE, sides=4, n=4, flat=0.14, up=tuple(d), bend=V(0, 0, -0.06))
+    if QUEEN:       # her wings are strung: sinews all the way across from each finger to the next, close as a harp's
+        for i, t in enumerate(tips):
+            nx = tips[i + 1] if i < 3 else Vec(P['wing_attach']) + V(0.5, 0.8, 0); base = W[2] if i < 3 else W[0]
+            for k in range(15): u = 0.1 + 0.058 * k; r0 = W[2].lerp(t, u); r1 = base.lerp(nx, u if i < 3 else 0.25 + 0.75 * u); m = r0.lerp(r1, 0.5) + (W[2] - r0) * 0.1 + V(0, 0, -0.06); loft(rags, [r0, m, r1], [(0.05, 0.025), (0.04, 0.02), (0.05, 0.025)], D.R_MEMBRANE, [f'finger{i}.L'], sides=4)
+        for i in range(1, 5):       # the mane
+            c = Vec(P['neck'][i])
+            for q in (-0.9, -0.3, 0.3, 0.9): cone(rags, c + V(0.16 * q, 0, 0.1), c + V(0.42 * q, 0.42, 0.34 - 0.25 * abs(q)), 0.1, [f'neck_{i - 1}'], region=D.R_MEMBRANE, sides=4, n=3, flat=0.4)
     for k in range(9): u = k / 8; r0 = W[0].lerp(W[1], u * 2) if u < 0.5 else W[1].lerp(W[2], u * 2 - 1); cone(rags, r0, r0 + V(0.05, 0.55 * R.uniform(0.6, 1.2), -0.55), 0.14, ['wing1.L' if u < 0.5 else 'wing2.L'], region=D.R_MEMBRANE, sides=4, n=4, flat=0.14, up=(1, 0, 0), bend=V(0, 0, -0.08))
     for p in (bones, rags): p.fixed = [{c[0]: 1.0} if len(c) == 1 else None for c in p.cand]
     beard = Part('Beard')       # dried hide hanging off the throat
@@ -72,4 +86,4 @@ def eyes(name, P, rig, mat, segs):       # and the cold fire in its ribs, lickin
     o = D.build_part(part, rig, segs, mat, False, 0); [o.data.uv_layers.remove(o.data.uv_layers[n]) for n in ('par', 'reg') if n in o.data.uv_layers]
     return D.join([e, o], f'{name}_Eyes')
 D.eyes = eyes
-build('Frostwyrm', P, PAL, A, parts, OUT, opts=dict(plates=26, belly_from=2, belly_to=3, eye_glow=1.6), eye_colour=(0.25, 0.8, 1.0))
+build('Sindragosa' if QUEEN else 'Frostwyrm', P, PAL, A, parts, OUT, opts=dict(plates=26, belly_from=2, belly_to=3, eye_glow=1.6), eye_colour=(0.25, 0.8, 1.0))
