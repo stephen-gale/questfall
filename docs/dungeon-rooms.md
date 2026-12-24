@@ -108,3 +108,7 @@ raids' `dg_yonder_raids.py` (each read after the files that first modelled the p
 | Trial of the Crusader | Argent Coliseum A, C and H, Coliseum's Gate | dark boards, banners | boards for slabs |
 | The Ruby Sanctum | Red Chamber, Rs02 to 05 | red trees, green grass | fitted: nothing changed |
 | Icecrown Citadel | Crimson Hall, Frostwing Halls, Citadel entrance | dark teal-blue iron, worn grey floors | the ladder-like strips and window patches out; teal for blue |
+
+## Round each set piece
+
+`courtsOf` (`src/engine/dungeons.ts`) frames every set piece in its room, so none stands alone on bare floor. In a hall: a border let into the floor (`dg_<code>_inlay` and its corner `_inlay_c`, cut by `inlays()` in `dungeonkit.py` from that floor's own paints), two of the hall's pillars behind, two torches before, and the room's furniture either side facing in. In a cave or a ruin: the room's own growth and litter round all but its front.

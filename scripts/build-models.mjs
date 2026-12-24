@@ -801,7 +801,7 @@ const MODELS = {
   // The haunted woods' deathless: the risen dead on KayKit's rig, one script for all three (scripts/blender/forsaken.py):
   // the warden (the Knight, helmed, a cleaver), the plaguebrewer (the Mage's robe let down, a hood, vials, a flask to throw)
   // and the deathstalker (the Rogue, hooded, two daggers). Their eyes, vials and flask glow (materials whose names end _glow).
-  gravewarden: { src: `${process.env.MOBS ?? 'mobs'}/forsaken/gravewarden.glb`, clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  gravewarden: { src: mob('gravewarden'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   deathstalker: { src: mob('deathstalker'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
   plaguebrewer: { src: mob('plaguebrewer'), clips: ['Idle', 'Running_A', 'Throw', 'Hit_A', 'Death_A'] },
   // The Blightsworn Necromancer (scripts/blender/necromancer.py): the Mage in a black robe to the ground, a tall pointed hat,
