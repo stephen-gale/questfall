@@ -38,7 +38,7 @@ import { BuildingPortrait, Face, Faces, Portrait, TargetFace } from './ui/portra
 import { GearIcons } from './ui/gearIcons';
 import { allEarned, checkAchievements, formatTime, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
 import { ACHIEVEMENTS, ACHIEVEMENT_POINTS, CATEGORIES, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
-import { hardOf, LATE, placesAt, riftBlow, riftEpic, riftHealth, riftSet, riftSpot, STONE } from './engine/rifts';
+import { hardOf, LATE, placesAt, riftBlow, riftEpic, riftHealth, riftSet, riftSpot, STONE, stoneNewest } from './engine/rifts';
 import type { Input, Rift, State } from './engine/types';
 import { buzz, groundOf, hushAudio, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
 import { Controls, HOLD_MS } from './ui/input';
@@ -1773,7 +1773,9 @@ async function start() {
   const goOn = (r: Rift, or: string) => `<p class="deep"><b>${r.tier ? `Nether Rift ${r.tier}` : esc(BIOME_LABEL[r.zone])}</b><span>${r.tier ? `${esc(BIOME_LABEL[r.zone])} · ` : ''}${Math.floor(r.fill / RIFT.need * 100)}%</span></p><button class="ok in">Continue</button><h3 class="or">${or}</h3>`;
   /** The Meeting Stone's card (Steve 2026-12-24: "a Meeting Stone in the city to open the dungeon selection screen"): the old
    *  world's dungeons in WoW's order, each open from its level, the last nine under the set they leave; tap one to go in. */
+  const stoneFresh = () => stoneNewest(state.level) > (profile.stoneSeen ?? 0);
   const openStone = () => {
+    if (stoneFresh()) { profile.stoneSeen = stoneNewest(state.level); saveProfile(profile); }
     const r = state.rift?.tier === 0 ? state.rift : undefined, done = state.recent.rifts ?? [], end = state.level >= RIFT.level;
     const row = (k: ZoneKind) => {
       const open = dungeonOpen(state, k, riftsAny()), hard = hardOf(0, k, state.level), set = riftSet(0, k, state.level);
@@ -1866,6 +1868,7 @@ async function start() {
   const smithy = () => { const z = zone(state.worldSeed); return z.kind === 'town' && z.town ? z.town.pieces.find(q => q.kind.startsWith('t_blacksmith_')) ?? null : null; };
   /** Where you can sell (Steve, 2026-12-17: items are sold at a shop, not from the menu): the market, the only place
    *  (Steve 2026-12-18; the city and every settlement has one). */
+  const stone = () => zone(state.worldSeed).town?.pieces.find(q => q.kind === 't_meeting_stone') ?? null;
   const merchant = () => zone(state.worldSeed).town?.pieces.find(q => q.kind.startsWith('t_market_')) ?? null;
   /** Whether the merchant has anything for you: something in your bag to sell, the next bag, affordable at your level, or a first mount, then a first swift one, once you can ride it. */
   const noMount = () => !!profile.rides && !profile.mounts?.some(id => canRide(profile, id));
@@ -2769,7 +2772,7 @@ async function start() {
     // to spend; Steve, 2026-12-18).
     // The tavern only till you've used it once; the blacksmith from your first set look till you've been to it (Steve 2026-12-23).
     placeBoard(); placeRift();
-    view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, profile.looks?.length && !profile.hints?.includes('wardrobe') ? smithy() : null, shopWorthIt() ? merchant() : null, profile.hints?.includes('tavern') ? null : tavern()])].filter(b => !!b));
+    view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, profile.looks?.length && !profile.hints?.includes('wardrobe') ? smithy() : null, shopWorthIt() ? merchant() : null, stoneFresh() ? stone() : null, profile.hints?.includes('tavern') ? null : tavern()])].filter(b => !!b));
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.
