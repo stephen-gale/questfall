@@ -404,6 +404,9 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Fel Tendrils | collect | 6 fel tendrils | Fellwood's Spellmaw Felhounds | 60% | 260 |
   | The End Is Written | collect | 8 Duskhammer tracts | Duskhammer cultists (Silithus, Searing Gorge, Blackrock Depths, Blackfathom, Darkshore) | 60% | 260 |
   | Sigils of the Pact | collect | 8 Ebon sigils | Fellwood's Ebonpact cultists (warlocks and enforcers) | 60% | 260 |
+  | Marching Orders | collect | 5 legion seals | Felsworn Legionnaires (the Blasted Land, Ashen Vale, Hellfire Peninsular, Blades Edge Mountains, Shadowmoon Vale) | 60% | 260 |
+  | Whip Round | collect | 5 barbed whips | Shadowlash Temptresses (the Blasted Land, Ashen Vale, Desolance, Winterspring Vale) | 60% | 260 |
+  | Return to Sender | collect | 5 sacks of tribute | Snobold Vassalls (Boreal Tundra, Howling Fjords, the Stormy Peaks) | 60% | 260 |
   | Imp Horns | collect | 8 imp horns | Fellwood's Cackling Imps (by the satyrs' fel circle) | 60% | 260 |
   | Satyr Horns | collect | 8 satyr horns | Fellwood's Shadehorn satyrs (ravagers, hellcallers and nightstalkers) | 60% | 260 |
   | Claw Necklaces | collect | 8 claw necklaces | Moonwood's furbolgs (ravagers and totemcallers) | 60% | 260 |
@@ -483,6 +486,9 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Banish the Bound | slay | banish 10 Bound Voidwalkers | Fellwood's Bound Voidwalkers | every kill | 200 |
   | Restless Spirits | slay | slay 10 Starfallen Apparitions | Moonwood's Starfallen Apparitions | every kill | 200 |
   | Lords of the Dusk | slay | slay 4 Duskmantle Dreadlords | Fellwood's Duskmantle Dreadlords | every kill | 220 |
+  | Break Ranks | slay | slay 8 felguards | Felsworn Legionnaires | every kill | 220 |
+  | Cold Shoulder | slay | banish 8 succubi | Shadowlash Temptresses | every kill | 200 |
+  | Small and Many | slay | slay 8 snobolds | Snobold Vassalls | every kill | 200 |
   | Stones from the Sky | slay | shatter 6 Shardfall Infernals | Fellwood's Shardfall Infernals | every kill | 200 |
   | Owlbeast Country | slay | slay 10 owlbeasts | the Hinterland' Highland Owlbeasts | every kill | 200 |
   | Clear the Roosts | slay | slay 10 moonkin | Moonwood's moonkin | every kill | 200 |
