@@ -462,6 +462,36 @@ const COVER: Partial<Record<string, Cover>> = {
     perCell: 4, cluster: ['glowcap'],
   },
 };
+// ---- the old world's zones whose grass isn't their look's (Steve, 2026-12-24; docs/environment.md) ----
+
+/** Grass in a zone's own colours: short, and long if `tall`, with what else grows or lies among it. */
+const turf = (dark: string, light: string, perCell: number, tall: number, rest: Cover['pieces'], weights: Record<string, number>, cluster?: string[]): Cover => ({
+  pieces: { grass: v => grass(v, 10, 0.46, dark, light), tall: v => grass(v + 9, 14, 0.7, dark, light, 0.28), ...rest }, weights: { grass: 5, tall, ...weights }, perCell, cluster });
+const stones = (dark: string, light: string) => (v: number) => pebbles(v, 3, 0.1, dark, light), sticks = (dark: string, light: string) => (v: number) => twigs(v, 4, 0.42, dark, light);
+Object.assign(COVER, {
+  blackfathom: COVER.cove!, scarletgraveyard: COVER.haunted!, stratholmedead: COVER.haunted!, // (dungeons that keep their look's)
+  westfall: turf('#7a5a1c', '#e8c25a', 9, 4, { stones: stones('#7a6a50', '#b0a080'), weed: v => flowers(v, 3, 0.24, '#d8b040', '#8a5a18', '#6a5a24') }, { stones: 0.5, weed: 0.4 }, ['weed']),
+  redridge: turf('#4e5420', '#a8a848', 8, 1.8, { stones: stones('#6a3420', '#b87a54'), sticks: sticks('#4a2a1c', '#8a6040') }, { stones: 1.6, sticks: 0.4 }),
+  mulgore: turf('#76802e', '#dcd878', 11, 5, { yellow: v => flowers(v, 4, 0.28, '#f6d430', '#d08a18', '#6a7a2a'), white: v => flowers(v, 4, 0.26, '#fafaf0', '#f0c830', '#6a7a2a') }, { yellow: 0.6, white: 0.5 }, ['yellow', 'white']),
+  haunted: turf('#16261e', '#4c6c50', 7, 1.6, { leaves: v => litter(v, 8, 0.15, ['#4a3a20', '#5a4424', '#3a3020']), sticks: sticks('#1e1a18', '#4a4038'), pale: v => mushrooms(v, 3, 0.13, '#b8b0a0', '#d0c8b8') }, { leaves: 1.4, sticks: 1, pale: 0.4 }, ['pale']),
+  silverpine: turf('#223a30', '#6c8c70', 7, 1.4, { fern: v => fern(v, 6, 0.55, '#1c382e', '#54786a'), sticks: sticks('#2a2620', '#5a5248'), stones: stones('#3c4640', '#7c8a80') }, { fern: 1.4, sticks: 0.8, stones: 0.5 }, ['fern']),
+  tirisfal: turf('#3a3a18', '#8a8a44', 7, 1.4, { leaves: v => litter(v, 8, 0.15, ['#7a4a20', '#6a4a24', '#5a4a2a']), sticks: sticks('#2a2018', '#5a4a3a'), pale: v => mushrooms(v, 3, 0.13, '#c8b888', '#d8d0b0') }, { leaves: 1.2, sticks: 0.9, pale: 0.5 }, ['pale']),
+  deadwind: { pieces: { dry: v => grass(v, 6, 0.32, '#3a3e40', '#8a8e88', 0.2), stones: stones('#3a4048', '#7e8894'), sticks: sticks('#3a3a3c', '#74767a') }, weights: { dry: 1, stones: 2, sticks: 0.8 }, perCell: 3.4 },
+  epl: turf('#5a3018', '#b87438', 5, 1, { sticks: sticks('#2a2018', '#5a4a3a'), tan: v => mushrooms(v, 3, 0.15, '#b88a5a', '#d8c4a0'), leaves: v => litter(v, 6, 0.14, ['#7a3a1c', '#8a4a20', '#5a3420']) }, { sticks: 1, tan: 0.6, leaves: 1.2 }, ['tan']),
+  desolace: { pieces: { dry: v => grass(v, 9, 0.42, '#4a463e', '#a8a090', 0.2), stones: stones('#5a5856', '#a09c94'), sticks: sticks('#6a6660', '#b0aaa0') }, weights: { dry: 2, stones: 1.4, sticks: 0.6 }, perCell: 4 },
+  blastedlands: { pieces: { dry: v => grass(v, 7, 0.34, '#4a1c10', '#a05a38', 0.22), stones: stones('#4a1a12', '#a0503a'), sticks: sticks('#2a1412', '#5a342a') }, weights: { dry: 0.8, stones: 2, sticks: 0.5 }, perCell: 3.4 },
+  thousandneedles: { pieces: { dry: v => grass(v, 9, 0.4, '#7a5a30', '#dcc080', 0.22), stones: stones('#8a6c4c', '#d0b088'), shrub: v => twigs(v, 8, 0.32, '#5a4030', '#a08060', true) }, weights: { dry: 1.2, stones: 1.6, shrub: 0.5 }, perCell: 3 },
+  searinggorge: { pieces: { stones: stones('#2a1e18', '#644a3a'), cinders: v => pebbles(v, 4, 0.12, '#1e1612', '#43342c', undefined, '#ff7a20'), sticks: sticks('#14100e', '#3e2e26') }, weights: { stones: 2, cinders: 0.4, sticks: 0.6 }, perCell: 3.6 },
+  wetlands: turf('#5c5a20', '#c8b450', 10, 5, { fern: v => fern(v, 6, 0.55, '#34441c', '#7c8c3c'), moss: v => rosette(v, 5, 0.09, '#2c4418', '#6a8a34'), cap: v => mushrooms(v, 3, 0.12, '#7a5030', '#c0b090') }, { fern: 1.4, moss: 1, cap: 0.3 }, ['cap']),
+  dustwallow: turf('#4a3c1c', '#a08848', 6, 2.4, { sticks: sticks('#2a2218', '#5a4a34'), cap: v => mushrooms(v, 3, 0.12, '#7a5030', '#c0b090'), moss: v => rosette(v, 5, 0.09, '#34381c', '#666a34') }, { sticks: 0.8, cap: 0.5, moss: 1 }, ['cap']),
+  hillsbrad: turf('#4a5420', '#a8a84c', 9, 2, { yellow: v => flowers(v, 4, 0.28, '#f2c830', '#c07818', '#4a6a24'), leaves: v => litter(v, 7, 0.15, ['#b8862a', '#a0562a', '#8a6a2a']), stones: stones('#5a5a50', '#9a988a') }, { yellow: 0.6, leaves: 0.9, stones: 0.4 }, ['yellow']),
+  arathi: turf('#5a6228', '#b4bc60', 11, 4, { heather: v => flowers(v, 5, 0.22, '#8a4a90', '#c080c0', '#5a5a28'), stones: stones('#5e5e58', '#a4a298') }, { heather: 0.6, stones: 0.7 }, ['heather']),
+  alterac: { pieces: { tuft: v => snowTuft(v), dull: v => grass(v, 8, 0.38, '#4a5436', '#8c9468'), stones: stones('#4a5058', '#8a9098') }, weights: { tuft: 1.6, dull: 1.4, stones: 1.6 }, perCell: 4.5 },
+  teldrassil: turf('#1c4426', '#5c9c54', 8, 1.5, { fern: v => fern(v, 6, 0.6, '#163c28', '#4a8a5c'), violet: v => flowers(v, 3, 0.26, '#c890ff', '#f8e8ff', '#1e4a38', 0.9), leaves: v => litter(v, 7, 0.15, ['#7a3a6a', '#5a3a7a', '#6a4a5a']), glowcap: v => mushrooms(v, 3, 0.14, '#80e0f0', '#c8d8e0', 0.8) }, { fern: 1.8, violet: 0.6, leaves: 0.8, glowcap: 0.35 }, ['violet', 'glowcap']),
+  darkshore: turf('#303a30', '#7c8870', 6, 1, { fern: v => fern(v, 7, 0.65, '#2c3a2e', '#6c8068'), sticks: sticks('#2e2a28', '#686058'), stones: stones('#40484a', '#848e90') }, { fern: 2.4, sticks: 0.9, stones: 0.7 }, ['fern']),
+  moonglade: turf('#144030', '#4c9a72', 9, 2, { fern: v => fern(v, 6, 0.6, '#103c30', '#3c8a6c'), blue: v => flowers(v, 3, 0.28, '#7ad8ff', '#e0f8ff', '#1e4a48', 0.9), white: v => flowers(v, 3, 0.26, '#e8f4ff', '#c0d8ff', '#1e5a40', 0.6) }, { fern: 1.6, blue: 0.7, white: 0.5 }, ['blue', 'white']),
+  cove: turf('#7a4418', '#e8983c', 10, 4, { stones: stones('#5e5248', '#a09080'), leaves: v => litter(v, 7, 0.15, ['#b8502a', '#c8862a', '#8a3a20']) }, { stones: 0.5, leaves: 1 }),
+} satisfies typeof COVER);
 const VARIANTS = 3;
 const built = new Map<string, Piece>();
 function piece(kind: string, name: string, v: number) {

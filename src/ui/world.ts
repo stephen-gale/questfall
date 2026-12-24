@@ -16,6 +16,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { cobbleTile, cobbleStones, paintGround, grainFloor, soilTile } from './ground';
 import { CoverView } from './cover';
 import { FAR_LOOK } from './farLooks';
+import { TINTS } from './tints';
 import type { ZoneKind } from '../engine/world';
 import { effects, windOf, windy } from './gfx';
 import { heightAt } from './terrain';
@@ -257,13 +258,14 @@ function levelTile(g: THREE.BufferGeometry) {
 const TALL = 'tall_', LIFT_AT = 0.3, LIFT_BY = 2.3;
 /** The kind a grown tree was before it grew. */
 const bare = (kind: string) => (kind.startsWith(TALL) ? kind.slice(TALL.length) : kind);
-/** A kind's alias (a grown tree: its own kind's, with its trunk lifted). */
+/** A kind's alias (a grown tree: its own kind's, with its trunk lifted; `<kind>~<tint>`: in a zone's own colour, tints.ts). */
 function aliasOf(kind: string): ((typeof ALIAS)[string] & { lift?: boolean; style?: SettleStyle }) | undefined {
   const own = repainted(kind);
   if (own) return own;
-  if (!kind.startsWith(TALL)) return ALIAS[kind];
-  const b = bare(kind);
-  return { ...(ALIAS[b] ?? { file: b }), lift: true };
+  const cut = kind.indexOf('~');
+  if (!kind.startsWith(TALL) && cut < 0) return ALIAS[kind];
+  const b = bare(cut < 0 ? kind : kind.slice(0, cut)), base = ALIAS[b] ?? { file: b }, t = cut < 0 ? undefined : TINTS[kind.slice(cut + 1)];
+  return { ...base, ...(kind.startsWith(TALL) && { lift: true }), ...(t && { mul: t.mul && base.mul ? t.mul.map((c, i) => c * base.mul![i]) as [number, number, number] : t.mul ?? base.mul, colour: { ...base.colour, ...(t.leaf && { Green: t.leaf, DarkGreen: t.leaf.map(c => c * 0.62) as [number, number, number] }), ...(t.wood && { Wood: t.wood }), ...(t.snow && { Snow: t.snow }) } }) };
 }
 /** A tree's part with its trunk drawn out (`TALL`): in the model's own space (`matrix` applied), `top` its height. */
 function lifted(geometry: THREE.BufferGeometry, matrix: THREE.Matrix4, top: number) {
@@ -618,7 +620,7 @@ export class WorldView {
       // (Each area's rock, then its open ground: the swamp brown mud, the peaks dark ash, the haunted woods dead leaf
       // litter, the plains bright grass, the jungle a mossy floor.)
       const own = FAR_LOOK[dg.zone], FLOOR = { ...FLOORS }, road = own?.road ?? ROAD[dg.kind];
-      if (own) FLOOR[dg.kind] = own.floor;
+      if (own?.floor) FLOOR[dg.kind] = own.floor;
       if (dg.hall) FLOOR[dg.kind] = ['#0c0c10', '#26262a']; // (built halls: black past their walls)
       s.fillStyle = FLOOR[dg.kind][0]; s.fillRect(0, 0, small.width, small.height);
       // (The zone's second country, `Cave.alt`, in its own colours: the plains' highlands a darker moorland green, the

@@ -56,3 +56,57 @@ read like them at our camera, without changing the flat KayKit look.
   likewise (`LOW_FIT`). A ring of far grass out to 76 m was tried and taken out (Steve wants a high frame rate: the
   ground's painted grass carries the distance); draw calls 389 → 369 at an Elwin Forest camp.
 - **The Barrens:** khaki grass ground (no sand ripples) with broad patches of rust-red dirt, paler tan roads.
+
+## The old world's zones, each its own (2026-12-24)
+
+Steve: "Do a review of landscape environment props and landmarks. Ensure all zones match their wow counterparts with relevant
+scenery etc". Zones that shared a look had shared its trees, rocks and grass (Westfall was Elwynn in gold light, Azshara a tropical
+beach). Each was set beside up to nine pictures of its WoW zone (warcraft.wiki.gg's; the sheets and ours beside them are in the
+project's files, `scenery-review/`), and those that strayed have their own row now, as the far continents' zones do:
+
+- what grows and stands: `HOME_SCENERY` in `src/engine/homeScenery.ts` (`farProps` in world.ts lays it out), in the zone's own
+  colours by a tint on the model's name (`un_pine_1~silver`: `TINTS` in `src/ui/tints.ts`), so no new models are loaded;
+- its ground, roads, haze and map colours: `FAR_LOOK` in `src/ui/farLooks.ts`; its grass and flowers: `COVER` in `src/ui/cover.ts`.
+
+| Zone | Trees, rocks and roadsides | Ground and light |
+|---|---|---|
+| Elwynn | broad green oaks, stumps and logs, rail fences | its look's |
+| Westfall | gold grass, few trees, all of them rust or olive, hay and rail fences | gold grass |
+| Redridge | red-orange earth and rock, olive-gold trees | red-orange earth under olive grass |
+| Duskwood | huge dark trees and bare ones, dark grass, fences and lanterns, graves only at its landmarks | dark green-blue grass, brown paths |
+| Deadwind Pass | grey-blue rock and gnarled grey trees, hardly a blade of grass | grey-blue dust and rock |
+| Dun Morogh | blue-white pines, many of them | its look's |
+| Loch Modan | green pines among grey-tan boulders | fresh green on tan earth |
+| The Wetlands | umbrella trees and willows over golden reeds | green-brown marsh under open sky |
+| Arathi | open golden-green moor, grey boulders, a few round pale trees, old dry-stone walls | golden-green moor |
+| Hillsbrad | pines turning yellow, red and green together | green turning gold |
+| Alterac | grey boulders, yellow and green pines, snow lying thin between | thin snow over grey stone and dull green |
+| The Hinterlands | dark pines, tall and close, and orange boulders | deep green under its pines |
+| Silverpine | tall blue-green pines in the gloom, grey-green rock | grey-green grass in a cold mist |
+| Tirisfal | olive pines and dead ones, orange rock | olive grass, orange-brown bare earth, a green dusk |
+| The Western Plaguelands | olive-brown pines, broken farm fences | brown earth in an orange-brown haze |
+| The Eastern Plaguelands | rust-red conifers, burnt-orange ground, great tan toadstools | burnt-orange ground in a brown haze |
+| The Badlands | red rock and orange boulders, dead trees with their arms up | red earth, orange in the sun |
+| The Searing Gorge | burnt brown rock and burnt trees | burnt brown rock and ash |
+| The Burning Steppes | black rock, spikes of burnt trees | grey-brown ash over black rock |
+| The Swamp of Sorrows | mossy willows and roots over reeds, an orange-brown gloom | brown mire in an orange-brown gloom |
+| The Blasted Lands | red earth and rock, hardly a tree | blood-red earth |
+| Teldrassil | great trees in magenta and purple, some olive, over green ground | green grass in a violet dusk |
+| Darkshore | grey-olive conifers on pale trunks, grey ground, bracken | grey ground, a cold grey-blue dusk |
+| Moonglade | rounded dark teal trees | teal-green grass by moonlight |
+| Stonetalon | red rock, green pines and dead snags | red-brown earth, dull green grass on it |
+| Durotar | orange-red earth, rounded rocks, flat acacias, cacti | orange-red dust |
+| Mulgore | a pale gold-green sea of grass, cream rock, tall lone pines | pale gold-green grass to the horizon |
+| Thousand Needles | tan mesas on cracked pale ground | cracked tan ground under a bright, pale haze |
+| Dustwallow | brown mire, bare trees and mossy ones, gold-brown reeds | grey-brown mud in a heavy mist |
+| Tanaris | pale cream sand and rock, cacti, the odd palm | pale cream sand under a clear, white-hot sky |
+| Silithus | tan-brown waste, purple and amber crystal, the hives' spikes | tan-brown dust in an orange haze |
+| Azshara | orange grass under red, orange and gold conifers, bare black trees, grey-brown rock | orange grass above a cold sea |
+| Winterspring | tall snowy pines with violet in their shadows | its look's |
+
+Fair as they were, so left alone: the Barrens, Stranglethorn, Ashenvale, Feralas, Felwood, Un'Goro and Desolace's dressing.
+
+**Landmarks** that weren't what stands there in WoW were changed for what is (56, in `scripts/wow-maps/marks.txt`): centaur
+villages in Desolace, thorn dens for the Barrens' quilboar, harpy roosts, ogre camps, the Arathi circles, silithid hives, troll ruins in
+the Hinterlands, bandit camps in Alterac, the digs in the Badlands. Three places with nothing of ours like them have no set piece
+(the Cleft, Thistleshrub Valley, Irontree Woods).

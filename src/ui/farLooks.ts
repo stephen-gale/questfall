@@ -5,17 +5,79 @@ import type { ZoneKind } from '../engine/world';
 
 export interface FarLook {
   /** Its rock's floor, its open ground and its roads. */
-  floor: [rock: string, open: string]; road: string;
+  floor?: [rock: string, open: string]; road?: string;
   /** As `View.LIGHT`'s rows. */
-  light: [fog: number, near: number, far: number, hemi: number, hemiColour: number, sun: number, sunColour: number];
+  light?: [fog: number, near: number, far: number, hemi: number, hemiColour: number, sun: number, sunColour: number];
   /** Over its look's sky. */
-  sky: { zenith: number; cloud: number; glow: number; stars?: boolean; moon?: number; land?: number };
+  sky?: { zenith: number; cloud: number; glow: number; stars?: boolean; moon?: number; land?: number };
   /** As `View.WATER`'s rows. */
   water?: [shallow: number, deep: number, glow: number, bank: number, glint?: number, foam?: number, murk?: number];
   /** The minimap's ground and rock. */
-  map: { open: string; shut: string };
+  map?: { open: string; shut: string };
 }
 export const FAR_LOOK: Partial<Record<ZoneKind, FarLook>> = {
+  // ---- the old world's, where a zone's ground or light isn't its look's (Steve, 2026-12-24: every zone to match its WoW zone; the census: docs/environment.md) ----
+  // Westfall: gold grass.
+  westfall: { floor: ['#6a5626', '#a8863a'], road: '#b89660', map: { open: '#c0a04c', shut: '#5e4c24' } },
+  // Redridge: red-orange earth under olive grass.
+  redridge: { floor: ['#4e4226', '#7e7038'], road: '#ac7c52', map: { open: '#947446', shut: '#483420' } },
+  // Mulgore: pale gold-green grass to the horizon.
+  mulgore: { floor: ['#6e6c30', '#a6a24a'], road: '#b8a06c', map: { open: '#a8b058', shut: '#565c2a' } },
+  // Duskwood: dark green-blue grass, brown paths.
+  haunted: { floor: ['#20302a', '#465e4c'], road: '#7a6850', light: [0x1c3038, 42, 94, 1.75, 0xb8dce0, 1.8, 0xd4ecdc], map: { open: '#405a4a', shut: '#14201c' } },
+  // Silverpine: grey-green grass in a cold mist.
+  silverpine: { floor: ['#1c2a24', '#3e5a46'], road: '#6a6454', light: [0x244a4c, 44, 98, 1.65, 0xbce4e0, 1.9, 0xd4ece4], map: { open: '#4e6e58', shut: '#1a2822' } },
+  // Tirisfal: olive grass, orange-brown bare earth, a green dusk.
+  tirisfal: { floor: ['#2e2c18', '#56582e'], road: '#7a6242', light: [0x4c5034, 44, 98, 1.6, 0xe0e4bc, 2.0, 0xece4b0], map: { open: '#6a6c38', shut: '#2a2814' } },
+  // Deadwind Pass: grey-blue dust and rock.
+  deadwind: { floor: ['#2c3238', '#565e66'], road: '#7a7e80', light: [0x464e58, 44, 98, 1.6, 0xd4dce8, 1.9, 0xe0e4ec], map: { open: '#68727c', shut: '#262c34' } },
+  // The Western Plaguelands: brown earth in an orange-brown haze.
+  plague: { floor: ['#2e261a', '#5e5034'], road: '#7e6c50', light: [0x8c6c48, 42, 94, 1.5, 0xf0dec4, 2.2, 0xf4dcb0], map: { open: '#76643e', shut: '#2e261a' } },
+  // The Eastern Plaguelands: burnt-orange ground in a brown haze.
+  epl: { floor: ['#3a2418', '#7a4a30'], road: '#86705a', light: [0x9c7c58, 42, 96, 1.5, 0xf0e2cc, 2.2, 0xf6deb4], map: { open: '#8c5c38', shut: '#34201a' } },
+  // The Badlands: red earth, orange in the sun.
+  badlands: { floor: ['#663a28', '#98684a'], road: '#c48a5c', map: { open: '#b86e44', shut: '#582818' } },
+  // The Blasted Lands: blood-red earth.
+  blastedlands: { floor: ['#46221a', '#7a4432'], road: '#a8664a', light: [0xa0543c, 50, 112, 1.45, 0xffdccc, 2.8, 0xffc49c], map: { open: '#9c4a30', shut: '#401810' } },
+  // Durotar: orange-red dust.
+  durotar: { floor: ['#74402a', '#a26a48'], road: '#d49460', map: { open: '#c47442', shut: '#6a3018' } },
+  // Thousand Needles: cracked tan ground under a bright, pale haze.
+  thousandneedles: { floor: ['#84664a', '#c0a07a'], road: '#d8bc94', light: [0xd4b890, 54, 118, 1.45, 0xfff0dc, 3.0, 0xffe0b8], map: { open: '#c8a880', shut: '#74583e' } },
+  // The Searing Gorge: burnt brown rock and ash.
+  searinggorge: { floor: ['#241a16', '#5c4234'], road: '#7a5e4a', map: { open: '#6e5040', shut: '#221814' } },
+  // The Burning Steppes: grey-brown ash over black rock.
+  peaks: { floor: ['#1a1412', '#544842'], road: '#6e6058' },
+  // The Swamp of Sorrows: brown mire in an orange-brown gloom.
+  swamp: { floor: ['#1e1c10', '#4e4a2c'], road: '#6e6040', light: [0x3e3420, 42, 94, 1.35, 0xe4d8b8, 1.8, 0xf4dcae], map: { open: '#66623a', shut: '#24220f' } },
+  // The Wetlands: green-brown marsh under open sky.
+  wetlands: { floor: ['#383a20', '#6c6c3a'], road: '#8a7a54', light: [0x7c9484, 48, 106, 1.4, 0xe4ecdc, 2.3, 0xf6ecc8], map: { open: '#74823f', shut: '#2a381c' } },
+  // Dustwallow: grey-brown mud in a heavy mist.
+  dustwallow: { floor: ['#28221a', '#5e5238'], road: '#7e6c4e', light: [0x5e5c4c, 42, 94, 1.45, 0xe0dccc, 1.9, 0xf0e4c4], map: { open: '#726444', shut: '#2a241a' } },
+  // Loch Modan: fresh green on tan earth.
+  lochmodan: { floor: ['#38441f', '#64843a'], road: '#a08a64' },
+  // The Hinterlands: deep green under its pines.
+  hinterlands: { floor: ['#263218', '#4a6a2e'], road: '#8a7654' },
+  // Hillsbrad: green turning gold.
+  hillsbrad: { floor: ['#3c4420', '#74823a'], road: '#a08a5c', map: { open: '#84923f', shut: '#3a421f' } },
+  // Arathi: golden-green moor.
+  arathi: { floor: ['#4c5628', '#82904a'], road: '#ac9466', map: { open: '#a4a450', shut: '#50502a' } },
+  // Alterac: thin snow over grey stone and dull green.
+  alterac: { floor: ['#5e6668', '#929c8c'], road: '#9a968c', map: { open: '#c0cac8', shut: '#5c646c' } },
+  // Teldrassil: green grass in a violet dusk.
+  teldrassil: { floor: ['#1a3020', '#3a6a3c'], road: '#6a6a58', map: { open: '#4a7e4a', shut: '#1e3426' } },
+  // Darkshore: grey ground, a cold grey-blue dusk.
+  darkshore: { floor: ['#262c2c', '#505a50'], road: '#747468', light: [0x3e4c58, 44, 98, 1.7, 0xd0dcec, 1.9, 0xdce4ec], map: { open: '#5e6a60', shut: '#242a2c' } },
+  // Moonglade: teal-green grass by moonlight.
+  moonglade: { floor: ['#122a24', '#2a5e46'], road: '#5e6e5c', light: [0x145056, 44, 98, 1.85, 0xb0f0e4, 2.0, 0xc8f4e8], map: { open: '#3a7258', shut: '#12281f' } },
+  // Stonetalon: red-brown earth, dull green grass on it.
+  canyons: { floor: ['#6a3622', '#9c6c40'], road: '#c09468' },
+  // Tanaris: pale cream sand under a clear, white-hot sky.
+  desert: { floor: ['#a88458', '#dcc08c'], road: '#ecd8a8', light: [0xdcc49c, 54, 118, 1.35, 0xfff0d8, 2.8, 0xffeac4], map: { open: '#e2c890', shut: '#8e6e48' } },
+  // Silithus: tan-brown dust in an orange haze.
+  silithus: { floor: ['#5a4430', '#947048'], road: '#b08c60', map: { open: '#a07c50', shut: '#4a3826' } },
+  // Azshara: orange grass above a cold sea.
+  cove: { floor: ['#5a4024', '#9e6a38'], road: '#b89a70', light: [0xc4b8a0, 54, 118, 1.5, 0xfff0e0, 2.7, 0xffe4c0], map: { open: '#b87c42', shut: '#523820' } },
+  // The far continents.
   // Hellfire Peninsula: cracked blood-red earth under a black, starry sky.
   hellfire: { floor: ['#40201a', '#7e4430'], road: '#a4705a', light: [0x5a2c22, 50, 112, 1.55, 0xffdccc, 2.6, 0xffd0b0],
     sky: { zenith: 0x0c0610, cloud: 0x4a1c1c, glow: 0xff8050, stars: true, land: 0x4a1a14 }, map: { open: '#a8503a', shut: '#4a1a12' } },
