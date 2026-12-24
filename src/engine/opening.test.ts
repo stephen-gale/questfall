@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { boardAt, packSize, questDef } from './sim';
 import { mods } from './talents';
 import { standable, zone, zoneSeed } from './world';
-import { CLASS_ABILITIES, MONEY, OPENING } from './tuning';
+import { CLASS_ABILITIES, MONEY, OPENING, ZONE_LEVEL } from './tuning';
 import { land, newGame, run, secs } from './testkit';
 
 describe('packs that grow, and the opening (Steve 2026-12-23)', () => {
@@ -17,7 +17,7 @@ describe('packs that grow, and the opening (Steve 2026-12-23)', () => {
       const s = start(seed);
       expect(CLASS_ABILITIES.knight.filter(id => mods(s).knows(id)).sort()).toEqual(['charge']);
       expect(s.givers).toHaveLength(3);
-      for (const g of s.givers) { const q = questDef(s, g.quest); expect(['slay', 'collect']).toContain(q.kind); for (const t of q.from) expect(packSize(t, 60)).toBeGreaterThan(3); }
+      for (const g of s.givers) { const q = questDef(s, g.quest); expect(['slay', 'collect']).toContain(q.kind); for (const t of q.from) expect(packSize(t, 60)).toBeGreaterThan(3); expect(ZONE_LEVEL[g.where as 'plains']).toBe(1); }
     }
   });
   it('the first pack of the first quest is one big easy one, once, its last dropping the copper for a second move', () => {
@@ -34,6 +34,7 @@ describe('packs that grow, and the opening (Steve 2026-12-23)', () => {
     let coin = 0; r.s.player.pos = { x: d.x, z: d.z };
     for (let n = 0; n < 60 && mine().length; n++) { for (const e of mine()) e.hp = 1; r.s.player.hp = r.s.player.maxHp; r.s.fx = { ...r.s.fx, expertise: 1 }; r = run(r.s, secs(1), { strike: true }); coin += r.events.filter(e => e.type === 'coin').reduce((t, e) => t + (e.type === 'coin' ? e.amount : 0), 0); }
     expect(mine()).toHaveLength(0); expect(coin).toBeGreaterThanOrEqual(MONEY.train(2)); expect(r.s.level).toBe(2);
+    expect(r.s.givers.find(x => x.where === g.where)!.status).toBe('done'); // (the pack is the quest done, a collect quest's too)
     expect(r.s.opened).toBe(true); expect(r.s.camps.some(c => c.swarm)).toBe(false);
   });
 });

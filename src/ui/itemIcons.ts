@@ -1,8 +1,10 @@
-// Item icons (game-icons.net, credited): the piece's shape on a dark square, tinted by its class (Recruit's worn iron,
-// Iron, Steel, Knight's blued steel, Reinforced dark steel, Champion's gold), framed in the item's rarity colour (green
-// or blue). Empty slots show the shape faintly.
-import { bracketOf, type GearSlot, type Item } from '../engine/loot';
+// Item icons: a painted picture of the very piece, drawn from its model (scripts/item-icons.mjs, public/item-icons/),
+// framed in the item's rarity colour. While one loads, and for junk, the piece's shape (game-icons.net, credited),
+// tinted by its class. Empty slots show the shape faintly.
+import { ARMOUR_SLOTS, armourType, bracketOf, setOf, setTier, type ClassId, type GearSlot, type Item } from '../engine/loot';
+import { asset } from './asset';
 import { iconPath } from './gameIcons';
+import { lookOf, offLook, MAIL_SETS } from './gearLook';
 
 /** Each class's metal, light to dark (the same colours as the armour on the warrior: BRACKET_METAL in gearLook.ts). */
 export const TINT: [string, string][] = [
@@ -18,12 +20,25 @@ const SLOT_ICON: Record<GearSlot, string> = { head: 'head', shoulders: 'shoulder
 /** Each icon's tint gets an id of its own: shared ids pointed every icon at the first one in the page, and when that
  *  one sat in something hidden (the closed quest card's rewards) the gradient wasn't drawn and the icons came out blank. */
 let nextGrad = 0;
-/** An item's icon, `size` px square. */
-export function itemIcon(it: Item, size = 56): string {
+/** An item's picture: its file in public/item-icons/, and for armour which of the strip's six it is. `cls`: whose it is
+ *  (the last class of armour looks different on each). */
+export function pictureOf(it: Item, cls?: ClassId): { file: string; at?: number } | undefined {
+  if (it.kind === 'junk') return undefined;
+  if (it.kind === 'quiver' || it.kind === 'orb') return { file: offLook(it).replace('gw_', 'w_') };
+  const type = armourType(it), at = (ARMOUR_SLOTS as readonly string[]).indexOf(it.kind);
+  if (at < 0) return { file: lookOf(it).key.replace('gw_', 'w_') };
+  const own = setOf(it), b = bracketOf(it.level);
+  if (own) return { file: `a_${own}_t${setTier(it)}`, at };
+  if (b < 5) return { file: `a_${type}${type === 'mail' ? MAIL_SETS + b : b}`, at };
+  return cls ? { file: `a_${cls}_t0`, at } : undefined;
+}
+/** An item's icon, `size` px square, `cls` the class looking at it. */
+export function itemIcon(it: Item, size = 56, cls?: ClassId): string {
   const b = bracketOf(it.level), [a, c] = it.kind === 'junk' ? JUNK_TINT : TINT[b], id = `ig${nextGrad++}`;
   return `<span class="iicon ${it.rarity ?? 'green'}" style="width:${size}px;height:${size}px">
-    <svg viewBox="0 0 512 512" style="fill:url(#${id})"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>${iconPath(iconKey(it))}</svg></span>`;
+    <svg viewBox="0 0 512 512" style="fill:url(#${id})"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>${iconPath(iconKey(it))}</svg>${picture(pictureOf(it, cls))}</span>`;
 }
+const picture = (p: ReturnType<typeof pictureOf>) => (p ? `<em class="pic" style="background-image:url('${asset(`item-icons/${p.file}.webp`)}');${p.at === undefined ? '' : `background-size:600% 100%;background-position:${p.at * 20}% 0`}"></em>` : '');
 
 /** The Mage's empty slots: her cloth, a wand, an orb. */
 const MAGE_SLOT_ICON: Partial<Record<GearSlot, string>> = { head: 'c_head', shoulders: 'c_shoulders', chest: 'c_chest', hands: 'c_hands', legs: 'c_legs', feet: 'c_feet', ranged: 'ranged_wand', quiver: 'orb' };

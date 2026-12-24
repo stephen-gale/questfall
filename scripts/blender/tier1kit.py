@@ -251,3 +251,8 @@ def mark_leaf(x, y): return (np.abs(x) < 0.42 * np.clip(np.cos(y * 1.6), 0, 1) *
 def mark_star(x, y): r = np.hypot(x, y); a = np.arctan2(x, y); return (r < 0.28 + 0.5 * np.abs(np.cos(a * 2)) ** 6) | _ring(x, y, 0.62, 0.05)
 def mark_key(x, y): x = np.abs(x); return ((x > 0.12) & (x < 0.3) & (np.abs(y) < 0.8)) | ((x >= 0.3) & (x < 0.75) & (y > 0.5) & (y < 0.8)) | ((x > 0.58) & (x < 0.75) & (y > 0.05) & (y < 0.8))
 def mark_flame(x, y): return (np.abs(x - 0.12 * np.sin(y * 5)) < 0.42 * np.clip((0.95 - y) / 1.5, 0, 1) ** 0.8) & (y > -0.75) & ~(np.hypot(x / 0.17, (y + 0.42) / 0.26) < 1)
+def mark_crusade(x, y):  # a flame: a round body, its five tongues licking up, the middle one highest
+    out = np.hypot(x / 0.62, (y + 0.45) / 0.45) < 1
+    for c, top, w in ((0.0, 1.0, 0.24), (-0.36, 0.62, 0.2), (0.38, 0.55, 0.2), (-0.68, 0.18, 0.15), (0.7, 0.12, 0.15)):
+        k = np.clip((top - y) / (top + 0.55), 0, 1); out |= (np.abs(x - c * (0.62 + 0.38 * np.clip(y + 0.6, 0, 1)) - 0.06 * np.sin(y * 6 + c * 5)) < w * k ** 0.8) & (y > -0.5)
+    return out

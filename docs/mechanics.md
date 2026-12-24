@@ -820,7 +820,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   chunks is a **place** (`src/engine/explore.ts`), named after its landmark if it holds one (`MARK_NAMES` in
   `landmarks.ts`) or else after its design ("The Long Grass"; a design laid twice in a zone gets the way it lies from the
   zone's middle in front: "The Northern Long Grass"). Walking into a place (the settlement's too, the first time)
-  brings up "Discovered: [its name]" and gives **0.5% of the XP your level takes**, rounded but at least 1 (`DISCOVER`; 1 XP in the first five levels, about a fifth
+  brings up "Discovered: [its name]" and (but for the place you land) gives **0.5% of the XP your level takes**, rounded but at least 1 (`DISCOVER`; 1 XP in the first five levels, about a fifth
   of a level for a whole zone; Steve 2026-12-17: it was 0.1 × a quest's and walking out of the city reached level 3), **once, kept for good** per zone
   (`Recent.explored`, the character's; Steve 2026-12-17, as WoW's map). The zone map hides places not yet found under a
   soft grey fog; quest objectives, givers, the flight master and loot show on it all the same, and the mini map
@@ -1443,7 +1443,9 @@ block button, no parry window.
   never pausing, gone when it's done: move (a **ghost stick** over the big button till he's run 4 s; a tablet's is a line),
   tap the board to take quests, tap the flight master to fly to a quest, follow the gold arrow, press the big button when it lights
   up (ringed in gold), the Hearthstone home with all the quests done or a first skill to learn (ringed), tap the
-  trainer's building (the gold arrow leads to it), hand in at the board, and as a ghost follow the arrow to your body.
+  trainer's building, tap your bag when something in it is better than what you wear, hand in at the board, and as a ghost
+  follow the arrow to your body. The board, flight master and trainer's hints lead you there by the gold arrow first and only
+  say "tap" once you're near enough for a tap to work.
   Two are said once, for 7 s: the big button pressed 3 times in 6 s while cooling in a fight ("Auto attack swings for you.
   Use abilities as they light up."), and the first full fury ring. What's been done counts for every character on the
   device; one already at level 10 when hints came in is past them all. Settings → Gameplay: **Helper tips** off hides them,
@@ -1527,8 +1529,10 @@ quests of up to 30 kills (`ARPG` in `tuning.ts`):
   (`ARPG.ease`: by the square root of 3 over the pack's size, so six hit for 71% each).
 - **The first quest's big pack** (Steve 2026-12-23, `OPENING`): a new character's first quests are all to slay or loot
   mobs that go in packs, and landing for the first one finds its nearest camp holding **ten** to a slot, all fighting up
-  close, with half their health (32 at most), hitting for about a third (3 at most). Camps within 20 m stay empty for 3 minutes, so
-  nothing joins in. It pays 10c extra at the end, enough to train the second move. Once per character.
+  close, with half their health (32 at most), hitting for about a third (3 at most). Camps within 20 m of it, and within 18 m of
+  the way there, stay empty for 3 minutes, so it's the first fight and nothing joins in. Every one of the ten has the quest's
+  item, so the first pack is the first quest done, as level 2 calls you home. The first set's zones are WoW's own starting
+  zones (Elwin Forest, Dun Morrogh, Teldrasil, Tirisfal, Durothar, Mullgore: `ZONE_LEVEL` 1). It pays 10c extra at the end, enough to train the second move. Once per character.
 - **Mixed packs** (Steve 2026-12-21): the first of a pack is the kind its camp names; the others stand as any of
   that kind's variants found in the zone (`VARIANTS` in `tuning.ts`: lions and huntresses, warhoofs and windseers,
   tuskers and earthcallers, headhunters, axe throwers and witch doctors, ...), or, one pack in three, all as the first
@@ -2819,32 +2823,36 @@ Each armour piece worn shows on the warrior in its class's colours: the knight's
 gold; under the plate sets below) and its cloth too (drab, green, red, royal blue, crimson, white). The arms split at the elbow
 (shoulders, gloves) and the legs at the knee (leggings, boots), so every piece shows on its own; an empty slot shows
 his own steel. He holds the weapons of the style in use (sword and shield: main hand and shield; two-handed; dual
-wield: a blade in each hand), a model for each class and weapon type, tinted to the class's metal
-(`src/ui/gearLook.ts`): from the KayKit packs (Adventurers 2.0's coloured shields and bow too) and Quaternius's Medieval Weapons (2026-12-15),
-most classes with two or three models for each kind (swords, axes, maces, polearms, daggers, bows, shields), each item one or the other (by its id),
-so a tier's finds don't all look alike: plain steel and wood early on, a big sword, a claymore, a double axe, a scythe
-and an evil red bow in the dark Reinforced class, a golden sword, bow and celtic shield in Champion's. In the run and on the paper doll.
+wield: a blade in each hand), a model for each class and weapon type (`src/ui/gearLook.ts`). In the run and on the paper doll.
 
-**Weapon looks** (2026-12-17, Steve: the census "for weapons" too): from the second class on, each kind of weapon
-is a model of our own after one of WoW Classic's best-remembered weapons of about those levels (`scripts/blender/weapons.py`,
-props `gw_*`, our own names; their own colours, no class tint); the first class keeps the packs' plain ones, and
-crossbows, quivers and orbs keep the packs'. Each class's epic weapons and shields are models of their own too
-(`EPIC_LOOK`). The Mage's staff and wand (and the other casters') are these models from the second class on.
+**Item icons** (2026-12-24): each weapon and each piece of armour in the bag, on the paper doll and on item cards is a painted
+picture of that very model on a dark ground, as WoW's are (`src/ui/itemIcons.ts`, `public/item-icons/`, 1.3 MB, each fetched as
+it's first seen). Drawn from the models by `node scripts/item-icons.mjs [name ...]`: **run it again for any gear whose look changes**.
+Junk and empty slots keep the flat shapes.
 
-| Kind | 11–20 | 21–30 | 31–40 | 41–50 | 51–60 |
-|---|---|---|---|---|---|
-| Sword | Redmask Barb (Cruel Barb) | Silversong (Mirah's Song) | Sandfang (Jang'thraze) | Warchief's Edge (Dal'Rend's) | Moonsong (Quel'Serrar) |
-| Axe | Foreman's Reaver (Smite's Reaver) | Crimson Hatchet (Scarlet Crusade) | Bonecleaver (Zul'Farrak) | Sunderer (Annihilator) | Deepwood Axe (Axe of the Deep Woods) |
-| Mace | Cook's Mallet (Cookie's Tenderizer) | Vigil Mace (Scarlet Crusade) | Troll Skullcrusher (Zul'Farrak) | Anvilbreaker (Ironfoe) | Lightstone Hammer (Aurastone Hammer) |
-| Dagger | Thief's Knife (Defias) | Scarlet Kris | Crystalfang (Fang of the Crystal Spider) | Emberedge (Alcor's Sunrazor) | Cinderfang (Perdition's Blade) |
-| Greatsword | Ironbound Claymore | Silverwrought Champion (Truesilver Champion) | Sandlash (Sul'thraze) | Gravelord's Runeblade (Rivendare's) | Dawnward (the Ashbringer) |
-| Greataxe | Corpsehewer (Corpsemaker) | Whirling Reaper (Ravager) | Bonesplitter Greataxe | Headsman's Cleaver (Executioner's Cleaver) | Runeglass Reaper (Arcanite Reaper) |
-| Maul | Foreman's Maul (Smite's Mighty Hammer) | Vigil Maul (Mograine's Might) | Troll Skullcrusher | Earthshaker Maul (Hammer of the Titans) | Emberhand Maul (Hand of Ragnaros) |
-| Polearm | Tribal Spear | Crimson Halberd | Frostbarb Spear (Ice Barbed Spear) | Smiting Halberd (Halberd of Smiting) | Dunebarb (Barb of the Sand Reaver) |
-| Staff | Gnarled Staff | Silverspire Staff (Staff of Jordan) | Glamour Rod (Illusionary Rod) | Scholar's Charge (Headmaster's Charge) | Dominion Staff (Staff of Dominance) |
-| Wand | Starshard Wand (Lesser Magic Wand) | Gravestone Rod (Gravestone Scepter) | Frostsnap Wand (Cold Snap) | Ghastgrip Wand (Skul's Ghastly Touch) | Cinderglass Wand |
-| Bow | Ash Shortbow | Thornbough Longbow | Venomspit Bow (Venomstrike) | Bonewing Bow (Ancient Bone Bow) | Strikeshot Bow (Striker's Mark) |
-| Shield | Redmask Buckler | Vigil Heater (Scarlet Crusade) | Highguard Heater (Imperial Plate) | Skullfire Shield (Skullflame Shield) | Drillspike Disk (Drillborer Disk) |
+**Weapon looks** (2026-12-17, Steve: the census "for weapons" too; all remade 2026-12-24, each set beside WoW's picture of it): every
+kind of weapon, shield, crossbow, quiver and orb is a model of our own after one of WoW Classic's best-remembered of about those
+levels (`scripts/blender/weapons.py` on `weaponkit.py`, props `gw_*`, our own names, their own colours): 97 in all, about 1,100
+triangles and 30 KB each, fetched only when worn. Each class's epic weapons and shields are models of their own too (`EPIC_LOOK`);
+Tiers 2 to 10 share Tier 1's, WoW's tiers having none.
+
+| Kind | 1–10 | 11–20 | 21–30 | 31–40 | 41–50 | 51–60 |
+|---|---|---|---|---|---|---|
+| Sword | Worn Shortsword | Redmask Barb (Cruel Barb) | Silversong (Mirah's Song) | Sandfang (Jang'thraze) | Warchief's Edge (Dal'Rend's) | Moonsong (Quel'Serrar) |
+| Axe | Worn Axe | Foreman's Reaver (Smite's Reaver) | Crimson Hatchet (Butcher's Cleaver) | Bonecleaver (Ancient Hakkari Manslayer) | Sunderer (Annihilator) | Deepwood Axe (Axe of the Deep Woods) |
+| Mace | Worn Mace | Cook's Mallet (Cookie's Tenderizer) | Vigil Mace (Hand of Righteousness) | Troll Skullcrusher (the Hand of Antu'sul) | Anvilbreaker (Ironfoe) | Lightstone Hammer (Aurastone Hammer) |
+| Dagger | Worn Dagger | Thief's Knife (Thief's Blade) | Scarlet Kris | Crystalfang (Fang of the Crystal Spider) | Emberedge (Alcor's Sunrazor) | Cinderfang (Perdition's Blade) |
+| Greatsword | Worn Greatsword | Ironbound Claymore (Claymore) | Silverwrought Champion (Truesilver Champion) | Sandlash (Sul'thraze) | Gravelord's Runeblade (Rivendare's) | Dawnward (the Ashbringer) |
+| Greataxe | Worn Battleaxe | Corpsehewer (Corpsemaker) | Whirling Reaper (Battle Axe) | Bonesplitter Greataxe (Whirlwind Axe) | Headsman's Cleaver (Executioner's Cleaver) | Runeglass Reaper (Arcanite Reaper) |
+| Maul | Large Club | Foreman's Maul (Smite's Mighty Hammer) | Vigil Maul (Mograine's Might) | Troll Skullcrusher | Earthshaker Maul (Hammer of the Titans) | Emberhand Maul (Hand of Ragnaros) |
+| Polearm | Short Spear | Tribal Spear (Headhunter's Spear) | Crimson Halberd (Livestock Lochaber Axe) | Frostbarb Spear (Ice Barbed Spear) | Smiting Halberd (Halberd of Smiting) | Dunebarb (Barb of the Sand Reaver) |
+| Staff | as 11–20 | Gnarled Staff | Silverspire Staff (Staff of Jordan) | Glamour Rod (Illusionary Rod) | Scholar's Charge (Headmaster's Charge) | Dominion Staff (Staff of Dominance) |
+| Wand | as 11–20 | Starshard Wand (Lesser Magic Wand) | Gravestone Rod (Gravestone Scepter) | Frostsnap Wand (Cold Snap) | Ghastgrip Wand (Skul's Ghastly Touch) | Cinderglass Wand (Blazing Wand) |
+| Bow | Worn Shortbow | Ash Shortbow (Hornwood Recurve Bow) | Thornbough Longbow (Huntsman's Recurve Bow) | Venomspit Bow (Venomstrike) | Bonewing Bow (Ancient Bone Bow) | Strikeshot Bow (Striker's Mark) |
+| Shield | Worn Shield | Redmask Buckler (Worn Wooden Shield) | Vigil Heater (Aegis of the Scarlet Commander) | Highguard Heater (City Guard Heater Shield) | Skullfire Shield (Skullflame Shield) | Drillspike Disk (Drillborer Disk) |
+| Crossbow | Hunting (Light Crossbow) | the same | Vigil (Silver Crossbow) | Talon (Blackcrow) | Carver (Bloodseeker) | Ashen (Ashjre'thul) |
+| Quiver | Light Quiver | the same | Heavy Quiver | sinew-bound | night blue | the same |
+| Orb | Moss (Orb of Mistmantle) | the same | blue | violet (Orb of Soran'ruk) | ember | a winged sun |
 
 Epics: Kingsbane (after Thunderfury), Ashfall (after Doomhammer), the Bulwark (Might's shield), Dawnmaul and Dawnforge
 (Lawbringer's hammers), the Aegis (a sun-faced kite), Nightsting, Thunderstring (after Rhok'delar), Thornclaw and
@@ -2859,9 +2867,9 @@ each class's own (`CLASS_SETS` in `src/ui/gearLook.ts`): Tier 0 looks in the las
 |---|---|---|---|---|---|---|---|
 | Recruit's (1–5) | starting gear | padded leather cap with ear flaps | leather caps | quilted gambeson, belt (no cape) | leather wraps | cloth, leather knee pads | leather boots, turned-down cuffs |
 | Greenforged (6–10) | Green Iron | closed green helm, gold bands and nasal | green domes, gold rims, small gold spikes | green scale, gold belt | green gauntlets, gold cuffs | green scale | green sabatons, gold cuffs |
-| Crimson Vigil (11–15) | Chain of the Scarlet Crusade | open red war-cap, mail aventail, gold band | red domes, gold rims | red plate under a white tabard with a red flame, a belt of gold rings | big flared red gauntlets | mail, red knee cops | big flared red boots |
-| Highguard (16–20) | Imperial Plate | white-silver closed helm, blue crest and temple fins | swept blue six-sided pauldrons | silver plate, gold belt | silver, blue cuffs | silver, gold knees | blue boots, gold cuffs |
-| Gravebone (21–25) | Deathbone Guardian | dark hood-helm, a glowing ember slit | dark angular plates, bone spines | a sculpted ribcage, skull buckle | bone-clawed gauntlets | dark, spiked knees | dark pointed sabatons |
+| Crimson Vigil (11–15) | Chain of the Scarlet Crusade | open red war-cap, mail aventail, gold band | red domes, gold rims | a broad white tabard with a five-tongued red flame over red plate and mail, a belt of gold rings | big flared red gauntlets | mail, red knee cops | red boots, puffed below the knee |
+| Highguard (16–20) | Imperial Plate | white-silver closed helm, blue crest and temple fins | great six-sided blue slabs, one over the other, rising to a point | silver plate, gold belt | silver, blue cuffs | silver | silver boots under bells of blue |
+| Gravebone (21–25) | Deathbone Guardian | a dark hood over a copper mask, white eyes | dark plates flaring up in broad steel points | fluted black plate edged in steel blue, skull buckle | black, steel rims | dark, spiked knees | black boots, belled below the knee |
 | Iron Vow (Warrior, 26–30) | Battlegear of Valor | gunmetal helm, gold bands and wings, green gem | round gunmetal pauldrons, heavy gold rims, green gems | gunmetal, gold bands, green gems | heavy gold cuffs | big gold knee cops | gold-cuffed sabatons |
 | Sunforged (Paladin, 26–30) | Lightforge Armor | open gold crown-helm | two-tier gold pauldrons | gold cuirass over crimson, a crimson tabard with a gold sun | gold gauntlets | crimson, gold knees | gold sabatons |
 | Might (Warrior, Molten Core) | Battlegear of Might (Tier 1) | a crown of steel spikes round an open black helm, a jagged steel guard over the jaw | dark domes, a great steel horn banded in gold standing off each, a jagged rim | black iron over a blue and gold lattice, blue tassets, a black cape with a gold lozenge | black, gold bands | gold knees | steel-toed black sabatons |
@@ -2891,9 +2899,9 @@ Wildtracker, Druid Feathermantle; `namer` in `src/engine/loot.ts`).
 |---|---|---|
 | Scout's (1–5) | starting gear | headband and feather, a laced linen tunic with a strap across, small leather pads and bracers, simple boots |
 | Redmask (6–10) | Defias Leather | dark grey-green leathers, crossed straps, a red bandana over the face |
-| Serpentcoil (11–15) | Embrace of the Viper | violet leather coiled with gold, a serpent rearing from the brow, serpent-headed pads |
+| Serpentcoil (11–15) | Embrace of the Viper | violet leather in broad coils of gold, a serpent rearing from the brow, serpent-headed pads |
 | Tyranthide (16–20) | Devilsaur Leather | ochre scaled hide banded in brown, a crown of the beast's teeth, fur, claws |
-| Ossuary (21–25) | Cadaverous Garb | black leather ribbed grey, a hood, steel pauldrons with ribs standing off them, a ribcage of bone, a red gem |
+| Ossuary (21–25) | Cadaverous Garb | black leather ribbed grey, a hood, domed steel pauldrons drawn out in three points, a steel ring at the breast with straps from it, a red gem |
 | Nightstitch (Rogue, 26–30) | Shadowcraft (Tier 0) | violet-grey, a dark hood and mask, green gems |
 | Wildtracker (Hunter, 26–30) | Beaststalker (Tier 0) | gold-brown scale, a horned beast's skull for a helm, white fur |
 | Feathermantle (Druid, 26–30) | Wildheart (Tier 0) | a violet robe, teal feather mantles and crest |
@@ -2921,9 +2929,9 @@ classes (`MAIL_SETS` in `src/ui/gearLook.ts`), then his own Tier 0 and Tier 1.
 |---|---|---|
 | Linen (1–10) | starting gear | a headwrap, small linen caps, a tunic to mid-thigh, a rope belt |
 | Skysilk (11–20) | Azure Silk | a sky-blue robe trimmed white, a silk hood, tasselled pads, turned-up slippers |
-| Duskweave (21–30) | Black Mageweave | black cloth to the knee, split, silver trim, angular pads with silver blades |
-| Umbral (31–40) | Shadoweave | a violet robe, black side panels, a black hood and violet mask, a gold belt |
-| Boneshroud (41–50) | Necropile | a black-teal shroud, bone ribs across the breast, bone spines on the pads |
+| Duskweave (21–30) | Black Mageweave | a long brown-black robe hemmed in lavender scales, lavender scrollwork at the throat, a pointed scaled girdle, flared cuffs |
+| Umbral (31–40) | Shadoweave | a violet robe with a grey front panel edged in gold, bare-headed over a violet mask, dark crests edged in ember swept up off the shoulders, a gold buckle |
+| Boneshroud (41–50) | Necropile | a black-teal shroud hemmed in silver, silver boning curving down the breast, short silver-ridged points on the pads, a bone crown on the hood |
 | Spellwarden's (Mage, 51–60) | Magister's (Tier 0) | crimson and violet, gold-rimmed, a great collar fanned up behind the head |
 | Faithful (Priest, 51–60) | Devout (Tier 0) | a lavender robe, a tall mitre, stepped square mantles |
 | Nightwhisper (Warlock, 51–60) | Dreadmist (Tier 0) | a violet hood and mask crowned with spikes, glowing eyes, beasts' skulls on the shoulders |
@@ -2936,7 +2944,7 @@ classes (`MAIL_SETS` in `src/ui/gearLook.ts`), then his own Tier 0 and Tier 1.
 | Chainmail (Shaman, 11–20, mail) | the guards' chain | a bright steel hauberk and coif under a blue surcoat |
 | Scalemail (Shaman, 21–30, mail) | scale mail | bronze scales edged in gold, a pointed helm with cheek guards |
 | Banded (Shaman, 31–40, mail) | banded mail | laced bands of dark steel over crimson, a crested helm |
-| Wyrmscale (Shaman, 41–50, mail) | dragonscale mail | sea-green dragon scales, the dragon's horned head for a helm, spines on the shoulders |
+| Wyrmscale (Shaman, 41–50, mail) | dragonscale mail | sage-green dragon scales, green cloth, the dragon's horned head for a helm, spines on the shoulders |
 
 
 **Tiers 2, 2.5 and 3** (Steve 2026-12-23: "a census of all tiers from vanilla and build them"), sculpted from pictures of WoW's own, each

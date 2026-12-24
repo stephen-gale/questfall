@@ -656,7 +656,7 @@ function coveDressing(r: () => number, cave: Cave, camps: CampDef[], lair: Vec, 
   put({ kind: 'pk_coins', x: lair.x - 1.5, z: lair.z - 3.2, rot: 2, scale: 1.4, r: 0 });
 }
 
-function segDist(p: Vec, a: Vec, b: Vec): number {
+export function segDist(p: Vec, a: Vec, b: Vec): number {
   const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz;
   const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / l2)) : 0;
   return Math.hypot(p.x - (a.x + dx * t), p.z - (a.z + dz * t));

@@ -21,12 +21,13 @@ import { markMobs, type MarkKind } from './landmarks';
 import { pointsAt, talentBonuses, TALENT_LEVEL, DIFFICULTY, EASY, NORMAL, crushing, glancing, hitTable, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
 import { SET_PULL, setBonusesOf, type SetBonus } from './sets';
 import { holds, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, SETS, type ItemKind, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
+import { segDist } from './world';
 import { along, detour, route, townWay, wayRound } from './nav';
 import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
 import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
 import { hasQuests, isRaid, isRift, lookOf, MAPS, OPPOSITE, WORLD_AT } from './maps';
-import { placeAt, placesOf } from './explore';
+import { landingPlace, placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
 import { BOSS_EASE } from './bossEase';
 import { riftBlow, riftHealth, riftLootTier, riftSpot, riftWorth, bossRoom, stepOf, stepOpen } from './rifts';
@@ -390,12 +391,13 @@ function swarm(s: State) {
   const all = z.camps.filter(d => !d.boss && d.enemies.length === 1 && from.includes(d.enemies[0]) && grows(d.enemies[0]));
   const close = all.filter(d => !ENEMIES[d.enemies[0]].ranged), near = close.length ? close : all; // (those who come to you, if there are any: not a ring of casters)
   if (!near.length) return;
-  const to = route(z, s.player.pos, near)?.target ?? near[0], def = near.find(d => d.x === to.x && d.z === to.z) ?? near[0];
+  const by = route(z, s.player.pos, near), to = by?.target ?? near[0], way = [s.player.pos, ...(by?.way ?? []), to], def = near.find(d => d.x === to.x && d.z === to.z) ?? near[0];
   const c = s.camps.find(c => c.id === def.id);
   if (!c) return;
   c.swarm = true; delete c.rare;
-  const by = new Set(z.camps.filter(d => d !== def && !d.boss && Math.hypot(d.x - def.x, d.z - def.z) < OPENING.clear).map(d => d.id));
-  for (const o of s.camps) if (by.has(o.id)) { o.status = 'cleared'; o.timer = OPENING.later; o.down = Object.fromEntries(z.camps.find(d => d.id === o.id)!.enemies.map((_, k) => [k, OPENING.later])); }
+  // (Nothing round it, nor along the way there: the first fight is this one, not whoever's by the road.)
+  const off = new Set(z.camps.filter(d => d !== def && !d.boss && (Math.hypot(d.x - def.x, d.z - def.z) < OPENING.clear || way.some((p, i) => i > 0 && segDist(d, way[i - 1], p) < OPENING.road))).map(d => d.id));
+  for (const o of s.camps) if (off.has(o.id)) { o.status = 'cleared'; o.timer = OPENING.later; o.down = Object.fromEntries(z.camps.find(d => d.id === o.id)!.enemies.map((_, k) => [k, OPENING.later])); }
 }
 
 /** Last Stand: the zone's bounty taken (a fighting one, BOUNTY.kinds; another drawn in place of an errand or a gathering). */
@@ -416,9 +418,9 @@ function takeBounty(s: State, k: ZoneKind) {
  *  each ONE objective in a zone of its own (a fighting one: BOUNTY.kinds). */
 export function stockBoard(s: State) {
   let tries = 0;
-  const first = opening(s), fits = (id: QuestId) => { const q = questDef(s, id); return BOUNTY.kinds.includes(q.kind) && (!first || killQuest(q) && q.from.every(t => grows(t))); };
+  const first = opening(s), /* (a new character's first set: WoW's own starting zones) */ from = first ? ZONES.filter(k => levelOf(k) <= OPENING.zones) : ZONES, fits = (id: QuestId) => { const q = questDef(s, id); return BOUNTY.kinds.includes(q.kind) && (!first || killQuest(q) && q.from.every(t => grows(t))); };
   while (s.givers.length < BOUNTY.board && tries++ < 40) {
-    const free = ZONES.filter(k => !s.givers.some(g => g.where === k) && (s.level >= MAX_LEVEL || levelOf(k) < MAX_LEVEL) && /* (the other continents from 60) */ zoneQuests(s, k).length >= GIVER_SPOTS);
+    const free = from.filter(k => !s.givers.some(g => g.where === k) && (s.level >= MAX_LEVEL || levelOf(k) < MAX_LEVEL) && /* (the other continents from 60) */ zoneQuests(s, k).length >= GIVER_SPOTS);
     if (!free.length) break;
     let r: number; [r, s.seed] = rand(s.seed);
     const k = free[Math.floor(r * free.length)], seed = zoneSeed(s.townSeed, k);
@@ -478,7 +480,7 @@ function handInBounties(s: State, ev: GameEvent[], bagFull = false) {
   const at = boardAt(s);
   if (!at || !bountiesReady(s)) return;
   s.givers.forEach((g, i) => { if (g.status === 'done' && !isErrand(g.quest)) handIn(s, ev, i, 0); });
-  for (let n = 0; n < BOUNTY.cache; n++) { dropItem(s, { x: at.x + BOUNTY.drop, z: at.z + 1 }, ev, BOUNTY.blue, false, false, undefined, true); s.loot[s.loot.length - 1].lie = BOUNTY.lie; }
+  for (let n = 0; n < BOUNTY.cache; n++) { dropItem(s, { x: at.x + BOUNTY.drop, z: at.z + 1 }, ev, BOUNTY.blue, false, false, undefined, true); Object.assign(s.loot[s.loot.length - 1], { lie: BOUNTY.lie, near: true }); } // (near: yours once its moment's up, wherever you've gone: the arrow leads off the other way)
   gainXp(s, questXpOf(s, QUEST.xp * BOUNTY.xp), s.player.pos, ev, true);
   // Errands in the city first, if there are any (Steve 2026-12-20): after the first set, a visit to your trainer; from
   // level 10 with a talent point unspent, to spend it there; the bag full, to the market. The next three once they're done.
@@ -842,9 +844,9 @@ function updateDiscover(s: State, ev: GameEvent[]) {
   const p = s.player.pos, k = placeAt(z, p);
   if (k < 0 || areas.includes(k)) return;
   areas.push(k);
-  const xp = s.level >= MAX_LEVEL ? 0 : Math.max(1, Math.round(xpToNext(s.level) * DISCOVER.xp));
+  const xp = s.level >= MAX_LEVEL || k === landingPlace(z) ? 0 : Math.max(1, Math.round(xpToNext(s.level) * DISCOVER.xp)); // (none for where you land: a new character's first reward was "+1 XP")
   ev.push({ type: 'discover', name: places[k].name, xp, pos: { ...p } });
-  gainXp(s, xp, p, ev, true);
+  if (xp) gainXp(s, xp, p, ev, true);
   if (areas.length === places.length) ev.push({ type: 'explored', zone: z.kind });
 }
 
@@ -2303,6 +2305,8 @@ function wayTo(s: State, targets: Vec[]): { at: Vec; target: Vec } | null {
 export const objective = (s: State) => wayTo(s, objectives(s));
 /** The way to your class trainer's door, in the city. */
 export const wayToTrainer = (s: State) => { const t = hereKind(s) === 'town' ? trainerOf(s) : null; return t && wayTo(s, [doorOf(t)]); };
+/** The way to the quest board (a new character's first errand, while its hint is up). */
+export const wayToBoard = (s: State) => { const b = boardAt(s); return b && wayTo(s, [{ x: b.x, z: b.z + 1.2 }]); };
 /** The way to the active quest's nearest objective (none while fallen: the way back to your body is the guide's). */
 export function questWay(s: State): { at: Vec; target: Vec } | null {
   const k = tracked(s);
@@ -2544,7 +2548,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
       const q = questDef(s, g.quest);
       if (g.status !== 'taken' || !killQuest(q) || g.have >= q.need || !q.from.includes(e.type) || g.where !== hereKind(s)) continue; // (only its own zone's)
       let r = 0;
-      if (q.chance < 1) [r, s.seed] = rand(s.seed);
+      if (q.chance < 1 && !e.weak) [r, s.seed] = rand(s.seed); // (the opening's swarm: every one has it, so the first pack is the first quest done)
       if (r >= q.chance) continue;
       if (q.kind === 'collect' && !s.bounty) { (e.loot ??= []).push(q.id); continue; } // (Questfall: straight into your bag, as a slay quest's kill)
       g.have++;
