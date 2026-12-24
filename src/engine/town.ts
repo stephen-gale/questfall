@@ -5,6 +5,7 @@
 // Every zone out in the wild has a small settlement where you land: a few houses and buildings inside a wall with a gate
 // open, and the flight master.
 import { FLIER, settlers, type Beast, type People } from './peoples';
+import { CITY_NAMES } from './sides';
 import type { Vec } from './types';
 import { rand } from './rng';
 import { OVERLOOK } from './tuning';
@@ -77,7 +78,7 @@ export const FOLK = ['folk_cook_human', 'folk_elder_human', 'folk_lady_human', '
   'folk_woman_gnome', 'folk_elder_nightelf', 'folk_man_nightelf', 'folk_lady_nightelf', 'folk_woman_nightelf'];
 
 /** The city's name (it's one city, the same for everyone: Steve, 2026-12-16). */
-export const CITY_NAME = 'Kingsreach';
+export const CITY_NAME = CITY_NAMES.alliance;
 const NAMES = ['Ashford', 'Brindlemere', 'Cobble Hythe', 'Dunwick', 'Elderholt', 'Fallowmere', 'Greystone', 'Hollowbrook', 'Ivyreach',
   'Kestrel Cross', 'Larkspur', 'Millbridge', 'Northfold', 'Oakhollow', 'Pennycross', 'Quillford', 'Ravensmoor', 'Saltmarsh', 'Thornbury',
   'Underhill', 'Vale End', 'Westmere', 'Wyncombe', 'Yarrowby'];
