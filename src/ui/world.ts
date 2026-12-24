@@ -42,6 +42,13 @@ export const loadProp = (kind: string) => {
   if (!p) { p = loader.loadAsync(asset(`models/props/${file}.glb`)); props.set(file, p); }
   return p;
 };
+/** Let go of the scenery but these kinds (their shapes off the graphics chip and out of memory): a phone hasn't room for
+ *  every zone's. One wanted again comes from the app's own cache. */
+export function letGoProps(keep: Set<string>) {
+  const stay = new Set([...keep].map(k => aliasOf(k)?.file ?? k));
+  for (const k of [...partsCache.keys()]) if (!keep.has(k) && !isGear(k)) { for (const p of partsCache.get(k)!) p.geometry.dispose(); partsCache.delete(k); }
+  for (const [file, p] of [...props]) if (!stay.has(file) && !isGear(file)) { props.delete(file); void p.then(g => g.scene.traverse(o => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); }), () => {}); }
+}
 /** Scenery drawn from another model, recoloured (and reshaped): the red canyons' sandstone is the KayKit rocks and the
  *  Pirate Kit's cliffs in the canyons' reds, its acacias the oaks squashed flat and wide with olive-gold leaves, its
  *  grass the wheat and tufts gone to straw. `mul` tints every material; `colour` sets a material's own by its name. */
@@ -559,6 +566,8 @@ interface Chunk { ready: boolean }
 export class WorldView {
   readonly group = new THREE.Group();
   private chunks = new Map<string, Chunk>();
+  /** Every kind of scenery it has drawn (letGoProps). */
+  readonly kinds = new Set<string>();
   /** The scenery: each part of each kind of model, over every chunk (cull.ts). */
   private pools = new Map<string, Pool>();
   private last = '';
@@ -808,6 +817,7 @@ export class WorldView {
     for (let i = 0; i < per; i++) for (let j = 0; j < per; j++) for (const p of cellProps(this.seed, cx * per + i, cz * per + j)) if (this.keep(p)) list.push(p);
     const lit = list.flatMap(p => lampOf(p, zoneKind(this.seed)) ?? []); if (lit.length) this.lit.set(key, lit);
     const kinds = [...new Set(list.map(p => p.kind))].filter(k => !k.startsWith('_')); // (`_`: invisible, the town walls' collision)
+    for (const k of kinds) this.kinds.add(k);
     void Promise.all(kinds.map(k => loadProp(k).then(g => [k, g] as const))).then(loaded => {
       if (this.chunks.get(key) !== chunk) return; // dropped while loading
       const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), hall = !!zone(this.seed).dungeons[0]?.hall, level = hall || dressOf(zoneKind(this.seed))?.build === 'houses'; // (a hall's landmarks stand on its tiles)

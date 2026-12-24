@@ -8,7 +8,7 @@ import { FLIER, type Beast } from '../engine/peoples';
 import type { Zone } from '../engine/world';
 import { SIGHT } from './world';
 import type { Vec } from '../engine/types';
-import { FOLK_HEIGHT, loadFolk, loop, freeFigure, makeFigure, request, type Figure, type FolkKey } from './models';
+import { FOLK_HEIGHT, letGoFolk, loadFolk, loop, freeFigure, makeFigure, ready, request, type Figure, type FolkKey } from './models';
 import { heightAt } from './terrain';
 import type { Eye } from './cull';
 
@@ -160,7 +160,7 @@ export class Folk {
       const o = { giver: c.giver, key, fig: null as Figure | null, mark, at: { ...c.at }, yaw: 0 };
       this.out.push(o);
       void loadFolk(import.meta.env.BASE_URL, [c.look as FolkKey]).then(() => {
-        if (!this.out.includes(o)) return;
+        if (!this.out.includes(o) || !ready(c.look as FolkKey)) return;
         const race = FOLK_HEIGHT[c.look.split('_')[2] ?? ''];
         const fig = makeFigure(c.look as FolkKey, race ?? 1.75);
         for (const m of fig.materials) if (m.name === 'Skin') m.color.setRGB(...SKIN[(c.giver * 3 + 1) % SKIN.length]);
@@ -210,7 +210,9 @@ export class Folk {
     });
     this.ready = loadFolk(import.meta.env.BASE_URL, [...town.folk.map(f => f.kind as FolkKey), 'folk_guard_human', 'folk_man_human']).then(() => {
       if (this.town !== town) return; // (another run started meanwhile)
+      letGoFolk([...town.folk.map(f => f.kind as FolkKey), 'folk_guard_human', 'folk_man_human']); // (the last settlement's)
       for (const f of town.folk) {
+        if (!ready(f.kind as FolkKey)) continue; // (its file wouldn't come)
         const h = ((f.at.x * 7.3 + f.at.z * 3.1) % 1 + 1) % 1, race = FOLK_HEIGHT[f.kind.split('_')[2] ?? ''];
         const fig = makeFigure(f.kind as FolkKey, f.kind === 'folk_guard_human' ? 1.9 : race ? race * (0.96 + h * 0.08) : 1.6 + h * 0.2);
         // (The models' skin is left near black, to be set: a range of skin tones.)
