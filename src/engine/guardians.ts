@@ -172,7 +172,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'heal', name: 'Healing Wave', look: 'water', every: 25, time: 2.6, below: 0.6, share: 0.06 },
     { kind: 'call', name: 'Hexed Trolls', look: 'venom', at: [0.7, 0.35], type: 'troll', n: 3 }] },
   // Dustwallow's Emberstrife: Flame Breath, Cleave.
-  emberstrife: { zone: 'dustwallow', name: 'Emberstrive', base: 'wyrm', escort: 'blackwhelp', def: { hp: 1350, damage: 29, radius: 1.27, reach: 3.5, windup: 1.5, speed: 2.6 }, moves: [
+  emberstrife: { zone: 'dustwallow', name: 'Emberstrive', base: 'drake', escort: 'blackwhelp', def: { hp: 1350, damage: 29, radius: 1.27, reach: 3.5, windup: 1.5, speed: 2.6 }, moves: [
     { kind: 'bolt', name: 'Flame Breath', look: 'fire', every: 9, time: 2, hit: 1.4, shot: 'fireball', speed: 11 },
     { kind: 'nova', name: 'Tail Sweep', look: 'earth', every: 13, time: 1.6, radius: 6, hit: 1 },
     { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.25, hit: 1.25 },
@@ -444,7 +444,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'enrage', name: 'Ferocity', look: 'blood', below: 0.3, hit: 1.3 },
     { kind: 'call', name: 'Bellow', look: 'blood', at: [0.6], type: 'velociraptor', n: 3 }] },
   // The Storm Peaks' Time-Lost Proto-Drake.
-  timelost: { zone: 'stormpeaks', name: 'The Time-Lost Proto Dragon', base: 'drake', escort: 'drake', def: { hp: 1550, damage: 32, radius: 1.2, reach: 3.2, windup: 1.2, speed: 3.8 }, moves: [
+  timelost: { zone: 'stormpeaks', name: 'The Time-Lost Proto Dragon', base: 'protodrake', escort: 'protodrake', def: { hp: 1550, damage: 32, radius: 1.2, reach: 3.2, windup: 1.2, speed: 3.8 }, moves: [
     { kind: 'bolt', name: 'Time Shift', look: 'storm', every: 8, time: 1.8, hit: 1.4, shot: 'lightning', speed: 13 },
     { kind: 'nova', name: 'Time Lapse', look: 'earth', every: 12, time: 1.6, radius: 6, hit: 1.2 },
     { kind: 'heal', name: 'Turn Back', look: 'storm', every: 28, time: 3, below: 0.45, share: 0.07 }] },

@@ -159,21 +159,24 @@ def cone(part, root, tip, r, bones, region=R_HORN, sides=6, bend=None, n=5, flat
     loft(part, pts, rads, region, bones, sides=sides, up=up, cap1=False)
 
 # ---------------------------------------------------------------- wings
-def wing(mem, spar, P, side_bones, region_extra=0.0, grid=(6, 4), sag=0.28, th=0.025, spar_r=(0.07, 0.03)):
+def wing(mem, spar, P, side_bones, region_extra=0.0, grid=(6, 4), sag=0.28, th=0.025, spar_r=(0.07, 0.03), arm_r=None):
     """The left wing (mirrored for the right when built): spars along the arm and each finger, and the membrane between
     finger and finger, and between the last finger and the body, each panel's trailing edge scalloped toward the wrist."""
     W = [V(p) for p in P['wing']]; tips = [V(p) for p in P['fingers']]; att = V(P['wing_attach'])
     wr = W[2]
-    r0, r1 = spar_r
+    r0, r1 = spar_r; bow = P.get('finger_bow', 0.0)        # (how far each finger arches up over the straight line from wrist to tip)
+    def fin(t, u): return wr + (t - wr) * u + V(0, 0, bow * math.sin(math.pi * u ** 0.75))
     # the arm: thick at the shoulder, a knuckle at the elbow and wrist, a hook of a thumb at the wrist
-    loft(spar, [W[0], (W[0] + W[1]) / 2, W[1], (W[1] + W[2]) / 2, W[2]], [r0 * 1.3, r0, r0 * 1.1, r0 * 0.8, r0 * 0.95],
+    loft(spar, [W[0], (W[0] + W[1]) / 2, W[1], (W[1] + W[2]) / 2, W[2]], list(arm_r or [r0 * 1.3, r0, r0 * 1.1, r0 * 0.8, r0 * 0.95]),
          R_SPAR, ['wing1.L', 'wing2.L', 'chest'], sides=7, up=(0, 1, 0))
     thumb_dir = (W[2] - W[1]).normalized()
-    cone(spar, wr, wr + thumb_dir * r0 * 5 + V(0, -r0 * 2, r0 * 2), r0 * 0.6, ['wing2.L'], region=R_HORN, sides=5,
+    if arm_r: cone(spar, wr, wr + thumb_dir * arm_r[-1] * 2.4 + V(0, -arm_r[-1] * 2.2, 0), arm_r[-1] * 0.85, ['wing2.L'], region=R_HORN, sides=6, bend=V(0, 0, arm_r[-1] * 0.8))
+    else: cone(spar, wr, wr + thumb_dir * r0 * 5 + V(0, -r0 * 2, r0 * 2), r0 * 0.6, ['wing2.L'], region=R_HORN, sides=5,
          bend=V(0, -r0, -r0 * 2))
     for i, t in enumerate(tips):
         b = f'finger{i}.L'
-        loft(spar, [wr, wr + (t - wr) * 0.5, t], [r1 * 1.3, r1, 0], R_SPAR, [b], sides=5, up=(0, 1, 0), cap1=False)
+        if bow: loft(spar, [fin(t, u) for u in (0, 0.15, 0.32, 0.5, 0.68, 0.85, 1)], [r1 * 1.7, r1 * 1.4, r1 * 1.25, r1 * 1.1, r1 * 0.9, r1 * 0.6, 0], R_SPAR, [b], sides=5, up=(0, 1, 0), cap1=False)
+        else: loft(spar, [wr, wr + (t - wr) * 0.5, t], [r1 * 1.3, r1, 0], R_SPAR, [b], sides=5, up=(0, 1, 0), cap1=False)
     nu, nv = grid
     def panel(A, B, bones, idx, sag_k=sag):
         """A membrane panel between edge curve A(u) and edge curve B(u) (u from the wrist out), sagging at the far end."""
@@ -195,7 +198,7 @@ def wing(mem, spar, P, side_bones, region_extra=0.0, grid=(6, 4), sag=0.28, th=0
         mem.add(verts, faces, par, R_MEMBRANE, bones, region_extra)
     for i in range(len(tips) - 1):
         t0, t1 = tips[i], tips[i + 1]
-        panel(lambda u, t0=t0: wr + (t0 - wr) * u, lambda u, t1=t1: wr + (t1 - wr) * u,
+        panel(lambda u, t0=t0: fin(t0, u), lambda u, t1=t1: fin(t1, u),
               ['wing2.L', f'finger{i}.L', f'finger{i + 1}.L'], i)
     # the last panel: from the last finger round to the body (along the arm back to the shoulder, then to the hip)
     tl = tips[-1]
@@ -209,7 +212,7 @@ def wing(mem, spar, P, side_bones, region_extra=0.0, grid=(6, 4), sag=0.28, th=0
         u = iu / nu
         for iv in range(nv + 1):
             v = iv / nv
-            verts.append(arm_curve(u) * (1 - v) + edge_curve(u) * v)
+            verts.append(arm_curve(u) * (1 - v) + edge_curve(u) * v + V(0, 0, bow * math.sin(math.pi * v ** 0.75) * (1 - u) ** 2))
     for iu in range(nu):
         for iv in range(nv):
             a = iu * (nv + 1) + iv
@@ -402,7 +405,7 @@ def paint(maps, PAL, opts):
     dors = 1 - ss(0.0, 0.35, round_)
     skin = mx(PAL['main'], PAL['light'], ss(0.25, 0.75, round_))
     skin = mx(skin, PAL['dark'], dors * 0.85)
-    belly_k = ss(0.68, 0.8, round_)
+    belly_k = ss(*opts.get('belly_w', (0.68, 0.8)), round_)
     is_trunk = (reg == R_TRUNK); is_head = (reg == R_HEAD) | (reg == R_JAW)
     nplates = opts.get('plates', 30)
     pv = (s * nplates) % 1.0
@@ -419,6 +422,8 @@ def paint(maps, PAL, opts):
     scale_sh = 0.8 + 0.2 * ss(0.1, 0.7, fv) - 0.14 * ss(0.55, 0.75, sd)
     scale_sh = np.where(bel > 0.5, 1.0, scale_sh)
     skin = skin * scale_sh[..., None]
+    if 'paw' in PAL:        # the paws and shins paler, in ragged bands (WoW's drakes and dragons)
+        k = ss(0.42, 0.62, s + 0.05 * np.sin(t * TAU * 3)) * (0.62 + 0.38 * ss(0.3, 0.5, (s * 11) % 1.0)); skin = mx(skin, PAL['paw'] * scale_sh[..., None], (k * (reg == R_LIMB)).astype(np.float32))
     # a dark ridge stripe down the spine
     skin = mx(skin, PAL['dark'] * 0.7, (1 - ss(0.0, 0.08, round_)) * 0.6 * (is_trunk | is_head))
     is_skin = (reg == R_TRUNK) | (reg == R_LIMB) | is_head
@@ -583,6 +588,9 @@ def dragon_clips(rig, P, A):
     # Idle: breathing, the wings easing, the tail swaying, the head looking a little about
     def idle(t):
         ph = TAU * t
+        if A.get('hover'):          # (slow deep beats, the body rising on each)
+            q = 2 * ph; legs = {f'{b}.{s}': ([(X_, rad(a * math.sin(q + o_)))], None) for s, o_ in (('L', 0), ('R', 0.6)) for b, a in (('thigh', 5), ('upperarm', 5), ('shin', 4), ('forearm', 4))}
+            return merge(base(), legs, wings(0, 6 + 24 * math.sin(q), 0), tail_sway(7, ph), neck(3 * math.sin(q), 6 * math.sin(ph)), {'hips': ([], (0, 0, -0.1 * math.sin(q + 0.5)))}, {'jaw': ([(X_, rad(4 + 3 * math.sin(ph)))], None)})
         return merge(base(), wings(0, 4 * math.sin(ph), 0.05 * math.sin(ph)), tail_sway(6, ph),
                      neck(3 * math.sin(ph), 8 * math.sin(ph * 1)), {'head': ([(X_, rad(-3 * math.sin(ph + 1)))], None)},
                      {'chest': ([(X_, rad(-1.5 * math.sin(ph)))], None), 'hips': ([], (0, 0, 0.01 * A['size'] * math.sin(ph)))},
@@ -599,11 +607,13 @@ def dragon_clips(rig, P, A):
             d[f'upperarm.{s}'] = ([(X_, rad(-30) * math.sin(pf))], None)
             d[f'forearm.{s}'] = ([(X_, rad(-40) * max(0, math.sin(pf + 1.3)))], None)
             d[f'hand.{s}'] = ([(X_, rad(25) * max(0, math.sin(pf + 1.8)))], None)
+        if A.get('hover'):          # (on the wing: the legs trail and swing a little, the body rides up and down on the beat)
+            for s, o_ in (('L', 0.0), ('R', 0.7)): d[f'thigh.{s}'] = ([(X_, rad(16 + 7 * math.sin(ph + o_)))], None); d[f'upperarm.{s}'] = ([(X_, rad(14 + 6 * math.sin(ph + o_ + 1)))], None); d[f'shin.{s}'] = d[f'foot.{s}'] = d[f'forearm.{s}'] = d[f'hand.{s}'] = ([(X_, rad(4))], None)
         if A.get('wing_walk'):      # (a proto-drake goes on its hind legs and its wings' knuckles: each reaches as the leg across from it does)
             for s, X, ofs in (('L', 1, math.pi), ('R', -1, 0.0)):
                 p_ = ph + ofs; up = max(0, math.sin(p_ + 1.3)); d[f'wing1.{s}'] = ([(X_, rad(A['wing_walk']) * -math.sin(p_)), (Y_, -X * rad(12) * up)], None)
                 d[f'wing2.{s}'] = ([(X_, rad(-16) * up)], None)
-        bob = 0.04 * A['size'] * math.cos(2 * ph)
+        bob = 0.04 * A['size'] * math.cos(2 * ph) if not A.get('hover') else -0.12 * math.sin(ph + 0.4)
         return merge(base(), d, wings(0, A['run_flap'] * math.sin(ph), -0.08), tail_sway(10, ph * 1, 0),
                      neck(-6 + 4 * math.cos(2 * ph)), {'hips': ([(X_, rad(2) * math.cos(2 * ph))], (0, 0, bob))},
                      {'jaw': ([(X_, rad(8))], None)})
@@ -659,6 +669,8 @@ def build(name, P, PAL, A, make_parts, out_dir, res=1024, opts=None, eye_colour=
     body = join(obs, f'{name}_Body')
     maps = bake_maps(body, res)
     col = paint(maps, PAL, dict(opts, face=P.get('_face')))
+    for n_, c_ in (opts.get('coats') or {}).items():        # (other coats for the same body, a picture each)
+        k = bpy.data.images.new(n_, res, res, alpha=False); k.pixels[:] = np.concatenate([paint(maps, c_, dict(opts, face=P.get('_face'))), np.ones((res, res, 1), dtype=np.float32)], axis=2).ravel(); k.filepath_raw = f'{out_dir}/{name}-{n_}_texture.png'; k.file_format = 'PNG'; k.save()
     mat = finish_material(name, col, res, out_dir)
     body.data.materials.clear(); body.data.materials.append(mat)
     for n in ('par', 'reg'): body.data.uv_layers.remove(body.data.uv_layers[n])  # (by name each time: removing one moves the rest)
@@ -849,7 +861,7 @@ def standard_parts(P, F):
                  sides=5, n=4, bend=V(0, 0, cl * 0.3))
     claws.fixed = [{c[0]: 1.0} for c in claws.cand]
     mem = Part('Membrane'); spar = Part('Spars', smooth=True)
-    wing(mem, spar, P, None, grid=F.get('wing_grid', (6, 4)), sag=F.get('sag', 0.28), spar_r=F['spar_r'])
+    wing(mem, spar, P, None, grid=F.get('wing_grid', (6, 4)), sag=F.get('sag', 0.28), spar_r=F['spar_r'], arm_r=F.get('arm_r'))
     head_fixed = lambda part: setattr(part, 'fixed', [({'head': 1.0} if c == ['head'] else ({'jaw': 1.0} if c == ['jaw'] else None)) for c in part.cand])
     head_fixed(sharp)
     return [(skin, False, 0), (head, False, 0), (sharp, False, 0), (limbs, True, 0), (claws, True, 0),
