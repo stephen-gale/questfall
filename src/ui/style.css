@@ -1159,9 +1159,9 @@ button.ach.open .achparts { display: grid; }
 .mog { display: grid; gap: 6px; width: min(360px, 94vw); margin: 4px auto 10px; }
 .mogrow { display: grid; gap: 3px; text-align: left; }
 .mogrow small { color: var(--muted); font-size: 12px; }
-.mogrow > div { display: grid; grid-template-columns: repeat(6, 48px); justify-content: space-between; }
-#overlay button.slot.mogpick { width: 48px; height: 48px; border-radius: 4px; }
-#overlay button.slot.mogpick.sel { box-shadow: 0 0 0 2px #e8c872, 0 0 8px #e8c87288; }
+.mogrow > div { display: grid; grid-template-columns: repeat(8, minmax(0, 44px)); justify-content: space-between; }
+#overlay button.slot.mogpick { width: 100%; min-width: 0; height: auto; min-height: 0; aspect-ratio: 1; border-radius: 4px; }
+#overlay button.slot.mogpick.sel { outline-offset: -2px; box-shadow: none; }
 
 /* Home: a dashboard. The characters' rows scroll; the account's figures and Enter world stay at the foot, by the thumb.
    A row: portrait with the level on its rim, class icon, name and money, the cog, then its figures under them. */
@@ -1404,9 +1404,10 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 .mounthead { margin: 12px 0 8px; width: min(350px, 92vw); text-align: left; }
 .compfrom.needs { color: #e0412e; }
 .cols { display: grid; gap: 10px; width: min(350px, 92vw); text-align: left; }
+.colrow .iicon, .mogpick .iicon { width: 100% !important; height: 100% !important; } .colitem { aspect-ratio: 1; min-width: 0; }
 .colrow small { display: block; margin-bottom: 4px; color: var(--muted); font-size: 13px; }
 .colrow small b { color: var(--gold); font-weight: 400; }
-.colrow > div { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.colrow > div { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
 /* Taking a quest and handing it in look apart (Steve 2026-12-18), as WoW's detail and reward panels: taking it, "New
    Quest", its objectives, the rewards small as a preview, Accept / Decline; handing it in, "Quest Complete" on a gold
    band over a gold-edged page, no objectives, the rewards big and glowing until you pick one, then Complete Quest. */
