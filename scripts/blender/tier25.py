@@ -173,7 +173,8 @@ def genesis(k, w):
 # ═════════ Enigma, the Oracle's and the Doomcaller's: robes cased in an insect's folded wings, open down the front on the cloth beneath ═════════
 def wings(case, vein, cloth, cloth2, dark_, scarab, leather, mark):
     return dict(case=flow(worn(case, 1, 0.55, 1.15), vein, n=2, seed=6, w=0.05, halo=0.15, cu=3, cv=2, stretch=0.4, mirror=False), long=framed(flow(worn(case, 2, 0.5, 1.15), dark_, n=3, seed=9, w=0.07, halo=0.0, cu=4, cv=1, stretch=0.15, mirror=False), vein, 0.06), rim=rolled(vein), fin=fade(worn(case, 3, 0.45, 1.05), dark_, 0.95, 0.4), fine=fade(worn(dark_, 4, 0.7, 1.4), case, 0.9, 0.5), cloth=woven(cloth, 5, folds=5), cloth2=woven(cloth2, 6, folds=4), corset=carapace(case, vein, 5, 0.06, 7), under=woven(cloth, 8, folds=3), scarab=worn(scarab, 9, 0.6, 1.35), dark=DK, glove=hide(leather, 10), gloves=panel(hide(leather, 11)), cape=cape_cloth(woven(cloth2, 12, folds=3), vein, mark), edge=piping(vein))
-def wingrobe(k, w):
+def wingrobe(k, w, cuff=True):
+    """The robe the four casters of Ahn'Qiraj share. (Its girdle of shell cases is the belt.)"""
     hx, hy = k.hc; k.body(w.under, pouch=w.glove)
     F = k.breast(w.cloth, w.case, None, rows=((1.18, 0.78), (1.08, 0.9), (0.96, 0.97), (0.84, 0.98), (0.72, 0.99)), keel=0.0); G = k.front()
     with k.on('chest', 'metal') as p:
@@ -186,9 +187,12 @@ def wingrobe(k, w):
     with k.on('chest', 'metal') as p:  # four long cases hung to the hem, over a row of short ones
         for q in (-1, 1):
             for a0, a1, z1 in ((22, 62, 0.13), (58, 102, 0.15), (98, 142, 0.15), (138, 179, 0.15)): sheet(p, w.long, {'hips': 0.75, f"upperleg.{'l' if q > 0 else 'r'}": 0.25}, k.BD(0.333, 0.345, [(0.7, 0.96), (0.52, 1.05), (0.34, 1.13), (z1, 1.23)], *sorted((q * a0, q * a1)), back=0.262), ns=4, thick=0.022, rim=w.rim, rim_w=0.022)
+    with k.on('waist', 'metal') as p:
+        for q in (-1, 1):
             for a0, a1 in ((4, 38), (36, 74), (72, 116), (114, 170)): sheet(p, w.case, HIPS, k.BD(0.35, 0.365, [(0.71, 0.96), (0.62, 1.04), (0.52, 1.08), (0.48, 1.04)], *sorted((q * a0, q * a1)), back=0.275), ns=4, thick=0.026, rim=w.rim, rim_w=0.018)
     k.lames(3, 0.19, w.case, w.rim, sleeve=w.cloth); k.cap(w.case, w.rim, 0.22, m='metal')
     k.glove(w.glove, w.gloves, w.edge); k.sleeve(w.cloth2, w.cloth, w.edge, wide=0.175, drop=0.05)
+    if cuff: k.cuff(w.corset, w.rim, m='metal')
     k.leg('legs', w.cloth); k.boot(w.glove, None, w.edge, sole=w.dark, toe=w.case, tip=0.05); k.cape(w.cape)
 def finfan(k, w, rows, W=0.11):
     """Fins of shell fanned from the shoulder: (angle up, front to back, length) each."""
@@ -217,7 +221,7 @@ def enigma(k, w):
 
 @tier('priest25', **wings(0x76913f, 0xc8c070, 0xa01214, 0x4a5a28, 0x2e3e1c, 0xc83020, 0x5a4a28, mark_leaf))
 def oracle(k, w):
-    hx, hy = k.hc; wingrobe(k, w); B = k.band(w.case, w.rim, z=1.82, h=0.045)
+    hx, hy = k.hc; wingrobe(k, w, cuff=False); B = k.band(w.case, w.rim, z=1.82, h=0.045)
     with k.on('head', 'metal') as p:  # the crown: four tall blades standing at the corners of the band, bent in like a flame's tongues
         for q in (-1, 1):
             for a, L in ((28, 0.82), (118, 0.66)):

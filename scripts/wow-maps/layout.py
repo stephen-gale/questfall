@@ -9,12 +9,6 @@ def load():
         if l[0]!=' ':
             z,p=l.split();SET[z]=tuple(map(float,p.split(',')));ROADS[z]=[]
         else:ROADS[z].append([tuple(map(float,p.split(','))) for p in l.split()])
-    PASS={z:[] for z in SET}
-    for l in open(TAB+'passes.txt'):
-        t=l.split()
-        if len(t)<6:continue
-        a,sa,pa,b,sb,pb=t;f=lambda s:tuple(map(float,s.split(',')))
-        PASS[a].append((b,sa,f(pa)));PASS[b].append((a,sb,f(pb)))
     MK={};z=None
     for l in open(TAB+'marks.txt'):
         l=l.rstrip('\n')
@@ -27,8 +21,8 @@ def load():
             if not s:print('NO SUB',z,p);continue
             xy=(s[0][3],s[0][4])
         MK[z]['places'].append((n,m,xy))
-    return ROADS,SET,PASS,MK
-ROADS,SET,PASS,MK=load()
+    return ROADS,SET,MK
+ROADS,SET,MK=load()
 def crop(z):
     """the playable bounding box in map %"""
     k=mask(z);ys,xs=np.nonzero(k)

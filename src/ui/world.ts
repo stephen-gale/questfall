@@ -375,33 +375,8 @@ export async function propGroup(kind: string): Promise<THREE.Group> {
  *  pixel (a million openness checks at full size took seconds on a phone; the paths are 5 m wide and the detail
  *  texture adds the grain), stretched smoothly over the whole world (the areas have floors of their own over it). */
 export const GROUND = { w: WORLD.hw * 2, h: WORLD.hh * 2 };
-/** How far (m) each side of a seam between zones their grounds blend into each other: inside the flat band along a
- *  pass's edge (terrain.ts), so the two lie level together. */
-const BLEND = 10;
-/** How far each side of the seam the two grounds fade from one to the other (m): inside the strip both keep level at a pass,
- *  or yours came up through the zone next door's where its hills begin. */
-const FADE = 7;
 /** How far (m) inside an area's floor its edges have done fading, so the ground beneath isn't drawn. */
 const UNDER = 14;
-/** A ground material drawn round a seam (`WorldView.blend`): past its box only over the seam, and faded out across it
- *  when it's the zone next door's. */
-function seamFade(mat: THREE.Material, u: { at: { value: THREE.Vector4 }; mode: { value: number } }, half: THREE.Vector2) {
-  const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey;
-  mat.onBeforeCompile = (sh, r) => {
-    prev.call(mat, sh, r);
-    sh.uniforms.uSeamAt = u.at; sh.uniforms.uSeamMode = u.mode; sh.uniforms.uSeamHalf = { value: half };
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSeamW, vSeamL;')
-      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvSeamW = (modelMatrix * vec4(transformed, 1.0)).xz; vSeamL = transformed.xz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uSeamAt; uniform float uSeamMode; uniform vec2 uSeamHalf; varying vec2 vSeamW, vSeamL;')
-      .replace('#include <alphatest_fragment>', `{
-  float dS = dot(vSeamW - uSeamAt.xy, uSeamAt.zw);
-  if ((abs(vSeamL.x) > uSeamHalf.x || abs(vSeamL.y) > uSeamHalf.y) && (uSeamMode < 0.5 || dS < -0.5)) discard;
-  if (uSeamMode > 1.5) diffuseColor.a *= smoothstep(${FADE.toFixed(1)}, ${(-FADE).toFixed(1)}, dS);
-}
-#include <alphatest_fragment>`);
-  };
-  mat.customProgramCacheKey = () => key.call(mat) + '-seam';
-}
 function groundTexture(seed: number): THREE.Texture {
   const z = zone(seed), NX = 400, NZ = Math.round(400 * GROUND.h / GROUND.w);
   const img = new ImageData(NX, NZ);
@@ -512,7 +487,7 @@ function cobbleSheet(t: Town): THREE.Group {
   const grp = new THREE.Group();
   for (const g of tiles(geo, Math.round(W / 2), Math.round(H / 2))) {
     const m = new THREE.Mesh(g, pave); m.receiveShadow = true;
-    m.renderOrder = -0.5; // (over the ground (-3, or -1 blending), under everything else see-through: loot in flight, beams, blob shadows; Steve 2026-12-20)
+    m.renderOrder = -0.5; // (over the ground, under everything else see-through: loot in flight, beams, blob shadows; Steve 2026-12-20)
     grp.add(m);
   }
   return grp;
@@ -572,7 +547,7 @@ function dirtSheet(t: Town, kind: string, zoneRoads?: Set<string>): THREE.Mesh {
   const mat = new THREE.MeshLambertMaterial({ map: earth, color: tint, alphaMap: mask, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
   mat.onBeforeCompile = sh => effects(sh); mat.customProgramCacheKey = () => 'dirt'; // (its heights are in it already: lifted again, it hung over the hills past the walls)
   const mesh = new THREE.Mesh(geo, mat);
-  mesh.receiveShadow = true; mesh.renderOrder = -0.5; // (over the ground (-3, or -1 blending), under everything else see-through: loot in flight, beams, blob shadows; Steve 2026-12-20)
+  mesh.receiveShadow = true; mesh.renderOrder = -0.5; // (over the ground, under everything else see-through: loot in flight, beams, blob shadows; Steve 2026-12-20)
   return mesh;
 }
 
@@ -594,21 +569,6 @@ export class WorldView {
   private last = '';
   /** The small things underfoot (cover.ts), drawn near him only. */
   readonly cover: CoverView;
-  /** The seam to the zone next door (Steve 2026-12-17: walking between zones "needs to be seamless"): past the line
-   *  through a pass's mouth `at`, facing out `n`, the other zone is drawn, so nothing of this one is, but for the
-   *  mountains along the edge if this zone's the one that keeps them (`owner`: the zone whose pass faces north or
-   *  west). The same rule whichever zone you're in, so crossing over changes nothing on screen. */
-  private seam: { at: Vec; n: Vec; owner: boolean } | null = null;
-  /** Where this zone's ground is drawn from (the zone next door's is moved over to meet yours at the seam). */
-  private off = { x: 0, z: 0 };
-  /** Its own ground cut off at the seam (a clipping plane, in the world's space; far off when there's none). */
-  private readonly clip = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e6);
-  /** The seam for the ground's blend (where, in the world's space, and which way: x, z, n.x, n.z) and how it's
-   *  drawn: 0 no seam, 1 yours (on past it, under the blend), 2 the zone next door (faded out over yours). */
-  private readonly fade = { at: { value: new THREE.Vector4() }, mode: { value: 0 } };
-  private nb = false;
-  private readonly grounds: THREE.Mesh[] = [];
-
   /** `steps`: left for the caller to `build` a step at a time (the zone ahead, while you play on). */
   constructor(scene: THREE.Scene, private seed: number, steps = false) {
     scene.add(this.group);
@@ -632,12 +592,10 @@ export class WorldView {
     const gp = geo.getAttribute('position');
     for (let k = 0; k < gp.count; k++) gp.setY(k, heightAt(gp.getX(k), gp.getZ(k)));
     gridNormals(geo);
-    // (Drawn with the see-through things, first, so the zone next door's can be laid over it faded: `blend`.)
-    mat.transparent = true;
     // (In tiles, those off the screen left out; and none where an area's floor covers it whole, or the ground there was
-    // painted twice over: well inside the floor's box, clear of its faded edges and of a seam's blend. None at all round built halls: halls.ts.)
+    // painted twice over: well inside the floor's box, clear of its edges. None at all round built halls: halls.ts.)
     const covered = zone(seed).dungeons.map(({ box: b }) => [b.cx0 * CELL + UNDER, b.cz0 * CELL + UNDER, (b.cx1 + 1) * CELL - UNDER, (b.cz1 + 1) * CELL - UNDER]);
-    this.ground(tiles(geo, Math.round(GROUND.w / 2), Math.round(GROUND.h / 2), 16, (x0, z0, x1, z1) => !zone(seed).dungeons[0]?.hall && !covered.some(c => x0 >= c[0] && z0 >= c[1] && x1 <= c[2] && z1 <= c[3])), mat, 0, 0, 0, -3, -1, new THREE.Vector2(1e6, 1e6));
+    this.ground(tiles(geo, Math.round(GROUND.w / 2), Math.round(GROUND.h / 2), 16, (x0, z0, x1, z1) => !zone(seed).dungeons[0]?.hall && !covered.some(c => x0 >= c[0] && z0 >= c[1] && x1 <= c[2] && z1 <= c[3])), mat, 0, 0, 0, 1);
     // The city's streets, its square and the paths to its doors paved with cobbles (a sheet over the ground there,
     // the stones repeating, a soft-edged mask saying where).
     yield;
@@ -693,93 +651,35 @@ export class WorldView {
       const tex = baked(c); tex.colorSpace = THREE.SRGBColorSpace;
       yield;
       // (A 2 m grid, its heights baked in as the ground's are.)
-      // (It reaches BLEND m past the box on every side, its edge's colours carried on, for the seam's blend; past the
-      // box it's only drawn over a seam: `seamFade`.)
       const Wm = W * CELL, Hm = H * CELL;
-      const fgeo = new THREE.PlaneGeometry(Wm + BLEND * 2, Hm + BLEND * 2, W * 2 + BLEND, H * 2 + BLEND); // (2 m squares: the hills baked into it, terrain.ts)
+      const fgeo = new THREE.PlaneGeometry(Wm, Hm, W * 2, H * 2); // (2 m squares: the hills baked into it, terrain.ts)
       yield;
       fgeo.rotateX(-Math.PI / 2);
       { const fp = fgeo.getAttribute('position'), uv = fgeo.getAttribute('uv'), ox = (X0 + W / 2) * CELL, oz = (Z0 + H / 2) * CELL;
         for (let k = 0; k < fp.count; k++) { fp.setY(k, heightAt(fp.getX(k) + ox, fp.getZ(k) + oz)); uv.setXY(k, 0.5 + fp.getX(k) / Wm, 0.5 - fp.getZ(k) / Hm); }
         gridNormals(fgeo); }
       yield;
-      const fmat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.004 });
+      const fmat = new THREE.MeshLambertMaterial({ map: tex });
       grainFloor(fmat, dg.kind, FLOOR[dg.kind][1], road);
       // (over the forest's ground; the crypt's tiles are lifted over it, so they don't flicker against it)
-      let floor = tiles(fgeo, W * 2 + BLEND, H * 2 + BLEND);
+      let floor = tiles(fgeo, W * 2, H * 2);
       // (A hall's stands over a drop: only the ground under its cells, and what goes down past them.)
       if (dg.hall) {
         for (const t of floor) cutFloor(t, dg, (X0 + W / 2) * CELL, (Z0 + H / 2) * CELL);
         floor = floor.filter(t => t.getIndex()!.count);
         const bits = hallBits(dg); this.group.add(bits.group); this.lit.set('hall', bits.lamps);
       }
-      this.ground(floor, fmat, (X0 + W / 2) * CELL, 0.02, (Z0 + H / 2) * CELL, -2, -1.5, new THREE.Vector2(Wm / 2, Hm / 2));
+      this.ground(floor, fmat, (X0 + W / 2) * CELL, 0.02, (Z0 + H / 2) * CELL, 2);
     }
-    for (const o of this.group.children) { const m = o as THREE.Mesh; if (m.isMesh) for (const x of Array.isArray(m.material) ? m.material : [m.material]) x.clippingPlanes = [this.clip]; }
-    this.cover.keep = (x, z) => !this.beyond(x, z, 0);
   }
 
-  /** How far past the seam a point is (m; ≤ 0 on this side, and always with no seam). */
-  private beyond(x: number, z: number, pad: number) {
-    const s = this.seam;
-    return s ? (x - s.at.x) * s.n.x + (z - s.at.z) * s.n.z + pad > 0 : false;
-  }
-  /** Whether a piece of scenery is drawn, with the seam where it is. */
-  private keep(p: Prop) {
-    const s = this.seam;
-    if (!s) return true;
-    const d = (p.x - s.at.x) * s.n.x + (p.z - s.at.z) * s.n.z;
-    return d <= 0 || (s.owner && d < 16 && (p.kind.endsWith('mountain') || (p.r === 5 && p.scale >= 6))); // (the edge's mountains, kept by one side)
-  }
-  /** Set (or clear) the seam: the scenery near it built again by the new rule as you come near. */
-  setSeam(seam: { at: Vec; n: Vec; owner: boolean } | null) {
-    const a = this.seam, same = a && seam ? a.at.x === seam.at.x && a.at.z === seam.at.z && a.owner === seam.owner : a === seam;
-    if (same) return;
-    const near = (x: number, z: number) => [a, seam].some(s => s && (x - s.at.x) * s.n.x + (z - s.at.z) * s.n.z > -CHUNK * 0.75 - 18);
-    this.seam = seam;
-    for (const k of this.chunks.keys()) {
-      const [cx, cz] = k.split(':').map(Number);
-      if (!near((cx + 0.5) * CHUNK, (cz + 0.5) * CHUNK)) continue;
-      this.dropChunk(k);
-    }
-    this.cover.drop(near);
-    this.last = '';
-    this.place(this.off);
-  }
-  /** Draw this zone's ground moved by `off` (the zone next door's, to meet yours at the seam; 0 for your own). */
-  place(off: { x: number; z: number }) {
-    this.off = { ...off }; this.group.position.set(off.x, 0, off.z);
-    const s = this.seam;
-    // (Cut where d > 0: the plane's normal is −n, through the seam moved by off.)
-    // (Its ground goes on FADE m further, under the blend: `blend`.)
-    if (s) this.clip.set(new THREE.Vector3(-s.n.x, 0, -s.n.z), (s.at.x + off.x) * s.n.x + (s.at.z + off.z) * s.n.z + FADE);
-    else this.clip.set(new THREE.Vector3(0, 1, 0), 1e6);
-    if (s) this.fade.at.value.set(s.at.x + off.x, s.at.z + off.z, s.n.x, s.n.z);
-    this.mode();
-  }
-  /** Whether this is the zone next door, its ground laid over yours and faded out across the seam (Steve 2026-12-18:
-   *  "make the color change between the zones be a gradient between the 2"). Fading from 1 FADE m inside its own
-   *  side to 0 FADE m inside yours, it's the same blend from either side, so when the two swap round as you cross
-   *  nothing changes on screen. */
-  blend(nb: boolean) { this.nb = nb; this.mode(); }
-  private mode() {
-    const m = this.seam ? this.nb ? 2 : 1 : 0, on = m === 2;
-    this.fade.mode.value = m;
-    // (Over yours: drawn after it, and the floor before its own ground, so where it has a floor its ground under
-    // it is hidden rather than blended in twice.)
-    for (const g of this.grounds) {
-      g.renderOrder = on ? g.userData.nbOrder : g.userData.order; g.position.y = g.userData.y + (on ? 0.03 : 0);
-      const mat = g.material as THREE.Material; mat.polygonOffset = on; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -2;
-    }
-  }
-  /** A piece of this zone's ground, in its tiles, at x, y, z (`half`: its box's half sizes, past which it's only drawn over a seam). */
-  private ground(geos: THREE.BufferGeometry[], mat: THREE.Material, x: number, y: number, z: number, order: number, nbOrder: number, half: THREE.Vector2) {
-    seamFade(mat, this.fade, half);
+  /** A piece of the ground, in its tiles, at x, y, z: solid, and drawn after what stands on it (`order`), so none of it is
+   *  painted where something hides it. */
+  private ground(geos: THREE.BufferGeometry[], mat: THREE.Material, x: number, y: number, z: number, order: number) {
     for (const g of geos) {
       const m = new THREE.Mesh(g, mat);
-      m.position.set(x, y, z); m.receiveShadow = true;
-      m.renderOrder = order; m.userData = { order, nbOrder, y };
-      this.grounds.push(m); this.group.add(m);
+      m.position.set(x, y, z); m.receiveShadow = true; m.renderOrder = order;
+      this.group.add(m);
     }
   }
 
@@ -794,15 +694,15 @@ export class WorldView {
     this.chunks.clear(); this.pools.clear();
   }
 
-  /** The lamps, fires and windows of the scenery that's in, by chunk (light.ts), where this zone's drawn from. */
+  /** The lamps, fires and windows of the scenery that's in, by chunk (light.ts). */
   private lit = new Map<string, Lamp[]>();
-  *lamps(): Generator<Lamp> { for (const list of this.lit.values()) for (const l of list) yield this.off.x || this.off.z ? { ...l, x: l.x + this.off.x, z: l.z + this.off.z } : l; }
+  *lamps(): Generator<Lamp> { for (const list of this.lit.values()) yield* list; }
   private dropChunk(k: string) {
     this.chunks.delete(k); this.lit.delete(k);
     for (const [name, p] of this.pools) { p.drop(k); if (p.empty) { p.free(); this.pools.delete(name); } }
   }
   /** Just before drawing: only the scenery in view. */
-  cull(eye: Eye) { for (const p of this.pools.values()) p.cull(eye, this.off, !p.fades ? 0 : SEE.near.value ? SEE_NEAR[0] : SEE.ring.value > 0 ? SEE_RING.near[0] : 0); }
+  cull(eye: Eye) { for (const p of this.pools.values()) p.cull(eye, !p.fades ? 0 : SEE.near.value ? SEE_NEAR[0] : SEE.ring.value > 0 ? SEE_RING.near[0] : 0); }
 
   /** Rebuild what's in range next frame (after the view distance changes). */
   refresh() { this.last = ''; }
@@ -849,7 +749,7 @@ export class WorldView {
     const chunk: Chunk = { ready: false };
     this.chunks.set(key, chunk);
     const per = CHUNK / CELL, list: Prop[] = [];
-    for (let i = 0; i < per; i++) for (let j = 0; j < per; j++) for (const p of cellProps(this.seed, cx * per + i, cz * per + j)) if (this.keep(p)) list.push(p);
+    for (let i = 0; i < per; i++) for (let j = 0; j < per; j++) for (const p of cellProps(this.seed, cx * per + i, cz * per + j)) list.push(p);
     const lit = list.flatMap(p => lampOf(p, zoneKind(this.seed)) ?? []); if (lit.length) this.lit.set(key, lit);
     const kinds = [...new Set(list.map(p => p.kind))].filter(k => !k.startsWith('_')); // (`_`: invisible, the town walls' collision)
     for (const k of kinds) this.kinds.add(k);

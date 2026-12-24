@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from outhalls import *
 from outhalls import curve_, blade_
 import outelves as E
+from kinds import stand
 from herokit import Hero
 FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
@@ -93,7 +94,7 @@ def kargath():
 
 @form
 def maladaar():
-    m = Man(KK, OUT, 'Maladaar', leg=2.6, sh=0.4, arm=1.4, w=1.05, ak=0.95, lk=0.4, hk=1.1, fk=0.7, bend={'spine': 2, 'chest': 6, 'head': -6}, fingers=3, toes=0, waist=0.95, hump=0.3); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('draenei', 'Maladaar'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.12, at=(0, -0.06, 0.17), brow=0.7, jaw=1.1, eye=(0.026, 0.01, 0.014)); hp = m.hp
     m.ball(hp(0, -0.05, 0.12), (0.15, 0.13, 0.13), BONE, 'head', rot((1, 0, 0), 0.25), 0.5); [tg(hp(0.05 * k, -0.12 + 0.02 * abs(k), 0.2), (0.25 * k, 0.1, 1), 0.2 - 0.04 * abs(k), 0.05, BONE, rings=5) for k in (-2, -1, 0, 1, 2)]
     for s, x in SIDES:
@@ -116,13 +117,16 @@ def maladaar():
 
 
 @form
-def kalithresh():
+def kalithresh(): nagaman('Kalithresh', True)
+@form
+def naga(): nagaman('Naga', False)
+def nagaman(name, lord):      # the ordinary one: bare scales, a webbed crest, a trident; the warlord: all his plate over the same body
     TL = [(0, 0.0, 1.05), (0, 0.02, 0.62), (0, -0.05, 0.24), (0, 0.42, 0.17), (0, 1.0, 0.15), (0, 1.5, 0.13), (0.1, 1.95, 0.1)]
     def bones(eb):
         h = eb['hips'].head.copy(); par = eb['hips']
         for i in range(6):
             a = eb.new(f'tail_{i}'); a.head = V((h.x + TL[i][0], h.y + TL[i][1], TL[i][2] / 1.05 * h.z)); a.tail = V((h.x + TL[i + 1][0], h.y + TL[i + 1][1], TL[i + 1][2] / 1.05 * h.z)); a.parent = par; par = a
-    m = Man(KK, OUT, 'Kalithresh', leg=2.0, sh=0.44, arm=1.4, w=1.1, ak=0.95, lk=0.3, hk=1.05, fk=0.3, bend={'spine': 6, 'chest': 14, 'head': -20}, hump=0.6, waist=0.95, fingers=3, toes=0, bones=bones); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('naga', name, bones=bones); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     def sculpt(hb):
         hb(0, 0.02, 0.04, 0.15, 0.95, 1.1, 0.9); hb(0, -0.13, -0.0, 0.11, 1.05, 1.2, 0.75); hb(0, -0.25, -0.02, 0.085, 1.15, 1.1, 0.65); hb(0, -0.2, -0.1, 0.08, 1.15, 1.3, 0.45)
         for s in (1, -1): hb(0.07 * s, -0.09, 0.075, 0.045, 1.2, 1.3, 0.8)
@@ -131,15 +135,17 @@ def kalithresh():
         for s in (1, -1): tg(hp(0.02 + 0.075 * s * 1, -0.3 + 0.05 * k, -0.04), (0.1 * s, -0.1, -1), 0.075, 0.018, BONE, rings=3); tg(hp(0.065 * s, -0.27 + 0.05 * k, -0.09), (0.1 * s, -0.1, 1), 0.06, 0.016, BONE, rings=3)
     # the frill: long spines with webs lit orange, a wheel of them behind the skull; feelers hung from the jaw with rings
     for k in range(13):
-        a = -1.75 + 3.5 * k / 12; d = V((math.sin(a), 0.4, math.cos(a))); tg(hp(0.1 * math.sin(a), 0.08, 0.04 + 0.1 * math.cos(a)), d, 0.5 + 0.16 * math.cos(a), 0.03, FIN, rings=5, sides=5); tg(hp(0.09 * math.sin(a), 0.07, 0.04 + 0.09 * math.cos(a)), d, 0.32 + 0.08 * math.cos(a), 0.11, WING, flat=0.2, rings=5, profile=lambda t: 0.8 + 0.5 * t - 1.25 * t ** 3)
+        a = -1.75 + 3.5 * k / 12; d = V((math.sin(a), 0.4, math.cos(a))); tg(hp(0.1 * math.sin(a), 0.08, 0.04 + 0.1 * math.cos(a)), d, 0.5 + 0.16 * math.cos(a), 0.03, FIN, rings=5, sides=5); tg(hp(0.09 * math.sin(a), 0.07, 0.04 + 0.09 * math.cos(a)), d, (0.32 if lord else 0.42) + 0.08 * math.cos(a), 0.11 if lord else 0.15, WING, flat=0.2, rings=5, profile=lambda t: 0.8 + 0.5 * t - 1.25 * t ** 3)
     for s, x in SIDES:
         for dx, dy, L in ((0.1, -0.24, 0.95), (0.13, -0.14, 0.8), (0.14, -0.04, 0.6)): p = hp(dx * s, dy, -0.12); d = V((0.28 * s, -0.12, -1)).normalized(); tg(p, d, L, 0.038, HEAD, bend=V((0.1 * s, 0.1, -1)), bendk=0.4, rings=8, profile=lambda t: 1 - 0.7 * t); ring(m.bits, p + d * L * 0.4, d, 0.028, 0.045, 0.014, BONE, 'head', sides=9)
         u = bh(f'upperarm.{x}')
+        if not lord:      # bracers of hide and gold, a fin off each forearm
+            m.cuff(f'lowerarm.{x}', 0.3, 0.98, 0.025, 0.04, LEATHER); [ring(m.bits, *m.on(f'lowerarm.{x}', t)[:2], m.on(f'lowerarm.{x}', t)[2] + 0.03, 0.045, 0.022, METAL, f'lowerarm.{x}') for t in (0.32, 0.95)]; c, d, r = m.on(f'lowerarm.{x}', 0.4); [tg(c - d * (0.11 * k - 0.05) + V((0, 0.02, r)), (-0.6 * s, 0.5, 0.9 - 0.2 * k), 0.34 - 0.05 * k, 0.12, WING, f'lowerarm.{x}', flat=0.2, rings=5) for k in range(3)]; continue
         for i, (ox, oz, q) in enumerate(((0.05, 0.08, 1.0), (0.19, 0.0, 1.0), (0.3, -0.12, 0.85))): m.shell(s, x, (ox, 0, oz), (0.25 * q, 0.32 * q, 0.13 * q), PLATE, 0.25 + 0.32 * i, 0.55, bone='chest'); tg(u + V(((0.22 + 0.1 * i) * s, 0, 0.12 - 0.12 * i)), (1 * s, 0, 0.35 - 0.3 * i), 0.3, 0.15, PLATE, 'chest', flat=0.35, rings=5)
         for k in range(2 if s < 0 else 3): c = u + V((s * (0.02 + 0.17 * k), 0.1, 0.24 - 0.02 * k)); vs = [c + V((s * a, q, h)) for q in (-0.045, 0.045) for a, h in ((-0.08, 0), (0.08, 0), (0.2 + 0.05 * k, 0.62 if s > 0 else 0.4), (0.02 + 0.05 * k, 0.7 if s > 0 else 0.46))]; m.bits.add(vs, [(3, 2, 1, 0)[::s], (4, 5, 6, 7)[::s]] + [(j, (j + 1) % 4, 4 + (j + 1) % 4, 4 + j)[::s] for j in range(4)], METAL, [0.3, 0.3, 0.9, 0.9] * 2, 'chest'); vs = [c + V((s * a, q, h)) for q in (-0.055, 0.055) for a, h in (((0.2 + 0.05 * k) - 0.2, 0.6 if s > 0 else 0.38), (0.22 + 0.05 * k, 0.53 if s > 0 else 0.32), (0.23 + 0.05 * k, 0.63 if s > 0 else 0.41), (0.01 + 0.05 * k, 0.71 if s > 0 else 0.47))]; m.bits.add(vs, [(3, 2, 1, 0)[::s], (4, 5, 6, 7)[::s]] + [(j, (j + 1) % 4, 4 + (j + 1) % 4, 4 + j)[::s] for j in range(4)], PLATE, [0.5] * 8, 'chest')      # the squared banners of gold plate standing off them
         m.cuff(f'upperarm.{x}', 0.45, 1.0, 0.03, 0.05, CLOTH); m.cuff(f'lowerarm.{x}', 0.05, 0.98, 0.06, 0.08, METAL); c, d, r = m.on(f'lowerarm.{x}', 0.5); [tg(c + d * (0.14 * k) + V((0, 0.03, r + 0.04)), (-0.5 * s, 0.4, 1), 0.2, 0.07, PLATE, f'lowerarm.{x}', flat=0.5) for k in (-1, 0, 1)]
-    f = m.front(0, CH.z + 0.05); m.ball(f + V((0, 0.03, 0)), (0.3, 0.1, 0.24), METAL, 'chest', g=0.6); m.ball(f + V((0, -0.06, 0.02)), (0.17, 0.12, 0.18), BONE, 'chest', g=0.6); [m.ball(f + V((0.06 * s, -0.17, 0.05)), (0.042, 0.025, 0.045), MOUTH, 'chest', g=0) for s in (1, -1)]; [tg(f + V((0.1 * s, -0.04, 0.1)), (0.6 * s, -0.1, 1), 0.22, 0.05, BONE, 'chest') for s in (1, -1)]
-    [m.belt(0.16 + 0.12 * k, 0.1, METAL if k % 2 else PLATE, th=0.045 + 0.012 * k) for k in range(3)]
+    if lord: f = m.front(0, CH.z + 0.05); m.ball(f + V((0, 0.03, 0)), (0.3, 0.1, 0.24), METAL, 'chest', g=0.6); m.ball(f + V((0, -0.06, 0.02)), (0.17, 0.12, 0.18), BONE, 'chest', g=0.6); [m.ball(f + V((0.06 * s, -0.17, 0.05)), (0.042, 0.025, 0.045), MOUTH, 'chest', g=0) for s in (1, -1)]; [tg(f + V((0.1 * s, -0.04, 0.1)), (0.6 * s, -0.1, 1), 0.22, 0.05, BONE, 'chest') for s in (1, -1)]
+    [m.belt(0.16 + 0.12 * k, 0.1, METAL if k % 2 else PLATE, th=0.045 + 0.012 * k) for k in range(3)] if lord else (m.belt(0.2, 0.1, LEATHER, th=0.035), m.ball((m.front(0, HP.z + 0.2) or HP) + V((0, -0.05, 0)), (0.07, 0.03, 0.06), METAL, 'hips', g=0.9))
     # the coil: one long tube down from the hips, round under him and away
     k_ = HP.z / 1.05; P0 = [HP + V((0, 0.02, 0.12))] + [V((HP.x + q[0], HP.y + q[1], q[2] * k_)) for q in TL[1:]]; n = 24; P = [curve_(P0, i / (n - 1)) for i in range(n)]; P = [V((p.x, p.y, max(p.z, 0.27 * (1 - i / (n - 1)) ** 0.7 + 0.01))) if i > 7 else p for i, p in enumerate(P)]
     pipe(m, P, lambda t: float(np.interp(t, [0, 0.12, 0.3, 0.45, 0.6, 0.8, 1], [0.27, 0.3, 0.31, 0.27, 0.2, 0.11, 0.015])), LEGS, ['hips'] + [f'tail_{i}' for i in range(6)], sides=14)
@@ -150,7 +156,7 @@ def kalithresh():
     for s in (1, -1): P = [(0.0, 0.62), (0.2 * s, 0.6), (0.3 * s, 0.72), (0.28 * s, 0.9)]; pipe(m, [hl(*curve_([(a, y, 0) for a, y in P], i / 7)) for i in range(8)], lambda t: 0.045 - 0.012 * t, GLOW, 'hand.r', sides=6); m.blade(hl, [(0.17 * s if s > 0 else -0.4, 0.4 if s > 0 else -0.17, 0.88), (0.24 if s > 0 else -0.33, 0.33 if s > 0 else -0.24, 1.0), (0.285 * s, 0.285 * s, 1.14)], GLOW, th=0.03)
     def paint(b):
         te = b.hide(rgb(4, 40, 46), rgb(16, 112, 108), rgb(84, 204, 180), 4.0) * b.occ; bel = mix(rgb(140, 96, 50), rgb(238, 208, 144), ss(0.0, 0.6, np.mod(b.z * 9 + 1.2 * b.ax * 3, 1.0))) * b.occ; bel = mix(bel, rgb(120, 78, 40), ss(0.85, 1, np.mod(b.z * 9 + 3.6 * b.ax, 1.0)) * 0.6); gold = b.metal(rgb(140, 88, 30), rgb(255, 222, 120)); sil = b.metal(rgb(94, 90, 104), rgb(226, 222, 226))
-        body = np.where(b.ax > 0.42, te, mix(sil, gold, bands(np.mod(b.z, 0.14), (0.07,), 0.03))); body = np.where((b.z > HD.z), te, body); tail = mix(te, bel, ss(0.35, 0.6, b.front) * (b.z > 0.05)); sc = b.scales(20.0, 20.0) if hasattr(b, 'scales') else 0; orange = mix(rgb(190, 60, 16), rgb(255, 196, 70), ss(0.1, 0.9, b.g)); pl = mix(gold, sil, ss(0.85, 0.6, b.g) * 0.9 * (b.z > CH.z + 0.05))
+        body = np.where(b.ax > 0.42, te, mix(sil, gold, bands(np.mod(b.z, 0.14), (0.07,), 0.03))); body = np.where((b.z > HD.z), te, body); body = body if lord else mix(te, bel, ss(0.45, 0.7, b.front) * (b.ax < 0.24) * (b.z < HD.z - 0.08)); tail = mix(te, bel, ss(0.35, 0.6, b.front) * (b.z > 0.05)); sc = b.scales(20.0, 20.0) if hasattr(b, 'scales') else 0; orange = mix(rgb(190, 60, 16), rgb(255, 196, 70), ss(0.1, 0.9, b.g)); pl = mix(gold, sil, ss(0.85, 0.6, b.g) * 0.9 * (b.z > CH.z + 0.05))
         return b.layer(body, ((LEGS, tail), (HEAD, mix(te, rgb(10, 60, 66), bands(np.mod(b.z, 0.07), (0.035,), 0.02) * 0.35)), (PLATE, pl), (METAL, mix(sil, gold, ss(0.02, 0.0, np.abs(np.mod(b.ax * 1.0 - 0.28 * (b.z - CH.z), 0.17) - 0.085) - 0.045) * 0 + (np.abs(np.mod(b.ax - 0.28 * (b.z - CH.z), 0.17) - 0.085) > 0.045) * (b.z > CH.z + 0.45))), (CLOTH, b.hide(rgb(60, 6, 10), rgb(140, 24, 26), rgb(200, 70, 56)) * b.occ), (WING, orange), (FIN, b.horn(rgb(10, 60, 66), rgb(30, 130, 126), rgb(170, 240, 220))), (BONE, b.horn(rgb(150, 120, 80), rgb(236, 220, 180), rgb(255, 252, 236))), (LEATHER, b.hide(rgb(30, 14, 10), rgb(96, 48, 34), rgb(150, 90, 66)) * b.occ), (MOUTH, rgb(20, 8, 10) * one(b)), (GLOW, mix(rgb(196, 50, 20), rgb(255, 170, 90), b.g) * one(b)), (EYE, rgb(255, 200, 60) * one(b))))
     parts = [m.body, m.headm] + m.extra + [m.bits.build()]; N.finish(FORM, parts, paint, glow=[EYE, GLOW], strength=0.5)
 
@@ -267,7 +273,7 @@ def skyriss():
 
 
 def elfrobe(name, k_hair, dark, crown):
-    m = Man(KK, OUT, name, leg=2.35, sh=0.27, arm=1.22, w=0.85, ak=0.7, lk=0.46, hk=0.8, fk=0.9, waist=0.85, toes=0, body_ratio=0.09); tg = m.tg; HP, SP, CH, HD = m.HP, m.SP, m.CH, m.HD
+    m = stand('elf', name); tg = m.tg; HP, SP, CH, HD = m.HP, m.SP, m.CH, m.HD
     E.elfhead(m, k_hair * 0.6); hp = m.hp
     for s, x in SIDES:       # the hair hung long down each side of the breast, and down the back
         for j in range(3): tg(hp((0.09 + 0.025 * j) * s, -0.09 + 0.05 * j, 0.06 - 0.02 * j), (0.45 * s, -0.25, -0.8), k_hair, 0.066, HAIR, 'head', part=m.hair, bend=V((-0.12 * s, 0.05, -1)), bendk=1.0, rings=9, flat=0.6, profile=lambda t: 1 - t ** 2.6)
@@ -322,7 +328,7 @@ def pathaleon():
 
 @form
 def ikiss():
-    m = Man(KK, OUT, 'Ikiss', leg=1.7, sh=0.36, arm=1.45, w=1.05, ak=0.7, lk=0.55, hk=1.05, fk=0.9, bend={'spine': 24, 'chest': 30, 'head': -34}, hump=1.4); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = stand('arakkoa', 'Ikiss'); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     def sculpt(hb): hb(0, 0.02, 0.05, 0.16, 0.95, 1.15, 1.0); hb(0, -0.12, 0.0, 0.1, 1, 1.2, 0.9); hb(0, 0.12, -0.05, 0.13); [hb(0.07 * s, -0.11, 0.075, 0.045, 1.3, 1.2, 0.7) for s in (1, -1)]
     m.head((0, -0.24, 0.1), sculpt, 1.4); hp = m.hp; tg(hp(0, -0.12, 0.02), (0, -1, 0.0), 0.5, 0.095, BONE, bend=V((0, 0.1, -1)), bendk=1.7, sides=8, rings=9, flat=1.25, profile=lambda t: 1.05 - 0.95 * t ** 1.3); tg(hp(0, -0.12, -0.05), (0, -1, -0.15), 0.24, 0.055, BONE, sides=7, rings=5, flat=0.7, g1=0.4); m.eyes(0.085, 0.05, (0.024, 0.014, 0.024))
     # his crown of white tines on a violet band, the fire-coloured mane down his back, gold tassels at the cheeks

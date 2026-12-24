@@ -4,7 +4,7 @@
 import { BOSS_ARMS, bossItem } from './engine/bossLoot';
 import * as THREE from 'three';
 import { dress, ours } from './ui/gearLook';
-import { figureOf, freeFigure, loadModels, loop, makeFigure } from './ui/models';
+import { figureOf, freeFigure, loadModels, loop, makeFigure, request } from './ui/models';
 import type { RaceId } from './ui/races';
 import { propGroup } from './ui/world';
 import { epicItem, type ClassId, type GearSlot, type Item, type SetTier, type Style } from './engine/loot';
@@ -43,7 +43,7 @@ const lights = (scene: THREE.Scene, k = 1) => {
 
 export interface Hero { cls: ClassId; race?: RaceId; worn: Spec; style?: Style; yaw?: number; clip?: string; w?: number; h?: number; bg?: string }
 async function hero(o: Hero): Promise<string> {
-  await ready;
+  await ready; await request([figureOf(o.cls, o.race)]);
   const w = o.w ?? 420, h = o.h ?? 560, scene = new THREE.Scene(); lights(scene);
   if (o.bg) scene.background = new THREE.Color(o.bg);
   const f = makeFigure(figureOf(o.cls, o.race)), worn = wornOf(o.cls, o.worn), put = () => dress(f, worn, o.style ?? 'shield', o.cls);
@@ -120,7 +120,7 @@ async function weaponIcon(name: string, how: 'long' | 'pole' | 'shield' | 'bow' 
 }
 /** A piece of armour as it's worn, the rest of whoever wears it hidden. */
 async function armourIcons(cls: ClassId, worn: Spec, race?: RaceId): Promise<Record<string, string>> {
-  await ready;
+  await ready; await request([figureOf(cls, race)]);
   const f = makeFigure(figureOf(cls, race)), items = wornOf(cls, worn), put = () => dress(f, items, 'shield', cls), scene = new THREE.Scene(); lights(scene, 1.05);
   put(); await settle(); put(); await settle();
   loop(f, 'Idle', 0); f.mixer.update(0.3); scene.add(f.root);
@@ -130,12 +130,12 @@ async function armourIcons(cls: ClassId, worn: Spec, race?: RaceId): Promise<Rec
     const setOn = [...own.keys()].some(m => { let on = false; for (let p: THREE.Object3D | null = m; p; p = p.parent) { if (!p.visible) return false; if (p.name.endsWith(`_${slot}`)) on = true; } return on; });
     for (const [m, mat] of own) {
       let set: string | undefined;
-      for (let p: THREE.Object3D | null = m; p && !set; p = p.parent) set = /_(head|shoulders|chest|hands|legs|feet)$/.exec(p.name)?.[1];
+      for (let p: THREE.Object3D | null = m; p && !set; p = p.parent) set = /_(head|shoulders|chest|wrists|hands|waist|legs|feet)$/.exec(p.name)?.[1];
       const cape = /_Cape$/.test(m.name) || /_Cape$/.test(m.parent?.name ?? '');
       m.material = set ? (set === slot ? mat : HIDDEN) : cape || (slot === 'shoulders' && setOn) ? HIDDEN : Array.isArray(mat) ? mat.map(x => (x === mats[slot] ? x : HIDDEN)) : mat === mats[slot] ? mat : HIDDEN;
     }
-    const yaw = { head: 0.55, shoulders: -0.35, chest: 0.35, hands: -0.9, legs: 0.35, feet: 0.7 }[slot as string] ?? 0.4, one = slot === 'shoulders' || slot === 'hands';
-    f.root.rotation.y = yaw; // (one glove and one shoulder, large; boots and leggings as a pair)
+    const yaw = { head: 0.55, shoulders: -0.35, chest: 0.35, wrists: -0.9, hands: -0.9, waist: 0.35, legs: 0.35, feet: 0.7 }[slot as string] ?? 0.4, one = slot === 'shoulders' || slot === 'hands' || slot === 'wrists';
+    f.root.rotation.y = yaw; // (one glove, bracer and shoulder, large; boots and leggings as a pair)
     frame(scene, f.root, one ? 0.84 : 0.92, new THREE.Vector3(0, 0.18, 1).normalize(), 0, one ? new THREE.Plane(new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw))) : undefined);
     out[slot] = paint();
   }

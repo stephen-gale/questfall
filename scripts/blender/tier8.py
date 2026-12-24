@@ -86,8 +86,9 @@ def terrorblade(k, w):
     with k.on('shoulders', 'glow', True, True) as p:
         for x, y, L, c in ((-0.02, 0.0, 0.5, 0.4), (0.09, -0.03, 0.44, -0.4), (0.18, 0.02, 0.5, 0.4), (0.27, 0.0, 0.36, -0.3)): great_horn(p, w.flame_g, Q + V(x, y, 0.12), (0.15 + x * 0.6, 0, 1), L, 0.07, SHO, curl=(c, 0, 0.1), sides=6, n=7)
     F, G, B = trunk(k, w, m='matte', back=w.hide_, waist=w.hide_, wrim=w.rim, belt=w.belt, h=0.1, skirt=[w.hide_, w.collar, w.hide_], L=0.22)
+    with k.on('waist') as p: skull3(p, w.bone, w.dark, B.at(0, *B.row_at(0.68), 0.05), 0.85, HIPS, n=(0, -1, 0), eyes=w.dark)
     with k.on('chest') as p:
-        chain(p, w.slate, (-0.17, -0.3, 1.2), (0.17, -0.3, 1.2), 0.07, 8, CHEST, r=0.022); skull3(p, w.bone, w.dark, B.at(0, *B.row_at(0.68), 0.05), 0.85, HIPS, n=(0, -1, 0), eyes=w.dark)
+        chain(p, w.slate, (-0.17, -0.3, 1.2), (0.17, -0.3, 1.2), 0.07, 8, CHEST, r=0.022)
         for q in (-1, 1): [spine_tube(p, w.mask, [G.at(5 * q, *G.row_at(z - 0.05), 0.01), G.at(20 * q, *G.row_at(z), 0.02), G.at(38 * q, *G.row_at(z + 0.02), 0.012)], [0.008, 0.02, 0.006], SPINE, sides=5) for z in (1.1, 1.02, 0.94, 0.86)]
     C, N = limbs(k, w, m='matte', brac=w.stripe, thigh=w.hide_, knee=w.slate, greave=w.hide_, toe=w.hide_, r=0.142, flare=1.35, bflare=1.35)
     for q in (-1, 1): k.gem('hands', w.eye_g, (0.6, 0.04 * q, 1.107 + 0.15), (0.055, 0.014, 0.014), la(), True)
@@ -164,8 +165,9 @@ def kirin_tor(k, w):
     k.gem('shoulders', w.orb_g, Q + V(0.12, 0.06, 0.24), (0.15, 0.15, 0.14), SHO, True, True, rings=7, sides=13)
     F, G, B = trunk(k, w, back=w.umber, waist=None, collar=w.umber, belt=w.umber, h=0.1, rows=((1.18, 0.78), (1.08, 0.92), (0.97, 1.0), (0.85, 0.98), (0.74, 0.99)), pouch=w.umber)
     with k.on('chest', 'metal') as p:
-        the_eye(p, w, G.at(0, *G.row_at(1.06), 0.03), 0.075, CHEST); the_eye(p, w, (0, -0.44, 0.67), 0.125, HIPS)
+        the_eye(p, w, G.at(0, *G.row_at(1.06), 0.03), 0.075, CHEST)
         for x, z in ((-0.11, 0.42), (-0.04, 0.38), (0.04, 0.38), (0.11, 0.42)): great_horn(p, w.claw, (x, -0.45, z), (x * 2.2, -0.05, -1), 0.13, 0.024, HIPS, sides=6, n=4)
+    with k.on('waist', 'metal') as p: the_eye(p, w, (0, -0.44, 0.67), 0.125, HIPS)
     gown(k, w, w.robe, w.hem, front=w.front, fw=26, side=w.red, sa=48, sw=10, brac=w.red, back=w.umber, m='metal', hem_h=0.16, shoe=w.umber)
     with k.on('hands', 'metal', True) as p: [great_horn(p, w.claw, V(0.55, y, 1.107 + 0.155), (1, 0, 0.12), 0.15, 0.022, la(), sides=5, n=3) for y in (-0.05, 0.05)]
     k.cape(w.cape)

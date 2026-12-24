@@ -14,7 +14,7 @@ import { MAX_LEVEL, TALENT_LEVEL, campLevel, abilityFigure, withRank, rankGain, 
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, pieceKey, TIER_NAMES, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { wayToBoard, wayToTrainer, raresUp, baseOf, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
+import { wayToBoard, wayToTrainer, raresUp, baseOf, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { isRift } from './engine/maps';
@@ -351,7 +351,7 @@ async function start() {
   // world map: Steve 2026-12-20). Close under it (or ×) closes it.
   const worldmap = $('worldmap'), wmCanvas = worldmap.querySelector('canvas')!, wmTitle = worldmap.querySelector('.ttl')!;
   let mapZone: ZoneKind | null = null, mapDrawn = 0;
-  /** While the map's open the game runs on: the zone you're in is redrawn as you move (and through a pass, the map
+  /** While the map's open the game runs on: the zone you're in is redrawn as you move (and flying on, the map
    *  follows you into the next zone); anything else that stops the game (a menu, a trainer, a level's new move) closes it. */
   const keepMap = (now: number) => {
     if (worldmap.hidden) return;
@@ -947,8 +947,6 @@ async function start() {
     questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
       // (One to a row, full width; those a taken quest needs, or the city with one to hand in, first and edged gold.)
       + '<div class="zones">' + (state.bounty && hereKind(state) === 'town' && ![...need].some(k => k !== 'town') ? '<p class="none">Take quests from the board first</p>' : '') + [...flights(state)].filter(k => !state.bounty || k === 'town' || need.has(k)).sort((a, b) => rank(b) - rank(a) || (ZONE_LEVEL[a as keyof typeof ZONE_LEVEL] ?? 0) - (ZONE_LEVEL[b as keyof typeof ZONE_LEVEL] ?? 0)).map(k => `<button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : cleared(k) ? '<span>Quest complete</span>' : need.has(k) ? `<span>${k === 'town' ? 'Talents' : [qz(k) ? `Bonus: ${QUEST.bonus}× quest XP` : '', yours(k) ? (state.bounty ? esc(questDef(state, state.givers.find(g => g.where === k && g.status === 'taken')?.quest ?? state.givers.find(g => g.where === k)!.quest).name) : `${yours(k)} of your quests`) : ''].filter(Boolean).join(' · ')}</span>` : k === 'town' ? `<span>${townOf(state).name}</span>` : ''}</span></button>`).join('')
-      // (The quests' zone, its flight master not found yet: walk there, Steve 2026-12-17.)
-      + (!state.bounty && state.questZone !== hereKind(state) && !flights(state).includes(state.questZone) ? (() => { const hop = nextZone(hereKind(state), state.questZone); return `<div class="zone quest unfound">${zoneIcon(state.questZone)}<span class="zt"><b>${BIOME_LABEL[state.questZone]}</b><span>Flight path not found: walk there${hop && hop !== state.questZone ? `, by way of ${hop === 'town' ? townOf(state).name : BIOME_LABEL[hop]}` : ''}</span></span></div>`; })() : '')
       + '</div></div>'; // (no "New town": the city is one, hand-built, Steve 2026-12-16)
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
@@ -1411,7 +1409,7 @@ async function start() {
    *  version, a character made or swapped) comes back to it rather than straight into the world. */
   const atHome = (on: boolean) => { try { if (on) sessionStorage.setItem('laststand-home', '1'); else sessionStorage.removeItem('laststand-home'); } catch { /* storage unavailable */ } };
 
-  // Character (home screen and pause menu): a paper doll with the six slots round the warrior, stats under it. The
+  // Character (home screen and pause menu): a paper doll with the eight armour slots round the warrior, stats under it. The
   // inventory has a screen of its own (bagScreen, Steve 2026-12-18).
   let charFrom: 'home' | 'pause' = 'home';
   let dollKey: ModelKey = 'knight'; // (autotest can show another model here, to check proportions)
@@ -1427,7 +1425,7 @@ async function start() {
     state.player.hp = Math.min(max, Math.max(1, state.player.hp + max - state.player.maxHp)); state.player.maxHp = max;
     prev = state;
   };
-  const LEFT: GearSlot[] = ['head', 'shoulders', 'chest'], RIGHT: GearSlot[] = ['hands', 'legs', 'feet'];
+  const LEFT: GearSlot[] = ['head', 'shoulders', 'chest', 'wrists'], RIGHT: GearSlot[] = ['waist', 'hands', 'legs', 'feet']; // (Steve 2026-12-24: "wrists at the bottom left and waist at the top right")
   /** The weapon slots under the doll (the main hand serves both sword and shield and dual wield); those of the style in
    *  use are lit. */
   const WEAPON_ROW: Record<ClassId, GearSlot[]> = Object.fromEntries(CLASSES.map(c => [c, CLASS_UI[c].weapons])) as Record<ClassId, GearSlot[]>;
@@ -2798,12 +2796,12 @@ async function start() {
             if (e.type === 'flew') {
               profile.townSeed = state.townSeed; profile.recent = structuredClone(state.recent); saveProfile(profile); // (a new town kept from now on; the zone flown to remembered)
               if (e.shift) {
-                // Walked through a pass, or over the edge on the gryphon: the next zone was got ready on the way, so it's
+                // Over the edge on the gryphon: the next zone was got ready on the way, so it's
                 // only swapped in, and you go on without a break (Steve 2026-12-17: "remove loading screens between
                 // zones"); its name comes up as WoW's does.
                 view.reset(state, e.shift); prev = state; acc = Math.min(acc, TICK);
-                showBanner(esc(placeNow()), e.walked ? 'Entering' : 'Flying over');
-                setTimeout(keepRun, 0); if (e.walked) setCardDue();
+                showBanner(esc(placeNow()), 'Flying over');
+                setTimeout(keepRun, 0);
                 break;
               }
               if (riftHop !== null) {
@@ -2998,9 +2996,9 @@ async function start() {
     }
     view.marker(p.auto ? p.target : null, false); view.aim(tgt?.id ?? null); // (your target, marked and outlined)
     minimap.setWorld(state.worldSeed, zone(state.worldSeed)); if (now - mapAt >= MAP_EVERY) { mapAt = now; minimap.draw(p.pos, p.facing, mapNorth() ? Math.PI : view.camYaw, mapGoals(), mapMarks()); } // (its soft shadows are slow to paint, and he crosses about a pixel of it in that time)
-    // (The place he's in under the map, as WoW's subzone: the road out to a neighbour near one of a zone's passes.)
-    { const z = zone(state.worldSeed), out = z.exits?.find(e => Math.hypot(e.at.x - p.pos.x, e.at.z - p.pos.z) < (z.kind === 'town' ? 12 : 40)), k = out ? -1 : placeAt(z, p.pos);
-      const name = out ? `Road to ${out.to === 'town' ? CITY_NAME : BIOME_LABEL[out.to]}` : z.kind === 'town' ? z.name : k >= 0 ? placesOf(z)[k].name : BIOME_LABEL[z.kind];
+    // (The place he's in under the map, as WoW's subzone.)
+    { const z = zone(state.worldSeed), k = placeAt(z, p.pos);
+      const name = z.kind === 'town' ? z.name : k >= 0 ? placesOf(z)[k].name : BIOME_LABEL[z.kind];
       if (subzone.textContent !== name) subzone.textContent = name; }
     // The way to the quest's mobs, worked out four times a second (routing over the paths is too much for every frame).
     const gk = `${state.worldSeed}:${state.givers.map(g => `${g.quest}:${g.status}`).join(',')}:${state.boss}:${state.phase}`;

@@ -3,7 +3,7 @@ from paths import W,HERE
 from build2 import *
 import colorsys
 from swap import swapped
-ICOL={'settle':(255,205,70),'mark':(110,215,255),'camp':(255,95,80),'chest':(120,255,140),'road':(255,236,170),'exit':(220,160,255)}
+ICOL={'settle':(255,205,70),'mark':(110,215,255),'camp':(255,95,80),'chest':(120,255,140),'road':(255,236,170)}
 def halo(d,xy,t,f,fill,anchor='mm',w=2):d.text(xy,t,font=f,fill=fill,anchor=anchor,stroke_width=w,stroke_fill=(15,12,8))
 def notes(im,o,px,py,s,src=None,indoor=False):
     d=ImageDraw.Draw(im,'RGBA');f1,f2,f3=font(int(15*s)),font(int(11*s)),font(int(20*s))
@@ -14,10 +14,6 @@ def notes(im,o,px,py,s,src=None,indoor=False):
         x,y=px(m['x']),py(m['y']);r=6*s;d.polygon([(x,y-r),(x+r,y),(x,y+r),(x-r,y)],fill=ICOL['mark'],outline=(15,12,8))
     for x,y in o['chests']:
         x,y=px(x+.5),py(y+.5);r=4.5*s;d.rectangle([x-r,y-r*.8,x+r,y+r*.8],fill=ICOL['chest'],outline=(15,12,8))
-    for e in o['exits']:
-        a=e['at']+.5;x,y={'n':(px(a),py(3)),'s':(px(a),py(o['h']-3)),'w':(px(3),py(a)),'e':(px(o['w']-3),py(a))}[e['side']]
-        nm=MK[e['to']]['name'] if e['to'] in MK else 'Kingsreach'
-        halo(d,(x,y),{'n':'▲ ','s':'▼ ','w':'◀ ','e':''}[e['side']]+nm+(' ▶' if e['side']=='e' else ''),f2,ICOL['exit'],{'n':'mt','s':'mb','w':'lm','e':'rm'}[e['side']])
     x,y=px(o['settle'][0]),py(o['settle'][1]);r=9*s;d.rectangle([x-r,y-r*.8,x+r,y+r*.8],fill=ICOL['settle'],outline=(15,12,8),width=2)
     for p in o['pockets']:
         if not p.get('lone'):halo(d,(px(p['x']+.5),py(p['y']+.5)),NAMES[p['mob']],f2,(255,190,180))
@@ -27,7 +23,7 @@ def notes(im,o,px,py,s,src=None,indoor=False):
 def legend(im,o,s,sub):
     d=ImageDraw.Draw(im);f=font(int(12*s));halo(d,(12*s,10*s),o['name'],font(int(24*s)),(255,235,190),'lt',3);halo(d,(12*s,38*s),sub,f,(230,220,200),'lt')
     x=12*s;y=im.height-16*s
-    for t,c in(('Settlement',ICOL['settle']),('Road',ICOL['road']),('Landmark',ICOL['mark']),('Mob camp',ICOL['camp']),('Chest spot',ICOL['chest']),('Boss',(230,110,230)),('Way out',ICOL['exit'])):
+    for t,c in(('Settlement',ICOL['settle']),('Road',ICOL['road']),('Landmark',ICOL['mark']),('Mob camp',ICOL['camp']),('Chest spot',ICOL['chest']),('Boss',(230,110,230))):
         d.rectangle([x,y-6*s,x+12*s,y+6*s],fill=c,outline=(15,12,8));halo(d,(x+16*s,y),t,f,(255,255,255),'lm');x+=(26+len(t)*7.6)*s
 def strip(im,s):
     a=Image.new('RGB',(im.width,im.height+int(32*s)),(26,22,18));a.paste(im,(0,0));return a

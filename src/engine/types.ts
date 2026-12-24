@@ -289,7 +289,7 @@ export type GameEvent =
   | { type: 'discover'; name: string; xp: number; pos: Vec } // a place found (once for good): its name and XP
   | { type: 'explored'; zone: ZoneKind } // every place in the zone found
   | { type: 'flightPath'; zone: ZoneKind; name: string } // a zone's flight master found: you can fly there from now on
-  | { type: 'flew'; to: ZoneKind; name: string; walked?: boolean; shift?: Vec } // flown (or hearthed, or walked through a pass: walked) to another zone: the view lays it out afresh. shift: crossed over without a break (walked through a pass, or over the edge on a gryphon): how far he moved in the swap, so the camera moves with him
+  | { type: 'flew'; to: ZoneKind; name: string; shift?: Vec } // flown (or hearthed) to another zone: the view lays it out afresh. shift: crossed over without a break (over the edge on a gryphon): how far he moved in the swap, so the camera moves with him
   | { type: 'takeoff'; to: ZoneKind } // up on the flight master's gryphon, bound for a zone
   | { type: 'landed'; to: ZoneKind } // the gryphon down by the flight master there
   | { type: 'awaken'; id: number } // a skeleton lying on the crypt floor starts to get up

@@ -11,7 +11,7 @@ export const loadMoves = () => asked ??= loadGltf('models/moves.glb').then(g => 
 
 /** What fits the shared clips to a model: by bone, the turn from the shared stance to its own (`by`), and how far its hips
  *  stand from the shared ones. Null: not on the rig. (Its Hit_A is the shared one with its own stance put on top.) */
-type Fit = { by: Map<string, THREE.Quaternion>; hips: THREE.Vector3; legs: boolean };
+type Fit = { by: Map<string, THREE.Quaternion>; hips: THREE.Vector3; tall: number; legs: boolean };
 const fits = new Map<ModelKey, Fit | null>(), made = new Map<string, THREE.AnimationClip>();
 const first = (c: THREE.AnimationClip, track: string) => c.tracks.find(t => t.name === track)?.values;
 function fitOf(f: Figure): Fit | null {
@@ -20,15 +20,15 @@ function fitOf(f: Figure): Fit | null {
   const own = f.actions.Hit_A?.getClip(), ref = shared!.get('Hit_A')!;
   fit = null;
   if (own && first(own, 'chest.quaternion')) {
-    const by = new Map<string, THREE.Quaternion>(), hips = new THREE.Vector3();
+    const by = new Map<string, THREE.Quaternion>(), hips = new THREE.Vector3(), tall = (f.body.userData.hips as number | undefined) ?? 1; // (longer legs than the shared ones': physique.ts)
     for (const t of ref.tracks) {
       const mine = first(own, t.name); if (!mine) continue;
-      if (t.name === 'hips.position') { hips.fromArray(mine).sub(new THREE.Vector3().fromArray(t.values)); continue; }
+      if (t.name === 'hips.position') { hips.fromArray(mine).addScaledVector(new THREE.Vector3().fromArray(t.values), -tall); continue; }
       by.set(t.name, new THREE.Quaternion().fromArray(mine).normalize().multiply(new THREE.Quaternion().fromArray(t.values).normalize().invert()));
     }
     // (A centaur's or a dragonspawn's hips are turned to carry a beast's body: only what's above them is a man's.)
     const turn = by.get('hips.quaternion');
-    fit = { by, hips, legs: !turn || turn.angleTo(new THREE.Quaternion()) < 0.5 };
+    fit = { by, hips, tall, legs: !turn || turn.angleTo(new THREE.Quaternion()) < 0.5 };
   }
   fits.set(f.key, fit);
   return fit;
@@ -50,7 +50,7 @@ export function moveOf(f: Figure, name: string): THREE.AnimationAction | null {
       if (!fit.legs && LEGS.test(t.name)) continue;
       if (t.name === 'hips.position') {
         const v = Float32Array.from(t.values);
-        for (let i = 0; i < v.length; i += 3) { v[i] += fit.hips.x; v[i + 1] += fit.hips.y; v[i + 2] += fit.hips.z; }
+        for (let i = 0; i < v.length; i += 3) { v[i] = v[i] * fit.tall + fit.hips.x; v[i + 1] = v[i + 1] * fit.tall + fit.hips.y; v[i + 2] = v[i + 2] * fit.tall + fit.hips.z; }
         tracks.push(new THREE.VectorKeyframeTrack(t.name, Array.from(t.times), Array.from(v)));
         continue;
       }

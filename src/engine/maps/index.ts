@@ -1,9 +1,10 @@
 // The zones' maps (Steve, 2026-12-23: "Gather the map of each wow vanilla zone and dungeon ... build a zone for each of
 // them in Questfall"): each zone is laid out from the WoW map it stands for, traced onto our 4 m cells by
-// scripts/wow-maps (data.ts: its ground, roads, settlement, landmarks, mobs, chests and passes; docs/zone-maps.md).
-// `layMap` makes it walkable: ground cleared round everything that stands somewhere, the passes cut out to the edge, the
-// settlement's gates set where its roads leave, whatever can't be reached closed or joined up, and the roads laid along
-// the map's own from the settlement to every pass, landmark and the lair, so none stops short of somewhere.
+// scripts/wow-maps (data.ts: its ground, roads, settlement, landmarks, mobs and chests; docs/zone-maps.md).
+// `layMap` makes it walkable: ground cleared round everything that stands somewhere, the settlement's
+// gates set where its roads leave, whatever can't be reached closed or joined up, and the roads laid along the map's own
+// from the settlement to every landmark and the lair, so none stops short of somewhere. No zone is walked out of (Steve
+// 2026-12-24: "We don't need to allow players to walk between zones"): the gryphon and the Hearthstone go between them.
 //
 // Pure: no DOM; its only randomness is the seed handed in.
 import { gateAt, SETTLEMENT, SIDE_OUT, type Side } from '../town';
@@ -48,13 +49,7 @@ export const WORLD_AT: Record<ZoneKind, [number, number]> = {
 /** Metres to a cell (world.ts CELL). */
 const C = 4;
 export type { Side };
-export const SIDE_STEP: Record<Side, [number, number]> = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] };
-export const OPPOSITE: Record<Side, Side> = { n: 's', s: 'n', e: 'w', w: 'e' };
-
-/** A way out on foot: `at` its mouth on the zone's edge, `land` where you arrive walking in from there, facing `face`. */
-export interface ZoneExit { to: ZoneKind; side: Side; at: Vec; land: Vec; face: number; cells: string[] }
-/** How wide (cells) the way out through the zone's edge is, and how far in (cells) you land walking in. */
-export const EXIT = { wide: 3, land: 7 };
+const SIDE_STEP: Record<Side, [number, number]> = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] };
 
 /** What a map hands the rest of the world (cells as "cx,cz", points in metres, the zone centred on the origin). */
 export interface MapLayout {
@@ -75,7 +70,6 @@ export interface MapLayout {
   /** A raid's bosses, where they stand. */
   bosses: { boss: GuardianId; x: number; z: number }[];
   gates: { side: Side; toward: Vec; at: Vec }[];
-  exits: ZoneExit[];
 }
 
 /** Smooth noise over cells (a value lattice every `g` cells, eased between), -1..1, from a seed. */
@@ -98,6 +92,8 @@ const LETTER: Record<string, number> = { '#': ROCK, '.': OPEN, '=': OPEN, '~': O
 const COST = { traced: 0.35, rock: 0.6, water: 3, woods: 4, wander: 0.75 };
 /** How far (cells) a gate's road runs straight out before it may turn. */
 const GATE_ROAD = 3;
+/** The most gates a settlement has: more, and their streets leave no room for its houses. */
+const GATES = 2;
 /** Open ground round each of a raid's bosses, cells. */
 const BOSS_ROOM = 3.5;
 /** How far an area cut off from the rest is moved to be reached, cells. */
@@ -143,7 +139,7 @@ export const mapRows = (m: ZoneMap): string[] => m.rows.split('|').map(r => r.re
 export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => number, lairR = 4): MapLayout {
   const W = map.w, H = map.h, n = W * H, ox = -W / 2, oz = -H / 2, wooded = map.rows.includes('w');
   const ground = new Uint8Array(n), wet = new Uint8Array(n), traced = new Uint8Array(n), rim = (x: number, y: number) => x < 1 || y < 1 || x >= W - 1 || y >= H - 1;
-  mapRows(map).forEach((row, y) => { for (let x = 0; x < W; x++) { const c = row[x], i = y * W + x; ground[i] = LETTER[c]; if (c === '~') wet[i] = 1; if (c === '=' || c === '%') traced[i] = 1; } });
+  mapRows(map).forEach((row, y) => { for (let x = 0; x < W; x++) { const c = row[x], i = y * W + x; ground[i] = LETTER[c]; if (c === '~') wet[i] = 1; if (c === '=' || c === '%') traced[i] = 1; if (rim(x, y) && (ground[i] === OPEN || ground[i] === WOODS)) { ground[i] = ROCK; wet[i] = 0; } } }); // (its edge closed all round)
   const key = (i: number) => `${ox + i % W},${oz + Math.floor(i / W)}`, mid = (i: number): Vec => ({ x: (ox + i % W + 0.5) * C, z: (oz + Math.floor(i / W) + 0.5) * C });
   const at = (p: Vec) => { const x = Math.floor(p.x / C) - ox, y = Math.floor(p.z / C) - oz; return x < 0 || y < 0 || x >= W || y >= H ? -1 : y * W + x; };
   const vec = ([x, y]: readonly [number, number]): Vec => ({ x: (ox + x) * C, z: (oz + y) * C });
@@ -162,24 +158,12 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   const camps = map.pockets.flatMap(([mob, tier, lone, homes], area) => homes.map(([x, y]) => ({ ...vec([x + 0.5, y + 0.5]), area, mob, tier, lone: !!lone })));
   for (const c of camps) clear(c, 1);
 
-  // The ways out: from the mouth on the edge straight in, EXIT.wide across, till open ground's met.
-  const exits: ZoneExit[] = map.exits.map(([to, side, along]) => {
-    const [dx, dy] = SIDE_STEP[side], half = Math.floor(EXIT.wide / 2), cells: string[] = [];
-    const ex = dx ? (dx > 0 ? W - 1 : 0) : along, ey = dy ? (dy > 0 ? H - 1 : 0) : along;
-    for (let t = 0, reach = 0; reach < 2 && t < Math.max(W, H) / 2 || t <= EXIT.land + 1; t++) {
-      let was = 0;
-      for (let w = -half; w <= half; w++) { const x = ex - dx * t + (dy ? w : 0), y = ey - dy * t + (dx ? w : 0), i = y * W + x; if (x < 0 || y < 0 || x >= W || y >= H) continue; if (ground[i] === OPEN) was++; ground[i] = OPEN; wet[i] = 0; if (t <= EXIT.land + 1 && !w) cells.push(key(i)); }
-      if (was === EXIT.wide) reach++;
-    }
-    return { to, side, at: mid(ey * W + ex), land: mid((ey - dy * EXIT.land) * W + ex - dx * EXIT.land), face: Math.atan2(-dx, -dy), cells };
-  });
-
-  // Whatever can't be walked to from the settlement: a landmark, the lair or a pass is joined up by a way three cells
+  // Whatever can't be walked to from the settlement: a landmark or the lair is joined up by a way three cells
   // wide, the rest is closed.
   const start = at(yard), seen = new Uint8Array(n), todo = [start]; seen[start] = 1;
   const flood = () => { while (todo.length) { const i = todo.pop()!, x = i % W; for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < n && !seen[j] && ground[j] === OPEN) { seen[j] = 1; todo.push(j); } } };
   flood();
-  for (const p of [...exits.map(e => e.land), lair, ...bosses, ...marks.filter(m => m.kind)]) {
+  for (const p of [lair, ...bosses, ...marks.filter(m => m.kind)]) {
     const i = at(p); if (i < 0 || seen[i]) continue;
     const px = i % W, py = Math.floor(i / W); let best = -1, bd = Infinity;
     for (let j = 0; j < n; j++) if (seen[j]) { const d = Math.hypot(j % W - px, Math.floor(j / W) - py); if (d < bd) { bd = d; best = j; } }
@@ -189,8 +173,8 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   }
   for (let i = 0; i < n; i++) if (ground[i] === OPEN && !seen[i]) { ground[i] = ROCK; wet[i] = 0; }
 
-  // The settlement's gates: one for each side a road to a pass leaves by (a dungeon's: the way on in), standing where the
-  // cheapest walk out crosses its walls.
+  // The settlement's gates: one for each side a road to a landmark or the lair leaves by (a dungeon's: the way on in),
+  // standing where the cheapest walk out crosses its walls.
   const noise = smooth(seed ^ 0x7f4a7c15, 4), cost = new Float64Array(n);
   const price = () => { for (let i = 0; i < n; i++) {
     const g = ground[i], x = i % W, y = Math.floor(i / W);
@@ -202,39 +186,33 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   } };
   price();
   const walker = new Walker(W, H, cost), hw = SETTLEMENT.wide / 2 + C, hd = SETTLEMENT.deep / 2 + C;
-  const gates: MapLayout['gates'] = [], gateOf: number[] = [];
-  for (const p of exits.length ? exits.map(e => e.land) : [lair]) {
+  const gates: MapLayout['gates'] = [], sites = [...marks.filter(m => m.kind), lair], far = (p: Vec) => Math.hypot(p.x - yard.x, p.z - yard.z);
+  const mains: Vec[] = []; // (the farthest place each gate's road goes to)
+  for (const p of map.dungeon ? [lair] : sites.sort((a, b) => far(b) - far(a))) {
     const goal = at(p), out = walker.walk(start, i => i === goal)?.reverse().map(mid).find(q => Math.abs(q.x - yard.x) >= hw || Math.abs(q.z - yard.z) >= hd) ?? p;
     const rx = (out.x - yard.x) / hw, rz = (out.z - yard.z) / hd, side: Side = Math.abs(rx) >= Math.abs(rz) ? (rx > 0 ? 'e' : 'w') : rz > 0 ? 's' : 'n';
-    const had = gates.findIndex(g => g.side === side);
-    gateOf.push(had >= 0 ? had : gates.length);
-    if (had < 0) gates.push({ side, toward: out, at: gateAt(yard, side, out, SETTLEMENT.wide, SETTLEMENT.deep) });
+    if (gates.length < GATES && !gates.some(g => g.side === side)) mains.push(p), gates.push({ side, toward: out, at: gateAt(yard, side, out, SETTLEMENT.wide, SETTLEMENT.deep) });
   }
   /** The two cells of a gate's road, `t` cells out from it. */
   const ahead = (g: { side: Side; at: Vec }, t: number) => { const o = SIDE_OUT[g.side]; return [-1, 0].map(w => at({ x: g.at.x + o.x * (t + 0.5) * C + (o.z ? w * C : 0), z: g.at.z + o.z * (t + 0.5) * C + (o.x ? w * C : 0) })).filter(i => i >= 0 && !rim(i % W, Math.floor(i / W))); };
   for (const g of gates) for (let t = 0; t <= GATE_ROAD + 2; t++) for (const i of ahead(g, t)) dig(i % W, Math.floor(i / W), t <= GATE_ROAD);
   price();
 
-  // The roads (none in a dungeon: its halls are the way): each pass from its own gate, then the landmarks and the lair
-  // off the nearest road, two cells wide. A road never runs through the settlement: they start at its gates.
+  // The roads (none in a dungeon: its halls are the way): from each gate to the farthest place its way leads, two cells
+  // wide, then the other landmarks and the lair off the nearest road. A road never runs through the settlement: they start at its gates.
   const onRoad = new Uint8Array(n), road = new Uint8Array(n);
   if (!map.dungeon) {
     for (let i = 0; i < n; i++) { const q = mid(i); if (Math.abs(q.x - yard.x) < hw && Math.abs(q.z - yard.z) < hd) cost[i] = 0; }
-    const fronts = gates.map(g => at({ x: g.at.x + SIDE_OUT[g.side].x * C * (GATE_ROAD + 0.5), z: g.at.z + SIDE_OUT[g.side].z * C * (GATE_ROAD + 0.5) })), far = (p: Vec) => Math.hypot(p.x - yard.x, p.z - yard.z);
+    const fronts = gates.map(g => at({ x: g.at.x + SIDE_OUT[g.side].x * C * (GATE_ROAD + 0.5), z: g.at.z + SIDE_OUT[g.side].z * C * (GATE_ROAD + 0.5) }));
     for (const f of fronts) { onRoad[f] = 1; cost[f] ||= 1; }
     const lay = (path: number[], wide: boolean) => { path.forEach(i => {
       onRoad[i] = road[i] = 1; if (ground[i] === WOODS) ground[i] = OPEN;
       const x = i % W, y = Math.floor(i / W), side = noise((ox + x) * 3, (oz + y) * 3) > 0, j = side ? i + 1 : i + W;
       if (wide && (side ? x < W - 2 : y < H - 2) && cost[j]) { onRoad[j] = road[j] = 1; if (ground[j] === WOODS) ground[j] = OPEN; }
     }); };
-    const led = new Set<number>();
-    for (const { e, g } of exits.map((e, k) => ({ e, g: gateOf[k] })).sort((a, b) => far(a.e.land) - far(b.e.land))) {
-      const from = at(e.land), path = (!led.has(g) && walker.walk(from, i => i === fronts[g])) || walker.walk(from, i => !!onRoad[i]);
-      led.add(g); if (path) lay(path, true);
-    }
-    for (const p of [...marks.filter(m => m.kind), lair].sort((a, b) => far(a) - far(b))) { const i = at(p); if (i >= 0 && cost[i]) { const path = walker.walk(i, j => !!onRoad[j]); if (path) lay(path, false); } }
+    mains.forEach((p, g) => { const path = walker.walk(at(p), i => i === fronts[g]); if (path) lay(path, true); });
+    for (const p of sites.sort((a, b) => far(a) - far(b))) { const i = at(p); if (i >= 0 && cost[i]) { const path = walker.walk(i, j => !!onRoad[j]); if (path) lay(path, false); } }
     gates.forEach(g => { for (let t = 0; t <= GATE_ROAD; t++) for (const i of ahead(g, t)) { road[i] = 1; ground[i] = OPEN; } });
-    for (const e of exits) for (const k of e.cells) { const [cx, cz] = k.split(',').map(Number), i = (cz - oz) * W + cx - ox; road[i] = 1; }
     for (let i = 0; i < n; i++) if (road[i] && wet[i] && traced[i]) wet[i] = 0; // (a road over water: a causeway)
   }
 
@@ -256,7 +234,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
     box: { cx0: ox, cx1: ox + W - 1, cz0: oz, cz1: oz + H - 1 },
     open: set(i => ground[i] === OPEN), road: set(i => !!road[i] && ground[i] === OPEN), water: set(i => ground[i] === OPEN && !!wet[i]),
     lava: set(i => ground[i] === LAVA), deep: set(i => ground[i] === DEEP), woods: wooded ? set(i => ground[i] === WOODS && !rim(i % W, Math.floor(i / W))) : new Set(),
-    sea: (['n', 's', 'e', 'w'] as Side[]).filter(edge), camps: alive, exits, gates, lair, yard, bosses,
+    sea: (['n', 's', 'e', 'w'] as Side[]).filter(edge), camps: alive, gates, lair, yard, bosses,
     // (Each landmark faces its nearest mobs, or the settlement if none are near.)
     anchors: marks.flatMap(m => {
       if (!m.kind) return [];

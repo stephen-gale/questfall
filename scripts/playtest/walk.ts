@@ -11,7 +11,7 @@ ZN.forEach((k, i) => {
   const row: any = { k, bad: [] };
   try {
     const seed = zoneSeed(7, k as any), z = zone(seed); let p = { ...z.flight.land };
-    const goals = [...z.camps.map(c => ({ n: 'camp ' + c.id + ' ' + c.enemies[0], x: c.x, z: c.z })), ...(z.marks ?? []).map(m => ({ n: 'mark ' + m.kind, x: m.x, z: m.z, r: m.r + 3 })), ...chestSpots(seed).map((c, n) => ({ n: 'chest ' + n, ...c })), ...Object.entries(z.lairs).map(([n, v]) => ({ n: 'lair ' + n, ...v! })), ...(z.exits ?? []).map(e => ({ n: 'pass ' + e.to, x: e.land.x, z: e.land.z }))] as any[];
+    const goals = [...z.camps.map(c => ({ n: 'camp ' + c.id + ' ' + c.enemies[0], x: c.x, z: c.z })), ...(z.marks ?? []).map(m => ({ n: 'mark ' + m.kind, x: m.x, z: m.z, r: m.r + 3 })), ...chestSpots(seed).map((c, n) => ({ n: 'chest ' + n, ...c })), ...Object.entries(z.lairs).map(([n, v]) => ({ n: 'lair ' + n, ...v! }))] as any[];
     for (const g of goals) if (g.n.startsWith('camp')) collide(seed, g, PLAYER.radius); // (as its mobs are kept out of the rock)
     row.goals = goals.length; let left = [...goals], walked = 0; const step = PLAYER.speed * TICK * 2;
     while (left.length) {
