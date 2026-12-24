@@ -1,13 +1,15 @@
-// Bosses' own weapons and shields (Steve 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses
+// Bosses' own weapons, shields and armour (Steve 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses
 // classic loot"): WoW's best known from each, under its name (a letter changed where it's a person's), each its own model
 // (scripts/blender/weapons.py, weapons_bosses.py and weapons_far.py, from WoW's pictures). In a dungeon where only the last boss stands he
 // leaves what the others there do in WoW. The old world's are here, Outland's and Northrend's in bossLootFar.ts. How often: RIFT_LOOT.own; how good: `bossItem`.
+import { ARMOUR_ROWS } from './bossArmour';
 import { FAR_ROWS, type ArmRow } from './bossLootFar';
 import type { GuardianId } from './guardians';
-import { CLASS_GEAR, EPIC, LOOT, PRIMARY, armourFor, ratingFor, type ClassId, type Item, type ItemKind, type WeaponType } from './loot';
+import { ARMOUR_OF, CLASS_GEAR, EPIC, KIND_LEVEL, LOOT, PRIMARY, armourFor, ratingFor, type ArmourType, type ClassId, type Item, type ItemKind, type WeaponType } from './loot';
 import type { Step } from './rifts';
 
-export interface BossArm { look: string; name: string; kind: ItemKind; weapon?: WeaponType; from: readonly string[] }
+export interface BossArm { look: string; name: string; kind: ItemKind; weapon?: WeaponType; material?: ArmourType; skin?: string; from: readonly string[] }
+/** Armour (rows in bossArmour.ts) has its material, and its `skin`: which of armourSkins.ts it's drawn in, or a model of its own (its `look`). */
 /** Its model (gw_<look>) and picture (w_<look>), its name, what it is, and who leaves it. */
 const ROWS: readonly ArmRow[] = [
   // Ragefire Cavern
@@ -257,17 +259,22 @@ const ROWS: readonly ArmRow[] = [
   ['doomfinger', 'Doomfinger', 'ranged wand', 'kelthuzadd'],
   ['hungering_cold', 'The Hungering Cold', 'one sword', 'kelthuzadd'],
 ];
-export const BOSS_ARMS: readonly BossArm[] = [...ROWS, ...FAR_ROWS].map(([look, name, what, from]) => {
+/** A name as a file or an id has it. */
+const idOf = (name: string) => name.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '_');
+export const BOSS_ARMS: readonly BossArm[] = [...[...ROWS, ...FAR_ROWS].map(([look, name, what, from]): BossArm => {
   const [kind, weapon] = what.split(' ');
   return { look, name, kind: kind as ItemKind, ...(weapon ? { weapon: weapon as WeaponType } : {}), from: from.split(' ') };
-});
+}), ...ARMOUR_ROWS.map(([what, name, from]): BossArm => {
+  const [kind, material, skin] = what.split(' '), look = idOf(name);
+  return { look, name, kind: kind as ItemKind, material: material as ArmourType, skin: skin ?? look, from: from.split(' ') };
+})];
 const BY_NAME = new Map(BOSS_ARMS.map(a => [a.name, a]));
-/** The boss's own weapon or shield an item is, if it's one. */
+/** The boss's own piece an item is, if it's one. */
 export const armOf = (it: Pick<Item, 'name' | 'rarity'>): BossArm | undefined => it.rarity === 'blue' || it.rarity === 'epic' ? BY_NAME.get(it.name) : undefined;
 
-const uses = (cls: ClassId, a: BossArm) => CLASS_GEAR[cls].kinds.includes(a.kind) && (!a.weapon || CLASS_GEAR[cls].weapons.includes(a.weapon));
-/** What a boss leaves that `cls` can use. */
-export const armsFrom = (boss: string, cls: ClassId): BossArm[] => BOSS_ARMS.filter(a => a.from.includes(boss) && uses(cls, a));
+const uses = (cls: ClassId, a: BossArm) => CLASS_GEAR[cls].kinds.includes(a.kind) && (!a.weapon || CLASS_GEAR[cls].weapons.includes(a.weapon)) && (!a.material || a.material === ARMOUR_OF[cls]);
+/** What a boss leaves that `cls` can use, at `level` (no helms or shoulders before KIND_LEVEL). */
+export const armsFrom = (boss: string, cls: ClassId, level = 60): BossArm[] => BOSS_ARMS.filter(a => a.from.includes(boss) && uses(cls, a) && level >= (KIND_LEVEL[a.kind] ?? 0));
 /** And all of a place's bosses, each once. */
 export const armsAt = (bosses: readonly GuardianId[], cls: ClassId): BossArm[] => BOSS_ARMS.filter(a => a.from.some(b => (bosses as readonly string[]).includes(b)) && uses(cls, a));
 
@@ -278,6 +285,6 @@ export function bossItem(a: BossArm, cls: ClassId, id: number, st: Pick<Step, 'l
   const up = epic ? Math.sqrt(EPIC.budget[st.set! - 1] * EPIC.budget[st.set!]) : LOOT.blue;
   const points = Math.max(2, Math.round(LOOT.budget(level) * (LOOT.weight[a.kind] ?? 1) * up)), main = Math.round(points * 0.6);
   const item: Item = { id, kind: a.kind, name: a.name, level, rarity: epic ? 'epic' : 'blue', suffixes: [], stats: { [PRIMARY[cls]]: main, sta: points - main } };
-  if (a.weapon) { item.weapon = a.weapon; item.damage = ratingFor(level); } else item.armour = armourFor(a.kind, level);
+  if (a.weapon) { item.weapon = a.weapon; item.damage = ratingFor(level); } else { if (a.material) item.material = a.material; item.armour = armourFor(a.kind, level, a.material); }
   return item;
 }

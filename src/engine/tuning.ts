@@ -1523,7 +1523,7 @@ export const BOSS_CLASS: Partial<Record<import('./loot').ClassId, { dealt?: numb
  *  choose, at the Meeting Stone ("So always progressing"; 4 since sets had bracers and belts, 5 before: about as many runs a set). `blue`: how much likelier the mobs' drops are blue, a step of `hard`; `coin`: how
  *  much more coin they carry, a step (both by `late` of a step past RIFT.late). `own`: how often what a boss leaves is a weapon or shield of his
  *  own (bossLoot.ts) if he has one for you (the last of a place with a set leaves that besides its piece). */
-export const RIFT_LOOT = { price: 4, epic: 0.2, blue: 0.15, coin: 0.15, late: 0.4, own: 0.5 };
+export const RIFT_LOOT = { price: 4, epic: 0.2, blue: 0.15, coin: 0.15, late: 0.4, own: 0.75 };
 
 /** At most this many enemies swing at you at once; the rest circle, waiting their turn. */
 export const ATTACKERS = 7;
