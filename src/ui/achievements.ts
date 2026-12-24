@@ -7,7 +7,9 @@
 // new zone has its achievements by being there.
 import { isRival, RIVAL_TYPES } from '../engine/rivals';
 import { GUARDIANS, GUARDIAN_IDS, guardianIn, type GuardianId } from '../engine/guardians';
-import { RIVAL, BAG, BOSSES, ENEMY_NAMES, VARIANTS, ZONE_LEVEL, type EnemyType } from '../engine/tuning';
+import { EXALTED, REP_IDS, REP_MAX, pointsWith, repOf, standingWith, titleOf, type RepId } from '../engine/reputation';
+import type { Recent } from '../engine/types';
+import { REPUTATION, RIVAL, BAG, BOSSES, ENEMY_NAMES, VARIANTS, ZONE_LEVEL, type EnemyType } from '../engine/tuning';
 import { ZONES, type ZoneKind } from '../engine/world';
 import { ROAD, stepOf } from '../engine/rifts';
 import { MAPS, WORLD_AT, hasQuests, isRift, mapOf } from '../engine/maps';
@@ -23,7 +25,7 @@ import type { Stats } from './stats';
 /** What an achievement's progress is read from: the character's stats and the account's, its level and what it has. */
 export interface Progress {
   stats: Stats; account?: Stats; level: number; worn: Partial<Record<GearSlot, Item | null>>;
-  bags?: number; rides?: boolean; swiftRides?: boolean; looks?: string[]; pets?: CompanionId[]; mounts?: MountId[]; cls?: ClassId;
+  bags?: number; rides?: boolean; swiftRides?: boolean; looks?: string[]; pets?: CompanionId[]; mounts?: MountId[]; cls?: ClassId; reps?: Recent['reps'];
 }
 export type CategoryId = 'character' | 'exploration' | 'quests' | 'bosses' | 'rares' | 'rifts' | 'slayer' | 'combat' | 'loot' | 'collections';
 /** One of the things an achievement asks for all of. */
@@ -244,6 +246,13 @@ function build(): Achievement[] {
   counts('combat', 'fury', [[10, 'Seeing Red'], [250, 'Pure Fury']], n => `Fill the fury ring ${n} times`, p => p.stats.furies ?? 0);
   counts('combat', 'camps', [[10, 'Camp Breaker'], [100, 'Warpath'], [500, 'Scourge of the Wilds'], [2500, 'Scorched Earth', 25]], n => `Clear ${num(n)} camps`, p => p.stats.campsCleared);
   if (RIVAL.on) for (const n of [1, 10, 50]) add('combat', `honour${n}`, n === 1 ? 'An Honourable Kill' : `${n} Honourable Kills`, `Defeat ${n === 1 ? 'a rival adventurer' : `${n} rival adventurers`}`, n, p => kills(p, RIVAL_TYPES));
+
+  // Reputations, while they're in the game (REPUTATION.on): how many Exalted, then each. Only those both sides know: the rest are one side's.
+  if (REPUTATION.on) {
+    const both = REP_IDS.filter(id => !repOf(id).side), exalted = (p: Progress, id: RepId) => standingWith(p, id) === EXALTED;
+    counts('character', 'exalted', [[1, 'Friends in High Places'], [5, 'Well Connected', 25], [10, 'Everybody\u2019s Friend', 25], [20, 'The Diplomatic Service', 50]], n => n === 1 ? 'Become Exalted with a faction' : `Become Exalted with ${n} factions`, p => REP_IDS.filter(id => exalted(p, id)).length);
+    for (const id of both) add('character', `exalted-${id}`, repOf(id).name, `Become Exalted with ${titleOf(id).slice(3)}`, REP_MAX, p => pointsWith(p, id), 25);
+  }
 
   // Loot.
   counts('loot', 'items', [[10, 'Magpie'], [100, 'Hoarder'], [500, 'Treasure Hunter'], [2500, 'Dragon\u2019s Hoard', 25]], n => `Pick up ${num(n)} items`, p => p.stats.itemsFound);
