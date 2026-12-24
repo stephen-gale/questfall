@@ -110,9 +110,9 @@ def teron():
     hl = m.staff(-0.3, 0.5, 0.028, LEATHER); d = (hl(0, 1, 0) - hl(0, 0, 0)).normalized(); m.ball(hl(0, 0.62, 0), 0.13, GLOW, 'hand.r', g=0.8)
     for k in range(5): a = 6.283 * k / 5; w = (hl(math.cos(a), 0, math.sin(a)) - hl(0, 0, 0)).normalized(); tg(hl(0, 0.42, 0) + w * 0.04, w * 0.9 + d * 0.8, 0.44, 0.07, METAL, 'hand.r', bend=d * 1.0 - w * 0.8, bendk=0.9, flat=0.5, rings=7); tg(hl(0, 0.52, 0) + w * 0.13, w + d * 0.2, 0.2, 0.05, METAL, 'hand.r', rings=4)
     def paint(b):
-        br = MT(b, (34, 22, 20), (150, 110, 88)); gd = MT(b, (86, 44, 26), (226, 150, 100)); rd = C3(b, ((40, 6, 6), (100, 24, 20), (158, 62, 46))); sk = C3(b, ((46, 48, 58), (118, 122, 134), (184, 190, 198)), 6.0); lt = C3(b, ((22, 14, 18), (64, 42, 42), (112, 82, 74)))
-        return b.layer(lt, ((LEGS, lt), (HEAD, facepaint(b, m, sk, rgb(26, 24, 34), rgb(80, 60, 70))), (CLOTH, rd), (PLATE, mix(br, gd, np.maximum(filigree(b, 5.0) * 0.6, ss(0.12, 0.05, b.g) * 0.6))), (METAL, gd), (FIN, mix(MT(b, (54, 18, 12), (160, 74, 50)), gd, ss(0.7, 1, b.g) * 0.5)), (LEATHER, lt), (GEM, mix(rgb(20, 60, 230), rgb(140, 200, 255), b.g)), (GLOW, mix(rgb(255, 80, 10), rgb(255, 230, 110), b.g)), (EYE, rgb(130, 190, 255) * one(b))))
-    m.paint(FORM, paint, glow=[EYE, GEM, GLOW], strength=0.6)
+        br = MT(b, (24, 18, 20), (100, 80, 76)); gd = MT(b, (66, 34, 24), (164, 102, 72)); rd = C3(b, ((40, 6, 6), (100, 24, 20), (158, 62, 46))); sk = C3(b, ((28, 28, 36), (72, 72, 84), (112, 112, 124)), 6.0); lt = C3(b, ((18, 12, 16), (50, 36, 38), (86, 66, 62)))
+        return b.layer(lt, ((LEGS, lt), (HEAD, facepaint(b, m, sk, rgb(26, 24, 34), rgb(80, 60, 70))), (CLOTH, rd), (PLATE, mix(br, gd, np.maximum(filigree(b, 5.0) * 0.6, ss(0.12, 0.05, b.g) * 0.6))), (METAL, gd), (FIN, mix(MT(b, (44, 16, 12), (134, 62, 46)), gd, ss(0.7, 1, b.g) * 0.5)), (LEATHER, lt), (GEM, mix(rgb(6, 16, 120), rgb(40, 90, 250), b.g)), (GLOW, mix(rgb(230, 50, 6), rgb(255, 160, 40), b.g)), (EYE, rgb(130, 190, 255) * one(b))))
+    m.paint(FORM, paint, glow=[EYE, GLOW], strength=0.6)
 
 
 @form
