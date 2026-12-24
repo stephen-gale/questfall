@@ -118,6 +118,20 @@ stats. Everything is saved in the browser (`warrior-character`).
   shields and two-handed weapons only: a one-handed weapon always goes into the inventory, so you choose main hand or
   off hand), otherwise into the inventory; with it full they're lost ("Bag full"; the summary says how many).
 
+## The two sides
+Steve 2026-12-24, "Playing as the Horde". A character's race is their side for good (`src/engine/sides.ts`): **The Commonwealth** (Human, Dwarf,
+Nightwood Elf, Gnome, Draenei) or **The Blood Pact** (Orc, Deathless, Oxkin, Troll, Blood Elf). New character shows both, a column each; the names
+Alliance and Horde are never shown. What the side changes:
+- **The city:** Kingsreach, or **Orgrimar** (`src/engine/orgrimar.ts`, `docs/orgrimar.md`), with the same things to do: quest board, Meeting Stone,
+  flight master, inn, market, smithy and a trainer for every class (Warrior at the Hall of the Braves, Paladin and Shaman at Grommosh Hold, Hunter at the Hunters' Hall, Mage
+  at the Darkbriar Lodge, Rogue at the Shadowswift Den, Priest at the Spirit Lodge, Warlock at the Darkfire Enclave, Druid at the Elders' Lodge, an oxkin tent).
+- **Where you land:** in 34 zones the Blood Pact has a town of its own (`PACT_TOWNS`, `src/engine/maps/pact.ts`: Hammerfell, Tarrens Mill, Grom'gol
+  Camp...), with its own people, houses and flying beast; the Commonwealth's is another place on the map. The other zones' towns serve both.
+- **Quests:** the same quests, given by the side's own people. In the eleven zones where WoW's Horde has no town (Elwynn, Westfall, Redridge, Dun
+  Morogh, Loch Modan, the Wetlands, Teldrassil, Darkshore, Duskwood, Deadwind and the Blasted Lands) the Blood Pact has a scouts' camp to land at and
+  no quests on its board. Its first three are in Durotar, Mulgore and Tirisfal.
+- Everything else (mobs, dungeons, gear, levels) is the same for both. The side is in the world's seed (`sideOf(state.townSeed)`).
+
 ## Difficulty
 **The mobs are your level in every zone** (Steve 2026-12-20; `BOUNTY.scale` 0, `baseOf` in `sim.ts`): heavies, rares and outlaws
 one above, bosses three and their guards two, camps never past 60 and bosses never past 62. Every zone is open from the
@@ -901,7 +915,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   zone's edge is closed all round, and the drawing has only the one zone in it. Every flight path is open from the start
   (Steve 2026-12-20). The next zone is got ready on the way: during a flight, or while the Hearthstone is cast
   (`lookAhead` in `view.ts`).
-- **The flight master**: one in your city, where you start (a gold **wing** over his head, a banner of
+- **The flight master**: one in your side's city, where you start (a gold **wing** over his head, a banner of
   his beast beside him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
   the city (with its name) and every zone out in the wild open at your level but the one you're in (by name; those not open yet greyed at the foot, what each waits on under its name, "Unlocks at level N" while you're below it, then "N more quests in <the zone before>"), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; the city the Alliance lion), the quest zone on top, a little taller; it (and the city, with a
   talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one and **his beast (gryphon, hippogryph, wyvern or bat) flies you there in real time** (Steve 2026-12-17: "have gryphons fly you there in real time, not just a loading screen"): up from beside him and out over the zone the way the other lies (`bearing`, from the zones' places on their continents), `FLIGHT.speed` (34 m/s), `FLIGHT.alt` (26 m) up, climbing and coming down over `FLIGHT.climb` (70 m); `FLIGHT.past` (30 m) out past the zone's edge, in the clouds (the mist, thinner in the air: 10 to 52 m), the zone you're bound for comes in under you without a break (the zones between are passed over in the clouds) and it flies on in over it and lands by its flight master (`fly`, `flyOn` and `inbound` in `sim.ts`; `Player.flight`, its leg 0 out, 1 in; events `takeoff`, `flew` with `shift`, `landed`). While you fly nothing about you stirs: no fights, no Hearthstone, nothing to steer (a flight across the map takes 10 to 20 s). You land beside its flight master, its camps asleep. Loot lying
@@ -1885,7 +1899,7 @@ flame and earth. **Mail** (80% of plate's armour; its classes Ringmail, Chainmai
 Stormcaller's), a **staff** (he starts with a Gnarled Staff; Shoot as the Mage's, a bolt of lightning), **Intellect**,
 a blue **Mana** bar filled by fighting; the off-hand orb from 16. Drawn as the Mage's figure for now, in mail
 sets of his own (Cloth and mail sets). Races: Dwarf, Draenei, Orc, Troll or Oxkin. He learns his talents at the
-**Stormstone Circle** in the city, by the east wall (standing stones and four carved totems, one per element, round a fire, on a plot of its own away from the houses); a new Shaman is a dwarf or a draenei until the Horde's races are back.
+**Stormstone Circle** in the city, by the east wall (standing stones and four carved totems, one per element, round a fire, on a plot of its own away from the houses); in Orgrimar, at Grommosh Hold.
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
@@ -2758,8 +2772,8 @@ rift), an adventurer of **The Blood Pact** now and then comes looking for you: t
 every **1,400 to 2,800 m** (only what you cover with nothing fighting you counts). He comes at a run from **30 m** off, once no
 mob stands within **15 m** of you and you've **70%** of your health, and a banner says who he is (a Rogue's only as he strikes).
 
-- **Who:** any of eight classes (not the Paladin, the Commonwealth's alone), as an Orc, Troll, Oxkin or Deathless as
-  Classic allows, named as players name themselves, with a rank that goes by his level; never the last one's class or name. He
+- **Who:** one of the other side's (a Blood Pact character meets the Commonwealth's), any of eight classes (not the Paladin), of a people that
+  Classic allows it, named as players name themselves, with a rank that goes by his level; never the last one's class or name. He
   wears that class's own gear of about his level, helm and shoulders from 20 like yours.
 - **Fair:** he is of **your level** whatever the zone's (80% more health at level 10, shrinking to none more by 40, on top of a
   boss's growth). If a mob has you he waits **13 m** off until you're done. Nothing he does stuns or roots you; area moves are

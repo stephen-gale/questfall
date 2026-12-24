@@ -16,5 +16,5 @@ Bodies `scripts/blender/race.py` (`draenei`, `bloodelf`; `highelf` is the blood 
 | Blood elf woman | `Model_updates_-_blood_elf_female_1`, `Blood_elf_blonde_female`, `Blood_elf_maiden`, `Bloodelffemalehairstylefront`, `Bloodmage_Lynnore_old`, `Silvermoon_Guard_female`, `T4_prie_fbelf` | Slighter still, the same ears, brows and eyes, hair falling before the shoulders | Matches |
 
 **Classes** as The Burning Crusade's: draenei Warrior, Paladin, Hunter, Priest, Shaman, Mage; blood elves Paladin, Hunter, Rogue, Priest, Mage,
-Warlock. Draenei are of the Commonwealth; blood elves are of the Blood Pact, so they're on New character once the Horde is (`HORDE_OPEN`).
+Warlock. Draenei are of the Commonwealth; blood elves are of the Blood Pact, and start in Orgrimar.
 **Heights:** draenei 2.25 m (women 2.1 to 2.15), blood elves 1.98 m (women 1.85 to 1.9), beside a human's 1.9.

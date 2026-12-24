@@ -42,3 +42,6 @@ the nearest that suits.
 | bat | the Deathless's | a crooked post and beam with iron skulls, a spiked hoop, chains and rings, the bat hung asleep; a shovel, a bucket, dirty straw | The Sepulcher | bat on black: no picture found, so ours |
 
 The banners are after WoW's own flight-point signs (Flight master gryphon, hippogryph, wyvern).
+
+**The Blood Pact's** (2026-12-24; `PACT_FLIERS`, `src/engine/peoples.ts`): in its own towns, and in the neutral ones, a Blood Pact character flies by
+wyvern from orcs and oxkin, or by bat from the Deathless, on the same roosts and banners. In Orgrimar the wyverns are at the foot of the Sky Tower.

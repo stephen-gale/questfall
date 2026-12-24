@@ -27,5 +27,6 @@ the log with the change:
 - `cast.cjs <dist> <out> <class,..> [ability,..|all] [scale] [zone]` takes five pictures of each ability as it goes off, to see how it looks (`docs/ability-effects.md`).
 - `memory.cjs` prints what the page holds as it goes from zone to zone: it should level off.
 - "Shared code changed" means `sim.ts` or the view changed, which no zone or class owns: test what the change touches, or three zones with every class.
+- `SIDE=horde` plays any of them as a Blood Pact character, from Orgrimar.
 - One seed is luck: three or more (`SEED=`) before calling a fight too hard. Don't run browsers beside the plays.
 - Log only whole runs (every class for `play`), and only on the commit they ran on.
