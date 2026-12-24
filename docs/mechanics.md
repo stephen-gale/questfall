@@ -924,8 +924,8 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   `LONE` (3) of a wildlife kind wandering. **The way in** (the road from each pass from an easier zone, or the city, to
   the settlement's gates, `wayIn`) is the zone's easiest: every mob within `WAY_IN.reach` (30 m) of it is tier 0 (Steve
   2026-12-18: "level 16 spiders on the path to the town").
-- **Dungeons** (Steve 2026-12-23: "Make the wow dungeons as just other zones for our pool of zones when quests are taken"):
-  corridors and large rooms, wide and never a maze, no roads, a camp of tents at the way in, reached by gryphon only. Built
+- **Dungeons** are the Nether Rifts and nothing else (Steve 2026-12-24; below, Nether Rifts): no quests in them and no flights to them. The raids are still zones with quests.
+  They're corridors and large rooms, wide and never a maze, no roads, a camp of tents at the way in. Built
   ones (`hall`) have walls, pillars and floors, caves rock. **Each has scenery of its own** (Steve 2026-12-23): walls or
   rock, columns, floors, torches, furniture and a set piece at each named place, none shared between two dungeons
   (`dg_<code>_*`, `scripts/blender/dg_*.py`). What each room is furnished with is `DRESS` in `src/engine/dungeons.ts`: a room is
@@ -954,7 +954,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   rebuilds them. The zone's name comes up, "Entering". Passes pair up on opposite sides (tested), each can be walked out of from its
   landing (tested); camps keep clear of them. The minimap shows each mouth as a pale blue arrow, and near
   one the label under it reads "Road to <zone>". The links are WoW's
-  own (the table in `docs/zone-maps.md`); the two continents, and the dungeons, are joined by gryphon only. The city's
+  own (the table in `docs/zone-maps.md`); the continents are joined by gryphon only. The city's
   grand north gate stands open (Steve 2026-12-17: "Have the city lead to the first zone", "Have the gate open north for
   the city, so you're progressing forwards", "Like stormwind, have a grander exit also"): a gatehouse of twin
   blue-roofed towers (`lm_city_gate`, `scripts/blender/city_gate.py`, drawn ×`GRAND.scale` 1.12 over the wall's gate
@@ -2954,16 +2954,17 @@ having strayed from WoW's: a bird of prey's head and tall feathered wings; a sli
 
 ## Nether Rifts (level 60)
 
-The end game, as Diablo 3's rifts (Steve, 2026-12-23: "each rift ended when the boss was defeated ... The player would keep
-going through floors until the boss appeared"). Where you step out and where the portals are: `src/engine/rifts.ts`; how it
-runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.ts`; the portals: `src/ui/portal.ts`.
+The end game, after Diablo 3's rifts, and **every dungeon is one** (Steve, 2026-12-24: "Let's make the dungeons be the Rifts. You have
+to defeat enough of the mobs in the dungeon to summon the boss (rift guardian). So quests will always be zones and dungeons will always
+be rifts"; "No portals between rift floors. Just a bar to defeat enough of the mobs of that dungeon"). Where you step out:
+`src/engine/rifts.ts`; how it runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.ts`; the portals:
+`src/ui/portal.ts`. Which zones are rifts and which have quests: `isRift` and `hasQuests` (`src/engine/maps/index.ts`).
 
 - **Way in:** the portal beside the Wizard's Sanctum in Kingsreach, small and grey below level 60 (Settings → Gameplay → Nether Rifts opens it at any level, for trying it).
 - **How hard** is picked before going in, **Nether Rift 1 to 110**, all of them open from the start. Tier 1's mobs are as they are outside. Each tier to 5 has 1.25× the last's health and hits 1.4× as hard, each after 5 1.06× and 1.05×, each after 10 1.025× and 1.01×, each after 40 1.018× and 1.01× (5: 2.4× and 3.8×; 10: 3.3× and 4.9×; 20: 4.2× and 5.4×; 30: 5.4× and 6×; 40: 6.9× and 6.6×; 50: 8.2× and 7.3×; 80: 14.0× and 9.8×; 110: 23.9× and 13.3×). 5 is meant to be too much in Tier 0, 10 to need the whole of Tier 0.5, 20 of Tier 1, 30 of Tier 2, 40 of Tier 2.5, and so on up: 110 of Tier 9.
-- **A floor** is one zone, any of the 66, under a violet sky, with its own mobs at your level. None comes up again in a rift, nor one you hold a quest in. You step out among its mobs, away from its settlement. What you kill stays dead.
-- **The bar** is one for the whole rift, 100 to fill: a whole pack is worth 6 whatever its size at your level, a rare elite 10, a passive beast 1. Rares are three times as common in a rift. No timer.
-- **The portal on**, violet, 32 to 60 m of walking from where you stepped out, is open from the start and marked on the map. Once a floor has given 34 of the bar the golden arrow leads to it: about three floors a rift.
-- **The guardian** (the zone's own, `docs/guardians.md`) comes out with his escort 5 to 12 m from you as soon as the bar is full, whatever floor you're on, and the portal on closes. He's down, and the rift is over: a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
+- **Which dungeon** is drawn as you go in: one of the 58 whose rift you haven't completed (`Recent.rifts`, kept with the character), till you've completed them all, then round again; never the one you've just given up. Its own mobs, at your level, its own scenery, light and boss. You step out among its mobs, somewhere else each time. What you kill stays dead.
+- **The bar** takes 100 to fill: a whole pack is worth 6 whatever its size at your level (so about seventeen packs), a rare elite 10, a passive beast 1. Rares are three times as common in a rift. No timer. The golden arrow leads to the nearest pack still standing.
+- **The guardian** (the dungeon's boss, `docs/guardians.md`) comes out with his escort 5 to 12 m from you as soon as the bar is full, and the arrow leads to him. He's down, and the rift is over: a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
 - **His loot** (`RIFT_LOOT`), better the harder the rift:
 
 | Tier | Rares | Each an epic instead | Set piece |

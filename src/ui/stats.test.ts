@@ -10,7 +10,7 @@ describe('account stats', () => {
   });
   it('keep the hardest rift and the rare elites by name, for the character and the account', () => {
     const s = { enemies: [{ id: 1, type: 'wolf', rare: 'Bushytail' }, { id: 2, type: 'wolf' }], givers: [] } as unknown as State;
-    const pos = { x: 0, z: 0 }, ev: GameEvent[] = [{ type: 'kill', id: 1, pos }, { type: 'kill', id: 2, pos }, { type: 'riftClear', pos, tier: 7 }, { type: 'riftClear', pos, tier: 3 }];
+    const pos = { x: 0, z: 0 }, ev: GameEvent[] = [{ type: 'kill', id: 1, pos }, { type: 'kill', id: 2, pos }, { type: 'riftClear', pos, zone: 'crypt', tier: 7 }, { type: 'riftClear', pos, zone: 'crypt', tier: 3 }];
     track(ev, s);
     for (const st of [getStats(), getAccountStats()]) { expect(st.bestRift).toBe(7); expect(st.rares).toEqual({ Bushytail: 1 }); }
     const a = rollUp(rollUp(emptyStats(), { bestRift: 4, rares: { Fenras: 1 } }), { bestRift: 9, rares: { Fenras: 2 } });
@@ -21,7 +21,7 @@ describe('account stats', () => {
     const was = st.streak ?? 0;
     track([kill, kill], s(1000)); track([kill], s(1060)); track([kill], s(1300));
     expect([st.atOnce, st.streak]).toEqual([3, was + 4]);
-    track([{ type: 'die', pos }, { type: 'riftClear', pos, tier: 20 }, { type: 'riftClear', pos, tier: 12, clean: true }, { type: 'coin', amount: 40, pos }, { type: 'hit', id: 1, damage: 99.6, pos, heavy: false, hitstop: 0, kind: 'strike', crit: false }] as GameEvent[], s(1400));
+    track([{ type: 'die', pos }, { type: 'riftClear', pos, zone: 'crypt', tier: 20 }, { type: 'riftClear', pos, zone: 'crypt', tier: 12, clean: true }, { type: 'coin', amount: 40, pos }, { type: 'hit', id: 1, damage: 99.6, pos, heavy: false, hitstop: 0, kind: 'strike', crit: false }] as GameEvent[], s(1400));
     expect([st.streak, st.bestStreak, st.bestRift, st.cleanRift, st.coin, st.bigHit]).toEqual([0, was + 4, 20, 12, 40, 100]);
   });
   it('add up the points of what is earned', () => {

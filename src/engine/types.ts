@@ -126,16 +126,12 @@ export type Phase = 'fight' | 'dead' | 'ghost'; // (a run goes on, quest after q
 export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string }; down?: Record<number, number>; swarm?: true } // swarm: a new character's first pack, big and easy (OPENING); rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies); down: its killed enemies by slot, and seconds till each comes back (CAMP.respawn, wherever you are)
 
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
-export interface Recent { honour?: number; /* Honourable Kills (rivals.ts), kept for good */ zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldenshire, Elwin Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
+export interface Recent { honour?: number; /* Honourable Kills (rivals.ts), kept for good */ zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; rifts?: ZoneKind[]; /* the dungeons whose rifts you've completed, none again till all have been */ done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldenshire, Elwin Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
 
-/** Your Nether Rift (rifts.ts), kept till its guardian is down or you start another: how hard, which floor you're on and in
- *  which zone, how full its bar (RIFT.need, one across every floor), where you stepped out and where the portal on is.
- *  `on`: you're in it (else it waits as you left it while you're in the city). */
+/** Your Nether Rift (rifts.ts), kept till its guardian is down or you start another: how hard, which dungeon, how full its bar
+ *  (RIFT.need) and where you stepped out. `on`: you're in it (else it waits as you left it while you're in the city). */
 export interface Rift {
-  tier: number; floor: number; zone: ZoneKind; fill: number; at: Vec; face: number; gate: Vec;
-  from: number; // how full it was as you stepped on to this floor (the arrow leads on once you've done your share here)
-  seen: ZoneKind[]; // the zones it has been through, none again till all have come up
-  next: { zone: ZoneKind; seed: number }; // where the portal leads (known from the start, so the UI can get it ready)
+  tier: number; zone: ZoneKind; fill: number; at: Vec; face: number;
   on?: true;
   home?: Vec; // its guardian down, the rift over: the portal back to the city
   fell?: true; // you've fallen in it
@@ -301,9 +297,9 @@ export type GameEvent =
   | { type: 'shock'; pos: Vec; radius: number }
   | { type: 'trap'; pos: Vec; radius: number } // the Archer's Frost Trap springs
   | { type: 'daze'; id: number; pos: Vec } // Concussive Shot slows its target
-  | { type: 'riftIn'; floor: number; zone: ZoneKind } // stepped through a portal on to a floor (before its 'flew')
+  | { type: 'riftIn'; tier: number; zone: ZoneKind } // stepped into it (before its 'flew')
   | { type: 'riftFull'; pos: Vec } // the bar full: the guardian comes, here
-  | { type: 'riftClear'; pos: Vec; tier: number; clean?: true } // its guardian down, the rift over: a portal home opens here (clean: you never fell in it)
+  | { type: 'riftClear'; pos: Vec; tier: number; zone: ZoneKind; clean?: true } // its guardian down, the rift over: a portal home opens here (clean: you never fell in it)
   | { type: 'riftHome' } // stepped into that (before its 'flew')
   | { type: 'bossRises'; id: number; pos: Vec }
   | { type: 'move'; id: number; move: number; at: 'start' | 'land'; pos: Vec } // a guardian's signature move begins, or lands (a heal, a call and an enrage only land)

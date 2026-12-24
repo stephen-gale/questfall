@@ -2,7 +2,7 @@
 // Each is laid out once and everything asked of it there: a zone's map is the same whatever the seed (the first test),
 // and laying one out is what takes the time, so a new rule for every zone belongs here rather than in a loop of its own.
 import { beforeAll, describe, expect, test } from 'vitest';
-import { MAPS, OPPOSITE, mapRows } from './maps';
+import { hasQuests, MAPS, OPPOSITE, mapRows } from './maps';
 import { FAR, FAR_LEVEL, FAR_ORDER } from './maps/continents';
 import { SETTLES } from './settlements';
 import { BY_WATER, CELL, WORLD, ZONES, dungeonAt, standable, zone, zoneAreas, zoneKind, zoneSeed, type Zone, type ZoneKind } from './world';
@@ -200,6 +200,7 @@ describe.each(ZONES)('%s', k => {
   test('its mobs: off the roads and out of the settlement, murlocs by water, enough for its quests', () => {
     for (const c of z.camps) expect(d.road!.has(key(c)), `${c.enemies[0]} ${Math.round(c.x)},${Math.round(c.z)}`).toBe(false);
     for (const c of z.camps) if (BY_WATER.includes(c.enemies[0])) { const [x, y] = key(c).split(',').map(Number); let wet = false; for (let dx = -6; dx <= 6; dx++) for (let dy = -6; dy <= 6; dy++) if (d.water.has(`${x + dx},${y + dy}`) || d.deep.has(`${x + dx},${y + dy}`)) wet = true; expect(wet, c.enemies[0]).toBe(true); }
+    if (!hasQuests(k)) return; // (a dungeon is a rift: rifts.test.ts)
     const s = newGame(5, zoneSeed(5, 'town')), qs = zoneQuests(s, k).filter(killQuest), areas = zoneAreas(zoneSeed(5, k));
     expect(qs.length).toBeGreaterThanOrEqual(2); // (the Scarlet cathedral's: slay the Scarlets, or take their insignia)
     // (And standing there, not only on the map's list: Elwin Forest's worgs were crowded out, their quests still given.)

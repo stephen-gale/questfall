@@ -17,7 +17,7 @@ import { chestSpots } from './engine/chests';
 import { raresUp, baseOf, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, riftAt, riftOpen, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
-import { lookOf } from './engine/maps';
+import { isRift, lookOf } from './engine/maps';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './engine/names';
 import { markName } from './engine/landmarks';
 import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/story';
@@ -38,7 +38,7 @@ import { BuildingPortrait, Face, Faces, Portrait, TargetFace } from './ui/portra
 import { GearIcons } from './ui/gearIcons';
 import { allEarned, checkAchievements, formatTime, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
 import { ACHIEVEMENTS, ACHIEVEMENT_POINTS, CATEGORIES, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
-import { riftBlow, riftEpic, riftHealth, riftSet } from './engine/rifts';
+import { riftBlow, riftEpic, riftHealth, riftSet, riftSpot } from './engine/rifts';
 import type { Input, Rift, State } from './engine/types';
 import { buzz, groundOf, hushAudio, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
 import { Controls, HOLD_MS } from './ui/input';
@@ -306,7 +306,7 @@ async function start() {
       // (In the city, with a talent point to spend: the barracks or archery range, in orange, where they're learnt.)
       ...(trainer() && freePoints() > 0 ? [{ x: trainer()!.x, z: trainer()!.z, kind: 'giver' as const, colour: '#ff9a2a', glyph: '+' }] : []),
       ...(riftAt(state) && riftOpen(state, riftsAny()) ? [{ ...riftAt(state)!, kind: 'giver' as const, colour: '#c890ff', glyph: '◆' }] : []), // (the Nether Rift)
-      ...(state.rift?.on && (state.rift.home || state.rift.fill < RIFT.need) ? [{ ...(state.rift.home ?? state.rift.gate), kind: 'giver' as const, colour: state.rift.home ? '#7fc4ff' : '#c890ff', glyph: '◆' }] : []), // (in one: its portal)
+      ...(state.rift?.on && state.rift.home ? [{ ...state.rift.home, kind: 'giver' as const, colour: '#7fc4ff', glyph: '◆' }] : []), // (in one, done: the portal home)
       { ...z.flight.at, kind: 'flight' as const, colour: knowsPath(state, hereKind(state)) ? '#ffd200' : FLIGHT_NEW[1] }, // (the flight master: green till you've learnt his flight path)
       // (A zone's passes out to its neighbours: a pale blue arrow at each mouth, pointing out.)
       ...(z.exits ?? []).map(e => ({ x: e.at.x, z: e.at.z, kind: 'giver' as const, colour: '#9fd3ff', glyph: ({ n: '^', s: 'v', e: '>', w: '<' } as const)[e.side] })),
@@ -778,7 +778,7 @@ async function start() {
     for (const c of soundSpots.churches) church = Math.min(church, d(c));
     return { fire, church };
   };
-  if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; (window as unknown as { __skills: unknown }).__skills = SKILLS; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __gfx: unknown }).__gfx = { U, applyLook, LOOKS, STANDOUT, applyStandout, LIGHT, setNight }; (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind) => { state.player.pos = { ...zone(state.worldSeed).flight.at }; if (k !== 'town' && !knowsPath(state, k)) (state.recent.paths ??= []).push(k as never); if (!zoneOpen(state, k)) { state.level = Math.max(state.level, ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]); (state.recent.been ??= []).push(k as never); } /* (a zone not open yet: up to its level, and counted as been in) */ prev = state; pendingFly = k; skipFlight = !location.hash.includes('fly'); }; /* (#autotest: straight there, as before the gryphon flew in real time; #autotest-fly to ride it) */ (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
+  if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; (window as unknown as { __skills: unknown }).__skills = SKILLS; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __gfx: unknown }).__gfx = { U, applyLook, LOOKS, STANDOUT, applyStandout, LIGHT, setNight }; (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind) => { if (isRift(k)) { /* (a dungeon: its rift, by way of the city) */ state.worldSeed = zoneSeed(state.townSeed, 'town'); const sp = riftSpot(zone(zoneSeed(state.townSeed, k)), 1); state.rift = { tier: 1, zone: k, fill: 0, at: sp.at, face: sp.face }; state.player.pos = { ...riftAt(state)! }; prev = state; pendingRift = 'in'; return; } state.player.pos = { ...zone(state.worldSeed).flight.at }; if (k !== 'town' && !knowsPath(state, k)) (state.recent.paths ??= []).push(k as never); if (!zoneOpen(state, k)) { state.level = Math.max(state.level, ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]); (state.recent.been ??= []).push(k as never); } /* (a zone not open yet: up to its level, and counted as been in) */ prev = state; pendingFly = k; skipFlight = !location.hash.includes('fly'); }; /* (#autotest: straight there, as before the gryphon flew in real time; #autotest-fly to ride it) */ (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
     // A green dropping 6 m ahead of the warrior, to see its flight.
     window.__doll = (k: string) => { dollKey = k as ModelKey; characterScreen(); };
     (window as unknown as { __char: unknown }).__char = () => characterScreen(); // (the home screen has no Character button now)
@@ -980,15 +980,15 @@ async function start() {
   const QUEST_GAP = 14; // px kept between the quest list and the buttons under it
   let questsKey = '';
   const questHad = new Map<string, number>(), countUntil = new Map<string, number>();
-  // In a rift: how hard, which floor and its bar, in the quests' place.
+  // In a rift: how hard, which dungeon and its bar, in the quests' place.
   const drawRift = (r: Rift) => {
-    const part = Math.floor(r.fill / RIFT.need * 100), key = `rift:${r.tier}:${r.floor}:${part}:${!!r.home}`;
+    const part = Math.floor(r.fill / RIFT.need * 100), key = `rift:${r.tier}:${r.zone}:${part}:${!!r.home}`;
     if (key === questsKey) return;
     if (!questsKey.startsWith('rift:')) qList.innerHTML = '<div class="riftbar"><b></b><div class="bar"><i></i></div><span></span></div>';
     questsKey = key;
     qList.querySelector('b')!.textContent = `Nether Rift ${r.tier}`;
     qList.querySelector<HTMLElement>('i')!.style.width = `${part}%`;
-    qList.querySelector('span')!.textContent = r.home ? 'Rift complete' : part >= 100 ? 'Defeat the guardian' : `Floor ${r.floor} · ${part}%`;
+    qList.querySelector('span')!.innerHTML = r.home ? 'Rift complete' : part >= 100 ? 'Defeat the guardian' : `<em>${esc(BIOME_LABEL[r.zone])}</em>&nbsp;· ${part}%`;
     qList.firstElementChild!.classList.toggle('full', part >= 100 && !r.home);
   };
   const drawQuests = () => {
@@ -1746,7 +1746,7 @@ async function start() {
     paused = true;
     questCard.innerHTML = `<div class="card quest rift"><button class="x" aria-label="Close">×</button><h2>Nether Rift</h2>`
       + (!open ? `<p class="shut">Opens at level ${RIFT.level}</p></div>`
-        : `${r ? `<p class="deep"><b>Nether Rift ${r.tier}</b><span>Floor ${r.floor} · ${esc(BIOME_LABEL[r.zone])} · ${Math.floor(r.fill / RIFT.need * 100)}%</span></p><button class="ok in">Continue</button><h3 class="or">Or a new rift</h3>` : ''}`
+        : `${r ? `<p class="deep"><b>Nether Rift ${r.tier}</b><span>${esc(BIOME_LABEL[r.zone])} · ${Math.floor(r.fill / RIFT.need * 100)}%</span></p><button class="ok in">Continue</button><h3 class="or">Or a new rift</h3>` : ''}`
         + `<div class="tens"><button data-ten="-1" aria-label="Easier">‹</button><b></b><button data-ten="1" aria-label="Harder">›</button></div><div class="tiers">${Array.from({ length: RIFT.tiers }, (_, k) => `<button data-tier="${k + 1}">${k + 1}</button>`).join('')}</div><div class="about"></div><button class="${r ? 'alt' : 'ok'} new"></button></div>`);
     const show = () => {
       questCard.querySelectorAll<HTMLElement>('[data-tier]').forEach(b => { b.classList.toggle('on', +b.dataset.tier! === tier); b.hidden = Math.ceil(+b.dataset.tier! / 10) !== Math.ceil(tier / 10); });
@@ -1765,11 +1765,11 @@ async function start() {
     }
     sfx.talk();
   };
-  /** The portal drawn where you are: the city's (grey till you can use it); in a rift the one on to its next floor, till the
-   *  bar is full, or home once its guardian is down. */
+  /** The portal drawn where you are: the city's (grey till you can use it); in a rift the one home once its
+   *  guardian is down. */
   const placeRift = () => {
     const r = state.rift, city = riftAt(state);
-    if (r?.on) { if (r.home) view.rift.set(r.home, 'home'); else view.rift.set(r.fill < RIFT.need ? r.gate : null); }
+    if (r?.on) view.rift.set(r.home ?? null, 'home');
     else view.rift.set(city, riftOpen(state, riftsAny()) ? 'rift' : 'shut');
   };
   /** The innkeeper (Steve 2026-12-18): make this inn your home, so the Hearthstone brings you here. (Taverns are only for
@@ -2656,10 +2656,10 @@ async function start() {
             }
             if (e.type === 'swapStyle') { profile.style = e.style; saveProfile(profile); view.dress(shownWorn(profile), e.style); }
             if (e.type === 'bossDown') lastBoss = e.boss;
-            if (e.type === 'riftIn') riftHop = `Floor ${e.floor}`;
+            if (e.type === 'riftIn') riftHop = `Nether Rift ${e.tier}`;
             if (e.type === 'riftHome') riftHop = '';
             if (e.type === 'riftFull') setTimeout(keepRun, 0);
-            if (e.type === 'riftClear') { const tier = e.tier; setTimeout(() => showBanner(`Nether Rift ${tier} complete`), 1600); setTimeout(keepRun, 0); }
+            if (e.type === 'riftClear') { const tier = e.tier; profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(() => showBanner(`Nether Rift ${tier} complete`), 1600); setTimeout(keepRun, 0); }
             if (e.type === 'bossRises') showBanner(`${bossName(state.enemies.find(x => x.id === e.id)?.type ?? 'chieftain')} rises!`);
           }
           if (fx.hitstop > 0) { hitstop = fx.hitstop; acc = Math.min(acc, TICK * 0.5); break; }
@@ -2820,7 +2820,7 @@ async function start() {
     if (now - goalAt > 250 || goalQuest !== gk) { goal = objective(state); goalAt = now; goalQuest = gk; }
     view.pointTo(guideOn() || state.phase === 'ghost' || (state.level < GUIDE_UNTIL && !questsOn(state)) ? goal : null, state.phase === 'dead'); // (the waypoint arrow, if switched on in Settings; a ghost's always, to its corpse; a new character's below level 3 with no quest, to a giver)
     // The active quest's golden arrow head at his feet, worked out as often (and at once when it changes).
-    const tk = `${tracked(state)}:${state.rift?.floor}:${state.rift?.fill}:${!!state.rift?.home}:${gk}`;
+    const tk = `${tracked(state)}:${state.rift?.zone}:${state.rift?.fill}:${!!state.rift?.home}:${gk}`;
     if (now - trackAt > 250 || trackKey !== tk) { trackWay = questWay(state); trackAt = now; trackKey = tk; }
     view.questArrow(qArrowOn() ? trackWay : null); // (unless switched off in Settings)
     requestAnimationFrame(frame);

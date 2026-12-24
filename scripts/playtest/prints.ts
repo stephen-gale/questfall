@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { zone, zoneSeed, ZONES, type ZoneKind } from '../../src/engine/world';
+import { hasQuests, isRift } from '../../src/engine/maps';
 import { GUARDIANS } from '../../src/engine/guardians';
 import { ABILITIES, CLASS_ABILITIES, ENEMIES, MAX_LEVEL, PASSIVES, RESOURCES, RIFT, ZONE_LEVEL } from '../../src/engine/tuning';
 import { IDENTITY } from '../../src/engine/skills';
@@ -30,15 +31,18 @@ const looks = (k: string) => { const z = wild(k), kinds = new Set([...z.townCell
 const kit = (c: string) => { const ids = [...CLASS_ABILITIES[c as ClassId], ...PASSIVES[c as ClassId]]; return hash(ids.map(i => [i, ABILITIES[i]]), CLASS_TALENTS[c as ClassId], RESOURCES, ...(['knight', 'paladin', 'rogue', 'druid'].includes(c) ? [IDENTITY.close] : [])); };
 
 /** Each check: what it's logged by, and its print. */
-export const CHECKS: Record<string, { by: 'zone' | 'class'; print: (k: string) => string }> = {
+export const CHECKS: Record<string, { by: 'zone' | 'class'; only?: (k: string) => boolean; print: (k: string) => string }> = {
   walk: { by: 'zone', print: layout },
-  play: { by: 'zone', print: fights },
+  play: { by: 'zone', only: k => hasQuests(k as ZoneKind), print: fights },
+  dungeon: { by: 'zone', only: k => isRift(k as ZoneKind), print: k => hash(fights(k), RIFT) },
   screen: { by: 'zone', print: looks },
   classPlay: { by: 'class', print: kit },
   rift: { by: 'class', print: c => hash(kit(c), SETS.map(s => s[c as ClassId]), RIFT, EPIC.budget) },
   buttons: { by: 'class', print: kit },
 };
-export const NAMES = { zone: ZONES as string[], class: CLASSES as readonly string[] };
+const NAMES = { zone: ZONES as string[], class: CLASSES as readonly string[] };
+/** What a check is logged for: every zone or class, or those it's `only` for. */
+export const namesOf = (c: string) => NAMES[CHECKS[c].by].filter(CHECKS[c].only ?? (() => true));
 
 /** Code every zone and class goes through. A change here can't be pinned on one, so it asks for a sample. */
 export const SHARED = { play: ['src/engine/sim.ts', 'src/engine/nav.ts', 'src/engine/tuning.ts', 'src/engine/skills.ts'], screen: ['src/ui/view.ts', 'src/ui/world.ts', 'src/ui/gfx.ts', 'src/ui/models.ts'] };
