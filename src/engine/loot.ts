@@ -7,7 +7,7 @@
 // suffix pool for everything.
 import { FAR_SETS, type FarSet } from './farSets';
 import { rand } from './rng';
-import { ARCANITE, MAX_LEVEL, MONEY, ROGUE_DUAL_LEVEL, STYLE_LEVEL, pace } from './tuning';
+import { ENCHANT, MAX_LEVEL, MONEY, ROGUE_DUAL_LEVEL, STYLE_LEVEL, pace } from './tuning';
 import type { Effects } from './talents';
 
 // ── Slots ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -556,7 +556,7 @@ export function itemFx(it: Item, cls: ClassId = 'knight', times = 1): Effects {
 }
 const sum = (fxs: Effects[]) => { const out: Effects = {}; for (const e of fxs) for (const [k, x] of Object.entries(e)) out[k as keyof Effects] = (out[k as keyof Effects] ?? 0) + (x as number); return out; };
 
-/** What the Blacksmith strengthens (ARCANITE): each armour slot, and the weapons (with shield, quiver or orb) as one, whichever
+/** What the Enchanter strengthens (ENCHANT): each armour slot, and the weapons (with shield, quiver or orb) as one, whichever
  *  style they're for. */
 export type StrengthSlot = 'head' | 'shoulders' | 'chest' | 'hands' | 'legs' | 'feet' | 'weapons';
 export const STRENGTH_SLOTS: readonly StrengthSlot[] = ['head', 'shoulders', 'chest', 'hands', 'legs', 'feet', 'weapons'];
@@ -564,7 +564,7 @@ export const STRENGTH_SLOTS: readonly StrengthSlot[] = ['head', 'shoulders', 'ch
 export type Strength = Partial<Record<StrengthSlot, number>>;
 export const strengthSlot = (slot: GearSlot): StrengthSlot => ARMOUR_SLOTS.includes(slot) ? slot as StrengthSlot : 'weapons';
 /** How many times its attributes an item in a slot gives. */
-export const strengthOf = (strength: Strength | undefined, slot: GearSlot) => 1 + ARCANITE.step * Math.min(ARCANITE.cost.length, strength?.[strengthSlot(slot)] ?? 0);
+export const strengthOf = (strength: Strength | undefined, slot: GearSlot) => 1 + ENCHANT.step * Math.min(ENCHANT.cost.length, strength?.[strengthSlot(slot)] ?? 0);
 
 /** What a style fights with: its weapons' stats, the weapon type that sets the swings, and the damage rating (both
  *  weapons' average when dual wielding). With no weapon in the main hand he uses his own sword (a Recruit's Sword's

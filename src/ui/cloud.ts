@@ -3,12 +3,12 @@
 // token linked, the game uploads when you pause, leave the app, finish a quest or a run, or change your character, and
 // when opened it loads the GitHub copy if that's newer than this device's. "Newer" is a save counter that goes up with
 // every save, so a wrong clock on one device can't decide it.
-import { arcanite, companionPool, mountPool } from './sharedPool';
+import { enchantMat, companionPool, mountPool } from './sharedPool';
 import { AuthError, getFile, getToken, putFile } from './github';
 
 export const FILE = 'progress.json';
 /** The browser keys that make up a save. */
-const KEYS = { character: 'laststand-character', stats: 'laststand-stats', run: 'laststand-run', roster: 'laststand-roster', account: 'laststand-account', companions: companionPool.key, mounts: mountPool.key, arcanite: arcanite.key } as const;
+const KEYS = { character: 'laststand-character', stats: 'laststand-stats', run: 'laststand-run', roster: 'laststand-roster', account: 'laststand-account', companions: companionPool.key, mounts: mountPool.key, arcanite: enchantMat.key } as const;
 const REV = 'laststand-save-rev', SAVED_AT = 'laststand-saved-at', PUSHED_AT = 'laststand-pushed-at';
 
 export interface Bundle { v: 1; rev: number; savedAt: string; character: string | null; stats: string | null; run: string | null; /** The other characters. */ roster?: string | null; /** Account-wide stats. */ account?: string | null; /** The companions every character shares. */ companions?: string | null; /** And the mounts found. */ mounts?: string | null; /** Arcanite, every character's. */ arcanite?: string | null }

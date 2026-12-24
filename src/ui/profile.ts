@@ -1,4 +1,4 @@
-import { ARCANITE, ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, SWIFT_LEVEL, MONEY, TWIN, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
+import { ENCHANT, ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, SWIFT_LEVEL, MONEY, TWIN, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up), and the difficulty picked.
 import { STRENGTH_SLOTS, QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, setOf, setTier, epicItem, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Strength, type StrengthSlot, type Style } from '../engine/loot';
@@ -8,7 +8,7 @@ import { markSaved } from './cloud';
 import type { RaceId } from './races';
 import type { Loadouts } from './loadout';
 import { COMPANION_WAS, type CompanionId } from '../engine/companions';
-import { arcanite, companionPool, mountPool } from './sharedPool';
+import { enchantMat, companionPool, mountPool } from './sharedPool';
 import { FIRST_MOUNT, isMount, mountDef, mountNow, mountPrice, type MountId } from '../engine/mounts';
 
 const KEY = 'laststand-character';
@@ -73,7 +73,7 @@ export interface Profile {
   pet?: PetFamily | null; // the Hunter's tamed beast (from level 10; tamed at the stable master by the archery range)
   looks?: string[]; // transmog: the class sets' armour looks collected (`slot:tN`, lookKey), kept for good even once the item's sold
   mog?: Partial<Record<GearSlot, SetTier>>; // transmog: the class set (its tier) whose look is shown in each armour slot over what's worn
-  strength?: Strength; // how many steps the Blacksmith has strengthened each gear slot (ARCANITE), whatever's worn there
+  strength?: Strength; // how many steps the Enchanter has strengthened each gear slot (ENCHANT), whatever's worn there
   townSeed?: number; // their town's seed (kept from run to run till "Go to new town"; none yet: one's made at the first run)
   city?: string; // their city's name (learnt on setting out from it): where the character select says they are with no run to go back to
   gold?: number; // money, in copper (MONEY): from selling at merchants and from quests
@@ -281,15 +281,15 @@ export function sellTrash(p: Profile): number {
   saveProfile(p);
   return c;
 }
-/** What a gear slot's next step costs at the Blacksmith, in Arcanite (none: it has them all). */
-export const strengthCost = (p: Profile, slot: StrengthSlot): number | undefined => ARCANITE.cost[p.strength?.[slot] ?? 0];
-/** Whether the Blacksmith could strengthen anything now. */
-export const canStrengthen = (p: Profile) => p.level >= ARCANITE.level && ARCANITE.cost[0] <= arcanite.have() && STRENGTH_SLOTS.some(sl => (strengthCost(p, sl) ?? Infinity) <= arcanite.have());
-/** Strengthen a slot a step, for good, if there's the Arcanite. */
+/** What a gear slot's next step costs at the Enchanter's (none: it has them all). */
+export const strengthCost = (p: Profile, slot: StrengthSlot): number | undefined => ENCHANT.cost[p.strength?.[slot] ?? 0];
+/** Whether the Enchanter could strengthen anything now. */
+export const canStrengthen = (p: Profile) => p.level >= ENCHANT.level && ENCHANT.cost[0] <= enchantMat.have() && STRENGTH_SLOTS.some(sl => (strengthCost(p, sl) ?? Infinity) <= enchantMat.have());
+/** Strengthen a slot a step, for good, if there's the material for it. */
 export function strengthen(p: Profile, slot: StrengthSlot): boolean {
   const cost = strengthCost(p, slot);
-  if (p.level < ARCANITE.level || cost === undefined || arcanite.have() < cost) return false;
-  arcanite.add(-cost); p.strength = { ...p.strength, [slot]: (p.strength?.[slot] ?? 0) + 1 }; saveProfile(p);
+  if (p.level < ENCHANT.level || cost === undefined || enchantMat.have() < cost) return false;
+  enchantMat.add(-cost); p.strength = { ...p.strength, [slot]: (p.strength?.[slot] ?? 0) + 1 }; saveProfile(p);
   return true;
 }
 /** Spend money, if there's enough. */

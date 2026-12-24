@@ -260,7 +260,7 @@ export type GameEvent =
   | { type: 'chest'; zone: ZoneKind; at: number; pos: Vec; item: Item } // a treasure chest opened (chests.ts): which of the zone's spots, and the item that was in it
   | { type: 'companion'; id: CompanionId; pos: Vec } // a companion found (companions.ts): yours for good
   | { type: 'mountFound'; id: MountId; pos: Vec } // a rare mount found (mounts.ts): yours for good
-  | { type: 'arcanite'; amount: number; pos: Vec } // Arcanite from the board or a rare elite (ARCANITE)
+  | { type: 'enchantMat'; amount: number; pos: Vec } // the enchanting material from the board or a rare elite (ENCHANT)
   | { type: 'coin'; amount: number; pos: Vec } // copper looted from the bodies (MONEY.coin), all of it at once
   | { type: 'looted'; ids: number[]; pos: Vec } // the bodies looted at once (AoE loot), and where you stood
   | { type: 'questItem'; id: QuestId; pos: Vec; have: number; need: number } // one more for a quest's count from a kill: a collect quest's item, or a slay quest's kill

@@ -12,7 +12,7 @@ import { Portal } from './portal';
 import { heightAt, prepareTerrain, setSeam, setTerrain, withTerrain } from './terrain';
 import type { ZoneExit } from '../engine/maps';
 import { bearing, inbound, zoneRect } from '../engine/sim';
-import { ARPG, FLIGHT, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
+import { ARPG, ENCHANT, FLIGHT, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import { rareNamed } from '../engine/rares';
 import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type MoveLook } from '../engine/guardians';
@@ -2242,7 +2242,7 @@ export class View {
           this.fx.text(at(p.pos.x, p.pos.z, 1.2), [g && `${g}g`, sv && `${sv}s`, k && `${k}c`].filter(Boolean).join(' '), 'coin');
           break;
         }
-        case 'arcanite': sfx.coin(); this.fx.text(at(p.pos.x, p.pos.z, 1.6), `+${e.amount} Arcanite`, 'arcanite'); break;
+        case 'enchantMat': sfx.coin(); this.fx.text(at(p.pos.x, p.pos.z, 1.6), `+${e.amount} ${ENCHANT.name}`, 'enchant'); break;
         case 'questAccept': sfx.questAccept(); buzz(12); break;
         case 'questReady': sfx.questReady(); buzz([15, 30, 15]); break;
         case 'questNode': {
