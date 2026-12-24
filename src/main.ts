@@ -36,8 +36,8 @@ import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
 import { BuildingPortrait, Face, Portrait, TargetFace } from './ui/portrait';
 import { GearIcons } from './ui/gearIcons';
-import { checkAchievements, formatTime, freezeStats, getAccountStats, getStats, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
-import { ACHIEVEMENTS, CATEGORIES, progressOf, tally, type Achievement, type CategoryId } from './ui/achievements';
+import { allEarned, checkAchievements, formatTime, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
+import { ACHIEVEMENTS, ACHIEVEMENT_POINTS, CATEGORIES, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
 import { riftBlow, riftEpic, riftHealth, riftSet } from './engine/rifts';
 import type { Input, Rift, State } from './engine/types';
 import { buzz, groundOf, hushAudio, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
@@ -798,7 +798,7 @@ async function start() {
   };
   const showBanner = (text: string, sub = '', ach?: Achievement) => {
     banner.innerHTML = ach
-      ? `<i class="emb">${gameIcon('trophy')}</i><small class="kind">Achievement earned</small><span class="t">${ach.name}</span><span class="what">${ach.line}</span>`
+      ? `<i class="emb">${gameIcon('trophy')}</i><small class="kind">Achievement earned · ${worth(ach)} points</small><span class="t">${ach.name}</span><span class="what">${ach.line}</span>`
       : `<span class="t">${text}</span>${sub ? `<small>${sub}</small>` : ''}`;
     banner.classList.toggle('levelup', !!sub && !ach); banner.classList.toggle('ach', !!ach);
     banner.classList.remove('show'); void banner.offsetWidth; banner.classList.add('show');
@@ -1368,7 +1368,7 @@ async function start() {
           <div><span>Damage taken</span><b>${armourCut < 0 ? '+' : '−'}${Math.abs(armourCut)}%</b></div></div>
       </div>
       ${from === 'pause' ? '<button id="skbtn" class="wide alt">Skill loadout</button>' : ''}
-      <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(getStats().earned).earned} / ${ACHIEVEMENTS.length}</small></button><button id="colbtn" class="alt">Collections <small>${collections().reduce((t, c) => t + c.have, 0)} / ${collections().reduce((t, c) => t + c.all, 0)}</small></button></div>
+      <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(allEarned()).earned} / ${ACHIEVEMENTS.length}</small></button><button id="colbtn" class="alt">Collections <small>${collections().reduce((t, c) => t + c.have, 0)} / ${collections().reduce((t, c) => t + c.all, 0)}</small></button></div>
       <button id="back">Back</button>`, true, refresh);
     $('skbtn')?.addEventListener('click', () => skillsScreen('character'));
     $('achbtn').addEventListener('click', () => achievementScreen(from));
@@ -1499,32 +1499,37 @@ async function start() {
   const achievementScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     statsBtn.classList.add('hidden');
     const level = from === 'pause' ? state.level : profile.level;
-    checkAchievements(level, profile.worn, profile.bags); // (anything already reached, such as gear just put on)
-    const st = getStats(), p = { stats: st, level, worn: profile.worn }, all = tally(st.earned);
+    checkAchievements(level, profile); // (anything already reached, such as gear just put on)
+    const st = getStats(), earned = allEarned(), p = progress(level, profile), all = tally(earned);
     const fresh = new Set(ACHIEVEMENTS.filter(a => unseenAch.has(a.id)).map(a => a.cat));
     fresh.forEach(c => openCats.add(c));
     const date = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     const row = (a: Achievement) => {
-      const got = st.earned[a.id], n = progressOf(a, p);
-      return `<button class="ach${got ? ' got' : ''}${unseenAch.has(a.id) ? ' glow' : ''}" data-ach="${a.id}"><span><b>${a.name}</b><small>${a.line}</small></span>${got ? `<i>${date(got)}</i>` : `<i>${n ? Math.floor((n / a.goal) * 100) + '%' : ''}</i>`}
-        ${got ? '' : `<div class="achbar"><div><i style="width:${(n / a.goal) * 100}%"></i></div><span>${n.toLocaleString('en-GB')} / ${a.goal.toLocaleString('en-GB')}</span></div>`}</button>`;
+      const got = earned[a.id], n = progressOf(a, p);
+      return `<button class="ach${got ? ' got' : ''}${unseenAch.has(a.id) ? ' glow' : ''}" data-ach="${a.id}"><span><b>${a.name}</b><small>${a.line}</small></span><i><em>${worth(a)}</em>${got ? date(got) : n ? Math.floor((n / a.goal) * 100) + '%' : ''}</i>
+        ${got ? '' : `<div class="achbar"><div><i style="width:${(n / a.goal) * 100}%"></i></div><span>${n.toLocaleString('en-GB')} / ${a.goal.toLocaleString('en-GB')}</span></div>${a.parts ? '<ul class="achparts"></ul>' : ''}`}</button>`;
     };
     show(`<button id="achclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1 class="achh">Achievements</h1>
       <div class="played"><small>Time played</small><b>${formatTime(st.timePlayed)}</b></div>
-      <p class="achall">${all.earned} of ${all.total} earned</p>
-      ${CATEGORIES.map(c => { const t = tally(st.earned, c.id);
+      <p class="achall"><b>${pointsOf(earned).toLocaleString('en-GB')}</b> / ${ACHIEVEMENT_POINTS.toLocaleString('en-GB')} points · ${all.earned} / ${all.total} earned</p>
+      ${CATEGORIES.map(c => { const t = tally(earned, c.id);
         return `<details class="achcat${fresh.has(c.id) ? ' glow' : ''}" data-cat="${c.id}"${openCats.has(c.id) ? ' open' : ''}><summary>${gameIcon(c.icon)}<b>${c.name}</b><span class="${t.earned === t.total ? 'all' : ''}">${t.earned} / ${t.total}</span></summary>
           <div class="achlist">${ACHIEVEMENTS.filter(a => a.cat === c.id).map(row).join('')}</div></details>`; }).join('')}
       <button id="back">Back</button>`, true, refresh);
     unseenAch.clear(); // (seen now: they glow while this screen's up, not next time)
     overlay.querySelector('.ach.glow')?.scrollIntoView({ block: 'center' });
     overlay.querySelectorAll<HTMLDetailsElement>('.achcat').forEach(d => d.addEventListener('toggle', () => { const c = d.dataset.cat as CategoryId; if (d.open) openCats.add(c); else openCats.delete(c); }));
-    // Tapping one not yet earned shows (or hides) its progress bar.
-    overlay.querySelectorAll<HTMLElement>('.ach:not(.got)').forEach(el => el.addEventListener('click', () => { el.classList.toggle('open'); sfx.pick(); }));
+    // Tapping one not yet earned shows (or hides) its progress bar, and what it asks for all of: what's left first.
+    overlay.querySelectorAll<HTMLElement>('.ach:not(.got)').forEach(el => el.addEventListener('click', () => {
+      const list = el.querySelector('.achparts'), a = ACHIEVEMENTS.find(a => a.id === el.dataset.ach);
+      if (list && !list.firstChild) list.innerHTML = a!.parts!(p).sort((x, y) => +x.done - +y.done).map(x => `<li${x.done ? ' class="done"' : ''}>${esc(x.name)}</li>`).join('');
+      el.classList.toggle('open'); sfx.pick();
+    }));
     $('achclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => characterScreen(from));
   };
   /** An achievement earned mid-run: "Achievement earned", its name and what it was for in the banner (one after another if several come at once). */
+  let achDue = false; // something's happened since they were last checked
   const achQueue: Achievement[] = []; let achBusy = false;
   const achieved = (a: Achievement) => { unseenAch.add(a.id); achQueue.push(a); if (!achBusy) nextAchieved(); };
   const nextAchieved = () => {
@@ -1795,7 +1800,7 @@ async function start() {
       if (!nb || profile.level < nb.level || !spend(profile, nb.price)) return;
       profile.bags = (profile.bags ?? 0) + 1; saveProfile(profile); sfx.sell();
       // Each bag is an achievement of its own (Steve, 2026-12-18), its banner in place of the bag's.
-      const got = checkAchievements(profile.level, profile.worn, profile.bags);
+      const got = checkAchievements(profile.level, profile);
       if (got.length) { got.forEach(achieved); saveStats(); } else showBanner(nb.name, `+${nb.slots} inventory slots`);
       shopScreen(true);
     });
@@ -2192,7 +2197,8 @@ async function start() {
     box.querySelector('#rsave')!.addEventListener('click', () => { const n = cleanName(input.value); box.remove(); if (n) done(n); });
   };
   onSync(() => {});
-  checkAchievements(profile.level, profile.worn, profile.bags); // (those already reached by what was counted before: earned quietly)
+  for (const c of characters()) noteClass(c.cls, c.level);
+  checkAchievements(profile.level, profile); // (those already reached by what was counted before: earned quietly)
   view.companionOut = profile.petOut ?? null;
   // A world set aside by the error card's Back to Kingsreach is given back once, on the next build (which may have fixed it).
   try {
@@ -2505,7 +2511,8 @@ async function start() {
           acc -= TICK;
           view.impacts(prev, state);
           track(r.events, prev);
-          if (r.events.length) for (const a of checkAchievements(state.level, profile.worn, profile.bags)) achieved(a);
+          if (r.events.length) achDue = true;
+          if (achDue && state.tick % 15 === 0) { achDue = false; for (const a of checkAchievements(state.level, profile)) achieved(a); } // (a long list: gone through four times a second at most)
           // An attack made (an ability, or a swing of auto attack) ends auto-run (Steve 2026-12-18), as stopping to fight does.
           if (controls.autoRun && r.events.some(e => e.type === 'ability' || e.type === 'swing' || (e.type === 'shot' && e.mine))) controls.setAutoRun(false); // (a ranged class's shots too)
           const fx = view.handle(r.events, state);

@@ -2932,21 +2932,22 @@ runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.t
 - **Falling:** you run back from where you stepped out; the bar is kept, the guardian is whole again.
 
 ## Achievements
-Each character earns its own (Character → **Achievements**, under Talents; they replaced the Stats screen). They give
-no points: each category shows how many of its achievements are earned, time played is at the top, and tapping one not
-yet earned shows a bar of how far along it is (an earned one shows the date). An earned one is announced in the banner
-mid-run. Progress comes from the character's lifetime stats (`src/ui/stats.ts`), so kills, bosses, crits,
-items and levels counted before achievements came in count towards them. Defined in `src/ui/achievements.ts`.
+Character → **Achievements**. Each is worth points (10 unless said; harder ones 25, 50 or 100), and an earned one is announced in the banner. Most are the character's own. Those marked **shared** are earned once for every character, from what all of them have found: companions, rare mounts, rare elites and levelling every class.
+Tapping one not yet earned shows how far along it is, and, where it asks for all of something (a continent's zones, a zone's rare elites, a set's pieces), each of them with what's left first. Progress comes from the lifetime stats (`src/ui/stats.ts`) and what the character has, so what was counted before an achievement came in counts towards it. Defined in `src/ui/achievements.ts`.
+The regions are the four continents' zones, the dungeons (Outland's and Northrend's apart) and the raids, all read from the zones there are: a new zone, dungeon or raid gets its explore, quest, boss and rare elite achievements by itself, and a region with nothing in it yet isn't shown. A raid is a zone whose map says `raid`. Old bosses and foes that are in no zone any more aren't asked for.
 
 | Category | Achievements |
 |---|---|
-| Character | Reach level 5, 10, 15, 20, 25 and 30 |
-| Exploration | Discover 10, 50 and 200 places; explore each wild zone (every place of it, kept over visits: "Explore [zone]") and all of them ("Seasoned Explorer") (flying to each zone went, 2026-12-15) |
-| Quests | Hand in 1, 10, 25, 50, 100 and 250 quests; a quest for every zone; 25 quests in each zone ("Friend of the [zone]") |
-| Bosses | Defeat each of the 11 bosses, all of them, 10 and 50 bosses |
-| Slayer | Defeat 100, 1,000, 5,000 and 10,000 enemies; 100 of each family (beasts, vermin, goblins and kobolds, quillbacks, bandits and raiders, undead, monsters, elementals and oozes, sea folk, dragonkin, gnolls, leper gnomes, harvest golems, dinosaurs, rival adventurers); one of every kind of foe |
-| Combat | deal 100,000 and 1,000,000 damage; 100 and 1,000 critical hits; dodge 100 and 1,000 blows; clear 10, 100 and 500 camps; 1, 10 and 50 Honourable Kills |
-| Loot | Pick up 10, 100 and 500 items; 1, 10 and 50 rare (blue) items; wear blue or epic armour in all six armour slots; buy each bag (Linen Pouch, Woollen Satchel, Traveller's Pack, Silk Haversack: one each) |
+| Character | Reach level 10, 20, 30, 40, 50 and 60; learn each riding. Shared: level 60 as each class; level 10, and 60, as every class |
+| Exploration | Discover 10, 50, 200 and 500 places; explore each zone, every zone of each region, and all of them |
+| Quests | Hand in 1, 10, 25, 50, 100, 250, 500, 1,000 and 2,500; the board's three together 10 and 100 times; one for every zone of each region, and of all; 25 in each zone |
+| Bosses | Defeat each zone's boss, every one of each region, and all; 10, 50, 250 and 1,000 bosses; the same one 10 times |
+| Rare Elites (shared) | Defeat 1, 10, 50, 100 and 250 different ones; every one of each zone that has two or more, of each region, and of all |
+| Nether Rifts | Complete 1, 5, 10 and each ten to 110; 10, 50, 100 and 500 of them; 10, 30, 60 and 100 without falling |
+| Slayer | Defeat 100, 1,000, 5,000, 10,000, 50,000 and 100,000 enemies; 100 of each family, and of all of them; 1,000 of each of the twelve big families; one of every kind of foe |
+| Combat | Deal 100,000, a million, a hundred million and a billion damage; 100, 1,000, 10,000 and 40,000 in one hit; defeat 5, 10 and 15 within two seconds, and 250, 1,000 and 5,000 in a row without falling; 100, 1,000 and 25,000 critical hits; dodge 100 and 1,000 blows; interrupt 10 and 100 spells; fill the fury ring 10 and 250 times; clear 10, 100, 500 and 2,500 camps |
+| Loot | Pick up 10, 100, 500 and 2,500 items, 1, 10, 50 and 250 blues, 1, 10 and 100 epics; open 1, 25 and 100 chests; earn 1, 25 and 250 gold from quests and bodies; buy each bag; wear blue or better, epic, or one class set in all six armour slots |
+| Collections | Find each of your class's 13 sets, and all; own 1, 10 and 25 mounts, one of each kind sold, and all sold. Shared: find 1, 5, 15, 30 and all 45 companions; 1, 5 and all 23 rare mounts; the five Qiraji Battle Tanks |
 
 ## Treasure chests
 Every wild zone has 6 set spots where a treasure chest may stand (`chestSpots` in `src/engine/chests.ts`: open ground at the middle of a mob area, so it's guarded, kept off the roads, water, landmarks, the boss's lair, passes and the settlement, at least 45 m apart). At most one chest stands in a zone at a time (`State.chests`, kept with the character).

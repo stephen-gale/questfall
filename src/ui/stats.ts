@@ -34,7 +34,19 @@ export interface Stats {
   explored?: Record<string, number>; // visits to each zone in which every place was found
   bestRift?: number; // the hardest Nether Rift completed
   rares?: Record<string, number>; // rare elites defeated, by name
-  earned: Record<string, number>; // achievements earned: when (ms since 1970); the character's only
+  rifts?: number; // Nether Rifts completed
+  cleanRift?: number; // the hardest completed without falling
+  chests?: number; // treasure chests opened
+  coin?: number; // copper from quests and bodies
+  epics?: number; // epic items picked up
+  boards?: number; // the board's three quests handed in together
+  interrupts?: number; // spells you broke off
+  furies?: number; // the fury ring filled
+  bigHit?: number; // the most damage in one hit
+  atOnce?: number; // the most enemies defeated within AT_ONCE seconds
+  streak?: number; bestStreak?: number; // enemies defeated since you last fell, and the most
+  classes?: Record<string, number>; // the highest level reached as each class (the account's only)
+  earned: Record<string, number>; // achievements earned: when (ms since 1970); the account's: those shared by every character
 }
 
 const KEY = 'laststand-stats';
@@ -69,7 +81,8 @@ export function rollUp(into: Stats, s: Partial<Stats>) {
   into.bestLevel = Math.max(into.bestLevel, s.bestLevel ?? 1);
   into.mostKillsInRun = Math.max(into.mostKillsInRun, s.mostKillsInRun ?? 0);
   into.longestRun = Math.max(into.longestRun, s.longestRun ?? 0);
-  into.bestRift = Math.max(into.bestRift ?? 0, s.bestRift ?? 0);
+  for (const k of ['rifts', 'chests', 'coin', 'epics', 'boards', 'interrupts', 'furies'] as const) if (s[k]) into[k] = (into[k] ?? 0) + s[k]!;
+  for (const k of ['bestRift', 'cleanRift', 'bigHit', 'atOnce', 'bestStreak'] as const) if (s[k]) into[k] = Math.max(into[k] ?? 0, s[k]!);
   for (const [k, v] of Object.entries(s.rares ?? {})) (into.rares ??= {})[k] = (into.rares[k] ?? 0) + v;
   if (s.fastestRun) into.fastestRun = into.fastestRun ? Math.min(into.fastestRun, s.fastestRun) : s.fastestRun;
   for (const m of ['kills', 'questZones', 'zones'] as const) for (const [k, v] of Object.entries(s[m] ?? {})) into[m][k] = (into[m][k] ?? 0) + v;
@@ -104,31 +117,47 @@ export function saveStats() {
   try { localStorage.setItem(KEY, JSON.stringify(stats)); localStorage.setItem(ACCOUNT_KEY, JSON.stringify(account)); dirty = false; markSaved(); } catch { /* storage unavailable */ }
 }
 
+/** How close together (s) kills count as at once. */
+const AT_ONCE = 2;
+let lately: number[] = []; // (the ticks of the last few kills)
+
 /** Record what a tick's events say about the run. */
 export function track(events: GameEvent[], s: State) {
   for (const e of events) {
+    if (e.type === 'kill') lately = [...lately.filter(t => t <= s.tick && s.tick - t < AT_ONCE * 60), s.tick];
     for (const st of both()) switch (e.type) {
       case 'kill': {
         st.enemiesDefeated++;
+        st.streak = (st.streak ?? 0) + 1; st.bestStreak = Math.max(st.bestStreak ?? 0, st.streak);
+        st.atOnce = Math.max(st.atOnce ?? 0, lately.length);
         const who = s.enemies.find(x => x.id === e.id), type = who?.type ?? 'unknown';
         st.kills[type] = (st.kills[type] ?? 0) + 1;
         if (who?.rare) (st.rares ??= {})[who.rare] = (st.rares[who.rare] ?? 0) + 1;
         break;
       }
-      case 'hit': st.damageDealt += e.damage; if (e.crit) st.crits++; break;
+      case 'hit': st.damageDealt += e.damage; if (e.crit) st.crits++; st.bigHit = Math.max(st.bigHit ?? 0, Math.round(e.damage)); break;
       case 'hurt': st.damageTaken += e.damage; break;
       case 'blocked': st.damageTaken += e.damage; break;
       case 'parry': st.parries++; break;
       case 'overpower': st.overpowers++; break;
       case 'charge': st.charges++; break;
       case 'bossDown': st.bossesSlain++; break;
-      case 'riftClear': st.bestRift = Math.max(st.bestRift ?? 0, e.tier); break;
+      case 'riftClear':
+        st.rifts = (st.rifts ?? 0) + 1; st.bestRift = Math.max(st.bestRift ?? 0, e.tier);
+        if (e.clean) st.cleanRift = Math.max(st.cleanRift ?? 0, e.tier);
+        break;
+      case 'die': st.streak = 0; break;
+      case 'chest': st.chests = (st.chests ?? 0) + 1; break;
+      case 'coin': st.coin = (st.coin ?? 0) + e.amount; break;
+      case 'bountiesDone': st.boards = (st.boards ?? 0) + 1; break;
+      case 'interrupted': if (!e.by) continue; st.interrupts = (st.interrupts ?? 0) + 1; break;
+      case 'furyReady': st.furies = (st.furies ?? 0) + 1; break;
       case 'levelUp': st.bestLevel = Math.max(st.bestLevel, e.level); break;
-      case 'pickup': st.itemsFound++; if (e.item.rarity === 'blue') st.blues++; break;
+      case 'pickup': st.itemsFound++; if (e.item.rarity === 'blue') st.blues++; if (e.item.rarity === 'epic') st.epics = (st.epics ?? 0) + 1; break;
       case 'dodge': st.dodges++; break;
       case 'campCleared': st.campsCleared++; break;
       case 'questDone': {
-        st.quests++;
+        st.quests++; if (e.coin) st.coin = (st.coin ?? 0) + e.coin;
         const where = e.where ?? s.givers[e.giver]?.where;
         if (where) st.questZones[where] = (st.questZones[where] ?? 0) + 1;
         break;
@@ -142,10 +171,23 @@ export function track(events: GameEvent[], s: State) {
   }
 }
 
+/** What the achievements are read from, for the character in play. */
+export type Has = Pick<Progress, 'worn' | 'bags' | 'rides' | 'swiftRides' | 'looks' | 'pets' | 'mounts'> & { cls?: string };
+export const progress = (level: number, p: Has): Progress => ({ stats, account, level, worn: p.worn, bags: p.bags, rides: p.rides, swiftRides: p.swiftRides, looks: p.looks, pets: p.pets, mounts: p.mounts });
+/** Every achievement the character in play has: its own, and those every character shares. */
+export const allEarned = (): Record<string, number> => ({ ...account.earned, ...stats.earned });
+
+/** The highest level reached as a class, by any character. */
+export function noteClass(cls: string, level: number) {
+  if ((account.classes?.[cls] ?? 0) >= level) return;
+  (account.classes ??= {})[cls] = level; dirty = true;
+}
+
 /** Mark the achievements whose goals are now reached as earned (now), and say which. */
-export function checkAchievements(level: number, worn: Progress['worn'], bags = 0): Achievement[] {
-  const fresh = newlyEarned({ stats, level, worn, bags }), now = Date.now();
-  for (const a of fresh) stats.earned[a.id] = now;
+export function checkAchievements(level: number, p: Has): Achievement[] {
+  if (p.cls) noteClass(p.cls, level);
+  const fresh = newlyEarned(progress(level, p)), now = Date.now();
+  for (const a of fresh) (a.shared ? account : stats).earned[a.id] = now;
   if (fresh.length) dirty = true;
   return fresh;
 }

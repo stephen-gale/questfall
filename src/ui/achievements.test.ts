@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { ACHIEVEMENTS, BOSS_TYPES, CATEGORIES, FAMILIES, FOES, newlyEarned, progressOf, tally, type Progress } from './achievements';
-import { emptyStats, track, getStats, checkAchievements } from './stats';
+import { ACHIEVEMENTS, BOSS_TYPES, CATEGORIES, FAMILIES, FOES, REGIONS, newlyEarned, progressOf, tally, type Progress } from './achievements';
+import { emptyStats, track, getAccountStats, getStats, checkAchievements } from './stats';
 import { ENEMY_NAMES, type EnemyType } from '../engine/tuning';
 import { ZONES } from '../engine/world';
+import { GUARDIANS, GUARDIAN_IDS } from '../engine/guardians';
+import { ZONE_RARES } from '../engine/rares';
+import { ARMOUR_SLOTS, CLASSES, SETS, epicItem, type Item } from '../engine/loot';
+import { COMPANION_IDS } from '../engine/companions';
+import { MOUNT_IDS } from '../engine/mounts';
 import type { GameEvent, State } from '../engine/types';
 
 const at = (over: Partial<Progress['stats']> = {}, level = 1): Progress => ({ stats: { ...emptyStats(), ...over }, level, worn: {} });
@@ -20,9 +25,9 @@ describe('achievements', () => {
   });
   it('a fresh character has none', () => expect(newlyEarned(at())).toEqual([]));
   it('read progress from what the stats already counted (and cap it at the goal)', () => {
-    const p = at({ enemiesDefeated: 150, kills: { wolf: 60, fox: 50, chieftain: 1 }, bossesSlain: 1 }, 24);
+    const p = at({ enemiesDefeated: 150, kills: { wolf: 60, fox: 50, hogger: 1 }, bossesSlain: 1 }, 24);
     const ids = newlyEarned(p).map(a => a.id);
-    expect(ids).toEqual(expect.arrayContaining(['kills100', 'family-beasts', 'boss-chieftain', 'level10', 'level20']));
+    expect(ids).toEqual(expect.arrayContaining(['kills100', 'family-beasts', 'boss-hogger', 'level10', 'level20']));
     expect(ids).not.toContain('kills1000');
     expect(ids).not.toContain('level30');
     const k = ACHIEVEMENTS.find(a => a.id === 'kills1000')!;
@@ -54,9 +59,31 @@ describe('achievements', () => {
     track(ev, s);
     const st = getStats();
     expect([st.zones.cave, st.quests, st.questZones.cave, st.blues, st.discovered]).toEqual([1, 1, 1, 1, 1]);
-    const got = checkAchievements(1, {}).map(a => a.id);
+    const got = checkAchievements(1, { worn: {} }).map(a => a.id);
     expect(got).toEqual(expect.arrayContaining(['quests1', 'blues1']));
     expect(st.earned.quests1).toBeGreaterThan(0);
-    expect(checkAchievements(1, {})).toEqual([]);
+    expect(checkAchievements(1, { worn: {} })).toEqual([]);
+  });
+  it('have every zone, dungeon and raid in one region, and ask only for bosses that are in one', () => {
+    for (const z of ZONES) expect(REGIONS.filter(r => r.zones.includes(z)).length, z).toBe(1);
+    const asked = ACHIEVEMENTS.find(a => a.id === 'bosses-all')!;
+    expect(asked.goal).toBe(GUARDIAN_IDS.length);
+    for (const g of GUARDIAN_IDS) expect(ZONES as string[], g).toContain(GUARDIANS[g].zone);
+  });
+  it('can each be earned: a character with everything has them all', () => {
+    const much = 1e10, all = (ks: readonly string[]) => Object.fromEntries(ks.map(k => [k, much]));
+    const stats = { ...emptyStats(), ...Object.fromEntries(['enemiesDefeated', 'bossesSlain', 'crits', 'damageDealt', 'itemsFound', 'dodges', 'campsCleared', 'quests', 'blues', 'discovered', 'bestRift', 'rifts', 'cleanRift', 'chests', 'coin', 'epics', 'boards', 'interrupts', 'furies', 'bigHit', 'atOnce', 'bestStreak'].map(k => [k, much])),
+      kills: all(Object.keys(ENEMY_NAMES)), questZones: all(ZONES), explored: all(ZONES), rares: all(Object.values(ZONE_RARES).flat().map(r => r.name)), classes: all(CLASSES) };
+    const worn = Object.fromEntries(ARMOUR_SLOTS.map((sl, i) => [sl, epicItem('knight', sl as Item['kind'], i, 3)]));
+    const p: Progress = { stats, account: stats, level: 60, worn, bags: 99, rides: true, swiftRides: true, pets: [...COMPANION_IDS], mounts: [...MOUNT_IDS], looks: SETS.flatMap((_, t) => ARMOUR_SLOTS.map(sl => `${sl}:t${t}`)) };
+    const got = new Set(newlyEarned(p));
+    expect(ACHIEVEMENTS.filter(a => !got.has(a)).map(a => a.id)).toEqual([]);
+    for (const a of ACHIEVEMENTS) if (a.parts) expect([a.id, a.parts(p).length, new Set(a.parts(p).map(x => x.name)).size]).toEqual([a.id, a.goal, a.goal]);
+  });
+  it('share finds between characters: kept once, in the account\'s', () => {
+    const got = checkAchievements(12, { cls: 'mage', worn: {}, pets: ['murky'] }).map(a => a.id);
+    expect(got).toEqual(expect.arrayContaining(['pets1', 'level10']));
+    expect(getAccountStats().earned.pets1).toBeGreaterThan(0); expect(getStats().earned.pets1).toBeUndefined();
+    expect(getStats().earned.level10).toBeGreaterThan(0); expect(getAccountStats().classes).toEqual({ mage: 12 });
   });
 });

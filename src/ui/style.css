@@ -1080,6 +1080,16 @@ body.menu #guide { display: none; }
 #overlay button.ach.got > i { color: var(--muted); }
 .achbar { grid-column: 1 / -1; display: none; align-items: center; gap: 8px; margin-top: 6px; }
 button.ach.open .achbar { display: flex; }
+#overlay button.ach > i { display: grid; justify-items: end; gap: 1px; }
+#overlay button.ach > i em { font: 700 14px var(--title); font-style: normal; color: var(--dim); }
+#overlay button.ach.got > i em { color: var(--gold); }
+#overlay .achall b { color: var(--gold); }
+/* What one asks for all of, in two columns: what's left, then what's done. */
+.achparts { grid-column: 1 / -1; display: none; grid-template-columns: 1fr 1fr; gap: 3px 10px; margin: 6px 0 2px; padding: 0; list-style: none; }
+button.ach.open .achparts { display: grid; }
+.achparts li { font: 500 12px var(--body); color: var(--muted); overflow-wrap: anywhere; }
+.achparts li.done { color: #7fbf6a; }
+.achparts li.done::before { content: '✓ '; }
 .achbar > div { flex: 1; height: 10px; border-radius: 2px; background: #0a090b; border: 1px solid var(--bronze, #7a5c34); overflow: hidden; }
 .achbar > div i { display: block; height: 100%; background: linear-gradient(#e3c07a, #9a7630); }
 .achbar > span { font: 600 12px var(--body); color: var(--text); white-space: nowrap; }

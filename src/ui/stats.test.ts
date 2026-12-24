@@ -16,6 +16,14 @@ describe('account stats', () => {
     const a = rollUp(rollUp(emptyStats(), { bestRift: 4, rares: { Fenras: 1 } }), { bestRift: 9, rares: { Fenras: 2 } });
     expect([a.bestRift, a.rares]).toEqual([9, { Fenras: 3 }]);
   });
+  it('count what the achievements ask for', () => {
+    const s = (tick: number) => ({ tick, enemies: [], givers: [] }) as unknown as State, st = getStats(), pos = { x: 0, z: 0 }, kill = { type: 'kill', id: 1, pos } as const;
+    const was = st.streak ?? 0;
+    track([kill, kill], s(1000)); track([kill], s(1060)); track([kill], s(1300));
+    expect([st.atOnce, st.streak]).toEqual([3, was + 4]);
+    track([{ type: 'die', pos }, { type: 'riftClear', pos, tier: 20 }, { type: 'riftClear', pos, tier: 12, clean: true }, { type: 'coin', amount: 40, pos }, { type: 'hit', id: 1, damage: 99.6, pos, heavy: false, hitstop: 0, kind: 'strike', crit: false }] as GameEvent[], s(1400));
+    expect([st.streak, st.bestStreak, st.bestRift, st.cleanRift, st.coin, st.bigHit]).toEqual([0, was + 4, 20, 12, 40, 100]);
+  });
   it('add up the points of what is earned', () => {
     const [a, b] = ACHIEVEMENTS;
     expect(pointsOf({ [a.id]: 1, [b.id]: 2, gone: 3 })).toBe(worth(a) + worth(b));
