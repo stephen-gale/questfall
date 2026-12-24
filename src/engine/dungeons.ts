@@ -12,6 +12,7 @@ import { DG_MODEL } from './dungeonModels';
 import { NORTH_DRESS } from './dungeonsNorthrend';
 import { OUT_DRESS } from './dungeonsOutland';
 import { RAID_DRESS } from './dungeonsRaids';
+import { guardianIn } from './guardians';
 import { LAIRS, type Lair } from './lairs';
 import type { ZoneId } from './maps';
 import type { Vec } from './types';
@@ -328,6 +329,18 @@ const AROUND = [-1, 0, 1].flatMap(i => [-1, 0, 1].map(j => [i, j]));
 const pick = <T,>(r: number, list: T[]) => list[Math.min(list.length - 1, Math.floor(r * list.length))];
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 
+/** Where a boss has a floor of his own laid (`LAIRS`): nothing grows there and the ground lies level. */
+const floorsOf = new WeakMap<Zone, Vec[]>();
+export function bossFloors(z: Zone): Vec[] {
+  let f = floorsOf.get(z);
+  if (!f) {
+    const last = guardianIn(z.kind);
+    f = [...z.camps.filter(c => c.boss && LAIRS[c.enemies[0]]?.floor), ...(last && LAIRS[last]?.floor ? Object.values(z.lairs) : [])];
+    floorsOf.set(z, f);
+  }
+  return f;
+}
+
 /** A dungeon's rooms by cell, worked out once: whose room each open cell is (the nearest place's). */
 interface Plan { at: (cx: number, cz: number) => { room: Room; i: number; j: number }; spots: (x: number, z: number, lair?: number) => boolean; rooms: { at: Vec; lair: Lair }[] }
 const plans = new WeakMap<Zone, Plan>();
@@ -340,7 +353,9 @@ function planOf(z: Zone, dg: Cave, D: Dress): Plan {
   const plan: Plan = {
     at: (cx, cz) => { let b = places[0], bd = Infinity; for (const p of places) { const d = Math.hypot(p.cx - cx, p.cz - cz); if (d < bd) { bd = d; b = p; } } return b ? { room: b.room, i: cx - b.cx, j: cz - b.cz } : { room: D.plain, i: cx, j: cz }; },
     /** The bosses' own rooms. */
-    rooms: z.camps.flatMap(c => { const lair = c.boss ? LAIRS[c.enemies[0]] : undefined; return lair ? [{ at: c, lair }] : []; }),
+    rooms: [...z.camps.flatMap(c => c.boss ? [{ at: c as Vec, boss: c.enemies[0] }] : []), ...Object.values(z.lairs).map(at => ({ at, boss: guardianIn(z.kind)! }))].flatMap(({ at, boss }, i, all) => {
+      const lair = LAIRS[boss]; return lair && all.findIndex(o => o.boss === boss) === i ? [{ at, lair }] : [];
+    }),
     /** Whether something standing there would be in anybody's way. */
     spots: (x, zz, lair = CLEAR.lair) => {
       if (lairs.some(l => Math.hypot(l.x - x, l.z - zz) < lair)) return true;

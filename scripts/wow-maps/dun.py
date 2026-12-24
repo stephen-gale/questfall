@@ -23,7 +23,7 @@ def loadd():
         elif t[0]=='c':D_['cor'].append((float(t[1]),[mv(p) for p in t[2].split()]))
         elif t[0] in'lw':D_['lava' if t[0]=='l' else 'water'].append(mv(t[1]))
         else:
-            p=t[2].split('|');D_['rooms'].append(dict(sh=t[0],at=mv(t[1]),mob=SUB.get(p[0],p[0]),name=p[1],mark=p[2] if len(p)>2 else '-'))
+            p=t[2].split('|');D_['rooms'].append(dict(sh=t[0],at=mv(t[1]),mob=SUB.get(p[0],p[0]),name=p[1],mark=p[2] if len(p)>2 else '-',behind=p[3] if len(p)>3 else None)) # (`behind`: the raid boss its set piece stands behind)
     return out
 MR=defaultdict(lambda:5,MR) # (a set piece not built yet)
 DUN=loadd()
@@ -84,6 +84,7 @@ def builddun(k):
             if not f.any():print(k,'no room for mark',mk,r['name']);r=dict(r,mark='-')
             else:
                 sc=np.where(f,np.minimum(dl,R+1.5)*3+np.minimum(dw,R+1)*1.5-np.hypot(xx+.5-cx,yy+.5-cy)*.15,-99);i2=np.unravel_index(np.argmax(sc),sc.shape);cx,cy=i2[1]+.5,i2[0]+.5
+        if r.get('behind'):bx,by=next(b[1:3] for b in d['bosses'] if b[0]==r['behind']);cx,cy=X(bx),Y(by)-5.5
         M.append((r['name'],r['mark'],cx,cy))
     keep=np.zeros((H,W),bool)
     for n,mk,x,y in M:

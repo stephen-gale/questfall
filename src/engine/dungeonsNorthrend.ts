@@ -218,8 +218,10 @@ export const NORTH_DRESS: Partial<Record<ZoneId, Dress>> = {
     plain: { second: 'strip', walls: 'abac', by: [['stele', 0.06], ['coil', 0.04]] },
     rooms: [
       [['The Iron Concourse', 'The Broken Towers', 'The Formation Ground'], { second: 'edge', walls: 'aba', by: [['scrapheap', 0.12], ['rubble', 0.1]] }],
-      [['The Colossal Forges', "Razorscail's Aerie"], { set: [['anvil', 5, 5, 2, 2]], second: 'spots', walls: 'bba', by: [['tools', 0.16], ['gears', 0.1]] }],
-      [['The Scrapyards', 'The Corridors of Ingenuities', 'The Spark of Imaginations'], { set: [['bench', 5, 5, 2, 2]], second: 'spots', walls: 'bab', by: [['scrapheap', 0.2], ['gears', 0.14]] }],
+      [['The Colossal Forges'], { kin: 'forge', walls: 'dede', set: [['anvil', 6, 6, 2, 2]], by: [['basin', 0.2], ['tools', 0.1]] }],
+      [["Razorscail's Aerie"], { set: [['anvil', 5, 5, 2, 2]], second: 'spots', walls: 'bba', by: [['tools', 0.16], ['gears', 0.1]] }],
+      [['The Scrapyards'], { kin: 'scrap', set: [['bench', 5, 5, 2, 2]], second: 'spots', walls: 'bab', by: [['scrapheap', 0.24], ['gears', 0.14]] }],
+      [['The Corridors of Ingenuities', 'The Spark of Imaginations'], { set: [['bench', 5, 5, 2, 2]], second: 'spots', walls: 'bab', by: [['scrapheap', 0.2], ['gears', 0.14]] }],
       [['The Antechambers', "The Titans' Stair", 'The Observation Rings', 'The Iron Gallery', 'The Archivem', 'The Planetarium Walk', 'The Hall of Memory'], { second: 'strip', walls: 'aca', by: [['stele', 0.14], ['coil', 0.06]] }],
       [['The Assembly of Irons', 'The Clash of Thunders'], { set: [['coil', 7, 7, 3, 3]], second: 'edge', walls: 'cac', by: [['stele', 0.1]] }],
       [["The Keepers' Hall", "Auriya's Walk", 'The Conservatory of Lives'], { set: [['bloom', 4, 4, 1, 1, 'any']], second: 'spots', walls: 'aac', by: [['fern', 0.3], ['bloom', 0.14]] }],

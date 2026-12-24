@@ -1,4 +1,4 @@
-// Each raid boss's own room, as the pictures of it show (Steve, 2026-12-24: "Do a census against the real boss how their room
+// Each raid boss's own room, and each dungeon's last boss's, as the pictures of it show (Steve, 2026-12-24: "Do a census against the real boss how their room
 // should look"; the census, with what each picture shows: docs/boss-rooms.md): the floor he stands on (scripts/blender/dg_lairs.py)
 // and what stands round it. A boss with no row, or nothing in it, fights on his hall's plain floor, as he does in WoW.
 import type { EnemyType } from './tuning';
@@ -99,8 +99,8 @@ export const LAIRS: Partial<Record<EnemyType, Lair>> = {
   icewatcher: { floor: 'lair_ice', stand: [['frost', 4, 13, 'any', 45]] },
   halion: { floor: 'lair_halion', stand: [['redtree', 4, 15, 'any', 45]] },
   leviathan: { floor: 'lair_courtyard' },
-  ignis: { floor: 'lair_ignis' },
-  xt: { floor: 'lair_scrapyard', stand: [['scrapheap', 4, 14, 'any', 45], ['gears', 4, 14.5, 'any', 62]] },
+  ignis: { floor: 'lair_ignis', stand: [['basin', 4, 14, 'any', 45]] },
+  xt: { stand: [['scrapheap', 4, 14, 'any', 45], ['gears', 4, 14.5, 'any', 62]] },
   algalon: { floor: 'lair_algalon' },
   freya: { floor: 'lair_freya', stand: [['fern', 7, 12.5, 'any', 10], ['bloom', 6, 11.5, 'any', 35]] },
   thorim: { floor: 'lair_thorim', stand: [['coil', 8, 13, 'in', 22]] },
@@ -123,4 +123,27 @@ export const LAIRS: Partial<Record<EnemyType, Lair>> = {
   svalna: { floor: 'lair_frostwing', stand: [['torch', 6, 12, 'in', 30]] },
   sindragosa: { floor: 'lair_frostwing', stand: [['torch', 6, 12, 'in', 30]] },
   lichking: { floor: 'lair_throne' },
+  // ---- the dungeons' last bosses: those whose room a picture or WoW's map of it shows ----
+  arugal: { floor: 'lair_arugal' },
+  thermaplugg: { floor: 'lair_thermaplugg' },
+  doane: { floor: 'lair_doan' },
+  herod: { floor: 'lair_herod' },
+  archaedus: { floor: 'lair_archaedas' },
+  theradris: { floor: 'lair_theradras' },
+  gordokk: { floor: 'lair_gordok' },
+  alzzin: { floor: 'lair_alzzin' },
+  gandling: { floor: 'lair_gandling' },
+  balnazzar: { floor: 'lair_balnazzar' },
+  kelidan: { floor: 'lair_kelidan' },
+  shaffar: { floor: 'lair_shaffar' },
+  ikiss: { floor: 'lair_ikiss' },
+  murmur: { floor: 'lair_murmur' },
+  warpsplinter: { floor: 'lair_warpsplinter' },
+  kaelthas: { floor: 'lair_kaelthas' },
+  keristrasza: { floor: 'lair_keristrasza' },
+  eregos: { floor: 'lair_eregos' },
+  cyanigosa: { floor: 'lair_cyanigosa' },
+  loken: { floor: 'lair_loken' },
+  devourer: { floor: 'lair_devourer' },
+  marwyn: { floor: 'lair_marwyn' },
 };

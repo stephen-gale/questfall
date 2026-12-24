@@ -1,4 +1,4 @@
-# Raid bosses' rooms: the census
+# Bosses' rooms: the census (raids, and the dungeons' last bosses)
 
 Steve, 2026-12-24: "Ensure you're not just making up your own props and environments. Do a census against the real boss how
 their room should look". Every open raid's boss, the picture of his real room, what it shows, and what ours has. The floors are
@@ -85,9 +85,9 @@ A boss with no row of his own in `LAIRS` fights on his hall's plain floor: most 
 | Eye of Eternity | Malygos | map: WorldMap-TheEyeOfEternity.jpg | a round platform of rings and spokes | the same |
 | Vault of Archavon | all four | seen: Vault of Archavon.png, Archavon the Stone Watcher.jpg | swirls carved in a stone floor | the same, each in his element's colour (the tint is ours) |
 | Ulduar | Flame Leviathan | map: WorldMap-Ulduar1.jpg | a round courtyard of stone and snow | the same |
-| | Ignis | seen: Ignis the Furnace Master.jpg | an orange forge hall, bronze, channels of molten metal | the channels and bronze; the two water pools are from the fight |
+| | Ignis | seen: Colossal Forge.jpg, Ignis the Furnace Master.jpg | a hall of brown fluted columns and bronze, red-brown boards, a giant's hearth with windows of fire over it, burning basins | the same, wall to wall, the furnace behind him; the two water pools are the fight's (his iron men are cooled in water) |
 | | Razorscale | seen: Razorscale.jpg | an open aerie | plain stone |
-| | XT-002 | seen: XT-002 Deconstructor.jpg | dark stone, beams of blue light, scrap | the same |
+| | XT-002 | seen: XT-002 Deconstructor.jpg | dark plated floor, beams of blue light, scrap | dark iron plates wall to wall, scrap |
 | | Assembly of Iron, Kologarn, Auriaya | seen: Assembly of Iron.jpg, Kologarn.jpg, Auriaya old.jpg | a patterned hall; a bridge's end; a walkway | the hall's floor |
 | | Algalon | seen: Algalon the Observer.jpg | a round planetarium of stars | the same |
 | | Freya | seen: Freya.jpg | plants and water | the same |
@@ -108,3 +108,44 @@ A boss with no row of his own in `LAIRS` fights on his hall's plain floor: most 
 | | Lana'thel | seen: Blood-Queen Lana'thel (tactics).jpg | red windows over a round dais | the same |
 | | Svalna, Sindragosa | seen: Frostwing Halls.jpg, Sindragosa (tactics).jpg | frosted steel, ribs of ice, a round inlay | the same |
 | | The Lich King | seen: Frozen Throne WoW.jpg, Icecrown Citadel - Frozen Throne Platform.jpg | a round of dark ice ringed with iron blades, the throne up its steps | the same |
+
+## The dungeons' last bosses
+
+Ours matches what the picture shows in each row.
+
+| Dungeon | Boss | Picture | The real room |
+|---|---|---|---|
+| Shadowfang Keep | Arugal | seen: Archmage Arugal.jpg; map | a round tower top of grey-blue flags |
+| Gnomeregan | Thermaplugg | seen: Mekgineer Thermaplugg.jpg; map | a round machine floor, blue and bronze |
+| Scarlet Monastery | Doan | seen: Arcanist Doan.jpg, Room of Hidden Secrets.jpg | a round red and gold rug |
+|  | Herod | seen: Hall of Champions.jpg | a round floor of brown stone |
+|  | Whitemane | seen: Gallery of Treasures.jpg | a hall with a red runner: the hall's own |
+| Uldaman | Archaedas | seen: Archaedas.png; map | a round chamber lit green |
+| Maraudon | Theradras | seen: Theradras and Zaetar's Grave.jpg | a green, flowering grave mound |
+| Dire Maul | Gordok | seen: Gordok's Seat.jpg | broken pale flags, grass between |
+|  | Tortheldrin | seen: Tortheldrin.jpg | a plain library floor: the hall's own |
+|  | Alzzin | map: WorldMap-DireMaul6 | a round garden court |
+| Scholomance | Gandling | seen: Darkmaster Gandling 5.0.jpg | dark boards, a blue rug |
+| Stratholme | Balnazzar | seen: Balnazzar.jpg | a round orange-brown floor |
+| Blood Furnace | Keli'dan | seen: Blood Furnace - Keli'dan and Magtheridon.jpg | green cracked stone round a pink five-pointed star |
+| Mana-Tombs | Shaffar | seen: Mana Tomb.jpg | broken dark blue flags |
+| Sethekk Halls | Ikiss | seen: Sethekk Halls.jpg; map | a violet tiled floor |
+| Shadow Labyrinth | Murmur | seen: Murmur.jpg | teal rings and sigils |
+| Botanica | Warp Splinter | seen: Warp Splinter.jpg | a bed of yellow-green grass |
+| Magisters' Terrace | Kael'thas | maps | a round red and gold floor |
+| Utgarde Keep | Ingvar | seen: Ingvar the Plunderer1.jpg | plain boards: the hall's own |
+| Utgarde Pinnacle | Ymiron | seen: King Ymiron.jpg | a hall with a runner: the hall's own |
+| Nexus | Keristrasza | seen: Keristrasza (tactics).jpg | a frozen pool |
+| Oculus | Eregos | seen: Oculus in-game.jpg; maps | a round blue platform, rings of light |
+| Violet Hold | Cyanigosa | seen: VioletHold8.jpg | the Kirin Tor's eye in the floor |
+| Halls of Lightning | Loken | seen: Loken.jpg; map | a round tan and brown floor |
+| Forge of Souls | Devourer | seen: Devourer of Souls.jpg | a dark round floor of spokes |
+| Halls of Reflection | Marwyn | seen: HallsofReflection Scene.jpg | a dark round floor, hooked runes |
+
+Plain ground, as pictured, so nothing is laid: the Stockade, Ragefire Chasm, Wailing Caverns, Blackfathom Deeps, Razorfen Kraul,
+Zul'Farrak, Upper Blackrock Spire, Stratholme's dead side, the Steamvault, Auchenai Crypts, Old Hillsbrad, the Black Morass, the
+Culling of Stratholme, the Trial of the Champion, the Pit of Saron.
+
+No picture of the last boss's room found, so nothing is made up for it: the Deadmines (only the ship's deck), Razorfen Downs, the
+Scarlet graveyard, the Sunken Temple, Blackrock Depths, Lower Blackrock Spire, Hellfire Ramparts, the Shattered Halls, the Slave
+Pens, the Underbog, the Mechanar, the Arcatraz, Azjol-Nerub, Ahn'kahet, Drak'Tharon, Gundrak, the Halls of Stone.

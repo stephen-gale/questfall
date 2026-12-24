@@ -230,9 +230,8 @@ ULA, ULB, ULC, ULG = F('#6c7c90', 0.15), F('#5c6c80', 0.15), F('#3c485c', 0.15),
 @model
 def ulr_lair_courtyard(k): plate(k, [(2.6, ULC), (3.4, F('#8c98a4', 0.12)), (8.6, (ULA, ULB)), (9.4, F('#8c98a4', 0.12)), (11.8, (F('#7a7c80', 0.2), F('#6c6e74', 0.2)))], 28); [blob(k, r, F('#c4d0e0', 0.12), 0.04, x, y, 0.4, 14) for x, y, r in ((-8.4, 5.0, 2.6), (8.8, 3.4, 2.0), (6.0, -8.2, 2.3), (-7.2, -7.0, 1.7), (1.0, 9.6, 1.8))]
 @model
-def ulr_lair_ignis(k): slabs(k, 8, 20, 2, lambda i, j, w, h: (F('#5a4c44', 0.15), F('#4c4039', 0.15))[(i + j) % 2]); [(k.box((0.7, 20, 0.04), (s * 4.5, 0, 0.02), paint=LAVA2), [k.box((0.24, 20, 0.1), (s * (4.5 + q * 0.5), 0, 0), paint=BRONZE) for q in (-1, 1)], pool(k, 3.6, G('#3a90c0', 0.2), BRONZE, s * 9.2)) for s in (-1, 1)]; frame(k, 5, 5, 0.25, BRONZE)
-@model
-def ulr_lair_scrapyard(k): slabs(k, 20, 20, 2, lambda i, j, w, h: (F('#4a4c54', 0.25), F('#3e4048', 0.25), F('#5a4a40', 0.25))[(i * 3 + j * 5) % 7 % 3]); frame(k, 20, 20, 0.35, STEEL); [k.box((0.3, 7, 0.04), (s * 6, 0, 0.03), paint=UBLUE) for s in (-1, 1)]
+def ulr_lair_ignis(k):   # the two pools his iron men are cooled in; the floor is the forge's own
+    for s in (-1, 1): plate(k, [(3.0, G('#2c6c88', 0.12)), (3.5, P('#5a4032', top='#94704e', dark=0.9))], 24, 0.03, s * 8.6); ring(k, 3.5, 0.06, 0.24, BRONZE, s * 8.6, 0, 28)
 @model
 def ulr_lair_algalon(k): plate(k, [(3.0, F('#1c2450', 0.1)), (3.6, F('#a07a38', 0.1)), (9.0, (F('#141a3c', 0.1), F('#181f46', 0.1))), (9.8, F('#a07a38', 0.1)), (11.8, F('#28305c', 0.12))], 32); [ring(k, r, 0.05, 0.14, ULG, n=40) for r in (3.3, 9.4, 11.8)]; star(k, 2.9, 0.05, 0.08, UBLUE, 7); [k.ball(0.09, (math.cos(a) * r, math.sin(a) * r, 0.05), paint=G('#d0e8ff', 0.9), sub=1) for a, r in ((k.u(0, 6.28), k.u(4.0, 8.8)) for _ in range(34))]; [k.tube([(math.cos(a) * 4.6, math.sin(a) * 4.6, 0.05), (math.cos(a + 0.3) * 6.4, math.sin(a + 0.3) * 6.4, 0.05), (math.cos(a + 0.1) * 8.4, math.sin(a + 0.1) * 8.4, 0.05)], 0.05, UBLUE, n=3) for a in (0.4, 1.7, 2.9, 4.2, 5.4)]
 @model
@@ -247,3 +246,57 @@ def ulr_lair_mimiron(k): plate(k, [(2.6, G('#3a90d0', 0.3)), (3.4, F('#a07a38', 
 def ulr_lair_saronite(k): blob(k, 11.4, F('#26302c', 0.35), jag=0.25, edge=F('#34403c', 0.3)); veins(k, 14, 10.4, G('#3c8a58', 0.3), 0.12)
 @model
 def ulr_lair_yogg(k): blob(k, 11.8, F('#1f2a26', 0.35), 0.01, jag=0.12); plate(k, [(3.4, F('#0c1210', 0.2)), (4.2, F('#3c5040', 0.2))], 24, 0.03); cracks(k, 12, 4.2, 11.0, G('#58d060', 0.4), 0.2); ring(k, 4.2, 0.06, 0.24, P('#2c3a34', top='#56685c', dark=0.8), n=28)
+# ==== the dungeons' last bosses ====
+def seal(k, p, r=3.4):   # the Kirin Tor's eye, cut in the Violet Hold's floor
+    for s in (-1, 1): k.tube([(-r, 0, 0.05), (-r * 0.5, s * r * 0.36, 0.05), (0, s * r * 0.46, 0.05), (r * 0.5, s * r * 0.36, 0.05), (r, 0, 0.05)], [0.1, 0.24, 0.28, 0.24, 0.1], p, n=4, flat=(1, 0.25))
+    ring(k, r * 0.26, 0.05, 0.2, p, n=16); [k.tube([(x * 0.7, -r * 0.5, 0.05), (x * 0.45, -r * 0.95, 0.05), (0, -r * 1.35, 0.05)], [0.24, 0.2, 0.08], p, n=4, flat=(1, 0.25)) for x in (-r, 0.01, r)]
+@model
+def sfk_lair_arugal(k): slabs(k, 18, 18, 1, lambda i, j, w, h: (F('#5c6474', 0.2), F('#525a6a', 0.2), F('#666e7c', 0.2))[(i + (j // 6) * 2) % 3] if math.hypot(i - w / 2 + 0.5, j - h / 2 + 0.5) < 9.2 else None); ring(k, 9.4, 0.05, 0.3, P('#3c4250', top='#707a8c', dark=0.8), n=32)
+@model
+def gno_lair_thermaplugg(k): plate(k, [(2.8, F('#28407c', 0.15)), (3.8, F('#a0622a', 0.12)), (9.6, (F('#38426c', 0.15), F('#303a60', 0.15))), (11.4, F('#94582a', 0.15))], 24); rays(k, 6, 3.6, 9.6, 0.4, BRONZE, tip=1); [ring(k, r, 0.05, 0.2, BRONZE, n=34) for r in (2.8, 9.7, 11.5)]; [plate(k, [(1.3, F('#1c2440', 0.15)), (1.6, F('#a0622a', 0.12))], 14, 0.035, x, y) for x, y, d in around(6, 6.7, 0.52)]
+@model
+def sml_lair_doan(k): plate(k, [(3.4, F('#5a1418', 0.1)), (4.0, F('#a07a38', 0.1)), (4.8, F('#741c20', 0.1))], 30, 0.04)
+@model
+def sma_lair_herod(k): plate(k, [(3.0, F('#7a6448', 0.25)), (9.0, (F('#6a5a48', 0.25), F('#5e5040', 0.25))), (11.6, (F('#54483c', 0.25), F('#4c4136', 0.25)))], 24); [ring(k, r, 0.05, 0.2, P('#4c4034', top='#84705a', dark=0.8), n=34) for r in (9.0, 11.6)]
+@model
+def uld_lair_archaedas(k): plate(k, [(8.6, (F('#4c8a4c', 0.2), F('#437c44', 0.2))), (9.6, F('#26342a', 0.2)), (11.6, (F('#4a4438', 0.2), F('#403a30', 0.2)))], 24); ring(k, 8.7, 0.05, 0.2, G('#7aff80', 0.4), n=34); ring(k, 11.6, 0.05, 0.24, P('#4c4034', top='#8a7650', dark=0.8), n=34)
+@model
+def mar_lair_theradras(k): blob(k, 11.6, F('#5a8c24', 0.45), jag=0.25, edge=F('#4a6c28', 0.4)); [k.ball(0.13, (math.cos(a) * r, math.sin(a) * r, 0.12), paint=G(c, 0.3), sub=1) for i in range(26) for a, r, c in ((k.u(0, 6.28), k.u(3, 10.6), ('#ff7038', '#ffc040', '#f05858')[i % 3]),)]
+@model
+def dmn_lair_gordok(k): plate(k, [(10.8, F('#3c3e34', 0.3))], 26, 0.01); crazed(k, 10.8, (F('#74725e', 0.25), F('#66655a', 0.25), F('#7e7c68', 0.25)), 0.08, step=2.2); [blob(k, r, F('#66743a', 0.4), 0.06, x, y, 0.4, 12) for x, y, r in ((-6.5, 4.0, 2.0), (6.8, -3.0, 2.3), (2.0, 8.0, 1.5), (-3.5, -7.0, 1.7))]
+@model
+def dme_lair_alzzin(k): blob(k, 11.6, F('#4c6a30', 0.4), 0.01, jag=0.15); plate(k, [(7.0, F('#5a7434', 0.4)), (7.8, F('#84826e', 0.2)), (10.6, (F('#6e6e60', 0.25), F('#626256', 0.25)))], 28)
+@model
+def sch_lair_gandling(k): k.rug(9, 9, P('#3a1c58', dark=0.9, blotch=0.12), P('#b88a38', dark=0.9), z=0.03); star(k, 3.0, 0.07, 0.1, P('#8a6428', top='#c89a48', dark=0.8), 4)
+@model
+def stl_lair_balnazzar(k): plate(k, [(3.4, F('#5e3a30', 0.2)), (4.0, F('#8a5038', 0.15)), (10.4, (F('#7a4c3c', 0.2), F('#6c4234', 0.2)))], 24); [ring(k, r, 0.05, 0.16, P('#5a3024', top='#a8684a', dark=0.8), n=32) for r in (4.0, 10.4)]
+# ==== Outland's ====
+@model
+def bfu_lair_kelidan(k):
+    plate(k, [(11.4, F('#12302a', 0.3))], 28, 0.01); crazed(k, 11.4, (F('#2c6c54', 0.3), F('#28604c', 0.3), F('#347a5e', 0.3)), 0.07, step=1.5); plate(k, [(4.6, F('#1c3a34', 0.2)), (5.2, F('#3c8468', 0.2))], 28, 0.07)
+    p = [(math.cos(a) * 4.7, math.sin(a) * 4.7) for a in (0.25 * math.tau + i * math.tau / 5 for i in range(5))]; [k.tube([(*p[i], 0.12), (*p[(i + 2) % 5], 0.12)], [0.1, 0.1], G('#ffb0f0', 0.6), n=4) for i in range(5)]
+@model
+def mnt_lair_shaffar(k): plate(k, [(11.2, F('#1c3c44', 0.2))], 26, 0.01); crazed(k, 11.2, (F('#3c6c74', 0.2), F('#346068', 0.2), F('#447880', 0.2)), 0.08, step=2.6)
+@model
+def sth_lair_ikiss(k): slabs(k, 18, 18, 3, lambda i, j, w, h: (F('#4c4278', 0.15), F('#42396a', 0.15))[(i + j) % 2]); frame(k, 18, 18, 0.35, P('#5c4a90', top='#8c78c8', dark=0.8))
+@model
+def shl_lair_murmur(k): plate(k, [(5.0, F('#3c9080', 0.2)), (5.8, F('#1c4c48', 0.2)), (10.6, (F('#2a665e', 0.2), F('#245a54', 0.2)))], 24); [ring(k, r, 0.05, 0.14, G('#70ffe0', 0.4), n=q) for r, q in ((3.4, 6), (5.4, 34), (10.6, 34))]; [ring(k, 1.0, 0.05, 0.1, G('#70ffe0', 0.4), x, y, 6) for x, y, d in around(6, 8.1)]
+@model
+def bot_lair_warpsplinter(k): blob(k, 11.6, F('#4c5c98', 0.2), 0.01, jag=0.08); blob(k, 10.0, F('#5a7a34', 0.4), 0.03, jag=0.2, edge=F('#4c6a50', 0.4))
+@model
+def mgt_lair_kaelthas(k): plate(k, [(2.2, F('#c09038', 0.1)), (6.6, (F('#8a2c30', 0.12), F('#7a2428', 0.12))), (7.4, F('#c09038', 0.1)), (11.2, (SWC, SWD))], 32); [ring(k, r, 0.05, 0.16, SWG, n=36) for r in (2.2, 7.0, 11.2)]
+# ==== Northrend's ====
+@model
+def nex_lair_keristrasza(k): blob(k, 11.6, F('#3c68a4', 0.2), jag=0.2, edge=F('#345484', 0.2)); blob(k, 6.6, F('#5a8cc4', 0.15), 0.035, jag=0.3); veins(k, 10, 9.8, P('#a8d4f4', dark=0.95), 0.09)
+@model
+def ocu_lair_eregos(k): plate(k, [(3.0, F('#3c5c9c', 0.12)), (3.8, F('#8aa0cc', 0.1)), (8.8, (F('#54689c', 0.15), F('#4a5e90', 0.15))), (9.6, F('#8aa0cc', 0.1)), (11.6, F('#3c4c78', 0.15))], 30); [ring(k, r, 0.05, 0.15, G('#70c0ff', 0.35), n=36) for r in (3.4, 9.2)]
+@model
+def vlh_lair_cyanigosa(k): p = P('#2c4458', top='#5c8098', dark=0.8); plate(k, [(5.6, F('#34566a', 0.15)), (6.4, F('#24404f', 0.15)), (10.8, (F('#30505e', 0.2), F('#2a4654', 0.2)))], 28); [ring(k, r, 0.05, 0.2, p, n=34) for r in (5.6, 6.6, 10.8)]; seal(k, p)
+@model
+def hol_lair_loken(k): plate(k, [(3.2, F('#b08840', 0.15)), (4.0, F('#6a4c28', 0.15)), (9.4, (F('#9a7c50', 0.2), F('#8c7048', 0.2))), (11.2, F('#6a4c28', 0.15))], 28); [ring(k, r, 0.05, 0.18, SWG, n=36) for r in (3.6, 9.4, 11.2)]
+@model
+def fos_lair_devourer(k): plate(k, [(11.0, (F('#6a5430', 0.2), F('#5c4828', 0.2)))], 28); [ring(k, r, 0.05, 0.12, P('#4a3820', top='#a8843c', dark=0.75), n=36) for r in (2.4, 4.6, 6.8, 9.0, 11.0)]; rays(k, 18, 2.4, 11.0, 0.1, P('#4a3820', top='#a8843c', dark=0.75), tip=1)
+@model
+def hor_lair_marwyn(k):
+    p = P('#4a5468', top='#8898b0', dark=0.8); plate(k, [(3.0, F('#2c3444', 0.15)), (10.8, (F('#343c4e', 0.2), F('#2e3646', 0.2)))], 28); [ring(k, r, 0.05, 0.16, p, n=36) for r in (3.0, 10.8)]
+    for x, y, d in around(8, 6.8): m = k.mark(); k.tube([(-2.4, -1.0, 0.05), (-1.0, 1.0, 0.05), (1.0, 1.3, 0.05), (1.7, 0, 0.05), (0.7, -0.8, 0.05), (0.1, 0, 0.05)], [0.08, 0.2, 0.22, 0.2, 0.16, 0.06], p, n=4, flat=(1, 0.25)); k.group(m, (x, y, 0), (0, 0, d))   # (the scrolls cut in its floor)
