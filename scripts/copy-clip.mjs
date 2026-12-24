@@ -6,6 +6,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { meshopt, resample } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
+import { save } from './pack.mjs';
 
 const [clip, from, ...tos] = process.argv.slice(2);
 await MeshoptDecoder.ready; await MeshoptEncoder.ready;
@@ -28,6 +29,6 @@ for (const to of tos) {
     n++;
   }
   await doc.transform(resample(), meshopt({ encoder: MeshoptEncoder })); // (as build-models.mjs leaves them)
-  await io.write(to, doc);
+  await save(to, doc);
   console.log(`${to}: ${clip} (${n} channels)`);
 }

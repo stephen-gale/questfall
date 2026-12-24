@@ -14,7 +14,7 @@ const WOMAN: Build = { leg: 1.42, thigh: 1.12, calf: 1.05, foot: 0.92, hips: 1, 
 /** Each race's men and women, where they stray from those. */
 const RACES: Record<string, { man?: Partial<Build>; woman?: Partial<Build> }> = {
   human: {},
-  highelf: { man: { chest: 1.18, upper: 1.05, fore: 1.05 } },
+  bloodelf: { man: { leg: 1.42, waist: 0.8, chest: 1.24, upper: 1.08, fore: 1.05 }, woman: { leg: 1.46, waist: 0.76, upper: 0.88, fore: 0.88, head: 0.9 } },
   dwarf: { man: { leg: 1.2, thigh: 1.35, calf: 1.3, foot: 1.15, hips: 1.08, waist: 1.08, chest: 1.45, deep: 1.18, trunk: 0.88, upper: 1.45, fore: 1.45, hand: 1.35, head: 1 }, woman: { leg: 1.25, thigh: 1.25, calf: 1.2, foot: 1, hips: 1.08, waist: 0.95, chest: 1.15, upper: 1.15, fore: 1.15, hand: 1.1, head: 0.98 } },
   gnome: { man: { leg: 1.25, foot: 1.15, waist: 1, chest: 1.15, upper: 1.05, fore: 1.1, hand: 1.2, trunk: 0.8, head: 1.08 }, woman: { leg: 1.25, foot: 1.1, waist: 0.9, chest: 1, hand: 1.1, trunk: 0.8, head: 1.08 } },
   nightelf: { man: { leg: 1.5, chest: 1.36, waist: 0.85, arm: 1.18, hand: 1.2, head: 0.9 }, woman: { leg: 1.52, arm: 1.1, head: 0.88 } },
@@ -24,7 +24,8 @@ const RACES: Record<string, { man?: Partial<Build>; woman?: Partial<Build> }> = 
   tauren: { man: { leg: 1.25, thigh: 1.5, calf: 1.35, foot: 1.25, hips: 1.08, waist: 1.08, chest: 1.52, deep: 1.26, arm: 1.08, upper: 1.42, fore: 1.45, hand: 1.4, neck: 0.85, head: 1.12, stoop: 0.3 }, woman: { thigh: 1.3, calf: 1.3, foot: 1.2, waist: 0.95, chest: 1.22, upper: 1.15, fore: 1.2, hand: 1.2, head: 1.05 } },
 };
 RACES.goblin = { man: { ...RACES.gnome.man, waist: 0.85, arm: 1.15, head: 1.1 }, woman: { ...RACES.gnome.woman, head: 1.1 } };
-RACES.draenei = { man: { ...RACES.tauren.man, leg: 1.3, head: 0.95, neck: 1, chest: 1.32, stoop: 0.1 }, woman: { leg: 1.4 } };
+RACES.highelf = RACES.bloodelf;
+RACES.draenei = { man: { leg: 1.62, thigh: 1.35, calf: 1.2, foot: 1.2, waist: 0.92, chest: 1.5, deep: 1.18, arm: 1.2, upper: 1.36, fore: 1.4, hand: 1.35, head: 0.95, stoop: 0.08 }, woman: { leg: 1.58, calf: 1, waist: 0.76, head: 0.9 } };
 
 /** A figure's build. */
 export const buildOf = (race: string | undefined, woman: boolean): Build => ({ ...(woman ? WOMAN : MAN), ...(RACES[race ?? 'human'] ?? {})[woman ? 'woman' : 'man'] });
@@ -68,6 +69,7 @@ export function shape(scene: THREE.Object3D, clips: THREE.AnimationClip[], b: Bu
   }
   skin(scene, b);
   for (const clip of clips) for (const t of clip.tracks) {
+    t.values = t.values.slice(); // (its own: tracks that hold the same keys share one array, which would be turned once for each)
     const m = /\.position$/.test(t.name) && move.get(t.name.slice(0, -9));
     if (m) for (let i = 0; i < t.values.length; i += 3) for (let j = 0; j < 3; j++) t.values[i + j] *= m[j];
     const lean = b.stoop && (t.name === 'spine.quaternion' ? b.stoop : t.name === 'head.quaternion' ? -b.stoop * 0.85 : 0);
