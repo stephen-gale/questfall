@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { newGame as fresh, carryOver, flights, stockBoard, zoneQuests, hereKind, packSize, questWay, riftAt, riftOpen, stoneAt, dungeonOpen, step } from './sim';
-import { hardOf, LADDER, LATE, placesAt, riftBlow, riftHealth, riftSet, riftSpot, riftWorth, STONE } from './rifts';
+import { hardOf, LADDER, LATE, placesAt, riftBlow, riftHealth, riftSet, riftSpot, riftWorth, STONE, stoneNewest } from './rifts';
 import { idle, newGame, run } from './testkit';
 import { ENEMIES, RIFT, TICK, ZONE_LEVEL } from './tuning';
 import { ARMOUR_KINDS, EPIC, EPIC_SETS, pieceKey, setTier, SETS, rollItem, type Item } from './loot';
@@ -215,6 +215,10 @@ describe('Nether Rifts', () => {
     expect(high(() => enter(atRift(), 1).state, 10, s => { s.have = { ...best }; s.looks = [...looks]; })).toEqual([]);
     const old = high(() => enter(atRift(), 1).state, 16, s => { s.have = { ...best }; s.looks = []; }); expect(old.length).toBeGreaterThan(1); expect(old.every(i => ARMOUR_KINDS.includes(i.kind))).toBe(true);
   }, 60000);
+
+  it('has something new at the Meeting Stone as each dungeon opens, and at 60', () => {
+    expect([12, 13, 16, 17, 23, 24, 58, 59, 60].map(stoneNewest)).toEqual([0, 13, 13, 17, 22, 24, 58, 58, 60]);
+  });
 
   it('any blue from level 50 is a Tier 0 piece you lack, then one never found though you wear better (Steve 2026-12-24: "ensure players can go back and collect all sets")', () => {
     const best = Object.fromEntries(Object.keys(SETS[0].knight.pieces).map(k => [k, EPIC.bracket[12]])), all = Object.keys(SETS[0].knight.pieces).filter(k => ARMOUR_KINDS.includes(k as never)).map(k => pieceKey(k, 0));

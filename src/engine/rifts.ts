@@ -42,6 +42,9 @@ export const LATE: readonly string[] = ['blackrockdepths', 'lowerblackrock', 'di
 /** The dungeons picked at the Meeting Stone (Steve 2026-12-24), each open from its WoW level: every one no rift number holds, the
  *  old world's, in the order of their levels. */
 export const STONE: WildKind[] = ZONES.filter(k => isRift(k) && !RUNGS.has(k)).sort((a, b) => ZONE_LEVEL[a] - ZONE_LEVEL[b] || LATE.indexOf(a) - LATE.indexOf(b));
+/** The level of the newest thing at the Meeting Stone for a character: the last dungeon to open, then the late ones turning harder
+ *  at 60 (0: none yet). It glows till you've been to it since (Steve 2026-12-24). */
+export const stoneNewest = (level: number) => level >= RIFT.level ? RIFT.level : Math.max(0, ...STONE.map(k => ZONE_LEVEL[k]).filter(l => l <= level));
 /** How hard a place is, on the scale of riftHealth and riftBlow: 1 as its mobs are outside; at 60 the late dungeons 1 to 9; Rift 1
  *  the next, 10, and so on up. */
 export const hardOf = (tier: number, zone: ZoneKind, level: number) => tier > 0 ? tier + LATE.length : level >= RIFT.level ? Math.max(1, LATE.indexOf(zone) + 1) : 1;

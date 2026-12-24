@@ -2968,6 +2968,7 @@ where: `STONE`, `LATE` and `LADDER` in `src/engine/rifts.ts`; how it runs: `upda
 - **The Meeting Stone** (Steve, 2026-12-24: "I want a Meeting Stone in the city to open the dungeon selection screen. Depending on your level different dungeons will be available ... You can select the specific dungeon here") stands by the quest board in Kingsreach.
   Its 26 dungeons are listed in the order of their levels (`ZONE_LEVEL`, `docs/zone-maps.md`), each open from its own, ticked once completed. Their mobs are as they are outside, at your level.
   The boss leaves a **blue** the first time, and 35% of the time after.
+  It **glows** like the buildings when a dungeon has opened since you last looked, and again at 60 when the last nine turn harder (`stoneNewest`; Steve 2026-12-24: "Meeting stones should glow when a new dungeon becomes available"). It's blue, not WoW's red ("Red looks nefarious").
 - **The last nine** of them (levels 52 to 58) leave a piece of **Tier 0** you've yet to find, every time, from level 50 to 59. At **level 60** they turn harder, each more than the one before, and leave **Tier 0.5** (as in WoW, where it's Tier 0 upgraded in the same dungeons):
 
 | Dungeon | Opens at | Enemies' health at 60 | Rares | Each an epic instead | Tier 0.5 piece |
