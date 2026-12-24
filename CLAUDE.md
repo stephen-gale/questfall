@@ -43,6 +43,9 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - **Frame rate:** from above the camera sees about 25 × 45 m, so nothing out of its view is drawn (`src/ui/cull.ts`: ground in 32 m tiles, scenery
   pooled one instanced mesh per kind, figures by their reach; anything new that's big, many or skinned should go through it). Matt surfaces
   are Lambert, not Standard. After building or changing a mob, run `node scripts/slim.mjs` (at most about 4,500 triangles; `--check` only reports).
+- **Memory and downloads** (2026-12-24): a mob's model is fetched for the zone it lives in and let go once you're two zones on (`requestAhead`, `letGo` in `models.ts`,
+  `stock` in `view.ts`), so ask `enemyReady` before drawing one, and `request` (kept for good) only for what belongs to the player. Never fetch every model in the background.
+  A mob's parts of one material are joined as it loads (`joinParts`, `bodies.ts`): don't look a mob's part up by name in the game. `screen.cjs` fails a mob that never appears and notes each zone's draw calls.
 - **Light** (`src/ui/light.ts`): a pool of light round the player, cooler dimmer edges, patches of light, and lamps (`KINDS`: a new
   piece of scenery that burns or glows needs a row), worked out per vertex. A zone is in daylight unless its `LOOKS` entry (`gfx.ts`)
   says how much `night` it has; `bright` lifts zones whose ground is dark. Every lit material gets it through `effects()`.
