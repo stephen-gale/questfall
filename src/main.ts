@@ -1585,7 +1585,7 @@ async function start() {
       <p class="achall"><b>${pointsOf(earned).toLocaleString('en-GB')}</b> / ${ACHIEVEMENT_POINTS.toLocaleString('en-GB')} points · ${all.earned} / ${all.total} earned</p>
       ${CATEGORIES.map(c => { const t = tally(earned, c.id);
         return `<details class="achcat${fresh.has(c.id) ? ' glow' : ''}" data-cat="${c.id}"${openCats.has(c.id) ? ' open' : ''}><summary>${gameIcon(c.icon)}<b>${c.name}</b><span class="${t.earned === t.total ? 'all' : ''}">${t.earned} / ${t.total}</span></summary>
-          <div class="achlist">${ACHIEVEMENTS.filter(a => a.cat === c.id).map(row).join('')}</div></details>`; }).join('')}
+          <div class="achlist">${ACHIEVEMENTS.filter(a => a.cat === c.id).sort((a, b) => (earned[b.id] ?? 0) - (earned[a.id] ?? 0)).map(row).join('')}</div></details>`; }).join('')}
       <button id="back">Back</button>`, true, refresh);
     unseenAch.clear(); // (seen now: they glow while this screen's up, not next time)
     overlay.querySelector('.ach.glow')?.scrollIntoView({ block: 'center' });
