@@ -50,6 +50,9 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - **Memory and downloads** (2026-12-24): a mob's model is fetched for the zone it lives in and let go once you're two zones on (`requestAhead`, `letGo` in `models.ts`,
   `stock` in `view.ts`), so ask `enemyReady` before drawing one, and `request` (kept for good) only for what belongs to the player. Never fetch every model in the background.
   A mob's parts of one material are joined as it loads (`joinParts`, `bodies.ts`): don't look a mob's part up by name in the game. `screen.cjs` fails a mob that never appears and notes each zone's draw calls.
+- **No stutters** (2026-12-24): in the frame loop never ask the page for a size (`clientWidth`, `getBoundingClientRect`...: kept in `View.box`, `framesFoot`), and set words only when they change (`write`, `main.ts`).
+  A glow that pulses is painted once and its opacity moved (`glowing`, `style.css`), never an animated `box-shadow`. A canvas is blurred once, whole (`softened`, `world.ts`), never stroke by stroke.
+  The zone ahead is built in steps (`layGround`): anything slow added there needs a `yield`.
 - **Light** (`src/ui/light.ts`): a pool of light round the player, cooler dimmer edges, patches of light, and lamps (`KINDS`: a new
   piece of scenery that burns or glows needs a row), worked out per vertex. A zone is in daylight unless its `LOOKS` entry (`gfx.ts`)
   says how much `night` it has; `bright` lifts zones whose ground is dark. Every lit material gets it through `effects()`.
