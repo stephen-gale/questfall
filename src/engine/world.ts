@@ -1430,6 +1430,38 @@ function edgeMountains(seed: number, z: Zone, dg: Cave, v: Vec, r: number) {
   }
 }
 
+/** How many cells' walk each open cell is from where you come in to a zone (one layout for everyone: PLAN_SEED). */
+const walks = new Map<ZoneKind, Map<string, number>>();
+function walkIn(z: Zone, dg: Cave): Map<string, number> {
+  let far = walks.get(z.kind);
+  if (far) return far;
+  walks.set(z.kind, (far = new Map()));
+  const at = z.start, first = `${Math.floor(at.x / CELL)},${Math.floor(at.z / CELL)}`, todo = [first];
+  far.set(first, 0);
+  for (let n = 0; n < todo.length; n++) {
+    const [cx, cz] = todo[n].split(',').map(Number), d = far.get(todo[n])! + 1;
+    for (const [dx, dz] of DIRS) { const k = `${cx + dx},${cz + dz}`; if (!far.has(k) && (dg.open.has(k) || dg.woods?.has(k))) { far.set(k, d); todo.push(k); } }
+  }
+  return far;
+}
+/** Which way a boss stands as he waits: toward the way you come in to him, about 16 m back along it, and square to a
+ *  built floor (Steve, 2026-12-24: bosses stood at odd angles, facing away). */
+export function watchFacing(z: Zone, at: Vec): number {
+  const dg = dungeonAt(z, at);
+  if (!dg) return 0;
+  const far = walkIn(z, dg);
+  let cx = Math.floor(at.x / CELL), cz = Math.floor(at.z / CELL), d = far.get(`${cx},${cz}`) ?? 0;
+  const x0 = cx, z0 = cz;
+  while (d > 0 && Math.hypot(cx - x0, cz - z0) < 4) {
+    const on = DIRS.find(([dx, dz]) => (far.get(`${cx + dx},${cz + dz}`) ?? Infinity) < d);
+    if (!on) break;
+    cx += on[0]; cz += on[1]; d = far.get(`${cx},${cz}`)!;
+  }
+  if (cx === x0 && cz === z0) return 0;
+  const way = Math.atan2(cx - x0, cz - z0);
+  return dg.dungeon && dressOf(z.kind)?.build !== 'rock' ? Math.round(way / (Math.PI / 2)) * Math.PI / 2 : way;
+}
+
 /** Push a body of radius r out of any scenery it overlaps, and keep it inside the zone (or, underground, out of the
  *  cave's rock). */
 export function collide(seed: number, v: Vec, r: number) {

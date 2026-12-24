@@ -30,7 +30,7 @@ import { placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
 import { BOSS_EASE } from './bossEase';
 import { riftBlow, riftHealth, riftLootTier, riftSpot, riftWorth, bossRoom, stepOf, stepOpen } from './rifts';
-import { CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, zoneTiers, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type WildKind, type ZoneKind, type CampDef, type Zone } from './world';
+import { watchFacing, CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, zoneTiers, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type WildKind, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city. */
 export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
@@ -973,7 +973,7 @@ function spawnBoss(s: State, ev: GameEvent[], { boss, escort }: { boss: EnemyTyp
   for (let k = 0; k < 24 && !fits(z, at, ENEMIES[boss].radius); k++) at = { x: lair.x + Math.sin(k * 2.4) * (1 + k * 0.4), z: lair.z + Math.cos(k * 2.4) * (1 + k * 0.4) };
   const d = ENEMIES[boss], level = bossLevel(questLevelOf(s)), hp = Math.round(d.hp * mobScale(level).hp * bossHp(level) * riftHp(s) * raidEase(s, true));
   const id = s.nextId++;
-  s.enemies.push({ id, type: boss, level, camp: 0, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: Math.PI, hp, maxHp: hp,
+  s.enemies.push({ id, type: boss, level, camp: 0, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: watchFacing(z, at), hp, maxHp: hp,
     state: 'spawn', t: d.spawn, cd: 1, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
   s.boss = id;
   ev.push({ type: 'spawn', id }, { type: 'bossRises', id, pos: { ...at } });
@@ -2785,7 +2785,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
         ev.push({ type: 'awaken', id: o.id });
       }
       break;
-    case 'spawn': if (e.t <= 0) { e.state = 'idle'; e.facing = face; } break; // (then waits: a camp, or a boss in his lair)
+    case 'spawn': if (e.t <= 0) { e.state = 'idle'; if (!isBoss(e.type)) e.facing = face; } break; // (then waits: a camp, or a boss in his lair)
     case 'idle':
       if (e.rival) { hunt(s, e, to, dist, face, pace, ev); break; }
       // Waiting at camp until you come close, pacing about its spot (a boss waits still in his lair).
@@ -2809,7 +2809,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
       const g = sub(e.home, e.pos), gl = len(g);
       e.onPet = false;
       e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.5 * TICK);
-      if (gl < 0.3) { e.state = 'idle'; e.hp = e.maxHp; break; }
+      if (gl < 0.3) { e.state = 'idle'; e.hp = e.maxHp; if (isBoss(e.type)) e.facing = watchFacing(zone(s.worldSeed), e.home); break; }
       const m = Math.min(d.speed * 1.2 * TICK, gl);
       e.pos = { x: e.pos.x + g.x / gl * m, z: e.pos.z + g.z / gl * m };
       e.facing = turnTo(e.facing, angleOf(g), 8 * TICK);
@@ -3192,7 +3192,7 @@ function spawnOne(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent
   if (i) { const z = zone(s.worldSeed); for (let j = 1; j < 9 && !standable(z, home); j++) { home.x = def.x + Math.sin(a + j * 0.7) * ring; home.z = def.z + Math.cos(a + j * 0.7) * ring; } if (!standable(z, home)) collide(s.worldSeed, home, ENEMIES[type].radius); }
   if (!isBoss(type)) collide(s.worldSeed, home, Math.min(0.5, ENEMIES[type].radius)); // (nor inside the mountains round the zone's edge, where no one can follow)
   const d = ENEMIES[type], level = isBoss(type) ? bossLevel(questLevelOf(s)) : campLevel(baseOf(s), s.bounty ? 0 : def.tier, !!d.poise), full = Math.round(d.hp * mobScale(level).hp * (isBoss(type) ? bossHp(level) * raidEase(s, false) : 1) * riftHp(s)), hp = c.swarm ? Math.min(OPENING.most, Math.ceil(full * OPENING.hp)) : full;
-  const e: Enemy = { id: s.nextId++, type, level, camp: c.id, slot: k, home: { ...home }, pos: { ...home }, knock: { x: 0, z: 0 }, facing: r * 6.28,
+  const e: Enemy = { id: s.nextId++, type, level, camp: c.id, slot: k, home: { ...home }, pos: { ...home }, knock: { x: 0, z: 0 }, facing: isBoss(type) ? watchFacing(zone(s.worldSeed), home) : r * 6.28,
     hp, maxHp: hp, state: rising ? 'spawn' : lying && RISEN.includes(type) ? 'lying' : 'idle', t: rising ? CAMP.rise : 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, ...(c.swarm ? { weak: true as const } : {}) };
   s.enemies.push(e);
   // Now and then one of them is a rare elite (RARE), decided already (rareFor) so the maps show it.
