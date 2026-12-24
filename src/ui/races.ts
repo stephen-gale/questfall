@@ -36,6 +36,7 @@ export const RACES_FOR: Record<ClassId, readonly RaceId[]> = {
   paladin: ['human', 'dwarf'],
   shaman: ['dwarf', 'orc', 'troll', 'tauren'],
   druid: ['nightelf', 'tauren'],
+  deathknight: ['human', 'dwarf', 'nightelf', 'deathless', 'orc', 'troll', 'gnome', 'tauren'],
 };
 /** The races a new character may be for now: the Alliance's (Steve, 2026-12-16: the Horde out of the game until its
  *  towns are built; characters made as Horde races before keep them). */

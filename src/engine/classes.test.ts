@@ -5,7 +5,7 @@ import { addFx, mods, talentFx, validTalents } from './talents';
 import { itemFx, kitOf, ratingFor, rollItem, stylesOf, usable, type Item } from './loot';
 import { zoneSeed } from './world';
 import { ABILITIES, CAMP, ENEMIES, STEALTH, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
-import type { GameEvent } from './types';
+import type { State, GameEvent } from './types';
 import { lv, newGame, idle, C3, CI, run, secs, sure, at, press } from './testkit';
 
 describe('the Archer', () => {
@@ -441,5 +441,27 @@ describe('the Rogue', () => {
     let seed = 5, own = 0;
     for (let k = 0; k < 400; k++) { let it; [it, seed] = rollItem(seed, 2, k, 'green', 20, 'rogue'); if (usable('rogue', it)) { own++; expect(it.stats.int).toBeUndefined(); } }
     expect(own).toBe(400);
+  });
+});
+
+describe('the Death Knight', () => {
+  const sword = (id: number, level: number, kind: 'one' | 'two' = 'one'): Item => ({ id, kind, name: 's', level, weapon: 'sword', damage: ratingFor(level), suffixes: [], stats: {} });
+  const knight = (level: number, ...placed: [EnemyType, number, number][]) => { const s = at(level, ...placed); s.cls = 'deathknight'; s.kit = kitOf({ two: sword(9, level, 'two') }, 'deathknight'); setStyle(s, level >= 20 ? 'two' : 'shield'); return s; };
+  const gap = (s: State) => Math.hypot(s.enemies[0].pos.x - s.player.pos.x, s.enemies[0].pos.z - s.player.pos.z);
+  it('Grave Grip drags an enemy to him, stunned, and gives Dread; he stays put, and a boss does too', () => {
+    const s = knight(4, ['brute', 0, -9]); s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.player.rage = 0;
+    const r = run(s, secs(0.8), press('gravegrip'));
+    expect(r.events.some(e => e.type === 'grip')).toBe(true); expect(gap(r.s)).toBeLessThan(3.5); expect(gap(r.s)).toBeGreaterThan(0.8);
+    expect(Math.hypot(r.s.player.pos.x - s.player.pos.x, r.s.player.pos.z - s.player.pos.z)).toBeLessThan(0.5); expect(r.s.player.rage).toBeGreaterThan(0);
+    const b = knight(4, ['chieftain', 0, -9]); b.enemies[0].hp = b.enemies[0].maxHp = 99999; expect(gap(run(b, secs(0.4), press('gravegrip')).s)).toBeGreaterThan(5);
+  });
+  it('his thrall rises at level 10 and fights beside him', () => {
+    expect(run(knight(9), secs(0.1)).s.pet ?? null).toBeNull();
+    const s = knight(20, ['brute', 0, -2]); s.enemies[0].hp = s.enemies[0].maxHp = 99999;
+    const r = run(s, secs(4), press('rimestrike')); expect(r.s.pet?.family).toBe('thrall'); expect(r.events.some(e => e.type === 'petBite')).toBe(true);
+  });
+  it('plate, two-handers or two blades, never a shield', () => {
+    expect(usable('deathknight', { id: 1, kind: 'shield', name: 'h', level: 1, suffixes: [], stats: {} })).toBe(false);
+    expect(stylesOf(kitOf({ main: sword(1, 40), off: sword(2, 40), two: sword(3, 40, 'two') }, 'deathknight'), 40)).toEqual(expect.arrayContaining(['two', 'dual']));
   });
 });

@@ -18,6 +18,7 @@ export const FAR_SETS: readonly Record<ClassId, FarSet>[] = [
     priest: ['Incarnate Regalia', '* of the Incarnate', 'Soul-Collar', 'Soul-Mantle', 'Shroud', 'Cuffs', 'Gloves', 'Cord', 'Leggings', 'Treads'],
     warlock: ['Voidheart Raiment', 'Voidheart *', 'Crown', 'Mantle', 'Robe', 'Bracers', 'Gloves', 'Cord', 'Leggings', 'Boots'],
     shaman: ['Cyclone Regalia', 'Cyclone *', 'Faceguard', 'Shoulderguards', 'Chestguard', 'Bracers', 'Handguards', 'Girdle', 'Legguards', 'Treads'],
+    deathknight: ['Thornhelm Plate', 'Thornhelm *', 'Greathelm', 'Pauldrons', 'Breastplate', 'Vambraces', 'Gauntlets', 'Girdle', 'Legguards', 'Sabatons'],
   },
   { // Tier 5
     knight: ['Destroyer Battlegear', 'Destroyer *', 'Battle-Helm', 'Shoulderblades', 'Breastplate', 'Bracers', 'Gauntlets', 'Belt', 'Greaves', 'Sabatons'],
@@ -29,6 +30,7 @@ export const FAR_SETS: readonly Record<ClassId, FarSet>[] = [
     priest: ['Avatar Regalia', '* of the Avatar', 'Hood', 'Wings', 'Shroud', 'Cuffs', 'Handguards', 'Cord', 'Leggings', 'Treads'],
     warlock: ['Corruptor Raiment', '* of the Corruptor', 'Hood', 'Mantle', 'Robe', 'Bracers', 'Gloves', 'Cord', 'Leggings', 'Boots'],
     shaman: ['Cataclysm Regalia', 'Cataclysm *', 'Headpiece', 'Shoulderpads', 'Chestpiece', 'Bracers', 'Handgrips', 'Girdle', 'Leggings', 'Treads'],
+    deathknight: ['Mournsteel Plate', 'Mournsteel *', 'Greathelm', 'Pauldrons', 'Breastplate', 'Vambraces', 'Gauntlets', 'Girdle', 'Legguards', 'Sabatons'],
   },
   { // Tier 6
     knight: ['Onslaught Battlegear', 'Onslaught *', 'Battle-Helm', 'Shoulderblades', 'Breastplate', 'Bracers', 'Gauntlets', 'Belt', 'Greaves', 'Treads'],
@@ -40,6 +42,7 @@ export const FAR_SETS: readonly Record<ClassId, FarSet>[] = [
     priest: ['Absolution Regalia', '* of Absolution', 'Hood', 'Shoulderpads', 'Shroud', 'Bracers', 'Handguards', 'Cord', 'Leggings', 'Treads'],
     warlock: ['Malefic Raiment', '* of the Malefic', 'Hood', 'Mantle', 'Robe', 'Bracers', 'Gloves', 'Belt', 'Leggings', 'Boots'],
     shaman: ['Skyshatter Regalia', 'Skyshatter *', 'Headguard', 'Mantle', 'Breastplate', 'Bands', 'Gauntlets', 'Cord', 'Legguards', 'Treads'],
+    deathknight: ['Duskwarden Plate', 'Duskwarden *', 'Greathelm', 'Pauldrons', 'Breastplate', 'Vambraces', 'Gauntlets', 'Girdle', 'Legguards', 'Sabatons'],
   },
   { // Tier 7 (WoW's 25-man names: the sets are Tier 3's again)
     knight: ['Valorous Dreadnaught Battlegear', 'Valorous Dreadnaught *', 'Helmet', 'Shoulderplates', 'Battleplate', 'Bracers', 'Gauntlets', 'Belt', 'Legplates', 'Sabatons'],
@@ -51,6 +54,7 @@ export const FAR_SETS: readonly Record<ClassId, FarSet>[] = [
     priest: ['Valorous Garb of Faith', 'Valorous * of Faith', 'Circlet', 'Mantle', 'Raiments', 'Cuffs', 'Handwraps', 'Cord', 'Pants', 'Treads'],
     warlock: ['Valorous Plagueheart Garb', 'Valorous Plagueheart *', 'Circlet', 'Shoulderpads', 'Robe', 'Bracers', 'Gloves', 'Cord', 'Leggings', 'Boots'],
     shaman: ['Valorous Earthshatter Garb', 'Valorous Earthshatter *', 'Helm', 'Shoulderpads', 'Hauberk', 'Bracers', 'Gloves', 'Girdle', 'Kilt', 'Treads'],
+    deathknight: ['Rimewarden Plate', 'Rimewarden *', 'Greathelm', 'Pauldrons', 'Breastplate', 'Vambraces', 'Gauntlets', 'Girdle', 'Legguards', 'Sabatons'],
   },
   { // Tier 8
     knight: ['Siegebreaker Battlegear', 'Siegebreaker *', 'Helmet', 'Shoulderplates', 'Battleplate', 'Bracers', 'Gauntlets', 'Belt', 'Legplates', 'Sabatons'],
@@ -62,6 +66,7 @@ export const FAR_SETS: readonly Record<ClassId, FarSet>[] = [
     priest: ['Sanctification Garb', '* of Sanctification', 'Circlet', 'Mantle', 'Raiments', 'Cuffs', 'Handwraps', 'Cord', 'Pants', 'Treads'],
     warlock: ['Deathbringer Garb', 'Deathbringer *', 'Hood', 'Shoulderpads', 'Robe', 'Bracers', 'Gloves', 'Cord', 'Leggings', 'Boots'],
     shaman: ['Worldbreaker Garb', 'Worldbreaker *', 'Helm', 'Shoulderpads', 'Hauberk', 'Bracers', 'Gloves', 'Girdle', 'Kilt', 'Treads'],
+    deathknight: ['Blackrune Plate', 'Blackrune *', 'Greathelm', 'Pauldrons', 'Breastplate', 'Vambraces', 'Gauntlets', 'Girdle', 'Legguards', 'Sabatons'],
   },
   { // Tier 9
     knight: ["Wryn's Battlegear", "Wryn's * of Triumph", 'Helmet', 'Shoulderplates', 'Battleplate', 'Bracers', 'Gauntlets', 'Belt', 'Legplates', 'Sabatons'],
@@ -73,6 +78,7 @@ export const FAR_SETS: readonly Record<ClassId, FarSet>[] = [
     priest: ["Velan's Regalia", "Velan's * of Triumph", 'Circlet', 'Mantle', 'Raiments', 'Cuffs', 'Handwraps', 'Cord', 'Pants', 'Treads'],
     warlock: ["Kel'Thuzar's Regalia", "Kel'Thuzar's * of Triumph", 'Hood', 'Shoulderpads', 'Robe', 'Bracers', 'Gloves', 'Cord', 'Leggings', 'Boots'],
     shaman: ["Nobunda's Regalia", "Nobunda's * of Triumph", 'Helm', 'Shoulderpads', 'Hauberk', 'Bracers', 'Gloves', 'Girdle', 'Kilt', 'Treads'],
+    deathknight: ['Nightfallen Plate', 'Nightfallen *', 'Greathelm', 'Pauldrons', 'Breastplate', 'Vambraces', 'Gauntlets', 'Girdle', 'Legguards', 'Sabatons'],
   },
   { // Tier 10
     knight: ["Ymirjar Lord's Battlegear", "Ymirjar Lord's *", 'Helmet', 'Shoulderplates', 'Battleplate', 'Bracers', 'Gauntlets', 'Belt', 'Legplates', 'Sabatons'],
@@ -84,6 +90,7 @@ export const FAR_SETS: readonly Record<ClassId, FarSet>[] = [
     priest: ["Crimson Acolyte's Regalia", 'Crimson Acolyte *', 'Cowl', 'Mantle', 'Raiments', 'Cuffs', 'Handwraps', 'Cord', 'Pants', 'Treads'],
     warlock: ["Dark Coven's Regalia", 'Dark Coven *', 'Hood', 'Shoulderpads', 'Robe', 'Bracers', 'Gloves', 'Cord', 'Leggings', 'Boots'],
     shaman: ["Frost Witch's Regalia", "Frost Witch's *", 'Helm', 'Shoulderpads', 'Hauberk', 'Bracers', 'Gloves', 'Girdle', 'Kilt', 'Treads'],
+    deathknight: ['Lastwatch Plate', 'Lastwatch *', 'Greathelm', 'Pauldrons', 'Breastplate', 'Vambraces', 'Gauntlets', 'Girdle', 'Legguards', 'Sabatons'],
   },
 ];
 
@@ -104,6 +111,11 @@ const MOVES: Partial<Record<AbilityId, readonly [at: 'you' | 'your target' | 'it
   lightningbolt: ['your target', 0.9, 0x80b0ff, 'leaves the ground crackling'], flameshock: ['your target', 1, 0xff7a20], lavaburst: ['your target', 1.2, 0xff5a10, 'leaves the ground molten'], magmatotem: ['its middle', 1.1, 0xff7a20], thunderstorm: ['you', 1.3, 0x80b0ff, 'leaves the ground crackling'], earthquake: ['its middle', 1.9, 0xc89050],
   claw: ['your target', 0.8, 0xe03030, 'leaves the ground thick with thorns'], rake: ['your target', 1, 0xe03030], mangle: ['your target', 1.1, 0xe03030, 'leaves the ground thick with thorns'], swipe: ['you', 1, 0x70d050, 'leaves the ground thick with thorns'], thrash: ['you', 1.1, 0x70d050], wildcharge: ['where you land', 1.3, 0x70d050], berserk: ['you', 2.1, 0xffa040],
 };
+// The Death Knight's.
+Object.assign(MOVES, {
+  rimestrike: ['your target', 0.9, 0x80d8ff, 'leaves the ground frozen'], blightstrike: ['your target', 1, 0x90d040, 'fouls the ground'], marrowcleave: ['you', 0.9, 0xd8d0b8], gravehunger: ['your target', 1.2, 0xc02840],
+  hoarblast: ['its middle', 1.2, 0x80d8ff], plaguebolt: ['your target', 1.2, 0x90d040, 'fouls the ground'], runebreaker: ['your target', 1.1, 0x60c0ff], barrowlegion: ['you', 2.1, 0x90d040],
+} satisfies typeof MOVES);
 /** Each set's three bonuses, for 2, 4 and 6 pieces; by tier from 4. New changes at first, then two at once. */
 const ROWS: Record<ClassId, readonly string[]> = {
   knight: ['heroic N, mortalstrike H, thunderclap P', 'heroic T, cleave H, heroicleap P', 'cleave N, mortalstrike T, whirlwind H', 'heroic G, rend G, bladestorm H', 'thunderclap H, mortalstrike P, heroicleap T', 'rend H, whirlwind PT, heroicleap NG', 'cleave PH, mortalstrike TG, bladestorm PT'],
@@ -115,6 +127,7 @@ const ROWS: Record<ClassId, readonly string[]> = {
   paladin: ['judgement T, exorcism N, divinestorm N', 'crusaderstrike H, avengersshield P, consecration H', 'judgement G, exorcism H, avengingwrath P', 'crusaderstrike T, sealcommand H, divinestorm G', 'judgement P, avengersshield T, consecration T', 'crusaderstrike P, exorcism P, avengingwrath H', 'judgement TG, avengersshield PG, divinestorm PT'],
   shaman: ['lightningbolt H, flameshock H, thunderstorm N', 'flameshock T, lavaburst H, earthquake H', 'lightningbolt G, magmatotem T, thunderstorm H', 'flameshock P, lavaburst T, thunderstorm G', 'lightningbolt P, magmatotem PH, earthquake PT', 'flameshock SH, magmatotem H, lavaburst PG', 'lightningbolt TG, thunderstorm PT, earthquake PH'],
   druid: ['claw T, mangle P, thrash H', 'rake N, swipe G, wildcharge P', 'claw G, mangle G, berserk H', 'rake H, thrash T, wildcharge T', 'claw P, swipe N, berserk T', 'rake SH, mangle T, thrash PT', 'claw TG, swipe PT, berserk PT'],
+  deathknight: ['rimestrike T, gravehunger N, hoarblast H', 'blightstrike N, marrowcleave G, runebreaker P', 'rimestrike G, runebreaker N, barrowlegion H', 'blightstrike H, plaguebolt T, hoarblast P', 'rimestrike P, gravehunger PT, barrowlegion T', 'blightstrike SH, runebreaker T, hoarblast PT', 'rimestrike TG, plaguebolt PT, barrowlegion PT'],
 };
 const round = (n: number) => Math.round(n * 100) / 100;
 /** One bonus from its row: `k` how many tiers past 4 it is, each a little stronger. */

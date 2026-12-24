@@ -27,6 +27,7 @@
   --bar-focus: var(--sheen), linear-gradient(#cf8040, #a85a1e 55%, #6e3608);
   --bar-mana: var(--sheen), linear-gradient(#4462c8, #24409e 55%, #14266a);
   --bar-energy: var(--sheen), linear-gradient(#d8c050, #b09a22 55%, #74640e);
+  --bar-dread: var(--sheen), linear-gradient(#8fb8c8, #4f7f94 55%, #2c4d5e);
   --bar-xp: var(--sheen), linear-gradient(#9a4cc0, #6e2696 55%, #461262);
   --bar-cast: var(--sheen), linear-gradient(#e2b85a, #b08428 55%, #74540e);
 }
@@ -419,6 +420,7 @@ body.menu #face { display: none; }
 .rage.focus i { background: var(--bar-focus); } /* (the Hunter's Focus: WoW's orange) */
 .rage.mana i { background: var(--bar-mana); } /* (Mana: WoW's blue) */
 .rage.energy i { background: var(--bar-energy); } /* (the Rogue's Energy: WoW's yellow) */
+.rage.dread i { background: var(--bar-dread); } /* (the Death Knight's Dread: cold grey-blue) */
 .xp { height: 3px; border-radius: 1px; background: #0d0b0c; overflow: hidden; }
 .xp i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .3s; }
 /* Pause (and Stats on the home screen): a dark square with a bronze edge, top right. */

@@ -242,6 +242,7 @@ export type GameEvent =
   | { type: 'miss'; id: number; pos: Vec; how: 'miss' | 'resist' | 'dodge' | 'parry' } // your blow missed (a spell resisted), or dodged or parried by an enemy
   | { type: 'kill'; id: number; pos: Vec }
   | { type: 'charge' }
+  | { type: 'grip'; from: Vec; target: number } // (the Death Knight's Grave Grip takes hold, there)
   | { type: 'throw' } // (the Paladin's Hammer of Justice leaves his hand)
   | { type: 'shieldUp' } | { type: 'shieldHit'; left: number } // (the Priest's Power Word: Shield: whole again; a blow on it)
   | { type: 'windup'; id: number }

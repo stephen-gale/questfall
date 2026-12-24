@@ -16,7 +16,7 @@ describe('the home screen\'s figures', () => {
     const a = hero('mage', [0], { rides: true, mounts: ['brown'] }), one = accountLine([a], emptyStats());
     expect(accountLine([a, a], emptyStats()).mounts).toEqual(one.mounts);
     expect(accountLine([a, a], emptyStats()).sets[0]).toBe(1);
-    expect(accountLine([a, hero('priest', [0])], emptyStats()).sets).toEqual([2, 117]);
+    expect(accountLine([a, hero('priest', [0])], emptyStats()).sets).toEqual([2, 130]);
   });
   it('writes time and money short', () => {
     expect(hhmm(3600 * 12 + 65)).toBe('12h 01m');

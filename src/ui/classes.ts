@@ -20,7 +20,7 @@ export interface ClassUi {
   /** On the New character screen. */
   blurb: string;
   /** Its bar: rage red, Focus, Mana blue, Energy yellow. */
-  bar: 'rage' | 'focus' | 'mana' | 'energy';
+  bar: 'dread' | 'rage' | 'focus' | 'mana' | 'energy';
   /** The weapon slots under the doll, and which make each style. */
   weapons: GearSlot[];
   uses: Record<Style, GearSlot[]>;
@@ -47,10 +47,12 @@ export const CLASS_UI: Record<ClassId, ClassUi> = {
   shaman: { trainer: { piece: 't_totems_', name: 'Stormstone Circle' }, blurb: 'Ranged · storms and totems', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Clearcasting!', daze: 'Frozen', spell: 0x8ad0ff },
   druid: { trainer: { piece: 't_grove_', name: 'Tree Shrine' }, blurb: 'Melee · bear and cat', bar: 'rage', weapons: ['main', 'two'],
     uses: { shield: ['main'], two: ['two'], dual: ['main'] }, proc: 'Shred!', daze: 'Dazed' },
+  deathknight: { trainer: { piece: 't_hall_', name: 'Shadowed Hall' }, blurb: 'Melee · sickness and a risen thrall', bar: 'dread', weapons: ['main', 'off', 'two'],
+    uses: { shield: ['main'], two: ['two'], dual: ['main', 'off'] }, proc: 'Grim Answer!', daze: 'Stunned' },
 };
 /** The class's bar in a style (the Druid's: Rage as a bear, Energy as a cat). */
 /** Each class's colour, as WoW's: their name on the character select, and the light round their feet there. */
 export const CLASS_COLOUR: Record<ClassId, string> = {
-  knight: '#c69b6d', archer: '#aad372', mage: '#3fc7eb', rogue: '#fff468', priest: '#f4f4f4', paladin: '#f48cba', warlock: '#8788ee', druid: '#ff7c0a', shaman: '#3a8cf0',
+  knight: '#c69b6d', archer: '#aad372', mage: '#3fc7eb', rogue: '#fff468', priest: '#f4f4f4', paladin: '#f48cba', warlock: '#8788ee', druid: '#ff7c0a', shaman: '#3a8cf0', deathknight: '#a8324a',
 };
 export const barOf = (c: ClassId, style: Style) => (c === 'druid' && style === 'two' ? 'energy' : CLASS_UI[c].bar);

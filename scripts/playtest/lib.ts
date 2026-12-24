@@ -23,7 +23,7 @@ export function gear(cls: ClassId, level: number, style: string, how = 'green') 
 export function tal(cls: ClassId, level: number) { const t: any = {}; let pts = pointsAt(level);
   for (let g = 0; pts > 0 && g < 500; g++) { const c = CLASS_TALENTS[cls].filter(x => (t[x.id] ?? 0) < x.max && !talentLock(t, x.id, level, cls)).sort((a, b) => a.tier - b.tier || a.col - b.col)[0]; if (!c) break; t[c.id] = (t[c.id] ?? 0) + 1; pts--; }
   return t; }
-export const STYLES: Record<string, string[]> = { knight: ['shield', 'two', 'dual'], rogue: ['shield', 'dual'], paladin: ['shield', 'two'], druid: ['shield', 'two'] };
+export const STYLES: Record<string, string[]> = { knight: ['shield', 'two', 'dual'], rogue: ['shield', 'dual'], paladin: ['shield', 'two'], druid: ['shield', 'two'], deathknight: ['two', 'dual'] };
 export function styleFor(cls: ClassId, level: number, k: number) { const l = (STYLES[cls] ?? ['shield']).filter(s => s === 'shield' || (cls === 'druid' ? level >= 20 : s === 'two' ? level >= 20 : level >= (cls === 'rogue' ? 20 : 30))); return l[k % l.length]; }
 export function character(cls: ClassId, level: number, style: string, seed: number, at: ZoneKind = 'town', how = 'green') {
   const s = newGame(seed, zoneSeed(7, at), { level, xp: 0, cls, bounty: true, opened: true, talents: tal(cls, level), kit: gear(cls, level, style, how), ...(cls === 'archer' && level >= 10 ? { pet: 'wolf' } : {}) } as any);

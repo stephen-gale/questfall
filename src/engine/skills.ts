@@ -107,6 +107,14 @@ export const SKILLS = table({
   wildcharge: { name: 'Wild Charge', level: 36, rage: -15, aim: 'target', range: 12, move: 'leap', damage: 1.3, slow: 5, cooldown: 5, charges: 2, line: 'Leap on an enemy, slowing it, and build your next move' },
   savageroar: { name: 'Savage Roar', level: 44, rage: 20, aim: 'self', next: { n: 14, bonus: 0.8 }, cooldown: 12, line: 'Your next attacks hit harder' },
   berserk: { name: 'Berserk', level: 50, rage: 40, aim: 'self', cooldown: 20, ground: { ticks: 8, every: 0.4, radius: 5, damage: 1, follow: true }, line: 'Claws in every direction as you go' },
+  // The Death Knight's.
+  gravehunger: { name: 'Grave Hunger', level: 16, rage: 25, aim: 'target', damage: 1.7, perDot: 0.4, heal: 0.1, cooldown: 5, line: 'A blow that feeds on your target, healing you' },
+  defiledground: { name: 'Defiled Ground', level: 20, rage: 25, aim: 'target', range: 10, cooldown: 8, ground: { ticks: 7, every: 0.7, radius: 4.5, damage: 0.45, slow: 2 }, line: 'The ground round your target rots, dragging at their feet' },
+  boneward: { name: 'Bone Ward', level: 24, rage: 20, aim: 'self', guard: 0.22, cooldown: 12, line: 'Bones circle you, taking blows till they break' },
+  hoarblast: { name: 'Hoarblast', level: 28, rage: 25, aim: 'target', range: 10, radius: 5, damage: 1.5, slow: 5, cooldown: 6, charges: 2, line: 'Frost bursts over everything near your target' },
+  runebreaker: { name: 'Runebreaker', level: 36, rage: -15, aim: 'target', damage: 1.4, perDot: 0.4, cooldown: 5, charges: 2, line: 'A heavy blow, harder for each sickness on your target, that builds Dread' },
+  plaguebolt: { name: 'Plague Bolt', level: 40, rage: 20, aim: 'target', range: 12, damage: 1.8, dot: { ticks: 4, every: 1, damage: 0.35 }, cooldown: 6, line: 'A bolt of sickness at a distance' },
+  barrowlegion: { name: 'Barrow Legion', level: 50, rage: 40, aim: 'self', cooldown: 20, ground: { ticks: 8, every: 0.4, radius: 5, damage: 0.95, follow: true }, line: 'The dead claw up all round you as you go' },
 });
 export type SkillId = keyof typeof SKILLS;
 /** Each class's, in the order they're learnt (the fifth or so, giving its resource, is the other big button). */
@@ -120,6 +128,7 @@ export const CLASS_SKILLS = {
   paladin: ['flashoflight', 'divinestorm', 'avengersshield', 'exorcism', 'crusaderstrike', 'divineshield', 'avengingwrath'],
   shaman: ['magmatotem', 'healingstream', 'lavaburst', 'windfury', 'thunderstorm', 'healingwave', 'earthquake'],
   druid: ['mangle', 'rip', 'frenziedregeneration', 'thrash', 'wildcharge', 'savageroar', 'berserk'],
+  deathknight: ['gravehunger', 'defiledground', 'boneward', 'hoarblast', 'runebreaker', 'plaguebolt', 'barrowlegion'],
 } as const satisfies Record<string, readonly SkillId[]>;
 /** A skill's makings, or none for one of the first eight (and the passives). */
 export const skillOf = (id: string): Skill | undefined => (SKILLS as Record<string, Skill>)[id];
@@ -139,10 +148,11 @@ export const IDENTITY = {
   cat: 0.25, // and as a cat: her bleeds bite that much harder
   /** Up close, from this level: what a melee class has against a boss who can't be stood off from. The Warrior takes a
    *  little less (`grit`), and less the more he's hurt (`hurt` off with no health left), the Paladin takes less throughout and his swings strike
-   *  harder, the Rogue dodges more,
+   *  harder, the Death Knight takes less throughout (`pall`), the Rogue dodges more,
    *  each blow dodged giving back this share of the Rogue's health, and what a blow would take past `roll` of it cut to
    *  `past` as much. The Druid has more health as a bear (`hide`), and as a cat crits give back a share of it (`lick`). */
-  close: { level: 10, grit: 0.1, hurt: 0.8, faith: 0.38, zeal: 1, evade: 0.27, slip: 0.07, roll: 0.11, past: 0.5, hide: 0.2, lick: 0.035 },
+  close: { level: 10, grit: 0.1, hurt: 0.8, faith: 0.38, zeal: 1, evade: 0.27, slip: 0.07, roll: 0.11, past: 0.5, hide: 0.2, lick: 0.035, pall: 0.25 },
+  sickly: 0.08, // the Death Knight: his blows land this much harder for each sickness of his on whom they strike
   /** The Paladin's Consecration: the ground he stands on, burning what's on it and healing him while he's there. */
   ground: { ticks: 4, every: 1.5, radius: 4, damage: 0.28, heal: 0.01 } as GroundDef,
 } as const;

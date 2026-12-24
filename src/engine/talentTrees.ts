@@ -24,7 +24,7 @@ const ground = (skill: AbilityId, colour: number, g: Partial<GroundDef> = {}) =>
 export const TREE_NAMES: Record<ClassId, [string, string, string]> = {
   knight: ['Arms', 'Fury', 'Protection'], archer: ['Marksmanship', 'Beast Mastery', 'Survival'], mage: ['Fire', 'Arcane', 'Frost'],
   rogue: ['Assassination', 'Combat', 'Subtlety'], priest: ['Shadow', 'Holy', 'Discipline'], warlock: ['Affliction', 'Destruction', 'Demonology'],
-  paladin: ['Retribution', 'Holy', 'Protection'], shaman: ['Elemental', 'Enhancement', 'Restoration'], druid: ['Cat', 'Bear', 'Wild'],
+  paladin: ['Retribution', 'Holy', 'Protection'], shaman: ['Elemental', 'Enhancement', 'Restoration'], druid: ['Cat', 'Bear', 'Wild'], deathknight: ['Marrow', 'Rime', 'Rot'],
 };
 
 /** The Warrior's: hard single blows, quick swings and rage, or standing his ground. */
@@ -252,4 +252,29 @@ export const DRUID_TALENTS = tree([
   ['leaderOfThePack', 'Leader of the Pack', 'Mangle heals 3% of your health', 1, on('mangle', { heal: 0.03 })],
 ]);
 
-export const CLASS_TALENTS: Record<ClassId, Talent[]> = { knight: TALENTS, archer: ARCHER_TALENTS, mage: MAGE_TALENTS, rogue: ROGUE_TALENTS, priest: PRIEST_TALENTS, warlock: WARLOCK_TALENTS, paladin: PALADIN_TALENTS, shaman: SHAMAN_TALENTS, druid: DRUID_TALENTS };
+/** The Death Knight's: blood that keeps him standing, frost and quick blades, or sickness and his thrall. */
+export const DEATHKNIGHT_TALENTS = tree([
+  ['deepMarrow', 'Deep Marrow', '+8 max health', 5, { hp: 8 }],
+  ['bitterRime', 'Bitter Rime', 'Rime Strike deals 10% more', 3, on('rimestrike', { damage: 0.1 })],
+  ['virulence', 'Slow Poisoning', 'Blight Strike deals 15% more', 3, on('blightstrike', { damage: 0.15 })],
+  ['redThirst', 'Red Thirst', 'Heal 1 per hit', 5, { leech: 1 }],
+  ['keenEdge', 'Keen Edge', '+2% chance to crit', 5, { crit: 0.02 }],
+  ['tightLeash', 'Tight Leash', 'Your thrall deals 10% more', 5, { pet: 0.1 }],
+  ['wideReach', 'Wide Reach', 'Marrow Cleave hits one more enemy', 3, { cleave: 1 }],
+  ['coldHaste', 'Quick Frost', '+4% attack speed', 5, { haste: 0.04 }],
+  ['longArm', 'Long Arm', 'Grave Grip and Runebreaker ready 8% sooner', 5, { chargeCd: 0.08 }],
+  ['ironBlood', 'Iron Blood', 'Grave Hunger heals 2% more of your health', 3, on('gravehunger', { heal: 0.02 })],
+  ['cruelWinter', 'Cruel Winter', 'Crits deal 20% more', 5, { critDamage: 0.2 }],
+  ['gatheringDread', 'Gathering Dread', '+10% Dread from fighting', 5, { rageGain: 0.1 }],
+  ['parrying', 'Deathly Guard', '+2% chance to dodge', 5, { dodge: 0.02 }],
+  ['frozenWake', 'Frozen Wake', 'Hoarblast and Grave Chill deal 10% more', 3, on(['hoarblast', 'gravechill'], { damage: 0.1 })],
+  ['foulEarth', 'Foul Earth', 'Defiled Ground and Plague Bolt deal 10% more', 3, on(['defiledground', 'plaguebolt'], { damage: 0.1 })],
+  ['unbowed', 'Unbowed', '+10 max health, +1% chance to dodge', 5, { hp: 10, dodge: 0.01 }],
+  ['masterOfArms', 'Bladewright', '+4% damage', 5, { damage: 0.04 }],
+  ['stitchedHide', 'Stitched Hide', 'Your thrall has 15% more health', 3, { petHp: 0.15 }],
+  ['graveRing', 'Open Graves', 'Grave Grip drags in everything near your target', 1, pull('gravegrip', RED)],
+  ['whiteout', 'Whiteout', 'Hoarblast holds one more charge', 1, on('hoarblast', { charges: 1 })],
+  ['outbreak', 'Outbreak', 'Blight Strike takes hold of everything near your target', 1, spread('blightstrike', VENOM)],
+]);
+
+export const CLASS_TALENTS: Record<ClassId, Talent[]> = { knight: TALENTS, archer: ARCHER_TALENTS, mage: MAGE_TALENTS, rogue: ROGUE_TALENTS, priest: PRIEST_TALENTS, warlock: WARLOCK_TALENTS, paladin: PALADIN_TALENTS, shaman: SHAMAN_TALENTS, druid: DRUID_TALENTS, deathknight: DEATHKNIGHT_TALENTS };
