@@ -2640,20 +2640,6 @@ brick red and orange for the Shaman (Five Thunders):
 - It goes into the body like any other item, the body glittering purple, with a
   banner ("[name] · Epic!"), the golden flash and a sound of its own (`sfx.epicDrop`); its name floats up in purple as you loot it.
 
-## Arcanite and strengthening (level 60)
-What level 60 questing is for besides rares and collectables (Steve, 2026-12-24: "Like in diablo questing is for collecting materials"; he
-chose "Materials that strengthen your gear"). WoW's Arcanite Bar, its level 60 smiths' metal. The numbers: `ARCANITE` in `tuning.ts`.
-
-- **Where it's from**, all from level 60: **6** for handing in the board's three quests (the board says so), **1** for each rare elite
-  slain in a zone. None in dungeons or Nether Rifts, which give the sets.
-- **Kept** as a number, not in the bag, and shared by every character (`src/ui/sharedPool.ts`). The first brings a card, once per character.
-- **The Blacksmith** in the city has two tabs from level 60, **Strengthen** and **Wardrobe** (below 60 only the Wardrobe). Seven gear slots: the six
-  armour pieces, and the weapons (with shield, quiver or orb) as one, whichever style they're for. Each has **five steps**, for **4, 6, 8, 10 and 12** Arcanite: 40 a slot,
-  280 for them all. A step gives **+4%** of the attributes of whatever's worn there, +20% at the fifth: about what the next class set up has over the last.
-  Armour, weapon damage and set bonuses aren't changed.
-- The steps belong to the **slot**, for good, and to that character: a new piece is as strengthened as the one it replaces. So items compare in the bag as they are.
-- The Blacksmith glows from when there's Arcanite enough for a step till the first is bought (`hints`: `strengthen`).
-
 ## Transmog (the wardrobe)
 Class sets only (Steve, 2026-12-23): every piece of **your class's set armour** (any tier) you pick up **collects its look
 for good** (`looks` on the character: the slot and the set's tier), even once it's sold or discarded; what's worn and in

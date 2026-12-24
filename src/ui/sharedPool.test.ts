@@ -1,9 +1,6 @@
 // What every character shares (sharedPool.ts): the companions, and the mounts found.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { strengthen, canStrengthen, buildOf, addCompanion, addMount, buyMount, buyRiding, loadProfile, saveProfile } from './profile';
-import { arcanite } from './sharedPool';
-import { ARCANITE } from '../engine/tuning';
-import { epicItem } from '../engine/loot';
+import { addCompanion, addMount, buyMount, buyRiding, loadProfile, saveProfile } from './profile';
 import { applyBundle, localBundle, parseBundle } from './cloud';
 import { deleteCharacter, newCharacter, selectCharacter, activeId } from './roster';
 
@@ -69,28 +66,5 @@ describe('the mounts found are shared, not those bought', () => {
     kept.clear(); addMount(loadProfile(), 'warwolf'); applyBundle(b);
     expect([...loadProfile().mounts!].sort()).toEqual(['deathcharger', 'warwolf']);
     applyBundle({ ...b, mounts: null }); expect(loadProfile().mounts).toContain('warwolf');
-  });
-});
-
-describe('Arcanite', () => {
-  it('is every character\'s, and what it strengthens is one\'s own, for good, whatever is worn there', () => {
-    newCharacter('knight', 'Ann'); const p = loadProfile(); arcanite.add(ARCANITE.cost[0] + 1);
-    expect(strengthen(p, 'head')).toBe(false); // (not before level 60)
-    p.level = 60; p.worn.head = epicItem('knight', 'head', 1, 2); const was = buildOf(p).kit!.armour;
-    expect(canStrengthen(p)).toBe(true); expect(strengthen(p, 'head')).toBe(true); expect(arcanite.have()).toBe(1);
-    expect(canStrengthen(p)).toBe(false); expect(strengthen(p, 'head')).toBe(false); expect(arcanite.have()).toBe(1);
-    const now = buildOf(p).kit!.armour; expect(now.armour).toBe(was.armour);
-    for (const k of Object.keys(was) as (keyof typeof was)[]) if (k !== 'armour') expect((now[k] as number) / (was[k] as number)).toBeCloseTo(1 + ARCANITE.step);
-    p.worn.head = epicItem('knight', 'head', 2, 3); saveProfile(p); expect(loadProfile().strength).toEqual({ head: 1 });
-    newCharacter('mage', 'Bea'); expect(arcanite.have()).toBe(1); expect(loadProfile().strength).toBeUndefined();
-  });
-  it('stops at the last step', () => {
-    const p = loadProfile(); p.level = 60; arcanite.add(1000);
-    for (let k = 0; k < ARCANITE.cost.length; k++) expect(strengthen(p, 'weapons')).toBe(true);
-    expect(strengthen(p, 'weapons')).toBe(false); expect(arcanite.have()).toBe(1000 - ARCANITE.cost.reduce((a, b) => a + b, 0));
-  });
-  it('comes with GitHub\'s copy as it was there; a save from before it leaves this device\'s', () => {
-    arcanite.add(9); const b = parseBundle(JSON.stringify(localBundle()))!; arcanite.add(-4);
-    applyBundle({ ...b, arcanite: null }); expect(arcanite.have()).toBe(5); applyBundle(b); expect(arcanite.have()).toBe(9);
   });
 });
