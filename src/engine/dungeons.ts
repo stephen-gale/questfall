@@ -27,6 +27,8 @@ interface Room {
   second?: 'all' | 'strip' | 'spots' | 'edge';
   /** Which of its walls (a, b, c), by how often each letter comes. */
   walls?: string;
+  /** Which posts, low walls and torches it has, where they aren't the dungeon's usual (`col_ice` for 'ice': a cavern under a hall). */
+  kin?: string;
   /** Under a roof, in a dungeon of streets: walls round it, not houses. */
   indoors?: boolean;
 }
@@ -367,7 +369,7 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
   const k = `${cx},${cz}`, has = (i: number, j: number) => dg.open.has(`${i},${j}`), hot = (i: number, j: number) => dg.lava.has(`${i},${j}`), x = (cx + 0.5) * CELL, zz = (cz + 0.5) * CELL, H = CELL / 2;
   const made = (thing: string) => `dg_${D.code}_${thing}`, plan = planOf(z, dg, D);
   if (!has(cx, cz)) return hot(cx, cz) || dg.built.has(k) ? [] : solidProps(dg, D, plan, cx, cz, rnd);
-  const { room, i, j } = plan.at(cx, cz), out = floorOf(dg, D, cx, cz, room, i);
+  const { room, i, j } = plan.at(cx, cz), own = (thing: string) => made(room.kin && DG_MODEL[made(`${thing}_${room.kin}`)] ? `${thing}_${room.kin}` : thing), out = floorOf(dg, D, cx, cz, room, i);
   // ---- its walls ----
   /** Whether the way here is narrow (to 9 cells) with a wide drop on either side: a bridge over it (ui/halls.ts). */
   const causeway = (dx: number, dz: number) => {
@@ -383,11 +385,11 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
     if (!(D.build === 'halls' || (D.build === 'houses' && room.indoors) || (D.build === 'blocks' && !dx))) continue;
     const low = south || (D.build === 'halls' && causeway(dx, dz)); // (a causeway's walls low on both sides, over the drop)
     if (!low && !DG_MODEL[made('wall_a')]) continue; // (blocks with no wall of their own stand bare)
-    out.push({ kind: made(low ? 'low' : `wall_${pick(v, [...(room.walls ?? (DG_MODEL[made('wall_c')] ? 'aabc' : 'aab'))])}`), x: x + dx * H, z: zz + dz * H, rot: Math.atan2(-dx, -dz), scale: 1, r: 0, ...(!low && dx ? { sy: SIZE.side } : {}) });
-    if (!low && mod(dx ? cz : cx, 3) === 0) out.push({ kind: made('col'), x: x + dx * H + (dz ? H : 0), z: zz + dz * H + (dx ? H : 0), rot: 0, scale: 1, r: 0, ...(dx ? { sy: SIZE.post } : {}) });
+    out.push({ kind: low ? own('low') : made(`wall_${pick(v, [...(room.walls ?? (DG_MODEL[made('wall_c')] ? 'aabc' : 'aab'))])}`), x: x + dx * H, z: zz + dz * H, rot: Math.atan2(-dx, -dz), scale: 1, r: 0, ...(!low && dx ? { sy: SIZE.side } : {}) });
+    if (!low && mod(dx ? cz : cx, 3) === 0) out.push({ kind: own('col'), x: x + dx * H + (dz ? H : 0), z: zz + dz * H + (dx ? H : 0), rot: 0, scale: 1, r: 0, ...(dx ? { sy: SIZE.post } : {}) });
   }
   const t = dg.torches.find(q => Math.floor(q.x / CELL) === cx && Math.floor(q.z / CELL) === cz);
-  if (t) { out.push({ kind: made('torch'), x: t.x, z: t.z, rot: wall ? Math.atan2(-wall[0], -wall[1]) : 0, scale: 1, r: 0 }); return out; }
+  if (t) { out.push({ kind: own('torch'), x: t.x, z: t.z, rot: wall ? Math.atan2(-wall[0], -wall[1]) : 0, scale: 1, r: 0 }); return out; }
   if (mine || dg.water.has(k)) return out;
   // ---- what's by them ----
   const a = rnd(), b = rnd(), c = rnd();
@@ -407,7 +409,7 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
       if (mod(i - dx, across) >= run || mod(j - dz, down) !== 0) continue;
       return [...out, ...placed(made(thing), x, zz, turn === 'any' ? a * 6.28 : turn * Math.PI / 180)];
     }
-    if (D.pillars && mod(cx, D.pillars) === 0 && mod(cz, D.pillars) === 0) return [...out, ...placed(made('col'), x, zz, 0)];
+    if (D.pillars && mod(cx, D.pillars) === 0 && mod(cz, D.pillars) === 0) return [...out, ...placed(own('col'), x, zz, 0)];
   }
   let odds = a;
   for (const [thing, p] of D.bits) if ((odds -= p * FILL.bits) < 0) { out.push(...placed(made(thing), x + (b - 0.5) * 1.8, zz + (c - 0.5) * 1.8, b * c * 40)); break; }

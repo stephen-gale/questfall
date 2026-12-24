@@ -39,7 +39,8 @@ export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fo
   | 'najentus' | 'supremus' | 'shadeakama' | 'teron' | 'gurtogg' | 'reliquary' | 'shahraz' | 'gathios' | 'zerevor' | 'malande' | 'veras' | 'illidan'
   | 'akilzon' | 'nalorakk' | 'janalai' | 'halazzi' | 'malacrass' | 'zuljin' | 'kalecgos' | 'sathrovarr' | 'brutallus' | 'felmyst' | 'alythess' | 'sacrolash' | 'muru' | 'entropius' | 'kiljaeden'
   | 'tenebron' | 'shadron' | 'vesperon' | 'sartharion' | 'malygos' | 'flamewatcher' | 'stormwatcher' | 'icewatcher' | 'stonewatcher' | 'saviana' | 'baltharus' | 'zarithrian' | 'halion'
-  | 'leviathan' | 'ignis' | 'razorscale' | 'xt' | 'steelbreaker' | 'molgeim' | 'brundir' | 'kologarn' | 'auriaya' | 'hodir' | 'thorim' | 'freya' | 'mimiron' | 'vezax' | 'algalon' | 'yoggsaron'; // (the raids of the old world, each raid's bosses in their order, its last the last)
+  | 'leviathan' | 'ignis' | 'razorscale' | 'xt' | 'steelbreaker' | 'molgeim' | 'brundir' | 'kologarn' | 'auriaya' | 'hodir' | 'thorim' | 'freya' | 'mimiron' | 'vezax' | 'algalon' | 'yoggsaron'
+  | 'gormok' | 'dreadscale' | 'acidmaw' | 'icehowl' | 'jaraxxus' | 'gorgrim' | 'fjola' | 'eydis' | 'anubarakk'; // (the raids of the old world, each raid's bosses in their order, its last the last)
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -1586,6 +1587,54 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'bolt', name: 'Death Ray', look: 'venom', every: 7, time: 1.6, hit: 1.4, shot: 'shadow', speed: 13 },
     { kind: 'call', name: 'Crusher Tentacles', look: 'venom', at: [0.8, 0.55, 0.3], type: 'crushtentacle', n: 1 },
     { kind: 'nova', name: 'Deafening Roar', look: 'earth', every: 19, time: 2.4, radius: 7.5, hit: 1.4 }] },
+  // the Trial of the Crusader's Gormok the Impaler.
+  gormok: { zone: 'trialcrusader', room: true, name: 'Gormuk the Impaler', base: 'magnataur', escort: 'snobold', def: { hp: 2750, damage: 43, radius: 1.6, reach: 4.2, windup: 1.2, speed: 3.2, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'charge', name: 'Impale', look: 'earth', every: 9, time: 1.0, from: 5, hit: 1.6 },
+    { kind: 'nova', name: 'Staggering Stomp', look: 'earth', every: 13, time: 2.0, radius: 8, hit: 1.5 },
+    { kind: 'call', name: 'Rising Anger', look: 'earth', at: [0.75, 0.5, 0.25], type: 'snobold', n: 2 }] },
+  // the Trial of the Crusader's Dreadscale.
+  dreadscale: { zone: 'trialcrusader', room: true, name: 'Dreadscayle', base: 'jormungar', escort: 'snobold', def: { hp: 2550, damage: 42, radius: 1.3, reach: 3.8, windup: 1.1, speed: 3 }, moves: [
+    { kind: 'nova', name: 'Molten Spew', look: 'fire', every: 9, time: 1.7, radius: 7, hit: 1.5 },
+    { kind: 'bolt', name: 'Fire Spit', look: 'fire', every: 5, time: 1.4, hit: 1.4, shot: 'fireball', speed: 14 },
+    { kind: 'nova', name: 'Burning Bile', look: 'fire', every: 15, time: 2.2, radius: 8, hit: 1.5 }] },
+  // the Trial of the Crusader's Acidmaw.
+  acidmaw: { zone: 'trialcrusader', room: true, name: 'Acidmaugh', base: 'jormungar', escort: 'snobold', def: { hp: 2550, damage: 42, radius: 1.3, reach: 3.8, windup: 1.1, speed: 3 }, moves: [
+    { kind: 'nova', name: 'Acidic Spew', look: 'venom', every: 9, time: 1.7, radius: 7, hit: 1.5 },
+    { kind: 'bolt', name: 'Acid Spit', look: 'venom', every: 5, time: 1.4, hit: 1.4, shot: 'hex', speed: 14 },
+    { kind: 'nova', name: 'Paralytic Toxin', look: 'venom', every: 15, time: 2.2, radius: 8, hit: 1.5 }] },
+  // the Trial of the Crusader's Icehowl.
+  icehowl: { zone: 'trialcrusader', room: true, name: 'Icehowle', base: 'giant', escort: 'snobold', def: { hp: 3000, damage: 45, radius: 2, reach: 4.6, windup: 1.3, speed: 3, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'charge', name: 'Furious Charge', look: 'frost', every: 13, time: 1.8, from: 5, hit: 1.9 },
+    { kind: 'nova', name: 'Massive Crash', look: 'frost', every: 17, time: 2.6, radius: 9.5, hit: 1.6 },
+    { kind: 'nova', name: 'Arctic Breath', look: 'frost', every: 9, time: 1.6, radius: 7, hit: 1.4 }] },
+  // the Trial of the Crusader's Lord Jaraxxus.
+  jaraxxus: { zone: 'trialcrusader', room: true, name: 'Lord Jaraxxas', base: 'giant', escort: 'infernal', def: { hp: 3050, damage: 46, radius: 1.7, reach: 4.6, windup: 1.2, speed: 3.1, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'bolt', name: 'Fel Fireball', look: 'venom', every: 6, time: 1.4, hit: 1.5, shot: 'fireball', speed: 14 },
+    { kind: 'nova', name: 'Legion Flame', look: 'fire', every: 11, time: 2.0, radius: 8, hit: 1.6 },
+    { kind: 'call', name: 'Infernal Eruption', look: 'fire', at: [0.7, 0.35], type: 'infernal', n: 1 },
+    { kind: 'nova', name: 'Fel Lightning', look: 'storm', every: 8, time: 1.5, radius: 6.5, hit: 1.4 }] },
+  // the Trial of the Crusader's Gorgrim Shadowcleave, of the Horde's champions.
+  gorgrim: { zone: 'trialcrusader', room: true, name: 'Gorgrim Shadowcleeve', base: 'giant', escort: 'champwarrior', def: { hp: 2700, damage: 45, radius: 1, reach: 3.4, windup: 1, speed: 3.9, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'charge', name: 'Death Grip', look: 'frost', every: 8, time: 0.9, from: 5, hit: 1.4 },
+    { kind: 'nova', name: 'Icebound Strike', look: 'frost', every: 9, time: 1.5, radius: 6, hit: 1.5 },
+    { kind: 'bolt', name: 'Death Coil', look: 'storm', every: 6, time: 1.4, hit: 1.4, shot: 'shadow', speed: 14 },
+    { kind: 'call', name: 'Champions of the Horde', look: 'blood', at: [0.7, 0.35], type: 'champrogue', n: 1 }] },
+  // the Trial of the Crusader's Fjola Lightbane.
+  fjola: { zone: 'trialcrusader', room: true, name: 'Fjola Lightbain', base: 'vrykulmaiden', escort: 'champpriest', def: { hp: 2700, damage: 43, radius: 1.1, reach: 3.6, windup: 1.05, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'bolt', name: 'Light Vortex', look: 'fire', every: 6, time: 1.4, hit: 1.4, shot: 'lightning', speed: 15 },
+    { kind: 'nova', name: 'Surge of Light', look: 'fire', every: 12, time: 2.2, radius: 8.5, hit: 1.6 },
+    { kind: 'nova', name: 'Twin Spike', look: 'frost', every: 8, time: 1.3, radius: 5.5, hit: 1.5 }] },
+  // the Trial of the Crusader's Eydis Darkbane.
+  eydis: { zone: 'trialcrusader', room: true, name: 'Eydis Darkbain', base: 'vrykulmaiden', escort: 'champrogue', def: { hp: 2700, damage: 43, radius: 1.1, reach: 3.6, windup: 1.05, speed: 3.6, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+    { kind: 'bolt', name: 'Dark Vortex', look: 'storm', every: 6, time: 1.4, hit: 1.4, shot: 'shadow', speed: 15 },
+    { kind: 'nova', name: 'Surge of Darkness', look: 'blood', every: 12, time: 2.2, radius: 8.5, hit: 1.6 },
+    { kind: 'nova', name: 'Twin Spike', look: 'storm', every: 8, time: 1.3, radius: 5.5, hit: 1.5 }] },
+  // the Trial of the Crusader's Anub'arak.
+  anubarakk: { zone: 'trialcrusader', name: 'Anub\'arakk the Traitor', base: 'crusher', escort: 'nerubian', def: { hp: 3700, damage: 46, radius: 2, reach: 4.8, windup: 1.25, speed: 3 }, moves: [
+    { kind: 'bolt', name: 'Impale', look: 'earth', every: 7, time: 1.4, hit: 1.5, shot: 'rock', speed: 13 },
+    { kind: 'nova', name: 'Leeching Swarm', look: 'venom', every: 14, time: 2.6, radius: 9.5, hit: 1.6 },
+    { kind: 'nova', name: 'Freezing Slash', look: 'frost', every: 8, time: 1.4, radius: 6, hit: 1.6 },
+    { kind: 'call', name: 'Nerubian Burrowers', look: 'earth', at: [0.8, 0.55, 0.3], type: 'scarab', n: 2 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help

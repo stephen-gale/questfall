@@ -228,4 +228,22 @@ export const NORTH_DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The Descent into Madnesses', 'The Twilit Stair', 'The Saronite Cavern', 'The Prison of Yogg-Saran'], { set: [['tendril', 6, 6, 2, 2, 'any']], walls: 'aab', by: [['saron', 0.24], ['tendril', 0.1]] }],
     ],
   },
+  trialcrusader: {
+    code: 'tcr', build: 'halls', pillars: 0, bits: [],
+    plain: { second: 'strip', walls: 'aabc', by: [['stores', 0.2], ['hay', 0.12], ['fire', 0.08]] },
+    rooms: [
+      [["The Crusaders' Gate"], { second: 'strip', walls: 'aab', set: [['flag', 5, 4, 2, 2]], by: [['lances', 0.3], ['stores', 0.2]] }],
+      [["The Crusaders' Coliseum"], { walls: 'bcbc', by: [['fire', 0.1], ['flag', 0.12], ['hflag', 0.1], ['lances', 0.1]] }],
+      [["The Alliance's Stand"], { second: 'strip', walls: 'bba', set: [['flag', 5, 5, 2, 2]], by: [['lances', 0.24], ['fire', 0.14], ['stores', 0.12]] }],
+      [["The Squires' Yard"], { walls: 'aab', set: [['dummy', 4, 4, 2, 2]], by: [['lances', 0.3], ['hay', 0.24], ['stores', 0.2]] }],
+      [["The Beasts' Cages"], { walls: 'aba', set: [['pen', 6, 5, 3, 2]], by: [['hay', 0.24], ['feed', 0.24], ['bones', 0.16]] }],
+      [['The Wormpit'], { walls: 'aca', set: [['burrow', 6, 5, 3, 2]], by: [['beams', 0.24], ['feed', 0.2], ['bones', 0.16]] }],
+      [["The Warlock's Circle"], { second: 'edge', walls: 'ac', set: [['rune', 6, 6, 3, 3]], by: [['books', 0.24], ['fire', 0.12], ['stores', 0.1]] }],
+      [["The Horde's Stand"], { second: 'strip', walls: 'cca', set: [['hflag', 5, 5, 2, 2]], by: [['lances', 0.24], ['fire', 0.16], ['stores', 0.14]] }],
+      [['The Hall of Light and Dark'], { second: 'strip', walls: 'abc', set: [['light', 10, 5, 2, 2], ['dark', 10, 5, 7, 2]], by: [['fire', 0.1], ['flag', 0.12]] }],
+      [['The Icy Depths'], { kin: 'ice', second: 'all', walls: 'dde', set: [['ice', 6, 5, 2, 2, 'any'], ['beams', 6, 5, 5, 4, 'any']], by: [['ice', 0.3], ['beams', 0.16], ['bones', 0.12]] }],
+      [["The Burrowers' Throat"], { kin: 'ice', second: 'all', walls: 'de', set: [['burrow', 5, 5, 2, 2, 'any']], by: [['cocoon', 0.24], ['eggs', 0.2], ['ice', 0.16]] }],
+      [["The Traitor King's Nest"], { kin: 'ice', second: 'all', walls: 'dee', set: [['eggs', 6, 6, 1, 1, 'any'], ['ice', 6, 6, 4, 4, 'any']], by: [['cocoon', 0.24], ['eggs', 0.2], ['ice', 0.2], ['bones', 0.1]] }],
+    ],
+  },
 };

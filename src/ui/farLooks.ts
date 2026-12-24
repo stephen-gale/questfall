@@ -55,6 +55,9 @@ export const FAR_LOOK: Partial<Record<ZoneKind, FarLook>> = {
   // The Temple of Ahn'Qiraj: brown sand under violet hive walls, orange light hanging in them.
   ahntemple: { floor: ['#2c2438', '#6e5442'], road: '#866850', light: [0x342454, 44, 100, 1.25, 0xe4e0f0, 1.35, 0xffe0c8],
     sky: { zenith: 0x140c28, cloud: 0x50286c, glow: 0xff9048, land: 0x2a1840 }, water: [0x40c0a0, 0x146858, 0x04201c, 0x50382c, 1, 0.3, 0.7], map: { open: '#86603f', shut: '#2a1e48' } },
+  // The Trial of the Crusader: warm boards and pale stone under braziers (the cavern below is lit blue by its own ice).
+  trialcrusader: { floor: ['#5c5044', '#8a7860'], road: '#8a7860', light: [0x505a70, 50, 116, 1.15, 0xf2f2f6, 1.2, 0xf4ecdc],
+    sky: { zenith: 0x182034, cloud: 0x40506c, glow: 0x80a0c0, land: 0x1c1c24 }, water: [0xa0d8f0, 0x3c88b0, 0x183c5c, 0x2c4458, 1, 0.5, 0.7], map: { open: '#a08c70', shut: '#241e1c' } },
   // Ulduar: blue-grey stone and bright bronze under the storm peaks' cold light.
   ulduar: { floor: ['#48525e', '#6a7684'], road: '#7c7c7c', light: [0x46566c, 50, 116, 1.15, 0xeef4ff, 1.25, 0xe0ecff],
     sky: { zenith: 0x182034, cloud: 0x3c5068, glow: 0x78a0c8, land: 0x182028 }, water: [0x50d8b0, 0x1c7c68, 0x0c3c38, 0x243c3c, 1, 0.5, 0.7], map: { open: '#808c9c', shut: '#1c2430' } },

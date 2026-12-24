@@ -1,8 +1,8 @@
 # The magnataur, Northrend's mammoth-centaur, on the centaur's finished rig and clips (centaur.py: KayKit's Barbarian
 # above, four legs solved by IK below): an ogre's broad bare torso standing out of a short, shaggy, stone-footed body,
 # two great tusks curling from the jaw, a pale mane down the back, iron-spiked bracers, a hide loincloth and a maul.
-#   python scripts/blender/magnataur.py <dir with centaur.blend> <out dir> magnataur
-# writes <out>/magnataur.glb, .blend and _texture.png. (Brief: mobs/magnataur/reference-brief.md, models branch.)
+#   python scripts/blender/magnataur.py <dir with centaur.blend> <out dir> magnataur|gormok
+# writes <out>/<form>.glb, .blend and _texture.png. (Brief: mobs/magnataur/reference-brief.md, models branch.)
 import bpy, math, sys, os
 from mathutils import Quaternion
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -11,7 +11,7 @@ import elemkit as K, northkit as N
 from elemkit import V, Part, EYE, rgb, mix, ss
 from northkit import R, bh, bt, ring, tufts, line
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
-FORM = 'magnataur'
+FORM = args[2] if len(args) > 2 else 'magnataur'; GOR = FORM == 'gormok'      # (Gormok the Impaler: tawny, grey-maned, his tusks curling down and forward, spiked guards on his arms, a jagged spear)
 rig = K.reopen(f'{args[0]}/centaur.blend', os.path.abspath(args[1]), 'Magnataur_Rig', 'Centaur_Rig')
 K.POS, K.AO_DIST = 0.18, 0.3
 SKIN, LEG, HAIR, IVORY, IRON, HIDE, WOOD, STONE, NAIL, HEAD, TRIM, MOUTH = 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13
@@ -91,7 +91,9 @@ for a in head.data.attributes['pid'].data: a.value = HEAD
 K.rigid(head, 'head'); htree = K.surface([head])
 for s in (1, -1):
     loc, _ = K.hit(htree, hp(0.08 * s, -2, 0.008), V((0, 1, 0))); K.ellipsoid(bits, loc, (0.028, 0.016, 0.018), EYE, 'head', seg=8, rings=6, g=1)
-    K.tongue(bits, hp(0.13 * s, -0.12, -0.11), V((1.0 * s, -0.6, -0.75)), 0.95, 0.115, IVORY, 'head', bend=V((0.1 * s, -0.25, 1)), bendk=2.2, sides=9, rings=14, profile=lambda t: (1 - t ** 1.8) * 0.98 + 0.02)     # the tusks: out, down and curling up
+    if GOR:
+        K.tongue(bits, hp(0.14 * s, -0.11, -0.13), V((0.22 * s, -0.4, -1)), 1.2, 0.125, IVORY, 'head', bend=V((0.85 * s, -0.45, 0.75)), bendk=1.15, sides=9, rings=15, profile=lambda t: (1 - t ** 2.4) * 0.97 + 0.03)
+    else: K.tongue(bits, hp(0.13 * s, -0.12, -0.11), V((1.0 * s, -0.6, -0.75)), 0.95, 0.115, IVORY, 'head', bend=V((0.1 * s, -0.25, 1)), bendk=2.2, sides=9, rings=14, profile=lambda t: (1 - t ** 1.8) * 0.98 + 0.02)     # the tusks: out, down and curling up
     ring(bits, hp(0.13 * s, -0.12, -0.11) + V((0.9 * s, -0.75, -0.3)).normalized() * 0.13, V((0.9 * s, -0.75, -0.25)), 0.07, 0.05, 0.026, IRON, 'head', sides=10)
     K.tongue(bits, hp(0.17 * s, 0.05, 0.05), V((1.0 * s, 0.25, 0.1)), 0.2, 0.06, HEAD, 'head', bend=V((0, 0.3, -0.4)), bendk=0.6, sides=7, rings=5, flat=0.4)
 for k in range(5): u = (k - 2) / 2; K.tongue(bits, hp(0.09 * u, -0.215 + 0.03 * abs(u), -0.135), V((0, -0.2, 1 if k % 2 else -1)), 0.05, 0.015, IVORY, 'head', sides=5, rings=4)
@@ -125,7 +127,10 @@ N.panel(bits, pts, 0.17, 0.02, HIDE, ['hips', 'hips', 'barrel', 'barrel', 'barre
 # The maul: a boulder bound to a tree
 hl = N.slot('r'); N.haft(bits, hl, -0.55, 1.0, 0.045, WOOD, 'hand.r', r1=0.06, wob=0.008); c = hl(0, 1.06, 0); up = (hl(0, 1, 0) - hl(0, 0, 0)).normalized(); sd = (hl(1, 0, 0) - hl(0, 0, 0)).normalized()
 rot = V((0, 0, 1)).rotation_difference(sd)
-K.ellipsoid(bits, c, (0.19, 0.19, 0.31), STONE, 'hand.r', rot=rot, seg=9, rings=6, g=0.5, lump=0.1, seed=4)
+if GOR:      # his is a jagged iron head, all spikes, one long point up through it
+    K.ellipsoid(bits, c, (0.16, 0.16, 0.24), IRON, 'hand.r', rot=rot, seg=7, rings=5, g=0.4, lump=0.2, seed=2)
+    for k, (a, e, L) in enumerate(((0, 1, 0.75), (0.5, 0.75, 0.42), (-0.5, 0.75, 0.42), (1, 0.35, 0.46), (-1, 0.35, 0.46), (1, -0.3, 0.4), (-1, -0.3, 0.4), (0.6, -0.9, 0.3), (-0.6, -0.9, 0.3))): K.tongue(bits, c + sd * a * 0.12 + up * e * 0.08, sd * a + up * e, L, 0.09, IRON, 'hand.r', sides=5, rings=4, flat=0.5, profile=lambda t: (1 - t) * (1.15 if int(t * 8) % 2 else 0.85))
+else: K.ellipsoid(bits, c, (0.19, 0.19, 0.31), STONE, 'hand.r', rot=rot, seg=9, rings=6, g=0.5, lump=0.1, seed=4)
 for dx in (-0.13, 0.13): ring(bits, c + sd * dx, sd, 0.165, 0.05, 0.035, IRON, 'hand.r', sides=10)
 for s in (1, -1):
     for k in range(5): a = math.tau * k / 5; u, w = K.frame(sd); q = u * math.cos(a) + w * math.sin(a); K.tongue(bits, c + sd * s * 0.23 + q * 0.09, sd * s + q * 0.5, 0.17, 0.035, IRON, 'hand.r', sides=5, rings=4, profile=lambda t: 1 - t)
@@ -137,17 +142,21 @@ def paint(b):
     z, x, y, ax = b.z, b.x, b.y, b.ax; fr = ss(0.1, 0.4, b.front)
     for c0, w in ((1.83, 0.018), (1.7, 0.014), (1.57, 0.014)): skin = mix(skin, rgb(84, 66, 66), line(z - c0 - 0.25 * ax * (1 if c0 > 1.8 else -0.3), w) * fr * ss(0.3, 0.22, ax) * (0.6 if c0 > 1.8 else 0.3))
     skin = mix(skin, rgb(84, 66, 66), line(ax, 0.012) * fr * ss(1.5, 1.6, z) * ss(2.05, 1.98, z) * 0.6)
-    war = line(np.mod(z * 1.0 + 0.6 * ax, 0.11) - 0.055, 0.016) * ss(0.16, 0.2, ax) * ss(0.36, 0.3, ax) * ss(1.82, 1.86, z) * ss(2.08, 2.02, z) * fr; skin = mix(skin, rgb(130, 44, 40), war * 0.8)
-    fur = b.fur(rgb(30, 34, 48), rgb(76, 86, 108), rgb(146, 158, 178), 13.0, squash=(1, 1, 0.12)); base = mix(fur, skin * b.occ, ss(1.3, 1.42, z + 0.05 * (n - 0.5) - 0.35 * ss(0.05, 0.4, y)))
+    if GOR: skin = b.hide(rgb(74, 42, 28), rgb(164, 106, 72), rgb(214, 162, 118)); skin = mix(skin, rgb(74, 78, 88), ss(0.2, -0.3, -b.nrm[..., 1:2]) * 0.75)
+    war = (0 if GOR else 1) * line(np.mod(z * 1.0 + 0.6 * ax, 0.11) - 0.055, 0.016) * ss(0.16, 0.2, ax) * ss(0.36, 0.3, ax) * ss(1.82, 1.86, z) * ss(2.08, 2.02, z) * fr; skin = mix(skin, rgb(130, 44, 40), war * 0.8)
+    fur = b.fur(rgb(30, 34, 48), rgb(76, 86, 108), rgb(146, 158, 178), 13.0, squash=(1, 1, 0.12))
+    if GOR: fur = mix(b.fur(rgb(64, 36, 22), rgb(142, 90, 58), rgb(200, 146, 102), 13.0, squash=(1, 1, 0.12)), b.fur(rgb(42, 44, 52), rgb(92, 96, 106), rgb(160, 164, 172), 13.0, squash=(1, 1, 0.12)), ss(1.35, 1.6, z))
+    base = mix(fur, skin * b.occ, ss(1.3, 1.42, z + 0.05 * (n - 0.5) - 0.35 * ss(0.05, 0.4, y)))
     base = mix(base, fur, ss(0.02, -0.03, 0.9 * ax - (z - 1.72) + 0.06 * (n - 0.5)) * (z > 1.5))
     leg = mix(fur, rgb(46, 48, 62) * b.occ, ss(0.16, 0.1, z) * (b.g * 0 + 1))
     hz, hy = z - HC.z, y - HC.y; face = ss(0.05, -0.05, hy); hd = mix(skin, rgb(196, 150, 128), face * 0.35) * b.occ
     hd = mix(hd, rgb(38, 30, 38), np.exp(-(((ax - 0.08) / 0.05) ** 2 + ((hz - 0.01) / 0.028) ** 2)) * face * 0.85); hd = mix(hd, rgb(60, 24, 26), np.exp(-((ax / 0.12) ** 4 + ((hz + 0.128) / 0.018) ** 2)) * ss(-0.1, -0.15, hy) * 0.9)
     hair = b.fur(rgb(94, 86, 84), rgb(176, 164, 150), rgb(232, 224, 208), 12.0)
-    ivory = b.horn(rgb(120, 90, 58), rgb(216, 190, 140), rgb(248, 236, 204), 46.0); iron = b.metal(rgb(40, 40, 48), rgb(140, 142, 152)); hide = b.hide(rgb(48, 26, 22), rgb(116, 62, 44), rgb(160, 96, 66), 8.0)
+    if GOR: hair = b.fur(rgb(48, 50, 58), rgb(106, 108, 116), rgb(176, 178, 184), 12.0)
+    ivory = b.horn(*((rgb(60, 60, 34), rgb(136, 132, 84), rgb(200, 194, 144), 46.0) if GOR else (rgb(120, 90, 58), rgb(216, 190, 140), rgb(248, 236, 204), 46.0))); iron = b.metal(rgb(40, 40, 48), rgb(140, 142, 152)); hide = b.hide(rgb(48, 26, 22), rgb(116, 62, 44), rgb(160, 96, 66), 8.0)
     trim = b.metal(rgb(112, 74, 30), rgb(232, 180, 84)); wood = mix(rgb(58, 40, 28), rgb(120, 86, 56), b.strands(10.0, 4)) * b.occ
     stone = b.hide(rgb(56, 62, 76), rgb(120, 130, 146), rgb(180, 192, 204), 7.0); stone = mix(stone, rgb(60, 66, 80), ss(0.52, 0.5, np.abs(fine - 0.5) + 0.47) * 0.6)
-    return b.layer(base, ((LEG, leg), (HEAD, hd), (HAIR, hair), (IVORY, ivory), (IRON, iron), (HIDE, hide), (TRIM, trim), (WOOD, wood), (STONE, stone), (NAIL, b.horn(rgb(40, 40, 50), rgb(120, 122, 136), rgb(176, 178, 190))), (EYE, rgb(255, 196, 70) * np.ones_like(base))))
+    return b.layer(base, ((LEG, leg), (HEAD, hd), (HAIR, hair), (IVORY, ivory), (IRON, iron), (HIDE, hide), (TRIM, trim), (WOOD, wood), (STONE, stone), (NAIL, b.horn(rgb(60, 44, 80), rgb(140, 118, 168), rgb(200, 186, 220)) if GOR else b.horn(rgb(40, 40, 50), rgb(120, 122, 136), rgb(176, 178, 190))), (EYE, rgb(255, 196, 70) * np.ones_like(base))))
 def tall(p):         # long in the leg and the trunk, his small head up between the shoulders
     z = p.z; p.z += 0.46 * min(1, z / 0.95) + 0.2 * min(1, max(0, (z - 1.4) / 0.5)); return p
-N.finish(FORM, parts, paint, glow=[EYE], strength=0.5, warp=lambda ps: (N.grow(ps, 'head', HD, (0.74, 0.74, 0.78), (0, 0.02, 0.15)), N.reshape(ps, tall)))
+N.finish(FORM, parts, paint, glow=[EYE], strength=0.5, warp=lambda ps: (N.grow(ps, 'head', HD, (0.9, 0.9, 0.92) if GOR else (0.74, 0.74, 0.78), (0, 0.02, 0.15)), N.reshape(ps, tall)))

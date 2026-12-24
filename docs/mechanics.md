@@ -3375,6 +3375,12 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Crushing Tentacle | 270 | 24 | 1.2 s | 8 | Yogg-Saron's arms, as WoW's Crusher Tentacles: a pale trunk out of the floor under teal scales, a burr of spines on its end. A slam, 3.6 m; rooted |
 | Lively Constellation | 250 | 19 | 1 s | 7 | Algalon's stars, as WoW's Living Constellations: a blue star in a lattice of small ones joined by lines of light. Bolts of starlight |
 | Mangrove Entling | 350 | 21 | 1.2 s | 8 | Freya's trees, as WoW's Mangrove Ents: the old wood's treant in full yellow leaf at its boughs and wrists. A swing, 2.5 m |
+| Snobold Vassall | 180 | 17 | 0.9 s | 5 | Gormok's riders, as WoW's Snobold Vassals: a kobold of the ice with a great pink snout, whiskers and a beard, a bowl of meat and icicles on the back, boards on the feet. A pick, 1.7 m |
+| Bullwark Champion | 360 | 22 | 1.1 s | 8 | The Horde's warriors, as WoW's Narrhok Steelbreaker: an oxkin in tan and bronze plate, a horned helm, a barrel of a shoulder either side with a spike on it, white hooves. A great axe, 2.8 m |
+| Felbinder Champion | 230 | 19 | 1.05 s | 7 | The Horde's warlocks, as WoW's Harkzog: an orc in a purple robe under two tall horned shoulders and a spiked hood. Bolts of shadow |
+| Dawnblade Champion | 290 | 20 | 0.9 s | 7 | The Horde's paladins, as WoW's Malithas Brightblade: an elf in red and gold plate with a crested helm. A blade of green light, 2.2 m |
+| Shadowstrike Champion | 230 | 19 | 0.75 s | 7 | The Horde's rogues, as WoW's Maz'dinah: a troll in black and red leather, a spiked helm, shoulders tipped with yellow light. Two knives, 1.9 m |
+| Gravemender Champion | 210 | 19 | 1.05 s | 7 | The Horde's priests, as WoW's Caiphus the Stern: a dead man in a long blue and orange robe, a bone mask and a horned hood, long pale claws. Bolts of shadow |
 | Fleshbeast | 430 | 24 | 1.1 s | 8 | What came through while nobody was minding the door, as WoW's Fleshbeasts: a hill of muscle on two long arms, a mouth from chin to brow, plates of bone up its back, tails for legs. Red, the Greater ones blue. A bite, 2.8 m |
 | Lair Brute | 480 | 26 | 1.15 s | 9 | Gruul's doormen, as WoW's Lair Brutes: an ogre the colour of a furnace, in brass plates and furs. A great chop, 2.9 m |
 | Hellfire Warden | 260 | 21 | 1.05 s | 7 | Magtheridon's gaolers, as WoW's Hellfire Warders: orc women in a red hood, a laced bodice and a long olive skirt, a mace of gold. Keeps about 9 m away and throws shadow. Hitting her interrupts the cast |
@@ -3595,6 +3601,15 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Devourer of the Souls | 1650 | 32 | 1.25 s | 60 | The Forge of the Souls's guardian: **Phantom Blast**, **Wailing Souls**, **Well of Souls**, **Unleashed Souls**. Blows can't be interrupted |
 | Scourgelord Tyrannuss | 1700 | 34 | 1.1 s | 60 | The Pits of Saron's guardian: **Forceful Smash**, **Icy Blast**, **Unholy Power**, **Fallen Warriors**. Blows can't be interrupted |
 | Marwynn | 1600 | 32 | 1.05 s | 60 | The Hall of Reflections's guardian: **Obliterate**, **Well of Corruption**, **Shared Suffering**, **Those Who Failed**. Blows can't be interrupted |
+| Gormuk the Impaler | 2750 | 43 | 1.2 s | 60 | One of The Trial of the Crusaders's bosses: **Impale**, **Staggering Stomp**, **Rising Anger**. Blows can't be interrupted |
+| Dreadscayle | 2550 | 42 | 1.1 s | 60 | One of The Trial of the Crusaders's bosses: **Molten Spew**, **Fire Spit**, **Burning Bile**. Blows can't be interrupted |
+| Acidmaugh | 2550 | 42 | 1.1 s | 60 | One of The Trial of the Crusaders's bosses: **Acidic Spew**, **Acid Spit**, **Paralytic Toxin**. Blows can't be interrupted |
+| Icehowle | 3000 | 45 | 1.3 s | 60 | One of The Trial of the Crusaders's bosses: **Furious Charge**, **Massive Crash**, **Arctic Breath**. Blows can't be interrupted |
+| Lord Jaraxxas | 3050 | 46 | 1.2 s | 60 | One of The Trial of the Crusaders's bosses: **Fel Fireball**, **Legion Flame**, **Infernal Eruption**, **Fel Lightning**. Blows can't be interrupted |
+| Gorgrim Shadowcleeve | 2700 | 45 | 1 s | 60 | One of The Trial of the Crusaders's bosses: **Death Grip**, **Icebound Strike**, **Death Coil**, **Champions of the Horde**. Blows can't be interrupted |
+| Fjola Lightbain | 2700 | 43 | 1.05 s | 60 | One of The Trial of the Crusaders's bosses: **Light Vortex**, **Surge of Light**, **Twin Spike**. Blows can't be interrupted |
+| Eydis Darkbain | 2700 | 43 | 1.05 s | 60 | One of The Trial of the Crusaders's bosses: **Dark Vortex**, **Surge of Darkness**, **Twin Spike**. Blows can't be interrupted |
+| Anub'arakk the Traitor | 3700 | 46 | 1.25 s | 60 | The Trial of the Crusaders's guardian: **Impale**, **Leeching Swarm**, **Freezing Slash**, **Nerubian Burrowers**. Blows can't be interrupted |
 | Flame Leviathon | 2700 | 42 | 1.2 s | 60 | One of Ulduan's bosses: **Flame Vents**, **Battering Ram**, **Missile Barrage**. Blows can't be interrupted |
 | Ignus the Furnace Master | 2750 | 43 | 1.3 s | 60 | One of Ulduan's bosses: **Flame Jets**, **Scorch**, **Activate Constructs**. Blows can't be interrupted |
 | Razorscail | 2700 | 43 | 1.15 s | 60 | One of Ulduan's bosses: **Flame Breath**, **Devouring Flame**, **Wing Buffet**. Blows can't be interrupted |

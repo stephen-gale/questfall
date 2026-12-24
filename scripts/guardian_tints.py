@@ -61,6 +61,12 @@ COATS = {
     'molgeim': ('ironvrykul', [(dict(sat=(0, .35)), ['14100e', '4a3c32', '847062', 'c4b09c'], 1), (dict(hue=(15, 60), sat=(.35, 1)), ['1c0c08', '502818', '885038', 'c09070'], 1)]),
     'brundir': ('irondwarf', [(dict(sat=(0, .35)), ['101214', '3a3e42', '6c7074', 'b0b4b0'], 1.05), (dict(hue=(15, 60), sat=(.35, 1)), ['3c3c34', '74746a', 'a8a89a', 'dcdccc'], 1.1)]),
     'faceless_horror': ('faceless', [(dict(hue=(60, 180), sat=(.12, 1)), ['140c2c', '40306c', '7460a8', 'b8a8dc'], 1.05)]),
+    # The Trial of the Crusader: Dreadscale all ember, Acidmaw all bile, the traitor king paler for his second death.
+    'dreadscale': ('jormungar', [(dict(hue=(230, 340)), ['140818', '40204c', '6c3c6c', 'b07898'], 1), (dict(hue=(0, 60)), ['200c06', '5c2810', '9c4c20', 'd48448'], 1), (dict(hue=(180, 229)), ['1c3454', '4c7ca4', '88b8d8', 'd0ecfc'], 1)]),
+    'acidmaw': ('jormungar', [(dict(hue=(230, 340)), ['0c1808', '26401c', '4c7034', '94b464'], 1), (dict(hue=(0, 60)), ['1c1408', '4c3c1c', '80683c', 'bca870'], 1), (dict(hue=(180, 229)), ['4c3818', '9c7c3c', 'd8b86c', 'fff0b8'], 1.05)]),
+    'anubarakk': ('anubarak', [(dict(hue=(80, 225), sat=(.2, 1)), ['100c28', '38347c', '6c74c0', 'b8d4f8'], 1.05)]),
+    'shivarra_pain': ('shivarra', [(dict(hue=(200, 231), sat=(.45, 1)), ['240c08', '6c2c1c', 'a4543c', 'dc9478'], 1.0), (dict(hue=(100, 150)), ['3c0608', 'a01c1c', 'e8684c'], 1.0)]),
+    'infernal_felflame': ('infernal', [(dict(sat=(0, .35)), ['10100c', '34342c', '64645c', '9c9c90'], 0.95)]),
     'frostwarder': ('stonerevenant', [(dict(), ['061028', '1a4078', '3c78b8', '86b8e4'], 0.95)]),
     'gurubashi_amani': ('drakkari', [(TROLL, ['142808', '406c28', '7ca44c', 'b8d084'], .72), (VIOLET, ['1c0404', '8c1410', 'e83820', 'ff7c50'], 1.5), (TEAL, ['1c1c3c', '444890', '8488c4'], 1.1)]),
     'gurubashaxe_amani': ('drakkari', [(TROLL, ['141c08', '58701c', '9cac3c', 'd4dc7c'], .72), (VIOLET, ['042008', '107c1c', '38d840', '98f880'], 1.5), (TEAL, ['082c34', '1c7480', '5cc0c0'], 1.15)]),
