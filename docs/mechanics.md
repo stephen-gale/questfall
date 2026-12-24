@@ -3040,7 +3040,7 @@ All in `CHEST` (`src/engine/tuning.ts`).
 
 ## Mounts
 
-69 of them (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`): 46 sold, in six kinds, and 23 rare ones found (below). Those sold are each bought once on the **Mounts** tab at any market and kept for good. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
+69 of them (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`): 46 sold, in six kinds, and 23 rare ones found (below). Those sold are each bought once on the **Mounts** tab at any market and kept for good. The market shows only mounts you have the riding for: no Mounts tab before Apprentice Riding, no swift ones before Journeyman. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
 
 | | Needs | A mount costs | Speed |
 |---|---|---|---|
@@ -3095,7 +3095,7 @@ The speed is the mount's, so an ordinary one is still 60% once you can ride swif
 
 ## Companions
 
-Small creatures that follow you for show (`src/engine/companions.ts`): kept for good and shared by all your characters, each with its own one out at a time, summoned or dismissed under Collections → Companions, where those not found yet show only as dark silhouettes under a padlock (mounts too). Those you have come first, then the rest, both kind by kind (mounts within Ordinary, Swift and Rare). They don't fight, can't be hurt and give nothing. The first you get comes out by itself. (Not the Hunter's or Warlock's pet, which can be out beside one.)
+Small creatures that follow you for show (`src/engine/companions.ts`): kept for good and shared by all your characters, each with its own one out at a time, summoned or dismissed under Collections → Companions, where those not found yet show only as dark silhouettes under a padlock (mounts too). Each tab has a section for those owned and one, shut at first, for those not, both kind by kind (mounts not owned under Ordinary, Swift and Rare). They don't fight, can't be hurt and give nothing. The first you get comes out by itself. (Not the Hunter's or Warlock's pet, which can be out beside one.)
 
 All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (`docs/companions.md` has all 163 of theirs), and all are got the same way: 1 kill in 400 of its own mob leaves it, until you have it.
 
