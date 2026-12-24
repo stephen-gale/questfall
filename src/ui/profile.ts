@@ -1,14 +1,14 @@
-import { ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, SWIFT_LEVEL, MONEY, TWIN, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
+import { ARCANITE, ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, SWIFT_LEVEL, MONEY, TWIN, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up), and the difficulty picked.
-import { QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, setOf, setTier, epicItem, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from '../engine/loot';
+import { STRENGTH_SLOTS, QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, setOf, setTier, epicItem, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Strength, type StrengthSlot, type Style } from '../engine/loot';
 import { DIFFICULTY, MAX_LEVEL, NORMAL, validTalents, type Build, type Talents } from '../engine/talents';
 import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
 import type { RaceId } from './races';
 import type { Loadouts } from './loadout';
 import { COMPANION_WAS, type CompanionId } from '../engine/companions';
-import { companionPool, mountPool } from './sharedPool';
+import { arcanite, companionPool, mountPool } from './sharedPool';
 import { FIRST_MOUNT, isMount, mountDef, mountNow, mountPrice, type MountId } from '../engine/mounts';
 
 const KEY = 'laststand-character';
@@ -73,6 +73,7 @@ export interface Profile {
   pet?: PetFamily | null; // the Hunter's tamed beast (from level 10; tamed at the stable master by the archery range)
   looks?: string[]; // transmog: the class sets' armour looks collected (`slot:tN`, lookKey), kept for good even once the item's sold
   mog?: Partial<Record<GearSlot, SetTier>>; // transmog: the class set (its tier) whose look is shown in each armour slot over what's worn
+  strength?: Strength; // how many steps the Blacksmith has strengthened each gear slot (ARCANITE), whatever's worn there
   townSeed?: number; // their town's seed (kept from run to run till "Go to new town"; none yet: one's made at the first run)
   city?: string; // their city's name (learnt on setting out from it): where the character select says they are with no run to go back to
   gold?: number; // money, in copper (MONEY): from selling at merchants and from quests
@@ -177,7 +178,7 @@ export const wornNews = (p: Profile) => !!p.fresh?.some(id => Object.values(p.wo
 export const worn = (p: Profile) => GEAR_SLOTS.map(s => p.worn[s]).filter((x): x is Item => !!x);
 
 /** What the character takes into a run. */
-export const buildOf = (p: Profile): Build => ({ bounty: true, cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level, p.skills ?? []), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: mounted(p), mount: p.mount, pets: [...(p.pets ?? [])], mounts: [...(p.mounts ?? [])], skills: [...(p.skills ?? [])], have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight') }); // (newGame keeps it to the abilities you can use)
+export const buildOf = (p: Profile): Build => ({ bounty: true, cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level, p.skills ?? [], p.strength), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: mounted(p), mount: p.mount, pets: [...(p.pets ?? [])], mounts: [...(p.mounts ?? [])], skills: [...(p.skills ?? [])], have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight') }); // (newGame keeps it to the abilities you can use)
 
 /** An item picked up (straight away, mid-run): armour, a shield, a two-handed or a ranged weapon goes on if its slot is
  *  empty and the class can use it; a one-handed weapon never does (main hand or off hand is yours to choose), so it,
@@ -279,6 +280,17 @@ export function sellTrash(p: Profile): number {
   p.bag = p.bag.filter(it => !junk.includes(it)); p.gold = (p.gold ?? 0) + c;
   saveProfile(p);
   return c;
+}
+/** What a gear slot's next step costs at the Blacksmith, in Arcanite (none: it has them all). */
+export const strengthCost = (p: Profile, slot: StrengthSlot): number | undefined => ARCANITE.cost[p.strength?.[slot] ?? 0];
+/** Whether the Blacksmith could strengthen anything now. */
+export const canStrengthen = (p: Profile) => p.level >= ARCANITE.level && ARCANITE.cost[0] <= arcanite.have() && STRENGTH_SLOTS.some(sl => (strengthCost(p, sl) ?? Infinity) <= arcanite.have());
+/** Strengthen a slot a step, for good, if there's the Arcanite. */
+export function strengthen(p: Profile, slot: StrengthSlot): boolean {
+  const cost = strengthCost(p, slot);
+  if (p.level < ARCANITE.level || cost === undefined || arcanite.have() < cost) return false;
+  arcanite.add(-cost); p.strength = { ...p.strength, [slot]: (p.strength?.[slot] ?? 0) + 1 }; saveProfile(p);
+  return true;
 }
 /** Spend money, if there's enough. */
 export function spend(p: Profile, c: number): boolean {

@@ -1484,6 +1484,12 @@ export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, rares
  *  a tier; `coin`: how much more coin its mobs carry, a tier (these and the epics by `late` of a tier past RIFT.late). */
 export const RIFT_LOOT = { drops: [1, 4, 8], epic: 0.1, epicStep: 0.03, from: [1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110], set: [0.25, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], setStep: 0.05, most: 0.5, blue: 0.15, coin: 0.15, late: 0.4 };
 
+/** Arcanite (Steve 2026-12-24: level 60 questing "for collecting materials"; "Materials that strengthen your gear"): from
+ *  `level`, `quests` of it for the board's three handed in and `rare` for each rare elite slain out in a zone, none in
+ *  dungeons or rifts. The city's Blacksmith strengthens a gear slot with it, for good, whatever's worn there: each step costs
+ *  the next of `cost` and gives the attributes of what's in it `step` more. Every slot's five steps are worth about the next class set up. */
+export const ARCANITE = { level: 60, quests: 6, rare: 1, cost: [4, 6, 8, 10, 12], step: 0.04 };
+
 /** At most this many enemies swing at you at once; the rest circle, waiting their turn. */
 export const ATTACKERS = 7;
 export const CIRCLE_DIST = 2.8;

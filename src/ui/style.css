@@ -1444,3 +1444,14 @@ body.bigonly #ghost span { font-size: 17px; }
 .btn[data-n]:not([data-n=""])::after { content: attr(data-n); position: absolute; right: 5px; bottom: 5px; z-index: 3; min-width: 20px; height: 20px; border-radius: 10px; display: grid; place-items: center; font: 700 14px/1 var(--body); color: #ffe08a; background: #0b0a0cee; border: 1px solid #c9a862; box-sizing: border-box; pointer-events: none; }
 .btn.strike[data-n]:not([data-n=""])::after { right: 10px; bottom: 10px; }
 #banner small .nw { white-space: nowrap; }
+
+/* Arcanite, and the Blacksmith's steps (Steve 2026-12-24). */
+.arcs { display: inline-flex; align-items: center; gap: .3em; color: #ffcf7a; }
+.arcs svg { width: 1.35em; height: 1.35em; }
+.strline { display: block; color: #ffcf7a; text-align: center; }
+.arcpay { margin: 8px 0 0; display: flex; justify-content: center; gap: .5em; }
+.pips { display: flex; gap: 4px; margin-top: 3px; }
+.pips i { width: 20px; height: 5px; border-radius: 2px; background: #ffffff22; }
+.pips i.on { background: #ffb347; box-shadow: 0 0 5px #b0601c; }
+.buyrow .bt .plus { color: #3ee03a; }
+.pop.arcanite { color: #ffcf7a; font-size: 15px; font-weight: 700; animation-duration: 1.8s; }

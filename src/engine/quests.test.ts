@@ -7,7 +7,7 @@ import { doorOf } from './town';
 import { CELL, ZONES, standable, zone, zoneSeed } from './world';
 import { landingPlace, placeAt, placesOf } from './explore';
 import { rareNamed, rareType } from './rares';
-import { ARPG, BOUNTY, LEVELLING, pace, HEARTH, QUEST, ENEMIES } from './tuning';
+import { ARCANITE, ARPG, BOUNTY, LEVELLING, pace, HEARTH, QUEST, ENEMIES } from './tuning';
 import { newGame, O, arena, run, secs, kill, killLoot, sure, take, there, home, flyTo, idle } from './testkit';
 
 describe('a run', () => {
@@ -267,6 +267,25 @@ describe('a run', () => {
 
 });
 
+describe('Arcanite (level 60)', () => {
+  const paid = (ev: { type: string; amount?: number }[]) => ev.filter(e => e.type === 'arcanite').reduce((n, e) => n + e.amount!, 0);
+  it('comes with the board\'s three handed in at 60, never before', () => {
+    for (const level of [59, 60]) {
+      const s0 = newGame(7, zoneSeed(7, 'town'), { level, xp: 0 }), at = boardAt(s0)!; s0.player.pos = { x: at.x, z: at.z + 2 };
+      const r = run(s0, 1, { board: 'town' }); expect(paid(r.events)).toBe(0);
+      for (const x of r.s.givers) { x.have = questDef(r.s, x.quest).need; x.status = 'done'; }
+      expect(paid(run(r.s, 1, { board: 'town' }).events), `level ${level}`).toBe(level === 60 ? ARCANITE.quests : 0);
+    }
+  });
+  it('comes from a rare elite out in a zone at 60, not in a rift', () => {
+    const slay = (level: number, rift = false) => {
+      const s = sure(arena(['goblin', 0, -1.2])); s.level = level; s.enemies[0].rare = 'Gorefang'; s.enemies[0].hp = 1; s.fx = { ...s.fx, expertise: 1 };
+      if (rift) s.rift = { tier: 1, floor: 1, zone: 'forest', fill: 0, at: { ...s.player.pos }, face: 0, gate: { x: s.player.pos.x + 60, z: s.player.pos.z }, from: 0, seen: [], next: { zone: 'westfall', seed: 1 }, on: true };
+      const r = run(s, secs(5), { strike: true }); expect(r.events.some(e => e.type === 'kill')).toBe(true); return paid(r.events);
+    };
+    expect(slay(60)).toBe(ARCANITE.rare); expect(slay(59)).toBe(0); expect(slay(60, true)).toBe(0);
+  });
+});
 describe('bounties (Last Stand, as Diablo 3\'s)', () => {
   it('three bounties at a time, one objective each in three zones; handed in at the board only once all three are done, for one green or blue falling out of it; then three more', () => {
     const s0 = newGame(7, zoneSeed(7, 'town'), { level: 12, xp: 0 });
