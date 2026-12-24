@@ -132,12 +132,9 @@ HX, HY = 0.0, -0.03  # her head's centre (x, y)
 def build(c, rig, mats):
     metal, matte = mats['metal'], mats['matte']
     glow = mats.get('glow')
-    objs = {s: [] for s in ('head', 'shoulders', 'chest', 'hands', 'legs', 'feet')}
+    objs = {s: [] for s in SLOTS}
     def P(slot, m=None): return Part(f'Cloth_{slot}_{len(objs[slot])}', m or matte)
-    def done(slot, part, mirror=False):
-        fit(part)
-        objs[slot].append(part.build())
-        if mirror: objs[slot].append(part.build(mirror=True))
+    def done(slot, part, mirror=False): lay(objs, slot, part, mirror)
     def sh(slot, src, keep, off, sw, axis='z', m=None):
         objs[slot].append(shell(src, keep, off, sw, m or matte, f'Cloth_{slot}_{len(objs[slot])}', axis=axis))
     torso = lambda lo, hi: (lambda q: lo <= q.z <= hi)
@@ -237,18 +234,18 @@ def build(c, rig, mats):
         p = P('chest'); sheet(p, sw, {'hips': 1.0}, BD(0.34, 0.345, [(top, 0.98), (0.5, 1.06), (bottom, 1.16)], -w, w), ns=5, thick=0.014, rim=rim, rim_w=0.022, rim_h=0.01); done('chest', p)
     def sash(sw=PANEL2, rim=EDGE, clasp=None, h=0.05, tails=True, z=0.68):
         """A sash wound twice round the waist, its ends hanging at her side, held by a clasp."""
-        p = P('chest')
+        p = P('waist')
         for dz, k in ((0.022, 1.0), (-0.02, 1.02)): sheet(p, sw, HIPS, BD(0.315 * k, 0.33 * k, [(z + dz + h * 0.62, 0.975), (z + dz, 1.01), (z + dz - h * 0.62, 0.98)], 0, 360, back=0.25), ns=18, thick=0.02)
         if tails:
             for x, L in ((0.13, 0.3), (0.18, 0.23)): sheet(p, sw, HIPS, Sheet((x, -0.31, 0), UP, FRONT, 0.04, 0.03, [(z, 0.9), (z - L * 0.5, 1.0), (z - L, 1.25)], -80, 80), ns=3, thick=0.01, rim=rim, rim_w=0.02, rim_h=0.006)
-        done('chest', p)
-        if clasp: p = P('chest', metal); sheet(p, clasp, HIPS, BD(0.33, 0.345, [(z + 0.055, 0.98), (z, 1.03), (z - 0.055, 0.98)], -14, 14, keel=0.014, kw=14), ns=4); done('chest', p)
+        done('waist', p)
+        if clasp: p = P('waist', metal); sheet(p, clasp, HIPS, BD(0.33, 0.345, [(z + 0.055, 0.98), (z, 1.03), (z - 0.055, 0.98)], -14, 14, keel=0.014, kw=14), ns=4); done('waist', p)
     def belt(sw=STRAP, frame=METAL, z=0.68, h=0.07, plate=None):
-        p = P('chest'); sheet(p, sw, HIPS, BD(0.322, 0.325, [(z + h / 2, 0.995), (z, 1.01), (z - h / 2, 1.005)], 0, 360, back=0.254), ns=20, thick=0.045); done('chest', p)
-        p = P('chest', metal)
+        p = P('waist'); sheet(p, sw, HIPS, BD(0.322, 0.325, [(z + h / 2, 0.995), (z, 1.01), (z - h / 2, 1.005)], 0, 360, back=0.254), ns=20, thick=0.045); done('waist', p)
+        p = P('waist', metal)
         if plate: sheet(p, plate, HIPS, BD(0.33, 0.338, [(z + 0.055, 0.98), (z, 1.03), (z - 0.055, 0.98)], -17, 17, keel=0.012, kw=17), ns=4)
         else: buckle(p, frame, (0, -0.347, z), FRONT, UP, 0.05, h * 0.62, HIPS)
-        done('chest', p)
+        done('waist', p)
     def flaps(sw, rim=EDGE, n=3, L=0.2, gap=10, z=0.68, seg=((0, 48), (52, 102), (106, 158)), m=None):
         """Panels hanging from the belt over her hips."""
         p = P('chest', m)
@@ -266,7 +263,7 @@ def build(c, rig, mats):
         sheet(p, sw, la(), A, ns=14, thick=0.014, rim=rim, rim_w=0.026, rim_h=0.01)
         B = Sheet((0.6, 0, 1.107), (-1, 0, 0), (0, 0, -1), wide - 0.02, wide - 0.02, [(0.1, 0.6), (-0.115, 0.97, 0.05)], 0, 360, kw=110); sheet(p, lining, la(), B, ns=14, thick=0.004)
         sheet(p, back_ or glove, hand(), ARM(0.82, 0.118, [(0.05, 0.92), (0.0, 1.0), (-0.05, 0.97)], 80), ns=8, rim=rim, rim_w=0.014, rim_h=0.008)
-        done('hands', p, mirror=True)
+        p.whole = True; done('hands', p, mirror=True)
     def gauntlets(sw=MAIL, cuff=PANEL_L, rim=EDGE, hand_=PANEL_L, flare=1.24, m=None, straps=1):
         """Close gloves under a bracer flared at the elbow and strapped, a panel on the back of the hand, a knuckle guard."""
         for n in arms: sh('hands', n, in_arm(0.52, 0.98), 0.02, sw, axis='x', m=m)
@@ -337,6 +334,13 @@ def build(c, rig, mats):
         if diamond_: diamond(p, diamond_, rim, (0.575, -0.02, 1.107 + r * 1.06), (-0.15, -0.1, 1), (1, 0, 0), 0.042, 0.06, la())
         done('hands', p, mirror=True)
 
+    def cuffs(sw, rim=EDGE, diamond_=None):
+        '''A robe's bracers: a stiff band clasped round the wide sleeve above where it falls open, proud of it.'''
+        p = P('wrists', metal if rim == METAL else None)
+        A = Sheet((0.515, 0, 1.107), (-1, 0, 0), UP, 0.142, 0.142, [(-0.05, 1.06), (0.0, 1.0), (0.05, 0.97)], 0, 360); sheet(p, sw, la(), A, ns=14, thick=0.022, rim=rim, top_rim=True, rim_w=0.022, rim_h=0.013)
+        if diamond_: diamond(p, diamond_, rim, (0.515, -0.02, 1.107 + 0.155), (-0.05, -0.1, 1), (1, 0, 0), 0.036, 0.055, la())
+        done('wrists', p, mirror=True)
+
     # ═════════ 0 Linen: a headwrap knotted behind, a wrapped tunic to mid-thigh, a rope belt, bound shins ═════════
     if c == 0:
         p = P('head')
@@ -347,10 +351,10 @@ def build(c, rig, mats):
         pads(2, 0.14, sw=PANEL2, rim=EDGE_D)
         bodice(CLOTH2, front=PANEL, rim=EDGE_D)
         p = P('chest'); skirt(p, CLOTH, top=0.72, bottom=0.4, r_top=(0.3, 0.312), r_bot=(0.345, 0.335), hem=PANEL2, rings=3); done('chest', p)
-        p = P('chest')  # the rope, wound twice, knotted
+        p = P('waist')  # the rope, wound twice, knotted
         for dz in (0.015, -0.02): tube(p, EDGE, [V(0.318 * math.sin(a), -(0.33 if math.cos(a) > 0 else 0.258) * math.cos(a), 0.69 + dz + 0.01 * math.sin(2 * a)) for a in np.linspace(0, 2 * math.pi, 19)], [0.017] * 19, HIPS, sides=5)
         for x, L in ((0.05, 0.2), (0.09, 0.15)): tube(p, EDGE, [(0.06, -0.335, 0.68), (x, -0.355, 0.68 - L * 0.6), (x + 0.01, -0.365, 0.68 - L), (x + 0.012, -0.365, 0.65 - L)], [0.017, 0.015, 0.022, 0.012], HIPS, sides=5)
-        done('chest', p)
+        done('waist', p)
         gauntlets(sw=CLOTH, cuff=PANEL2, rim=EDGE_D, hand_=PANEL2, flare=1.05, straps=0)
         leggings(CLOTH2, wraps=3); shoes(sw=LEATHER, toe=None, cuff=PANEL_L, rim=EDGE_D, top=0.15)
 
@@ -362,7 +366,7 @@ def build(c, rig, mats):
             y = -0.15 + 0.1 * k; tube(p, EDGE, [S + V(0.13, y, -0.05), S + V(0.165, y, -0.12), S + V(0.17, y, -0.13), S + V(0.175, y, -0.22)], [0.01, 0.022, 0.012, 0.024], ua(), sides=5)
         done('shoulders', p, mirror=True)
         bodice(CLOTH2, collar=PANEL2, yoke=BROCADE); robe(BROCADE, CLOTH2); sash(PANEL_A, clasp=METAL)
-        sleeves(); leggings(CLOTH_D); shoes(curl=0.05)
+        sleeves(); cuffs(PANEL_A); leggings(CLOTH_D); shoes(curl=0.05)
 
     # ═════════ 2 Duskweave (Black Mageweave): black cloth split to the hip, silver trim, blades on the shoulders ═════════
     elif c == 2:
@@ -376,9 +380,10 @@ def build(c, rig, mats):
         F = BD(0.302, 0.33, [(1.18, 0.76), (1.08, 0.88), (0.97, 0.97), (0.7, 1.0)], 0, 90); p = P('chest')  # lavender scrollwork at the throat, a pointed girdle of scale
         for sx in (-1, 1):
             for z, r in ((1.12, 0.03), (1.055, 0.036), (0.985, 0.028)): tube(p, TRIM, [F.at(sx * (7 + math.degrees(3.1 * r * (1 - math.cos(t)))), *F.row_at(z + r * math.sin(t)), 0.014) for t in np.linspace(0, 1.7 * math.pi, 9)], [0.009] * 9, SPINE, sides=4)
+        done('chest', p); belt(PANEL2, plate=METAL, h=0.06); p = P('waist')
         plaque(p, SCALE, TRIM, [(-0.16, 0.09), (0, 0.15), (0.16, 0.09), (0.12, -0.03), (0, -0.15), (-0.12, -0.03)], (0, -0.352, 0.72), (1, 0, 0), (0, 0, 1), HIPS, thick=0.025, rim_w=0.014, rim_h=0.008)
-        done('chest', p)
-        sleeves(PANEL, wide=0.17, glove=CLOTH2); leggings(CLOTH2, knee=PANEL); shoes(sw=CLOTH, toe=PANEL, cuff=PANEL)
+        done('waist', p)
+        sleeves(PANEL, wide=0.17, glove=CLOTH2); cuffs(PANEL2, METAL); leggings(CLOTH2, knee=PANEL); shoes(sw=CLOTH, toe=PANEL, cuff=PANEL)
 
     # ═════════ 3 Umbral (Shadoweave): a violet robe over black, a black hood and violet mask, a gold belt ═════════
     elif c == 3:
@@ -392,7 +397,7 @@ def build(c, rig, mats):
         bodice(CLOTH2, collar=PANEL2, yoke=PANEL2, wrap=False); robe(CLOTH, CLOTH2, gap=14); tabard(PANEL2, w=17, bottom=0.17); belt(STRAP, plate=METAL)
         p = P('chest'); sheet(p, PANEL2, SPINE, BD(0.306, 0.338, [(1.12, 0.84), (1.05, 0.91), (0.95, 0.99), (0.7, 1.01)], -17, 17), ns=5, thick=0.012, rim=EDGE, rim_w=0.016, rim_h=0.008); done('chest', p)  # its front panel, throat to hem
         gem('chest', (0, -0.365, 0.68), (0.032, 0.02, 0.032), HIPS)
-        sleeves(PANEL, lining=CLOTH2, glove=CLOTH2, wide=0.195); leggings(CLOTH2); shoes(curl=0.06)
+        sleeves(PANEL, lining=CLOTH2, glove=CLOTH2, wide=0.195); cuffs(PANEL2); leggings(CLOTH2); shoes(curl=0.06)
 
     # ═════════ 4 Boneshroud (Necropile): a black-teal shroud, bone ribs and spines, a pale crown on the hood ═════════
     elif c == 4:
@@ -411,7 +416,7 @@ def build(c, rig, mats):
             for s in (-1, 1): tube(p, TRIM, [F.at(s * a, *F.row_at(z), 0.004) for a, z in ((12 + 15 * i, 1.13 - 0.02 * i), (22 + 15 * i, 1.02 - 0.03 * i), (12 + 9 * i, 0.9 - 0.02 * i), (3 + 3 * i, 0.8 - 0.01 * i))], [0.012, 0.018, 0.014, 0.004], SPINE, sides=5)
         done('chest', p)
         robe(CLOTH, CLOTH2, gap=26, rim=EDGE_D); belt(STRAP, plate=BONE); skull('chest', (0, -0.375, 0.63), 0.62, HIPS)
-        sleeves(PANEL, wide=0.18, rim=EDGE_D, glove=CLOTH2, back_=BONE); leggings(CLOTH_D); shoes(sw=CLOTH, rim=EDGE_D)
+        sleeves(PANEL, wide=0.18, rim=EDGE_D, glove=CLOTH2, back_=BONE); cuffs(PANEL_L, BONE); leggings(CLOTH_D); shoes(sw=CLOTH, rim=EDGE_D)
 
     # ═════════ 5 Spellwarden's (Magister's, the Mage's Tier 0): crimson and violet, gold, a flared high collar ═════════
     elif c == 5:
@@ -427,7 +432,7 @@ def build(c, rig, mats):
         p = P('shoulders', metal); tube(p, TRIM, [S + V(0.05, 0, 0.07), S + V(0.12, 0, 0.17), S + V(0.12, 0, 0.27), S + V(0.07, 0, 0.35)], [0.05, 0.04, 0.026, 0.0], ua(), sides=6); done('shoulders', p, mirror=True)
         bodice(CLOTH2, yoke=HEM, collar=PANEL2); robe(BROCADE, CLOTH2, gap=26); tabard(PANEL2, w=17, bottom=0.24); sash(PANEL2, clasp=METAL)
         gem('chest', (0, -0.31, 1.09), (0.04, 0.022, 0.045), CHEST)
-        sleeves(wide=0.2, back_=PANEL2); leggings(CLOTH2); shoes(curl=0.08)
+        sleeves(wide=0.2, back_=PANEL2); cuffs(HEM, diamond_=GEM); leggings(CLOTH2); shoes(curl=0.08)
 
     # ═════════ 6 Faithful (Devout, the Priest's Tier 0): a lavender robe and stole, a tall mitre, stepped mantles ═════════
     elif c == 6:
@@ -444,7 +449,7 @@ def build(c, rig, mats):
         blade_geo(p, PANEL, S + V(0.04, 0.12, 0.05), V(0.35, 0.3, 1), V(1, 0, 0), 0.3, 0.17, t=0.035, bones=ua())
         done('shoulders', p, mirror=True)
         bodice(CLOTH, collar=PANEL2, yoke=PANEL2); robe(CLOTH, CLOTH2, flare=(0.4, 0.38), gap=30); stole(HEM); sash(PANEL2, tails=False, clasp=METAL)
-        sleeves(wide=0.2, back_=PANEL2); leggings(CLOTH); shoes(sw=DARKC)
+        sleeves(wide=0.2, back_=PANEL2); cuffs(HEM); leggings(CLOTH); shoes(sw=DARKC)
 
     # ═════════ 7 Nightwhisper (Dreadmist, the Warlock's Tier 0): a violet hood crowned with spikes, skull pads ═════════
     elif c == 7:
@@ -461,7 +466,7 @@ def build(c, rig, mats):
         for y, k in ((-0.02, 1.0), (0.1, 0.75)): tube(p, BONE, [S + V(0.06, y, 0.07), S + V(0.16, y + 0.03, 0.07 + 0.12 * k), S + V(0.2, y - 0.03, 0.07 + 0.25 * k), S + V(0.14, y - 0.12, 0.07 + 0.32 * k)], [0.045 * k, 0.038 * k, 0.025 * k, 0.0], ua(), sides=6)
         done('shoulders', p, mirror=True)
         bodice(CLOTH2, yoke=HEM, collar=PANEL2, high=0.02); robe(BROCADE, CLOTH2, flare=(0.4, 0.38), gap=26); tabard(PANEL2, w=17); belt(STRAP, plate=METAL); skull('chest', (0, -0.385, 0.625), 0.7, HIPS)
-        sleeves(wide=0.2, glove=CLOTH2, back_=PANEL_A); leggings(CLOTH2); shoes(curl=0.07)
+        sleeves(wide=0.2, glove=CLOTH2, back_=PANEL_A); cuffs(PANEL2, METAL); leggings(CLOTH2); shoes(curl=0.07)
 
     # ═════════ 8 Stormcaller's (The Elements, the Shaman's Tier 0, mail): blue mail, bronze, forked totem pads ═════════
     elif c == 8:
@@ -609,11 +614,11 @@ def build(c, rig, mats):
         for q_ in range(15):  # (gold fangs standing up round the foot of it, each swinging with its own thigh)
             a = math.radians(-126 + 18 * q_); x_ = 0.41 * math.sin(a); y_ = -(0.392 if math.cos(a) > 0 else 0.25) * math.cos(a); side = max(-1.0, min(1.0, x_ / 0.15)); W2 = {'hips': 0.3, 'upperleg.l': 0.35 * (1 + side) + 1e-4, 'upperleg.r': 0.35 * (1 - side) + 1e-4}
             p = P('chest'); jag(p, ART5, (x_, y_, 0.125), (-0.12 * math.sin(a), 0.12 * math.cos(a), 1), (math.cos(a), math.sin(a), 0), 0.26 if q_ % 2 else 0.18, 0.115, W2, t=0.03); done('chest', p)
-        p = P('chest', metal); B = BD(0.33, 0.345, [(0.75, 0.985), (0.68, 1.015), (0.61, 1.0)], 0, 360, back=0.25); sheet(p, PANEL2, HIPS, B, ns=20, thick=0.03, rim=TRIM, top_rim=True, rim_w=0.024)
+        p = P('waist', metal); B = BD(0.33, 0.345, [(0.75, 0.985), (0.68, 1.015), (0.61, 1.0)], 0, 360, back=0.25); sheet(p, PANEL2, HIPS, B, ns=20, thick=0.03, rim=TRIM, top_rim=True, rim_w=0.024)
         sheet(p, PANEL2, HIPS, BD(0.34, 0.355, [(0.63, 0.99), (0.54, 1.05), (0.43, 1.1)], -17, 17), ns=4, thick=0.016, rim=TRIM, rim_w=0.02); disc = [(math.sin(t_), math.cos(t_)) for t_ in np.linspace(0, 2 * math.pi, 13)[:-1]]
         emblem(p, DARKC, B, 0.68, 0, 0.1, 0.1, HIPS, TRIM, out=0.035, pts=disc); emblem(p, ART5, B, 0.68, 0, 0.055, 0.062, HIPS, TRIM, out=0.055, pts=((0, -1), (0.4, -0.2), (1, 0.3), (0.5, 1), (0, 0.3), (-0.5, 1), (-1, 0.3), (-0.4, -0.2)))
         for a in (-40, 40): emblem(p, ART5, B, 0.67, a, 0.055, 0.07, HIPS, TRIM, out=0.02, pts=((0, -1.3), (1, 0.6), (0, 0.3), (-1, 0.6)))
-        done('chest', p)
+        done('waist', p)
         gauntlets(sw=CLOTH2, cuff=LAVA, hand_=PANEL2, rim=METAL, straps=0); bracer(LAVA, METAL, r=0.15, wide=True)
         leggings(CLOTH2); shoes(sw=DARKC, toe=ART5, cuff=ART5, curl=0.07, rim=METAL)
 

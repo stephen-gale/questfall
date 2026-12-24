@@ -17,7 +17,7 @@ describe('loot pools hold only usable items', () => {
 });
 
 /** All of Tier 0 held, so blues are any (from level 50 they're its pieces till then). */
-const all = Object.fromEntries((['head', 'shoulders', 'chest', 'hands', 'legs', 'feet', 'one', 'shield', 'two', 'ranged', 'quiver', 'orb'] as ItemKind[]).map(k => [k, 6]));
+const all = Object.fromEntries((['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'one', 'shield', 'two', 'ranged', 'quiver', 'orb'] as ItemKind[]).map(k => [k, 6]));
 
 // Drops once stopped at item level 30, the cap before 60.
 it('drops keep pace with your level to 60, and never pass it', () => {
