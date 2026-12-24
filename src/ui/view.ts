@@ -101,8 +101,8 @@ interface Body { fig: Figure; slot: string | null; sinking: boolean }
 
 /** How long the throw at a spell's end takes (s); how far a guardian leans back into a great move and down with it, and how
  *  far a stunned one sways (rad); how long a roar lasts (s). */
-/** How fast a hero's run is played at his own pace. (His feet would keep to the ground at 0.76, but that looks heavy.) */
-const HERO_RUN = 0.9;
+/** How fast a hero's run is played at his own pace. (His feet would keep to the ground at about 0.65, but that looks heavy.) */
+const HERO_RUN = 0.82;
 const CAST_LAST = 0.32, GREAT = { back: 0.13, down: 0.12 }, DAZED = 0.07, ROAR = 1.3;
 /** A guardian's great move, by what it is and how he fights: thrown down on the ground all round him, cast, or his own blow. */
 function greatBlow(f: Figure, own: string, kind: GuardianMove['kind']): Clip | null {

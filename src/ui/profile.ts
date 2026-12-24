@@ -1,7 +1,7 @@
 import { ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, MONEY, TWIN, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up), and the difficulty picked.
-import { QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, setOf, setTier, epicItem, pieceKey, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from '../engine/loot';
+import { QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, setOf, setTier, epicItem, pieceKey, sharedOut, matching, SETS, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from '../engine/loot';
 import { DIFFICULTY, MAX_LEVEL, NORMAL, validTalents, type Build, type Talents } from '../engine/talents';
 import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
@@ -80,6 +80,7 @@ export interface Profile {
   bags?: number; // how many of BAG.bags have been bought (each adds its slots)
   xpScale?: number; // the XP_SCALE its XP was saved at (none: 1, before XP was shown ten times bigger, 2026-12-20)
   dots4?: boolean; // saved in the hour the opening moves came sooner (2026-12-23): put right on loading
+  slots8?: boolean; // gear with bracers and belts (2026-12-24: a character from before was given its own, `withWrists`)
   cap60?: boolean; // levels on the 60 scale (2026-12-17: a character from before had its level and its gear's moved, `to60`)
   ranks?: Partial<Record<AbilityId, number>>; // the rank of each trained ability (none listed: rank 1; characters from before ranks: every rank their level allowed)
   trained?: AbilityId[]; // abilities trained at the class's trainer (characters from before: every one their level allowed)
@@ -103,7 +104,7 @@ export const nameOf = (p: { name?: string | null; cls: ClassId }) => p.name?.tri
 
 /** A level on the old 30 scale on the new 60 one (as strong: `pace` in tuning.ts). */
 export const to60 = (level: number) => Math.min(60, Math.ceil(1 + (level - 1) * 59 / 29));
-const fresh = (cls: ClassId = 'knight'): Profile => ({ cls, cap60: true, xpScale: XP_SCALE, level: 1, xp: 0, talents: {}, ranks: {}, worn: starterGear(cls), bag: [], nextItem: 3, difficulty: NORMAL }); // (a poor sword and shield, or dagger and bow)
+const fresh = (cls: ClassId = 'knight'): Profile => ({ cls, cap60: true, slots8: true, xpScale: XP_SCALE, level: 1, xp: 0, talents: {}, ranks: {}, worn: starterGear(cls), bag: [], nextItem: 3, difficulty: NORMAL }); // (a poor sword and shield, or dagger and bow)
 
 export function loadProfile(): Profile {
   let json: string | null = null;
@@ -163,9 +164,27 @@ export function parseProfile(json: string | null): Profile {
     p.worn = out;
     p.bag = [...p.bag.map(v => upgradeItem(v as unknown as Record<string, unknown>)).filter((x): x is Item => !!x), ...off].reduce<Item[]>((bag, it) => { if (!stackUp(bag, it)) bag.push(it); return bag; }, []); // (greys from before stacks: stacked)
     if (p.looks?.some(k => !/:t\d+$/.test(k))) { p.looks = p.looks.filter(k => /:t\d+$/.test(k)); delete p.mog; } // (from when any armour's look could be worn: a class of gear's, not a set's)
+    if (!stored.slots8) withWrists(p);
     for (const it of [...Object.values(p.worn), ...p.bag]) if (it) learnLook(p, it);
     return p;
   } catch { return fresh(); }
+}
+
+/** Bracers and belts (2026-12-24): a character from before had their armour and points in its other six pieces. Those are shared
+ *  out as they are now, bracers to match its gloves and a belt to match its boots make up the rest, and a set it had found
+ *  all of is still whole. */
+function withWrists(p: Profile) {
+  for (const [sl, it] of Object.entries(p.worn)) p.worn[sl as GearSlot] = sharedOut(it);
+  p.bag = p.bag.map(sharedOut);
+  const w = p.worn;
+  let id = Math.max(p.nextItem, ...[...Object.values(w), ...p.bag].map(i => i.id + 1));
+  const like = { wrists: w.hands ?? w.chest ?? w.legs ?? w.feet, waist: w.feet ?? w.legs ?? w.chest ?? w.hands };
+  for (const sl of ['wrists', 'waist'] as const) if (!w[sl] && like[sl] && ARMOUR_SLOTS.includes(like[sl].kind as GearSlot)) w[sl] = matching(like[sl], sl, id++, p.cls);
+  p.nextItem = id;
+  const had = ARMOUR_SLOTS.filter(sl => sl !== 'wrists' && sl !== 'waist'), looks = p.looks ??= [];
+  SETS.forEach((_, t) => { if (had.every(sl => hasLook(p, sl, t as SetTier))) for (const sl of ['wrists', 'waist'] as const) if (!hasLook(p, sl, t as SetTier)) looks.push(lookKey(sl, t as SetTier)); });
+  if (p.mog) { p.mog.wrists ??= p.mog.hands; p.mog.waist ??= p.mog.chest; }
+  p.slots8 = true;
 }
 
 export function saveProfile(p: Profile) {

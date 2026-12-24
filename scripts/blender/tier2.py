@@ -87,7 +87,7 @@ def judgement(k, w):
     for a in (-27, 27): k.panel(w.white, w.rim, w=6.5, bottom=0.2, at=a, k=1.03, m='metal', ns=2)
     k.hang(w.tab, w.rim, [(-0.13, 0), (0.13, 0), (0.15, 0.2), (0.09, 0.3), (0.0, 0.52), (-0.09, 0.3), (-0.15, 0.2)], at=(0, -0.375, 0.7), tilt=0.13, m='metal', thick=0.03, rim_w=0.024)
     B = k.belt(w.gold, w.rim, h=0.09, m='metal')
-    with k.on('chest', 'metal') as p:
+    with k.on('waist', 'metal') as p:
         for a in (-52, 52): emblem(p, w.ruby, B, 0.68, a, 0.05, 0.055, HIPS, w.rim, out=0.03)
         emblem(p, w.gold, B, 0.69, 0, 0.12, 0.08, HIPS, w.rim, out=0.045)
     k.glove(w.under, w.gold, w.rim, m='metal'); k.bracer(w.gold, w.rim, r=0.142, flare=1.3, m='metal')
@@ -277,7 +277,7 @@ def transcendence(k, w):
     k.panel(w.front, w.rim, w=24, bottom=0.12, k=1.01)
     for a in (-60, 60): k.panel(w.side, w.rim, w=26, bottom=0.17, top=0.5, at=a, k=1.02, ns=5)
     B = k.belt(w.bronze, w.rim, h=0.09, m='metal')
-    with k.on('chest', 'metal') as p:
+    with k.on('waist', 'metal') as p:
         emblem(p, w.cream, B, 0.68, 0, 0.12, 0.085, HIPS, w.rim, out=0.035, pts=((0, -1.2), (0.6, -0.6), (1.1, 0.5), (0.4, 0.5), (0, 0.9), (-0.4, 0.5), (-1.1, 0.5), (-0.6, -0.6))); ball(p, w.blue, (0, -0.415, 0.675), (0.036, 0.022, 0.045), HIPS, rings=5, sides=8)
     k.glove(w.glove, w.glove, w.rim); k.sleeve(w.quilt, w.under, w.hem, wide=0.18, drop=0.05); k.bracer(w.teal, w.rim, x=0.53, r=0.13, w=0.055, flare=1.15)
     k.leg('legs', w.under); k.boot(w.bronze, None, w.rim, sole=w.dark, toe=w.bronze, tip=0.04)
@@ -354,7 +354,7 @@ def tenstorms(k, w):
         D = k.BD(0.375, 0.375, [(0.6, 1.0), (0.4, 1.06)], -90, 90)
         for a, b, z in ((-62, -4, 0.5), (4, 62, 0.5), (-34, 34, 0.42)): chain(p, w.link, D.at(a, *D.row_at(z), 0.01), D.at(b, *D.row_at(z), 0.01), 0.05, 9, HIPS, r=0.024)
     B = k.belt(w.brown, w.edge, h=0.09)
-    with k.on('chest', 'metal') as p:
+    with k.on('waist', 'metal') as p:
         for a in (-28, 0, 28): emblem(p, w.blue, B, 0.69, a, 0.05, 0.045, HIPS, w.rim, out=0.03, pts=[(math.cos(t), math.sin(t)) for t in np.linspace(0, 2 * math.pi, 9)[:-1]])
     k.glove(w.brown, w.brown, w.edge); C = k.bracer(w.violet, w.rim, x=0.6, r=0.135, w=0.09, flare=1.15, m='metal')
     with k.on('hands', 'metal', True) as p: diamond(p, w.blue, w.rim, (0.6, 0, 1.107 + 0.142), (0.05, 0, 1), (1, 0, 0), 0.035, 0.06, la())

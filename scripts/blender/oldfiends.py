@@ -16,6 +16,7 @@ from oldhides import *
 from oldhides import FORMS as _E, make, teeth, locks, backline, unpack, muscle, coated, tailbones, one_, IV, NOSE, TOOTH, shank, hooves, skirt_
 from northhalls import slab
 from outhalls import wings
+from kinds import stand
 _E.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 PLATE, STOLE, GOLDW, HOOF, PELT = 60, 61, 62, 63, 64
@@ -26,12 +27,11 @@ def apron(m, y, z, L, w, pid, tip=0.35, th=0.02, bone='hips'):      # a cloth hu
 
 
 # ---- Drakonids ----
-DK = dict(leg=2.85, spine=1.06, sh=0.45, arm=1.5, w=1.28, ak=1.22, lk=1.05, hk=1.45, fk=1.7, wide=1.7, waist=0.9, hump=0.7, digi=1.4, fingers=4, toes=3, bend={'spine': 6, 'chest': 14, 'head': -14})
 RED = dict(hide=((40, 8, 8), (104, 24, 20), (168, 62, 44)), belly=((96, 46, 26), (180, 116, 70), (226, 176, 124)), eye=(255, 190, 60))
 BLK = dict(hide=((16, 14, 18), (52, 46, 54), (104, 94, 104)), belly=((104, 46, 14), (186, 104, 44), (236, 170, 96)), eye=(255, 150, 40))
 def drakonid_(name, caster):
     TL = [(0, 0.14, 1.0), (0, 0.6, 0.8), (0, 1.1, 0.62), (0, 1.62, 0.54), (0, 2.2, 0.56)]
-    m = make(name, DK, bones=tailbones(TL)); tg, HP, SP, CH, HD = unpack(m); HP_ = lambda q: V((q[0], q[1], q[2] * HP.z))
+    m = stand('drakonid', name, bones=tailbones(TL)); m.w_ = 1.28; tg, HP, SP, CH, HD = unpack(m); HP_ = lambda q: V((q[0], q[1], q[2] * HP.z))
     def sculpt(hb):      # a dragon's face, short and broad: heavy brows, a blunt snout, a grin of teeth
         hb(0, 0.02, 0.05, 0.14, 1.0, 1.15, 0.95); hb(0, -0.13, 0.0, 0.1, 1.0, 1.35, 0.8); hb(0, -0.27, -0.03, 0.07, 1.15, 1.05, 0.8); hb(0, -0.15, -0.12, 0.072, 1.1, 1.7, 0.5); hb(0, 0.06, -0.12, 0.13, 1, 1, 1.2)
         for s in (1, -1): hb(0.072 * s, -0.12, 0.085, 0.045, 1.1, 1.5, 0.7); hb(0.065 * s, -0.19, 0.04, 0.03, 1.2, 1.1, 0.7, neg=True); hb(0.038 * s, -0.33, 0.0, 0.026); hb(0.1 * s, -0.03, -0.06, 0.065, 0.8, 1.2, 1.1)
@@ -196,7 +196,7 @@ def lostone():
 def dreadlord():
     def bones(eb):
         for s, x in SIDES: c = eb['chest'].head.copy(); a = eb.new(f'wing.{x}'); a.head = c + V((0.1 * s, 0.2, 0.2)); a.tail = c + V((0.72 * s, 0.5, 0.98)); a.parent = eb['chest']
-    m = make('Dreadlord', dict(leg=2.9, spine=1.15, sh=0.36, arm=1.55, w=1.02, ak=0.94, lk=0.86, hk=1.2, fk=0.8, waist=0.72, wide=1.4, digi=1.0, fingers=4, toes=0, bend={'spine': 2, 'chest': 8, 'head': -6}), bones=bones); m.digi_ = 1.0; tg, HP, SP, CH, HD = unpack(m); k = 1.14
+    m = stand('dreadlord', 'Dreadlord', bones=bones); m.w_ = 1.02; m.digi_ = 1.0; tg, HP, SP, CH, HD = unpack(m); k = 1.14
     def sculpt(hb):      # a long, gaunt, cruel face: a high brow, sharp cheeks, a pointed chin
         hb(0, 0.03, 0.08, 0.125, 0.95, 1.1, 1.1); hb(0, -0.07, -0.03, 0.095, 0.95, 1.0, 1.2); hb(0, -0.12, 0.06, 0.038, 2.0, 0.8, 0.55); hb(0, -0.15, -0.0, 0.028, 0.8, 1.0, 1.8); hb(0, -0.115, -0.135, 0.046, 0.95, 1.0, 1.1)
         for s in (1, -1): hb(0.048 * s, -0.15, 0.025, 0.026, 1.2, 0.8, 0.7, neg=True); hb(0.078 * s, -0.09, -0.015, 0.036); hb(0.07 * s, -0.12, -0.085, 0.026, 0.8, 1, 1.4, neg=True)

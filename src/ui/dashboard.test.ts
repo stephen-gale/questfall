@@ -7,7 +7,7 @@ import { emptyStats } from './stats';
 const hero = (cls: ClassId, tiers: SetTier[], more = {}) => ({ stats: emptyStats(), profile: parseProfile(JSON.stringify({ cls, level: 60, cap60: true, looks: tiers.flatMap(t => ARMOUR_SLOTS.map(sl => lookKey(sl, t))), ...more })) });
 
 describe('the home screen\'s figures', () => {
-  it('counts a set only once all six pieces are found', () => {
+  it('counts a set only once all eight pieces are found', () => {
     const h = hero('mage', [0, 3]);
     h.profile.looks!.push(lookKey('head', 4));
     expect(heroLine(h).sets).toBe(2);

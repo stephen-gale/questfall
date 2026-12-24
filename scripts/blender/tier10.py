@@ -194,7 +194,7 @@ def crimson(k, w):
     F, G, B = trunk(k, w, m='matte', back=w.silk, collar=w.pale, belt=w.grey, h=0.09, rows=((1.18, 0.78), (1.08, 0.92), (0.97, 1.0), (0.85, 0.98), (0.74, 0.99)), pouch=w.silk)
     with k.on('chest', 'metal') as p:
         for q in (-1, 1): plaque(p, w.pale, w.rim, [(0.0, -0.06), (0.1 * q, 0.02), (0.14 * q, 0.15), (0.07 * q, 0.08), (0.0, 0.02)][::q], G.at(3 * q, *G.row_at(1.0), 0.025), (1, 0.15 * q, 0), UP, CHEST, thick=0.02, rim_w=0.01); plaque(p, w.pale, w.rim, [(0.0, 0.0), (0.05 * q, 0.03), (0.09 * q, -0.1), (0.0, -0.28), (0.02 * q, -0.1)][::q], (0.03 * q, -0.4, 0.62), (1, 0.1 * q, 0), (0, 0.12, 1), HIPS, thick=0.02, rim_w=0.01)
-    gown(k, w, w.robe, w.hem, front=w.front, fw=17, side=w.silk, sa=38, sw=12, sleeve=w.silk, lining=w.dark, back=w.grey, m='matte', shoe=w.grey, wide=0.21); badge(k, w, B, w.pale, pts=((0, -1.3), (1, 0), (0, 1.3), (-1, 0)), r=(0.1, 0.09))
+    gown(k, w, w.robe, w.hem, front=w.front, fw=17, side=w.silk, sa=38, sw=12, sleeve=w.silk, lining=w.dark, back=w.grey, m='matte', shoe=w.grey, wide=0.21); k.cuff(w.pale, w.rim, m='metal'); badge(k, w, B, w.pale, pts=((0, -1.3), (1, 0), (0, 1.3), (-1, 0)), r=(0.1, 0.09))
     for at, s, b in ((G.at(0, *G.row_at(0.98), 0.04), 0.05, SPINE), (B.at(0, *B.row_at(0.68), 0.06), 0.055, HIPS), (V(0, -0.49, 0.22), 0.075, HIPS), (V(-0.12, -0.42, 0.55), 0.034, HIPS), (V(0.12, -0.42, 0.55), 0.034, HIPS)):
         with k.on('chest', 'glow') as p: diamond(p, w.green_g, w.green_g, at, (0, -1, 0), UP, s * 0.75, s * 1.25, b, thick=0.03, rim_w=0.01)
     k.cape(w.cape)

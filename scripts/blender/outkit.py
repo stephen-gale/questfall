@@ -123,6 +123,13 @@ class Man:
         for i, w in enumerate(W):
             for q, v in zip(g, w):
                 if v > 0.01: q.add([i], v, 'REPLACE')
+        if z1 < 0.2 and not gap and not getattr(m, 'slimmed', False):      # (a robe to the ground: the legs in it slimmed, or a stride puts a thigh through the cloth)
+            m.slimmed = True
+            for leg, x in zip(m.legs, 'lr'):
+                a, b, c = bh(f'upperleg.{x}'), bh(f'lowerleg.{x}'), bh(f'foot.{x}')
+                for v in leg.data.vertices:
+                    z = v.co.z; k = 0.5 * min(1, max(0, (z - z1 - 0.06) / 0.1))
+                    if z < z0 + 0.05: q = a.lerp(b, min(1, max(0, (a.z - z) / (a.z - b.z)))) if z > b.z else b.lerp(c, min(1, (b.z - z) / (b.z - c.z))); v.co.x += (q.x - v.co.x) * k; v.co.y += (q.y - v.co.y) * k
         m.extra.append(o); return o
     def shell(m, s, x, c, r, pid, turn=0.35, g=0.6, bone=None, seg=14, rings=8):
         """A pauldron's plate laid on the shoulder: c its middle from the joint across and back, and how far it stands off the skin."""

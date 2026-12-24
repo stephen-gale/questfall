@@ -254,9 +254,9 @@ function build(): Achievement[] {
   // Each bag bought from a merchant (Steve, 2026-12-18), one after another as BAG sells them.
   BAG.bags.forEach((b, i) => add('loot', `bag${i + 1}`, b.name, `Buy a ${b.name} from a merchant`, 1, p => (p.bags ?? 0) > i ? 1 : 0));
   const wears = (p: Progress, sl: GearSlot, ...of: Item['rarity'][]) => !!p.worn[sl] && of.includes(p.worn[sl]!.rarity);
-  every('loot', 'blue-set', 'Dressed in Blue', 'Wear rare (blue) or better armour in all six armour slots', ARMOUR_SLOTS, sl => SLOT_NAMES[sl], (p, sl) => wears(p, sl, 'blue', 'epic'));
-  every('loot', 'epic-set', 'Dressed to Kill', 'Wear epic armour in all six armour slots', ARMOUR_SLOTS, sl => SLOT_NAMES[sl], (p, sl) => wears(p, sl, 'epic'), 25);
-  add('loot', 'full-set', 'Matching Outfit', 'Wear all six pieces of a class set', 6, p => {
+  every('loot', 'blue-set', 'Dressed in Blue', 'Wear rare (blue) or better armour in every armour slot', ARMOUR_SLOTS, sl => SLOT_NAMES[sl], (p, sl) => wears(p, sl, 'blue', 'epic'));
+  every('loot', 'epic-set', 'Dressed to Kill', 'Wear epic armour in every armour slot', ARMOUR_SLOTS, sl => SLOT_NAMES[sl], (p, sl) => wears(p, sl, 'epic'), 25);
+  add('loot', 'full-set', 'Matching Outfit', 'Wear all eight pieces of a class set', ARMOUR_SLOTS.length, p => {
     const n: Partial<Record<SetTier, number>> = {};
     for (const sl of ARMOUR_SLOTS) { const it = p.worn[sl], t = it ? setTier(it) : undefined; if (t !== undefined) n[t] = (n[t] ?? 0) + 1; }
     return Math.max(0, ...Object.values(n));
@@ -264,7 +264,7 @@ function build(): Achievement[] {
 
   // Collections: class sets (the character's own: another class's are other sets), then companions and mounts, shared.
   const setDone = (p: Progress, t: number) => ARMOUR_SLOTS.every(sl => p.looks?.includes(`${sl}:t${t}`));
-  SETS.forEach((_, t) => every('collections', `set${t}`, `Tier ${TIER_NAMES[t]}`, `Find all six pieces of your class\u2019s Tier ${TIER_NAMES[t]} set`, ARMOUR_SLOTS, sl => SLOT_NAMES[sl], (p, sl) => !!p.looks?.includes(`${sl}:t${t}`), t < 1 ? 10 : t < 6 ? 25 : 50));
+  SETS.forEach((_, t) => every('collections', `set${t}`, `Tier ${TIER_NAMES[t]}`, `Find all eight pieces of your class\u2019s Tier ${TIER_NAMES[t]} set`, ARMOUR_SLOTS, sl => SLOT_NAMES[sl], (p, sl) => !!p.looks?.includes(`${sl}:t${t}`), t < 1 ? 10 : t < 6 ? 25 : 50));
   every('collections', 'sets-all', 'Best Dressed', 'Find every piece of every one of your class\u2019s sets', SETS.map((_, t) => t), t => `Tier ${TIER_NAMES[t]}`, setDone, 100);
   counts('collections', 'pets', [[1, 'Loyal Friend'], [5, 'Little Pack'], [15, 'Menagerie', 25], [30, 'Pied Piper', 50]], n => n === 1 ? 'Find a companion' : `Find ${n} companions`, p => p.pets?.length ?? 0, true);
   every('collections', 'pets-all', 'One of Everything', 'Find every companion', COMPANION_IDS, id => COMPANIONS[id].name, (p, id) => !!p.pets?.includes(id), 100, true);
