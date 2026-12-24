@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import guide from '../../docs/rares.md?raw';
 import mechanics from '../../docs/mechanics.md?raw';
-import { newGame as fresh, step } from './sim';
+import { newGame as fresh, raresUp, step } from './sim';
 import { idle } from './testkit';
 import { RARE_MOVES, ZONE_RARES, rareMoves, rareNamed, rareType } from './rares';
 import { ENEMIES, RARE, isBoss } from './tuning';
@@ -42,5 +42,14 @@ describe('the rare elites', () => {
       about += names.length;
     }
     expect(about).toBeGreaterThan(12); expect(seen.size).toBeGreaterThan(3);
+  });
+
+  it('named as up only while alive: not once slain, nor while its camp is on its way back', () => {
+    const s = step(fresh(1, zoneSeed(1, 'mulgore'), { level: 30, xp: 0 }), idle).state, c = s.camps.find(o => o.rare)!, { name, slot } = c.rare!;
+    expect(raresUp(s)).toContain(name);
+    c.status = 'cleared'; expect(raresUp(s)).not.toContain(name);
+    c.status = 'dormant'; c.down = { [slot]: 5 }; expect(raresUp(s)).not.toContain(name);
+    c.down = {}; expect(raresUp(s)).toContain(name);
+    delete c.rare; expect(raresUp(s)).not.toContain(name);
   });
 });

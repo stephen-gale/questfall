@@ -28,6 +28,8 @@
   <!-- Health and rage float above the warrior (placed by the view each frame); level and XP along the bottom. -->
   <!-- The quests taken, right side under the mini map: "Quests (N)" over them by zone (each zone's name with a −/+), each's name and how it's going (tap one for its card). -->
   <div id="quests"><div id="qlist"></div></div>
+  <!-- The rare elites alive in this zone, left side under pause and mute, for as long as they are; a tap folds them away. -->
+  <button id="rares" aria-live="polite" hidden></button>
   <!-- The Hearthstone, right side: back to town after its cast (shown out of town). -->
   <button id="hearth" class="hidden" aria-label="Hearthstone"></button>
   <button id="loot" class="hidden" aria-label="Loot"></button>

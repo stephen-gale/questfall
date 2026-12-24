@@ -14,7 +14,7 @@ import { MAX_LEVEL, campLevel, abilityFigure, withRank, rankGain, con, type Ques
 import { BONUSES, setCount } from './engine/sets';
 import { SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { baseOf, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, riftAt, riftOpen, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
+import { raresUp, baseOf, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, riftAt, riftOpen, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { lookOf } from './engine/maps';
@@ -1030,6 +1030,21 @@ async function start() {
     }
     if (ticks.length) setTimeout(() => { for (const [n, v] of ticks) n.textContent = String(v); }, QUEST_TICK_MS * 0.2); // (…turning at its biggest)
   };
+  // The rare elites alive in this zone (Steve 2026-12-24: a message that stays, so none is missed): there till they're
+  // slain or you leave. A tap folds the names away; a new one brings them back, lit for a moment.
+  const raresEl = $('rares');
+  let raresKey = '', raresSeen = new Set<string>(), raresFolded = false;
+  const drawRares = () => {
+    const names = state.player.flight ? [] : raresUp(state), fresh = names.filter(n => !raresSeen.has(n));
+    if (fresh.length) raresFolded = false;
+    const key = `${names.join('|')}|${raresFolded}`;
+    if (key === raresKey) return;
+    raresKey = key; raresSeen = new Set(names);
+    raresEl.hidden = !names.length;
+    raresEl.innerHTML = `<b>${names.length > 1 ? 'Rare elites' : 'Rare elite'}${raresFolded && names.length > 1 ? ` (${names.length})` : ''}</b>`
+      + (raresFolded ? '' : names.map(n => `<span${fresh.includes(n) ? ' class="new"' : ''}>${esc(n)}</span>`).join(''));
+  };
+  raresEl.addEventListener('click', () => { raresFolded = !raresFolded; drawRares(); });
   // Each zone's name hides its quests (−) to see more of the world, and brings them back (+); kept on this device. Too
   // many to fit: the list scrolls, its cut edges fading out.
   const qList = $('qlist');
@@ -2674,7 +2689,7 @@ async function start() {
     bagBtn.classList.toggle('dot', bagNews(profile)); $('face').classList.toggle('dot', wornNews(profile)); showBag(); // (something new in the bag: a dot on the bag; something gone on by itself: a dot on the portrait, Steve 2026-12-21)
     xpFill.style.width = `${state.xp / xpToNext(state.level) * 100}%`;
     // The quest log, and what each giver has over their head.
-    drawQuests();
+    drawQuests(); drawRares();
     const marks: GiverMark[] = Array(GIVER_SPOTS).fill(null);
     const glyphOf = (g: Giver): GiverMark => isErrand(g.quest) ? null : g.status === 'offer' ? '!' : g.status === 'done' ? '?' : g.status === 'taken' ? 'grey?' : null;
     state.givers.forEach((g, k) => { if (giverHere(state, k) && !awayAt(g)) marks[g.at ?? k] = glyphOf(g); });

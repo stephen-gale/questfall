@@ -93,6 +93,16 @@ button { font-family: var(--body); }
 .card.rift .about { min-height: 128px; padding-top: 10px; } .card.rift .foes { min-height: 1.2em; margin: 12px 0 8px; } .card.rift button.new { white-space: nowrap; width: max-content; min-width: 140px; padding-inline: 14px; }
 .riftloot { list-style: none; margin: 0; padding: 0; } .riftloot li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 4px; } .riftloot li.epic { color: #7a1fc0; } .riftloot li.blue { color: #0b54b8; }
 body.menu #quests { display: none; }
+/* The rare elites alive in this zone, in a rare's silver, down the left edge under pause and mute: clear of the fight and
+   of the quests, which start lower on the right. */
+#rares { position: fixed; left: 10px; top: calc(env(safe-area-inset-top) + 58px); max-width: min(196px, 50vw); min-width: 44px; min-height: 44px; display: grid; align-content: start; justify-items: start; gap: 3px; padding: 4px 16px 6px 8px; z-index: 2;
+  text-align: left; border: 0; border-radius: 4px; background: linear-gradient(90deg, #0009 60%, transparent); cursor: pointer; }
+#rares[hidden], body.menu #rares { display: none; }
+#rares b, #rares span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: var(--outline), 0 0 6px #000; }
+#rares b { font: 12px var(--title); color: #b9c3d0; }
+#rares span { font: 13px var(--body); color: #f2f6fc; }
+#rares span.new { animation: rarenew 2.4s ease-out; }
+@keyframes rarenew { 0%, 40% { color: #fff; text-shadow: var(--outline), 0 0 10px #bfe0ff, 0 0 4px #bfe0ff; } }
 /* The Hearthstone: a round button on the right, in reach of the thumb; glowing while it's cast. */
 #hearth { position: fixed; left: 14px; bottom: calc(env(safe-area-inset-bottom) + 22px); width: 54px; height: 54px; padding: 4px; border-radius: 50%; z-index: 3;
   background: radial-gradient(circle at 50% 35%, #2a3a52, #0c1018 75%); border: 0; box-shadow: 0 0 0 3px #8a8270, 0 4px 10px #000a; }
