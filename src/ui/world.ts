@@ -98,7 +98,6 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   fw_ruin_wall: { file: 'wall_broken', mul: [0.62, 0.72, 0.58] },
   fw_mountain: { file: 'mountain', mul: [0.32, 0.36, 0.26] },
   dw_fence_rail: { file: 'lm_fence_rail', mul: [0.62, 0.62, 0.7] }, // (Duskwood's roadside fence, old and grey in the gloom)
-  fw_moonwell: { file: 'lm_moonwell', mul: [0.55, 1.0, 0.45], colour: { lm_moonwell_glow: [0.3, 0.9, 0.15] }, glow: { lm_moonwell_glow: [0.18, 0.6, 0.05] } }, // (the Tainted Moonwell: Moonwood's well gone fel green)
   // The graveyard (the crypt's zone): dark yews, tall and narrow, in rows round its wall and here and there inside.
   ...Object.fromEntries([1, 3, 5].map((k, n) => [`gy_yew_${n + 1}`, { file: `un_pine_${k}`, colour: { Green: [0.05, 0.13, 0.1], Wood: [0.1, 0.08, 0.07] } as Record<string, [number, number, number]>, squash: [0.7, 1.35, 0.7] as [number, number, number] }])),
   gy_mausoleum: { file: 'hw_crypt', mul: [0.62, 0.74, 0.86] },

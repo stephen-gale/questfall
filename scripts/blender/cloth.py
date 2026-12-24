@@ -27,7 +27,7 @@ import numpy as np
 from mathutils import Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
-from gnollkit import Part, V, tube, ball, swatch_uv, blade_geo
+from gnollkit import Part, V, tube, ball, swatch_uv, blade_geo, WEDGE
 from armourkit import *
 from platekit import Sheet, sheet, worn, value
 from leatherkit import *
@@ -43,9 +43,9 @@ CLASSES = [int(a) for a in args[2:]] or list(range(SETS))
 PAL = [
     dict(cloth=0xc8bc9c, cloth2=0xa89a78, trim=0x9a7a54, dark=0x7a6a50, accent=0x8a5a3a, metal=0x9a8a6a, mail=0x8a8a88, bone=0xe8e0c8, glow=None),      # Linen
     dict(cloth=0x5a9ae0, cloth2=0x3a6ab0, trim=0xeef0f4, dark=0x2a4a80, accent=0xeef0f4, metal=0xd8dce8, mail=0x8a8a88, bone=0xe8e0c8, glow=None),      # Skysilk
-    dict(cloth=0x24222a, cloth2=0x3a3842, trim=0xb4b8c4, dark=0x141218, accent=0x5a5866, metal=0xb4b8c4, mail=0x8a8a88, bone=0xe8e0c8, glow=None),      # Duskweave
-    dict(cloth=0x8a2aa0, cloth2=0x1e1a24, trim=0xd0a440, dark=0x2a1a34, accent=0x5a1a6a, metal=0xd0a440, mail=0x8a8a88, bone=0xe8e0c8, glow=0xc060ff),  # Umbral
-    dict(cloth=0x22302e, cloth2=0x3a4a46, trim=0x9ab0a0, dark=0x101614, accent=0x4a6a5e, metal=0x8a9a92, mail=0x8a8a88, bone=0xd8dcc0, glow=0x7affb0),  # Boneshroud
+    dict(cloth=0x2e2226, cloth2=0x3c2c34, trim=0x9486cc, dark=0x181216, accent=0x6a5a9c, metal=0x9486cc, mail=0x5c4e90, tip=0xa89ce0, bone=0xe8e0c8, glow=None),      # Duskweave
+    dict(cloth=0x9a2496, cloth2=0x35333f, trim=0xd0a440, dark=0x23403e, accent=0xc8662c, metal=0xd0a440, mail=0x8a8a88, bone=0xe8e0c8, glow=0xc060ff),  # Umbral
+    dict(cloth=0x1e2a2a, cloth2=0x344440, trim=0xb4c8c0, dark=0x101614, accent=0x4a6a5e, metal=0x8a9a92, mail=0x8a8a88, bone=0xd8dcc0, glow=0x7affb0),  # Boneshroud
     dict(cloth=0xb02a2a, cloth2=0x5a2a8a, trim=0xe0b850, dark=0x3a1a2a, accent=0x5a2a8a, metal=0xe0b850, mail=0x8a8a88, bone=0xe8e0c8, glow=0x7ad8ff),  # Spellwarden's
     dict(cloth=0x8a8ac8, cloth2=0xc0c4e8, trim=0xd8c070, dark=0x3a3a6a, accent=0xd8dcf0, metal=0xc8ccec, mail=0x8a8a88, bone=0xe8e0c8, glow=0xfff0a0, hem=0x5a5aa0, thread=0x5a5aa0),  # Faithful
     dict(cloth=0x5a2a7a, cloth2=0x2a1a30, trim=0xd0a440, dark=0x1a1020, accent=0x8a2a6a, metal=0xd0a440, mail=0x8a8a88, bone=0xd8ccb0, glow=0xff3a2a),  # Nightwhisper
@@ -58,7 +58,7 @@ PAL = [
     dict(cloth=0x2e5a96, cloth2=0x23406a, trim=0xc8ccd4, dark=0x2a2622, accent=0x2e5a96, metal=0xb4bac4, mail=0xa4aab4, bone=0xe8e0c8, glow=None, hide=0x5a3e28),   # Chainmail
     dict(cloth=0x2e6a4a, cloth2=0x24503a, trim=0xd8b050, dark=0x2e2218, accent=0x2e6a4a, metal=0xb88a4a, mail=0xa8743a, tip=0xe8c070, bone=0xe8e0c8, glow=None, hide=0x5e3c24),   # Scalemail
     dict(cloth=0x8a1e22, cloth2=0x5a1a1c, trim=0xc89a48, dark=0x241a1a, accent=0x9a2226, metal=0x565c68, mail=0x5c606a, bone=0xe8e0c8, glow=None, hide=0x3e2a20),   # Banded
-    dict(cloth=0x1e4a50, cloth2=0x1a2e34, trim=0xc07a34, dark=0x16201e, accent=0xb0481e, metal=0x8a6a44, mail=0x1f5a5c, tip=0x5ab0a4, bone=0xd8ccb0, glow=0xffa030, hide=0x3a2c26),   # Wyrmscale
+    dict(cloth=0x3a4a30, cloth2=0x26301e, trim=0xa88a50, dark=0x1a2016, accent=0x2f6a2c, metal=0x8a7a54, mail=0x74845e, tip=0xc4cca0, bone=0xd8ccb0, glow=0xffd040, hide=0x4c3440),   # Wyrmscale
 ]
 # Swatches (row, col) on the 8 x 4 atlas (leatherkit.py paints them): cloths, the trim's embroidery, skins of metal and stone
 CLOTH, CLOTH_D, TRIM, DARKC, ACCENT, METAL, CLOTH2, DARK = (0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7)
@@ -369,21 +369,28 @@ def build(c, rig, mats):
         brow(METAL, METAL, m=metal, h=0.026, point=0.1)
         p = P('head'); curtain(p, PANEL2, 74, [(1.78, 1.0), (1.55, 1.03), (1.35, 1.05), (1.16, 1.2)]); done('head', p)  # a veil behind
         pads(3, 0.185, sw=PANEL2)
-        p = P('shoulders', metal)
-        for k in range(3): blade_geo(p, METAL, S + V(0.03 + 0.055 * k, -0.02 + 0.06 * k, 0.06 - 0.03 * k), V(0.55 + 0.2 * k, 0.45, 0.8 - 0.15 * k), V(0, 1, 0), 0.27 - 0.035 * k, 0.1, t=0.03, bend=V(0.02, 0.05, 0.05), bones=ua())
+        p = P('shoulders')  # a horn of stiff cloth running out to a point over each
+        blade_geo(p, PANEL2, S + V(0.06, 0, 0.05), V(0.9, 0, 0.42), V(0, 1, 0), 0.24, 0.24, t=0.05, bend=V(0, 0, 0.05), bones=ua(), profile=WEDGE)
         done('shoulders', p, mirror=True)
-        bodice(CLOTH2, collar=PANEL2, high=0.03); robe(CLOTH, None, bottom=0.26, flare=(0.37, 0.35)); flaps(PANEL2, n=2, L=0.3, gap=14)
-        belt(PANEL2, plate=METAL)
-        sleeves(PANEL, wide=0.16, glove=CLOTH2); leggings(CLOTH2, knee=PANEL); shoes(sw=CLOTH, toe=PANEL, cuff=PANEL)
+        bodice(CLOTH2, collar=PANEL2, high=0.05, wrap=False); robe(CLOTH, CLOTH2, hem=SCALE, hem_h=0.24, gap=0)
+        F = BD(0.302, 0.33, [(1.18, 0.76), (1.08, 0.88), (0.97, 0.97), (0.7, 1.0)], 0, 90); p = P('chest')  # lavender scrollwork at the throat, a pointed girdle of scale
+        for sx in (-1, 1):
+            for z, r in ((1.12, 0.03), (1.055, 0.036), (0.985, 0.028)): tube(p, TRIM, [F.at(sx * (7 + math.degrees(3.1 * r * (1 - math.cos(t)))), *F.row_at(z + r * math.sin(t)), 0.014) for t in np.linspace(0, 1.7 * math.pi, 9)], [0.009] * 9, SPINE, sides=4)
+        plaque(p, SCALE, TRIM, [(-0.16, 0.09), (0, 0.15), (0.16, 0.09), (0.12, -0.03), (0, -0.15), (-0.12, -0.03)], (0, -0.352, 0.72), (1, 0, 0), (0, 0, 1), HIPS, thick=0.025, rim_w=0.014, rim_h=0.008)
+        done('chest', p)
+        sleeves(PANEL, wide=0.17, glove=CLOTH2); leggings(CLOTH2, knee=PANEL); shoes(sw=CLOTH, toe=PANEL, cuff=PANEL)
 
     # ═════════ 3 Umbral (Shadoweave): a violet robe over black, a black hood and violet mask, a gold belt ═════════
     elif c == 3:
-        hood(sw=CLOTH2, mantle=PANEL2); mask(PANEL)
-        pads(3, 0.195, sw=PANEL2, top=PANEL, crest=HEM)
-        p = P('shoulders')
-        for (y, L) in ((-0.06, 0.2), (0.08, 0.15)): tube(p, CLOTH2, [S + V(0.05, y, 0.05), S + V(0.09, y * 1.2, 0.05 + L * 0.6), S + V(0.06, y * 1.4, 0.05 + L * 1.25)], [0.045, 0.028, 0.0], ua(), sides=6)
+        mask(PANEL)  # his own hair over a violet mask
+        pads(3, 0.195, sw=PANEL2, top=PANEL2, crest=None)
+        p = P('shoulders')  # dark crests swept up and out like wings, edged in ember
+        for (y, L, k) in ((-0.1, 0.25, 0.14), (0.0, 0.36, 0.17), (0.1, 0.27, 0.14)):
+            blade_geo(p, ACCENT, S + V(0.065, y + 0.012, 0.05), V(0.8, y * 1.5, 0.8), V(0, 1, 0), L * 1.07, k * 1.3, t=0.02, bend=V(-0.03, 0, 0.08), bones=ua(), profile=WEDGE)
+            blade_geo(p, DARKC, S + V(0.06, y, 0.055), V(0.8, y * 1.5, 0.8), V(0, 1, 0), L, k, t=0.05, bend=V(-0.03, 0, 0.08), bones=ua(), profile=WEDGE)
         done('shoulders', p, mirror=True)
-        bodice(CLOTH2, collar=PANEL2, yoke=PANEL2); robe(BROCADE, CLOTH2, gap=34); stole(PANEL_A, a=26, w=6, bottom=0.3); belt(STRAP, plate=METAL)
+        bodice(CLOTH2, collar=PANEL2, yoke=PANEL2, wrap=False); robe(CLOTH, CLOTH2, gap=14); tabard(PANEL2, w=17, bottom=0.17); belt(STRAP, plate=METAL)
+        p = P('chest'); sheet(p, PANEL2, SPINE, BD(0.306, 0.338, [(1.12, 0.84), (1.05, 0.91), (0.95, 0.99), (0.7, 1.01)], -17, 17), ns=5, thick=0.012, rim=EDGE, rim_w=0.016, rim_h=0.008); done('chest', p)  # its front panel, throat to hem
         gem('chest', (0, -0.365, 0.68), (0.032, 0.02, 0.032), HIPS)
         sleeves(PANEL, lining=CLOTH2, glove=CLOTH2, wide=0.195); leggings(CLOTH2); shoes(curl=0.06)
 
@@ -396,16 +403,12 @@ def build(c, rig, mats):
         done('head', p); gem('head', (0, -0.59, 1.88), (0.035, 0.022, 0.04), HEAD)
         pads(3, 0.185, sw=PANEL2, rim=EDGE_D)
         p = P('shoulders')
-        for k in range(5):
-            y = -0.14 + 0.07 * k; L = 0.16 + 0.08 * math.cos((k - 2) * 0.7)
-            tube(p, BONE, [S + V(0.0, y, 0.06), S + V(0.06, y * 1.2, 0.06 + L * 0.7), S + V(0.16, y * 1.35, 0.06 + L * 1.1), S + V(0.25, y * 1.4, 0.06 + L)], [0.026, 0.024, 0.018, 0.0], ua(), sides=5)
+        for y, L in ((-0.1, 0.13), (0.0, 0.18), (0.1, 0.13)): blade_geo(p, PANEL2, S + V(0.06, y, 0.05), V(0.8, y * 2, 0.7), V(0, 1, 0), L, 0.11, t=0.035, bend=V(0, 0, 0.03), bones=ua(), profile=WEDGE); tube(p, TRIM, [S + V(0.06, y, 0.075), S + V(0.06 + L * 0.62, y * 1.4, 0.07 + L * 0.72)], [0.012, 0.0], ua(), sides=4)
         done('shoulders', p, mirror=True)
         bodice(CLOTH2, front=PANEL, wrap=False, collar=PANEL_L)
         F = BD(0.302, 0.33, [(1.18, 0.76), (1.08, 0.88), (0.97, 0.97), (0.7, 1.0)], 0, 90); p = P('chest')
-        for i in range(4):
-            z = 1.05 - 0.07 * i
-            for s in (-1, 1): tube(p, BONE, [F.at(s * a, *F.row_at(z - 0.03 * math.sin(math.radians(a * 2))), 0.0) for a in (6, 24, 44, 62)], [0.017, 0.021, 0.016, 0.004], SPINE, sides=5)
-            ball(p, BONE, F.at(0, *F.row_at(z), 0.0), (0.025, 0.02, 0.028), SPINE, rings=3, sides=6)
+        for i in range(3):  # silver boning down the breast, curving in to points at the waist
+            for s in (-1, 1): tube(p, TRIM, [F.at(s * a, *F.row_at(z), 0.004) for a, z in ((12 + 15 * i, 1.13 - 0.02 * i), (22 + 15 * i, 1.02 - 0.03 * i), (12 + 9 * i, 0.9 - 0.02 * i), (3 + 3 * i, 0.8 - 0.01 * i))], [0.012, 0.018, 0.014, 0.004], SPINE, sides=5)
         done('chest', p)
         robe(CLOTH, CLOTH2, gap=26, rim=EDGE_D); belt(STRAP, plate=BONE); skull('chest', (0, -0.375, 0.63), 0.62, HIPS)
         sleeves(PANEL, wide=0.18, rim=EDGE_D, glove=CLOTH2, back_=BONE); leggings(CLOTH_D); shoes(sw=CLOTH, rim=EDGE_D)

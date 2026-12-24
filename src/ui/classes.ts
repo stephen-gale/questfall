@@ -34,18 +34,18 @@ export interface ClassUi {
 
 const RANGED_USES = { shield: ['ranged', 'quiver'], two: ['ranged', 'quiver'], dual: ['ranged', 'quiver'] } as Record<Style, GearSlot[]>;
 export const CLASS_UI: Record<ClassId, ClassUi> = {
-  knight: { trainer: { piece: 't_barracks_', name: 'barracks' }, blurb: 'Plate · Strength · melee', bar: 'rage', weapons: ['main', 'shield', 'off', 'two'],
+  knight: { trainer: { piece: 't_barracks_', name: 'barracks' }, blurb: 'Melee · heavy weapons', bar: 'rage', weapons: ['main', 'shield', 'off', 'two'],
     uses: { shield: ['main', 'shield'], two: ['two'], dual: ['main', 'off'] }, proc: 'Overpower!', daze: 'Dazed' },
-  archer: { trainer: { piece: 't_archery_', name: 'archery range' }, blurb: 'Leather · Agility · bow', bar: 'focus', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Quiver', proc: 'Rapid Fire!', daze: 'Dazed' },
-  mage: { trainer: { piece: 't_sanctum', name: "Wizard's Sanctum" }, blurb: 'Cloth · Intellect · spells', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Fingers of Frost!', daze: 'Chilled', spell: 0x9ae4ff },
-  rogue: { trainer: { piece: 't_barracks_', name: 'barracks' }, blurb: 'Leather · Agility · blades', bar: 'energy', weapons: ['main', 'off'],
+  archer: { trainer: { piece: 't_archery_', name: 'archery range' }, blurb: 'Ranged · bow and beast', bar: 'focus', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Quiver', proc: 'Rapid Fire!', daze: 'Dazed' },
+  mage: { trainer: { piece: 't_sanctum', name: "Wizard's Sanctum" }, blurb: 'Ranged · fire and frost', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Fingers of Frost!', daze: 'Chilled', spell: 0x9ae4ff },
+  rogue: { trainer: { piece: 't_barracks_', name: 'barracks' }, blurb: 'Melee · quick blades', bar: 'energy', weapons: ['main', 'off'],
     uses: { shield: ['main'], two: [], dual: ['main', 'off'] }, proc: 'Riposte!', daze: 'Dazed' },
-  priest: { trainer: { piece: 't_church_', name: 'church' }, blurb: 'Cloth · Intellect · holy and shadow', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Surge of Light!', daze: 'Slowed', spell: 0xfff0b0 },
-  warlock: { trainer: { piece: 't_hall_', name: 'Shadowed Hall' }, blurb: 'Cloth · Intellect · curses and a demon', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Shadow Trance!', daze: 'Cowering', spell: 0xb070ff },
-  paladin: { trainer: { piece: 't_church_', name: 'church' }, blurb: 'Plate · Strength · holy might', bar: 'mana', weapons: ['main', 'shield', 'two'],
+  priest: { trainer: { piece: 't_church_', name: 'church' }, blurb: 'Ranged · holy and shadow', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Surge of Light!', daze: 'Slowed', spell: 0xfff0b0 },
+  warlock: { trainer: { piece: 't_hall_', name: 'Shadowed Hall' }, blurb: 'Ranged · curses and a demon', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Shadow Trance!', daze: 'Cowering', spell: 0xb070ff },
+  paladin: { trainer: { piece: 't_church_', name: 'church' }, blurb: 'Melee · holy might', bar: 'mana', weapons: ['main', 'shield', 'two'],
     uses: { shield: ['main', 'shield'], two: ['two'], dual: ['main'] }, proc: 'Reckoning!', daze: 'Stunned' },
-  shaman: { trainer: { piece: 't_totems_', name: 'Stormstone Circle' }, blurb: 'Mail · Intellect · storms and totems', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Clearcasting!', daze: 'Frozen', spell: 0x8ad0ff },
-  druid: { trainer: { piece: 't_grove_', name: 'Tree Shrine' }, blurb: 'Leather · Agility · bear and cat', bar: 'rage', weapons: ['main', 'two'],
+  shaman: { trainer: { piece: 't_totems_', name: 'Stormstone Circle' }, blurb: 'Ranged · storms and totems', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Clearcasting!', daze: 'Frozen', spell: 0x8ad0ff },
+  druid: { trainer: { piece: 't_grove_', name: 'Tree Shrine' }, blurb: 'Melee · bear and cat', bar: 'rage', weapons: ['main', 'two'],
     uses: { shield: ['main'], two: ['two'], dual: ['main'] }, proc: 'Shred!', daze: 'Dazed' },
 };
 /** The class's bar in a style (the Druid's: Rage as a bear, Energy as a cat). */

@@ -14,7 +14,7 @@ import { MAX_LEVEL, TALENT_LEVEL, campLevel, abilityFigure, withRank, rankGain, 
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, pieceKey, TIER_NAMES, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { wayToTrainer, raresUp, baseOf, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
+import { wayToBoard, wayToTrainer, raresUp, baseOf, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, nextZone, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
 import { isRift } from './engine/maps';
@@ -33,7 +33,7 @@ import { KIND_ORDER, FOR_SALE, MOUNT_IDS, RARE_MOUNT, mountDef, mountPace, mount
 import { mountIcon } from './ui/mounts';
 import { addCompanion, openStacks, addMount, buyMount, buyRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
-import { itemIcon, slotIcon } from './ui/itemIcons';
+import { itemIcon as iconOf, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
 import { BuildingPortrait, Face, Faces, Portrait, TargetFace } from './ui/portrait';
 import { GearIcons } from './ui/gearIcons';
@@ -66,7 +66,7 @@ import { checkToken, getToken, setToken } from './ui/github';
 import { RUN_VERSION, loadRun, saveRun, staleRun, type RunSave } from './ui/runSave';
 import { accountLine, heroLine, hhmm, parseStats, purse } from './ui/dashboard';
 import { CharStage, RACE_SCENE } from './ui/charStage';
-import { activeId, characters, changeRace, deleteCharacter, dropTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter } from './ui/roster';
+import { activeId, characters, changeRace, deleteCharacter, dropTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter, untouched } from './ui/roster';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('game');
@@ -772,6 +772,13 @@ async function start() {
     return { fire, church };
   };
   if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; (window as unknown as { __skills: unknown }).__skills = SKILLS; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __gfx: unknown }).__gfx = { U, applyLook, LOOKS, STANDOUT, applyStandout, LIGHT, setNight }; (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind) => { if (isRift(k)) { /* (a dungeon: by way of the city) */ state.worldSeed = zoneSeed(state.townSeed, 'town'); const sp = riftSpot(zone(zoneSeed(state.townSeed, k))); state.rift = { id: k, zone: k, fill: 0, at: sp.at, face: sp.face }; state.player.pos = { ...stoneAt(state)! }; prev = state; pendingRift = 'in'; return; } state.player.pos = { ...zone(state.worldSeed).flight.at }; if (k !== 'town' && !knowsPath(state, k)) (state.recent.paths ??= []).push(k as never); if (!zoneOpen(state, k)) { state.level = Math.max(state.level, ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]); (state.recent.been ??= []).push(k as never); } /* (a zone not open yet: up to its level, and counted as been in) */ prev = state; pendingFly = k; skipFlight = !location.hash.includes('fly'); }; /* (#autotest: straight there, as before the gryphon flew in real time; #autotest-fly to ride it) */ (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
+    // A move of your class's used at once, learnt or not, with its bar full and its cooldowns clear (and the list of them), to see how each looks.
+    (window as unknown as { __cast: unknown }).__cast = (id: AbilityId) => {
+      if (state.trained && !state.trained.includes(id)) state.trained.push(id);
+      const p = state.player; p.rage = 100; p.gcd = p.chargeCd = p.clapCd = p.trapCd = 0; p.cds = {}; p.overpowerT = p.rapidT = 5; p.action = { kind: 'none' }; prev = state;
+      (controls as unknown as { ability: AbilityId }).ability = id;
+    };
+    (window as unknown as { __moves: unknown }).__moves = MY_IDS;
     // A green dropping 6 m ahead of the warrior, to see its flight.
     window.__doll = (k: string) => { dollKey = k as ModelKey; characterScreen(); };
     (window as unknown as { __char: unknown }).__char = () => characterScreen(); // (the home screen has no Character button now)
@@ -857,14 +864,17 @@ async function start() {
   hintEl.addEventListener('animationend', () => hintEl.classList.remove('show'));
   /** A step done, shown or not: its hint never comes up again, on any character (till Reset hints). */
   const did = (id: HintId) => { if (!done.has(id)) { done.add(id); keepHints(done); } };
+  /** (Led there first: a tap from further off only says you're too far away.) */
+  const near = (at: { x: number; z: number } | null | undefined, reach: number) => !!at && Math.hypot(at.x - state.player.pos.x, at.z - state.player.pos.z) <= reach;
+  const lead = () => (qArrowOn() ? 'Follow the gold arrow to' : 'Go to');
   const HINT_SAYS: Partial<Record<HintId, () => string>> = {
-    move: () => (moveMode() === 'arrows' ? 'Use the arrows to move' : 'Use the joystick to move'), board: () => 'Tap the board to take quests', fly: () => 'Tap the flight master to fly to a quest',
+    move: () => (moveMode() === 'arrows' ? 'Use the arrows to move' : 'Use the joystick to move'), board: () => near(boardSpot(), BOUNTY.reach) ? 'Tap the board to take quests' : `${lead()} the quest board`, fly: () => near(zone(state.worldSeed).flight.at, HEARTH.talk) ? 'Tap the flight master to fly to a quest' : `${lead()} the flight master`,
     arrow: () => 'Follow the gold arrow to your quest', big: () => `Press ${NAMES[BIG]} when it lights up`, home: () => (bountiesReady(state) ? 'Tap the Hearthstone to go back to the city' : 'Tap the Hearthstone to learn a new skill in the city'),
-    handIn: () => 'Tap the board to hand in your quests', train: () => `Tap the ${CLASS_UI[CLS].trainer.name} to learn a new skill`, body: () => 'Follow the arrow to your body' };
+    handIn: () => near(boardSpot(), BOUNTY.reach) ? 'Tap the board to hand in your quests' : `${lead()} the quest board`, train: () => near(trainer(), HINT.sight) ? `Tap the ${CLASS_UI[CLS].trainer.name} to learn a new skill` : `${lead()} the ${CLASS_UI[CLS].trainer.name}`, gear: () => 'Tap your bag: something in it is better than what you wear', body: () => 'Follow the arrow to your body' };
   /** The hint due and for how long (s), and the one on screen. */
-  let due: HintId | null = null, dueFor = 0, saying: HintId | null = null;
+  let due: HintId | null = null, dueFor = 0, saying: HintId | null = null, said = '';
   let skillAt = 0, skillWayNow: ReturnType<typeof wayToTrainer> = null;
-  const skillWay = () => { const t = performance.now(); if (t - skillAt > 250) { skillAt = t; skillWayNow = wayToTrainer(state); } return skillWayNow; };
+  const skillWay = () => { const t = performance.now(); if (t - skillAt > 250) { skillAt = t; skillWayNow = saying === 'board' ? wayToBoard(state) : wayToTrainer(state); } return skillWayNow; };
   const guide = (dt: number) => {
     const here = hereKind(state), town = here === 'town', p = state.player, taken = state.givers.filter(g => g.status === 'taken');
     if (taken.length && (p.flight || !town)) did('fly');
@@ -874,12 +884,13 @@ async function start() {
     const quiet = !tipsOn() || paused || learnOpen || !!p.flight || state.phase === 'dead' || (state.phase === 'ghost' && canRevive(state));
     const was = due;
     due = quiet ? null : hintDue({ town, ghost: state.phase === 'ghost', stick: moveMode() === 'drag', fighting: fighting(), bigReady: !whyNot(BIG),
-      offers: state.givers.some(g => g.status === 'offer'), quests: taken.length > 0, handIn: bountiesReady(state), arrow: qArrowOn() && !state.rift?.on && !!trackWay && taken.some(g => g.where === here), skill: firstSkill() }, done);
+      offers: state.givers.some(g => g.status === 'offer'), quests: taken.length > 0, handIn: bountiesReady(state), arrow: qArrowOn() && !state.rift?.on && !!trackWay && taken.some(g => g.where === here), skill: firstSkill(), gear: !!profile.upgrade }, done);
     dueFor = due === was ? dueFor + dt : 0;
     const say = due && dueFor >= (due === 'big' ? HINT.fight : HINT.wait) && !hintEl.classList.contains('show') ? due : null;
-    if (say === saying) return;
-    saying = say;
-    if (say) sayHint(HINT_SAYS[say]!(), 'on'); else hintEl.classList.remove('on');
+    const words = say ? HINT_SAYS[say]!() : '';
+    if (say === saying && words === said) return;
+    saying = say; said = words;
+    if (say) sayHint(words, 'on'); else hintEl.classList.remove('on');
     document.body.classList.toggle('hintbig', say === 'big'); document.body.classList.toggle('hinthome', say === 'home');
   };
 
@@ -908,7 +919,7 @@ async function start() {
       to: g.dest ? contactOf(g.where, g.dest).name : 'our scout', mark: g.dest ? markName(g.dest).replace(/^The /, 'the ') : 'the landmark' }, g.step ?? 1);
   };
   // (The count is its own span, so the quest log can make it pop as it ticks up.)
-  const goalLine = (q: QuestDef, have: number, g?: Giver) => q.id === 'trainer' || q.id === 'talents' ? `Tap the ${CLASS_UI[profile.cls].trainer.name} in ${CITY_NAME}` : q.id === 'market' ? `Tap the market in ${CITY_NAME}` : q.kind === 'deliver' ? `Deliver to ${g?.dest ? contactOf(g.where, g.dest).name : 'them'}` : q.kind === 'boss' ? `${q.item} slain: <i class="n">${have}</i>/1` : `${q.items}: <i class="n">${Math.min(have, q.need)}</i>/${q.need}`;
+  const goalLine = (q: QuestDef, have: number, g?: Giver) => q.id === 'trainer' || q.id === 'talents' ? `Visit the ${CLASS_UI[profile.cls].trainer.name}` : q.id === 'market' ? 'Visit the market' : q.kind === 'deliver' ? `Deliver to ${g?.dest ? contactOf(g.where, g.dest).name : 'them'}` : q.kind === 'boss' ? `${q.item} slain: <i class="n">${have}</i>/1` : `${q.items}: <i class="n">${Math.min(have, q.need)}</i>/${q.need}`;
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
   let riftHop: string | null = null; // (just stepped through a portal: what to call where it leads, till it's shown)
   let pendingRift: Input['rift'] = null, pendingTrade: Input['trade'] = null;
@@ -1029,6 +1040,7 @@ async function start() {
     // Only each quest's objective, under its zone's name: no quest names, levels or count (Steve 2026-12-21). The label
     // is cut short with an ellipsis, the count never.
     const track = (q: QuestDef, have: number, g: Giver) => {
+      if (isErrand(q.id)) { const at = goalLine(q, have, g).replace(/^Visit the /, ''); return `<span class="lb">${at[0].toUpperCase()}${at.slice(1)}</span>`; } // (just the place: "Visit the Wizard's Sanctum" was cut short)
       const line = goalLine(q, have, g), cut = line.lastIndexOf(': <i class="n">');
       return cut < 0 ? `<span class="lb">${line}</span>` : `<span class="lb">${line.slice(0, cut)}:</span><span class="ct">${line.slice(cut + 2)}</span>`;
     };
@@ -1148,6 +1160,8 @@ async function start() {
   statsBtn.addEventListener('click', () => settingsScreen());
   let runTime = 0;
   const profile = loadProfile();
+  /** An item's icon, as this character would see it on. */
+  const itemIcon = (it: Item, size?: number) => iconOf(it, size, profile.cls);
   /** The hints this device's player is past (src/ui/hints.ts). */
   const mine = characters().map(r => (r.active ? profile : parseProfile(r.character))), done = loadHints(mine.some(p => p.level >= HINT.veteran), mine.flatMap(p => p.hints ?? []));
   fitLoadout(); // (the buttons, by what this character has chosen)
@@ -1308,6 +1322,7 @@ async function start() {
     if (updateReady) { location.reload(); return; } // (a newer version: loaded now, between runs)
     paused = true; questCard.hidden = true;
     pauseBtn.classList.add('hidden');
+    if (untouched()) { classScreen(); return; } // (nobody made yet: nothing to show but a nameless level 1 and rows of noughts)
     saveStats(); // (so the one in play shows their time so far)
     const rows = characters(), heroes = rows.map(r => ({ profile: profileOf(r), stats: r.active ? getStats() : parseStats(r.stats) }));
     let picked = rows.find(r => r.id === session(PICK_KEY)) ?? rows[0];
@@ -1478,7 +1493,7 @@ async function start() {
   // each with a green up or red down arrow for a higher or lower item level than what's worn. Tap an item to compare it
   // and put it on (or discard it). Selling is done at a merchant (shopScreen).
   const bagScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
-    charFrom = from;
+    charFrom = from; if (profile.upgrade) did('gear');
     statsBtn.classList.add('hidden');
     const t = profile.bags ?? 0, name = t ? BAG.bags[t - 1].name : BAG.start;
     show(`<button id="bagclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Inventory</h1>
@@ -2015,7 +2030,7 @@ async function start() {
   };
   const trainerScreen = (refresh = false) => {
     statsBtn.classList.add('hidden');
-    const gold = profile.gold ?? 0, f = trainFilter;
+    const gold = profile.gold ?? 0, f = trainFilter, fresh = profile.level < TALENT_LEVEL; // (no talents yet: what there is to learn comes first)
     const all = TRAINED(profile.cls).sort((a, b) => ABILITIES[a].level - ABILITIES[b].level);
     // Each ability: its next rank (a new one: rank 1), ready or above your level, and the rank you have, as WoW's (Steve 2026-12-18).
     type Row = { icon: string; name: string; rank?: string; n: number; level: number; price: number; id: string; st: 'avail' | 'unavail' | 'known' };
@@ -2047,15 +2062,15 @@ async function start() {
       r.st === 'known' ? '<i class="knownmark">Known</i>' : `<button data-train="${r.id}" ${r.st === 'avail' && gold >= r.price ? '' : 'disabled'}>Train</button>`}</div>`;
     const tick = (k: keyof typeof trainFilter, label: string) => `<label class="ftick ${k}"><input type="checkbox" data-filt="${k}" ${f[k] ? 'checked' : ''}><span>${label}</span></label>`;
     show(`<button id="trclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${esc(TRAINER[profile.cls].replace(/^\w/, c => c.toUpperCase()))}</h1>
-      ${CLS === 'archer' || CLS === 'warlock' ? `<button id="stable" class="wide alt">${CLS === 'archer' ? 'Stable master' : 'Summon demon'}</button>` : ''}
-      <button id="skills" class="wide alt">Skill loadout</button>
-      <button id="talents" class="wide ${freePoints() > 0 ? 'spend' : 'alt'}">Talents${freePoints() > 0 ? ` <small>${freePoints()} point${freePoints() === 1 ? '' : 's'} to spend</small>` : ''}</button>
+      ${!fresh && (CLS === 'archer' || CLS === 'warlock') ? `<button id="stable" class="wide alt">${CLS === 'archer' ? 'Stable master' : 'Summon demon'}</button>` : ''}
+      ${fresh ? '' : `<button id="skills" class="wide alt">Skill loadout</button>
+      <button id="talents" class="wide ${freePoints() > 0 ? 'spend' : 'alt'}">Talents${freePoints() > 0 ? ` <small>${freePoints()} point${freePoints() === 1 ? '' : 's'} to spend</small>` : ''}</button>`}
       <div class="purse">${money(gold)}</div>
       <div class="tfilter${trainFilterOpen ? ' open' : ''}"><button id="tfilt" class="alt" aria-expanded="${trainFilterOpen}">Filters <span class="caret">▾</span></button>
         <div class="tfmenu">${tick('avail', 'Available')}${tick('unavail', 'Unavailable')}${tick('known', 'Already known')}</div></div>
       ${ready.length + buys.length > 1 ? `<button id="trainall" class="wide" ${ready.some(r => gold >= trainPrice(r.id, r.rank)) || buys.some(k => gold >= skillPrice(k.level)) ? '' : 'disabled'}>Train all <small>${money(readyCost, gold)}</small></button>` : ''}
       ${shown.length ? shown.map(row).join('') : `<p class="hint">${f.avail && !f.unavail && !f.known ? 'Nothing new to learn just now.' : 'Nothing to show.'}</p>`}
-      <button id="back">Back</button>`, true, refresh);
+      ${fresh ? '<button id="skills" class="wide alt">Skill loadout</button>' : ''}<button id="back">Back</button>`, true, refresh);
     $('tfilt').addEventListener('click', () => { trainFilterOpen = !trainFilterOpen; trainerScreen(true); });
     overlay.querySelectorAll<HTMLInputElement>('[data-filt]').forEach(c => c.addEventListener('change', () => { trainFilter[c.dataset.filt as keyof typeof trainFilter] = c.checked; trainerScreen(true); }));
     const learnt = (id: AbilityId) => { const r = rankOf(profile, id); return rankLevels(id).length > 1 && r > 1 ? `Rank ${r}` : 'Learned'; };
@@ -2091,7 +2106,7 @@ async function start() {
     });
     $('skills').addEventListener('click', () => skillsScreen('trainer'));
     $('stable')?.addEventListener('click', () => stableScreen());
-    $('talents').addEventListener('click', () => talentScreen('trainer'));
+    if (!fresh) $('talents').addEventListener('click', () => talentScreen('trainer'));
     $('trclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => {
       if (unplaced().length) { skillsScreen('leave'); return; } // (a skill learnt with every button taken: offered a place, once)
@@ -2339,8 +2354,10 @@ async function start() {
   /** New character: pick a class (in alphabetical order, Steve 2026-12-15). */
   const classScreen = () => {
     const BLURB: Record<ClassId, string> = Object.fromEntries(CLASSES.map(c => [c, CLASS_UI[c].blurb])) as Record<ClassId, string>;
-    show(`<h1>New character</h1><div class="classes">${OPEN_CLASSES.filter(c => racesFor(c).length).sort((a, b) => CLASS_NAMES[a].localeCompare(CLASS_NAMES[b])).map(c => `<button class="classpick alt" data-cls="${c}">${gameIcon(`cls_${c}`)}<b>${CLASS_NAMES[c]}</b><small>${BLURB[c]}</small></button>`).join('')}</div><button id="back">Back</button>`, true);
-    $('back').addEventListener('click', () => title());
+    const first = untouched(); // (a first-time player: the first screen there is)
+    if (first) { document.body.classList.add('menu'); controls.setAutoRun(false); }
+    show(`${first ? `<button id="hset" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button><h1 class="dashtitle">Questfall</h1><h2>Choose a class</h2>` : '<h1>New character</h1>'}<div class="classes">${OPEN_CLASSES.filter(c => racesFor(c).length).sort((a, b) => CLASS_NAMES[a].localeCompare(CLASS_NAMES[b])).map(c => `<button class="classpick alt" data-cls="${c}">${gameIcon(`cls_${c}`)}<b>${CLASS_NAMES[c]}</b><small>${BLURB[c]}</small></button>`).join('')}</div>${first ? '' : '<button id="back">Back</button>'}`, !first);
+    $(first ? 'hset' : 'back').addEventListener('click', () => first ? settingsScreen() : title());
     for (const el of overlay.querySelectorAll<HTMLElement>('.classpick')) el.addEventListener('click', () => raceScreen(el.dataset.cls as ClassId));
   };
   /** New character, then: a race (looks only). Also a character's cog's Change race: `now` their race, `pick` what to do
@@ -2363,7 +2380,7 @@ async function start() {
     const input = $('cname') as HTMLInputElement;
     $('croll').addEventListener('click', () => { input.value = randomName(cls, race, input.value); });
     $('back').addEventListener('click', () => raceScreen(cls));
-    $('cmake').addEventListener('click', () => { saveStats(); newCharacter(cls, cleanName(input.value) || randomName(cls, race), race); session(PICK_KEY, null); freezeStats(); location.reload(); });
+    $('cmake').addEventListener('click', () => { const first = untouched(); if (first) { session(ENTER_KEY, '1'); unlockAudio(); show(loadingScreen()); } /* (their first: straight into the world) */ saveStats(); newCharacter(cls, cleanName(input.value) || randomName(cls, race), race); session(PICK_KEY, null); freezeStats(); location.reload(); });
   };
   /** Change a name: a box over the screen, Save or Cancel. */
   const askName = (now: string, cls: ClassId, race: RaceId, done: (name: string) => void) => {
@@ -2973,7 +2990,7 @@ async function start() {
     const tk = `${tracked(state)}:${state.rift?.zone}:${state.rift?.fill}:${!!state.rift?.home}:${gk}`;
     if (now - trackAt > 250 || trackKey !== tk) { trackWay = questWay(state); trackAt = now; trackKey = tk; }
     guide(realDt);
-    view.questArrow(!qArrowOn() ? null : saying === 'train' ? skillWay() : trackWay); // (unless switched off in Settings; a new character's first skill to learn, while its hint is up)
+    view.questArrow(!qArrowOn() ? null : saying === 'train' || saying === 'board' ? skillWay() : trackWay); // (unless switched off in Settings; a new character's way to the board, or to their first skill, while its hint is up)
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

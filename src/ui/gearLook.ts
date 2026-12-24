@@ -11,7 +11,6 @@ import * as THREE from 'three';
 import { ARMOUR_SLOTS, EPIC_SETS, armourType, bracketOf, isSetPiece, setOf as classSet, setTier, type ClassId, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
 import type { Figure } from './models';
 import { propGroup } from './world';
-import { tessellateScene } from './tessellate';
 import { TIER_COVERS, tierFile, wearTiers } from './tierSets';
 
 // ── Armour ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -136,62 +135,78 @@ function prepare(f: Figure): Dressing {
 }
 
 // ── Weapons ──────────────────────────────────────────────────────────────────────────────────────────────────────
-/** Each class's metal, to tint its weapons and shields (a multiply on the model's colours: light for steel, warm for
- *  Recruit's, blued for Knight's, dark for Reinforced, gold for Champion's). */
-const METAL = [0xcab8a2, 0xc4c8cc, 0xffffff, 0xd2deff, 0x80848e, 0xffe2a0];
-/** The models for each class (Recruit's … Champion's) of each kind of weapon, and their scales (two-handed versions of
- *  one-handed models are drawn bigger): from KayKit's packs (`aw_`: Adventurers 1.0 and 2.0, `fw_`, `sk_`) and Quaternius's Medieval Weapons
- *  (`qw_`). Where a class has more than one, each item is one of them (by its id), so a tier's finds don't all look alike. */
+/** The models for each class (Recruit's … Champion's) of each kind of weapon, and their scales. Bracket 0 is WoW's worn
+ *  starting weapons, 1-5 each class's iconic WoW Classic weapon of that kind: all our own models, in their own colours
+ *  (scripts/blender/weapons.py, docs/mechanics.md, Weapon looks). Where a class has more than one, each item is one of
+ *  them (by its id). */
 type Look = [string, number];
 type Looks = Look[][];
 const g = (...names: string[]): Look[] => names.map(n => [`gw_${n}`, 1]);
-// Brackets 1-5 (levels 6-30): each class's iconic WoW Classic weapon of that kind, our own model (scripts/blender/weapons.py,
-// docs/mechanics.md, Weapon looks); bracket 0 the packs' plain starting ones.
 const ONE: Partial<Record<WeaponType, Looks>> = {
-  sword: [[['aw_sword_1h', 1]], g('redmask_barb'), g('silversong'), g('sandfang'), g('warchiefs_edge'), g('moonsong')],
-  axe: [[['aw_axe_1h', 1], ['qw_axe_small', 1]], g('foremans_reaver'), g('crimson_hatchet'), g('bonecleaver'), g('sunderer'), g('deepwood_axe')],
-  mace: [[['fw_hammer_a', 1]], g('cooks_mallet'), g('vigil_mace'), g('troll_skullcrusher'), g('anvilbreaker'), g('lightstone_hammer')],
-  spear: [[['fw_spear', 1]], g('tribal_spear'), g('crimson_halberd'), g('frostbarb_spear'), g('smiting_halberd'), g('dunebarb')],
-  dagger: [[['aw_dagger', 0.9]], g('thiefs_knife'), g('scarlet_kris'), g('crystalfang'), g('emberedge'), g('cinderfang')], // (the Rogue's)
+  sword: [g('worn_sword'), g('redmask_barb'), g('silversong'), g('sandfang'), g('warchiefs_edge'), g('moonsong')],
+  axe: [g('worn_axe'), g('foremans_reaver'), g('crimson_hatchet'), g('bonecleaver'), g('sunderer'), g('deepwood_axe')],
+  mace: [g('worn_mace'), g('cooks_mallet'), g('vigil_mace'), g('troll_skullcrusher'), g('anvilbreaker'), g('lightstone_hammer')],
+  spear: [g('worn_spear'), g('tribal_spear'), g('crimson_halberd'), g('frostbarb_spear'), g('smiting_halberd'), g('dunebarb')],
+  dagger: [g('worn_dagger'), g('thiefs_knife'), g('scarlet_kris'), g('crystalfang'), g('emberedge'), g('cinderfang')], // (the Rogue's)
 };
 /** The Archer's ranged weapons, held when she shoots; the casters' staves and wands. */
 const RANGED: Partial<Record<WeaponType, Looks>> = {
-  bow: [[['qw_bow_wooden2', 1], ['kb_bow', 1]], g('ash_shortbow'), g('thornbough_longbow'), g('venomspit_bow'), g('bonewing_bow'), g('strikeshot_bow')],
-  crossbow: [[['aw_crossbow_1h', 1]], [['aw_crossbow_1h', 1]], [['aw_crossbow_2h', 1]], [['sk_crossbow', 1]], [['aw_crossbow_2h', 1]], [['aw_crossbow_2h', 1]]],
+  bow: [g('worn_bow'), g('ash_shortbow'), g('thornbough_longbow'), g('venomspit_bow'), g('bonewing_bow'), g('strikeshot_bow')],
+  crossbow: [g('xbow_hunting'), g('xbow_hunting'), g('xbow_vigil'), g('xbow_talon'), g('xbow_carver'), g('xbow_ashen')],
   staff: [g('gnarled_staff'), g('gnarled_staff'), g('silverspire_staff'), g('glamour_rod'), g('scholars_charge'), g('dominion_staff')],
   wand: [g('starshard_wand'), g('starshard_wand'), g('gravestone_rod'), g('frostsnap_wand'), g('ghastgrip_wand'), g('cinderglass_wand')],
 };
-/** Bows' and crossbows' wood, by class. */
-const WOOD = [0xc8b8a0, 0xd8b890, 0xffffff, 0xe0ecd8, 0x8a8078, 0xffe2a0];
 const TWO: Partial<Record<WeaponType, Looks>> = {
-  sword: [[['aw_sword_2h', 1]], g('ironbound_claymore'), g('silverwrought_champion'), g('sandlash'), g('gravelords_runeblade'), g('dawnward')],
-  axe: [[['aw_axe_2h', 1]], g('corpsehewer'), g('whirling_reaper'), g('bonesplitter_greataxe'), g('headsmans_cleaver'), g('runeglass_reaper')],
-  mace: [[['fw_hammer_a', 1.45]], g('foremans_maul'), g('vigil_maul'), g('troll_skullcrusher').map(([k]) => [k, 1.5] as Look), g('earthshaker_maul'), g('emberhand_maul')],
-  spear: [[['fw_spear', 1]], g('tribal_spear'), g('crimson_halberd'), g('frostbarb_spear'), g('smiting_halberd'), g('dunebarb')],
+  sword: [g('worn_greatsword'), g('ironbound_claymore'), g('silverwrought_champion'), g('sandlash'), g('gravelords_runeblade'), g('dawnward')],
+  axe: [g('worn_battleaxe'), g('corpsehewer'), g('whirling_reaper'), g('bonesplitter_greataxe'), g('headsmans_cleaver'), g('runeglass_reaper')],
+  mace: [g('worn_club'), g('foremans_maul'), g('vigil_maul'), g('troll_skullcrusher').map(([k]) => [k, 1.5] as Look), g('earthshaker_maul'), g('emberhand_maul')],
+  spear: [g('worn_spear'), g('tribal_spear'), g('crimson_halberd'), g('frostbarb_spear'), g('smiting_halberd'), g('dunebarb')],
 };
-const SHIELDS: Looks = [[['aw_shield_round', 1], ['qw_shield_round', 1], ['aw_shield_round_barbarian', 1]], g('redmask_buckler'), g('vigil_heater'), g('highguard_heater'), g('skullfire_shield'), g('drillspike_disk')];
+const SHIELDS: Looks = [g('worn_shield'), g('redmask_buckler'), g('vigil_heater'), g('highguard_heater'), g('skullfire_shield'), g('drillspike_disk')];
 /** The classes' epic weapons and shields, each its own model (by the first word of its name). */
 const EPIC_LOOK: Record<string, string> = {
   Kingsbane: 'kingsbane', Ashfall: 'ashfall', Bulwark: 'ashen_bulwark', Dawnmaul: 'dawnmaul', Dawnforge: 'dawnforge', Aegis: 'sunward_aegis',
   Nightsting: 'nightsting', Thunderstring: 'thunderstring', Thornclaw: 'thornclaw', Moonbough: 'moonbough',
   Astralis: 'astralis', Lightbinder: 'lightbinder', Soulwick: 'soulwick', Stormroot: 'stormroot',
 };
-/** Weapons and shields grow with their class: modest early on, full size only at the end (Reinforced, Champion's), and
- *  a rare (blue) one of those bigger still: the super-sized look is kept for the end game's rare items. */
-const GROWTH = [0.82, 0.85, 0.9, 0.95, 1, 1];
+/** A rare (blue) or epic one of the last two classes is drawn bigger: the super-sized look is kept for the end game's. */
 const RARE_SIZE = 1.12;
 /** Shields beside his own round shield's size (a buckler): drawn bigger, as WoW's cover the forearm. */
 const SHIELD_SIZE = 1.4;
-/** An item's model, scale and tint. */
-export function lookOf(it: Item): { key: string; scale: number; tint: number } {
+/** An item's model and scale. */
+export function lookOf(it: Item): { key: string; scale: number } {
   const b = bracketOf(it.level);
   const w = it.weapon ?? 'sword';
   const cls = classSet(it), tier = setTier(it) ?? 0, twin = cls && tier > 2 ? EPIC_SETS[cls].pieces[it.kind]?.name : it.name; // (Tiers 2 to 10 share Tier 1's weapons, WoW's having none)
   const epic = isSetPiece(it) && twin ? EPIC_LOOK[twin.split(/[ ,]/)[0]] : undefined;
   const looks = epic ? g(epic) : (it.kind === 'shield' ? SHIELDS : it.kind === 'two' ? (TWO[w] ?? TWO.sword!) : it.kind === 'ranged' ? (RANGED[w] ?? RANGED.bow!) : (ONE[w] ?? ONE.sword!))[b];
   const [key, scale] = looks[Math.abs(it.id) % looks.length];
-  const own = key.startsWith('gw_'); // (our own models come in their own colours: no class tint, and full size)
-  return { key, scale: scale * (own ? 1 : GROWTH[b]) * ((it.rarity === 'blue' || it.rarity === 'epic') && b >= 4 ? RARE_SIZE : 1), tint: own ? 0xffffff : it.kind === 'ranged' ? WOOD[b] : METAL[b] };
+  return { key, scale: scale * ((it.rarity === 'blue' || it.rarity === 'epic') && b >= 4 ? RARE_SIZE : 1) };
+}
+
+/** What burns or shines in our own models (their `gw_glow` corners): its own colour, whatever the light, a little
+ *  brighter where it faces up and to the left and deeper at its edges, so an orb is round. Made as it's first needed. */
+let glow: THREE.MeshMatcapMaterial | undefined;
+function glowing(): THREE.Material {
+  if (glow) return glow;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d')!, r = x.createRadialGradient(24, 20, 2, 32, 32, 34);
+  r.addColorStop(0, '#fff'); r.addColorStop(0.45, '#dcdcdc'); r.addColorStop(1, '#8c8c8c'); x.fillStyle = r; x.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return (glow = new THREE.MeshMatcapMaterial({ matcap: t, vertexColors: true }));
+}
+/** A model of our own (weapons.py) made ready to hold: painted grain, its lights lit, and a glint for a rare one. */
+export function ours(g: THREE.Object3D, glint?: number) {
+  g.traverse(o => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    m.castShadow = true;
+    const x = m.material as THREE.MeshStandardMaterial;
+    if (x.name === 'gw_glow') { m.material = glowing(); return; }
+    const c = x.clone();
+    if (glint !== undefined) c.userData.glint = glint;
+    paintFigure(c, true); m.material = c;
+  });
 }
 
 /** Hang an item's model where the knight's own piece of that kind sits (`ref`: his sword, off-hand sword, two-handed
@@ -207,30 +222,23 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
   hand.userData[name] = want;
   if (old) hand.remove(old);
   if (!it) return;
-  const { key, scale, tint } = lookOf(it);
+  const { key, scale } = lookOf(it);
   void propGroup(key).then(g => {
     if (hand.userData[name] !== want) return; // (changed again while it loaded)
-    tessellateScene(g); // (rounded out like the hero holding it: tessellate.ts)
     figureHeights(g); // (the painted grain: paint.ts)
     const holder = new THREE.Group(); holder.name = name;
-    // (An Adventurers weapon already carries its own way out along the hand from the hand slot, as KayKit placed it:
-    // so it takes only his piece's turn and size, not its place too, or it hangs in the air past his fist.)
-    const placed = key.startsWith('aw_') && slotName !== 'shield';
+    // (A crossbow lies as KayKit's does, its way out along the hand its own: so it takes only her piece's turn and size.)
+    const placed = key.startsWith('gw_xbow');
     if (ref) { if (!placed) holder.position.copy(ref.position); holder.quaternion.copy(ref.quaternion); holder.scale.copy(ref.scale); }
-    // (A shield sits where his round shield does, as KayKit's do: the sword's place isn't for it. Our own and Quaternius's
-    // axes and halberds have the blade out along +X, KayKit's along -X: turned half round so the edge faces down as his.)
+    // (A shield sits where his round shield does, as KayKit's do: the sword's place isn't for it. Our own
+    // axes and halberds have the blade out along +X, his along -X: turned half round so the edge faces down as his.)
     if (slotName === 'shield') { g.applyMatrix4(new THREE.Matrix4().makeRotationZ(-Math.PI / 2)); g.scale.multiplyScalar(SHIELD_SIZE); } // (a heater's point down, not along his fist)
-    else if (!key.startsWith('aw_')) {
+    else if (!placed) {
       if (it.weapon === 'axe' || it.weapon === 'spear') g.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.PI));
       g.applyMatrix4(fw);
     }
     g.scale.multiplyScalar(scale);
-    g.traverse(o => {
-      const m = o as THREE.Mesh;
-      if (!m.isMesh) return;
-      m.castShadow = true;
-      m.material = (Array.isArray(m.material) ? m.material : [m.material]).map(x => { const c = (x as THREE.MeshStandardMaterial).clone(); c.color.multiply(new THREE.Color(tint)); if (it.rarity === 'blue' || it.rarity === 'epic') c.userData.glint = it.rarity === 'epic' ? 0xb98cff : 0x9cc8ff; paintFigure(c, true); return c; })[0];
-    });
+    ours(g, it.rarity === 'epic' ? 0xb98cff : it.rarity === 'blue' ? 0x9cc8ff : undefined);
     holder.add(g);
     hand.add(holder);
   }).catch(() => { if (own && hand.userData[name] === want) own.visible = useOwn; });
@@ -289,7 +297,7 @@ function classOf(f: Figure, worn: Partial<Record<GearSlot, Item>>): ClassId | un
   return undefined;
 }
 /** Where mail's shared sets start among cloth's (scripts/blender/cloth.py: the Shaman's mail is drawn on the same body). */
-const MAIL_SETS = 13;
+export const MAIL_SETS = 13;
 /** The set each piece of `kind` worn shows: its class (bracket)'s shared set, or in the last class and for an epic set's piece,
  *  `cls`'s own (CLASS_SETS). */
 export function setOf(worn: Partial<Record<GearSlot, Item>>, kind: 'plate' | 'leather' | 'cloth' = 'plate', cls?: ClassId): Partial<Record<GearSlot, number>> {
@@ -356,7 +364,7 @@ type Covers = Record<'hair' | 'ears' | 'nose', readonly number[]>;
 const COVERS: Record<'plate' | 'leather' | 'cloth', Covers> = {
   plate: { hair: [1, 3, 4, 5, 7, 8], ears: [0, 1, 2, 3, 4, 5, 6, 7, 8], nose: [1, 3, 4, 5, 8] },
   leather: { hair: [4, 5, 6, 8, 9], ears: [4, 5, 6, 8, 9], nose: [1, 5, 8] },
-  cloth: { hair: [1, 3, 4, 7, 12, 14, 16, 17], ears: [1, 3, 4, 7, 8, 12, 14, 15, 16, 17], nose: [3, 7] },
+  cloth: { hair: [1, 4, 7, 12, 14, 16, 17], ears: [1, 4, 7, 8, 12, 14, 15, 16, 17], nose: [3, 7] },
 };
 /** Show a race's own features (scripts/blender/race.py) unless the helm of set `n` covers them (`closed`: a helm of no
  *  set that covers everything). Ears and nose are the gnomes': the elves' long ears stand out of a helm, as WoW's. */
@@ -439,7 +447,7 @@ function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: St
 }
 
 /** The Mage: cloth on KayKit's Mage (only cloth goes on), her hat for a helm; her staff (or wand) in her right hand,
- *  her own model's, tinted by its class; an orb, glowing in its class's colour, in her left. */
+ *  its own model (lookOf), held where her model's own one sits; an orb, glowing in its class's colour, in her left. */
 function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   const d = prepare(f), tex = armourTextures('cloth');
   const mine = (it: Item | undefined) => (it && (it.material === 'cloth' || it.material === 'mail') ? it : undefined); // (the Shaman's mail: the robes' cut, steel-grey and a little metallic, till mail has looks of its own)
@@ -458,34 +466,19 @@ function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   if (cape) cape.visible = !!mine(worn.chest) && set.chest === undefined; // (each cloth or mail set's chest has a cape of its own)
   // Her staff or wand (her own models), the one she fights with showing, in its class's colours and size.
   const r = worn.ranged?.kind === 'ranged' && (worn.ranged.weapon === 'staff' || worn.ranged.weapon === 'wand') ? worn.ranged : undefined;
-  // From the second class on (and an epic), the staff or wand is its own model (lookOf), held where her own one sits.
-  const own = !r || (bracketOf(r.level) === 0 && !isSetPiece(r));
+  const own = !r; // (nothing worn there: her model's own wand)
   for (const [name, w] of [['2H_Staff', 'staff'], ['1H_Wand', 'wand']] as const) {
     const o = f.body.getObjectByName(name);
     if (!o) continue;
     const fw = new THREE.Matrix4().compose(o.position, o.quaternion, o.scale).invert().multiply(new THREE.Matrix4().makeRotationY(Math.PI));
     hold(o.parent ?? undefined, `ranged-${w}`, !own && r?.weapon === w ? r : undefined, o, undefined, false, fw);
-    o.visible = own && (r?.weapon ?? 'wand') === w;
-    const b = r ? bracketOf(r.level) : 0, key = r ? `${r.id}` : 'own';
-    if (o.userData.look === key) continue;
-    o.userData.look = key;
-    o.userData.scale0 ??= o.scale.clone();
-    o.scale.copy(o.userData.scale0 as THREE.Vector3).multiplyScalar(GROWTH[b] * ((r?.rarity === 'blue' || r?.rarity === 'epic') && b >= 4 ? RARE_SIZE : 1));
-    o.traverse(x => {
-      const m = x as THREE.Mesh;
-      if (!m.isMesh) return;
-      const base = (m.userData.mat0 ??= m.material) as THREE.MeshStandardMaterial, c = base.clone();
-      c.color.multiply(new THREE.Color(STAVES[b])); if (b >= 5) c.emissive = new THREE.Color(0x2a1a04);
-      m.material = c;
-    });
+    o.visible = own && w === 'wand';
   }
   orbOn(f, worn.quiver?.kind === 'orb' ? worn.quiver : undefined);
 }
-/** The Mage's staves and wands, by class: plain wood, then darker, silvered, violet, red, gold. */
-const STAVES = [0xd8c8b0, 0xb8a890, 0xdce4f0, 0xd0b8ff, 0xffb0a0, 0xffe2a0];
-/** An orb's glow, by class (WoW's held-in-off-hand orbs). */
-const ORB_GLOW = [0x9ad8ff, 0x7affc8, 0x6aa8ff, 0xc07aff, 0xff6a4a, 0xffd860];
-/** Her orb, held in her left hand: a glowing ball in a little gold claw. */
+/** Her orb (or what she holds in her off hand), by class. */
+const ORBS = ['orb_moss', 'orb_moss', 'orb_blue', 'orb_violet', 'orb_ember', 'orb_sun'];
+/** Her orb, held in her left hand. */
 function orbOn(f: Figure, it: Item | undefined) {
   const hand = f.body.getObjectByName('handslotl');
   if (!hand) return;
@@ -494,17 +487,20 @@ function orbOn(f: Figure, it: Item | undefined) {
   hand.userData.orb = want;
   hand.getObjectByName('worn-orb')?.removeFromParent();
   if (!it) return;
-  const b = bracketOf(it.level), glow = new THREE.Color(ORB_GLOW[b]);
-  const g = new THREE.Group(); g.name = 'worn-orb';
-  const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(0.11 * (0.85 + 0.05 * b), 2), new THREE.MeshStandardMaterial({ color: glow, emissive: glow, emissiveIntensity: 0.9, roughness: 0.25, transparent: true, opacity: 0.9 }));
-  const claw = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.018, 5, 10), new THREE.MeshStandardMaterial({ color: 0xc8a050, metalness: 0.6, roughness: 0.4 }));
-  claw.rotation.x = Math.PI / 2; claw.position.y = -0.04;
-  ball.position.y = 0.05; g.add(ball, claw); g.position.set(ORB.x, ORB.y, ORB.z);
-  g.traverse(o => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
-  hand.add(g);
+  void propGroup(offLook(it)).then(g => {
+    if (hand.userData.orb !== want) return;
+    figureHeights(g); ours(g, it.rarity === 'epic' ? 0xb98cff : undefined);
+    const holder = new THREE.Group(); holder.name = 'worn-orb'; holder.position.set(ORB.x, ORB.y, ORB.z);
+    holder.add(g); hand.add(holder);
+  });
 }
 /** Where the orb sits in her left hand (its frame). */
 export const ORB = { x: 0, y: 0.08, z: 0.02 };
+
+/** Quivers, by class. */
+const QUIVERS = ['quiver_light', 'quiver_light', 'quiver_heavy', 'quiver_sinew', 'quiver_night', 'quiver_night'];
+/** A quiver's or an orb's model. */
+export const offLook = (it: Item) => `gw_${(it.kind === 'orb' ? ORBS : QUIVERS)[bracketOf(it.level)]}`;
 
 /** Her quiver, on her back (on the chest bone, behind and over her left shoulder). */
 function quiverOn(f: Figure, it: Item | undefined) {
@@ -515,11 +511,11 @@ function quiverOn(f: Figure, it: Item | undefined) {
   chest.userData.quiver = want;
   chest.getObjectByName('worn-quiver')?.removeFromParent();
   if (!it) return;
-  void propGroup('aw_quiver').then(g => {
+  void propGroup(offLook(it)).then(g => {
     if (chest.userData.quiver !== want) return;
     const holder = new THREE.Group(); holder.name = 'worn-quiver';
     holder.position.set(QUIVER.x, QUIVER.y, QUIVER.z); holder.rotation.set(QUIVER.rx, 0, QUIVER.rz);
-    g.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.material = (m.material as THREE.MeshStandardMaterial).clone(); (m.material as THREE.MeshStandardMaterial).color.multiply(new THREE.Color(WOOD[bracketOf(it.level)])); } });
+    figureHeights(g); ours(g); g.scale.setScalar(1.05); g.position.y = -0.34;
     holder.add(g); chest.add(holder);
   });
 }
