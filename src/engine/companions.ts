@@ -23,27 +23,35 @@ export interface CompanionDef { name: string; who: string; types: EnemyType[]; z
 /** A kill's chance of its kind's companion. */
 export const COMPANION = { chance: 0.0025 };
 
+/** In the order Collections shows them (Steve 2026-12-24: "a defined sensible order"): like with like. */
 export const COMPANIONS: Record<CompanionId, CompanionDef> = {
+  // Cats
   bombaycat: { name: 'Bombay Cat', who: 'panthers', types: ['panther'] },
-  treefrog: { name: 'Tree Frog', who: 'murlocs', types: ['murloc', 'tideseer'], zones: ['swamp'] }, // (no frogs or rats in any zone: from those who'd keep them)
-  crimsonsnake: { name: 'Crimson Snake', who: 'adders', types: ['snake'] },
-  cobra: { name: 'Cobra Hatchling', who: 'hooded serpents', types: ['serpent'] },
+  spectraltiger: { name: 'Spectral Tiger Cub', who: 'tigers', types: ['tiger'] },
+  // Bears
   dunmoroghcub: { name: 'Dun Morrogh Cub', who: 'bears', types: ['bear'], zones: ['dunmorogh'] },
-  mulgorehatchling: { name: 'Mullgore Hatchling', who: 'striders', types: ['strider'], zones: ['mulgore'] },
-  durotarscorpion: { name: 'Durothar Scorpion', who: 'scorpids', types: ['scorpid'], zones: ['durotar'] },
+  blizzardbear: { name: 'Baby Blizzard Bear', who: 'bears', types: ['bear'], zones: ['snow'] },
+  // Other beasts
+  worgpup: { name: 'Worg Pup', who: 'worgs', types: ['worg'], zones: ['lowerblackrock'] },
+  corehound: { name: 'Core Hound Pup', who: 'Cindermane Hounds', types: ['firehound'] },
+  goldenpig: { name: 'Golden Pig', who: 'boars', types: ['boar'] },
+  bananas: { name: 'Bananas', who: 'gorillas', types: ['gorilla'] },
+  // Winged
   hornedowl: { name: 'Great Horned Owl', who: 'owls', types: ['owl'], zones: ['teldrassil'] },
-  sproutling: { name: 'Teldrasil Sproutling', who: 'treants', types: ['treant', 'treantcaster'], zones: ['teldrassil'] },
+  mulgorehatchling: { name: 'Mullgore Hatchling', who: 'striders', types: ['strider'], zones: ['mulgore'] },
   tirisfalbatling: { name: 'Tirisfell Batling', who: 'bats', types: ['bat', 'nightwing'], zones: ['tirisfal'] },
-  sewerrat: { name: 'Giant Sewer Rat', who: 'kobolds', types: ['kobold', 'rockcaller'] },
-  strandcrawler: { name: 'Strand Crawler', who: 'crabs', types: ['crab'] },
-  crawdad: { name: 'Magical Crawdad', who: 'makrura', types: ['makrura', 'makrurabrute'] },
-  toothy: { name: 'Toothy', who: 'crocolisks', types: ['crocolisk'] },
-  frostling: { name: 'Frigid Frostling', who: 'ice elementals', types: ['iceelemental'] },
-  protowhelp: { name: 'Proto-Drake Whelp', who: 'protodrakes', types: ['protodrake'] },
+  gryphon: { name: 'Gryphon Hatchling', who: 'gryphons', types: ['gryphon'] },
+  hippogryph: { name: 'Hippogryph Hatchling', who: 'hippogryphs', types: ['hippogryph'] },
+  windridercub: { name: 'Wind Rider Cub', who: 'wyverns', types: ['wyvern'] },
+  // Whelps
   crimsonwhelp: { name: 'Crimson Whelpling', who: 'whelps', types: ['whelp'], zones: ['wetlands'] },
   emeraldwhelp: { name: 'Emerald Whelpling', who: 'whelps', types: ['whelp'], zones: ['swamp', 'sunkentemple'] },
   azurewhelp: { name: 'Azure Whelpling', who: 'whelps', types: ['whelp'], zones: ['snow'] },
   darkwhelp: { name: 'Dark Whelpling', who: 'black whelps', types: ['blackwhelp'] },
+  netherwhelp: { name: 'Netherwhelp', who: 'black whelps', types: ['blackwhelp'], zones: ['upperblackrock'] }, // (its kin, the black dragons, till Outland is built)
+  protowhelp: { name: 'Proto-Drake Whelp', who: 'protodrakes', types: ['protodrake'] },
+  frosty: { name: 'Frosty', who: 'whelps', types: ['whelp'], zones: ['icecrown'] },
+  // Raptors
   razormaw: { name: 'Razormaw Hatchling', who: 'raptors', types: ['raptor'], zones: ['wetlands'] },
   leaping: { name: 'Leaping Hatchling', who: 'raptors', types: ['raptor'], zones: ['barrens'] },
   deviate: { name: 'Deviate Hatchling', who: 'raptors', types: ['raptor'], zones: ['wailingcaverns'] },
@@ -51,24 +59,27 @@ export const COMPANIONS: Record<CompanionId, CompanionDef> = {
   razzashi: { name: 'Razzashi Hatchling', who: 'raptors', types: ['raptor'], zones: ['jungle'] },
   ravasaur: { name: 'Ravasaur Hatchling', who: 'raptors', types: ['velociraptor'], zones: ['crater'] },
   gundrak: { name: 'Gundrak Hatchling', who: 'raptors', types: ['velociraptor'], zones: ['zuldrak'] },
-  worgpup: { name: 'Worg Pup', who: 'worgs', types: ['worg'], zones: ['lowerblackrock'] },
+  // Snakes and the like
+  crimsonsnake: { name: 'Crimson Snake', who: 'adders', types: ['snake'] },
+  cobra: { name: 'Cobra Hatchling', who: 'hooded serpents', types: ['serpent'] },
+  toothy: { name: 'Toothy', who: 'crocolisks', types: ['crocolisk'] },
+  treefrog: { name: 'Tree Frog', who: 'murlocs', types: ['murloc', 'tideseer'], zones: ['swamp'] }, // (no frogs or rats in any zone: from those who'd keep them)
+  // Vermin and shellfish
+  sewerrat: { name: 'Giant Sewer Rat', who: 'kobolds', types: ['kobold', 'rockcaller'] },
+  durotarscorpion: { name: 'Durothar Scorpion', who: 'scorpids', types: ['scorpid'], zones: ['durotar'] },
   smoulderweb: { name: 'Smoulderweb Hatchling', who: 'spiders', types: ['spider', 'spiderlurker'], zones: ['lowerblackrock'] },
+  strandcrawler: { name: 'Strand Crawler', who: 'crabs', types: ['crab'] },
+  crawdad: { name: 'Magical Crawdad', who: 'makrura', types: ['makrura', 'makrurabrute'] },
+  // Oddities
+  murky: { name: 'Murky', who: 'murlocs', types: ['murloc', 'tideseer'] },
   spritedarter: { name: 'Sprite Darter Hatchling', who: 'faerie dragons', types: ['faerie'] },
+  sproutling: { name: 'Teldrasil Sproutling', who: 'treants', types: ['treant', 'treantcaster'], zones: ['teldrassil'] },
   oozeling: { name: 'Disgusting Oozeling', who: 'oozes', types: ['ooze', 'jadeooze', 'tarooze'] },
+  frostling: { name: 'Frigid Frostling', who: 'ice elementals', types: ['iceelemental'] },
+  // Machines
   mechanopeep: { name: 'Mechanopeep', who: 'Cogwing Sentries', types: ['gnomestrider'] },
   smoky: { name: "Lil' Smoky", who: 'Nullbolt Enforcers', types: ['gnomebot'], zones: ['gnomeregan'] },
   crashin: { name: "Crashin' Thrashin' Robot", who: 'Gearspur Crawlers', types: ['gnometank'] },
-  murky: { name: 'Murky', who: 'murlocs', types: ['murloc', 'tideseer'] },
-  hippogryph: { name: 'Hippogryph Hatchling', who: 'hippogryphs', types: ['hippogryph'] },
-  gryphon: { name: 'Gryphon Hatchling', who: 'gryphons', types: ['gryphon'] },
-  blizzardbear: { name: 'Baby Blizzard Bear', who: 'bears', types: ['bear'], zones: ['snow'] },
-  bananas: { name: 'Bananas', who: 'gorillas', types: ['gorilla'] },
-  windridercub: { name: 'Wind Rider Cub', who: 'wyverns', types: ['wyvern'] },
-  goldenpig: { name: 'Golden Pig', who: 'boars', types: ['boar'] },
-  corehound: { name: 'Core Hound Pup', who: 'Cindermane Hounds', types: ['firehound'] },
-  spectraltiger: { name: 'Spectral Tiger Cub', who: 'tigers', types: ['tiger'] },
-  frosty: { name: 'Frosty', who: 'whelps', types: ['whelp'], zones: ['icecrown'] },
-  netherwhelp: { name: 'Netherwhelp', who: 'black whelps', types: ['blackwhelp'], zones: ['upperblackrock'] }, // (its kin, the black dragons, till Outland is built)
 };
 /** The first line-up's (an hour on 2026-12-23), renamed or swapped: nobody loses one. */
 export const COMPANION_WAS: Record<string, CompanionId> = { panthercub: 'bombaycat', snowyowl: 'hornedowl', redfox: 'dunmoroghcub', strider: 'mechanopeep', murki: 'murky', snowling: 'frostling', fiendimp: 'corehound', voidling: 'spectraltiger' };

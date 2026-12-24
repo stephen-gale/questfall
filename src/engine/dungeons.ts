@@ -309,17 +309,24 @@ export const dressOf = (zone: string | undefined): Dress | undefined => DRESS[zo
 const CELL = 4; // (world.ts's: scenery cells, in metres)
 /** How far (m) furniture keeps from the mobs' spots, from the boss's lair, and from the way in's camp. */
 const CLEAR = { camp: 3.2, lair: 14, chest: 3 };
-/** How full the rooms are: times the odds of something by a wall, and of something loose on the floor. */
-const FILL = { by: 1.5, bits: 1.7 };
+/** How full the rooms are: times the odds of something by a wall, and of something loose on the floor (`wild`: a cave's or a ruin's). */
+const FILL = { by: 1.5, bits: 1.7, wild: 2.6 };
 /** How big its rocks are drawn beside open ground and further in, and how tall a side wall and its pillars are (all of
  *  it lower than the wall to the north, which hides nothing). */
 const SIZE = { rock: 1.12, deep: 1.7, side: 0.62, post: 0.75 };
+/** The middles of built rooms (Steve, 2026-12-24: the raids' rooms "look very devoid of content"): a room is far wider than the
+ *  camera sees, so its floor is set out in bays `size` cells across, a pillar at their corners and in most of them a group of
+ *  the room's own furniture, square to the floor; every other one, `open` of the time, left clear to fight in, an inlay in the middle. A boss
+ *  has an inlaid floor with `ring` lights round it, `out` m off. */
+const BAY = { size: 4, open: 0.4, ring: 8, out: 11.5 };
+/** What hangs on a wall or lies against it, so never stands out on the floor. */
+const ON_WALLS = /_?(drape|web|pipe|banner|curtain|icicle|window|vines?)$/;
 const AROUND = [-1, 0, 1].flatMap(i => [-1, 0, 1].map(j => [i, j]));
 const pick = <T,>(r: number, list: T[]) => list[Math.min(list.length - 1, Math.floor(r * list.length))];
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 
 /** A dungeon's rooms by cell, worked out once: whose room each open cell is (the nearest place's). */
-interface Plan { at: (cx: number, cz: number) => { room: Room; i: number; j: number }; spots: (x: number, z: number) => boolean }
+interface Plan { at: (cx: number, cz: number) => { room: Room; i: number; j: number }; spots: (x: number, z: number, lair?: number) => boolean; boss: (x: number, z: number) => Vec | undefined }
 const plans = new WeakMap<Zone, Plan>();
 function planOf(z: Zone, dg: Cave, D: Dress): Plan {
   const had = plans.get(z);
@@ -329,9 +336,11 @@ function planOf(z: Zone, dg: Cave, D: Dress): Plan {
   for (const c of z.camps) (near.get(key(c.x, c.z)) ?? near.set(key(c.x, c.z), []).get(key(c.x, c.z))!).push(c);
   const plan: Plan = {
     at: (cx, cz) => { let b = places[0], bd = Infinity; for (const p of places) { const d = Math.hypot(p.cx - cx, p.cz - cz); if (d < bd) { bd = d; b = p; } } return b ? { room: b.room, i: cx - b.cx, j: cz - b.cz } : { room: D.plain, i: cx, j: cz }; },
+    /** The boss whose floor it's on. */
+    boss: (x, zz) => lairs.find(l => Math.hypot(l.x - x, l.z - zz) < CLEAR.lair),
     /** Whether something standing there would be in anybody's way. */
-    spots: (x, zz) => {
-      if (lairs.some(l => Math.hypot(l.x - x, l.z - zz) < CLEAR.lair)) return true;
+    spots: (x, zz, lair = CLEAR.lair) => {
+      if (lairs.some(l => Math.hypot(l.x - x, l.z - zz) < lair)) return true;
       if (dg.chests?.some(c => Math.hypot(c.x - x, c.z - zz) < CLEAR.chest)) return true;
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (near.get(key(x + i * 8, zz + j * 8))?.some(c => Math.hypot(c.x - x, c.z - zz) < CLEAR.camp)) return true;
       return false;
@@ -347,11 +356,54 @@ export function placed(kind: string, x: number, z: number, rot: number, scale = 
   return [{ kind, x, z, rot, scale, r: 0, ...(sy ? { sy } : {}) }, ...(DG_MODEL[kind]?.b ?? []).map(([bx, bz, r]) => ({ kind: '_block', x: x + (bx * c + bz * s) * scale, z: z + (bz * c - bx * s) * scale, rot: 0, scale: 1, r: r * scale }))];
 }
 
+/** A dungeon's piece by name: its small one, where a landmark has the same name (`model` in scripts/blender/dungeonkit.py). */
+export const madeOf = (code: string, thing: string) => { const k = `dg_${code}_${thing}`; return DG_MODEL[`${k}_bit`] ? `${k}_bit` : k; };
+/** A number 0 to 1 of a bay's own, the same for all its cells. */
+const bayOf = (cx: number, cz: number, n: number) => Math.abs(Math.sin(Math.floor(cx / BAY.size) * 127.1 + Math.floor(cz / BAY.size) * 311.7 + n * 74.7) * 43758.5453) % 1;
+/** Whether a bay's left clear (never two side by side). */
+const clearBay = (cx: number, cz: number) => mod(Math.floor(cx / BAY.size) + Math.floor(cz / BAY.size), 2) === 0 && bayOf(cx, cz, 1) < BAY.open;
+/** Whether a room's floor is set out in bays: a built hall's, unless its own furniture already fills it. */
+const inBays = (D: Dress, room: Room) => D.build === 'halls' && !room.set?.some(([, across, down]) => across * down <= 16);
+/** Whether a cell of a built floor is inlaid: a boss's floor, in a ring, and the middle of a bay left clear. */
+function inlaid(D: Dress, plan: Plan, cx: number, cz: number, room: Room): boolean {
+  if (D.build !== 'halls') return false;
+  const x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL, b = plan.boss(x, z);
+  if (b) { const d = Math.max(Math.abs(Math.floor(b.x / CELL) - cx), Math.abs(Math.floor(b.z / CELL) - cz)); return d === 2; }
+  return inBays(D, room) && mod(cx, BAY.size) === 2 && mod(cz, BAY.size) === 2 && clearBay(cx, cz);
+}
+/** What stands in a cell of a bay: four small ones in a square, a row of three, two facing each other, a pair back to back, or one big piece. */
+function bayProps(D: Dress, room: Room, cx: number, cz: number, x: number, z: number): Prop[] {
+  const u = mod(cx, BAY.size), v = mod(cz, BAY.size);
+  if (clearBay(cx, cz) || !u || !v) return [];
+  const mine = [...new Set([...(room.set ?? []).map(q => q[0]), ...(room.by ?? []).map(q => q[0])])], fits = (t: string) => !ON_WALLS.test(t) && !!DG_MODEL[madeOf(D.code, t)];
+  const own = mine.filter(fits), pool = own.length ? own : (D.plain.by ?? []).map(q => q[0]).filter(fits);
+  if (!pool.length) return [];
+  const thing = madeOf(D.code, pick(bayOf(cx, cz, 2), pool)), r = DG_MODEL[thing].r, how = bayOf(cx, cz, 3), put = (rot: number, dx = 0, dz = 0) => placed(thing, x + dx, z + dz, rot);
+  if (r > 1.9) return u === 2 && v === 2 ? put(0) : [];
+  if (r < 1 && how < 0.6) return u !== 2 && v !== 2 ? put(0, u === 1 ? 1.2 : -1.2, v === 1 ? 1.2 : -1.2) : []; // (small things: four, squared round the bay's middle)
+  if (how < 0.4) return v === 2 ? put(0) : []; // (a row of three)
+  if (how < 0.7) return v === 2 && u !== 2 ? put(u === 1 ? Math.PI / 2 : -Math.PI / 2) : []; // (two, facing)
+  return u === 2 && v !== 3 ? put(v === 1 ? Math.PI : 0, 0, v === 1 ? 2 - Math.min(1.6, r) : -2 + Math.min(1.6, r)) : []; // (two, back to back)
+}
+
+/** The same for a cave or a ruin under the sky (Steve, 2026-12-24): nothing in rows, but in most bays a heap of the room's own things,
+ *  a big one near the middle and small ones strewn about it. */
+function heapProps(D: Dress, room: Room, cx: number, cz: number, x: number, z: number): Prop[] {
+  const u = mod(cx, BAY.size) - 2, v = mod(cz, BAY.size) - 2, h = bayOf(cx, cz, 4);
+  if (u === -2 || v === -2 || h < 0.12) return [];
+  const fits = (t: string) => !ON_WALLS.test(t) && !!DG_MODEL[madeOf(D.code, t)], names = (q: Room) => [...(q.set ?? []), ...(q.by ?? [])].map(p => p[0]).filter(fits);
+  const mine = [...new Set([...names(room), ...names(D.plain)])], small = D.bits.map(q => q[0]).filter(fits), a = Math.floor(bayOf(cx, cz, 5) * 3) - 1, b = Math.floor(bayOf(cx, cz, 6) * 3) - 1;
+  const one = bayOf(cx * BAY.size, cz * BAY.size, 7), put = (list: string[], n: number, size: number) => list.length ? placed(madeOf(D.code, pick(n, list)), x + (one - 0.5) * 1.6, z + (bayOf(cx * BAY.size, cz * BAY.size, 8) - 0.5) * 1.6, one * 6.28, size) : [];
+  if (u === a && v === b) return put(mine, bayOf(cx, cz, 2), 1 + one * 0.25);
+  const off = Math.abs(u - a) + Math.abs(v - b);
+  return off === 1 && one < 0.55 ? put(one < 0.25 ? mine : small, one * 1.8, 0.85) : off === 2 && one < 0.2 ? put(small, one * 5, 0.9) : [];
+}
+
 /** A dungeon's floor in one cell, if it lays one there: its room's second floor where the room says. */
-function floorOf(dg: Cave, D: Dress, cx: number, cz: number, room: Room, i: number): Prop[] {
+function floorOf(dg: Cave, D: Dress, cx: number, cz: number, room: Room, i: number, plan: Plan): Prop[] {
   if (D.bare || D.build === 'rock' || dg.water.has(`${cx},${cz}`)) return [];
   const edge = room.second === 'edge' && AROUND.some(([a, b]) => !dg.open.has(`${cx + a},${cz + b}`));
-  const strip = room.second === 'strip' && i === 0, second = room.second === 'all' || edge || strip || (room.second === 'spots' && mod(cx, 4) === 0 && mod(cz, 4) === 0);
+  const strip = room.second === 'strip' && i === 0, second = room.second === 'all' || edge || strip || (room.second === 'spots' && mod(cx, 4) === 0 && mod(cz, 4) === 0) || inlaid(D, plan, cx, cz, room);
   const floor = `dg_${D.code}_floor`, kind = strip && DG_MODEL[`${floor}3`] ? `${floor}3` : second ? `${floor}2` : floor;
   return [{ kind, x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL, rot: 0, scale: 1, r: 0 }];
 }
@@ -359,15 +411,15 @@ function floorOf(dg: Cave, D: Dress, cx: number, cz: number, room: Room, i: numb
 export function dungeonFloor(z: Zone, dg: Cave, D: Dress, cx: number, cz: number): Prop[] {
   if (!dg.open.has(`${cx},${cz}`)) return [];
   const { room, i } = planOf(z, dg, D).at(cx, cz);
-  return floorOf(dg, D, cx, cz, room, i);
+  return floorOf(dg, D, cx, cz, room, i, planOf(z, dg, D));
 }
 
 /** A dungeon's scenery for one cell. `mine`: the cell is a landmark's, so it gets its walls and floor but nothing loose. */
 export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number, rnd: () => number, mine = false): Prop[] {
   const k = `${cx},${cz}`, has = (i: number, j: number) => dg.open.has(`${i},${j}`), hot = (i: number, j: number) => dg.lava.has(`${i},${j}`), x = (cx + 0.5) * CELL, zz = (cz + 0.5) * CELL, H = CELL / 2;
-  const made = (thing: string) => `dg_${D.code}_${thing}`, plan = planOf(z, dg, D);
+  const made = (thing: string) => madeOf(D.code, thing), plan = planOf(z, dg, D);
   if (!has(cx, cz)) return hot(cx, cz) || dg.built.has(k) ? [] : solidProps(dg, D, plan, cx, cz, rnd);
-  const { room, i, j } = plan.at(cx, cz), out = floorOf(dg, D, cx, cz, room, i);
+  const { room, i, j } = plan.at(cx, cz), out = floorOf(dg, D, cx, cz, room, i, planOf(z, dg, D));
   // ---- its walls ----
   /** Whether the way here is narrow (to 9 cells) with a wide drop on either side: a bridge over it (ui/halls.ts). */
   const causeway = (dx: number, dz: number) => {
@@ -401,16 +453,29 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
     }
     return out;
   }
+  // ---- a boss's floor: lights in a ring round him ----
+  const boss = D.build === 'halls' ? plan.boss(x, zz) : undefined;
+  if (boss) {
+    for (let n = 0; n < BAY.ring; n++) {
+      const t = (n + 0.5) / BAY.ring * Math.PI * 2, bx = boss.x + Math.sin(t) * BAY.out, bz = boss.z + Math.cos(t) * BAY.out;
+      if (Math.floor(bx / CELL) === cx && Math.floor(bz / CELL) === cz && AROUND.every(([p, q]) => has(cx + p, cz + q)) && !plan.spots(bx, bz, BAY.out - 1)) out.push(...placed(made('torch'), bx, bz, 0));
+    }
+    return out;
+  }
   // ---- what's out on the floor ----
   if (AROUND.every(([p, q]) => has(cx + p, cz + q)) && !plan.spots(x, zz) && !AROUND.some(([p, q]) => z.siteClear?.has(`${cx + p},${cz + q}`))) {
-    for (const [thing, across, down, dx = 0, dz = 0, turn = 0, run = 1] of room.set ?? []) {
+    const bays = inBays(D, room);
+    if (!bays) for (const [thing, across, down, dx = 0, dz = 0, turn = 0, run = 1] of room.set ?? []) {
       if (mod(i - dx, across) >= run || mod(j - dz, down) !== 0) continue;
       return [...out, ...placed(made(thing), x, zz, turn === 'any' ? a * 6.28 : turn * Math.PI / 180)];
     }
-    if (D.pillars && mod(cx, D.pillars) === 0 && mod(cz, D.pillars) === 0) return [...out, ...placed(made('col'), x, zz, 0)];
+    const gap = bays ? BAY.size : D.pillars;
+    if (D.pillars && gap && mod(cx, gap) === 0 && mod(cz, gap) === 0) return [...out, ...placed(made('col'), x, zz, 0)];
+    const c = bays ? bayProps(D, room, cx, cz, x, zz) : heapProps(D, room, cx, cz, x, zz);
+    if (c.length) return [...out, ...c];
   }
   let odds = a;
-  for (const [thing, p] of D.bits) if ((odds -= p * FILL.bits) < 0) { out.push(...placed(made(thing), x + (b - 0.5) * 1.8, zz + (c - 0.5) * 1.8, b * c * 40)); break; }
+  for (const [thing, p] of D.bits) if ((odds -= p * (D.build === 'halls' ? FILL.bits : FILL.wild)) < 0) { out.push(...placed(made(thing), x + (b - 0.5) * 1.8, zz + (c - 0.5) * 1.8, b * c * 40)); break; }
   return out;
 }
 
