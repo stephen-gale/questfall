@@ -32,6 +32,8 @@ export interface Stats {
   blues: number; // rare items picked up
   discovered?: number; // places discovered (once a visit each: explore.ts)
   explored?: Record<string, number>; // visits to each zone in which every place was found
+  bestRift?: number; // the hardest Nether Rift completed
+  rares?: Record<string, number>; // rare elites defeated, by name
   earned: Record<string, number>; // achievements earned: when (ms since 1970); the character's only
 }
 
@@ -67,6 +69,8 @@ export function rollUp(into: Stats, s: Partial<Stats>) {
   into.bestLevel = Math.max(into.bestLevel, s.bestLevel ?? 1);
   into.mostKillsInRun = Math.max(into.mostKillsInRun, s.mostKillsInRun ?? 0);
   into.longestRun = Math.max(into.longestRun, s.longestRun ?? 0);
+  into.bestRift = Math.max(into.bestRift ?? 0, s.bestRift ?? 0);
+  for (const [k, v] of Object.entries(s.rares ?? {})) (into.rares ??= {})[k] = (into.rares[k] ?? 0) + v;
   if (s.fastestRun) into.fastestRun = into.fastestRun ? Math.min(into.fastestRun, s.fastestRun) : s.fastestRun;
   for (const m of ['kills', 'questZones', 'zones'] as const) for (const [k, v] of Object.entries(s[m] ?? {})) into[m][k] = (into[m][k] ?? 0) + v;
   return into;
@@ -106,8 +110,9 @@ export function track(events: GameEvent[], s: State) {
     for (const st of both()) switch (e.type) {
       case 'kill': {
         st.enemiesDefeated++;
-        const type = s.enemies.find(x => x.id === e.id)?.type ?? 'unknown';
+        const who = s.enemies.find(x => x.id === e.id), type = who?.type ?? 'unknown';
         st.kills[type] = (st.kills[type] ?? 0) + 1;
+        if (who?.rare) (st.rares ??= {})[who.rare] = (st.rares[who.rare] ?? 0) + 1;
         break;
       }
       case 'hit': st.damageDealt += e.damage; if (e.crit) st.crits++; break;
@@ -117,6 +122,7 @@ export function track(events: GameEvent[], s: State) {
       case 'overpower': st.overpowers++; break;
       case 'charge': st.charges++; break;
       case 'bossDown': st.bossesSlain++; break;
+      case 'riftClear': st.bestRift = Math.max(st.bestRift ?? 0, e.tier); break;
       case 'levelUp': st.bestLevel = Math.max(st.bestLevel, e.level); break;
       case 'pickup': st.itemsFound++; if (e.item.rarity === 'blue') st.blues++; break;
       case 'dodge': st.dodges++; break;

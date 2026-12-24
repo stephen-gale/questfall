@@ -14,7 +14,7 @@ import type { Stats } from './stats';
 /** What an achievement's progress is read from: the character's stats, level, what it wears and how many bags it has bought. */
 export interface Progress { stats: Stats; level: number; worn: Partial<Record<GearSlot, Item | null>>; bags?: number }
 export type CategoryId = 'character' | 'exploration' | 'quests' | 'bosses' | 'slayer' | 'combat' | 'loot';
-export interface Achievement { id: string; cat: CategoryId; name: string; line: string; goal: number; have: (p: Progress) => number }
+export interface Achievement { id: string; cat: CategoryId; name: string; line: string; goal: number; have: (p: Progress) => number; points?: number /* (10 if not said, as WoW's) */ }
 
 export const CATEGORIES: { id: CategoryId; name: string; icon: string }[] = [
   { id: 'character', name: 'Character', icon: 'head' },
@@ -131,3 +131,7 @@ export function tally(earned: Record<string, number>, cat?: CategoryId) {
   const of = ACHIEVEMENTS.filter(a => !cat || a.cat === cat);
   return { earned: of.filter(a => earned[a.id]).length, total: of.length };
 }
+/** What an achievement is worth, and what those earned come to. */
+export const worth = (a: Achievement) => a.points ?? 10;
+export const pointsOf = (earned: Record<string, number>) => ACHIEVEMENTS.reduce((n, a) => n + (earned[a.id] ? worth(a) : 0), 0);
+export const ACHIEVEMENT_POINTS = ACHIEVEMENTS.reduce((n, a) => n + worth(a), 0);
