@@ -3,7 +3,7 @@
 from dungeonkit import *
 
 # ==== Ragefire Cavern: black basalt split by lava, and the Searing Blade's altars in it ====
-BAS = P('#2e2624', top='#54443c', blotch=0.45, var='#3c2018', freq=0.8); BAS_D = P('#1e1816', top='#3a2e2a', blotch=0.4); ORC = P('#5a3a24', top='#7a5434', var='#3e2618'); HIDE = P('#6a4a30', top='#927050', blotch=0.4, freq=2, soft=True)
+BAS = P('#3e2a22', top='#6e4a38', blotch=0.45, var='#5a2a18', freq=0.8); BAS_D = P('#2a1c17', top='#4a3228', blotch=0.4); ORC = P('#5a3a24', top='#7a5434', var='#3e2618'); HIDE = P('#6a4a30', top='#927050', blotch=0.4, freq=2, soft=True)
 def cracks(k, r0, r1, n, z=0.0):
     if r0 < 0.3: k.fissure(r1, LAVA, z=z + 0.04); return
     for i in range(n):
@@ -17,8 +17,9 @@ def rfc_rock_b(k):
     k.heap(BAS, 2.2, 2.4, 4)
     for x, y, h in ((-0.6, 0.2, 3.8), (0.9, -0.3, 3.0), (0.2, 0.9, 4.4)): k.cyl(0.75, 0.08, h, (x, y, 0), n=7, paint=BAS, jitter=0.2, rings=3)
 @model
-def rfc_spikes(k):
-    for i in range(5): a = i * 1.26; k.cyl(0.3, 0.03, k.u(0.8, 2.0), (math.cos(a) * 0.6, math.sin(a) * 0.6, 0), n=6, paint=BAS, jitter=0.1, rings=2)
+def rfc_spikes(k):  # fangs of rock, leaning in
+    for i in range(6): a = i * 1.05 + 0.3; c, s = math.cos(a), math.sin(a); h = k.u(1.4, 3.6) * (1.25 if i in (1, 2) else 0.8); k.tube([(c * 1.5, s * 1.2, -0.2), (c * 1.45, s * 1.15, h * 0.45), (c * 0.8, s * 0.7, h)], [0.55, 0.36, 0.02], BAS, n=6)
+    k.rubble(6, 1.0, 1.9, BAS_D, (0.25, 0.5))
 @model
 def rfc_vent(k):
     k.rubble(8, 1.0, 1.3, BAS_D, (0.25, 0.45)); k.disc(1.0, (0, 0, 0.09), paint=LAVA, n=10); k.disc(0.5, (0.1, 0, 0.12), paint=LAVA2, n=8); k.lamp(0, 0, 5, '#ff5a18')
@@ -73,17 +74,18 @@ def rfc_circle(k):  # Jergosh's: a summoning ring round a cauldron
     k.lamp(0, 0, 8, '#a050ff')
 
 # ==== The Wailing Caves: green water, ferns and serpents, and a druid who won't wake ====
-MOSS = P('#4a4c3a', top='#5a7a38', blotch=0.4, var='#3a5a2c', freq=0.7); LIME = P('#6a6652', top='#8a8a68', blotch=0.35, var='#4e6a3a', freq=0.7); LEAF = P('#2e5a26', top='#5a9a38', smooth=True, soft=True); LEAF2 = P('#3a6a4a', top='#6ab06a', smooth=True, soft=True); JADE = P('#1e6a5a', top='#3aa088', dark=0.9, blotch=0.15); FANG = P('#3a5a4a', top='#6a8a6a', blotch=0.3, var='#5a5a3a'); SPRING = G('#2a9a80', 0.35)
+MOSS = P('#4e4232', top='#786a4a', blotch=0.4, var='#48552e', freq=0.7); LIME = P('#5e5440', top='#8a7c60', blotch=0.35, var='#4a5a38', freq=0.7); LEAF = P('#1e5a3c', top='#46a068', smooth=True, soft=True); LEAF2 = P('#2a6a52', top='#5ab88c', smooth=True, soft=True); JADE = P('#1e6a5a', top='#3aa088', dark=0.9, blotch=0.15); FANG = P('#3a5a4a', top='#6a8a6a', blotch=0.3, var='#5a5a3a'); SPRING = G('#2a9a80', 0.35)
 @model
 def wc_rock_a(k): k.heap(MOSS, 2.4, 3.2); k.vines(7, 1.4, 1.9, 2.0, LEAF); k.fern(0.8, -2.3, 0.9, LEAF)
 @model
 def wc_rock_b(k):
-    k.heap(LIME, 2.2, 2.2, 5); k.tube([(0.2, 0.3, 0), (0.1, 0.2, 2.2), (0.4, 0.3, 4.6)], [1.3, 0.6, 1.1], LIME, n=9); k.vines(5, 0.9, 1.1, 3.6, LEAF, 0.3, 0.3); k.fern(-1.6, -1.6, 1.0, LEAF2)
+    k.heap(LIME, 2.2, 2.2, 5); k.tube([(0.2, 0.3, 0), (0.1, 0.2, 1.8), (0.3, 0.3, 4.2)], [1.4, 0.8, 0.05], LIME, n=9); k.vines(5, 0.9, 1.1, 3.6, LEAF, 0.3, 0.3); k.fern(-1.6, -1.6, 1.0, LEAF2)
 @model
-def wc_fern(k): k.fern(0, 0, 1.3, LEAF, 8); k.fern(1.0, 0.6, 0.8, LEAF2)
+def wc_fern(k): k.fern(0, 0, 2.3, LEAF, 9); k.fern(1.5, 0.8, 1.3, LEAF2)
 @model
-def wc_shrooms(k):
-    cap = G('#40c0a0', 0.35); k.shroom(0, 0, 1.3, 0.6, cap); k.shroom(0.8, 0.3, 0.7, 0.35, cap); k.shroom(-0.6, -0.4, 0.5, 0.28, cap); k.lamp(0, 0, 4.5, '#50e0c0')
+def wc_shrooms(k):  # small ones, white and red
+    PALE = P('#c8bc9c', top='#f0e8d0', smooth=True); REDC = P('#8a2a1c', top='#c04a30', smooth=True)
+    for x, y, h, r, c in ((0, 0, 0.9, 0.42, REDC), (0.7, 0.3, 0.55, 0.28, PALE), (-0.5, -0.4, 0.45, 0.24, PALE), (0.25, -0.6, 0.35, 0.18, REDC), (-0.7, 0.35, 0.6, 0.26, REDC)): k.shroom(x, y, h, r, c, spots=PALE if c is REDC else None)
 @model
 def wc_drip(k):
     for x, y, h in ((0, 0, 1.6), (0.7, 0.3, 0.9), (-0.5, 0.5, 1.1)): k.cyl(0.42, 0.05, h, (x, y, 0), n=8, paint=LIME, rings=3, jitter=0.08)
@@ -106,7 +108,7 @@ def wc_serpent(k):  # the Fang's shrine
 def wc_pool(k):
     k.pool(4.0, LIME, SPRING, stones=13); k.disc(2.2, (0.2, 0.3, 0.09), paint=JADE, n=12)
     for i in range(6): a = i * 1.1; k.disc(0.5, (math.cos(a) * 2.6, math.sin(a) * 2.6, 0.12), n=8, paint=LEAF)
-    k.fern(-4.4, 1.2, 1.5, LEAF); k.fern(4.3, -0.6, 1.2, LEAF2); k.shroom(3.9, 2.0, 1.5, 0.7, G('#40c0a0', 0.35)); m = k.mark(); k.ribs(0, 0, 3.0, 1.5, n=5); k.group(m, (-1.0, 1.0, -0.2), (0, 0, 40)); k.lamp(0, 0, 8, '#40d0b0')
+    k.fern(-4.4, 1.2, 1.5, LEAF); k.fern(4.3, -0.6, 1.2, LEAF2); k.shroom(3.9, 2.0, 1.5, 0.7, P('#8a2a1c', top='#c04a30', smooth=True)); m = k.mark(); k.ribs(0, 0, 3.0, 1.5, n=5); k.group(m, (-1.0, 1.0, -0.2), (0, 0, 40)); k.lamp(0, 0, 8, '#40d0b0')
 @model
 def wc_falls(k):
     for x, y, r, h in ((0, 3.0, 3.0, 1.5), (-3.2, 2.2, 2.2, 1.2), (3.2, 2.4, 2.3, 1.3)): k.rock(r, (x, y, 0), paint=MOSS, scale=(1, 0.8, h), sub=2)
@@ -130,7 +132,7 @@ def wc_bloom(k):  # Verdan's kin: a flower the size of a cart
     k.lamp(0, 0, 6, '#ffe080')
 @model
 def wc_idol(k):  # Skum's: old bones in the mud
-    k.ribs(0, 0.5, 6.0, 2.8, n=7, rot=70, r=0.16); k.skull(-3.4, -1.2, 0, 3.0, rot=-40); k.disc(3.6, (0.4, -0.4, 0.05), paint=JADE, n=14); k.fern(3.4, 1.8, 1.4, LEAF); k.fern(-2.8, 2.4, 1.3, LEAF2); k.shroom(3.0, -2.2, 1.4, 0.65, G('#40c0a0', 0.35)); k.shroom(2.3, -2.6, 0.8, 0.4, G('#40c0a0', 0.35)); k.lamp(2.8, -2.2, 6, '#50e0c0')
+    k.ribs(0, 0.5, 6.0, 2.8, n=7, rot=70, r=0.16); k.skull(-3.4, -1.2, 0, 3.0, rot=-40); k.disc(3.6, (0.4, -0.4, 0.05), paint=JADE, n=14); k.fern(3.4, 1.8, 1.4, LEAF); k.fern(-2.8, 2.4, 1.3, LEAF2); k.shroom(3.0, -2.2, 1.4, 0.65, P('#8a2a1c', top='#c04a30', smooth=True)); k.shroom(2.3, -2.6, 0.8, 0.4, P('#8a2a1c', top='#c04a30', smooth=True)); k.lamp(2.8, -2.2, 6, '#70d8c0')
 
 # ==== The Dead Mines: a gang's mine, a goblin foundry and an ironclad in a cavern ====
 EARTH = P('#4e3c2c', top='#7a6044', blotch=0.45, var='#3a2c20', freq=0.8); ORE = P('#a87a30', top='#e0b050', dark=0.7, up=0.4)
@@ -161,7 +163,7 @@ def dm_cart(k):
     for i in range(9): k.rock(k.u(0.2, 0.34), (k.u(-0.4, 0.4), k.u(-0.6, 0.6), 1.15), paint=ORE if i % 2 else EARTH)
 @model
 def dm_powder(k):
-    k.barrel(0, 0, P('#6a2a1c', top='#8e3c28')); k.barrel(1.0, 0.2, P('#6a2a1c', top='#8e3c28')); k.barrel(0.5, 0.95, WOOD); k.barrel(-0.2, -1.1, P('#6a2a1c', top='#8e3c28'), side=True, rot=30)
+    KEG = P('#6a2a1c', top='#8e3c28'); k.barrel(0, 0, KEG, 1.35); k.barrel(1.35, 0.2, KEG, 1.35); k.barrel(0.6, 1.2, WOOD, 1.35); k.barrel(-0.3, -1.4, KEG, 1.2, side=True, rot=30)
 @model
 def dm_crates(k): k.stack(-0.5, 0)
 @model
@@ -240,7 +242,7 @@ def dm_stash(k):
     k.stack(1.0, 1.4); k.chest(1.2, -1.0, open_=True, rot=-15, s=1.3); k.barrel(3.3, 0.2); k.barrel(3.0, 1.2, P('#6a2a1c', top='#8e3c28')); k.box((1.9, 1.3, 0.35), (0.2, 3.2, 0), paint=P('#7a6a48', top='#a08e62', soft=True), taper=0.7); k.tube([(3.4, -1.6, 0), (3.4, -1.6, 2.0)], 0.07, WOOD, n=5); k.lantern(3.4, -1.75, 1.6)
 
 # ==== Razorfen Krall: brambles thicker than trees, and the quilboar living under them ====
-BRAM = P('#5a4632', top='#8a6e4a', blotch=0.35, var='#46362a', smooth=True); SPIKE = P('#a08a62', top='#d8c696', smooth=True); MUD = P('#5a4430', top='#806448', blotch=0.4, var='#4a3826'); THATCH = P('#7a6436', top='#a88c50', blotch=0.45, freq=3)
+BRAM = P('#48512a', top='#7e8a48', blotch=0.35, var='#5a4a2a', smooth=True); SPIKE = P('#8a7a4e', top='#c8b882', smooth=True); MUD = P('#5e3a28', top='#8a5a3e', blotch=0.4, var='#4a2e22'); THATCH = P('#7a6436', top='#a88c50', blotch=0.45, freq=3)
 def bramble_rock(k, p, sp, seed=0, soil=MUD, bone=False):
     k.rock(2.1, (0, 0.2, 0), paint=soil, scale=(1.1, 1.0, 0.7), sub=2, rough=0.4)
     for i in range(3): a = i * 2.1 + seed; c, s = math.cos(a), math.sin(a); k.thorn([(c * 2.2, s * 2.2, -0.2), (c * 1.4, s * 1.4, 2.0 + i * 0.4), (-c * 0.4 + s, -s * 0.4 - c * 0.3, 2.9 + i * 0.3), (-c * 2.0, -s * 1.9, 1.4), (-c * 2.6, -s * 2.4, -0.2)], 0.52 - i * 0.07, p, 9, 0.5, sp)
@@ -250,6 +252,10 @@ def rfk_thorn_a(k): bramble_rock(k, BRAM, SPIKE)
 def rfk_thorn_b(k): bramble_rock(k, BRAM, SPIKE, 1.2); k.thorn([(0.5, 0.5, 1.0), (0.2, 0.3, 3.4), (1.0, -0.6, 5.0), (2.2, -1.2, 4.6)], 0.4, BRAM, 7, 0.1, SPIKE)
 @model
 def rfk_sprig(k): [k.thorn([(k.u(-0.3, 0.3), k.u(-0.3, 0.3), 0), (math.cos(i * 1.6) * 0.6, math.sin(i * 1.6) * 0.6, 0.9), (math.cos(i * 1.6) * 1.4, math.sin(i * 1.6) * 1.4, 0.3)], 0.14, BRAM, 5, 0.2, SPIKE) for i in range(4)]
+@model
+def rfk_vine(k):  # a bramble thick as a tree, over the way from side to side
+    k.thorn([(-3.6, 0.6, -0.4), (-3.3, 0.3, 2.6), (-1.6, 0, 4.9), (0.6, -0.2, 5.3), (2.6, 0.1, 3.9), (3.7, 0.5, 1.2), (3.9, 0.6, -0.4)], 0.62, BRAM, 15, 0.75, SPIKE); k.thorn([(-2.9, -0.7, -0.3), (-2.4, -0.5, 1.7), (-0.8, -0.1, 3.9), (0.6, 0.3, 5.0), (1.8, 0.8, 6.2)], 0.34, BRAM, 9, 0.15, SPIKE)
+    k.thorn([(3.0, -0.6, -0.3), (3.6, -0.9, 1.4), (4.6, -0.6, 2.0), (5.2, 0.2, 1.0)], 0.3, BRAM, 6, 0.1, SPIKE)
 @model
 def rfk_hut(k):
     k.ball(1.7, (0, 0, 0), scale=(1, 1, 1.0), paint=MUD, sub=2, jitter=0.12); k.cyl(1.9, 0.2, 1.5, (0, 0, 1.2), n=10, paint=THATCH, jitter=0.12, rings=2); k.box((0.9, 0.5, 1.1), (0, -1.55, 0), paint=BLACK, taper=0.7)
@@ -308,17 +314,25 @@ def rfk_shaft(k):  # Willix the importer's
     k.rock(2.6, (0, 2.8, 0), paint=MUD, scale=(1.5, 0.8, 1.1), sub=2); m = k.mark(); props_frame(k, 3.2, 2.7); k.group(m, (0, 0.7, 0)); k.box((2.4, 1.0, 2.4), (0, 1.4, 0), paint=BLACK); k.stack(2.6, -0.2); k.chest(-2.6, -0.4, open_=True, rot=20); k.barrel(-3.4, 0.8); m = k.mark(); dm_cart(k); k.group(m, (0, -2.0, 0)); k.thorn([(-3.4, 1.8, 0), (-2.6, 1.4, 3.4), (0, 1.4, 4.4), (2.6, 1.4, 3.2), (3.4, 1.8, 0)], 0.35, BRAM, 10, 0.7, SPIKE)
 
 # ==== Razorfen Barrow: the same thorns dead and white, and the Scourge moved in ====
-DEADB = P('#6a6458', top='#a09a86', blotch=0.35, var='#565046', smooth=True); DSPIKE = P('#b8b09a', top='#e4dec8', smooth=True); ASH = P('#4a4640', top='#6e685c', blotch=0.4, var='#3e4236'); ICE = G('#7ac8f0', 0.4)
+DEADB = P('#4e5038', top='#86886a', blotch=0.35, var='#5a5244', smooth=True); DSPIKE = P('#98927a', top='#ccc6aa', smooth=True); ASH = P('#46483a', top='#6c6e58', blotch=0.4, var='#3a4238'); PALIS = P('#4a3a2a', top='#74604a', blotch=0.35); ICE = G('#7ac8f0', 0.4)
 @model
 def rfd_thorn_a(k): bramble_rock(k, DEADB, DSPIKE, 0.5, ASH); k.web((-1.8, -2.0, 0.3), (1.4, -1.8, 0.4), (-0.4, -0.8, 3.0))
 @model
 def rfd_thorn_b(k): bramble_rock(k, DEADB, DSPIKE, 1.7, ASH); k.skull(1.2, -1.9, 0.4, 1.2, rot=20); k.skull(-0.6, -2.2, 0.1, 0.9)
 @model
-def rfd_bones(k): k.bones(9, 1.2)
+def rfd_bones(k): k.bones(8, 0.9, h=0.35, p=P('#8a8468', top='#b8b294', smooth=True))
 @model
 def rfd_ribs(k): k.ribs(0, 0, 3.0, 1.9, rot=20); k.skull(0.3, -2.2, 0, 1.7, rot=-15)
 @model
 def rfd_sprig(k): [k.thorn([(k.u(-0.3, 0.3), k.u(-0.3, 0.3), 0), (math.cos(i * 1.6) * 0.6, math.sin(i * 1.6) * 0.6, 1.0), (math.cos(i * 1.6) * 1.4, math.sin(i * 1.6) * 1.4, 0.3)], 0.14, DEADB, 5, 0.2, DSPIKE) for i in range(4)]
+@model
+def rfd_vine(k):  # a bramble thick as a tree, over the way from side to side
+    k.thorn([(-3.6, 0.6, -0.4), (-3.3, 0.3, 2.6), (-1.6, 0, 4.9), (0.6, -0.2, 5.3), (2.6, 0.1, 3.9), (3.7, 0.5, 1.2), (3.9, 0.6, -0.4)], 0.62, DEADB, 15, 0.75, DSPIKE); k.thorn([(-2.9, -0.7, -0.3), (-2.4, -0.5, 1.7), (-0.8, -0.1, 3.9), (0.6, 0.3, 5.0), (1.8, 0.8, 6.2)], 0.34, DEADB, 9, 0.15, DSPIKE)
+    k.thorn([(3.0, -0.6, -0.3), (3.6, -0.9, 1.4), (4.6, -0.6, 2.0), (5.2, 0.2, 1.0)], 0.3, DEADB, 6, 0.1, DSPIKE)
+@model
+def rfd_fence(k):  # the quilboar's palisade
+    for i in range(9): x = -1.9 + i * 0.475; k.cyl(0.21, 0.17, 1.7 + (i * 7 % 5) * 0.14, (x, (i % 2) * 0.1, 0), rot=(k.u(-5, 5), k.u(-5, 5), 0), n=6, paint=PALIS); k.cyl(0.17, 0.0, 0.45, (x, (i % 2) * 0.1, 1.68 + (i * 7 % 5) * 0.14), n=6, paint=PALIS)
+    for z in (0.55, 1.3): k.box((4.1, 0.16, 0.18), (0, -0.2, z), rot=(0, k.u(-2, 2), 0), paint=PALIS)
 @model
 def rfd_torch(k): k.cyl(0.1, 0.08, 1.3, n=5, paint=BONE); k.skull(0, 0, 1.2, 1.1, eyes=ICE); k.lamp(0, 0, 6, '#80d0ff')
 @model
@@ -359,7 +373,7 @@ def rfd_lich(k):  # Amnennar the Coldbringer's
     k.rug(1.8, 3.0, P('#24405a', top='#34607e'), P('#8a8270'), 0, -2.8); k.lamp(0, 1, 9, '#80d0ff')
 
 # ==== Maraudan: orange crystal, purple crystal, and the green water under both ====
-CLAY = P('#5a4a44', top='#7e6a5c', blotch=0.4, var='#4a3a4a', freq=0.8); MRK = P('#4a4a50', top='#6a7060', blotch=0.4, var='#3a5a44', freq=0.8); OC = P('#b85a18', top='#ffa040', dark=0.85, up=0.35); OG = G('#e06a18', 0.45); PC = P('#6a2a9a', top='#c070f0', dark=0.85, up=0.35); PG = G('#8a38d0', 0.45); LILY = P('#3a7a3a', top='#6ab04a', soft=True)
+CLAY = P('#5a4a44', top='#7e6a5c', blotch=0.4, var='#4a3a4a', freq=0.8); MRK = P('#3e5450', top='#6a8074', blotch=0.4, var='#3a5a3a', freq=0.8); PAL = P('#a89cae', top='#e4dcea', blotch=0.2, var='#8a7a96', freq=0.6); OC = P('#b85a18', top='#ffa040', dark=0.85, up=0.35); OG = G('#e06a18', 0.45); PC = P('#6a2a9a', top='#c070f0', dark=0.85, up=0.35); PG = G('#8a38d0', 0.45); LILY = P('#3a7a3a', top='#6ab04a', soft=True)
 @model
 def mar_rock_a(k): k.heap(CLAY, 2.4, 2.8); k.cluster(0.6, -1.9, 0.9, OC, 5, OG)
 @model
@@ -371,7 +385,14 @@ def mar_orange(k): k.cluster(0, 0, 0.8, OC, 5, OG); k.lamp(0, 0, 4.5, '#ff9040')
 @model
 def mar_purple(k): k.cluster(0, 0, 0.8, PC, 5, PG); k.lamp(0, 0, 4.5, '#b060ff')
 @model
-def mar_lily(k): k.disc(1.1, (0, 0, 0.05), paint=SPRING, n=9); k.fern(0.7, 0.6, 0.9, LEAF); [k.disc(0.32, (math.cos(i * 2.1) * 0.5, math.sin(i * 2.1) * 0.5, 0.09), paint=LILY, n=7) for i in range(3)]; k.ball(0.14, (0.2, 0.4, 0.2), paint=P('#e0a0d0', soft=True))
+def mar_lily(k): [k.disc(0.55 - i * 0.08, (math.cos(i * 2.1) * 0.7, math.sin(i * 2.1) * 0.7, 0.07), paint=LILY, n=8) for i in range(4)]; k.ball(0.14, (0.7, 0.05, 0.2), paint=P('#e0a0d0', soft=True))
+@model
+def mar_fern(k): k.fern(0, 0, 2.0, LEAF, 9); k.fern(1.3, 0.7, 1.2, LEAF2); k.fern(-0.9, 1.0, 1.0, LEAF)
+@model
+def mar_pods(k):  # the Foulspore's hanging lanterns, on vines from a leaning stem
+    ST = P('#5a5a24', top='#8a8a3a', smooth=True); POD = G('#e8c040', 0.6, '#c89a28'); k.tube([(0, 0, -0.1), (0.2, 0.1, 1.8), (0.9, 0.2, 3.2), (1.9, 0.1, 3.4)], [0.22, 0.17, 0.12, 0.05], ST, n=6); k.tube([(0.2, 0.1, 1.8), (-0.5, -0.2, 2.8), (-1.2, -0.2, 2.9)], [0.12, 0.09, 0.03], ST, n=5)
+    for x, y, z, r in ((1.9, 0.1, 2.7, 0.3), (1.2, 0.2, 2.5, 0.24), (-1.2, -0.2, 2.2, 0.28)): k.tube([(x, y, z + 0.7), (x, y, z + 0.2)], 0.03, ST, n=3); k.ball(r, (x, y, z), scale=(0.8, 0.8, 1.3), paint=POD, sub=2)
+    k.fern(-0.3, 0.4, 0.9, LEAF); k.lamp(0.5, 0, 5, '#ffd060')
 @model
 def mar_torch(k): k.rock(0.4, paint=CLAY); k.crystal(0, 0, 1.5, 0.2, PG); k.crystal(0.2, 0, 0.9, 0.14, PC, 25, 90); k.lamp(0, 0, 6, '#c080ff')
 def crystal_way(k, a, b, col):
@@ -392,17 +413,19 @@ def mar_noxxion(k):  # what fouls the water
     for i in range(6): a = i / 6 * 6.28; c, s = math.cos(a), math.sin(a); k.tube([(c * 1.2, s * 1.2, 0.8), (c * 2.3, s * 2.3, 1.8), (c * 3.3, s * 3.3, 0.9), (c * 3.8, s * 3.8, -0.1)], [0.5, 0.35, 0.22, 0.05], V, n=7); k.ball(0.22, (c * 2.2, s * 2.2, 2.05), paint=FEL)
     k.lamp(0, 0, 9, '#90ff40')
 @model
-def mar_satyr(k):  # Lord Vyletongue's seat
-    k.dais(5.0, 4.4, 0.8, 0, 1.0, CLAY, 2); k.throne(0, 1.4, P('#4a3a5a', top='#6e5880'), PC, P('#3a6a2a', top='#5a943c'), 1.4, 3.0, z=0.8); k.cluster(-2.4, 2.2, 1.2, PC, 6, PG); k.cluster(2.4, 2.2, 1.2, PC, 6, PG)
-    for s in (-1, 1): k.tube([(s * 1.0, 2.0, 4.0), (s * 2.0, 1.9, 4.6), (s * 2.0, 1.2, 5.6)], [0.25, 0.2, 0.01], BONE, n=6); k.brazier(s * 3.0, -1.6, fire=VIOLET, fire2=G('#d8a0ff', 0.6), colour='#b060ff')
-    k.rug(2.0, 3.0, P('#4a2a6a', top='#6a409a'), GOLD, 0, -2.6); k.urn(-1.8, -0.6, 0.9, GOLD, z=0.4)
+def mar_satyr(k):  # Lord Vyletongue's: the white steps and terrace of a fallen palace
+    k.stairs(6.4, 5, 0, -3.6, PAL, 0.26, 0.55); k.box((10.0, 5.4, 1.3), (0, 1.9, 0), paint=PAL); k.box((10.3, 5.7, 0.22), (0, 1.9, 1.2), paint=PAL)
+    for s in (-1, 1):
+        k.box((0.7, 3.2, 0.9), (s * 3.6, -2.2, 0), paint=PAL); k.box((1.0, 1.0, 1.9), (s * 3.6, -3.7, 0), paint=PAL); k.urn(s * 3.6, -3.7, 1.2, PAL, z=1.9); k.box((1.5, 0.35, 0.2), (s * 4.3, -0.7, 2.2), paint=PAL); [k.cyl(0.1, 0.14, 0.8, (s * (3.8 + i * 0.4), -0.7, 1.4), n=6, paint=PAL) for i in range(4)]
+        k.col(s * 4.2, 3.6, 4.6, 0.45, PAL, PAL, z=1.3, broken=s > 0); k.col(s * 1.9, 3.8, 5.0, 0.45, PAL, PAL, z=1.3); k.tube([(s * 4.8, 4.2, 0), (s * 4.7, 3.2, 3.0), (s * 4.4, 3.0, 5.6)], [0.3, 0.2, 0.03], LEAF, n=6); k.lamp(s * 2.4, -1, 8, '#ff60d8')
+    k.arch(0, 3.8, 3.8, 4.4, PAL, z=1.3, pointed=True, t=0.45); k.lamp(0, 2, 10, '#e060ff')
 @model
-def mar_falls(k):  # Earthsong Falls
-    for x, y, r, h in ((0, 5.9, 3.9, 1.8), (-4.6, 3.6, 3.0, 1.4), (4.6, 3.8, 3.1, 1.5)): k.rock(r, (x, y, 0), paint=MRK, scale=(1.1, 0.8, h), sub=2)
-    for x, w, z, c in ((-1.4, 2.0, 6.4, '#4ab0c8'), (0.9, 2.4, 7.0, '#5ac0d0'), (0.0, 1.2, 7.0, '#c0f4ff')): k.plane((w, z), (x, 1.9 - 0.1 * w, z / 2 - 0.2), (76, 0, 0), paint=G(c, 0.3), sub=3, jitter=0.15)
-    k.pool(4.2, MRK, G('#2a90a8', 0.3), 0, -2.0, stones=13); k.disc(1.8, (0, 0, 0.12), paint=G('#c0f4ff', 0.3), n=11); k.vines(9, 0.4, 1.4, 4.0, LEAF, -4.4, 1.4); k.vines(9, 0.4, 1.4, 4.0, LEAF, 4.4, 1.6)
-    for i in range(6): a = i * 1.05; k.disc(0.5, (math.cos(a) * 3.0, -2.4 + math.sin(a) * 2.4, 0.13), paint=LILY, n=8)
-    k.fern(-4.8, -2.2, 1.5, LEAF); k.fern(4.8, -1.6, 1.5, LEAF2); k.lamp(0, -1, 10, '#60d0ff')
+def mar_falls(k):  # Earthsong Falls: sheets of water down a teal cliff into the lake
+    for x, y, r, h in ((-3.6, 5.2, 3.2, 1.9), (3.6, 5.2, 3.2, 2.1), (0, 6.6, 3.4, 1.9), (-6.0, 3.4, 2.4, 1.3), (6.0, 3.6, 2.5, 1.4)): k.rock(r, (x, y, 0), paint=MRK, scale=(1.05, 0.8, h), sub=2)
+    top = [(-1.7, 4.2, 6.6), (-0.6, 4.4, 6.9), (0.7, 4.4, 6.8), (1.8, 4.2, 6.5)]
+    for i, (x, y, z) in enumerate(top): c = ('#58c0c8', '#8ce0e0', '#6accd2', '#b8f2f0')[i]; k.tube([(x, y + 0.7, z), (x, y - 0.5, z * 0.94), (x * 1.05, y - 1.0, z * 0.5), (x * 1.15, y - 1.2, 0.0)], [0.5, 0.62, 0.7, 0.85], G(c, 0.32), n=6, flat=(1.3, 0.4))
+    k.pool(4.4, MRK, G('#1e98a0', 0.3), 0, -1.4, stones=14); [k.ball(0.55, (x, 2.0 + 0.2 * (i % 2), 0.1), scale=(1.2, 0.8, 0.6), paint=G('#c8f8f4', 0.35), sub=1) for i, x in enumerate((-1.9, -0.9, 0.2, 1.2, 2.1))]
+    k.vines(9, 0.4, 1.4, 4.0, LEAF, -4.6, 2.4); k.vines(9, 0.4, 1.4, 4.0, LEAF, 4.6, 2.6); k.fern(-4.9, -1.6, 2.0, LEAF); k.fern(4.9, -1.0, 2.0, LEAF2); k.fern(-3.6, -4.6, 1.4, LEAF2); k.lamp(0, -1, 11, '#70e8e8')
 @model
 def mar_garden(k):
     for i in range(5): a = i / 5 * 6.28 + 0.5; c, s = math.cos(a), math.sin(a); k.thorn([(c * 3.6, s * 3.6, 0), (c * 3.0, s * 3.0, 2.4), (c * 0.8 - s, s * 0.8 + c, 3.4), (-c * 1.6, -s * 1.6, 2.2)], 0.36, P('#3a5a2a', top='#5a8a3a', smooth=True), 8, 0.15, P('#a03a6a', top='#d86a98'))
@@ -427,7 +450,7 @@ def mar_zaetar(k):  # Zaetar's grave
     k.lamp(0, 0, 8, '#80ffb0')
 
 # ==== Zul'Farrag: a sand-choked troll city under the sun ====
-SAND = P('#a88450', top='#d8b478', blotch=0.25, var='#987040', freq=0.8); SAND_D = P('#7e5e38', top='#a88050', blotch=0.3); TURQ = P('#1e7a78', top='#38b0a4', dark=0.8, blotch=0.15); OCHRE = P('#a03c1c', top='#cc5a2c', dark=0.8, blotch=0.15)
+SAND = P('#ac8e60', top='#dcc494', blotch=0.25, var='#987848', freq=0.8); SAND_D = P('#80643e', top='#ae8c5c', blotch=0.3); TURQ = P('#1e7a78', top='#38b0a4', dark=0.8, blotch=0.15); OCHRE = P('#a03c1c', top='#cc5a2c', dark=0.8, blotch=0.15)
 def frieze(k, x, y, z, w, rot=0):
     m = k.mark(); n = max(2, int(w / 0.8))
     for i in range(n): X = -w / 2 + w * (i + 0.5) / n; k.box((w / n * 0.7, 0.12, 0.34), (X, 0, 0), paint=TURQ if i % 2 else OCHRE); 
@@ -435,7 +458,7 @@ def frieze(k, x, y, z, w, rot=0):
 def trollface(k, x, y, z, s, p=SAND, rot=0, eyes=None):
     m = k.mark(); k.box((1.6, 0.7, 1.8), (0, 0, 0), paint=p, taper=0.9); k.box((1.7, 0.4, 0.35), (0, -0.4, 1.15), paint=SAND_D); k.box((0.4, 0.6, 0.8), (0, -0.5, 0.5), paint=p, taper=0.6); k.box((0.9, 0.2, 0.25), (0, -0.4, 0.15), paint=BLACK)
     for q in (-1, 1): k.box((0.34, 0.12, 0.26), (q * 0.42, -0.38, 0.88), paint=eyes or TURQ); k.tube([(q * 0.45, -0.45, 0.15), (q * 0.8, -0.7, 0.1), (q * 0.9, -0.8, 0.75)], [0.13, 0.11, 0.01], BONE, n=5); k.box((0.3, 0.3, 0.8), (q * 0.95, 0, 0.7), rot=(0, q * 25, 0), paint=p, taper=0.3)
-    for i in range(5): k.box((0.22, 0.2, 0.7), (-0.6 + i * 0.3, 0, 1.75), rot=(0, (i - 2) * 9, 0), paint=OCHRE if i % 2 else TURQ, taper=0.6)
+    k.box((1.3, 0.6, 0.4), (0, 0, 1.75), paint=SAND_D, taper=0.8)
     k.group(m, (x, y, z), (0, 0, rot), s)
 @model
 def zf_wall_a(k): k.box((4.02, 1.4, 2.0), (0, 0.3, 0), paint=SAND); k.box((4.02, 1.0, 1.5), (0, 0.4, 2.0), paint=SAND); k.box((4.04, 1.7, 0.35), (0, 0.3, 0), paint=SAND_D); k.box((4.04, 1.25, 0.25), (0, 0.4, 3.5), paint=SAND_D); frieze(k, 0, -0.42, 1.5, 4.0)
@@ -454,7 +477,11 @@ def zf_ruin(k): k.box((1.4, 1.4, 0.45), paint=SAND_D); k.box((1.0, 1.0, 1.5), (0
 @model
 def zf_urns(k): k.urn(0, 0, 1.2, P('#9a4a2a', top='#c87048')); k.urn(0.9, 0.3, 0.9, TURQ); k.urn(0.2, 0.9, 0.8, P('#9a4a2a', top='#c87048'))
 @model
-def zf_drift(k): k.ball(2.2, (0, 0, -0.1), scale=(1.2, 0.8, 0.22), paint=P('#c89a5c', top='#e8c488', smooth=True, soft=True), sub=2)
+def zf_drift(k): k.ball(2.2, (0, 0, -0.16), scale=(1.3, 0.8, 0.16), paint=P('#b89460', top='#d0ae78', smooth=True, soft=True), sub=2); k.rubble(4, 0.8, 1.9, SAND, (0.12, 0.3))
+@model
+def zf_skulls(k):  # the Sandfury's heaps
+    for i in range(10): a = i * 2.4; r = 0.85 * (1 - i / 11); k.skull(math.cos(a) * r, math.sin(a) * r, i * 0.1, 1.0, rot=math.degrees(a) + 90)
+    k.pike(1.3, 0.3, 2.2)
 @model
 def zf_torch(k): k.box((0.6, 0.6, 1.1), paint=SAND, taper=0.8); k.cyl(0.25, 0.55, 0.35, (0, 0, 1.1), n=8, paint=SAND_D); k.lamp(0, 0, 6)
 @model
@@ -524,7 +551,7 @@ def zf_god(k):  # a fallen troll colossus, its face in the sand
     m = k.mark(); zf_drift(k); k.group(m, (0.6, -1.6, 0), scale=1.5); k.rubble(7, 3.4, 5.4, SAND, (0.3, 0.7))
 
 # ==== Uldamon: the dig, then the Titans' own halls: square-cut gold stone and runes still lit ====
-TIT = P('#7a6a50', top='#aa9672', blotch=0.2, var='#6a6258', freq=0.6); TIT_D = P('#4e463a', top='#746852', blotch=0.22); TGOLD = P('#8a6a2a', top='#d0a44a', up=0.4, blotch=0.15); RUNE = G('#40b0ff', 0.55); RUNE_F = P('#3a86b0', top='#58b0d8', dark=1, blotch=0.05, refine=False)
+TIT = P('#7a4a2e', top='#b0754a', blotch=0.25, var='#6a4632', freq=0.6); TIT_D = P('#2c4238', top='#4e7060', blotch=0.22); DUG = P('#6a3220', top='#a05634', blotch=0.45, var='#4e2620', freq=0.8); PROP = P('#4e2c34', top='#7a4a50', blotch=0.35); TGOLD = P('#8a6a2a', top='#d0a44a', up=0.4, blotch=0.15); RUNE = G('#40b0ff', 0.55); RUNE_F = P('#3a86b0', top='#58b0d8', dark=1, blotch=0.05, refine=False)
 def runes(k, x, y, z, w, h, n=3, rot=0, p=RUNE):
     m = k.mark(); 
     for i in range(n):
@@ -534,21 +561,40 @@ def runes(k, x, y, z, w, h, n=3, rot=0, p=RUNE):
         else: k.dia(0.3, X, 0, h * 0.5, p, 0.06)
     k.group(m, (x, y, z), (0, 0, rot))
 @model
-def uld_floor(k): k.floor('border', P('#8a7a5e', dark=1, blotch=0.08), P('#5e5444', dark=1, blotch=0.05), 0.3)
+def uld_floor(k): k.floor('slabs', P('#7c8a78', dark=1, blotch=0.12, refine=False), P('#36423a', dark=1, blotch=0.05))
 @model
-def uld_floor2(k): k.floor('diamond', P('#8a7a5e', dark=1, blotch=0.08), P('#a8843c', dark=1, blotch=0.05))
+def uld_floor2(k): k.floor('border', P('#7c8a78', dark=1, blotch=0.1), P('#3e5a4c', dark=1, blotch=0.05), 0.35)
+@model
+def uld_floor_dig(k): k.plane((4, 4), (0, 0, 0), paint=P('#7a4430', dark=1, blotch=0.4, refine=False), sub=3); [k.rock(k.u(0.1, 0.2), (k.u(-1.8, 1.8), k.u(-1.8, 1.8), 0), paint=DUG) for _ in range(3)]
+@model
+def uld_wall_d(k):  # the dig's side: raw earth behind the explorers' props
+    k.box((4.1, 1.0, 3.3), (0, 0.4, 0), paint=DUG, jitter=0.12); [k.rock(k.u(0.5, 0.8), (x, -0.1, k.u(0.2, 2.4)), paint=DUG) for x in (-1.0, 0.1, 1.1)]
+    for x in (-1.75, 1.75): k.box((0.4, 0.4, 3.5), (x, -0.45, 0), paint=PROP)
+    k.box((4.2, 0.45, 0.4), (0, -0.45, 3.2), paint=PROP); k.tube([(-1.7, -0.5, 2.3), (-0.8, -0.5, 3.2)], 0.12, PROP, n=4); k.tube([(1.7, -0.5, 2.3), (0.8, -0.5, 3.2)], 0.12, PROP, n=4)
+@model
+def uld_wall_e(k):  # and a ladder up it
+    uld_wall_d(k); [k.tube([(s * 0.35, -1.0, 0), (s * 0.35, -0.5, 3.6)], 0.06, WOOD_L, n=4) for s in (-1, 1)]; [k.box((0.7, 0.08, 0.08), (0, -0.98 + i * 0.066, 0.3 + i * 0.45), paint=WOOD_L) for i in range(7)]
+@model
+def uld_col_dig(k): k.box((0.55, 0.55, 3.9), paint=PROP); k.box((2.4, 0.5, 0.45), (0, 0, 3.8), paint=PROP); [k.tube([(0, 0, 2.8), (s * 0.95, 0, 3.8)], 0.13, PROP, n=4) for s in (-1, 1)]; k.lantern(0.42, -0.35, 2.2, lamp=0)
+@model
+def uld_low_dig(k): k.box((4.1, 0.5, 0.35), paint=DUG, jitter=0.1); [k.cyl(0.08, 0.08, 1.0, (x, 0, 0), n=5, paint=PROP) for x in (-1.6, 0, 1.6)]; k.box((3.8, 0.1, 0.14), (0, 0, 0.85), paint=PROP)
+@model
+def uld_torch_dig(k): k.box((0.2, 0.2, 1.9), paint=PROP); k.box((0.75, 0.14, 0.14), (0.25, 0, 1.8), paint=PROP); k.lantern(0.55, 0, 1.3, lamp=0); k.lamp(0.5, 0, 6.5)
+@model
+def uld_tent(k):  # the explorers' tents
+    TT = P('#8a5a5e', top='#c08a88', soft=True, blotch=0.2); k.box((2.6, 2.4, 0.06), paint=P('#5a3a34', soft=True)); [k.box((1.75, 2.6, 0.09), (s * 0.62, 0, 1.0), rot=(0, s * 52, 0), paint=TT) for s in (-1, 1)]; [k.cyl(0.06, 0.06, 2.0, (0, y, 0), n=5, paint=WOOD_L) for y in (-1.3, 1.3)]; k.box((0.8, 1.8, 0.14), (0.2, 0.1, 0.05), paint=HIDE)
 @model
 def uld_wall_a(k): k.wall(TIT, TIT_D, 3.6); [k.box((0.5, 0.3, 3.0), (s * 1.75, -0.42, 0.5), paint=TIT_D, taper=0.85) for s in (-1, 1)]; k.box((2.4, 0.12, 1.5), (0, -0.38, 1.2), paint=TIT_D)
 @model
-def uld_wall_b(k): k.wall(TIT, TIT_D, 3.6); [k.box((0.5, 0.3, 3.0), (s * 1.75, -0.42, 0.5), paint=TGOLD, taper=0.85) for s in (-1, 1)]; k.box((2.6, 0.12, 1.7), (0, -0.38, 1.1), paint=TIT_D); runes(k, 0, -0.46, 1.4, 2.2, 1.1, 4); k.lamp(0, -1, 4, '#50b0ff')
+def uld_wall_b(k): k.wall(TIT, TIT_D, 3.6); [k.box((0.5, 0.3, 3.0), (s * 1.75, -0.42, 0.5), paint=TIT_D, taper=0.85) for s in (-1, 1)]; k.box((2.6, 0.12, 0.3), (0, -0.4, 2.9), paint=TGOLD); k.cyl(0.75, 0.75, 0.16, (0, -0.32, 1.75), rot=(90, 0, 0), n=16, paint=TIT_D); k.cyl(0.42, 0.42, 0.22, (0, -0.32, 1.75), rot=(90, 0, 0), n=12, paint=TGOLD)
 @model
 def uld_low(k): k.low(TIT, TIT_D, 0.7)
 @model
-def uld_col(k): k.box((1.9, 1.9, 0.6), paint=TIT_D); k.box((1.25, 1.25, 3.6), (0, 0, 0.6), paint=TIT, bevel=0.2); k.box((1.4, 1.4, 0.25), (0, 0, 1.4), paint=TGOLD); k.box((1.4, 1.4, 0.25), (0, 0, 3.4), paint=TGOLD); k.box((1.9, 1.9, 0.6), (0, 0, 4.2), paint=TIT_D); k.box((0.3, 0.1, 1.2), (0, -0.62, 1.9), paint=RUNE)
+def uld_col(k): k.box((1.9, 1.9, 0.6), paint=TIT); k.cyl(0.72, 0.66, 3.6, (0, 0, 0.6), n=10, paint=TIT_D); [k.cyl(0.8, 0.8, 0.2, (0, 0, z), n=10, paint=TGOLD) for z in (0.8, 3.7)]; k.box((1.9, 1.9, 0.6), (0, 0, 4.2), paint=TIT)
 @model
-def uld_post(k): k.box((1.1, 1.1, 4.1), paint=TIT, taper=0.85); k.box((1.3, 1.3, 0.5), paint=TIT_D); k.box((1.2, 1.2, 0.3), (0, 0, 4.1), paint=TGOLD)
+def uld_post(k): k.cyl(0.62, 0.5, 0.6, n=8, paint=TIT_D); k.cyl(0.5, 0.95, 0.45, (0, 0, 0.6), n=8, paint=TGOLD); k.disc(0.78, (0, 0, 1.03), paint=LAVA, n=8); k.flame(0, 0, 0.95, 0.5, FIRE, FIRE2); k.lamp(0, 0, 6.5, '#ff9a48')
 @model
-def uld_urn(k): k.urn(0, 0, 1.4, TIT); k.cyl(0.42, 0.42, 0.12, (0, 0, 0.62), n=8, paint=TGOLD); k.urn(1.0, 0.4, 1.0, TIT)
+def uld_urn(k): k.urn(0, 0, 1.5, TIT); k.fern(0, 0, 0.1, LEAF); m = k.mark(); k.fern(0, 0, 1.0, LEAF, 8); k.group(m, (0, 0, 1.25)); k.urn(1.1, 0.4, 1.0, TIT_D)
 @model
 def uld_dig(k): k.crate(0, 0, 0.9, rot=8); k.barrel(1.1, 0.3); k.tube([(-0.9, -0.3, 0), (-0.6, 0.2, 1.7)], 0.05, WOOD_L, n=4); k.box((0.4, 0.06, 0.5), (-0.95, -0.35, 0), paint=STEEL); k.lantern(0, 0, 0.9)
 @model
@@ -561,10 +607,10 @@ def uld_keepers(k):  # two stone keepers and the door between them
     k.box((5.0, 1.2, 5.4), (0, 1.8, 0), paint=TIT); k.box((3.2, 0.3, 4.2), (0, 1.1, 0), paint=TIT_D); k.box((0.12, 0.36, 4.2), (0, 1.05, 0), paint=BLACK); k.cyl(0.8, 0.8, 0.3, (0, 1.05, 2.4), rot=(90, 0, 0), n=16, paint=TGOLD); k.cyl(0.4, 0.4, 0.36, (0, 1.05, 2.4), rot=(90, 0, 0), n=12, paint=RUNE); k.box((5.6, 1.6, 0.6), (0, 1.8, 5.4), paint=TGOLD); runes(k, 0, 1.12, 4.4, 2.6, 0.7, 5); k.lamp(0, 0, 8, '#60b8ff')
 @model
 def uld_dig_camp(k):  # the explorers' dig
-    k.box((6.0, 4.6, 0.06), (0, 0.4, 0), paint=P('#4a3a28', soft=True)); m = k.mark(); k.box((2.2, 1.4, 1.2), (0, 0, 0), rot=(10, -8, 20), paint=TIT, jitter=0.08); runes(k, 0, -0.95, 0.4, 1.4, 0.7, 3, 20); k.group(m, (0, 1.0, 0))
+    k.box((6.0, 4.6, 0.06), (0, 0.4, 0), paint=P('#5e3424', soft=True)); m = k.mark(); k.box((2.2, 1.4, 1.2), (0, 0, 0), rot=(10, -8, 20), paint=TIT, jitter=0.08); runes(k, 0, -0.95, 0.4, 1.4, 0.7, 3, 20); k.group(m, (0, 1.0, 0))
     for x, y in ((-3, 2.6), (3, 2.6), (-3, -1.8), (3, -1.8)): k.cyl(0.06, 0.06, 1.1, (x, y, 0), n=5, paint=WOOD_L)
     k.chain((-3, 2.6, 1.0), (3, 2.6, 1.0), ROPE, 0.03, 0.15); k.chain((-3, 2.6, 1.0), (-3, -1.8, 1.0), ROPE, 0.03, 0.15); k.chain((3, 2.6, 1.0), (3, -1.8, 1.0), ROPE, 0.03, 0.15)
-    k.table(-4.6, 0.4, 2.0, 1.2, rot=80); k.box((0.8, 0.6, 0.02), (-4.6, 0.4, 0.87), paint=PAPER); k.stack(4.2, 1.6); m = k.mark(); k.cyl(1.6, 0.1, 2.2, n=4, paint=P('#8a7a5a', top='#b8a880', soft=True)); k.group(m, (4.4, -2.0, 0), (0, 0, 45)); k.lantern(-4.6, 0.8, 0.87); k.barrel(-4.0, -1.8)
+    k.table(-4.6, 0.4, 2.0, 1.2, rot=80); k.box((0.8, 0.6, 0.02), (-4.6, 0.4, 0.87), paint=PAPER); k.stack(4.2, 1.6); m = k.mark(); uld_tent(k); k.group(m, (4.4, -2.0, 0), (0, 0, 45)); k.lantern(-4.6, 0.8, 0.87); k.barrel(-4.0, -1.8)
 @model
 def uld_map(k):  # the Map Room: the city in little, and the staff that lights it
     k.dais(7.6, 6.4, 0.45, 0, 0.4, TIT_D, 1); k.box((6.8, 5.6, 0.1), (0, 0.4, 0.45), paint=P('#9a8458', top='#b89c68')); 
@@ -572,7 +618,8 @@ def uld_map(k):  # the Map Room: the city in little, and the staff that lights i
     for a, b in (((-3.2, -1.8), (3.0, 2.4)), ((-3.2, 2.0), (3.2, -1.2))): k.tube([(a[0], a[1], 0.58), (b[0], b[1], 0.58)], 0.05, RUNE, n=3)
     k.box((0.9, 0.9, 1.2), (0, -3.6, 0), paint=TGOLD, taper=0.8); k.cyl(0.06, 0.06, 3.0, (0, -3.6, 1.2), n=6, paint=WOOD); k.crystal(0, -3.6, 0.9, 0.22, RUNE, z=4.1); k.tube([(0, -3.6, 4.6), (1.2, 1.0, 1.0)], [0.03, 0.14], RUNE, n=4); k.lamp(0, 0, 9, '#60b8ff')
 @model
-def uld_crystals(k): k.rubble(9, 2.4, 3.6, P('#4e3c2c', top='#7a6044'), (0.5, 1.0)); k.cluster(0, 0.6, 1.8, P('#a87a20', top='#ffd060', dark=0.85), 7, G('#e0a030', 0.4)); k.cluster(-2.6, -0.8, 0.9, P('#a87a20', top='#ffd060', dark=0.85), 5); k.cluster(2.6, -0.4, 1.0, G('#e0a030', 0.4), 5); k.lamp(0, 0, 8, '#ffc860')
+def uld_crystals(k):  # a fallen gallery: props down, the roof with them
+    [k.rock(r, (x, y, 0), paint=DUG, scale=(1.2, 0.9, h), sub=2) for x, y, r, h in ((0, 3.0, 2.8, 1.1), (-3.2, 2.0, 2.0, 0.9), (3.2, 2.2, 2.1, 1.0))]; k.rubble(12, 1.4, 3.8, DUG, (0.3, 0.8)); [k.box((0.4, 0.4, 3.8), (x, y, 0.2), rot=(r, q, 0), paint=PROP) for x, y, r, q in ((-1.4, 0.6, 38, 20), (1.2, 1.0, 50, -24), (2.6, -0.4, 74, 30))]; k.box((4.4, 0.42, 0.4), (0, -0.6, 0.3), rot=(0, 9, 14), paint=PROP); k.lantern(-2.4, -1.6, 0.0); k.crate(2.8, -2.0, 0.9, rot=20); k.barrel(-2.9, -0.9)
 @model
 def uld_ironaya(k):  # the seal Ironaya sleeps behind
     k.box((9.0, 1.6, 6.4), (0, 1.6, 0), paint=TIT); k.box((9.8, 2.0, 0.8), (0, 1.6, 6.4), paint=TIT_D); k.cyl(2.7, 2.7, 0.5, (0, 0.9, 3.1), rot=(90, 0, 0), n=24, paint=TIT_D); k.cyl(2.2, 2.2, 0.65, (0, 0.9, 3.1), rot=(90, 0, 0), n=22, paint=TGOLD); k.cyl(1.7, 1.7, 0.75, (0, 0.9, 3.1), rot=(90, 0, 0), n=20, paint=TIT); k.cyl(0.6, 0.6, 0.9, (0, 0.9, 3.1), rot=(90, 0, 0), n=12, paint=RUNE)

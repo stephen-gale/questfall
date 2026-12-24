@@ -25,8 +25,8 @@ type Set_ = [thing: string, across: number, down: number, dx?: number, dz?: numb
 type By = [thing: string, odds: number];
 interface Room {
   set?: Set_[]; by?: By[];
-  /** Where the second floor is laid: all over, a strip up the middle (a carpet or the like: floor3, if it has one), every fourth tile, or round the walls. */
-  second?: 'all' | 'strip' | 'spots' | 'edge';
+  /** Where the second floor is laid: all over, a strip up the middle (a carpet or the like: floor3, if it has one), all over with that strip (`carpet`), every fourth tile, or round the walls. */
+  second?: 'all' | 'strip' | 'carpet' | 'spots' | 'edge';
   /** Which of its walls (a, b, c), by how often each letter comes. */
   walls?: string;
   /** Which posts, low walls and torches it has, where they aren't the dungeon's usual (`col_ice` for 'ice': a cavern under a hall). */
@@ -45,6 +45,8 @@ export interface Dress {
   solid?: string[];
   /** Its pillar, how many cells apart they stand out on the floor (0: none), and whether it lays a floor at all. */
   pillars?: number; bare?: boolean;
+  /** Its floor is of odd-sized stones, so each cell of it lies turned its own way. */
+  flags?: boolean | 'first';
   /** What lies about its floor (the thing, the odds a cell has one). */
   bits: By[];
   /** Its rooms: the places each is (a place in none is like `plain`). */
@@ -55,19 +57,19 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
   ...OUT_DRESS, ...NORTH_DRESS, ...RAID_DRESS,
   // ---- caves ----
   ragefire: {
-    code: 'rfc', build: 'rock', solid: ['rock_a', 'rock_a', 'rock_b'], bits: [['cracks', 0.05], ['spikes', 0.05]],
-    plain: { by: [['spikes', 0.16], ['vent', 0.05]] },
+    code: 'rfc', build: 'rock', solid: ['rock_a', 'rock_a', 'rock_b'], bits: [['cracks', 0.004], ['spikes', 0.03]],
+    plain: { by: [['spikes', 0.22], ['vent', 0.02]] },
     rooms: [
       [["Oggleflint's Rest", 'Trogg Warrens'], { set: [['tent', 5, 5, 1, 2, 'any']], by: [['spikes', 0.12]] }],
-      [['The Molten Rise', 'The Burning Hollow', "Taragaman's Maw"], { set: [['vent', 4, 5, 0, 1, 'any']], by: [['spikes', 0.22]] }],
+      [['The Molten Rise', 'The Burning Hollow', "Taragaman's Maw"], { set: [['vent', 7, 8, 2, 3, 'any']], by: [['spikes', 0.22]] }],
       [['Searing Blade Hold', "Jergosh's Circle", "Bazzalan's Ledge"], { set: [['tent', 6, 5, 2, 1, 'any'], ['vent', 6, 5, 5, 3, 'any']], by: [['spikes', 0.12]] }],
     ],
   },
   wailingcaverns: {
-    code: 'wc', build: 'rock', solid: ['rock_a', 'rock_a', 'rock_b'], bits: [['fern', 0.1], ['drip', 0.035], ['shrooms', 0.02]],
+    code: 'wc', build: 'rock', solid: ['rock_a', 'rock_a', 'rock_b'], bits: [['fern', 0.06], ['drip', 0.03], ['shrooms', 0.03]],
     plain: { by: [['fern', 0.25], ['shrooms', 0.08]] },
     rooms: [
-      [['Screaming Gully', "Verdan's Bough", "Dreamer's Rock", "Lady Anacondra's Grove"], { set: [['fern', 3, 3, 1, 1, 'any']], by: [['fern', 0.35], ['shrooms', 0.08]] }],
+      [['Screaming Gully', "Verdan's Bough", "Dreamer's Rock", "Lady Anacondra's Grove"], { set: [['fern', 4, 4, 1, 1, 'any']], by: [['fern', 0.3], ['shrooms', 0.08]] }],
       [['Crag of the Everliving', 'The Dripping Fork', "Skum's Wallow", 'The Webbed Dead End'], { set: [['drip', 4, 4, 1, 2, 'any']], by: [['shrooms', 0.18], ['drip', 0.12]] }],
     ],
   },
@@ -83,40 +85,40 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
     ],
   },
   razorfenkraul: {
-    code: 'rfk', build: 'rock', solid: ['thorn_a', 'thorn_a', 'thorn_b'], bits: [['sprig', 0.05], ['gourds', 0.015]],
-    plain: { by: [['sprig', 0.2], ['gourds', 0.08]] },
+    code: 'rfk', build: 'rock', bare: true, solid: ['thorn_a', 'thorn_a', 'thorn_b'], bits: [['sprig', 0.02], ['gourds', 0.012]],
+    plain: { set: [['vine', 5, 4, 2, 1, 'any']], by: [['vine', 0.12], ['sprig', 0.16], ['gourds', 0.06]] },
     rooms: [
       [["Overlord Ramtusk's Ground", "Roogug's Stand", "Death Speaker's Hollow", "Aggem's Ring"], { set: [['hut', 5, 5, 1, 2], ['totem', 5, 5, 3, 0, 'any']], by: [['gourds', 0.14], ['sprig', 0.12]] }],
-      [['The Winding Briar', 'The Spirit Thorns', "Charlga's Roots", 'The Sealed Way'], { set: [['totem', 5, 6, 2, 1, 'any'], ['sprig', 4, 4, 0, 3, 'any']], by: [['sprig', 0.32]] }],
+      [['The Winding Briar', 'The Spirit Thorns', "Charlga's Roots", 'The Sealed Way'], { set: [['vine', 4, 5, 1, 1, 'any'], ['totem', 7, 6, 3, 3, 'any']], by: [['sprig', 0.3]] }],
     ],
   },
   razorfendowns: {
-    code: 'rfd', build: 'rock', solid: ['thorn_a', 'thorn_a', 'thorn_b'], bits: [['bones', 0.05], ['sprig', 0.04]],
-    plain: { by: [['bones', 0.12], ['sprig', 0.16]] },
+    code: 'rfd', build: 'rock', solid: ['thorn_a', 'thorn_a', 'thorn_b'], bits: [['bones', 0.02], ['sprig', 0.03]],
+    plain: { set: [['vine', 6, 6, 2, 1, 'any'], ['fence', 6, 6, 5, 4]], by: [['fence', 0.14], ['sprig', 0.16], ['bones', 0.06]] },
     rooms: [
       [['The Boneyard', "Glutton's Larder", 'The Bonewind Way', "Mordresh's Pit"], { set: [['ribs', 5, 5, 2, 1, 'any'], ['bones', 4, 4, 0, 3, 'any']], by: [['bones', 0.24]] }],
-      [['The Spiral of Thorns', 'Withered Thorns', "Amnennar's Approach"], { set: [['sprig', 4, 4, 1, 2, 'any']], by: [['sprig', 0.28], ['bones', 0.1]] }],
+      [['The Spiral of Thorns', 'Withered Thorns', "Amnennar's Approach"], { set: [['vine', 4, 5, 1, 2, 'any']], by: [['sprig', 0.28], ['fence', 0.1]] }],
     ],
   },
   maraudon: {
-    code: 'mar', build: 'rock', solid: ['rock_c'], bits: [['lily', 0.05]],
-    plain: { by: [['purple', 0.05], ['orange', 0.05]] },
+    code: 'mar', build: 'rock', solid: ['rock_c'], bits: [['fern', 0.035]],
+    plain: { set: [['pods', 5, 5, 2, 1, 'any']], by: [['fern', 0.2], ['pods', 0.08]] },
     rooms: [
       [['The Orange Crystal Way', "Khan Kolk's Rest"], { set: [['orange', 4, 4, 1, 1, 'any']], by: [['orange', 0.2]] }],
       [['The Purple Way', "Vyletongue's Seat", "Lord Vyletongue's Court"], { set: [['purple', 4, 4, 1, 1, 'any']], by: [['purple', 0.2]] }],
-      [['Earthsong Falls', 'The Thorn Garden', "Celebras's Grove", "Zaetar's Bank", "Zaetar's Grave", "Rotgrip's Wallow"], { set: [['lily', 4, 3, 1, 1, 'any']], by: [['lily', 0.25], ['purple', 0.05]] }],
+      [['Earthsong Falls', 'The Thorn Garden', "Celebras's Grove", "Zaetar's Bank", "Zaetar's Grave", "Rotgrip's Wallow"], { set: [['fern', 4, 3, 1, 1, 'any']], by: [['fern', 0.35]] }],
     ],
   },
   // ---- halls ----
   shadowfang: {
-    code: 'sfk', build: 'halls', pillars: 6, bits: [['bones', 0.03]],
-    plain: { by: [['barrels', 0.08], ['urn', 0.06], ['bones', 0.06]], second: 'spots' },
+    code: 'sfk', build: 'halls', flags: true, pillars: 6, bits: [['bones', 0.01]],
+    plain: { by: [['barrels', 0.08], ['urn', 0.06], ['bones', 0.04]] },
     rooms: [
       [['The Kennels', 'The Holding Cells', "Fenrus's Lair"], { set: [['hay', 4, 4, 1, 1, 'any'], ['bones', 5, 5, 3, 3, 'any']], by: [['hay', 0.16], ['bones', 0.14]] }],
       [['The Stables'], { set: [['hay', 3, 4, 1, 1, 'any']], by: [['hay', 0.24], ['barrels', 0.12]] }],
       [['The Dining Hall', 'The Banquet Hall'], { set: [['table', 3, 4, 1, 1]], by: [['barrels', 0.12], ['urn', 0.1]], second: 'strip' }],
       [['The Kitchens'], { set: [['table', 4, 4, 1, 2], ['barrels', 4, 4, 3, 0]], by: [['shelf', 0.2], ['barrels', 0.2]] }],
-      [["Baron Silverlaine's Chapel"], { by: [['urn', 0.16]], second: 'strip', walls: 'bbca' }],
+      [["Baron Silverlaine's Chapel"], { set: [['bench', 2, 3, 1, 1]], by: [['urn', 0.16]], second: 'strip', walls: 'bbca' }],
       [['The Laboratory', "Arugal's Chamber"], { set: [['shelf', 4, 5, 1, 2, 0, 2]], by: [['shelf', 0.34], ['urn', 0.08]], second: 'all' }],
       [['The Battlements'], { set: [['bed', 3, 4, 1, 1]], by: [['barrels', 0.16]] }],
     ],
@@ -130,16 +132,16 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
     ],
   },
   stockade: {
-    code: 'stk', build: 'halls', pillars: 0, bits: [['straw', 0.05]],
-    plain: { set: [['bunk', 4, 5, 1, 2, 90], ['cage', 4, 5, 3, 0]], by: [['cage', 0.14], ['straw', 0.12]] },
+    code: 'stk', build: 'halls', flags: true, pillars: 0, bits: [['straw', 0.012]],
+    plain: { set: [['bunk', 4, 5, 1, 2, 90], ['cage', 4, 5, 3, 0], ['barrels', 6, 5, 5, 1]], by: [['barrels', 0.16], ['cage', 0.1], ['straw', 0.05]] },
     rooms: [
-      [['The Guard Hall', "The Warden's Row"], { set: [['table', 4, 4, 1, 1]], by: [['barrels', 0.18], ['bunk', 0.1]], second: 'strip' }],
-      [['The Hanging Cells', "Bazil Thredd's Ring", "Kam Deepfury's Ring"], { set: [['stocks', 4, 4, 1, 1]], by: [['straw', 0.14], ['cage', 0.12]] }],
+      [['The Guard Hall', "The Warden's Row"], { set: [['table', 4, 4, 1, 1]], by: [['barrels', 0.22], ['bunk', 0.1]] }],
+      [['The Hanging Cells', "Bazil Thredd's Ring", "Kam Deepfury's Ring"], { set: [['stocks', 4, 4, 1, 1]], by: [['barrels', 0.14], ['cage', 0.12]] }],
     ],
   },
   gnomeregan: {
     code: 'gno', build: 'halls', pillars: 7, bits: [['scrap', 0.04]],
-    plain: { by: [['drums', 0.12], ['scrap', 0.1]], second: 'spots' },
+    plain: { set: [['barrier', 5, 5, 2, 1], ['drums', 6, 6, 4, 4]], by: [['drums', 0.12], ['scrap', 0.1], ['barrier', 0.05]], second: 'spots' },
     rooms: [
       [['The Dormitory'], { set: [['bunk', 3, 3, 1, 1]], by: [['bunk', 0.2], ['drums', 0.08]] }],
       [['The Engineering Labs', 'The Launch Bay', "Thermaplugg's Platform", 'The Hall of Gears'], { set: [['bench', 4, 4, 1, 1], ['drums', 5, 5, 3, 3, 'any']], by: [['bench', 0.14], ['drums', 0.14]], walls: 'abcc' }],
@@ -147,32 +149,32 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
     ],
   },
   scarletlibrary: {
-    code: 'sml', build: 'halls', pillars: 0, bits: [['books', 0.03]],
-    plain: { by: [['case', 0.08], ['candle', 0.05]], second: 'spots' },
+    code: 'sml', build: 'halls', flags: true, pillars: 0, bits: [['books', 0.03]],
+    plain: { by: [['bench', 0.12], ['candle', 0.12], ['case', 0.05]], second: 'strip' },
     rooms: [
-      [['The Athenaeum', 'The Restricted Stacks', 'The Scriptorium', "Doan's Study"], { set: [['shelf', 4, 3, 0, 1, 0, 2], ['desk', 8, 6, 3, 0], ['books', 5, 5, 2, 2, 'any']], by: [['shelf', 0.45], ['books', 0.1]], second: 'all', walls: 'aabc' }],
+      [['The Athenaeum', 'The Restricted Stacks', 'The Scriptorium', "Doan's Study"], { set: [['shelf', 4, 3, 0, 1, 0, 2], ['desk', 8, 6, 3, 0], ['books', 5, 5, 2, 2, 'any']], by: [['shelf', 0.45], ['candle', 0.1]], second: 'strip', walls: 'aabc' }],
       [['The Gallery of Treasures'], { set: [['case', 3, 3, 1, 1]], by: [['case', 0.24], ['candle', 0.08]], second: 'strip' }],
-      [['The Reading Cloister', "The Huntsman's Cloister"], { set: [['desk', 5, 5, 1, 2], ['books', 5, 5, 3, 0, 'any']], by: [['shelf', 0.16], ['case', 0.08]] }],
-      [['The Kennel Yard', "Houndmaster's Rest"], { set: [['cage', 4, 4, 1, 1], ['hay', 4, 4, 3, 3, 'any']], by: [['cage', 0.18], ['hay', 0.2]] }],
+      [['The Reading Cloister', "The Huntsman's Cloister"], { set: [['bench', 5, 5, 1, 2], ['tree', 7, 6, 3, 0]], by: [['bench', 0.16], ['candle', 0.08]], kin: 'yard', walls: 'd' }],
+      [['The Kennel Yard', "Houndmaster's Rest"], { set: [['cage', 4, 4, 1, 1], ['hay', 4, 4, 3, 3, 'any']], by: [['cage', 0.18], ['hay', 0.12]], kin: 'yard', walls: 'd' }],
     ],
   },
   scarletarmoury: {
-    code: 'sma', build: 'halls', pillars: 7, bits: [['crates', 0.012]],
-    plain: { by: [['rack', 0.2], ['crates', 0.08]], second: 'spots' },
+    code: 'sma', build: 'halls', flags: true, pillars: 7, bits: [['crates', 0.012]],
+    plain: { set: [['cannon', 6, 6, 2, 2]], by: [['rack', 0.2], ['crates', 0.08], ['cannon', 0.05]], second: 'strip' },
     rooms: [
       [['The Training Ground', 'The Drill Passage'], { set: [['dummy', 3, 4, 1, 1], ['target', 6, 6, 4, 3]], by: [['rack', 0.2], ['target', 0.12]] }],
-      [['The Barracks', "The Footman's Hall", "The Hounds' Hall"], { set: [['bunk', 2, 4, 0, 1], ['table', 6, 4, 1, 3]], by: [['rack', 0.12], ['crates', 0.12]], second: 'all' }],
+      [['The Barracks', "The Footman's Hall", "The Hounds' Hall"], { set: [['bunk', 2, 4, 0, 1], ['table', 6, 4, 1, 3]], by: [['rack', 0.12], ['crates', 0.12]] }],
       [['The Hall of Champions', "Herod's Ring"], { set: [['rack', 5, 5, 2, 2]], by: [['rack', 0.24]], second: 'strip', walls: 'abab' }],
     ],
   },
   scarletcathedral: {
-    code: 'smc', build: 'halls', pillars: 6, bits: [],
-    plain: { by: [['urn', 0.1], ['candle', 0.06]], second: 'spots' },
+    code: 'smc', build: 'halls', flags: true, pillars: 6, bits: [],
+    plain: { by: [['urn', 0.1], ['candle', 0.12]], second: 'strip' },
     rooms: [
       [['The Crimson Cathedral', 'The High Altar'], { set: [['pew', 2, 2, 1, 1]], by: [['candle', 0.14], ['urn', 0.08]], second: 'strip', walls: 'aabb' }],
-      [['The Chapel Gardens', 'The Fountain Court'], { set: [['hedge', 3, 4, 1, 1, 0, 2]], by: [['hedge', 0.3], ['urn', 0.1]] }],
+      [['The Chapel Gardens', 'The Fountain Court'], { set: [['hedge', 4, 4, 1, 1, 0, 2], ['cypress', 6, 5, 4, 3]], by: [['cypress', 0.2], ['hedge', 0.2], ['urn', 0.06]], kin: 'yard', walls: 'd' }],
       [['The West Barracks', 'The East Barracks'], { set: [['bunk', 2, 4, 0, 1]], by: [['bunk', 0.12], ['candle', 0.06]] }],
-      [["Fairbanks's Chamber", 'The Vestry'], { set: [['lectern', 5, 5, 2, 2]], by: [['urn', 0.18], ['candle', 0.08]], second: 'all' }],
+      [["Fairbanks's Chamber", 'The Vestry'], { set: [['lectern', 5, 5, 2, 2]], by: [['urn', 0.18], ['candle', 0.12]] }],
     ],
   },
   scarletgraveyard: {
@@ -184,69 +186,69 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
     ],
   },
   uldaman: {
-    code: 'uld', build: 'halls', pillars: 6, bits: [['rubble', 0.04]],
-    plain: { by: [['post', 0.1], ['urn', 0.06], ['rubble', 0.06]], second: 'spots', walls: 'aab' },
+    code: 'uld', build: 'halls', flags: true, pillars: 6, bits: [['rubble', 0.02]],
+    plain: { set: [['tent', 7, 6, 2, 1, 'any'], ['dig', 5, 5, 4, 3, 'any']], by: [['dig', 0.14], ['rubble', 0.08]], kin: 'dig', walls: 'dde' },
     rooms: [
-      [["Baelog's Camp", 'The Hall of the Keepers', 'The South Vault', 'The North Vault', 'The Fallen Vault'], { set: [['dig', 5, 5, 2, 1, 'any'], ['rubble', 5, 5, 4, 3, 'any']], by: [['dig', 0.08], ['rubble', 0.12]] }],
-      [['The Map Room', "Ironaya's Chamber", 'The Chamber of Khazmul', "The Discs' Vault", 'The Stone Cells'], { set: [['post', 4, 4, 1, 1]], by: [['urn', 0.16]], second: 'strip', walls: 'ab' }],
+      [["Baelog's Camp", 'The Hall of the Keepers', 'The South Vault', 'The North Vault', 'The Fallen Vault'], { set: [['dig', 5, 5, 2, 1, 'any'], ['rubble', 5, 5, 4, 3, 'any']], by: [['urn', 0.12], ['dig', 0.06], ['rubble', 0.08]], walls: 'aab' }],
+      [['The Map Room', "Ironaya's Chamber", 'The Chamber of Khazmul', "The Discs' Vault", 'The Stone Cells'], { set: [['post', 6, 6, 1, 1]], by: [['urn', 0.16], ['post', 0.06]], second: 'edge', walls: 'ab' }],
     ],
   },
   zulfarak: {
-    code: 'zf', build: 'blocks', solid: ['block', 'block', 'block_b'], bare: true, bits: [['drift', 0.05], ['urns', 0.012]],
-    plain: { set: [['ruin', 6, 6, 2, 3, 'any'], ['drift', 5, 5, 4, 1, 'any']], by: [['drift', 0.18], ['urns', 0.08]] },
+    code: 'zf', build: 'blocks', solid: ['block', 'block', 'block_b'], bare: true, bits: [['drift', 0.02], ['urns', 0.008]],
+    plain: { set: [['ruin', 6, 6, 2, 3, 'any'], ['skulls', 8, 7, 5, 1, 'any']], by: [['urns', 0.1], ['skulls', 0.05], ['ruin', 0.05]] },
     rooms: [
-      [["The Chief's Ground", 'The Sacred Rise', "Ukorz's Court", "The Prisoners' Stair"], { set: [['col', 5, 5, 2, 2], ['urns', 6, 6, 4, 1, 'any']], by: [['urns', 0.14], ['drift', 0.1]] }],
+      [["The Chief's Ground", 'The Sacred Rise', "Ukorz's Court", "The Prisoners' Stair"], { set: [['col', 5, 5, 2, 2], ['urns', 6, 6, 4, 1, 'any']], by: [['urns', 0.14], ['skulls', 0.08]] }],
     ],
   },
   sunkentemple: {
-    code: 'st', build: 'halls', pillars: 6, bits: [['puddle', 0.05], ['rubble', 0.02]],
-    plain: { by: [['urns', 0.12], ['stele', 0.08], ['rubble', 0.05]], second: 'spots' },
+    code: 'st', build: 'halls', flags: true, pillars: 6, bits: [['bones', 0.012], ['rubble', 0.015]],
+    plain: { set: [['slab', 5, 5, 2, 2], ['bones', 8, 7, 5, 3, 'any']], by: [['urns', 0.1], ['moss', 0.12], ['stele', 0.08], ['bones', 0.05]] },
     rooms: [
-      [['The Hall of Masks', 'The Hall of Serpents', "Jammal'an's Door"], { set: [['stele', 4, 4, 1, 1]], by: [['idol', 0.14], ['urns', 0.1]], second: 'strip' }],
+      [['The Hall of Masks', 'The Hall of Serpents', "Jammal'an's Door"], { set: [['stele', 4, 4, 1, 1]], by: [['idol', 0.14], ['urns', 0.1], ['moss', 0.08]] }],
       [['The Butchery of Atal', "Zolo's Corner", 'The North-West Tomb'], { set: [['hook', 4, 4, 1, 1], ['urns', 5, 5, 3, 3, 'any']], by: [['urns', 0.16], ['hook', 0.08]] }],
-      [['The Pit of Worms', 'The Pit of Refuse', 'The Sludge Well'], { set: [['puddle', 3, 3, 1, 1, 'any'], ['rubble', 6, 6, 2, 3, 'any']], by: [['rubble', 0.16]] }],
-      [['The Chamber of the Dreamers', 'The Lair of the Green', "The Shade's Chamber"], { set: [['idol', 6, 6, 2, 2]], by: [['stele', 0.14], ['urns', 0.08]], second: 'all' }],
+      [['The Pit of Worms', 'The Pit of Refuse', 'The Sludge Well'], { set: [['moss', 4, 4, 1, 1, 'any'], ['bones', 6, 6, 2, 3, 'any']], by: [['rubble', 0.14], ['bones', 0.1], ['moss', 0.1]] }],
+      [['The Chamber of the Dreamers', 'The Lair of the Green', "The Shade's Chamber"], { set: [['idol', 6, 6, 2, 2]], by: [['moss', 0.14], ['stele', 0.1], ['urns', 0.08]] }],
     ],
   },
   blackrockdepths: {
-    code: 'brd', build: 'halls', pillars: 6, bits: [['ingots', 0.015]],
-    plain: { by: [['ingots', 0.08], ['keg', 0.06], ['rack', 0.05]], second: 'spots' },
+    code: 'brd', build: 'halls', flags: true, pillars: 6, bits: [['ingots', 0.015]],
+    plain: { set: [['lamps', 5, 5, 2, 2]], by: [['lamps', 0.1], ['ingots', 0.06], ['keg', 0.06], ['rack', 0.05]] },
     rooms: [
       [['The Prison Gate', 'The Detention Block'], { set: [['cage', 4, 4, 1, 1]], by: [['cage', 0.24]] }],
       [['The Grim Guzzler'], { set: [['table', 3, 4, 1, 1]], by: [['keg', 0.34]] }],
       [['The Domicile'], { set: [['bed', 3, 4, 1, 1], ['table', 6, 4, 2, 3]], by: [['keg', 0.12], ['rack', 0.1]] }],
-      [["Fineous's Works", 'The Black Anvil', 'The Mould Foundry', 'The Lava Causeway', 'The Molten Bridge'], { set: [['anvil', 4, 4, 1, 1], ['ingots', 4, 4, 3, 3, 'any']], by: [['ingots', 0.18], ['rack', 0.12]], walls: 'abb' }],
-      [['The Vault'], { set: [['ingots', 2, 3, 0, 1, 'any']], by: [['ingots', 0.4]], second: 'spots' }],
-      [["The Summoners' Tomb", 'The Shrine of Thaurissan'], { set: [['sarc', 3, 4, 1, 1]], by: [['sarc', 0.12]], second: 'strip' }],
-      [['The Lyceum', 'The Imperial Seat', 'The Ring of Law'], { set: [['pew', 4, 4, 1, 1]], by: [['rack', 0.12]], second: 'strip', walls: 'abcc' }],
+      [["Fineous's Works", 'The Black Anvil', 'The Mould Foundry', 'The Lava Causeway', 'The Molten Bridge'], { set: [['anvil', 4, 4, 1, 1], ['ingots', 4, 4, 3, 3, 'any']], by: [['ingots', 0.18], ['rack', 0.12]], second: 'spots', walls: 'abb' }],
+      [['The Vault'], { set: [['ingots', 2, 3, 0, 1, 'any']], by: [['ingots', 0.4]] }],
+      [["The Summoners' Tomb", 'The Shrine of Thaurissan'], { set: [['sarc', 3, 4, 1, 1]], by: [['sarc', 0.12], ['lamps', 0.08]] }],
+      [['The Lyceum', 'The Imperial Seat', 'The Ring of Law'], { set: [['pew', 4, 4, 1, 1]], by: [['lamps', 0.14], ['rack', 0.06]], walls: 'abcc' }],
     ],
   },
   lowerblackrock: {
-    code: 'lbrs', build: 'halls', pillars: 6, bits: [['bones', 0.03]],
-    plain: { set: [['bedroll', 4, 4, 1, 1, 'any'], ['fire', 7, 8, 3, 3]], by: [['crates', 0.1], ['rack', 0.1], ['bones', 0.06]] },
+    code: 'lbrs', build: 'halls', flags: true, pillars: 6, bits: [['bones', 0.008]],
+    plain: { set: [['bedroll', 4, 4, 1, 1, 'any'], ['tusks', 6, 6, 4, 2], ['fire', 7, 8, 3, 3]], by: [['crates', 0.12], ['rack', 0.1], ['tusks', 0.08]] },
     rooms: [
-      [["Butcher's Row", 'The Ogre Pens', "Crystal Fang's Lair", "Urok's Doom"], { set: [['bones', 4, 4, 1, 1, 'any'], ['table', 6, 6, 3, 3]], by: [['bones', 0.18], ['cage', 0.08]] }],
+      [["Butcher's Row", 'The Ogre Pens', "Crystal Fang's Lair", "Urok's Doom"], { set: [['bones', 6, 6, 1, 1, 'any'], ['table', 6, 6, 3, 3]], by: [['bones', 0.08], ['cage', 0.1], ['crates', 0.08]] }],
       [["Quartermaster's Hold", 'The Lower Stores', 'The Armoury Way'], { set: [['crates', 3, 4, 1, 1, 'any'], ['rack', 5, 4, 3, 3]], by: [['crates', 0.28], ['rack', 0.14]] }],
       [["Mother Smolderweb's Nest", 'Skitterweb Ledge'], { set: [['web', 5, 5, 2, 2, 'any'], ['bones', 5, 5, 4, 0, 'any']], by: [['web', 0.24], ['bones', 0.08]] }],
       [["Hearthsinger's Court", 'The Hordemar Gate', 'The Lower Barracks'], { set: [['tent', 5, 5, 1, 2], ['fire', 6, 7, 4, 4], ['bedroll', 4, 4, 3, 1, 'any']], by: [['crates', 0.12], ['rack', 0.08]] }],
-      [["Halycon's Kennels", "Gizrul's Den", 'The Side Cell'], { set: [['cage', 4, 4, 1, 1], ['bones', 5, 5, 3, 3, 'any']], by: [['cage', 0.16], ['bones', 0.14]] }],
-      [["War Master's Hall", "Overlord's Seat"], { set: [['rack', 4, 4, 1, 1]], by: [['rack', 0.24]], second: 'strip' }],
+      [["Halycon's Kennels", "Gizrul's Den", 'The Side Cell'], { set: [['cage', 4, 4, 1, 1], ['bones', 6, 6, 3, 3, 'any']], by: [['cage', 0.18], ['bones', 0.06]] }],
+      [["War Master's Hall", "Overlord's Seat"], { set: [['rack', 4, 4, 1, 1]], by: [['rack', 0.2], ['tusks', 0.08]] }],
     ],
   },
   upperblackrock: {
-    code: 'ubrs', build: 'halls', pillars: 6, bits: [['bones', 0.025]],
-    plain: { by: [['spikes', 0.12], ['rack', 0.08], ['brazier', 0.04]], second: 'spots' },
+    code: 'ubrs', build: 'halls', pillars: 6, bits: [['bones', 0.008]],
+    plain: { set: [['tusks', 5, 5, 2, 2], ['brazier', 8, 7, 5, 4]], by: [['tusks', 0.14], ['rack', 0.08], ['brazier', 0.05]] },
     rooms: [
       [['The Rookery', "Solakar's Watch", "Drakkisath's Hall"], { set: [['eggs', 3, 3, 1, 1, 'any'], ['bones', 5, 6, 3, 3, 'any']], by: [['eggs', 0.24], ['bones', 0.08]] }],
       [["Goraluk's Forge", 'The Furnace'], { set: [['rack', 4, 4, 1, 1], ['bench', 5, 5, 3, 3]], by: [['rack', 0.2], ['spikes', 0.08]] }],
-      [['The Blackrock Stadium', "Rend's Balcony", 'The Spire Stair', 'The East Walk'], { set: [['bench', 3, 4, 1, 1]], by: [['spikes', 0.22]], walls: 'aac' }],
-      [["The Beast's Lair", 'The Dragonspire Cells'], { set: [['cage', 4, 5, 1, 1], ['bones', 4, 4, 3, 3, 'any']], by: [['cage', 0.18], ['bones', 0.18]] }],
-      [['The Hall of Blackhand', "General's Reach", 'The Hall of Binding'], { set: [['table', 4, 4, 1, 1]], by: [['spikes', 0.12], ['rack', 0.12]], second: 'strip', walls: 'abc' }],
+      [['The Blackrock Stadium', "Rend's Balcony", 'The Spire Stair', 'The East Walk'], { set: [['bench', 3, 4, 1, 1]], by: [['tusks', 0.2]], second: 'all', walls: 'aac' }],
+      [["The Beast's Lair", 'The Dragonspire Cells'], { set: [['cage', 4, 5, 1, 1], ['bones', 7, 7, 3, 3, 'any']], by: [['cage', 0.18], ['bones', 0.07]] }],
+      [['The Hall of Blackhand', "General's Reach", 'The Hall of Binding'], { set: [['table', 4, 4, 1, 1]], by: [['tusks', 0.12], ['rack', 0.12]], walls: 'abc' }],
     ],
   },
   diremauleast: {
-    code: 'dme', build: 'halls', pillars: 6, bits: [['fern', 0.07], ['root', 0.02]],
-    plain: { set: [['stump', 6, 6, 2, 3], ['fern', 4, 4, 0, 1, 'any']], by: [['root', 0.16], ['fern', 0.2]], second: 'spots' },
+    code: 'dme', build: 'halls', flags: true, pillars: 6, bits: [['fern', 0.07], ['root', 0.02]],
+    plain: { set: [['stump', 6, 6, 2, 3], ['fern', 4, 4, 0, 1, 'any']], by: [['root', 0.14], ['hedge', 0.12], ['fern', 0.16], ['banner', 0.05]], second: 'spots' },
     rooms: [
       [['The Conservatory', 'The Side Garden', "Alzzin's Glade"], { set: [['planter', 3, 4, 1, 1], ['sapling', 5, 5, 3, 3, 'any'], ['bloom', 7, 6, 2, 3, 'any']], by: [['planter', 0.14], ['fern', 0.24]] }],
       [['The Maul'], { set: [['root', 6, 6, 2, 2, 'any']], by: [['root', 0.2], ['fern', 0.12]] }],
@@ -254,30 +256,30 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
     ],
   },
   diremaulwest: {
-    code: 'dmw', build: 'halls', pillars: 5, bits: [['urn', 0.012]],
-    plain: { by: [['urn', 0.12], ['statue', 0.08], ['crystal', 0.04]], second: 'spots' },
+    code: 'dmw', build: 'halls', flags: true, pillars: 5, bits: [['urn', 0.012]],
+    plain: { set: [['tree', 6, 6, 2, 2, 'any'], ['banner', 6, 6, 5, 4]], by: [['banner', 0.1], ['urn', 0.08], ['hedge', 0.12], ['statue', 0.05]], second: 'spots' },
     rooms: [
-      [["The Athenaeum of Eldre'Thalas", 'The North Gallery'], { set: [['shelf', 4, 3, 0, 1, 0, 2], ['desk', 7, 6, 3, 0]], by: [['shelf', 0.45]], second: 'all', walls: 'aac' }],
-      [['The Court of the Highborne', "Tendris's Bough", 'The South Gallery'], { set: [['tree', 4, 4, 1, 1, 'any'], ['bench', 4, 4, 3, 3]], by: [['statue', 0.12], ['bench', 0.12]] }],
-      [["The Prison of Immol'thor", 'The North Pylon', 'The South Pylon', 'The West Pylon'], { set: [['crystal', 5, 5, 2, 2, 'any']], by: [['crystal', 0.1], ['statue', 0.1]], second: 'strip' }],
-      [['The Hall of Whispers'], { set: [['statue', 4, 4, 1, 1]], by: [['urn', 0.18]], second: 'strip' }],
+      [["The Athenaeum of Eldre'Thalas", 'The North Gallery'], { set: [['shelf', 4, 3, 0, 1, 0, 2], ['desk', 7, 6, 3, 0]], by: [['shelf', 0.45]], second: 'strip', walls: 'aac' }],
+      [['The Court of the Highborne', "Tendris's Bough", 'The South Gallery'], { set: [['tree', 4, 4, 1, 1, 'any'], ['bench', 4, 4, 3, 3]], by: [['hedge', 0.2], ['statue', 0.08], ['bench', 0.12]], second: 'spots' }],
+      [["The Prison of Immol'thor", 'The North Pylon', 'The South Pylon', 'The West Pylon'], { set: [['crystal', 5, 5, 2, 2, 'any']], by: [['crystal', 0.06], ['banner', 0.1], ['statue', 0.08]] }],
+      [['The Hall of Whispers'], { set: [['statue', 4, 4, 1, 1]], by: [['urn', 0.18], ['banner', 0.06]] }],
     ],
   },
   diremaulnorth: {
-    code: 'dmn', build: 'halls', pillars: 6, bits: [['bones', 0.03], ['rubble', 0.025]],
-    plain: { set: [['furs', 4, 5, 1, 1, 'any'], ['stump', 6, 6, 3, 3]], by: [['clubs', 0.1], ['kegs', 0.08], ['rubble', 0.08]] },
+    code: 'dmn', build: 'halls', flags: true, pillars: 6, bits: [['bones', 0.012], ['rubble', 0.015]],
+    plain: { set: [['furs', 4, 5, 1, 1, 'any'], ['stump', 6, 6, 3, 3]], by: [['clubs', 0.08], ['kegs', 0.08], ['hedge', 0.08], ['rubble', 0.06]] },
     rooms: [
       [['The Gordok Commons', "Stomper Kreeg's Rest"], { set: [['tent', 5, 5, 1, 1], ['table', 5, 5, 3, 3], ['fire', 7, 7, 4, 1]], by: [['kegs', 0.18], ['bones', 0.1]] }],
       [["The Hounds' Stair"], { set: [['bones', 3, 3, 1, 1, 'any'], ['stump', 6, 6, 4, 2]], by: [['bones', 0.24]] }],
-      [["King Gordok's Seat", "Captain Kromcrush's Hall", 'The Halls of Gordok'], { set: [['clubs', 5, 5, 1, 1], ['furs', 5, 5, 3, 3, 'any'], ['stump', 7, 7, 5, 2]], by: [['clubs', 0.16], ['kegs', 0.08]], second: 'strip' }],
+      [["King Gordok's Seat", "Captain Kromcrush's Hall", 'The Halls of Gordok'], { set: [['clubs', 5, 5, 1, 1], ['furs', 5, 5, 3, 3, 'any'], ['stump', 7, 7, 5, 2]], by: [['clubs', 0.16], ['kegs', 0.08]] }],
     ],
   },
   crypt: {
-    code: 'sch', build: 'halls', pillars: 6, bits: [['bones', 0.03]],
-    plain: { by: [['shelf', 0.08], ['bones', 0.08], ['candle', 0.05]], second: 'spots' },
+    code: 'sch', build: 'halls', flags: true, pillars: 6, bits: [['bones', 0.01]],
+    plain: { set: [['rug', 6, 5, 2, 1], ['web', 7, 6, 4, 3, 'any']], by: [['shelf', 0.1], ['web', 0.08], ['bones', 0.05], ['candle', 0.07]] },
     rooms: [
       [['The Reliquary', 'The Upper Study', 'The Hall of Secrets', "Gandling's Study"], { set: [['desk', 3, 3, 1, 1]], by: [['shelf', 0.4], ['candle', 0.06]], second: 'all', walls: 'abc' }],
-      [['The Laboratory', 'The Hall of the Damned', 'The Coven'], { set: [['slab', 3, 4, 1, 1], ['jars', 4, 4, 3, 3, 'any']], by: [['jars', 0.2], ['shelf', 0.12]] }],
+      [['The Laboratory', 'The Hall of the Damned', 'The Coven'], { set: [['slab', 3, 4, 1, 1], ['vat', 5, 4, 3, 3], ['jars', 7, 6, 5, 2, 'any']], by: [['vat', 0.14], ['jars', 0.12], ['cage_red', 0.08], ['shelf', 0.1]] }],
       [['The Great Ossuary', "Rattlegore's Hall"], { set: [['bones', 3, 3, 1, 1, 'any'], ['coffin', 5, 5, 3, 3]], by: [['bones', 0.26], ['coffin', 0.08]] }],
       [['The Viewing Room', "Ras's Chapel"], { set: [['pew', 2, 3, 1, 1]], by: [['candle', 0.14]], second: 'strip' }],
       [['The Hatchery', 'The Dragon Pens'], { set: [['cage', 4, 4, 1, 1], ['bones', 5, 5, 3, 3, 'any']], by: [['cage', 0.16], ['bones', 0.14]] }],
@@ -285,25 +287,25 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
     ],
   },
   stratholmeliving: {
-    code: 'stl', build: 'houses', solid: ['block', 'block_b', 'block_c'], bits: [['rubble', 0.045]],
+    code: 'stl', build: 'houses', flags: true, solid: ['block', 'block_b', 'block_c'], bits: [['rubble', 0.02]],
     plain: { set: [['cart', 6, 7, 2, 3, 'any'], ['fire', 8, 8, 5, 6]], by: [['crates', 0.14], ['rubble', 0.14]] },
     rooms: [
-      [['Market Row', 'Festival Lane'], { set: [['stall', 5, 5, 1, 1], ['stall_b', 5, 5, 3, 3], ['crates', 6, 5, 5, 2, 'any']], by: [['crates', 0.22], ['rubble', 0.08]] }],
+      [['Market Row', 'Festival Lane'], { set: [['stall', 5, 5, 1, 1], ['stall_b', 5, 5, 3, 3], ['well', 11, 11, 6, 6], ['crates', 6, 5, 5, 2, 'any']], by: [['crates', 0.22], ['rubble', 0.08]] }],
       [["Crusaders' Square", 'The Scarlet Bastion Gate'], { set: [['barricade', 4, 4, 1, 1], ['crates', 6, 6, 3, 3, 'any']], by: [['crates', 0.18], ['barricade', 0.1]] }],
-      [['The Hall of Lights'], { set: [['pew', 2, 3, 1, 1]], by: [['candle', 0.14]], second: 'all', indoors: true }],
+      [['The Hall of Lights'], { set: [['pew', 2, 3, 1, 1]], by: [['candle', 0.14]], second: 'carpet', indoors: true }],
       [['The Hall of the High Command'], { set: [['bunk', 2, 4, 0, 1]], by: [['crates', 0.12], ['candle', 0.06]], second: 'all', indoors: true }],
-      [['The Crimson Throne Way', "Balnazzar's Chamber"], { set: [['col', 4, 4, 1, 1]], by: [['candle', 0.1]], second: 'all', indoors: true }],
+      [['The Crimson Throne Way', "Balnazzar's Chamber"], { set: [['col', 4, 4, 1, 1]], by: [['candle', 0.1]], second: 'carpet', indoors: true }],
     ],
   },
   stratholmedead: {
-    code: 'std', build: 'houses', solid: ['block', 'block_b', 'block_c'], bits: [['rubble', 0.035], ['bones', 0.03], ['slime', 0.025]],
+    code: 'std', build: 'houses', flags: true, solid: ['block', 'block_b', 'block_c'], bits: [['rubble', 0.02], ['bones', 0.02]],
     plain: { set: [['cart', 7, 7, 2, 3, 'any'], ['corpses', 6, 6, 4, 1, 'any']], by: [['rubble', 0.14], ['bones', 0.1]] },
     rooms: [
       [["Nerub'enkan's Ziggurat"], { set: [['cocoon', 4, 4, 1, 1, 'any'], ['spike', 6, 6, 3, 4]], by: [['cocoon', 0.18], ['bones', 0.1]] }],
-      [["Baroness Anastari's Ziggurat", "Maleki's Ziggurat", 'The Gauntlet'], { set: [['spike', 5, 5, 1, 1], ['slime', 4, 5, 3, 3, 'any']], by: [['spike', 0.12], ['bones', 0.1]] }],
-      [['Slaughter Row', 'Slaughter Square', 'The Slaughter Gate'], { set: [['corpses', 4, 4, 1, 1, 'any'], ['cauldron', 6, 6, 3, 3], ['spike', 7, 6, 5, 1]], by: [['corpses', 0.14], ['bones', 0.14]] }],
+      [["Baroness Anastari's Ziggurat", "Maleki's Ziggurat", 'The Gauntlet'], { set: [['spike', 5, 5, 1, 1]], by: [['spike', 0.12], ['bones', 0.1]] }],
+      [['Slaughter Row', 'Slaughter Square', 'The Slaughter Gate'], { set: [['corpses', 4, 4, 1, 1, 'any'], ['cauldron', 6, 6, 3, 3], ['slime', 6, 6, 4, 3, 'any'], ['spike', 7, 6, 5, 1]], by: [['corpses', 0.14], ['bones', 0.14]] }],
       [["Elders' Square"], { set: [['grave', 3, 4, 1, 1], ['fence', 5, 4, 2, 3]], by: [['rubble', 0.12], ['bones', 0.1]] }],
-      [["Rivendare's Hall"], { set: [['col', 4, 4, 1, 1]], by: [['spike', 0.1], ['bones', 0.1]], second: 'all', indoors: true }],
+      [["Rivendare's Hall"], { set: [['col', 4, 4, 1, 1]], by: [['spike', 0.1], ['bones', 0.1]], second: 'carpet', indoors: true }],
     ],
   },
 };
@@ -414,9 +416,9 @@ function heapProps(D: Dress, room: Room, cx: number, cz: number, x: number, z: n
 function floorOf(dg: Cave, D: Dress, cx: number, cz: number, room: Room, i: number): Prop[] {
   if (D.bare || D.build === 'rock' || dg.water.has(`${cx},${cz}`)) return [];
   const edge = room.second === 'edge' && AROUND.some(([a, b]) => !dg.open.has(`${cx + a},${cz + b}`));
-  const strip = room.second === 'strip' && i === 0, second = room.second === 'all' || edge || strip || (room.second === 'spots' && mod(cx, 4) === 0 && mod(cz, 4) === 0);
+  const strip = (room.second === 'strip' || room.second === 'carpet') && i === 0, second = room.second === 'all' || room.second === 'carpet' || edge || strip || (room.second === 'spots' && mod(cx, 4) === 0 && mod(cz, 4) === 0);
   const floor = `dg_${D.code}_floor`, plain = strip && DG_MODEL[`${floor}3`] ? `${floor}3` : second ? `${floor}2` : floor, kind = room.kin && DG_MODEL[`${plain}_${room.kin}`] ? `${plain}_${room.kin}` : plain;
-  return [{ kind, x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL, rot: 0, scale: 1, r: 0 }];
+  return [{ kind, x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL, rot: D.flags && !strip && !(second && D.flags === 'first') ? mod(cx * 7 + cz * 5 + (cx * cz) % 3, 4) * Math.PI / 2 : 0, scale: 1, r: 0 }];
 }
 /** The floor alone (under a landmark). */
 export function dungeonFloor(z: Zone, dg: Cave, D: Dress, cx: number, cz: number): Prop[] {
