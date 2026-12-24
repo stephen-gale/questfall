@@ -3064,8 +3064,16 @@ function rareBack(s: State, z: Zone, def: CampDef, more: number): CampState['rar
   }
   return undefined;
 }
-/** The rare elites alive in the zone you're in, by name: not those of a camp still on its way back. */
-export const raresUp = (s: State): string[] => s.camps.flatMap(c => (c.rare && c.status !== 'cleared' && c.down?.[c.rare.slot] === undefined ? [c.rare.name] : []));
+/** The rare elites alive in the zone you're in, and where (himself, or his camp till it wakes): not those of a camp still
+ *  on its way back. */
+export function raresUp(s: State): { name: string; x: number; z: number }[] {
+  const defs = campsOf(zone(s.worldSeed));
+  return s.camps.flatMap(c => {
+    if (!c.rare || c.status === 'cleared' || c.down?.[c.rare.slot] !== undefined) return [];
+    const at = s.enemies.find(e => e.camp === c.id && e.rare && alive(e))?.pos ?? defs.get(c.id);
+    return at ? [{ name: c.rare.name, x: at.x, z: at.z }] : [];
+  });
+}
 /** A saved world whose camps aren't this zone's as it's laid out now (an older build's layout; Steve 2026-12-21, a saved
  *  world that wouldn't load): its camps started afresh, their mobs gone, the rest of the world as it was. */
 export function fitCamps(s: State) {
