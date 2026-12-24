@@ -11,6 +11,7 @@ import { tessellateScene } from './tessellate';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { figureHeights, paintFigure } from './paint';
 import { asset } from './asset';
+import { loadMoves, moveOf } from './moves';
 import { joinParts } from './bodies';
 
 export type ModelKey = PetKey | 'thedamned' | 'throneservant' | 'cultzealot' | 'cultadherent' | 'plaguegnome' | 'pusthorror' | 'bloodknight' | 'darkmage' | 'tactician' | 'bonewhelp' | 'shivarra_pain' | 'infernal_felflame' | 'snobold' | 'champwarrior' | 'champwarlock' | 'champpaladin' | 'champrogue' | 'champpriest' | 'faceless_horror' | 'titankeeper' | 'compactbot' | 'mechagnome' | 'arachnobot' | 'bomberbot' | 'crushtentacle' | 'constellation' | 'leafent' | 'whelp_twilight' | 'nexuslord' | 'eternityscion' | 'powerspark' | 'frostwarder' | 'malygos' | 'gurubashi_amani' | 'gurubashaxe_amani' | 'hakkaripriest_amani' | 'hakkaripriest_flame' | 'gurubashberserker_amani' | 'bloodelf_sunblade' | 'bloodelf_shadowsword' | 'bloodelfcaster_sunblade' | 'bloodelfcaster_shadowsword' | 'arcaneguard_sunblade' | 'dragonhawk_sunblade' | 'corehound_cataclysm' | 'deathwatcher_chaos' | 'homunculus_volatile' | 'lynx' | 'warbear' | 'doomfire' | 'reaverguard' | 'naga_coilskar' | 'waterelemental_aqueous' | 'felorc_shadowmoon' | 'felorccaster_dragonmaw' | 'broken_ashtongue' | 'brokenseer_ashtongue' | 'banshee_soul' | 'succubus_pain' | 'satyrrogue_boneslicer' | 'satyrrogue_defiler' | 'bloodelfcaster_battlemage' | 'bloodelfcaster_archon' | 'akama' | 'dragonturtle' | 'naga_shatterer' | 'naga_serpentguard' | 'naga_honor' | 'nagacaster_priestess' | 'nagacaster_screamer' | 'nagacaster_witch' | 'tideseer_depth' | 'tideseer_shaman' | 'tideseer_hydro' | 'broken_technician' | 'brokenseer_tidecaller' | 'boglurker_shrine' | 'fungalgiant_colossus' | 'marshstrider_coilfang' | 'bloodelf_crimson' | 'bloodelf_bloodwarder' | 'bloodelfcaster_novice' | 'bloodelfcaster_scryer' | 'dragonhawk_phoenix' | 'ghoul_hyjal' | 'necromancer_shadowy' | 'gronnpriest' | 'phantomman' | 'julianne' | 'strawman' | 'tinhead' | 'roarlion' | 'phantomguest_attendant' | 'phantomguest_valet' | 'spectralpatron_hostess' | 'dorothea' | 'dreadbeast' | 'fleshbeast_greater' | 'spider_coldmist' | 'bat_shadow' | 'phantomguest' | 'spectralpatron' | 'operaplayer' | 'spectralcharger' | 'phasehound' | 'arcaneguard' | 'homunculus' | 'fleshbeast' | 'lairbrute' | 'hellwarder' | 'hellchanneler' | 'lurker_violet' | 'cryptfiend_teal' | 'cryptfiend_red' | 'fleshgiant_stitched' | 'gargoyle_stoneskin' | 'grub_green' | 'bat_frenzied' | 'naxcult_acolyte' | 'patchgolem_retcher' | 'naxcult' | 'patchgolem' | 'livingmonstrosity' | 'necroknight' | 'naxxcaptain' | 'naxxknight' | 'bonyconstruct' | 'unholyaxe' | 'cavalier' | 'soulflayer' | 'serpent_razzashi' | 'raptor_razzashi' | 'ooze_flesh' | 'ooze_viscid' | 'reaver_green' | 'reaver_yellow' | 'silithid_brown' | 'silithid_teal' | 'silithid_red' | 'wasp_white' | 'wasp_violet' | 'wasp_brown' | 'scorpid_grey' | 'scarab_pink' | 'grub_feeder' | 'qiraji_gladiator' | 'swarmguard_needler' | 'mindslayer_brainwasher' | 'clawtentacle_flesh' | 'witheredmistress' | 'gurubashi' | 'gurubashaxe' | 'hakkaripriest' | 'gurubashberserker' | 'sonofhakkar' | 'qirajiwarrior' | 'swarmguard' | 'mindslayer' | 'obsidian' | 'eyetentacle' | 'clawtentacle' | 'flamewaker' | 'flamepriest' | 'moltengiant' | 'slaglord' | 'talonguard' | 'talonwing' | 'frayer_crystal' | 'treant_crystal' | 'fungalgiant_cave' | 'rockelemental_slag' | 'drake_azure' | 'shardling' | 'spectralfootman' | 'phantommage' | 'ghostlypriest' | 'ruinsdweller' | 'ymirjar' | 'ymirjarseer' | 'ironvrykul' | 'runeconstruct' | 'irongiant' | 'crusher' | 'faceless' | 'diretroll' | 'fleshgiant' | 'argent' | 'argentpriest' | 'soulreaper' | 'centrifuge' | 'bogstrok_red' | 'tempestgolem_orange' | 'tempestgolem_green' | 'deathwatcher_violet' | 'deathwatcher_tan' | 'frayer_white' | 'frayer_gold' | 'proteanhorror_black' | 'auchenai' | 'auchenaipriest' | 'wretched' | 'durnholde' | 'shivarra' | 'doomguard' | 'tempestgolem' | 'bogstrok' | 'boglurker' | 'fenray' | 'underbat' | 'frayer' | 'proteanhorror' | 'deathwatcher' | 'warhound' | 'infinite' | 'infinitecaster' | 'eagle_imperial' | 'eagle_goretalon' | 'eagle_oiled' | 'warboar' | 'manawyrm_arcane' | 'manawyrm_phase' | 'frostwyrm' | 'stormrevenant' | 'stonerevenant' | 'flamerevenant' | 'waterrevenant' | 'deathknight' | 'ram' | 'eagle' | 'lurker_lime' | 'lurker_grey' | 'lurker_orange' | 'lurker_red' | 'spider_pale' | 'spider_amber' | 'spider_green' | 'spider_glass' | 'spider_ember' | 'tarantula_orange' | 'tarantula_lava' | 'kobold_snow' | 'corehound' | 'silithidcolossus' | 'manawyrm' | 'anubisath' | 'eredar' | 'rarebeetle' | 'rarebonespider' | 'rarecarvedone' | 'rareclockrabbit' | 'rareclocksquirrel' | 'rareeagle' | 'rarefelsteed' | 'rarefox' | 'raremastiff' | 'raremonkey' | 'rarerammachine' | 'rareshalespider' | 'rareskelraptor' | 'tarantula' | 'rarewarboar' | 'dragonhawk' | 'windroc_kaliri' | 'talbuk_tan' | 'ravager_dark' | 'warpstalker_red' | 'bloodelf_green' | 'bloodelfcaster_green' | 'netherdrake_black' | 'felorc' | 'felorccaster' | 'bloodelf' | 'bloodelfcaster' | 'demonhunter' | 'arakkoa' | 'arakkoamage' | 'ethereal' | 'etherealcaster' | 'broken' | 'brokenseer' | 'ganarg' | 'moarg' | 'terrorfiend' | 'voidwraith' | 'rockflayer' | 'fungalgiant' | 'colossus' | 'ravager' | 'helboar' | 'clefthoof' | 'talbuk' | 'elekk' | 'windroc' | 'warpstalker' | 'netherray' | 'netherdrake' | 'sporebat' | 'marshstrider' | 'moth' | 'hydra' | 'felreaver' | 'boglash' | 'terokk' | 'durn' | 'grulloc' | 'dimensius' | 'doomwalker' | 'vrykul' | 'magnataur' | 'nerubian' | 'geist' | 'valkyr' | 'wolvar' | 'gorloc' | 'protodrake' | 'vrykulmaiden' | 'vrykulseer' | 'vargul' | 'kvaldir' | 'mammoth' | 'rhino' | 'shoveltusk' | 'irondwarf' | 'ironrunner' | 'drakkari' | 'drakkarioracle' | 'jormungar' | 'sapphirewasp' | 'frostgiant' | 'iceelemental' | 'azurewhelp' | 'emeraldwhelp' | 'netherwhelp' | 'rareogre' | 'rareogrelord' | 'rarehyena' | FolkKey | 'zhevra' | 'borer' | 'borer_red' | 'borer_teal' | 'borer_green' | 'lasher' | 'lasher_green' | 'lasher_gold' | 'duskzealot' | 'duskdoomsayer' | 'wyvern' | 'gnometank' | 'gnomestrider' | 'gnomebot' | 'giraffe' | 'firehound' | 'arcaneelemental' | 'lostone' | 'earthen' | 'seagiant' | 'scarab' | 'scarab_spire' | 'threshadon' | 'threshadon_murk' | 'threshadon_green' | 'wargolem' | 'wargolem_iron' | 'wargolem_stone' | 'wargolem_black' | 'dragonspawn' | 'wyrmkin' | 'scalebane' | 'dragonspawn_red' | 'dragonspawn_blue' | 'dragonspawn_black' | 'wyrmkin_red' | 'wyrmkin_blue' | 'wyrmkin_black' | 'scalebane_red' | 'scalebane_blue' | 'scalebane_black' | GuardianId | 'sailback' | 'blackwyrm' | 'deadfurbolg' | 'frostsaber' | 'blackflamecaller' | 'blackdrakonid' | 'blackdrake' | 'blackwhelp' | 'shadowmage' | 'footpad' | 'jadeooze' | 'fencreeper' | 'crusader' | 'inquisitor' | 'buccaneer' | 'magus' | 'cryptfiend' | 'mossflayer' | 'plaguehound' | 'trogg' | 'troggcaster' | 'dreadlord' | 'grub' | 'grubdevourer' | 'abomination' | 'abomspewer' | 'imp' | 'infernal' | 'imp' | 'voidwalker' | 'gargoyle' | 'felguard' | 'pactwarlock' | 'pactenforcer' | 'succubus' | 'chimaera' | HeroKey | 'treant' | 'tarbeast' | 'bogbeast' | 'treantcaster' | 'faerie' | 'shredder' | 'banshee' | 'apparition' | 'pterrordax' | 'owl' | 'chimaera' | 'kodo' | KodoCoat | 'thunderlizard' | 'lion' | 'lioness' | 'hyena' | 'chimaera' | 'dryad' | 'dryadthorn' | 'harvestgolem' | 'harvestwatcher' | 'moonkin' | 'moonkincaster' | 'owlbeast' | 'nightwing' | 'windserpent' | 'skycoil' | 'vulture' | 'roc' | 'gravewarden' | 'plaguebrewer' | 'necromancer' | 'deathstalker' | 'tauren' | 'taurencaster' | 'furbolg' | 'furbolgshaman' | 'bear' | 'plaguebear' | 'plagueboar' | 'gryphon' | 'tiger' | 'panther' | 'hippogryph' | 'worg' | 'worgen' | 'worgencaster' | 'felhound' | 'scorpid' | 'serpent' | 'silithid' | 'silithidreaver' | 'silithidwasp' | 'crab' | 'turtle' | 'makrura' | 'makrurabrute' | 'crocolisk' | 'basilisk' | 'gorilla' | 'silverback' | 'satyr' | 'satyrcaster' | 'satyrrogue' | 'nightelf' | 'nightelfdruid' | 'whelp' | 'drake' | 'golemling' | 'golem' | 'airelemental' | 'waterelemental' | 'rockelemental' | 'giant' | 'witch' | 'bull' | 'boar' | 'strider' | 'armabee' | 'tribal' | 'monkroose' | 'birb' | 'orc' | 'stag' | 'fox' | 'raptor' | 'ooze' | 'spikeooze' | 'tarooze' | 'mushnub' | 'mushbrute' | 'mirefin' | 'ghost' | 'wraith' | 'knight' | 'rogue' | 'mage' | MountKey | 'goblin' | 'wolf' | 'rat' | 'spider' | 'spiderlurker' | 'wasp' | 'snake' | 'frog' | 'zombie' | 'bandit' | 'woodbandit' | 'banditmage' | 'ogre' | 'ogremage' | 'bat' | 'thornhulk' | 'prickling' | 'snowling' | 'canyonwolf' | 'silvermane' | 'raider' | 'yeti' | 'sporeking' | 'bogtyrant' | 'sandreaver' | 'rimefiend' | 'minion' | 'brute' | 'archer' | 'skelmage' | 'blade' | 'axe' | 'crossbow' | 'staff' | 'arrow' | 'harpy' | 'velociraptor' | 'trex' | 'triceratops' | 'stegosaurus' | 'parasaurolophus' | 'apatosaurus' | 'corsair' | 'finback' | 'jawbrute' | 'drowned' | 'gunner' | 'tentacle' | 'redgale' | 'naga' | 'kobold' | 'murloc' | 'tideseer' | 'nagacaster' | 'rockcaller' | 'quilboar' | 'earthcaller' | 'harpycaster' | 'drakonid' | 'drakonidcaster' | 'ironguard' | 'firebinder' | 'centaur' | 'centaurcaster' | 'centaurbrute' | 'wyrm' | 'gnoll' | 'gnollmystic' | 'gnollbrute' | 'gnome' | 'sparkwright' | 'radguard' | 'ghoul' | 'orccaster' | 'goblincaster' | 'hobgoblin' | TrollKey;
@@ -344,7 +345,7 @@ export async function loadModels(_base: string, onProgress?: (done: number, tota
   const first = [...new Set(need ? [...CORE, ...extra, ...need] : [...all, ...extra])];
   for (const k of extra) pinned.add(k);
   let done = 0;
-  await Promise.all(first.map(k => loadOne(k).then(() => onProgress?.(++done, first.length))));
+  await Promise.all([loadMoves(), ...first.map(k => loadOne(k).then(() => onProgress?.(++done, first.length)))]);
 }
 
 /** The model a class's character is drawn with: the Knight, the Rogue for the Archer (and the Rogue), KayKit's Mage for the Mage; as
@@ -357,6 +358,8 @@ export const figureOf = (cls: ClassId, race: RaceId = 'human'): ModelKey => {
 export interface Figure {
   root: THREE.Group; // positioned and turned by the game
   body: THREE.Object3D; // the model, scaled
+  /** Which model, and how tall it stands (m). */
+  key: ModelKey; tall: number;
   mixer: THREE.AnimationMixer;
   actions: Record<string, THREE.AnimationAction>;
   current: THREE.AnimationAction | null;
@@ -444,7 +447,7 @@ export function makeFigure(key: ModelKey, height?: number): Figure {
   const mixer = new THREE.AnimationMixer(body);
   const actions: Record<string, THREE.AnimationAction> = {};
   for (const clip of g.animations) actions[clip.name] = mixer.clipAction(clip);
-  return { root, body, mixer, actions, current: null, materials, reach: Math.max(2, size.length() * drawn) }; // (its box's whole diagonal: about twice what it fills standing, for a lunge, a fall or spread wings)
+  return { root, body, key, tall: want ?? size.y, mixer, actions, current: null, materials, reach: Math.max(2, size.length() * drawn) }; // (its box's whole diagonal: about twice what it fills standing, for a lunge, a fall or spread wings)
 }
 
 /** A plain prop (a weapon) to hang on a hand bone. */
@@ -463,7 +466,7 @@ const UPPER = /^(spine|chest|head|upperarm|lowerarm|wrist|hand|elbowIK|handIK)/;
 function half(f: Figure, name: string, upper: boolean): THREE.AnimationAction | null {
   const key = `${name}|${upper ? 'upper' : 'legs'}`;
   if (f.actions[key]) return f.actions[key];
-  const a = f.actions[name];
+  const a = moveOf(f, name);
   if (!a) return null;
   const c = a.getClip();
   return f.actions[key] = f.mixer.clipAction(new THREE.AnimationClip(key, c.duration, c.tracks.filter(t => UPPER.test(t.name) === upper)));
@@ -499,7 +502,7 @@ export function runAndScrub(f: Figure, run: string, runScale: number, clip: stri
 
 /** Crossfade to a looping clip (does nothing if it's already playing). */
 export function loop(f: Figure, name: string, fade = 0.15, timeScale = 1) {
-  const a = f.actions[name];
+  const a = moveOf(f, name);
   if (!a) return;
   dropUpper(f, fade);
   a.timeScale = timeScale;
@@ -513,7 +516,7 @@ export function loop(f: Figure, name: string, fade = 0.15, timeScale = 1) {
 
 /** Play a clip once and hold its last frame. */
 export function once(f: Figure, name: string, fade = 0.08, timeScale = 1) {
-  const a = f.actions[name];
+  const a = moveOf(f, name);
   if (!a) return;
   dropUpper(f, fade);
   a.reset().setLoop(THREE.LoopOnce, 1);
@@ -526,7 +529,7 @@ export function once(f: Figure, name: string, fade = 0.08, timeScale = 1) {
 
 /** Drive a clip by hand: the game sets exactly which frame shows, so animation matches the combat timing. */
 export function scrub(f: Figure, name: string, time: number, fade = 0.06) {
-  const a = f.actions[name];
+  const a = moveOf(f, name);
   if (!a) return;
   dropUpper(f, fade);
   if (f.current !== a) {
