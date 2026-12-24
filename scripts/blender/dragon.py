@@ -47,6 +47,7 @@ COATS.update({'': black, 'infinite': dict(black, cloth=rgb(74, 80, 84), cloth_d=
                               horn=rgb(170, 160, 170), horn_d=rgb(74, 70, 96), horn_l=rgb(226, 224, 236), spike=rgb(204, 214, 250), spike_d=rgb(60, 84, 160), cloth=rgb(140, 132, 158), cloth_d=rgb(40, 56, 110), steel=rgb(226, 238, 255), steel_d=rgb(120, 156, 240), paw=rgb(96, 116, 170)),
               'halion': dict(pale, main=rgb(88, 40, 150), light=rgb(142, 84, 200), dark=rgb(38, 16, 78), belly=rgb(176, 150, 158), belly_d=rgb(98, 74, 98), gold=rgb(170, 142, 156), gold_d=rgb(98, 72, 104), mem=rgb(124, 94, 116), mem_l=rgb(168, 134, 150), mem_d=rgb(66, 34, 96),
                              horn=rgb(168, 148, 160), horn_d=rgb(76, 58, 84), horn_l=rgb(224, 208, 214), spike=rgb(176, 120, 214), spike_d=rgb(70, 30, 120), cloth=rgb(130, 70, 170), cloth_d=rgb(54, 22, 96), wood=rgb(112, 56, 168), wood_d=rgb(58, 24, 100), leather=rgb(150, 100, 190), leather_d=rgb(70, 36, 116), paw=rgb(112, 58, 170))})
+for k_ in ('', 'sartharion', 'nefarian', 'onyxia'): COATS[k_].update({q: COATS[k_][q] * 1.5 for q in ('main', 'light', 'dark')})      # (the black flight's hide, lifted: it sank to pure black in a dungeon's light)
 for c_ in COATS.values(): c_.setdefault('paw', c_['light'] * 0.65 + c_['belly'] * 0.35); c_.setdefault('cloth', c_['light']); c_.setdefault('cloth_d', c_['dark'])
 RAM = VARIANT in ('cyanigosa', 'nefarian', 'onyxia', 'malygos')       # horns curled as a ram's
 EYE_ = {'keristrasza': (1.0, 0.8, 0.3), 'eregos': (0.8, 1.0, 1.0), 'cyanigosa': (0.9, 0.7, 1.0), 'vaelastrasz': (1.0, 0.75, 0.2), 'nefarian': (1.0, 0.45, 0.2), 'onyxia': (1.0, 0.85, 0.2), 'kalecgos': (1.0, 0.35, 0.8), 'infinite': (0.75, 1.0, 0.95), 'malygos': (0.8, 0.6, 1.0), 'halion': (0.3, 1.0, 0.9)}.get(VARIANT, (1.0, 0.35, 0.05))
@@ -54,7 +55,7 @@ if VARIANT in COATS:
     PAL = COATS[VARIANT]
     if VARIANT in ('', 'sartharion', 'infinite', 'halion'): F['horns'] = [((0.95, 0.0, 0.1), (0.96, 0.0, 0.3), 0.06, None)]
     elif not RAM:      # two long horns straight back, a fan of three lesser ones behind the cheek
-        F['horns'] = [((0.05, 0.13, 0.2), (-1.25, 0.34, 0.72), 0.1, (0, 0, 0.12)), ((0.12, 0.05, 0.24), (-0.55, 0.12, 0.78), 0.06, None), ((0.0, 0.24, 0.06), (-0.62, 0.5, 0.3), 0.06, None),
+        F['horns'] = [((0.08, 0.16, 0.2), (-0.62, 0.46, 1.12), 0.14, (0.06, 0, -0.14)), ((0.12, 0.05, 0.24), (-0.55, 0.12, 0.78), 0.06, None), ((0.0, 0.24, 0.06), (-0.62, 0.5, 0.3), 0.06, None),
                       ((-0.02, 0.26, -0.08), (-0.4, 0.55, -0.04), 0.05, None), ((0.9, 0.0, 0.1), (0.86, 0.0, 0.42 if VARIANT == 'eregos' else 0.24), 0.05, None)]
         F['spikes'] = [(0.2 + 0.034 * i, 0.16 + 0.14 * max(0, 1 - abs(i - 8) / 8), 0.09) for i in range(20)]
     elif VARIANT not in ('cyanigosa', 'malygos'): F['horns'] = []; F['spikes'] = [(0.24 + 0.034 * i, 0.2 + 0.2 * max(0, 1 - abs(i - 9) / 7), 0.09) for i in range(20)]
@@ -130,4 +131,4 @@ def consort(P):
 green = dict(COATS['keristrasza'], main=rgb(38, 128, 58), light=rgb(110, 196, 84), dark=rgb(12, 56, 36), belly=rgb(236, 170, 72), belly_d=rgb(158, 92, 34), gold=rgb(240, 164, 66), gold_d=rgb(160, 92, 34), mem=rgb(216, 184, 78), mem_l=rgb(246, 220, 130), mem_d=rgb(76, 104, 34), cloth=rgb(176, 74, 32), cloth_d=rgb(84, 30, 16), horn=rgb(222, 206, 172), horn_d=rgb(120, 92, 66), spike=rgb(240, 172, 72), spike_d=rgb(130, 76, 26), paw=rgb(222, 170, 54), leather=rgb(196, 166, 120), leather_d=rgb(116, 84, 52))
 ALSO = {'': {'infinite': COATS['infinite']}, 'keristrasza': {'green': green}, 'malygos': {'azuregos': dict(COATS['malygos'], main=rgb(30, 104, 186), light=rgb(84, 164, 226), cloth=rgb(168, 146, 132), belly=rgb(196, 184, 190), gold=rgb(204, 190, 194), gold_d=rgb(120, 108, 122), mem=rgb(196, 190, 206), steel=rgb(250, 226, 246), steel_d=rgb(200, 140, 210), horn=rgb(182, 164, 156))}}
 name = VARIANT.title() if VARIANT else 'Dragon'
-build(name, P, PAL, A, consort, OUT, opts=dict(plates=34, belly_from=0.42, belly_to=0.98, belly_w=(0.55, 0.66), coats=ALSO.get(VARIANT)), eye_colour=EYE_)
+build(name, P, PAL, A, consort, OUT, opts=dict(eye_glow=0.5, plates=34, belly_from=0.42, belly_to=0.98, belly_w=(0.55, 0.66), coats=ALSO.get(VARIANT)), eye_colour=EYE_)

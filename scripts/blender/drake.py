@@ -140,5 +140,5 @@ def nazan_parts(P):
 
 if __name__ == '__main__':
   name = 'Drake' if VARIANT == 'red' else f'Drake_{VARIANT}'
-  build(name, P, PALETTES[VARIANT], A, nazan_parts if VARIANT == 'nazan' else drake_parts, OUT, opts=dict(plates=34, belly_from=0.46, belly_to=0.98, belly_w=(0.54, 0.64), coats={k: PALETTES[k] for k in ('black', 'blue', 'infinite', 'twilight', 'saviana', 'emberstrife', 'vyragosa')} if VARIANT == 'red' else None),
+  build(name, P, PALETTES[VARIANT], A, nazan_parts if VARIANT == 'nazan' else drake_parts, OUT, opts=dict(eye_glow=0.5, plates=34, belly_from=0.46, belly_to=0.98, belly_w=(0.54, 0.64), coats={k: PALETTES[k] for k in ('black', 'blue', 'infinite', 'twilight', 'saviana', 'emberstrife', 'vyragosa')} if VARIANT == 'red' else None),
         eye_colour=EYES[VARIANT])

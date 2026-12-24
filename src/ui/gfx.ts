@@ -373,7 +373,7 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, gradeCol(gl_FragColor.rgb), GRADE_K);
     totalEmissiveRadiance += diffuseColor.rgb * pow(max(dot(normalize(normal), normalize(vec3(-0.45, 0.75, 0.5))), 0.0), 14.0) * ${STANDOUT.sheen.toFixed(2)}; // (a small shine, up and to the left)
     float rimF = 1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
 #ifdef MOB
-    totalEmissiveRadiance += mix(uRim, vec3(dot(uRim, vec3(0.3333))), uStand2.x) * smoothstep(uStand2.y, 1.0, rimF) * uStand.x;
+    totalEmissiveRadiance += mix(uRim, vec3(dot(uRim, vec3(0.3333))), uStand2.x) * smoothstep(uStand2.y, 1.0, rimF) * uStand.x * min(1.0, 0.3 + 3.0 * max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b))); // (less on dark hide and plate, which it turned white)
     totalEmissiveRadiance += diffuseColor.rgb * (uStand.y + uStand2.z * max(dot(normalize(normal), normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz)), 0.0)); // (the fill, and a soft light from above on their tops)
 #else
     totalEmissiveRadiance += uRim * smoothstep(0.45, 1.0, rimF) * 1.6; // (you, your pet and the townsfolk: just the faint rim)
