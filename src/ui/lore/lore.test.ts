@@ -1,9 +1,10 @@
 // The Lore Library says something of every place and boss in the game (the types see to that), and every name in it is filled in.
 import { describe, expect, it } from 'vitest';
 import { GUARDIAN_IDS } from '../../engine/guardians';
+import { ROAD } from '../../engine/rifts';
 import { ZONES } from '../../engine/world';
 import { REGIONS } from '../achievements';
-import { bossesIn, bossLore, fillNames, placeLore } from './index';
+import { bossesIn, bossLore, fillNames, loreOpen, placeLore } from './index';
 
 describe('the Lore Library', () => {
   it('fills in every name', () => {
@@ -12,6 +13,15 @@ describe('the Lore Library', () => {
   it('lists every place once, and every boss at his own', () => {
     expect(REGIONS.flatMap(r => r.zones).sort()).toEqual([...ZONES].sort());
     expect(ZONES.flatMap(bossesIn).sort()).toEqual([...GUARDIAN_IDS].sort());
+  });
+  it('opens a place as you unlock it: a zone once visited, a dungeon once open at the Meeting Stone', () => {
+    const [first, second] = ROAD;
+    expect(loreOpen(60, {}, 'plains')).toBe(false);
+    expect(loreOpen(1, { places: { plains: [0] } }, 'plains')).toBe(true);
+    expect(loreOpen(first.level - 1, {}, first.zone)).toBe(false);
+    expect(loreOpen(first.level, {}, first.zone)).toBe(true); // (not beaten)
+    expect(loreOpen(60, {}, second.zone)).toBe(false);
+    expect(loreOpen(60, { rifts: [first.id] }, second.zone)).toBe(true);
   });
   it('writes a "The" small unless it starts a sentence', () => {
     expect(fillNames('{barrens} are dry. {barrens} end at {barrens}.')).toBe('The Barrens are dry. The Barrens end at the Barrens.');
