@@ -18,6 +18,7 @@ import { join, basename } from 'node:path';
  * everything else keeps edges sharper than this. */
 export function creaseFor(key) {
   if (/^(un_|sn_|sw_|ds_|f_tree|f_bush|f_grass|f_rock|trees_|tree_|rock_|hill|mountain|pk_palm)/.test(key)) return 70;
+  if (key.startsWith('gw_')) return 30; // (the gear's weapons: cut and ground edges)
   return 45;
 }
 
