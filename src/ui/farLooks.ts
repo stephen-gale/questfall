@@ -55,6 +55,18 @@ export const FAR_LOOK: Partial<Record<ZoneKind, FarLook>> = {
   // The Temple of Ahn'Qiraj: brown sand under violet hive walls, orange light hanging in them.
   ahntemple: { floor: ['#2c2438', '#6e5442'], road: '#866850', light: [0x342454, 44, 100, 1.25, 0xe4e0f0, 1.35, 0xffe0c8],
     sky: { zenith: 0x140c28, cloud: 0x50286c, glow: 0xff9048, land: 0x2a1840 }, water: [0x40c0a0, 0x146858, 0x04201c, 0x50382c, 1, 0.3, 0.7], map: { open: '#86603f', shut: '#2a1e48' } },
+  // The Obsidian Sanctum: brown-black rock, lit from under by lava.
+  obsidiansanctum: { floor: ['#40322e', '#5c4a42'], road: '#6c564a', light: [0x5c4440, 50, 112, 1.1, 0xfff0e4, 1.15, 0xffd0a4],
+    sky: { zenith: 0x1c1014, cloud: 0x4c2820, glow: 0xb84820, land: 0x1c1212 }, water: [0xff6a20, 0xc83408, 0x64140c, 0x3c1c14, 1, 0.5, 0.7], map: { open: '#74584a', shut: '#241818' } },
+  // The Eye of Eternity: old stone and blue runes, adrift in a violet dark.
+  eyeofeternity: { floor: ['#6c625e', '#8a7e74'], road: '#7c7484', light: [0x4c4870, 50, 116, 1.15, 0xeef0ff, 1.15, 0xd8d8ff],
+    sky: { zenith: 0x100c28, cloud: 0x4c3480, glow: 0x8068c8, land: 0x100c20 }, water: [0x6c7cd0, 0x34408c, 0x141840, 0x282848, 1, 0.5, 0.7], map: { open: '#8c8496', shut: '#1a1830' } },
+  // The Vault of Archavon: green-grey stone, bronze and teal lamps.
+  archavon: { floor: ['#5c6656', '#78826e'], road: '#8c8060', light: [0x4c5c54, 50, 116, 1.1, 0xf4f6ea, 1.15, 0xffe8c0],
+    sky: { zenith: 0x1c2824, cloud: 0x38483c, glow: 0x9c8850, land: 0x18201c }, water: [0x58c8b8, 0x287468, 0x123c38, 0x2c3c34, 1, 0.5, 0.7], map: { open: '#848c74', shut: '#222a24' } },
+  // The Ruby Sanctum: a green vale and red leaves under a rose-pink sky.
+  rubysanctum: { floor: ['#40562a', '#607a3c'], road: '#7a6448', light: [0x74605c, 54, 124, 1.1, 0xfff2ea, 1.2, 0xffdccc],
+    sky: { zenith: 0xb06cb0, cloud: 0xf0a8b8, glow: 0xffc8b8, land: 0x4c3c34 }, water: [0xb0c0cc, 0x7890a4, 0x445c70, 0x586048, 1, 0.5, 0.7], map: { open: '#74904c', shut: '#3a3028' } },
   // Zul'Aman: northern moss and pine needles, blue shade, torchlight.
   zulaman: { floor: ['#44502e', '#66703e'], road: '#7a6c50', light: [0x3c5058, 48, 112, 1.1, 0xe8f0ec, 1.15, 0xffecd0],
     sky: { zenith: 0x3c6484, cloud: 0xa8b8b8, glow: 0xd8e0d0, land: 0x24382c }, water: [0x4c7c7c, 0x28504c, 0x122c2c, 0x384030, 1, 0.5, 0.7], map: { open: '#6e8054', shut: '#22301f' } },

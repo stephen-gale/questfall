@@ -556,6 +556,7 @@ export type EnemyType = GuardianId | RivalType | 'dragonspawn' | 'wyrmkin' | 'sc
   | 'gronnpriest' // (The raids's, Gruul's Lair's)
   | 'dragonturtle'
   | 'lynx' | 'warbear' | 'doomfire' | 'reaverguard'
+  | 'nexuslord' | 'eternityscion' | 'powerspark' | 'frostwarder'
   | 'phantomguest' | 'spectralpatron' | 'operaplayer' | 'spectralcharger' | 'phasehound' | 'arcaneguard' | 'homunculus' | 'fleshbeast' | 'lairbrute' | 'hellwarder' | 'hellchanneler' // (The raids's, Karazhan's, Gruul's Lair's and Magtheridon's Lair's)
   | 'naxcult' | 'patchgolem' | 'livingmonstrosity' | 'necroknight' | 'naxxcaptain' | 'naxxknight' | 'bonyconstruct' | 'unholyaxe' | 'cavalier' // (The raids's, Naxxramas's)
   | 'witheredmistress' | 'gurubashi' | 'gurubashaxe' | 'hakkaripriest' | 'gurubashberserker' | 'sonofhakkar' | 'qirajiwarrior' | 'swarmguard' | 'mindslayer' | 'obsidian' | 'eyetentacle' | 'clawtentacle' // (The raids's, Zul'Gurub's and Ahn'Qiraj's)
@@ -775,6 +776,10 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType>, EnemyDef> = {
   warbear: { hp: 520, radius: 1, speed: 4, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 2.5, damage: 26, arc: 1.5, poise: true, knockScale: 0.2, spawn: 0.6, hurt: 0.3, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   doomfire: { hp: 620, radius: 1.5, speed: 2.8, windup: 1.2, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 3.4, damage: 28, arc: 1.5, poise: true, knockScale: 0.05, spawn: 0.6, hurt: 0.3, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   reaverguard: { hp: 640, radius: 1.5, speed: 2.5, windup: 1.3, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 3.4, damage: 29, arc: 1.5, poise: true, knockScale: 0.05, spawn: 0.6, hurt: 0.3, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
+  nexuslord: { hp: 320, radius: 0.55, speed: 3.7, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 2.4, damage: 21, arc: 1.5, poise: false, knockScale: 0.6, spawn: 0.6, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
+  eternityscion: { hp: 260, radius: 0.55, speed: 3.2, windup: 1.05, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 1.4, damage: 18, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.6, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95, ranged: { shot: 'waterbolt', speed: 10, range: 9 } },
+  powerspark: { hp: 140, radius: 0.5, speed: 4.2, windup: 0.8, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 1.8, damage: 16, arc: 1.5, poise: false, knockScale: 1, spawn: 0.6, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
+  frostwarder: { hp: 320, radius: 0.65, speed: 2.9, windup: 1.15, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 2.2, damage: 20, arc: 1.5, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   fleshbeast: { hp: 430, radius: 1.1, speed: 3.2, windup: 1.1, active: 0.08, recover: 0.7, cooldown: 1.5, reach: 2.8, damage: 24, arc: 1.4, poise: true, knockScale: 0.25, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   lairbrute: { hp: 480, radius: 1.1, speed: 3.1, windup: 1.15, active: 0.08, recover: 0.75, cooldown: 1.6, reach: 2.9, damage: 26, arc: 1.5, poise: true, knockScale: 0.2, spawn: 0.5, hurt: 0.3, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   hellwarder: { hp: 260, radius: 0.55, speed: 3.1, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.3, damage: 21, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'shadow', speed: 9, range: 9 } },
@@ -1364,7 +1369,7 @@ export const OPENING = { pack: 10, hp: 0.5, most: 32, damage: 0.35, blow: 3, coi
 
 /** Which flight a zone's dragonspawn are of, as WoW's (their colours, and the bolt the casters throw); the green where it isn't said. */
 export type Flight = 'green' | 'red' | 'blue' | 'black';
-export const FLIGHTS: Record<string, Flight> = { wetlands: 'red', cove: 'blue', snow: 'blue', borean: 'blue', dragonblight: 'blue', crystalsong: 'blue', nexus: 'blue', oculus: 'blue', violethold: 'blue', peaks: 'black', dustwallow: 'black', badlands: 'black', upperblackrock: 'black', lowerblackrock: 'black', blackwinglair: 'black', onyxiaslair: 'black' };
+export const FLIGHTS: Record<string, Flight> = { obsidiansanctum: 'black', rubysanctum: 'black', wetlands: 'red', cove: 'blue', snow: 'blue', borean: 'blue', dragonblight: 'blue', crystalsong: 'blue', nexus: 'blue', oculus: 'blue', violethold: 'blue', peaks: 'black', dustwallow: 'black', badlands: 'black', upperblackrock: 'black', lowerblackrock: 'black', blackwinglair: 'black', onyxiaslair: 'black' };
 export const flightOf = (zone: string): Flight => FLIGHTS[zone] ?? 'green';
 export const FLIGHT_BOLT = { green: 'lightning', red: 'fireball', blue: 'waterbolt', black: 'fireball' } as const;
 
@@ -1551,6 +1556,7 @@ export const ENEMY_NAMES: Record<EnemyType, string> = {
   naxcult: 'Naxxramus Cultist', patchgolem: 'Patchwork Golem', livingmonstrosity: 'Living Monstrosity', necroknight: 'Necro Knight', naxxcaptain: 'Death Knight Captain', naxxknight: 'Dark Touched Warrior', bonyconstruct: 'Bony Construct', unholyaxe: 'Unholy Axe', cavalier: 'Death Knight Cavalier',
   dragonturtle: 'Dragon Turtle',
   lynx: 'Amani Lynx', warbear: 'Amani War Bear', doomfire: 'Doomfire Destroyer', reaverguard: 'Shadowsword Guardian',
+  nexuslord: 'Nexxus Lord', eternityscion: 'Scion of Eternety', powerspark: 'Powerspark', frostwarder: 'Frost Wardener',
   phantomguest: 'Phantom Guest', spectralpatron: 'Spectral Patron', operaplayer: 'Opera Player', spectralcharger: 'Spectral Charger', phasehound: 'Phase Hound', arcaneguard: 'Arcane Protector', homunculus: 'Homunculous', fleshbeast: 'Fleshbeast', lairbrute: 'Lair Brute', hellwarder: 'Hellfire Warden', hellchanneler: 'Hellfire Channeller',
   gronnpriest: 'Gronn Priest',
   whelp: 'Dragon Whelp', drake: 'Drake', golemling: 'Ember Elemental', golem: 'Magma Behemoth', infernal: 'Shardfall Infernal', rockelemental: 'Cragfist Elemental', giant: 'Rimrock Giant', tarbeast: 'Blackpitch Lurker', bogbeast: 'Rotroot Flayer', waterelemental: 'Brinecrest Elemental', airelemental: 'Dustwhirl Elemental', witch: 'Hedge Witch', bull: 'Wild Bull', strider: 'Tallgrass Strider', armabee: 'Armabee', tribal: 'Jungle Tribesman', troll: 'Vinefang Headhunter', trollaxe: 'Vinefang Axe Thrower', trollhexer: 'Vinefang Witch Doctor', foresttroll: 'Mossjaw Headhunter', foresttrollaxe: 'Mossjaw Axe Thrower', sandtroll: 'Dustmane Headhunter', sandtrollhexer: 'Dustmane Hexer', icetroll: 'Icetusk Headhunter', icetrollhexer: 'Icetusk Seer', crusader: 'Crimson Oath Crusader', inquisitor: 'Crimson Oath Inquisitor', buccaneer: 'Redwake Buccaneer', magus: 'Redwake Magus', monkroose: 'Monkroose', birb: 'Shrikebill',

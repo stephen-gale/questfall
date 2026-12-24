@@ -176,6 +176,7 @@ const TONES: Partial<Record<ZoneKind, Tone>> = {
   // The old world's raids: the Molten Core by its own lava, Blackwing Lair's red lamps in the dark, Onyxia's charred cave.
   moltencore: { night: 0.7, bright: 1.15, gain: [1.03, 0.96, 0.92], sat: 0.72 }, blackwinglair: { night: 0.5, gain: [1.04, 0.98, 0.93], sat: 0.85 }, onyxiaslair: { night: 0.55, bright: 1.05, gain: [1.04, 0.98, 0.92], sat: 0.85 },
   zulgurub: { gain: [0.99, 1.03, 0.94], sat: 0.9 }, ahnruins: { night: 0.15, gain: [1.02, 0.98, 0.96], sat: 0.85 }, ahntemple: { night: 0.55, bright: 1.05, gain: [1.0, 0.98, 1.03], sat: 0.72 },
+  obsidiansanctum: { night: 0.4, bright: 1.05, gain: [1.05, 0.96, 0.92], sat: 1.0 }, eyeofeternity: { night: 0.5, bright: 1.1, gain: [0.95, 0.96, 1.08], sat: 1.0 }, archavon: { rim: 0.4, night: 0.3, bright: 1.05, gain: [0.98, 1.0, 0.96], sat: 0.95 }, rubysanctum: { rim: 0.6, night: 0.05, bright: 1.0, gain: [1.03, 0.98, 1.0], sat: 1.0 },
   zulaman: { night: 0.15, bright: 1.25, gain: [0.95, 1.0, 1.03], sat: 0.9 }, sunwell: { night: 0.12, bright: 1.0, gain: [1.04, 0.99, 0.95], sat: 0.95 },
   blacktemple: { rim: 0.4, night: 0.5, bright: 1.12, gain: [1.0, 0.97, 1.01], sat: 0.85 },
   serpentshrine: { night: 0.55, bright: 1.15, gain: [1.05, 0.93, 1.13], sat: 0.66 }, tempestkeep: { night: 0.35, bright: 1.08, gain: [1.01, 0.97, 1.04], sat: 0.85 }, hyjalsummit: { night: 0.35, bright: 1.2, gain: [0.99, 1.02, 0.97], sat: 0.85 },

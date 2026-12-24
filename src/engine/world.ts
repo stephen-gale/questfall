@@ -290,7 +290,7 @@ export function zone(seed: number): Zone {
 export function zoneTiers(seed: number): { type: EnemyType; tier: number }[][] {
   const kind = zoneKind(seed), hit = tiersCache.get(kind);
   if (hit) return hit;
-  const map = mapOf(kind), areas = (map?.pockets ?? []).map(([mob, tier, lone]) => { const of = pocketMobs(mob, tier, !!lone); return { lone, mobs: Array.from({ length: lone ? LONE : SPREAD.count }, (_, n) => ({ type: of[n % of.length], tier })) }; });
+  const map = mapOf(kind), areas = (map?.pockets ?? []).map(([mob, tier, lone]) => { const of = pocketMobs(mob, tier, !!lone, UNMIXED.has(kind)); return { lone, mobs: Array.from({ length: lone ? LONE : SPREAD.count }, (_, n) => ({ type: of[n % of.length], tier })) }; });
   for (const q of QUESTS) {
     if (q.off || !killQuest(q)) continue;
     const count = (a: typeof areas[number]) => (a.lone ? 0 : a.mobs.filter(m => q.from.includes(m.type)).length), best = areas.reduce<typeof areas[number] | undefined>((b, a) => (count(a) > (b ? count(b) : 0) ? a : b), undefined);
@@ -450,11 +450,13 @@ export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: C
 const PLAN_SEED = 1;
 /** How many wander a quiet stretch (a map's lone pockets), not SPREAD.count. */
 export const LONE = 3;
+/** Zones whose rooms each hold only the mob named for them: the Vault of Archavon's watchers keep a warder of their own element. */
+const UNMIXED = new Set<string>(['archavon']);
 /** Who a map's pocket holds: its mob and the others of its kind (VARIANTS: a gnoll camp's mystics, now and then a brute),
  *  with the Venture Co.'s goblins their shredders; a quiet stretch's, only the one. */
-function pocketMobs(mob: EnemyType, tier: number, lone: boolean): EnemyType[] {
+function pocketMobs(mob: EnemyType, tier: number, lone: boolean, alone = false): EnemyType[] {
   const kin = VARIANTS.find(v => v.kinds.includes(mob) || v.lead?.includes(mob));
-  if (lone) return [mob];
+  if (lone || alone) return [mob];
   const twins = kin ? [...kin.kinds, ...(tier > 0 ? kin.lead ?? [] : [])].filter(k => k !== mob) : [];
   if (mob === 'goblin' && tier > 0) twins.push('shredder');
   return twins.length ? [...Array<EnemyType>(4).fill(mob).flatMap((m, n) => [m, m, ...(twins[n] ? [twins[n]] : [])])] : [mob];
@@ -477,7 +479,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     const t = { x: (cx + 0.5 + wall[0] * 0.38) * CELL, z: (cz + 0.5 + wall[1] * 0.38) * CELL };
     if (!nearYard(yard, t)) cave.torches.push(t);
   }
-  const camps: CampDef[] = L.camps.map((c, n) => ({ id: n + 1, x: c.x, z: c.z, cave: true, area: c.area, enemies: pocketMobs(c.mob, c.tier, c.lone), tier: c.tier, ...(c.lone ? { lone: true } : {}) }));
+  const camps: CampDef[] = L.camps.map((c, n) => ({ id: n + 1, x: c.x, z: c.z, cave: true, area: c.area, enemies: pocketMobs(c.mob, c.tier, c.lone, UNMIXED.has(kind)), tier: c.tier, ...(c.lone ? { lone: true } : {}) }));
   // (The passes out: nothing stands in the way, from the road's landing out to the mouth.)
   const nearPass = (p: Vec) => exits.some(e => Math.hypot(e.at.x - p.x, e.at.z - p.z) < 26 || Math.hypot(e.land.x - p.x, e.land.z - p.z) < 16);
   const siteCells = new Map<string, Prop[]>(), siteClear = new Set<string>();

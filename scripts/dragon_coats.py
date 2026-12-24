@@ -12,6 +12,7 @@ COATS = {
     'g-firemawe': 'drake/Drake-saviana', 'g-aeonus': 'dragon/Dragon-infinite', 'wyrm-black': 'dragon/Dragon',
     'g-eranikus': 'keristrasza/Keristrasza-green',
     'g-azuregos': 'malygos/Malygos-azuregos', 'g-somnus': 'keristrasza/Keristrasza-green',
+    'g-drake_twilight': 'drake/Drake-twilight', 'g-whelp_twilight': 'whelp/Whelp-twilight',
     'whelp-black': 'whelp/Whelp-black', 'whelp-azure': 'whelp/Whelp-azure', 'whelp-emerald': 'whelp/Whelp-green',
     'whelp-nether': 'whelp/Whelp-nether', 'pet-frosty': 'whelp/Whelp-frosty',
 }
