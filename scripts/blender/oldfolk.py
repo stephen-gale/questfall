@@ -20,6 +20,7 @@ from herokit import Hero
 _C.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 
+HOOD = 42
 PINK = ((136, 84, 62), (222, 164, 130), (250, 208, 176))
 MAN = dict(leg=3.15, sh=0.31, arm=1.42, w=0.94, ak=0.82, lk=0.8, hk=0.95, fk=1.0, toes=0, fingers=3, waist=0.95, wide=1.2, more=lambda m, bl: [bl(m.HP.lerp(m.CH, t), 0.185, 1.12, 0.84, 1) for t in (0.2, 0.4, 0.6)])
 def flesh(b, c=PINK): s = getattr(K, 'SKIN', None); return b.hide(*s) if s else C3(b, c, 6.0)      # (a player's figure (herokit.py): its race's own)
@@ -249,7 +250,7 @@ def duskdoomsayer():
 
 @form
 def pactwarlock():
-    m = Hero(KK, OUT, 'Pactwarlock', 'mage', 'orc', dye=dict(hair=(rgb(12, 12, 16), rgb(84, 84, 98)))); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); orcface(m, 1.02, female=True); hoodcap(m, HAIR); m.ball(HD + V((0, 0.02, -0.05)), (0.2, 0.17, 0.09), HAIR, 'chest', g=0.4)
+    m = Hero(KK, OUT, 'Pactwarlock', 'mage', 'orc', dye=dict(hair=(rgb(12, 12, 16), rgb(84, 84, 98)))); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); orcface(m, 1.02, female=True); hoodcap(m, HOOD); m.ball(HD + V((0, 0.02, -0.05)), (0.2, 0.17, 0.09), HAIR, 'chest', g=0.4)
     N.girdle(m.bits, m.btree, CH.z - 0.1, 0.0, 0.34, 0.022, TUNIC, 'chest', far=0.45); [cord(m, [CH + V((0.13 * s, -0.2, 0.12)), (m.front(0, CH.z - 0.14) or CH) + V((0, -0.04, 0)), SP + V((0.12 * s, -0.17, 0.05))], 0.018, TRIM, 'chest', n=9, sides=5) for s in (1, -1)]
     for s, x in SIDES:
         u = bh(f'upperarm.{x}'); m.shell(s, x, (0.04, 0, 0.05), (0.17, 0.19, 0.1), TUNIC, 0.35, 0.5, bone='chest'); [cord(m, [u + V((0.02 * s, dy, 0.09)), u + V((0.16 * s, dy, 0.13)), u + V((L * s, dy * 1.2, z))], lambda t: 0.055 * (1 - 0.93 * t), TRIM, 'chest', n=8, sides=6) for dy, L, z in ((-0.12, 0.3, 0.26), (0.0, 0.34, 0.2), (0.12, 0.3, 0.26), (-0.04, 0.24, 0.32))]; rings(m, f'upperarm.{x}', (0.6,), 0.012, 0.1, 0.02, TUNIC, 12)
@@ -258,7 +259,7 @@ def pactwarlock():
     hl = m.staff(-0.3, 0.3, 0.026, BONE); m.ball(hl(0, 0.36, 0), (0.09, 0.09, 0.11), METAL, 'hand.r', g=0.6); [tg(hl(0.05 * math.cos(a), 0.36, 0.05 * math.sin(a)), hl(math.cos(a), 0.7, math.sin(a)) - hl(0, 0, 0), 0.16, 0.06, METAL, 'hand.r', rings=4) for a in np.linspace(0, 6.28, 6)[:-1]]; m.ball(hl(0, -0.32, 0), 0.045, TRIM, 'hand.r')
     def paint(b):
         ye = C3(b, ((130, 70, 8), (226, 150, 34), (255, 214, 110)), 3.0); og = C3(b, ((96, 26, 6), (190, 78, 26), (244, 142, 76)), 3.0); wh = C3(b, ((130, 134, 110), (212, 218, 190), (250, 252, 234)), 3.0); dk = C3(b, ((30, 8, 6), (80, 24, 18), (138, 62, 46)), 3.0); sk = C3(b, ((66, 78, 22), (150, 162, 62), (210, 216, 118)), 5.0); d = HP.z - b.z; cl = mix(ye, wh, ss(0.02, 0.0, b.ax - 0.03 - 0.09 * d) * (b.y < 0) * (d > 0.4)); lobe = b.ax - 0.17 * np.sqrt(np.clip(1 - ((d - 0.12) / 0.62) ** 2, 0, 1)) * (d < 0.74); cl = np.where(((lobe < 0) & (b.y < 0)), og, cl); cl = mix(cl, og, ss(0.012, 0.004, np.abs(b.ax - 0.16 - 0.1 * d)) * (b.y < 0)); cl = np.where((b.z < 0.3), np.where((b.z < 0.15), wh, og * 0.85), cl)
-        body = np.where(b.z < CH.z - 0.1, dk, sk); body = np.where(b.ax > 0.2, sk, body); body = np.where(b.z < HP.z + 0.1, ye, body); return b.layer(body, ((LEGS, np.where(b.z < 0.1, sk, ye)), (HEAD, facepaint(b, m, sk, rgb(60, 50, 20), rgb(110, 90, 50))), (HAIR, C3(b, ((30, 18, 14), (74, 52, 42), (124, 94, 78)), 3.0)), (CLOTH, cl), (CLOTH2, wh), (TUNIC, dk), (FIN, og), (TRIM, MT(b, (140, 66, 16), (255, 200, 110))), (BONE, C3(b, ((140, 116, 74), (222, 204, 154), (252, 244, 212)))), (METAL, MT(b, (34, 36, 30), (130, 134, 116))), (EYE, rgb(255, 110, 40) * one(b))))
+        body = np.where(b.z < CH.z - 0.1, dk, sk); body = np.where(b.ax > 0.2, sk, body); body = np.where(b.z < HP.z + 0.1, ye, body); return b.layer(body, ((LEGS, np.where(b.z < 0.1, sk, ye)), (HEAD, facepaint(b, m, sk, rgb(60, 50, 20), rgb(110, 90, 50))), (HAIR, C3(b, ((30, 18, 14), (74, 52, 42), (124, 94, 78)), 3.0)), (HOOD, C3(b, ((30, 18, 14), (74, 52, 42), (124, 94, 78)), 3.0)), (CLOTH, cl), (CLOTH2, wh), (TUNIC, dk), (FIN, og), (TRIM, MT(b, (140, 66, 16), (255, 200, 110))), (BONE, C3(b, ((140, 116, 74), (222, 204, 154), (252, 244, 212)))), (METAL, MT(b, (34, 36, 30), (130, 134, 116))), (EYE, rgb(255, 110, 40) * one(b))))
     m.paint(FORM, paint, glow=[EYE], strength=0.6)
 
 
@@ -280,7 +281,7 @@ def pactenforcer():
 
 @form
 def necromancer():
-    m = Hero(KK, OUT, 'Necromancer', 'mage', 'human', dye=dict(hair=(rgb(12, 12, 16), rgb(84, 84, 98)))); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.04, female=True, brow=0.4, jaw=0.85, eye=(0.024, 0.01, 0.013)); hp = m.hp; hoodcap(m, HAIR); lathe(m, hp(0, 0.06, -0.3), (0, 0, 1), [(0, 0.24), (0.1, 0.2), (0.2, 0.18)], HAIR, 'chest', 14)
+    m = Hero(KK, OUT, 'Necromancer', 'mage', 'human', dye=dict(hair=(rgb(12, 12, 16), rgb(84, 84, 98)))); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.04, female=True, brow=0.4, jaw=0.85, eye=(0.024, 0.01, 0.013)); hp = m.hp; hoodcap(m, HOOD); lathe(m, hp(0, 0.06, -0.3), (0, 0, 1), [(0, 0.24), (0.1, 0.2), (0.2, 0.18)], HAIR, 'chest', 14)
     [cord(m, [HD + V((0.12 * s, -0.02, -0.05)), CH + V((0.1 * s, -0.235, 0.08)), (m.front(0.06 * s, CH.z - 0.2) or CH) + V((0, -0.02, 0)), HP + V((0.06 * s, -0.24, 0.2))], lambda t: 0.055, CLOTH2, 'chest', n=14, sides=6, flat=0.4) for s in (1, -1)]
     for s, x in SIDES:       # a shoulder of blades, dark steel edged pale
         u = bh(f'upperarm.{x}'); m.shell(s, x, (0.04, 0, 0.05), (0.16, 0.19, 0.1), METAL, 0.35, 0.6, bone='chest'); [cord(m, [u + V((0.0, dy, 0.1)), u + V((0.15 * s, dy * 1.2, 0.14 + z)), u + V((0.3 * s, dy * 1.5, 0.12 + 2 * z))], lambda t: 0.08 * (1 - 0.94 * t ** 1.4), METAL, 'chest', n=8, sides=6, flat=0.4) for dy, z in ((-0.12, 0.04), (0.0, 0.09), (0.12, 0.05), (-0.06, -0.02))]
@@ -290,7 +291,7 @@ def necromancer():
     h = bh('hand.l').lerp(bt('hand.l'), 1.0); [cord(m, [h + V((0.05, 0.17 * math.cos(a), 0.17 * math.sin(a))) for a in np.linspace(a0, a0 + 2.6, 6)], lambda t: 0.035 * math.sin(math.pi * t) + 0.004, GLOW, 'hand.l', n=12, sides=6) for a0 in (0.2, 3.3)]; m.ball(h + V((0.05, 0, 0)), 0.06, GLOW, 'hand.l', g=0.9)
     def paint(b):
         gd = C3(b, ((104, 58, 8), (196, 130, 34), (246, 196, 96)), 3.0); rd = C3(b, ((50, 4, 6), (130, 18, 20), (194, 62, 54)), 3.0); ol = C3(b, ((52, 46, 14), (118, 106, 46), (176, 164, 88)), 3.0); wh = rgb(214, 220, 214); bl = C3(b, ((14, 14, 22), (42, 42, 60), (90, 92, 120)), 3.0); sk = C3(b, ((66, 104, 92), (140, 190, 172), (206, 236, 222)), 5.0); cl = mix(gd, ol, ss(0.1, 0.095, b.ax) * (b.y < 0)); cl = mix(cl, wh, ss(0.012, 0.006, np.abs(b.ax - 0.1)) * (b.y < 0)); key = ss(0.012, 0.006, np.abs(np.abs(b.z - 0.36) - 0.07)) * (b.ax < 0.09) * (b.y < 0); cl = mix(cl, wh, key); cl = np.where((b.z < 0.17), mix(bl, wh, ss(0.012, 0.006, np.abs(b.z - 0.16))), cl)
-        body = np.where((b.ax < 0.05 + 0.25 * (b.z - (CH.z - 0.2))) & (b.y < 0) & (b.z > CH.z - 0.2), 1, 0); body = np.where(body == 1, sk, gd); body = np.where(b.z > HD.z - 0.05, sk, body); body = np.where(b.ax > 0.24, rd, body); return b.layer(body, ((LEGS, gd), (HEAD, facepaint(b, m, sk, rgb(30, 60, 60), rgb(70, 40, 60))), (HAIR, rd), (CLOTH, cl), (CLOTH2, mix(ol, wh, ss(0.8, 0.95, b.g))), (LEATHER, bl), (TRIM, MT(b, (110, 112, 120), (232, 234, 236))), (METAL, MT(b, (36, 36, 48), (164, 164, 180))), (BONE, C3(b, ((90, 124, 104), (170, 204, 180), (226, 246, 230)))), (GLOW, mix(rgb(30, 160, 10), rgb(180, 255, 90), b.g)), (EYE, rgb(150, 255, 230) * one(b))))
+        body = np.where((b.ax < 0.05 + 0.25 * (b.z - (CH.z - 0.2))) & (b.y < 0) & (b.z > CH.z - 0.2), 1, 0); body = np.where(body == 1, sk, gd); body = np.where(b.z > HD.z - 0.05, sk, body); body = np.where(b.ax > 0.24, rd, body); return b.layer(body, ((LEGS, gd), (HEAD, facepaint(b, m, sk, rgb(30, 60, 60), rgb(70, 40, 60))), (HAIR, rd), (HOOD, rd), (CLOTH, cl), (CLOTH2, mix(ol, wh, ss(0.8, 0.95, b.g))), (LEATHER, bl), (TRIM, MT(b, (110, 112, 120), (232, 234, 236))), (METAL, MT(b, (36, 36, 48), (164, 164, 180))), (BONE, C3(b, ((90, 124, 104), (170, 204, 180), (226, 246, 230)))), (GLOW, mix(rgb(30, 160, 10), rgb(180, 255, 90), b.g)), (EYE, rgb(150, 255, 230) * one(b))))
     m.paint(FORM, paint, glow=[EYE, GLOW], strength=0.6)
 
 

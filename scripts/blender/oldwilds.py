@@ -182,7 +182,7 @@ def nightelf():
     m.paint(FORM, paint, strength=0.7)
 @form
 def nightelfdruid():
-    m = Hero(KK, OUT, 'Nightelfdruid', 'mage', 'nightelf', dye=dict(hair=(rgb(20, 60, 20), rgb(110, 170, 70)))); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); elf(m, 1.06, ear=1.35); hp = m.hp; hoodcap(m, CLOTH, 0.16); m.ball(hp(0, -0.05, 0.12), (0.112, 0.09, 0.06), HAIR, 'head', g=0.5)
+    m = Hero(KK, OUT, 'Nightelfdruid', 'mage', 'nightelf', dye=dict(hair=(rgb(20, 60, 20), rgb(110, 170, 70))), keep=(HAIR,)); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); elf(m, 1.06, ear=1.35); hp = m.hp; hoodcap(m, CLOTH, 0.16); m.ball(hp(0, -0.05, 0.12), (0.112, 0.09, 0.06), HAIR, 'head', g=0.5)
     [tg(hp(0.1 * s + 0.02 * s * j, -0.11 + 0.025 * j, 0.02), (0.12 * s, -0.34 + 0.12 * j, -1), 0.8 - 0.08 * j, 0.075, HAIR, part=m.hair, flat=0.5, rings=9, bend=V((0, 0.35, -0.3)), bendk=0.45) for s in (1, -1) for j in (0, 1, 2)]
     gown_(m, 0.07, 0.42, CLOTH, 0.05, 9); sleeves(m, CLOTH, TRIM, 0.13); m.belt(0.03, 0.1, LEATHER, th=0.035); f = m.front(0, HP.z + 0.08) or HP; m.ball(f + V((0, -0.055, 0)), (0.05, 0.022, 0.05), GEM, 'hips', g=1)
     for s, x in SIDES:      # a leaf for each shoulder, two more behind it
