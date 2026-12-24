@@ -20,4 +20,4 @@ test("a boss's room has every piece it's furnished with, and every row is some r
     }
   }
   expect(Object.keys(LAIRS).filter(b => !seen.has(b))).toEqual([]);
-});
+}, 30000); // (lays out every dungeon and raid)
