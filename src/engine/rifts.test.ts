@@ -83,9 +83,9 @@ describe('the dungeons and raids', () => {
     expect(s.rift).toMatchObject({ id: 'wailingcaverns', zone: 'wailingcaverns', on: true, fill: 0 }); expect(hereKind(s)).toBe('wailingcaverns');
     const hp = (id: string) => { let s = dungeon(atStone(), id).state; s.seed = 9; s.rift!.fill = RIFT.need; s = run(s, 1).s; return s.enemies.find(e => e.id === s.boss)!.maxHp; };
     expect(hp('stratholmedead+') / hp('stratholmedead')).toBeCloseTo(riftHealth(stepOf('stratholmedead+')!.hard) * BOSS_EASE['stratholmedead+'], 1);
-    // (Home beside the stone; an epic, a tick on the list, the next one open.)
+    // (Home beside the stone; a rare or an epic, a tick on the list, the next one open.)
     const done = clearRift(s); s = done.s; expect(s.recent.rifts).toEqual(['ragefire', 'wailingcaverns']); expect(done.ev.find(e => e.type === 'riftClear')).toMatchObject({ id: 'wailingcaverns' });
-    expect(done.ev.some(e => e.type === 'drop' && e.item.rarity === 'epic' && !isSetPiece(e.item))).toBe(true); expect(stepOpen(20, s.recent, ROAD[2].id)).toBe(true);
+    expect(done.ev.some(e => e.type === 'drop' && (e.item.rarity === 'blue' || e.item.rarity === 'epic'))).toBe(true); expect(stepOpen(20, s.recent, ROAD[2].id)).toBe(true);
     s.enemies = []; s.player.pos = { ...s.rift!.at }; s = run(s, 1).s; s.player.pos = { ...s.rift!.home! }; s = run(s, 1).s;
     expect(hereKind(s)).toBe('town'); expect(flat(s.player.pos, stoneAt(s)!)).toBeLessThan(5);
     const away = atStone(); away.player.pos.x += 30; expect(enter(away).state.rift).toBeUndefined();
@@ -199,8 +199,9 @@ describe('the dungeons and raids', () => {
       const got = of(() => dungeon(atStone(level), id).state, 6, set, s => { s.have = { ...best }; s.looks = [...looks]; });
       expect(got.length, id).toBe(6); expect(new Set(got.map(i => i.kind)).size, id).toBeGreaterThan(1);
     }
-    // (Below 60 an epic of no set, every time; at 60 the piece and the token, no more.)
-    const low = sets(() => dungeon(atStone(), 'ragefire').state, 5); expect(low.filter(isSetPiece)).toEqual([]); expect(low.filter(i => i.rarity === 'epic').length).toBe(5);
+    // (No set there: a rare, now and then an epic; at 60 the piece and the token, no more.)
+    const low = sets(() => dungeon(atStone(20), 'ragefire').state, 30, s => { for (const c of s.camps) c.status = 'cleared'; }), epics = low.filter(i => i.rarity === 'epic').length;
+    expect(low.length).toBe(30); expect(low.filter(i => i.rarity === 'blue').length).toBe(30 - epics); expect(epics).toBeGreaterThan(0); expect(epics).toBeLessThan(15);
     for (const id of ['crypt', 'crypt+', 'moltencore']) expect(sets(() => dungeon(atStone(), id).state, 3, s => { for (const c of s.camps) c.status = 'cleared'; }).filter(i => i.rarity === 'epic' && !isSetPiece(i))).toEqual([]);
     const done = clearRift(enter(atStone(), 'crypt+').state); expect(done.ev.filter(e => e.type === 'token')).toMatchObject([{ set: 1, n: 1 }]); expect(done.s.recent.tokens).toEqual({ 1: 1 });
     expect(clearRift(dungeon(atStone(), 'ragefire').state).s.recent.tokens).toBeUndefined();

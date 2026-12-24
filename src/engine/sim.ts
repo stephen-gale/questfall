@@ -1070,6 +1070,8 @@ function loneEpic(s: State, set: SetTier): Item {
   const it = rollDrop(s, 1, false, 0), up = Math.max(1, EPIC.budget[Math.max(0, set - 1)] / LOOT.epic);
   return { ...it, stats: Object.fromEntries(Object.entries(it.stats).map(([k, v]) => [k, Math.round(v! * up)])) };
 }
+/** Where there's no set, what any boss leaves: a rare, now and then an epic. */
+const rareOrEpic = (s: State) => rollDrop(s, 1, false, rnd(s) < RIFT_LOOT.epic ? 0 : 0.999);
 /** And his token of it, straight to you. */
 function giveToken(s: State, body: Enemy, set: SetTier, ev: GameEvent[]) {
   const t = s.recent.tokens ??= {}, n = t[set] = (t[set] ?? 0) + 1;
@@ -1087,7 +1089,7 @@ const leaves = (s: State): SetTier | null => s.level >= EPIC.from ? stepOf(s.rif
 /** Its guardian down: what he leaves (RIFT_LOOT), and the portal home. */
 function endRift(s: State, body: Enemy, ev: GameEvent[]) {
   const r = s.rift!, set = leaves(s);
-  if (set !== null) { setPiece(s, body, set, ev); giveToken(s, body, set, ev); } else intoBody(s, body, rollDrop(s, 1, false, 0), ev); // (no set there: an epic)
+  if (set !== null) { setPiece(s, body, set, ev); giveToken(s, body, set, ev); } else intoBody(s, body, rareOrEpic(s), ev);
   r.home = spotBy(s, 1.2);
   const been = s.recent.rifts ??= [];
   if (!been.includes(r.id)) been.push(r.id);
@@ -2535,7 +2537,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
       if (s.rift?.on) endRift(s, e, ev);
     } else if (isBoss(e.type) && e.camp > 0) { // (a raid's, in his room)
       bossFell(s, e, ev);
-      if (s.rift?.on) { const set = leaves(s); intoBody(s, e, set !== null ? loneEpic(s, set) : rollDrop(s, 1, false, 0.999), ev); }
+      if (s.rift?.on) { const set = leaves(s); intoBody(s, e, set !== null ? loneEpic(s, set) : rareOrEpic(s), ev); }
     }
     return;
   }
