@@ -10,10 +10,10 @@ from mathutils import Vector, noise
 from propkit import Kit, Paint
 
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
-STONE = Paint('#665662', top='#40202e', dark=0.62, blotch=0.5, freq=1.1, edge=0.6)
-CRACK = Paint('#33262f', dark=0.8, blotch=0.15, refine=False)
+STONE = Paint('#64627a', top='#443450', dark=0.62, blotch=0.5, freq=1.1, edge=0.6)
+CRACK = Paint('#2c2838', dark=0.8, blotch=0.15, refine=False)
 FLAG = Paint('#a8a28e', top='#c4bea8', dark=0.75, blotch=0.25, var='#928e80', freq=0.9, refine=False)
-RUNE = Paint('#ff7a1c', top='#ff9a30', dark=1.0, glow=('#ff4a08', 0.8), smooth=True, refine=False)
+RUNE = Paint('#ff4c08', top='#ff6a14', dark=1.0, glow=('#ff4a08', 0.8), smooth=True, refine=False)
 EMBER = Paint('#a83a20', dark=1.0, glow=('#8a2008', 0.3), refine=False)
 
 k = Kit('lm_meeting_stone', seed=911)
