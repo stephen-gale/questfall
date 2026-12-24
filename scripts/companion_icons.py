@@ -1,14 +1,14 @@
 # The companions' and mounts' pictures for the Collections screen and the market (public/companions/<id>.webp,
-# public/mounts/<id>.webp), taken of the game's own models by companions.html (src/companionIcons.ts) and mounts.html
-# (src/mountIcons.ts). Re-run after adding one or changing a model one uses:
-#   python3 -I scripts/companion_icons.py [mounts] [id ...]
+# public/mounts/<id>.webp) and the bosses' for the Lore Library (public/bosses/<id>.webp), taken of the game's own models by
+# companions.html (src/companionIcons.ts), mounts.html (src/mountIcons.ts) and bosses.html (src/bossIcons.ts). Re-run after adding one or changing a model one uses:
+#   python3 -I scripts/companion_icons.py [mounts|bosses] [id ...]
 # Starts Vite's dev server for the page, as scripts/showcase.py does.
 import base64, io, os, signal, socket, subprocess, sys, time
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-what = 'mounts' if sys.argv[1:2] == ['mounts'] else 'companions'; ids = sys.argv[2:] if what == 'mounts' else sys.argv[1:]
+what = sys.argv[1] if sys.argv[1:2] in (['mounts'], ['bosses']) else 'companions'; ids = sys.argv[1:] if what == 'companions' else sys.argv[2:]
 out = os.path.join(root, 'public', what)
 os.makedirs(out, exist_ok=True)
 with socket.socket() as s:

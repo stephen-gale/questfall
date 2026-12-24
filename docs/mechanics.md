@@ -136,7 +136,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
 ## The world (no runs)
 - **There are no runs** (Steve 2026-12-17: "Remove the concept of a run"). Each character has one world that goes on
   for good, as WoW's: where they are, their quests, the zones they've opened. Nothing ends it; **Save and quit** (pause menu:
-  Settings, Save and quit, then Close at the foot to go back to the game) is logging out: everything's kept as it is and it's to the character select. (In the code
+  Lore Library, Settings, Save and quit, then Close at the foot to go back to the game) is logging out: everything's kept as it is and it's to the character select. (In the code
   the world in progress is still the `RunSave` in `src/ui/runSave.ts`.)
 - The home screen is a **dashboard** (`title` in `src/main.ts`, its figures in `src/ui/dashboard.ts`): a row for each character,
   the last played first, with their portrait and level, class icon, name in their class's colour (`CLASS_COLOUR` in
@@ -2975,7 +2975,7 @@ each dungeon and raid also following wow sequencing"). There are no Nether Rifts
 comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"). No quests in them. The road: `ORDER` and `ROAD` in
 `src/engine/rifts.ts` (the code still says rift); how it runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.ts`; the portal home: `src/ui/portal.ts`.
 
-- **The Meeting Stone** stands by the quest board in Kingsreach, blue, not WoW's red (Steve: "Red looks nefarious"). The arrows step along the road a dungeon at a time, its name over the tier it leaves, opened on the last you ran (at first, the furthest you've reached); beaten ones are ticked. **All dungeons** lists the road, to jump to one.
+- **The Meeting Stone** stands by the quest board in Kingsreach, blue, not WoW's red (Steve: "Red looks nefarious"). The arrows step along the road a dungeon at a time, its name over the tier it leaves, opened on the last you ran (at first, the furthest you've reached); beaten ones are ticked. **All dungeons** lists the road, to jump to one. **Lore** tells of the place and its bosses (below, The Lore Library); the arrows still step along the road there.
   It **glows** when something has opened since you last looked (`stepsOpen`; "Meeting stones should glow when a new dungeon becomes available").
 - **A step opens** at its level, once the one before it has been beaten. A character from before the road keeps what was open to it: by its level every one of the old world's dungeons, and the places as hard as its best rift (`roadReached`). Settings → Gameplay → Dungeons opens them all, for trying them.
 
@@ -3007,6 +3007,10 @@ comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"
 - **Set pieces and tokens** (Steve, 2026-12-24: "Have it so bosses drop a random piece for the set. They will also drop a token. Trade X tokens for a set piece. So always progressing"): the boss of any place with a set always leaves one piece of it, any of your class's, whether you've had it or not ("Even pieces that have been got can drop again, like in wow. Makes it that much sweeter the right piece drops"), and a **token** of that set, straight to your purse (`State.recent.tokens`, the character's own; they take no room). **Five tokens** buy the piece of that set you choose, at the Meeting Stone: Set pieces on the set's page, where the ones you've found are ticked. It goes into your bag, so it needs room there. A token buys only its own set.
 - **Leaving:** the Hearthstone. It waits as you left it, bar and all, and so it does if you close the game; or start another (one at a time). No flying or walking out.
 - **Falling:** you run back from the way in; the bar is kept, the boss is whole again.
+
+## The Lore Library
+Pause menu → **Lore Library** (Steve, 2026-12-24: "I want a Lore Library where it has info about each zone, dungeon, boss. Accessible from the pause menu"): every zone, dungeon and raid by region, in the order you come to them, each with its story and those of its bosses, with their pictures. All of it is open from the start. The Meeting Stone's **Lore** button shows the same for the dungeon picked.
+The words are our own, on WoW's story: `src/ui/lore/places.ts` and `bosses.ts`. Names in them are written `{id}`, a zone's, a boss's or one of `PEOPLE`'s (`index.ts`), so they keep to the game's. A new zone or boss needs its words there (the types ask for them) and a boss his picture: `python3 -I scripts/companion_icons.py bosses <id>` into `public/bosses/`.
 
 ## Achievements
 Character → **Achievements**. Each is worth points (10 unless said; harder ones 25, 50 or 100), and an earned one is announced in the banner. Most are the character's own. Those marked **shared** are earned once for every character, from what all of them have found: companions, rare mounts, rare elites and levelling every class.
