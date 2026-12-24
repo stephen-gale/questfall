@@ -6,11 +6,13 @@ import { stoneAt } from '../../src/engine/sim';
 import { ROAD, stepOf } from '../../src/engine/rifts';
 import { ENEMIES } from '../../src/engine/tuning';
 import { appendFileSync } from 'fs';
-const E = process.env, CL = (E.CL ?? CLASSES.join()).split(',') as ClassId[], T = E.Z ? E.Z.split(',') : ROAD.filter((st, i) => st.set !== null && ROAD[i - 1]?.set !== st.set).map(st => st.id), N = +(E.N ?? 12), out = E.OUT ?? '/tmp/guardian.jsonl';
+const E = process.env, CL = (E.CL ?? CLASSES.join()).split(',') as ClassId[], T = E.Z === 'all' ? ROAD.filter(st => (st.set ?? 0) > 0).map(st => st.id) : E.Z ? E.Z.split(',') : ROAD.filter((st, i) => st.set !== null && ROAD[i - 1]?.set !== st.set).map(st => st.id), N = +(E.N ?? 12), out = E.OUT ?? '/tmp/guardian.jsonl';
+/** LESS=1: in the set before that; ONE=1: one style a round. */
+const less = (how: string) => E.LESS && how.startsWith('set') ? how === 'set0' ? 'blue' : `set${+how.slice(3) - 1}` : how;
 const [part, of] = (E.PART ?? '0/1').split('/').map(Number); let n = 0;
-for (let r = 0; r < N; r++) for (const tier of T) for (const c of CL) for (const style of E.STYLE ? E.STYLE.split(',') : STYLES[c] ?? ['shield']) {
+for (let r = 0; r < N; r++) for (const tier of T) for (const c of CL) for (const style of E.STYLE ? E.STYLE.split(',') : E.ONE ? [(STYLES[c] ?? ['shield'])[r % (STYLES[c]?.length ?? 1)]] : STYLES[c] ?? ['shield']) {
   if (n++ % of !== part) continue;
-  const s = character(c, 60, style, 900 + r * 17, 'town', E.HOW ?? bestFor(stepOf(tier)!)); s.player.pos = { ...stoneAt(s)! };
+  const s = character(c, 60, style, 900 + r * 17, 'town', E.HOW ?? less(bestFor(stepOf(tier)!))); s.player.pos = { ...stoneAt(s)! };
   const P = new Play(s), dealt: Record<string, number> = {}, taken: Record<string, number> = {}; let healed = 0;
   P.do({ rift: { id: tier }, riftAny: true }); P.s.rift!.fill = 100; P.s.camps.forEach(c => { c.status = 'cleared' as typeof c.status; }); P.s.enemies = []; P.do({});
   const id = P.s.boss!, boss = P.s.enemies.find(e => e.id === id)!, max = mods(P.s).maxHp, t0 = P.ticks; let low = 1;

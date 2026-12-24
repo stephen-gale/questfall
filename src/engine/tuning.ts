@@ -1483,13 +1483,14 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
  *  Where you step out: `clear` m off any camp, `town` off the settlement, the best of `tries` places for mobs within
  *  `reach` m of walking. The guardian comes out `near` m off you; the portal home has to be `away` m clear of you before it
  *  takes you. `tap` m: the Meeting Stone's reach. */
-export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, raid: 0.5, boss: 10, side: 0.6, last: 0.75, rares: 3, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.025, 1.018] as const, hit: [1.4, 1.05, 1.01, 1.01] as const, steep: 5, late: 10, far: 40, gone: 1e9, tries: 10, reach: 100, clear: 13, town: 45, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
+export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, raid: 0.5, boss: 10, side: 0.6, last: 0.75, rares: 3, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, tries: 10, reach: 100, clear: 13, town: 45, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
 /** What a dungeon's boss leaves, better the harder it was: from Tier 0.5's on always `drops` blues (another from each of these), each an
- *  epic that stands alone `epic` of the time, `epicStep` likelier a step; and a piece of its set you've yet to find: Tier 0 every time, Tier 0.5
- *  `set` of the time in the first and `setStep` more each after, to `most`, and `most` for the rest (`lesser` from a raid's other bosses).
+ *  epic that stands alone `epic` of the time, `epicStep` likelier a step; and always a piece of its set, any of them, had already or not (`lesser` of the time from a raid's other bosses:
+ *  Steve 2026-12-24: "Even pieces that have been got can drop again, like in wow. Makes it that much sweeter the right piece drops"), and a token of that set (a raid's other bosses
+ *  too): `price` of them are a piece you choose, at the Meeting Stone ("So always progressing").
  *  The levelling dungeons leave a blue the first time, and `again` of the time after. `blue`: how much likelier the other drops are blue,
  *  a step; `coin`: how much more coin the mobs carry, a step (these and the epics by `late` of a step past RIFT.late). */
-export const RIFT_LOOT = { drops: [1, 4, 8], epic: 0.1, epicStep: 0.03, set: 0.25, setStep: 0.05, most: 0.5, lesser: 0.1, again: 0.35, blue: 0.15, coin: 0.15, late: 0.4 };
+export const RIFT_LOOT = { drops: [1, 4, 8], epic: 0.1, epicStep: 0.03, lesser: 0.1, price: 5, again: 0.35, blue: 0.15, coin: 0.15, late: 0.4 };
 
 /** At most this many enemies swing at you at once; the rest circle, waiting their turn. */
 export const ATTACKERS = 7;

@@ -19,7 +19,7 @@ import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, type MarkKind } from './landmarks';
 import { pointsAt, talentBonuses, TALENT_LEVEL, DIFFICULTY, EASY, NORMAL, crushing, glancing, hitTable, mobBase, outgrownXp, MAX_LEVEL, QUESTS, XP, killQuest, type QuestDef, type QuestId, addFx, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, talentFx, validTalents, xpToNext, type Build } from './talents';
 import { SET_PULL, setBonusesOf, type SetBonus } from './sets';
-import { holds, BASE_OF, EPIC, LOOT, isCaster, epicItem, epicsLeft, heldBracket, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
+import { holds, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, SETS, type ItemKind, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { along, detour, route, townWay, wayRound } from './nav';
 import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
 import { BIOME_LABEL } from './names';
@@ -27,6 +27,7 @@ import { FAR } from './maps/continents';
 import { hasQuests, isRaid, lookOf, MAPS, OPPOSITE, WORLD_AT } from './maps';
 import { placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
+import { BOSS_EASE } from './bossEase';
 import { riftBlow, riftEpic, riftHealth, riftLootTier, riftSpot, riftWorth, stepOf, stepOpen } from './rifts';
 import { CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, zoneTiers, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type WildKind, type ZoneKind, type CampDef, type Zone } from './world';
 
@@ -143,7 +144,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const s: State = { tick: 0, seed, worldSeed, townSeed: runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(worldSeed, z),
     level, xp: build.xp, xpRun: 0, difficulty, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: addFx(talentFx(talents, cls), gear), kit, style, cls, ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), ...(build.mount ? { mount: build.mount } : {}), ...(build.skills ? { skills: [...build.skills] } : {}), ...(build.pets ? { pets: [...build.pets] } : {}), ...(build.mounts ? { mounts: [...build.mounts] } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], looks: [...(build.looks ?? [])], have: { ...build.have },
-    kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { ...(build.recent?.honour ? { honour: build.recent.honour } : {}), zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), rifts: (build.recent?.rifts ?? []).filter(id => stepOf(id)), ...(build.recent?.road !== undefined ? { road: build.recent.road } : {}), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as ZoneKind[]).filter(k => (ZONES as string[]).includes(k)), places: Object.fromEntries(Object.entries(build.recent?.places ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])), ...(build.recent?.home === 'town' || (ZONES as string[]).includes(build.recent?.home ?? '') ? { home: build.recent!.home } : {}) }, // (home: where the Hearthstone's set, kept with the character) // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
+    kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { ...(build.recent?.honour ? { honour: build.recent.honour } : {}), zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), rifts: (build.recent?.rifts ?? []).filter(id => stepOf(id)), ...(build.recent?.tokens ? { tokens: { ...build.recent.tokens } } : {}), ...(build.recent?.road !== undefined ? { road: build.recent.road } : {}), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as ZoneKind[]).filter(k => (ZONES as string[]).includes(k)), places: Object.fromEntries(Object.entries(build.recent?.places ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])), ...(build.recent?.home === 'town' || (ZONES as string[]).includes(build.recent?.home ?? '') ? { home: build.recent!.home } : {}) }, // (home: where the Hearthstone's set, kept with the character) // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
     place: z.kind === 'town' ? 'town' : null, ...(build.bounty ? { bounty: true } : {}) };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
   updatePet(s, []); // (her pet at her side from the start)
@@ -1003,7 +1004,7 @@ export function stoneAt(s: State): Vec | null {
 const hardIn = (s: State) => s.rift?.on ? stepOf(s.rift.id)?.hard ?? 1 : 1;
 const riftHp = (s: State) => riftHealth(hardIn(s)), riftHit = (s: State) => riftBlow(hardIn(s));
 /** A raid's bosses in a rift: made to be beaten alone, its last (`last`) nearer a dungeon's boss at the same number, those on the way less still. */
-const raidEase = (s: State, last: boolean) => s.rift?.on && isRaid(s.rift.zone) ? last ? RIFT.last : RIFT.side : 1;
+const raidEase = (s: State, last: boolean) => !s.rift?.on ? 1 : last ? (isRaid(s.rift.zone) ? RIFT.last : 1) * (BOSS_EASE[s.rift.id] ?? 1) : isRaid(s.rift.zone) ? RIFT.side : 1;
 /** A new one, in a place of its own: somewhere else in it each time. */
 function openRift(s: State, id: string, k: WildKind) {
   const sp = riftSpot(zone(zoneSeed(s.townSeed, k)), Math.floor(rnd(s) * 1e9));
@@ -1057,24 +1058,30 @@ function updateRift(s: State, ev: GameEvent[]) {
     spawnBoss(s, ev, { boss: g, escort: GUARDIANS[g].escort }, at);
   }
 }
-/** A piece of the place's set you've yet to find, `chance` of the time, into a boss's body: whether there was one. */
-function setPiece(s: State, body: Enemy, set: SetTier, chance: number, ev: GameEvent[]) {
-  const about = [...s.loot, ...(s.lying?.loot ?? [])].map(l => l.item);
-  const left = epicsLeft(s.cls ?? 'knight', s.have, about.filter(i => setTier(i) === set).map(i => i.kind), set, s.looks);
-  if (!left.length || rnd(s) >= chance) return false;
-  const fresh = left.filter(k => !s.looks?.includes(pieceKey(k, set))), from = fresh.length ? fresh : left; // (never found, before one found and since sold)
-  intoBody(s, body, epicItem(s.cls ?? 'knight', from[Math.floor(rnd(s) * from.length)], s.nextId++, set), ev);
-  return true;
+/** A piece of a set into a boss's body: any of them, had already or not. */
+function setPiece(s: State, body: Enemy, set: SetTier, ev: GameEvent[]) {
+  const cls = s.cls ?? 'knight', all = Object.keys(SETS[set][cls].pieces) as ItemKind[];
+  intoBody(s, body, epicItem(cls, all[Math.floor(rnd(s) * all.length)], s.nextId++, set), ev);
 }
-/** The step of the road you're on, if its boss leaves a set's pieces (Tier 0's only from EPIC.from). */
-const leaves = (s: State) => { const st = stepOf(s.rift?.id); return st && st.set !== null && s.level >= EPIC.from ? { set: st.set, chance: st.chance } : null; };
+/** And his token of it, straight to you. */
+function giveToken(s: State, body: Enemy, set: SetTier, ev: GameEvent[]) {
+  const t = s.recent.tokens ??= {}, n = t[set] = (t[set] ?? 0) + 1;
+  ev.push({ type: 'token', set, n, pos: { ...body.pos } });
+}
+/** Tokens for a piece you choose, at the Meeting Stone. */
+function trade(s: State, { set, kind }: NonNullable<Input['trade']>, ev: GameEvent[]) {
+  const at = stoneAt(s), t = s.recent.tokens ?? {}, cls = s.cls ?? 'knight';
+  if (!at || len(sub(at, s.player.pos)) > RIFT.tap + 1 || (t[set] ?? 0) < RIFT_LOOT.price || bagRoom <= 0 || !SETS[set]?.[cls].pieces[kind]) return;
+  t[set] -= RIFT_LOOT.price; bagRoom--;
+  ev.push({ type: 'traded', set }); take(s, epicItem(cls, kind, s.nextId++, set), ev);
+}
+/** The set whose pieces the step of the road you're on leaves, if any (Tier 0's only from EPIC.from). */
+const leaves = (s: State): SetTier | null => s.level >= EPIC.from ? stepOf(s.rift?.id)?.set ?? null : null;
 /** Its guardian down: what he leaves (RIFT_LOOT), and the portal home. */
 function endRift(s: State, body: Enemy, ev: GameEvent[]) {
-  const r = s.rift!, L = RIFT_LOOT, hard = hardIn(s), sets = leaves(s);
-  if (sets && sets.set > 0) {
-    for (const from of L.drops) if (hard >= from) intoBody(s, body, rollDrop(s, 1, false, rnd(s) < riftEpic(hard) ? 0 : 0.999), ev);
-    setPiece(s, body, sets.set, sets.chance, ev);
-  } else if (!sets || !setPiece(s, body, sets.set, sets.chance, ev)) intoBody(s, body, rollDrop(s, s.recent.rifts?.includes(r.id) ? L.again : 1), ev); // (a blue the first time)
+  const r = s.rift!, L = RIFT_LOOT, hard = hardIn(s), set = leaves(s);
+  if (set) for (const from of L.drops) if (hard >= from) intoBody(s, body, rollDrop(s, 1, false, rnd(s) < riftEpic(hard) ? 0 : 0.999), ev);
+  if (set !== null) { setPiece(s, body, set, ev); giveToken(s, body, set, ev); } else intoBody(s, body, rollDrop(s, s.recent.rifts?.includes(r.id) ? L.again : 1), ev); // (a blue the first time)
   r.home = spotBy(s, 1.2);
   const been = s.recent.rifts ??= [];
   if (!been.includes(r.id)) been.push(r.id);
@@ -1362,6 +1369,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (input.abandon !== undefined && input.abandon !== null) abandon(s, input.abandon, ev);
   if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev, input.pick ?? 0, input.bagFull);
   if (input.fly) fly(s, input.fly, ev);
+  if (input.trade) trade(s, input.trade, ev);
   if (input.rift && s.phase === 'fight') { enterRift(s, input.rift, !!input.riftAny, ev); if (s.rift?.on && hereKind(prev) === 'town') return { state: s, events: ev }; }
   if (input.setHome) setHome(s, ev);
   // (Last Stand: with none active, the top unfinished one of the quest log, lowest zone first as it lists them (Steve 2026-12-20).)
@@ -2518,8 +2526,8 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
       if (s.rift?.on) endRift(s, e, ev);
     } else if (isBoss(e.type) && e.camp > 0) { // (a raid's, in his room)
       bossFell(s, e, ev);
-      const sets = s.rift?.on ? leaves(s) : null;
-      if (sets) setPiece(s, e, sets.set, RIFT_LOOT.lesser, ev);
+      const set = s.rift?.on ? leaves(s) : null;
+      if (set !== null) { if (rnd(s) < RIFT_LOOT.lesser) setPiece(s, e, set, ev); giveToken(s, e, set, ev); }
     }
     return;
   }

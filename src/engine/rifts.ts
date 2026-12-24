@@ -32,19 +32,18 @@ export const ORDER: readonly (readonly string[])[] = [
   ['trialcrusader'],
   ['icecrowncitadel', 'rubysanctum'],
 ];
-/** One step of the road. `id`: its place's, with a + the second time it comes; `set`: whose pieces its boss leaves, `chance` of
- *  the time; `level`: open from; `hard`: how hard, on the scale of riftHealth and riftBlow (1: as its mobs are outside). */
-export interface Step { id: string; zone: WildKind; set: SetTier | null; chance: number; level: number; hard: number }
+/** One step of the road. `id`: its place's, with a + the second time it comes; `set`: whose pieces its boss leaves;
+ *  `level`: open from; `hard`: how hard, on the scale of riftHealth and riftBlow (1: as its mobs are outside). */
+export interface Step { id: string; zone: WildKind; set: SetTier | null; level: number; hard: number }
 /** How hard a set's places are, the `i`th of `n`: Tier 0's as outside; Tier 0.5's from RIFT.half to RIFT.half + RIFT.halfTo; then ten more a
  *  set, its first made to be had in the whole of the set before (Steve: "harder in difficult to require gear from the previous
  *  dungeon to comfortably finish it"), the rest up to RIFT.within on, for what you've had of its own by then. */
 const hardness = (set: number, i: number, n: number) => set === 0 ? 1 : set === 1 ? RIFT.half + RIFT.halfTo * i / Math.max(1, n - 1) : (set - 1) * 10 + RIFT.within * i / n;
 const inOrder = new Set(ORDER.flat());
 export const ROAD: readonly Step[] = [
-  ...ZONES.filter(k => isRift(k) && !inOrder.has(k)).sort((a, b) => ZONE_LEVEL[a] - ZONE_LEVEL[b]).map((zone): Step => ({ id: zone, zone, set: null, chance: 0, level: ZONE_LEVEL[zone], hard: 1 })),
+  ...ZONES.filter(k => isRift(k) && !inOrder.has(k)).sort((a, b) => ZONE_LEVEL[a] - ZONE_LEVEL[b]).map((zone): Step => ({ id: zone, zone, set: null, level: ZONE_LEVEL[zone], hard: 1 })),
   ...ORDER.flatMap((places, set) => places.map((k, i): Step => ({
     id: ORDER.slice(0, set).some(ps => ps.includes(k)) ? `${k}+` : k, zone: k as WildKind, set: set as SetTier,
-    chance: set === 0 ? 1 : set === 1 ? Math.min(RIFT_LOOT.most, RIFT_LOOT.set + RIFT_LOOT.setStep * i) : RIFT_LOOT.most,
     level: set === 0 ? ZONE_LEVEL[k as WildKind] : RIFT.level, hard: hardness(set, i, places.length),
   }))).filter(st => (ZONES as string[]).includes(st.zone)),
 ];

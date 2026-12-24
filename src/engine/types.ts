@@ -5,7 +5,7 @@ import type { ZoneKind } from './world';
 import type { QuestId } from './talents';
 import type { MarkKind } from './landmarks';
 import type { AbilityId, RageAbility } from './tuning';
-import type { ClassId, Item, ItemKind, Kit, Style } from './loot';
+import type { ClassId, Item, ItemKind, Kit, Style, SetTier } from './loot';
 import type { Effects, Talents } from './talents';
 import type { SkillId } from './skills';
 import type { Rival } from './rivals';
@@ -126,7 +126,7 @@ export type Phase = 'fight' | 'dead' | 'ghost'; // (a run goes on, quest after q
 export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string }; down?: Record<number, number>; swarm?: true } // swarm: a new character's first pack, big and easy (OPENING); rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies); down: its killed enemies by slot, and seconds till each comes back (CAMP.respawn, wherever you are)
 
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
-export interface Recent { honour?: number; /* Honourable Kills (rivals.ts), kept for good */ zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; rifts?: string[]; /* the steps of the road you've beaten (Step.id) */ road?: string; /* the furthest one open to a character from before the road ('' none) */ done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldenshire, Elwin Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
+export interface Recent { honour?: number; /* Honourable Kills (rivals.ts), kept for good */ zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; rifts?: string[]; /* the steps of the road you've beaten (Step.id) */ tokens?: Record<string, number>; /* bosses' tokens not yet traded, by set (SetTier) */ road?: string; /* the furthest one open to a character from before the road ('' none) */ done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldenshire, Elwin Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
 
 /** Your dungeon or raid (rifts.ts), kept till its boss is down or you start another: which step of the road, how full its bar
  *  (RIFT.need) and where you stepped out. `on`: you're in it (else it waits as you left it while you're in the city). */
@@ -207,6 +207,7 @@ export interface Input {
   board?: ZoneKind | null; // Last Stand: the three bounties handed in at the board in the city
   visit?: 'trainer' | 'market' | null; // Last Stand: you opened your trainer's building or the market (an errand there done)
   rift?: 'in' | { id: string } | null; // into a dungeon by the Meeting Stone: on with yours, or the one picked (Step.id)
+  trade?: { set: SetTier; kind: ItemKind } | null; // RIFT_LOOT.price tokens of a set for the piece picked, at the Meeting Stone
   riftAny?: boolean; // (Settings: every dungeon open, for trying them)
   hearth?: boolean; // the Hearthstone used this tick: back to the inn it's set to, after its cast
   setHome?: boolean; // a tavern's innkeeper asked (standing by the tavern): the Hearthstone set to this town's inn
@@ -300,6 +301,8 @@ export type GameEvent =
   | { type: 'riftIn'; id: string; zone: ZoneKind } // stepped into it (before its 'flew')
   | { type: 'riftFull'; pos: Vec } // the bar full: the guardian comes, here
   | { type: 'riftClear'; pos: Vec; id: string; zone: ZoneKind; clean?: true } // its boss down, the dungeon over: a portal home opens here (clean: you never fell in it)
+  | { type: 'token'; set: SetTier; n: number; pos: Vec } // a boss's token of his set, straight to you (n: how many you have)
+  | { type: 'traded'; set: SetTier } // tokens given for a piece (its 'pickup' with it)
   | { type: 'riftHome' } // stepped into that (before its 'flew')
   | { type: 'bossRises'; id: number; pos: Vec }
   | { type: 'move'; id: number; move: number; at: 'start' | 'land'; pos: Vec } // a guardian's signature move begins, or lands (a heal, a call and an enrage only land)

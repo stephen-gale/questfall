@@ -24,7 +24,7 @@ import { WARDEN, contactOf, giverOf, questStory, type Person } from './engine/st
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { GUARDIANS } from './engine/guardians';
-import { RIVAL, RIFT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, SWIFT_LEVEL, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT, SWIFT_LEVEL, ZONE_LEVEL, ABILITIES, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, GCD, HEARTH, USE, HINT, QUEST, isBoss, MOUNT_LEVEL, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
@@ -885,7 +885,7 @@ async function start() {
   const goalLine = (q: QuestDef, have: number, g?: Giver) => q.id === 'trainer' || q.id === 'talents' ? `Tap the ${CLASS_UI[profile.cls].trainer.name} in ${CITY_NAME}` : q.id === 'market' ? `Tap the market in ${CITY_NAME}` : q.kind === 'deliver' ? `Deliver to ${g?.dest ? contactOf(g.where, g.dest).name : 'them'}` : q.kind === 'boss' ? `${q.item} slain: <i class="n">${have}</i>/1` : `${q.items}: <i class="n">${Math.min(have, q.need)}</i>/${q.need}`;
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
   let riftHop: string | null = null; // (just stepped through a portal: what to call where it leads, till it's shown)
-  let pendingRift: Input['rift'] = null;
+  let pendingRift: Input['rift'] = null, pendingTrade: Input['trade'] = null;
   let pendingTrack: number | null | undefined, pendingTalk: number | null = null, pendingAbandon: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingTame: PetFamily | null = null, pendingRelease = false, pendingRevive = false, pendingLoot = false, pendingHome = false, pendingBoard: ZoneKind | null = null, pendingVisit: 'trainer' | 'market' | null = null;
   const whereLine = (k: ZoneKind) => k === 'town' ? CITY_NAME : BIOME_LABEL[k];
   /** Who gave you a quest you have on (in the log: the one you took it from, though an errand's out with someone else now). */
@@ -1207,7 +1207,8 @@ async function start() {
     state.bounty = true; // (Last Stand: bounties, whatever the save)
     fixCounts(state); tidyBounties(state); // (an old save's Questfall quests gone: three bounties, one a zone)
     fitCamps(state); // (camps from an older layout started afresh)
-    roadReady(); state.recent.road ??= profile.recent!.road; state.looks = [...(profile.looks ?? [])]; state.talents = { ...profile.talents }; state.rageAbility = profile.rageAbility ?? state.rageAbility;
+    roadReady(); { const { road, rifts, tokens } = profile.recent!; Object.assign(state.recent, { road, rifts: [...(rifts ?? [])], tokens: { ...tokens } }); } // (the character's own, whatever the save)
+    state.looks = [...(profile.looks ?? [])]; state.talents = { ...profile.talents }; state.rageAbility = profile.rageAbility ?? state.rageAbility;
     state.cls = profile.cls; state.trained = [...(profile.trained ?? [])]; state.ranks = { ...profile.ranks }; state.rides = mounted(profile); state.mount = profile.mount; state.pets = [...(profile.pets ?? [])]; state.mounts = [...(profile.mounts ?? [])]; state.player.shotT ??= 0; state.difficulty = profile.difficulty ?? state.difficulty; // (changed in Settings on the home screen, after Change character)
     state.skills = [...(profile.skills ?? [])]; state.kit = kitOf(profile.worn, profile.cls, profile.level, state.skills); if (!stylesOf(state.kit, state.level, state.skills).includes(state.style)) state.style = 'shield';
     state.gear = gearFxOf(state.kit, state.style); state.fx = addFx(talentFx(state.talents, profile.cls), state.gear);
@@ -1738,12 +1739,16 @@ async function start() {
     questCard.querySelector('.take')?.addEventListener('click', () => { pendingBoard = 'town'; closeQuest(); });
     sfx.talk();
   };
-  const pct = (n: number) => `${Math.round(n * 100)}%`, more = (n: number) => Math.round((n - 1) * 20) * 5;
+  const more = (n: number) => Math.round((n - 1) * 20) * 5;
+  /** Whether a piece of a set of yours has been found (a weapon: whether you hold it, or better). */
+  const gotPiece = (k: ItemKind, set: SetTier) => ARMOUR_KINDS.includes(k) ? !!state.looks?.includes(pieceKey(k, set)) : (state.have[k] ?? -1) >= EPIC.bracket[set];
   /** A class set of yours: its name, and how many of its pieces you've found. */
   const setGot = (set: SetTier) => {
     const def = SETS[set][profile.cls], all = Object.keys(def.pieces) as ItemKind[];
-    return { name: esc(def.name), n: `${all.filter(k => ARMOUR_KINDS.includes(k) ? state.looks?.includes(pieceKey(k, set)) : (state.have[k] ?? -1) >= EPIC.bracket[set]).length} / ${all.length}` };
+    return { name: esc(def.name), n: `${all.filter(k => gotPiece(k, set)).length} / ${all.length}` };
   };
+  /** A boss's token: a gold coin with the stone's curl on it. */
+  const TOKEN = '<svg class="token" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#8a5a14"/><circle cx="12" cy="12" r="9" fill="#f0c860"/><circle cx="12" cy="12" r="7" fill="#c98f2c"/><path d="M8.2 9.6a4.6 4.6 0 1 0 7.4 0c-.2 2.6-1.7 3.9-3.5 3.9s-2.6-1.2-2.3-2.7" fill="none" stroke="#fff0b8" stroke-width="1.7" stroke-linecap="round"/></svg>';
   /** Whether something's opened at the Meeting Stone since you last looked. */
   const stoneFresh = () => stepsOpen(state.level, state.recent) > (profile.stoneOpen ?? 0);
   /** The Meeting Stone's card (Steve 2026-12-24: "a Meeting Stone in the city to open the dungeon selection screen"): the road of
@@ -1752,23 +1757,39 @@ async function start() {
     if (stoneFresh()) { profile.stoneOpen = stepsOpen(state.level, state.recent); saveProfile(profile); }
     const r = state.rift, done = state.recent.rifts ?? [], open = (st: Step) => riftsAny() || stepOpen(state.level, state.recent, st.id);
     const pages = [...new Set(ROAD.map(st => st.set))], here = [...ROAD].reverse().find(st => stepOpen(state.level, state.recent, st.id)) ?? ROAD[0];
-    let page = pages.indexOf((r && !r.home ? stepOf(r.id) : undefined)?.set ?? here.set);
+    let choosing = false, page = pages.indexOf((r && !r.home ? stepOf(r.id) : undefined)?.set ?? here.set);
     const row = (st: Step) => {
       const ok = open(st), before = ROAD[ROAD.indexOf(st) - 1], next = !ok && open(before); // (what to beat said once, on the next)
-      const sub = !ok ? state.level < st.level ? `Level ${st.level}` : next ? `Defeat ${esc(BIOME_LABEL[before.zone])} first` : '' : st.set === null ? `Level ${st.level}` : `Set piece ${pct(st.chance)}${st.hard > 1 ? ` · enemies +${more(riftHealth(st.hard))}%` : ''}`;
+      const sub = !ok ? state.level < st.level ? `Level ${st.level}` : next ? `Defeat ${esc(BIOME_LABEL[before.zone])} first` : '' : st.set === null ? `Level ${st.level}` : st.hard > 1 ? `Enemies +${more(riftHealth(st.hard))}%` : '';
       return `<button class="zone${ok ? '' : ' low'}" data-dungeon="${st.id}"${ok ? '' : ' disabled'}>${zoneIcon(st.zone)}<span class="zt"><b>${esc(BIOME_LABEL[st.zone])}</b><span>${sub}</span></span>${done.includes(st.id) ? '<i class="tick" aria-label="Completed">✓</i>' : ''}</button>`;
     };
     paused = true;
     questCard.innerHTML = `<div class="card quest rift stone"><button class="x" aria-label="Close">×</button><h2>Meeting Stone</h2>`
       + (r ? `<p class="deep"><b>${esc(BIOME_LABEL[r.zone])}</b><span>${r.id.endsWith('+') ? `Tier ${TIER_NAMES[stepOf(r.id)!.set!]} · ` : ''}${Math.floor(r.fill / RIFT.need * 100)}%</span></p><button class="ok in">Continue</button>` : '')
-      + '<div class="tens"><button data-page="-1" aria-label="Earlier">‹</button><b></b><button data-page="1" aria-label="Later">›</button></div><h3 class="setline"></h3><div class="list"><div class="zones"></div></div></div>';
+      + '<div class="tens"><button data-page="-1" aria-label="Earlier">‹</button><b></b><button data-page="1" aria-label="Later">›</button></div><h3 class="setline"></h3><div class="tokens"><span></span><button class="alt"></button></div><div class="list"></div></div>';
     const q = <T extends HTMLElement>(sel: string) => questCard.querySelector<T>(sel)!;
     const show = () => {
       const set = pages[page], steps = ROAD.filter(st => st.set === set), got = set === null ? null : setGot(set);
       q('.tens b').textContent = set === null ? `Levels ${steps[0].level} to ${steps[steps.length - 1].level}` : `Tier ${TIER_NAMES[set]}`;
       questCard.querySelectorAll<HTMLButtonElement>('[data-page]').forEach(b => { b.disabled = !(page + +b.dataset.page! in pages); });
       q('.setline').hidden = !got; q('.setline').innerHTML = got ? `${got.name}<span>${got.n}</span>` : '';
-      q('.zones').innerHTML = steps.map(row).join(''); q('.list').scrollTop = 0;
+      // His tokens of the set, and what they buy (Steve 2026-12-24: "Trade X tokens for a set piece. So always progressing").
+      const has = state.recent.tokens?.[set ?? -1] ?? 0, price = RIFT_LOOT.price, list = q('.list');
+      q('.tokens').hidden = set === null; list.scrollTop = 0;
+      if (set !== null) { q('.tokens span').innerHTML = `${TOKEN}Tokens <b>${has} / ${price}</b>`; q('.tokens button').textContent = choosing ? 'Dungeons' : 'Set pieces'; }
+      if (choosing && set !== null) {
+        const kinds = Object.keys(SETS[set][profile.cls].pieces) as ItemKind[], full = profile.bag.length >= bagSize(profile);
+        list.innerHTML = `<div class="rewards">${kinds.map(k => { const it = epicItem(profile.cls, k, 0, set); return `<button class="rw" data-piece="${k}" aria-label="${esc(it.name)}">${itemIcon(it, 38)}${gotPiece(k, set) ? '<i class="up">✓</i>' : ''}</button>`; }).join('')}</div><div class="rwinfo"></div><div class="foot"><button class="ok trade" disabled>${full ? 'Bag full' : `Trade ${price} tokens`}</button></div>`;
+        let kind: ItemKind | null = null;
+        for (const b of list.querySelectorAll<HTMLElement>('[data-piece]')) b.addEventListener('click', () => {
+          kind = b.dataset.piece as ItemKind; const it = epicItem(profile.cls, kind, 0, set); sfx.pick();
+          list.querySelectorAll('.rw').forEach(o => o.classList.toggle('sel', o === b)); list.querySelector('.rwinfo')!.innerHTML = itemCard(it) + versus(it);
+          list.querySelector<HTMLButtonElement>('.trade')!.disabled = full || has < price;
+        });
+        list.querySelector('.trade')!.addEventListener('click', () => { if (kind) { pendingTrade = { set, kind }; closeQuest(); } });
+        return;
+      }
+      list.innerHTML = `<div class="zones">${steps.map(row).join('')}</div>`;
       const rows = [...questCard.querySelectorAll<HTMLButtonElement>('[data-dungeon]:not(:disabled)')];
       for (const b of rows) b.addEventListener('click', () => { pendingRift = { id: b.dataset.dungeon! }; closeQuest(); });
       // (The furthest open in view.)
@@ -1778,6 +1799,7 @@ async function start() {
     questCard.hidden = false; cardAt = performance.now();
     q('.x').addEventListener('click', closeQuest);
     questCard.querySelector('.in')?.addEventListener('click', () => { pendingRift = 'in'; closeQuest(); });
+    q('.tokens button').addEventListener('click', () => { choosing = !choosing; show(); });
     questCard.querySelectorAll<HTMLElement>('[data-page]').forEach(b => b.addEventListener('click', () => { page += +b.dataset.page!; show(); }));
     sfx.talk();
   };
@@ -2550,6 +2572,7 @@ async function start() {
           if (pendingHearth) { inp.hearth = true; pendingHearth = false; }
           if (pendingHome) { inp.setHome = true; pendingHome = false; }
           if (pendingRift) { inp.rift = pendingRift; inp.riftAny = riftsAny(); pendingRift = null; }
+          if (pendingTrade) { inp.trade = pendingTrade; pendingTrade = null; }
           if (pendingBoard) { inp.board = pendingBoard; pendingBoard = null; }
           if (pendingVisit) { inp.visit = pendingVisit; pendingVisit = null; }
           if (pendingFly) { inp.fly = pendingFly; pendingFly = null; }
@@ -2574,6 +2597,7 @@ async function start() {
             if (e.type === 'die') died();
             if (e.type === 'furyReady' && tipsOn() && !profile.hints?.includes('fury')) showHint('fury', `Auto attacks fill the ring on the big button. When it’s full, the next ${FURY.blows} do ${1 + FURY.bonus}× damage.`);
             if (e.type === 'interrupted') broken.set(e.id, state.tick);
+            if (e.type === 'token' || e.type === 'traded') { profile.recent = structuredClone(state.recent); saveProfile(profile); if (e.type === 'token') feed(`<span class="epic">Tier ${TIER_NAMES[e.set]} token</span> ${e.n}`); setTimeout(keepRun, 0); }
             if (e.type === 'coin') { profile.gold = (profile.gold ?? 0) + e.amount; saveProfile(profile); feed(money(e.amount)); }
             if (e.type === 'pickup') feed(`<span class="${e.item.rarity ?? 'green'}">[${esc(e.item.name)}]</span>`);
             if (e.type === 'ability') { pressedUntil[e.id] = performance.now() + PRESS_SHOW_MS; abilityBtn[e.id]?.classList.remove('fresh', 'rankup'); } // (used before its glow has faded: it goes at once)

@@ -2242,6 +2242,7 @@ export class View {
           this.fx.text(at(p.pos.x, p.pos.z, 1.2), [g && `${g}g`, sv && `${sv}s`, k && `${k}c`].filter(Boolean).join(' '), 'coin');
           break;
         }
+        case 'token': sfx.coin(); this.fx.text(at(p.pos.x, p.pos.z, 2.1), '+1 token', 'loot epic'); break;
         case 'questAccept': sfx.questAccept(); buzz(12); break;
         case 'questReady': sfx.questReady(); buzz([15, 30, 15]); break;
         case 'questNode': {

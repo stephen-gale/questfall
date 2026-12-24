@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newGame as fresh, carryOver, flights, stockBoard, zoneQuests, hereKind, packSize, questWay, stoneAt, step } from './sim';
 import { ORDER, ROAD, riftBlow, riftHealth, riftSpot, riftWorth, roadReached, stepOf, stepOpen, stepsOpen } from './rifts';
 import { idle, newGame, run } from './testkit';
-import { ENEMIES, RIFT, TICK } from './tuning';
+import { ENEMIES, RIFT, RIFT_LOOT, TICK } from './tuning';
 import { ARMOUR_KINDS, EPIC, EPIC_SETS, pieceKey, setTier, SETS, rollItem, type Item } from './loot';
 import { guardianIn } from './guardians';
 import { rareNamed, rareType } from './rares';
@@ -56,7 +56,7 @@ describe('the dungeons and raids', () => {
     const early = ROAD.filter(st => st.set === null); expect(early).toHaveLength(17); expect(ROAD.slice(0, 17)).toEqual(early); // (a new raid not in ORDER would come out here)
     for (let i = 1; i < ROAD.length; i++) { expect(ROAD[i].level, ROAD[i].id).toBeGreaterThanOrEqual(ROAD[i - 1].level); expect(ROAD[i].hard, ROAD[i].id).toBeGreaterThanOrEqual(ROAD[i - 1].hard); expect(ROAD[i].set ?? -1).toBeGreaterThanOrEqual(ROAD[i - 1].set ?? -1); }
     // (The late nine twice over, each to be picked for itself: Steve, "Tier 0 and tier 0.5 need to be selections".)
-    for (const k of ORDER[0]) { expect(stepOf(k)).toMatchObject({ zone: k, set: 0, chance: 1, hard: 1 }); expect(stepOf(`${k}+`)).toMatchObject({ zone: k, set: 1, level: 60 }); expect(stepOf(`${k}+`)!.hard).toBeGreaterThan(1); }
+    for (const k of ORDER[0]) { expect(stepOf(k)).toMatchObject({ zone: k, set: 0, hard: 1 }); expect(stepOf(`${k}+`)).toMatchObject({ zone: k, set: 1, level: 60 }); expect(stepOf(`${k}+`)!.hard).toBeGreaterThan(1); }
     expect(['moltencore', 'onyxiaslair', 'zulgurub', 'naxxramas', 'ramparts', 'sunwell', 'naxxramas+'].map(id => stepOf(id)!.set)).toEqual([2, 3, 4, 5, 6, 8, 9]);
   });
 
@@ -189,16 +189,24 @@ describe('the dungeons and raids', () => {
     expect(boss('naxxramas+') / boss('naxxramas')).toBeCloseTo(riftHealth(stepOf('naxxramas+')!.hard) / riftHealth(40), 1); expect(riftBlow(10)).toBeGreaterThan(3);
   });
 
-  it('leaves its own set\'s pieces: Tier 0 from the late dungeons, and at 60 Tier 0.5 from the same ones picked harder, Tier 1 from Molten Core, Tier 2 from Onyxia; never one you\'ve found', () => {
-    const got = (go: () => State, n: number, mind?: (s: State) => void) => sets(go, n, mind).filter(i => setTier(i) !== undefined), high = (go: () => State, n: number, mind?: (s: State) => void) => got(go, n, mind).filter(i => setTier(i)); // (a blue may be a Tier 0 piece still missing anywhere from 50)
-    const zero = [...got(() => dungeon(atStone(58), 'crypt').state, 3), ...got(() => dungeon(atStone(), 'crypt').state, 3)], half = high(() => dungeon(atStone(), 'stratholmedead+').state, 16), one = high(() => enter(atStone()).state, 16), two = high(() => enter(atStone(), 'onyxiaslair').state, 16);
-    expect(zero).toHaveLength(6); for (const [xs, t] of [[zero, 0], [half, 1], [one, 2], [two, 3]] as const) { expect(xs.length, `${t}`).toBeGreaterThan(2); expect(xs.every(i => setTier(i) === t), `${t}`).toBe(true); }
-    expect(high(() => dungeon(atStone(), 'ragefire').state, 10)).toEqual([]);
-    // (All of it found and held: none. Better held but its armour never found: still those, Steve's reason to go back.)
-    const best = Object.fromEntries(Object.keys(EPIC_SETS.knight.pieces).map(k => [k, EPIC.bracket[12]])), looks = Object.keys(SETS[2].knight.pieces).map(k => pieceKey(k, 2));
-    expect(high(() => enter(atStone()).state, 10, s => { s.have = { ...best }; s.looks = [...looks]; })).toEqual([]);
-    const old = high(() => enter(atStone()).state, 16, s => { s.have = { ...best }; s.looks = []; }); expect(old.length).toBeGreaterThan(1); expect(old.every(i => ARMOUR_KINDS.includes(i.kind))).toBe(true);
+  it('always leaves a piece of its own set, any of them, had already or not, and a token of it (Steve 2026-12-24)', () => {
+    const of = (go: () => State, n: number, set: number, mind?: (s: State) => void) => sets(go, n, mind).filter(i => setTier(i) === set);
+    const best = Object.fromEntries(Object.keys(EPIC_SETS.knight.pieces).map(k => [k, EPIC.bracket[12]])), looks = ORDER.flatMap((_, t) => Object.keys(SETS[t].knight.pieces).map(k => pieceKey(k, t as never)));
+    for (const [level, id, set] of [[58, 'crypt', 0], [60, 'crypt', 0], [60, 'stratholmedead+', 1], [60, 'moltencore', 2], [60, 'onyxiaslair', 3]] as const) {
+      const got = of(() => dungeon(atStone(level), id).state, 6, set, s => { s.have = { ...best }; s.looks = [...looks]; });
+      expect(got.length, id).toBe(6); expect(new Set(got.map(i => i.kind)).size, id).toBeGreaterThan(1);
+    }
+    expect(sets(() => dungeon(atStone(), 'ragefire').state, 5).filter(i => setTier(i))).toEqual([]);
+    const done = clearRift(enter(atStone(), 'crypt+').state); expect(done.ev.filter(e => e.type === 'token')).toMatchObject([{ set: 1, n: 1 }]); expect(done.s.recent.tokens).toEqual({ 1: 1 });
+    expect(clearRift(dungeon(atStone(), 'ragefire').state).s.recent.tokens).toBeUndefined();
   }, 60000);
+
+  it('trades tokens for the piece you choose, at the Meeting Stone', () => {
+    const go = (n: number, more = {}, off = 0) => { const s = atStone(); s.recent.tokens = { 2: n }; s.player.pos.x += off; return step(s, { ...idle, trade: { set: 2, kind: 'head' }, bagRoom: 3, ...more }); };
+    const r = go(RIFT_LOOT.price + 1); expect(r.state.recent.tokens).toEqual({ 2: 1 });
+    const it = r.events.find(e => e.type === 'pickup') as { item: Item }; expect([setTier(it.item), it.item.kind]).toEqual([2, 'head']);
+    for (const no of [go(RIFT_LOOT.price - 1), go(9, { bagRoom: 0 }), go(9, {}, 40), go(9, { trade: { set: 2, kind: 'junk' } })]) expect(no.events.some(e => e.type === 'pickup')).toBe(false);
+  });
 
   it('any blue from level 50 is a Tier 0 piece you lack, then one never found though you wear better (Steve 2026-12-24: "ensure players can go back and collect all sets")', () => {
     const best = Object.fromEntries(Object.keys(SETS[0].knight.pieces).map(k => [k, EPIC.bracket[12]])), all = Object.keys(SETS[0].knight.pieces).filter(k => ARMOUR_KINDS.includes(k as never)).map(k => pieceKey(k, 0));
@@ -208,13 +216,13 @@ describe('the dungeons and raids', () => {
     for (let n = 1; n < 20; n++) expect(blue({ ...best, legs: 0 }, [], n).kind).toBe('legs');
   });
 
-  it('a raid\'s other bosses wait in their rooms, fill the bar and may leave a piece; the last comes when it\'s full', () => {
+  it('a raid\'s other bosses wait in their rooms, fill the bar and leave a token, now and then a piece; the last comes when it\'s full', () => {
     let s = enter(atStone()).state; const z = zone(s.worldSeed), rooms = z.camps.filter(c => c.boss), last = guardianIn('moltencore');
     expect(rooms.length).toBeGreaterThan(5);
     const c = rooms.find(c => c.enemies[0] !== last)!; s.player.hp = s.player.maxHp = 1e6; s.player.pos = { x: c.x, z: c.z + 2 }; s = run(s, 2).s;
     const b = s.enemies.find(e => e.camp === c.id && e.type === c.enemies[0])!; expect(b).toBeTruthy();
     s.enemies = [b]; b.state = 'chase'; b.hp = 1; s.player.pos = { x: b.pos.x + 1.6, z: b.pos.z }; s = fell(s, 600, s => s.rift!.fill > 0).s;
-    expect(s.rift!.fill).toBeGreaterThanOrEqual(RIFT.boss); expect(s.rift!.home).toBeUndefined();
+    expect(s.rift!.fill).toBeGreaterThanOrEqual(RIFT.boss); expect(s.rift!.home).toBeUndefined(); expect(s.recent.tokens).toEqual({ 2: 1 });
     const lair = rooms.find(c => c.enemies[0] === last)!; s.enemies = []; s.player.pos = { x: lair.x, z: lair.z }; s = run(s, 3).s; expect(s.enemies.some(e => e.type === last)).toBe(false);
   });
 
