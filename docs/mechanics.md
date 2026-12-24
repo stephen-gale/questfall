@@ -1030,7 +1030,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   before) behind a camp at least 40 m from the flight point, on ground with room for it (shallows allowed only for the
   sunken temple), clear of the lair, the other camps and each other. A camp of the landmark's own people is
   chosen if one has room, any other if not; the camp keeps its mobs. The landmark faces its camp and the flight point;
-  one with `front` in `MARK` (the Abbey) keeps its front to the camera instead, turned at most 20° toward its camp;
+  one with `face` in `MARK` faces the way its WoW one does instead (the Abbey: west-south-west);
   its ground is kept clear of the zone's own scattered scenery; big pieces collide through invisible `_block` circles.
   - **Dragon peaks:** a dragon's skeleton (13 m; drakes, drakonids or whelps), with obsidian spires and basalt round it;
     the Embervein forge (8 m; ironguard and firebinders): hearth, chimney, anvil, trough, bellows, slag.
