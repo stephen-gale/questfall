@@ -1,6 +1,6 @@
 // Mounts (mounts.ts): how fast each goes, what riding and each one cost, and that every one can be had and drawn.
 import { describe, expect, it } from 'vitest';
-import { FOR_SALE, MOUNT_IDS, RARE_MOUNT, mountDef, mountDrop, mountPrice, type MountId } from './mounts';
+import { FOR_SALE, MOUNT_IDS, RARE_MOUNT, classMount, mountDef, ridingPrice, mountDrop, mountPrice, type MountId } from './mounts';
 import { MAPS } from './maps';
 import { ENEMIES } from './tuning';
 import { mods } from './talents';
@@ -33,6 +33,18 @@ describe('mounts', () => {
     p.level = SWIFT_LEVEL;
     expect(buyRiding({ ...p, gold: MONEY.swiftRiding - 1 }, true)).toBe(false);
     expect(buyRiding(p, true)).toBe(true); expect(p.gold).toBe(1e6 - MONEY.riding - MONEY.swiftRiding);
+  });
+  it("a Paladin's and a Warlock's riding brings a mount of their own, for what an ability costs", () => {
+    for (const [cls, first, swift] of [['paladin', 'warhorse', 'charger'], ['warlock', 'felsteed', 'dreadsteed']] as const) {
+      const p = rider(MOUNT_LEVEL, { cls, gold: MONEY.train(MOUNT_LEVEL) });
+      expect(buyRiding(p)).toBe(true); expect([p.gold, p.mounts, p.mount, buildOf(p).rides]).toEqual([0, [first], first, true]);
+      p.gold = MONEY.train(SWIFT_LEVEL); expect(buyRiding(p, true)).toBe(false);
+      p.level = SWIFT_LEVEL; expect(buyRiding(p, true)).toBe(true); expect([p.gold, p.mounts, p.mount]).toEqual([0, [first, swift], swift]);
+      p.gold = 1e6; expect(buyMount(p, 'swiftmistsabre')).toBe(true);
+      // Whoever had paid for the riding before has the mount, and rides what it did.
+      expect(rider(SWIFT_LEVEL, { cls, rides: true, mounts: ['blackram'], mount: 'blackram' })).toMatchObject({ mounts: ['blackram', first], mount: 'blackram' });
+    }
+    expect(classMount('knight')).toBeUndefined(); expect(ridingPrice('knight')).toBe(MONEY.riding); expect(ridingPrice('mage', true)).toBe(MONEY.swiftRiding);
   });
   it('a mount needs its riding and its price, is bought once, and is the one ridden from then on', () => {
     const p = rider(SWIFT_LEVEL, { rides: true });
