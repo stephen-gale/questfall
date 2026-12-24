@@ -6,15 +6,15 @@ import type { ZoneId } from './maps';
 export const RAID_DRESS: Partial<Record<ZoneId, Dress>> = {
   // ---- Blackrock Mountain ----
   moltencore: {
-    code: 'mc', build: 'rock', solid: ['rock_a', 'rock_b', 'rock_a', 'rock_b', 'rock_c'], bits: [['cracks', 0.04], ['fang', 0.03], ['slag', 0.02]],
+    code: 'mc', build: 'rock', solid: ['rock_a', 'rock_b', 'rock_a', 'rock_b', 'rock_c'], bits: [['fang', 0.03], ['cracks', 0.02], ['slag', 0.02]],
     plain: { by: [['fang', 0.16], ['slag', 0.1]] },
     rooms: [
       [["The Giants' Cavern", 'The West Shelf', 'The High Road'], { by: [['slag', 0.24], ['fang', 0.1]] }],
       [["The Annihilators' Slope", "Gharr's Hollow"], { set: [['slag', 4, 4, 1, 2, 'any']], by: [['slag', 0.2], ['fang', 0.1]] }],
-      [["Gehennash's Post", "Lucifronn's Pass", "Sulfuronn's Post", "Executis's Chamber"], { set: [['glyph', 5, 5, 2, 2]], by: [['fang', 0.24]] }],
+      [["Gehennash's Post", "Lucifronn's Pass", "Sulfuronn's Post", "Executis's Chamber"], { by: [['fang', 0.24]] }],
       [["Geddonn's Flats", "Shazrah's Point", "The Imps' Bridge"], { set: [['vent', 5, 5, 2, 1, 'any']], by: [['fang', 0.12], ['ashes', 0.16]] }],
       [["Magmadarr's Cavern", "Golemmag's Hall"], { by: [['bones', 0.2], ['ashes', 0.1], ['fang', 0.1]] }],
-      [["Ragnarros's Lair"], { set: [['cracks', 4, 4, 1, 1, 'any']], by: [['fang', 0.26]] }],
+      [["Ragnarros's Lair"], { by: [['fang', 0.26], ['slag', 0.1]] }],
     ],
   },
   blackwinglair: {

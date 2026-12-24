@@ -90,15 +90,15 @@ def kz_books(k):   # the Guardian's Library: shelves to the ceiling round a read
     [k.shelf(x, y, 2.6, 4.6, KWOOD, rot=r, rows=6) for x, y, r in ((-3.3, 2.6, 24), (0, 3.4, 0), (3.3, 2.6, -24))]; [k.box((2.8, 0.7, 0.3), (x, y, 4.6), rot=(0, 0, r), paint=GILT) for x, y, r in ((-3.3, 2.6, 24), (0, 3.4, 0), (3.3, 2.6, -24))]; [k.tube([(1.0 + q * 0.3, 1.9, 0), (1.0 + q * 0.3, 2.9, 4.2)], 0.06, KWOOD, n=5) for q in (-1, 1)]; [k.box((0.6, 0.08, 0.08), (1.0, 1.95 + 0.17 * i, 0.4 + 0.66 * i), paint=KWOOD) for i in range(6)]
     k.cyl(1.4, 1.4, 0.14, (-0.3, -0.4, 0.9), n=12, paint=KWOOD); k.cyl(0.3, 0.5, 0.9, (-0.3, -0.4, 0), n=8, paint=KWOOD); [k.box((0.6, 0.45, 0.14), (-0.9 + 0.05 * i, -0.4, 1.04 + 0.14 * i), rot=(0, 0, 12 * i), paint=P(BOOKS[i], dark=0.7)) for i in range(4)]; [k.box((0.6, 0.8, 0.08), (0.3 + s * 0.28, -0.3, 1.9), rot=(0, s * -18, 0), paint=PAPER) for s in (-1, 1)]; k.ball(0.14, (0.3, -0.3, 2.3), paint=ARCB); k.chair(-0.3, -2.1, KWOOD, 180); k.candles(-1.2, 0.2, 0.5, GILT, 3, lamp=False, z=1.04); k.lamp(0, 0, 10, '#90b0ff')
 @model
-def kz_circle(k):   # Aran's room: the old man's circle set in the marble, wreath and star lit, his four braziers of each school
-    k.cyl(3.6, 3.7, 0.16, (0, 0, 0), n=26, paint=KD); k.cyl(3.4, 3.4, 0.06, (0, 0, 0.16), n=26, paint=MARB); ring(k, 3.1, 0.24, 0.12, GILT); ring(k, 2.3, 0.24, 0.09, ARCB); star(k, 2.3, 0.25, 0.08, ARCB, 7); k.cyl(0.6, 0.6, 0.06, (0, 0, 0.22), n=14, paint=ARCV)
-    for i, (x, y, d) in enumerate(around(4, 3.9, 0.785)): k.cyl(0.42, 0.3, 0.2, (x, y, 0), n=8, paint=KD); k.cyl(0.12, 0.14, 1.3, (x, y, 0.2), n=7, paint=GILT); k.cyl(0.2, 0.5, 0.3, (x, y, 1.5), n=8, paint=GILT); k.flame(x, y, 1.75, 0.8, (FIRE, PANEB, ARCV, FLAME)[i])
-    k.lamp(0, 0, 11, '#90a8ff')
+def kz_circle(k):   # Aran's study: his desk and chair on their rug, stacks behind, his four braziers of each school (the ring he paces: dg_lairs.py)
+    k.rug(6.4, 4.4, P('#2c2858', dark=0.9, blotch=0.12), P('#b08838', dark=0.9)); k.table(0, -0.2, 2.6, 1.2, KWOOD); k.chair(0, 1.0, KWOOD, 0, 1.2); [k.box((0.5, 0.36, 0.12), (x, -0.2, 0.86 + z), rot=(0, 0, r), paint=P(c)) for x, z, r, c in ((-0.8, 0, 12, '#6a2420'), (-0.78, 0.12, -8, '#24405a'), (0.7, 0, 20, '#3a5a2e'))]; k.candles(0.95, -0.1, 0.4, GILT, z=0.86)
+    [k.shelf(x, 3.0, 2.4, 3.2, KWOOD) for x in (-2.6, 0, 2.6)]
+    for i, (x, y, d) in enumerate(((-3.8, -1.6, 0), (3.8, -1.6, 0), (-3.9, 1.4, 0), (3.9, 1.4, 0))): k.cyl(0.42, 0.3, 0.2, (x, y, 0), n=8, paint=KD); k.cyl(0.12, 0.14, 1.3, (x, y, 0.2), n=7, paint=GILT); k.cyl(0.2, 0.5, 0.3, (x, y, 1.5), n=8, paint=GILT); k.flame(x, y, 1.75, 0.8, (FIRE, PANEB, ARCV, FLAME)[i])
+    k.lamp(0, 0, 9, '#90a8ff')
 @model
-def kz_summon(k):   # the Repository: Illhoof's ring in the floor, chained and candled, two green gates standing open
-    k.cyl(3.0, 3.1, 0.1, (0, -0.2, 0), n=22, paint=KD); ring(k, 2.7, 0.14, 0.12, FEL, 0, -0.2); star(k, 2.7, 0.15, 0.1, FEL, 5, 0, -0.2); [(k.cyl(0.12, 0.14, 0.4, (x, y - 0.2, 0.1), n=6, paint=WAX), k.flame(x, y - 0.2, 0.5, 0.28, FEL)) for x, y, _ in around(5, 2.7, 1.571)]
-    for s in (-1, 1): at(k, s * 3.0, 2.6, -s * 18, lambda: (k.arch(0, 0, 1.8, 2.8, KD, GILT, t=0.6), k.box((1.7, 0.1, 2.7), (0, 0.1, 0), paint=FEL), k.skull(0, -0.35, 3.3, 1.0, horns=True)))
-    k.shelf(0, 3.2, 2.4, 3.2, KWOOD); [k.chain((s * 1.5, 1.6, 0.2), (s * 0.6, 0.3, 0.2), IRON, 0.1) for s in (-1, 1)]; k.lamp(0, 0, 10, '#80ff60')
+def kz_summon(k):   # the Repository, where Illhoof works: two green gates standing open, books between them, candles (his ring: dg_lairs.py)
+    for s in (-1, 1): at(k, s * 3.0, 1.4, -s * 18, lambda: (k.arch(0, 0, 1.8, 2.8, KD, GILT, t=0.6), k.box((1.7, 0.1, 2.7), (0, 0.1, 0), paint=FEL), k.skull(0, -0.35, 3.3, 1.0, horns=True)))
+    k.shelf(0, 2.2, 2.4, 3.2, KWOOD); k.table(0, -0.6, 2.0, 1.0, KWOOD); k.skull(0.5, -0.6, 0.86, 0.8); k.box((0.7, 0.5, 0.1), (-0.3, -0.6, 0.86), paint=PAPER); [(k.cyl(0.12, 0.14, 0.4, (x, y, 0), n=6, paint=WAX), k.flame(x, y, 0.4, 0.28, FEL)) for x, y in ((-1.8, -1.6), (1.8, -1.6), (-2.6, -0.4), (2.6, -0.4))]; k.lamp(0, 0, 9, '#80ff60')
 @model
 def kz_telescope(k):   # the Celestial Watch: a brass telescope as long as a ship, on its wheel, stars laid out in the floor
     k.cyl(3.2, 3.4, 0.4, (0, 0.4, 0), n=22, paint=NAVY); ring(k, 3.0, 0.44, 0.14, GILT, 0, 0.4); [k.ball(0.09, (math.cos(a) * r, 0.4 + math.sin(a) * r, 0.42), paint=PANEB) for a, r in ((0.3, 2.3), (1.1, 1.8), (2.0, 2.5), (2.9, 1.9), (3.9, 2.4), (4.8, 2.2), (5.6, 2.6))]; k.cyl(1.0, 1.2, 0.8, (0, 0.6, 0.4), n=12, paint=KD); [k.box((0.3, 0.9, 2.2), (s * 0.75, 0.6, 1.1), paint=GILT, taper=0.6) for s in (-1, 1)]
@@ -173,10 +173,9 @@ def mag_gate(k):   # the way in: the horned gate over the long stair, two brazie
 def mag_cube(k):   # a Manticron cube on its stand, the beam of it going down the room
     k.cyl(1.7, 1.9, 0.4, (0, 0.6, 0), n=8, paint=MD); k.cyl(1.2, 1.4, 0.4, (0, 0.6, 0.4), n=8, paint=MI); [horn(k, [(x, 0.6 + y, 0.6), (x * 1.4, 0.6 + y * 1.4, 1.5), (x * 0.9, 0.6 + y * 0.9, 2.3)], 0.2, MI) for x, y, _ in around(4, 1.0, 0.785)]; k.box((1.3, 1.3, 1.3), (0, 0.6, 1.6), rot=(0, 0, 20), paint=CUBE); [k.box((1.36, 1.36, 0.12), (0, 0.6, z), rot=(0, 0, 20), paint=CUBEG) for z in (1.9, 2.5)]; k.box((0.6, 1.4, 0.5), (0, 0.6, 2.0), rot=(0, 0, 20), paint=CUBEG); ring(k, 2.3, 0.05, 0.1, CUBEG, 0, 0.6); k.lamp(0, 0, 9, '#c090ff')
 @model
-def mag_grille(k):   # the pit's own floor: a great round grille, the green light under it, four chains to hold him
-    k.cyl(4.2, 4.4, 0.24, (0, 0, 0), n=26, paint=MD); k.disc(3.6, (0, 0, 0.26), n=26, paint=FG); [k.box((2 * math.sqrt(max(0.1, 3.6 ** 2 - x * x)), 0.24, 0.16), (0, x, 0.24), paint=MI) for x in (-2.8, -1.4, 0, 1.4, 2.8)]; [k.box((0.24, 2 * math.sqrt(max(0.1, 3.6 ** 2 - x * x)), 0.16), (x, 0, 0.26), paint=MI) for x in (-2.8, -1.4, 0, 1.4, 2.8)]; ring(k, 3.7, 0.3, 0.26, MI, n=30); ring(k, 1.6, 0.36, 0.16, MB, n=22)
-    for x, y, d in around(4, 4.7, 0.785): k.box((1.0, 1.0, 1.6), (x, y, 0), rot=(0, 0, d), paint=MW, taper=0.8); k.ball(0.32, (x, y, 1.7), paint=MI); k.chain((x * 0.93, y * 0.93, 1.5), (x * 0.45, y * 0.45, 0.45), MI, 0.17, 0.2)
-    k.lamp(0, 0, 13, '#60ff88')
+def mag_grille(k):   # what came down from the roof when he shook it: blocks of the vault, a broken pier, the chain that held him (the pit's grille: dg_lairs.py)
+    k.col(-2.6, 1.4, 2.6, 0.7, MW, MD, broken=True); k.fallen(-0.6, -1.0, 4.4, 0.6, MW, rot=24); k.rubble(16, 0.6, 4.2, MD, (0.25, 0.7)); [k.box((s, s * 0.8, s * 0.7), (x, y, 0), rot=(k.u(-14, 14), k.u(-14, 14), k.u(0, 90)), paint=MW) for x, y, s in ((2.4, 1.8, 1.7), (3.4, 0.2, 1.1), (1.0, 2.9, 1.3), (-3.6, -1.8, 1.2))]
+    k.box((1.0, 1.0, 1.6), (0.4, 1.2, 0), paint=MW, taper=0.8); k.ball(0.32, (0.4, 1.2, 1.7), paint=MI); k.chain((0.4, 1.1, 1.5), (3.0, -2.6, 0.15), MI, 0.17, 0.4)
 @model
 def mag_press(k):   # where they bottle him: an iron press on a pillar, blood running off green into vats
     k.box((6.4, 1.0, 3.8), (0, 3.0, 0), paint=MW); k.box((6.7, 1.3, 0.4), (0, 3.0, 3.8), paint=MI); k.cyl(1.1, 1.3, 2.4, (0, 1.8, 0), n=10, paint=MI); k.cyl(1.2, 0.7, 0.9, (0, 1.8, 2.4), n=10, paint=MD); [k.pipe([(s * 0.9, 1.8, 1.8), (s * 2.6, 1.8, 1.8), (s * 2.6, 1.2, 1.2)], 0.2, MI, MB) for s in (-1, 1)]

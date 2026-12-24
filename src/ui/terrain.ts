@@ -10,6 +10,7 @@
 // upland's lift (green), one texel a cell, both sampled the same way. Only the game's own renderer uses it (the portrait
 // and the character screen's figure have renderers of their own, and stay level).
 import { dressOf } from '../engine/dungeons';
+import { LAIRS } from '../engine/lairs';
 import * as THREE from 'three';
 import { CELL, WORLD, type Zone } from '../engine/world';
 import { effects } from './gfx';
@@ -83,6 +84,7 @@ function hillMap(z: Zone) {
     }
   }
   for (const m of z.marks ?? []) disc(m.x, m.z, m.r + 2, false);
+  for (const c of z.camps) if (c.boss && LAIRS[c.enemies[0]]?.floor) disc(c.x, c.z, 14, false); // (a raid boss's own floor)
   // (Along the edge at each pass, both sides, level: the zone next door meets it there on the flat.)
   for (const e of z.exits ?? []) {
     const dx = e.at.x - e.land.x, dz = e.at.z - e.land.z, l = Math.hypot(dx, dz) || 1, nx = dx / l, nz = dz / l;

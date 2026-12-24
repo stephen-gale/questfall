@@ -9,6 +9,7 @@
 // mesh: one draw call a chunk, drawn only near the warrior (it's too small to see further off), no shadows cast. Grass
 // and ferns sway a little in the wind; the glowing things (Moonwood's flowers, the cave's crystals, the peaks' cinders)
 // light themselves.
+import { LAIRS } from '../engine/lairs';
 import { dressOf } from '../engine/dungeons';
 import * as THREE from 'three';
 import { CELL, cellProps, dungeonAt, openness, zone, type Zone } from '../engine/world';
@@ -493,6 +494,7 @@ export function coverIn(seed: number, z: Zone, cx: number, cz: number): Placed[]
   const out: Placed[] = [], x0 = cx * CELL, z0 = cz * CELL, mid = { x: x0 + CELL / 2, z: z0 + CELL / 2 }, k = `${cx},${cz}`;
   if (z.kind === 'town' || (z.town && inTown(z.town, mid, 4))) return out;
   if (z.siteClear?.has(k) || z.siteCells.has(k)) return out;
+  if (z.camps.some(c => c.boss && Math.abs(c.x - (cx + 0.5) * CELL) < 12 && Math.abs(c.z - (cz + 0.5) * CELL) < 12 && LAIRS[c.enemies[0]]?.floor)) return out; // (nor a raid boss's own floor)
   { const D = dressOf(z.kind); if (D && D.build !== 'rock' && !D.bare) return out; } // (a dungeon with a floor laid)
   const dg = dungeonAt(z, mid), kind = dg ? (dg.farm?.cells.has(k) && COVER[`${dg.kind}_farm`] ? `${dg.kind}_farm` : dg.alt?.has(k) && COVER[`${dg.kind}_alt`] ? `${dg.kind}_alt` : COVER[dg.zone] ? dg.zone : dg.kind) : z.dungeons[0]?.kind ?? 'forest', C = COVER[kind];
   if (!C || (!dg && z.dungeons[0]?.hall)) return out; // (nothing grows on the drop round built halls)

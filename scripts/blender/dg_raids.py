@@ -9,6 +9,7 @@ from dg_outland import ring, around, at, horn
 def seam(k, pts, w=0.16):   # lava run through rock
     k.tube(pts, [w * (1 if 0 < i < len(pts) - 1 else 0.4) for i in range(len(pts))], LAVA, n=5, flat=(1, 0.6))
 def cracks(k, r0, r1, n, z=0.0, x=0, y=0, w=0.14):   # and across a floor
+    if r0 < 0.3: k.fissure(r1, LAVA, z=z + 0.04, x=x, y=y); return
     for i in range(n):
         a = i / n * 6.28 + k.u(-0.2, 0.2); k.tube([(x + math.cos(a + k.u(-0.12, 0.12)) * d, y + math.sin(a + k.u(-0.12, 0.12)) * d, z + 0.04) for d in (r0, (r0 * 2 + r1) / 3, (r0 + r1 * 2) / 3, r1)], [w, w * 0.8, w * 0.6, 0.02], LAVA, n=4, flat=(1, 0.3))
 def spire(k, x, y, h, r, p, lean=0, rot=0):   # a fang of rock

@@ -12,6 +12,7 @@ import { DG_MODEL } from './dungeonModels';
 import { NORTH_DRESS } from './dungeonsNorthrend';
 import { OUT_DRESS } from './dungeonsOutland';
 import { RAID_DRESS } from './dungeonsRaids';
+import { LAIRS, type Lair } from './lairs';
 import type { ZoneId } from './maps';
 import type { Vec } from './types';
 import type { Cave, Prop, Zone } from './world';
@@ -316,9 +317,9 @@ const FILL = { by: 1.5, bits: 1.7, wild: 2.6 };
 const SIZE = { rock: 1.12, deep: 1.7, side: 0.62, post: 0.75 };
 /** The middles of built rooms (Steve, 2026-12-24: the raids' rooms "look very devoid of content"): a room is far wider than the
  *  camera sees, so its floor is set out in bays `size` cells across, a pillar at their corners and in most of them a group of
- *  the room's own furniture, square to the floor; every other one, `open` of the time, left clear to fight in, an inlay in the middle. A boss
- *  has an inlaid floor with `ring` lights round it, `out` m off. */
-const BAY = { size: 4, open: 0.4, ring: 8, out: 11.5 };
+ *  the room's own furniture, square to the floor; every other one, `open` of the time, left clear to fight in. A boss's own floor
+ *  and what stands round it come from the census of the real rooms (lairs.ts), never from here. */
+const BAY = { size: 4, open: 0.4 };
 /** What hangs on a wall or lies against it, so never stands out on the floor. */
 const ON_WALLS = /_?(drape|web|pipe|banner|curtain|icicle|window|vines?)$/;
 const AROUND = [-1, 0, 1].flatMap(i => [-1, 0, 1].map(j => [i, j]));
@@ -326,7 +327,7 @@ const pick = <T,>(r: number, list: T[]) => list[Math.min(list.length - 1, Math.f
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 
 /** A dungeon's rooms by cell, worked out once: whose room each open cell is (the nearest place's). */
-interface Plan { at: (cx: number, cz: number) => { room: Room; i: number; j: number }; spots: (x: number, z: number, lair?: number) => boolean; boss: (x: number, z: number) => Vec | undefined }
+interface Plan { at: (cx: number, cz: number) => { room: Room; i: number; j: number }; spots: (x: number, z: number, lair?: number) => boolean; rooms: { at: Vec; lair: Lair }[] }
 const plans = new WeakMap<Zone, Plan>();
 function planOf(z: Zone, dg: Cave, D: Dress): Plan {
   const had = plans.get(z);
@@ -336,8 +337,8 @@ function planOf(z: Zone, dg: Cave, D: Dress): Plan {
   for (const c of z.camps) (near.get(key(c.x, c.z)) ?? near.set(key(c.x, c.z), []).get(key(c.x, c.z))!).push(c);
   const plan: Plan = {
     at: (cx, cz) => { let b = places[0], bd = Infinity; for (const p of places) { const d = Math.hypot(p.cx - cx, p.cz - cz); if (d < bd) { bd = d; b = p; } } return b ? { room: b.room, i: cx - b.cx, j: cz - b.cz } : { room: D.plain, i: cx, j: cz }; },
-    /** The boss whose floor it's on. */
-    boss: (x, zz) => lairs.find(l => Math.hypot(l.x - x, l.z - zz) < CLEAR.lair),
+    /** The bosses' own rooms. */
+    rooms: z.camps.flatMap(c => { const lair = c.boss ? LAIRS[c.enemies[0]] : undefined; return lair ? [{ at: c, lair }] : []; }),
     /** Whether something standing there would be in anybody's way. */
     spots: (x, zz, lair = CLEAR.lair) => {
       if (lairs.some(l => Math.hypot(l.x - x, l.z - zz) < lair)) return true;
@@ -364,13 +365,6 @@ const bayOf = (cx: number, cz: number, n: number) => Math.abs(Math.sin(Math.floo
 const clearBay = (cx: number, cz: number) => mod(Math.floor(cx / BAY.size) + Math.floor(cz / BAY.size), 2) === 0 && bayOf(cx, cz, 1) < BAY.open;
 /** Whether a room's floor is set out in bays: a built hall's, unless its own furniture already fills it. */
 const inBays = (D: Dress, room: Room) => D.build === 'halls' && !room.set?.some(([, across, down]) => across * down <= 16);
-/** Whether a cell of a built floor is inlaid: a boss's floor, in a ring, and the middle of a bay left clear. */
-function inlaid(D: Dress, plan: Plan, cx: number, cz: number, room: Room): boolean {
-  if (D.build !== 'halls') return false;
-  const x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL, b = plan.boss(x, z);
-  if (b) { const d = Math.max(Math.abs(Math.floor(b.x / CELL) - cx), Math.abs(Math.floor(b.z / CELL) - cz)); return d === 2; }
-  return inBays(D, room) && mod(cx, BAY.size) === 2 && mod(cz, BAY.size) === 2 && clearBay(cx, cz);
-}
 /** What stands in a cell of a bay: four small ones in a square, a row of three, two facing each other, a pair back to back, or one big piece. */
 function bayProps(D: Dress, room: Room, cx: number, cz: number, x: number, z: number): Prop[] {
   const u = mod(cx, BAY.size), v = mod(cz, BAY.size);
@@ -400,10 +394,10 @@ function heapProps(D: Dress, room: Room, cx: number, cz: number, x: number, z: n
 }
 
 /** A dungeon's floor in one cell, if it lays one there: its room's second floor where the room says. */
-function floorOf(dg: Cave, D: Dress, cx: number, cz: number, room: Room, i: number, plan: Plan): Prop[] {
+function floorOf(dg: Cave, D: Dress, cx: number, cz: number, room: Room, i: number): Prop[] {
   if (D.bare || D.build === 'rock' || dg.water.has(`${cx},${cz}`)) return [];
   const edge = room.second === 'edge' && AROUND.some(([a, b]) => !dg.open.has(`${cx + a},${cz + b}`));
-  const strip = room.second === 'strip' && i === 0, second = room.second === 'all' || edge || strip || (room.second === 'spots' && mod(cx, 4) === 0 && mod(cz, 4) === 0) || inlaid(D, plan, cx, cz, room);
+  const strip = room.second === 'strip' && i === 0, second = room.second === 'all' || edge || strip || (room.second === 'spots' && mod(cx, 4) === 0 && mod(cz, 4) === 0);
   const floor = `dg_${D.code}_floor`, kind = strip && DG_MODEL[`${floor}3`] ? `${floor}3` : second ? `${floor}2` : floor;
   return [{ kind, x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL, rot: 0, scale: 1, r: 0 }];
 }
@@ -411,7 +405,7 @@ function floorOf(dg: Cave, D: Dress, cx: number, cz: number, room: Room, i: numb
 export function dungeonFloor(z: Zone, dg: Cave, D: Dress, cx: number, cz: number): Prop[] {
   if (!dg.open.has(`${cx},${cz}`)) return [];
   const { room, i } = planOf(z, dg, D).at(cx, cz);
-  return floorOf(dg, D, cx, cz, room, i, planOf(z, dg, D));
+  return floorOf(dg, D, cx, cz, room, i);
 }
 
 /** A dungeon's scenery for one cell. `mine`: the cell is a landmark's, so it gets its walls and floor but nothing loose. */
@@ -419,7 +413,16 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
   const k = `${cx},${cz}`, has = (i: number, j: number) => dg.open.has(`${i},${j}`), hot = (i: number, j: number) => dg.lava.has(`${i},${j}`), x = (cx + 0.5) * CELL, zz = (cz + 0.5) * CELL, H = CELL / 2;
   const made = (thing: string) => madeOf(D.code, thing), plan = planOf(z, dg, D);
   if (!has(cx, cz)) return hot(cx, cz) || dg.built.has(k) ? [] : solidProps(dg, D, plan, cx, cz, rnd);
-  const { room, i, j } = plan.at(cx, cz), out = floorOf(dg, D, cx, cz, room, i, planOf(z, dg, D));
+  const { room, i, j } = plan.at(cx, cz), out = floorOf(dg, D, cx, cz, room, i);
+  // ---- a boss's own room ----
+  for (const l of plan.rooms) {
+    if (Math.hypot(l.at.x - x, l.at.z - zz) > 22) continue;
+    if (l.lair.floor && Math.floor(l.at.x / CELL) === cx && Math.floor(l.at.z / CELL) === cz) out.push(...placed(made(l.lair.floor), l.at.x, l.at.z, 0));
+    if (!mine) for (const [thing, count, off, turn = 'any', from = 0] of l.lair.stand ?? []) for (let n = 0; n < count; n++) {
+      const t = n / count * Math.PI * 2 + from * Math.PI / 180, bx = l.at.x + Math.sin(t) * off, bz = l.at.z + Math.cos(t) * off;
+      if (Math.floor(bx / CELL) === cx && Math.floor(bz / CELL) === cz && !dg.water.has(k) && !plan.spots(bx, bz, 0)) out.push(...placed(made(thing), bx, bz, turn === 'in' ? t + Math.PI : n * 2.4));
+    }
+  }
   // ---- its walls ----
   /** Whether the way here is narrow (to 9 cells) with a wide drop on either side: a bridge over it (ui/halls.ts). */
   const causeway = (dx: number, dz: number) => {
@@ -453,15 +456,7 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
     }
     return out;
   }
-  // ---- a boss's floor: lights in a ring round him ----
-  const boss = D.build === 'halls' ? plan.boss(x, zz) : undefined;
-  if (boss) {
-    for (let n = 0; n < BAY.ring; n++) {
-      const t = (n + 0.5) / BAY.ring * Math.PI * 2, bx = boss.x + Math.sin(t) * BAY.out, bz = boss.z + Math.cos(t) * BAY.out;
-      if (Math.floor(bx / CELL) === cx && Math.floor(bz / CELL) === cz && AROUND.every(([p, q]) => has(cx + p, cz + q)) && !plan.spots(bx, bz, BAY.out - 1)) out.push(...placed(made('torch'), bx, bz, 0));
-    }
-    return out;
-  }
+  if (plan.rooms.some(l => Math.hypot(l.at.x - x, l.at.z - zz) < CLEAR.lair)) return out; // (a boss's floor has only what his room has)
   // ---- what's out on the floor ----
   if (AROUND.every(([p, q]) => has(cx + p, cz + q)) && !plan.spots(x, zz) && !AROUND.some(([p, q]) => z.siteClear?.has(`${cx + p},${cz + q}`))) {
     const bays = inBays(D, room);
