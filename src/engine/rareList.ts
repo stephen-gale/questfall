@@ -101,7 +101,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
   ],
   arathi: [
     { of: 'ogre', name: 'Foulbellow', model: 'rareogre' },
-    { of: 'ogre', name: 'Kovurk', model: 'rareogre' },
+    { of: 'ogre', name: 'Kovurk', model: 'rareogrelord' },
     { of: 'ogre', name: 'Moluk the Crusher' },
     { of: 'ogre', name: 'Ruul Onestane' },
     { of: 'kobold', as: 'rockcaller', name: 'Geomancer Flintdigger' },
@@ -350,7 +350,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'gorilla', name: "Tsul'Kala" },
     { of: 'naga', name: 'Lord Sakrassis' },
     { of: 'ogre', name: "Mosh'Ogg Cleaver" },
-    { of: 'ogre', name: 'Rolock', model: 'rareogre' },
+    { of: 'ogre', name: 'Rolock' },
     { of: 'basilisk', name: 'Scalebelly' },
     { of: 'goblin', name: 'Verifanix' },
     { of: 'tiger', as: 'wargolem', name: 'Enigma Warden' },
@@ -534,7 +534,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
   ],
   desert: [
     { of: 'ogre', as: 'ogremage', name: 'Cyclock the Mad' },
-    { of: 'ogre', name: 'Omgorn the Last', model: 'rareogre' },
+    { of: 'ogre', name: 'Omgorn the Last', model: 'rareogrelord' },
     { of: 'silithid', as: 'silithidreaver', name: 'Haarka the Ravenos' },
     { of: 'sandtroll', as: 'sandtrollhexer', name: "Jin'Zalleh the Sandbringer" },
     { of: 'sandtroll', name: 'Warleader Krazzilek' },

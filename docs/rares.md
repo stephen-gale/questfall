@@ -170,7 +170,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | wetlands | Two-Toe | Two-Toes | murloc | tideseer | pale orange, purple crest, red hands |
 | wetlands | Sarletooth | Sarltooth | raptor | rareskelraptor | a raptor's skeleton, blue-white |
 | arathi | Foulbellow | Foulbelly | ogre | rareogre | blue-grey skin, steel plate, red belt |
-| arathi | Kovurk | Kovork | ogre | rareogre | yellow-tan skin, dark brown leather |
+| arathi | Kovurk | Kovork | ogre | rareogrelord | yellow-tan skin, dark brown leather |
 | arathi | Moluk the Crusher | Molok the Crusher | ogre | ogre | cream skin, a bloodied apron |
 | arathi | Ruul Onestane | Ruul Onestone | ogre | ogre | dark brown skin, fire in both fists |
 | arathi | Geomancer Flintdigger | Geomancer Flintdagger | kobold | rockcaller | navy robe, violet-pink snout |
@@ -393,7 +393,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | jungle | Tsul'Kala | Tsul'Kalu | gorilla | gorilla | bright blue all over |
 | jungle | Lord Sakrassis | Lord Sakrasis | naga | naga | teal, violet and blue fins |
 | jungle | Mosh'Ogg Cleaver | Mosh'Ogg Butcher | ogre | ogre | yellow-tan skin, a bloodied white loincloth, blue tattoo |
-| jungle | Rolock | Roloch | ogre | rareogre | orange-tan skin, steel and leather plate |
+| jungle | Rolock | Roloch | ogre | ogre | pale grey-green skin, red bands and cloth |
 | jungle | Scalebelly | Scale Belly | basilisk | basilisk | teal-blue hide, violet crest and spots |
 | jungle | Verifanix | Verifonix | goblin | goblin | bright green skin, a yellow vest |
 | jungle | Enigma Warden | Enigma Ward | tiger | wargolem | grey stone, violet glow |
@@ -553,7 +553,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | dustwallow | Scruffs | Scruff | raptor | rarewarboar | dark brown, tan plates with teal marks |
 | dustwallow | Herronis | Heronis | turtle | rareeagle | pale cream, brown-tipped |
 | desert | Cyclock the Mad | Cyclok the Mad | ogre | ogremage | two heads, blue-grey skin, red clothes |
-| desert | Omgorn the Last | Omgorn the Lost | ogre | rareogre | pale tan skin, brown and steel plate |
+| desert | Omgorn the Last | Omgorn the Lost | ogre | rareogrelord | pale tan skin, brown and steel plate |
 | desert | Haarka the Ravenos | Haarka the Ravenous | silithid | silithidreaver | black, turquoise bands |
 | desert | Jin'Zalleh the Sandbringer | Jin'Zallah the Sandbringer | sandtroll | sandtrollhexer | grey-brown skin, olive and gold robe, red crest |
 | desert | Warleader Krazzilek | Warleader Krazzilak | sandtroll | sandtroll | grey skin, brown leathers |

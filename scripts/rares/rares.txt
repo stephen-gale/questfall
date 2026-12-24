@@ -100,7 +100,7 @@ raptor=rareskelraptor | Sarletooth | Sarltooth | a raptor's skeleton, blue-white
 
 [arathi]
 ogre=rareogre | Foulbellow | Foulbelly | blue-grey skin, steel plate, red belt | skin=68707c cloth=54607c leather=742420
-ogre=rareogre | Kovurk | Kovork | yellow-tan skin, dark brown leather | skin=b49c58 cloth=4c3424 leather=4c3424
+ogre=rareogrelord | Kovurk | Kovork | yellow-tan skin, dark brown leather | skin=b49c58 cloth=4c3424 leather=4c3424
 ogre | Moluk the Crusher | Molok the Crusher | cream skin, a bloodied apron | skin=d0ac74 cloth=b84c34 leather=b08464
 ogre | Ruul Onestane | Ruul Onestone | dark brown skin, fire in both fists | skin=5c4430 cloth=2c1c14 leather=33231a
 kobold>rockcaller | Geomancer Flintdigger | Geomancer Flintdagger | navy robe, violet-pink snout | cloth=20244c fur=3c3c44 pink=b88498 ruff=302830
@@ -349,7 +349,7 @@ gorilla | Kurmokh | Kurmokk | red-brown back, blue-grey face and arms | fur=7430
 gorilla | Tsul'Kala | Tsul'Kalu | bright blue all over | fur=2c5c9c face=5c88b8
 naga | Lord Sakrassis | Lord Sakrasis | teal, violet and blue fins | hide=1c7488 fin=34387c belly=4c9ca4
 ogre | Mosh'Ogg Cleaver | Mosh'Ogg Butcher | yellow-tan skin, a bloodied white loincloth, blue tattoo | skin=c89c54 cloth=c8c0c4 leather=2c4c84
-ogre=rareogre | Rolock | Roloch | orange-tan skin, steel and leather plate | skin=c0803c cloth=5c5c68 leather=5c3820
+ogre | Rolock | Roloch | pale grey-green skin, red bands and cloth | skin=a8b4ac cloth=a83420
 basilisk | Scalebelly | Scale Belly | teal-blue hide, violet crest and spots | hide=20606c crystal=842cc8 belly=2c98a4
 goblin | Verifanix | Verifonix | bright green skin, a yellow vest | skin=54882c cloth=b89820 leather=54401c
 tiger>wargolem | Enigma Warden | Enigma Ward | grey stone, violet glow | stone=585c64 rune=8878b0
@@ -533,7 +533,7 @@ turtle>vulture=rareeagle | Herronis | Heronis | pale cream, brown-tipped | feath
 
 [desert]
 ogre>ogremage | Cyclock the Mad | Cyclok the Mad | two heads, blue-grey skin, red clothes | skin=78828c cloth=982420
-ogre=rareogre | Omgorn the Last | Omgorn the Lost | pale tan skin, brown and steel plate | skin=ccac84 cloth=5c5c6c leather=6c4830
+ogre=rareogrelord | Omgorn the Last | Omgorn the Lost | pale tan skin, brown and steel plate | skin=ccac84 cloth=5c5c6c leather=6c4830
 silithid>silithidreaver | Haarka the Ravenos | Haarka the Ravenous | black, turquoise bands | shell=1c9ca0 dark=14181c
 sandtroll>sandtrollhexer | Jin'Zalleh the Sandbringer | Jin'Zallah the Sandbringer | grey-brown skin, olive and gold robe, red crest | skin=6c6050 cloth=a83418 robe=807024 leather=5c4018
 sandtroll | Warleader Krazzilek | Warleader Krazzilak | grey skin, brown leathers | skin=88807c cloth=6c4426
