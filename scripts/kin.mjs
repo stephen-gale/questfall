@@ -22,7 +22,7 @@ else if (process.argv[2] === 'sheet') {
       writeFileSync(`${dir}/${body}-${i / 8 + 1}.jpg`, Buffer.from((await p.evaluate(([k, l]) => window.__row(k, l), [body, ids.slice(i, i + 8)])).split(',')[1], 'base64')); await p.close();
     }
     await b.close();
-  } finally { process.kill(-vite.pid); }
+  } finally { try { process.kill(-vite.pid); } catch { /* (gone already) */ } }
 }
 else {
   const was = JSON.parse(readFileSync(file, 'utf8')), changed = Object.keys(now).filter(b => was[b] !== now[b]);
