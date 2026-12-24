@@ -25,7 +25,7 @@ import { along, detour, route, townWay, wayRound } from './nav';
 import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
 import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
-import { hasQuests, isRaid, lookOf, MAPS, OPPOSITE, WORLD_AT } from './maps';
+import { hasQuests, isRaid, isRift, lookOf, MAPS, OPPOSITE, WORLD_AT } from './maps';
 import { placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
 import { BOSS_EASE } from './bossEase';
@@ -565,16 +565,17 @@ function rollRewards(s: State): Item[] {
 }
 
 /** Grey junk (Steve, 2026-12-17: "have some mobs drop greys. These will sell for money and clog up bags"): a kill's
- *  chance (MONEY.junkChance; a boss or rare elite always) of a piece into its body, named for what it was (JUNK). Drawn
+ *  chance (MONEY.junkChance, junkDungeon in a dungeon or raid; a boss or rare elite always) of a piece into its body, named for what it was (JUNK). Drawn
  *  from a number of the kill's own, so the run's other rolls come out as they did. */
 function rollJunk(s: State, e: Enemy, ev: GameEvent[]) {
   const big = isBoss(e.type) || !!e.rare;
   let r: number, seed = (s.seed ^ Math.imul(e.id + 1, 0x9e3779b1)) | 0;
   [r, seed] = rand(seed);
-  if (!big && r >= MONEY.junkChance) return;
+  const chance = isRift(hereKind(s)) ? MONEY.junkDungeon : MONEY.junkChance;
+  if (!big && r >= chance) return;
   const rule = JUNK.find(j => j.match.test(e.type)) ?? JUNK[JUNK.length - 1];
   [r, seed] = rand(seed); const [name, icon] = rule.items[Math.floor(r * rule.items.length)];
-  [r, seed] = rand(seed); const value = Math.max(1, Math.round(MONEY.junk(e.level) * (1 + (r * 2 - 1) * MONEY.spread) * (big ? MONEY.junkBoss : 1)));
+  [r, seed] = rand(seed); const value = Math.max(1, Math.round(MONEY.junk(e.level) * (1 + (r * 2 - 1) * MONEY.spread) * (big ? MONEY.junkBoss : MONEY.junkPer / chance)));
   intoBody(s, e, { id: s.nextId++, kind: 'junk', name, level: e.level, rarity: 'poor', value, icon, suffixes: [], stats: {} }, ev);
 }
 
@@ -605,14 +606,25 @@ function rollCoin(s: State, e: Enemy, ev: GameEvent[]) {
 
 /** Room left in your bag this tick (from Input.bagRoom; set by step, used up by what goes straight in). */
 let bagRoom = Infinity;
+/** The greys with room in a stack, and whether greys are left behind, this tick (Input.stacks, noTrash). */
+let stacks: string[] = [], noTrash = false;
+const stacksUp = (item: Item) => item.kind === 'junk' && stacks.includes(item.name);
+const leftBehind = (item: Item) => noTrash && item.kind === 'junk';
+/** Make room in the bag for an item, if there is any (a grey with a stack to go on needs none). */
+function stow(item: Item) {
+  if (stacksUp(item)) return true;
+  if (bagRoom <= 0) return false;
+  bagRoom--; return true;
+}
 
 /** Gear a mob drops goes into its body, to be looted with the rest (Steve, 2026-12-17: looted, not dropped on the ground).
  *  Questfall (Steve, 2026-12-20): grey junk goes straight into your bag (into the body only with the bag full); a green or
  *  better lands on the ground in its light, to be walked over. */
 function intoBody(s: State, body: Enemy, item: Item, ev: GameEvent[]) {
+  if (leftBehind(item)) return;
   if (s.bounty) {
     if (item.rarity !== 'poor') { dropItem(s, body.pos, ev, 0, false, false, item); s.loot[s.loot.length - 1].lie = ARPG.lie; return; }
-    if (bagRoom > 0) { bagRoom--; take(s, item, ev); }
+    if (stow(item)) take(s, item, ev);
     else { dropItem(s, body.pos, ev, 0, false, false, item); s.loot[s.loot.length - 1].lie = ARPG.lie; } // (the bag full: on the ground, there till you leave the zone (Steve 2026-12-20))
     return;
   }
@@ -940,9 +952,10 @@ function updateLoot(s: State, ev: GameEvent[], all = false, bagFull = false) {
     const by = len(sub(l.pos, s.player.pos)) <= LOOT.reach;
     // Been by it while it lay: it's yours once its moment's up, wherever you've gone, so you never wait for it (Steve 2026-12-23).
     if (l.lie !== undefined && (l.lie -= TICK) > 0) { if (by) l.near = true; return true; }
+    if (leftBehind(l.item)) { delete l.near; return true; }
     if (!all && !by && !l.near && !(l.reward !== undefined && l.reward <= 0)) { l.full = false; return true; }
     // The bag full: it stays where it lies (told once, as you reach it).
-    if (!all && bagFull) { if (!l.full) ev.push({ type: 'bagFull' }); l.full = true; delete l.near; return true; }
+    if (!all && bagFull && !stacksUp(l.item)) { if (!l.full) ev.push({ type: 'bagFull' }); l.full = true; delete l.near; return true; }
     take(s, l.item, ev, l.id);
     return false;
   });
@@ -1101,7 +1114,7 @@ function endRift(s: State, body: Enemy, ev: GameEvent[]) {
 }
 /** Home through the portal, the rift done: what's on the ground comes with you as far as your bag has room. */
 function leaveRift(s: State, ev: GameEvent[]) {
-  s.loot = s.loot.filter(l => { if (bagRoom <= 0) return true; bagRoom--; take(s, l.item, ev, l.id); return false; });
+  s.loot = s.loot.filter(l => { if (leftBehind(l.item) || !stow(l.item)) return true; take(s, l.item, ev, l.id); return false; });
   ev.push({ type: 'riftHome' });
   travel(s, 'town', ev);
   const by = stoneAt(s), at = by && { x: by.x, z: by.z + 2.8 };
@@ -1231,7 +1244,7 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], from?: ZoneKind, out = 
   if (s.bounty && to === 'town' && here !== 'town') { if (s.loot.length) s.lying = { at: here, loot: s.loot }; else delete s.lying; s.loot = []; }
   else if (s.bounty) {
     if (here === 'town' && s.lying && s.lying.at !== to) { s.loot = [...s.lying.loot, ...s.loot]; delete s.lying; } // (not going back for it)
-    s.loot = s.loot.filter(l => { if (bagRoom <= 0) return false; bagRoom--; take(s, l.item, ev, l.id); return false; });
+    s.loot = s.loot.filter(l => { if (leftBehind(l.item) || !stow(l.item)) return false; take(s, l.item, ev, l.id); return false; });
   }
   else updateLoot(s, ev, true);
   if (s.globes) s.globes = []; // (a zone's globes stay in it)
@@ -1362,7 +1375,7 @@ export function inRangeFor(s: State, want: AbilityId): boolean {
 export function step(prev: State, input: Input): { state: State; events: GameEvent[] } {
   const s: State = clone(prev);
   const ev: GameEvent[] = [];
-  bagRoom = input.bagRoom ?? (input.bagFull ? 0 : Infinity);
+  bagRoom = input.bagRoom ?? (input.bagFull ? 0 : Infinity); stacks = input.stacks ?? []; noTrash = !!input.noTrash;
   s.tick++;
   updateChests(s);
   if (s.phase !== 'fight') { fallen(s, input, ev); return { state: s, events: ev }; }

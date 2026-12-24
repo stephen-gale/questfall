@@ -216,6 +216,8 @@ export interface Input {
   release?: boolean; // fallen: Release Spirit (you rise as a ghost at the zone's graveyard)
   revive?: boolean; // a ghost by your corpse: Resurrect (back to life where you stand)
   bagRoom?: number; // how many items your bag has room for (gear looted from bodies past it stays in them)
+  stacks?: string[]; // the greys (by name) with a stack in your bag that isn't full: another needs no room
+  noTrash?: boolean; // Auto loot trash off: greys are left behind
   loot?: boolean; // Loot pressed (or a body tapped): by a body with quest items in it, every such body near gives them up (CORPSE); else a quest's thing within reach is picked up or used (NODE)
 }
 

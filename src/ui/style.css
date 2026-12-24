@@ -818,6 +818,7 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 #overlay button.cell { width: 52px; height: 52px; position: relative; }
 .cell i { position: absolute; right: -4px; bottom: -4px; font-style: normal; font-size: 10px; line-height: 1; padding: 2px 3px; border-radius: 2px;
   background: #0b0a0c; border: 1px solid currentColor; }
+.cell .stack { position: absolute; right: 4px; bottom: 2px; font-size: 14px; line-height: 1; color: #fff; text-shadow: 0 0 2px #000, 1px 1px 1px #000, -1px -1px 1px #000; }
 .cell i.up { color: #3ee03a; } .cell i.down { color: #e04a3a; }
 
 /* Talents: a tree of icons, four across (the fourth is rage), tiers opening downwards. */
