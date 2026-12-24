@@ -91,7 +91,7 @@ BA, BB, BR = F('#6c5442', 0.2), F('#4c3a2e', 0.2), F('#7a1e12', 0.12)
 def bwl_lair_nefarian(k): slabs(k, 20, 16, 2, lambda i, j, w, h: BB if i in (0, w - 1) or j in (0, h - 1) else (BA, F('#5c483a', 0.2))[(i + j) % 2]); frame(k, 16, 12, 0.3, BRONZE)
 # ==== Onyxia ====
 @model
-def ony_lair_nest(k): blob(k, 11.5, F('#4c3a30', 0.4), jag=0.3); veins(k, 11, 10.8, LAVA, 0.17); veins(k, 5, 9.0, LAVA2, 0.11, 0.06)
+def ony_lair_nest(k): blob(k, 11.8, F('#3c2a22', 0.4), 0.01, jag=0.25); plate(k, [(10.2, G('#e85a14', 0.45))], 26); crazed(k, 10.6, (F('#4c3a30', 0.4), F('#5a4434', 0.4), F('#423026', 0.4)), 0.09, step=2.1)
 # ==== Zul'Gurub ====
 ZA, ZB, ZT, ZW = F('#94784e', 0.25), F('#7c6440', 0.25), F('#3c7468', 0.2), F('#2e5a56', 0.2)
 @model

@@ -21,7 +21,7 @@ A boss with no row of his own in `LAIRS` fights on his hall's plain floor: most 
 | | Broodlord | seen: Supressionroom.jpg | suppression devices among eggs | the devices round him |
 | | Firemaw, Ebonroc, Flamegor | seen: Firemaw.jpg, Ebonroc.jpg | flagstones, red lanterns | flagstones, two lanterns each |
 | | Nefarian | map: WorldMap-BlackwingLair3.jpg | a square terrace | a bordered terrace |
-| Onyxia's Lair | Onyxia | seen: the loading screen, Onyxia.jpg | dark floor broken by veins of lava, eggs at the edges | the same |
+| Onyxia's Lair | Onyxia | seen: Onyxia.jpg, Lady Onyxia.jpg, WorldMap-OnyxiasLair.jpg | brown broken slabs, lava glowing in the cracks, eggs at the edges | the same |
 | Zul'Gurub | Venoxis, Mandokir | seen: High Priest Venoxis.jpg, Bloodlord Mandokir.jpg | carved tan slabs, teal trim | the same; heads on pikes by Mandokir |
 | | Gahz'ranka | seen: Gahz'ranka.jpg | a jungle pool, bamboo | the same |
 | | Hakkar | seen: Altar of the Blood God.jpg | a tiered tan altar | flat round slabs before his altar, which stands behind |
@@ -80,7 +80,7 @@ A boss with no row of his own in `LAIRS` fights on his hall's plain floor: most 
 | | Brutallus, Felmyst | seen: SP Dead Scar.jpg | burnt ground, black trees | the same |
 | | Eredar Twins | seen: Witch's Sanctum.jpg | a plain dark hall | plain floor |
 | | M'uru | seen: M'uru Sunwell.jpg | a glowing gold round, green rings, plum floor | the same |
-| | Kil'jaeden | seen: Apex Point 1 to 3.jpg | the great gold pool in a red and gold ring | the same |
+| | Kil'jaeden | seen: KiljaedenSunwell.jpg, Sunwell restored.jpg | the great gold pool in a red and gold ring | the same |
 | Obsidian Sanctum | all four | seen: Sartharion Tanking position.jpg | dark rock islands in lava | the same |
 | Eye of Eternity | Malygos | map: WorldMap-TheEyeOfEternity.jpg | a round platform of rings and spokes | the same |
 | Vault of Archavon | all four | seen: Vault of Archavon.png, Archavon the Stone Watcher.jpg | swirls carved in a stone floor | the same, each in his element's colour (the tint is ours) |
