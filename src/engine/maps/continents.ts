@@ -17,6 +17,9 @@ export const FAR_ORDER: FarId[] = [
   // Outland's dungeons (the Caverns of Time's two and the Magisters' Terrace with them).
   'ramparts', 'bloodfurnace', 'shatteredhalls', 'slavepens', 'underbog', 'steamvault', 'manatombs', 'auchenai',
   'sethekk', 'shadowlab', 'oldhillsbrad', 'blackmorass', 'mechanar', 'botanica', 'arcatraz', 'magisters',
+  // Northrend's dungeons (the Caverns of Time's Stratholme and the Tournament's coliseum with them).
+  'utgardekeep', 'utgardepinnacle', 'nexus', 'oculus', 'azjolnerub', 'ahnkahet', 'draktharon', 'violethold',
+  'gundrak', 'hallsofstone', 'hallsoflightning', 'culling', 'trialchampion', 'forgeofsouls', 'pitofsaron', 'hallsofreflection',
 ];
 
 /** Something for each far zone, by its id. */

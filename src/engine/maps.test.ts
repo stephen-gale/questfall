@@ -82,7 +82,7 @@ describe.each(ZONES)('%s', k => {
     expect(dress.rooms.flatMap(([n]) => n).filter(n => !names.includes(n))).toEqual([]);
     expect([...dress.bits.map(b => b[0]), ...(dress.solid ?? []), ...rooms.flatMap(r => [...(r.set ?? []), ...(r.by ?? [])].map(s => s[0]))].filter(t => !DG_MODEL[own(t)])).toEqual([]);
     const kinds = m.marks.map(x => x[1]).filter(Boolean) as string[];
-    expect(kinds.filter(t => !t.startsWith(own('')) || !DG_MODEL[t])).toEqual([]);
+    expect(kinds.filter(t => !t.startsWith(`dg_${dress.marks ?? dress.code}_`) || !DG_MODEL[t])).toEqual([]);
     expect(new Set(kinds).size).toBe(kinds.length);
   });
   test('its settlement, where you land: walled where its WoW town is, the flight master inside, gates toward its passes you can walk out of', () => {

@@ -213,7 +213,7 @@ r 79,24,6,3 mossflayer|The Dead Guard
 c 5 85,22 84,15 80,14
 o 71,14,8,8 -|The Prophet's Dais|dg_dtk_serpents
 boss 71,12
-@violethold|The Violet Holds|The Violet Door|town|gaol|VioletHold|WoW's The Violet Hold
+@violethold|The Violet Holds|The Violet Door|crypt|gaol|VioletHold|WoW's The Violet Hold
 camp 68,94
 c 9 68,90 68,80
 o 68,86,16,6 wyrmkin|The Guards' Post|dg_vlh_desk
@@ -229,7 +229,7 @@ c 6 98,42 101,52
 r 101,54,5.5,6 arakkoa|The Arakkoa Cell|dg_vlh_cells
 c 7 96,55 88,57
 c 6 92,60 94,70
-r 95,72,6,5 firehound|The Hound Cell
+r 95,72,6,5 corehound|The Hound Cell
 c 6 90,72 84,68
 boss 72,56
 @gundrak|Gundrakk|The Gundrakk Gate|jungle|temple|Gundrak1|WoW's Gundrak
@@ -248,9 +248,9 @@ o 54,79,10,4 drakkarioracle|The South Landing
 w 55,67,6.5,6
 o 48,67,4.5,7 drakkari|The West Bank
 c 5 47,62 44,63 40,64
-r 38,69,4.5,6 gorloc|Eck's Pool|dg_gdk_idol
+r 38,69,4.5,6 ruinsdweller|Eck's Pool|dg_gdk_idol
 c 5 39,63 38,58
-r 38,54,5.5,5.5,-25 gorloc|The Ruined Hall
+r 38,54,5.5,5.5,-25 ruinsdweller|The Ruined Hall
 c 5 52,62 52,54
 r 52,49,6,5.5 diretroll|The Cave of Mam'toth|dg_gdk_mammoth
 c 5 52,43 52,38
@@ -265,7 +265,7 @@ c 6 69,38 69,30
 o 69,33,4.5,4.5 rhino|The Rhino Steps
 r 68,20,10,9 -|The Ritual Chamber of Akali|dg_gdk_rhino
 boss 69,22
-@hallsofstone|The Hall of Stones|The Stone Gate|dunmorogh|titan|Ulduar77|WoW's Halls of Stone
+@hallsofstone|The Hall of Stones|The Stone Gate|cave|titan|Ulduar77|WoW's Halls of Stone
 camp 50,36
 c 5 53,36 58,36
 r 60,36,6,4 irondwarf|The Outer Post
@@ -274,8 +274,8 @@ o 75,36,8,7.5 ironrunner|The Round Hall|dg_hos_orb
 c 6 75,43 75,56
 r 75,52,5,7 irondwarf|The Hall of the High Father|dg_hos_keeper
 c 5 70,52 64,52
-o 55,51,8,4.6 rockelemental|The Crystalline Quarry|dg_hos_quarry
-o 49,65,6.5,9 rockelemental|The Shardling Pit
+o 55,51,8,4.6 shardling|The Crystalline Quarry|dg_hos_quarry
+o 49,65,6.5,9 shardling|The Shardling Pit
 o 59,63,5.5,8 -|Krystallus's Hollow|dg_hos_crystals
 c 5 46,56 46,52
 c 5 75,58 75,74
@@ -291,7 +291,7 @@ c 5 75,29 75,20
 r 75,23,3.6,4.5 irongiant|The Giants' Stair
 o 75,12.5,11,6 -|The Forge of Wills|dg_hos_forge
 boss 75,12
-@hallsoflightning|The Hall of Lightnings|The Storm Gate|dunmorogh|titan|HallsofLightning|WoW's Halls of Lightning
+@hallsoflightning|The Hall of Lightnings|The Storm Gate|cave|titan|HallsofLightning|WoW's Halls of Lightning
 camp 7,53
 c 6 9,53 48,53
 r 19,53,7,5 ironvrykul|The Entry Hall|dg_hol_guardian
@@ -418,15 +418,15 @@ boss 66,25
 @hallsofreflection|The Hall of Reflections|Frostmourne's Door|crypt|scourge|HallsofReflection|WoW's Halls of Reflection
 camp 70,92
 c 7 68,90 63,83
-o 58,79,9.5,9.5 ghost|Frostmourne's Hall|dg_hor_altar
-r 53,87,4,4 ghost|The South Niche
-r 64,71,4,4 wraith|The North Niche
+o 58,79,9.5,9.5 spectralfootman|Frostmourne's Hall|dg_hor_altar
+r 53,87,4,4 ghostlypriest|The South Niche
+r 64,71,4,4 phantommage|The North Niche
 c 7 53,74 40,63
-o 39,62,7,6.5 wraith|The Frostsworn Hall|dg_hor_fountain
+o 39,62,7,6.5 spectralfootman|The Frostsworn Hall|dg_hor_fountain
 c 7 36,58 25,46
 r 30,52,6,5.5,45 apparition|The Hall of Portraits|dg_hor_statues
 c 7 22,43 17,34
-o 14,29,9.5,9 ghost|The Frosted Gate|dg_hor_mirror
+o 14,29,9.5,9 ghostlypriest|The Frosted Gate|dg_hor_mirror
 c 9 22,20 28,18 40,27 50,35 60,42 72,52 84,60 96,69 108,80
 o 35,23,10,7 ghoul|The First Ice Wall|dg_hor_icewall
 o 51,35,9.5,7.5 mossflayer|The Second Ice Wall

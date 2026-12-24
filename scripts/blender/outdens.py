@@ -11,6 +11,8 @@
 #                   arms, a skirt of leaves, roots like claws. Three coats: blue and green, white and red, the tulip's gold.
 #   proteanhorror   a legless trunk dragged on two strong arms, three tails behind, its head all mouth under a crest of horn.
 #                   Two coats: white, and black and red.
+#   ruinsdweller    (Gundrak's) a lizard on two legs, more than half of it head: an underbite of long teeth, webbed fins fanned
+#                   from the crown and cheeks, two spiked whiskers, thin arms, a banded tail held high. Two coats: olive, blue.
 #   warhound        the Shattered Hand's: black and shaggy, a mask and collar of spiked bone, a red saddle, red bindings.
 #
 #   python scripts/blender/outdens.py <dir with the .gltf rigs> <out dir> <form>
@@ -259,6 +261,50 @@ def warhound():
         return p.layer(c, ((OB.HEAD, hc), (OB.FUR, locks(p, BK)), (OB.PLATE, p.hide(rgb(120, 74, 52), rgb(214, 160, 128), rgb(248, 214, 186), 4.0) * p.occ), (OB.SPIKE, bone), (OB.FIN, red), (OB.SKIN, p.hide(rgb(110, 22, 10), rgb(214, 66, 30), rgb(250, 130, 70)) * p.occ), (OB.TOOTH, horns(p, ((180, 160, 130), (240, 230, 206), (255, 252, 240)))), (OB.NOSE, rgb(20, 16, 20) * one(p)), (OB.NAIL, horns(p, ((60, 56, 64), (150, 146, 152), (236, 232, 230)))), (OB.EYE, rgb(130, 230, 255) * one(p))))
     b.paint(paint, strength=0.5)
 FORMS['warhound'] = warhound
+
+
+@form
+def ruinsdweller():       # (Northrend's: what Eck bred in Gundrak's drowned halls)
+    B = [('hips', (0, 0.35, 1.2), (0, -0.1, 1.25), 'root'), ('chest', (0, -0.1, 1.25), (0, -0.5, 1.45), 'hips'), ('head', (0, -0.42, 1.5), (0, -1.2, 1.5), 'chest'), ('jaw', (0, -0.55, 1.3), (0, -1.25, 1.12), 'head'),
+         ('tail1', (0, 0.6, 1.25), (0, 1.1, 1.4), 'hips'), ('tail2', (0, 1.1, 1.4), (0, 1.48, 1.8), 'tail1'), ('tail3', (0, 1.48, 1.8), (0, 1.6, 2.4), 'tail2'),
+         ('thigh.*', (0.34, 0.35, 1.2), (0.55, 0.02, 0.82), 'hips'), ('shin.*', (0.55, 0.02, 0.82), (0.58, 0.42, 0.36), 'thigh.*'), ('foot.*', (0.58, 0.42, 0.36), (0.62, -0.05, 0.08), 'shin.*'),
+         ('arm.*', (0.36, -0.32, 1.12), (0.56, -0.2, 0.74), 'chest'), ('hand.*', (0.56, -0.2, 0.74), (0.46, -0.72, 0.52), 'arm.*')]
+    def flesh(bl, tb):
+        bl((0, 0.3, 1.2), 0.46, 0.95, 1.15, 0.9); bl((0, -0.12, 1.15), 0.46, 0.98, 1.1, 0.95); tb((0, 0.5, 1.22), (0, 1.1, 1.4), 0.27, 0.17); tb((0, 1.1, 1.4), (0, 1.48, 1.8), 0.17, 0.12); tb((0, 1.48, 1.8), (0, 1.6, 2.4), 0.12, 0.05)
+        # the head: more than half of it, a high ridged skull running down to a blunt snout, the jaw thrust out below
+        bl((0, -0.5, 1.72), 0.5, 0.92, 1.1, 0.88); bl((0, -0.2, 1.86), 0.36, 0.8, 1.2, 0.8); bl((0, -0.88, 1.6), 0.38, 0.92, 1.15, 0.72); bl((0, -1.14, 1.46), 0.25, 1.05, 1.0, 0.66); bl((0, -0.55, 1.22), 0.34, 1.1, 1.1, 0.7); bl((0, -0.98, 1.1), 0.25, 1.35, 1.35, 0.5); bl((0, -1.24, 1.12), 0.17, 1.5, 0.9, 0.55)
+        for s in (1, -1):
+            bl((0.3 * s, -0.66, 1.9), 0.17, 0.8, 1.7, 0.6, rot=rot(X_, 0.35)); bl((0.33 * s, -0.42, 1.44), 0.24, 0.8, 1.1, 1.1)
+            tb((0.3 * s, 0.38, 1.22), (0.55 * s, 0.02, 0.84), 0.29, 0.19); tb((0.55 * s, 0.02, 0.82), (0.58 * s, 0.42, 0.38), 0.17, 0.12); tb((0.58 * s, 0.42, 0.36), (0.62 * s, 0.02, 0.12), 0.125, 0.12); bl((0.62 * s, -0.04, 0.09), 0.17, 1.25, 1.3, 0.5)
+            tb((0.34 * s, -0.32, 1.12), (0.56 * s, -0.2, 0.74), 0.125, 0.085); tb((0.56 * s, -0.2, 0.74), (0.46 * s, -0.7, 0.52), 0.085, 0.07); bl((0.45 * s, -0.76, 0.5), 0.1, 1.1, 1.2, 0.6)
+        bl((0, -1.12, 1.29), 0.13, 3.2, 2.6, 0.5, neg=True, stiff=4)
+    o = Own('ruinsdweller', B, flesh, pos=0.14, voxel=0.024, ratio=0.13, ao=0.3, bias={'head': 1.4}); tg = o.tg
+    o.ball((0, -0.95, 1.29), (0.32, 0.36, 0.09), MOUTH, 'head', g=0, seg=14)
+    for k in range(9):       # the underbite: long teeth up from the jaw, fewer coming down
+        u = (k - 4) / 4; y = -1.36 + 0.42 * u * u; x = 0.3 * u; tg((x, y + 0.03, 1.13), (0.25 * u, -0.25, 1), 0.27 if k % 2 == 0 else 0.19, 0.046, TOOTH, 'jaw', rings=5); k % 2 and tg((x * 0.9, y + 0.09, 1.42), (0.1 * u, -0.1, -1), 0.17, 0.042, TOOTH, 'head', rings=5)
+    o.eyes(0.29, -0.86, 1.76, (0.115, 0.115, 0.115), d=(0.85, -0.45, 0.15))
+    for s in (1, -1):       # heavy lids and brows, scowling down to the snout
+        o.ball((0.33 * s, -0.86, 1.88), (0.13, 0.24, 0.07), HEAD, 'head', rot(X_, 0.45) @ rot(Y_, 0.35 * s), 0.6, 12, 8); o.ball((0.34 * s, -0.82, 1.64), (0.1, 0.19, 0.05), HEAD, 'head', rot(X_, 0.2), 0.3, 12, 8)
+        loc = K.hit(o.bt, V((0.29 * s, -0.86, 1.76)) + V((0.85 * s, -0.45, 0.15)).normalized() * 0.6, -V((0.85 * s, -0.45, 0.15)).normalized())[0]; q = V((0.85 * s, -0.45, 0.15)).normalized(); loc and o.ball(loc + q * 0.108, (0.02, 0.022, 0.085), WING2, 'head', V((0, 1, 0)).rotation_difference(q), 0, 8, 6)
+    def fin(at, d, L, w, bone, thin=X_): d = V(d).normalized(); o.path([V(at) + d * (L * i / 7 - 0.06) + V((0, 0.12 * L, 0)) * (i / 7) ** 2 for i in range(8)], [max(0.012, w * (0.8 + 1.1 * t - 1.88 * t ** 2.2)) for t in (i / 7 for i in range(8))], WING, bone, sides=7, flat=0.16, n0=V(thin))
+    for y, z, L, w in ((-0.72, 2.0, 0.5, 0.19), (-0.38, 2.12, 0.85, 0.25), (0.02, 2.0, 0.8, 0.26)): fin((0, y, z), (0, 0.75, 1), L, w, 'head')
+    for s, x in SIDES:
+        for dz, L in ((0.75, 1.0), (0.2, 1.05), (-0.35, 0.7)): fin((0.36 * s, -0.24, 1.66), (0.75 * s, 0.8, dz), L, 0.25, 'head', (0.8 * s, -0.75, 0))
+        s > 0 and tg((0, 1.59, 2.3), (0, 0.1, 1), 0.5, 0.058, SPIKE, 'tail3', rings=5)
+        # a spiked whisker hanging from each side of the snout
+        P = curve([(0.24 * s, -1.2, 1.42), (0.36 * s, -1.4, 1.3), (0.38 * s, -1.42, 0.9), (0.34 * s, -1.36, 0.5)], 9); o.path(P, [0.05, 0.05, 0.047, 0.045, 0.045, 0.05, 0.06, 0.06, 0.012], LEG, 'head', sides=7)
+        for i in (4, 5, 6, 7): tg(P[i], (s, -0.35, -0.25), 0.17, 0.04, TOOTH, 'head', rings=4); tg(P[i], (-s * 0.6, -0.8, -0.25), 0.15, 0.036, TOOTH, 'head', rings=4)
+        for a in (-0.75, 0, 0.75): tg(((0.62 + 0.13 * math.sin(a)) * s, -0.14, 0.08), (math.sin(a) * s, -math.cos(a), 0), 0.38, 0.085, SPIKE, f'foot.{x}', flat=0.6); tg(((0.62 + 0.42 * math.sin(a)) * s, -0.14 - 0.28 * math.cos(a), 0.09), (math.sin(a) * s, -math.cos(a), -0.15), 0.17, 0.045, TOOTH, f'foot.{x}', rings=4)
+        for a in (-0.6, 0, 0.6): tg((0.45 * s, -0.8, 0.5), (math.sin(a), -math.cos(a), -0.12), 0.24, 0.034, TOOTH, f'hand.{x}', rings=5, bend=V((0, 0, -1)), bendk=0.4)
+    for y, z, b_ in ((0.25, 1.58, 'hips'), (0.55, 1.5, 'hips'), (0.9, 1.52, 'tail1')): fin((0, y, z), (0, 0.8, 1), 0.3, 0.14, b_)
+    COATS['ruinsdweller'] = {'blue': coat(skin=((16, 30, 44), (52, 84, 108), (128, 166, 184)), belly=(120, 176, 176), band=(12, 18, 30), fin=((20, 70, 92), (90, 180, 190)), eye=(120, 255, 190))}
+    base = coat(skin=((34, 42, 14), (104, 116, 40), (200, 194, 92)), belly=(206, 186, 158), band=(34, 38, 14), fin=((84, 76, 24), (222, 128, 50)), eye=(255, 190, 60))
+    def paint(p, C=base):
+        n = p.noise(5.0, 3, 6); sk = p.hide(*C['skin'], 2.6); wr = 0.5 + 0.5 * np.sin(p.z * 34 + p.y * 16 + 3 * n); head = ss(-0.3, -0.5, p.y) * ss(1.3, 1.45, p.z); sk = sk * (1 - 0.42 * wr ** 2 * (1 - 0.35 * head)) * (0.72 + 0.4 * n); sk = mix(sk, C['skin'][2] * p.occ, head * ss(0.2, 0.9, p.up) * 0.5)
+        sk = mix(sk, C['belly'] * p.occ, ss(0.1, -0.55, p.up) * ss(0.7, 0.85, p.z) * ss(0.45, 0.3, p.ax) * (1 - 0.7 * head) * ss(0.7, 0.4, p.y) * 0.85); sk = mix(sk, C['band'] * p.occ, ss(0.35, 0.7, np.sin(p.y * 15 + p.z * 13 + 2 * n)) * ss(0.55, 0.9, p.y) * 0.75); sk = mix(sk, C['band'] * p.occ, ss(0.4, 0.7, np.sin(p.z * 24 + 2 * n)) * ss(0.4, 0.5, p.ax) * ss(0.9, 0.7, p.z) * 0.45)
+        fn = mix(C['fin'][0], C['fin'][1], ss(0.15, 0.95, p.g)) * (0.75 + 0.3 * p.strands(9.0, 5, (1, 0.2, 0.2), 24)) * p.occ
+        return p.layer(sk, ((WING, fn), (LEG, mix(C['skin'][1], C['fin'][1], 0.55) * (0.8 + 0.25 * np.sin(p.g * 30)) * p.occ), (SPIKE, mix(C['skin'][1], C['skin'][2], 0.3) * p.occ), (HEAD, mix(C['skin'][0], C['skin'][1], 0.3 + 0.7 * ss(-0.2, 0.9, p.up)) * p.occ), (WING2, rgb(30, 8, 6) * one(p)), (TOOTH, p.horn(rgb(150, 120, 80), rgb(232, 218, 180), rgb(255, 252, 236))), (MOUTH, rgb(70, 16, 20) * one(p)), (EYE, C['eye'] * one(p))))
+    o.paint(paint, strength=0.5); crawler(o, [('thigh', 1, 0), ('shin', -0.6, 0.12), ('foot', 0.4, 0.2), ('arm', 0.5, 0.5), ('hand', 0.3, 0.55)], tail=('tail1', 'tail2', 'tail3'), jaw='jaw', idle=3, swing=30, bob=0.06, lunge=0.45, rear=14, fall=0.55, lie=-10, roll=78, tamp=8)
 
 
 if __name__ == '__main__':

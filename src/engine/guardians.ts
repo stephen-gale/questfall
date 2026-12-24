@@ -29,7 +29,8 @@ export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fo
   | 'foereaper' | 'sooty' | 'maggoteye' | 'zaricotl' | 'volchan' | 'twinmage' | 'sharptalon' | 'zalazane' | 'emberstrife' | 'deathclasp' | 'azuregos' | 'banehollow' | 'mutanus' | 'eranikus' | 'alzzin' | 'balnazzar' | 'wyrmthalak' | 'somnus' | 'vancleeve' | 'herod' | 'arugal' | 'drakkisath' | 'thredd' | 'caliph' | 'nathanos' | 'doane' | 'whitemane' | 'gandling' | 'gathilzog' | 'nekrosk' | 'kromzer' | 'mugthul' | 'gordokk' | 'taragamon' | 'helculer' | 'thalnus' | 'ukorz' | 'charlgah' | 'thaurisson' | 'tortheldrim' | 'araj' | 'amnennar' | 'kazzek' | 'azrethok' | 'thermaplugg' | 'hexx' | 'omen' | 'akumei' | 'archaedus' | 'theradris' | 'rivendere'
   | 'crystalbark' | 'perobas' | 'thelzan' | 'ursoc' | 'drakuru' | 'krush' | 'timelost' | 'blackknight' | 'vyragosa' | 'archavon' // (Northrend's)
   | 'felreaver' | 'boglash' | 'terokk' | 'durn' | 'grulloc' | 'dimensius' | 'doomwalker' // (Outland's)
-  | 'vazruden' | 'kelidan' | 'kargath' | 'quagmirran' | 'blackstalker' | 'kalithresh' | 'shaffar' | 'maladaar' | 'ikiss' | 'murmur' | 'epochhunter' | 'aeonus' | 'pathaleon' | 'warpsplinter' | 'skyriss' | 'kaelthas'; // (Outland's dungeons')
+  | 'vazruden' | 'kelidan' | 'kargath' | 'quagmirran' | 'blackstalker' | 'kalithresh' | 'shaffar' | 'maladaar' | 'ikiss' | 'murmur' | 'epochhunter' | 'aeonus' | 'pathaleon' | 'warpsplinter' | 'skyriss' | 'kaelthas' // (Outland's dungeons')
+  | 'ingvar' | 'ymiron' | 'keristrasza' | 'eregos' | 'anubarak' | 'volazj' | 'tharonja' | 'cyanigosa' | 'galdarah' | 'sjonnir' | 'loken' | 'malganis' | 'trialknight' | 'devourer' | 'tyrannus' | 'marwyn'; // (Northrend's dungeons')
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -585,6 +586,101 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Flame Strike', look: 'fire', every: 12, time: 1.8, radius: 6, hit: 1.3 },
     { kind: 'nova', name: 'Gravity Lapse', look: 'storm', every: 19, time: 2, radius: 7, hit: 1.1 },
     { kind: 'call', name: 'Sunblade Guard', look: 'fire', at: [0.65, 0.35], type: 'bloodelf', n: 3 }] },
+  // Utgarde Keep's Ingvar the Plunderer.
+  ingvar: { zone: 'utgardekeep', name: 'Ingvarr the Plunderer', base: 'vrykul', escort: 'vrykul', def: { hp: 1700, damage: 34, radius: 0.9, reach: 3, windup: 1.15, speed: 3.4 }, moves: [
+    { kind: 'nova', name: 'Smash', look: 'earth', every: 10, time: 1.8, radius: 5.5, hit: 1.5 },
+    { kind: 'nova', name: 'Staggering Roar', look: 'blood', every: 16, time: 1.6, radius: 6, hit: 1 },
+    { kind: 'heal', name: 'Annhilde\'s Call', look: 'frost', every: 60, time: 3, below: 0.35, share: 0.15 },
+    { kind: 'call', name: 'Dragonflayers', look: 'blood', at: [0.6], type: 'vrykul', n: 3 }] },
+  // Utgarde Pinnacle's King Ymiron.
+  ymiron: { zone: 'utgardepinnacle', name: 'King Ymirron', base: 'ymirjar', escort: 'ymirjar', def: { hp: 1850, damage: 35, radius: 1, reach: 3.1, windup: 1.15, speed: 3.4 }, moves: [
+    { kind: 'nova', name: 'Dark Slash', look: 'blood', every: 10, time: 1.4, radius: 4.6, hit: 1.5 },
+    { kind: 'nova', name: 'Bane', look: 'storm', every: 15, time: 2, radius: 6.5, hit: 1.2 },
+    { kind: 'bolt', name: 'Spirit Strike', look: 'frost', every: 9, time: 1.8, hit: 1.3, shot: 'shadow', speed: 11 },
+    { kind: 'call', name: 'The King\'s Dead', look: 'frost', at: [0.7, 0.35], type: 'ymirjar', n: 2 }] },
+  // The Nexus's Keristrasza.
+  keristrasza: { zone: 'nexus', name: 'Keristrassa', base: 'wyrm', escort: 'whelp', def: { hp: 1650, damage: 33, radius: 1.4, reach: 3.6, windup: 1.4, speed: 2.9 }, moves: [
+    { kind: 'bolt', name: 'Crystalfire Breath', look: 'frost', every: 8, time: 1.8, hit: 1.4, shot: 'waterbolt', speed: 12 },
+    { kind: 'nova', name: 'Intense Cold', look: 'frost', every: 13, time: 2, radius: 7, hit: 1.1 },
+    { kind: 'nova', name: 'Crystallise', look: 'frost', every: 19, time: 2.2, radius: 6, hit: 1.3 },
+    { kind: 'call', name: 'Azure Whelps', look: 'frost', at: [0.6], type: 'whelp', n: 3 }] },
+  // The Oculus's Ley-Guardian Eregos.
+  eregos: { zone: 'oculus', name: 'Ley-Guardian Eregoss', base: 'wyrm', escort: 'centrifuge', def: { hp: 1700, damage: 33, radius: 1.4, reach: 3.6, windup: 1.4, speed: 3 }, moves: [
+    { kind: 'bolt', name: 'Arcane Volley', look: 'storm', every: 7, time: 1.6, hit: 1.2, shot: 'lightning', speed: 13 },
+    { kind: 'nova', name: 'Planar Shift', look: 'storm', every: 17, time: 2.4, radius: 7, hit: 1.5 },
+    { kind: 'enrage', name: 'Enraged Assault', look: 'storm', below: 0.4, hit: 1.3 },
+    { kind: 'call', name: 'Ley-Whelps', look: 'storm', at: [0.7, 0.35], type: 'whelp', n: 3 }] },
+  // Azjol-Nerub's Anub'arak.
+  anubarak: { zone: 'azjolnerub', name: 'Anub\'arrak', base: 'crusher', escort: 'nerubian', def: { hp: 1800, damage: 35, radius: 1.6, reach: 3.8, windup: 1.35, speed: 2.7 }, moves: [
+    { kind: 'nova', name: 'Pound', look: 'earth', every: 10, time: 2.2, radius: 5.5, hit: 1.7 },
+    { kind: 'bolt', name: 'Impaling Spines', look: 'earth', every: 9, time: 1.7, hit: 1.3, shot: 'rock', speed: 12 },
+    { kind: 'nova', name: 'Leeching Swarm', look: 'venom', every: 16, time: 2, radius: 6.5, hit: 1.1 },
+    { kind: 'call', name: 'Carrion Beetles', look: 'venom', at: [0.75, 0.5, 0.25], type: 'scarab', n: 4 }] },
+  // Ahn'kahet's Herald Volazj.
+  volazj: { zone: 'ahnkahet', name: 'Herald Volazz', base: 'faceless', escort: 'duskzealot', def: { hp: 1650, damage: 31, radius: 1.2, reach: 3, windup: 1.3, speed: 2.8, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
+    { kind: 'bolt', name: 'Mind Flay', look: 'storm', every: 8, time: 1.8, hit: 1.3, shot: 'shadow', speed: 11 },
+    { kind: 'nova', name: 'Shadow Bolt Volley', look: 'storm', every: 12, time: 1.8, radius: 6.5, hit: 1.2 },
+    { kind: 'nova', name: 'Shiver', look: 'frost', every: 17, time: 1.6, radius: 5, hit: 1.1 },
+    { kind: 'call', name: 'Insanity', look: 'storm', at: [0.66, 0.33], type: 'faceless', n: 1 }] },
+  // Drak'Tharon Keep's The Prophet Tharon'ja.
+  tharonja: { zone: 'draktharon', name: 'The Prophet Tharron\'ja', base: 'windserpent', escort: 'mossflayer', def: { hp: 1600, damage: 32, radius: 1, reach: 3, windup: 1.15, speed: 3.5 }, moves: [
+    { kind: 'bolt', name: 'Lightning Breath', look: 'storm', every: 8, time: 1.7, hit: 1.3, shot: 'lightning', speed: 13 },
+    { kind: 'nova', name: 'Curse of Life', look: 'blood', every: 13, time: 2, radius: 6.5, hit: 1.2 },
+    { kind: 'nova', name: 'Poison Cloud', look: 'venom', every: 17, time: 1.8, radius: 5.5, hit: 1.1 },
+    { kind: 'call', name: 'The Risen', look: 'venom', at: [0.6, 0.3], type: 'mossflayer', n: 3 }] },
+  // The Violet Hold's Cyanigosa.
+  cyanigosa: { zone: 'violethold', name: 'Cyanigossa', base: 'wyrm', escort: 'wyrmkin', def: { hp: 1700, damage: 33, radius: 1.4, reach: 3.6, windup: 1.35, speed: 3.1 }, moves: [
+    { kind: 'bolt', name: 'Blizzard Breath', look: 'frost', every: 8, time: 1.8, hit: 1.4, shot: 'waterbolt', speed: 12 },
+    { kind: 'nova', name: 'Arcane Vacuum', look: 'storm', every: 16, time: 2.2, radius: 7, hit: 1.2 },
+    { kind: 'nova', name: 'Tail Sweep', look: 'earth', every: 11, time: 1.3, radius: 5, hit: 1.2 },
+    { kind: 'call', name: 'Portal Guardians', look: 'storm', at: [0.7, 0.35], type: 'wyrmkin', n: 3 }] },
+  // Gundrak's Gal'darah.
+  galdarah: { zone: 'gundrak', name: 'Gal\'darrah', base: 'drakkari', escort: 'drakkari', def: { hp: 1650, damage: 33, radius: 0.85, reach: 2.8, windup: 1.05, speed: 3.8 }, moves: [
+    { kind: 'charge', name: 'Stampede', look: 'earth', every: 12, time: 0.9, from: 5, hit: 1.4 },
+    { kind: 'nova', name: 'Whirling Slash', look: 'blood', every: 11, time: 1.5, radius: 5, hit: 1.3 },
+    { kind: 'enrage', name: 'Rhino\'s Blood', look: 'blood', below: 0.45, hit: 1.35 },
+    { kind: 'call', name: 'Rhino Spirit', look: 'earth', at: [0.6], type: 'rhino', n: 1 }] },
+  // The Halls of Stone's Sjonnir the Ironshaper.
+  sjonnir: { zone: 'hallsofstone', name: 'Sjonnirr the Ironshaper', base: 'irondwarf', escort: 'irondwarf', def: { hp: 1650, damage: 32, radius: 0.8, reach: 2.2, windup: 1.1, speed: 3.1 }, moves: [
+    { kind: 'nova', name: 'Lightning Ring', look: 'storm', every: 13, time: 2, radius: 6.5, hit: 1.4 },
+    { kind: 'bolt', name: 'Chain Lightning', look: 'storm', every: 8, time: 1.7, hit: 1.3, shot: 'lightning', speed: 13 },
+    { kind: 'call', name: 'Forged Iron', look: 'earth', at: [0.75, 0.5, 0.25], type: 'irondwarf', n: 3 }] },
+  // The Halls of Lightning's Loken.
+  loken: { zone: 'hallsoflightning', name: 'Lokken', base: 'ironvrykul', escort: 'ironvrykul', def: { hp: 1850, damage: 35, radius: 1.2, reach: 3.4, windup: 1.35, speed: 2.7 }, moves: [
+    { kind: 'nova', name: 'Lightning Nova', look: 'storm', every: 14, time: 2.8, radius: 7.5, hit: 1.9 },
+    { kind: 'bolt', name: 'Arc Lightning', look: 'storm', every: 7, time: 1.6, hit: 1.3, shot: 'lightning', speed: 13 },
+    { kind: 'nova', name: 'Pulsing Shockwave', look: 'storm', every: 10, time: 1.4, radius: 5, hit: 1.1 },
+    { kind: 'call', name: 'The Iron Guard', look: 'storm', at: [0.5], type: 'ironvrykul', n: 2 }] },
+  // The Culling of Stratholme's Mal'Ganis.
+  malganis: { zone: 'culling', name: 'Mal\'Gannis', base: 'dreadlord', escort: 'zombie', def: { hp: 1700, damage: 33, radius: 0.95, reach: 2.8, windup: 1.1, speed: 3.4 }, moves: [
+    { kind: 'bolt', name: 'Mind Blast', look: 'storm', every: 8, time: 1.7, hit: 1.4, shot: 'shadow', speed: 12 },
+    { kind: 'nova', name: 'Carrion Swarm', look: 'venom', every: 12, time: 1.9, radius: 6.5, hit: 1.3 },
+    { kind: 'nova', name: 'Sleep', look: 'storm', every: 18, time: 1.8, radius: 5, hit: 0.9 },
+    { kind: 'heal', name: 'Vampiric Touch', look: 'blood', every: 28, time: 2.6, below: 0.5, share: 0.06 }] },
+  // The Trial of the Champion's The Black Knight.
+  trialknight: { zone: 'trialchampion', name: 'The Blackest Knight', base: 'deathknight', escort: 'argent', def: { hp: 1600, damage: 32, radius: 0.8, reach: 2.7, windup: 1.05, speed: 3.6 }, moves: [
+    { kind: 'nova', name: 'Icy Touch', look: 'frost', every: 10, time: 1.5, radius: 5, hit: 1.2 },
+    { kind: 'bolt', name: 'Death\'s Respite', look: 'storm', every: 9, time: 1.7, hit: 1.3, shot: 'shadow', speed: 12 },
+    { kind: 'heal', name: 'No Flesh Left', look: 'blood', every: 60, time: 2.6, below: 0.4, share: 0.12 },
+    { kind: 'call', name: 'Champions Risen', look: 'venom', at: [0.66, 0.33], type: 'ghoul', n: 3 }] },
+  // The Forge of Souls's Devourer of Souls.
+  devourer: { zone: 'forgeofsouls', name: 'Devourer of the Souls', base: 'voidwraith', escort: 'soulreaper', def: { hp: 1650, damage: 32, radius: 1.3, reach: 3.2, windup: 1.25, speed: 2.8, ranged: { shot: 'shadow', speed: 10, range: 5 } }, moves: [
+    { kind: 'bolt', name: 'Phantom Blast', look: 'storm', every: 8, time: 1.8, hit: 1.4, shot: 'shadow', speed: 12 },
+    { kind: 'nova', name: 'Wailing Souls', look: 'frost', every: 16, time: 2.8, radius: 7.5, hit: 1.8 },
+    { kind: 'nova', name: 'Well of Souls', look: 'storm', every: 11, time: 1.8, radius: 5, hit: 1.2 },
+    { kind: 'call', name: 'Unleashed Souls', look: 'frost', at: [0.7, 0.35], type: 'apparition', n: 3 }] },
+  // The Pit of Saron's Scourgelord Tyrannus.
+  tyrannus: { zone: 'pitofsaron', name: 'Scourgelord Tyrannuss', base: 'deathknight', escort: 'brute', def: { hp: 1700, damage: 34, radius: 0.9, reach: 2.9, windup: 1.1, speed: 3.4 }, moves: [
+    { kind: 'nova', name: 'Forceful Smash', look: 'earth', every: 10, time: 1.4, radius: 4.8, hit: 1.5 },
+    { kind: 'bolt', name: 'Icy Blast', look: 'frost', every: 8, time: 1.8, hit: 1.3, shot: 'waterbolt', speed: 11 },
+    { kind: 'enrage', name: 'Unholy Power', look: 'venom', below: 0.4, hit: 1.4 },
+    { kind: 'call', name: 'Fallen Warriors', look: 'frost', at: [0.66, 0.33], type: 'minion', n: 4 }] },
+  // The Halls of Reflection's Marwyn.
+  marwyn: { zone: 'hallsofreflection', name: 'Marwynn', base: 'deathknight', escort: 'geist', def: { hp: 1600, damage: 32, radius: 0.8, reach: 2.6, windup: 1.05, speed: 3.6 }, moves: [
+    { kind: 'nova', name: 'Obliterate', look: 'frost', every: 9, time: 1.3, radius: 4.4, hit: 1.5 },
+    { kind: 'nova', name: 'Well of Corruption', look: 'venom', every: 13, time: 2, radius: 6, hit: 1.2 },
+    { kind: 'bolt', name: 'Shared Suffering', look: 'blood', every: 10, time: 1.8, hit: 1.3, shot: 'shadow', speed: 11 },
+    { kind: 'call', name: 'Those Who Failed', look: 'frost', at: [0.75, 0.5, 0.25], type: 'geist', n: 3 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help

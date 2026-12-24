@@ -48,6 +48,22 @@ BLACK = ['060608', '24242c', '6c6c78']
 
 # name: (the mob whose atlas, [(texels, ramp, brightness gain)])
 COATS = {
+    # Northrend's dungeons' coats: the Nexus's crystal frayer and keeper, Azjol-Nerub's cave beast, Volkhan's slag, the Oculus's azure drakes, Krystallus's shardlings.
+    'frayer_crystal': ('frayer', [
+        (dict(hue=(70, 260), sat=(.08, 1), val=(0, .35)), ['06302c', '14746c', '3cb8a4'], 2.0), (dict(hue=(70, 260), sat=(.08, 1)), ['0c5c58', '38b4a4', 'a0f4dc', 'f0fffa'], 1.0)]),
+    'treant_crystal': ('treant', [(dict(), ['101c38', '3c5c94', '86b0e0', 'e4f6ff'], 1.25)]),
+    'fungalgiant_cave': ('fungalgiant', [
+        (dict(hue=(265, 340), sat=(.12, 1), val=(.45, 1)), ['3a140c', 'a8443c', 'e88074'], 1.0), (dict(hue=(265, 340), sat=(.12, 1)), ['3c1020', 'a04860', 'e08c98'], 1.8),
+        (dict(hue=(200, 264), sat=(.1, 1)), ['241208', '6c4024', 'a87848', 'd0a878'], 1.1), (dict(hue=(150, 199), sat=(.1, .75)), ['2c1a0c', '7c5430', 'b88c58'], 1.2)]),
+    'rockelemental_slag': ('rockelemental', [(dict(sat=(0, .42)), ['070608', '1c1a1e', '3c3a40', '7a7478'], .8), (dict(hue=(10, 60), sat=(.42, 1), val=(0, .5)), ['c03008', 'ff7020', 'ffb050'], 2.0)]),
+    'drake_azure': ('drake', [(dict(sat=(.18, 1)), ['04101c', '144a7c', '3c9cd8', 'b0ecff'], 1.1)]),
+    'shardling': ('giant', [(dict(), ['140a06', '4c2814', '945028', 'e8a050'], 1.0)]),
+    # Frostmourne's ghosts (the Halls of Reflection): the footman steel blue, the mage dark blue edged pale gold, the priest sea-green.
+    'spectralfootman': ('crusader', [(dict(), ['06141e', '1c4a62', '5c9cb4', 'c8f4ff'], 1.1)]),
+    'phantommage': ('argentpriest', [
+        (dict(hue=(20, 62), sat=(.4, 1)), ['1c2418', '6c7c4c', 'c8d490'], 1.1), (dict(), ['040c18', '16304c', '4478a0', 'a8dcf4'], .85)]),
+    'ghostlypriest': ('bloodelfcaster', [
+        (dict(hue=(25, 62), sat=(.4, 1)), ['0c2c14', '4c8c50', 'c0f4a8'], 1.1), (dict(), ['061a18', '1c5c58', '5cb4a0', 'd4fff0'], 1.2)]),
     # Outland's dungeons. Quagmirran: the bog lord in moss and mud, no violet; the Black Stalker: a strider gone black and lime.
     'quagmirran': ('fungalgiant', [
         (dict(hue=(265, 340), sat=(.12, 1)), ['14180c', '4a5226', '8c8f4c', 'c8c98c'], 1.1),

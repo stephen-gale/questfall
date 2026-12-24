@@ -20,7 +20,7 @@ const HALL: Record<HallStyle, { deep: number; mist: number; stone: number; moon?
 };
 /** The dungeons under the open sky: graveyards, ruins, streets and heights. Every other one is under a roof or the ground,
  *  so from behind him no sky shows past its walls, only the dark. */
-const OPEN_AIR = new Set<ZoneKind>(['scarletgraveyard', 'razorfenkraul', 'razorfendowns', 'zulfarak', 'diremauleast', 'diremaulwest', 'diremaulnorth', 'stratholmeliving', 'stratholmedead', 'ramparts', 'oldhillsbrad', 'blackmorass']);
+const OPEN_AIR = new Set<ZoneKind>(['scarletgraveyard', 'razorfenkraul', 'razorfendowns', 'zulfarak', 'diremauleast', 'diremaulwest', 'diremaulnorth', 'stratholmeliving', 'stratholmedead', 'ramparts', 'oldhillsbrad', 'blackmorass', 'oculus', 'culling', 'trialchampion', 'pitofsaron']);
 /** The dark a roofed dungeon's far end goes into (null: not one), given its haze's colour. */
 export function darkOf(k: ZoneKind, fog: number): THREE.Color | null {
   const m = MAPS[k as ZoneId]; if (!m || !(m.dungeon || m.hall) || OPEN_AIR.has(k)) return null;

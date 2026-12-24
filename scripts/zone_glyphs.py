@@ -90,6 +90,22 @@ ZONES = {
   'botanica': 'lorc/vine-flower',
   'arcatraz': 'delapouite/prisoner',
   'magisters': 'lorc/sunrise',
+  'utgardekeep': 'lorc/horned-helm',
+  'utgardepinnacle': 'delapouite/viking-longhouse',
+  'nexus': 'lorc/crystal-shine',
+  'oculus': 'lorc/transportation-rings',
+  'azjolnerub': 'lorc/hanging-spider',
+  'ahnkahet': 'lorc/interlaced-tentacles',
+  'draktharon': 'lorc/totem-head',
+  'violethold': 'lorc/imprisoned',
+  'gundrak': 'delapouite/rhinoceros-horn',
+  'hallsofstone': 'lorc/gear-hammer',
+  'hallsoflightning': 'lorc/lightning-storm',
+  'culling': 'lorc/flame-tunnel',
+  'trialchampion': 'lorc/swords-emblem',
+  'forgeofsouls': 'delapouite/soul',
+  'pitofsaron': 'lorc/mining',
+  'hallsofreflection': 'lorc/mirror-mirror',
 }
 
 def absolute(d):

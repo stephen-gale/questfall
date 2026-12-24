@@ -346,6 +346,15 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Say Aah | collect | 8 horror teeth | Proteous Horrors (%s) | 60% | 260 |
   | Night Light | collect | 6 ray lanterns | Murkfen Rays (%s) | 60% | 260 |
   | Blind Luck | collect | 8 underbat hoods | Blindhood Underbats (%s) | 60% | 260 |
+  | Hats Off | collect | 6 ymirhar helms | Ymirhar Warriors (%s) | 60% | 260 |
+  | Reading Matter | collect | 8 rune shards | Unrelenting Runeconstructs (%s) | 60% | 260 |
+  | Riveting | collect | 10 titanium rivets | Titanium Siegebreakers (%s) | 60% | 260 |
+  | Long in the Tooth | collect | 6 dire tusks | Drakkar Earthbreakers (%s) | 60% | 260 |
+  | Fair Play | collect | 8 champion's favours | Argent champions (%s) | 60% | 260 |
+  | Loose Ends | collect | 6 soul chains | Soulguard Reavers (%s) | 60% | 260 |
+  | Going Round in Circles | collect | 5 centrifuge rings | Centrifuge Constructs (%s) | 60% | 260 |
+  | What Eck Left | collect | 6 dweller fins | Ruin Dwellers | 60% | 260 |
+  | A Bit of Krystallus | collect | 8 amber chips | Crystal Shardlings | 60% | 260 |
   | Shell Company | collect | 5 giant scallop shells | Tidewrack Giants (Ferallas, Azhara, Tanaris) | 60% | 280 |
   | What the Swamp Keeps | collect | 7 bone charms | Mirebound Outcasts (Swamp of Sorrows) | 60% | 260 |
   | A Tall Order | collect | 5 giraffe tail tufts | the Barrens' Longshade Giraffes | 70% | 260 |
@@ -586,6 +595,12 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | A Stitch in Time | slay | slay 9 infinity dragonkin | Infinity dragonkin | every kill | 200 |
   | Shell Shocked | slay | slay 10 bogstrocks | Coilfang Bogstrocks | every kill | 200 |
   | Weeding | slay | slay 10 frayers | Tempest Frayers | every kill | 200 |
+  | A Good Death, Twice | slay | slay 10 ymirhar | Ymirhar | every kill | 200 |
+  | Stone Deaf | slay | break 8 runeconstructs | Unrelenting Runeconstructs | every kill | 200 |
+  | Metal Fatigue | slay | break 9 siegebreakers | Titanium Siegebreakers | every kill | 200 |
+  | Best of Ten | slay | bested 10 champions | Argent champions | every kill | 200 |
+  | Reaping What They Sow | slay | slay 9 soulguards | Soulguard Reavers | every kill | 200 |
+  | The Whole Shift | slay | rest 10 phantoms laid to | Phantoms | every kill | 200 |
   | High Tide | slay | slay 5 sea giants | Tidewrack Giants | every kill | 220 |
   | No Way Home | slay | slay 10 outcasts | Mirebound Outcasts | every kill | 200 |
   | Heads Above | slay | slay 5 giraffes | the Barrens' Longshade Giraffes | every kill | 200 |
@@ -3256,6 +3271,24 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Shatterhand Warhound | 200 | 14 | 0.75 s | 4 | The fel orcs' hounds, as WoW's Warhounds: black and shaggy, a mask and collar of spiked bone, a red saddle. A bite, 1.8 m |
 | Infinity Saboteur | 210 | 16 | 0.9 s | 5 | Dragonkin from the wrong end of time, as WoW's Infinite flight: the dragonspawn in black scale split by pale lightning, dark steel for its gold. A cut, 2.2 m |
 | Infinity Chronomancer | 165 | 17 | 1.05 s | 5 | The Infinite flight's casters: the hooded wyrmkin in the same black. Keep about 9 m away and throw shadow bolts. Hitting them interrupts the cast |
+| Ymirhar Warrior | 270 | 19 | 0.95 s | 6 | King Ymiron's chosen dead, as WoW's Ymirjar: vrykul gone blue-grey, in black iron and wolf fur, horns on the helm. Hits hard and doesn't flinch; a chop, 2.3 m |
+| Ymirhar Necromancer | 190 | 19 | 1.05 s | 6 | The Ymirjar's seers, as WoW's: tall dead women in dark robes and bone. Keep about 9 m away and throw shadow. Hitting them interrupts the cast |
+| Titanium Siegebreaker | 290 | 19 | 0.95 s | 6 | The vrykul as the titans first made them, as WoW's iron vrykul: men of dark riveted metal with a light behind the eyes. Slow to hurt, never flinches; a blow, 2.3 m |
+| Unrelenting Runeconstruct | 280 | 18 | 1.15 s | 6 | The titans' caretakers, as WoW's constructs: square-cut stone with runes alight in the breast, great fists. Slow and hard to knock about; a blow, 2.3 m |
+| Darkrune Giant | 480 | 24 | 1.4 s | 8 | Loken's iron giants, as WoW's Dark Rune Giants: a tower of black plate with a furnace showing at the seams. Always alone; a slow overhead blow, 3.4 m |
+| Anub'an Crusher | 420 | 23 | 1.25 s | 8 | The nerubians' living rams, as WoW's Anub'ar Crushers: a great split teal shell as tall as a cart, two violet shields beside a low horned head, four legs on black hooves. Always alone; a wide stamp, 3.1 m |
+| Faceless Watcher | 340 | 21 | 1.15 s | 7 | The old gods' servants, as WoW's Faceless Ones: a wall of grey-violet flesh with no face, feelers where the mouth should be, one arm a trunk of tentacles. Always alone; a sweep, 2.8 m |
+| Drakkar Earthbreaker | 330 | 21 | 1.1 s | 6 | The Drakkari's dire trolls, as WoW's: twice a troll's width, white-furred shoulders, long tusks, fists like boulders. Doesn't flinch; a blow, 2.7 m |
+| Plaguewalker | 360 | 21 | 1.2 s | 7 | Scourge giants sewn from flesh, as WoW's Plague Walkers: a long stooped body, skin split over the bone, one arm longer than the other. Always alone; a swing, 2.8 m |
+| Argent Lightweilder | 230 | 17 | 0.85 s | 5 | The Argent Crusade's champions, as WoW's: silver plate, a white tabard with the gold sun, a mace and shield. A blow, 2 m |
+| Argent Priestess | 170 | 17 | 1.05 s | 5 | The Crusade's confessors, as WoW's: white robes edged gold, a hood back, a staff with the sun on it. Keep about 9 m away and throw holy fire. Hitting them interrupts the cast |
+| Soulguard Reaver | 260 | 20 | 0.95 s | 6 | The Forge of Souls' harvesters, as WoW's Soulguard Reapers: a hooded thing in torn dark plate, a scythe longer than you. Wide cuts; 2.5 m |
+| Centrifuge Construct | 300 | 19 | 1.1 s | 6 | The Oculus's engines, as WoW's Centrifuge Constructs: rings and plates of blue and violet metal turning round a bright core. Slow and hard to knock about; a blow, 2.5 m |
+| Ruin Dweller | 210 | 17 | 0.8 s | 6 | Eck's brood in Gundrak's drowned halls, as WoW's Ruins Dwellers: a banded lizard on two legs, more than half of it head, orange fins fanned at the crown and cheeks, an underbite of long teeth, spiked whiskers. A bite, 1.9 m |
+| Spectral Footman | 220 | 17 | 0.9 s | 6 | What Frostmourne kept of its soldiers, as WoW's Spectral Footmen: a helmed man in plate, blue and thin enough to see the wall through. A blow, 2 m |
+| Phantom Magus | 160 | 17 | 1.05 s | 6 | A mage the sword took, as WoW's Phantom Mages: long hair, a dark robe edged pale gold, blue light through it. Keeps about 9 m away and throws frost. Hitting it interrupts the cast |
+| Ghostly Confessor | 170 | 17 | 1.05 s | 6 | A priest of Quel'Thalas the sword took, as WoW's Ghostly Priests: an elf in sea-green, long-robed, see-through. Keeps about 9 m away and throws shadow. Hitting it interrupts the cast |
+| Crystal Shardling | 260 | 18 | 1.05 s | 6 | What broke off Krystallus, as WoW's Crystalline Shardlings: a stone man half a giant's height, dark brown with an orange glint. A blow, 2.2 m |
 | Tidewrack Giant | 700 | 31 | 1.4 s | 8 | The coasts' sea giants (Ferallas, Azhara, Tanaris), as WoW's Striders, an elite: blue-green and scaled, a long beard of kelp, finned ears, scallop shells for shoulder plates, an ochre sash hung with weed, a bronze-bound hammer. Hostile, unlike the mountain giants; same slow overhead blow, 2.8 m. Always alone, never a pack |
 | Mirebound Outcast | 175 | 14 | 0.95 s | 3 | The Swamp of Sorrows' broken people, as WoW's Lost Ones: stooping, pot-bellied and lavender, a long drooping face ending in feelers, lit yellow eyes under a leather hood with one horn, bandaged forearms, cloven feet, a spiked club brought down overhand |
 | Longshade Giraffe | 230 | 15 | 1.05 s | 4 | The Barrens' giraffes, as WoW's: patched orange on cream, white below the knee, two black horns swept back, a stiff mane down a neck as long as its legs; 4.3 m to the horns. Leaves you be till hit, then swings its head |
@@ -3455,6 +3488,22 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Warpsplintered | 1700 | 34 | 1.45 s | 60 | The Botanicum's guardian: **War Stomp**, **Arcane Volley**, **Saplings**, **Drink the Saplings**. Blows can't be interrupted |
 | Harbinger Skyrisse | 1650 | 32 | 1.2 s | 60 | The Arcatraxx's guardian: **Mind Rend**, **Fear**, **Illusions**. Blows can't be interrupted |
 | Kael'thos Sunstrider | 1700 | 33 | 1.05 s | 60 | The Magisters' Terraces's guardian: **Pyroblast**, **Flame Strike**, **Gravity Lapse**, **Sunblade Guard**. Blows can't be interrupted |
+| Ingvarr the Plunderer | 1700 | 34 | 1.15 s | 60 | Utgard Keep's guardian: **Smash**, **Staggering Roar**, **Annhilde's Call**, **Dragonflayers**. Blows can't be interrupted |
+| King Ymirron | 1850 | 35 | 1.15 s | 60 | Utgard Pinnacle's guardian: **Dark Slash**, **Bane**, **Spirit Strike**, **The King's Dead**. Blows can't be interrupted |
+| Keristrassa | 1650 | 33 | 1.4 s | 60 | The Nexxus's guardian: **Crystalfire Breath**, **Intense Cold**, **Crystallise**, **Azure Whelps**. Blows can't be interrupted |
+| Ley-Guardian Eregoss | 1700 | 33 | 1.4 s | 60 | The Occulus's guardian: **Arcane Volley**, **Planar Shift**, **Enraged Assault**, **Ley-Whelps**. Blows can't be interrupted |
+| Anub'arrak | 1800 | 35 | 1.35 s | 60 | Azjol-Nerab's guardian: **Pound**, **Impaling Spines**, **Leeching Swarm**, **Carrion Beetles**. Blows can't be interrupted |
+| Herald Volazz | 1650 | 31 | 1.3 s | 60 | Ahn'kahat's guardian: **Mind Flay**, **Shadow Bolt Volley**, **Shiver**, **Insanity**. Blows can't be interrupted |
+| The Prophet Tharron'ja | 1600 | 32 | 1.15 s | 60 | Drak'Tharun Keep's guardian: **Lightning Breath**, **Curse of Life**, **Poison Cloud**, **The Risen**. Blows can't be interrupted |
+| Cyanigossa | 1700 | 33 | 1.35 s | 60 | The Violet Holds's guardian: **Blizzard Breath**, **Arcane Vacuum**, **Tail Sweep**, **Portal Guardians**. Blows can't be interrupted |
+| Gal'darrah | 1650 | 33 | 1.05 s | 60 | Gundrakk's guardian: **Stampede**, **Whirling Slash**, **Rhino's Blood**, **Rhino Spirit**. Blows can't be interrupted |
+| Sjonnirr the Ironshaper | 1650 | 32 | 1.1 s | 60 | The Hall of Stones's guardian: **Lightning Ring**, **Chain Lightning**, **Forged Iron**. Blows can't be interrupted |
+| Lokken | 1850 | 35 | 1.35 s | 60 | The Hall of Lightnings's guardian: **Lightning Nova**, **Arc Lightning**, **Pulsing Shockwave**, **The Iron Guard**. Blows can't be interrupted |
+| Mal'Gannis | 1700 | 33 | 1.1 s | 60 | The Culling of Strathholme's guardian: **Mind Blast**, **Carrion Swarm**, **Sleep**, **Vampiric Touch**. Blows can't be interrupted |
+| The Blackest Knight | 1600 | 32 | 1.05 s | 60 | The Trial of the Champions's guardian: **Icy Touch**, **Death's Respite**, **No Flesh Left**, **Champions Risen**. Blows can't be interrupted |
+| Devourer of the Souls | 1650 | 32 | 1.25 s | 60 | The Forge of the Souls's guardian: **Phantom Blast**, **Wailing Souls**, **Well of Souls**, **Unleashed Souls**. Blows can't be interrupted |
+| Scourgelord Tyrannuss | 1700 | 34 | 1.1 s | 60 | The Pits of Saron's guardian: **Forceful Smash**, **Icy Blast**, **Unholy Power**, **Fallen Warriors**. Blows can't be interrupted |
+| Marwynn | 1600 | 32 | 1.05 s | 60 | The Hall of Reflections's guardian: **Obliterate**, **Well of Corruption**, **Shared Suffering**, **Those Who Failed**. Blows can't be interrupted |
 | Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
 | The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
 | The Tyrant King | 1450 | 34 | 1.45 s | 60 | Un'Gora Crater's boss: the oldest devilsaur in the crater, a Tyrant Devilsaur drawn 6.2 m tall, a slow sweeping bite (4 m); two velociraptors rise with him. Can't be interrupted |

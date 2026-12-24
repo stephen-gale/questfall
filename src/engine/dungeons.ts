@@ -9,6 +9,7 @@
 //
 // Pure: no DOM; its randomness is the cell's own stream, handed in.
 import { DG_MODEL } from './dungeonModels';
+import { NORTH_DRESS } from './dungeonsNorthrend';
 import { OUT_DRESS } from './dungeonsOutland';
 import type { ZoneId } from './maps';
 import type { Vec } from './types';
@@ -30,6 +31,8 @@ interface Room {
 }
 export interface Dress {
   code: string;
+  /** Its set pieces' code, where the rest of its look is another dungeon's. */
+  marks?: string;
   /** How its rock's shown: built halls, each edge walled ('halls'); heaps of its own rock ('rock'); walls to the north,
    *  blocks of masonry or houses filling the rest ('blocks'); or whole streets of houses ('houses'). */
   build: 'halls' | 'rock' | 'blocks' | 'houses';
@@ -44,7 +47,7 @@ export interface Dress {
 }
 
 export const DRESS: Partial<Record<ZoneId, Dress>> = {
-  ...OUT_DRESS,
+  ...OUT_DRESS, ...NORTH_DRESS,
   // ---- caves ----
   ragefire: {
     code: 'rfc', build: 'rock', solid: ['rock_a', 'rock_a', 'rock_b'], bits: [['cracks', 0.05], ['spikes', 0.05]],

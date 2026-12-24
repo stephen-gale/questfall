@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. In a Nether
 Rift he comes out by you once its bar is full, and ends it; outside one he is his zone's boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**92 of 92 are in the game.** Every zone has its guardian.
+**108 of 108 are in the game.** Every zone has its guardian.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
 
@@ -121,6 +121,22 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | The Botanicum | Warp Splinter | Warpsplintered | a body of his own | **In the game**: War Stomp, Arcane Volley, Saplings, Drink the Saplings |
 | The Arcatraxx | Harbinger Skyriss | Harbinger Skyrisse | a body of his own | **In the game**: Mind Rend, Fear, Illusions |
 | The Magisters' Terraces | Kael'thas Sunstrider | Kael'thos Sunstrider | a body of his own | **In the game**: Pyroblast, Flame Strike, Gravity Lapse, Sunblade Guard |
+| Utgard Keep | Ingvar the Plunderer | Ingvarr the Plunderer | a body of his own | **In the game**: Smash, Staggering Roar, Annhilde's Call, Dragonflayers |
+| Utgard Pinnacle | King Ymiron | King Ymirron | a body of his own | **In the game**: Dark Slash, Bane, Spirit Strike, The King's Dead |
+| The Nexxus | Keristrasza | Keristrassa | a body of her own | **In the game**: Crystalfire Breath, Intense Cold, Crystallise, Azure Whelps |
+| The Occulus | Ley-Guardian Eregos | Ley-Guardian Eregoss | a body of his own | **In the game**: Arcane Volley, Planar Shift, Enraged Assault, Ley-Whelps |
+| Azjol-Nerab | Anub'arak | Anub'arrak | a body of his own | **In the game**: Pound, Impaling Spines, Leeching Swarm, Carrion Beetles |
+| Ahn'kahat | Herald Volazj | Herald Volazz | the Faceless Watcher's, in violet | **In the game**: Mind Flay, Shadow Bolt Volley, Shiver, Insanity |
+| Drak'Tharun Keep | The Prophet Tharon'ja | The Prophet Tharron'ja | a body of his own | **In the game**: Lightning Breath, Curse of Life, Poison Cloud, The Risen |
+| The Violet Holds | Cyanigosa | Cyanigossa | a body of her own | **In the game**: Blizzard Breath, Arcane Vacuum, Tail Sweep, Portal Guardians |
+| Gundrakk | Gal'darah | Gal'darrah | a body of his own | **In the game**: Stampede, Whirling Slash, Rhino's Blood, Rhino Spirit |
+| The Hall of Stones | Sjonnir The Ironshaper | Sjonnirr the Ironshaper | a body of his own | **In the game**: Lightning Ring, Chain Lightning, Forged Iron |
+| The Hall of Lightnings | Loken | Lokken | a body of his own | **In the game**: Lightning Nova, Arc Lightning, Pulsing Shockwave, The Iron Guard |
+| The Culling of Strathholme | Mal'Ganis | Mal'Gannis | a body of his own | **In the game**: Mind Blast, Carrion Swarm, Sleep, Vampiric Touch |
+| The Trial of the Champions | The Black Knight | The Blackest Knight | a body of his own | **In the game**: Icy Touch, Death's Respite, No Flesh Left, Champions Risen |
+| The Forge of the Souls | Devourer of Souls | Devourer of the Souls | a body of his own | **In the game**: Phantom Blast, Wailing Souls, Well of Souls, Unleashed Souls |
+| The Pits of Saron | Scourgelord Tyrannus | Scourgelord Tyrannuss | a body of his own | **In the game**: Forceful Smash, Icy Blast, Unholy Power, Fallen Warriors |
+| The Hall of Reflections | Marwyn | Marwynn | a body of his own | **In the game**: Obliterate, Well of Corruption, Shared Suffering, Those Who Failed |
 
 ## Adding one
 
@@ -216,3 +232,19 @@ Names stay as WoW's with a small change of spelling, except where the zone maps 
 | Warpsplintered | Warp Splinter.jpg |
 | Harbinger Skyrisse | Harbinger Skyriss.jpg |
 | Kael'thos Sunstrider | Kael'thas Sunstrider.jpg |
+| Ingvarr the Plunderer | Ingvar the Plunderer.jpg |
+| King Ymirron | King Ymiron.jpg |
+| Keristrassa | Keristrasza.jpg |
+| Ley-Guardian Eregoss | Ley-Guardian Eregos.jpg |
+| Anub'arrak | Anub'arak.jpg |
+| Herald Volazz | Herald Volazj.jpg |
+| The Prophet Tharron'ja | The Prophet Tharon'ja.jpg |
+| Cyanigossa | Cyanigosa.jpg |
+| Gal'darrah | Gal'darah.jpg |
+| Sjonnirr the Ironshaper | Sjonnir The Ironshaper.jpg |
+| Lokken | Loken.jpg |
+| Mal'Gannis | Mal'Ganis.jpg |
+| The Blackest Knight | The Black Knight.jpg |
+| Devourer of the Souls | Devourer of Souls.jpg |
+| Scourgelord Tyrannuss | Scourgelord Tyrannus.jpg |
+| Marwynn | Marwyn.jpg |

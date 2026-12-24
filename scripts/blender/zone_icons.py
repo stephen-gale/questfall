@@ -91,6 +91,22 @@ ZONE_ICONS = {
     'botanica':        ('#8a58b8', '#160a24', '#f0dcff', '#80c850', 0.08, None),  # vine flower
     'arcatraz':        ('#c03878', '#240618', '#ffc8e0', '#9088c8', 0.08, None),  # prisoner
     'magisters':       ('#e0a038', '#3a0c08', '#fff0b8', '#e8c050', 0.3, None),  # the sun
+    'utgardekeep':      ('#b85a24', '#1a0a06', '#ffd8a8', '#a8a4ac', 0.08, None),  # helm
+    'utgardepinnacle':  ('#5a80b0', '#0a1424', '#dcecff', '#e0b858', 0.08, None),  # longhouse
+    'nexus':            ('#3a88e0', '#061a3c', '#d0f0ff', '#b0d8ff', 0.08, None),  # ice crystals
+    'oculus':           ('#5a50d0', '#0c0834', '#d8d4ff', '#e0b860', 0.08, None),  # the rings
+    'azjolnerub':       ('#207888', '#04161e', '#b8fff4', '#8ca8c0', 0.08, None),  # spider
+    'ahnkahet':         ('#2c7850', '#04180e', '#c8ffd8', '#a878e0', 0.08, None),  # tentacles
+    'draktharon':       ('#b06830', '#201006', '#ffe0b0', '#48b8b0', 0.08, None),  # troll idol
+    'violethold':       ('#8a48d0', '#180830', '#ecd8ff', '#c0b0e0', 0.08, None),  # the prisoner
+    'gundrak':          ('#4c9038', '#0a1c06', '#e0ffc0', '#e0c060', 0.08, None),  # rhino horn
+    'hallsofstone':     ('#4078a0', '#081624', '#d0f0ff', '#c89058', 0.08, None),  # titan forge
+    'hallsoflightning': ('#a08828', '#1c1604', '#fff8c0', '#ffe060', 0.08, None),  # storm
+    'culling':          ('#d86020', '#280c04', '#ffd8a0', '#ff9840', 0.08, None),  # the burning city
+    'trialchampion':    ('#d0a840', '#30200a', '#fff8d8', '#e8e4d8', 0.08, None),  # the lists
+    'forgeofsouls':     ('#7048c8', '#100828', '#e4d4ff', '#c0a0ff', 0.08, None),  # souls
+    'pitofsaron':       ('#4c8878', '#081814', '#d4fff0', '#70c8a0', 0.08, None),  # saronite cart
+    'hallsofreflection':('#3078b0', '#041424', '#d0f4ff', '#a0d8f0', 0.08, None),  # the mirror
     'silithus':         ('#d8a840', '#2a1c04', '#fff0b0', '#9a7ab8', 0.08, None),  # scarab-beetle
     'moonglade':        ('#5ab0a0', '#06201e', '#c8fff0', '#e0f0f0', 0.08, None),  # stag-head
     'ragefire':         ('#f0601a', '#2c0804', '#ffc080', '#f09040', 0.5, None),  # fire-bowl

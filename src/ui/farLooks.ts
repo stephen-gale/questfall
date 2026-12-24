@@ -37,6 +37,42 @@ export const FAR_LOOK: Partial<Record<ZoneKind, FarLook>> = {
   // The Black Morass: olive swamp under a heavy sky.
   blackmorass: { floor: ['#26281a', '#53562f'], road: '#7a7250', light: [0x3c4a34, 46, 100, 1.55, 0xe4ecd0, 2.4, 0xf4ecc0],
     sky: { zenith: 0x34442c, cloud: 0x74805c, glow: 0xb8c880, land: 0x28321e }, water: [0x4c7c50, 0x28482c, 0x0c1c0c, 0x242616, 0.9, 0.3, 0.8], map: { open: '#686c40', shut: '#23281a' } },
+  // Utgarde Keep and its Pinnacle: near-black flags by the fires, then snow-dusted blue-grey stone under the peaks.
+  utgardekeep: { floor: ['#23242a', '#4c4a4c'], road: '#6c625a', light: [0x2c2a30, 44, 96, 1.6, 0xf0e4d8, 2.0, 0xffd0a0],
+    sky: { zenith: 0x141420, cloud: 0x3c3a44, glow: 0xffa060, land: 0x1c1c24 }, map: { open: '#646068', shut: '#1e1e26' } },
+  utgardepinnacle: { floor: ['#2c323c', '#626c78'], road: '#7c7c80', light: [0x56687c, 46, 102, 1.55, 0xe0ecf8, 2.3, 0xfff0dc],
+    sky: { zenith: 0x3c5878, cloud: 0xb0c4d8, glow: 0xffe0b0, land: 0x34465a }, map: { open: '#78828e', shut: '#262c38' } },
+  // The Nexus: pale blue ice, lit from inside.
+  nexus: { floor: ['#24406a', '#5a86b4'], road: '#8ca4c4', light: [0x3464a0, 44, 98, 1.5, 0xd8ecff, 1.6, 0xe4f0ff],
+    sky: { zenith: 0x103060, cloud: 0x4c80b8, glow: 0xa0d8ff, stars: true, land: 0x204878 }, water: [0x64b8e0, 0x2868a0, 0x0c3058, 0x5880a8, 1, 0.4, 0.5], map: { open: '#8cb4d8', shut: '#203c64' } },
+  // The Oculus: rings of blue stone over a violet void.
+  oculus: { floor: ['#2c305c', '#7078a4'], road: '#949cc0', light: [0x343074, 48, 108, 1.65, 0xdcdcff, 2.2, 0xf0e4ff],
+    sky: { zenith: 0x0c0c34, cloud: 0x4438a0, glow: 0x90a0ff, stars: true, land: 0x201c58 }, map: { open: '#7c84b8', shut: '#1c1c44' } },
+  // Azjol-Nerub: blue-black rock.
+  azjolnerub: { floor: ['#18222e', '#3c4c5a'], road: '#56646c', light: [0x16303c, 42, 94, 1.75, 0xccecf0, 1.9, 0xc8f0ec],
+    sky: { zenith: 0x081018, cloud: 0x183440, glow: 0x40c8b8, land: 0x101c28 }, map: { open: '#50687a', shut: '#121a26' } },
+  // The Pit of Saron: trodden snow over grey rock, a green glint of saronite.
+  pitofsaron: { floor: ['#38424c', '#8c9aa4'], road: '#686e74', light: [0x54687c, 44, 100, 1.55, 0xd4e4f0, 2.1, 0xe8f0f8],
+    sky: { zenith: 0x24384c, cloud: 0x6c8498, glow: 0xb0d8e8, land: 0x34485a }, water: [0x5c9cb4, 0x2c5c74, 0x103444, 0x4c5c68, 1, 0.4, 0.6], map: { open: '#8494a4', shut: '#28323e' } },
+  // Ulduar's halls: the titans' cold steel-blue stone; Loken's the same under a yellow light.
+  hallsofstone: { floor: ['#262c38', '#545e6e'], road: '#6c7480', light: [0x2c3a50, 44, 98, 1.55, 0xdce6f8, 1.9, 0xe4ecff],
+    sky: { zenith: 0x101828, cloud: 0x384c68, glow: 0x80c0ff, stars: true, land: 0x1c2636 }, map: { open: '#647084', shut: '#1e2430' } },
+  hallsoflightning: { floor: ['#2a2a34', '#5c5c66'], road: '#74706c', light: [0x3a3848, 44, 98, 1.5, 0xe8e6f0, 1.9, 0xfff0c8],
+    sky: { zenith: 0x14141e, cloud: 0x484858, glow: 0xffe880, stars: true, land: 0x24242e }, map: { open: '#706e78', shut: '#22222c' } },
+  // Drak'Tharon: brown-grey stone; Gundrak: the same gone mossy.
+  draktharon: { floor: ['#2a2620', '#5c5446'], road: '#766a58', light: [0x3c3a2c, 44, 98, 1.5, 0xece6d8, 1.9, 0xffe4c0],
+    sky: { zenith: 0x1c1e18, cloud: 0x5c5c4a, glow: 0xffd090, land: 0x2a2a20 }, map: { open: '#706856', shut: '#24221a' } },
+  gundrak: { floor: ['#222a22', '#4e5c4a'], road: '#6c705c', light: [0x2c4034, 44, 98, 1.5, 0xe0ece0, 1.9, 0xf4ecd0],
+    sky: { zenith: 0x14201a, cloud: 0x48604c, glow: 0xb0e0a0, land: 0x1e2c22 }, map: { open: '#5e705c', shut: '#1c261e' } },
+  // The Violet Hold: Dalaran's lilac stone.
+  violethold: { floor: ['#2a2638', '#5c566e'], road: '#7c748c', light: [0x3c3450, 44, 98, 1.5, 0xe8e2f4, 1.8, 0xfff0f4],
+    sky: { zenith: 0x181428, cloud: 0x504468, glow: 0xd0a0ff, stars: true, land: 0x262036 }, map: { open: '#6e6684', shut: '#201c2e' } },
+  // The Trial of the Champion: the coliseum's sand under a clear winter sun.
+  trialchampion: { floor: ['#6a5c48', '#b09c78'], road: '#c0ac88', light: [0xb0c8e0, 52, 116, 1.45, 0xf4f0e8, 2.1, 0xfff0d0],
+    sky: { zenith: 0x5c94d0, cloud: 0xe4f0fc, glow: 0xfff4d8, land: 0x8498ac }, map: { open: '#c0ac88', shut: '#5c5244' } },
+  // The Culling of Stratholme: the city's cobbles in smoke and firelight.
+  culling: { floor: ['#33302c', '#6c645a'], road: '#857a6c', light: [0x5c4438, 44, 98, 1.6, 0xf4e4d8, 2.2, 0xffd0a8],
+    sky: { zenith: 0x2c1c1c, cloud: 0x84503c, glow: 0xff9850, land: 0x482c20 }, map: { open: '#857868', shut: '#352820' } },
   // Netherstorm: violet rock breaking up in the Twisting Nether.
   netherstorm: { floor: ['#2c2638', '#6a5e80'], road: '#94889e', light: [0x3c2a60, 50, 110, 1.7, 0xe6dcff, 2.2, 0xf4e4ff],
     sky: { zenith: 0x160a30, cloud: 0x5c2c80, glow: 0xe080ff, stars: true, land: 0x3a2660 }, map: { open: '#7c64ac', shut: '#2a1c48' } },

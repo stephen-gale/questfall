@@ -60,7 +60,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'quillbacks', name: 'Boar Breaker', plural: 'quillbacks', types: ['quilboar', 'earthcaller'] },
   { id: 'undead', name: 'Gravewarden', plural: 'undead', types: ['deathknight', 'geist', 'valkyr', 'zombie', 'ghoul', 'cryptfiend', 'abomination', 'abomspewer', 'gargoyle', 'banshee', 'apparition', 'minion', 'brute', 'archer', 'skelmage', 'ghost', 'wraith', 'drowned', 'gunner'] },
   { id: 'monsters', name: 'Monster Slayer', plural: 'ogres, yetis, harpies and other monsters', types: ['magnataur', 'ogre', 'ogremage', 'yeti', 'prickling', 'thornhulk', 'mushnub', 'mushbrute', 'harpy', 'harpycaster'] },
-  { id: 'elementals', name: 'Stone and Slime', plural: 'elementals, golems, giants, oozes, tar beasts and moss flayers', types: ['tempestgolem', 'boglurker', 'stormrevenant', 'stonerevenant', 'flamerevenant', 'waterrevenant', 'anubisath', 'fungalgiant', 'colossus', 'frostgiant', 'iceelemental', 'bogbeast', 'tarbeast', 'golemling', 'golem', 'wargolem', 'gnometank', 'gnomestrider', 'gnomebot', 'earthen', 'seagiant', 'arcaneelemental', 'airelemental', 'waterelemental', 'rockelemental', 'giant', 'snowling', 'ooze', 'tarooze', 'spikeooze', 'fencreeper', 'jadeooze'] },
+  { id: 'elementals', name: 'Stone and Slime', plural: 'elementals, golems, giants, oozes, tar beasts and moss flayers', types: ['shardling', 'runeconstruct', 'irongiant', 'centrifuge', 'ironvrykul', 'tempestgolem', 'boglurker', 'stormrevenant', 'stonerevenant', 'flamerevenant', 'waterrevenant', 'anubisath', 'fungalgiant', 'colossus', 'frostgiant', 'iceelemental', 'bogbeast', 'tarbeast', 'golemling', 'golem', 'wargolem', 'gnometank', 'gnomestrider', 'gnomebot', 'earthen', 'seagiant', 'arcaneelemental', 'airelemental', 'waterelemental', 'rockelemental', 'giant', 'snowling', 'ooze', 'tarooze', 'spikeooze', 'fencreeper', 'jadeooze'] },
   { id: 'sea', name: 'Tidebreaker', plural: 'naga, gorlocs and creatures of the sea', types: ['bogstrok', 'gorloc', 'naga', 'nagacaster', 'mirefin', 'murloc', 'tideseer', 'finback', 'jawbrute', 'tentacle', 'makrura', 'makrurabrute'] },
   { id: 'dragonkin', name: 'Dragonslayer', plural: 'dragonkin', types: ['infinite', 'infinitecaster', 'frostwyrm', 'manawyrm', 'netherdrake', 'protodrake', 'dragonspawn', 'wyrmkin', 'scalebane', 'faerie', 'whelp', 'drake', 'drakonid', 'drakonidcaster', 'blackwhelp', 'blackdrake', 'blackdrakonid', 'blackflamecaller'] },
   { id: 'moonkin', name: 'Owlbane', plural: 'moonkin', types: ['moonkin', 'moonkincaster', 'owlbeast'] },
@@ -81,7 +81,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'troggs', name: 'Trogg Smasher', plural: 'troggs', types: ['trogg', 'lostone', 'troggcaster'] },
   { id: 'gnolls', name: 'Pack Breaker', plural: 'gnolls and wolvar', types: ['wolvar', 'gnoll', 'gnollmystic', 'gnollbrute'] },
   { id: 'dwarves', name: 'Forge Breaker', plural: 'Embervein dwarves', types: ['irondwarf', 'ironrunner', 'ironguard', 'firebinder'] },
-  { id: 'trolls', name: 'Troll Hunter', plural: 'trolls', types: ['drakkari', 'drakkarioracle', 'troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'sandtroll', 'sandtrollhexer', 'icetroll', 'icetrollhexer', 'mossflayer', 'mosscannibal'] },
+  { id: 'trolls', name: 'Troll Hunter', plural: 'trolls', types: ['diretroll', 'drakkari', 'drakkarioracle', 'troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'sandtroll', 'sandtrollhexer', 'icetroll', 'icetrollhexer', 'mossflayer', 'mosscannibal'] },
   { id: 'vrykul', name: 'Giants\' Bane', plural: 'vrykul, risen and drowned ones too', types: ['vrykul', 'vrykulmaiden', 'vrykulseer', 'vargul', 'kvaldir'] },
   { id: 'felorcs', name: 'Blood Curse', plural: 'fel orcs', types: ['felorc', 'felorccaster'] },
   { id: 'bloodelves', name: 'Sunset', plural: 'blood elves', types: ['wretched', 'bloodelf', 'bloodelfcaster'] },
@@ -90,8 +90,12 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'brokenfolk', name: 'Mended', plural: 'Broken', types: ['broken', 'brokenseer'] },
   { id: 'auchenai', name: 'Rest in Pieces', plural: 'Auchenay', types: ['auchenai', 'auchenaipriest'] },
   { id: 'durnhold', name: 'Prison Break', plural: 'Durnhold guards', types: ['durnholde'] },
+  { id: 'azjol', name: 'Bug Hunt', plural: 'crushers and faceless things', types: ['crusher', 'faceless'] },
+  { id: 'ymirhar', name: 'Dead Again', plural: 'Ymirhar', types: ['ymirjar', 'ymirjarseer'] },
+  { id: 'argents', name: 'Good Sport', plural: 'Argent champions', types: ['argent', 'argentpriest'] },
+  { id: 'soulguard', name: 'Reaper Man', plural: 'soulguards and flesh giants', types: ['spectralfootman', 'phantommage', 'ghostlypriest', 'soulreaper', 'fleshgiant'] },
   { id: 'golems', name: 'Scrap Dealer', plural: 'harvest golems', types: ['harvestgolem', 'harvestwatcher'] },
-  { id: 'dinosaurs', name: 'Extinction Event', plural: 'dinosaurs', types: ['velociraptor', 'trex', 'pterrordax', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'] },
+  { id: 'dinosaurs', name: 'Extinction Event', plural: 'dinosaurs', types: ['ruinsdweller', 'velociraptor', 'trex', 'pterrordax', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'] },
 ];
 export const BOSS_TYPES = [...new Set<EnemyType>([...GUARDIAN_IDS, ...Object.values(BOSSES).map(b => b.boss)])];
 /** Every kind of foe that isn't a boss. */

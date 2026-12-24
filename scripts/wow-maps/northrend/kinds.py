@@ -83,4 +83,7 @@ ICON=dict(borean=['mammoth','rhino','kvaldir','nerubian','gorloc','magnataur'],h
 # Where each guardian waits (map %): the old tree in the south, by the worgs' wood, under Naxxramas, his own den, his necropolis...
 LAIR=dict(borean=(72,46),howlingfjord=(37,26),dragonblight=(88,60),grizzly=(50,22),zuldrak=(28,52),sholazar=(48,72),stormpeaks=(35,68),icecrown=(70,28),crystalsong=(20,62),wintergrasp=(50,18))
 # Where each zone lies in the world (WORLD_AT's scale, src/engine/maps/index.ts): north of both the old continents.
-AT=dict(borean=(4.5,-2),howlingfjord=(7.7,-1),dragonblight=(6.3,-2),grizzly=(7.6,-2),zuldrak=(7.3,-3),sholazar=(4.8,-3),stormpeaks=(6.9,-4.3),icecrown=(5.9,-4),crystalsong=(6.4,-3),wintergrasp=(5.7,-2.8))
+AT=dict(borean=(4.5,-2),howlingfjord=(7.7,-1),dragonblight=(6.3,-2),grizzly=(7.6,-2),zuldrak=(7.3,-3),sholazar=(4.8,-3),stormpeaks=(6.9,-4.3),icecrown=(5.9,-4),crystalsong=(6.4,-3),wintergrasp=(5.7,-2.8),
+  # (the dungeons, by the zones their doors are in)
+  utgardekeep=(7.8,-1),utgardepinnacle=(7.8,-1.1),nexus=(4.3,-2.1),oculus=(4.3,-2.2),azjolnerub=(6,-2),ahnkahet=(6,-2.1),draktharon=(7.4,-2.4),violethold=(6.4,-3.1),
+  gundrak=(7.6,-3.1),hallsofstone=(6.9,-4.5),hallsoflightning=(7,-4.5),culling=(12.6,-1),trialchampion=(6.2,-4.4),forgeofsouls=(5.8,-3.7),pitofsaron=(5.7,-3.7),hallsofreflection=(5.75,-3.6))
