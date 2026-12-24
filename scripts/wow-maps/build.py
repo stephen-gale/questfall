@@ -1,5 +1,5 @@
 from paths import W,TAB,SET
-"""Each zone's grid, marks, mob pockets, chests and passes, out of WoW's own map and spawns -> /tmp/wk/zones/<key>.json"""
+"""Each zone's grid, marks, mob pockets, chests, out of WoW's own map and spawns -> /tmp/wk/zones/<key>.json"""
 import json,sys,os
 from collections import Counter,defaultdict
 from layout import *

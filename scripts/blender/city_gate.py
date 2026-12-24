@@ -2,7 +2,7 @@
 # grander exit also"): our own design, in the spirit of a great capital's gate, not a copy of any.
 #
 #   lm_city_gate    twin round towers under blue cones and gold finials, a deep arched gate passage between them with
-#                   the portcullis drawn up, the city's blue lion banners hung front and back, braziers either side,
+#                   the portcullis down, the city's blue lion banners hung front and back, braziers either side,
 #                   and stubs of curtain wall out to meet the city's own
 #   lm_hero_statue  a hero of the city in pale stone on a tall plinth: helmed, caped, both hands on a greatsword planted
 #                   point down, a gilded plaque on the plinth
@@ -105,15 +105,14 @@ def city_gate():
         k.box((0.55, 0.36, 0.6), (0, face * (D / 2 + 0.1), 5.55), paint=GOLD, bevel=0.03)
         crenel_row(k, -2.9, 2.9, face * (D / 2 - 0.3), 10.2, STONE, step=0.95)
         banner(k, 0, face * (D / 2), 9.8, face)
-    # (The portcullis, drawn up just inside the front of the arch (Steve, 2026-12-17: open, but a bit of it showing at the
-    # top, black spikes pointing down as if it could drop if the city were attacked): a black iron lattice at each end, its bars'
-    # spiked feet hanging below the crossbars, the rest hidden up in the masonry.)
-    for PY in (-D / 2 + 0.45, D / 2 - 0.45):  # (one at each end of the passage: seen from the city and from the road)
+    # (The portcullis, down just inside each end of the arch, seen from the city and from the road: shut since no zone is
+    # walked out of (Steve, 2026-12-24); a black iron lattice, its bars' spiked feet in the road.)
+    for PY in (-D / 2 + 0.45, D / 2 - 0.45):
         for i in range(9):
             x = -1.4 + i * 0.35
-            k.box((0.13, 0.13, 2.2), (x, PY, 4.3), paint=BLACK)
-            k.cyl(0.01, 0.085, 0.42, (x, PY, 3.88), n=6, paint=BLACK)
-        for z in (4.45, 4.95, 5.45): k.box((3.1, 0.15, 0.13), (0, PY, z), paint=BLACK)
+            k.box((0.13, 0.13, 6.1), (x, PY, 0.4), paint=BLACK)
+            k.cyl(0.01, 0.085, 0.42, (x, PY, 0.0), n=6, paint=BLACK)
+        for z in [0.55 + 0.75 * i for i in range(7)]: k.box((3.1, 0.15, 0.13), (0, PY, z), paint=BLACK)
     # (The road's flags through the passage, and braziers either side out front and in.)
     k.box((3.2, D + 1.6, 0.06), (0, 0, 0), paint=STONE_D)
     for sx in (-1, 1):

@@ -210,13 +210,11 @@ const TONES: Partial<Record<ZoneKind, Tone>> = {
   diremauleast: { night: 0.45, gain: [1.02, 0.99, 0.96], sat: 0.85, dim: [1.1, 1.02, 0.86] }, diremaulwest: { night: 0.6, bright: 1.05, sat: 0.9, dim: [1.1, 1.0, 0.98] }, diremaulnorth: { night: 0.5, gain: [1.02, 0.99, 0.96], sat: 0.88, dim: [1.12, 1.0, 0.86] },
   scarletgraveyard: { night: 0.75, dim: [1.05, 1.02, 0.95] },
 };
-/** The zone's tone over the look last applied (blended by `t` toward the zone next door's). */
-export function applyTone(a: ZoneKind, b: ZoneKind | null = null, t = 0) {
-  const p = TONES[a] ?? {}, q = TONES[b ?? a] ?? {}, one: [number, number, number] = [1, 1, 1], f = (x: number, y: number) => x + (y - x) * t;
-  const v = (x = one, y = one) => new THREE.Vector3(f(x[0], y[0]), f(x[1], y[1]), f(x[2], y[2]));
-  U.groundTint.value.copy(v(p.ground, q.ground)); U.gradeGain.value.multiply(v(p.gain, q.gain)); U.gradeSat.value *= f(p.sat ?? 1, q.sat ?? 1); U.rim.value.multiplyScalar(f(p.rim ?? 1, q.rim ?? 1));
-  const lit = (k: ZoneKind) => { const l = lookOf(k); return LOOKS[l === 'town' ? 'forest' : l]; }, L = lit(a), M = lit(b ?? a);
-  const d = v(p.dim, q.dim); setNight(f(p.night ?? L.night, q.night ?? M.night), f(p.bright ?? L.bright, q.bright ?? M.bright), d.toArray());
+/** The zone's tone over the look last applied. */
+export function applyTone(k: ZoneKind) {
+  const t = TONES[k] ?? {}, look = lookOf(k), L = LOOKS[look === 'town' ? 'forest' : look], one: [number, number, number] = [1, 1, 1];
+  U.groundTint.value.set(...(t.ground ?? one)); U.gradeGain.value.multiply(new THREE.Vector3(...(t.gain ?? one))); U.gradeSat.value *= t.sat ?? 1; U.rim.value.multiplyScalar(t.rim ?? 1);
+  setNight(t.night ?? L.night, t.bright ?? L.bright, t.dim ?? one);
 }
 
 // ---- the shared uniforms (every lifted shader holds the same objects, so setting them costs nothing) ----
@@ -237,14 +235,12 @@ export function applyStandout() { const S = STANDOUT; U.stand.value.set(S.rim, S
 
 /** Set the grade, rim and vignette for a zone. Returns the grade as a function, for the sky colour behind the haze. */
 let vigEl: HTMLElement | null = null;
-export function applyLook(kind: DungeonKind, to?: DungeonKind, t = 0) {
-  const l = LOOKS[kind], m = LOOKS[to ?? kind], f = (x: number, y: number) => x + (y - x) * t, v3 = (x: number[], y: number[]) => [f(x[0], y[0]), f(x[1], y[1]), f(x[2], y[2])] as [number, number, number];
-  // (`to`, `t`: blended toward another zone's look, crossing the seam at a pass)
-  U.gradeSat.value = f(l.sat, m.sat); U.gradeContrast.value = f(l.contrast, m.contrast);
-  U.gradeGain.value.set(...v3(l.gain, m.gain)); U.gradeLift.value.set(...v3(l.lift, m.lift)); U.rim.value.set(...v3(l.rim, m.rim));
-  setNight(f(l.night, m.night), f(l.bright, m.bright));
+export function applyLook(kind: DungeonKind) {
+  const l = LOOKS[kind];
+  U.gradeSat.value = l.sat; U.gradeContrast.value = l.contrast; U.gradeGain.value.set(...l.gain); U.gradeLift.value.set(...l.lift); U.rim.value.set(...l.rim);
+  setNight(l.night, l.bright);
   vigEl ??= document.getElementById('vignette');
-  if (vigEl) { const c = t < 0.5 ? l.vig[0] : m.vig[0], a = f(l.vig[1], m.vig[1]), from = f(l.vig[2], m.vig[2]); vigEl.style.setProperty('--vig', c + Math.round(a * 255).toString(16).padStart(2, '0')); vigEl.style.setProperty('--vig-from', `${from}%`); }
+  if (vigEl) { vigEl.style.setProperty('--vig', l.vig[0] + Math.round(l.vig[1] * 255).toString(16).padStart(2, '0')); vigEl.style.setProperty('--vig-from', `${l.vig[2]}%`); }
 }
 /** The grade, in JS (the same as the shader's): for the sky behind the haze, which no shader draws. */
 export function gradeColour(c: THREE.Color): THREE.Color {
