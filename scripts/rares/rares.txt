@@ -22,7 +22,7 @@ wolf=rarefox | Bushytail | Bushtail | bright sky-blue fox, white muzzle | fur=5c
 minion>brute | Commander Felstorm | Commander Felstrom | horned helm, great silver plate edged black and gold, bone face | bone=c8c0a8 cloth=24242c leather=382c20
 worgen | Fenras | Fenros | blue-grey fur, torn red shirt | fur=48586c cloth=981c18 leather=981c18
 worgen>worgencaster | Nefuru | Nefaru | near black, a long black gown | fur=30363c cloth=18181e leather=242428
-ghoul | Lord Malathrum | Lord Malathrom | bone white, arms and shins blood red | skin=c8c0b0 rag=a01c28 leather=981c2c
+ghoul | Lord Malathrum | Lord Malathrom | bone white, arms and shins blood red | skin=c8c0b0 rag=5c0c14 leather=6c141c
 wolf | Lupus | Lupos | white, a teal shine | light=a4c4c8 dark=7ca0a4
 spider | Naraxes | Naraxis | black legs, a bright green head and body | body=1c2c14 mark=58c820
 zombie>banshee | Elizah | Eliza | pale blue gown | blue=7c9cc0 pale=b4c4d4
@@ -36,7 +36,7 @@ zombie>treant=rarecarvedone | The Carven One | Carved One | jack-o'-lantern on a
 [westfall]
 murloc | Brakk | Brack | silver-lilac skin, violet fins | skin=a89cb8 fin=503088
 murloc>tideseer | Slurk | Slark | lilac-grey skin, violet fins, magic in hand | skin=9488a8 fin=503088 hand=9488a8
-ghoul | Leprithas | Leprithus | lilac-white, arms blood red | skin=c4b8c8 rag=981c30 leather=8c2434
+ghoul | Leprithas | Leprithus | lilac-white, arms blood red | skin=c4b8c8 rag=5c0c1c leather=641824
 kobold | Master Delver | Master Digger | blue-grey fur, blue clothes, pink snout | cloth=2c4078 fur=54586c pink=d894a4 ruff=342c30
 gnoll | Sergeant Brushclaw | Sergeant Brashclaw | pale tan-grey, dark spots, brown kilt | fur=a48c74 cream=d8ccb8
 vulture | Voltros | Vultros | dark grey, a pale bald head | feather=4c4c58 head=c0a89c ruff=b8b0a8
@@ -229,7 +229,7 @@ spiderlurker=rarebonespider | Ironwebb | Ironweb | dark red-brown, thin | bone=5
 gargoyle | Gosh the Unmoving | Gish the Unmoving | grey-black body, green wings | body=485048 wing=3c7c54
 cryptfiend | Nerubian Overseeker | Nerubian Overseer | bone-grey body banded in magenta, green mandibles | shell=584c5c stripe=842c80 pale=b8a8b0 green=84a45c
 mossflayer>foresttroll | Warlord Thresh'jan | Warlord Thresh'jin | green-brown skin, green crest, orange armour | skin=6c6034 cloth=6cb81c leather=b8581c
-mossflayer>mosscannibal | Zul'Bron Warpbranch | Zul'Brin Warpbranch | grey-green skin, a yellow-green robe | skin=787454 cloth=a4a02c robe=a8a42c leather=4c3c1c
+mossflayer>mosscannibal | Zul'Bron Warpbranch | Zul'Brin Warpbranch | grey-green skin, a yellow-green robe | skin=5c5c40 cloth=a4a02c robe=a8a42c leather=4c3c1c
 minion | Lord Darkscytha | Lord Darkscythe | pink-white bones | bone=cc9ca4
 necromancer | Deathspeaker Selandre | Deathspeaker Selendre | dark blue robe, violet fire | robe=2c5c98 pale=1c3c68
 zombie | Foreman Jerrus | Foreman Jerris | red cloth, bone-white armour, bony arms | skin=b09c74 cloth=981c14
@@ -536,7 +536,7 @@ ogre>ogremage | Cyclock the Mad | Cyclok the Mad | two heads, blue-grey skin, re
 ogre=rareogre | Omgorn the Last | Omgorn the Lost | pale tan skin, brown and steel plate | skin=ccac84 cloth=5c5c6c leather=6c4830
 silithid>silithidreaver | Haarka the Ravenos | Haarka the Ravenous | black, turquoise bands | shell=1c9ca0 dark=14181c
 sandtroll>sandtrollhexer | Jin'Zalleh the Sandbringer | Jin'Zallah the Sandbringer | grey-brown skin, olive and gold robe, red crest | skin=6c6050 cloth=a83418 robe=807024 leather=5c4018
-sandtroll | Warleader Krazzilek | Warleader Krazzilak | grey skin, orange crest, brown leathers | skin=88807c cloth=d0581c
+sandtroll | Warleader Krazzilek | Warleader Krazzilak | grey skin, brown leathers | skin=88807c cloth=6c4426
 hyena | Murderous Blusterpaw | Murderous Blisterpaw | tan, a red-brown spotted back, dark legs | fur=a07450 dark=40281c
 buccaneer | Andre Firebeards | Andre Firebeard | purple shirt, blue trousers, red beard | cloth=343c5c dark=54402c leather=402c1c shirt=6c3484
 turtle>waterelemental | Aquementas the Unchain'd | Aquementas the Unchained | pale turquoise | water=58c0c4
@@ -641,7 +641,7 @@ sandtroll | Zarillis | Zerillis | dark grey-green skin, black armour | skin=5054
 sandtrollhexer | Sandarr Dunereever | Sandarr Dunereaver | tan-brown skin, rust-red plate, an orange crest | skin=8c6844 cloth=9c4424 robe=34302c leather=943c20
 [blackrockdepths]
 wargolem | Panzer the Invincible | Panzor the Invincible | tan-bronze, runes unlit | stone=84603c rune=9c7440
-ironguard>firebinder | Warder Stilgus | Warder Stilgiss | navy and gold robe, a white beard | plate=24305c ember=2c3c6c gold=dc9828
+ironguard>firebinder | Warder Stilgus | Warder Stilgiss | navy and gold robe, a white beard | plate=24305c ember=c8c4bc gold=dc9828
 [lowerblackrock]
 ogre=rareogre | Spirestone Battle Laird | Spirestone Battle Lord | tan-white skin, black and steel plate | skin=b8a890 cloth=30343c leather=2c2828
 ogre=rareogre | Spirestone Butchar | Spirestone Butcher | grey-brown skin, dark steel plate | skin=8c8478 cloth=24282c leather=282420

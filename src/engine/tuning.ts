@@ -1021,7 +1021,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType>, EnemyDef> = {
   // The drakonids' caster (scripts/blender/drakonid.py caster, on the broodguard): hooded, keeps back and casts fireballs from a staff.
   drakonidcaster: { hp: 170, radius: 0.55, speed: 2.9, windup: 1.1, active: 0.05, recover: 0.65, cooldown: 2.2, reach: 1.2, damage: 18, arc: 1, poise: false, knockScale: 0.8, spawn: 0.6, hurt: 0.35, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 9, range: 9 } },
   blackflamecaller: { hp: 170, radius: 0.55, speed: 2.9, windup: 1.1, active: 0.05, recover: 0.65, cooldown: 2.2, reach: 1.2, damage: 18, arc: 1, poise: false, knockScale: 0.8, spawn: 0.6, hurt: 0.35, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 9, range: 9 } },
-  // The Embervein dwarves of the dragon peaks (scripts/blender/dwarf.py, dwarf_caster.py): the Ironguard, short and broad in
+  // The Embervein dwarves of the dragon peaks (scripts/blender/oldkin.py): the Ironguard, short and broad in
   // blackened plate behind a shield, a heavy hammer, barely knocked back; the Firebinder keeps back and hurls fire.
   ironguard: { hp: 280, radius: 0.5, speed: 2.7, windup: 1.1, active: 0.08, recover: 0.7, cooldown: 1.7, reach: 1.4, damage: 17, arc: 1.2, poise: false, knockScale: 0.5, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   firebinder: { hp: 150, radius: 0.5, speed: 2.7, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 16, arc: 1, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 9, range: 9 } },
@@ -1206,11 +1206,11 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType>, EnemyDef> = {
   // Their shamans (scripts/blender/gnoll_mystic.py, on the gnoll): Spirithowlers, hooded and feathered, keeping about
   // 9 m back among the pack and calling down bolts of lightning from a storm orb on a staff.
   gnollmystic: { hp: 95, radius: 0.45, speed: 3.1, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 13, arc: 1, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'lightning', speed: 11, range: 9 } },
-  // The snowfields' leper gnomes (built in Blender on KayKit's Barbarian, scripts/blender/gnome.py): small, sickly,
+  // The snowfields' leper gnomes (built in Blender on KayKit's Barbarian, scripts/blender/oldkin.py): small, sickly,
   // goggled gnomes driven mad by the fallout, in gangs out of their ruined workshops. Scrappers: quick and frail, an
   // oversized spanner swung overhead (the one-handed chop).
   gnome: { hp: 80, radius: 0.36, speed: 3.9, windup: 0.75, active: 0.08, recover: 0.45, cooldown: 1.15, reach: 1.3, damage: 8, arc: 1.2, poise: false, knockScale: 1.3, spawn: 0.5, hurt: 0.4, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  // Their engineers (scripts/blender/gnome_caster.py, on the scrapper): Sparkwrights, red-bearded, in leather aprons,
+  // Their engineers (scripts/blender/oldkin.py): Sparkwrights, one great lens, in braces,
   // keeping about 9 m back and throwing crackling sparks from a coil-wound rod.
   sparkwright: { hp: 85, radius: 0.36, speed: 3.2, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 12, arc: 1, poise: false, knockScale: 1.25, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'lightning', speed: 11, range: 9 } },
   // Their armoured ones (scripts/blender/gnome_defender.py, on the scrapper): Radguards, sealed in padded red rad suits
@@ -1286,21 +1286,21 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType>, EnemyDef> = {
   plagueboar: { hp: 140, radius: 0.55, speed: 4.2, windup: 0.85, active: 0.08, recover: 0.6, cooldown: 1.3, reach: 1.6, damage: 10, arc: 1.2, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   strider: { hp: 115, radius: 0.55, speed: 3.8, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 1.6, damage: 9, arc: 1.2, poise: false, knockScale: 1.0, spawn: 0.5, hurt: 0.3, clipAttack: 'Peck', clipFrom: 0, clipImpact: 0.58, clipTo: 1.0 }, // (the neck rears back, then the beak stabs down: frame 14 of 24)
   armabee: { hp: 90, radius: 0.45, speed: 4.2, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.3, damage: 7, arc: 1.4, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Headbutt', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  // The trolls (scripts/blender/troll.py): lanky and hunched, tusked, crested; three tribes (the jungle's Vinefang,
+  // The trolls (scripts/blender/oldtrolls.py): lanky and hunched, tusked, crested; three tribes (the jungle's Vinefang,
   // sky-blue; the forest's Mossjaw, green; the desert's Dustmane, sand-pale) and three roles. Headhunters jab with a
   // long spear from further off than most (2.2 m), axe throwers keep about 8 m back and hurl spinning axes, witch
   // doctors keep back and cast bolts of green hex. The tribes are the same troll in other colours, the forest's and the
   // desert's a little tougher (they're met further from the flight point).
-  troll: { hp: 140, radius: 0.48, speed: 3.6, windup: 0.9, active: 0.08, recover: 0.6, cooldown: 1.3, reach: 2.2, damage: 12, arc: 0.9, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: '2H_Melee_Attack_Stab', clipFrom: 0.15, clipImpact: 0.45, clipTo: 0.95 },
+  troll: { hp: 140, radius: 0.48, speed: 3.6, windup: 0.9, active: 0.08, recover: 0.6, cooldown: 1.3, reach: 2.2, damage: 12, arc: 0.9, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   trollaxe: { hp: 110, radius: 0.48, speed: 3.4, windup: 0.9, active: 0.05, recover: 0.6, cooldown: 1.9, reach: 1.2, damage: 12, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: 'Throw', clipFrom: 0.1, clipImpact: 0.55, clipTo: 0.95, ranged: { shot: 'axe', speed: 11, range: 8 } },
   trollhexer: { hp: 110, radius: 0.48, speed: 3.0, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 15, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'hex', speed: 9, range: 9 } },
-  foresttroll: { hp: 150, radius: 0.48, speed: 3.6, windup: 0.9, active: 0.08, recover: 0.6, cooldown: 1.3, reach: 2.2, damage: 13, arc: 0.9, poise: false, knockScale: 0.95, spawn: 0.5, hurt: 0.35, clipAttack: '2H_Melee_Attack_Stab', clipFrom: 0.15, clipImpact: 0.45, clipTo: 0.95 },
+  foresttroll: { hp: 150, radius: 0.48, speed: 3.6, windup: 0.9, active: 0.08, recover: 0.6, cooldown: 1.3, reach: 2.2, damage: 13, arc: 0.9, poise: false, knockScale: 0.95, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   foresttrollaxe: { hp: 120, radius: 0.48, speed: 3.4, windup: 0.9, active: 0.05, recover: 0.6, cooldown: 1.9, reach: 1.2, damage: 13, arc: 1, poise: false, knockScale: 0.95, spawn: 0.5, hurt: 0.35, clipAttack: 'Throw', clipFrom: 0.1, clipImpact: 0.55, clipTo: 0.95, ranged: { shot: 'axe', speed: 11, range: 8 } },
-  sandtroll: { hp: 150, radius: 0.48, speed: 3.8, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 2.2, damage: 13, arc: 0.9, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: '2H_Melee_Attack_Stab', clipFrom: 0.15, clipImpact: 0.45, clipTo: 0.95 },
+  sandtroll: { hp: 150, radius: 0.48, speed: 3.8, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 2.2, damage: 13, arc: 0.9, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   foresttrollhexer: { hp: 120, radius: 0.48, speed: 3.0, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 15, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'hex', speed: 9, range: 9 } },
   sandtrollhexer: { hp: 120, radius: 0.48, speed: 3.0, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 16, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'hex', speed: 9, range: 9 } },
   // The Icetusk, Winterspring Vale's ice trolls (Frostmane): headhunters with spears, seers throwing bolts of frost.
-  icetroll: { hp: 150, radius: 0.48, speed: 3.7, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 2.2, damage: 13, arc: 0.9, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: '2H_Melee_Attack_Stab', clipFrom: 0.15, clipImpact: 0.45, clipTo: 0.95 },
+  icetroll: { hp: 150, radius: 0.48, speed: 3.7, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 2.2, damage: 13, arc: 0.9, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   icetrollhexer: { hp: 120, radius: 0.48, speed: 3.0, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 15, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'waterbolt', speed: 9, range: 9 } },
   // The Crimson Oath, the West Plaguelands' zealot crusaders (the Scarlet Crusade): crusaders with longswords,
   // inquisitors throwing holy fire.

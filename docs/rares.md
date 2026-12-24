@@ -556,7 +556,7 @@ To bring one back as a rare's body: copy it to `public/models`, name it after `=
 | desert | Omgorn the Last | Omgorn the Lost | ogre | rareogre | pale tan skin, brown and steel plate |
 | desert | Haarka the Ravenos | Haarka the Ravenous | silithid | silithidreaver | black, turquoise bands |
 | desert | Jin'Zalleh the Sandbringer | Jin'Zallah the Sandbringer | sandtroll | sandtrollhexer | grey-brown skin, olive and gold robe, red crest |
-| desert | Warleader Krazzilek | Warleader Krazzilak | sandtroll | sandtroll | grey skin, orange crest, brown leathers |
+| desert | Warleader Krazzilek | Warleader Krazzilak | sandtroll | sandtroll | grey skin, brown leathers |
 | desert | Murderous Blusterpaw | Murderous Blisterpaw | hyena | hyena | tan, a red-brown spotted back, dark legs |
 | desert | Andre Firebeards | Andre Firebeard | buccaneer | buccaneer | purple shirt, blue trousers, red beard |
 | desert | Aquementas the Unchain'd | Aquementas the Unchained | turtle | waterelemental | pale turquoise |

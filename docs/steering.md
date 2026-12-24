@@ -1289,3 +1289,10 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
   absolute out dir: with a relative one the atlas isn't embedded in the GLB (it exports white).
 - Census 32 wiki images (project files bogbeast/census.jpg): palettes for later TINTS (blue-black Fen/Lake/Mire,
   teal mane with red bark, yellow-green Shadethicket/Swampwalker). Sources models branch `mobs/bogbeast/`.
+
+## Older mobs made again (2026-12-23 on)
+- Steve: every existing mob held against a **large** picture of its own, front view too, and rebuilt where it strayed. The bodies are now
+  `outkit.py`'s `Man` in WoW's proportions, no longer KayKit's figures; the sections above on the rebuilt ones are history.
+- `oldfolk.py`: bandits, Crimson Oath, buccaneer, Duskhammer, Ebonpact, necromancer, Deathless. `oldtrolls.py`: the twelve trolls, each
+  tribe its own bodies (the `troll-*` tint atlases are gone). `oldkin.py`: ghoul, zombie, orcs, dwarves, gnomes.
+- A rebuilt body needs its rares painted again: its `PARTS` row in `scripts/rares/coats.py`, and any coat in `scripts/guardian_tints.py`.
