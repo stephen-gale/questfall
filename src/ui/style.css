@@ -1357,13 +1357,15 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 .comps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: min(350px, 92vw); }
 #overlay .comp { min-width: 0; min-height: 0; width: 100%; aspect-ratio: 1; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--edge); border-radius: 4px; background: radial-gradient(circle at 50% 40%, #55604a, #1a1e16); box-shadow: none; }
 .comp img { width: 100%; height: 100%; display: block; object-fit: cover; }
-/* Not found yet: its shape in black and no more (Steve 2026-12-24), on a ground light enough to show it. (At the market, the .stall, mounts are seen as they are.) */
-#overlay .comp.missing:not(.stall *), .comptip.missing .pic { background: radial-gradient(circle at 50% 45%, #a3ad92, #59634c); }
-#overlay .comp.missing:not(.stall *) img, .comptip.missing img { filter: brightness(0); }
+/* Not found yet: its shape in dark grey and no more, on worn grey stone under a faint padlock (Steve 2026-12-24). (At the market, the .stall, mounts are seen as they are.) */
+#overlay .comp.missing:not(.stall *), .comptip.missing .pic { position: relative; border: 1px solid #23252a; border-radius: 4px; background: radial-gradient(circle at 50% 38%, #ffffff40, #0000 55%, #0000004d), url('./img/locked.webp') 0 0 / 128px; box-shadow: inset 0 1px 0 #ffffff59, inset 0 0 0 1px #ffffff1a, 0 1px 3px #000a; }
+#overlay .comp.missing:nth-child(3n+2) { background-position: 0 0, 50px 70px; }
+#overlay .comp.missing:nth-child(3n) { background-position: 0 0, 90px 30px; }
+#overlay .comp.missing:not(.stall *) img, .comptip.missing img { filter: brightness(0) invert(.21) drop-shadow(0 2px 2px #0006); }
+#overlay .comp.missing:not(.stall *)::after, .comptip.missing .pic::after { content: ''; position: absolute; inset: 0; background: url('./img/lock.svg') center / 34% no-repeat; opacity: .7; }
 #overlay .comp.out { border-color: #ffd76a; box-shadow: 0 0 10px #ffc94088; }
 .comptip { display: grid; justify-items: center; gap: 4px; }
 .comptip img { display: block; width: 128px; height: 128px; }
-.comptip.missing .pic { border: 1px solid var(--edge); border-radius: 4px; }
 .comptip h3 { margin: 0; }
 .compfrom { margin: 0; text-align: center; }
 #overlay .tip .cgo, #overlay .tip .cbuy { width: 100%; }

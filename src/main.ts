@@ -28,7 +28,7 @@ import { RIVAL, RIFT, RIFT_LOOT, RANK, BAG, BOUNTY, FURY, SAVING, CORPSE, MOUNT,
 import { talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
-import { FOR_SALE, MOUNT_IDS, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
+import { KIND_ORDER, FOR_SALE, MOUNT_IDS, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
 import { mountIcon } from './ui/mounts';
 import { addCompanion, openStacks, addMount, buyMount, buyRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
@@ -1509,7 +1509,7 @@ async function start() {
         <div class="cols">${SETS.map((s, t) => { const tier = t as SetTier, got = ARMOUR_SLOTS.filter(sl => hasLook(profile, sl, tier));
           return `<div class="colrow"><small>${esc(s[profile.cls].name)} <b>${got.length} / ${ARMOUR_SLOTS.length}</b></small><div>${ARMOUR_SLOTS.map(sl => { const it = setLook(sl, tier); return `<span class="slot colitem${got.includes(sl) ? '' : ' missing'}" aria-label="${esc(it.name)}${got.includes(sl) ? '' : ' (not collected)'}">${itemIcon(it, 44)}</span>`; }).join('')}</div></div>`; }).join('')}</div>` },
       { id: 'companions', name: 'Companions', have: (profile.pets ?? []).length, all: COMPANION_IDS.length,
-        body: () => `<div class="comps">${COMPANION_IDS.map(id => { const got = !!profile.pets?.includes(id);
+        body: () => `<div class="comps">${gotFirst(COMPANION_IDS, profile.pets).map(id => { const got = !!profile.pets?.includes(id);
           return `<button class="comp${got ? '' : ' missing'}${profile.petOut === id ? ' out' : ''}" data-comp="${id}" aria-label="${esc(COMPANIONS[id].name)}${got ? '' : ' (not collected)'}">${companionIcon(id)}</button>`; }).join('')}</div>`,
         wire: () => overlay.querySelectorAll<HTMLElement>('[data-comp]').forEach(el => el.addEventListener('click', () => {
           const id = el.dataset.comp as CompanionId, got = !!profile.pets?.includes(id), out = profile.petOut === id;
@@ -1520,9 +1520,12 @@ async function start() {
       { id: 'mounts', name: 'Mounts', have: (profile.mounts ?? []).length, all: MOUNT_IDS.length, body: () => mountGrids(MOUNT_IDS), wire: () => wireMounts(() => collectionsScreen(charFrom, true)) },
     ];
   };
-  /** Mounts to pick from (Collections, the market): the ordinary ones, then the swift, under how fast they go, then the rare ones, never sold. */
+  /** Those you have, then the rest, each in the order given (Steve 2026-12-24: "Unlocked go before locked"). */
+  const gotFirst = <T extends string>(ids: readonly T[], have: readonly string[] = []) => [...ids].sort((a, b) => +have.includes(b) - +have.includes(a));
+  /** Mounts to pick from (Collections, the market): the ordinary ones, then the swift, under how fast they go, then the rare ones, never sold; in each, those you have first, then kind by kind. */
   const mountGrids = (ids: MountId[], head = (_swift: boolean) => '') => ['Ordinary', 'Swift', 'Rare'].map(sort => {
-    const swift = sort === 'Swift', list = ids.filter(id => sort === (mountDef(id).from ? 'Rare' : mountDef(id).swift ? 'Swift' : 'Ordinary'));
+    const swift = sort === 'Swift', kind = (id: MountId) => KIND_ORDER.indexOf(mountDef(id).kind);
+    const list = gotFirst(ids.filter(id => sort === (mountDef(id).from ? 'Rare' : mountDef(id).swift ? 'Swift' : 'Ordinary')).sort((a, b) => kind(a) - kind(b)), profile.mounts);
     return list.length ? `<h3 class="mounthead"><b>${sort}</b> <small>${sort === 'Rare' ? `Found at level ${RARE_MOUNT.level}` : `+${pc(mountPace(list[0]))} speed${head(swift)}`}</small></h3><div class="comps">${list.map(id => { const got = !!profile.mounts?.includes(id);
       return `<button class="comp${got ? '' : ' missing'}${got && profile.mount === id ? ' out' : ''}" data-mount="${id}" aria-label="${esc(mountDef(id).name)}${got ? '' : ' (not collected)'}">${mountIcon(id)}</button>`; }).join('')}</div>` : '';
   }).join('');
@@ -1588,7 +1591,7 @@ async function start() {
       <p class="achall"><b>${pointsOf(earned).toLocaleString('en-GB')}</b> / ${ACHIEVEMENT_POINTS.toLocaleString('en-GB')} points · ${all.earned} / ${all.total} earned</p>
       ${CATEGORIES.map(c => { const t = tally(earned, c.id);
         return `<details class="achcat${fresh.has(c.id) ? ' glow' : ''}" data-cat="${c.id}"${openCats.has(c.id) ? ' open' : ''}><summary>${gameIcon(c.icon)}<b>${c.name}</b><span class="${t.earned === t.total ? 'all' : ''}">${t.earned} / ${t.total}</span></summary>
-          <div class="achlist">${ACHIEVEMENTS.filter(a => a.cat === c.id).sort((a, b) => (earned[b.id] ?? 0) - (earned[a.id] ?? 0)).map(row).join('')}</div></details>`; }).join('')}
+          <div class="achlist">${ACHIEVEMENTS.filter(a => a.cat === c.id).sort((a, b) => +!!earned[b.id] - +!!earned[a.id]).map(row).join('')}</div></details>`; }).join('')}
       <button id="back">Back</button>`, true, refresh);
     unseenAch.clear(); // (seen now: they glow while this screen's up, not next time)
     overlay.querySelector('.ach.glow')?.scrollIntoView({ block: 'center' });
