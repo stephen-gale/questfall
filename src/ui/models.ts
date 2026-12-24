@@ -298,7 +298,7 @@ const pinned = new Set<ModelKey>(CORE);
 /** Ask for models (each once), to be kept. */
 export const request = (keys: ModelKey[]) => Promise.all([...new Set(keys)].map(k => { pinned.add(k); return loadOne(k); })).then(() => undefined);
 /** Ask for a mob's model, kept only while its kind's about (`letGo`). */
-export const requestMob = (k: ModelKey) => { void loadOne(k); };
+export const requestMob = (k: ModelKey) => loadOne(k);
 /** Fetch these mobs' models a few at a time, so they're in before you meet them and don't hold up the frames. Asked again
  *  (another zone), what's left of the last list is dropped. */
 let aheadN = 0;

@@ -297,13 +297,14 @@ export function enemyModel(type: EnemyType, coat = 0, rare?: string): [ModelKey,
 export function enemyReady(type: EnemyType, coat = 0, rare?: string): boolean {
   const k = enemyModel(type, coat, rare)[0];
   if (ready(k)) return true;
-  requestMob(k);
+  void requestMob(k);
   return false;
 }
 /** Every model a zone's mobs are drawn with, in the coats they wear there: its camps', and its guardian's with his escort
- *  and whom he calls in. (Its rares are fetched as they come near.) */
-export function mobModels(z: Zone): ModelKey[] {
-  const types = new Set(z.camps.flatMap(c => c.enemies));
+ *  and whom he calls in, the camps nearest `from` first. (Its rares are fetched as they come near.) */
+export function mobModels(z: Zone, from: Vec = z.start): ModelKey[] {
+  const far = (c: Vec) => Math.hypot(c.x - from.x, c.z - from.z);
+  const types = new Set([...z.camps].sort((a, b) => far(a) - far(b)).flatMap(c => c.enemies));
   for (const id of GUARDIAN_IDS) if (GUARDIANS[id].zone === z.kind) for (const t of [id, GUARDIANS[id].escort, ...GUARDIANS[id].moves.flatMap(m => m.kind === 'call' ? [m.type] : [])] as EnemyType[]) types.add(t);
   return [...types].filter(t => !isRival(t)).flatMap(t => {
     if (t === 'kodo') return KODO_COATS;
@@ -1261,8 +1262,12 @@ export class View {
     this.eye.again();
   }
 
-  /** Everything round the start ready to show (the town's scenery and its folk), so nothing pops in. */
-  prepare(s: State) { return Promise.all([this.world.whenReady(s.player.pos.x, s.player.pos.z), this.folk.loaded]).then(() => {}); }
+  /** Everything round the start ready to show (the scenery, the folk, the mobs in sight), so nothing pops in. */
+  prepare(s: State) {
+    const p = s.player.pos, near = s.enemies.filter(e => e.state !== 'dead' && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < 30);
+    const mobs = Promise.all(near.map(e => requestMob(enemyModel(shapeOf(e), coatOf(e), e.rare)[0])));
+    return Promise.all([this.world.whenReady(p.x, p.z), this.folk.loaded, Promise.race([mobs, new Promise(r => setTimeout(r, 4000))])]).then(() => {}); // (4 s at most: on a poor line he goes in, and they appear as they come)
+  }
 
   /** A fresh room: drop the old enemies' models. */
   /** How far you can see (1: the original view; Settings → View distance): the haze, the scenery built round you and
@@ -1277,12 +1282,12 @@ export class View {
   /** The models this zone's mobs are drawn with fetched ahead of meeting them, and those of zones left behind let go, this
    *  one's and the last one's kept (you may step back over the pass). */
   private stock(s: State) {
-    const seed = s.worldSeed, here = mobModels(zone(seed));
+    const seed = s.worldSeed, here = mobModels(zone(seed), s.player.pos);
     requestAhead(here);
     if (this.stocked.seed !== seed) this.stocked = { seed, here, last: this.stocked.here };
     setTimeout(() => {
       if (this.worldSeed !== seed) return;
-      letGo([...here, ...this.stocked.last, ...s.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), e.rare)[0])]);
+      letGo([...here, ...this.stocked.last, ...this.ahead ? mobModels(zone(this.ahead.seed)) : [], ...s.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), e.rare)[0])]);
       letGoProps(new Set([...this.world.kinds, ...this.ahead?.world?.kinds ?? []]));
     }, 3000); // (once what's on the screen has settled)
   }
@@ -1366,6 +1371,7 @@ export class View {
           const kinds = new Set<string>();
           for (const p of rest) for (let i = -6; i <= 6; i += 2) for (let j = -6; j <= 6; j += 2) for (const q of cellProps(seed, Math.floor(p.x / CELL) + i, Math.floor(p.z / CELL) + j)) if (!q.kind.startsWith('_')) kinds.add(q.kind);
           for (const k of kinds) void loadProp(k);
+          requestAhead(mobModels(z, first)); // (and its mobs', the nearest first)
         });
       });
     });
