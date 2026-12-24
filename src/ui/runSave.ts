@@ -28,11 +28,6 @@ export function loadRun(): RunSave | null {
   } catch { return null; }
 }
 
-/** Where a stored run left its character (the character select's line under their name), or null with none to go back to. */
-export function whereOf(json: string | null): string | null {
-  try { const r = JSON.parse(json ?? 'null') as RunSave | null; return r && !!r.state ? r.where ?? null : null; } catch { return null; }
-}
-
 /** A save from an older version (the engine's State has changed shape since): carried over rather than loaded as it is. */
 export const staleRun = (r: RunSave) => r.v !== RUN_VERSION;
 

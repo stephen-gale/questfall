@@ -34,7 +34,7 @@ import { addCompanion, addMount, buyMount, buyRiding, mounted, canRide, bagSize,
 import { money } from './ui/money';
 import { itemIcon, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
-import { BuildingPortrait, Face, Portrait, TargetFace } from './ui/portrait';
+import { BuildingPortrait, Face, Faces, Portrait, TargetFace } from './ui/portrait';
 import { GearIcons } from './ui/gearIcons';
 import { allEarned, checkAchievements, formatTime, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
 import { ACHIEVEMENTS, ACHIEVEMENT_POINTS, CATEGORIES, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
@@ -58,7 +58,8 @@ import { FLIGHT_NEW, MARK, markScale, markTexture, type GiverMark } from './ui/f
 import { CITY_NAME, GIVER_SPOTS } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
 import { checkToken, getToken, setToken } from './ui/github';
-import { RUN_VERSION, loadRun, saveRun, staleRun, whereOf, type RunSave } from './ui/runSave';
+import { RUN_VERSION, loadRun, saveRun, staleRun, type RunSave } from './ui/runSave';
+import { accountLine, heroLine, hhmm, parseStats, purse } from './ui/dashboard';
 import { CharStage, RACE_SCENE } from './ui/charStage';
 import { activeId, characters, changeRace, deleteCharacter, dropTestCharacter, isStale, newCharacter, newcomer, renameCharacter, selectCharacter } from './ui/roster';
 
@@ -1122,12 +1123,13 @@ async function start() {
     if (p.cls === 'warlock') return p.level < ABILITIES.demon.level ? null : f && PET_FAMILIES[f].demon && demonHeld(p, f) ? f : 'imp';
     return null;
   };
-  let stage: CharStage | null = null; // the character select's dais, while the home screen is up
+  let stage: CharStage | null = null; // the character on their dais, while they're looked at from the home screen
+  let faces: Faces | null = null; // the home screen's portraits, while it's up
   let portrait: Portrait | null = null; // the paper doll's 3D knight, while the Character screen is up
   /** `refresh`: the same screen updated (a talent picked, an item equipped): no entrance animation, and it stays
    *  scrolled where it was. */
   const show = (html: string, page = false, refresh = false) => {
-    portrait?.dispose(); portrait = null; stage?.dispose(); stage = null;
+    portrait?.dispose(); portrait = null; stage?.dispose(); stage = null; faces?.dispose(); faces = null;
     const scroll = overlay.scrollTop, listScroll = overlay.querySelector(':scope > .scroll')?.scrollTop ?? 0;
     overlay.innerHTML = html; overlay.classList.add('on'); overlay.classList.toggle('page', page);
     // (a title held at the top with the options scrolling under it: a screen whose options are in a .scroll)
@@ -1242,59 +1244,82 @@ async function start() {
   /** How long Enter world as another character waits for its sound before the page reloads (the roar's peak past). */
   const ENTER_SOUND_MS = 2200;
   const session = (k: string, v?: string | null) => { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch { /* storage unavailable */ } return null; };
-  // Home: the character select, as WoW's. The picked character on a dais (swipe to spin them), their name in their
-  // class's colour, level, race and class and where they are; every character in a strip under them (tap to pick, the
-  // last card makes a new one) and Enter world at the bottom. Mute top left, Settings top right; the cog by the name
-  // renames, changes race or deletes.
+  // Home: a dashboard (Steve 2026-12-24): a row for each character (tap to pick; their portrait opens them on their dais,
+  // the cog renames, changes race or deletes), the account's totals under them, and Enter world at the bottom. Mute top
+  // left, Settings top right.
+  type Row = ReturnType<typeof characters>[number];
+  const profileOf = (r: Row) => (r.active ? profile : parseProfile(r.character));
+  const reloadHome = () => { freezeStats(); location.reload(); };
   const title = (swap = false) => {
     atHome(true); // (so a reload from here, a new character or a newer version, stays on this screen)
     if (updateReady) { location.reload(); return; } // (a newer version: loaded now, between runs)
     paused = true; questCard.hidden = true;
     pauseBtn.classList.add('hidden');
     saveStats(); // (so the one in play shows their time so far)
-    const rows = characters();
+    const rows = characters(), heroes = rows.map(r => ({ profile: profileOf(r), stats: r.active ? getStats() : parseStats(r.stats) }));
     let picked = rows.find(r => r.id === session(PICK_KEY)) ?? rows[0];
-    const profileOf = (r: typeof picked) => (r.active ? profile : parseProfile(r.character));
-    show(`<div class="charsel">
+    const n = (v: number) => v.toLocaleString('en-GB');
+    const fig = (name: string, value: string) => `<span><small>${name}</small><b>${value}</b></span>`, of = ([have, all]: number[]) => `${n(have)}<i>/${n(all)}</i>`;
+    const row = (r: Row, k: number) => {
+      const p = heroes[k].profile, l = heroLine(heroes[k]);
+      return `<div class="dashrow" data-id="${r.id}" role="button" aria-label="${esc(nameOf(p))}" style="--cc:${CLASS_COLOUR[p.cls]}">
+        <button class="dashface" aria-label="View ${esc(nameOf(p))}"><canvas></canvas><em>${p.level}</em></button>
+        <div class="dashwho">${gameIcon(`cls_${p.cls}`, 'clsicon')}<b>${esc(nameOf(p))}</b>${money(purse(p.gold ?? 0))}</div>
+        <button class="dashcog" aria-label="Edit ${esc(nameOf(p))}">${SETTINGS_ICON}</button>
+        <div class="dashfigs">${fig('Points', n(l.points))}${fig('Sets', of([l.sets, l.setsAll]))}${fig('Best rift', l.rift ? n(l.rift) : '–')}${fig('Played', hhmm(l.played))}</div></div>`;
+    };
+    const a = accountLine(heroes, getAccountStats());
+    show(`<div class="dash">
       <button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button>
       <button id="hset" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button>
-      <div class="selstage"><canvas id="selcv"></canvas><h1 class="seltitle">Questfall</h1>
-        <div class="selwho"><div class="selname"><b class="cname" id="selname"></b><i id="seledit" class="edit" role="button" aria-label="Edit character">${SETTINGS_ICON}</i></div><span id="selline"></span><small id="selwhere"></small></div></div>
-      <div class="selroster" id="selroster">${rows.map(r => `<button class="selcard alt" data-id="${r.id}" style="--cc:${CLASS_COLOUR[r.cls]}">${gameIcon(`cls_${r.cls}`, 'clsicon')}<b>${esc(nameOf(r))}</b><small>Level ${r.level}</small></button>`).join('')}
-        <button class="selcard selnew alt" id="cnew" aria-label="New character"><i>+</i><small>New</small></button></div>
+      <h1 class="dashtitle">Questfall</h1>
+      <div class="dashlist">${rows.map(row).join('')}<button class="dashnew alt" id="cnew">+ New character</button></div>
+      <div class="dashacct"><h2>Account</h2><div class="dashfigs">${fig('Companions', of(a.companions))}${fig('Mounts', of(a.mounts))}${fig('Rare elites', of(a.rares))}${fig('Achievement points', n(a.points))}${fig('Gear sets', of(a.sets))}${fig('Played', hhmm(a.played))}</div></div>
       <button id="go" class="start">Enter world</button></div>`, false, swap);
-    stage = new CharStage($('selcv') as HTMLCanvasElement);
-    const pick = (r: typeof picked) => {
-      picked = r; session(PICK_KEY, r.id);
-      const p = profileOf(r), race = raceOf(p);
-      const fam = petShown(p), pet = fam ? { model: PET_FAMILIES[fam].model as ModelKey, height: PET_FAMILIES[fam].height, idle: idleClip(PET_FAMILIES[fam].model) } : undefined;
-      stage?.show(figureOf(p.cls, race), shownWorn(p), restStyle(p), CLASS_COLOUR[p.cls], race, p.cls, pet, p.petOut ?? undefined);
-      const sel = overlay.querySelector<HTMLElement>('.charsel')!, sc = RACE_SCENE[race];
-      sel.style.setProperty('--cc', CLASS_COLOUR[p.cls]); sel.style.setProperty('--sky', sc.sky[0]); sel.style.setProperty('--hz', sc.sky[1]);
-      const name = $('selname'); name.textContent = nameOf(p); name.style.color = CLASS_COLOUR[p.cls];
-      $('selline').textContent = `Level ${p.level} ${RACE_NAMES[race]} ${CLASS_NAMES[p.cls]}`;
-      $('selwhere').textContent = whereOf(r.run) ?? p.city ?? 'Yet to set out';
-      for (const el of overlay.querySelectorAll<HTMLElement>('.selcard[data-id]')) el.classList.toggle('on', el.dataset.id === r.id);
-    };
+    const els = [...overlay.querySelectorAll<HTMLElement>('.dashrow')];
+    const pick = (r: Row) => { picked = r; session(PICK_KEY, r.id); els.forEach(el => el.classList.toggle('on', el.dataset.id === r.id)); };
     pick(picked);
-    overlay.querySelector('.selcard.on')?.scrollIntoView({ inline: 'center', block: 'nearest' });
-    for (const el of overlay.querySelectorAll<HTMLElement>('.selcard[data-id]')) el.addEventListener('click', () => {
-      const r = rows.find(x => x.id === el.dataset.id)!;
-      if (r !== picked) { pick(r); sfx.select(); }
+    els.find(el => el.classList.contains('on'))?.scrollIntoView({ block: 'nearest' });
+    faces = new Faces(Math.round(64 * Math.min(devicePixelRatio, 3)));
+    els.forEach((el, k) => {
+      const r = rows[k], p = heroes[k].profile;
+      faces!.add(el.querySelector('canvas')!, shownWorn(p), restStyle(p), figureOf(p.cls, raceOf(p)), p.cls);
+      el.addEventListener('click', () => { if (r !== picked) { pick(r); sfx.select(); } });
+      el.querySelector('.dashface')!.addEventListener('click', () => { sfx.select(); stageScreen(r); });
+      el.querySelector('.dashcog')!.addEventListener('click', e => { e.stopPropagation(); editCharacter(r, rows.length, reloadHome); });
     });
     $('cnew').addEventListener('click', () => classScreen());
-    $('seledit').addEventListener('click', () => editCharacter(picked, rows.length, () => { freezeStats(); location.reload(); }));
     $('hset').addEventListener('click', () => settingsScreen());
     document.body.classList.add('menu'); controls.setAutoRun(false); // (logged out: he doesn't run on)
     $('mute').addEventListener('click', toggleMute);
-    // Enter world as the one picked: straight in if they're in play, else swapped in first (the page reloads, then goes in).
-    // (The drum and roar first: swapping characters reloads the page, so it waits for the sound before it does.)
+    enterButton(() => picked);
+  };
+  /** A character on their dais (tapped by their portrait on the home screen; swipe to spin them), in front of their
+   *  race's homeland, their pet and companion with them. */
+  const stageScreen = (r: Row) => {
+    const p = profileOf(r), race = raceOf(p), sc = RACE_SCENE[race];
+    session(PICK_KEY, r.id);
+    show(`<div class="charsel" style="--cc:${CLASS_COLOUR[p.cls]};--sky:${sc.sky[0]};--hz:${sc.sky[1]}">
+      <button id="back" class="corner right" aria-label="Close">${CLOSE_ICON}</button>
+      <div class="selstage"><canvas id="selcv"></canvas>
+        <div class="selwho"><b class="cname" style="color:${CLASS_COLOUR[p.cls]}">${esc(nameOf(p))}</b><span>Level ${p.level} ${RACE_NAMES[race]} ${CLASS_NAMES[p.cls]}</span></div></div>
+      <button id="go" class="start">Enter world</button></div>`);
+    stage = new CharStage($('selcv') as HTMLCanvasElement);
+    const fam = petShown(p), pet = fam ? { model: PET_FAMILIES[fam].model as ModelKey, height: PET_FAMILIES[fam].height, idle: idleClip(PET_FAMILIES[fam].model) } : undefined;
+    stage.show(figureOf(p.cls, race), shownWorn(p), restStyle(p), CLASS_COLOUR[p.cls], race, p.cls, pet, p.petOut ?? undefined);
+    $('back').addEventListener('click', () => title());
+    enterButton(() => r);
+  };
+  /** Enter world as the one picked: straight in if they're in play, else swapped in first (the page reloads, then goes in).
+   *  (The drum and roar first: swapping characters reloads the page, so it waits for the sound before it does.) */
+  const enterButton = (who: () => Row) => {
     let going = false;
     $('go').addEventListener('click', () => {
       if (going) return;
       going = true; unlockAudio(); sfx.enterWorld();
-      if (picked.active) { enterWorld(); return; }
-      saveStats(); selectCharacter(picked.id); session(ENTER_KEY, '1'); freezeStats();
+      const r = who();
+      if (r.active) { enterWorld(); return; }
+      saveStats(); selectCharacter(r.id); session(ENTER_KEY, '1'); freezeStats();
       show(loadingScreen()); setTimeout(() => location.reload(), ENTER_SOUND_MS);
     });
   };
