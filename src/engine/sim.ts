@@ -4,7 +4,7 @@ import { mountDrop, mountPace } from './mounts';
 import { companionDrop, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
-import {
+import { ARCANITE,
   ABILITIES, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, SPREAD, ATTACKERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, ENEMIES, GCD, HEARTH, LEADER, bossHp, splashShare, CLASS_ABILITIES, PRESS, RESOURCES, resourceOf, PARRY, PLAYER, RAGE, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP,
@@ -471,6 +471,7 @@ export const newMove = (s: Pick<State, 'cls' | 'level' | 'trained'>) => s.level 
 function handInBounties(s: State, ev: GameEvent[], bagFull = false) {
   const at = boardAt(s);
   if (!at || !bountiesReady(s)) return;
+  if (s.level >= ARCANITE.level) ev.push({ type: 'arcanite', amount: ARCANITE.quests, pos: { ...s.player.pos } });
   s.givers.forEach((g, i) => { if (g.status === 'done' && !isErrand(g.quest)) handIn(s, ev, i, 0); });
   for (let n = 0; n < BOUNTY.cache; n++) { dropItem(s, { x: at.x + BOUNTY.drop, z: at.z + 1 }, ev, BOUNTY.blue, false, false, undefined, true); s.loot[s.loot.length - 1].lie = BOUNTY.lie; }
   gainXp(s, questXpOf(s, QUEST.xp * BOUNTY.xp), s.player.pos, ev, true);
@@ -2470,6 +2471,8 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     if (e.rare) { // (a rare elite: always a blue, or the odd epic; and gone from the maps)
       intoBody(s, e, rollDrop(s, 1), ev);
       const c = s.camps.find(o => o.id === e.camp); if (c) delete c.rare;
+      const k = hereKind(s);
+      if (s.level >= ARCANITE.level && !s.rift?.on && k !== 'town' && !MAPS[k]?.dungeon) ev.push({ type: 'arcanite', amount: ARCANITE.rare, pos: { ...e.pos } });
     }
     if (e.rival) honour(s, e, ev);
     if (!e.owner) { rollJunk(s, e, ev); rollCoin(s, e, ev); }

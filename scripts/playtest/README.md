@@ -14,7 +14,7 @@ the log with the change:
 | Check | What it does | Run |
 |---|---|---|
 | `walk` | follows the arrow on foot to every camp, landmark, chest and pass | `walk.mjs`; `Z=` zones |
-| `play` | every class in a zone with quests: board, flight, a quest, the guardian, home, hand-in | `play.mjs`; `Z=`, `CL=` classes, `LV=`, `SEED=`, `HOW=green\|blue\|set0` to `set12` (the class sets, by place in `EPIC.budget`) |
+| `play` | every class in a zone with quests: board, flight, a quest, the guardian, home, hand-in | `play.mjs`; `Z=`, `CL=` classes, `LV=`, `SEED=`, `HOW=green\|blue\|set0` to `set12` (the class sets, by place in `EPIC.budget`; `set3+5`: every slot strengthened five steps) |
 | `classPlay` | a changed class in a spread of eight zones | the same, `CL=` that class |
 | `rift` | whole Nether Rifts, a dungeon drawn for each | `rift.mjs`; `CL=`, `TIERS=1,5,10`, `N=` |
 | `dungeon` | a whole rift in a dungeon: its bar, its guardian, home | `rift.mjs`; `Z=` dungeons or `all` (each by one class, in turn), `TIERS=1`, `N=1` |

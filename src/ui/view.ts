@@ -2231,6 +2231,7 @@ export class View {
           this.fx.text(at(p.pos.x, p.pos.z, 1.2), [g && `${g}g`, sv && `${sv}s`, k && `${k}c`].filter(Boolean).join(' '), 'coin');
           break;
         }
+        case 'arcanite': sfx.coin(); this.fx.text(at(p.pos.x, p.pos.z, 1.6), `+${e.amount} Arcanite`, 'arcanite'); break;
         case 'questAccept': sfx.questAccept(); buzz(12); break;
         case 'questReady': sfx.questReady(); buzz([15, 30, 15]); break;
         case 'questNode': {

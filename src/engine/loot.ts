@@ -7,7 +7,7 @@
 // suffix pool for everything.
 import { FAR_SETS, type FarSet } from './farSets';
 import { rand } from './rng';
-import { MAX_LEVEL, MONEY, ROGUE_DUAL_LEVEL, STYLE_LEVEL, pace } from './tuning';
+import { ARCANITE, MAX_LEVEL, MONEY, ROGUE_DUAL_LEVEL, STYLE_LEVEL, pace } from './tuning';
 import type { Effects } from './talents';
 
 // ── Slots ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -547,14 +547,24 @@ export function rollItem(seed: number, base: number, id: number, rarity: Rarity 
 }
 
 /** An item's attributes (and base armour) as effects, for a class (what each attribute gives depends on it). */
-export function itemFx(it: Item, cls: ClassId = 'knight'): Effects {
+export function itemFx(it: Item, cls: ClassId = 'knight', times = 1): Effects {
   const out: Effects = {};
   const add = (e: Effects, n: number) => { for (const [k, x] of Object.entries(e)) out[k as keyof Effects] = (out[k as keyof Effects] ?? 0) + (x as number) * n; };
-  for (const [k, v] of Object.entries(it.stats)) add(CLASS_STAT_FX[cls][k as Stat] ?? {}, v as number);
+  for (const [k, v] of Object.entries(it.stats)) add(CLASS_STAT_FX[cls][k as Stat] ?? {}, v as number * times);
   if (it.armour) add({ armour: 1 }, it.armour);
   return out;
 }
 const sum = (fxs: Effects[]) => { const out: Effects = {}; for (const e of fxs) for (const [k, x] of Object.entries(e)) out[k as keyof Effects] = (out[k as keyof Effects] ?? 0) + (x as number); return out; };
+
+/** What the Blacksmith strengthens (ARCANITE): each armour slot, and the weapons (with shield, quiver or orb) as one, whichever
+ *  style they're for. */
+export type StrengthSlot = 'head' | 'shoulders' | 'chest' | 'hands' | 'legs' | 'feet' | 'weapons';
+export const STRENGTH_SLOTS: readonly StrengthSlot[] = ['head', 'shoulders', 'chest', 'hands', 'legs', 'feet', 'weapons'];
+/** The steps each has been strengthened. */
+export type Strength = Partial<Record<StrengthSlot, number>>;
+export const strengthSlot = (slot: GearSlot): StrengthSlot => ARMOUR_SLOTS.includes(slot) ? slot as StrengthSlot : 'weapons';
+/** How many times its attributes an item in a slot gives. */
+export const strengthOf = (strength: Strength | undefined, slot: GearSlot) => 1 + ARCANITE.step * Math.min(ARCANITE.cost.length, strength?.[strengthSlot(slot)] ?? 0);
 
 /** What a style fights with: its weapons' stats, the weapon type that sets the swings, and the damage rating (both
  *  weapons' average when dual wielding). With no weapon in the main hand he uses his own sword (a Recruit's Sword's
@@ -570,8 +580,8 @@ export const OWN_RATING = ratingFor(1);
 /** A shield's chance to block: 10%, +1% for each class above Recruit's (his own shield counts as Recruit's). */
 export const SHIELD_BLOCK = { base: 0.1, per: 0.01 };
 /** Only what the class can use counts (anything else worn, from an old save, is ignored). */
-export function kitOf(worn: Partial<Record<GearSlot, Item>>, cls: ClassId = 'knight', level = 99, skills?: readonly string[]): Kit {
-  const ok = (it: Item | undefined) => (it && usable(cls, it) ? it : undefined), fx = (it: Item) => itemFx(it, cls);
+export function kitOf(worn: Partial<Record<GearSlot, Item>>, cls: ClassId = 'knight', level = 99, skills?: readonly string[], strength?: Strength): Kit {
+  const ok = (it: Item | undefined) => (it && usable(cls, it) ? it : undefined), fx = (it: Item) => itemFx(it, cls, strengthOf(strength, slotsFor(it.kind)[0]));
   const ranged = ok(worn.ranged);
   const inSet = (its: (Item | undefined)[]) => SETS.map((_, t) => its.filter(it => setOf(it) === cls && setTier(it) === t).length);
   const always = [...ARMOUR_SLOTS.map(s => ok(worn[s])), ranged, worn.quiver && usable(cls, worn.quiver, level, skills) ? worn.quiver : undefined], set = inSet(always);
