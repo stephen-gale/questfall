@@ -211,6 +211,7 @@ def corruptor(k, w):
     F, G, B = trunk(k, w, waist=w.plate, wrim=w.rim, collar=w.plate, belt=w.plate, h=0.1, rows=((1.18, 0.78), (1.08, 0.92), (0.97, 1.0), (0.85, 0.98)), pouch=w.hood)
     with k.on('chest', 'metal') as p:
         for q in (-1, 1): [great_horn(p, w.thorn, G.at(16 * q, *G.row_at(z), 0.03), (1 * q, -0.4, -0.25), 0.15, 0.024, CHEST, curl=(0, 0, -0.5), sides=5, n=3) for z in (1.1, 1.02, 0.94)]
+    with k.on('waist', 'metal') as p:
         for z in (0.62, 0.5): chain(p, w.iron, (-0.28, -0.29, z), (0.28, -0.29, z), 0.06, 12, HIPS, r=0.026)
     badge(k, w, B, w.plate, None, r=(0.11, 0.1)); k.gem('chest', w.coal_g, (0, -0.4, 0.68), (0.075, 0.03, 0.07), HIPS); C2 = gown(k, w, w.robe, w.hem, front=w.front, fw=14, brac=w.brac, back=w.plate, hem_h=0.18, shoe=w.plate, m='metal')
     with k.on('hands', 'metal', True) as p: jags(p, w.thorn, C2, 0.08, [(-50, 0.12), (0, 0.18), (50, 0.12)], 0.1, 0.08, la(), d=(1, 0.6), t=0.03)

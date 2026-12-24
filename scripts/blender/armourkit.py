@@ -283,6 +283,37 @@ def make_sets(name, src, out, classes, pal, paint_atlas, build, drop=(), atlas=(
         print('EXPORTED', name, c)
 
 
+SLOTS = ('head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet')
+BELT = (0.53, 0.815)  # (how low and high a belt and what's set on it reach, on the human)
+def parted(part, slot):
+    """What a part made for `slot` is, piece by piece: what's on the forearm in the hands' is the bracers (unless `part.whole`: a
+    robe's sleeve), and a part of the chest's all at the belt (its buckle, a skull or a stone on it) is the belt's. Called before fit()."""
+    if slot == 'chest' and part.verts and not getattr(part, 'whole', False):
+        zs = [v.z for v in part.verts]
+        if all(w == HIPS for w in part.weights) and min(zs) >= BELT[0] and max(zs) <= BELT[1]: return [('waist', part)]
+    if slot != 'hands' or getattr(part, 'whole', False): return [(slot, part)]
+    on = [w == la() for w in part.weights]
+    if not any(on) or all(on): return [('wrists' if any(on) else slot, part)]
+    out = []
+    for to, want in (('wrists', True), (slot, False)):
+        p = Part(part.name + to, part.mat); at = {}; k = 0
+        for i, v in enumerate(part.verts):
+            if on[i] == want: at[i] = len(p.verts); p.verts.append(v); p.weights.append(part.weights[i])
+        for f, uv in zip(part.faces, part.uvs):
+            if on[f[0]] == want: p.faces.append(tuple(at[i] for i in f)); p.uvs.append(uv)
+        out.append((to, p))
+    return out
+
+
+def lay(objs, slot, part, mirror=False):
+    """Fit a part and put it in its slot (parted)."""
+    anchor = getattr(part, 'anchor', None)
+    for to, p in parted(part, slot):
+        if anchor: p.anchor = anchor
+        fit(p); objs[to].append(p.build())
+        if mirror: objs[to].append(p.build(mirror=True))
+
+
 def join_slots(objs, prefix):
     """One object per slot, named <prefix>_<slot>."""
     out = []

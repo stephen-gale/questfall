@@ -15,7 +15,6 @@ SPINE = {'spine': 0.6, 'chest': 0.4}
 LX = 0.171
 Q = V(0.44, 0, 1.13)      # where a shoulder piece stands (tier1kit.SHO), and the way it leans
 AX = V(0.42, 0, 1).normalized()
-SLOTS = ('head', 'shoulders', 'chest', 'hands', 'legs', 'feet')
 
 
 class Swatches:
@@ -41,8 +40,7 @@ class Kit:
         p = Part(f'Tier_{slot}_{len(self.objs[slot])}', self.mats[m])
         if stand: p.anchor = 'upperarm.l'
         yield p
-        fit(p); self.objs[slot].append(p.build())
-        if mirror: self.objs[slot].append(p.build(mirror=True))
+        lay(self.objs, slot, p, mirror)
     def shell(self, slot, src, keep, off, sw, axis='z', m='matte'):
         self.objs[slot].append(shell(src, keep, off, sw, self.mats[m], f'Tier_{slot}_{len(self.objs[slot])}', axis=axis))
     def body(self, sw, off=0.02, lo=0.36, hi=1.27, m='matte', pouch=None):
@@ -117,7 +115,7 @@ class Kit:
                 sheet(p, sw, {'spine': 0.7, 'hips': 0.3} if i else {'chest': 0.4, 'spine': 0.6}, self.BD(0.292, 0.3, [(z, 0.95 + 0.02 * i), (z - 0.095, 1.03 + 0.025 * i)], keel=0.02, back=0.232 + 0.004 * i), ns=16, thick=0.02, rim=rim, rim_w=0.016)
     def belt(self, sw, rim, h=0.08, z=0.68, m='matte'):
         s = self.BD(0.328, 0.338, [(z + h / 2, 0.99), (z, 1.02), (z - h / 2, 1.0)], keel=0.01, back=0.252)
-        with self.on('chest', m) as p: sheet(p, sw, HIPS, s, ns=20, thick=0.035, rim=rim, top_rim=True, rim_w=0.016, rim_h=0.011)
+        with self.on('waist', m) as p: sheet(p, sw, HIPS, s, ns=20, thick=0.035, rim=rim, top_rim=True, rim_w=0.016, rim_h=0.011)
         return s
     def tassets(self, sw, rim, seg=((8, 50), (54, 108), (112, 168)), L=0.24, step=0.88, k=1.0, m='matte', z=0.68, taper=False):
         with self.on('chest', m) as p:
@@ -141,6 +139,9 @@ class Kit:
         s = self.ARM(x, r, [(-w * 0.9, 0.94), (0.0, 1.0), (w, flare)])
         with self.on('hands', m, True) as p: sheet(p, sw, la(), s, ns=14, thick=0.02, rim=rim, top_rim=top, rim_w=rim_w, rim_h=0.013)
         return s
+    def cuff(self, sw, rim, x=0.515, r=0.142, m='matte'):
+        """A robe's bracer: a stiff band clasped round a wide sleeve above where it falls open."""
+        with self.on('wrists', m, True) as p: sheet(p, sw, la(), self.ARM(x, r, [(-0.05, 1.06), (0.0, 1.0), (0.05, 0.97)]), ns=14, thick=0.022, rim=rim, top_rim=True, rim_w=0.022, rim_h=0.013)
     def glove(self, sw, back, rim, m='matte'):
         self.arm('hands', sw, m=m, off=0.02 if self.who == 'Mage' else 0.012)
         with self.on('hands', m, True) as p:
@@ -149,6 +150,7 @@ class Kit:
     def sleeve(self, sw, lining, rim, wide=0.19, drop=0.055, x=0.6):
         """A wide sleeve falling open at the wrist."""
         with self.on('hands', 'matte', True) as p:
+            p.whole = True
             sheet(p, sw, la(), Sheet((x, 0, 1.107), (-1, 0, 0), (0, 0, -1), wide, wide, [(0.13, 0.56), (0.04, 0.74), (-0.05, 0.88, drop * 0.4), (-0.13, 1.0, drop)], 0, 360, kw=110), ns=14, thick=0.014, rim=rim, rim_w=0.028, rim_h=0.011)
             sheet(p, lining, la(), Sheet((x, 0, 1.107), (-1, 0, 0), (0, 0, -1), wide - 0.02, wide - 0.02, [(0.1, 0.6), (-0.115, 0.97, drop * 0.9)], 0, 360, kw=110), ns=14, thick=0.004)
 

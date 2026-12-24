@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Item } from '../engine/loot';
-import { addItem, against, bagSize, openStacks, sell, compare, equip, learnLook, parseProfile, shownWorn, worth, type Profile } from './profile';
-import { ARMOUR_OF, CLASSES, epicItem, handsOf, setTier, styleLevel } from '../engine/loot';
+import { addItem, against, bagSize, openStacks, sell, compare, equip, hasLook, learnLook, lookKey, parseProfile, shownWorn, worth, type Profile } from './profile';
+import { ARMOUR_OF, ARMOUR_SLOTS, CLASSES, epicItem, handsOf, levelScale, setTier, styleLevel } from '../engine/loot';
 import { BAG, STYLE_LEVEL } from '../engine/tuning';
 import { zone, zoneSeed } from '../engine/world';
 
@@ -55,9 +55,24 @@ describe('transmog', () => {
     p.mog = { chest: 5 }; expect(shownWorn(p).chest).toBe(p.worn.chest); // (a look not collected: its own)
   });
   it("drops looks saved when any armour's could be worn, keeping the sets' held", () => {
-    const p = parseProfile(JSON.stringify({ cls: 'knight', cap60: true, level: 60, xp: 0, talents: {}, worn: { chest: epicItem('knight', 'chest', 1, 2) }, bag: [], nextItem: 9, looks: ['chest:3', 'head:5'], mog: { chest: 3 } }));
+    const p = parseProfile(JSON.stringify({ cls: 'knight', cap60: true, slots8: true, level: 60, xp: 0, talents: {}, worn: { chest: epicItem('knight', 'chest', 1, 2) }, bag: [], nextItem: 9, looks: ['chest:3', 'head:5'], mog: { chest: 3 } }));
     expect(p.looks).toEqual(['chest:t2']); expect(p.mog).toBeUndefined();
     expect(parseProfile(JSON.stringify({ ...p, mog: { chest: 2 } })).mog).toEqual({ chest: 2 });
+  });
+  it('gives a character from before bracers and belts its own, no weaker for it', () => {
+    const six = ['head', 'shoulders', 'chest', 'hands', 'legs', 'feet'] as const, old = { cls: 'mage', cap60: true, level: 60, bag: [], nextItem: 9 };
+    // A set worn whole is still whole, and so is one found (its looks).
+    const set = parseProfile(JSON.stringify({ ...old, worn: Object.fromEntries(six.map((k, i) => [k, epicItem('mage', k, i, 3)])), looks: six.map(k => lookKey(k, 5)) }));
+    expect(ARMOUR_SLOTS.map(sl => setTier(set.worn[sl]))).toEqual(ARMOUR_SLOTS.map(() => 3));
+    for (const sl of ARMOUR_SLOTS) for (const t of [3, 5] as const) expect(hasLook(set, sl, t), `${sl} ${t}`).toBe(true);
+    // Greens as they were rolled before: a point's weight and more armour each.
+    const green = (kind: Item['kind'], share: number): Item => ({ id: 1, kind, name: `Umbral ${kind} of the Owl`, level: 35, material: 'cloth', armour: Math.round(share * 8 * levelScale(35) * 0.6), suffixes: ['of the Owl'], stats: { int: 9, spi: 9 } });
+    const worn = { head: green('head', 0.6), shoulders: green('shoulders', 0.6), chest: green('chest', 1), hands: green('hands', 0.5), legs: green('legs', 0.8), feet: green('feet', 0.5) };
+    const p = parseProfile(JSON.stringify({ ...old, level: 35, worn })), sum = (w: object, of: (i: Item) => number) => Object.values(w).reduce((t, i) => t + of(i as Item), 0);
+    expect(p.worn.wrists!.name).toBe('Umbral Cuffs of the Owl'); expect(p.worn.waist!.name).toBe('Umbral Sash of the Owl'); expect(p.worn.waist!.id).not.toBe(p.worn.wrists!.id);
+    for (const of of [(i: Item) => i.armour!, (i: Item) => i.stats.int! + i.stats.spi!]) expect(Math.abs(sum(p.worn, of) / sum(worn, of) - 1)).toBeLessThan(0.04);
+    expect(parseProfile(JSON.stringify(p)).worn).toEqual(p.worn); // (once only)
+    expect(parseProfile(JSON.stringify({ cls: 'knight' })).worn.wrists).toBeUndefined();
   });
   it('every city has a blacksmith (the wardrobe)', () => {
     for (let s = 1; s <= 40; s++) expect(zone(zoneSeed(s * 7919, 'town')).town!.pieces.some(q => q.kind.startsWith('t_blacksmith_'))).toBe(true);

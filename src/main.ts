@@ -1409,7 +1409,7 @@ async function start() {
    *  version, a character made or swapped) comes back to it rather than straight into the world. */
   const atHome = (on: boolean) => { try { if (on) sessionStorage.setItem('laststand-home', '1'); else sessionStorage.removeItem('laststand-home'); } catch { /* storage unavailable */ } };
 
-  // Character (home screen and pause menu): a paper doll with the six slots round the warrior, stats under it. The
+  // Character (home screen and pause menu): a paper doll with the eight armour slots round the warrior, stats under it. The
   // inventory has a screen of its own (bagScreen, Steve 2026-12-18).
   let charFrom: 'home' | 'pause' = 'home';
   let dollKey: ModelKey = 'knight'; // (autotest can show another model here, to check proportions)
@@ -1425,7 +1425,7 @@ async function start() {
     state.player.hp = Math.min(max, Math.max(1, state.player.hp + max - state.player.maxHp)); state.player.maxHp = max;
     prev = state;
   };
-  const LEFT: GearSlot[] = ['head', 'shoulders', 'chest'], RIGHT: GearSlot[] = ['hands', 'legs', 'feet'];
+  const LEFT: GearSlot[] = ['head', 'shoulders', 'chest', 'wrists'], RIGHT: GearSlot[] = ['waist', 'hands', 'legs', 'feet']; // (Steve 2026-12-24: "wrists at the bottom left and waist at the top right")
   /** The weapon slots under the doll (the main hand serves both sword and shield and dual wield); those of the style in
    *  use are lit. */
   const WEAPON_ROW: Record<ClassId, GearSlot[]> = Object.fromEntries(CLASSES.map(c => [c, CLASS_UI[c].weapons])) as Record<ClassId, GearSlot[]>;
