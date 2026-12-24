@@ -5,7 +5,8 @@
 // Every zone out in the wild has a small settlement where you land: a few houses and buildings inside a wall with a gate
 // open, and the flight master.
 import { FLIER, settlers, type Beast, type People } from './peoples';
-import { CITY_NAMES } from './sides';
+import { CITY_NAMES, type Faction } from './sides';
+import { orgDoor } from './orgrimar';
 import type { Vec } from './types';
 import { rand } from './rng';
 import { OVERLOOK } from './tuning';
@@ -31,6 +32,9 @@ export type Side = 'n' | 's' | 'e' | 'w';
 export const HERALD = { side: 3.4, in: 5.5 };
 /** Each class's trainer in the city: the start of its building's kind (the UI's CLASS_UI uses these too). */
 export const TRAINER_PIECE: Record<string, string> = { knight: 't_barracks_', archer: 't_archery_', mage: 't_sanctum', rogue: 't_barracks_', priest: 't_church_', warlock: 't_hall_', paladin: 't_church_', shaman: 't_totems_', druid: 't_grove_' };
+/** Where a side's class learns: Orgrimar's own halls (the Hall of the Brave, the Hunter's Hall, Grommash Hold...: orgrimar.ts). */
+const HORDE_PIECE: Record<string, string> = { ...TRAINER_PIECE, rogue: 't_den_', paladin: 't_hold_', shaman: 't_hold_' };
+export const trainerPiece = (cls: string, side: Faction): string => (side === 'horde' ? HORDE_PIECE : TRAINER_PIECE)[cls] ?? 't_barracks_';
 export const GRAND = { scale: 1.12, tower: 6.05, towerR: 3.0, statues: 3, across: 5, first: 8, apart: 6.5 };
 export const SIDE_OUT: Record<Side, Vec> = { n: { x: 0, z: -1 }, s: { x: 0, z: 1 }, w: { x: -1, z: 0 }, e: { x: 1, z: 0 } };
 
@@ -61,6 +65,10 @@ export interface Town {
   /** The flight master, near the gate you start by (his beast's banner behind him): where he stands and faces, where you
    *  land flying in, and what he keeps on the roost beside him (peoples.ts, FLIERS). */
   flight: { at: Vec; face: number; land: Vec; roost?: { at: Vec; face: number }; beast?: Beast };
+  /** Where the quest board stands, if not worked out from the streets (`boardAt`, sim.ts). */
+  board?: Vec;
+  /** Cut into rock rather than walled (Orgrimar): nothing grows round it, only its own cliffs. */
+  canyon?: boolean;
 }
 
 /** How far in front of the flight master and his gryphon must be clear of houses and walls (metres). */
@@ -548,6 +556,6 @@ export function overlook(t: Town): { at: Vec; face: number } | null {
 
 /** In front of a building's door (it faces its street): where to walk up to it. */
 export function doorOf(q: { kind: string; x: number; z: number; rot: number }, out = 1.5): Vec {
-  const k = /^t_([a-z]+?)(?:_[a-z]+)?$/.exec(q.kind)?.[1] ?? '', dd = (FOOT[k] ? FOOT[k][1] : SIZE[k] ?? 3) + out;
+  const k = /^t_([a-z]+?)(?:_[a-z]+)?$/.exec(q.kind)?.[1] ?? '', dd = (orgDoor(q.kind) ?? (FOOT[k] ? FOOT[k][1] : SIZE[k] ?? 3)) + out;
   return { x: q.x + Math.sin(q.rot) * dd, z: q.z + Math.cos(q.rot) * dd };
 }

@@ -16,7 +16,8 @@ import { ARMOUR_KINDS, pieceKey, TIER_NAMES, type ItemKind, SETS, setOf, setTier
 import { chestSpots } from './engine/chests';
 import { wayToBoard, wayToTrainer, raresUp, baseOf, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
-import { WORLD_SEED, campFire, cellProps, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
+import { WORLD_SEED, campFire, cellProps, sceneKind, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
+import { homeSide, seedFor } from './engine/sides';
 import { isRift } from './engine/maps';
 import { scapeOf } from './ui/soundscape';
 import { BIOME_LABEL, SETTLEMENT_NAME } from './engine/names';
@@ -286,7 +287,7 @@ async function start() {
   const heroes = [hero, ...characters().map(r => figureOf(r.cls, r.race))]; // (every character's, for the character select's dais)
   // Only what's needed to start is waited for: the heroes, and the mobs about him where he left off (and the Druid's
   // beasts, the pet); the rest of the zone's mobs come once he's in (View.stock).
-  const run = loadRun(), wakeAt = run ? run.state.worldSeed : me.townSeed ? zoneSeed(me.townSeed, 'town') : WORLD_SEED;
+  const run = loadRun(), wakeAt = run ? run.state.worldSeed : me.townSeed ? zoneSeed(seedFor(me.townSeed, homeSide(me.race)), 'town') : WORLD_SEED;
   if (run) setFlight(zoneKind(wakeAt)); // (the coats his zone's mobs wear)
   const need = run ? run.state.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), e.rare)[0]) : [];
   if (me.cls === 'druid') need.push('bear', 'tiger');
@@ -766,7 +767,7 @@ async function start() {
     if (soundSpots?.seed !== state.worldSeed) {
       const z = zone(state.worldSeed);
       soundSpots = { seed: state.worldSeed, fires: z.camps.filter(campFire).map(c => ({ x: c.x, z: c.z })),
-        churches: [...z.townCells.values()].flat().filter(q => q.kind.startsWith('t_church')).map(q => ({ x: q.x, z: q.z })) };
+        churches: [...z.townCells.values()].flat().filter(q => q.kind.startsWith('t_church') && !q.kind.endsWith('_org')).map(q => ({ x: q.x, z: q.z })) };
     }
     const p = state.player.pos, d = (q: { x: number; z: number }) => Math.hypot(q.x - p.x, q.z - p.z);
     let fire = Infinity, church = Infinity;
@@ -1271,9 +1272,9 @@ async function start() {
   let autoPaused = false;
   /** A newer version deployed while he's in a run: it's loaded at the home screen, never mid-run. */
   let updateReady = false;
-  /** The character's town: its seed, made the first time (and by "Go to new town"). */
+  /** The character's town: its seed, made the first time, on their own side (sides.ts). */
   const newTownSeed = () => (Math.floor(Math.random() * 1e9) % 1000000) + 1;
-  const townSeedOf = () => { if (!profile.townSeed) { profile.townSeed = newTownSeed(); saveProfile(profile); } return profile.townSeed; };
+  const townSeedOf = () => { if (!profile.townSeed) { profile.townSeed = newTownSeed(); saveProfile(profile); } return seedFor(profile.townSeed, homeSide(profile.race)); };
   /** Start Run: a loading card first (the town takes a moment to lay out), painted before the work begins. */
   let starting = false;
   const startRun = () => {
@@ -2857,7 +2858,7 @@ async function start() {
     // The music of the zone you're in, its settlement included (a cave or crypt inside it has its own; none on the home
     // screen; quieter while paused or fallen).
     const home = document.body.classList.contains('menu');
-    const scape = home ? null : scapeOf(zoneKind(state.worldSeed), state.place);
+    const scape = home ? null : scapeOf(sceneKind(state.worldSeed), state.place);
     setMusic(scape?.music ?? null, paused || state.phase !== 'fight');
     setAmbience(scape, state.place === 'town', home ? { fire: Infinity, church: Infinity } : nearSounds(), home ? false : paused || state.phase !== 'fight', home); // (on the home screens, only a fire crackling softly)
     // HUD.

@@ -9,6 +9,8 @@ import { VARIANTS, ROAD, SPREAD, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { SETTLES } from './settlements';
 import { FLIERS, PEOPLES, type Beast } from './peoples';
+import { layOrgrimar } from './orgrimar';
+import { cityName, sideOf } from './sides';
 import { GRAND, SETTLEMENT, SIDE_OUT, TOWN, WALLED, inTown, layTown, type Side, type Town } from './town';
 import { giverOf } from './story';
 import { QUESTS, killQuest } from './talents';
@@ -543,7 +545,8 @@ export const CITY_OUT = 26;
  *  south, east and west gates walled up and the grand north one shut: you leave by the flight master, near the south wall, where you land; its barracks and archery range by the north wall). */
 /** The city's own seed, whatever the character's town seed (its clutter, its townsfolk). */
 const CITY_SEED = 4242;
-function townZone(_seed: number): Zone {
+function townZone(seed: number): Zone {
+  if (sideOf(seed) === 'horde') return canyonZone(seed);
   let s = CITY_SEED; // (one city for everyone, whatever its seed: Steve, 2026-12-16)
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const c = { x: CELL / 2, z: CELL * 4 };
@@ -557,6 +560,15 @@ function townZone(_seed: number): Zone {
   return { kind: 'town', name: town.name, start: { ...town.flight.land }, flight: town.flight, startIn: 'forest', town, townCells: cellsOf(town), bounds, woods: [{ name: town.name }], woodOf: new Map(),
     avenue, lairs: {}, paths: [...town.streets.map(([a, b]) => [a, b] as [Vec, Vec]), [g0.at, avenue[1]]], camps: [], ruins: { x: 1e5, z: 1e5, r: 0 }, dungeons: [], chunks, ridges: [], siteCells: new Map() };
 }
+
+/** Orgrimar: the Blood Pact's city, a canyon rather than walls (orgrimar.ts), its rock standing all round as far as the camera sees. */
+function canyonZone(seed: number): Zone {
+  const town = layOrgrimar({ x: 0, z: 0 }, cityName(seed)), M = 4;
+  return { kind: 'town', name: town.name, start: { ...town.flight.land }, flight: town.flight, startIn: 'forest', town, townCells: cellsOf(town), bounds: { x0: town.x - town.wide / 2 - M, z0: town.z - town.deep / 2 - M, x1: town.x + town.wide / 2 + M, z1: town.z + town.deep / 2 + M },
+    woods: [{ name: town.name }], woodOf: new Map(), lairs: {}, paths: town.streets.map(([a, b]) => [a, b]), camps: [], ruins: { x: 1e5, z: 1e5, r: 0 }, dungeons: [], chunks: Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill('forest')), ridges: [], siteCells: new Map() };
+}
+/** Whose country a zone's light, sky, ground and sounds are: its own, but Orgrimar's is Durotar's. */
+export const sceneKind = (seed: number): ZoneKind => { const k = zoneKind(seed); return k === 'town' && sideOf(seed) === 'horde' ? 'durotar' : k; };
 
 /** The pirate cove's own: its tentacles' and naga's camps moved out into the shallows; the pirates' shacks behind some of their
  *  camps (each takes its cell: solid), with a cannon, barrels and chests about them; jetties running out from the shore
@@ -719,6 +731,7 @@ export function cellProps(seed: number, cx: number, cz: number): Prop[] {
   const z = zone(seed), rnd = cellRng(seed, cx, cz), out: Prop[] = [];
   const x0 = cx * CELL, z0 = cz * CELL;
   // (The city's zone: nothing past what you can see from inside its walls.)
+  if (z.town?.canyon) { const c = z.townCells.get(`${cx},${cz}`) ?? []; propCache.set(key, c); return c; }
   if (z.bounds && (x0 + CELL < z.bounds.x0 - CITY_SCENERY || x0 > z.bounds.x1 + CITY_SCENERY || z0 + CELL < z.bounds.z0 - CITY_SCENERY || z0 > z.bounds.z1 + CITY_SCENERY)) { propCache.set(key, out); return out; }
   // The city or settlement (and a strip round its walls): its own pieces only.
   // (And the city's road out of its north gate, between the statues: kept clear of the woods.)

@@ -14,7 +14,9 @@ export const sideOfRace = (race: string | null | undefined): Faction => ((SIDE_R
 
 /** Whether the Blood Pact can be played (its city and towns are being built: Steve 2026-12-24). Until then its races are
  *  hidden on New character, and anyone who is one already lives in Kingsreach. */
-export const HORDE_OPEN = false;
+export const HORDE_OPEN: boolean = true;
+/** Whose world a character of this race lives in. */
+export const homeSide = (race: string | null | undefined): Faction => (HORDE_OPEN ? sideOfRace(race) : 'alliance');
 
 /** The bit a Blood Pact character's town seed has set: above every town seed drawn (up to a million), under ZONE_STRIDE. */
 const HORDE_BIT = 1 << 23;

@@ -23,7 +23,7 @@ import { heightAt } from './terrain';
 import { Pool, tiles, type Eye } from './cull';
 import type { HallStyle } from '../engine/maps';
 import { dressOf } from '../engine/dungeons';
-import { CELL, WORLD, cellProps, openness, zone, zoneKind, type Prop } from '../engine/world';
+import { CELL, WORLD, cellProps, openness, sceneKind, zone, zoneKind, type Prop } from '../engine/world';
 
 const CHUNK = 48; // metres; 12 × 12 scenery cells (bigger chunks, fewer draw calls: 48 m cut them by a fifth with no change on screen, Steve 2026-12-19)
 /** Props shorter than this (metres) don't cast shadows. */
@@ -101,6 +101,8 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   // The graveyard (the crypt's zone): dark yews, tall and narrow, in rows round its wall and here and there inside.
   ...Object.fromEntries([1, 3, 5].map((k, n) => [`gy_yew_${n + 1}`, { file: `un_pine_${k}`, colour: { Green: [0.05, 0.13, 0.1], Wood: [0.1, 0.08, 0.07] } as Record<string, [number, number, number]>, squash: [0.7, 1.35, 0.7] as [number, number, number] }])),
   gy_mausoleum: { file: 'hw_crypt', mul: [0.62, 0.74, 0.86] },
+  // Orgrimar's halls (scripts/blender/lm_orgrimar.py), under the pieces' names the game knows them by.
+  ...Object.fromEntries(Object.entries({ home_a: 'hut_a', home_b: 'hut_b', home_c: 'hut_c', tavern: 'inn', market: 'auction', blacksmith: 'smithy', barracks: 'brave', archery: 'hunters', hold: 'grommash', grove: 'tauren', sanctum: 'lodge_mage', church: 'lodge_spirit', den: 'den', hall: 'enclave' }).map(([k, f]) => [`t_${k}_org`, { file: `lm_org_${f}` }])),
   t_grove_oak: { file: 'lm_tree_shrine' }, // (the Druid's Tree Shrine: scripts/blender/tree_shrine.py)
   t_totems_stone: { file: 'lm_totem_circle' }, // (the Shaman's Stormstone Circle: scripts/blender/totem_circle.py)
   t_meeting_stone: { file: 'lm_meeting_stone' }, // (the Meeting Stone: scripts/blender/meeting_stone.py)
@@ -406,6 +408,7 @@ function groundTexture(seed: number): THREE.Texture {
 
 /** How wide the city's paving is (m): its streets and the paths to its doors; the mask's pixels a metre; how soft its
  *  edge is (m: the stones give out one by one across it, not along a ruled line); the worn earth's reach past them. */
+const CANYON_PAVE = 0xc49a80; // (Orgrimar's flags: pale tan)
 const PAVE = { street: 3.6, lane: 1.6, px: 8, edge: 0.45, wander: 0.7 };
 /** `computeVertexNormals` for a sheet of ground, on its arrays themselves: the same sums in the same order, several times quicker. */
 function gridNormals(geo: THREE.BufferGeometry) {
@@ -433,7 +436,7 @@ function softened(c: HTMLCanvasElement, px: number): THREE.Texture {
  *  square and the door paths are, wandering a little along their edges. Where the mask thins, the stones drop out one
  *  at a time (the joints first, then the smaller stones by their own grey in the stones' map), so the edge is ragged
  *  stone by stone with a few strays in the grass; under them a band of worn earth, broken, between paving and grass. */
-function cobbleSheet(t: Town): THREE.Group {
+function cobbleSheet(t: Town, tint?: number): THREE.Group {
   const W = t.wide + 8, H = t.deep + 8, x0 = t.x - W / 2, z0 = t.z - H / 2, P = PAVE.px;
   const c = document.createElement('canvas'); c.width = Math.round(W * P); c.height = Math.round(H * P);
   const g = c.getContext('2d')!;
@@ -469,7 +472,7 @@ function cobbleSheet(t: Town): THREE.Group {
   // screen). Earth from where the mask starts, thinning to nothing past the stones, patchy by the stones' map seen 3×
   // bigger; over it the stones, the joints only well inside, each stone by its own grey, the larger greys holding on
   // further out.
-  const pave = new THREE.MeshLambertMaterial({ map: cobbleTile().clone(), transparent: true, alphaMap: mask, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  const pave = new THREE.MeshLambertMaterial({ map: cobbleTile().clone(), ...(tint && { color: tint }), transparent: true, alphaMap: mask, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
   pave.map!.repeat.set(W / 2.4, H / 2.4); pave.map!.needsUpdate = true;
   ids.updateMatrix(); earth.updateMatrix();
   pave.onBeforeCompile = sh => {
@@ -582,7 +585,8 @@ export class WorldView {
     const mat = new THREE.MeshLambertMaterial({ map: groundTexture(seed) });
     // (Past the zone's own floor, its country goes on in its own colour: green hills stood behind the desert's rocks, seen from behind him.)
     const dg0 = zone(seed).dungeons[0], past = dg0 && (FAR_LOOK[dg0.zone]?.floor ?? FLOORS[dg0.kind]);
-    paintGround(mat, past && new THREE.Color(past[0]).lerp(new THREE.Color(past[1]), 0.5)); // (painted grass and soil up close: ground.ts)
+    const red = zone(seed).town?.canyon && FAR_LOOK[sceneKind(seed)]?.floor; // (Orgrimar: the red earth of Durotar, open ground all of it)
+    paintGround(mat, red ? new THREE.Color(red[0]).lerp(new THREE.Color(red[1]), 0.7) : past && new THREE.Color(past[0]).lerp(new THREE.Color(past[1]), 0.5)); // (painted grass and soil up close: ground.ts)
     // The ground, rolling (terrain.ts): a 2 m grid lifted here, with its normals, so the hills catch the light (its own
     // shader isn't lifted again: it doesn't hand on to the terrain's).
     yield;
@@ -600,7 +604,7 @@ export class WorldView {
     // the stones repeating, a soft-edged mask saying where).
     yield;
     const tz = zone(seed);
-    if (tz.kind === 'town' && tz.town) this.group.add(cobbleSheet(tz.town));
+    if (tz.kind === 'town' && tz.town) this.group.add(cobbleSheet(tz.town, tz.town.canyon ? CANYON_PAVE : undefined));
     // (A settlement's streets, square and door paths: dirt; a hall's camp stands on its tiles.)
     else if (tz.town && !tz.dungeons[0]?.hall) this.group.add(dirtSheet(tz.town, tz.kind, tz.dungeons[0]?.road));
     // Underground floors: rough dark stone in the cave, cold grey flagstones under the crypt's tiles; black rock

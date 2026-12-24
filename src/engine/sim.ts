@@ -23,7 +23,8 @@ import { SET_PULL, setBonusesOf, type SetBonus } from './sets';
 import { holds, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, SETS, type ItemKind, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { segDist } from './world';
 import { along, detour, route, townWay, wayRound } from './nav';
-import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
+import { GIVER_SPOTS, doorOf, inTown, overlook, trainerPiece } from './town';
+import { sideOf } from './sides';
 import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
 import { armOf, armsFrom, bossItem } from './bossLoot';
@@ -447,6 +448,7 @@ export const bountyZones = (s: State): ZoneKind[] => s.givers.filter(g => (g.sta
 /** Where the bounty board stands in the city (Steve 2026-12-20): just north of the street above the flight master, square before the Meeting Stone. */
 export function boardAt(s: State): Vec | null {
   const z = zone(s.worldSeed); if (z.kind !== 'town' || !z.town) return null;
+  if (z.town.board) return { ...z.town.board };
   const f = z.flight.at, st = z.town.streets.filter(([a, b]) => Math.abs(a.z - b.z) < 0.5 && a.z < f.z && Math.min(a.x, b.x) <= f.x && Math.max(a.x, b.x) >= f.x).sort((p, q) => q[0].z - p[0].z)[0];
   return { x: z.town.pieces.find(q => q.kind === 't_meeting_stone')?.x ?? f.x, z: (st ? st[0].z : f.z - 8) - BOUNTY.back };
 }
@@ -638,8 +640,8 @@ function pickWeighted(w: number[], r: number) {
 /** Something just done goes to the front of its recent list (once), the list kept to `max`. */
 const remember = <T>(l: T[], x: T, max: number) => { const k = l.indexOf(x); if (k >= 0) l.splice(k, 1); l.unshift(x); l.length = Math.min(l.length, max); };
 
-/** Your class's trainer's building in the city (TRAINER_PIECE). */
-export const trainerOf = (s: State) => townOf(s).pieces.find(q => q.kind.startsWith(TRAINER_PIECE[s.cls] ?? 't_barracks_')) ?? null;
+/** Your class's trainer's building in the city (trainerPiece). */
+export const trainerOf = (s: State) => townOf(s).pieces.find(q => q.kind.startsWith(trainerPiece(s.cls, sideOf(s.townSeed)))) ?? null;
 
 /** Where a quest giver stands: in their zone's settlement (only there, so only while you're in that zone). */
 export const giverAt = (s: State, k: number): Vec => { const g = s.givers[k], m = g && awayAt(g); return m ? contactAt(s.worldSeed, m) : zone(s.worldSeed).town?.givers[g?.at ?? k] ?? zone(s.worldSeed).flight.at; };
