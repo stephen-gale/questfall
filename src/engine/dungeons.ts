@@ -28,6 +28,8 @@ interface Room {
   second?: 'all' | 'strip' | 'spots' | 'edge';
   /** Which of its walls (a, b, c), by how often each letter comes. */
   walls?: string;
+  /** Which posts, low walls and torches it has, where they aren't the dungeon's usual (`col_ice` for 'ice': a cavern under a hall). */
+  kin?: string;
   /** Under a roof, in a dungeon of streets: walls round it, not houses. */
   indoors?: boolean;
 }
@@ -309,7 +311,7 @@ export const dressOf = (zone: string | undefined): Dress | undefined => DRESS[zo
 
 const CELL = 4; // (world.ts's: scenery cells, in metres)
 /** How far (m) furniture keeps from the mobs' spots, from the boss's lair, and from the way in's camp. */
-const CLEAR = { camp: 3.2, lair: 14, chest: 3 };
+const CLEAR = { camp: 3.2, lair: 14, wall: 9, /* (nearer a boss along a built hall's walls, so a small lair isn't bare) */ chest: 3 };
 /** How full the rooms are: times the odds of something by a wall, and of something loose on the floor (`wild`: a cave's or a ruin's). */
 const FILL = { by: 1.5, bits: 1.7, wild: 2.6 };
 /** How big its rocks are drawn beside open ground and further in, and how tall a side wall and its pillars are (all of
@@ -398,7 +400,7 @@ function floorOf(dg: Cave, D: Dress, cx: number, cz: number, room: Room, i: numb
   if (D.bare || D.build === 'rock' || dg.water.has(`${cx},${cz}`)) return [];
   const edge = room.second === 'edge' && AROUND.some(([a, b]) => !dg.open.has(`${cx + a},${cz + b}`));
   const strip = room.second === 'strip' && i === 0, second = room.second === 'all' || edge || strip || (room.second === 'spots' && mod(cx, 4) === 0 && mod(cz, 4) === 0);
-  const floor = `dg_${D.code}_floor`, kind = strip && DG_MODEL[`${floor}3`] ? `${floor}3` : second ? `${floor}2` : floor;
+  const floor = `dg_${D.code}_floor`, plain = strip && DG_MODEL[`${floor}3`] ? `${floor}3` : second ? `${floor}2` : floor, kind = room.kin && DG_MODEL[`${plain}_${room.kin}`] ? `${plain}_${room.kin}` : plain;
   return [{ kind, x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL, rot: 0, scale: 1, r: 0 }];
 }
 /** The floor alone (under a landmark). */
@@ -413,7 +415,7 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
   const k = `${cx},${cz}`, has = (i: number, j: number) => dg.open.has(`${i},${j}`), hot = (i: number, j: number) => dg.lava.has(`${i},${j}`), x = (cx + 0.5) * CELL, zz = (cz + 0.5) * CELL, H = CELL / 2;
   const made = (thing: string) => madeOf(D.code, thing), plan = planOf(z, dg, D);
   if (!has(cx, cz)) return hot(cx, cz) || dg.built.has(k) ? [] : solidProps(dg, D, plan, cx, cz, rnd);
-  const { room, i, j } = plan.at(cx, cz), out = floorOf(dg, D, cx, cz, room, i);
+  const { room, i, j } = plan.at(cx, cz), own = (thing: string) => made(room.kin && DG_MODEL[made(`${thing}_${room.kin}`)] ? `${thing}_${room.kin}` : thing), out = floorOf(dg, D, cx, cz, room, i);
   // ---- a boss's own room ----
   for (const l of plan.rooms) {
     if (Math.hypot(l.at.x - x, l.at.z - zz) > 22) continue;
@@ -438,11 +440,11 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
     if (!(D.build === 'halls' || (D.build === 'houses' && room.indoors) || (D.build === 'blocks' && !dx))) continue;
     const low = south || (D.build === 'halls' && causeway(dx, dz)); // (a causeway's walls low on both sides, over the drop)
     if (!low && !DG_MODEL[made('wall_a')]) continue; // (blocks with no wall of their own stand bare)
-    out.push({ kind: made(low ? 'low' : `wall_${pick(v, [...(room.walls ?? (DG_MODEL[made('wall_c')] ? 'aabc' : 'aab'))])}`), x: x + dx * H, z: zz + dz * H, rot: Math.atan2(-dx, -dz), scale: 1, r: 0, ...(!low && dx ? { sy: SIZE.side } : {}) });
-    if (!low && mod(dx ? cz : cx, 3) === 0) out.push({ kind: made('col'), x: x + dx * H + (dz ? H : 0), z: zz + dz * H + (dx ? H : 0), rot: 0, scale: 1, r: 0, ...(dx ? { sy: SIZE.post } : {}) });
+    out.push({ kind: low ? own('low') : made(`wall_${pick(v, [...(room.walls ?? (DG_MODEL[made('wall_c')] ? 'aabc' : 'aab'))])}`), x: x + dx * H, z: zz + dz * H, rot: Math.atan2(-dx, -dz), scale: 1, r: 0, ...(!low && dx ? { sy: SIZE.side } : {}) });
+    if (!low && mod(dx ? cz : cx, 3) === 0) out.push({ kind: own('col'), x: x + dx * H + (dz ? H : 0), z: zz + dz * H + (dx ? H : 0), rot: 0, scale: 1, r: 0, ...(dx ? { sy: SIZE.post } : {}) });
   }
   const t = dg.torches.find(q => Math.floor(q.x / CELL) === cx && Math.floor(q.z / CELL) === cz);
-  if (t) { out.push({ kind: made('torch'), x: t.x, z: t.z, rot: wall ? Math.atan2(-wall[0], -wall[1]) : 0, scale: 1, r: 0 }); return out; }
+  if (t) { out.push({ kind: own('torch'), x: t.x, z: t.z, rot: wall ? Math.atan2(-wall[0], -wall[1]) : 0, scale: 1, r: 0 }); return out; }
   if (mine || dg.water.has(k)) return out;
   // ---- what's by them ----
   const a = rnd(), b = rnd(), c = rnd();
@@ -451,7 +453,7 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
     for (const [thing, p] of room.by ?? []) {
       if ((odds -= p * FILL.by) >= 0) continue;
       const deep = Math.min(1.5, (DG_MODEL[made(thing)]?.r ?? 1) * 0.72), at = { x: x + wall[0] * (H - deep) + (wall[1] ? (b - 0.5) * 1.2 : 0), z: zz + wall[1] * (H - deep) + (wall[0] ? (b - 0.5) * 1.2 : 0) };
-      if (!plan.spots(at.x, at.z)) out.push(...placed(made(thing), at.x, at.z, Math.atan2(-wall[0], -wall[1])));
+      if (!plan.spots(at.x, at.z, D.build === 'halls' ? CLEAR.wall : CLEAR.lair)) out.push(...placed(made(thing), at.x, at.z, Math.atan2(-wall[0], -wall[1])));
       return out;
     }
     return out;
@@ -465,7 +467,7 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
       return [...out, ...placed(made(thing), x, zz, turn === 'any' ? a * 6.28 : turn * Math.PI / 180)];
     }
     const gap = bays ? BAY.size : D.pillars;
-    if (D.pillars && gap && mod(cx, gap) === 0 && mod(cz, gap) === 0) return [...out, ...placed(made('col'), x, zz, 0)];
+    if (D.pillars && gap && mod(cx, gap) === 0 && mod(cz, gap) === 0) return [...out, ...placed(own('col'), x, zz, 0)];
     const c = bays ? bayProps(D, room, cx, cz, x, zz) : heapProps(D, room, cx, cz, x, zz);
     if (c.length) return [...out, ...c];
   }

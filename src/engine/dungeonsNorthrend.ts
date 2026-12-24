@@ -228,4 +228,22 @@ export const NORTH_DRESS: Partial<Record<ZoneId, Dress>> = {
       [['The Descent into Madnesses', 'The Twilit Stair', 'The Saronite Cavern', 'The Prison of Yogg-Saran'], { set: [['tendril', 6, 6, 2, 2, 'any']], walls: 'aab', by: [['saron', 0.24], ['tendril', 0.1]] }],
     ],
   },
+  trialcrusader: {
+    code: 'tcr', build: 'halls', pillars: 0, bits: [],
+    plain: { walls: 'aga', by: [['snow', 0.2], ['flag', 0.12], ['knight', 0.08]] },
+    rooms: [
+      [["The Crusaders' Gate"], { walls: 'ag', set: [['flag', 4, 4, 1, 2]], by: [['knight', 0.2], ['snow', 0.2]] }],
+      [["The Crusaders' Coliseum"], { walls: 'afagbc', second: 'edge', by: [['knight', 0.2], ['flag', 0.2], ['snow', 0.24]] }],
+      [["The Alliance's Stand"], { walls: 'bgbf', set: [['aflag', 4, 4, 1, 1]], by: [['knight', 0.2], ['snow', 0.2]] }],
+      [['The Argent Stand'], { walls: 'agaf', set: [['flag', 4, 4, 1, 1]], by: [['knight', 0.24], ['snow', 0.2]] }],
+      [["The Beasts' Gate"], { walls: 'afg', set: [['flag', 5, 4, 2, 1]], by: [['snow', 0.24], ['knight', 0.16]] }],
+      [["The Worms' Gate"], { walls: 'agf', set: [['burrow', 5, 4, 2, 1]], by: [['snow', 0.24], ['knight', 0.16]] }],
+      [['The Summoning Circle'], { second: 'edge', walls: 'afg', set: [['volcano', 6, 6, 3, 3]], by: [['knight', 0.16], ['snow', 0.2]] }],
+      [["The Horde's Stand"], { walls: 'cgcf', set: [['hflag', 4, 4, 1, 1]], by: [['knight', 0.2], ['snow', 0.2]] }],
+      [['The Gates of Light and Dark'], { walls: 'agf', set: [['light', 8, 4, 2, 1], ['dark', 8, 4, 6, 1]], by: [['snow', 0.2], ['knight', 0.2]] }],
+      [['The Icy Depths'], { kin: 'ice', walls: 'dd', set: [['ice', 6, 5, 2, 2, 'any'], ['beams', 6, 5, 5, 4, 'any']], by: [['eggs', 0.24], ['ice', 0.3], ['snow', 0.12]] }],
+      [['The Frozen Ziggurat'], { kin: 'ice', walls: 'de', set: [['bracket', 5, 5, 2, 2]], by: [['ice', 0.24], ['eggs', 0.2], ['snow', 0.14]] }],
+      [["The Traitor King's Lair"], { kin: 'ice', walls: 'ede', set: [['eggs', 6, 6, 1, 1, 'any'], ['ice', 6, 6, 4, 4, 'any']], by: [['ice', 0.26], ['eggs', 0.24], ['bracket', 0.14]] }],
+    ],
+  },
 };

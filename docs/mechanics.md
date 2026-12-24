@@ -937,8 +937,10 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   the ground nearest its named place, laid out in rows, along its walls and loose on the floor, clear of the mobs' spots
   (`CLEAR`), of chests and of the boss's lair. **No floor is left bare** (Steve 2026-12-24): a built hall's is set out in bays
   (`BAY`), a pillar at their corners and a group of the room's own furniture in most, square to the floor, never two clear ones side
-  by side; a boss's floor is inlaid, eight lights in a ring round him; a cave or an open ruin has heaps of its own things instead
-  (`heapProps`). In every built hall or street the set pieces stand square to the floor too (`placeMarksAt`, `square`). Like the rest of a zone's scenery it's walked through. A hall with no
+  by side; a cave or an open ruin has heaps of its own things instead
+  (`heapProps`). **Each raid boss's room is as WoW's own looks** (Steve 2026-12-24; the census: `docs/boss-rooms.md`): the floor he
+  stands on (`dg_<raid>_lair_<which>`) and what stands round it, `LAIRS` in `src/engine/lairs.ts`; nothing else within 14 m of him,
+  and a boss with no row has the hall's plain floor. In every built hall or street the set pieces stand square to the floor too (`placeMarksAt`, `square`). Like the rest of a zone's scenery it's walked through. A hall with no
   `DRESS` row is built from the dungeon pack in its style's colours (`HALL_DRESS`, `world.ts`).
 - **Walking between zones** (Steve 2026-12-17: "entrances and exits to each zone walkable"): a plan's exits
   (`side slot zone`) are **passes** through the zone's rim, `EXIT.wide` (3) cells across from the middle of the slot's
@@ -3009,7 +3011,7 @@ comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"
 - **Falling:** you run back from the way in; the bar is kept, the boss is whole again.
 
 ## The Lore Library
-Pause menu → **Lore Library** (Steve, 2026-12-24: "I want a Lore Library where it has info about each zone, dungeon, boss. Accessible from the pause menu"): every zone, dungeon and raid by region, in the order you come to them, each with its story and those of its bosses, with their pictures. All of it is open from the start. The Meeting Stone's **Lore** button shows the same for the dungeon picked.
+Pause menu → **Lore Library** (Steve, 2026-12-24: "I want a Lore Library where it has info about each zone, dungeon, boss. Accessible from the pause menu"): every zone, dungeon and raid by region, in the order you come to them, each with its story and those of its bosses, with their pictures. Each opens as you unlock it ("Open as you unlock them, not beat"; `loreOpen`): a zone's once you've been there, a dungeon's or raid's, all its bosses included, once it's open at the Meeting Stone; the rest are listed with a lock and what opens them. The Meeting Stone's **Lore** button shows the same for the dungeon picked, once it's open.
 The words are our own, on WoW's story: `src/ui/lore/places.ts` and `bosses.ts`. Names in them are written `{id}`, a zone's, a boss's or one of `PEOPLE`'s (`index.ts`), so they keep to the game's. A new zone or boss needs its words there (the types ask for them) and a boss his picture: `python3 -I scripts/companion_icons.py bosses <id>` into `public/bosses/`.
 
 ## Achievements
@@ -3040,7 +3042,7 @@ All in `CHEST` (`src/engine/tuning.ts`).
 
 ## Mounts
 
-69 of them (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`): 46 sold, in six kinds, and 23 rare ones found (below). Those sold are each bought once on the **Mounts** tab at any market and kept for good. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
+69 of them (`src/engine/mounts.ts`; their looks in `src/ui/mounts.ts`): 46 sold, in six kinds, and 23 rare ones found (below). Those sold are each bought once on the **Mounts** tab at any market and kept for good. The market shows only mounts you have the riding for: no Mounts tab before Apprentice Riding, no swift ones before Journeyman. The one you ride is picked under Collections → Mounts; one just bought is ridden at once. Riding comes with no mount: the first is chosen at the market as the rest are, the shop opening on its Mounts tab till you have one. Any class or race may ride any of them.
 
 | | Needs | A mount costs | Speed |
 |---|---|---|---|
@@ -3385,6 +3387,12 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Crushing Tentacle | 270 | 24 | 1.2 s | 8 | Yogg-Saron's arms, as WoW's Crusher Tentacles: a pale trunk out of the floor under teal scales, a burr of spines on its end. A slam, 3.6 m; rooted |
 | Lively Constellation | 250 | 19 | 1 s | 7 | Algalon's stars, as WoW's Living Constellations: a blue star in a lattice of small ones joined by lines of light. Bolts of starlight |
 | Mangrove Entling | 350 | 21 | 1.2 s | 8 | Freya's trees, as WoW's Mangrove Ents: the old wood's treant in full yellow leaf at its boughs and wrists. A swing, 2.5 m |
+| Snobold Vassall | 180 | 17 | 0.9 s | 5 | Gormok's riders, as WoW's Snobold Vassals: a kobold of the ice with a great pink snout, whiskers and a beard, a bowl of meat and icicles on the back, boards on the feet. A pick, 1.7 m |
+| Bullwark Champion | 360 | 22 | 1.1 s | 8 | The Horde's warriors, as WoW's Narrhok Steelbreaker: an oxkin in tan and bronze plate, a horned helm, a barrel of a shoulder either side with a spike on it, white hooves. A great axe, 2.8 m |
+| Felbinder Champion | 230 | 19 | 1.05 s | 7 | The Horde's warlocks, as WoW's Harkzog: an orc in a purple robe under two tall horned shoulders and a spiked hood. Bolts of shadow |
+| Dawnblade Champion | 290 | 20 | 0.9 s | 7 | The Horde's paladins, as WoW's Malithas Brightblade: an elf in red and gold plate with a crested helm. A blade of green light, 2.2 m |
+| Shadowstrike Champion | 230 | 19 | 0.75 s | 7 | The Horde's rogues, as WoW's Maz'dinah: a troll in black and red leather, a spiked helm, shoulders tipped with yellow light. Two knives, 1.9 m |
+| Gravemender Champion | 210 | 19 | 1.05 s | 7 | The Horde's priests, as WoW's Caiphus the Stern: a dead man in a long blue and orange robe, a bone mask and a horned hood, long pale claws. Bolts of shadow |
 | Fleshbeast | 430 | 24 | 1.1 s | 8 | What came through while nobody was minding the door, as WoW's Fleshbeasts: a hill of muscle on two long arms, a mouth from chin to brow, plates of bone up its back, tails for legs. Red, the Greater ones blue. A bite, 2.8 m |
 | Lair Brute | 480 | 26 | 1.15 s | 9 | Gruul's doormen, as WoW's Lair Brutes: an ogre the colour of a furnace, in brass plates and furs. A great chop, 2.9 m |
 | Hellfire Warden | 260 | 21 | 1.05 s | 7 | Magtheridon's gaolers, as WoW's Hellfire Warders: orc women in a red hood, a laced bodice and a long olive skirt, a mace of gold. Keeps about 9 m away and throws shadow. Hitting her interrupts the cast |
@@ -3605,6 +3613,15 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Devourer of the Souls | 1650 | 32 | 1.25 s | 60 | The Forge of the Souls's guardian: **Phantom Blast**, **Wailing Souls**, **Well of Souls**, **Unleashed Souls**. Blows can't be interrupted |
 | Scourgelord Tyrannuss | 1700 | 34 | 1.1 s | 60 | The Pits of Saron's guardian: **Forceful Smash**, **Icy Blast**, **Unholy Power**, **Fallen Warriors**. Blows can't be interrupted |
 | Marwynn | 1600 | 32 | 1.05 s | 60 | The Hall of Reflections's guardian: **Obliterate**, **Well of Corruption**, **Shared Suffering**, **Those Who Failed**. Blows can't be interrupted |
+| Gormuk the Impaler | 2750 | 43 | 1.2 s | 60 | One of The Trial of the Crusaders's bosses: **Impale**, **Staggering Stomp**, **Rising Anger**. Blows can't be interrupted |
+| Dreadscayle | 2550 | 42 | 1.1 s | 60 | One of The Trial of the Crusaders's bosses: **Molten Spew**, **Fire Spit**, **Burning Bile**. Blows can't be interrupted |
+| Acidmaugh | 2550 | 42 | 1.1 s | 60 | One of The Trial of the Crusaders's bosses: **Acidic Spew**, **Acid Spit**, **Paralytic Toxin**. Blows can't be interrupted |
+| Icehowle | 3000 | 45 | 1.3 s | 60 | One of The Trial of the Crusaders's bosses: **Furious Charge**, **Massive Crash**, **Arctic Breath**. Blows can't be interrupted |
+| Lord Jaraxxas | 3050 | 46 | 1.2 s | 60 | One of The Trial of the Crusaders's bosses: **Fel Fireball**, **Legion Flame**, **Infernal Eruption**, **Fel Lightning**. Blows can't be interrupted |
+| Gorgrim Shadowcleeve | 2700 | 45 | 1 s | 60 | One of The Trial of the Crusaders's bosses: **Death Grip**, **Icebound Strike**, **Death Coil**, **Champions of the Horde**. Blows can't be interrupted |
+| Fjola Lightbain | 2700 | 43 | 1.05 s | 60 | One of The Trial of the Crusaders's bosses: **Light Vortex**, **Surge of Light**, **Twin Spike**. Blows can't be interrupted |
+| Eydis Darkbain | 2700 | 43 | 1.05 s | 60 | One of The Trial of the Crusaders's bosses: **Dark Vortex**, **Surge of Darkness**, **Twin Spike**. Blows can't be interrupted |
+| Anub'arakk the Traitor | 3700 | 46 | 1.25 s | 60 | The Trial of the Crusaders's guardian: **Impale**, **Leeching Swarm**, **Freezing Slash**, **Nerubian Burrowers**. Blows can't be interrupted |
 | Flame Leviathon | 2700 | 42 | 1.2 s | 60 | One of Ulduan's bosses: **Flame Vents**, **Battering Ram**, **Missile Barrage**. Blows can't be interrupted |
 | Ignus the Furnace Master | 2750 | 43 | 1.3 s | 60 | One of Ulduan's bosses: **Flame Jets**, **Scorch**, **Activate Constructs**. Blows can't be interrupted |
 | Razorscail | 2700 | 43 | 1.15 s | 60 | One of Ulduan's bosses: **Flame Breath**, **Devouring Flame**, **Wing Buffet**. Blows can't be interrupted |

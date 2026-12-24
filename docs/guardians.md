@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. Dungeons
 and raids are played from the Meeting Stone (Steve, 2026-12-24): its boss rises in his own room once the bar is full, and ends it. An outdoor zone's is its boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**282 of 282 are in the game.** Every zone has its guardian.
+**291 of 291 are in the game.** Every zone has its guardian.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
 
@@ -311,6 +311,15 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Ulduan | General Vezax | General Vezaks | a body of his own | **In the game**: Shadow Crash, Surge of Darkness, Searing Flames |
 | Ulduan | Algalon the Observer | Algalan the Observer | a body of his own | **In the game**: Big Bang, Cosmic Smash, Quantum Strike, Living Constellations |
 | Ulduan | Yogg-Saron | Yogg-Saran | a body of his own | **In the game**: Lunatic Gaze, Death Ray, Crusher Tentacles, Deafening Roar |
+| The Trial of the Crusaders | Gormok the Impaler | Gormuk the Impaler | the magnataur's body, his own tusks, coat and weapon | **In the game**: Impale, Staggering Stomp, Rising Anger |
+| The Trial of the Crusaders | Dreadscale | Dreadscayle | the jormungar's body, as in WoW | **In the game**: Molten Spew, Fire Spit, Burning Bile |
+| The Trial of the Crusaders | Acidmaw | Acidmaugh | the jormungar's body, as in WoW | **In the game**: Acidic Spew, Acid Spit, Paralytic Toxin |
+| The Trial of the Crusaders | Icehowl | Icehowle | a body of his own | **In the game**: Furious Charge, Massive Crash, Arctic Breath |
+| The Trial of the Crusaders | Lord Jaraxxus | Lord Jaraxxas | a body of his own | **In the game**: Fel Fireball, Legion Flame, Infernal Eruption, Fel Lightning |
+| The Trial of the Crusaders | Gorgrim Shadowcleave | Gorgrim Shadowcleeve | a body of his own | **In the game**: Death Grip, Icebound Strike, Death Coil, Champions of the Horde |
+| The Trial of the Crusaders | Fjola Lightbane | Fjola Lightbain | a body of his own | **In the game**: Light Vortex, Surge of Light, Twin Spike |
+| The Trial of the Crusaders | Eydis Darkbane | Eydis Darkbain | her sister's body in the dark, her own sword | **In the game**: Dark Vortex, Surge of Darkness, Twin Spike |
+| The Trial of the Crusaders | Anub'arak | Anub'arakk the Traitor | Anub'arrak's body, as in WoW, in a paler shell | **In the game**: Impale, Leeching Swarm, Freezing Slash, Nerubian Burrowers |
 <!--raids-->
 
 ## Adding one
@@ -423,6 +432,15 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Devourer of the Souls | Devourer of Souls.jpg |
 | Scourgelord Tyrannuss | Scourgelord Tyrannus.jpg |
 | Marwynn | Marwyn.jpg |
+| Gormuk the Impaler | Gormok_the_Impaler.jpg |
+| Dreadscayle | Dreadscale.jpg |
+| Acidmaugh | Acidmaw.jpg |
+| Icehowle | Icehowl.jpg |
+| Lord Jaraxxas | Lord_Jaraxxus.jpg |
+| Gorgrim Shadowcleeve | Gorgrim_Shadowcleave.jpg |
+| Fjola Lightbain | Fjola_Lightbane.jpg |
+| Eydis Darkbain | Eydis_Darkbane.jpg |
+| Anub'arakk the Traitor | Anub_arak.jpg |
 | Flame Leviathon | u_levi.jpg |
 | Ignus the Furnace Master | Ignis_the_Furnace_Master.jpg |
 | Razorscail | Razorscale.jpg |

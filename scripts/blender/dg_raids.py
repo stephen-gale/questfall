@@ -64,7 +64,7 @@ def mc_forge(k):   # Golemagg's: a crucible of the mountain's iron, tipped on it
 def mc_cache(k):   # the Cache of the Firelord, on the step his majordomo guards
     k.dais(6.4, 5.0, 0.7, 0, 0.8, MRD, 2); k.box((2.6, 1.6, 1.0), (0, 1.0, 0.7), paint=P('#3a1c16', top='#7a3a26', up=0.4), bevel=0.05); m = k.mark(); k.cyl(0.8, 0.8, 2.6, (-1.3, 0, 0), rot=(0, 90, 0), n=10, paint=P('#4a221a', top='#8a4228', up=0.4)); k.group(m, (0, 1.0, 1.7), (0, 0, 0))
     for x in (-1.0, 0, 1.0): k.cyl(0.86, 0.86, 0.26, (x - 0.13, 1.0, 1.7), rot=(0, 90, 0), n=10, paint=MGO); k.box((0.28, 1.72, 1.0), (x, 1.0, 0.72), paint=MGO)
-    k.dia(0.62, 0, 0.1, 1.6, LAVA2, 0.2); [horn(k, [(s * 1.4, 1.0, 1.6), (s * 2.2, 0.9, 2.3), (s * 2.1, 0.7, 3.3)], 0.3, MRD) for s in (-1, 1)]; [k.brazier(s * 3.6, -0.6, MI) for s in (-1, 1)]; [spire(k, s * 3.0, 3.0, 4.2, 0.9, MR, 0, 0) for s in (-1, 1)]; m = k.mark(); rune(k, 1.2, LAVA2, 2); k.group(m, (0, -2.7, 0.08))
+    k.dia(0.62, 0, 0.1, 1.6, LAVA2, 0.2); [horn(k, [(s * 1.4, 1.0, 1.6), (s * 2.2, 0.9, 2.3), (s * 2.1, 0.7, 3.3)], 0.3, MRD) for s in (-1, 1)]; [k.brazier(s * 3.6, -0.6, MI) for s in (-1, 1)]; [spire(k, s * 3.0, 3.0, 4.2, 0.9, MR, 0, 0) for s in (-1, 1)]
 @model
 def mc_ragnaros(k):   # where he rises: a vent of slag in the lava, runes burning on the wall behind
     for i, (x, y, r) in enumerate(around(10, 3.0)): k.rock(1.15, (x, y, 0), paint=(MRD, MR)[i % 2], scale=(1.3, 1.1, 0.7 + (i * 3 % 4) * 0.12))

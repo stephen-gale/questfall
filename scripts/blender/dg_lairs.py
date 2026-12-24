@@ -62,6 +62,17 @@ def veins(k, n, R, p, w=0.12, z=0.05):
             pts.append((x, y, z))
             if j == 2: f = d + k.u(0.6, 1.0) * (-1) ** i; k.tube([(x, y, z), (x + math.cos(f) * R * 0.1, y + math.sin(f) * R * 0.1, z), (x + math.cos(f + 0.4) * R * 0.17, y + math.sin(f + 0.4) * R * 0.17, z)], [w * 0.7, w * 0.5, w * 0.1], p, n=4, flat=(1, 0.4))
         if len(pts) > 2: k.tube(pts, [w * (0.35 + 0.65 * math.sin(math.pi * (j + 0.4) / len(pts))) for j in range(len(pts))], p, n=4, flat=(1, 0.4))
+def crazed(k, r, ps, gap=0.12, z=0.05, step=1.9):
+    """Broken slabs with no two alike, what's under them showing in the cracks between."""
+    m, n, out = max(2, round(r / step)), 18, []; at = {(j, s): (r * j / m + (k.u(-0.3, 0.3) * step if 0 < j < m else 0), (s + (k.u(-0.32, 0.32) if j < m else 0)) / n * math.tau) for j in range(1, m + 1) for s in range(n)}
+    P2 = lambda j, s: (math.cos(at[j, s % n][1]) * at[j, s % n][0], math.sin(at[j, s % n][1]) * at[j, s % n][0])
+    for j in range(1, m + 1):
+        s = 0
+        while s < n:
+            w = min(n - s, {1: 6, 2: 3}.get(j, 2) if k.u(0, 1) < 0.8 or j < 3 else 1); c = [P2(j, s + q) for q in range(w + 1)] + ([P2(j - 1, s + q) for q in range(w, -1, -1)] if j > 1 else [(0, 0)])
+            mx, my = sum(q[0] for q in c) / len(c), sum(q[1] for q in c) / len(c); f = [(x + (mx - x) / max(0.01, math.hypot(mx - x, my - y)) * gap, y + (my - y) / max(0.01, math.hypot(mx - x, my - y)) * gap, z) for x, y in c]
+            out.append((f, ps[int(k.u(0, len(ps) - 0.01))])); s += w
+    cells(k, out)
 def runes(k, n, r, p, s=0.34, z=0.05): [k.group(m, (x, y, z), (0, 0, d)) for x, y, d in around(n, r) for m in [k.mark()] if [k.box((s, s * 0.2, 0.03), (0, s * 0.5 * q, 0), rot=(0, 0, 25 * q), paint=p) for q in (-1, 0, 1)]]
 def frame(k, w, d, t, p, z=0.04, x=0, y=0): [k.box(s, c, paint=p) for s, c in (((w + t, t, 0.05), (x, y - d / 2, z)), ((w + t, t, 0.05), (x, y + d / 2, z)), ((t, d, 0.05), (x - w / 2, y, z)), ((t, d, 0.05), (x + w / 2, y, z)))]
 def pool(k, r, water, rim, x=0, y=0): plate(k, [(r, water)], 22, 0.03, x, y); ring(k, r, 0.06, 0.24, rim, x, y, 26)
@@ -71,7 +82,7 @@ GOLDY = P('#a87820', top='#f4cc58', dark=0.8); BRONZE = P('#7a4a1c', top='#c07c3
 # ==== Molten Core ====
 MA, MB, MO = F('#2a2326', 0.3), F('#1d181b', 0.3), G('#ff6a14', 0.7)
 @model
-def mc_lair_executis(k): plate(k, [(2.2, MB), (5.2, (MA, MB)), (8.4, (MB, MA)), (9.6, MB)], 20, turn=0.02); [ring(k, r, 0.05, 0.12, MO, n=30) for r in (2.2, 9.5)]; rays(k, 10, 2.3, 9.3, 0.1, MO, tip=0.7); cracks(k, 7, 3.0, 8.6, MO, 0.08)
+def mc_lair_executis(k): plate(k, [(7.4, MO), (9.4, MB)], 24); blob(k, 11.0, F('#3a2c26', 0.4), 0.01, jag=0.25); crazed(k, 7.6, (MA, MB, F('#352b2c', 0.3)))
 @model
 def mc_lair_ragnaros(k): plate(k, [(5.6, (MA, MB)), (6.4, MB), (11.2, G('#ff5208', 0.75))], 26); blob(k, 11.8, MB, 0.01, jag=0.08); veins(k, 7, 5.4, MO, 0.1); [blob(k, r, MB, 0.035, x, y, 0.4, 14) for x, y, r in ((8.6, 2.0, 1.2), (-7.4, 5.2, 1.5), (-8.4, -3.0, 1.1), (3.0, -8.6, 1.3), (1.0, 8.9, 1.0), (7.0, -6.0, 0.8))]; [ring(k, r, 0.04, 0.12, LAVA2, n=30) for r in (6.6,)]; [k.rock(k.u(0.5, 0.9), (x, y, 0), paint=P('#2a2224', top='#54423c', blotch=0.4)) for x, y, d in around(11, 11.3, 0.2)]
 # ==== Blackwing Lair ====
@@ -110,7 +121,7 @@ TA, TB, TG = F('#38446a', 0.2), F('#2c3658', 0.2), P('#7a6430', top='#c8a850', d
 @model
 def aqt_lair_twins(k): slabs(k, 24, 20, 2, lambda i, j, w, h: TB if i in (0, w - 1) or j in (0, h - 1) else (TA, F('#33406a', 0.2))[(i + j) % 2]); frame(k, 20, 16, 0.3, TG); star(k, 4.0, 0.05, 0.12, TG, 6); ring(k, 4.2, 0.05, 0.14, TG, n=6)
 @model
-def aqt_lair_cthun(k): plate(k, [(4.6, (F('#2c3050', 0.2), F('#262a48', 0.2))), (7.0, F('#12101a', 0.2)), (11.4, (TA, TB)), (12.0, F('#1c2036', 0.2))], 30); [ring(k, r, 0.05, 0.2, P('#48406a', top='#6e64a0', dark=0.8), n=34) for r in (4.6, 7.0, 12.0)]; rays(k, 6, 7.1, 11.8, 0.2, P('#48406a', top='#6e64a0', dark=0.8), tip=1)
+def aqt_lair_cthun(k): plate(k, [(4.6, (F('#4a4660', 0.2), F('#403c58', 0.2))), (7.4, F('#0c0a10', 0.2)), (11.6, (F('#54405e', 0.2), F('#48364f', 0.2), F('#5c4a4e', 0.2)))], 30); ring(k, 11.6, 0.05, 0.2, P('#48406a', top='#6e64a0', dark=0.8), n=34); [k.box((1.9, 1.3, 0.05), (0, -y, 0.03), paint=F('#5a6a48' if i % 2 else '#4c5c40', 0.2)) for i, y in enumerate((7.9, 9.4, 10.9))]
 # ==== Naxxramas ====
 NA, NB, NC, NG = F('#4e4358', 0.2), F('#3e344a', 0.2), F('#2c2436', 0.2), F('#4f8a24', 0.35)
 NW = P('#7e6a94', top='#b8a4cc', dark=0.85, blotch=0.1, soft=True); NI = P('#5a5268', top='#8a80a0', dark=0.8)
@@ -128,11 +139,11 @@ def nax_lair_grate(k): slabs(k, 24, 24, 2, lambda i, j, w, h: F('#2a2c30', 0.15)
 def nax_lair_thaddius(k):
     plate(k, [(6.6, (NA, NB)), (7.4, NC), (11.2, NG), (11.9, NC)], 26); ring(k, 7.4, 0.08, 0.24, NI, n=30); ring(k, 3.2, 0.05, 0.14, NI, n=26); [k.box((3.4, 5.6, 0.1), (s * 9.4, 0, 0), paint=NI) for s in (-1, 1)]
 @model
-def nax_lair_razuvious(k): plate(k, [(3.4, F('#4a3040', 0.2)), (4.2, F('#8a6430', 0.12)), (8.6, (F('#5c3648', 0.2), F('#50303f', 0.2))), (9.4, F('#8a6430', 0.12)), (10.8, NC)], 28); [ring(k, r, 0.06, 0.16, P('#8a6428', top='#d8a848', dark=0.8), n=34) for r in (3.4, 9.4)]
+def nax_lair_razuvious(k): plate(k, [(5.6, F('#7c6a26', 0.25)), (6.4, F('#4c2a24', 0.15)), (10.0, (F('#6c3430', 0.2), F('#5e2c2c', 0.2))), (11.0, F('#4a2c50', 0.2))], 28); [ring(k, r, 0.06, 0.18, P('#8a6428', top='#d8a848', dark=0.8), n=34) for r in (5.7, 10.0)]
 @model
 def nax_lair_heigan(k): [(cracks(k, 1, 0, 0.01, NG), [k.tube([(x0 + k.u(-0.6, 0.6), y0, 0.05), (x0 + k.u(-1, 1), y0 + 1.6, 0.05), (x0 + k.u(-0.8, 0.8), y0 + 3.2, 0.05)], [0.2, 0.14, 0.08], NG, n=4, flat=(1, 0.4)) for y0 in (-7, -3, 1, 4.6)]) for x0 in (-9, -3.2, 3.2, 9)]; [k.box((0.3, 18, 0.05), (x, 0, 0.02), paint=NI) for x in (-6, 0, 6)]
 @model
-def nax_lair_loatheb(k): plate(k, [(3.0, NC), (10.8, (NA, NB))], 24); ring(k, 10.8, 0.05, 0.2, NI, n=30); [blob(k, r, F('#5a7a34', 0.4), 0.035, x, y, 0.4, 12) for x, y, r in ((-5.5, 3.5, 2.2), (6.0, 4.4, 1.8), (4.2, -5.6, 2.4), (-5.0, -5.4, 1.7))]; blob(k, 2.6, F('#4f8a24', 0.35), 0.04, jag=0.4, n=14)
+def nax_lair_loatheb(k): plate(k, [(8.8, (F('#3f6a30', 0.35), F('#385e2c', 0.35))), (10.4, (F('#4c5488', 0.2), F('#424a7a', 0.2)))], 26); [ring(k, r, 0.05, 0.2, P('#4a4a78', top='#7c80b4', dark=0.8), n=30) for r in (8.8, 10.5)]; [blob(k, r, F('#569030', 0.4), 0.035, x, y, 0.4, 12) for x, y, r in ((-4.5, 3.5, 2.0), (4.6, 3.4, 1.6), (3.2, -4.6, 2.2), (-4.0, -4.4, 1.5))]
 FI, FJ = F('#7ea4cc', 0.25), F('#5c84b0', 0.25)
 @model
 def nax_lair_sapphiron(k): blob(k, 11.6, FJ, 0.02, jag=0.3, edge=F('#4c5a80', 0.25)); blob(k, 7.0, FI, 0.035, jag=0.35); veins(k, 14, 10.0, P('#b0d4f0', dark=0.95), 0.1)
@@ -147,7 +158,7 @@ def kz_lair_stage(k): slabs(k, 20, 14, 1, lambda i, j, w, h: (PL, PM)[(j + (i //
 @model
 def kz_lair_curator(k): slabs(k, 8, 24, 2, lambda i, j, w, h: F('#742030', 0.12)); [k.box((0.3, 24, 0.04), (s * 3.6, 0, 0.02), paint=KG) for s in (-1, 1)]; [k.dia(1.2, 0, y, 0.04, KG, 0.05) for y in ()]
 @model
-def kz_lair_aran(k): plate(k, [(2.4, F('#38305c', 0.12)), (3.0, F('#8a6a28', 0.1)), (6.8, (KA, KB)), (7.4, F('#8a6a28', 0.1)), (9.6, F('#443a6a', 0.12))], 30); star(k, 6.6, 0.05, 0.1, KG, 8); ring(k, 9.6, 0.05, 0.16, KG, n=34)
+def kz_lair_aran(k): plate(k, [(6.6, F('#b0a08c', 0.12)), (7.8, F('#6e3c26', 0.12)), (11.4, (F('#7c4c74', 0.15), F('#6c4068', 0.15)))], 30); [ring(k, r, 0.05, 0.14, KG, n=36) for r in (6.6, 7.8)]; [plate(k, [(q, F('#c4b6a0', 0.1)), (q + 0.25, F('#8a7460', 0.1))], 16, 0.035, x, y) for m, r, q in ((1, 0, 1.7), (7, 4.4, 1.35)) for x, y, d in around(m, r)]; [plate(k, [(0.95, F('#94628a', 0.12)), (1.15, F('#5a3458', 0.12))], 14, 0.035, x, y) for x, y, d in around(12, 9.6)]
 @model
 def kz_lair_illhoof(k): plate(k, [(7.4, (F('#4a4668', 0.2), F('#403c5c', 0.2)))], 24); [ring(k, r, 0.05, 0.12, G('#a048ff', 0.5), n=32) for r in (4.4, 7.0)]; star(k, 6.9, 0.05, 0.1, G('#a048ff', 0.5), 5); runes(k, 10, 5.7, G('#c080ff', 0.5), 0.5)
 @model
@@ -184,7 +195,7 @@ def bt_lair_akama(k): plate(k, [(3.4, F('#3a2c50', 0.15)), (7.6, (TMB, F('#40384
 @model
 def bt_lair_shahraz(k): slabs(k, 18, 18, 1.5, lambda i, j, w, h: (F('#2a2c34', 0.12), F('#383a46', 0.12))[(i + j) % 2]); frame(k, 18, 18, 0.35, P('#8a6428', top='#d0a048', dark=0.8)); k.rug(8, 8, P('#5a2048', dark=0.9, blotch=0.12), P('#b08838', dark=0.9), z=0.04)
 @model
-def bt_lair_council(k): slabs(k, 24, 24, 2, lambda i, j, w, h: (F('#5e4c3c', 0.2), F('#524234', 0.2), F('#6a5644', 0.2))[(i + 2 * j) % 3]); frame(k, 24, 24, 0.4, P('#8a6428', top='#d0a048', dark=0.8)); plate(k, [(4.0, F('#4a2a5a', 0.15)), (4.6, F('#a07a38', 0.1))], 28, 0.04)
+def bt_lair_council(k): crazed(k, 11.6, (F('#7a5234', 0.2), F('#6a462e', 0.2), F('#875c3a', 0.2)), 0.07, step=2.3); plate(k, [(11.7, F('#2e2018', 0.2))], 28, 0.01); [ring(k, r, 0.05, 0.16, P('#8a6428', top='#d0a048', dark=0.8), n=34) for r in (3.4, 11.6)]
 @model
 def bt_lair_illidan(k): plate(k, [(2.4, F('#1c1416', 0.2)), (3.2, F('#8a2418', 0.12)), (8.0, (F('#3a1e1e', 0.2), F('#2c1a1c', 0.2))), (8.8, F('#8a2418', 0.12)), (12.0, (F('#33282a', 0.2), F('#2a2224', 0.2)))], 32); [ring(k, r, 0.05, 0.14, G('#e04020', 0.4), n=36) for r in (3.2, 8.8)]; star(k, 7.8, 0.05, 0.1, G('#e04020', 0.35), 8)
 AMA, AMB, AMT = F('#6c7468', 0.25), F('#5e665c', 0.25), F('#2c6c68', 0.2)
@@ -201,7 +212,7 @@ def sw_lair_spectral(k): plate(k, [(2.2, F('#3c2c60', 0.1)), (7.8, (F('#24243c',
 @model
 def sw_lair_scar(k): blob(k, 11.6, F('#2c2420', 0.4), jag=0.35, edge=F('#4c4038', 0.4)); veins(k, 10, 10.5, F('#15100e', 0.2), 0.16); [k.rock(k.u(0.2, 0.45), (x + k.u(-1, 1), y, 0), paint=P('#1c1614', top='#3c322c', blotch=0.3)) for x, y, d in around(9, 9.0, 0.4)]
 @model
-def sw_lair_muru(k): plate(k, [(3.0, F('#23302c', 0.12)), (3.8, F('#a07a38', 0.1)), (9.0, (F('#28443a', 0.15), F('#5a2028', 0.15))), (9.8, F('#a07a38', 0.1)), (11.4, F('#30343c', 0.2))], 24); [ring(k, r, 0.05, 0.18, SWG, n=36) for r in (3.4, 9.4)]
+def sw_lair_muru(k): plate(k, [(4.6, G('#c8a830', 0.25)), (5.4, F('#5c7c20', 0.15)), (7.2, F('#3c2438', 0.15)), (8.0, F('#5c7c20', 0.15)), (11.4, (F('#3a2030', 0.15), F('#472638', 0.15)))], 28); [ring(k, r, 0.05, 0.18, G('#a8cc30', 0.3), n=36) for r in (4.6, 7.6, 11.2)]; rays(k, 16, 4.8, 7.4, 0.12, SWG, tip=1)
 @model
 def sw_lair_well(k): plate(k, [(3.0, G('#ffd870', 0.5)), (7.4, G('#c87c24', 0.3)), (8.4, F('#7a2420', 0.12)), (10.8, (F('#8a5c28', 0.12), F('#7a2420', 0.12))), (11.6, F('#2e2230', 0.2))], 32); [ring(k, r, 0.1, 0.3, SWG, n=40) for r in (7.5, 11.0)]; k.lamp(0, 0, 14, '#ffc050')
 # ==== Northrend ====
