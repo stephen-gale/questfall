@@ -2674,8 +2674,8 @@ once a camp is cleared, one that isn't about may be in it when it comes back. In
 
 A rare is **1 level** above the rest, with **3×** the health and **1.35×** the blows, a third bigger than its kind, with a **silver** winged
 frame on its portrait (as WoW's rares; bosses' are gold), and moves between its blows as a guardian has, by its kind. The rares alive in the zone
-are named down the left edge of the screen, for as long as they're there (Steve, 2026-12-24); a tap folds the names away till another turns up. No map
-mark says where (Steve, 2026-12-18): you hunt for it. It **always drops a blue** (one in ten an epic instead).
+are named down the left edge of the screen, for as long as they're there (Steve, 2026-12-24); a tap folds the names away till another turns up. A silver
+star marks each on the mini map and the full map; with none in the mini map's window, the nearest's star sits on its edge (Steve, 2026-12-24). It **always drops a blue** (one in ten an epic instead).
 
 | Kind | Moves |
 |---|---|
