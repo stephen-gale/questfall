@@ -547,7 +547,9 @@ def build_stone(kind):
     rocks = []
     CH = P.get('chip', 0.0)
     def rock(name, c, r, bone, seed, chip=0.2, lump=0.16, rot=None):
-        o = K.boulder(name, c, r, bone, rot=rot, lump=lump, seed=seed, chip=max(chip, CH)); rocks.append(o); return o
+        o = K.boulder(name, c, r, bone, rot=rot, lump=lump, seed=seed, chip=max(chip, CH))
+        d = o.modifiers.new('slab', 'DECIMATE'); d.ratio = min(1, (90 if r[0] > 0.18 else 44) / max(1, sum(len(f.vertices) - 2 for f in o.data.polygons)))      # broken slabs, flat-faced (WoW's own, 2026-12-24)
+        bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='slab'); o.data.polygons.foreach_set('use_smooth', [False] * len(o.data.polygons)); rocks.append(o); return o
     rock('chest', V((0, 0.03, 1.08)), (0.52, 0.3, 0.27), 'chest', 1, chip=0.25)
     rock('chest_top', V((0, 0.06, 1.3)), (0.36, 0.24, 0.1), 'chest', 2, chip=0.2)
     rock('waist', V((0, 0.01, 0.8)), (0.3, 0.23, 0.12), 'spine', 3)

@@ -43,7 +43,7 @@ export const COMPANION_LOOK: Record<CompanionId, CompanionLook> = {
   smoky: { model: 'pet_smoky', tall: 0.75, idle: 'Idle', run: 'Run', pace: 1.4 },
   crashin: { model: 'gnometank', tall: 0.7, idle: 'Idle', run: 'Run', pace: 1.4 },
   sewerrat: { model: 'rat', tall: 0.45, idle: 'Rat_Idle', run: 'Rat_Run', pace: 1.3 },
-  strandcrawler: { model: 'pet_strandcrawler', tall: 0.4, idle: 'Crab_Idle', run: 'Crab_Walk', pace: 1.5 },
+  strandcrawler: { model: 'pet_strandcrawler', tall: 0.4, idle: 'Idle', run: 'Run', pace: 1.5 },
   crawdad: { model: 'makrura', tall: 0.7, head: 1.15, ...FOLK },
   toothy: { model: 'pet_toothy', tall: 0.32, head: 1.2, ...TROT },
   cobra: { model: 'pet_cobra', tall: 0.95, idle: 'Serpent_Idle', run: 'Serpent_Slither', pace: 1.4 },
