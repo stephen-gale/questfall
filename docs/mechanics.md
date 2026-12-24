@@ -2736,7 +2736,7 @@ star marks it on the mini map and the full map; out of the mini map's window, it
 | worg | Savage Pounce, Howl of the Pack |
 | silithid, silithidreaver, silithidwasp, silithidcolossus | Hatch, Acid Spit |
 | goblin | Rocket Boost, Goblin Dynamite |
-| centaur, centaurbrute | Trample, Great Cleave |
+| centaur, centaurbrute, cavalier | Trample, Great Cleave |
 | gnoll, gnollbrute | Rending Sweep, Pack, to me! |
 | quilboar | Tusk Rush, Bursting Quills |
 | orc, felguard | Warpath, Great Cleave |

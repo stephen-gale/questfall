@@ -234,10 +234,10 @@ minion | Lord Darkscytha | Lord Darkscythe | pink-white bones | bone=cc9ca4
 necromancer | Deathspeaker Selandre | Deathspeaker Selendre | dark blue robe, violet fire | robe=2c5c98 pale=1c3c68
 zombie | Foreman Jerrus | Foreman Jerris | red cloth, bone-white armour, bony arms | skin=b09c74 cloth=981c14
 zombie | Foreman Marcred | Foreman Marcrid | orange-red skin and cloth, a crown of spikes | skin=a85c38 cloth=b03814
-necromancer>centaur=rivendere | Baron Bloodbanes | Baron Bloodbane | violet and black plate | plate=4c3c68 cloth=5c3880
+necromancer>cavalier=rivendere | Baron Bloodbanes | Baron Bloodbane | violet and black plate | plate=4c3c68 cloth=5c3880
 plaguehound | Bleakhart | Bleakheart | cream, a dark red mane | hide=b0a07c spine=6c2c24
 crusader | Brigitte Abbendas | Brigitte Abbendis | red and white tabard, gold trim | red=a01c1c gold=d8a434
-necromancer>centaur=rivendere | Duke Ragereever | Duke Ragereaver | steel and blue | plate=808c9c cloth=30406c
+necromancer>cavalier=rivendere | Duke Ragereever | Duke Ragereaver | steel and blue | plate=808c9c cloth=30406c
 crusader>ironguard | Duggan Wildhammar | Duggan Wildhammer | red hair, brown leathers | plate=70442c gold=c0a48c ember=b03c18
 plaguehound>vulture | Fene-mel | Fene-mal | white and black | feather=c0b0a0 ruff=d8c8b8 head=c09c8c
 abomination>ogre | Hed'mush the Rotted | Hed'mush the Rotting | green skin | skin=3c8424 cloth=28743c leather=2c5024
