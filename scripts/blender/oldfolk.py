@@ -21,7 +21,7 @@ def form(f): FORMS[f.__name__] = f; return f
 
 PINK = ((136, 84, 62), (222, 164, 130), (250, 208, 176))
 MAN = dict(leg=3.15, sh=0.31, arm=1.42, w=0.94, ak=0.82, lk=0.8, hk=0.95, fk=1.0, toes=0, fingers=3, waist=0.95, wide=1.2, more=lambda m, bl: [bl(m.HP.lerp(m.CH, t), 0.185, 1.12, 0.84, 1) for t in (0.2, 0.4, 0.6)])
-def flesh(b, c=PINK): return C3(b, c, 6.0)
+def flesh(b, c=PINK): s = getattr(K, 'SKIN', None); return b.hide(*s) if s else C3(b, c, 6.0)      # (a player's figure (herokit.py): its race's own)
 def crop(m, L=0.24, n=9, a0=1.25):      # hair swept back off the brow to the nape
     mane(m, L, 0.07, n=n, a0=a0, cap=(0.13, 0.145, 0.13)); hp = m.hp; [m.tg(hp(0.028 * j, -0.105, 0.165 - 0.004 * j * j), (0.25 * j, 0.75, 0.75), 0.15, 0.05, HAIR, part=m.hair, flat=0.5, rings=6, bend=V((0, 0.6, -1)), bendk=1.6) for j in (-2.4, -1.2, 0, 1.2, 2.4)]; [m.ball(hp(0.125 * s, -0.01, -0.02), (0.018, 0.035, 0.07), HAIR, 'head', g=0.3) for s in (1, -1)]
 def longhair(m, L, n=11): mane(m, L, 0.07, n=n, a0=1.05, cap=(0.125, 0.135, 0.12)); hp = m.hp; [m.tg(hp(0.13 * s, -0.09, 0.0), (0.05 * s, -0.12, -1), L * 1.1, 0.05, HAIR, part=m.hair, flat=0.55, rings=8, bend=V((0, 0, -1)), bendk=0.4) for s in (1, -1)]; [m.tg(hp(0.012 * s, -0.09 + 0.05 * j, 0.185), (1.0 * s, -0.75 + 0.5 * j, 0.1), 0.3, 0.085, HAIR, part=m.hair, flat=0.5, rings=8, bend=V((0.0, 0.1, -1)), bendk=1.7) for s in (1, -1) for j in (0, 1)]

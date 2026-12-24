@@ -9,6 +9,7 @@ import { figureHeights, keepPaint, paintFigure } from './paint';
 import { asset } from './asset';
 import * as THREE from 'three';
 import { ARMOUR_SLOTS, EPIC_SETS, armourType, bracketOf, isSetPiece, setOf as classSet, setTier, type ClassId, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
+import { armOf } from '../engine/bossLoot';
 import type { Figure } from './models';
 import { propGroup } from './world';
 import { TIER_COVERS, tierFile, wearTiers } from './tierSets';
@@ -173,9 +174,10 @@ const EPIC_LOOK: Record<string, string> = {
 const RARE_SIZE = 1.12;
 /** Shields beside his own round shield's size (a buckler): drawn bigger, as WoW's cover the forearm. */
 const SHIELD_SIZE = 1.4;
-/** An item's model and scale. */
+/** An item's model and scale. A boss's own (bossLoot.ts) has one of its own. */
 export function lookOf(it: Item): { key: string; scale: number } {
-  const b = bracketOf(it.level);
+  const b = bracketOf(it.level), arm = armOf(it);
+  if (arm) return { key: `gw_${arm.look}`, scale: b >= 4 ? RARE_SIZE : 1 };
   const w = it.weapon ?? 'sword';
   const cls = classSet(it), tier = setTier(it) ?? 0, twin = cls && tier > 2 ? EPIC_SETS[cls].pieces[it.kind]?.name : it.name; // (Tiers 2 to 10 share Tier 1's weapons, WoW's having none)
   const epic = isSetPiece(it) && twin ? EPIC_LOOK[twin.split(/[ ,]/)[0]] : undefined;
@@ -228,7 +230,7 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
     figureHeights(g); // (the painted grain: paint.ts)
     const holder = new THREE.Group(); holder.name = name;
     // (A crossbow lies as KayKit's does, its way out along the hand its own: so it takes only her piece's turn and size.)
-    const placed = key.startsWith('gw_xbow');
+    const placed = it.weapon === 'crossbow';
     if (ref) { if (!placed) holder.position.copy(ref.position); holder.quaternion.copy(ref.quaternion); holder.scale.copy(ref.scale); }
     // (A shield sits where his round shield does, as KayKit's do: the sword's place isn't for it. Our own
     // axes and halberds have the blade out along +X, his along -X: turned half round so the edge faces down as his.)

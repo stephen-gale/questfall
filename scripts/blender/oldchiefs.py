@@ -19,7 +19,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import oldhides as OH, oldbeasts as OB, oldhoof as HF, oldlords as L_, oldkin as KN, oldtrolls as OT
 from oldtrolls import *
 from oldwilds import LADY
-from oldlords import scimitar, spikepad, stoles, scroll
+from herokit import Hero
+from oldlords import BLACK, WHITE, scimitar, spikepad, stoles, scroll
 from oldkin import ORC, DWARF, greatbeard, slab_h, METAL2, orcface, visage, lathe
 from oldhides import TANO, NOSE
 from oldbeasts import locks, teeth, TOOTH
@@ -38,7 +39,7 @@ BIGORC = {**ORC, 'toes': 0, 'fk': 1.15, 'lk': 0.95}
 
 @form
 def gathilzog():
-    m = make('Gathilzog', BIGORC); tg, HP, SP, CH, HD = unpack(m); orcface(m, 1.26, (0, -0.12, 0.14), female='tusk', brow=1.1); hp = m.hp; m.ball(hp(0, 0.05, 0.1), (0.1, 0.12, 0.08), HAIR, 'head', g=0.3); tg(hp(0, 0.08, 0.15), (0, 0.8, 0.5), 0.26, 0.08, HAIR, part=m.hair, bend=V((0, 0, -1)), bendk=1.2); [tg(hp(0.13 * s, 0.03, 0.0), (1 * s, 0.4, 0.55), 0.26, 0.075, HEAD, flat=0.35) for s in (1, -1)]
+    m = Hero(KK, OUT, 'Gathilzog', 'knight', 'orc', dye=dict(skin=(rgb(16, 22, 14), rgb(98, 114, 84))), pad=0.85); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); orcface(m, 1.26, (0, -0.12, 0.14), female='tusk', brow=1.1); hp = m.hp; m.ball(hp(0, 0.05, 0.1), (0.1, 0.12, 0.08), HAIR, 'head', g=0.3); tg(hp(0, 0.08, 0.15), (0, 0.8, 0.5), 0.26, 0.08, HAIR, part=m.hair, bend=V((0, 0, -1)), bendk=1.2); [tg(hp(0.13 * s, 0.03, 0.0), (1 * s, 0.4, 0.55), 0.26, 0.075, HEAD, flat=0.35) for s in (1, -1)]
     for s in (1, -1): plait(m, [hp(0.12 * s, 0.0, -0.02), CH + V((0.2 * s, -0.36, 0.24)), CH + V((0.19 * s, -0.42, -0.1)), SP + V((0.17 * s, -0.4, 0.06))], 0.042, TEAL, (5, 9))
     for z, h in ((CH.z - 0.1, 0.08), (CH.z - 0.24, 0.08), (SP.z + 0.04, 0.08)): N.girdle(m.bits, m.btree, z, 0.0, h, 0.028, CLOTH, 'chest' if z > SP.z + 0.1 else 'spine', far=0.55)
     [cord(m, [HD + V((0.2 * s, 0.14, -0.05)), HD + V((0.24 * s, -0.02, -0.04)), (m.front(0.2 * s, CH.z + 0.08) or CH) + V((0, -0.02, 0)), (m.front(0.17 * s, SP.z) or CH) + V((0, -0.02, 0))], 0.035, LEATHER, 'chest', n=14, sides=6, flat=0.5) for s in (1, -1)]; buckle(m, 0.03, 0.12, 0.09)
@@ -54,7 +55,7 @@ def gathilzog():
 
 @form
 def nekrosk():
-    m = make('Nekrosk', BIGORC); tg, HP, SP, CH, HD = unpack(m); orcface(m, 1.26, (0, -0.12, 0.14), female='tusk'); hp = m.hp; [tg(hp(0.13 * s, 0.03, 0.0), (1 * s, 0.4, 0.55), 0.24, 0.075, HEAD, flat=0.35) for s in (1, -1)]; crest(m, 0.2, 9, 0.07, 0.11); ring(m.bits, hp(0, 0.0, 0.085), V((0, 0.05, 1)), 0.15, 0.06, 0.016, TEAL, 'head', sides=16); [tg(hp(0.022 * j, -0.15, -0.15), (0.1 * j, -0.3, -1), 0.24 - 0.03 * abs(j), 0.05, HAIR, part=m.hair, rings=5) for j in (-2, -1, 0, 1, 2)]
+    m = Hero(KK, OUT, 'Nekrosk', 'knight', 'orc', dye=dict(skin=(rgb(66, 74, 22), rgb(212, 212, 128))), pad=0.85); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); orcface(m, 1.26, (0, -0.12, 0.14), female='tusk'); hp = m.hp; [tg(hp(0.13 * s, 0.03, 0.0), (1 * s, 0.4, 0.55), 0.24, 0.075, HEAD, flat=0.35) for s in (1, -1)]; crest(m, 0.2, 9, 0.07, 0.11); ring(m.bits, hp(0, 0.0, 0.085), V((0, 0.05, 1)), 0.15, 0.06, 0.016, TEAL, 'head', sides=16); [tg(hp(0.022 * j, -0.15, -0.15), (0.1 * j, -0.3, -1), 0.24 - 0.03 * abs(j), 0.05, HAIR, part=m.hair, rings=5) for j in (-2, -1, 0, 1, 2)]
     for s in (1, -1): plait(m, [hp(0.12 * s, 0.0, -0.02), CH + V((0.19 * s, -0.34, 0.26)), CH + V((0.18 * s, -0.4, 0.05)), CH + V((0.17 * s, -0.4, -0.12))], 0.034, CORD, (4, 9), 11, 0.12)
     vest(m, CLOTH, 0.6); N.girdle(m.bits, m.btree, CH.z - 0.24, 0.0, 0.1, 0.03, LEATHER, 'chest', far=0.55); buckle(m, 0.03, 0.12, 0.08)
     for s, x in SIDES:
@@ -108,7 +109,7 @@ def gordokk():
 
 @form
 def ukorz():
-    m = make('Ukorz', LEAN, sh=0.34, w=0.92, hump=0.8, bend={'spine': 8, 'chest': 22, 'head': -24}); tg, HP, SP, CH, HD = unpack(m); face(m, 1.16, tusk=0.12, ear=0.5, up=0.5); crest(m, 0.66, 15, 0.075); vest(m, CLOTH, 0.4); buckle(m, 0.04, 0.09); N.girdle(m.bits, m.btree, CH.z + 0.06, 0.0, 0.1, 0.022, BONE2, 'chest', far=0.4)
+    m = Hero(KK, OUT, 'Ukorz', 'knight', 'troll', dye=dict(skin=(rgb(92, 56, 62), rgb(228, 190, 184)))); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); face(m, 1.16, tusk=0.12, ear=0.5, up=0.5); crest(m, 0.66, 15, 0.075); vest(m, CLOTH, 0.4); buckle(m, 0.04, 0.09); N.girdle(m.bits, m.btree, CH.z + 0.06, 0.0, 0.1, 0.022, BONE2, 'chest', far=0.4)
     for s, x in SIDES:
         u = bh(f'upperarm.{x}'); pauldron(m, s, x, HIDE, METAL, 1.02); slab(m, [(u.x + a * s, u.z + c) for a, c in ((-0.2, 0.26), (0.06, 0.36), (0.12, 0.3), (-0.16, 0.16))][::s], u.y - 0.28, u.y + 0.28, METAL, 'chest', 0.9); [tg(u + V((0.0 + 0.16 * i, 0, 0.32 - 0.1 * i)) * 1.0 + V((s * (0.0 + 0.16 * i) - 0.16 * i, 0.15 * j, 0)), (0.4 * s + 0.5 * i * s, 0.2 * j, 1), 0.2, 0.055, METAL, 'chest', rings=4) for i in (0, 1) for j in (-1, 1)]
         m.cuff(f'lowerarm.{x}', 0.05, 1.0, 0.06, 0.03, CLOTH, th=0.03, sides=13); rings(m, f'lowerarm.{x}', (0.1, 0.95), 0.045, 0.03, 0.014, BONE2, 13); [tg(c + V((0, r + 0.03, 0)), (0.3 * s, 1, 0.3), 0.16, 0.07, CLOTH, f'lowerarm.{x}', rings=4) for c, d, r in (m.on(f'lowerarm.{x}', 0.1),)]; m.cuff(f'lowerleg.{x}', 0.55, 0.92, 0.012, 0.012, BONE2, th=0.015); rings(m, f'lowerleg.{x}', (0.55, 0.92), 0.015, 0.035, 0.014, CLOTH, 12); k = bh(f'lowerleg.{x}'); m.ball(k + V((0, -0.11, 0.02)), (0.08, 0.05, 0.12), CLOTH, f'lowerleg.{x}', g=0.6)
@@ -121,7 +122,7 @@ def ukorz():
 
 @form
 def thaurisson():
-    m = make('Thaurisson', {**DWARF, 'lk': 0.55, 'w': 1.08}); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.34, at=(0, -0.09, 0.16), brow=1.1, jaw=1.1, eye=(0.028, 0.014, 0.014)); hp = m.hp; brows(m, HAIR, 0.1); greatbeard(m, 0.92, 0.32, 9)
+    m = Hero(KK, OUT, 'Thaurisson', 'knight', 'dwarf', dye=dict(skin=(rgb(52, 46, 40), rgb(180, 166, 150)), hair=BLACK, eyes=(rgb(200, 60, 10), rgb(255, 170, 40)))); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.34, at=(0, -0.09, 0.16), brow=1.1, jaw=1.1, eye=(0.028, 0.014, 0.014)); hp = m.hp; brows(m, HAIR, 0.1); greatbeard(m, 0.92, 0.32, 9)
     ax = V((0, 0.03, 1)).normalized(); lathe(m, hp(0, 0.015, 0.06), ax, [(0, 0.2), (0.07, 0.212), (0.13, 0.2), (0.19, 0.12), (0.21, 0)], TRIM, 'head', 18); ring(m.bits, hp(0, 0.015, 0.07), ax, 0.2, 0.05, 0.026, METAL, 'head', sides=20); m.ball(hp(0, -0.155, 0.13), (0.055, 0.04, 0.05), GEM, 'head', g=1); [m.tg(hp(0.14 * s, 0.04, 0.1), (0.8 * s, 0.3, 0.7), 0.16, 0.06, TRIM, rings=4) for s in (1, -1)]
     for s in (1, -1): plait(m, [hp(0.15 * s, -0.05, -0.08), CH + V((0.25 * s, -0.37, 0.22)), CH + V((0.27 * s, -0.42, 0.0)), SP + V((0.25 * s, -0.42, 0.04))], 0.05, METAL, (3, 9))
     B = [CH + V((0, -0.5, -0.12)), SP + V((0, -0.52, 0.05)), HP + V((0, -0.5, 0.1)), HP + V((0, -0.52, -0.12))]; [m.ball(curve_(B, i / 9), (0.085, 0.075, 0.075), HAIR, 'spine', g=0.6, seg=10, rings=6) for i in range(10)]; [ring(m.bits, curve_(B, i / 9), V((0, 0, 1)), 0.088, 0.05, 0.02, METAL, 'spine', sides=12) for i in (6, 7, 8)]; [tg(B[-1] + V((0.03 * j, 0, 0)), (0.2 * j, -0.1, -1), 0.16, 0.07, HAIR, 'spine', part=m.hair, rings=4) for j in (-1, 0, 1)]
@@ -139,7 +140,7 @@ def thaurisson():
 
 @form
 def tortheldrim():
-    m = make('Tortheldrim', MAN, leg=3.45, sh=0.33, w=0.92, ak=0.8, lk=0.74, waist=0.72, fk=0.95); tg, HP, SP, CH, HD = unpack(m); visage(m, 1.1, brow=0.8, jaw=1.05, eye=(0.026, 0.011, 0.012)); hp = m.hp; longhair(m, 0.42, 12); [tg(hp(0.13 * s, 0.0, 0.01), (0.9 * s, 0.4, 0.75), 0.4, 0.07, HEAD, flat=0.35, rings=8, profile=lambda t: 0.8 + 0.6 * t - 1.3 * t ** 2.2) for s in (1, -1)]; [tg(hp(0.13 * s, -0.09, 0.02), (0.05 * s, -0.25, -1), 0.5, 0.07, HAIR, part=m.hair, flat=0.5, rings=7) for s in (1, -1)]; ring(m.bits, hp(0, 0.0, 0.085), V((0, -0.05, 1)), 0.148, 0.025, 0.014, TRIM, 'head', sides=16)
+    m = Hero(KK, OUT, 'Tortheldrim', 'knight', 'nightelf', dye=dict(hair=WHITE), keep=(HAIR,)); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); visage(m, 1.1, brow=0.8, jaw=1.05, eye=(0.026, 0.011, 0.012)); hp = m.hp; longhair(m, 0.42, 12); [tg(hp(0.13 * s, 0.0, 0.01), (0.9 * s, 0.4, 0.75), 0.4, 0.07, HEAD, flat=0.35, rings=8, profile=lambda t: 0.8 + 0.6 * t - 1.3 * t ** 2.2) for s in (1, -1)]; [tg(hp(0.13 * s, -0.09, 0.02), (0.05 * s, -0.25, -1), 0.5, 0.07, HAIR, part=m.hair, flat=0.5, rings=7) for s in (1, -1)]; ring(m.bits, hp(0, 0.0, 0.085), V((0, -0.05, 1)), 0.148, 0.025, 0.014, TRIM, 'head', sides=16)
     collar(m, TRIM, 0.13, 0.06, 0.0); f = m.front(0, CH.z + 0.12) or CH; m.ball(f + V((0, -0.02, 0)), (0.06, 0.03, 0.08), TRIM, 'chest', g=0.9); [N.girdle(m.bits, m.btree, z, 0.0, 0.045, 0.02, CLOTH2, 'chest' if z > SP.z + 0.14 else 'spine', far=0.42) for z in (CH.z - 0.08, CH.z - 0.19, CH.z - 0.3)]; m.belt(0.03, 0.11, LEATHER, th=0.04); m.ball((m.front(0, HP.z + 0.08) or HP) + V((0, -0.05, 0)), (0.06, 0.02, 0.05), METAL, 'hips', g=1)
     for s, x in SIDES:
         u = bh(f'upperarm.{x}'); m.shell(s, x, (0.04, 0, 0.06), (0.21, 0.25, 0.12), FIN, 0.4, 0.6, bone='chest'); rim(m, u + V((0.07 * s, 0, 0.07)), s, 0.6, 0.235, CLOTH2, h=0.05); tg(u + V((-0.1 * s, -0.12, 0.12)), (0.15 * s, 0.15, 1), 0.42, 0.14, CLOTH2, 'chest', flat=0.4, rings=6); [tg(u + V((0.2 * s, 0.13 * j, 0.03 - 0.05 * i)), (1 * s, 0.25 * j, -0.15 - 0.4 * i), 0.24, 0.09, CLOTH2, 'chest', flat=0.4, rings=6) for i in (0, 1) for j in (-1, 0, 1)]
@@ -181,7 +182,7 @@ from oldbeasts import gnoll_
 
 @form
 def hexx():
-    m = make('Hexx', {**LADY, 'leg': 3.3, 'arm': 1.5, 'toes': 2, 'fk': 1.2, 'hk': 1.05, 'lk': 0.42}); tg, HP, SP, CH, HD = unpack(m); face(m, 1.06, (0, -0.06, 0.18), female=True, tusk=0.09, ear=0.3, up=0.3); hp = m.hp; hoodcap(m, HIDE); lathe(m, HD + V((0, 0.0, -0.12)), V((0, -0.1, 1)), [(0, 0.2), (0.06, 0.15), (0.14, 0.12), (0.14, 0.1)], HIDE, 'chest', 16)
+    m = Hero(KK, OUT, 'Hexx', 'mage', 'troll', dye=dict(skin=(rgb(22, 82, 26), rgb(150, 222, 136)), hair=BLACK)); m.w_ = 1.0; tg, HP, SP, CH, HD = unpack(m); face(m, 1.06, (0, -0.06, 0.18), female=True, tusk=0.09, ear=0.3, up=0.3); hp = m.hp; hoodcap(m, HIDE); lathe(m, HD + V((0, 0.0, -0.12)), V((0, -0.1, 1)), [(0, 0.2), (0.06, 0.15), (0.14, 0.12), (0.14, 0.1)], HIDE, 'chest', 16)
     vest(m, CLOTH); N.girdle(m.bits, m.btree, CH.z - 0.24, 0.0, 0.22, 0.02, CLOTH, 'chest', far=0.4); cord(m, [HD + V((0.06, -0.15, -0.12)), (m.front(0, CH.z + 0.1) or CH) + V((0, -0.03, 0)), HD + V((-0.06, -0.15, -0.12))], 0.02, TEAL, 'chest', n=9, sides=5); m.ball((m.front(0, CH.z + 0.08) or CH) + V((0, -0.035, 0)), (0.035, 0.02, 0.045), TEAL, 'chest', g=1)
     for s, x in SIDES: m.cuff(f'lowerarm.{x}', 0.35, 1.0, 0.03, 0.04, CLOTH, th=0.025); rings(m, f'lowerarm.{x}', (0.38, 0.68, 0.95), 0.035, 0.04, 0.018, LEATHER, 12); wraps(m, f'upperarm.{x}', 0.3, 0.42, 2, LEATHER); h = bh(f'hand.{x}'); m.cuff(f'hand.{x}', -0.2, 0.6, 0.012, 0.012, HIDE, th=0.015)
     gown_(m, 0.2, 0.4, w=0.04, folds=9, r0=0.24); [m.belt(dz, 0.05, LEATHER, off=0.01, th=0.035) for dz in (0.12, 0.2)]; [[tg(p + q * 0.05 + V((0, 0, -0.1 * row)), q * 0.18 + V((0, 0, -1)), 0.26 - 0.03 * row, 0.13, TEAL if row else CLOTH, 'hips', flat=0.3, rings=5, sides=6, profile=lambda t: 1 - 0.95 * abs(t * 1.7 - 0.6) if t > 0.35 else 0.9) for a in np.linspace(0, 6.28, 11)[:-1] for p, q in (m.at(a + 0.3 * row, HP.z + 0.13),) if p is not None] for row in (0, 1)]; shoes2(m)

@@ -27,6 +27,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from outhalls import *
 from outhalls import curve_, blade_
+from herokit import Hero
 FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 PLATE = 17       # (outhalls' own is fur's id: these wear both)
@@ -151,7 +152,7 @@ def ironvrykul():
 
 @form
 def sjonnir():
-    m = warrior('Sjonnir', leg=3.3, w=1.2, ak=1.22, hk=1.2, sh=0.4, bend={'spine': 2, 'chest': 6, 'head': -8}, toes=0, waist=0.84)
+    m = Hero(KK, OUT, 'Sjonnir', 'knight', 'dwarf', dye=dict(skin=(rgb(38, 46, 40), rgb(150, 162, 144)), hair=(rgb(24, 16, 12), rgb(104, 78, 58)), eyes=(rgb(90, 230, 255), rgb(170, 250, 255))), bald=True)
     ironbody(m, True)
 
 
