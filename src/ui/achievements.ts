@@ -6,8 +6,8 @@
 // counts towards it. The lists of zones, dungeons, raids, bosses, rare elites and foes are made from the game's own data: a
 // new zone has its achievements by being there.
 import { isRival, RIVAL_TYPES } from '../engine/rivals';
-import { GUARDIANS, GUARDIAN_IDS, guardianIn } from '../engine/guardians';
-import { RIVAL, BAG, BOSSES, ENEMY_NAMES, VARIANTS, type EnemyType } from '../engine/tuning';
+import { GUARDIANS, GUARDIAN_IDS, guardianIn, type GuardianId } from '../engine/guardians';
+import { RIVAL, BAG, BOSSES, ENEMY_NAMES, VARIANTS, ZONE_LEVEL, type EnemyType } from '../engine/tuning';
 import { ZONES, type ZoneKind } from '../engine/world';
 import { ROAD, stepOf } from '../engine/rifts';
 import { MAPS, WORLD_AT, hasQuests, isRift, mapOf } from '../engine/maps';
@@ -126,11 +126,17 @@ const FAR_NAMES: Record<string, string> = { outland: 'Outland', northrend: 'Nort
 const farOf = (z: ZoneKind): string | undefined => (FAR as Partial<Record<ZoneKind, FarZone>>)[z]?.continent;
 /** (WORLD_AT has the first two continents side by side.) */
 const continentOf = (z: ZoneKind) => farOf(z) ?? (WORLD_AT[z][0] < 6 ? 'kalimdor' : 'eastern');
+/** Every zone in the order you come to them (Steve 2026-12-24: "level order, so ragefire chasm should be near the top"): the old
+ *  world's zones and dungeons by level and then its raids, then each continent's zones, and its dungeons and raids as the road has them. */
+const stageOf = (z: ZoneKind) => { const far = Object.keys(FAR_NAMES).indexOf(farOf(z) ?? ''); return far < 0 ? (MAPS[z as keyof typeof MAPS].raid ? 1 : 0) : 2 + far * 2 + (isRift(z) ? 1 : 0); };
+const roadAt = (z: ZoneKind) => { const i = ROAD.findIndex(st => st.zone === z); return i < 0 ? ROAD.length : i; };
+const byLevel = (z: ZoneKind) => (stageOf(z) ? 0 : ZONE_LEVEL[z as keyof typeof ZONE_LEVEL]);
+export const IN_ORDER = [...ZONES].sort((a, b) => stageOf(a) - stageOf(b) || byLevel(a) - byLevel(b) || +isRift(a) - +isRift(b) || (isRift(a) ? roadAt(a) - roadAt(b) : 0));
 export const REGIONS: Region[] = ([
-  ...Object.entries({ eastern: 'the Eastern Kingdom', kalimdor: 'Kalimdar', ...FAR_NAMES }).map(([id, name]) => ({ id, of: name, each: `zone of ${name}`, zones: ZONES.filter(z => !MAPS[z].dungeon && !MAPS[z].raid && continentOf(z) === id) })),
-  { id: 'dungeons', of: 'the Dungeons', each: 'dungeon of the Eastern Kingdom and Kalimdar', zones: ZONES.filter(z => MAPS[z].dungeon && !MAPS[z].raid && !farOf(z)) },
-  ...Object.entries(FAR_NAMES).map(([id, name]) => ({ id: `dungeons-${id}`, of: `${name}\u2019s Dungeons`, each: `dungeon of ${name}`, zones: ZONES.filter(z => MAPS[z].dungeon && !MAPS[z].raid && farOf(z) === id) })),
-  { id: 'raids', of: 'the Raids', each: 'raid', zones: ZONES.filter(z => MAPS[z].raid) },
+  ...Object.entries({ eastern: 'the Eastern Kingdom', kalimdor: 'Kalimdar', ...FAR_NAMES }).map(([id, name]) => ({ id, of: name, each: `zone of ${name}`, zones: IN_ORDER.filter(z => !MAPS[z].dungeon && !MAPS[z].raid && continentOf(z) === id) })),
+  { id: 'dungeons', of: 'the Dungeons', each: 'dungeon of the Eastern Kingdom and Kalimdar', zones: IN_ORDER.filter(z => MAPS[z].dungeon && !MAPS[z].raid && !farOf(z)) },
+  ...Object.entries(FAR_NAMES).map(([id, name]) => ({ id: `dungeons-${id}`, of: `${name}\u2019s Dungeons`, each: `dungeon of ${name}`, zones: IN_ORDER.filter(z => MAPS[z].dungeon && !MAPS[z].raid && farOf(z) === id) })),
+  { id: 'raids', of: 'the Raids', each: 'raid', zones: IN_ORDER.filter(z => MAPS[z].raid) },
 ] as Region[]).filter(r => r.zones.length);
 
 const GOLD = 10000; // (in copper)
@@ -170,15 +176,15 @@ function build(): Achievement[] {
   const explored = (p: Progress, z: ZoneKind) => !!p.stats.explored?.[z];
   counts('exploration', 'discover', [[10, 'Wanderer'], [50, 'Pathfinder'], [200, 'Cartographer'], [500, 'Off the Map', 25]], n => `Discover ${n} places`, p => p.stats.discovered ?? 0);
   for (const r of REGIONS) every('exploration', `explore-in-${r.id}`, `Explorer of ${r.of}`, `Explore every ${r.each}`, r.zones, label, explored, 25);
-  every('exploration', 'explore-all', 'Seasoned Explorer', 'Explore every zone', ZONES, label, explored, 50);
-  for (const z of ZONES) add('exploration', `explore-${z}`, `Explore ${label(z)}`, `Discover every place in ${label(z)}`, 1, p => explored(p, z) ? 1 : 0);
+  every('exploration', 'explore-all', 'Seasoned Explorer', 'Explore every zone', IN_ORDER, label, explored, 50);
+  for (const z of IN_ORDER) add('exploration', `explore-${z}`, `Explore ${label(z)}`, `Discover every place in ${label(z)}`, 1, p => explored(p, z) ? 1 : 0);
 
   // Quests: how many, the board cleared, and one in every zone.
   const helped = (p: Progress, z: ZoneKind) => !!p.stats.questZones[z];
   counts('quests', 'quests', [[1, 'Odd Jobs'], [10, '10 Quests'], [25, '25 Quests'], [50, '50 Quests'], [100, '100 Quests'], [250, '250 Quests'], [500, '500 Quests', 25], [1000, '1,000 Quests', 25], [2500, '2,500 Quests', 50]], n => n === 1 ? 'Hand in a quest' : `Hand in ${num(n)} quests`, p => p.stats.quests);
   counts('quests', 'boards', [[10, 'Clean Slate'], [100, 'Board of Honour', 25]], n => `Hand in all three of the board\u2019s quests together ${n} times`, p => p.stats.boards ?? 0);
   // (Only where quests are given: never the dungeons, Steve 2026-12-24.)
-  const questing = ZONES.filter(hasQuests);
+  const questing = IN_ORDER.filter(hasQuests);
   for (const r of REGIONS) if (r.zones.some(hasQuests)) every('quests', `quests-in-${r.id}`, `Hero of ${r.of}`, `Hand in a quest for every ${r.each}`, r.zones.filter(hasQuests), label, helped, 25);
   every('quests', 'quests-zones', 'Known Everywhere', 'Hand in a quest for every zone', questing, label, helped, 50);
   // (Steve, 2026-12-15: so many quests in each zone, in place of flying to each.)
@@ -191,31 +197,34 @@ function build(): Achievement[] {
   // (A raid has several, each in his own room: MAPS[z].bosses.)
   const bossesOf = (z: ZoneKind): EnemyType[] => mapOf(z)?.bosses?.map(b => b[0]) ?? [guardianIn(z)!].filter(Boolean);
   for (const r of REGIONS) { const raids = r.id === 'raids'; every('bosses', `bosses-in-${r.id}`, `Conqueror of ${r.of}`, `Defeat ${raids ? 'every' : 'the'} boss of every ${r.each}`, r.zones.flatMap(bossesOf), plain, slain, raids ? 100 : 25); }
-  for (const z of ZONES) if (bossesOf(z).length > 1) every('bosses', `cleared-${z}`, `${label(z)} Cleared`, `Defeat every boss of ${label(z)}`, bossesOf(z), plain, slain, 25);
-  every('bosses', 'bosses-all', 'Bane of Bosses', 'Defeat every boss', GUARDIAN_IDS, plain, slain, 50);
-  for (const b of GUARDIAN_IDS) add('bosses', `boss-${b}`, `${plain(b)} Defeated`, `Defeat ${ENEMY_NAMES[b]} in ${label(GUARDIANS[b].zone as ZoneKind)}`, 1, p => slain(p, b) ? 1 : 0, mapOf(GUARDIANS[b].zone as ZoneKind)?.raid && !GUARDIANS[b].room ? 25 : 10);
+  const bosses = IN_ORDER.flatMap(bossesOf);
+  every('bosses', 'bosses-all', 'Bane of Bosses', 'Defeat every boss', bosses, plain, slain, 50);
+  for (const z of IN_ORDER) {
+    for (const b of bossesOf(z) as GuardianId[]) add('bosses', `boss-${b}`, `${plain(b)} Defeated`, `Defeat ${ENEMY_NAMES[b]} in ${label(GUARDIANS[b].zone as ZoneKind)}`, 1, p => slain(p, b) ? 1 : 0, mapOf(GUARDIANS[b].zone as ZoneKind)?.raid && !GUARDIANS[b].room ? 25 : 10);
+    if (bossesOf(z).length > 1) every('bosses', `cleared-${z}`, `${label(z)} Cleared`, `Defeat every boss of ${label(z)}`, bossesOf(z), plain, slain, 25);
+  }
 
   // Rare elites (every character's together): how many, a zone's, a continent's, every one.
   const beaten = (p: Progress, name: string) => !!(p.account ?? p.stats).rares?.[name];
-  const raresOf = (z: ZoneKind) => (ZONE_RARES[z] ?? []).map(r => r.name), named = ZONES.flatMap(raresOf);
+  const raresOf = (z: ZoneKind) => (ZONE_RARES[z] ?? []).map(r => r.name), named = IN_ORDER.flatMap(raresOf);
   counts('rares', 'rares', [[1, 'Rare Sight'], [10, 'Silver Lining'], [50, 'Trophy Hunter'], [100, 'Most Wanted', 25], [250, 'Rarely Seen Again', 25]], n => n === 1 ? 'Defeat a rare elite' : `Defeat ${n} different rare elites`, p => Object.keys((p.account ?? p.stats).rares ?? {}).length, true);
   for (const r of REGIONS) { const names = r.zones.flatMap(raresOf); if (names.length > 1) every('rares', `rares-in-${r.id}`, `Hunter of ${r.of}`, `Defeat the rare elites of every ${r.each}`, names, n => n, beaten, 50, true); }
   every('rares', 'rares-all', 'The Rarest of Them All', 'Defeat every rare elite', named, n => n, beaten, 100, true);
-  for (const z of ZONES) { const names = raresOf(z); if (names.length > 1) every('rares', `rares-${z}`, `Rares of ${label(z)}`, `Defeat every rare elite of ${label(z)}`, names, n => n, beaten, undefined, true); }
+  for (const z of IN_ORDER) { const names = raresOf(z); if (names.length > 1) every('rares', `rares-${z}`, `Rares of ${label(z)}`, `Defeat every rare elite of ${label(z)}`, names, n => n, beaten, undefined, true); }
 
   // Dungeons and raids: how far along the road, how many, then every place of each region without falling. (Completing each is
   // defeating its boss, counted there.)
+  counts('rifts', 'dungeons', [[1, 'Gather Your Party'], [10, 'Dungeon Delver'], [50, 'Dungeon Crawler'], [200, 'Set in Stone', 25], [500, 'Part of the Furniture', 50]], n => n === 1 ? 'Complete a dungeon' : `Complete ${n} dungeons and raids`, p => p.stats.dungeons ?? 0);
   const passed = (p: Progress) => ROAD.filter(st => st.id in (p.stats.riftZones ?? {})).length;
   for (const n of [10, 20, 30, 40, 50, 60, 70, 80]) if (n < ROAD.length) add('rifts', `road${n}`, `${n} Down the Road`, `Complete ${n} different dungeons and raids at the Meeting Stone`, n, passed, n < 30 ? 10 : n < 60 ? 25 : 50);
   every('rifts', 'road-all', 'The End of the Road', 'Complete every dungeon and raid at the Meeting Stone, Tier 0.5 and all', ROAD.map(st => st.id), id => label(stepOf(id)!.zone) + (id.endsWith('+') ? ` (Tier ${TIER_NAMES[stepOf(id)!.set!]})` : ''), (p, id) => id in (p.stats.riftZones ?? {}), 100);
-  counts('rifts', 'dungeons', [[1, 'Gather Your Party'], [10, 'Dungeon Delver'], [50, 'Dungeon Crawler'], [200, 'Set in Stone', 25], [500, 'Part of the Furniture', 50]], n => n === 1 ? 'Complete a dungeon' : `Complete ${n} dungeons and raids`, p => p.stats.dungeons ?? 0);
   const unscathed = (p: Progress, z: ZoneKind) => z in (p.stats.cleanZones ?? {});
   for (const r of REGIONS) if (r.zones.some(isRift)) every('rifts', `cleanrifts-in-${r.id}`, `Unscathed in ${r.of}`, `Complete every ${r.each} without falling`, r.zones.filter(isRift), label, unscathed, 50);
-  every('rifts', 'cleanrifts-all', 'Dungeon Master', 'Complete every dungeon and raid without falling', ZONES.filter(isRift), label, unscathed, 100);
+  every('rifts', 'cleanrifts-all', 'Dungeon Master', 'Complete every dungeon and raid without falling', IN_ORDER.filter(isRift), label, unscathed, 100);
 
   // Slayer: enemies defeated, each family, and one of every kind.
   counts('slayer', 'kills', [[100, '100 Kills'], [1000, '1,000 Kills'], [5000, '5,000 Kills'], [10000, '10,000 Kills'], [50000, '50,000 Kills', 25], [100000, '100,000 Kills', 50]], n => `Defeat ${num(n)} enemies`, p => p.stats.enemiesDefeated);
-  const families = FAMILIES.filter(f => f.types.some(t => FOES_MET.includes(t)));
+  const families = FAMILIES.filter(f => f.types.some(t => FOES_MET.includes(t))).sort((a, b) => +!!THOUSANDS[b.id] - +!!THOUSANDS[a.id]); // (the big ones first)
   every('slayer', 'families-all', 'Enemy of Everyone', 'Defeat 100 of every family of foe', families, f => f.plural[0].toUpperCase() + f.plural.slice(1), (p, f) => kills(p, f.types) >= 100, 50);
   every('slayer', 'bestiary', 'Bestiary', 'Defeat one of every kind of foe', FOES_MET, t => ENEMY_NAMES[t], (p, t) => !!p.stats.kills[t], 50);
   for (const f of families) {

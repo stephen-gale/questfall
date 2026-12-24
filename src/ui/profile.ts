@@ -76,6 +76,7 @@ export interface Profile {
   townSeed?: number; // their town's seed (kept from run to run till "Go to new town"; none yet: one's made at the first run)
   city?: string; // their city's name (learnt on setting out from it): where the character select says they are with no run to go back to
   gold?: number; // money, in copper (MONEY): from selling at merchants and from quests
+  leaveTrash?: boolean; // Auto loot trash turned off (the inventory's tick): greys are left behind
   bags?: number; // how many of BAG.bags have been bought (each adds its slots)
   xpScale?: number; // the XP_SCALE its XP was saved at (none: 1, before XP was shown ten times bigger, 2026-12-20)
   dots4?: boolean; // saved in the hour the opening moves came sooner (2026-12-23): put right on loading
@@ -158,7 +159,7 @@ export function parseProfile(json: string | null): Profile {
     const off: Item[] = [];
     for (const [k, it] of Object.entries(out)) if (it && !handsOf(p.cls, it.kind, 99).includes(k as GearSlot)) { delete out[k as GearSlot]; off.push(it); }
     p.worn = out;
-    p.bag = [...p.bag.map(v => upgradeItem(v as unknown as Record<string, unknown>)).filter((x): x is Item => !!x), ...off];
+    p.bag = [...p.bag.map(v => upgradeItem(v as unknown as Record<string, unknown>)).filter((x): x is Item => !!x), ...off].reduce<Item[]>((bag, it) => { if (!stackUp(bag, it)) bag.push(it); return bag; }, []); // (greys from before stacks: stacked)
     if (p.looks?.some(k => !/:t\d+$/.test(k))) { p.looks = p.looks.filter(k => /:t\d+$/.test(k)); delete p.mog; } // (from when any armour's look could be worn: a class of gear's, not a set's)
     for (const it of [...Object.values(p.worn), ...p.bag]) if (it) learnLook(p, it);
     return p;
@@ -179,6 +180,16 @@ export const worn = (p: Profile) => GEAR_SLOTS.map(s => p.worn[s]).filter((x): x
 /** What the character takes into a run. */
 export const buildOf = (p: Profile): Build => ({ bounty: true, cls: p.cls, level: p.level, xp: p.xp, difficulty: p.difficulty, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level, p.skills ?? []), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: mounted(p), mount: p.mount, pets: [...(p.pets ?? [])], mounts: [...(p.mounts ?? [])], skills: [...(p.skills ?? [])], looks: [...(p.looks ?? [])], have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight') }); // (newGame keeps it to the abilities you can use)
 
+/** A grey put on a stack of the same with room for it (BAG.stack); false if there's none. */
+function stackUp(bag: Item[], it: Item): boolean {
+  const n = it.count ?? 1, on = it.kind === 'junk' ? bag.find(i => i.kind === 'junk' && i.name === it.name && (i.count ?? 1) + n <= BAG.stack) : undefined;
+  if (!on) return false;
+  on.count = (on.count ?? 1) + n; on.value = sellPrice(on) + sellPrice(it);
+  return true;
+}
+/** The greys another of which needs no room in the bag (Input.stacks). */
+export const openStacks = (p: Profile) => p.bag.filter(i => i.kind === 'junk' && (i.count ?? 1) < BAG.stack).map(i => i.name);
+
 /** An item picked up (straight away, mid-run): armour, a shield, a two-handed or a ranged weapon goes on if its slot is
  *  empty and the class can use it; a one-handed weapon never does (main hand or off hand is yours to choose), so it,
  *  and anything else, goes into the bag; with the bag full it's lost. */
@@ -188,6 +199,7 @@ export function addItem(p: Profile, it: Item): 'worn' | 'bag' | 'lost' {
   let where: 'worn' | 'bag' | 'lost' = 'lost';
   const empty = item.kind === 'one' || !usable(p.cls, item, p.level, p.skills ?? []) ? undefined : slotsFor(item.kind).find(sl => !p.worn[sl]);
   if (empty) { p.worn[empty] = item; where = 'worn'; p.fresh = [...(p.fresh ?? []), item.id]; }
+  else if (stackUp(p.bag, item)) where = 'bag';
   else if (p.bag.length < bagSize(p)) { p.bag.push(item); where = 'bag'; if (compare(p, item) === 'up') p.upgrade = true; }
   saveProfile(p);
   return where;

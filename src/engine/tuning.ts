@@ -1676,9 +1676,11 @@ export const demonLevel = (f: PetFamily) => PET_FAMILIES[f].level ?? 1;
  *  silver, 100 silver a gold, as WoW. Earned by selling at a merchant and from quests; spent on training, riding and
  *  bags. Nothing costs anything by the hour (no repairs, no upkeep): it's only ever spent when you choose. */
 export const MONEY = {
-  /** A kill's chance of a piece of grey junk in its body (a boss's or rare elite's: always, and worth `boss` times as much). */
-  junkChance: 0.4, junkBoss: 4,
-  /** What a piece of junk sells for at a mob's level (± `spread`). */
+  /** A kill's chance of a piece of grey junk, out in the zones and in a dungeon or raid (a boss's or rare elite's: always,
+   *  and worth `junkBoss` times as much). Four in ten everywhere until Steve's bag filled too fast (2026-12-24): each piece
+   *  is worth `junkPer` ÷ its chance times as much, so a kill still pays the same. */
+  junkChance: 0.15, junkDungeon: 0.1, junkPer: 0.4, junkBoss: 4,
+  /** What a kill's junk is worth at a mob's level (± `spread`), before `junkPer`. */
   junk: (level: number) => Math.round(2 + pace(level) * 3), spread: 0.3,
   /** Loose copper (Steve 2026-12-18, from a WoW clip: "You loot 4 Copper" off every Defias Thug): `coinChance` of the
    *  folk who carry money (COIN_FOLK) have some on them, `coin` at their level (± `coinSpread`); a boss or rare elite
@@ -1713,6 +1715,8 @@ export const BAG = {
   /** The bag you start with (its slots are `base`); each bought is bigger, as Steve wants them to grow: a small sack, a
    *  little bag, a satchel, a backpack (2026-12-18). */
   start: 'Small Sack',
+  /** How many of the same grey go in one slot (Steve 2026-12-24). */
+  stack: 64,
   /** Free slots at or under which the bag button's count turns orange (red when none: Steve 2026-12-18). */
   low: 3,
   bags: [
