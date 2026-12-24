@@ -16,9 +16,9 @@ the log with the change:
 | `walk` | follows the arrow on foot to every camp, landmark, chest and pass | `walk.mjs`; `Z=` zones |
 | `play` | every class in a zone with quests: board, flight, a quest, the guardian, home, hand-in | `play.mjs`; `Z=`, `CL=` classes, `LV=`, `SEED=`, `HOW=green\|blue\|set0` to `set12` (the class sets, by place in `EPIC.budget`) |
 | `classPlay` | a changed class in a spread of eight zones | the same, `CL=` that class |
-| `rift` | whole Nether Rifts, the first place at each number | `rift.mjs`; `CL=`, `TIERS=1,5,10`, `N=` |
-| `dungeon` | a whole dungeon or raid: its bar, its guardian, home | `rift.mjs`; `Z=` places, or `stone` (the Meeting Stone's, at their own levels; `LV=60` harder), `raids`, `far` (Outland's and Northrend's dungeons) or `all`, each by one class, in turn, at the first rift number that holds it; `N=1` |
-| (not logged) | one rift guardian, one life, the same guardians for every class: wins, time, damage dealt and taken by kind; for balance | `guardian.mjs`; `CL=`, `TIERS=`, `N=`, `STYLE=` |
+| `rift` | a changed class, or its sets, in a spread of dungeons and raids | `rift.mjs`; `CL=` that class, `Z=` a few steps |
+| `dungeon` | a whole dungeon or raid: its bar, its boss, home | `rift.mjs`; `Z=` steps of the road by id (`ROAD` in `rifts.ts`: `crypt`, `crypt+`), or `stone` (levelling and Tier 0), `half` (Tier 0.5), `raids`, `far` (Outland's and Northrend's dungeons) or `all`, each by one class, in turn, in the set the places before leave (`LESS=1`: the one before that); `N=1` |
+| (not logged) | one boss, one life, the same for every class: wins, time, damage dealt and taken by kind; for balance | `guardian.mjs`; `CL=`, `Z=` steps, `N=`, `STYLE=` |
 | `screen` | a zone in a browser: every kind of mob, landmark and the guardian; errors and missing files | `node screen.cjs`; `Z=` |
 | `buttons` | a class's buttons pressed in a browser | `node screen.cjs`; `CLS=` |
 

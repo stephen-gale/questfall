@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { zone, zoneSeed, ZONES, type ZoneKind } from '../../src/engine/world';
 import { hasQuests, isRift } from '../../src/engine/maps';
+import { ROAD } from '../../src/engine/rifts';
 import { GUARDIANS } from '../../src/engine/guardians';
 import { ABILITIES, CLASS_ABILITIES, ENEMIES, MAX_LEVEL, PASSIVES, RESOURCES, RIFT, ZONE_LEVEL } from '../../src/engine/tuning';
 import { IDENTITY } from '../../src/engine/skills';
@@ -34,7 +35,7 @@ const kit = (c: string) => { const ids = [...CLASS_ABILITIES[c as ClassId], ...P
 export const CHECKS: Record<string, { by: 'zone' | 'class'; only?: (k: string) => boolean; print: (k: string) => string }> = {
   walk: { by: 'zone', print: layout },
   play: { by: 'zone', only: k => hasQuests(k as ZoneKind), print: fights },
-  dungeon: { by: 'zone', only: k => isRift(k as ZoneKind), print: k => hash(fights(k), RIFT) },
+  dungeon: { by: 'zone', only: k => isRift(k as ZoneKind), print: k => hash(fights(k), RIFT, ROAD.filter(st => st.zone === k)) },
   screen: { by: 'zone', print: looks },
   classPlay: { by: 'class', print: kit },
   rift: { by: 'class', print: c => hash(kit(c), SETS.map(s => s[c as ClassId]), RIFT, EPIC.budget) },

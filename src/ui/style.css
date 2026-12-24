@@ -81,22 +81,17 @@ button { font-family: var(--body); }
 .riftbar span em { overflow: hidden; text-overflow: ellipsis; font-style: normal; } /* (a long name cut short, how full never) */
 .riftbar.full i { animation: riftfull 1.4s ease-in-out infinite; }
 @keyframes riftfull { 50% { filter: brightness(1.5); } }
-#fade.nether { background: radial-gradient(circle at 50% 45%, #b070ff, #5a18b0 45%, #16042c); }
+#fade.nether { background: radial-gradient(circle at 50% 45%, #8fd0ff, #1c5cb8 45%, #041230); }
 .card.rift .deep { display: grid; gap: 2px; text-align: center; } .card.rift .deep b { font: 400 22px var(--title); }
-.card.rift p { text-align: center; margin: 6px 0; } .card.rift button.in, .card.rift button.new { display: block; margin: 12px auto 0; min-height: 44px; }
-.card.rift h3 { margin: 10px 0 4px; text-align: center; font: 400 15px var(--title); } .card.rift h3.or { margin-top: 18px; }
-.card.rift .tens { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; margin-top: 10px; text-align: center; } .card.rift .tens b { font: 600 17px var(--title); color: #3a1068; }
-.card.rift .tens button { min-width: 0; min-height: 44px; margin: 0; padding: 0; font: 400 40px/1 var(--title); color: #6a2ab8; background: none; border: 0; box-shadow: none; } .card.rift .tens button:disabled { opacity: 0.25; }
-.card.rift .tiers button[hidden] { display: none; }
-.card.rift .tiers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
-.card.rift .tiers button { min-width: 0; min-height: 44px; margin: 0; padding: 0; font: 400 17px var(--title); color: #e2c8ff; background: linear-gradient(#3a2258, #1e1034); border: 1px solid #7a5ab0; border-radius: 4px; box-shadow: none; }
-.card.rift .tiers button.on { color: #fff; background: linear-gradient(#a050ff, #5a18b0); border-color: #ffd98a; box-shadow: 0 0 10px #a040ff; }
-.card.rift .about { min-height: 128px; padding-top: 10px; } .card.rift .foes { min-height: 1.2em; margin: 12px 0 8px; } .card.rift button.new { white-space: nowrap; width: max-content; min-width: 140px; padding-inline: 14px; }
+.card.rift p { text-align: center; margin: 6px 0; } .card.rift button.in { display: block; margin: 12px auto 0; min-height: 44px; }
+.card.rift h3 { margin: 10px 0 4px; text-align: center; font: 400 15px var(--title); }
+.card.rift .tens { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; margin-top: 10px; text-align: center; } .card.rift .tens b { font: 600 17px var(--title); color: #14386e; }
+.card.rift .tens button { min-width: 0; min-height: 44px; margin: 0; padding: 0; font: 400 40px/1 var(--title); color: #1f63b0; background: none; border: 0; box-shadow: none; } .card.rift .tens button:disabled { opacity: 0.25; }
 #questcard .card.stone { display: flex; flex-direction: column; overflow: hidden; } .card.stone .list { min-height: 0; overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
-#questcard .card.stone .setline, #questcard .card.stone h3.or { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 2px 6px; text-align: left; font: 400 16px var(--title); } #questcard .card.stone h3.or { justify-content: center; }
+#questcard .card.stone .setline[hidden] { display: none; }
+#questcard .card.stone .setline:not([hidden]) { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 2px 6px; text-align: left; font: 400 16px var(--title); }
 #questcard .zone .tick { flex: none; margin-left: auto; font: 700 20px/1 var(--body); color: #2f8a1c; } .card.rift .zone b { overflow: hidden; text-overflow: ellipsis; }
-.card.rift .zones { display: grid; gap: 6px; } #questcard .card.rift p.foes { margin: 14px 0 10px; }
-.riftloot { list-style: none; margin: 0; padding: 0; } .riftloot li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 4px; } .riftloot li.epic { color: #7a1fc0; } .riftloot li.blue { color: #0b54b8; }
+.card.rift .zones { display: grid; gap: 6px; }
 body.menu #quests { display: none; }
 /* The rare elites alive in this zone, in a rare's silver, down the left edge under pause and mute: clear of the fight and
    of the quests, which start lower on the right. */

@@ -33,7 +33,7 @@ if (cmd === 'due') {
       if (r.quest && !r.quest.ok) found.push(`${r.c} ${r.quest.id} not finished`);
       if (r.boss && r.boss.ok === false) found.push(`${r.c} lost to ${r.boss.boss}`);
       for (const b of [...(r.bad ?? []), ...(r.errs ?? [])]) found.push(String(b).split('\n')[0].slice(0, 90));
-      if (r.boss && r.boss.won === false) found.push(`${r.tier} lost`);
+      if (r.boss && r.boss.won === false) found.push(`${r.id ?? r.tier} lost`);
     }
     to[k] = { print: print(k), day, commit, runs: mine.length, ...(found.length ? { found: [...new Set(found)].slice(0, 6).join('; ') } : {}) };
   }

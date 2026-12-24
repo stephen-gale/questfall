@@ -1,18 +1,18 @@
-// One rift guardian, one life, for weighing the classes: every class meets the same guardians (by seed), full of health.
+// One dungeon's or raid's last boss, one life, for weighing the classes: every class meets the same guardians (by seed), full of health.
 import { Play, bestFor, character, STYLES, TICK } from './lib';
 import { CLASSES, type ClassId } from '../../src/engine/loot';
 import { mods } from '../../src/engine/talents';
-import { riftAt } from '../../src/engine/sim';
-import { hardOf, placesAt } from '../../src/engine/rifts';
+import { stoneAt } from '../../src/engine/sim';
+import { ROAD, stepOf } from '../../src/engine/rifts';
 import { ENEMIES } from '../../src/engine/tuning';
 import { appendFileSync } from 'fs';
-const E = process.env, CL = (E.CL ?? CLASSES.join()).split(',') as ClassId[], T = (E.TIERS ?? '10').split(',').map(Number), N = +(E.N ?? 12), out = E.OUT ?? '/tmp/guardian.jsonl';
+const E = process.env, CL = (E.CL ?? CLASSES.join()).split(',') as ClassId[], T = E.Z ? E.Z.split(',') : ROAD.filter((st, i) => st.set !== null && ROAD[i - 1]?.set !== st.set).map(st => st.id), N = +(E.N ?? 12), out = E.OUT ?? '/tmp/guardian.jsonl';
 const [part, of] = (E.PART ?? '0/1').split('/').map(Number); let n = 0;
 for (let r = 0; r < N; r++) for (const tier of T) for (const c of CL) for (const style of E.STYLE ? E.STYLE.split(',') : STYLES[c] ?? ['shield']) {
   if (n++ % of !== part) continue;
-  const s = character(c, 60, style, 900 + r * 17, 'town', E.HOW ?? bestFor(hardOf(tier, 'town', 60))); s.player.pos = { ...riftAt(s)! };
+  const s = character(c, 60, style, 900 + r * 17, 'town', E.HOW ?? bestFor(stepOf(tier)!)); s.player.pos = { ...stoneAt(s)! };
   const P = new Play(s), dealt: Record<string, number> = {}, taken: Record<string, number> = {}; let healed = 0;
-  P.do({ rift: { tier, zone: placesAt(tier)[r % placesAt(tier).length] } }); P.s.rift!.fill = 100; P.s.camps.forEach(c => { c.status = 'cleared' as typeof c.status; }); P.s.enemies = []; P.do({});
+  P.do({ rift: { id: tier }, riftAny: true }); P.s.rift!.fill = 100; P.s.camps.forEach(c => { c.status = 'cleared' as typeof c.status; }); P.s.enemies = []; P.do({});
   const id = P.s.boss!, boss = P.s.enemies.find(e => e.id === id)!, max = mods(P.s).maxHp, t0 = P.ticks; let low = 1;
   for (let k = 0; k < 240 / TICK && P.s.player.hp > 0 && !P.s.rift?.home; k++) {
     const hp = P.s.player.hp, foe = P.foe(e => e.id === id) ?? P.s.enemies.find(e => e.id === id && e.state !== 'dead');

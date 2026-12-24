@@ -1,53 +1,66 @@
-// Dungeons and Nether Rifts (Steve 2026-12-23, 2026-12-24). The old world's dungeons are picked at the city's Meeting Stone as you
-// level (STONE); the raids, and Outland's and Northrend's dungeons, are the rifts, the end game at level 60 (LADDER). Either is
-// played the same (`isRift` in maps, State.rift): you step
+// The road of dungeons and raids (Steve 2026-12-24: "Scrap rifts and difficulty. They are chosen at the meeting stone. You can
+// advance to the next dungeon when the previous one is beat once"): every one is a step on it (ROAD), in WoW's order, each of
+// one difficulty, picked at the city's Meeting Stone. All are played the same (`isRift` in maps, State.rift): you step
 // out among its mobs, fill the bar by killing enough of them, and the dungeon's own boss comes, its guardian; he's down,
-// and a portal takes you home (sim.ts runs it; the numbers are RIFT in tuning.ts). This file finds where in a dungeon you
-// step out.
+// and a portal takes you home (sim.ts runs it; the numbers are RIFT in tuning.ts). (The code still calls it a rift.) This file
+// also finds where in a dungeon you step out.
 import { rand } from './rng';
-import { EPIC, type SetTier } from './loot';
+import { type SetTier } from './loot';
 import { isRift, MAPS } from './maps';
 import { inTown } from './town';
 import { isBoss, PASSIVE, PLAYER, RIFT, RIFT_LOOT, ZONE_LEVEL, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { CELL, standable, ZONES, type WildKind, type Zone, type ZoneKind } from './world';
 
-/** Which places each Nether Rift number holds, in WoW's order (Steve 2026-12-24: "vanilla dungeons, vanilla raids, tbc dungeons,
- *  tbc raids, wotlk dungeons, wotlk raids ... each dungeon and raid also following wow sequencing"): each row's from its number
- *  till the next row's, a new set every ten (RIFT_LOOT.from). A raid not built yet may stand in it: till it's a zone, the
- *  last place before it that is holds its numbers. A new raid needs its zone's id here. */
-export const LADDER: readonly (readonly [number, ...string[]])[] = [
-  [1, 'moltencore'],
-  [11, 'onyxiaslair'], [16, 'blackwinglair'],
-  [21, 'zulgurub'], [24, 'ahnruins'], [27, 'ahntemple'],
-  [31, 'naxxramas'],
-  [41, 'ramparts', 'bloodfurnace', 'slavepens'], [42, 'underbog', 'manatombs', 'auchenai'], [43, 'oldhillsbrad', 'sethekk', 'shadowlab'], [44, 'shatteredhalls', 'steamvault', 'blackmorass'], [45, 'mechanar', 'botanica', 'arcatraz', 'magisters'],
-  [46, 'karazhan'], [48, 'gruulslair'], [50, 'magtheridonslair'],
-  [51, 'serpentshrine'], [56, 'tempestkeep'],
-  [61, 'hyjalsummit'], [64, 'blacktemple'], [67, 'zulaman'], [69, 'sunwell'],
-  [71, 'utgardekeep', 'nexus', 'azjolnerub'], [72, 'ahnkahet', 'draktharon', 'violethold'], [73, 'gundrak', 'hallsofstone', 'hallsoflightning'], [74, 'oculus', 'culling', 'utgardepinnacle'], [75, 'trialchampion', 'forgeofsouls', 'pitofsaron', 'hallsofreflection'],
-  [76, 'naxxramas'], [78, 'obsidiansanctum'], [79, 'eyeofeternity'], [80, 'archavon'],
-  [81, 'ulduar'], [91, 'trialcrusader'], [101, 'icecrowncitadel'], [110, 'icecrowncitadel', 'rubysanctum'],
+/** What leaves which set, in WoW's order (Steve 2026-12-24: "vanilla dungeons, vanilla raids, tbc dungeons, tbc raids, wotlk
+ *  dungeons, wotlk raids"), after the levelling dungeons, which leave none. The late nine are in it twice, as is WoW's own
+ *  upgrade of Tier 0 (Steve: "Tier 0 and tier 0.5 need to be selections so players can get all tier 0"), and Naxxramas, which
+ *  WoW opened again in Northrend. A raid not built yet may stand in it: it joins the road once it's a zone. A new one goes here. */
+const LATE = ['blackrockdepths', 'lowerblackrock', 'diremauleast', 'diremaulwest', 'diremaulnorth', 'upperblackrock', 'crypt', 'stratholmeliving', 'stratholmedead'];
+export const ORDER: readonly (readonly string[])[] = [
+  LATE,
+  LATE,
+  ['moltencore'],
+  ['onyxiaslair', 'blackwinglair'],
+  ['zulgurub', 'ahnruins', 'ahntemple'],
+  ['naxxramas'],
+  ['ramparts', 'bloodfurnace', 'slavepens', 'underbog', 'manatombs', 'auchenai', 'oldhillsbrad', 'sethekk', 'shadowlab', 'shatteredhalls', 'steamvault', 'blackmorass', 'mechanar', 'botanica', 'arcatraz', 'magisters', 'karazhan', 'gruulslair', 'magtheridonslair'],
+  ['serpentshrine', 'tempestkeep'],
+  ['hyjalsummit', 'blacktemple', 'zulaman', 'sunwell'],
+  ['utgardekeep', 'nexus', 'azjolnerub', 'ahnkahet', 'draktharon', 'violethold', 'gundrak', 'hallsofstone', 'hallsoflightning', 'oculus', 'culling', 'utgardepinnacle', 'trialchampion', 'forgeofsouls', 'pitofsaron', 'hallsofreflection', 'naxxramas', 'obsidiansanctum', 'eyeofeternity', 'archavon'],
+  ['ulduar'],
+  ['trialcrusader'],
+  ['icecrowncitadel', 'rubysanctum'],
 ];
-const built = (k: string): k is WildKind => (ZONES as string[]).includes(k);
-/** The places a rift number holds. */
-export const placesAt = (tier: number): WildKind[] => {
-  for (let i = LADDER.length - 1; i >= 0; i--) { const [from, ...ks] = LADDER[i], here = ks.filter(built); if (tier >= from && here.length) return here; }
-  return [];
+/** One step of the road. `id`: its place's, with a + the second time it comes; `set`: whose pieces its boss leaves, `chance` of
+ *  the time; `level`: open from; `hard`: how hard, on the scale of riftHealth and riftBlow (1: as its mobs are outside). */
+export interface Step { id: string; zone: WildKind; set: SetTier | null; chance: number; level: number; hard: number }
+/** How hard a set's places are, the `i`th of `n`: Tier 0's as outside; Tier 0.5's from RIFT.half to RIFT.half + RIFT.halfTo; then ten more a
+ *  set, its first made to be had in the whole of the set before (Steve: "harder in difficult to require gear from the previous
+ *  dungeon to comfortably finish it"), the rest up to RIFT.within on, for what you've had of its own by then. */
+const hardness = (set: number, i: number, n: number) => set === 0 ? 1 : set === 1 ? RIFT.half + RIFT.halfTo * i / Math.max(1, n - 1) : (set - 1) * 10 + RIFT.within * i / n;
+const inOrder = new Set(ORDER.flat());
+export const ROAD: readonly Step[] = [
+  ...ZONES.filter(k => isRift(k) && !inOrder.has(k)).sort((a, b) => ZONE_LEVEL[a] - ZONE_LEVEL[b]).map((zone): Step => ({ id: zone, zone, set: null, chance: 0, level: ZONE_LEVEL[zone], hard: 1 })),
+  ...ORDER.flatMap((places, set) => places.map((k, i): Step => ({
+    id: ORDER.slice(0, set).some(ps => ps.includes(k)) ? `${k}+` : k, zone: k as WildKind, set: set as SetTier,
+    chance: set === 0 ? 1 : set === 1 ? Math.min(RIFT_LOOT.most, RIFT_LOOT.set + RIFT_LOOT.setStep * i) : RIFT_LOOT.most,
+    level: set === 0 ? ZONE_LEVEL[k as WildKind] : RIFT.level, hard: hardness(set, i, places.length),
+  }))).filter(st => (ZONES as string[]).includes(st.zone)),
+];
+const AT = new Map(ROAD.map((st, i) => [st.id, i]));
+export const stepOf = (id: string | undefined): Step | undefined => ROAD[AT.get(id ?? '') ?? -1];
+/** Whether a step is open: from its level, once the one before it's been beaten (or it has, or it's no further than `road`, what a
+ *  character from before the road had reached). */
+export const stepOpen = (level: number, recent: { rifts?: string[]; road?: string }, id: string): boolean => {
+  const i = AT.get(id) ?? -1, done = recent.rifts ?? [];
+  return i >= 0 && level >= ROAD[i].level && (i === 0 || done.includes(id) || done.includes(ROAD[i - 1].id) || i <= (AT.get(recent.road ?? '') ?? -1));
 };
-const RUNGS = new Set(LADDER.flatMap(([, ...ks]) => ks));
-/** The last nine of the old world's dungeons, in WoW's order: Tier 0's from 50 to 59, and harder at 60, each more than the one before, for Tier 0.5
- *  (WoW's own upgrade of it, from the same dungeons). */
-export const LATE: readonly string[] = ['blackrockdepths', 'lowerblackrock', 'diremauleast', 'diremaulwest', 'diremaulnorth', 'upperblackrock', 'crypt', 'stratholmeliving', 'stratholmedead'];
-/** The dungeons picked at the Meeting Stone (Steve 2026-12-24), each open from its WoW level: every one no rift number holds, the
- *  old world's, in the order of their levels. */
-export const STONE: WildKind[] = ZONES.filter(k => isRift(k) && !RUNGS.has(k)).sort((a, b) => ZONE_LEVEL[a] - ZONE_LEVEL[b] || LATE.indexOf(a) - LATE.indexOf(b));
-/** The level of the newest thing at the Meeting Stone for a character: the last dungeon to open, then the late ones turning harder
- *  at 60 (0: none yet). It glows till you've been to it since (Steve 2026-12-24). */
-export const stoneNewest = (level: number) => level >= RIFT.level ? RIFT.level : Math.max(0, ...STONE.map(k => ZONE_LEVEL[k]).filter(l => l <= level));
-/** How hard a place is, on the scale of riftHealth and riftBlow: 1 as its mobs are outside; at 60 the late dungeons 1 to 9; Rift 1
- *  the next, 10, and so on up. */
-export const hardOf = (tier: number, zone: ZoneKind, level: number) => tier > 0 ? tier + LATE.length : level >= RIFT.level ? Math.max(1, LATE.indexOf(zone) + 1) : 1;
+/** How many are open: more than when you last looked, and the Meeting Stone glows (Steve 2026-12-24). */
+export const stepsOpen = (level: number, recent: { rifts?: string[]; road?: string }) => ROAD.filter(st => stepOpen(level, recent, st.id)).length;
+/** The furthest step a character from before the road had open: by level every one of the old world's dungeons, and by the hardest
+ *  Nether Rift completed the places as hard. */
+export const roadReached = (level: number, bestRift = 0): string => ROAD.filter(st => st.level <= level && (st.hard <= 1 || (bestRift > 0 && st.hard <= bestRift + 9))).pop()?.id ?? '';
 
 /** Where you step out in a dungeon and which way you face. `slots`: the camps' packs within RIFT.reach m of walking. */
 export interface RiftSpot { at: Vec; face: number; slots: number }
@@ -105,15 +118,7 @@ export function riftSpot(z: Zone, seed: number): RiftSpot {
   return { at: { ...z.flight.land }, face: 0, slots: 0 }; // (nowhere will do: at its way in)
 }
 
-/** The set a place's boss leaves pieces of, and how often (RIFT_LOOT): a rift's by its number; the late dungeons' Tier 0 below 60
- *  and Tier 0.5 at it; none from the rest. */
-export const riftSet = (tier: number, zone: ZoneKind, level: number): { set: SetTier; chance: number } | null => {
-  const L = RIFT_LOOT, late = LATE.indexOf(zone);
-  if (tier > 0) return { set: 1 + L.from.filter(f => tier >= f).length as SetTier, chance: L.most };
-  if (late < 0 || level < EPIC.from) return null;
-  return level < RIFT.level ? { set: 0, chance: 1 } : { set: 1, chance: Math.min(L.most, L.set + L.setStep * late) };
-};
-/** (`tier` in these: how hard it is, hardOf.) How many times the health of a mob outside a tier's have, and how many times as hard they hit. */
+/** (`tier` in these: how hard it is, Step.hard.) How many times the health of a mob outside a tier's have, and how many times as hard they hit. */
 const grown = ([a, b, c, d]: readonly [number, number, number, number], tier: number) => a ** (Math.min(tier, RIFT.steep) - 1) * b ** Math.max(0, Math.min(tier, RIFT.late) - RIFT.steep) * c ** Math.max(0, Math.min(tier, RIFT.far) - RIFT.late) * d ** Math.max(0, tier - RIFT.far);
 export const riftHealth = (tier: number) => grown(RIFT.hp, tier);
 export const riftBlow = (tier: number) => grown(RIFT.hit, tier);

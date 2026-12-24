@@ -4,7 +4,7 @@ Steve (2026-12-23): "Gather the map of each wow vanilla zone and dungeon ... Eve
 out now ... create a copy of the map annotated with the location of the main settlement, roads, landmarks, where mobs
 camps are, chests are ... Questfall zones will be made 2x the current size ... build a zone for each of them in
 Questfall. For the naming I now want them to be as close as possible to the wow original. A small spelling or word
-change if needed." And: "Make the wow dungeons as just other zones for our pool of zones when quests are taken." (Since 2026-12-24 the dungeons and raids are entered at the Meeting Stone or as Nether Rifts instead: no quests in them.)
+change if needed." And: "Make the wow dungeons as just other zones for our pool of zones when quests are taken." (Since 2026-12-24 the dungeons and raids are entered at the Meeting Stone instead: no quests in them.)
 
 So there are **40 zones and 26 dungeons**, each laid out from the WoW map it stands for. Raids aren't in.
 
