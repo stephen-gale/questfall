@@ -988,7 +988,7 @@ for (const [key, src] of Object.entries(PROPS)) {
   }
   const big = key.startsWith('mk_'); // (the MegaKit's trim sheets)
   await doc.transform(prune(), dedup(), weld(), textureCompress({ encoder: sharp, targetFormat: 'webp', resize: big ? [256, 256] : [512, 512], lossless: !big, quality: 80 }), prune());
-  await doc.transform(smoothNormals(creaseFor(m.like ?? key)), meshopt({ encoder: MeshoptEncoder })); // (faceting smoothed out: smooth.mjs)
+  await doc.transform(smoothNormals(creaseFor(key)), meshopt({ encoder: MeshoptEncoder })); // (faceting smoothed out: smooth.mjs)
   await io.write(`public/models/props/${key}.glb`, doc);
   console.log('prop', key.padEnd(14), `${(statSync(`public/models/props/${key}.glb`).size / 1024).toFixed(0)} KB`);
 }

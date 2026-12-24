@@ -786,11 +786,14 @@ body.menu #hud, body.menu #buttons, body.menu #pause, body.menu #frames, body.me
 .loot { display: grid; gap: 4px; font-size: 15px; font-weight: 700; }
 .diff { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; font-size: 14px; font-weight: 700; }
 .diff .plus { color: #3ee03a; } .diff .minus { color: #e04a3a; }
-/* Item icons: the piece's shape on a dark square, framed in its rarity colour. */
+/* Item icons: the piece's painted picture, framed in its rarity colour (its shape, faint, till that's in). */
 .iicon { display: grid; place-items: center; border-radius: 3px; background: radial-gradient(circle at 40% 30%, #2a2426, #0e0b0c); border: 1px solid var(--edge);
   box-shadow: inset 0 0 0 1px #ffffff0c; }
 .iicon.green { border-color: #2eae2a; box-shadow: inset 0 0 12px #2eae2a33; }
 .iicon svg { width: 70%; height: 70%; filter: drop-shadow(0 2px 1px #000a); }
+.iicon > * { grid-area: 1 / 1; }
+.iicon:has(.pic) svg { opacity: .3; }
+.iicon .pic { width: 100%; height: 100%; border-radius: 2px; background: center / cover no-repeat; box-shadow: inset 0 0 3px 1px #000a; }
 .iicon.empty svg { fill: #e8dcc014; filter: none; }
 .itemcard { display: flex; gap: 12px; align-items: center; text-align: left; padding: 12px 14px; border-radius: 3px; background: var(--panel);
   border: 1px solid #2eae2a66; box-shadow: none; width: min(330px, 92vw); }

@@ -44,7 +44,7 @@ def justicar(k, w):
     with k.on('head', 'glow') as p: great_horn(p, w.crys_g, (0, hy - 0.5, 1.99), (0, -0.05, 1), 0.36, 0.055, HEAD, sides=5, n=3, power=0.5)
     k.lames(3, 0.2, w.white, w.rim, sleeve=w.under, m='metal'); k.cap(w.plate, w.rim, 0.24, m='metal')
     with k.on('shoulders', 'metal', True, True) as p: fan(p, w.white, w.rim, Q + V(-0.05, 0.03, 0.07), ((78, 0.44), (52, 0.48), (27, 0.46), (4, 0.4)), 0.12, SHO, back=0.05, step=(0.01, -0.03, 0)); diamond(p, w.plate, w.rim, Q + V(0.1, -0.245, 0.04), (0.35, -1, 0.1), UP, 0.075, 0.1, SHO)
-    with k.on('shoulders', 'glow', True, True) as p: plaque(p, w.pane_g, w.pane_g, [(-0.14, -0.05), (0.42, -0.05), (0.42, 0.42), (-0.14, 0.42)], Q + V(-0.02, 0.2, 0.05), (1, 0, 0), UP, SHO, thick=0.012, rim_w=0.004, rim_h=0.0); ball(p, w.crys_g, Q + V(0.105, -0.27, 0.04), (0.035, 0.022, 0.05), SHO, rings=4, sides=6)
+    with k.on('shoulders', 'glow', True, True) as p: plaque(p, w.pane_g, w.pane_g, [(-0.04, -0.02), (0.3, 0.0), (0.33, 0.13), (0.27, 0.26), (0.15, 0.35), (0.02, 0.36), (-0.04, 0.2)], Q + V(-0.03, 0.09, 0.06), (1, 0, 0), UP, SHO, thick=0.012, rim_w=0.004, rim_h=0.0); ball(p, w.crys_g, Q + V(0.105, -0.27, 0.04), (0.035, 0.022, 0.05), SHO, rings=4, sides=6)
     F, G, B = trunk(k, w, waist=w.plate, collar=w.white, belt=w.plate, skirt=[w.plate, w.white, w.plate])
     with k.on('chest', 'metal') as p: emblem(p, w.violet, G, 1.0, 0, 0.06, 0.16, CHEST, w.rim, out=0.03, pts=((0, -1.2), (0.5, 0), (1, 0.9), (0, 0.6), (-1, 0.9), (-0.5, 0)))
     badge(k, w, B, w.white, w.crys_g, pts=HEX); C, N = limbs(k, w, brac=w.white, thigh=w.plate, knee=w.greave, greave=w.greave, plates=w.glove, r=0.142)

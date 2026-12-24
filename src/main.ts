@@ -32,7 +32,7 @@ import { KIND_ORDER, FOR_SALE, MOUNT_IDS, RARE_MOUNT, mountDef, mountPace, mount
 import { mountIcon } from './ui/mounts';
 import { addCompanion, openStacks, addMount, buyMount, buyRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
-import { itemIcon, slotIcon } from './ui/itemIcons';
+import { itemIcon as iconOf, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
 import { BuildingPortrait, Face, Faces, Portrait, TargetFace } from './ui/portrait';
 import { GearIcons } from './ui/gearIcons';
@@ -1146,6 +1146,8 @@ async function start() {
   statsBtn.addEventListener('click', () => settingsScreen());
   let runTime = 0;
   const profile = loadProfile();
+  /** An item's icon, as this character would see it on. */
+  const itemIcon = (it: Item, size?: number) => iconOf(it, size, profile.cls);
   /** The hints this device's player is past (src/ui/hints.ts). */
   const mine = characters().map(r => (r.active ? profile : parseProfile(r.character))), done = loadHints(mine.some(p => p.level >= HINT.veteran), mine.flatMap(p => p.hints ?? []));
   fitLoadout(); // (the buttons, by what this character has chosen)
