@@ -33,7 +33,7 @@ describe('the world', () => {
       expect(Math.hypot(z.flight.at.x - z.start.x, z.flight.at.z - z.start.z)).toBeLessThan(4);
       // (His gryphon beside him, perched in its bed of hay: Steve, 2026-12-17.)
       const ro = t.flight.roost!; expect(Math.hypot(ro.at.x - t.flight.at.x, ro.at.z - t.flight.at.z)).toBeLessThan(3.5);
-      expect(t.pieces.some(p => p.kind === 'lm_hay_roost' && p.x === ro.at.x && p.z === ro.at.z && p.r > 0)).toBe(true);
+      expect(t.pieces.some(p => p.kind === 'lm_roost_gryphon' && p.x === ro.at.x && p.z === ro.at.z && p.r > 0)).toBe(true);
       expect(t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|market|well|windmill|lumbermill)/.test(p.kind) && Math.hypot(p.x - z.start.x, p.z - z.start.z) < 14).length).toBeGreaterThanOrEqual(2);
       expect(t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|market|well|windmill|lumbermill)/.test(p.kind)).length).toBeGreaterThanOrEqual(18);
       expect(t.pieces.filter(p => p.kind.startsWith('t_tavern'))).toHaveLength(1);

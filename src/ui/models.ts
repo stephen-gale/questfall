@@ -208,7 +208,7 @@ export type FolkKey = RaceFolk | DressedFolk;
 /** The other Alliance races' heroes as quest givers (the races' figures without weapons: scripts/build-models.mjs). */
 type RaceFolk = `folk_${'knight' | 'rogue' | 'mage'}_${'dwarf' | 'gnome' | 'nightelf'}` | 'folk_mage_human';
 /** The townsfolk in medieval clothes (scripts/blender/townsfolk.py): an outfit on a race's figure. */
-type DressedFolk = `folk_${'man' | 'worker' | 'cook' | 'elder' | 'guard' | 'goodwife' | 'woman' | 'lady' | 'lass'}_${People}` | 'folk_guard_broken';
+type DressedFolk = `folk_${'man' | 'worker' | 'cook' | 'elder' | 'guard' | 'goodwife' | 'woman' | 'lady' | 'lass' | 'flyer' | 'flywoman' | 'northflyer' | 'greenflyer' | 'redflyer' | 'snowflyer' | 'argent' | 'argentwoman'}_${People}` | 'folk_guard_broken';
 /** How tall each race's townsfolk stand (m): their heroes' heights. */
 /** How tall a model stands in the game (m). */
 export const heightOf = (k: ModelKey) => HEIGHT[k];

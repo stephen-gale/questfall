@@ -49,6 +49,24 @@ export const PEOPLES: Record<string, [People, number][]> = {
   bladesedge: [['nightelf', 6], ['dwarf', 1]], netherstorm: [['goblin', 1]], shadowmoon: [['dwarf', 1]],
 };
 
+/** What a flight master keeps: its roost (`lm_roost_<beast>`) and his banner (`lm_flag_<beast>`) are its own. */
+export type Beast = 'gryphon' | 'hippogryph' | 'wyvern' | 'bat';
+/** Each settlement's flight master and beast (Steve, 2026-12-24: "Review how the flight masters looks. Look at visual
+ *  references"): its WoW town's own, whoever lives there, in the gear theirs wears. The pictures: docs/flight-masters.md. */
+export const FLIERS: Record<string, [figure: string, beast: Beast]> = {
+  ...on('gryphon', { flyer_human: ['plains', 'westfall', 'arathi', 'deadwind'], flywoman_human: ['haunted', 'redridge', 'wetlands', 'hillsbrad', 'blastedlands'], woman_human: ['grizzly'], northflyer_human: ['borean', 'dragonblight'], argent_human: ['icecrown'],
+    flyer_dwarf: ['dunmorogh', 'lochmodan', 'hinterlands', 'peaks', 'jungle', 'dustwallow', 'shadowmoon'], flywoman_dwarf: ['searinggorge', 'epl', 'desert', 'hellfire'], greenflyer_dwarf: ['terokkar'], flyer_gnome: ['plague', 'alterac', 'sholazar'],
+    flyer_goblin: ['crater', 'netherstorm'], snowflyer_goblin: ['stormpeaks', 'wintergrasp'], flyer_highelf: ['crystalsong'], woman_nightelf: ['howlingfjord'], argentwoman_orc: ['zuldrak'] }),
+  ...on('hippogryph', { flyer_nightelf: ['teldrassil', 'desolace', 'silithus', 'cove'], flywoman_nightelf: ['darkshore', 'moonwood', 'moonglade', 'snow'], redflyer_nightelf: ['bladesedge'], flywoman_draenei: ['zangarmarsh', 'nagrand'], flyer_tauren: ['felwood'] }),
+  ...on('wyvern', { flyer_orc: ['badlands', 'swamp', 'barrens', 'durotar'], flyer_tauren: ['canyons', 'mulgore'], flywoman_tauren: ['thousandneedles', 'forest'] }),
+  ...on('bat', { flyer_deathless: ['silverpine', 'tirisfal'] }),
+};
+function on(beast: Beast, who: Record<string, string[]>): Record<string, [string, Beast]> {
+  return Object.fromEntries(Object.entries(who).flatMap(([f, zones]) => zones.map(z => [z, [`folk_${f}`, beast]])));
+}
+/** The city's, and the dungeons' camps'. */
+export const FLIER: [string, Beast] = ['folk_flyer_human', 'gryphon'];
+
 /** A settlement's people, handed out one by one: each people by its share (the most first), each in an outfit no one else
  *  has on while there's another. `at` (0 to 1) picks where in the outfits to start looking. */
 export function settlers(peoples: [People, number][]) {
@@ -56,7 +74,6 @@ export function settlers(peoples: [People, number][]) {
   const wear = (kind: string) => { worn.set(kind, (worn.get(kind) ?? 0) + 1); return kind; };
   return {
     watch: WATCH[peoples[0][0]],
-    flightMaster: `folk_man_${peoples[0][0]}`,
     next(at: number): string {
       let best = 0;
       peoples.forEach(([, k], n) => { owed[n] += k / all; if (owed[n] > owed[best] + 1e-9) best = n; });

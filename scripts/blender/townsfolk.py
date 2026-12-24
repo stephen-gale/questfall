@@ -12,6 +12,8 @@
 #                   woman    a townswoman: a full skirt, a laced bodice over a linen blouse
 #                   lady     a lady: a long gown trimmed with gold, hanging sleeves, a circlet and a veil
 #                   lass     a lass: a shorter skirt, a bodice, a shawl over her shoulders, a flower in her hair
+#   either          the flight masters (Steve, 2026-12-24: "Look at visual references"), in FLIGHT below: each people's in
+#                   the gear theirs wears in WoW (docs/flight-masters.md)
 #
 #   python scripts/blender/townsfolk.py <figure.glb> <out dir> <race> <outfit> [outfit ...]
 #
@@ -28,7 +30,7 @@ from armourkit import *
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 SRC, OUT, RACE, OUTFITS = args[0], args[1], args[2], args[3:]
-MEN = ('man', 'worker', 'cook', 'elder', 'guard')
+MEN = ('man', 'worker', 'cook', 'elder', 'guard', 'flyer', 'snowflyer', 'northflyer', 'greenflyer', 'redflyer', 'argent')
 
 # ── Colours ───────────────────────────────────────────────────────────────────────────────────────────────────────
 # Dyes a medieval town could have: madder reds, woad blues, weld yellows, walnut browns, undyed linen and wool. Each
@@ -56,7 +58,41 @@ BARE = ('goblin', 'draenei', 'highelf', 'orc', 'troll', 'tauren')
 LINEN, WOOL_WHITE, LEATHER_C, LEATHER_D, ROPE, GOLD, IRON, MAIL_C, BLUE = 0xd8ccae, 0xece6d8, 0x7a5232, 0x4a3020, 0xa8905a, 0xd8a83c, 0x8a8c90, 0x8a8a8e, 0x2a4a9a
 
 
+# ── The flight masters' gear (docs/flight-masters.md: each from pictures of that people's own) ─────────────────────
+# `kind` is how it's cut: leather (the gryphon masters': a vest with a spread wing on it, padded shoulders, fleece cuffs,
+# goggles), feather (the hippogryph masters': a suit of dark feathers edged in orange), fur (the wind rider masters': an
+# open vest under a mantle of fur), bat (the bat handlers': an open vest, a shoulder of bone spikes), plain (a short
+# coat) or tabard. Colours: the top, the breeches, the shoulders, their edge, the cuffs, the boots, the wing's.
+def gear(kind, top, legs, pad=None, edge=None, cuff=None, boot=0x6a3a24, sign=None, glass=None, bare=False):
+    return dict(kind=kind, top=top, legs=legs, pad=pad or top, edge=edge or cuff or legs, cuff=cuff or top, boot=boot, sign=sign, glass=glass, bare=bare)
+GRYPHON = dict(kind='leather', legs=0xb08a4c, edge=0xe8dcc8, cuff=0xe6d8b0, sign=0xe8b82c, glass=0x8fd8ee)
+HIP_X, EYES = 0.171, 1.62  # (his thigh; the height of his eyes)
+FLIGHT = {
+    ('flyer', 'human'): gear(top=0x8e1f26, pad=0xa8402c, boot=0x6a2430, **GRYPHON),
+    ('flywoman', 'human'): gear(top=0x8e1f26, pad=0xa8402c, boot=0x6a2430, **GRYPHON),
+    ('northflyer', 'human'): gear('leather', 0x9a6a24, 0xb08a30, pad=0x2c4a8a, edge=0xc8d0d8, cuff=0x3658a8, boot=0x2c4a8a, sign=0xe8c860, glass=0x8fd8ee),
+    ('flyer', 'dwarf'): gear(top=0xc04a22, pad=0xc8522a, boot=0x7a3a22, **GRYPHON),
+    ('flywoman', 'dwarf'): gear(top=0xc04a22, pad=0xc8522a, boot=0x7a3a22, **{**GRYPHON, 'glass': None}),
+    ('greenflyer', 'dwarf'): gear('leather', 0x2a5650, 0x3c5a34, pad=0x35625c, edge=0x9aa060, cuff=0x8a7a3a, boot=0x5a4a2c),
+    ('flyer', 'gnome'): gear(top=0xc04a22, pad=0xc8522a, boot=0x7a3a22, **GRYPHON),
+    ('flyer', 'nightelf'): gear('feather', 0x1c2440, 0x1c2440, edge=0xc0702a, cuff=0xc0702a, boot=0xb87a2c),
+    ('flywoman', 'nightelf'): gear('feather', 0x1c2440, 0x1c2440, edge=0xc0702a, cuff=0xc0702a, boot=0xb87a2c),
+    ('redflyer', 'nightelf'): gear('plain', 0x5c5446, 0x5a5240, pad=0x7a7060, cuff=0xb0242a, boot=0xb0242a),
+    ('flyer', 'orc'): gear('fur', 0x7a5a2a, 0x4a2e1c, pad=0x6a4420, edge=0xd8cba4, cuff=0xc05a24, boot=0xa86a34),
+    ('flyer', 'tauren'): gear('fur', 0x7a3a1e, 0x6a5040, pad=0x8a6230, edge=0xd8c894, cuff=0x7a4a28, boot=None),
+    ('flywoman', 'tauren'): gear('fur', 0x9a6a2a, 0x6a5040, pad=0x9a7a40, edge=0xdccc9a, cuff=0x7a4a28, boot=None),
+    ('flyer', 'deathless'): gear('bat', 0x4a2a22, 0x24442c, pad=0xd0ccb8, edge=0x5a2a7a, cuff=0x3a2620, boot=0x3a2620, glass=0xe05ab8),
+    ('flyer', 'goblin'): gear('plain', 0x3a2c44, 0x33283c, pad=0x4a3a56, edge=0x9a8a5a, cuff=0x5a3a24, boot=0x4a3020),
+    ('snowflyer', 'goblin'): gear('plain', 0xd8d8dc, 0xc4c4cc, pad=0xeeeef2, edge=0xeeeef2, cuff=0x8a6a4a, boot=0x9a8068),
+    ('flywoman', 'draenei'): gear('plain', 0x5a1a2c, 0xd8d2c4, cuff=0x2a2a30, boot=0x2a2a30, bare=True),
+    ('flyer', 'highelf'): gear('plain', 0x4a2a62, 0x5e4a86, cuff=0xe8e4da, boot=0x6a4426, bare=True),
+    ('argent', 'human'): gear('tabard', 0x8a8c94, 0x4a4c56, pad=0xa8acb4, edge=0xd8b050, cuff=0x5a5e6a, boot=0x4a4c56, sign=0xe8c860),
+    ('argentwoman', 'orc'): gear('tabard', 0x8a8c94, 0x5a5a60, pad=0x9a9ca4, edge=0xd08a3a, cuff=0xc87a34, boot=0xb8682c, sign=0xe8c860),
+}
+
+
 def palette(outfit):
+    if (outfit, RACE) in FLIGHT: g = FLIGHT[outfit, RACE]; return dict(main=g['top'], second=g['legs'], alt=g['pad'], flight=g)
     d = DYES.get(RACE, DYES['human'])
     k = sum(map(ord, outfit + RACE))  # (each outfit its own dyes, the same every build)
     if RACE in NEW: k = dict(man=0, worker=1, cook=6, elder=3, guard=10, woman=1, lass=6, goodwife=7, lady=4)[outfit]  # (the outfits of a people all told apart)
@@ -67,6 +103,7 @@ def palette(outfit):
 MAIN, MAIN_D, SECOND, ALT, LIN, WHITE, LEATH, LEATH_D = (0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7)
 SKIN, ROPE_S, GOLD_S, IRON_S, MAIL, TABARD, LACE, STRAW = (1, 0), (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7)
 DARK, FLOWER, HEM = (2, 0), (2, 1), (2, 2)
+EDGE, CUFF, BOOT, SIGN, GLASS, PLUME, BONE_S = (2, 3), (2, 4), (2, 5), (2, 6), (2, 7), (3, 0), (3, 1)  # (the flight masters')
 
 
 def skin_colour(rig):
@@ -127,6 +164,18 @@ def paint_atlas(p, skin):
     K.paint(DARK, lambda u, v: hexc(0x2a2420)[None, None] * (0.8 + 0.25 * v))
     K.paint(FLOWER, shaded(0xe86a8a, 0.8, 1.2))
     a, mc = hexc(p['alt']), hexc(p['main'])
+    g = p.get('flight')
+    if g:
+        K.paint(EDGE, shaded(g['edge'], 0.74, 1.06)); K.paint(CUFF, shaded(g['cuff'], 0.7, 1.08)); K.paint(BOOT, shaded(g['boot'] or LEATHER_D, 0.66, 1.1, 0.85))
+        K.paint(SIGN, shaded(g['sign'] or GOLD, 0.85, 1.2)); K.paint(GLASS, shaded(g['glass'] or 0x3a7ad0, 0.85, 1.3, 0.6)); K.paint(BONE_S, shaded(0xd8d2ba, 0.7, 1.12))
+        t = hexc(g['top'])
+        def plume(u, v):  # rows of feathers, each lighter at its rounded tip with a pale quill
+            y = v * 7; row = np.floor(y); x = u * 16 + 0.5 * (row % 2); fx, fy = x % 1 - 0.5, y % 1
+            tip = np.clip(1 - np.abs(fy - 0.9 * np.abs(fx) * 1.4 - 0.12) * 6, 0, 1)
+            return t[None, None] * (0.55 + 0.7 * (1 - fy)) + np.array([0.10, 0.16, 0.30], dtype=np.float32)[None, None] * tip + 0.10 * (np.abs(fx) < 0.05)
+        K.paint(PLUME, plume)
+        if g['kind'] in ('leather', 'plain'):  # (leather and quilting, not cloth: no folds)
+            K.paint(MAIN, shaded(g['top'], 0.66, 1.1, 0.85)); K.paint(ALT, shaded(g['pad'], 0.7, 1.14, 0.8))
     K.paint(HEM, lambda u, v: np.where(np.abs(((u * 10) % 1) - 0.5) < 0.2, a[None, None], mc[None, None]) * (0.75 + 0.3 * v))
 
 
@@ -267,8 +316,102 @@ def build(outfit, rig, mats):
         p = P('chest'); dome(p, sw, (0, 0.02, 1.08), (0.42, 0.36, 0.3), CHEST, cover=0.62, ns=14, rings=3); done('chest', p)
         p = P('chest'); tube(p, sw, [(0, -0.34, 1.06), (0.0, -0.36, 0.9), (0.02, -0.35, 0.78)], [0.06, 0.05, 0.0], CHEST, sides=5, squash=(1, 0.4)); done('chest', p)
 
+    SHRUG = {'chest': 0.62, 'upperarm.l': 0.38}  # (a mantle: it sits on the shoulders, hardly dropping with the arms)
+    def goggles():
+        p = P('head'); band(p, LEATH_D, (hx, hy, EYES), 0.445, 0.485, 0.045, HEAD, ns=14); done('head', p)
+        for sx in (1, -1):
+            c = V(0.165 * sx, hy - 0.46, EYES)
+            p = P('head', metal); tube(p, IRON_S, [c + V(0, 0.07, 0), c + V(0, -0.045, 0)], [0.125, 0.115], HEAD, sides=10); done('head', p)
+            p = P('head', metal); tube(p, GLASS, [c + V(0, -0.03, 0), c + V(0, -0.055, 0)], [0.092, 0.085], HEAD, sides=10); done('head', p)
+    def tunic(sw, bottom=0.46):  # the short skirt of a vest or coat, over the breeches
+        p = P('chest'); skirt(p, sw, WAIST + 0.02, bottom, R, (0.365, 0.355), rings=2); done('chest', p)
+    def bracers(sw, edge=None):
+        r = 0.18 if RACE == 'orc' and man else 0.15 if RACE in ('orc', 'goblin', 'tauren') else 0.13
+        cuffs(sw, r, 0.75, 0.15)
+        if edge is not None: cuffs(edge, r + 0.02, 0.63, 0.06)
+    def tufts(slot, sw, spots, bones, thick=0.05):  # points of fur or feathers: (root, tip) each
+        p = P(slot)
+        for a, b in spots: tube(p, sw, [a, a.lerp(b, 0.55) + (b - a).normalized() * 0.01, b], [thick * 0.8, thick, 0.0], bones, sides=4, squash=(1, 0.45))
+        done(slot, p, mirror=True)
+    def pads(sw, edge, r=(0.2, 0.2, 0.12)):  # a padded shoulder, a lighter roll round its rim
+        p = P('chest'); dome(p, sw, S + V(0.03, 0, -0.04), r, ua(), cover=0.5, axis=V(0.4, 0, 1)); done('chest', p, mirror=True)
+        ax = V(0.4, 0, 1).normalized(); sd = V(1, 0, -0.4).normalized(); c = S + V(0.03, 0, -0.045)
+        ring = [c + sd * (r[0] * 1.02 * math.cos(a)) + V(0, r[1] * 1.02 * math.sin(a), 0) for a in (i / 12 * math.tau for i in range(13))]
+        p = P('chest'); tube(p, edge, ring, [0.026] * 13, ua(), sides=5); done('chest', p, mirror=True)
+    def open_vest(sw, gap=0.1):
+        body(SKIN, lo=0.6, off=0.014)
+        sh('chest', f'{B}_Body', lambda q: 0.6 <= q.z <= 1.27 and (q.y > 0 or abs(q.x) > gap + 0.1 * max(0.0, q.z - 0.8)), 0.032, sw)
+
+    # ═════════ the flight masters ═════════
+    if (outfit, RACE) in FLIGHT:
+        g = FLIGHT[outfit, RACE]; kind = g['kind']
+        hose(PLUME if kind == 'feather' else SECOND)
+        if g['boot']:
+            boots(BOOT, cuff=None, high=0.27)
+            p = P('feet'); band(p, EDGE if kind in ('leather', 'fur') else BOOT, ANKLE + V(0, -0.015, 0.115), 0.108, 0.122, 0.06, ll()); done('feet', p, mirror=True)
+        if kind in ('leather', 'plain', 'tabard'):
+            m = metal if kind == 'tabard' else None
+            body(MAIN, lo=0.45 if man else 0.6, m=m); tunic(MAIN if kind != 'plain' else SECOND, 0.46)
+            belt(LEATH_D, h=0.055)
+            if kind == 'plain': sleeves(CUFF if g['bare'] and RACE == 'highelf' else SKIN if g['bare'] else MAIN, to=0.62)
+            else: sleeves(MAIN, to=0.62, m=m)
+            hands(0.62)
+            if not g['bare']: bracers(CUFF, EDGE if kind == 'leather' else None); pads(ALT, EDGE)
+            collar(EDGE, h=0.05)
+            if kind == 'tabard':
+                p = P('chest')
+                for sy in (-1, 1): box(p, SECOND, (0, 0.345 * sy, 0.72), (0.17, 0.012, 0.42), {'chest': 0.5, 'spine': 0.5})
+                done('chest', p); belt(EDGE, r=(0.37, 0.37), h=0.06)
+                p = P('chest', metal)  # (the crusade's sun)
+                for i in range(8):
+                    a = i / 8 * math.tau; c = V(0, -0.365, 0.98)
+                    tube(p, SIGN, [c, c + V(math.sin(a), 0, math.cos(a)) * (0.13 if i % 2 == 0 else 0.09)], [0.035, 0.0], CHEST, sides=4, squash=(1, 0.4))
+                done('chest', p)
+            elif g['sign']:  # a spread wing across the chest
+                p = P('chest')
+                y = -0.335 if man else -0.315
+                for sx in (1, -1):
+                    for i, (ex, ez) in enumerate(((0.24, 1.13), (0.25, 1.05), (0.22, 0.97), (0.16, 0.9))):
+                        a, b = V(0.02 * sx, y, 1.0 - 0.02 * i), V(ex * sx, y + 0.09 * (ex / 0.25) ** 2, ez)
+                        tube(p, SIGN, [a, a.lerp(b, 0.5) + V(0, -0.015, 0.012), b], [0.026, 0.03, 0.0], CHEST, sides=4, squash=(1, 0.5))
+                tube(p, SIGN, [V(0, y, 1.12), V(0, y - 0.01, 0.98), V(0, y, 0.84)], [0.02, 0.036, 0.0], CHEST, sides=4, squash=(1, 0.5))
+                done('chest', p)
+        elif kind == 'feather':
+            body(PLUME, lo=0.45 if man else 0.6); tunic(PLUME, 0.44)
+            belt(EDGE, h=0.045); sleeves(SKIN, to=0.66); hands(); bracers(CUFF)
+            fan = []  # (a mantle of feathers off each shoulder)
+            for i in range(9):
+                a = (i / 8 - 0.5) * 2.8; r = S + V(-0.06, 0.0, 0.0)
+                for out, up, lift in ((0.36, -0.1, 0.0), (0.3, 0.02, 0.035), (0.2, 0.1, 0.07)):  # (three rows, the upper shorter)
+                    fan.append((r + V(0, 0.08 * math.sin(a), lift), r + V(out * math.cos(a), out * 0.95 * math.sin(a), lift + up - 0.03 * (i % 2))))
+            tufts('chest', PLUME, fan, SHRUG, 0.062)
+            p = P('chest'); tube(p, EDGE, [S + V(-0.12, -0.16, 0.02), S + V(-0.05, 0, 0.13), S + V(-0.12, 0.16, 0.02)], [0.03, 0.036, 0.03], CHEST, sides=5); done('chest', p, mirror=True)
+            collar(EDGE, h=0.05)
+            p = P('chest', metal); ball(p, GLASS, (0, -0.32, 1.12), (0.055, 0.035, 0.055), CHEST, rings=4, sides=8); done('chest', p)
+        elif kind == 'fur':
+            open_vest(MAIN) if man else body(MAIN, lo=0.6); tunic(SECOND, 0.42); belt(LEATH_D, h=0.06)
+            sleeves(SKIN, to=0.66); hands(); bracers(CUFF, EDGE)
+            big = 1.3 if RACE == 'tauren' else 1.12
+            c = S + V(0.02, 0, -0.03); r = 0.25 * big
+            p = P('chest'); dome(p, ALT, c, (r, r, 0.19 * big), SHRUG, cover=0.54, axis=V(0.3, 0, 1), rings=4, ns=12); done('chest', p, mirror=True)
+            ax = V(0.3, 0, 1).normalized(); sd = V(1, 0, -0.3).normalized(); fur = []
+            for i in range(16):
+                a = i / 16 * math.tau; o = sd * math.cos(a) + V(0, math.sin(a), 0)
+                fur.append((c + o * r * 0.86, c + o * (r + 0.06 + 0.03 * (i % 2)) - ax * (0.13 + 0.04 * (i % 3))))
+            tufts('chest', EDGE, fur, SHRUG, 0.075)
+        elif kind == 'bat':
+            open_vest(MAIN); tunic(SECOND, 0.46); belt(LEATH_D, h=0.05)
+            sleeves(SKIN, to=0.66); hands(); bracers(CUFF)
+            p = P('legs'); band(p, EDGE, V(HIP_X, 0.0, 0.43), 0.135, 0.145, 0.05, {'upperleg.l': 1.0}); done('legs', p, mirror=True)
+            p = P('chest'); dome(p, BONE_S, S + V(0.03, 0, -0.05), (0.19, 0.19, 0.13), ua(), cover=0.5, axis=V(0.4, 0, 1)); done('chest', p)
+            p = P('chest')
+            for dx, dy, h in ((-0.04, 0, 0.26), (0.08, -0.08, 0.22), (0.08, 0.09, 0.22), (0.16, 0.0, 0.16)):
+                a = S + V(0.02 + dx, dy, 0.03); tube(p, BONE_S, [a, a + V(0.03 + dx * 0.5, dy * 0.5, h * 0.6), a + V(0.02 + dx * 0.9, dy * 0.9, h)], [0.05, 0.034, 0.0], ua(), sides=6)
+            done('chest', p)
+        if g['glass']: goggles()
+
     # ═════════ the men ═════════
-    if outfit == 'man':
+    elif outfit == 'man':
         body(MAIN); p = P('chest'); skirt(p, MAIN, WAIST + 0.02, 0.36, R, (0.36, 0.35)); done('chest', p)
         p = P('chest'); skirt(p, MAIN_D, 0.4, 0.36, (0.355, 0.345), (0.36, 0.35), rings=1); done('chest', p)  # (the hem)
         collar(SECOND); belt(); pouch()
