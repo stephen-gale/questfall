@@ -60,10 +60,10 @@ export const NODE = { scout: 12, reach: 3.2, alarm: 16, spare: 2, gap: 3.5, ring
  *  the health and `damage` × the blows of his kind, drawn `size` × bigger; his guard one of the zone's own, at its level.
  *  He stands at his landmark as you come within CAMP.wake of it, and goes once you're CAMP.sleep away and he's unhurt. */
 export const WANTED = { levels: 1, hp: 2.4, damage: 1.25, size: 1.1 };
-/** Rare elites (Steve, 2026-12-15; WoW's own, each in its own zone, 2026-12-23: rares.ts): each is about `up` of the time as a
- *  zone is laid out, `most` at once: its own name, `levels` above the rest, `hp` × the health and `damage` × the blows,
+/** Rare elites (Steve, 2026-12-15; WoW's own, each in its own zone, 2026-12-23: rares.ts): one at most in a zone, `up` of the
+ *  time, settled anew once `hold` s have been played (updateRare in sim.ts): its own name, `levels` above the rest, `hp` × the health and `damage` × the blows,
  *  drawn `size` × bigger, a silver winged frame; it always drops a blue (or the odd epic), and at level 60 is likelier to drop a piece of your epic set (EPIC.rare). */
-export const RARE = { up: 0.5, most: 4, levels: 1, hp: 3, damage: 1.35, size: 1.33 };
+export const RARE = { up: 1 / 3, hold: 1200, levels: 1, hp: 3, damage: 1.35, size: 1.33 };
 /** Rival adventurers (rivals.ts, updateRival in sim.ts): from `level`, out in the wild zones (never a dungeon or
  *  rift), one comes for you after so many metres on foot or horse with nothing fighting you: `first` the first time,
  *  `every` (from, to) after. He comes running from `ahead` m off, out of sight, once nothing stands within `clear` m of you
@@ -1494,7 +1494,7 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
 
 /** Dungeons and raids (rifts.ts; Steve 2026-12-24), Tier 0.5's and on from `level`: a bar to fill by
  *  killing (`need`), the dungeon's boss coming out near you once it's full, and with him it's done. The bar: a whole
- *  pack is worth `pack`, a rare elite `rare` (`rares` times as common in there), a beast that leaves you be `passive`.
+ *  pack is worth `pack`, a rare elite `rare`, a beast that leaves you be `passive`.
  *  In a raid with several bosses each is worth `raid` of that, and each of its bosses, waiting in their rooms, `boss`: they've `side` of a guardian's health and blows, and its last `last` (they were made for the zones' quests, harder than the dungeons' bosses).
  *  Nothing killed in there comes back (`gone` s). You step into a portal within `step` m.
  *  How hard (Step.hard in rifts.ts): Tier 0.5's from `half`, `halfTo` harder by its last; then ten a set, up to `within` of them by its last place. Each step's mobs have `hp` × the last's health and hit `hit` × as hard,
@@ -1504,7 +1504,7 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
  *  Where you step in: `clear` m off any camp and `tents` off the tents at the way in, no more than `inside` m from where
  *  you'd land. The portal home opens `near` m off you, and has to be `away` m clear of you before it
  *  takes you. `tap` m: the Meeting Stone's reach. */
-export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, raid: 0.5, boss: 25, side: 0.6, last: 0.75, rares: 3, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
+export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, raid: 0.5, boss: 25, side: 0.6, last: 0.75, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
 /** The classes against a dungeon's or raid's bosses: how many times as hard each hits them (its pet and bleeds too), and is hit by them.
  *  The boss's escort and helpers count as him. Each gates the next, and alone, Mage and Hunter fell twice as often as the rest while a Priest couldn't. */
 export const BOSS_CLASS: Partial<Record<import('./loot').ClassId, { dealt?: number; taken?: number }>> = { mage: { dealt: 1.5, taken: 0.65 }, archer: { dealt: 1.35, taken: 0.85 }, shaman: { dealt: 1.2, taken: 0.75 }, warlock: { dealt: 1.1, taken: 0.9 }, priest: { dealt: 0.8, taken: 1.4 } };
