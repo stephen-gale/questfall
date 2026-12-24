@@ -234,40 +234,43 @@ def flap(m, idle=5, run=12, hit=16, chop=24, fall=48):
     O.key('1H_Melee_Attack_Chop', lambda t: {f'wing.{x}': ((0, 1, 0), -s * chop * O.S(min(1, t * 1.2), 0.5)) for s, x in SIDES}); O.key('Death_A', lambda t: {f'wing.{x}': ((0, 1, 0), s * fall * float(ss(0.1, 0.8, t))) for s, x in SIDES})
 
 
-@form
-def doomguard():
+def doomguard_(name, boss=None, coat=None, leg=2.3, head=1.32, wrist=(0.62, 0.5, 1.0), web=None, root=(0.02, 0.06, -0.5), gem=True, tall=True):      # boss: what he holds in the blade's place; coat: his own colours over these; wrist, web, root: where his wings bend and end; gem: the stone in his breast; tall: the two horns between the great ones (oldterrors.py)
     def bones(eb):
-        for s, x in SIDES: c = eb['chest'].head.copy(); a = eb.new(f'wing.{x}'); a.head = c + V((0.1 * s, 0.22, 0.18)); a.tail = c + V((0.62 * s, 0.5, 1.0)); a.parent = eb['chest']
-    m = Man(KK, OUT, 'Doomguard', leg=2.3, sh=0.4, arm=1.45, w=1.15, ak=1.05, lk=1.05, hk=1.15, fk=0.8, bend={'spine': 10, 'chest': 20, 'head': -26}, hump=0.9, wide=1.75, fingers=3, toes=0, waist=0.85, bones=bones, digi=0.9); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+        for s, x in SIDES: c = eb['chest'].head.copy(); a = eb.new(f'wing.{x}'); a.head = c + V((0.1 * s, 0.22, 0.18)); a.tail = c + V((wrist[0] * s, wrist[1], wrist[2])); a.parent = eb['chest']
+    m = Man(KK, OUT, name, leg=leg, sh=0.4, arm=1.45, w=1.15, ak=1.05, lk=1.05, hk=1.15, fk=0.8, bend={'spine': 10, 'chest': 20, 'head': -26}, hump=0.9, wide=1.75, fingers=3, toes=0, waist=0.85, bones=bones, digi=0.9); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     def sculpt(hb):
         hb(0, 0.03, 0.06, 0.15, 0.95, 1.05, 0.95); hb(0, -0.09, -0.05, 0.12, 1.15, 1.0, 0.9); hb(0, -0.17, -0.09, 0.085, 1.35, 0.95, 0.75); hb(0, -0.17, -0.0, 0.04, 1.2, 0.9, 1.0)
         for s in (1, -1): hb(0.065 * s, -0.13, 0.06, 0.045, 1.5, 0.9, 0.7, rot=rot((0, 1, 0), 0.35 * s)); hb(0.09 * s, -0.09, -0.03, 0.05)
-    m.head((0, -0.16, 0.1), sculpt, 1.32); hp = m.hp; m.eyes(0.06, 0.012, (0.03, 0.012, 0.011), -0.45); m.ball(hp(0, -0.225, -0.085), (0.1, 0.045, 0.034), MOUTH, 'head', g=0); [(tg(hp(0.022 * k, -0.262 + 0.004 * k * k, -0.06), (0, -0.1, -1), 0.06, 0.015, FIN, rings=3, sides=5), tg(hp(0.022 * k + 0.011, -0.255 + 0.004 * k * k, -0.11), (0, -0.1, 1), 0.05, 0.014, FIN, rings=3, sides=5)) for k in (-3, -2, -1, 0, 1, 2)]; [tg(hp(0.02 * s, -0.17, 0.045), (1 * s, 0.05, 0.5), 0.17, 0.045, HEAD, rings=5) for s in (1, -1)]
+    m.head((0, -0.16, 0.1), sculpt, head); hp = m.hp; m.eyes(0.06, 0.012, (0.03, 0.012, 0.011), -0.45); m.ball(hp(0, -0.225, -0.085), (0.1, 0.045, 0.034), MOUTH, 'head', g=0); [(tg(hp(0.022 * k, -0.262 + 0.004 * k * k, -0.06), (0, -0.1, -1), 0.06, 0.015, FIN, rings=3, sides=5), tg(hp(0.022 * k + 0.011, -0.255 + 0.004 * k * k, -0.11), (0, -0.1, 1), 0.05, 0.014, FIN, rings=3, sides=5)) for k in (-3, -2, -1, 0, 1, 2)]; [tg(hp(0.02 * s, -0.17, 0.045), (1 * s, 0.05, 0.5), 0.17, 0.045, HEAD, rings=5) for s in (1, -1)]
     m.ball(hp(0, -0.02, 0.1), (0.17, 0.17, 0.11), PLATE, 'head', rot((1, 0, 0), 0.15), 0.4); tg(hp(0, -0.15, 0.1), (0, -0.5, 1), 0.22, 0.06, PLATE, flat=0.5, bend=V((0, 1, 0.5)), bendk=0.9); tg(hp(0, -0.17, -0.12), (0, -0.4, -1), 0.24, 0.05, PLATE, bend=V((0, -0.4, 0)), bendk=0.5)
     for s, x in SIDES:
         # two great horns out and up, two lesser straight ones between
-        P = [hp(*p) for p in ((0.1 * s, -0.06, 0.1), (0.3 * s, -0.1, 0.05), (0.52 * s, -0.12, 0.14), (0.56 * s, -0.1, 0.4))]; pipe(m, [curve_(P, i / 11) for i in range(12)], lambda t: 0.075 * (1 - 0.93 * t), PLATE, 'head'); tg(hp(0.07 * s, 0.03, 0.15), (0.35 * s, 0.35, 1), 0.6, 0.07, BONE, bend=V((-0.1 * s, 0.2, 1)), bendk=0.5, rings=8)
+        P = [hp(*p) for p in ((0.1 * s, -0.06, 0.1), (0.3 * s, -0.1, 0.05), (0.52 * s, -0.12, 0.14), (0.56 * s, -0.1, 0.4))]; pipe(m, [curve_(P, i / 11) for i in range(12)], lambda t: 0.075 * (1 - 0.93 * t), PLATE, 'head'); tall and tg(hp(0.07 * s, 0.03, 0.15), (0.35 * s, 0.35, 1), 0.6, 0.07, BONE, bend=V((-0.1 * s, 0.2, 1)), bendk=0.5, rings=8)
         tg(hp(0.08 * s, -0.2, -0.1), (0.3 * s, -0.3, 1), 0.16, 0.028, FIN, rings=5); tg(hp(0.14 * s, 0.0, -0.02), (1 * s, 0.3, 0.1), 0.2, 0.045, HEAD, flat=0.4)
-        wings(m, s, x, [(1.35, 0.1, -0.12), (1.3, 0.16, -0.75), (0.85, 0.2, -1.25), (0.25, 0.22, -1.5)], (0.02, 0.06, -0.5), arm=WING)
+        wings(m, s, x, web or [(1.35, 0.1, -0.12), (1.3, 0.16, -0.75), (0.85, 0.2, -1.25), (0.25, 0.22, -1.5)], root, arm=40 if web else WING)
         for i, (ox, oz, q) in enumerate(((0.02, 0.06, 1.0), (0.13, 0.01, 0.9))): m.shell(s, x, (ox, 0, oz), (0.22 * q, 0.26 * q, 0.12 * q), PLATE, 0.3 + 0.35 * i, 0.6); ring(m.bits, bh(f'upperarm.{x}') + V((0.07 * s, 0, 0.1)), V((0.9 * s, 0, 0.6)), 0.2, 0.04, 0.035, METAL, f'upperarm.{x}', sides=15)
         for k in (-1, 0, 1): tg(bh(f'upperarm.{x}') + V((0.07 * s, 0.13 * k, 0.24)), (0.7 * s, 0.4 * k, 0.8), 0.24, 0.05, METAL, f'upperarm.{x}', bend=V((0, 0, 1)), bendk=0.8)
         m.cuff(f'lowerarm.{x}', 0.1, 0.98, 0.05, 0.055, PLATE); c, d, r = m.on(f'lowerarm.{x}', 0.5); tg(c + V((0, 0.05, r + 0.03)), (-0.3 * s, 0.5, 1), 0.24, 0.06, METAL, f'lowerarm.{x}', flat=0.5); m.ball(c + V((0.05 * s, -r - 0.05, 0.02)), (0.05, 0.02, 0.04), GLOW, f'lowerarm.{x}', g=1); [ring(m.bits, *m.on(f'lowerarm.{x}', t)[:2], m.on(f'lowerarm.{x}', t)[2] + 0.045, 0.035, 0.022, METAL, f'lowerarm.{x}') for t in (0.12, 0.95)]
         m.cuff(f'lowerleg.{x}', 0.0, 0.8, 0.06, 0.05, PLATE); c, d, r = m.on(f'lowerleg.{x}', 0.0); m.ball(c + V((0, -r - 0.03, 0.03)), (0.11, 0.07, 0.13), PLATE, f'lowerleg.{x}', g=0.7); [ring(m.bits, *m.on(f'lowerleg.{x}', t)[:2], m.on(f'lowerleg.{x}', t)[2] + 0.05, 0.035, 0.022, METAL, f'lowerleg.{x}') for t in (0.18, 0.78)]
         f = bh(f'foot.{x}'); K.lathe(m.bits, V((f.x, f.y - 0.1, 0.0)), V((0, 0.16, 1)), [(0, 0.02), (0, 0.23), (0.14, 0.19), (0.3, 0.13), (0.3, 0.02)], CLAW, f'foot.{x}', sides=13)
-    f = m.front(0, CH.z - 0.02); f = f + V((0, 0, -0.06)); m.ball(f, (0.2, 0.07, 0.2), METAL, 'chest', g=0.6, seg=8); m.ball(f + V((0, -0.045, 0)), (0.13, 0.06, 0.13), GLOW, 'chest', g=0.8, seg=14)
-    for s in (1, -1): [tg(f + V((0.07 * s, 0.0, 0.03)), (1 * s, 0.35, q), 0.36, 0.055, METAL, 'chest', flat=0.35, bend=V((0, 1, 0.3)), bendk=0.8, rings=7) for q in (0.75, -0.3)]
+    f = m.front(0, CH.z - 0.02); f = f + V((0, 0, -0.06))
+    if gem: m.ball(f, (0.2, 0.07, 0.2), METAL, 'chest', g=0.6, seg=8); m.ball(f + V((0, -0.045, 0)), (0.13, 0.06, 0.13), GLOW, 'chest', g=0.8, seg=14)
+    for s in (1, -1) if gem else (): [tg(f + V((0.07 * s, 0.0, 0.03)), (1 * s, 0.35, q), 0.36, 0.055, METAL, 'chest', flat=0.35, bend=V((0, 1, 0.3)), bendk=0.8, rings=7) for q in (0.75, -0.3)]
     m.belt(0.06, 0.12, PLATE, th=0.05); fb = m.front(0, HP.z + 0.05) or HP; m.ball(fb + V((0, -0.06, 0)), (0.08, 0.03, 0.07), METAL, 'hips', g=0.9); N.panel(m.bits, [fb + V((0, -0.05, -0.04)), fb + V((0, -0.1, -0.25)), fb + V((0, -0.08, -0.55))], 0.15, 0.014, CLOTH, 'hips', taper=0.15); tg(fb + V((0, -0.08, -0.5)), (0, 0, -1), 0.18, 0.13, METAL, 'hips', flat=0.15, rings=4)
     for s in (1, -1):
         for k in range(2): loc, q = m.at(s * (0.9 + 0.8 * k), HP.z + 0.03, m.wtree); loc and tg(loc, (q.x * 0.4, q.y * 0.4, -1), 0.34, 0.15, PLATE, f'upperleg.{"l" if s > 0 else "r"}', flat=0.25, rings=5, profile=lambda t: 1 - t ** 4)
     flap(m); m.claws(0.13, 0.036, n=3, spread=0.09)
-    hl = m.staff(-0.2, 0.16, 0.03, LEATHER); m.blade(hl, [(-0.09, 0.1, 0.16), (-0.06, 0.05, 0.24), (-0.03, 0.09, 0.42), (0.04, 0.17, 0.62), (0.17, 0.25, 0.8), (0.34, 0.35, 0.92)], FIN, th=0.026)
+    if boss: boss(m)
+    else: hl = m.staff(-0.2, 0.16, 0.03, LEATHER); m.blade(hl, [(-0.09, 0.1, 0.16), (-0.06, 0.05, 0.24), (-0.03, 0.09, 0.42), (0.04, 0.17, 0.62), (0.17, 0.25, 0.8), (0.34, 0.35, 0.92)], FIN, th=0.026)
     BL = (rgb(6, 12, 46), rgb(26, 48, 132), rgb(78, 110, 206))
     def paint(b):
         sk = b.hide(*BL, 4.5) * b.occ; sk = mix(sk, BL[0], N.line(b.x, 0.014) * (b.pid == 1)[..., None] * ss(0.2, 0.6, b.front) * 0.6); gold = b.metal(rgb(96, 74, 56), rgb(232, 206, 170)); pl = b.metal(rgb(20, 16, 34), rgb(76, 66, 104)); pl = mix(pl, gold, ss(0.4, 0.75, np.sin(b.noise(3.0, 2, 4) * 40)) * 0.28)
         web = mix(rgb(22, 18, 42), rgb(70, 58, 96), ss(0.0, 0.9, b.g)) * (0.75 + 0.35 * b.noise(5.0)) * b.occ
         return b.layer(sk, ((LEGS, sk), (HEAD, mix(sk, rgb(8, 8, 30), np.exp(-(((b.ax - 0.078) / 0.05) ** 2 + ((b.z - m.HC.z - 0.03) / 0.03) ** 2)) * ss(0.1, 0.5, b.front) * 0.85)), (PLATE, pl), (METAL, gold), (WING, web), (CLOTH, mix(b.hide(rgb(8, 14, 40), rgb(26, 40, 96), rgb(60, 78, 150)) * b.occ, gold, ss(0.11, 0.125, b.ax))), (CLAW, b.horn(rgb(30, 34, 74), rgb(60, 70, 130), rgb(120, 130, 190))), (LEATHER, pl), (BONE, b.horn(rgb(24, 36, 92), rgb(56, 78, 160), rgb(150, 170, 226))), (MOUTH, rgb(24, 6, 14) * one(b)), (FIN, b.metal(rgb(120, 150, 170), rgb(226, 246, 255))), (GLOW, mix(rgb(20, 170, 50), rgb(150, 255, 130), ss(0.2, 0.9, b.up)) * one(b)), (EYE, rgb(130, 255, 110) * one(b))))
-    m.paint(FORM, paint, glow=[EYE, GLOW], strength=0.5)
+    m.paint(FORM, (lambda b: coat(b, paint(b), m)) if coat else paint, glow=[EYE, GLOW], strength=0.5)
 PLATE = FUR
+@form
+def doomguard(): doomguard_('Doomguard')
 
 
 @form

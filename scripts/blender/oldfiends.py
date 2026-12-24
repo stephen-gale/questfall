@@ -228,9 +228,8 @@ def dreadlord():
     m.paint(FORM, paint, glow=[EYE], strength=0.5)
 
 
-@form
-def felguard():
-    m = make('Felguard', dict(leg=2.45, spine=1.1, sh=0.48, arm=1.55, w=1.3, ak=1.22, lk=0.98, hk=1.4, fk=1.3, waist=0.72, wide=1.45, fingers=4, toes=0, hump=0.6, bend={'spine': 3, 'chest': 12, 'head': -8})); tg, HP, SP, CH, HD = unpack(m); k = 1.0
+def felguard_(name, boss=None, coat=None):      # boss, coat: as doomguard_'s (outhalls.py)
+    m = make(name, dict(leg=2.45, spine=1.1, sh=0.48, arm=1.55, w=1.3, ak=1.22, lk=0.98, hk=1.4, fk=1.3, waist=0.72, wide=1.45, fingers=4, toes=0, hump=0.6, bend={'spine': 3, 'chest': 12, 'head': -8})); tg, HP, SP, CH, HD = unpack(m); k = 1.0
     def sculpt(hb):      # small and square, sunk between the shoulders: a shelf of brow, a wide snarl, a jutting jaw
         hb(0, 0.03, 0.05, 0.13, 1.0, 1.05, 0.95); hb(0, -0.07, -0.04, 0.1, 1.15, 1.0, 1.0); hb(0, -0.12, 0.05, 0.042, 2.2, 0.85, 0.7); hb(0, -0.15, -0.005, 0.032, 1.2, 0.9, 1.1); hb(0, -0.12, -0.115, 0.07, 1.35, 1.0, 0.75)
         for s in (1, -1): hb(0.05 * s, -0.15, 0.015, 0.024, 1.2, 0.8, 0.65, neg=True); hb(0.09 * s, -0.08, -0.05, 0.05)
@@ -255,11 +254,14 @@ def felguard():
     [tg(p + q * 0.03, q * 0.25 + V((0, 0, -1)), 0.3, 0.15, PLATE, f'upperleg.{"l" if a > 0 else "r"}', flat=0.25, rings=5) for a in (1.3, 2.0, -1.3, -2.0) for p, q in (m.at(a, HP.z + 0.06, m.wtree),) if p is not None]
     m.claws(0.1, 0.045, n=4, spread=0.13)
     # a great axe: one broad crescent, a spike behind, runes along it
-    hl = m.staff(-0.7, 0.85, 0.036, LEATHER); d = hl(0, 1, 0) - hl(0, 0, 0); [ring(m.bits, hl(0, q, 0), d, 0.035, 0.06, 0.025, METAL, 'hand.r', sides=9) for q in (-0.7, 0.34, 0.8)]; m.blade(hl, [(0.0, 0.16, 0.36), (0.0, 0.46, 0.24), (0.0, 0.54, 0.44), (0.0, 0.55, 0.62), (0.0, 0.46, 0.84), (0.0, 0.16, 0.72)], NOSE, th=0.032); tg(hl(-0.02, 0.55, 0), hl(-1, 0, 0) - hl(0, 0, 0), 0.32, 0.08, METAL, 'hand.r', flat=0.5, rings=5); tg(hl(0, 0.83, 0), d, 0.32, 0.055, BONE, 'hand.r', rings=5); [m.ball(hl(0.26, q, 0), (0.035, 0.045, 0.045), GLOW, 'hand.r', g=0.8, seg=6, rings=5) for q in (0.44, 0.6)]
+    if boss: boss(m)
+    else: hl = m.staff(-0.7, 0.85, 0.036, LEATHER); d = hl(0, 1, 0) - hl(0, 0, 0); [ring(m.bits, hl(0, q, 0), d, 0.035, 0.06, 0.025, METAL, 'hand.r', sides=9) for q in (-0.7, 0.34, 0.8)]; m.blade(hl, [(0.0, 0.16, 0.36), (0.0, 0.46, 0.24), (0.0, 0.54, 0.44), (0.0, 0.55, 0.62), (0.0, 0.46, 0.84), (0.0, 0.16, 0.72)], NOSE, th=0.032); tg(hl(-0.02, 0.55, 0), hl(-1, 0, 0) - hl(0, 0, 0), 0.32, 0.08, METAL, 'hand.r', flat=0.5, rings=5); tg(hl(0, 0.83, 0), d, 0.32, 0.055, BONE, 'hand.r', rings=5); [m.ball(hl(0.26, q, 0), (0.035, 0.045, 0.045), GLOW, 'hand.r', g=0.8, seg=6, rings=5) for q in (0.44, 0.6)]
     def paint(b):
         T = ((16, 22, 66), (42, 60, 134), (96, 118, 192)); sk = C3(b, T, 4.0); sk = muscle(b, m, sk, rgb(*T[0]), 0.6); hd = facepaint(b, m, sk, rgb(12, 14, 52), rgb(16, 18, 60)); pl = MT(b, (40, 8, 10), (118, 34, 32)); pl = pl * (0.6 + 0.4 * b.occ); st = MT(b, (74, 74, 86), (222, 220, 226)) * (0.6 + 0.4 * b.occ)
         return b.layer(sk, ((LEGS, pl), (HEAD, hd), (PLATE, pl), (METAL, st), (BONE, mix(b.horn(rgb(12, 10, 14), rgb(44, 34, 40), rgb(110, 62, 58)), rgb(150, 40, 30), ss(0.7, 1, b.g) * 0.4)), (LEATHER, C3(b, ((26, 16, 14), (70, 46, 38), (120, 88, 72)))), (CLAW, b.horn(rgb(18, 16, 24), rgb(70, 62, 78), rgb(170, 160, 172))), (TOOTH, IV(b)), (NOSE, st * rgb(108, 104, 128)), (MOUTH, one_(b, 40, 10, 22)), (GLOW, mix(rgb(60, 190, 30), rgb(190, 255, 110), b.g)), (EYE, one_(b, 255, 210, 70))))
-    m.paint(FORM, paint, glow=[EYE, GLOW], strength=0.55)
+    m.paint(FORM, (lambda b: coat(b, paint(b), m)) if coat else paint, glow=[EYE, GLOW], strength=0.55)
+@form
+def felguard(): felguard_('Felguard')
 
 
 if __name__ == '__main__': FORMS[sys.argv[-1]]()
