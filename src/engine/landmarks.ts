@@ -157,7 +157,7 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   gnollcamp: { r: 9, back: 5, mobs: ['gnoll', 'gnollmystic', 'gnollbrute'] }, // (the Riverpaw's, Redridge's)
   lakekeep: { r: 10, back: 7, mobs: ['gnoll', 'gnollbrute', 'gnollmystic'] }, // (Lakeshire and Stonewatch, Redridge folded in)
   orchard: { r: 11, back: 7, mobs: ['boar'] }, // (Elwynn's vineyards, Westfall's orchards: the boars among the windfalls; in the Old Dam's place, Steve 2026-12-17)
-  abbey: { r: 11, back: 8, mobs: ['wolf', 'boar'], face: -65 }, // (Northshire: its porch looks west-south-west, down the road, as on WoW's map)
+  abbey: { r: 12, back: 8, mobs: ['wolf', 'boar'], face: -63 }, // (Northshire: its porch looks west-south-west, down the road, as on WoW's map)
   magetower: { r: 8, back: 6, mobs: ['banditmage', 'woodbandit', 'footpad', 'shadowmage'] }, // (Azora, Ilgalar's tower)
   greatruin: { r: 13, back: 9, mobs: ['ogre', 'ogremage'] }, // (Dire Maul's broken gate)
   ogrecamp: { r: 9, back: 6, mobs: ['ogre', 'ogremage'] }, // (the Gordunni's)
@@ -878,8 +878,11 @@ export function markProps(m: Mark, r: () => number): Prop[] {
       ring(3, 7, m.r - 0.5, [['lm_haybale', 1], ['f_bush_2_a', 1.2], ['sack', 1]], 0.4, 1.3); break;
     }
     case 'abbey':
-      model('lm_abbey', [[0, -0.5, 2.6], [0, -3, 2.6], [0, -5.5, 2.6], [3.8, 0.6, 1.7], [-4.2, 2.6, 1.0], ...[-1, 1].flatMap(s => [2, 3.5, 5].map(x => [s * x, 4.8, 0.5] as [number, number, number]))]);
-      ring(4, 8, m.r - 0.5, [['f_bush_2_a', 1.2], ['hw_gravestone', HW * 1.2], ['mk_barrel', MK]], 0.4, 1.2); break;
+      // (Northshire's, rebuilt from WoW's pictures: the tower house, two long wings on the diagonals behind, two short ones and the porch in front; graves to the right of its doors, a stable at the back.)
+      model('lm_abbey', [[0, 0, 4.4], [0, 5.7, 1.9], ...both([4.6, 6.4, 8.2, 9.4].map(d => [d * 0.707, -d * 0.707, 2.1] as Block)), ...both([[3.7, 3.7, 2.4]]), ...both([[2.75, 8, 0.5]]), [4.6, 8.2, 1], [0, -9, 1.4],
+        [9.1, -0.3, 0.4], [9.25, 0.6, 0.4], [9.45, 1.5, 0.4], [9.6, 2.3, 0.4], [7.3, 3, 0.4], [8.1, 2.75, 0.4], [8.9, 2.5, 0.4]]);
+      for (const [a, d] of [[-1.25, 9.6], [-1.8, 9.2], [1.95, 9.6], [-2.85, 7.6]] as const) put('f_bush_2_a', a, d, 1.1 + r() * 0.3, 0.4, r() * 6.28);
+      put('mk_barrel', -0.62, 9.4, MK, 0.4); break;
     case 'magetower':
       model('lm_mage_tower', [[0, 0, 2.3]]);
       ring(4, 5, m.r - 0.5, [['f_bush_2_a', 1.2], ['rb_stone_l', 0.9]], 0.4, 1.2); break;
