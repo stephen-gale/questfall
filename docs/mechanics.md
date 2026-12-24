@@ -2787,6 +2787,27 @@ mob stands within **15 m** of you and you've **70%** of your health, and a banne
 Timed standing still in everything he does, each class with green gear: 5 to 20 s at level 10, 6 to 42 s at 24, 7 to 34 s at 60, and
 none lost.
 
+## Reputations
+**Out of the game for now** (Steve, 2026-12-24: "don't enable yet"): `REPUTATION.on` in `tuning.ts` is false, which also hides the
+Reputation screen, titles and achievements. The factions, their crests and their places: `docs/reputations.md`. As built (`src/engine/reputation.ts`):
+
+- **Whose:** every zone, dungeon and raid (but Zul'Aman) is one of WoW's factions', 42 to a Commonwealth character. It's named under a quest on the board and on a dungeon's page at the Meeting Stone.
+- **Earning:** a quest handed in gives **500**. A dungeon's or raid's kills give **8** for each point they fill of its bar, and completing it **500**
+  more, told together at the end; so a dungeon is worth about three quests. Points are each character's own, never fall, and stop at 42,000.
+- **Standings**, WoW's own steps, each bringing something once:
+
+| Standing | From | Brings |
+|---|---|---|
+| Neutral | 0 | |
+| Friendly | 3,000 | a purse of five quests' coin |
+| Honoured | 9,000 | a rare item |
+| Revered | 21,000 | an epic item |
+| Exalted | 42,000 | an epic item, and a title |
+
+- What it brings lands at your feet, for your class and level (in a raid, an epic of its own tier). There's nothing to hand in, buy or collect.
+- **Titles** ("of the Shattered Sun") are put on and taken off on the faction's page, and stand under your name on the Character screen.
+- **Achievements:** Exalted with 1, 5, 10 and 20 factions, and one for each faction both sides know.
+
 ## Gear you can see
 Each armour piece worn shows on the warrior in its class's colours: the knight's own plate with its metal recoloured
 (by class, from Recruit's to the last: worn rust-brown iron, dull iron, bright steel, blued steel, blackened steel,
@@ -2999,7 +3020,7 @@ comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"
 
 ### Bosses' own weapons and shields
 
-Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic loot". Every boss of the old world's dungeons and raids leaves WoW's best-known weapons and shields of his own (`src/engine/bossLoot.ts`), only ever ones your class can use, each with its own model and picture. In a dungeon where only the last boss stands, he leaves what the others there do in WoW. No legendaries. (What follows is Claude's.)
+Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic loot". Outland and Northrend the same day ("Yes do it for tbc and wotlk"). Nearly every boss of the dungeons and raids leaves WoW's best-known weapons and shields of his own (`src/engine/bossLoot.ts`, `bossLootFar.ts`), only ever ones your class can use, each with its own model and picture. In a dungeon where only the last boss stands, he leaves what the others there do in WoW. No legendaries. (What follows is Claude's.)
 
 - **How often** (`RIFT_LOOT`): half of the non-set pieces bosses leave are one of their own (`own`), the rest any epic (or rare, where there's no set).
 - **How good** (`bossItem`): a rare (1.5× a green's points) in the levelling dungeons, five levels above the dungeon's, and at Tier 0; past that an epic, its points between the set before the place's and its own. 60% go to your class's main attribute, the rest to Stamina.
@@ -3092,6 +3113,114 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Lothebb (Naxxramus) | Brimstone Staff (staff), The Eye of Nerubb (spear) |
 | Saphiron (Naxxramus) | The Face of Death (shield) |
 | Kel'Thuzar (Naxxramus) | Gressill, Dawn of Ruin (one-handed sword), Kingsfall (dagger), Might of Menethill (two-handed mace), Nerubian Slavemaker (crossbow), Soulseeker (staff), Hammer of the Twisting Nether (one-handed mace), Doomfinger (wand), The Hungering Cold (one-handed sword) |
+| Vazrudan the Herald (Hellfire Rampart) | Hellreaver (spear), Feltooth Eviscerator (dagger), Blood Knight Defender (shield), Crystalfire Staff (staff) |
+| Keli'dun the Breaker (The Blood Furnaces) | Warsong Howling Axe (two-handed axe), Adamantine Repeater (crossbow), The Willbreaker (one-handed sword), Diamond-Core Sledgemace (one-handed mace) |
+| Quagmirrun (The Slave Pen) | Bleeding Hollow Warhammer (one-handed mace), Phosphorescent Blade (one-handed sword), Calming Spore Reed (wand), Coilfang Needler (crossbow) |
+| The Blackened Stalker (The Underbogs) | The Stalker's Fangs (dagger), The Black Stalk (wand), Endbringer (two-handed sword), Stormshield of Renewal (shield) |
+| Nexus-Prince Shaffer (The Mana-Tomb) | Ethereal Warp-Bow (bow), Grand Sceptre of the Nexus-Kings (staff), Warp-Storm Warblade (one-handed sword), Twinblade of Mastery (dagger) |
+| Exarch Maladar (The Auchenay Crypts) | Ironstaff of Regeneration (staff), The Harvester of Souls (one-handed axe), Shaardh the Lesser (one-handed sword) |
+| The Epoch Hunter (Olde Hillsbrad) | Time-Shifted Dagger (dagger), Reaver of the Infinites (two-handed axe), Bloodskull Destroyer (one-handed mace), Amanni Venom-Axe (one-handed axe) |
+| Talon King Ikkis (The Sethekk Hall) | Crow Wing Reaper (two-handed axe), Terrok's Nightmace (one-handed mace), Terrok's Shadowstaff (staff), Talon of Anzuu (dagger) |
+| Murmer (The Shadow Labyrinths) | Greatsword of Horrid Dreams (one-handed sword), Silvermoon Crest Shield (shield), Whispering Blade of Slaying (dagger), Wand of the Netherwing (wand) |
+| Warchief Kargoth Bladefist (The Shattered Hall) | Nexus Torch (wand), Firemaul of Destruction (two-handed mace), Skyfire Hawk-Bow (bow), Runesong Dagger (dagger) |
+| Warlord Kalithrash (The Steam Vault) | Wrathtide Longbow (bow), Serpentcrest Life-Staff (staff) |
+| Aeonis (The Black Mire) | Bloodfire Greatstaff (staff), Lattro's Shifting Sword (one-handed sword), Quantum Blade (two-handed sword), Melmortha's Twilight Longbow (bow) |
+| Pathalion the Calculator (The Mechanarr) | Edge of the Cosmos (one-handed sword), The Sun Eater (one-handed sword), Plasma Rat's Hyper-Scythe (spear), Stellaris (one-handed axe) |
+| Warpsplintered (The Botanicum) | Warpstaff of Arcanum (staff), Greatsword of Forlorn Visions (two-handed sword), Warpsplinter's Thorn (dagger), Aegis of the Sunbird (shield) |
+| Harbinger Skyrisse (The Arcatraxx) | Hungering Spineripper (dagger), Nether Core's Control Rod (wand), Emberhawk Crossbow (crossbow), Warmaul of Infused Light (two-handed mace) |
+| Kael'thos Sunstrider (The Magisters' Terraces) | Sun-Forged Cleaver (one-handed axe), Jaded Crystal Dagger (dagger), Battle-Mace of the High Priestess (one-handed mace) |
+| Moroess (Karazahn) | Emerald Ripper (dagger) |
+| Attumenn the Huntsman (Karazahn) | Steelhawk Crossbow (crossbow) |
+| Maiden of Virtues (Karazahn) | Shard of the Virtuous (one-handed mace) |
+| The Crone (Karazahn) | Blue Diamond Witchwand (wand), Legacy (two-handed axe) |
+| Romullo and Julianna (Karazahn) | Blade of the Unrequited (dagger), Despair (two-handed sword) |
+| Nightbayne (Karazahn) | Dragonheart Flameshield (shield), Nightstaff of the Everliving (staff) |
+| The Curator (Karazahn) | Staff of Infinite Mysteries (staff) |
+| The Shade of Arann (Karazahn) | Tirisfal Wand of Ascendancy (wand) |
+| Netherspight (Karazahn) | Spiteblade (one-handed sword) |
+| Terestian Illhooff (Karazahn) | Fool's Bane (one-handed mace) |
+| Warchief Blackhande (Karazahn) | Triptych Shield of the Ancients (shield) |
+| Prince Malchezzar (Karazahn) | Light's Justice (one-handed mace), Malchezeen (dagger), Nathrezzim Mindblade (dagger), Sunfury Bow of the Phoenix (bow), Gorehowl (two-handed axe) |
+| High King Maulgarr, Kroshh Firehand, Olmm the Summoner, Kigler the Crazed, Blindeyes the Seer (Gruull's Lair) | Hammer of the Naaru (two-handed mace) |
+| Gruull the Dragonkiller (Gruull's Lair) | Aldorri Legacy Defender (shield), Axe of the Gronn Lords (two-handed axe), Bloodmaw Magus-Blade (one-handed sword) |
+| Magtheridonn (Magtheridonn's Lair) | Aegis of the Vindicator (shield), Crystalheart Pulse-Staff (staff), Eredarr Wand of Obliteration (wand), Glaive of the Pit (spear) |
+| The Lurker Beneath (Serpentshrine Caverns) | Mallet of the Tides (one-handed mace) |
+| Leotheros the Blind (Serpentshrine Caverns) | Fang of the Leviathan (one-handed sword) |
+| Fathom-Lord Karathros (Serpentshrine Caverns) | World Breaker (two-handed mace) |
+| Morogrimm Tidewalker (Serpentshrine Caverns) | Luminescent Rod of the Naaru (wand) |
+| Lady Vashje (Serpentshrine Caverns) | Fang of Vashje (dagger), Lightfathom Sceptre (one-handed mace), Serpent Spine Longbow (bow) |
+| Al'arr, the Phoenix God (The Tempest Keep) | Netherbane (one-handed axe) |
+| High Astromancer Solarien (The Tempest Keep) | Ethereum Life-Staff (staff), Heartrazor (dagger), Wand of the Forgotten Star (wand) |
+| Prince Kael'thos (The Tempest Keep) | Rod of the Sun King (one-handed mace), The Nexus Key (staff), Twinblade of the Phoenix (two-handed sword) |
+| Rage Winterchille (Hyjal Summits) | Tracker's Blade (dagger) |
+| Anetherion (Hyjal Summits) | Bastion of Light (shield), Blade of Infamy (one-handed sword), Pillar of Ferocity (staff) |
+| Kaz'roggal (Hyjal Summits) | Hammer of Atonement (one-handed mace), Kaz'roggal's Hardened Heart (shield) |
+| Azgalorr (Hyjal Summits) | Boundless Agony (dagger) |
+| Archimonde the Defiler (Hyjal Summits) | Antonidus's Aegis of Rapt Concentration (shield), Apostle of Arguss (staff), Bristleblitz Striker (bow), Cataclysm's Edge (two-handed sword), Tempest of Chaos (one-handed sword) |
+| High Warlord Naj'entos (The Black Temple) | Halberd of Desolation (spear), Rising Tide (one-handed axe), The Maelstrom's Fury (dagger) |
+| Supremos (The Black Temple) | Legionkiller (crossbow), The Brutalizer (one-handed axe) |
+| Terron Gorefiend (The Black Temple) | Soul Cleaver (two-handed axe) |
+| Gurtog Bloodboil (The Black Temple) | Messenger of Fate (dagger), Wand of Prismatic Focus (wand) |
+| Reliquary of the Lost Soul (The Black Temple) | Torch of the Damned (two-handed mace) |
+| Mother Shahrazz (The Black Temple) | Blade of Savagery (one-handed sword) |
+| Illidann Stormrage (The Black Temple) | Black Bow of the Betrayer (bow), Bulwark of Azzinnoth (shield), Crystal Spire of Karaborr (one-handed mace), Shard of Azzinnoth (dagger), Zhar'dhoom, Greatstaff of the Devourer (staff) |
+| Hex Lord Malacrasse (Zul'Amann) | Heartless (one-handed sword) |
+| Zul'jinn (Zul'Amann) | Ancient Amanni Longbow (bow), Blade of Twisted Visions (one-handed sword), Cleaver of the Unforgiving (one-handed axe), Dark Blessing (one-handed mace), Jin'rohkk, the Great Apocalypse (two-handed sword) |
+| Kalecgoss (The Sunwell Plateaus) | Dragonscale-Encrusted Longblade (one-handed sword), Fang of Kalecgoss (dagger) |
+| Brutalluss (The Sunwell Plateaus) | Reign of Misery (one-handed mace) |
+| Felmist (The Sunwell Plateaus) | Grand Magister's Staff of Torrents (staff), Sword Breaker's Bulwark (shield) |
+| Grand Warlock Alythes, Lady Sacrolashe (The Sunwell Plateaus) | Archon's Gavel (one-handed mace), Golden Bow of Quel'Thallas (bow), Shiv of Exsanguination (dagger) |
+| M'uruu, Entropiuss (The Sunwell Plateaus) | Aegis of Angelic Fortune (shield), Muramassa (one-handed sword) |
+| Kil'jaedenn the Deceiver (The Sunwell Plateaus) | Apollyon, the Soul-Render (two-handed sword), Crux of the Apocalypse (dagger), Golden Staff of the Sin'dorai (staff), Hammer of Sanctification (one-handed mace), Sunflare (dagger) |
+| Ingvarr the Plunderer (Utgard Keep) | Ingvarr's Monolithic Cleaver (two-handed axe), Enraged Feral Staff (staff), Wand of the San'layne (wand), Dagger of Betrayal (dagger) |
+| Keristrassa (The Nexxus) | Glacier Sharpened Vileblade (dagger), War Mace of Unrequited Love (one-handed mace), Bulwark of the Noble Protector (shield) |
+| Anub'arrak (Azjol-Nerab) | Rod of the Fallen Monarch (wand), Crypt Lord's Deft Blade (one-handed sword), Cobweb Machete (dagger), Life-Staff of the Web Lair (staff) |
+| Herald Volazz (Ahn'kahat) | Wand of Ahn'kahat (wand), Staff of Sinister Claws (staff), Titanium Compound Bow (bow), Amanittar Skullbow (crossbow) |
+| The Prophet Tharron'ja (Drak'Tharun Keep) | Tharron'ja's Aegis (shield), Mojo Masked Crusher (two-handed mace), Summoner's Stone Gavel (one-handed mace), Cursed Lich Blade (one-handed sword) |
+| Cyanigossa (The Violet Holds) | Jailer's Baton (staff), Saliva Corroded Pike (spear), Riot Shield (shield), The Key (one-handed axe) |
+| Gal'darrah (Gundrakk) | Witch Doctor's Wildstaff (staff), Wand of Sserattus (wand), Drakkarri Hunting Bow (bow) |
+| Sjonnirr the Ironshaper (The Hall of Stones) | The Fleshshaper (dagger), Hammer of Grief (two-handed mace) |
+| Lokken (The Hall of Lightnings) | Ancient Measuring Rod (wand), Colossal Skull-Clad Cleaver (two-handed axe), Lightning Giant Staff (staff) |
+| Ley-Guardian Eregoss (The Occulus) | Lifeblade of Belgaristrass (dagger), The Interrogator (one-handed sword), Cloudstrider's Waraxe (one-handed axe) |
+| Mal'Gannis (The Culling of Strathholme) | Leekah's Shield (shield), Dreadlord's Blade (two-handed sword), Royal Crest of Lordaeran (shield) |
+| King Ymirron (Utgard Pinnacle) | Trophy Gatherer (bow) |
+| The Blackest Knight (The Trial of the Champions) | Spectral Kris (dagger), Peacekeeper Blade (one-handed sword), Aledarr's Battlestar (one-handed mace), Marrowstrike (spear) |
+| Devourer of the Souls (The Forge of the Souls) | Tower of the Mouldering Corpse (staff), Heartshiver (dagger), Seethe (one-handed sword), Lucky Old Sun (one-handed mace) |
+| Scourgelord Tyrannuss (The Pits of Saron) | Protector of Frigid Souls (shield), Engraved Gargoyle Femur (staff), Rimefang's Claw (one-handed sword), Surgeon's Needle (dagger) |
+| Marwynn (The Hall of Reflections) | Splintered Door of the Citadel (shield), Orca-Hunter's Harpoon (spear), Falrick's Wrist-Chopper (one-handed axe), Soulsplinter (wand) |
+| Sarthareon (The Obsidean Sanctum) | Staff of Restraint (staff) |
+| Malygus the Spell-Weaver (The Eye of Eternety) | Barricade of Eternity (shield), Greatstaff of the Nexus (staff), Hailstorm (one-handed sword), Ice Spire Sceptre (one-handed mace) |
+| Flame Leviathon (Ulduan) | Firesoul (one-handed sword), Ironsoul (two-handed mace), Petrified Ivy Sprig (wand) |
+| Ignus the Furnace Master (Ulduan) | Relentless Edge (spear), Intensity (staff), Worldcarver (two-handed axe) |
+| Razorscail (Ulduan) | Razorscail Talon (one-handed sword) |
+| XT-002 Deconstructer (Ulduan) | Golem-Shard Sticker (dagger), Pulsing Spellshield (shield), Twisted Visage (staff) |
+| Runemaster Molgeym, Stormcaller Brundur, Steelbreacher (Ulduan) | Rune-Etched Nightblade (one-handed sword), Stormtip (dagger), Rapture (staff) |
+| Algalan the Observer (Ulduan) | Bulwark of Algalan (shield), Constellus (one-handed mace), Dreambinder (staff) |
+| Kolagarn (Ulduan) | Spire of Withering Dreams (staff) |
+| Auriya (Ulduan) | Siren's Cry (bow), Stonerender (one-handed mace) |
+| Freyja (Ulduan) | The Lifebinder (staff), Unraveling Reach (staff) |
+| Thorum (Ulduan) | Vulmirr, the Northern Tempest (one-handed mace) |
+| Hodur (Ulduan) | Northern Barrier (shield), Staff of Endless Winter (staff) |
+| Mimeron (Ulduan) | Pulse Baton (one-handed mace) |
+| General Vezaks (Ulduan) | Shadowbite (dagger), Lotraffen, Spear of the Damned (spear), Sceptre of Lost Souls (wand) |
+| Yogg-Saran (Ulduan) | Abadon (two-handed sword), Deliverance (crossbow), Devotion (staff), Earthshaper (two-handed mace), Touch of Madness (one-handed axe) |
+| Gormuk the Impaler, Dreadscayle, Acidmaugh, Icehowle (The Trial of the Crusaders) | Blade of the Unbroken Covenant (one-handed sword), Hellion Glaive (spear) |
+| Lord Jaraxxas (The Trial of the Crusaders) | Orcish Deathblade (dagger), Lionhead Slasher (one-handed axe), Death's Head Crossbow (crossbow) |
+| Gorgrim Shadowcleeve (The Trial of the Crusaders) | Justicebringer (two-handed axe), Bastion of Purity (shield) |
+| Fjola Lightbain, Eydis Darkbain (The Trial of the Crusaders) | Icefall Blade (dagger), Reckoning (two-handed sword), Enlightenment (staff) |
+| Anub'arakk the Traitor (The Trial of the Crusaders) | Archon Glaive (spear), Crusader's Glory (one-handed sword), Blackhorn Bludgeon (one-handed mace), Misery's End (one-handed mace) |
+| Lord Marrowgarr (The Icecrown Citadell) | Bone Warden's Splitter (one-handed axe), Bryntroll, the Bone Arbiter (two-handed axe), Frozen Bonespike (dagger) |
+| Lady Deathwisper (The Icecrown Citadell) | Zodd's Repeating Longbow (bow), Heartpierce (dagger), Nibelung (staff) |
+| High Overlord Saurfeng (The Icecrown Citadell) | Neverending Winter (shield), Midnight Sun (dagger) |
+| Deathbringer Saurfeng (The Icecrown Citadell) | Ramaladne's Blade of Culling (two-handed axe), Bloodvenom Blade (one-handed sword), Mag'harri Chieftain's Staff (staff) |
+| Rotfayce (The Icecrown Citadell) | Rib Spreader (dagger), Trauma (one-handed mace), Corpse-Impaling Spike (wand) |
+| Festergutt (The Icecrown Citadell) | Gutbuster (one-handed mace), Distant Land (staff) |
+| Professor Putricyde (The Icecrown Citadell) | Flesh-Carving Scalpel (dagger), Rigormortis (one-handed sword) |
+| Prince Valanarr, Prince Taldarim, Prince Kelseth (The Icecrown Citadell) | Herssir's Greatspear (spear), Soulbreaker (one-handed sword), Wand of Ruby Claret (wand) |
+| Sister Svalnar (The Icecrown Citadell) | Oxheart (two-handed mace), Nightmare Ender (wand), Sister Svalnar's Aether Staff (staff) |
+| Sindragossa (The Icecrown Citadell) | Lost Pavise of the Blue Flight (shield) |
+| Blood-Queen Lana'thell (The Icecrown Citadell) | Bloodsipper (dagger), Icecrown Glacial Wall (shield), Dying Light (staff) |
+| The Lich King (The Icecrown Citadell) | Bloodsurge, Kel'Thuzar's Blade of Agony (one-handed sword), Fal'inrushe, Defender of Quel'Thallas (crossbow), Glorenzelge, High-Blade of the Silver Hand (two-handed sword), Havoc's Call, Blade of Lordaeran Kings (one-handed axe), Oathbinder, Charge of the Ranger-General (spear), Royal Sceptre of Terenus II (one-handed mace), Archuss, Greatstaff of Antonidus (staff), Heaven's Fall, Kryss of a Thousand Lies (dagger) |
 
 ## The Lore Library
 Pause menu → **Lore Library** (Steve, 2026-12-24: "I want a Lore Library where it has info about each zone, dungeon, boss. Accessible from the pause menu"): every zone, dungeon and raid by region, in the order you come to them, each with its story and those of its bosses, with their pictures. Each opens as you unlock it ("Open as you unlock them, not beat"; `loreOpen`): a zone's once you've been there, a dungeon's or raid's, all its bosses included, once it's open at the Meeting Stone; the rest are listed with a lock and what opens them. Back is at the top of every page as well as the foot, held there with the title. The Meeting Stone's **Lore** button shows the same for the dungeon picked, once it's open.

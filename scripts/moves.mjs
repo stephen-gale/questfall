@@ -6,6 +6,7 @@ import { Document, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, meshopt, resample } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
+import { save } from './pack.mjs';
 
 const [knight, rig] = process.argv.slice(2);
 /** File → its clips, as they're to be called. Hit_A is the stance they're all fitted by: keep it. */
@@ -62,5 +63,5 @@ for (const [file, names] of TAKE) {
   }
 }
 await doc.transform(resample(), dedup(), meshopt({ encoder: MeshoptEncoder }));
-await io.write('public/models/moves.glb', doc);
+await save('public/models/moves.glb', doc);
 console.log(doc.getRoot().listAnimations().map(a => `${a.getName()} ${a.listChannels().length}`).join('\n'));

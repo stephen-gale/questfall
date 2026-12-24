@@ -9,6 +9,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, meshopt, prune, weld } from '@gltf-transform/functions';
 import { MeshoptEncoder } from 'meshoptimizer';
 import { smoothNormals } from './smooth.mjs';
+import { save } from './pack.mjs';
 
 const [dir, ...only] = process.argv.slice(2), OUT = 'public/models/tiers';
 if (!dir) throw new Error('usage: node scripts/build-tiers.mjs <dir> [set ...]');
@@ -26,6 +27,6 @@ for (const who of readdirSync(dir).sort()) for (const f of readdirSync(`${dir}/$
   for (const n of doc.getRoot().listNodes()) if (n.getMesh() && !n.getName().startsWith('Tier_')) n.dispose();
   await doc.transform(prune({ keepAttributes: true, keepLeaves: true }), dedup(), weld(), smoothNormals(45), meshopt({ encoder: MeshoptEncoder }));
   const out = `${OUT}/${set}${race ? `_${race}` : ''}.glb`;
-  await io.write(out, doc); total += statSync(out).size;
+  await save(out, doc); total += statSync(out).size;
 }
 console.log(`${readdirSync(OUT).length} files, ${(total / 1e6).toFixed(1)} MB of models`);

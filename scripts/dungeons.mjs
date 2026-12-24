@@ -9,6 +9,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, meshopt, prune, weld } from '@gltf-transform/functions';
 import { MeshoptEncoder } from 'meshoptimizer';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { save } from './pack.mjs';
 
 const dir = process.argv[2], only = process.argv[3]?.split(','); // (`only`: just the pieces whose names start so, as dg_gw,dg_he: the rest are left as they are)
 await MeshoptEncoder.ready;
@@ -40,7 +41,7 @@ for (const name of names) {
   mesh.addPrimitive(one);
   await doc.transform(prune(), dedup(), weld(), meshopt({ encoder: MeshoptEncoder }));
   const out = `public/models/props/${name}.glb`;
-  await io.write(out, doc);
+  await save(out, doc);
   bytes += statSync(out).size;
 }
 const FILE = 'src/engine/dungeonModels.ts', mine = n => !only || only.some(o => n.startsWith(o));

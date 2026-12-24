@@ -50,6 +50,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - **Memory and downloads** (2026-12-24): a mob's model is fetched for the zone it lives in and let go once you're two zones on (`requestAhead`, `letGo` in `models.ts`,
   `stock` in `view.ts`), so ask `enemyReady` before drawing one, and `request` (kept for good) only for what belongs to the player. Never fetch every model in the background.
   A mob's parts of one material are joined as it loads (`joinParts`, `bodies.ts`): don't look a mob's part up by name in the game. `screen.cjs` fails a mob that never appears and notes each zone's draw calls.
+- **Models are stored packed** (2026-12-24; GitHub Pages holds 1 GB): every script that writes a GLB ends with `save` (`scripts/pack.mjs`), never `io.write`; `node scripts/pack.mjs` packs any that aren't.
 - **No stutters** (2026-12-24): in the frame loop never ask the page for a size (`clientWidth`, `getBoundingClientRect`...: kept in `View.box`, `framesFoot`), and set words only when they change (`write`, `main.ts`).
   A glow that pulses is painted once and its opacity moved (`glowing`, `style.css`), never an animated `box-shadow`. A canvas is blurred once, whole (`softened`, `world.ts`), never stroke by stroke.
   The zone ahead is built in steps (`layGround`): anything slow added there needs a `yield`.
@@ -77,9 +78,10 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - **Gear** (Steve 2026-12-24): weapons are our own, each after a WoW picture (`scripts/blender/weapons.py`, `weaponkit.py`; built with `GWEAPONS=`; which level holds which: `gearLook.ts`), and the bag's icons are pictures of the models
   (`public/item-icons/`): after changing a weapon or a set, run `node scripts/item-icons.mjs <name>` (`src/gearShots.ts`, which also draws a hero in anything, to check by eye).
   Armour has WoW's eight slots, bracers and belt too: every set on every race is made again on the players' bodies by `scripts/armour.sh` (after a change to a body or a set).
-- **Bosses' own weapons and shields** (Steve 2026-12-24; no legendaries yet): `src/engine/bossLoot.ts`, a row each (model `gw_<look>`, picture `w_<look>`, who leaves it), modelled in `scripts/blender/weapons_bosses.py`.
-  A new one needs its model, its picture, how it's drawn if it isn't a long blade (`HOW` in `scripts/item-icons.mjs`) and its row in `docs/mechanics.md`. The old world only so far.
+- **Bosses' own weapons and shields** (Steve 2026-12-24; no legendaries yet): `src/engine/bossLoot.ts` (Outland's and Northrend's in `bossLootFar.ts`), a row each (model `gw_<look>`, picture `w_<look>`, who leaves it), modelled in `scripts/blender/weapons_bosses.py` and `weapons_far.py`.
+  A new one needs its model, its picture, how it's drawn if it isn't a long blade (`HOW` in `scripts/item-icons.mjs`) and its row in `docs/mechanics.md`.
 - **Lore Library** (Steve 2026-12-24): `src/ui/lore/` has the story of every zone, dungeon, raid and boss (pause menu, and Lore at the Meeting Stone). A new one needs its words there, names written `{id}`, and a boss his picture (`scripts/companion_icons.py bosses <id>`).
+- **Reputations** (`docs/reputations.md`; built, **off** until Steve says: `REPUTATION.on` in `tuning.ts`): a new zone, dungeon or raid needs its faction in `REPS` (`src/engine/reputation.ts`), and a new faction its crest (`scripts/crests.py`).
 - **Rare elites** (`docs/rares.md`): WoW's own only, each in its own zone, in its picture's colours, under a near name. One line each in `scripts/rares/rares.txt`;
   `scripts/rares/coats.py` makes `src/engine/rareList.ts` and the coats (`public/models/r-*.webp`) from it. Moves by kind: `src/engine/rares.ts`.
 - **Zone rules** (Steve 2026-12-19): every rule a wild zone's layout, roads, mobs and quests must keep, and each zone's WoW counterpart, settlement and set pieces: `docs/zone-rules.md`. Read it before any zone change and check the change in game, not only on the map (roads stop only at landmarks, never abruptly).
