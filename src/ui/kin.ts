@@ -20,5 +20,47 @@ export const WEARS: Record<string, string[]> = {
 /** Those sat on a mount, on a rig of the beast's own: the player's figure in the saddle (herokit.py's `seated`). */
 export const RIDES: Record<string, string> = { zelliek: 'knight', rivendair: 'knight', rivendere: 'knight', attumenn: 'knight', korthaz: 'knight_dwarf', blaumeuxx: 'mage', mandokirr: 'knight_troll' };
 
+/** Everyone on the standard body of a kind that players can't be (scripts/blender/kinds.py builds the two-legged ones). */
+export const KIN: Record<string, string[]> = {
+  arakkoa: ['arakkoamage', 'ikiss'],
+  auchenai: ['maladaar'],
+  amnennar: ['araj'],
+  bloodelf: ['bloodknight', 'demonhunter', 'gathios', 'kaelthas', 'leotheras', 'pathaleon', 'sanguinar', 'telonicus', 'thaladred', 'valanar', 'veras', 'zerevor'],
+  bloodelfcaster: ['capernian', 'malande', 'solarian'],
+  broken: ['akama', 'brokenseer'],
+  centaur: ['kromzer'],
+  corehound: ['chromaggos', 'magmadarr'],
+  doomguard: ['azrethok', 'kazzek'],
+  doomwalker: ['felreaver'],
+  dreadlord: ['malganis', 'sathrovarr'],
+  drakonid: ['baltharus'],
+  earthcaller: ['charlgah'],
+  ethereal: ['etherealcaster', 'shaffar'],
+  felguard: ['taragamon'],
+  frostwyrm: ['sindragosa'],
+  gnollbrute: ['hogger'],
+  grulloc: ['durn'],
+  magnataur: ['gormok'],
+  naga: ['kalithresh', 'karathress', 'najentus'],
+  nerubian: ['anubarak'],
+  ogre: ['gordokk', 'mugthul', 'rareogre'],
+  protodrake: ['razorscale'],
+  satyr: ['illhooff', 'satyrcaster', 'satyrrogue'],
+  scalebane: ['drakkisath'],
+  valkyr: ['eydis', 'fjola'],
+  vrykul: ['ingvar', 'ironvrykul', 'tyrannus', 'vrykulseer', 'ymirjar', 'ymirjarseer', 'ymiron'],
+  wyrm: ['cyanigosa', 'eregos', 'halion', 'kalecgos', 'keristrasza', 'malygos', 'nefarion', 'onyxea', 'sartharion', 'vaelastrass'],
+};
+
+/** Bosses with a body of their own, as WoW gave them: nothing else in the game is of their kind, or theirs is a different shape from it. */
+export const OWN = new Set([
+  'akumei', 'alar', 'algalon', 'alythess', 'archaedus', 'archimonde', 'auriaya', 'ayamis', 'brutallus', 'buruu', 'cthunn', 'deathwhisper', 'devourer',
+  'entropius', 'festergut', 'feugenn', 'flamewatcher', 'freya', 'glutt', 'grobulus', 'hakkarr', 'hodir', 'icehowl', 'icewatcher', 'illidan', 'jaraxxus',
+  'kazrogal', 'kelthuzadd', 'kiljaeden', 'kologarn', 'kurinnax', 'lanathel', 'leviathan', 'loken', 'lurkerbelow', 'maexna', 'magtheridonn',
+  'maidenvirtue', 'malchezzar', 'marrowgar', 'maulgarr', 'mimiron', 'murmur', 'muru', 'omen', 'ourro', 'patchwerck', 'ragnarros', 'reliquary',
+  'skyriss', 'stonewatcher', 'stormwatcher', 'supremus', 'thadius', 'thalnus', 'tharonja', 'theradris', 'thermaplugg', 'thorim', 'vashj', 'vazruden',
+  'veklorr', 'veknilosh', 'vezax', 'warpsplinter', 'xt', 'yoggsaron',
+]);
+
 /** Everyone drawn at the players' proportions (a smaller head, a little taller and slimmer). */
 export const WEARERS = new Set(Object.values(WEARS).flat());
