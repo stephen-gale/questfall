@@ -3,6 +3,7 @@ import { ACHIEVEMENTS, BOSS_TYPES, CATEGORIES, FAMILIES, FOES, REGIONS, newlyEar
 import { emptyStats, track, getAccountStats, getStats, checkAchievements } from './stats';
 import { ENEMY_NAMES, type EnemyType } from '../engine/tuning';
 import { ZONES } from '../engine/world';
+import { MAPS } from '../engine/maps';
 import { GUARDIANS, GUARDIAN_IDS } from '../engine/guardians';
 import { ZONE_RARES } from '../engine/rares';
 import { ARMOUR_SLOTS, CLASSES, SETS, epicItem, type Item } from '../engine/loot';
@@ -68,6 +69,7 @@ describe('achievements', () => {
     for (const z of ZONES) expect(REGIONS.filter(r => r.zones.includes(z)).length, z).toBe(1);
     const asked = ACHIEVEMENTS.find(a => a.id === 'bosses-all')!;
     expect(asked.goal).toBe(GUARDIAN_IDS.length);
+    for (const z of ZONES) if ((MAPS[z].bosses?.length ?? 0) > 1) expect(ACHIEVEMENTS.find(a => a.id === `cleared-${z}`)?.goal, z).toBe(MAPS[z].bosses!.length); // (a raid cleared)
     for (const g of GUARDIAN_IDS) expect(ZONES as string[], g).toContain(GUARDIANS[g].zone);
   });
   it('can each be earned: a character with everything has them all', () => {
