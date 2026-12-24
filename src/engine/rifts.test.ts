@@ -219,10 +219,13 @@ describe('the dungeons and raids', () => {
       const got = of(() => dungeon(atStone(level), id).state, 6, set, s => { s.have = { ...best }; s.looks = [...looks]; });
       expect(got.length, id).toBe(6); expect(new Set(got.map(i => i.kind)).size, id).toBeGreaterThan(1);
     }
-    // (No set there: a rare, now and then an epic; at 60 the piece and the token, and now and then a weapon of the boss's own: bossLoot.test.ts.)
+    // (No set there: a rare, now and then an epic; at 60 a piece of the set, the token and a piece of none.)
     const low = sets(() => dungeon(atStone(20), 'ragefire').state, 30, s => { for (const c of s.camps) c.status = 'cleared'; }), epics = low.filter(i => i.rarity === 'epic').length;
     expect(low.length).toBe(30); expect(low.filter(i => i.rarity === 'blue').length).toBe(30 - epics); expect(epics).toBeGreaterThan(0); expect(epics).toBeLessThan(15);
-    for (const id of ['crypt', 'crypt+', 'moltencore']) expect(sets(() => dungeon(atStone(), id).state, 3, s => { for (const c of s.camps) c.status = 'cleared'; }).filter(i => i.rarity === 'epic' && !isSetPiece(i) && !armOf(i))).toEqual([]);
+    for (const id of ['crypt', 'crypt+', 'moltencore']) {
+      const left = sets(() => dungeon(atStone(), id).state, 3, s => { for (const c of s.camps) c.status = 'cleared'; }).filter(i => i.rarity === 'epic' || isSetPiece(i) || armOf(i));
+      expect(left.filter(i => isSetPiece(i)).length, id).toBe(3); expect(left.filter(i => !isSetPiece(i)).length, id).toBe(3);
+    }
     const done = clearRift(enter(atStone(), 'crypt+').state); expect(done.ev.filter(e => e.type === 'token')).toMatchObject([{ set: 1, n: 1 }]); expect(done.s.recent.tokens).toEqual({ 1: 1 });
     expect(clearRift(dungeon(atStone(), 'ragefire').state).s.recent.tokens).toBeUndefined();
   }, 60000);

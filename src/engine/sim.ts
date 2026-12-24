@@ -1099,7 +1099,7 @@ function endRift(s: State, body: Enemy, ev: GameEvent[]) {
   const r = s.rift!, set = leaves(s);
   if (set !== null) {
     setPiece(s, body, set, ev); giveToken(s, body, set, ev);
-    const own = ownArm(s, body, RIFT_LOOT.ownLast); if (own) intoBody(s, body, own, ev);
+    intoBody(s, body, ownArm(s, body, RIFT_LOOT.own) ?? loneEpic(s, set), ev); // (Steve 2026-12-24: "bosses should drop a set piece and a non set piece")
   } else intoBody(s, body, ownArm(s, body, RIFT_LOOT.own) ?? rareOrEpic(s), ev);
   r.home = spotBy(s, 1.2);
   const been = s.recent.rifts ??= [];

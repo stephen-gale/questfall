@@ -1,7 +1,7 @@
 // The old world's bosses' own weapons and shields (Steve 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses
 // classic loot"): WoW's best known from each, under its name (a letter changed where it's a person's), each its own model
 // (scripts/blender/weapons.py and weapons_bosses.py, from WoW's pictures). In a dungeon where only the last boss stands he
-// leaves what the others there do in WoW. How often: RIFT_LOOT.own and ownLast; how good: `bossItem`.
+// leaves what the others there do in WoW. How often: RIFT_LOOT.own; how good: `bossItem`.
 import type { GuardianId } from './guardians';
 import { CLASS_GEAR, EPIC, LOOT, PRIMARY, armourFor, ratingFor, type ClassId, type Item, type ItemKind, type WeaponType } from './loot';
 import type { Step } from './rifts';
