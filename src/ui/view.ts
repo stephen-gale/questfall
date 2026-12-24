@@ -26,7 +26,9 @@ import { QUESTS, con, killQuest, type Con } from '../engine/talents';
 import { GAME_ICONS, ICON_TURN, TURN_MATRIX } from './gameIcons';
 import type { Rarity } from '../engine/loot';
 import type { Enemy, GameEvent, Shot, State, Vec } from '../engine/types';
-import { buzz, groundOf, missileOf, sfx } from './audio';
+import { buzz, missileOf, sfx } from './audio';
+import { scapeOf, stepOf } from './soundscape';
+import { MOVE_SOUNDS, SKILL_SOUNDS } from './skillSounds';
 import { Fx } from './fx';
 import { Meteors } from './meteors';
 import { SkillFx, skillColour } from './skillFx';
@@ -752,6 +754,8 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType>, Ways> = {
 /** (The guardians move as their kind, slower for their size.) */
 export const CLIPS: Record<EnemyType, Ways> = { ...MOB_CLIPS, ...Object.fromEntries(RIVAL_TYPES.map(t => [t, { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.1 }])) as Record<RivalType, Ways>, ...Object.fromEntries(GUARDIAN_IDS.map(g => { const c = MOB_CLIPS[GUARDIANS[g].base]; return [g, { ...c, idle: GUARDIANS[g].idle ?? c.idle, runScale: c.runScale * 0.75 }]; })) as Record<GuardianId, Ways> };
 /** What colour a guardian's signature moves are, by what they're made of. */
+/** What a guardian's burst sounds like, by what it's of. */
+const NOVA_SOUNDS: Record<MoveLook, string> = { earth: 's_quake', frost: 's_freeze', fire: 'land_fireBlast', storm: 's_storm', venom: 's_poison', blood: 's_howl', water: 'land_waterbolt' };
 const MOVE_COLOURS: Record<MoveLook, number> = { earth: 0xd8a860, frost: 0x9fd8ff, fire: 0xff8030, storm: 0xb8a0ff, venom: 0x90e040, blood: 0xff4030, water: 0x50b8f0 };
 
 /** The behind-the-back camera, as WoW zoomed right out (Steve): 15 m back and 8.5 m up, about 25° down, with a wide
@@ -1576,7 +1580,7 @@ export class View {
       if (d > 3) this.lastStep = { x: px, z: pz, walked: 0 }; // a teleport or a new run
       else if (p1.action.kind !== 'charge') {
         this.lastStep.walked += d; this.lastStep.x = px; this.lastStep.z = pz;
-        if (this.lastStep.walked > (p1.mounted ? 1.1 : 1.4) && cur.phase === 'fight') { this.lastStep.walked = 0; const g = groundOf(cur.place); if (p1.mounted) sfx.ridden(g, this.steed?.kind.foot ?? 'hoof'); else sfx.step(g); }
+        if (this.lastStep.walked > (p1.mounted ? 1.1 : 1.4) && cur.phase === 'fight') { this.lastStep.walked = 0; const k = zoneKind(cur.worldSeed), g = stepOf(k, cur.place); if (p1.mounted) sfx.ridden(g, this.steed?.kind.foot ?? 'hoof'); else sfx.step(g, scapeOf(k, cur.place).echo); }
       } else { this.lastStep.x = px; this.lastStep.z = pz; }
     } else this.lastStep = { x: px, z: pz, walked: 0 };
     this.ghostly(cur);
@@ -2231,6 +2235,14 @@ export class View {
    *  again next time). */
   private called = new Set<number>();
   /** A camp turning on you: the nearest of it calls out (its family's voice). */
+  /** An ability used: its own sound (skillSounds.ts), or his pet's cry. The eight whose sound comes with what they set
+   *  off (Charge, Thunder Clap, the traps) wait for that. */
+  private abilitySound(id: AbilityId, s: State) {
+    if (SKILL_SOUNDS[id as SkillId]?.pet && s.pet) sfx.voice(PET_FAMILIES[s.pet.family].model, 'a');
+    if (id === 'charge' || id === 'thunderclap' || id === 'trap') return;
+    const own = MOVE_SOUNDS[ownMove(this.cls, id)];
+    if (own) sfx.cue(own, id === 'heroic' || id === 'cleave' ? 0.35 : 0.6, { delay: id === 'heroic' || id === 'cleave' ? 0 : 0.1 }); // (as the blow lands, near enough)
+  }
   private campCalls(s: State) {
     const busy = new Map<number, Enemy>();
     for (const e of s.enemies) {
@@ -2257,7 +2269,7 @@ export class View {
             const w = at(e.pos.x, e.pos.z, 1);
             this.fx.sparksAt(w, new THREE.Vector3(0, 0.4, 0), 5, 0xffd8a0);
             this.fx.text(w, String(e.damage), e.crit ? 'pet crit' : 'pet', v?.bar);
-            sfx.hit(false);
+            sfx.hit(false, 0.4);
             break;
           }
           const dir = new THREE.Vector3(e.pos.x - p.pos.x, 0, e.pos.z - p.pos.z).normalize();
@@ -2267,19 +2279,19 @@ export class View {
           // smaller for a bleed's tick; a crit the same colour, much bigger, slammed in then held before it rises.
           const auto = (e.kind === 'strike' && !isCaster(this.cls)) || e.kind === 'thorns';
           this.fx.text(where, String(e.damage), e.fury ? `dmg fury${e.hitstop ? ' big' : ''}` : `dmg${auto ? '' : ' yel'}${e.kind === 'bleed' ? ' dot' : ''}${e.crit ? ' crit' : ''}`, v?.bar);
-          if (e.kind === 'charge') { this.fx.ring(at(p.pos.x, p.pos.z), 1.6, 0xffe0a0, 0.35, 0.18); this.fx.smoke.puff(p.pos.x, p.pos.z, 0.8, 5, this.fx.rubble.dust(), { size: 0.85, out: 1.4, alpha: 0.45 }); this.fx.rubble.chips(p.pos.x, p.pos.z, 0.7, 6); if (this.cls !== 'paladin') sfx.chargeHit(); } // (Hammer of Justice: its landing is the hammer's own sound)
+          if (e.kind === 'charge') { this.fx.ring(at(p.pos.x, p.pos.z), 1.6, 0xffe0a0, 0.35, 0.18); this.fx.smoke.puff(p.pos.x, p.pos.z, 0.8, 5, this.fx.rubble.dust(), { size: 0.85, out: 1.4, alpha: 0.45 }); this.fx.rubble.chips(p.pos.x, p.pos.z, 0.7, 6); if (this.cls === 'knight') sfx.chargeHit(); else if (this.cls !== 'paladin') sfx.cue(this.cls === 'druid' ? 's_bleed' : 's_stun'); } // (Hammer of Justice: its landing is the hammer's own sound)
           else if (e.kind !== 'strike' || !isCaster(this.cls)) sfx.hit(e.heavy, e.kind === 'strike' && this.cls === 'archer' ? 0.6 : 1); // (a spell's landing is its own sound; an arrow's bites softer)
           this.fx.kick(e.kind === 'overpower' ? 0.75 : e.heavy ? 0.4 : 0.18);
           buzz(e.kind === 'overpower' ? 45 : e.heavy ? 22 : 10);
           hitstop = Math.max(hitstop, e.hitstop);
           break;
         }
-        case 'petBite': if (this.pet) this.pet.biteT = 0; break;
+        case 'petBite': sfx.cue('s_bite', 0.45); if (this.pet) this.pet.biteT = 0; break;
         case 'petHurt': if (this.pet) this.pet.flashT = 0.08; break;
-        case 'petDown': this.fx.text(at(s.pet?.pos.x ?? p.pos.x, s.pet?.pos.z ?? p.pos.z, 1.4), 'Your pet has fallen', ''); break;
-        case 'globeTaken': { const w = new THREE.Vector3(e.pos.x, heightAt(e.pos.x, e.pos.z) + 0.5, e.pos.z); this.fx.ring(w.clone().setY(w.y - 0.4), 1.2, 0xff4050, 0.4, 0.25); this.fx.sparksAt(w, new THREE.Vector3(0, 1, 0), 12, 0xff8090); sfx.pickup(); buzz(15); this.fx.text(new THREE.Vector3(this.player.root.position.x, 0, this.player.root.position.z), `+${e.heal}`, 'heal'); break; }
+        case 'petDown': this.fx.text(at(s.pet?.pos.x ?? p.pos.x, s.pet?.pos.z ?? p.pos.z, 1.4), 'Your pet has fallen', ''); if (s.pet) sfx.voice(PET_FAMILIES[s.pet.family].model, 'd'); break;
+        case 'globeTaken': { const w = new THREE.Vector3(e.pos.x, heightAt(e.pos.x, e.pos.z) + 0.5, e.pos.z); this.fx.ring(w.clone().setY(w.y - 0.4), 1.2, 0xff4050, 0.4, 0.25); this.fx.sparksAt(w, new THREE.Vector3(0, 1, 0), 12, 0xff8090); sfx.globe(); buzz(15); this.fx.text(new THREE.Vector3(this.player.root.position.x, 0, this.player.root.position.z), `+${e.heal}`, 'heal'); break; }
         case 'kill': { sfx.kill(); const k = s.enemies.find(x => x.id === e.id); if (k) sfx.voice(voiceOf(k), 'd'); break; }
-        case 'charge': sfx.charge(); this.fx.smoke.puff(p.pos.x, p.pos.z, 0.5, 4, this.fx.rubble.dust(), { size: 0.8, alpha: 0.42 }); this.fx.ring(at(p.pos.x, p.pos.z), 0.9, 0xffffff, 0.25, 0.1, 0.5); break;
+        case 'charge': if (this.cls === 'knight') sfx.charge(); else sfx.cue(MOVE_SOUNDS[ownMove(this.cls, 'charge')] ?? 's_leap'); this.fx.smoke.puff(p.pos.x, p.pos.z, 0.5, 4, this.fx.rubble.dust(), { size: 0.8, alpha: 0.42 }); this.fx.ring(at(p.pos.x, p.pos.z), 0.9, 0xffffff, 0.25, 0.1, 0.5); break;
         case 'shot': if (e.mine && e.kind !== 'arrow' && e.kind !== 'spell' && e.kind !== 'hammer') break; sfx.cast(missileOf(e.kind, e.ability, this.cls)); break; // (a reflected shot makes no new sound)
         case 'shoot': this.shotAt = 0; break;
         case 'shotHit': sfx.land(missileOf(e.kind, e.ability, this.cls));
@@ -2315,15 +2327,15 @@ export class View {
           break;
         }
         case 'overpowerReady': this.fx.text(at(p.pos.x, p.pos.z, 0.4), CLASS_UI[this.cls].proc, 'parry'); buzz(10); break;
-        case 'daze': { const v = this.enemies.get(e.id); this.fx.text(at(e.pos.x, e.pos.z, 0.3), CLASS_UI[this.cls].daze, 'parry'); if (v) v.flashT = 0.06; break; }
+        case 'daze': { sfx.cue('s_stun', 0.35); const v = this.enemies.get(e.id); this.fx.text(at(e.pos.x, e.pos.z, 0.3), CLASS_UI[this.cls].daze, 'parry'); if (v) v.flashT = 0.06; break; }
         case 'trap': // Frost Trap springs: a cold ring out to its reach and a flurry of frost
-          sfx.blocked(); buzz(20); this.trapMesh.visible = false;
+          sfx.cue(MOVE_SOUNDS[ownMove(this.cls, 'trap')] ?? 's_freeze', 0.8, { wet: 0.2 }); buzz(20); this.trapMesh.visible = false;
           this.fx.ring(at(e.pos.x, e.pos.z), e.radius, CLASS_UI[this.cls].spell && this.cls !== 'mage' ? CLASS_UI[this.cls].spell! : 0x8ad8ff, 0.5, 0.35);
           if (this.cls === 'mage' || this.cls === 'archer') this.fx.rubble.ring(e.pos.x, e.pos.z, e.radius * 0.6, 0.9, true);
           this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.4), new THREE.Vector3(0, 0.8, 0), 22, CLASS_UI[this.cls].spell && this.cls !== 'mage' ? CLASS_UI[this.cls].spell! : 0xc8f0ff);
           break;
-        case 'shieldUp': { const q = this.player.root.position; this.fx.ring(new THREE.Vector3(q.x, 0.1, q.z), 1.3, 0xffe890, 0.4, 0.3); sfx.equip(); break; }
-        case 'shieldHit': if (e.left <= 0) { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.2, q.z), 'Shield broken', 'miss'); } else { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.0, q.z), 'Absorbed', 'miss'); } break;
+        case 'shieldUp': { const q = this.player.root.position; this.fx.ring(new THREE.Vector3(q.x, 0.1, q.z), 1.3, 0xffe890, 0.4, 0.3); sfx.cue('s_ward', 0.55); break; }
+        case 'shieldHit': sfx.cue(e.left <= 0 ? 's_wardBreak' : 's_wardHit', e.left <= 0 ? 0.7 : 0.4); if (e.left <= 0) { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.2, q.z), 'Shield broken', 'miss'); } else { const q = this.player.root.position; this.fx.text(new THREE.Vector3(q.x, 2.0, q.z), 'Absorbed', 'miss'); } break;
         case 'throw': sfx.swing(1); break;
         case 'skill': case 'falling': case 'ground': case 'jump': case 'setBonus': this.skillFx.event(e, p.pos); break;
         case 'ability':
@@ -2335,11 +2347,12 @@ export class View {
             const falling = s.shots.filter(sh => sh.fall !== undefined), c = falling.find(sh => sh.target === p.target) ?? falling[0];
             if (c) this.meteors.rain(c.pos, ARPG.area, falling.length);
           }
-          if (e.id === 'heroic' || e.id === 'cleave') sfx.equip(); break;
+          this.abilitySound(e.id, s); break;
         case 'shock': {
           // (the Mage's: Shatter's burst in frost)
           const c = CLASS_UI[this.cls].spell ?? 0xffe0a0;
-          sfx.blast(); buzz(35); this.fx.kick(0.5);
+          if (this.cls === 'mage') sfx.cue('s_freeze'); else if (this.cls === 'paladin') sfx.cue('s_light', 0.55); else sfx.blast();
+          buzz(35); this.fx.kick(0.5);
           this.fx.ring(at(e.pos.x, e.pos.z), e.radius, c, 0.5, 0.35); this.fx.scorch(e.pos.x, e.pos.z, e.radius * 0.7, c);
           this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.4), new THREE.Vector3(0, 0.8, 0), 18, c);
           break;
@@ -2357,7 +2370,7 @@ export class View {
           // A treasure chest opened: its lid back, a burst of the item's colour, a chime.
           const c = LOOT_COLOURS[e.item.rarity ?? 'green'], at0 = this.chests.opened(c.beam) ?? at(e.pos.x, e.pos.z, 0);
           if (e.item.rarity === 'blue' || e.item.rarity === 'epic') sfx.epicDrop(); else sfx.drop();
-          sfx.learn(); buzz([15, 25, 30]);
+          sfx.chest(); buzz([15, 25, 30]);
           this.fx.ring(at0.clone().setY(at0.y + 0.05), 1.8, c.trail, 0.6, 0.3);
           this.fx.sparksAt(at0.clone().setY(at0.y + 0.7), new THREE.Vector3(0, 2.2, 0), 26, c.trail);
           this.fx.sparksAt(at0.clone().setY(at0.y + 0.7), new THREE.Vector3(0, 1.6, 0), 14, 0xffd860);
@@ -2386,7 +2399,7 @@ export class View {
           // A quest's thing picked up or used: a torch's flames, holy water's golden light, a banner or snare set down,
           // a proclamation torn; a crate or herb taken, a puff of gold.
           const q = QUESTS.find(x => x.id === e.quest), p0 = at(e.pos.x, e.pos.z, 0.4);
-          if (q?.fx === 'fire') { sfx.fireball(); this.fx.sparksAt(p0, new THREE.Vector3(0, 2.2, 0), 26, 0xff7a20); this.fx.ring(at(e.pos.x, e.pos.z, 0.05), 2.4, 0xff8a30, 0.6, 0.3); this.fx.kick(0.25); }
+          if (q?.fx === 'fire') { sfx.cast('ignite'); this.fx.sparksAt(p0, new THREE.Vector3(0, 2.2, 0), 26, 0xff7a20); this.fx.ring(at(e.pos.x, e.pos.z, 0.05), 2.4, 0xff8a30, 0.6, 0.3); this.fx.kick(0.25); }
           else if (q?.fx === 'holy') { sfx.holy(); this.fx.ding(at(e.pos.x, e.pos.z, 0), 0xfff0a0); this.fx.sparksAt(p0, new THREE.Vector3(0, 1.6, 0), 18, 0xfff4c0); }
           else if (q?.fx === 'tear') { sfx.pickup(); this.fx.sparksAt(p0, new THREE.Vector3(0, 1.0, 0), 12, 0xe8d8a8); }
           else if (q?.fx === 'plant') { sfx.pickup(); this.fx.ring(at(e.pos.x, e.pos.z, 0.05), 1.6, 0xffd060, 0.5, 0.2); this.fx.sparksAt(p0, new THREE.Vector3(0, 0.8, 0), 10, 0xb8a080); }
@@ -2420,7 +2433,8 @@ export class View {
         }
         case 'thunderclap': {
           // The slam: a crack of thunder, a bright shockwave out to its full reach, dust and sparks, a big shake.
-          sfx.thunderclap(); buzz([40, 30, 60]); this.fx.kick(0.85);
+          if (this.cls === 'knight') sfx.thunderclap(); else sfx.cue(MOVE_SOUNDS[ownMove(this.cls, 'thunderclap')] ?? 's_blast', 0.85, { wet: 0.25 });
+          buzz([40, 30, 60]); this.fx.kick(0.85);
           const c = at(e.pos.x, e.pos.z, 0);
           this.fx.ring(c, e.radius, 0xbfe0ff, 0.5, 0.45);
           this.fx.ring(c, e.radius * 0.65, 0xffffff, 0.4, 0.3);
@@ -2435,7 +2449,8 @@ export class View {
           // Your interrupt broke its spell off: a crack, sparks and a word over it (broken off any other way, its cast bar says so).
           const k = s.enemies.find(x => x.id === e.id);
           if (!k || !e.by) break;
-          sfx.parry(); buzz(25); this.fx.kick(0.25);
+          if (isRanged(this.cls)) sfx.cue('s_wardBreak'); else sfx.parry();
+          buzz(25); this.fx.kick(0.25);
           this.fx.sparksAt(at(k.pos.x, k.pos.z, 1.6), new THREE.Vector3(0, 0.5, 0), 14, 0xd8c8ff);
           this.fx.text(at(k.pos.x, k.pos.z, 0.3), 'Interrupted', 'miss');
           break;
@@ -2462,15 +2477,20 @@ export class View {
           this.fx.kick(0.3);
           hitstop = Math.max(hitstop, 0.08); slowmo = true;
           break;
-        case 'campCleared': sfx.clear(); this.cheer = true; break;
+        case 'rare': sfx.rare(); break;
+        case 'explored': setTimeout(() => sfx.discover(true), 2200); break; // (with its banner)
+        case 'bagFull': sfx.bagFull(); break;
+        case 'takeoff': sfx.takeoff(); break;
+        case 'landed': sfx.landed(); break;
+        case 'campCleared': if (!events.some(x => x.type === 'bossDown')) sfx.clear(); /* (a boss's own horns) */ this.cheer = true; break;
         // (Its own class names: a pop classed 'xp' picked up the XP bar's 3 px height and vanished.)
         // A kill's XP comes up a little below the other pops over the mob (a quest item, say); a quest's over you, higher,
         // a moment later, so the two don't land on each other.
         case 'xp': if (e.quest) { const q = at(e.pos.x, e.pos.z, 1.6); setTimeout(() => this.fx.text(q, `+${e.amount} XP`, 'xpquest'), 350); } else this.fx.text(at(e.pos.x, e.pos.z, -0.5), `+${e.amount} XP`, 'xpgain'); break;
         case 'companion': this.fx.ring(at(e.pos.x, e.pos.z, 0.1), 1.6, 0xffe08a, 0.5, 0.35); this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.7), new THREE.Vector3(0, 1, 0), 24, 0xffe9a8); this.companion.cheer(); break;
         case 'levelUp': sfx.ding(); buzz([30, 40, 30, 40, 80]); this.fx.levelUp(at(p.pos.x, p.pos.z, 0)); this.cheer = true; this.companion.cheer(); break;
-        case 'riftFull': buzz([60, 40, 160]); this.fx.kick(0.7); this.fx.ring(at(e.pos.x, e.pos.z), 5, 0x9a3cff, 1.1, 0.4); this.fx.scorch(e.pos.x, e.pos.z, 3, 0x9a3cff); break;
-        case 'riftClear': this.rift.opening = true; this.fx.ring(at(e.pos.x, e.pos.z), 4, 0x60b0ff, 1, 0.35); this.fx.embers(e.pos.x, e.pos.z, 2.4, 24, 0x60b0ff); break;
+        case 'riftFull': sfx.gather(); buzz([60, 40, 160]); this.fx.kick(0.7); this.fx.ring(at(e.pos.x, e.pos.z), 5, 0x9a3cff, 1.1, 0.4); this.fx.scorch(e.pos.x, e.pos.z, 3, 0x9a3cff); break;
+        case 'riftClear': this.rift.opening = true; setTimeout(() => sfx.portal(), 1800); /* (after the boss's horns) */ this.fx.ring(at(e.pos.x, e.pos.z), 4, 0x60b0ff, 1, 0.35); this.fx.embers(e.pos.x, e.pos.z, 2.4, 24, 0x60b0ff); break;
         case 'bossRises': sfx.bossRises(); buzz([80, 60, 120]); this.fx.kick(0.6); this.fx.ring(at(e.pos.x, e.pos.z), 3, 0x8a2aff, 1, 0.3); break;
         case 'move': {
           // A guardian's signature move: its name over him as it begins (a cast's is on its cast bar), and what it does as it lands.
@@ -2483,15 +2503,15 @@ export class View {
             break;
           }
           if (m.kind === 'nova') {
-            sfx.blast(); buzz(45); this.fx.kick(0.5);
+            sfx.cue(NOVA_SOUNDS[m.look], 0.85, { wet: 0.2 }); buzz(45); this.fx.kick(0.5);
             this.fx.ring(at(k.pos.x, k.pos.z, 0), m.radius, c, 0.55, 0.4); this.fx.scorch(k.pos.x, k.pos.z, m.radius * 0.75, c); this.fx.rubble.ring(k.pos.x, k.pos.z, m.radius * 0.7, 1.1);
             if (m.look === 'storm') for (let n = 0; n < 6; n++) { const a = n / 6 * Math.PI * 2; this.fx.bolt(at(k.pos.x, k.pos.z, 2.6), at(k.pos.x + Math.sin(a) * m.radius * 0.8, k.pos.z + Math.cos(a) * m.radius * 0.8, 0.1)); }
           } else if (m.kind === 'charge') { sfx.blast(); this.fx.kick(0.5); this.fx.ring(at(k.pos.x, k.pos.z, 0), 2.2, c, 0.35, 0.3); }
-          else if (m.kind === 'heal') { this.fx.ring(at(k.pos.x, k.pos.z, 0), 2, 0x80ff70, 0.6, 0.2); this.fx.embers(k.pos.x, k.pos.z, 1.6, 18, 0x80ff70); }
+          else if (m.kind === 'heal') { sfx.cue('s_heal', 0.5); this.fx.ring(at(k.pos.x, k.pos.z, 0), 2, 0x80ff70, 0.6, 0.2); this.fx.embers(k.pos.x, k.pos.z, 1.6, 18, 0x80ff70); }
           else if (m.kind === 'call' || m.kind === 'enrage') { const v = this.enemies.get(k.id); if (v) v.roarT = 0; sfx.bossRises(); buzz([40, 40, 60]); this.fx.kick(0.4); this.fx.ring(at(k.pos.x, k.pos.z, 0), 3, c, 0.7, 0.3); this.fx.text(here, m.name, 'miss'); }
           break;
         }
-        case 'bossDown': this.fx.kick(0.8); this.fx.ring(at(e.pos.x, e.pos.z), 3.5, 0xffd040, 0.9, 0.35); break;
+        case 'bossDown': sfx.victory(); this.fx.kick(0.8); this.fx.ring(at(e.pos.x, e.pos.z), 3.5, 0xffd040, 0.9, 0.35); break;
         case 'die': sfx.die(); buzz([60, 40, 120]); break;
       }
     }

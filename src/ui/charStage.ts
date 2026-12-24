@@ -11,7 +11,7 @@ import { propGroup } from './world';
 import { fireMeshes } from './fires';
 import { U } from './gfx';
 import { heightAt } from './terrain';
-import type { Ground } from './audio';
+import type { Ground } from './soundscape';
 import type { ClassId, GearSlot, Item, Style } from '../engine/loot';
 import type { RaceId } from './races';
 import { COMPANION_LOOK, companionFigure } from './companion';

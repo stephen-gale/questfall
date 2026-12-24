@@ -7,7 +7,7 @@ library; docs/sounds.md says what is there). So the raw recordings never enter t
 takes the game plays, packed end to end into one file (sfx.json gives each cue's takes as [start, length] in seconds,
 which src/ui/audio.ts slices back out). One CC0 sound (OpenGameArt's Bow.wav) comes from CC0 (a folder holding it).
 
-Usage: python3 scripts/build-sfx.py SRC CC0
+Usage: python3 scripts/build-sfx.py SRC CC0 [nobeds | bed ...]   (nobeds: only the sprite; names of beds: only those)
   SRC  a clone of stephen-gale/questfall-sound-src
   CC0  a folder holding Bow.wav (OpenGameArt "battle sound effects", CC0; zuujis-cc0/opengameart-sound-effect-12)
 
@@ -111,16 +111,31 @@ len_ok = lambda a: a.size > 0
 len_ = lambda a: a.shape[0]
 
 
-def make(take, rms=None):
-    """One take: a single source or a list of layers, mixed, faded and normalised (to -1 dB peak, or with `rms`, to
-    that loudness in dB where the peak allows: voices, so families sit level with each other)."""
+def loudest(y):
+    """How loud its loudest 0.4 s is, as a whole and on a phone (`ear`)."""
+    w = int(0.4 * SR)
+    if len_(y) <= w: y = np.pad(y, (0, w + 1 - len_(y)))
+    return np.max([ear(y[i:i + w]) for i in range(0, len_(y) - w + 1, SR // 10)], axis=0)
+
+
+def level_of(cue):
+    """What a cue is levelled to on a phone (dB, `loudest`; None: to its peak, with a TRIM in audio.ts)."""
+    return LEVEL.get(cue, LEVEL.get(cue.split('_')[0]))
+
+
+def make(take, level=None):
+    """One take: a single source or a list of layers, mixed, faded and normalised (to -1 dB peak, or with `level`, to
+    that loudness on a phone, its bass at most 4 dB over it, the odd peak rounded off)."""
     parts = [layer(*s) if isinstance(s, str) else layer(s[0], **s[1]) for s in (take if isinstance(take, list) else [take])]
     y = np.zeros(max(len_(p) for p in parts), np.float32)
     for p in parts: y[:len_(p)] += p
     fi, fo = min(len_(y), int(0.003 * SR)), min(len_(y), int(0.06 * SR))
     y[:fi] *= np.linspace(0, 1, fi); y[-fo:] *= np.linspace(1, 0, fo)
     gain = 10 ** (-1 / 20) / (np.abs(y).max() + 1e-9)
-    if rms is not None: gain = min(gain, 10 ** (rms / 20) / (np.sqrt((y ** 2).mean()) + 1e-9))
+    if level is not None:
+        full, phone = loudest(y)
+        y = y * min(10 ** (min(level - phone, level + 4 - full) / 20), 2.5 * gain)
+        return np.tanh(y / 0.89) * 0.89 if np.abs(y).max() > 0.89 else y
     return y * gain
 
 
@@ -128,12 +143,15 @@ S = lambda frag, **o: (frag, o)  # a source with options
 
 # ---------------------------------------------------------------------------------------------------------------
 # The cues. Library names in docs/sounds.md. Keys are the sample keys audio.ts plays.
+# How loud (level_of), by the start of the key or the key itself: a sword's hit is about -20.
+LEVEL = {'v': -16, 's': -20, 'a': -20, 'p_crit': -18, 'cast_fireBlast': -22, 'cast_pyroblast': -21, 'cast_ignite': -22, 'cast_throw': -23, 'land_hex': -21,
+         **{f'u_{k}': -16 for k in ('globe', 'chest', 'discover', 'found', 'rare', 'gather', 'victory', 'portal', 'takeoff')}}
 DD_IMPACTS = 'SWSH_SWING IMPACTS Quick Heavy'
 AXE = 'Long Two-Handed Axe Flesh Hit'
 SHIELD = 'Metal Shield Block Hits'
 CUES = {
     # Melee: swings (David Dumais Weapon Swings and Melee Weapons, Gorification), hits on flesh, blocks, parries.
-    'p_swing': [S('NormalSwings39'), S('HighSwings15'), S('Swing 3 Large 03'), S('metal knife swing - 4'), S('metal knife swing - 5'),
+    'p_swing': [S('NormalSwings39'), S('HighSwings15'), S('Swing 3 Large 03'), S('HighSwings15', rate=0.86), S('Swing 3 Large 03', rate=1.12),  # (2026-12-24: two knives' swings here were all bass, silent on a phone)
                 S('whoosh_weapon_knife_swing_04')],
     'p_swingHeavy': [S('LowSwings31', len=0.9), S('DesignedSwings12', len=0.8), S('SWING SCRAPE Swift', len=0.8)],
     'p_hit': [S(AXE, take=0, hit=0.01, len=0.5), S(AXE, take=1, hit=0.01, len=0.5), S(AXE, take=2, hit=0.01, len=0.5), S(AXE, take=4, hit=0.01, len=0.5),
@@ -153,7 +171,7 @@ CUES = {
     # Projectiles: cast_<missile> when it flies, land_<missile> where it lands (missileOf in audio.ts).
     'cast_arcaneBolt': [S('W_a_P_Spell_Whoosh_19', hit=0.2, len=0.9)],
     'land_arcaneBolt': [S('Magic_Spells_Impact_Creation20', hit=0.03, len=1.0)],
-    'cast_fireBlast': [S('FIREWhsh_Whoosh Fire Deep Growl', hit=0.25, len=1.0)],
+    'cast_fireBlast': [[S('FIREWhsh_Whoosh Fire Deep Growl', hit=0.25, len=1.0, hp=200), S('mountain_dweller_texture_fire_whoosh_003', hit=0.25, len=0.9, gain=-3)]],
     'land_fireBlast': [S('explosion_med_long_tail_01', len=1.4)],
     # Frostbolt (Steve, 2026-12-16: "sounds more like an explosion"): a crystalline frost cast with glassy shards over
     # it, and a landing of cracking, shattering ice, the impact's low boom filtered out (hp).
@@ -166,7 +184,7 @@ CUES = {
     'land_ignite': [S('Explosion Small Blast Enemy Death', len=1.0)],
     'cast_iceLance': [S('GLASMvmt_Whoosh Glass Crystal', hit=0.25, len=1.0)],
     'land_iceLance': [S('Ice Crack hammer pull short', len=1.2)],
-    'cast_pyroblast': [[S('FIREWhsh_Whoosh Fire Deep Growl', hit=0.35, len=1.4, rate=0.85), S('Whoosh,Sound Design,Blast,Watery', gain=-6, len=1.2)]],
+    'cast_pyroblast': [[S('FIREWhsh_Whoosh Fire Deep Growl', hit=0.35, len=1.4, rate=0.85, hp=160), S('mountain_dweller_texture_fire_whoosh_003', hit=0.25, len=0.9, rate=0.8, gain=-3), S('Whoosh,Sound Design,Blast,Watery', gain=-6, len=1.2)]],
     'land_pyroblast': [[S('explosion_large_08', len=1.8), S('explosion_med_long_tail_01', gain=-4, len=1.4)]],
     'cast_holy': [S('MAGAngl_Magic Light Spell Enchantment Potion Effect Tonal Bright 03', hit=0.2, len=1.1)],
     'land_holy': [S('Impact Hit Rapid Chord Reverb', hit=0.03, len=1.3)],
@@ -177,12 +195,12 @@ CUES = {
     'cast_waterbolt': [S('water_blast_projectile_spell_03')],
     'land_waterbolt': [S('Magic_Spells_Impact_Water_Low23', len=1.3)],
     'cast_hex': [S('GAMEMisc_Magic Creation 23', hit=0.25, len=1.2)],
-    'land_hex': [S('Scary ghost impact effect', hit=0.03, len=1.4)],
+    'land_hex': [S('Scary ghost impact effect', hit=0.03, len=1.4, hp=200)],
     'cast_rock': [S('mountain_dweller_tool_axe_whoosh_impact_003', len=0.5)],
     'land_rock': [S('Rock_Impact_Slide_Various_Garbage_MONO_09'), S('Designed Rocks - RAW08', take=0, hit=0.02, len=1.0)],
     'cast_bow': [[S('Bow.wav'), S('PARTICLES_WHOOSH_Arrow 01', gain=-8, delay=0.03, len=0.6)]],
     'land_bow': [S('Arrow Hit Rattle', hit=0.01, len=0.7)],
-    'cast_throw': [S('whoosh_weapon_knife_swing_04'), S('metal knife swing - 17')],
+    'cast_throw': [S('HighSwings15', rate=1.15), S('whoosh_weapon_knife_swing_04')],
     # Loot and the town.
     'u_drop': [S('Ting Coins')],
     'u_epicDrop': [[S('Impact - Dark Bass 05', len=1.2), S('Power Up Bright Positive Successful', gain=-2, delay=0.05),
@@ -217,6 +235,53 @@ CUES = {
                       S('DSGNBram_Cinematic Horn_MWSFX_CF 05', len=3.0, gain=-11, delay=0.04, fade=1.8)]],
     'u_bossRises': [S('Braam 035', len=3.6, tail=-40)],
     'u_die': [S('voice_male_b_death_low_09', len=2.4)],
+    # Every ability its own (the review of 2026-12-24; which plays which: src/ui/skillSounds.ts).
+    's_freeze': [[S('ICEBrk_Skill Freeze Whoosh', len=1.4, hp=250), S('Magic_Spells_CastShort_Ice_General24', len=1.4, gain=-4)]],
+    's_ward': [[S('Magic_Spells_CastLong_Air_Charm02', hit=0.3, len=1.6, fade=0.7), S('Tonal Bright 03', len=1.4, gain=-9, delay=0.1, fade=0.8)]],
+    's_wardHit': [S('Magic_Spells_Impact_Air24', hit=0.02, len=0.5, rate=1.25, hp=300, fade=0.3)],
+    's_wardBreak': [[S('glass_impact_break_small_014'), S('Magic_Spells_Impact_Air24', hit=0.02, len=0.9, gain=-3, hp=250)]],
+    's_scream': [[S('Scene 016 - STEM B - Scream', hit=0.35, len=1.5, fade=0.6), S('Exhale,Ghost,Evil', len=1.4, gain=-8)]],
+    's_shout': [[S('voice_male_b_battle_shout_short_09', rate=0.88), S('Magic_Spells_Impact_Air24', hit=0.02, len=1.0, gain=-7)]],
+    's_howl': [[S('Reverse_Delay_Demon_03', len=1.6, rate=0.9, fade=0.6), S('GrowlMonster_Roar_26', len=1.5, gain=-3, fade=0.4)]],
+    's_roar': [[S('LargeMonster11_Roar03', len=1.5, rate=0.85), S('Yeti groan 21', take=0, hit=0.3, len=1.4, gain=-6)]],
+    's_fan': [[S('HighSwings15', rate=1.2), S('whoosh_weapon_knife_swing_04', delay=0.06), S('HighSwings15', rate=1.05, delay=0.11), S('whoosh_weapon_knife_swing_04', rate=0.9, delay=0.17), S('Metal Sword Sheath 04', len=0.6, gain=-9, delay=0.03)]],
+    's_bleed': [[S('small metal blade flesh movement with rip', len=0.6), S(AXE, take=1, hit=0.01, len=0.4, gain=-6)],
+                [S('small metal blade flesh movement with rip', len=0.6, rate=0.88), S(AXE, take=2, hit=0.01, len=0.4, gain=-6)]],
+    's_poison': [[S('dry ice sizzle', len=0.9, gain=-5, fade=0.4), S('medium metal blade wet impact', len=0.5)]],
+    's_stun': [[S('punch_general_body_impact_03', len=0.5), S('4 x Punch, Body 02', take=1, len=0.45, gain=-2)]],
+    's_step': [[S('W_a_P_Epic_Whoosh_8', hit=0.25, len=0.8, fade=0.4), S('Exhale,Ghost,Evil', len=0.8, gain=-10, fade=0.4)]],
+    's_blink': [S('casting_charge_matter_grow_04', len=1.0, fade=0.4)],
+    's_leap': [S('Whoosh Transition 066', hit=0.3, len=0.9, fade=0.4)],
+    's_steel': [[S('Metal Sword Sheath 04', len=0.8), S('whoosh_weapon_knife_swing_04', gain=-6, delay=0.1)]],
+    's_meteor': [[S('explosion_large_08', len=1.8), S('falling_rock_rubble_008', len=2.4, gain=-4, fade=1.0), S('Designed Fire - Impacts - Large, ignition 03', len=1.6, gain=-6, hp=120, fade=0.8)]],
+    's_quake': [[S('falling_rock_rubble_008', at=0.4, len=1.4, fade=0.7), S('Designed Rocks - RAW08', take=0, hit=0.02, len=1.0, gain=-4)]],
+    's_blast': [[S('explosion_med_long_tail_01', len=1.2, fade=0.5), S('Designed Rocks - RAW08', take=0, hit=0.02, len=1.0, gain=-5)]],
+    's_slam': [[S('4 x Punch, Body 02', take=2, len=0.45), S('falling_rock_rubble_008', len=1.0, gain=-5, fade=0.6)]],
+    's_fury': [[S('Designed Fire - Swooshes - Burst, evolving 34', hit=0.15, len=1.4, hp=160, fade=0.7), S('SWING SCRAPE Swift Melee Weapon Swing With A Long Blade 14', len=1.0, gain=-8, fade=0.4)]],
+    's_furyBlow': [[S('flesh and bone crunch - hard - 5', hit=0.01, len=0.6), S('Designed Fire - Impacts - Large, ignition 03', len=0.9, hp=160, gain=-3, fade=0.5)]],
+    's_storm': [[S('MagicPack2_ElectricitySpells_Spell2-002', hit=0.05, len=1.4, fade=0.5), S('THUN_InsJ_Thunder_Extremely-Close_03', hit=0.05, len=2.0, gain=-5, fade=1.0)]],
+    's_chain': [[S('electric_surge_blast_04', len=1.2, hp=150, fade=0.5), S('ArcDesign15', hit=0.02, len=0.7, gain=-4, delay=0.12)]],
+    's_charge': [S('Magic_Spells_CastLong_Electricity11', len=1.4, fade=0.6)],
+    's_drain': [S('dark_portal_wind_effect_04', at=0.5, len=1.5, swell=0.15, fade=0.8)],
+    's_curse': [[S('evil presence, onslaught-004', at=1.0, len=1.3, swell=0.1, fade=0.7), S('Exhale,Ghost,Evil', len=1.2, gain=-5)]],
+    's_totem': [[S('creature_wood_attack_impact_dust_006', len=0.7), S('Magic_Spells_CastShort_Air_Whistling04', len=1.2, gain=-7, delay=0.08, hp=200, fade=0.5)]],
+    's_heal': [[S('Magic_Spells_CastLong_Air_Charm02', hit=0.3, len=1.6, rate=1.1, fade=0.7), S('Harp_Glissando_10b', at=0.18, len=1.4, gain=-9, fade=0.8)]],
+    's_healWater': [[S('Magic_Spells_CastLong_Water_General05', hit=0.3, len=1.7, fade=0.7), S('Tonal Bright 03', len=1.4, gain=-10, delay=0.1, fade=0.8)]],
+    's_regrow': [[S('Yeti grumble 02', len=1.0, gain=-3), S('Magic_Spells_CastLong_Air_Charm02', hit=0.3, len=1.5, gain=-2, fade=0.7)]],
+    's_light': [[S('Impact Hit Rapid Chord Reverb', hit=0.03, len=1.8, fade=0.8), S('Magic_Spells_Impact_Air24', hit=0.02, len=1.2, gain=-3), S('Tonal Bright 03', len=1.6, gain=-6, fade=0.9)]],
+    's_wings': [[S('heaven_synth_chord_phrase_002_01', at=0.3, len=2.4, fade=1.2), S('Magic_Spells_Impact_Air24', hit=0.02, len=1.2, gain=-3)]],
+    's_shieldThrow': [[S('large metal knife ring - 8', len=1.0, fade=0.5), S('Swing 3 Large 03', gain=-3)]],
+    's_bite': [S('Dinosaur Eating Meat 01', hit=0.04, len=0.4, hp=120, fade=0.15), S('GORESplt_Gore Designed', hit=0.03, len=0.35, rate=1.2, fade=0.15)],
+    # The world's events.
+    'u_globe': [[S('LIQMvmt_Liquid Movement Plop Slosh Single 07', hit=0.04, len=0.6), S('Magic_Spells_CastLong_Air_Charm02', hit=0.2, len=0.9, rate=1.2, gain=-8, fade=0.5)]],
+    'u_chest': [[S('CST_Chest_Ancient_Close2', hit=0.05, len=1.2, rate=1.15, hp=120), S('DOORGate_Wooden Metal Hinge Creaks', take=0, len=1.0, gain=-7, delay=0.15, fade=0.4)]],
+    'u_discover': [S('Discovery_01-03_Organ-A_WET', len=4.2, fade=2.4)],
+    'u_found': [[S('eternity_synth_chimes_texture_001', at=0.4, len=2.6, gain=-4, swell=0.1, fade=1.5), S('Harp_Glissando_10b', at=0.18, len=2.2, rate=1.12, fade=1.2)]],
+    'u_rare': [[S('Cinematic Horn Braam, Epic, Cinematic, Dark, Instrument, Huge-67', len=3.4, fade=1.6), S('GrowlMonster_Roar_26', len=1.8, gain=-9, delay=0.3, rate=0.8, fade=0.8)]],
+    'u_gather': [[S('dark_portal_wind_effect_04', len=3.2, swell=0.5, fade=1.4), S('Timpani_Hit_Fienup_001', len=2.6, rate=0.9, gain=-3, fade=1.4)]],
+    'u_victory': [[S('80,TheGong', len=3.6, fade=2.2), S('BELLMEN_Traditional horns', at=5.0, len=2.8, gain=-3, delay=0.1, fade=1.2), S('Harp_Glissando_10b', at=0.18, len=2.4, gain=-7, delay=0.3, fade=1.2)]],
+    'u_portal': [[S('Magic_Transformation03', len=2.2, gain=-3, fade=1.0), S('dark_portal_wind_effect_04', at=1.5, len=2.2, gain=-5, swell=0.3, fade=1.0)]],
+    'u_takeoff': [[S('Whoosh Transition 049', len=1.4, fade=0.6), S('W_a_P_Epic_Whoosh_8', hit=0.25, len=0.9, gain=-3, delay=0.45, fade=0.4)]],
 }
 # Mob voices (audio.ts VOICE maps each mob type to a family and a pitch): v_<family>_a when its camp spots you,
 # v_<family>_x as it winds up a blow, v_<family>_d as it dies (a missing one falls back on another in audio.ts).
@@ -253,32 +318,58 @@ VOICES = {
              'd': [V('bear_pain_hurt_groan_01')]},
     'boar': {'a': [V('Pig Squeal and Snort-18', len=1.4), V('Pig_Grunt_09', take=0)], 'x': [V('Pig_Grunt_09', take=1, len=0.9)],
              'd': [V('Piggy bestial sad groan 02', take=0, len=1.5)]},
-    'herd': {'a': [V('Large Herbivore Roar 01', take=1, hit=0.4, len=2.0), V('Large Herbivore Roar 01', take=0, len=1.8)],
+    # (2026-12-24: the families the dungeons', Outland's and Northrend's mobs had to do without.)
+    'horse': {'a': [V('Pony Nicker Heavy_08', len=1.6, hp=120), V('HORSES - Snort 03', hit=0.1, len=1.2)], 'x': [V('Pony Blow_03')],
+              'd': [V('Pony Whinny Heavy_05', len=1.5, rate=0.82, fade=0.6)]},
+    'goat': {'a': [V('goat_call_03'), V('goat_call_03', rate=0.9)], 'x': [V('goat_call_03', len=0.35, rate=1.1, fade=0.15)], 'd': [V('goat_call_03', rate=0.72, fade=0.3)]},
+    'demon': {'a': [V('voice_fun_man_character_deep_laugh_11', rate=0.72), V('Monster10_Call09', rate=0.85), V('GrowlMonster_Effort_92', len=1.4, rate=0.85)],
+              'x': [V('GrowlMonster_Effort_92', len=0.9), V('Alien_Vox_4', len=0.8, rate=0.8)], 'd': [V('Monster9_Death10', rate=0.8), V('GroanyMonster_Pain_118', len=1.6, rate=0.8, fade=0.4)]},
+    'demoness': {'a': [V('Mwa ha ha', len=1.7, fade=0.4), V('Warrior Elf Princess Aggressive Yell', rate=0.88)], 'x': [V('voice_female_a_attack_02', rate=0.9)],
+                 'd': [V('ScreechMonster_Roar_34', len=1.4, rate=0.85, fade=0.6)]},
+    'bones': {'a': [[V('GORE Crack bones crush', len=1.3), V('Exhale,Ghost,Evil', len=1.3, gain=-9)], [V('GORE Crack bones crush', at=6.0, len=1.3), V('Corroded Thorat', len=1.3, gain=-9)]],
+              'x': [V('GOREBone_Bone Breaks Celery', take=0, len=0.6), V('GOREBone_Bone Breaks Celery', take=2, len=0.6)],
+              'd': [[V('GORE Crack bones crush', at=12.0, len=1.4), V('Drop Fall Metal Rattle Scrap Debris_06', len=1.0, gain=-16, delay=0.1)]]},
+    'wasp': {'a': [V('Honey bee colony_close', at=5.0, len=0.9, rate=0.8, hp=200, swell=0.2, fade=0.4)], 'x': [V('Honey bee colony_close', at=9.0, len=0.5, rate=1.1, hp=200, swell=0.1, fade=0.2)],
+             'd': [V('crab_organic_texture_carapace_crack', take=0, rate=1.2)]},
+    'frog': {'a': [V('ANMLAmph_Animal Frog Echo Short', len=1.3)], 'x': [V('ANMLAmph_Animal Frog Echo Short', len=0.5, rate=1.15, fade=0.2)],
+             'd': [[V('ANMLAmph_Animal Frog Echo Short', len=1.2, rate=0.75, fade=0.4), V('Squishes_Orange_3', gain=-6)]]},
+    'sea': {'a': [V('Designed Sea Beast Creature Pain', len=1.6, rate=0.8, fade=0.4), [V('Seals_08', len=1.4, rate=0.75), V('Underwater_Bubbles_Fienup_026', take=1, gain=-8)]],
+            'x': [V('Seals_08', len=0.7, rate=0.85, fade=0.2)], 'd': [[V('Designed Sea Beast Creature Pain', at=2.4, len=1.6, rate=0.7, fade=0.7), V('Underwater_Bubbles_Fienup_026', take=0, gain=-7)]]},
+    'robot': {'a': [V('Broken_Robot_Servo_Long_Static', len=1.5), [V('Servo_Short_Falling_Pitch_02', rate=1.2), V('Robo_Foley_Joints_Mvmt_002', len=1.0, gain=-5)]], 'x': [V('Servo_Short_Falling_Pitch_02')],
+              'd': [[V('Bit_Erosion_Blast_Powerup_01', len=1.3, gain=-4, fade=0.5), V('Drop Fall Metal Rattle Scrap Debris_06')]]},
+    'arcane': {'a': [V('energy flow, astonishment-001', at=1.0, len=1.5, swell=0.15, fade=0.5), V('eternity_synth_chimes_texture_001', at=0.6, len=1.4, rate=0.8, fade=0.5)],
+               'x': [V('Electric_Energy_Ambient_Warble_Powerup_03', len=0.9, hp=250, fade=0.3)], 'd': [[V('glass_impact_break_small_014'), V('Magic_Spells_Impact_Creation20', hit=0.03, len=1.2, gain=-4)]]},
+    'ice': {'a': [V('Ice Crack medium long squishy', len=1.5)], 'x': [V('ice_crack_break_078')], 'd': [V('block of ice crushed, heavy-015', len=1.6)]},
+    'horror': {'a': [V('Monster Tentacle Modulated Creature Shadow', len=1.6), [V('GORE Wriggle tortured', len=1.4), V('Talking Mutant 1', len=1.3, rate=0.7, gain=-3)]],
+               'x': [V('Alien_Vox_4', len=0.9, rate=0.7)], 'd': [[V('GORE Squeeze flesh', len=1.4), V('Flutter Death Vocal', len=1.6, rate=0.7, gain=-2)]]},
+    'herd': {'x': [V('Large Herbivore Roar 01', take=0, len=0.7, rate=1.2, fade=0.2)], 'a': [V('Large Herbivore Roar 01', take=1, hit=0.4, len=2.0), V('Large Herbivore Roar 01', take=0, len=1.8)],
              'd': [V('Large Herbivore Roar 01', take=0, at=1.5, len=1.8)]},
     'raptor': {'a': [V('DRY_Raptor_roar_08', len=1.4), V('Raptor Flair', len=1.4)], 'x': [V('Raptor Flair', hit=0.1, len=0.8)],
                'd': [V('Hatchling Calling Out', take=1, rate=0.75)]},
-    'trex': {'a': [V('DRY_T-Rex_roar_03'), V('ANMLRept_T Rex', len=2.0)], 'd': [V('Dinosaur Growl 3', len=2.0)]},
+    'trex': {'a': [V('DRY_T-Rex_roar_03'), V('ANMLRept_T Rex', len=2.0)], 'x': [V('Dinosaur Growl 3', len=0.9, rate=1.1, fade=0.25)], 'd': [V('Dinosaur Growl 3', len=2.0)]},
     'dragon': {'a': [V('Dragon Roaring 4', len=2.0)], 'x': [V('Dragon Short Huff'), V('Dragon Mouth Flutter 2')],
                'd': [V('Dragon Long Huff 2', len=2.0)]},
-    'snake': {'a': [V('snake_hiss_03', len=1.4)]},
+    'snake': {'a': [V('snake_hiss_03', len=1.4)], 'x': [V('snake_hiss_03', len=0.5, rate=1.2, fade=0.15)], 'd': [V('snake_hiss_03', len=1.3, rate=0.72, fade=0.8)]},
     # Birds (Steve, 2026-12-21: the kite's thin whistle "a high pitch mouse when aggro'd", the crow's caw-caw-caw "a
     # laughing duck when slain"): a raspy screech (the pterodactyl's, pitched up) with a hint of the kite's cry under its
     # start, and in death a single caw slowed to a croak over the screech's dying rasp.
     'bird': {'a': [[V('DRY_Pterodactyl_roar_01', rate=1.15, fade=0.2), V('Red Kite Call', take=0, len=0.45, rate=0.7, gain=-14, fade=0.25)],
                    [V('DRY_Pterodactyl_roar_07', len=0.72, rate=1.15, fade=0.2), V('Red Kite Call', take=3, len=0.45, rate=0.7, gain=-14, fade=0.25)]],
-             'x': [V('DRY_Pterodactyl_roar_01', len=0.4, rate=1.3, fade=0.15)],
+             'x': [V('DRY_Pterodactyl_roar_01', at=0.15, len=0.4, rate=1.3, fade=0.15)],
              'd': [[V('DRY_Pterodactyl_roar_07', at=0.74, len=0.8, rate=0.8, fade=0.45), V('bird_crow_call_caw', take=0, len=0.36, rate=0.65, gain=-4, fade=0.15)]]},
-    'pterro': {'a': [V('DRY_Pterodactyl_roar_01'), V('DRY_Pterodactyl_roar_07', len=1.4)]},
+    'pterro': {'a': [V('DRY_Pterodactyl_roar_01'), V('DRY_Pterodactyl_roar_07', len=1.4)], 'x': [V('DRY_Pterodactyl_roar_01', at=0.15, len=0.5, rate=1.1, fade=0.15)],
+               'd': [V('DRY_Pterodactyl_roar_07', at=0.74, len=1.1, rate=0.75, fade=0.6)]},
     'bat': {'a': [V('Small Species A Voices Skitter Squeak', take=0), V('Small Species A Voices Skitter Squeak', take=1)],
-            'x': [V('One Long Squeal, High 07', len=0.6)]},
+            'x': [V('One Long Squeal, High 07', len=0.6)], 'd': [V('Small Species A Voices Skitter Squeak', take=1, rate=0.7, fade=0.3)]},
     'bug': {'a': [V('Insect-Ants', len=1.2), V('Small Species A Voices Skitter Squeak', take=0, rate=0.7)],
             'x': [V('crab_organic_texture_attack_impact_009')], 'd': [V('crab_organic_texture_carapace_crack', take=0)]},
     'rock': {'a': [V('ELEM027 - Texture - Granular 3', len=1.5)], 'x': [V('Rock_Impact_Slide_Wood_Cave', take=0, len=1.0)],
              'd': [V('debris_falling_rock_dust_002', len=1.6)]},
-    'air': {'a': [V('WINDInt_Loop Weather Wind Whipping', len=1.6)], 'x': [V('WINDDsgn_Wind, Rush, Whoosh, Long x5 01', len=0.9)]},
-    'water': {'a': [V('Underwater_Bubbles_Fienup_026', take=2, len=1.4)], 'x': [V('Water, Liquid Impact, Bubble, Sci Fi, Hit 04')]},
-    'fire': {'a': [V('FIREWhsh_Whoosh Fire Deep Growl', len=1.4)], 'd': [V('Explosion Small Blast Enemy Death')]},
-    'ooze': {'a': [V('biohazard_creature_organic_texture_041', len=1.5)], 'x': [V('Squishes_Orange_3')],
+    'air': {'a': [V('WINDInt_Loop Weather Wind Whipping', len=1.6)], 'x': [V('WINDDsgn_Wind, Rush, Whoosh, Long x5 01', len=0.9)], 'd': [V('W_a_P_Epic_Whoosh_8', hit=0.4, len=1.6, rate=0.8, fade=0.8)]},
+    'water': {'a': [V('Underwater_Bubbles_Fienup_026', take=2, len=1.4)], 'x': [V('Water, Liquid Impact, Bubble, Sci Fi, Hit 04')],
+              'd': [[V('water_splash_small_008', len=1.4), V('Underwater_Bubbles_Fienup_026', take=0, gain=-6)]]},
+    'fire': {'a': [V('FIREWhsh_Whoosh Fire Deep Growl', len=1.4, hp=250)], 'x': [V('mountain_dweller_texture_fire_whoosh_003', hit=0.2, len=0.8)], 'd': [V('Explosion Small Blast Enemy Death')]},
+    'ooze': {'a': [V('biohazard_creature_organic_texture_041', len=1.5, hp=200)], 'x': [V('Squishes_Orange_3')],
              'd': [V('biohazard_creature_organic_texture_analog_002')]},
     'tree': {'a': [V('forest_tree_wood_texture_creaking_016', take=0, len=1.6)], 'x': [V('creature_wood_attack_impact_dust_006')],
              'd': [V('creature_wood_texture_crack_heavy_rumble_006', len=2.0)]},
@@ -300,49 +391,112 @@ ALIAS = {
 }
 
 
-# Ambience (2026-12-16): one bed per kind of ground, looped under the music (amb_<ground>.ogg, audio.ts setAmbience),
-# and loops for things you walk up to (amb_fire.ogg: a camp's fire). Each is BED seconds cut from its sources'
-# middles (layers mixed at their gains), its end cross-faded into its start so it loops without a seam, levelled to
-# BED_RMS. Their one-shots (abbey bells, thunder) are cues in the sprite (a_*).
-BED, XF, BED_RMS = 30.0, 3.0, -22
-B = lambda frag, at, gain=0.0: S(frag, at=at, len=BED + XF, gain=gain, tail=-120)
+# Ambience (2026-12-16): one bed per kind of ground, looped under the music (amb_<bed>.ogg; SOUNDSCAPE in
+# src/ui/soundscape.ts says which zone or dungeon hears which), and loops for things you walk up to (amb_fire.ogg: a
+# camp's fire). Each is BED seconds cut from its sources (layers mixed at their gains; one shorter than that goes round),
+# its end cross-faded into its start so it loops without a seam. Their one-shots (abbey bells, thunder, dripping water)
+# are cues in the sprite (a_*). No birdsong, crickets or flies (Steve, 2026-12-17) but the forest's own far birds.
+# Levels are for a phone, as the music's (2026-12-24): each is brought to BED_PHONE above 300 Hz, weighted as the ear is,
+# and to no more than BED_FULL as a whole. Before, the desert's was silent on a phone and the jungle's insects loudest of all.
+BED, XF, BED_PHONE, BED_FULL = 30.0, 3.0, -26.5, -20.5
+B = lambda frag, at, gain=0.0, **o: S(frag, at=at, len=BED + XF, gain=gain, tail=-120, **o)
 AMBIENCE = {
+    # The zones.
     'forest': [B('Spring Noon Deciduous Forest Gentle Wind Leaves Rustling', 10)],
-    'moonwood': [B('Spring Night Deciduous Forest Many Tawny Owls', 5), B('20 meadow night ambience, crickets', 20, -6)],
+    'moonwood': [B('Spring Night Deciduous Forest Many Tawny Owls', 5), B('Wind,Ext,Breeze,Treeline', 10, -8)],
     'haunted': [B('StormAmbience13_InMotionAudio', 20), B('Evil Spell Ambience', 30, -10)],
-    'cave': [B('cave_trickle_002', 0), B('Ocean_Cave_Resonant_Hole', 20, -10)],
-    'swamp': [B('organic_insect_ambience_001', 0), B('WATRMvmt_Soft Movement 01', 0, -8), B('AMBTrop_Loop Ambience Jungle Night', 5, -10)],
-    'jungle': [B('AMBTrop_Loop Ambience Jungle Night', 5), B('Cicadas, Crickets, Insects, Birds', 30, -6)],
-    'desert': [B('Desert_Atmos_5', 5)],
+    'swamp': [B('WATRMvmt_Soft Movement 01', 0), B('organic_insect_ambience_001', 0, -9), B('Wind,Ext,Breeze,Reeds', 20, -8)],
+    'jungle': [B('AMBTrop_Loop Ambience Jungle Night', 5, -5), B('Wind,Ext,Breeze,Treeline', 20)],
+    'crater': [B('AMBTrop_Loop Ambience Jungle Night', 5, -12), B('Underwater_Bubbles_Fienup_026', 0, -14), B('Wind,Ext,Breeze,Grass,Tall', 10)],
+    'desert': [B('Desert_Atmos_5', 5, hp=160), B('Wind,Ext,Whoosh,Whistle,Howl,Ringing', 20, -8)],
     'snow': [B('WINTER Forest windy whistling blizzard', 30)],
     'peaks': [B('Volcanic_Eruption', 20, -4), B('Wind_Heavy_Fienup_001', 30, -6)],
-    # (no 'town' or 'plains': their countryside insects buzzed like bees, Steve 2026-12-17; both borrow the forest's bed, AMB_OF in audio.ts)
     'cove': [B('Beach_Ocean_Waves_Fienup_001', 20)],
-    'canyons': [B('Wind,Ext,Whoosh,Whistle,Howl,Ringing', 20), B('Desert_Atmos_5', 20, -6)],
+    'canyons': [B('Wind,Ext,Whoosh,Whistle,Howl,Ringing', 20), B('Desert_Atmos_5', 20, -6, hp=160)],
+    'fields': [B('Wind,Ext,Gust,Grasslands', 10), B('Wind,Ext,Breeze,Treeline', 30, -6)],
+    'highlands': [B('Wind,Ext,Breeze,Treeline', 10), B('EFX SD Wind Soft Whistling Gusts 04', 0, -12)],
+    'savanna': [B('Wind,Ext,Breeze,Grass,Tall', 10), B('Desert_Atmos_5', 20, -8, hp=160)],
+    'plague': [B('Eye Of The Storm', 5), B('amb_JD_drone_gates_ofmydian', 20, -8)],
+    'felwood': [B('Wind,Ext,Breeze,Reeds', 10), B('Dark Loop Mystic Forest Tonal', 0, -7)],
+    'nether': [B('Planetary Exterior Drone 06', 10), B('TonalWind_Atmo_FluteLikeRoughMids', 10, -5)],
+    # Dungeons and raids: indoors, so no weather.
+    'cave': [B('cave_trickle_002', 0), B('Ocean_Cave_Resonant_Hole', 20, -10)],
+    'crypt': [B('WINDInt_ChimneyWind05', 10), B('Evil Spell Ambience', 30, -8)],
+    'scarlet': [B('Drone,Resonant,Bed,Solemn,Mystical', 10, -3), B('WINDInt_ChimneyWind05', 30)],
+    'scourge': [B('Ice_and_Wind_Drone_6', 5), B('Evil Spell Ambience', 60, -6)],
+    'gaol': [B('AMBRoom_Morgue Freezer Unit Room Tone', 5), B('cave_trickle_002', 0, -8)],
+    'keep': [B('WINDInt_ChimneyWind05', 10), B('TonalWind_Atmo_SealLikeHowling', 10, -10)],
+    'blackrock': [B('Volcanic_Eruption', 40), B('24 Campfire, Dropping Fresh Pine Branches', 60, -12), B('Groaning_Depths', 10, -8)],
+    'tinker': [B('Factory Hall with Large Steam Mashines 02', 5), B('Steampunk Large Factory Machine 09', 0, -10)],
+    'titan': [B('Atmospheric Drone 03', 10), B('WINDInt_ChimneyWind05', 20, -6)],
+    'elven': [B('Dream_Drone_09', 5), B('TonalWind_Atmo_FluteLikeRoughMids', 25, -6)],
+    'sunk': [B('Ocean_Cave_Resonant_Hole', 5), B('Evolving Underwater Bubbles', 5, -8)],
+    'hive': [B('CREASmall_ Feeding Scratching', 0, -8), B('Ocean_Cave_Resonant_Hole', 20), B('evil presence, onslaught-004', 4, -14)],
     'fire': [B('24 Campfire, Dropping Fresh Pine Branches', 30)],
 }
 CUES['a_bells'] = [S('04 Church Bells, Near Distance', at=2, len=9, tail=-120), S('25 Church Bells, Far Distance', at=10, len=9, tail=-120)]
 CUES['a_thunder'] = [S('THUN_InsJ_Thunder_Distant_01', hit=0.5, len=6, tail=-60), S('ambient thunder clap distant with rain', hit=0.5, len=6, tail=-60)]
+PLOP = 'LIQMvmt_Liquid Movement Plop Slosh Single 07'
+CUES['a_drip'] = [S(PLOP, hit=0.01, len=0.3, rate=r, hp=300, fade=0.2) for r in (1.9, 2.3)]
+CUES['a_chains'] = [S('Chains_Metal_Movement_Distant_Moderate_02-01', fade=0.4), S('Chains_Metal_Movement_Distant_Short_01-02', fade=0.3)]
+CUES['a_stones'] = [S('debris_falling_rock_dust_002', len=2.0, fade=0.8)]
+CUES['a_groan'] = [S('DSGNRise_Tense Metallic Creaky Hits, Groan', len=2.5, swell=0.2, fade=1.2)]
+CUES['a_steam'] = [S('AIRBrst_Steam Release Short 03', fade=0.3)]
+CUES['a_whisper'] = [S('Exhale,Ghost,Evil', len=2.2, rate=0.85, swell=0.2, fade=1.0), S('Eerie ghost scary transition', hit=0.6, len=2.2, rate=0.8, swell=0.3, fade=1.0)]
+CUES['a_chime'] = [S('eternity_synth_chimes_texture_001', at=0.4, len=2.5, rate=0.8, swell=0.3, fade=1.5), S('Enchanting_Bells_4', at=1.0, len=2.5, swell=0.2, fade=1.5)]
+
+
+def ear(x):
+    """How loud it is to the ear (dB), as a whole and above 300 Hz (a phone's speaker)."""
+    F = np.abs(np.fft.rfft(x)) ** 2; f = np.fft.rfftfreq(len_(x), 1 / SR)
+    F *= np.where(f > 1500, 10 ** 0.4, 1) * np.clip(f / 60, 0, 1) ** 2  # (the K-weighting of LUFS, near enough)
+    full = np.sqrt(2 * F.sum()) / len_(x); hi = np.sqrt(2 * (F * np.clip(f / 300, 0, 1) ** 8).sum()) / len_(x)
+    return 20 * np.log10(full + 1e-9), 20 * np.log10(hi + 1e-9)
+
+
+def rounds(x, n):
+    """x going round and round to n samples, each time cross-faded into the last."""
+    k = min(int(XF * SR), len_(x) // 3); up = np.linspace(0, 1, k, dtype=np.float32)
+    out = x
+    while len_(out) < n: out = np.concatenate([out[:-k], out[-k:] * (1 - up) + x[:k] * up, x[k:]])
+    return out[:n]
 
 
 def bed(layers):
     """A seamless loop: the mix's last XF seconds faded over its first."""
-    parts = [layer(s[0], **s[1]) for s in layers]
-    y = np.zeros(int((BED + XF) * SR), np.float32)
-    for p in parts: y[:len_(p)] += p[:len_(y)]
     n, k = int(BED * SR), int(XF * SR)
+    y = np.zeros(n + k, np.float32)
+    for frag, o in layers:
+        p = rounds(layer(frag, **{**o, 'gain': 0}), n + k)
+        y += p * 10 ** (o['gain'] / 20) / 10 ** (ear(p)[1] / 20)  # (layers against each other as a phone plays them)
     out = y[:n].copy(); fade = np.linspace(0, 1, k, dtype=np.float32)
     out[:k] = out[:k] * fade + y[n:n + k] * (1 - fade)
-    out *= 10 ** (BED_RMS / 20) / (np.sqrt((out ** 2).mean()) + 1e-9)
-    return np.clip(out, -0.98, 0.98)
+    # What stands out (an owl, a clang, a gust) eased back towards the rest: it comes round every half minute.
+    F = np.fft.rfft(out); F[np.fft.rfftfreq(n, 1 / SR) < 300] = 0
+    w = SR // 4; e = np.sqrt((np.fft.irfft(F, n)[:n // w * w].reshape(-1, w) ** 2).mean(1)) + 1e-9
+    e = 20 * np.log10((np.roll(e, 1) + 2 * e + np.roll(e, -1)) / 4)
+    ease = -0.7 * np.maximum(0, e - np.median(e) - 2.5)
+    out *= 10 ** (np.interp(np.arange(n), (np.arange(len_(e)) + 0.5) * w, ease, period=n).astype(np.float32) / 20)
+    for shelf in (0, 6, 12, 18, 24):  # (dB off the bass, as little as gets it heard)
+        F = np.fft.rfft(out); f = np.fft.rfftfreq(n, 1 / SR)
+        z = np.fft.irfft(F * 10 ** (-shelf / 20 * (1 - np.clip(np.log2(np.maximum(f, 1) / 110), 0, 1))), n).astype(np.float32)
+        full, hi = ear(z); gain = min(BED_PHONE - hi, BED_FULL - full)
+        if hi + gain > BED_PHONE - 1.5: break
+    z *= 10 ** (gain / 20)
+    peak = np.abs(z).max()
+    if peak > 0.9: z = np.tanh(z / 0.9) * 0.9
+    print(f'  bass -{shelf} dB, {full + gain:.1f} dB, {hi + gain:.1f} on a phone, peak {peak:.2f}')
+    return z
 
 
 def beds():
+    """The beds (or, with names after SRC and CC0, only those)."""
     for g, layers in AMBIENCE.items():
+        if len(sys.argv) > 3 and g not in sys.argv[3:]: continue
         x = bed(layers)
         subprocess.run(['ffmpeg', '-v', 'quiet', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-ar', '32000', '-c:a', 'libvorbis', '-q:a', '0',
                         os.path.join(OUT, f'amb_{g}.ogg')], input=x.tobytes(), check=True)
-        print(f'amb_{g}.ogg: {os.path.getsize(os.path.join(OUT, f"amb_{g}.ogg")) // 1024} KB')
+        print(f'amb_{g}.ogg: {os.path.getsize(os.path.join(OUT, f"amb_{g}.ogg")) // 1024} KB', flush=True)
 
 
 def old_takes(cue):
@@ -358,7 +512,7 @@ def main():
     sprite, index, t = [], {}, 0.0
     for cue, tks in CUES.items():
         index[cue] = []
-        try: ys = [make(tk, -16 if cue.startswith('v_') else None) for tk in tks]
+        try: ys = [make(tk, level_of(cue)) for tk in tks]
         except AssertionError: ys = old_takes(cue); print(f'{cue}: kept from the built sprite')
         for y in ys:
             index[cue].append([round(t, 4), round(len_(y) / SR, 4)])
@@ -373,5 +527,5 @@ def main():
     print(f'sfx.ogg: {t:.1f} s, {os.path.getsize(os.path.join(OUT, "sfx.ogg")) // 1024} KB')
 
 
-main()
-beds()
+if 'nobeds' not in sys.argv[3:4]: beds()
+if len(sys.argv) < 4 or sys.argv[3] == 'nobeds': main()

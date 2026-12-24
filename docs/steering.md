@@ -1303,5 +1303,8 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
 - `oldhounds.py`: wolves, worg, Cindermane Hound, plaguehound, felhound, all on the wolf's rig. `oldprowl.py`: the big cats and lions, carried lower.
   `oldboars.py`: the boar, plagued boar and war boar. `oldbugs.py`: silithid reaver, colossus and crab, on rigs of their own (`Idle`, `Run`, `Bite`, `Hit`, `Death`).
   `oldfiends.py`: drakonids, worgen, anubisath, Lost One, dreadlord, felguard. `elemental.py`'s rock and magma bodies are flat-faced slabs, no longer
-  round boulders; `raptor.py` stands level; `giraffe.py` is re-proportioned. The bosses built from the old dreadlord and felguard keep their own bodies.
+  round boulders; `raptor.py` stands level; `giraffe.py` is re-proportioned.
+- The old world's named bosses (2026-12-24) likewise: `oldlords.py` (Van Cleeve, Herod, Whitemane and seven more), `oldchiefs.py` (Hogger, Mug'thul, Gordokk, Thaurisson
+  and seven more), `oldterrors.py` (Kazzek, Azrethok, Taragamon, Thalnus, Archaedus, Thermaplugg, two-headed Omen); Rivendere is a rider of `naxxbeasts.py`,
+  on the same rig as the Four Horsemen. Araj, Amnennar, Akumei and Theradris matched their pictures and stay.
 - A rebuilt body needs its rares painted again: its `PARTS` row in `scripts/rares/coats.py`, and any coat in `scripts/guardian_tints.py`.
