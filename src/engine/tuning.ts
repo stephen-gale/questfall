@@ -64,6 +64,12 @@ export const WANTED = { levels: 1, hp: 2.4, damage: 1.25, size: 1.1 };
  *  time, settled anew once `hold` s have been played (updateRare in sim.ts): its own name, `levels` above the rest, `hp` × the health and `damage` × the blows,
  *  drawn `size` × bigger, a silver winged frame; it always drops a blue (or the odd epic), and at level 60 is likelier to drop a piece of your epic set (EPIC.rare). */
 export const RARE = { up: 1 / 3, hold: 1200, levels: 1, hp: 3, damage: 1.35, size: 1.33 };
+/** Reputations (reputation.ts; built 2026-12-24, `on` false: Steve, "don't enable yet"; true brings in all of it: what's earned, the
+ *  Reputation screen, titles and achievements). `steps`: the points each standing starts at, WoW's own. A quest earns `quest`
+ *  with whoever's zone it's for; a dungeon's kills `kill` × what they fill of its bar (riftWorth) and completing it `clear`, so
+ *  three quests and a dungeon earn about the same, as they do everything else. What each new standing brings: Friendly a purse
+ *  of `purse` quests' coin, Honoured a rare, Revered an epic, Exalted an epic and a title. */
+export const REPUTATION = { on: false, steps: [0, 3000, 9000, 21000, 42000], quest: 500, kill: 8, clear: 500, purse: 5 };
 /** Rival adventurers (rivals.ts, updateRival in sim.ts): from `level`, out in the wild zones (never a dungeon or
  *  rift), one comes for you after so many metres on foot or horse with nothing fighting you: `first` the first time,
  *  `every` (from, to) after. He comes running from `ahead` m off, out of sight, once nothing stands within `clear` m of you
