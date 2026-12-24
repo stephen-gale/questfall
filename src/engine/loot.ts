@@ -462,7 +462,8 @@ export interface Item {
   damage?: number; // weapons: damage rating
   suffixes: string[]; // one (green) or two (blue, epic; a set piece none)
   stats: Partial<Record<Stat, number>>; // attribute points, from the suffixes
-  value?: number; // junk: what a merchant pays for it, in copper (gear's is worked out: sellPrice)
+  count?: number; // junk: how many are in the stack (none: one; at most BAG.stack)
+  value?: number; // junk: what a merchant pays for it (the whole stack), in copper (gear's is worked out: sellPrice)
   icon?: string; // junk: its icon (`j_*` in src/ui/gameIcons.ts)
 }
 /** What a merchant pays for an item, in copper (MONEY): junk its own worth; gear by its item level and rarity. */
