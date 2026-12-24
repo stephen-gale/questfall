@@ -3,12 +3,12 @@
  *  difficult to require gear from the previous dungeon to comfortably finish it"). Measured, by every class: scripts/playtest/guardian.ts
  *  (`Z=all ONE=1`); a place without a row is 1. */
 export const BOSS_EASE: Record<string, number> = {
-  'blackrockdepths+': 1.15, 'lowerblackrock+': 1.19, 'diremauleast+': 1.19, 'diremaulwest+': 1.13, 'diremaulnorth+': 0.92, 'upperblackrock+': 0.93, 'crypt+': 1.13, 'stratholmeliving+': 1.17,
-  'stratholmedead+': 0.65, moltencore: 0.74, onyxiaslair: 0.42, blackwinglair: 0.69, zulgurub: 0.89, ahnruins: 0.92, ahntemple: 0.41, naxxramas: 0.52,
-  ramparts: 0.68, bloodfurnace: 0.59, slavepens: 0.58, underbog: 0.78, manatombs: 0.77, auchenai: 0.62, oldhillsbrad: 0.8, sethekk: 0.48,
-  shadowlab: 0.72, shatteredhalls: 0.48, steamvault: 0.52, blackmorass: 0.53, mechanar: 1, botanica: 0.56, arcatraz: 0.56, magisters: 0.5,
-  karazhan: 0.47, gruulslair: 0.75, magtheridonslair: 0.3, serpentshrine: 0.6, tempestkeep: 0.52, hyjalsummit: 0.59, blacktemple: 0.47, zulaman: 0.49,
-  sunwell: 0.33, utgardekeep: 0.68, nexus: 0.6, azjolnerub: 0.68, ahnkahet: 0.73, draktharon: 0.42, violethold: 0.43, gundrak: 0.44,
-  hallsofstone: 0.43, hallsoflightning: 0.54, oculus: 0.46, culling: 0.48, utgardepinnacle: 0.36, trialchampion: 0.49, forgeofsouls: 0.49, pitofsaron: 0.4,
-  hallsofreflection: 0.44, 'naxxramas+': 0.38, obsidiansanctum: 0.38, eyeofeternity: 0.37, archavon: 0.28,
+  'blackrockdepths+': 1.1, 'lowerblackrock+': 1.1, 'diremauleast+': 1.1, 'diremaulwest+': 1.1, 'diremaulnorth+': 0.95, 'upperblackrock+': 0.96, 'crypt+': 1.1, 'stratholmeliving+': 1.1,
+  'stratholmedead+': 0.77, moltencore: 0.83, onyxiaslair: 0.59, blackwinglair: 0.8, zulgurub: 0.93, ahnruins: 0.95, ahntemple: 0.59, naxxramas: 0.68,
+  ramparts: 0.79, bloodfurnace: 0.73, slavepens: 0.72, underbog: 0.86, manatombs: 0.85, auchenai: 0.75, oldhillsbrad: 0.87, sethekk: 0.64,
+  shadowlab: 0.82, shatteredhalls: 0.64, steamvault: 0.68, blackmorass: 0.68, mechanar: 1, botanica: 0.71, arcatraz: 0.71, magisters: 0.66,
+  karazhan: 0.64, gruulslair: 0.84, magtheridonslair: 0.49, serpentshrine: 0.74, tempestkeep: 0.68, hyjalsummit: 0.73, blacktemple: 0.64, zulaman: 0.65,
+  sunwell: 0.51, utgardekeep: 0.79, nexus: 0.74, azjolnerub: 0.79, ahnkahet: 0.83, draktharon: 0.59, violethold: 0.6, gundrak: 0.61,
+  hallsofstone: 0.6, hallsoflightning: 0.69, oculus: 0.63, culling: 0.64, utgardepinnacle: 0.54, trialchampion: 0.65, forgeofsouls: 0.65, pitofsaron: 0.58,
+  hallsofreflection: 0.61, 'naxxramas+': 0.56, obsidiansanctum: 0.56, eyeofeternity: 0.55, archavon: 0.47,
 };

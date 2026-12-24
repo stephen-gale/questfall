@@ -1489,13 +1489,15 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
  *  `reach` m of walking. The guardian comes out `near` m off you; the portal home has to be `away` m clear of you before it
  *  takes you. `tap` m: the Meeting Stone's reach. */
 export const RIFT = { level: 60, need: 100, pack: 6, rare: 10, passive: 1, raid: 0.5, boss: 10, side: 0.6, last: 0.75, rares: 3, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, tries: 10, reach: 100, clear: 13, town: 45, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
-/** What a dungeon's boss leaves, better the harder it was: from Tier 0.5's on always `drops` blues (another from each of these), each an
- *  epic that stands alone `epic` of the time, `epicStep` likelier a step; and always a piece of its set, any of them, had already or not (`lesser` of the time from a raid's other bosses:
- *  Steve 2026-12-24: "Even pieces that have been got can drop again, like in wow. Makes it that much sweeter the right piece drops"), and a token of that set (a raid's other bosses
- *  too): `price` of them are a piece you choose, at the Meeting Stone ("So always progressing").
- *  The levelling dungeons leave a blue the first time, and `again` of the time after. `blue`: how much likelier the other drops are blue,
- *  a step; `coin`: how much more coin the mobs carry, a step (these and the epics by `late` of a step past RIFT.late). */
-export const RIFT_LOOT = { drops: [1, 4, 8], epic: 0.1, epicStep: 0.03, lesser: 0.1, price: 5, again: 0.35, blue: 0.15, coin: 0.15, late: 0.4 };
+/** The classes against a dungeon's or raid's bosses: how many times as hard each hits them (its pet and bleeds too), and is hit by them.
+ *  The boss's escort and helpers count as him. Each gates the next, and alone, Mage and Hunter fell twice as often as the rest while a Priest couldn't. */
+export const BOSS_CLASS: Partial<Record<import('./loot').ClassId, { dealt?: number; taken?: number }>> = { mage: { dealt: 1.5, taken: 0.65 }, archer: { dealt: 1.35, taken: 0.85 }, shaman: { dealt: 1.2, taken: 0.75 }, warlock: { dealt: 1.1, taken: 0.9 }, priest: { dealt: 0.8, taken: 1.4 } };
+/** What a dungeon's bosses leave (Steve 2026-12-24: "Dungeons 1-59, final boss drops an epic. Sub bosses drop a rare. Dungeons 60+, final boss
+ *  drops a token and set piece, sub bosses drop a non set epic"), always: the piece any of its set's, had already or not ("like in wow. Makes it
+ *  that much sweeter the right piece drops"), Tier 0's places leaving its pieces and tokens beside the epic. `price` tokens are a piece you
+ *  choose, at the Meeting Stone ("So always progressing"). `blue`: how much likelier the mobs' drops are blue, a step of `hard`; `coin`: how
+ *  much more coin they carry, a step (both by `late` of a step past RIFT.late). */
+export const RIFT_LOOT = { price: 5, blue: 0.15, coin: 0.15, late: 0.4 };
 
 /** At most this many enemies swing at you at once; the rest circle, waiting their turn. */
 export const ATTACKERS = 7;

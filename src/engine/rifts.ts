@@ -123,8 +123,6 @@ export const riftHealth = (tier: number) => grown(RIFT.hp, tier);
 export const riftBlow = (tier: number) => grown(RIFT.hit, tier);
 /** The tiers its loose loot goes by (epics, blues and coin): slower past RIFT.late. */
 export const riftLootTier = (tier: number) => Math.min(tier, RIFT.late) + Math.max(0, tier - RIFT.late) * RIFT_LOOT.late;
-/** How often one of its guardian's rares is an epic instead. */
-export const riftEpic = (tier: number) => Math.min(1, RIFT_LOOT.epic + RIFT_LOOT.epicStep * (riftLootTier(tier) - 1));
 
 /** Whether a raid has a string of bosses on the way to its last (not Onyxia's, Gruul's or Magtheridon's lairs). */
 const manyBosses = (k: ZoneKind) => k !== 'town' && (MAPS[k].bosses?.length ?? 0) > 2;

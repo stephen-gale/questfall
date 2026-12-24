@@ -9,6 +9,7 @@ import {
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, PASS, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, RIVAL,
+  BOSS_CLASS,
 } from './tuning';
 import { GUARDIANS, guardianIn, movesFor } from './guardians';
 import { ZONE_RARES, rareNamed, rareType, type ZoneRare } from './rares';
@@ -28,7 +29,7 @@ import { hasQuests, isRaid, lookOf, MAPS, OPPOSITE, WORLD_AT } from './maps';
 import { placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
 import { BOSS_EASE } from './bossEase';
-import { riftBlow, riftEpic, riftHealth, riftLootTier, riftSpot, riftWorth, stepOf, stepOpen } from './rifts';
+import { riftBlow, riftHealth, riftLootTier, riftSpot, riftWorth, stepOf, stepOpen } from './rifts';
 import { CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, zoneTiers, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type WildKind, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city. */
@@ -960,7 +961,7 @@ function spawnBoss(s: State, ev: GameEvent[], { boss, escort }: { boss: EnemyTyp
   s.boss = id;
   ev.push({ type: 'spawn', id }, { type: 'bossRises', id, pos: { ...at } });
   // His escort rises either side of him: two of his ground's toughest, as hardy as the Chieftain's guards.
-  const g = ENEMIES[escort], glevel = bossLevel(questLevelOf(s), true), ghp = Math.round(Math.max(g.hp, ENEMIES.guard.hp) * mobScale(glevel).hp * riftHp(s));
+  const g = ENEMIES[escort], glevel = bossLevel(questLevelOf(s), true), ghp = Math.round(Math.max(g.hp, ENEMIES.guard.hp) * mobScale(glevel).hp * riftHp(s) * easeOf(s));
   for (const side of [-1, 1]) {
     // Either side of him if there's room; in a narrow tunnel, in front of or behind him instead; never inside a wall.
     const tries = [[side * 2.6, 0.8], [side * 1.6, 0.6], [0, side * 2.4], [side * 1.2, side * 1.6], [0, side * 1.4]];
@@ -1004,7 +1005,8 @@ export function stoneAt(s: State): Vec | null {
 const hardIn = (s: State) => s.rift?.on ? stepOf(s.rift.id)?.hard ?? 1 : 1;
 const riftHp = (s: State) => riftHealth(hardIn(s)), riftHit = (s: State) => riftBlow(hardIn(s));
 /** A raid's bosses in a rift: made to be beaten alone, its last (`last`) nearer a dungeon's boss at the same number, those on the way less still. */
-const raidEase = (s: State, last: boolean) => !s.rift?.on ? 1 : last ? (isRaid(s.rift.zone) ? RIFT.last : 1) * (BOSS_EASE[s.rift.id] ?? 1) : isRaid(s.rift.zone) ? RIFT.side : 1;
+const easeOf = (s: State) => s.rift?.on ? BOSS_EASE[s.rift.id] ?? 1 : 1;
+const raidEase = (s: State, last: boolean) => !s.rift?.on ? 1 : last ? (isRaid(s.rift.zone) ? RIFT.last : 1) * easeOf(s) : isRaid(s.rift.zone) ? RIFT.side : 1;
 /** A new one, in a place of its own: somewhere else in it each time. */
 function openRift(s: State, id: string, k: WildKind) {
   const sp = riftSpot(zone(zoneSeed(s.townSeed, k)), Math.floor(rnd(s) * 1e9));
@@ -1063,6 +1065,11 @@ function setPiece(s: State, body: Enemy, set: SetTier, ev: GameEvent[]) {
   const cls = s.cls ?? 'knight', all = Object.keys(SETS[set][cls].pieces) as ItemKind[];
   intoBody(s, body, epicItem(cls, all[Math.floor(rnd(s) * all.length)], s.nextId++, set), ev);
 }
+/** An epic of no set, as good as a piece of the set before the place's, so it fills a gap till the set does. */
+function loneEpic(s: State, set: SetTier): Item {
+  const it = rollDrop(s, 1, false, 0), up = Math.max(1, EPIC.budget[Math.max(0, set - 1)] / LOOT.epic);
+  return { ...it, stats: Object.fromEntries(Object.entries(it.stats).map(([k, v]) => [k, Math.round(v! * up)])) };
+}
 /** And his token of it, straight to you. */
 function giveToken(s: State, body: Enemy, set: SetTier, ev: GameEvent[]) {
   const t = s.recent.tokens ??= {}, n = t[set] = (t[set] ?? 0) + 1;
@@ -1079,9 +1086,9 @@ function trade(s: State, { set, kind }: NonNullable<Input['trade']>, ev: GameEve
 const leaves = (s: State): SetTier | null => s.level >= EPIC.from ? stepOf(s.rift?.id)?.set ?? null : null;
 /** Its guardian down: what he leaves (RIFT_LOOT), and the portal home. */
 function endRift(s: State, body: Enemy, ev: GameEvent[]) {
-  const r = s.rift!, L = RIFT_LOOT, hard = hardIn(s), set = leaves(s);
-  if (set) for (const from of L.drops) if (hard >= from) intoBody(s, body, rollDrop(s, 1, false, rnd(s) < riftEpic(hard) ? 0 : 0.999), ev);
-  if (set !== null) { setPiece(s, body, set, ev); giveToken(s, body, set, ev); } else intoBody(s, body, rollDrop(s, s.recent.rifts?.includes(r.id) ? L.again : 1), ev); // (a blue the first time)
+  const r = s.rift!, set = leaves(s);
+  if (!set) intoBody(s, body, rollDrop(s, 1, false, 0), ev); // (below 60: an epic; Tier 0's places leave its pieces too)
+  if (set !== null) { setPiece(s, body, set, ev); giveToken(s, body, set, ev); }
   r.home = spotBy(s, 1.2);
   const been = s.recent.rifts ??= [];
   if (!been.includes(r.id)) been.push(r.id);
@@ -2467,6 +2474,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   if (e.sunderT > 0) damage = Math.round(damage * (1 + ABILITIES.sunder.bonus));
   if ((e.markT ?? 0) > 0) damage = Math.round(damage * (1 + ABILITIES.mark.bonus)); // (Hunter's Mark: the same, the Archer's) // (Sunder Armour: everything hits it harder)
   if (kind !== 'thorns' && kind !== 'bleed' && kind !== 'pet' && m.leech) s.player.hp = Math.min(s.player.maxHp, s.player.hp + m.leech);
+  if (bossFight(s, e)) damage = Math.round(damage * (BOSS_CLASS[s.cls ?? 'knight']?.dealt ?? 1));
   if (s.cls === 'priest' && kind !== 'thorns' && kind !== 'bleed' && kind !== 'pet' && s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + Math.min(damage, e.hp) * IDENTITY.devotion);
   e.hp -= damage;
   const k = knock * d.knockScale;
@@ -2528,8 +2536,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
       if (s.rift?.on) endRift(s, e, ev);
     } else if (isBoss(e.type) && e.camp > 0) { // (a raid's, in his room)
       bossFell(s, e, ev);
-      const set = s.rift?.on ? leaves(s) : null;
-      if (set !== null) { if (rnd(s) < RIFT_LOOT.lesser) setPiece(s, e, set, ev); giveToken(s, e, set, ev); }
+      if (s.rift?.on) { const set = leaves(s); intoBody(s, e, set ? loneEpic(s, set) : rollDrop(s, 1, false, 0.999), ev); }
     }
     return;
   }
@@ -2875,7 +2882,7 @@ const clearRun = (s: State, a: Vec, b: Vec) => { const z = zone(s.worldSeed), n 
 
 /** One of a guardian's kind runs in to help him, from behind him, already after you. */
 function callIn(s: State, e: Enemy, type: EnemyType, way: number, ev: GameEvent[]) {
-  const z = zone(s.worldSeed), d = ENEMIES[type], level = Math.max(1, e.level - 2), hp = Math.round(d.hp * mobScale(level).hp * HELPER * riftHp(s)), id = s.nextId++;
+  const z = zone(s.worldSeed), d = ENEMIES[type], level = Math.max(1, e.level - 2), hp = Math.round(d.hp * mobScale(level).hp * HELPER * riftHp(s) * (bossFight(s, e) ? easeOf(s) : 1)), id = s.nextId++;
   const at = [6, 4.5, 3, 1.5].map(r => ({ x: e.pos.x + Math.sin(way) * r, z: e.pos.z + Math.cos(way) * r })).find(p => fits(z, p, d.radius)) ?? { ...e.pos };
   s.enemies.push({ id, type, level, camp: e.rival ? e.camp : 0, ...(e.rival ? { owner: e.id } : {}), home: { ...e.home }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: way + Math.PI, hp, maxHp: hp,
     state: 'chase', t: 0, cd: 1, token: false, orbit: id % 2 ? 1 : -1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
@@ -2907,10 +2914,12 @@ function rushing(s: State, e: Enemy, to: Vec, gap: number, ev: GameEvent[]): boo
   e.pos = { x: e.pos.x + d.x * step, z: e.pos.z + d.z * step }; e.facing = angleOf(to);
   return true;
 }
+/** The last boss's fight in a dungeon or raid, him, his escort and whom he calls in: how strong the place has them all (BOSS_EASE). */
+const bossFight = (s: State, e: Enemy) => !!s.rift?.on && e.camp === 0 && !e.rival;
 const HELPER = 0.6; // (a called-in helper's health beside its kind's: they fall fast to skills that hit a crowd)
 const RUSH = 14; // (m/s of a guardian's charge)
 /** What a mob's blow is worth against you, before your armour. */
-const blowOf = (s: State, e: Enemy) => ENEMIES[e.type].damage * mobScale(e.level).damage * might(s, e) * takenFrom(e.level, s.level) * riftHit(s) * (isBoss(e.type) ? raidEase(s, e.camp <= 0) : 1);
+const blowOf = (s: State, e: Enemy) => ENEMIES[e.type].damage * mobScale(e.level).damage * might(s, e) * takenFrom(e.level, s.level) * riftHit(s) * (isBoss(e.type) ? raidEase(s, e.camp <= 0) : bossFight(s, e) ? easeOf(s) : 1) * (bossFight(s, e) ? BOSS_CLASS[s.cls ?? 'knight']?.taken ?? 1 : 1);
 /** A guardian's move on you, for `share` of his blow: dodged or blocked as a shot would be, never parried. */
 function moveHits(s: State, e: Enemy, share: number, ev: GameEvent[]) {
   const p = s.player, m = mods(s);

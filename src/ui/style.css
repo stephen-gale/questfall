@@ -87,6 +87,11 @@ button { font-family: var(--body); }
 .card.rift h3 { margin: 10px 0 4px; text-align: center; font: 400 15px var(--title); }
 .card.rift .tens { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; margin-top: 10px; text-align: center; } .card.rift .tens b { font: 600 17px var(--title); color: #14386e; }
 .card.rift .tens button { min-width: 0; min-height: 44px; margin: 0; padding: 0; font: 400 40px/1 var(--title); color: #1f63b0; background: none; border: 0; box-shadow: none; } .card.rift .tens button:disabled { opacity: 0.25; }
+.card.stone .which { min-height: 70px; display: flex; flex-direction: column; justify-content: center; gap: 3px; } .card.stone .which b { font-size: 20px; line-height: 1.15; } .card.stone .which span { font: 500 15px var(--body); color: #5a4426; }
+#questcard .card.stone [hidden] { display: none !important; }
+.card.stone .art { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 10px 0 0; font: 500 15px var(--body); color: #3a2812; } .card.stone .art.low .zone { opacity: .6; filter: grayscale(.7); }
+#questcard .card.stone .art .zone { width: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: none; } #questcard .card.stone .art .zi { width: 72px; height: 72px; } .card.stone .art .tick { font: 700 24px/1 var(--body); color: #2f8a1c; }
+#questcard .card.stone .go { display: block; width: 100%; margin: 10px 0 0; } #questcard .card.stone .all { display: block; min-height: 44px; margin: 4px auto 0; padding: 0 18px; font: 15px var(--title); color: #14386e; background: none; border: 0; box-shadow: none; text-shadow: none; }
 #questcard .card.stone { display: flex; flex-direction: column; overflow: hidden; } .card.stone .list { min-height: 0; overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
 #questcard .card.stone .setline[hidden] { display: none; }
 #questcard .card.stone .setline:not([hidden]) { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 2px 6px; text-align: left; font: 400 16px var(--title); }
