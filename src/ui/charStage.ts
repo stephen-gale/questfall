@@ -9,7 +9,7 @@ import { dress } from './gearLook';
 import { loop, makeFigure, request, type Figure, type ModelKey } from './models';
 import { propGroup } from './world';
 import { fireMeshes } from './fires';
-import { U } from './gfx';
+import { U, quickShaders } from './gfx';
 import { heightAt } from './terrain';
 import type { Ground } from './soundscape';
 import type { ClassId, GearSlot, Item, Style } from '../engine/loot';
@@ -84,7 +84,7 @@ export class CharStage {
   private pets = new Map<Figure, Figure>(); private companions = new Map<Figure, { fig: Figure; after: () => void }>();
 
   constructor(private canvas: HTMLCanvasElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); quickShaders(this.renderer);
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;

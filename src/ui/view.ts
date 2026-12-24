@@ -19,7 +19,7 @@ import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type Mo
 import { isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type RivalType } from '../engine/rivals';
 import { rivalGear } from './rivalGear';
 import { LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
-import { CELL, campFire, cellProps, tarOf, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type ZoneKind } from '../engine/world';
+import { CELL, campFire, cellProps, tarOf, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type Zone, type ZoneKind } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import type { Beast } from '../engine/peoples';
 import { QUESTS, con, killQuest, type Con } from '../engine/talents';
@@ -45,7 +45,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { Companion } from './companion';
 import { makeMount, mountReady, requestMount, riddenOf, sit, strideMount, type Steed } from './mounts';
 import type { CompanionId } from '../engine/companions';
-import { heightOf, rareModel, KODO_COATS, attach, figureOf, flash, loop, freeFigure, makeFigure, makeProp, once, ready, request, runAndScrub, scrub, type Figure, type ModelKey } from './models';
+import { heightOf, rareModel, KODO_COATS, attach, figureOf, flash, loop, freeFigure, makeFigure, makeProp, once, ready, request, requestAhead, requestMob, letGo, runAndScrub, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
 import type { RaceId } from './races';
 import { Folk, type Contact, type GiverMark } from './folk';
@@ -54,10 +54,10 @@ import { Chests } from './chests';
 import { Usable, type UsablePiece } from './usable';
 import { Eye } from './cull';
 import { rest } from './bodies';
-import { SEE, SEE_RING, SIGHT, WorldView, loadProp, propGroup } from './world';
+import { SEE, SEE_RING, SIGHT, WorldView, letGoProps, loadProp, propGroup } from './world';
 import { Sky } from './sky';
 import { FAR_LOOK } from './farLooks';
-import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, TABLET, U, applyLook, aimAt, applyTone, blobMesh, gradeColour, markMob, outline, outlineFor, showOutlines } from './gfx';
+import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, TABLET, U, applyLook, aimAt, applyTone, blobMesh, gradeColour, markMob, outline, outlineFor, quickShaders, showOutlines } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerpAngle = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
@@ -275,8 +275,20 @@ export function enemyModel(type: EnemyType, coat = 0, rare?: string): [ModelKey,
 export function enemyReady(type: EnemyType, coat = 0, rare?: string): boolean {
   const k = enemyModel(type, coat, rare)[0];
   if (ready(k)) return true;
-  void request([k]);
+  void requestMob(k);
   return false;
+}
+/** Every model a zone's mobs are drawn with, in the coats they wear there: its camps', and its guardian's with his escort
+ *  and whom he calls in, the camps nearest `from` first. (Its rares are fetched as they come near.) */
+export function mobModels(z: Zone, from: Vec = z.start): ModelKey[] {
+  const far = (c: Vec) => Math.hypot(c.x - from.x, c.z - from.z);
+  const types = new Set([...z.camps].sort((a, b) => far(a) - far(b)).flatMap(c => c.enemies));
+  for (const id of GUARDIAN_IDS) if (GUARDIANS[id].zone === z.kind) for (const t of [id, GUARDIANS[id].escort, ...GUARDIANS[id].moves.flatMap(m => m.kind === 'call' ? [m.type] : [])] as EnemyType[]) types.add(t);
+  return [...types].filter(t => !isRival(t)).flatMap(t => {
+    if (t === 'kodo') return KODO_COATS;
+    const coats = DRAGONSPAWN.has(t) ? COLOURS.indexOf(flightOf(z.kind)) : ZONE_COATS[t]?.in[z.kind] ?? 0;
+    return (Array.isArray(coats) ? coats : [coats]).map(c => enemyModel(t, c)[0]);
+  });
 }
 /** How high over a guardian his bar floats: clear of his head, whatever his size. */
 const bossTop = (t: EnemyType, more = 0) => { const h = guardianOf(t) && heightOf(t as ModelKey); return h ? Math.max(2.2, h * 0.92) + more : undefined; };
@@ -777,7 +789,6 @@ export class View {
   private mist = 0;
   private standY = 0;
   private cls: ClassId = 'knight';
-  private race: RaceId = 'human';
   private shotAt = -1; // seconds since the Archer's last arrow (for the shooting clip)
   /** The Archer's Frost Trap, set on the ground: a frosted ring with a snowflake. */
   private trapMesh = (() => {
@@ -847,8 +858,8 @@ export class View {
   /** Frames drawn (far mobs' animations step on some of them). */
   private frameN = 0;
 
-  constructor(canvas: HTMLCanvasElement, popLayer: HTMLElement, seed: number) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: GFX.aa, stencil: true, powerPreference: 'high-performance' }); this.renderer.localClippingEnabled = true; // (each zone's ground cut at the seam to the next: world.ts) // (anti-aliasing: Settings → Graphics, from the next launch)
+  constructor(canvas: HTMLCanvasElement, popLayer: HTMLElement, seed: number, cls: ClassId, race: RaceId) {
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: GFX.aa, stencil: true, powerPreference: 'high-performance' }); quickShaders(this.renderer); this.renderer.localClippingEnabled = true; // (each zone's ground cut at the seam to the next: world.ts) // (anti-aliasing: Settings → Graphics, from the next launch)
     this.renderer.setPixelRatio(this.ratio);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -890,7 +901,8 @@ export class View {
     this.meteors = new Meteors(this.fx);
     this.looks = new SkillLooks(this.fx, () => this.player.root.position); this.skillFx = new SkillFx(this.scene, this.fx, this.looks, this.spot);
     this.fx.warm(this.renderer);
-    this.player = makeFigure('knight');
+    this.cls = cls;
+    this.player = makeFigure(figureOf(cls, race));
     this.scene.add(this.player.root);
     this.standY = this.player.body.position.y;
     this.gryphon = makeFigure('gryphon', 3.3);
@@ -903,9 +915,8 @@ export class View {
     this.bubble = new THREE.Mesh(new THREE.SphereGeometry(1.05, 20, 14), bubbleMat()); this.bubble.renderOrder = 5;
     this.bubble.position.y = 0.95; this.bubble.visible = false; this.scene.add(this.bubble);
     loop(this.player, 'Idle');
-    this.trail = new SwordTrail(this.player.body.getObjectByName('1H_Sword')!); // (still tracks the hand when another weapon is shown)
+    this.trail = this.trailOf(cls);
     this.scene.add(this.trail.mesh);
-    this.cls = 'knight';
     this.scene.add(this.trapMesh);
     // The red arrow over the enemy you're attacking, pointing down at it, bobbing slowly.
     const c = document.createElement('canvas'); c.width = c.height = 128;
@@ -1244,8 +1255,12 @@ export class View {
     this.eye.again();
   }
 
-  /** Everything round the start ready to show (the town's scenery and its folk), so nothing pops in. */
-  prepare(s: State) { return Promise.all([this.world.whenReady(s.player.pos.x, s.player.pos.z), this.folk.loaded]).then(() => {}); }
+  /** Everything round the start ready to show (the scenery, the folk, the mobs in sight), so nothing pops in. */
+  prepare(s: State) {
+    const p = s.player.pos, near = s.enemies.filter(e => e.state !== 'dead' && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < 30);
+    const mobs = Promise.all(near.map(e => requestMob(enemyModel(shapeOf(e), coatOf(e), e.rare)[0])));
+    return Promise.all([this.world.whenReady(p.x, p.z), this.folk.loaded, Promise.race([mobs, new Promise(r => setTimeout(r, 4000))])]).then(() => {}); // (4 s at most: on a poor line he goes in, and they appear as they come)
+  }
 
   /** A fresh room: drop the old enemies' models. */
   /** How far you can see (1: the original view; Settings → View distance): the haze, the scenery built round you and
@@ -1257,6 +1272,19 @@ export class View {
     this.world.refresh();
   }
 
+  /** The models this zone's mobs are drawn with fetched ahead of meeting them, and those of zones left behind let go, this
+   *  one's and the last one's kept (you may step back over the pass). */
+  private stock(s: State) {
+    const seed = s.worldSeed, here = mobModels(zone(seed), s.player.pos);
+    requestAhead(here);
+    if (this.stocked.seed !== seed) this.stocked = { seed, here, last: this.stocked.here };
+    setTimeout(() => {
+      if (this.worldSeed !== seed) return;
+      letGo([...here, ...this.stocked.last, ...this.ahead ? mobModels(zone(this.ahead.seed)) : [], ...s.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), e.rare)[0])]);
+      letGoProps(new Set([...this.world.kinds, ...this.ahead?.world?.kinds ?? []]));
+    }, 3000); // (once what's on the screen has settled)
+  }
+  private stocked = { seed: 0, here: [] as ModelKey[], last: [] as ModelKey[] };
   /** Into another zone (or the same one afresh). `shift`: walked through a pass or flown over the edge without a break,
    *  this far (m): the camera moves on with him, turned as it was. */
   reset(s: State, shift?: Vec) {
@@ -1299,6 +1327,7 @@ export class View {
     for (const c of this.comets) this.scene.remove(c.head);
     for (const g of this.glows) this.scene.remove(g.s);
     this.comets = []; this.glows = [];
+    this.stock(s);
     this.buildCaveBits(s);
     this.camPos.set(s.player.pos.x, 0, s.player.pos.z);
     if (shift) { this.lastCam.x += shift.x; this.lastCam.z += shift.z; if (this.lastStep) { this.lastStep.x += shift.x; this.lastStep.z += shift.z; } return; } // (on without a break: running or flying on, the camera as it was)
@@ -1335,6 +1364,7 @@ export class View {
           const kinds = new Set<string>();
           for (const p of rest) for (let i = -6; i <= 6; i += 2) for (let j = -6; j <= 6; j += 2) for (const q of cellProps(seed, Math.floor(p.x / CELL) + i, Math.floor(p.z / CELL) + j)) if (!q.kind.startsWith('_')) kinds.add(q.kind);
           for (const k of kinds) void loadProp(k);
+          requestAhead(mobModels(z, first)); // (and its mobs', the nearest first)
         });
       });
     });
@@ -1986,7 +2016,7 @@ export class View {
     const n = s.rival; if (!n || n.m > 250) return;
     const key = figureOf(n.who.cls, n.who.race);
     if (this.rivalKey === key) return;
-    this.rivalKey = key; void request(n.who.cls === 'druid' ? [key, 'bear'] : [key]);
+    this.rivalKey = key; requestMob(key); if (n.who.cls === 'druid') requestMob('bear');
   }
   private rivalKey = '';
 
@@ -2005,7 +2035,7 @@ export class View {
       this.pet = { fig, family: pt.family, shadow: this.blob(fam.radius * 1.4), lastPos: new THREE.Vector2(pt.pos.x, pt.pos.z), biteT: 9, down: false, flashT: 0 };
     }
     if (this.pet && fam.totem) { const r = this.pet.fig.root; r.position.set(pt.pos.x, 0, pt.pos.z); r.rotation.y = pt.facing; this.pet.shadow.position.set(pt.pos.x, 0.06, pt.pos.z); return; }
-    if (!this.pet && !enemyReady(fam.model)) return; // (its model still on its way)
+    if (!this.pet) { const k = enemyModel(fam.model)[0]; void request([k]); if (!ready(k)) return; } // (kept for good; its model still on its way)
     if (!this.pet) {
       const fig = makeFigure(fam.model as ModelKey, fam.height);
       this.scene.add(fig.root);
@@ -2126,21 +2156,8 @@ export class View {
   /** Show the weapon he has on in his hand. */
   /** What's worn, on the warrior, holding the weapons of the style he's fighting in. */
   dress(worn: Partial<Record<GearSlot, Item>>, style: Style) { dress(this.player, worn, style, this.cls); }
-  /** The character's class: the Knight's figure, or the Rogue for the Archer (once, as the game starts). */
-  setClass(cls: ClassId, race: RaceId = 'human') {
-    if (cls === this.cls && race === this.race) return;
-    this.cls = cls; this.race = race;
-    const old = this.player;
-    this.scene.remove(old.root); old.root.remove(this.gryphon.root); if (this.steed) { old.root.remove(this.steed.fig.root); this.steed = null; }
-    this.player = makeFigure(figureOf(cls, race));
-    this.scene.add(this.player.root);
-    this.player.root.add(this.gryphon.root);
-    this.standY = this.player.body.position.y;
-    loop(this.player, 'Idle');
-    this.scene.remove(this.trail.mesh);
-    this.trail = new SwordTrail(this.player.body.getObjectByName(figureOf(cls).startsWith('rogue') ? 'Knife' : figureOf(cls).startsWith('mage') ? '2H_Staff' : '1H_Sword')!);
-    this.scene.add(this.trail.mesh);
-  }
+  /** The weapon's trail (it still tracks the hand when another weapon is shown). */
+  private trailOf(cls: ClassId) { return new SwordTrail(this.player.body.getObjectByName(figureOf(cls).startsWith('rogue') ? 'Knife' : figureOf(cls).startsWith('mage') ? '2H_Staff' : '1H_Sword')!); }
 
   /** Camps that have called out at you (cleared once all of them are back at rest, so a camp that leashes home calls
    *  again next time). */

@@ -334,21 +334,24 @@
     "screen": {
       "alterac": {"print":"5bef34da61","day":"2026-12-23","commit":"6056995","runs":1},
       "arathi": {"print":"22895842b8","day":"2026-12-24","commit":"e0532551","runs":1},
+      "azjolnerub": {"print":"6c8061a33f","day":"2026-12-24","commit":"886af3b4","runs":1},
       "badlands": {"print":"d433acec03","day":"2026-12-23","commit":"6056995","runs":1},
       "barrens": {"print":"21ea7b30a7","day":"2026-12-24","commit":"e0532551","runs":1},
       "blackfathom": {"print":"d830e7fe7c","day":"2026-12-24","commit":"65a5d0f3","runs":1},
       "blackrockdepths": {"print":"679c7c244d","day":"2026-12-23","commit":"6056995","runs":1},
+      "blacktemple": {"print":"10cb08b168","day":"2026-12-24","commit":"886af3b4","runs":1},
       "bladesedge": {"print":"05c73ec053","day":"2026-12-23","commit":"07fb461","runs":1},
       "blastedlands": {"print":"a113f7a684","day":"2026-12-23","commit":"6056995","runs":1},
+      "bloodfurnace": {"print":"8d211a08ce","day":"2026-12-24","commit":"886af3b4","runs":1},
       "borean": {"print":"38c3db530a","day":"2026-12-24","commit":"e0532551","runs":1},
       "canyons": {"print":"f1297a9766","day":"2026-12-24","commit":"e0532551","runs":1},
       "cave": {"print":"504f38eb16","day":"2026-12-24","commit":"e0532551","runs":1},
-      "cove": {"print":"72b841e0cf","day":"2026-12-24","commit":"e0532551","runs":1},
-      "crater": {"print":"5e5a5fd31b","day":"2026-12-23","commit":"6056995","runs":1},
-      "crypt": {"print":"6b9839a1c9","day":"2026-12-23","commit":"6056995","runs":1},
-      "crystalsong": {"print":"49598d0ba4","day":"2026-12-24","commit":"e0532551","runs":1},
+      "cove": {"print":"a9c246fed5","day":"2026-12-24","commit":"886af3b4","runs":1},
+      "crater": {"print":"f764dcb2d6","day":"2026-12-24","commit":"886af3b4","runs":1},
+      "crypt": {"print":"591cd17348","day":"2026-12-24","commit":"886af3b4","runs":1},
+      "crystalsong": {"print":"2a012a71e7","day":"2026-12-24","commit":"886af3b4","runs":1},
       "darkshore": {"print":"42f14c061a","day":"2026-12-23","commit":"6056995","runs":1},
-      "deadwind": {"print":"b4b0efd244","day":"2026-12-24","commit":"e0532551","runs":1},
+      "deadwind": {"print":"42fe9166a4","day":"2026-12-24","commit":"886af3b4","runs":1},
       "desert": {"print":"e5dabf6b7c","day":"2026-12-23","commit":"6056995","runs":1},
       "desolace": {"print":"05d69741b9","day":"2026-12-23","commit":"6056995","runs":1},
       "diremauleast": {"print":"f82add4969","day":"2026-12-23","commit":"6056995","runs":1},
@@ -440,16 +443,16 @@
       "warlock": {"print":"b830645f4e","day":"2026-12-24","commit":"6ff4252","runs":2}
     },
     "buttons": {
-      "archer": {"print":"f5b440c227","day":"2026-12-23","commit":"6056995","runs":1},
-      "druid": {"print":"8e44acbb58","day":"2026-12-23","commit":"da45b8d6","runs":1},
-      "knight": {"print":"4f07d108cd","day":"2026-12-23","commit":"3bad6693","runs":1},
-      "mage": {"print":"800817fb99","day":"2026-12-23","commit":"6056995","runs":1},
-      "paladin": {"print":"368b84f885","day":"2026-12-23","commit":"3bad6693","runs":1},
-      "priest": {"print":"d16dd85427","day":"2026-12-23","commit":"6056995","runs":1},
-      "rogue": {"print":"aa5a48e7dd","day":"2026-12-23","commit":"3bad6693","runs":1},
-      "shaman": {"print":"e33c8f80de","day":"2026-12-23","commit":"6056995","runs":1},
-      "warlock": {"print":"98915dc685","day":"2026-12-23","commit":"6056995","runs":1}
+      "archer": {"print":"f5b440c227","day":"2026-12-24","commit":"886af3b4","runs":1},
+      "druid": {"print":"8e44acbb58","day":"2026-12-24","commit":"886af3b4","runs":1},
+      "knight": {"print":"ba95b5c776","day":"2026-12-24","commit":"886af3b4","runs":1},
+      "mage": {"print":"800817fb99","day":"2026-12-24","commit":"886af3b4","runs":1},
+      "paladin": {"print":"75b4512732","day":"2026-12-24","commit":"886af3b4","runs":1},
+      "priest": {"print":"d16dd85427","day":"2026-12-24","commit":"886af3b4","runs":1},
+      "rogue": {"print":"24b1905688","day":"2026-12-24","commit":"886af3b4","runs":1},
+      "shaman": {"print":"e33c8f80de","day":"2026-12-24","commit":"886af3b4","runs":1},
+      "warlock": {"print":"98915dc685","day":"2026-12-24","commit":"886af3b4","runs":1}
     }
   },
-  "shared": {"play":{"print":"c80dec5a62","day":"2026-12-24","commit":"fd7e6a1e"},"screen":{"print":"09095885cf","day":"2026-12-24","commit":"65a5d0f3"}}
+  "shared": {"play":{"print":"c80dec5a62","day":"2026-12-24","commit":"fd7e6a1e"},"screen":{"print":"68f75ea9b6","day":"2026-12-24","commit":"886af3b4"}}
 }

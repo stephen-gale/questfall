@@ -24,6 +24,16 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
+// The game's scripts and styles from versions before this page's (it names its own), 4 MB of them a version, dropped.
+async function tidy(page) {
+  const html = await page.text(), cache = await caches.open(ASSETS);
+  if (!html.includes('assets/')) return; // (not the game's page: a sign-in page on some Wi-Fi, say)
+  await Promise.all((await cache.keys()).map(r => {
+    const name = new URL(r.url).pathname.match(/\/assets\/([^/]+\.(?:js|css))$/)?.[1];
+    return name && !html.includes(name) ? cache.delete(r) : null;
+  }));
+}
+
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
   const url = new URL(e.request.url);
@@ -31,7 +41,12 @@ self.addEventListener('fetch', e => {
   // The page: network first (bypassing the HTTP cache), the cached copy only when offline.
   if (e.request.mode === 'navigate') {
     e.respondWith(fetch(e.request, { cache: 'no-store' })
-      .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./', copy)); return res; })
+      .then(res => {
+        const copy = res.clone();
+        if (res.ok) e.waitUntil(tidy(res.clone()).catch(() => {}));
+        caches.open(VERSION).then(c => c.put('./', copy));
+        return res;
+      })
       .catch(() => caches.match('./')));
     return;
   }

@@ -3053,10 +3053,13 @@ function assignTokens(s: State) {
 /** Nobody overlaps: enemies push each other apart, and the player shoves them. */
 function separate(s: State) {
   const bodies = s.enemies.filter(e => alive(e) && e.state !== 'spawn' && e.state !== 'lying');
+  const radii = bodies.map(e => ENEMIES[e.type].radius);
   for (let i = 0; i < bodies.length; i++) {
-    const a = bodies[i], ra = ENEMIES[a.type].radius;
+    const a = bodies[i], ra = radii[i];
     for (let j = i + 1; j < bodies.length; j++) {
-      const b = bodies[j], d = sub(b.pos, a.pos), dist = len(d) || 0.01, min = ra + ENEMIES[b.type].radius;
+      const b = bodies[j], min = ra + radii[j];
+      if (Math.abs(b.pos.x - a.pos.x) >= min || Math.abs(b.pos.z - a.pos.z) >= min) continue; // (nowhere near: nearly all of them, a few thousand pairs a tick in a big fight)
+      const d = sub(b.pos, a.pos), dist = len(d) || 0.01;
       if (dist < min) {
         // (Something rooted doesn't budge: the other takes the whole push.)
         const ka = ENEMIES[a.type].rooted ? 0 : ENEMIES[b.type].rooted ? 1 : 0.5, push = min - dist;

@@ -524,7 +524,7 @@ function loop(key: Bed | 'fire', into: GainNode, fadeIn: number, level = 1): Loo
   return l;
 }
 function stop(l: Loop, fade: number) {
-  l.dead = true;
+  l.dead = true; if (l.key !== 'fire') delete beds[l.key]; // (each some 6 MB unpacked: not kept past its ground)
   const t = ctx!.currentTime; l.gain.gain.cancelScheduledValues(t); l.gain.gain.setValueAtTime(l.gain.gain.value, t); l.gain.gain.linearRampToValueAtTime(0, t + fade);
   setTimeout(() => { try { l.src?.stop(); } catch { /* (never started) */ } l.gain.disconnect(); }, fade * 1000 + 200);
 }
