@@ -83,6 +83,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
 - **Bosses' own weapons and shields** (Steve 2026-12-24; no legendaries yet): `src/engine/bossLoot.ts` (Outland's and Northrend's in `bossLootFar.ts`), a row each (model `gw_<look>`, picture `w_<look>`, who leaves it), modelled in `scripts/blender/weapons_bosses.py` and `weapons_far.py`.
   A new one needs its model, its picture, how it's drawn if it isn't a long blade (`HOW` in `scripts/item-icons.mjs`) and its row in `docs/mechanics.md`.
 - **Lore Library** (Steve 2026-12-24): `src/ui/lore/` has the story of every zone, dungeon, raid and boss (pause menu, and Lore at the Meeting Stone). A new one needs its words there, names written `{id}`, and a boss his picture (`scripts/companion_icons.py bosses <id>`).
+- **Titles** (Steve 2026-12-24): `src/ui/titles.ts`, a line each, by its achievement's id; a new class needs its class order's (WoW's: Deathlord for a Death Knight). Table: `docs/mechanics.md`, Titles.
 - **Reputations** (`docs/reputations.md`; they bring achievements only, no other rewards: Steve 2026-12-24): a new zone, dungeon or raid needs its faction in `REPS` (`src/engine/reputation.ts`), and a new faction its crest (`scripts/crests.py`).
 - **Rare elites** (`docs/rares.md`): WoW's own only, each in its own zone, in its picture's colours, under a near name. One line each in `scripts/rares/rares.txt`;
   `scripts/rares/coats.py` makes `src/engine/rareList.ts` and the coats (`public/models/r-*.webp`) from it. Moves by kind: `src/engine/rares.ts`.

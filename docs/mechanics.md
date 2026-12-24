@@ -3235,6 +3235,71 @@ In each category those earned come first, then the rest, both in the same set or
 | Loot | Pick up 10, 100, 500 and 2,500 items, 1, 10, 50 and 250 blues, 1, 10 and 100 epics; open 1, 25 and 100 chests; earn 1, 25 and 250 gold from quests and bodies; buy each bag; wear blue or better, epic, or one class set in all six armour slots |
 | Collections | Find each of your class's 13 sets, and all; own 1, 10 and 25 mounts, one of each kind sold, and all sold. Shared: find 1, 5, 15, 30 and all 45 companions; 1, 5 and all 23 rare mounts; the five Qiraji Battle Tanks |
 
+## Titles
+Some achievements bring a **title** to wear with the name (Steve, 2026-12-24: "Add titles"). Pick one in Character → Collections → **Titles** (or tap the name on the Character screen, once one's earned); tap the one worn to take it off. It shows on the Character screen and on the character select's dais, never over the player's head (Steve, 2026-12-18). Defined in `src/ui/titles.ts`.
+A title does nothing but look good. One earned by what an account shares may be worn by any character; a class order's only by its own class. Achievements earned before titles came in have theirs already. WoW's own title wherever it has one for much the same feat (its class orders', its raids', the Explorer, the Seeker, Loremaster, Jenkins), under our spelling of any name; the rest are ours.
+
+| Title | Earned by |
+|---|---|
+| Battlelord *name* | Reach level 60 as a Warrior |
+| Huntmaster *name* | Reach level 60 as a Hunter |
+| Archmage *name* | Reach level 60 as a Mage |
+| Shadowblade *name* | Reach level 60 as a Rogue |
+| High Priest *name* | Reach level 60 as a Priest |
+| Highlord *name* | Reach level 60 as a Paladin |
+| Netherlord *name* | Reach level 60 as a Warlock |
+| Archdruid *name* | Reach level 60 as a Druid |
+| Farseer *name* | Reach level 60 as a Shaman |
+| *name* the Supreme | Reach level 60 as every class (shared) |
+| Pathfinder *name* | Discover 50 places |
+| *name* the Explorer | Explore every zone |
+| *name* the Dependable | Hand in all three of the board’s quests together 10 times |
+| *name* the Seeker | Hand in 1,000 quests |
+| Loremaster *name* | Hand in a quest for every zone |
+| *name* the Bold | Defeat 50 bosses |
+| *name* the Unstoppable | Defeat 1,000 bosses |
+| Firelord *name* | Defeat Ragnarros the Firelord in The Moulten Core |
+| *name*, Blackwings’ Bane | Defeat Nefarion in Blackwings' Lair |
+| Scarab Lord *name* | Defeat every boss of The Temple of Ahn'Qirash |
+| *name*, Conqueror of Naxxramus | Defeat every boss of Naxxramus |
+| *name*, Champion of the Naaru | Defeat every boss of The Tempest Keep |
+| *name*, Hand of A’dall | Defeat every boss of The Black Temple |
+| *name*, Defender of a Shattered World | Defeat the boss of every dungeon of Outland |
+| *name*, Champion of the Frozen Wastes | Defeat the boss of every dungeon of Northrend |
+| *name* of the Nightfall | Defeat Sarthareon in The Obsidean Sanctum |
+| *name* the Magic Seeker | Defeat Malygus the Spell-Weaver in The Eye of Eternety |
+| Starcaller *name* | Defeat Algalan the Observer in Ulduan |
+| *name*, Champion of Ulduan | Defeat every boss of Ulduan |
+| Grand Crusader *name* | Defeat every boss of The Trial of the Crusaders |
+| *name* the Kingslayer | Defeat The Lich King in The Icecrown Citadell |
+| *name*, Bane of the Fallen King | Defeat every boss of The Icecrown Citadell |
+| Twilight Vanquisher *name* | Defeat Haleon the Twilight Destroyer in The Ruby Sanctem |
+| *name* the Conqueror | Defeat every boss of every raid |
+| Headhunter *name* | Defeat 50 different rare elites (shared) |
+| *name* the Insane | Defeat every rare elite (shared) |
+| *name* the Patient | Complete 200 dungeons and raids |
+| *name* the Light of Dawn | Complete every dungeon and raid at the Meeting Stone, Tier 0.5 and all |
+| *name* the Undying | Complete every raid without falling |
+| *name* the Immortal | Complete every dungeon and raid without falling |
+| *name* the Merciless | Defeat 10,000 enemies |
+| *name* the Bloodthirsty | Defeat 100,000 enemies |
+| Dragonslayer *name* | Defeat 1,000 dragonkin |
+| Demonslayer *name* | Defeat 1,000 demons of the Legion |
+| *name* the Argent Defender | Defeat 1,000 undead |
+| Salty *name* | Defeat 1,000 naga, gorlocs and creatures of the sea |
+| *name* Jenkins | Defeat 15 enemies within two seconds |
+| *name* the Mighty | Deal 150,000 damage in one hit |
+| *name* the Invincible | Defeat 5,000 enemies in a row without falling |
+| *name* the Untouchable | Dodge 1,000 blows |
+| Spellbreaker *name* | Interrupt 100 spells |
+| *name* the Furious | Fill the fury ring 250 times |
+| *name* the Hoarder | Pick up 2,500 items |
+| *name* the Wealthy | Earn 250 gold from quests and fallen enemies |
+| *name* the Magnificent | Find every piece of every one of your class’s sets |
+| Zookeeper *name* | Find 30 companions (shared) |
+| Stable Master *name* | Own 25 mounts |
+| *name* the Beastlord | Find every rare mount (shared) |
+
 ## Treasure chests
 Every wild zone has 6 set spots where a treasure chest may stand (`chestSpots` in `src/engine/chests.ts`: open ground at the middle of a mob area, so it's guarded, kept off the roads, water, landmarks, the boss's lair, passes and the settlement, at least 45 m apart). At most one chest stands in a zone at a time (`State.chests`, kept with the character).
 - Coming to a zone for the first time, and each time its wait runs out: a 60% chance a chest appears at one of its spots (never the spot the last one stood at), else another wait.
