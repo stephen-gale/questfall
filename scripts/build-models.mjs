@@ -1011,11 +1011,11 @@ for (const race of ['dwarf', 'nightelf', 'gnome']) for (const cls of ['knight', 
 MODELS.folk_mage_human = { src: mob('mage'), drop: UNARMED.filter(n => n !== '2H_Staff'), clips: ['Idle', 'Walking_A'] };
 // The townsfolk in medieval clothes (scripts/blender/townsfolk.py: mobs/townsfolk/folk_<outfit>_<race>.glb), Steve's
 // 2026-12-18 ask; the guard keeps his sword.
-const TOWNSFOLK = { human: ['man', 'worker', 'cook', 'elder', 'guard', 'goodwife', 'woman', 'lady', 'lass'], dwarf: ['worker', 'man', 'goodwife', 'woman', 'cook', 'guard'],
-  gnome: ['man', 'cook', 'lass', 'woman'], nightelf: ['elder', 'man', 'lady', 'woman', 'lass'],
+const TOWNSFOLK = { human: ['man', 'worker', 'cook', 'elder', 'guard', 'goodwife', 'woman', 'lady', 'lass', 'flyer', 'flywoman', 'northflyer', 'argent'], dwarf: ['worker', 'man', 'goodwife', 'woman', 'cook', 'guard', 'flyer', 'flywoman', 'greenflyer'],
+  gnome: ['man', 'cook', 'lass', 'woman', 'flyer'], nightelf: ['elder', 'man', 'lady', 'woman', 'lass', 'flyer', 'flywoman', 'redflyer'],
   // (each settlement its own people, Steve 2026-12-24: src/engine/peoples.ts)
-  goblin: ['man', 'worker', 'cook', 'guard', 'woman', 'lass', 'goodwife'], draenei: ['man', 'elder', 'lady', 'woman', 'goodwife'], highelf: ['man', 'elder', 'guard', 'lady', 'woman'],
-  orc: ['man', 'worker', 'guard', 'woman', 'goodwife'], troll: ['man', 'worker', 'woman'], tauren: ['man', 'elder', 'guard', 'woman', 'goodwife'], deathless: ['man', 'elder', 'guard', 'lady', 'goodwife'] };
+  goblin: ['man', 'worker', 'cook', 'guard', 'woman', 'lass', 'goodwife', 'flyer', 'snowflyer'], draenei: ['man', 'elder', 'lady', 'woman', 'goodwife', 'flywoman'], highelf: ['man', 'elder', 'guard', 'lady', 'woman', 'flyer'],
+  orc: ['man', 'worker', 'guard', 'woman', 'goodwife', 'flyer', 'argentwoman'], troll: ['man', 'worker', 'woman'], tauren: ['man', 'elder', 'guard', 'woman', 'goodwife', 'flyer', 'flywoman'], deathless: ['man', 'elder', 'guard', 'lady', 'goodwife', 'flyer'] };
 MODELS.folk_guard_broken = { src: mob('broken'), clips: ['Idle', 'Walking_A'] }; // (Telaar's watchers)
 // The rare elites' bodies (scripts/blender/rares.py): each built as the mob it's of, with its clips. Only rarehyena is
 // in the game of that file's (rareogre and rareogrelord are oldhides.py's); the rest are kept aside (docs/rares.md). The second lot, all in the game, are new models

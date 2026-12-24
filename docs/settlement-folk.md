@@ -67,7 +67,7 @@ from humans by name. The counts are therefore close, not exact.
 | shadowmoon | Wildhammer Stronghold | 41 dwarf |
 
 One person in a crowd is left out where a settlement of ours, eight to twelve people, would make them a tenth of the town.
-The gate guards and the flight master are the people the town has most of. A troll town's guards are orcs; night elf towns'
+The gate guards are the people the town has most of; the flight master is WoW's own there (`docs/flight-masters.md`). A troll town's guards are orcs; night elf towns'
 are sentinels. Kingsreach and the dungeons' camps keep their mix.
 
 ## The figures

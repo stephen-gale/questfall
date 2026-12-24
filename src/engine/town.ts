@@ -4,7 +4,7 @@
 // wall, watchtowers along its walls, its south, east and west gates walled up, the north one open onto the road to Elwin Forest.
 // Every zone out in the wild has a small settlement where you land: a few houses and buildings inside a wall with a gate
 // open, and the flight master.
-import { settlers, type People } from './peoples';
+import { FLIER, settlers, type Beast, type People } from './peoples';
 import type { Vec } from './types';
 import { rand } from './rng';
 import { OVERLOOK } from './tuning';
@@ -57,14 +57,14 @@ export interface Town {
   givers: Vec[];
   /** Where the Hearthstone brings you: outside the tavern's door. */
   hearth: Vec;
-  /** The flight master, near the gate you start by (a flag of the town's colour behind him): where he stands and faces,
-   *  and where you land flying in. */
-  flight: { at: Vec; face: number; land: Vec; roost?: { at: Vec; face: number } };
+  /** The flight master, near the gate you start by (his beast's banner behind him): where he stands and faces, where you
+   *  land flying in, and what he keeps on the roost beside him (peoples.ts, FLIERS). */
+  flight: { at: Vec; face: number; land: Vec; roost?: { at: Vec; face: number }; beast?: Beast };
 }
 
-/** The flight master's gryphon roost: how far from him its middle is, the room it takes, how wide it's solid. */
 /** How far in front of the flight master and his gryphon must be clear of houses and walls (metres). */
 const OUTWARD = 5;
+/** The flight master's roost: how far from him its middle is, the room it takes, how wide it's solid. */
 const ROOST = { gap: 3, r: 1.5, solid: 1.3 };
 
 /** The city's townsfolk, and the dungeon camps' (the settlements' are their own peoples: peoples.ts): Alliance folk (Steve, 2026-12-16), humans and as many dwarves, gnomes and Nightwood Elves, all in
@@ -188,7 +188,7 @@ export function gateAt(c: Vec, side: Side, toward: Vec, wide = TOWN.wide, deep =
  *  `deep`. The city: only its grand north gate (the others walled up), barracks and an archery range by the
  *  north wall (where talents are learnt), watchtowers along the walls, more of everything, no quest givers. A settlement:
  *  its gates open, a well, a few homes and a building or two, and three quest givers about its square. */
-export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'city', looks?: string[], walled = true, settle?: Settle, peoples?: [People, number][]): Town {
+export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'city', looks?: string[], walled = true, settle?: Settle, peoples?: [People, number][], [flier, beast]: [string, Beast] = FLIER): Town {
   const shut = kind === 'city', city = kind === 'city', walls = city || walled;
   const pick = <T,>(list: T[]) => list[Math.min(list.length - 1, Math.floor(r() * list.length))];
   const picked = pick(['blue', 'red', 'green', 'yellow'] as const), hamlet = pick(kind === 'city' ? NAMES : HAMLETS);
@@ -416,8 +416,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   }
   // The quest givers' spots (a settlement's): three about the square, a few steps apart, off the streets and clear of the
   // others, each facing the square. (Their own random numbers, from where the town is, so adding them changed nothing else.)
-  // The flight master: near the gate you start by, off the street, his gryphon beside him perched in a bed of hay (Steve,
-  // 2026-12-17), on the gate's side of him where there's room, a flag of the town's colour behind him.
+  // The flight master: near the gate you start by, off the street, his gryphon or other beast on its roost beside him (Steve,
+  // 2026-12-17), on the gate's side of him where there's room, its banner behind him.
   const gate = g0.at;
   // (Of the spots near the gate with room for him and, ROOST.gap from him, his gryphon's bed, the pair nearest the gate.)
   const clear = (p: Vec, rr: number, by: number) => room(p, rr) && Math.abs(p.x - mid.x) <= wide / 2 - 5 && Math.abs(p.z - mid.z) <= deep / 2 - (city ? 5.4 : 5) // (the city's: room for his flag behind him, clear of the wall)
@@ -454,15 +454,16 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   };
   const fface = outward(fat);
   const roost = nest ? { at: nest, face: outward(nest) } : undefined;
-  const flight = { at: fat, face: fface, land: { x: fat.x + Math.sin(fface) * 1.8, z: fat.z + Math.cos(fface) * 1.8 }, roost };
+  const flight = { at: fat, face: fface, land: { x: fat.x + Math.sin(fface) * 1.8, z: fat.z + Math.cos(fface) * 1.8 }, roost, beast };
   placed.push({ ...fat, rr: 1.4 });
   if (roost) {
     placed.push({ ...roost.at, rr: ROOST.r });
-    // (The hay, turned so its bale is at the gryphon's back; solid, so you walk round the gryphon, not through it.)
-    pieces.push({ kind: 'lm_hay_roost', x: roost.at.x, z: roost.at.z, rot: roost.face, scale: 1, r: ROOST.solid });
+    // (The roost, turned so its barrels are at the beast's back; solid, so you walk round it.)
+    pieces.push({ kind: `lm_roost_${beast}`, x: roost.at.x, z: roost.at.z, rot: roost.face, scale: 1, r: ROOST.solid });
   }
-  pieces.push({ kind: `t_flag_${colour}`, x: fat.x - Math.sin(fface) * 1.1, z: fat.z - Math.cos(fface) * 1.1, rot: fface + Math.PI / 2, scale: S * 2.2, r: 0 });
-  folk.push({ kind: crowd?.flightMaster ?? 'folk_man_human', at: fat, face: fface, flight: true });
+  // (The banner square to the camera whichever way he faces, on the side away from the roost, clear of him and of the wing over him.)
+  pieces.push({ kind: `lm_flag_${beast}`, x: fat.x + (roost && roost.at.x > fat.x ? -1.5 : 1.5), z: fat.z - 0.4, rot: 0, scale: 0.92, r: 0 });
+  folk.push({ kind: flier, at: fat, face: fface, flight: true });
   let gs = (Math.round(c.x * 7919 + c.z * 104729) >>> 0) || 1;
   const gr = () => { let v: number; [v, gs] = rand(gs); return v; };
   const givers: Vec[] = [], standing = folk.filter(f => !f.walk).map(f => f.at);

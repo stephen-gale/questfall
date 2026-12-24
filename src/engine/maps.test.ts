@@ -4,7 +4,7 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { hasQuests, MAPS, OPPOSITE, mapRows } from './maps';
 import { FAR, FAR_LEVEL, FAR_ORDER } from './maps/continents';
-import { PEOPLES } from './peoples';
+import { FLIERS, PEOPLES } from './peoples';
 import { SETTLES } from './settlements';
 import { BY_WATER, CELL, WORLD, ZONES, cellProps, dungeonAt, standable, zone, zoneAreas, zoneKind, zoneSeed, type Zone, type ZoneKind } from './world';
 import { chestSpots } from './chests';
@@ -95,13 +95,15 @@ describe.each(ZONES)('%s', k => {
     expect([t.wide, t.deep]).toEqual([48, 32]);
     expect(inTown(t, z.flight.at, -1)).toBe(true); expect(inTown(t, z.start, -1)).toBe(true);
     expect(Math.hypot(z.flight.at.x - z.start.x, z.flight.at.z - z.start.z)).toBeLessThan(4);
-    expect(t.flight.roost && t.pieces.some(p => p.kind === 'lm_hay_roost')).toBe(true); // (the flight master's gryphon)
+    expect(t.flight.roost && t.pieces.some(p => p.kind === `lm_roost_${t.flight.beast}`)).toBe(true); // (the flight master's beast on its roost, his banner by him)
+    expect(t.pieces.filter(p => p.kind === `lm_flag_${t.flight.beast}`)).toHaveLength(1);
+    if (!m.dungeon) expect([t.folk.find(f => f.flight)!.kind, t.flight.beast]).toEqual(FLIERS[k]); // (its WoW town's own: Steve 2026-12-24)
     expect(t.pieces.filter(p => m.dungeon ? /tent/.test(p.kind) : /^t_(home|tavern|blacksmith|church|lumbermill|windmill)_/.test(p.kind)).length).toBeGreaterThanOrEqual(4); // (a dungeon's: a camp of tents at its way in)
     expect(t.pieces.filter(p => p.kind.startsWith('t_market_'))).toHaveLength(1); expect(t.pieces.filter(p => p.kind.startsWith('t_tavern_'))).toHaveLength(0); // (the city's tavern is the only one: Steve 2026-12-20)
     // (Its people are its WoW town's own, each with a model: Steve 2026-12-24.)
     if (!m.dungeon) {
       const own = PEOPLES[k].map(([p]) => p as string), of = (f: { kind: string }) => f.kind.split('_')[2].replace('broken', 'draenei');
-      expect(t.folk.filter(f => !own.includes(of(f)))).toEqual([]);
+      expect(t.folk.filter(f => !f.flight && !own.includes(of(f)))).toEqual([]);
       expect(t.folk.filter(f => of(f) === own[0]).length).toBeGreaterThanOrEqual(t.folk.length / 3);
     }
     expect(t.folk.filter(f => !(`../../public/models/${f.kind}.glb` in FIGURES))).toEqual([]);
