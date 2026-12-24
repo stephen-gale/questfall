@@ -654,3 +654,52 @@ w 122,43,3,1.8
 c 8 111,48 112,42
 boss 114,34
 last archimonde
+
+@blacktemple|The Black Temple|The Sewer Mouth|crypt|sunk|BlackTemple1|WoW's Black Temple
+f BlackTemple1 0,0
+camp 12,113
+c 6 12,111 15,99 13,86
+o 14,80,7.5,6.5 naga|Karabor's Sewers|dg_bt_sewer
+w 10.5,82,2,1.8
+c 6 21,80 30,80
+o 37,80,7.5,6.5 dragonturtle|The Drowned Cistern
+w 40.5,82,2.2,1.8
+c 5 36,74 35,66
+r 34,60,11,6.5 waterelemental|The Warlord's Pools|dg_bt_pool
+w 41,62.5,2.2,1.6
+b 31,60 najentus
+c 6 45,60 51,60
+o 64,60,14,13 felorc|The Training Grounds|dg_bt_yard
+b 64,57 supremus
+c 6 64,72 64,79
+o 64,86,11,7.5 felorccaster|The Dragonmaw Pens|dg_bt_pens
+c 6 64,47 64,43
+o 64,33,15,11 broken|The Sanctuary of Shades|dg_bt_sanctum
+c 5 79,33 85,33
+r 93,33,8.5,8 brokenseer|The Refectories|dg_bt_refectory
+b 94,31 shadeakama
+c 5 49,33 43,33
+o 33.5,32,10,9 warhound|Gorefiend's Vigils|dg_bt_vigil
+b 31,30 teron
+c 5 78,60 88,60
+r 95,60,7.5,12 felorc|The Halls of Anguishes|dg_bt_anguish
+b 95,52 gurtogg
+c 5 95,71 95,79
+o 95,88,10,9 banshee|The Shrine of Lost Soul|dg_bt_shrine
+b 95,87 reliquary
+c 5 64,22 64,16
+r 73,10,16,6.5 succubus|The Den of Mortal Delight|dg_bt_den
+b 84,10 shahraz
+c 5 89,10 101,10
+r 107,15,6.5,11 satyrrogue|The Grand Promenades|dg_bt_promenade
+c 5 107,26 109,31 114,36
+o 119,45,11,9.5 bloodelfcaster|The Chamber of Commands|dg_bt_command
+b 115,42 gathios
+b 123,42 zerevor
+b 115,48 malande
+b 123,48 veras
+c 5 120,54 122,66
+o 123,81,13.5,13 -|The Temple Summits|dg_bt_summit
+boss 123,80
+last illidan
+

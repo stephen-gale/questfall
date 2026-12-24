@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. In a Nether
 Rift he comes out by you once its bar is full, and ends it; outside one he is his zone's boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**226 of 226 are in the game.** Every zone has its guardian.
+**238 of 238 are in the game.** Every zone has its guardian.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
 
@@ -255,6 +255,18 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Hyjal Summits | Kaz'rogal | Kaz'roggal | Kazzak's body with a great sword | **In the game**: Malevolent Cleave, War Stomp, Mark of Kaz'roggal |
 | Hyjal Summits | Azgalor | Azgalorr | Magtheridon's body in new colours | **In the game**: Rain of Fire, Howl of Azgalorr, Cleave, Doom |
 | Hyjal Summits | Archimonde | Archimonde the Defiler | a body of his own | **In the game**: Finger of Death, Air Burst, Doomfire, Fear, The Burning Legion |
+| The Black Temple | High Warlord Naj'entus | High Warlord Naj'entos | a body of his own | **In the game**: Impaling Spine, Needle Spine, Tidal Burst |
+| The Black Temple | Supremus | Supremos | a body of its own | **In the game**: Hateful Strike, Molten Flame, Fixated, Volcano |
+| The Black Temple | Shade of Akama | Shade of Akamma | Akama's body, in shadow | **In the game**: Shadow Cleave, Broken Bonds, Ashtongue Defenders |
+| The Black Temple | Teron Gorefiend | Terron Gorefiend | a body of his own | **In the game**: Crushing Shadows, Incinerate, Shadow of Death, Shadowy Constructs |
+| The Black Temple | Gurtogg Bloodboil | Gurtog Bloodboil | a body of his own | **In the game**: Bloodboil, Arcing Smash, Fel Rage |
+| The Black Temple | Reliquary of Souls | Reliquary of the Lost Soul | a body of its own | **In the game**: Aura of Suffering, Deaden, Soul Scream, Enslaved Souls |
+| The Black Temple | Mother Shahraz | Mother Shahrazz | the shivarra's body in new colours | **In the game**: Saber Lash, Fatal Attraction, Sinful Beam, Frenzy |
+| The Black Temple | Gathios the Shatterer | Gathyos the Shatterer | a body of his own | **In the game**: Consecration, Hammer of Justice |
+| The Black Temple | High Nethermancer Zerevor | High Nethermancer Zerevorr | a body of his own | **In the game**: Flamestrike, Blizzard |
+| The Black Temple | Lady Malande | Lady Malanda | a body of her own | **In the game**: Empowered Smite, Circle of Healing |
+| The Black Temple | Veras Darkshadow | Verras Darkshadow | a body of his own | **In the game**: Deadly Poison, Vanish |
+| The Black Temple | Illidan Stormrage | Illidann Stormrage | a body of his own | **In the game**: Shear, Flame Crash, Eye Blast, The Demon Within, Flames of Azzinoth |
 <!--raids-->
 
 ## Adding one
@@ -367,6 +379,18 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Devourer of the Souls | Devourer of Souls.jpg |
 | Scourgelord Tyrannuss | Scourgelord Tyrannus.jpg |
 | Marwynn | Marwyn.jpg |
+| High Warlord Naj'entos | Najentus_ig.jpg |
+| Supremos | Supremus_ig.jpg |
+| Shade of Akamma | Akama.jpg |
+| Terron Gorefiend | Teron_ig.jpg |
+| Gurtog Bloodboil | Gurtogg_ig.jpg |
+| Reliquary of the Lost Soul | Reliquary_ig.jpg |
+| Mother Shahrazz | Shahraz_ig.jpg |
+| Gathyos the Shatterer | Gathios_the_Shatterer.jpg |
+| High Nethermancer Zerevorr | High_Nethermancer_Zerevor.jpg |
+| Lady Malanda | Lady_Malande.jpg |
+| Verras Darkshadow | Veras_Darkshadow.jpg |
+| Illidann Stormrage | Illidan_ig.jpg |
 | Hydros the Unstable | Hydross_the_Unstable.jpg |
 | The Lurker Beneath | Lurker_ig.jpg |
 | Leotheros the Blind | Leo_ig.jpg |
