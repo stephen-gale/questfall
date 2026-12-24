@@ -96,6 +96,7 @@ ZONES = {
   'zulgurub': 'delapouite/mayan-pyramid',
   'ahnruins': 'lorc/scarab-beetle',
   'ahntemple': 'lorc/sunken-eye',
+  'naxxramas': 'lorc/skull-in-jar',
   'utgardekeep': 'lorc/horned-helm',
   'utgardepinnacle': 'delapouite/viking-longhouse',
   'nexus': 'lorc/crystal-shine',

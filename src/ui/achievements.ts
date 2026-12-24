@@ -97,6 +97,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'moltenguard', name: 'House Fire', plural: 'Flamewalkers', types: ['flamewaker', 'flamepriest'] },
   { id: 'gurubashi', name: 'Blood Drive', plural: 'Gurubash', types: ['gurubashi', 'gurubashaxe', 'hakkaripriest', 'gurubashberserker', 'witheredmistress'] },
   { id: 'qiraji', name: 'Bug Report', plural: 'Qirajji', types: ['qirajiwarrior', 'swarmguard', 'mindslayer', 'obsidian', 'eyetentacle', 'clawtentacle'] },
+  { id: 'naxxramas', name: 'Dead Reckoning', plural: 'Naxxramus', types: ['naxcult', 'patchgolem', 'livingmonstrosity', 'necroknight', 'naxxcaptain', 'naxxknight', 'bonyconstruct', 'unholyaxe', 'cavalier'] },
   { id: 'golems', name: 'Scrap Dealer', plural: 'harvest golems', types: ['harvestgolem', 'harvestwatcher'] },
   { id: 'dinosaurs', name: 'Extinction Event', plural: 'dinosaurs', types: ['ruinsdweller', 'velociraptor', 'trex', 'pterrordax', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'] },
 ];

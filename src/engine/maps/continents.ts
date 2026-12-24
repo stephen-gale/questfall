@@ -22,7 +22,7 @@ export const FAR_ORDER: FarId[] = [
   'utgardekeep', 'utgardepinnacle', 'nexus', 'oculus', 'azjolnerub', 'ahnkahet', 'draktharon', 'violethold',
   'gundrak', 'hallsofstone', 'hallsoflightning', 'culling', 'trialchampion', 'forgeofsouls', 'pitofsaron', 'hallsofreflection',
   // The old world's raids.
-  'moltencore', 'blackwinglair', 'onyxiaslair', 'zulgurub', 'ahnruins', 'ahntemple',
+  'moltencore', 'blackwinglair', 'onyxiaslair', 'zulgurub', 'ahnruins', 'ahntemple', 'naxxramas',
 ];
 
 /** Something for each far zone, by its id. */

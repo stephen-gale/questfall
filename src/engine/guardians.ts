@@ -32,7 +32,8 @@ export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fo
   | 'vazruden' | 'kelidan' | 'kargath' | 'quagmirran' | 'blackstalker' | 'kalithresh' | 'shaffar' | 'maladaar' | 'ikiss' | 'murmur' | 'epochhunter' | 'aeonus' | 'pathaleon' | 'warpsplinter' | 'skyriss' | 'kaelthas' // (Outland's dungeons')
   | 'ingvar' | 'ymiron' | 'keristrasza' | 'eregos' | 'anubarak' | 'volazj' | 'tharonja' | 'cyanigosa' | 'galdarah' | 'sjonnir' | 'loken' | 'malganis' | 'trialknight' | 'devourer' | 'tyrannus' | 'marwyn' // (Northrend's dungeons')
   | 'lucifronn' | 'magmadarr' | 'gehennash' | 'gharr' | 'geddonn' | 'shazrah' | 'sulfuronn' | 'golemmag' | 'executis' | 'ragnarros' | 'razorgorr' | 'vaelastrass' | 'lashlayar' | 'firemawe' | 'ebonrocc' | 'flamegorr' | 'chromaggos' | 'nefarion' | 'onyxea'
-  | 'venoxis' | 'jeklikk' | 'marlii' | 'thekall' | 'arlokk' | 'mandokirr' | 'grilek' | 'hazzarah' | 'renatakki' | 'gahzranka' | 'jindoo' | 'hakkarr' | 'kurinnax' | 'rajax' | 'moamm' | 'buruu' | 'ayamis' | 'ossiriann' | 'skeramm' | 'kryy' | 'yaujj' | 'vemm' | 'sarturra' | 'fankris' | 'viscidius' | 'huhurann' | 'veknilosh' | 'veklorr' | 'ourro' | 'cthunn'; // (the raids of the old world, each raid's bosses in their order, its last the last)
+  | 'venoxis' | 'jeklikk' | 'marlii' | 'thekall' | 'arlokk' | 'mandokirr' | 'grilek' | 'hazzarah' | 'renatakki' | 'gahzranka' | 'jindoo' | 'hakkarr' | 'kurinnax' | 'rajax' | 'moamm' | 'buruu' | 'ayamis' | 'ossiriann' | 'skeramm' | 'kryy' | 'yaujj' | 'vemm' | 'sarturra' | 'fankris' | 'viscidius' | 'huhurann' | 'veknilosh' | 'veklorr' | 'ourro' | 'cthunn'
+  | 'anubrekhan' | 'faerlinna' | 'maexna' | 'nothh' | 'heigann' | 'lothebb' | 'razuvius' | 'gothikk' | 'korthaz' | 'blaumeuxx' | 'zelliek' | 'rivendair' | 'patchwerck' | 'grobulus' | 'glutt' | 'stalag' | 'feugenn' | 'thadius' | 'saphiron' | 'kelthuzadd'; // (the raids of the old world, each raid's bosses in their order, its last the last)
 
 export interface Guardian {
   zone: ZoneId; name: string;
@@ -946,6 +947,112 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Dark Glare', look: 'blood', every: 15, time: 3, radius: 9, hit: 1.9 },
     { kind: 'call', name: 'Eye Tentacles', look: 'storm', at: [0.8, 0.5, 0.2], type: 'eyetentacle', n: 3 },
     { kind: 'nova', name: 'Giant Claw', look: 'storm', every: 11, time: 1.5, radius: 6, hit: 1.4 }] },
+  // Naxxramas's Anub'Rekhan.
+  anubrekhan: { zone: 'naxxramas', room: true, name: 'Anub\'Rekkan', base: 'crusher', escort: 'cryptfiend', def: { hp: 2150, damage: 38, radius: 1.6, reach: 3.6, windup: 1.15, speed: 3.3 }, moves: [
+    { kind: 'nova', name: 'Impale', look: 'earth', every: 9, time: 1.5, radius: 5.5, hit: 1.4 },
+    { kind: 'nova', name: 'Locust Swarm', look: 'venom', every: 17, time: 2.8, radius: 8, hit: 1.6 },
+    { kind: 'call', name: 'Crypt Guards', look: 'storm', at: [0.75, 0.4], type: 'cryptfiend', n: 1 }] },
+  // Naxxramas's Grand Widow Faerlina.
+  faerlinna: { zone: 'naxxramas', room: true, name: 'Grand Widow Faerlinna', base: 'naxcult', escort: 'naxcult', def: { hp: 1950, damage: 36, radius: 0.8, reach: 2.6, windup: 1, speed: 3.6, ranged: { shot: 'waterbolt', speed: 11, range: 6 } }, moves: [
+    { kind: 'bolt', name: 'Poison Bolt Volley', look: 'venom', every: 8, time: 1.5, hit: 1.3, shot: 'waterbolt', speed: 13 },
+    { kind: 'nova', name: 'Rain of Fire', look: 'fire', every: 12, time: 2.1, radius: 6, hit: 1.4 },
+    { kind: 'enrage', name: 'Frenzy', look: 'blood', below: 0.5, hit: 1.4 },
+    { kind: 'call', name: 'Her Worshippers', look: 'storm', at: [0.7, 0.35], type: 'naxcult', n: 2 }] },
+  // Naxxramas's Maexxna.
+  maexna: { zone: 'naxxramas', room: true, name: 'Maexna', base: 'ravager', escort: 'spiderlurker', def: { hp: 2150, damage: 38, radius: 1.8, reach: 3.9, windup: 1.1, speed: 3.6 }, moves: [
+    { kind: 'nova', name: 'Web Spray', look: 'frost', every: 16, time: 2.4, radius: 8, hit: 1.3 },
+    { kind: 'nova', name: 'Necrotic Poison', look: 'venom', every: 9, time: 1.4, radius: 5, hit: 1.4 },
+    { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.3, hit: 1.45 },
+    { kind: 'call', name: 'Spiderlings', look: 'venom', at: [0.8, 0.6, 0.4, 0.2], type: 'spiderlurker', n: 2 }] },
+  // Naxxramas's Noth the Plaguebringer.
+  nothh: { zone: 'naxxramas', room: true, name: 'Nothh the Plaguebringer', base: 'naxcult', escort: 'minion', def: { hp: 1950, damage: 35, radius: 0.85, reach: 2.6, windup: 1.1, speed: 3.2, ranged: { shot: 'shadow', speed: 11, range: 6 } }, moves: [
+    { kind: 'nova', name: 'Curse of the Plaguebringer', look: 'venom', every: 12, time: 2, radius: 7, hit: 1.4 },
+    { kind: 'nova', name: 'Cripple', look: 'storm', every: 9, time: 1.4, radius: 5, hit: 1.1 },
+    { kind: 'call', name: 'Rise, My Soldiers!', look: 'storm', at: [0.8, 0.55, 0.3], type: 'minion', n: 4 }] },
+  // Naxxramas's Heigan the Unclean.
+  heigann: { zone: 'naxxramas', room: true, name: 'Heigann the Unclean', base: 'naxcult', escort: 'grub', def: { hp: 1950, damage: 36, radius: 0.85, reach: 2.6, windup: 1.1, speed: 3.2, ranged: { shot: 'waterbolt', speed: 11, range: 6 } }, moves: [
+    { kind: 'nova', name: 'Eruption', look: 'venom', every: 7, time: 1.6, radius: 6, hit: 1.4 },
+    { kind: 'nova', name: 'Decrepit Fever', look: 'venom', every: 14, time: 1.8, radius: 7.5, hit: 1.2 },
+    { kind: 'bolt', name: 'Spell Disruption', look: 'storm', every: 11, time: 1.5, hit: 1.2, shot: 'shadow', speed: 13 }] },
+  // Naxxramas's Loatheb.
+  lothebb: { zone: 'naxxramas', room: true, name: 'Lothebb', base: 'boglurker', escort: 'ooze', def: { hp: 2350, damage: 39, radius: 1.5, reach: 3.7, windup: 1.3, speed: 2.8 }, moves: [
+    { kind: 'nova', name: 'Necrotic Aura', look: 'storm', every: 11, time: 1.9, radius: 6.5, hit: 1.3 },
+    { kind: 'nova', name: 'Inevitable Doom', look: 'venom', every: 17, time: 2.6, radius: 8, hit: 1.7 },
+    { kind: 'call', name: 'Spores', look: 'venom', at: [0.8, 0.6, 0.4, 0.2], type: 'ooze', n: 1 }] },
+  // Naxxramas's Instructor Razuvious.
+  razuvius: { zone: 'naxxramas', room: true, name: 'Instructor Razuvius', base: 'deathknight', escort: 'deathknight', def: { hp: 2100, damage: 42, radius: 0.8, reach: 2.8, windup: 1.15, speed: 3.4 }, moves: [
+    { kind: 'nova', name: 'Disrupting Shout', look: 'storm', every: 12, time: 2, radius: 7, hit: 1.4 },
+    { kind: 'nova', name: 'Unbalancing Strike', look: 'earth', every: 9, time: 1.4, radius: 4.4, hit: 1.7 },
+    { kind: 'bolt', name: 'Jagged Knife', look: 'blood', every: 10, time: 1.2, hit: 1.2, shot: 'axe', speed: 14 },
+    { kind: 'call', name: 'The Understudies', look: 'storm', at: [0.8], type: 'deathknight', n: 3 }] },
+  // Naxxramas's Gothik the Harvester.
+  gothikk: { zone: 'naxxramas', room: true, name: 'Gothikk the Harvester', base: 'naxcult', escort: 'naxxknight', def: { hp: 1950, damage: 36, radius: 0.85, reach: 2.6, windup: 1.1, speed: 3.2, ranged: { shot: 'shadow', speed: 12, range: 7 } }, moves: [
+    { kind: 'bolt', name: 'Shadow Bolt', look: 'storm', every: 6, time: 1.4, hit: 1.3, shot: 'shadow', speed: 13 },
+    { kind: 'nova', name: 'Harvest Soul', look: 'storm', every: 14, time: 2, radius: 7, hit: 1.3 },
+    { kind: 'call', name: 'The Unrelenting', look: 'storm', at: [0.85, 0.65, 0.45, 0.25], type: 'deathknight', n: 2 }] },
+  // Naxxramas's Thane Korth'azz, of the Four Horsemen.
+  korthaz: { zone: 'naxxramas', room: true, name: 'Thane Korth\'azzar', base: 'cavalier', escort: 'naxxknight', def: { hp: 1950, damage: 38, radius: 1.3, reach: 3.2, windup: 1.1, speed: 4 }, moves: [
+    { kind: 'bolt', name: 'Meteor', look: 'fire', every: 11, time: 2, hit: 1.8, shot: 'fireball', speed: 10 },
+    { kind: 'charge', name: 'Trample', look: 'earth', every: 12, time: 0.9, from: 5, hit: 1.3 },
+    { kind: 'nova', name: 'Mark of Korth\'azzar', look: 'fire', every: 15, time: 1.6, radius: 6, hit: 1.1 }] },
+  // Naxxramas's Lady Blaumeux, of the Four Horsemen.
+  blaumeuxx: { zone: 'naxxramas', room: true, name: 'Lady Blaumeuxx', base: 'cavalier', escort: 'naxxknight', def: { hp: 1850, damage: 36, radius: 1.3, reach: 3, windup: 1.1, speed: 3.8, ranged: { shot: 'shadow', speed: 11, range: 6 } }, moves: [
+    { kind: 'nova', name: 'Void Zone', look: 'storm', every: 10, time: 2, radius: 5.5, hit: 1.6 },
+    { kind: 'bolt', name: 'Shadow Bolt', look: 'storm', every: 7, time: 1.4, hit: 1.3, shot: 'shadow', speed: 13 },
+    { kind: 'nova', name: 'Mark of Blaumeuxx', look: 'storm', every: 15, time: 1.6, radius: 6.5, hit: 1.1 }] },
+  // Naxxramas's Sir Zeliek, of the Four Horsemen.
+  zelliek: { zone: 'naxxramas', room: true, name: 'Sir Zelliek', base: 'cavalier', escort: 'naxxknight', def: { hp: 1850, damage: 36, radius: 1.3, reach: 3, windup: 1.1, speed: 3.8, ranged: { shot: 'lightning', speed: 12, range: 6 } }, moves: [
+    { kind: 'nova', name: 'Holy Wrath', look: 'storm', every: 11, time: 1.8, radius: 6.5, hit: 1.5 },
+    { kind: 'bolt', name: 'Holy Bolt', look: 'storm', every: 7, time: 1.4, hit: 1.3, shot: 'lightning', speed: 14 },
+    { kind: 'nova', name: 'Mark of Zelliek', look: 'storm', every: 15, time: 1.6, radius: 6, hit: 1.1 }] },
+  // Naxxramas's Baron Rivendare, of the Four Horsemen.
+  rivendair: { zone: 'naxxramas', room: true, name: 'Baron Rivenderre', base: 'cavalier', escort: 'cavalier', def: { hp: 2150, damage: 40, radius: 1.3, reach: 3.4, windup: 1.05, speed: 4 }, moves: [
+    { kind: 'nova', name: 'Unholy Shadow', look: 'storm', every: 9, time: 1.5, radius: 5.5, hit: 1.5 },
+    { kind: 'charge', name: 'Deathcharge', look: 'frost', every: 11, time: 0.9, from: 5, hit: 1.4 },
+    { kind: 'nova', name: 'Mark of Rivendere', look: 'frost', every: 15, time: 1.6, radius: 6.5, hit: 1.2 },
+    { kind: 'enrage', name: 'Unholy Aura', look: 'storm', below: 0.35, hit: 1.35 }] },
+  // Naxxramas's Patchwerk.
+  patchwerck: { zone: 'naxxramas', room: true, name: 'Patchwerck', base: 'patchgolem', escort: 'patchgolem', def: { hp: 2700, damage: 44, radius: 1.7, reach: 3.6, windup: 1.2, speed: 3 }, moves: [
+    { kind: 'nova', name: 'Hateful Strike', look: 'blood', every: 6, time: 1.2, radius: 5, hit: 1.9 },
+    { kind: 'enrage', name: 'Frenzy', look: 'blood', below: 0.3, hit: 1.6 }] },
+  // Naxxramas's Grobbulus.
+  grobulus: { zone: 'naxxramas', room: true, name: 'Grobulus', base: 'fleshgiant', escort: 'ooze', def: { hp: 2300, damage: 39, radius: 1.6, reach: 3.5, windup: 1.25, speed: 2.9 }, moves: [
+    { kind: 'nova', name: 'Poison Cloud', look: 'venom', every: 10, time: 1.8, radius: 6, hit: 1.5 },
+    { kind: 'bolt', name: 'Slime Spray', look: 'venom', every: 8, time: 1.5, hit: 1.3, shot: 'waterbolt', speed: 12 },
+    { kind: 'nova', name: 'Mutating Injection', look: 'venom', every: 15, time: 2.4, radius: 7, hit: 1.5 },
+    { kind: 'call', name: 'Fallout Slimes', look: 'venom', at: [0.75, 0.5, 0.25], type: 'ooze', n: 2 }] },
+  // Naxxramas's Gluth.
+  glutt: { zone: 'naxxramas', room: true, name: 'Glutt', base: 'ravager', escort: 'zombie', def: { hp: 2250, damage: 40, radius: 1.8, reach: 3.5, windup: 1.15, speed: 3.4 }, moves: [
+    { kind: 'nova', name: 'Decimate', look: 'blood', every: 18, time: 2.6, radius: 8, hit: 1.7 },
+    { kind: 'nova', name: 'Mortal Wound', look: 'blood', every: 8, time: 1.2, radius: 4.6, hit: 1.4 },
+    { kind: 'heal', name: 'Zombie Chow', look: 'blood', every: 45, time: 2.8, below: 0.6, share: 0.08 },
+    { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.35, hit: 1.35 },
+    { kind: 'call', name: 'Dinner', look: 'venom', at: [0.8, 0.5], type: 'zombie', n: 4 }] },
+  // Naxxramas's Stalagg, Thaddius's keeper.
+  stalag: { zone: 'naxxramas', room: true, name: 'Stalaggh', base: 'livingmonstrosity', escort: 'livingmonstrosity', def: { hp: 1850, damage: 39, radius: 1.2, reach: 3.1, windup: 1.1, speed: 3.4 }, moves: [
+    { kind: 'nova', name: 'Power Surge', look: 'storm', every: 11, time: 1.7, radius: 6, hit: 1.6 },
+    { kind: 'nova', name: 'War Stomp', look: 'earth', every: 9, time: 1.4, radius: 5, hit: 1.3 }] },
+  // Naxxramas's Feugen, Thaddius's keeper.
+  feugenn: { zone: 'naxxramas', room: true, name: 'Feugenn', base: 'livingmonstrosity', escort: 'livingmonstrosity', def: { hp: 1850, damage: 38, radius: 1.2, reach: 3.1, windup: 1.1, speed: 3.4 }, moves: [
+    { kind: 'nova', name: 'Static Field', look: 'storm', every: 9, time: 1.6, radius: 6, hit: 1.4 },
+    { kind: 'nova', name: 'War Stomp', look: 'earth', every: 11, time: 1.4, radius: 5, hit: 1.3 }] },
+  // Naxxramas's Thaddius.
+  thadius: { zone: 'naxxramas', room: true, name: 'Thadius', base: 'livingmonstrosity', escort: 'livingmonstrosity', def: { hp: 2700, damage: 42, radius: 1.8, reach: 4.2, windup: 1.35, speed: 2.9, ranged: { shot: 'lightning', speed: 12, range: 7 } }, moves: [
+    { kind: 'nova', name: 'Polarity Shift', look: 'storm', every: 16, time: 2.8, radius: 8.5, hit: 1.8 },
+    { kind: 'bolt', name: 'Chain Lightning', look: 'storm', every: 7, time: 1.5, hit: 1.4, shot: 'lightning', speed: 14 },
+    { kind: 'enrage', name: 'Berserk', look: 'storm', below: 0.35, hit: 1.4 }] },
+  // Naxxramas's Sapphiron.
+  saphiron: { zone: 'naxxramas', room: true, name: 'Saphiron', base: 'frostwyrm', escort: 'minion', def: { hp: 2900, damage: 42, radius: 2.4, reach: 4.8, windup: 1.35, speed: 3.2 }, moves: [
+    { kind: 'nova', name: 'Frost Breath', look: 'frost', every: 17, time: 3, radius: 9, hit: 1.9 },
+    { kind: 'nova', name: 'Blizzard', look: 'frost', every: 10, time: 2, radius: 6.5, hit: 1.4 },
+    { kind: 'nova', name: 'Life Drain', look: 'storm', every: 13, time: 1.7, radius: 6, hit: 1.2 },
+    { kind: 'bolt', name: 'Icebolt', look: 'frost', every: 9, time: 1.5, hit: 1.4, shot: 'waterbolt', speed: 13 }] },
+  // Naxxramas's Kel'Thuzad.
+  kelthuzadd: { zone: 'naxxramas', name: 'Kel\'Thuzar', base: 'naxcult', escort: 'minion', def: { hp: 3100, damage: 42, radius: 1.5, reach: 3.8, windup: 1.3, speed: 3, ranged: { shot: 'waterbolt', speed: 13, range: 6 } }, moves: [
+    { kind: 'bolt', name: 'Frostbolt', look: 'frost', every: 8, time: 1.5, hit: 1.5, shot: 'waterbolt', speed: 14 },
+    { kind: 'nova', name: 'Shadow Fissure', look: 'storm', every: 12, time: 2.4, radius: 6, hit: 1.9 },
+    { kind: 'nova', name: 'Frost Blast', look: 'frost', every: 11, time: 1.8, radius: 7, hit: 1.5 },
+    { kind: 'call', name: 'Soldiers of the Frozen Wastes', look: 'frost', at: [0.85, 0.6, 0.35], type: 'minion', n: 4 }] },
 };
 
 /** The older bosses (BOSSES, tuning.ts), each still his look's till its zones have guardians of their own, call for help

@@ -243,3 +243,80 @@ o 85,63,12.5,15 -|The Chamber of the Eye|dg_aqt_maw
 c 6 66,44 74,50
 boss 85,64
 last cthunn
+# (its second floor, the Frostwyrm Lair, stands below the first: down the middle from the hub, in by its east side as there, Kel'Thuzad west of it)
+@naxxramas|Naxxramus|The Lower Necropoliss|crypt|scourge|Naxxramas4|WoW's Naxxramas
+camp 79,50
+c 6 84,46 89,41 93.5,36
+o 89.5,40.5,4.5,4 spiderlurker|The Arachnid Quarters|dg_nax_cocoons
+c 5 88.5,39 85,33
+o 84.5,28.5,5.5,5.5 cryptfiend|Anub'Rekkan's Vault|dg_nax_bowl
+b 85,27.5 anubrekhan
+c 5 93,36 97,32 98,26
+o 95.5,22.5,6,5.5 naxcult|The Worshippers' Chapel|dg_nax_altar
+b 94.5,22 faerlinna
+c 5 99,25 104,31 107,38 113,43
+o 107,36,4,5 cryptfiend|The Webbed Gallery
+c 7 114,43 114.5,26 114.5,17
+o 114.5,30,4,5 spiderlurker|The Arachnid Ring|dg_nax_grate
+o 115,14,6.5,6 -|Maexna's Nest|dg_nax_web
+b 115,13 maexna
+c 6 74,45 68,40 63,42
+r 67,39.5,4.5,4,45 patchgolem|The Construct Quarters|dg_nax_vats
+o 57,43.5,7,5.5 plaguebrewer|Patchwerck's Hall|dg_nax_pillar
+o 54.5,49.5,4,3.2 livingmonstrosity|The Operating Floor|dg_nax_slab
+b 57,46 patchwerck
+c 5 59,40 61,36 64.5,31 68,29
+r 71,28.5,4.8,6 fleshgiant|Grobulus's Vat|dg_nax_slime
+b 71,27.5 grobulus
+c 5 68,28 62,28
+o 57.5,28,5.5,5 zombie|Glutt's Grate|dg_nax_pen
+b 56.5,28 glutt
+c 5 54,25 51,20
+c 7 51,20 57,16 72,16
+o 66,16,5,4 geist|The Construct Ring
+r 46,14.5,7.5,7,-40 -|The Halls of Reanimations|dg_nax_reanimator
+b 42.5,18 stalag
+b 49.5,11.5 feugenn
+b 46,13 thadius
+c 6 74,55 68,60 62,62
+r 68,60,4.5,4.5,45 bonyconstruct|The Military Quarters|dg_nax_rack
+r 58,60,4.5,4.5 cavalier|The Training Yard|dg_nax_dummies
+c 5 57,63 54,67
+r 53,68,5,4.5 naxxcaptain|Razuvius's Post
+b 53,69 razuvius
+c 6 56,70 62,73
+o 62,73.5,5,4 unholyaxe|The Hall of Axes|dg_nax_stall
+c 5 64,71 69,66
+r 73,71,5,7 necroknight|Gothikk's Gate|dg_nax_gate
+b 73,74 gothikk
+c 7 72,76 71,83 57,84 50,81
+o 59,83.5,5,4 naxxknight|The Military Ring|dg_nax_forge
+r 44,87,7,7,45 -|The Horsemen's Chapel|dg_nax_dais
+b 40.5,85 korthaz
+b 43,90 blaumeuxx
+b 47.5,88 zelliek
+b 45,83 rivendair
+c 6 83,55 87,59
+r 87.3,60.3,3.8,3.8 ooze|The Plague Quarters|dg_nax_lab
+c 5 87.5,62 88,68
+r 89.5,73,5,5.5 gargoyle|Noth's Balcony|dg_nax_pots
+b 89.5,74 nothh
+c 5 93,71 96,66 97,61
+o 98,58,4.5,4 bat|The Rotting Garden|dg_nax_growth
+c 5 99,60 101,66
+o 101.5,69,5.5,5 -|Heigann's Dance Floor|dg_nax_geysers
+b 101.5,70 heigann
+c 5 105,68 109,65 108,60 115,57
+o 108,61,3.5,4 grub|The Maggots' Tunnel
+o 114.5,57,4.5,5 ghoul|The Plague Ring
+c 6 116,57 124,57
+o 125,57,6.5,6 -|Lothebb's Chamber|dg_nax_spores
+b 126,57 lothebb
+c 5 81,56 81.3,70 81.3,90 88,94 112,93 118,98 113,103
+r 112,92.5,4,3.5 minion|The Upper Necropoliss
+o 103,105,9.5,8 -|Saphiron's Lair|dg_nax_maw
+b 101,105 saphiron
+c 5 95,107 86,110 78,107
+o 69,105,9,8.5 -|Kel'Thuzar's Chamber|dg_nax_throne
+boss 68,105
+last kelthuzadd

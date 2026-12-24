@@ -361,6 +361,8 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | Hakkarr Bijous | collect | 8 hakkarr bijous | Hakkarr Priests | 55% | 260 |
   | Son of a Serpent | collect | 10 scarlet feathers | Sons of Hakkarr | 60% | 260 |
   | Small Change | collect | 10 scarab coins | Qirajji Mindslayers and Swarmguards | 60% | 260 |
+  | A Stitch in Time | collect | 8 spools of gut thread | Patchwork Golems and Living Monstrosities | 60% | 260 |
+  | Terms and Conditions | collect | 8 signed vows | Naxxramus Cultists | 55% | 260 |
   | Shell Company | collect | 5 giant scallop shells | Tidewrack Giants (Ferallas, Azhara, Tanaris) | 60% | 280 |
   | What the Swamp Keeps | collect | 7 bone charms | Mirebound Outcasts (Swamp of Sorrows) | 60% | 260 |
   | A Tall Order | collect | 5 giraffe tail tufts | the Barrens' Longshade Giraffes | 70% | 260 |
@@ -613,6 +615,8 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | A Thousand Years Later | slay | break 10 qirajji | Qirajji Warriors and Swarmguards | every kill | 200 |
   | House of Glass | slay | shattered 6 obsidian destroyers | Obsidian Destroyers | every kill | 200 |
   | Eyes Bigger Than His Belly | slay | severed 8 tentacles | C'Thunn's tentacles | every kill | 200 |
+  | Death Takes a Holiday | slay | down 10 death knights put | Death knights | every kill | 200 |
+  | An Axe to Grind | slay | break 6 unholy axes | Unholy Axes | every kill | 200 |
   | High Tide | slay | slay 5 sea giants | Tidewrack Giants | every kill | 220 |
   | No Way Home | slay | slay 10 outcasts | Mirebound Outcasts | every kill | 200 |
   | Heads Above | slay | slay 5 giraffes | the Barrens' Longshade Giraffes | every kill | 200 |
@@ -3319,6 +3323,15 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Obsidian Destroyer | 440 | 24 | 1.15 s | 9 | As WoW's Obsidian Destroyers: a lion's body and a man's trunk cut from blue-black stone, a golden cat's mask under a striped hood, a carved gold belt, wings of stone feathers tipped with gold. A blow, 2.9 m |
 | Eye Tentacle | 220 | 20 | 1.1 s | 6 | C'Thun's lookouts: a grey stalk up through a ring of teeth, a lidded eye on the end of it. Rooted: it throws shadow at whoever it can see |
 | Claw Tentacle | 300 | 23 | 1.1 s | 6 | And his reach: a collared trunk with one great claw at the top of it. Rooted: it strikes anything within 3.4 m |
+| Naxxramus Cultist | 220 | 19 | 1.05 s | 7 | Faerlinna's congregation, as WoW's Naxxramas Cultists: bald men in tall violet-blue robes edged in silver; the Acolytes among them are white-haired, in black. Keeps about 9 m away and throws shadow. Hitting him interrupts the cast |
+| Patchwork Golem | 430 | 24 | 1.2 s | 8 | As WoW's Patchwork Golems and Bile Retchers: three or four bodies sewn into one, a third arm out of the back, a hook, a cleaver and a chain. The Golems are green, the Retchers blue. A chop, 2.7 m |
+| Living Monstrosity | 340 | 22 | 1 s | 8 | As WoW's Living Monstrosities: a flesh beast all shoulders and long arms, grey-pink, its head hung low. A swipe, 2.5 m |
+| Necro Knight | 280 | 21 | 1.05 s | 8 | As WoW's Necro Knights: a skeleton with blue fire for hair, spiked black shoulders and boots, a torn violet cloth, a sword of ice. Keeps about 9 m away and throws shadow. Hitting it interrupts the cast |
+| Death Knight Captain | 380 | 23 | 1.05 s | 8 | As WoW's Death Knight Captains: an oxkin in black plate edged with bone and gold, a crown of spikes round his shoulders, hooves in pale fur, a great dark red blade. A sweep, 2.7 m |
+| Dark Touched Warrior | 300 | 21 | 0.95 s | 7 | As WoW's Dark Touched Warriors: dark plate from helm to heel, a runed blade. A cut, 2.3 m |
+| Bony Construct | 200 | 18 | 0.75 s | 6 | As WoW's Bony Constructs: ribs and long shins the yellow of old teeth, horns on the shoulders, a blade bound on where each hand was. Quick; a stab, 1.9 m |
+| Unholy Axe | 230 | 20 | 0.9 s | 7 | As WoW's Unholy Axes: a great runed axe that swings itself, a two-pronged spike at its head and fire at its back. A chop, 2.3 m |
+| Death Knight Cavalier | 360 | 22 | 0.95 s | 8 | As WoW's Death Knight Cavaliers: a horned knight on a black charger, a pale crest down its neck, its feet burning white. Fast; a cut from the saddle, 2.8 m |
 | Tidewrack Giant | 700 | 31 | 1.4 s | 8 | The coasts' sea giants (Ferallas, Azhara, Tanaris), as WoW's Striders, an elite: blue-green and scaled, a long beard of kelp, finned ears, scallop shells for shoulder plates, an ochre sash hung with weed, a bronze-bound hammer. Hostile, unlike the mountain giants; same slow overhead blow, 2.8 m. Always alone, never a pack |
 | Mirebound Outcast | 175 | 14 | 0.95 s | 3 | The Swamp of Sorrows' broken people, as WoW's Lost Ones: stooping, pot-bellied and lavender, a long drooping face ending in feelers, lit yellow eyes under a leather hood with one horn, bandaged forearms, cloven feet, a spiked club brought down overhand |
 | Longshade Giraffe | 230 | 15 | 1.05 s | 4 | The Barrens' giraffes, as WoW's: patched orange on cream, white below the knee, two black horns swept back, a stiff mane down a neck as long as its legs; 4.3 m to the horns. Leaves you be till hit, then swings its head |
@@ -3534,6 +3547,26 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Devourer of the Souls | 1650 | 32 | 1.25 s | 60 | The Forge of the Souls's guardian: **Phantom Blast**, **Wailing Souls**, **Well of Souls**, **Unleashed Souls**. Blows can't be interrupted |
 | Scourgelord Tyrannuss | 1700 | 34 | 1.1 s | 60 | The Pits of Saron's guardian: **Forceful Smash**, **Icy Blast**, **Unholy Power**, **Fallen Warriors**. Blows can't be interrupted |
 | Marwynn | 1600 | 32 | 1.05 s | 60 | The Hall of Reflections's guardian: **Obliterate**, **Well of Corruption**, **Shared Suffering**, **Those Who Failed**. Blows can't be interrupted |
+| Anub'Rekkan | 2150 | 38 | 1.15 s | 60 | One of Naxxramus's bosses: **Impale**, **Locust Swarm**, **Crypt Guards**. Blows can't be interrupted |
+| Grand Widow Faerlinna | 1950 | 36 | 1 s | 60 | One of Naxxramus's bosses: **Poison Bolt Volley**, **Rain of Fire**, **Frenzy**, **Her Worshippers**. Blows can't be interrupted |
+| Maexna | 2150 | 38 | 1.1 s | 60 | One of Naxxramus's bosses: **Web Spray**, **Necrotic Poison**, **Enrage**, **Spiderlings**. Blows can't be interrupted |
+| Nothh the Plaguebringer | 1950 | 35 | 1.1 s | 60 | One of Naxxramus's bosses: **Curse of the Plaguebringer**, **Cripple**, **Rise, My Soldiers!**. Blows can't be interrupted |
+| Heigann the Unclean | 1950 | 36 | 1.1 s | 60 | One of Naxxramus's bosses: **Eruption**, **Decrepit Fever**, **Spell Disruption**. Blows can't be interrupted |
+| Lothebb | 2350 | 39 | 1.3 s | 60 | One of Naxxramus's bosses: **Necrotic Aura**, **Inevitable Doom**, **Spores**. Blows can't be interrupted |
+| Instructor Razuvius | 2100 | 42 | 1.15 s | 60 | One of Naxxramus's bosses: **Disrupting Shout**, **Unbalancing Strike**, **Jagged Knife**, **The Understudies**. Blows can't be interrupted |
+| Gothikk the Harvester | 1950 | 36 | 1.1 s | 60 | One of Naxxramus's bosses: **Shadow Bolt**, **Harvest Soul**, **The Unrelenting**. Blows can't be interrupted |
+| Thane Korth'azzar | 1950 | 38 | 1.1 s | 60 | One of Naxxramus's bosses: **Meteor**, **Trample**, **Mark of Korth'azzar**. Blows can't be interrupted |
+| Lady Blaumeuxx | 1850 | 36 | 1.1 s | 60 | One of Naxxramus's bosses: **Void Zone**, **Shadow Bolt**, **Mark of Blaumeuxx**. Blows can't be interrupted |
+| Sir Zelliek | 1850 | 36 | 1.1 s | 60 | One of Naxxramus's bosses: **Holy Wrath**, **Holy Bolt**, **Mark of Zelliek**. Blows can't be interrupted |
+| Baron Rivenderre | 2150 | 40 | 1.05 s | 60 | One of Naxxramus's bosses: **Unholy Shadow**, **Deathcharge**, **Mark of Rivendere**, **Unholy Aura**. Blows can't be interrupted |
+| Patchwerck | 2700 | 44 | 1.2 s | 60 | One of Naxxramus's bosses: **Hateful Strike**, **Frenzy**. Blows can't be interrupted |
+| Grobulus | 2300 | 39 | 1.25 s | 60 | One of Naxxramus's bosses: **Poison Cloud**, **Slime Spray**, **Mutating Injection**, **Fallout Slimes**. Blows can't be interrupted |
+| Glutt | 2250 | 40 | 1.15 s | 60 | One of Naxxramus's bosses: **Decimate**, **Mortal Wound**, **Zombie Chow**, **Enrage**, **Dinner**. Blows can't be interrupted |
+| Stalaggh | 1850 | 39 | 1.1 s | 60 | One of Naxxramus's bosses: **Power Surge**, **War Stomp**. Blows can't be interrupted |
+| Feugenn | 1850 | 38 | 1.1 s | 60 | One of Naxxramus's bosses: **Static Field**, **War Stomp**. Blows can't be interrupted |
+| Thadius | 2700 | 42 | 1.35 s | 60 | One of Naxxramus's bosses: **Polarity Shift**, **Chain Lightning**, **Berserk**. Blows can't be interrupted |
+| Saphiron | 2900 | 42 | 1.35 s | 60 | One of Naxxramus's bosses: **Frost Breath**, **Blizzard**, **Life Drain**, **Icebolt**. Blows can't be interrupted |
+| Kel'Thuzar | 3100 | 42 | 1.3 s | 60 | Naxxramus's guardian: **Frostbolt**, **Shadow Fissure**, **Frost Blast**, **Soldiers of the Frozen Wastes**. Blows can't be interrupted |
 | High Priest Venoxiss | 1800 | 33 | 1.1 s | 60 | One of Zul'Gurubb's bosses: **Holy Nova**, **Venom Spit**, **Serpent Form**, **The Razashi**. Blows can't be interrupted |
 | High Priestess Jeklikk | 1750 | 33 | 1.05 s | 60 | One of Zul'Gurubb's bosses: **Sonic Burst**, **Swoop**, **Great Heal**, **Bloodseeker Bats**. Blows can't be interrupted |
 | High Priestess Mar'lii | 1750 | 33 | 1.1 s | 60 | One of Zul'Gurubb's bosses: **Poison Volley**, **Enveloping Webs**, **Spawn of Mar'lii**. Blows can't be interrupted |

@@ -97,6 +97,7 @@ ZONE_ICONS = {
     'zulgurub':         ('#3a8a3c', '#06180a', '#eaffc0', '#d0a050', 0.1, None),  # stepped pyramid
     'ahnruins':         ('#e08a34', '#2a0e06', '#ffe6b0', '#7a68c0', 0.1, None),  # scarab
     'ahntemple':        ('#6a38b0', '#0c0418', '#ffd8a0', '#ff9a40', 0.2, None),  # C'Thun's eye
+    'naxxramas':        ('#4cb82c', '#0e0620', '#e0ffc0', '#a884d0', 0.12, None),  # the necropolis
     'utgardekeep':      ('#b85a24', '#1a0a06', '#ffd8a8', '#a8a4ac', 0.08, None),  # helm
     'utgardepinnacle':  ('#5a80b0', '#0a1424', '#dcecff', '#e0b858', 0.08, None),  # longhouse
     'nexus':            ('#3a88e0', '#061a3c', '#d0f0ff', '#b0d8ff', 0.08, None),  # ice crystals

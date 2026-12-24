@@ -52,6 +52,18 @@ BLACK = ['060608', '24242c', '6c6c78']
 
 # name: (the mob whose atlas, [(texels, ramp, brightness gain)])
 COATS = {
+    # Naxxramas: Anub'Rekhan in royal blue and salmon, Loatheb straw and tan, Sapphiron deep blue; its crypt fiends, bats, spiders and dead.
+    'anubrekhan': ('anubarak', [(dict(hue=(80, 225), sat=(.2, 1)), ['04061c', '16206c', '3040bc', '6c8cf0'], 1.7), (dict(hue=(20, 79), sat=(.12, 1)), ['3c1408', '984424', 'e08050', 'ffc498'], 1.15)]),
+    'lothebb': ('boglurker', [(dict(hue=(40, 130), sat=(.25, 1)), ['1c1004', '5c4014', '9c7430', 'd8b468'], 1.5), (dict(hue=(321, 350), sat=(.2, .62)), ['2c1808', '7c5028', 'ac7c48', 'd0a470'], .8), (dict(hue=(290, 350), sat=(.4, 1)), ['3c0810', '902430', 'd8542c', 'ffa050'], 1.15)]),
+    'saphiron': ('frostwyrm', [(dict(hue=(90, 230), sat=(.03, 1)), ['060a28', '182c78', '3c5cbc', '88b4f0'], 1.8), (dict(hue=(0, 89), sat=(.02, .4)), ['0c1434', '344c8c', '7c98cc', 'd4e4fc'], 1.15)]),
+    'cryptfiend_teal': ('cryptfiend', [(dict(hue=(235, 300), sat=(.25, 1)), ['04181c', '0c4c50', '1c8078', '68c4ac'], 1.1)]),
+    'cryptfiend_red': ('cryptfiend', [(dict(hue=(235, 300), sat=(.25, 1)), ['1c0410', '5c1030', '98204c', 'd06c80'], 1.1), (dict(hue=(235, 300), sat=(.02, .25)), ['3c281c', '9c7450', 'd8ac7c', 'f8dcb4'], 1)]),
+    'fleshgiant_stitched': ('fleshgiant', [(dict(hue=(220, 300), sat=(.2, 1)), ['100c08', '3c2c1c', '64502f', '94784c'], 1), (dict(hue=(0, 45), sat=(0, .5)), ['1c180c', '58503c', '9c9068', 'dcd0a0'], 1)]),
+    'naxxknight': ('trialknight', [(dict(hue=(345, 40), sat=(.6, 1), val=(.3, 1)), ['083048', '2094c0', '80e0f8', 'f0ffff'], 1.05), (dict(sat=(0, .55)), ['141014', '443a40', '80706c', 'd0c0b4'], 1.45)]),
+    'gargoyle_stoneskin': ('gargoyle', [(dict(hue=(190, 260), sat=(.02, 1)), ['14243c', '4c7898', '98c0d4', 'e4f4f8'], 1.55)]),
+    'grub_green': ('grub', [(dict(hue=(15, 65), sat=(.35, 1)), ['082008', '186c1c', '34a434', '98e070'], 1)]),
+    'bat_frenzied': ('bat', [(dict(hue=(340, 30), sat=(.45, 1)), ['240c18', '843850', 'd86c80', 'ffb4b8'], 1.7), (dict(sat=(0, .45)), ['100c14', '3c3040', '74606c'], 1)]),
+    'lurker_violet': ('spiderlurker', [(dict(hue=(0, 360), sat=(.02, 1)), ['14041c', '501460', '943094', 'd878cc'], 1.1)]),
     # Zul'Gurub's trolls, from the Drakkari's bodies: sea-blue skin, in blood red (Blood Drinkers), bronze (Axe Throwers), brown and yellow (Hakkari Priests).
     'gurubashi': ('drakkari', [(TROLL, SEA, .68), (VIOLET, ['1c0404', '6c1410', 'b02c20', 'e06c48'], 1.5), (TEAL, ['3c1008', '9c3c18', 'e09048'], 1.1)]),
     'gurubashaxe': ('drakkari', [(TROLL, SEA, .68), (VIOLET, ['1c1008', '5c3c1c', '986c34', 'd0a45c'], 1.6), (TEAL, ['482808', 'c08020', 'ffd060'], 1.15)]),

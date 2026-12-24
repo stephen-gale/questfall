@@ -4,7 +4,7 @@ Steve, 2026-12-23: "we'll want the bosses to be the possible rift guardians. For
 guardians, such as Hogger". Each outdoor zone has a named elite of its own, each dungeon its WoW boss. In a Nether
 Rift he comes out by you once its bar is full, and ends it; outside one he is his zone's boss quest, waiting in its lair (`src/engine/guardians.ts`; the rules in `docs/mechanics.md`).
 
-**164 of 164 are in the game.** Every zone has its guardian.
+**184 of 184 are in the game.** Every zone has its guardian.
 
 Names stay as WoW's with a small change of spelling, except where the zone maps already use the name as it is (Hogger, Herod...).
 
@@ -193,6 +193,26 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | The Temple of Ahn'Qirash | Emperor Vek'lor | Emperor Vek'lorr | a body of his own | **In the game**: Shadow Bolt, Blizzard, Arcane Burst, Exploding Scarabs |
 | The Temple of Ahn'Qirash | Ouro | Ouroe | a body of his own | **In the game**: Sand Blast, Sweep, Boulder, Dirt Mounds |
 | The Temple of Ahn'Qirash | C'Thun | C'Thunn | a body of his own | **In the game**: Eye Beam, Dark Glare, Eye Tentacles, Giant Claw |
+| Naxxramus | Anub'Rekhan | Anub'Rekkan | Anub'arak's body in blue and salmon | **In the game**: Impale, Locust Swarm, Crypt Guards |
+| Naxxramus | Grand Widow Faerlina | Grand Widow Faerlinna | a body of her own | **In the game**: Poison Bolt Volley, Rain of Fire, Frenzy, Her Worshippers |
+| Naxxramus | Maexxna | Maexna | a body of her own | **In the game**: Web Spray, Necrotic Poison, Enrage, Spiderlings |
+| Naxxramus | Noth the Plaguebringer | Nothh the Plaguebringer | a body of his own | **In the game**: Curse of the Plaguebringer, Cripple, Rise, My Soldiers! |
+| Naxxramus | Heigan the Unclean | Heigann the Unclean | a body of his own | **In the game**: Eruption, Decrepit Fever, Spell Disruption |
+| Naxxramus | Loatheb | Lothebb | the bog lurker's body in straw and tan, grown | **In the game**: Necrotic Aura, Inevitable Doom, Spores |
+| Naxxramus | Instructor Razuvious | Instructor Razuvius | a body of his own | **In the game**: Disrupting Shout, Unbalancing Strike, Jagged Knife, The Understudies |
+| Naxxramus | Gothik the Harvester | Gothikk the Harvester | Heigan's body in blue and black | **In the game**: Shadow Bolt, Harvest Soul, The Unrelenting |
+| Naxxramus | Thane Korth'azz | Thane Korth'azzar | rider and steed, a body of their own | **In the game**: Meteor, Trample, Mark of Korth'azzar |
+| Naxxramus | Lady Blaumeux | Lady Blaumeuxx | rider and steed, a body of their own | **In the game**: Void Zone, Shadow Bolt, Mark of Blaumeuxx |
+| Naxxramus | Sir Zeliek | Sir Zelliek | rider and steed, a body of their own | **In the game**: Holy Wrath, Holy Bolt, Mark of Zelliek |
+| Naxxramus | Baron Rivendare | Baron Rivenderre | rider and steed, a body of their own | **In the game**: Unholy Shadow, Deathcharge, Mark of Rivenderre, Unholy Aura |
+| Naxxramus | Patchwerk | Patchwerck | a body of his own | **In the game**: Hateful Strike, Frenzy |
+| Naxxramus | Grobbulus | Grobulus | a body of his own | **In the game**: Poison Cloud, Slime Spray, Mutating Injection, Fallout Slimes |
+| Naxxramus | Gluth | Glutt | a body of his own | **In the game**: Decimate, Mortal Wound, Zombie Chow, Enrage, Dinner |
+| Naxxramus | Stalagg | Stalaggh | Feugen's body, bloodier | **In the game**: Power Surge, War Stomp |
+| Naxxramus | Feugen | Feugenn | a body of his own | **In the game**: Static Field, War Stomp |
+| Naxxramus | Thaddius | Thadius | a body of his own | **In the game**: Polarity Shift, Chain Lightning, Berserk |
+| Naxxramus | Sapphiron | Saphiron | the frost wyrm in deep blue | **In the game**: Frost Breath, Blizzard, Life Drain, Icebolt |
+| Naxxramus | Kel'Thuzad | Kel'Thuzar | a body of his own | **In the game**: Frostbolt, Shadow Fissure, Frost Blast, Soldiers of the Frozen Wastes |
 <!--raids-->
 
 ## Adding one
@@ -305,6 +325,26 @@ Each of a raid's bosses waits in a room of his own and stays down till you next 
 | Devourer of the Souls | Devourer of Souls.jpg |
 | Scourgelord Tyrannuss | Scourgelord Tyrannus.jpg |
 | Marwynn | Marwyn.jpg |
+| Anub'Rekkan | Anub_Rekhan.jpg |
+| Grand Widow Faerlinna | Grand_Widow_Faerlina.jpg |
+| Maexna | Maexxna.jpg |
+| Nothh the Plaguebringer | Noth_the_Plaguebringer.jpg |
+| Heigann the Unclean | Heigan_the_Unclean.jpg |
+| Lothebb | Loatheb.jpg |
+| Instructor Razuvius | Instructor_Razuvious.jpg |
+| Gothikk the Harvester | Gothik_the_Harvester.jpg |
+| Thane Korth'azzar | Thane_Korth_azz.jpg |
+| Lady Blaumeuxx | Lady_Blaumeux.jpg |
+| Sir Zelliek | Sir_Zeliek.jpg |
+| Baron Rivenderre | Baron_Rivendare.jpg |
+| Patchwerck | Patchwerk.jpg |
+| Grobulus | Grobbulus.jpg |
+| Glutt | Gluth.jpg |
+| Stalaggh | Stalagg.jpg |
+| Feugenn | Feugen.jpg |
+| Thadius | Thaddius_in-game.jpg |
+| Saphiron | Sapphiron.jpg |
+| Kel'Thuzar | Kel_Thuzad.jpg |
 | High Priest Venoxiss | High_Priest_Venoxis.jpg |
 | High Priestess Jeklikk | High_Priestess_Jeklik.jpg |
 | High Priestess Mar'lii | High_Priestess_Mar_li.jpg |

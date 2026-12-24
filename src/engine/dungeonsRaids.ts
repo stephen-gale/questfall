@@ -76,4 +76,23 @@ export const RAID_DRESS: Partial<Record<ZoneId, Dress>> = {
       [["The Worm's Pit"], { by: [['sand', 0.2], ['block', 0.14]] }],
     ],
   },
+  // ---- the floating necropolis ----
+  naxxramas: {
+    code: 'nax', build: 'halls', pillars: 6, bits: [['bones', 0.012], ['slime', 0.01]],
+    plain: { second: 'spots', walls: 'abac', by: [['bones', 0.06], ['crate', 0.05]] },
+    rooms: [
+      [['The Arachnid Quarters', "Anub'Rekkan's Vault", 'The Webbed Gallery', 'The Arachnid Ring', "Maexna's Nest"], { set: [['eggs', 4, 4, 1, 1, 'any']], walls: 'abab', by: [['web', 0.16], ['eggs', 0.1]] }],
+      [["The Worshippers' Chapel"], { set: [['pew', 3, 3, 1, 2]], second: 'strip', walls: 'bab', by: [['bones', 0.08]] }],
+      [['The Construct Quarters', "Patchwerck's Hall", "Grobulus's Vat", "Glutt's Grate", 'The Construct Ring'], { set: [['slime', 4, 4, 1, 1, 'any']], second: 'edge', walls: 'cac', by: [['vat', 0.12], ['crate', 0.08]] }],
+      [['The Operating Floor'], { set: [['slab', 4, 4, 1, 2]], second: 'edge', walls: 'cb', by: [['bench', 0.14], ['vat', 0.1]] }],
+      [['The Halls of Reanimations'], { walls: 'cac', by: [['vat', 0.16]] }],
+      [['The Military Quarters', 'The Hall of Axes', 'The Military Ring', "Razuvius's Post"], { second: 'strip', walls: 'bab', by: [['rack', 0.18], ['crate', 0.06]] }],
+      [['The Training Yard'], { set: [['dummy', 4, 4, 1, 2]], second: 'edge', walls: 'ab', by: [['hay', 0.12], ['rack', 0.1]] }],
+      [["Gothikk's Gate", "The Horsemen's Chapel"], { second: 'strip', walls: 'bba', by: [['bones', 0.1], ['rack', 0.06]] }],
+      [['The Plague Quarters', "Noth's Balcony", 'The Plague Ring'], { set: [['slime', 4, 4, 1, 1, 'any']], second: 'spots', walls: 'acb', by: [['bench', 0.12], ['shroom', 0.08]] }],
+      [['The Rotting Garden', "The Maggots' Tunnel", "Lothebb's Chamber", "Heigann's Dance Floor"], { set: [['slime', 5, 5, 1, 1, 'any']], second: 'spots', walls: 'ca', by: [['shroom', 0.22], ['bones', 0.06]] }],
+      [["Saphiron's Lair", 'The Upper Necropoliss'], { set: [['frost', 4, 4, 1, 1, 'any']], walls: 'aba', by: [['ice', 0.24], ['bones', 0.06]] }],
+      [["Kel'Thuzar's Chamber"], { second: 'strip', walls: 'bab', by: [['ice', 0.08], ['bones', 0.08]] }],
+    ],
+  },
 };

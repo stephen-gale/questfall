@@ -67,6 +67,7 @@
       "moonwood": {"print":"01405b8482","day":"2026-12-23","commit":"6056995","runs":1},
       "mulgore": {"print":"5fee013de5","day":"2026-12-23","commit":"6056995","runs":1},
       "nagrand": {"print":"16ccdb39d8","day":"2026-12-23","commit":"07fb461","runs":1},
+      "naxxramas": {"print":"2a486b059e","day":"2026-12-24","commit":"67aa00cc","runs":1},
       "netherstorm": {"print":"b969ad21ed","day":"2026-12-23","commit":"07fb461","runs":1},
       "nexus": {"print":"f4e1e74e1d","day":"2026-12-24","commit":"d81cfa1c","runs":1},
       "oculus": {"print":"ceee47957b","day":"2026-12-24","commit":"d81cfa1c","runs":1},
@@ -182,6 +183,7 @@
       "moonwood": {"print":"620bd753d6","day":"2026-12-23","commit":"6056995","runs":9},
       "mulgore": {"print":"54b8e56a8a","day":"2026-12-23","commit":"6056995","runs":9},
       "nagrand": {"print":"d551268559","day":"2026-12-23","commit":"07fb461","runs":9},
+      "naxxramas": {"print":"c06c4c64c9","day":"2026-12-24","commit":"67aa00cc","runs":20},
       "netherstorm": {"print":"c8ead76fd1","day":"2026-12-23","commit":"07fb461","runs":9},
       "nexus": {"print":"a882a5995e","day":"2026-12-24","commit":"d81cfa1c","runs":3},
       "oculus": {"print":"27e016e174","day":"2026-12-24","commit":"d81cfa1c","runs":3},
@@ -349,5 +351,5 @@
       "warlock": {"print":"98915dc685","day":"2026-12-23","commit":"6056995","runs":1}
     }
   },
-  "shared": {"play":{"print":"5a563b1e60","day":"2026-12-24","commit":"c9e23c0a"},"screen":{"print":"e0bc636fe9","day":"2026-12-23","commit":"07fb461"}}
+  "shared": {"play":{"print":"12f55b88af","day":"2026-12-24","commit":"67aa00cc"},"screen":{"print":"e0bc636fe9","day":"2026-12-23","commit":"07fb461"}}
 }
