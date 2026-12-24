@@ -74,13 +74,17 @@ describe('achievements', () => {
   });
   it('can each be earned: a character with everything has them all', () => {
     const much = 1e10, all = (ks: readonly string[]) => Object.fromEntries(ks.map(k => [k, much]));
-    const stats = { ...emptyStats(), ...Object.fromEntries(['enemiesDefeated', 'bossesSlain', 'crits', 'damageDealt', 'itemsFound', 'dodges', 'campsCleared', 'quests', 'blues', 'discovered', 'bestRift', 'rifts', 'cleanRift', 'chests', 'coin', 'epics', 'boards', 'interrupts', 'furies', 'bigHit', 'atOnce', 'bestStreak'].map(k => [k, much])),
+    const stats = { ...emptyStats(), ...Object.fromEntries(['enemiesDefeated', 'bossesSlain', 'crits', 'damageDealt', 'itemsFound', 'dodges', 'campsCleared', 'quests', 'blues', 'discovered', 'bestRift', 'rifts', 'dungeons', 'cleanRift', 'chests', 'coin', 'epics', 'boards', 'interrupts', 'furies', 'bigHit', 'atOnce', 'bestStreak'].map(k => [k, much])),
       kills: all(Object.keys(ENEMY_NAMES)), questZones: all(ZONES.filter(hasQuests)), riftZones: all(ZONES.filter(isRift)), cleanZones: all(ZONES.filter(isRift)), explored: all(ZONES), rares: all(Object.values(ZONE_RARES).flat().map(r => r.name)), classes: all(CLASSES) };
     const worn = Object.fromEntries(ARMOUR_SLOTS.map((sl, i) => [sl, epicItem('knight', sl as Item['kind'], i, 3)]));
     const p: Progress = { stats, account: stats, level: 60, worn, bags: 99, rides: true, swiftRides: true, pets: [...COMPANION_IDS], mounts: [...MOUNT_IDS], looks: SETS.flatMap((_, t) => ARMOUR_SLOTS.map(sl => `${sl}:t${t}`)) };
     const got = new Set(newlyEarned(p));
     expect(ACHIEVEMENTS.filter(a => !got.has(a)).map(a => a.id)).toEqual([]);
     for (const a of ACHIEVEMENTS) if (a.parts) expect([a.id, a.parts(p).length, new Set(a.parts(p).map(x => x.name)).size]).toEqual([a.id, a.goal, a.goal]);
+  });
+  it('count a dungeon of the Meeting Stone, which has no rift number', () => {
+    const z = ZONES.find(z => isRift(z) && !MAPS[z].raid)!, p = at({ cleanZones: { [z]: 0 }, dungeons: 1 });
+    expect(['cleanrifts-in-dungeons', 'cleanrifts-all', 'dungeons1'].map(id => progressOf(ACHIEVEMENTS.find(a => a.id === id)!, p))).toEqual([1, 1, 1]);
   });
   it('share finds between characters: kept once, in the account\'s', () => {
     const got = checkAchievements(12, { cls: 'mage', worn: {}, pets: ['murky'] }).map(a => a.id);

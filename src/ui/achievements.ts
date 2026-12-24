@@ -40,7 +40,7 @@ export const CATEGORIES: { id: CategoryId; name: string; icon: string }[] = [
   { id: 'quests', name: 'Quests', icon: 'waypoint' },
   { id: 'bosses', name: 'Bosses', icon: 'skull' },
   { id: 'rares', name: 'Rare Elites', icon: 'execute' },
-  { id: 'rifts', name: 'Nether Rifts', icon: 'orb' },
+  { id: 'rifts', name: 'Dungeons and Rifts', icon: 'orb' },
   { id: 'slayer', name: 'Slayer', icon: 'weapon' },
   { id: 'combat', name: 'Combat', icon: 'heroic' },
   { id: 'loot', name: 'Loot', icon: 'chest' },
@@ -203,9 +203,13 @@ function build(): Achievement[] {
   for (const n of [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110]) add('rifts', `rift${n}`, `Nether Rift ${n}`, n === 1 ? 'Complete a Nether Rift' : n === 110 ? 'Complete Nether Rift 110' : `Complete Nether Rift ${n} or harder`, n, p => p.stats.bestRift ?? 0, n < 30 ? 10 : n < 70 ? 25 : n < 110 ? 50 : 100);
   counts('rifts', 'rifts', [[10, 'Riftwalker'], [50, 'Rift Raider'], [100, 'At Home in the Nether', 25], [500, 'Netherborn', 50]], n => `Complete ${n} Nether Rifts`, p => p.stats.rifts ?? 0);
   counts('rifts', 'cleanrift', [[10, 'Sure Footing'], [30, 'Iron Nerve', 25], [60, 'Unbroken', 25], [100, 'Deathless', 50]], n => `Complete Nether Rift ${n} or harder without falling`, p => p.stats.cleanRift ?? 0);
-  // (Completing each dungeon is defeating its boss, counted there; here every one of them without falling, then the hard way.)
-  for (const r of REGIONS) if (r.zones.some(isRift)) every('rifts', `cleanrifts-in-${r.id}`, `Unscathed in ${r.of}`, `Complete a Nether Rift in every ${r.each} without falling`, r.zones.filter(isRift), label, (p, z) => !!p.stats.cleanZones?.[z], 50);
-  every('rifts', 'riftzones60', 'Dungeon Master', 'Complete Nether Rift 60 or harder in every dungeon', ZONES.filter(isRift), label, (p, z) => (p.stats.riftZones?.[z] ?? 0) >= 60, 100);
+  // The Meeting Stone's dungeons, then every place of each region without falling. (Completing each is defeating its boss, counted
+  // there. Each has its own rift numbers, or none, `LADDER` in rifts.ts, so nothing asks for one at a given number: it's kept as
+  // 0 for the Meeting Stone's, hence `in`.)
+  counts('rifts', 'dungeons', [[1, 'Gather Your Party'], [10, 'Dungeon Delver'], [50, 'Dungeon Crawler'], [200, 'Set in Stone', 25]], n => n === 1 ? 'Complete a dungeon from the Meeting Stone' : `Complete ${n} dungeons from the Meeting Stone`, p => p.stats.dungeons ?? 0);
+  const unscathed = (p: Progress, z: ZoneKind) => z in (p.stats.cleanZones ?? {});
+  for (const r of REGIONS) if (r.zones.some(isRift)) every('rifts', `cleanrifts-in-${r.id}`, `Unscathed in ${r.of}`, `Complete every ${r.each} without falling`, r.zones.filter(isRift), label, unscathed, 50);
+  every('rifts', 'cleanrifts-all', 'Dungeon Master', 'Complete every dungeon and raid without falling', ZONES.filter(isRift), label, unscathed, 100);
 
   // Slayer: enemies defeated, each family, and one of every kind.
   counts('slayer', 'kills', [[100, '100 Kills'], [1000, '1,000 Kills'], [5000, '5,000 Kills'], [10000, '10,000 Kills'], [50000, '50,000 Kills', 25], [100000, '100,000 Kills', 50]], n => `Defeat ${num(n)} enemies`, p => p.stats.enemiesDefeated);
