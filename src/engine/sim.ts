@@ -769,16 +769,9 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
   }
 }
 
-/** Reputation (reputation.ts), while it's in the game: `points` with a faction, and what any new standing brings, at your feet. */
+/** Reputation (reputation.ts), while it's in the game: `points` with a faction, and any new standing told. */
 function repute(s: State, id: RepId, points: number, ev: GameEvent[]) {
-  for (const standing of earn(s.recent, id, points)) {
-    ev.push({ type: 'standing', id, standing });
-    if (standing === 1) ev.push({ type: 'coin', amount: MONEY.quest(s.level) * REPUTATION.purse, pos: { ...s.player.pos } });
-    else {
-      const set = leaves(s), item = standing === 2 ? rollDrop(s, 1, false, 0.999) : s.rift?.on && set !== null ? loneEpic(s, set) : rollDrop(s, 1, false, 0);
-      dropItem(s, s.player.pos, ev, 0, false, false, item, true); Object.assign(s.loot[s.loot.length - 1], { lie: BOUNTY.lie, near: true }); // (seen lying there, then yours)
-    }
-  }
+  for (const standing of earn(s.recent, id, points)) ev.push({ type: 'standing', id, standing });
 }
 /** A quest for a zone handed in. */
 function quested(s: State, where: ZoneKind, ev: GameEvent[]) {
