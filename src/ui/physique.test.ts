@@ -12,7 +12,7 @@ function rig() {
   scene.add(skin); skin.bind(new THREE.Skeleton(bones), new THREE.Matrix4());
   return { scene, bones, inv: skin.skeleton.boneInverses };
 }
-const RACES = ['human', 'dwarf', 'gnome', 'nightelf', 'deathless', 'orc', 'troll', 'tauren', 'highelf', 'goblin', 'draenei'];
+const RACES = ['human', 'dwarf', 'gnome', 'nightelf', 'deathless', 'orc', 'troll', 'tauren', 'highelf', 'goblin', 'draenei', 'bloodelf'];
 
 test('a race drawn to its build stands on the floor, its skin whole at every joint', () => {
   for (const race of RACES) for (const woman of [false, true]) {

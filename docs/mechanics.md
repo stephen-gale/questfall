@@ -1854,7 +1854,7 @@ Nightwood Elf (and the cattle-folk once there are some). She learns her talents 
 The sixth class, **the Warrior's twin move for move** under Classic WoW's paladin spells (`TWIN`), holy gold. **Plate**,
 **Strength**, a one-handed **mace or sword and a shield**, or a **two-hander** from level 20 (**no dual wield**: a one-hander goes in the main hand only, the Character screen offers no off hand for it, and one worn there in an old save goes back to the bag (`handsOf` in `loot.ts`); the same for the Druid); his
 rage is **Mana** (a blue bar that comes back by itself). Drawn as the Warrior's figure.
-Races: Human or Dwarf. He learns his talents at the **church** in the city.
+Races: Human, Dwarf, Draenei or Blood Elf. He learns his talents at the **church** in the city.
 
 - **Hammer of Justice is thrown** (Steve: "paladins don't rush around"): Charge's damage, stun and Mana, but he stays
   where he is and a golden hammer flies to the target at 24 m/s (close up too); it lands as Charge does, everything
@@ -1913,8 +1913,8 @@ The ninth class, **the Hunter's twin move for move** under Classic WoW's element
 flame and earth. **Mail** (80% of plate's armour; its classes Ringmail, Chainmail, Scalemail, Banded, Wyrmscale,
 Stormcaller's), a **staff** (he starts with a Gnarled Staff; Shoot as the Mage's, a bolt of lightning), **Intellect**,
 a blue **Mana** bar filled by fighting; the off-hand orb from 16. Drawn as the Mage's figure for now, in mail
-sets of his own (Cloth and mail sets). Races: Dwarf, Orc, Troll or Oxkin. He learns his talents at the
-**Stormstone Circle** in the city, by the east wall (standing stones and four carved totems, one per element, round a fire, on a plot of its own away from the houses); a new Shaman is a dwarf until the Horde's races are back.
+sets of his own (Cloth and mail sets). Races: Dwarf, Draenei, Orc, Troll or Oxkin. He learns his talents at the
+**Stormstone Circle** in the city, by the east wall (standing stones and four carved totems, one per element, round a fire, on a plot of its own away from the houses); a new Shaman is a dwarf or a draenei until the Horde's races are back.
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|

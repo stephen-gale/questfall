@@ -93,6 +93,26 @@ const FAMOUS: Record<RaceId, RaceNames> = {
     he: 'Hamuul Muln Huln Tahu Jorn Turak Perith Motega',
     she: 'Magatha Aponi Choluna Pawani Matoclaw Bashana Lakota Nala Isashi Leza Traeya Wunna Nawa Koya Nalya Shela Faala',
   },
+  draenei: {
+    knight: 'Behomat Kazi Ahonan Maraad Kore Hatuun Boros Romnar Akuun Menelaous Orelis Larohir',
+    archer: 'Keilnei Vord Killac Deremiis Acteon Huntsa',
+    mage: 'Edirah Valaatu Bati Harnan Semid',
+    priest: "Ishanah Izmir Fallat Caedmos Zalduun Alathea Isel Viluaa Chellan Hama",
+    paladin: 'Baatun Jol Kavaan Aurelon Maraad Nemuraan Othaar Hataaru Boros Adyen Nimaasus',
+    shaman: 'Sulaa Hobahken Gurrag Tuluun Firmanvaar Vaaki Haferet Moala',
+    he: 'Velen Maraad Nobundo Hatuun Maladaar Restalaan Arechron Vindaar Durzion Phadalus',
+    she: 'Yrel Ishanah Naielle Iridi Duna Isel Hama Emony Miall Akida Jihi Haferet Kylanda Loraala Esonea Memri Furgu Chellan',
+  },
+  bloodelf: {
+    archer: 'Sallina Zandine Tana Oninath Vereesa Alleria Cymre Keyanomir',
+    mage: "Zaedana Inethven Quithas Narinth Julia Lynnore Antheol Aesadonna Dawngrasp Isolde",
+    rogue: 'Valeera Kariel Zelanis Elara Nerisen Addisyn Aleyah',
+    priest: 'Arena Belestra Aldrae Lotheolan Ponaris Liadrin Kaerie',
+    warlock: "Alamma Talionia Zanien Aleyda Voren'thal Kassandra",
+    paladin: "Jesthenis Osselan Ithelis Bachi Vranesh Argaron Haeleth Solanar Drazial Astalor Adrenn Rommath",
+    he: "Lor'themar Halduron Rommath Kael'thas Aethas Astalor Koltira Drazial Dar'khan Anasterian",
+    she: 'Liadrin Valeera Alleria Sylvanas Vereesa Lynnore Addisyn Aleyah Claemora Farisa Jazmin Kaerie Kassandra Katsin Lynessa Alundra Tyri Kyria Tarae',
+  },
 };
 
 /** A class with fewer famous names of its own than this shares its race's others. */

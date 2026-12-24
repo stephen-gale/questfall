@@ -51,6 +51,12 @@ export const RACE_SCENE: Record<RaceId, RaceScene> = {
   // Mulgore: a great totem on the plains at golden hour, hide tents, leaves on the wind.
   tauren: { sky: ['#3a4a6a', '#e0b070'], fog: 0x9a8a6a, ground: 0x6a7a3a, light: 0xffe0a8, key: 2.6, air: 'leaves', braziers: true, amb: 'plains',
     props: [['lm_great_totem', -2.8, -4.5, 5.5], ['lm_hidetent', 3, -4.4, 2.8, 0.8], ['lm_totem', 1.8, -2.4, 2, -0.3], ['hill', -2, -13, 4], ['un_oak_5', 5, -10, 6]] },
+  // Azuremyst: the Exodar's violet crystals fallen among blue woods, a lilac evening.
+  draenei: { sky: ['#141a40', '#6a5a9a'], fog: 0x4a4678, ground: 0x34506a, light: 0xd0c8ff, key: 2.3, air: 'motes', braziers: false, amb: 'moonwood',
+    props: [['mw_oak_1', -3.2, -5, 5.6], ['lm_crystal_spine', 3.2, -7, 3.8, 0.4], ['lm_crystals', -2, -2.4, 1.1, 0.5], ['mw_willow', 4.6, -11, 7, 1], ['lm_crystal_spine', -1.2, -14, 8, 2], ['mw_oak_2', -5.4, -10, 7]] },
+  // Eversong: golden woods in an endless spring evening, red banners.
+  bloodelf: { sky: ['#5a2c34', '#f0b468'], fog: 0xc08850, ground: 0x6a7438, light: 0xfff0d8, key: 2.5, air: 'leaves', braziers: true, amb: 'plains',
+    props: [['lm_ft_song_gold', -2.6, -6, 3.6], ['lm_ft_song_gold', 2.8, -8, 4.2, 1.4], ['t_flag_red', 1.2, -3.6, 2.4, 0.4], ['t_flag_red', -1.2, -3.6, 2.4, -0.4], ['lm_ft_song_gold', 0.2, -13, 5, 2.6], ['lm_ft_song_gold', -5.4, -12, 5.4, 4]] },
 };
 
 /** How the stage is framed and moves (m, radians, seconds). */

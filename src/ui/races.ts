@@ -3,9 +3,9 @@
 import type { ClassId } from '../engine/loot';
 import { HORDE_OPEN, SIDE_RACES, sideOfRace, type Faction } from '../engine/sides';
 export { HORDE_OPEN, type Faction };
-export type RaceId = 'human' | 'dwarf' | 'nightelf' | 'deathless' | 'orc' | 'troll' | 'gnome' | 'tauren';
-export const RACES: readonly RaceId[] = ['human', 'dwarf', 'nightelf', 'deathless', 'orc', 'troll', 'gnome', 'tauren'];
-export const RACE_NAMES: Record<RaceId, string> = { human: 'Human', dwarf: 'Dwarf', nightelf: 'Nightwood Elf', deathless: 'Deathless', orc: 'Orc', troll: 'Troll', gnome: 'Gnome', tauren: 'Oxkin' };
+export type RaceId = 'human' | 'dwarf' | 'nightelf' | 'deathless' | 'orc' | 'troll' | 'gnome' | 'tauren' | 'draenei' | 'bloodelf';
+export const RACES: readonly RaceId[] = ['human', 'dwarf', 'nightelf', 'deathless', 'orc', 'troll', 'gnome', 'tauren', 'draenei', 'bloodelf'];
+export const RACE_NAMES: Record<RaceId, string> = { human: 'Human', dwarf: 'Dwarf', nightelf: 'Nightwood Elf', deathless: 'Deathless', orc: 'Orc', troll: 'Troll', gnome: 'Gnome', tauren: 'Oxkin', draenei: 'Draenei', bloodelf: 'Blood Elf' };
 export const RACE_BLURB: Record<RaceId, string> = {
   human: 'Steady and stubborn, from the city.',
   dwarf: 'Short, broad and bearded, from the mountain halls.',
@@ -15,6 +15,8 @@ export const RACE_BLURB: Record<RaceId, string> = {
   troll: 'Tall, blue-skinned and tusked, a crest of red hair, from the jungle isles.',
   gnome: 'Small and clever, big-eared and bright-haired, from the tinkers\' halls.',
   tauren: 'Huge, horned and hoofed, calm as the plains they roam.',
+  draenei: 'Blue-skinned, hoofed and tailed, exiles of a broken world.',
+  bloodelf: 'Fair, proud and green-eyed, hungry for magic since their Sunwell fell.',
 };
 /** The two sides, as vanilla WoW's: on the race screen the Alliance down the left, the Horde down the right, each in
  *  WoW's order (Steve, 2026-12-15). Named as our own, not WoW's (Steve, 2026-12-16): ids stay `alliance`/`horde` (src/engine/sides.ts). */
@@ -26,16 +28,16 @@ export const factionOf = (r: RaceId): Faction => sideOfRace(r);
 /** A stored race, or Human for characters made before races (or anything unknown). */
 export const raceOf = (p: { race?: string | null }): RaceId => (RACES as readonly string[]).includes(p.race ?? '') ? p.race as RaceId : 'human';
 /** Which races can be each class, as in vanilla WoW (Steve, 2026-12-15): Hunters only dwarves, elves, orcs and trolls,
- *  Mages only humans, the Deathless, trolls and gnomes; orcs are Warriors, Hunters, Rogues, Warlocks or Shamans; the Oxkin (id `tauren`) Warriors, Hunters, Shamans or Druids. Dwarves are Shamans too, as from Cataclysm on (Steve, 2026-12-23). Only new characters are held to it: those made before keep their race. */
+ *  Mages only humans, the Deathless, trolls and gnomes; orcs are Warriors, Hunters, Rogues, Warlocks or Shamans; the Oxkin (id `tauren`) Warriors, Hunters, Shamans or Druids. Dwarves are Shamans too, as from Cataclysm on (Steve, 2026-12-23). The Draenei and Blood Elves (Steve, 2026-12-24) as in The Burning Crusade. Only new characters are held to it: those made before keep their race. */
 export const RACES_FOR: Record<ClassId, readonly RaceId[]> = {
-  knight: ['human', 'dwarf', 'nightelf', 'deathless', 'orc', 'troll', 'gnome', 'tauren'],
-  archer: ['dwarf', 'nightelf', 'orc', 'troll', 'tauren'],
-  mage: ['human', 'deathless', 'troll', 'gnome'],
-  rogue: ['human', 'dwarf', 'nightelf', 'deathless', 'orc', 'troll', 'gnome'],
-  priest: ['human', 'dwarf', 'nightelf', 'deathless', 'troll'],
-  warlock: ['human', 'deathless', 'orc', 'gnome'],
-  paladin: ['human', 'dwarf'],
-  shaman: ['dwarf', 'orc', 'troll', 'tauren'],
+  knight: ['human', 'dwarf', 'nightelf', 'deathless', 'orc', 'troll', 'gnome', 'tauren', 'draenei'],
+  archer: ['dwarf', 'nightelf', 'orc', 'troll', 'tauren', 'draenei', 'bloodelf'],
+  mage: ['human', 'deathless', 'troll', 'gnome', 'draenei', 'bloodelf'],
+  rogue: ['human', 'dwarf', 'nightelf', 'deathless', 'orc', 'troll', 'gnome', 'bloodelf'],
+  priest: ['human', 'dwarf', 'nightelf', 'deathless', 'troll', 'draenei', 'bloodelf'],
+  warlock: ['human', 'deathless', 'orc', 'gnome', 'bloodelf'],
+  paladin: ['human', 'dwarf', 'draenei', 'bloodelf'],
+  shaman: ['dwarf', 'orc', 'troll', 'tauren', 'draenei'],
   druid: ['nightelf', 'tauren'],
   dreadknight: ['human', 'dwarf', 'nightelf', 'deathless', 'orc', 'troll', 'gnome', 'tauren'],
 };

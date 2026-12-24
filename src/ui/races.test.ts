@@ -27,9 +27,9 @@ describe('races', () => {
     expect(RACES_FOR.druid).toContain('tauren');
     expect(RACES_FOR.rogue).not.toContain('tauren');
   });
-  it('offers only Alliance races while the Horde is out (a Shaman a dwarf)', () => {
+  it('offers only Alliance races while the Horde is out (a Shaman a dwarf or a draenei)', () => {
     for (const c of OPEN_CLASSES) for (const r of racesFor(c)) expect(ALLIANCE).toContain(r);
-    expect(racesFor('shaman')).toEqual(['dwarf']);
+    expect(racesFor('shaman')).toEqual(['dwarf', 'draenei']);
     expect(racesFor('druid')).toEqual(['nightelf']);
   });
 });
