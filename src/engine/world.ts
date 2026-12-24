@@ -231,13 +231,14 @@ export function campTypes(kind: WildKind): EnemyType[] {
 
 /** Whether a point is open ground in an area (on an open cell). */
 export const caveOpenAt = (z: Zone, p: Vec) => !!dungeonAt(z, p)?.open.has(`${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`);
-/** Whether a body could stand here: open ground in the forest, or an open cell in an area. */
+/** Whether (dx, dz) is shorter than `r`: most are far off, and are told so without a square root. */
+const within = (dx: number, dz: number, r: number) => Math.abs(dx) < r && Math.abs(dz) < r && Math.hypot(dx, dz) < r;
 /** Within `clear` m of a zone's roads as they're drawn (ROAD, `Cave.road`): kept clear of mobs. */
 export function nearRoad(road: Set<string> | undefined, p: Vec, clear = ROAD.clear): boolean {
   if (!road?.size) return false;
   const reach = ROAD.r * CELL + clear, cx = Math.floor(p.x / CELL), cz = Math.floor(p.z / CELL), n = Math.ceil(reach / CELL);
   for (let i = cx - n; i <= cx + n; i++) for (let j = cz - n; j <= cz + n; j++)
-    if (road.has(`${i},${j}`) && Math.hypot((i + 0.5) * CELL - p.x, (j + 0.5) * CELL - p.z) < reach) return true;
+    if (within((i + 0.5) * CELL - p.x, (j + 0.5) * CELL - p.z, reach) && road.has(`${i},${j}`)) return true;
   return false;
 }
 /** Whether a zone opens below another (the city below them all): its pass is the way new arrivals come in. */
@@ -396,7 +397,7 @@ export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: C
       // (The furthest apart it can be, within reach of its spot: a few tries each at a closer and closer spacing.)
       for (let gap = SPREAD.gap, done = false; gap > SPREAD.gap * 0.62 && !done; gap *= 0.8) for (let t = 0; t < 14 && !done; t++) {
         const a = r() * Math.PI * 2, d = Math.sqrt(r()) * SPREAD.reach, p = { x: home.x + Math.cos(a) * d, z: home.z + Math.sin(a) * d };
-        if (!ok(p, home) || placed.some(o => Math.hypot(o.x - p.x, o.z - p.z) < gap) || out.some(o => o.area !== undefined && o.area !== area && Math.hypot(o.x - p.x, o.z - p.z) < SPREAD.gap)) continue;
+        if (placed.some(o => within(o.x - p.x, o.z - p.z, gap)) || out.some(o => within(o.x - p.x, o.z - p.z, SPREAD.gap) && o.area !== undefined && o.area !== area) || !ok(p, home)) continue;
         placed.push({ id: 0, x: p.x, z: p.z, enemies: [pick(r(), home.enemies)], tier: home.tier, ...(home.cave ? { cave: true } : {}), ...(home.lone ? { lone: true } : {}), area });
         done = true;
       }
@@ -416,10 +417,12 @@ export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: C
   for (const q of QUESTS) {
     if (q.off || !killQuest(q)) continue;
     const want = Math.ceil(q.need / q.chance * SPREAD.quest), mine = (c: CampDef) => q.from.includes(c.enemies[0]);
+    const has = new Map<number, number>();
+    for (const c of out) if (c.area !== undefined && mine(c)) has.set(c.area, (has.get(c.area) ?? 0) + 1);
     let best = -1, most = 0;
     for (const [area, homes] of homesOf) {
       if (homes[0].lone) continue;
-      const n = out.filter(c => c.area === area && mine(c)).length;
+      const n = has.get(area) ?? 0;
       if (n > most) { most = n; best = area; }
     }
     if (best < 0 || most >= want) continue;
@@ -430,7 +433,7 @@ export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: C
       let done = false;
       for (let gap = SPREAD.gap; gap > SPREAD.gap * 0.5 && !done; gap *= 0.8) for (let t = 0; t < 14 && !done; t++) {
         const a = r() * Math.PI * 2, d = Math.sqrt(r()) * reach, p = { x: home.x + Math.cos(a) * d, z: home.z + Math.sin(a) * d };
-        if (!ok(p, home) || placed.some(o => Math.hypot(o.x - p.x, o.z - p.z) < gap) || out.some(o => o.area !== undefined && o.area !== best && Math.hypot(o.x - p.x, o.z - p.z) < SPREAD.gap)) continue;
+        if (placed.some(o => within(o.x - p.x, o.z - p.z, gap)) || out.some(o => within(o.x - p.x, o.z - p.z, SPREAD.gap) && o.area !== undefined && o.area !== best) || !ok(p, home)) continue;
         const c: CampDef = { id: 0, x: p.x, z: p.z, enemies: [kinds[n % kinds.length]], tier: home.tier, ...(home.cave ? { cave: true } : {}), area: best };
         placed.push(c); out.push(c); n++; done = true;
       }
@@ -447,7 +450,7 @@ export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: C
     if (homes[0].lone || mine.length > SPREAD.few) continue;
     for (let n = mine.length, tries = 0; n < SPREAD.count && tries < 600; tries++) {
       const home = homes[n % homes.length], a = r2() * Math.PI * 2, d = Math.sqrt(r2()) * SPREAD.reach * (1 + tries / 300), p = { x: home.x + Math.cos(a) * d, z: home.z + Math.sin(a) * d };
-      if (!ok(p, home) || out.some(o => Math.hypot(o.x - p.x, o.z - p.z) < SPREAD.gap * 0.55)) continue;
+      if (out.some(o => within(o.x - p.x, o.z - p.z, SPREAD.gap * 0.55)) || !ok(p, home)) continue;
       out.push({ id: 0, x: p.x, z: p.z, enemies: [home.enemies[n % home.enemies.length]], tier: home.tier, ...(home.cave ? { cave: true } : {}), area }); n++;
     }
   }
@@ -509,8 +512,9 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   // (Murlocs only by the water: Steve, 2026-12-17.)
   const shore = shoreOf(cave);
   // (A water-side area with no shore in reach of any of its spots: they move to the nearest shore, a few cells apart.)
+  const cells = [...shore].map(k => { const [cx, cz] = k.split(',').map(Number); return { k, x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL }; });
   for (const area of new Set(camps.map(c => c.area))) {
-    const mine = camps.filter(c => c.area === area), cells = [...shore].map(k => { const [cx, cz] = k.split(',').map(Number); return { k, x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL }; });
+    const mine = camps.filter(c => c.area === area);
     if (!mine[0].enemies.some(e => BY_WATER.includes(e)) || mine.some(c => cells.filter(q => cave.open.has(q.k) && Math.hypot(q.x - c.x, q.z - c.z) < SPREAD.reach).length > 12)) continue;
     const free = cells.filter(q => cave.open.has(q.k) && !cave.water.has(q.k) && !cave.lava.has(q.k) && !cave.road?.has(q.k) && !siteClear.has(q.k) && !nearYard(yard, q) && !nearPass(q));
     for (const c of mine) { const to = free.filter(q => mine.every(o => o === c || Math.hypot(o.x - q.x, o.z - q.z) > 3 * CELL)).reduce<Vec | null>((b, q) => (!b || Math.hypot(q.x - c.x, q.z - c.z) < Math.hypot(b.x - c.x, b.z - c.z) ? q : b), null); if (to) { c.x = to.x; c.z = to.z; } }

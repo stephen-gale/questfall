@@ -55,7 +55,7 @@ export class MiniMap {
   private bounds: { x0: number; z0: number; x1: number; z1: number } = { x0: -WORLD.hw, z0: -WORLD.hh, x1: WORLD.hw, z1: WORLD.hh };
   private span = SPAN;
   private g: CanvasRenderingContext2D;
-  constructor(private el: HTMLCanvasElement) { this.g = el.getContext('2d')!; }
+  constructor(private el: HTMLCanvasElement) { this.g = el.getContext('2d')!; new ResizeObserver(() => { this.wide = el.clientWidth; }).observe(el); }
 
   /** Draw the world (once per world). */
   setWorld(seed: number, z: Zone) {
@@ -97,10 +97,13 @@ export class MiniMap {
     }
   }
 
+  /** How wide the window is on the page (px), kept as it changes: asked at each painting, it laid the page out again. */
+  private wide = 0;
+
   /** The window round him, him in the middle. `up`: the way (as the engine's angles: 0 = south, π = north) that's up
    *  the window: north for a fixed map, or the camera's way so it turns as he does. The arrow is his facing. */
   draw(p: Vec, facing: number, up = Math.PI, goals: Goal[] = [], marks: Mark[] = []) {
-    const el = this.el, g = this.g, dpr = Math.min(devicePixelRatio, 2), size = el.clientWidth;
+    const el = this.el, g = this.g, dpr = Math.min(devicePixelRatio, 2), size = this.wide;
     if (!size) return;
     if (el.width !== Math.round(size * dpr)) { el.width = el.height = Math.round(size * dpr); }
     const S = el.width, r = S / 2, k = S / (this.span * 2 * PX);

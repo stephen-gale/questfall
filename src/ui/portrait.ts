@@ -152,7 +152,7 @@ export class Faces {
   private renderer: THREE.WebGLRenderer | null = null;
   private camera = new THREE.PerspectiveCamera(24, 1, 0.05, 20);
   private scene = new THREE.Scene();
-  private sitters: { out: CanvasRenderingContext2D; fig: ReturnType<typeof makeFigure>; left: number }[] = [];
+  private sitters: { out: CanvasRenderingContext2D; fig: ReturnType<typeof makeFigure>; left: number; framed?: THREE.Matrix4 }[] = []; // (framed: where the camera stands for him, worked out once)
   private timer = 0;
 
   constructor(size: number) {
@@ -173,8 +173,8 @@ export class Faces {
     const fig = makeFigure(key); dress(fig, worn, style, cls);
     fig.root.rotation.y = 0.35;
     loop(fig, fig.actions.Idle ? 'Idle' : 'Idle_Combat', 0); fig.mixer.update(0.01); fig.root.updateMatrixWorld(true);
-    const sitter = { out, fig, left: PORTRAIT.redraws };
-    fig.redressed = () => { sitter.left = Math.max(sitter.left, 2); };
+    const sitter: (typeof this.sitters)[number] = { out, fig, left: PORTRAIT.redraws };
+    fig.redressed = () => { sitter.framed = undefined; sitter.left = Math.max(sitter.left, 2); };
     this.sitters.push(sitter);
   }
 
@@ -182,7 +182,9 @@ export class Faces {
     for (const s of this.sitters) {
       if (s.left <= 0) continue;
       s.left = ready(s.fig) ? Math.min(s.left - 1, 1) : s.left - 1;
-      this.scene.add(s.fig.root); frameHead(s.fig, this.camera);
+      this.scene.add(s.fig.root);
+      if (s.framed) s.framed.decompose(this.camera.position, this.camera.quaternion, this.camera.scale);
+      else { frameHead(s.fig, this.camera); this.camera.updateMatrix(); s.framed = this.camera.matrix.clone(); }
       this.renderer!.render(this.scene, this.camera);
       this.scene.remove(s.fig.root);
       const { width: w, height: h } = s.out.canvas;
