@@ -33,4 +33,4 @@ mkdir -p "$W/mobs"; for d in "$M"/mobs/{knight,rogue,mage}* "$W"/{plate,leather,
 heroes=(); for r in $RACES; do for c in knight rogue mage; do heroes+=("$c$(suffix "$r")"); done; done
 MOBS="$W/mobs" UAL="$M/universal_animation" node scripts/build-models.mjs x x x x x "$FOREST" "${heroes[@]}"
 for r in $RACES; do node scripts/build-tiers.mjs "$W/tiers/$r"; done
-git clean -fdq public/models/tiers
+git clean -fdq public/models/tiers # (untracked files only: git add a new set's own first)
