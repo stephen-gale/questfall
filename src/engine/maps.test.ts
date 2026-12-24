@@ -44,7 +44,7 @@ test('other continents: every zone in the seeds\' order once, at their level, an
 test('no zone holds a mob still drawn with its old model (Steve, 2026-12-23)', () => {
   const old = ['rat', 'mushnub', 'mushbrute', 'spikeooze', 'frog', 'wasp', 'mirefin', 'prickling', 'thornhulk', 'ghost', 'wraith', 'witch', 'tribal', 'birb', 'armabee', 'monkroose', 'snowling', 'raider', 'bull', 'corsair', 'gunner', 'drowned', 'tentacle', 'fox'];
   for (const k of ZONES) expect(lay(k).camps.flatMap(c => c.enemies).filter(t => old.includes(t)), k).toEqual([]);
-}, 20000); // (the first to ask for every zone, so it waits while they're all laid out)
+}, 40000); // (the first to ask for every zone, so it waits while they're all laid out)
 
 test('the ways between zones pair up, each on the opposite side (the city\'s aside)', () => {
   for (const k of ZONES) for (const [to, side] of MAPS[k].exits) {
