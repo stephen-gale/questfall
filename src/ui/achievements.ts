@@ -16,14 +16,14 @@ import { BIOME_LABEL } from '../engine/names';
 import { ZONE_RARES, rareType } from '../engine/rares';
 import { MAX_LEVEL } from '../engine/talents';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from '../engine/companions';
-import { KIND_ORDER, MOUNT_IDS, mountDef, type MountId } from '../engine/mounts';
-import { ARMOUR_SLOTS, CLASSES, CLASS_NAMES, SETS, SLOT_NAMES, TIER_NAMES, setTier, type GearSlot, type Item, type SetTier } from '../engine/loot';
+import { KIND_ORDER, MOUNT_IDS, isClassMount, mountDef, type MountId } from '../engine/mounts';
+import { ARMOUR_SLOTS, CLASSES, CLASS_NAMES, SETS, SLOT_NAMES, TIER_NAMES, setTier, type ClassId, type GearSlot, type Item, type SetTier } from '../engine/loot';
 import type { Stats } from './stats';
 
 /** What an achievement's progress is read from: the character's stats and the account's, its level and what it has. */
 export interface Progress {
   stats: Stats; account?: Stats; level: number; worn: Partial<Record<GearSlot, Item | null>>;
-  bags?: number; rides?: boolean; swiftRides?: boolean; looks?: string[]; pets?: CompanionId[]; mounts?: MountId[];
+  bags?: number; rides?: boolean; swiftRides?: boolean; looks?: string[]; pets?: CompanionId[]; mounts?: MountId[]; cls?: ClassId;
 }
 export type CategoryId = 'character' | 'exploration' | 'quests' | 'bosses' | 'rares' | 'rifts' | 'slayer' | 'combat' | 'loot' | 'collections';
 /** One of the things an achievement asks for all of. */
@@ -165,8 +165,8 @@ function build(): Achievement[] {
 
   // Character: levels, riding, and every class (those shared, so another character is never a step back).
   for (const l of [10, 20, 30, 40, 50, MAX_LEVEL]) add('character', `level${l}`, l === MAX_LEVEL ? 'Champion' : `Level ${l}`, `Reach level ${l}`, l, p => Math.max(p.level, p.stats.bestLevel), l === MAX_LEVEL ? 25 : 10);
-  add('character', 'rides', 'In the Saddle', 'Learn Apprentice Riding', 1, p => p.rides ? 1 : 0);
-  add('character', 'swiftrides', 'Full Gallop', 'Learn Journeyman Riding', 1, p => p.swiftRides ? 1 : 0);
+  add('character', 'rides', 'In the Saddle', 'Learn to ride', 1, p => p.rides ? 1 : 0);
+  add('character', 'swiftrides', 'Full Gallop', 'Learn to ride a swift mount', 1, p => p.swiftRides ? 1 : 0);
   const classLevel = (p: Progress, c: string) => p.account?.classes?.[c] ?? 0;
   every('character', 'classes10', 'Jack of All Trades', 'Reach level 10 as every class', CLASSES, c => CLASS_NAMES[c], (p, c) => classLevel(p, c) >= 10, 25, true);
   for (const c of CLASSES) add('character', `class-${c}`, `Master ${CLASS_NAMES[c]}`, `Reach level ${MAX_LEVEL} as a ${CLASS_NAMES[c]}`, MAX_LEVEL, p => classLevel(p, c), 25, true);
@@ -273,7 +273,7 @@ function build(): Achievement[] {
   counts('collections', 'mounts', [[1, 'Four Legs Good'], [10, 'Stable Hand'], [25, 'Stable Master', 25]], n => n === 1 ? 'Own a mount' : `Own ${n} mounts`, p => p.mounts?.length ?? 0);
   every('collections', 'mount-kinds', 'Horses for Courses', 'Own one of every kind of mount the market sells', KIND_ORDER.filter(k => sold.some(id => mountDef(id).kind === k)), k => KIND_NAMES[k] ?? k, (p, k) => sold.some(id => mountDef(id).kind === k && has(p, id)), 25);
   every('collections', 'mounts-sold', 'Bought the Lot', 'Own every mount the market sells', sold, id => mountDef(id).name, has, 50);
-  counts('collections', 'found', [[1, 'Never for Sale', 25], [5, 'Spoils of the Hunt', 50]], n => n === 1 ? 'Find a rare mount' : `Find ${n} rare mounts`, p => p.mounts?.filter(id => found.includes(id)).length ?? 0, true);
+  counts('collections', 'found', [[1, 'Never for Sale', 25], [5, 'Spoils of the Hunt', 50]], n => n === 1 ? 'Find a rare mount' : `Find ${n} rare mounts`, p => p.mounts?.filter(id => found.includes(id) && !isClassMount(p.cls, id)).length ?? 0, true);
   every('collections', 'tanks', 'Bug Collector', 'Find all five Qiraji Battle Tanks', found.filter(id => mountDef(id).kind === 'tank'), id => mountDef(id).name, has, 50, true);
   every('collections', 'found-all', 'The Whole Herd', 'Find every rare mount', found, id => mountDef(id).name, has, 100, true);
   return a;
