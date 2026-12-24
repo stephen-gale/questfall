@@ -1295,4 +1295,7 @@ plus the newer chunky retail model (not used). When the plains split, the hyenas
   `outkit.py`'s `Man` in WoW's proportions, no longer KayKit's figures; the sections above on the rebuilt ones are history.
 - `oldfolk.py`: bandits, Crimson Oath, buccaneer, Duskhammer, Ebonpact, necromancer, Deathless. `oldtrolls.py`: the twelve trolls, each
   tribe its own bodies (the `troll-*` tint atlases are gone). `oldkin.py`: ghoul, zombie, orcs, dwarves, gnomes.
+- `oldwilds.py`: satyrs, succubus, naga siren, banshee, Sentinel, druid, harpies (their arm and leg turns in each clip are keyed afresh by `rekey`).
+  `oldhoof.py`: centaurs and dryad, the man of `outkit.py` on a horse or fawn (`HORSE`, `FAWN`) whose legs `centaurkit.py` moves. The Starfallen
+  Apparition stays as it was: it is WoW's hooded wraith (Highborne Lichling), and Steve steered its look.
 - A rebuilt body needs its rares painted again: its `PARTS` row in `scripts/rares/coats.py`, and any coat in `scripts/guardian_tints.py`.

@@ -204,7 +204,7 @@ const MODELS = {
   worg: { src: mob('worg'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   worgen: { src: mob('worgen'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   worgencaster: { src: `${process.env.MOBS ?? 'mobs'}/worgen/worgencaster.glb`, clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
-  // The haunted woods' Mournveil banshees (KayKit's Rogue floating on a gown, scripts/blender/banshee.py wailer).
+  // The haunted woods' Mournveil banshees (scripts/blender/oldwilds.py).
   // The crypt fiend: a new body on Quaternius's spider rig, the arms its front legs moved up (scripts/blender/cryptfiend.py).
   cryptfiend: { src: mob('cryptfiend'), clips: ['Cryptfiend_Idle', 'Cryptfiend_Walk', 'Cryptfiend_Attack', 'Cryptfiend_Hit', 'Cryptfiend_Death'] },
   // The gargoyle: a smooth new body on KayKit's Barbarian rig with bat's wings on new bones (scripts/blender/gargoyle.py).
@@ -723,7 +723,7 @@ const MODELS = {
   bogtyrant: { src: raw('big__Frog.gltf'), clips: ['Idle', 'Walk', 'Punch', 'HitReact', 'Death'] },
   sandreaver: { src: raw('big__Ninja.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
   rimefiend: { src: raw('big__BlueDemon.gltf'), clips: ['Idle', 'Walk', 'Weapon', 'HitReact', 'Death'] },
-  // The dragon peaks' harpies: KayKit's Rogue rebuilt in Blender with wings, crest, tail and talons (scripts/blender/harpy.py).
+  // The dragon peaks' harpies: scripts/blender/oldwilds.py.
   // The pirate cove's (the Pirate Kit's characters, each with the weapon it comes with): corsairs (Anne, a double axe),
   // finbacks (Sharky), reef brutes (Mako), drowned sailors and headless gunners (its two skeletons), the sea tentacle,
   // and Captain Redbrine (Captain Barbarossa, his parrot on his shoulder), grown big as the boss.
@@ -745,18 +745,18 @@ const MODELS = {
   orc: { src: mob('orc'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   orccaster: { src: mob('orccaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // Moonwood's night elves: KayKit's Rogue (the Nightwood Sentinel) and hooded Rogue (the Nightwood Druid) rebuilt in Blender with
-  // long ears, violet skin and their kit (scripts/blender/nightelf.py, nightelf_druid.py).
+  // long ears, violet skin and their kit (scripts/blender/oldwilds.py).
   nightelf: { src: mob('nightelf'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Death_A'] },
   nightelfdruid: { src: mob('nightelfdruid'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // Moonwood's furbolgs: hunched bear-folk on KayKit's Barbarian, a club for the Ravager, a totem staff with a green
   // crystal for the Totemcaller (scripts/blender/furbolg.py builds both).
-  // Moonwood's Grovewild dryads: KayKit's Rogue from the waist up on a fawn's body (scripts/blender/dryad.py); the
-  // Thornguard's moss palette (dryad-moss) swapped in for hers (TINTS in src/ui/models.ts).
-  dryad: { src: mob('dryad'), clips: ['Idle', 'Running_A', 'Throw', '1H_Melee_Attack_Stab', 'Hit_A', 'Death_A'], tints: ['dryad-moss'] },
+  // Moonwood's Grovewild dryads: KayKit's Rogue from the waist up on a fawn's body (scripts/blender/oldhoof.py); the
+  // Thornguard is hers in moss green (g-dryadthorn, scripts/guardian_tints.py).
+  dryad: { src: mob('dryad'), clips: ['Idle', 'Running_A', 'Throw', '1H_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
   // Moonwood's Shadehorn satyrs: goat legs, ibex horns and claws on KayKit's Barbarian (scripts/blender/satyr.py builds
   // all three roles).
   // The succubus (the Shadowlash Temptress): KayKit's Rogue with bat wings, horns, hooves, a tail and a whip, the wings',
-  // tail's and lash's motion keyed into her clips (scripts/blender/succubus.py).
+  // tail's and lash's motion keyed into her clips (scripts/blender/oldwilds.py).
   // The felguard (the Felsworn Legionnaire): KayKit's Barbarian as a horned blue demon in blood-red plate, with back
   // spines and a great glaive (scripts/blender/felguard.py).
   // The dreadlord (the Duskmantle Dreadlord): KayKit's Barbarian as a nathrezim, bat wings on new bones keyed into
@@ -855,12 +855,12 @@ const MODELS = {
   murloc: { src: mob('murloc'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Stab', 'Hit_A', 'Death_A'] },
   tideseer: { src: mob('murloc_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   // The wild plains' centaurs: KayKit's Barbarian from the waist up on a horse's body of its own, its legs on new bones
-  // keyed into these clips (scripts/blender/centaur.py).
+  // keyed into these clips (scripts/blender/oldhoof.py).
   centaur: { src: mob('centaur'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
-  // Their caster, the windseer: the Rogue from the waist up on the same horse, a staff with a storm orb (centaur_caster.py).
-  centaurcaster: { src: mob('centaur_caster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
-  // Their brute, the ironhoof: red cap, cuirass, peytral and shin plates and a great warhammer (centaur_mauler.py).
-  centaurbrute: { src: mob('centaur_mauler'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  // Their caster, the windseer: the Rogue from the waist up on the same horse, a staff with a storm orb (oldhoof.py).
+  centaurcaster: { src: mob('centaurcaster'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  // Their brute, the ironhoof: red cap, cuirass, peytral and shin plates and a great warhammer (oldhoof.py).
+  centaurbrute: { src: mob('centaurbrute'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The cave's kobolds: KayKit's Rogue rebuilt in Blender with a rat's head, a candle on it, a tail and a pickaxe,
   // hunched (scripts/blender/kobold.py).
   kobold: { src: mob('kobold'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },

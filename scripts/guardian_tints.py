@@ -93,10 +93,10 @@ COATS = {
     'felorccaster_dragonmaw': ('felorccaster', [(dict(hue=(240, 300), sat=(.25, 1)), ['141c0c', '3c4c24', '949c58'], 1.2)]),
     'broken_ashtongue': ('broken', [(dict(hue=(0, 45), sat=(.25, 1)), ['3c0c10', 'a02c30', 'e8a860'], 1.1), (dict(hue=(225, 285), sat=(.15, 1)), ['2c3448', '7c8cb0', 'c8d4e8'], 1)]),
     'brokenseer_ashtongue': ('brokenseer', [(dict(hue=(15, 50), sat=(.2, 1)), ['280c38', '743494', 'c488d8'], 1.1), (dict(hue=(225, 285), sat=(.15, 1)), ['2c3448', '7c8cb0', 'c8d4e8'], 1)]),
-    'banshee_soul': ('banshee', [(dict(hue=(190, 270)), ['0c3050', '3898d8', 'b0f0ff'], 1)]),
-    'succubus_pain': ('succubus', [(dict(hue=(255, 320), sat=(.2, 1), val=(.45, 1)), ['50343c', 'c4a09c', 'f8e4dc'], 1), (dict(hue=(160, 190), sat=(.3, 1)), ['3c0810', 'a02030', 'ec6c5c'], 1)]),
-    'satyrrogue_boneslicer': ('satyrrogue', [(dict(hue=(195, 235), sat=(.25, 1)), ['200838', '5c2ca0', 'a070e0'], 1)]),
-    'satyrrogue_defiler': ('satyrrogue', [(dict(hue=(195, 235), sat=(.25, 1)), ['300408', '9c1c1c', 'e86848'], 1)]),
+    'banshee_soul': ('banshee', [(dict(hue=(225, 325)), ['0c3050', '3898d8', 'b0f0ff'], 1)]),
+    'succubus_pain': ('succubus', [(dict(hue=(300, 336), sat=(.2, .75), val=(.4, 1)), ['50343c', 'c4a09c', 'f8e4dc'], 1), (dict(hue=(350, 22), sat=(.3, 1)), ['3c0810', 'a02030', 'ec6c5c'], 1)]),
+    'satyrrogue_boneslicer': ('satyrrogue', [(dict(hue=(308, 346), sat=(.45, 1)), ['200838', '5c2ca0', 'a070e0'], 1)]),
+    'satyrrogue_defiler': ('satyrrogue', [(dict(hue=(308, 346), sat=(.45, 1)), ['300408', '9c1c1c', 'e86848'], 1)]),
     'bloodelfcaster_battlemage': ('bloodelfcaster', [(dict(hue=(340, 25), sat=(.45, 1)), ['100c10', '30242c', '705864'], 1.1)]),
     'bloodelfcaster_archon': ('bloodelfcaster', [(dict(hue=(340, 25), sat=(.45, 1)), ['5c5440', 'c8bc98', 'fffce8'], 1.1)]),
     'shahraz': ('shivarra', [(dict(hue=(200, 231), sat=(.45, 1)), ['2c1c24', '7c6068', 'bc9ca0', 'e4ccc8'], 1.1), (dict(hue=(231, 262)), ['0c080c', '2a2024', '5a4a46'], 1.2), (dict(hue=(100, 150)), ['3a2c0c', 'a8883c', 'f4e4a0'], 1.1), (dict(hue=(36, 70), sat=(.3, 1)), ['4a2c08', 'b07c30', 'f0c46c'], 1.1), (dict(hue=(330, 35), sat=(.25, 1)), ['0c0608', '46121a', '8c2a24'], 1.15), (dict(hue=(75, 100), sat=(.3, 1), val=(.75, 1)), ['7a50c0', 'c8a8f0', 'f4ecff'], 1)]),
@@ -109,9 +109,9 @@ COATS = {
     'naga_shatterer': ('naga', [(dict(hue=(150, 215), sat=(.2, 1)), ['08143c', '1c4484', '5c94d4'], 1), (dict(hue=(20, 55), sat=(.4, 1)), ['082c6c', '1c78d0', '7cc8f8'], 1)]),
     'naga_serpentguard': ('naga', [(dict(hue=(150, 215), sat=(.2, 1)), ['0c2814', '2c6c34', '7cb464'], 1), (dict(hue=(20, 55), sat=(.4, 1)), ['5c1c08', 'c8601c', 'f8b458'], 1)]),
     'naga_honor': ('naga', [(dict(hue=(150, 215), sat=(.2, 1)), ['0c2c50', '2878ac', '84c8e4'], 1), (dict(hue=(20, 55), sat=(.4, 1)), ['5c5c04', 'c8c81c', 'f4f470'], 1)]),
-    'nagacaster_priestess': ('nagacaster', [(dict(hue=(265, 325), sat=(.35, 1)), ['0c4c2c', '1cac64', '7cf4b0'], 1), (dict(hue=(150, 215), sat=(.2, 1)), ['280c54', '5c2ca0', 'a474e0'], 1)]),
-    'nagacaster_screamer': ('nagacaster', [(dict(hue=(150, 215), sat=(.2, 1)), ['4c140c', 'b0402c', 'e8b050'], 1)]),
-    'nagacaster_witch': ('nagacaster', [(dict(hue=(265, 325), sat=(.35, 1)), ['04383c', '0c8c94', '64dce0'], 1), (dict(hue=(150, 215), sat=(.2, 1)), ['3c3408', '94842c', 'e0d068'], 1)]),
+    'nagacaster_priestess': ('nagacaster', [(dict(hue=(5, 54), sat=(.55, 1), val=(.4, 1)), ['0c4c2c', '1cac64', '7cf4b0'], 1), (dict(hue=(145, 207), sat=(.25, 1)), ['280c54', '5c2ca0', 'a474e0'], 1)]),
+    'nagacaster_screamer': ('nagacaster', [(dict(hue=(145, 207), sat=(.25, 1)), ['4c140c', 'b0402c', 'e8b050'], 1)]),
+    'nagacaster_witch': ('nagacaster', [(dict(hue=(5, 54), sat=(.55, 1), val=(.4, 1)), ['04383c', '0c8c94', '64dce0'], 1), (dict(hue=(145, 207), sat=(.25, 1)), ['3c3408', '94842c', 'e0d068'], 1)]),
     'tideseer_depth': ('tideseer', [(dict(hue=(140, 225), sat=(.3, 1)), ['3c5408', 'a4c41c', 'f0f05c'], 1), (dict(hue=(40, 60), sat=(.5, 1)), ['6c0c04', 'e02c14', 'ff7c50'], 1)]),
     'tideseer_shaman': ('tideseer', [(dict(hue=(140, 225), sat=(.3, 1)), ['7c2408', 'e87428', 'ffc070'], 1), (dict(hue=(40, 60), sat=(.5, 1)), ['280c54', '6c2cc0', 'b070f8'], 1)]),
     'tideseer_hydro': ('tideseer', [(dict(hue=(140, 225), sat=(.3, 1)), ['7c4c44', 'dca498', 'ffe0d8'], 1), (dict(hue=(40, 60), sat=(.5, 1)), ['5c0408', 'c41c1c', 'f46450'], 1)]),
@@ -287,11 +287,13 @@ COATS = {
     'murkdeep': ('murloc', [
         (dict(hue=(75, 190), sat=(.3, 1)), ['0a2a5a', '1c74c0', '3cb8ec', 'a4f0fc'], 1.15),
         (dict(hue=(345, 74), sat=(.75, 1), val=(.5, 1)), ['7a4a04', 'dc9a14', 'ffd838', 'fff4a0'], 1)]),
+    # Maraudon's dryads and Moonwood's Thornguard: a moss-green hide, golden hair.
+    'dryadthorn': ('dryad', [(dict(hue=(4, 30), sat=(.25, .66)), ['20280e', '56662c', '94a45c'], 1), (dict(hue=(4, 14), sat=(.7, 1)), ['4c3408', 'b0842c', 'ecc868'], 1)]),
     # Edana Hatetalon: fair skin, red hair, red and gold feathers.
     'edana': ('harpy', [
-        (dict(hue=(200, 245), sat=(.12, .5), val=(.45, 1)), ['7a4a38', 'c88e70', 'ecc0a0', 'fce0c8'], 1),
-        (dict(hue=(165, 225), sat=(.4, 1)), ['5a1206', 'b83412', 'e8782a', 'f8c860'], 1.05),
-        (dict(hue=(226, 262), sat=(.4, 1)), ['2a0606', '7a1810', 'c03a1c'], 1.2)]),
+        (dict(hue=(200, 234), sat=(.04, .39), val=(.25, 1)), ['7a4a38', 'c88e70', 'ecc0a0', 'fce0c8'], 1),
+        (dict(hue=(238, 264), sat=(.25, 1)), ['5a1206', 'b83412', 'e8782a', 'f8c860'], 1.05),
+        (dict(hue=(210, 237), sat=(.4, 1), val=(0, .62)), ['2a0606', '7a1810', 'c03a1c'], 1.2)]),
     # Foe Reaper 4000: slate-blue overalls over the straw.
     'foereaper': ('harvestgolem', [
         (dict(hue=(48, 120), sat=(.08, .62)), ['10161c', '30424f', '527088', '86a2b4'], 1.05),
@@ -380,8 +382,8 @@ COATS = {
         (dict(hue=(10, 60), sat=(.3, 1)), ['24040c', '78182c', 'c04858', 'f0d8dc'], 1)]),
     # Alzzin: green skin, rust-red fur and mane.
     'alzzin': ('satyr', [
-        (dict(hue=(345, 9), sat=(.45, 1)), ['0e2014', '2e5638', '5e8a5c', '9cb88c'], 1.15),
-        (dict(hue=(10, 50), sat=(.35, 1)), ['240c04', '7a3410', 'c4661e', 'f0a458'], 1.25)]),
+        (dict(hue=(338, 9), sat=(.45, 1)), ['0e2014', '2e5638', '5e8a5c', '9cb88c'], 1.15),
+        (dict(hue=(14, 31), sat=(.5, 1)), ['240c04', '7a3410', 'c4661e', 'f0a458'], 1.25)]),
     # Outland's guardians on its mobs' bodies: Boglash glowing white and indigo, Terokk black-plumed with a violet crest.
     'boglash': ('marshstrider', [
         (dict(hue=(165, 215), sat=(.15, 1)), ['0c1440', '2c54a8', '70c8f0', 'f0ffff'], 1.15)]),
