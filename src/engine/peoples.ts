@@ -1,0 +1,69 @@
+// Who lives in each settlement (Steve, 2026-12-24: "Have NPCs in settlements to match population of that zone. E.g. in
+// astranaar it should be all night elves"): its WoW town's own peoples, counted from WoW's spawns round its inn or flight
+// master. The counts, and the pictures the figures were made from: docs/settlement-folk.md. The city keeps its mix (FOLK,
+// town.ts), as do the dungeons' camps, which are nobody's town.
+export type People = 'human' | 'dwarf' | 'gnome' | 'nightelf' | 'highelf' | 'draenei' | 'goblin' | 'orc' | 'troll' | 'tauren' | 'deathless';
+
+/** Each people's townsfolk (`folk_<outfit>_<people>`, scripts/blender/townsfolk.py). */
+const OUTFITS: Record<People, string[]> = {
+  human: ['cook', 'elder', 'lady', 'worker', 'goodwife', 'man', 'woman', 'lass'],
+  dwarf: ['worker', 'goodwife', 'man', 'woman', 'cook'],
+  gnome: ['man', 'lass', 'cook', 'woman'],
+  nightelf: ['elder', 'woman', 'man', 'lady', 'lass'],
+  highelf: ['man', 'lady', 'elder', 'woman'],
+  draenei: ['man', 'lady', 'elder', 'woman', 'goodwife'],
+  goblin: ['man', 'woman', 'worker', 'lass', 'cook', 'goodwife'],
+  orc: ['man', 'woman', 'worker', 'goodwife'],
+  troll: ['man', 'woman', 'worker'],
+  tauren: ['man', 'woman', 'elder', 'goodwife'],
+  deathless: ['man', 'lady', 'elder', 'goodwife'],
+};
+/** Who stands watch at the gate where a people has the most: the Nightwood Elves' sentinels are women in leather, and
+ *  Telaar's watchers are Broken, as in WoW. */
+const WATCH: Record<People, string> = {
+  human: 'folk_guard_human', dwarf: 'folk_guard_dwarf', gnome: 'folk_knight_gnome', nightelf: 'folk_rogue_nightelf', highelf: 'folk_guard_highelf', draenei: 'folk_guard_broken',
+  goblin: 'folk_guard_goblin', orc: 'folk_guard_orc', troll: 'folk_guard_orc', tauren: 'folk_guard_tauren', deathless: 'folk_guard_deathless',
+};
+
+/** Each settlement's peoples and how many of every so many they are, the most first (docs/settlement-folk.md). */
+export const PEOPLES: Record<string, [People, number][]> = {
+  plains: [['human', 1]], haunted: [['human', 1]], westfall: [['human', 1]], hillsbrad: [['human', 1]], deadwind: [['human', 1]],
+  redridge: [['human', 9], ['dwarf', 1]], arathi: [['human', 6], ['dwarf', 1]], dustwallow: [['human', 9], ['dwarf', 1]],
+  dunmorogh: [['dwarf', 7], ['gnome', 1]], lochmodan: [['dwarf', 1]], hinterlands: [['dwarf', 1]], searinggorge: [['dwarf', 1]],
+  wetlands: [['dwarf', 6], ['human', 3]], alterac: [['human', 10], ['gnome', 2], ['dwarf', 1]], plague: [['human', 10], ['gnome', 2], ['dwarf', 1]],
+  epl: [['human', 8], ['dwarf', 2]], peaks: [['human', 4], ['dwarf', 2], ['gnome', 1], ['nightelf', 1]], blastedlands: [['human', 7], ['gnome', 1]],
+  silverpine: [['deathless', 1]], tirisfal: [['deathless', 1]],
+  badlands: [['orc', 16], ['troll', 3], ['tauren', 2], ['deathless', 2]], swamp: [['orc', 1]], durotar: [['orc', 12], ['troll', 1]],
+  barrens: [['orc', 20], ['tauren', 4], ['troll', 4]], canyons: [['orc', 9], ['tauren', 2]],
+  mulgore: [['tauren', 1]], thousandneedles: [['tauren', 1]], forest: [['tauren', 8], ['orc', 1]],
+  teldrassil: [['nightelf', 1]], moonwood: [['nightelf', 1]], darkshore: [['nightelf', 9], ['dwarf', 1]],
+  cove: [['nightelf', 4], ['tauren', 1]], felwood: [['nightelf', 5], ['tauren', 2]], moonglade: [['nightelf', 11], ['tauren', 7]], silithus: [['nightelf', 26], ['tauren', 4], ['dwarf', 2]],
+  desolace: [['human', 9], ['nightelf', 2], ['dwarf', 1]], crater: [['human', 3], ['goblin', 3], ['dwarf', 2], ['gnome', 1]],
+  jungle: [['goblin', 7], ['human', 1]], desert: [['goblin', 1]], snow: [['goblin', 1]],
+  // Northrend's.
+  borean: [['human', 12], ['dwarf', 2], ['gnome', 1]], howlingfjord: [['human', 10], ['nightelf', 1], ['dwarf', 1], ['gnome', 1]], dragonblight: [['human', 18], ['nightelf', 8], ['dwarf', 3], ['gnome', 3]],
+  grizzly: [['human', 1]], zuldrak: [['human', 12], ['dwarf', 1], ['tauren', 1]], sholazar: [['dwarf', 16], ['human', 5], ['gnome', 2]], stormpeaks: [['goblin', 1]],
+  icecrown: [['human', 5], ['highelf', 2], ['dwarf', 1]], crystalsong: [['human', 13], ['highelf', 9], ['gnome', 2], ['dwarf', 1]], wintergrasp: [['human', 3], ['dwarf', 2], ['gnome', 1], ['nightelf', 1], ['draenei', 1]],
+  // Outland's.
+  hellfire: [['human', 9], ['dwarf', 1]], zangarmarsh: [['tauren', 14], ['nightelf', 8], ['draenei', 1]], terokkar: [['human', 3], ['highelf', 1]], nagrand: [['draenei', 1]],
+  bladesedge: [['nightelf', 6], ['dwarf', 1]], netherstorm: [['goblin', 1]], shadowmoon: [['dwarf', 1]],
+};
+
+/** A settlement's people, handed out one by one: each people by its share (the most first), each in an outfit no one else
+ *  has on while there's another. `at` (0 to 1) picks where in the outfits to start looking. */
+export function settlers(peoples: [People, number][]) {
+  const all = peoples.reduce((n, [, k]) => n + k, 0), owed = peoples.map(() => 0), worn = new Map<string, number>();
+  const wear = (kind: string) => { worn.set(kind, (worn.get(kind) ?? 0) + 1); return kind; };
+  return {
+    watch: WATCH[peoples[0][0]],
+    flightMaster: `folk_man_${peoples[0][0]}`,
+    next(at: number): string {
+      let best = 0;
+      peoples.forEach(([, k], n) => { owed[n] += k / all; if (owed[n] > owed[best] + 1e-9) best = n; });
+      owed[best]--;
+      const who = peoples[best][0], kinds = OUTFITS[who].map(o => `folk_${o}_${who}`), from = Math.floor(at * kinds.length);
+      const turned = kinds.map((_, n) => kinds[(from + n) % kinds.length]);
+      return wear(turned.reduce((a, b) => ((worn.get(b) ?? 0) < (worn.get(a) ?? 0) ? b : a)));
+    },
+  };
+}
