@@ -100,10 +100,10 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   t_meeting_stone: { file: 'lm_meeting_stone' }, // (the Meeting Stone: scripts/blender/meeting_stone.py)
   t_hall_dark: { file: 'hw_crypt', mul: [0.42, 0.34, 0.55] }, // (the city's Shadowed Hall, where the Warlock trains: the crypt, small and violet-dark, in a corner)
   gy_lamp: { file: 'hw_post_lantern', mul: [0.7, 1.15, 0.95] }, // (the graveyard's lamps: a ghostly green, not the haunted woods' violet)
-  sv_pebble: { file: 'f_rock_2_b', mul: SANDSTONE },
+  sv_pebble: { file: 'rock_e', mul: SANDSTONE },
   // The Barrens: the KayKit rocks in a dusty tan.
   ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`bn_rock_${k}`, { file: `rock_${k}`, mul: [1.25, 1.02, 0.7] as [number, number, number] }])),
-  bn_pebble: { file: 'f_rock_2_b', mul: [1.25, 1.02, 0.7] },
+  bn_pebble: { file: 'rock_e', mul: [1.25, 1.02, 0.7] },
   sv_wolf_den: { file: 'lm_wolf_den', mul: SANDSTONE }, // (the red canyons' wolf den, in their stone)
   ...Object.fromEntries([2, 3, 4].map(k => [`sv_cliff_${k}`, { file: `sv_cliff_${k}`, mul: [1.3, 0.72, 0.5] as [number, number, number] }])), // (the Pirate Kit's sea cliffs, simplified: scripts/canyon-cliffs.mjs; red)
   // Ferallas (Feralas, Steve 2026-12-15: "rich in green, not gloomy"): the oaks and willows drawn tall in a deep,
@@ -123,10 +123,10 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   // The red canyons' Desolace (`Cave.alt`): the same rocks and cliffs in a dead grey, bleached trees, dusty tufts.
   ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`dl_rock_${k}`, { file: `rock_${k}`, mul: DUST }])),
   ...Object.fromEntries([2, 3, 4].map(k => [`dl_cliff_${k}`, { file: `sv_cliff_${k}`, mul: [0.92, 0.9, 0.9] as [number, number, number] }])),
-  dl_pebble: { file: 'f_rock_2_b', mul: DUST },
+  dl_pebble: { file: 'rock_e', mul: DUST },
   // The crater: the KayKit rocks in its dark volcanic brown-black.
   ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`cr_rock_${k}`, { file: `rock_${k}`, mul: [0.62, 0.5, 0.44] as [number, number, number] }])),
-  cr_pebble: { file: 'f_rock_2_b', mul: [0.62, 0.5, 0.44] },
+  cr_pebble: { file: 'rock_e', mul: [0.62, 0.5, 0.44] },
   // A dungeon's halls (world.ts hallProps), each style's stone in its own colour (its floor darker, and kept off the browns
   // paint.ts takes for wood).
   ...Object.fromEntries(Object.entries({
@@ -138,7 +138,7 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   // The Plaguelands' blight: dead trees bleached a grey-brown, the dead orchards' fruit trees (the oaks, pared down) with
   // a few sick yellow-brown leaves left, grey-green crags, dead tufts.
   ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`pl_rock_${k}`, { file: `rock_${k}`, mul: BLIGHT }])),
-  pl_pebble: { file: 'f_rock_2_b', mul: BLIGHT },
+  pl_pebble: { file: 'rock_e', mul: BLIGHT },
   pl_dead: { file: 'un_dead_1', colour: { Wood: [0.3, 0.27, 0.22] } },
   pl_dead_b: { file: 'un_dead_2', colour: { Wood: [0.24, 0.22, 0.18] } },
   pl_dead_s: { file: 'hw_dead_s', mul: [0.8, 0.78, 0.72] },

@@ -28,7 +28,7 @@ export const HOME_SCENERY: Partial<Record<string, HomeScenery>> = {
   // Elwynn: broad green oaks, stumps and logs, rail fences.
   plains: {
     rock: crags('elwynn'), wall: all(OAKS, 'oak', 2.1), trees: [...all(OAKS, 'oak', 2.2), ['un_oak_5~oak', 2]], solid: [...all(OAKS, 'oak', 2.1), ['rock_d', 2.4]], often: 0.06, thick: 0.62,
-    dress: [['f_grass_1_a', 1.5], ['f_grass_2_a', 1.5], ['lm_fd_bracken', 0.7], ['sw_flower_3', 3], ['un_log~brown', 1.8], ['un_stump~brown', 1.7]], dressing: 0.5, fence: ['lm_fence_rail', 0.5],
+    dress: [['f_grass_1_a', 1.5], ['f_grass_2_a', 1.5], ['lm_fd_bracken~frond', 0.7], ['sw_flower_3', 3], ['un_log~brown', 1.8], ['un_stump~brown', 1.7]], dressing: 0.5, fence: ['lm_fence_rail', 0.5],
   },
   // Westfall: gold grass, few trees, all of them rust or olive, hay and rail fences.
   westfall: {
@@ -63,7 +63,7 @@ export const HOME_SCENERY: Partial<Record<string, HomeScenery>> = {
   // The Wetlands: umbrella trees and willows over golden reeds.
   wetlands: {
     rock: crags('wet'), wall: [['lm_ft_nagra_b~marsh', 1.1], ['un_willow_1~marsh', 1.8], ['sw_reed_4~gold', 2.4]], trees: [['lm_ft_nagra_b~marsh', 1.4], ...all(WILLOWS, 'marsh', 1.7)], solid: [['lm_ft_nagra_a~marsh', 1.3], ['lm_ft_nagra_b~marsh', 1.4], ...all(WILLOWS, 'marsh', 1.7), ['rock_d~wet', 2.2]], often: 0.035,
-    dress: [['sw_reed_3~gold', 2.2], ['sw_reed_4~gold', 2.2], ['sw_grass_4~gold', 2.4], ['sw_grass_3~gold', 2.4], ['lm_fd_bracken', 0.8]], dressing: 0.45, reeds: [['sw_reed_4~gold', 2.5], ['sw_reed_3~gold', 2.4]], reedy: 0.55,
+    dress: [['sw_reed_3~gold', 2.2], ['sw_reed_4~gold', 2.2], ['sw_grass_4~gold', 2.4], ['sw_grass_3~gold', 2.4], ['lm_fd_bracken~frond', 0.8]], dressing: 0.45, reeds: [['sw_reed_4~gold', 2.5], ['sw_reed_3~gold', 2.4]], reedy: 0.55,
   },
   // Arathi: open golden-green moor, grey boulders, a few round pale trees, old dry-stone walls.
   arathi: {
@@ -83,12 +83,12 @@ export const HOME_SCENERY: Partial<Record<string, HomeScenery>> = {
   // The Hinterlands: dark pines, tall and close, and orange boulders.
   hinterlands: {
     rock: crags('hinter'), wall: [...all(PINES, 'darkpine', 2.4), ['rock_a~hinter', 4]], trees: all(PINES, 'darkpine', 2.6), solid: [...all(PINES, 'darkpine', 2.5), ...boulders('hinter', 2.6)], often: 0.085,
-    dress: [['f_grass_1_a', 1.5], ['lm_fd_bracken', 0.9], ['rock_e~hinter', 0.6], ['un_log~brown', 1.8], ['un_stump~brown', 1.7]], dressing: 0.42,
+    dress: [['f_grass_1_a', 1.5], ['lm_fd_bracken~frond', 0.9], ['rock_e~hinter', 0.6], ['un_log~brown', 1.8], ['un_stump~brown', 1.7]], dressing: 0.42,
   },
   // Silverpine: tall blue-green pines in the gloom, grey-green rock.
   silverpine: {
     rock: crags('silverpine'), wall: [...all(PINES, 'silver', 2.4)], trees: all(PINES, 'silver', 2.7), solid: [...all(PINES, 'silver', 2.6), ['rock_d~silverpine', 2.4]], often: 0.075, thick: 0.6,
-    dress: [...tuft('silver'), ['lm_fd_bracken', 0.8], ['un_log~black', 1.8], ['un_stump~black', 1.7], ['rock_e~silverpine', 0.6]], dressing: 0.4, fence: ['dw_fence_rail', 0.12],
+    dress: [...tuft('silver'), ['lm_fd_bracken~frond', 0.8], ['un_log~black', 1.8], ['un_stump~black', 1.7], ['rock_e~silverpine', 0.6]], dressing: 0.4, fence: ['dw_fence_rail', 0.12],
   },
   // Tirisfal: olive pines and dead ones, orange rock.
   tirisfal: {
@@ -134,17 +134,17 @@ export const HOME_SCENERY: Partial<Record<string, HomeScenery>> = {
   // Teldrassil: great trees in magenta and purple, some olive, over green ground.
   teldrassil: {
     rock: crags('teldrassil'), wall: [...all(OAKS, 'magenta', 2.4), ['un_oak_1~purple', 2.4]], trees: [...all(OAKS, 'magenta', 2.8), ...all(OAKS, 'purple', 2.8), ['un_oak_3~olive', 2.6]], solid: [['un_oak_1~magenta', 2.6], ['un_oak_3~purple', 2.6], ['un_oak_4~magenta', 2.5], ['un_oak_5~olive', 2.4]], often: 0.08, thick: 0.7,
-    dress: [['mw_bush', 2.2], ['mw_grass', 1.6], ['mw_mush', 2.6], ['mw_flower', 3], ['lm_fd_bracken', 0.9], ['un_log~brown', 1.8]], dressing: 0.45,
+    dress: [['mw_bush', 2.2], ['mw_grass', 1.6], ['mw_mush', 2.6], ['mw_flower', 3], ['lm_fd_bracken~frond', 0.9], ['un_log~brown', 1.8]], dressing: 0.45,
   },
   // Darkshore: grey-olive conifers on pale trunks, grey ground, bracken.
   darkshore: {
     rock: crags('darkshore'), wall: all(PINES, 'shore', 2.5), trees: all(PINES, 'shore', 2.8), solid: [...all(PINES, 'shore', 2.7), ['rock_d~darkshore', 2.4]], often: 0.09, thick: 0.6,
-    dress: [['lm_fd_bracken', 1], ['lm_fd_bracken', 0.8], ['rock_e~darkshore', 0.6], ['un_log~grey', 1.8], ['f_grass_1_a~silver', 1.5]], dressing: 0.42,
+    dress: [['lm_fd_bracken~frond', 1], ['lm_fd_bracken~frond', 0.8], ['rock_e~darkshore', 0.6], ['un_log~grey', 1.8], ['f_grass_1_a~silver', 1.5]], dressing: 0.42,
   },
   // Moonglade: rounded dark teal trees.
   moonglade: {
     rock: crags('moonglade'), wall: all(OAKS, 'teal', 2.4), trees: all(OAKS, 'teal', 2.8), solid: [...all(OAKS, 'teal', 2.6), ['mw_rock', 2.2]], often: 0.07, thick: 0.6,
-    dress: [['mw_grass', 1.6], ['mw_bush', 2], ['mw_flower', 3], ['mw_mush', 2.4], ['lm_fd_bracken', 0.8]], dressing: 0.45,
+    dress: [['mw_grass', 1.6], ['mw_bush', 2], ['mw_flower', 3], ['mw_mush', 2.4], ['lm_fd_bracken~frond', 0.8]], dressing: 0.45,
   },
   // Stonetalon: red rock, green pines and dead snags.
   canyons: {

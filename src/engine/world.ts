@@ -174,7 +174,13 @@ const GROWN = /^(un_(oak|birch|pine|dead|willow)|mw_(oak|pine|willow)|hw_(dead_[
  *  knee or shin, flowers about his ankle, a fern to his waist (Steve 2026-12-19: "the grass looks quite tall compared to
  *  our character"). The ground cover is sized the same way (ui/cover.ts SIZE). */
 const LOW_FIT: [RegExp, number][] = [[/(^|_)(grass|flower)(_|$)/, 0.55], [/^lm_fern_low$/, 0.65], [/^sw_mush_[34]$/, 0.6], [/^sw_reed_[23]$/, 0.7]];
-const fitLow = (props: Prop[]): Prop[] => props.map(q => { const f = LOW_FIT.find(([re]) => re.test(q.kind)); return f ? { ...q, scale: q.scale * f[1] } : q; });
+/** The forest pack's loose stones are cubes: the hexagon pack's flat ones stand in for them, as big. (`_pebble`s are the same, in a
+ *  zone's own stone: ui/world.ts.) */
+const CUBES: Record<string, [string, number]> = { f_rock_2_b: ['rock_e', 1.5], f_rock_2_d: ['rock_d', 5] };
+const fitLow = (props: Prop[]): Prop[] => props.map(q0 => {
+  const c = CUBES[q0.kind], q = c ? { ...q0, kind: c[0], scale: q0.scale * c[1] } : q0.kind.endsWith('_pebble') ? { ...q0, scale: q0.scale * 1.5 } : q0;
+   const f = LOW_FIT.find(([re]) => re.test(q.kind)); return f ? { ...q, scale: q.scale * f[1] } : q;
+});
 function grow(dg: Cave | undefined, cx: number, cz: number, props: Prop[]): Prop[] {
   const g = dg && TREE_GROW[dg.kind];
   if (!g) return props;

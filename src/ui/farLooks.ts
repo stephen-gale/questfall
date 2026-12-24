@@ -206,6 +206,12 @@ export const FAR_LOOK: Partial<Record<ZoneKind, FarLook>> = {
   // Shadowmoon Valley: black ash under a fel-green sky.
   shadowmoon: { floor: ['#161616', '#45463f'], road: '#706e60', light: [0x202c22, 48, 106, 1.7, 0xdcead8, 2.3, 0xe8f0d4],
     sky: { zenith: 0x0c1c10, cloud: 0x2c5c2c, glow: 0x90f060, land: 0x141e16 }, map: { open: '#566454', shut: '#141c16' } },
+  // Ashenvale: blue-green turf under its purple trees.
+  moonwood: { floor: ['#1e3a30', '#3e8058'], road: '#5a6450' },
+  // Felwood: brown, blighted earth, the green only in its pools and light.
+  felwood: { floor: ['#32220f', '#7a5226'] },
+  // Un'Goro: deep wet green.
+  crater: { floor: ['#26361c', '#4c6a34'] },
   // Borean Tundra: russet moor under a wide pale-blue sky.
   borean: { floor: ['#443c34', '#8a6a48'], road: '#a89880', light: [0xa0b4c4, 52, 116, 1.4, 0xe4ecf8, 2.6, 0xfff0d8],
     sky: { zenith: 0x4c8cc4, cloud: 0xdce8f0, glow: 0xfff0d0, land: 0x8a7a68 }, water: [0x5cb0c0, 0x24688c, 0x06141c, 0x6a5a48, 1, 0.6, 0.55], map: { open: '#b08050', shut: '#403830' } },
@@ -222,7 +228,7 @@ export const FAR_LOOK: Partial<Record<ZoneKind, FarLook>> = {
   zuldrak: { floor: ['#444e54', '#8c989c'], road: '#847c70', light: [0x4c5c70, 46, 102, 1.6, 0xd0dcec, 2.1, 0xe8ece8],
     sky: { zenith: 0x24304c, cloud: 0x64708c, glow: 0x90c8c4, land: 0x38485c }, water: [0x3c8c90, 0x1c4c5c, 0x062024, 0x4a5458, 0.9, 0.4, 0.7], map: { open: '#8ca0a4', shut: '#2c3c44' } },
   // Sholazar Basin: deep jungle green in a golden haze.
-  sholazar: { floor: ['#3a3c20', '#587038'], road: '#a08458', light: [0x90b08c, 48, 108, 1.5, 0xecf8dc, 2.8, 0xfff0b8],
+  sholazar: { floor: ['#34341e', '#505c34'], road: '#a08458', light: [0x90b08c, 48, 108, 1.5, 0xecf8dc, 2.8, 0xfff0b8],
     sky: { zenith: 0x4c98b8, cloud: 0xf0f0d8, glow: 0xffeca8, land: 0x4c7c54 }, water: [0x4cb4a4, 0x207468, 0x061c18, 0x5a4c30, 1, 0.5, 0.6], map: { open: '#689038', shut: '#28441c' } },
   // The Storm Peaks: blue-white snow under a violet, storm-lit sky.
   stormpeaks: { floor: ['#646c84', '#c0c8dc'], road: '#908c98', light: [0x8890b8, 46, 104, 1.35, 0xd8dcf8, 2.0, 0xf0f0ff],
