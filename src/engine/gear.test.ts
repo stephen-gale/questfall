@@ -131,7 +131,7 @@ describe('gear', () => {
       let n = 0;
       for (let seed = 1; seed <= 200; seed++) {
         const s = arena(['wolf', 0, -1.2]); s.seed = seed;
-        if (dungeon) { s.worldSeed = zoneSeed(7, 'ragefire'); s.camps = []; s.player.pos = { ...riftSpot(zone(s.worldSeed), 1).at }; s.enemies[0].pos = { x: s.player.pos.x, z: s.player.pos.z - 1.2 }; }
+        if (dungeon) { s.worldSeed = zoneSeed(7, 'ragefire'); s.camps = []; s.player.pos = { ...riftSpot(zone(s.worldSeed)).at }; s.enemies[0].pos = { x: s.player.pos.x, z: s.player.pos.z - 1.2 }; }
         s.enemies[0].hp = 1; s.fx = { ...s.fx, expertise: 1 };
         const r = run(s, 90, { strike: true, ...inp });
         n += r.events.filter(e => e.type === 'pickup' && e.item.kind === 'junk').length;

@@ -19,7 +19,7 @@ def zones():
         for k,v in re.findall(r'^    (\w+): (.*),$',part,re.M):
             try:o[k]=json.loads(v)
             except ValueError:pass
-        if not o.get('dungeon'):Z[z]=o
+        if not o.get('dungeon') or z in sys.argv:Z[z]=o # (a dungeon only by name, once its boss has moved)
     return Z
 Z=zones()
 MK={KEY.get(z,z):dict(name=o['name']) for z,o in Z.items()}
@@ -33,6 +33,6 @@ def plan(z):
     o['exits']=[dict(to=KEY.get(t,t),side=d,at=a) for t,d,a in o['exits']]
     # (every road is on the ground itself, so they're drawn with it)
     if o.get('grey'):o['look']+='grey'
-    redrawn(o).save(ROOT+'docs/zone-maps/%s.jpg'%KEY.get(z,z),quality=85)
+    redrawn(o).save(ROOT+'docs/zone-maps/%s%s.jpg'%('d_' if o.get('dungeon') else '',KEY.get(z,z)),quality=85)
 if __name__=='__main__':
     for z in [ID.get(a,a) for a in sys.argv[1:]] or Z:plan(z)

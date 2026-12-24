@@ -770,7 +770,7 @@ async function start() {
     for (const c of soundSpots.churches) church = Math.min(church, d(c));
     return { fire, church };
   };
-  if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; (window as unknown as { __skills: unknown }).__skills = SKILLS; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __gfx: unknown }).__gfx = { U, applyLook, LOOKS, STANDOUT, applyStandout, LIGHT, setNight }; (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind) => { if (isRift(k)) { /* (a dungeon: by way of the city) */ state.worldSeed = zoneSeed(state.townSeed, 'town'); const sp = riftSpot(zone(zoneSeed(state.townSeed, k)), 1); state.rift = { id: k, zone: k, fill: 0, at: sp.at, face: sp.face }; state.player.pos = { ...stoneAt(state)! }; prev = state; pendingRift = 'in'; return; } state.player.pos = { ...zone(state.worldSeed).flight.at }; if (k !== 'town' && !knowsPath(state, k)) (state.recent.paths ??= []).push(k as never); if (!zoneOpen(state, k)) { state.level = Math.max(state.level, ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]); (state.recent.been ??= []).push(k as never); } /* (a zone not open yet: up to its level, and counted as been in) */ prev = state; pendingFly = k; skipFlight = !location.hash.includes('fly'); }; /* (#autotest: straight there, as before the gryphon flew in real time; #autotest-fly to ride it) */ (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
+  if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; (window as unknown as { __skills: unknown }).__skills = SKILLS; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __gfx: unknown }).__gfx = { U, applyLook, LOOKS, STANDOUT, applyStandout, LIGHT, setNight }; (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind) => { if (isRift(k)) { /* (a dungeon: by way of the city) */ state.worldSeed = zoneSeed(state.townSeed, 'town'); const sp = riftSpot(zone(zoneSeed(state.townSeed, k))); state.rift = { id: k, zone: k, fill: 0, at: sp.at, face: sp.face }; state.player.pos = { ...stoneAt(state)! }; prev = state; pendingRift = 'in'; return; } state.player.pos = { ...zone(state.worldSeed).flight.at }; if (k !== 'town' && !knowsPath(state, k)) (state.recent.paths ??= []).push(k as never); if (!zoneOpen(state, k)) { state.level = Math.max(state.level, ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]); (state.recent.been ??= []).push(k as never); } /* (a zone not open yet: up to its level, and counted as been in) */ prev = state; pendingFly = k; skipFlight = !location.hash.includes('fly'); }; /* (#autotest: straight there, as before the gryphon flew in real time; #autotest-fly to ride it) */ (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
     // A green dropping 6 m ahead of the warrior, to see its flight.
     window.__doll = (k: string) => { dollKey = k as ModelKey; characterScreen(); };
     (window as unknown as { __char: unknown }).__char = () => characterScreen(); // (the home screen has no Character button now)
@@ -1509,34 +1509,42 @@ async function start() {
         <div class="cols">${SETS.map((s, t) => { const tier = t as SetTier, got = ARMOUR_SLOTS.filter(sl => hasLook(profile, sl, tier));
           return `<div class="colrow"><small>${esc(s[profile.cls].name)} <b>${got.length} / ${ARMOUR_SLOTS.length}</b></small><div>${ARMOUR_SLOTS.map(sl => { const it = setLook(sl, tier); return `<span class="slot colitem${got.includes(sl) ? '' : ' missing'}" aria-label="${esc(it.name)}${got.includes(sl) ? '' : ' (not collected)'}">${itemIcon(it, 44)}</span>`; }).join('')}</div></div>`; }).join('')}</div>` },
       { id: 'companions', name: 'Companions', have: (profile.pets ?? []).length, all: COMPANION_IDS.length,
-        body: () => `<div class="comps">${gotFirst(COMPANION_IDS, profile.pets).map(id => { const got = !!profile.pets?.includes(id);
-          return `<button class="comp${got ? '' : ' missing'}${profile.petOut === id ? ' out' : ''}" data-comp="${id}" aria-label="${esc(COMPANIONS[id].name)}${got ? '' : ' (not collected)'}">${companionIcon(id)}</button>`; }).join('')}</div>`,
+        body: () => ownedOrNot(COMPANION_IDS, profile.pets, ids => `<div class="comps">${ids.map(id => { const got = !!profile.pets?.includes(id);
+          return `<button class="comp${got ? '' : ' missing'}${profile.petOut === id ? ' out' : ''}" data-comp="${id}" aria-label="${esc(COMPANIONS[id].name)}${got ? '' : ' (not collected)'}">${companionIcon(id)}</button>`; }).join('')}</div>`),
         wire: () => overlay.querySelectorAll<HTMLElement>('[data-comp]').forEach(el => el.addEventListener('click', () => {
           const id = el.dataset.comp as CompanionId, got = !!profile.pets?.includes(id), out = profile.petOut === id;
           const box = tip(el, `<div class="comptip${got ? '' : ' missing'}"><span class="pic">${companionIcon(id)}</span><h3>${esc(COMPANIONS[id].name)}</h3></div>${got ? '' : `<p class="what compfrom">${companionFrom(id)}</p>`}${got ? `<button class="cgo${out ? ' alt' : ''}">${out ? 'Dismiss' : 'Summon'}</button>` : ''}`);
           sfx.pick();
           box.querySelector('.cgo')?.addEventListener('click', () => { sendOut(out ? null : id); sfx.pick(); collectionsScreen(charFrom, true); });
         })) },
-      { id: 'mounts', name: 'Mounts', have: (profile.mounts ?? []).length, all: MOUNT_IDS.length, body: () => mountGrids(MOUNT_IDS), wire: () => wireMounts(() => collectionsScreen(charFrom, true)) },
+      { id: 'mounts', name: 'Mounts', have: (profile.mounts ?? []).length, all: MOUNT_IDS.length, body: () => ownedOrNot(inSorts(MOUNT_IDS), profile.mounts, (ids, mine) => mine ? `<div class="comps">${ids.map(mountTile).join('')}</div>` : mountGrids(ids)), wire: () => wireMounts(() => collectionsScreen(charFrom, true)) },
     ];
   };
-  /** Those you have, then the rest, each in the order given (Steve 2026-12-24: "Unlocked go before locked"). */
-  const gotFirst = <T extends string>(ids: readonly T[], have: readonly string[] = []) => [...ids].sort((a, b) => +have.includes(b) - +have.includes(a));
-  /** Mounts to pick from (Collections, the market): the ordinary ones, then the swift, under how fast they go, then the rare ones, never sold; in each, those you have first, then kind by kind. */
-  const mountGrids = (ids: MountId[], head = (_swift: boolean) => '') => ['Ordinary', 'Swift', 'Rare'].map(sort => {
-    const swift = sort === 'Swift', kind = (id: MountId) => KIND_ORDER.indexOf(mountDef(id).kind);
-    const list = gotFirst(ids.filter(id => sort === (mountDef(id).from ? 'Rare' : mountDef(id).swift ? 'Swift' : 'Ordinary')).sort((a, b) => kind(a) - kind(b)), profile.mounts);
-    return list.length ? `<h3 class="mounthead"><b>${sort}</b> <small>${sort === 'Rare' ? `Found at level ${RARE_MOUNT.level}` : `+${pc(mountPace(list[0]))} speed${head(swift)}`}</small></h3><div class="comps">${list.map(id => { const got = !!profile.mounts?.includes(id);
-      return `<button class="comp${got ? '' : ' missing'}${got && profile.mount === id ? ' out' : ''}" data-mount="${id}" aria-label="${esc(mountDef(id).name)}${got ? '' : ' (not collected)'}">${mountIcon(id)}</button>`; }).join('')}</div>` : '';
+  /** What you own, then what you don't, a section each to open or shut (Steve 2026-12-24), in the order given; an empty one isn't shown. */
+  const ownOpen: Record<string, boolean> = {}; // (as left, a tab each, till the game's next loaded; Not owned starts shut)
+  const ownedOrNot = <T extends string>(ids: readonly T[], have: readonly string[] = [], grid: (ids: T[], mine: boolean) => string) => [true, false].map(mine => {
+    const list = ids.filter(id => have.includes(id) === mine);
+    const key = `${colTab}-${mine ? 'owned' : 'not'}`;
+    return list.length ? `<details class="own" data-own="${key}"${ownOpen[key] ?? mine ? ' open' : ''}><summary><b>${mine ? 'Owned' : 'Not owned'}</b><span>${list.length}</span></summary>${grid(list, mine)}</details>` : '';
+  }).join('');
+  /** Mounts by sort (the ordinary ones, the swift, then the rare ones, never sold), and in each kind by kind. */
+  const MOUNT_SORTS = ['Ordinary', 'Swift', 'Rare'], sortOf = (id: MountId) => mountDef(id).from ? 'Rare' : mountDef(id).swift ? 'Swift' : 'Ordinary';
+  const inSorts = (ids: readonly MountId[]) => [...ids].sort((a, b) => MOUNT_SORTS.indexOf(sortOf(a)) - MOUNT_SORTS.indexOf(sortOf(b)) || KIND_ORDER.indexOf(mountDef(a).kind) - KIND_ORDER.indexOf(mountDef(b).kind));
+  const mountTile = (id: MountId) => { const got = !!profile.mounts?.includes(id);
+    return `<button class="comp${got ? '' : ' missing'}${got && profile.mount === id ? ' out' : ''}" data-mount="${id}" aria-label="${esc(mountDef(id).name)}${got ? '' : ' (not collected)'}">${mountIcon(id)}</button>`; };
+  /** Mounts to get (Collections, the market), each sort under how fast it goes. */
+  const mountGrids = (ids: MountId[], head = (_swift: boolean) => '') => MOUNT_SORTS.map(sort => {
+    const list = inSorts(ids.filter(id => sortOf(id) === sort));
+    return list.length ? `<h3 class="mounthead"><b>${sort}</b> <small>${sort === 'Rare' ? `Found at level ${RARE_MOUNT.level}` : `+${pc(mountPace(list[0]))} speed${head(sort === 'Swift')}`}</small></h3><div class="comps">${list.map(mountTile).join('')}</div>` : '';
   }).join('');
   /** The riding a mount needs, if you haven't it. */
   const ridingFor = (id: MountId) => canRide(profile, id) ? '' : `<p class="what compfrom needs">Requires ${mountDef(id).swift ? 'Journeyman' : 'Apprentice'} Riding</p>`;
   /** Tap one: its picture close to, then Ride it if it's yours, or (at the market) Buy it. */
   const wireMounts = (again: () => void, shop = false) => overlay.querySelectorAll<HTMLElement>('[data-mount]').forEach(el => el.addEventListener('click', () => {
     const id = el.dataset.mount as MountId, got = !!profile.mounts?.includes(id), on = profile.mount === id, price = mountPrice(id), gold = profile.gold ?? 0, from = mountDef(id).from;
-    const box = tip(el, `<div class="comptip${got || shop ? '' : ' missing'}"><span class="pic">${mountIcon(id)}</span><h3>${esc(mountDef(id).name)}</h3>${from ? `<small>+${pc(mountPace(id))} speed</small>` : ''}</div>${
+    const box = tip(el, `<div class="comptip${got || shop ? '' : ' missing'}"><span class="pic">${mountIcon(id)}</span><h3>${esc(mountDef(id).name)}</h3>${from || got ? `<small>+${pc(mountPace(id))} speed</small>` : ''}</div>${
       got ? `${ridingFor(id)}<button class="cgo" ${on || !canRide(profile, id) ? 'disabled' : ''}>${on ? 'Riding' : 'Ride'}</button>`
-      : shop ? `${ridingFor(id)}<button class="cbuy" ${canRide(profile, id) && gold >= price ? '' : 'disabled'}>Buy · ${money(price, gold)}</button>`
+      : shop ? `<button class="cbuy" ${gold >= price ? '' : 'disabled'}>Buy · ${money(price, gold)}</button>`
       : `<p class="what compfrom">${from ? dropsFrom(from) : `Sold at the market for ${money(price)}`}</p>${ridingFor(id)}`}`);
     sfx.pick();
     box.querySelector('.cgo')?.addEventListener('click', () => { profile.mount = id; saveProfile(profile); state.mount = id; sfx.equip(); again(); });
@@ -1569,6 +1577,7 @@ async function start() {
       <h2>${c.name} <small>${c.have} / ${c.all}</small></h2>${c.body()}
       <button id="back">Back</button>`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-col]').forEach(el => el.addEventListener('click', () => { colTab = el.dataset.col!; collectionsScreen(from, true); }));
+    overlay.querySelectorAll<HTMLDetailsElement>('.own').forEach(d => d.addEventListener('toggle', () => { ownOpen[d.dataset.own!] = d.open; }));
     c.wire?.();
     $('colclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => characterScreen(from));
@@ -1896,7 +1905,8 @@ async function start() {
   const noMount = () => !!profile.rides && !profile.mounts?.some(id => canRide(profile, id));
   const shopWorthIt = () => { const nb = nextBag(profile); return profile.bag.length > 0 || (!!nb && profile.level >= nb.level && (profile.gold ?? 0) >= nb.price)
     || (noMount() && (profile.gold ?? 0) >= MONEY.mount) || (!!profile.swiftRides && !profile.mounts?.some(id => mountDef(id).swift) && (profile.gold ?? 0) >= MONEY.swiftMount); };
-  /** The merchant (Steve, 2026-12-18): your money, then its tabs, Sell (opened first: by far the more used; Mounts while you've riding and no mount), Bags and Mounts.
+  /** The merchant (Steve, 2026-12-18): your money, then its tabs, Sell (opened first: by far the more used; Mounts while you've riding and no mount), Bags and,
+   *  once you've learnt riding, Mounts, with only those you've the riding for (Steve 2026-12-24).
    *  Sell: your bag, tap an item to see it and what it fetches, then Sell; Sell trash (full width, no "Are you sure?",
    *  it shows what it all fetches: everything that isn't an upgrade). Buy: the next bag for sale (BAG), once your level's up to it. */
   let shopTab: 'sell' | 'buy' | 'mounts' = 'sell';
@@ -1912,11 +1922,11 @@ async function start() {
       <button id="sellall" class="alt wide" ${trash.length ? '' : 'disabled'}>Sell trash${trash.length ? ` <small>${money(all)}</small>` : ''}</button>`;
     const buyTab = `<h2>Bags</h2>
       ${nb ? `<div class="buyrow${profile.level < nb.level ? ' dim' : ''}"><span class="bi">${bagImg((profile.bags ?? 0) + 1)}</span><span class="bt"><b>${nb.name}</b><small>+${nb.slots} inventory slots · ${profile.level < nb.level ? `from level ${nb.level}` : money(nb.price, profile.gold ?? 0)}</small></span><button id="buybag" ${profile.level >= nb.level && (profile.gold ?? 0) >= nb.price ? '' : 'disabled'}>Buy</button></div>` : '<small class="hint">You have every bag there is.</small>'}`;
-    const forSale = FOR_SALE.filter(id => !profile.mounts?.includes(id));
-    const mountsTab = `<div class="stall">${forSale.length ? mountGrids(forSale, swift => ` · ${money(swift ? MONEY.swiftMount : MONEY.mount, profile.gold ?? 0)} each`) : '<small class="hint">You have every mount sold here.</small>'}</div>`;
+    const forSale = FOR_SALE.filter(id => canRide(profile, id) && !profile.mounts?.includes(id));
+    const mountsTab = `<div class="stall">${forSale.length ? mountGrids(forSale, swift => ` · ${money(swift ? MONEY.swiftMount : MONEY.mount, profile.gold ?? 0)} each`) : `<small class="hint">${profile.swiftRides ? 'You have every mount sold here.' : 'You have every mount you can ride.'}</small>`}</div>`;
     show(`<button id="shclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Merchant</h1>
       <div class="purse"><small>Your money</small>${money(profile.gold ?? 0)}</div>
-      <div class="tabs shoptabs" style="grid-template-columns: repeat(3, 1fr)">${tab('sell', 'Sell')}${tab('buy', 'Bags')}${tab('mounts', 'Mounts')}</div>
+      <div class="tabs shoptabs" style="grid-template-columns: repeat(${profile.rides ? 3 : 2}, 1fr)">${tab('sell', 'Sell')}${tab('buy', 'Bags')}${profile.rides ? tab('mounts', 'Mounts') : ''}</div>
       ${shopTab === 'sell' ? sellTab : shopTab === 'buy' ? buyTab : mountsTab}
       <button id="back" class="wide">Back</button>`, true, refresh);
     overlay.querySelectorAll<HTMLElement>('[data-tab]').forEach(el => el.addEventListener('click', () => { shopTab = el.dataset.tab as typeof shopTab; shopScreen(true); }));

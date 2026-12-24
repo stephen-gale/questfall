@@ -2,7 +2,7 @@
 import { newGame, setStyle, step, inRangeFor, chargesLeft, questWay, boardAt, canRevive, tracked, bountiesReady, zoneQuests, casting, tidyBounties } from '../../src/engine/sim';
 import { mods, talentLock, pointsAt, CLASS_TALENTS, QUESTS, killQuest } from '../../src/engine/talents';
 import { isRanged, kitOf, rollItem, slotsFor, usable, epicItem, SETS, type ClassId } from '../../src/engine/loot';
-import { TICK, TWIN, ABILITIES, ENEMIES, isBoss, type AbilityId } from '../../src/engine/tuning';
+import { TICK, TWIN, ABILITIES, ENEMIES, isBoss, PASSIVE, type AbilityId } from '../../src/engine/tuning';
 import { suggested, setFor } from '../../src/ui/loadout';
 import { popsOf } from '../../src/ui/classes';
 import { CELL, standable, zone, zoneSeed, type ZoneKind } from '../../src/engine/world';
@@ -141,6 +141,15 @@ export class Play {
     this.still = 0; this.last = { ...this.s.player.pos };
   }
   /** Follow the arrow (or `goal`), fighting what comes, until `done` or the time's up. */
+  /** A dungeon's nearest pack still standing: where a player at the boss's room goes to fill what's left of the bar. */
+  pack(): Vec | null {
+    const p = this.s.player.pos, gone = new Set(this.s.camps.filter(c => c.status === 'cleared').map(c => c.id));
+    const at = this.z.camps.filter(c => !c.boss && !gone.has(c.id) && c.enemies.some(t => !PASSIVE.includes(t)) && !this.skip.has(c.id));
+    const r = route(this.z, p, at.map(c => ({ x: c.x, z: c.z }))); if (!r) return null;
+    if (D(r.target, p) < 1) this.skip.add(at.find(c => c.x === r.target.x && c.z === r.target.z)!.id); // (nothing left of it here)
+    return r.target;
+  }
+  packAt: Vec | null = null; skip = new Set<number>(); hunting = false;
   play(limit: number, done: () => boolean, goal?: () => Vec | null, want?: (e: any) => boolean): boolean {
     const end = this.ticks + limit / TICK; let k = 0, none = 0;
     while (this.ticks < end) {
@@ -151,6 +160,10 @@ export class Play {
       if (p.hp < p.maxHp * 0.6 && !p.flight) { this.do({ loot: true }); if (++none > 60 / TICK) { this.note('health never comes back', `${p.hp}/${p.maxHp}`); none = 0; p.hp = p.maxHp; } continue; }
       if (goal) { const g = goal(); if (!g) { this.do({}); if (++none > 30 / TICK) { this.note('nowhere to go'); return false; } continue; } none = 0; this.toward(g, k++, { loot: k % 30 === 0 }); continue; }
       if (k++ % 12 === 0) this.way = questWay(this.s);
+      const rift = this.s.rift;
+      if (!rift?.on || this.s.boss !== null || rift.home) this.hunting = false;
+      else if (this.way && D(this.way.target, p.pos) < 6) this.hunting = true;
+      if (this.hunting) { if (k % 12 === 1 || !this.packAt) this.packAt = this.pack(); if (this.packAt) { this.toward(this.packAt, k, { loot: k % 30 === 0 }); continue; } }
       if (!this.way) { this.do({}); if (++none > 30 / TICK) { this.note('the arrow leads nowhere'); return false; } continue; }
       none = 0;
       if (D(this.way.target, p.pos) < 1 || D(this.way.at, p.pos) < 0.6) { this.do({ loot: true }); this.mark++; if (this.mark % (20 / TICK) === 0) this.note('at the arrow with nothing there', JSON.stringify(this.way.target)); continue; }

@@ -25,7 +25,7 @@ l 78,43,1.8,7
 l 87,46,1.6,8
 l 22,80,1.8,4
 l 36,78,4,3
-boss 27,88
+boss 34,54
 @wailingcaverns|The Wailing Caves|Disciples' Rest|swamp||WailingCaverns|WoW's Wailing Caverns
 camp 30,70
 c 4 34,63 43,57
@@ -62,7 +62,7 @@ w 44,42,8,1.8
 w 31,41,5,2
 w 58,65,2,6
 w 90,63,3,2
-boss 86,39
+boss 15,55
 @deadmines|The Dead Mines|Moonbrooke Cellar|cave||TheDeadmines|WoW's Deadmines
 camp 24,14
 c 4 18,18 9,20
@@ -164,7 +164,7 @@ r 69,48,5,6 woodbandit|The East Cells
 c 4 69,36 69,43
 o 15,42,9,9 footpad|Bazil Thredd's Ring|dg_stk_thredd
 o 85,43,9,9 ironguard|Kam Deepfury's Ring|dg_stk_deepfury
-boss 88,38
+boss 12,38
 @gnomeregan|Gnomeragan|The Lift Hall|crypt|tinker|Gnomeregan|WoW's Gnomeregan
 camp 66,14
 c 4 74,13 81,14 82,22 77,28

@@ -29,8 +29,8 @@ import { hasQuests, isRaid, isRift, lookOf, MAPS, OPPOSITE, WORLD_AT } from './m
 import { placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
 import { BOSS_EASE } from './bossEase';
-import { riftBlow, riftHealth, riftLootTier, riftSpot, riftWorth, stepOf, stepOpen } from './rifts';
-import { CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, zoneTiers, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type WildKind, type ZoneKind, type CampDef, type Zone } from './world';
+import { riftBlow, riftHealth, riftLootTier, riftSpot, riftWorth, bossRoom, stepOf, stepOpen } from './rifts';
+import { watchFacing, CELL, CHUNKS, WORLD, WORLD_SEED, ZONES, runSeed, zoneAreas, zoneMobs, zoneTiers, woodAt, collide, depthIn, dungeonAt, roadFree, standable, zone, zoneKind, zoneSeed, type WildKind, type ZoneKind, type CampDef, type Zone } from './world';
 
 /** The zone you're in, and your city. */
 export const hereKind = (s: State): ZoneKind => zoneKind(s.worldSeed);
@@ -206,7 +206,7 @@ export function carryOver(fresh: State, old: Partial<State>): State {
     // (One from before the road, by a rift's number, is the step it's at.)
     const st = stepOf(r?.id ?? r?.zone); if (!r || !st || st.zone !== r.zone) return;
     // (Where you stepped out is found afresh if it's laid out otherwise now; its bar kept.)
-    const rz = zone(zoneSeed(s.townSeed, r.zone)), fine = (v?: Vec) => !!v && Number.isFinite(v.x) && Number.isFinite(v.z) && standable(rz, v), sp = fine(r.at) ? r : riftSpot(rz, s.seed);
+    const rz = zone(zoneSeed(s.townSeed, r.zone)), fine = (v?: Vec) => !!v && Number.isFinite(v.x) && Number.isFinite(v.z) && standable(rz, v), sp = fine(r.at) ? r : riftSpot(rz);
     s.rift = { id: st.id, zone: r.zone, fill: Math.max(0, Math.min(RIFT.need, num(r.fill, 0))), at: { ...sp.at }, face: num(sp.face, 0),
       ...(r.on && hereKind(s) === r.zone ? { on: true as const } : {}), ...(r.fell ? { fell: true as const } : {}), ...(r.home ? { home: { ...(fine(r.home) ? r.home : sp.at) } } : {}) };
   });
@@ -973,7 +973,7 @@ function spawnBoss(s: State, ev: GameEvent[], { boss, escort }: { boss: EnemyTyp
   for (let k = 0; k < 24 && !fits(z, at, ENEMIES[boss].radius); k++) at = { x: lair.x + Math.sin(k * 2.4) * (1 + k * 0.4), z: lair.z + Math.cos(k * 2.4) * (1 + k * 0.4) };
   const d = ENEMIES[boss], level = bossLevel(questLevelOf(s)), hp = Math.round(d.hp * mobScale(level).hp * bossHp(level) * riftHp(s) * raidEase(s, true));
   const id = s.nextId++;
-  s.enemies.push({ id, type: boss, level, camp: 0, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: Math.PI, hp, maxHp: hp,
+  s.enemies.push({ id, type: boss, level, camp: 0, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: watchFacing(z, at), hp, maxHp: hp,
     state: 'spawn', t: d.spawn, cd: 1, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
   s.boss = id;
   ev.push({ type: 'spawn', id }, { type: 'bossRises', id, pos: { ...at } });
@@ -1024,9 +1024,9 @@ const riftHp = (s: State) => riftHealth(hardIn(s)), riftHit = (s: State) => rift
 /** A raid's bosses in a rift: made to be beaten alone, its last (`last`) nearer a dungeon's boss at the same number, those on the way less still. */
 const easeOf = (s: State) => s.rift?.on ? BOSS_EASE[s.rift.id] ?? 1 : 1;
 const raidEase = (s: State, last: boolean) => !s.rift?.on ? 1 : last ? (isRaid(s.rift.zone) ? RIFT.last : 1) * easeOf(s) : isRaid(s.rift.zone) ? RIFT.side : 1;
-/** A new one, in a place of its own: somewhere else in it each time. */
+/** A new one, from its way in. */
 function openRift(s: State, id: string, k: WildKind) {
-  const sp = riftSpot(zone(zoneSeed(s.townSeed, k)), Math.floor(rnd(s) * 1e9));
+  const sp = riftSpot(zone(zoneSeed(s.townSeed, k)));
   s.rift = { id, zone: k, fill: 0, at: sp.at, face: sp.face };
 }
 /** Through the portal into it. */
@@ -1035,7 +1035,7 @@ function stepIn(s: State, ev: GameEvent[]) {
   r.on = true; delete r.armed;
   ev.push({ type: 'riftIn', id: r.id, zone: r.zone });
   travel(s, r.zone, ev);
-  s.player.pos = { ...r.at }; s.player.facing = r.face; // (among its mobs, not by its flight master)
+  s.player.pos = { ...r.at }; s.player.facing = r.face; // (at its way in)
   if (s.pet) { s.pet.pos = followSpot(s.player); s.pet.target = null; }
 }
 /** In from the city, by the Meeting Stone: on with yours where you left it, or the one picked, if it's open to you. */
@@ -1061,7 +1061,7 @@ function spotBy(s: State, r: number): Vec {
   }
   return { ...p.pos };
 }
-/** In a rift: the bar full, the guardian; and he's down, the portal home. */
+/** In a rift: the bar full, the guardian in his own room, wherever you are; and he's down, the portal home. */
 function updateRift(s: State, ev: GameEvent[]) {
   const r = s.rift;
   if (!r?.on || s.phase !== 'fight' || s.player.hp <= 0) return;
@@ -1072,7 +1072,7 @@ function updateRift(s: State, ev: GameEvent[]) {
   } else if (r.fill >= RIFT.need) {
     const g = guardianIn(r.zone);
     if (s.boss !== null || !g) return;
-    const at = spotBy(s, ENEMIES[g].radius + 0.4);
+    const at = bossRoom(zone(s.worldSeed));
     ev.push({ type: 'riftFull', pos: { ...at } });
     spawnBoss(s, ev, { boss: g, escort: GUARDIANS[g].escort }, at);
   }
@@ -2239,19 +2239,16 @@ export function objectives(s: State, mobs = true): Vec[] {
   return out;
 }
 
-/** Where a dungeon's or raid's arrow leads (Steve 2026-12-24: to the next boss): the nearest of a raid's bosses still
- *  standing (where he is, once he's awake); none left, or a dungeon with only its last, the nearest pack, to fill the bar
- *  that brings him; the bar full, him; and he's down, home. */
+/** Where a dungeon's or raid's arrow leads (Steve 2026-12-24: to the next boss, or where he'll spawn if he's not there):
+ *  the nearest of a raid's bosses still standing (where he is, once he's awake), then the last's room, up or not; and
+ *  he's down, home. */
 function riftGoals(s: State): Vec[] {
-  const r = s.rift!, boss = s.boss === null ? undefined : s.enemies.find(e => e.id === s.boss && alive(e));
+  const r = s.rift!, z = zone(s.worldSeed), boss = s.boss === null ? undefined : s.enemies.find(e => e.id === s.boss && alive(e));
   if (r.home) return [{ ...r.home }];
-  if (boss) return [{ ...boss.pos }];
-  if (r.fill >= RIFT.need) return [];
   const last = guardianIn(r.zone), state = new Map(s.camps.map(c => [c.id, c]));
-  const left = zone(s.worldSeed).camps.filter(c => state.get(c.id)?.status !== 'cleared' && c.enemies[0] !== last);
-  const bosses = left.filter(c => c.boss && state.get(c.id)?.down?.[0] === undefined);
-  if (bosses.length) return bosses.map(c => { const e = s.enemies.find(e => e.camp === c.id && e.slot === 0 && alive(e)); return e ? { ...e.pos } : { x: c.x, z: c.z }; });
-  return left.filter(c => !c.boss && c.enemies.some(t => !PASSIVE.includes(t))).map(c => ({ x: c.x, z: c.z }));
+  const left = z.camps.filter(c => c.boss && c.enemies[0] !== last && state.get(c.id)?.status !== 'cleared' && state.get(c.id)?.down?.[0] === undefined);
+  if (left.length) return left.map(c => { const e = s.enemies.find(e => e.camp === c.id && e.slot === 0 && alive(e)); return e ? { ...e.pos } : { x: c.x, z: c.z }; });
+  return [boss ? { ...boss.pos } : bossRoom(z)];
 }
 
 /** Where a taken quest's objectives are in the zone you're in (it's this zone's): its boss or outlaw, its things to
@@ -2788,7 +2785,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
         ev.push({ type: 'awaken', id: o.id });
       }
       break;
-    case 'spawn': if (e.t <= 0) { e.state = 'idle'; e.facing = face; } break; // (then waits: a camp, or a boss in his lair)
+    case 'spawn': if (e.t <= 0) { e.state = 'idle'; if (!isBoss(e.type)) e.facing = face; } break; // (then waits: a camp, or a boss in his lair)
     case 'idle':
       if (e.rival) { hunt(s, e, to, dist, face, pace, ev); break; }
       // Waiting at camp until you come close, pacing about its spot (a boss waits still in his lair).
@@ -2812,7 +2809,7 @@ function updateEnemy(s: State, e: Enemy, ev: GameEvent[]) {
       const g = sub(e.home, e.pos), gl = len(g);
       e.onPet = false;
       e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.5 * TICK);
-      if (gl < 0.3) { e.state = 'idle'; e.hp = e.maxHp; break; }
+      if (gl < 0.3) { e.state = 'idle'; e.hp = e.maxHp; if (isBoss(e.type)) e.facing = watchFacing(zone(s.worldSeed), e.home); break; }
       const m = Math.min(d.speed * 1.2 * TICK, gl);
       e.pos = { x: e.pos.x + g.x / gl * m, z: e.pos.z + g.z / gl * m };
       e.facing = turnTo(e.facing, angleOf(g), 8 * TICK);
@@ -3195,7 +3192,7 @@ function spawnOne(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent
   if (i) { const z = zone(s.worldSeed); for (let j = 1; j < 9 && !standable(z, home); j++) { home.x = def.x + Math.sin(a + j * 0.7) * ring; home.z = def.z + Math.cos(a + j * 0.7) * ring; } if (!standable(z, home)) collide(s.worldSeed, home, ENEMIES[type].radius); }
   if (!isBoss(type)) collide(s.worldSeed, home, Math.min(0.5, ENEMIES[type].radius)); // (nor inside the mountains round the zone's edge, where no one can follow)
   const d = ENEMIES[type], level = isBoss(type) ? bossLevel(questLevelOf(s)) : campLevel(baseOf(s), s.bounty ? 0 : def.tier, !!d.poise), full = Math.round(d.hp * mobScale(level).hp * (isBoss(type) ? bossHp(level) * raidEase(s, false) : 1) * riftHp(s)), hp = c.swarm ? Math.min(OPENING.most, Math.ceil(full * OPENING.hp)) : full;
-  const e: Enemy = { id: s.nextId++, type, level, camp: c.id, slot: k, home: { ...home }, pos: { ...home }, knock: { x: 0, z: 0 }, facing: r * 6.28,
+  const e: Enemy = { id: s.nextId++, type, level, camp: c.id, slot: k, home: { ...home }, pos: { ...home }, knock: { x: 0, z: 0 }, facing: isBoss(type) ? watchFacing(zone(s.worldSeed), home) : r * 6.28,
     hp, maxHp: hp, state: rising ? 'spawn' : lying && RISEN.includes(type) ? 'lying' : 'idle', t: rising ? CAMP.rise : 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, ...(c.swarm ? { weak: true as const } : {}) };
   s.enemies.push(e);
   // Now and then one of them is a rare elite (RARE), decided already (rareFor) so the maps show it.
