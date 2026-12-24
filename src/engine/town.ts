@@ -64,6 +64,8 @@ export interface Town {
 
 /** How far in front of the flight master and his gryphon must be clear of houses and walls (metres). */
 const OUTWARD = 5;
+/** You land (and a new character starts) this far from him, `turn` round from straight in front, away from his beast (or the other way, if something stands there): clear of him and his wing, which hid you from above at 1.8 m in front. */
+const LANDING = { out: 3.6, turn: 0.6, clear: 0.9 };
 /** The flight master's roost: how far from him its middle is, the room it takes, how wide it's solid. */
 const ROOST = { gap: 3, r: 1.5, solid: 1.3 };
 
@@ -463,7 +465,9 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   };
   const fface = outward(fat);
   const roost = nest ? { at: nest, face: outward(nest) } : undefined;
-  const flight = { at: fat, face: fface, land: { x: fat.x + Math.sin(fface) * 1.8, z: fat.z + Math.cos(fface) * 1.8 }, roost, beast };
+  const stand = (turn: number) => ({ x: fat!.x + Math.sin(fface + turn) * LANDING.out, z: fat!.z + Math.cos(fface + turn) * LANDING.out }), side = nest && Math.sin(Math.atan2(nest.x - fat.x, nest.z - fat.z) - fface) > 0 ? -1 : 1;
+  const land = [side, -side].map(d => stand(d * LANDING.turn)).find(p => pieces.every(q => segDist({ x: q.x, z: q.z }, fat!, p) > q.r + LANDING.clear) && (!nest || Math.hypot(nest.x - p.x, nest.z - p.z) > ROOST.r + LANDING.clear)) ?? stand(0);
+  const flight = { at: fat, face: fface, land, roost, beast };
   placed.push({ ...fat, rr: 1.4 });
   if (roost) {
     placed.push({ ...roost.at, rr: ROOST.r });

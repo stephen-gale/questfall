@@ -25,7 +25,7 @@
 import bpy, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
-from gnollkit import Part, V, tube, ball
+from gnollkit import Part, V, tube, ball, blade_geo, WEDGE
 from armourkit import *
 from platekit import Sheet, sheet, worn, edged, engraved, rolled, value
 from tier1kit import *
@@ -45,7 +45,7 @@ PAL = [
     dict(metal=0x2f6e34, trim=0xc89a3c, accent=0x245a2a, leather=0x4a3220, cloth=0x2c5a30, cloth2=0x2c5a30, mail=0x3a8040, glow=None, emblem=None),  # Greenforged
     dict(metal=0xa8262a, trim=0xd8b050, accent=0x7a1a1e, leather=0x4a2a1c, cloth=0xece6da, cloth2=0xb0242a, mail=0x9a8a88, glow=None, emblem='flame'),  # Crimson Vigil
     dict(metal=0xdadde4, trim=0xc89a40, accent=0x2a5ac0, leather=0x3a2a20, cloth=0x2a5ac0, cloth2=0xdadde4, mail=0xb8bcc4, glow=None, emblem=None),  # Highguard
-    dict(metal=0x3e3848, trim=0x6c5c7c, accent=0x2a2632, leather=0x241e28, cloth=0x3a2a3c, cloth2=0x5a2028, mail=0x4a4452, glow=0xff6a1e, emblem=None),  # Gravebone
+    dict(metal=0x33343e, trim=0x6e7f90, accent=0x24252e, leather=0x2a2226, cloth=0x2e2428, cloth2=0xa0401c, mail=0x3e4450, glow=0xfff2dc, emblem=None),  # Gravebone
     dict(metal=0x5c6068, trim=0xd4a43c, accent=0x40444c, leather=0x3a2a20, cloth=0x3a4a3a, cloth2=0x3a4a3a, mail=0x6a6e76, glow=0x4cff6a, emblem=None),  # Iron Vow
     dict(metal=0xdcae3c, trim=0xf4dc8a, accent=0xb88a28, leather=0x4a2a1c, cloth=0x9a1a26, cloth2=0x7a1420, mail=0xc8a050, glow=0xffd860, emblem='sun'),  # Sunforged
     dict(metal=0x454860, trim=0xa88a44, accent=0x34373f, leather=0x2a2224, cloth=0x2f6f9c, cloth2=0x23252f, mail=0x4a4e60, glow=0x4aa8e8, emblem=None),  # Might
@@ -137,11 +137,8 @@ def paint_atlas(p):
         x, y = (u - 0.5) * 2, (v - 0.55) * 2
         out = tf[None, None] * (0.85 + 0.2 * v)
         border = (np.abs(x) > 0.82) | (v < 0.08)
-        if p['emblem'] == 'flame':  # a flame: a teardrop with a flicking tip, two tongues beside it
-            r = np.sqrt((x / 0.55) ** 2 + ((y + 0.15) / 0.5) ** 2)
-            tip = (y > 0.1) & (np.abs(x - 0.18 * np.sin(y * 4)) < 0.38 * (1 - (y - 0.1) / 0.75)) & (y < 0.85)
-            side = (np.sqrt(((np.abs(x) - 0.5) / 0.18) ** 2 + ((y + 0.3) / 0.35) ** 2) < 1)
-            mark = (r < 1) | tip | side
+        if p['emblem'] == 'flame':  # a flame of five tongues (tier1kit.py)
+            mark = mark_crusade(x / 0.62, (y - 0.12) / 0.62)
         elif p['emblem'] == 'sun':  # a sunburst: a disc and its rays
             r = np.sqrt(x * x + y * y); a = np.arctan2(y, x)
             mark = (r < 0.32) | ((r < 0.72) & (np.cos(a * 8) > 0.55))
@@ -298,6 +295,12 @@ def build(c, rig, mats):
         tube(p, g, [(lx, -0.3, 0.035), (lx, -0.36, 0.035), (lx, -0.41, 0.025)], [0.07, 0.05, 0.0], {'toes.l': 1.0}, sides=6, squash=(1.1, 0.7))
         done('feet', p, mirror=True)
 
+    def bells(sw, r):
+        """A great cuff belling out below each knee, over the boot."""
+        p = P('feet')
+        sheet(p, sw, ll(), Sheet((0.171, -0.005, 0), UP, FRONT, r * 0.88, r, [(0.3, 0.7), (0.285, 0.94), (0.24, 1.03), (0.17, 0.98), (0.09, 0.78)], 0, 360), ns=12, thick=0.02, rim=RIM, top_rim=True, rim_w=0.022)
+        done('feet', p, mirror=True)
+
     def belt(sw, h=0.06, buckle=None, gem=False):
         p = P('chest'); sheet(p, RIM if sw == TRIM else sw, HIPS, Sheet((0, 0, 0), UP, FRONT, 0.325, 0.335, [(0.68 + h / 2, 1.0), (0.68, 1.03), (0.68 - h / 2, 1.0)], 0, 360, back=0.25), ns=16)
         if buckle: box(p, buckle, (0, -0.35, 0.68), (0.06, 0.02, h * 0.75), HIPS); box(p, METAL_D, (0, -0.366, 0.68), (0.038, 0.012, h * 0.42), HIPS)
@@ -349,14 +352,15 @@ def build(c, rig, mats):
         torso_plates(under=MAIL, breast=SHEET, hoops=1, tassets=2, gap=30)
         p = P('chest', matte)  # the tabard, front and back, to below the belt
         for y, w in ((-1, 1), (1, 1)):
-            sheet(p, TABARD, {'chest': 0.5, 'spine': 0.5}, Sheet((0, 0, 0), UP, (0, y, 0), 0.34, 0.35, [(1.12, 0.94), (1.0, 1.05), (0.8, 1.02), (0.66, 1.06), (0.46, 1.12)], -34, 34, keel=0.02), ns=6, thick=0.012)
+            sheet(p, TABARD, {'chest': 0.5, 'spine': 0.5}, Sheet((0, 0, 0), UP, (0, y, 0), 0.34, 0.35, [(1.17, 0.86), (1.1, 0.97), (1.0, 1.05), (0.8, 1.02), (0.66, 1.06), (0.46, 1.12)], -56, 56, keel=0.02), ns=10, thick=0.012)
         done('chest', p)
         p = P('chest')  # the belt with its gold rings
-        band(p, TRIM, (0, -0.005, 0.68), 0.35, 0.375, 0.06, HIPS, ns=16)
-        for x in (-0.12, 0.0, 0.12): band(p, METAL_D, (x, -0.39, 0.68), 0.045, 0.045, 0.02, HIPS, ns=8, z_axis=V(0, 1, 0))
+        sheet(p, LEATHER, HIPS, Sheet((0, 0, 0), UP, FRONT, 0.372, 0.392, [(0.72, 0.99), (0.68, 1.02), (0.64, 1.0)], 0, 360, back=0.262), ns=18, rim=RIM, top_rim=True, rim_w=0.014)
+        for x in (-0.13, 0.0, 0.13): tube(p, TRIM, [(x + 0.04 * math.cos(t), -0.408 + abs(x) * 0.25, 0.68 + 0.036 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 9)], [0.013] * 9, HIPS, sides=5)
         done('chest', p)
         arms(cuff=0.16, under=MAIL)
         legs(under=MAIL, flare=0.155)
+        bells(SHEET, 0.17)  # the big flared boots
 
     # ═════════ 3 Highguard (Imperial Plate): white-silver, swept blue pauldrons and boots, a blue crest ═════════
     elif c == 3:
@@ -367,14 +371,18 @@ def build(c, rig, mats):
         p = P('head')  # little swept fins at the temples
         for j in range(2): tube(p, ACCENT, [(0.44, -0.05 + 0.1 * j, 1.9 - 0.08 * j), (0.52, 0.1 + 0.1 * j, 2.08 - 0.06 * j), (0.56, 0.3 + 0.08 * j, 2.24 - 0.08 * j)], [0.05, 0.04, 0.0], HEAD, sides=4, squash=(0.4, 1))
         done('head', p, mirror=True)
-        pauldrons(3, 0.24, sw=SHEET2)
-        p = P('shoulders')  # swept up into a point at the outer edge
-        tube(p, ACCENT, [S + V(0.16, 0, 0.04), S + V(0.27, 0, 0.18), S + V(0.33, 0, 0.32)], [0.1, 0.06, 0.0], ua(), sides=4, squash=(0.35, 1))
+        pauldrons(2, 0.2, sw=SHEET2)
+        p = P('shoulders')  # great six-sided slabs of blue, one over the other, standing wide and rising to their outer edge
+        ax = V(0.24, 0, 1).normalized()
+        for r, lift, sw in ((0.33, 0.05, SHEET2), (0.22, 0.13, SHEET2)):
+            sheet(p, sw, ua(), Sheet(S + V(0.11, 0, lift), ax, (0, -1, 0), r, r * 0.86, [(r * 0.36, 0.42), (r * 0.2, 0.82), (-r * 0.1, 1.04)], 0, 360), ns=6, rim=RIM, rim_w=0.034, rim_h=0.018, cap=r * 0.42)
+        blade_geo(p, ACCENT, S + V(0.12, 0, 0.12), V(0.62, 0, 0.8), V(0, 1, 0), 0.3, 0.3, t=0.09, bend=V(0.05, 0, 0), bones=ua(), profile=WEDGE)
         done('shoulders', p, mirror=True)
         torso_plates(under=METAL_D, breast=ENGRAVED, hoops=3, tassets=2)
-        belt(TRIM, h=0.06, buckle=ACCENT)
+        belt(TRIM, h=0.075, buckle=LEATHER)
         arms(cuff=0.15, vambrace=SHEET2)
-        legs(knee=TRIM, greave=SHEET2, flare=0.15)
+        legs(knee=SHEET, greave=SHEET, flare=0.13)
+        bells(SHEET2, 0.17)  # bells of blue over silver shins
 
     # ═════════ 4 Gravebone (Deathbone Guardian): blackened violet plate, a ribcage, a hood-helm's ember slit ═════════
     elif c == 4:
@@ -386,25 +394,23 @@ def build(c, rig, mats):
         sheet(p, SHEET, HEAD, Sheet((hx, hy, 0), UP, FRONT, 0.45, 0.46, [(1.62, 0.98), (1.42, 1.02), (1.24, 1.1)], 80, 280), ns=8, rim=RIM)
         done('head', p)
         p = P('head', matte); sheet(p, DARK, HEAD, Sheet((hx, hy, 0), UP, FRONT, 0.42, 0.49, [(1.98, 0.9), (1.6, 1.0), (1.24, 0.85)], -60, 60), ns=6); done('head', p)
-        p = P('head', glow)
-        for x in (-0.13, 0.13): box(p, GEM, (x, -0.525, 1.68), (0.06, 0.012, 0.022), HEAD)
+        p = P('head')  # a copper mask in the hood's shadow, split by a dark T
+        for s in (-1, 1): sheet(p, CLOTH2, HEAD, Sheet((hx, hy, 0), UP, FRONT, 0.44, 0.53, [(1.62, 0.98), (1.45, 1.0), (1.3, 0.92)], *sorted((s * 5, s * 40))), ns=4, thick=0.02)
+        sheet(p, CLOTH2, HEAD, Sheet((hx, hy, 0), UP, FRONT, 0.44, 0.53, [(1.92, 0.94), (1.75, 0.985)], -34, 34, keel=0.03), ns=6, thick=0.02)
         done('head', p)
-        pauldrons(3, 0.23, ns=7)  # angular, with bone spines
-        p = P('shoulders', matte)
-        for k, y in enumerate((-0.09, 0.0, 0.09)): horn(p, BONE, S + V(0.04, y, 0.12), (0.3, y * 2, 1), 0.2 + 0.06 * (k == 1), 0.035, ua(), curl=(0.6, 0, 0))
+        p = P('head', glow)
+        for x in (-0.13, 0.13): box(p, GEM, (x, -0.53, 1.685), (0.048, 0.012, 0.017), HEAD)
+        done('head', p)
+        pauldrons(3, 0.23, ns=7)  # angular, dark steel flaring up off the outer edge in points
+        p = P('shoulders')
+        for y, dx, L, w in ((-0.02, 0.62, 0.36, 0.3), (-0.09, 0.95, 0.27, 0.19), (0.08, 0.95, 0.27, 0.19)): blade_geo(p, SHEET, S + V(0.09, y, 0.05), V(dx, y * 2.2, 0.8), V(0, 1, 0), L, w, t=0.08, bend=V(-0.05, 0, 0.06), bones=ua(), profile=WEDGE)
         done('shoulders', p, mirror=True)
-        torso_plates(under=METAL_D, breast=None, hoops=3, tassets=2)
-        p = P('chest')  # a breastplate worked as a ribcage: a sheet a rib
-        for i, (z, s) in enumerate(((1.17, 0.9), (1.09, 1.0), (1.01, 1.05), (0.93, 1.04))):
-            for q in (-1, 1): sheet(p, TRIM, CHEST, Sheet((0, 0, 0), UP, FRONT, 0.29, 0.3, [(z, s, 0.0), (z - 0.055, s * 1.05, 0.0)], *sorted((q * 6, q * (70 - 4 * i)))), ns=5, thick=0.03)
-        done('chest', p)
-        p = P('chest', matte); ball(p, BONE, (0, -0.365, 0.68), (0.065, 0.04, 0.065), HIPS, rings=4, sides=6); done('chest', p)  # a skull buckle
+        torso_plates(under=METAL_D, breast=ENGRAVED, hoops=3, tassets=2)
+        p = P('chest', matte); ball(p, BONE, (0, -0.365, 0.68), (0.075, 0.045, 0.065), HIPS, rings=4, sides=6); done('chest', p)  # a skull buckle
         belt(LEATHER, h=0.06)
         arms(cuff=0.14)
-        p = P('hands', matte)
-        for k in range(3): horn(p, BONE, WRIST + V(-0.16 + 0.05 * k, 0, 0.13), (0, 0, 1), 0.1, 0.022, la(), curl=(-0.4, 0, 0), sides=4)
-        done('hands', p, mirror=True)
-        legs(spike_len=0.14)
+        legs(spike_len=0.1, knee=TRIM)
+        bells(SHEET, 0.15)
 
     # ═════════ 5 Iron Vow (Valor, the Warrior's Tier 0): gunmetal and heavy gold, green gems, a gold-winged helm ═════════
     elif c == 5:
@@ -461,11 +467,11 @@ def build(c, rig, mats):
         sheet(p, SILVER, HEAD, jaw, ns=12, thick=0.03, rim=SPIKE, rim_w=0.03)
         jags(p, SPIKE, jaw, 1.43, [(-66, 0.24), (-46, 0.15), (-27, 0.1), (27, 0.1), (46, 0.15), (66, 0.24)], 0.1, 0.17, HEAD, d=(1, 0.1), t=0.035)
         jags(p, SPIKE, jaw, 1.22, [(0, 0.16), (-24, 0.1), (24, 0.1)], 0.1, 0.14, HEAD, d=(-1, 0.35), t=0.035)
-        band = SH(0.425, 0.475, [(1.96, 0.94), (1.9, 1.0), (1.84, 1.02)], -70, 70, keel=0.03)
-        sheet(p, METAL, HEAD, band, ns=12, rim=RIM, top_rim=True, rim_w=0.016)
-        jags(p, SPIKE, band, 1.95, [(0, 0.26)], 0.26, 0.13, HEAD, d=(1, 0.05), t=0.05)
+        ring = SH(0.425, 0.475, [(1.96, 0.94), (1.9, 1.0), (1.84, 1.02)], -70, 70, keel=0.03)
+        sheet(p, METAL, HEAD, ring, ns=12, rim=RIM, top_rim=True, rim_w=0.016)
+        jags(p, SPIKE, ring, 1.95, [(0, 0.26)], 0.26, 0.13, HEAD, d=(1, 0.05), t=0.05)
         emblem(p, ART3, back, 1.54, 180, 0.1, 0.14, HEAD, TRIM, out=0.02); done('head', p)
-        p = P('head'); emblem(p, GEM, band, 1.9, 0, 0.045, 0.06, HEAD, RIM); emblem(p, ART3, jaw, 1.31, 0, 0.05, 0.07, HEAD, RIM, out=0.03); done('head', p)
+        p = P('head'); emblem(p, GEM, ring, 1.9, 0, 0.045, 0.06, HEAD, RIM); emblem(p, ART3, jaw, 1.31, 0, 0.05, 0.07, HEAD, RIM, out=0.03); done('head', p)
 
         lames(3, 0.2, ART2)
         p = stand()  # a great dished disc on each shoulder, its edge all broken teeth, a second plate riveted over the crown

@@ -81,9 +81,14 @@ const bring = (r: Roster, id: string | null) => {
   if (id && c) { r.active = id; r.created = c.created; delete r.chars[id]; } else { r.active = newId(); r.created = new Date().toISOString(); }
 };
 
+/** Whether all there is on this device is the nameless level 1 the game starts with: no character made or played yet. */
+export function untouched(): boolean {
+  if (activeId() !== null || read(LIVE.run) !== null) return false;
+  try { const p = JSON.parse(read(LIVE.character) ?? '{}') as { name?: string; level?: number; xp?: number }; return !p.name && (p.level ?? 1) <= 1 && !p.xp; } catch { return false; }
+}
 /** Start a new level-1 character of a class and race (the current one is kept): stored as just its class, race and name
  *  till it's first loaded (profile.ts gives it its class's starting gear). */
-export function newCharacter(cls: ClassId = 'knight', name?: string, race: RaceId = 'human') { const r = load(); stash(r); bring(r, null); write(LIVE.character, JSON.stringify({ cls, name, ...(race === 'human' ? {} : { race }) })); save(r); }
+export function newCharacter(cls: ClassId = 'knight', name?: string, race: RaceId = 'human') { const r = load(); if (!untouched()) stash(r); bring(r, null); write(LIVE.character, JSON.stringify({ cls, name, ...(race === 'human' ? {} : { race }) })); save(r); }
 
 /** Change a character waiting in the roster (the one in play is changed through its profile). */
 function amend(id: string, change: (p: Record<string, unknown>) => void) {

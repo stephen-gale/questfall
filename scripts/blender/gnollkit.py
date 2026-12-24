@@ -152,6 +152,7 @@ class Part:
         return ob
 
 
+WEDGE = (1.0, 0.94, 0.72, 0.4, 0.0)  # (blade_geo's outline for a steel or horn point: broad at its root)
 def blade_geo(part, sw, root, D, Wd, L, w, t=0.03, bend=None, bones=None, profile=(0.4, 0.9, 1.0, 0.72, 0.0)):
     """A blade with thickness (a fur tuft, a rag flap, an ear): a diamond section at stations down its length,
     narrowing to a point; `bend` curves it, growing with the square of the distance along."""

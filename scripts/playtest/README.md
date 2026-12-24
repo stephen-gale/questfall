@@ -19,6 +19,7 @@ the log with the change:
 | `rift` | a changed class, or its sets, in a spread of dungeons and raids | `rift.mjs`; `CL=` that class, `Z=` a few steps |
 | `dungeon` | a whole dungeon or raid: its bar, its boss, home | `rift.mjs`; `Z=` steps of the road by id (`ROAD` in `rifts.ts`: `crypt`, `crypt+`), or `stone` (levelling and Tier 0), `half` (Tier 0.5), `raids`, `far` (Outland's and Northrend's dungeons) or `all`, each by one class, in turn, in the set the places before leave (`LESS=1`: the one before that); `N=1` |
 | (not logged) | one boss, one life, the same for every class: wins, time, damage dealt and taken by kind; for balance (`BOSS_EASE`) | `guardian.mjs`; `CL=`, `Z=` steps or `all`, `N=`, `STYLE=`, `ONE=1` a style a round, `LESS=1` a set further back |
+| (not logged) | a new character's first hour as a newcomer: board, flight, quests by the arrow, home, trainer; levels by the minute, quests, gear, deaths | `hour.mjs`; `CL=`, `SEED=`, `MAX=` minutes |
 | `screen` | a zone in a browser: every kind of mob, landmark and the guardian; errors and missing files | `node screen.cjs`; `Z=` |
 | `buttons` | a class's buttons pressed in a browser | `node screen.cjs`; `CLS=` |
 
