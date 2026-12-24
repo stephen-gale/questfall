@@ -37,37 +37,23 @@ bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT'
 for n, a, b, par in (('Rider', P(0, 0, 0.05), P(0, -0.1, 0.6), 'Torso'), ('RiderArm', P(-0.26, -0.08, 0.7), P(-0.5, -0.2, 0.45), 'Rider')): e = rig.data.edit_bones.new(n); e.head, e.tail, e.parent = a, b, rig.data.edit_bones[par]
 bpy.ops.object.mode_set(mode='OBJECT')
 bits, hair, arm = Part('bits'), Part('hair'), Part('arm'); parts = []
-def meta(name, fn, bone, pid, ratio=0.12, voxel=0.045):
-    mb, mo = K.family(name, 0.05); fn(lambda c, r, *a, **k: K.blob(mb, P(*c), r * U, *a, **k), lambda a, b, r0, r1: K.tube(mb, P(*a), P(*b), r0 * U, r1 * U, 7)); o = K.to_mesh(mo, name, voxel=voxel, ratio=ratio, smooth_it=3)
-    for v in o.data.attributes['pid'].data: v.value = pid
-    K.rigid(o, bone); parts.append(o); return o
-def trunk(bl, tb):
-    bl((0, 0, 0.08), 0.17, 1.1, 1, 0.9); bl((0, -0.03, 0.26), 0.15, 1.05, 0.9, 1.1); bl((0, -0.09, 0.44), 0.165, 1.15, 0.95, 1); [bl((0.11 * s, -0.13, 0.55), 0.15, 1.1, 1, 0.95) for s in (1, -1)]; tb((0, -0.14, 0.66), (0, -0.2, 0.9), 0.09, 0.07)
-    for s in (1, -1): tb((0.12 * s, 0, 0.08), (0.36 * s, -0.33, 0.02), 0.13, 0.1); tb((0.36 * s, -0.33, 0.02), (0.4 * s, -0.12, -0.42), 0.09, 0.075); bl((0.4 * s, -0.2, -0.47), 0.09, 0.95, 1.6, 0.6)
-    tb((0.27, -0.12, 0.62), (0.42, -0.2, 0.36), 0.085, 0.07); tb((0.42, -0.2, 0.36), (0.2, -0.55, 0.34), 0.07, 0.055); bl((0.17, -0.6, 0.34), 0.075)
-t1 = meta('trunk', trunk, 'Rider', CLOTH); t2 = meta('swing', lambda bl, tb: (tb((-0.27, -0.12, 0.62), (-0.46, -0.16, 0.38), 0.085, 0.07), tb((-0.46, -0.16, 0.38), (-0.5, -0.5, 0.3), 0.07, 0.055), bl((-0.5, -0.57, 0.3), 0.08)), 'RiderArm', CLOTH)
-HC = (0, -0.27, 0.96)
-def face(bl, tb):
-    h = lambda x, y, z, r, *a, **k: bl((HC[0] + x, HC[1] + y, HC[2] + z), r, *a, **k)
-    h(0, 0.05, 0.05, 0.115, 0.95, 1.2, 0.95); h(0, -0.04, -0.04, 0.085, 1, 1, 1.1); h(0, -0.08, -0.11, 0.065, 1.1, 1, 0.8); h(0, -0.13, 0.01, 0.026, 1, 1, 1.9); h(0, -0.155, -0.03, 0.03, 1, 1.2, 0.9)
-    for s in (1, -1): h(0.05 * s, -0.1, 0.045, 0.034, 1.4, 0.8, 0.6)
-hd = meta('face', face, 'Rider', HEAD, ratio=0.2, voxel=0.03); ht = K.surface([hd]); H = lambda x, y, z: P(HC[0] + x, HC[1] + y, HC[2] + z)
 tg = lambda p, d, L, w, pid, bone, part=bits, **k: K.tongue(part, V(p), V(d), L * U, w * U, pid, bone, **{'sides': 6, 'rings': 6, **k})
-for s in (1, -1):
-    loc = K.hit(ht, H(0.045 * s, -2, 0.012), V((0, 1, 0)))[0]; loc and K.ellipsoid(bits, loc, (0.022 * U, 0.012 * U, 0.012 * U), EYE, 'Rider', seg=8, rings=5, g=1)
-    tg(H(0.09 * s, 0.04, 0.03), (0.75 * s, 0.6, 0.55), 0.36, 0.06, HEAD, 'Rider', flat=0.32, bend=V((0, 0.2, 0.4)), bendk=0.4, profile=lambda t: 0.6 + t - 1.6 * t ** 2.4); tg(H(0.055 * s, -0.1, -0.11), (0.6 * s, -0.8, -0.1), 0.24, 0.03, TUSK, 'Rider', bend=V((0, 0, 1)), bendk=1.4, rings=8)
+import herokit      # (he's the players' own troll, sat up here: herokit.py's `seated`)
+body_, J, HC, hsz = herokit.seated('knight_troll', P(0, 0.05, 0.1), U, dict(skin=HEAD, hair=HAIR, eyes=EYE, body=CLOTH, legs=CLOTH), ('Rider', 'RiderArm', 'Rider')); parts += body_
+hs = hsz.x; H = lambda x, y, z: HC + V((x, y, z)) * hs * U
 for i in range(3):
     for k in range(7): u = (k - 3) / 3; a = -0.35 + 0.7 * i; tg(H(0.06 * u, -0.02 + 0.07 * i, 0.13 - 0.03 * i), (0.7 * u, -0.45 + 0.6 * i, 1.1 - 0.25 * i), 0.24 - 0.03 * abs(u), 0.045, HAIR, 'Rider', hair, bend=V((0, 0.6, -0.4)), bendk=0.5, flat=0.6)
 ball = lambda p, r, pid, bone, part=bits, g=0.6, rot=None: K.ellipsoid(part, V(p), tuple(q * U for q in r), pid, bone, rot=rot, seg=12, rings=7, g=g)
 q_ = lambda a: O.rot((0, 1, 0), a)
 for s, b in ((1, 'Rider'), (-1, 'RiderArm')):
-    for i in range(3): ball(P((0.27 + 0.05 * i) * s, -0.1, 0.73 - 0.055 * i), (0.17 - 0.012 * i, 0.17 - 0.01 * i, 0.075), CLOTH if i % 2 == 0 else METAL, b, rot=q_(0.5 * s + 0.12 * i * s), g=0.8 - 0.2 * i)
-    e = P(0.42 * s if s > 0 else -0.46, -0.18, 0.37); ball(e, (0.09, 0.09, 0.09), METAL, b)
-    ball(P(0.36 * s, -0.36, 0.05), (0.1, 0.09, 0.1), METAL, 'Rider', g=0.9); a, c = P(0.375 * s, -0.27, -0.12), P(0.4 * s, -0.13, -0.4); K.lathe(bits, a, c - a, [(0, 0.1 * U), (0, 0.13 * U), ((c - a).length, 0.105 * U), ((c - a).length, 0.08 * U)], CLOTH, 'Rider', sides=12); N.ring(bits, a, c - a, 0.115 * U, 0.05 * U, 0.03 * U, METAL, 'Rider', sides=12); N.ring(bits, c, c - a, 0.09 * U, 0.05 * U, 0.025 * U, METAL, 'Rider', sides=12)
-K.lathe(bits, P(0, -0.02, 0.13), V((0, -0.1, 1)), [(0, 0.15 * U), (0, 0.205 * U), (0.07 * U, 0.205 * U), (0.07 * U, 0.15 * U)], METAL, 'Rider', sides=16)
+    sh, e, ha, kn, an = (J[s][k] for k in ('sh', 'el', 'ha', 'kn', 'an'))
+    for i in range(3): ball(sh + V(((0.02 + 0.06 * i) * s, 0, 0.06 - 0.06 * i)) * U, (0.17 - 0.012 * i, 0.18 - 0.01 * i, 0.08), CLOTH if i % 2 == 0 else METAL, b, rot=q_(0.5 * s + 0.12 * i * s), g=0.8 - 0.2 * i)
+    a, c = e.lerp(ha, 0.05), e.lerp(ha, 0.7); K.lathe(bits, a, c - a, [(0, 0.1 * U), (0, 0.15 * U), ((c - a).length, 0.12 * U), ((c - a).length, 0.08 * U)], METAL, b, sides=12)
+    ball(kn, (0.13, 0.12, 0.12), METAL, 'Rider', g=0.9); a, c = kn.lerp(an, 0.2), an; K.lathe(bits, a, c - a, [(0, 0.1 * U), (0, 0.15 * U), ((c - a).length, 0.13 * U), ((c - a).length, 0.09 * U)], CLOTH, 'Rider', sides=12); N.ring(bits, c, c - a, 0.12 * U, 0.05 * U, 0.025 * U, METAL, 'Rider', sides=12)
+K.lathe(bits, P(0, -0.02, 0.13), V((0, -0.1, 1)), [(0, 0.15 * U), (0, 0.265 * U), (0.07 * U, 0.265 * U), (0.07 * U, 0.15 * U)], METAL, 'Rider', sides=16)
 for a in (-0.9, 0, 0.9): ball(P(0.11 * a, -0.27 + 0.03 * abs(a), 0.52), (0.055, 0.03, 0.075), METAL, 'Rider')
 # his blade: a long pale edge on a red haft, held out over the raptor's shoulder
-hnd = P(-0.5, -0.57, 0.3); d = V((-0.28, -0.35, 1)).normalized(); a0, a1 = hnd - d * 0.5 * U, hnd + d * 0.45 * U; K.lathe(arm, a0, d, [(0, 0), (0, 0.026 * U), ((a1 - a0).length, 0.026 * U), ((a1 - a0).length, 0)], CLOTH, 'RiderArm', sides=7)
+hnd = J[-1]['ha']; d = V((-0.28, -0.35, 1)).normalized(); a0, a1 = hnd - d * 0.5 * U, hnd + d * 0.45 * U; K.lathe(arm, a0, d, [(0, 0), (0, 0.026 * U), ((a1 - a0).length, 0.026 * U), ((a1 - a0).length, 0)], CLOTH, 'RiderArm', sides=7)
 tg(hnd + d * 0.42 * U, d, 0.95, 0.13, STEEL, 'RiderArm', arm, flat=0.18, bend=V((0, 1, 0)), bendk=0.45, rings=9, profile=lambda t: (0.75 + 0.6 * t) * (1 - t ** 3)); tg(hnd + d * 0.45 * U, d + V((0, 1.2, 0)), 0.26, 0.06, STEEL, 'RiderArm', arm, flat=0.3); K.ellipsoid(arm, hnd + d * 0.43 * U, (0.06 * U,) * 3, METAL, 'RiderArm', seg=9, rings=6, g=0.7)
 
 # ---- The raptor's armour: shells raised off its own skin ----
@@ -116,7 +102,7 @@ O.key('Idle', lambda t: {'Rider': ((1, 0, 0), 2 * O.S(t)), 'RiderArm': ((1, 0, 0
 def paint(b):
     one = np.ones_like(b.g); S_ = 1 / 2.6
     red = b.hide(rgb(66, 6, 8), rgb(168, 24, 20), rgb(236, 84, 56), 2.2) * b.occ; gold = b.metal(rgb(96, 34, 20), rgb(236, 128, 64)); red = mix(red, rgb(240, 130, 70), ss(0.85, 0.97, np.sin(b.z * 7)) * 0.4); sk = b.hide(rgb(46, 84, 118), rgb(104, 160, 192), rgb(176, 220, 232), 2.0) * b.occ
-    hd = mix(sk, rgb(12, 20, 34), np.exp(-(((b.ax / U - 0.046) / 0.03) ** 2 + ((b.z - H(0, 0, 0.012).z) / U / 0.02) ** 2)) * ss(0.1, 0.5, b.front) * 0.85)
+    hd = mix(sk, rgb(12, 20, 34), 0 * np.exp(-(((b.ax / U - 0.046) / 0.03) ** 2 + ((b.z - H(0, 0, 0.012).z) / U / 0.02) ** 2)) * ss(0.1, 0.5, b.front) * 0.85)
     bone = b.horn(rgb(120, 112, 96), rgb(188, 176, 150), rgb(232, 222, 196)); stripe = ss(0.55, 0.7, np.sin((b.z * 4.2 + b.y * 3.0))); msk = mix(bone, rgb(48, 50, 58), stripe * 0.85); iron = b.metal(rgb(40, 44, 54), rgb(168, 176, 190)); zig = ss(0.02, -0.02, (b.z - 1.95) - 0.16 * np.abs(np.mod(b.y * 3.2 + b.x * 2, 2) - 1)) * ss(1.62, 1.66, b.z); arm_ = b.z < 3.9
     ir = np.where((b.y > -1.0) & (b.z < 2.8) & (b.z > 1.4), mix(iron, bone, zig), iron); ir = np.where((b.z > SEAT.z - 0.6) & (b.y < 0.1), np.where(b.y < -3.4, iron, gold), ir)
     return b.layer(red, ((CLOTH, red), (HEAD, hd), (SKIN, sk), (HAIR, b.fur(rgb(120, 6, 6), rgb(226, 30, 20), rgb(255, 120, 70))), (METAL, ir), (LEATHER, b.hide(rgb(24, 20, 22), rgb(72, 60, 60), rgb(130, 112, 104), 2.0) * b.occ), (BONE, msk), (STEEL, b.metal(rgb(150, 156, 170), rgb(255, 255, 255))), (PLUME, b.fur(rgb(6, 14, 14), rgb(24, 44, 42), rgb(72, 110, 100))), (TUSK, bone), (EYE, rgb(255, 220, 90) * one)))

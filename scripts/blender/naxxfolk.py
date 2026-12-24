@@ -21,6 +21,7 @@ _form = sys.argv[-1]
 from naxxflesh import *
 from naxxflesh import FORMS as _F, seam, links
 from outhalls import visage, facepaint, trunk
+from herokit import Hero
 _F.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 PLATE, TRIM = 17, 18
@@ -98,7 +99,7 @@ def naxcult():
 
 @form
 def faerlina():
-    m = Man(KK, OUT, 'Faerlina', leg=2.6, sh=0.2, arm=1.25, w=0.78, ak=0.62, lk=0.4, hk=0.78, fk=0.8, waist=0.92, toes=0, female=True, more=trunk, bend={'spine': 2, 'chest': 4, 'head': -4}, body_ratio=0.1); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Faerlina', 'mage', dye=dict(hair=(rgb(90, 24, 12), rgb(240, 140, 90))), keep=(HAIR,)); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.05, female=True, brow=0.4, jaw=0.75, eye=(0.021, 0.009, 0.012)); hp = m.hp; mane(m, 0.3, 0.07, n=11, a0=0.75, cap=(0.142, 0.155, 0.145)); [tg(hp(0.035 * k, -0.1, 0.175), (0.12 * k, -0.7, -0.6), 0.12, 0.05, HAIR, part=m.hair, bend=V((0, 0, -1)), bendk=0.8, flat=0.5) for k in (-1.6, -0.8, 0, 0.8, 1.6)]
     for s, x in SIDES:
         m.shell(s, x, (0.05, 0, 0.05), (0.14, 0.16, 0.12), LEATHER, 0.35, 0.6); u = bh(f'upperarm.{x}'); m.ball(u + V((0.09 * s, -0.1, 0.15)), (0.075, 0.06, 0.085), GLOW, f'upperarm.{x}', g=0.9); ring(m.bits, u + V((0.09 * s, -0.1, 0.15)), V((0.2 * s, -1, 0.2)), 0.07, 0.03, 0.02, METAL, f'upperarm.{x}', sides=11)
@@ -117,7 +118,7 @@ def faerlina():
 
 @form
 def noth():
-    m = robed('Noth', leg=2.5, fingers=3, hk=1.1); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Noth', 'knight', dye=dict(hair=(rgb(120, 116, 130), rgb(240, 236, 244))), keep=(HAIR,)); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.15, at=(0, -0.04, 0.2), brow=0.75, jaw=1.2, eye=(0.018, 0.009, 0.011), nose=1.1); hp = m.hp; mane(m, 0.52, 0.075, n=12, a0=1.0, cap=(0.144, 0.158, 0.148)); wide_sleeves(m, r=0.15)
     for s, x in SIDES:
         m.ball(hp(0.135 * s, 0.0, 0.0), (0.02, 0.035, 0.05), HEAD, 'head'); [tg(hp((0.1 - 0.02 * k) * s, -0.075 - 0.03 * k, -0.02), (0.1 * s, -0.3, -1), 0.62, 0.05, HAIR, part=m.hair, bend=V((0, 0.3, -1)), bendk=0.3, rings=8, flat=0.7, profile=lambda t: 1 - 0.5 * t ** 2) for k in range(2)]; p = hp(0.09 * s, -0.14, -0.33); ring(m.bits, p, V((0.1 * s, -0.1, -1)), 0.045, 0.05, 0.018, TRIM, 'head', sides=9)
@@ -134,7 +135,7 @@ def noth():
 
 @form
 def heigan():
-    m = robed('Heigan', leg=2.7, sh=0.31, w=0.96); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Heigan', 'knight', 'deathless', dye=dict(skin=(rgb(96, 86, 96), rgb(222, 208, 200)), hair=(rgb(60, 56, 60), rgb(150, 140, 140)))); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.05, at=(0, -0.05, 0.18), brow=0.7, jaw=1.1, eye=(0.02, 0.009, 0.012)); hp = m.hp; beard(m, 0.95, 0.075, wide=1.1, rows=4)
     # the hood: a beast's skull, its horns swept out and up, red wings of cloth standing behind
     m.ball(hp(0, 0.03, 0.1), (0.17, 0.18, 0.15), BONE, 'head', g=0.6, seg=16, rings=10); m.ball(hp(0, -0.11, 0.12), (0.1, 0.1, 0.075), BONE, 'head', rot((1, 0, 0), 0.5), 0.8); [m.ball(hp(0.065 * s, -0.155, 0.115), (0.034, 0.024, 0.026), MOUTH, 'head', g=0) for s in (1, -1)]; tg(hp(0, -0.17, 0.09), (0, -0.4, -1), 0.12, 0.045, BONE, rings=4)
@@ -160,7 +161,7 @@ def heigan():
 
 @form
 def razuvious():
-    m = Man(KK, OUT, 'Razuvious', leg=2.9, sh=0.36, arm=1.45, w=1.08, ak=1.05, lk=0.95, hk=1.2, fk=1.1, toes=0, waist=0.82, wide=1.25, fingers=3, hump=0.25, spine=1.05, bend={'chest': 4, 'head': -4}); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Razuvious', 'knight', dye=dict(hair=(rgb(40, 20, 12), rgb(168, 110, 76))), pad=0.72); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     visage(m, 1.15, at=(0, -0.05, 0.2), brow=0.8, jaw=1.35, eye=(0.018, 0.009, 0.011), nose=1.1); hp = m.hp; m.ball(hp(0, 0.03, 0.085), (0.168, 0.18, 0.17), HAIR, 'head', g=0.3, seg=16, rings=10); beard(m, 0.09, 0.042, rows=2)
     for i in range(4):
         for k in range(6): u = (k - 2.5) / 2.5; tg(hp(0.085 * u, -0.09 + 0.055 * i, 0.16 + 0.02 * (i in (1, 2))), (0.55 * u, -0.45 + 0.3 * i, 1), 0.14, 0.045, HAIR, part=m.hair, rings=4)

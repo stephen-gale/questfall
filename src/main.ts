@@ -31,6 +31,7 @@ import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions
 import { companionIcon } from './ui/companion';
 import { KIND_ORDER, FOR_SALE, MOUNT_IDS, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
 import { mountIcon } from './ui/mounts';
+import { armsAt, bossItem } from './engine/bossLoot';
 import { addCompanion, openStacks, addMount, buyMount, buyRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellTrash, trashOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon as iconOf, slotIcon } from './ui/itemIcons';
@@ -40,7 +41,7 @@ import { GearIcons } from './ui/gearIcons';
 import { allEarned, checkAchievements, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
 import { bossesIn, bossLore, loreOpen, placeLore } from './ui/lore';
 import { ACHIEVEMENTS, ACHIEVEMENT_POINTS, CATEGORIES, REGIONS, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
-import { completed, tallies, type Found } from './ui/dungeonLeft';
+import { bossesAt, completed, tallies, type Found } from './ui/dungeonLeft';
 import { ROAD, riftSpot, roadReached, stepOf, stepOpen, stepsOpen, type Step } from './engine/rifts';
 import type { Input, Rift, State } from './engine/types';
 import { buzz, hushAudio, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
@@ -1254,7 +1255,7 @@ async function start() {
     state.bounty = true; // (Last Stand: bounties, whatever the save)
     fixCounts(state); tidyBounties(state); // (an old save's Questfall quests gone: three bounties, one a zone)
     fitCamps(state); // (camps from an older layout started afresh)
-    roadReady(); { const { road, rifts, tokens } = profile.recent!; Object.assign(state.recent, { road, rifts: [...(rifts ?? [])], tokens: { ...tokens } }); } // (the character's own, whatever the save)
+    roadReady(); { const { road, rifts, tokens, arms } = profile.recent!; Object.assign(state.recent, { road, rifts: [...(rifts ?? [])], tokens: { ...tokens }, arms: [...(arms ?? [])] }); } // (the character's own, whatever the save)
     state.looks = [...(profile.looks ?? [])]; state.talents = { ...profile.talents }; state.rageAbility = profile.rageAbility ?? state.rageAbility;
     state.cls = profile.cls; state.trained = [...(profile.trained ?? [])]; state.ranks = { ...profile.ranks }; state.rides = mounted(profile); state.mount = profile.mount; state.pets = [...(profile.pets ?? [])]; state.mounts = [...(profile.mounts ?? [])]; state.player.shotT ??= 0; state.difficulty = profile.difficulty ?? state.difficulty; // (changed in Settings on the home screen, after Change character)
     state.skills = [...(profile.skills ?? [])]; state.kit = kitOf(profile.worn, profile.cls, profile.level, state.skills); if (!stylesOf(state.kit, state.level, state.skills).includes(state.style)) state.style = 'shield';
@@ -1854,7 +1855,7 @@ async function start() {
     if (stoneFresh()) { profile.stoneOpen = stepsOpen(state.level, state.recent); saveProfile(profile); }
     const r = state.rift, open = (st: Step) => riftsAny() || stepOpen(state.level, state.recent, st.id);
     const furthest = ROAD.reduce((at, st, i) => stepOpen(state.level, state.recent, st.id) ? i : at, 0);
-    let face: 'dungeon' | 'pieces' | 'lore' | 'all' = 'all', at = ROAD.findIndex(st => st.id === (r && !r.home ? r.id : profile.stoneLast)); // (Steve: "default selected on the previous one ran")
+    let face: 'dungeon' | 'pieces' | 'arms' | 'lore' | 'all' = 'all', at = ROAD.findIndex(st => st.id === (r && !r.home ? r.id : profile.stoneLast)); // (Steve: "default selected on the previous one ran")
     if (at < 0) at = furthest;
     const under = (st: Step) => st.set === null ? `Level ${st.level}` : `Tier ${TIER_NAMES[st.set]}`;
     const found = foundNow(), full = new Set(ROAD.filter(st => completed(st, found)).map(st => st.id)); // (nothing's found while the card's up)
@@ -1866,7 +1867,7 @@ async function start() {
       + (r ? `<p class="deep"><b>${esc(BIOME_LABEL[r.zone])}</b><span>${r.id.endsWith('+') ? `Tier ${TIER_NAMES[stepOf(r.id)!.set!]} · ` : ''}${Math.floor(r.fill / RIFT.need * 100)}%</span></p><button class="ok in">Continue</button>` : '')
       + '<div class="tens"><button data-page="-1" aria-label="Earlier">‹</button><div class="which"><b></b><span></span></div><button data-page="1" aria-label="Later">›</button></div>'
       + `<div class="sfilter"><button class="alt" aria-expanded="false">Filters <span class="caret">▾</span></button><div class="menu" hidden>${([['unavail', 'Show unavailable'], ['done', 'Show completed']] as const).map(([k, name]) => `<label><input type="checkbox" data-filt="${k}" ${stoneFilter[k] ? 'checked' : ''}><span>${name}</span></label>`).join('')}</div></div>`
-      + '<div class="top"><div class="art"></div><button class="alt tolore">Lore</button></div><div class="left"></div><h3 class="setline"></h3><div class="tokens"><span></span><button class="alt"></button></div><div class="list"></div><button class="ok go"></button><button class="all again">Start again</button><button class="all back">Back</button></div>';
+      + '<div class="top"><div class="art"></div><button class="alt tolore">Lore</button></div><div class="left"></div><button class="alt toarms"></button><h3 class="setline"></h3><div class="tokens"><span></span><button class="alt"></button></div><div class="list"></div><button class="ok go"></button><button class="all again">Start again</button><button class="all back">Back</button></div>';
     const q = <T extends HTMLElement>(sel: string) => questCard.querySelector<T>(sel)!;
     const show = () => {
       const st = ROAD[at], set = st.set, ok = open(st), one = face === 'dungeon', list = q('.list');
@@ -1877,11 +1878,14 @@ async function start() {
       q('.art').innerHTML = `<span class="zone">${zoneIcon(st.zone)}</span>`;
       // What's left there (its set has a line of its own, below).
       q('.left').innerHTML = tallies(st, found).map(t => t.kind === 'set' ? '' : `<p${t.got >= t.of ? ' class="full"' : ''}>${LEFT_NAMES[t.kind][t.of === 1 ? 0 : 1]}<b>${t.got} / ${t.of}</b></p>`).join('');
+      // Its bosses' own weapons and shields your class can use, on a face of their own (finds, not part of Completed: another place's may be better by then).
+      const arms = armsAt(bossesAt(st.zone), profile.cls), had = arms.filter(a => state.recent.arms?.includes(a.look));
+      q('.toarms').hidden = !one || !arms.length; q('.toarms').innerHTML = `Bosses' weapons<b>${had.length} / ${arms.length}</b>`;
       const got = set === null ? null : setGot(set);
-      q('.setline').hidden = !got || face === 'all' || face === 'lore'; q('.setline').innerHTML = got ? `${got.name}<span>${got.n}</span>` : '';
+      q('.setline').hidden = !got || face === 'all' || face === 'lore' || face === 'arms'; q('.setline').innerHTML = got ? `${got.name}<span>${got.n}</span>` : '';
       // His tokens of the set, and what they buy (Steve 2026-12-24: "Trade X tokens for a set piece. So always progressing").
       const has = state.recent.tokens?.[set ?? -1] ?? 0, price = RIFT_LOOT.price, go = q<HTMLButtonElement>('.go');
-      q('.tokens').hidden = set === null || face === 'all' || face === 'lore'; q('.tokens span').innerHTML = `${TOKEN}Tokens <b>${has} / ${price}</b>`; q('.tokens button').textContent = one ? 'Set pieces' : 'Back';
+      q('.tokens').hidden = set === null || face === 'all' || face === 'lore' || face === 'arms'; q('.tokens span').innerHTML = `${TOKEN}Tokens <b>${has} / ${price}</b>`; q('.tokens button').textContent = one ? 'Set pieces' : 'Back';
       const mine = r?.id === st.id; go.hidden = !one; go.disabled = !ok && !mine; go.textContent = mine ? 'Continue' : ok ? 'Enter' : stepLock(at);
       q('.back').hidden = face === 'pieces' || face === 'all'; q('.again').hidden = !one || !mine;
       if (r) q('.deep').hidden = q('.in').hidden = face !== 'all'; // (on its own page, Enter goes on with it)
@@ -1892,7 +1896,15 @@ async function start() {
         for (const b of list.querySelectorAll<HTMLElement>('[data-at]')) b.addEventListener('click', () => { at = +b.dataset.at!; face = 'dungeon'; sfx.pick(); show(); });
         requestAnimationFrame(() => list.querySelector(`[data-at="${near}"]`)?.scrollIntoView({ block: 'center' }));
       } else if (face === 'lore') list.innerHTML = canRead(st.zone) ? loreOf(st.zone) : `<p class="loreshut"><i class="lock" aria-label="Locked"></i>${esc(stepLock(at))}</p>`;
-      else if (face === 'pieces' && set !== null) {
+      else if (face === 'arms') {
+        const items = arms.map((a, i) => bossItem(a, profile.cls, i, st));
+        list.innerHTML = `<div class="rewards">${items.map((it, i) => `<button class="rw" data-arm="${i}" aria-label="${esc(it.name)}">${itemIcon(it, 38)}${had.includes(arms[i]) ? '<i class="up">✓</i>' : ''}</button>`).join('')}</div><div class="rwinfo"></div>`;
+        for (const b of list.querySelectorAll<HTMLElement>('[data-arm]')) b.addEventListener('click', () => {
+          const it = items[+b.dataset.arm!], by = bossesAt(st.zone).filter(g => arms[+b.dataset.arm!].from.includes(g)); sfx.pick();
+          list.querySelectorAll('.rw').forEach(o => o.classList.toggle('sel', o === b));
+          list.querySelector('.rwinfo')!.innerHTML = `<p class="by">${by.map(g => esc(ENEMY_NAMES[g])).join(', ')}</p>` + itemCard(it) + versus(it);
+        });
+      } else if (face === 'pieces' && set !== null) {
         const kinds = Object.keys(SETS[set][profile.cls].pieces) as ItemKind[], full = profile.bag.length >= bagSize(profile);
         list.innerHTML = `<div class="rewards">${kinds.map(k => { const it = epicItem(profile.cls, k, 0, set); return `<button class="rw" data-piece="${k}" aria-label="${esc(it.name)}">${itemIcon(it, 38)}${gotPiece(k, set) ? '<i class="up">✓</i>' : ''}</button>`; }).join('')}</div><div class="rwinfo"></div><div class="foot"><button class="ok trade" disabled>${full ? 'Bag full' : `Trade ${price} tokens`}</button></div>`;
         let kind: ItemKind | null = null;
@@ -1912,13 +1924,14 @@ async function start() {
     q('.go').addEventListener('click', () => go(r?.id === ROAD[at].id ? 'in' : { id: ROAD[at].id }));
     q('.again').addEventListener('click', () => go({ id: ROAD[at].id }));
     q('.tokens button').addEventListener('click', () => { face = face === 'pieces' ? 'dungeon' : 'pieces'; show(); });
+    q('.toarms').addEventListener('click', () => { face = 'arms'; sfx.pick(); show(); });
     q('.tolore').addEventListener('click', () => { face = 'lore'; sfx.pick(); show(); });
     q('.back').addEventListener('click', () => { face = face === 'dungeon' ? 'all' : 'dungeon'; show(); });
     const filters = q('.sfilter button'), menu = q('.sfilter .menu'), fold = (shut: boolean) => { menu.hidden = shut; filters.setAttribute('aria-expanded', `${!shut}`); };
     filters.addEventListener('click', () => fold(!menu.hidden));
     q('.stone').addEventListener('click', e => { if (!menu.hidden && !(e.target as HTMLElement).closest('.sfilter')) { fold(true); e.stopPropagation(); } }, true); // (a tap outside only shuts it)
     questCard.querySelectorAll<HTMLInputElement>('[data-filt]').forEach(c => c.addEventListener('change', () => { stoneFilter[c.dataset.filt as keyof typeof stoneFilter] = c.checked; sfx.pick(); show(); }));
-    questCard.querySelectorAll<HTMLElement>('[data-page]').forEach(b => b.addEventListener('click', () => { at = beside(+b.dataset.page!) ?? at; if (ROAD[at].set === null && face === 'pieces') face = 'dungeon'; show(); }));
+    questCard.querySelectorAll<HTMLElement>('[data-page]').forEach(b => b.addEventListener('click', () => { at = beside(+b.dataset.page!) ?? at; if (face === 'arms' || ROAD[at].set === null && face === 'pieces') face = 'dungeon'; show(); }));
     sfx.talk();
   };
   /** The portal home, in a dungeon once its boss is down. */

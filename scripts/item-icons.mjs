@@ -13,9 +13,10 @@ const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright'
 const OUT = 'public/item-icons', SLOTS = ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet'];
 // How each weapon is laid (gearShots.ts, weaponIcon): any not listed runs corner to corner; a long pole is cropped to its head.
 const HOW = {
-  pole: ['astralis', 'crimson_halberd', 'dominion_staff', 'dunebarb', 'frostbarb_spear', 'glamour_rod', 'gnarled_staff', 'lightbinder', 'scholars_charge', 'silverspire_staff', 'smiting_halberd', 'soulwick', 'stormroot', 'tribal_spear', 'worn_spear', 'corpsehewer'],
-  bow: ['ash_shortbow', 'bonewing_bow', 'strikeshot_bow', 'thornbough_longbow', 'thunderstring', 'venomspit_bow', 'worn_bow'],
-  shield: ['worn_shield', 'redmask_buckler', 'vigil_heater', 'highguard_heater', 'skullfire_shield', 'drillspike_disk', 'ashen_bulwark', 'sunward_aegis'],
+  pole: ['astralis', 'crimson_halberd', 'dominion_staff', 'dunebarb', 'frostbarb_spear', 'glamour_rod', 'gnarled_staff', 'lightbinder', 'scholars_charge', 'silverspire_staff', 'smiting_halberd', 'soulwick', 'stormroot', 'tribal_spear', 'worn_spear', 'corpsehewer', 'living_root', 'emberstone_staff', 'impaling_harpoon', 'odos_ley_staff', 'rod_sleepwalker', 'kams_stick', 'hydrocane', 'prophet_spine', 'stonekeeper_spire', 'vexing_cane', 'spire_hakkar', 'smoldering_claw', 'kindling_stave', 'chillpike', 'trindlehaven', 'stoneflower', 'monstrous_glaive', 'doomsaw', 'slavedriver', 'shadowstrike', 'shadow_wing', 'shadow_flame', 'fish_terminator', 'tigule_harpoon', 'jindo_judgement', 'pitchfork', 'staff_ruins', 'qiraji_prophets', 'spire_twilight', 'brimstone_staff', 'eye_nerub', 'soulseeker'],
+  bow: ['ash_shortbow', 'bonewing_bow', 'strikeshot_bow', 'thornbough_longbow', 'thunderstring', 'venomspit_bow', 'worn_bow', 'fallenroot_bow', 'nightstalker_bow', 'baelog_bow', 'houndmaster_bow', 'satyrs_bow', 'screeching_bow', 'heartstriker', 'mandokir_sting', 'taut_sinew', 'huhuran_stinger', 'soulstring'],
+  shield: ['worn_shield', 'redmask_buckler', 'vigil_heater', 'highguard_heater', 'skullfire_shield', 'drillspike_disk', 'ashen_bulwark', 'sunward_aegis', 'kreshs_back', 'central_core', 'heart_agamaggan', 'olaf_shield', 'petrified_bark', 'draconian_deflector', 'nerubenkan', 'malistar', 'red_dragonscale', 'elementium', 'aegis_blood_god', 'buru_skull', 'wormscale', 'plague_bearer', 'deaths_bargain', 'face_death'],
+  crossbow: ['stoneshatter', 'imminent_doom', 'slavemaker'],
 };
 const how = n => n.startsWith('orb_') ? 'orb' : n.startsWith('quiver_') ? 'quiver' : n.startsWith('xbow_') ? 'crossbow' : Object.keys(HOW).find(k => HOW[k].includes(n)) ?? 'long';
 
@@ -33,7 +34,7 @@ for (const cls of ['knight', 'paladin', 'archer', 'rogue', 'druid', 'mage', 'pri
 const [part, of] = (process.env.SHARD ?? '0/1').split('/').map(Number);
 const want = (process.argv.length > 2 ? process.argv.slice(2) : Object.keys(jobs)).filter((_, i) => i % of === part);
 mkdirSync(OUT, { recursive: true });
-const vite = await createServer({ server: { port: 5200 + part, host: '127.0.0.1' }, logLevel: 'error', cacheDir: `node_modules/.vite-icons-${part}` }); await vite.listen();
+const vite = await createServer({ server: { port: 5200 + part, host: '127.0.0.1', hmr: false, watch: null }, logLevel: 'error', cacheDir: `node_modules/.vite-icons-${part}` }); await vite.listen();
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 try {
   const page = await browser.newPage();

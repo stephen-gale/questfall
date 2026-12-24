@@ -14,6 +14,7 @@
 #   python scripts/blender/outraids.py <KayKit Adventurers dir> <out dir> <form>
 # writes <out>/<form>.glb, <form>.blend and <form>_texture.png, the coats as <form>-<coat>_texture.png. (Briefs: models branch.)
 import sys, os
+from herokit import Hero
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 _beast = sys.argv[-1] in ('fleshbeast', 'magtheridon', 'brutallus')
 FORMS = {}
@@ -87,7 +88,7 @@ def orcface(m, k=1.2, at=(0, -0.08, 0.18), female=False, brow=1.0):
 
 @form
 def blackhand():
-    m = Man(KK, OUT, 'Blackhand', leg=2.9, sh=0.46, arm=1.5, w=1.12, ak=1.05, lk=1.0, hk=1.5, fk=1.35, waist=0.95, toes=0, fingers=3, wide=1.55, hump=0.8, bend={'spine': 3, 'chest': 8, 'head': -10}, body_ratio=0.07); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Blackhand', 'knight', 'orc', dye=dict(skin=(rgb(54, 74, 10), rgb(196, 220, 92)), hair=(rgb(50, 6, 6), rgb(216, 70, 50))), pad=0.75, grip=0.7); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     orcface(m, 1.4, at=(0, -0.12, 0.2)); hp = m.hp; [tg(hp(0.03 * math.sin(k * 2.1), 0.05 + 0.02 * k, 0.17), (0.25 * math.sin(k * 2.1), 0.3 + 0.12 * k, 1), 0.3 - 0.02 * k, 0.06, HAIR, part=m.hair, bend=V((0, 1, -0.4)), bendk=0.9) for k in range(6)]; ring(m.bits, hp(0, 0.06, 0.17), V((0, 0.2, 1)), 0.05, 0.05, 0.025, TRIM, 'head', sides=10)
     K.lathe(m.bits, HD + V((0, -0.02, -0.08)), V((0, -0.15, 1)), [(0, 0.32), (0.1, 0.27), (0.18, 0.25), (0.16, 0.2)], PLATE, 'chest', sides=16); ring(m.bits, HD + V((0, -0.05, 0.08)), V((0, -0.15, 1)), 0.25, 0.035, 0.025, FIN, 'chest', sides=16)
     # the breastplate, ridged; an upright blade of steel by each side of his neck; shoulders with one white horn as thick as his arm

@@ -3033,6 +3033,102 @@ comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"
 - **Leaving:** the Hearthstone. It waits as you left it, bar and all, and so it does if you close the game; or start another (one at a time). No flying or walking out.
 - **Falling:** you run back from the way in; the bar is kept, the boss is whole again.
 
+### Bosses' own weapons and shields
+
+Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic loot". Every boss of the old world's dungeons and raids leaves WoW's best-known weapons and shields of his own (`src/engine/bossLoot.ts`), only ever ones your class can use, each with its own model and picture. In a dungeon where only the last boss stands, he leaves what the others there do in WoW. No legendaries. (What follows is Claude's.)
+
+- **How often** (`RIFT_LOOT`): half of what a raid's other bosses leave, and of what a boss leaves where there's no set, is one of his own (`own`); a last boss with a set leaves one besides his piece and token 30% of the time (`ownLast`).
+- **How good** (`bossItem`): a rare (1.5× a green's points) in the levelling dungeons, five levels above the dungeon's, and at Tier 0; past that an epic, its points between the set before the place's and its own. 60% go to your class's main attribute, the rest to Stamina.
+- **At the Meeting Stone**: Bosses' weapons on a place's page lists those your class can use, who leaves each, and ticks the ones you've had (`Recent.arms`). They don't count towards Completed.
+
+| Boss | Leaves |
+| --- | --- |
+| Taragamon the Hungerer (Ragefire Cavern) | Cursed Felblade (one-handed sword) |
+| Mutanus the Devourer (The Wailing Caves) | Venomstrike (bow), Stinging Viper (one-handed mace), Living Root (staff), Kreshe's Back (shield) |
+| Edwin VanCleeve (The Dead Mines) | Cruel Barb (one-handed sword), Smite's Mighty Hammer (two-handed mace), Smite's Reaver (one-handed axe), Cookie's Tenderiser (one-handed mace), Emberstone Staff (staff), Buzzer Blade (dagger), Impaling Harpoon (spear) |
+| Archmage Arugal (Shadefang Keep) | Butcher's Cleaver (one-handed axe), Meteor Shard (dagger), Oddo's Ley Staff (staff), Arced War Axe (two-handed axe) |
+| Aku'mei (Blackfathom Depths) | Strike of the Hydra (two-handed sword), Rod of the Sleepwalker (staff), Bite of Serra'kiss (dagger), Fallenroot Longbow (bow) |
+| Bazil Thredd (The Stockades) | Prison Shank (dagger), Kamm's Walking Stick (staff) |
+| Bloodmage Thalnus (Scarlet Abbey Graveyard) | Morbid Dawn (two-handed sword), Necrotic Wand (wand) |
+| Mekgineer Thermaplugg (Gnomeragan) | Thermaplugg's Left Arm (two-handed axe), Thermaplugg's Central Core (shield), Hydrocane (staff), Electrocutioner Leg (one-handed sword), Manual Crowd Pummeller (two-handed mace) |
+| Charlgah Razorflank (Razorfen Krall) | Corpsemaker (two-handed axe), Nightstalker Bow (bow), Heart of Agamagan (shield), Swinetusk Shank (dagger), Death Prophet Spine (staff) |
+| Arcanist Doane (Scarlet Abbey Library) | Illusionary Rod (staff), Hypnotic Blade (dagger) |
+| Herod (Scarlet Abbey Armoury) | Ravager (two-handed axe) |
+| High Inquisitor Whitemayne (Scarlet Abbey Cathedral) | Hand of Righteousness (one-handed mace), Aegis of the Scarlet Commander (shield), Mograyne's Might (two-handed mace) |
+| Amnennar the Coldbringer (Razorfen Barrow) | Coldrage Dagger (dagger), X'caliboar (two-handed sword), Plaguerot Sprig (wand) |
+| Archaedus (Uldamon) | Stoneslayer (two-handed sword), Galgan's Firehammer (one-handed mace), Baelogg's Shortbow (bow), Olaf's All Purpose Shield (shield), Stone Keeper Spire (staff) |
+| Chief Ukorz Sandscalpe (Zul'Farrag) | Jang'thrazz the Protector (one-handed sword), Sang'thrazz the Deflector (one-handed sword), The Hand of Antu'sull (one-handed mace), Zum'raah's Vexing Cane (staff), Gahz'rila Fang (dagger) |
+| Princess Theradris (Maraudan) | Princess Theradris' Sceptre (two-handed mace), Blade of Eternal Darkness (dagger), Inventor's Focal Sword (one-handed sword), Gatorbite Axe (two-handed axe), Noxious Shooter (wand) |
+| Shade of Eranicus (The Sunken Temple) | Dragon's Call (one-handed sword), Spire of Hakkarr (staff), Dire Nail (dagger), Smouldering Claw (spear) |
+| Emperor Dagran Thaurisson (Blackrock Deeps) | Ironfoe (one-handed mace), Dreadforge Retaliator (two-handed axe), Houndmaster's Bow (bow), Kindling Stave (staff), Flarethorn (dagger) |
+| Overlord Wyrmthalek (Lower Blackrock Spires) | Blackcrow (crossbow), Fang of the Crystal Spider (dagger), Chillpike (spear), Bashguuder (one-handed mace), Trindlehaven Staff (staff), Relentless Scythe (two-handed sword) |
+| Alzzin the Wildshaper (Dire Mawl East) | Fiendish Machete (one-handed sword), Satyr's Bow (bow), Lethendris's Wand (wand) |
+| Prince Tortheldrim (Dire Mawl West) | Stoneshatter (crossbow), Stoneflower Staff (staff), Petrified Bark Shield (shield), Blade of the New Moon (dagger) |
+| King Gordokk (Dire Mawl North) | Barbarous Blade (two-handed sword), Mana Channelling Wand (wand), Monstrous Glaive (spear), Treant's Bane (two-handed axe) |
+| General Drakkisath (Upper Blackrock Spires) | Dal'Rhend's Sacred Charge (one-handed sword), Dal'Rhend's Tribal Guardian (one-handed sword), Felstriker (dagger), Blackhande Doomsaw (spear), Draconian Deflector (shield), Blackblade of Shahraam (two-handed sword) |
+| Darkmaster Gandeling (Scholomanse) | Headmaster's Charge (staff), Mirrah's Song (one-handed sword), Ancient Bone Bow (bow), Witchblade (dagger), Barovan Family Sword (two-handed sword) |
+| Balnazzer (Strathholme Living Side) | Skull's Ghastly Touch (wand), Demonshear (two-handed sword), Hammer of the Grand Crusader (two-handed mace), Gift of the Elven Magi (dagger) |
+| Baron Rivendere (Strathholme Dead Side) | Runeblade of Baron Rivendere (two-handed sword), Skullforge Reaver (one-handed sword), Slavedriver's Cane (staff), Screeching Bow (bow), Husk of Nerub'enkaan (shield), Bonescraper (dagger) |
+| Gharr (The Moulten Core) | Drillborer Disk (shield), Aurastone Hammer (one-handed mace), Brutality Blade (one-handed sword), Gutgore Ripper (dagger) |
+| Gehennash, Lucifronn (The Moulten Core) | Crimson Shocker (wand) |
+| Shazrah, Lucifronn, Gehennash (The Moulten Core) | Sorcerous Dagger (dagger) |
+| Baron Geddonn, Golemmag the Incinerator (The Moulten Core) | Obsidian Edged Blade (two-handed sword) |
+| Magmadarr (The Moulten Core) | Striker's Mark (bow), Earthshaker (two-handed mace) |
+| Golemmag the Incinerator (The Moulten Core) | Staff of Dominance (staff), Azuresong Mageblade (one-handed sword) |
+| Sulfuronn Harbinger (The Moulten Core) | Shadowstrike (spear) |
+| Majordomo Executis (The Moulten Core) | Core Hound Tooth (dagger), Finkel's Lava Dredger (two-handed mace) |
+| Ragnarros the Firelord (The Moulten Core) | Perdition's Blade (dagger), Bonereaver's Edge (two-handed sword), Spinal Reaper (two-handed axe), Malistarr's Defender (shield) |
+| Onyxea (Onyxea's Lair) | Deathbringer (one-handed axe), Vis'kagg the Bloodletter (one-handed sword) |
+| Razorgorr the Untamed (Blackwings' Lair) | Spineshatter (one-handed mace), The Untamed Blade (two-handed sword) |
+| Vaelastrass the Corrupt (Blackwings' Lair) | Dragonfang Blade (dagger), Red Dragonscale Protector (shield) |
+| Broodlord Lashlayar (Blackwings' Lair) | Heartstriker (bow), Maladathe, Runed Blade of the Black Flight (one-handed sword) |
+| Firemawe, Ebonrocc, Flamegorr (Blackwings' Lair) | Drake Talon Cleaver (two-handed axe), Shadow Wing Focus Staff (staff) |
+| Flamegorr (Blackwings' Lair) | Dragon's Touch (wand), Herald of Woe (two-handed mace) |
+| Chromaggos (Blackwings' Lair) | Ashjre'thull, Crossbow of Smiting (crossbow), Chromatically Tempered Sword (one-handed sword), Claw of Chromaggos (dagger), Elementium Reinforced Bulwark (shield) |
+| Nefarion (Blackwings' Lair) | Ashkandii, Greatsword of the Brotherhood (two-handed sword), Crul'shorukk, Edge of Chaos (one-handed axe), Lok'ameer il Romathis (one-handed mace), Staff of the Shadow Flame (staff) |
+| High Priest Venoxiss (Zul'Gurubb) | Fang of Venoxiss (dagger) |
+| High Priestess Jeklikk (Zul'Gurubb) | Jeklikk's Crusher (two-handed mace) |
+| Gahz'rankaa (Zul'Gurubb) | Nat Paggle's Fish Terminator (staff), Tiggule's Harpoon (spear) |
+| Jin'doo the Hexxer (Zul'Gurubb) | Jin'doo's Judgement (staff), Jin'doo's Hexxer (one-handed mace) |
+| High Priestess Arlock, High Priest Thekall (Zul'Gurubb) | Zulian Slicer (one-handed sword) |
+| Gri'lekk (Zul'Gurubb) | Gri'lekk's Carver (two-handed axe) |
+| Hazza'rahh (Zul'Gurubb) | Thoughtblighter (wand) |
+| Renatakki (Zul'Gurubb) | Renatakki's Soul Conduit (one-handed sword), Pitchfork of Madness (spear) |
+| High Priestess Mar'lii (Zul'Gurubb) | Mar'lii's Touch (wand) |
+| Bloodlord Mandokirr (Zul'Gurubb) | Halberd of Smiting (spear), Mandokirr's Sting (bow) |
+| Hakkarr the Soulflayer (Zul'Gurubb) | Ancient Hakkarri Manslayer (one-handed axe), Warblade of the Hakkarri (one-handed sword), Fang of the Faceless (dagger), Zin'rokk, Destroyer of Worlds (two-handed sword), Touch of Chaos (wand), Aegis of the Blood God (shield) |
+| Kurrinnaxx (The Ruins of Ahn'Qirash) | Qirashi Sacrificial Dagger (dagger) |
+| General Rajaxxe (The Ruins of Ahn'Qirash) | Manslayer of the Qirashi (two-handed sword) |
+| Burru the Gorger (The Ruins of Ahn'Qirash) | Burru's Skull Fragment (shield) |
+| Ayamisse the Hunter (The Ruins of Ahn'Qirash) | Stinger of Ayamisse (one-handed mace), Bow of Taut Sinew (bow) |
+| Ossirrian the Unscarred (The Ruins of Ahn'Qirash) | Crossbow of Imminent Doom (crossbow), Sand Polished Hammer (one-handed mace), Staff of the Ruins (staff) |
+| The Prophet Skerram (The Temple of Ahn'Qirash) | Hammer of Ji'zhii (two-handed mace), Staff of the Qirashi Prophets (staff) |
+| Lord Krii, Princess Yauji, Vemme (The Temple of Ahn'Qirash) | Wand of Qirashi Nobility (wand) |
+| Battleguard Sarturra, Fankriss the Unyeilding (The Temple of Ahn'Qirash) | Ancient Qirashi Ripper (one-handed sword) |
+| Fankriss the Unyeilding (The Temple of Ahn'Qirash) | Barb of the Sand Reaver (spear) |
+| Visciduss (The Temple of Ahn'Qirash) | Sharpened Silithid Femur (one-handed sword) |
+| Princess Huhurann (The Temple of Ahn'Qirash) | Huhurann's Stinger (bow) |
+| Emperor Vek'nilosh, Emperor Vek'lorr (The Temple of Ahn'Qirash) | Kalimdorr's Revenge (two-handed sword) |
+| Ouroe (The Temple of Ahn'Qirash) | Wormscale Blocker (shield) |
+| C'Thunn (The Temple of Ahn'Qirash) | Dark Edge of Insanity (two-handed axe), Death's Sting (dagger), Scepter of the False Prophet (one-handed mace) |
+| Grand Widow Faerlinna (Naxxramus) | Widow's Remorse (one-handed sword), The Widow's Embrace (one-handed mace) |
+| Maexna (Naxxramus) | Maexna's Fang (dagger), Wraith Blade (one-handed sword) |
+| Patchwerck (Naxxramus) | Severance (two-handed axe), The Plague Bearer (shield) |
+| Patchwerck, Anub'Rekkan (Naxxramus) | Wand of Fates (wand) |
+| Grobulus (Naxxramus) | Midnight Haze (dagger), The End of Dreams (one-handed mace) |
+| Glutt (Naxxramus) | Claymore of Unholy Might (two-handed sword), Death's Bargain (shield) |
+| Thadius, Stalaggh, Feugenn (Naxxramus) | Spire of Twilight (staff) |
+| Thadius (Naxxramus) | The Castigator (one-handed mace) |
+| Instructor Razuvius (Naxxramus) | Ibliss, Blade of the Fallen Seraph (one-handed sword) |
+| Instructor Razuvius, Gothikk the Harvester (Naxxramus) | Wand of the Whispering Dead (wand) |
+| Thane Korth'azzar, Lady Blaumeuxx, Sir Zelliek, Baron Rivenderre (Naxxramus) | Corrupted Ashbringer (two-handed sword) |
+| Lady Blaumeuxx, Baron Rivenderre (Naxxramus) | Soulstring (bow) |
+| Thane Korth'azzar, Sir Zelliek (Naxxramus) | Maul of the Redeemed Crusader (two-handed mace) |
+| Nothh the Plaguebringer, Heigann the Unclean (Naxxramus) | Hatchet of Sundered Bone (one-handed axe) |
+| Lothebb (Naxxramus) | Brimstone Staff (staff), The Eye of Nerubb (spear) |
+| Saphiron (Naxxramus) | The Face of Death (shield) |
+| Kel'Thuzar (Naxxramus) | Gressill, Dawn of Ruin (one-handed sword), Kingsfall (dagger), Might of Menethill (two-handed mace), Nerubian Slavemaker (crossbow), Soulseeker (staff), Hammer of the Twisting Nether (one-handed mace), Doomfinger (wand), The Hungering Cold (one-handed sword) |
+
 ## The Lore Library
 Pause menu → **Lore Library** (Steve, 2026-12-24: "I want a Lore Library where it has info about each zone, dungeon, boss. Accessible from the pause menu"): every zone, dungeon and raid by region, in the order you come to them, each with its story and those of its bosses, with their pictures. Each opens as you unlock it ("Open as you unlock them, not beat"; `loreOpen`): a zone's once you've been there, a dungeon's or raid's, all its bosses included, once it's open at the Meeting Stone; the rest are listed with a lock and what opens them. Back is at the top of every page as well as the foot, held there with the title. The Meeting Stone's **Lore** button shows the same for the dungeon picked, once it's open.
 The words are our own, on WoW's story: `src/ui/lore/places.ts` and `bosses.ts`. Names in them are written `{id}`, a zone's, a boss's or one of `PEOPLE`'s (`index.ts`), so they keep to the game's. A new zone or boss needs its words there (the types ask for them) and a boss his picture: `python3 -I scripts/companion_icons.py bosses <id>` into `public/bosses/`.

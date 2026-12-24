@@ -110,6 +110,7 @@ button { font-family: var(--body); }
 .card.stone .sfilter input { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; accent-color: #1f4f8f; }
 .card.stone .list.road { height: 440px; flex: 0 1 auto; } .card.stone .list .none { margin: 40px 0; } .card.stone .list.road:has(.none) { height: 150px; }
 .card.stone .top { display: flex; justify-content: center; align-items: center; gap: 16px; } #questcard .card.stone .top .tolore { margin: 10px 0 0; } #questcard .card.stone .go { flex: none; min-height: 48px; }
+#questcard .card.stone .toarms { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 44px; margin: 8px 0 0; padding: 0 12px; font: 15px var(--title); color: var(--btn-text); background: var(--btn-alt); border: 0; border-radius: 5px; box-shadow: var(--btn-edge); text-shadow: var(--outline); } .card.stone .rwinfo .by { margin: 0 0 6px; font: 500 15px var(--body); color: #5a4426; }
 .card.stone .left { margin: 12px 2px 0; } #questcard .card.stone .left p { display: flex; justify-content: space-between; margin: 0; padding: 4px 0; font: 500 15px var(--body); text-align: left; } #questcard .card.stone .left p.full { color: #6a5636; }
 body.menu #quests { display: none; }
 /* The rare elites alive in this zone, in a rare's silver, down the left edge under pause and mute: clear of the fight and

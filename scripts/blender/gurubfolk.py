@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 _form = sys.argv[-1]
 from corefolk import *
 from corefolk import curve_, FORMS as _F
+from herokit import Hero
 _F.clear(); FORMS = {}
 def form(f): FORMS[f.__name__] = f; return f
 PLATE = 17
@@ -87,7 +88,7 @@ def hakkar():
 
 @form
 def arlokk():
-    m = Man(KK, OUT, 'Arlokk', leg=2.75, sh=0.3, arm=1.45, w=0.92, ak=0.84, lk=0.84, hk=1.5, fk=1.55, waist=0.8, female=True, digi=0.8, wide=1.35, toes=3, fingers=4, hump=0.3, bend={'spine': 4, 'chest': 8, 'head': -8}, more=trunk); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Arlokk', 'mage', 'troll', beast=True, bare=True); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     def sculpt(hb):
         hb(0, 0.03, 0.05, 0.135, 1.0, 1.05, 0.95); hb(0, -0.08, -0.01, 0.09, 1.05, 1.0, 0.85); hb(0, -0.15, -0.025, 0.058, 1.05, 1.1, 0.8); hb(0, -0.14, 0.03, 0.036, 0.9, 1.5, 0.8); hb(0, -0.1, -0.1, 0.062, 0.95, 1.1, 0.75)
         for s in (1, -1): hb(0.04 * s, -0.17, -0.045, 0.036, 1.0, 0.9, 0.85); hb(0.09 * s, -0.03, -0.045, 0.058, 0.9, 1, 1.15); hb(0.055 * s, -0.115, 0.082, 0.034, 1.2, 0.8, 0.6); hb(0.055 * s, -0.135, 0.045, 0.025, 1.2, 0.8, 0.7, neg=True)
@@ -121,7 +122,7 @@ def ears(m, L=0.42, w=0.07, pid=HEAD):
 
 @form
 def jindo():
-    m = Man(KK, OUT, 'Jindo', leg=3.2, sh=0.36, arm=1.5, w=0.98, ak=0.9, lk=0.76, hk=1.15, fk=1.35, waist=0.68, wide=1.5, toes=2, fingers=3, hump=0.6, bend={'spine': 6, 'chest': 16, 'head': -16}); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
+    m = Hero(KK, OUT, 'Jindo', 'knight', 'troll', dye=dict(skin=(rgb(70, 104, 130), rgb(204, 232, 242)), hair=(rgb(110, 130, 158), rgb(255, 255, 255)))); tg, HP, SP, CH, HD = m.tg, m.HP, m.SP, m.CH, m.HD
     trollface(m, 1.2, (0, -0.12, 0.13)); hp = m.hp; ears(m, 0.5, 0.075)
     # the mask: a skull's face under a crown of three tall bone slabs in a black frame, leaves for a beard
     m.ball(hp(0, -0.13, 0.01), (0.15, 0.09, 0.17), BONE, 'head', g=0.6); [m.ball(hp(0.055 * s, -0.2, 0.04), (0.042, 0.03, 0.034), MOUTH, 'head', g=0) for s in (1, -1)]; [m.ball(hp(0.055 * s, -0.222, 0.04), 0.016, EYE, 'head', g=1) for s in (1, -1)]; tg(hp(0, -0.215, 0.0), (0, -0.4, -1), 0.13, 0.03, BONE, rings=4)

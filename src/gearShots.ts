@@ -1,6 +1,7 @@
 // Pictures of gear, drawn with the game's own models and light: a hero dressed in something (`hero`), and the painted
 // icons of the bag (`weaponIcon`, `armourIcon`), each a weapon or a piece of armour on a dark painted ground in its own colours, as
 // WoW's are. Opened as gear.html on the dev server by scripts/gear-shots.mjs. Not part of the game's build.
+import { BOSS_ARMS, bossItem } from './engine/bossLoot';
 import * as THREE from 'three';
 import { dress, ours } from './ui/gearLook';
 import { figureOf, freeFigure, loadModels, loop, makeFigure } from './ui/models';
@@ -15,12 +16,13 @@ renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.A
 const ready = loadModels(import.meta.env.BASE_URL, undefined, [figureOf('archer', 'dwarf'), figureOf('druid', 'nightelf'), figureOf('shaman', 'dwarf')]);
 
 /** A piece by a short name: `slot: [level, weapon or material, id]`, or `t<tier>` for the class's set piece. */
-type Spec = Partial<Record<GearSlot, [number, string?, number?] | `t${number}`>>;
+type Spec = Partial<Record<GearSlot, [number, string?, number?] | `t${number}` | `@${string}`>>; // (`@look`: a boss's own, bossLoot.ts)
 const KIND: Partial<Record<GearSlot, Item['kind']>> = { main: 'one', off: 'one' };
 function wornOf(cls: ClassId, spec: Spec): Partial<Record<GearSlot, Item>> {
   const worn: Partial<Record<GearSlot, Item>> = {};
   for (const [slot, s] of Object.entries(spec) as [GearSlot, [number, string?, number?] | string][]) {
     const kind = KIND[slot] ?? (slot as Item['kind']);
+    if (typeof s === 'string' && s[0] === '@') { worn[slot] = bossItem(BOSS_ARMS.find(a => a.look === s.slice(1))!, cls, 1, { level: 60, set: 2 }); continue; }
     if (typeof s === 'string') { worn[slot] = epicItem(cls, kind, 1, +s.slice(1) as SetTier); continue; }
     const it = { id: s[2] ?? 0, kind, name: 'x', level: s[0], rarity: 'green', suffixes: [], stats: {} } as unknown as Item;
     if (['main', 'off', 'two', 'ranged'].includes(slot)) it.weapon = s[1] as Item['weapon']; else if (s[1]) it.material = s[1] as Item['material'];
