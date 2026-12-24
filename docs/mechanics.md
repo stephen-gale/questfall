@@ -69,10 +69,12 @@ stats. Everything is saved in the browser (`warrior-character`).
   a merchant (junk its own worth; gear `5 + 6 × item level` copper for a green, ×0.25 grey, ×2.5 blue, ×4 epic) and
   every quest handed in (`10 + 5 × the quests' level`, shown with its XP). **Spent:** training, riding and bags. Nothing
   costs anything by the hour (no repairs).
-- **Grey junk:** a kill has a **40%** chance (a boss or rare elite always, worth ×4) of a piece of junk in its body,
-  looted with the rest, named for what it was (JUNK: beasts a Broken Fang or Ragged Pelt, birds a Bent Feather, bugs
+- **Grey junk:** a kill has a **15%** chance, **10%** in a dungeon or raid (a boss or rare elite always, worth ×4), of a piece of junk
+  (40% everywhere until 2026-12-24: Steve's bag filled too fast; each is worth as much more, so a kill pays the same), named for what it was (JUNK: beasts a Broken Fang or Ragged Pelt, birds a Bent Feather, bugs
   Cracked Chitin, undead Bone Fragments, elementals a Dull Shard, oozes Murky Residue, people a Torn Cloth Scrap...),
-  worth `2 + 3 × the mob's level` copper ±30%. It can't be worn: it fills the bag until sold (or discarded).
+  worth `(2 + 3 × pace(level)) × 0.4 ÷ its chance` copper ±30% (a boss's or rare's `(2 + 3 × pace(level)) × 4`). It can't be worn: it's kept until sold (or discarded).
+  The same greys **stack**, up to **64** a slot (`BAG.stack`), sold or discarded a stack at a time; one with a stack to go on is picked up even with the bag full.
+  **Auto loot trash** (a tick in the inventory, on to start, each character's own): off, greys are left behind (Steve 2026-12-24).
 - **Loose copper** (Steve, 2026-12-18, from a WoW levelling clip): the folk who carry money (`COIN_FOLK`: people of every
   kind, not beasts, spirits or the mindless dead) have an **80%** chance of `1.5 × pace(level)` copper ±60% in their
   body (a boss or rare elite always, ×4), looted with the rest: all the bodies' coins at once, floating up over you

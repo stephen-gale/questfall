@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Item } from '../engine/loot';
-import { against, compare, equip, learnLook, parseProfile, shownWorn, worth, type Profile } from './profile';
+import { addItem, against, bagSize, openStacks, sell, compare, equip, learnLook, parseProfile, shownWorn, worth, type Profile } from './profile';
 import { ARMOUR_OF, CLASSES, epicItem, handsOf, setTier, styleLevel } from '../engine/loot';
-import { STYLE_LEVEL } from '../engine/tuning';
+import { BAG, STYLE_LEVEL } from '../engine/tuning';
 import { zone, zoneSeed } from '../engine/world';
 
 const ring = (level: number, stats: Item['stats']): Item => ({ id: level, kind: 'chest', name: 'Test', level, suffixes: [], stats, material: 'plate', armour: 10 });
@@ -75,6 +75,16 @@ describe('off hand', () => {
     expect(handsOf('knight', 'one', STYLE_LEVEL.dual - 1)).toEqual(['main']);
     expect(handsOf('knight', 'one', STYLE_LEVEL.dual)).toEqual(['main', 'off']);
     expect(handsOf('rogue', 'one', styleLevel('rogue', 'dual') - 1)).toEqual(['main']);
+  });
+  it('the same greys stack, 64 a slot, a full bag or not; ones from before stacks are stacked on loading', () => {
+    const rag = (id: number, name = 'Rag'): Item => ({ id, kind: 'junk', name, level: 5, rarity: 'poor', value: 3, suffixes: [], stats: {} });
+    const p = parseProfile(JSON.stringify({ cls: 'knight', level: 5, bag: [rag(1), rag(2), rag(3, 'Fang')], nextItem: 9 }));
+    expect(p.bag.map(i => [i.name, i.count ?? 1, i.value])).toEqual([['Rag', 2, 6], ['Fang', 1, 3]]);
+    while (p.bag.length < bagSize(p)) addItem(p, rag(0, `Odd ${p.bag.length}`));
+    for (let k = 0; k < BAG.stack - 2; k++) expect(addItem(p, rag(0))).toBe('bag');
+    expect(p.bag[0].count).toBe(BAG.stack); expect(p.bag).toHaveLength(bagSize(p));
+    expect(openStacks(p)).not.toContain('Rag'); expect(addItem(p, rag(0))).toBe('lost'); // (that one full, and no slot for another)
+    expect(sell(p, p.bag[0].id)).toBe(BAG.stack * 3);
   });
   it('compares a one-hander only with the main hand until Dual Wield is learnt', () => {
     const held = { ...sword, id: 1, name: 'Held' } as Item, p = { cls: 'knight', level: STYLE_LEVEL.dual - 1, worn: { main: held } } as unknown as Profile;

@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { zoneQuests, objectives, setStyle } from './sim';
 import { mobScale } from './talents';
 import { BRACKETS_OF, CLASSES, LOOT, SUFFIXES, armourFor, bracketOf, ownerOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, usable, type Item } from './loot';
-import { zone } from './world';
+import { zone, zoneSeed } from './world';
+import { riftSpot } from './rifts';
+import type { Input } from './types';
 import { ARPG, JUNK, MONEY, ENEMIES, SPREAD, WANDER, type EnemyType } from './tuning';
 import { newGame, C3, CI, O, arena, run, secs, kill, take, there } from './testkit';
 
@@ -124,9 +126,29 @@ describe('gear', () => {
     expect(moved).toBe(true);
     expect(far).toBeLessThanOrEqual((C3.area !== undefined ? SPREAD.wander : WANDER.radius) + 0.6); // (a little give: bodies push each other apart; a lone wanderer goes further)
   });
+  it('greys: fewer in a dungeon; one with a stack to go on needs no room; none with Auto loot trash off', () => {
+    const greys = (inp: Partial<Input>, dungeon = false) => {
+      let n = 0;
+      for (let seed = 1; seed <= 200; seed++) {
+        const s = arena(['wolf', 0, -1.2]); s.seed = seed;
+        if (dungeon) { s.worldSeed = zoneSeed(7, 'ragefire'); s.camps = []; s.player.pos = { ...riftSpot(zone(s.worldSeed), 1).at }; s.enemies[0].pos = { x: s.player.pos.x, z: s.player.pos.z - 1.2 }; }
+        s.enemies[0].hp = 1; s.fx = { ...s.fx, expertise: 1 };
+        const r = run(s, 90, { strike: true, ...inp });
+        n += r.events.filter(e => e.type === 'pickup' && e.item.kind === 'junk').length;
+        if (inp.noTrash) expect(r.s.loot.some(l => l.item.kind === 'junk')).toBe(false);
+      }
+      return n;
+    };
+    const out = greys({}), names = JUNK.find(j => j.match.test('wolf'))!.items.map(([n]) => n);
+    expect(out).toBeGreaterThan(0);
+    const inside = greys({}, true); expect(inside).toBeGreaterThan(0); expect(inside).toBeLessThan(out);
+    expect(greys({ bagRoom: 0, bagFull: true })).toBe(0);
+    expect(greys({ bagRoom: 0, bagFull: true, stacks: names })).toBe(out);
+    expect(greys({ noTrash: true })).toBe(0);
+  });
   it('some kills give grey junk, straight into the bag, named for what it was, worth more the higher the mob; a boss always does', () => {
     let junk = 0;
-    for (let seed = 1; seed <= 100; seed++) {
+    for (let seed = 1; seed <= 300; seed++) {
       const s = arena(['wolf', 0, -1.2]); s.seed = seed;
       const r = kill(s), d = r.events.find(e => e.type === 'pickup' && e.item.kind === 'junk');
       if (!d || d.type !== 'pickup') continue;
@@ -136,7 +158,7 @@ describe('gear', () => {
       expect(d.item.value).toBeGreaterThan(0);
       expect(usable(r.s.cls, d.item)).toBe(false); // (worn nowhere: sold)
     }
-    expect(junk).toBeGreaterThan(100 * MONEY.junkChance * 0.6); expect(junk).toBeLessThan(100 * MONEY.junkChance * 1.4);
+    expect(junk).toBeGreaterThan(300 * MONEY.junkChance * 0.6); expect(junk).toBeLessThan(300 * MONEY.junkChance * 1.4);
     expect(sellPrice({ id: 1, kind: 'junk', name: 'x', level: 10, value: 33, suffixes: [], stats: {} })).toBe(33);
     expect(sellPrice({ id: 1, kind: 'head', name: 'x', level: 20, suffixes: [], stats: {}, rarity: 'blue' })).toBeGreaterThan(sellPrice({ id: 1, kind: 'head', name: 'x', level: 20, suffixes: [], stats: {} }));
   });
