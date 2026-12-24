@@ -17,11 +17,11 @@
 # nothing here is armour.
 #
 #   pip install bpy   (Python 3.11; Blender 5.0 as a module)
-#   python scripts/blender/race.py <KayKit Adventurers dir> <out dir> <dwarf|nightelf|deathless|orc|troll|gnome|tauren|goblin|draenei|highelf> [Knight Rogue Rogue_Hooded Mage]
+#   python scripts/blender/race.py <KayKit Adventurers dir> <out dir> <dwarf|nightelf|deathless|orc|troll|gnome|tauren|draenei|bloodelf|goblin|highelf> [Knight Rogue Rogue_Hooded Mage]
 #
 # Writes <out>/<name>_<race>/<name>_<race>.glb (lower case, e.g. knight_dwarf) for each, with every clip
 # (scripts/build-models.mjs keeps the game's), and a .blend beside it. scripts/blender/render.py renders them.
-import bpy, math, os, sys
+import bpy, math, os, re, sys
 import numpy as np
 from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -115,8 +115,8 @@ RACES = {
         eye=(rgb(255, 214, 70), rgb(210, 90, 10)),
         glow=None,
     ),
-    # The peoples of the settlements no one plays (Steve, 2026-12-24: each settlement's own people): goblins, the draenei
-    # and the high elves, for the townsfolk (townsfolk.py) only. Pictures: docs/settlement-folk.md.
+    # The peoples of the settlements no one plays (Steve, 2026-12-24: each settlement's own people): goblins and
+    # the high elves (below), for the townsfolk (townsfolk.py) only. Pictures: docs/settlement-folk.md.
     'goblin': dict(
         leg=0.62,
         body=dict(BODY, torso=(0.8, 0.8), limbs=0.8, hands=1.15),
@@ -133,24 +133,26 @@ RACES = {
         eye=(rgb(255, 214, 80), rgb(196, 80, 20)),
         glow=None,
     ),
+    # The draenei (Steve, 2026-12-24: playable, with the blood elves). Pictures and census: docs/races.md.
     'draenei': dict(
-        leg=1.08,
-        body=dict(BODY, torso=(1.0, 0.94), limbs=0.88, hands=1.05),          # (great chests)
+        leg=1.08, shave=True,                                # (the men's skulls bare under their plates)
+        body=dict(BODY, torso=(0.9, 0.86), limbs=0.84, hands=1.05),          # (great chests)
         body_f=dict(BODY, torso=(0.66, 0.74), limbs=0.62, hands=0.9),
         head=dict(HEAD, width=0.88, jaw=0.84, lower=1.06, ear=0.5),
-        skin=(rgb(76, 86, 156), rgb(170, 184, 238)),       # blue to lilac
-        hair=(rgb(24, 20, 40), rgb(92, 84, 124)),
-        brass=(rgb(120, 82, 24), rgb(244, 210, 110)),
-        horn=(rgb(92, 96, 140), rgb(212, 214, 236)), hoof=(rgb(34, 32, 62), rgb(92, 88, 136)),
-        glow=('draenei_glow', (0.62, 0.9, 1.0), 1.6),
+        skin=(rgb(70, 82, 158), rgb(160, 178, 240)),       # blue to lilac
+        hair=(rgb(20, 18, 40), rgb(76, 72, 124)),
+        brass=(rgb(150, 84, 20), rgb(255, 196, 92)),
+        horn=(rgb(104, 104, 158), rgb(206, 208, 244)), hoof=(rgb(26, 24, 50), rgb(84, 80, 128)),
+        glow=('draenei_glow', (0.2, 0.75, 1.0), 1.1),
     ),
-    'highelf': dict(
+    'bloodelf': dict(
         leg=1.0,
-        body=dict(BODY, torso=(0.66, 0.72), limbs=0.66),
-        head=dict(HEAD, lower=1.12, width=0.84, jaw=0.72, ear=0.6),
-        skin=(rgb(176, 122, 96), rgb(252, 218, 196)),      # fair
-        hair=(rgb(150, 100, 34), rgb(250, 218, 124)),       # gold
-        glow=('highelf_glow', (0.5, 0.8, 1.0), 1.4),        # blue eyes
+        body=dict(BODY, torso=(0.68, 0.72), limbs=0.66),
+        head=dict(HEAD, lower=1.13, width=0.83, jaw=0.7, ear=0.5),
+        skin=(rgb(186, 122, 92), rgb(255, 218, 192)),      # fair, a warm glow to it
+        hair=(rgb(164, 104, 32), rgb(255, 224, 130)),       # gold
+        brass=(rgb(120, 78, 24), rgb(255, 214, 110)),
+        glow=('bloodelf_glow', (0.08, 1.0, 0.12), 1.0),      # eyes green with fel
     ),
     'deathless': dict(
         leg=1.0,
@@ -161,6 +163,10 @@ RACES = {
         glow=('deathless_glow', (1.0, 0.84, 0.4), 1.4),     # a soft yellow glow in the eyes
     ),
 }
+
+
+# (The high elves are the blood elves' own kin, on the one body: only their eyes differ, blue.)
+RACES['highelf'] = dict(RACES['bloodelf'], glow=('highelf_glow', (0.5, 0.8, 1.0), 1.4))
 
 
 def load(adv, name):
@@ -261,7 +267,7 @@ def paint(R):
             return mix(col, rgb(255, 255, 240), 1 - ss(0.05, 0.1, np.hypot(u - 0.42, v - 0.62) * 2))
         K.paint(S_OWN_EYE, eye_fn)
     if 'horn' in R:  # (the draenei's horns and brow, and their hooves)
-        K.paint(S_TEETH, lambda u, v: mix(*R['horn'], ss(0, 0.8, v)) * (0.86 + 0.14 * np.sin(v * 34) ** 2)); K.paint(S_BONE, lambda u, v: mix(*R['hoof'], ss(0, 0.8, v)))
+        K.paint(S_TEETH, lambda u, v: mix(*R['horn'], ss(0, 0.8, v)) * (0.93 + 0.07 * np.sin(v * 22) ** 2)); K.paint(S_BONE, lambda u, v: mix(*R['hoof'], ss(0, 0.8, v)))
     if R['glow'] is None:
         K.paint(S_EYES, lambda u, v: mix(rgb(16, 12, 10), rgb(46, 34, 28), ss(0, 1, v)))
     else:
@@ -398,62 +404,136 @@ def goblin_parts(rig, female):
 
 
 def draenei_parts(rig, female):
-    """The men a crest of bone plates up the brow and thick feelers for a beard; the women horns swept back and round
-    from the temples and two thin feelers behind the ears. Both pointed ears."""
+    """The men a crest of bone plates lapped up over a bare skull and thick feelers for a beard, gold bands on them; the
+    women horns swept out, back and round from the temples, two feelers before the ears and a long tail of hair. Both
+    pointed ears. What a helm covers is named for it: Race_Beard and Race_Hair with the hair, Race_Crest under any helm."""
     neck = bh(rig, 'head'); out = []
     p = K.Part('Race_Ear_L')
-    D = V(1.0, 0.5, 0.32)
-    blade_geo(p, S_EAR, hp(neck, 0.48, 0.02, 0.38), D, V(0, 0, 1).cross(D) * -1 + V(0, 0.2, 0), 0.42, 0.22, t=0.07, bend=V(0, 0.05, 0.05), bones=HB, profile=(0.8, 1.0, 0.75, 0.4, 0.0))
-    if female:
-        pts = [(0.3, -0.36, 0.78), (0.46, -0.3, 0.98), (0.6, -0.08, 1.08), (0.66, 0.2, 1.0), (0.64, 0.38, 0.78), (0.6, 0.4, 0.56)]
-        tube(p, S_TEETH, [hp(neck, *q) for q in pts], [0.12, 0.115, 0.1, 0.08, 0.055, 0.0], HB, sides=8)
+    D = V(1.0, 0.75, 0.5)
+    blade_geo(p, S_EAR, hp(neck, 0.46, 0.04, 0.36), D, V(-0.45, -0.2, 1), 0.6, 0.3, t=0.09, bend=V(-0.04, 0.04, 0.1), bones=HB, profile=(0.8, 1.0, 0.75, 0.4, 0.0))
     out += [p.build(smooth=False), p.build(mirror=True, smooth=False)]
-    f = K.Part('Race_Feelers')
-    hang = lambda z: {'head': 1.0} if z > 0.05 else {'head': max(0.02, 1 + (z - 0.05) / 0.4), 'chest': min(0.98, -(z - 0.05) / 0.4)}
-    locks = [((0.4, -0.2, 0.2), (0.46, -0.3, -0.06), (0.42, -0.42, -0.36), 0.06)] if female else \
-        [((0.13, -0.5, 0.08), (0.14, -0.6, -0.16), (0.12, -0.56, -0.5), 0.085), ((0.33, -0.42, 0.12), (0.38, -0.54, -0.14), (0.34, -0.52, -0.42), 0.08)]
-    for a, b, c, rad in locks:
+    if female:
+        h = K.Part('Race_Horns')
         for s in (1, -1):
-            P = [V(s * q[0], q[1], q[2]) for q in (a, b, c)]
-            tube(f, S_SKIN, [hp(neck, *q) for q in P], [rad, rad * 0.95, rad * 0.45], [hang(q.z) for q in P], sides=8)
-            m = P[1].lerp(P[2], 0.3); n = P[1].lerp(P[2], 0.5)
-            tube(f, S_BRASS, [hp(neck, *m), hp(neck, *n)], [rad * 1.12, rad * 1.05], hang(m.z), sides=8)
-    if not female:
-        for i, (z, w) in enumerate(((0.62, 0.17), (0.78, 0.23), (0.93, 0.25))):  # (the brow's plates, each lapped over the one under)
-            ball(f, S_TEETH, hp(neck, 0, -0.47 + 0.1 * i, z), (w, 0.13, 0.12), HB, rings=5, sides=10)
-        for s in (1, -1): ball(f, S_TEETH, hp(neck, s * 0.26, -0.42, 0.72), (0.1, 0.1, 0.17), HB, rings=5, sides=8)
+            pts = [(0.27, -0.33, 0.8), (0.42, -0.36, 0.98), (0.62, -0.24, 1.12), (0.78, 0.02, 1.12), (0.82, 0.28, 0.96), (0.76, 0.44, 0.72), (0.72, 0.42, 0.52)]
+            tube(h, S_TEETH, [hp(neck, s * x, y, z) for x, y, z in pts], [0.14, 0.145, 0.13, 0.11, 0.085, 0.055, 0.0], HB, sides=9)
+        out.append(h.build(smooth=True))
+    f = K.Part('Race_Beard')
+    # (all on the head bone: the game draws a hero's head smaller, and what's half on the chest would splay out)
+    # (each: down its length, how thick, where its bands sit)
+    locks = [([(0.42, -0.24, 0.26), (0.47, -0.34, 0.02), (0.46, -0.46, -0.26), (0.42, -0.52, -0.52)], 0.06, (1.0, 2.1))] if female else \
+        [([(0.12, -0.46, 0.1), (0.15, -0.6, -0.06), (0.17, -0.68, -0.28), (0.14, -0.7, -0.52)], 0.085, (1.1,)),
+         ([(0.34, -0.34, 0.18), (0.45, -0.46, 0.0), (0.47, -0.58, -0.22), (0.4, -0.66, -0.44)], 0.1, (0.95, 1.9))]
+    at = lambda P, t: P[int(t)].lerp(P[min(len(P) - 1, int(t) + 1)], t - int(t))
+    for path, rad, bands in locks:
+        for s in (1, -1):
+            P = [V(s * q[0], q[1], q[2]) for q in path]
+            tube(f, S_SKIN, [hp(neck, *q) for q in P], [rad * 0.9, rad, rad * 0.75, 0.0], HB, sides=8)
+            for t in bands:
+                m, n = at(P, t - 0.13), at(P, t + 0.13); r = rad * (1.22 if t < 1.5 else 1.0)
+                tube(f, S_BRASS, [hp(neck, *m), hp(neck, *n)], [r, r], HB, sides=9)
     out.append(f.build(smooth=True))
+    c = K.Part('Race_Crest' if not female else 'Race_Hair')
+    if not female:
+        # The brow's plates: a ridge up the middle, lapped row on row from between the eyes to a point past the crown, a
+        # smaller row either side, and a ridge over each brow.
+        rows = ((0.6, -0.5, 0.13, 0.2), (0.76, -0.49, 0.18, 0.21), (0.92, -0.43, 0.22, 0.22), (1.05, -0.3, 0.23, 0.22), (1.14, -0.12, 0.2, 0.24))
+        for i, (z, y, w, L) in enumerate(rows):
+            up = V(0, 0.1 + 0.28 * i, 1.0 - 0.13 * i)
+            blade_geo(c, S_TEETH, hp(neck, 0, y, z - 0.08), up, V(1, 0, 0), L * 1.5, w * 2, t=0.12, bones=HB, bend=V(0, -0.03, 0.0), profile=(0.75, 1.0, 0.9, 0.55, 0.0))
+            for s in (1, -1):
+                if 0 < i < 4: blade_geo(c, S_TEETH, hp(neck, s * (0.13 + 0.05 * i), y + 0.05, z - 0.09), up + V(0.25 * s, 0, 0), V(1, 0.5 * s, 0), L * 1.25, w * 1.3, t=0.09, bones=HB, bend=V(0, 0.02, 0.0), profile=(0.75, 1.0, 0.85, 0.5, 0.0))
+        for s in (1, -1): tube(c, S_TEETH, [hp(neck, s * 0.06, -0.55, 0.53), hp(neck, s * 0.2, -0.54, 0.57), hp(neck, s * 0.36, -0.42, 0.62), hp(neck, s * 0.45, -0.24, 0.7)], [0.05, 0.075, 0.06, 0.0], HB, sides=7)
+    else:
+        # Her hair gathered high at the back, falling to between the shoulders.
+        ball(c, S_HAIR, hp(neck, 0, 0.46, 0.86), (0.17, 0.15, 0.17), HB, rings=5, sides=9)
+        tube(c, S_BRASS, [hp(neck, 0, 0.54, 0.9), hp(neck, 0, 0.62, 0.9)], [0.13, 0.13], HB, sides=9)
+        P = [(0, 0.6, 0.9), (0, 0.78, 0.74), (0, 0.8, 0.36), (0, 0.74, -0.05), (0, 0.72, -0.5)]
+        tube(c, S_HAIR, [hp(neck, *q) for q in P], [0.12, 0.17, 0.18, 0.14, 0.0], HB, sides=9)
+    out.append(c.build(smooth=female))
     return out
 
 
 def draenei_after(rig, female):
-    """Hooves (two toes of dark horn out of the front of each foot) and a thick smooth tail."""
-    p = K.Part('Race_Hooves_L'); toe = bh(rig, 'toes.l'); k = 0.9 if female else 1.1
-    for dx in (-0.05, 0.05): ball(p, S_BONE, tuple(V(toe.x + dx * k, toe.y - 0.08, 0.075 * k)), (0.066 * k, 0.14 * k, 0.085 * k), {'toes.l': 1.0}, rings=5, sides=8)
-    t = K.Part('Race_Tail'); b0 = bh(rig, 'hips') + V(0, 0.22, 0.02); g = 0.7 if female else 1.0
-    tube(t, S_SKIN, [tuple(b0 + V(0, y, z)) for y, z in ((0, 0), (0.16, -0.12), (0.27, -0.27), (0.42, -0.36), (0.56, -0.36))], [0.09 * g, 0.08 * g, 0.065 * g, 0.045 * g, 0.0], {'hips': 1.0}, sides=8)
+    """Hooves in the boots' place (each foot drawn into a hoof cloven in front, a tuft of the pale fur over it) and a thick tail."""
+    k = 0.84 if female else 1.05
+    for s, x in ((1, 'l'), (-1, 'r')):
+        toe, foot = bh(rig, f'toes.{x}'), bh(rig, f'foot.{x}')
+        # KayKit's boot shrunk away inside the hoof (the armour's boots are cut from it: they end at the hoof, as WoW's do).
+        for o in bpy.data.objects:
+            if o.type != 'MESH' or not re.search(r'_Leg(Left|Right)$', o.name): continue
+            G = {g.index for g in o.vertex_groups if g.name in (f'toes.{x}', f'foot.{x}')}; mw, mi = o.matrix_world, o.matrix_world.inverted()
+            c = V(foot.x, foot.y - 0.03, 0)
+            for v in o.data.vertices:
+                w = sum(g.weight for g in v.groups if g.group in G); q = mw @ v.co
+                if w < 0.5 or q.z > foot.z + 0.03: continue
+                d = q - c; v.co = mi @ V(c.x + d.x * 0.66, c.y + d.y * 0.36, q.z)
+    p = K.Part('Race_Hooves_L'); toe, foot = bh(rig, 'toes.l'), bh(rig, 'foot.l'); w = {'foot.l': 1.0}
+    cx, cy = foot.x, foot.y - 0.05
+    for dx in (-1, 1):   # (each half: broad and flat on the ground, its top drawn back to the ankle)
+        tube(p, S_BONE, [(cx + dx * 0.052 * k, cy - 0.075 * k, 0.0), (cx + dx * 0.052 * k, cy - 0.07 * k, 0.03 * k), (cx + dx * 0.046 * k, cy - 0.04 * k, 0.1 * k), (cx + dx * 0.036 * k, cy + 0.0, 0.165 * k)],
+             [0.085 * k, 0.088 * k, 0.074 * k, 0.05 * k], w, sides=10, squash=(0.78, 1.45))
+    tube(p, S_BONE, [(cx, cy + 0.03 * k, 0.0), (cx, cy + 0.03 * k, 0.12 * k)], [0.085 * k, 0.07 * k], w, sides=10)
+    for i in range(9):   # (the fur over it, hanging)
+        a = 2 * math.pi * i / 9; r = 0.088 * k
+        blade_geo(p, S_EAR, (cx + math.sin(a) * r * 0.8, cy + 0.02 * k - math.cos(a) * r * 0.85, 0.235 * k), V(math.sin(a) * 0.35, -math.cos(a) * 0.35, -1), V(math.cos(a), math.sin(a), 0), 0.13 * k, 0.085 * k, t=0.03, bones=w, bend=V(0, 0, 0), profile=(0.8, 1.0, 0.8, 0.45, 0.0))
+    t = K.Part('Race_Tail'); b0 = bh(rig, 'hips') + V(0, 0.17, 0.05); g = 0.62 if female else 1.0
+    way = ((0, 0.0), (0.14, -0.08), (0.25, -0.2), (0.34, -0.3), (0.48, -0.35), (0.62, -0.32)) if not female else ((0, 0.0), (0.1, -0.06), (0.17, -0.17), (0.24, -0.26), (0.34, -0.29))
+    rad = (0.1, 0.095, 0.08, 0.06, 0.035, 0.0) if not female else (0.1, 0.09, 0.07, 0.045, 0.0)
+    tube(t, S_SKIN, [tuple(b0 + V(0, y, z)) for y, z in way], [r * g for r in rad], {'hips': 1.0}, sides=8)
     return [p.build(smooth=True), p.build(mirror=True, smooth=True), t.build(smooth=True)]
 
 
-def highelf_parts(rig, female):
-    """Long thin ears swept up and back past the crown."""
+def bloodelf_parts(rig, female):
+    """Long thin ears standing nearly straight up past the crown, brows drawn out into long fine points, and long
+    straight hair: the men's parted and down before the shoulders too, the women's a fall down the back."""
     neck = bh(rig, 'head'); p = K.Part('Race_Ear_L')
-    blade_geo(p, S_EAR, hp(neck, 0.49, 0.0, 0.42), V(0.55, 0.45, 1.0), V(-0.4, 1, -0.2), 1.0, 0.19, t=0.07, bend=V(0.0, 0.06, 0.1), bones=HB, profile=(0.8, 1.0, 0.7, 0.35, 0.0))
-    # Long straight hair: a fall of locks down the back to between the shoulders, one before each shoulder.
+    blade_geo(p, S_EAR, hp(neck, 0.47, 0.02, 0.38), V(0.52, 0.3, 1.0), V(-0.5, -0.7, 0.45), 1.12, 0.24, t=0.08, bend=V(-0.02, 0.1, 0.04), bones=HB, profile=(0.75, 1.0, 0.72, 0.36, 0.0))
+    # (the brow: from over the eye out past the temple)
+    tube(p, S_HAIR, [hp(neck, *q) for q in ((0.86, -0.36, 0.88), (0.68, -0.42, 0.68), (0.46, -0.46, 0.53), (0.27, -0.5, 0.47))], [0.0, 0.018, 0.026, 0.03], HB, sides=5)
     h = K.Part('Race_Hair')
-    down = lambda z: {'head': 1.0} if z > -0.1 else {'head': 0.4, 'chest': 0.6}
-    for x in (-0.36, -0.18, 0.0, 0.18, 0.36):
-        y = 0.46 - 0.5 * x * x * 2
-        P = [(x, y - 0.08, 0.7), (x * 1.08, y + 0.02, 0.25), (x * 1.02, y + 0.03, -0.12), (x * 0.9, y + 0.0, -0.48 + 0.3 * abs(x))]
-        tube(h, S_HAIR, [hp(neck, *q) for q in P], [0.13, 0.15, 0.13, 0.0], [down(q[2]) for q in P], sides=7, squash=(1, 0.55))
+    end = -0.85 if female else -0.7
+    lock = lambda P, r: tube(h, S_HAIR, [hp(neck, *q) for q in P[::-1]], r[::-1], HB, sides=7, squash=(1, 0.6))      # (laid from its tip up: lit at the root, as the rest of the hair)
+    for x in (-0.38, -0.2, 0.0, 0.2, 0.38):
+        y = 0.47 - x * x
+        P = [(x * 0.85, y - 0.1, 0.8), (x * 1.05, y + 0.02, 0.4), (x * 1.05, y + 0.04, 0.0), (x * 1.0, y + 0.1, -0.35), (x * 0.9, y + 0.14, end + 0.35 * abs(x))]
+        lock(P, [0.1, 0.15, 0.145, 0.11, 0.0])
     for sx in (1, -1):
-        P = [(sx * 0.46, -0.16, 0.62), (sx * 0.53, -0.18, 0.25), (sx * 0.5, -0.27, -0.1), (sx * 0.42, -0.36, -0.42)]
-        tube(h, S_HAIR, [hp(neck, *q) for q in P], [0.07, 0.1, 0.085, 0.0], [down(q[2]) for q in P], sides=7, squash=(1, 0.6))
+        P = [(sx * 0.3, -0.26, 0.86), (sx * 0.46, -0.3, 0.6), (sx * 0.5, -0.32, 0.2), (sx * 0.48, -0.42, -0.18), (sx * 0.42, -0.52, end + 0.1)] if not female else \
+            [(sx * 0.32, -0.22, 0.86), (sx * 0.47, -0.25, 0.55), (sx * 0.5, -0.26, 0.2), (sx * 0.49, -0.36, -0.12), (sx * 0.44, -0.44, -0.45)]
+        lock(P, [0.05, 0.1, 0.1, 0.08, 0.0])
     return [p.build(smooth=False), p.build(mirror=True, smooth=False), h.build(smooth=True)]
 
 
+def shave(o, neck):
+    """His hair laid down on his skull and painted as skin; his brows stay."""
+    import bmesh
+    mw, mi = o.matrix_world.copy(), o.matrix_world.inverted()
+    bm = bmesh.new(); bm.from_mesh(o.data); uv = bm.loops.layers.uv.active; C = V(0, -0.02, 0.52)
+    def isle(f, seen):
+        todo, got = [f], set()
+        while todo:
+            g = todo.pop()
+            if g in got: continue
+            got.add(g); todo += [h for e in g.edges for h in e.link_faces if h in seen and h not in got]
+        return got
+    def hairy(f):
+        c = sum((l[uv].uv for l in f.loops), 0 * f.loops[0][uv].uv) / len(f.loops); return (3 - int(c.y * 4), int(c.x * 8)) == S_HAIR
+    left = {f for f in bm.faces if hairy(f)}
+    while left:
+        g = isle(next(iter(left)), left); left -= g; vs = {v for f in g for v in f.verts}
+        if max((mw @ v.co - neck).z for v in vs) < C.z + 0.12: continue      # (a brow)
+        for v in vs:
+            d = (mw @ v.co - neck) - C; q = V(d.x / 0.5, d.y / 0.5, d.z / 0.46)
+            v.co = mi @ (neck + C + d / max(q.length, 0.3))
+        for f in g:
+            f.smooth = True
+            for l in f.loops: l[uv].uv = K.swatch_uv(S_SKIN, 0.5, 0.6)
+    bm.to_mesh(o.data); bm.free(); o.data.update()
+
+
 AFTER = {'draenei': draenei_after}  # (what isn't on the head: built once the head's shaped)
-PARTS = {'goblin': goblin_parts, 'draenei': draenei_parts, 'highelf': highelf_parts, 'dwarf': dwarf_parts, 'nightelf': nightelf_parts, 'deathless': deathless_parts, 'gnome': gnome_parts}
+PARTS = {'goblin': goblin_parts, 'draenei': draenei_parts, 'bloodelf': bloodelf_parts, 'highelf': bloodelf_parts, 'dwarf': dwarf_parts, 'nightelf': nightelf_parts, 'deathless': deathless_parts, 'gnome': gnome_parts}
 OWN_HEADS = {'orc': orchead, 'troll': trollhead, 'tauren': taurenhead}
 
 
@@ -617,6 +697,7 @@ def build(adv, out, race, name):
         own_head(rig, head, R, female)
     else:
         # 2. The parts on the head (warped with it below).
+        if R.get('shave') and not female: shave(head, bh(rig, 'head'))
         parts = PARTS[race](rig, female)
         # 3. The head, its swatches repainted, glowing eyes.
         ground_head(rig, None, R['head'])
