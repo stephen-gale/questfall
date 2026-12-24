@@ -53,7 +53,7 @@ export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[
 
 
 /** A piece of scenery. `r` is its collision radius (0 = walk through). `kind` names a model in public/models/props. */
-export interface Prop { kind: string; x: number; z: number; rot: number; scale: number; r: number; sy?: number } // sy: squash the height (low walls)
+export interface Prop { kind: string; x: number; z: number; rot: number; scale: number; r: number; sy?: number; stand?: true } // sy: squash the height (low walls); stand: one of a stand's (`standOf`), never thinned out
 
 export interface Zone {
   /** Which zone this is (the forest, Ferallas, or a biome), and its name for this run. */
@@ -188,7 +188,7 @@ function grow(dg: Cave | undefined, cx: number, cz: number, props: Prop[]): Prop
   return props.flatMap(q => {
     if (!GROWN.test(q.kind)) return [q];
     const h = Math.abs(Math.sin(q.x * 12.9898 + q.z * 78.233) * 43758.5453) % 1;
-    return h < keep ? [{ ...q, kind: wall || /^(ds_cactus|lm_tree_fern|sw_|pk_palm|lm_feltree)/.test(q.kind) ? q.kind : `tall_${q.kind}`, scale: q.scale * k * (0.85 + (h / keep) * 0.3), r: q.r ? q.r * Math.sqrt(k) : 0 }] : [];
+    return h < keep || q.stand ? [{ ...q, kind: wall || /^(ds_cactus|lm_tree_fern|sw_|pk_palm|lm_feltree)/.test(q.kind) ? q.kind : `tall_${q.kind}`, scale: q.scale * k * (0.85 + Math.min(1, h / keep) * 0.3), r: q.r ? q.r * Math.sqrt(k) : 0 }] : [];
   });
 }
 /** A box of scenery cells (inclusive). */
@@ -817,9 +817,9 @@ function caveProps(z: Zone, cx: number, cz: number, rnd: () => number): Prop[] {
   if (!dg) return [];
   if (dg.hall) return hallProps(dg, dg.hall, cx, cz, rnd);
   const far = FAR_SCENERY[dg.zone as FarId];
-  if (far) return farProps(dg, far, cx, cz, rnd);
+  if (far) return farProps(z, dg, far, cx, cz, rnd);
   const home = HOME_SCENERY[dg.zone];
-  if (home && !(dg.peak && Math.hypot((cx + 0.5) * CELL - dg.peak.x, (cz + 0.5) * CELL - dg.peak.z) < dg.peak.r)) return farProps(dg, home, cx, cz, rnd); // (the Aerie's crag has its own)
+  if (home && !(dg.peak && Math.hypot((cx + 0.5) * CELL - dg.peak.x, (cz + 0.5) * CELL - dg.peak.z) < dg.peak.r)) return farProps(z, dg, home, cx, cz, rnd); // (the Aerie's crag has its own)
   const crag = cragProps(dg, cx, cz, rnd);
   if (crag) return crag;
   if (dg.kind === 'forest') return forestProps(z, dg, cx, cz, rnd);
@@ -1268,8 +1268,26 @@ function roadside(dg: Cave, cx: number, cz: number): Prop[] {
   }
   return out;
 }
+/** The open country's stands (Steve, 2026-12-24: "sufficiently full. Not packed so characters are dodging things constantly but so it
+ *  doesn't look barren"): in place of an even speckle, the ground is parted into squares of `S.stands` cells (4 if left out), and each has
+ *  one stand somewhere in it, a tree or crag with lesser things and undergrowth at its foot, so there's always something in view and
+ *  a clear way of two cells or so between one and the next. The cell a square's stand is in, or none where nothing in it will do. */
+function standOf(z: Zone, dg: Cave, S: HomeScenery, cx: number, cz: number): [number, number] | undefined {
+  const G = S.stands ?? 4, bx = Math.floor(cx / G), bz = Math.floor(cz / G), lair = Object.values(z.lairs)[0];
+  for (let n = 0; n < 5; n++) {
+    const ax = bx * G + Math.floor(hash(bx, bz, n) * (G - 1)), az = bz * G + Math.floor(hash(bx, bz, n + 9) * (G - 1)), k = `${ax},${az}`;
+    if (!dg.open.has(k) || dg.water.has(k) || dg.lava.has(k) || dg.built.has(k) || dg.woods?.has(k) || dg.road?.has(k) || z.siteClear?.has(k)) continue;
+    if (lair && Math.hypot((ax + 0.5) * CELL - lair.x, (az + 0.5) * CELL - lair.z) < 12) continue; // (room for the boss)
+    return [ax, az];
+  }
+  return undefined;
+}
+const hash = (a: number, b: number, n: number) => Math.abs(Math.sin(a * 127.1 + b * 311.7 + n * 74.7) * 43758.5453) % 1;
+/** How near a cell is to a landmark's edge: 1 at its foot, 0 from `SKIRT` metres off. */
+const SKIRT = 10;
+const skirt = (z: Zone, x: number, y: number) => (z.marks ?? []).reduce((most, m) => Math.max(most, 1 - Math.max(0, Math.hypot(x - m.x, y - m.z) - m.r) / SKIRT), 0);
 /** A far zone's own scenery for one cell (scenery.ts): crags where you can't go, its trees through any woods, and its growths and stones in the open. */
-function farProps(dg: Cave, S: HomeScenery, cx: number, cz: number, rnd: () => number): Prop[] {
+function farProps(z: Zone, dg: Cave, S: HomeScenery, cx: number, cz: number, rnd: () => number): Prop[] {
   const out: Prop[] = [], key = `${cx},${cz}`, has = (i: number, j: number) => dg.open.has(`${i},${j}`) || !!dg.woods?.has(`${i},${j}`);
   const x0 = cx * CELL, z0 = cz * CELL;
   const put = ([kind, scale]: [string, number], k: number, m: number, r = 0) => out.push({ kind, x: x0 + m + rnd() * (CELL - 2 * m), z: z0 + m + rnd() * (CELL - 2 * m), rot: rnd() * 6.28, scale: scale * k, r });
@@ -1289,10 +1307,23 @@ function farProps(dg: Cave, S: HomeScenery, cx: number, cz: number, rnd: () => n
   if (dg.road?.has(key)) return out;
   const side = roadside(dg, cx, cz); if (side.length) return side;
   for (const t of dg.torches) if (HOME_SCENERY[dg.zone] && Math.floor(t.x / CELL) === cx && Math.floor(t.z / CELL) === cz) out.push(S.post ? { kind: S.post[0], x: t.x, z: t.z, rot: 0, scale: S.post[1], r: 0 } : { kind: 'torch', x: t.x, z: t.z, rot: 0, scale: 1, r: 0 });
-  if (rnd() < S.often) { const [kind, scale] = pick(rnd(), S.solid), k = 0.9 + rnd() * 0.2; out.push({ kind, x: x0 + CELL / 2, z: z0 + CELL / 2, rot: rnd() * 6.28, scale: scale * k, r: isRock(kind) ? Math.min(2, 1.5 * scale) : dg.woods && TREE_KIND.test(kind) ? 0 : 0.7 }); return out; }
-  if (rnd() < S.dressing) put(pick(rnd(), S.dress), 0.85 + rnd() * 0.3, 0.8);
+  const solid = ([kind, scale]: [string, number], k: number, off = 0) => out.push({ kind, x: x0 + CELL / 2 + (rnd() - 0.5) * off, z: z0 + CELL / 2 + (rnd() - 0.5) * off, rot: rnd() * 6.28, scale: scale * k, r: isRock(kind) ? BOULDER.test(kind) ? 0.17 * scale * k : Math.min(2, (/crag/.test(kind) ? 1 : 1.5) * scale * k) : dg.woods && TREE_KIND.test(kind) ? 0 : 0.7, stand: true });
+  // (At its foot: what grows and lies there. Logs, stumps, broken walls and the like only now and then, or every stand has one.)
+  const small = S.dress.filter(([k]) => !LYING.test(k)), foot = (n: number, all = rnd() < 0.3) => { for (let i = 0; i < n; i++) put(pick(rnd(), all && !i || !small.length ? S.dress : small), 0.85 + rnd() * 0.3, 0.6); };
+  const at = standOf(z, dg, S, cx, cz), off = at ? Math.abs(at[0] - cx) + Math.abs(at[1] - cz) : 9;
+  // (The stand's own piece is its biggest: a boulder there, small as they lie about, is one to walk round.)
+  if (off === 0) { const it = pick(rnd(), S.heart ?? S.solid); solid(it, BOULDER.test(it[0]) && !S.heart ? 2.3 + rnd() * 1.1 : isRock(it[0]) && !S.heart ? 1.15 + rnd() * 0.5 : 1 + rnd() * 0.3, 0.8); foot(3); return out; }
+  // (Beside it: a lesser one now and then, undergrowth mostly. Only along one line through it, so a stand is never a wall.)
+  if (off === 1 && hash(at![0], at![1], 31) < 0.5 === (at![0] === cx)) { if (rnd() < 0.65) { const it = pick(rnd(), S.heart ?? S.solid); solid(it, (BOULDER.test(it[0]) && !S.heart ? 1.3 : 0.55) + rnd() * 0.25, 1.2); } foot(1); return out; }
+  // (Round a landmark's edge the zone's own stones and growth gather against it, so it stands in its ground and not on it.)
+  const by = skirt(z, x0 + CELL / 2, z0 + CELL / 2);
+  if (by > 0) { const low = S.solid.filter(([k]) => !TREE_KIND.test(k) && !/_ft_/.test(k)); if (rnd() < by * 0.22) { const it = low.length ? pick(rnd(), low) : pick(rnd(), S.rock.map(([k, n]) => [k, n * 0.45] as [string, number])); solid(it, (BOULDER.test(it[0]) ? 1.4 : 0.55) + rnd() * 0.3, 1); } if (rnd() < 0.35 + by * 0.5) foot(1); return out; }
+  if (rnd() < S.often * 0.5) { const it = pick(rnd(), S.solid); solid(it, (BOULDER.test(it[0]) ? 1.4 : 0.8) + rnd() * 0.25); return out; }
+  if (rnd() < (off === 1 ? 0.9 : S.dressing)) foot(1);
   return out;
 }
+/** The hexagon pack's boulders (a third of a metre across at size 1), and what lies about: logs, stumps, ribs, broken walls. */
+const BOULDER = /^(sv_|mw_|fe_)?rock_[a-e]/, LYING = /log|stump|drystone|fence|hay|driftwood|ribcage|pumpkin|stone_l|siege|zulblock/;
 /** Whether a scenery kind is a rock or crag rather than a tree. */
 const isRock = (k: string) => /rock|cliff|mountain|crag/.test(k);
 function wildProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] {

@@ -6,8 +6,8 @@ export type Faction = 'alliance' | 'horde';
 
 /** Each side's races, in WoW's order (ids as src/ui/races.ts's). */
 export const SIDE_RACES = {
-  alliance: ['human', 'dwarf', 'nightelf', 'gnome'],
-  horde: ['orc', 'deathless', 'tauren', 'troll'],
+  alliance: ['human', 'dwarf', 'nightelf', 'gnome', 'draenei'],
+  horde: ['orc', 'deathless', 'tauren', 'troll', 'bloodelf'],
 } as const;
 /** The side a race is on (one unknown: the Commonwealth's). */
 export const sideOfRace = (race: string | null | undefined): Faction => ((SIDE_RACES.horde as readonly string[]).includes(race ?? '') ? 'horde' : 'alliance');
