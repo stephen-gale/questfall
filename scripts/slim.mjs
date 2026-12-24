@@ -16,6 +16,7 @@ import { compactPrimitive, weld } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import { readdirSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { save } from './pack.mjs';
 
 /** The most triangles a mob needs, and how far a part's surface may move (a share of the part's size). */
 const TARGET = 4500, ERROR = 0.02;
@@ -55,7 +56,7 @@ for (const f of files) {
   const now = prims().reduce((s, p) => s + triangles(p), 0), size = statSync(f).size;
   root.setExtras({ ...root.getExtras(), slimmed: true });
   before += was; after += now;
-  if (!check) await io.write(f, doc);
+  if (!check) await save(f, doc);
   console.log(key.padEnd(20), `${Math.round(was)} → ${Math.round(now)} triangles`, check ? '' : `${(size / 1024).toFixed(0)} → ${(statSync(f).size / 1024).toFixed(0)} KB`);
 }
 console.log(`all: ${Math.round(before)} → ${Math.round(after)}`);
