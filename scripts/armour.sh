@@ -20,9 +20,11 @@ job() { # <kind> <race> [set ...]
 }
 export -f job suffix
 sets() { for t in 2 25 3 4 5 6 7 8 9 10; do for c in "$@"; do echo "$c$t"; done; done; }
+own() { grep -ohE "^@?piece\('($1)_[a-z_]+" scripts/blender/iconic.py scripts/blender/iconic2.py | sed "s/.*'//"; } # (bosses' own pieces, by material)
 rm -f "$W"/log.*
 for r in $RACES; do
   for k in plate leather cloth; do echo "$k $r"; done
+  own plate | xargs echo knight "$r"; own leather | xargs echo rogue "$r"; own 'cloth|mail' | xargs -n 14 echo mage "$r"
   sets knight paladin | xargs -n 10 echo knight "$r"
   sets rogue archer druid | xargs -n 10 echo rogue "$r"
   sets mage priest warlock shaman | xargs -n 10 echo mage "$r"

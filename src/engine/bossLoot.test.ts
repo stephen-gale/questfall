@@ -1,4 +1,4 @@
-// Bosses' own weapons and shields (Steve 2026-12-24).
+// Bosses' own weapons, shields and armour (Steve 2026-12-24).
 import { describe, expect, it } from 'vitest';
 import { BOSS_ARMS, armOf, armsAt, armsFrom, bossItem } from './bossLoot';
 import { GUARDIANS, guardianIn, type GuardianId } from './guardians';
@@ -8,27 +8,39 @@ import { ROAD, stepOf } from './rifts';
 import { idle, newGame, run } from './testkit';
 import { step, stoneAt } from './sim';
 import { RIFT, RIFT_LOOT } from './tuning';
+import { RACES_FOR } from '../ui/races';
 import type { WildKind } from './world';
 import { zoneSeed } from './world';
+import { SKINS } from '../ui/armourSkins';
+import { OWN_COVERS } from '../ui/tierSets';
 import guide from '../../docs/mechanics.md?raw';
+import armourGuide from '../../docs/boss-armour.md?raw';
 
 const files = (g: Record<string, unknown>, end: string) => new Set(Object.keys(g).map(p => p.split('/').pop()!.replace(end, '')));
 const models = files(import.meta.glob('../../public/models/props/gw_*.glb', { query: '?url' }), '.glb');
-const pictures = files(import.meta.glob('../../public/item-icons/w_*.webp', { query: '?url' }), '.webp');
+const tiers = files(import.meta.glob('../../public/models/tiers/*_*.glb', { query: '?url' }), '.glb');
+const pictures = files(import.meta.glob('../../public/item-icons/[wb]_*.webp', { query: '?url' }), '.webp');
 const bossesOf = (k: WildKind) => mapOf(k)?.bosses?.map(b => b[0] as GuardianId) ?? [guardianIn(k)!];
 const old = ROAD.slice(0, ROAD.findIndex(s => s.zone === 'naxxramas') + 1), far = ROAD.slice(old.length);
-// (no weapon or shield was listed for these in WoW's own loot; they leave a set-less epic)
-const NONE = ['moamm', 'hyakkis', 'shadikkith', 'rokadd', 'bigbadwolf', 'hydross', 'voidreaver', 'thaladred', 'sanguinar', 'capernian', 'telonicus', 'shadeakama', 'gathios', 'zerevor', 'malande', 'veras',
-  'akilzon', 'nalorakk', 'janalai', 'halazzi', 'sathrovarr', 'shadron', 'tenebron', 'vesperon', 'flamewatcher', 'stormwatcher', 'icewatcher', 'stonewatcher', 'saviana', 'baltharus', 'zarithrian', 'halion'];
+// (no weapon, shield, helm, shoulders or chest of theirs was picked; they leave a set-less epic)
+const NONE = ['rokadd', 'thaladred', 'sanguinar', 'capernian', 'telonicus', 'gathios', 'zerevor', 'malande', 'veras', 'sathrovarr', 'shadron', 'tenebron', 'vesperon', 'flamewatcher', 'stormwatcher', 'icewatcher', 'stonewatcher', 'saviana', 'baltharus', 'zarithrian', 'halion'];
 
-describe('bosses\' own weapons and shields', () => {
+describe('bosses\' own weapons, shields and armour', () => {
   it('each has a boss, a model and a picture of its own, and is in docs/mechanics.md', () => {
     for (const a of BOSS_ARMS) {
       for (const b of a.from) expect(GUARDIANS[b as GuardianId], `${a.name}: ${b}`).toBeTruthy();
-      expect(models.has(`gw_${a.look}`), `gw_${a.look}.glb`).toBe(true); expect(pictures.has(`w_${a.look}`), `w_${a.look}.webp`).toBe(true);
-      expect(guide, a.name).toContain(a.name);
+      expect(a.skin ? armourGuide : guide, a.name).toContain(a.name);
+      if (a.skin) expect(pictures.has(`b_${a.skin}`), `b_${a.skin}.webp`).toBe(true);
+      else { expect(models.has(`gw_${a.look}`), `gw_${a.look}.glb`).toBe(true); expect(pictures.has(`w_${a.look}`), `w_${a.look}.webp`).toBe(true); }
     }
     expect(new Set(BOSS_ARMS.map(a => a.look)).size).toBe(BOSS_ARMS.length);
+  });
+  it('armour is a shared shape in its own colours, or a model of its own on every race that can wear it', () => {
+    const wearers = { plate: ['knight', 'paladin'], leather: ['rogue', 'archer', 'druid'], cloth: ['mage', 'priest', 'warlock'], mail: ['shaman'] } as const;
+    const own = BOSS_ARMS.filter(a => a.skin && !SKINS[a.skin]); expect(own.length).toBe(50);
+    for (const a of own) for (const cls of wearers[a.material!]) for (const r of RACES_FOR[cls]) { const f = `${a.material}_${a.skin}${r === 'human' ? '' : `_${r}`}`; expect(tiers.has(f), `${f}.glb`).toBe(true); }
+    for (const id of Object.keys(OWN_COVERS)) expect(own.some(a => a.skin === id && a.kind === 'head'), id).toBe(true);
+    for (const id of Object.keys(SKINS)) expect(BOSS_ARMS.some(a => a.skin === id), id).toBe(true);
   });
   it('none shares its name with another or a set\'s piece', () => {
     const names = BOSS_ARMS.map(a => a.name); expect(new Set(names).size).toBe(names.length);

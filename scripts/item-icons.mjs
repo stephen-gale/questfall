@@ -3,8 +3,9 @@
 // (w_<name>.webp), a set of armour one strip of its eight pieces (a_<set>.webp, in ARMOUR_SLOTS' order), 96 px a piece.
 //   node scripts/item-icons.mjs                     every one (two or three minutes)
 //   node scripts/item-icons.mjs plate3 knight_t9 gw_kingsbane    only these
+//   node scripts/item-icons.mjs bosses              bosses' armour only
 //   SHARD=0/3 node scripts/item-icons.mjs           a third of them (run the three side by side)
-import { mkdirSync, readdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createServer } from 'vite';
 import sharp from 'sharp';
@@ -31,8 +32,15 @@ const RACE = { archer: 'dwarf', druid: 'nightelf', shaman: 'dwarf' };
 for (const cls of ['knight', 'paladin', 'archer', 'rogue', 'druid', 'mage', 'priest', 'warlock', 'shaman']) for (let t = 0; t < 13; t++)
   jobs[`${cls}_t${t}`] = { fn: 'armourIcons', args: [cls, Object.fromEntries(SLOTS.map(s => [s, `t${t}`])), RACE[cls]], out: `a_${cls}_t${t}` };
 
+// (bosses' armour of no set, src/engine/bossArmour.ts: b_<its look>, eight different pieces drawn on one hero at a time)
+const ON = { plate: ['knight'], leather: ['rogue'], cloth: ['mage'], mail: ['shaman', 'dwarf'] }, looks = {};
+for (const [, slot, material, skin, name] of readFileSync('src/engine/bossArmour.ts', 'utf8').matchAll(/^  \['(\w+) (\w+) ?(\w*)', '((?:[^'\\]|\\.)+)'/gm)) {
+  const id = name.replace(/\\'/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_'); looks[skin || id] ??= { slot, material, id };
+}
+for (const [skin, l] of Object.entries(looks)) jobs[`b_${skin}`] = { boss: l };
+
 const [part, of] = (process.env.SHARD ?? '0/1').split('/').map(Number);
-const want = (process.argv.length > 2 ? process.argv.slice(2) : Object.keys(jobs)).filter((_, i) => i % of === part);
+const want = (process.argv.length > 2 ? process.argv.slice(2).flatMap(k => k === 'bosses' ? Object.keys(jobs).filter(j => jobs[j].boss) : [k]) : Object.keys(jobs)).filter((_, i) => i % of === part);
 mkdirSync(OUT, { recursive: true });
 const vite = await createServer({ server: { port: 5200 + part, host: '127.0.0.1', hmr: false, watch: null }, logLevel: 'error', cacheDir: `node_modules/.vite-icons-${part}` }); await vite.listen();
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -41,7 +49,14 @@ try {
   page.on('pageerror', e => console.error(e.message));
   await page.goto(`${vite.resolvedUrls.local[0]}gear.html`); await page.waitForFunction('window.gear', null, { timeout: 60000 });
   const png = url => Buffer.from(url.split(',')[1], 'base64');
+  const bosses = want.filter(k => jobs[k]?.boss), groups = [];
+  for (const k of bosses) { const b = jobs[k].boss, g = groups.find(g => g.material === b.material && !g.of[b.slot]) ?? groups[groups.push({ material: b.material, of: {} }) - 1]; g.of[b.slot] = k; }
+  for (const { material, of } of groups) {
+    const [cls, race] = ON[material], got = await page.evaluate(([c, w, r]) => window.gear.armourIcons(c, w, r), [cls, Object.fromEntries(Object.entries(of).map(([s, k]) => [s, `@${jobs[k].boss.id}`])), race]);
+    for (const [s, k] of Object.entries(of)) await sharp(png(got[s])).webp({ quality: 82, effort: 6 }).toFile(`${OUT}/${k}.webp`);
+  }
   for (const k of want) {
+    if (jobs[k]?.boss) continue;
     const j = jobs[k]; if (!j) throw new Error(`no such gear: ${k}`);
     const got = await page.evaluate(([fn, args]) => window.gear[fn](...args), [j.fn, j.args]);
     const img = typeof got === 'string' ? sharp(png(got)) : sharp({ create: { width: 96 * SLOTS.length, height: 96, channels: 3, background: '#000' } }).composite(SLOTS.map((s, i) => ({ input: png(got[s]), left: i * 96, top: 0 })));
