@@ -482,7 +482,7 @@ export const GAITS: Partial<Record<EnemyType, Gait>> = {
   protodrake: { walk: 0, jog: 0, run: 1.347, dips: null, lie: 0.032, lie2: 0, lean: 0.04 },
   pterrordax: { walk: 0, jog: 0, run: 0, dips: null, lie: -0.043, lie2: 0, lean: 0.04 },
   pusthorror: { walk: 0.812, jog: 2.081, run: 3.808, dips: null, lie: -0.23, lie2: 0, lean: 0.04, bare: true },
-  putricide: { walk: 0.377, jog: 0.902, run: 1.999, dips: null, lie: -0.135, lie2: -0.124, lean: 0.04 },
+  putricide: { walk: 0.377, jog: 0.902, run: 1.999, dips: null, lie: -0.135, lie2: -0.124, lean: 0.04, bare: true },
   qirajiwarrior: { walk: 0.611, jog: 1.515, run: 2.798, dips: null, lie: -0.207, lie2: 0, lean: 0.04 },
   quagmirran: { walk: 0.622, jog: 1.573, run: 3.371, dips: null, lie: -0.167, lie2: 0, lean: 0.04 },
   quilboar: { walk: 0.493, jog: 1.151, run: 2.322, dips: null, lie: -0.093, lie2: 0, lean: 0.04 },
@@ -731,5 +731,5 @@ export const GAITS: Partial<Record<EnemyType, Gait>> = {
   zerevor: { walk: 0.703, jog: 1.79, run: 3.258, dips: null, lie: -0.221, lie2: 0, lean: 0.12, bare: true },
   zhevra: { walk: 0.527, jog: 0, run: 2.347, dips: null, lie: 0, lie2: 0, lean: 0.04 },
   zombie: { walk: 0, jog: 0, run: 0.801, dips: null, lie: -0.261, lie2: 0, lean: 0.04 },
-  zuljin: { walk: 0.367, jog: 0.875, run: 1.922, dips: null, lie: -0.162, lie2: -0.167, lean: 0.04 },
+  zuljin: { walk: 0.367, jog: 0.875, run: 1.922, dips: null, lie: -0.162, lie2: -0.167, lean: 0.04, bare: true },
 };
