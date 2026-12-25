@@ -26,7 +26,7 @@
     #loading img { position: absolute; left: 0; top: 0; width: max(124vw, 65.1vh); height: 100%; max-width: none; object-fit: cover; transform-origin: 50% 35%; opacity: 0; transition: opacity .3s; animation: drift 18s linear infinite alternate; }
     #loading img.in { opacity: 1; }
     @keyframes drift { from { transform: translateX(0) scale(1.02); } to { transform: translateX(-18.5%) scale(1.16); } }
-    #loading::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 78%, #0009); }
+    #loading::after { content: ''; position: absolute; inset: 0; background: radial-gradient(115% 78% at 50% 44%, transparent 42%, #000a 100%), linear-gradient(transparent 80%, #0008); }
     #loading div { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: calc(22px + env(safe-area-inset-bottom)); display: grid; gap: 9px; text-align: left; }
     #loading span { min-height: 18px; font: 13px/18px 'Marcellus', Georgia, serif; letter-spacing: .03em; color: #fff; opacity: .72; text-shadow: 0 1px 3px #000c; }
     #loading b { height: 3px; border-radius: 2px; overflow: hidden; background: #0006; }
