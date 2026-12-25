@@ -1,4 +1,4 @@
-# Builds the Trogg (models/trogg source GLB, the Gravelback Skullbasher) in Blender, headless, from KayKit's
+# Builds the Trogg (models/trogg source GLB, the Stonesplinter Skullthumper) in Blender, headless, from KayKit's
 # Barbarian: his rig, body, arms and legs, his chest strap, big buckled belt and bracers, and every one of the
 # Adventurers' animations, kept; his head, bear hat, cape, axes, shield and mug set aside. Slimmed with the shared S3
 # body (scripts/blender/body.py), then given what makes a trogg at phone distance (reference brief:

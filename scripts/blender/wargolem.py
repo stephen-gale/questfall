@@ -1,4 +1,4 @@
-# Builds the Deepforge Golem (Classic's war golems: the Blackrock dwarves' stone and iron walkers) in Blender, headless,
+# Builds the War Golem (Classic's war golems: the Blackrock dwarves' stone and iron walkers) in Blender, headless,
 # on KayKit's Barbarian rig (elemkit), so it plays the Adventurers' own clips. Every piece is a bevelled block, riding
 # one bone rigidly: a machine of cut stone, not a body.
 #

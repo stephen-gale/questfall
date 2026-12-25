@@ -1,4 +1,4 @@
-# The built dungeons, west to east: Shadefang Keep, Blackfathom Depths, the Stockades, Gnomeragan, the four wings of the
+# The built dungeons, west to east: Shadowfang Keep, Blackfathom Deeps, the Stockades, Gnomeregan, the four wings of the
 # Scarlet Abbey and the Sunken Temple, each after its Classic WoW self: its own floor, walls, columns and light, what its
 # rooms are furnished with, and its set pieces. Rooms' names are in scripts/wow-maps/dungeons.txt.
 from dungeonkit import *
@@ -23,7 +23,7 @@ def feast(p, cloth=None, mug=BRASS, w=3.2):
         k.ball(0.22, (0, 0, 0.98), scale=(1.4, 1, 0.8), paint=MEAT); k.candles(w * 0.3, 0, 0.12, z=0.86, n=2, lamp=False)
     return f
 
-# ==== Shadefang Keep: a damp castle of grey-violet stone, torchlight, rust-orange cloth, wolves and a mad wizard ====
+# ==== Shadowfang Keep: a damp castle of grey-violet stone, torchlight, rust-orange cloth, wolves and a mad wizard ====
 KS = P('#4e4a54', top='#7e7884', blotch=0.3, var='#48443e', freq=0.7); KD = P('#302c36', top='#544e5a', blotch=0.3); RUST = P('#84360f', top='#b8581e', soft=True); SILV = P('#6a7280', top='#aab4c4', up=0.4); ARUG = G('#8a48e0', 0.5); GLASS = G('#6a90d8', 0.4)
 def sfk_wall_b(k): k.wall(KS, KD, 3.4); buttress(k, KS, KD); window(k, KD, GLASS); k.lamp(0, -1.2, 5, '#88a8ff')
 def sfk_wall_a(k): k.wall(KS, KD, 3.4); buttress(k, KS, KD); k.banner(0, -0.55, 3.2, 1.3, RUST, mark=SILV, torn=True)
@@ -87,7 +87,7 @@ def sfk_arugal(k):  # the tower's top: a floor of rings, and his books round the
     for s in (-1, 1): k.candles(s * 1.8, 4.2, 1.5); k.candles(s * 4.5, 0.2, 1.5); k.table(s * 3.0, 1.9, 2.0, 1.1, WOOD, rot=-s * 35); k.box((0.7, 0.5, 0.03), (s * 3.0, 1.9, 0.86), rot=(0, 0, -s * 30), paint=PAPER); [k.cyl(0.1, 0.05, 0.3, (s * 3.0 + d, 2.1, 0.86), n=6, paint=(ARUG, FEL)[d > 0]) for d in (-0.4, 0.5)]
     k.lamp(0, 2, 10, '#ffb060')
 
-# ==== Blackfathom Depths: a drowned elven temple, teal stone, coral, weed and moonwater ====
+# ==== Blackfathom Deeps: a drowned elven temple, teal stone, coral, weed and moonwater ====
 BS = P('#3c5a5e', top='#6e9490', blotch=0.35, var='#2e5a48', freq=0.8); BD = P('#28423e', top='#46685e', blotch=0.35, var='#2e5a3a'); CORAL = P('#a04a5a', top='#e08888', smooth=True); CORAL2 = P('#a0703a', top='#e0b070', smooth=True); WEED = P('#1e5a3e', top='#3e9468', smooth=True, soft=True); MW = G('#5ac8ff', 0.4); PEARL = P('#a8b8c8', top='#e8f0f8', smooth=True)
 def coral(k, x, y, s, p, n=5):
     for i in range(n): a = i / n * 6.28 + k.u(-0.3, 0.3); k.tube([(x, y, 0), (x + math.cos(a) * 0.35 * s, y + math.sin(a) * 0.35 * s, 0.6 * s), (x + math.cos(a) * 0.6 * s, y + math.sin(a) * 0.6 * s, k.u(0.9, 1.5) * s)], [0.16 * s, 0.13 * s, 0.09 * s], p, n=5); k.ball(0.12 * s, (x + math.cos(a) * 0.6 * s, y + math.sin(a) * 0.6 * s, 1.2 * s), paint=p)
@@ -136,7 +136,7 @@ def bfd_akumai(k):  # what the cult prays to: a hydra carved at the lake's edge
     for x, h, y in ((-2.1, 4.4, -0.2), (0, 5.8, 0.2), (2.1, 4.8, -0.3)): k.tube([(x * 0.4, 1.6, 1.6), (x * 0.95, 1.6, h * 0.6), (x, 0.9, h * 0.95), (x, y, h)], [0.8, 0.55, 0.42, 0.42], H, n=9); k.ball(0.58, (x, y - 0.4, h), scale=(0.85, 1.5, 0.65), paint=H, sub=2); [(k.ball(0.09, (x + q * 0.3, y - 0.7, h + 0.25), paint=FEL), k.tube([(x + q * 0.25, y - 1.0, h - 0.2), (x + q * 0.25, y - 1.05, h - 0.6)], [0.07, 0.01], BONE, n=4)) for q in (-1, 1)]
     k.disc(2.4, (0, -2.0, 0.06), paint=G('#2a80a0', 0.3), n=13); [(k.brazier(s * 3.6, -1.2, PEARL, fire=FEL, fire2=G('#d0ff80', 0.6), colour='#90ff60'), coral(k, s * 4.4, 1.2, 1.2, CORAL)) for s in (-1, 1)]; k.bones(8, 1.0, 2.0, -3.0, 0.35); k.lamp(0, -2, 8, '#60c8b0')
 
-# ==== The Stockades: dank cells under Stormwind: brown brick, bars, chains and straw ====
+# ==== The Stockade: dank cells under Stormwind: brown brick, bars, chains and straw ====
 GS = P('#765e42', top='#a88a62', blotch=0.3, var='#5e5240', freq=0.8); GD = P('#46362a', top='#6c5640', blotch=0.3); SWB = P('#1e3c7a', top='#3460b0', soft=True)
 def bars(k, w, h, x=0, y=-0.42, z=0.5): k.box((w + 0.3, 0.14, 0.18), (x, y, z + h), paint=IRON); k.box((w + 0.3, 0.14, 0.12), (x, y, z), paint=IRON); [k.cyl(0.06, 0.06, h, (x - w / 2 + i * w / 6, y, z), n=5, paint=IRON) for i in range(7)]
 reg('stk', floor=lambda k: k.floor('flags', F('#6c5a46'), F('#32281e')), floor2=lambda k: (k.floor('flags', F('#6c5a46'), F('#32281e')), k.box((1.3, 1.3, 0.03), paint=IRON), [k.box((0.14, 1.1, 0.035), (-0.45 + i * 0.3, 0, 0.01), paint=BLACK) for i in range(4)]),
@@ -178,7 +178,7 @@ def stk_thredd(k):  # the riot's ring: bunks thrown up for barricades
 def stk_deepfury(k):  # the Dark Iron's cell, and the hammer they hung out of his reach
     k.cage(0, 0.8, 5.0, 4.0, 3.4, open_=True); k.box((1.8, 1.2, 0.5), (-1.3, 1.6, 0), paint=GS); k.box((1.7, 1.1, 0.12), (-1.3, 1.6, 0.5), paint=STRAW); k.chain((1.4, 2.4, 2.6), (0.6, 1.0, 0.1)); k.chain((0.2, 2.4, 2.6), (-0.1, 1.2, 0.1)); k.box((1.0, 0.6, 0.35), (1.4, 0.6, 0.6), paint=IRON); k.box((0.4, 0.35, 0.6), (1.4, 0.6, 0), paint=IRON); k.brazier(-3.6, -1.6, colour='#ff7030', fire=LAVA); k.rack(3.8, 0.6, WOOD_D, STEEL, rot=-70); k.crate(-3.8, 1.0); k.barrel(3.6, -1.8); k.bones(5, 0.7, -0.4, -2.4, 0.25)
 
-# ==== Gnomeragan: blue steel and orange bronze, a floor stained brown, dead lamps and green leaking everywhere ====
+# ==== Gnomeregan: blue steel and orange bronze, a floor stained brown, dead lamps and green leaking everywhere ====
 GP = P('#3c546c', top='#6888a4', blotch=0.25, var='#4e4a42', freq=0.8, up=0.25); GPD = P('#26323e', top='#425464', blotch=0.25); BRZ = P('#8a4a1a', top='#cc7a32', up=0.35, blotch=0.25, var='#6a4a34'); RAD = G('#8aff30', 0.5); TEAL = P('#2a6a6a', top='#4a9a94', blotch=0.25); HAZ = P('#a88a1e', top='#d8b838', dark=0.9)
 def rivets(k, y, zs, xs): [k.ball(0.07, (x, y, z), paint=BRZ) for z in zs for x in xs]
 def hazard(k, w, x, y, z): [k.box((0.2, 0.06, 0.34), (x - w / 2 + 0.2 + i * 0.4, y, z), rot=(0, 28, 0), paint=HAZ if i % 2 else BLACK) for i in range(int(w / 0.4))]
@@ -365,7 +365,7 @@ def smg_plots(k):
 def smg_champion(k):  # the Fallen Champion's rest
     k.dais(6.0, 5.0, 0.9, 0, 0.6, GST, 3); k.tomb(0, 0.8, GST, GOLD, s=1.5, z=0.9, open_=True); m = k.mark(); k.box((0.3, 0.1, 2.4), (0, 0, 0), paint=STEEL); k.box((1.0, 0.2, 0.18), (0, 0, 2.4), paint=GOLD); k.cyl(0.08, 0.08, 0.6, (0, 0, 2.5), n=6, paint=RED); k.group(m, (0, 2.8, 0.8)); [(k.statue(s * 3.8, 1.8, 3.2, GST, STEEL), k.candles(s * 2.0, -0.8, 1.2, z=0.6), k.banner(s * 2.0, 3.2, 4.0, 1.2, CR, mark=DOVE, torn=True)) for s in (-1, 1)]; k.lamp(0, 1, 7, '#c0a0ff')
 
-# ==== The Sunken Temple: teal-grey troll stone in great slabs, warm torches, moss and bones ====
+# ==== The Temple of Atal'Hakkar: teal-grey troll stone in great slabs, warm torches, moss and bones ====
 TS = P('#46554f', top='#768a80', blotch=0.4, var='#4a5038', freq=0.7); TD = P('#2c3733', top='#4c5e56', blotch=0.4); TG = P('#8a6a1e', top='#d0a838', up=0.35, blotch=0.2); DREAM = G('#40e090', 0.42); BLOOD = P('#6a1410', top='#8a2018', soft=True)
 def snakehead(k, x, y, z, s, p=TS, rot=0, eyes=FEL):
     m = k.mark(); k.box((1.5, 1.3, 0.9), (0, 0, 0.2), paint=p, taper=0.85); k.box((1.2, 1.4, 0.35), (0, -0.9, 0.75), rot=(-14, 0, 0), paint=p, taper=0.8); k.box((1.0, 1.1, 0.25), (0, -0.8, 0.1), rot=(10, 0, 0), paint=p); k.box((0.9, 0.9, 0.3), (0, -0.6, 0.45), paint=BLOOD)

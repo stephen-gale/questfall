@@ -1,9 +1,9 @@
-# The built dungeons, east: Blackrock Deeps and the two Spires, the three wings of Dire Mawl, Scholomanse and the two
-# sides of Strathholme, each after its Classic WoW self. Rooms' names are in scripts/wow-maps/dungeons.txt.
+# The built dungeons, east: Blackrock Depths and the two Spires, the three wings of Dire Maul, Scholomance and the two
+# sides of Stratholme, each after its Classic WoW self. Rooms' names are in scripts/wow-maps/dungeons.txt.
 from dungeonkit import *
 from dg_halls import reg, F, buttress, window, crenels, torch, feast, glyph, hazard, fence, dummy, crusade, crescent, WOOD, CR, DOVE, AW, AD, STG, KS
 
-# ==== Blackrock Deeps: the Dark Iron's city: brown stone in great slabs, brass, runes and lava under the floor ====
+# ==== Blackrock Depths: the Dark Iron's city: brown stone in great slabs, brass, runes and lava under the floor ====
 DI = P('#483a2c', top='#7a654c', blotch=0.25, var='#5a3420', freq=0.8); DD = P('#2a211a', top='#4e4032', blotch=0.25); DG = P('#7a4e20', top='#c08038', up=0.4, blotch=0.2); EMB = P('#7a2410', top='#b84420', soft=True)
 def rune(k, x, y, z, s, p=LAVA): k.box((0.1 * s, 0.08, s), (x, y, z), paint=p); k.dia(0.34 * s, x, y, z + s * 0.62, p, 0.08); k.box((0.42 * s, 0.08, 0.1 * s), (x, y, z + 0.12 * s), paint=p)
 def dhead(k, x, y, z, s, p, rot=0):  # a dwarf's face cut in the wall
@@ -61,7 +61,7 @@ def brd_throne(k):  # the Imperial Seat
     k.dais(8.4, 6.4, 1.4, 0, 1.0, DI, 4); k.throne(0, 2.6, DD, DG, EMB, 1.6, 4.6, z=1.4); k.rug(2.4, 3.4, EMB, DG, 0, -3.6); k.box((7.4, 0.8, 6.0), (0, 4.2, 0), paint=DI); dhead(k, 0, 3.75, 5.0, 1.8, DD)
     [(k.statue(s * 3.4, 1.8, 3.8, DD, DG, weapon='hammer', beard=True, wide=1.3, z=0.8, plinth=0.6), k.brazier(s * 2.6, -1.2, DG, z=0.4), k.banner(s * 2.4, 3.6, 6.0, 1.6, EMB, DG, mark=DG)) for s in (-1, 1)]; k.lamp(0, 0, 11, '#ff8040')
 
-# ==== Lower Blackrock Spires: orc and troll squatters in black dwarven halls ====
+# ==== Lower Blackrock Spire: orc and troll squatters in black dwarven halls ====
 BR = P('#4a3c2f', top='#786552', blotch=0.3, var='#383028', freq=0.7); BRD = P('#2c231c', top='#504236', blotch=0.3); HORDE = P('#7a1814', top='#b02c22', soft=True); HIDE_ = P('#6a4a30', top='#927050', blotch=0.4, freq=2, soft=True); TROLL = P('#2a5a5a', top='#489088', blotch=0.3)
 def orcspikes(k, y=-0.5): [k.tube([(s * 1.5, y, 0.2), (s * 1.6, y - 0.5, 1.2), (s * 1.3, y - 0.8, 2.2)], [0.2, 0.15, 0.01], BONE, n=5) for s in (-1, 1)]
 reg('lbrs', floor=lambda k: k.floor('flags', F('#5a4b3c'), F('#261e17')), floor2=lambda k: (k.floor('flags', F('#5a4b3c'), F('#261e17')), k.rug(3.0, 2.2, HIDE_, BONE)), wall_a=lambda k: (k.wall(BR, BRD, 3.5), buttress(k, BR, BRD, 3.4), k.banner(0, -0.6, 3.3, 1.6, HORDE, mark=BLACK, torn=True)), wall_b=lambda k: (k.wall(BR, BRD, 3.5), buttress(k, BR, BRD, 3.4), orcspikes(k), k.skull(0, -0.55, 1.7, 1.6, horns=True)), wall_c=lambda k: (k.wall(BR, BRD, 3.0, cornice=False), k.box((1.7, 0.7, 0.8), (-0.9, 0, 3.0), paint=BR, jitter=0.1), k.rubble(4, 0.6, 1.2, BR, (0.3, 0.5), 0.7, -0.9), [k.box((0.2, 0.2, 2.9), (x, -0.5, 0), paint=WOOD_D) for x in (-1.2, 1.2)], k.box((2.8, 0.24, 0.24), (0, -0.5, 2.8), paint=WOOD)),
@@ -97,7 +97,7 @@ def lbrs_quarter(k): k.stack(-2.8, 1.6); k.stack(-0.6, 2.2); k.rack(2.2, 2.0, WO
 def lbrs_urok(k):  # the skull pile that calls him
     k.dais(5.0, 5.0, 0.6, p=BR, n=2, round_=9); k.ball(1.7, (0, 0, 0.6), scale=(1, 1, 0.7), paint=BONE, sub=2, jitter=0.15); [k.skull(math.cos(i * 0.9) * (1.6 - i * 0.12), math.sin(i * 0.9) * (1.6 - i * 0.12), 0.6 + i * 0.12, 0.9, rot=math.degrees(i * 0.9) + 90) for i in range(11)]; k.pike(0, 0, 4.4, lean=4); [(k.pike(math.cos(a) * 3.8, math.sin(a) * 3.8, 2.8), k.brazier(math.cos(a + 0.6) * 3.8, math.sin(a + 0.6) * 3.8)) for a in (0.3, 1.9, 3.5, 5.0)]
 
-# ==== Upper Blackrock Spires: the Black Flight's own: worn chequered stone, iron tusks, orange torches ====
+# ==== Upper Blackrock Spire: the Black Flight's own: worn chequered stone, iron tusks, orange torches ====
 UB = P('#40352c', top='#6e5e4e', blotch=0.22, var='#4a2c20', freq=0.7); UD = P('#251f1b', top='#483c33', blotch=0.22); NEF = P('#6a1010', top='#a82020', soft=True); RUN = G('#ff5a30', 0.5); SC = P('#201c24', top='#4a4250', smooth=True)
 def drake(k, x, y, z, s, p=SC, rot=0, eyes=LAVA2):  # a dragon's head and neck
     m = k.mark(); k.tube([(0, 0.8, -0.6), (0, 0.6, 0.3), (0, 0.1, 0.9)], [0.6, 0.5, 0.42], p, n=8); k.ball(0.5, (0, -0.1, 1.0), paint=p, sub=2); k.box((0.7, 1.0, 0.36), (0, -0.7, 0.85), rot=(-8, 0, 0), paint=p, taper=0.8); k.box((0.58, 0.9, 0.18), (0, -0.62, 0.55), rot=(14, 0, 0), paint=p)
@@ -136,7 +136,7 @@ def ubrs_cells(k): [(k.cage(x, 1.0, 3.0, 3.0, 3.0, open_=i == 2), k.box((1.2, 2.
 @model
 def ubrs_general(k): k.dais(6.0, 4.6, 0.8, 0, 0.8, UD, 2); k.throne(0, 2.0, UD, IRON, NEF, 1.4, 3.8, z=0.8); k.table(0, -0.4, 2.8, 1.3, WOOD_D, z=0.8); k.box((2.3, 0.9, 0.02), (0, -0.4, 1.67), paint=PAPER); [(drake(k, s * 2.6, 2.4, 1.8, 1.1), k.brazier(s * 3.6, -1.4), k.crystal(s * 1.9, 0.6, 1.8, 0.3, RUN, z=0.7)) for s in (-1, 1)]; k.lamp(0, 0, 10, '#ff6a40')
 
-# ==== Dire Mawl: a night elf city of white stone, three ways gone to ruin ====
+# ==== Dire Maul: a night elf city of white stone, three ways gone to ruin ====
 HB = P('#858b7e', top='#c4c8b8', blotch=0.22, var='#6c7e64', freq=0.6); HBD = P('#565c52', top='#868c7e', blotch=0.22); EG = P('#8a7430', top='#d0b45a', up=0.35, blotch=0.15); EV = P('#3a2a62', top='#6048a0', soft=True); MOONG = G('#90b8ff', 0.4); VINE = P('#2a4a1e', top='#58883a', soft=True); ROOT = P('#4a3826', top='#705840', smooth=True)
 def ecol(k, x, y, h, p=HB, d=HBD, broken=False, z=0): k.cyl(0.85, 0.7, 0.4, (x, y, z), n=8, paint=d); k.cyl(0.42, 0.36, h * (0.5 if broken else 1), (x, y, z + 0.4), n=8, paint=p, jitter=0.05 if broken else 0); None if broken else (k.cyl(0.45, 0.45, 0.16, (x, y, z + h * 0.86), n=8, paint=EG), [k.tube([(x + math.cos(a) * 0.3, y + math.sin(a) * 0.3, z + h * 0.9), (x + math.cos(a) * 0.75, y + math.sin(a) * 0.75, z + h + 0.25), (x + math.cos(a) * 1.0, y + math.sin(a) * 1.0, z + h + 0.7)], [0.2, 0.15, 0.02], p, n=5) for a in (0.78, 2.36, 3.93, 5.5)], k.cyl(0.8, 0.8, 0.22, (x, y, z + h + 0.4), n=8, paint=d))
 def earch(k, x, y, w, h, z=0): [ecol(k, x + s * w / 2, y, h, z=z) for s in (-1, 1)]; [k.tube([(x + s * w / 2, y, z + h + 0.5), (x + s * w * 0.36, y, z + h + 1.5), (x, y, z + h + 2.3)], [0.3, 0.26, 0.16], HB, n=6) for s in (-1, 1)]; k.dia(0.5, x, y, z + h + 2.5, EG, 0.3)
@@ -213,7 +213,7 @@ def dmn_hounds(k): [(k.ball(1.2, (x, 1.8, 0), scale=(1.2, 1, 1.0), paint=HIDE_, 
 def dmn_gordok(k):  # the ogre king's seat, hacked out of the elves' fountain
     k.dais(7.4, 6.0, 1.2, 0, 0.8, HB, 3); k.throne(0, 1.8, HBD, BONE, HIDE_, 1.9, 3.8, z=1.2); [(k.tube([(s * 1.8, 2.6, 1.2), (s * 3.2, 2.4, 3.8), (s * 2.2, 1.8, 6.2)], [0.45, 0.34, 0.02], BONE, n=6), k.banner(s * 3.8, 3.0, 5.2, 1.7, OG, mark=BONE, torn=True), k.brazier(s * 2.8, -1.4, z=0.4), k.chest(s * 1.9, -0.2, WOOD, GOLD, open_=s > 0, rot=-s * 20)) for s in (-1, 1)]; k.skull(0, 1.2, 5.0, 2.6, horns=True); k.barrel(-4.4, -1.0, s=1.4); k.bones(8, 1.0, 4.2, -1.8, 0.4); k.rug(2.6, 3.0, HIDE_, OG, 0, -3.8)
 
-# ==== Scholomanse: a noble house gone to the Cult: dark panels, cold blue flame, flesh and books ====
+# ==== Scholomance: a noble house gone to the Cult: dark panels, cold blue flame, flesh and books ====
 SS = P('#4c524c', top='#7c847a', blotch=0.28, var='#443e4a', freq=0.7); SD = P('#2b2e2a', top='#4c524a', blotch=0.28); PAN = P('#38261e', top='#5a4032', blotch=0.3); CULT = P('#40204c', top='#683a78', soft=True); COLD = G('#a868f0', 0.5); BLU = P('#5a1010', soft=True)
 reg('sch', floor=lambda k: k.floor('slabs', F('#545a50'), F('#23261f')), floor2=lambda k: k.floor('planks', F('#3e2c22'), F('#46342a')), wall_a=lambda k: (k.wall(SS, SD, 3.5), k.box((3.4, 0.14, 1.5), (0, -0.4, 0.45), paint=PAN), [k.box((0.12, 0.2, 1.5), (x, -0.42, 0.45), paint=PAN) for x in (-1.6, -0.55, 0.55, 1.6)], k.banner(0, -0.6, 3.4, 1.1, CULT, IRON, mark=BONE)), wall_b=lambda k: (k.wall(SS, SD, 3.5), k.shelf(0, -0.75, 2.8, 2.8, PAN)), wall_c=lambda k: (k.wall(SS, SD, 3.5), buttress(k, SS, SD, 3.4), window(k, SD, COLD), k.lamp(0, -1.2, 4.5, '#b080ff')), low=lambda k: k.low(SS, SD, 0.7), col=lambda k: (k.col(0, 0, 4.0, 0.52, SS, SD, n=8), k.skull(0, -0.62, 2.2, 1.0, eyes=COLD)), torch=torch(IRON, IRON, '#b080ff'),
     desk=lambda k: (k.table(0, 0, 2.0, 1.0, PAN), k.box((0.7, 0.5, 0.02), (-0.2, 0, 0.87), paint=PAPER), k.skull(0.6, 0.1, 0.86, 0.6), k.chair(0, -1.0, PAN, 180)), shelf=lambda k: (k.shelf(0, -0.3, 3.0, 2.8, PAN), k.shelf(0, 0.3, 3.0, 2.8, PAN, rot=180)), slab=lambda k: (k.box((1.2, 2.4, 0.8), paint=SS), k.box((1.1, 2.2, 0.04), (0, 0, 0.8), paint=BLU), k.tube([(0.1, 0.9, 1.0), (0, 0, 1.0), (0.15, -1.0, 0.95)], [0.2, 0.28, 0.12], P('#6a7a5a', top='#90a07a', smooth=True), n=6)), coffin=lambda k: (k.box((0.95, 2.2, 0.6), paint=PAN), k.box((1.05, 2.3, 0.12), (0.2, 0, 0.6), rot=(0, 0, 8), paint=PAN)), bones=lambda k: k.bones(8, 0.9, h=0.35), jars=lambda k: [(k.cyl(0.25, 0.25, 0.7, (x, y, 0), n=8, paint=G(c, 0.3)), k.cyl(0.28, 0.28, 0.12, (x, y, 0.7), n=8, paint=IRON)) for x, y, c in ((0, 0, '#60a040'), (0.65, 0.2, '#a05080'), (0.3, 0.7, '#4090a0'))], pew=lambda k: [k.bench(0, y, 3.0, PAN) for y in (-0.8, 0.8)], candle=lambda k: k.candles(0, 0, 1.5, IRON, fire=COLD), cage=lambda k: (k.cage(0, 0, 2.4, 2.4, 2.0), k.box((2.0, 2.0, 0.1), paint=STRAW)))
@@ -244,7 +244,7 @@ def sch_hatchery(k): SE = P('#3a4a5a', top='#7a98a8', smooth=True); [(k.ball(1.3
 @model
 def sch_vault(k): k.dais(5.0, 4.0, 0.6, 0, 0.8, SD, 2); k.tomb(0, 1.0, SS, SD, open_=True, s=1.4, z=0.6, gem=COLD); [(k.box((1.2, 0.8, 2.8), (s * 2.8, 2.0, 0), paint=SD, taper=0.85), k.box((0.8, 0.1, 2.0), (s * 2.8, 1.56, 0.4), paint=PAN), k.candles(s * 1.8, -0.6, 1.4, IRON, fire=COLD), k.chest(s * 3.0, -0.8, PAN, IRON, rot=-s * 20)) for s in (-1, 1)]; k.lamp(0, 0, 7, '#80d8ff')
 
-# ==== Strathholme: timber-framed streets; burning on the living side, Scourged on the dead ====
+# ==== Stratholme: timber-framed streets; burning on the living side, Scourged on the dead ====
 PLA = P('#5e4a38', top='#8a705a', blotch=0.35, var='#3e2c22', freq=0.7); PLD = P('#4e4038', top='#786456', blotch=0.35, var='#34302a', freq=0.7); CHAR = P('#1e1816', top='#3e3430', blotch=0.35); SLATE = P('#38302e', top='#5a4c48', blotch=0.35, freq=2); RED_T = P('#5a2a20', top='#8a4632', blotch=0.35, freq=2); COB = P('#4a3e34', top='#786656', blotch=0.3); SCG = G('#80ff60', 0.45); ZIG = P('#362e30', top='#5c5052', blotch=0.25, var='#2e3a2c'); ZD = P('#201a1c', top='#423a3e', blotch=0.25); STW = P('#54402f', top='#7e6450', blotch=0.3, var='#3a2a20'); STK = P('#38281e', top='#5c4634', blotch=0.3); THR = P('#5a261c', top='#84402e', blotch=0.3, var='#3e1812')
 def house(k, wallp, beam, roof, lit=None, door=True, h=3.0, burnt=False, scourge=False):
     """A townhouse filling a cell, its front at y = -2."""

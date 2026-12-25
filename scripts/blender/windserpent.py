@@ -16,8 +16,8 @@
 #   python scripts/blender/windserpent.py <out dir>
 #
 # Writes <out>/windserpent.glb (Idle, Fly, Bite, Breath, Hit, Death), <out>/windserpent.blend,
-# <out>/windserpent_texture.png (green and gold, the Windfang Serpent), <out>/windserpent-cloud_texture.png (lilac and
-# white, the Elder Skycoil, swapped in by the game) and the extra palettes <out>/windserpent-variant-a_texture.png
+# <out>/windserpent_texture.png (green and gold, the Cloud Serpent), <out>/windserpent-cloud_texture.png (lilac and
+# white, the Elder Cloud Serpent, swapped in by the game) and the extra palettes <out>/windserpent-variant-a_texture.png
 # (orange, the thunderhawks') and -variant-b (blue).
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -300,14 +300,14 @@ def wing_parts():
 
 # ---------------------------------------------------------------- painting
 PALETTES = {
-    # The Windfang Serpent (the old world's venomous cloud serpents and vale screechers): green scales, a gold belly,
+    # The Cloud Serpent (the old world's venomous cloud serpents and vale screechers): green scales, a gold belly,
     # green wings paling to gold at the edges, a green crown tipped gold.
     'windserpent': dict(b=rgb(40, 140, 58), bd=rgb(12, 56, 30), bl=rgb(150, 214, 84), side=rgb(150, 186, 52),
                         belly=rgb(240, 214, 116), belly_d=rgb(150, 106, 40), f=rgb(60, 156, 62), fd=rgb(16, 66, 40),
                         fl=rgb(206, 222, 96), tip=rgb(252, 236, 150), crest=rgb(52, 168, 96), crest_d=rgb(14, 70, 48),
                         crest_tip=rgb(236, 250, 170), spike=rgb(40, 44, 30), spike_l=rgb(236, 224, 170),
                         mouth=rgb(120, 24, 40), tooth=rgb(246, 238, 210)),
-    # The Elder Skycoil (the old world's elder cloud serpents of Thousand Needles): violet-blue scales, a lavender-white
+    # The Elder Cloud Serpent (the old world's elder cloud serpents of Thousand Needle): violet-blue scales, a lavender-white
     # belly, lilac wings paling to white, a white crown.
     'cloud': dict(b=rgb(96, 78, 186), bd=rgb(34, 24, 96), bl=rgb(190, 170, 250), side=rgb(150, 128, 226),
                   belly=rgb(238, 230, 252), belly_d=rgb(130, 110, 180), f=rgb(176, 136, 232), fd=rgb(84, 56, 160),

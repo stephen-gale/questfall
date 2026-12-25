@@ -1,4 +1,4 @@
-# Builds the Quillback Earthcaller (models/earthcaller source GLB), the quilboar's earth-caster, on top of the Quillback
+# Builds the Razormane Geomancer (models/earthcaller source GLB), the quilboar's earth-caster, on top of the Quilboar
 # Tusker: it opens the quilboar.blend that scripts/blender/quilboar.py writes (so any change to the tusker carries
 # over), sets the club aside, and dresses it as the references' geomancers and thornweavers: a long red robe to the
 # ground, its shoulders, chest and sleeves red with a teal zigzag band, its hem banded teal; blue-teal quills; a

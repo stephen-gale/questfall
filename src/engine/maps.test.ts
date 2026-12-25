@@ -54,7 +54,7 @@ test('no zone holds a mob still drawn with its old model (Steve, 2026-12-23)', (
 
 test('the city has no chests', () => { expect(chestSpots(zoneSeed(1, 'town'))).toEqual([]); });
 
-// (Every zone as the Commonwealth finds it, and those the Blood Pact finds otherwise as they do: maps/pact.ts.)
+// (Every zone as the Alliance finds it, and those the Horde finds otherwise as they do: maps/pact.ts.)
 describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' as const] : ['alliance' as const, 'horde' as const]).map(side => [k, side] as [typeof k, Faction])))('%s, %s', (k, side) => {
   const m = mapFor(k, side), seed = (n: number) => zoneSeed(seedFor(n, side), k);
   let z!: Zone, d!: Zone['dungeons'][number];
@@ -160,7 +160,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     }
     expect(r.enemies.find(e => e.id === r.boss)!.type).toBe(who.boss);
     expect(r.enemies.filter(e => e.type === who.escort && e.camp === 0)).toHaveLength(2);
-    expect(Math.hypot(z.lairs[k]!.x - z.start.x, z.lairs[k]!.z - z.start.z)).toBeGreaterThan(side === 'horde' ? 40 : 100); // (the Blood Pact's towns stand where WoW's do, some of them nearer it)
+    expect(Math.hypot(z.lairs[k]!.x - z.start.x, z.lairs[k]!.z - z.start.z)).toBeGreaterThan(side === 'horde' ? 40 : 100); // (the Horde's towns stand where WoW's do, some of them nearer it)
   });
   test('its rows fill its box, and everything there can be walked to', () => {
     const rows = mapRows(m); expect(rows).toHaveLength(m.h); for (const r of rows) expect(r).toHaveLength(m.w);
@@ -219,7 +219,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     const s = newGame(5, zoneSeed(seedFor(5, side), 'town')), qs = zoneQuests(s, k).filter(killQuest), areas = zoneAreas(seed(5));
     if (!questsFor(k, side)) return;
     expect(qs.length).toBeGreaterThanOrEqual(2); // (the Scarlet cathedral's: slay the Scarlets, or take their insignia)
-    // (And standing there, not only on the map's list: Elwin Forest's worgs were crowded out, their quests still given.)
+    // (And standing there, not only on the map's list: Elwynn Forest's worgs were crowded out, their quests still given.)
     // (One against the other side: at the place it names, enough for it there but for a pack or so that comes back, and as hard as the board took it to be.)
     for (const q of qs.filter(q => q.assault)) {
       const at = assaultAt(k, side, q.assault!)!, there = z.camps.filter(c => c.held === at.place), of = there.map(c => GARRISON[c.enemies[0] as GarrisonType].people as string), n = (p: string) => of.filter(o => o === p).length;

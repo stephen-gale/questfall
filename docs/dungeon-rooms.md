@@ -178,7 +178,7 @@ Outland's and Northrend's are in `scripts/blender/dg_remade_far.py`:
 | Gruul's Lair | grl_huts | Gruul's Lair | hide huts, a fringe of bone, tusks through the roof |
 | Hyjal Summit | hyj_lodge | Hyjal Summit Night Elf Village | red hall under the great round fan with its owl |
 | Utgarde Keep | utk_furnace | Utgarde Keep | the furnace a fanged head with fire in its jaws, iron flues arching off it, knotwork on the timbers |
-| Utgarde Pinnacle | utp_ballista, utp_hoard | Harpoon Launcher, Utgard Pinnacle Treasures | bronze dragon-headed guns on ribbed drums; gold banked on two carved stages, statues, chests, a paved way between |
+| Utgarde Pinnacle | utp_ballista, utp_hoard | Harpoon Launcher, Utgarde Pinnacle Treasures | bronze dragon-headed guns on ribbed drums; gold banked on two carved stages, statues, chests, a paved way between |
 | The Nexus | nex_axis | The Nexus Art | leaning rune-cut columns, a light in each one's crook, a round window of light |
 | Azjol-Nerub | azn_gate | WWI Azjol-Nerub | blue wall, bronze spider door, green lattice windows, small towers and pyramids |
 | Ahn'kahet | ahk_altar, ahk_nursery | Fallen Temple, its cocoon | storeys under bronze eaves with horned corners, ember windows, a tongue of web; the cocoon slung between lattices |

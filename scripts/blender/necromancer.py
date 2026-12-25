@@ -1,4 +1,4 @@
-# Builds the Blightsworn Necromancer (the game's own take on Classic WoW's Cult of the Damned necromancers: the living
+# Builds the Scholomance Necromancer (the game's own take on Classic WoW's Cult of the Damned necromancers: the living
 # cultists of the plague who raise the dead, in Scholomance, Stratholme and the Plaguelands) in Blender, headless, on
 # KayKit's rig, every Adventurers animation kept. (Reference brief: mobs/necromancer/reference-brief.md on the models
 # branch.)

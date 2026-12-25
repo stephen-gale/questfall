@@ -1,4 +1,4 @@
-# Shared pieces for the bosses dressed on the Redmask's bodies (bossmen.py): curved plates with painted rims (pauldrons,
+# Shared pieces for the bosses dressed on the Defias's bodies (bossmen.py): curved plates with painted rims (pauldrons,
 # collars, bracers, knee guards, coat tails), blades in either hand, horns, and the tidying of what the body wore before.
 import bpy, bmesh, math
 import numpy as np

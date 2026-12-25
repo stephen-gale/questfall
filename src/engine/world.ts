@@ -1,5 +1,5 @@
 // The world: zones, each its own map. The town is a zone of its own, kept from run to run (its seed changes only with
-// "Go to new town"); every other zone is laid out afresh each time you fly there. Ferallas is the forest: a path winds
+// "Go to new town"); every other zone is laid out afresh each time you fly there. Feralas is the forest: a path winds
 // north from its flight point past camps to old ruins, side trails lead to more camps for grinding. Each biome (the cave,
 // the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle and
 // the pirate cove) is a zone as big as the forest. Only the zone you're in is laid out and drawn. Scenery is worked out cell by cell (a pure function of the zone's seed and the cell),
@@ -62,7 +62,7 @@ export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[
 export interface Prop { kind: string; x: number; z: number; rot: number; scale: number; r: number; sy?: number; stand?: true } // sy: squash the height (low walls); stand: one of a stand's (`standOf`), never thinned out
 
 export interface Zone {
-  /** Which zone this is (the forest, Ferallas, or a biome), and its name for this run. */
+  /** Which zone this is (the forest, Feralas, or a biome), and its name for this run. */
   kind: ZoneKind; name: string;
   /** Where you arrive: the forest's town gate, or a biome's flight point. */
   start: Vec;
@@ -160,8 +160,8 @@ export interface Cave {
    *  pinnacles rather than the pines of the zone's other crags. */
   peak?: { x: number; z: number; r: number };
 }
-/** The zones whose woods you run through (Steve, 2026-12-18: Elwin Forest first, then every forested zone): the
- *  Elwin Forest, Ferallas, Moonwood (Ashen Vale), the haunted woods (Duskwold), the jungle and Fellwood. */
+/** The zones whose woods you run through (Steve, 2026-12-18: Elwynn Forest first, then every forested zone): the
+ *  Elwynn Forest, Feralas, Moonwood (Ashenvale), the haunted woods (Duskwood), the jungle and Felwood. */
 export const WOODED: DungeonKind[] = ['plains', 'forest', 'moonwood', 'haunted', 'jungle', 'felwood'];
 /** Trees (not rocks, columns or ruins): in a wooded zone, they never block you. */
 const TREE_KIND = /^(un_(oak|birch|pine|dead|willow)|mw_(oak|pine|willow)|hw_(dead|pine)|fw_dead|lm_feltree|sw_(palm|bamboo)|f_tree|tree_)/;
@@ -610,7 +610,7 @@ function townZone(seed: number): Zone {
     avenue, lairs: {}, paths: [...town.streets.map(([a, b]) => [a, b] as [Vec, Vec]), [g0.at, avenue[1]]], camps: [], ruins: { x: 1e5, z: 1e5, r: 0 }, dungeons: [], chunks, ridges: [], siteCells: new Map() };
 }
 
-/** A city cut from its own plan rather than walled (Orgrimar's canyon, and every capital in capitals/), whatever stands round it there as far as the camera sees. */
+/** A city cut from its own plan rather than walled (Orgrimmar's canyon, and every capital in capitals/), whatever stands round it there as far as the camera sees. */
 function openZone(town: Town): Zone {
   const M = 4;
   return { kind: 'town', name: town.name, start: { ...town.flight.land }, flight: town.flight, startIn: 'forest', town, townCells: cellsOf(town), bounds: { x0: town.x - town.wide / 2 - M, z0: town.z - town.deep / 2 - M, x1: town.x + town.wide / 2 + M, z1: town.z + town.deep / 2 + M },
@@ -618,7 +618,7 @@ function openZone(town: Town): Zone {
 }
 /** What a place looks and sounds like: a zone, or a capital of its own (farLooks.ts, TONES, soundscape.ts). */
 export type Scene = ZoneKind | Capital;
-/** Whose country a zone's light, sky, ground and sounds are: its own, but Orgrimar's is Durotar's. */
+/** Whose country a zone's light, sky, ground and sounds are: its own, but Orgrimmar's is Durotar's. */
 export const sceneKind = (seed: number): Scene => { const k = zoneKind(seed), c = k === 'town' && cityOf(seed); return !c || c === 'kingsreach' ? k : c === 'orgrimar' ? 'durotar' : c; };
 
 /** The pirate cove's own: its tentacles' and naga's camps moved out into the shallows; the pirates' shacks behind some of their
@@ -749,7 +749,7 @@ const NEAR_TREES = [...Array.from({ length: 5 }, (_, k) => `un_oak_${k + 1}`), .
 const TREES = ['f_tree_4_a', 'f_tree_4_b', 'f_tree_4_a', 'f_tree_4_b', 'f_tree_4_c', 'tree_a', 'tree_b', 'tree_b'];
 const TREE_SCALE: Record<string, number> = { tree_a: 3.6 / FOREST, tree_b: 3.6 / FOREST, f_tree_4_c: 0.8 };
 const tree = (kind: string, k: number) => (kind.startsWith('un_') ? 2 * k : kind.startsWith('fe_') ? 2.5 * k : FOREST * k * (TREE_SCALE[kind] ?? 1));
-// Ferallas's (Feralas): tall oaks and willows in deep green with mossy trunks (fe_* in ui/world.ts's ALIAS), and mossy boulders.
+// Feralas's (Feralas): tall oaks and willows in deep green with mossy trunks (fe_* in ui/world.ts's ALIAS), and mossy boulders.
 const FE_TREES = [...[1, 2, 3, 4, 5].map(k => `fe_oak_${k}`), 'fe_oak_1', 'fe_oak_3', 'fe_willow_1', 'fe_willow_3'];
 const FE_ROCKS = ['a', 'b', 'c', 'd', 'e'].map(k => `fe_rock_${k}`);
 const FE_BUSHES = ['a', 'b', 'c', 'd', 'e', 'f'].map(k => `fe_bush_${k}`); // (the undergrowth in Feralas's deeper green)
@@ -936,9 +936,9 @@ function caveProps(z: Zone, cx: number, cz: number, rnd: () => number): Prop[] {
   return out;
 }
 
-/** Ferallas' old ruins round the boss's lair (m). */
+/** Feralas' old ruins round the boss's lair (m). */
 const RUINS_R = 17;
-/** Ferallas' scenery for one cell (a zone like the rest). The
+/** Feralas' scenery for one cell (a zone like the rest). The
  *  woods thicken with distance from the glades (two trees to a cell deep in: the Ultimate Nature Pack's oaks, birches and
  *  pines near the edge, the lighter Forest Nature Pack and Medieval Hexagon pines further in), with bushes, rocks, stumps
  *  and the odd dead tree between; now and then deep in, one of Feralas's ancient giants or a Highborne ruin. The glades
@@ -1215,7 +1215,7 @@ function snowProps(dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] 
  *    pits (`water`) drawn by the view.
  *  - The Plaguelands: the blight (`pl_*`, recoloured by the view): dead trees bleached grey-brown, the dead orchards'
  *    fruit trees bare and sickly, grey crags, broken fences and farm walls, graves, bones and dead tufts.
- *  - Fellwood (`felwood`): sickly trees of its own (`lm_feltree_*`: great pale trunks, twisted and weeping trees, withered olive and rust crowns, dead snags with fel-green fungus) and other `fw_*` scenery (recoloured by the
+ *  - Felwood (`felwood`): sickly trees of its own (`lm_feltree_*`: great pale trunks, twisted and weeping trees, withered olive and rust crowns, dead snags with fel-green fungus) and other `fw_*` scenery (recoloured by the
  *    view), dark rock, fel-green toadstools and flowers glowing, stained elven ruins, bones; jadefire pools (its `lava`). */
 const WILD: Record<'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'plague' | 'hinterlands' | 'barrens' | 'felwood', { low: [string, number][]; side: [string, number][]; tall: [string, number][]; solid: [string, number][]; dress: [string, number][]; dressing: number }> = {
   peaks: {

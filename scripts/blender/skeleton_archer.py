@@ -1,4 +1,4 @@
-# Builds the Skeleton Archer (models/skeleton_archer source GLB): the bare skeleton (skeleton.blend, from
+# Builds the Skeletal Archer (models/skeleton_archer source GLB): the bare skeleton (skeleton.blend, from
 # scripts/blender/skeleton.py) in the weathered blue-grey bone of Duskwood's skeletons (the atlas skeleton.py paints
 # as skeleton-blue), his rusty sword set aside (the game puts a crossbow in his hand) and a quiver of arrows slung on
 # his back. Reference brief: mobs/skeleton/reference-brief.md on the models branch.

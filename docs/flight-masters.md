@@ -10,7 +10,7 @@ roost: `ROOSTED` in `src/ui/folk.ts`; flown: `View.FLIERS` in `src/ui/view.ts`. 
 
 | Figure | WoW's | What makes it | Zones | Verdict |
 |---|---|---|---|---|
-| `flyer_human` | Dungar Longdrink, Thor, Cedrik Prose | red leather, gold spread wing, fleece cuffs, tan breeches, goggles | Stormwynd, plains, westfall, arathi, deadwind | matches; shoulders softer |
+| `flyer_human` | Dungar Longdrink, Thor, Cedrik Prose | red leather, gold spread wing, fleece cuffs, tan breeches, goggles | Stormwind, plains, westfall, arathi, deadwind | matches; shoulders softer |
 | `flywoman_human` | Ariena Stormfeather, Felicia Maline, Shellei Brondir, Darla Harris, Alexandra Constantine | the same | redridge, haunted, wetlands, hillsbrad, blastedlands | matches |
 | `flyer_dwarf` | Thorgrum Borrelson, Guthrum Thunderfist, Gyll, Baldruc, Brubeck Stormfoot | the same in Wildhammer orange-red | dunmorogh, lochmodan, hinterlands, peaks, jungle, dustwallow, shadowmoon | matches; hair always red |
 | `flywoman_dwarf` | Khaelyn Steelwing, Lanie Reed, Bera Stonehammer, Borgus Stoutarm | the same, no goggles | epl, searinggorge, desert, hellfire | hellfire's Krill Bitterhue wears plate and a tabard: strays |
@@ -39,12 +39,12 @@ the nearest that suits.
 | gryphon | the Alliance's and the goblins' | a timber trough on stumps, strapped with blue iron, full of hay; barrels, a bale, straw | Gryphon, Stormwind Gryphon Roost, Gryphon Aviary | gryphon on red |
 | hippogryph | the night elves', and wherever WoW's keeps them (felwood, zangarmarsh, nagrand) | a low, dark, curved cradle of hay on red posts; a low table with a blue candle, a bowl | Talonbranch Glade, Rut'theran Village | stag's head on violet, on a pale bent pole |
 | wyvern | the orcs' and tauren's | upright split logs bound in rope, hay on top; a barrow, a drum, straw | Wyvern, Wyvern Roost, Wind Rider Roost Thunder Bluff | wyvern on oxblood |
-| bat | the Deathless's | a crooked post and beam with iron skulls, a spiked hoop, chains and rings, the bat hung asleep; a shovel, a bucket, dirty straw | The Sepulcher | bat on black: no picture found, so ours |
+| bat | the Forsaken's | a crooked post and beam with iron skulls, a spiked hoop, chains and rings, the bat hung asleep; a shovel, a bucket, dirty straw | The Sepulcher | bat on black: no picture found, so ours |
 
 The banners are after WoW's own flight-point signs (Flight master gryphon, hippogryph, wyvern).
 
-**The Blood Pact's** (2026-12-24; `PACT_FLIERS`, `src/engine/peoples.ts`): in its own towns, and in the neutral ones, a Blood Pact character flies by
-wyvern from orcs and oxkin, or by bat from the Deathless, on the same roosts and banners. In Orgrimar the wyverns are at the foot of the Sky Tower.
+**The Horde's** (2026-12-24; `PACT_FLIERS`, `src/engine/peoples.ts`): in its own towns, and in the neutral ones, a Horde character flies by
+wyvern from orcs and oxkin, or by bat from the Forsaken, on the same roosts and banners. In Orgrimmar the wyverns are at the foot of the Sky Tower.
 
 **The other capitals'** (2026-12-25; `docs/capitals.md`): Ironforge a dwarf with a gryphon, Darnassus a nightwood elf and the Exodar a draenei with hippogryphs, Thunder Bluff
-an oxkin with a wyvern, the Undercity a Deathless and Silvermoon a blood elf with bats, Shattrath a blood elf and Dalaran a human with gryphons. Each lists his side's other capitals.
+an oxkin with a wyvern, the Undercity a Forsaken and Silvermoon a blood elf with bats, Shattrath a blood elf and Dalaran a human with gryphons. Each lists his side's other capitals.

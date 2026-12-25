@@ -11,8 +11,8 @@
 #
 # One body, two roles, as the trolls: the script builds the body once and writes a GLB for each role, each with only
 # its own kit shown, so a change to the body carries to both.
-#   ogre.glb       the Ogre Bruiser: one head, a great iron-bound wooden maul in one fist
-#   ogremage.glb   the Ogre Twinmage: two heads side by side, a robe's mantle over one shoulder and a sash across the
+#   ogre.glb       the Boulderfist Brute: one head, a great iron-bound wooden maul in one fist
+#   ogremage.glb   the Boulderfist Magus: two heads side by side, a robe's mantle over one shoulder and a sash across the
 #                  belly, a long robe flap, a gnarled staff with a glowing ember; blue-skinned, as ogre magi are
 # The heads are pieces of their own, not the shared humanoid head: an ogre's face is a brute's, not a person's.
 # The body is not slimmed (scripts/blender/body.py): the bulk is the point.

@@ -14,8 +14,8 @@
 # leaves metaball clumps; the bark's ridges painted.
 #
 #   python scripts/blender/treant.py <KayKit Adventurers dir> <out dir> stomper|tangler
-# stomper: the Oldbough Stomper (olive-gold bark, yellow-green leaves, pale cyan eyes) -> <out>/treant.glb
-# tangler: the Oldbough Tangler (dark brown bark, violet leaves, amber eyes, glowing vines round the forearms: it
+# stomper: the Irontree Stomper (olive-gold bark, yellow-green leaves, pale cyan eyes) -> <out>/treant.glb
+# tangler: the Warpwood Tangler (dark brown bark, violet leaves, amber eyes, glowing vines round the forearms: it
 #          casts) -> <out>/treantcaster.glb
 import bpy, math, sys, os, random
 import numpy as np
@@ -374,12 +374,12 @@ print('TRIS', {o.name: K.tris(o) for o in parts}, sum(K.tris(o) for o in parts))
 
 # ---- Paint --------------------------------------------------------------------------------------------------------
 COATS = {
-    # The Oldbough Stomper: Feralas's and Felwood's treants, olive-gold bark, yellow-green leaves, pale cyan eyes.
+    # The Irontree Stomper: Feralas's and Felwood's treants, olive-gold bark, yellow-green leaves, pale cyan eyes.
     'stomper': dict(bark=rgb(150, 132, 64), light=rgb(222, 206, 120), dark=rgb(76, 62, 26), groove=rgb(46, 36, 14),
                     face=rgb(176, 156, 82), leaf=rgb(160, 160, 36), leaf_l=rgb(246, 206, 64), leaf_d=rgb(58, 74, 14),
                     eye=rgb(170, 255, 240), amulet=rgb(70, 190, 200), cord=rgb(40, 34, 20), vine=rgb(120, 230, 90),
                     mouth=rgb(28, 18, 8), tooth=rgb(214, 196, 130)),
-    # The Oldbough Tangler: Dire Maul's Warpwood Tanglers, dark brown bark, violet leaves, amber eyes.
+    # The Warpwood Tangler: Dire Maul's Warpwood Tanglers, dark brown bark, violet leaves, amber eyes.
     'tangler': dict(bark=rgb(122, 96, 66), light=rgb(196, 168, 124), dark=rgb(60, 44, 28), groove=rgb(34, 24, 14),
                     face=rgb(146, 118, 82), leaf=rgb(170, 70, 170), leaf_l=rgb(240, 150, 230), leaf_d=rgb(80, 26, 90),
                     eye=rgb(255, 200, 70), amulet=rgb(90, 210, 120), cord=rgb(36, 28, 18), vine=rgb(110, 240, 90),

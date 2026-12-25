@@ -1,4 +1,4 @@
-# The dragon peaks' landmarks: the bones of a great dragon fallen across the scree, the Embervein dwarves' forge, and the
+# The dragon peaks' landmarks: the bones of a great dragon fallen across the scree, the Dark Iron dwarves' forge, and the
 # peaks' own stone (obsidian spires seamed with fire, clusters of basalt columns).
 #
 #   python scripts/blender/lm_peaks.py <out dir>
@@ -133,7 +133,7 @@ def basalt():
     k.export(OUT)
 
 def forge():
-    """The Embervein forge: a squat hearth of red stone, its mouth aglow, a tall iron-banded chimney, an anvil on a
+    """The Dark Iron forge: a squat hearth of red stone, its mouth aglow, a tall iron-banded chimney, an anvil on a
     stump, a quenching trough, bellows and a heap of slag."""
     k = Kit('lm_forge', seed=9)
     k.box((3.0, 2.4, 1.6), (0, 0.4, 0), paint=RED_STONE, bevel=0.08, jitter=0.03)

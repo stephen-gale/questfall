@@ -2,7 +2,7 @@
 # in for the WoW zones Steve folded into ours (Redridge and Loch Modan into Alderwood, the Wetlands into the Weeping
 # Fen, Alterac into Dun Khaldar). Our own designs; each piece's front (where its camp stands) toward -Y.
 #
-#   watchpost (the Barrens' Far Watch), hotsprings (Un'Goro's Golakka), burntinn (Dustwallow's Shady Rest),
+#   watchpost (the Barrens' Far Watch Post), hotsprings (Un'Goro's Golakka), burntinn (Dustwallow's Shady Rest),
 #   mountaingate (the Gates of Ironforge), slagpit (Searing Gorge's Cauldron), searuins (Azshara's Eldarath),
 #   shadowhold (Felwood's Jaedenar), lakekeep (Redridge's Lakeshire and Stonewatch),
 #   dragoncave (Grim Batol, Onyxia's lair), alterac (the Ruins of Alterac)
@@ -22,7 +22,7 @@ SNOW = Paint('#e8eef4', top='#ffffff', dark=0.75, blotch=0.15, smooth=True)
 
 
 def watch_post():
-    """The Barrens' Far Watch in our own design: a tall timber watchtower on a stone footing, a thatched lookout at its
+    """The Barrens' Far Watch Post in our own design: a tall timber watchtower on a stone footing, a thatched lookout at its
     top with a red banner, a ladder up, a palisade of sharpened logs round half of it, a signal brazier."""
     k = Kit('lm_watch_post', seed=801)
     k.cyl(2.2, 2.0, 0.8, (0, 0, 0), n=10, paint=STONE, jitter=0.06)

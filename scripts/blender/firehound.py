@@ -1,4 +1,4 @@
-# The Cindermane Hound (Blackrock Depths' Bloodhounds), in the broad Vanilla WoW style, on the wolf rig of Quaternius's
+# The Bloodhound (Blackrock Depths' Bloodhounds), in the broad Vanilla WoW style, on the wolf rig of Quaternius's
 # Ultimate Animated Animals (KayKit has no quadruped), the wolf's clips kept. A smooth metaball body: lean and
 # high-shouldered with a tucked belly, crimson hide going to charcoal down the legs, heavy dark paws with pale claws; a
 # long jackal's head carried low, tall notched ears, a jaw of fangs, lit yellow eyes; a crest of flame standing from the

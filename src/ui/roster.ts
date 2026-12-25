@@ -97,7 +97,7 @@ function amend(id: string, change: (p: Record<string, unknown>) => void) {
   if (!c) return;
   try { const p = JSON.parse(c.character ?? '{}') as Record<string, unknown>; change(p); c.character = JSON.stringify(p); save(r); } catch { /* left as it was */ }
 }
-/** Whether a class can be made yet: a Dread Knight once any character has reached the level they wake at. */
+/** Whether a class can be made yet: a Death Knight once any character has reached the level they wake at. */
 export const canMake = (cls: ClassId) => cls !== 'dreadknight' || characters().some(c => c.level >= WAKING.level);
 export const renameCharacter = (id: string, name: string) => amend(id, p => { p.name = name; });
 /** A new race for a character in the roster (Human stored as none, as newCharacter does). */

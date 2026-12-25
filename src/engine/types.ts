@@ -68,7 +68,7 @@ export interface Flight { to: ZoneKind; /** Bound for a capital: which. */ city?
 
 /** A quest giver in the quest zone's settlement: the quest they offer (!), the one you've taken from them (a grey ? till
  *  it's done, then a gold ? to hand it in), or nothing more once it's handed in ('turned'). */
-export interface Giver { risen?: true; /* (the Dread Knight's own first quests: the hill's words, risen.ts) */ quest: QuestId; have: number; need?: number; /* (how many it asks, fixed as it's taken, whatever levels follow: Steve 2026-12-23) */ status: 'offer' | 'taken' | 'done' | 'turned'; at?: number; where: ZoneKind; step?: number; rewards?: Item[]; dest?: MarkKind; prev?: QuestId; intro?: true } // (intro: a new character's first giver, in Goldenshire: their boars, then the visit to the class trainer) // (dest: an errand taken, handed in to whoever's out at that landmark (every quest is offered in the settlement). prev: the quest before this one in their chain)
+export interface Giver { risen?: true; /* (the Death Knight's own first quests: the hill's words, risen.ts) */ quest: QuestId; have: number; need?: number; /* (how many it asks, fixed as it's taken, whatever levels follow: Steve 2026-12-23) */ status: 'offer' | 'taken' | 'done' | 'turned'; at?: number; where: ZoneKind; step?: number; rewards?: Item[]; dest?: MarkKind; prev?: QuestId; intro?: true } // (intro: a new character's first giver, in Goldshire: their boars, then the visit to the class trainer) // (dest: an errand taken, handed in to whoever's out at that landmark (every quest is offered in the settlement). prev: the quest before this one in their chain)
 /** A thing in the world for a gather or use quest (a crate to pick up, a tent to burn): laid out for the layout you're in. */
 export interface QuestNode { id: number; quest: QuestId; pos: Vec; done?: boolean } // (step: which of their follow-ups this is, from 1 (CHAIN.steps in all). rewards: the items on offer for it, one picked on handing it in) // (at: which of the settlement's giver spots they stand at. where: the zone it's in, whose mobs count: the quest zone)
 
@@ -82,10 +82,10 @@ export interface Enemy {
   orbit: number; // which way it circles while waiting
   slow: number; // seconds left of being slowed (Thunder Clap: everything it does at a little over half speed)
   bleed: number; bleedT: number; bleedDmg: number; // Rend: ticks left, seconds to the next, and each tick's damage
-  sunderT: number; // Sunder Armour: seconds left of taking more damage
+  sunderT: number; // Sunder Armor: seconds left of taking more damage
   markT?: number; // Hunter's Mark: the same, the Archer's
   dots?: { id: SkillId; n: number; t: number; dmg: number }[]; // the later skills' damage over time, each on its own beside `bleed`: ticks left, seconds to the next, a tick's damage
-  poison?: boolean; // its damage over time is Poison Sting's (shown so), not Rend's
+  poison?: boolean; // its damage over time is Serpent Sting's (shown so), not Rend's
   wander?: Vec; // waiting at camp: where it's pacing to
   bolting?: boolean; // this wind-up is for its bolt (EnemyDef.bolt), not a blow
   castT?: number; // casting a spell (CAST): the whole cast, s (its wind-up's length this time); 0 or none when not
@@ -132,7 +132,7 @@ export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'
 export interface RareRoll { tick: number; up?: { camp: number; name: string } }
 
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
-export interface Recent { honour?: number; /* Honourable Kills (rivals.ts), kept for good */ reps?: Partial<Record<RepId, number>>; /* points with each faction (reputation.ts), kept for good */ zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; rifts?: string[]; /* the steps of the road you've beaten (Step.id) */ arms?: string[]; /* the bosses' own weapons and shields you've had (BossArm.look) */ tokens?: Record<string, number>; /* bosses' tokens not yet traded, by set (SetTier) */ road?: string; /* the furthest one open to a character from before the road ('' none) */ done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldenshire, Elwin Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
+export interface Recent { honour?: number; /* Honourable Kills (rivals.ts), kept for good */ reps?: Partial<Record<RepId, number>>; /* points with each faction (reputation.ts), kept for good */ zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; rifts?: string[]; /* the steps of the road you've beaten (Step.id) */ arms?: string[]; /* the bosses' own weapons and shields you've had (BossArm.look) */ tokens?: Record<string, number>; /* bosses' tokens not yet traded, by set (SetTier) */ road?: string; /* the furthest one open to a character from before the road ('' none) */ done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldshire, Elwynn Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
 
 /** Your dungeon or raid (rifts.ts), kept till its boss is down or you start another: which step of the road, how full its bar
  *  (RIFT.need) and where you stepped out. `on`: you're in it (else it waits as you left it while you're in the city). */
@@ -174,7 +174,7 @@ export interface State {
   givers: Giver[]; // the quest givers whose quests matter: the quest zone's three, the zone you're in's three, and any whose quest you've taken (how many of its items or kills you have)
   globes?: { id: number; pos: Vec }[]; // Last Stand's health globes lying about (ARPG.globe)
   opened?: true; // the opening's swarm met (OPENING)
-  risen?: number; // which of the Dread Knight's first quests this is (WAKING.quests; past them, off to the trainer); gone once on the board
+  risen?: number; // which of the Death Knight's first quests this is (WAKING.quests; past them, off to the trainer); gone once on the board
   sets?: number; // Last Stand: sets of three bounties handed in
   bounty?: boolean; // Last Stand's bounties (BOUNTY): a wild zone's three quests are taken as you arrive, each paid as it's done, and a cache once all three are
   questZone: ZoneKind; // the bonus zone (the flight master says): its quests pay QUEST.bonus × XP. Its three givers all done, it moves to another zone
@@ -253,7 +253,7 @@ export type GameEvent =
   | { type: 'miss'; id: number; pos: Vec; how: 'miss' | 'resist' | 'dodge' | 'parry' } // your blow missed (a spell resisted), or dodged or parried by an enemy
   | { type: 'kill'; id: number; pos: Vec }
   | { type: 'charge' }
-  | { type: 'grip'; from: Vec; target: number } // (the Dread Knight's Grave Grip takes hold, there)
+  | { type: 'grip'; from: Vec; target: number } // (the Death Knight's Death Grip takes hold, there)
   | { type: 'throw' } // (the Paladin's Hammer of Justice leaves his hand)
   | { type: 'shieldUp' } | { type: 'shieldHit'; left: number } // (the Priest's Power Word: Shield: whole again; a blow on it)
   | { type: 'windup'; id: number }
@@ -263,7 +263,7 @@ export type GameEvent =
   | { type: 'blocked'; id: number; damage: number }
   | { type: 'parry'; id: number; pos: Vec } // you parried an enemy's blow
   | { type: 'dodge'; id: number } // you dodged an enemy's blow (or shot)
-  | { type: 'sunder'; id: number; pos: Vec } // Sunder Armour cracked an enemy's armour
+  | { type: 'sunder'; id: number; pos: Vec } // Sunder Armor cracked an enemy's armour
   | { type: 'overpowerReady' }
   | { type: 'furyReady' } | { type: 'furyBlow'; pos: Vec; left: number } // the fury full, and each of its blows landing (left: still to come)
   | { type: 'skill'; id: SkillId; pos: Vec; radius?: number; to?: Vec[] } // a later skill landing (skills.ts): round `pos`, or on each of `to`
@@ -284,7 +284,7 @@ export type GameEvent =
   | { type: 'looted'; ids: number[]; pos: Vec } // the bodies looted at once (AoE loot), and where you stood
   | { type: 'questItem'; id: QuestId; pos: Vec; have: number; need: number } // one more for a quest's count from a kill: a collect quest's item, or a slay quest's kill
   | { type: 'questNode'; id: number; quest: QuestId; pos: Vec } // a quest's thing picked up or used (it goes)
-  | { type: 'risen'; step: number } // the Dread Knight's next first quest (risen.ts)
+  | { type: 'risen'; step: number } // the Death Knight's next first quest (risen.ts)
   | { type: 'questReady'; id: QuestId } // a quest's done: hand it in to its giver
   | { type: 'questDone'; id: QuestId; xp: number; coin?: number; giver: number; where?: ZoneKind } // a quest handed in (its XP and coins (copper, MONEY.quest), and its reward flies out)
   | { type: 'questAccept'; id: QuestId; giver: number } // a quest taken from a giver

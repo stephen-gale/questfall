@@ -1,15 +1,15 @@
 # The elementals, built in Blender, headless, on KayKit's Barbarian rig (scripts/blender/elemkit.py does the rig, the
 # part builders, the bake and the export). One script, one function per kind:
 #
-#   fire    the Ember Elemental: a great broad chest of living flame, sunk head with a scowling brow and white-hot eyes
+#   fire    the Burning Exile: a great broad chest of living flame, sunk head with a scowling brow and white-hot eyes
 #           low on the chest, long arms with clawed hands and black-bronze bracers set with a red gem, flames licking up
 #           off the head, shoulders and back, the body tapering into a tail of fire above the ground (the dragon peaks)
-#   magma   the Magma Behemoth: the fire's kin in stone, floating slabs of black basalt veined with lava, a molten band
+#   magma   the Molten War Golem: the fire's kin in stone, floating slabs of black basalt veined with lava, a molten band
 #           round each great forearm, a small head with a flame for a crown (the dragon peaks, further in)
 #   earth   the rock elemental (see the brief)
 #   water   the water elemental
 #   air     the air elemental
-#   arcane  the Leyglow Remnant: Dire Maul's Arcane Aberrations and Mana Remnants, raw magic in a hulk's shape: one smooth
+#   arcane  the Arcane Aberration: Dire Maul's Arcane Aberrations and Mana Remnants, raw magic in a hulk's shape: one smooth
 #           great hunch glowing white and violet at the crown and deep blue below, a faint scowl low on the chest, thin
 #           arms in black bracers set with pink crystals, the body drawn to a point over a pool of violet mist
 # (Reference briefs: mobs/<kind>/reference-brief.md on the models branch.)
@@ -518,7 +518,7 @@ def paint_air(P):
 # Stone elementals: floating boulders, each riding one bone (chest, the slabs of the waist and tail, shoulders,
 # forearms, fists, the head), the classic WoW rock elemental's build of separate hovering segments.
 STONE = {
-    # The dragon peaks' Magma Behemoth: black basalt split by glowing lava, molten bands, a flame for a crown.
+    # The dragon peaks' Molten War Golem: black basalt split by glowing lava, molten bands, a flame for a crown.
     'magma': dict(name='magma', rig='Magma_Rig', lit=True, rock=rgb(62, 50, 46), light=rgb(124, 100, 88), dark=rgb(18, 14, 14),
                   vein=rgb(255, 120, 24), vein_hot=rgb(255, 214, 90), veins=0.9, band=rgb(255, 150, 40), band_hot=rgb(255, 236, 150),
                   rune=rgb(120, 26, 6), metal=rgb(70, 58, 54), flame=True, eye=rgb(255, 230, 120), strata=0.25),

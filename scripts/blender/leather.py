@@ -2,7 +2,7 @@
 # Warcraft's best-remembered armour sets (our own names and models; docs/mechanics.md, Gear looks), as plate.py does:
 #
 #    0 Scout's        (1-5)   plain linen and leather
-#    1 Redmask        (6-10)  after Defias Leather: dark grey-green leathers, a red bandana over the face
+#    1 Defias        (6-10)  after Defias Leather: dark grey-green leathers, a red bandana over the face
 #    2 Serpentcoil    (11-15) after Embrace of the Viper: violet leather coiled with gold, serpent-headed pads
 #    3 Tyranthide     (16-20) after Devilsaur Leather: ochre scaled hide banded in brown, fur, teeth
 #    4 Ossuary        (21-25) after Cadaverous Garb: black leather striped grey, great round steel pauldrons, a red gem
@@ -38,7 +38,7 @@ CLASSES = [int(a) for a in args[2:]] or list(range(SETS))
 # the feathers or leaves, and the glow (None: none)
 PAL = [
     dict(leather=0x8a6a48, accent=0x6a5a40, accent2=0x9e8e6a, cloth=0x9e8e6a, fur=0x9a8466, metal=0x8a8070, scale=0x6a5a48, leaf=0x6a8a3a, cape=0x7a6a4c, glow=None),   # Scout's
-    dict(leather=0x3e4438, accent=0xb02a22, accent2=0x2c302a, cloth=0x3a3c36, fur=0x6a6050, metal=0x9a9a98, scale=0x3e4438, leaf=0x6a8a3a, cape=0x6a2420, glow=None),   # Redmask
+    dict(leather=0x3e4438, accent=0xb02a22, accent2=0x2c302a, cloth=0x3a3c36, fur=0x6a6050, metal=0x9a9a98, scale=0x3e4438, leaf=0x6a8a3a, cape=0x6a2420, glow=None),   # Defias
     dict(leather=0x6a3a8c, accent=0xd0a440, accent2=0x4a2468, cloth=0x6a3a8c, fur=0x7a5e44, metal=0xd0a440, scale=0x6a3a8c, leaf=0x6a8a3a, cape=0x4a2468, glow=None),   # Serpentcoil
     dict(leather=0x9a7230, accent=0x4a3418, accent2=0xe8dcc0, cloth=0x7a5a2a, fur=0x7a5a3a, metal=0xa08868, scale=0xa8782e, leaf=0x6a8a3a, cape=0x5a3c1c, glow=None),   # Tyranthide
     dict(leather=0x26242c, accent=0xa2a8b4, accent2=0x4a4c56, cloth=0x2e2c34, fur=0x5a5660, metal=0x8b97a8, scale=0x3a3842, leaf=0x6a8a3a, cape=0x2c2a34, glow=0xff3a2a), # Ossuary
@@ -305,7 +305,7 @@ def build(c, rig, mats):
         leggings(sw=CLOTH, thigh=None, knee=PANEL, strap=False)
         boots(cuff=PANEL, toe=None, flare=1.1)
 
-    # ═════════ 1 Redmask (Defias Leather): dark grey-green leathers, a red bandana over the face ═════════
+    # ═════════ 1 Defias (Defias Leather): dark grey-green leathers, a red bandana over the face ═════════
     elif c == 1:
         mask(ACCENT, EDGE_A)
         p = P('head')  # the bandana knotted behind, its tails hanging, a corner of it down over her throat

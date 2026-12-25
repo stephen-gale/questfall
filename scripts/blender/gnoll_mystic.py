@@ -1,4 +1,4 @@
-# Builds the Gnoll Spirithowler (mobs/gnoll_mystic source GLB), the gnolls' shaman, on top of the Gnoll: it opens the
+# Builds the Riverpaw Mystic (mobs/gnoll_mystic source GLB), the gnolls' shaman, on top of the Gnoll: it opens the
 # gnoll.blend that scripts/blender/gnoll.py writes (so any change to the gnoll carries over), sets the cleaver and the
 # short rags aside, and gives him what the wiki's gnoll mystics and shamans share (reference brief:
 # mobs/gnoll/reference-brief.md on the models branch): a deep cloth hood over his skull with his mane still bristling

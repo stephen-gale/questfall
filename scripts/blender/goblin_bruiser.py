@@ -1,4 +1,4 @@
-# Builds the Goblin Bruiser (mobs/goblin_bruiser source GLB), the goblins' heavy, on top of the Goblin Prospector: it
+# Builds the Venture Co. Enforcer (mobs/goblin_bruiser source GLB), the goblins' heavy, on top of the Venture Co. Laborer: it
 # opens the goblin.blend that scripts/blender/goblin.py writes (so any change to the goblin carries over), sets the
 # pickaxe aside, and arms him as the wiki's goblin bruisers are (reference brief: mobs/goblin/reference-brief.md on the
 # models branch): great dark-iron pauldrons studded with spikes, a riveted breastplate over a blood-red vest, an iron

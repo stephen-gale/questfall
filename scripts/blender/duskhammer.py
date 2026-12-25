@@ -1,11 +1,11 @@
-# Builds the Duskhammer, our doomsday cult (Classic WoW's Twilight's Hammer: Silithus's camps, Blackrock Depths,
+# Builds the Twilight's Hammer, our doomsday cult (Classic WoW's Twilight's Hammer: Silithus's camps, Blackrock Depths,
 # Searing Gorge, Blackfathom; reference brief: mobs/duskhammer/reference-brief.md on the models branch), on top of the
-# Redmask Cutthroat: it opens the human.blend that scripts/blender/human.py writes, so any change to his body, face and
+# Defias Cutpurse: it opens the human.blend that scripts/blender/human.py writes, so any change to his body, face and
 # head carries over. Both wear the cult's maroon vest, its pink scrollwork and its broad belt of gold rings:
 #
-#   zealot     the Duskhammer Zealot (mobs/dusk_zealot): a closed steel helm with a dark slit, stepped maroon
+#   zealot     the Twilight Avenger (mobs/dusk_zealot): a closed steel helm with a dark slit, stepped maroon
 #              pauldrons spiked in steel, crimson plate gauntlets and greaves over midnight blue, a square-headed maul.
-#   doomsayer  the Duskhammer Doomsayer (mobs/dusk_doomsayer): a deep violet hood over a dark beard, a black-brown
+#   doomsayer  the Twilight Geomancer (mobs/dusk_doomsayer): a deep violet hood over a dark beard, a black-brown
 #              robe with pink seams sweeping down it, tall violet and silver shoulders flaring up into points, a knotted
 #              staff with a pale stone at its head, and fire in his left hand. He keeps back and throws it.
 #

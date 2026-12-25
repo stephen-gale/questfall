@@ -1,5 +1,5 @@
 // Each side's smaller places in the zones, besides its town (Steve 2026-12-25: "Areas where there is the rival faction ... have the
-// mobs be the relevant race(s)"): the farms, lodges, towers, camps and holds that are the Commonwealth's or the Blood Pact's in
+// mobs be the relevant race(s)"): the farms, lodges, towers, camps and holds that are the Alliance's or the Horde's in
 // WoW, by the landmark standing there, and who holds each, the most first. To the other side they're guarded (garrison.ts); to
 // their own they're a landmark like any other. The census they're from: docs/rival-towns.md.
 import type { People } from '../peoples';
@@ -10,25 +10,25 @@ import type { ZoneId } from './zones';
 type Posts = Partial<Record<ZoneId, Record<string, People[]>>>;
 const POSTS: Record<Faction, Posts> = {
   alliance: {
-    plains: { 'East Vale Logging Camp': ['human'] }, hillsbrad: { 'Hillsbrand Fields': ['human'], 'Dun Garrok': ['dwarf'] }, arathi: { "Dabyrie's Farm": ['human'] }, hinterlands: { "Quel'Danil Hall": ['highelf'] }, alterac: { Dalaren: ['human', 'gnome'] },
-    lochmodan: { "The Farstrider's Lodge": ['dwarf'], 'North Gate Way': ['dwarf'] }, dunmorogh: { 'South Gate Post': ['dwarf'], 'North Gate Post': ['dwarf'], "Amberstill's Ranch": ['dwarf'], 'Gates of Ironforge Hold': ['dwarf'], 'Brewnal Village': ['dwarf', 'gnome'] },
-    darkshore: { 'Grove of the Ancient': ['nightelf'] }, teldrassil: { 'Darnasus Gate': ['nightelf'] }, moonwood: { "Maestra's Camp": ['nightelf'], 'Raynewood Tower': ['nightelf'] },
-    durotar: { 'Tiragarde Fort': ['human'] }, barrens: { 'Northwatch Fort': ['human'], 'Bael Moden': ['dwarf'], "Honour's Stand": ['human'] }, mulgore: { "Bael'dun Dig": ['dwarf'] }, canyons: { 'Stonetalon Summit': ['nightelf'] },
-    badlands: { "Hammertoe's Dig": ['dwarf'] }, swamp: { 'The Harbourage': ['draenei'] }, silverpine: { Ambermills: ['human'] }, jungle: { "The Rebels' Camp": ['human'] }, felwood: { 'Talonbranch Glades': ['nightelf'] },
-    dustwallow: { 'Sentry Point': ['human'], 'North Point Watch': ['human'] }, snow: { 'Starfall Hamlet': ['nightelf'] },
-    borean: { 'Fizzcrank Airstrips': ['gnome'], 'Fizzcrank Pumping Stations': ['gnome'], 'Farshire Fields': ['human'] }, howlingfjord: { 'Westguarde Keep': ['human', 'dwarf'], 'Fort Wildervarr': ['human'], "Explorers' League Outposts": ['dwarf'], 'Steel Gates': ['dwarf'] },
-    dragonblight: { "Stars' Rests": ['nightelf'] }, grizzly: { 'Westfall Brigade Encampments': ['human'] }, crystalsong: { "Windrunner's Overlooks": ['highelf'] },
-    stormpeaks: { Frosthild: ['dwarf'] },
-    hellfire: { 'Temple of Telhamatt': ['draenei'] }, zangarmarsh: { Telredorr: ['draenei'], 'Orebor Harbourage': ['draenei'] }, bladesedge: { "Toshley's Stations": ['gnome'] },
+    plains: { 'Eastvale Logging Camp': ['human'] }, hillsbrad: { 'Hillsbrad Fields': ['human'], 'Dun Garok': ['dwarf'] }, arathi: { "Dabyrie's Farmstead": ['human'] }, hinterlands: { "Quel'Danil Lodge": ['highelf'] }, alterac: { Dalaran: ['human', 'gnome'] },
+    lochmodan: { "The Farstrider Lodge": ['dwarf'], 'North Gate Pass': ['dwarf'] }, dunmorogh: { 'South Gate Outpost': ['dwarf'], 'North Gate Outpost': ['dwarf'], "Amberstill Ranch": ['dwarf'], 'Gates of Ironforge': ['dwarf'], 'Brewnall Village': ['dwarf', 'gnome'] },
+    darkshore: { 'Grove of the Ancients': ['nightelf'] }, teldrassil: { 'Darnassus': ['nightelf'] }, moonwood: { "Maestra's Post": ['nightelf'], 'Raynewood Retreat': ['nightelf'] },
+    durotar: { 'Tiragarde Keep': ['human'] }, barrens: { 'Northwatch Hold': ['human'], 'Bael Modan': ['dwarf'], "Honor's Stand": ['human'] }, mulgore: { "Bael'dun Digsite": ['dwarf'] }, canyons: { 'Stonetalon Peak': ['nightelf'] },
+    badlands: { "Hammertoe's Digsite": ['dwarf'] }, swamp: { 'The Harborage': ['draenei'] }, silverpine: { Ambermill: ['human'] }, jungle: { "Rebel Camp": ['human'] }, felwood: { 'Talonbranch Glade': ['nightelf'] },
+    dustwallow: { 'Sentry Point': ['human'], 'North Point Tower': ['human'] }, snow: { 'Starfall Village': ['nightelf'] },
+    borean: { 'Fizzcrank Airstrip': ['gnome'], 'Fizzcrank Pumping Station': ['gnome'], 'Farshire': ['human'] }, howlingfjord: { 'Westguard Keep': ['human', 'dwarf'], 'Fort Wildervar': ['human'], "Explorers' League Outpost": ['dwarf'], 'Steel Gate': ['dwarf'] },
+    dragonblight: { "Stars' Rest": ['nightelf'] }, grizzly: { 'Westfall Brigade Encampment': ['human'] }, crystalsong: { "Windrunner's Overlook": ['highelf'] },
+    stormpeaks: { Frosthold: ['dwarf'] },
+    hellfire: { 'Temple of Telhamat': ['draenei'] }, zangarmarsh: { Telredor: ['draenei'], 'Orebor Harborage': ['draenei'] }, bladesedge: { "Toshley's Station": ['gnome'] },
   },
   horde: {
-    arathi: { Hammerfell: ['orc', 'troll'], "Go'Shek's Farm": ['orc'] }, moonwood: { 'Warsong Logging Camp': ['orc'] }, canyons: { "Malaka'jinn": ['troll'], 'Camp Aparache': ['tauren'] },
-    barrens: { 'Camp Taurajoe': ['tauren'], 'Far Watch': ['orc'], "The Mor'shan Ramparts": ['orc'], "Grol'dom Farmstead": ['orc'] }, durotar: { 'Valley of Trial': ['orc'], "Sen'jin Hamlet": ['troll'], 'Orgrimar Gate': ['orc'] },
-    mulgore: { 'Red Cloud Mesas': ['tauren'], 'Thunder Bluffs': ['tauren'] }, tirisfal: { Deathknells: ['deathless'], 'The Bulwarks': ['deathless'], 'Ruins of Lordaeran': ['deathless'] }, thousandneedles: { 'Whitereach Camp': ['tauren'], 'The Great Lifts': ['tauren'] },
-    borean: { 'Warsong Fortress': ['orc', 'tauren'], "Garrosh's Landings": ['orc'], "Bor'gorok Outposts": ['orc'], "Taunka'lee Village": ['tauren'] }, howlingfjord: { 'New Agamande': ['deathless'], 'Apothecary Camps': ['deathless'], 'Camp Winterhoofs': ['tauren'] },
-    dragonblight: { "Agmar's Hammers": ['orc', 'troll'], Venomspites: ['deathless'] }, grizzly: { 'Camp Oneqwa': ['tauren'] }, wintergrasp: { 'Horde Landings': ['orc', 'troll'] }, stormpeaks: { "Grom'arsh Crash Sites": ['orc'], "Camp Tunka'loh": ['tauren'] }, crystalsong: { "Sunreaver's Commands": ['bloodelf'] },
-    hellfire: { Thrallmarr: ['orc', 'troll'], "Falcon's Watch": ['bloodelf'], "Mag'harr Post": ['orc'], 'Spinebreaker Posts': ['orc'] }, zangarmarsh: { 'Swamprat Posts': ['orc', 'troll'] }, terokkar: { 'Stonebreaker Holds': ['orc', 'troll'] }, nagrand: { Garadarr: ['orc'] },
-    bladesedge: { 'Thunderlord Strongholds': ['orc'], "Mok'Nathal Hamlet": ['orc'] }, shadowmoon: { 'Shadowmoon Hamlet': ['orc', 'troll'] },
+    arathi: { Hammerfall: ['orc', 'troll'], "Go'Shek Farm": ['orc'] }, moonwood: { 'Warsong Lumber Camp': ['orc'] }, canyons: { "Malaka'jin": ['troll'], 'Camp Aparaje': ['tauren'] },
+    barrens: { 'Camp Taurajo': ['tauren'], 'Far Watch Post': ['orc'], "The Mor'shan Rampart": ['orc'], "Grol'dom Farm": ['orc'] }, durotar: { 'Valley of Trials': ['orc'], "Sen'jin Village": ['troll'], 'Orgrimmar': ['orc'] },
+    mulgore: { 'Red Cloud Mesa': ['tauren'], 'Thunder Bluff': ['tauren'] }, tirisfal: { Deathknell: ['deathless'], 'The Bulwark': ['deathless'], 'Ruins of Lordaeron': ['deathless'] }, thousandneedles: { 'Whitereach Post': ['tauren'], 'The Great Lift': ['tauren'] },
+    borean: { 'Warsong Hold': ['orc', 'tauren'], "Garrosh's Landing": ['orc'], "Bor'gorok Outpost": ['orc'], "Taunka'le Village": ['tauren'] }, howlingfjord: { 'New Agamand': ['deathless'], 'Apothecary Camp': ['deathless'], 'Camp Winterhoof': ['tauren'] },
+    dragonblight: { "Agmar's Hammer": ['orc', 'troll'], Venomspite: ['deathless'] }, grizzly: { 'Camp Oneqwah': ['tauren'] }, wintergrasp: { 'Warsong Camp': ['orc', 'troll'] }, stormpeaks: { "Grom'arsh Crash-Site": ['orc'], "Camp Tunka'lo": ['tauren'] }, crystalsong: { "Sunreaver's Command": ['bloodelf'] },
+    hellfire: { Thrallmar: ['orc', 'troll'], "Falcon Watch": ['bloodelf'], "Mag'har Post": ['orc'], 'Spinebreaker Post': ['orc'] }, zangarmarsh: { 'Swamprat Post': ['orc', 'troll'] }, terokkar: { 'Stonebreaker Hold': ['orc', 'troll'] }, nagrand: { Garadar: ['orc'] },
+    bladesedge: { 'Thunderlord Stronghold': ['orc'], "Mok'Nathal Village": ['orc'] }, shadowmoon: { 'Shadowmoon Village': ['orc', 'troll'] },
   },
 };
 /** The places in a zone held against a character of `side`: the other side's. */

@@ -9,12 +9,12 @@ describe('account stats', () => {
     expect([a.timePlayed, a.enemiesDefeated, a.bestLevel, a.fastestRun, a.kills, a.zones]).toEqual([90, 7, 7, 200, { wolf: 4, rat: 1 }, { cave: 3, swamp: 1 }]);
   });
   it('keep the dungeons beaten and the rare elites by name, for the character and the account', () => {
-    const s = { enemies: [{ id: 1, type: 'wolf', rare: 'Bushytail' }, { id: 2, type: 'wolf' }], givers: [] } as unknown as State;
+    const s = { enemies: [{ id: 1, type: 'wolf', rare: 'Bushtail' }, { id: 2, type: 'wolf' }], givers: [] } as unknown as State;
     const pos = { x: 0, z: 0 }, ev: GameEvent[] = [{ type: 'kill', id: 1, pos }, { type: 'kill', id: 2, pos }, { type: 'riftClear', pos, zone: 'crypt', id: 'crypt+' }];
     track(ev, s);
-    for (const st of [getStats(), getAccountStats()]) { expect(st.riftZones).toEqual({ 'crypt+': 1 }); expect(st.rares).toEqual({ Bushytail: 1 }); }
-    const a = rollUp(rollUp(emptyStats(), { bestRift: 4, rares: { Fenras: 1 } }), { bestRift: 9, rares: { Fenras: 2 } });
-    expect([a.bestRift, a.rares]).toEqual([9, { Fenras: 3 }]);
+    for (const st of [getStats(), getAccountStats()]) { expect(st.riftZones).toEqual({ 'crypt+': 1 }); expect(st.rares).toEqual({ Bushtail: 1 }); }
+    const a = rollUp(rollUp(emptyStats(), { bestRift: 4, rares: { Fenros: 1 } }), { bestRift: 9, rares: { Fenros: 2 } });
+    expect([a.bestRift, a.rares]).toEqual([9, { Fenros: 3 }]);
   });
   it('count what the achievements ask for', () => {
     const s = (tick: number) => ({ tick, enemies: [], givers: [] }) as unknown as State, st = getStats(), pos = { x: 0, z: 0 }, kill = { type: 'kill', id: 1, pos } as const;

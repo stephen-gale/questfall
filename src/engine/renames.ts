@@ -100,6 +100,13 @@ const ITEMS: Record<string, string> = {
   "Malchezeen": "Malchazeen", "Abadon": "Abaddon", "Cenarian Helm": "Cenarion Helm", "Cenarian Belt": "Cenarion Belt",
   "Stormsage Mace": "Stormrage Mace", "Stormsage Greatmaul": "Stormrage Greatmaul", "Earthshatterer Staff": "Earthshatter Staff",
   "Earthshatterer Orb": "Earthshatter Orb",
+  "Zhar'dhoom, Greatstaff of the Devourer": "Zhar'doom, Greatstaff of the Devourer", "Jin'rohkk, the Great Apocalypse": "Jin'rohk, the Great Apocalypse",
+  "Muramassa": "Muramasa", "Apollyon, the Soul-Render": "Apolyon, the Soul-Render", "Vulmirr, the Northern Tempest": "Vulmir, the Northern Tempest",
+  "Lotraffen, Spear of the Damned": "Lotrafen, Spear of the Damned", "Fal'inrushe, Defender of Quel'Thallas": "Fal'inrush, Defender of Quel'Thalas",
+  "Glorenzelge, High-Blade of the Silver Hand": "Glorenzelg, High-Blade of the Silver Hand",
+  "Havoc's Call, Blade of Lordaeran Kings": "Havoc's Call, Blade of Lordaeron Kings", "Archuss, Greatstaff of Antonidus": "Archus, Greatstaff of Antonidas",
+  "Lady Anacondria's Satin Cuffs": "Lady Anacondra's Satin Cuffs", "Thornclaw, Cenarian Mace": "Thornclaw, Cenarion Mace",
+  "Moonbough, Cenarian Greatmaul": "Moonbough, Cenarion Greatmaul",
 };
 const BEGAN = new RegExp(`^(${Object.keys(FAMILIES).join('|')})(?= )`);
 /** An item's name as it is now. */

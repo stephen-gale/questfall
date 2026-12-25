@@ -5,8 +5,8 @@
 # voxel-remeshed into ONE smooth skin, so the brow, eye ridges, snout and crest are all of a piece; the butterfly wings
 # are thick fans of their own, painted with the pattern.
 #
-# What makes it read as a faerie dragon at phone distance (Classic's Sprite Darter, Sprite Dragon, and the later
-# Brightwing and Sprite Darter Hatchling on the same model):
+# What makes it read as a faerie dragon at phone distance (Classic's Sprite Dart, Sprite Dragon, and the later
+# Brightwing and Sprite Dart Hatchling on the same model):
 #   - huge butterfly wings standing up in a V, bigger than the whole body: a tall forewing and a smaller hindwing on
 #     each side, scalloped edges and pointed tips;
 #   - the wings' pattern: orange-red at the root shading to pink, cut into cells by dark veins, a broad dark navy border

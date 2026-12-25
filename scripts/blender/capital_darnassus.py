@@ -1,5 +1,5 @@
 # Darnassus' own buildings (docs/capitals.md), each from its WoW picture: the Temple of the Moon, the bear-shaped bank tree on its
-# island, the Cenarion Enclave's hollow trees, the Warriors' Terrace with its leaning capitals, the terraces' pagoda houses, the
+# island, the Cenarion Enclave's hollow trees, the Warrior's Terrace with its leaning capitals, the terraces' pagoda houses, the
 # auction house, the domed rotundas over the lake and the priestess in her column of water.
 #
 #   python scripts/blender/capital_darnassus.py <out dir> [name ...]
@@ -97,7 +97,7 @@ def den(n):
     """The rogues' hide-out under the roots: a hut of dark wood and violet tiles sunk against a fallen trunk."""
     k = Cap(n, 24, ST); pagoda(k, [(5.0, 3.4, 2.2)], VIOL, 0.3, 0.2); k.tube(spline([(-5.0, 1.8, 0.6), (-2.0, 2.4, 1.6), (2.0, 2.3, 1.7), (5.2, 1.6, 0.5)], 4), [0.7, 0.9, 1.1, 1.2, 1.3, 1.3, 1.3, 1.25, 1.2, 1.1, 1.0, 0.85, 0.7], TRUNK, n=9); k.ball(0.2, (1.4, -2.2, 1.9), scale=(1, 1, 1.3), paint=lit('#c070f0', '#8a3cd0', 0.35), sub=1); k.crates([(-2.6, -2.3, 0.75, 10)]); [k.bush(x, y, 0.6) for x, y in ((3.6, -1.2), (-3.7, -0.8))]; return k
 def barracks(n):
-    """The Warriors' Terrace: a white arcade under blue tiles between two domed turrets, two vast columns before it with their capitals askew."""
+    """The Warrior's Terrace: a white arcade under blue tiles between two domed turrets, two vast columns before it with their capitals askew."""
     k = Cap(n, 25, ST); k.box((8.6, 3.2, 0.45), (0, 1.2, 0), paint=ST.foot); k.box((7.6, 2.2, 3.3), (0, 1.7, 0.4), paint=ST.tones[0]); k.box((8.0, 2.9, 0.35), (0, 1.3, 3.6), paint=ST.trim)
     for x in (-2.3, 0, 2.3): k.arch(-0.35, 0.65, 1.55, 2.7, 0.38, ST.trim, x, 0.4); k.hole(0.55, 1.6, 2.7, x, 0.4, paint=V('#3a3458', '#4a4470'))
     m = k.mark(); k.swoop(1.5, 0, 1.3, -4.3, 4.3, Roof('#2c5a90', '#244c7c', '#8a92a8'), sag=0.45, rows=4, over=0.4, ends=ST.trim, r=0.14); k.group(m, rot=(0, 0, 90)); k.group(m, loc=(0, 1.3, 3.9)); rotunda(k, -4.6, 1.4, 1.35, 4.2, 0.95, 4); rotunda(k, 4.6, 1.4, 1.35, 4.2, 0.95, 4)

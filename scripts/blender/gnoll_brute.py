@@ -1,4 +1,4 @@
-# Builds the Gnoll Mauler (mobs/gnoll_brute source GLB), the gnolls' brute, on top of the Gnoll: it opens the
+# Builds the Riverpaw Brute (mobs/gnoll_brute source GLB), the gnolls' brute, on top of the Gnoll: it opens the
 # gnoll.blend that scripts/blender/gnoll.py writes (so any change to the gnoll carries over), sets the cleaver aside,
 # and arms him as the wiki's gnoll brutes and bashers are (reference brief: mobs/gnoll/reference-brief.md on the
 # models branch): great dented iron pauldrons with spikes, a spiked iron collar round his neck, an iron plate on his

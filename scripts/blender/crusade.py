@@ -1,12 +1,12 @@
-# Builds the Crimson Oath, our zealot crusaders (Classic WoW's Scarlet Crusade: Tirisfal's and the Plaguelands'
+# Builds the Scarlet Crusade, our zealot crusaders (Classic WoW's Scarlet Crusade: Tirisfal's and the Plaguelands'
 # towers, Hearthglen, Tyr's Hand; reference brief: mobs/crusade/reference-brief.md on the models branch, census sheet
-# mobs/human/census-scarlet.png), on the Redmask Cutthroat's body, so any change to his body and face carries over:
+# mobs/human/census-scarlet.png), on the Defias Cutpurse's body, so any change to his body and face carries over:
 #
-#   crusader    the Crimson Oath Crusader (mobs/crusader): opens human.blend, sets the mask aside (bare-faced, his
+#   crusader    the Scarlet Crusader (mobs/crusader): opens human.blend, sets the mask aside (bare-faced, his
 #               chestnut hair showing), a crimson tunic and trousers, crimson pauldrons with gold rims, and a long
 #               white tabard from the collar to the knees, front and back, edged crimson, our own crest on it (a
 #               crimson rising sun), and a bright longsword.
-#   inquisitor  the Crimson Oath Inquisitor (mobs/inquisitor): opens human_caster.blend (the Firebrand's robe and
+#   inquisitor  the Scarlet Chaplain (mobs/inquisitor): opens human_caster.blend (the Firebrand's robe and
 #               staff), sets the mask aside, the robe crimson with a white panel down its front and the sun on it,
 #               a white tabard on his chest, the mantle crimson and gold. He keeps back and throws holy fire.
 #

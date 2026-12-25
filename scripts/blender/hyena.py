@@ -8,7 +8,7 @@
 # tail hanging down.
 # Skinned with bone-heat weights, smooth-shaded, and painted in numpy from baked rest positions and normals: a tawny
 # coat with dark spots scattered over the back and flanks, a paler belly, dark legs barred above, a black muzzle and
-# dark ears; variants a (purple, as Thousand Needles' Pesterhides) and b (grey-white, as the Blasted Lands' Snickerfangs).
+# dark ears; variants a (purple, as Thousand Needle' Pesterhides) and b (grey-white, as the Blasted Lands' Snickerfangs).
 #
 #   python scripts/blender/hyena.py <Wolf.gltf> <out dir>
 # writes <out>/hyena.glb, hyena.blend and <palette>_texture.png for every palette.
@@ -443,7 +443,7 @@ PALETTES = {
     'hyena': dict(back=rgb(138, 70, 30), coat=rgb(198, 118, 52), pale=rgb(170, 140, 108), spot=rgb(52, 30, 20),
                   dark=rgb(48, 40, 38), muzzle=rgb(28, 22, 22), mane=rgb(40, 26, 20), mane_tip=rgb(110, 70, 40),
                   ear_in=rgb(150, 110, 90), eye=rgb(236, 170, 40), nose=rgb(24, 20, 22)),
-    # Variant a: Thousand Needles' purple (Pesterhide), magenta back fading to indigo, the spots near black.
+    # Variant a: Thousand Needle' purple (Pesterhide), magenta back fading to indigo, the spots near black.
     'hyena-variant-a': dict(back=rgb(150, 50, 120), coat=rgb(176, 84, 160), pale=rgb(110, 84, 150), spot=rgb(44, 20, 52),
                   dark=rgb(38, 30, 60), muzzle=rgb(24, 18, 30), mane=rgb(30, 18, 36), mane_tip=rgb(96, 50, 100),
                   ear_in=rgb(140, 90, 140), eye=rgb(240, 200, 60), nose=rgb(22, 18, 26)),

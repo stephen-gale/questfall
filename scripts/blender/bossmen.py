@@ -1,26 +1,26 @@
-# Builds the dungeons' human bosses (rift guardians to be: docs/guardians.md) on the Redmask's bodies, so any change to
+# Builds the dungeons' human bosses (rift guardians to be: docs/guardians.md) on the Defias's bodies, so any change to
 # the shared body and face carries over. Each is dressed from the pictures of that one character (his reference brief:
 # mobs/<form>/reference-brief.md on the models branch), in our own shapes and paint.
 #
-#   vancleeve   Edwin VanCleeve (the Dead Mines): opens human.blend. The brotherhood's red mask under long black hair, a
+#   vancleeve   Edwin VanCleef (the Dead Mines): opens human.blend. The brotherhood's red mask under long black hair, a
 #               midnight coat trimmed all over in gold, open on an ivory shirt; a high collar, winged pauldrons, flared
 #               cuffs and boots; a broad cutlass in each hand.
 #   herod       Herod (the Scarlet armoury): opens human.blend. A closed red helm with a gold cross over the face and
 #               white horns, a bare chest, red plate at shoulders, forearms and knees, and a great rune-lit axe.
-#   arugal      Archmage Arugal (Shadefang Keep): opens human_caster.blend. A robe near black, edged and girdled in silver,
+#   arugal      Archmage Arugal (Shadowfang Keep): opens human_caster.blend. A robe near black, edged and girdled in silver,
 #               a tall horned silver mitre with a jewel, a black veil over his face, a mantle bristling with green-gold
 #               thorns, a staff whose spiked ring holds a green flame.
 #   thredd      Bazil Thredd (the Stockades): human.blend. The red mask, long black hair, a breastplate and lames of dull
 #               blue steel studded all over, dark red breeches, two pale scimitars.
-#   doane       Arcanist Doane (the Scarlet library): human_caster.blend. Bald, a big ginger beard; a rust robe bordered in
+#   doane       Arcanist Doan (the Scarlet library): human_caster.blend. Bald, a big ginger beard; a rust robe bordered in
 #               violet, stiff black and red shoulders winged up at the tips, a staff with a raw green crystal.
-#   whitemane   High Inquisitor Whitemayne (the Scarlet cathedral): human_caster.blend. Long white hair under a tall red
+#   whitemane   High Inquisitor Whitemane (the Scarlet cathedral): human_caster.blend. Long white hair under a tall red
 #               winged cap edged in gold, a red gown worked in gold, gold-winged shoulders, a staff framing a red gem.
-#   gandling    Darkmaster Gandeling (Scholomance's; as in Classic): human_caster.blend. A dark horned cowl, a veil, a black
+#   gandling    Darkmaster Gandling (Scholomance's; as in Classic): human_caster.blend. A dark horned cowl, a veil, a black
 #               robe with teal stoles, broad pale shoulders, a sceptre of bone closed on a light.
-#   caliph      Caliph Scorpidstinger (Tanaris): human.blend. Black hair and beard, saffron leathers under a mail bib, studded
+#   caliph      Caliph Scorpidsting (Tanaris): human.blend. Black hair and beard, saffron leathers under a mail bib, studded
 #               brown bracers, a pair of curved knives.
-#   nathanos    Nathanus Blightcaller (the East Plaguelands; as in Classic): human.blend. Risen, grey and lamp-eyed in an
+#   nathanos    Nathanos Blightcaller (the Eastern Plaguelands; as in Classic): human.blend. Risen, grey and lamp-eyed in an
 #               orange hood, green and orange leathers, cuffs swollen at wrist and shin, a bow on his back and two bone axes.
 #
 #   python scripts/blender/bossmen.py <dir holding human.blend and human_caster.blend> <out dir> <form>
@@ -55,7 +55,7 @@ SLOT = {s: rig.matrix_world @ rig.data.bones[f'handslot.{s}'].matrix_local for s
 blot = lambda a=0.05: K.blotch(K.SH, K.SW, amt=a)
 def both(p, **k): p.build(**k); p.build(mirror=True, **k)
 HB, CB, UA = {'head': 1.0}, {'chest': 1.0}, {'upperarm.l': 0.75, 'chest': 0.25}
-S_MASK, S_GRIP, S_METAL = (3, 2), (3, 5), (3, 3)   # (the Redmask's own swatches)
+S_MASK, S_GRIP, S_METAL = (3, 2), (3, 5), (3, 3)   # (the Defias's own swatches)
 S_PLATE, S_CUFF, S_BLADE, S_TRIM, S_CLOTH, S_HORN = (3, 6), (3, 7), (1, 4), (3, 4), (2, 6), (1, 5)
 GOLD_D, GOLD, GOLD_L = rgb(122, 80, 24), rgb(236, 190, 88), rgb(255, 236, 170)
 STEEL_D, STEEL, STEEL_L = rgb(84, 92, 104), rgb(178, 188, 200), rgb(246, 250, 255)

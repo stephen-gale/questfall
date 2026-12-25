@@ -26,9 +26,9 @@ function walked(z: typeof city, reach: number) {
   return (p: { x: number; z: number }, near: number) => todo.some(([x, y]) => Math.hypot(o.x + x / 2 - p.x, o.z + y / 2 - p.z) <= near);
 }
 
-describe('Orgrimar', () => {
+describe('Orgrimmar', () => {
   const t = city.town!, there = walked(city, 140);
-  it('is where the Blood Pact lives', () => { expect(sideOf(HOME)).toBe('horde'); expect(city.name).toBe('Orgrimar'); expect(t.canyon).toBe(true); });
+  it('is where the Horde lives', () => { expect(sideOf(HOME)).toBe('horde'); expect(city.name).toBe('Orgrimmar'); expect(t.canyon).toBe(true); });
   it("has every class's trainer, the board, the stone, the market, the smithy, the inn and the flight master, each to be walked to", () => {
     for (const cls of CLASSES) { const s = newGame(1, zoneSeed(HOME, 'town'), { level: 10, xp: 0, cls }), hall = trainerOf(s); expect(hall, cls).toBeTruthy(); expect(there(doorOf(hall!), 2.2), cls).toBe(true); expect(there(boardAt(s)!, 3.2)).toBe(true); }
     for (const k of ['t_meeting_stone', 't_market_', 't_blacksmith_', 't_tavern_']) { const p = t.pieces.find(q => q.kind.startsWith(k))!; expect(p, k).toBeTruthy(); expect(there(k === 't_meeting_stone' ? p : doorOf(p), 3.6), k).toBe(true); }
@@ -40,7 +40,7 @@ describe('Orgrimar', () => {
   });
 });
 
-it("the other side's towns, and the Commonwealth's landings in the Blood Pact's country, stand clear of every landmark and lair", () => {
+it("the other side's towns, and the Alliance's landings in the Horde's country, stand clear of every landmark and lair", () => {
   for (const side of ['alliance', 'horde'] as const) for (const k of Object.keys(MAPS) as ZoneId[]) {
     const m = mapFor(k, side); if (m === MAPS[k]) continue;
     for (const at of [m.settle, ...(m.rival ? [m.rival.at] : [])]) {
@@ -56,7 +56,7 @@ it('every post is a landmark of its zone', () => {
   for (const side of ['alliance', 'horde'] as const) for (const [k, posts] of Object.entries(postsOf(side))) for (const n of Object.keys(posts)) expect(MAPS[k as ZoneId].marks.some(q => q[0] === n), `${k}: ${n}`).toBe(true);
 });
 
-describe("the Blood Pact's towns", () => {
+describe("the Horde's towns", () => {
   const theirs = Object.keys(PACT_TOWNS) as ZoneId[];
   it('stand clear of every landmark and lair, on named places that exist', () => {
     for (const k of theirs) {
@@ -89,7 +89,7 @@ describe("the Blood Pact's towns", () => {
       for (const q of p) { const m = pactModel(q.kind) ?? (q.kind.startsWith('lm_pt_') ? q.kind : ''); if (m) expect(`../../public/models/props/${m}.glb` in models, m).toBe(true); }
     }
   });
-  it("gives quests in every zone but the Commonwealth's own country, and a new character's three in his", () => {
+  it("gives quests in every zone but the Alliance's own country, and a new character's three in his", () => {
     const s = newGame(1, zoneSeed(HOME, 'town'), { level: 1, xp: 0, bounty: true });
     for (const k of ZONES) if (hasQuests(k)) { if (questsFor(k, 'horde')) expect(zoneQuests(s, k).length, k).toBeGreaterThanOrEqual(3); else expect(zoneQuests(s, k)).toEqual([]); }
     for (let n = 0; n < 12; n++) { s.givers = []; s.seed = 100 + n; stockBoard(s); expect(new Set(s.givers.map(g => g.where))).toEqual(new Set(['durotar', 'mulgore', 'tirisfal'])); }
@@ -127,8 +127,8 @@ describe("quests against the other side's towns (Steve 2026-12-25)", () => {
   const taken = (quest: 'assault_nightelf', where: WildKind): State => { const s = newGame(1, zoneSeed(HOME, where), { level: 30, xp: 0 }); s.givers = [{ quest, have: 0, status: 'taken', at: 0, where, step: 1 }]; return s; };
   it("name the place, and only its own guards count: the arrow leads to them, not to another post's", () => {
     const s = taken('assault_nightelf', 'moonwood'), q = questDef(s, 'assault_nightelf'), z = at('moonwood');
-    expect([q.name, q.items, q.held]).toEqual(['The Sack of Astranar', 'Astranar guards', 'Astranar']); expect(slayLine(q)).toBe(`Slay ${q.need} Astranar guards`);
-    const camp = (own: boolean) => z.camps.find(c => c.held && (c.held === 'Astranar') === own)!, mob = (own: boolean) => { const c = camp(own); return { type: c.enemies[0], camp: c.id } as Enemy; };
+    expect([q.name, q.items, q.held]).toEqual(['The Sack of Astranaar', 'Astranaar guards', 'Astranaar']); expect(slayLine(q)).toBe(`Slay ${q.need} Astranaar guards`);
+    const camp = (own: boolean) => z.camps.find(c => c.held && (c.held === 'Astranaar') === own)!, mob = (own: boolean) => { const c = camp(own); return { type: c.enemies[0], camp: c.id } as Enemy; };
     expect(askedBy(s, q, mob(true))).toBe(true); expect(askedBy(s, q, mob(false))).toBe(false);
     const goals = objectives(s); expect(goals.length).toBeGreaterThan(0); for (const g of goals) expect(Math.hypot(g.x - z.rival!.x, g.z - z.rival!.z)).toBeLessThan(40);
   });

@@ -1,4 +1,4 @@
-# Builds the Mossrot Shambler (mobs/mossflayer source GLB) in Blender, headless, on the troll's build: Steve's "moss
+# Builds the Unliving Mossflayer (mobs/mossflayer source GLB) in Blender, headless, on the troll's build: Steve's "moss
 # flayers", the undead trolls of a rotting forest tribe (Classic's Mossflayer trolls of Zul'Mashar, whose census is
 # mostly the risen dead: Infected, Unliving and Zombie Mossflayers, Abducters, Rogues; mobs/mossflayer/reference-brief.md
 # on the models branch). Opens scripts/blender/troll.py's troll.blend (its rig, body, head, hands and every clip), sets
@@ -8,7 +8,7 @@
 #   - a shock of dead-white hair: the mohawk bleached, and long white muttonchops and a chin tuft hanging from the jaw;
 #   - a matted hide thrown over his right shoulder with moss growing on it, rust-red rags at the belt;
 #   - the eyes a dim, sickly green glow (a second material, mossflayer_glow, so the game keeps its light).
-# The living tribe (the Mossrot Cannibal) is a palette of the troll's witch doctor (troll-moss_texture.png, painted by
+# The living tribe (the Mossflayer Cannibal) is a palette of the troll's witch doctor (troll-moss_texture.png, painted by
 # troll.py's TRIBES), not this script.
 #
 #   python scripts/blender/troll.py <KayKit Adventurers dir> <troll dir>      (first: writes troll.blend)

@@ -1,5 +1,5 @@
-# Shared pieces for the human factions dressed on the Redmask Cutthroat's body (human.blend / human_caster.blend):
-# a cloth cap laid over the head (a pirate's headscarf), a tabard laid on the body (the Crimson Oath's), an eye patch.
+# Shared pieces for the human factions dressed on the Defias Cutpurse's body (human.blend / human_caster.blend):
+# a cloth cap laid over the head (a pirate's headscarf), a tabard laid on the body (the Scarlet Crusade's), an eye patch.
 # Each piece is fitted by casting rays at the finished meshes, so it follows the grounded head and the slim body.
 import math
 import numpy as np

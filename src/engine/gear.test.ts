@@ -177,7 +177,7 @@ describe('gear', () => {
   });
   it('a Wanted quest: the outlaw and his guard stand by his landmark as you come near; slain, his quest done (Steve 2026-12-18)', () => {
     const s = there(take(newGame(3), 'wantedEdric', 0, 'westfall'), 'westfall'); s.enemies = [];
-    const m = zone(s.worldSeed).marks!.find(m => m.kind === 'windmill')!; // (the Jansen Steading's, in Westfell)
+    const m = zone(s.worldSeed).marks!.find(m => m.kind === 'windmill')!; // (the Jansen Steading's, in Westfall)
     s.player.pos = { x: m.x + 30, z: m.z };
     let r = run(s, 2);
     const o = r.s.enemies.find(e => e.named === 'Edric Vane')!;
@@ -241,7 +241,7 @@ describe('loot on the ground', () => {
     expect(found('Gravebone Greatsword of the Bear', 'two', ['of the Bear'], undefined, 'sword')).toBe('Moonsteel Broadsword of the Bear');
     expect(found('Dreadwatch Visor', 'head', ['of the Bear', 'of Stamina'], 'blue')).toBe('Deathbone Helm');
     expect(was("Stormcaller's Coif of the Owl", 'head').name).toBe('Triumphant Coif of the Owl');
-    const old = was('Cenarian Helm', 'head', 'epic'); expect(old.name).toBe('Cenarion Helm'); expect(setTier(old)).toBe(2);
-    expect(was("Turalyan's Helm of Triumph", 'head', 'epic').name).toBe("Turalyon's Helm of Triumph");
+    const old = was('Cenarion Helm', 'head', 'epic'); expect(old.name).toBe('Cenarion Helm'); expect(setTier(old)).toBe(2);
+    expect(was("Turalyon's Helm of Triumph", 'head', 'epic').name).toBe("Turalyon's Helm of Triumph");
   });
 });

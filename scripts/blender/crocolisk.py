@@ -271,7 +271,7 @@ PALETTES = {
                   spike=rgb(228, 216, 140), spike_d=rgb(120, 110, 56), claw=rgb(236, 230, 206), claw_d=rgb(66, 60, 44),
                   tooth=rgb(248, 240, 210), tooth_d=rgb(190, 170, 110), mouth=rgb(160, 58, 56), barbel=rgb(70, 96, 42),
                   eye=(0.95, 0.85, 0.3)),
-    # The Wetlands' and Stranglethorn's crocolisks: a teal-green ribbed back, golden scaled flanks, steel-blue head and
+    # Wetlands' and Stranglethorn's crocolisks: a teal-green ribbed back, golden scaled flanks, steel-blue head and
     # legs, a pale belly, cream spikes.
     'wetlands': dict(stripe=rgb(46, 150, 120), stripe_d=rgb(20, 84, 74), flank=rgb(196, 162, 70), flank_d=rgb(96, 92, 46),
                      blue=rgb(58, 104, 132), blue_d=rgb(28, 52, 74), belly=rgb(226, 212, 150), belly_d=rgb(160, 140, 84),

@@ -44,7 +44,7 @@ export const FAR_LOOK: Partial<Record<Scene, FarLook>> = {
   plague: { floor: ['#2e261a', '#5e5034'], road: '#7e6c50', light: [0x8c6c48, 42, 94, 1.5, 0xf0dec4, 2.2, 0xf4dcb0], map: { open: '#76643e', shut: '#2e261a' } },
   // The Eastern Plaguelands: burnt-orange ground in a brown haze.
   epl: { floor: ['#3a2418', '#7a4a30'], road: '#86705a', light: [0x9c7c58, 42, 96, 1.5, 0xf0e2cc, 2.2, 0xf6deb4], map: { open: '#8c5c38', shut: '#34201a' } },
-  // The Badlands: red earth, orange in the sun.
+  // Badlands: red earth, orange in the sun.
   badlands: { floor: ['#663a28', '#98684a'], road: '#c48a5c', map: { open: '#b86e44', shut: '#582818' } },
   // The Blasted Lands: blood-red earth.
   blastedlands: { floor: ['#46221a', '#7a4432'], road: '#a8664a', light: [0xa0543c, 50, 112, 1.45, 0xffdccc, 2.8, 0xffc49c], map: { open: '#9c4a30', shut: '#401810' } },
@@ -58,7 +58,7 @@ export const FAR_LOOK: Partial<Record<Scene, FarLook>> = {
   peaks: { floor: ['#1a1412', '#544842'], road: '#6e6058' },
   // The Swamp of Sorrows: brown mire in an orange-brown gloom.
   swamp: { floor: ['#1e1c10', '#4e4a2c'], road: '#6e6040', light: [0x3e3420, 42, 94, 1.35, 0xe4d8b8, 1.8, 0xf4dcae], map: { open: '#66623a', shut: '#24220f' } },
-  // The Wetlands: green-brown marsh under open sky.
+  // Wetlands: green-brown marsh under open sky.
   wetlands: { floor: ['#383a20', '#6c6c3a'], road: '#8a7a54', light: [0x7c9484, 48, 106, 1.4, 0xe4ecdc, 2.3, 0xf6ecc8], map: { open: '#74823f', shut: '#2a381c' } },
   // Dustwallow: grey-brown mud in a heavy mist.
   dustwallow: { floor: ['#28221a', '#5e5238'], road: '#7e6c4e', light: [0x5e5c4c, 42, 94, 1.45, 0xe0dccc, 1.9, 0xf0e4c4], map: { open: '#726444', shut: '#2a241a' } },

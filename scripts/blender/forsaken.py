@@ -1,16 +1,16 @@
-# Builds the Deathless (the game's own take on the risen-dead race of Classic WoW: the free undead, gaunt and
+# Builds the Forsaken (the game's own take on the risen-dead race of Classic WoW: the free undead, gaunt and
 # rotting, still wearing their old armour and robes) in Blender, headless, on KayKit's rig, every Adventurers
 # animation kept. Two roles, one script (`role` picks which):
 #
-#   warden   Deathless Warden: the Knight (his plate, now grey scale mail with violet bands), cape, swords and
+#   warden   Deathguard Elite: the Knight (his plate, now grey scale mail with violet bands), cape, swords and
 #            shields set aside, his helm kept (blackened iron, violet trim). An iron breastplate, heavy spiked
 #            pauldrons over a thin ragged lavender shawl, bone breaking through at elbows and knees, clawed bare toes, a
 #            long violet tabard and a cleaver of an axe. (After Classic's deathguards.)
-#   brewer   Deathless Plaguebrewer: the Mage (her robe, now dark green, let down to the ground), hat, cape, staff and
+#   brewer   Naxxramas Acolyte: the Mage (her robe, now dark green, let down to the ground), hat, cape, staff and
 #            books set aside, and the Knight's head in place of hers (no beard), in a deep dark-green hood. Bone
 #            through the shoulders, glowing green vials at the belt and a flask in the right hand to throw.
 #            (After Classic's apothecaries.)
-#   stalker  Deathless Nightblade: the Rogue (her leathers, now black-plum with violet), cape set aside, the Knight's
+#   stalker  Deathstalker: the Rogue (her leathers, now black-plum with violet), cape set aside, the Knight's
 #            head in place of hers, in a peaked dark-plum hood. Studded leather pauldrons, bracers, bone at the elbows
 #            and knees, clawed bare toes, a low crouch, and a long dagger in each hand. (After Classic's deathstalkers.)
 #

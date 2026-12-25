@@ -13,13 +13,13 @@ import { PLACE_LORE } from './places';
 
 /** Names that are no zone's or boss's in the game, or shorter than theirs: as close to WoW's as a small change allows, as everywhere. */
 export const PEOPLE: Record<string, string> = {
-  kingsreach: 'Stormwynd', ironforge: 'Ironforge Hold', lordaeran: 'Lordaeran', dalaraan: 'Dalaraan', gilneas: 'Gilneras', thedarkportal: 'the Dark Portal', blackrockmountain: 'Blackrock Mountain', strat: 'Strathholme',
-  ulduarr: 'Ulduarr', auchindounn: 'Auchindounn', draenorr: 'Draenorr',
-  redmasks: 'Redmasks', ebonpact: 'Ebonpact', deathless: 'Deathless', oxkin: 'Oxkin', draenai: 'draenai',
-  arthus: 'Arthus', uthar: 'Uthar', medivhe: 'Medivhe', guldann: 'Gul\'dann', nerzhull: 'Ner\'zhull', illidann: 'Illidann', kaelthos: 'Kael\'thos', thrall: 'Thral', grom: 'Grom Hellscreem', akama: 'Akamma', sylvannas: 'Sylvannas', anveena: 'Anveenah',
-  sargaras: 'Sargaras', deathwyng: 'Deathwyng', yseras: 'Yseras', malygos: 'Malygus', galakrond: 'Galakronde', grakkaron: 'Grakkarondh', madrigosa: 'Madrigossa', cenarios: 'Cenarios', azhara: 'Queen Azhara',
-  archimonde: 'Archimonde', kiljaeden: 'Kil\'jaedenn', ragnarros: 'Ragnarros', hakkarr: 'Hakkarr', gruull: 'Gruull', maulgarr: 'Maulgarr', kargath: 'Kargoth', blackhande: 'Blackhande', razorgorr: 'Razorgorr', arugal: 'Arugal', vancleeve: 'VanCleeve',
-  nekrosk: 'Nek\'rosk', kryy: 'Krii', veknilosh: 'Vek\'nilosh', alythess: 'Alythes', gharr: 'Gharr', thaurisson: 'Thaurisson',
+  kingsreach: 'Stormwind', ironforge: 'Ironforge', lordaeran: 'Lordaeron', dalaraan: 'Dalaran', gilneas: 'Gilneas', thedarkportal: 'the Dark Portal', blackrockmountain: 'Blackrock Mountain', strat: 'Stratholme',
+  ulduarr: 'Ulduar', auchindounn: 'Auchindoun', draenorr: 'Draenor',
+  redmasks: 'Defias', ebonpact: 'Shadow Council', deathless: 'Forsaken', oxkin: 'Tauren', draenai: 'draenai',
+  arthus: 'Arthas', uthar: 'Uther', medivhe: 'Medivh', guldann: 'Gul\'dan', nerzhull: 'Ner\'zhul', illidann: 'Illidan', kaelthos: 'Kael\'thas', thrall: 'Thrall', grom: 'Grom Hellscream', akama: 'Akama', sylvannas: 'Sylvanas', anveena: 'Anveena',
+  sargaras: 'Sargeras', deathwyng: 'Deathwing', yseras: 'Ysera', malygos: 'Malygos', galakrond: 'Galakrond', grakkaron: 'Grakkarond', madrigosa: 'Madrigosa', cenarios: 'Cenarius', azhara: 'Queen Azshara',
+  archimonde: 'Archimonde', kiljaeden: 'Kil\'jaeden', ragnarros: 'Ragnaros', hakkarr: 'Hakkar', gruull: 'Gruul', maulgarr: 'Maulgar', kargath: 'Kargath', blackhande: 'Blackhand', razorgorr: 'Razorgore', arugal: 'Arugal', vancleeve: 'VanCleef',
+  nekrosk: 'Nek\'rosh', kryy: 'Kri', veknilosh: 'Vek\'nilash', alythess: 'Alythess', gharr: 'Garr', thaurisson: 'Thaurissan',
 };
 const nameOf = (id: string): string | undefined => PEOPLE[id] ?? (id in GUARDIANS ? GUARDIANS[id as GuardianId].name : BIOME_LABEL[id as ZoneId]);
 /** A name put into the words: a "The" of its own only big where a sentence starts, and not doubled. */

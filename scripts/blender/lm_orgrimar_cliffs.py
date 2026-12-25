@@ -1,4 +1,4 @@
-# Orgrimar's canyon: the red rock its valleys are cut into, in terraces of strata as WoW's, hides slung on tusks along the
+# Orgrimmar's canyon: the red rock its valleys are cut into, in terraces of strata as WoW's, hides slung on tusks along the
 # rims. Cut from the game's own plan (src/engine/orgrimar.plan.json), so the rock stands exactly where you can't walk. The game's
 # camera looks north from 45 degrees up, so rock is only as high as the ground behind it (to the north) lets it be: sheer faces
 # north of every valley, low shelves south of them. In 32 m tiles, `lm_org_cliff_<n>`, each about its own middle.

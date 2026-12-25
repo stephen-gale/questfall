@@ -1,4 +1,4 @@
-# Builds the Skeleton Warrior (models/skeleton_warrior source GLB): the bare skeleton (skeleton.blend, from
+# Builds the Skeletal Guardian (models/skeleton_warrior source GLB): the bare skeleton (skeleton.blend, from
 # scripts/blender/skeleton.py) in the risen soldier's war gear that Classic's armoured skeletons wear (Duskwood,
 # Tirisfal, the Plaguelands; reference brief mobs/skeleton/reference-brief.md on the models branch):
 #   - a dark iron helmet with a nose guard, a spike on the crown and two short ivory horns;

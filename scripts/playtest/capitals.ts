@@ -1,5 +1,5 @@
 // Every class of a side round its capitals, as the arrow leads: the board, the Meeting Stone, their trainer, the market, the smithy, the inn,
-// then the flight master and on to the next. CL= classes, PART=0/2, OUT=; SIDE=horde for the Blood Pact.
+// then the flight master and on to the next. CL= classes, PART=0/2, OUT=; SIDE=horde for the Horde.
 import { appendFileSync } from 'fs';
 import { CLASSES, type ClassId } from '../../src/engine/loot';
 import { CITIES, cityOf } from '../../src/engine/sides';

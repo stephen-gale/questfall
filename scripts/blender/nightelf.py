@@ -1,4 +1,4 @@
-# Builds the Nightwood Sentinel (the night elves' warrior; models/nightelf source GLB) in Blender, headless, from
+# Builds the Eldreth Seether (the night elves' warrior; models/nightelf source GLB) in Blender, headless, from
 # KayKit's Rogue: her rig, head, body, arms and legs, and every one of the Adventurers' animations, kept; her cape,
 # crossbows, knives and throwable set aside. The shared slim body and head (scripts/blender/body.py, head.py), then:
 # violet skin, teal hair, glowing silver eyes, long swept ears; a silver breastplate and great swept pauldrons with

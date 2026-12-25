@@ -1,4 +1,4 @@
-# Builds the Embervein Firebinder (models/firebinder source GLB), the dwarves' fire caster, in Blender, headless, on
+# Builds the Dark Iron Geologist (models/firebinder source GLB), the dwarves' fire caster, in Blender, headless, on
 # the Ironguard's build: it opens dwarf.blend (scripts/blender/dwarf.py) so a rebuild of the warrior's body, head and
 # beard carries over, sets the warrior's kit aside (helm, pauldrons, breastplate, tassets, mail skirt, hammer, shield)
 # and dresses him as a fire priest: a long crimson robe to the ankles with a hem of molten-orange flame, a mantle and

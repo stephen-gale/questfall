@@ -1,4 +1,4 @@
-# The Blood Pact's towns, the rest (docs/horde-towns.md): the tauren's hide tents and totems, the trolls' thatch and tusks, and
+# The Horde's towns, the rest (docs/horde-towns.md): the tauren's hide tents and totems, the trolls' thatch and tusks, and
 # the Forsaken's, both the old rotting houses of Tirisfal and the gothic ones they built in the north.
 #
 #   python scripts/blender/lm_pact2.py <out> [name ...]      then      node scripts/landmarks.mjs <out>

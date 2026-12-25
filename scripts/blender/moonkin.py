@@ -10,12 +10,12 @@
 # mantle. (Reference brief: mobs/moonkin/reference-brief.md on the models branch.)
 #
 # Two roles, one script (the same body, so they always match):
-#   moonkin        the Moonkin Thrasher: the common moonkin, Darkshore's brown and cream, claws.
-#   moonkincaster  the Moonkin Starcaller: the oracle, blue and pale cyan (as Classic's Moonkin Oracle), the charms'
+#   moonkin        the Moonkin: the common moonkin, Darkshore's brown and cream, claws.
+#   moonkincaster  the Moonkin Oracle: the oracle, blue and pale cyan (as Classic's Moonkin Oracle), the charms'
 #                  eyes glowing, an orb of moonlight in each hand (a glow material, moonkincaster_glow).
 #
 #   python scripts/blender/moonkin.py <KayKit Adventurers dir> <out dir>
-# writes <out>/moonkin.glb, <out>/moonkincaster.glb, moonkin.blend and the textures (the Highland Owlbeast's atlas,
+# writes <out>/moonkin.glb, <out>/moonkincaster.glb, moonkin.blend and the textures (the Primitive Owlbeast's atlas,
 # moonkin-owlbeast, drawn on the moonkin's model in game; and two colour variants).
 import bpy, bmesh, math, random, sys, os
 import numpy as np
@@ -504,12 +504,12 @@ ao = (0.4 + 0.6 * np.clip(AO, 0, 1))[..., None]
 def rgb(*c): return np.array(c, dtype=np.float32) / 255
 def mix(a, b, t): return a * (1 - t) + b * t
 PAL = {
-    # The Moonkin Thrasher: Darkshore's moonkin, brown flanks and wings, a cream belly, a dark brown mantle, pale antlers.
+    # The Moonkin: Darkshore's moonkin, brown flanks and wings, a cream belly, a dark brown mantle, pale antlers.
     'moonkin': dict(flank=rgb(150, 106, 56), flank_d=rgb(84, 56, 28), belly=rgb(236, 230, 210), belly_d=rgb(160, 150, 128),
                     mantle=rgb(66, 46, 32), mantle_l=rgb(118, 90, 64), face=rgb(222, 214, 198), tip=rgb(238, 234, 222),
                     skin=rgb(240, 170, 50), skin_d=rgb(176, 90, 24), antler=rgb(204, 194, 170), antler_d=rgb(120, 104, 84),
                     stone=rgb(150, 180, 178), hole=rgb(30, 36, 40), tassel=rgb(170, 200, 194), orb=rgb(225, 200, 255)),
-    # The Moonkin Starcaller: Classic's Moonkin Oracle, deep blue and teal, pale cyan belly, teal antlers, glowing charms.
+    # The Moonkin Oracle: Classic's Moonkin Oracle, deep blue and teal, pale cyan belly, teal antlers, glowing charms.
     'moonkincaster': dict(flank=rgb(44, 104, 150), flank_d=rgb(18, 46, 86), belly=rgb(186, 230, 242), belly_d=rgb(110, 160, 190),
                           mantle=rgb(22, 34, 92), mantle_l=rgb(52, 72, 150), face=rgb(190, 222, 236), tip=rgb(214, 244, 250),
                           skin=rgb(110, 176, 214), skin_d=rgb(40, 80, 140), antler=rgb(84, 196, 196), antler_d=rgb(26, 96, 110),
@@ -523,7 +523,7 @@ PAL = {
                               mantle=rgb(32, 30, 36), mantle_l=rgb(80, 76, 86), face=rgb(70, 66, 72), tip=rgb(70, 64, 70),
                               skin=rgb(240, 170, 50), skin_d=rgb(176, 90, 24), antler=rgb(70, 64, 60), antler_d=rgb(28, 24, 22),
                               stone=rgb(150, 160, 160), hole=rgb(30, 30, 34), tassel=rgb(150, 150, 150), orb=rgb(225, 200, 255)),
-    # The Highland Owlbeast (2026-12-15): the Hinterlands' red-and-black owlbeast (Classic's Primitive and Vicious
+    # The Primitive Owlbeast (2026-12-15): the Hinterlands' red-and-black owlbeast (Classic's Primitive and Vicious
     # Owlbeasts): a blue-black mantle, face and antlers, flame-red arms and legs, a belly from gold to orange, black-tipped
     # wing feathers, a dark beak, bone-white charms. Drawn bigger, as the elites.
     'moonkin-owlbeast': dict(flank=rgb(200, 56, 20), flank_d=rgb(108, 20, 10), belly=rgb(252, 214, 112), belly_d=rgb(214, 118, 36),

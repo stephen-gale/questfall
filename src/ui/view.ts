@@ -140,8 +140,8 @@ const BODIES = { most: TABLET ? 12 : 20, far: 60, sink: 0.8, gone: 1.4 };
 const FLUNG = { lean: 0.7, bounce: 0.14, bounceT: 0.2 };
 /** The size of a mob's level by its health bar (m). */
 const LEVEL_TAG = 0.75;
-/** The four debuffs' places over a bar, by the base classes' moves (Rend, Sunder Armour, Poison Sting, Hunter's Mark):
- *  each class shows its own twin's icon there (the Mage's Ignite for Poison Sting, the Rogue's Garrote for Rend…). */
+/** The four debuffs' places over a bar, by the base classes' moves (Rend, Sunder Armor, Serpent Sting, Hunter's Mark):
+ *  each class shows its own twin's icon there (the Mage's Ignite for Serpent Sting, the Rogue's Garrote for Rend…). */
 type Debuff = 'rend' | 'sunder' | 'sting' | 'mark' | SkillId; // (and a later skill's burn or bleed, by its own name)
 /** Most debuffs' icons over one bar. */
 const DEBUFFS_SHOWN = 6;
@@ -281,7 +281,7 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
 };
 let coatZone = '';
 export const setFlight = (kind: string) => { flight = flightOf(kind); coatZone = kind; };
-/** The garrisons' models: the elves', trolls', draenei's and Deathless apothecary's are those their peoples have already (docs/rival-towns.md). */
+/** The garrisons' models: the elves', trolls', draenei's and Forsaken apothecary's are those their peoples have already (docs/rival-towns.md). */
 const GUARD_MODELS: Record<GarrisonType, ModelKey> = {
   guardhuman: 'guardhuman', bowhuman: 'bowhuman', guarddwarf: 'guarddwarf', gundwarf: 'gundwarf', guardgnome: 'guardgnome', magegnome: 'magegnome', guardnightelf: 'nightelf', druidnightelf: 'nightelfdruid', guardhighelf: 'guardhighelf', bowhighelf: 'bowhighelf',
   guarddraenei: 'auchenai', priestdraenei: 'auchenaipriest', guardorc: 'guardorc', shamanorc: 'shamanorc', guardtroll: 'troll', axetroll: 'trollaxe', guardtauren: 'guardtauren', shamantauren: 'shamantauren', guarddeathless: 'guarddeathless', brewerdeathless: 'plaguebrewer',
@@ -1507,7 +1507,7 @@ export class View {
     lvl.position.set(-0.4 - LEVEL_TAG / 2, 0, 0.002); lvl.renderOrder = 12;
     const quest = new THREE.Mesh(this.lvlGeo, this.questMat);
     quest.scale.setScalar(0.8); quest.position.set(-0.4 - LEVEL_TAG * 1.25, 0, 0.002); quest.renderOrder = 12; quest.visible = false;
-    // The debuffs (Rend, Sunder Armour): icons in a row on the bar's top edge while they last, in the order they went on.
+    // The debuffs (Rend, Sunder Armor): icons in a row on the bar's top edge while they last, in the order they went on.
     const debuffs = Array.from({ length: DEBUFFS_SHOWN }, () => {
       const m = new THREE.Mesh(this.lvlGeo, this.debuffMat(ownMove(this.cls, 'rend')));
       m.scale.setScalar(0.85); m.position.set(0.3, LEVEL_TAG * 0.62, 0.003); m.renderOrder = 12; m.visible = false;
@@ -2195,7 +2195,7 @@ export class View {
     const gh = this.camH = this.camH + (heightAt(this.camPos.x, this.camPos.z) + this.alt - this.camH) * k;
     this.camera.position.set(this.camPos.x + s.x, gh + TOP.up * this.zoom + s.y, this.camPos.z + TOP.back * this.zoom + s.z);
     this.camera.lookAt(this.camPos.x + s.x * 0.5, gh, this.camPos.z + TOP.look);
-    SEE.near.value = 0; SEE.on.value = 1; SEE.ring.value = this.alt > 1 || zoneKind(this.worldSeed) === 'town' ? 0 : SEE_RING.ring; /* (not up on the gryphon, nor in Stormwynd: no fights there, its roofs kept) */ SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz); // (canopies and roofs between the camera and him fade, as in the behind view)
+    SEE.near.value = 0; SEE.on.value = 1; SEE.ring.value = this.alt > 1 || zoneKind(this.worldSeed) === 'town' ? 0 : SEE_RING.ring; /* (not up on the gryphon, nor in Stormwind: no fights there, its roofs kept) */ SEE.cam.value.copy(this.camera.position); SEE.player.value.set(px, heightAt(px, pz) + this.alt + 1.0, pz); // (canopies and roofs between the camera and him fade, as in the behind view)
   }
 
   /** Turn events into feel: sound, buzz, sparks, flashes, shake, numbers. Returns hit-stop seconds wanted. */
@@ -2591,7 +2591,7 @@ export class View {
    *  torches as warm accents), blending from one to the other over the first 10 m you walk into an area. (The camera
    *  sits about 29 m away.) */
   private static LIGHT: Record<'forest' | DungeonKind, [fog: number, near: number, far: number, hemi: number, hemiColour: number, sun: number, sunColour: number]> = {
-    forest: [0x5e7c52, 44, 96, 1.3, 0xe4efd0, 2.9, 0xffd898], // Ferallas (Feralas): a golden afternoon sun through the great trees, a warm green-gold haze
+    forest: [0x5e7c52, 44, 96, 1.3, 0xe4efd0, 2.9, 0xffd898], // Feralas (Feralas): a golden afternoon sun through the great trees, a warm green-gold haze
     cave: [0x2a2018, 46, 100, 1.8, 0xe0c49c, 2.2, 0xffd8a8], // warm amber
     crypt: [0x1c2830, 46, 100, 1.9, 0x9cc4d4, 2.0, 0xc8e4f0], // cool blue-green
     swamp: [0x1f2c22, 42, 92, 1.25, 0xc8d4b8, 1.6, 0xf0ecd0], // a green murk under a dull sky

@@ -1,4 +1,4 @@
-# Builds the Skeleton Rattler (models/skeleton source GLB), the bare skeleton every other skeleton is built on, in
+# Builds the Skeletal Warrior (models/skeleton source GLB), the bare skeleton every other skeleton is built on, in
 # Blender, headless, from KayKit's Skeleton Minion: his rig and every one of the Skeletons pack's animations kept
 # (the crypt's lie-on-the-floor and awaken clips too); his chibi body, arms, legs and cloak set aside, his skull kept
 # and cut down to size. Reference brief: mobs/skeleton/reference-brief.md on the models branch. What makes a Classic
@@ -14,7 +14,7 @@
 #
 # One material, a 1024 px atlas of 8 x 4 swatches painted from a palette here (yellowed ivory bone, dark brown rags,
 # rusty iron), and the glow of the eyes as a second (`skeleton_glow`, kept out of the hit flash in the game).
-# The Skeleton Warrior (skeleton_warrior.py) and Skeleton Mage (skeleton_mage.py) open skeleton.blend and dress him.
+# The Skeletal Guardian (skeleton_warrior.py) and Skeletal Mage (skeleton_mage.py) open skeleton.blend and dress him.
 #
 #   pip install bpy   (Python 3.11; Blender 5.0 as a module, renders with Cycles on the CPU)
 #   python scripts/blender/skeleton.py <KayKit Skeletons dir> <out dir>

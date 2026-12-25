@@ -5,9 +5,9 @@
 # into the foot's IK bone, which the clips plant on the ground). Two forms, the two spider shapes of Classic WoW's
 # census (reference brief: mobs/spider/reference-brief.md on the models branch):
 #
-#   widow:  the Shadeweb Widow (EnemyType 'spider'). A big round glossy blue-black abdomen with red markings on its
+#   widow:  the Green Recluse (EnemyType 'spider'). A big round glossy blue-black abdomen with red markings on its
 #           back, a small cephalothorax, a cluster of glowing red eyes, curved fangs and long thin knobbed legs.
-#   lurker: the Thornleg Lurker (EnemyType 'spiderlurker'). Chunkier: a banded ovoid abdomen, cream and olive
+#   lurker: the Wildthorn Lurker (EnemyType 'spiderlurker'). Chunkier: a banded ovoid abdomen, cream and olive
 #           stripes, a shield-like carapace, very chunky legs (Steve, 2026-12-15: "a lot thicker") flaring at every joint into tufts of thick lime spikes, and
 #           big black hooked claws at the tips; pale fangs and amber eyes.
 #

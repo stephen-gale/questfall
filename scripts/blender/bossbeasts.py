@@ -4,7 +4,7 @@
 #
 #   omen     Omen (the Moonglade): plaguehound.blend. A blue-white hound with two heads, red eyes, a dark spiked collar and
 #            cuffs, pale fire burning between his shoulders.
-#   akumei   Aku'mei (Blackfathom Depths): threshadon.blend. A hydra: three long necks sailed in orange, a stone-grey hide
+#   akumei   Aku'mai (Blackfathom Deeps): threshadon.blend. A hydra: three long necks sailed in orange, a stone-grey hide
 #            tawny underneath, heavy forelegs.
 #
 #   python scripts/blender/bossbeasts.py <dir holding the bodies' .blend files> <out dir> <form>

@@ -21,7 +21,7 @@ describe('titles', () => {
   it('every faction a side knows brings one once Exalted, and none the other side\u2019s', () => {
     for (const side of ['alliance', 'horde'] as const) expect(titlesFor('mage', side).flatMap(t => t.rep ?? []).sort()).toEqual([...repsOf(side)].sort());
     const t = titleFor('exalted-kingsreach', 'mage')!, r = (n: number) => ({ reps: { kingsreach: n } });
-    expect(t.text).toBe('of Stormwynd'); expect(hasTitle(t, {}, r(REP_MAX))).toBe(true); expect(hasTitle(t, {}, r(REP_MAX - 1))).toBe(false); expect(hasTitle(t, {}, {})).toBe(false);
+    expect(t.text).toBe('of Stormwind'); expect(hasTitle(t, {}, r(REP_MAX))).toBe(true); expect(hasTitle(t, {}, r(REP_MAX - 1))).toBe(false); expect(hasTitle(t, {}, {})).toBe(false);
     expect(titleShare(t, r(REP_MAX / 2) as Progress)).toBe(0.5);
   });
 });

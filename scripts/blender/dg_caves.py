@@ -1,8 +1,8 @@
-# The dungeons in the rock and the thorns: Ragefire Cavern, the Wailing Caves, the Dead Mines, Razorfen Krall and Barrow,
-# Maraudan, Zul'Farrag and Uldamon, each after its Classic WoW self. Rooms' names are in scripts/wow-maps/dungeons.txt.
+# The dungeons in the rock and the thorns: Ragefire Chasm, the Wailing Caves, the Dead Mines, Razorfen Kraul and Barrow,
+# Maraudon, Zul'Farrak and Uldaman, each after its Classic WoW self. Rooms' names are in scripts/wow-maps/dungeons.txt.
 from dungeonkit import *
 
-# ==== Ragefire Cavern: black basalt split by lava, and the Searing Blade's altars in it ====
+# ==== Ragefire Chasm: black basalt split by lava, and the Searing Blade's altars in it ====
 BAS = P('#3e2a22', top='#6e4a38', blotch=0.45, var='#5a2a18', freq=0.8); BAS_D = P('#2a1c17', top='#4a3228', blotch=0.4); ORC = P('#5a3a24', top='#7a5434', var='#3e2618'); HIDE = P('#6a4a30', top='#927050', blotch=0.4, freq=2, soft=True)
 def cracks(k, r0, r1, n, z=0.0):
     if r0 < 0.3: k.fissure(r1, LAVA, z=z + 0.04); return
@@ -73,7 +73,7 @@ def rfc_circle(k):  # Jergosh's: a summoning ring round a cauldron
     for i in range(6): a = i / 6 * 6.28 + 0.52; X, Y = math.cos(a) * 4.4, math.sin(a) * 4.4; k.box((0.8, 0.8, 1.6), (X, Y, 0), paint=BAS, taper=0.6, jitter=0.1); k.skull(X, Y, 1.55, 0.9, rot=math.degrees(a) + 90 + 180, eyes=VIOLET)
     k.lamp(0, 0, 8, '#a050ff')
 
-# ==== The Wailing Caves: green water, ferns and serpents, and a druid who won't wake ====
+# ==== Wailing Caverns: green water, ferns and serpents, and a druid who won't wake ====
 MOSS = P('#4e4232', top='#786a4a', blotch=0.4, var='#48552e', freq=0.7); LIME = P('#5e5440', top='#8a7c60', blotch=0.35, var='#4a5a38', freq=0.7); LEAF = P('#1e5a3c', top='#46a068', smooth=True, soft=True); LEAF2 = P('#2a6a52', top='#5ab88c', smooth=True, soft=True); JADE = P('#1e6a5a', top='#3aa088', dark=0.9, blotch=0.15); FANG = P('#3a5a4a', top='#6a8a6a', blotch=0.3, var='#5a5a3a'); SPRING = G('#2a9a80', 0.35)
 @model
 def wc_rock_a(k): k.heap(MOSS, 2.4, 3.2); k.vines(7, 1.4, 1.9, 2.0, LEAF); k.fern(0.8, -2.3, 0.9, LEAF)
@@ -134,7 +134,7 @@ def wc_bloom(k):  # Verdan's kin: a flower the size of a cart
 def wc_idol(k):  # Skum's: old bones in the mud
     k.ribs(0, 0.5, 6.0, 2.8, n=7, rot=70, r=0.16); k.skull(-3.4, -1.2, 0, 3.0, rot=-40); k.disc(3.6, (0.4, -0.4, 0.05), paint=JADE, n=14); k.fern(3.4, 1.8, 1.4, LEAF); k.fern(-2.8, 2.4, 1.3, LEAF2); k.shroom(3.0, -2.2, 1.4, 0.65, P('#8a2a1c', top='#c04a30', smooth=True)); k.shroom(2.3, -2.6, 0.8, 0.4, P('#8a2a1c', top='#c04a30', smooth=True)); k.lamp(2.8, -2.2, 6, '#70d8c0')
 
-# ==== The Dead Mines: a gang's mine, a goblin foundry and an ironclad in a cavern ====
+# ==== The Deadmines: a gang's mine, a goblin foundry and an ironclad in a cavern ====
 EARTH = P('#4e3c2c', top='#7a6044', blotch=0.45, var='#3a2c20', freq=0.8); ORE = P('#a87a30', top='#e0b050', dark=0.7, up=0.4)
 def props_frame(k, w=3.4, h=3.2, y=0, lamp=True):
     for s in (-1, 1): k.box((0.34, 0.34, h), (s * w / 2, y, 0), rot=(0, -s * 3, 0), paint=WOOD); k.tube([(s * w * 0.48, y, h * 0.7), (s * w * 0.26, y, h)], 0.1, WOOD, n=4)
@@ -241,7 +241,7 @@ def dm_stash(k):
     m = k.mark(); k.tube([(0, -2.0, 0.65), (0, -1.2, 0.3), (0, 1.2, 0.3), (0, 2.0, 0.6)], [0.1, 0.9, 0.9, 0.5], WOOD, n=8, flat=(1, 0.6)); k.box((1.3, 2.4, 0.06), (0, 0, 0.82), paint=WOOD_D); k.box((1.7, 0.25, 0.08), (0, 0.6, 0.88), paint=WOOD_L); k.group(m, (-2.6, 0, 0), (0, 0, 25), 1.4)
     k.stack(1.0, 1.4); k.chest(1.2, -1.0, open_=True, rot=-15, s=1.3); k.barrel(3.3, 0.2); k.barrel(3.0, 1.2, P('#6a2a1c', top='#8e3c28')); k.box((1.9, 1.3, 0.35), (0.2, 3.2, 0), paint=P('#7a6a48', top='#a08e62', soft=True), taper=0.7); k.tube([(3.4, -1.6, 0), (3.4, -1.6, 2.0)], 0.07, WOOD, n=5); k.lantern(3.4, -1.75, 1.6)
 
-# ==== Razorfen Krall: brambles thicker than trees, and the quilboar living under them ====
+# ==== Razorfen Kraul: brambles thicker than trees, and the quilboar living under them ====
 BRAM = P('#48512a', top='#7e8a48', blotch=0.35, var='#5a4a2a', smooth=True); SPIKE = P('#8a7a4e', top='#c8b882', smooth=True); MUD = P('#5e3a28', top='#8a5a3e', blotch=0.4, var='#4a2e22'); THATCH = P('#7a6436', top='#a88c50', blotch=0.45, freq=3)
 def bramble_rock(k, p, sp, seed=0, soil=MUD, bone=False):
     k.rock(2.1, (0, 0.2, 0), paint=soil, scale=(1.1, 1.0, 0.7), sub=2, rough=0.4)
@@ -313,7 +313,7 @@ def rfk_wallow(k):
 def rfk_shaft(k):  # Willix the importer's
     k.rock(2.6, (0, 2.8, 0), paint=MUD, scale=(1.5, 0.8, 1.1), sub=2); m = k.mark(); props_frame(k, 3.2, 2.7); k.group(m, (0, 0.7, 0)); k.box((2.4, 1.0, 2.4), (0, 1.4, 0), paint=BLACK); k.stack(2.6, -0.2); k.chest(-2.6, -0.4, open_=True, rot=20); k.barrel(-3.4, 0.8); m = k.mark(); dm_cart(k); k.group(m, (0, -2.0, 0)); k.thorn([(-3.4, 1.8, 0), (-2.6, 1.4, 3.4), (0, 1.4, 4.4), (2.6, 1.4, 3.2), (3.4, 1.8, 0)], 0.35, BRAM, 10, 0.7, SPIKE)
 
-# ==== Razorfen Barrow: the same thorns dead and white, and the Scourge moved in ====
+# ==== Razorfen Downs: the same thorns dead and white, and the Scourge moved in ====
 DEADB = P('#4e5038', top='#86886a', blotch=0.35, var='#5a5244', smooth=True); DSPIKE = P('#98927a', top='#ccc6aa', smooth=True); ASH = P('#46483a', top='#6c6e58', blotch=0.4, var='#3a4238'); PALIS = P('#4a3a2a', top='#74604a', blotch=0.35); ICE = G('#7ac8f0', 0.4)
 @model
 def rfd_thorn_a(k): bramble_rock(k, DEADB, DSPIKE, 0.5, ASH); k.web((-1.8, -2.0, 0.3), (1.4, -1.8, 0.4), (-0.4, -0.8, 3.0))
@@ -372,7 +372,7 @@ def rfd_lich(k):  # Amnennar the Coldbringer's
     for s in (-1, 1): k.crystal(s * 1.9, 2.4, 3.6, 0.5, ICE, lean=8 * s, z=0.8); k.crystal(s * 2.7, 1.9, 2.4, 0.38, ICE, lean=16, rot=90 * s, z=0.5); k.brazier(s * 3.0, -2.0, BONE, fire=ICE, fire2=FROST, colour='#80d0ff'); k.pike(s * 4.0, 0, 2.6)
     k.rug(1.8, 3.0, P('#24405a', top='#34607e'), P('#8a8270'), 0, -2.8); k.lamp(0, 1, 9, '#80d0ff')
 
-# ==== Maraudan: orange crystal, purple crystal, and the green water under both ====
+# ==== Maraudon: orange crystal, purple crystal, and the green water under both ====
 CLAY = P('#5a4a44', top='#7e6a5c', blotch=0.4, var='#4a3a4a', freq=0.8); MRK = P('#3e5450', top='#6a8074', blotch=0.4, var='#3a5a3a', freq=0.8); PAL = P('#a89cae', top='#e4dcea', blotch=0.2, var='#8a7a96', freq=0.6); OC = P('#b85a18', top='#ffa040', dark=0.85, up=0.35); OG = G('#e06a18', 0.45); PC = P('#6a2a9a', top='#c070f0', dark=0.85, up=0.35); PG = G('#8a38d0', 0.45); LILY = P('#3a7a3a', top='#6ab04a', soft=True)
 @model
 def mar_rock_a(k): k.heap(CLAY, 2.4, 2.8); k.cluster(0.6, -1.9, 0.9, OC, 5, OG)
@@ -449,7 +449,7 @@ def mar_zaetar(k):  # Zaetar's grave
     for i in range(9): a = k.u(3.4, 6.0); k.shroom(math.cos(a) * 3.4, 1.4 + math.sin(a) * 3.0, 0.5, 0.25, G('#60e090', 0.4))
     k.lamp(0, 0, 8, '#80ffb0')
 
-# ==== Zul'Farrag: a sand-choked troll city under the sun ====
+# ==== Zul'Farrak: a sand-choked troll city under the sun ====
 SAND = P('#ac8e60', top='#dcc494', blotch=0.25, var='#987848', freq=0.8); SAND_D = P('#80643e', top='#ae8c5c', blotch=0.3); TURQ = P('#1e7a78', top='#38b0a4', dark=0.8, blotch=0.15); OCHRE = P('#a03c1c', top='#cc5a2c', dark=0.8, blotch=0.15)
 def frieze(k, x, y, z, w, rot=0):
     m = k.mark(); n = max(2, int(w / 0.8))
@@ -550,7 +550,7 @@ def zf_god(k):  # a fallen troll colossus, its face in the sand
     m = k.mark(); trollface(k, 0, 0, 0, 2.6); k.group(m, (0, 0.6, -0.4), (-14, 12, 14)); k.box((2.2, 2.4, 1.8), (-4.4, 1.8, 0), rot=(0, 0, 25), paint=SAND, jitter=0.1); k.box((1.4, 3.4, 1.4), (4.6, 0.4, 0), rot=(0, 0, -20), paint=SAND, jitter=0.1)
     m = k.mark(); zf_drift(k); k.group(m, (0.6, -1.6, 0), scale=1.5); k.rubble(7, 3.4, 5.4, SAND, (0.3, 0.7))
 
-# ==== Uldamon: the dig, then the Titans' own halls: square-cut gold stone and runes still lit ====
+# ==== Uldaman: the dig, then the Titans' own halls: square-cut gold stone and runes still lit ====
 TIT = P('#7a4a2e', top='#b0754a', blotch=0.25, var='#6a4632', freq=0.6); TIT_D = P('#2c4238', top='#4e7060', blotch=0.22); DUG = P('#6a3220', top='#a05634', blotch=0.45, var='#4e2620', freq=0.8); PROP = P('#44283a', top='#744a60', blotch=0.45, var='#54342e'); TGOLD = P('#8a6a2a', top='#d0a44a', up=0.4, blotch=0.15); RUNE = G('#40b0ff', 0.55); RUNE_F = P('#3a86b0', top='#58b0d8', dark=1, blotch=0.05, refine=False)
 def runes(k, x, y, z, w, h, n=3, rot=0, p=RUNE):
     m = k.mark(); 

@@ -27,7 +27,7 @@ describe('races', () => {
     expect(RACES_FOR.druid).toContain('tauren');
     expect(RACES_FOR.rogue).not.toContain('tauren');
   });
-  it("offers both sides' races now the Blood Pact has its city (Steve 2026-12-24)", () => {
+  it("offers both sides' races now the Horde has its city (Steve 2026-12-24)", () => {
     for (const c of OPEN_CLASSES) expect(racesFor(c)).toEqual(RACES_FOR[c]);
   });
 });

@@ -29,32 +29,32 @@ read like them at our camera, without changing the flat KayKit look.
 
 | Zone | WoW | What its WoW zone looks like | Trees ×  | Edge rock | Roadside |
 |---|---|---|---|---|---|
-| Elwin Forest | Elwynn, Westfall | Elwynn: huge broad oaks on long trunks, lush grass, stumps and logs, fenced roads, farms; Westfall: open golden fields, lone autumn trees | 2.4 | warm grey | rail fence |
-| Duskwold | Duskwood, Silverpine | Towering dark oaks with massive trunks, cobbled road with lantern posts and fences, blue-teal gloom; Silverpine's very tall thin pines | 2.6 | blue-grey | grey fence, lanterns |
+| Elwynn Forest | Elwynn, Westfall | Elwynn: huge broad oaks on long trunks, lush grass, stumps and logs, fenced roads, farms; Westfall: open golden fields, lone autumn trees | 2.4 | warm grey | rail fence |
+| Duskwood | Duskwood, Silverpine | Towering dark oaks with massive trunks, cobbled road with lantern posts and fences, blue-teal gloom; Silverpine's very tall thin pines | 2.6 | blue-grey | grey fence, lanterns |
 | The Barrens | the Barrens | Flat tan savanna, big flat-topped acacias well apart, red-brown bluffs, oases of palms | 2.2 | own bluffs | — |
 | Mistvale | Ashenvale | Enormous trees with violet and teal crowns, thick undergrowth, rivers, night-elf ruins | 2.8 | violet grey | — |
 | The Skyspire Canyons | Stonetalon, Thousand Needles, Desolace | Sheer canyon walls, sparse tall dead pines, mesas and spires, bare ground | 2.0 | own sandstone | — |
-| The Swamp of Sorrow | Wetlands, Dustwallow, Swamp of Sorrows | Flat marsh and pools, reeds, broad-crowned trees, mossy dripping willows, haze | 2.4 | olive grey | — |
+| The Swamp of Sorrows | Wetlands, Dustwallow, Swamp of Sorrows | Flat marsh and pools, reeds, broad-crowned trees, mossy dripping willows, haze | 2.4 | olive grey | — |
 | Thornmaw Jungle | Stranglethorn | Dense tall jungle canopy, ferns, camps of tents, ruins | 2.6 | mossy | — |
-| Azhara | Azshara (Booty Bay's cape) | Red and orange autumn trees, rocky shore, ruins | 1.3 (palms grown less: grown more they hung over the camera) | tan | — |
-| The Hinterland | the Hinterlands, Arathi | Tall conifers on rolling hills, orange rock outcrops, troll ruins | 2.4 | orange | odd fence |
-| Ferallas | Feralas | Gigantic trees, deep green haze, vines | 1.6 (its trees were already tall) | mossy green | — |
-| Tannaris | Tanaris | Open dunes, very sparse: bones, wreckage, the odd cactus valley; rocky mountains far off | 1.6 (cacti) | sandy | — |
-| Un'Gora Crater | Un'Goro | Green haze, tall vine-hung trees, tree ferns and palms, rock pillars, hot springs | 1.9 | own crags | — |
-| The Burning Steppe | Burning Steppes | Red sky, ash ground, obsidian spires, lava, ruins; few trees | 1.5 | charcoal | — |
-| Fellwood | Felwood | Giant pale trunks, red-orange leaf litter, jade ooze streams, glowing mushrooms | 1.6 | dark | — |
-| Winterspring Vale | Winterspring, Dun Morogh | Snowy hills, tall snow-laden pines in clumps, frozen lakes | 2.4 | ice grey | — |
-| West Plaguelands | the Plaguelands | Orange-brown haze, dead red pines, blighted farms, broken fences | 2.2 | own crags | broken fence |
+| Azshara | Azshara (Booty Bay's cape) | Red and orange autumn trees, rocky shore, ruins | 1.3 (palms grown less: grown more they hung over the camera) | tan | — |
+| The Hinterlands | the Hinterlands, Arathi | Tall conifers on rolling hills, orange rock outcrops, troll ruins | 2.4 | orange | odd fence |
+| Feralas | Feralas | Gigantic trees, deep green haze, vines | 1.6 (its trees were already tall) | mossy green | — |
+| Tanaris | Tanaris | Open dunes, very sparse: bones, wreckage, the odd cactus valley; rocky mountains far off | 1.6 (cacti) | sandy | — |
+| Un'Goro Crater | Un'Goro | Green haze, tall vine-hung trees, tree ferns and palms, rock pillars, hot springs | 1.9 | own crags | — |
+| Burning Steppes | Burning Steppes | Red sky, ash ground, obsidian spires, lava, ruins; few trees | 1.5 | charcoal | — |
+| Felwood | Felwood | Giant pale trunks, red-orange leaf litter, jade ooze streams, glowing mushrooms | 1.6 | dark | — |
+| Winterspring | Winterspring, Dun Morogh | Snowy hills, tall snow-laden pines in clumps, frozen lakes | 2.4 | ice grey | — |
+| Western Plaguelands | the Plaguelands | Orange-brown haze, dead red pines, blighted farms, broken fences | 2.2 | own crags | broken fence |
 
 ## Follow-ups (2026-12-19, Steve: "Keep going and don't stop until all are done")
 
-- **The Swamp of Sorrow:** a thicket's rim is reeds, bushes and thin palms, its willows back in its heart, so the paths run
+- **The Swamp of Sorrows:** a thicket's rim is reeds, bushes and thin palms, its willows back in its heart, so the paths run
   through open marsh (rim willows hung their crowns over the camera).
 - **Grass to the hero's size** (Steve: "the grass looks quite tall compared to our character"): the hero is about
   1.65 m, short in the leg; grass had reached his chest. Ground cover now drawn at 0.55 of its old size (grass to the
   knee or shin, flowers about the ankle, as in WoW's Northshire shots), and the zones' grass, flower and low fern props
   likewise (`LOW_FIT`). A ring of far grass out to 76 m was tried and taken out (Steve wants a high frame rate: the
-  ground's painted grass carries the distance); draw calls 389 → 369 at an Elwin Forest camp.
+  ground's painted grass carries the distance); draw calls 389 → 369 at an Elwynn Forest camp.
 - **The Barrens:** khaki grass ground (no sand ripples) with broad patches of rust-red dirt, paler tan roads.
 
 ## The old world's zones, each its own (2026-12-24)
@@ -77,7 +77,7 @@ project's files, `scenery-review/`), and those that strayed have their own row n
 | Deadwind Pass | grey-blue rock and gnarled grey trees, hardly a blade of grass | grey-blue dust and rock |
 | Dun Morogh | blue-white pines, many of them | its look's |
 | Loch Modan | green pines among grey-tan boulders | fresh green on tan earth |
-| The Wetlands | umbrella trees and willows over golden reeds | green-brown marsh under open sky |
+| Wetlands | umbrella trees and willows over golden reeds | green-brown marsh under open sky |
 | Arathi | open golden-green moor, grey boulders, a few round pale trees, old dry-stone walls | golden-green moor |
 | Hillsbrad | pines turning yellow, red and green together | green turning gold |
 | Alterac | grey boulders, yellow and green pines, snow lying thin between | thin snow over grey stone and dull green |
@@ -86,7 +86,7 @@ project's files, `scenery-review/`), and those that strayed have their own row n
 | Tirisfal | olive pines and dead ones, orange rock | olive grass, orange-brown bare earth, a green dusk |
 | The Western Plaguelands | olive-brown pines, broken farm fences | brown earth in an orange-brown haze |
 | The Eastern Plaguelands | rust-red conifers, burnt-orange ground, great tan toadstools | burnt-orange ground in a brown haze |
-| The Badlands | red rock and orange boulders, dead trees with their arms up | red earth, orange in the sun |
+| Badlands | red rock and orange boulders, dead trees with their arms up | red earth, orange in the sun |
 | The Searing Gorge | burnt brown rock and burnt trees | burnt brown rock and ash |
 | The Burning Steppes | black rock, spikes of burnt trees | grey-brown ash over black rock |
 | The Swamp of Sorrows | mossy willows and roots over reeds, an orange-brown gloom | brown mire in an orange-brown gloom |

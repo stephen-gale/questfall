@@ -11,8 +11,8 @@
 # mobs/abomination/reference-brief.md on the models branch.)
 #
 # Two forms from one build, each its own GLB and atlas:
-#   abomination - the Gutstitch Butcher (melee): pale lavender-grey hides, red guts, cleaver, hook and third arm.
-#   abomspewer  - the Gutstitch Spewer (ranged, spits bile): sallow yellow-green hides, the gut wound full of glowing
+#   abomination - the Stitched Horror (melee): pale lavender-grey hides, red guts, cleaver, hook and third arm.
+#   abomspewer  - the Bile Spewer (ranged, spits bile): sallow yellow-green hides, the gut wound full of glowing
 #                 bile, pustules over the back, bile drooling from a gaping mouth, bare fists, no third arm.
 #
 #   python scripts/blender/abomination.py <KayKit Adventurers dir> <out dir>

@@ -1,4 +1,4 @@
-// The Dread Knight's beginning (risen.ts): woken under the hill, three quests out there, then the trainer, then the board.
+// The Death Knight's beginning (risen.ts): woken under the hill, three quests out there, then the trainer, then the board.
 import { describe, expect, it } from 'vitest';
 import { newGame, step, trainerOf } from './sim';
 import { ARMOUR_SLOTS, kitOf } from './loot';
@@ -11,7 +11,7 @@ import { zone, zoneKind, zoneSeed } from './world';
 const start = () => newGame(7, zoneSeed(4242, 'town'), { bounty: true, risen: true, cls: 'dreadknight', level: WAKING.level, xp: 0, kit: kitOf(risenGear(), 'dreadknight', WAKING.level), style: 'two' });
 const input = { move: { x: 0, z: 0 } } as Parameters<typeof step>[1];
 
-describe('the Dread Knight wakes', () => {
+describe('the Death Knight wakes', () => {
   it('in full armour with a two-handed sword, nothing above their level', () => {
     const g = risenGear();
     for (const sl of [...ARMOUR_SLOTS, 'two'] as const) { expect(g[sl], sl).toBeTruthy(); expect(g[sl]!.level).toBeLessThanOrEqual(WAKING.level); }
@@ -39,7 +39,7 @@ describe('the Dread Knight wakes', () => {
     expect(step(home, { ...input, visit: 'trainer' }).state.givers).toHaveLength(3);
   });
   it('the hill has words of its own for them', () => {
-    const c = { name: 'Osmere', cls: 'Dread Knight', zone: '', settlement: '', city: 'Stormwynd' };
+    const c = { name: 'Osmere', cls: 'Death Knight', zone: '', settlement: '', city: 'Stormwind' };
     for (const id of ['guardian_twinmage', 'trainer'] as const) { const t = questStory(QUESTS.find(q => q.id === id)!, c, 3, true).tell; expect(t).not.toMatch(/\{/); expect(RISEN_STORY[id]).toBeTruthy(); }
   });
 });

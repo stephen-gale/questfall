@@ -1,4 +1,4 @@
-# Orgrimar's buildings, each after WoW's own pictures (the census: docs/orgrimar.md): the orcs' six-sided huts, walls flaring out
+# Orgrimmar's buildings, each after WoW's own pictures (the census: docs/orgrimar.md): the orcs' six-sided huts, walls flaring out
 # over grey boulders, heavy lashed timbers at the corners, white fur under wide red-tiled roofs, tusks and studs; the bank under
 # its Sky Tower; the Hall of the Brave; Grommash Hold between its towers; the trolls' thatched lodges on stilts; the dens in the
 # Cleft of Shadow; the gate. On lm_horde.py's kit. In metres, the front toward -Y.

@@ -27,7 +27,7 @@ export function tal(cls: ClassId, level: number) { const t: any = {}; let pts = 
   return t; }
 export const STYLES: Record<string, string[]> = { knight: ['shield', 'two', 'dual'], rogue: ['shield', 'dual'], paladin: ['shield', 'two'], druid: ['shield', 'two'], dreadknight: ['two', 'dual'] };
 export function styleFor(cls: ClassId, level: number, k: number) { const l = (STYLES[cls] ?? ['shield']).filter(s => s === 'shield' || (cls === 'druid' ? level >= 20 : s === 'two' ? level >= 20 : level >= (cls === 'rogue' ? 20 : 30))); return l[k % l.length]; }
-/** Whose side they play: SIDE=horde for a Blood Pact character, from Orgrimar. */
+/** Whose side they play: SIDE=horde for a Horde character, from Orgrimmar. */
 export const SIDE = process.env.SIDE === 'horde' ? 'horde' as const : 'alliance' as const;
 /** Their town: CITY=ironforge for another of their side's capitals. */
 export const TOWN_SEED = process.env.CITY ? withCity(seedFor(7, SIDE), process.env.CITY as City) : seedFor(7, SIDE);

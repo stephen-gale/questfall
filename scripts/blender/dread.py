@@ -1,4 +1,4 @@
-# The Dread Knight's armour, each sculpted after WoW's own Death Knight's (the census: mobs/tiers/dreadknight-brief.md on the
+# The Death Knight's armour, each sculpted after WoW's own Death Knight's (the census: mobs/tiers/dreadknight-brief.md on the
 # `models` branch): the suit he starts in (his ordinary armour of item levels 51 to 60; `dreadknight0`) and his four sets, Tiers 7 to 10.
 # WoW has none before Tier 7, so neither do we (Steve 2026-12-25). tiers.py builds them.
 from tierkin import *

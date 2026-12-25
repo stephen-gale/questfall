@@ -1,5 +1,5 @@
 // Bosses' own armour of no set (Steve 2026-12-24: "Names, plus the iconic pieces modelled"): one piece at least for each kind
-// of armour WoW's boss leaves, under its WoW name (a letter changed where it's a person's or a place's). Its look is a
+// of armour WoW's boss leaves, under its WoW name. Its look is a
 // skin in src/ui/armourSkins.ts, by the third word where it shares one, or else a model of its own by its name. Read by bossLoot.ts.
 /** What it is (kind, material, its look if shared), its name and who leaves it. */
 export type ArmourRow = readonly [what: string, name: string, from: string];
@@ -7,7 +7,7 @@ export const ARMOUR_ROWS: readonly ArmourRow[] = [
   ['wrists mail wrm1', 'Cavedweller Bracers', 'taragamon'],
   ['feet leather fel1', 'Chasm Walkers', 'taragamon'],
   ['chest plate chp4', 'Mutant Scale Breastplate', 'mutanus'],
-  ['wrists cloth wrc3', 'Lady Anacondria\'s Satin Cuffs', 'mutanus'],
+  ['wrists cloth wrc3', 'Lady Anacondra\'s Satin Cuffs', 'mutanus'],
   ['feet plate fep2', 'Goblin Treekickers', 'vancleeve'],
   ['waist mail wam2', 'Ogre-Sized Belt', 'vancleeve'],
   ['legs leather lel1', 'Smelting Pants', 'vancleeve'],
@@ -98,7 +98,7 @@ export const ARMOUR_ROWS: readonly ArmourRow[] = [
   ['head cloth', 'Crimson Felt Hat', 'rivendere'],
   ['shoulders cloth', 'Soulstealer Mantle', 'rivendere'],
   ['feet plate fep6', 'Magma Tempered Boots', 'gharr magmadarr golemmag'],
-  ['feet mail fem2', 'Sabatons of the Flamewalker', 'gharr geddonn magmadarr golemmag'],
+  ['feet mail fem2', 'Sabatons of the Flamewaker', 'gharr geddonn magmadarr golemmag'],
   ['hands leather hal7', 'Aged Core Leather Gloves', 'gharr geddonn magmadarr golemmag'],
   ['waist cloth wac5', 'Mana Igniting Cord', 'gharr geddonn magmadarr golemmag'],
   ['legs plate lep0', 'Flamewaker Legplates', 'gehennash shazrah lucifronn sulfuronn'],

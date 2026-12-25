@@ -5,7 +5,7 @@ import { seedFor } from '../../src/engine/sides';
 import { WAKING, risenGear } from '../../src/engine/risen';
 import { kitOf, type ClassId } from '../../src/engine/loot';
 import { appendFileSync } from 'fs';
-// The Dread Knight's opening (risen.ts), its three quests played as they come, no talents spent. CL= the same with other classes, for a yardstick (in greens of the level), SEED=, OUT=.
+// The Death Knight's opening (risen.ts), its three quests played as they come, no talents spent. CL= the same with other classes, for a yardstick (in greens of the level), SEED=, OUT=.
 const E = process.env;
 for (const cls of (E.CL ?? 'dreadknight').split(',') as ClassId[]) {
   const seed = +(E.SEED ?? 3), style = STYLES[cls]?.includes('two') ? 'two' : 'shield';

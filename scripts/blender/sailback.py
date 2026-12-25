@@ -1,4 +1,4 @@
-# Builds the Ridgesail Basker (models/sailback source GLB) in Blender, headless, on scripts/blender/dragonkit.py's
+# Builds the Elder Diemetradon (models/sailback source GLB) in Blender, headless, on scripts/blender/dragonkit.py's
 # lofting, baking and painting, the crocolisk's road (crocolisk.py): no pack has a sail-backed lizard, so the rig and
 # clips are made here.
 #

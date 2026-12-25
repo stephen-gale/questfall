@@ -1,4 +1,4 @@
-# Builds the Shadehorn satyrs (models/satyr, satyrcaster and satyrrogue source GLBs) in Blender, headless, from
+# Builds the Bleakheart satyrs (models/satyr, satyrcaster and satyrrogue source GLBs) in Blender, headless, from
 # KayKit's Barbarian: his rig, body, arms, head (and its beard) and belt, and every one of the Adventurers'
 # animations, kept; his hat, cape, axes, shield, mug and legs set aside. As the Classic satyrs (reference brief:
 # mobs/satyr/reference-brief.md on the models branch), every role is the same corrupted elf:

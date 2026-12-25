@@ -1,4 +1,4 @@
-# Builds the Blackmane Hornbreaker (models/tauren source GLB), the hostile tauren warrior (Classic's Grimtotem: black
+# Builds the Grimtotem Brute (models/tauren source GLB), the hostile tauren warrior (Classic's Grimtotem: black
 # fur, white war paint), in Blender, headless, from KayKit's Barbarian: his rig, body, arms and legs, and every one of
 # the Adventurers' animations, kept; his head, bear hat, cape, shield, mug and axes set aside. New low-poly parts,
 # weighted to the same bones: a bull's head of its own (a broad brow, a short blunt muzzle, a dark nose pad with a brass

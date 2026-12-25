@@ -58,7 +58,7 @@ const DRESS: Record<SettleStyle, Bit[]> = {
 
 /** A zone's settlement: its style, its banners' colour, the big building it's sure to have, how many hide tents stand
  *  among its houses, and whether its wall (WALLED, town.ts) is a palisade of stakes. */
-export interface Settle { style: SettleStyle; banner: 'blue' | 'red' | 'green' | 'yellow'; big?: 'church' | 'lumbermill' | 'windmill' | 'blacksmith'; tents?: number; stakes?: boolean; /** The Blood Pact's own buildings, where it's a town of theirs (pactTowns.ts), in place of the pack's houses. */ kit?: Kit }
+export interface Settle { style: SettleStyle; banner: 'blue' | 'red' | 'green' | 'yellow'; big?: 'church' | 'lumbermill' | 'windmill' | 'blacksmith'; tents?: number; stakes?: boolean; /** The Horde's own buildings, where it's a town of theirs (pactTowns.ts), in place of the pack's houses. */ kit?: Kit }
 const s = (style: SettleStyle, banner: Settle['banner'], big?: Settle['big'], tents = 0, stakes = false): Settle => ({ style, banner, big, tents, stakes });
 /** Each settlement after its WoW town (a dungeon's camp after the country round its way in). */
 export const SETTLES: Record<string, Settle> = {
@@ -92,14 +92,14 @@ export const SETTLES: Record<string, Settle> = {
   crypt: s('blight', 'green'), stratholmeliving: s('blight', 'red'), stratholmedead: s('blight', 'yellow'),
 };
 for (const [k, kit] of Object.entries(SHARED_KITS)) SETTLES[k].kit = kit;
-/** The Blood Pact's own towns (maps/pact.ts), dressed in the style of the country round them. */
+/** The Horde's own towns (maps/pact.ts), dressed in the style of the country round them. */
 const PACT_STYLE: Record<string, SettleStyle> = {
   hillsbrad: 'gloom', plague: 'blight', howlingfjord: 'gloom', arathi: 'clay', alterac: 'snowy', hinterlands: 'palm', peaks: 'ember', moonwood: 'wood', desolace: 'palm',
   dustwallow: 'marsh', cove: 'clay', felwood: 'jade', jungle: 'palm', borean: 'snowy', dragonblight: 'snowy', grizzly: 'wood', wintergrasp: 'snowy', hellfire: 'ember',
   zangarmarsh: 'marsh', terokkar: 'wood', nagrand: 'hide', bladesedge: 'clay', shadowmoon: 'ember', plains: 'farm', westfall: 'straw', redridge: 'lake', haunted: 'gloom',
   dunmorogh: 'snowy', lochmodan: 'highland', wetlands: 'marsh', teldrassil: 'elven', darkshore: 'elven', deadwind: 'gloom', blastedlands: 'ember',
 };
-/** The Commonwealth's camps in the Blood Pact's zones (CAMPS, maps/pact.ts). */
+/** The Alliance's camps in the Horde's zones (CAMPS, maps/pact.ts). */
 const CAMP_SETTLES: Record<string, Settle> = {
   durotar: s('harbour', 'blue', 'blacksmith', 1, true), barrens: s('harbour', 'blue', 'church', 1, true), mulgore: s('highland', 'blue', 'blacksmith', 3), canyons: s('elven', 'blue', 'lumbermill'), badlands: s('clay', 'blue', 'blacksmith', 4), swamp: s('marsh', 'blue', 'lumbermill', 4),
   silverpine: s('lake', 'blue', 'church'), tirisfal: s('gloom', 'blue', 'blacksmith', 4), thousandneedles: s('elven', 'green', 'church'), forest: s('elven', 'blue', 'church', 0, true),

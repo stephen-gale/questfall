@@ -279,10 +279,10 @@ export type AbilityId = 'heroic' | 'charge' | 'cleave' | 'rend' | 'sunder' | 'th
   | 'hammerjustice' | 'judgement' | 'sealcommand' | 'consecration' | 'crusader' | 'reckoning' | 'holywrath' | 'hammerwrath' // (the Paladin's)
   | 'frostshock' | 'lightningbolt' | 'chainlightning' | 'flameshock' | 'stormstrike' | 'searing' | 'earthbind' | 'earthshock' | 'elemastery' // (the Shaman's)
   | 'pounce' | 'claw' | 'swipe' | 'rake' | 'faeriefire' | 'shred' | 'roar' | 'bite' // (the Druid's)
-  | 'gravegrip' | 'rimestrike' | 'marrowcleave' | 'blightstrike' | 'gravechill' | 'grimanswer' | 'reap' | 'throttle' | 'creepingrot' | 'thrall' // (the Dread Knight's)
+  | 'gravegrip' | 'rimestrike' | 'marrowcleave' | 'blightstrike' | 'gravechill' | 'grimanswer' | 'reap' | 'throttle' | 'creepingrot' | 'thrall' // (the Death Knight's)
   | SkillId // (each class's later skills, made of parts: skills.ts)
   | 'pummel' | 'scatter' | 'kick' | 'rebuke' | 'bash' | 'counterspell' | 'silence' | 'spelllock' | 'windshear'; // (the interrupts: Pummel and Scatter Shot, and their twins)
-export const ABILITY_IDS: AbilityId[] = ['heroic', 'charge', 'cleave', 'rend', 'thunderclap', 'overpower', 'execute', 'pummel']; // (the buttons; Sunder Armour is a passive, below)
+export const ABILITY_IDS: AbilityId[] = ['heroic', 'charge', 'cleave', 'rend', 'thunderclap', 'overpower', 'execute', 'pummel']; // (the buttons; Sunder Armor is a passive, below)
 /** The Archer's, in the order of the keys 1–8 (as ABILITY_IDS is the Knight's). */
 export const ARCHER_IDS: AbilityId[] = ['arcane', 'concussive', 'multishot', 'sting', 'trap', 'rapidfire', 'killshot', 'scatter'];
 /** The Mage's (Classic WoW's mage spells), each the twin of an Archer's move in the same place. */
@@ -296,7 +296,7 @@ export const WARLOCK_IDS: AbilityId[] = ['shadowbolt', 'deathcoil', 'rainoffire'
 export const SHAMAN_IDS: AbilityId[] = ['lightningbolt', 'frostshock', 'chainlightning', 'flameshock', 'earthbind', 'earthshock', 'elemastery', 'windshear'];
 export const PALADIN_IDS: AbilityId[] = ['judgement', 'hammerjustice', 'sealcommand', 'consecration', 'holywrath', 'reckoning', 'hammerwrath', 'rebuke'];
 export const DRUID_IDS: AbilityId[] = ['claw', 'pounce', 'swipe', 'rake', 'roar', 'shred', 'bite', 'bash'];
-/** The Dread Knight's: the Warrior's twins, but Grave Grip drags its target to him. */
+/** The Death Knight's: the Warrior's twins, but Death Grip drags its target to him. */
 export const DREADKNIGHT_IDS: AbilityId[] = ['rimestrike', 'gravegrip', 'marrowcleave', 'blightstrike', 'gravechill', 'grimanswer', 'reap', 'throttle'];
 /** Every class's first eight, whose places say what they do: the spender, the builder, the multi-target move, the DoT,
  *  the area control, then the three that pop up (a proc, the finisher, the interrupt). */
@@ -319,7 +319,7 @@ export const TWIN: Partial<Record<AbilityId, AbilityId>> = {
   frostshock: 'concussive', lightningbolt: 'arcane', chainlightning: 'multishot', flameshock: 'sting', stormstrike: 'mark', searing: 'pet', earthbind: 'trap', earthshock: 'rapidfire', elemastery: 'killshot',
   // The Paladin's and Druid's on the Warrior's (Hammer of Justice thrown, not a rush: Steve).
   hammerjustice: 'charge', judgement: 'heroic', sealcommand: 'cleave', consecration: 'rend', crusader: 'sunder', reckoning: 'overpower', holywrath: 'thunderclap', hammerwrath: 'execute',
-  // The Dread Knight's on the Warrior's, his thrall the pet.
+  // The Death Knight's on the Warrior's, his thrall the pet.
   gravegrip: 'charge', rimestrike: 'heroic', marrowcleave: 'cleave', blightstrike: 'rend', creepingrot: 'sunder', grimanswer: 'overpower', gravechill: 'thunderclap', reap: 'execute', throttle: 'pummel', thrall: 'pet',
   // The interrupts: the melee classes' as Pummel, the casters' as the Hunter's Scatter Shot.
   kick: 'pummel', rebuke: 'pummel', bash: 'pummel', counterspell: 'scatter', silence: 'scatter', spelllock: 'scatter', windshear: 'scatter',
@@ -355,7 +355,7 @@ export const rankLevels = (id: AbilityId): number[] => {
 export const ranksAt = (id: AbilityId, level: number) => rankLevels(id).filter(l => l <= level).length;
 /** The other way: the Archer's move, and the Mage's spell that works as it. */
 export const MAGE_OF: Partial<Record<AbilityId, AbilityId>> = Object.fromEntries([...MAGE_IDS, 'weakness', 'wandspec'].map(m => [TWIN[m as AbilityId], m]));
-/** Learned by level but with no button: Sunder Armour (Heroic Strike sunders), Hunter's Mark (Arcane Shot marks), Tame
+/** Learned by level but with no button: Sunder Armor (Heroic Strike sunders), Hunter's Mark (Arcane Shot marks), Tame
  *  Beast (the Hunter's pet, in Piercing Shots' old place; the Mage's Wand Specialization still works as Piercing Shots). */
 export const PASSIVES = {
   knight: ['sunder'] as AbilityId[], archer: ['mark', 'pet'] as AbilityId[], mage: ['weakness', 'wandspec'] as AbilityId[], rogue: ['expose'] as AbilityId[],
@@ -372,7 +372,7 @@ export const ABILITIES = {
   charge: { name: 'Charge', level: 1, rage: -15 }, // gives rage (the resource builder, from level 1)
   cleave: { name: 'Cleave', level: 8, rage: 20, bonus: 0.4, targets: 4, radius: 2.8 }, // the swing hits this many, each + bonus
   rend: { name: 'Rend', level: 4, rage: 10, ticks: 4, every: 1, damage: 0.4 }, // a bleed: each tick
-  sunder: { name: 'Sunder Armour', level: 14, rage: 0, bonus: 0.15, time: 20 }, // a passive: Heroic Strike's target takes +bonus damage for `time` seconds
+  sunder: { name: 'Sunder Armor', level: 14, rage: 0, bonus: 0.15, time: 20 }, // a passive: Heroic Strike's target takes +bonus damage for `time` seconds
   overpower: { name: 'Overpower', level: 12, rage: 0, damage: 1.6, crit: 0.25 }, // after a target dodges or parries
   thunderclap: { name: 'Thunder Clap', level: 6, rage: 20, cooldown: 4, radius: 5, damage: 0.9, slow: 10 }, // slow: seconds of slowed attacks
   execute: { name: 'Execute', level: 34, rage: 0, below: 0.2, damage: 3 }, // a target under 20% health
@@ -381,8 +381,8 @@ export const ABILITIES = {
   arcane: { name: 'Arcane Shot', level: 2, rank2: 8, rage: 15, bonus: 0.9 }, // on her next Auto Shot (as Heroic Strike): + this many units
   concussive: { name: 'Concussive Shot', level: 1, rage: -15, damage: 0.3, daze: 4, cooldown: 4 }, // as Charge: gives Focus, a light shot slowing everything the target does for `daze` s
   multishot: { name: 'Multi-Shot', level: 16, rage: 20, share: 0.8, targets: 5, radius: 7 }, // on her next Auto Shot (as Cleave): an arrow each at her target and the nearest others round it, each `share` of the shot
-  sting: { name: 'Poison Sting', level: 4, rage: 10, ticks: 4, every: 1, damage: 0.4 }, // poison: each tick (as Rend)
-  mark: { name: "Hunter's Mark", level: 14, rage: 0, bonus: 0.15, time: 20 }, // a passive, as Sunder Armour: Arcane Shot's target takes +bonus for `time` s
+  sting: { name: 'Serpent Sting', level: 4, rage: 10, ticks: 4, every: 1, damage: 0.4 }, // poison: each tick (as Rend)
+  mark: { name: "Hunter's Mark", level: 14, rage: 0, bonus: 0.15, time: 20 }, // a passive, as Sunder Armor: Arcane Shot's target takes +bonus for `time` s
   pet: { name: 'Tame Beast', level: 10, rage: 0 }, // a passive: her pet (PET), tamed at the stable master in the city
   pierce: { name: 'Piercing Shots', level: 18, rage: 0, share: 0.5 }, // (the Mage's Wand Specialization works as it) a passive (as two-handed's splash): Auto Shot's arrow carries on into the next enemy for `share`
   trap: { name: 'Frost Trap', level: 6, rage: 15, trigger: 2.2, radius: 5, slow: 10, cooldown: 4 }, // set at her feet: the first enemy to come within `trigger` m springs it, slowing the attacks of all within `radius` m for `slow` s (as Thunder Clap)
@@ -393,8 +393,8 @@ export const ABILITIES = {
   fireblast: { name: 'Fire Blast', level: 2, rage: 15 }, // as Arcane Shot: instant
   frostbolt: { name: 'Frostbolt', level: 1, rage: -15 }, // as Concussive Shot: gives Mana, chills (slows) her target
   missiles: { name: 'Arcane Missiles', level: 10, rage: 20 }, // as Multi-Shot: her target and the nearest others round it
-  ignite: { name: 'Ignite', level: 4, rage: 10 }, // as Poison Sting: her target burns
-  weakness: { name: 'Magic Weakness', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Fire Blast's target takes more from everything
+  ignite: { name: 'Ignite', level: 4, rage: 10 }, // as Serpent Sting: her target burns
+  weakness: { name: 'Fire Vulnerability', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Fire Blast's target takes more from everything
   wandspec: { name: 'Wand Specialization', level: 26, rage: 0 }, // a passive, as Piercing Shots: Shoot's bolts carry on
   nova: { name: 'Frost Nova', level: 6, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her
   icelance: { name: 'Ice Lance', level: 12, rage: 0 }, // as Rapid Fire: after a crit (WoW's Fingers of Frost)
@@ -405,7 +405,7 @@ export const ABILITIES = {
   sinister: { name: 'Sinister Strike', level: 2, rage: 15 }, // as Heroic Strike
   bladeflurry: { name: 'Blade Flurry', level: 6, rage: 20 }, // as Cleave
   eviscerate: { name: 'Eviscerate', level: 16, rage: 0 }, // as Execute: a target under 20% health
-  expose: { name: 'Expose Armour', level: 14, rage: 0 }, // a passive, as Sunder Armour: Sinister Strike's target takes more
+  expose: { name: 'Expose Armor', level: 14, rage: 0 }, // a passive, as Sunder Armor: Sinister Strike's target takes more
   riposte: { name: 'Riposte', level: 26, rage: 0 }, // as Overpower: after her target dodges or parries
   fanofknives: { name: 'Fan of Knives', level: 40, rage: 20 }, // as Thunder Clap: knives all round, slowing
   garrote: { name: 'Garrote', level: 4, rage: 10 }, // as Rend: her target bleeds
@@ -413,7 +413,7 @@ export const ABILITIES = {
   smite: { name: 'Smite', level: 1, rage: -15 }, // as Concussive Shot: gives Mana, her target slowed (her first spell, holy: Steve 2026-12-19)
   mindblast: { name: 'Mind Blast', level: 2, rage: 15 }, // as Arcane Shot
   holynova: { name: 'Holy Nova', level: 14, rage: 20 }, // as Multi-Shot: light bursts on her target and those beside it
-  swpain: { name: 'Shadow Word: Pain', level: 4, rage: 10 }, // as Poison Sting
+  swpain: { name: 'Shadow Word: Pain', level: 4, rage: 10 }, // as Serpent Sting
   weaving: { name: 'Shadow Weaving', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Mind Blast's target takes more
   pwshield: { name: 'Power Word: Shield', level: 6, rage: 0, share: 0.1 }, // a passive (in Tame Beast's place): a shield of `share` of her max health whenever a fight starts, kept till broken
   psychicscream: { name: 'Psychic Scream', level: 18, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her (as Frost Nova)
@@ -423,7 +423,7 @@ export const ABILITIES = {
   deathcoil: { name: 'Death Coil', level: 1, rage: -15 }, // as Concussive Shot: his target cowers (slowed)
   shadowbolt: { name: 'Shadow Bolt', level: 2, rage: 15 }, // as Arcane Shot
   rainoffire: { name: 'Rain of Fire', level: 16, rage: 20 }, // as Multi-Shot (at its level: Summon Demon is his from 1)
-  corruption: { name: 'Corruption', level: 4, rage: 10 }, // as Poison Sting
+  corruption: { name: 'Corruption', level: 4, rage: 10 }, // as Serpent Sting
   shadowvuln: { name: 'Shadow Vulnerability', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Shadow Bolt's target takes more
   demon: { name: 'Summon Demon', level: 1, rage: 0 }, // a passive, as Tame Beast: his demon (PET_FAMILIES' demons, each from its own level: the Imp from 1, as WoW), picked at his trainer
   howl: { name: 'Howl of Terror', level: 34, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round him
@@ -434,7 +434,7 @@ export const ABILITIES = {
   judgement: { name: 'Judgement', level: 2, rage: 15 }, // as Heroic Strike
   sealcommand: { name: 'Seal of Command', level: 6, rage: 20 }, // as Cleave
   consecration: { name: 'Consecration', level: 4, rage: 10 }, // as Rend: holy ground under his target
-  crusader: { name: 'Judgement of the Crusader', level: 14, rage: 0 }, // a passive, as Sunder Armour: Judgement's target takes more
+  crusader: { name: 'Judgement of the Crusader', level: 14, rage: 0 }, // a passive, as Sunder Armor: Judgement's target takes more
   reckoning: { name: 'Reckoning', level: 12, rage: 0 }, // as Overpower
   holywrath: { name: 'Holy Wrath', level: 26, rage: 20 }, // as Thunder Clap
   hammerwrath: { name: 'Hammer of Wrath', level: 34, rage: 0 }, // as Execute
@@ -442,7 +442,7 @@ export const ABILITIES = {
   frostshock: { name: 'Frost Shock', level: 1, rage: -15 }, // as Concussive Shot
   lightningbolt: { name: 'Lightning Bolt', level: 2, rage: 15 }, // as Arcane Shot
   chainlightning: { name: 'Chain Lightning', level: 16, rage: 20 }, // as Multi-Shot
-  flameshock: { name: 'Flame Shock', level: 4, rage: 10 }, // as Poison Sting
+  flameshock: { name: 'Flame Shock', level: 4, rage: 10 }, // as Serpent Sting
   stormstrike: { name: 'Stormstrike', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Lightning Bolt's target takes more
   searing: { name: 'Searing Totem', level: 10, rage: 0 }, // a passive, as Tame Beast: a totem planted by him, throwing fire
   earthbind: { name: 'Earthbind Totem', level: 22, rage: 15 }, // as Frost Trap: set at his feet
@@ -453,21 +453,21 @@ export const ABILITIES = {
   claw: { name: 'Claw', level: 2, rage: 15 }, // as Heroic Strike (Maul in Bear Form)
   swipe: { name: 'Swipe', level: 6, rage: 20 }, // as Cleave
   rake: { name: 'Rake', level: 4, rage: 10 }, // as Rend
-  faeriefire: { name: 'Faerie Fire', level: 14, rage: 0 }, // a passive, as Sunder Armour: Claw's target takes more
+  faeriefire: { name: 'Faerie Fire', level: 14, rage: 0 }, // a passive, as Sunder Armor: Claw's target takes more
   shred: { name: 'Shred', level: 26, rage: 0 }, // as Overpower
   roar: { name: 'Demoralizing Roar', level: 12, rage: 20 }, // as Thunder Clap
   bite: { name: 'Ferocious Bite', level: 22, rage: 0 }, // as Execute
-  // The Dread Knight's (Dread; each as its Warrior twin).
-  gravegrip: { name: 'Grave Grip', level: 1, rage: -15 }, // as Charge, but the enemy comes to him
-  rimestrike: { name: 'Rime Strike', level: 2, rage: 15 }, // as Heroic Strike
-  marrowcleave: { name: 'Marrow Cleave', level: 8, rage: 20 }, // as Cleave
-  blightstrike: { name: 'Blight Strike', level: 4, rage: 10 }, // as Rend: a disease
-  creepingrot: { name: 'Creeping Rot', level: 14, rage: 0 }, // a passive, as Sunder Armour: Rime Strike's target takes more
-  thrall: { name: 'Raise Thrall', level: 10, rage: 0 }, // a passive, as Tame Beast: a ghoul at his side
-  grimanswer: { name: 'Grim Answer', level: 12, rage: 0 }, // as Overpower
-  gravechill: { name: 'Grave Chill', level: 6, rage: 20 }, // as Thunder Clap
-  reap: { name: 'Reaping Blow', level: 34, rage: 0 }, // as Execute
-  throttle: { name: 'Throttle', level: 26, rage: 0 }, // as Pummel
+  // The Death Knight's (Dread; each as its Warrior twin).
+  gravegrip: { name: 'Death Grip', level: 1, rage: -15 }, // as Charge, but the enemy comes to him
+  rimestrike: { name: 'Frost Strike', level: 2, rage: 15 }, // as Heroic Strike
+  marrowcleave: { name: 'Heart Strike', level: 8, rage: 20 }, // as Cleave
+  blightstrike: { name: 'Plague Strike', level: 4, rage: 10 }, // as Rend: a disease
+  creepingrot: { name: 'Ebon Plague', level: 14, rage: 0 }, // a passive, as Sunder Armor: Frost Strike's target takes more
+  thrall: { name: 'Raise Dead', level: 10, rage: 0 }, // a passive, as Tame Beast: a ghoul at his side
+  grimanswer: { name: 'Rune Strike', level: 12, rage: 0 }, // as Overpower
+  gravechill: { name: 'Hungering Cold', level: 6, rage: 20 }, // as Thunder Clap
+  reap: { name: 'Soul Reaper', level: 34, rage: 0 }, // as Execute
+  throttle: { name: 'Mind Freeze', level: 26, rage: 0 }, // as Pummel
   // The interrupts (Steve 2026-12-18, from a WoW clip: "enemy cast bars, and interrupts"): each pops up while your
   // target is casting a spell (CAST) and breaks it off, locking the caster out of its spells for `lock` s, so it comes at
   // you in melee meanwhile. No damage, so one rank. Pummel in melee reach; Scatter Shot and its twins at range.
@@ -555,13 +555,13 @@ export const LEVEL_GAP = {
 export type Resource = 'dread' | 'rage' | 'focus' | 'mana' | 'energy';
 export const RESOURCES: Record<Resource, { regen: number; calm: number; fight: number }> = {
   rage: { regen: 0, calm: 0, fight: 1 },
-  dread: { regen: 0, calm: 0, fight: 1.1 }, // (the Dread Knight's: only from fighting, a little faster than Rage)
+  dread: { regen: 0, calm: 0, fight: 1.1 }, // (the Death Knight's: only from fighting, a little faster than Rage)
   energy: { regen: 7, calm: 25, fight: 0.3 },
   focus: { regen: 5, calm: 20, fight: 0.5 },
   mana: { regen: 6, calm: 15, fight: 0.5 },
 };
 export const resourceOf = (cls: ClassKey | undefined, style: Style): Resource => cls === 'dreadknight' ? 'dread' : cls === 'rogue' || (cls === 'druid' && style === 'two') ? 'energy' : cls === 'archer' ? 'focus' : !cls || cls === 'knight' || cls === 'druid' ? 'rage' : 'mana';
-/** Grave Grip: how fast what it drags comes, as a knock (it slides and fades), and how near him it stops, m. */
+/** Death Grip: how fast what it drags comes, as a knock (it slides and fades), and how near him it stops, m. */
 export const GRIP = { pull: 4.9, stop: 1.4, recover: 0.35 };
 /** A press made while a move is still on its way is kept this long, s, and goes off as soon as it can: `after` s past the
  *  blow before it landing. */
@@ -618,7 +618,7 @@ export type EnemyType = GuardianId | RivalType | GarrisonType | 'dragonspawn' | 
 
 /** Too big to come in packs: one to a camp's slot at any level. */
 export const ALONE: EnemyType[] = ['warbear', 'doomfire', 'reaverguard', 'dragonturtle', 'arcaneguard', 'fleshbeast', 'lairbrute', 'irongiant', 'crusher', 'faceless', 'fleshgiant', 'deathwatcher', 'frostwyrm', 'fungalgiant', 'colossus', 'netherdrake', 'hydra', 'protodrake', 'magnataur', 'frostgiant', 'seagiant'];
-/** Wild animals that leave you be until you attack them (or one of their camp): Elwin Forest's boars, foxes, stags and tallgrass striders, and the
+/** Wild animals that leave you be until you attack them (or one of their camp): Elwynn Forest's boars, foxes, stags and tallgrass striders, and the
  *  jungle's plant-eating dinosaurs. The others (wolves, bulls, raptors, the devilsaur and the rest) come for you as
  *  soon as they notice you. */
 export const PASSIVE: EnemyType[] = ['ram', 'clefthoof', 'talbuk', 'elekk', 'marshstrider', 'mammoth', 'shoveltusk', 'boar', 'giant', 'faerie', 'crab', 'kodo', 'fox', 'stag', 'zhevra', 'giraffe', 'strider', 'triceratops', 'stegosaurus', 'parasaurolophus', 'apatosaurus'];
@@ -875,7 +875,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   gravewarden: { hp: 160, radius: 0.45, speed: 3.1, windup: 0.95, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.6, damage: 13, arc: 1.4, poise: false, knockScale: 0.95, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   plaguebrewer: { hp: 115, radius: 0.42, speed: 2.9, windup: 1.0, active: 0.05, recover: 0.6, cooldown: 2.0, reach: 1.2, damage: 15, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Throw', clipFrom: 0.1, clipImpact: 0.55, clipTo: 0.95, ranged: { shot: 'hex', speed: 9, range: 9 } },
   deathstalker: { hp: 125, radius: 0.42, speed: 3.7, windup: 0.75, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.3, damage: 11, arc: 1.4, poise: false, knockScale: 1.05, spawn: 0.5, hurt: 0.35, clipAttack: 'Dualwield_Melee_Attack_Stab', clipFrom: 0.15, clipImpact: 0.38, clipTo: 0.8 },
-  // The Blightsworn Necromancer (scripts/blender/necromancer.py): a living cultist of the plague, after Classic's Cult of
+  // The Scholomance Necromancer (scripts/blender/necromancer.py): a living cultist of the plague, after Classic's Cult of
   // the Damned (Scholomance, Stratholme, the Plaguelands): black robe, tall pointed hat, a staff with a green crystal. He
   // keeps back among the dead he raised and throws shadow bolts. In the haunted woods' skeleton and zombie camps until
   // the Plaguelands come.
@@ -889,8 +889,8 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   wolf: { hp: 66, radius: 0.45, speed: 4.6, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.3, damage: 5, arc: 1.4, poise: false, knockScale: 1.3, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   // The cave's vermin: rats (quick, weak, in swarms; a hit interrupts them) and spiders (heavier, a slow venomous lunge
   // that can't be interrupted).
-  // Spiders (scripts/blender/spider.py, on Quaternius's spider rig): the Shadeweb Widow above, the cave's; and the
-  // Thornleg Lurker, Moonwood's, in nests: bigger, tougher and a little quicker, a lunge just as heavy and unstoppable.
+  // Spiders (scripts/blender/spider.py, on Quaternius's spider rig): the Green Recluse above, the cave's; and the
+  // Wildthorn Lurker, Moonwood's, in nests: bigger, tougher and a little quicker, a lunge just as heavy and unstoppable.
   tarantula: { hp: 270, radius: 0.6, speed: 3.5, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.6, damage: 16, arc: 1.3, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: 'Spider_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 }, // (the round, shaggy one: rarebugs.py)
   spiderlurker: { hp: 260, radius: 0.5, speed: 3.7, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.6, damage: 16, arc: 1.3, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: 'Spider_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   rat: { hp: 45, radius: 0.4, speed: 4.4, windup: 0.6, active: 0.08, recover: 0.45, cooldown: 0.9, reach: 1.1, damage: 4, arc: 1.4, poise: false, knockScale: 1.5, spawn: 0.5, hurt: 0.3, clipAttack: 'Rat_Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
@@ -898,12 +898,12 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // stop it).
   frog: { hp: 70, radius: 0.5, speed: 3.6, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.3, damage: 6, arc: 1.4, poise: false, knockScale: 1.3, spawn: 0.5, hurt: 0.3, clipAttack: 'Frog_Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   wasp: { hp: 50, radius: 0.45, speed: 4.8, windup: 0.55, active: 0.08, recover: 0.45, cooldown: 0.9, reach: 1.3, damage: 5, arc: 1.4, poise: false, knockScale: 1.6, spawn: 0.5, hurt: 0.25, clipAttack: 'Wasp_Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
-  // The snake is the Bogscale Adder (scripts/blender/serpent.py adder): a big banded ground snake, the front raised to
-  // strike. The Bogscale Serpent beside it is the rearing hooded serpent of Wailing Caverns and Zul'Gurub (serpent.py
+  // The snake is the Deviate Adder (scripts/blender/serpent.py adder): a big banded ground snake, the front raised to
+  // strike. The Emperor Cobra beside it is the rearing hooded serpent of Wailing Caverns and Zul'Gurub (serpent.py
   // serpent): slow, tough and tall; it draws its hood back and strikes down over a long reach. Can't be interrupted.
   serpent: { hp: 250, radius: 0.6, speed: 2.9, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 2.3, damage: 17, arc: 1.1, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: 'Serpent_Strike', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   snake: { hp: 140, radius: 0.55, speed: 3.2, windup: 0.95, active: 0.1, recover: 0.6, cooldown: 1.3, reach: 1.9, damage: 13, arc: 1.0, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.3, clipAttack: 'Adder_Strike', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
-  // The crypt's zombies (Mouldering Dead): slow and sturdy, both fists brought down overhead, a swing you can see
+  // The crypt's zombies (Rotting Dead): slow and sturdy, both fists brought down overhead, a swing you can see
   // coming. A hit interrupts it.
   zombie: { hp: 150, radius: 0.45, speed: 2.2, windup: 1.0, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 1.4, damage: 11, arc: 1.4, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.95 },
   // Ghouls (Gravegnaw Ghouls): the zombie's quick, frail kin; they come loping in and rake with both claws, a short
@@ -926,8 +926,8 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // hovering, then a swoop that rakes with the talons (a readable rear-up first); a hit knocks one out of it. Further
   // in, the rocs: the same bird twice the size in red, a heavier rake that can't be interrupted.
   // The red canyons' wind serpents (scripts/blender/windserpent.py: a rig of their own, always on the wing): the
-  // Windfang Serpent, in twos and threes, hanging upright in the air on its wings, rearing back and striking in with a
-  // bite; further in, the Elder Skycoil, the same serpent half as big again in lilac and white, keeping back and
+  // Cloud Serpent, in twos and threes, hanging upright in the air on its wings, rearing back and striking in with a
+  // bite; further in, the Elder Cloud Serpent, the same serpent half as big again in lilac and white, keeping back and
   // breathing lightning (the old world's wind serpents' Lightning Breath).
   windserpent: { hp: 120, radius: 0.55, speed: 3.9, windup: 0.8, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.7, damage: 10, arc: 1.2, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   skycoil: { hp: 250, radius: 0.75, speed: 3.3, windup: 1.1, active: 0.05, recover: 0.7, cooldown: 2.2, reach: 1.6, damage: 18, arc: 1, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: 'Breath', clipFrom: 0.05, clipImpact: 0.5, clipTo: 1.0, ranged: { shot: 'lightning', speed: 11, range: 9 } },
@@ -949,11 +949,11 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   chimaera: { hp: 320, radius: 0.8, speed: 3.6, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.6, reach: 2.4, damage: 18, arc: 1.7, poise: true, knockScale: 0.4, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.0, clipImpact: 0.55, clipTo: 1.0 },
   thornhulk: { hp: 330, radius: 0.65, speed: 2.2, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.7, reach: 1.9, damage: 20, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Punch', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   spider: { hp: 200, radius: 0.55, speed: 3.4, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.6, damage: 14, arc: 1.2, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.25, clipAttack: 'Spider_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
-  // The forest's Redmask Cutthroats (the desert's bandits in red masks and brown leather: quick blades, in gangs), and ogres (worth two goblin bruisers:
+  // The forest's Defias Cutthroats (the desert's bandits in red masks and brown leather: quick blades, in gangs), and ogres (worth two goblin bruisers:
   // very slow, a huge, wide maul swing that can't be interrupted; the two-headed Twinmage hangs back and hurls fireballs). The cave's bats: quick, fragile, in flocks.
   woodbandit: { hp: 95, radius: 0.42, speed: 3.8, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.35, damage: 8, arc: 1.6, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   footpad: { hp: 95, radius: 0.42, speed: 3.8, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.35, damage: 8, arc: 1.6, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  // The Redmask Firebrand: the outlaws' renegade fire mage, in with the cutthroats from the second tier on; keeps back
+  // The Defias Rogue Wizard: the outlaws' renegade fire mage, in with the cutthroats from the second tier on; keeps back
   // and throws fire.
   banditmage: { hp: 90, radius: 0.42, speed: 3.2, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 13, arc: 1, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 10, range: 9 } },
   shadowmage: { hp: 90, radius: 0.42, speed: 3.2, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 13, arc: 1, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 10, range: 9 } },
@@ -965,18 +965,18 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   bat: { hp: 80, radius: 0.5, speed: 4.6, windup: 0.7, active: 0.08, recover: 0.45, cooldown: 1.1, reach: 1.5, damage: 7, arc: 1.4, poise: false, knockScale: 1.3, spawn: 0.5, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.5, clipTo: 1.0 },
   nightwing: { hp: 240, radius: 0.7, speed: 4.0, windup: 0.9, active: 0.1, recover: 0.6, cooldown: 1.5, reach: 1.9, damage: 15, arc: 1.5, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.0, clipImpact: 0.5, clipTo: 1.0 },
   // The goblins' heavy, the crew's hired muscle in iron with a spiked mace and a buckler (the brute's job up top).
-  // Ferallas' treants (scripts/blender/treant.py, a smooth walking tree on KayKit's Barbarian rig), as Classic's Warpwood
-  // treants of Dire Maul, Feralas's Wandering Forest Walkers and Felwood's Irontree Stompers: the Oldbough Stomper, slow and
-  // heavy, a long clawed swipe; the Oldbough Tangler (violet leaves, vines round its arms) keeps back and hurls green bolts
+  // Feralas' treants (scripts/blender/treant.py, a smooth walking tree on KayKit's Barbarian rig), as Classic's Warpwood
+  // treants of Dire Maul, Feralas's Wandering Forest Walkers and Felwood's Irontree Stompers: the Irontree Stomper, slow and
+  // heavy, a long clawed swipe; the Warpwood Tangler (violet leaves, vines round its arms) keeps back and hurls green bolts
   // of the wild. Both barely moved by knockback; can't be interrupted.
   treant: { hp: 400, radius: 0.5, speed: 2.3, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 1.6, damage: 22, arc: 1.6, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.2 },
   treantcaster: { hp: 300, radius: 0.8, speed: 2.2, windup: 1.15, active: 0.05, recover: 0.8, cooldown: 2.3, reach: 1.6, damage: 18, arc: 1, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'hex', speed: 8.5, range: 10 } },
-  // The goblin crews' Timbergrinder Shredder (scripts/blender/shredder.py, a new walker on the Barbarian's rig), as Classic
+  // The goblin crews' Venture Co. Shredder (scripts/blender/shredder.py, a new walker on the Barbarian's rig), as Classic
   // Stonetalon's and Ashenvale's logging shredders: slow, heavy, a long reach with the buzz saw on its right arm. Can't be interrupted.
   shredder: { hp: 460, radius: 0.85, speed: 2.3, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.9, reach: 2.4, damage: 26, arc: 1.5, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   hobgoblin: { hp: 360, radius: 0.6, speed: 2.2, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 1.9, damage: 22, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.25, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   // The snowfields': snowlings (little yetis in swarms), ice wolves (a pack hunter, a little tougher than the forest's),
-  // frost raiders (axe-men, in war parties) and yetis (the Rimehorn Yeti, rebuilt WoW-style, scripts/blender/yeti.py: the heavy,
+  // frost raiders (axe-men, in war parties) and yetis (the Mountain Yeti, rebuilt WoW-style, scripts/blender/yeti.py: the heavy,
   // a slow two-fisted smash that can't be interrupted).
   snowling: { hp: 60, radius: 0.45, speed: 3.5, windup: 0.65, active: 0.08, recover: 0.45, cooldown: 1.0, reach: 1.2, damage: 5, arc: 1.4, poise: false, knockScale: 1.4, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite_Front', clipFrom: 0, clipImpact: 0.25, clipTo: 0.4 },
   canyonwolf: { hp: 80, radius: 0.45, speed: 4.6, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.3, damage: 6, arc: 1.4, poise: false, knockScale: 1.3, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
@@ -1004,8 +1004,8 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   ghost: { hp: 100, radius: 0.45, speed: 3.0, windup: 0.9, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.4, damage: 9, arc: 1.4, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.3, clipAttack: 'Punch', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   wraith: { hp: 220, radius: 0.55, speed: 3.4, windup: 1.1, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 1.6, damage: 16, arc: 1.2, poise: true, knockScale: 0.5, spawn: 0.5, hurt: 0.25, clipAttack: 'Headbutt', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   // The dragon peaks': whelps (small dragons that keep back and spit fire), drakes (the heavy: a hard, wide bite) and
-  // fire elementals (type ids kept from the cinder golems they replaced, 2026-12-14: 'golemling' the Ember Elemental, a
-  // brute of living flame in threes, 'golem' the Magma Behemoth, floating basalt and lava, slow and very hard to stop). The haunted
+  // fire elementals (type ids kept from the cinder golems they replaced, 2026-12-14: 'golemling' the Burning Exile, a
+  // brute of living flame in threes, 'golem' the Molten War Golem, floating basalt and lava, slow and very hard to stop). The haunted
   // woods': witches (keep back and hurl fire). The wild plains': bulls (a heavy charge that can't be stopped) and
   // tallgrass striders (plainstriders: big flightless birds on long legs, in flocks; they leave you be, then peck). The jungle's: tribesmen (spears, in war parties), birbs (quick, fragile
   // pecking birds), armabees (armoured bees) and monkrooses (the heavy: a big, wide swipe).
@@ -1047,7 +1047,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   earthcaller: { hp: 110, radius: 0.5, speed: 2.9, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 14, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'rock', speed: 9, range: 9 } },
   // The kobolds' earth-caster (scripts/blender/kobold_geomancer.py, on the kobold): keeps back and hurls glowing rocks.
   // The goblins' caster: keeps his distance and hurls fireballs.
-  // The Cackling Imp (scripts/blender/imp.py, KayKit Barbarian rig): a small pale-grey demon with long ridged horns, broad
+  // The Imp (scripts/blender/imp.py, KayKit Barbarian rig): a small pale-grey demon with long ridged horns, broad
   // ears and a grin of little teeth, legs wreathed in fire; as Classic's imps, it keeps its distance and throws firebolts.
   imp: { hp: 80, radius: 0.35, speed: 3.6, windup: 0.85, active: 0.05, recover: 0.55, cooldown: 1.8, reach: 1.1, damage: 11, arc: 1, poise: false, knockScale: 1.4, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 10, range: 9 } },
   goblincaster: { hp: 90, radius: 0.4, speed: 3.2, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 13, arc: 1, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 8.5, range: 9 } },
@@ -1058,7 +1058,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // The drakonids' caster (scripts/blender/drakonid.py caster, on the broodguard): hooded, keeps back and casts fireballs from a staff.
   drakonidcaster: { hp: 170, radius: 0.55, speed: 2.9, windup: 1.1, active: 0.05, recover: 0.65, cooldown: 2.2, reach: 1.2, damage: 18, arc: 1, poise: false, knockScale: 0.8, spawn: 0.6, hurt: 0.35, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 9, range: 9 } },
   blackflamecaller: { hp: 170, radius: 0.55, speed: 2.9, windup: 1.1, active: 0.05, recover: 0.65, cooldown: 2.2, reach: 1.2, damage: 18, arc: 1, poise: false, knockScale: 0.8, spawn: 0.6, hurt: 0.35, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 9, range: 9 } },
-  // The Embervein dwarves of the dragon peaks (scripts/blender/oldkin.py): the Ironguard, short and broad in
+  // The Dark Iron dwarves of the dragon peaks (scripts/blender/oldkin.py): the Ironguard, short and broad in
   // blackened plate behind a shield, a heavy hammer, barely knocked back; the Firebinder keeps back and hurls fire.
   ironguard: { hp: 280, radius: 0.5, speed: 2.7, windup: 1.1, active: 0.08, recover: 0.7, cooldown: 1.7, reach: 1.4, damage: 17, arc: 1.2, poise: false, knockScale: 0.5, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   firebinder: { hp: 150, radius: 0.5, speed: 2.7, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 16, arc: 1, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 9, range: 9 } },
@@ -1071,21 +1071,21 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // Their earth-casters (scripts/blender/trogg_caster.py, on the trogg): Gravelback Geomancers, slate-blue, in a hide
   // mantle, a rough stone in the fist; keep back and hurl rocks.
   troggcaster: { hp: 105, radius: 0.5, speed: 3.0, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 13, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'rock', speed: 9, range: 9 } },
-  // Ferallas' gnolls (built in Blender on KayKit's Barbarian, scripts/blender/gnoll.py): hunched hyena-men in packs.
+  // Feralas' gnolls (built in Blender on KayKit's Barbarian, scripts/blender/gnoll.py): hunched hyena-men in packs.
   // Scavengers: a crude cleaver brought down overhead (the one-handed chop), a little tougher than a kobold.
   orccaster: { hp: 125, radius: 0.5, speed: 2.9, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 15, arc: 1, poise: false, knockScale: 0.95, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'shadow', speed: 9, range: 9 } },
   gnoll: { hp: 110, radius: 0.45, speed: 3.6, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.3, reach: 1.5, damage: 10, arc: 1.3, poise: false, knockScale: 1.0, spawn: 0.5, hurt: 0.4, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  // Night elves (scripts/blender/nightelf.py and nightelf_druid.py, on KayKit's Rogue and Knight): Nightwood
+  // Night elves (scripts/blender/nightelf.py and nightelf_druid.py, on KayKit's Rogue and Knight): Night Elf
   // Sentinels, quick and tall, a crescent glaive swept down across (a long reach), and their Druids, in brown hooded robes
   // with a leafy staff (as Classic WoW's druids; Steve), keeping about 9 m back and calling down lightning.
   nightelf: { hp: 150, radius: 0.45, speed: 3.9, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.3, reach: 1.8, damage: 12, arc: 1.5, poise: false, knockScale: 1.0, spawn: 0.5, hurt: 0.4, clipAttack: '1H_Melee_Attack_Slice_Diagonal', clipFrom: 0.1, clipImpact: 0.45, clipTo: 1.0 },
-  // Bears (scripts/blender/bear.py, a new body on Quaternius's wolf rig): the snowfields' Highland Grizzly, as the bears of
+  // Bears (scripts/blender/bear.py, a new body on Quaternius's wolf rig): the snowfields' Gray Bear, as the bears of
   // Classic Dun Morogh, Alterac and Winterspring. Heavy and quick, in pairs and threes: a lunging bite and swipe.
   // Scorpids (scripts/blender/scorpid.py, a new body on Quaternius's spider rig, a tail of new bones): the desert's
-  // Sandsting Scorpid, as the scorpids of Classic Tanaris, Durotar and Silithus. Wide, low and tough; the claws snap
+  // Scorpid Hunter, as the scorpids of Classic Tanaris, Durotar and Silithus. Wide, low and tough; the claws snap
   // and the sting whips over its head (a long reach). Can't be interrupted.
   // Thunder lizards (scripts/blender/thunderlizard.py, a new smooth body on Quaternius's bull rig and its clips, the
-  // kodo's road): the wild plains' Stormback Thunder Lizard, as the thunder lizards of Classic's Durotar, Barrens and
+  // kodo's road): the wild plains' Thunder Lizard, as the thunder lizards of Classic's Durotar, Barrens and
   // Desolace: a low rhino of a lizard with a double row of crystal plates down its back; heavy and hard to shift, it
   // lowers its horned head and butts, and from further off throws lightning from its horn as it comes (never backing off).
   thunderlizard: { hp: 300, radius: 1.1, speed: 3.5, windup: 0.95, active: 0.1, recover: 0.75, cooldown: 1.5, reach: 2.4, damage: 16, arc: 1.3, poise: true, knockScale: 0.35, spawn: 0.7, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0, bolt: { shot: 'lightning', speed: 12, range: 11 } },
@@ -1094,29 +1094,29 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // is hit), then a lowered head and a heavy swing of the horns (a long reach). Hard to knock about; can't be interrupted.
   kodo: { hp: 360, radius: 1.3, speed: 3.2, windup: 1.05, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 2.6, damage: 18, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.7, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   // Basilisks (scripts/blender/basilisk.py, a new six-legged body on Quaternius's spider rig, new neck, jaw and tail
-  // bones): the red canyons' Crystalback Basilisk, as the basilisks of Classic's Badlands, Blasted Lands and Desolace.
+  // bones): the red canyons' Saltstone Basilisk, as the basilisks of Classic's Badlands, Blasted Lands and Desolace.
   // Slow and armoured; rears back and snaps its jaws shut in a lunge. Can't be interrupted.
   basilisk: { hp: 260, radius: 0.85, speed: 3.0, windup: 1.0, active: 0.1, recover: 0.75, cooldown: 1.5, reach: 1.9, damage: 16, arc: 1.2, poise: true, knockScale: 0.45, spawn: 0.6, hurt: 0.25, clipAttack: 'Basilisk_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   // Crocolisks (scripts/blender/crocolisk.py, a body, rig and clips of their own on the dragon kit): the swamp's
-  // Mirejaw Crocolisk, as the six-legged crocolisks of the Wetlands, Stranglethorn and Dustwallow. Long, low and
+  // River Crocolisk, as the six-legged crocolisks of the Wetlands, Stranglethorn and Dustwallow. Long, low and
   // tough; slow on land, the long snout lunges and snaps (a long reach). Can't be interrupted.
   crocolisk: { hp: 210, radius: 0.6, speed: 3.3, windup: 0.9, active: 0.08, recover: 0.65, cooldown: 1.35, reach: 1.9, damage: 14, arc: 1.1, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
-  // The Ridgesail Basker (scripts/blender/sailback.py, the crocolisk's road on the dragon kit): Un'Gora Crater's
+  // The Elder Diemetradon (scripts/blender/sailback.py, the crocolisk's road on the dragon kit): Un'Goro Crater's
   // sail-backed lizards, as Un'Goro's diemetradons. Squat on four legs under a tall red sail, tusked; bites.
   sailback: { hp: 250, radius: 0.75, speed: 3.0, windup: 0.9, active: 0.08, recover: 0.65, cooldown: 1.35, reach: 1.9, damage: 15, arc: 1.1, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
-  // Crabs (scripts/blender/crab.py, a new body on Quaternius's spider rig): the pirate cove's Saltshell Crawler, as
+  // Crabs (scripts/blender/crab.py, a new body on Quaternius's spider rig): the pirate cove's Shore Crawler, as
   // the crawlers of Classic Westfall, Darkshore and Durotar. Tall on spindly legs, a big crusher claw and a long
   // cutter; the claws snap down together. Can't be interrupted.
   crab: { hp: 190, radius: 0.55, speed: 3.5, windup: 0.9, active: 0.1, recover: 0.65, cooldown: 1.35, reach: 1.6, damage: 13, arc: 1.2, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.4, clipTo: 0.83 },
   // Silithids (scripts/blender/silithid.py on Quaternius's spider rig, silithid_wasp.py on his wasp rig): the desert's
-  // Sandhive, as the hives of Classic Silithus, Tanaris and Un'Goro. Burrowers ('silithid': domed and chunky, the old
+  // Silithid, as the hives of Classic Silithus, Tanaris and Un'Goro. Burrowers ('silithid': domed and chunky, the old
   // world's tunnelers) swarm in threes and fours; an ambusher ('silithidreaver': high on long thin legs, scythes raised, a
   // slow, wide double cut that can't be interrupted) leads the bigger swarms; stingers hover over them and dart in.
   silithid: { hp: 150, radius: 0.5, speed: 3.9, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.7, damage: 11, arc: 1.4, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.3, clipAttack: 'Silithid_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   silithidreaver: { hp: 320, radius: 0.65, speed: 3.4, windup: 1.05, active: 0.1, recover: 0.75, cooldown: 1.5, reach: 2.1, damage: 19, arc: 1.7, poise: true, knockScale: 0.4, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.4, clipTo: 0.83 },
   silithidwasp: { hp: 85, radius: 0.5, speed: 4.4, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.6, damage: 8, arc: 1.3, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Stinger_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   scorpid: { hp: 230, radius: 0.55, speed: 3.6, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.6, damage: 15, arc: 1.3, poise: true, knockScale: 0.55, spawn: 0.6, hurt: 0.25, clipAttack: 'Scorpid_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
-  // Worgs (scripts/blender/worg.py, a new body on Quaternius's wolf rig): the haunted woods' Shadowmaw Worg, as Classic
+  // Worgs (scripts/blender/worg.py, a new body on Quaternius's wolf rig): the haunted woods' Worg, as Classic
   // Silverpine's and Duskwood's worgs: a wolf grown huge and savage, a great black mane; quick, in packs, a lunging bite.
   // The felhound (scripts/blender/felhound.py, a new body on Quaternius's wolf rig): a demon's hunting hound, as Classic
   // Felwood's and the Blasted Lands' felhounds: two tentacles, an eyeless jaw, bone horns; parked by Moonwood's fel
@@ -1128,34 +1128,34 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   felhound: { hp: 210, radius: 0.6, speed: 4.4, windup: 0.75, active: 0.08, recover: 0.55, cooldown: 1.25, reach: 1.75, damage: 14, arc: 1.5, poise: false, knockScale: 0.75, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   worg: { hp: 200, radius: 0.6, speed: 4.6, windup: 0.75, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.7, damage: 13, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   // Worgen (scripts/blender/worgen.py, a new body on KayKit's Barbarian rig, both roles in one script): the haunted woods'
-  // Grimhowl pack, as Classic's Nightbane and Moonrage. The Ripper rakes with both claws from close in; the Nightcaller
+  // Nightbane pack, as Classic's Nightbane and Moonrage. The Ripper rakes with both claws from close in; the Nightcaller
   // keeps back and hurls bolts of shadow.
   worgen: { hp: 190, radius: 0.55, speed: 4.0, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 1.6, damage: 14, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Dualwield_Melee_Attack_Slice', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
   worgencaster: { hp: 140, radius: 0.55, speed: 3.4, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.0, reach: 1.2, damage: 15, arc: 1, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'shadow', speed: 9, range: 9 } },
   // Banshees (scripts/blender/banshee.py, KayKit's Rogue with her legs set aside: she floats on her gown): the haunted
   // woods' Mournveil, as Classic's wailing banshees: one form (Steve, 2026-12-15), in the light style, sweeping in to rake
   // with both claws.
-  // Gravespinner Fiend (scripts/blender/cryptfiend.py, a new body on Quaternius's spider rig): the Scourge's crypt fiends
+  // Crypt Fiend (scripts/blender/cryptfiend.py, a new body on Quaternius's spider rig): the Scourge's crypt fiends
   // (nerubians raised) of the Plaguelands, Stratholme, Razorfen Downs and Naxxramas, parked in the haunted woods until the
   // Plaguelands zone ships. Big and slow to turn: a gaunt torso on six legs, the arms lunging down with their talons.
   cryptfiend: { hp: 300, radius: 0.65, speed: 3.6, windup: 0.95, active: 0.1, recover: 0.65, cooldown: 1.45, reach: 1.8, damage: 18, arc: 1.6, poise: true, knockScale: 0.4, spawn: 0.6, hurt: 0.3, clipAttack: 'Cryptfiend_Attack', clipFrom: 0.05, clipImpact: 0.62, clipTo: 0.95 },
-  // Blightwing Gargoyle (scripts/blender/gargoyle.py, a smooth new body on KayKit's Barbarian rig, bat's wings on new bones):
+  // Stoneskin Gargoyle (scripts/blender/gargoyle.py, a smooth new body on KayKit's Barbarian rig, bat's wings on new bones):
   // the Scourge's gargoyles of the Plaguelands, Stratholme and Naxxramas, parked in the haunted woods until the Plaguelands
   // zone ships. Stone-skinned and tough for their size, quick on the ground, raking with both claws.
   gargoyle: { hp: 210, radius: 0.55, speed: 4.0, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.35, reach: 1.7, damage: 14, arc: 1.5, poise: false, knockScale: 0.6, spawn: 0.6, hurt: 0.35, clipAttack: 'Dualwield_Melee_Attack_Slice', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
   banshee: { hp: 150, radius: 0.5, speed: 4.2, windup: 0.75, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 1.5, damage: 13, arc: 1.4, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.35, clipAttack: 'Dualwield_Melee_Attack_Slice', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
-  // The Bound Voidwalker (scripts/blender/voidwalker.py, a body of shadow grown on KayKit's Barbarian's rig, hunched, the
+  // The Rogue Voidwalker (scripts/blender/voidwalker.py, a body of shadow grown on KayKit's Barbarian's rig, hunched, the
   // legs gone into a tail of smoke, bronze bracers on the forearms): Classic's voidwalker, the demon the satyrs' hellcallers
   // call up beside them. Slow and hard to shift: it soaks blows and clubs down with both fists.
   voidwalker: { hp: 260, radius: 0.6, speed: 3.0, windup: 1.05, active: 0.08, recover: 0.6, cooldown: 1.5, reach: 1.9, damage: 13, arc: 1.6, poise: true, knockScale: 0.35, spawn: 0.6, hurt: 0.3, clipAttack: 'Dualwield_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
-  // The Starfallen Apparition (scripts/blender/apparition.py, on KayKit's hooded Rogue's rig drawn out tall, the body a tail of
+  // The Highborne Apparition (scripts/blender/apparition.py, on KayKit's hooded Rogue's rig drawn out tall, the body a tail of
   // mist, grown as one smooth body of light): Moonwood's haunting Highborne, as Classic's hooded apparitions of Dire Maul
   // and Darkshore. It drifts in and rakes with both long talons.
   apparition: { hp: 150, radius: 0.5, speed: 4.0, windup: 0.75, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 1.6, damage: 13, arc: 1.4, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.35, clipAttack: 'Dualwield_Melee_Attack_Slice', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
   // Tigers (scripts/blender/bigcat.py, a new cat body on Quaternius's wolf rig, shared with the panthers): the jungle's
-  // Thornstripe Tiger, as Classic Stranglethorn's. Lean and quick, in pairs: a pouncing bite and rake. Hitting it interrupts it.
+  // Stranglethorn Tiger, as Classic Stranglethorn's. Lean and quick, in pairs: a pouncing bite and rake. Hitting it interrupts it.
   // Hippogryphs (scripts/blender/hippogryph.py, a body of their own on the dragon kit's winged-quadruped rig): Moonwood's
-  // Duskplume Hippogryph, as Classic Ashenvale's, Feralas's and Azshara's: a raptor's front on a stag's hindquarters, in
+  // Frayfeather Hippogryph, as Classic Ashenvale's, Feralas's and Azshara's: a raptor's front on a stag's hindquarters, in
   // flocks of two and three. Big and strong: a stabbing peck of the hooked beak. Hitting it interrupts it.
   hippogryph: { hp: 230, radius: 0.85, speed: 4.4, windup: 0.9, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 2.1, damage: 15, arc: 1.6, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   // Harvest golems (scripts/blender/harvestgolem.py, a new scarecrow-dressed iron body on the Barbarian's rig): the wild
@@ -1163,35 +1163,35 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   harvestgolem: { hp: 220, radius: 0.7, speed: 2.6, windup: 0.95, active: 0.08, recover: 0.7, cooldown: 1.7, reach: 1.9, damage: 15, arc: 2.0, poise: false, knockScale: 0.5, spawn: 0.6, hurt: 0.3, clipAttack: 'Dualwield_Melee_Attack_Slice', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.9 },
   harvestwatcher: { hp: 320, radius: 0.8, speed: 2.5, windup: 1.05, active: 0.08, recover: 0.75, cooldown: 1.9, reach: 2.1, damage: 20, arc: 2.0, poise: true, knockScale: 0.35, spawn: 0.6, hurt: 0.28, clipAttack: 'Dualwield_Melee_Attack_Slice', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.9 },
   // Lions (the shared big cat, scripts/blender/bigcat.py; the mane by scripts/blender/lion.py): the wild plains' Sunhide
-  // prides, as Classic's Barrens and Mulgore lions: the maned Sunhide Lion, heavier, and the lean Sunhide Huntress, quicker;
+  // prides, as Classic's Barrens and Mulgore lions: the maned Savannah Patriarch, heavier, and the lean Savannah Huntress, quicker;
   // both a pouncing bite.
   lion: { hp: 210, radius: 0.5, speed: 4.6, windup: 0.8, active: 0.08, recover: 0.55, cooldown: 1.25, reach: 1.5, damage: 14, arc: 1.5, poise: false, knockScale: 0.75, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   lioness: { hp: 160, radius: 0.45, speed: 5.0, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.15, reach: 1.45, damage: 11, arc: 1.5, poise: false, knockScale: 0.85, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
-  // The Sniggerjaw Hyena (scripts/blender/hyena.py, on the wolf's rig as the big cats): the wild plains' pack hunters, as
+  // The Snickerfang Hyena (scripts/blender/hyena.py, on the wolf's rig as the big cats): the wild plains' pack hunters, as
   // Classic's Barrens and Thousand Needles hyenas: lanky, quick and weak alone, in packs of three to five; a snapping bite.
   hyena: { hp: 130, radius: 0.45, speed: 5.2, windup: 0.65, active: 0.08, recover: 0.45, cooldown: 1.05, reach: 1.45, damage: 9, arc: 1.5, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.38, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   tiger: { hp: 190, radius: 0.6, speed: 4.8, windup: 0.75, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.8, damage: 13, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   frostsaber: { hp: 190, radius: 0.6, speed: 4.8, windup: 0.75, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.8, damage: 13, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
-  // The jungle's gorillas (2026-12-15, Steve: WoW-style gorillas; Classic Stranglethorn's Ashen Vale gorillas, Feralas's
-  // Groddoc apes and Un'Goro's): scripts/blender/gorilla.py on KayKit's Barbarian rig. The Mosscrest Gorilla throws big
-  // punches; the Mosscrest Silverback, an elder, brings both fists down in a slow, crushing smash and finishes it.
+  // The jungle's gorillas (2026-12-15, Steve: WoW-style gorillas; Classic Stranglethorn's Ashenvale gorillas, Feralas's
+  // Groddoc apes and Un'Goro's): scripts/blender/gorilla.py on KayKit's Barbarian rig. The Mistvale Gorilla throws big
+  // punches; the Elder Mistvale Gorilla, an elder, brings both fists down in a slow, crushing smash and finishes it.
   gorilla: { hp: 240, radius: 0.5, speed: 3.6, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.6, damage: 15, arc: 1.5, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.35, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.2 },
   silverback: { hp: 400, radius: 0.6, speed: 2.8, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 1.8, damage: 24, arc: 1.5, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.12, clipImpact: 0.56, clipTo: 0.85 },
   // Gryphons (scripts/blender/gryphon.py, a rig and body of its own: no pack has a winged quadruped): the wild plains'
-  // Wildcrest Gryphon, in the highlands as the Hinterlands' Razorbeaks. It rears up, wings high, and lunges with beak
+  // Razorbeak Gryphon, in the highlands as the Hinterlands' Razorbeaks. It rears up, wings high, and lunges with beak
   // and talons. Big and strong; can't be interrupted.
   gryphon: { hp: 280, radius: 0.75, speed: 4.4, windup: 0.95, active: 0.1, recover: 0.65, cooldown: 1.45, reach: 2.0, damage: 17, arc: 1.6, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.3, clipAttack: 'Strike', clipFrom: 0.0, clipImpact: 0.55, clipTo: 1.0 },
   bear: { hp: 260, radius: 0.7, speed: 4.2, windup: 0.85, active: 0.08, recover: 0.6, cooldown: 1.3, reach: 1.8, damage: 16, arc: 1.5, poise: false, knockScale: 0.6, spawn: 0.6, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   // The plagued beasts (the grizzly's and the boar's builds in a sickly atlas: plaguekit.py), parked in the haunted woods until
-  // the Plaguelands come: the Blightfur Grizzly, as the Plaguelands' Diseased Grizzlies and Felwood's Angerclaws, a
-  // little tougher than the snowfields' bears; the Blightback Swine, as the Plagued Swine, in the boars' sounders.
+  // the Plaguelands come: the Diseased Grizzly, as the Plaguelands' Diseased Grizzlies and Felwood's Angerclaws, a
+  // little tougher than the snowfields' bears; the Plagued Swine, as the Plagued Swine, in the boars' sounders.
 
   plaguebear: { hp: 280, radius: 0.7, speed: 4.2, windup: 0.85, active: 0.08, recover: 0.6, cooldown: 1.3, reach: 1.8, damage: 16, arc: 1.5, poise: false, knockScale: 0.6, spawn: 0.6, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
-  // Panthers (the big-cat body of scripts/blender/bigcat.py, its panther atlas): the jungle's Duskclaw Panther, as
+  // Panthers (the big-cat body of scripts/blender/bigcat.py, its panther atlas): the jungle's Panther, as
   // Stranglethorn's black panthers. Quick prowlers in pairs and threes: a pouncing bite and swipe.
   panther: { hp: 150, radius: 0.55, speed: 5.0, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.6, damage: 10, arc: 1.4, poise: false, knockScale: 1.0, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   // Snapjaws (scripts/blender/turtle.py, a new body and a spiked shell on Quaternius's wolf rig): the pirate cove's
-  // Shoalback Snapjaw, as the snapjaws of Classic's coasts and oases. Slow, very tough, the shell shrugs off knockback;
+  // Snapjaw, as the snapjaws of Classic's coasts and oases. Slow, very tough, the shell shrugs off knockback;
   // a lunging snap of the jaws.
   // Makrura (scripts/blender/makrura.py, a new smooth creature on KayKit's Barbarian rig, both roles in one script): the
   // pirate cove's Reefclaw lobster-men, as the makrura of Classic's Durotar coast, Desolace and Azshara. Squat and
@@ -1202,7 +1202,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // Furbolgs (scripts/blender/furbolg.py, on KayKit's Barbarian, both roles in one script): Moonwood's bear-folk, as the
   // Timbermaw, Foulweald and Thistlefur of Classic Ashenvale. The Ravager clubs from close in, slow and heavy; the
   // Totemcaller keeps back and hurls lightning from a totem staff.
-  // Satyrs (scripts/blender/satyr.py, on KayKit's Barbarian, every role in one script): Moonwood's Shadehorn satyrs,
+  // Satyrs (scripts/blender/satyr.py, on KayKit's Barbarian, every role in one script): Moonwood's Bleakheart satyrs,
   // as the Classic satyrs of Ashenvale and Felwood: goat-legged, horned, clawed. The Ravager rakes with both claws,
   // quick and light; the Hellcaller keeps back and hurls fire; the Nightstalker darts in and stabs with two daggers.
   satyr: { hp: 150, radius: 0.45, speed: 3.8, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 1.4, damage: 12, arc: 1.5, poise: false, knockScale: 1.0, spawn: 0.5, hurt: 0.35, clipAttack: 'Dualwield_Melee_Attack_Slice', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
@@ -1210,16 +1210,16 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // moonkin of Classic Darkshore and the owlbeasts of Winterspring. Big and lumbering, raking with both talons; their
   // oracles keep off and call down moonfire. Hitting them interrupts them.
   moonkin: { hp: 240, radius: 0.6, speed: 3.1, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.45, reach: 1.9, damage: 15, arc: 1.6, poise: false, knockScale: 0.6, spawn: 0.6, hurt: 0.35, clipAttack: 'Dualwield_Melee_Attack_Slice', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
-  // The Highland Owlbeast (2026-12-15): the moonkin's body in the Hinterlands' red and black (Classic's Primitive and
+  // The Primitive Owlbeast (2026-12-15): the moonkin's body in the Hinterlands' red and black (Classic's Primitive and
   // Vicious Owlbeasts), drawn bigger: a heavier, slower rake that a hit doesn't knock about, in the wild plains' highlands.
   owlbeast: { hp: 360, radius: 0.7, speed: 3.0, windup: 1.05, active: 0.08, recover: 0.65, cooldown: 1.6, reach: 2.2, damage: 20, arc: 1.7, poise: false, knockScale: 0.4, spawn: 0.6, hurt: 0.3, clipAttack: 'Dualwield_Melee_Attack_Slice', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
   moonkincaster: { hp: 150, radius: 0.6, speed: 3.0, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 15, arc: 1, poise: false, knockScale: 0.7, spawn: 0.6, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'moonfire', speed: 9, range: 9 } },
   satyrcaster: { hp: 115, radius: 0.45, speed: 3.3, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 14, arc: 1, poise: false, knockScale: 1.0, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 11, range: 9 } },
   // The succubus (scripts/blender/succubus.py, KayKit's Rogue with bat wings, horns, hooves, a tail and a whip): the
-  // Shadowlash Temptress, the Burning Legion's first demon in the game (Felwood's to come; for now by Moonwood's fel
+  // Succubus, the Burning Legion's first demon in the game (Felwood's to come; for now by Moonwood's fel
   // circle, beside the satyrs who serve the Legion). A long lash cracked down across from her shoulder: long reach, narrow.
   // The felguard (scripts/blender/felguard.py, KayKit's Barbarian made a horned blue demon in the Legion's red plate):
-  // the Felsworn Legionnaire, the Burning Legion's foot soldier (Felwood's to come; for now by Moonwood's fel circle).
+  // the Felguard, the Burning Legion's foot soldier (Felwood's to come; for now by Moonwood's fel circle).
   // A great glaive brought down two-handed: slow, heavy, wide, and he shrugs off knockback.
   felguard: { hp: 420, radius: 0.6, speed: 3.0, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.4, damage: 24, arc: 1.9, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   // The dreadlord (scripts/blender/dreadlord.py, KayKit's Barbarian as a tall nathrezim: bat wings on new bones, swept
@@ -1288,14 +1288,14 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   drake: { hp: 400, radius: 1.0, speed: 2.8, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.6, damage: 23, arc: 1.8, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   blackdrake: { hp: 400, radius: 1.0, speed: 2.8, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.6, damage: 23, arc: 1.8, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   golemling: { hp: 190, radius: 0.6, speed: 2.8, windup: 0.9, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.6, damage: 12, arc: 1.4, poise: false, knockScale: 0.7, spawn: 0.5, hurt: 0.35, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.2 },
-  // The cave's Cragfist Elemental (elemental.py earth): floating slabs of sandstone, a little head crowned with a flame,
+  // The cave's Rock Elemental (elemental.py earth): floating slabs of sandstone, a little head crowned with a flame,
   // great stone forearms in bands of glowing runes; in pairs, a slow overhead slam.
   // Tar beasts (scripts/blender/tarbeast.py, a smooth hunched body on KayKit's Barbarian rig): the jungle's Blackpitch
   // Lurker, as Un'Goro's tar beasts of the Lakkari Tar Pits (Classic's bog beast in tar). A normal mob, not an elite (Steve),
   // in ones and twos: slow, a two-armed clawing slam; hitting it interrupts it.
   // The moss flayer (Steve, 2026-12-16: "the Warpwood moss flayers... a large elemental"; Classic's bog beasts, as Dire
   // Maul's Warpwood Moss Flayers): the tar beast's body plated in crimson bark (tarbeast.py, FORM=flayer), drawn bigger;
-  // in Ferallas' treant groves. A slow, heavy two-handed slam, staggers only when it means to.
+  // in Feralas' treant groves. A slow, heavy two-handed slam, staggers only when it means to.
   bogbeast: { hp: 520, radius: 0.65, speed: 2.4, windup: 1.3, active: 0.1, recover: 0.85, cooldown: 1.9, reach: 1.8, damage: 25, arc: 1.7, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   tarbeast: { hp: 260, radius: 0.8, speed: 2.4, windup: 1.1, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.0, damage: 16, arc: 1.6, poise: false, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   fencreeper: { hp: 260, radius: 0.8, speed: 2.4, windup: 1.1, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.0, damage: 16, arc: 1.6, poise: false, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
@@ -1304,14 +1304,14 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // huge overhead two-fisted slam with a long reach; barely moved by knockback. Can't be interrupted.
   giant: { hp: 760, radius: 1.05, speed: 2.1, windup: 1.45, active: 0.12, recover: 0.95, cooldown: 2.1, reach: 2.7, damage: 32, arc: 1.9, poise: true, knockScale: 0.1, spawn: 0.6, hurt: 0.2, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   rockelemental: { hp: 330, radius: 0.75, speed: 2.4, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.1, damage: 20, arc: 1.7, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
-  // The pirate cove's Brinecrest Elemental (elemental.py water): a heavy-shouldered body of sea water on a spout, crests
+  // The pirate cove's Water Elemental (elemental.py water): a heavy-shouldered body of sea water on a spout, crests
   // breaking off its shoulders and head, clawed hands, gold bracers; in the shallows in twos and threes, a hard punch.
   waterelemental: { hp: 240, radius: 0.65, speed: 3.0, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 1.7, damage: 15, arc: 1.5, poise: true, knockScale: 0.5, spawn: 0.5, hurt: 0.3, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.2 },
-  // The desert's Dustwhirl Elemental (elemental.py air): a hooded body of dust-laden wind on a vortex, streaks of wind
+  // The desert's Dust Devil (elemental.py air): a hooded body of dust-laden wind on a vortex, streaks of wind
   // wound round it, clawed fists in iron bracers; quick, in twos and threes, a hard punch.
   airelemental: { hp: 200, radius: 0.6, speed: 3.6, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.7, damage: 13, arc: 1.5, poise: false, knockScale: 0.7, spawn: 0.5, hurt: 0.35, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.2 },
   golem: { hp: 460, radius: 0.85, speed: 2.0, windup: 1.4, active: 0.12, recover: 0.9, cooldown: 2.0, reach: 2.3, damage: 26, arc: 1.8, poise: true, knockScale: 0.2, spawn: 0.6, hurt: 0.2, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
-  // The Shardfall Infernal (scripts/blender/infernal.py: separate boulders on KayKit's Barbarian rig, held together by fel
+  // The Infernal (scripts/blender/infernal.py: separate boulders on KayKit's Barbarian rig, held together by fel
   // fire): Classic's infernal, the demon of stone that falls from the sky, parked by Moonwood's Fel Circle (the satyrs
   // call them down) until Felwood is built. One at a time; a slow two-fisted smash, can't be interrupted.
   infernal: { hp: 420, radius: 1.1, speed: 2.3, windup: 1.3, active: 0.12, recover: 0.85, cooldown: 1.9, reach: 2.9, damage: 24, arc: 1.8, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.2, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
@@ -1323,8 +1323,8 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   plagueboar: { hp: 140, radius: 0.55, speed: 4.2, windup: 0.85, active: 0.08, recover: 0.6, cooldown: 1.3, reach: 1.6, damage: 10, arc: 1.2, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   strider: { hp: 115, radius: 0.55, speed: 3.8, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 1.6, damage: 9, arc: 1.2, poise: false, knockScale: 1.0, spawn: 0.5, hurt: 0.3, clipAttack: 'Peck', clipFrom: 0, clipImpact: 0.58, clipTo: 1.0 }, // (the neck rears back, then the beak stabs down: frame 14 of 24)
   armabee: { hp: 90, radius: 0.45, speed: 4.2, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.3, damage: 7, arc: 1.4, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Headbutt', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  // The trolls (scripts/blender/oldtrolls.py): lanky and hunched, tusked, crested; three tribes (the jungle's Vinefang,
-  // sky-blue; the forest's Mossjaw, green; the desert's Dustmane, sand-pale) and three roles. Headhunters jab with a
+  // The trolls (scripts/blender/oldtrolls.py): lanky and hunched, tusked, crested; three tribes (the jungle's Bloodscalp,
+  // sky-blue; the forest's Vilebranch, green; the desert's Sandfury, sand-pale) and three roles. Headhunters jab with a
   // long spear from further off than most (2.2 m), axe throwers keep about 8 m back and hurl spinning axes, witch
   // doctors keep back and cast bolts of green hex. The tribes are the same troll in other colours, the forest's and the
   // desert's a little tougher (they're met further from the flight point).
@@ -1336,14 +1336,14 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   sandtroll: { hp: 150, radius: 0.48, speed: 3.8, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 2.2, damage: 13, arc: 0.9, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   foresttrollhexer: { hp: 120, radius: 0.48, speed: 3.0, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 15, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'hex', speed: 9, range: 9 } },
   sandtrollhexer: { hp: 120, radius: 0.48, speed: 3.0, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 16, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'hex', speed: 9, range: 9 } },
-  // The Icetusk, Winterspring Vale's ice trolls (Frostmane): headhunters with spears, seers throwing bolts of frost.
+  // The Frostmane, Winterspring's ice trolls (Frostmane): headhunters with spears, seers throwing bolts of frost.
   icetroll: { hp: 150, radius: 0.48, speed: 3.7, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 2.2, damage: 13, arc: 0.9, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   icetrollhexer: { hp: 120, radius: 0.48, speed: 3.0, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 15, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'waterbolt', speed: 9, range: 9 } },
-  // The Crimson Oath, the West Plaguelands' zealot crusaders (the Scarlet Crusade): crusaders with longswords,
+  // The Scarlet Crusade, the Western Plaguelands' zealot crusaders (the Scarlet Crusade): crusaders with longswords,
   // inquisitors throwing holy fire.
   crusader: { hp: 130, radius: 0.42, speed: 3.6, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.1, reach: 1.4, damage: 11, arc: 1.6, poise: false, knockScale: 1.0, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   inquisitor: { hp: 100, radius: 0.42, speed: 3.2, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 14, arc: 1, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 10, range: 9 } },
-  // The Redwake, Azhara's pirates (the Bloodsail Buccaneers): buccaneers with cutlasses, magi throwing
+  // The Bloodsail, Azshara's pirates (the Bloodsail Buccaneers): buccaneers with cutlasses, magi throwing
   // bolts of brine.
   buccaneer: { hp: 110, radius: 0.42, speed: 3.8, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.4, damage: 10, arc: 1.6, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   magus: { hp: 95, radius: 0.42, speed: 3.2, windup: 1.0, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 13, arc: 1, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'waterbolt', speed: 10, range: 9 } },
@@ -1364,11 +1364,11 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   tyrantking: { hp: 1450, radius: 1.6, speed: 3.1, windup: 1.45, active: 0.12, recover: 0.95, cooldown: 1.9, reach: 4.0, damage: 34, arc: 1.6, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.6, clipTo: 1.17 },
   // The Night Warden (Moonwood's boss): the sentinels' captain, a sentinel grown huge with a great crescent glaive;
   // a long, sweeping slash, two sentinels rising with her.
-  // The Hinterlands' boss: the forest trolls' warlord, a Mossjaw headhunter grown huge: a long, heavy spear thrust (3.4 m) that
+  // The Hinterlands' boss: the forest trolls' warlord, a Vilebranch headhunter grown huge: a long, heavy spear thrust (3.4 m) that
   // hits hard but turns slowly (a narrow arc): step aside and it misses.
   warlord: { hp: 1300, radius: 0.85, speed: 3.4, windup: 1.15, active: 0.1, recover: 0.75, cooldown: 1.4, reach: 3.4, damage: 30, arc: 0.7, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: '2H_Melee_Attack_Stab', clipFrom: 0.15, clipImpact: 0.45, clipTo: 0.95 },
   nightwarden: { hp: 1250, radius: 0.85, speed: 3.6, windup: 1.05, active: 0.1, recover: 0.7, cooldown: 1.3, reach: 3.2, damage: 27, arc: 1.8, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: '1H_Melee_Attack_Slice_Diagonal', clipFrom: 0.1, clipImpact: 0.45, clipTo: 1.0 },
-  // Fellwood's boss (2026-12-16): the Jadefire Lord, the satyrs' lord, a Shadehorn Ravager drawn 3.8 m tall:
+  // Felwood's boss (2026-12-16): the Jadefire Lord, the satyrs' lord, a Bleakheart Satyr drawn 3.8 m tall:
   // both claws raked through a wide arc, slow to wind up and hard to stop.
   jadelord: { hp: 1300, radius: 0.85, speed: 3.7, windup: 1.0, active: 0.1, recover: 0.65, cooldown: 1.25, reach: 3.0, damage: 28, arc: 2.0, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Dualwield_Melee_Attack_Slice', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
   hag: { hp: 1050, radius: 0.8, speed: 2.4, windup: 0.9, active: 0.05, recover: 0.5, cooldown: 1.2, reach: 1.6, damage: 20, arc: 1, poise: true, knockScale: 0.1, spawn: 1.6, hurt: 0.2, clipAttack: 'Shoot_OneHanded', clipFrom: 0, clipImpact: 0.3, clipTo: 0.54, ranged: { shot: 'fireball', speed: 10, range: 8 } },
@@ -1597,49 +1597,49 @@ export const ENEMY_NAMES: Record<EnemyType, string> = {
   ...Object.fromEntries(RIVAL_TYPES.map(t => [t, `Rival ${RIVALS[t].label}`])) as Record<RivalType, string>, // (each has a name of his own: Enemy.rival)
   ...Object.fromEntries(GARRISON_TYPES.map(t => [t, GARRISON[t].name])) as Record<GarrisonType, string>, // (called after the place they hold: `guardName`, garrison.ts)
   ...Object.fromEntries(GUARDIAN_IDS.map(g => [g, GUARDIANS[g].name])) as Record<GuardianId, string>,
-  sailback: 'Ridgesail Basker',
-  deadfurbolg: 'Rotpelt Furbolg',
-  frostsaber: 'Icepelt Sabercat',
-  blackflamecaller: 'Blackscale Flamecaller',
-  dragonspawn: 'Wyrmblood Warrior', wyrmkin: 'Wyrmblood Oracle', scalebane: 'Wyrmblood Scalebane',
-  blackdrakonid: 'Blackscale Broodguard',
-  blackdrake: 'Blackscale Drake',
-  blackwhelp: 'Blackscale Whelp',
-  shadowmage: 'Blackveil Mystic',
-  footpad: 'Blackveil Footpad',
-  jadeooze: 'Emerald Ooze',
-  fencreeper: 'Sludgeroot Creeper',
-  plaguehound: 'Runescar Plaguehound',
-  trogg: 'Gravelback Skullbasher', troggcaster: 'Gravelback Geomancer',
-  grub: 'Charnel Grub', grubdevourer: 'Charnel Devourer', abomination: 'Gutstitch Butcher', abomspewer: 'Gutstitch Spewer', mossflayer: 'Mossrot Shambler', mosscannibal: 'Mossrot Cannibal',
-  imp: 'Cackling Imp', treant: 'Oldbough Stomper', treantcaster: 'Oldbough Tangler', shredder: 'Timbergrinder Shredder', faerie: 'Glimmerwing Darter', pterrordax: 'Amberwing Pterrordax', gravewarden: 'Deathless Warden', plaguebrewer: 'Deathless Plaguebrewer', necromancer: 'Blightsworn Necromancer', deathstalker: 'Deathless Nightblade', rat: 'Rat', spider: 'Shadeweb Widow', spiderlurker: 'Thornleg Lurker', tarantula: 'Shagmane Tarantula', wasp: 'Marsh Wasp', snake: 'Bogscale Adder', serpent: 'Bogscale Serpent', frog: 'Bog Frog', zombie: 'Mouldering Dead', bandit: 'Dune Bandit', woodbandit: 'Redmask Cutthroat', banditmage: 'Redmask Firebrand', ogre: 'Ogre Bruiser', ogremage: 'Ogre Twinmage', bat: 'Gloomfang Bat', nightwing: 'Pallid Nightwing', prickling: 'Prickling', thornhulk: 'Thornhulk', vulture: 'Sandscour Vulture', owl: 'Gloamfeather Owl', chimaera: 'Cliffwing Chimaera', windserpent: 'Windfang Serpent', skycoil: 'Elder Skycoil', roc: 'Sunscorch Roc', goblin: 'Goblin Prospector', minion: 'Skeleton Rattler', brute: 'Skeleton Warrior', chieftain: 'Chieftain', guard: 'Chieftain\'s Guard', wolf: 'Timber Wolf', hobgoblin: 'Goblin Bruiser', goblincaster: 'Goblin Fireslinger', archer: 'Skeleton Archer', skelmage: 'Skeleton Mage',
-  snowling: 'Snowling', canyonwolf: 'Canyon Wolf', silvermane: 'Silvermane Wolf', boar: 'Ridgeback Boar', raider: 'Frost Raider', yeti: 'Rimehorn Yeti', sporeking: 'The Hollow King', lich: 'The Lich', bogtyrant: 'The Bog Tyrant', sandreaver: 'The Sand Reaver', rimefiend: 'The Rime Fiend',
-  orc: 'Orc Grunt', stag: 'Duskhorn Stag', zhevra: 'Sunstripe Zhevra', borer: 'Stonemaw Borer', lasher: 'Thornpetal Lasher', wargolem: 'Deepforge Golem', gnometank: 'Gearspur Crawler', gnomestrider: 'Cogwing Sentry', gnomebot: 'Nullbolt Enforcer', giraffe: 'Longshade Giraffe', firehound: 'Cindermane Hound', arcaneelemental: 'Leyglow Remnant', lostone: 'Mirebound Outcast', earthen: 'Vaultborn Mason', seagiant: 'Tidewrack Giant', scarab: 'Tombshell Scarab', threshadon: 'Stillwater Thresher', wyvern: 'Ragwing Wyvern', duskzealot: 'Duskhammer Zealot', duskdoomsayer: 'Duskhammer Doomsayer', fox: 'Fox', raptor: 'Dune Raptor', ooze: 'Bog Ooze', spikeooze: 'Spiked Ooze', tarooze: 'Tar Ooze', mushnub: 'Mushnub', mushbrute: 'Grown Mushnub', mirefin: 'Mirefin', ghost: 'Ghost', wraith: 'Wraith',
-  vrykul: 'Winterskald Warrior', vrykulmaiden: 'Winterskald Shield-Maiden', vrykulseer: 'Winterskald Rune-Seer', vargul: 'Vargal Slayer', kvaldir: 'Kvaldur Raider', mammoth: 'Woolly Mammoth', rhino: 'Woolly Rhino', shoveltusk: 'Shoveltusk Stag', irondwarf: 'Ironrune Guard', ironrunner: 'Ironrune Stormcaller', drakkari: 'Drakkar Warrior', drakkarioracle: 'Drakkar Oracle', jormungar: 'Snowdrift Jormungr', sapphirewasp: 'Sapphire Hive Wasp', frostgiant: 'Frostborn Giant', iceelemental: 'Icebound Elemental',
-  magnataur: 'Magnatur Alpha', nerubian: 'Anub\'arr Warrior', geist: 'Vicious Gheist', valkyr: 'Valkyr Battle-Maiden', wolvar: 'Snowfell Wolvar', gorloc: 'Gorlok Oracle', protodrake: 'Stormpeak Protodrake',
-  felorc: 'Bonechewer Bonebreaker', felorccaster: 'Bonechewer Fireweaver', bloodelf: 'Sunfury Defender', bloodelfcaster: 'Sunfury Magus', demonhunter: 'Illidarri Demon Hunter', arakkoa: 'Arrakoa Talonguard', arakkoamage: 'Arrakoa Windwalker', ethereal: 'Etherial Plunderer', etherealcaster: 'Etherial Nethermancer', broken: 'Mirkblood Raider', brokenseer: 'Mirkblood Oracle', ganarg: 'Gan\'argh Tinker', moarg: 'Mo\'argh Overseer', terrorfiend: 'Terror Fiend', voidwraith: 'Void Wraith', rockflayer: 'Crystal Rockflayer', fungalgiant: 'Fungus Giant', colossus: 'Crystal Collosus', ravager: 'Quilfang Ravager', helboar: 'Hulking Hellboar', clefthoof: 'Cleft-Hoof Bull', talbuk: 'Talbuck Sire', elekk: 'Wild Elek', windroc: 'Windroc Hunter', warpstalker: 'Warpstalker', netherray: 'Netherskate Ray', netherdrake: 'Nether-Wing Drake', sporebat: 'Spore Bat', marshstrider: 'Marshwalker', moth: 'Royal Teramoth', hydra: 'Mirewater Hydra',
-  corehound: 'Cinderborn Core Hound', silithidcolossus: 'Hivesand Colossus', manawyrm: 'Leyline Mana Wyrm', warboar: 'Agam\'arr War Boar', anubisath: 'Obsidian Anubisath', eredar: 'Felbound Eredar',
-  dragonhawk: 'Sunblade Dragon-Hawk',
-  frostwyrm: 'Frostbrood Wyrm', stormrevenant: 'Tempest Revenant', stonerevenant: 'Brittle Revenant', flamerevenant: 'Seething Revenant', waterrevenant: 'Drowned Revenant', deathknight: 'Acheris Death Knight', ram: 'Frosthorn Ram', eagle: 'Highcrag Eagle',
-  auchenai: 'Auchenay Vindicator', auchenaipriest: 'Auchenay Soulpriest', wretched: 'Wretched Prowler', durnholde: 'Durnhold Sentry', shivarra: 'Sixblade Shivarra', doomguard: 'Unchained Devastator', tempestgolem: 'Tempestforge Peacekeeper', bogstrok: 'Coilfang Bogstrock', boglurker: 'Underbogs Lurker', fenray: 'Murkfen Ray', underbat: 'Blindhood Underbat', frayer: 'Tempest Frayer', proteanhorror: 'Proteous Horror', deathwatcher: 'Deathwatch Gazer', warhound: 'Shatterhand Warhound', infinite: 'Infinity Saboteur', infinitecaster: 'Infinity Chronomancer',
-  ymirjar: 'Ymirhar Warrior', ymirjarseer: 'Ymirhar Necromancer', ironvrykul: 'Titanium Siegebreaker', runeconstruct: 'Unrelenting Runeconstruct', irongiant: 'Darkrune Giant', crusher: 'Anub\'an Crusher', faceless: 'Faceless Watcher', diretroll: 'Drakkar Earthbreaker', fleshgiant: 'Plaguewalker', argent: 'Argent Lightweilder', argentpriest: 'Argent Priestess', soulreaper: 'Soulguard Reaver', centrifuge: 'Centrifuge Construct',
-  ruinsdweller: 'Ruin Dweller',
-  spectralfootman: 'Spectral Footman', phantommage: 'Phantom Magus', ghostlypriest: 'Ghostly Confessor',
-  shardling: 'Crystal Shardling',
-  flamewaker: 'Flamewalker Protector', flamepriest: 'Flamewalker Priest', moltengiant: 'Moulten Giant', slaglord: 'Magma Annihilator', talonguard: 'Deathtalon Wyrmguard', talonwing: 'Deathtalon Captain',
-  witheredmistress: 'Withering Mistress', gurubashi: 'Gurubash Blood Drinker', gurubashaxe: 'Gurubash Axe Thrower', hakkaripriest: 'Hakkarr Priest', gurubashberserker: 'Gurubash Berserker', sonofhakkar: 'Son of Hakkarr', qirajiwarrior: 'Qirajji Warrior', swarmguard: 'Qirajji Swarmguard', mindslayer: 'Qirajji Mindslayer', obsidian: 'Obsidian Destroyer', eyetentacle: 'Eye Tentacle', clawtentacle: 'Claw Tentacle',
-  naxcult: 'Naxxramus Cultist', patchgolem: 'Patchwork Golem', livingmonstrosity: 'Living Monstrosity', necroknight: 'Necro Knight', naxxcaptain: 'Death Knight Captain', naxxknight: 'Dark Touched Warrior', bonyconstruct: 'Bony Construct', unholyaxe: 'Unholy Axe', cavalier: 'Death Knight Cavalier',
+  sailback: 'Elder Diemetradon',
+  deadfurbolg: 'Deadwood Warrior',
+  frostsaber: 'Frostsaber',
+  blackflamecaller: 'Rage Talon Fire Tongue',
+  dragonspawn: 'Black Dragonspawn', wyrmkin: 'Black Wyrmkin', scalebane: 'Green Scalebane',
+  blackdrakonid: 'Rage Talon Dragonspawn',
+  blackdrake: 'Black Drake',
+  blackwhelp: 'Black Broodling',
+  shadowmage: 'Mage Hunter Initiate',
+  footpad: 'Syndicate Footpad',
+  jadeooze: 'Jade Ooze',
+  fencreeper: 'Fen Creeper',
+  plaguehound: 'Plaguehound',
+  trogg: 'Stonesplinter Skullthumper', troggcaster: 'Stonesplinter Geomancer',
+  grub: 'Carrion Grub', grubdevourer: 'Carrion Devourer', abomination: 'Stitched Horror', abomspewer: 'Bile Spewer', mossflayer: 'Unliving Mossflayer', mosscannibal: 'Mossflayer Cannibal',
+  imp: 'Imp', treant: 'Irontree Stomper', treantcaster: 'Warpwood Tangler', shredder: 'Venture Co. Shredder', faerie: 'Sprite Darter', pterrordax: 'Pterrordax', gravewarden: 'Deathguard Elite', plaguebrewer: 'Naxxramas Acolyte', necromancer: 'Scholomance Necromancer', deathstalker: 'Deathstalker', rat: 'Rat', spider: 'Green Recluse', spiderlurker: 'Wildthorn Lurker', tarantula: 'Tarantula', wasp: 'Marshlight Bleeder', snake: 'Deviate Adder', serpent: 'Emperor Cobra', frog: 'Toad', zombie: 'Rotting Dead', bandit: 'Wastewander Bandit', woodbandit: 'Defias Cutpurse', banditmage: 'Defias Rogue Wizard', ogre: 'Boulderfist Brute', ogremage: 'Boulderfist Magus', bat: 'Duskbat', nightwing: 'Vampiric Duskbat', prickling: 'Prickling', thornhulk: 'Thornhulk', vulture: 'Buzzard', owl: 'Strigid Owl', chimaera: 'Chillwind Chimaera', windserpent: 'Cloud Serpent', skycoil: 'Elder Cloud Serpent', roc: 'Roc', goblin: 'Venture Co. Laborer', minion: 'Skeletal Warrior', brute: 'Skeletal Guardian', chieftain: 'Chieftain', guard: 'Chieftain\'s Guard', wolf: 'Timber Wolf', hobgoblin: 'Venture Co. Enforcer', goblincaster: 'Blackwing Technician', archer: 'Skeletal Archer', skelmage: 'Skeletal Mage',
+  snowling: 'Snowling', canyonwolf: 'Coyote', silvermane: 'Silvermane Wolf', boar: 'Mountain Boar', raider: 'Frost Raider', yeti: 'Mountain Yeti', sporeking: 'The Hollow King', lich: 'The Lich', bogtyrant: 'The Bog Tyrant', sandreaver: 'The Sand Reaver', rimefiend: 'The Rime Fiend',
+  orc: 'Blackrock Grunt', stag: 'Wild Buck', zhevra: 'Zhevra Runner', borer: 'Rock Borer', lasher: 'Bloodpetal Lasher', wargolem: 'War Golem', gnometank: 'Mechano-Tank', gnomestrider: 'Mechanized Sentry', gnomebot: 'Arcane Nullifier X-21', giraffe: 'Barrens Giraffe', firehound: 'Bloodhound', arcaneelemental: 'Arcane Aberration', lostone: 'Lost One Muckdweller', earthen: 'Earthen Stonebreaker', seagiant: 'Shore Strider', scarab: 'Scarab', threshadon: 'Young Threshadon', wyvern: 'Highperch Wyvern', duskzealot: 'Twilight Avenger', duskdoomsayer: 'Twilight Geomancer', fox: 'Fox', raptor: 'Mottled Raptor', ooze: 'Tainted Ooze', spikeooze: 'Corrosive Swamp Ooze', tarooze: 'Black Ooze', mushnub: 'Mushnub', mushbrute: 'Grown Mushnub', mirefin: 'Mirefin', ghost: 'Ghost', wraith: 'Wraith',
+  vrykul: 'Winterskorn Warrior', vrykulmaiden: 'Winterskorn Shield-Maiden', vrykulseer: 'Winterskorn Rune-Seer', vargul: 'Vargul Slayer', kvaldir: 'Kvaldir Raider', mammoth: 'Wooly Mammoth', rhino: 'Wooly Rhino Bull', shoveltusk: 'Shoveltusk Stag', irondwarf: 'Iron Rune Steelguard', ironrunner: 'Iron Rune Stonecaller', drakkari: 'Drakkari Warrior', drakkarioracle: 'Drakkari Oracle', jormungar: 'Snowdrift Jormungar', sapphirewasp: 'Sapphire Hive Wasp', frostgiant: 'Niffelem Frost Giant', iceelemental: 'Ice Elemental',
+  magnataur: 'Magnataur Alpha', nerubian: 'Anub\'ar Warrior', geist: 'Vicious Geist', valkyr: 'Val\'kyr Battle-maiden', wolvar: 'Snowfall Glade Wolvar', gorloc: 'Mistwhisper Oracle', protodrake: 'Proto-Drake',
+  felorc: 'Bonechewer Backbreaker', felorccaster: 'Bonechewer Evoker', bloodelf: 'Sunfury Guardsman', bloodelfcaster: 'Sunfury Magister', demonhunter: 'Illidari Shadowstalker', arakkoa: 'Sethekk Guard', arakkoamage: 'Skettis Windwalker', ethereal: 'Ethereal Plunderer', etherealcaster: 'Ethereum Nullifier', broken: 'Murkblood Raider', brokenseer: 'Murkblood Oracle', ganarg: 'Gan\'arg Tinkerer', moarg: 'Mo\'arg Doomsmith', terrorfiend: 'Fear Fiend', voidwraith: 'Unstable Voidwraith', rockflayer: 'Crystal Flayer', fungalgiant: 'Fungal Giant', colossus: 'Raging Colossus', ravager: 'Quillfang Ravager', helboar: 'Hulking Helboar', clefthoof: 'Clefthoof Bull', talbuk: 'Talbuk Stag', elekk: 'Wild Elekk', windroc: 'Windroc Hunter', warpstalker: 'Warp Stalker', netherray: 'Nether Ray', netherdrake: 'Netherwing Drake', sporebat: 'Sporebat', marshstrider: 'Marsh Walker', moth: 'Royal Teromoth', hydra: 'Mire Hydra',
+  corehound: 'Core Hound', silithidcolossus: 'Colossus of Zora', manawyrm: 'Mana Wyrm', warboar: 'Agam\'ar', anubisath: 'Anubisath Guardian', eredar: 'Eredar Deathbringer',
+  dragonhawk: 'Sunblade Dragonhawk',
+  frostwyrm: 'Frostbrood Destroyer', stormrevenant: 'Tempest Revenant', stonerevenant: 'Brittle Revenant', flamerevenant: 'Seething Revenant', waterrevenant: 'Water Revenant', deathknight: 'Death Knight Initiate', ram: 'Frosthorn Ram', eagle: 'Imperial Eagle',
+  auchenai: 'Auchenai Vindicator', auchenaipriest: 'Auchenai Soulpriest', wretched: 'Wretched Bruiser', durnholde: 'Durnholde Sentry', shivarra: 'Spiteful Temptress', doomguard: 'Unbound Devastator', tempestgolem: 'Tempest-Forge Peacekeeper', bogstrok: 'Greater Bogstrok', boglurker: 'Underbog Lurker', fenray: 'Fen Ray', underbat: 'Underbat', frayer: 'Tempest-Forge Patroller', proteanhorror: 'Protean Horror', deathwatcher: 'Death Watcher', warhound: 'Shattered Hand Warhound', infinite: 'Infinite Saboteur', infinitecaster: 'Infinite Chronomancer',
+  ymirjar: 'Ymirjar Warrior', ymirjarseer: 'Ymirjar Necromancer', ironvrykul: 'Titanium Siegebreaker', runeconstruct: 'Unrelenting Construct', irongiant: 'Dark Rune Giant', crusher: 'Anub\'ar Crusher', faceless: 'Forgotten One', diretroll: 'Drakkari Earthshaker', fleshgiant: 'Plague Walker', argent: 'Argent Lightwielder', argentpriest: 'Argent Priestess', soulreaper: 'Soulguard Reaper', centrifuge: 'Centrifuge Construct',
+  ruinsdweller: 'Ruins Dweller',
+  spectralfootman: 'Spectral Footman', phantommage: 'Phantom Mage', ghostlypriest: 'Ghostly Priest',
+  shardling: 'Crystalline Shardling',
+  flamewaker: 'Flamewaker Protector', flamepriest: 'Flamewaker Priest', moltengiant: 'Molten Giant', slaglord: 'Lava Annihilator', talonguard: 'Death Talon Wyrmguard', talonwing: 'Death Talon Captain',
+  witheredmistress: 'Withered Mistress', gurubashi: 'Gurubashi Blood Drinker', gurubashaxe: 'Gurubashi Axe Thrower', hakkaripriest: 'Hakkari Priest', gurubashberserker: 'Gurubashi Berserker', sonofhakkar: 'Son of Hakkar', qirajiwarrior: 'Qiraji Warrior', swarmguard: 'Qiraji Swarmguard', mindslayer: 'Qiraji Mindslayer', obsidian: 'Obsidian Destroyer', eyetentacle: 'Eye Tentacle', clawtentacle: 'Claw Tentacle',
+  naxcult: 'Naxxramas Cultist', patchgolem: 'Patchwork Golem', livingmonstrosity: 'Living Monstrosity', necroknight: 'Necro Knight', naxxcaptain: 'Death Knight Captain', naxxknight: 'Dark Touched Warrior', bonyconstruct: 'Bony Construct', unholyaxe: 'Unholy Axe', cavalier: 'Death Knight Cavalier',
   dragonturtle: 'Dragon Turtle',
-  lynx: 'Amani Lynx', warbear: 'Amani War Bear', doomfire: 'Doomfire Destroyer', reaverguard: 'Shadowsword Guardian',
-  nexuslord: 'Nexxus Lord', eternityscion: 'Scion of Eternety', powerspark: 'Powerspark', frostwarder: 'Frost Wardener',
-  titankeeper: 'Storm-Tempered Keeper', compactbot: 'XD-175 Compacterbot', mechagnome: 'Clockwork Fuse-Sapper', arachnobot: 'Arachnapod Destroyer', bomberbot: 'Boomer XP-550', crushtentacle: 'Crushing Tentacle', constellation: 'Lively Constellation', leafent: 'Mangrove Entling',
-  snobold: 'Snobold Vassall', champwarrior: 'Bullwark Champion', champwarlock: 'Felbinder Champion', champpaladin: 'Dawnblade Champion', champrogue: 'Shadowstrike Champion', champpriest: 'Gravemender Champion',
-  thedamned: 'Damned Soldier', throneservant: 'Servant of the Throne-Hall', cultzealot: 'Deathspeaker Zealott', cultadherent: 'Cult Adherant', plaguegnome: 'Plagueworks Scientist', pusthorror: 'Pustulent Horror', bloodknight: 'Darkfallen Bloodknight', darkmage: 'Darkfallen Archmagus', tactician: 'Darkfallen Tactitian', bonewhelp: 'Frostwyng Whelp',
-  phantomguest: 'Phantom Guest', spectralpatron: 'Spectral Patron', operaplayer: 'Opera Player', spectralcharger: 'Spectral Charger', phasehound: 'Phase Hound', arcaneguard: 'Arcane Protector', homunculus: 'Homunculous', fleshbeast: 'Fleshbeast', lairbrute: 'Lair Brute', hellwarder: 'Hellfire Warden', hellchanneler: 'Hellfire Channeller',
-  gronnpriest: 'Gronn Priest',
-  whelp: 'Dragon Whelp', drake: 'Drake', golemling: 'Ember Elemental', golem: 'Magma Behemoth', infernal: 'Shardfall Infernal', rockelemental: 'Cragfist Elemental', giant: 'Rimrock Giant', tarbeast: 'Blackpitch Lurker', bogbeast: 'Rotroot Flayer', waterelemental: 'Brinecrest Elemental', airelemental: 'Dustwhirl Elemental', witch: 'Hedge Witch', bull: 'Wild Bull', strider: 'Tallgrass Strider', armabee: 'Armabee', tribal: 'Jungle Tribesman', troll: 'Vinefang Headhunter', trollaxe: 'Vinefang Axe Thrower', trollhexer: 'Vinefang Witch Doctor', foresttroll: 'Mossjaw Headhunter', foresttrollaxe: 'Mossjaw Axe Thrower', sandtroll: 'Dustmane Headhunter', sandtrollhexer: 'Dustmane Hexer', icetroll: 'Icetusk Headhunter', icetrollhexer: 'Icetusk Seer', crusader: 'Crimson Oath Crusader', inquisitor: 'Crimson Oath Inquisitor', buccaneer: 'Redwake Buccaneer', magus: 'Redwake Magus', monkroose: 'Monkroose', birb: 'Shrikebill',
-  dreadlord: 'Duskmantle Dreadlord', gargoyle: 'Blightwing Gargoyle', cryptfiend: 'Gravespinner Fiend', wyrm: 'The Ember Wyrm', tyrantking: 'The Tyrant King', foresttrollhexer: 'Mossjaw Witch Doctor', warlord: 'The Mossjaw Warlord', hag: 'The Hollow Hag', thunderhoof: 'Old Thunderhoof', witchdoctor: 'The Witch Doctor', nightelf: 'Nightwood Sentinel', voidwalker: 'Bound Voidwalker', nightwarden: 'The Night Warden', jadelord: 'The Jadefire Lord', nightelfdruid: 'Nightwood Druid', bear: 'Highland Grizzly', plaguebear: 'Blightfur Grizzly', plagueboar: 'Blightback Swine', kodo: 'Ashback Kodo', thunderlizard: 'Stormback Thunder Lizard', lion: 'Sunhide Lion', lioness: 'Sunhide Huntress', hyena: 'Sniggerjaw Hyena', panther: 'Duskclaw Panther', gorilla: 'Mosscrest Gorilla', silverback: 'Mosscrest Silverback', gryphon: 'Wildcrest Gryphon', tiger: 'Thornstripe Tiger', harvestgolem: 'Haybound Thresher', harvestwatcher: 'Haybound Scarewatch', hippogryph: 'Duskplume Hippogryph', worg: 'Shadowmaw Worg', felhound: 'Spellmaw Felhound', worgen: 'Grimhowl Ripper', worgencaster: 'Grimhowl Nightcaller', banshee: 'Mournveil Banshee', apparition: 'Starfallen Apparition', scorpid: 'Sandsting Scorpid', silithid: 'Sandhive Burrower', silithidreaver: 'Sandhive Ambusher', silithidwasp: 'Sandhive Stinger', crab: 'Saltshell Crawler', turtle: 'Shoalback Snapjaw', makrura: 'Reefclaw Pincher', makrurabrute: 'Reefclaw Shellback', crocolisk: 'Mirejaw Crocolisk', basilisk: 'Crystalback Basilisk', furbolg: 'Furbolg Ravager', furbolgshaman: 'Furbolg Totemcaller', satyr: 'Shadehorn Ravager', satyrcaster: 'Shadehorn Hellcaller', satyrrogue: 'Shadehorn Nightstalker', pactwarlock: 'Ebonpact Warlock', pactenforcer: 'Ebonpact Enforcer', succubus: 'Shadowlash Temptress', felguard: 'Felsworn Legionnaire', dryad: 'Grovewild Spearmaiden', dryadthorn: 'Grovewild Thornguard', moonkin: 'Moonkin Thrasher', moonkincaster: 'Moonkin Starcaller', owlbeast: 'Highland Owlbeast', harpy: 'Harpy Raider', naga: 'Naga Tidewarden', nagacaster: 'Naga Tidecaller', kobold: 'Kobold Digger', murloc: 'Murloc Shorerunner', tideseer: 'Murloc Tideseer', rockcaller: 'Kobold Rockcaller', quilboar: 'Quillback Tusker', earthcaller: 'Quillback Earthcaller', harpycaster: 'Harpy Stormcaller', drakonid: 'Drakonid Broodguard', drakonidcaster: 'Drakonid Flamecaller', ironguard: 'Embervein Ironguard', firebinder: 'Embervein Firebinder', centaur: 'Centaur Warhoof', centaurcaster: 'Centaur Windseer', centaurbrute: 'Centaur Ironhoof', orccaster: 'Orc Doomcaller', gnoll: 'Gnoll Scavenger', gnome: 'Leper Gnome Scrapper', sparkwright: 'Leper Gnome Sparkwright', radguard: 'Leper Gnome Radguard', gnollmystic: 'Gnoll Spirithowler', gnollbrute: 'Gnoll Mauler', ghoul: 'Gravegnaw Ghoul', matriarch: 'The Storm Matriarch', tauren: 'Blackmane Hornbreaker', taurencaster: 'Blackmane Spiritcaller',
-  velociraptor: 'Velociraptor', trex: 'Tyrant Devilsaur', triceratops: 'Triceratops', stegosaurus: 'Stegosaurus', parasaurolophus: 'Parasaurolophus', apatosaurus: 'Apatosaurus',
+  lynx: 'Amani Lynx', warbear: 'Amani Bear', doomfire: 'Doomfire Destroyer', reaverguard: 'Shadowsword Guardian',
+  nexuslord: 'Nexus Lord', eternityscion: 'Scion of Eternity', powerspark: 'Power Spark', frostwarder: 'Frost Warder',
+  titankeeper: 'Storm Tempered Keeper', compactbot: 'XD-175 Compactobot', mechagnome: 'Clockwork Mechanic', arachnobot: 'Arachnopod Destroyer', bomberbot: 'Boomer XP-500', crushtentacle: 'Crusher Tentacle', constellation: 'Living Constellation', leafent: 'Mangrove Ent',
+  snobold: 'Snobold Vassal', champwarrior: 'Stormwind Champion', champwarlock: 'Undercity Champion', champpaladin: 'Silvermoon Champion', champrogue: 'Darnassus Champion', champpriest: 'Exodar Champion',
+  thedamned: 'The Damned', throneservant: 'Servant of the Throne', cultzealot: 'Deathspeaker Zealot', cultadherent: 'Cult Adherent', plaguegnome: 'Plague Scientist', pusthorror: 'Pustulating Horror', bloodknight: 'Darkfallen Blood Knight', darkmage: 'Darkfallen Archmage', tactician: 'Darkfallen Tactician', bonewhelp: 'Frostwing Whelp',
+  phantomguest: 'Phantom Guest', spectralpatron: 'Spectral Patron', operaplayer: 'Spectral Performer', spectralcharger: 'Spectral Charger', phasehound: 'Phase Hound', arcaneguard: 'Arcane Protector', homunculus: 'Homunculus', fleshbeast: 'Fleshbeast', lairbrute: 'Lair Brute', hellwarder: 'Hellfire Warder', hellchanneler: 'Hellfire Channeler',
+  gronnpriest: 'Gronn-Priest',
+  whelp: 'Crimson Whelp', drake: 'Azure Drake', golemling: 'Burning Exile', golem: 'Molten War Golem', infernal: 'Infernal', rockelemental: 'Rock Elemental', giant: 'Cliff Giant', tarbeast: 'Tar Lurker', bogbeast: 'Warpwood Moss Flayer', waterelemental: 'Water Elemental', airelemental: 'Dust Devil', witch: 'Hedge Witch', bull: 'Wild Bull', strider: 'Plainstrider', armabee: 'Armabee', tribal: 'Jungle Tribesman', troll: 'Bloodscalp Headhunter', trollaxe: 'Bloodscalp Axe Thrower', trollhexer: 'Bloodscalp Witch Doctor', foresttroll: 'Witherbark Headhunter', foresttrollaxe: 'Witherbark Axe Thrower', sandtroll: 'Sandfury Shadowhunter', sandtrollhexer: 'Sandfury Witch Doctor', icetroll: 'Frostmane Headhunter', icetrollhexer: 'Frostmane Seer', crusader: 'Scarlet Crusader', inquisitor: 'Scarlet Chaplain', buccaneer: 'Bloodsail Swashbuckler', magus: 'Bloodsail Mage', monkroose: 'Monkroose', birb: 'Shrikebill',
+  dreadlord: 'Dreadlord', gargoyle: 'Stoneskin Gargoyle', cryptfiend: 'Crypt Fiend', wyrm: 'The Ember Wyrm', tyrantking: 'The Tyrant King', foresttrollhexer: 'Witherbark Witch Doctor', warlord: 'The Vilebranch Warlord', hag: 'The Hollow Hag', thunderhoof: 'Old Thunderhoof', witchdoctor: 'The Witch Doctor', nightelf: 'Eldreth Seether', voidwalker: 'Rogue Voidwalker', nightwarden: 'The Night Warden', jadelord: 'The Jadefire Lord', nightelfdruid: 'Druid of the Fang', bear: 'Gray Bear', plaguebear: 'Diseased Grizzly', plagueboar: 'Plagued Swine', kodo: 'Barrens Kodo', thunderlizard: 'Thunder Lizard', lion: 'Savannah Patriarch', lioness: 'Savannah Huntress', hyena: 'Snickerfang Hyena', panther: 'Panther', gorilla: 'Mistvale Gorilla', silverback: 'Elder Mistvale Gorilla', gryphon: 'Razorbeak Gryphon', tiger: 'Stranglethorn Tiger', harvestgolem: 'Harvest Golem', harvestwatcher: 'Harvest Watcher', hippogryph: 'Frayfeather Hippogryph', worg: 'Worg', felhound: 'Felhound', worgen: 'Nightbane Worgen', worgencaster: 'Nightbane Shadow Weaver', banshee: 'Wailing Death', apparition: 'Highborne Apparition', scorpid: 'Scorpid Hunter', silithid: 'Silithid Swarmer', silithidreaver: 'Silithid Ravager', silithidwasp: 'Hazzali Stinger', crab: 'Shore Crawler', turtle: 'Snapjaw', makrura: 'Makrura Clacker', makrurabrute: 'Makrura Shellhide', crocolisk: 'River Crocolisk', basilisk: 'Saltstone Basilisk', furbolg: 'Thistlefur Avenger', furbolgshaman: 'Thistlefur Totemic', satyr: 'Bleakheart Satyr', satyrcaster: 'Bleakheart Hellcaller', satyrrogue: 'Bleakheart Shadowstalker', pactwarlock: 'Shadow Council Warlock', pactenforcer: 'Shadowsworn Enforcer', succubus: 'Succubus', felguard: 'Felguard', dryad: 'Dryad', dryadthorn: 'Keeper of the Grove', moonkin: 'Moonkin', moonkincaster: 'Moonkin Oracle', owlbeast: 'Primitive Owlbeast', harpy: 'Bloodfeather Harpy', naga: 'Daggerspine Shorehunter', nagacaster: 'Daggerspine Siren', kobold: 'Kobold Miner', murloc: 'Murloc Coastrunner', tideseer: 'Murloc Oracle', rockcaller: 'Kobold Geomancer', quilboar: 'Razormane Quilboar', earthcaller: 'Razormane Geomancer', harpycaster: 'Bloodfeather Sorceress', drakonid: 'Chromatic Drakonid', drakonidcaster: 'Rage Talon Flamescale', ironguard: 'Dark Iron Dwarf', firebinder: 'Dark Iron Geologist', centaur: 'Kolkar Marauder', centaurcaster: 'Kolkar Windchaser', centaurbrute: 'Kolkar Mauler', orccaster: 'Blackrock Warlock', gnoll: 'Riverpaw Gnoll', gnome: 'Leper Gnome', sparkwright: 'Leprous Technician', radguard: 'Leprous Defender', gnollmystic: 'Riverpaw Mystic', gnollbrute: 'Riverpaw Brute', ghoul: 'Rotting Ghoul', matriarch: 'The Storm Matriarch', tauren: 'Grimtotem Brute', taurencaster: 'Grimtotem Geomancer',
+  velociraptor: 'Ravasaur', trex: 'Tyrant Devilsaur', triceratops: 'Triceratops', stegosaurus: 'Stegosaurus', parasaurolophus: 'Parasaurolophus', apatosaurus: 'Apatosaurus',
   corsair: 'Corsair', finback: 'Finback', jawbrute: 'Reef Brute', drowned: 'Drowned Sailor', gunner: 'Headless Gunner', tentacle: 'Sea Tentacle', redgale: 'Captain Redbrine' };
 
 /** Where you stand when a boss quest's last kill falls decides who rises: each kind of ground has its own boss, and two
@@ -1710,15 +1710,15 @@ export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; f
   spider: { name: 'Spider', model: 'spider', from: ['spider', 'spiderlurker', 'tarantula'], height: 0.8, radius: 0.5, hp: 0.95, damage: 1, speed: 1, taken: 1, trait: 'Venomous: its bites slow' },
   crab: { name: 'Crab', model: 'crab', from: ['crab'], height: 0.7, radius: 0.5, hp: 1.1, damage: 0.9, speed: 0.9, taken: 0.7, trait: 'Armoured: takes less from every blow' },
   bat: { name: 'Bat', model: 'bat', from: ['bat', 'nightwing'], height: 1.2, radius: 0.45, hp: 0.85, damage: 1, speed: 1.2, taken: 1, trait: 'On the wing: each bite catches another nearby for half' },
-  // The Warlock's demons (summoned at his Shadowed Hall, not tamed: `from` is empty), each answering him from its
+  // The Warlock's demons (summoned at his Slaughtered Lamb, not tamed: `from` is empty), each answering him from its
   // `level`, as WoW's: the Imp first, then the Voidwalker, the Succubus and the Felhunter (Steve, 2026-12-17). Drawn
-  // as the mobs of theirs in Fellwood.
+  // as the mobs of theirs in Felwood.
   imp: { name: 'Imp', model: 'imp', from: [], height: 0.8, radius: 0.4, hp: 0.7, damage: 1.15, speed: 1.1, taken: 1, trait: 'Throws firebolts from range; never draws enemies off you', demon: true, level: 1, ranged: 8 },
   // The Shaman's Searing Totem: planted where he fights (it never moves; out of a fight it's at his side again), throwing
   // fire at his target within its reach; nothing fights it. Drawn as the red canyons' totem.
   searing: { name: 'Searing Totem', model: 'golemling', from: [], height: 1, radius: 0.35, hp: 1, damage: 1.25, speed: 0, taken: 1, trait: 'Planted where he fights, it throws fire at his target', ranged: 12, totem: true },
-  // The Dread Knight's thrall: a ghoul raised to fight beside him, up again after each fight.
-  thrall: { name: 'Thrall', model: 'ghoul', from: [], height: 1.7, radius: 0.45, hp: 0.9, damage: 0.9, speed: 1.2, taken: 1, trait: 'Risen to fight at his side', raised: true },
+  // The Death Knight's thrall: a ghoul raised to fight beside him, up again after each fight.
+  thrall: { name: 'Ghoul', model: 'ghoul', from: [], height: 1.7, radius: 0.45, hp: 0.9, damage: 0.9, speed: 1.2, taken: 1, trait: 'Risen to fight at his side', raised: true },
   voidwalker: { name: 'Voidwalker', model: 'voidwalker', from: [], height: 2.0, radius: 0.55, hp: 1.6, damage: 0.65, speed: 0.95, taken: 0.75, trait: 'The tank: takes less, and its threat draws everything near its target', demon: true, level: 10 },
   succubus: { name: 'Succubus', model: 'succubus', from: [], height: 1.9, radius: 0.45, hp: 0.85, damage: 1.35, speed: 1.1, taken: 1, trait: 'Lash of Pain hits hardest; her first lash on each foe seduces it, holding it still', demon: true, level: 20 },
   felhound: { name: 'Felhunter', model: 'felhound', from: [], height: 2.2, radius: 0.5, hp: 1.15, damage: 1, speed: 1.2, taken: 1, trait: 'Spell Lock: its bites hit casters harder and always break their spells', demon: true, level: 30 },

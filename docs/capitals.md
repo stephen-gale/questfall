@@ -1,20 +1,20 @@
 # The other capitals
 
 Steve, 2026-12-25: "Build all the capital cities, but just their main areas / iconic landmarks - not full scale", "Allow players of a faction to go
-between each using the flight master" and "Each will have the same buildings and functionality". Stormwynd (Stormwind) and Orgrimar
+between each using the flight master" and "Each will have the same buildings and functionality". Stormwind (Stormwind) and Orgrimmar
 (`docs/orgrimar.md`) stood already; these are the other eight. The pictures are Warcraft Wiki's; they stay out of this public repository, so they're
 named here by file.
 
 | City | WoW's | Whose | Code | Trainers' halls |
 |---|---|---|---|---|
-| Ironforge Hold | Ironforge | the Commonwealth | `if` | Hall of Armes, Hall of Mystery, Forlorne Cavern, Hall of the Explorers |
-| Darnassas | Darnassus | the Commonwealth | `da` | Warriors' Terrace, Temple of the Moonlight, Cenarian Enclave, Shadow's Den |
-| The Exodarr | the Exodar | the Commonwealth | `ex` | Ring of Armes, Vault of the Lights, Hall of the Mystics, Crystal Halls |
-| Thunder Bluffs | Thunder Bluff | the Blood Pact | `tb` | Hunters' Hall, Hall of the Elders, Hall of the Spirits, Pools of Visions |
-| The Under City | the Undercity | the Blood Pact | `uc` | War Quarters, Temple of the Damned, Rogues' Quarters, The Apothecary |
-| Silvermoone | Silvermoon | the Blood Pact | `sm` | Farstrider Square, Sunfury Spires, Hall of Blood, Murderers' Row |
-| Shattrathe | Shattrath | both | `sh` | Shrine of the Unending Light, Seers' Library, Lower City Hall |
-| Dalaraan | Dalaran | both | `dl` | The Violet Citadels, The Violet Holde, The Silver Enclaves |
+| Ironforge | Ironforge | the Alliance | `if` | Hall of Arms, Hall of Mysteries, The Forlorn Cavern, Hall of Explorers |
+| Darnassus | Darnassus | the Alliance | `da` | Warrior's Terrace, Temple of the Moon, Cenarion Enclave, Rogues' Den |
+| The Exodar | the Exodar | the Alliance | `ex` | Ring of Arms, The Vault of Lights, Hall of the Mystics, The Crystal Hall |
+| Thunder Bluff | Thunder Bluff | the Horde | `tb` | Hunter's Hall, Hall of Elders, Hall of Spirits, The Pools of Vision |
+| Undercity | the Undercity | the Horde | `uc` | War Quarter, Temple of the Damned, Rogues' Quarter, The Apothecarium |
+| Silvermoon | Silvermoon | the Horde | `sm` | Farstrider Square, Sunfury Spire, Blood Knight Headquarters, Murder Row |
+| Shattrath | Shattrath | both | `sh` | Shrine of Unending Light, The Seer's Library, Lower City |
+| Dalaran | Dalaran | both | `dl` | The Violet Citadel, The Violet Hold, The Silver Enclave |
 
 **How they work.** Every capital is the `town` zone; which one is three bits of the town's seed (`CITIES`, `cityOf`, `withCity`, `src/engine/sides.ts`),
 so the board, the Meeting Stone, the trainers and the rest need nothing of their own. Never change the order of `CITIES`: it's in every save. The
@@ -87,4 +87,4 @@ make the rim again. How each looks (light, paving, rim, map): `src/ui/capitalLoo
 | Undercity | the canals | `Canals`, `Sewers` | green slime under stone bridges | matches |
 
 **Strays:** each is its best-known places close together, not its whole map. What WoW has indoors (the Undercity, the Exodar, Ironforge) is open to
-the camera from above, and halls are fronts: nothing is gone into, as in Stormwynd. The Deeprun Tram and the portals are only for show.
+the camera from above, and halls are fronts: nothing is gone into, as in Stormwind. The Deeprun Tram and the portals are only for show.

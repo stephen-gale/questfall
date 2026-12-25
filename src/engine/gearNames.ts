@@ -46,7 +46,7 @@ export const GREEN_SUITS: Record<ArmourType, Suit[]> = {
     suit('Bloodlust', 26, 'Helm, Epaulets, Breastplate, Bracelets, Gauntlets, Belt, Britches, Boots'),
   ],
 };
-/** The Dread Knight's own at levels 51 to 60: the suit he wakes in. */
+/** The Death Knight's own at levels 51 to 60: the suit he wakes in. */
 export const ACHERUS = suit('Acherus Knight\'s', undefined, 'Hood, Pauldrons, Tunic, Wristguard, Gauntlets, Girdle, Legplates, Greaves');
 
 const GREEN_IRON = 'Helm, Shoulders, Hauberk, Bracers, Gauntlets, Belt, Leggings, Boots', SCARLET = 'Helm, Pauldrons, Chestpiece, Wristguards, Gauntlets, Belt, Leggings, Boots';
@@ -122,7 +122,7 @@ const GREEN_QUIVERS: Arm[] = [['quiver_light', 'Light Quiver'], ['quiver_light',
 const BLUE_QUIVERS: Arm[] = [...Array<Arm>(4).fill(['quiver_night', 'Quiver of the Night Watch']), ...Array<Arm>(2).fill(['quiver_sinew', 'Ancient Sinew Wrapped Lamina'])];
 const GREEN_ORBS: Arm[] = [['orb_moss', 'Vital Orb'], ['orb_moss', 'Vital Orb'], ['orb_blue', 'Conjurer\'s Sphere'], ['orb_violet', 'Sorcerer Sphere'], ['orb_ember', 'Mystical Orb'], ['orb_sun', 'Celestial Orb']];
 const BLUE_ORBS: Arm[] = [...rise(['orb_violet', 'Orb of Soran\'ruk'], ['orb_violet', 'Orb of Soran\'ruk'], ['orb_blue', 'Orb of the Forgotten Seer'], ['orb_ember', 'Orb of Noh\'Orahil'], ['orb_sun', 'Fordring\'s Seal'])];
-/** The Dread Knight's sword at levels 51 to 60. */
+/** The Death Knight's sword at levels 51 to 60. */
 export const SOULBLADE = 'Runed Soulblade';
 
 /** The suit an armour piece of level class `b` belongs to. */
