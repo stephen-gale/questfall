@@ -3,6 +3,7 @@
 // seed carries (`zoneSeed`, world.ts), so whatever's handed a seed (the city, a settlement, its folk, the view) knows
 // whose world it is and nothing else has to be told.
 export type Faction = 'alliance' | 'horde';
+export const otherSide = (side: Faction): Faction => (side === 'horde' ? 'alliance' : 'horde');
 
 /** Each side's races, in WoW's order (ids as src/ui/races.ts's). */
 export const SIDE_RACES = {

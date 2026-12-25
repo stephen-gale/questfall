@@ -5,6 +5,7 @@
 // Each reads its progress from the lifetime stats (src/ui/stats.ts) or the character, so what was counted before one came in
 // counts towards it. The lists of zones, dungeons, raids, bosses, rare elites and foes are made from the game's own data: a
 // new zone has its achievements by being there.
+import { GARRISON, GARRISON_TYPES, isGarrison, sideHeld } from '../engine/garrison';
 import { isRival, RIVAL_TYPES } from '../engine/rivals';
 import { GUARDIANS, GUARDIAN_IDS, guardianIn, type GuardianId } from '../engine/guardians';
 import { EXALTED, REP_IDS, REP_MAX, pointsWith, repOf, standingWith, inWords, type RepId } from '../engine/reputation';
@@ -13,6 +14,8 @@ import { REPUTATION, RIVAL, BAG, BOSSES, ENEMY_NAMES, VARIANTS, ZONE_LEVEL, type
 import { ZONES, type ZoneKind } from '../engine/world';
 import { ROAD, stepOf, stepTier } from '../engine/rifts';
 import { MAPS, WORLD_AT, hasQuests, isRift, mapOf } from '../engine/maps';
+import { questsFor } from '../engine/maps/pact';
+import type { Faction } from '../engine/sides';
 import { FAR, type FarZone } from '../engine/maps/continents';
 import { BIOME_LABEL } from '../engine/names';
 import { ZONE_RARES, rareType } from '../engine/rares';
@@ -25,7 +28,7 @@ import type { Stats } from './stats';
 /** What an achievement's progress is read from: the character's stats and the account's, its level and what it has. */
 export interface Progress {
   stats: Stats; account?: Stats; level: number; worn: Partial<Record<GearSlot, Item | null>>;
-  bags?: number; rides?: boolean; swiftRides?: boolean; looks?: string[]; pets?: CompanionId[]; mounts?: MountId[]; cls?: ClassId; reps?: Recent['reps'];
+  bags?: number; rides?: boolean; swiftRides?: boolean; looks?: string[]; pets?: CompanionId[]; mounts?: MountId[]; cls?: ClassId; side?: Faction; reps?: Recent['reps'];
 }
 export type CategoryId = 'character' | 'exploration' | 'quests' | 'bosses' | 'rares' | 'rifts' | 'slayer' | 'combat' | 'loot' | 'collections';
 /** One of the things an achievement asks for all of. */
@@ -57,6 +60,7 @@ export const FAMILIES: { id: string; name: string; plural: string; types: EnemyT
   { id: 'goblinoids', name: 'Goblin Bane', plural: 'goblins and kobolds', types: ['goblin', 'shredder', 'hobgoblin', 'goblincaster', 'guard', 'kobold', 'rockcaller'] },
   { id: 'outlaws', name: 'Peacekeeper', plural: 'bandits, raiders, tribesmen and centaurs', types: ['bandit', 'woodbandit', 'banditmage', 'raider', 'tribal', 'corsair', 'witch', 'orc', 'orccaster', 'centaur', 'centaurcaster', 'centaurbrute', 'footpad', 'shadowmage'] },
   { id: 'rivals', name: 'Duellist', plural: 'rival adventurers', types: [...RIVAL_TYPES] },
+  { id: 'garrisons', name: 'Enemy at the Gates', plural: 'enemy guards', types: [...GARRISON_TYPES] },
   { id: 'crusade', name: 'Oath Breaker', plural: 'crusaders', types: ['crusader', 'inquisitor'] },
   { id: 'pirates', name: 'Scourge of the Seas', plural: 'pirates', types: ['buccaneer', 'magus'] },
   { id: 'tauren', name: 'Horn Breaker', plural: 'tauren', types: ['tauren', 'taurencaster'] },
@@ -121,6 +125,7 @@ export const FOES = FAMILIES.flatMap(f => f.types);
 const MET = new Set<EnemyType>(ZONES.flatMap(z => MAPS[z].pockets.map(p => p[0])));
 for (const v of VARIANTS) if (v.kinds.some(k => MET.has(k))) for (const k of [...v.kinds, ...(v.lead ?? [])]) MET.add(k);
 for (const r of Object.values(ZONE_RARES).flat()) MET.add(rareType(r));
+for (const t of GARRISON_TYPES) MET.add(t);
 export const FOES_MET = FOES.filter(t => (isRival(t) ? RIVAL.on : MET.has(t)));
 
 /** The zones in their groups: each continent's, then the dungeons, then the raids. `of` as in "Explorer of ...", `each` as in "Explore every ...". */
@@ -154,7 +159,7 @@ const THOUSANDS: Record<string, string> = { beasts: 'Apex Predator', undead: 'Gr
   sea: 'Low Tide', trolls: 'Voodoo Undone', spiders: 'Arachnophobe', monsters: 'Bigger They Are', gnolls: 'Leader of the Pack' };
 
 /** Every achievement as a class has them: its own sets' only, and the harder dungeons called by their tier only if it has a set of it. */
-function build(cls: ClassId): Achievement[] {
+function build(cls: ClassId, side?: Faction): Achievement[] {
   const tiers = tiersOf(cls);
   const a: Achievement[] = [];
   const add = (cat: CategoryId, id: string, name: string, line: string, goal: number, have: (p: Progress) => number, points?: number, shared?: true) => a.push({ id, cat, name, line, goal, have, ...(points ? { points } : {}), ...(shared ? { shared } : {}) });
@@ -189,8 +194,9 @@ function build(cls: ClassId): Achievement[] {
   counts('quests', 'quests', [[1, 'Odd Jobs'], [10, '10 Quests'], [25, '25 Quests'], [50, '50 Quests'], [100, '100 Quests'], [250, '250 Quests'], [500, '500 Quests', 25], [1000, '1,000 Quests', 25], [2500, '2,500 Quests', 50]], n => n === 1 ? 'Hand in a quest' : `Hand in ${num(n)} quests`, p => p.stats.quests);
   counts('quests', 'boards', [[10, 'Clean Slate'], [100, 'Board of Honour', 25]], n => `Hand in all three of the board\u2019s quests together ${n} times`, p => p.stats.boards ?? 0);
   // (Only where quests are given: never the dungeons, Steve 2026-12-24.)
-  const questing = IN_ORDER.filter(hasQuests);
-  for (const r of REGIONS) if (r.zones.some(hasQuests)) every('quests', `quests-in-${r.id}`, `Hero of ${r.of}`, `Hand in a quest for every ${r.each}`, r.zones.filter(hasQuests), label, helped, 25);
+  // (Nor where his side has none: `questsFor`.)
+  const asks = (z: ZoneKind) => hasQuests(z) && (!side || questsFor(z, side)), questing = IN_ORDER.filter(asks);
+  for (const r of REGIONS) if (r.zones.some(asks)) every('quests', `quests-in-${r.id}`, `Hero of ${r.of}`, `Hand in a quest for every ${r.each}`, r.zones.filter(asks), label, helped, 25);
   every('quests', 'quests-zones', 'Known Everywhere', 'Hand in a quest for every zone', questing, label, helped, 50);
   // (Steve, 2026-12-15: so many quests in each zone, in place of flying to each.)
   for (const z of questing) add('quests', `zonequests-${z}`, `Friend of ${label(z)}`, `Hand in ${ZONE_QUESTS} quests in ${label(z)}`, ZONE_QUESTS, p => p.stats.questZones[z] ?? 0);
@@ -200,7 +206,8 @@ function build(cls: ClassId): Achievement[] {
   counts('bosses', 'bosses', [[10, 'Boss Hunter'], [50, 'Boss Breaker'], [250, 'Boss Crusher', 25], [1000, 'No One Left to Rule', 50]], n => `Defeat ${num(n)} bosses`, p => p.stats.bossesSlain);
   add('bosses', 'nemesis', 'We Meet Again', 'Defeat the same boss 10 times', 10, p => Math.max(0, ...GUARDIAN_IDS.map(b => p.stats.kills[b] ?? 0)));
   // (A raid has several, each in his own room: MAPS[z].bosses.)
-  const bossesOf = (z: ZoneKind): EnemyType[] => mapOf(z)?.bosses?.map(b => b[0]) ?? [guardianIn(z)!].filter(Boolean);
+  // (Nor a zone's where his side has no quests: only its quest calls him out.)
+  const bossesOf = (z: ZoneKind): EnemyType[] => side && !questsFor(z, side) ? [] : mapOf(z)?.bosses?.map(b => b[0]) ?? [guardianIn(z)!].filter(Boolean);
   for (const r of REGIONS) { const raids = r.id === 'raids'; every('bosses', `bosses-in-${r.id}`, `Conqueror of ${r.of}`, `Defeat ${raids ? 'every' : 'the'} boss of every ${r.each}`, r.zones.flatMap(bossesOf), plain, slain, raids ? 100 : 25); }
   const bosses = IN_ORDER.flatMap(bossesOf);
   every('bosses', 'bosses-all', 'Bane of Bosses', 'Defeat every boss', bosses, plain, slain, 50);
@@ -231,7 +238,8 @@ function build(cls: ClassId): Achievement[] {
   counts('slayer', 'kills', [[100, '100 Kills'], [1000, '1,000 Kills'], [5000, '5,000 Kills'], [10000, '10,000 Kills'], [50000, '50,000 Kills', 25], [100000, '100,000 Kills', 50]], n => `Defeat ${num(n)} enemies`, p => p.stats.enemiesDefeated);
   const families = FAMILIES.filter(f => f.types.some(t => FOES_MET.includes(t))).sort((a, b) => +!!THOUSANDS[b.id] - +!!THOUSANDS[a.id]); // (the big ones first)
   every('slayer', 'families-all', 'Enemy of Everyone', 'Defeat 100 of every family of foe', families, f => f.plural[0].toUpperCase() + f.plural.slice(1), (p, f) => kills(p, f.types) >= 100, 50);
-  every('slayer', 'bestiary', 'Bestiary', 'Defeat one of every kind of foe', FOES_MET, t => ENEMY_NAMES[t], (p, t) => !!p.stats.kills[t], 50);
+  every('slayer', 'bestiary', 'Bestiary', 'Defeat one of every kind of foe', FOES_MET.filter(t => !side || !isGarrison(t) || sideHeld(GARRISON[t].people) !== side), // (his own side's guards are no foes of his)
+    t => ENEMY_NAMES[t], (p, t) => !!p.stats.kills[t], 50);
   for (const f of families) {
     add('slayer', `family-${f.id}`, f.name, `Defeat 100 ${f.plural}`, 100, p => kills(p, f.types));
     if (THOUSANDS[f.id]) add('slayer', `thousand-${f.id}`, THOUSANDS[f.id], `Defeat 1,000 ${f.plural}`, 1000, p => kills(p, f.types), 25);
@@ -295,25 +303,26 @@ function build(cls: ClassId): Achievement[] {
   return a;
 }
 const KIND_NAMES: Partial<Record<string, string>> = { horse: 'Horse', ram: 'Ram', sabre: 'Sabre', strider: 'Mechanostrider', wolf: 'Wolf', raptor: 'Raptor' };
-/** Every one there is (the Warrior's: he has every tier's set), and a class's own. */
+/** Every one there is (the Warrior's: he has every tier's set, and both sides' zones), and a class's own on its side. */
 export const ACHIEVEMENTS = build('knight');
-const lists = new Map<ClassId, Achievement[]>();
-export function achievementsOf(cls: ClassId = 'knight'): Achievement[] {
-  if (tiersOf(cls).length === tiersOf('knight').length) return ACHIEVEMENTS;
-  if (!lists.has(cls)) lists.set(cls, build(cls));
-  return lists.get(cls)!;
+const lists = new Map<string, Achievement[]>();
+export function achievementsOf(cls: ClassId = 'knight', side?: Faction): Achievement[] {
+  const as = tiersOf(cls).length === tiersOf('knight').length ? 'knight' : cls, id = `${as} ${side}`;
+  if (as === 'knight' && !side) return ACHIEVEMENTS;
+  if (!lists.has(id)) lists.set(id, build(as, side));
+  return lists.get(id)!;
 }
 
 /** How far along an achievement is (capped at its goal). */
 export const progressOf = (a: Achievement, p: Progress) => Math.min(a.goal, Math.max(0, a.have(p)));
 /** Those whose goal is reached but aren't marked earned yet. */
-export const newlyEarned = (p: Progress) => achievementsOf(p.cls).filter(a => !(a.shared ? p.account ?? p.stats : p.stats).earned[a.id] && a.have(p) >= a.goal);
+export const newlyEarned = (p: Progress) => achievementsOf(p.cls, p.side).filter(a => !(a.shared ? p.account ?? p.stats : p.stats).earned[a.id] && a.have(p) >= a.goal);
 /** Earned and in all, for one category (or every one). */
-export function tally(earned: Record<string, number>, cat?: CategoryId, cls?: ClassId) {
-  const of = achievementsOf(cls).filter(a => !cat || a.cat === cat);
+export function tally(earned: Record<string, number>, cat?: CategoryId, cls?: ClassId, side?: Faction) {
+  const of = achievementsOf(cls, side).filter(a => !cat || a.cat === cat);
   return { earned: of.filter(a => earned[a.id]).length, total: of.length };
 }
 /** What an achievement is worth, and what those earned come to. */
 export const worth = (a: Achievement) => a.points ?? 10;
 export const pointsOf = (earned: Record<string, number>) => ACHIEVEMENTS.reduce((n, a) => n + (earned[a.id] ? worth(a) : 0), 0);
-export const pointsIn = (cls: ClassId) => achievementsOf(cls).reduce((n, a) => n + worth(a), 0);
+export const pointsIn = (cls: ClassId, side?: Faction) => achievementsOf(cls, side).reduce((n, a) => n + worth(a), 0);

@@ -1,5 +1,6 @@
 // Every zone walked on foot by the arrow's way with nothing in it: to every camp, landmark, chest spot, lair, pass.
-import { zone, D, standable } from './lib';
+import { zone, D, SIDE, standable } from './lib';
+import { seedFor } from '../../src/engine/sides';
 import { ZONES, zoneSeed, collide } from '../../src/engine/world';
 import { route, detour, along, wayRound } from '../../src/engine/nav';
 import { chestSpots } from '../../src/engine/chests';
@@ -10,7 +11,7 @@ ZN.forEach((k, i) => {
   if (i % of !== part) return;
   const row: any = { k, bad: [] };
   try {
-    const seed = zoneSeed(7, k as any), z = zone(seed); let p = { ...z.flight.land };
+    const seed = zoneSeed(seedFor(7, SIDE), k as any), z = zone(seed); let p = { ...z.flight.land };
     const goals = [...z.camps.map(c => ({ n: 'camp ' + c.id + ' ' + c.enemies[0], x: c.x, z: c.z })), ...(z.marks ?? []).map(m => ({ n: 'mark ' + m.kind, x: m.x, z: m.z, r: m.r + 3 })), ...chestSpots(seed).map((c, n) => ({ n: 'chest ' + n, ...c })), ...Object.entries(z.lairs).map(([n, v]) => ({ n: 'lair ' + n, ...v! }))] as any[];
     for (const g of goals) if (g.n.startsWith('camp')) collide(seed, g, PLAYER.radius); // (as its mobs are kept out of the rock)
     row.goals = goals.length; let left = [...goals], walked = 0; const step = PLAYER.speed * TICK * 2;

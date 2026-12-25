@@ -2,6 +2,7 @@
 import { TITLES } from './titles';
 import { EXALTED, REPS, STANDINGS, placesOfRep, pointsWith, repOf, repsOf, standingWith, within, type Era, type RepId, type Standing } from '../engine/reputation';
 import { hasQuests } from '../engine/maps';
+import { questsFor } from '../engine/maps/pact';
 import { BIOME_LABEL } from '../engine/names';
 import type { Faction } from '../engine/sides';
 import type { Recent } from '../engine/types';
@@ -31,5 +32,5 @@ export const repRows = (r: Known, side: Faction, met: boolean): { n: number; htm
 /** A faction, close to: what earns its reputation. */
 export const repCard = (r: Known, id: RepId, side: Faction): string => {
   const places = placesOfRep(id, side), list = (ks: typeof places, of: string) => ks.length ? `<p class="what"><b>${of}</b> ${ks.map(k => BIOME_LABEL[k]).join(', ')}</p>` : '';
-  return `<div class="comptip">${crest(id, 72)}<h3>${REPS[id].name}</h3>${repBar(r, id)}</div>${list(places.filter(hasQuests), 'Quests')}${list(places.filter(k => !hasQuests(k)), 'Dungeons')}<p class="what"><b>Exalted</b> Title: ${TITLES.find(t => t.rep === id)?.text}</p>`;
+  return `<div class="comptip">${crest(id, 72)}<h3>${REPS[id].name}</h3>${repBar(r, id)}</div>${list(places.filter(k => hasQuests(k) && questsFor(k, side)), 'Quests')}${list(places.filter(k => !hasQuests(k)), 'Dungeons')}<p class="what"><b>Exalted</b> Title: ${TITLES.find(t => t.rep === id)?.text}</p>`;
 };

@@ -5,6 +5,7 @@
 // to the pixels as one colour to multiply by and one to add, so it costs next to nothing however many lamps there are.
 //
 // A zone needs nothing set to have it: it's daylight unless its look says how much `night` it has (gfx.ts LOOKS).
+import { pactModel } from '../engine/pactTowns';
 import { DG_MODEL } from '../engine/dungeonModels';
 import * as THREE from 'three';
 
@@ -145,9 +146,16 @@ const KINDS: Record<string, { r: number; colour: number; kind: Lamp['kind'] }> =
   
   
 };
+/** The Blood Pact's own buildings' (pactTowns.ts), by model: their fires and lit windows. */
+const PACT_LAMPS: typeof KINDS = {
+  spit: lamp(5, 0xff9038),
+  inn: lamp(8, WARM), warhall: lamp(8, 0xff9038), tuskhall: lamp(7, WARM), boghall: lamp(7, WARM), zeptower: lamp(7, WARM, 'window'), bivouac: lamp(6, 0xff9038), campinn: lamp(6, WARM), frostkeep: lamp(7, WARM), frosthut: lamp(5, WARM), cragden: lamp(6, WARM),
+  tepee: lamp(6, WARM), tlodge: lamp(7, WARM), roundtent: lamp(5, WARM), trolhall: lamp(7, 0xff9038), trolhut: lamp(5, WARM), cauldron: lamp(6, 0x80f040), brillhall: lamp(7, WARM, 'window'), brillhouse: lamp(6, WARM, 'window'), brillchapel: lamp(6, WARM, 'window'),
+  gothinn: lamp(8, 0xa070ff, 'window'), gothround: lamp(6, 0xa070ff, 'window'), gothtower: lamp(6, 0xa070ff, 'window'), vatwagon: lamp(6, 0x80f040), clayhall: lamp(8, WARM), clayhut: lamp(5, WARM), ironhold: lamp(8, 0xff9038), ironhut: lamp(5, WARM), pavilion: lamp(6, 0xff9038),
+};
 /** The lamp a piece of scenery gives, if it gives one: lights and fires, and the windows of the buildings people live in. */
 export function lampOf(p: { kind: string; x: number; z: number; rot: number; scale: number }, zone: string): Lamp | null {
-  const k = KINDS[p.kind], own = p.kind.startsWith('dg_') ? DG_MODEL[p.kind]?.l : undefined;
+  const k = KINDS[p.kind] ?? PACT_LAMPS[(pactModel(p.kind) ?? p.kind).replace('lm_pt_', '')], own = p.kind.startsWith('dg_') ? DG_MODEL[p.kind]?.l : undefined;
   // (A dungeon's piece: its brightest light only, so a room keeps to a few.)
   if (own) { const [x, z, r, colour] = own.reduce((a, b) => (b[2] > a[2] ? b : a)), c = Math.cos(p.rot), s = Math.sin(p.rot); return { x: p.x + (x * c + z * s) * p.scale, z: p.z + (z * c - x * s) * p.scale, r, colour, kind: 'fire' }; }
   if (k) return { x: p.x, z: p.z, ...k, ...(zone === 'haunted' && p.kind === 'hw_post_lantern' ? { colour: 0xb8a0ff } : {}) }; // (the haunted woods' lanterns burn violet)

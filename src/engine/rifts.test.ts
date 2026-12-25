@@ -2,6 +2,7 @@ import { BOSS_EASE } from './bossEase';
 import { armOf } from './bossLoot';
 import { describe, expect, it } from 'vitest';
 import { newGame as fresh, boardAt, bountiesReady, tidyBounties, carryOver, flights, stockBoard, zoneQuests, hereKind, packSize, questWay, stoneAt, step } from './sim';
+import { questsFor } from './maps/pact';
 import { ORDER, ROAD, riftBlow, riftHealth, bossRoom, riftSpot, riftWorth, roadReached, sparePacks, stepOf, stepTier, stepOpen, stepsOpen } from './rifts';
 import { idle, newGame, run } from './testkit';
 import { mods } from './talents';
@@ -130,9 +131,9 @@ describe('the dungeons and raids', () => {
     expect(some).toBeGreaterThan(200);
     const s = enter(atStone(), 'utgardekeep').state, left = sparePacks(zone(s.worldSeed)); expect(left.size).toBeGreaterThan(20); expect(s.camps.filter(c => c.status === 'cleared').length).toBe(left.size);
   }, 60000);
-  it('no dungeon or raid has a quest or a flight to it; every other zone has both', () => {
+  it('no dungeon or raid has a quest or a flight to it; every other zone has a flight, and quests where his side has a town', () => {
     const s = newGame(5, zoneSeed(7, 'town'), { level: 60 });
-    for (const k of ZONES) { expect(zoneQuests(s, k).length > 0, k).toBe(!isRift(k)); expect(flights(s).includes(k), k).toBe(!isRift(k)); expect(hasQuests(k), k).toBe(!isRift(k)); }
+    for (const k of ZONES) { expect(zoneQuests(s, k).length > 0, k).toBe(!isRift(k) && questsFor(k, 'alliance')); expect(flights(s).includes(k), k).toBe(!isRift(k)); expect(hasQuests(k), k).toBe(!isRift(k)); }
     for (let n = 0; n < 60; n++) { s.givers = []; stockBoard(s); expect(s.givers.length).toBe(3); expect(s.givers.filter(g => isRift(g.where))).toEqual([]); }
   });
 

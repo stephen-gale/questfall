@@ -5,6 +5,7 @@
 import type { EnemyDef, EnemyType } from './tuning';
 import type { ZoneId } from './maps/zones';
 import { rareMoves } from './rares';
+import type { GarrisonType } from './garrison';
 import { isRival, rivalMoves, type Rival, type RivalType } from './rivals';
 
 /** A guardian's signature move, used between blows. None needs a quick thumb: the area ones hit once and are paid for in
@@ -46,7 +47,7 @@ export type GuardianId = 'hogger' | 'stitches' | 'bangalash' | 'arugalson' | 'fo
 export interface Guardian {
   zone: ZoneId; name: string;
   /** The mob whose body, blow and voice are his. */
-  base: Exclude<EnemyType, GuardianId | RivalType>;
+  base: Exclude<EnemyType, GuardianId | RivalType | GarrisonType>;
   escort: EnemyType;
   def: Pick<EnemyDef, 'hp' | 'damage' | 'radius' | 'reach' | 'windup'> & Partial<EnemyDef>;
   moves: GuardianMove[];

@@ -11,7 +11,7 @@
 // and the character screen's figure have renderers of their own, and stay level).
 import { bossFloors, dressOf } from '../engine/dungeons';
 import * as THREE from 'three';
-import { CELL, WORLD, type Zone } from '../engine/world';
+import { CELL, WORLD, townsIn, type Zone } from '../engine/world';
 import { effects } from './gfx';
 
 /** How high the hills go (m), how quickly they ease down to the flat places (m), how high the uplands stand (m) and
@@ -59,7 +59,7 @@ function hillMap(z: Zone) {
     }
   };
   const cell = (key: string, both = true) => { const [cx, cz] = key.split(',').map(Number), k = idx(cx, cz); if (k >= 0) { flat[k] = 1; if (both) hard[k] = 1; } };
-  if (z.town) { const t = z.town; for (let x = t.x - t.wide / 2 - 3; x <= t.x + t.wide / 2 + 3; x += CELL / 2) for (let zz = t.z - t.deep / 2 - 3; zz <= t.z + t.deep / 2 + 3; zz += CELL / 2) disc(x, zz, 0, true); }
+  for (const t of townsIn(z)) for (let x = t.x - t.wide / 2 - 3; x <= t.x + t.wide / 2 + 3; x += CELL / 2) for (let zz = t.z - t.deep / 2 - 3; zz <= t.z + t.deep / 2 + 3; zz += CELL / 2) disc(x, zz, 0, true);
   for (const d of z.dungeons) {
     for (const k of d.water) cell(k); for (const k of d.lava) cell(k); for (const k of d.built) cell(k);
     for (const k of d.alt ?? []) { const [cx, cz] = k.split(',').map(Number), i = idx(cx, cz); if (i >= 0) up[i] = 1; }

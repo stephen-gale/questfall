@@ -11,7 +11,7 @@
 // light themselves.
 import { bossFloors, dressOf } from '../engine/dungeons';
 import * as THREE from 'three';
-import { CELL, cellProps, dungeonAt, openness, zone, type Zone } from '../engine/world';
+import { CELL, cellProps, dungeonAt, openness, townsIn, zone, type Zone } from '../engine/world';
 import { inTown } from '../engine/town';
 import { COVER_DENSITY, GFX } from './gfx';
 
@@ -523,7 +523,7 @@ export interface Placed { kind: string; name: string; v: number; x: number; z: n
 /** The ground cover in one 4 m cell (none in towns, on paths, landmarks' ground, water but the swamp's, or under scenery). */
 export function coverIn(seed: number, z: Zone, cx: number, cz: number): Placed[] {
   const out: Placed[] = [], x0 = cx * CELL, z0 = cz * CELL, mid = { x: x0 + CELL / 2, z: z0 + CELL / 2 }, k = `${cx},${cz}`;
-  if (z.kind === 'town' || (z.town && inTown(z.town, mid, 4))) return out;
+  if (z.kind === 'town' || townsIn(z).some(t => inTown(t, mid, 4))) return out;
   if (z.siteClear?.has(k) || z.siteCells.has(k)) return out;
   if (bossFloors(z).some(c => Math.abs(c.x - mid.x) < 12 && Math.abs(c.z - mid.z) < 12)) return out; // (nor a boss's own floor)
   { const D = dressOf(z.kind); if (D && D.build !== 'rock' && !D.bare) return out; } // (a dungeon with a floor laid)
