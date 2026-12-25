@@ -557,7 +557,7 @@ c 5 44,46 45,42
 c 5 42,33 40,30
 o 38,28,6,6 golem|The Summoners' Tomb|dg_brd_seven
 c 5 42,24 44,22
-r 46,18,7,5 wargolem|The Mould Foundry|dg_brd_mould
+r 46,18,7,5 wargolem|The Mold Foundry|dg_brd_mould
 c 5 52,20 55,18
 c 5 53,36 58,30
 o 60,27,8,6 golemling|The Lava Causeway|dg_brd_causeway
@@ -582,7 +582,7 @@ camp 8,3
 c 5 10,8 14,12
 r 22,14,10,5 orc|The Hordemar Gate|dg_lbrs_gate
 c 5 32,14 36,14
-r 42,14,7,6 orc|Tazz'Alaor
+r 42,14,7,6 orc|Tazz'Alor
 c 5 48,14 52,14
 r 60,16,9,7 scarab|Skitterweb Ledge|dg_lbrs_skitter
 r 17,23,5,5 ogre|The Lower Stores
