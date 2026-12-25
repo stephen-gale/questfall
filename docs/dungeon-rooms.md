@@ -150,6 +150,18 @@ Steve, 2026-12-24: "I want all the dungeons and raids to have this level of deta
 | The Temple Gates | aqt_altar | The Temple Gates | long low front, sun disc in claws, three obelisks |
 | Ragnaros's Lair | mc_ragnaros | Ragnaros Lair 2 | crescent isle in the lava, slag running down |
 
+The second look (`scripts/blender/dg_remade2.py`):
+
+| Place | Set pieces | From the pictures | What they show |
+|---|---|---|---|
+| Blackrock Depths | brd_anvil, brd_ring, brd_lyceum, brd_mould, brd_causeway | Black Anvil, Ring of Law, Lyceum, Mold Foundry, Dark Iron Highway | black iron slab on knotworked steps; a walled pit with barred gates and a grate; the flame among square columns; the chute pouring into its moulds; worn slabs over slow fire |
+| Blackrock Spire | lbrs_smolder, lbrs_skitter, lbrs_quarter, ubrs_rookery, ubrs_furnace, ubrs_forge | Skitterweb Tunnels, Hordemar City, The Rookery | teal spiders in violet light, hides stretched on tusks, a glowing iron vat among red eggs, fanged furnaces |
+| Scholomance | sch_damned | Hall of the Damned | red chains and hooks, carved slabs, green smoke |
+| Stratholme, living | stl_burnt, stl_market, stl_festival, stl_bastion | The Gauntlet, Market Row, Festival Lane, The Scarlet Bastion | timbered houses alight, a ragged awning, sickness burning green, the dry fountain, the gabled stone front |
+| Uldaman | uld_warren, uld_crystals, uld_hearth, uld_map | Dig One to Three, Echomok Cavern | purple timbers and planked ramps, square awnings, the sealed stone front half dug out |
+| Gnomeregan | gno_clean, gno_dorm, gno_ooze | Clean Zone, The Old Dormitory | a round-headed gate of light, yellow and black barriers, bunks thrown over |
+| Wailing Caverns, Blackfathom | wc_falls, bfd_akumai | Crag of the Everliving, Aku'mai's Lair | thin falls off a mossed lip; the hydra in green bronze among dripping rock |
+
 Outland's and Northrend's are in `scripts/blender/dg_remade_far.py`:
 
 | Place | Model (`dg_`) | Picture | What it is |

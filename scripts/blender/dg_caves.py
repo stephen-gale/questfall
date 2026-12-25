@@ -551,7 +551,7 @@ def zf_god(k):  # a fallen troll colossus, its face in the sand
     m = k.mark(); zf_drift(k); k.group(m, (0.6, -1.6, 0), scale=1.5); k.rubble(7, 3.4, 5.4, SAND, (0.3, 0.7))
 
 # ==== Uldamon: the dig, then the Titans' own halls: square-cut gold stone and runes still lit ====
-TIT = P('#7a4a2e', top='#b0754a', blotch=0.25, var='#6a4632', freq=0.6); TIT_D = P('#2c4238', top='#4e7060', blotch=0.22); DUG = P('#6a3220', top='#a05634', blotch=0.45, var='#4e2620', freq=0.8); PROP = P('#4e2c34', top='#7a4a50', blotch=0.35); TGOLD = P('#8a6a2a', top='#d0a44a', up=0.4, blotch=0.15); RUNE = G('#40b0ff', 0.55); RUNE_F = P('#3a86b0', top='#58b0d8', dark=1, blotch=0.05, refine=False)
+TIT = P('#7a4a2e', top='#b0754a', blotch=0.25, var='#6a4632', freq=0.6); TIT_D = P('#2c4238', top='#4e7060', blotch=0.22); DUG = P('#6a3220', top='#a05634', blotch=0.45, var='#4e2620', freq=0.8); PROP = P('#44283a', top='#744a60', blotch=0.45, var='#54342e'); TGOLD = P('#8a6a2a', top='#d0a44a', up=0.4, blotch=0.15); RUNE = G('#40b0ff', 0.55); RUNE_F = P('#3a86b0', top='#58b0d8', dark=1, blotch=0.05, refine=False)
 def runes(k, x, y, z, w, h, n=3, rot=0, p=RUNE):
     m = k.mark(); 
     for i in range(n):
@@ -565,7 +565,7 @@ def uld_floor(k): k.floor('slabs', P('#587e6c', dark=1, blotch=0.12, refine=Fals
 @model
 def uld_floor2(k): k.floor('border', P('#587e6c', dark=1, blotch=0.1), P('#3e5a4c', dark=1, blotch=0.05), 0.35)
 @model
-def uld_floor_dig(k): k.plane((4, 4), (0, 0, 0), paint=P('#7a4430', dark=1, blotch=0.4, refine=False), sub=3); [k.rock(k.u(0.1, 0.2), (k.u(-1.8, 1.8), k.u(-1.8, 1.8), 0), paint=DUG) for _ in range(3)]
+def uld_floor_dig(k): k.plane((4, 4), (0, 0, 0), paint=P('#54382e', dark=1, blotch=0.4, refine=False), sub=3); [k.rock(k.u(0.1, 0.2), (k.u(-1.8, 1.8), k.u(-1.8, 1.8), 0), paint=P('#3c2a24', top='#5e443a')) for _ in range(3)]
 @model
 def uld_wall_d(k):  # the dig's side: raw earth behind the explorers' props
     k.box((4.1, 1.0, 3.3), (0, 0.4, 0), paint=DUG, jitter=0.12); [k.rock(k.u(0.5, 0.8), (x, -0.1, k.u(0.2, 2.4)), paint=DUG) for x in (-1.0, 0.1, 1.1)]
@@ -582,7 +582,7 @@ def uld_low_dig(k): k.box((4.1, 0.5, 0.35), paint=DUG, jitter=0.1); [k.cyl(0.08,
 def uld_torch_dig(k): k.box((0.2, 0.2, 1.9), paint=PROP); k.box((0.75, 0.14, 0.14), (0.25, 0, 1.8), paint=PROP); k.lantern(0.55, 0, 1.3, lamp=0); k.lamp(0.5, 0, 6.5)
 @model
 def uld_tent(k):  # the explorers' tents
-    TT = P('#8a5a5e', top='#c08a88', soft=True, blotch=0.2); k.box((2.6, 2.4, 0.06), paint=P('#5a3a34', soft=True)); [k.box((1.75, 2.6, 0.09), (s * 0.62, 0, 1.0), rot=(0, s * 52, 0), paint=TT) for s in (-1, 1)]; [k.cyl(0.06, 0.06, 2.0, (0, y, 0), n=5, paint=WOOD_L) for y in (-1.3, 1.3)]; k.box((0.8, 1.8, 0.14), (0.2, 0.1, 0.05), paint=HIDE)
+    TT = P('#4a2434', top='#7a4252', soft=True, blotch=0.2); k.box((2.6, 2.4, 0.06), paint=P('#5a3a34', soft=True)); [k.box((1.75, 2.6, 0.09), (s * 0.62, 0, 1.0), rot=(0, s * 52, 0), paint=TT) for s in (-1, 1)]; [k.cyl(0.06, 0.06, 2.0, (0, y, 0), n=5, paint=WOOD_L) for y in (-1.3, 1.3)]; k.box((0.8, 1.8, 0.14), (0.2, 0.1, 0.05), paint=HIDE)
 @model
 def uld_wall_a(k): k.wall(TIT, TIT_D, 3.6); [k.box((0.5, 0.3, 3.0), (s * 1.75, -0.42, 0.5), paint=TIT_D, taper=0.85) for s in (-1, 1)]; k.box((2.4, 0.12, 1.5), (0, -0.38, 1.2), paint=TIT_D)
 @model
