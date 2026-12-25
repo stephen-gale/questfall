@@ -298,6 +298,8 @@ function aliasOf(kind: string): ((typeof ALIAS)[string] & { lift?: boolean; styl
   const b = bare(cut < 0 ? kind : kind.slice(0, cut)), base = ALIAS[b] ?? { file: b }, t = cut < 0 ? undefined : TINTS[kind.slice(cut + 1)];
   return { ...base, ...(kind.startsWith(TALL) && { lift: true }), ...(t && { mul: t.mul && base.mul ? t.mul.map((c, i) => c * base.mul![i]) as [number, number, number] : t.mul ?? base.mul, colour: { ...base.colour, ...(t.leaf && { Green: t.leaf, DarkGreen: t.leaf.map(c => c * 0.62) as [number, number, number] }), ...(t.wood && { Wood: t.wood }), ...(t.snow && { Snow: t.snow }) } }) };
 }
+/** Which model a kind is drawn from, and how it's reshaped (for scripts/playtest/walls.ts). */
+export const modelOf = (kind: string) => { const a = aliasOf(kind); return { file: a?.file ?? kind, squash: a?.squash, lift: a?.lift ? { at: LIFT_AT, by: LIFT_BY } : undefined }; };
 /** A tree's part with its trunk drawn out (`TALL`): in the model's own space (`matrix` applied), `top` its height. */
 function lifted(geometry: THREE.BufferGeometry, matrix: THREE.Matrix4, top: number) {
   // (In plain floats: the packs' positions and normals are quantised to small integers, which won't hold the new ones.)

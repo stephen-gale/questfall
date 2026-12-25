@@ -63,9 +63,12 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
     pieces, used in no other (2026-12-23; `DRESS` in `src/engine/dungeons.ts`; `maps.test.ts`).
     Built ones' set pieces stand square to the floor, and no room's middle is left bare (Steve 2026-12-24).
 16. **Elevation everywhere** except the settlement, water, the rim, bridges and landmark grounds (2026-12-16).
-17. **No invisible walls**: every solid cell beside open ground shows something (a tree, a rock, a cliff)
-    (2026-12-16; `maps.test.ts`). Woods in wooded zones can be walked through (2026-12-18). The edge-of-map rocks
-    collide (2026-12-18).
+17. **No invisible walls** (2026-12-16; again Steve 2026-12-25: "If there needs to be an obstruction make sure it's visible"):
+    whatever stops you, in a zone, a dungeon or a city, has something drawn where it stops you. Zones fill any gap along
+    their solid edges themselves (`edgeRocks` in `world.ts`), dungeons wall every side (`solidProps` in `dungeons.ts`), and a
+    city piece's `solid` circles must be no bigger than its model. `walls.test.ts` is the quick check; after changing a
+    layout, a model or a city, run the full one, `walls` in `scripts/playtest/README.md`. A new rock or tree needs its
+    width in `src/engine/girth.ts` (`GIRTH=1`, same place). Woods in wooded zones can be walked through (2026-12-18).
 18. **Scenery density and size like the WoW zone's, sized to our hero** (2026-12-19; `docs/environment.md`). The flat
     KayKit look, no textured packs. Frame rate comes first: prefer ground texture to geometry.
     **Full, not packed** (Steve 2026-12-24): open ground is laid out in stands (`standOf`, `farProps` in `world.ts`), a tree or outcrop with lesser

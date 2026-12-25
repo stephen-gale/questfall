@@ -536,8 +536,9 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
     if (has(cx + dx, cz + dz) || hot(cx + dx, cz + dz)) continue; // (nothing between you and a pool of lava or deep water)
     if (dz !== 1 && !wall) wall = [dx, dz];
     const v = rnd(), south = dz === 1;
-    if (!(D.build === 'halls' || (D.build === 'houses' && room.indoors) || (D.build === 'blocks' && !dx))) continue;
-    const low = south || (D.build === 'halls' && causeway(dx, dz)); // (a causeway's walls low on both sides, over the drop)
+    // (Blocks: a wall down the side too, wherever no block of masonry stands there: Steve, 2026-12-25, "Invisible wall".)
+    if (!(D.build === 'halls' || (D.build === 'houses' && room.indoors) || (D.build === 'blocks' && (south || !blockAt(dg, D, cx + dx, cz + dz))))) continue;
+    const low = south || (D.build === 'halls' && causeway(dx, dz)) || (D.build === 'blocks' && (!DG_MODEL[made('wall_a')] || (!!dx && has(cx + dx, cz - 1)))); // (a causeway's walls low on both sides, over the drop)
     if (!low && !DG_MODEL[made('wall_a')]) continue; // (blocks with no wall of their own stand bare)
     out.push({ kind: low ? own('low') : made(`wall_${pick(v, [...(room.walls ?? (DG_MODEL[made('wall_c')] ? 'aabc' : 'aab'))])}`), x: x + dx * H, z: zz + dz * H, rot: Math.atan2(-dx, -dz), scale: 1, r: 0, ...(!low && dx ? { sy: SIZE.side } : {}) });
     if (!low && mod(dx ? cz : cx, 3) === 0) out.push({ kind: own('col'), x: x + dx * H + (dz ? H : 0), z: zz + dz * H + (dx ? H : 0), rot: 0, scale: 1, r: 0, ...(dx ? { sy: SIZE.post } : {}) });
@@ -592,6 +593,8 @@ export function arrivalPieces(town: { x: number; z: number; wide: number; deep: 
   return out;
 }
 
+/** Whether a solid cell of a dungeon of blocks has one standing in it: never south of where you walk, to hide you, nor to its north where the dungeon has walls for that. */
+const blockAt = (dg: Cave, D: Dress, cx: number, cz: number) => !dg.open.has(`${cx},${cz - 1}`) && (!dg.open.has(`${cx},${cz + 1}`) || !DG_MODEL[madeOf(D.code, 'wall_a')]);
 /** What stands in a cell of a dungeon's solid ground: its rock heaped up beside where you walk, or a block of masonry or
  *  a house facing it (a ruin to the south, low, so it never hides you); a second row behind, here and there, then the dark. */
 function solidProps(dg: Cave, D: Dress, plan: Plan, cx: number, cz: number, rnd: () => number): Prop[] {
@@ -608,7 +611,7 @@ function solidProps(dg: Cave, D: Dress, plan: Plan, cx: number, cz: number, rnd:
   // (Rooms under a roof have walls round them already.)
   const beside = [[0, 1], [1, 0], [-1, 0], [0, -1]].find(([i, j]) => has(cx + i, cz + j));
   if (D.build === 'houses' && plan.at(cx + (beside ?? near[0])[0], cz + (beside ?? near[0])[1]).room.indoors) return [];
+  if (D.build === 'blocks') return !beside || !blockAt(dg, D, cx, cz) ? [] : [{ kind, x, z, rot: 0, scale: 1, r: 0, sy: 0.8 }];
   const south = [-1, 0, 1].some(i => has(cx + i, cz - 1)) && !has(cx, cz + 1); // (south of where you walk: between you and the camera)
-  if (D.build === 'blocks') return south || has(cx, cz + 1) ? [] : [{ kind, x, z, rot: 0, scale: 1, r: 0, sy: 0.8 }];
   return [{ kind: south ? `dg_${D.code}_${pick(a, ['low', 'low', 'low_b'])}` : kind, x, z, rot: south ? 0 : beside && beside[0] ? Math.atan2(beside[0], beside[1]) : 0, scale: 1, r: 0 }];
 }

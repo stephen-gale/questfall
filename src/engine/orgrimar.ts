@@ -7,6 +7,7 @@
 import PLAN from './orgrimar.plan.json';
 import { layOpen, outside, type Built, type Folk, type Spot } from './capitals/lay';
 import { MEETING } from './meeting';
+import { grid } from './posts';
 import { YARD } from './pactTowns';
 import type { Town } from './town';
 import type { Vec } from './types';
@@ -17,17 +18,17 @@ const S = 0, E = Math.PI / 2, W = -Math.PI / 2;
  *  the building's own frame) and how far from its middle the door is. */
 const BUILT: Record<string, Built> = {
   t_home_a_org: { solid: [[0, 0, 2.8]], door: 2.9 }, t_home_b_org: { solid: [[0, 0, 2.9]], door: 3 }, t_home_c_org: { solid: [[0, 0, 3], [2.4, 3.8, 0.8]], door: 3.1 },
-  t_home_e_org: { solid: [[-1.6, 0, 3.4], [1.6, 0, 3.4], [-1.9, 4.9, 0.4], [1.9, 4.9, 0.4], [0, 3.6, 0.9]], door: 5 },
+  t_home_e_org: { solid: [...grid(-4.2, 4.2, -4, 3.9, 1.3), [-1.9, 4.9, 0.4], [1.9, 4.9, 0.4], [0, 3.6, 0.9]], door: 5 },
   t_home_d_org: { solid: [[0, 0, 3.6], [3.3, 3.4, 0.9]], door: 3.7 },
-  t_tavern_org: { solid: [[0, 0, 4.5], [-2.2, 4.6, 0.9], [3.5, 4.8, 0.8]], door: 4.6 }, t_market_org: { solid: [[0, 0, 4.6], [-3, 5.2, 0.8], [3, 5.2, 0.8], [1.8, 4.9, 0.7], [-1.9, 4.8, 0.6]], door: 5.2 },
-  t_blacksmith_org: { solid: [[0, 0, 3.6], [-2.9, 4.4, 0.8]], door: 3.6 }, lm_org_skytower: { solid: [[0, 0, 5.4], [-3.6, 5.6, 0.6], [3.7, 5.5, 0.8]], door: 5.4 },
+  t_tavern_org: { solid: [[0, -0.8, 4.5], [-2.2, 4.6, 0.9], [3.5, 4.8, 0.8]], door: 4.6 }, t_market_org: { solid: [[0, 0, 4.6], [-3, 5.2, 0.8], [3, 5.2, 0.8], [1.8, 4.9, 0.7], [-1.9, 4.8, 0.6]], door: 5.2 },
+  t_blacksmith_org: { solid: [[0, -0.6, 3], [-2.9, 4.4, 0.8]], door: 3.6 }, lm_org_skytower: { solid: [[0, 0, 5.4], [-3.6, 5.6, 0.6], [3.7, 5.5, 0.8]], door: 5.4 },
   t_barracks_org: { solid: [[0, 0, 4.4], [-4.2, 0.2, 2.4], [4.2, 0.2, 2.4], [0, 4, 1.7], [-2, 5.7, 0.4], [2, 5.7, 0.4]], door: 5.6 }, t_archery_org: { solid: [[0, 0, 4.7], [-4, 4.6, 0.7], [4, 4.6, 0.7]], door: 4.8 },
   t_hold_org: { solid: [[0, -1.4, 5], [-6.3, 1, 2.6], [6.3, 1, 2.6], [0, 4, 2.2], [-3.2, 4, 1.4], [3.2, 4, 1.4], [-2.6, 6, 0.5], [2.6, 6, 0.5]], door: 6 },
   t_grove_org: { solid: [[0, 0, 3.6], [3.3, 3.4, 0.9], [-3, 3.6, 0.8]], door: 3.7 }, lm_org_mannoroth: { solid: [[0, 0, 2.1]] },
-  t_sanctum_org: { solid: [[-2.2, 0, 3.4], [2.2, 0, 3.4], [-2.2, 4.9, 0.4], [2.2, 4.9, 0.4], [0, 3.6, 0.9]], door: 5 }, t_church_org: { solid: [[-1.6, 0, 3.4], [1.6, 0, 3.4], [-1.9, 4.9, 0.4], [1.9, 4.9, 0.4], [0, 3.6, 0.9]], door: 5 },
+  t_sanctum_org: { solid: [...grid(-5, 5, -4, 3.9, 1.3), [-2.2, 4.9, 0.4], [2.2, 4.9, 0.4], [0, 3.6, 0.9]], door: 5 }, t_church_org: { solid: [...grid(-4.2, 4.2, -4, 3.9, 1.3), [-1.9, 4.9, 0.4], [1.9, 4.9, 0.4], [0, 3.6, 0.9]], door: 5 },
   t_den_org: { solid: [[-1.6, 0.2, 1.2], [1.6, 0.2, 1.2], [-1.6, -1.6, 1.2], [1.6, -1.6, 1.2], [0, -0.7, 1.6], [-3, 2.7, 0.35], [3, 2.7, 0.35], [2, 3.1, 0.35], [3.4, 1.4, 0.5], [-3.2, 1.5, 0.6]], door: 2.4 }, t_hall_org: { solid: [[-1.6, 0.2, 1.2], [1.6, 0.2, 1.2], [-1.6, -1.6, 1.2], [1.6, -1.6, 1.2], [0, -0.7, 1.6], [-3, 2.7, 0.35], [3, 2.7, 0.35], [2, 3.1, 0.35], [-2, 3.1, 0.35], [3.6, -0.5, 0.6], [-3.5, 0.9, 0.9]], door: 2.4 },
   t_barrow_org: { solid: [[0, -0.8, 3.7], [-1.8, 2.3, 1.1], [1.8, 2.3, 1.1], [-3, 0.5, 1.5], [3, 0.5, 1.5], [-2.2, 3.7, 0.3], [2.2, 3.7, 0.3]], door: 3.6 }, // (the Death Knight's: the same old hill, under another city)
-  lm_org_pool: { solid: [[-2.6, 0, 2.6], [0, 0, 3.2], [2.6, 0, 2.6]] }, lm_org_chasm: { solid: [[-1, 0, 2.2], [1, 0, 2.2]] }, lm_org_watch: { solid: [[0, 0, 2]] },
+  lm_org_pool: { solid: [[-2.6, 0, 2.3], [0, 0, 3], [2.6, 0, 2.3]] }, lm_org_chasm: { solid: [[-1, 0, 2.2], [1, 0, 2.2]] }, lm_org_watch: { solid: [[0, 0, 2]] },
   lm_org_gate: { solid: [] }, lm_org_tusks: { solid: [[-3.2, 0, 0.7], [3.2, 0, 0.7]] }, lm_org_lantern: { solid: [[0, 0, 0.5]] }, lm_org_coldfire: { solid: [[0, 0, 0.4]] }, lm_org_bonfire: { solid: [[0, 0, 1.4]] },
   lm_org_banner: { solid: [[0, 0, 0.4]] }, lm_org_sign: { solid: [[-0.7, 0, 0.35], [0.7, 0, 0.35]] }, lm_org_spikes: { solid: [[-1, 0, 0.5], [0, 0, 0.5], [1, 0, 0.5]] }, lm_org_ring: { solid: [[-4, 0, 0.7], [4, 0, 0.7], [-3.6, -2.4, 0.7], [3.6, -2.4, 0.7], [-3.6, 2.4, 0.7], [3.6, 2.4, 0.7]] },
 };
@@ -39,7 +40,7 @@ export const orgDoor = (kind: string): number | undefined => BUILT[kind]?.door;
 /** What stands where, in metres about the middle (x east, z south), and the way it faces. */
 const SPOTS: Spot[] = [
   // The Valley of Strength, inside the gate.
-  ['lm_org_gate', 0, 37.5, S], ['lm_org_skytower', -10.5, 6.4, S], ['t_tavern_org', 10, 6.6, S], ['t_market_org', 20, 10, -0.5], ['t_home_b_org', -19, 21.6, 1.2], ['t_home_a_org', 14.5, 22.6, -1.2],
+  ['lm_org_gate', 0, 37.1, S], ['lm_org_skytower', -10.5, 6.4, S], ['t_tavern_org', 10, 6.6, S], ['t_market_org', 20, 10, -0.5], ['t_home_b_org', -19, 21.6, 1.2], ['t_home_a_org', 14.5, 22.6, -1.2],
   ['t_meeting_stone', 0, 16, S, MEETING.scale], ['t_meeting_ring', 0, 16, S, 1], ['lm_org_bonfire', -9.5, 22, S], ['lm_org_banner', -4.2, 27.6, S], ['lm_org_banner', 4.2, 27.6, S], ['lm_org_lantern', -5.6, 12, S], ['lm_org_lantern', 5.8, 11.4, S],
   // The way west, and the Valley of Spirits: the trolls' lodges round their pool.
   ['lm_org_tusks', -26, 19.2, 1.3], ['t_sanctum_org', -53.2, 15.6, S], ['t_church_org', -39.4, 14.6, S], ['lm_org_pool', -46, 26.6, S], ['lm_org_watch', -34.6, 28.4, -0.5], ['lm_totem', -57, 23.5, E], ['lm_org_sign', -33.5, 16.4, -0.3],
@@ -91,7 +92,7 @@ export const outOf = (x: number, z: number): number => outside(PLAN.open, x, z);
 /** Orgrimmar, laid out about `mid`. */
 export function layOrgrimar(mid: Vec, name: string): Town {
   const t = layOpen({
-    ...PLAN, rim: 'lm_org_cliff_', spots: SPOTS, bits: BITS, streets: STREETS, folk: FOLK, start: [0, 27], board: [7.4, 21.4], gate: [0, 38], shut: 33, // (the gate's pass shut short of the gate)
+    ...PLAN, rim: 'lm_org_cliff_', spots: SPOTS, bits: BITS, streets: STREETS, folk: FOLK, start: [0, 27], board: [7.4, 21.4], gate: [0, 38], shut: 35.5, // (the gate's pass shut at the foot of the gate)
     // The wyvern master at the Sky Tower's foot, his wyvern on its roost beside him.
     flight: { at: [-17.6, 13.6], face: 0.35, land: [-14.6, 17.2], roost: { at: [-20.9, 13.2], face: 0.5 }, beast: 'wyvern', flyer: 'folk_flyer_orc' },
   }, k => BUILT[k], mid, name);

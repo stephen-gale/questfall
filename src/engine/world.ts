@@ -21,6 +21,7 @@ import { QUESTS, killQuest } from './talents';
 import { arrivalPieces, dressOf, dungeonFloor, dungeonProps } from './dungeons';
 import { farmFields, markRadius, placeMarksAt, type Mark, type MarkKind } from './landmarks';
 import { layMap, MAPS, mapOf, type HallStyle, type ZoneId } from './maps';
+import { GIRTH } from './girth';
 import { HOME_SCENERY, type HomeScenery } from './homeScenery';
 import { FAR_SCENERY } from './scenery';
 import type { FarId } from './maps/continents';
@@ -271,7 +272,7 @@ export function zone(seed: number): Zone {
   while (cached.size >= KEEP_ZONES) {
     const old = cached.keys().next().value!;
     cached.delete(old);
-    for (const k of [...propCache.keys()]) if (k.startsWith(`${old}:`)) propCache.delete(k);
+    for (const cells of [propCache, mended]) for (const k of [...cells.keys()]) if (k.startsWith(`${old}:`)) cells.delete(k);
   }
   const kind = zoneKind(seed), z = kind === 'town' ? townZone(seed) : biomeZone(seed, kind);
   cached.set(seed, z); lastSeed = seed; lastZone = z;
@@ -760,7 +761,7 @@ const PEBBLES = letters('f_rock_2', 8);
 const GRASS = [...letters('f_grass_1', 2), ...letters('f_grass_2', 2)]; // the lighter tufts only (the denser ones cost ~10× the triangles)
 const pick = <T,>(r: number, list: T[]) => list[Math.min(list.length - 1, Math.floor(r * list.length))];
 
-const propCache = new Map<string, Prop[]>();
+const propCache = new Map<string, Prop[]>(), mended = new Map<string, Prop[]>();
 
 /** Trees taken out from round a landmark and from between it and the camera (which looks from the south; further for the great
  *  woods' tall trees), so no canopy hides it. Only where you can walk: a wall's trees stay. */
@@ -776,6 +777,47 @@ const markLook = (z: Zone, p: Prop): Prop => p.kind === 'lm_crag_b' ? { ...p, ki
 /** The scenery in one cell: trees thicken with distance from open ground, rocks and bushes scatter, camps get tents
  *  and crates, the ruins get walls and pillars, and mountains ring the edge of the zone. */
 export function cellProps(seed: number, cx: number, cz: number): Prop[] {
+  const key = `${seed}:${cx}:${cz}`, hit = mended.get(key);
+  if (hit) return hit;
+  const own = setProps(seed, cx, cz), more = edgeRocks(seed, cx, cz), all = more.length ? [...own, ...more] : own;
+  mended.set(key, all);
+  return all;
+}
+
+/** No invisible walls (Steve, 2026-12-25: "If there needs to be an obstruction make sure it's visible"). A cell of a wild zone's solid
+ *  ground stops you all along its edge, but its rocks and trees stand where they fell: wherever that leaves a stretch of the edge with
+ *  nothing near it, one more of the rocks round there, big enough to be what stops you. */
+const EDGE = { every: 1, near: 0.85, size: 1.25, least: 0.3 }; // (m: how often an edge is looked at, how far from it something must stand, how far out the rock put there does, and the least worth counting)
+const girthOf = (p: Prop) => (GIRTH[p.kind.split('~')[0]] ?? 0) * p.scale;
+function edgeRocks(seed: number, cx: number, cz: number): Prop[] {
+  const z = zone(seed), dg = z.dungeons[0], k = `${cx},${cz}`;
+  if (!dg || dg.dungeon || !cellInBox(dg.box, cx, cz)) return [];
+  const walked = (i: number, j: number) => { const n = `${cx + i},${cz + j}`; return dg.open.has(n) || !!dg.woods?.has(n); };
+  if (walked(0, 0) || dg.lava.has(k) || dg.built.has(k)) return [];
+  const sides = DIRS.filter(([i, j]) => walked(i, j));
+  if (!sides.length) return [];
+  const by = AROUND.flatMap(([i, j]) => setProps(seed, cx + i, cz + j)).filter(p => girthOf(p) >= EDGE.least), out: Prop[] = [];
+  let like: Prop | undefined;
+  for (const [i, j] of sides) for (let t = EDGE.every / 2; t < CELL; t += EDGE.every) {
+    const x = i ? (cx + (i > 0 ? 1 : 0)) * CELL : cx * CELL + t, y = j ? (cz + (j > 0 ? 1 : 0)) * CELL : cz * CELL + t;
+    if ([...by, ...out].some(p => Math.hypot(p.x - x, p.z - y) < girthOf(p) + EDGE.near)) continue;
+    // (Like the biggest rock by it; where there's none, the zone's own; its bushiest growth where it has no rock.)
+    like ??= rockBy(z, by, hash(cx, cz, 3));
+    const n = out.length, big = EDGE.size * (0.9 + hash(cx, cz, 5 + n) * 0.35), inn = EDGE.size * 0.8;
+    out.push({ kind: like.kind, x: x - i * inn + (j ? (hash(cx, cz, 9 + n) - 0.2) * 0.8 : 0), z: y - j * inn + (i ? (hash(cx, cz, 9 + n) - 0.2) * 0.8 : 0), rot: hash(cx, cz, 13 + n) * 6.28, scale: like.scale * big / girthOf(like), r: 0 });
+  }
+  return out;
+}
+function rockBy(z: Zone, by: Prop[], n: number): Prop {
+  const most = (l: Prop[]) => l.reduce<Prop | undefined>((b, p) => (!b || girthOf(p) > girthOf(b) ? p : b), undefined), near = by.filter(p => /rock/.test(p.kind));
+  if (near.length) return most(near)!;
+  const S = FAR_SCENERY[z.kind as FarId] ?? HOME_SCENERY[z.kind], own = (S?.rock ?? []).filter(([k]) => /rock/.test(k) && GIRTH[k.split('~')[0]]);
+  if (own.length) { const [kind, scale] = pick(n, own); return { kind, x: 0, z: 0, rot: 0, scale, r: 0 }; }
+  return most(by) ?? { kind: pick(n, ['rock_a', 'rock_b', 'rock_d']), x: 0, z: 0, rot: 0, scale: PROP_SCALE, r: 0 };
+}
+
+/** What a cell is set out with. */
+function setProps(seed: number, cx: number, cz: number): Prop[] {
   const key = `${seed}:${cx}:${cz}`;
   const hit = propCache.get(key);
   if (hit) return hit;
