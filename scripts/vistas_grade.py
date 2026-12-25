@@ -69,9 +69,9 @@ def grade(src, out, k):
     lum = a.max(2, keepdims=True)
     hot = a * step(.62, .98, lum)
     hot = hot * (1 - sky * .6)
-    a = 1 - (1 - a) * (1 - blur(hot, 9) * .42) * (1 - blur(hot, 38) * .5)
+    a = 1 - (1 - a) * (1 - blur(hot, 9) * .08) * (1 - blur(hot, 38) * .08)
     if dark:
-        a = 1 - (1 - a) * (1 - glow * .16)
+        a = 1 - (1 - a) * (1 - glow * .06)
 
     # A film's colours: deeper shadows leaning blue-green, warm lights, a little less colour, more contrast.
     lum = (a @ np.array([.3, .59, .11], np.float32))[..., None]

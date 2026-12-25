@@ -48,6 +48,7 @@ for (const d of [OUT, path.join(ROOT, 'public/vistas')]) fs.mkdirSync(d, { recur
           if (s !== v.scene) return draw(s, c);
           v.player.root.visible = false; if (v.playerShadow) v.playerShadow.visible = false;
           S.on.value = 0; S.near.value = 0; S.ring.value = 0;
+          v.usable.group.visible = false; // (no building lit up as one you can use: Steve, "Don't show buildings glowing")
           // (Down by the ground, a longer lens, looking a little up: what's there stands tall against the sky.)
           const a = v.camYaw; c.position.y -= 1; c.fov = 44; c.updateProjectionMatrix();
           c.lookAt(c.position.x + Math.sin(a) * Math.cos(v.up), c.position.y + Math.sin(v.up), c.position.z + Math.cos(a) * Math.cos(v.up));
