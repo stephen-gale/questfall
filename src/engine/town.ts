@@ -5,7 +5,8 @@
 // Every zone out in the wild has a small settlement where you land: a few houses and buildings inside a wall with a gate
 // open, and the flight master.
 import { FLIER, settlers, type Beast, type People } from './peoples';
-import { CITY_NAMES, type Faction } from './sides';
+import { capitalDoor, HALLS } from './capitals';
+import { CITY_NAMES, type City } from './sides';
 import { MEETING } from './meeting';
 import { orgDoor, orgSolids } from './orgrimar';
 import type { Vec } from './types';
@@ -35,7 +36,7 @@ export const HERALD = { side: 3.4, in: 5.5 };
 export const TRAINER_PIECE: Record<string, string> = { knight: 't_barracks_', archer: 't_archery_', mage: 't_sanctum', rogue: 't_barracks_', priest: 't_church_', warlock: 't_hall_', paladin: 't_church_', shaman: 't_totems_', druid: 't_grove_', dreadknight: 't_barrow_' };
 /** Where a side's class learns: Orgrimar's own halls (the Hall of the Brave, the Hunter's Hall, Grommash Hold...: orgrimar.ts). */
 const HORDE_PIECE: Record<string, string> = { ...TRAINER_PIECE, rogue: 't_den_', paladin: 't_hold_', shaman: 't_hold_' };
-export const trainerPiece = (cls: string, side: Faction): string => (side === 'horde' ? HORDE_PIECE : TRAINER_PIECE)[cls] ?? 't_barracks_';
+export const trainerPiece = (cls: string, city: City): string => (city === 'orgrimar' ? HORDE_PIECE : city === 'kingsreach' ? TRAINER_PIECE : null)?.[cls] ?? (city === 'kingsreach' || city === 'orgrimar' ? 't_barracks_' : HALLS[city][cls as keyof typeof HALLS[typeof city]]?.[0] ?? 't_barracks_');
 export const GRAND = { scale: 1.12, tower: 6.05, towerR: 3.0, statues: 3, across: 5, first: 8, apart: 6.5 };
 export const SIDE_OUT: Record<Side, Vec> = { n: { x: 0, z: -1 }, s: { x: 0, z: 1 }, w: { x: -1, z: 0 }, e: { x: 1, z: 0 } };
 
@@ -399,7 +400,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   for (const q of pieces) {
     const k = /^t_(home_[a-e]|tavern|blacksmith|church|windmill|lumbermill|barracks|archery|sanctum|hall|lodge|totems|barrow)(?:_|$)/.exec(q.kind)?.[1];
     if (!k) continue;
-    const dd = orgDoor(q.kind) ?? (FOOT[k] ? FOOT[k][1] : SIZE[k] - 0.4), door = { x: q.x + Math.sin(q.rot) * dd, z: q.z + Math.cos(q.rot) * dd };
+    const dd = orgDoor(q.kind) ?? capitalDoor(q.kind) ?? (FOOT[k] ? FOOT[k][1] : SIZE[k] - 0.4), door = { x: q.x + Math.sin(q.rot) * dd, z: q.z + Math.cos(q.rot) * dd };
     let best = c, bd = Infinity;
     for (const [a, b] of streets) {
       const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((door.x - a.x) * dx + (door.z - a.z) * dz) / l2)) : 0;
@@ -568,6 +569,6 @@ export function overlook(t: Town): { at: Vec; face: number } | null {
 
 /** In front of a building's door (it faces its street): where to walk up to it. */
 export function doorOf(q: { kind: string; x: number; z: number; rot: number }, out = 1.5): Vec {
-  const k = /^t_([a-z]+?)(?:_[a-z]+)?$/.exec(q.kind)?.[1] ?? '', dd = (orgDoor(q.kind) ?? (FOOT[k] ? FOOT[k][1] : SIZE[k] ?? 3)) + out;
+  const k = /^t_([a-z]+?)(?:_[a-z]+)?$/.exec(q.kind)?.[1] ?? '', dd = (orgDoor(q.kind) ?? capitalDoor(q.kind) ?? (FOOT[k] ? FOOT[k][1] : SIZE[k] ?? 3)) + out;
   return { x: q.x + Math.sin(q.rot) * dd, z: q.z + Math.cos(q.rot) * dd };
 }

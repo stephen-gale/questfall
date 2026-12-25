@@ -5,17 +5,16 @@
 // behind, the Drag winding up the east side to the Valley of Honor, and the Valley of Wisdom in the north-west.
 // Where you can walk is orgrimar.plan.json's `open` (round-ended strips), which the cliffs are cut from too.
 import PLAN from './orgrimar.plan.json';
+import { layOpen, outside, type Built, type Folk, type Spot } from './capitals/lay';
 import { MEETING } from './meeting';
 import type { Town } from './town';
 import type { Vec } from './types';
 
-type Piece = Town['pieces'][number];
-type Spot = [kind: string, x: number, z: number, face: number, scale?: number];
 const S = 0, E = Math.PI / 2, W = -Math.PI / 2;
 
 /** Its buildings (scripts/blender/lm_orgrimar.py; ui/world.ts ALIAS says which model): what's solid ([x, z toward the door, r], in
  *  the building's own frame) and how far from its middle the door is. */
-const BUILT: Record<string, { solid: [number, number, number][]; door?: number }> = {
+const BUILT: Record<string, Built> = {
   t_home_a_org: { solid: [[0, 0, 2.8]], door: 2.9 }, t_home_b_org: { solid: [[0, 0, 2.9]], door: 3 }, t_home_c_org: { solid: [[0, 0, 3], [2.4, 3.8, 0.8]], door: 3.1 },
   t_home_e_org: { solid: [[-1.6, 0, 3.4], [1.6, 0, 3.4], [-1.9, 4.9, 0.4], [1.9, 4.9, 0.4], [0, 3.6, 0.9]], door: 5 },
   t_home_d_org: { solid: [[0, 0, 3.6], [3.3, 3.4, 0.9]], door: 3.7 },
@@ -66,7 +65,7 @@ const STREETS: [number, number][][] = [
 ];
 
 /** Who's about: where, which way, and for the walkers the way they walk. */
-const FOLK: [kind: string, x: number, z: number, face: number, walk?: [number, number][]][] = [
+const FOLK: Folk[] = [
   ['folk_guard_orc', -3.4, 30.4, S], ['folk_guard_orc', 3.4, 30.4, S], ['folk_guard_orc', -6.6, 13.2, 0.3], ['folk_guard_tauren', -35.6, -22, 0.2], ['folk_guard_tauren', -46.4, -22, -0.2], ['folk_guard_orc', 38.4, -23.4, 0.2], ['folk_guard_orc', 45.8, -23.4, -0.2], ['folk_guard_deathless', 3, -17.2, 0], ['folk_guard_orc', 41.4, -11.4, 1.2],
   ['folk_man_orc', -11.8, 19.6, 2.4], ['folk_woman_orc', -10.2, 19.2, -2.6], ['folk_goodwife_orc', 7.4, 12.6, 0.5], ['folk_worker_orc', 17.2, 16.6, -2.8], ['folk_man_troll', 18.6, 17, -2.4], ['folk_goodwife_tauren', 14, 14, 2],
   ['folk_man_troll', -42.4, 21.2, 0.4], ['folk_woman_troll', -50, 22.2, 1.6], ['folk_worker_troll', -40.6, 23, -1.2], ['folk_woman_troll', -55, 27.4, 1.4],
@@ -79,47 +78,15 @@ const FOLK: [kind: string, x: number, z: number, face: number, walk?: [number, n
 ];
 
 /** How far a point (about the middle) is outside the open ground: under 0 on it. */
-export function outOf(x: number, z: number): number {
-  let best = Infinity;
-  for (const [ax, az, bx, bz, r] of PLAN.open) {
-    const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)) : 0;
-    best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t) - r);
-  }
-  return best;
-}
-/** The rock's foot, solid: a band of posts just past the open ground, a body's width apart; the gate's pass shut short of the gate. */
-const ROCK = { step: 1.2, from: 0.75, to: 2.3, r: 0.95, gate: 33 };
+export const outOf = (x: number, z: number): number => outside(PLAN.open, x, z);
 
 /** Orgrimar, laid out about `mid`. */
 export function layOrgrimar(mid: Vec, name: string): Town {
-  const at = (x: number, z: number): Vec => ({ x: mid.x + x, z: mid.z + z }), pieces: Piece[] = [], lanes: [Vec, Vec][] = [];
-  const streets = STREETS.map(([a, b]) => [at(...a as [number, number]), at(...b as [number, number])] as [Vec, Vec]);
-  for (const [n, x, z] of PLAN.cliffs) pieces.push({ kind: `lm_org_cliff_${n}`, ...at(x, z), rot: 0, scale: 1, r: 0 });
-  for (let x = -PLAN.wide / 2 - 3; x <= PLAN.wide / 2 + 3; x += ROCK.step) for (let z = -PLAN.deep / 2 - 3; z <= PLAN.deep / 2; z += ROCK.step) {
-    const d = outOf(x, z), shut = z > ROCK.gate && d <= ROCK.from; if (!shut && (d < ROCK.from || d > ROCK.to)) continue;
-    pieces.push({ kind: '_wall', ...at(x, z), rot: 0, scale: 1, r: ROCK.r });
-  }
-  for (const [kind, x, z, rot, scale = 1] of SPOTS) {
-    const p = at(x, z), own = BUILT[kind], c = Math.cos(rot), s = Math.sin(rot);
-    pieces.push({ kind, ...p, rot, scale, r: kind === 't_meeting_stone' ? MEETING.solid : own || kind === 't_meeting_ring' ? 0 : 0.5 });
-    for (const [lx, lz, r] of own?.solid ?? []) pieces.push({ kind: '_wall', x: p.x + lx * c + lz * s, z: p.z - lx * s + lz * c, rot: 0, scale: 1, r });
-    if (kind === 't_meeting_ring') for (const sx of [-1, 1]) for (const sz of [-1, 1]) pieces.push({ kind: '_wall', x: p.x + sx * MEETING.stones * Math.SQRT1_2, z: p.z + sz * MEETING.stones * Math.SQRT1_2, rot: 0, scale: 1, r: 0.4 });
-    if (!own?.door) continue;
-    // (A path from its door to the nearest street.)
-    const door = { x: p.x + s * own.door, z: p.z + c * own.door }; let best = door, bd = Infinity;
-    for (const [a, b] of streets) {
-      const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((door.x - a.x) * dx + (door.z - a.z) * dz) / (dx * dx + dz * dz))), q = { x: a.x + dx * t, z: a.z + dz * t }, d = Math.hypot(q.x - door.x, q.z - door.z);
-      if (d < bd) { bd = d; best = q; }
-    }
-    lanes.push([door, best]);
-  }
-  for (const [kind, x, z, rot, scale = 1] of BITS) if (scale > 0.1) pieces.push({ kind, ...at(x, z), rot, scale, r: /palm|rack|target/.test(kind) ? 0.4 : 0 });
-  const folk: Town['folk'] = FOLK.map(([kind, x, z, face, walk]) => ({ kind, at: walk ? at(...walk[0]) : at(x, z), face, ...(walk && { walk: walk.map(w => at(...w)) }) }));
-  const inn = SPOTS.find(q => q[0] === 't_tavern_org')!, hearth = at(inn[1], inn[2] + BUILT.t_tavern_org.door! + 1.8);
-  // The wyvern master at the Sky Tower's foot, his wyvern on its roost beside him.
-  const flight: Town['flight'] = { at: at(-17.6, 13.6), face: 0.35, land: at(-14.6, 17.2), roost: { at: at(-20.9, 13.2), face: 0.5 }, beast: 'wyvern' };
-  pieces.push({ kind: 'lm_org_cleft', ...at((PLAN.cleft[0] + PLAN.cleft[2]) / 2, PLAN.cleft[1]), rot: 0, scale: 1, r: 0 });
-  pieces.push({ kind: 'lm_roost_wyvern', ...flight.roost!.at, rot: flight.roost!.face, scale: 1, r: 1.3 }, { kind: 'lm_flag_wyvern', x: flight.at.x + 1.5, z: flight.at.z - 0.6, rot: 0, scale: 0.92, r: 0 });
-  folk.push({ kind: 'folk_flyer_orc', at: flight.at, face: flight.face, flight: true });
-  return { name, wide: PLAN.wide, deep: PLAN.deep, colour: 'red', x: mid.x, z: mid.z, gates: [{ side: 's', at: at(0, 38) }], start: at(0, 27), streets, lanes, pieces, folk, givers: [], hearth, flight, board: at(7.4, 21.4), canyon: true };
+  const t = layOpen({
+    ...PLAN, rim: 'lm_org_cliff_', spots: SPOTS, bits: BITS, streets: STREETS, folk: FOLK, start: [0, 27], board: [7.4, 21.4], gate: [0, 38], shut: 33, // (the gate's pass shut short of the gate)
+    // The wyvern master at the Sky Tower's foot, his wyvern on its roost beside him.
+    flight: { at: [-17.6, 13.6], face: 0.35, land: [-14.6, 17.2], roost: { at: [-20.9, 13.2], face: 0.5 }, beast: 'wyvern', flyer: 'folk_flyer_orc' },
+  }, k => BUILT[k], mid, name);
+  t.pieces.push({ kind: 'lm_org_cleft', x: mid.x + (PLAN.cleft[0] + PLAN.cleft[2]) / 2, z: mid.z + PLAN.cleft[1], rot: 0, scale: 1, r: 0 });
+  return t;
 }

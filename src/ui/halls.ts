@@ -6,7 +6,7 @@
 // It costs less than what it replaces: the black was the zone's lit ground, drawn for every pixel of it.
 import * as THREE from 'three';
 import { MAPS, OPEN_AIR, type HallStyle, type ZoneId } from '../engine/maps';
-import { CELL, type Cave, type ZoneKind } from '../engine/world';
+import { CELL, type Cave, type Scene, type ZoneKind } from '../engine/world';
 import { U, effects } from './gfx';
 import { HAZE, HAZE_GLSL, type Lamp } from './light';
 
@@ -54,9 +54,9 @@ const OWN: Partial<Record<ZoneKind, Partial<(typeof HALL)[HallStyle]>>> = {
   ulduar: { mist: 0x545050, stone: 0x6c6050, moon: 0 }, trialcrusader: { mist: 0x4c4238, moon: 0 }, icecrowncitadel: { mist: 0x28505c, moon: 0 },
 };
 /** The dark a roofed dungeon's far end goes into (null: not one), given its haze's colour. */
-export function darkOf(k: ZoneKind, fog: number): THREE.Color | null {
-  const m = MAPS[k as ZoneId]; if (!m || !(m.dungeon || m.hall) || OPEN_AIR.has(k)) return null;
-  const L = m.hall && { ...HALL[m.hall], ...OWN[k] };
+export function darkOf(k: Scene, fog: number): THREE.Color | null {
+  const m = MAPS[k as ZoneId]; if (!m || !(m.dungeon || m.hall) || OPEN_AIR.has(k as ZoneKind)) return null;
+  const L = m.hall && { ...HALL[m.hall], ...OWN[k as ZoneKind] };
   return L ? new THREE.Color(L.deep).lerp(new THREE.Color(L.mist), 0.16) : dim(new THREE.Color(fog));
 }
 /** A haze's colour as near to black as the halls' own dark. */

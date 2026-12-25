@@ -10,17 +10,16 @@ import { ABILITY_ICON, ARCHER_GLYPH, PAINTED_ONE } from './layout';
 import { bothHands } from './ik';
 import { Portal } from './portal';
 import { heightAt, prepareTerrain, setTerrain, withTerrain } from './terrain';
-import { bearing, homeOf, inbound, zoneRect } from '../engine/sim';
+import { flightBearing, flightSeed, homeOf, inbound, zoneRect } from '../engine/sim';
 import { ARPG, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import { rareNamed } from '../engine/rares';
 import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type GuardianMove, type MoveLook } from '../engine/guardians';
 import { foesOf, isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type RivalType } from '../engine/rivals';
-import { sideOf } from '../engine/sides';
 import { rivalGear } from './rivalGear';
 import { LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
-import { MAPS } from '../engine/maps';
-import { CELL, campFire, cellProps, tarOf, sceneKind, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type Zone, type ZoneKind } from '../engine/world';
+import { lookOf } from '../engine/maps';
+import { CELL, campFire, cellProps, tarOf, sceneKind, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type Zone } from '../engine/world';
 import { SETTLEMENT } from '../engine/town';
 import type { Beast } from '../engine/peoples';
 import { QUESTS, con, killQuest, type Con } from '../engine/talents';
@@ -317,7 +316,7 @@ const bossTop = (t: EnemyType, more = 0) => { const h = guardianOf(t) && heightO
 /** The clip an enemy stands about in. */
 export const idleClip = (type: EnemyType) => CLIPS[type].idle;
 /** A zone's light (View.LIGHT, LOOKS): a wild zone its biome's, the city the forest's. */
-const lightOf = (seed: number): DungeonKind => { const z = zone(seed); return z.kind === 'town' ? (z.town?.canyon ? MAPS.durotar.look : 'forest') : z.dungeons[0]?.kind ?? 'forest'; };
+const lightOf = (seed: number): DungeonKind => { const z = zone(seed); if (z.kind !== 'town') return z.dungeons[0]?.kind ?? 'forest'; const l = lookOf(sceneKind(seed)); return l === 'town' ? 'forest' : l; };
 
 export type Ways = { idle: string; run: string; hurt: string; stun: string; death: string; spawn?: string; walk?: string; runScale: number };
 const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType>, Ways> = {
@@ -1393,9 +1392,9 @@ export class View {
     const f = s.player.flight;
     if (f) {
       if (f.leg !== 0) return;
-      const seed = zoneSeed(s.townSeed, f.to), from = zoneKind(s.worldSeed) as ZoneKind;
+      const seed = flightSeed(s, f);
       this.prepareAhead(seed, () => {
-        const w = inbound(zone(seed), bearing(from, f.to, sideOf(s.townSeed))), L = Math.hypot(w.end.x - w.from.x, w.end.z - w.from.z), pts: Vec[] = [];
+        const w = inbound(zone(seed), flightBearing(s, f)), L = Math.hypot(w.end.x - w.from.x, w.end.z - w.from.z), pts: Vec[] = [];
         for (let d = 0; d <= L; d += 40) pts.push({ x: w.from.x + (w.end.x - w.from.x) * d / L, z: w.from.z + (w.end.z - w.from.z) * d / L });
         return pts;
       });
@@ -1721,7 +1720,7 @@ export class View {
   private saddle(s: State) {
     const f = s.player.flight;
     if (!f) { this.flying = null; return; }
-    this.flying ??= zone(f.leg === 0 ? s.worldSeed : zoneSeed(s.townSeed, f.to)).flight.beast ?? 'gryphon';
+    this.flying ??= zone(f.leg === 0 ? s.worldSeed : flightSeed(s, f)).flight.beast ?? 'gryphon';
     if (this.flying === this.flier) return;
     if (!ready(this.flying)) { void request([this.flying]); return; }
     const host = this.gryphon.root.parent; host?.remove(this.gryphon.root); freeFigure(this.gryphon.root);

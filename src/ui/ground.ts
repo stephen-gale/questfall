@@ -130,6 +130,41 @@ const noise: Paint = (g, S, r) => {
   g.globalAlpha = 1; g.filter = 'none';
 };
 
+/** The capitals' paving (capitalLook.ts), as pale greys to be tinted, a tile 4 m square: great flagstones in uneven courses,
+ *  metal plates with a raised rib, small bricks laid in a bond, or marble squares with an inlaid lozenge at each corner. */
+export type Paving = 'slabs' | 'plates' | 'bricks' | 'marble';
+const PAVING: Record<Paving, Paint> = {
+  slabs: (g, S, r) => {
+    for (let j = 0; j < 4; j++) { const h = S / 4, off = (j % 2) * S / 6 + r() * 10; for (let i = 0; i < 3; i++) stoneOf(g, r, off + i * S / 3, j * h, S / 3, h, 5, 168 + r() * 44); }
+  },
+  bricks: (g, S, r) => { for (let j = 0; j < 12; j++) for (let i = 0; i < 6; i++) stoneOf(g, r, (i + (j % 2) / 2) * S / 6, j * S / 12, S / 6, S / 12, 3, 150 + r() * 62); },
+  plates: (g, S, r) => {
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) {
+      const w = S / 2, x = i * w, y = j * w; stoneOf(g, r, x, y, w, w, 5, 176 + r() * 24);
+      g.strokeStyle = 'rgba(90,90,100,.55)'; g.lineWidth = 5; g.beginPath(); g.arc(x + w / 2, y + w / 2, w * 0.33, 0, 6.283); g.stroke();
+      g.strokeStyle = 'rgba(245,240,255,.5)'; g.lineWidth = 2; g.beginPath(); g.arc(x + w / 2, y + w / 2 - 2, w * 0.33, 0, 6.283); g.stroke();
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.785; g.fillStyle = 'rgba(80,80,90,.7)'; blob(g, x + w / 2 + Math.cos(a) * w * 0.56, y + w / 2 + Math.sin(a) * w * 0.56, 4, 4); }
+    }
+  },
+  marble: (g, S, r) => {
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const w = S / 3; stoneOf(g, r, i * w, j * w, w, w, 3, 192 + r() * 26); }
+    for (let k = 0; k < 14; k++) { g.strokeStyle = 'rgba(150,140,135,.28)'; g.lineWidth = 1 + r() * 1.5; let x = r() * S, y = r() * S; g.beginPath(); g.moveTo(x, y); for (let n = 0; n < 4; n++) { x += (r() - 0.3) * 40; y += (r() - 0.5) * 40; g.lineTo(x, y); } g.stroke(); }
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const x = i * S / 3, y = j * S / 3, d = S * 0.045; g.fillStyle = '#8c5a50'; g.beginPath(); g.moveTo(x, y - d); g.lineTo(x + d, y); g.lineTo(x, y + d); g.lineTo(x - d, y); g.closePath(); g.fill(); }
+  },
+};
+/** One stone of a paving: its joint, its face, the light along its top edge, a chip or two. */
+function stoneOf(g: CanvasRenderingContext2D, r: () => number, x: number, y: number, w: number, h: number, joint: number, v: number) {
+  g.fillStyle = rgb([v, v * 0.985, v * 0.96]); g.fillRect(x + joint / 2, y + joint / 2, w - joint, h - joint);
+  g.fillStyle = 'rgba(255,252,244,.22)'; g.fillRect(x + joint / 2, y + joint / 2, w - joint, 2.5); g.fillStyle = 'rgba(30,26,30,.28)'; g.fillRect(x + joint / 2, y + h - joint / 2 - 3, w - joint, 3);
+  for (let k = 0; k < 3; k++) { const d = r() < 0.5; g.fillStyle = d ? 'rgba(60,54,56,.13)' : 'rgba(255,250,240,.1)'; const rx = w * (0.08 + r() * 0.16), ry = h * (0.08 + r() * 0.14); blob(g, x + rx + r() * (w - 2 * rx), y + ry + r() * (h - 2 * ry), rx, ry); }
+}
+const pavings = new Map<Paving, THREE.Texture>();
+export function flagTile(p: Paving): THREE.Texture {
+  let t = pavings.get(p);
+  if (!t) { t = tile(512, 61 + p.length, '#5c5654', PAVING[p], 0.8); t.anisotropy = 4; pavings.set(p, t); }
+  return t;
+}
+
 /** The noise again three times finer in its green, so one look at it gives both (each look costs, on ground that fills the screen). */
 function finer(t: THREE.Texture) {
   const { data: d, width: S } = t.image as unknown as { data: Uint8Array; width: number };

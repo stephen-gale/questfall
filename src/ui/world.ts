@@ -21,7 +21,9 @@ import type { ZoneKind } from '../engine/world';
 import { effects, windOf, windy } from './gfx';
 import { heightAt } from './terrain';
 import { Pool, newPools, tiles, type Eye } from './cull';
-import type { HallStyle } from '../engine/maps';
+import { capitalModel } from '../engine/capitals';
+import { isCapital, type HallStyle } from '../engine/maps';
+import { CAPITAL_LOOKS, capitalFloor } from './capitalLook';
 import { dressOf } from '../engine/dungeons';
 import { CELL, WORLD, cellProps, openness, sceneKind, zone, zoneKind, type Prop } from '../engine/world';
 
@@ -278,7 +280,7 @@ function aliasOf(kind: string): ((typeof ALIAS)[string] & { lift?: boolean; styl
   const own = repainted(kind);
   if (own) return own;
   const cut = kind.indexOf('~');
-  if (!kind.startsWith(TALL) && cut < 0) return ALIAS[kind];
+  if (!kind.startsWith(TALL) && cut < 0) { const own = ALIAS[kind], file = own ? kind : capitalModel(kind); return own ?? (file === kind ? undefined : { file }); } // (a capital's hall: its own model)
   const b = bare(cut < 0 ? kind : kind.slice(0, cut)), base = ALIAS[b] ?? { file: b }, t = cut < 0 ? undefined : TINTS[kind.slice(cut + 1)];
   return { ...base, ...(kind.startsWith(TALL) && { lift: true }), ...(t && { mul: t.mul && base.mul ? t.mul.map((c, i) => c * base.mul![i]) as [number, number, number] : t.mul ?? base.mul, colour: { ...base.colour, ...(t.leaf && { Green: t.leaf, DarkGreen: t.leaf.map(c => c * 0.62) as [number, number, number] }), ...(t.wood && { Wood: t.wood }), ...(t.snow && { Snow: t.snow }) } }) };
 }
@@ -591,6 +593,7 @@ export class WorldView {
     const mat = new THREE.MeshLambertMaterial({ map: groundTexture(seed) });
     // (Past the zone's own floor, its country goes on in its own colour: green hills stood behind the desert's rocks, seen from behind him.)
     const dg0 = zone(seed).dungeons[0], past = dg0 && (FAR_LOOK[dg0.zone]?.floor ?? FLOORS[dg0.kind]);
+    const scene = sceneKind(seed), capital = isCapital(scene) ? scene : null;
     const red = zone(seed).town?.canyon && FAR_LOOK[sceneKind(seed)]?.floor; // (Orgrimar: the red earth of Durotar, open ground all of it)
     paintGround(mat, red ? new THREE.Color(red[0]).lerp(new THREE.Color(red[1]), 0.7) : past && new THREE.Color(past[0]).lerp(new THREE.Color(past[1]), 0.5)); // (painted grass and soil up close: ground.ts)
     // The ground, rolling (terrain.ts): a 2 m grid lifted here, with its normals, so the hills catch the light (its own
@@ -605,12 +608,15 @@ export class WorldView {
     // (In tiles, those off the screen left out; and none where an area's floor covers it whole, or the ground there was
     // painted twice over: well inside the floor's box, clear of its edges. None at all round built halls: halls.ts.)
     const covered = zone(seed).dungeons.map(({ box: b }) => [b.cx0 * CELL + UNDER, b.cz0 * CELL + UNDER, (b.cx1 + 1) * CELL - UNDER, (b.cz1 + 1) * CELL - UNDER]);
-    this.ground(tiles(geo, Math.round(GROUND.w / 2), Math.round(GROUND.h / 2), 16, (x0, z0, x1, z1) => !zone(seed).dungeons[0]?.hall && !covered.some(c => x0 >= c[0] && z0 >= c[1] && x1 <= c[2] && z1 <= c[3])), mat, 0, 0, 0, 1);
+    this.ground(tiles(geo, Math.round(GROUND.w / 2), Math.round(GROUND.h / 2), 16, (x0, z0, x1, z1) => !zone(seed).dungeons[0]?.hall && !covered.some(c => x0 >= c[0] && z0 >= c[1] && x1 <= c[2] && z1 <= c[3])), mat, 0, -(capital ? CAPITAL_LOOKS[capital].drop ?? 0 : 0), 0, 1);
     // The city's streets, its square and the paths to its doors paved with cobbles (a sheet over the ground there,
     // the stones repeating, a soft-edged mask saying where).
     yield;
     const tz = zone(seed);
-    if (tz.kind === 'town' && tz.town) this.group.add(cobbleSheet(tz.town, tz.town.canyon ? CANYON_PAVE : undefined));
+    if (tz.kind === 'town' && tz.town) {
+      const floor = capital && capitalFloor(capital, tz.town); if (floor) this.group.add(floor);
+      const stones = capital ? CAPITAL_LOOKS[capital].street : tz.town.canyon ? CANYON_PAVE : undefined; if (stones !== 0) this.group.add(cobbleSheet(tz.town, stones));
+    }
     // (A settlement's streets, square and door paths: dirt; a hall's camp stands on its tiles.)
     else if (tz.town && !tz.dungeons[0]?.hall) this.group.add(dirtSheet(tz.town, tz.kind, tz.dungeons[0]?.road));
     // Underground floors: rough dark stone in the cave, cold grey flagstones under the crypt's tiles; black rock

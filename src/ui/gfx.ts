@@ -14,7 +14,7 @@
 //   shadowed sides don't sink into the ground, a touch more colour, less of the distance haze, a darker contact shadow,
 //   and a thin dark outline round every mob (STANDOUT; the outline can be turned off in Settings → Graphics).
 import * as THREE from 'three';
-import type { DungeonKind, ZoneKind } from '../engine/world';
+import type { DungeonKind, Scene } from '../engine/world';
 import { lookOf } from '../engine/maps';
 import { HAZE, HAZE_GLSL, lightUp, setNight } from './light';
 
@@ -124,7 +124,10 @@ export const LOOKS: Record<DungeonKind, Look> = {
  *  out"), after the zone it stands for in WoW: Westfall Elwynn's fields gone gold, Desolace the canyons gone grey. `ground`
  *  multiplies the ground's colour, `gain` and `sat` the look's own grade over everything; `night` and `bright` stand in for the look's, `dim` is the cast of what no light reaches (light.ts). */
 interface Tone { rim?: number; ground?: [number, number, number]; gain?: [number, number, number]; sat?: number; night?: number; bright?: number; dim?: [number, number, number] }
-const TONES: Partial<Record<ZoneKind, Tone>> = {
+const TONES: Partial<Record<Scene, Tone>> = {
+  // The capitals (their grounds and light: farLooks.ts): Ironforge lit by its forge, Darnassus' violet night, the Exodar's pink crystal light, the Undercity's green gloom, Silvermoon's gold afternoon, Shattrath under a teal haze, Dalaran's clear cold day.
+  ironforge: { night: 0.62, bright: 1.25, gain: [1.05, 0.98, 0.9], dim: [1.45, 0.98, 0.66] }, darnassus: { night: 0.55, bright: 1.25, gain: [0.98, 0.96, 1.08], sat: 1.08 }, exodar: { night: 0.6, bright: 1.25, gain: [1.0, 0.95, 1.08], sat: 1.05, dim: [1.1, 0.92, 1.2] },
+  thunderbluff: { gain: [1.03, 1.0, 0.95] }, undercity: { night: 0.7, bright: 1.05, gain: [0.98, 1.02, 0.94], sat: 0.95, dim: [0.92, 1.12, 0.84] }, silvermoon: { bright: 1.05, gain: [1.04, 0.99, 0.94], sat: 1.05 }, shattrath: { night: 0.15, bright: 1.1, gain: [1.0, 1.01, 0.97] }, dalaran: { gain: [1.03, 0.98, 1.03], sat: 1.02 },
   westfall: { gain: [1.04, 1, 0.9] },
   redridge: { gain: [1.03, 0.98, 0.94] },
   arathi: { gain: [1.02, 1, 0.94] },
@@ -211,7 +214,7 @@ const TONES: Partial<Record<ZoneKind, Tone>> = {
   scarletgraveyard: { night: 0.75, dim: [1.05, 1.02, 0.95] },
 };
 /** The zone's tone over the look last applied. */
-export function applyTone(k: ZoneKind) {
+export function applyTone(k: Scene) {
   const t = TONES[k] ?? {}, look = lookOf(k), L = LOOKS[look === 'town' ? 'forest' : look], one: [number, number, number] = [1, 1, 1];
   U.groundTint.value.set(...(t.ground ?? one)); U.gradeGain.value.multiply(new THREE.Vector3(...(t.gain ?? one))); U.gradeSat.value *= t.sat ?? 1; U.rim.value.multiplyScalar(t.rim ?? 1);
   setNight(t.night ?? L.night, t.bright ?? L.bright, t.dim ?? one);

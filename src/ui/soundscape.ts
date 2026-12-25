@@ -2,8 +2,8 @@
 // its bed of ambience (scripts/build-sfx.py), its music (scripts/build-music.py), what's underfoot, and the odd sound off
 // in the distance. A zone goes by its look, a dungeon or raid by who built its halls, and PLACES says where one differs:
 // before, a dungeon went by its look alone, so the Scarlet halls, Gnomeregan and Naxxramas had a thunderstorm indoors.
-import { MAPS, type HallStyle } from '../engine/maps';
-import type { DungeonKind, ZoneKind } from '../engine/world';
+import { CAPITAL_LOOK, isCapital, MAPS, type HallStyle } from '../engine/maps';
+import type { DungeonKind, Scene } from '../engine/world';
 
 /** What's underfoot: the footsteps for each kind of ground (STEPS in audio.ts). */
 export type Ground = 'town' | 'forest' | 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | 'peaks' | 'haunted' | 'plains' | 'jungle' | 'cove' | 'canyons' | 'moonwood' | 'crater' | 'plague' | 'hinterlands' | 'barrens' | 'felwood';
@@ -47,7 +47,11 @@ const HALL: Record<HallStyle, Scape> = {
   scourge: { bed: 'scourge', music: 'scourge', step: 'crypt', far: [FAR.whisper, FAR.chains], echo: true }, sunk: { bed: 'sunk', music: 'sunk', step: 'crypt', far: [FAR.drip, FAR.groan], echo: true },
 };
 /** The zones, dungeons and raids that differ from their look or halls. */
-const PLACES: Partial<Record<ZoneKind, Partial<Scape>>> = {
+const PLACES: Partial<Record<Scene, Partial<Scape>>> = {
+  // The capitals.
+  ironforge: { bed: 'blackrock', music: 'keep', step: 'crypt', far: [FAR.stones, FAR.steam], echo: true }, darnassus: { bed: 'moonwood', music: 'moonwood', step: 'town', far: [FAR.chime] }, exodar: { bed: 'elven', music: 'nether', step: 'crypt', far: [FAR.chime], echo: true },
+  thunderbluff: { bed: 'highlands', music: 'hinterlands', step: 'plains' }, undercity: { bed: 'gaol', music: 'crypt', step: 'crypt', far: [FAR.drip, FAR.whisper], echo: true }, silvermoon: { bed: 'elven', music: 'elven', step: 'town', far: [FAR.chime] },
+  shattrath: { bed: 'highlands', music: 'nether', step: 'town' }, dalaran: { bed: 'highlands', music: 'elven', step: 'town', far: [FAR.chime] },
   // The old world.
   tirisfal: { bed: 'felwood', far: [FAR.whisper] }, silverpine: { far: undefined }, deadwind: { bed: 'plague', far: [FAR.whisper] }, epl: { far: [FAR.whisper] },
   desolace: { bed: 'savanna', music: 'barrens' }, durotar: { bed: 'savanna', music: 'barrens' }, mulgore: { music: 'hinterlands' }, blastedlands: { music: 'nether' },
@@ -71,16 +75,18 @@ const PLACES: Partial<Record<ZoneKind, Partial<Scape>>> = {
   pitofsaron: { music: 'scourge', far: [FAR.chains] }, trialchampion: { bed: 'snow', music: 'keep', step: 'desert', far: undefined, echo: false }, trialcrusader: { bed: 'keep', music: 'keep', step: 'desert', far: undefined }, obsidiansanctum: { bed: 'blackrock', far: [FAR.stones], echo: true },
 };
 
-const made = new Map<ZoneKind, Scape>();
+const made = new Map<Scene, Scape>();
 /** What a zone sounds like, or a cave or crypt you've walked into in it (`place`: State.place). */
-export function scapeOf(k: ZoneKind, place: string | null = null): Scape {
+export function scapeOf(k: Scene, place: string | null = null): Scape {
+  if (isCapital(k)) { let s = made.get(k); if (!s) made.set(k, s = { ...LOOK[CAPITAL_LOOK[k]], ...PLACES[k] }); return s; }
   if (k !== 'town' && !MAPS[k].dungeon && (place === 'cave' || place === 'crypt')) return LOOK[place];
   let s = made.get(k);
   if (!s) { const m = k === 'town' ? null : MAPS[k]; made.set(k, s = { ...(m?.hall ? HALL[m.hall] : LOOK[m ? m.look : 'town']), ...PLACES[k] }); }
   return s;
 }
 /** What's underfoot there: a settlement's cobbles, or the ground of the area you're in (a zone's others: State.place), or its own. */
-export function stepOf(k: ZoneKind, place: string | null): Ground {
+export function stepOf(k: Scene, place: string | null): Ground {
+  if (isCapital(k)) return scapeOf(k).step;
   if (place === 'town' && !(k !== 'town' && MAPS[k].dungeon)) return 'town';
   return scapeOf(k, place).step;
 }

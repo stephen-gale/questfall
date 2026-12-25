@@ -29,7 +29,7 @@ import { holds, hasSet, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, SE
 import { segDist } from './world';
 import { along, detour, route, townWay, wayRound } from './nav';
 import { GIVER_SPOTS, doorOf, inTown, overlook, trainerPiece } from './town';
-import { sideOf, type Faction } from './sides';
+import { CITIES, cityOf, sideOf, withCity, type City } from './sides';
 import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
 import { armOf, armsFrom, bossItem } from './bossLoot';
@@ -679,7 +679,7 @@ function pickWeighted(w: number[], r: number) {
 const remember = <T>(l: T[], x: T, max: number) => { const k = l.indexOf(x); if (k >= 0) l.splice(k, 1); l.unshift(x); l.length = Math.min(l.length, max); };
 
 /** Your class's trainer's building in the city (trainerPiece). */
-export const trainerOf = (s: State) => townOf(s).pieces.find(q => q.kind.startsWith(trainerPiece(s.cls, sideOf(s.townSeed)))) ?? null;
+export const trainerOf = (s: State) => townOf(s).pieces.find(q => q.kind.startsWith(trainerPiece(s.cls, cityOf(s.townSeed)))) ?? null;
 
 /** Where a quest giver stands: in their zone's settlement (only there, so only while you're in that zone). */
 export const giverAt = (s: State, k: number): Vec => { const g = s.givers[k], m = g && awayAt(g); return m ? contactAt(s.worldSeed, m) : zone(s.worldSeed).town?.givers[g?.at ?? k] ?? zone(s.worldSeed).flight.at; };
@@ -1295,7 +1295,7 @@ function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
 /** Off to another zone (flown from a flight master, or hearthed home to the city; never on foot: Steve 2026-12-24, "We
  *  don't need to allow players to walk between zones"): its camps asleep, whatever was about here is left behind (loot
  *  lying about comes with you), and you land by its flight master. Every zone is one fixed map (maps/). */
-function travel(s: State, to: ZoneKind, ev: GameEvent[]) {
+function travel(s: State, to: ZoneKind, ev: GameEvent[], city?: City) {
   // Questfall (Steve 2026-12-20): what's on the ground waits there while you go to town (to sell and come back); off to
   // another wild zone, it comes with you as far as your bag has room.
   const here = hereKind(s);
@@ -1307,6 +1307,7 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[]) {
   else updateLoot(s, ev, true);
   if (s.globes) s.globes = []; // (a zone's globes stay in it)
   // (Every wild zone is one fixed map, its map's ( Steve 2026-12-17): the seed only names it.)
+  if (to === 'town' && city) s.townSeed = withCity(s.townSeed, city); // (that capital's their city from now on: its board, its stone, the Hearthstone's way home)
   s.worldSeed = zoneSeed(s.townSeed, to);
   if (s.rift?.on && s.rift.zone !== to) { if (s.rift.home) delete s.rift; else delete s.rift.on; } // (out of the rift: done, or it waits as it is)
   if (to !== 'town') remember(s.recent.zones, to, FRESH.zones);
@@ -1332,20 +1333,31 @@ function toEdge(r: { x0: number; z0: number; x1: number; z1: number }, p: Vec, d
   const az = d.z > 1e-6 ? (r.z1 - p.z) / d.z : d.z < -1e-6 ? (r.z0 - p.z) / d.z : Infinity;
   return Math.max(0, Math.min(ax, az));
 }
-/** Which way a zone lies from another on the world map (WORLD_AT; north is −z). */
-export function bearing(from: ZoneKind, to: ZoneKind, side: Faction = 'alliance'): Vec {
-  const at = (k: ZoneKind) => WORLD_AT[k === 'town' && side === 'horde' ? 'durotar' : k], a = at(from), b = at(to), // (Orgrimar's in Durotar's north)
-    d = { x: b[0] - a[0], z: b[1] - a[1] }, l = len(d);
+/** Whose country each capital's in (WORLD_AT), and how far off it there. */
+const CITY_AT: Record<City, [near: ZoneKind, x: number, z: number]> = {
+  kingsreach: ['town', 0, 0], ironforge: ['dunmorogh', 0.2, -0.3], darnassus: ['teldrassil', -0.3, 0], exodar: ['darkshore', -1.2, -0.4], orgrimar: ['durotar', 0, 0], thunderbluff: ['mulgore', 0, -0.2],
+  undercity: ['tirisfal', 0, 0.2], silvermoon: ['epl', 0.2, -1.4], shattrath: ['terokkar', -0.2, -0.3], dalaran: ['crystalsong', 0, 0.2],
+};
+/** Where a zone lies on the world map; the town, by which capital it is. */
+const mapAt = (k: ZoneKind, city: City): [number, number] => { if (k !== 'town') return WORLD_AT[k]; const [near, x, z] = CITY_AT[city], a = WORLD_AT[near]; return [a[0] + x, a[1] + z]; };
+/** Which way a zone lies from another on the world map (north is −z), either of them the capital given. */
+export function bearing(from: ZoneKind, to: ZoneKind, fromCity: City = 'kingsreach', toCity: City = fromCity): Vec {
+  const a = mapAt(from, fromCity), b = mapAt(to, toCity), d = { x: b[0] - a[0], z: b[1] - a[1] }, l = len(d);
   return l ? { x: d.x / l, z: d.z / l } : { x: 0, z: -1 };
 }
+/** The way you're flying, and the zone it ends in. */
+export const flightBearing = (s: State, f: { to: ZoneKind; city?: City }): Vec => { const c = cityOf(s.townSeed); return bearing(hereKind(s), f.to, c, f.city ?? c); };
+export const flightSeed = (s: State, f: { to: ZoneKind; city?: City }): number => zoneSeed(f.to === 'town' && f.city ? withCity(s.townSeed, f.city) : s.townSeed, f.to);
+/** The capitals the flight master will take you to: every one of your side's but the one you're in. */
+export const capitals = (s: State): City[] => CITIES[sideOf(s.townSeed)].filter(c => hereKind(s) !== 'town' || c !== cityOf(s.townSeed));
 
 /** Fly from a flight master (within reach of him) to another zone: up on his gryphon, out over the zone the way the
  *  other lies on the map (Steve 2026-12-17: "have gryphons fly you there in real time, not just a loading screen"). */
-function fly(s: State, to: ZoneKind, ev: GameEvent[]) {
+function fly(s: State, to: ZoneKind, ev: GameEvent[], city?: City | null) {
   const z = zone(s.worldSeed), p = s.player;
-  if (s.rift?.on || !flights(s).includes(to) || len(sub(z.flight.at, p.pos)) > HEARTH.talk + 1 || s.phase !== 'fight' || p.flight) return;
-  const d = bearing(hereKind(s), to, sideOf(s.townSeed)), from = { ...p.pos }, far = toEdge(zoneRect(z), from, d) + FLIGHT.past;
-  p.flight = { to, leg: 0, from, end: { x: from.x + d.x * far, z: from.z + d.z * far }, d: 0 };
+  if (s.rift?.on || !(to === 'town' ? capitals(s).includes(city ?? cityOf(s.townSeed)) : flights(s).includes(to)) || len(sub(z.flight.at, p.pos)) > HEARTH.talk + 1 || s.phase !== 'fight' || p.flight) return;
+  const goal = { to, ...(to === 'town' && city && { city }) }, d = flightBearing(s, goal), from = { ...p.pos }, far = toEdge(zoneRect(z), from, d) + FLIGHT.past;
+  p.flight = { ...goal, leg: 0, from, end: { x: from.x + d.x * far, z: from.z + d.z * far }, d: 0 };
   p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null; p.hearthT = 0; p.action = { kind: 'none' }; p.mounted = false; p.facing = angleOf(d);
   ev.push({ type: 'takeoff', to });
 }
@@ -1365,7 +1377,7 @@ function flyOn(s: State, f: Flight, ev: GameEvent[]) {
   if (f.d < L) return;
   if (f.leg === 0) {
     const was = { ...p.pos };
-    travel(s, f.to, ev);
+    travel(s, f.to, ev, f.city);
     const { from, end: land } = inbound(zone(s.worldSeed), dir);
     p.pos = { ...from }; p.facing = angleOf(dir); p.vel = { x: dir.x * FLIGHT.speed, z: dir.z * FLIGHT.speed };
     p.flight = { to: f.to, leg: 1, from, end: land, d: 0 };
@@ -1414,7 +1426,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   const p = s.player, hp0 = p.hp;
   const n0 = ev.length;
   updatePlayer(s, p, input, ev);
-  if (hereKind(s) !== hereKind(prev)) return { state: s, events: ev }; // (walked out into the next zone: it starts next tick)
+  if (s.worldSeed !== prev.worldSeed) return { state: s, events: ev }; // (walked out into the next zone: it starts next tick)
   findPath(s, ev);
   // A twin class's moves run as their Warrior's or Hunter's (TWIN); the buttons hear back under the class's own names.
   if (s.cls && BASE_OF[s.cls] !== s.cls) for (let k = n0; k < ev.length; k++) { const e = ev[k]; if (e.type === 'ability' || e.type === 'noRage') e.id = ownMove(s.cls, e.id); }
@@ -1423,7 +1435,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   if (input.track !== undefined) { const g = input.track === null ? undefined : s.givers[input.track]; s.track = g ? { k: input.track!, quest: g.quest } : null; }
   if (input.abandon !== undefined && input.abandon !== null) abandon(s, input.abandon, ev);
   if (input.talk !== undefined && input.talk !== null) talk(s, input.talk, ev, input.pick ?? 0, input.bagFull);
-  if (input.fly) fly(s, input.fly, ev);
+  if (input.fly) fly(s, input.fly, ev, input.city);
   if (input.trade) trade(s, input.trade, ev);
   if (input.rift && s.phase === 'fight') { enterRift(s, input.rift, !!input.riftAny, ev); if (s.rift?.on && hereKind(prev) === 'town') return { state: s, events: ev }; }
   if (input.setHome) setHome(s, ev);

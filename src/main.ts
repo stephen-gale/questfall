@@ -14,10 +14,10 @@ import { MAX_LEVEL, TALENT_LEVEL, campLevel, abilityFigure, withRank, rankGain, 
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { questMats, wayToBoard, wayToTrainer, raresUp, baseOf, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
+import { capitals, questMats, wayToBoard, wayToTrainer, raresUp, baseOf, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, innNear, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, setStyle, newGame, carryOver, objective, objectives, questWay, tracked, questDef, step, townOf } from './engine/sim';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, sceneKind, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
-import { CITY_NAMES, homeSide, seedFor, sideOf } from './engine/sides';
+import { CITIES, CITY_LABEL, cityName, cityOf, cityless, homeSide, seedFor, sideOf, type City } from './engine/sides';
 import { isRift } from './engine/maps';
 import { scapeOf } from './ui/soundscape';
 import { BIOME_LABEL, settlementName } from './engine/names';
@@ -145,7 +145,9 @@ if (location.hash.includes('autotest-professions')) PROFESSIONS.on = true;
 /** The class being played (fixed for the page: switching characters reloads). */
 const PLAYS = loadProfile(), CLS = PLAYS.cls;
 /** Whose side you're on, and where a class learns in its city. */
-const SIDE = homeSide(PLAYS.race), side = () => SIDE, hall = (cls = CLS) => hallOf(cls, side());
+/** (Their town's seed: once a game's up, its own.) */
+let townNow = (): number => seedFor(PLAYS.townSeed ?? 0, homeSide(PLAYS.race));
+const SIDE = homeSide(PLAYS.race), side = () => SIDE, city = (): City => cityOf(townNow()), hall = (cls = CLS) => hallOf(cls, city());
 /** Its moves, and its big button's: Charge, the Archer's Concussive Shot or the Mage's Frostbolt (on the same big button). */
 const MY_IDS: readonly AbilityId[] = CLASS_ABILITIES[CLS], BIGS: readonly AbilityId[] = bigsOf(CLS);
 /** The one on the big button now (its loadout's: src/ui/loadout.ts). */
@@ -537,7 +539,7 @@ async function start() {
     const where = homeTown(state).name;
     return `<div class="head"><div class="ic hs">${HEARTH_ICON}</div><div><h3>Hearthstone</h3><small>Item</small></div></div>`
       + `<div class="row"><span>${HEARTH.cast} sec cast</span><span>No cooldown</span></div>`
-      + (state.bounty ? `<p class="what">Returns you to ${esc(CITY_NAMES[side()])}.</p>` : `<p class="what">Returns you to the inn at ${esc(where)}. Speak to the innkeeper at any tavern to change it.</p>`) + `<p class="num">Being hit sets the cast back ${HEARTH.pushback} sec.</p>`;
+      + (state.bounty ? `<p class="what">Returns you to ${esc(cityName(state.townSeed))}.</p>` : `<p class="what">Returns you to the inn at ${esc(where)}. Speak to the innkeeper at any tavern to change it.</p>`) + `<p class="num">Being hit sets the cast back ${HEARTH.pushback} sec.</p>`;
   };
   const tipEl = $('tip');
   /** Show a tooltip above the button held (clear of the thumb), kept on screen. */
@@ -574,7 +576,7 @@ async function start() {
   const setCard = (it: Item): Learned => {
     const tier = setTier(it)!;
     return { icon: '', name: esc(SETS[tier][CLS].name), kind: 'Class set', building: townOf(state).pieces.find(q => q.kind.startsWith('t_blacksmith_')), seen: () => { profile.setCard = true; },
-      line: `You've found your first set piece. Wear enough of one set and your skills change:<br>${BONUSES[tier][CLS].map(b => `<span class="setbonus on">(${b.at}) ${b.line}</span>`).join('')}<br>${ARMOUR_SLOTS.includes(it.kind as GearSlot) ? 'Its look is yours to keep, as is that of all set armour you find.' : 'Find a piece of set armour and its look is yours to keep.'} Visit the <b>Blacksmith</b> in ${esc(CITY_NAMES[side()])} to transmog: show it over whatever armour you wear.` };
+      line: `You've found your first set piece. Wear enough of one set and your skills change:<br>${BONUSES[tier][CLS].map(b => `<span class="setbonus on">(${b.at}) ${b.line}</span>`).join('')}<br>${ARMOUR_SLOTS.includes(it.kind as GearSlot) ? 'Its look is yours to keep, as is that of all set armour you find.' : 'Find a piece of set armour and its look is yours to keep.'} Visit the <b>Blacksmith</b> in ${esc(cityName(state.townSeed))} to transmog: show it over whatever armour you wear.` };
   };
   /** Walking out of a wild zone's settlement with no quest taken while its folk have some to give (Steve, 2026-12-19):
    *  a reminder, once per character. */
@@ -779,7 +781,7 @@ async function start() {
   addEventListener('resize', resize); resize();
 
   let seed = (Date.now() % 100000) + 1;
-  let state = newGame(seed), prev = state;
+  let state = newGame(seed), prev = state; townNow = () => state.townSeed;
   let acc = 0, hitstop = 0, slowmo = 0, paused = true;
   /** The last boss slain, and a boss's name with its article ("The Chieftain", "The Lich"). */
   let lastBoss: EnemyType = 'chieftain';
@@ -799,7 +801,7 @@ async function start() {
     for (const c of soundSpots.churches) church = Math.min(church, d(c));
     return { fire, church };
   };
-  if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; (window as unknown as { __skills: unknown }).__skills = SKILLS; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __gfx: unknown }).__gfx = { U, applyLook, LOOKS, STANDOUT, applyStandout, LIGHT, setNight }; (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind) => { if (isRift(k)) { /* (a dungeon: by way of the city) */ state.worldSeed = zoneSeed(state.townSeed, 'town'); const sp = riftSpot(zone(zoneSeed(state.townSeed, k))); state.rift = { id: k, zone: k, fill: 0, at: sp.at, face: sp.face }; state.player.pos = { ...stoneAt(state)! }; prev = state; pendingRift = 'in'; return; } state.player.pos = { ...zone(state.worldSeed).flight.at }; if (k !== 'town' && !knowsPath(state, k)) (state.recent.paths ??= []).push(k as never); if (!zoneOpen(state, k)) { state.level = Math.max(state.level, ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]); (state.recent.been ??= []).push(k as never); } /* (a zone not open yet: up to its level, and counted as been in) */ prev = state; pendingFly = k; skipFlight = !location.hash.includes('fly'); }; /* (#autotest: straight there, as before the gryphon flew in real time; #autotest-fly to ride it) */ (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
+  if (location.hash.includes('autotest')) { window.__game = () => state; (window as unknown as { __view: unknown; __THREE: unknown }).__view = view; (window as unknown as { __THREE: unknown }).__THREE = THREE; (window as unknown as { __skills: unknown }).__skills = SKILLS; window.__set = fn => { fn(state); prev = state; }; window.__tp = (x, z) => { state.player.pos = { x, z }; prev = state; view.reset(state); }; window.__zone = () => zone(state.worldSeed); (window as unknown as { __gfx: unknown }).__gfx = { U, applyLook, LOOKS, STANDOUT, applyStandout, LIGHT, setNight }; (window as unknown as { __fly: unknown }).__fly = (k: ZoneKind | City) => { if ((CITIES[SIDE] as readonly string[]).includes(k)) { pendingCity = k as City; k = 'town'; } k = k as ZoneKind; if (isRift(k)) { /* (a dungeon: by way of the city) */ state.worldSeed = zoneSeed(state.townSeed, 'town'); const sp = riftSpot(zone(zoneSeed(state.townSeed, k))); state.rift = { id: k, zone: k, fill: 0, at: sp.at, face: sp.face }; state.player.pos = { ...stoneAt(state)! }; prev = state; pendingRift = 'in'; return; } state.player.pos = { ...zone(state.worldSeed).flight.at }; if (k !== 'town' && !knowsPath(state, k)) (state.recent.paths ??= []).push(k as never); if (!zoneOpen(state, k)) { state.level = Math.max(state.level, ZONE_LEVEL[k as keyof typeof ZONE_LEVEL]); (state.recent.been ??= []).push(k as never); } /* (a zone not open yet: up to its level, and counted as been in) */ prev = state; pendingFly = k; skipFlight = !location.hash.includes('fly'); }; /* (#autotest: straight there, as before the gryphon flew in real time; #autotest-fly to ride it) */ (window as unknown as { __h: unknown }).__h = heightAt; (window as unknown as { __props: unknown }).__props = (cx: number, cz: number) => cellProps(state.worldSeed, cx, cz);
     // A move of your class's used at once, learnt or not, with its bar full and its cooldowns clear (and the list of them), to see how each looks.
     (window as unknown as { __cast: unknown }).__cast = (id: AbilityId) => {
       if (state.trained && !state.trained.includes(id)) state.trained.push(id);
@@ -926,7 +928,7 @@ async function start() {
   // Quests: three givers in town, each with a quest on offer (!); taken ones are listed on the right (a grey ? over the
   // giver till done, then a gold ? to hand it in). Tap a giver to see theirs: Accept, or Complete Quest.
   /** What a quest asks, and how far along it is. */
-  const askLine = (q: QuestDef, g?: Giver) => q.id === 'trainer' ? `Visit your trainer at the ${hall().name} in ${CITY_NAMES[side()]}` : q.kind === 'collect' || q.kind === 'gather' ? `Collect ${q.need} ${q.items.toLowerCase()}` : q.kind === 'slay' ? slayLine(q)
+  const askLine = (q: QuestDef, g?: Giver) => q.id === 'trainer' ? `Visit your trainer at the ${hall().name} in ${cityName(state.townSeed)}` : q.kind === 'collect' || q.kind === 'gather' ? `Collect ${q.need} ${q.items.toLowerCase()}` : q.kind === 'slay' ? slayLine(q)
     : q.kind === 'use' ? `${(q.ask ?? q.name).replace('{n}', String(q.need))}${q.tool ? ` with the ${q.tool.toLowerCase()}` : ''}`
     : q.kind === 'deliver' ? `Take the ${q.item.toLowerCase()} to ${deliverTo(g)}` : q.kind === 'explore' ? `Scout ${scoutOf(q)}` : q.outlaw ? `Bring ${q.item}` : `Defeat ${q.items.replace(/^The /, 'the ')}`;
   /** The landmark an Explore quest sends you to (once taken: its spot is by it), or "the place marked on your map". */
@@ -945,7 +947,7 @@ async function start() {
   const storyOf = (g: Giver) => {
     const q = questDef(state, g.quest), w = aboutZone(g) as WildKind;
     const said = questStory(q, { name: nameOf(profile), cls: CLASS_NAMES[profile.cls] ?? 'adventurer', zone: BIOME_LABEL[w], settlement: settlementName(w, side()) ?? 'the settlement',
-      to: g.dest ? contactOf(g.where, g.dest, side()).name : 'our scout', mark: g.dest ? markName(g.dest).replace(/^The /, 'the ') : 'the landmark', city: CITY_NAMES[side()] }, g.step ?? 1, !!g.risen), own = (t: string) => inWordsOf(t, side());
+      to: g.dest ? contactOf(g.where, g.dest, side()).name : 'our scout', mark: g.dest ? markName(g.dest).replace(/^The /, 'the ') : 'the landmark', city: cityName(state.townSeed) }, g.step ?? 1, !!g.risen), own = (t: string) => inWordsOf(t, side());
     return { tell: own(said.tell), wait: own(said.wait), done: own(said.done) };
   };
   // (The count is its own span, so the quest log can make it pop as it ticks up.)
@@ -953,12 +955,13 @@ async function start() {
   /** Inputs from the HUD, handed to the next tick: a giver spoken to, the Hearthstone used, a zone to fly to. */
   let riftHop: string | null = null; // (just stepped through a portal: what to call where it leads, till it's shown)
   let pendingRift: Input['rift'] = null, pendingTrade: Input['trade'] = null;
-  let pendingTrack: number | null | undefined, pendingTalk: number | null = null, pendingAbandon: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingTame: PetFamily | null = null, pendingRelease = false, pendingRevive = false, pendingLoot = false, pendingHome = false, pendingBoard: ZoneKind | null = null, pendingVisit: 'trainer' | 'market' | null = null;
-  const whereLine = (k: ZoneKind) => k === 'town' ? CITY_NAMES[side()] : BIOME_LABEL[k];
+  let pendingTrack: number | null | undefined, pendingTalk: number | null = null, pendingAbandon: number | null = null, pendingHearth = false, pendingFly: ZoneKind | null = null, pendingCity: City | null = null, pendingTame: PetFamily | null = null, pendingRelease = false, pendingRevive = false, pendingLoot = false, pendingHome = false, pendingBoard: ZoneKind | null = null, pendingVisit: 'trainer' | 'market' | null = null;
+  const whereLine = (k: ZoneKind) => k === 'town' ? cityName(state.townSeed) : BIOME_LABEL[k];
   /** Who gave you a quest you have on (in the log: the one you took it from, though an errand's out with someone else now). */
   const giverName = (g: Giver, k: number) => g.status === 'done' && g.dest ? giverOf(g.where as WildKind, g.at ?? k, side()).name : personOf(g, k).name;
   /** A zone's painted icon on the flight master's list (public/zones, scripts/blender/zone_icons.py; Steve 2026-12-16:
    *  to know them at a glance); the city's, the Alliance's lion. */
+  const cityIcon = (c: City) => `<i class="zi"><img src="${asset(`zones/${c}.webp`)}" alt=""></i>`;
   const zoneIcon = (k: ZoneKind) => k === 'town' ? `<i class="zi city">${gameIcon('faction_alliance')}</i>` : `<i class="zi"><img src="${asset(`zones/${k}.webp`)}" alt=""></i>`; // (painted a zone to each look: a zone without its own has its look's)
   /** The flight master's list: your town, and every zone out in the wild (laid out afresh each time you fly there, so
    *  only the town has a name here), those your quests need marked with the quest sword. */
@@ -973,11 +976,14 @@ async function start() {
     paused = true;
     questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
       // (One to a row, full width; those a taken quest needs, or the city with one to hand in, first and edged gold.)
-      + '<div class="zones">' + (state.bounty && hereKind(state) === 'town' && ![...need].some(k => k !== 'town') ? '<p class="none">Take quests from the board first</p>' : '') + [...flights(state)].filter(k => !state.bounty || k === 'town' || need.has(k)).sort((a, b) => rank(b) - rank(a) || (ZONE_LEVEL[a as keyof typeof ZONE_LEVEL] ?? 0) - (ZONE_LEVEL[b as keyof typeof ZONE_LEVEL] ?? 0)).map(k => `<button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : cleared(k) ? '<span>Quest complete</span>' : need.has(k) ? `<span>${k === 'town' ? 'Talents' : [qz(k) ? `Bonus: ${QUEST.bonus}× quest XP` : '', yours(k) ? (state.bounty ? esc(questDef(state, state.givers.find(g => g.where === k && g.status === 'taken')?.quest ?? state.givers.find(g => g.where === k)!.quest).name) : `${yours(k)} of your quests`) : ''].filter(Boolean).join(' · ')}</span>` : k === 'town' ? `<span>${townOf(state).name}</span>` : ''}</span></button>`).join('')
+      + '<div class="zones">' + (state.bounty && hereKind(state) === 'town' && ![...need].some(k => k !== 'town') ? '<p class="none">Take quests from the board first</p>' : '') + [...flights(state)].filter(k => k !== 'town' && (!state.bounty || need.has(k))).sort((a, b) => rank(b) - rank(a) || (ZONE_LEVEL[a as keyof typeof ZONE_LEVEL] ?? 0) - (ZONE_LEVEL[b as keyof typeof ZONE_LEVEL] ?? 0)).map(k => `<button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : cleared(k) ? '<span>Quest complete</span>' : need.has(k) ? `<span>${[qz(k) ? `Bonus: ${QUEST.bonus}× quest XP` : '', yours(k) ? (state.bounty ? esc(questDef(state, state.givers.find(g => g.where === k && g.status === 'taken')?.quest ?? state.givers.find(g => g.where === k)!.quest).name) : `${yours(k)} of your quests`) : ''].filter(Boolean).join(' · ')}</span>` : ''}</span></button>`).join('')
+      // (Then your side's capitals, the one you left last first: Steve 2026-12-25.)
+      + capitals(state).sort((a, b) => Number(b === city()) - Number(a === city())).map(c => `<button class="zone${c === city() && need.has('town') ? ' need' : ''}" data-city="${c}">${cityIcon(c)}<span class="zt"><b>${CITY_LABEL[c]}</b>${c === city() && need.has('town') ? '<span>Talents</span>' : ''}</span></button>`).join('')
       + '</div></div>'; // (no "New town": the city is one, hand-built, Steve 2026-12-16)
     questCard.hidden = false; cardAt = performance.now();
     questCard.querySelector('.x')!.addEventListener('click', closeQuest);
     questCard.querySelector('.decline')?.addEventListener('click', () => { sfx.pick(); closeQuest(); });
+    for (const b of questCard.querySelectorAll<HTMLElement>('[data-city]')) b.addEventListener('click', () => { pendingFly = 'town'; pendingCity = b.dataset.city as City; sfx.fly(); closeQuest(); });
     for (const b of questCard.querySelectorAll<HTMLElement>('[data-zone]')) b.addEventListener('click', () => { pendingFly = b.dataset.zone as ZoneKind; sfx.fly(); closeQuest(); });
     sfx.talk();
   };
@@ -1259,7 +1265,7 @@ async function start() {
    *  game lays it out now, with the character's place, health, resource and quests carried onto it (`carryOver`), so
    *  coming back after an update is still straight back where you were. */
   const fitRun = (r: RunSave | null): RunSave | null => {
-    if (!r || (!staleRun(r) && r.state.townSeed === townSeedOf())) return r; // (a race of the other side now: that side's world)
+    if (!r || (!staleRun(r) && cityless(r.state.townSeed) === cityless(townSeedOf()))) return r; // (a race of the other side now: that side's world)
     try {
       const k = zoneKind(r.state.worldSeed), sd = typeof r.state.seed === 'number' ? r.state.seed : (Math.floor(Math.random() * 1e9) % 1000000) + 1;
       const laid = (k: ZoneKind, old: Partial<State>) => carryOver(newGame(sd, zoneSeed(townSeedOf(), k), buildOf(profile)), old);
@@ -2831,7 +2837,7 @@ async function start() {
           if (pendingTrade) { inp.trade = pendingTrade; pendingTrade = null; }
           if (pendingBoard) { inp.board = pendingBoard; pendingBoard = null; }
           if (pendingVisit) { inp.visit = pendingVisit; pendingVisit = null; }
-          if (pendingFly) { inp.fly = pendingFly; pendingFly = null; }
+          if (pendingFly) { inp.fly = pendingFly; inp.city = pendingCity; pendingFly = pendingCity = null; }
           if (skipFlight && state.player.flight) state.player.flight.d = 1e9; else if (skipFlight && !inp.fly) skipFlight = false; // (#autotest's __fly: each leg done at once)
           if (pendingTame) { inp.tame = pendingTame; pendingTame = null; }
           if (pendingRelease) { inp.release = true; pendingRelease = false; }

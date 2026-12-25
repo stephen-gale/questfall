@@ -2,6 +2,7 @@ export type DungeonKindName = 'cave' | 'crypt' | 'swamp' | 'desert' | 'snow' | '
 import type { Mats, Works } from './professions';
 import type { CompanionId } from './companions';
 import type { MountId } from './mounts';
+import type { City } from './sides';
 import type { ZoneKind } from './world';
 import type { QuestId } from './talents';
 import type { MarkKind } from './landmarks';
@@ -63,7 +64,7 @@ export interface Player {
    *  the zone you took off from, 1 in over the zone you're bound for (`to`) to its flight master. */
   flight?: Flight;
 }
-export interface Flight { to: ZoneKind; leg: 0 | 1; from: Vec; end: Vec; d: number }
+export interface Flight { to: ZoneKind; /** Bound for a capital: which. */ city?: City; leg: 0 | 1; from: Vec; end: Vec; d: number }
 
 /** A quest giver in the quest zone's settlement: the quest they offer (!), the one you've taken from them (a grey ? till
  *  it's done, then a gold ? to hand it in), or nothing more once it's handed in ('turned'). */
@@ -222,6 +223,7 @@ export interface Input {
   riftAny?: boolean; // (Settings: every dungeon open, for trying them)
   hearth?: boolean; // the Hearthstone used this tick: back to the inn it's set to, after its cast
   setHome?: boolean; // a tavern's innkeeper asked (standing by the tavern): the Hearthstone set to this town's inn
+  city?: City | null; // (with `fly: 'town'`: which of your side's capitals; the one you last left if it doesn't say)
   fly?: ZoneKind | null; // a zone picked from the flight master's list (standing by him): off you fly
   tame?: PetFamily | null; // a beast picked at the stable master (the Hunter, in the city): her pet from now on
   release?: boolean; // fallen: Release Spirit (you rise as a ghost at the zone's graveyard)

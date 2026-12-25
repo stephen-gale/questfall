@@ -10,7 +10,8 @@
 import { gateAt, SETTLEMENT, SIDE_OUT, type Side } from '../town';
 import type { EnemyType } from '../tuning';
 import type { Vec } from '../types';
-import type { DungeonKind, ZoneKind } from '../world';
+import type { Capital } from '../sides';
+import type { DungeonKind, Scene, ZoneKind } from '../world';
 import type { MarkKind } from '../landmarks';
 import type { GuardianId } from '../guardians';
 import { eachFar } from './continents';
@@ -30,7 +31,10 @@ export const hasQuests = (k: ZoneKind) => k !== 'town' && !isRift(k);
  *  so no weather's heard in it, and from behind him no sky shows past its walls, only the dark. */
 export const OPEN_AIR = new Set<ZoneKind>(['scarletgraveyard', 'razorfenkraul', 'razorfendowns', 'zulfarak', 'diremauleast', 'diremaulwest', 'diremaulnorth', 'stratholmeliving', 'stratholmedead', 'ramparts', 'oldhillsbrad', 'blackmorass', 'oculus', 'culling', 'trialchampion', 'pitofsaron', 'zulgurub', 'zulaman', 'sunwell', 'eyeofeternity', 'rubysanctum', 'ahnruins', 'hyjalsummit']);
 /** Whose ground, scenery, light and mobs a zone has (many zones share a look: Westfall and Redridge Elwynn's). */
-export const lookOf = (k: ZoneKind): DungeonKind | 'town' => (k === 'town' ? 'town' : MAPS[k].look);
+export const lookOf = (k: Scene): DungeonKind | 'town' => (k === 'town' ? 'town' : isCapital(k) ? CAPITAL_LOOK[k] : MAPS[k].look);
+/** The look each capital's light and air are nearest (its own colours over it: farLooks.ts, TONES). */
+export const CAPITAL_LOOK: Record<Capital, DungeonKind> = { ironforge: 'peaks', darnassus: 'moonwood', exodar: 'moonwood', thunderbluff: 'plains', undercity: 'felwood', silvermoon: 'forest', shattrath: 'hinterlands', dalaran: 'snow' };
+export const isCapital = (k: Scene): k is Capital => k in CAPITAL_LOOK;
 
 /** Where each zone lies in the world, from the north-west (WoW's two continents side by side, a dungeon where its way in
  *  is): only which way one is from another, for the gryphon's flight. */

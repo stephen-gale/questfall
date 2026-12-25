@@ -14,7 +14,7 @@
 // are worked out once per zone, graded with the zone's colour grade, so they sit with the rest of the world.
 import { FAR_LOOK } from './farLooks';
 import * as THREE from 'three';
-import type { DungeonKind, ZoneKind } from '../engine/world';
+import type { DungeonKind, Scene } from '../engine/world';
 import { gradeColour } from './gfx';
 
 /** What a ring's skyline is made of. Heights are elevations in degrees seen from the camera. */
@@ -328,7 +328,7 @@ export class Sky {
   }
   /** The zone's sky: its skyline (by the zone, the city its own) and colours (by its light: `fog` the haze colour
    *  before the grade, `horizon` after it, the zone's grade already applied). */
-  set(zoneKind: ZoneKind, light: DungeonKind, fog: THREE.Color, horizon: THREE.Color) {
+  set(zoneKind: Scene, light: DungeonKind, fog: THREE.Color, horizon: THREE.Color) {
     const key = `${zoneKind}:${light}:${fog.getHex()}:${horizon.getHex()}`;
     if (key === this.key) return;
     this.key = key;
