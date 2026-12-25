@@ -50,7 +50,8 @@ reg('ohb', pine=lambda k: pine(k, 0, 0, 6.2, PNA), pine_b=lambda k: pine(k, 0, 0
 reg('bmo', tree=lambda k: swtree(k, 0, 0, 5.6))
 # ---- Tempest Keep: gold and crimson trees, blue caps and red crystal under glass
 LGO = P('#8a5a18', top='#d89a34', blotch=0.4, freq=2, soft=True); LCR = P('#7a1c30', top='#c8484c', blotch=0.4, freq=2, soft=True)
-reg('bot', tree=lambda k: (planter(k, 0, 0, 1.2), ptree(k, 0, 0, 2.6, LGO)), tree_b=lambda k: (planter(k, 0, 0, 1.2), ptree(k, 0, 0, 2.2, LCR)), cap=lambda k: (planter(k, 0, 0, 1.0), k.shroom(0, 0, 3.4, 1.5, CAPN, STM, G('#ff9040', 0.5))), crystal=lambda k: (k.cluster(0, 0, 1.0, REDC, 6), k.lamp(0, 0, 4, '#ff6070')))
+from dg_remade_far import trough, goldtree, cap, GLD, CRMS
+reg('bot', tree=lambda k: (trough(k, 0, 0, 1.0, 4, 3, rot=0.785, h=0.7), goldtree(k, 0, 0, 3.0, 0.85, GLD, 0.6)), tree_b=lambda k: (trough(k, 0, 0, 1.0, 4, 3, rot=0.785, h=0.7), goldtree(k, 0, 0, 2.7, 0.8, CRMS, 0.6)), cap=lambda k: (trough(k, 0, 0, 0.9, 4, 3, rot=0.785, h=0.7), cap(k, 0, 0, 2.7, 1.4, P('#6a2c14', top='#c06a30', soft=True))), crystal=lambda k: (k.cluster(0, 0, 1.0, REDC, 6), k.lamp(0, 0, 4, '#ff6070')))
 # ---- the Terrace: round golden trees in gilded pots, clipped hedges
 MGP = P('#8a6420', top='#e8bc54', up=0.4); LAM = P('#7c3a0c', top='#d8861e', blotch=0.4, freq=2, soft=True); HDG = P('#3a5220', top='#748a38', blotch=0.4, freq=2.5, soft=True)
 reg('mgt', planter=lambda k: (k.cyl(0.7, 0.95, 0.75, n=10, paint=MGP), ptree(k, 0, 0, 1.7, LAM, 0.85, 0.6)), hedge=lambda k: (k.box((3.2, 0.9, 0.35), paint=P('#a8947c', top='#e4d4b8')), k.box((3.0, 0.75, 0.9), (0, 0, 0.35), paint=HDG, jitter=0.1)))
