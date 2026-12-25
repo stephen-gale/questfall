@@ -3117,6 +3117,8 @@ async function start() {
       // (The global cooldown: a lighter sweep, the icon left bright, so a move with a cooldown of its own still to run stands out.)
       const gcd = OFF_GCD.includes(base) ? 0 : p.gcd / GCD, own = cd > 0 && cd * full > gcd * GCD;
       b.style.setProperty('--cd', String(Math.ceil((own ? cd : gcd) * 180) / 180)); // (in steps of 2°: painted afresh each time it moves)
+      const was = b.classList.contains('cooling') ? 'own' : b.classList.contains('pausing') ? 'gcd' : '', waits = own || gcd > 0;
+      if (waits) b.classList.remove('glint', 'full'); else if (was) { b.classList.add('glint'); b.classList.toggle('full', was === 'own'); } // (ready: its rim glints)
       b.classList.toggle('cooling', own); b.classList.toggle('pausing', !own && gcd > 0);
       b.classList.toggle('next', p.press?.id === id); // (pressed during it: goes off as it ends)
       // Lit only with the rage and an enemy in range. Else (Steve 2026-12-18): grey with nothing in range; red when what
