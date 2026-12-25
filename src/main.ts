@@ -39,12 +39,12 @@ import { itemIcon as iconOf, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
 import { CREST_AUTHORS } from './ui/crests';
 import { crest, repCard, repRows, standingName } from './ui/reputation';
-import { EXALTED, REPS, STANDINGS, repAt, repsOf, standingWith, type RepId } from './engine/reputation';
+import { EXALTED, REPS, STANDINGS, repAt, repOf, repsOf, standingWith, type RepId } from './engine/reputation';
 import { BuildingPortrait, Face, Faces, Portrait, TargetFace } from './ui/portrait';
 import { GearIcons } from './ui/gearIcons';
 import { allEarned, checkAchievements, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
 import { bossesIn, bossLore, loreOpen, placeLore } from './ui/lore';
-import { titleFor, titlesFor, withTitle } from './ui/titles';
+import { hasTitle, titleBy, titleFor, titleShare, titlesFor, withTitle } from './ui/titles';
 import { ACHIEVEMENTS, ACHIEVEMENT_POINTS, CATEGORIES, REGIONS, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
 import { bossesAt, completed, tallies, type Found } from './ui/dungeonLeft';
 import { ROAD, riftSpot, roadReached, stepOf, stepOpen, stepsOpen, type Step } from './engine/rifts';
@@ -1460,7 +1460,7 @@ async function start() {
   const recentNow = () => (charFrom === 'pause' ? state.recent : profile.recent), mySide = side;
   /** The name and the title worn (which stands in for a rank by Honourable Kills), tapped to pick one, once there's one to pick. */
   const nameBlock = () => {
-    const worn = titleFor(profile.title, profile.cls), any = titlesFor(profile.cls).some(t => allEarned()[t.id]);
+    const worn = titleFor(profile.title, profile.cls), earned = allEarned(), any = titlesFor(profile.cls, mySide()).some(t => hasTitle(t, earned, recentNow() ?? {}));
     const name = `<b class="cname">${!worn && honourRank() ? `${honourRank()} ` : ''}${esc(nameOf(profile))}</b>`;
     return any ? `<button id="titlebtn">${worn ? withTitle(name, profile.title, profile.cls) : `${name}<b class="ctitle none">Choose a title</b>`}</button>` : name;
   };
@@ -1564,7 +1564,7 @@ async function start() {
    *  collected in colour, the rest dark. */
   interface Collection { id: string; name: string; have: number; all: number; body: () => string; wire?: () => void }
   const collections = (): Collection[] => {
-    const titles = titlesFor(profile.cls), earned = allEarned();
+    const titles = titlesFor(profile.cls, mySide()), earned = allEarned(), mine = titles.filter(t => hasTitle(t, earned, recentNow() ?? {})).map(t => t.id);
     return [
       // Every transmog look there is for your class: its sets' armour.
       { id: 'looks', name: 'Appearances', have: (profile.looks ?? []).length, all: ARMOUR_SLOTS.length * SETS.length, body: () => `<small class="hint">Looks are kept, even once the piece is sold. Wear them at the blacksmith in your city.</small>
@@ -1580,13 +1580,13 @@ async function start() {
           box.querySelector('.cgo')?.addEventListener('click', () => { sendOut(out ? null : id); sfx.pick(); collectionsScreen(charFrom, true); });
         })) },
       { id: 'mounts', name: 'Mounts', have: (profile.mounts ?? []).length, all: MOUNT_IDS.length, body: () => ownedOrNot(inSorts(MOUNT_IDS), profile.mounts, (ids, mine) => mine ? `<div class="comps">${ids.map(mountTile).join('')}</div>` : mountGrids(ids)), wire: () => wireMounts(() => collectionsScreen(charFrom, true)) },
-      // Titles (Steve 2026-12-24), each from an achievement: tap one earned to wear it, or the one worn to take it off.
-      { id: 'titles', name: 'Titles', have: titles.filter(t => earned[t.id]).length, all: titles.length,
+      // Titles (Steve 2026-12-24), each from an achievement or a faction: tap one earned to wear it, or the one worn to take it off.
+      { id: 'titles', name: 'Titles', have: mine.length, all: titles.length,
         body: () => {
-          const p = progress(charFrom === 'pause' ? state.level : profile.level, profile);
-          return ownedOrNot(titles.map(t => t.id), Object.keys(earned), ids => `<div class="achlist titles">${ids.map(id => {
-            const a = ACHIEVEMENTS.find(x => x.id === id)!, got = !!earned[id], on = got && profile.title === id;
-            return `<button class="ach${got ? ' got' : ''}${on ? ' worn' : ''}" ${got ? `data-title="${id}" aria-pressed="${on}"` : 'disabled'}><span><b>${titleFor(id, profile.cls)!.text}</b><small>${a.line}</small></span><i>${on ? 'Worn' : got ? '' : `${Math.floor(progressOf(a, p) / a.goal * 100)}%`}</i></button>`; }).join('')}</div>`, ['Earned', 'Not earned']);
+          const p = { ...progress(charFrom === 'pause' ? state.level : profile.level, profile), reps: recentNow()?.reps };
+          return ownedOrNot(titles.map(t => t.id), mine, ids => `<div class="achlist titles">${ids.map(id => {
+            const t = titleFor(id, profile.cls)!, got = mine.includes(id), on = got && profile.title === id;
+            return `<button class="ach${got ? ' got' : ''}${on ? ' worn' : ''}" ${got ? `data-title="${id}" aria-pressed="${on}"` : 'disabled'}><span><b>${t.text}</b><small>${titleBy(t)}</small></span><i>${on ? 'Worn' : got ? '' : `${Math.floor(titleShare(t, p) * 100)}%`}</i></button>`; }).join('')}</div>`, ['Earned', 'Not earned']);
         },
         wire: () => overlay.querySelectorAll<HTMLElement>('[data-title]').forEach(el => el.addEventListener('click', () => {
           const id = el.dataset.title!;
@@ -1688,7 +1688,7 @@ async function start() {
   let standingsDue = 0;
   const newStanding = (id: RepId, n: 0 | 1 | 2 | 3 | 4) => {
     const at = Math.max(performance.now() + 4200, standingsDue, achUntil); standingsDue = at + 2600;
-    setTimeout(() => { showBanner(`${crest(id, 44)}<br>${esc(REPS[id].name)}`, standingName(n)); sfx.learn(); }, at - performance.now());
+    setTimeout(() => { showBanner(`${crest(id, 44)}<br>${esc(REPS[id].name)}`, `${standingName(n)}${n === EXALTED && repOf(id).side ? `<br>Title: ${titleFor(`exalted-${id}`, profile.cls)!.text}` : ''}`); sfx.learn(); }, at - performance.now());
   };
   const achievementScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     statsBtn.classList.add('hidden');
