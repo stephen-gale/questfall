@@ -165,3 +165,20 @@ Outland's and Northrend's are in `scripts/blender/dg_remade_far.py`:
 | The Botanica | bot_arbour, bot_fountain, bot_tanks, bot_vines, bot_pods | Thalassian trees, Zangar, Red crystals | clawed beds with crystal stubs, golden and crimson trees, giant caps, red crystal spears |
 | Gruul's Lair | grl_huts | Gruul's Lair | hide huts, a fringe of bone, tusks through the roof |
 | Hyjal Summit | hyj_lodge | Hyjal Summit Night Elf Village | red hall under the great round fan with its owl |
+| Utgarde Keep | utk_furnace | Utgarde Keep | the furnace a fanged head with fire in its jaws, iron flues arching off it, knotwork on the timbers |
+| Utgarde Pinnacle | utp_ballista, utp_hoard | Harpoon Launcher, Utgard Pinnacle Treasures | bronze dragon-headed guns on ribbed drums; gold banked on two carved stages, statues, chests, a paved way between |
+| The Nexus | nex_axis | The Nexus Art | leaning rune-cut columns, a light in each one's crook, a round window of light |
+| Azjol-Nerub | azn_gate | WWI Azjol-Nerub | blue wall, bronze spider door, green lattice windows, small towers and pyramids |
+| Ahn'kahet | ahk_altar, ahk_nursery | Fallen Temple, its cocoon | storeys under bronze eaves with horned corners, ember windows, a tongue of web; the cocoon slung between lattices |
+| Drak'Tharon Keep | dtk_perch, dtk_serpents | Drak'Tharon Keep | stacked towers, a carved troll's face, red pennants, water running down |
+| Violet Hold | vlh_cells, vlh_voidcell, vlh_watercell | Assault on Violet Hold | round-headed panes of starlight, balustrades with violet flames, midnight-blue stone (its floor too) |
+| Gundrak | gdk_mammoth | Gundrak | a shaggy mammoth's head in a carved round pool, round tiered towers |
+| Halls of Stone | hos_tribunal | Tribunal of Ages | three stone faces, a round carved stage, a triangle of light |
+| Halls of Lightning | hol_globe, hol_throne | Terrestrial Watchtower, its throne | a gold-wired globe about a galaxy; steps with a white-lit runner, a ring over the seat, red columns, green gems |
+| The Culling of Stratholme | cul_market, cul_festival | Market Row, Festival Lane | navy awning, striped tent, plum cloths, rugs; strings of flags, guild signs, a tree in its box |
+| The Forge of Souls | fos_forge, fos_grinder, fos_gate | Forge of Souls, its art | horned iron helms with burning eyes, chains, soul-light poured into a well |
+| Pit of Saron | pos_forge, pos_throne, pos_gate | Pit of Saron | a claw holding a blue star, snow-streaked peaks, iron spires and ribs |
+| Halls of Reflection | hor_altar, hor_mirror | Frostmourne Chamber, Shadow Throne | the blade over its altar among blades of window; tall blue drapes round a block of ice |
+| The Obsidian Sanctum | osa_arrival | Obsidian Sanctum Entrance | two dragons' heads on gold-lit pillars, a stair with a gold round |
+| The Eye of Eternity | eye_dial | Eye of Eternity Entrance | carved teal gate, a green whirl, the ramp |
+| The Ruby Sanctum | rub_tree, rub_burnt | Ruby Sanctum | black bent trees with small red heads |

@@ -21,8 +21,8 @@ for code, kind, stone, joint, second, let, cloth, edge in (
     ('utk', 'flags', '#64503e', '#30241a', boards, '', '#5a2018', '#9a7430'), ('utp', 'flags', '#665648', '#32281e', boards, '', '#4a2458', '#9a7430'),
     ('ocu', 'slabs', '#46549a', '#303a78', disc, '#3a86c0', '#3a86c0', '#8aa0d8'), ('ahk', 'slabs', '#50507e', '#2c2a52', lined, '#8a6a3a', '#3e3c68', '#8a6a3a'),
     ('dtk', 'flags', '#665a4a', '#302822', same, '', '#5a4a3e', '#302822'), ('gdk', 'flags', '#645664', '#302834', same, '', '#52465a', '#302834'),
-    ('vlh', 'flags', '#784c3a', '#38221c', lined, '#5a3a34', '#3c2468', '#b08a48'),
-    ('hos', 'slabs', '#766444', '#463a26', lined, '#8a6e42', '#8a6c3a', '#b8924c'), ('hol', 'slabs', '#7a6240', '#483822', lined, '#8a6e42', '#8e6c34', '#c89c4c'),
+    ('vlh', 'flags', '#46406c', '#1e1c34', lined, '#342e54', '#3c2468', '#b08a48'),
+    ('hos', 'slabs', '#766444', '#463a26', lined, '#8a6e42', '#8a6c3a', '#b8924c'), ('hol', 'slabs', '#5a5038', '#302a1c', lined, '#6a5a38', '#8e6c34', '#c89c4c'),
     ('fos', 'flags', '#42585a', '#1c2a2c', same, '', '#344a4c', '#1c2a2c'), ('hor', 'flags', '#40606c', '#1e323c', same, '', '#34525e', '#1e323c')):
     reg(code, floor=lambda k, a=(kind, stone, joint): k.floor(a[0], F(a[1]), F(a[2])), floor2=lambda k, a=(kind, stone, joint, let or stone), f=second: f(k, *a),
         floor3=lambda k, a=(kind, stone, joint, cloth, edge): (k.floor(a[0], F(a[1]), F(a[2])), k.floor('strip', F(a[3], 0.12), F(a[4]))))
