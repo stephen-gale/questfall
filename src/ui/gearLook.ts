@@ -352,7 +352,7 @@ function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Re
     if (!o) continue;
     o.visible = true;
     const paint = skinName(worn[slot]!), skin = SKINS[paint ?? ''], first = setTier(worn[slot]) === 1 ? classSet(worn[slot]) : undefined;
-    coat(f, o, skin ? (map, piece) => repainted(paint!, map, piece, skin[1]) : first && (map => coatOf(first, map)));
+    coat(f, o, skin ? (map, piece) => repainted(paint!, map, piece, skin[1], slot === 'head') : first && (map => coatOf(first, map)));
   }
   if (late.size) void Promise.all(late).then(again, () => { /* (offline: what he had on stays) */ });
 }
