@@ -73,7 +73,7 @@ import { rankName, rivalName, RIVALS, typeOfRival, type Rival } from './engine/r
 import { View, shapeOf, LOOT_COLOURS, coatOf, enemyFigure, enemyModel, enemyReady, idleClip, mobModels, questMob, setFlight } from './ui/view';
 import { LIGHT, setNight } from './ui/light';
 import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStandout, saveGfx, type Gfx } from './ui/gfx';
-import { SEE } from './ui/world';
+import { fetchRound, SEE } from './ui/world';
 import { MiniMap, type Goal, type Mark } from './ui/minimap';
 import { FLIGHT_NEW, MARK, markScale, markTexture, type GiverMark } from './ui/folk';
 import { GIVER_SPOTS } from './engine/town';
@@ -317,6 +317,7 @@ async function start() {
   const need = run ? run.state.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), e.rare)[0]) : [];
   if (me.cls === 'druid') need.push('bear', 'tiger');
   if (run?.state.pet) need.push(PET_FAMILIES[run.state.pet.family].model as ModelKey);
+  if (run) fetchRound(run.state.worldSeed, run.state.player.pos.x, run.state.player.pos.z);
   await loadModels(import.meta.env.BASE_URL, (d, t) => loadBar(0.12 + 0.55 * d / t, 0.5), [...new Set(heroes)], need); // (the heroes' races' models, if not Human's)
 
   { const on = setsWorn(shownWorn(me), me.cls), race = raceOf(me); await fetchWorn(on.shared, on.tiers, race === 'human' ? undefined : race); } // (what he has on: any other character's comes in as the home screen shows them)
@@ -1266,6 +1267,8 @@ async function start() {
     if (profile.city !== n) { profile.city = n; saveProfile(profile); }
     return n;
   };
+  /** The world's in: drawn once under the loading screen (the slow first time, nothing of it seen or drawn till now), which then dissolves. */
+  const reveal = () => { view.render(state, state, 1, 0, 0); hideLoading(); };
   /** Where he is, for the loading screen. */
   const hereNow = () => placeOf(zoneKind(state.worldSeed), state.townSeed);
   // If the phone takes the graphics away (WebGL context lost: low memory, or the app left in the background), the scene
@@ -1309,11 +1312,11 @@ async function start() {
     prev = state; if (warmed !== r) view.reset(state); warmed = null; laid = false; view.dress(shownWorn(profile), state.style);
     document.body.classList.remove('menu'); pauseBtn.classList.remove('hidden');
     // Straight back in (as WoW's logging back in), unless something's fighting him: then the pause menu, to choose when.
-    // (Once what's round him is in, so nothing pops in as the picture dissolves.)
+    // (Once what's round him is in, so little pops in as the picture dissolves; not `prepare`, which takes twice as long.)
     paused = true;
-    void view.prepare(state).then(() => {
+    void view.roundIn(state, 1200).then(() => {
       if (overlay.childElementCount) return; // (left for another app meanwhile: the pause menu's up)
-      if (fighting()) pauseMenu(); else { paused = false; overlay.classList.remove('on', 'page'); hideLoading(); }
+      if (fighting()) pauseMenu(); else { paused = false; overlay.classList.remove('on', 'page'); reveal(); }
       last = performance.now(); setCardDue();
     }).catch(crash);
   };
@@ -1328,7 +1331,7 @@ async function start() {
       zone(st.worldSeed);
       on(() => {
         fitCamps(st); state = st; prev = st; view.reset(st); view.dress(shownWorn(profile), st.style); warmed = r; laid = true;
-        on(() => { void view.prepare(st).then(() => on(() => view.render(st, st, 1, 0, 0))); });
+        on(() => { void view.prepareBehind(st, () => mine === warming && !live && !starting); });
       });
     }, 700);
   };
@@ -1363,7 +1366,7 @@ async function start() {
     paused = true;
     await view.prepare(state); // (the town's scenery and folk, so nothing pops in)
     trackRunStart();
-    overlay.classList.remove('on', 'page'); hideLoading(); document.body.classList.remove('menu'); pauseBtn.classList.remove('hidden'); paused = false;
+    overlay.classList.remove('on', 'page'); reveal(); document.body.classList.remove('menu'); pauseBtn.classList.remove('hidden'); paused = false;
     // The town you're setting out from.
     if (profile.asleep) { delete profile.asleep; saveProfile(profile); keepRun(false); openQuest(0, false, true); }
     else showBanner(placeNow(), hereKind(state) === 'town' ? 'Town' : settlementName(hereKind(state), side()) ?? '');
@@ -2961,19 +2964,19 @@ async function start() {
               if (riftHop !== null) {
                 // Into a dungeon or home from it: its picture while it's laid out.
                 const where = riftHop; riftHop = null; showLoading(...hereNow()); paused = true; prev = state; acc = 0; sfx.release();
-                setTimeout(() => { view.reset(state); void view.prepare(state).then(() => { hideLoading(); paused = false; last = performance.now(); if (where) showBanner(esc(placeNow()), where); else setCardDue(); setTimeout(keepRun, 0); }); }, 320);
+                setTimeout(() => { view.reset(state); void view.prepare(state).then(() => { reveal(); paused = false; last = performance.now(); if (where) showBanner(esc(placeNow()), where); else setCardDue(); setTimeout(keepRun, 0); }); }, 320);
                 break;
               }
               // Another zone: its loading screen while it's laid out and its scenery comes in round you.
               showLoading(...hereNow()); paused = true; prev = state;
-              acc = 0; setTimeout(() => { view.reset(state); void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 400))]).then(() => { hideLoading(); paused = false; last = performance.now(); setTimeout(keepRun, 0); setCardDue(); }); }, 250);
+              acc = 0; setTimeout(() => { view.reset(state); void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 400))]).then(() => { reveal(); paused = false; last = performance.now(); setTimeout(keepRun, 0); setCardDue(); }); }, 250);
               break;
             }
             if (e.type === 'homeSet') { showBanner(`${e.name} is now your home`); sfx.holy(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
             if (e.type === 'hearthed') {
               // Home: its loading screen a moment while the town comes in round you.
               showLoading(...hereNow()); paused = true;
-              void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 350))]).then(() => { hideLoading(); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
+              void Promise.all([view.prepare(state), new Promise(r => setTimeout(r, 350))]).then(() => { reveal(); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
             }
             if (e.type === 'cave') {
               // Walked into somewhere new: its name, and what kind of place it is.
@@ -3007,7 +3010,7 @@ async function start() {
     keepMap(now);
     // Nothing to draw behind the menu screens (they're opaque).
     { const st = controls.steer(), on = controls.arrowMode; view.hold = on && controls.lookingNow; view.follow = on && !view.hold && !!(st.fwd || st.turn); } // (the arrows: the camera behind him, or held by the thumb)
-    if (!(paused && document.body.classList.contains('menu'))) view.render(prev, state, Math.min(1, acc / TICK), animDt, realDt);
+    if (!(paused && (document.body.classList.contains('menu') || loadingUp()))) view.render(prev, state, Math.min(1, acc / TICK), animDt, realDt);
     // The music of the zone you're in, its settlement included (a cave or crypt inside it has its own; none on the home
     // screen; quieter while paused or fallen).
     const home = document.body.classList.contains('menu');

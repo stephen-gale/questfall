@@ -2,6 +2,7 @@
 //   npx vite build && OUT=/tmp/vistas node scripts/vistas.cjs try <zone ...>     a sheet of small tries for each (its landmarks, its boss's room), numbered
 //   OUT=/tmp/vistas node scripts/vistas.cjs take [zone ...]                     the ones chosen in scripts/vistas.json, big, into public/vistas/<zone>.webp
 // vistas.json: a zone's [which try, turned by (degrees), nearer or further (m), camera pitch], all but the first left out where they're 0. SIDE=horde for the Horde's cities.
+// About 8 s a zone: run a few side by side, a third of the zones each. After the ground or a landmark changes, `take` them all again.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), DIST = path.join(ROOT, 'dist'), OUT = process.env.OUT ?? '/tmp/vistas', [how, ...ask] = process.argv.slice(2);
 const PICK = JSON.parse(fs.readFileSync(path.join(__dirname, 'vistas.json'), 'utf8')), take = how === 'take', keys = ask.length ? ask : Object.keys(PICK);
@@ -24,7 +25,7 @@ for (const d of [OUT, path.join(ROOT, 'public/vistas')]) fs.mkdirSync(d, { recur
       await p.waitForTimeout(600);
     };
     if (await p.evaluate(() => !!__game().rift?.on)) { await p.evaluate(() => __set(s => { delete s.rift; })); await go(process.env.SIDE === 'horde' ? 'orgrimar' : 'kingsreach'); }
-    if (k !== 'kingsreach' && k !== 'orgrimar') await go(k);
+    if (k !== keys[0] || k !== 'kingsreach' && k !== 'orgrimar') await go(k); // (it starts in its side's city)
     await p.waitForTimeout(1500);
     // Where it can be seen from: before each landmark as you'd come up to it, a dungeon's boss's room and set pieces from the south, a city from its flight master, hearth and square.
     const n = await p.evaluate(() => {
