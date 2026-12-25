@@ -108,3 +108,60 @@ raids' `dg_yonder_raids.py` (each read after the files that first modelled the p
 | Trial of the Crusader | Argent Coliseum A, C and H, Coliseum's Gate | dark boards, banners | boards for slabs |
 | The Ruby Sanctum | Red Chamber, Rs02 to 05 | red trees, green grass | fitted: nothing changed |
 | Icecrown Citadel | Crimson Hall, Frostwing Halls, Citadel entrance | dark teal-blue iron, worn grey floors | the ladder-like strips and window patches out; teal for blue |
+
+## Round each set piece
+
+`courtsOf` (`src/engine/dungeons.ts`) frames every set piece in its room, so none stands alone on bare floor. In a hall: a border let into the floor (`dg_<code>_inlay` and its corner `_inlay_c`, cut by `inlays()` in `dungeonkit.py` from that floor's own paints), two of the hall's pillars behind, two torches before, and the room's furniture either side facing in. In a cave or a ruin: the room's own growth and litter round all but its front.
+
+## Set pieces made again
+
+Steve, 2026-12-24: "I want all the dungeons and raids to have this level of detail also". Each from a large picture of the real one, in `scripts/blender/dg_remade.py` (read after the files that first modelled them, so it wins). Ours beside WoW's: `dungeon-detail/` in the project's files.
+
+| Place | Model (`dg_`) | Picture | What it is |
+|---|---|---|---|
+| Moonshrine Ruins | bfd_moonshrine | Moonshrine Ruins | round roof on squat green posts, water through it |
+| Moonshrine Sanctum | bfd_sanctum | Moonshrine Sanctum 2 | gold goddess in a gold ring, the four fires |
+| Goblin Foundry | dm_foundry | Goblin Foundry, Goblin Foundry bottom | flaring iron furnace on a red foot, great chains, four pours |
+| Engineering Labs | gno_labs | Engineering Labs | boiler with six-sided dials, elbowed pipes |
+| Tinkers' Court | gno_thermaplugg | Tinkers Court | six posts with gnomes' faces round his machine |
+| Launch Bay | gno_rocket | Launch Bay | orange gantry and the crane's claw |
+| Honor's Tomb | smg_mausoleum | Honor's Tomb | violet stone, spires, a beam fallen down the steps |
+| Chamber of Atonement | smg_atonement | Chamber of Atonement | hanging cages, stocks, rack, iron maiden |
+| Hall of Champions | sma_champions | Hall of Champions | four statues on a curved gallery, blue round windows |
+| Training Grounds | sma_training | Training Grounds | butts before plank walls |
+| Chapel Gardens | smc_fountain | Chapel Gardens | colossus over a basin of jets |
+| The Bone Pile | rfd_boneyard | Bone Pile | a hill of bones, a fire of skulls |
+| Khaz'goroth's Seat | uld_altar | Khaz'goroth's Seat | the giant and his hammer on a round green floor |
+| Zul'Farrak's stair | zf_stair | Zul'Farrak | lipped storeys, one straight stair |
+| Earth Song Falls | mar_falls | Earth Song Falls | spires, falls in two storeys |
+| Zaetar's Grave | mar_zaetar | Zaetar's Grave | lone gold tree, a fall either side |
+| Vyletongue Seat | mar_satyr | Vyletongue Seat | terrace, winding stair, crimson hangings |
+| Foulspore Cavern | mar_noxxion | Foulspore Cavern | blue fungus, green slimes, amber pods |
+| Pit of Sacrifice | st_pit | Pit of Sacrifice | eight-sided floor round a black well, carved wall |
+| The Black Vault | brd_vault | The Black Vault | two golems before the strongboxes |
+| The Mold Foundry | brd_works | Mold Foundry | a dwarf's face pouring metal |
+| Hall of Binding | ubrs_binding | Hall of Binding | ramped mound, violet fire |
+| Capital Gardens | dmw_pylon, _b, _c | Capital Gardens, Capital Gardens Pylon | crystal over a stone drum, dead trees, glowing caps, arches, gold dancers |
+| Stratholme's ziggurats | std_anastari, std_maleki, std_nerub | Stratholme ziggurat, The Slaughter House | ribbed walls, claws over a violet orb |
+| Altar of the Blood God | zg_altar | Altar of the Blood God | battered base, skulls along the terrace, masked tower, red siphon horns |
+| Temple of Bethekk | zg_panther | Temple of Bethekk | leaning storeys, teal under timber ledges, long railed stair, hipped roof |
+| Edge of Madness | zg_madness | Edge of Madness | tooth-shaped standing stones, coiled thorn vines, skull drums, fire |
+| The Comb | aqr_comb | The Comb | a hill of pale egg-pods on red honeycombed flesh |
+| The Temple Gates | aqt_altar | The Temple Gates | long low front, sun disc in claws, three obelisks |
+| Ragnaros's Lair | mc_ragnaros | Ragnaros Lair 2 | crescent isle in the lava, slag running down |
+
+Outland's and Northrend's are in `scripts/blender/dg_remade_far.py`:
+
+| Place | Model (`dg_`) | Picture | What it is |
+|---|---|---|---|
+| Hellfire Ramparts | hfr_barricade | Hellfire Ramparts | four helmed towers, a pair of tusks hung from each |
+| The Blood Furnace | bfu_maker, bfu_vats | fel orc creation, fel orc lab | railed stair under the clawed hood; banded vats on one great pipe |
+| Coilfang's engines | ssc_pump, stv_condenser, spn_pump | Coilfang Reservoir | domed cylinders of green steel and bronze, an eye of blue glass, flower lamps |
+| Mana-Tombs | mnt_beacon, mnt_portal | Mana Tomb | caged column bursting into shards; the great segmented ring |
+| Auchenai Crypts | auc_gate, auc_ossuary, auc_tombs | Auchenai Crypts, Chamber of the Restless, Halls of the Hereafter | horned arch and red fires; hill of long bones; round-ended tomb, hooded stones |
+| Sethekk Halls | sth_nests, sth_stolen | Sethekk Halls | huts of leaned branches, strung lamps, violet awning |
+| Shadow Labyrinth | shl_tables, shl_bonepile | Shadow Labyrinth | hide awning, rug and fire, violet standards, ghost-lit bowls |
+| The Mechanar | mec_crates, mec_console | Manacells Mechanar | cubes of lit glass, a steel claw on each corner; white claws |
+| The Botanica | bot_arbour, bot_fountain, bot_tanks, bot_vines, bot_pods | Thalassian trees, Zangar, Red crystals | clawed beds with crystal stubs, golden and crimson trees, giant caps, red crystal spears |
+| Gruul's Lair | grl_huts | Gruul's Lair | hide huts, a fringe of bone, tusks through the roof |
+| Hyjal Summit | hyj_lodge | Hyjal Summit Night Elf Village | red hall under the great round fan with its owl |

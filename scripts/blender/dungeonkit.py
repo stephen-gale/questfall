@@ -35,6 +35,11 @@ def shade(p, s, warm=0.0):
     """The same paint a touch darker or lighter."""
     c = [int(p.hex[i:i + 2], 16) for i in (1, 3, 5)]; return P('#%02x%02x%02x' % tuple(max(0, min(255, int(v * s + w))) for v, w in zip(c, (warm, 0, -warm))), dark=1, blotch=0.1, refine=False)
 
+def tone(p, s, warm=0.0):
+    """A moulding or a joint in the piece's own paint, darker or lighter; a light's or a shiny paint's stays as it is."""
+    if getattr(p, 'glow', None) or not getattr(p, 'hex', None): return p
+    q = shade(p, s, warm); q.soft = getattr(p, 'soft', False); return q
+
 BLACK = P('#0c0a0a', dark=1.0, blotch=0)
 IRON = P('#33302e', top='#5a5650', up=0.3, var='#4a3426'); STEEL = P('#626a72', top='#98a2ac', up=0.35); GOLD = P('#8a6420', top='#d8a83c', up=0.4); BRASS = P('#7a5a28', top='#b88c48', up=0.35, var='#58604a')
 WOOD = P('#5a3e26', top='#7c5a38', blotch=0.35, var='#46301e'); WOOD_D = P('#36261c', top='#54402e', blotch=0.35, var='#2a1e18'); WOOD_L = P('#7e6040', top='#a28258', blotch=0.35)
@@ -51,30 +56,64 @@ class DKit(Kit):
 
     # ---- stone ----
     def col(self, x, y, h, r, p, d=None, n=8, cap=True, base=True, z=0, broken=False, band=None):
-        d = d or p
-        if base: self.box((r * 2.9, r * 2.9, r * 0.8), (x, y, z), paint=d)
-        self.cyl(r, r * 0.86, h, (x, y, z), n=n, paint=p, jitter=0.12 if broken else 0, rings=3)
+        """A column: a stepped foot, a fluted shaft that narrows as it climbs, and a capital that spreads to a square slab."""
+        d = d or p; lt, dk = tone(d, 1.18), tone(p, 0.72)
+        if base:
+            self.box((r * 2.9, r * 2.9, r * 0.5), (x, y, z), paint=d); self.box((r * 2.55, r * 2.55, r * 0.3), (x, y, z + r * 0.5), paint=lt); self.cyl(r * 1.28, r * 1.12, r * 0.3, (x, y, z + r * 0.8), n=max(n, 10), paint=d)
+        self.cyl(r, r * 0.86, h, (x, y, z), n=max(n, 8), paint=p, jitter=0.12 if broken else 0, rings=3)
+        if not broken and h > 1.6 and r > 0.2:  # (flutes: dark grooves down it, drawn as strips on its face)
+            for i in range(8):
+                a = (i + 0.5) / 8 * math.tau; q = r * 0.955
+                self.tube([(x + math.cos(a) * q, y + math.sin(a) * q, z + r * 1.4), (x + math.cos(a) * q * 0.88, y + math.sin(a) * q * 0.88, z + h - r * 0.75)], r * 0.1, dk, n=3, cap=False)
         if band:
-            for t in (0.25, 0.7): self.cyl(r * 1.08, r * 1.08, r * 0.35, (x, y, z + h * t), n=n, paint=band)
+            for t in (0.25, 0.7): self.cyl(r * 1.08, r * 1.08, r * 0.35, (x, y, z + h * t), n=max(n, 10), paint=band)
         if broken: self.rock(r * 1.0, (x, y, z + h - r * 0.4), paint=p, scale=(1, 1, 0.6)); self.rock(r * 0.9, (x + r * 2.2, y - r * 1.2, 0), paint=p)
-        elif cap: self.box((r * 2.8, r * 2.8, r * 0.7), (x, y, z + h), paint=d)
+        elif cap:
+            self.cyl(r * 1.02, r * 1.02, r * 0.16, (x, y, z + h - r * 0.75), n=max(n, 10), paint=lt); self.cyl(r * 0.9, r * 1.38, r * 0.6, (x, y, z + h - r * 0.55), n=max(n, 10), paint=d)
+            self.box((r * 2.8, r * 2.8, r * 0.42), (x, y, z + h), paint=d); self.box((r * 3.0, r * 3.0, r * 0.28), (x, y, z + h + r * 0.42), paint=lt)
     def fallen(self, x, y, L, r, p, rot=20, n=8):
         self.cyl(r, r * 0.9, L, (x, y, r * 0.8), rot=(0, 90, rot), n=n, paint=p, rings=3, jitter=0.05)
     def dais(self, w, d, h, x=0, y=0, p=None, n=1, round_=0, step=0.45, z=0):
-        """A platform of `n` tiers (round with `round_` sides)."""
+        """A platform of `n` tiers (round with `round_` sides), each tread nosed with a paler lip, a dark line let into the top one."""
+        lt, dk = tone(p, 1.16), tone(p, 0.66)
         for i in range(n):
-            g = (n - 1 - i) * step * 2; q = h / n
-            if round_: self.cyl((w + g) / 2, (w + g) / 2, q, (x, y, z + i * q), n=round_, paint=p)
-            else: self.box((w + g, d + g, q), (x, y, z + i * q), paint=p, bevel=0.04)
+            g = (n - 1 - i) * step * 2; q = h / n; lip = min(0.09, q * 0.35)
+            if round_:
+                R = (w + g) / 2; self.cyl(R, R, q, (x, y, z + i * q), n=round_, paint=p)
+                self.cyl(R + 0.06, R + 0.06, lip, (x, y, z + (i + 1) * q - lip - 0.004), n=round_, paint=lt)
+            else:
+                self.box((w + g, d + g, q), (x, y, z + i * q), paint=p, bevel=0.04)
+                for a in (-1, 1): self.box((w + g + 0.12, 0.1, lip), (x, y + a * ((d + g) / 2 + 0.01), z + (i + 1) * q - lip - 0.004), paint=lt); self.box((0.1, d + g - 0.08, lip), (x + a * ((w + g) / 2 + 0.01), y, z + (i + 1) * q - lip - 0.004), paint=lt)
+        T = z + h + 0.006
+        if round_ and w > 2.4: self.hoop((w / 2) * 0.88, 0.05, dk, x, y, T, n=max(16, round_))
+        elif not round_ and w > 2.4 and d > 1.8:
+            for a in (-1, 1): self.plane((w - 0.5, 0.09), (x, y + a * (d / 2 - 0.25), T), paint=dk); self.plane((0.09, d - 0.5), (x + a * (w / 2 - 0.25), y, T), paint=dk)
+    def hoop(self, r, t, p, x=0, y=0, z=0, n=20):
+        """A flat ring lying on the floor, `t` across to either side."""
+        L = [(math.cos(i / n * math.tau), math.sin(i / n * math.tau)) for i in range(n)]
+        self.sheet([(x + c * q, y + s * q, z) for c, s in L for q in (r - t, r + t)], [(i * 2, i * 2 + 1, (i + 1) % n * 2 + 1, (i + 1) % n * 2) for i in range(n)], p)
+    def sheet(self, V, F, p):
+        """A mesh of its own, from its corners and faces."""
+        bm = bmesh.new(); vs = [bm.verts.new(v) for v in V]
+        for f in F: bm.faces.new([vs[i] for i in f])
+        return self._add(bm, p)
     def stairs(self, w, n, x, y, p, rise=0.25, run=0.45, rot=0):
-        m = self.mark()
-        for i in range(n): self.box((w, run, rise * (i + 1)), (0, i * run, 0), paint=p)
+        m = self.mark(); lt = tone(p, 1.16)
+        for i in range(n): self.box((w, run, rise * (i + 1)), (0, i * run, 0), paint=p); self.box((w + 0.02, 0.08, 0.07), (0, i * run - run / 2, rise * (i + 1) - 0.072), paint=lt)
         self.group(m, (x, y, 0), (0, 0, rot))
     def arch(self, x, y, w, h, p, d=None, t=0.6, rot=0, n=7, pointed=False, z=0):
-        m = self.mark(); d = d or p; s = h - w / 2 * (1.25 if pointed else 1)
-        for q in (-1, 1): self.box((t, t, s), (q * w / 2, 0, 0), paint=p); self.box((t * 1.4, t * 1.4, t * 0.6), (q * w / 2, 0, 0), paint=d); self.box((t * 1.3, t * 1.3, t * 0.4), (q * w / 2, 0, s - t * 0.2), paint=d)
-        pts = [(-math.cos(a) * w / 2, 0, s + math.sin(a) ** (0.8 if pointed else 1) * w / 2 * (1.25 if pointed else 1)) for a in (i / n * math.pi for i in range(n + 1))]
-        self.tube(pts, t * 0.62, p, n=4, spin=math.pi / 4)
+        """An arch of cut stones on two piers, every other stone standing proud, with a keystone."""
+        m = self.mark(); d = d or p; s = h - w / 2 * (1.25 if pointed else 1); lt = tone(d, 1.14)
+        for q in (-1, 1):
+            self.box((t, t, s), (q * w / 2, 0, 0), paint=p); self.box((t * 1.45, t * 1.45, t * 0.4), (q * w / 2, 0, 0), paint=d); self.box((t * 1.25, t * 1.25, t * 0.25), (q * w / 2, 0, t * 0.4), paint=lt)
+            self.box((t * 1.2, t * 1.2, t * 0.2), (q * w / 2, 0, s - t * 0.45), paint=lt); self.box((t * 1.4, t * 1.4, t * 0.32), (q * w / 2, 0, s - t * 0.25), paint=d)
+        P_ = lambda a: (-math.cos(a) * w / 2, 0, s + math.sin(a) ** (0.8 if pointed else 1) * w / 2 * (1.25 if pointed else 1))
+        self.tube([P_(i / n * math.pi) for i in range(n + 1)], t * 0.62, p, n=4, spin=math.pi / 4)
+        k = max(5, int(w * 1.6)) | 1
+        for i in range(k):
+            if i % 2 or w < 1.2: continue
+            a = (i + 0.5) / k * math.pi; X, _, Z = P_(a); A, B = P_(a - 0.02), P_(a + 0.02); g = math.degrees(math.atan2(B[2] - A[2], B[0] - A[0])); L = math.pi * w / 2 / k * 0.8; mid = i == k // 2
+            j = self.mark(); self.box((L * (1.25 if mid else 1), t * (1.3 if mid else 1.1), t * (1.35 if mid else 1.08)), (0, 0, -t * (0.6 if mid else 0.54)), paint=lt if mid else d, taper=1.25 if mid else 1.08); self.group(j, (X, 0, Z), (0, -g, 0))
         self.group(m, (x, y, z), (0, 0, rot))
     def rubble(self, n, r0, r1, p, s=(0.2, 0.5), x=0, y=0):
         for _ in range(n):
@@ -82,7 +121,11 @@ class DKit(Kit):
     def urn(self, x, y, s, p, z=0):
         self.cyl(0.18 * s, 0.4 * s, 0.45 * s, (x, y, z), n=8, paint=p); self.cyl(0.4 * s, 0.17 * s, 0.4 * s, (x, y, z + 0.45 * s), n=8, paint=p); self.cyl(0.17 * s, 0.25 * s, 0.15 * s, (x, y, z + 0.85 * s), n=8, paint=p)
     def tomb(self, x, y, p, d, rot=0, open_=False, s=1.0, z=0, gem=None):
-        m = self.mark(); self.box((1.5, 2.9, 0.25), (0, 0, 0), paint=d); self.box((1.15, 2.5, 0.75), (0, 0, 0.25), paint=p, taper=1.05)
+        m = self.mark(); self.box((1.5, 2.9, 0.18), (0, 0, 0), paint=d); self.box((1.34, 2.72, 0.12), (0, 0, 0.16), paint=tone(d, 1.15)); self.box((1.15, 2.5, 0.75), (0, 0, 0.25), paint=p, taper=1.05)
+        for a in (-1, 1):  # (its corner posts, and panels let into its sides)
+            for b in (-1, 1): self.box((0.2, 0.2, 0.75), (a * 0.56, b * 1.22, 0.25), paint=d)
+            for b in (-0.55, 0.55): self.box((0.04, 0.8, 0.4), (a * 0.595, b, 0.42), paint=tone(p, 0.7))
+            self.box((0.6, 0.04, 0.4), (0, a * 1.27, 0.42), paint=tone(p, 0.7))
         if open_: self.box((0.85, 2.1, 0.05), (0, 0, 0.99), paint=BLACK); self.box((1.3, 2.6, 0.22), (0.75, 0.1, 0.2), rot=(0, 55, 8), paint=d)
         else: self.box((1.35, 2.7, 0.22), (0, 0, 1.0), paint=d); self.box((0.75, 2.1, 0.2), (0, 0, 1.2), paint=p, taper=0.7)
         if gem: self.ball(0.14, (0, -0.6, 1.45), paint=gem)
@@ -94,7 +137,9 @@ class DKit(Kit):
         else: self.box((0.6, 0.4, 1.4), (0, 0, 0.2), paint=p, taper=0.65); self.cyl(0.28, 0, 0.35, (0, 0, 1.6), rot=(0, 0, 45), n=4, paint=p)
         self.group(m, (x, y, 0), (self.u(-5, 5), self.u(-5, 5), rot), s)
     def fountain(self, r, p, d, water, tiers=1, x=0, y=0):
-        n = 12
+        n = 16
+        self.cyl(r * 1.12, r * 1.12, 0.16, (x, y, 0), n=n, paint=d); self.cyl(r * 1.09, r * 1.09, 0.13, (x, y, 0.575), n=n, paint=tone(p, 1.16))
+        for i in range(8): a = (i + 0.5) / 8 * math.tau; self.box((0.22, 0.22, 0.72), (x + math.cos(a) * r * 1.03, y + math.sin(a) * r * 1.03, 0), rot=(0, 0, math.degrees(a)), paint=d)
         self.cyl(r, r * 1.04, 0.7, (x, y, 0), n=n, paint=p); self.disc(r * 0.88, (x, y, 0.72), n=n, paint=water); self.disc(r * 0.95, (x, y, 0.705), n=n, paint=d)
         z, q = 0.6, r * 0.5
         for t in range(tiers):
@@ -108,7 +153,11 @@ class DKit(Kit):
         if robe: self.cyl(0.75 * wide, 0.42 * wide, 2.2, (0, 0, 0), n=8, paint=p, rings=2)
         else:
             for q in (-1, 1): self.box((0.46 * wide, 0.5, 1.6), (q * 0.3 * wide, 0, 0), paint=p, taper=0.85); self.box((0.5 * wide, 0.75, 0.3), (q * 0.3 * wide, -0.1, 0), paint=p)
-        self.box((1.0 * wide, 0.62, 1.3), (0, 0, 1.6), paint=p, taper=1.25); self.box((1.1 * wide, 0.7, 0.25), (0, 0, 1.6), paint=d)
+        self.box((1.0 * wide, 0.62, 1.3), (0, 0, 1.6), paint=p, taper=1.25); self.box((1.1 * wide, 0.7, 0.25), (0, 0, 1.6), paint=d); self.box((0.3, 0.1, 0.3), (0, -0.36, 1.58), paint=tone(d, 1.2))
+        self.box((0.9 * wide, 0.12, 0.7), (0, -0.33, 2.05), paint=tone(p, 1.12), taper=1.2); self.box((1.25 * wide, 0.14, 2.6), (0, 0.42, 0.25), paint=tone(d, 0.85), taper=0.8); self.cyl(0.3, 0.24, 0.35, (0, 0, 2.85), n=8, paint=p)
+        for q in (-1, 1): self.cyl(0.42 * wide, 0.34 * wide, 0.12, (q * 0.76 * wide, 0, 2.62), n=8, paint=tone(d, 1.2))
+        if not robe:
+            for q in (-1, 1): self.box((0.56 * wide, 0.6, 0.16), (q * 0.3 * wide, 0, 0.72), paint=d); self.box((0.5 * wide, 0.12, 0.6), (q * 0.27 * wide, -0.32, 1.05), paint=d, taper=1.1)
         for q in (-1, 1):
             self.ball(0.38 * wide, (q * 0.75 * wide, 0, 2.75), paint=d)
             self.tube([(q * 0.8 * wide, 0, 2.7), (q * 0.95 * wide, -0.15, 2.1), (q * 0.45 * wide, -0.55, 1.75)], [0.22 * wide, 0.19 * wide, 0.16 * wide], p, n=6)
@@ -122,27 +171,39 @@ class DKit(Kit):
         elif weapon == 'staff': self.cyl(0.07, 0.07, 3.6, (0.75 * wide, -0.5, 0), n=6, paint=d); self.ball(0.25, (0.75 * wide, -0.5, 3.7), paint=d)
         self.group(g, (0, 0, plinth), (0, 0, 0), 1)
         if plinth:
-            self.box((2.1, 1.9, plinth * 0.75), (0, 0, 0), paint=d); self.box((1.7, 1.5, plinth), (0, 0, 0), paint=p)
+            self.box((2.1, 1.9, plinth * 0.3), (0, 0, 0), paint=d); self.box((1.92, 1.72, plinth * 0.16), (0, 0, plinth * 0.3), paint=tone(d, 1.15)); self.box((1.6, 1.4, plinth), (0, 0, 0), paint=p); self.box((1.86, 1.66, plinth * 0.18), (0, 0, plinth * 0.82), paint=d); self.box((1.1, 0.05, plinth * 0.26), (0, -0.71, plinth * 0.5), paint=tone(p, 0.68))
         self.group(m, (x, y, z), (0, 0, rot), s)
     def throne(self, x, y, p, d, cush=RED, s=1.0, h=3.0, z=0, rot=0):
-        m = self.mark(); self.box((1.5, 1.3, 0.75), (0, 0, 0), paint=p); self.box((1.2, 1.0, 0.12), (0, -0.05, 0.75), paint=cush)
-        self.box((1.6, 0.35, h), (0, 0.6, 0), paint=p, taper=0.75); self.box((0.95, 0.1, h * 0.55), (0, 0.4, 0.9), paint=cush)
-        for q in (-1, 1): self.box((0.3, 1.2, 1.25), (q * 0.75, 0, 0), paint=d); self.ball(0.2, (q * 0.75, -0.55, 1.35), paint=d); self.cyl(0.16, 0, 0.7, (q * 0.62, 0.6, h * 0.94), n=4, paint=d)
+        """A great seat: panelled sides, scrolled arms on posts, a tall back that narrows to a crest between two finials."""
+        m = self.mark(); lt = tone(d, 1.15); dk = tone(p, 0.7)
+        self.box((1.75, 1.5, 0.16), (0, 0, 0), paint=d); self.box((1.5, 1.3, 0.62), (0, 0, 0.13), paint=p); self.box((1.0, 0.04, 0.36), (0, -0.66, 0.26), paint=dk); self.box((1.24, 1.04, 0.1), (0, -0.05, 0.72), paint=lt); self.box((1.1, 0.95, 0.14), (0, -0.05, 0.77), paint=cush)
+        self.box((1.6, 0.35, h), (0, 0.6, 0), paint=p, taper=0.75); self.box((1.12, 0.08, h * 0.62), (0, 0.42, 0.86), paint=lt, taper=0.86); self.box((0.92, 0.1, h * 0.55), (0, 0.39, 0.92), paint=cush, taper=0.86)
+        for a in (0.3, 0.62): self.ball(0.05, (0, 0.33, 0.92 + h * 0.55 * a), paint=lt)
+        self.box((1.0, 0.42, 0.22), (0, 0.6, h * 0.98), paint=d); self.dia(0.42, 0, 0.36, h * 1.02 + 0.22, lt, 0.12); self.cyl(0.2, 0, 0.5, (0, 0.6, h + 0.3), n=4, paint=d)
+        for q in (-1, 1):
+            self.box((0.3, 1.2, 1.1), (q * 0.75, 0, 0), paint=d); self.box((0.05, 0.8, 0.6), (q * 0.91, 0, 0.3), paint=dk); self.box((0.36, 1.25, 0.14), (q * 0.75, -0.03, 1.1), paint=lt); self.cyl(0.17, 0.17, 0.38, (q * 0.94, -0.6, 1.17), rot=(0, -90 * q, 0), n=8, paint=d)
+            self.box((0.2, 0.3, h * 0.92), (q * 0.7, 0.58, 0), paint=d); self.cyl(0.16, 0, 0.7, (q * 0.62, 0.6, h * 0.94), n=4, paint=d); self.ball(0.12, (q * 0.62, 0.6, h * 0.94), paint=lt)
         self.group(m, (x, y, z), (0, 0, rot), s)
 
     # ---- furniture ----
     def table(self, x, y, w, d, p=WOOD, rot=0, h=0.85, z=0):
-        m = self.mark(); self.box((w, d, 0.14), (0, 0, h - 0.14), paint=p)
-        for a in (-1, 1): self.box((0.16, d * 0.8, h - 0.14), (a * (w / 2 - 0.25), 0, 0), paint=p)
-        if w > 2: self.box((w - 0.6, 0.12, 0.12), (0, 0, 0.25), paint=p)
+        """A board of planks bound at its ends, on trestles with feet, pegged through a stretcher."""
+        m = self.mark(); lt, dk = tone(p, 1.14), tone(p, 0.74); n = max(2, min(5, int(d / 0.32)))
+        self.box((w - 0.1, d - 0.06, 0.08), (0, 0, h - 0.15), paint=dk)
+        for i in range(n): self.box((w - 0.24, d / n - 0.025, 0.09), (0, -d / 2 + d * (i + 0.5) / n, h - 0.09), paint=p if i % 2 else lt)
+        for a in (-1, 1):
+            self.box((0.16, d + 0.04, 0.12), (a * (w / 2 - 0.08), 0, h - 0.115), paint=dk)
+            X = a * (w / 2 - 0.3); self.box((0.2, d * 0.86, 0.1), (X, 0, 0), paint=dk); self.box((0.13, d * 0.34, h - 0.15), (X, 0, 0.05), paint=p); self.box((0.18, d * 0.7, 0.1), (X, 0, h - 0.25), paint=dk)
+        if w > 1.6: self.box((w - 0.5, 0.1, 0.13), (0, 0, 0.3), paint=p); [self.box((0.07, 0.2, 0.1), (a * (w / 2 - 0.2), 0, 0.315), paint=lt) for a in (-1, 1)]
         self.group(m, (x, y, z), (0, 0, rot))
     def bench(self, x, y, w, p=WOOD, rot=0):
-        m = self.mark(); self.box((w, 0.4, 0.1), (0, 0, 0.4), paint=p)
-        for a in (-1, 1): self.box((0.12, 0.36, 0.4), (a * (w / 2 - 0.2), 0, 0), paint=p)
+        m = self.mark(); self.box((w, 0.4, 0.09), (0, 0, 0.41), paint=p); self.box((w - 0.3, 0.07, 0.12), (0, 0, 0.26), paint=tone(p, 0.74))
+        for a in (-1, 1): self.box((0.12, 0.36, 0.41), (a * (w / 2 - 0.2), 0, 0), paint=tone(p, 0.85), taper=0.8)
         self.group(m, (x, y, 0), (0, 0, rot))
     def chair(self, x, y, p=WOOD, rot=0, s=1.0):
-        m = self.mark(); self.box((0.55, 0.55, 0.1), (0, 0, 0.45), paint=p); self.box((0.55, 0.1, 1.2), (0, 0.25, 0), paint=p)
-        for a in (-1, 1): self.box((0.08, 0.08, 0.45), (a * 0.22, -0.22, 0), paint=p)
+        m = self.mark(); dk = tone(p, 0.76); self.box((0.58, 0.56, 0.09), (0, 0, 0.45), paint=p)
+        for a in (-1, 1): self.box((0.08, 0.08, 0.45), (a * 0.23, -0.22, 0), paint=dk); self.box((0.09, 0.09, 1.25), (a * 0.23, 0.25, 0), paint=dk); self.box((0.05, 0.05, 0.75), (a * 0.08, 0.25, 0.45), paint=p)
+        self.box((0.56, 0.08, 0.2), (0, 0.25, 1.05), paint=p); self.box((0.4, 0.05, 0.05), (0, -0.22, 0.18), paint=dk)
         self.group(m, (x, y, 0), (0, 0, rot), s)
     def bed(self, x, y, p=WOOD, cloth=RED, rot=0, two=False):
         m = self.mark()
@@ -154,7 +215,7 @@ class DKit(Kit):
     def shelf(self, x, y, w, h, p=WOOD_D, rot=0, rows=4, books=True, fill=0.85, z=0):
         m = self.mark(); p = flat(p); self.box((w, 0.12, h), (0, 0.28, 0), paint=p)
         for a in (-1, 1): self.box((0.14, 0.65, h), (a * w / 2, 0, 0), paint=p)
-        self.box((w + 0.3, 0.75, 0.16), (0, 0, h), paint=p)
+        self.box((w + 0.2, 0.7, 0.12), (0, 0, h), paint=p); self.box((w + 0.36, 0.82, 0.1), (0, 0, h + 0.12), paint=tone(p, 1.3)); self.box((w + 0.2, 0.72, 0.14), (0, 0, 0), paint=tone(p, 1.15))
         for i in range(rows):
             zz = 0.1 + i * (h - 0.1) / rows; self.box((w, 0.6, 0.08), (0, 0, zz), paint=p)
             if not books: continue
@@ -187,10 +248,14 @@ class DKit(Kit):
     def rug(self, w, d, p, trim, x=0, y=0, z=0.02, rot=0):
         m = self.mark(); trim.soft = p.soft = True; self.box((w, d, 0.03), (0, 0, 0), paint=trim); self.box((w - 0.5, d - 0.5, 0.05), (0, 0, 0), paint=p); self.group(m, (x, y, z), (0, 0, rot))
     def banner(self, x, y, h, w, cloth, pole=WOOD_D, mark=None, rot=0, torn=False):
-        m = self.mark(); self.cyl(0.07, 0.06, h, (0, 0, 0), n=5, paint=pole); self.box((w + 0.3, 0.09, 0.09), (0, -0.08, h - 0.2), paint=pole)
-        L = h * 0.62; self.box((w, 0.05, L), (0, -0.14, h - 0.2 - L), paint=cloth)
+        """A cloth hung from a crossbar: hemmed down its sides, weighted with a bar, cut to tails; a spike on its pole."""
+        m = self.mark(); self.cyl(0.2, 0.1, 0.12, (0, 0, 0), n=6, paint=pole); self.cyl(0.07, 0.06, h, (0, 0, 0), n=6, paint=pole); self.cyl(0.1, 0, 0.32, (0, 0, h), n=4, paint=GOLD); self.box((w + 0.3, 0.09, 0.09), (0, -0.08, h - 0.2), paint=pole)
+        for a in (-1, 1): self.ball(0.08, (a * (w / 2 + 0.17), -0.08, h - 0.155), paint=GOLD)
+        L = h * 0.62; hem = tone(cloth, 1.45, 14); self.box((w, 0.05, L), (0, -0.14, h - 0.2 - L), paint=cloth)
+        for a in (-1, 1): self.box((w * 0.07, 0.065, L), (a * w * 0.43, -0.14, h - 0.2 - L), paint=hem)
+        self.box((w, 0.07, 0.07), (0, -0.14, h - 0.34), paint=hem)
         for i in range(3): self.cyl(w / 6, 0.0, 0.4 + (0.4 * self.r.random() if torn else 0), (-w / 3 + i * w / 3, -0.14, h - 0.18 - L), rot=(180, 0, 0), n=4, paint=cloth)
-        if mark: self.dia(w * 0.4, 0, -0.18, h - 0.2 - L * 0.42, mark, 0.05)
+        if mark: self.dia(w * 0.46, 0, -0.165, h - 0.2 - L * 0.42, hem, 0.05); self.dia(w * 0.36, 0, -0.19, h - 0.2 - L * 0.42, mark, 0.05)
         self.group(m, (x, y, 0), (0, 0, rot))
     def candles(self, x, y, h=1.7, p=IRON, n=3, fire=FIRE2, lamp=True, z=0):
         self.cyl(0.3, 0.08, 0.15, (x, y, z), n=6, paint=p); self.cyl(0.05, 0.05, h, (x, y, z), n=5, paint=p); self.cyl(0.08, 0.4, 0.12, (x, y, z + h), n=8, paint=p)
@@ -203,7 +268,10 @@ class DKit(Kit):
         if legs:
             for i in range(3): a = i / 3 * 6.28 + 0.5; self.tube([(x + math.cos(a) * r, y + math.sin(a) * r, z), (x + math.cos(a) * r * 0.5, y + math.sin(a) * r * 0.5, z + h)], 0.07, p, n=4)
         else: self.cyl(r * 0.8, r * 0.4, h, (x, y, z), n=8, paint=p)
-        self.cyl(r * 0.55, r, 0.35, (x, y, z + h - 0.05), n=9, paint=p); self.flame(x, y, z + h + 0.18, r * 0.62, fire, fire2)
+        self.cyl(r * 0.55, r, 0.35, (x, y, z + h - 0.05), n=10, paint=p); self.cyl(r * 1.1, r * 1.1, 0.07, (x, y, z + h + 0.25), n=10, paint=tone(p, 1.5)); self.cyl(r * 0.62, r * 0.62, 0.06, (x, y, z + h * 0.45), n=8, paint=tone(p, 1.3))
+        for i in range(4): a = i / 4 * math.tau + 0.4; self.box((0.09, 0.09, 0.16), (x + math.cos(a) * r * 1.04, y + math.sin(a) * r * 1.04, z + h + 0.27), paint=p, taper=0.5)
+        for i in range(5): a = i / 5 * math.tau; self.ball(r * 0.24, (x + math.cos(a) * r * 0.55, y + math.sin(a) * r * 0.55, z + h + 0.3), paint=BLACK if i % 2 else fire)
+        self.flame(x, y, z + h + 0.18, r * 0.62, fire, fire2)
         if reach: self.lamp(x, y, reach, colour)
     def cage(self, x, y, w, d, h, p=IRON, rot=0, gap=0.42, roof=True, open_=False, z=0):
         m = self.mark(); p = flat(p)
@@ -339,12 +407,20 @@ class DKit(Kit):
 
     # ---- the pieces halls are built of (4 m to a cell) ----
     def wall(self, p, d=None, h=3.4, t=0.7, plinth=True, cornice=True):
-        """A cell's length of wall, along X, its face toward -Y."""
+        """A cell's length of wall, along X, its face toward -Y: dressed stones standing a little proud of it, no two rows alike."""
         d = d or p; self.box((4.02, t, h), (0, 0, 0), paint=p)
-        if plinth: self.box((4.04, t + 0.3, 0.5), (0, 0, 0), paint=d)
-        if cornice: self.box((4.06, t + 0.35, 0.35), (0, 0, h), paint=d)
+        if plinth: self.box((4.04, t + 0.3, 0.38), (0, 0, 0), paint=d); self.box((4.03, t + 0.18, 0.14), (0, 0, 0.36), paint=tone(d, 1.15))
+        if cornice: self.box((4.05, t + 0.2, 0.14), (0, 0, h - 0.14), paint=tone(d, 0.8)); self.box((4.06, t + 0.35, 0.35), (0, 0, h), paint=d)
+        if h > 2.2 and getattr(p, 'hex', None) and not getattr(p, 'glow', None):
+            r = __import__('random').Random(self.name); rows = max(3, int((h - 0.7) / 0.62)); H = (h - 0.7) / rows
+            for j in range(rows):
+                q = -1.98 + (0.0 if j % 2 else -0.45)
+                while q < 1.95:
+                    L = r.uniform(0.75, 1.25); a, b = max(-1.98, q + 0.025), min(1.98, q + L - 0.025); q += L
+                    if b - a < 0.2 or r.random() < 0.3: continue
+                    self.box((b - a, 0.05, H - 0.05), ((a + b) / 2, -t / 2 - 0.015, 0.53 + j * H), paint=tone(p, r.choice((0.88, 0.95, 1.06, 1.13))))
     def low(self, p, d=None, h=0.8, t=0.6):
-        self.box((4.02, t, h), (0, 0, 0), paint=p); self.box((4.06, t + 0.25, 0.2), (0, 0, h), paint=d or p)
+        self.box((4.02, t, h), (0, 0, 0), paint=p); self.box((4.04, t + 0.16, 0.16), (0, 0, 0), paint=d or p); self.box((4.06, t + 0.25, 0.2), (0, 0, h), paint=d or p); self.box((4.05, t + 0.12, 0.08), (0, 0, h - 0.08), paint=tone(d or p, 0.75))
     def floor(self, kind, p, q=None, w=0.24):
         """A cell's floor, drawn flat: `check`, `border` (a line round it), `diamond`, `slabs`, `plates`, `planks`, `plain`."""
         p.refine = False
@@ -435,10 +511,35 @@ class DKit(Kit):
         b, reach = self.solids(); path = self.export(out_dir)
         json.dump(dict(r=round(reach, 1), b=b, l=self.lights), open(path[:-4] + '.json', 'w'))
 
+def inlays():
+    """Each hall's border let into the floor round its set pieces (`courtsOf` in dungeons.ts), 4 m of it and its corner, cut from the paints
+    its own floor is laid in."""
+    class Laid(Exception): pass
+    class Look:  # (reads a floor's paints: the first thing it lays)
+        def __init__(self): self.p = None
+        def floor(self, kind, p, q=None, w=0.24): self.p, self.q = p, q; raise Laid
+        def __getattr__(self, _): return lambda *a, **k: self
+    for n in [n for n in MODELS if n.endswith('_floor')]:
+        look = Look()
+        try: MODELS[n](look)
+        except Laid: pass
+        except Exception: continue
+        if not look.p or not getattr(look.p, 'hex', None): continue
+        def lay(p, corner):
+            band, line, mid = shade(p, 0.84), shade(p, 0.62), shade(p, 1.06)
+            def f(k):
+                L = 0.9 if corner else 4.0 - 0.9
+                k.plane((L, 0.9), (0, 0, 0.022), paint=line); k.plane((L - (0.12 if corner else 0), 0.78), (0, 0, 0.028), paint=band)
+                if corner: k.plane((0.5, 0.5), (0, 0, 0.034), (0, 0, 45), paint=mid); k.plane((0.24, 0.24), (0, 0, 0.04), (0, 0, 45), paint=line)
+                else: k.plane((L, 0.2), (0, 0, 0.034), paint=mid)  # (a pale thread down the middle: quiet, so it frames and doesn't shout)
+            return f
+        MODELS[n[:-6] + '_inlay'] = lay(look.p, False); MODELS[n[:-6] + '_inlay_c'] = lay(look.p, True)
+
 OFTEN = ('rock_', 'block', 'wall_', 'low', 'col', 'floor')  # what a view holds dozens of: its paint varies over bigger faces
 def main(files):
     """python dungeonkit.py <out dir> [name or prefix ...]"""
     args = sys.argv[1:]; out = args[0]; want = args[1:]
+    inlays()
     for n, f in MODELS.items():
         if want and not any(n == w or n.startswith(w + '_') for w in want): continue
         k = DKit(n, seed=sum(map(ord, n))); k.fine = 1.25 if any(f'_{w}' in n for w in OFTEN) else 0.6; f(k); k.finish(out)

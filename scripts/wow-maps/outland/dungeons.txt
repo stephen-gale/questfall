@@ -377,7 +377,7 @@ o 27,77.5,8,5.6 bloodelfcaster|The Splicing Room|dg_bot_tanks
 c 5 34,80 44,82
 o 51,82.5,8.6,6.6 proteanhorror|Laj's Basin|dg_bot_mutation
 c 5 51,76 51,53
-o 51,39,9.6,15 frayer|The Arboretum|dg_bot_tree
+o 51,39,9.6,15 frayer|The Arboretum|dg_bot_arbour
 boss 51,37
 @arcatraz|The Arcatraxx|Prison Lock|canyons|elven|TheArcatraz|WoW's The Arcatraz
 f TheArcatraz 40,6

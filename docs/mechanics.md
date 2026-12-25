@@ -118,6 +118,20 @@ stats. Everything is saved in the browser (`warrior-character`).
   shields and two-handed weapons only: a one-handed weapon always goes into the inventory, so you choose main hand or
   off hand), otherwise into the inventory; with it full they're lost ("Bag full"; the summary says how many).
 
+## The two sides
+Steve 2026-12-24, "Playing as the Horde". A character's race is their side for good (`src/engine/sides.ts`): **The Commonwealth** (Human, Dwarf,
+Nightwood Elf, Gnome, Draenei) or **The Blood Pact** (Orc, Deathless, Oxkin, Troll, Blood Elf). New character shows both, a column each; the names
+Alliance and Horde are never shown. What the side changes:
+- **The city:** Kingsreach, or **Orgrimar** (`src/engine/orgrimar.ts`, `docs/orgrimar.md`), with the same things to do: quest board, Meeting Stone,
+  flight master, inn, market, smithy and a trainer for every class (Warrior at the Hall of the Braves, Paladin and Shaman at Grommosh Hold, Hunter at the Hunters' Hall, Mage
+  at the Darkbriar Lodge, Rogue at the Shadowswift Den, Priest at the Spirit Lodge, Warlock at the Darkfire Enclave, Druid at the Elders' Lodge, an oxkin tent).
+- **Where you land:** in 34 zones the Blood Pact has a town of its own (`PACT_TOWNS`, `src/engine/maps/pact.ts`: Hammerfell, Tarrens Mill, Grom'gol
+  Camp...), with its own people, houses and flying beast; the Commonwealth's is another place on the map. The other zones' towns serve both.
+- **Quests:** the same quests, given by the side's own people. In the eleven zones where WoW's Horde has no town (Elwynn, Westfall, Redridge, Dun
+  Morogh, Loch Modan, the Wetlands, Teldrassil, Darkshore, Duskwood, Deadwind and the Blasted Lands) the Blood Pact has a scouts' camp to land at and
+  no quests on its board. Its first three are in Durotar, Mulgore and Tirisfal.
+- Everything else (mobs, dungeons, gear, levels) is the same for both. The side is in the world's seed (`sideOf(state.townSeed)`).
+
 ## Difficulty
 **The mobs are your level in every zone** (Steve 2026-12-20; `BOUNTY.scale` 0, `baseOf` in `sim.ts`): heavies, rares and outlaws
 one above, bosses three and their guards two, camps never past 60 and bosses never past 62. Every zone is open from the
@@ -901,7 +915,7 @@ raptors; the Barrens harpies; Fellwood Rotpelt Furbolgs (Deadwood). The new kind
   zone's edge is closed all round, and the drawing has only the one zone in it. Every flight path is open from the start
   (Steve 2026-12-20). The next zone is got ready on the way: during a flight, or while the Hearthstone is cast
   (`lookAhead` in `view.ts`).
-- **The flight master**: one in your city, where you start (a gold **wing** over his head, a banner of
+- **The flight master**: one in your side's city, where you start (a gold **wing** over his head, a banner of
   his beast beside him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
   the city (with its name) and every zone out in the wild open at your level but the one you're in (by name; those not open yet greyed at the foot, what each waits on under its name, "Unlocks at level N" while you're below it, then "N more quests in <the zone before>"), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; the city the Alliance lion), the quest zone on top, a little taller; it (and the city, with a
   talent point to spend) come first, edged and lit gold, "Quests" (or "Talents") under their name. Pick one and **his beast (gryphon, hippogryph, wyvern or bat) flies you there in real time** (Steve 2026-12-17: "have gryphons fly you there in real time, not just a loading screen"): up from beside him and out over the zone the way the other lies (`bearing`, from the zones' places on their continents), `FLIGHT.speed` (34 m/s), `FLIGHT.alt` (26 m) up, climbing and coming down over `FLIGHT.climb` (70 m); `FLIGHT.past` (30 m) out past the zone's edge, in the clouds (the mist, thinner in the air: 10 to 52 m), the zone you're bound for comes in under you without a break (the zones between are passed over in the clouds) and it flies on in over it and lands by its flight master (`fly`, `flyOn` and `inbound` in `sim.ts`; `Player.flight`, its leg 0 out, 1 in; events `takeoff`, `flew` with `shift`, `landed`). While you fly nothing about you stirs: no fights, no Hearthstone, nothing to steer (a flight across the map takes 10 to 20 s). You land beside its flight master, its camps asleep. Loot lying
@@ -1885,7 +1899,7 @@ flame and earth. **Mail** (80% of plate's armour; its classes Ringmail, Chainmai
 Stormcaller's), a **staff** (he starts with a Gnarled Staff; Shoot as the Mage's, a bolt of lightning), **Intellect**,
 a blue **Mana** bar filled by fighting; the off-hand orb from 16. Drawn as the Mage's figure for now, in mail
 sets of his own (Cloth and mail sets). Races: Dwarf, Draenei, Orc, Troll or Oxkin. He learns his talents at the
-**Stormstone Circle** in the city, by the east wall (standing stones and four carved totems, one per element, round a fire, on a plot of its own away from the houses); a new Shaman is a dwarf or a draenei until the Horde's races are back.
+**Stormstone Circle** in the city, by the east wall (standing stones and four carved totems, one per element, round a fire, on a plot of its own away from the houses); in Orgrimar, at Grommosh Hold.
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
@@ -2758,8 +2772,8 @@ rift), an adventurer of **The Blood Pact** now and then comes looking for you: t
 every **1,400 to 2,800 m** (only what you cover with nothing fighting you counts). He comes at a run from **30 m** off, once no
 mob stands within **15 m** of you and you've **70%** of your health, and a banner says who he is (a Rogue's only as he strikes).
 
-- **Who:** any of eight classes (not the Paladin, the Commonwealth's alone), as an Orc, Troll, Oxkin or Deathless as
-  Classic allows, named as players name themselves, with a rank that goes by his level; never the last one's class or name. He
+- **Who:** one of the other side's (a Blood Pact character meets the Commonwealth's), any of eight classes (not the Paladin), of a people that
+  Classic allows it, named as players name themselves, with a rank that goes by his level; never the last one's class or name. He
   wears that class's own gear of about his level, helm and shoulders from 20 like yours.
 - **Fair:** he is of **your level** whatever the zone's (80% more health at level 10, shrinking to none more by 40, on top of a
   boss's growth). If a mob has you he waits **13 m** off until you're done. Nothing he does stuns or roots you; area moves are
@@ -2795,8 +2809,8 @@ the code: `src/engine/reputation.ts`, `REPUTATION` in `tuning.ts`.
 - **Earning:** a quest handed in gives **500**. A dungeon's or raid's kills give **8** for each point they fill of its bar, and completing it **500**
   more, told together at the end; so a dungeon is worth about three quests. Points are each character's own, never fall, and stop at 42,000.
 - **Standings**, WoW's own steps: Neutral from 0, Friendly 3,000, Honoured 9,000, Revered 21,000, Exalted 42,000. They bring achievements
-  and nothing else (Steve, 2026-12-24): no coin, items or titles, and nothing to hand in or buy.
-- **Achievements:** Exalted with 1, 5, 10 and 20 factions, and one for each faction both sides know.
+  and, Exalted, a title (Titles, below; Steve, 2026-12-24 and 25): no coin or items, and nothing to hand in or buy.
+- **Achievements:** Exalted with 1, 5, 10 and 20 factions; with every city, both Argent orders and both of Cenarios's (50 each); and one for each faction both sides know.
 
 ## Gear you can see
 Each armour piece worn shows on the warrior in its class's colours: the knight's own plate with its metal recoloured
@@ -3008,13 +3022,14 @@ comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"
 - **Leaving:** the Hearthstone. It waits as you left it, bar and all, and so it does if you close the game; or start another (one at a time). No flying or walking out.
 - **Falling:** you run back from the way in; the bar is kept, the boss is whole again.
 
-### Bosses' own weapons and shields
+### Bosses' own loot
 
 Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic loot". Outland and Northrend the same day ("Yes do it for tbc and wotlk"). Nearly every boss of the dungeons and raids leaves WoW's best-known weapons and shields of his own (`src/engine/bossLoot.ts`, `bossLootFar.ts`), only ever ones your class can use, each with its own model and picture. In a dungeon where only the last boss stands, he leaves what the others there do in WoW. No legendaries. (What follows is Claude's.)
 
-- **How often** (`RIFT_LOOT`): half of the non-set pieces bosses leave are one of their own (`own`), the rest any epic (or rare, where there's no set).
+- **Armour** (Steve, 2026-12-24: "Names, plus the iconic pieces modelled"): 679 pieces of it, listed boss by boss in `docs/boss-armour.md`: WoW's names, on shapes the game has in their own colours, and fifty famous helms, shoulders and chests with models of their own.
+- **How often** (`RIFT_LOOT`): three quarters of the non-set pieces bosses leave are one of their own (`own`), the rest any epic (or rare, where there's no set).
 - **How good** (`bossItem`): a rare (1.5× a green's points) in the levelling dungeons, five levels above the dungeon's, and at Tier 0; past that an epic, its points between the set before the place's and its own. 60% go to your class's main attribute, the rest to Stamina.
-- **At the Meeting Stone**: Bosses' weapons on a place's page lists those your class can use, who leaves each, and ticks the ones you've had (`Recent.arms`). They don't count towards Completed.
+- **At the Meeting Stone**: Bosses' loot on a place's page lists those your class can use, who leaves each, and ticks the ones you've had (`Recent.arms`). They don't count towards Completed.
 
 | Boss | Leaves |
 | --- | --- |
@@ -3237,7 +3252,7 @@ In each category those earned come first, then the rest, both in the same set or
 
 ## Titles
 Some achievements bring a **title** to wear with the name (Steve, 2026-12-24: "Add titles"). Pick one in Character → Collections → **Titles** (or tap the name on the Character screen, once one's earned); tap the one worn to take it off. It shows on the Character screen and on the character select's dais, never over the player's head (Steve, 2026-12-18). Defined in `src/ui/titles.ts`.
-A title does nothing but look good. One earned by what an account shares may be worn by any character; a class order's only by its own class. Achievements earned before titles came in have theirs already. WoW's own title wherever it has one for much the same feat (its class orders', its raids', the Explorer, the Seeker, Loremaster, Jenkins), under our spelling of any name; the rest are ours.
+A title does nothing but look good. One earned by what an account shares may be worn by any character; a class order's only by its own class. Achievements earned before titles came in have theirs already. Every faction brings one too, once Exalted with it (Steve, 2026-12-25: "And reputations"), read from the standing itself, as a faction only one side knows has no achievement. WoW's own title wherever it has one for much the same feat (its class orders', its raids', the Explorer, the Seeker, Loremaster, Jenkins), under our spelling of any name; the rest are ours.
 
 | Title | Earned by |
 |---|---|
@@ -3299,6 +3314,59 @@ A title does nothing but look good. One earned by what an account shares may be 
 | Zookeeper *name* | Find 30 companions (shared) |
 | Stable Master *name* | Own 25 mounts |
 | *name* the Beastlord | Find every rare mount (shared) |
+| *name* the Diplomat | Become Exalted with 10 factions |
+| *name* the Exalted | Become Exalted with 20 factions |
+| Ambassador *name* | Become Exalted with every city |
+| *name* the Argent Champion | Become Exalted with the Argent Dawn and the Argent Crusade |
+| *name*, Guardian of Cenarios | Become Exalted with the Circle of Cenarios and the Cenarion Expeditioners |
+| *name* of Kingsreach | Become Exalted with Kingsreach |
+| *name* of Ironforge Hold | Become Exalted with Ironforge Hold |
+| *name* of the Gnomeragan Exiles | Become Exalted with the Gnomeragan Exiles |
+| *name* of Darnassas | Become Exalted with Darnassas |
+| *name* of Orgrimar | Become Exalted with Orgrimar |
+| *name* of Thunder Bluffs | Become Exalted with Thunder Bluffs |
+| *name* of the Under City | Become Exalted with the Under City |
+| *name* of the League of Arathy | Become Exalted with the League of Arathy (the Commonwealth only) |
+| *name* of the Stormpike Guards | Become Exalted with the Stormpike Guards (the Commonwealth only) |
+| *name* of the Wildhammers | Become Exalted with the Wildhammers (the Commonwealth only) |
+| *name* of the Steamwheedle Company | Become Exalted with the Steamwheedle Company |
+| *name* of Timbermaw Hollow | Become Exalted with Timbermaw Hollow |
+| *name* of the Thorium Brotherhood | Become Exalted with the Thorium Brotherhood |
+| *name* of the Argent Dawn | Become Exalted with the Order of the Argent Dawn |
+| *name* of the Circle of Cenarios | Become Exalted with the Circle of Cenarios |
+| *name* of the Shen'dralarr | Become Exalted with the Shen'dralarr |
+| *name* of the Hydraxian Lords | Become Exalted with the Hydraxian Lords |
+| *name* of the Zandalari Tribe | Become Exalted with the Zandalari Tribe |
+| *name* of the Bronze Brood | Become Exalted with the Bronze Brood |
+| *name* of the Violet Eyes | Become Exalted with the Violet Eyes |
+| *name* of Honour Hold | Become Exalted with Honour Hold (the Commonwealth only) |
+| *name* of the Cenarion Expeditioners | Become Exalted with the Cenarion Expeditioners |
+| *name* of Sporeggarr | Become Exalted with Sporeggarr |
+| *name* of Lower Shattrath | Become Exalted with Lower Shattrath |
+| *name* of the Ethereal Consortium | Become Exalted with the Ethereal Consortium |
+| *name* of the Kurenay | Become Exalted with the Kurenay (the Commonwealth only) |
+| *name* of Ogri'lah | Become Exalted with Ogri'lah |
+| *name* of the Sha'tari | Become Exalted with the Sha'tari |
+| *name*, Keeper of Time | Become Exalted with the Timekeepers |
+| *name* of the Scales of Sand | Become Exalted with the Scales of Sand |
+| *name* of the Netherwing Flight | Become Exalted with the Netherwing Flight |
+| *name* of the Ashtongue Sworn | Become Exalted with the Ashtongue Sworn |
+| *name* of the Shattered Sun | Become Exalted with the Shattered Sun |
+| *name* of the Valiant Expedition | Become Exalted with the Valiant Expedition (the Commonwealth only) |
+| *name* of the Explorers' Guild | Become Exalted with the Explorers' Guild |
+| *name* of the Wyrmrest Pact | Become Exalted with the Wyrmrest Pact |
+| *name* of the Kirin Tor | Become Exalted with the Kirin Tor |
+| *name* of the Argent Crusade | Become Exalted with the Argent Crusade |
+| *name* of the Gorloc Oracles | Become Exalted with the Gorloc Oracles |
+| *name* of Hodir's Sons | Become Exalted with Hodir's Sons |
+| *name* of the Ebon Blade | Become Exalted with the Ebon Blade |
+| *name* of the Ashen Judgement | Become Exalted with the Ashen Judgement |
+| *name* of the Darkspears | Become Exalted with the Darkspears (the Blood Pact only) |
+| *name* of the Defilers of Arathy | Become Exalted with the Defilers of Arathy (the Blood Pact only) |
+| *name* of the Frostwolf Clans | Become Exalted with the Frostwolf Clans (the Blood Pact only) |
+| *name* of Thralmar | Become Exalted with Thralmar (the Blood Pact only) |
+| *name* of the Mag'harr | Become Exalted with the Mag'harr (the Blood Pact only) |
+| *name* of the Warsong Offence | Become Exalted with the Warsong Offence (the Blood Pact only) |
 
 ## Treasure chests
 Every wild zone has 6 set spots where a treasure chest may stand (`chestSpots` in `src/engine/chests.ts`: open ground at the middle of a mob area, so it's guarded, kept off the roads, water, landmarks, the boss's lair, passes and the settlement, at least 45 m apart). At most one chest stands in a zone at a time (`State.chests`, kept with the character).
@@ -3546,7 +3614,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Crimson Oath Crusader | 130 | 11 | 0.85 s | 4 | West Plaguelands' zealot crusaders (the Scarlet Crusade), in their own area and at the Crimson Bastion: bare-faced and red-bearded, red plate over black mail, a long white tabard with a red flame, a sword and a round red shield. Hitting it interrupts it |
 | Crimson Oath Inquisitor | 100 | 14 | 1 s | 4 | With the crusaders: a red robe, silver shoulders swept up to points, gold spectacles, a wand with a green stone; keeps about 9 m back and throws holy fire. Hitting it interrupts it |
 | Redwake Buccaneer | 110 | 10 | 0.8 s | 3 | Azhara's pirates (the Bloodsail), in their own area and at Redwake Landing: a spotted crimson headscarf, an eye patch, a white shirt, crimson sash and breeches, a cutlass. Hitting it interrupts it |
-| Redwake Magus | 95 | 13 | 1 s | 3 | With the buccaneers: a black robe with a crimson panel and gold, the headscarf, a driftwood staff with a sea-green orb; throws bolts of brine from about 9 m. Hitting it interrupts it |
+| Redwake Magus | 95 | 13 | 1 s | 3 | With the buccaneers, as WoW's Bloodsail Mages: long black hair, a black robe with a crimson panel and gold, crimson sleeves, a driftwood staff with a sea-green orb; throws bolts of brine from about 9 m. Hitting it interrupts it |
 | Redmask Firebrand | 90 | 13 | 1 s | 3 | The outlaws' renegade fire mages, with the cutthroats from the second tier on and at the mill: a black robe with a blue-grey cowl and panel, long pale hair, the red mask, a wooden stave; keep about 9 m back and throw fireballs. Hitting it interrupts it |
 | Blackveil Mystic | 90 | 13 | 1 s | 3 | The Blackveil's casters, as the Syndicate's shadow mages (2026-12-17): a grey-haired woman in a violet robe, the city's eye in gold on the breast, a wand with a green stone. |
 | Ogre Bruiser | 720 | 34 | 1.45 s | 10 | The forest's heaviest, worth two goblin bruisers: very slow, a huge, wide swing of an iron-bound maul; barely moved by knockback. Can't be interrupted |
@@ -3843,7 +3911,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Magma Behemoth | 460 | 26 | 1.4 s | 5 | The dragon peaks': floating slabs of basalt veined with lava, further in; a slow two-fisted slam, very hard to move. Can't be interrupted |
 | Shardfall Infernal | 420 | 24 | 1.3 s | 6 | Fellwood's, often by the Infernal Crater: a demon of separate grey boulders held together by fel fire, each stone glowing green where it faces the joint, a small skull sunk between huge shoulder stones under a crown of green flame, a Y of fel light down its chest; one alone at first, then beside the satyrs' hellcallers, two together further in. A slow two-fisted smash; can't be interrupted |
 | Hedge Witch | 115 | 14 | 1 s | 3 | The haunted woods': keeps about 9 m away and hurls fire |
-| Deathless Warden | 160 | 13 | 0.95 s | 3 | The haunted woods': the free risen dead, gaunt and rotting, in a blackened iron helm and heavy spiked pauldrons over a ragged lavender shawl and grey scale mail, bones breaking through at elbow and knee; a cleaver of an axe (1.6 m), in bands of three or more. Hitting it interrupts it |
+| Deathless Warden | 160 | 13 | 0.95 s | 3 | As WoW's Deathguards: the free risen dead in a violet hood, a shaggy grey mantle, pale spiked shoulders and scale mail, bones breaking through at elbow and knee; a cleaver (1.6 m), in bands of three or more. Hitting it interrupts it |
 | Blightsworn Necromancer | 120 | 15 | 1.05 s | 4 | A living cultist of the plague (after Classic's Cult of the Damned), among the Plaguelands' skeletons and zombies: a woman in a red hood and a gold gown, blades of dark steel at the shoulder, a spear in one hand and a ring of green fire in the other. She stands among the dead she raised (they lie in the ground, she doesn't), keeps about 9 m back and throws shadow bolts. Hitting it interrupts it |
 | Deathless Plaguebrewer | 115 | 15 | 1 s | 3 | The deathless's casters, in the later bands: stooped, in a straps-and-skullcap harness, spiked copper shoulders, a wide black robe with a violet panel, a flask in hand; keep about 9 m away and throw flasks of green plague. Hitting it interrupts it |
 | Deathless Nightblade | 125 | 11 | 0.75 s | 3 | The deathless's rogues, from the first bands on: blue-white and gaunt, bones bare at elbow and knee, a strapped grey vest and violet breeches, a cleaver in each hand; quick, a quick stab. Hitting it interrupts it |

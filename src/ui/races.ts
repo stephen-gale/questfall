@@ -28,7 +28,7 @@ export const factionOf = (r: RaceId): Faction => sideOfRace(r);
 /** A stored race, or Human for characters made before races (or anything unknown). */
 export const raceOf = (p: { race?: string | null }): RaceId => (RACES as readonly string[]).includes(p.race ?? '') ? p.race as RaceId : 'human';
 /** Which races can be each class, as in vanilla WoW (Steve, 2026-12-15): Hunters only dwarves, elves, orcs and trolls,
- *  Mages only humans, the Deathless, trolls and gnomes; orcs are Warriors, Hunters, Rogues, Warlocks or Shamans; the Oxkin (id `tauren`) Warriors, Hunters, Shamans or Druids. Dwarves are Shamans too, as from Cataclysm on (Steve, 2026-12-23). The Draenei and Blood Elves (Steve, 2026-12-24) as in The Burning Crusade. Only new characters are held to it: those made before keep their race. */
+ *  Mages only humans, the Deathless, trolls and gnomes; orcs are Warriors, Hunters, Rogues, Warlocks or Shamans; the Oxkin (id `tauren`) Warriors, Hunters, Shamans or Druids. The Draenei and Blood Elves (Steve, 2026-12-24) as in The Burning Crusade: the Draenei are the Commonwealth's only Shamans (dwarves were from 2026-12-23 until Steve took them off, 2026-12-25). Only new characters are held to it: those made before keep their race. */
 export const RACES_FOR: Record<ClassId, readonly RaceId[]> = {
   knight: ['human', 'dwarf', 'nightelf', 'deathless', 'orc', 'troll', 'gnome', 'tauren', 'draenei'],
   archer: ['dwarf', 'nightelf', 'orc', 'troll', 'tauren', 'draenei', 'bloodelf'],
@@ -37,11 +37,10 @@ export const RACES_FOR: Record<ClassId, readonly RaceId[]> = {
   priest: ['human', 'dwarf', 'nightelf', 'deathless', 'troll', 'draenei', 'bloodelf'],
   warlock: ['human', 'deathless', 'orc', 'gnome', 'bloodelf'],
   paladin: ['human', 'dwarf', 'draenei', 'bloodelf'],
-  shaman: ['dwarf', 'orc', 'troll', 'tauren', 'draenei'],
+  shaman: ['orc', 'troll', 'tauren', 'draenei'],
   druid: ['nightelf', 'tauren'],
 };
-/** The races a new character may be for now: the Alliance's (Steve, 2026-12-16: the Horde out of the game until its
- *  towns are built; characters made as Horde races before keep them). */
+/** The Commonwealth's (all a new character may be if `HORDE_OPEN` is off). */
 export const ALLIANCE: readonly RaceId[] = FACTIONS.alliance.races;
-/** The races a class may pick on the New character screen (vanilla's, less the Horde's while it's out). */
+/** The races a class may pick on the New character screen (WoW's). */
 export const racesFor = (cls: ClassId): readonly RaceId[] => RACES_FOR[cls].filter(r => HORDE_OPEN || ALLIANCE.includes(r));

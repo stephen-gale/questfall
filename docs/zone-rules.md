@@ -37,6 +37,10 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
    **Its people are its WoW town's** (Steve 2026-12-24): a row in `PEOPLES` (`src/engine/peoples.ts`), counted from WoW's spawns
    (`docs/settlement-folk.md`). A new zone needs both.
 
+- **Both sides land in a town of their own** (Steve 2026-12-24): where WoW's Horde has one it's the Blood Pact's (`PACT_TOWNS`, `src/engine/maps/pact.ts`), on
+  the ground its picture shows, at least a yard clear of every other landmark; `pact.test.ts` lays each out. A zone where WoW's Horde has none gets a
+  scouts' camp (`scouts`) and no quests for it. A new zone needs its row there, its people in `PACT_PEOPLES` and its flight master in `PACT_FLIERS`.
+
 ### Roads
 9. **Roads stop only at a landmark, the lair or a gate. Never abruptly** (2026-12-19; `maps.test.ts`, "roads
    end only at a landmark ..."). No road may look as if it ends: check gates and bends in game.

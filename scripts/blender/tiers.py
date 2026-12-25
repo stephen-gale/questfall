@@ -13,12 +13,14 @@ import gnollkit as K
 from tierkit import Kit, Swatches
 import tier2
 SETS = dict(tier2.SETS)
-for m in ('tier0', 'tier25', 'tier3', 'tier4', 'tier5', 'tier6', 'tier7', 'tier8', 'tier9', 'tier10'):
+for m in ('tier0', 'tier25', 'tier3', 'tier4', 'tier5', 'tier6', 'tier7', 'tier8', 'tier9', 'tier10', 'iconic', 'iconic2'):
     try: SETS.update(__import__(m).SETS)
     except ModuleNotFoundError as e:
         if e.name != m: raise
 
-BODY = {'knight': 'Knight', 'paladin': 'Knight', 'rogue': 'Rogue', 'archer': 'Rogue', 'druid': 'Rogue', 'mage': 'Mage', 'priest': 'Mage', 'warlock': 'Mage', 'shaman': 'Mage'}
+BODY = {'knight': 'Knight', 'paladin': 'Knight', 'rogue': 'Rogue', 'archer': 'Rogue', 'druid': 'Rogue', 'mage': 'Mage', 'priest': 'Mage', 'warlock': 'Mage', 'shaman': 'Mage',
+        'plate': 'Knight', 'leather': 'Rogue', 'cloth': 'Mage', 'mail': 'Mage'}  # (iconic.py's, by material)
+body_of = lambda n: BODY[n.split('_')[0].rstrip('0123456789')]
 # How far the human Rogue's and Mage's bodies reach round each bone (armourkit.reach), as leather.py's and cloth.py's.
 GIRTH = {'Knight': None,
          'Rogue': {'chest': (0.186, 0.226, 0.179), 'spine': (0.257, 0.254, 0.228), 'hips': (0.331, 0.274, 0.216), 'upperarm.l': (0.105,), 'lowerarm.l': (0.111,), 'hand.l': (0.104,), 'upperleg.l': (0.085,), 'lowerleg.l': (0.096,)},
@@ -27,8 +29,8 @@ GIRTH = {'Knight': None,
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 SRC, OUT = args[0], args[1]
 names = args[2:] or list(SETS)
-who = BODY[names[0].rstrip('0123456789')]
-assert all(BODY[n.rstrip('0123456789')] == who for n in names), 'one body at a time'
+who = body_of(names[0])
+assert all(body_of(n) == who for n in names), 'one body at a time'
 
 
 def paint(pal):

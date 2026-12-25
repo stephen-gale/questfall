@@ -67,7 +67,9 @@ def girdle(part, tree, z, off, h, th, pid, bone, n=24, cx=0.0, cy=0.0, far=0.8):
 
 def panel(part, pts, w, th, pid, bone, taper=0.0):
     """A strip of cloth or hide through `pts` (top to bottom), hanging, `w` half wide; pts may carry a bone each."""
-    vs, fs, gs, bn = [], [], [], []; n = len(pts)
+    vs, fs, gs, bn = [], [], [], []; n = len(pts); pts = [V(p) for p in pts]
+    if min(p.z for p in pts) < 0.06:        # (cut for longer legs than these: down to just off the ground, evenly)
+        z0, z1 = pts[0].z, max(0.1, pts[-1].z); pts = [V((p.x, p.y, z0 + (z1 - z0) * i / (n - 1))) for i, p in enumerate(pts)]
     for i, p in enumerate(pts):
         t = i / (n - 1); W = w * (1 - taper * t)
         for sx, dy in ((-1, th), (-0.5, -th * 0.4), (0, -th), (0.5, -th * 0.4), (1, th), (0, th * 1.6)): vs.append(V(p) + V((W * sx, dy, 0))); gs.append(1 - t); bn.append(bone if isinstance(bone, str) else bone[i])

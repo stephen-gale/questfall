@@ -1,6 +1,5 @@
 // The whole fight, as pure functions: step(state, input) advances one fixed tick and returns the new state plus what
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
-import { sideOf } from './sides';
 import { earn, repAt, repsFrom, type RepId } from './reputation';
 import { mountDrop, mountPace } from './mounts';
 import { companionDrop, type CompanionId } from './companions';
@@ -28,11 +27,13 @@ import { SET_PULL, setBonusesOf, type SetBonus } from './sets';
 import { holds, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, SETS, type ItemKind, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, stylesOf, usable } from './loot';
 import { segDist } from './world';
 import { along, detour, route, townWay, wayRound } from './nav';
-import { GIVER_SPOTS, TRAINER_PIECE, doorOf, inTown, overlook } from './town';
+import { GIVER_SPOTS, doorOf, inTown, overlook, trainerPiece } from './town';
+import { sideOf, type Faction } from './sides';
 import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
 import { armOf, armsFrom, bossItem } from './bossLoot';
 import { hasQuests, isRaid, isRift, lookOf, MAPS, WORLD_AT } from './maps';
+import { mapFor, questsFor } from './maps/pact';
 import { landingPlace, placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
 import { BOSS_EASE } from './bossEase';
@@ -157,7 +158,8 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   const keep = (f: () => void) => { try { f(); } catch { /* left at the fresh game's */ } };
   const p = old.player;
   keep(() => {
-    if (!p || p.flight) return; // (mid-flight: landed at the zone's flight point, as the fresh game is)
+    if (!p || p.flight || sideOf(old.townSeed ?? 0) !== sideOf(s.townSeed)) return; // (the other side's world: set down afresh)
+    // (mid-flight: landed at the zone's flight point, as the fresh game is)
     const at = { x: num(p.pos?.x, NaN), z: num(p.pos?.z, NaN) };
     if (Number.isNaN(at.x) || Number.isNaN(at.z)) return;
     collide(s.worldSeed, at, PLAYER.radius);
@@ -282,9 +284,10 @@ const gearBase = (s: State) => Math.max(1, questLevelOf(s) - 2);
  *  (not those set aside, `off`). */
 export function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)): readonly QuestDef[] {
   if (!hasQuests(k) && k !== 'town') return []; // (a dungeon is a rift: no quests)
-  const hit = questsCache.get(k); // (the same for every seed: a zone's one fixed map)
+  const side = sideOf(seed); if (!questsFor(k, side)) return [];
+  const cache = questsCache[side], hit = cache.get(k); // (the same for every seed: a zone's one fixed map, a side)
   if (hit) return hit;
-  const mobs = zoneMobs(seed), areas = zoneAreas(seed), look = lookOf(k), marks = k === 'town' ? [] : MAPS[k].marks;
+  const mobs = zoneMobs(seed), areas = zoneAreas(seed), look = lookOf(k), marks = k === 'town' ? [] : mapFor(k, side).marks;
   // (A quest's `zones` are looks: Westfall's and Redridge's things are Elwynn's.)
   const has = (q: QuestDef) => ((q.zones as string[]).includes(look) || (q.zones as string[]).includes(k)) && !(q.not as string[] | undefined)?.includes(k);
   const out = QUESTS.filter(q => q.off ? false : q.kind === 'boss' ? (q.in ? q.in === k : q.ground === look && !guardianIn(k)) // (a zone's own guardian in place of its look's boss)
@@ -292,10 +295,10 @@ export function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)
     : killQuest(q) ? areas.some(a => a.filter(e => q.from.includes(e)).length >= q.need / q.chance)
     // (Things in the world: in the zones they're found in, round the camps of their mobs if they lie by camps.)
     : (!q.zones || has(q)) && (q.lie !== 'camps' || mobs.filter(e => q.from.includes(e)).length >= NODE.camps));
-  questsCache.set(k, out);
+  cache.set(k, out);
   return out;
 }
-const questsCache = new Map<ZoneKind, QuestDef[]>();
+const questsCache = { alliance: new Map<ZoneKind, QuestDef[]>(), horde: new Map<ZoneKind, QuestDef[]>() };
 
 /** How hard a quest in a zone is: the lowest camp tier you could do it at (its kills all from camps of that tier or
  *  below in one area, on average; things lying by camps, by that many of its mobs), a boss the top, an outlaw RAMP.wanted,
@@ -453,6 +456,7 @@ export const bountyZones = (s: State): ZoneKind[] => s.givers.filter(g => (g.sta
 /** Where the bounty board stands in the city (Steve 2026-12-20): just north of the street above the flight master, square before the Meeting Stone. */
 export function boardAt(s: State): Vec | null {
   const z = zone(s.worldSeed); if (z.kind !== 'town' || !z.town) return null;
+  if (z.town.board) return { ...z.town.board };
   const f = z.flight.at, st = z.town.streets.filter(([a, b]) => Math.abs(a.z - b.z) < 0.5 && a.z < f.z && Math.min(a.x, b.x) <= f.x && Math.max(a.x, b.x) >= f.x).sort((p, q) => q[0].z - p[0].z)[0];
   return { x: z.town.pieces.find(q => q.kind === 't_meeting_stone')?.x ?? f.x, z: (st ? st[0].z : f.z - 8) - BOUNTY.back };
 }
@@ -644,8 +648,8 @@ function pickWeighted(w: number[], r: number) {
 /** Something just done goes to the front of its recent list (once), the list kept to `max`. */
 const remember = <T>(l: T[], x: T, max: number) => { const k = l.indexOf(x); if (k >= 0) l.splice(k, 1); l.unshift(x); l.length = Math.min(l.length, max); };
 
-/** Your class's trainer's building in the city (TRAINER_PIECE). */
-export const trainerOf = (s: State) => townOf(s).pieces.find(q => q.kind.startsWith(TRAINER_PIECE[s.cls] ?? 't_barracks_')) ?? null;
+/** Your class's trainer's building in the city (trainerPiece). */
+export const trainerOf = (s: State) => townOf(s).pieces.find(q => q.kind.startsWith(trainerPiece(s.cls, sideOf(s.townSeed)))) ?? null;
 
 /** Where a quest giver stands: in their zone's settlement (only there, so only while you're in that zone). */
 export const giverAt = (s: State, k: number): Vec => { const g = s.givers[k], m = g && awayAt(g); return m ? contactAt(s.worldSeed, m) : zone(s.worldSeed).town?.givers[g?.at ?? k] ?? zone(s.worldSeed).flight.at; };
@@ -1102,9 +1106,9 @@ function loneEpic(s: State, set: SetTier): Item {
 }
 /** Where there's no set, what any boss leaves: a rare, now and then an epic. */
 const rareOrEpic = (s: State) => rollDrop(s, 1, false, rnd(s) < RIFT_LOOT.epic ? 0 : 0.999);
-/** One of a boss's own weapons or shields, for your class, `chance` of the time (null: not this time, or he has none for you). */
+/** One of a boss's own pieces, for your class, `chance` of the time (null: not this time, or he has none for you). */
 function ownArm(s: State, body: Enemy, chance: number): Item | null {
-  const cls = s.cls ?? 'knight', arms = armsFrom(body.type, cls), st = stepOf(s.rift?.id);
+  const cls = s.cls ?? 'knight', arms = armsFrom(body.type, cls, s.level), st = stepOf(s.rift?.id);
   if (!arms.length || !st || rnd(s) >= chance) return null;
   return bossItem(arms[Math.floor(rnd(s) * arms.length)], cls, s.nextId++, leaves(s) === null ? { ...st, set: null } : st);
 }
@@ -1205,7 +1209,7 @@ function updateRival(s: State, ev: GameEvent[]) {
   }
   if (mine.length) go(); // (his pet goes with him)
   if (!rivalsHere(s) || s.phase !== 'fight') return;
-  if (!s.rival) s.rival = { m: s.recent.honour === undefined ? RIVAL.first : RIVAL.every[0], who: rollRival(s.seed ^ 0x5bd1e995, s.level)[0] }; // (his own numbers: he shifts nothing else's)
+  if (!s.rival) s.rival = { m: s.recent.honour === undefined ? RIVAL.first : RIVAL.every[0], who: rollRival(s.seed ^ 0x5bd1e995, s.level, undefined, sideOf(s.townSeed))[0] }; // (his own numbers: he shifts nothing else's)
   if (s.enemies.some(e => alive(e) && hostile(e))) return;
   s.rival.m -= len(p.vel) * TICK;
   if (s.rival.m > 0 || s.tick % 30 || p.hp < p.maxHp * RIVAL.hp || sheltered(s) || s.boss !== null || s.enemies.some(e => alive(e) && !PASSIVE.includes(e.type) && len(sub(e.pos, p.pos)) < RIVAL.clear)) return;
@@ -1218,7 +1222,7 @@ function updateRival(s: State, ev: GameEvent[]) {
   s.enemies.push({ id, type, level, camp: RIVAL_CAMP, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: angleOf(sub(p.pos, at)), hp, maxHp: hp,
     state: 'idle', t: RIVAL.patience, cd: 0, token: false, orbit: id % 2 ? 1 : -1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, rival: who });
   if (who.cls !== 'rogue') ev.push({ type: 'rival', id, who, level }); // (a Rogue isn't announced till he strikes: hunt)
-  const [next, seed] = rollRival(who.seed ^ s.tick, s.level, who), [r] = rand(seed);
+  const [next, seed] = rollRival(who.seed ^ s.tick, s.level, who, sideOf(s.townSeed)), [r] = rand(seed);
   s.rival = { m: RIVAL.every[0] + r * (RIVAL.every[1] - RIVAL.every[0]), who: next };
 }
 /** A rival on his way to you: at a run, till he's near enough to start on you (his ground from there: run far enough from it and he gives up). */
@@ -1236,7 +1240,7 @@ function honour(s: State, e: Enemy, ev: GameEvent[]) {
   const was = s.recent.honour ?? 0, kills = s.recent.honour = was + 1, up = rankAt(kills) > rankAt(was);
   intoBody(s, e, rollDrop(s, RIVAL.blue), ev);
   if (up) intoBody(s, e, rollDrop(s, 1), ev);
-  ev.push({ type: 'honour', kills, who: e.rival!, ...(up ? { rank: rankName(kills)! } : {}) });
+  ev.push({ type: 'honour', kills, who: e.rival!, ...(up ? { rank: rankName(kills, sideOf(s.townSeed))! } : {}) });
 }
 
 /** The Hearthstone's cast: a hit sets it back a little; when it's done, you're by the door of the inn it's set to
@@ -1298,8 +1302,9 @@ function toEdge(r: { x0: number; z0: number; x1: number; z1: number }, p: Vec, d
   return Math.max(0, Math.min(ax, az));
 }
 /** Which way a zone lies from another on the world map (WORLD_AT; north is −z). */
-export function bearing(from: ZoneKind, to: ZoneKind): Vec {
-  const a = WORLD_AT[from], b = WORLD_AT[to], d = { x: b[0] - a[0], z: b[1] - a[1] }, l = len(d);
+export function bearing(from: ZoneKind, to: ZoneKind, side: Faction = 'alliance'): Vec {
+  const at = (k: ZoneKind) => WORLD_AT[k === 'town' && side === 'horde' ? 'durotar' : k], a = at(from), b = at(to), // (Orgrimar's in Durotar's north)
+    d = { x: b[0] - a[0], z: b[1] - a[1] }, l = len(d);
   return l ? { x: d.x / l, z: d.z / l } : { x: 0, z: -1 };
 }
 
@@ -1308,7 +1313,7 @@ export function bearing(from: ZoneKind, to: ZoneKind): Vec {
 function fly(s: State, to: ZoneKind, ev: GameEvent[]) {
   const z = zone(s.worldSeed), p = s.player;
   if (s.rift?.on || !flights(s).includes(to) || len(sub(z.flight.at, p.pos)) > HEARTH.talk + 1 || s.phase !== 'fight' || p.flight) return;
-  const d = bearing(hereKind(s), to), from = { ...p.pos }, far = toEdge(zoneRect(z), from, d) + FLIGHT.past;
+  const d = bearing(hereKind(s), to, sideOf(s.townSeed)), from = { ...p.pos }, far = toEdge(zoneRect(z), from, d) + FLIGHT.past;
   p.flight = { to, leg: 0, from, end: { x: from.x + d.x * far, z: from.z + d.z * far }, d: 0 };
   p.vel = { x: 0, z: 0 }; p.auto = false; p.target = null; p.next = null; p.hearthT = 0; p.action = { kind: 'none' }; p.mounted = false; p.facing = angleOf(d);
   ev.push({ type: 'takeoff', to });

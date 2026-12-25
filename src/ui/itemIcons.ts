@@ -2,6 +2,7 @@
 // framed in the item's rarity colour. While one loads, and for junk, the piece's shape (game-icons.net, credited),
 // tinted by its class. Empty slots show the shape faintly.
 import { ARMOUR_SLOTS, armourType, bracketOf, setOf, setTier, type ClassId, type GearSlot, type Item } from '../engine/loot';
+import { armOf } from '../engine/bossLoot';
 import { asset } from './asset';
 import { iconPath } from './gameIcons';
 import { lookOf, offLook, MAIL_SETS } from './gearLook';
@@ -27,7 +28,8 @@ export function pictureOf(it: Item, cls?: ClassId): { file: string; at?: number 
   if (it.kind === 'quiver' || it.kind === 'orb') return { file: offLook(it).replace('gw_', 'w_') };
   const type = armourType(it), at = (ARMOUR_SLOTS as readonly string[]).indexOf(it.kind);
   if (at < 0) return { file: lookOf(it).key.replace('gw_', 'w_') };
-  const own = setOf(it), b = bracketOf(it.level);
+  const own = setOf(it), b = bracketOf(it.level), arm = armOf(it);
+  if (arm) return { file: `b_${arm.skin}` };
   if (own) return { file: `a_${own}_t${setTier(it)}`, at };
   if (b < 5) return { file: `a_${type}${type === 'mail' ? MAIL_SETS + b : b}`, at };
   return cls ? { file: `a_${cls}_t0`, at } : undefined;

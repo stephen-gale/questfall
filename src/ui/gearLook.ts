@@ -12,7 +12,9 @@ import { ARMOUR_SLOTS, EPIC_SETS, armourType, bracketOf, isSetPiece, setOf as cl
 import { armOf } from '../engine/bossLoot';
 import type { Figure } from './models';
 import { propGroup } from './world';
-import { TIER_COVERS, hangShared, tierFile, wearTiers, type SharedSet } from './tierSets';
+import { SKINS } from './armourSkins';
+import { repainted } from './repaint';
+import { OWN_COVERS, TIER_COVERS, hangShared, tierFile, wearTiers, type SharedSet } from './tierSets';
 
 // ── Armour ───────────────────────────────────────────────────────────────────────────────────────────────────────
 /** The knight's parts by slot: the helmet, the body (and cape, in the chest's cloth), and the arms and legs split in
@@ -308,8 +310,8 @@ export function setOf(worn: Partial<Record<GearSlot, Item>>, kind: 'plate' | 'le
     const it = worn[slot];
     const t = it && armourType(it);
     if (!it || (t !== kind && !(kind === 'cloth' && t === 'mail'))) continue;
-    const b = bracketOf(it.level);
-    const n = own && (setTier(it) ?? 0) >= 2 ? own.epic : own && b === 5 ? own.own : t === 'mail' ? (b === 5 ? 8 : MAIL_SETS + b) : b;
+    const b = bracketOf(it.level), skin = SKINS[armOf(it)?.skin ?? ''];
+    const n = skin ? +skin[0].replace(/\D+/, '') : own && (setTier(it) ?? 0) >= 2 ? own.epic : own && b === 5 ? own.own : t === 'mail' ? (b === 5 ? 8 : MAIL_SETS + b) : b;
     out[slot] = n;
   }
   return out;
@@ -321,6 +323,9 @@ export function setsWorn(worn: Partial<Record<GearSlot, Item>>, cls: ClassId): {
     const set = setOf(worn, kind, cls), own = CLASS_SETS[kind][cls]?.own;
     if (!CLASS_SETS[kind][cls]) continue; // (another class's kind of armour isn't drawn)
     for (const [slot, n] of Object.entries(set) as [GearSlot, number][]) {
+      const arm = worn[slot] && armOf(worn[slot]!);
+      if (arm?.skin && !SKINS[arm.skin]) { tiers.add(`${kind === 'cloth' ? arm.material : kind}_${arm.skin}`); continue; } // (a boss's own model)
+      if (arm?.skin) { shared.add(`${kind}${n}`); continue; }
       const t = setTier(worn[slot]), tier = (t === undefined ? n === own : classSet(worn[slot]) === cls) ? tierFile(cls, slot, t) : undefined;
       if (tier) tiers.add(cls + tier); else shared.add(`${kind}${n}`);
     }
@@ -334,13 +339,14 @@ function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Re
   const want: Partial<Record<GearSlot, string>> = {}, cls = classOf(f, worn), wearing = f.body.userData.wearing as { worn: typeof worn; style: Style };
   const own = cls && CLASS_SETS[kind][cls]?.own;
   for (const slot of ARMOUR_SLOTS) {
-    const t = setTier(worn[slot]);
-    if (cls && set[slot] !== undefined && (t === undefined ? set[slot] === own : classSet(worn[slot]) === cls)) want[slot] = tierFile(cls, slot, t);
+    const t = setTier(worn[slot]), arm = worn[slot] && armOf(worn[slot]!);
+    if (arm?.skin) { if (set[slot] !== undefined && !SKINS[arm.skin]) want[slot] = `@${kind === 'cloth' ? arm.material : kind}_${arm.skin}`; } // (a boss's own: a model of its own, or a skin below)
+    else if (cls && set[slot] !== undefined && (t === undefined ? set[slot] === own : classSet(worn[slot]) === cls)) want[slot] = tierFile(cls, slot, t);
   }
   const again = () => { if (f.body.userData.wearing === wearing) { dress(f, wearing.worn, wearing.style); f.redressed?.(); } };
   const waiting = wearTiers(f, cls, raceSkin(f).race, want, again);
   const tier = want.head !== undefined && !waiting.has('head') ? want.head : undefined;
-  f.body.userData.tierHelm = tier === undefined ? undefined : TIER_COVERS[cls!][tier] ?? '';
+  f.body.userData.tierHelm = tier === undefined ? undefined : tier[0] === '@' ? OWN_COVERS[tier.slice(tier.indexOf('_') + 1)] ?? '' : TIER_COVERS[cls!][tier] ?? '';
   // (A shared set not in yet: what's on that slot stays till it is, or the body's own armour in its colours if there's nothing.)
   const on = (f.body.userData.setOn ??= {}) as Partial<Record<GearSlot, number>>, late = new Set<Promise<void>>();
   for (const slot of ARMOUR_SLOTS) {
@@ -351,7 +357,10 @@ function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Re
     if (on[slot] !== undefined && on[slot] !== n) { const o = f.body.getObjectByName(`${kind}${on[slot]}_${slot}`); if (o) o.visible = false; }
     on[slot] = n;
     const o = n === undefined ? undefined : f.body.getObjectByName(`${kind}${n}_${slot}`);
-    if (o) { o.visible = true; coat(f, o, setTier(worn[slot]) === 1 ? classSet(worn[slot]) : undefined); }
+    if (!o) continue;
+    o.visible = true;
+    const skin = SKINS[armOf(worn[slot]!)?.skin ?? ''], first = setTier(worn[slot]) === 1 ? classSet(worn[slot]) : undefined;
+    coat(f, o, skin ? (map, piece) => repainted(armOf(worn[slot]!)!.skin!, map, piece, skin[1]) : first && (map => coatOf(first, map)));
   }
   if (late.size) void Promise.all(late).then(again, () => { /* (offline: what he had on stays) */ });
 }
@@ -366,18 +375,18 @@ function coatOf(cls: ClassId, like: THREE.Texture): THREE.Texture {
   }
   return t;
 }
-/** A piece in a class's first set's colours, or as it comes. */
-function coat(f: Figure, o: THREE.Object3D, cls?: ClassId) {
-  o.traverse(x => {
-    const m = x as THREE.Mesh;
-    if (!m.isMesh || Array.isArray(m.material) || (!cls && !m.userData.coat)) return;
+/** A piece in other paint (a class's first set's colours, a boss's own piece's), or as it comes. */
+function coat(f: Figure, o: THREE.Object3D, paint?: (own: THREE.Texture, piece: THREE.Mesh[]) => THREE.Texture) {
+  const piece: THREE.Mesh[] = []; o.traverse(x => { const m = x as THREE.Mesh; if (m.isMesh && !Array.isArray(m.material)) piece.push(m); });
+  for (const m of piece) {
+    if (!paint && !m.userData.coat) continue;
     const own = (m.userData.uncoated ??= m.material) as THREE.MeshStandardMaterial;
-    if (!cls) { m.material = own; return; }
+    if (!paint) { m.material = own; continue; }
     const c = (m.userData.coat ??= own.clone()) as THREE.MeshStandardMaterial;
     if (m.material !== c && !f.materials.includes(c)) { keepPaint(c); f.materials.push(c); }
-    if (own.map) { c.map = coatOf(cls, own.map); if (own.emissiveMap) c.emissiveMap = c.map; }
+    if (own.map) { c.map = paint(own.map, piece); if (own.emissiveMap) c.emissiveMap = c.map; }
     m.material = c;
-  });
+  }
 }
 /** What each set's helm covers (scripts/blender/plate.py, leather.py and cloth.py), so a race's own features there
  *  don't come out through it: `hair` (closed over the chin, or a hood: a dwarf's beard or braids, a gnome's moustache or

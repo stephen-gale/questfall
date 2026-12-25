@@ -1030,11 +1030,12 @@ body.menu #guide { display: none; }
 .races { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(352px, 94vw); }
 .races .side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .races.one { grid-template-columns: 1fr 1fr; }
-.races h2 { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; font: 700 14px var(--title); }
+.races h2 { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; font: 700 14px var(--title); white-space: nowrap; }
 .races h2 .gi { width: 20px; height: 20px; }
+#overlay .races h2 { font-size: 14px; }
 .races .alliance h2 { color: #8db4ff; } .races .alliance h2 svg { fill: #8db4ff; }
 .races .horde h2 { color: #ff8a70; } .races .horde h2 svg { fill: #ff8a70; }
-#overlay button.racepick { min-width: 0; min-height: 112px; display: grid; justify-items: center; align-content: center; gap: 3px; padding: 8px 6px; text-transform: none; letter-spacing: 0; }
+#overlay button.racepick { min-width: 0; min-height: 88px; flex: 1; display: grid; justify-items: center; align-content: center; gap: 3px; padding: 8px 6px; text-transform: none; letter-spacing: 0; }
 #overlay button.racepick .gi { width: 32px; height: 32px; margin: 0; }
 #overlay button.racepick.alliance .gi { fill: #6f9cf0; } #overlay button.racepick.horde .gi { fill: #e0604a; }
 .racepick b { font: 700 15px var(--title); color: var(--text); }

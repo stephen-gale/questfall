@@ -1,7 +1,7 @@
 // Reputations (Steve 2026-12-24): how well each of WoW's factions
 // thinks of you. REPUTATION.on (tuning.ts) false takes them out. Nothing to hand in, wear, buy or collect: a zone's quests and
 // a dungeon's mobs and bosses earn it with whoever's place it is, it never falls, and a new
-// standing brings only its achievements (Steve). Which factions there are, what each looks like in WoW and why each has the places it has: docs/reputations.md.
+// standing brings only its achievements and, Exalted, a title (Steve). Which factions there are, what each looks like in WoW and why each has the places it has: docs/reputations.md.
 import { REPUTATION } from './tuning';
 import type { Faction } from './sides';
 import type { Recent } from './types';

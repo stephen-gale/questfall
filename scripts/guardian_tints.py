@@ -76,7 +76,7 @@ COATS = {
     'hakkaripriest_flame': ('drakkarioracle', [(TROLL, ['142808', '406c28', '7ca44c', 'b8d084'], .72), (CLOAK, ['280808', '781c18', 'b84430', 'e08c60'], .95), (RUST, ['280404', 'a01c10', 'f04c28'], 1), (GILT, ['4c3408', 'd09020', 'fce878'], 1.1)]),
     'gurubashberserker_amani': ('diretroll', [(dict(hue=(290, 345), sat=(.3, 1)), ['200808', '9c2014', 'e06030'], 1), (dict(sat=(.02, .3), val=(.3, 1)), ['142808', '446c28', '80a84c', 'b8d080'], .72), (dict(hue=(345, 20), sat=(.5, 1)), ['0c1030', '2c3878', '5c70b8'], 1)]),
     'bloodelf_sunblade': ('bloodelf', [(dict(hue=(340, 25), sat=(.45, 1)), ['080608', '241c20', '58484c'], 1.1), (dict(hue=(28, 60), sat=(.4, 1)), ['2c1008', '94441c', 'd89058'], 1)]),
-    'bloodelf_shadowsword': ('bloodelf', [(dict(hue=(340, 25), sat=(.45, 1)), ['1c0404', '5c1410', 'a03c24'], 1.1), (dict(hue=(28, 60), sat=(.4, 1)), ['0c3004', '4ca818', 'c0ff58'], 1.1)]),
+    'bloodelf_shadowsword': ('bloodelf', [(dict(hue=(28, 60), sat=(.3, 1), part=1), ['0c0608', '301418', '6c343c'], 1), (dict(hue=(340, 25), sat=(.45, 1)), ['1c0404', '5c1410', 'a03c24'], 1.1), (dict(hue=(28, 60), sat=(.4, 1)), ['0c3004', '4ca818', 'c0ff58'], 1.1)]),
     'bloodelfcaster_sunblade': ('bloodelfcaster', [(dict(hue=(340, 25), sat=(.45, 1)), ['100406', '440c10', '901c1c'], 1.1), (dict(hue=(28, 60), sat=(.4, 1)), ['3c1c08', 'b05c20', 'f0a858'], 1)]),
     'bloodelfcaster_shadowsword': ('bloodelfcaster', [(dict(hue=(340, 25), sat=(.45, 1)), ['100820', '38206c', '70509c'], 1.1), (dict(hue=(28, 60), sat=(.4, 1)), ['0c3004', '4ca818', 'c0ff58'], 1.1)]),
     'arcaneguard_sunblade': ('arcaneguard', [(dict(sat=(.12, 1)), ['040804', '101c10', '2c5c20', '90e048'], 1), (dict(sat=(0, .12)), ['0c100c', '2c382c', '708068'], 1)]),
@@ -370,10 +370,7 @@ COATS = {
         (dict(hue=(195, 260), sat=(0, .4), val=(.4, 1)), ['4c241c', 'a4684c', 'd09c78', 'ecc8a4'], 1),
         (dict(hue=(150, 260), sat=(.1, 1)), ['1a1006', '5c4014', '9c7228', 'd8b060'], 1.2)]),
     # The Black Knight: black plate, red-lit.
-    'blackknight': ('gravewarden', [
-        (dict(hue=(255, 300), sat=(.2, 1)), ['08080c', '1e1e28', '3a3a48', '5c5c6c'], 1.3),
-        (dict(hue=(80, 160)), ['16161c', '484854', '84848c'], .8),
-        (dict(hue=(20, 60), sat=(.5, 1), val=(.5, 1)), ['5c0404', 'd81808', 'ff6030'], 1)]),
+    'blackknight': ('trialknight', [(dict(hue=(345, 40), sat=(.6, 1), val=(.3, 1)), ['180404', '6c1010', 'b82c20', 'ff8060'], 1), (dict(sat=(0, .55)), ['08080c', '1e1e28', '3a3a48', '74748a'], 1.2)]),
     # Archavon: slate and frost-blue stone, no moss.
     'archavon': ('stonewatcher', []),  # (his own body, as in the Vault)
     # Outland's. Dimensius: void-violet, his bindings dark crimson and silver.

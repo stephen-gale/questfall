@@ -50,7 +50,7 @@ def gilt(b, base, z0, period, w=0.12): g = np.abs(np.mod((b.z - z0) / period, 1)
 
 
 def bloodelf(caster):
-    m = stand('elfwoman' if caster else 'elf', 'Bloodelf'); tg = m.tg; CH, SP, HP, HD = m.CH, m.SP, m.HP, m.HD
+    m = Hero(KK, OUT, 'Bloodelf', 'mage', 'bloodelf', dye=dict(hair=(rgb(110, 26, 12), rgb(246, 140, 70)))) if caster else Hero(KK, OUT, 'Bloodelf', 'knight', 'bloodelf'); tg = m.tg; CH, SP, HP, HD = m.CH, m.SP, m.HP, m.HD
     elfhead(m, 0.42 if caster else 0.36)
     if caster:
         m.skirt(HP.z + 0.16, 0.05, 0.25, 0.46, CLOTH, wave=0.05, folds=9, legs=0.5, ry=1.0, n=30, rows=9); m.belt(0.15, 0.09, METAL)
@@ -90,7 +90,7 @@ def bloodelf(caster):
 
 
 def demonhunter():
-    m = stand('elf', 'Demonhunter'); tg = m.tg; CH, SP, HP, HD = m.CH, m.SP, m.HP, m.HD; elfhead(m, 0.55, blind=True)
+    m = Hero(KK, OUT, 'Demonhunter', 'knight', 'bloodelf', dye=dict(skin=(rgb(104, 64, 62), rgb(228, 182, 152))), bare=True); tg = m.tg; CH, SP, HP, HD = m.CH, m.SP, m.HP, m.HD; elfhead(m, 0.55, blind=True)
     m.skirt(HP.z + 0.1, 0.06, 0.25, 0.46, CLOTH, wave=0.045, folds=8, legs=0.5, ry=1.0, n=30, rows=9); m.belt(0.1, 0.1, METAL); f = m.front(0, HP.z + 0.1) or HP; m.ball(f + V((0, -0.05, 0)), (0.07, 0.03, 0.06), GLOW, 'hips', g=1)
     N.panel(m.bits, [f + V((0, -0.045, -0.03)), HP + V((0, -0.31, -0.3)), HP + V((0, -0.37, -0.65)), V((0, -0.4, 0.12))], 0.11, 0.012, FIN, 'hips', taper=-0.35)
     for s, x in SIDES:

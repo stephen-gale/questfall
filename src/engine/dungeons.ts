@@ -324,7 +324,7 @@ const SIZE = { rock: 1.12, deep: 1.7, side: 0.62, post: 0.75 };
  *  camera sees, so its floor is set out in bays `size` cells across, a pillar at their corners and in most of them a group of
  *  the room's own furniture, square to the floor; every other one, `open` of the time, left clear to fight in. A boss's own floor
  *  and what stands round it come from the census of the real rooms (lairs.ts), never from here. */
-const BAY = { size: 4, open: 0.4 };
+const BAY = { size: 4, open: 0.25 };
 /** What hangs on a wall or lies against it, so never stands out on the floor. */
 const ON_WALLS = /_?(drape|web|pipe|banner|curtain|icicle|window|vines?)$/;
 const AROUND = [-1, 0, 1].flatMap(i => [-1, 0, 1].map(j => [i, j]));
@@ -412,6 +412,52 @@ function heapProps(D: Dress, room: Room, cx: number, cz: number, x: number, z: n
   return off === 1 && one < 0.55 ? put(one < 0.25 ? mine : small, one * 1.8, 0.85) : off === 2 && one < 0.2 ? put(small, one * 5, 0.9) : [];
 }
 
+/** What frames each set piece (Steve, 2026-12-24: "I want all the dungeons and raids to have this level of detail also"), so none stands
+ *  alone on bare floor. In built halls, square to the floor: the hall's own pillars at its back corners, its torches at the front ones, and the
+ *  room's own furniture down either side, facing in. In a cave or a ruin: the room's growth and litter gathered round all but its front. */
+const courts = new WeakMap<Zone, Map<string, Prop[]>>();
+function courtsOf(z: Zone, dg: Cave, D: Dress, plan: Plan): Map<string, Prop[]> {
+  const had = courts.get(z);
+  if (had) return had;
+  const out = new Map<string, Prop[]>(), marks = z.marks ?? [], H = CELL / 2; courts.set(z, out);
+  const open = (x: number, y: number) => dg.open.has(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`);
+  const pool = (room: Room, max: number) => { const of = (q: Room) => [...new Set([...(q.set ?? []), ...(q.by ?? [])].map(p => p[0]))].filter(t => !ON_WALLS.test(t) && (DG_MODEL[madeOf(D.code, t)]?.r ?? 9) <= max); const own = of(room); return own.length ? own : of(D.plain); };
+  for (const m of marks) {
+    if (!m.kind.startsWith('dg_') || plan.rooms.some(l => Math.hypot(l.at.x - m.x, l.at.z - m.z) < m.r + 16)) continue; // (a boss's room has its own round it)
+    const { room } = plan.at(Math.floor(m.x / CELL), Math.floor(m.z / CELL)), kin = (t: string) => { const k = madeOf(D.code, `${t}_${room.kin}`); return room.kin && DG_MODEL[k] ? k : madeOf(D.code, t); };
+    const put = (kind: string, x: number, y: number, rot: number, scale = 1) => {
+      const r = (DG_MODEL[kind]?.r ?? 1) * scale, k = `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`;
+      if (!DG_MODEL[kind] || dg.water.has(k) || dg.road?.has(k) || plan.spots(x, y, 9) || dg.torches.some(t => Math.hypot(t.x - x, t.z - y) < 2.2)) return;
+      if ([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => !open(x + i * Math.min(r, H), y + j * Math.min(r, H)))) return;
+      if (marks.some(o => o !== m && Math.hypot(o.x - x, o.z - y) < o.r + r + 1)) return;
+      (out.get(k) ?? out.set(k, []).get(k)!).push(...placed(kind, x, y, rot, scale));
+    };
+    const h = (n: number) => Math.abs(Math.sin(m.x * 12.9898 + m.z * 78.233 + n * 37.719) * 43758.5453) % 1;
+    if (D.build === 'halls' || (D.build === 'houses' && room.indoors)) {
+      // (A border let into the floor, whole 4 m lengths of it, with the pillars and torches at its corners.)
+      const n = Math.max(2, Math.ceil((m.r * 1.48 + 3) / 4)), a = n * 2, things = pool(room, 2), edge = `dg_${D.code}_inlay`;
+      if (DG_MODEL[edge] && room.second !== 'all' && !(room.kin && DG_MODEL[`dg_${D.code}_floor_${room.kin}`])) { // (only on the stone it's cut from, not a garden or a dig)
+        const flat = (kind: string, x: number, y: number, rot: number) => { const k = `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`; if (dg.open.has(k) && !dg.water.has(k) && !dg.lava.has(k)) (out.get(k) ?? out.set(k, []).get(k)!).push({ kind, x, z: y, rot, scale: 1, r: 0 }); };
+        for (const q of [-1, 1]) for (let i = 0; i < n; i++) { const t = -a + 2 + i * 4; flat(edge, m.x + t, m.z + q * a, 0); flat(edge, m.x + q * a, m.z + t, Math.PI / 2); }
+        for (const q of [-1, 1]) for (const j of [-1, 1]) flat(`${edge}_c`, m.x + q * a, m.z + j * a, 0);
+      }
+      for (const q of [-1, 1]) {
+        put(kin('col'), m.x + q * a, m.z - a, 0, 0.85); put(kin('torch'), m.x + q * a, m.z + a, 0);
+        if (things.length) { const t = madeOf(D.code, pick(h(1), things)), off = m.r + 1.4 + (DG_MODEL[t]?.r ?? 1); for (const j of [-1, 1]) if ((DG_MODEL[t]?.r ?? 1) < 1.3) put(t, m.x + q * off, m.z + j * 1.7, -q * Math.PI / 2); else if (j > 0) put(t, m.x + q * off, m.z, -q * Math.PI / 2); }
+        const w = things.length ? madeOf(D.code, pick(h(2), things)) : '', wr = DG_MODEL[w]?.r ?? 1; if (w) put(w, m.x + q * (Math.min(a, 4) + 0.6), m.z + a + 3 + wr, -q * Math.PI / 2); // (and a pair before it, so you come up between them)
+      }
+    } else {
+      const things = pool(room, 1.8), front = m.rot ?? 0; if (!things.length) continue;
+      for (let n = 0; n < 8; n++) {
+        const t = (n + h(n) * 0.5) / 8 * Math.PI * 2, d = m.r + 1.1 + h(n + 9) * 1.4;
+        if (h(n + 20) < 0.2 || Math.cos(t - front) > 0.55 || Math.cos(t) > 0.8) continue; // (its front and the camera's side are left open)
+        put(madeOf(D.code, pick(h(n + 30), things)), m.x + Math.sin(t) * d, m.z + Math.cos(t) * d, h(n + 40) * 6.28, 0.85 + h(n + 50) * 0.35);
+      }
+    }
+  }
+  return out;
+}
+
 /** A dungeon's floor in one cell, if it lays one there: its room's second floor where the room says. */
 function floorOf(dg: Cave, D: Dress, cx: number, cz: number, room: Room, i: number): Prop[] {
   if (D.bare || D.build === 'rock' || dg.water.has(`${cx},${cz}`)) return [];
@@ -442,6 +488,8 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
       if (Math.floor(bx / CELL) === cx && Math.floor(bz / CELL) === cz && !dg.water.has(k) && !plan.spots(bx, bz, 0)) out.push(...placed(made(thing), bx, bz, turn === 'in' ? t + Math.PI : n * 2.4));
     }
   }
+  // ---- what frames a set piece ----
+  const court = courtsOf(z, dg, D, plan).get(k); if (court) out.push(...court);
   // ---- its walls ----
   /** Whether the way here is narrow (to 9 cells) with a wide drop on either side: a bridge over it (ui/halls.ts). */
   const causeway = (dx: number, dz: number) => {
@@ -462,7 +510,7 @@ export function dungeonProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number
   }
   const t = dg.torches.find(q => Math.floor(q.x / CELL) === cx && Math.floor(q.z / CELL) === cz);
   if (t) { out.push({ kind: own('torch'), x: t.x, z: t.z, rot: wall ? Math.atan2(-wall[0], -wall[1]) : 0, scale: 1, r: 0 }); return out; }
-  if (mine || dg.water.has(k)) return out;
+  if (mine || court || dg.water.has(k)) return out;
   // ---- what's by them ----
   const a = rnd(), b = rnd(), c = rnd();
   if (wall) {
