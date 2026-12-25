@@ -15,7 +15,9 @@ import { repainted, SETTLE_PAINT, type Paint, type SettleStyle } from '../engine
 import type { Vec } from '../engine/types';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { cobbleTile, cobbleStones, paintGround, grainFloor, soilTile } from './ground';
+import { slabbed } from './slabs';
+import { paintGround, grainFloor } from './ground';
+import { COBBLES, cobbleTile, cobbleStones, soilTile } from './tiles';
 import { CoverView } from './cover';
 import { FAR_LOOK } from './farLooks';
 import { TINTS } from './tints';
@@ -364,12 +366,12 @@ function parts(kind: string, g: GLTF) {
     if (painted) { const own = `see-paint-${role}${dungeon ? '-glow' : ''}${material.userData.ring ? '-ring' : ''}`; material.customProgramCacheKey = () => own; }
     const wind = windOf(al?.file ?? kind); // (trees, bushes and grass sway: gfx.ts)
     if (wind) windy(material, wind);
-    const matrix = m.matrixWorld.clone();
+    const matrix = m.matrixWorld.clone(), own = role === 'floor' && painted ? slabbed(bare(kind), m.geometry, matrix) : m.geometry;
     if (al?.squash) matrix.premultiply(new THREE.Matrix4().makeScale(...al.squash));
-    if (al?.lift) { list.push({ geometry: lifted(m.geometry, matrix, top * (al.squash?.[1] ?? 1)), material, matrix: new THREE.Matrix4() }); return; }
-    const doors = splitDoorways(al?.file ?? kind, { geometry: m.geometry, matrix }, (m.material as THREE.MeshStandardMaterial).emissive?.getHex() > 0); // (its doorways, seen into: doorway.ts)
-    if (doors) { const own = doorwayMaterial(); seeThrough(own, false); own.customProgramCacheKey = () => 'see-doorway'; list.push({ geometry: doors.doors, material: own, matrix: new THREE.Matrix4() }); }
-    list.push({ geometry: doors?.rest ?? m.geometry, material, matrix });
+    if (al?.lift) { list.push({ geometry: lifted(own, matrix, top * (al.squash?.[1] ?? 1)), material, matrix: new THREE.Matrix4() }); return; }
+    const doors = splitDoorways(al?.file ?? kind, { geometry: own, matrix }, (m.material as THREE.MeshStandardMaterial).emissive?.getHex() > 0); // (its doorways, seen into: doorway.ts)
+    if (doors) { const dark = doorwayMaterial(); seeThrough(dark, false); dark.customProgramCacheKey = () => 'see-doorway'; list.push({ geometry: doors.doors, material: dark, matrix: new THREE.Matrix4() }); }
+    list.push({ geometry: doors?.rest ?? own, material, matrix });
   });
   if (!isGear(kind)) paintHeights(list);
   partsCache.set(kind, list);
@@ -432,7 +434,7 @@ function groundTexture(seed: number): THREE.Texture {
 const CANYON_PAVE = 0xc49a80; // (Orgrimmar's flags: pale tan)
 const PAVE = { street: 3.6, lane: 1.6, px: 8, edge: 0.45, wander: 0.7 };
 /** The city's cobbles (Steve, 2026-12-21: the paving cut off "abruptly to the grass so looks like a cheap DS game"): a
- *  sheet over the walls' ground, its stones the cobble tile repeated every 2.4 m, a soft mask where the streets, the
+ *  sheet over the walls' ground, its stones the cobble tile repeated every few metres, a soft mask where the streets, the
  *  square and the door paths are, wandering a little along their edges. Where the mask thins, the stones drop out one
  *  at a time (the joints first, then the smaller stones by their own grey in the stones' map), so the edge is ragged
  *  stone by stone with a few strays in the grass; under them a band of worn earth, broken, between paving and grass. */
@@ -467,13 +469,13 @@ function cobbleSheet(t: Town, tint?: number): THREE.Group {
   gridNormals(geo);
   // The worn earth: soil, darkened, where the mask has only begun, broken up by the stones' map at a larger scale.
   const earth = soilTile().clone(); earth.repeat.set(W / 3, H / 3); earth.needsUpdate = true;
-  const ids = cobbleStones().clone(); ids.repeat.set(W / 2.4, H / 2.4); ids.needsUpdate = true;
+  const ids = cobbleStones().clone(); ids.repeat.set(W / COBBLES, H / COBBLES); ids.needsUpdate = true;
   // Both in one sheet (Steve, 2026-12-23: the frame rate; as two they were painted over each other across the whole
   // screen). Earth from where the mask starts, thinning to nothing past the stones, patchy by the stones' map seen 3×
   // bigger; over it the stones, the joints only well inside, each stone by its own grey, the larger greys holding on
   // further out.
   const pave = new THREE.MeshLambertMaterial({ map: cobbleTile().clone(), ...(tint && { color: tint }), transparent: true, alphaMap: mask, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-  pave.map!.repeat.set(W / 2.4, H / 2.4); pave.map!.needsUpdate = true;
+  pave.map!.repeat.set(W / COBBLES, H / COBBLES); pave.map!.needsUpdate = true;
   ids.updateMatrix(); earth.updateMatrix();
   pave.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, { uStones: { value: ids }, uStonesM: { value: ids.matrix }, uEarth: { value: earth }, uEarthM: { value: earth.matrix } });
@@ -586,7 +588,7 @@ export class WorldView {
     const dg0 = zone(seed).dungeons[0], past = dg0 && (FAR_LOOK[dg0.zone]?.floor ?? FLOORS[dg0.kind]);
     const scene = sceneKind(seed), capital = isCapital(scene) ? scene : null;
     const red = zone(seed).town?.canyon && FAR_LOOK[sceneKind(seed)]?.floor; // (Orgrimmar: the red earth of Durotar, open ground all of it)
-    paintGround(mat, red ? new THREE.Color(red[0]).lerp(new THREE.Color(red[1]), 0.7) : past && new THREE.Color(past[0]).lerp(new THREE.Color(past[1]), 0.5)); // (painted grass and soil up close: ground.ts)
+    paintGround(mat, red ? new THREE.Color(red[0]).lerp(new THREE.Color(red[1]), 0.7) : past && new THREE.Color(past[0]).lerp(new THREE.Color(past[1]), 0.5), red ? 'durotar' : dg0?.zone, dg0?.kind); // (painted grass and soil up close: ground.ts)
     // The ground, rolling (terrain.ts): a 2 m grid lifted here, with its normals, so the hills catch the light (its own
     // shader isn't lifted again: it doesn't hand on to the terrain's).
     yield;
@@ -619,7 +621,7 @@ export class WorldView {
       const b = dg.box, X0 = b.cx0, X1 = b.cx1;
       const Z0 = b.cz0, Z1 = b.cz1;
       // The open ground drawn a few pixels to the cell, then scaled up smoothly for soft edges (a canvas blur filter
-      // per cell took seconds on a phone), with a scatter of specks for grain.
+      // per cell took seconds on a phone).
       const W = X1 - X0 + 1, H = Z1 - Z0 + 1, PX = Math.max(4, Math.min(16, Math.floor(1120 / Math.max(W, H)))), LO = 8; // (a zone's floor: about 1100 pixels across; laid out finer first, its roads and rock drawn round)
       const small = document.createElement('canvas'); small.width = W * LO; small.height = H * LO;
       const s = small.getContext('2d')!;
@@ -653,8 +655,6 @@ export class WorldView {
       const c = document.createElement('canvas'); c.width = W * PX; c.height = H * PX;
       const g = c.getContext('2d')!;
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(small, 0, 0, c.width, c.height);
-      let s2 = 5; const rr = () => { s2 = (s2 * 16807) % 2147483647; return s2 / 2147483647; };
-      for (let k = 0, n = Math.round(2200 * W * H / 1024); k < n; k++) { if (k % 6000 === 5999) yield; g.fillStyle = rr() < 0.5 ? '#00000022' : '#ffffff10'; g.fillRect(rr() * c.width, rr() * c.height, 1 + rr() * 3, 1 + rr() * 3); }
       yield;
       const tex = baked(c); tex.colorSpace = THREE.SRGBColorSpace;
       yield;
@@ -668,7 +668,7 @@ export class WorldView {
         gridNormals(fgeo); }
       yield;
       const fmat = new THREE.MeshLambertMaterial({ map: tex });
-      grainFloor(fmat, dg.kind, FLOOR[dg.kind][1], road);
+      grainFloor(fmat, dg.zone ?? dg.kind, dg.kind, FLOOR[dg.kind][1], road, [Wm, Hm]);
       // (over the forest's ground; the crypt's tiles are lifted over it, so they don't flicker against it)
       let floor = tiles(fgeo, W * 2, H * 2);
       // (A hall's stands over a drop: only the ground under its cells, and what goes down past them.)
