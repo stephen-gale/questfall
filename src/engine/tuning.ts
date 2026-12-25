@@ -31,9 +31,9 @@ export const GHOST = { speed: 1.5, reach: 14, hp: 0.5 };
 /** Quests: a zone offers one only if one of its mob areas holds enough of its mobs to do it there (SPREAD.quest); `easy`: the share of the count asked below level 6.
  *  Every zone's settlement has quests; the flight master's pick (State.questZone) pays `bonus` × their XP, the rest
  *  1 ÷ `bonus` of the quest table's (Steve 2026-12-17: the table's XP is the bonus zone's). `log`: the most quests on at
- *  once (taken, done or not yet handed in). `early`: below this level a quest (or a breadcrumb) gives at most one level's XP
- *  (Steve 2026-12-19: a playtester's first quest, the Marshal's boars, took them from level 2 to 5). */
-export const QUEST = { easy: 0.5, ramp: { slay: [[1, 9], [4, 12], [6, 15], [10, 20], [20, 25], [35, 30]], collect: [[1, 6], [4, 9], [6, 12]] } as Record<string, [number, number][]>, lone: 0.5, xp: 260, bonus: 1.5, log: 6, early: 6 }; // (easy: a gather or use quest's count below EASY.below; ramp: every slay and loot quest's count by level, [from level, count], never more than its own count times BOUNTY.more (Steve 2026-12-21: one ramp easing players in while they have few skills; past 20 it grows with the packs, about five of them a quest); lone: the share of it asked where the mobs stand alone, not in packs (Steve 2026-12-23); xp: an ordinary quest's, before its level: the breadcrumb and discoveries are shares of it)
+ *  once (taken, done or not yet handed in). `early`: below this level a quest (or a breadcrumb) gives at most `earlyMost` of a level's XP
+ *  (Steve 2026-12-19: a playtester's first quest, the Marshal's boars, took them from level 2 to 5; a whole level each until 2026-12-25, when the first set handed in was three at once). */
+export const QUEST = { easy: 0.5, ramp: { slay: [[1, 9], [4, 12], [6, 15], [10, 20], [20, 25], [35, 30]], collect: [[1, 6], [4, 9], [6, 12]] } as Record<string, [number, number][]>, lone: 0.5, xp: 260, bonus: 1.5, log: 6, early: 6, earlyMost: 0.5 }; // (easy: a gather or use quest's count below EASY.below; ramp: every slay and loot quest's count by level, [from level, count], never more than its own count times BOUNTY.more (Steve 2026-12-21: one ramp easing players in while they have few skills; past 20 it grows with the packs, about five of them a quest); lone: the share of it asked where the mobs stand alone, not in packs (Steve 2026-12-23); xp: an ordinary quest's, before its level: the breadcrumb and discoveries are shares of it)
 /** Never a clean place to stop (Steve, 2026-12-15): a giver whose quest is handed in offers a follow-up at once (a fresh
  *  quest of the zone), up to `steps` in all while the zone has fresh ones; the quests move on once every giver has none
  *  left. Then a breadcrumb: reaching the zone they've moved to pays `crumb` × a quest's XP. Each reward is a choice of
@@ -121,8 +121,8 @@ export const MAX_LEVEL = 60;
 export const pace = (level: number) => 1 + (level - 1) * 29 / 59;
 /** How long a level takes (Steve 2026-12-20: XP from mobs felt too low at level 7, "have it feel the same as before 7"):
  *  from level `from`, `quests` quests' XP at your level (Normal's mobs are your level), so every level after takes
- *  as many quests and kills as level 5 did (most of a set of three quests with their kills, or ~150 kills alone). Before it, EARLY_XP. */
-export const LEVELLING = { from: 5, quests: 2.8, kill: 0.5 }; // (kill: a kill's XP from level 6, of what the first levels get: Steve 2026-12-25, levels flew by on kills alone; quests: 2.8, Steve 2026-12-20: kills worth ARPG.kill × as much, the level a little longer so the pace holds)
+ *  the same (most of a set of three quests with their kills, or ~150 kills alone). Before it, EARLY_XP. */
+export const LEVELLING = { from: 10, quests: 2.8, kill: 0.5, ease: [5, 20] as const }; // (kill: a kill's XP, of what the first levels get: Steve 2026-12-25, levels flew by on kills alone; ease: down to it a little each level between these, so the XP you see a kill give hardly moves: at level 6 all at once, on top of a level 5 costing 3.4 of level 4, was a wall; quests: 2.8, Steve 2026-12-20: kills worth ARPG.kill × as much, the level a little longer so the pace holds)
 /** XP shown ten times what it was (Steve 2026-12-20: "1 XP a kill doesn't seem right"): ARPG.xp and EARLY_XP carry it; a
  *  character or run saved before has its XP multiplied up on loading (profile.ts, runSave.ts). */
 export const XP_SCALE = 10;

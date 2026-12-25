@@ -1,7 +1,7 @@
 // Quests, levelling and the board (every zone's own quests: maps.test.ts).
 import { describe, expect, it } from 'vitest';
 import { freshQuest, questTier, tidyBounties, trainerOf, fixCounts, boardAt, boardZones, bountyZones, tracked, questWay, exploredIn, zoneQuests, giverAt, giverHere, objective, objectives, questDef, step, zoneOpen } from './sim';
-import { type QuestId, killQuest, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, takenFrom, xpFor, XP, mods, mobBase, DIFFICULTY, NORMAL, weaponFactor, xpToNext } from './talents';
+import { type QuestId, killQuest, MOB, QUESTS, RUN, campLevel, con, dealtBy, mobScale, takenFrom, xpFor, XP, mods, mobBase, DIFFICULTY, NORMAL, weaponFactor, xpToNext, killPay } from './talents';
 import { EPIC, EPIC_SETS, epicItem, epicsLeft, isSetPiece, setTier, OWN_RATING, kitOf, ratingFor, usable, type Item } from './loot';
 import { doorOf } from './town';
 import { CELL, ZONES, standable, zone, zoneSeed } from './world';
@@ -374,6 +374,13 @@ describe('levelling pace', () => {
       expect(kills(l) / kills(LEVELLING.from), `level ${l}`).toBeLessThan(1.05);
     }
   });
+  it('no level is a wall after the one before (Steve 2026-12-25: "super fast 1-5 then progress stalled suddenly")', () => {
+    const pays = (level: number) => XP.goblin * killPay(level) * mobScale(level).xp, kills = (level: number) => xpToNext(level) / pays(level);
+    for (let l = 4; l < 59; l++) {
+      expect(kills(l + 1) / kills(l), `level ${l + 1}`).toBeLessThan(1.8); // (more kills each, never twice as many)
+      expect(pays(l + 1) / pays(l), `level ${l + 1}`).toBeGreaterThan(0.98); // (a kill of your own level never suddenly gives less)
+    }
+  });
 
   it('kills give little XP: the quest is most of a run', () => {
     const q = QUESTS[1], kills = 2 * q.need / q.chance;
@@ -418,7 +425,7 @@ describe('levelling pace', () => {
       return run(s, secs(6), { strike: true }).s.xpRun;
     };
     expect(at(5, 5)).toBe(Math.round(XP.brute * ARPG.kill * mobScale(5).xp));
-    expect(at(12, 12)).toBe(Math.round(XP.brute * ARPG.kill * LEVELLING.kill * mobScale(12).xp)); // (from level 6 a kill pays half: Steve 2026-12-25)
+    expect(at(20, 20)).toBe(Math.round(XP.brute * ARPG.kill * LEVELLING.kill * mobScale(20).xp)); // (from level 20 a kill pays half: Steve 2026-12-25)
     expect(at(5, 8)).toBeGreaterThan(at(5, 5)); // higher: more
     expect(at(10, 5)).toBeLessThan(Math.round(XP.brute * ARPG.kill * mobScale(5).xp)); // lower: less
     expect(at(15, 5)).toBe(0); // grey: none

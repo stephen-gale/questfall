@@ -151,8 +151,8 @@ export { MAX_LEVEL };
  *  same pace as the run levels' XP bonus, ×1.6 every 6 levels), and steadily more after (+12% more a level). */
 /** XP from one level to the next. The first few come quickly (Steve, 2026-12-17: about 5 kills to level 2, 10 more to
  *  level 3; a starting zone's nearest mobs give about 2.3 XP each), so your first talents and the feel of levelling come
- *  early; from level 6 it's the grind. */
-export const EARLY_XP = [200, 480, 720, 1000]; // (the first the opening pack of ten (OPENING), then about 10, 15 and 20 kills to levels 3–5)
+ *  early; from level 10 it's the grind. */
+export const EARLY_XP = [200, 480, 720, 1000, 1800, 2300, 2800, 3300, 3750]; // (the first the opening pack of ten (OPENING), then about 10, 15 and 20 kills to levels 3–5; from 5 on a climb to LEVELLING's own pace at 10, no level a wall after the one before: Steve 2026-12-25)
 export const xpToNext = (level: number) => level < LEVELLING.from ? EARLY_XP[level - 1] : Math.round(LEVELLING.quests * QUEST.xp * mobScale(level).xp / 10) * 10; // (a level as many quests' XP at your level from LEVELLING.from: the same pace for good, Steve 2026-12-20)
 /** Each level past the first also raises the character's attributes (BASE_STATS in loot.ts: +3 Strength, +2 Stamina,
  *  +1 Agility, +1 Spirit), which is +3% damage, +4 health, +0.4% crit and 3% faster health back. */
@@ -229,8 +229,8 @@ export const xpFor = (mob: number, me: number, quest = false) => {
   if (con(mob, me) === 'grey') return quest ? MOB.greyQuest : 0;
   return d < 0 ? Math.max(MOB.xpMin, 1 + MOB.xpDown * d) : Math.min(MOB.xpMax, 1 + MOB.xpUp * d);
 };
-/** How many times its type's XP a kill pays a character of level `me`: ARPG.kill in the first levels, half that after (LEVELLING.kill). */
-export const killPay = (me: number) => ARPG.kill * (me < QUEST.early ? 1 : LEVELLING.kill);
+/** How many times its type's XP a kill pays a character of level `me`: ARPG.kill in the first levels, easing to half that (LEVELLING.kill) by level 20. */
+export const killPay = (me: number) => ARPG.kill * LEVELLING.kill ** Math.max(0, Math.min(1, (me - LEVELLING.ease[0]) / (LEVELLING.ease[1] - LEVELLING.ease[0])));
 /** XP from mobs and quests in a zone you've outgrown, your level past the top of its band (Steve 2026-12-18: "heavily
  *  reduced"): `outgrown` of it, on top of `xpFor`. */
 export const outgrownXp = (base: number, me: number) => me > Math.min(MAX_LEVEL, base + MOB.band) ? MOB.outgrown : 1;

@@ -13,12 +13,12 @@ stats. Everything is saved in the browser (`warrior-character`).
   2L − 2 (Rend 6 → 10, Execute 18 → 34), but WoW's own where it has one (Tame Beast, the Searing Totem and the
   Voidwalker 10, the Succubus 20, the Felhunter 30, riding 40, swift mounts 60). A character from before has its level and its gear's
   item levels moved onto the new scale (`to60` in profile.ts: 30 is 60) and starts its new level from 0 XP.
-  **Quests** and kills share the XP (a kill pays 2.5× its type's XP to level 5, half that from level 6: `killPay`; Steve 2026-12-25); it's kept whatever happens. XP is shown
-  ten times what it once was (`XP_SCALE`, Steve 2026-12-20: "normal mobs give me 1 XP"; a same-level wolf gave
-  ~25, and since kills were halved ~12 from level 6): saves from before have their XP multiplied up on loading (profile.ts, runSave.ts). The first levels come quickly:
-  **200, 480, 720 and 1,000 XP** to reach levels 2 to 5 (the first quest's big pack is level 2). From **level 5** every level takes
+  **Quests** and kills share the XP (a kill pays 2.5× its type's XP to level 5, easing to half that by level 20: `killPay`; Steve 2026-12-25); it's kept whatever happens. XP is shown
+  ten times what it once was (`XP_SCALE`, Steve 2026-12-20: "normal mobs give me 1 XP"; a same-level wolf gives
+  about 25 all the way to level 20): saves from before have their XP multiplied up on loading (profile.ts, runSave.ts). The first levels come quickly:
+  **200, 480, 720 and 1,000 XP** to reach levels 2 to 5 (the first quest's big pack is level 2), then **1,800, 2,300, 2,800, 3,300 and 3,750** to reach 10, a climb and not a wall (Steve 2026-12-25). From **level 10** every level takes
   **2.8 quests' XP at your level** (`LEVELLING` in tuning.ts: `2.8 × QUEST.xp × mobScale(level).xp`, rounded to 10), so
-  every level for good takes the same: most of a set of three quests with its kills, or ~150 kills of your level alone
+  every level for good takes the same: most of a set of three quests with its kills, or ~100 kills of your level alone at 10 and ~150 from 20
   (Steve 2026-12-20: XP felt too low at level 7, "have it feel the same as before 7"; this replaced the WoW version's
   levels twice as long from level 6 and the curve growing steeper past level 22). **Mobs are your level** (heavies, rares
   and wanted one above, bosses three): `BOUNTY.scale` 0 (it was 2, and a level 9 met level 12s in red).
@@ -215,7 +215,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   17 m), the first of them **Marshal Edric Hale**, the only one with work till you're back from the city (Steve 2026-12-19:
   the other two offer theirs once you return; `held` in `sim.ts`). His first quest is always **Root Them Out** (slay
   boars, halved below level 6 as every early quest; boar camps in the next fields). Handed in (level 2 to 3: below level 6
-  a quest or a breadcrumb gives **at most one level's XP**, `QUEST.early`; Steve 2026-12-19), his next is **Report to Your
+  a quest or a breadcrumb gives **at most half a level's XP**, `QUEST.early`; Steve 2026-12-19), his next is **Report to Your
   Trainer** (`trainer`): carried (done at once), the card showing your trainer's building turning slowly; in the city the
   guide leads to its door, and **tapping the building** hands it in (level 3 to 4), then opens the trainer to buy
   the ability you'll have by then. Back in the city, **Gate Warden Hollis Brand** (a guard just inside the grand north
