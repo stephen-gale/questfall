@@ -182,7 +182,7 @@ def drop():
     for a, b, c, d in BRIDGES:
         def bridge(k, x, y, a=a, b=b, c=c, d=d):
             A, B = Vector((a, b, 0)), Vector((c, d, 0)); L = (B - A).length; u = (B - A).normalized(); s = Vector((-u.y, u.x, 0)); off = Vector((x - (a + c) / 2, y - (b + d) / 2, 0)); n = round(L / 0.5); turn = math.degrees(math.atan2(u.y, u.x))
-            for i in range(n): p = A + u * (L * (i + 0.5) / n) + off; k.box((0.42, 3.5, 0.12), (p.x, p.y, -0.1 + R.uniform(-0.015, 0.015)), rot=(0, 0, turn + R.uniform(-2, 2)), paint=WOOD[i % 2])
+            for i in range(n): p = A + u * (L * (i + 0.5) / n) + off; k.box((0.42, 3.5, 0.12), (p.x, p.y, -0.04 + R.uniform(-0.015, 0.015)), rot=(0, 0, turn + R.uniform(-2, 2)), paint=WOOD[i % 2])
             for q in (-1, 1):
                 e = s * q * 1.85 + off; 
                 for p in (A, B): v = p + e; k.tube([(v.x, v.y, -0.6), (v.x, v.y, 1.9)], [0.26, 0.2], WOOD[1], n=7); k.ball(0.27, (v.x, v.y, 1.95), paint=V('#a83c24', '#c05030'), sub=1)

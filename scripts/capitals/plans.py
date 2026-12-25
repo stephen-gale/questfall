@@ -7,7 +7,7 @@
 # In metres about the middle, x east and z south. A strip of open ground is [ax, az, bx, bz, r], round-ended. A spot is a kind, where, and the
 # way its door faces (0 south, toward the camera; pi/2 east). The folk are set out by themselves: guards by each hall's door, people
 # talking in twos before the shops and in the squares, walkers along the streets, all clear of whatever's solid.
-import json, math, os, random, re, sys
+import heapq, json, math, os, random, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '../../src/engine/capitals')
 S, E, W, N = 0, 1.571, -1.571, 3.142
@@ -54,7 +54,8 @@ CITIES = {
         open=[[-5, -15, 5, -15, 14.5], [0, -30, 0, -30, 11], [0, 38, 0, -4, 6.5], [-10, 27, 10, 27, 9.5], [-38, 24, -28, 22, 11.5], [28, 22, 38, 24, 11.5], [-28, 23, 28, 23, 4.4], [-38, -17, -32, -17, 11.5], [32, -17, 38, -17, 11.5], [-32, -15, 32, -15, 4.2], [-35, -8, -36, 14, 3.6], [35, -8, 36, 14, 3.6]],
         spots=[['t_sanctum_sm', 0, -34.6, S], ['lm_sm_fountain', 0, -14, S], ['t_church_sm', -35.6, -22, 0.05], ['t_barracks_sm', 35.6, -22, -0.05], ['t_den_sm', -41, -1.6, 1.571], ['t_market_sm', -36, 17.6, 0.1], ['t_tavern_sm', 33, 16.6, -0.1], ['t_blacksmith_sm', 44, 22.6, -1.0], ['t_home_a_sm', -45.4, 24.6, 1.1], ['t_home_b_sm', 40, 1.6, -1.571], ['t_home_a_sm', -13, 21.6, 0.3], ['t_home_b_sm', 13.4, 21.4, -0.3], ['lm_sm_gate', 0, 41.5, S], ['lm_sm_statue', -12.4, -23, 0.3], ['lm_sm_statue', 12.4, -23, -0.3],
                ['t_meeting_stone', 0, 27, S], ['t_meeting_ring', 0, 27, S], *[['lm_sm_crystal', x, z, S] for x, z in ((-5.4, 5), (5.4, 5), (-14.6, -7), (14.6, -7), (-25, -19), (25, -19), (24.6, 27), (-26, 28.4))],
-               *[['lm_sm_planter', x, z, S] for x, z in ((-5.2, 13.6), (5.2, 13.6), (-9.6, -26.6), (9.6, -26.6), (-28, 30.6), (30, 31), (-17.6, -12), (17.6, -12), (43.6, -11), (-43.6, -11))]],
+               *[['lm_sm_planter', x, z, S] for x, z in ((-5.2, 13.6), (5.2, 13.6), (-9.6, -26.6), (9.6, -26.6), (-28, 30.6), (30, 31), (-17.6, -12), (17.6, -12), (43.6, -11), (-43.6, -11))],
+               *[[f'lm_sm_tree_{k}', x, z, a] for k, x, z, a in (('a', -9.6, -17.6, 0), ('b', 9.6, -17.6, 1), ('b', -9, -6, 2), ('a', 9, -6, 3), ('a', -26.4, -24, 1), ('b', 26.4, -24, 2), ('a', -29.4, 14.4, 0), ('b', 26, 14.6, 1), ('a', 44, 30, 2), ('b', -42, 32, 1), ('a', -5.4, 18.6, 2), ('b', 5.4, 18.6, 0))]],
         streets=[],
         flight=dict(at=[-8.4, 32], face=0.3, land=[-5, 33.4], roost=dict(at=[-11.6, 32], face=0.5), beast='bat', flyer='folk_flyer_highelf'), start=[0, 34], board=[7.4, 29.4], gate=[0, 44],
         people=dict(guard=['folk_guard_highelf'], folk=['folk_man_highelf', 'folk_lady_highelf', 'folk_elder_highelf', 'folk_woman_highelf']), props=[], walks=[[(0, 34), (0, 2), (-6, -8), (-30, -15)], [(-36, 22), (-10, 23.4), (10, 23.4), (32, 23)], [(34, -14), (35, -6), (36, 12)], [(-35.6, -10), (-36, 12)], [(6, -7), (26, -15), (36, -14)]]),
@@ -72,7 +73,8 @@ CITIES = {
         open=[[-10, 0, 10, 0, 32], [0, -28, 0, -28, 10], [-46, 3, -44, 3, 10.5], [-42, 3, -34, 3, 4]],
         spots=[['t_sanctum_dl', 0, -29, S], ['lm_dl_fountain', 0, 0, S], ['lm_dl_statue', 0, -15.6, S], ['t_barracks_dl', 32, -8, -0.75], ['t_church_dl', -29, 17, 0.6], ['t_tavern_dl', 17, 17.4, -0.15], ['t_market_dl', -14.6, 17.6, 0.12], ['t_blacksmith_dl', 27.6, 9, -0.5], ['t_home_a_dl', -18, -17, 0.3], ['t_home_b_dl', -27.6, -12, 0.6], ['t_home_a_dl', 18, -18.4, -0.3], ['t_home_b_dl', 29, 20.6, -0.6], ['lm_dl_tower', -10.4, -22, S], ['lm_dl_tower', 11.4, -23.6, S],
                ['t_meeting_stone', 0, 16.4, S], ['t_meeting_ring', 0, 16.4, S], *[['lm_dl_lamp', x, z, S] for x, z in ((-7, -7), (7, -7), (-7.4, 7), (7.4, 7), (-20, 4.6), (-20, -4), (20, 1), (-6, 25.6), (6, 25.6), (21, 26), (-21, 26), (-38.4, 8.6), (-39, -2.6))],
-               *[['lm_dl_planter', x, z, S] for x, z in ((-12.4, 0), (12.4, 0), (-6.4, -18), (6.4, -18), (12, 27.6), (-12.4, 27.6))]],
+               *[['lm_dl_planter', x, z, S] for x, z in ((-12.4, 0), (12.4, 0), (-6.4, -18), (6.4, -18), (12, 27.6), (-12.4, 27.6))],
+               *[['lm_dl_tree', x, z, a] for x, z, a in ((-13, -8.6, 0.5), (13, -8.6, -0.5), (-13, 8.4, -0.4), (13, 8.4, 0.4), (-23, -11, 0.9), (23.6, 13.4, 0.2), (-25, 6, 1.571))]],
         streets=[],
         flight=dict(at=[-47, 1.4], face=0.3, land=[-44, 4.2], roost=dict(at=[-50.4, 1], face=0.6), beast='gryphon', flyer='folk_flyer_human'), start=[0, 23], board=[7.4, 14.6], gate=[0, 34],
         people=dict(guard=['folk_guard_human'], folk=['folk_lady_human', 'folk_elder_human', 'folk_mage_gnome', 'folk_man_highelf', 'folk_lady_highelf', 'folk_mage_nightelf', 'folk_man_human', 'folk_elder_highelf']), props=['t_crate', 't_barrel'], walks=[[(0, 24), (-9, 9), (-9, -9), (0, -20)], [(-44, 6), (-24, 3), (-10, 4)], [(9, 5), (22, 0), (21, 11), (9, 23)], [(-22, 26), (0, 28), (20, 28)]]),
@@ -108,6 +110,27 @@ def outside(open_, x, z):
         dx, dz = bx - ax, bz - az; l2 = dx * dx + dz * dz; t = max(0, min(1, ((x - ax) * dx + (z - az) * dz) / l2)) if l2 else 0
         best = min(best, math.hypot(x - ax - dx * t, z - az - dz * t) - r)
     return best
+
+def route(free, a, b):
+    """The way a walker takes from a to b round whatever stands between (half-metre steps, then drawn straight)."""
+    key = lambda p: (round(p[0] * 2), round(p[1] * 2)); go, end = key(a), key(b); seen, ok, heap = {go: (0, None)}, {}, [(0, go)]
+    def clear(k):
+        if k not in ok: ok[k] = free(k[0] / 2, k[1] / 2)
+        return ok[k]
+    while heap:
+        _, k = heapq.heappop(heap)
+        if k == end: break
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                n, d = (k[0] + dx, k[1] + dz), seen[k][0] + math.hypot(dx, dz)
+                if n != k and (n == end or clear(n)) and d < seen.get(n, (1e9,))[0]: seen[n] = (d, k); heapq.heappush(heap, (d + math.dist(n, end), n))
+    if end not in seen: return None
+    way, k = [], end
+    while k: way.append((k[0] / 2, k[1] / 2)); k = seen[k][1]
+    way = [a, *way[::-1][1:-1], b]; out, i = [a], 0
+    def sight(p, q): n = max(1, math.ceil(math.dist(p, q) / 0.25)); return all(free(p[0] + (q[0] - p[0]) * t / n, p[1] + (q[1] - p[1]) * t / n) for t in range(1, n))
+    while i < len(way) - 1: i = next((j for j in range(len(way) - 1, i + 1, -1) if sight(way[i], way[j])), i + 1); out.append(way[i])
+    return out
 
 def lay(city, c):
     r = random.Random(sum(map(ord, city))); taken = []; problems = []
@@ -152,7 +175,7 @@ def lay(city, c):
         pts = []
         for x, z in w:
             for d in range(0, 14):
-                spots = [(round(x + math.cos(k * math.pi / 4) * d * 0.7, 1), round(z + math.sin(k * math.pi / 4) * d * 0.7, 1)) for k in range(8)]; ok = [p for p in spots if free(*p, 0.3)]
+                spots = [(round(x + math.cos(k * math.pi / 4) * d * 0.7, 1), round(z + math.sin(k * math.pi / 4) * d * 0.7, 1)) for k in range(8)]; ok = [p for p in spots if free(*p, 0.6)]
                 if ok: pts.append(list(ok[0])); break
         if len(pts) > 1: folk.append([person(), *pts[0], 0, pts])
     # Clutter by the shops' walls.
@@ -180,6 +203,14 @@ def lay(city, c):
             if len(trees) < grow['m'] and -3.4 < d and free(x, z, 1.7) and off(x, z) > 3.6 and all(math.hypot(x - g[1], z - g[2]) > 9 for g in trees): k, sc = r.choice(grow['trees']); green.append([k, x, z, round(r.random() * 6, 1), round(sc * r.uniform(0.85, 1.15), 2), 1]); taken.append((x, z, 0.5, 'tree'))
             elif len(green) - len(trees) < grow['n'] and free(x, z, 0.2) and (d > -3 or r.random() < 0.5): k, sc = r.choice(grow['kinds']); green.append([k, x, z, round(r.random() * 6, 1), round(sc * r.uniform(0.8, 1.2), 2), 0])
     bits += green
+    for f_ in folk:
+        if len(f_) < 5: continue
+        way = [f_[4][0]]
+        for p in f_[4][1:]:
+            leg = route(lambda x, z: free(x, z, 0.5), way[-1], p)
+            if leg: way += leg[1:]
+            else: problems.append(f'no way for a walker to {p}')
+        f_[4] = [[round(x, 1), round(z, 1)] for x, z in way]
     was = os.path.join(OUT, city + '.json'); old = json.load(open(was)) if os.path.exists(was) else {}
     out = dict(about=f'{city}: made by scripts/capitals/plans.py; change it there.', wide=c['wide'], deep=c['deep'], style=c['style'], open=c['open'], pools=c.get('pools', []), bridges=c.get('bridges', []), cliffs=old.get('cliffs', []), spots=c['spots'], bits=[b[:5] for b in bits] + old.get('trees', []), trees=old.get('trees', []), streets=c['streets'], folk=folk, **{k: c[k] for k in ('flight', 'start', 'board', 'gate')})
     lines = ['  ' + json.dumps(k) + ': ' + ('[\n' + ',\n'.join('    ' + json.dumps(row) for row in v) + '\n  ]' if k in ('spots', 'folk') else json.dumps(v)) for k, v in out.items()]

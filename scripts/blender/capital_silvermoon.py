@@ -60,10 +60,10 @@ def church(n):
     k = Cap(n, 64, ST); tower(k, 0, 1.0, 3.1, 4.4, crown=False, wins=10, cap='dome'); [tower(k, s * 4.0, 0.4, 0.95, 3.8, s=0.8, wins=4) for s in (-1, 1)]; gate(k, -2.5, 1.6, 2.8, 0, 0.3, paint=GLASS, t=0.42); k.box((3.2, 1.0, 0.3), (0, -2.9, 0), paint=ST.trim); k.box((1.4, 1.6, 0.06), (0, -3.2, 0.3), paint=RED); crest(k, 0, -2.75, 3.4, 0.75, lit('#ffe070', '#f0b030', 0.35)); flagr(k, -2.1, -2.3, 1.1, 3.4); flagr(k, 2.1, -2.3, 1.1, 3.4); cypress(k, -5.4, -0.6, 2.2); cypress(k, 5.4, -0.6, 2.2); return k
 def den(n):
     """Murder Row: a violet-shadowed front, drapes slung over its door, a tankard sign, crates in the dark."""
-    k = Cap(n, 65, DARK); D = P('#5e5276', '#746890', 0.72, 0.2); house(k, 6.4, 3.6, 3.4, upper=(4.2, 2.6, 1.6), st=D, wins=()); [redwin(k, s * 2.1, -1.78, 1.3, 0.95, 1.5, paint=lit('#a02060', '#701040', 0.25)) for s in (-1, 1)]; k.awning(0, -1.9, 3.2, 2.7, 3.2, 1.6, [CLOTH, P('#44204a', '#5a2c60')], 5, 0.3); [k.cyl(0.09, 0.08, 2.75, (s * 1.55, -3.4, 0), n=6, paint=OCH) for s in (-1, 1)]; k.sign(2.9, -1.8, 2.6); k.crates([(-2.6, -2.6, 0.8, 12), (-2.4, -3.3, 0.55, 40)]); k.keg(2.7, -2.7, 0.42); return k
+    global RED, OCH; keep = RED, OCH; RED, OCH = CLOTH, P('#6e4a3a', '#866050', 0.72, 0.2); k = Cap(n, 65, DARK); D = P('#5e5276', '#746890', 0.72, 0.2); house(k, 6.4, 3.6, 3.4, upper=(4.2, 2.6, 1.6), st=D, wins=()); [redwin(k, s * 2.1, -1.78, 1.3, 0.95, 1.5, paint=lit('#a02060', '#701040', 0.25)) for s in (-1, 1)]; k.awning(0, -1.9, 3.2, 2.7, 3.2, 1.6, [CLOTH, P('#44204a', '#5a2c60')], 5, 0.3); [k.cyl(0.09, 0.08, 2.75, (s * 1.55, -3.4, 0), n=6, paint=OCH) for s in (-1, 1)]; k.sign(2.9, -1.8, 2.6); k.crates([(-2.6, -2.6, 0.8, 12), (-2.4, -3.3, 0.55, 40)]); k.keg(2.7, -2.7, 0.42); RED, OCH = keep; return k
 def market(n):
     """The Bazaar: a bowed two-storey front hung with red, its awning over counters, a blue crystal in the crown over its roof."""
-    k = Cap(n, 66, ST); k.lathe([(3.9, 0), (3.8, 0.4), (3.6, 2.8)], (0, 1.2, 0), 18, CREAM); k.lathe([(3.65, 2.7), (4.0, 2.9), (4.05, 3.2), (3.6, 3.25)], (0, 1.2, 0), 18, OCH); k.lathe([(3.4, 3.2), (3.3, 4.9)], (0, 1.2, 0), 18, CREAM); k.lathe([(3.35, 4.8), (3.85, 5.1), (3.9, 5.4), (3.2, 5.5)], (0, 1.2, 0), 18, OCH); k.lathe([(3.92, 5.28), (3.96, 5.44), (3.6, 5.5)], (0, 1.2, 0), 18, GO)
+    k = Cap(n, 66, ST); k.lathe([(3.9, 0), (3.8, 0.4), (3.6, 2.8)], (0, 1.2, 0), 18, CREAM); k.lathe([(3.65, 2.7), (4.0, 2.9), (4.05, 3.2), (3.6, 3.25)], (0, 1.2, 0), 18, OCH); k.lathe([(3.4, 3.2), (3.3, 4.9)], (0, 1.2, 0), 18, CREAM); k.lathe([(3.35, 4.8), (3.85, 5.1), (3.9, 5.4), (3.2, 5.42)], (0, 1.2, 0), 18, OCH); k.lathe([(3.92, 5.28), (3.96, 5.44), (3.6, 5.5)], (0, 1.2, 0), 18, GO)
     for a in (-52, -26, 0, 26, 52): m = k.mark(); redwin(k, 0, -3.32, 3.5, 0.62, 1.1); k.at(m, 0, 1.2, 0, a)
     gate(k, -2.5, 1.4, 2.3, 0, 0.1, t=0.3)
     for s in (-1, 1): k.awning(s * 2.3, -1.5, 2.3, 2.1, 2.7, 1.5, [RED, GO], 5, 0.26); k.box((2.0, 0.7, 0.95), (s * 2.3, -2.5, 0), paint=OCH); k.box((2.2, 0.9, 0.1), (s * 2.3, -2.5, 0.95), paint=GO); k.goods(s * 2.3, -2.5, 1.02, 1.8, 0.4, 6); flagr(k, s * 3.3, -1.2, 2.6, 4.9, 0.7)
@@ -83,10 +83,21 @@ def statue(n):
     k = Cap(n, 72, ST); k.box((1.3, 1.3, 0.35), paint=OCH); k.lathe([(0.55, 0.3), (0.42, 1.6), (0.6, 1.9), (0.5, 2.0)], (0, 0, 0), 10, CREAM); k.ball(0.34, (0, 0, 2.5), scale=(0.8, 0.9, 1.3), paint=GO, sub=2); k.ball(0.18, (0, -0.2, 3.02), paint=GO, sub=1); k.cyl(0.07, 0, 0.22, (0, -0.36, 3.0), rot=(100, 0, 0), n=5, paint=OCH)
     for s in (-1, 1): [k.fin([(s * 0.2, 0, 2.6), (s * (0.75 + 0.15 * j), 0.05, 2.7 + 0.35 * j), (s * (0.9 + 0.1 * j), 0.1, 3.3 + 0.45 * j)], [0.3, 0.34, 0.03], [0.1, 0.08, 0.02], GO if j % 2 else RED) for j in range(3)]
     return k
+def garden(k, leaves, tall):
+    k.basin([(1.7, 0), (1.72, 0.4), (1.4, 0.46), (1.4, 0)], (0, 0, 0), 12, ST.trim); k.basin([(1.75, 0.32), (1.78, 0.44), (1.42, 0.5), (1.42, 0.38)], (0, 0, 0), 12, OCH); k.disc(1.42, (0, 0, 0.36), n=12, paint=HEDGE); BARK = P('#a08c70', '#b8a488', 0.7, 0.25)
+    k.tube([(0, 0, 0.3), (0.1, 0.05, tall * 0.4), (-0.05, 0, tall * 0.75)], [0.3, 0.2, 0.14], BARK, n=7); [k.tube([(0.05, 0, tall * 0.5), (math.cos(a) * 0.8, math.sin(a) * 0.7, tall * 0.85)], [0.13, 0.05], BARK, n=5) for a in (0.5, 2.6, 4.4)]
+    for x, y, z, r in ((0, 0, 1.1, 1.15), (0.95, 0.1, 0.9, 0.8), (-0.95, 0.1, 0.92, 0.82), (0.1, 0.8, 0.95, 0.8), (0.1, -0.75, 0.84, 0.78), (0.4, 0.1, 1.28, 0.7)): k.ball(r, (x, y, tall * z), scale=(1.1, 1.05, 0.68), paint=leaves, sub=2, jitter=0.09)
+    [k.ball(0.3, (math.cos(a) * 1.05, math.sin(a) * 1.05, 0.55), paint=CYP if i % 2 else Paint('#6a1a24', top='#a03038', dark=0.6, blotch=0.4, smooth=True), sub=1, jitter=0.06) for i, a in enumerate(j * 1.05 for j in range(6))]; return k
+def tree_a(n):
+    """A golden tree of Eversong in a round bed."""
+    return garden(Cap(n, 75, ST), Paint('#a8640c', top='#d08c1c', dark=0.6, blotch=0.45, smooth=True), 3.4)
+def tree_b(n):
+    """A crimson one."""
+    return garden(Cap(n, 76, ST), Paint('#7a1c1e', top='#b03c30', dark=0.6, blotch=0.45, smooth=True), 2.8)
 def crystal(n):
     """One of the green crystals that float over the streets, above its dish."""
     k = Cap(n, 73, ST); k.lathe([(0.75, 0), (0.6, 0.35), (0.3, 0.6), (0.24, 1.1), (0.6, 1.4), (0.66, 1.5), (0.4, 1.5)], (0, 0, 0), 10, CREAM); k.lathe([(0.67, 1.4), (0.7, 1.52), (0.5, 1.54)], (0, 0, 0), 10, GO); k.lathe([(0.02, 0), (0.42, 0.55), (0.5, 1.2), (0.3, 1.9), (0.02, 2.3)], (0, 0, 2.0), 6, GREENC); return k
 def planter(n):
     """A curbed bed: clipped hedge, a gold cypress and a crimson one, a blue street lamp."""
     k = Cap(n, 74, ST); k.box((2.6, 1.3, 0.34), paint=ST.trim, bevel=0.06); k.box((2.72, 1.42, 0.12), (0, 0, 0.3), paint=OCH); k.box((2.3, 1.0, 0.45), (0, 0, 0.36), paint=HEDGE, bevel=0.12); k.ball(0.42, (-0.7, 0, 1.6), scale=(0.85, 0.85, 2.3), paint=CYP, sub=2, jitter=0.04); k.ball(0.55, (0.72, 0.1, 1.35), scale=(1.1, 1, 0.9), paint=Paint('#6a1a24', top='#a03038', dark=0.6, blotch=0.4, smooth=True), sub=2, jitter=0.1); k.tube([(0.1, -0.35, 0.4), (0.1, -0.35, 2.2)], [0.1, 0.06], CREAM, n=6); k.ball(0.22, (0.1, -0.35, 2.35), scale=(1.4, 1.4, 0.7), paint=BLUEL, sub=1); k.cyl(0.36, 0.05, 0.16, (0.1, -0.35, 2.48), n=8, paint=GO); return k
-main({**{f.__name__: f for f in (sanctum, fountain, barracks, church, den, market, tavern, blacksmith, home_a, home_b, statue, crystal, planter)}, 'gate': gate_}, 'sm')
+main({**{f.__name__: f for f in (sanctum, fountain, barracks, church, den, market, tavern, blacksmith, home_a, home_b, statue, crystal, planter, tree_a, tree_b)}, 'gate': gate_}, 'sm')

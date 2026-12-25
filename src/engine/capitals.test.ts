@@ -1,0 +1,74 @@
+// The capitals besides Kingsreach and Orgrimar (docs/capitals.md): each works like home, and flying between them changes nothing else.
+import { describe, expect, it } from 'vitest';
+import { capitalModel, CODE, HALLS, outOfCapital } from './capitals';
+import { CLASSES } from './loot';
+import { boardAt, capitals, newGame, step, trainerOf } from './sim';
+import { CITIES, CITY_LABEL, cityless, cityOf, seedFor, sideOf, withCity, type Capital, type City } from './sides';
+import { doorOf } from './town';
+import type { Faction } from './sides';
+import { idle } from './testkit';
+import { collide, runSeed, zone, ZONES, zoneKind, zoneSeed } from './world';
+
+const SIDES: Faction[] = ['alliance', 'horde'], ALL = SIDES.flatMap(side => CITIES[side].filter((c): c is Capital => c in CODE).map(c => [side, c] as const));
+const home = (side: Faction, c: City) => withCity(seedFor(1234, side), c);
+/** Whether he can stand there: nothing pushes him off it. */
+const clear = (seed: number, x: number, z: number) => { const v = { x, z }; collide(seed, v, 0.45); return Math.hypot(v.x - x, v.z - z) < 0.1; };
+/** Everywhere he can walk to from where he sets out (half-metre steps). */
+function walked(seed: number) {
+  const o = zone(seed).start, seen = new Set(['0,0']), todo: [number, number][] = [[0, 0]];
+  for (const [x, y] of todo) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const n: [number, number] = [x + dx, y + dy], k = `${n[0]},${n[1]}`;
+    if (seen.has(k) || Math.hypot(...n) > 280 || !clear(seed, o.x + n[0] / 2, o.z + n[1] / 2)) continue;
+    seen.add(k); todo.push(n);
+  }
+  return (p: { x: number; z: number }, near: number) => todo.some(([x, y]) => Math.hypot(o.x + x / 2 - p.x, o.z + y / 2 - p.z) <= near);
+}
+const models = import.meta.glob('../../public/models/props/lm_*.glb');
+
+describe('a seed\'s capital', () => {
+  it('goes there and back, and leaves its side and every other zone as they were', () => {
+    for (const side of SIDES) for (const c of CITIES[side]) {
+      const s = home(side, c); expect(cityOf(s)).toBe(c); expect(sideOf(s)).toBe(side); expect(cityless(s)).toBe(seedFor(1234, side)); expect(runSeed(zoneSeed(s, 'town'))).toBe(s);
+      for (const k of ZONES) { const z = zoneSeed(s, k); expect(zoneKind(z)).toBe(k); expect(sideOf(z)).toBe(side); }
+    }
+    expect(zone(zoneSeed(home('horde', 'silvermoon'), 'durotar')).camps).toEqual(zone(zoneSeed(seedFor(1234, 'horde'), 'durotar')).camps);
+  });
+  it('is its side\'s first if it isn\'t its side\'s', () => { expect(cityOf(withCity(seedFor(1, 'horde'), 'ironforge'))).toBe('orgrimar'); });
+});
+
+describe('the flight master', () => {
+  it('flies a side round all its capitals, and never to the other side\'s', () => {
+    for (const side of SIDES) {
+      let s = newGame(1, zoneSeed(home(side, CITIES[side][0]), 'town'), { level: 20, xp: 0 });
+      const ask = (city: City) => { s.player.pos = { ...zone(s.worldSeed).flight.at }; s = step(s, { ...idle, fly: 'town', city }).state; };
+      for (const c of CITIES[side === 'horde' ? 'alliance' : 'horde']) if (!CITIES[side].includes(c)) { ask(c); expect(s.player.flight, c).toBeFalsy(); }
+      for (const to of [...CITIES[side].slice(1), CITIES[side][0]]) {
+        expect(capitals(s)).not.toContain(cityOf(s.townSeed)); expect(capitals(s)).toContain(to);
+        ask(to); expect(s.player.flight, to).toBeTruthy();
+        for (let n = 0; n < 6000 && s.player.flight; n++) s = step(s, idle).state;
+        expect(cityOf(s.townSeed)).toBe(to); expect(zone(s.worldSeed).name).toBe(CITY_LABEL[to]);
+        const land = zone(s.worldSeed).flight.land; expect(Math.hypot(s.player.pos.x - land.x, s.player.pos.z - land.z)).toBeLessThan(1);
+      }
+    }
+  });
+});
+
+describe.each(ALL)("%s's %s", (side, c) => {
+  const seed = zoneSeed(home(side, c), 'town'), t = zone(seed).town!, there = walked(seed);
+  it("has every class's hall, the board, the stone, the market, the smithy, the inn and the flight master, each to be walked to", () => {
+    expect(t.name).toBe(CITY_LABEL[c]);
+    for (const cls of CLASSES) {
+      const s = newGame(1, zoneSeed(home(side, c), 'town'), { level: 10, xp: 0, cls }), hall = trainerOf(s);
+      expect(hall?.kind.startsWith(HALLS[c][cls][0]), cls).toBe(true); expect(there(doorOf(hall!), 2.2), cls).toBe(true); expect(there(boardAt(s)!, 3.2)).toBe(true);
+    }
+    for (const k of ['t_meeting_stone', 't_market_', 't_blacksmith_', 't_tavern_']) { const p = t.pieces.find(q => q.kind.startsWith(k))!; expect(p, k).toBeTruthy(); expect(there(k === 't_meeting_stone' ? p : doorOf(p), 3.6), k).toBe(true); }
+    expect(there(t.flight.at, 2.5)).toBe(true); expect(there(t.flight.land!, 1)).toBe(true);
+  });
+  it('keeps its people on open ground, and has a model for everything in it', () => {
+    for (const f of t.folk) for (const p of [f.at, ...(f.walk ?? [])]) { expect(outOfCapital(c, p.x - t.x, p.z - t.z), `${f.kind} ${p.x},${p.z}`).toBeLessThan(0); expect(there(p, 1.2), `${f.kind} ${p.x},${p.z}`).toBe(true); }
+    // (Nobody walks through a wall.)
+    for (const { walk = [] } of t.folk) walk.slice(1).forEach((b, i) => { const a = walk[i], n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) * 2); for (let k = 0; k <= n; k++) { const x = a.x + (b.x - a.x) * k / n, z = a.z + (b.z - a.z) * k / n; expect(clear(seed, x, z), `walks ${x},${z}`).toBe(true); } });
+   
+    for (const q of t.pieces) { const m = capitalModel(q.kind); if (m.startsWith(`lm_${CODE[c]}_`)) expect(`../../public/models/props/${m}.glb` in models, m).toBe(true); }
+  });
+});

@@ -159,7 +159,7 @@ def tram(n):
     return k
 def tinker(n):
     """Tinker Town's workshop: an orange riveted frame over a round vent, pipes, gears turning, a gauge, a little flying machine on a stand."""
-    k = Cap(n, 16, GR); PU = V('#5a5678', '#726e94'); k.box((8.0, 3.0, 4.6), (0, 1.4, 0), paint=PU); k.box((8.4, 3.4, 0.45), (0, 1.4, 4.6), paint=OR); 
+    k = Cap(n, 16, GR); PU = V('#5a5678', '#726e94'); k.box((8.0, 3.0, 4.6), (0, 1.4, 0), paint=PU); k.box((8.4, 3.4, 0.45), (0, 1.4, 4.6), paint=OR); k.box((7.8, 2.8, 0.12), (0, 1.4, 5.05), paint=PU); 
     for x in (-4.0, -1.9, 1.9, 4.0): k.box((0.42, 0.5, 4.8), (x, -0.15, 0), paint=OR); k.rivets([(x, -0.42, z) for z in (0.5, 1.5, 2.5, 3.5, 4.4)], 0.08)
     k.arch(-0.6, 0.1, 3.2, 3.6, 0.45, OR); k.hole(-0.25, 3.2, 3.6, paint=V('#1c1a28', '#28263a')); 
     for i in range(7): a = math.pi * (i + 0.5) / 7; k.box((0.2, 0.3, 0.75), (math.cos(a) * 2.3, -0.4, 2.0 + math.sin(a) * 2.3), rot=(0, 90 - math.degrees(a), 0), paint=OR)
