@@ -2300,11 +2300,11 @@ async function start() {
     const list = [...slotSkillsOf(CLS)].sort(byLevel), pops = MY_POPS.filter(knows);
     show(`<button id="skclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${CLS === 'druid' ? `${styleName('druid', state.style)} loadout` : 'Skill loadout'}</h1>
       <div class="skbar"><button class="skslot bigone${skillPick && BIGS.includes(skillPick) ? ' ask' : ''}" data-slot="-2" aria-label="${NAMES[l.big]}" ${busy ? 'disabled' : ''}>${iconFor(l.big, m.weapon)}</button>${[0, 1, 2, 3].map(slot).join('')}</div>
-      <p class="hint">${busy ? 'Finish the fight first.' : skillPick ? BIGS.includes(skillPick) ? 'Tap the big button to put it there.' : `Tap a slot for ${NAMES[skillPick]}.` : slotPick >= 0 ? 'Now tap a skill for it.' : 'Tap a skill, then a slot. Hold one to read about it.'}</p>
+      <p class="hint">${busy ? 'Finish the fight first.' : skillPick ? BIGS.includes(skillPick) ? 'Tap the primary button to put it there.' : `Tap a slot for ${NAMES[skillPick]}.` : slotPick >= 0 ? 'Now tap a skill for it.' : 'Tap a skill, then a slot. Hold one to read about it.'}</p>
       <button id="sksug" class="wide alt" ${busy ? 'disabled' : ''}>Use the suggested set</button>
-      ${list.map(row).join('')}
-      <h3 class="skhead">Big button</h3>${BIGS.map(row).join('')}
-      ${pops.length ? `<h3 class="skhead">Pop up by themselves</h3>${pops.map(row).join('')}` : ''}
+      <h3 class="skhead">Primary</h3>${BIGS.map(row).join('')}
+      <h3 class="skhead">Secondaries</h3>${list.map(row).join('')}
+      ${pops.length ? `<h3 class="skhead">Procs</h3>${pops.map(row).join('')}` : ''}
       <button id="back">Back</button>`, true, refresh);
     if (fresh.length) { profile.seenSkills = [...(profile.seenSkills ?? []), ...fresh]; saveProfile(profile); }
     const put = (id: AbilityId, k: number) => keep(withSkill(l, CLS, id, k));
