@@ -1488,9 +1488,6 @@ body.bigonly #ghost span { font-size: 17px; }
 #overlay .skrow .bt small { color: #c8b896; font: 12px/1.25 var(--body); }
 #overlay button.skrow.on { border-color: #e8c872; }
 #overlay button.skrow.on .bt b { color: #ffd76a; }
-#overlay button.skrow.locked { opacity: .6; }
-.skrow.locked .bi { filter: grayscale(1); }
-#overlay .skrow.locked .bt small { color: #e0412e; }
 .skhead { margin: 14px 0 2px; }
 /* Blows left of what a skill readied (Skill.next), on its button. */
 .btn[data-n]:not([data-n=""])::after { content: attr(data-n); position: absolute; right: 5px; bottom: 5px; z-index: 3; min-width: 20px; height: 20px; border-radius: 10px; display: grid; place-items: center; font: 700 14px/1 var(--body); color: #ffe08a; background: #0b0a0cee; border: 1px solid #c9a862; box-sizing: border-box; pointer-events: none; }
