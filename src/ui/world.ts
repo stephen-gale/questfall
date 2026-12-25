@@ -143,8 +143,8 @@ const ALIAS: Record<string, { file: string; mul?: [number, number, number]; colo
   ...Object.fromEntries([1, 3].map(k => [`fe_willow_${k}`, { file: `un_willow_${k}`, colour: { DarkGreen: [0.016, 0.09, 0.016], Wood: [0.1, 0.1, 0.04] } as Record<string, [number, number, number]>, squash: [1, 1.3, 1] as [number, number, number] }])),
   ...Object.fromEntries(['a', 'b', 'c', 'd', 'e', 'f'].map(k => [`fe_bush_${k}`, { file: `f_bush_4_${k}`, mul: [0.34, 0.55, 0.32] as [number, number, number] }])),
   ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map(k => [`fe_rock_${k}`, { file: `f_rock_1_${k}`, mul: [0.45, 0.85, 0.32] as [number, number, number] }])),
-  sv_acacia: { file: 'un_oak_2', colour: { Green: [0.24, 0.2, 0.04], Wood: [0.2, 0.12, 0.08] }, squash: [1.35, 0.6, 1.35] },
-  sv_acacia_b: { file: 'un_oak_4', colour: { Green: [0.22, 0.2, 0.05], Wood: [0.2, 0.12, 0.08] }, squash: [1.45, 0.55, 1.45] },
+  sv_acacia: { file: 'un_oak_2', colour: { Green: [0.13, 0.16, 0.035], DarkGreen: [0.08, 0.1, 0.025], Wood: [0.2, 0.12, 0.08] }, squash: [1.35, 0.6, 1.35] },
+  sv_acacia_b: { file: 'un_oak_4', colour: { Green: [0.15, 0.165, 0.04], DarkGreen: [0.09, 0.1, 0.025], Wood: [0.2, 0.12, 0.08] }, squash: [1.45, 0.55, 1.45] },
   sv_thorn: { file: 'un_dead_2', colour: { Wood: [0.14, 0.1, 0.07] } },
   sv_dead: { file: 'un_dead_1', colour: { Wood: [0.32, 0.24, 0.17] } },
   sv_bush: { file: 'f_bush_2_a', mul: [1.9, 1.0, 0.3] },
@@ -219,6 +219,9 @@ function seeThrough(mat: THREE.Material, ring: boolean) {
       if (seeB < seeA) discard;
     }
     vec3 seeV = vSeeWorld - uSeeCam;
+    #ifdef CUT_LID
+      if (length(uSeeCam.xz + seeV.xz * ((uSeePlayer.y - 1.0 - uSeeCam.y) / min(seeV.y, -0.001)) - uSeePlayer.xz) > uSeeRing * 0.97 && length(seeV) > ${SEE_RING.near[1].toFixed(1)}) discard; // (nothing's cut away here)
+    #endif
     if (${ring ? 1 : 0} == 1 && uSeeNear > 0.5) {
       float seeA = 1.0 - smoothstep(${SEE_NEAR[0].toFixed(1)}, ${SEE_NEAR[1].toFixed(1)}, length(seeV));
       if (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) < seeA) discard;
@@ -232,6 +235,15 @@ function seeThrough(mat: THREE.Material, ring: boolean) {
     }
   }`);
     before(sh, r); // (then the hills: terrain.ts)
+    // What the ring cuts is cut clean, like a stump or a clipped bush, where he saw into an empty shell: everything in it
+    // above the cut pressed flat there makes its lid (drawn on its own, for what stands near him: `Pool.lids`, cull.ts).
+    if (ring) sh.vertexShader = sh.vertexShader.replace(/}\s*$/, `
+  #ifdef CUT_LID
+    float cutY = uSeePlayer.y + ${(SEE_RING.head - 0.02).toFixed(2)};
+    vNormal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+    if (vSeeWorld.y > cutY) { vSeeWorld.y = cutY; gl_Position = projectionMatrix * viewMatrix * vec4(vSeeWorld, 1.0); }
+  #endif
+}`).replace('#include <common>', '#include <common>\n#ifdef CUT_LID\nuniform vec3 uSeePlayer;\n#endif');
   };
   mat.customProgramCacheKey = () => `see${ring ? '-ring' : ''}`;
   mat.needsUpdate = true;
@@ -303,19 +315,59 @@ function aliasOf(kind: string): ((typeof ALIAS)[string] & { lift?: boolean; styl
 /** Which model a kind is drawn from, and how it's reshaped (for scripts/playtest/walls.ts). */
 export const modelOf = (kind: string) => { const a = aliasOf(kind); return { file: a?.file ?? kind, squash: a?.squash, lift: a?.lift ? { at: LIFT_AT, by: LIFT_BY } : undefined }; };
 /** A tree's part with its trunk drawn out (`TALL`): in the model's own space (`matrix` applied), `top` its height. */
-function lifted(geometry: THREE.BufferGeometry, matrix: THREE.Matrix4, top: number) {
+function lifted(geometry: THREE.BufferGeometry, matrix: THREE.Matrix4, top: number, by = LIFT_BY) {
   // (In plain floats: the packs' positions and normals are quantised to small integers, which won't hold the new ones.)
   const g = geometry.clone(), p = geometry.attributes.position, n = geometry.attributes.normal, at = top * LIFT_AT;
   const pos = new Float32Array(p.count * 3), nrm = n ? new Float32Array(n.count * 3) : null, v = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(matrix);
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i).applyMatrix4(matrix);
-    pos.set([v.x, v.y < at ? v.y * LIFT_BY : v.y + at * (LIFT_BY - 1), v.z], i * 3);
+    pos.set([v.x, v.y < at ? v.y * by : v.y + at * (by - 1), v.z], i * 3);
     if (n && nrm) { v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); nrm.set([v.x, v.y, v.z], i * 3); } // (a trunk's sides still face out, the crown only moved)
   }
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   if (nrm) g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
   g.computeBoundingBox(); g.computeBoundingSphere();
   return g;
+}
+/** The lid for a trunk or a stem cut through (`seeThrough`): its outline `at` that height, about where it's cut, held up at
+ *  `to`, above any cut, to be pressed down on to it. Null if it has no inside. */
+function lidOf(g: THREE.BufferGeometry, at: number, to: number): THREE.BufferGeometry | null {
+  const pos = g.getAttribute('position'), idx = g.index, n = idx ? idx.count : pos.count, V = (k: number) => (idx ? idx.getX(k) : k);
+  type P = { x: number; z: number; v: number; ends: number; set: number };
+  const points = new Map<string, P>(), sets: P[][] = [];
+  const cross = (a: number, b: number): P | null => {
+    const ya = pos.getY(a), yb = pos.getY(b);
+    if ((ya > at) === (yb > at)) return null;
+    const f = (at - ya) / (yb - ya), x = pos.getX(a) + (pos.getX(b) - pos.getX(a)) * f, z = pos.getZ(a) + (pos.getZ(b) - pos.getZ(a)) * f, key = `${Math.round(x * 2000)},${Math.round(z * 2000)}`;
+    let p = points.get(key);
+    if (!p) { points.set(key, p = { x, z, v: a, ends: 0, set: sets.length }); sets.push([p]); }
+    return p;
+  };
+  for (let t = 0; t + 2 < n; t += 3) {
+    const [a, b, c] = [V(t), V(t + 1), V(t + 2)], ends = [cross(a, b), cross(b, c), cross(c, a)].filter(p => p) as P[];
+    if (ends.length !== 2 || ends[0] === ends[1]) continue;
+    ends[0].ends++; ends[1].ends++;
+    const [to, from] = [ends[0].set, ends[1].set];
+    if (to !== from) { for (const p of sets[from]) p.set = to; sets[to].push(...sets[from]); sets[from] = []; }
+  }
+  const from: number[] = [], xz: [number, number][] = [];
+  for (const set of sets) {
+    if (set.length < 3 || set.some(p => p.ends % 2 || !p.ends)) continue; // (a twig or a blade of grass: no inside)
+    const s = [...set].sort((a, b) => a.x - b.x || a.z - b.z), turn = (o: P, a: P, b: P) => (a.x - o.x) * (b.z - o.z) - (a.z - o.z) * (b.x - o.x);
+    const half = (l: P[]) => { const h: P[] = []; for (const p of l) { while (h.length > 1 && turn(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); } h.pop(); return h; };
+    const hull = [...half(s), ...half(s.reverse())], cx = hull.reduce((t, p) => t + p.x, 0) / hull.length, cz = hull.reduce((t, p) => t + p.z, 0) / hull.length;
+    for (let k = 1; k + 1 < hull.length; k++) for (const p of [hull[0], hull[k + 1], hull[k]]) { from.push(p.v); xz.push([cx + (p.x - cx) * 0.95, cz + (p.z - cz) * 0.95]); }
+  }
+  if (!from.length) return null;
+  const out = new THREE.BufferGeometry();
+  for (const [name, a] of Object.entries(g.attributes)) {
+    const size = a.itemSize, own = new THREE.BufferAttribute(new Float32Array(from.length * size), size);
+    from.forEach((v, k) => { for (let c = 0; c < size; c++) own.setComponent(k, c, a.getComponent(v, c)); });
+    if (name === 'position') xz.forEach(([x, z], k) => own.setXYZ(k, x, to, z));
+    if (name === 'normal') xz.forEach((_, k) => own.setXYZ(k, 0, 1, 0));
+    out.setAttribute(name, own);
+  }
+  return out;
 }
 /** A matt material drawn with the plain diffuse light (Lambert) rather than the full physically based one, which works out
  *  a highlight for every pixel that matt ground, bark and stone hardly show: about half the work, on the materials that
@@ -337,12 +389,12 @@ function glowing(mat: THREE.Material) {
   };
 }
 const WHITE = new THREE.Color(1, 1, 1);
-const partsCache = new Map<string, { geometry: THREE.BufferGeometry; material: THREE.Material; matrix: THREE.Matrix4 }[]>();
+const partsCache = new Map<string, { geometry: THREE.BufferGeometry; material: THREE.Material; matrix: THREE.Matrix4; lid?: THREE.BufferGeometry | null }[]>();
 function parts(kind: string, g: GLTF) {
   let p = partsCache.get(kind);
   if (p) return p;
   g.scene.updateMatrixWorld(true);
-  const list: { geometry: THREE.BufferGeometry; material: THREE.Material; matrix: THREE.Matrix4 }[] = [];
+  const list: { geometry: THREE.BufferGeometry; material: THREE.Material; matrix: THREE.Matrix4; lid?: THREE.BufferGeometry | null }[] = [];
   const top = new THREE.Box3().setFromObject(g.scene).max.y;
   g.scene.traverse(o => {
     const m = o as THREE.Mesh;
@@ -375,7 +427,10 @@ function parts(kind: string, g: GLTF) {
     if (wind) windy(material, wind);
     const matrix = m.matrixWorld.clone(), own = role === 'floor' && painted ? slabbed(bare(kind), m.geometry, matrix) : m.geometry;
     if (al?.squash) matrix.premultiply(new THREE.Matrix4().makeScale(...al.squash));
-    if (al?.lift) { list.push({ geometry: lifted(own, matrix, top * (al.squash?.[1] ?? 1)), material, matrix: new THREE.Matrix4() }); return; }
+    // (What closes it where it's cut: a rock or a bush pressed flat, a trunk's own outline; a crown needs none, cut away whole.)
+    const high = top * (al?.squash?.[1] ?? 1), solid = role === 'rock' || (/bush/.test(al?.file ?? kind) && material.side === THREE.FrontSide);
+    const lidded = ring && !dungeon && !material.transparent && !material.alphaTest && m.geometry.attributes.position.count > 8 && (solid || !leafy(material));
+    if (al?.lift) { const g = lifted(own, matrix, high); list.push({ geometry: g, material, matrix: new THREE.Matrix4(), lid: lidded ? lidOf(g, high * 0.065, high * 0.6) : null }); return; }
     const doors = splitDoorways(al?.file ?? kind, { geometry: own, matrix }, (m.material as THREE.MeshStandardMaterial).emissive?.getHex() > 0); // (its doorways, seen into: doorway.ts)
     if (doors) { const dark = doorwayMaterial(); seeThrough(dark, false); dark.customProgramCacheKey = () => 'see-doorway'; list.push({ geometry: doors.doors, material: dark, matrix: new THREE.Matrix4() }); }
     const std = m.material as THREE.MeshStandardMaterial, e = std.emissive, burn = e && !std.map ? Math.max(e.r, e.g, e.b) * (std.emissiveIntensity ?? 1) : 0;
@@ -383,9 +438,10 @@ function parts(kind: string, g: GLTF) {
     if (live?.living) { const cut = ring && !dungeon ? '-ring' : '', lit = livingMaterial(cut); seeThrough(lit, !!cut); lit.customProgramCacheKey = () => `see-living${cut}`; list.push({ geometry: live.living, material: lit, matrix: new THREE.Matrix4() }); }
     if (live?.flames) list.push({ geometry: live.flames, material: flameMaterial(), matrix: new THREE.Matrix4() });
     const rest = live ? live.rest : doors?.rest ?? own;
-    if (rest) list.push({ geometry: rest, material, matrix });
+    if (rest) list.push({ geometry: rest, material, matrix, lid: !lidded ? null : solid ? rest : lidOf(lifted(rest, matrix, high, 1), high * 0.15, high * 0.6)?.applyMatrix4(matrix.clone().invert()) }); // (in the same space as it is)
   });
   if (!isGear(kind)) paintHeights(list);
+  for (const { geometry, lid } of list) if (lid && lid !== geometry) lid.setAttribute('paintY', new THREE.BufferAttribute(new Float32Array(lid.getAttribute('position').count).fill(0.4), 1));
   partsCache.set(kind, list);
   return list;
 }
@@ -719,10 +775,10 @@ export class WorldView {
   *lamps(): Generator<Lamp> { for (const list of this.lit.values()) yield* list; }
   private dropChunk(k: string) {
     this.chunks.delete(k); this.lit.delete(k);
-    for (const [name, p] of this.pools) { p.drop(k); if (p.empty) { p.free(); this.pools.delete(name); } }
+    for (const [name, p] of this.pools) { p.drop(k); if (p.empty) { p.close(); this.pools.delete(name); } }
   }
   /** Just before drawing: only the scenery in view. */
-  cull(eye: Eye) { for (const p of this.pools.values()) p.cull(eye, !p.fades ? 0 : SEE.near.value ? SEE_NEAR[0] : SEE.ring.value > 0 ? SEE_RING.near[0] : 0); }
+  cull(eye: Eye) { for (const p of this.pools.values()) p.cull(eye, SEE.ring.value > 0 ? SEE.player.value : null, !p.fades ? 0 : SEE.near.value ? SEE_NEAR[0] : SEE.ring.value > 0 ? SEE_RING.near[0] : 0); }
 
   /** Rebuild what's in range next frame (after the view distance changes). */
   refresh() { this.last = ''; }
@@ -791,6 +847,7 @@ export class WorldView {
           if (/^dg_.*_floor/.test(kind)) pool.order = -3.2; // (before the ground at -3, which is then never worked out under it)
           if (part.material.name === 'flames') pool.order = 4;
           pool.fades = !!part.material.userData.ring;
+          if (part.lid) pool.lids(part.lid, SEE_RING.ring);
           pool.add(key, at, tall > SHADOW_HEIGHT && !kind.startsWith('f_grass') && !kind.endsWith('floor_tile'));
         });
       }

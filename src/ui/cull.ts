@@ -81,6 +81,8 @@ export function tiles(geo: THREE.BufferGeometry, nx: number, nz: number, n = 16,
 
 /** The kinds of scenery laid since last asked, their shaders still to be built (warm.ts). */
 export const newPools: THREE.InstancedMesh[] = [];
+/** At most how many of a kind have their lids drawn at once. */
+const LIDS = 32;
 /** One part of one kind of scenery, over the whole zone: every piece's place, by the chunk that brought it, and an
  *  instanced mesh holding only those in view. One draw for the kind, however many chunks it's spread over. */
 export class Pool {
@@ -93,6 +95,11 @@ export class Pool {
   fades = false;
   private stamp = -1;
   private shown = '';
+  /** The lids on the pieces he's fighting among, where they're cut away (world.ts `seeThrough`), drawn after everything
+   *  that stands in front of them, so only the pixels that show are worked out. */
+  private lid: THREE.InstancedMesh | null = null;
+  private lidShown = '';
+  private reach = 0;
   constructor(private geometry: THREE.BufferGeometry, private material: THREE.Material, private kind: string, private group: THREE.Group, private shadows: { cast: boolean; receive: boolean }) {
     if (!geometry.boundingSphere) geometry.computeBoundingSphere();
     this.mesh = this.make(16); newPools.push(this.mesh);
@@ -104,6 +111,29 @@ export class Pool {
     m.castShadow = this.shadows.cast; m.receiveShadow = this.shadows.receive;
     this.group.add(m);
     return m;
+  }
+  /** Lay lids of this shape on the pieces that a cut `ring` m round him can reach. */
+  lids(geometry: THREE.BufferGeometry, ring: number) {
+    if (this.lid) return;
+    const front = this.material, mat = front.clone(); mat.side = THREE.FrontSide;
+    mat.onBeforeCompile = front.onBeforeCompile; mat.customProgramCacheKey = front.customProgramCacheKey;
+    mat.defines = { ...front.defines, CUT_LID: '' };
+    mat.polygonOffset = true; mat.polygonOffsetFactor = 1; mat.polygonOffsetUnits = 1; // (its sides lie behind the piece's own)
+    const m = this.lid = new THREE.InstancedMesh(geometry, mat, LIDS);
+    m.name = `${this.kind} (lid)`; m.count = 0; m.visible = false; m.frustumCulled = false; m.renderOrder = 0.5;
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.receiveShadow = this.shadows.receive;
+    this.reach = ring + 2; this.group.add(m); newPools.push(m);
+  }
+  private cullLids(pick: [Float32Array, number][], him: { x: number; z: number } | null) {
+    const m = this.lid!, r = this.reach, near = him ? pick.filter(([at, n]) => {
+      const wide = Math.min(6, (this.geometry.boundingSphere!.radius) * Math.hypot(at[n * 16], at[n * 16 + 1], at[n * 16 + 2]));
+      return Math.hypot(at[n * 16 + 12] - him.x, at[n * 16 + 14] - him.z) < r + wide;
+    }).slice(0, LIDS) : [];
+    const key = near.map(([at, n]) => `${at[n * 16 + 12]},${at[n * 16 + 14]}`).join();
+    if (key === this.lidShown) return;
+    this.lidShown = key;
+    near.forEach(([at, n], k) => (m.instanceMatrix.array as Float32Array).set(at.subarray(n * 16, n * 16 + 16), k * 16));
+    m.count = near.length; m.visible = near.length > 0; m.instanceMatrix.needsUpdate = true;
   }
   /** A chunk's pieces of this kind. `cast`: whether they're tall enough to cast shadows. */
   add(chunk: string, matrices: THREE.Matrix4[], cast: boolean) {
@@ -124,7 +154,7 @@ export class Pool {
   }
   get empty() { return !this.total; }
   /** Fill the mesh with the pieces in view. */
-  cull(eye: Eye, near = 0) {
+  cull(eye: Eye, him: { x: number; z: number } | null = null, near = 0) {
     if (this.stamp === eye.stamp) return;
     this.stamp = eye.stamp;
     const pick: [Float32Array, number][] = []; let key = '';
@@ -133,6 +163,7 @@ export class Pool {
       // (Lifted by the hills under it in the shader: terrain.ts; and swayed a little by the wind.)
       if (eye.sees(x, ball[n * 4 + 1] + heightAt(x, z), z, ball[n * 4 + 3] + 0.6) && !eye.tiny(x, ball[n * 4 + 1], z, ball[n * 4 + 3]) && !(near && eye.within(x, ball[n * 4 + 1] + heightAt(x, z), z, near - ball[n * 4 + 3] - 0.6))) { pick.push([at, n]); key += `${name}/${n},`; }
     }
+    if (this.lid) this.cullLids(pick, him);
     if (key === this.shown) return;
     this.shown = key;
     const to = this.mesh.instanceMatrix.array as Float32Array;
@@ -141,4 +172,6 @@ export class Pool {
     this.mesh.instanceMatrix.clearUpdateRanges(); this.mesh.instanceMatrix.addUpdateRange(0, pick.length * 16); this.mesh.instanceMatrix.needsUpdate = true;
   }
   free() { this.group.remove(this.mesh); this.mesh.dispose(); }
+  /** Let go altogether. */
+  close() { this.free(); if (this.lid) { this.group.remove(this.lid); this.lid.dispose(); (this.lid.material as THREE.Material).dispose(); this.lid = null; } }
 }

@@ -146,7 +146,7 @@ const TONES: Partial<Record<Scene, Tone>> = {
   wetlands: { bright: 1.1, gain: [1.02, 1.08, 0.95], sat: 1.12 },
   dustwallow: { bright: 1.12, night: 0.35, gain: [1.02, 1.0, 0.95], sat: 0.85 },
   teldrassil: { night: 0.75, gain: [0.98, 0.96, 1.06], sat: 1.1 },
-  darkshore: { night: 0.6, gain: [0.94, 1, 1.03], sat: 0.7 },
+  darkshore: { night: 0.42, gain: [0.94, 1, 1.03], sat: 0.7 },
   moonglade: { night: 0.65, gain: [0.95, 1.06, 0.98], sat: 1.05 },
   silithus: { gain: [0.98, 0.98, 0.86], sat: 0.9 },
   snow: { ground: [0.95, 0.96, 1.08], gain: [0.97, 0.95, 1.07] },
