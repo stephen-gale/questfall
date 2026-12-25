@@ -179,6 +179,7 @@ export const isGear = (kind: string) => /^(aw_|fw_|qw_|sk_|kb_)/.test(kind);
 export type Role = 'built' | 'hall' | 'rock' | 'plant' | 'plain' | 'auto';
 export function paintRole(kind: string, file: string): Role {
   const k = `${kind} ${file}`;
+  if (/lm_(if|da|ex|uc|sm|sh|dl)_/.test(k)) return 'rock'; // (the capitals', their blocks and tiles modelled one by one: worn like stone, never grained as wood for being brown)
   if (kind.startsWith('hall_')) return /pillar|column/.test(kind) ? 'plain' : 'hall'; // (a dungeon's halls: courses of blocks up their walls, flagstones underfoot)
   if (kind.startsWith('dg_')) { // (the dungeons' own, already coloured face by face: dungeonkit.py)
     if (/^dg_[a-z]+_(floor|lair|inlay)/.test(kind)) return 'rock'; // (its stones are modelled, each its own size: worn like rock, not laid over with blocks again)

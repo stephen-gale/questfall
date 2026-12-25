@@ -24,7 +24,7 @@ export const CODE: Record<Capital, string> = { ironforge: 'if', darnassus: 'da',
 const PLANS = { ironforge: IRONFORGE, darnassus: DARNASSUS, exodar: EXODAR, thunderbluff: THUNDERBLUFF, undercity: UNDERCITY, silvermoon: SILVERMOON, shattrath: SHATTRATH, dalaran: DALARAN } as unknown as Record<Capital, OpenCity>;
 
 /** The model a capital's piece is drawn from: `t_tavern_if` is lm_if_tavern. */
-export const capitalModel = (kind: string): string => { const m = /^t_([a-z]+)_(if|da|ex|tb|uc|sm|sh|dl)$/.exec(kind); return m ? `lm_${m[2]}_${m[1]}` : kind; };
+export const capitalModel = (kind: string): string => { const m = /^t_([a-z_]+)_(if|da|ex|tb|uc|sm|sh|dl)$/.exec(kind); return m ? `lm_${m[2]}_${m[1]}` : kind; };
 const builtOf = (kind: string): Built | undefined => {
   const solid = SOLIDS[capitalModel(kind)]; if (!solid) return undefined;
   return kind.startsWith('t_') ? { solid, door: Math.max(0, ...solid.filter(s => Math.abs(s[0]) < s[2] + 0.6).map(s => s[1] + s[2])) + 0.3 } : { solid };

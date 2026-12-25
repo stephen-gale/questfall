@@ -156,7 +156,7 @@ const PAVING: Record<Paving, Paint> = {
 function stoneOf(g: CanvasRenderingContext2D, r: () => number, x: number, y: number, w: number, h: number, joint: number, v: number) {
   g.fillStyle = rgb([v, v * 0.985, v * 0.96]); g.fillRect(x + joint / 2, y + joint / 2, w - joint, h - joint);
   g.fillStyle = 'rgba(255,252,244,.22)'; g.fillRect(x + joint / 2, y + joint / 2, w - joint, 2.5); g.fillStyle = 'rgba(30,26,30,.28)'; g.fillRect(x + joint / 2, y + h - joint / 2 - 3, w - joint, 3);
-  for (let k = 0; k < 3; k++) { const d = r() < 0.5; g.fillStyle = d ? 'rgba(60,54,56,.13)' : 'rgba(255,250,240,.1)'; const rx = w * (0.08 + r() * 0.16), ry = h * (0.08 + r() * 0.14); blob(g, x + rx + r() * (w - 2 * rx), y + ry + r() * (h - 2 * ry), rx, ry); }
+  for (let k = 0; k < 4; k++) { const d = r() < 0.5, l = 0.25 + r() * 0.3; g.strokeStyle = d ? 'rgba(60,54,56,.1)' : 'rgba(255,250,240,.12)'; g.lineWidth = 1 + r() * 2; const px = x + w * (0.12 + r() * (0.76 - l)), py = y + h * (0.2 + r() * 0.6); g.beginPath(); g.moveTo(px, py); g.lineTo(px + w * l, py + (r() - 0.5) * h * 0.2); g.stroke(); }
 }
 const pavings = new Map<Paving, THREE.Texture>();
 export function flagTile(p: Paving): THREE.Texture {

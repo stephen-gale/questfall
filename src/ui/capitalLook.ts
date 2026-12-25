@@ -19,7 +19,7 @@ interface CapitalLook {
 export const CAPITAL_LOOKS: Record<Capital, CapitalLook> = {
   ironforge: { paved: ['slabs', 0xa08a78], street: 0, map: { open: '#a08468', edge: '#e07a2a', rock: '#3e3630' } },
   darnassus: { street: 0xc2c0d8, map: { open: '#5a7a68', edge: '#2e4a58', rock: '#243a4a' } },
-  exodar: { paved: ['plates', 0x8a78ac], street: 0, map: { open: '#8a78b0', edge: '#d088d8', rock: '#3a2c54' } },
+  exodar: { paved: ['plates', 0x786a90], street: 0, map: { open: '#8a78b0', edge: '#d088d8', rock: '#3a2c54' } },
   thunderbluff: { street: 0xc8a070, drop: 26, map: { open: '#8aa04c', edge: '#8a5430', rock: '#c0a868' } },
   undercity: { paved: ['bricks', 0x7e8272], street: 0, map: { open: '#74786a', edge: '#58b030', rock: '#26282a' } },
   silvermoon: { paved: ['marble', 0xe0c49c], street: 0, map: { open: '#dcc094', edge: '#b03028', rock: '#6a4430' } },

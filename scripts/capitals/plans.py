@@ -32,7 +32,7 @@ CITIES = {
         flight=dict(at=[-7, 6], face=0.3, land=[-4, 8.6], roost=dict(at=[-10.2, 4.6], face=0.5), beast='gryphon', flyer='folk_flyer_dwarf'), start=[-27, 32.4], board=[-20, 27.4], gate=[-50, 27],
         people=dict(guard=['folk_guard_dwarf'], folk=['folk_man_dwarf', 'folk_woman_dwarf', 'folk_worker_dwarf', 'folk_goodwife_dwarf', 'folk_man_gnome', 'folk_lass_gnome', 'folk_woman_gnome', 'folk_man_human']), props=['t_barrel', 't_crate', 't_sack', 't_crate_b']),
     # Darnassus: terraces round the lake, the Temple of the Moon at its head.
-    'darnassus': dict(code='da', wide=112, deep=88, style='darnassus', pools=[[0, 0, 27, 11.5]],
+    'darnassus': dict(code='da', wide=112, deep=88, style='darnassus', pools=[[0, 0, 28.2, 13.2, 1]], scatter=dict(kinds=[['mw_bush', 2.0], ['mw_grass', 1.6], ['mw_grass', 1.4], ['mw_flower', 2.8], ['mw_flower', 2.4], ['mw_mush', 2.2], ['f_grass_1_a', 1.5]], n=190, trees=[['un_oak_1~magenta', 1.5], ['un_oak_4~purple', 1.4], ['un_oak_3~magenta', 1.6]], m=14),
         open=[[0, -1, 0, 0, 7.5], [0, -20, 0, 20, 2.6], [-24, 0, 24, 0, 2.4], [-30, 23, 30, 23, 10], [-24, -20, 24, -20, 7], [0, -27, 0, -27, 13], [-37, -18, -37, 18, 9], [37, -18, 37, 18, 9], [-36, -28, -30, -28, 10], [30, -28, 36, -28, 10]],
         spots=[['t_church_da', 0, -30, S], ['lm_da_banktree', 0, -3, S], ['t_grove_da', -33, -32, 0.12], ['t_den_da', -42.4, -15, 0.9], ['t_barracks_da', 38, 4, -0.7], ['t_blacksmith_da', 31, -33, -0.1], ['t_home_a_da', 41, -23, -0.8], ['t_market_da', 24, 17.4, S], ['t_tavern_da', -25, 17.6, S], ['t_home_b_da', -41, 6, 1.1], ['t_home_a_da', 35.6, 20.6, -0.6], ['t_home_b_da', -38, 20, 0.7],
                ['t_meeting_stone', 0, 25, S], ['t_meeting_ring', 0, 25, S], ['lm_da_gazebo', -18, -20.6, S], ['lm_da_gazebo', 18, -20.6, S], ['lm_da_statue', 13.4, 18.6, S], ['lm_da_statue', -11.6, 18.6, S],
@@ -66,11 +66,11 @@ CITIES = {
                *[['lm_sh_lamp', x, z, S] for x, z in ((-5.6, 10.6), (5.6, 10.6), (-22, -8.4), (22, -8.4), (-10, 21.4), (10, 21.4), (-35, 5), (35, 5), (-30, -26), (30, -26))]],
         streets=way((0, 36), (0, 6)) + way((-37, 22), (-20, 27), (0, 26), (20, 27), (37, 22)) + way((-12, -8), (-34, -16), (-39, -6), (-37, 22)) + way((12, -8), (34, -16), (39, -6), (37, 22)) + way((-13, -8), (-9, 2), (0, 5), (9, 2), (13, -8)),
         flight=dict(at=[9.6, 31.4], face=-0.3, land=[6.4, 33], roost=dict(at=[13, 31.6], face=-0.4), beast='gryphon', flyer='folk_flyer_highelf'), start=[0, 33], board=[-7.4, 25], gate=[0, 42],
-        people=dict(guard=['folk_guard_broken', 'folk_guard_highelf'], folk=['folk_man_draenei', 'folk_lady_draenei', 'folk_man_highelf', 'folk_lady_highelf', 'folk_elder_draenei', 'folk_woman_highelf', 'folk_man_broken' if False else 'folk_woman_draenei', 'folk_man_orc', 'folk_woman_human']), props=['t_crate', 't_barrel', 't_sack']),
+        people=dict(guard=['folk_guard_broken', 'folk_guard_highelf'], folk=['folk_man_draenei', 'folk_lady_draenei', 'folk_man_highelf', 'folk_lady_highelf', 'folk_elder_draenei', 'folk_woman_highelf', 'folk_woman_draenei', 'folk_man_orc', 'folk_woman_human']), props=['t_crate', 't_barrel', 't_sack']),
     # Dalaran: a round city on a floating rock, the Violet Citadel at its head, Krasus' Landing out to the west.
     'dalaran': dict(code='dl', wide=118, deep=84, style='dalaran',
         open=[[-10, 0, 10, 0, 32], [0, -28, 0, -28, 10], [-46, 3, -44, 3, 10.5], [-42, 3, -34, 3, 4]],
-        spots=[['t_sanctum_dl', 0, -29, S], ['lm_dl_fountain', 0, 0, S], ['lm_dl_statue', 0, -15.6, S], ['t_barracks_dl', 32, -8, -0.75], ['t_church_dl', -29, 17, 0.6], ['t_tavern_dl', 17, 17.4, -0.15], ['t_market_dl', -14.6, 17.6, 0.12], ['t_blacksmith_dl', 27.6, 9, -0.5], ['t_home_a_dl', -18, -17, 0.3], ['t_home_b_dl', -27.6, -12, 0.6], ['t_home_a_dl', 18, -18.4, -0.3], ['t_home_b_dl', -30, 3.6 - 7.4 + 0, 1.0] if False else ['t_home_b_dl', 29, 20.6, -0.6], ['lm_dl_tower', -10.4, -22, S], ['lm_dl_tower', 11.4, -23.6, S],
+        spots=[['t_sanctum_dl', 0, -29, S], ['lm_dl_fountain', 0, 0, S], ['lm_dl_statue', 0, -15.6, S], ['t_barracks_dl', 32, -8, -0.75], ['t_church_dl', -29, 17, 0.6], ['t_tavern_dl', 17, 17.4, -0.15], ['t_market_dl', -14.6, 17.6, 0.12], ['t_blacksmith_dl', 27.6, 9, -0.5], ['t_home_a_dl', -18, -17, 0.3], ['t_home_b_dl', -27.6, -12, 0.6], ['t_home_a_dl', 18, -18.4, -0.3], ['t_home_b_dl', 29, 20.6, -0.6], ['lm_dl_tower', -10.4, -22, S], ['lm_dl_tower', 11.4, -23.6, S],
                ['t_meeting_stone', 0, 16.4, S], ['t_meeting_ring', 0, 16.4, S], *[['lm_dl_lamp', x, z, S] for x, z in ((-7, -7), (7, -7), (-7.4, 7), (7.4, 7), (-20, 4.6), (-20, -4), (20, 1), (-6, 25.6), (6, 25.6), (21, 26), (-21, 26), (-38.4, 8.6), (-39, -2.6))],
                *[['lm_dl_planter', x, z, S] for x, z in ((-12.4, 0), (12.4, 0), (-6.4, -18), (6.4, -18), (12, 27.6), (-12.4, 27.6))]],
         streets=[],
@@ -88,7 +88,7 @@ CITIES = {
     # The Undercity: the Trade Quarter ringed by its canal, four quarters off it, the Royal Quarter at the back.
     'undercity': dict(code='uc', wide=112, deep=98, style='undercity', pools=[[0, 0, 13.6, 13.6]],
         open=[[0, 0, 0, 0, 7.6], [0, -16, 0, 16, 2.2], [-16, 0, 16, 0, 2.2], *ring(0, 0, 19, 19, 5.4, 12), [-40, -22, -34, -22, 11.5], [34, -22, 40, -22, 11.5], [-40, 24, -34, 24, 11.5], [34, 24, 40, 24, 11.5], [-15, -12, -28, -19, 3.4], [15, -12, 28, -19, 3.4], [-15, 13, -28, 21, 3.4], [15, 13, 28, 21, 3.4], [0, -20, 0, -34, 3.2], [-3, -39, 3, -39, 8.5], [0, 22, 0, 40, 4.4], [-5, 38, 5, 38, 7], [-39, -14, -39, 16, 2.8], [39, -14, 39, 16, 2.8]],
-        spots=[['lm_uc_bank', 0, -0.6, S], ['t_sanctum_uc', -37.4, -27, 0.05], ['t_barracks_uc', 37.4, -27, -0.05], ['t_hall_uc', -37.4, 19, 0.05], ['t_den_uc', 37.4, 19, -0.05], ['lm_uc_throne', 0, -44, S], ['t_tavern_uc', -45.6, 28, 1.0] if False else ['t_tavern_uc', -21, -8.4, 1.0], ['t_market_uc', 21, -8.4, -1.0], ['t_blacksmith_uc', 45.4, -17, -1.0], ['t_home_a_uc', -45.6, -17, 1.0], ['t_home_b_uc', 21.2, 8.6, -1.9], ['t_home_a_uc', -21.2, 8.6, 1.9], ['t_home_b_uc', -45.6, 27, 1.0], ['t_home_a_uc', 45.6, 27, -1.0], ['lm_uc_vats', -31, 30, 0.4],
+        spots=[['lm_uc_bank', 0, -0.6, S], ['t_sanctum_uc', -37.4, -27, 0.05], ['t_barracks_uc', 37.4, -27, -0.05], ['t_hall_uc', -37.4, 19, 0.05], ['t_den_uc', 37.4, 19, -0.05], ['lm_uc_throne', 0, -44, S], ['t_tavern_uc', -21, -8.4, 1.0], ['t_market_uc', 21, -8.4, -1.0], ['t_blacksmith_uc', 45.4, -17, -1.0], ['t_home_a_uc', -45.6, -17, 1.0], ['t_home_b_uc', 21.2, 8.6, -1.9], ['t_home_a_uc', -21.2, 8.6, 1.9], ['t_home_b_uc', -45.6, 27, 1.0], ['t_home_a_uc', 45.6, 27, -1.0], ['lm_uc_vats', -31, 30, 0.4],
                ['t_meeting_stone', 0, 36, S], ['t_meeting_ring', 0, 36, S], *[['lm_uc_lamp', x, z, S] for x, z in ((-3.4, 16.6), (3.4, 16.6), (-3.4, -16.6), (3.4, -16.6), (-28, -14), (28, -14), (-28, 16.6), (28, 16.6), (-7.6, -36), (7.6, -36), (-4.6, 28), (4.6, 28), (-41.4, 3), (41.4, 3))],
                *[['lm_uc_skull', x, z, S] for x, z in ((-29, -28), (29, -28), (30, 30))]],
         streets=[],
@@ -168,6 +168,17 @@ def lay(city, c):
         for g in [k * 0.5 for k in range(-6, 7)]:
             p = (round(s[1] + math.sin(s[3] + g) * 9, 1), round(s[2] + math.cos(s[3] + g) * 9, 1))
             if placed < 3 and abs(g) > 0.4 and free(*p, 0.6): bits.append([['t_target', 't_weaponrack', 't_target'][placed], *p, round(s[3], 1), 4]); taken.append((*p, 0.8, 'bit')); placed += 1
+    # What grows on open ground: grass and flowers clear of the streets, a few small trees by its edges.
+    grow = c.get('scatter'); green = []
+    def off(x, z): return min([math.hypot(x - a[0] - (b[0] - a[0]) * t, z - a[1] - (b[1] - a[1]) * t) for a, b in c['streets'] for t in [max(0, min(1, ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / max(1e-6, math.dist(a, b) ** 2)))]] or [9])
+    if grow:
+        for _ in range(6000):
+            x, z = round(r.uniform(-c['wide'] / 2, c['wide'] / 2), 1), round(r.uniform(-c['deep'] / 2, c['deep'] / 2), 1); d = outside(c['open'], x, z)
+            if d > -0.5 or off(x, z) < 2.6: continue
+            trees = [g for g in green if g[5]]
+            if len(trees) < grow['m'] and -3.4 < d and free(x, z, 1.7) and off(x, z) > 3.6 and all(math.hypot(x - g[1], z - g[2]) > 9 for g in trees): k, sc = r.choice(grow['trees']); green.append([k, x, z, round(r.random() * 6, 1), round(sc * r.uniform(0.85, 1.15), 2), 1]); taken.append((x, z, 0.5, 'tree'))
+            elif len(green) - len(trees) < grow['n'] and free(x, z, 0.2) and (d > -3 or r.random() < 0.5): k, sc = r.choice(grow['kinds']); green.append([k, x, z, round(r.random() * 6, 1), round(sc * r.uniform(0.8, 1.2), 2), 0])
+    bits += green
     was = os.path.join(OUT, city + '.json'); old = json.load(open(was)) if os.path.exists(was) else {}
     out = dict(about=f'{city}: made by scripts/capitals/plans.py; change it there.', wide=c['wide'], deep=c['deep'], style=c['style'], open=c['open'], pools=c.get('pools', []), bridges=c.get('bridges', []), cliffs=old.get('cliffs', []), spots=c['spots'], bits=[b[:5] for b in bits] + old.get('trees', []), trees=old.get('trees', []), streets=c['streets'], folk=folk, **{k: c[k] for k in ('flight', 'start', 'board', 'gate')})
     lines = ['  ' + json.dumps(k) + ': ' + ('[\n' + ',\n'.join('    ' + json.dumps(row) for row in v) + '\n  ]' if k in ('spots', 'folk') else json.dumps(v)) for k, v in out.items()]
