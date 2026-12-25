@@ -82,6 +82,61 @@ def sheet(p, sw, bones, sh, ns=10, thick=0.018, rim=None, rim_w=0.03, rim_h=0.01
     p.add(verts, faces, uvs, bones)
 
 
+def face_helm(new, new_dark, done, SH, HEAD, dark, sw, border, back=None, eyes='slant', slit=5.5, keel=0.1, chin=0.09, w=0.034, h=0.026, g=0.0):
+    """A closed helm with a face plate, as WoW's: eye openings either side of the nose running into one slit down
+    the middle to the chin, a raised `border` all round the opening and another along the plate's lower edge.
+    `new`, `new_dark`: fresh parts (metal, and matt for the dark inside); SH: a Sheet round the head; g: drawn in by so much."""
+    p = new()
+    sheet(p, back or sw, HEAD, SH(0.44 - g, 0.49 - g, [(2.14, 0.32), (2.06, 0.67), (1.96, 0.89), (1.9, 0.95)], 0, 360), ns=18, cap=2.18)
+    sheet(p, back or sw, HEAD, SH(0.44 - g, 0.47 - g, [(1.93, 0.95), (1.8, 1.01), (1.55, 1.03), (1.36, 1.05), (1.235, 1.06)], 84, 276), ns=12, rim=border, rim_w=0.03)
+    M = SH(0.455 - g, 0.52 - g, [(1.98, 0.87), (1.9, 0.98), (1.78, 1.05), (1.6, 1.07, 0.02), (1.42, 1.06, 0.015), (1.3, 1.05, -0.02), (1.1, 1.05, -0.09)], -98, 98, keel=keel, kw=52)
+    at = lambda a, z, out=0.0: M.at(a, *M.row_at(z), out)
+    # the opening, its right half: along the brow, round the eye's corner, back to the nose and down the slit
+    E = dict(slant=[(0, 1.775), (14, 1.8), (36, 1.865), (56, 1.885), (61, 1.83), (52, 1.755), (32, 1.7), (15, 1.672), (slit, 1.62), (slit, 1.46), (slit, 1.31), (0, 1.285)],
+             wide=[(0, 1.79), (14, 1.81), (36, 1.86), (58, 1.875), (64, 1.82), (56, 1.72), (34, 1.66), (15, 1.64), (slit, 1.6), (slit, 1.46), (slit, 1.31), (0, 1.285)],
+             hood=[(0, 1.93), (11, 1.88), (25, 1.78), (35, 1.64), (30, 1.48), (18, 1.34), (0, 1.25)])[eyes]
+    wide_ = max(range(len(E)), key=lambda i: E[i][0]); foot = lambda a: 1.265 - chin * max(0.0, 1 - abs(a) / 48)
+    def edge(P_, mid):  # the stretch of the opening's edge over an angle
+        for (a0, z0), (a1, z1) in zip(P_, P_[1:]):
+            if min(a0, a1) < mid < max(a0, a1): return lambda a: z0 + (z1 - z0) * (a - a0) / (a1 - a0)
+    def fill(a0, a1, hi, lo, n):  # a stretch of the plate between two edges, both sides of the nose
+        for q in (-1, 1):
+            V_, F_, U_ = [], [], []
+            for a in (a0, a1):
+                for k in range(n + 1): z = hi(a) + (lo(a) - hi(a)) * k / n; V_.append((at(q * a, z), a, z))
+            for k in range(n): F_.append((k, k + 1, n + 2 + k, n + 1 + k)[::q])
+            uv = lambda i: swatch_uv(sw, 0.5 + q * V_[i][1] / 200, min(1, max(0, (V_[i][2] - 1.17) / 0.82)))
+            p.add([v[0] for v in V_], F_, [[uv(i) for i in f] for f in F_], HEAD)
+    cuts = sorted({0, slit, 98, 72, 85, 7 + slit, 24, 44, *(a for a, _ in E)})
+    for a0, a1 in zip(cuts, cuts[1:]):
+        mid = (a0 + a1) / 2
+        hi, lo = edge(E[:wide_ + 1], mid), edge(E[wide_:], mid)
+        if hi: fill(a0, a1, lambda a: 1.98, hi, 3); fill(a0, a1, lo, foot, 2 if mid < slit else 5)
+        else: fill(a0, a1, lambda a: 1.98, foot, 7)
+    def ribbon(L, closed, width):  # a raised strip along a line on the plate, on its outer side
+        K, D = [], 0.0088
+        for i in range(len(L) - (0 if closed else 1)):
+            (a0, z0), (a1, z1) = L[i], L[(i + 1) % len(L)]; m = max(1, math.ceil(abs(a1 - a0) / 9))
+            K += [(a0 + (a1 - a0) * k / m, z0 + (z1 - z0) * k / m) for k in range(m)]
+        if not closed: K.append(L[-1])
+        n = len(K); rows = [[], [], [], []]
+        for i in range(n):
+            g, j = K[(i - 1) % n] if closed or i else K[i], K[(i + 1) % n] if closed or i < n - 1 else K[i]
+            def nrm(u, v): x, y = (v[0] - u[0]) * D, v[1] - u[1]; l = math.hypot(x, y) or 1; return (-y / l, x / l) if (x or y) else None
+            n0, n1 = nrm(g, K[i]) or nrm(K[i], j), nrm(K[i], j) or nrm(g, K[i])
+            x, y = n0[0] + n1[0], n0[1] + n1[1]; l = math.hypot(x, y) or 1; x, y = x / l, y / l; k = width / max(0.6, x * n0[0] + y * n0[1])
+            go = lambda f, out: at(K[i][0] + x * k * f / D, K[i][1] + y * k * f, out)
+            rows[0].append(go(0, -0.045)); rows[1].append(go(0, h * 0.75)); rows[2].append(go(0.5, h)); rows[3].append(go(1, -0.004))
+        for A, B, va, vb in zip(rows, rows[1:], (0.0, 0.3, 1.0), (0.3, 1.0, 0.25)):
+            m = n if closed else n - 1; V_ = A + B
+            F_ = [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(m)]
+            p.add(V_, F_, [[swatch_uv(border, 0.5, v) for v in (va, vb, vb, va)] for _ in F_], HEAD)
+    ribbon(E + [(-a, z) for a, z in E[-2:0:-1]], True, w)
+    ribbon([(a, foot(a)) for a in (-98, -74, -48, -24, 0, 24, 48, 74, 98)], False, w)
+    done(p)
+    p = new_dark(); sheet(p, dark, HEAD, SH(0.42 - g, 0.485 - g, [(1.96, 0.9), (1.8, 1.0), (1.6, 1.02), (1.2, 0.86)], -98, 98), ns=10); done(p)
+
+
 # ── Paint ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 def value(u, v, cu, cv, seed):
     """Smooth noise 0..1 over a swatch, cu by cv blotches, wrapping across u."""

@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gnollkit as K
 from gnollkit import Part, V, tube, ball, blade_geo, WEDGE
 from armourkit import *
-from platekit import Sheet, sheet, worn, edged, engraved, rolled, value
+from platekit import Sheet, sheet, face_helm, worn, edged, engraved, rolled, value
 from tier1kit import *
 from leatherkit import own_cape, woven
 
@@ -61,8 +61,8 @@ PAL = [
 METAL, METAL_D, TRIM, LEATHER, CLOTH, MAIL, QUILT, DARK = (0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (0, 7)
 SPIKE, BONE, CLOTH2, SCALE, TABARD, RIBS, GEM, ACCENT = (1, 0), (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7)
 ART1, ART2, ART3, ART4, ART5, ART6, SILVER = (3, 1), (3, 2), (3, 3), (3, 4), (3, 5), (3, 6), (2, 6)  # (the Tier 1 sets' own patterns)
-# (the sheets', platekit.py: a riveted one, one of the second metal, an engraved one, a helm's, a visor's, a rolled rim's)
-SHEET, SHEET2, ENGRAVED, HELM, VISOR, RIM = (2, 0), (2, 1), (2, 2), (2, 3), (2, 4), (2, 5)
+# (the sheets', platekit.py: a riveted one, one of the second metal, an engraved one, a helm's, a rolled rim's)
+SHEET, SHEET2, ENGRAVED, HELM, RIM = (2, 0), (2, 1), (2, 2), (2, 3), (2, 5)
 
 def paint_atlas(p):
     """Hand-painted swatches: light from above (each swatch's v runs up the piece), a bright rim along its top edge."""
@@ -83,15 +83,6 @@ def paint_atlas(p):
     K.paint(SHEET2, edged(worn(accent, 22), rivets=9))
     K.paint(ENGRAVED, edged(engraved(worn(metal, 23, wear=0.5), trim, p.get('work', 'flutes')), rivets=0))
     K.paint(HELM, edged(worn(metal, 24), seams=(0.25, 0.75), under=0.02))
-    def breaths(u, v):  # a visor: rows of breath holes either side of the ridge
-        out = np.array(edged(worn(metal, 25))(u, v))
-        x = np.abs(u - 0.5)
-        for i in range(4):
-            on = (np.abs(x - 0.09 - 0.05 * i) < 0.012) & (np.abs(v - 0.42) < 0.17 - 0.025 * i)
-            lit = (np.abs(x - 0.108 - 0.05 * i) < 0.007) & (np.abs(v - 0.42) < 0.17 - 0.025 * i)
-            out = np.where(on, 0.03, np.where(lit, out * 1.5, out))
-        return out
-    K.paint(VISOR, breaths)
     K.paint(RIM, rolled(trim, beads=p.get('beads', 0)))
     K.paint(CLOTH, shaded(p['cloth'], 0.7, 1.1))
     K.paint(CLOTH2, shaded(p['cloth2'], 0.7, 1.1))
@@ -173,7 +164,7 @@ ART = {
                ART4: edged(engraved(worn(_w, 86, wear=0.5), _y, 'flutes')), METAL: worn(_y, 87, wear=0.3), SHEET: edged(worn(_y, 88, wear=0.3), rivets=9), HELM: edged(worn(_y, 89, wear=0.3), under=0.02),
                ART6: cape_cloth(woven(0xc6cad8, 90, folds=3), _d, mark_sun)},
     'outrunner': {ART1: studs(worn(0x7a7c88, 91, 0.6, 1.2), 0xc8ccd6, n=6, y=0.5, r=0.12), SILVER: rolled(0x8a8c98), ART3: edge_line(woven(0x1f8290, 93), 0x0c3a44, ((0.06, 0.05), (0.94, 0.05)))},
-    'mithril': {ART1: worn(0x34333f, 91, 0.55, 1.2), ART3: worn(0x5c3a20, 93, 0.55, 1.1, 0.9)},
+    'mithril': {ART1: worn(0x34333f, 91, 0.55, 1.2), ART3: worn(0x5c3a20, 93, 0.55, 1.1, 0.9), SILVER: rolled(0xc6cad8)},
     'ornate': {ART1: worn(0x201e2a, 91, 0.6, 1.3), SILVER: rolled(0xd8a43a), ART2: edged(worn(0x6e9ebc, 92))},
     'warleader': {ART1: edged(worn(0xa8bccb, 91)), ART2: worn(0x123240, 92, 0.6, 1.2)},
     'gladiator': {ART1: edged(worn(0x2c2f3a, 91), rivets=9), ART2: woven(0x3a8ae0, 92), SILVER: rolled(0x4a5064)},
@@ -210,30 +201,21 @@ def build(c, rig, mats):
     UP, FRONT = (0, 0, 1), (0, -1, 0)
     SH = lambda *a, **k: Sheet((hx, hy, 0), UP, FRONT, *a, **k)  # (a sheet round the head)
 
-    def helm(visor='slit', keel=0.08, comb=None, brow=None):
-        """A helm of sheets: the skull, a brow plate, cheeks or a visor (a level eye 'slit', or a 'T' down to the
-        breath) that comes to a ridge, a jaw plate and a flared neck guard, with the dark inside showing in the gaps.
-        visor None: an open face between cheek plates."""
+    def helm(comb=None):
+        """An open helm of sheets: the skull, a brow plate, cheek plates either side of the face and a flared neck guard."""
         p = P('head')
         sheet(p, HELM, HEAD, SH(0.44, 0.49, [(2.14, 0.34), (2.06, 0.68), (1.95, 0.9), (1.86, 0.98)], 0, 360), ns=16, cap=2.18)
         sheet(p, SHEET, HEAD, SH(0.44, 0.47, [(1.92, 0.97), (1.8, 1.02), (1.58, 1.04)], 80, 280), ns=10)
-        sheet(p, brow or SHEET, HEAD, SH(0.455, 0.51, [(1.97, 0.94), (1.9, 1.02), (1.79, 1.06)], -100, 100, keel=0.04), ns=12, rim=RIM, rim_w=0.035)
+        sheet(p, SHEET, HEAD, SH(0.455, 0.51, [(1.97, 0.94), (1.9, 1.02), (1.79, 1.06)], -100, 100, keel=0.04), ns=12, rim=RIM, rim_w=0.035)
         sheet(p, SHEET, HEAD, SH(0.44, 0.44, [(1.64, 1.04), (1.44, 1.03), (1.32, 1.09), (1.22, 1.18)], 78, 282), ns=10, rim=RIM, rim_w=0.035)
-        if visor is None:
-            for q in (-1, 1): sheet(p, SHEET, HEAD, SH(0.455, 0.5, [(1.82, 1.02), (1.62, 1.04), (1.42, 1.02), (1.3, 0.94)], *sorted((q * 42, q * 98))), ns=4, rim=RIM, rim_w=0.035)
-        else:
-            lower = [(1.7, 1.03), (1.58, 1.07, 0.03), (1.46, 1.04, 0.02), (1.38, 0.99)]
-            if visor == 'T':
-                for q in (-1, 1): sheet(p, VISOR, HEAD, SH(0.455, 0.52, [(1.7, 1.03), (1.56, 1.07), (1.42, 1.02), (1.34, 0.97)], *sorted((q * 7, q * 96)), keel=keel * 1.3, kw=50), ns=7, rim=RIM)
-            else: sheet(p, VISOR, HEAD, SH(0.455, 0.52, lower, -96, 96, keel=keel * 1.3, kw=50), ns=12, rim=RIM, top_rim=True, rim_w=0.028)
-            sheet(p, SHEET, HEAD, SH(0.44, 0.5, [(1.42, 0.98), (1.32, 0.94), (1.24, 0.9)], -96, 96, keel=keel * 0.5, kw=60), ns=10, rim=RIM)
+        for q in (-1, 1): sheet(p, SHEET, HEAD, SH(0.455, 0.5, [(1.82, 1.02), (1.62, 1.04), (1.42, 1.02), (1.3, 0.94)], *sorted((q * 42, q * 98))), ns=4, rim=RIM, rim_w=0.035)
         if comb: tube(p, comb, [(0, hy - 0.5, 1.94), (0, hy - 0.36, 2.09), (0, hy - 0.1, 2.19), (0, hy + 0.12, 2.18), (0, hy + 0.34, 2.06), (0, hy + 0.46, 1.86)], [0.03, 0.045, 0.05, 0.05, 0.045, 0.02], HEAD, sides=6, squash=(0.6, 1), v0=0.2, v1=0.6)
         done('head', p)
-        if visor is not None:
-            p = P('head', matte); sheet(p, DARK, HEAD, SH(0.42, 0.48, [(1.86, 1.0), (1.6, 1.02), (1.3, 0.92)], -98, 98), ns=8); done('head', p)
-        p = P('head')  # the visor's pivots
+        p = P('head')  # its pivots
         tube(p, TRIM, [(0.45, hy, 1.72), (0.5, hy, 1.72), (0.515, hy, 1.72)], [0.065, 0.06, 0.03], HEAD, sides=8)
         done('head', p, mirror=True)
+
+    faced = lambda *a, **k: face_helm(lambda: P('head'), lambda: P('head', matte), lambda p: done('head', p), SH, HEAD, DARK, *a, **k)
 
     def pauldrons(n, r, top=None, sw=None, ns=9):
         """A shoulder cap and n - 1 sheets lapping down the upper arm, each with its rim, and a guard at the neck."""
@@ -342,7 +324,7 @@ def build(c, rig, mats):
 
     # ═════════ 1 Greenforged (Green Iron): green scale edged in gold, a closed green helm, small gold spikes ═════════
     elif c == 1:
-        helm(visor='T', keel=0.08)
+        faced(SHEET, TRIM)
         p = P('head')  # (WoW's Green Iron Helm: a pale horn drooping from each temple)
         tube(p, BONE, [(0.42, hy, 1.8), (0.58, hy - 0.02, 1.86), (0.74, hy - 0.05, 1.83), (0.86, hy - 0.08, 1.71), (0.92, hy - 0.1, 1.54)], [0.1, 0.095, 0.075, 0.045, 0.0], HEAD, sides=8)
         done('head', p, mirror=True)
@@ -359,7 +341,7 @@ def build(c, rig, mats):
 
     # ═════════ 2 Crimson Vigil (the Scarlet Crusade): red armour, a white tabard with a red flame, gold rings ═════════
     elif c == 2:
-        helm(visor=None, comb=TRIM)
+        helm(comb=TRIM)
         p = P('head', matte)
         ring_stack(p, MAIL, hx, hy, [(1.22, 0.37, 0.4, 0.37), (1.34, 0.42, 0.45, 0.42), (1.44, 0.43, 0.47, 0.42)], HEAD, skip=lambda k, i: k in (0, 1, 11))
         done('head', p)
@@ -379,7 +361,7 @@ def build(c, rig, mats):
 
     # ═════════ 3 Highguard (Imperial Plate): white-silver, swept blue pauldrons and boots, a blue crest ═════════
     elif c == 3:
-        helm(visor='T', keel=0.14, comb=None)
+        faced(SHEET, ACCENT)
         p = P('head', matte)  # the crest: a blue fan brow to nape
         tube(p, ACCENT, [(0, -0.42, 2.0), (0, -0.25, 2.28), (0, 0.05, 2.42), (0, 0.35, 2.36), (0, 0.55, 2.12)], [0.05, 0.08, 0.09, 0.07, 0.0], HEAD, sides=6, squash=(0.45, 1))
         done('head', p)
@@ -401,20 +383,14 @@ def build(c, rig, mats):
 
     # ═════════ 4 Gravebone (Deathbone Guardian): blackened violet plate, a ribcage, a hood-helm's ember slit ═════════
     elif c == 4:
-        p = P('head')  # a hood of plate in three sheets, peaked forward over a dark face
-        sheet(p, HELM, HEAD, SH(0.44, 0.47, [(2.14, 0.34), (2.06, 0.68), (1.95, 0.9), (1.86, 0.98)], 40, 320), ns=14, cap=2.18)
-        sheet(p, SHEET, HEAD, Sheet((hx, hy, 0), UP, FRONT, 0.45, 0.47, [(2.0, 0.8), (1.96, 0.88), (1.78, 1.0), (1.6, 1.02)], 32, 328), ns=12, rim=RIM)
-        sheet(p, SHEET, HEAD, Sheet((hx, hy, 0), UP, FRONT, 0.45, 0.5, [(2.16, 0.36, 0.05), (2.06, 0.72, 0.1), (1.94, 0.98, 0.14), (1.84, 1.05, 0.17)], -100, 100, keel=0.02, kw=60), ns=10, rim=RIM, cap=2.2)
-        for s in (-1, 1): sheet(p, SHEET, HEAD, Sheet((hx, hy, 0), UP, FRONT, 0.46, 0.55, [(1.86, 1.02), (1.6, 1.06), (1.4, 1.0), (1.24, 0.88)], *sorted((s * 24, s * 92))), ns=5, rim=RIM)
-        sheet(p, SHEET, HEAD, Sheet((hx, hy, 0), UP, FRONT, 0.45, 0.46, [(1.62, 0.98), (1.42, 1.02), (1.24, 1.1)], 80, 280), ns=8, rim=RIM)
-        done('head', p)
-        p = P('head', matte); sheet(p, DARK, HEAD, Sheet((hx, hy, 0), UP, FRONT, 0.42, 0.49, [(1.98, 0.9), (1.6, 1.0), (1.24, 0.85)], -60, 60), ns=6); done('head', p)
-        p = P('head')  # a copper mask in the hood's shadow, split by a dark T
-        for s in (-1, 1): sheet(p, CLOTH2, HEAD, Sheet((hx, hy, 0), UP, FRONT, 0.44, 0.53, [(1.62, 0.98), (1.45, 1.0), (1.3, 0.92)], *sorted((s * 5, s * 40))), ns=4, thick=0.02)
-        sheet(p, CLOTH2, HEAD, Sheet((hx, hy, 0), UP, FRONT, 0.44, 0.53, [(1.92, 0.94), (1.75, 0.985)], -34, 34, keel=0.03), ns=6, thick=0.02)
+        faced(SHEET, RIM, eyes='hood', slit=0, chin=0.06, w=0.042)  # a hood of plate coming to a peak over a copper mask, one dark slit down it
+        p = P('head', matte)
+        MK = SH(0.44, 0.505, [(1.97, 0.89), (1.8, 1.0), (1.6, 1.02), (1.4, 1.0), (1.22, 0.92)], -48, 48, keel=0.05, kw=40)
+        for s_ in (-1, 1):
+            MQ = SH(0.44, 0.505, [r[:2] for r in MK.rows], *sorted((s_ * 3.2, s_ * 48)), keel=0.05, kw=40); sheet(p, CLOTH2, HEAD, MQ, ns=6, thick=0.02)
         done('head', p)
         p = P('head', glow)
-        for x in (-0.13, 0.13): box(p, GEM, (x, -0.53, 1.685), (0.048, 0.012, 0.017), HEAD)
+        for s_ in (-1, 1): emblem(p, GEM, MK, 1.7, 14.5 * s_, 0.055, 0.021, HEAD, GEM, out=0.012, pts=((-1, -0.6 * s_), (0, -1), (1, 0.6 * s_), (0, 1)))
         done('head', p)
         pauldrons(3, 0.23, ns=7)  # angular, dark steel flaring up off the outer edge in points
         p = P('shoulders')
@@ -429,12 +405,12 @@ def build(c, rig, mats):
 
     # ═════════ 5 Iron Vow (Valor, the Warrior's Tier 0): gunmetal and heavy gold, green gems, a gold-winged helm ═════════
     elif c == 5:
-        helm(visor='T', keel=0.06, comb=TRIM, brow=ENGRAVED)
+        faced(SHEET, TRIM)
         p = P('head')
         for j, (l, up) in enumerate(((0.62, 0.6), (0.5, 0.35))):  # gold wings at the temples
             tube(p, TRIM, [(0.44, -0.02 + j * 0.06, 1.8 - j * 0.08), (0.52, 0.15 + j * 0.06, 1.92 + up * 0.25), (0.56, 0.3 + j * 0.04, 2.02 + up * 0.5)], [0.07, 0.055, 0.0], HEAD, sides=4, squash=(0.35, 1))
         done('head', p, mirror=True)
-        gem('head', (0, -0.6, 1.86), (0.05, 0.03, 0.05), HEAD)
+        gem('head', (0, hy - 0.62, 1.87), (0.05, 0.03, 0.05), HEAD)
         pauldrons(3, 0.25, top=ENGRAVED)
         gem('shoulders', S + V(0.13, 0.0, 0.13), (0.045, 0.045, 0.045), ua(), mirror=True)
         torso_plates(under=METAL_D, breast=ENGRAVED, hoops=3, tassets=3)
@@ -445,7 +421,7 @@ def build(c, rig, mats):
 
     # ═════════ 6 Sunforged (Lightforge, the Paladin's Tier 0): gold plate over crimson, a gold crown-helm ═════════
     elif c == 6:
-        helm(visor=None, comb=None)
+        helm()
         p = P('head')
         for k in range(5):  # the crown's points
             a = math.radians(-50 + 25 * k)
@@ -626,14 +602,7 @@ def build(c, rig, mats):
 
     # ═════════ 10 Heavy Mithril (Heavy Mithril): plain violet-grey plate, a dark helm with horns out to the sides, fur cuffs ═════════
     elif c == 10:
-        p = P('head')
-        sheet(p, ART1, HEAD, SH(0.44, 0.49, [(2.16, 0.3), (2.07, 0.68), (1.95, 0.92), (1.8, 1.0), (1.72, 1.02)], 0, 360), ns=16, cap=2.2)
-        sheet(p, ART1, HEAD, SH(0.44, 0.46, [(1.74, 1.02), (1.5, 1.04), (1.34, 1.07), (1.22, 1.14)], 74, 286), ns=12, rim=RIM, rim_w=0.03)
-        for q in (-1, 1): sheet(p, ART1, HEAD, SH(0.455, 0.52, [(1.64, 1.03), (1.5, 1.06), (1.36, 1.0), (1.24, 0.9)], *sorted((q * 6, q * 96)), keel=0.09, kw=50), ns=7, rim=RIM, top_rim=True, rim_w=0.024)
-        sheet(p, ART1, HEAD, SH(0.45, 0.51, [(1.84, 1.0), (1.77, 1.05), (1.72, 1.05)], -98, 98, keel=0.05, kw=50), ns=12, rim=RIM, rim_w=0.024)
-        sheet(p, ART1, HEAD, SH(0.455, 0.53, [(1.8, 1.02), (1.55, 1.06)], -5, 5, keel=0.05), ns=2, thick=0.03)
-        done('head', p)
-        p = P('head', matte); sheet(p, DARK, HEAD, SH(0.42, 0.48, [(1.86, 1.0), (1.6, 1.02), (1.3, 0.92)], -98, 98), ns=8); done('head', p)
+        faced(ART1, SILVER)
         p = P('head'); horn(p, BONE, (0.42, hy, 1.86), (1, -0.1, 0.05), 0.42, 0.085, HEAD, curl=(-0.15, -0.35, 0.75)); tube(p, RIM, [(0.4, hy, 1.86), (0.46, hy, 1.865)], [0.11, 0.1], HEAD, sides=9); done('head', p, mirror=True)
         p = P('shoulders'); ax = V(0.42, 0, 1); r = 0.175  # small smooth round pads, no more
         sheet(p, SHEET2, ua(), Sheet((S.x + 0.1, 0, 1.1), (-1, 0, 0.12), UP, 0.145, 0.13, [(0.085, 0.92), (0.03, 1.0), (-0.035, 1.05)], -112, 112), ns=9, rim=RIM, rim_w=0.02)
@@ -653,13 +622,7 @@ def build(c, rig, mats):
 
     # ═════════ 11 Ornate Mithril (Ornate Mithril): blue steel over black-violet, a gold-eyed black helm, batwing pads ═════════
     elif c == 11:
-        p = P('head')
-        sheet(p, ART1, HEAD, SH(0.44, 0.49, [(2.13, 0.32), (2.05, 0.68), (1.94, 0.92), (1.84, 1.0)], 0, 360), ns=16, cap=2.17)
-        sheet(p, ART1, HEAD, SH(0.44, 0.46, [(1.86, 1.0), (1.6, 1.03), (1.36, 1.06), (1.22, 1.14)], 72, 288), ns=12, rim=RIM, rim_w=0.03)
-        sheet(p, ART1, HEAD, SH(0.455, 0.51, [(1.9, 0.98), (1.82, 1.04), (1.77, 1.05)], -98, 98, keel=0.05, kw=50), ns=12, rim=SILVER, rim_w=0.034, rim_h=0.018)  # the eyes' opening framed in gold
-        sheet(p, ART1, HEAD, SH(0.455, 0.52, [(1.63, 1.04), (1.5, 1.07, 0.03), (1.36, 1.0, 0.03), (1.23, 0.88)], -98, 98, keel=0.1, kw=50), ns=12, rim=SILVER, top_rim=True, rim_w=0.03, rim_h=0.016)
-        done('head', p)
-        p = P('head', matte); sheet(p, DARK, HEAD, SH(0.42, 0.48, [(1.86, 1.0), (1.6, 1.02), (1.3, 0.92)], -98, 98), ns=8); done('head', p)
+        faced(ART1, SILVER)
         p = P('head')
         for q in (0,): horn(p, METAL, (0.43, hy + 0.05, 1.92), (0.5, 0.5, 0.6), 0.24, 0.05, HEAD, curl=(0, 0.3, 0.5), sides=5)
         done('head', p, mirror=True)
@@ -675,7 +638,7 @@ def build(c, rig, mats):
 
     # ═════════ 12 Warleader's: dark teal plate edged in pale steel, wedges standing tall on the shoulders ═════════
     elif c == 12:
-        helm(visor='T', keel=0.1)
+        faced(SHEET, ART1)
         p = P('head')  # (WoW's greens of this suit show no helm: a pale crest plate and two swept cheek fins, as its greaves')
         blade_geo(p, ART1, (0, hy - 0.47, 1.9), V(0, 0.35, 1), V(1, 0, 0), 0.34, 0.2, t=0.05, bend=V(0, 0.12, 0), bones=HEAD, profile=WEDGE); done('head', p)
         p = P('head'); blade_geo(p, ART1, (0.44, hy + 0.02, 1.72), V(0.35, 0.35, 1), V(0, 1, 0), 0.34, 0.2, t=0.04, bend=V(0, 0.08, 0), bones=HEAD, profile=WEDGE); done('head', p, mirror=True)
@@ -701,14 +664,8 @@ def build(c, rig, mats):
 
     # ═════════ 13 Savage Gladiator: a closed pale helm under a blue brush, a silver breastplate over mail, bare shoulders ═════════
     elif c == 13:
-        p = P('head')
-        sheet(p, SHEET, HEAD, SH(0.44, 0.49, [(2.15, 0.3), (2.07, 0.66), (1.95, 0.92), (1.8, 1.0)], 0, 360), ns=18, cap=2.19)
-        sheet(p, SHEET, HEAD, SH(0.44, 0.46, [(1.84, 1.0), (1.55, 1.03), (1.34, 1.06), (1.2, 1.16)], 76, 284), ns=12, rim=RIM, rim_w=0.03)
-        sheet(p, SHEET, HEAD, SH(0.455, 0.51, [(1.88, 0.98), (1.8, 1.04), (1.75, 1.04)], -98, 98, keel=0.05, kw=50), ns=12, rim=RIM, rim_w=0.026)
-        for q in (-1, 1): sheet(p, SHEET, HEAD, SH(0.455, 0.52, [(1.64, 1.03), (1.48, 1.07, 0.03), (1.32, 1.0, 0.04), (1.18, 0.86, 0.03)], *sorted((q * 5, q * 98)), keel=0.12, kw=50), ns=8, rim=RIM, top_rim=True, rim_w=0.026)
-        tube(p, RIM, [V(0, hy, 1.72) + V(0, math.sin(t), math.cos(t)) * 0.47 for t in np.linspace(-1.3, 1.35, 11)], [0.03] + [0.055] * 9 + [0.03], HEAD, sides=6)
-        done('head', p)
-        p = P('head', matte); sheet(p, DARK, HEAD, SH(0.42, 0.48, [(1.86, 1.0), (1.6, 1.02), (1.3, 0.92)], -98, 98), ns=8); done('head', p)
+        faced(SHEET, ACCENT)
+        p = P('head'); tube(p, RIM, [V(0, hy, 1.72) + V(0, math.sin(t), math.cos(t)) * 0.47 for t in np.linspace(-1.0, 1.35, 10)], [0.03] + [0.055] * 8 + [0.03], HEAD, sides=6); done('head', p)
         p = P('head', matte)  # the brush: stiff blue bristle from the brow to the nape, cut square
         for k in range(15):
             t = math.radians(-70 + 142 * k / 14); d = V(0, math.sin(t), math.cos(t)); at = V(0, hy, 1.72) + d * 0.46
