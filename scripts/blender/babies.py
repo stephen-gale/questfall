@@ -195,12 +195,12 @@ if FORM == 'hatchling':
             hip, kn, an = V((0.18 * s, -0.03, 0.66)), V((0.235 * s, 0.1, 0.34)), V((0.235 * s, 0.03, 0.09)); blob(mb, V((0.14 * s, -0.02, 0.66)), 0.14, 0.8, 1.15, 1.25); tube(mb, hip, kn, 0.115, 0.066); tube(mb, kn, an, 0.062, 0.07); tube(mb, an, an + V((0, -0.13, -0.03)), 0.085, 0.08)
             sh, el, wr = V((0.13 * s, -0.34, 0.75)), V((0.17 * s, -0.4, 0.62)), V((0.14 * s, -0.52, 0.575)); tube(mb, sh, el, 0.06, 0.046); tube(mb, el, wr, 0.046, 0.04); blob(mb, wr + V((0, -0.04, -0.03)), 0.053, 0.8, 1.2, 1.0)
     body = flesh('hatchling_body', fill, 0.017, 2700)
-    def jaw(mb): tube(mb, hd(0.02, 0, -0.15), hd(0.4, 0, -0.17), 0.14, 0.13, 5, 1.3); tube(mb, hd(0.4, 0, -0.17), hd(0.86, 0, -0.14), 0.13, 0.1, 5, 1.55)
+    def jaw(mb): tube(mb, hd(0.02, 0, -0.115), hd(0.4, 0, -0.13), 0.14, 0.13, 5, 1.3); tube(mb, hd(0.4, 0, -0.13), hd(0.86, 0, -0.1), 0.13, 0.1, 5, 1.55)
     jw = flesh('hatchling_jaw', jaw, 0.017, 600, 'Jaw'); parts = [body, jw]; sk = Skin([body])
     ball(bits, hd(0.48, 0, -0.055), 0.16, MOUTH, HW, (1.0, 2.45, 0.36), hd.Q, 14, 6)
     for k in range(33):   # a tight fence of small teeth all round, shut between its lips
         a = -1 + 2 * k / 32; t = min(1, (1 - abs(a)) / 0.8); sd = 1 if a > 0 else -1; fr = 0.2 + 0.72 * t; x = (0.196 if t < 1 else 0.196 * abs(a) / 0.2) * (1 - 0.1 * max(0, t - 0.6) / 0.4) * sd
-        horn(hd(fr, x, -0.02), -hd.U, 0.085, 0.026, HW, TOOTH, sides=4, prof=(1, 1, 0.55)); horn(hd(fr - 0.02, x * 0.97, -0.115), hd.U, 0.05, 0.024, JW, TOOTH, sides=4, prof=(1, 0.9, 0.3))
+        horn(hd(fr, x, -0.02), -hd.U, 0.052, 0.021, HW, TOOTH, sides=4, prof=(1, 1, 0.55)); horn(hd(fr - 0.02, x * 0.97, -0.085), hd.U, 0.032, 0.019, JW, TOOTH, sides=4, prof=(1, 0.9, 0.3))
     horn(hd(0.78, 0, 0.29), hd.U * 1.0 + hd.F * 0.2, 0.47, 0.115, HW, HORN, -hd.F * 0.42, sides=10, flat=1.15, prof=(1, 0.93, 0.8, 0.62, 0.42, 0.22, 0.0)); horn(hd(0.52, 0, 0.33), hd.U + hd.F * 0.05, 0.2, 0.06, HW, HORN, -hd.F * 0.35, sides=8)
     for s in (1, -1):
         h = sk.cast(hd(0.24, 1.0 * s, 0.24), -hd.X * s); eye(h[0] - h[1] * 0.02, h[1] * 0.75 + hd.F * 0.35 + X * s * 0.3, 0.115, HW, slit=True, lid=1.15, squash=0.78)
