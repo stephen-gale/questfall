@@ -845,7 +845,7 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   soft grey fog; quest objectives, givers, the flight master and loot show on it all the same, and the mini map
   is never fogged (as WoW's). Every place of a zone found: "[zone] explored" (and its achievement, "Explore [zone]").
   Not in the city.
-- At most **7** enemies swing at you at once (`ATTACKERS`), and in a dungeon or raid at most **3** cast or shoot (`SHOOTERS`), bosses aside; the rest wait their turn.
+- At most **7** enemies swing at you at once (`ATTACKERS`), and in a dungeon or raid at most **2** cast or shoot (`SHOOTERS`), bosses aside; the rest wait their turn.
 - No one blow takes more than **70%** of all your health (`PLAYER.most`).
 - Health comes back at **8 per second**, or **4% of it all** a second if that's more (`PLAYER.regenShare`), after **5 s** without being hurt.
 - Stats are kept behind the scenes (time played, enemies defeated and a count of each enemy type, greens found)
@@ -3930,14 +3930,14 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Plagueworks Scientist | 170 | 17 | 1 s | 5 | Professor Putricyde's staff, as WoW's Plague Scientist: a leper gnome with a shock of white hair, great green goggles and a pack of pipes. Throws plague |
 | Pustulent Horror | 520 | 26 | 1.3 s | 10 | What the Plagueworks makes, as WoW's Pustulating Horror: a slab of flesh swollen with green pustules. Its fists, 3.2 m |
 | Darkfallen Bloodknight | 310 | 21 | 0.95 s | 7 | The blood queen's guards, as WoW's Darkfallen Blood Knight: a pale elf in burning gold and red plate over a long mail skirt. A blade with fire in it, 2.2 m |
-| Darkfallen Archmagus | 220 | 20 | 1.05 s | 7 | The blood queen's mages, as WoW's Darkfallen Archmage: an elf in black and scarlet, a stole of red plates down the front. Fireballs |
+| Darkfallen Archmagus | 220 | 17 | 1.05 s | 7 | The blood queen's mages, as WoW's Darkfallen Archmage: an elf in black and scarlet, a stole of red plates down the front. Fireballs |
 | Darkfallen Tactitian | 240 | 20 | 0.75 s | 7 | The blood queen's knives, as WoW's Darkfallen Tactician: an elf in brown leather, spikes standing off the shoulders. Two lit daggers, 1.9 m |
 | Frostwyng Whelp | 170 | 17 | 0.85 s | 5 | Sindragossa's young, as WoW's Frostwing Whelp: a whelp's bones with a cold light in the ribs and eyes. Spits frost |
 | Fleshbeast | 430 | 24 | 1.1 s | 8 | What came through while nobody was minding the door, as WoW's Fleshbeasts: a hill of muscle on two long arms, a mouth from chin to brow, plates of bone up its back, tails for legs. Red, the Greater ones blue. A bite, 2.8 m |
 | Lair Brute | 480 | 26 | 1.15 s | 9 | Gruul's doormen, as WoW's Lair Brutes: an ogre the colour of a furnace, in brass plates and furs. A great chop, 2.9 m |
 | Hellfire Warden | 260 | 21 | 1.05 s | 7 | Magtheridon's gaolers, as WoW's Hellfire Warders: orc women in a red hood, a laced bodice and a long olive skirt, a mace of gold. Keeps about 9 m away and throws shadow. Hitting her interrupts the cast |
-| Hellfire Channeller | 300 | 23 | 1.05 s | 8 | The five who keep him under, as WoW's Hellfire Channelers: orc women under a wide pale hat, in violet robes hung with red, a long blade at hand. Keeps about 9 m away and throws shadow. Hitting her interrupts the cast |
-| Gronn Priest | 330 | 23 | 1.05 s | 8 | They pray to him, as WoW's Gronn-Priests: a two-headed ogre, orange, in black and violet cloth. Keeps about 9 m away and throws shadow. Hitting him interrupts the cast |
+| Hellfire Channeller | 230 | 17 | 1.05 s | 8 | The five who keep him under, as WoW's Hellfire Channelers: orc women under a wide pale hat, in violet robes hung with red, a long blade at hand. Keeps about 9 m away and throws shadow. Hitting her interrupts the cast |
+| Gronn Priest | 230 | 17 | 1.05 s | 8 | They pray to him, as WoW's Gronn-Priests: a two-headed ogre, orange, in black and violet cloth. Keeps about 9 m away and throws shadow. Hitting him interrupts the cast |
 | Tidewrack Giant | 700 | 31 | 1.4 s | 8 | The coasts' sea giants (Ferallas, Azhara, Tanaris), as WoW's Striders, an elite: blue-green and scaled, a long beard of kelp, finned ears, scallop shells for shoulder plates, an ochre sash hung with weed, a bronze-bound hammer. Hostile, unlike the mountain giants; same slow overhead blow, 2.8 m. Always alone, never a pack |
 | Mirebound Outcast | 175 | 14 | 0.95 s | 3 | The Swamp of Sorrows' broken people, as WoW's Lost Ones: stooping, pot-bellied and lavender, a long drooping face ending in feelers, lit yellow eyes under a leather hood with one horn, bandaged forearms, cloven feet, a spiked club brought down overhand |
 | Longshade Giraffe | 230 | 15 | 1.05 s | 4 | The Barrens' giraffes, as WoW's: patched orange on cream, white below the knee, two black horns swept back, a stiff mane down a neck as long as its legs; 4.3 m to the horns. Leaves you be till hit, then swings its head |
