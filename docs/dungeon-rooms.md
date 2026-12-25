@@ -143,3 +143,25 @@ Steve, 2026-12-24: "I want all the dungeons and raids to have this level of deta
 | Hall of Binding | ubrs_binding | Hall of Binding | ramped mound, violet fire |
 | Capital Gardens | dmw_pylon, _b, _c | Capital Gardens, Capital Gardens Pylon | crystal over a stone drum, dead trees, glowing caps, arches, gold dancers |
 | Stratholme's ziggurats | std_anastari, std_maleki, std_nerub | Stratholme ziggurat, The Slaughter House | ribbed walls, claws over a violet orb |
+| Altar of the Blood God | zg_altar | Altar of the Blood God | battered base, skulls along the terrace, masked tower, red siphon horns |
+| Temple of Bethekk | zg_panther | Temple of Bethekk | leaning storeys, teal under timber ledges, long railed stair, hipped roof |
+| Edge of Madness | zg_madness | Edge of Madness | tooth-shaped standing stones, coiled thorn vines, skull drums, fire |
+| The Comb | aqr_comb | The Comb | a hill of pale egg-pods on red honeycombed flesh |
+| The Temple Gates | aqt_altar | The Temple Gates | long low front, sun disc in claws, three obelisks |
+| Ragnaros's Lair | mc_ragnaros | Ragnaros Lair 2 | crescent isle in the lava, slag running down |
+
+Outland's and Northrend's are in `scripts/blender/dg_remade_far.py`:
+
+| Place | Model (`dg_`) | Picture | What it is |
+|---|---|---|---|
+| Hellfire Ramparts | hfr_barricade | Hellfire Ramparts | four helmed towers, a pair of tusks hung from each |
+| The Blood Furnace | bfu_maker, bfu_vats | fel orc creation, fel orc lab | railed stair under the clawed hood; banded vats on one great pipe |
+| Coilfang's engines | ssc_pump, stv_condenser, spn_pump | Coilfang Reservoir | domed cylinders of green steel and bronze, an eye of blue glass, flower lamps |
+| Mana-Tombs | mnt_beacon, mnt_portal | Mana Tomb | caged column bursting into shards; the great segmented ring |
+| Auchenai Crypts | auc_gate, auc_ossuary, auc_tombs | Auchenai Crypts, Chamber of the Restless, Halls of the Hereafter | horned arch and red fires; hill of long bones; round-ended tomb, hooded stones |
+| Sethekk Halls | sth_nests, sth_stolen | Sethekk Halls | huts of leaned branches, strung lamps, violet awning |
+| Shadow Labyrinth | shl_tables, shl_bonepile | Shadow Labyrinth | hide awning, rug and fire, violet standards, ghost-lit bowls |
+| The Mechanar | mec_crates, mec_console | Manacells Mechanar | cubes of lit glass, a steel claw on each corner; white claws |
+| The Botanica | bot_arbour, bot_fountain, bot_tanks, bot_vines, bot_pods | Thalassian trees, Zangar, Red crystals | clawed beds with crystal stubs, golden and crimson trees, giant caps, red crystal spears |
+| Gruul's Lair | grl_huts | Gruul's Lair | hide huts, a fringe of bone, tusks through the roof |
+| Hyjal Summit | hyj_lodge | Hyjal Summit Night Elf Village | red hall under the great round fan with its owl |
