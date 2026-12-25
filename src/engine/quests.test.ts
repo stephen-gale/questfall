@@ -418,6 +418,7 @@ describe('levelling pace', () => {
       return run(s, secs(6), { strike: true }).s.xpRun;
     };
     expect(at(5, 5)).toBe(Math.round(XP.brute * ARPG.kill * mobScale(5).xp));
+    expect(at(12, 12)).toBe(Math.round(XP.brute * ARPG.kill * LEVELLING.kill * mobScale(12).xp)); // (from level 6 a kill pays half: Steve 2026-12-25)
     expect(at(5, 8)).toBeGreaterThan(at(5, 5)); // higher: more
     expect(at(10, 5)).toBeLessThan(Math.round(XP.brute * ARPG.kill * mobScale(5).xp)); // lower: less
     expect(at(15, 5)).toBe(0); // grey: none

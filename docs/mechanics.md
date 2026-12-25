@@ -13,12 +13,12 @@ stats. Everything is saved in the browser (`warrior-character`).
   2L − 2 (Rend 6 → 10, Execute 18 → 34), but WoW's own where it has one (Tame Beast, the Searing Totem and the
   Voidwalker 10, the Succubus 20, the Felhunter 30, riding 40, swift mounts 60). A character from before has its level and its gear's
   item levels moved onto the new scale (`to60` in profile.ts: 30 is 60) and starts its new level from 0 XP.
-  **Quests** and kills share the XP (a kill pays `ARPG.kill` 2.5× its type's XP); it's kept whatever happens. XP is shown
-  ten times what it once was (`XP_SCALE`, Steve 2026-12-20: "normal mobs give me 1 XP"; a same-level wolf now gives
-  ~25): saves from before have their XP multiplied up on loading (profile.ts, runSave.ts). The first levels come quickly:
+  **Quests** and kills share the XP (a kill pays 2.5× its type's XP to level 5, half that from level 6: `killPay`; Steve 2026-12-25); it's kept whatever happens. XP is shown
+  ten times what it once was (`XP_SCALE`, Steve 2026-12-20: "normal mobs give me 1 XP"; a same-level wolf gave
+  ~25, and since kills were halved ~12 from level 6): saves from before have their XP multiplied up on loading (profile.ts, runSave.ts). The first levels come quickly:
   **200, 480, 720 and 1,000 XP** to reach levels 2 to 5 (the first quest's big pack is level 2). From **level 5** every level takes
   **2.8 quests' XP at your level** (`LEVELLING` in tuning.ts: `2.8 × QUEST.xp × mobScale(level).xp`, rounded to 10), so
-  every level for good takes the same: about a set of quests and its kills, or ~140 kills of your level alone
+  every level for good takes the same: most of a set of three quests with its kills, or ~150 kills of your level alone
   (Steve 2026-12-20: XP felt too low at level 7, "have it feel the same as before 7"; this replaced the WoW version's
   levels twice as long from level 6 and the curve growing steeper past level 22). **Mobs are your level** (heavies, rares
   and wanted one above, bosses three): `BOUNTY.scale` 0 (it was 2, and a level 9 met level 12s in red).
@@ -689,21 +689,21 @@ another (`RAMP.boss`) so that about one bounty in eight is still a boss. It pays
   | The Ground Moves | slay | slay 8 borers | Stonemaw Borers | every kill | 200 |
   | Stripes on the Plain | slay | slay 6 zhevras | the Barrens' Sunstripe Zhevras | every kill | 200 |
   | The Young Trees | slay | slay 6 stags | Moonwood's Duskhorn Stags | every kill | 200 |
-  | The Chieftain | boss | defeat him in his lair | the forest's ruins | — | 320 |
-  | The Hollow King | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the cave's far chunk | — | 320 |
-  | The Lich | boss | defeat him in his lair (the Plaguelands' boss since 2026-12-15; the crypt's is never offered) | the Plaguelands' lair, The Lich's Barrow | — | 320 |
-  | The Bog Tyrant | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the swamp's far chunk | — | 320 |
-  | The Sand Reaver | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the desert's far chunk | — | 320 |
-  | The Rime Fiend | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the snowfields' far room | — | 320 |
-  | The Ember Wyrm | boss | defeat him in his lair | the dragon peaks' far quarter | — | 320 |
-  | The Hollow Hag | boss | not offered (not rebuilt WoW-style yet); defeat her in her lair | the haunted woods' far quarter | — | 320 |
-  | Captain Redbrine | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair (by his hoard) | the pirate cove's far quarter | — | 320 |
-  | The Night Warden | boss | defeat her in her lair | Moonwood's far quarter | — | 320 |
-  | The Vilebranch Warlord | boss | defeat him in his lair | the Hinterland' far quarter | — | 320 |
-  | The Jadefire Lord | boss | defeat him in his lair | Felwood's far quarter | — | 330 |
-  | The Storm Matriarch | boss | defeat her in her lair | the red canyons' far quarter | — | 320 |
-  | Old Thunderhoof | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the Barrens' far quarter | — | 320 |
-  | The Witch Doctor | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the jungle's far chunk | — | 320 |
+  | The Chieftain | boss | defeat him in his lair | the forest's ruins | — | 520 |
+  | The Hollow King | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the cave's far chunk | — | 520 |
+  | The Lich | boss | defeat him in his lair (the Plaguelands' boss since 2026-12-15; the crypt's is never offered) | the Plaguelands' lair, The Lich's Barrow | — | 520 |
+  | The Bog Tyrant | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the swamp's far chunk | — | 520 |
+  | The Sand Reaver | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the desert's far chunk | — | 520 |
+  | The Rime Fiend | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the snowfields' far room | — | 520 |
+  | The Ember Wyrm | boss | defeat him in his lair | the dragon peaks' far quarter | — | 520 |
+  | The Hollow Hag | boss | not offered (not rebuilt WoW-style yet); defeat her in her lair | the haunted woods' far quarter | — | 520 |
+  | Captain Redbrine | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair (by his hoard) | the pirate cove's far quarter | — | 520 |
+  | The Night Warden | boss | defeat her in her lair | Moonwood's far quarter | — | 520 |
+  | The Vilebranch Warlord | boss | defeat him in his lair | the Hinterland' far quarter | — | 520 |
+  | The Jadefire Lord | boss | defeat him in his lair | Felwood's far quarter | — | 520 |
+  | The Storm Matriarch | boss | defeat her in her lair | the red canyons' far quarter | — | 520 |
+  | Old Thunderhoof | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the Barrens' far quarter | — | 520 |
+  | The Witch Doctor | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the jungle's far chunk | — | 520 |
   | Recovered Goods | gather | 6 stolen crates | by raiders' camps (bandits, gnolls, goblins, raiders, pirates, murlocs) | — | 260 |
   | Ore Gone Missing | gather | 6 crates of stolen ore | by diggers' camps (kobolds, troggs, gnomes, dark iron dwarves) | — | 260 |
   | Meadowbloom | gather | 8 meadowblooms | the open country: Feralas, the Hinterland (not Elwynn Forest: its first quests are fights, Steve 2026-12-19) | — | 240 |
@@ -3164,7 +3164,7 @@ comes ("You have to defeat enough of the mobs in the dungeon to summon the boss"
 - **The boss** (`docs/guardians.md`) rises with his escort in his own room, where WoW has him (`bossRoom` in `rifts.ts`), as soon as the bar is full, and waits there for you. He's down, and it's over: a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
 - **Loot** (Steve, 2026-12-24: "Dungeons 1-59, final boss drops an epic. Sub bosses drop a rare. Dungeons 60+, final boss drops a token and set piece, sub bosses drop a non set epic"), every time. The last boss of a place with a set leaves a piece of it, a token **and** a non-set piece (Steve, 22:12: "bosses should drop a set piece and a non set piece. So it could be a set helmet and a non piece sword"). Tier 0's places, below 60, go by the second rule too ("Basically anything with a set piece should drop from the final boss. Other bosses a standalone" epic). Where there's no set, any boss leaves a rare, or an epic 20% of the time (Steve, later that day: "Dungeons with no set: have bosses drop a rare with a chance of an epic"). Only raids have other bosses so far. The mobs' own drops are 15% likelier to be blue, and carry 15% more coin, a step (6% past 10).
 - **Set pieces and tokens** (Steve, 2026-12-24: "Have it so bosses drop a random piece for the set. They will also drop a token. Trade X tokens for a set piece. So always progressing"): the boss of any place with a set always leaves one piece of it, any of your class's, whether you've had it or not ("Even pieces that have been got can drop again, like in wow. Makes it that much sweeter the right piece drops"), and a **token** of that set, straight to your purse (`State.recent.tokens`, the character's own; they take no room). **Four tokens** buy the piece of that set you choose, at the Meeting Stone: Set pieces on the set's page, where the ones you've found are ticked. It goes into your bag, so it needs room there. A token buys only its own set.
-- **XP:** a dungeon's mobs give **0.4×** what they would outdoors (`RIFT.xp`), its bosses all of theirs: about half a level by the time the bar is full, about a level for the whole place. Questing levels you faster; a dungeon is for its gear (Steve, 2026-12-25: "Dungeons are a bit OP for xp. I've got a level and a half and the boss hasn't spawned yet"; the number is Claude's, measured with `scripts/playtest/rift.ts`).
+- **XP:** a dungeon's mobs give **0.8×** what they would outdoors (`RIFT.xp`; 0.4× until kills everywhere were halved the same day), its bosses all of theirs: about half a level by the time the bar is full, about a level for the whole place. Questing levels you faster; a dungeon is for its gear (Steve, 2026-12-25: "Dungeons are a bit OP for xp. I've got a level and a half and the boss hasn't spawned yet"; the number is Claude's, measured with `scripts/playtest/rift.ts`).
 - **Leaving:** the Hearthstone. It waits as you left it, bar and all, and so it does if you close the game; or start another (one at a time). No flying or walking out.
 - **Falling:** you run back from the way in; the bar is kept, the boss is whole again.
 
